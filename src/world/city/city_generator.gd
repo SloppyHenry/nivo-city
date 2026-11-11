@@ -3,7 +3,7 @@ extends Node3D
 ## Erzeugt die Stadt aus einer [CityConfig]: gleicher Seed ergibt die gleiche
 ## Stadt.
 ##
-## Phase 3: das Straßennetz; Gebäude und Requisiten folgen in späteren Phasen.
+## Straßennetz und Hochhäuser; weitere Requisiten folgen in späteren Phasen.
 
 signal city_built(network: RoadNetwork)
 
@@ -12,6 +12,7 @@ const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
 @export var config: CityConfig
 
 var network: RoadNetwork
+var buildings: Array[BuildingSpec] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -20,7 +21,7 @@ func _ready() -> void:
 	generate()
 
 
-## Erzeugt das Straßennetz und meldet es nach dem Bau per Signal.
+## Erzeugt Straßennetz und Gebäude und meldet es nach dem Bau per Signal.
 func generate() -> void:
 	if config == null:
 		config = load(DEFAULT_CONFIG) as CityConfig
@@ -33,4 +34,9 @@ func generate() -> void:
 	roads.name = "Roads"
 	add_child(roads)
 	roads.build(network, _rng)
+	buildings = BuildingPlanner.plan(network.building_lots, _rng)
+	var factory := BuildingFactory.new()
+	factory.name = "Buildings"
+	add_child(factory)
+	factory.build(buildings)
 	city_built.emit(network)

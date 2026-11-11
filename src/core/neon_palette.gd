@@ -26,6 +26,9 @@ const BUILDING_BASE: Array[Color] = [
 const WINDOW_WARM := Color("ffd38a")
 const WINDOW_COOL := Color("8fe8ff")
 const WINDOW_MAGENTA := Color("ff8bf0")
+const WINDOW_DARK := Color("0d0c16")
+const ROOF := Color("0b0910")
+const ROOF_PROP := Color("24202e")
 
 # --- Neon -----------------------------------------------------------------
 const NEON_PINK := Color("ff2fd0")
