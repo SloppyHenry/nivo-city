@@ -3,7 +3,7 @@ extends Node3D
 ## Erzeugt die Stadt aus einer [CityConfig]: gleicher Seed ergibt die gleiche
 ## Stadt.
 ##
-## Straßennetz, Hochhäuser und Laternen; weitere Requisiten folgen in späteren Phasen.
+## Straßennetz, Hochhäuser, Laternen und Neonschilder; weitere Requisiten folgen in späteren Phasen.
 
 signal city_built(network: RoadNetwork)
 
@@ -43,4 +43,8 @@ func generate() -> void:
 	lamps.name = "StreetLamps"
 	add_child(lamps)
 	lamps.build(network)
+	var signs := NeonSigns.new()
+	signs.name = "NeonSigns"
+	add_child(signs)
+	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
 	city_built.emit(network)
