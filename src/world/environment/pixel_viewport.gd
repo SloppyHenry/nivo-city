@@ -5,11 +5,18 @@ extends Control
 
 @onready var _view: TextureRect = %View
 @onready var _sub_viewport: SubViewport = %SubViewport
+@onready var _scanlines: ColorRect = %Scanlines
+
+var _scan_material: ShaderMaterial = null
 
 
 ## Textur der SubViewport zuweisen und die Größen-Signale verbinden.
 func _ready() -> void:
 	_view.texture = _sub_viewport.get_texture()
+	var mat: ShaderMaterial = _scanlines.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("line_color", NeonPalette.NIGHT_SKY)
+		_scan_material = mat
 	Settings.changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_update_size)
 	_update_size()
@@ -27,6 +34,9 @@ func _update_size() -> void:
 	_sub_viewport.size = SettingsOptions.render_size(
 		Settings.data.graphics.render_height, window_size
 	)
+	_scanlines.visible = Settings.data.graphics.scanlines
+	if _scan_material != null:
+		_scan_material.set_shader_parameter("rows", float(_sub_viewport.size.y))
 
 
 ## Aktuelle interne Rendergröße der SubViewport.
