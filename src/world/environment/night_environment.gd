@@ -6,16 +6,29 @@ extends WorldEnvironment
 ## Basiswerte sind Konstanten und werden ab Phase 2 gegen das Mockup kalibriert.
 
 const BASE_GLOW_INTENSITY: float = 0.8
-const GLOW_THRESHOLD: float = 0.9
-## Bei Standard-Nebel 0.4 ergibt das 0.0085 wie im Mockup.
-const MAX_FOG_DENSITY: float = 0.02125
-const AMBIENT_ENERGY: float = 0.4
+const GLOW_THRESHOLD: float = 0.75
+## Bei Standard-Nebel 0.4 ergibt das 0.0084 wie im Mockup.
+const MAX_FOG_DENSITY: float = 0.021
+const AMBIENT_ENERGY: float = 0.35
 const VOLUMETRIC_DENSITY: float = 0.02
+const EXPOSURE: float = 0.9
+## Position des Monds; das Licht kommt von dort in Richtung Ursprung.
+const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
+const MOON_ENERGY: float = 0.25
+const SHADOW_DISTANCE_LOW: float = 60.0
+const SHADOW_DISTANCE_HIGH: float = 140.0
+const SKY_SHADER: Shader = preload("res://assets/shaders/night_sky.gdshader")
+const MOON_SIZE: float = 0.03
+const MOON_GLOW: float = 1.4
+
+var _moon: DirectionalLight3D
 
 
 ## Environment anlegen, Signale verbinden und die Optionen anwenden.
 func _ready() -> void:
 	environment = _create_environment()
+	_moon = _create_moon()
+	add_child(_moon)
 	Settings.changed.connect(_on_settings_changed)
 	apply_settings()
 
@@ -23,21 +36,53 @@ func _ready() -> void:
 ## Nachthimmel, Umgebungslicht, Glow, Nebel und Anpassungsfilter.
 func _create_environment() -> Environment:
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_SKY
+	env.sky = _create_sky()
 	env.background_color = NeonPalette.NIGHT_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = NeonPalette.AMBIENT
 	env.ambient_light_energy = AMBIENT_ENERGY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = EXPOSURE
 	env.glow_enabled = true
 	env.glow_hdr_threshold = GLOW_THRESHOLD
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = NeonPalette.FOG
+	env.fog_sky_affect = 0.0
 	env.volumetric_fog_albedo = NeonPalette.FOG
 	env.volumetric_fog_density = VOLUMETRIC_DENSITY
 	env.adjustment_enabled = true
 	return env
+
+
+## Himmelstextur aus dem Shader: Verlauf, Sterne und Mondscheibe.
+func _create_sky() -> Sky:
+	var mat := ShaderMaterial.new()
+	mat.shader = SKY_SHADER
+	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
+	mat.set_shader_parameter("horizon_color", NeonPalette.FOG)
+	mat.set_shader_parameter("star_color", NeonPalette.MOON)
+	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
+	mat.set_shader_parameter("moon_direction", MOON_DIRECTION.normalized())
+	mat.set_shader_parameter("moon_size", MOON_SIZE)
+	mat.set_shader_parameter("moon_energy", MOON_GLOW)
+	var sky := Sky.new()
+	sky.sky_material = mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	return sky
+
+
+## Kühles Mondlicht mit Schatten; die Ausrichtung passiert per Transform.
+func _create_moon() -> DirectionalLight3D:
+	var light := DirectionalLight3D.new()
+	light.name = "MoonLight"
+	light.light_color = NeonPalette.MOON
+	light.light_energy = MOON_ENERGY
+	# look_at_from_position() funktioniert erst, wenn die Node im Baum steckt,
+	# deshalb die Transform direkt gesetzt.
+	light.transform = Transform3D.IDENTITY.looking_at(-MOON_DIRECTION, Vector3.UP)
+	return light
 
 
 ## Helligkeit usw. liegen in „display“, deshalb bei jeder Sektion anwenden.
@@ -60,3 +105,9 @@ func apply_settings() -> void:
 	env.adjustment_brightness = display.brightness
 	env.adjustment_contrast = display.contrast
 	env.adjustment_saturation = display.saturation
+	var shadows: int = graphics.shadows
+	_moon.shadow_enabled = shadows != SettingsOptions.Shadows.OFF
+	var shadow_distance: float = SHADOW_DISTANCE_LOW
+	if shadows == SettingsOptions.Shadows.HIGH:
+		shadow_distance = SHADOW_DISTANCE_HIGH
+	_moon.directional_shadow_max_distance = shadow_distance

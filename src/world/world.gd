@@ -1,41 +1,55 @@
 class_name World
 extends Node
-## Platzhalter-Welt für Phase 1: rotierende Neon-Würfel.
+## Platzhalter-Welt für Phase 1: eine kleine Voxel-Demo (Laterne und Turm).
 ##
 ## Hier lassen sich Pixelgröße, Glow, Nebel, Helligkeit, Kontrast, Sättigung und
 ## Sichtfeld ausprobieren. Der Inhalt wird in Phase 2 durch die Stadt ersetzt.
 
-const CUBE_COUNT: int = 5
-const CUBE_SPACING: float = 2.5
-const SPIN_SPEED: float = 0.8
-const CUBE_ENERGY: float = 3.0
-const GROUND_SIZE: float = 60.0
-const CAMERA_POS: Vector3 = Vector3(0.0, 4.0, 10.0)
+const GROUND_SIZE: float = 208.0
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 const HINT: String = "Die Stadt entsteht in Phase 2 · F1: Einstellungen · ESC: Menü"
 
-@onready var _scene_3d: Node3D = $PixelViewport/SubViewport/Scene3D
-@onready var _camera: Camera3D = $PixelViewport/SubViewport/Scene3D/Camera3D
+const LAMP_VOXEL: float = 0.1
+const TOWER_VOXEL: float = 0.5
+const LAMP_ENERGY: float = 4.0
+const WINDOW_ENERGY: float = 1.5
+const LAMP_LIGHT_RANGE: float = 13.0
+const LAMP_LIGHT_ENERGY: float = 2.0
+const LAMP_HEIGHT: float = 4.9
+const TOWER_POS := Vector3(-6.0, 0.0, -4.0)
+const LAMP_POS := Vector3(3.0, 0.0, 2.0)
+const LAMP_GRID := Vector3i(7, 52, 7)
+const TOWER_GRID := Vector3i(10, 30, 10)
+## Fester Startwert, damit die Fenster immer gleich verteilt sind.
+const TOWER_SEED: int = 7
+const WINDOW_ROW_START: int = 2
+const WINDOW_ROW_END: int = 29
+const WINDOW_ROW_STEP: int = 2
+const WINDOW_COL_START: int = 1
+const WINDOW_COL_END: int = 9
+const WINDOW_COL_STEP: int = 2
+const TOWER_FRONT_Z: int = 9
+const TOWER_BACK_Z: int = 0
+const TOWER_LEFT_X: int = 0
+const TOWER_RIGHT_X: int = 9
+const WINDOW_CHANCE: float = 0.45
+const WARM_CHANCE: float = 0.6
+
 @onready var _ground: MeshInstance3D = $PixelViewport/SubViewport/Scene3D/Ground
-@onready var _cubes_root: Node3D = $PixelViewport/SubViewport/Scene3D/NeonCubes
+@onready var _demo: Node3D = $PixelViewport/SubViewport/Scene3D/Demo
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
 
-var _cubes: Array[MeshInstance3D] = []
 var _overlay: SettingsMenu = null
 
 
-## Theme, Boden, Würfel, Lichter, Kamera und die Einstellungen verbinden.
+## Theme, Boden, Voxel-Demo und Licht anlegen; die Kamera steuert sich selbst.
 func _ready() -> void:
 	_hint.theme = NeonThemeBuilder.build()
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_build_ground()
-	_build_cubes()
-	_build_lights()
-	_camera.look_at_from_position(CAMERA_POS, Vector3.ZERO)
-	Settings.changed.connect(_on_settings_changed)
-	_apply_camera()
+	_build_demo()
 
 
 ## Dunkler, rauher Boden als PlaneMesh.
@@ -50,62 +64,73 @@ func _build_ground() -> void:
 	_ground.position = Vector3(0.0, -1.0, 0.0)
 
 
-## Material mit Farbe und Leuchtkraft (Emission) für die Neon-Würfel.
-func _make_glow_material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = CUBE_ENERGY
-	return mat
-
-
-## Fünf leuchtende Würfel nebeneinander, leicht gedreht.
-func _build_cubes() -> void:
-	for i: int in CUBE_COUNT:
-		var cube := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		var color_index: int = i % NeonPalette.NEON_COLORS.size()
-		box.material = _make_glow_material(NeonPalette.NEON_COLORS[color_index])
-		cube.mesh = box
-		cube.position = Vector3((float(i) - float(CUBE_COUNT - 1) * 0.5) * CUBE_SPACING, 0.0, 0.0)
-		cube.rotation = Vector3(0.4 * float(i), 0.7 * float(i), 0.0)
-		_cubes_root.add_child(cube)
-		_cubes.append(cube)
-
-
-## Zwei Neon-Lichter links und rechts über den Würfeln.
-func _build_lights() -> void:
-	_add_light(NeonPalette.NEON_PINK, Vector3(-3.0, 2.0, 2.0))
-	_add_light(NeonPalette.NEON_CYAN, Vector3(3.0, 2.0, 2.0))
-
-
-## Eine Omni-Lampe mit Farbe, Position, Reichweite und Energie.
-func _add_light(color: Color, pos: Vector3) -> void:
+## Laterne und Turm als Voxel-Modelle plus eine warme Lampe über der Laterne.
+func _build_demo() -> void:
+	_add_model(_lamp_model(), LAMP_POS)
+	_add_model(_tower_model(), TOWER_POS)
 	var light := OmniLight3D.new()
-	light.light_color = color
-	light.position = pos
-	light.omni_range = 8.0
-	light.light_energy = 2.0
-	_scene_3d.add_child(light)
+	light.light_color = NeonPalette.LAMP_WARM
+	light.omni_range = LAMP_LIGHT_RANGE
+	light.light_energy = LAMP_LIGHT_ENERGY
+	light.position = LAMP_POS + Vector3(0.0, LAMP_HEIGHT - 0.3, 0.0)
+	_demo.add_child(light)
 
 
-## Würfel langsam um die eigene Achse drehen.
-func _process(delta: float) -> void:
-	for cube: MeshInstance3D in _cubes:
-		cube.rotate_y(SPIN_SPEED * delta)
-		cube.rotate_x(SPIN_SPEED * 0.5 * delta)
+## Ein Voxel-Modell zum Mesh bauen und an eine Position stellen.
+func _add_model(model: VoxelModel, pos: Vector3) -> void:
+	var inst := MeshInstance3D.new()
+	inst.mesh = VoxelMeshBuilder.build(model)
+	inst.position = pos
+	_demo.add_child(inst)
 
 
-## Sichtfeld nur bei den Grafik-Optionen neu anwenden.
-func _on_settings_changed(section: StringName) -> void:
-	if section == &"graphics":
-		_apply_camera()
+## Straßenlaterne: Mast, Fuß, Gehäuse, Leuchtfläche und Kappe.
+func _lamp_model() -> VoxelModel:
+	var model := VoxelModel.create(LAMP_GRID, LAMP_VOXEL)
+	var pole: int = model.add_color(NeonPalette.CURB)
+	var glow: int = model.add_color(NeonPalette.LAMP_WARM, LAMP_ENERGY)
+	model.fill_box(Vector3i(3, 0, 3), Vector3i(3, 48, 3), pole)
+	model.fill_box(Vector3i(2, 0, 2), Vector3i(4, 1, 4), pole)
+	model.fill_box(Vector3i(1, 49, 1), Vector3i(5, 50, 5), pole)
+	model.fill_box(Vector3i(2, 48, 2), Vector3i(4, 48, 4), glow)
+	model.fill_box(Vector3i(2, 51, 2), Vector3i(4, 51, 4), pole)
+	return model
 
 
-## FOV der Kamera aus den Einstellungen übernehmen.
-func _apply_camera() -> void:
-	_camera.fov = float(Settings.data.graphics.fov)
+## Kleiner Turm mit zufällig verteilten Fenstern an allen vier Seiten.
+func _tower_model() -> VoxelModel:
+	var model := VoxelModel.create(TOWER_GRID, TOWER_VOXEL)
+	var wall: int = model.add_color(NeonPalette.BUILDING_BASE[0])
+	var warm: int = model.add_color(NeonPalette.WINDOW_WARM, WINDOW_ENERGY)
+	var cool: int = model.add_color(NeonPalette.WINDOW_COOL, WINDOW_ENERGY)
+	model.fill_box(Vector3i.ZERO, TOWER_GRID - Vector3i.ONE, wall)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TOWER_SEED
+	_tower_windows(model, rng, warm, cool)
+	return model
+
+
+## Fensterreihen in zwei Höhen: vorne, hinten, links und rechts.
+func _tower_windows(
+	model: VoxelModel,
+	rng: RandomNumberGenerator,
+	warm: int,
+	cool: int
+) -> void:
+	for y: int in range(WINDOW_ROW_START, WINDOW_ROW_END, WINDOW_ROW_STEP):
+		for x: int in range(WINDOW_COL_START, WINDOW_COL_END, WINDOW_COL_STEP):
+			if rng.randf() < WINDOW_CHANCE:
+				model.set_voxel(Vector3i(x, y, TOWER_FRONT_Z), _pick_window(rng, warm, cool))
+				model.set_voxel(Vector3i(x, y, TOWER_BACK_Z), _pick_window(rng, warm, cool))
+				model.set_voxel(Vector3i(TOWER_LEFT_X, y, x), _pick_window(rng, warm, cool))
+				model.set_voxel(Vector3i(TOWER_RIGHT_X, y, x), _pick_window(rng, warm, cool))
+
+
+## Fensterfarbe wählen: überwiegend warm, sonst kühl.
+func _pick_window(rng: RandomNumberGenerator, warm: int, cool: int) -> int:
+	if rng.randf() < WARM_CHANCE:
+		return warm
+	return cool
 
 
 ## F1 öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

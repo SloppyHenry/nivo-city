@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/world/world.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://src/world/environment/pixel_viewport.tscn" id="2_pixel"]
 [ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="3_env"]
+[ext_resource type="Script" path="res://src/world/environment/debug_camera.gd" id="4_camera"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -15,11 +16,12 @@ script = ExtResource("1_script")
 script = ExtResource("3_env")
 
 [node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("4_camera")
 current = true
 
 [node name="Ground" type="MeshInstance3D" parent="PixelViewport/SubViewport/Scene3D"]
 
-[node name="NeonCubes" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+[node name="Demo" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
