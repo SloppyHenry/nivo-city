@@ -1,0 +1,118 @@
+class_name RoadBuilder
+extends Node3D
+## Baut aus einem [RoadNetwork] die sichtbare Straße: Asphalt, erhöhte
+## Gehwegplatten mit Fliesen, Bordsteine und Fahrbahnmarkierungen.
+## Wiederholte Platten und Markierungen laufen als MultiMesh.
+
+const CURB_WIDTH: float = 0.18
+## Der Bordstein ragt diese Menge über den Gehweg hinaus.
+const CURB_EXTRA: float = 0.02
+const MARKING_HEIGHT: float = 0.01
+const MARKING_Y: float = 0.006
+
+
+## Erzeugt die komplette Straßengruppe; [rng] sorgt für den Asphalt-Sprenkel.
+func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
+	for child: Node in get_children():
+		child.queue_free()
+	_build_asphalt(network, rng)
+	_build_sidewalks(network)
+	_build_curbs(network)
+	_build_markings(network)
+
+
+## Durchgehende Asphaltfläche über den gesamten Stadtgrund.
+func _build_asphalt(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * network.half_extent() * 2.0
+	var inst := MeshInstance3D.new()
+	inst.name = "Asphalt"
+	inst.mesh = plane
+	inst.material_override = RoadTextures.asphalt_material(rng)
+	add_child(inst)
+
+
+## Erhöhte Gehwegplatten: eine Platte je Blockfach.
+func _build_sidewalks(network: RoadNetwork) -> void:
+	var h: float = network.config.curb_height
+	add_child(_boxes(
+		"Sidewalks",
+		network.sidewalk_slabs,
+		h,
+		h * 0.5,
+		RoadTextures.tile_material()
+	))
+
+
+## Bordsteinkanten innen an jedem Plattenrand.
+func _build_curbs(network: RoadNetwork) -> void:
+	var rects: Array[Rect2] = []
+	for slab: Rect2 in network.sidewalk_slabs:
+		rects.append(Rect2(slab.position, Vector2(slab.size.x, CURB_WIDTH)))
+		rects.append(Rect2(
+			Vector2(slab.position.x, slab.end.y - CURB_WIDTH),
+			Vector2(slab.size.x, CURB_WIDTH)
+		))
+		rects.append(Rect2(slab.position, Vector2(CURB_WIDTH, slab.size.y)))
+		rects.append(Rect2(
+			Vector2(slab.end.x - CURB_WIDTH, slab.position.y),
+			Vector2(CURB_WIDTH, slab.size.y)
+		))
+	var h: float = network.config.curb_height + CURB_EXTRA
+	add_child(_boxes(
+		"Curbs",
+		rects,
+		h,
+		h * 0.5,
+		RoadTextures.flat_material(NeonPalette.CURB, false)
+	))
+
+
+## Fahrbahnmarkierungen: Weiß für Rand-, Halt- und Streifenlinien.
+func _build_markings(network: RoadNetwork) -> void:
+	var white: Array[Rect2] = []
+	white.append_array(network.edge_lines)
+	white.append_array(network.stop_lines)
+	white.append_array(network.zebra_stripes)
+	var yellow: Array[Rect2] = []
+	yellow.append_array(network.center_lines)
+	add_child(_boxes(
+		"WhiteMarkings",
+		white,
+		MARKING_HEIGHT,
+		MARKING_Y,
+		RoadTextures.flat_material(NeonPalette.MARKING_WHITE, true)
+	))
+	add_child(_boxes(
+		"YellowMarkings",
+		yellow,
+		MARKING_HEIGHT,
+		MARKING_Y,
+		RoadTextures.flat_material(NeonPalette.MARKING_YELLOW, true)
+	))
+
+
+## Ein MultiMesh aus skalierten Einheits-Würfeln, je Rechteck eine Instanz.
+func _boxes(
+	node_name: String,
+	rects: Array[Rect2],
+	height: float,
+	center_y: float,
+	material: Material
+) -> MultiMeshInstance3D:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = box
+	mm.instance_count = rects.size()
+	for i: int in rects.size():
+		var r: Rect2 = rects[i]
+		var c: Vector2 = r.get_center()
+		var basis := Basis.from_scale(Vector3(r.size.x, height, r.size.y))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(c.x, center_y, c.y)))
+	var inst := MultiMeshInstance3D.new()
+	inst.name = node_name
+	inst.multimesh = mm
+	inst.material_override = material
+	return inst

@@ -1,0 +1,36 @@
+class_name CityGenerator
+extends Node3D
+## Erzeugt die Stadt aus einer [CityConfig]: gleicher Seed ergibt die gleiche
+## Stadt.
+##
+## Phase 3: das Straßennetz; Gebäude und Requisiten folgen in späteren Phasen.
+
+signal city_built(network: RoadNetwork)
+
+const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
+
+@export var config: CityConfig
+
+var network: RoadNetwork
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+## Baut die Stadt sofort, sobald der Knoten im Baum ist.
+func _ready() -> void:
+	generate()
+
+
+## Erzeugt das Straßennetz und meldet es nach dem Bau per Signal.
+func generate() -> void:
+	if config == null:
+		config = load(DEFAULT_CONFIG) as CityConfig
+	if config == null:
+		push_error("CityConfig fehlt: %s" % DEFAULT_CONFIG)
+		return
+	_rng.seed = config.seed
+	network = RoadNetwork.build(config)
+	var roads := RoadBuilder.new()
+	roads.name = "Roads"
+	add_child(roads)
+	roads.build(network, _rng)
+	city_built.emit(network)

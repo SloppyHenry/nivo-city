@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://src/world/environment/pixel_viewport.tscn" id="2_pixel"]
 [ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="3_env"]
 [ext_resource type="Script" path="res://src/world/environment/debug_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://src/world/city/city_generator.gd" id="5_city"]
+[ext_resource type="Resource" path="res://resources/config/city_config_default.tres" id="6_config"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -19,9 +21,9 @@ script = ExtResource("3_env")
 script = ExtResource("4_camera")
 current = true
 
-[node name="Ground" type="MeshInstance3D" parent="PixelViewport/SubViewport/Scene3D"]
-
-[node name="Demo" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+[node name="City" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("5_city")
+config = ExtResource("6_config")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
@@ -31,6 +33,6 @@ offset_top = 8.0
 offset_right = 400.0
 offset_bottom = 24.0
 theme_override_font_sizes/font_size = 8
-text = "Die Stadt entsteht in Phase 2"
+text = "F1: Einstellungen · ESC: Menü"
 
 [editable path="PixelViewport"]
