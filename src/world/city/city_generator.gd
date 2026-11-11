@@ -3,7 +3,7 @@ extends Node3D
 ## Erzeugt die Stadt aus einer [CityConfig]: gleicher Seed ergibt die gleiche
 ## Stadt.
 ##
-## Straßennetz und Hochhäuser; weitere Requisiten folgen in späteren Phasen.
+## Straßennetz, Hochhäuser und Laternen; weitere Requisiten folgen in späteren Phasen.
 
 signal city_built(network: RoadNetwork)
 
@@ -39,4 +39,8 @@ func generate() -> void:
 	factory.name = "Buildings"
 	add_child(factory)
 	factory.build(buildings)
+	var lamps := StreetLamps.new()
+	lamps.name = "StreetLamps"
+	add_child(lamps)
+	lamps.build(network)
 	city_built.emit(network)
