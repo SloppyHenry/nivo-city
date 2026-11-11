@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/components/confirm_display_dialog.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/components/neon_button.tscn" id="2_button"]
+
+[node name="ConfirmDisplayDialog" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -50.0
+offset_right = 170.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Question" type="Label" parent="Layout"]
+layout_mode = 2
+text = "Anzeige beibehalten?"
+horizontal_alignment = 1
+
+[node name="Countdown" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="KeepButton" parent="Layout/Buttons" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 24)
+layout_mode = 2
+text = "Beibehalten"
+
+[node name="RevertButton" parent="Layout/Buttons" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 24)
+layout_mode = 2
+text = "Zurücksetzen"
+
+[node name="Timer" type="Timer" parent="."]
+unique_name_in_owner = true

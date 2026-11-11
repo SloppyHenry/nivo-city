@@ -9,6 +9,7 @@ signal value_changed(value: float)
 
 var _tooltip: String = ""
 var _formatter: Callable = Callable()
+var _silent: bool = false
 
 @onready var _label: Label = %Label
 @onready var _slider: HSlider = %Slider
@@ -59,10 +60,13 @@ func set_range(
 	formatter: Callable
 ) -> void:
 	_formatter = formatter
+	# Beim Ändern der Grenzen klemmt der Slider und meldet sonst einen Wert.
+	_silent = true
 	_slider.min_value = min_value
 	_slider.max_value = max_value
 	_slider.step = step
 	_slider.set_value_no_signal(value)
+	_silent = false
 	_update_text(value)
 
 
@@ -97,5 +101,7 @@ func _update_text(value: float) -> void:
 
 ## Wert des Sliders: Anzeige aktualisieren und weitermelden.
 func _on_slider_changed(value: float) -> void:
+	if _silent:
+		return
 	_update_text(value)
 	value_changed.emit(value)

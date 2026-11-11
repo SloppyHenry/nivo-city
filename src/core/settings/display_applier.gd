@@ -72,6 +72,30 @@ static func monitor_fps() -> int:
 	return roundi(rate)
 
 
+## Anzahl der Bildschirme.
+static func screen_count() -> int:
+	return DisplayServer.get_screen_count()
+
+
+## Zielbildschirm der Einstellungen: die gespeicherte Wahl, sonst der aktuelle.
+static func target_screen(settings: DisplaySettings) -> int:
+	if settings.screen >= 0 and settings.screen < screen_count():
+		return settings.screen
+	return DisplayServer.window_get_current_screen()
+
+
+## Größe eines Bildschirms.
+static func screen_size(index: int) -> Vector2i:
+	return DisplayServer.screen_get_size(index)
+
+
+## Deutsche Bezeichnung eines Bildschirms mit Größe und Bildwiederholrate.
+static func screen_label(index: int) -> String:
+	var size: Vector2i = screen_size(index)
+	var hz: int = roundi(DisplayServer.screen_get_refresh_rate(index))
+	return "Bildschirm %d (%d×%d, %d Hz)" % [index + 1, size.x, size.y, hz]
+
+
 ## Setzt alle Display-Einstellungen; im Headless-Modus ausschließlich die Rate.
 static func apply(settings: DisplaySettings) -> void:
 	if DisplayServer.get_name() == "headless":
