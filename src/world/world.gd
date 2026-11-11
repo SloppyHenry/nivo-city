@@ -11,19 +11,24 @@ const SPIN_SPEED: float = 0.8
 const CUBE_ENERGY: float = 3.0
 const GROUND_SIZE: float = 60.0
 const CAMERA_POS: Vector3 = Vector3(0.0, 4.0, 10.0)
+const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
+const HINT: String = "Die Stadt entsteht in Phase 2 · F1: Einstellungen · ESC: Menü"
 
 @onready var _scene_3d: Node3D = $PixelViewport/SubViewport/Scene3D
 @onready var _camera: Camera3D = $PixelViewport/SubViewport/Scene3D/Camera3D
 @onready var _ground: MeshInstance3D = $PixelViewport/SubViewport/Scene3D/Ground
 @onready var _cubes_root: Node3D = $PixelViewport/SubViewport/Scene3D/NeonCubes
 @onready var _hint: Label = $Hud/HintLabel
+@onready var _hud: CanvasLayer = $Hud
 
 var _cubes: Array[MeshInstance3D] = []
+var _overlay: SettingsMenu = null
 
 
 ## Theme, Boden, Würfel, Lichter, Kamera und die Einstellungen verbinden.
 func _ready() -> void:
 	_hint.theme = NeonThemeBuilder.build()
+	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_build_ground()
 	_build_cubes()
@@ -103,10 +108,27 @@ func _apply_camera() -> void:
 	_camera.fov = float(Settings.data.graphics.fov)
 
 
-## ESC: Ereignis melden und zurück ins Hauptmenü.
+## F1 öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.
 func _unhandled_input(event: InputEvent) -> void:
+	if _overlay != null:
+		return
+	if event.is_action_pressed("open_settings"):
+		get_viewport().set_input_as_handled()
+		_open_settings()
+		return
 	if event.is_action_pressed("ui_cancel") and not SceneRouter.is_busy():
 		get_viewport().set_input_as_handled()
 		EventBus.returned_to_menu.emit()
 		SceneRouter.go_to(SceneRouter.MAIN_MENU)
 
+
+## Einstellungsmenü über die Welt legen; die Welt läuft weiter.
+func _open_settings() -> void:
+	_overlay = SETTINGS_MENU.instantiate() as SettingsMenu
+	_hud.add_child(_overlay)
+	_overlay.closed.connect(_on_settings_closed)
+
+
+## Overlay wurde geschlossen.
+func _on_settings_closed() -> void:
+	_overlay = null
