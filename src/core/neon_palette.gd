@@ -1,0 +1,75 @@
+class_name NeonPalette
+extends RefCounted
+## Zentrale Farbpalette der Stadt.
+##
+## Regel: Außerhalb dieser Datei werden KEINE Farbliterale verwendet.
+## Leuchtende Farben (Neon, Lampen, Fenster) werden über [method hdr] mit einem
+## Energie-Faktor > 1 versehen, damit der Glow der WorldEnvironment greift.
+
+# --- Umgebung -------------------------------------------------------------
+const NIGHT_SKY := Color("07040f")
+const FOG := Color("120826")
+const AMBIENT := Color("2a2150")
+const MOON := Color("e8e2ff")
+
+# --- Boden & Straße -------------------------------------------------------
+const ASPHALT := Color("15131d")
+const SIDEWALK := Color("2a2536")
+const CURB := Color("3a3448")
+const MARKING_WHITE := Color("bbbbcc")
+const MARKING_YELLOW := Color("e0b830")
+
+# --- Gebäude ---------------------------------------------------------------
+const BUILDING_BASE: Array[Color] = [
+	Color("1a1726"), Color("201a2e"), Color("16202a"), Color("241a24"),
+]
+const WINDOW_WARM := Color("ffd38a")
+const WINDOW_COOL := Color("8fe8ff")
+const WINDOW_MAGENTA := Color("ff8bf0")
+
+# --- Neon -----------------------------------------------------------------
+const NEON_PINK := Color("ff2fd0")
+const NEON_CYAN := Color("22e7ff")
+const NEON_YELLOW := Color("ffe14a")
+const NEON_GREEN := Color("7cff4f")
+const NEON_ORANGE := Color("ff6a2a")
+const NEON_VIOLET := Color("a05cff")
+const NEON_COLORS: Array[Color] = [
+	NEON_PINK, NEON_CYAN, NEON_YELLOW, NEON_GREEN, NEON_ORANGE, NEON_VIOLET,
+]
+
+# --- Licht & Signale ------------------------------------------------------
+const LAMP_WARM := Color("ffc070")
+const LAMP_COOL := Color("9fe6ff")
+const SIGNAL_RED := Color("ff2a3a")
+const SIGNAL_YELLOW := Color("ffb020")
+const SIGNAL_GREEN := Color("2aff8a")
+const HEADLIGHT := Color("fff6dd")
+const TAILLIGHT := Color("ff1830")
+
+# --- Figuren --------------------------------------------------------------
+const SKIN_TONES: Array[Color] = [
+	Color("f3d0b5"), Color("e2b48f"), Color("c68a62"),
+	Color("9a6440"), Color("6e4429"), Color("4a2c1a"),
+]
+const HAIR_COLORS: Array[Color] = [
+	Color("1a1410"), Color("3b2616"), Color("7a4a22"), Color("d9b25a"),
+	Color("c8c8d0"), Color("ff2fd0"), Color("22e7ff"), Color("a05cff"),
+]
+const DOG_FUR: Array[Color] = [
+	Color("3b2616"), Color("1a1410"), Color("e8e0d0"), Color("c8903a"), Color("8a8a92"),
+]
+
+# --- UI -------------------------------------------------------------------
+const UI_TEXT := Color("e9e4ff")
+const UI_TEXT_DIM := Color("8c84b0")
+const UI_ACCENT := NEON_CYAN
+const UI_FOCUS := NEON_PINK
+
+## Standard-Energie für leuchtende Flächen.
+const GLOW_ENERGY_DEFAULT := 3.0
+
+
+## Liefert eine HDR-Farbe (Werte > 1), die vom Glow-Effekt erfasst wird.
+static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
+	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)

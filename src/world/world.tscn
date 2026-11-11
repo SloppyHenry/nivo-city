@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/world.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/world/environment/pixel_viewport.tscn" id="2_pixel"]
+[ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="3_env"]
+
+[node name="World" type="Node"]
+script = ExtResource("1_script")
+
+[node name="PixelViewport" parent="." instance=ExtResource("2_pixel")]
+
+[node name="Scene3D" type="Node3D" parent="PixelViewport/SubViewport"]
+
+[node name="NightEnvironment" type="WorldEnvironment" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("3_env")
+
+[node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
+current = true
+
+[node name="Ground" type="MeshInstance3D" parent="PixelViewport/SubViewport/Scene3D"]
+
+[node name="NeonCubes" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="HintLabel" type="Label" parent="Hud"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 400.0
+offset_bottom = 24.0
+theme_override_font_sizes/font_size = 8
+text = "Die Stadt entsteht in Phase 2 · ESC: Menü"
+
+[editable path="PixelViewport"]

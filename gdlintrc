@@ -1,0 +1,6 @@
+# gdtoolkit (pip install "gdtoolkit==4.*") – gdlint-Konfiguration
+max-line-length: 110
+max-file-lines: 300
+function-arguments-number: 6
+max-public-methods: 20
+max-returns: 6
