@@ -36,9 +36,8 @@ func assert_eq(actual: Variant, expected: Variant, message: String = "") -> void
 
 func assert_almost_eq(actual: float, expected: float, tolerance: float = 0.0001, message: String = "") -> void:
 	if absf(actual - expected) > tolerance:
-		_failures.append("assert_almost_eq: erwartet %f ± %f, erhalten %f. %s" % [
-			expected, tolerance, actual, message,
-		])
+		var text: String = "assert_almost_eq: erwartet %f ± %f, erhalten %f. %s"
+		_failures.append(text % [expected, tolerance, actual, message])
 
 
 func get_failures() -> PackedStringArray:
