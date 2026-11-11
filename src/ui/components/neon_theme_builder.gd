@@ -21,6 +21,7 @@ static func build() -> Theme:
 	_add_panel(theme)
 	_add_slider(theme)
 	_add_check_button(theme)
+	_add_tabs(theme)
 	return theme
 
 
@@ -105,3 +106,18 @@ static func _add_check_button(theme: Theme) -> void:
 		make_box(Color(NeonPalette.NIGHT_SKY, 0.85), NeonPalette.UI_FOCUS)
 	)
 	theme.set_stylebox("focus", "CheckButton", make_box(transparent, NeonPalette.UI_FOCUS))
+
+
+## TabContainer: dunkles Panel, aktiver Reiter mit Fokusrand, inaktive gedimmt.
+static func _add_tabs(theme: Theme) -> void:
+	var transparent := Color(NeonPalette.NIGHT_SKY, 0.0)
+	theme.set_stylebox("panel", "TabContainer", make_box(transparent, NeonPalette.AMBIENT))
+	theme.set_stylebox(
+		"tab_selected", "TabContainer", make_box(NeonPalette.FOG, NeonPalette.UI_FOCUS)
+	)
+	theme.set_stylebox("tab_unselected", "TabContainer", make_box(transparent, NeonPalette.AMBIENT))
+	theme.set_stylebox("tab_hovered", "TabContainer", make_box(transparent, NeonPalette.UI_ACCENT))
+	theme.set_stylebox("tab_focus", "TabContainer", make_box(transparent, NeonPalette.UI_FOCUS))
+	theme.set_color("font_selected_color", "TabContainer", NeonPalette.UI_FOCUS)
+	theme.set_color("font_unselected_color", "TabContainer", NeonPalette.UI_TEXT_DIM)
+	theme.set_color("font_hovered_color", "TabContainer", NeonPalette.UI_TEXT)
