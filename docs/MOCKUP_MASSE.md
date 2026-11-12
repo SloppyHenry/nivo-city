@@ -7,6 +7,8 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Kamera: FOV 48, near 0.5, far 400, Start (42, 58, 52), Orbit-Ziel (0, 3, 0), Auto-Rotation 0.35, max. Polarwinkel 0.47·π, Abstand 6–130, Dämpfung an
 - Nebel: exponentiell, Dichte = Regler × 0.021 (Standard 0.4 → 0.0084)
 - Bloom: Stärke 0.8, Radius 0.35, Schwelle 0.72; Tonemapping ACES, Belichtung 0.9
+- Godot-Glow ist kein UnrealBloom: es hat keinen Radius. `NightEnvironment` bildet den Blur über die Stufen 1–6 von `GLOW_LEVELS` (`0.8, 0.55, 0.35, 0.25, 0.15`) und setzt `GLOW_BLOOM` auf 0,25; die Schwelle bleibt 0,75 statt 0,72.
+- Nebelfarbe im Mockup `#1a0b33`; `NeonPalette.FOG` ist seit Phase 10.B dasselbe.
 - Himmel `#07040f`; Mond (Ikosaeder r = 6) bei (−120, 95, −160) in `MOON` × 1.4, ohne Nebel
 - Hemisphärenlicht oben `#4a3a90`, unten `#0a0614`, 0.55; Ambient `AMBIENT` 0.35
 - Godot hat kein Hemisphärenlicht: `NightEnvironment` mischt den Himmelanteil `AMBIENT_SKY` × 0,55 und die Füllfarbe `AMBIENT` × 0,35 zu einer Umgebungsfarbe (Energie 1). Der untere Anteil `#0a0614` fehlt, weil Godot nur eine Farbe kennt; der Boden ist deshalb etwas dunkler als im Mockup.

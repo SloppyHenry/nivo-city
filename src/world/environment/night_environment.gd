@@ -7,6 +7,11 @@ extends WorldEnvironment
 
 const BASE_GLOW_INTENSITY: float = 0.8
 const GLOW_THRESHOLD: float = 0.75
+## Ausbreitung des Glow: das Mockup-Blur (Radius 0,35) erreicht mehrere Stufen.
+## Index 0 entspricht der Stufe 1 von [Environment.glow_levels].
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.8, 0.55, 0.35, 0.25, 0.15]
+## Breiter Grundbelag wie beim UnrealBloom-Pass des Mockups.
+const GLOW_BLOOM: float = 0.25
 ## Bei Standard-Nebel 0.4 ergibt das 0.0084 wie im Mockup.
 const MAX_FOG_DENSITY: float = 0.021
 ## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
@@ -53,6 +58,9 @@ func _create_environment() -> Environment:
 	env.tonemap_exposure = EXPOSURE
 	env.glow_enabled = true
 	env.glow_hdr_threshold = GLOW_THRESHOLD
+	for i: int in GLOW_LEVELS.size():
+		env.set_glow_level(i + 1, GLOW_LEVELS[i])
+	env.glow_bloom = GLOW_BLOOM
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = NeonPalette.FOG
