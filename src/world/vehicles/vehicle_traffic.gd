@@ -57,36 +57,72 @@ func _fits(driver: VehicleDriver) -> bool:
 	return true
 
 
+## Die Kennnummer von [vehicle] in [member vehicles]; -1 wenn nicht enthalten.
+func _index_of(vehicle: Vehicle) -> int:
+	for i: int in vehicles.size():
+		if vehicles[i] == vehicle:
+			return i
+	return -1
+
+
+## Die Frame-Positionen aller Autos, frisch gesammelt.
+func _frame_positions() -> Array[Vector2]:
+	var pos: Array[Vector2] = []
+	for vehicle: Vehicle in vehicles:
+		pos.append(vehicle.driver.position())
+	return pos
+
+
+## Die Frame-Blickrichtungen aller Autos, frisch gesammelt.
+func _frame_headings() -> Array[Vector2]:
+	var head: Array[Vector2] = []
+	for vehicle: Vehicle in vehicles:
+		head.append(vehicle.driver.heading())
+	return head
+
+
+## Die Lücke zum Vordermann von Auto [index] mit den Frame-Werten [pos] und [head].
+func _gap_with(index: int, pos: Array[Vector2], head: Array[Vector2]) -> float:
+	var best: float = NO_GAP
+	for other: int in vehicles.size():
+		if other == index:
+			continue
+		var gap: float = VehicleDriver.gap_to(pos[index], head[index], pos[other])
+		if gap < best:
+			best = gap
+	if obstacle != null:
+		var o: Vector2 = Vector2(obstacle.position.x, obstacle.position.z)
+		var obstacle_gap: float = VehicleDriver.gap_to(pos[index], head[index], o)
+		if obstacle_gap < best:
+			best = obstacle_gap
+	return best
+
+
 ## Steuert alle Autos mit der Framezeit.
 func _process(delta: float) -> void:
 	step(delta)
 
 
-## Fortschritt: für jedes Auto die Lücke zum Vordermann, dann vorwärts.
+## Fortschritt: zuerst die Frame-Werte aller Autos sammeln, dann jeder
+## vorwärts; alle Autos sehen damit die Positionen vor dem Fortschritt.
 func step(delta: float) -> void:
-	for vehicle: Vehicle in vehicles:
-		vehicle.advance(delta, lead_gap_of(vehicle))
+	var pos: Array[Vector2] = _frame_positions()
+	var head: Array[Vector2] = _frame_headings()
+	for i: int in vehicles.size():
+		vehicles[i].advance(delta, _gap_with(i, pos, head))
 
 
 ## Freier Stoßstangen-Abstand zum nächsten Hindernis vor diesem Auto: der
 ## kleinste Abstand über alle anderen Autos und das optionale Hindernis;
-## [constant NO_GAP], wenn nichts vor dem Auto liegt.
+## [constant NO_GAP], wenn nichts vor dem Auto liegt. Die Frame-Werte werden
+## je Aufruf neu gesammelt.
 func lead_gap_of(vehicle: Vehicle) -> float:
-	var pos: Vector2 = vehicle.driver.position()
-	var heading: Vector2 = vehicle.driver.heading()
-	var best: float = NO_GAP
-	for other: Vehicle in vehicles:
-		if other == vehicle:
-			continue
-		var gap: float = VehicleDriver.gap_to(pos, heading, other.driver.position())
-		if gap < best:
-			best = gap
-	if obstacle != null:
-		var o: Vector2 = Vector2(obstacle.position.x, obstacle.position.z)
-		var obstacle_gap: float = VehicleDriver.gap_to(pos, heading, o)
-		if obstacle_gap < best:
-			best = obstacle_gap
-	return best
+	var index: int = _index_of(vehicle)
+	if index < 0:
+		return NO_GAP
+	var pos: Array[Vector2] = _frame_positions()
+	var head: Array[Vector2] = _frame_headings()
+	return _gap_with(index, pos, head)
 
 
 ## Entfernt ein Auto aus der Stadt (z. B. wenn der Spieler es übernimmt).

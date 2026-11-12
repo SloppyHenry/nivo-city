@@ -15,8 +15,15 @@ const APART_MIN: float = 1.0
 const SPAWN_MIN: float = 7.9
 ## Toleranz für Pose und Lücke.
 const POSE_TOL: float = 0.01
+## Toleranz für die Lücke vor und nach dem Schritt.
+const GAP_TOL: float = 0.001
 ## Abstand des Hindernisses vor dem Auto in m.
 const OBSTACLE_DIST: float = 8.0
+## Zahl der Autos im Schritt-Lücken-Test.
+const PAIR_COUNT: int = 3
+## Tempo, das alle drei Fahrer setzen (m/s); klein genug, dass keiner wegen
+## des Vordermanns oder der Ampel darunter bleibt
+const DRIVE_SPEED: float = 3.0
 ## Seed für alle Tests; hält in 90 s Simulation alle nicht-geistigen
 ## Autos über 1 m auseinander.
 const SEED: int = 6
@@ -156,5 +163,38 @@ func test_obstacle_stops_car() -> void:
 	obstacle.free()
 	(base["controller"] as TrafficLightController).free()
 
+
+## step() sammelt die Positionen vor dem Fortschritt, lead_gap_of() sammelt
+## neu: weil alle drei Autos im Schritt dieselbe Strecke zurücklegen, bleibt
+## die Lücke des mittleren Autos vor und nach dem Schritt gleich.
+func test_step_uses_same_gap_as_lead_gap_of() -> void:
+	var base := _base(SEED)
+	var root := Node.new()
+	var traffic := VehicleTraffic.new()
+	root.add_child(traffic)
+	traffic.spawn(PAIR_COUNT, base["graph"], base["controller"], base["rng"])
+	assert_true(traffic.vehicles.size() == PAIR_COUNT, "drei Autos erzeugt")
+	var car: Vehicle = traffic.vehicles[0]
+	var lead: Vehicle = traffic.vehicles[1]
+	var behind: Vehicle = traffic.vehicles[2]
+	for driver: VehicleDriver in [car.driver, lead.driver, behind.driver]:
+		driver.node = car.driver.node
+		driver.dir = car.driver.dir
+		driver.next_dir = car.driver.next_dir
+		driver.mode = VehicleDriver.Mode.SEGMENT
+		driver.cruise = DRIVE_SPEED
+		driver.speed = DRIVE_SPEED
+	car.driver.s = 0.0
+	lead.driver.s = OBSTACLE_DIST
+	behind.driver.s = -OBSTACLE_DIST
+	var gap: float = traffic.lead_gap_of(car)
+	assert_true(gap > 0.0, "Lücke vor dem Schritt positiv")
+	traffic.step(STEP)
+	assert_almost_eq(
+		traffic.lead_gap_of(car), gap, GAP_TOL, "gleiche Lücke vor und nach dem Schritt"
+	)
+	root.free()
+	(base["controller"] as TrafficLightController).free()
+
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Spawn-Abstand, Pose,
-## Bewegung mit Abstand und die Lücke gegen ein Hindernis.
+## Bewegung mit Abstand, die Lücke gegen ein Hindernis und die Frame-Lücke.
