@@ -152,7 +152,63 @@ func test_bounds() -> void:
 	assert_eq(car.position.y, 0.0, "y unverändert")
 
 
+## Auto-Kollision: trennt das Auto auf CAR_HIT_DISTANCE und dämpft das Tempo.
+func test_car_hit_pushes_out() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2.ZERO, 0.0)
+	car.speed = SPEED_20
+	var blocker := Vector2(0.0, 3.0)
+	car.collide_cars([blocker])
+	assert_true((car.position - blocker).length() >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "Abstand")
+	assert_true(car.position.y <= HIT_TOL, "bleibt vor dem Hindernis stehen")
+	assert_almost_eq(car.speed, SPEED_20 * CarPhysics.HIT_SPEED_KEEP, HIT_TOL)
+
+
+## Hindernis genau auf dem Auto: es wird rückwärts herausgeschoben (yaw 0 = +z).
+func test_car_hit_on_same_point() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2.ZERO, 0.0)
+	car.collide_cars([Vector2.ZERO])
+	assert_true(
+		car.position.y <= -CarPhysics.CAR_HIT_DISTANCE + HIT_TOL,
+		"rückwärts herausgeschoben"
+	)
+
+
+## Personen-Kollision: kleinerer Abstand, stärkere Dämpfung.
+func test_ped_hit_pushes_out() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2.ZERO, 0.0)
+	car.speed = SPEED_20
+	var blocker := Vector2(0.0, 1.2)
+	car.collide_pedestrians([blocker])
+	assert_true((car.position - blocker).length() >= CarPhysics.PED_HIT_DISTANCE - HIT_TOL, "Abstand")
+	assert_true(car.position.y <= HIT_TOL, "bleibt vor der Person stehen")
+	assert_almost_eq(car.speed, SPEED_20 * CarPhysics.PED_SPEED_KEEP, HIT_TOL)
+
+
+## Weit entfernte Hindernisse ändern Position und Tempo nicht.
+func test_hits_ignore_far() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2.ZERO, 0.0)
+	car.speed = SPEED_20
+	car.collide_cars([Vector2(0.0, 10.0)])
+	car.collide_pedestrians([Vector2(2.0, 10.0)])
+	assert_eq(car.position, Vector2.ZERO, "Position unverändert")
+	assert_eq(car.speed, SPEED_20, "Tempo unverändert")
+
+
+## Seiten-Fall: ein Auto seitlich der Blickachse wird seitlich hinausgeschoben.
+func test_side_hit_pushes_out() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2(3.0, 0.0), 0.0)
+	car.collide_cars([Vector2.ZERO])
+	assert_true(car.position.x >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "seitlich hinaus")
+	assert_eq(car.position.y, 0.0, "y unverändert")
+
+
 ## Zusammenfassung: geprüft sind Beschleunigung und Grenze, Fahrt entlang
 ## yaw, Auslaufen, Bremsen, Rückwärts, Bremsen vor Rückwärts, Lenken nach
 ## rechts und links, kein Drehen im Stillstand, Kollision von außen und
-## innen sowie der Kartenrand.
+## innen sowie der Kartenrand; dazu Auto- und Personen-Kollision (Hinaus-
+## schieben, Rückwärts-Stehen auf dem Hindernis, weite und seitliche Fälle).

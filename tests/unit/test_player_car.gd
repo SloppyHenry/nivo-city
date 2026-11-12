@@ -3,6 +3,13 @@ extends "res://tests/test_case.gd"
 
 ## Schrittweite der Simulation in Sekunden.
 const DT: float = 0.1
+## Abstand der Hindernisse voraus in m und Toleranz der Steh-Assertion.
+const BLOCK_CAR_Z: float = 6.0
+const BLOCK_PED_Z: float = 4.0
+const STOP_TOL: float = 0.01
+## Fahrschritte der Hindernis- und der freien Fahrt.
+const BLOCK_STEPS: int = 30
+const FREE_STEPS: int = 20
 
 
 ## Auto mit Standardwerten ohne Hindernisse.
@@ -46,3 +53,42 @@ func test_pick_index() -> void:
 	assert_eq(DriveController.pick_index(pts, Vector2(500, 500), 20.0), -1, "keiner")
 	var none: Array[Vector2] = []
 	assert_eq(DriveController.pick_index(none, Vector2.ZERO, 20.0), -1, "leer")
+
+
+## Gasfahrt endet vor einem Auto: losgefahren, aber davor stehengeblieben.
+func test_drive_stops_before_car() -> void:
+	var car: PlayerCar = _car()
+	car.place(Vector2.ZERO, 0.0)
+	car.car_centers = [Vector2(0.0, BLOCK_CAR_Z)]
+	for _i: int in BLOCK_STEPS:
+		car.drive(DT, 1.0, 0.0, false)
+	assert_true(car.position.z > 0.0, "fährt los")
+	assert_true(
+		car.position.z <= BLOCK_CAR_Z - CarPhysics.CAR_HIT_DISTANCE + STOP_TOL,
+		"bleibt vor dem Auto stehen"
+	)
+	car.free()
+
+
+## Gasfahrt endet vor einer Person: Abstand PED_HIT_DISTANCE bleibt eingehalten.
+func test_drive_stops_before_pedestrian() -> void:
+	var car: PlayerCar = _car()
+	car.place(Vector2.ZERO, 0.0)
+	car.ped_centers = [Vector2(0.0, BLOCK_PED_Z)]
+	for _i: int in BLOCK_STEPS:
+		car.drive(DT, 1.0, 0.0, false)
+	assert_true(
+		car.position.z <= BLOCK_PED_Z - CarPhysics.PED_HIT_DISTANCE + STOP_TOL,
+		"bleibt vor der Person stehen"
+	)
+	car.free()
+
+
+## Ohne Hindernisse fährt das Auto ungeteilt weiter.
+func test_empty_blockers_drive() -> void:
+	var car: PlayerCar = _car()
+	car.place(Vector2.ZERO, 0.0)
+	for _i: int in FREE_STEPS:
+		car.drive(DT, 1.0, 0.0, false)
+	assert_true(car.position.z > 5.0, "fährt ungeteilt")
+	car.free()

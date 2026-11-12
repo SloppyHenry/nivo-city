@@ -40,6 +40,10 @@ var horn: AudioStreamPlayer
 var lots: Array[Rect2] = []
 ## Halbe Kantenlänge der Karte.
 var half_extent: float = 100.0
+## Mittelpunkte der anderen Autos (xz) als Hindernis für das Spielerauto.
+var car_centers: Array[Vector2] = []
+## Mittelpunkte der Bürger:innen und Hunde (xz) als Hindernis für das Spielerauto.
+var ped_centers: Array[Vector2] = []
 
 
 ## Baut Körper, Scheinwerfer und Kamera; [color] ist die Neonfarbe des Autos.
@@ -90,6 +94,8 @@ func _physics_process(delta: float) -> void:
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	physics.step(delta, throttle, steer, brake)
 	physics.collide(lots, half_extent)
+	physics.collide_cars(car_centers)
+	physics.collide_pedestrians(ped_centers)
 	apply_pose()
 
 

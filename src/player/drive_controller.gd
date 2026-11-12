@@ -40,6 +40,36 @@ static func pick_index(points: Array[Vector2], mouse: Vector2, radius: float) ->
 	return best
 
 
+## Jede Frame: dem Spielerauto die Hindernisse (andere Autos, Bürger:innen) geben.
+func _process(_delta: float) -> void:
+	if car == null:
+		return
+	car.car_centers = _car_centers()
+	car.ped_centers = _ped_centers()
+
+
+## Mittelpunkte aller KI-Autos in der xz-Ebene; leer ohne Stadt.
+func _car_centers() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _city == null or _city.vehicles == null:
+		return out
+	for v: Vehicle in _city.vehicles.vehicles:
+		out.append(Vector2(v.position.x, v.position.z))
+	return out
+
+
+## Mittelpunkte der Bürger:innen und ihrer Hunde in der xz-Ebene; leer ohne Stadt.
+func _ped_centers() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _city == null or _city.citizens == null:
+		return out
+	for c: Citizen in _city.citizens.citizens:
+		out.append(Vector2(c.brain.position.x, c.brain.position.y))
+		if c.dog != null:
+			out.append(Vector2(c.dog.pos.x, c.dog.pos.y))
+	return out
+
+
 ## Klicks, F2 und Esc auswerten.
 func _unhandled_input(event: InputEvent) -> void:
 	if car != null and (event.is_action_pressed("toggle_drive") or event.is_action_pressed("ui_cancel")):

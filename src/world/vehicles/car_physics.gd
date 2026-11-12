@@ -28,6 +28,12 @@ const SPEED_STEER_LOSS: float = 0.6
 const HIT_RADIUS: float = 1.3
 const HIT_SPEED_KEEP: float = 0.4
 const STAND_SPEED: float = 0.5
+## Mindestabstand Zentrum zu Zentrum zweier Autos (m).
+const CAR_HIT_DISTANCE: float = 3.4
+## Mindestabstand Auto zu Person oder Hund (m).
+const PED_HIT_DISTANCE: float = 1.6
+## Tempo-Dämpfung nach einer Personen-Kollision (0..1).
+const PED_SPEED_KEEP: float = 0.2
 ## Kleiner Abstand für die Richtungsbestimmung beim Hinausschieben.
 const HIT_EPSILON: float = 0.0001
 
@@ -100,6 +106,31 @@ func collide(lots: Array[Rect2], half_extent: float) -> void:
 			_push_out_of(r)
 		speed *= HIT_SPEED_KEEP
 	_limit_bounds(half_extent)
+
+
+## Schiebt das Auto aus allen Mittelpunkten [centers] auf [min_distance]
+## Abstand hinaus und dämpft das Tempo um den Faktor [keep].
+func collide_circles(centers: Array[Vector2], min_distance: float, keep: float) -> void:
+	for c: Vector2 in centers:
+		var offset: Vector2 = position - c
+		var dist: float = offset.length()
+		if dist >= min_distance:
+			continue
+		if dist > HIT_EPSILON:
+			position = c + offset / dist * min_distance
+		else:
+			position -= forward() * min_distance
+		speed *= keep
+
+
+## Kreis-Kollision mit anderen Autos (siehe [constant CAR_HIT_DISTANCE]).
+func collide_cars(centers: Array[Vector2]) -> void:
+	collide_circles(centers, CAR_HIT_DISTANCE, HIT_SPEED_KEEP)
+
+
+## Kreis-Kollision mit Bürger:innen und Hunden (siehe [constant PED_HIT_DISTANCE]).
+func collide_pedestrians(centers: Array[Vector2]) -> void:
+	collide_circles(centers, PED_HIT_DISTANCE, PED_SPEED_KEEP)
 
 
 ## Autmittelpunkt liegt im Rechteck: zur nächstgelegenen Kante hinaus
