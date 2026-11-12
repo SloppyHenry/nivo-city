@@ -2,6 +2,8 @@ extends SceneTree
 ## Kamera-Treiber: Welt laden, Kamera auf Ansichten setzen, Screenshots.
 
 const SHOT_DIR: String = ".gyro_tmp/shots/"
+## Sichtfeld für Vergleichs-Screenshots: 48 wie im Mockup, nicht 75 wie im Spiel.
+const COMPARE_FOV: float = 48.0
 var _frames: int = 0
 var _views: Array = []
 
@@ -29,4 +31,5 @@ func _process(_delta: float) -> bool:
 			cam.set("distance", float(v[3]))
 			cam.set("target", Vector3(float(v[4]), float(v[5]), float(v[6])))
 			cam.set("_idle", -1000.0)
+			cam.set("fov", COMPARE_FOV)
 	return _frames > (_views.size() + 1) * 60
