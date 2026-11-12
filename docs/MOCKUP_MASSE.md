@@ -39,6 +39,7 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Alle 9 m ab 13 m vom Kreuzungsmittelpunkt bis 76 m, beidseitig bei ±4.35
 - Mast 5 m, Leuchte auf 4.9; Farbe abwechselnd `LAMP_WARM`/`LAMP_COOL`
 - Echtes Licht: Reichweite 13, nur die nächsten (Mockup: max. 12); sonst nur Emission und ein additiver Bodenkegel r = 3, Deckkraft 0.42
+- Godots Licht-Einheiten sind anders als Three.js: `LightBudget.LIGHT_ENERGY` steht auf 12 statt der Mockup-Stärke 14 und ergibt denselben Eindruck auf dem Asphalt. Der Bodenkegel nutzt die Fallkurve des Mockup-Verlaufs: 1 in der Mitte, 0,35 auf halbem Radius.
 
 ## Neonschilder
 

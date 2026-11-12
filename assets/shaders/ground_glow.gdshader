@@ -10,7 +10,8 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 void fragment() {
+	// Die Fallkurve folgt dem Mockup: 1 in der Mitte, 0,35 am Rand der Hälfte.
 	float d = clamp(length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);
-	float fade = (1.0 - d) * (1.0 - d);
+	float fade = clamp(1.0 - 1.3 * d, 0.0, 1.0);
 	ALBEDO = srgb_to_linear(COLOR.rgb) * fade * opacity;
 }
