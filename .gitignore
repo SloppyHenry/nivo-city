@@ -15,3 +15,6 @@ export_credentials.cfg
 
 # Arbeitsordner der lokalen Coder-Modelle
 /.gyro_tmp/
+
+# Python-Werkzeuge für Format und Lint
+/.venv/
