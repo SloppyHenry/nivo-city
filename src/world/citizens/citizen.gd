@@ -22,6 +22,10 @@ var body: CitizenBody
 var profile: CitizenProfile
 ## Das Hündchen an der Leine, falls das Profil einen Hund hat.
 var dog: Dog = null
+## Die Anführer:in, der diese Person folgt; null bei einer Anführer:in.
+var leader: Citizen = null
+## Der Gruppen-Slot dieser Begleitung; 0 bei der Anführer:in.
+var slot: int = 0
 ## Gehweghöhe, auf der die Person außerhalb von Straßen steht.
 var sidewalk_y: float = 0.18
 ## Aktuelle Höhe der Person über dem Boden.
@@ -60,10 +64,41 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Fortschritt: Gehirn, Bodenhebung, Drehung und Körperanimation.
+## Fortschritt: Begleitung folgt der Anführer:in, sonst Gehirn und Darstellung.
 func advance(delta: float) -> void:
+	if leader != null:
+		_follow_leader(delta)
+		return
 	var before: Vector2 = brain.position
 	brain.update(delta)
+	_present(delta, before)
+
+
+## Diese Person folgt [p_leader] am Gruppen-Slot [p_slot] mit gleicher Geschwindigkeit.
+func follow(p_leader: Citizen, p_slot: int) -> void:
+	leader = p_leader
+	slot = p_slot
+	profile.walk_speed = p_leader.profile.walk_speed
+	brain.speed = p_leader.brain.speed
+
+
+## Begleitung übernimmt Position, Blick und Bewegung der Anführer:in.
+func _follow_leader(delta: float) -> void:
+	var heading: Vector2 = leader.brain.heading
+	var side: Vector2 = Vector2(heading.y, -heading.x)
+	var off: Vector2 = GroupPlanner.offset(slot)
+	var target: Vector2 = leader.brain.position + side * off.x + heading * off.y
+	var before: Vector2 = brain.position
+	brain.position = target
+	brain.heading = heading
+	brain.moving = leader.brain.moving
+	_ground_y = leader._ground_y
+	_apply_position()
+	_present(delta, before)
+
+
+## Darstellung nach dem Gehirn-Update: Bodenhebung, Drehung, Animation, Hund.
+func _present(delta: float, before: Vector2) -> void:
 	var moved: float = before.distance_to(brain.position)
 	var ziel: float = 0.0
 	if brain.machine.current_name != STATE_CROSS:

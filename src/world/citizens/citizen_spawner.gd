@@ -29,3 +29,15 @@ func spawn(
 		add_child(citizen)
 		citizen.setup(profile, graph, traffic, rng, i, start_node, sidewalk_y)
 		citizens.append(citizen)
+	var plan: Array[int] = GroupPlanner.plan(count, rng)
+	var slots: Array[int] = []
+	slots.resize(count)
+	slots.fill(0)
+	for i: int in citizens.size():
+		var leader_idx: int = plan[i]
+		if leader_idx < 0:
+			continue
+		slots[i] = slots[leader_idx] + 1
+		slots[leader_idx] = slots[i]
+		citizens[i].follow(citizens[leader_idx], slots[i])
+		citizens[i].advance(0.0)

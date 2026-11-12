@@ -15,6 +15,10 @@ const HEADING_TOL: float = 0.5
 const GROUND_TOL: float = 0.001
 ## Seed für alle Tests.
 const SEED: int = 7
+## Bürgeranzahl für den Begleitungs-Test.
+const FOLLOW_COUNT: int = 30
+## Maximale Distanz einer Begleitung zur Anführer:in in m (xz-Ebene).
+const FOLLOW_MAX: float = 1.0
 
 
 ## Welt aus Netz, Graph, Ampel und Zufall mit festem Seed.
@@ -130,5 +134,38 @@ func test_citizen_faces_heading() -> void:
 	controller.free()
 
 
+## Begleitungen bleiben nach 10 s Simulation höchstens 1 m von ihrer
+## Anführer:in entfernt (xz-Ebene).
+func test_followers_stay_beside_leader() -> void:
+	var world := _world()
+	var controller: TrafficLightController = world["controller"]
+	var root := Node.new()
+	var spawner := CitizenSpawner.new()
+	root.add_child(spawner)
+	spawner.spawn(
+		FOLLOW_COUNT,
+		world["graph"],
+		controller,
+		world["rng"],
+		world["sidewalk_y"]
+	)
+	var steps := int(10.0 / STEP)
+	for _step: int in steps:
+		controller.tick(STEP)
+		for citizen: Citizen in spawner.citizens:
+			citizen.advance(STEP)
+	var followers: int = 0
+	for citizen: Citizen in spawner.citizens:
+		if citizen.leader == null:
+			continue
+		followers += 1
+		var dx: float = citizen.brain.position.x - citizen.leader.brain.position.x
+		var dy: float = citizen.brain.position.y - citizen.leader.brain.position.y
+		assert_true(Vector2(dx, dy).length() <= FOLLOW_MAX, "Begleitung nahe Anführer:in")
+	assert_true(followers > 0, "Es gibt mindestens eine Begleitung")
+	root.free()
+	controller.free()
+
+
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Bewegung mit
-## Bodenhöhe und Blickrichtung.
+## Bodenhöhe, Blickrichtung und Begleitungsabstand.
