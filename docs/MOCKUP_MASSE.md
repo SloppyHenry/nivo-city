@@ -9,6 +9,7 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Bloom: Stärke 0.8, Radius 0.35, Schwelle 0.72; Tonemapping ACES, Belichtung 0.9
 - Himmel `#07040f`; Mond (Ikosaeder r = 6) bei (−120, 95, −160) in `MOON` × 1.4, ohne Nebel
 - Hemisphärenlicht oben `#4a3a90`, unten `#0a0614`, 0.55; Ambient `AMBIENT` 0.35
+- Godot hat kein Hemisphärenlicht: `NightEnvironment` mischt den Himmelanteil `AMBIENT_SKY` × 0,55 und die Füllfarbe `AMBIENT` × 0,35 zu einer Umgebungsfarbe (Energie 1). Der untere Anteil `#0a0614` fehlt, weil Godot nur eine Farbe kennt; der Boden ist deshalb etwas dunkler als im Mockup.
 - Sterne: 500 Punkte auf Radius 260, Höhenwinkel 0.08–1.2 rad
 
 ## Straße (eine Kreuzung im Mockup, im Spiel ein Raster aus `CityConfig`)

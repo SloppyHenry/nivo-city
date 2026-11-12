@@ -10,6 +10,8 @@ extends RefCounted
 const NIGHT_SKY := Color("07040f")
 const FOG := Color("120826")
 const AMBIENT := Color("2a2150")
+## Himmelanteil des Umgebungslichts wie im Mockup (Hemisphärenlicht oben).
+const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
 
 # --- Boden & Straße -------------------------------------------------------

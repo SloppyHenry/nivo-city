@@ -9,7 +9,11 @@ const BASE_GLOW_INTENSITY: float = 0.8
 const GLOW_THRESHOLD: float = 0.75
 ## Bei Standard-Nebel 0.4 ergibt das 0.0084 wie im Mockup.
 const MAX_FOG_DENSITY: float = 0.021
-const AMBIENT_ENERGY: float = 0.35
+## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
+## Himmelanteil (0,55 wie im Mockup) und der Füllfarbe (0,35 wie im Mockup).
+const AMBIENT_SKY_ENERGY: float = 0.55
+const AMBIENT_FILL_ENERGY: float = 0.35
+const AMBIENT_ENERGY: float = 1.0
 const VOLUMETRIC_DENSITY: float = 0.02
 const EXPOSURE: float = 0.9
 ## Position des Monds; das Licht kommt von dort in Richtung Ursprung.
@@ -40,7 +44,10 @@ func _create_environment() -> Environment:
 	env.sky = _create_sky()
 	env.background_color = NeonPalette.NIGHT_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = NeonPalette.AMBIENT
+	env.ambient_light_color = (
+		NeonPalette.hdr(NeonPalette.AMBIENT_SKY, AMBIENT_SKY_ENERGY)
+		+ NeonPalette.hdr(NeonPalette.AMBIENT, AMBIENT_FILL_ENERGY)
+	)
 	env.ambient_light_energy = AMBIENT_ENERGY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = EXPOSURE
