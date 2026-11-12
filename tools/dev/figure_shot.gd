@@ -1,0 +1,69 @@
+extends SceneTree
+## Figuren-Treiber: legt die Kamera auf eine Gruppe Bürger:innen und speichert
+## Screenshots, um die Lesbarkeit der Figuren zu prüfen.
+
+const SHOT_DIR: String = ".gyro_tmp/shots/"
+## Frame, ab dem die Kamera auf die Figuren gelegt wird.
+const AIM_FRAME: int = 30
+## Frames für den ersten und den letzten Screenshot (nach der Kamera-Dämpfung).
+const FIRST_SHOT: int = 150
+const LAST_SHOT: int = 260
+## Suchradius der Figuren um den Blickpunkt in m.
+const SEARCH_RADIUS: float = 40.0
+## Blickpunkt über dem Boden der Figuren.
+const LOOK_Y: float = 0.9
+## Kamera-Einstellung: yaw, pitch und Abstand in m.
+const CAM_YAW: float = 0.6
+const CAM_PITCH: float = 0.16
+const CAM_DIST: float = 7.0
+
+var _frames: int = 0
+
+
+func _initialize() -> void:
+	change_scene_to_file("res://src/world/world.tscn")
+
+
+## Ein Frame: Figuren suchen, Kamera setzen, Screenshot.
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames == AIM_FRAME:
+		_aim(_spawner(current_scene))
+	if _frames == FIRST_SHOT or _frames == LAST_SHOT:
+		root.get_texture().get_image().save_png(
+			SHOT_DIR + "figures_%d.png" % _frames
+		)
+	return _frames > LAST_SHOT
+
+
+## Sucht den Mittelpunkt der Figuren und setzt die Kamera darauf.
+func _aim(spawner: Node) -> void:
+	if spawner == null:
+		return
+	var center: Vector3 = _nearest_center(spawner)
+	var cam: Node = current_scene.find_child("Camera3D", true, false)
+	cam.set("yaw", CAM_YAW)
+	cam.set("pitch", CAM_PITCH)
+	cam.set("distance", CAM_DIST)
+	cam.set("target", center)
+	cam.set("_idle", -1000.0)
+	print("FIGURES %d center %s" % [spawner.citizens.size(), center])
+
+
+## Ziel der nächsten Figur zur Kartenmitte, etwas über dem Boden.
+func _nearest_center(spawner: Node) -> Vector3:
+	var best: Vector3 = Vector3.ZERO
+	var best_dist: float = SEARCH_RADIUS
+	for c: Node in spawner.citizens:
+		var flat := Vector2(c.position.x, c.position.z)
+		if flat.length() <= best_dist:
+			best_dist = flat.length()
+			best = c.position
+	return Vector3(best.x, LOOK_Y, best.z)
+
+
+## Findet den CitizenSpawner in der Stadt.
+func _spawner(scene: Node) -> Node:
+	if scene == null:
+		return null
+	return scene.find_child("Citizens", true, false)
