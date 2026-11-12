@@ -11,6 +11,8 @@ const TURN_SPEED: float = 10.0
 const LIFT_SPEED: float = 4.0
 ## Zustand des Gehirns beim Überqueren einer Straße.
 const STATE_CROSS: StringName = &"cross"
+## Höhe der Hand für den Leinenanfang; x folgt CitizenParts.ARM_OFFSET_X.
+const HAND_HEIGHT: float = 0.65
 
 ## Das Gehirn dieser Person (Logik, kein Node).
 var brain: CitizenBrain
@@ -18,6 +20,8 @@ var brain: CitizenBrain
 var body: CitizenBody
 ## Das Profil dieser Person.
 var profile: CitizenProfile
+## Das Hündchen an der Leine, falls das Profil einen Hund hat.
+var dog: Dog = null
 ## Gehweghöhe, auf der die Person außerhalb von Straßen steht.
 var sidewalk_y: float = 0.18
 ## Aktuelle Höhe der Person über dem Boden.
@@ -45,6 +49,10 @@ func setup(
 	_ground_y = sidewalk_y
 	_apply_position()
 	rotation.y = atan2(brain.heading.x, brain.heading.y)
+	if profile.has_dog:
+		dog = Dog.new()
+		add_child(dog)
+		dog.setup(profile, brain.position, brain.heading)
 
 
 ## Läuft die Person mit der Framezeit.
@@ -68,6 +76,15 @@ func advance(delta: float) -> void:
 		minf(1.0, TURN_SPEED * delta)
 	)
 	body.animate(delta, moved, brain.moving)
+	if dog != null:
+		var speed: float = profile.walk_speed if brain.moving else 0.0
+		dog.advance(delta, brain.position, brain.heading, speed, _ground_y, hand_world())
+
+
+## Weltposition der Hand, von der die Leine startet.
+func hand_world() -> Vector3:
+	var local: Vector3 = Vector3(CitizenParts.ARM_OFFSET_X, HAND_HEIGHT, 0.0)
+	return position + Basis(Vector3.UP, rotation.y) * local * profile.height_scale
 
 
 ## Setzt die Node-Position aus Gehirnposition und Bodenhöhe.

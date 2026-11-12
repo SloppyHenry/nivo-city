@@ -42,7 +42,7 @@ var _amount: float = 0.0
 func setup(p_profile: CitizenProfile) -> void:
 	profile = p_profile
 	upper = MeshInstance3D.new()
-	upper.mesh = VoxelMeshBuilder.build(CitizenParts.upper(profile))
+	upper.mesh = CharacterMesh.build(CitizenParts.upper(profile))
 	upper.position.y = CitizenParts.LEG_HEIGHT
 	add_child(upper)
 	var pos: Vector3 = Vector3(-CitizenParts.LEG_OFFSET_X, CitizenParts.LEG_HEIGHT, 0.0)
@@ -63,7 +63,7 @@ func _joint(pos: Vector3, model: VoxelModel, drop: float) -> Node3D:
 	joint.position = pos
 	add_child(joint)
 	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.mesh = VoxelMeshBuilder.build(model)
+	mesh.mesh = CharacterMesh.build(model)
 	mesh.position.y = -drop
 	joint.add_child(mesh)
 	return joint
