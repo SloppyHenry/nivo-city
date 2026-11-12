@@ -82,6 +82,16 @@ func update(delta: float) -> void:
 	machine.update(delta)
 
 
+## Baut die Maschine ab, damit das Referenzzyklus Maschine↔Zustanden aufgelöst wird.
+func teardown() -> void:
+	if machine != null:
+		machine.detach()
+		machine = null
+	_graph = null
+	_traffic = null
+	_rng = null
+
+
 ## Wählt den nächsten Knoten und merkt den Überweg der neuen Etappe.
 func _choose_next() -> void:
 	var next: int = _graph.pick_next(current_node, previous_node, _rng)

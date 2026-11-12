@@ -55,6 +55,7 @@ func test_start_loop_does_not_mutate_cache() -> void:
 	assert_eq(copy.loop_mode, AudioStreamWAV.LOOP_FORWARD, "Kopie hat die Schleife.")
 	assert_eq(cached.loop_mode, AudioStreamWAV.LOOP_DISABLED, "Cache bleibt ohne Schleife.")
 	assert_eq(copy.loop_end, LoopPlayer.frame_count(cached), "loop_end = volle Rahmen.")
+	player.free()
 
 
 ## Eine fehlende Datei wird gemeldet und startet nicht.
@@ -62,3 +63,4 @@ func test_missing_file_warns() -> void:
 	var player := LoopPlayer.new()
 	player.start_loop("res://assets/audio/sfx/fehlt.wav", &"SFX", 0.0)
 	assert_true(player.stream == null, "Kein Stream bei fehlender Datei.")
+	player.free()

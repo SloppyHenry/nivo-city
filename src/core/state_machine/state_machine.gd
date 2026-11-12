@@ -55,3 +55,14 @@ func update(delta: float) -> void:
 ## True, wenn der Zustand registriert ist.
 func has_state(state_name: StringName) -> bool:
 	return _states.has(state_name)
+
+
+## Löst alle Verbindungen, damit die Maschine keine Zustände und die Zustände
+## die Maschine nicht mehr halten (Referenzzyklus für den Abbau).
+func detach() -> void:
+	for state: State in _states.values():
+		state.finished.disconnect(transition_to)
+		state.machine = null
+	_states.clear()
+	current = null
+	current_name = &""

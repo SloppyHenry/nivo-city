@@ -122,3 +122,21 @@ func hand_world() -> Vector3:
 ## Setzt die Node-Position aus Gehirnposition und Bodenhöhe.
 func _apply_position() -> void:
 	position = Vector3(brain.position.x, _ground_y, brain.position.y)
+
+
+## Beim Abbau das Gehirn aufräumen, damit kein Referenzzyklus hängen bleibt.
+func _exit_tree() -> void:
+	_release_brain()
+
+
+## free() auch außerhalb des Trees: NOTIFICATION_PREDELETE räumt das Gehirn.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_release_brain()
+
+
+## Löst die Referenzen des Gehirns; mehrfach aufrufbar.
+func _release_brain() -> void:
+	if brain != null:
+		brain.teardown()
+		brain = null

@@ -53,6 +53,12 @@ func _simulate(ctx: Dictionary, seconds: float) -> void:
 		brain.update(STEP)
 
 
+## Räumt Gehirn und Controller auf: ohne teardown bleibt der Zyklus erhalten.
+func _teardown(ctx: Dictionary) -> void:
+	ctx["brain"].teardown()
+	ctx["controller"].free()
+
+
 ## Nach dem setup steht die Person exakt auf dem Startknoten.
 func test_starts_on_node() -> void:
 	var ctx := _setup(1)
@@ -60,7 +66,7 @@ func test_starts_on_node() -> void:
 	var brain: CitizenBrain = ctx["brain"]
 	var controller: TrafficLightController = ctx["controller"]
 	assert_eq(brain.position, graph.nodes[START_NODE], "Start auf Knoten 0")
-	controller.free()
+	_teardown(ctx)
 
 
 ## Ein Walk-Schritt bewegt die Person um speed * step.
@@ -70,14 +76,14 @@ func test_moves_at_speed() -> void:
 		var brain: CitizenBrain = ctx["brain"]
 		var controller: TrafficLightController = ctx["controller"]
 		if brain.machine.current_name != NAME_WALK:
-			controller.free()
+			_teardown(ctx)
 			continue
 		var before: Vector2 = brain.position
 		brain.update(STEP)
 		assert_almost_eq(
 			before.distance_to(brain.position), WALK_STEP, MOVE_TOL, "Ein Schritt läuft 0,14 m"
 		)
-		controller.free()
+		_teardown(ctx)
 		return
 	assert_true(false, "Kein Seed, der mit walk startet")
 
@@ -102,7 +108,7 @@ func test_never_starts_crossing_on_red() -> void:
 			if was_waiting and brain.machine.current_name == NAME_CROSS:
 				assert_true(allowed, "cross nur nach erlaubtem Querstart")
 		assert_true(crossings.size() >= 0, "Querwechsel protokolliert")
-		controller.free()
+		_teardown(ctx)
 
 
 ## Nach langer Simulation wurde irgendwann mindestens einmal gequert.
@@ -119,7 +125,7 @@ func test_crosses_eventually() -> void:
 		)
 		_simulate(ctx, SIM_LONG)
 		total += crossings.size()
-		ctx["controller"].free()
+		_teardown(ctx)
 	assert_true(total >= 1, "Mindestens ein Querwechsel über alle Seeds")
 
 
@@ -131,11 +137,11 @@ func test_crosswalk_released() -> void:
 		var brain: CitizenBrain = ctx["brain"]
 		_simulate(ctx, SIM_LONG)
 		if brain.machine.current_name == NAME_CROSS:
-			controller.free()
+			_teardown(ctx)
 			continue
 		for k: int in controller.crosswalks.size():
 			assert_false(controller.crosswalks[k].is_occupied(), "Überweg %d ist frei" % k)
-		controller.free()
+		_teardown(ctx)
 		return
 	assert_true(false, "Kein Seed endet außerhalb von cross")
 
@@ -156,7 +162,20 @@ func test_stays_on_graph() -> void:
 			assert_true(
 				brain.position.distance_to(closest) <= ON_GRAPH_TOL, "Position auf der Kante"
 			)
-		controller.free()
+		_teardown(ctx)
+
+
+## teardown löst den Zyklus: die Maschine wird ohne Referenten abgebaut.
+func test_teardown_releases_machine() -> void:
+	var ctx := _setup(1)
+	var brain: CitizenBrain = ctx["brain"]
+	var machine := brain.machine
+	assert_true(machine.has_state(NAME_WALK), "Maschine hat Zustände.")
+	brain.teardown()
+	assert_true(brain.machine == null, "Maschine nach teardown null.")
+	assert_true(machine.current == null, "current nach teardown null.")
+	assert_false(machine.has_state(NAME_WALK), "Zustände nach teardown gelöst.")
+	_teardown(ctx)
 
 ## Zusammenfassung: geprüft sind Startknoten, Laufgeschwindigkeit, Querstart
 ## nur bei Grün, Querfolge, Überweg-Freigabe und Bewegung auf dem Graphen.

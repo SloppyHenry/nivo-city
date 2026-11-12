@@ -35,6 +35,12 @@ func start_loop(path: String, p_bus: StringName, p_volume_db: float = 0.0) -> vo
 	play()
 
 
+## Beim Abbau die Wiedergabe beenden, damit der Abspieler und die Klangdaten
+## nicht bis zum Programmende gehalten werden (Leak bei laufender Schleife).
+func _exit_tree() -> void:
+	stop()
+
+
 ## Anzahl der Abtastrahmen, unabhängig vom Import-Format des Klangdaten-Puffers.
 static func frame_count(wav: AudioStreamWAV) -> int:
 	var channels: int = 2 if wav.stereo else 1
