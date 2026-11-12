@@ -1,0 +1,113 @@
+class_name PlayerCar
+extends Node3D
+## Das fahrbare Spielerauto: Voxel-Körper, Fahrphysik und Verfolgerkamera.
+##
+## Die Fahrphysik steckt in [CarPhysics] (RefCounted). Hier laufen nur Eingabe,
+## Anzeige und die Kamera, die dem Auto weich folgt.
+
+## Abstand der Kamera hinter dem Auto in m.
+const CAM_BACK: float = 9.0
+## Höhe der Kamera über dem Boden in m.
+const CAM_HEIGHT: float = 3.6
+## Blickpunkt über dem Auto in m.
+const LOOK_HEIGHT: float = 1.2
+## Blickpunkt vor dem Auto in m.
+const LOOK_AHEAD: float = 4.0
+## Folgegeschwindigkeit der Kamera.
+const CAM_FOLLOW: float = 5.0
+## Ferne Clipping-Ebene der Verfolgerkamera.
+const CAM_FAR: float = 600.0
+## Scheinwerfer: Reichweite, Öffnungswinkel und Energie.
+const LIGHT_RANGE: float = 30.0
+const LIGHT_ANGLE: float = 38.0
+const LIGHT_ENERGY: float = 3.0
+## Position des Scheinwerfers am Auto.
+const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
+
+## Die Fahrphysik des Autos.
+var physics: CarPhysics = CarPhysics.new()
+## Die Verfolgerkamera (hängt nicht an der Drehung des Autos).
+var camera: Camera3D
+## Hindernisse: Baugrundstücke der Stadt.
+var lots: Array[Rect2] = []
+## Halbe Kantenlänge der Karte.
+var half_extent: float = 100.0
+
+
+## Baut Körper, Scheinwerfer und Kamera; [color] ist die Neonfarbe des Autos.
+func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
+	lots = p_lots
+	half_extent = p_half_extent
+	var body := MeshInstance3D.new()
+	body.mesh = CharacterMesh.build(VehicleParts.build(color))
+	add_child(body)
+	var light := SpotLight3D.new()
+	light.position = LIGHT_POS
+	light.spot_range = LIGHT_RANGE
+	light.spot_angle = LIGHT_ANGLE
+	light.light_energy = LIGHT_ENERGY
+	light.light_color = NeonPalette.HEADLIGHT
+	add_child(light)
+	camera = Camera3D.new()
+	camera.top_level = true
+	camera.far = CAM_FAR
+	camera.fov = float(Settings.data.graphics.fov)
+	add_child(camera)
+
+
+## Stellt das Auto an einen Ort, mit Blick wie [yaw] (0 = +z).
+func place(pos: Vector2, yaw: float) -> void:
+	physics.place(pos, yaw)
+	apply_pose()
+	_snap_camera()
+
+
+## Liest die Steuerung und fährt.
+func _physics_process(delta: float) -> void:
+	var throttle: float = Input.get_axis("car_back", "car_forward")
+	var steer: float = Input.get_axis("car_left", "car_right")
+	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
+	_follow(delta)
+
+
+## Ein Fahrschritt mit gegebener Steuerung (auch für Tests).
+func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
+	physics.step(delta, throttle, steer, brake)
+	physics.collide(lots, half_extent)
+	apply_pose()
+
+
+## Überträgt die Physik auf die Node-Transform.
+func apply_pose() -> void:
+	position = Vector3(physics.position.x, 0.0, physics.position.y)
+	rotation.y = physics.yaw
+
+
+## Die Kamera springt sofort hinter das Auto.
+func _snap_camera() -> void:
+	camera.position = _cam_target()
+	_aim_camera()
+
+
+## Weiches Nachziehen der Kamera.
+func _follow(delta: float) -> void:
+	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
+	camera.position = camera.position.lerp(_cam_target(), t)
+	_aim_camera()
+
+
+## Sollposition der Kamera hinter dem Auto.
+func _cam_target() -> Vector3:
+	var f: Vector2 = physics.forward()
+	return Vector3(
+		position.x - f.x * CAM_BACK, CAM_HEIGHT, position.z - f.y * CAM_BACK
+	)
+
+
+## Blickt die Kamera auf einen Punkt vor dem Auto.
+func _aim_camera() -> void:
+	var f: Vector2 = physics.forward()
+	var look := Vector3(
+		position.x + f.x * LOOK_AHEAD, LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
+	)
+	camera.look_at(look, Vector3.UP)

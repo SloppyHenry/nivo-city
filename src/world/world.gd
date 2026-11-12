@@ -6,7 +6,8 @@ extends Node
 ## Sichtfeld ausprobieren. Die Stadt baut der [CityGenerator] selbst.
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
-const HINT: String = "F1: Einstellungen · ESC: Menü"
+const HINT: String = "F1: Einstellungen · ESC: Menü · Klick auf ein Auto oder F2: fahren"
+const DRIVE_HINT: String = "W/S: Gas/Rückwärts · A/D: lenken · Leertaste: Bremse · F2/ESC: aussteigen"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
@@ -19,6 +20,24 @@ func _ready() -> void:
 	_hint.theme = NeonThemeBuilder.build()
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_setup_driving()
+
+
+## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.
+func _setup_driving() -> void:
+	var view: SubViewport = $PixelViewport/SubViewport
+	var city: CityGenerator = view.get_node("Scene3D/City") as CityGenerator
+	var camera: DebugCamera = view.get_node("Scene3D/Camera3D") as DebugCamera
+	var drive := DriveController.new()
+	drive.name = "DriveController"
+	add_child(drive)
+	drive.setup(camera, city, view)
+	drive.driving_changed.connect(_on_driving_changed)
+
+
+## Hinweistext je nach Fahrmodus.
+func _on_driving_changed(active: bool) -> void:
+	_hint.text = DRIVE_HINT if active else HINT
 
 
 ## F1 öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

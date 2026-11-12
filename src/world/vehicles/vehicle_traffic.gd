@@ -88,3 +88,9 @@ func lead_gap_of(vehicle: Vehicle) -> float:
 		if obstacle_gap < best:
 			best = obstacle_gap
 	return best
+
+
+## Entfernt ein Auto aus der Stadt (z. B. wenn der Spieler es übernimmt).
+func remove_vehicle(vehicle: Vehicle) -> void:
+	vehicles.erase(vehicle)
+	vehicle.queue_free()
