@@ -57,6 +57,6 @@ func save() -> void:
 ## Ton bei Fokusverlust stumm, bei Fokus wiederherstellung neu anwenden.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and data.audio.mute_unfocused:
-		AudioApplier.set_focus_muted(true)
+		AudioApplier.set_focus_muted(true, data.audio.master)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		AudioApplier.apply(data.audio)

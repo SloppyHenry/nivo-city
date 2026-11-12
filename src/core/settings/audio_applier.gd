@@ -26,8 +26,9 @@ static func apply(settings: AudioSettings) -> void:
 			AudioServer.set_bus_volume_db(index, linear_to_db(volume))
 
 
-## Master stumm für Fokusverlust; bei Fokus wiederherstellung greift apply().
-static func set_focus_muted(muted: bool) -> void:
+## Master stumm für Fokusverlust. Beim Aufheben wird nur dann entmutet, wenn die
+## Master-Lautstärke größer 0 ist: ein Regler auf 0 bleibt stumm.
+static func set_focus_muted(muted: bool, master_volume: float = 1.0) -> void:
 	var index: int = AudioServer.get_bus_index(&"Master")
 	if index >= 0:
-		AudioServer.set_bus_mute(index, muted)
+		AudioServer.set_bus_mute(index, muted or master_volume <= 0.0)
