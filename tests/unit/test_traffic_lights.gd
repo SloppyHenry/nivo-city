@@ -1,0 +1,92 @@
+extends "res://tests/test_case.gd"
+## Tests für TrafficLights.
+
+## Energie einer leuchtenden bzw. dunklen Lampe, wie in TrafficLights gesetzt.
+const ON_ENERGY: float = 3.2
+const OFF_ENERGY: float = 0.07
+## Tick, der Kreuzung 0 von Grün auf Gelb dreht und den Wechsel auslöst.
+const YELLOW_TICK: float = 13.0
+## Maße für den Box-Test.
+const TEST_DIR := Vector3(1, 0, 0)
+const TEST_SIZE := Vector3(2, 3, 4)
+## Kreuzung des ersten Tests.
+const FIRST_INTERSECTION: int = 0
+
+var _controller: TrafficLightController
+var _lights: TrafficLights
+
+
+## Controller auf dem Standardnetz plus fertig gebaute Ampeln.
+func before_each() -> void:
+	_controller = TrafficLightController.new()
+	_controller.timing = TrafficTiming.new()
+	_controller.setup(RoadNetwork.build(CityConfig.new()))
+	_lights = TrafficLights.new()
+	_lights.build(_controller)
+
+
+## Nodes werden aufgeräumt; der Controller ist ohne Baum kein Prozess-Kind.
+func after_each() -> void:
+	_lights.free()
+	_controller.free()
+
+
+## Die erste Fahrzeugampel mit NS-Achse an Kreuzung 0.
+func _first_ns(layout: TrafficLayout) -> int:
+	for k: int in layout.vehicle_count():
+		if layout.vehicle_intersections[k] == FIRST_INTERSECTION:
+			if layout.vehicle_axes[k] == RoadNetwork.Axis.NS:
+				return k
+	return -1
+
+
+## Die Basis einer Box zeigt +Z in die Facing-Richtung und skaliert die Maße.
+func test_box_faces_and_scales() -> void:
+	var t := TrafficLights.box(Vector3.ZERO, TEST_DIR, TEST_SIZE)
+	assert_true(t.basis.z.normalized().is_equal_approx(TEST_DIR), "+Z zeigt in facing")
+	assert_almost_eq(t.basis.x.length(), TEST_SIZE.x, 0.0001, "Breite")
+	assert_almost_eq(t.basis.y.length(), TEST_SIZE.y, 0.0001, "Höhe")
+	assert_almost_eq(t.basis.z.length(), TEST_SIZE.z, 0.0001, "Tiefe")
+
+
+## Das Lampen-MultiMesh des fertig gebauten Ampelknotens.
+func _lamp_mesh() -> MultiMesh:
+	var inst := _lights.get_node("Lamps") as MultiMeshInstance3D
+	assert_true(inst != null, "Lamps ist ein MultiMeshInstance3D")
+	if inst == null:
+		return MultiMesh.new()
+	return inst.multimesh
+
+
+## Lampenanzahl: drei je Fahrzeugampel und zwei je Fußgängerampel.
+func test_lamp_count() -> void:
+	var layout := _controller.layout
+	var vehicles: int = layout.vehicle_count() * TrafficLights.LAMPS_PER_VEHICLE
+	var peds: int = layout.ped_count() * TrafficLights.LAMPS_PER_PED
+	assert_eq(_lamp_mesh().instance_count, vehicles + peds, "Lampenanzahl")
+
+
+## Bei Zeit 0 ist die NS-Achsel von Kreuzung 0 grün; rot ist dunkel.
+func test_initial_lamp_levels() -> void:
+	var k := _first_ns(_controller.layout)
+	assert_true(k >= 0, "Es gibt eine NS-Achsel an Kreuzung 0")
+	var mm := _lamp_mesh()
+	var green_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 2
+	var red_index: int = k * TrafficLights.LAMPS_PER_VEHICLE
+	assert_almost_eq(_lights.lamp_level(green_index), ON_ENERGY, 0.0001, "Grün an")
+	assert_almost_eq(_lights.lamp_level(red_index), OFF_ENERGY, 0.0001, "Rot aus")
+
+
+## Nach dem Wechsel auf Gelb leuchtet die gelbe Lampe, grün und rot sind aus.
+func test_phase_change_updates() -> void:
+	var k := _first_ns(_controller.layout)
+	_controller.tick(YELLOW_TICK)
+	var mm := _lamp_mesh()
+	var yellow_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 1
+	var green_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 2
+	assert_almost_eq(
+		_lights.lamp_level(yellow_index), ON_ENERGY, 0.0001, "Gelb an"
+	)
+	assert_almost_eq(
+		_lights.lamp_level(green_index), OFF_ENERGY, 0.0001, "Grün aus"
+	)

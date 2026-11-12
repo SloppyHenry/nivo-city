@@ -13,6 +13,7 @@ const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
 
 var network: RoadNetwork
 var buildings: Array[BuildingSpec] = []
+var traffic: TrafficLightController
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -47,4 +48,19 @@ func generate() -> void:
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
+	_build_traffic(network)
 	city_built.emit(network)
+
+
+## Ampelsteuerung und Ampelmodelle: Der Controller schaltet die Phasen,
+## TrafficLights zeichnet die Ampeln und setzt die Lampen um.
+func _build_traffic(network: RoadNetwork) -> void:
+	var controller := TrafficLightController.new()
+	controller.name = "TrafficLightController"
+	add_child(controller)
+	controller.setup(network)
+	traffic = controller
+	var lights := TrafficLights.new()
+	lights.name = "TrafficLights"
+	add_child(lights)
+	lights.build(controller)
