@@ -106,9 +106,7 @@ func _present(delta: float, before: Vector2) -> void:
 	_ground_y = move_toward(_ground_y, ziel, LIFT_SPEED * delta)
 	_apply_position()
 	rotation.y = lerp_angle(
-		rotation.y,
-		atan2(brain.heading.x, brain.heading.y),
-		minf(1.0, TURN_SPEED * delta)
+		rotation.y, atan2(brain.heading.x, brain.heading.y), minf(1.0, TURN_SPEED * delta)
 	)
 	body.animate(delta, moved, brain.moving)
 	if dog != null:

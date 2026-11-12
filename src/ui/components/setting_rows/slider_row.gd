@@ -53,11 +53,7 @@ func focus_control() -> Control:
 
 ## Bereich, Schrittweite und Anfangswert setzen; Wert und Text ohne Signal füllen.
 func set_range(
-	min_value: float,
-	max_value: float,
-	step: float,
-	value: float,
-	formatter: Callable
+	min_value: float, max_value: float, step: float, value: float, formatter: Callable
 ) -> void:
 	_formatter = formatter
 	# Beim Ändern der Grenzen klemmt der Slider und meldet sonst einen Wert.

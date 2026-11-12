@@ -121,17 +121,13 @@ func _follow(delta: float) -> void:
 ## Sollposition der Kamera hinter dem Auto.
 func _cam_target() -> Vector3:
 	var f: Vector2 = physics.forward()
-	return Vector3(
-		position.x - f.x * CAM_BACK, CAM_HEIGHT, position.z - f.y * CAM_BACK
-	)
+	return Vector3(position.x - f.x * CAM_BACK, CAM_HEIGHT, position.z - f.y * CAM_BACK)
 
 
 ## Blickt die Kamera auf einen Punkt vor dem Auto.
 func _aim_camera() -> void:
 	var f: Vector2 = physics.forward()
-	var look := Vector3(
-		position.x + f.x * LOOK_AHEAD, LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
-	)
+	var look := Vector3(position.x + f.x * LOOK_AHEAD, LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD)
 	camera.look_at(look, Vector3.UP)
 
 

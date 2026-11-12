@@ -28,7 +28,9 @@ static func read_bool(cfg: ConfigFile, section: String, key: String, fallback: b
 
 
 ## Liest eine Ganzzahl, die in [param allowed] enthalten sein muss (Enums, Wertelisten).
-static func read_enum(cfg: ConfigFile, section: String, key: String, fallback: int, allowed: Array) -> int:
+static func read_enum(
+	cfg: ConfigFile, section: String, key: String, fallback: int, allowed: Array
+) -> int:
 	var value: Variant = cfg.get_value(section, key, fallback)
 	if typeof(value) == TYPE_INT and allowed.has(value):
 		return value

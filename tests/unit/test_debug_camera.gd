@@ -27,11 +27,14 @@ func test_orbit_position_keeps_distance() -> void:
 
 ## Die Startwerte ergeben die Kameraposition des Mockups (42, 58, 52).
 func test_start_values_match_mockup() -> void:
-	var pos: Vector3 = DebugCamera.orbit_position(
-		DebugCamera.START_TARGET,
-		DebugCamera.START_YAW,
-		DebugCamera.START_PITCH,
-		DebugCamera.START_DISTANCE,
+	var pos: Vector3 = (
+		DebugCamera
+		. orbit_position(
+			DebugCamera.START_TARGET,
+			DebugCamera.START_YAW,
+			DebugCamera.START_PITCH,
+			DebugCamera.START_DISTANCE,
+		)
 	)
 	assert_almost_eq(pos.x, 42.0, 1.0)
 	assert_almost_eq(pos.y, 58.0, 1.0)

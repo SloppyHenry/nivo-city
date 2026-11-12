@@ -41,10 +41,7 @@ func setup(network: RoadNetwork) -> void:
 	for k: int in network.crosswalks.size():
 		crosswalks.append(
 			Crosswalk.new(
-				k,
-				network.crosswalks[k],
-				network.crosswalk_axes[k],
-				k / CROSSWALKS_PER_INTERSECTION
+				k, network.crosswalks[k], network.crosswalk_axes[k], k / CROSSWALKS_PER_INTERSECTION
 			)
 		)
 

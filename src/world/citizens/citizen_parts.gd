@@ -203,7 +203,9 @@ static func _fill_hair(profile: CitizenProfile, model: VoxelModel, cache: Dictio
 
 ## Accessoire; wird nach dem Haar gesetzt, damit der Kopfhörerbügel den
 ## Haar-Deckel überschreibt, wo er dort steht.
-static func _fill_accessories(profile: CitizenProfile, model: VoxelModel, cache: Dictionary) -> void:
+static func _fill_accessories(
+	profile: CitizenProfile, model: VoxelModel, cache: Dictionary
+) -> void:
 	match profile.accessory:
 		CitizenProfile.Accessory.PHONE:
 			var phone: int = _idx(model, cache, NeonPalette.PHONE_GLOW, GLOW_PHONE)

@@ -53,9 +53,7 @@ static func budget_for(quality: int) -> int:
 
 ## Pool auf die gewünschte Größe bringen: neue Lichter dazu, letzte weg.
 func _rebuild_pool() -> void:
-	var wanted: int = mini(
-		budget_for(Settings.data.graphics.light_quality), _sources.size()
-	)
+	var wanted: int = mini(budget_for(Settings.data.graphics.light_quality), _sources.size())
 	while _pool.size() < wanted:
 		var light := OmniLight3D.new()
 		light.omni_range = LIGHT_RANGE
@@ -92,9 +90,7 @@ func _refresh() -> void:
 
 
 ## Indizes der [count] nächsten Punkte, aufsteigend nach Distanz sortiert.
-static func nearest(
-	points: Array[Vector3], origin: Vector3, count: int
-) -> PackedInt32Array:
+static func nearest(points: Array[Vector3], origin: Vector3, count: int) -> PackedInt32Array:
 	var order: Array[int] = []
 	for i: int in points.size():
 		order.append(i)

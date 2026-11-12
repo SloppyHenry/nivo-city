@@ -52,9 +52,7 @@ func _add_line(network: RoadNetwork, along_z: bool, line: float) -> void:
 
 
 ## Steht [t] längs der Straße in [line] in der Nähe einer Kreuzung?
-func _near_intersection(
-	network: RoadNetwork, along_z: bool, line: float, t: float
-) -> bool:
+func _near_intersection(network: RoadNetwork, along_z: bool, line: float, t: float) -> bool:
 	for p: Vector2 in network.intersections:
 		var along: float = p.y if along_z else p.x
 		var across: float = p.x if along_z else p.y

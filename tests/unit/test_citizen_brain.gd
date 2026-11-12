@@ -75,10 +75,7 @@ func test_moves_at_speed() -> void:
 		var before: Vector2 = brain.position
 		brain.update(STEP)
 		assert_almost_eq(
-			before.distance_to(brain.position),
-			WALK_STEP,
-			MOVE_TOL,
-			"Ein Schritt läuft 0,14 m"
+			before.distance_to(brain.position), WALK_STEP, MOVE_TOL, "Ein Schritt läuft 0,14 m"
 		)
 		controller.free()
 		return
@@ -137,10 +134,7 @@ func test_crosswalk_released() -> void:
 			controller.free()
 			continue
 		for k: int in controller.crosswalks.size():
-			assert_false(
-				controller.crosswalks[k].is_occupied(),
-				"Überweg %d ist frei" % k
-			)
+			assert_false(controller.crosswalks[k].is_occupied(), "Überweg %d ist frei" % k)
 		controller.free()
 		return
 	assert_true(false, "Kein Seed endet außerhalb von cross")
@@ -158,17 +152,11 @@ func test_stays_on_graph() -> void:
 			brain.update(STEP)
 			var a: Vector2 = graph.nodes[brain.current_node]
 			var b: Vector2 = graph.nodes[brain.target_node]
-			var closest: Vector2 = Geometry2D.get_closest_point_to_segment(
-				brain.position,
-				a,
-				b
-			)
+			var closest: Vector2 = Geometry2D.get_closest_point_to_segment(brain.position, a, b)
 			assert_true(
-				brain.position.distance_to(closest) <= ON_GRAPH_TOL,
-				"Position auf der Kante"
+				brain.position.distance_to(closest) <= ON_GRAPH_TOL, "Position auf der Kante"
 			)
 		controller.free()
-
 
 ## Zusammenfassung: geprüft sind Startknoten, Laufgeschwindigkeit, Querstart
 ## nur bei Grün, Querfolge, Überweg-Freigabe und Bewegung auf dem Graphen.

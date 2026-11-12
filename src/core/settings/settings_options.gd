@@ -29,28 +29,47 @@ const LIGHT_BUDGET: Dictionary = {
 
 ## Gültige Werte der Enums, explizit aufgelistet für die Validierung.
 const WINDOW_MODE_VALUES: Array[int] = [
-	WindowMode.WINDOWED, WindowMode.BORDERLESS, WindowMode.FULLSCREEN, WindowMode.EXCLUSIVE,
+	WindowMode.WINDOWED,
+	WindowMode.BORDERLESS,
+	WindowMode.FULLSCREEN,
+	WindowMode.EXCLUSIVE,
 ]
 const VSYNC_VALUES: Array[int] = [
-	VSync.DISABLED, VSync.ENABLED, VSync.ADAPTIVE, VSync.MAILBOX,
+	VSync.DISABLED,
+	VSync.ENABLED,
+	VSync.ADAPTIVE,
+	VSync.MAILBOX,
 ]
 const QUALITY_VALUES: Array[int] = [Quality.LOW, Quality.MEDIUM, Quality.HIGH, Quality.ULTRA]
 const SHADOWS_VALUES: Array[int] = [Shadows.OFF, Shadows.LOW, Shadows.HIGH]
 const VIEW_DISTANCE_VALUES: Array[int] = [ViewDistance.NEAR, ViewDistance.MEDIUM, ViewDistance.FAR]
-const PRESET_VALUES: Array[int] = [Preset.LOW, Preset.MEDIUM, Preset.HIGH, Preset.ULTRA, Preset.CUSTOM]
+const PRESET_VALUES: Array[int] = [
+	Preset.LOW, Preset.MEDIUM, Preset.HIGH, Preset.ULTRA, Preset.CUSTOM
+]
 
 const WINDOW_MODE_LABELS: PackedStringArray = [
-	"Fenster", "Rahmenloses Fenster", "Vollbild", "Exklusives Vollbild",
+	"Fenster",
+	"Rahmenloses Fenster",
+	"Vollbild",
+	"Exklusives Vollbild",
 ]
 const VSYNC_LABELS: PackedStringArray = ["Aus", "An", "Adaptiv", "Mailbox"]
 const QUALITY_NAMES: PackedStringArray = ["Niedrig", "Mittel", "Hoch", "Ultra"]
 const SHADOWS_LABELS: PackedStringArray = ["Aus", "Niedrig", "Hoch"]
 const VIEW_DISTANCE_LABELS: PackedStringArray = ["Nah", "Mittel", "Weit"]
 const PRESET_LABELS: PackedStringArray = [
-	"Niedrig", "Mittel", "Hoch", "Ultra", "Benutzerdefiniert",
+	"Niedrig",
+	"Mittel",
+	"Hoch",
+	"Ultra",
+	"Benutzerdefiniert",
 ]
 const RENDER_HEIGHT_NAMES: PackedStringArray = [
-	"Sehr grob", "Grob", "Standard", "Fein", "Sehr fein",
+	"Sehr grob",
+	"Grob",
+	"Standard",
+	"Fein",
+	"Sehr fein",
 ]
 
 

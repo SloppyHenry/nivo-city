@@ -37,12 +37,7 @@ static func around_streets(
 	var x1: float = lines_x[lines_x.size() - 1 - i]
 	var z0: float = lines_z[i]
 	var z1: float = lines_z[lines_z.size() - 1 - i]
-	return from_points([
-		Vector2(x0, z0),
-		Vector2(x1, z0),
-		Vector2(x1, z1),
-		Vector2(x0, z1)
-	])
+	return from_points([Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)])
 
 
 ## Berechnet die Kantenlängen (auch die Schlusskante) und die Gesamtlänge.

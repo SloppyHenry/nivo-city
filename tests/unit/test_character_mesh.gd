@@ -30,7 +30,9 @@ func _colors(mesh: ArrayMesh, surface: int) -> PackedColorArray:
 
 ## Farbe so, wie Godot sie im Mesh speichert (HDR auf CHANNEL_MAX geklemmt).
 func _stored(color: Color) -> Color:
-	return Color(minf(color.r, CHANNEL_MAX), minf(color.g, CHANNEL_MAX), minf(color.b, CHANNEL_MAX), color.a)
+	return Color(
+		minf(color.r, CHANNEL_MAX), minf(color.g, CHANNEL_MAX), minf(color.b, CHANNEL_MAX), color.a
+	)
 
 
 ## Matte Surfaces bekommen das aufgehellte Material mit Eigenglanz.
@@ -47,9 +49,15 @@ func test_matte_surface_gets_lit_material() -> void:
 func test_dark_color_gets_floor() -> void:
 	var mesh: ArrayMesh = _mesh(NeonPalette.ASPHALT, 0.0)
 	for c: Color in _colors(mesh, 0):
-		assert_true(c.r >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Rot unter dem Mindestwert.")
-		assert_true(c.g >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Grün unter dem Mindestwert.")
-		assert_true(c.b >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Blau unter dem Mindestwert.")
+		assert_true(
+			c.r >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Rot unter dem Mindestwert."
+		)
+		assert_true(
+			c.g >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Grün unter dem Mindestwert."
+		)
+		assert_true(
+			c.b >= CharacterMesh.FIGURE_FLOOR - STORAGE_TOLERANCE, "Blau unter dem Mindestwert."
+		)
 		assert_true(c.r <= CHANNEL_MAX, "Rot über 1.0.")
 		assert_true(c.g <= CHANNEL_MAX, "Grün über 1.0.")
 		assert_true(c.b <= CHANNEL_MAX, "Blau über 1.0.")

@@ -21,11 +21,7 @@ func _controller() -> TrafficLightController:
 func test_one_model_per_intersection() -> void:
 	var net := RoadNetwork.build(CityConfig.new())
 	var c := _controller()
-	assert_eq(
-		c.intersection_count(),
-		net.intersections.size(),
-		"Ein Phasenmodell je Kreuzung"
-	)
+	assert_eq(c.intersection_count(), net.intersections.size(), "Ein Phasenmodell je Kreuzung")
 	assert_eq(c.crosswalks.size(), net.crosswalks.size(), "Ein Crosswalk je Überweg")
 	c.free()
 

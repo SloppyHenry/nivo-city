@@ -19,10 +19,7 @@ var _occupants: Dictionary = {}
 
 ## Überweg mit Kennung, Fläche, Achse und Kreuzung.
 func _init(
-	p_id: int = 0,
-	p_area: Rect2 = Rect2(),
-	p_axis: int = 0,
-	p_intersection: int = 0
+	p_id: int = 0, p_area: Rect2 = Rect2(), p_axis: int = 0, p_intersection: int = 0
 ) -> void:
 	id = p_id
 	area = p_area

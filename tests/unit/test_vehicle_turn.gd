@@ -95,6 +95,5 @@ func test_ghost_respects_lead_in_turn() -> void:
 	assert_almost_eq(driver.speed, 0.0, STOP_TOL, "Geister bremst in der Kurve")
 	_free(w)
 
-
 ## Zusammenfassung: Kurven bremsen den Vordermann (auch Geister), halten ohne
 ## ihn das Kreuzungstempo und fahren nach dem Halt wieder.

@@ -5,7 +5,8 @@ extends RefCounted
 ## Reine Datenklasse: Glow, Nebel, FOV und Scanlines werden nie verändert.
 
 const TABLE: Dictionary = {
-	SettingsOptions.Preset.LOW: {
+	SettingsOptions.Preset.LOW:
+	{
 		"render_height": 270,
 		"light_quality": SettingsOptions.Quality.LOW,
 		"shadows": SettingsOptions.Shadows.OFF,
@@ -16,7 +17,8 @@ const TABLE: Dictionary = {
 		"citizen_density": 0.4,
 		"traffic_density": 0.4,
 	},
-	SettingsOptions.Preset.MEDIUM: {
+	SettingsOptions.Preset.MEDIUM:
+	{
 		"render_height": 360,
 		"light_quality": SettingsOptions.Quality.MEDIUM,
 		"shadows": SettingsOptions.Shadows.LOW,
@@ -27,7 +29,8 @@ const TABLE: Dictionary = {
 		"citizen_density": 0.7,
 		"traffic_density": 0.7,
 	},
-	SettingsOptions.Preset.HIGH: {
+	SettingsOptions.Preset.HIGH:
+	{
 		"render_height": 360,
 		"light_quality": SettingsOptions.Quality.HIGH,
 		"shadows": SettingsOptions.Shadows.LOW,
@@ -38,7 +41,8 @@ const TABLE: Dictionary = {
 		"citizen_density": 1.0,
 		"traffic_density": 1.0,
 	},
-	SettingsOptions.Preset.ULTRA: {
+	SettingsOptions.Preset.ULTRA:
+	{
 		"render_height": 540,
 		"light_quality": SettingsOptions.Quality.ULTRA,
 		"shadows": SettingsOptions.Shadows.HIGH,

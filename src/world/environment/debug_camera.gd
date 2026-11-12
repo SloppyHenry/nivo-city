@@ -105,11 +105,14 @@ func _process(delta: float) -> void:
 ## Tastatur-, Rad- und Gamepad-Achsen auf Ziel, Winkel und Abstand wenden.
 func _read_actions(delta: float) -> void:
 	var pan := Input.get_vector("camera_left", "camera_right", "camera_forward", "camera_back")
-	var orbit: Vector2 = Input.get_vector(
-		"camera_orbit_left",
-		"camera_orbit_right",
-		"camera_orbit_up",
-		"camera_orbit_down",
+	var orbit: Vector2 = (
+		Input
+		. get_vector(
+			"camera_orbit_left",
+			"camera_orbit_right",
+			"camera_orbit_up",
+			"camera_orbit_down",
+		)
 	)
 	var zoom: float = Input.get_axis("camera_zoom_in", "camera_zoom_out")
 	if pan != Vector2.ZERO or orbit != Vector2.ZERO or not is_zero_approx(zoom):
@@ -141,8 +144,14 @@ static func orbit_position(
 	pitch_angle: float,
 	radius: float,
 ) -> Vector3:
-	return center + Vector3(
-		sin(yaw_angle) * cos(pitch_angle),
-		sin(pitch_angle),
-		cos(yaw_angle) * cos(pitch_angle),
-	) * radius
+	return (
+		center
+		+ (
+			Vector3(
+				sin(yaw_angle) * cos(pitch_angle),
+				sin(pitch_angle),
+				cos(yaw_angle) * cos(pitch_angle),
+			)
+			* radius
+		)
+	)

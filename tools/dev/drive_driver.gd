@@ -1,11 +1,17 @@
 extends SceneTree
 ## Übernimmt ein Auto, fährt per Eingabe und speichert Screenshots.
 var _f: int = 0
+
+
 func _initialize() -> void:
 	change_scene_to_file("res://src/world/world.tscn")
+
+
 func _process(_d: float) -> bool:
 	_f += 1
-	var drive: Node = current_scene.get_node_or_null("DriveController") if current_scene != null else null
+	var drive: Node = (
+		current_scene.get_node_or_null("DriveController") if current_scene != null else null
+	)
 	if _f == 60:
 		drive._take_center()
 		print("DRIVING ", drive.car != null)

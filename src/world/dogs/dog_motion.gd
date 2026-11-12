@@ -31,11 +31,7 @@ static func goal(owner_pos: Vector2, heading: Vector2) -> Vector2:
 
 ## Schritt des Hundes: begrenzte Geschwindigkeit, dann Leinenlänge.
 static func step(
-	dog: Vector2,
-	goal_pos: Vector2,
-	owner_pos: Vector2,
-	owner_speed: float,
-	delta: float
+	dog: Vector2, goal_pos: Vector2, owner_pos: Vector2, owner_speed: float, delta: float
 ) -> Vector2:
 	var pace: float = maxf(owner_speed, IDLE_PACE) * SPEED_FACTOR * delta
 	var pos: Vector2 = dog.move_toward(goal_pos, pace)

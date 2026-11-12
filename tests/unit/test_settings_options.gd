@@ -43,8 +43,14 @@ func test_fps_limit_labels() -> void:
 
 
 func test_enum_labels() -> void:
-	assert_eq(SettingsOptions.window_mode_label(SettingsOptions.WindowMode.BORDERLESS), "Rahmenloses Fenster")
-	assert_eq(SettingsOptions.window_mode_label(SettingsOptions.WindowMode.EXCLUSIVE), "Exklusives Vollbild")
+	assert_eq(
+		SettingsOptions.window_mode_label(SettingsOptions.WindowMode.BORDERLESS),
+		"Rahmenloses Fenster"
+	)
+	assert_eq(
+		SettingsOptions.window_mode_label(SettingsOptions.WindowMode.EXCLUSIVE),
+		"Exklusives Vollbild"
+	)
 	assert_eq(SettingsOptions.vsync_label(SettingsOptions.VSync.DISABLED), "Aus")
 	assert_eq(SettingsOptions.vsync_label(SettingsOptions.VSync.MAILBOX), "Mailbox")
 	assert_eq(SettingsOptions.shadows_label(SettingsOptions.Shadows.HIGH), "Hoch")

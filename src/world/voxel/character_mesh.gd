@@ -75,4 +75,7 @@ static func _brighten(mesh: ArrayMesh) -> void:
 ## Eine Surface ist matt (StandardMaterial3D) und hat Vertexfarben.
 static func _is_matte(mesh: ArrayMesh, surface: int) -> bool:
 	var arrays: Array = mesh.surface_get_arrays(surface)
-	return arrays[Mesh.ARRAY_COLOR] != null and mesh.surface_get_material(surface) is StandardMaterial3D
+	return (
+		arrays[Mesh.ARRAY_COLOR] != null
+		and mesh.surface_get_material(surface) is StandardMaterial3D
+	)

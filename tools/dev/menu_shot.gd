@@ -1,7 +1,11 @@
 extends SceneTree
 var _f: int = 0
+
+
 func _initialize() -> void:
 	change_scene_to_file("res://src/ui/main_menu/main_menu.tscn")
+
+
 func _process(_d: float) -> bool:
 	_f += 1
 	if _f == 120:

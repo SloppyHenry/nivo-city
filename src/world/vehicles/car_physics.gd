@@ -93,8 +93,7 @@ func _update_steer(delta: float, steer_input: float) -> void:
 func collide(lots: Array[Rect2], half_extent: float) -> void:
 	for r: Rect2 in lots:
 		var closest := Vector2(
-			clampf(position.x, r.position.x, r.end.x),
-			clampf(position.y, r.position.y, r.end.y)
+			clampf(position.x, r.position.x, r.end.x), clampf(position.y, r.position.y, r.end.y)
 		)
 		var offset: Vector2 = position - closest
 		var dist: float = offset.length()

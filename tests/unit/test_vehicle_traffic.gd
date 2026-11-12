@@ -151,14 +151,10 @@ func test_obstacle_stops_car() -> void:
 	obstacle.position = ahead
 	traffic.obstacle = obstacle
 	var expected: float = OBSTACLE_DIST - VehicleDriver.CAR_LENGTH
-	assert_true(
-		absf(traffic.lead_gap_of(vehicle) - expected) <= POSE_TOL,
-		"Lücke zum Hindernis"
-	)
+	assert_true(absf(traffic.lead_gap_of(vehicle) - expected) <= POSE_TOL, "Lücke zum Hindernis")
 	root.free()
 	obstacle.free()
 	(base["controller"] as TrafficLightController).free()
-
 
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Spawn-Abstand, Pose,
 ## Bewegung mit Abstand und die Lücke gegen ein Hindernis.

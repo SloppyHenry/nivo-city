@@ -17,7 +17,11 @@ func _process(_delta: float) -> bool:
 		var ms: float = float(Time.get_ticks_msec() - _t0) / 300.0
 		var sv: SubViewport = _sv(current_scene)
 		var rid: RID = sv.get_viewport_rid() if sv != null else root.get_viewport_rid()
-		var dc: int = RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		var dc: int = RenderingServer.viewport_get_render_info(
+			rid,
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+		)
 		print("SV ", sv)
 		print("PERF ms/frame=%.2f fps=%.1f drawcalls=%d" % [ms, 1000.0 / ms, dc])
 		return true

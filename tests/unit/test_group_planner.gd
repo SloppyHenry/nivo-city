@@ -53,10 +53,7 @@ func test_group_size_limit() -> void:
 		if result[i] >= 0:
 			per_leader[result[i]] += 1
 	for leader_idx: int in COUNT_LIMIT:
-		assert_true(
-			per_leader[leader_idx] <= MAX_FOLLOWERS,
-			"Gruppe höchstens MAX_GROUP_SIZE groß"
-		)
+		assert_true(per_leader[leader_idx] <= MAX_FOLLOWERS, "Gruppe höchstens MAX_GROUP_SIZE groß")
 
 
 ## Jeder Begleitungs-Eintrag zeigt auf eine Person mit kleinerem Index.
@@ -88,7 +85,6 @@ func test_offsets_differ() -> void:
 	assert_true(o1 != o2, "Slot 1 und 2 unterscheiden sich")
 	assert_almost_eq(o1.length(), OFFSET_LEN, 0.0001, "Betrag von Slot 1")
 	assert_almost_eq(o2.length(), OFFSET_LEN, 0.0001, "Betrag von Slot 2")
-
 
 ## Zusammenfassung: geprüft sind Länge, Selbstführung, Gruppenlimit,
 ## Reihenfolge, Anteil, Deterministik und Slot-Versätze.

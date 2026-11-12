@@ -98,7 +98,6 @@ func test_degenerate() -> void:
 	assert_eq(path.sample(HALF_EDGE), Vector2.ZERO, "Position 0")
 	assert_eq(path.direction(1.0), Z_DIR, "Ausweichrichtung")
 
-
 ## Zusammenfassung: geprüft sind Umfang, Interpolation auf den Kanten,
 ## Wrap nach beiden Seiten, Kantenrichtungen, Blickpunkt voraus und über
 ## die Ecke, die Straßenbahn mit inset-Begrenzung sowie die leere Bahn.

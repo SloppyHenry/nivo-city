@@ -3,19 +3,17 @@ extends "res://tests/test_case.gd"
 
 
 ## Zählzustand: zählt enter(), exit() und update() mit.
-class CountingState extends State:
+class CountingState:
+	extends State
 	var entered: int = 0
 	var exited: int = 0
 	var ticks: float = 0.0
 
-
 	func enter() -> void:
 		entered += 1
 
-
 	func exit() -> void:
 		exited += 1
-
 
 	func update(delta: float) -> void:
 		ticks += delta

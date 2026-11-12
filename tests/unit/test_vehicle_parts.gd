@@ -73,6 +73,5 @@ func test_random_color_deterministic() -> void:
 	assert_eq(color, VehicleParts.random_color(rng_b), "Farbe ist seedgleich.")
 	assert_true(NeonPalette.NEON_COLORS.has(color), "Farbe stammt aus NEON_COLORS.")
 
-
 # Zusammenfassung: sieben Tests prüfen Maße, Lichter, Räder, Fenster,
 # Unterbodenleiste, Mesh-Aufbau und die zufällige Farbwahl.

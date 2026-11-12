@@ -72,7 +72,10 @@ func _ped_centers() -> Array[Vector2]:
 
 ## Klicks, F2 und Esc auswerten.
 func _unhandled_input(event: InputEvent) -> void:
-	if car != null and (event.is_action_pressed("toggle_drive") or event.is_action_pressed("ui_cancel")):
+	if (
+		car != null
+		and (event.is_action_pressed("toggle_drive") or event.is_action_pressed("ui_cancel"))
+	):
 		get_viewport().set_input_as_handled()
 		release()
 		return

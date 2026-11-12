@@ -28,8 +28,7 @@ static func target_count(max_vehicles: int, density: float) -> int:
 ## Position mindestens [constant MIN_SPAWN_DISTANCE] von allen bisherigen
 ## Autos entfernt ist; ohne passenden Platz wird das Auto weggelassen.
 func spawn(
-	count: int, graph: RoadGraph, traffic: TrafficLightController,
-	rng: RandomNumberGenerator
+	count: int, graph: RoadGraph, traffic: TrafficLightController, rng: RandomNumberGenerator
 ) -> void:
 	for _i: int in count:
 		var driver := VehicleDriver.new()

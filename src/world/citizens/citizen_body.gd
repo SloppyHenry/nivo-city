@@ -54,7 +54,9 @@ func setup(p_profile: CitizenProfile) -> void:
 	arm_left = _joint(arm_pos, CitizenParts.arm(profile), CitizenParts.ARM_HEIGHT)
 	arm_pos = Vector3(CitizenParts.ARM_OFFSET_X, arm_y, 0.0)
 	arm_right = _joint(arm_pos, CitizenParts.arm(profile), CitizenParts.ARM_HEIGHT)
-	scale = Vector3(profile.height_scale * profile.build, profile.height_scale, profile.height_scale)
+	scale = Vector3(
+		profile.height_scale * profile.build, profile.height_scale, profile.height_scale
+	)
 
 
 ## Gelenk-Knoten mit herabhängendem Mesh; drop ist die Höhe des Meshes.
@@ -93,4 +95,6 @@ func animate(delta: float, moved: float, walking: bool) -> void:
 
 ## Gesamthöhe der Person in Metern, von Sohle bis Haarscheitel.
 func total_height() -> float:
-	return (CitizenParts.LEG_HEIGHT + CitizenParts.TORSO_HEIGHT + HEAD_HEIGHT) * profile.height_scale
+	return (
+		(CitizenParts.LEG_HEIGHT + CitizenParts.TORSO_HEIGHT + HEAD_HEIGHT) * profile.height_scale
+	)

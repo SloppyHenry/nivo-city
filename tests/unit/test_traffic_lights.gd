@@ -84,9 +84,5 @@ func test_phase_change_updates() -> void:
 	var mm := _lamp_mesh()
 	var yellow_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 1
 	var green_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 2
-	assert_almost_eq(
-		_lights.lamp_level(yellow_index), ON_ENERGY, 0.0001, "Gelb an"
-	)
-	assert_almost_eq(
-		_lights.lamp_level(green_index), OFF_ENERGY, 0.0001, "Grün aus"
-	)
+	assert_almost_eq(_lights.lamp_level(yellow_index), ON_ENERGY, 0.0001, "Gelb an")
+	assert_almost_eq(_lights.lamp_level(green_index), OFF_ENERGY, 0.0001, "Grün aus")

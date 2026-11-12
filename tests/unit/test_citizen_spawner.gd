@@ -53,13 +53,7 @@ func test_spawn_creates_citizens() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(
-		COUNT,
-		world["graph"],
-		world["controller"],
-		world["rng"],
-		world["sidewalk_y"]
-	)
+	spawner.spawn(COUNT, world["graph"], world["controller"], world["rng"], world["sidewalk_y"])
 	assert_eq(spawner.get_child_count(), COUNT, "12 Bürger eingehängt")
 	assert_eq(spawner.citizens.size(), COUNT, "12 Bürger im Array")
 	for citizen: Citizen in spawner.citizens:
@@ -88,8 +82,10 @@ func test_citizens_move_and_stay_grounded() -> void:
 			var citizen: Citizen = spawner.citizens[i]
 			citizen.advance(STEP)
 			assert_true(
-				citizen.position.y >= 0.0 - GROUND_TOL
-					and citizen.position.y <= sidewalk_y + GROUND_TOL,
+				(
+					citizen.position.y >= 0.0 - GROUND_TOL
+					and citizen.position.y <= sidewalk_y + GROUND_TOL
+				),
 				"Höhe zwischen 0 und Gehweg"
 			)
 			if starts[i].distance_to(citizen.position) > MOVE_MIN:
@@ -106,13 +102,7 @@ func test_citizen_faces_heading() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(
-		COUNT,
-		world["graph"],
-		controller,
-		world["rng"],
-		world["sidewalk_y"]
-	)
+	spawner.spawn(COUNT, world["graph"], controller, world["rng"], world["sidewalk_y"])
 	for _step: int in int(SIM_SECONDS / STEP):
 		controller.tick(STEP)
 		for citizen: Citizen in spawner.citizens:
@@ -127,8 +117,7 @@ func test_citizen_faces_heading() -> void:
 		var citizen: Citizen = spawner.citizens[facing]
 		var ziel: float = atan2(citizen.brain.heading.x, citizen.brain.heading.y)
 		assert_true(
-			angle_difference(citizen.rotation.y, ziel) <= HEADING_TOL,
-			"Blick folgt dem Heading"
+			angle_difference(citizen.rotation.y, ziel) <= HEADING_TOL, "Blick folgt dem Heading"
 		)
 	root.free()
 	controller.free()
@@ -142,13 +131,7 @@ func test_followers_stay_beside_leader() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(
-		FOLLOW_COUNT,
-		world["graph"],
-		controller,
-		world["rng"],
-		world["sidewalk_y"]
-	)
+	spawner.spawn(FOLLOW_COUNT, world["graph"], controller, world["rng"], world["sidewalk_y"])
 	var steps := int(10.0 / STEP)
 	for _step: int in steps:
 		controller.tick(STEP)
@@ -165,7 +148,6 @@ func test_followers_stay_beside_leader() -> void:
 	assert_true(followers > 0, "Es gibt mindestens eine Begleitung")
 	root.free()
 	controller.free()
-
 
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Bewegung mit
 ## Bodenhöhe, Blickrichtung und Begleitungsabstand.

@@ -23,11 +23,7 @@ func test_flicker_on_most_of_cycle() -> void:
 
 ## Im Endfenster wechseln sich helle und gedämpfte Phasen ab.
 func test_flicker_toggles_at_end() -> void:
-	assert_eq(
-		NeonSigns.flicker_level(TAIL_TOGGLE, 0.0),
-		DIM,
-		"Ungerader Index -> gedämpft."
-	)
+	assert_eq(NeonSigns.flicker_level(TAIL_TOGGLE, 0.0), DIM, "Ungerader Index -> gedämpft.")
 	assert_eq(NeonSigns.flicker_level(TAIL_OFF, 0.0), 1.0, "Gerader Index -> hell.")
 	var found_dim := false
 	var found_full := false
@@ -52,6 +48,5 @@ func test_flicker_phase_shifts() -> void:
 func test_sign_basis_faces_normal() -> void:
 	for n: Vector3 in [Vector3(1, 0, 0), Vector3(0, 0, -1)]:
 		assert_true(
-			NeonSigns.sign_basis(n).z.is_equal_approx(n),
-			"Achse z folgt der Normalen %s" % str(n)
+			NeonSigns.sign_basis(n).z.is_equal_approx(n), "Achse z folgt der Normalen %s" % str(n)
 		)

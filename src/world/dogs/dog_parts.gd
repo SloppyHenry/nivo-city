@@ -87,7 +87,9 @@ static func legs(profile: CitizenProfile) -> VoxelModel:
 
 
 ## Ohren je nach Ohrenform; FLOPPY sitzt seitlich am Kopf.
-static func _fill_ears(profile: CitizenProfile, model: VoxelModel, cache: Dictionary, fur: int) -> void:
+static func _fill_ears(
+	profile: CitizenProfile, model: VoxelModel, cache: Dictionary, fur: int
+) -> void:
 	match profile.dog_ears:
 		CitizenProfile.Ears.UP:
 			model.fill_box(EAR_UP_LEFT_FROM, EAR_UP_LEFT_TO, fur)

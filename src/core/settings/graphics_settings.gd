@@ -34,7 +34,6 @@ var _traffic_density: float = DEFAULT_TRAFFIC_DENSITY
 var _fov: int = DEFAULT_FOV
 var _scanlines: bool = DEFAULT_SCANLINES
 
-
 ## Grafik-Preset; CUSTOM bleibt erhalten, andere Werte werden geklemmt.
 var preset: SettingsOptions.Preset:
 	get:
@@ -45,14 +44,14 @@ var preset: SettingsOptions.Preset:
 		else:
 			_preset = DEFAULT_PRESET
 
-
 ## Interne Renderhöhe nur aus der vorgegebenen Liste, sonst 360.
 var render_height: int:
 	get:
 		return _render_height
 	set(value):
-		_render_height = value if SettingsOptions.RENDER_HEIGHTS.has(value) else DEFAULT_RENDER_HEIGHT
-
+		_render_height = (
+			value if SettingsOptions.RENDER_HEIGHTS.has(value) else DEFAULT_RENDER_HEIGHT
+		)
 
 ## Glow-Stärke im Bereich 0.0 bis 2.0.
 var glow: float:
@@ -61,7 +60,6 @@ var glow: float:
 	set(value):
 		_glow = clampf(value, 0.0, 2.0)
 
-
 ## Nebelstärke im Bereich 0.0 bis 1.0.
 var fog: float:
 	get:
@@ -69,14 +67,12 @@ var fog: float:
 	set(value):
 		_fog = clampf(value, 0.0, 1.0)
 
-
 ## Volumetrischer Nebel an oder aus.
 var volumetric_fog: bool:
 	get:
 		return _volumetric_fog
 	set(value):
 		_volumetric_fog = value
-
 
 ## Lichtqualität (Klemmen auf die Liste, sonst Default).
 var light_quality: SettingsOptions.Quality:
@@ -88,7 +84,6 @@ var light_quality: SettingsOptions.Quality:
 		else:
 			_light_quality = DEFAULT_LIGHT_QUALITY
 
-
 ## Schattenqualität (Klemmen auf die Liste, sonst Default).
 var shadows: SettingsOptions.Shadows:
 	get:
@@ -99,7 +94,6 @@ var shadows: SettingsOptions.Shadows:
 		else:
 			_shadows = DEFAULT_SHADOWS
 
-
 ## Umgebungsverdeckung (SSAO) an oder aus.
 var ssao: bool:
 	get:
@@ -107,14 +101,12 @@ var ssao: bool:
 	set(value):
 		_ssao = value
 
-
 ## Bildschirmraumreflexionen (SSR) an oder aus.
 var ssr: bool:
 	get:
 		return _ssr
 	set(value):
 		_ssr = value
-
 
 ## Sichtweite (Klemmen auf die Liste, sonst Default).
 var view_distance: SettingsOptions.ViewDistance:
@@ -126,14 +118,12 @@ var view_distance: SettingsOptions.ViewDistance:
 		else:
 			_view_distance = DEFAULT_VIEW_DISTANCE
 
-
 ## Bürgerdichte im Bereich 0.25 bis 1.0.
 var citizen_density: float:
 	get:
 		return _citizen_density
 	set(value):
 		_citizen_density = clampf(value, 0.25, 1.0)
-
 
 ## Verkehrsdichte im Bereich 0.25 bis 1.0.
 var traffic_density: float:
@@ -142,14 +132,12 @@ var traffic_density: float:
 	set(value):
 		_traffic_density = clampf(value, 0.25, 1.0)
 
-
 ## Sichtfeld in Grad, 60 bis 100.
 var fov: int:
 	get:
 		return _fov
 	set(value):
 		_fov = clampi(value, 60, 100)
-
 
 ## Scanlines als Pixelfilter an oder aus.
 var scanlines: bool:
@@ -179,7 +167,9 @@ func write_to(cfg: ConfigFile) -> void:
 
 ## Liest die Werte. Fehlende oder falsch typisierte Werte ergeben den Default.
 func read_from(cfg: ConfigFile) -> void:
-	preset = ConfigReader.read_enum(cfg, SECTION, "preset", DEFAULT_PRESET, SettingsOptions.PRESET_VALUES)
+	preset = ConfigReader.read_enum(
+		cfg, SECTION, "preset", DEFAULT_PRESET, SettingsOptions.PRESET_VALUES
+	)
 	render_height = ConfigReader.read_enum(
 		cfg, SECTION, "render_height", DEFAULT_RENDER_HEIGHT, SettingsOptions.RENDER_HEIGHTS
 	)
@@ -189,14 +179,20 @@ func read_from(cfg: ConfigFile) -> void:
 	light_quality = ConfigReader.read_enum(
 		cfg, SECTION, "light_quality", DEFAULT_LIGHT_QUALITY, SettingsOptions.QUALITY_VALUES
 	)
-	shadows = ConfigReader.read_enum(cfg, SECTION, "shadows", DEFAULT_SHADOWS, SettingsOptions.SHADOWS_VALUES)
+	shadows = ConfigReader.read_enum(
+		cfg, SECTION, "shadows", DEFAULT_SHADOWS, SettingsOptions.SHADOWS_VALUES
+	)
 	ssao = ConfigReader.read_bool(cfg, SECTION, "ssao", DEFAULT_SSAO)
 	ssr = ConfigReader.read_bool(cfg, SECTION, "ssr", DEFAULT_SSR)
 	view_distance = ConfigReader.read_enum(
 		cfg, SECTION, "view_distance", DEFAULT_VIEW_DISTANCE, SettingsOptions.VIEW_DISTANCE_VALUES
 	)
-	citizen_density = ConfigReader.read_float(cfg, SECTION, "citizen_density", DEFAULT_CITIZEN_DENSITY)
-	traffic_density = ConfigReader.read_float(cfg, SECTION, "traffic_density", DEFAULT_TRAFFIC_DENSITY)
+	citizen_density = ConfigReader.read_float(
+		cfg, SECTION, "citizen_density", DEFAULT_CITIZEN_DENSITY
+	)
+	traffic_density = ConfigReader.read_float(
+		cfg, SECTION, "traffic_density", DEFAULT_TRAFFIC_DENSITY
+	)
 	fov = ConfigReader.read_int(cfg, SECTION, "fov", DEFAULT_FOV)
 	scanlines = ConfigReader.read_bool(cfg, SECTION, "scanlines", DEFAULT_SCANLINES)
 

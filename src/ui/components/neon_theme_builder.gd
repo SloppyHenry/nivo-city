@@ -54,16 +54,12 @@ static func _add_button(theme: Theme) -> void:
 	var transparent := Color(NeonPalette.NIGHT_SKY, 0.0)
 	theme.set_stylebox("normal", "Button", make_box(transparent, NeonPalette.UI_ACCENT))
 	theme.set_stylebox(
-		"hover",
-		"Button",
-		make_box(Color(NeonPalette.NIGHT_SKY, 0.85), NeonPalette.UI_FOCUS)
+		"hover", "Button", make_box(Color(NeonPalette.NIGHT_SKY, 0.85), NeonPalette.UI_FOCUS)
 	)
 	# Fokus wird über den normal-Stil gezeichnet, deshalb bleibt er transparent.
 	theme.set_stylebox("focus", "Button", make_box(transparent, NeonPalette.UI_FOCUS))
 	theme.set_stylebox(
-		"pressed",
-		"Button",
-		make_box(Color(NeonPalette.FOG, 0.9), NeonPalette.UI_FOCUS)
+		"pressed", "Button", make_box(Color(NeonPalette.FOG, 0.9), NeonPalette.UI_FOCUS)
 	)
 	theme.set_stylebox("disabled", "Button", make_box(transparent, NeonPalette.UI_TEXT_DIM))
 
@@ -82,14 +78,10 @@ static func _add_slider(theme: Theme) -> void:
 	slider.content_margin_bottom = 2.0
 	theme.set_stylebox("slider", "HSlider", slider)
 	theme.set_stylebox(
-		"grabber_area",
-		"HSlider",
-		make_box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT)
+		"grabber_area", "HSlider", make_box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT)
 	)
 	theme.set_stylebox(
-		"grabber_area_highlight",
-		"HSlider",
-		make_box(NeonPalette.UI_FOCUS, NeonPalette.UI_FOCUS)
+		"grabber_area_highlight", "HSlider", make_box(NeonPalette.UI_FOCUS, NeonPalette.UI_FOCUS)
 	)
 
 
@@ -101,9 +93,7 @@ static func _add_check_button(theme: Theme) -> void:
 	var transparent := Color(NeonPalette.NIGHT_SKY, 0.0)
 	theme.set_stylebox("normal", "CheckButton", make_box(transparent, NeonPalette.UI_ACCENT))
 	theme.set_stylebox(
-		"hover",
-		"CheckButton",
-		make_box(Color(NeonPalette.NIGHT_SKY, 0.85), NeonPalette.UI_FOCUS)
+		"hover", "CheckButton", make_box(Color(NeonPalette.NIGHT_SKY, 0.85), NeonPalette.UI_FOCUS)
 	)
 	theme.set_stylebox("focus", "CheckButton", make_box(transparent, NeonPalette.UI_FOCUS))
 

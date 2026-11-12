@@ -30,9 +30,7 @@ func _process(_delta: float) -> bool:
 	if _frames == AIM_FRAME:
 		_aim(_spawner(current_scene))
 	if _frames == FIRST_SHOT or _frames == LAST_SHOT:
-		root.get_texture().get_image().save_png(
-			SHOT_DIR + "figures_%d.png" % _frames
-		)
+		root.get_texture().get_image().save_png(SHOT_DIR + "figures_%d.png" % _frames)
 	return _frames > LAST_SHOT
 
 

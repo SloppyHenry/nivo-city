@@ -89,13 +89,7 @@ func _build_poles(layout: LampLayout) -> MultiMeshInstance3D:
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * POLE_HEIGHT * HALF)
-	return _instances(
-		"Poles",
-		box,
-		points,
-		EMPTY_COLORS,
-		_pole_material()
-	)
+	return _instances("Poles", box, points, EMPTY_COLORS, _pole_material())
 
 
 ## Leuchtkopf: eine Instanz je Laterne, Farbe ist die Lichtfarbe.
@@ -105,13 +99,7 @@ func _build_heads(layout: LampLayout) -> MultiMeshInstance3D:
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * HEAD_Y)
-	return _instances(
-		"Heads",
-		box,
-		points,
-		layout.colors,
-		_head_material()
-	)
+	return _instances("Heads", box, points, layout.colors, _head_material())
 
 
 ## Lichtfleck am Boden: eine Instanz je Laterne, wirft keinen Schatten.
@@ -121,13 +109,7 @@ func _build_ground(layout: LampLayout) -> MultiMeshInstance3D:
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * GROUND_Y)
-	var inst := _instances(
-		"GroundGlow",
-		plane,
-		points,
-		layout.colors,
-		_ground_material()
-	)
+	var inst := _instances("GroundGlow", plane, points, layout.colors, _ground_material())
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return inst
 
@@ -135,11 +117,7 @@ func _build_ground(layout: LampLayout) -> MultiMeshInstance3D:
 ## Ein MultiMesh aus identischen Meshen: je Punkt eine Instanz.
 ## [colors] leer = keine Instanzfarben, sonst indexgleich mit [points].
 func _instances(
-	node_name: String,
-	mesh: Mesh,
-	points: Array[Vector3],
-	colors: Array[Color],
-	material: Material
+	node_name: String, mesh: Mesh, points: Array[Vector3], colors: Array[Color], material: Material
 ) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

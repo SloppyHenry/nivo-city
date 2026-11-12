@@ -35,8 +35,7 @@ func _run(car: CarPhysics, seconds: float, throttle: float, steer: float) -> voi
 ## Abstand der Position zum Rechteck REKT (0 bei Überdeckung).
 func _dist(pos: Vector2) -> float:
 	var closest := Vector2(
-		clampf(pos.x, REKT.position.x, REKT.end.x),
-		clampf(pos.y, REKT.position.y, REKT.end.y)
+		clampf(pos.x, REKT.position.x, REKT.end.x), clampf(pos.y, REKT.position.y, REKT.end.y)
 	)
 	return (pos - closest).length()
 
@@ -68,10 +67,7 @@ func test_coasting_slows_down() -> void:
 	var start: float = car.speed
 	_run(car, SIM_2, 0.0, 0.0)
 	assert_almost_eq(
-		start - car.speed,
-		CarPhysics.FRICTION * SIM_2,
-		COAST_TOL,
-		"Tempo-Verlust beim Auslaufen"
+		start - car.speed, CarPhysics.FRICTION * SIM_2, COAST_TOL, "Tempo-Verlust beim Auslaufen"
 	)
 
 
@@ -143,12 +139,7 @@ func test_bounds() -> void:
 	var car := CarPhysics.new()
 	car.place(OVER_POS, 0.0)
 	car.collide([], MAP_HALF)
-	assert_almost_eq(
-		car.position.x,
-		MAP_HALF - CarPhysics.HIT_RADIUS,
-		HIT_TOL,
-		"x begrenzt"
-	)
+	assert_almost_eq(car.position.x, MAP_HALF - CarPhysics.HIT_RADIUS, HIT_TOL, "x begrenzt")
 	assert_eq(car.position.y, 0.0, "y unverändert")
 
 
@@ -159,7 +150,9 @@ func test_car_hit_pushes_out() -> void:
 	car.speed = SPEED_20
 	var blocker := Vector2(0.0, 3.0)
 	car.collide_cars([blocker])
-	assert_true((car.position - blocker).length() >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "Abstand")
+	assert_true(
+		(car.position - blocker).length() >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "Abstand"
+	)
 	assert_true(car.position.y <= HIT_TOL, "bleibt vor dem Hindernis stehen")
 	assert_almost_eq(car.speed, SPEED_20 * CarPhysics.HIT_SPEED_KEEP, HIT_TOL)
 
@@ -170,8 +163,7 @@ func test_car_hit_on_same_point() -> void:
 	car.place(Vector2.ZERO, 0.0)
 	car.collide_cars([Vector2.ZERO])
 	assert_true(
-		car.position.y <= -CarPhysics.CAR_HIT_DISTANCE + HIT_TOL,
-		"rückwärts herausgeschoben"
+		car.position.y <= -CarPhysics.CAR_HIT_DISTANCE + HIT_TOL, "rückwärts herausgeschoben"
 	)
 
 
@@ -182,7 +174,9 @@ func test_ped_hit_pushes_out() -> void:
 	car.speed = SPEED_20
 	var blocker := Vector2(0.0, 1.2)
 	car.collide_pedestrians([blocker])
-	assert_true((car.position - blocker).length() >= CarPhysics.PED_HIT_DISTANCE - HIT_TOL, "Abstand")
+	assert_true(
+		(car.position - blocker).length() >= CarPhysics.PED_HIT_DISTANCE - HIT_TOL, "Abstand"
+	)
 	assert_true(car.position.y <= HIT_TOL, "bleibt vor der Person stehen")
 	assert_almost_eq(car.speed, SPEED_20 * CarPhysics.PED_SPEED_KEEP, HIT_TOL)
 
@@ -205,7 +199,6 @@ func test_side_hit_pushes_out() -> void:
 	car.collide_cars([Vector2.ZERO])
 	assert_true(car.position.x >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "seitlich hinaus")
 	assert_eq(car.position.y, 0.0, "y unverändert")
-
 
 ## Zusammenfassung: geprüft sind Beschleunigung und Grenze, Fahrt entlang
 ## yaw, Auslaufen, Bremsen, Rückwärts, Bremsen vor Rückwärts, Lenken nach

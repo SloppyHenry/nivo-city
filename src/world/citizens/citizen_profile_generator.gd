@@ -138,9 +138,7 @@ static func pick_weighted(weights: Array[float], rng: RandomNumberGenerator) -> 
 
 
 ## Würfelt count Profile in derselben Reihenfolge.
-static func generate_many(
-	count: int, rng: RandomNumberGenerator
-) -> Array[CitizenProfile]:
+static func generate_many(count: int, rng: RandomNumberGenerator) -> Array[CitizenProfile]:
 	var result: Array[CitizenProfile] = []
 	for _i: int in count:
 		result.append(generate(rng))

@@ -24,7 +24,6 @@ var _brightness: float = DEFAULT_BRIGHTNESS
 var _contrast: float = DEFAULT_CONTRAST
 var _saturation: float = DEFAULT_SATURATION
 
-
 ## Fenstermodus (Klemmen auf die Liste, sonst Default).
 var window_mode: SettingsOptions.WindowMode:
 	get:
@@ -35,7 +34,6 @@ var window_mode: SettingsOptions.WindowMode:
 		else:
 			_window_mode = DEFAULT_WINDOW_MODE
 
-
 ## Bildschirmindex (-1 = automatisch, sonst >= 0).
 var screen: int:
 	get:
@@ -43,14 +41,12 @@ var screen: int:
 	set(value):
 		_screen = value if value >= -1 else DEFAULT_SCREEN
 
-
 ## Fenstergröße nur aus der vorgegebenen Liste, sonst Default.
 var resolution: Vector2i:
 	get:
 		return _resolution
 	set(value):
 		_resolution = value if SettingsOptions.RESOLUTIONS.has(value) else DEFAULT_RESOLUTION
-
 
 ## VSync-Auswahl (Klemmen auf die Liste, sonst Default).
 var vsync: SettingsOptions.VSync:
@@ -62,14 +58,12 @@ var vsync: SettingsOptions.VSync:
 		else:
 			_vsync = DEFAULT_VSYNC
 
-
 ## FPS-Limit nur aus der vorgegebenen Liste, sonst -1.
 var max_fps: int:
 	get:
 		return _max_fps
 	set(value):
 		_max_fps = value if SettingsOptions.FPS_LIMITS.has(value) else DEFAULT_MAX_FPS
-
 
 ## FPS-Zahl im Bildschirm ein oder aus.
 var show_fps: bool:
@@ -78,7 +72,6 @@ var show_fps: bool:
 	set(value):
 		_show_fps = value
 
-
 ## Helligkeit im Bereich 0.5 bis 1.5.
 var brightness: float:
 	get:
@@ -86,14 +79,12 @@ var brightness: float:
 	set(value):
 		_brightness = clampf(value, 0.5, 1.5)
 
-
 ## Kontrast im Bereich 0.5 bis 1.5.
 var contrast: float:
 	get:
 		return _contrast
 	set(value):
 		_contrast = clampf(value, 0.5, 1.5)
-
 
 ## Sättigung im Bereich 0.0 bis 2.0.
 var saturation: float:
@@ -125,8 +116,12 @@ func read_from(cfg: ConfigFile) -> void:
 	resolution = ConfigReader.read_vector2i(
 		cfg, SECTION, "resolution", DEFAULT_RESOLUTION, SettingsOptions.RESOLUTIONS
 	)
-	vsync = ConfigReader.read_enum(cfg, SECTION, "vsync", DEFAULT_VSYNC, SettingsOptions.VSYNC_VALUES)
-	max_fps = ConfigReader.read_enum(cfg, SECTION, "max_fps", DEFAULT_MAX_FPS, SettingsOptions.FPS_LIMITS)
+	vsync = ConfigReader.read_enum(
+		cfg, SECTION, "vsync", DEFAULT_VSYNC, SettingsOptions.VSYNC_VALUES
+	)
+	max_fps = ConfigReader.read_enum(
+		cfg, SECTION, "max_fps", DEFAULT_MAX_FPS, SettingsOptions.FPS_LIMITS
+	)
 	show_fps = ConfigReader.read_bool(cfg, SECTION, "show_fps", DEFAULT_SHOW_FPS)
 	brightness = ConfigReader.read_float(cfg, SECTION, "brightness", DEFAULT_BRIGHTNESS)
 	contrast = ConfigReader.read_float(cfg, SECTION, "contrast", DEFAULT_CONTRAST)

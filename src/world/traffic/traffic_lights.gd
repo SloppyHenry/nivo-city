@@ -140,6 +140,7 @@ func _vehicle_parts(
 		lamps.append(box(c, facing, LAMP_CUBE))
 		colors.append(VEHICLE_COLORS[j])
 
+
 ## Mast, Gehäuse und zwei Lampen der Fußgängerampel [m]; die Lampen leuchten
 ## quer über die gequerte Straße.
 func _ped_parts(
@@ -202,7 +203,9 @@ func _refresh_ped_lights() -> void:
 	var offset: int = _controller.layout.vehicle_count() * LAMPS_PER_VEHICLE
 	for m: int in _controller.layout.ped_count():
 		var walk: bool = _controller.ped_light_on(m)
-		var red: bool = not walk and _controller.ped_walk_state(m) == TrafficPhaseModel.Walk.DONT_WALK
+		var red: bool = (
+			not walk and _controller.ped_walk_state(m) == TrafficPhaseModel.Walk.DONT_WALK
+		)
 		_set_level(offset + m * LAMPS_PER_PED, red)
 		_set_level(offset + m * LAMPS_PER_PED + 1, walk)
 

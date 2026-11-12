@@ -59,10 +59,19 @@ func _nearest(drive: Node) -> float:
 func _log(drive: Node) -> void:
 	if _frames % LOG_EVERY != 0:
 		return
-	print("FRAME %d pos %s speed %.2f nearest %.2f blockers %d/%d" % [
-		_frames, drive.car.position, drive.car.physics.speed, _nearest(drive),
-		drive.car.car_centers.size(), drive.car.ped_centers.size()
-	])
+	print(
+		(
+			"FRAME %d pos %s speed %.2f nearest %.2f blockers %d/%d"
+			% [
+				_frames,
+				drive.car.position,
+				drive.car.physics.speed,
+				_nearest(drive),
+				drive.car.car_centers.size(),
+				drive.car.ped_centers.size()
+			]
+		)
+	)
 
 
 ## Screenshots und Abschlussprotokoll.
@@ -70,7 +79,10 @@ func _shots(drive: Node) -> void:
 	if _frames == FIRST_SHOT:
 		root.get_texture().get_image().save_png(SHOT_DIR + "collide1.png")
 	if _frames == LAST_SHOT:
-		print("END pos %s speed %.2f nearest %.2f" % [
-			drive.car.position, drive.car.physics.speed, _nearest(drive)
-		])
+		print(
+			(
+				"END pos %s speed %.2f nearest %.2f"
+				% [drive.car.position, drive.car.physics.speed, _nearest(drive)]
+			)
+		)
 		root.get_texture().get_image().save_png(SHOT_DIR + "collide2.png")

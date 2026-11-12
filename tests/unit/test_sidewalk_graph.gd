@@ -65,7 +65,9 @@ func test_every_node_has_neighbors() -> void:
 	var pair := _pair()
 	var graph := pair[1] as SidewalkGraph
 	for i: int in graph.nodes.size():
-		assert_true(graph.neighbors[i].size() >= MIN_NEIGHBORS, "Knoten %d hat zu wenig Nachbarn." % i)
+		assert_true(
+			graph.neighbors[i].size() >= MIN_NEIGHBORS, "Knoten %d hat zu wenig Nachbarn." % i
+		)
 
 
 ## Kanten werden beidseitig gespeichert.
@@ -141,7 +143,6 @@ func test_connected() -> void:
 				seen.append(n)
 				queue.append(n)
 	assert_true(visited > int(graph.nodes.size() / VISIT_FACTOR), "erreichte Knoten: %d." % visited)
-
 
 ## Zusammenfassung: Der Gehweg-Graph bildet die Überweg-Geometrie korrekt
 ## ab und verbindet die Gehweg-Knoten der inneren Platten.

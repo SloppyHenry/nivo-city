@@ -2,9 +2,11 @@ class_name CitizenSpawner
 extends Node3D
 ## Erzeugt die Bürger:innen einer Stadt.
 
+
 ## Bürgeranzahl je Stadtgröße und Dichte (0..1).
 static func target_count(max_citizens: int, density: float) -> int:
 	return roundi(max_citizens * clampf(density, 0.0, 1.0))
+
 
 ## Alle erzeugten Bürger:innen.
 var citizens: Array[Citizen] = []

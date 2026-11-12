@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## Reine Hilfsklasse (statisch), ohne eigenen Zustand.
 
+
 ## Bildschirmwechsel: nur wenn die Anfrage gültig und der Index vorhanden ist.
 static func _apply_screen(settings: DisplaySettings) -> void:
 	if settings.screen < 0:

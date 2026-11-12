@@ -31,7 +31,9 @@ func assert_false(condition: bool, message: String = "") -> void:
 ## Vergleicht Typ UND Wert (int 1 ist nicht gleich float 1.0).
 func assert_eq(actual: Variant, expected: Variant, message: String = "") -> void:
 	if typeof(actual) != typeof(expected) or actual != expected:
-		_failures.append("assert_eq: erwartet <%s>, erhalten <%s>. %s" % [expected, actual, message])
+		_failures.append(
+			"assert_eq: erwartet <%s>, erhalten <%s>. %s" % [expected, actual, message]
+		)
 
 
 func assert_almost_eq(

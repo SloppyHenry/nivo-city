@@ -130,6 +130,4 @@ func test_bezier_endpoints() -> void:
 func test_segment_travel() -> void:
 	var g := _graph()
 	var city := CityConfig.new()
-	assert_almost_eq(
-		g.segment_travel(0), city.block_spacing - 2.0 * STOP, EPS, "Abschnitt 30 m"
-	)
+	assert_almost_eq(g.segment_travel(0), city.block_spacing - 2.0 * STOP, EPS, "Abschnitt 30 m")

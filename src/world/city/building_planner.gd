@@ -80,11 +80,7 @@ static func plan(lots: Array[Rect2], rng: RandomNumberGenerator) -> Array[Buildi
 
 
 ## Schiebt ein Grundstück spalten- und zeilenweise voll.
-static func _fill_lot(
-	lot: Rect2,
-	rng: RandomNumberGenerator,
-	result: Array[BuildingSpec]
-) -> void:
+static func _fill_lot(lot: Rect2, rng: RandomNumberGenerator, result: Array[BuildingSpec]) -> void:
 	var x: float = lot.position.x
 	while lot.end.x - x >= MIN_SIZE:
 		var near_column: bool = _is_near(Vector2(x, lot.get_center().y))
@@ -152,9 +148,7 @@ static func _maybe_setback(spec: BuildingSpec, rng: RandomNumberGenerator) -> vo
 
 ## Antenne, Neonkante und Dachrequisiten; Requisiten nur im Kern.
 static func _pick_roof(spec: BuildingSpec, rng: RandomNumberGenerator) -> void:
-	spec.has_antenna = (
-		spec.top_height() > ANTENNA_MIN_HEIGHT and rng.randf() < ANTENNA_CHANCE
-	)
+	spec.has_antenna = (spec.top_height() > ANTENNA_MIN_HEIGHT and rng.randf() < ANTENNA_CHANCE)
 	spec.antenna_phase = rng.randf() * ANTENNA_CYCLE
 	spec.neon_edge = rng.randf() < NEON_EDGE_CHANCE
 	var neon_index: int = rng.randi_range(0, NeonPalette.NEON_COLORS.size() - 1)

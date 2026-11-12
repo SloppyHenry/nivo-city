@@ -100,8 +100,7 @@ func test_dog_stays_on_leash() -> void:
 		controller.tick(STEP)
 		citizen.advance(STEP)
 		assert_true(
-			citizen.dog.pos.distance_to(citizen.brain.position)
-				<= DogMotion.LEASH_MAX + LEASH_TOL,
+			citizen.dog.pos.distance_to(citizen.brain.position) <= DogMotion.LEASH_MAX + LEASH_TOL,
 			"Hund im Leinenabstand"
 		)
 	_cleanup(world)
@@ -131,7 +130,6 @@ func test_dog_follows() -> void:
 			"Hund folgt dem Besitzer über den Startpunkt hinaus"
 		)
 	_cleanup(world)
-
 
 ## Zusammenfassung: geprüft sind Existenz, Teile, Leinenabstand, Leinengröße
 ## und Folgen des Besitzers.

@@ -6,7 +6,12 @@ extends RefCounted
 const EMISSIVE_SHADER: Shader = preload("res://assets/shaders/voxel_emissive.gdshader")
 const ROUGHNESS: float = 0.9
 const DIRECTIONS: Array[Vector3i] = [
-	Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP, Vector3i.DOWN, Vector3i.BACK, Vector3i.FORWARD,
+	Vector3i.RIGHT,
+	Vector3i.LEFT,
+	Vector3i.UP,
+	Vector3i.DOWN,
+	Vector3i.BACK,
+	Vector3i.FORWARD,
 ]
 ## Zwei Dreiecke je Quad, bezogen auf die erste Ecke.
 const QUAD_INDICES: Array[int] = [0, 1, 2, 0, 2, 3]
@@ -19,6 +24,7 @@ const CORNERS: Dictionary = {
 	Vector3i.BACK: [Vector3(0, 0, 1), Vector3(0, 1, 1), Vector3(1, 1, 1), Vector3(1, 0, 1)],
 	Vector3i.FORWARD: [Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(0, 1, 0), Vector3(0, 0, 0)],
 }
+
 
 ## Sammelpuffer einer Surface. Als Klasse, damit die Packed-Arrays ohne Kopie wachsen.
 class FaceBuffer:
@@ -65,11 +71,7 @@ static func _collect_faces(model: VoxelModel) -> Dictionary:
 
 ## Hängt eine Quad-Fläche an den Puffer an (Offset: Pivot unten mittig).
 static func _add_face(
-	buffer: FaceBuffer,
-	pos: Vector3i,
-	dir: Vector3i,
-	color: Color,
-	model: VoxelModel
+	buffer: FaceBuffer, pos: Vector3i, dir: Vector3i, color: Color, model: VoxelModel
 ) -> void:
 	var offset := Vector3(-model.size.x * 0.5, 0.0, -model.size.z * 0.5) * model.voxel_size
 	var base: int = buffer.verts.size()

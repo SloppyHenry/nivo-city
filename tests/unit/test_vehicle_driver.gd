@@ -83,10 +83,7 @@ func test_setup_is_on_a_road() -> void:
 		var graph: RoadGraph = w["graph"]
 		var driver := _driver(w)
 		var travel: float = graph.segment_travel(driver.dir)
-		assert_true(
-			driver.node >= 0 and driver.node < graph.size * graph.size,
-			"Kreuzung gültig"
-		)
+		assert_true(driver.node >= 0 and driver.node < graph.size * graph.size, "Kreuzung gültig")
 		assert_true(driver.s >= 0.0 and driver.s <= travel, "s im Segment")
 		assert_true(driver.mode == VehicleDriver.Mode.SEGMENT, "Start im Segment")
 		assert_true(
@@ -103,10 +100,7 @@ func test_position_on_right_lane() -> void:
 		var graph: RoadGraph = w["graph"]
 		var driver := _driver(w)
 		assert_almost_eq(
-			_lane_off(w, driver),
-			graph.lane_offset,
-			LANE_TOL,
-			"Spur seitlich versetzt"
+			_lane_off(w, driver), graph.lane_offset, LANE_TOL, "Spur seitlich versetzt"
 		)
 		_free(w)
 
@@ -167,10 +161,7 @@ func test_stops_for_pedestrian_on_crosswalk() -> void:
 		controller.crosswalks[cw_id].enter(PEDEST_ID)
 		for _i: int in int(SIM_PEDEST / STEP):
 			driver.update(STEP, INF)
-			assert_true(
-				driver.mode == VehicleDriver.Mode.SEGMENT,
-				"kein TURN bei belegtem Überweg"
-			)
+			assert_true(driver.mode == VehicleDriver.Mode.SEGMENT, "kein TURN bei belegtem Überweg")
 		assert_true(driver.distance_to_stop() >= 0.0, "Haltepunkt nicht überschritten")
 		assert_almost_eq(driver.speed, 0.0, STOP_TOL, "steht am Ende")
 		_free(w)
@@ -186,9 +177,11 @@ func test_follows_lead_gap() -> void:
 		var driver := _driver(w)
 		for _i: int in int(SIM_FOLLOW / STEP):
 			_step(w, STEP, LEAD_GAP)
-		if driver.speed < SPEED_EPS \
-			and driver.mode == VehicleDriver.Mode.SEGMENT \
-			and driver.distance_to_stop() >= 0.0:
+		if (
+			driver.speed < SPEED_EPS
+			and driver.mode == VehicleDriver.Mode.SEGMENT
+			and driver.distance_to_stop() >= 0.0
+		):
 			found = true
 		_free(w)
 	assert_true(found, "Kein Seed steht nach 10 s bei Gap 3 m")
@@ -220,12 +213,10 @@ func test_gap_to() -> void:
 	var heading := Vector2(0.0, 1.0)
 	assert_eq(VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(0.0, 10.0)), 6.0)
 	assert_true(
-		VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(3.0, 10.0)) == INF,
-		"seitlich außerhalb"
+		VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(3.0, 10.0)) == INF, "seitlich außerhalb"
 	)
 	assert_true(
-		VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(0.0, -5.0)) == INF,
-		"hinter mir"
+		VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(0.0, -5.0)) == INF, "hinter mir"
 	)
 	assert_true(
 		VehicleDriver.gap_to(Vector2.ZERO, heading, Vector2(0.0, 19.0)) == INF,
@@ -249,7 +240,6 @@ func test_turn_completes() -> void:
 			was_turn = is_turn
 		_free(w)
 	assert_true(total >= MIN_TURNS, "Mindestens drei Kreuzungsquerungen")
-
 
 ## Zusammenfassung: geprüft sind Start auf Straße, Rechtsverkehr, Tempo auf
 ## freier Straße, TURN nur bei Grün oder Gelb, Überweg-Halt, Vordermann-Gap,

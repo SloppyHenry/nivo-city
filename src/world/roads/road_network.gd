@@ -155,18 +155,10 @@ func _add_stop_lines(c: Vector2) -> void:
 	var s: float = config.stop_offset()
 	var lane: float = config.road_half_width * 0.5
 	var w: float = config.road_half_width - STOP_LINE_INSET
-	stop_lines.append(
-		rect_centered(c + Vector2(-lane, -s), Vector2(w, STOP_LINE_DEPTH))
-	)
-	stop_lines.append(
-		rect_centered(c + Vector2(lane, s), Vector2(w, STOP_LINE_DEPTH))
-	)
-	stop_lines.append(
-		rect_centered(c + Vector2(-s, lane), Vector2(STOP_LINE_DEPTH, w))
-	)
-	stop_lines.append(
-		rect_centered(c + Vector2(s, -lane), Vector2(STOP_LINE_DEPTH, w))
-	)
+	stop_lines.append(rect_centered(c + Vector2(-lane, -s), Vector2(w, STOP_LINE_DEPTH)))
+	stop_lines.append(rect_centered(c + Vector2(lane, s), Vector2(w, STOP_LINE_DEPTH)))
+	stop_lines.append(rect_centered(c + Vector2(-s, lane), Vector2(STOP_LINE_DEPTH, w)))
+	stop_lines.append(rect_centered(c + Vector2(s, -lane), Vector2(STOP_LINE_DEPTH, w)))
 
 
 ## Zwei Überwege je Kreuzung (über die NS- und die EW-Straße) mit Streifen.

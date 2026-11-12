@@ -21,7 +21,10 @@ const MARKING_YELLOW := Color("e0b830")
 
 # --- Gebäude ---------------------------------------------------------------
 const BUILDING_BASE: Array[Color] = [
-	Color("1a1726"), Color("201a2e"), Color("16202a"), Color("241a24"),
+	Color("1a1726"),
+	Color("201a2e"),
+	Color("16202a"),
+	Color("241a24"),
 ]
 const WINDOW_WARM := Color("ffd38a")
 const WINDOW_COOL := Color("8fe8ff")
@@ -38,7 +41,12 @@ const NEON_GREEN := Color("7cff4f")
 const NEON_ORANGE := Color("ff6a2a")
 const NEON_VIOLET := Color("a05cff")
 const NEON_COLORS: Array[Color] = [
-	NEON_PINK, NEON_CYAN, NEON_YELLOW, NEON_GREEN, NEON_ORANGE, NEON_VIOLET,
+	NEON_PINK,
+	NEON_CYAN,
+	NEON_YELLOW,
+	NEON_GREEN,
+	NEON_ORANGE,
+	NEON_VIOLET,
 ]
 
 # --- Licht & Signale ------------------------------------------------------
@@ -52,21 +60,43 @@ const TAILLIGHT := Color("ff1830")
 
 # --- Figuren --------------------------------------------------------------
 const SKIN_TONES: Array[Color] = [
-	Color("f3d0b5"), Color("e2b48f"), Color("c68a62"),
-	Color("9a6440"), Color("6e4429"), Color("4a2c1a"),
+	Color("f3d0b5"),
+	Color("e2b48f"),
+	Color("c68a62"),
+	Color("9a6440"),
+	Color("6e4429"),
+	Color("4a2c1a"),
 ]
 const HAIR_COLORS: Array[Color] = [
-	Color("1a1410"), Color("3b2616"), Color("7a4a22"), Color("d9b25a"),
-	Color("c8c8d0"), Color("ff2fd0"), Color("22e7ff"), Color("a05cff"),
+	Color("1a1410"),
+	Color("3b2616"),
+	Color("7a4a22"),
+	Color("d9b25a"),
+	Color("c8c8d0"),
+	Color("ff2fd0"),
+	Color("22e7ff"),
+	Color("a05cff"),
 ]
 const CLOTHING: Array[Color] = [
-	Color("2b2d42"), Color("8d1e5a"), Color("1e6f8d"), Color("3a3a3a"), Color("6b2fa0"),
-	Color("1f7a4a"), Color("a0522d"), Color("d0d0d8"), Color("1a1a2a"), Color("b03a2e"),
+	Color("2b2d42"),
+	Color("8d1e5a"),
+	Color("1e6f8d"),
+	Color("3a3a3a"),
+	Color("6b2fa0"),
+	Color("1f7a4a"),
+	Color("a0522d"),
+	Color("d0d0d8"),
+	Color("1a1a2a"),
+	Color("b03a2e"),
 ]
 const PHONE_GLOW := Color("9fe6ff")
 const LEASH := NEON_PINK
 const DOG_FUR: Array[Color] = [
-	Color("3b2616"), Color("1a1410"), Color("e8e0d0"), Color("c8903a"), Color("8a8a92"),
+	Color("3b2616"),
+	Color("1a1410"),
+	Color("e8e0d0"),
+	Color("c8903a"),
+	Color("8a8a92"),
 ]
 
 # --- UI -------------------------------------------------------------------

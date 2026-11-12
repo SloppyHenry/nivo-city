@@ -22,12 +22,8 @@ func test_counts() -> void:
 	var layout: TrafficLayout = TrafficLayout.build(net)
 	var crossings: int = net.intersections.size()
 	assert_eq(crossings, 9, "Standardnetz hat 9 Kreuzungen.")
-	assert_eq(
-		layout.vehicle_count(), crossings * PER_VEHICLE, "4 Fahrzeugampeln je Kreuzung"
-	)
-	assert_eq(
-		layout.ped_count(), crossings * PER_PED, "8 Fußgängerampeln je Kreuzung"
-	)
+	assert_eq(layout.vehicle_count(), crossings * PER_VEHICLE, "4 Fahrzeugampeln je Kreuzung")
+	assert_eq(layout.ped_count(), crossings * PER_PED, "8 Fußgängerampeln je Kreuzung")
 
 
 ## Rechts liegt links in der Welt, weil (0,0,1) in +z zeigt.

@@ -93,4 +93,3 @@ func test_all_combinations_build() -> void:
 				profile.accessory = accessory
 				var mesh: ArrayMesh = VoxelMeshBuilder.build(CitizenParts.upper(profile))
 				assert_true(mesh.get_surface_count() > 0, "Oberkörper ohne Fläche.")
-

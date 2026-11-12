@@ -16,14 +16,12 @@ var _sfx: float = DEFAULT_SFX
 var _ambience: float = DEFAULT_AMBIENCE
 var _mute_unfocused: bool = DEFAULT_MUTE_UNFOCUSED
 
-
 ## Master-Lautstärke im Bereich 0.0 bis 1.0.
 var master: float:
 	get:
 		return _master
 	set(value):
 		_master = clampf(value, 0.0, 1.0)
-
 
 ## Musiklautstärke im Bereich 0.0 bis 1.0.
 var music: float:
@@ -32,7 +30,6 @@ var music: float:
 	set(value):
 		_music = clampf(value, 0.0, 1.0)
 
-
 ## Lautstärke der Soundeffekte im Bereich 0.0 bis 1.0.
 var sfx: float:
 	get:
@@ -40,14 +37,12 @@ var sfx: float:
 	set(value):
 		_sfx = clampf(value, 0.0, 1.0)
 
-
 ## Lautstärke der Umgebungsgeräusche im Bereich 0.0 bis 1.0.
 var ambience: float:
 	get:
 		return _ambience
 	set(value):
 		_ambience = clampf(value, 0.0, 1.0)
-
 
 ## Ton stumm schalten, wenn das Fenster nicht aktiv ist.
 var mute_unfocused: bool:

@@ -73,8 +73,7 @@ var id: int = 0
 ## node und dir haben je eine Kreuzung vor und hinter sich; nach 50 Würfen
 ## weicht das Auto auf [constant FALLBACK_NODE] und [constant FALLBACK_DIR] aus.
 func setup(
-	p_graph: RoadGraph, p_traffic: TrafficLightController,
-	p_rng: RandomNumberGenerator, p_id: int
+	p_graph: RoadGraph, p_traffic: TrafficLightController, p_rng: RandomNumberGenerator, p_id: int
 ) -> void:
 	graph = p_graph
 	traffic = p_traffic
@@ -85,8 +84,10 @@ func setup(
 	for _try: int in SETUP_TRIES:
 		var n: int = rng.randi() % count
 		var d: int = rng.randi_range(0, RoadGraph.DIRS.size() - 1)
-		if graph.neighbor(n, RoadGraph.opposite(d)) != RoadGraph.NO_NEIGHBOR \
-			and graph.neighbor(n, d) != RoadGraph.NO_NEIGHBOR:
+		if (
+			graph.neighbor(n, RoadGraph.opposite(d)) != RoadGraph.NO_NEIGHBOR
+			and graph.neighbor(n, d) != RoadGraph.NO_NEIGHBOR
+		):
 			node = n
 			dir = d
 			chosen = true
@@ -162,8 +163,9 @@ func must_stop() -> bool:
 		return true
 	var in_id: int = RoadGraph.crosswalk_in(node, dir)
 	var out_id: int = RoadGraph.crosswalk_out(node, next_dir)
-	var blocked: bool = traffic.crosswalks[in_id].is_occupied() \
-		or traffic.crosswalks[out_id].is_occupied()
+	var blocked: bool = (
+		traffic.crosswalks[in_id].is_occupied() or traffic.crosswalks[out_id].is_occupied()
+	)
 	if light == TrafficPhaseModel.Light.YELLOW:
 		return blocked or distance_to_stop() > braking + YELLOW_SAFETY
 	return blocked
@@ -227,9 +229,7 @@ func _advance_leg() -> void:
 ## Freier Stoßstangen-Abstand zu einem Fahrzeug vor mir: INF, wenn das andere
 ## nicht vor mir, näher als Sichtbereich oder seitlich außerhalb des Korridors
 ## liegt; sonst meine Fahrzeuglänge abgezogen.
-static func gap_to(
-	my_pos: Vector2, my_heading: Vector2, other_pos: Vector2
-) -> float:
+static func gap_to(my_pos: Vector2, my_heading: Vector2, other_pos: Vector2) -> float:
 	var rel: Vector2 = other_pos - my_pos
 	var ahead: float = rel.dot(my_heading)
 	var side: float = absf(rel.dot(Vector2(-my_heading.y, my_heading.x)))

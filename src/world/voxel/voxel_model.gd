@@ -37,8 +37,14 @@ func add_color(color: Color, energy: float = 0.0) -> int:
 
 ## Prüft, ob die Position innerhalb des Gitters liegt (0..size-1).
 func contains(pos: Vector3i) -> bool:
-	return pos.x >= 0 and pos.x < size.x and pos.y >= 0 and pos.y < size.y \
-		and pos.z >= 0 and pos.z < size.z
+	return (
+		pos.x >= 0
+		and pos.x < size.x
+		and pos.y >= 0
+		and pos.y < size.y
+		and pos.z >= 0
+		and pos.z < size.z
+	)
 
 
 ## Liefert den Palettenindex oder 0 (leer bzw. außerhalb des Gitters).

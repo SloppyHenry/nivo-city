@@ -110,7 +110,9 @@ func test_dog_share() -> void:
 ## Der Anteil der Neon-Haarfarben liegt im Band.
 func test_neon_hair_share() -> void:
 	var is_neon := func(p: CitizenProfile) -> bool:
-		return NeonPalette.HAIR_COLORS.find(p.hair_color) >= CitizenProfileGenerator.NATURAL_HAIR_COUNT
+		return (
+			NeonPalette.HAIR_COLORS.find(p.hair_color) >= CitizenProfileGenerator.NATURAL_HAIR_COUNT
+		)
 	var share: float = _share(_many(), is_neon)
 	assert_true(share >= NEON_MIN_SHARE and share <= NEON_MAX_SHARE, "Neon-Aanteil %f" % share)
 

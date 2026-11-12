@@ -10,13 +10,31 @@ extends RefCounted
 
 ## Texte für hochgestellte Schilder.
 const VERTICAL_TEXTS: PackedStringArray = [
-	"RAMEN", "HOTEL", "BAR", "SUSHI", "TAXI", "CLUB",
-	"NEON", "PIXEL", "DISCO", "KEBAB", "BYTE", "NUDEL",
+	"RAMEN",
+	"HOTEL",
+	"BAR",
+	"SUSHI",
+	"TAXI",
+	"CLUB",
+	"NEON",
+	"PIXEL",
+	"DISCO",
+	"KEBAB",
+	"BYTE",
+	"NUDEL",
 ]
 ## Texte für Ladenschilder.
 const SHOP_TEXTS: PackedStringArray = [
-	"24/7", "ARCADE", "KARAOKE", "CAFE", "VOXEL BAR",
-	"NOODLES", "KIOSK", "TATTOO", "PIZZA", "LIVE",
+	"24/7",
+	"ARCADE",
+	"KARAOKE",
+	"CAFE",
+	"VOXEL BAR",
+	"NOODLES",
+	"KIOSK",
+	"TATTOO",
+	"PIZZA",
+	"LIVE",
 ]
 ## Texte für Werbeflächen auf dem Dach.
 const BILLBOARD_TEXTS: PackedStringArray = ["PIXEL", "VOXEL", "NEON", "BYTE"]
@@ -78,15 +96,16 @@ const EDGE_EPSILON: float = 0.01
 const HALF: float = 0.5
 ## Mögliche Blickrichtungen der Fassaden (Nord, Süd, West, Ost).
 const DIRECTIONS: Array[Vector3] = [
-	Vector3(0, 0, -1), Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(1, 0, 0),
+	Vector3(0, 0, -1),
+	Vector3(0, 0, 1),
+	Vector3(-1, 0, 0),
+	Vector3(1, 0, 0),
 ]
 
 
 ## Verteilt alle Schilder der nahen Gebäude und liefert die Baupläne.
 static func plan(
-	buildings: Array[BuildingSpec],
-	lots: Array[Rect2],
-	rng: RandomNumberGenerator
+	buildings: Array[BuildingSpec], lots: Array[Rect2], rng: RandomNumberGenerator
 ) -> Array[SignSpec]:
 	var result: Array[SignSpec] = []
 	for b: BuildingSpec in buildings:
@@ -139,10 +158,7 @@ static func _face_point(r: Rect2, dir: Vector3, along: float) -> Vector3:
 
 ## Setzt Schilder auf eine dem Straßenraum zugewandte Fassade.
 static func _plan_face(
-	b: BuildingSpec,
-	dir: Vector3,
-	rng: RandomNumberGenerator,
-	result: Array[SignSpec]
+	b: BuildingSpec, dir: Vector3, rng: RandomNumberGenerator, result: Array[SignSpec]
 ) -> void:
 	if b.height > VERTICAL_MIN_HEIGHT and rng.randf() < VERTICAL_CHANCE:
 		_add_vertical(b, dir, rng, result)
@@ -152,10 +168,7 @@ static func _plan_face(
 
 ## Hochgestellte Schrift seitlich an der Fassade (in Leserichtung quer).
 static func _add_vertical(
-	b: BuildingSpec,
-	dir: Vector3,
-	rng: RandomNumberGenerator,
-	result: Array[SignSpec]
+	b: BuildingSpec, dir: Vector3, rng: RandomNumberGenerator, result: Array[SignSpec]
 ) -> void:
 	var text: String = VERTICAL_TEXTS[rng.randi_range(0, VERTICAL_TEXTS.size() - 1)]
 	var h: float = float(text.length()) * LETTER_HEIGHT + VERTICAL_PAD
@@ -178,17 +191,11 @@ static func _add_vertical(
 
 ## Ladenschild quer über der Fassade, mittig und in Erdgeschosshöhe.
 static func _add_shop(
-	b: BuildingSpec,
-	dir: Vector3,
-	rng: RandomNumberGenerator,
-	result: Array[SignSpec]
+	b: BuildingSpec, dir: Vector3, rng: RandomNumberGenerator, result: Array[SignSpec]
 ) -> void:
 	var text: String = SHOP_TEXTS[rng.randi_range(0, SHOP_TEXTS.size() - 1)]
 	var face: float = _face_length(b.footprint, dir)
-	var w: float = minf(
-		face * SHOP_WIDTH_FACTOR,
-		float(text.length()) * LETTER_WIDTH + SHOP_PAD
-	)
+	var w: float = minf(face * SHOP_WIDTH_FACTOR, float(text.length()) * LETTER_WIDTH + SHOP_PAD)
 	var p: Vector3 = _face_point(b.footprint, dir, HALF)
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.SHOP
@@ -203,9 +210,7 @@ static func _add_shop(
 
 ## Werbefläche mittig über dem Dach, wenn das Gebäude hoch genug ist.
 static func _maybe_billboard(
-	b: BuildingSpec,
-	rng: RandomNumberGenerator,
-	result: Array[SignSpec]
+	b: BuildingSpec, rng: RandomNumberGenerator, result: Array[SignSpec]
 ) -> void:
 	if b.top_height() <= BILLBOARD_MIN_HEIGHT or rng.randf() >= BILLBOARD_CHANCE:
 		return
@@ -213,18 +218,13 @@ static func _maybe_billboard(
 	var dir: Vector3 = DIRECTIONS[rng.randi_range(0, DIRECTIONS.size() - 1)]
 	var top: Rect2 = b.top_rect()
 	var w: float = minf(
-		float(text.length()) * BILLBOARD_LETTER + BILLBOARD_PAD,
-		_face_length(top, dir)
+		float(text.length()) * BILLBOARD_LETTER + BILLBOARD_PAD, _face_length(top, dir)
 	)
 	var c2: Vector2 = top.get_center()
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.BILLBOARD
 	spec.text = text
-	spec.center = Vector3(
-		c2.x,
-		b.top_height() + BILLBOARD_LIFT + BILLBOARD_HEIGHT * HALF,
-		c2.y
-	)
+	spec.center = Vector3(c2.x, b.top_height() + BILLBOARD_LIFT + BILLBOARD_HEIGHT * HALF, c2.y)
 	spec.normal = dir
 	spec.size = Vector3(w, BILLBOARD_HEIGHT, BILLBOARD_DEPTH)
 	spec.facade_width = w

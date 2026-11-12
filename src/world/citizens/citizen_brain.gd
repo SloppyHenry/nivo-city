@@ -158,7 +158,8 @@ func wants_pause() -> bool:
 
 
 ## Zustand: läuft die aktuelle Kante bis zum Zielknoten.
-class WalkState extends State:
+class WalkState:
+	extends State
 	var brain: CitizenBrain
 
 	## Zustand mit Referenz auf das Gehirn.
@@ -182,7 +183,8 @@ class WalkState extends State:
 
 
 ## Zustand: steht kurz still und wählt danach die neue Etappe.
-class PauseState extends State:
+class PauseState:
+	extends State
 	var brain: CitizenBrain
 	## Restzeit der Pause in Sekunden.
 	var left: float = 0.0
@@ -205,7 +207,8 @@ class PauseState extends State:
 
 
 ## Zustand: wartet vor einem Überweg auf ein Quersignal.
-class WaitState extends State:
+class WaitState:
+	extends State
 	var brain: CitizenBrain
 
 	## Zustand mit Referenz auf das Gehirn.
@@ -224,7 +227,8 @@ class WaitState extends State:
 
 
 ## Zustand: quert den Überweg der aktuellen Etappe.
-class CrossState extends State:
+class CrossState:
+	extends State
 	var brain: CitizenBrain
 	## Überweg-Num, die dieser Zustand betreten hat.
 	var cw_id: int = -1

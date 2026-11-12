@@ -35,13 +35,7 @@ func _build_asphalt(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 ## Erhöhte Gehwegplatten: eine Platte je Blockfach.
 func _build_sidewalks(network: RoadNetwork) -> void:
 	var h: float = network.config.curb_height
-	add_child(_boxes(
-		"Sidewalks",
-		network.sidewalk_slabs,
-		h,
-		h * 0.5,
-		RoadTextures.tile_material()
-	))
+	add_child(_boxes("Sidewalks", network.sidewalk_slabs, h, h * 0.5, RoadTextures.tile_material()))
 
 
 ## Bordsteinkanten innen an jedem Plattenrand.
@@ -49,23 +43,21 @@ func _build_curbs(network: RoadNetwork) -> void:
 	var rects: Array[Rect2] = []
 	for slab: Rect2 in network.sidewalk_slabs:
 		rects.append(Rect2(slab.position, Vector2(slab.size.x, CURB_WIDTH)))
-		rects.append(Rect2(
-			Vector2(slab.position.x, slab.end.y - CURB_WIDTH),
-			Vector2(slab.size.x, CURB_WIDTH)
-		))
+		rects.append(
+			Rect2(
+				Vector2(slab.position.x, slab.end.y - CURB_WIDTH), Vector2(slab.size.x, CURB_WIDTH)
+			)
+		)
 		rects.append(Rect2(slab.position, Vector2(CURB_WIDTH, slab.size.y)))
-		rects.append(Rect2(
-			Vector2(slab.end.x - CURB_WIDTH, slab.position.y),
-			Vector2(CURB_WIDTH, slab.size.y)
-		))
+		rects.append(
+			Rect2(
+				Vector2(slab.end.x - CURB_WIDTH, slab.position.y), Vector2(CURB_WIDTH, slab.size.y)
+			)
+		)
 	var h: float = network.config.curb_height + CURB_EXTRA
-	add_child(_boxes(
-		"Curbs",
-		rects,
-		h,
-		h * 0.5,
-		RoadTextures.flat_material(NeonPalette.CURB, false)
-	))
+	add_child(
+		_boxes("Curbs", rects, h, h * 0.5, RoadTextures.flat_material(NeonPalette.CURB, false))
+	)
 
 
 ## Fahrbahnmarkierungen: Weiß für Rand-, Halt- und Streifenlinien.
@@ -76,29 +68,29 @@ func _build_markings(network: RoadNetwork) -> void:
 	white.append_array(network.zebra_stripes)
 	var yellow: Array[Rect2] = []
 	yellow.append_array(network.center_lines)
-	add_child(_boxes(
-		"WhiteMarkings",
-		white,
-		MARKING_HEIGHT,
-		MARKING_Y,
-		RoadTextures.flat_material(NeonPalette.MARKING_WHITE, true)
-	))
-	add_child(_boxes(
-		"YellowMarkings",
-		yellow,
-		MARKING_HEIGHT,
-		MARKING_Y,
-		RoadTextures.flat_material(NeonPalette.MARKING_YELLOW, true)
-	))
+	add_child(
+		_boxes(
+			"WhiteMarkings",
+			white,
+			MARKING_HEIGHT,
+			MARKING_Y,
+			RoadTextures.flat_material(NeonPalette.MARKING_WHITE, true)
+		)
+	)
+	add_child(
+		_boxes(
+			"YellowMarkings",
+			yellow,
+			MARKING_HEIGHT,
+			MARKING_Y,
+			RoadTextures.flat_material(NeonPalette.MARKING_YELLOW, true)
+		)
+	)
 
 
 ## Ein MultiMesh aus skalierten Einheits-Würfeln, je Rechteck eine Instanz.
 func _boxes(
-	node_name: String,
-	rects: Array[Rect2],
-	height: float,
-	center_y: float,
-	material: Material
+	node_name: String, rects: Array[Rect2], height: float, center_y: float, material: Material
 ) -> MultiMeshInstance3D:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE

@@ -99,8 +99,7 @@ func test_flashing_last_four_seconds() -> void:
 func test_can_start_needs_enough_time() -> void:
 	var cross: TrafficPhaseModel = _model(EW_GREEN_TIME)
 	assert_true(
-		cross.can_pedestrian_start(TrafficPhaseModel.Axis.NS, 6.0),
-		"6 s passen in 8.5 s Rest."
+		cross.can_pedestrian_start(TrafficPhaseModel.Axis.NS, 6.0), "6 s passen in 8.5 s Rest."
 	)
 	assert_false(
 		cross.can_pedestrian_start(TrafficPhaseModel.Axis.NS, 9.0),

@@ -85,8 +85,7 @@ func _multimesh(
 ## Ein Kasten über einem Rechteck der xz-Ebene mit Unterkante [y].
 static func _box_on_rect(rect: Rect2, y: float, height: float) -> AABB:
 	return AABB(
-		Vector3(rect.position.x, y, rect.position.y),
-		Vector3(rect.size.x, height, rect.size.y)
+		Vector3(rect.position.x, y, rect.position.y), Vector3(rect.size.x, height, rect.size.y)
 	)
 
 
@@ -97,19 +96,11 @@ func _build_facades(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 	var customs: Array[Color] = []
 	for spec: BuildingSpec in specs:
 		_boxes_with_custom(
-			_box_on_rect(spec.footprint, 0.0, spec.height),
-			spec,
-			boxes,
-			colors,
-			customs
+			_box_on_rect(spec.footprint, 0.0, spec.height), spec, boxes, colors, customs
 		)
 		if spec.has_setback:
 			_boxes_with_custom(
-				_box_on_rect(
-					spec.setback,
-					spec.height,
-					spec.setback_height
-				),
+				_box_on_rect(spec.setback, spec.height, spec.setback_height),
 				spec,
 				boxes,
 				colors,
@@ -120,11 +111,7 @@ func _build_facades(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 
 ## Hängt eine Fassade-Box samt Farb- und Datenvektor an die Listen.
 func _boxes_with_custom(
-	box: AABB,
-	spec: BuildingSpec,
-	boxes: Array[AABB],
-	colors: Array[Color],
-	customs: Array[Color]
+	box: AABB, spec: BuildingSpec, boxes: Array[AABB], colors: Array[Color], customs: Array[Color]
 ) -> void:
 	boxes.append(box)
 	colors.append(spec.base_color)
@@ -179,10 +166,7 @@ func _build_masts(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 func _mast_box(spec: BuildingSpec) -> AABB:
 	var c: Vector2 = spec.top_rect().get_center()
 	var y: float = spec.top_height()
-	return AABB(
-		Vector3(c.x - MAST_SIZE.x * HALF, y, c.y - MAST_SIZE.z * HALF),
-		MAST_SIZE
-	)
+	return AABB(Vector3(c.x - MAST_SIZE.x * HALF, y, c.y - MAST_SIZE.z * HALF), MAST_SIZE)
 
 
 ## Blinklicht auf dem Mastende: eine Instanz je Antenne.
@@ -196,11 +180,7 @@ func _build_beacons(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 			colors.append(NeonPalette.SIGNAL_RED)
 			customs.append(_beacon_custom(spec))
 	return _multimesh(
-		"Beacons",
-		boxes,
-		colors,
-		customs,
-		_glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON)
+		"Beacons", boxes, colors, customs, _glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON)
 	)
 
 
@@ -210,8 +190,7 @@ func _beacon_box(spec: BuildingSpec) -> AABB:
 	var top: float = spec.top_height() + MAST_SIZE.y
 	var half: float = BEACON_SIZE * HALF
 	return AABB(
-		Vector3(c.x - half, top - half, c.y - half),
-		Vector3(BEACON_SIZE, BEACON_SIZE, BEACON_SIZE)
+		Vector3(c.x - half, top - half, c.y - half), Vector3(BEACON_SIZE, BEACON_SIZE, BEACON_SIZE)
 	)
 
 
@@ -223,11 +202,7 @@ func _beacon_custom(spec: BuildingSpec) -> Color:
 
 
 ## Glow-ShaderMaterial; [cycle] = 0 bedeutet konstantes Leuchten.
-func _glow_material(
-	energy: float,
-	cycle: float,
-	on_time: float
-) -> ShaderMaterial:
+func _glow_material(energy: float, cycle: float, on_time: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
 	mat.set_shader_parameter(&"energy", energy)
@@ -268,20 +243,8 @@ func _build_neon(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 func _neon_bars(rect: Rect2, y: float) -> Array[AABB]:
 	var t: float = NEON_THICKNESS
 	var bars: Array[AABB] = []
-	bars.append(AABB(
-		Vector3(rect.position.x, y, rect.position.y),
-		Vector3(rect.size.x, t, t)
-	))
-	bars.append(AABB(
-		Vector3(rect.position.x, y, rect.end.y - t),
-		Vector3(rect.size.x, t, t)
-	))
-	bars.append(AABB(
-		Vector3(rect.position.x, y, rect.position.y),
-		Vector3(t, t, rect.size.y)
-	))
-	bars.append(AABB(
-		Vector3(rect.end.x - t, y, rect.position.y),
-		Vector3(t, t, rect.size.y)
-	))
+	bars.append(AABB(Vector3(rect.position.x, y, rect.position.y), Vector3(rect.size.x, t, t)))
+	bars.append(AABB(Vector3(rect.position.x, y, rect.end.y - t), Vector3(rect.size.x, t, t)))
+	bars.append(AABB(Vector3(rect.position.x, y, rect.position.y), Vector3(t, t, rect.size.y)))
+	bars.append(AABB(Vector3(rect.end.x - t, y, rect.position.y), Vector3(t, t, rect.size.y)))
 	return bars
