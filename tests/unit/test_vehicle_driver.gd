@@ -253,4 +253,5 @@ func test_turn_completes() -> void:
 
 ## Zusammenfassung: geprüft sind Start auf Straße, Rechtsverkehr, Tempo auf
 ## freier Straße, TURN nur bei Grün oder Gelb, Überweg-Halt, Vordermann-Gap,
-## Geister nach Stillstand, gap_to und Kreuzungsquerungen.
+## Geister nach Stillstand, gap_to und Kreuzungsquerungen. Der Vordermann in
+## der Kurve selbst ist in `test_vehicle_turn.gd` geprüft.

@@ -6,7 +6,8 @@ extends RefCounted
 ## Kreuzungen auf Bézier-Kurven (Mode.TURN). Es hält bei Rot und Gelb, vor
 ## besetzten Überwegen und hinter einem Auto davor. Die Schnittstelle zum
 ## Verkehr ist [member TrafficLightController]; der Abstand zum Vordermann
-## wird dem Aufrufer über [method gap_to] geliefert.
+## wird dem Aufrufer über [method gap_to] geliefert. Er zählt in beiden Modi,
+## im TURN auch für Geister.
 
 enum Mode { SEGMENT, TURN }
 
@@ -173,17 +174,20 @@ func must_stop() -> bool:
 ## INF ohne Vordermann), dann Tempo und Strecke; Stillstand und Etappenwechsel.
 func update(delta: float, lead_gap: float) -> void:
 	var target: float = TURN_SPEED if mode == Mode.TURN else cruise
-	if mode == Mode.SEGMENT:
-		if must_stop():
-			target = minf(target, sqrt(2.0 * DECEL * distance_to_stop()))
-		if lead_gap < INF and not ghost:
-			var free: float = maxf(0.0, lead_gap - MIN_GAP)
-			target = minf(target, sqrt(2.0 * DECEL * free))
+	if mode == Mode.SEGMENT and must_stop():
+		target = minf(target, sqrt(2.0 * DECEL * distance_to_stop()))
+	if lead_gap < INF and (mode == Mode.TURN or not ghost):
+		target = minf(target, _brake_target(lead_gap))
 	var accel: float = ACCEL if target > speed else DECEL
 	speed = move_toward(speed, target, accel * delta)
 	s += speed * delta
 	_update_stuck(delta)
 	_advance_leg()
+
+
+## Zieltempo aus dem freien Stoßstangen-Abstand (Bremsformel).
+func _brake_target(lead_gap: float) -> float:
+	return sqrt(2.0 * DECEL * maxf(0.0, lead_gap - MIN_GAP))
 
 
 ## Zählt den Stillstand und macht steckende Autos zu Geistern. Im Segment
