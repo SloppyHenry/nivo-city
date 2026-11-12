@@ -15,6 +15,8 @@ var network: RoadNetwork
 var buildings: Array[BuildingSpec] = []
 var traffic: TrafficLightController
 var citizens: CitizenSpawner
+var vehicles: VehicleTraffic
+var road_graph: RoadGraph
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -51,6 +53,7 @@ func generate() -> void:
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
 	_build_traffic(network)
 	_build_citizens(network)
+	_build_vehicles(network)
 	city_built.emit(network)
 
 
@@ -78,3 +81,16 @@ func _build_citizens(net: RoadNetwork) -> void:
 	)
 	spawner.spawn(count, SidewalkGraph.build(net), traffic, _rng, config.curb_height)
 	citizens = spawner
+
+
+## KI-Autos auf den Fahrbahnen; die Zahl folgt der Verkehrsdichte.
+func _build_vehicles(net: RoadNetwork) -> void:
+	road_graph = RoadGraph.build(net)
+	var traffic_node := VehicleTraffic.new()
+	traffic_node.name = "Vehicles"
+	add_child(traffic_node)
+	var count: int = VehicleTraffic.target_count(
+		config.max_vehicles, Settings.data.graphics.traffic_density
+	)
+	traffic_node.spawn(count, road_graph, traffic, _rng)
+	vehicles = traffic_node

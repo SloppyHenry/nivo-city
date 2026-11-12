@@ -1,0 +1,35 @@
+class_name Vehicle
+extends Node3D
+## Ein KI-Auto: verbindet die Fahrlogik ([VehicleDriver], RefCounted)
+## mit dem Voxel-Körper als Kind.
+
+## Der Fahrer dieses Autos (Logik, kein Node).
+var driver: VehicleDriver
+## Der sichtbare Voxel-Körper als Kind.
+var body: MeshInstance3D
+## Die Karosseriefarbe dieses Autos.
+var color: Color
+
+
+## Speichert Fahrer und Farbe, baut den Körper als Kind und setzt die Pose.
+func setup(p_driver: VehicleDriver, p_color: Color) -> void:
+	driver = p_driver
+	color = p_color
+	body = MeshInstance3D.new()
+	body.mesh = VoxelMeshBuilder.build(VehicleParts.build(p_color))
+	add_child(body)
+	apply_pose()
+
+
+## Fortschritt: Fahrlogik mit der Framezeit, dann Pose übernehmen.
+func advance(delta: float, lead_gap: float) -> void:
+	driver.update(delta, lead_gap)
+	apply_pose()
+
+
+## Überträgt Fahrerposition und Blick auf die Node.
+func apply_pose() -> void:
+	var p: Vector2 = driver.position()
+	position = Vector3(p.x, 0.0, p.y)
+	var h: Vector2 = driver.heading()
+	rotation.y = atan2(h.x, h.y)
