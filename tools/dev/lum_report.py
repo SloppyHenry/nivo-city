@@ -157,7 +157,7 @@ def quarters(width: int, height: int, values: list[int], glow_at: int) -> list[d
     boxes = [(0, 0), (hw, 0), (0, hh), (hw, hh)]
     result = []
     for x0, y0 in boxes:
-        part = [values[y * width + x0] for y in range(y0, y0 + hh) for x in range(x0, x0 + hw)]
+        part = [values[y * width + x] for y in range(y0, y0 + hh) for x in range(x0, x0 + hw)]
         result.append(stats(part, glow_at))
     return result
 

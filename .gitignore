@@ -16,5 +16,8 @@ export_credentials.cfg
 # Arbeitsordner der lokalen Coder-Modelle
 /.gyro_tmp/
 
+# Referenzbilder liegen in der Projektmappe; Godot importiert sie nur deswegen
+docs/referenz/*.import
+
 # Python-Werkzeuge für Format und Lint
 /.venv/
