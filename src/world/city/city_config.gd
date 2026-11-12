@@ -26,6 +26,8 @@ extends Resource
 @export var lamp_spacing: float = 9.0
 ## Obergrenze für Bürger:innen in der Stadt.
 @export var max_citizens: int = 60
+## Obergrenze für KI-Autos in der Stadt.
+@export var max_vehicles: int = 24
 
 
 ## Mitte des Überwegs über der Fahrbahn: road_half_width + crosswalk_gap.
