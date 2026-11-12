@@ -4,3 +4,5 @@ max-file-lines: 300
 function-arguments-number: 6
 max-public-methods: 20
 max-returns: 6
+# Der Projektstil ordnet Signale und Konstanten oben, Funktionen unten (AGENTS.md).
+disable: ["class-definitions-order"]

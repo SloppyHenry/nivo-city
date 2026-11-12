@@ -2,7 +2,7 @@
 # Qualitäts-Gate: MUSS nach jeder Änderung grün sein, bevor ein Schritt als fertig gilt.
 #   1. Projekt importieren und alle Skripte parsen (Fehler => Abbruch)
 #   2. Unit-Tests ausführen
-#   3. gdformat/gdlint, falls installiert (pip install "gdtoolkit==4.*")
+#   3. gdformat/gdlint aus .venv oder PATH, falls vorhanden
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
@@ -35,9 +35,14 @@ if [ $TEST_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error" "$LOG"; then
 fi
 
 echo "==> 3/3 Format & Lint"
-if command -v gdformat >/dev/null && command -v gdlint >/dev/null; then
-  gdformat --check src tests || { echo "FEHLER: gdformat src tests ausführen."; exit 1; }
-  gdlint src tests || exit 1
+if test -x .venv/bin/gdformat && test -x .venv/bin/gdlint; then
+  .venv/bin/gdformat --check src tests tools ||
+    { echo "FEHLER: gdformat src tests tools ausführen."; exit 1; }
+  .venv/bin/gdlint src tests tools ||
+    { echo "FEHLER: gdlint src tests tools ausführen."; exit 1; }
+elif command -v gdformat >/dev/null && command -v gdlint >/dev/null; then
+  gdformat --check src tests tools || exit 1
+  gdlint src tests tools || exit 1
 else
   echo "    übersprungen (gdtoolkit nicht installiert)"
 fi
