@@ -21,6 +21,10 @@ const CAM_FAR: float = 600.0
 const LIGHT_RANGE: float = 30.0
 const LIGHT_ANGLE: float = 38.0
 const LIGHT_ENERGY: float = 3.0
+## Motorton: Grundtonhöhe und Anstieg mit dem Tempo, Lautstärke im Leerlauf.
+const ENGINE_PITCH_MIN: float = 0.6
+const ENGINE_PITCH_GAIN: float = 2.2
+const ENGINE_IDLE_DB: float = -22.0
 ## Position des Scheinwerfers am Auto.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 
@@ -28,6 +32,10 @@ const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 var physics: CarPhysics = CarPhysics.new()
 ## Die Verfolgerkamera (hängt nicht an der Drehung des Autos).
 var camera: Camera3D
+## Motorgeräusch (Schleife, Tonhöhe folgt dem Tempo).
+var engine: LoopPlayer
+## Hupe.
+var horn: AudioStreamPlayer
 ## Hindernisse: Baugrundstücke der Stadt.
 var lots: Array[Rect2] = []
 ## Halbe Kantenlänge der Karte.
@@ -53,6 +61,13 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	camera.far = CAM_FAR
 	camera.fov = float(Settings.data.graphics.fov)
 	add_child(camera)
+	engine = LoopPlayer.new()
+	add_child(engine)
+	engine.start_loop(SoundPaths.ENGINE, &"SFX", SoundPaths.ENGINE_DB)
+	horn = AudioStreamPlayer.new()
+	horn.stream = load(SoundPaths.HORN) as AudioStream
+	horn.bus = &"SFX"
+	add_child(horn)
 
 
 ## Stellt das Auto an einen Ort, mit Blick wie [yaw] (0 = +z).
@@ -68,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	var steer: float = Input.get_axis("car_left", "car_right")
 	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
 	_follow(delta)
+	_update_sound()
 
 
 ## Ein Fahrschritt mit gegebener Steuerung (auch für Tests).
@@ -111,3 +127,12 @@ func _aim_camera() -> void:
 		position.x + f.x * LOOK_AHEAD, LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
 	)
 	camera.look_at(look, Vector3.UP)
+
+
+## Motorton nach Tempo; Hupe auf Tastendruck.
+func _update_sound() -> void:
+	var ratio: float = absf(physics.speed) / CarPhysics.MAX_SPEED
+	engine.pitch_scale = ENGINE_PITCH_MIN + ENGINE_PITCH_GAIN * ratio
+	engine.volume_db = lerpf(ENGINE_IDLE_DB, SoundPaths.ENGINE_DB, clampf(ratio * 2.0, 0.0, 1.0))
+	if Input.is_action_just_pressed("car_horn"):
+		horn.play()

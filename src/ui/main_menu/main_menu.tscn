@@ -1,13 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="Shader" path="res://assets/shaders/menu_background.gdshader" id="2_shader"]
 [ext_resource type="Script" path="res://src/ui/main_menu/title_flicker.gd" id="3_flicker"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="4_font"]
 [ext_resource type="PackedScene" path="res://src/ui/components/neon_button.tscn" id="5_button"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
-shader = ExtResource("2_shader")
+[ext_resource type="Script" path="res://src/ui/main_menu/menu_city.gd" id="6_city"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -18,9 +15,19 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
+[node name="MenuCity" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_city")
+
 [node name="Background" type="ColorRect" parent="."]
 unique_name_in_owner = true
-material = SubResource("ShaderMaterial_bg")
+color = Color(0.02, 0.01, 0.06, 0.38)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

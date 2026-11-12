@@ -17,8 +17,29 @@ var _fade: ColorRect
 ## Overlay aufbauen und die FPS-Schicht ergänzen, sobald es sie gibt.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_app_icon()
 	_build_overlay()
 	_add_fps_overlay()
+	_add_music()
+
+
+## Setzt das Spiel-Logo zur Laufzeit als App-Icon. Nötig, damit auch beim Start über die
+## Godot-Binary (Editor/Terminal) das Dock unter macOS das Logo statt des Godot-Icons zeigt.
+func _apply_app_icon() -> void:
+	var path: String = ProjectSettings.get_setting("application/config/icon", "")
+	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if texture == null:
+		push_warning("App-Icon nicht gefunden: %s" % path)
+		return
+	DisplayServer.set_icon(texture.get_image())
+
+
+## Hintergrundmusik: läuft über alle Szenen weiter (nur Wiedergabe, keine Logik).
+func _add_music() -> void:
+	var music := LoopPlayer.new()
+	music.name = "Music"
+	add_child(music)
+	music.start_loop(SoundPaths.MUSIC, &"Music", SoundPaths.MUSIC_DB)
 
 
 ## Eigene CanvasLayer-Schicht ganz oben mit einem schwarzen Farbrechteck.

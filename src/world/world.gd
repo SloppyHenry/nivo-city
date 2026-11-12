@@ -7,7 +7,7 @@ extends Node
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 const HINT: String = "F1: Einstellungen · ESC: Menü · Klick auf ein Auto oder F2: fahren"
-const DRIVE_HINT: String = "W/S: Gas/Rückwärts · A/D: lenken · Leertaste: Bremse · F2/ESC: aussteigen"
+const DRIVE_HINT: String = "W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · F2/ESC: aussteigen"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
@@ -21,6 +21,10 @@ func _ready() -> void:
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_setup_driving()
+	var ambience := LoopPlayer.new()
+	ambience.name = "Ambience"
+	add_child(ambience)
+	ambience.start_loop(SoundPaths.AMBIENCE, &"Ambience", SoundPaths.AMBIENCE_DB)
 
 
 ## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.

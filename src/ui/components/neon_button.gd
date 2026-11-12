@@ -10,6 +10,8 @@ const PULSE_TIME: float = 0.12
 
 var _base_text: String = ""
 var _tween: Tween
+var _hover_sound: AudioStreamPlayer
+var _click_sound: AudioStreamPlayer
 
 
 ## Grundtext übernehmen und die Signale für Fokus und Maus-Hover verbinden.
@@ -19,6 +21,9 @@ func _ready() -> void:
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
 	mouse_entered.connect(_on_mouse_entered)
+	pressed.connect(_on_pressed_sound)
+	_hover_sound = _make_player(SoundPaths.UI_HOVER)
+	_click_sound = _make_player(SoundPaths.UI_CLICK)
 
 
 ## Beschriftung setzen; ohne Fokus ohne Präfix, mit Fokus mit Präfix.
@@ -35,6 +40,8 @@ func _on_mouse_entered() -> void:
 
 ## Fokus: Präfix voranstellen und kurz aufleuchten.
 func _on_focus_entered() -> void:
+	if _hover_sound != null:
+		_hover_sound.play()
 	text = PREFIX + _base_text
 	_pulse()
 
@@ -54,3 +61,17 @@ func _pulse() -> void:
 	_tween = create_tween()
 	modulate = NeonPalette.hdr(Color.WHITE, GLOW_FACTOR)
 	_tween.tween_property(self, "modulate", Color.WHITE, PULSE_TIME * 2.0)
+
+
+## Kurzer Klang-Player auf dem SFX-Bus.
+func _make_player(path: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = load(path) as AudioStream
+	player.bus = &"SFX"
+	add_child(player)
+	return player
+
+
+## Klickklang beim Drücken.
+func _on_pressed_sound() -> void:
+	_click_sound.play()
