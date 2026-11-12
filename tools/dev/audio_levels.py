@@ -25,6 +25,11 @@ def db(value: float) -> float:
     return 20.0 * math.log10(max(value, 1e-9))
 
 
+def linear(db_value: float) -> float:
+    """dB in Linearwert, 0 dB = 1,0 (Vollwert)."""
+    return 10.0 ** (db_value / 20.0)
+
+
 def levels(path: pathlib.Path) -> tuple:
     """Peak, RMS und Länge einer 16-Bit-WAV-Datei."""
     with wave.open(str(path), "rb") as w:
@@ -49,11 +54,20 @@ def levels(path: pathlib.Path) -> tuple:
 
 
 def main() -> None:
+    peaks: dict = {}
     for name, rel in FILES.items():
         peak, rms, secs = levels(pathlib.Path(rel))
+        peaks[name] = peak
         offset = PLAY_DB.get(name)
         hint = "" if offset is None else f"  Playback {offset:+.1f} dB"
         print(f"{name:9s} peak {db(peak):6.1f} dB   rms {db(rms):6.1f} dB   {secs:.2f}s{hint}")
+
+    # Worst-case-Mix: alle Quellen gleichzeitig, jeder mit seinem Playback-Pegel.
+    total: float = 0.0
+    for name, offset in PLAY_DB.items():
+        total += peaks[name] * linear(offset)
+    total += peaks["horn"] * linear(0.0)
+    print(f"master peak im Worst-case ( Musik + Ambience + Motor + Hupe ): {db(total):+.1f} dB")
 
 
 main()
