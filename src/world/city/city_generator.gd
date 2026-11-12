@@ -14,6 +14,7 @@ const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
 var network: RoadNetwork
 var buildings: Array[BuildingSpec] = []
 var traffic: TrafficLightController
+var citizens: CitizenSpawner
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -49,6 +50,7 @@ func generate() -> void:
 	add_child(signs)
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
 	_build_traffic(network)
+	_build_citizens(network)
 	city_built.emit(network)
 
 
@@ -64,3 +66,15 @@ func _build_traffic(network: RoadNetwork) -> void:
 	lights.name = "TrafficLights"
 	add_child(lights)
 	lights.build(controller)
+
+
+## Bürger:innen auf den Gehwegen; die Zahl folgt der Bevölkerungsdichte.
+func _build_citizens(net: RoadNetwork) -> void:
+	var spawner := CitizenSpawner.new()
+	spawner.name = "Citizens"
+	add_child(spawner)
+	var count: int = CitizenSpawner.target_count(
+		config.max_citizens, Settings.data.graphics.citizen_density
+	)
+	spawner.spawn(count, SidewalkGraph.build(net), traffic, _rng, config.curb_height)
+	citizens = spawner
