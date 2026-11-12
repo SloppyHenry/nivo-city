@@ -59,6 +59,12 @@ const HAIR_COLORS: Array[Color] = [
 	Color("1a1410"), Color("3b2616"), Color("7a4a22"), Color("d9b25a"),
 	Color("c8c8d0"), Color("ff2fd0"), Color("22e7ff"), Color("a05cff"),
 ]
+const CLOTHING: Array[Color] = [
+	Color("2b2d42"), Color("8d1e5a"), Color("1e6f8d"), Color("3a3a3a"), Color("6b2fa0"),
+	Color("1f7a4a"), Color("a0522d"), Color("d0d0d8"), Color("1a1a2a"), Color("b03a2e"),
+]
+const PHONE_GLOW := Color("9fe6ff")
+const LEASH := NEON_PINK
 const DOG_FUR: Array[Color] = [
 	Color("3b2616"), Color("1a1410"), Color("e8e0d0"), Color("c8903a"), Color("8a8a92"),
 ]

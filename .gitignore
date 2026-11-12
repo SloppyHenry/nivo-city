@@ -12,3 +12,6 @@ export_credentials.cfg
 *.tmp
 .vscode/
 .idea/
+
+# Arbeitsordner der lokalen Coder-Modelle
+/.gyro_tmp/
