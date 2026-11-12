@@ -176,19 +176,24 @@ def ui_hover() -> None:
 
 
 def engine_loop() -> None:
-    """Motorbrummen, eine Sekunde, nahtlos (ganze Perioden)."""
+    """Motorbrummen, eine Sekunde, nahtlos (ganze Perioden).
+
+    Die erste Periode ist Warm-up des Filters, die zweite wird gespeichert.
+    """
     secs = 1.0
     n = int(secs * RATE)
     base = 50.0
     out = []
-    for i in range(n):
+    # Zwei identische Perioden: die erste nur als Warm-up des IIR-Filters.
+    for i in range(2 * n):
         t = i / RATE
         v = 0.0
         for h, g in ((1, 1.0), (2, 0.6), (3, 0.45), (4, 0.3), (6, 0.2)):
             v += g * math.sin(TAU * base * h * t)
         v *= 0.8 + 0.2 * math.sin(TAU * 25 * t)
         out.append(v * 0.18)
-    save(ROOT / "sfx" / "engine_loop.wav", lowpass(out, 0.35))
+    warm = lowpass(out, 0.35)
+    save(ROOT / "sfx" / "engine_loop.wav", warm[n:2 * n])
 
 
 def ambience() -> None:
