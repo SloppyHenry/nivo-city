@@ -19,6 +19,10 @@ const SEED: int = 7
 const FOLLOW_COUNT: int = 30
 ## Maximale Distanz einer Begleitung zur Anführer:in in m (xz-Ebene).
 const FOLLOW_MAX: float = 1.0
+## Untergrenze der vom Graph gesetzten Gehweghöhe in m.
+const GRAPH_Y_MIN: float = 0.1
+## Toleranz für die Gehweghöhe der Bürger:innen in m.
+const GRAPH_Y_TOL: float = 0.0001
 
 
 ## Welt aus Netz, Graph, Ampel und Zufall mit festem Seed.
@@ -53,13 +57,29 @@ func test_spawn_creates_citizens() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(COUNT, world["graph"], world["controller"], world["rng"], world["sidewalk_y"])
+	spawner.spawn(COUNT, world["graph"], world["controller"], world["rng"])
 	assert_eq(spawner.get_child_count(), COUNT, "12 Bürger eingehängt")
 	assert_eq(spawner.citizens.size(), COUNT, "12 Bürger im Array")
 	for citizen: Citizen in spawner.citizens:
 		assert_true(citizen.body != null, "Bürger hat ein Körper-Kind")
 	root.free()
 	(world["controller"] as TrafficLightController).free()
+
+
+## Die Gehweghöhe kommt aus dem Graph; alle Bürger:innen nutzen dieselbe Höhe.
+func test_sidewalk_y_from_graph() -> void:
+	var world := _world()
+	var graph: SidewalkGraph = world["graph"]
+	assert_true(graph.sidewalk_y >= GRAPH_Y_MIN, "Graph-Höhe fehlt")
+	var controller: TrafficLightController = world["controller"]
+	var root := Node.new()
+	var spawner := CitizenSpawner.new()
+	root.add_child(spawner)
+	spawner.spawn(COUNT, graph, controller, world["rng"])
+	for citizen: Citizen in spawner.citizens:
+		assert_almost_eq(citizen.sidewalk_y, graph.sidewalk_y, GRAPH_Y_TOL, "Höhe folgt dem Graph")
+	root.free()
+	controller.free()
 
 
 ## Nach 20 s läuft mindestens ein Bürger über 1 m; die Höhe bleibt immer
@@ -71,7 +91,7 @@ func test_citizens_move_and_stay_grounded() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(COUNT, world["graph"], controller, world["rng"], sidewalk_y)
+	spawner.spawn(COUNT, world["graph"], controller, world["rng"])
 	var starts: Array[Vector3] = []
 	for citizen: Citizen in spawner.citizens:
 		starts.append(citizen.position)
@@ -102,7 +122,7 @@ func test_citizen_faces_heading() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(COUNT, world["graph"], controller, world["rng"], world["sidewalk_y"])
+	spawner.spawn(COUNT, world["graph"], controller, world["rng"])
 	for _step: int in int(SIM_SECONDS / STEP):
 		controller.tick(STEP)
 		for citizen: Citizen in spawner.citizens:
@@ -131,7 +151,7 @@ func test_followers_stay_beside_leader() -> void:
 	var root := Node.new()
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
-	spawner.spawn(FOLLOW_COUNT, world["graph"], controller, world["rng"], world["sidewalk_y"])
+	spawner.spawn(FOLLOW_COUNT, world["graph"], controller, world["rng"])
 	var steps := int(10.0 / STEP)
 	for _step: int in steps:
 		controller.tick(STEP)

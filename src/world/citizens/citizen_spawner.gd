@@ -13,13 +13,9 @@ var citizens: Array[Citizen] = []
 
 
 ## Erzeugt [count] Bürger:innen auf zufälligen Startknoten des Graphen.
-## Ohne Knoten im Graphen wird nichts erzeugt.
+## Ohne Knoten im Graphen wird nichts erzeugt; die Gehweghöhe kommt aus dem Graph.
 func spawn(
-	count: int,
-	graph: SidewalkGraph,
-	traffic: TrafficLightController,
-	rng: RandomNumberGenerator,
-	sidewalk_y: float
+	count: int, graph: SidewalkGraph, traffic: TrafficLightController, rng: RandomNumberGenerator
 ) -> void:
 	if graph.nodes.is_empty():
 		return
@@ -29,7 +25,7 @@ func spawn(
 		var profile: CitizenProfile = CitizenProfileGenerator.generate(rng)
 		var start_node: int = rng.randi_range(0, graph.nodes.size() - 1)
 		add_child(citizen)
-		citizen.setup(profile, graph, traffic, rng, i, start_node, sidewalk_y)
+		citizen.setup(profile, graph, traffic, rng, i, start_node)
 		citizens.append(citizen)
 	var plan: Array[int] = GroupPlanner.plan(count, rng)
 	var slots: Array[int] = []

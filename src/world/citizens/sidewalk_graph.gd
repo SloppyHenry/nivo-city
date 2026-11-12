@@ -16,6 +16,8 @@ const HALF: float = 0.5
 var nodes: Array[Vector2] = []
 ## Nachbarschaft: Eintrag i ist [Array[int]] der Nachbarn von Knoten i.
 var neighbors: Array = []
+## Höhe des Bordsteins, in der die Figuren stehen.
+var sidewalk_y: float = 0.0
 ## Überweg-Index je Kante, Schlüssel wie oben beschrieben.
 var _crossings: Dictionary = {}
 
@@ -23,6 +25,7 @@ var _crossings: Dictionary = {}
 ## Baut den Graphen aus dem Straßennetz (Platten-Ringe und Überwege).
 static func build(network: RoadNetwork) -> SidewalkGraph:
 	var graph := SidewalkGraph.new()
+	graph.sidewalk_y = network.config.curb_height
 	graph._build_rings(network)
 	graph._build_crossings(network)
 	return graph

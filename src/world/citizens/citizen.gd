@@ -33,18 +33,17 @@ var _ground_y: float = 0.0
 
 
 ## Baut Gehirn und Körper und startet die Person auf [start_node].
-## Sieben Parameter sind hier ausnahmsweise erlaubt.
+## Die Gehweghöhe kommt aus dem Graph ([member SidewalkGraph.sidewalk_y]).
 func setup(
 	p_profile: CitizenProfile,
 	graph: SidewalkGraph,
 	traffic: TrafficLightController,
 	rng: RandomNumberGenerator,
 	id: int,
-	start_node: int,
-	p_sidewalk_y: float
+	start_node: int
 ) -> void:
 	profile = p_profile
-	sidewalk_y = p_sidewalk_y
+	sidewalk_y = graph.sidewalk_y
 	body = CitizenBody.new()
 	add_child(body)
 	body.setup(profile)

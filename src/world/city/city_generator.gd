@@ -79,7 +79,7 @@ func _build_citizens(net: RoadNetwork) -> void:
 	var count: int = CitizenSpawner.target_count(
 		config.max_citizens, Settings.data.graphics.citizen_density
 	)
-	spawner.spawn(count, SidewalkGraph.build(net), traffic, _rng, config.curb_height)
+	spawner.spawn(count, SidewalkGraph.build(net), traffic, _rng)
 	citizens = spawner
 
 

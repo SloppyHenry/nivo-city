@@ -20,8 +20,6 @@ const DOG_MOVE_MIN: float = 0.5
 const DOG_SIZE: float = 0.8
 ## Startknoten der Person.
 const START_NODE: int = 0
-## Gehweghöhe der Person.
-const SIDEWALK_Y: float = 0.18
 ## Seed-Basis für alle Tests.
 const SEED: int = 3
 
@@ -46,7 +44,7 @@ func _dog_citizen(seed_value: int, with_dog: bool = true) -> Dictionary:
 	root.add_child(citizen)
 	var tree := SceneTree.new()
 	tree.root.add_child(root)
-	citizen.setup(profile, graph, controller, rng, 0, START_NODE, SIDEWALK_Y)
+	citizen.setup(profile, graph, controller, rng, 0, START_NODE)
 	return {"citizen": citizen, "controller": controller, "root": root, "tree": tree}
 
 

@@ -66,7 +66,7 @@ static func body(profile: CitizenProfile) -> VoxelModel:
 	model.set_voxel(NOSE, dark)
 	model.set_voxel(EYE_LEFT, dark)
 	model.set_voxel(EYE_RIGHT, dark)
-	_fill_ears(profile, model, cache, fur)
+	_fill_ears(profile, model, fur)
 	model.fill_box(TAIL_FROM, TAIL_TO, fur)
 	var collar: int = _idx(model, cache, NeonPalette.LEASH, GLOW_COLLAR)
 	model.fill_box(COLLAR_FROM, COLLAR_TO, collar)
@@ -87,9 +87,7 @@ static func legs(profile: CitizenProfile) -> VoxelModel:
 
 
 ## Ohren je nach Ohrenform; FLOPPY sitzt seitlich am Kopf.
-static func _fill_ears(
-	profile: CitizenProfile, model: VoxelModel, cache: Dictionary, fur: int
-) -> void:
+static func _fill_ears(profile: CitizenProfile, model: VoxelModel, fur: int) -> void:
 	match profile.dog_ears:
 		CitizenProfile.Ears.UP:
 			model.fill_box(EAR_UP_LEFT_FROM, EAR_UP_LEFT_TO, fur)
