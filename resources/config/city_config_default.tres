@@ -4,3 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
+grid_count = 9
+half_extent = 236.0
+max_citizens = 160
+max_vehicles = 60

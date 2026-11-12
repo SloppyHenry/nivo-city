@@ -11,7 +11,7 @@ const START_DISTANCE: float = 86.6
 const MIN_PITCH: float = 0.094
 const MAX_PITCH: float = 1.45
 const MIN_DISTANCE: float = 6.0
-const MAX_DISTANCE: float = 130.0
+const MAX_DISTANCE: float = 380.0
 ## Langsame Auto-Rotation in rad/s, sobald keine Eingabe mehr kommt.
 const AUTO_ROTATE_SPEED: float = 0.037
 ## Sekunden ohne Eingabe, bis die Kamera von selbst kreist.
@@ -26,7 +26,7 @@ const ZOOM_SPEED: float = 1.5
 const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
 ## Ferne Clipping-Ebene je Sichtweite; Index = SettingsOptions.ViewDistance.
-const FAR_BY_VIEW: Array[float] = [150.0, 250.0, 400.0]
+const FAR_BY_VIEW: Array[float] = [250.0, 450.0, 750.0]
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
