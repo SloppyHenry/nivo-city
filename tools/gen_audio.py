@@ -58,10 +58,13 @@ def lowpass(buf: list, k: float) -> list:
 
 
 def add(dst: list, src: list, start: int, gain: float) -> None:
+    """Addt einen Ton; läuft über das Pufferende hinaus, wird der Ausläufer
+    an den Anfang zurückgeschrieben. So hält ein Ton in der Schleife über die
+    Naht weiter an, statt dort hart abgebrochen zu werden."""
     for i, v in enumerate(src):
         j = start + i
         if j >= len(dst):
-            break
+            j %= len(dst)
         dst[j] += v * gain
 
 
