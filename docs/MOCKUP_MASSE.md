@@ -7,7 +7,8 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Kamera: FOV 48, near 0.5, far 400, Start (42, 58, 52), Orbit-Ziel (0, 3, 0), Auto-Rotation 0.35, max. Polarwinkel 0.47·π, Abstand 6–130, Dämpfung an
 - Nebel: exponentiell, Dichte = Regler × 0.021 (Standard 0.4 → 0.0084)
 - Bloom: Stärke 0.8, Radius 0.35, Schwelle 0.72; Tonemapping ACES, Belichtung 0.9
-- Godot-Glow ist kein UnrealBloom: es hat keinen Radius. `NightEnvironment` bildet den Blur über die Stufen 1–6 von `GLOW_LEVELS` (`0.8, 0.55, 0.35, 0.25, 0.15`) und setzt `GLOW_BLOOM` auf 0,25; die Schwelle bleibt 0,75 statt 0,72.
+- Godot-Glow ist kein UnrealBloom: es hat keinen Radius. `NightEnvironment` bildet den Blur über die Stufen 1–6 von `GLOW_LEVELS` (`1.0, 0.7, 0.45, 0.3, 0.2`) und setzt `GLOW_BLOOM` auf 0,35; die Schwelle ist 0,55 statt 0,72 und die Stärke 1,0 statt 0,8, weil Godots Glow pro Pixel schwächer leuchtet. Godot mischt den Glow standardmäßig als „Mix“ – `GLOW_BLEND_MODE` ist additiv wie der Bloom-Pass des Mockups.
+- Abweichung: Godot legt den Glow vor die Tonemap, das Mockup legt seinen Bloom danach aufs Bild. Godots ACES drückt die Halos unter 1,0, sie bleiben unter der Glow-Schwelle des Berichts; das Mockup schneidet sie zu weiß ab. Die hellen Kerle (Leuchtköpfe, Neonkanten, Schildrand, Markierungen) sind deshalb heller als im Mockup. Der Glow-Anteil bleibt in der Übersicht, der Straße und der Skyline unter dem Mockup; ein breiterer Belag (`GLOW_BLOOM`) hellt das ganze Bild mehr auf, als der Zielkorridor erlaubt.
 - Nebelfarbe im Mockup `#1a0b33`; `NeonPalette.FOG` ist seit Phase 10.B dasselbe.
 - Himmel `#07040f`; Mond (Ikosaeder r = 6) bei (−120, 95, −160) in `MOON` × 1.4, ohne Nebel
 - Hemisphärenlicht oben `#4a3a90`, unten `#0a0614`, 0.55; Ambient `AMBIENT` 0.35
@@ -19,6 +20,8 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Halbe Fahrbahnbreite R = 4 (2 Spuren à 4 m), Gehweg S = 3, Bordstein 0.18 hoch (Kante 0.20 × 0.18)
 - Überweg-Mitte C = R + 1.5 = 5.5 vom Kreuzungsmittelpunkt; Haltelinie STOP = R + 3 = 7
 - Doppelte gelbe Mittellinie: 2 × 0.1 breit, Versatz ±0.13; weiße Randlinien 0.12 breit bei ±3.65
+- Überwegstreifen 0.5 × 2.4, Abstand 1.0
+- Markierungen sind im Mockup unbeleuchtete Flächen mit × 0,55 (Weiß) und × 0,7 (Gelb). `RoadBuilder` nutzt dieselben Flächen über `NeonPalette.flat()` (im linearen Raum multiziert), aber Rand- und Haltlinien mit 0,75 statt 0,55 und die gelben Linien mit 0,8 statt 0,7: das Mockup schneidet die Flächen zu weiß ab, Godots ACES drückt sie unter 1,0. Die Streifen der Überwege bleiben auf 0,55 wie im Mockup – als eigene Fläche, sonst leuchtet die Kreuzung über den Zielwert.
 - Haltelinie nur auf der ankommenden Spur: 3.7 × 0.35
 - Zebrastreifen: Streifen 0.5 × 2.4, Schritt 1.0, von −3.5 bis 3.6 quer zur Fahrbahn
 - Gehwegfliesen ca. 1.5 m, 1-px-Fugen
@@ -29,9 +32,11 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Höhe nah 6–18 m (+30 %: +10–30 m, + bis 8 m zur Mitte hin), fern 10–45 m
 - Staffelgeschoss bei h > 14 mit 55 %: Grundfläche × 0.55–0.8, Höhe 4 … 0.6·h
 - Fenster: Textur 2 px pro Meter, Fenster auf jedem zweiten Pixel, Leuchtdichte 0.18–0.5, 8 % komplett hell, Farben `WINDOW_WARM/COOL/MAGENTA`, Helligkeit 0.35–1, Emission 1.25
+- Godots Nebel dimmt das Fensterleuchten schwächer als der Nebel des Mockups. Der Fassaden-Shader dimmt die Emission zwischen 70 m und 260 m auf 0,35 – wie der Mockup-Nebel.
 - Dachaufbauten (nah): bis 3 Kästen 0.8–1.6 × 0.5–1 × 0.8–1.6 (je 60 %), 30 % Wassertank r 0.8, h 1.4
 - Antenne bei h > 22 mit 70 %: Mast 0.12 × 4; rotes Blinklicht 0.3³, Zyklus 1.6 s, 0.25 s an
 - Neon-Dachkante 40 %, Energie 2.2, Stärke 0.12
+  - Abweichung: Godots Tonemap drückt die Werte unter 1,0, darum `NEON_ENERGY` 3,6.
 - Fassadenfarben `BUILDING_BASE`, Dach sehr dunkel
 
 ## Laternen
@@ -39,7 +44,8 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Alle 9 m ab 13 m vom Kreuzungsmittelpunkt bis 76 m, beidseitig bei ±4.35
 - Mast 5 m, Leuchte auf 4.9; Farbe abwechselnd `LAMP_WARM`/`LAMP_COOL`
 - Echtes Licht: Reichweite 13, nur die nächsten (Mockup: max. 12); sonst nur Emission und ein additiver Bodenkegel r = 3, Deckkraft 0.42
-- Godots Licht-Einheiten sind anders als Three.js: `LightBudget.LIGHT_ENERGY` steht auf 12 statt der Mockup-Stärke 14 und ergibt denselben Eindruck auf dem Asphalt. Der Bodenkegel nutzt die Fallkurve des Mockup-Verlaufs: 1 in der Mitte, 0,35 auf halbem Radius.
+- Godots Licht-Einheiten sind anders als Three.js: `LightBudget.LIGHT_ENERGY` steht auf 14 wie die Mockup-Stärke und ergibt denselben Eindruck auf dem Asphalt. Der Bodenkegel nutzt die Fallkurve des Mockup-Verlaufs: 1 in der Mitte, 0,35 auf halbem Radius.
+- Abweichung: Der Leuchtkopf leuchtet mit 4,6 statt der Mockup-Stärke 3,2 und der Bodenkegel mit Deckkraft 0,5 statt 0,42. Das Mockup schneidet beide zu weiß ab; Godots ACES drückt dieselben Werte, ohne hellere Kerle bleibt der Glow-Anteil weit unter dem Mockup.
 
 ## Neonschilder
 

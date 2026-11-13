@@ -2,15 +2,18 @@ class_name NeonSigns
 extends Node3D
 ## Baut alle Neonschilder der Stadt.
 ##
-## Die dunklen Schildkörper erscheinen als ein [MultiMeshInstance3D], die
-## leuchtende Schrift als [Label3D] und die Leuchtbänder unter den
-## Ladenschildern als weiteres MultiMesh mit Glow-Shader. Ein Teil der
-## Schilder flackert über [method flicker_level] in [method _process].
+## Die Schildkörper erscheinen als Leuchtkasten: ein dunkles Feld mit
+## Neonrand ([assets/shaders/sign_panel.gdshader]) und Neon auf den Seiten-
+## flächen; die Schrift ist [Label3D], die Leuchtbänder unter den Laden-
+## schildern sind weiteres MultiMesh mit Glow-Shader. Ein Teil der Schilder
+## flackert über [method flicker_level] in [method _process].
 
 ## Pixelige Retro-Schrift für alle Schilder.
 const FONT: Font = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 ## Glow-Shader der Leuchtbänder (Instanzfarbe x Energie).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
+## Shader des Schildkörpers: dunkles Feld, Neonrand, Neon auf den Seiten.
+const PANEL_SHADER: Shader = preload("res://assets/shaders/sign_panel.gdshader")
 ## Schriftgröße der Label3D in Pixeln.
 const FONT_SIZE: int = 8
 ## Pixelmaßstab hochgestellter Schilder.
@@ -19,8 +22,8 @@ const PIXEL_VERTICAL: float = 0.085
 const PIXEL_SHOP: float = 0.06
 ## Pixelmaßstab der Werbeflächen.
 const PIXEL_BILLBOARD: float = 0.13
-## Leuchtstärke der Schrift.
-const TEXT_ENERGY: float = 1.5
+## Leuchtstärke der Schrift: so hell wie die Schildfläche im Mockup (Weiß × 2,6).
+const TEXT_ENERGY: float = 2.6
 ## Leuchtstärke der Neonkontur.
 const OUTLINE_ENERGY: float = 1.6
 ## Anteil Weiß in der Schriftfarbe: heller Kern, Neonfarbe kommt über den Glow.
@@ -49,8 +52,15 @@ const FLICKER_RATE: float = 20.0
 const FLICKER_OFF: float = 0.25
 ## Halbierung einer Maßzahl.
 const HALF: float = 0.5
-## Rauheit der Schildkörper.
-const BODY_ROUGHNESS: float = 0.9
+## Leuchtstärke des Neonrands auf der Schildfläche (Mockup: Weiß × 2,6).
+const BORDER_ENERGY: float = 3.2
+## Leuchtstärke der Seitenflächen des Schilds: Godots Glow greift schwächer,
+## darum 2,0 statt der Mockup-Stärke 1,6.
+const SIDE_ENERGY: float = 2.0
+## Anteil der Breite, den der Neonrand deckt.
+const BORDER_WIDTH: float = 0.08
+## Anteil der Höhe, den der Neonrand deckt.
+const BORDER_HEIGHT: float = 0.14
 ## Blinken: Zyklus und Ein-Anteil bleiben bei den Bändern auf Null.
 const STRIP_CYCLE: float = 0.0
 ## Ein-Anteil für nicht blinkende Leuchtbänder.
@@ -82,26 +92,48 @@ static func sign_basis(normal: Vector3) -> Basis:
 	return Basis.looking_at(-normal, Vector3.UP)
 
 
-## Stumpfer Schildkörper: eine Instanz je Bauplan, Größe im lokalen Rahmen.
+## Schildkörper als Leuchtkasten: eine Instanz je Bauplan im lokalen Rahmen.
 func _build_bodies(specs: Array[SignSpec]) -> MultiMeshInstance3D:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
 	mm.mesh = box
 	mm.instance_count = specs.size()
 	for i: int in specs.size():
 		var s: SignSpec = specs[i]
 		var basis: Basis = sign_basis(s.normal).scaled_local(s.size)
 		mm.set_instance_transform(i, Transform3D(basis, s.center))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.ROOF_PROP
-	mat.roughness = BODY_ROUGHNESS
+		mm.set_instance_color(i, s.color)
+		mm.set_instance_custom_data(i, _sign_custom(s))
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "SignBodies"
 	inst.multimesh = mm
-	inst.material_override = mat
+	inst.material_override = _panel_material()
 	return inst
+
+
+## Datenvektor des Schildes: xyz = Normal für Rand und Seiten, a = Flackerphase.
+static func _sign_custom(spec: SignSpec) -> Color:
+	return Color(spec.normal.x, spec.normal.y, spec.normal.z, spec.flicker_phase)
+
+
+## ShaderMaterial mit den Rand- und Flackermaßen; die Farbe kommt je Instanz.
+static func _panel_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = PANEL_SHADER
+	mat.set_shader_parameter(&"panel_color", NeonPalette.SIGN_PANEL)
+	mat.set_shader_parameter(&"border_energy", BORDER_ENERGY)
+	mat.set_shader_parameter(&"side_energy", SIDE_ENERGY)
+	mat.set_shader_parameter(&"border_width", BORDER_WIDTH)
+	mat.set_shader_parameter(&"border_height", BORDER_HEIGHT)
+	mat.set_shader_parameter(&"cycle", FLICKER_CYCLE)
+	mat.set_shader_parameter(&"window", FLICKER_WINDOW)
+	mat.set_shader_parameter(&"rate", FLICKER_RATE)
+	mat.set_shader_parameter(&"off_factor", FLICKER_OFF)
+	return mat
 
 
 ## Leuchtband unter jedem Ladenschild: Instanzfarbe ist die Neonfarbe.

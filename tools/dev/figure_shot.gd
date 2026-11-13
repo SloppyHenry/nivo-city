@@ -3,6 +3,8 @@ extends SceneTree
 ## Screenshots, um die Lesbarkeit der Figuren zu prüfen.
 
 const SHOT_DIR: String = ".gyro_tmp/shots/"
+## Vergleichsbilder wie im Mockup: das HUD bleibt weg, sonst verfälscht es die Mitte.
+const UI_LAYER_NAME: StringName = &"Hud"
 ## Frame, ab dem die Kamera auf die Figuren gelegt wird.
 const AIM_FRAME: int = 30
 ## Frames für den ersten und den letzten Screenshot (nach der Kamera-Dämpfung).
@@ -28,6 +30,7 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames == AIM_FRAME:
+		_hide_ui()
 		_aim(_spawner(current_scene))
 	if _frames == FIRST_SHOT or _frames == LAST_SHOT:
 		root.get_texture().get_image().save_png(SHOT_DIR + "figures_%d.png" % _frames)
@@ -65,3 +68,14 @@ func _spawner(scene: Node) -> Node:
 	if scene == null:
 		return null
 	return scene.find_child("Citizens", true, false)
+
+
+## Das HUD aus den Screenshots ausblenden; der Layer versteckt keine Kinder.
+func _hide_ui() -> void:
+	var hud: CanvasLayer = current_scene.find_child(UI_LAYER_NAME, true, false) as CanvasLayer
+	if hud == null:
+		return
+	for child: Node in hud.get_children():
+		var item: CanvasItem = child as CanvasItem
+		if item != null:
+			item.visible = false

@@ -9,6 +9,16 @@ const CURB_WIDTH: float = 0.18
 const CURB_EXTRA: float = 0.02
 const MARKING_HEIGHT: float = 0.01
 const MARKING_Y: float = 0.006
+## Leuchtstärke weißer Markierungen: Das Mockup nutzt Weiß × 0,55, aber seine
+## Tonemap schneidet die Linie zu weiß ab. Godots ACES drückt sie, darum 0,75.
+const WHITE_ENERGY: float = 0.75
+## Leuchtstärke gelber Markierungen: Das Mockup nutzt Gelb × 0,7, aber seine
+## Tonemap schneidet die Linien zu weiß ab. Godots ACES drückt sie, darum 0,9.
+const YELLOW_ENERGY: float = 0.9
+## Leuchtstärke der Überwegstreifen: Das Mockup nutzt dasselbe Weiß wie die
+## Randlinien, dort schneidet es die Fläche zu weiß ab. Godots Tonemap macht
+## die großen Streifen zu hell – die Kreuzung leuchtet über den Zielwert.
+const ZEBRA_ENERGY: float = 0.55
 
 
 ## Erzeugt die komplette Straßengruppe; [rng] sorgt für den Asphalt-Sprenkel.
@@ -60,12 +70,12 @@ func _build_curbs(network: RoadNetwork) -> void:
 	)
 
 
-## Fahrbahnmarkierungen: Weiß für Rand-, Halt- und Streifenlinien.
+## Fahrbahnmarkierungen: Weiß für Rand- und Haltlinien, die Streifen der
+## Überwege leuchten schwächer.
 func _build_markings(network: RoadNetwork) -> void:
 	var white: Array[Rect2] = []
 	white.append_array(network.edge_lines)
 	white.append_array(network.stop_lines)
-	white.append_array(network.zebra_stripes)
 	var yellow: Array[Rect2] = []
 	yellow.append_array(network.center_lines)
 	add_child(
@@ -74,7 +84,9 @@ func _build_markings(network: RoadNetwork) -> void:
 			white,
 			MARKING_HEIGHT,
 			MARKING_Y,
-			RoadTextures.flat_material(NeonPalette.MARKING_WHITE, true)
+			RoadTextures.flat_material(
+				NeonPalette.flat(NeonPalette.MARKING_WHITE, WHITE_ENERGY), true
+			)
 		)
 	)
 	add_child(
@@ -83,7 +95,20 @@ func _build_markings(network: RoadNetwork) -> void:
 			yellow,
 			MARKING_HEIGHT,
 			MARKING_Y,
-			RoadTextures.flat_material(NeonPalette.MARKING_YELLOW, true)
+			RoadTextures.flat_material(
+				NeonPalette.flat(NeonPalette.MARKING_YELLOW, YELLOW_ENERGY), true
+			)
+		)
+	)
+	add_child(
+		_boxes(
+			"CrosswalkStripes",
+			network.zebra_stripes,
+			MARKING_HEIGHT,
+			MARKING_Y,
+			RoadTextures.flat_material(
+				NeonPalette.flat(NeonPalette.MARKING_WHITE, ZEBRA_ENERGY), true
+			)
 		)
 	)
 

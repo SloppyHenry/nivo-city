@@ -11,11 +11,17 @@ uniform vec3 window_dark : source_color;
 uniform vec3 roof_color : source_color;
 uniform float window_energy = 1.25;
 uniform float pixels_per_meter = 2.0;
+// Ferner Fenster: Godots Nebel dimmt das Leuchten schwächer als der Nebel
+// des Mockups. Zwischen haze_start und haze_end sinkt die Stärke auf haze_floor.
+uniform float haze_start = 70.0;
+uniform float haze_end = 260.0;
+uniform float haze_floor = 0.35;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying vec4 custom;
 varying vec3 base_color;
+varying float view_dist;
 
 vec3 srgb_to_linear(vec3 c) {
 	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045)));
@@ -30,6 +36,8 @@ void vertex() {
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	custom = INSTANCE_CUSTOM;
 	base_color = srgb_to_linear(COLOR.rgb);
+	// Der Abstand vom Stadtzentrum steht im Mockup für die Distanz zur Kamera.
+	view_dist = length(world_pos.xyz);
 }
 
 void fragment() {
@@ -50,7 +58,8 @@ void fragment() {
 				float pick = hash(cell + 7.31);
 				vec3 tint = pick < 0.45 ? window_warm : (pick < 0.8 ? window_cool : window_magenta);
 				float bright = 0.35 + 0.65 * hash(cell + 3.17);
-				EMISSION = tint * bright * window_energy;
+				float far = clamp(1.0 - (view_dist - haze_start) / (haze_end - haze_start), haze_floor, 1.0);
+				EMISSION = tint * bright * window_energy * far;
 			}
 		}
 	}

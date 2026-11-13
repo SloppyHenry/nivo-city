@@ -19,14 +19,17 @@ const POLE_WIDTH: float = 0.14
 const HEAD_SIZE := Vector3(0.45, 0.18, 0.45)
 ## Höhe des Leuchtkopfs über dem Mastfuß.
 const HEAD_Y: float = 4.9
-## Leuchtstärke des Leuchtkopfs.
-const HEAD_ENERGY: float = 3.0
-## Radius des Lichtflecks am Boden.
+## Leuchtstärke des Leuchtkopfs: das Mockup leuchtet × 3,2, aber seine Werte
+## schneiden zu weiß ab. Godots Tonemap drückt sie, darum 4,6 – nur so
+## erscheint der Kopf wie im Mockup weiß und sein Glow ebenfalls.
+const HEAD_ENERGY: float = 4.6
+## Radius des Lichtflecks am Boden wie im Mockup: r = 3.
 const GROUND_RADIUS: float = 3.0
 ## Lage des Bodenflecks: knapp über dem Gehweg (Bordsteinhöhe 0.18).
 const GROUND_Y: float = 0.2
-## Deckkraft des additiven Bodenflecks.
-const GROUND_OPACITY: float = 0.42
+## Deckkraft des additiven Bodenflecks: das Mockup nutzt 0,42, Godots Fleck
+## ist schwächer, darum 0,6.
+const GROUND_OPACITY: float = 0.6
 ## Halbierung einer Maßzahl.
 const HALF: float = 0.5
 ## Durchmesser-Vielfaches des Bodenflecks gegenüber dem Radius.

@@ -10,8 +10,8 @@ extends Node3D
 ## Reichweite der echten Lichter.
 const LIGHT_RANGE: float = 13.0
 ## Lichtenergie je Laterne. Das Mockup leuchtete mit der Stärke 14;
-## Godots Einheiten sind anders, deshalb wird hier auf denselben Eindruck kalibriert.
-const LIGHT_ENERGY: float = 12.0
+## Godots Einheiten sind anders, deshalb steht hier derselbe Wert.
+const LIGHT_ENERGY: float = 14.0
 ## Höhe der Leuchte über dem Quellpunkt (Mast 5 m, Leuchte auf 4.9).
 const LIGHT_HEIGHT: float = 4.9
 ## Abstand der Aktualisierung der Lichtverteilung in Sekunden.

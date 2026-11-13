@@ -5,13 +5,24 @@ extends WorldEnvironment
 ## Wendet die Grafik- und Anzeige-Optionen bei jedem [signal Settings.changed] an.
 ## Basiswerte sind Konstanten und werden ab Phase 2 gegen das Mockup kalibriert.
 
-const BASE_GLOW_INTENSITY: float = 0.8
-const GLOW_THRESHOLD: float = 0.75
+## Godots Glow ist schwächer als das Mockup-Bloom: dieselbe Eindrucksmenge
+## braucht 1,0 statt der Mockup-Stärke 0,8.
+const BASE_GLOW_INTENSITY: float = 1.0
+## Schwelle vor dem Glow: das Mockup leuchtete ab 0,72; Godot greift früher,
+## weil sein Glow-Anteil pro Pixel kleiner ist.
+const GLOW_THRESHOLD: float = 0.55
 ## Ausbreitung des Glow: das Mockup-Blur (Radius 0,35) erreicht mehrere Stufen.
 ## Index 0 entspricht der Stufe 1 von [Environment.glow_levels].
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.8, 0.55, 0.35, 0.25, 0.15]
-## Breiter Grundbelag wie beim UnrealBloom-Pass des Mockups.
-const GLOW_BLOOM: float = 0.25
+## Ausbreitung: die ersten Stufen sind stärker als die späteren, weil das
+## Mockup seinen Blur dicht um die hellen Kerle legt.
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 1.0, 0.7, 0.45, 0.3, 0.2]
+## Breiter Grundbelag wie beim UnrealBloom-Pass des Mockups. Godot legt den
+## Belag aufs ganze Bild – zu breit, darum kleiner als die Mockup-Stärke 0,8.
+const GLOW_BLOOM: float = 0.35
+## Das Mockup blendet seinen Bloom nach der Tonemap (UnrealBloomPass).
+## Godots Glow ist ein mehrstufiges Blur und mischt das Ergebnis standardmäßig
+## „Mix“ – das verdunkelt die hellen Kerle. Additiv wie im Mockup.
+const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
 ## Bei Standard-Nebel 0.4 ergibt das 0.0084 wie im Mockup.
 const MAX_FOG_DENSITY: float = 0.021
 ## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
@@ -20,6 +31,11 @@ const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
 const AMBIENT_ENERGY: float = 1.0
 const VOLUMETRIC_DENSITY: float = 0.02
+## ACES wie im Mockup, mit dessen Belichtung 0,9. Das Mockup schneidet seine
+## hellen Kerle ab (Basic-Materialien × 2,6 werden weiß); Godots ACES drückt
+## dieselben Werte unter 1,0. Die Kerle in „street_lamps“ und „neon_signs“ sind
+## deshalb heller als im Mockup – nur so kommt der Glow-Anteil an dessen Wert.
+const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 0.9
 ## Position des Monds; das Licht kommt von dort in Richtung Ursprung.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
@@ -54,9 +70,10 @@ func _create_environment() -> Environment:
 		+ NeonPalette.hdr(NeonPalette.AMBIENT, AMBIENT_FILL_ENERGY)
 	)
 	env.ambient_light_energy = AMBIENT_ENERGY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = TONEMODE
 	env.tonemap_exposure = EXPOSURE
 	env.glow_enabled = true
+	env.glow_blend_mode = GLOW_BLEND_MODE
 	env.glow_hdr_threshold = GLOW_THRESHOLD
 	for i: int in GLOW_LEVELS.size():
 		env.set_glow_level(i + 1, GLOW_LEVELS[i])
@@ -76,7 +93,7 @@ func _create_sky() -> Sky:
 	var mat := ShaderMaterial.new()
 	mat.shader = SKY_SHADER
 	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
-	mat.set_shader_parameter("horizon_color", NeonPalette.FOG)
+	mat.set_shader_parameter("horizon_color", NeonPalette.NIGHT_SKY)
 	mat.set_shader_parameter("star_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_direction", MOON_DIRECTION.normalized())

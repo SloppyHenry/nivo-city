@@ -23,9 +23,10 @@ const BEACON_CYCLE: float = 1.6
 const BEACON_ON: float = 0.25
 ## Dicke einer Neonleiste.
 const NEON_THICKNESS: float = 0.12
-## Leuchtstärke der Neonkante.
-const NEON_ENERGY: float = 2.2
-## Leuchtstärke der Fenster.
+## Leuchtstärke der Neonkante: Godots Glow greift schwächer und seine Tonemap
+## drückt die Werte, darum 3,6 statt der Mockup-Stärke 2,2.
+const NEON_ENERGY: float = 3.6
+## Leuchtstärke der Fenster wie im Mockup: 1,25.
 const WINDOW_ENERGY: float = 1.25
 ## Neonkanten blinken nie: Zyklus und Ein-Anteil bleiben auf Null.
 const NEON_STATIC_CYCLE: float = 0.0

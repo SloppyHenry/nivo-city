@@ -21,3 +21,4 @@ docs/referenz/*.import
 
 # Python-Werkzeuge für Format und Lint
 /.venv/
+__pycache__/

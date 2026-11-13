@@ -50,6 +50,8 @@ const NEON_COLORS: Array[Color] = [
 	NEON_ORANGE,
 	NEON_VIOLET,
 ]
+## Dunkler Hintergrund der Neonschilder wie im Mockup.
+const SIGN_PANEL := Color("05030a")
 
 # --- Licht & Signale ------------------------------------------------------
 const LAMP_WARM := Color("ffc070")
@@ -114,3 +116,11 @@ const GLOW_ENERGY_DEFAULT := 3.0
 ## Liefert eine HDR-Farbe (Werte > 1), die vom Glow-Effekt erfasst wird.
 static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
 	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+
+
+## Fläche wie im Mockup: die Farbe wird im linearen Raum mit [energy]
+## multipliziert und zurück nach sRGB gedreht. Markierungen leuchten dort
+## ohne Beleuchtung mit kleiner Energie (Weiß 0,55, Gelb 0,7).
+static func flat(color: Color, energy: float) -> Color:
+	var linear := color.srgb_to_linear()
+	return Color(linear.r * energy, linear.g * energy, linear.b * energy, color.a).linear_to_srgb()
