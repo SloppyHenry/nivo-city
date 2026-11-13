@@ -1,0 +1,20 @@
+class_name VisibilityFade
+extends RefCounted
+## Blendet Meshes fern der Kamera aus: ab end minus fade sinkt die Sichtbarkeit
+## auf null; jenseits von end wird gar nicht mehr gezeichnet.
+
+## Bis zu dieser Entfernung ist eine Figur voll sichtbar.
+const CITIZEN_END: float = 180.0
+## Übergangstrecke, in der die Figur von voll auf unsichtbar blendet.
+const CITIZEN_FADE: float = 60.0
+## Bis zu dieser Entfernung ist ein Auto voll sichtbar.
+const CAR_END: float = 320.0
+## Übergangstrecke für die Autos.
+const CAR_FADE: float = 80.0
+
+
+## Setzt Entfernungs-Blendung auf ein Mesh-Kind; der Anfang bleibt bei 0.
+static func apply(mesh: MeshInstance3D, end_m: float, fade_m: float) -> void:
+	mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mesh.visibility_range_end = end_m
+	mesh.visibility_range_end_margin = fade_m

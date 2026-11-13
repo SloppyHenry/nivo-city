@@ -17,6 +17,7 @@ func setup(p_driver: VehicleDriver, p_color: Color) -> void:
 	color = p_color
 	body = MeshInstance3D.new()
 	body.mesh = VoxelMeshBuilder.build(VehicleParts.build(p_color))
+	VisibilityFade.apply(body, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
 	add_child(body)
 	apply_pose()
 

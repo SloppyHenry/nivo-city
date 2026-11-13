@@ -50,6 +50,7 @@ func setup(p_profile: CitizenProfile, start: Vector2, owner_heading: Vector2) ->
 	body = MeshInstance3D.new()
 	body.mesh = CharacterMesh.build(DogParts.body(profile))
 	body.position.y = DogParts.LEG_LENGTH
+	VisibilityFade.apply(body, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
 	add_child(body)
 	front_legs = _add_leg_pair(DogParts.LEG_JOINT_Z)
 	back_legs = _add_leg_pair(-DogParts.LEG_JOINT_Z)
@@ -65,6 +66,7 @@ func _add_leg_pair(z: float) -> Node3D:
 	var mesh: MeshInstance3D = MeshInstance3D.new()
 	mesh.mesh = CharacterMesh.build(DogParts.legs(profile))
 	mesh.position = Vector3(0.0, -DogParts.LEG_LENGTH, 0.0)
+	VisibilityFade.apply(mesh, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
 	joint.add_child(mesh)
 	return joint
 
@@ -82,6 +84,7 @@ func _add_leash() -> void:
 	material.emission_energy_multiplier = LEASH_ENERGY
 	leash.material_override = material
 	leash.top_level = true
+	VisibilityFade.apply(leash, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
 	add_child(leash)
 
 

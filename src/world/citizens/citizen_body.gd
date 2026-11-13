@@ -44,6 +44,7 @@ func setup(p_profile: CitizenProfile) -> void:
 	upper = MeshInstance3D.new()
 	upper.mesh = CharacterMesh.build(CitizenParts.upper(profile))
 	upper.position.y = CitizenParts.LEG_HEIGHT
+	VisibilityFade.apply(upper, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
 	add_child(upper)
 	var pos: Vector3 = Vector3(-CitizenParts.LEG_OFFSET_X, CitizenParts.LEG_HEIGHT, 0.0)
 	leg_left = _joint(pos, CitizenParts.leg(profile), CitizenParts.LEG_HEIGHT)
@@ -67,6 +68,7 @@ func _joint(pos: Vector3, model: VoxelModel, drop: float) -> Node3D:
 	var mesh: MeshInstance3D = MeshInstance3D.new()
 	mesh.mesh = CharacterMesh.build(model)
 	mesh.position.y = -drop
+	VisibilityFade.apply(mesh, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
 	joint.add_child(mesh)
 	return joint
 
