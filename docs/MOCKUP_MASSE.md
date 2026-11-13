@@ -63,6 +63,12 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Fußgängerampel: Mast 2.3, Kopf 0.36 × 0.7 × 0.36, Lampen 0.26 (rot 2.68, grün 2.32), bei (±4.45, ±7.1) bzw. (±7.1, ±4.45)
 - Lampe an: Farbe × 3.2, aus: Farbe × 0.07
 
+## Sichtbarkeit und Performance (Phase 10.D)
+
+- Abweichung vom Mockup: `VisibilityFade` blendet Meshes fern der Kamera aus – Figuren und Hunde von 120 m bis 180 m, Autos von 240 m bis 320 m (`CITIZEN_END 180`, `CITIZEN_FADE 60`, `CAR_END 320`, `CAR_FADE 80`). Das Mockup blendet Figuren nicht aus, zeichnet aber nur bis far 400; die Ausblendung senkt die Draw Calls der weiten Übersicht von 1562 auf 384.
+- Begründung: Figuren sind die größten Draw-Call-Fresser (1079 von 1562 in der Übersicht). Die Ausblendung betrifft nur Entfernungen über 120 m, dort sind die Figuren nur wenige Pixel groß. Ein Bildvergleich mit und ohne Ausblendung (Overview, fov 48) zeigt 45 von 921.600 geänderten Pixeln, mittleres Helligkeitsdelta 0,004 – das Aussehen der 10.B-Bilder bleibt unverändert.
+- Messwerte ohne VSync (160 Bürger:innen, 60 Autos): Standardpose 16,67 ms/Frame (60,0 fps), 756 Draw Calls; Übersicht (Distanz 380) 16,67 ms/Frame, 384 Draw Calls; Straßenansicht (Distanz 30) 553 Draw Calls. Vorher: 942 / 1562 Draw Calls bei derselben Framezeit.
+
 ## Fußgänger:innen (Teilauszug)
 
 - 34 Personen, 1.1–1.7 m/s, Größe × 0.78–1.15, Statur × 0.88–1.22
