@@ -10,6 +10,8 @@ const AIM_FRAME: int = 30
 ## Frames für den ersten und den letzten Screenshot (nach der Kamera-Dämpfung).
 const FIRST_SHOT: int = 150
 const LAST_SHOT: int = 260
+## Frame, ab dem die Kamera auf eine Bürgerin mit Hund gelegt wird.
+const DOG_AIM: int = 200
 ## Suchradius der Figuren um den Blickpunkt in m.
 const SEARCH_RADIUS: float = 40.0
 ## Blickpunkt über dem Boden der Figuren.
@@ -31,17 +33,20 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames == AIM_FRAME:
 		_hide_ui()
-		_aim(_spawner(current_scene))
-	if _frames == FIRST_SHOT or _frames == LAST_SHOT:
+		_aim(_spawner(current_scene), _nearest_center(_spawner(current_scene)))
+	if _frames == DOG_AIM:
+		_aim(_spawner(current_scene), _dog_center(_spawner(current_scene)))
+	if _frames == FIRST_SHOT:
 		root.get_texture().get_image().save_png(SHOT_DIR + "figures_%d.png" % _frames)
+	if _frames == LAST_SHOT:
+		root.get_texture().get_image().save_png(SHOT_DIR + "dogs_%d.png" % _frames)
 	return _frames > LAST_SHOT
 
 
-## Sucht den Mittelpunkt der Figuren und setzt die Kamera darauf.
-func _aim(spawner: Node) -> void:
+## Legt die Kamera auf einen Blickpunkt; die Damping folgt später.
+func _aim(spawner: Node, center: Vector3) -> void:
 	if spawner == null:
 		return
-	var center: Vector3 = _nearest_center(spawner)
 	var cam: Node = current_scene.find_child("Camera3D", true, false)
 	cam.set("yaw", CAM_YAW)
 	cam.set("pitch", CAM_PITCH)
@@ -60,6 +65,22 @@ func _nearest_center(spawner: Node) -> Vector3:
 		if flat.length() <= best_dist:
 			best_dist = flat.length()
 			best = c.position
+	return Vector3(best.x, LOOK_Y, best.z)
+
+
+## Ziel der nächsten Bürgerin mit Hund.
+func _dog_center(spawner: Node) -> Vector3:
+	var best: Vector3 = Vector3.ZERO
+	var best_dist: float = SEARCH_RADIUS
+	for c: Node in spawner.citizens:
+		if c.get("dog") == null:
+			continue
+		var flat := Vector2(c.position.x, c.position.z)
+		if flat.length() <= best_dist:
+			best_dist = flat.length()
+			best = c.position
+	if best == Vector3.ZERO:
+		print("DOGS none")
 	return Vector3(best.x, LOOK_Y, best.z)
 
 

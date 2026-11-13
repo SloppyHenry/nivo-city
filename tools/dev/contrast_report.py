@@ -66,9 +66,9 @@ def line(path: Path) -> bool:
 def main(argv: list[str]) -> int:
     shots = [Path(a) for a in argv]
     if not shots:
-        shots = sorted(SHOT_DIR.glob("figures_*.png"))
+        shots = sorted(list(SHOT_DIR.glob("figures_*.png")) + list(SHOT_DIR.glob("dogs_*.png")))
         if not shots:
-            print("keine figures_-Screenshots – figure_shot.gd ausführen")
+            print("keine figures_/dogs_-Screenshots – figure_shot.gd ausführen")
             return 1
     results = [line(path) for path in shots]
     print(f"Ziel: Kontrast mindestens {CONTRAST_MIN:.1f}x")
