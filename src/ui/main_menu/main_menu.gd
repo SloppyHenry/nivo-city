@@ -94,8 +94,8 @@ func _on_settings_closed() -> void:
 	_settings.grab_focus()
 
 
-## Beenden: kurz ausblenden, dann schließen.
+## Beenden: kurz ausblenden, dann sauber schließen.
 func _on_quit_pressed() -> void:
 	_set_buttons_disabled(true)
 	await SceneRouter.fade_out()
-	get_tree().quit()
+	SceneRouter.quit_clean()

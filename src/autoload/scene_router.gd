@@ -8,10 +8,14 @@ const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const WORLD: String = "res://src/world/world.tscn"
 const FPS_OVERLAY: String = "res://src/ui/components/fps_overlay.tscn"
 const FADE_TIME: float = 0.25
+## Wartezeit zwischen dem Stoppen der Klänge und dem Quit (Audio-Tion löst Stimmen ab).
+const QUIT_DELAY: float = 0.15
 
 var _is_busy: bool = false
+var _is_quitting: bool = false
 var _layer: CanvasLayer
 var _fade: ColorRect
+var _music: LoopPlayer
 
 
 ## Overlay aufbauen und die FPS-Schicht ergänzen, sobald es sie gibt.
@@ -40,6 +44,24 @@ func _add_music() -> void:
 	music.name = "Music"
 	add_child(music)
 	music.start_loop(SoundPaths.MUSIC, &"Music", SoundPaths.MUSIC_DB)
+	_music = music
+
+
+## Beendet das Spiel sauber: erst alle Klang-Spieler stoppen, dann kurz warten
+## (die Audio-Tion gibt ihre Stimmen erst beim nächsten Update frei), dann quit.
+func quit_clean() -> void:
+	if _is_quitting:
+		return
+	_is_quitting = true
+	AudioShutdown.stop_all(get_tree().root)
+	var timer: SceneTreeTimer = get_tree().create_timer(QUIT_DELAY)
+	timer.timeout.connect(get_tree().quit)
+
+
+## Close-Anfrage des Fensters (oder Cmd+Q): sauber beenden statt hart abbrechen.
+func _notification(what: int) -> void:
+	if what == Node.NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_clean()
 
 
 ## Eigene CanvasLayer-Schicht ganz oben mit einem schwarzen Farbrechteck.
