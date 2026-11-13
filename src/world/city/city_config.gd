@@ -28,6 +28,8 @@ extends Resource
 @export var max_citizens: int = 60
 ## Obergrenze für KI-Autos in der Stadt.
 @export var max_vehicles: int = 24
+## Seed der Zonenkarte; gleichbleibender Seed ergibt dieselbe Region.
+@export var zone_seed: int = 4300
 
 
 ## Mitte des Überwegs über der Fahrbahn: road_half_width + crosswalk_gap.
