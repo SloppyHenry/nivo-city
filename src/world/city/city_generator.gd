@@ -12,6 +12,7 @@ const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
 @export var config: CityConfig
 
 var network: RoadNetwork
+var zone_map: ZoneMap
 var buildings: Array[BuildingSpec] = []
 var traffic: TrafficLightController
 var citizens: CitizenSpawner
@@ -33,12 +34,13 @@ func generate() -> void:
 		push_error("CityConfig fehlt: %s" % DEFAULT_CONFIG)
 		return
 	_rng.seed = config.seed
+	zone_map = ZonePlanner.plan(config, _zone_rng())
 	network = RoadNetwork.build(config)
 	var roads := RoadBuilder.new()
 	roads.name = "Roads"
 	add_child(roads)
 	roads.build(network, _rng)
-	buildings = BuildingPlanner.plan(network.building_lots, _rng)
+	buildings = BuildingPlanner.plan(network.building_lots, _rng, zone_map)
 	var factory := BuildingFactory.new()
 	factory.name = "Buildings"
 	add_child(factory)
@@ -94,3 +96,10 @@ func _build_vehicles(net: RoadNetwork) -> void:
 	)
 	traffic_node.spawn(count, road_graph, traffic, _rng)
 	vehicles = traffic_node
+
+
+## eigener Zufallsgeber fuer die Zonenkarte (Seed aus der Konfiguration).
+func _zone_rng() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = config.zone_seed
+	return rng

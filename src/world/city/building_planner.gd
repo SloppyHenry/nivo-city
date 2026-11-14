@@ -69,14 +69,27 @@ const TANK_SIZE: float = 1.6
 const TANK_HEIGHT: float = 1.4
 ## Bereich der Fenster-Seeds.
 const SEED_RANGE: float = 1000.0
+## Zonen, in denen Hochhäuser stehen. Niedrige Häuser entstehen separat im
+## Wohnviertel (SuburbPlanner), Hallen und Höfe in ihren eigenen Zonen.
+const BUILDING_ZONES: Array[int] = [ZoneMap.Zone.DOWNTOWN]
 
 
 ## Bebaut alle Grundstücke und liefert die Baupläne der Stadt.
-static func plan(lots: Array[Rect2], rng: RandomNumberGenerator) -> Array[BuildingSpec]:
+## Mit Zonenkarte werden nur die Grundstücke der erlaubten Zonen bebaut.
+static func plan(
+	lots: Array[Rect2], rng: RandomNumberGenerator, zone_map: ZoneMap = null
+) -> Array[BuildingSpec]:
 	var result: Array[BuildingSpec] = []
 	for lot: Rect2 in lots:
+		if zone_map != null and not _is_in_zone(lot, zone_map):
+			continue
 		_fill_lot(lot, rng, result)
 	return result
+
+
+## Grundstückmittelpunkt liegt in einer Zone, die Hochhäuser erlaubt?
+static func _is_in_zone(lot: Rect2, zone_map: ZoneMap) -> bool:
+	return BUILDING_ZONES.has(zone_map.zone_at(lot.get_center()))
 
 
 ## Schiebt ein Grundstück spalten- und zeilenweise voll.

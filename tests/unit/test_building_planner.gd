@@ -104,3 +104,44 @@ func test_roof_units_only_near() -> void:
 			continue
 		assert_true(spec.roof_units.is_empty(), "Dachbauteile im Umland.")
 		assert_true(spec.tanks.is_empty(), "Wassertank im Umland.")
+
+
+## Mit Zonenkarte werden nur Grundstücke der Innenstadt bebaut.
+func test_zone_map_limits_buildings_to_downtown() -> void:
+	var cfg := CityConfig.new()
+	var map := ZonePlanner.plan(cfg, _rng(SEED_A))
+	var lots: Array[Rect2] = RoadNetwork.build(cfg).building_lots
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED_PLAN
+	var specs: Array[BuildingSpec] = BuildingPlanner.plan(lots, rng, map)
+	assert_true(specs.size() > 0, "Ohne Zonenkarte fehlt die Bebauung.")
+	for spec: BuildingSpec in specs:
+		var zone: int = map.zone_at(spec.footprint.get_center())
+		assert_eq(zone, ZoneMap.Zone.DOWNTOWN, "Gebäude außerhalb der Innenstadt.")
+
+
+## Mit Zonenkarte bleibt die Zahl der Gebäude kleiner als ohne.
+func test_zone_map_fewer_buildings_than_without() -> void:
+	var cfg := CityConfig.new()
+	var map := ZonePlanner.plan(cfg, _rng(SEED_A))
+	var lots: Array[Rect2] = RoadNetwork.build(cfg).building_lots
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED_PLAN
+	var zoned: Array[BuildingSpec] = BuildingPlanner.plan(lots, rng, map)
+	var open_rng := RandomNumberGenerator.new()
+	open_rng.seed = SEED_PLAN
+	var open: Array[BuildingSpec] = BuildingPlanner.plan(lots, open_rng)
+	assert_true(zoned.size() < open.size(), "Die Zonenkarte muss die Bebauung verkleinern.")
+
+
+## Ohne Zonenkarte bleibt die alte Rundum-Bebauung erhalten.
+func test_plan_without_zone_map_fills_all_lots() -> void:
+	var specs: Array[BuildingSpec] = _plan(SEED_PLAN)
+	assert_true(specs.size() > MIN_BUILDINGS, "Ohne Zonenkarte zu wenig Gebäude.")
+
+
+## Zufallsgeber für die Zonenkarte mit vorgegebenem Seed.
+func _rng(seed_value: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
