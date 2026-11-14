@@ -1,6 +1,6 @@
 class_name BuildingSpec
 extends RefCounted
-## Bauplan eines Hochhauses (nur Daten).
+## Bauplan eines Gebäudes (nur Daten).
 ##
 ## Die Geometrie baut die BuildingFactory aus diesem Plan; der Plan selbst ist
 ## rein und damit frei testbar. Rechtecke liegen in der xz-Ebene
@@ -8,8 +8,13 @@ extends RefCounted
 ## des Sockels. [method top_rect] und [method top_height] beschreiben die
 ## oberste Fläche (Sockel oder zurückgesetztes Dachgeschoss).
 
+## Dachformen: flach oder Sattdach mit First.
+enum Roof { FLAT, GABLE }
+
 ## Grundfläche inklusive Sockel.
 var footprint: Rect2 = Rect2()
+## Grundstcksrect des Hauses (Vorstadt); für Hochhäuser leer.
+var lot: Rect2 = Rect2()
 ## Höhe des Hauptkörpers über Boden.
 var height: float = 0.0
 ## Liegt das Gebäude im inneren Kern (nahe am Zentrum).
@@ -40,6 +45,12 @@ var neon_color: Color = Color.BLACK
 var roof_units: Array[AABB] = []
 ## Wassertanks auf dem Dach.
 var tanks: Array[AABB] = []
+## Dachform des Hauptkörpers (ein Wert aus [enum Roof]).
+var roof_form: int = Roof.FLAT
+## First-Richtung des Sattdachs: true legt den First in x-Richtung.
+var roof_ridge_x: bool = false
+## Höhe des Firstes über der Körperoberkante (nur bei Sattdach).
+var roof_depth: float = 0.0
 
 
 ## Fläche, auf der das Dach liegt (Rücksprung, sonst Grundfläche).

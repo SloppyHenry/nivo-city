@@ -45,9 +45,15 @@ func build(specs: Array[BuildingSpec]) -> void:
 		child.queue_free()
 	add_child(_build_facades(specs))
 	add_child(_build_props(specs))
+	add_child(_build_roofs(specs))
 	add_child(_build_masts(specs))
 	add_child(_build_beacons(specs))
 	add_child(_build_neon(specs))
+
+
+## Sattdächer aller Specs: ein Knoten mit zwei Batches je First-Richtung.
+func _build_roofs(specs: Array[BuildingSpec]) -> Node3D:
+	return RoofBuilder.build(specs)
 
 
 ## Ein MultiMesh aus skalierten Einheits-Würfeln: je Kasten eine Instanz.

@@ -9,11 +9,16 @@ signal city_built(network: RoadNetwork)
 
 const DEFAULT_CONFIG: String = "res://resources/config/city_config_default.tres"
 
+## Fächer je Chunk-Gruppe; grobe Gruppen halten die Draw Calls niedrig.
+const CELLS_PER_CHUNK := 2
+
 @export var config: CityConfig
 
 var network: RoadNetwork
 var zone_map: ZoneMap
 var buildings: Array[BuildingSpec] = []
+var chunks: Array[ZoneChunk] = []
+var streamer: ZoneStreamer
 var traffic: TrafficLightController
 var citizens: CitizenSpawner
 var vehicles: VehicleTraffic
@@ -53,6 +58,7 @@ func generate() -> void:
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
+	_build_zones()
 	_build_traffic(network)
 	_build_citizens(network)
 	_build_vehicles(network)
@@ -96,6 +102,20 @@ func _build_vehicles(net: RoadNetwork) -> void:
 	)
 	traffic_node.spawn(count, road_graph, traffic, _rng)
 	vehicles = traffic_node
+
+
+## Zonen-Chunks als Kinder des Generators; die Vorstadt wird bebaut, der
+## Streamer blendet ferne Chunks aus. Weitere Zonen folgen in späten Paketen.
+func _build_zones() -> void:
+	chunks = ZoneChunk.build_groups(zone_map, CELLS_PER_CHUNK)
+	for chunk: ZoneChunk in chunks:
+		chunk.name = "Zone_%d_%d" % [int(chunk.zone), chunk.cell_index]
+		add_child(chunk)
+	SuburbProps.build(chunks, zone_map, _rng)
+	streamer = ZoneStreamer.new()
+	streamer.name = "ZoneStreamer"
+	add_child(streamer)
+	streamer.setup(chunks)
 
 
 ## eigener Zufallsgeber fuer die Zonenkarte (Seed aus der Konfiguration).
