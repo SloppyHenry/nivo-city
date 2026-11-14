@@ -112,6 +112,7 @@ func _build_zones() -> void:
 		chunk.name = "Zone_%d_%d" % [int(chunk.zone), chunk.cell_index]
 		add_child(chunk)
 	SuburbProps.build(chunks, zone_map, _rng)
+	IndustryProps.build(chunks, zone_map, _rng)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"
 	add_child(streamer)
