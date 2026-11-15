@@ -77,7 +77,7 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 
 ### Zielkorridor nach den Paketen 11.9–11.11 (Abweichung)
 
-- Die Referenzbilder beschreiben die kleine Rasterstadt von Phase 10; die Pakete 11.9–11.11 („Große Karte“ mit Radius 236, Zonenringe, Vorstadtrand, Horizont) haben die Welt absichtlich verändert. Der Korridor aus Phase 10.B (Helligkeit ±25 %, Glow ±40 %) ist gegen die große Stadt nicht mehr erfüllbar: `lum_report.py` meldet jetzt Übersicht +8,3 % (im Korridor), Straße +31,9 %, Kreuzung +54,5 %, Skyline −10,4 %; Glow −48,9 %, +172,4 %, +163,7 %, −91,4 %. Nachjustieren der Look-Knebel würde die Absicht der Zonenpakete zerstören; die Abweichung bleibt stehen.
+- Die Referenzbilder beschreiben die kleine Rasterstadt von Phase 10; die Pakete 11.9–11.11 („Große Karte“ mit Radius 236, Zonenringe, Vorstadtrand, Horizont) haben die Welt absichtlich verändert. Der Korridor aus Phase 10.B (Helligkeit ±25 %, Glow ±40 %) ist gegen die große Stadt nicht mehr erfüllbar: `lum_report.py` meldet im Endzustand Übersicht +8,3 % (im Korridor), Straße +30,1 %, Kreuzung +35,7 %, Skyline −10,5 %; Glow −48,8 %, +167,3 %, +93,1 %, −91,5 %. Die Werte schwanken von Lauf zu Lauf, weil Ampeln und Bürger:innen vom Simulationsstand abhängen. Nachjustieren der Look-Knebel würde die Absicht der Zonenpakete zerstören; die Abweichung bleibt stehen.
 
 ## Fußgänger:innen (Teilauszug)
 
