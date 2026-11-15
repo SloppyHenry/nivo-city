@@ -3,8 +3,9 @@ extends Node3D
 ## Zeichnet alle Fahrzeug- und Fußgängerampeln der Stadt: Masten und Ausleger
 ## als MultiMesh, Gehäuse als MultiMesh und die Lampen als leuchtendes MultiMesh.
 ##
-## Bei jedem Phasenwechsel schaltet [method _on_phase_changed] alle Lampen um;
-## blinkende Fußgängersignale werden in [method _process] nachgezogen.
+## Bei einem Phasenwechsel schaltet [method _on_phase_changed] nur die Lampen
+## der Kreuzung um; blinkende Fußgängersignale werden in [method _process]
+## nachgezogen. Unveränderte Energien werden nicht geschrieben.
 
 ## Glow-Shader für die Lampen: Instanzfarbe × Energie aus INSTANCE_CUSTOM.g.
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
@@ -79,6 +80,8 @@ const EMPTY_COLORS: Array[Color] = []
 
 ## Controller, der die Ampelbilder liefert.
 var _controller: TrafficLightController
+## Lampen-Indizes je Kreuzung; der Phasenwechsel setzt nur diese Lampen.
+var _group_lamps: Array[PackedInt32Array] = []
 ## Lampen-MultiMesh: INSTANCE_CUSTOM.g ist die Energie je Lampe.
 var _lamps: MultiMesh
 ## Spiegel der Lampen-Energien, indexgleich mit dem Lampen-MultiMesh.
@@ -110,6 +113,7 @@ func build(controller: TrafficLightController) -> void:
 	add_child(lamp_inst)
 	_lamps = lamp_inst.multimesh
 	_levels.resize(lamps.size())
+	_group_lamps = layout.lamp_groups(LAMPS_PER_VEHICLE, LAMPS_PER_PED)
 	controller.phase_changed.connect(_on_phase_changed)
 	refresh_all()
 
@@ -190,29 +194,45 @@ func _lamp_material() -> ShaderMaterial:
 
 ## Setzt alle Fahrzeug- und Fußgängerlampen auf das aktuelle Ampelbild.
 func refresh_all() -> void:
-	for k: int in _controller.layout.vehicle_count():
-		var light: TrafficPhaseModel.Light = _controller.get_vehicle_signal(k)
-		for j: int in VEHICLE_LIGHTS.size():
-			_set_level(k * LAMPS_PER_VEHICLE + j, light == VEHICLE_LIGHTS[j])
-	_refresh_ped_lights()
+	for g: int in _group_lamps.size():
+		_refresh_group(g)
 
 
-## Setzt die Fußgängerlampen: Rot nur bei stehendem Signal ohne Blinken,
-## Grün nach dem Leuchtbild (im Blinken wechselnd).
+## Setzt die Lampen der Kreuzung [g] auf das aktuelle Ampelbild.
+func _refresh_group(g: int) -> void:
+	for index: int in _group_lamps[g]:
+		_set_level(index, _is_on(index))
+
+
+## Leuchtzustand der Lampe [index]: Fahrzeuglampen nach dem Ampelbild,
+## Fußgängerlampen grün beim Leuchtbild und rot nur ohne Blinken.
+func _is_on(index: int) -> bool:
+	var offset: int = _controller.layout.vehicle_count() * LAMPS_PER_VEHICLE
+	if index < offset:
+		var light: TrafficPhaseModel.Light = _controller.get_vehicle_signal(
+			index / LAMPS_PER_VEHICLE
+		)
+		return light == VEHICLE_LIGHTS[index % LAMPS_PER_VEHICLE]
+	var crossing: int = (index - offset) / LAMPS_PER_PED
+	var walk: bool = _controller.ped_light_on(crossing)
+	if index % LAMPS_PER_PED == 0:
+		var dont_walk: bool = (
+			_controller.ped_walk_state(crossing) == (TrafficPhaseModel.Walk.DONT_WALK)
+		)
+		return not walk and dont_walk
+	return walk
+
+
+## Setzt die Fußgängerlampen nach: nur die Werte, die sich wirklich ändern.
 func _refresh_ped_lights() -> void:
 	var offset: int = _controller.layout.vehicle_count() * LAMPS_PER_VEHICLE
-	for m: int in _controller.layout.ped_count():
-		var walk: bool = _controller.ped_light_on(m)
-		var red: bool = (
-			not walk and _controller.ped_walk_state(m) == TrafficPhaseModel.Walk.DONT_WALK
-		)
-		_set_level(offset + m * LAMPS_PER_PED, red)
-		_set_level(offset + m * LAMPS_PER_PED + 1, walk)
+	for m: int in _controller.layout.ped_count() * LAMPS_PER_PED:
+		_set_level(offset + m, _is_on(offset + m))
 
 
-## Phasenwechsel einer Kreuzung: alle Lampen werden neu gesetzt.
-func _on_phase_changed(_intersection: int) -> void:
-	refresh_all()
+## Phasenwechsel einer Kreuzung: nur deren Lampen schalten um.
+func _on_phase_changed(intersection: int) -> void:
+	_refresh_group(intersection)
 
 
 ## Die blinkenden Fußgängerlampen höchstens alle [constant BLINK_REFRESH]
@@ -225,10 +245,14 @@ func _process(delta: float) -> void:
 
 
 ## Energie der Lampe [index]: an oder aus, als g-Wert des Custom-Datens.
+## Unveränderte Energien bleiben stehen: jeder Schreibsatz ist teuer.
 func _set_level(index: int, on: bool) -> void:
+	var energy: float = ON_ENERGY if on else OFF_ENERGY
+	if _levels[index] == energy:
+		return
+	_levels[index] = energy
 	var c := Color.BLACK
-	c.g = ON_ENERGY if on else OFF_ENERGY
-	_levels[index] = c.g
+	c.g = energy
 	_lamps.set_instance_custom_data(index, c)
 
 

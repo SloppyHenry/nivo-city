@@ -41,11 +41,14 @@ var ped_facings: Array[Vector3] = []
 var ped_road_axes: Array[int] = []
 ## Index der Kreuzung, zu der die Ampel gehört, indexgleich.
 var ped_intersections: Array[int] = []
+## Anzahl der Kreuzungen, auf die [member vehicle_intersections] zeigt.
+var intersection_count: int = 0
 
 
 ## Legt alle Ampeln aus dem Straßennetz fest.
 static func build(network: RoadNetwork) -> TrafficLayout:
 	var layout := TrafficLayout.new()
+	layout.intersection_count = network.intersections.size()
 	for i: int in network.intersections.size():
 		layout._add_vehicle_lights(network, i)
 		if network.has_pedestrian_crossings(i):
@@ -98,3 +101,20 @@ func vehicle_count() -> int:
 ## Anzahl aller Fußgängerampeln.
 func ped_count() -> int:
 	return ped_positions.size()
+
+
+## Lampen-Indizes je Kreuzung, indexgleich den Lampen des Ampel-MultiMesh:
+## die [lamps_per_vehicle] Lampen je Fahrzeugampel, dann die [lamps_per_ped]
+## Lampen je Fußgängerampel. Ein Phasenwechsel braucht nur die Lampen
+## seiner Kreuzung.
+func lamp_groups(lamps_per_vehicle: int, lamps_per_ped: int) -> Array[PackedInt32Array]:
+	var groups: Array[PackedInt32Array] = []
+	groups.resize(intersection_count)
+	var offset: int = vehicle_count() * lamps_per_vehicle
+	for k: int in vehicle_count():
+		for j: int in lamps_per_vehicle:
+			groups[vehicle_intersections[k]].append(k * lamps_per_vehicle + j)
+	for m: int in ped_count():
+		for j: int in lamps_per_ped:
+			groups[ped_intersections[m]].append(offset + m * lamps_per_ped + j)
+	return groups
