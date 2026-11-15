@@ -13,6 +13,16 @@ const SUBURB_RADIUS := 380.0
 const INDUSTRY_RADIUS := 90.0
 const WATER_RADIUS := 110.0
 const PARK_CHANCE := 0.10
+## Wellen am Vorstadtrand: die Grenze zwischen Stadt und Land laelt nicht
+## kreisrund, sondern atmet. Der Kern bleibt das Raster, nur der Rand wird natur.
+const SUBURB_WAVE := 46.0
+## Eckbereich des Kerns: die alten Straassenblocks bleiben Vorstadt.
+const SUBURB_FLOOR := 300.0
+## eigener Seed-Versatz der Wellen, damit die Cluster-Zuege unverändert bleiben
+const WAVE_OFFSET := 1013
+## drei Wellen: Frequenzen und Phasen
+const WAVE_FREQ: Array[int] = [3, 5, 8]
+const WAVE_WEIGHT: Array[float] = [0.55, 0.3, 0.18]
 
 
 ## Straßenmittellinien einer Achse; beide Achsen sind identisch.
@@ -33,10 +43,11 @@ static func plan(city: CityConfig, rng: RandomNumberGenerator) -> ZoneMap:
 	var rows := bz.size() - 1
 	var zones: Array[int] = []
 	var outside: Array[int] = []
+	var waves := _wave_phases(rng)
 	for col: int in columns:
 		for row: int in rows:
 			var center := _center(bx, bz, col, row)
-			var zone := _base_zone(center)
+			var zone := _base_zone(center, waves)
 			zones.append(zone)
 			if zone == ZoneMap.Zone.RURAL:
 				outside.append(col * rows + row)
@@ -44,14 +55,34 @@ static func plan(city: CityConfig, rng: RandomNumberGenerator) -> ZoneMap:
 	return ZoneMap.from_config(city, zones)
 
 
-## Kern bis Kernradius, Ring bis Vorstadtradius, sonst Land.
-static func _base_zone(center: Vector2) -> int:
-	var dist := maxf(absf(center.x), absf(center.y))
-	if dist <= DOWNTOWN_RADIUS:
+## Kern bis Kernradius, Vorstadt bis zum welligen Rand, sonst Land.
+## Die Eckbereiche des Kerns bleiben Vorstadt: dort steht das alte Raster.
+static func _base_zone(center: Vector2, waves: Array[float]) -> int:
+	var square := maxf(absf(center.x), absf(center.y))
+	if square <= DOWNTOWN_RADIUS:
 		return ZoneMap.Zone.DOWNTOWN
-	if dist <= SUBURB_RADIUS:
+	if square <= SUBURB_FLOOR or center.length() <= _organic_radius(center, waves):
 		return ZoneMap.Zone.SUBURB
 	return ZoneMap.Zone.RURAL
+
+
+## Wellenphasen aus einem eigenen Zufallgeber: der Seed der Karte bleibt erhalten.
+static func _wave_phases(rng: RandomNumberGenerator) -> Array[float]:
+	var own := RandomNumberGenerator.new()
+	own.seed = rng.seed + WAVE_OFFSET
+	var phases: Array[float] = []
+	for f: int in WAVE_FREQ.size():
+		phases.append(own.randf() * TAU)
+	return phases
+
+
+## Vorstadtradius in Richtung eines Punkts: der Radius atmet in drei Wellen.
+static func _organic_radius(center: Vector2, waves: Array[float]) -> float:
+	var angle := atan2(center.y, center.x)
+	var bulge := 0.0
+	for f: int in WAVE_FREQ.size():
+		bulge += sin(angle * float(WAVE_FREQ[f]) + waves[f]) * WAVE_WEIGHT[f]
+	return SUBURB_RADIUS + SUBURB_WAVE * bulge
 
 
 ## Industrie- und Wasser-Cluster um zwei Anker am Rand, Parks per Zufall.
