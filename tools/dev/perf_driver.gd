@@ -1,18 +1,50 @@
 extends SceneTree
 ## Misst Draw Calls, Objekte und FPS der Welt nach 5 s Laufzeit.
-## Nutzer-Argumente: "raw" (ohne VSync messen), optional Pose name:yaw:pitch:dist:tx:ty:tz.
+## Nutzer-Argumente: "raw" (ohne VSync messen), optional Pose name:yaw:pitch:dist:tx:ty:tz,
+## optional "off:<name>", das ein System vor der Messung stilllegt (siehe OFF_NODES),
+## optional "noshadow" (Mondlicht-Schatten aus – nur zum Profilieren).
 
 var _frames: int = 0
 var _t0: int = 0
 var _pose: PackedStringArray = []
 var _raw: bool = false
+var _off: PackedStringArray = []
+var _no_shadow: bool = false
+var _no_post: bool = false
+
+## Argumente für die Messung: „noshadow“ (Mondlicht-Schatten aus), „nopost“
+## (Glow, SSAO, SSR und volumischer Nebel aus). Beides nur zum Profilieren.
+const POST_FLAGS: Array[StringName] = [
+	&"glow_enabled",
+	&"ssao_enabled",
+	&"ssr_enabled",
+	&"volumetric_fog_enabled",
+	&"fog_enabled",
+]
+
+## Argument off:<name> -> Knotenname im Baum (Kinder von CityGenerator).
+const OFF_NODES: Dictionary = {
+	"citizens": "Citizens",
+	"vehicles": "Vehicles",
+	"lamps": "StreetLamps",
+	"lights": "LightBudget",
+	"traffic": "TrafficLightController",
+	"signals": "TrafficLights",
+	"zones": "ZoneStreamer",
+}
 
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	for arg: String in args:
-		if arg == "raw":
+		if arg.begins_with("off:"):
+			_off.append(arg.trim_prefix("off:"))
+		elif arg == "raw":
 			_raw = true
+		elif arg == "noshadow":
+			_no_shadow = true
+		elif arg == "nopost":
+			_no_post = true
 		elif arg.contains(":"):
 			_pose = arg.split(":")
 	change_scene_to_file("res://src/world/world.tscn")
@@ -22,34 +54,92 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames == 1 and _raw:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	if _frames == 60 and _pose.size() == 7:
-		var cam: Camera3D = current_scene.find_child("Camera3D", true, false) as Camera3D
-		cam.set("yaw", float(_pose[1]))
-		cam.set("pitch", float(_pose[2]))
-		cam.set("distance", float(_pose[3]))
-		cam.set("target", Vector3(float(_pose[4]), float(_pose[5]), float(_pose[6])))
-		cam.set("_idle", -1000.0)
+	if _frames == 60:
+		_disable_systems()
+		_disable_shadows()
+		_disable_post()
+		if _pose.size() == 7:
+			var cam: Camera3D = current_scene.find_child("Camera3D", true, false) as Camera3D
+			cam.set("yaw", float(_pose[1]))
+			cam.set("pitch", float(_pose[2]))
+			cam.set("distance", float(_pose[3]))
+			cam.set("target", Vector3(float(_pose[4]), float(_pose[5]), float(_pose[6])))
+			cam.set("_idle", -1000.0)
 	if _frames == 120:
 		_t0 = Time.get_ticks_msec()
 	if _frames == 420:
-		var ms: float = float(Time.get_ticks_msec() - _t0) / 300.0
-		var sv: SubViewport = _sv(current_scene)
-		var rid: RID = sv.get_viewport_rid() if sv != null else root.get_viewport_rid()
-		var dc: int = RenderingServer.viewport_get_render_info(
-			rid,
-			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
-			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
-		)
-		var shadow: int = RenderingServer.viewport_get_render_info(
-			rid,
-			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
-			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
-		)
-		print("SHADOW drawcalls=%d" % shadow)
-		print("SV ", sv)
-		print("PERF raw=%s ms/frame=%.2f fps=%.1f drawcalls=%d" % [str(_raw), ms, 1000.0 / ms, dc])
+		_report(float(Time.get_ticks_msec() - _t0) / 300.0, _sv(current_scene))
 		return true
 	return false
+
+
+## Druckt Laufzeit, Draw Calls der Viewports und die Godot-Monitore.
+func _report(ms: float, sv: SubViewport) -> void:
+	var rid: RID = sv.get_viewport_rid() if sv != null else root.get_viewport_rid()
+	var dc: int = RenderingServer.viewport_get_render_info(
+		rid,
+		RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+		RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+	)
+	var shadow: int = RenderingServer.viewport_get_render_info(
+		rid,
+		RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
+		RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+	)
+	var cpu: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	var total: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	var prims: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	var objects: int = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	print("SHADOW drawcalls=%d" % shadow)
+	print("SV ", sv)
+	print(
+		(
+			"PERF raw=%s ms/frame=%.2f fps=%.1f drawcalls=%d off=%s"
+			% [str(_raw), ms, 1000.0 / ms, dc, ",".join(_off)]
+		)
+	)
+	print(
+		(
+			"MON calls=%d primitives=%d objects=%d cpu_monitor_accumulated=%.2fms"
+			% [total, prims, objects, cpu]
+		)
+	)
+
+
+## Schatten aus, wenn „noshadow“ gesetzt ist (nur für die Messung).
+func _disable_shadows() -> void:
+	if not _no_shadow:
+		return
+	var env: Node = current_scene.find_child("NightEnvironment", true, false)
+	var moon: Node = env.find_child("MoonLight", true, false)
+	moon.set("shadow_enabled", false)
+	print("NOSHADOW")
+
+
+## Nachverarbeitung aus, wenn „nopost“ gesetzt ist (nur für die Messung).
+func _disable_post() -> void:
+	if not _no_post:
+		return
+	var env: Node = current_scene.find_child("NightEnvironment", true, false)
+	var post: Environment = env.get("environment")
+	for flag: StringName in POST_FLAGS:
+		post.set(flag, false)
+	print("NOPOST")
+
+
+## Legt die per off:<name> genannten Systeme still.
+func _disable_systems() -> void:
+	for off_name: String in _off:
+		var node_name: String = OFF_NODES.get(off_name, "")
+		if node_name.is_empty():
+			print("OFF unbekannt: ", off_name)
+			continue
+		var node: Node = current_scene.find_child(node_name, true, false)
+		if node == null:
+			print("OFF nicht gefunden: ", off_name)
+			continue
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+		print("OFF ", off_name)
 
 
 func _sv(n: Node) -> SubViewport:
