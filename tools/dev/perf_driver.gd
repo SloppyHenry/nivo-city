@@ -11,6 +11,8 @@ var _raw: bool = false
 var _off: PackedStringArray = []
 var _no_shadow: bool = false
 var _no_post: bool = false
+## Anzahl der Phasenwechsel während der Messung.
+var _phase_changes: int = 0
 
 ## Argumente für die Messung: „noshadow“ (Mondlicht-Schatten aus), „nopost“
 ## (Glow, SSAO, SSR und volumischer Nebel aus). Beides nur zum Profilieren.
@@ -58,6 +60,7 @@ func _process(_delta: float) -> bool:
 		_disable_systems()
 		_disable_shadows()
 		_disable_post()
+		_count_phase_changes()
 		if _pose.size() == 7:
 			var cam: Camera3D = current_scene.find_child("Camera3D", true, false) as Camera3D
 			cam.set("yaw", float(_pose[1]))
@@ -92,6 +95,7 @@ func _report(ms: float, sv: SubViewport) -> void:
 	var objects: int = int(Performance.get_monitor(Performance.OBJECT_COUNT))
 	print("SHADOW drawcalls=%d" % shadow)
 	print("SV ", sv)
+	print("PHASEN wechsel=%d wahrend %.2f ms" % [_phase_changes, ms * 300.0])
 	print(
 		(
 			"PERF raw=%s ms/frame=%.2f fps=%.1f drawcalls=%d off=%s"
@@ -125,6 +129,18 @@ func _disable_post() -> void:
 	for flag: StringName in POST_FLAGS:
 		post.set(flag, false)
 	print("NOPOST")
+
+
+## Zaehlt Phasenwechsel, weil jeder Wechsel alle Ampellampen neu setzt.
+func _count_phase_changes() -> void:
+	var controller: Node = current_scene.find_child("TrafficLightController", true, false)
+	if controller == null:
+		return
+	controller.phase_changed.connect(_on_phase)
+
+
+func _on_phase(_intersection: int) -> void:
+	_phase_changes += 1
 
 
 ## Legt die per off:<name> genannten Systeme still.
