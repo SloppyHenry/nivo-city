@@ -5,7 +5,9 @@ extends Node3D
 ## Es werden immer nur die N Quellen beleuchtend gesetzt, die der Kamera am
 ## nächsten sind. N kommt aus [member GraphicsSettings.light_quality] und wird
 ## bei [signal Settings.changed] neu gebaut. Alle übrigen Quellen leuchten nur
-## per Emission (siehe [LampLayout]).
+## per Emission (siehe [LampLayout]). Die Quellen sind einmal in 32-m-Raster-
+## Eimer einsortiert; geprüft werden nur die Eimer im Umkreis der Kamera.
+## Beim Wechsel einer Quelle blendet das Licht in 0,3 s aus und wieder ein.
 
 ## Reichweite der echten Lichter.
 const LIGHT_RANGE: float = 13.0
@@ -16,6 +18,12 @@ const LIGHT_ENERGY: float = 14.0
 const LIGHT_HEIGHT: float = 4.9
 ## Abstand der Aktualisierung der Lichtverteilung in Sekunden.
 const UPDATE_INTERVAL: float = 0.25
+## Kantenlänge eines Raster-Eimers, in dem die Quellen einsortiert sind.
+const BUCKET_SIZE: float = 32.0
+## Eimer, die bei der Kamera geprüft werden (Umkreis um Kamera-Eimer).
+const BUCKET_RANGE: int = 3
+## Zeit, in der ein Licht beim Quellenwechsel aus- und wieder einblendet.
+const FADE_SECONDS: float = 0.3
 
 ## Quellpunkte der Laternen (indexgleich mit [member _colors]).
 var _sources: Array[Vector3] = []
@@ -25,6 +33,12 @@ var _colors: Array[Color] = []
 var _pool: Array[OmniLight3D] = []
 ## Herunterzählender Abstand bis zur nächsten Aktualisierung.
 var _timer: float = 0.0
+## Quell-Indizes je Raster-Eimer; wird einmal beim Aufbau sortiert.
+var _buckets: Dictionary = {}
+## Quellindex je Licht; -1 = noch nie vergeben.
+var _assigned: Array[int] = []
+## Neuer Quellindex während des Ausblendens; -1 = kein Wechsel läuft.
+var _pending: Array[int] = []
 
 
 ## Nimmt die Quellen und Farben an und baut den Pool sofort auf.
@@ -32,6 +46,7 @@ func setup(sources: Array[Vector3], colors: Array[Color]) -> void:
 	_sources.assign(sources.duplicate())
 	_colors.assign(colors.duplicate())
 	_rebuild_pool()
+	_index_buckets()
 	_refresh()
 
 
@@ -40,6 +55,7 @@ func add_sources(sources: Array[Vector3], colors: Array[Color]) -> void:
 	_sources.append_array(sources)
 	_colors.append_array(colors)
 	_rebuild_pool()
+	_index_buckets()
 	_refresh()
 
 
@@ -70,32 +86,103 @@ func _rebuild_pool() -> void:
 		light.shadow_enabled = false
 		add_child(light)
 		_pool.append(light)
+		_assigned.append(-1)
+		_pending.append(-1)
 	while _pool.size() > wanted:
 		var last: OmniLight3D = _pool.pop_back()
 		last.queue_free()
+		_assigned.pop_back()
+		_pending.pop_back()
 
 
-## Alle paar Sekunden die Lichtverteilung neu verteilen.
+## Blendet laufende Wechsel und aktualisiert alle paar Sekunden die Verteilung.
 func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = UPDATE_INTERVAL
 		_refresh()
+	for i: int in _pool.size():
+		var light: OmniLight3D = _pool[i]
+		if _pending[i] >= 0:
+			var out: float = light.light_energy - LIGHT_ENERGY * delta / FADE_SECONDS
+			light.light_energy = maxf(out, 0.0)
+			if out <= 0.0:
+				_apply(i, _pending[i])
+				_pending[i] = -1
+		elif light.light_energy < LIGHT_ENERGY:
+			light.light_energy = minf(
+				light.light_energy + LIGHT_ENERGY * delta / FADE_SECONDS, LIGHT_ENERGY
+			)
 
 
-## Setzt die Lichter auf die kameranächsten Quellen.
+## Setzt die Lichter auf die kameranächsten Quellen im Eimerfenster.
+## Geänderte Quellen blenden erst aus (siehe [func _process]).
 func _refresh() -> void:
 	if _pool.is_empty():
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var idx: PackedInt32Array = nearest(_sources, cam.global_position, _pool.size())
+	var idx: PackedInt32Array = _pick(_buckets, _sources, cam.global_position, _pool.size())
 	for i: int in idx.size():
-		var light: OmniLight3D = _pool[i]
-		var source: Vector3 = _sources[idx[i]]
-		light.position = source + Vector3.UP * LIGHT_HEIGHT
-		light.light_color = _colors[idx[i]]
+		if _assigned[i] >= 0 and _assigned[i] != idx[i]:
+			_pending[i] = idx[i]
+		else:
+			_apply(i, idx[i])
+
+
+## Setzt ein Licht auf seinen neuen Quellpunkt und merkt den Index.
+func _apply(index: int, source_index: int) -> void:
+	_assigned[index] = source_index
+	_pool[index].position = _sources[source_index] + Vector3.UP * LIGHT_HEIGHT
+	_pool[index].light_color = _colors[source_index]
+
+
+## Sortiert die Quellen einmal in die Raster-Eimer.
+func _index_buckets() -> void:
+	_buckets = _bucket_map(_sources)
+
+
+## Indizes der nächsten Quellen im Eimerfenster um den Ursprungspunkt.
+static func _pick(
+	buckets: Dictionary, points: Array[Vector3], origin: Vector3, count: int
+) -> PackedInt32Array:
+	var candidates: Array[int] = []
+	var cell := bucket_of(origin)
+	for dx: int in range(-BUCKET_RANGE, BUCKET_RANGE + 1):
+		for dz: int in range(-BUCKET_RANGE, BUCKET_RANGE + 1):
+			for i: int in buckets.get(Vector2i(cell.x + dx, cell.y + dz), PackedInt32Array()):
+				candidates.append(i)
+	candidates.sort_custom(
+		func(a: int, b: int) -> bool:
+			return points[a].distance_squared_to(origin) < points[b].distance_squared_to(origin)
+	)
+	var result := PackedInt32Array()
+	for k: int in mini(count, candidates.size()):
+		result.append(candidates[k])
+	return result
+
+
+## Rasterzelle des Punkts (Eimerkante BUCKET_SIZE); y ist die Höhe, fließt nicht ein.
+static func bucket_of(point: Vector3) -> Vector2i:
+	return Vector2i(int(floor(point.x / BUCKET_SIZE)), int(floor(point.z / BUCKET_SIZE)))
+
+
+## Sortiert die Punkte einmal in ein Dictionary von Eimer-Indizes.
+static func _bucket_map(points: Array[Vector3]) -> Dictionary:
+	var map := {}
+	for i: int in points.size():
+		var cell := bucket_of(points[i])
+		var bucket: PackedInt32Array = map.get(cell, PackedInt32Array())
+		bucket.append(i)
+		map[cell] = bucket
+	return map
+
+
+## Kameranächste Indizes aus dem Eimerfenster — wie [func nearest],
+## wenn alle Punkte im Fenster liegen. Für Tests.
+static func bucketed(points: Array[Vector3], origin: Vector3, count: int) -> PackedInt32Array:
+	return _pick(_bucket_map(points), points, origin, count)
 
 
 ## Indizes der [count] nächsten Punkte, aufsteigend nach Distanz sortiert.
