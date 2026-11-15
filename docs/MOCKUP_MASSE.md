@@ -69,6 +69,12 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Begründung: Figuren sind die größten Draw-Call-Fresser (1079 von 1562 in der Übersicht). Die Ausblendung betrifft nur Entfernungen über 120 m, dort sind die Figuren nur wenige Pixel groß. Ein Bildvergleich mit und ohne Ausblendung (Overview, fov 48) zeigt 45 von 921.600 geänderten Pixeln, mittleres Helligkeitsdelta 0,004 – das Aussehen der 10.B-Bilder bleibt unverändert.
 - Messwerte ohne VSync (160 Bürger:innen, 60 Autos): Standardpose 16,67 ms/Frame (60,0 fps), 756 Draw Calls; Übersicht (Distanz 380) 16,67 ms/Frame, 384 Draw Calls; Straßenansicht (Distanz 30) 553 Draw Calls. Vorher: 942 / 1562 Draw Calls bei derselben Framezeit.
 
+### Lampen umschalten bei Phasenwechsel (10.D)
+
+- Vorher setzte jeder Phasenwechsel alle Ampellampen neu (`refresh_all`), und blinkende Fußgängerlampen wurden alle 0,05 s komplett neu geschrieben. Das schrieb rund 500 MultiMesh-Werte je Wechsel; über die Messzeit wechselten 420 Phasen. Profil: nur das Stilllegen des Ampel-Schaltens (`off:traffic`) erreichte die 16,67-ms-Grenze; Bürger:innen, Autos, Zonen, Laternen, Schatten und Nachverarbeitung kosteten je einzeln nicht genug.
+- Nachher: [method TrafficLayout.lamp_groups] liefert die Lampen-Indizes je Kreuzung, ein Wechsel setzt nur deren Lampen, und unveränderte Energien werden nicht geschrieben. Der Spiegel `_levels` bleibt über `lamp_level` testbar.
+- Vorher/Nachher im Fenster (160 Bürger:innen, 60 Autos, ohne VSync gemessen): 25,5–26,1 ms/Frame (38–39 fps) → 16,67 ms/Frame (60,0 fps); Draw Calls im Viewport 576–578 → 573; Schattenpass 533–539 → 510; Draw Calls insgesamt (Viewport + Schatten) 1111–1120 → 1085. Mit VSync bedeuten die 16,67 ms die Bildrate, nicht die echte Kostenzeit; ohne VSync bleibt dieselbe Framezeit stehen.
+
 ## Fußgänger:innen (Teilauszug)
 
 - 34 Personen, 1.1–1.7 m/s, Größe × 0.78–1.15, Statur × 0.88–1.22
