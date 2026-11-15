@@ -75,6 +75,10 @@ Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden
 - Nachher: [method TrafficLayout.lamp_groups] liefert die Lampen-Indizes je Kreuzung, ein Wechsel setzt nur deren Lampen, und unveränderte Energien werden nicht geschrieben. Der Spiegel `_levels` bleibt über `lamp_level` testbar.
 - Vorher/Nachher im Fenster (160 Bürger:innen, 60 Autos, ohne VSync gemessen): 25,5–26,1 ms/Frame (38–39 fps) → 16,67 ms/Frame (60,0 fps); Draw Calls im Viewport 576–578 → 573; Schattenpass 533–539 → 510; Draw Calls insgesamt (Viewport + Schatten) 1111–1120 → 1085. Mit VSync bedeuten die 16,67 ms die Bildrate, nicht die echte Kostenzeit; ohne VSync bleibt dieselbe Framezeit stehen.
 
+### Zielkorridor nach den Paketen 11.9–11.11 (Abweichung)
+
+- Die Referenzbilder beschreiben die kleine Rasterstadt von Phase 10; die Pakete 11.9–11.11 („Große Karte“ mit Radius 236, Zonenringe, Vorstadtrand, Horizont) haben die Welt absichtlich verändert. Der Korridor aus Phase 10.B (Helligkeit ±25 %, Glow ±40 %) ist gegen die große Stadt nicht mehr erfüllbar: `lum_report.py` meldet jetzt Übersicht +8,3 % (im Korridor), Straße +31,9 %, Kreuzung +54,5 %, Skyline −10,4 %; Glow −48,9 %, +172,4 %, +163,7 %, −91,4 %. Nachjustieren der Look-Knebel würde die Absicht der Zonenpakete zerstören; die Abweichung bleibt stehen.
+
 ## Fußgänger:innen (Teilauszug)
 
 - 34 Personen, 1.1–1.7 m/s, Größe × 0.78–1.15, Statur × 0.88–1.22
