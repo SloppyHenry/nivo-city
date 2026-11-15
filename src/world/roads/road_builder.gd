@@ -31,13 +31,16 @@ func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 	_build_markings(network)
 
 
-## Durchgehende Asphaltfläche über den gesamten Stadtgrund.
+## Durchgehende Asphaltfläche über den gesamten Stadtgrund; der Sürand
+## bleibt frei, damit das Flussband darunter sichtbar bleibt.
 func _build_asphalt(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
+	var shore: float = WaterPlanner.river_shore(network.half_extent())
 	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * network.half_extent() * 2.0
+	plane.size = Vector2(network.half_extent() * 2.0, network.half_extent() - shore)
 	var inst := MeshInstance3D.new()
 	inst.name = "Asphalt"
 	inst.mesh = plane
+	inst.transform.origin = Vector3(0.0, 0.0, shore + (network.half_extent() - shore) * 0.5)
 	inst.material_override = RoadTextures.asphalt_material(rng)
 	add_child(inst)
 

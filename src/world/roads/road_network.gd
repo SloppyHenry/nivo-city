@@ -59,7 +59,49 @@ static func build(city: CityConfig) -> RoadNetwork:
 	net._build_blocks()
 	net._build_segments()
 	net._build_intersection_marks()
+	net._carve_river()
 	return net
+
+
+## Schnet das Flussband am Südrand aus allen Rechtecklisten aus: nichts
+## südlich der Uferlinie bleibt übrig, sonst würde das Wasser verdeckt.
+func _carve_river() -> void:
+	var shore: float = WaterPlanner.river_shore(config.half_extent)
+	sidewalk_slabs.assign(_above(sidewalk_slabs, shore))
+	building_lots.assign(_above(building_lots, shore))
+	center_lines.assign(_above(center_lines, shore))
+	edge_lines.assign(_above(edge_lines, shore))
+	stop_lines.assign(_above(stop_lines, shore))
+	zebra_stripes.assign(_above(zebra_stripes, shore))
+	_keep_pair(crosswalks, crosswalk_axes, shore)
+
+
+## Rechtecke, die nördlich der Uferlinie [shore] bleiben; südliche fliegen raus.
+func _above(rects: Array[Rect2], shore: float) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	for r: Rect2 in rects:
+		if r.position.y >= shore:
+			kept.append(r)
+		elif r.end.y > shore:
+			kept.append(Rect2(Vector2(r.position.x, shore), Vector2(r.size.x, r.end.y - shore)))
+	return kept
+
+
+## Behält von zwei gleichen Listen nur die Rechtecke nördlich der Uferlinie;
+## die zweite Liste bleibt in derselben Reihenfolgeindex-Ordnung.
+func _keep_pair(rects: Array[Rect2], axes: Array[int], shore: float) -> void:
+	var kept: Array[Rect2] = []
+	var lines: Array[int] = []
+	for i: int in rects.size():
+		var r: Rect2 = rects[i]
+		if r.position.y >= shore:
+			kept.append(r)
+			lines.append(axes[i])
+		elif r.end.y > shore:
+			kept.append(Rect2(Vector2(r.position.x, shore), Vector2(r.size.x, r.end.y - shore)))
+			lines.append(axes[i])
+	rects.assign(kept)
+	axes.assign(lines)
 
 
 ## Rect2 mit Mittelpunkt und Größe (in der xz-Ebene).

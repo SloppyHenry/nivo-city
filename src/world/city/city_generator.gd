@@ -45,6 +45,7 @@ func generate() -> void:
 	roads.name = "Roads"
 	add_child(roads)
 	roads.build(network, _rng)
+	WaterProps.build_river(self, config, network.road_lines_x)
 	buildings = BuildingPlanner.plan(network.building_lots, _rng, zone_map)
 	var factory := BuildingFactory.new()
 	factory.name = "Buildings"
@@ -114,6 +115,7 @@ func _build_zones(budget: LightBudget) -> void:
 		add_child(chunk)
 	SuburbProps.build(chunks, zone_map, _rng)
 	IndustryProps.build(chunks, zone_map, _rng)
+	WaterProps.build(chunks, zone_map, _rng)
 	RuralProps.build(chunks, zone_map, _rng, budget)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"

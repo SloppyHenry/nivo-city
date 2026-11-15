@@ -131,6 +131,16 @@ static func box_on_rect(rect: Rect2, y: float, height: float) -> AABB:
 	)
 
 
+## Rechteck, das nördlich der Uferlinie [shore] bleibt; südliche Kante wird
+## abgeschnitten. Bleibt ein flaches Rechteck übrig, wenn es ganz südlich liegt.
+static func rect_north(rect: Rect2, shore: float) -> Rect2:
+	if rect.position.y >= shore:
+		return rect
+	if rect.end.y <= shore:
+		return Rect2(Vector2(rect.position.x, shore), Vector2(rect.size.x, 0.0))
+	return Rect2(Vector2(rect.position.x, shore), Vector2(rect.size.x, rect.end.y - shore))
+
+
 ## Zentrierter Kasten um einen Punkt in Weltkoordinaten.
 static func box_centered(center: Vector3, size: Vector3) -> AABB:
 	return AABB(center - size * HALF, size)

@@ -93,9 +93,15 @@ static func _fill(
 	chunk: ZoneChunk, map: ZoneMap, rng: RandomNumberGenerator, budget: LightBudget
 ) -> void:
 	var sink := Sink.new()
-	sink.ground.append(PropInstancer.box_on_rect(chunk.rect, 0.0, GRASS_HEIGHT), NeonPalette.GRASS)
+	var shore := WaterPlanner.river_shore(map.config.half_extent)
+	var ground := PropInstancer.rect_north(chunk.rect, shore)
+	if ground.size.y > 0.0:
+		sink.ground.append(PropInstancer.box_on_rect(ground, 0.0, GRASS_HEIGHT), NeonPalette.GRASS)
 	for index: int in chunk.cell_indices:
-		for spec: RuralPlanner.Spec in RuralPlanner.plan(map.cell_rect(index), rng):
+		var cell := PropInstancer.rect_north(map.cell_rect(index), shore)
+		if cell.size.y <= 0.0:
+			continue
+		for spec: RuralPlanner.Spec in RuralPlanner.plan(cell, rng):
 			_add_spec(spec, rng, sink)
 	chunk.add_child(PropInstancer.box_batch("RuralGround", sink.ground, _ground_material()))
 	chunk.add_child(PropInstancer.box_batch("RuralBodies", sink.bodies, _body_material()))
