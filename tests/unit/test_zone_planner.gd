@@ -41,13 +41,15 @@ func test_center_is_downtown() -> void:
 func test_ring_between_core_and_edge_is_suburb() -> void:
 	var map := _plan(LARGE_GRID, LARGE_HALF, SEED_C)
 	assert_eq(
-		map.zone_at(Vector2(70.0, 70.0)), ZoneMap.Zone.SUBURB, "Der Ring um den Kern ist Vorstadt."
+		map.zone_at(Vector2(300.0, 300.0)),
+		ZoneMap.Zone.SUBURB,
+		"Der Ring um den Kern ist Vorstadt."
 	)
 
 
 func test_far_corner_is_not_a_settlement_zone() -> void:
 	var map := _plan(LARGE_GRID, LARGE_HALF, SEED_C)
-	var zone := map.zone_at(Vector2(380.0, 380.0))
+	var zone := map.zone_at(Vector2(420.0, 420.0))
 	assert_true(
 		zone != ZoneMap.Zone.DOWNTOWN and zone != ZoneMap.Zone.SUBURB,
 		"Der Rand ist Land, Industrie, Park oder Wasser."

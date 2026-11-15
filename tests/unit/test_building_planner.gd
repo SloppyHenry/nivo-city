@@ -112,7 +112,7 @@ func test_roof_units_only_near() -> void:
 
 ## Mit Zonenkarte werden nur Grundstücke der Innenstadt bebaut.
 func test_zone_map_limits_buildings_to_downtown() -> void:
-	var cfg := CityConfig.new()
+	var cfg := _big_cfg()
 	var map := ZonePlanner.plan(cfg, _rng(SEED_A))
 	var lots: Array[Rect2] = RoadNetwork.build(cfg).building_lots
 	var rng := RandomNumberGenerator.new()
@@ -126,7 +126,7 @@ func test_zone_map_limits_buildings_to_downtown() -> void:
 
 ## Mit Zonenkarte bleibt die Zahl der Gebäude kleiner als ohne.
 func test_zone_map_fewer_buildings_than_without() -> void:
-	var cfg := CityConfig.new()
+	var cfg := _big_cfg()
 	var map := ZonePlanner.plan(cfg, _rng(SEED_A))
 	var lots: Array[Rect2] = RoadNetwork.build(cfg).building_lots
 	var rng := RandomNumberGenerator.new()
@@ -149,3 +149,11 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	return rng
+
+
+## Test-Karte wie im Spiel: großes Raster mit Rand für andre Zonen.
+func _big_cfg() -> CityConfig:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	return cfg

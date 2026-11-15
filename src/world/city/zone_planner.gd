@@ -4,9 +4,12 @@ extends RefCounted
 ##
 ## Rein und deterministisch: gleicher Seed ergibt dieselbe Karte.
 ## Rueckgabe als [ZoneMap] ueber alle Blockfacher.
+##
+## Der Kern ist das ursprungliche Türmfeld der alten Karte (Radius 236 m);
+## die Stadtteile bekommen den zusaetzlichen Ring zwischen Kern und Rand.
 
-const DOWNTOWN_RADIUS := 46.0
-const SUBURB_RADIUS := 100.0
+const DOWNTOWN_RADIUS := 236.0
+const SUBURB_RADIUS := 380.0
 const INDUSTRY_RADIUS := 90.0
 const WATER_RADIUS := 110.0
 const PARK_CHANCE := 0.10
