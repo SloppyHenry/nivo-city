@@ -12,7 +12,7 @@
 | UI-Sounds (Phase 1 optional) | **Kenney „UI Audio“**, CC0, https://kenney.nl/assets/ui-audio | Public Domain |
 | Atmo / Musik (später) | **Kenney „Sci-fi Sounds“** (CC0) bzw. eigene Synthwave-Loops | Public Domain |
 
-**Keine** Low-Poly-Packs (Kenney City Kit, KayKit & Co.): Stilmix. **Erlaubt seit 2026-11-15:** CC0-**Voxel**-Modelle (MagicaVoxel `.vox`), die über `VoxReader` in `VoxelModel` geladen und auf `NeonPalette` umgefärbt werden. Quellen und Aufträge: `docs/pakete/brief_assets_3d.md`.
+**Keine** fertigen 3D-Modelle von außen (auch keine Voxel-Packs, Entscheidung 2026-11-15). Neue 3D-Elemente entwerfen wir selbst (prozedural oder eigene `.vox`). Die Recherche zu CC0-Voxel-Packs liegt nur als Archiv in `docs/pakete/brief_assets_3d.md`.
 
 ## Beschaffung
 
