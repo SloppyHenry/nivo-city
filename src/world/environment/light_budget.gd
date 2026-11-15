@@ -35,6 +35,14 @@ func setup(sources: Array[Vector3], colors: Array[Color]) -> void:
 	_refresh()
 
 
+## Zusatzliche Quellen (Hof- und Windrad-Laternen); der Pool wird neu gebaut.
+func add_sources(sources: Array[Vector3], colors: Array[Color]) -> void:
+	_sources.append_array(sources)
+	_colors.append_array(colors)
+	_rebuild_pool()
+	_refresh()
+
+
 ## Auf Änderungen der Einstellungen reagieren.
 func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)

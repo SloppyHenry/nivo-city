@@ -43,6 +43,9 @@ const POLE_ROUGHNESS: float = 0.8
 ## Leere Farbliste für Bauteile ohne Instanzfarben.
 const EMPTY_COLORS: Array[Color] = []
 
+## Das Lichtbudget der Laternen; die Zonen-Requisite melden ihre eigenen Quellen.
+var budget: LightBudget = null
+
 
 ## Alte Kinder fliegen raus, danach entstehen Mast, Köpfe, Bodenfleck
 ## und das [LightBudget] als neue Kinder.
@@ -53,7 +56,7 @@ func build(network: RoadNetwork) -> void:
 	add_child(_build_poles(layout))
 	add_child(_build_heads(layout))
 	add_child(_build_ground(layout))
-	var budget := LightBudget.new()
+	budget = LightBudget.new()
 	budget.name = "LightBudget"
 	add_child(budget)
 	budget.setup(layout.positions, layout.colors)

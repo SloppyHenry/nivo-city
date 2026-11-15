@@ -58,7 +58,7 @@ func generate() -> void:
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
-	_build_zones()
+	_build_zones(lamps.budget)
 	_build_traffic(network)
 	_build_citizens(network)
 	_build_vehicles(network)
@@ -104,15 +104,17 @@ func _build_vehicles(net: RoadNetwork) -> void:
 	vehicles = traffic_node
 
 
-## Zonen-Chunks als Kinder des Generators; die Vorstadt wird bebaut, der
-## Streamer blendet ferne Chunks aus. Weitere Zonen folgen in späten Paketen.
-func _build_zones() -> void:
+## Zonen-Chunks als Kinder des Generators; Vorstadt, Industrie und Land werden
+## bebaut, der Streamer blendet ferne Chunks aus. Laternenquellen melden sie an
+## das Lichtbudget.
+func _build_zones(budget: LightBudget) -> void:
 	chunks = ZoneChunk.build_groups(zone_map, CELLS_PER_CHUNK)
 	for chunk: ZoneChunk in chunks:
 		chunk.name = "Zone_%d_%d" % [int(chunk.zone), chunk.cell_index]
 		add_child(chunk)
 	SuburbProps.build(chunks, zone_map, _rng)
 	IndustryProps.build(chunks, zone_map, _rng)
+	RuralProps.build(chunks, zone_map, _rng, budget)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"
 	add_child(streamer)
