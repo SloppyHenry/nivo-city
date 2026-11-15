@@ -11,6 +11,8 @@ const TEST_DIR := Vector3(1, 0, 0)
 const TEST_SIZE := Vector3(2, 3, 4)
 ## Kreuzung des ersten Tests.
 const FIRST_INTERSECTION: int = 0
+## Schritt größer als TrafficLights.NEAR_REFRESH, in Sekunden.
+const NEAR_TICK: float = 0.6
 
 var _controller: TrafficLightController
 var _lights: TrafficLights
@@ -86,3 +88,65 @@ func test_phase_change_updates() -> void:
 	var green_index: int = k * TrafficLights.LAMPS_PER_VEHICLE + 2
 	assert_almost_eq(_lights.lamp_level(yellow_index), ON_ENERGY, 0.0001, "Gelb an")
 	assert_almost_eq(_lights.lamp_level(green_index), OFF_ENERGY, 0.0001, "Grün aus")
+
+
+## Fahrzeugampel weit außerhalb der Karte, für die Nahliste und die Tests.
+const FAR_LAMP := Vector3(0, 0, 900.0)
+
+
+## Handgemachtes Layout: zwei Kreuzungen, die zweite weit von Vector3.ZERO.
+func _fake_layout() -> TrafficLayout:
+	var layout := TrafficLayout.new()
+	layout.vehicle_positions = [Vector3.ZERO, FAR_LAMP]
+	layout.vehicle_intersections = [0, 1]
+	return layout
+
+
+## Die Nahliste enthält nur Kreuzungen näher als [constant TrafficLights.NEAR_DISTANCE].
+func test_near_intersections_only_near() -> void:
+	var near := _fake_layout().near_intersections(Vector3.ZERO, TrafficLights.NEAR_DISTANCE)
+	assert_true(near.has(0), "Kreuzung 0 ist nah")
+	assert_true(not near.has(1), "Kreuzung 1 ist fern")
+	assert_eq(near.size(), 1, "Nur Kreuzung 0 in der Liste")
+
+
+## Ohne Kamera bleibt die Nahliste unverändert, auch beim Nachziehen.
+func test_process_without_camera() -> void:
+	_lights._near[7] = true
+	_lights._process(NEAR_TICK)
+	assert_true(_lights._near.has(7), "Kreuzung 7 bleibt in der Liste")
+
+
+## Die Fahrzeugampeln der letzten Kreuzung liegen weit außerhalb; ihr
+## Phasenwechsel bleibt ungezeichnet, nahe Kreuzungen schalten weiter um.
+func test_far_intersection_not_updated() -> void:
+	var layout := _controller.layout
+	var far_id := layout.intersection_count - 1
+	var far_k := -1
+	for k: int in layout.vehicle_count():
+		if layout.vehicle_intersections[k] == far_id:
+			layout.vehicle_positions[k] = FAR_LAMP
+			if far_k < 0:
+				far_k = k
+	var lights := TrafficLights.new()
+	lights.build(_controller)
+	lights._near = layout.near_intersections(Vector3.ZERO, TrafficLights.NEAR_DISTANCE)
+	assert_true(not lights._near.has(far_id), "Ferne Kreuzung fehlt in der Nahliste")
+	var far_red := far_k * TrafficLights.LAMPS_PER_VEHICLE
+	var before := lights.lamp_level(far_red)
+	var before_signal := _controller.get_vehicle_signal(far_k)
+	_controller.tick(YELLOW_TICK)
+	assert_eq(lights.lamp_level(far_red), before, "Lampen der fernen Kreuzung bleiben stehen")
+	assert_true(
+		_controller.get_vehicle_signal(far_k) != before_signal,
+		"Der Controller rechnet die ferne Kreuzung weiter"
+	)
+	var k := _first_ns(layout)
+	assert_true(k >= 0, "Es gibt eine NS-Achsel an Kreuzung 0")
+	assert_almost_eq(
+		lights.lamp_level(k * TrafficLights.LAMPS_PER_VEHICLE + 1),
+		ON_ENERGY,
+		0.0001,
+		"Nahe Kreuzung schaltet auf Gelb"
+	)
+	lights.free()
