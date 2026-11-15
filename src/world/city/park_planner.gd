@@ -51,7 +51,7 @@ static func plan(rect: Rect2, rng: RandomNumberGenerator) -> Array[Spec]:
 	specs.append(_spec(Kind.POND, pond))
 	specs.append(path)
 	specs.append_array(_trees(rect, pond, path.rect, rng))
-	specs.append_array(_side_parts(path, rng))
+	specs.append_array(_side_parts(path, pond, rng))
 	return specs
 
 
@@ -111,8 +111,8 @@ static func _trees(
 	return specs
 
 
-## Baen und Laternen beidseits des Weges, im festen Abstand.
-static func _side_parts(path: Spec, rng: RandomNumberGenerator) -> Array[Spec]:
+## Baen und Laternen beidseits des Weges, im festen Abstand; Teich ist Bauverbot.
+static func _side_parts(path: Spec, pond: Rect2, rng: RandomNumberGenerator) -> Array[Spec]:
 	var specs: Array[Spec] = []
 	var horizontal := path.axis == int(RoadNetwork.Axis.EW)
 	for north: bool in [true, false]:
@@ -120,7 +120,9 @@ static func _side_parts(path: Spec, rng: RandomNumberGenerator) -> Array[Spec]:
 		var finish := path.rect.end.x if horizontal else path.rect.end.y
 		var along := start + BENCH_STEP * HALF
 		while along < finish - BENCH_STEP * HALF:
-			specs.append(_side_item(path.rect, along, north, horizontal, rng))
+			var spec := _side_item(path.rect, along, north, horizontal, rng)
+			if not pond.grow(TREE_MARGIN).has_point(spec.center):
+				specs.append(spec)
 			along += BENCH_STEP
 	return specs
 

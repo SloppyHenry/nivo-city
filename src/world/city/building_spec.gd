@@ -8,8 +8,8 @@ extends RefCounted
 ## des Sockels. [method top_rect] und [method top_height] beschreiben die
 ## oberste Fläche (Sockel oder zurückgesetztes Dachgeschoss).
 
-## Dachformen: flach oder Sattdach mit First.
-enum Roof { FLAT, GABLE }
+## Dachformen: flach, Sattdach mit First oder Schraedach (Gambrel).
+enum Roof { FLAT, GABLE, GAMBREL }
 
 ## Grundfläche inklusive Sockel.
 var footprint: Rect2 = Rect2()
@@ -51,6 +51,16 @@ var roof_form: int = Roof.FLAT
 var roof_ridge_x: bool = false
 ## Höhe des Firstes über der Körperoberkante (nur bei Sattdach).
 var roof_depth: float = 0.0
+## Fluegel eines L-formigen Gebaeudes (leeres Rect: kein Fluegel).
+var wing: Rect2 = Rect2()
+## Turmspitze auf dem Dach; die Spitze blinkt wie eine Antenne.
+var has_spire := false
+## Hoehe der Turmspitze ueber der obersten Flaeche.
+var spire_height := 0.0
+## Baustelle mit Kran: kein Gebaeude, nur Kran und Bauflach.
+var crane := false
+## Tankstelle: flaches Dach mit Neonrand, Stuetzen und Tankinseln.
+var gas := false
 
 
 ## Fläche, auf der das Dach liegt (Rücksprung, sonst Grundfläche).

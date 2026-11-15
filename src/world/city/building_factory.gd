@@ -36,6 +36,10 @@ const NEON_STATIC_ON: float = 0.0
 const HALF: float = 0.5
 ## Vier Leisten je Neonkante.
 const NEON_BAR_COUNT: int = 4
+## Anteil der Körnerhöhe am L-fluegel.
+const WING_HEIGHT: float = 0.75
+## Grundmaß der Turmspitze in x und z.
+const SPIRE_SIZE := Vector2(0.5, 0.5)
 
 
 ## Alte Kinder fliegen raus, danach entstehen Fassaden, Dachrequisiten,
@@ -47,8 +51,22 @@ func build(specs: Array[BuildingSpec]) -> void:
 	add_child(_build_props(specs))
 	add_child(_build_roofs(specs))
 	add_child(_build_masts(specs))
+	add_child(_build_spires(specs))
 	add_child(_build_beacons(specs))
 	add_child(_build_neon(specs))
+
+
+## Turmspitzen aller Specs: ein schlanker Kasten je Spitze, mittig auf der
+## obersten Fläche, Unterkante = Dachoberkante.
+func _build_spires(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+	var boxes: Array[AABB] = []
+	for spec: BuildingSpec in specs:
+		if spec.has_spire:
+			var c: Vector2 = spec.top_rect().get_center()
+			var y: float = spec.top_height()
+			var base := Vector3(c.x - SPIRE_SIZE.x * HALF, y, c.y - SPIRE_SIZE.y * HALF)
+			boxes.append(AABB(base, Vector3(SPIRE_SIZE.x, spec.spire_height, SPIRE_SIZE.y)))
+	return _multimesh("Spires", boxes, [], [], _prop_material())
 
 
 ## Sattdächer aller Specs: ein Knoten mit zwei Batches je First-Richtung.
@@ -102,12 +120,22 @@ func _build_facades(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
 	for spec: BuildingSpec in specs:
+		if spec.crane:
+			continue
 		_boxes_with_custom(
 			_box_on_rect(spec.footprint, 0.0, spec.height), spec, boxes, colors, customs
 		)
 		if spec.has_setback:
 			_boxes_with_custom(
 				_box_on_rect(spec.setback, spec.height, spec.setback_height),
+				spec,
+				boxes,
+				colors,
+				customs
+			)
+		if spec.wing.size.x > 0.0:
+			_boxes_with_custom(
+				_box_on_rect(spec.wing, 0.0, spec.height * WING_HEIGHT),
 				spec,
 				boxes,
 				colors,
@@ -176,29 +204,33 @@ func _mast_box(spec: BuildingSpec) -> AABB:
 	return AABB(Vector3(c.x - MAST_SIZE.x * HALF, y, c.y - MAST_SIZE.z * HALF), MAST_SIZE)
 
 
-## Blinklicht auf dem Mastende: eine Instanz je Antenne.
+## Blinklicht auf Kran, Spitze oder Antennenmast: eine Instanz je Leuchtkote.
 func _build_beacons(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
 	for spec: BuildingSpec in specs:
-		if spec.has_antenna:
-			boxes.append(_beacon_box(spec))
-			colors.append(NeonPalette.SIGNAL_RED)
-			customs.append(_beacon_custom(spec))
+		if not spec.crane and not spec.has_spire and not spec.has_antenna:
+			continue
+		var center := spec.footprint.get_center() if spec.crane else spec.top_rect().get_center()
+		var top := _beacon_top(spec)
+		var half := BEACON_SIZE * HALF
+		var base := Vector3(center.x - half, top - half, center.y - half)
+		boxes.append(AABB(base, Vector3(BEACON_SIZE, BEACON_SIZE, BEACON_SIZE)))
+		colors.append(NeonPalette.SIGNAL_RED)
+		customs.append(_beacon_custom(spec))
 	return _multimesh(
 		"Beacons", boxes, colors, customs, _glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON)
 	)
 
 
-## Blinklicht-Würfel auf der Mastspitze.
-func _beacon_box(spec: BuildingSpec) -> AABB:
-	var c: Vector2 = spec.top_rect().get_center()
-	var top: float = spec.top_height() + MAST_SIZE.y
-	var half: float = BEACON_SIZE * HALF
-	return AABB(
-		Vector3(c.x - half, top - half, c.y - half), Vector3(BEACON_SIZE, BEACON_SIZE, BEACON_SIZE)
-	)
+## Oberkante des Blinklichts: Kran masttop, Turm spitzenende oder Antennenmast.
+func _beacon_top(spec: BuildingSpec) -> float:
+	if spec.crane:
+		return spec.height
+	if spec.has_spire:
+		return spec.top_height() + spec.spire_height
+	return spec.top_height() + MAST_SIZE.y
 
 
 ## Nur r (Phasenversatz) ist als Datenvektor gemeint, keine Farbe.

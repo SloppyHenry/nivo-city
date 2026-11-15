@@ -103,11 +103,34 @@ static func _fill_lot(lot: Rect2, rng: RandomNumberGenerator, result: Array[Buil
 		while lot.end.y - z >= MIN_SIZE:
 			var d: float = minf(rng.randf_range(size_range.x, size_range.y), lot.end.y - z)
 			var rect := Rect2(Vector2(x, z), Vector2(w, d))
-			var spec: BuildingSpec = _make_building(rect, rng)
-			if spec.near or rng.randf() < FAR_FILL:
-				result.append(spec)
+			_fill_spot(rect, rng, result)
 			z += d + rng.randf_range(GAP.x, GAP.y)
 		x += w + rng.randf_range(GAP.x, GAP.y)
+
+
+## Füllt einen Bauplatz: Gebäude, Brachfläche, Kran oder Tankstelle.
+static func _fill_spot(
+	rect: Rect2, rng: RandomNumberGenerator, result: Array[BuildingSpec]
+) -> void:
+	var roll := rng.randf()
+	if roll < BuildingVariation.VACANT_CHANCE:
+		return
+	if roll < BuildingVariation.VACANT_CHANCE + BuildingVariation.CRANE_CHANCE:
+		result.append(BuildingVariation.crane_site(rect, rng))
+		return
+	if (
+		roll
+		< (
+			BuildingVariation.VACANT_CHANCE
+			+ BuildingVariation.CRANE_CHANCE
+			+ BuildingVariation.GAS_CHANCE
+		)
+	):
+		result.append(BuildingVariation.gas_station(rect, rng))
+		return
+	var spec := _make_building(rect, rng)
+	if spec.near or rng.randf() < FAR_FILL:
+		result.append(spec)
 
 
 ## Kerngebiet, wenn der Punkt innerhalb des Radius' liegt (quadratisch).
@@ -128,6 +151,9 @@ static func _make_building(rect: Rect2, rng: RandomNumberGenerator) -> BuildingS
 	spec.full_lit = rng.randf() < FULL_LIT_CHANCE
 	_maybe_setback(spec, rng)
 	_pick_roof(spec, rng)
+	BuildingVariation.pick_roof_form(spec, rng)
+	BuildingVariation.maybe_wing(spec, rng)
+	BuildingVariation.maybe_spire(spec, rng)
 	return spec
 
 

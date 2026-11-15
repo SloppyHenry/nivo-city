@@ -16,6 +16,10 @@ const RIDGE_YAW_X: float = PI / 2.0
 const ROOF_ROUGHNESS: float = 0.9
 ## Halbierung einer Maßzahl.
 const HALF: float = 0.5
+## Anteil der unteren Platte an der Schraedhoehe.
+const LOWER_SHARE := 0.55
+## Breitenanteil der oberen Schraedplatte.
+const GAMBREL_SCALE := 0.7
 
 
 ## Ein Knoten mit je einer Batch für First in x und First in z.
@@ -24,7 +28,28 @@ static func build(specs: Array[BuildingSpec]) -> Node3D:
 	roofs.name = "Roofs"
 	roofs.add_child(_batch(specs, true))
 	roofs.add_child(_batch(specs, false))
+	roofs.add_child(_gambrel_batch(specs))
 	return roofs
+
+
+## Schraedern aus zwei gestuften Kasten (untere und obere Platte).
+static func _gambrel_batch(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+	var data := PropInstancer.BoxData.new()
+	for spec: BuildingSpec in specs:
+		if spec.roof_form != int(BuildingSpec.Roof.GAMBREL):
+			continue
+		var foot := spec.footprint.grow(ROOF_MARGIN)
+		var lower := PropInstancer.box_on_rect(foot, spec.height, spec.roof_depth * LOWER_SHARE)
+		data.append(lower, NeonPalette.ROOF_PROP)
+		var top := foot.size * GAMBREL_SCALE
+		var corner := foot.get_center() - top * HALF
+		var upper := PropInstancer.box_on_rect(
+			Rect2(corner, top),
+			spec.height + spec.roof_depth * LOWER_SHARE,
+			spec.roof_depth * (1.0 - LOWER_SHARE)
+		)
+		data.append(upper, NeonPalette.ROOF_PROP)
+	return PropInstancer.box_batch("RoofGambrels", data, _material())
 
 
 ## Prisma-Instanzen aller Sattdächer mit gegebenem First.

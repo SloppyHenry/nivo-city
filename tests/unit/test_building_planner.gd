@@ -61,9 +61,12 @@ func test_buildings_stay_inside_lots() -> void:
 		assert_true(inside, "Gebäude liegt außerhalb aller Grundstücke.")
 
 
-## Die Höhen halten die vorgegebenen Bänder ein.
+## Die Höhen halten die vorgegebenen Bänder ein; Kran und Tankstelle sind
+## Sonderflchen mit eigenen Hhen.
 func test_heights_in_range() -> void:
 	for spec: BuildingSpec in _plan(SEED_PLAN):
+		if spec.crane or spec.gas:
+			continue
 		if spec.near:
 			assert_true(
 				spec.height >= NEAR_MIN and spec.height <= NEAR_MAX,
@@ -97,10 +100,11 @@ func test_city_has_enough_buildings() -> void:
 	assert_true(count > MIN_BUILDINGS, "Zu wenige Gebäude: %d" % count)
 
 
-## Dachrequisiten gibt es ausschließlich im Kern.
+## Dachrequisiten gibt es ausschlieslich im Kern; Kran und Tankstelle im
+## Umland bringen ihre eigenen Bauteile mit.
 func test_roof_units_only_near() -> void:
 	for spec: BuildingSpec in _plan(SEED_PLAN):
-		if spec.near:
+		if spec.near or spec.crane or spec.gas:
 			continue
 		assert_true(spec.roof_units.is_empty(), "Dachbauteile im Umland.")
 		assert_true(spec.tanks.is_empty(), "Wassertank im Umland.")
