@@ -17,7 +17,7 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(vertex_position, 1.0)).xyz;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {

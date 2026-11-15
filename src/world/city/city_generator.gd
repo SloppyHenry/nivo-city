@@ -116,6 +116,7 @@ func _build_zones(budget: LightBudget) -> void:
 	SuburbProps.build(chunks, zone_map, _rng)
 	IndustryProps.build(chunks, zone_map, _rng)
 	WaterProps.build(chunks, zone_map, _rng)
+	ParkProps.build(chunks, zone_map, _rng)
 	RuralProps.build(chunks, zone_map, _rng, budget)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"
