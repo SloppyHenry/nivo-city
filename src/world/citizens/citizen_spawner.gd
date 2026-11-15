@@ -1,6 +1,9 @@
 class_name CitizenSpawner
 extends Node3D
 ## Erzeugt die Bürger:innen einer Stadt.
+##
+## Die Startknoten kommen aus dem Gehweg-Graphen; der Netz-Filter lässt Gehwege
+## nur in Siedlungsgebiete entstehen, darum startet niemand auf dem Land.
 
 
 ## Bürgeranzahl je Stadtgröße und Dichte (0..1).

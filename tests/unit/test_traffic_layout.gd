@@ -73,6 +73,32 @@ func test_ped_lights_face_across() -> void:
 			assert_eq(signf(facing.z), -signf(pos.z - c.z), "EW: zur Mittellinie")
 
 
+## Auf der Zone-Karte: Fußgängerampeln nur in Siedlungsgebieten; Fahrzeug-
+## ampeln bleiben über alles. Die Fußgängerzahl folgt den markierten Kreuzungen.
+func test_ped_lights_only_in_settlement() -> void:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
+	var layout := TrafficLayout.build(net)
+	var marked := 0
+	for i: int in net.intersections.size():
+		if net.has_pedestrian_crossings(i):
+			marked += 1
+	assert_true(marked > 0, "Es gibt Siedlungs-Kreuzungen.")
+	assert_true(marked < net.intersections.size(), "Es gibt Landkreuzungen.")
+	assert_eq(layout.ped_count(), marked * PER_PED, "Fußgängerampeln nur markiert.")
+	assert_eq(
+		layout.vehicle_count(), net.intersections.size() * PER_VEHICLE, "Fahrzeugampeln überall."
+	)
+	for k: int in layout.ped_positions.size():
+		var i: int = layout.ped_intersections[k]
+		assert_true(net.has_pedestrian_crossings(i), "Fußgängerampel an Landkreuzung.")
+		assert_true(net.settlement_at(net.intersections[i]), "Fußgängerampel auf dem Land.")
+
+
 ## Die Fußgängerampeln stehen seitlich der Fahrbahn an den Überwegen.
 func test_ped_lights_beside_road() -> void:
 	var layout: TrafficLayout = _layout()

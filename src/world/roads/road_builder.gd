@@ -2,7 +2,9 @@ class_name RoadBuilder
 extends Node3D
 ## Baut aus einem [RoadNetwork] die sichtbare Straße: Asphalt, erhöhte
 ## Gehwegplatten mit Fliesen, Bordsteine und Fahrbahnmarkierungen.
-## Wiederholte Platten und Markierungen laufen als MultiMesh.
+## Wiederholte Platten und Markierungen laufen als MultiMesh. Gehweg und
+## Bordstein entstehen nur dort, wo das Netz Gehwegplatten liefert; die
+## Mittellinien werden wie geliefert gezeichnet (gestrichelt auf dem Land).
 
 const CURB_WIDTH: float = 0.18
 ## Der Bordstein ragt diese Menge über den Gehweg hinaus.

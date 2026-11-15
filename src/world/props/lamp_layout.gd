@@ -5,6 +5,7 @@ extends RefCounted
 ## Die Laternen laufen in einem Raster von [constant CityConfig.lamp_spacing]
 ## entlang jeder Straßenmittellinie, beidseits der Fahrbahn. An Kreuzungen
 ## wird ausgespart, damit die Masten nicht in die Kreuzungsfläche ragen.
+## Nur Siedlungsgebiete bekommen Laternen; Landstraßen bleiben dunkel.
 ## Es entstehen keine Nodes, deshalb ist das Ergebnis frei testbar.
 
 ## Abstand des Mastes von der Fahrbahnmitte (Gehwegmitte).
@@ -15,6 +16,8 @@ const INTERSECTION_CLEARANCE: float = 13.0
 const EDGE_MARGIN: float = 4.0
 ## Zwei Seiten je Straße: links und rechts der Mittellinie.
 const SIDES: Array[float] = [-1.0, 1.0]
+## Halfen der Blockfach-Kante: der Mast steht im angrenzenden Fach.
+const HALF: float = 0.5
 
 ## Fußpunkte der Masten, y = 0.
 var positions: Array[Vector3] = []
@@ -42,13 +45,24 @@ func _add_line(network: RoadNetwork, along_z: bool, line: float) -> void:
 	while t <= limit:
 		if not _near_intersection(network, along_z, line, t):
 			for side: float in SIDES:
-				var point := Vector3.ZERO
-				if along_z:
-					point = Vector3(line + side * SIDE_OFFSET, 0.0, t)
-				else:
-					point = Vector3(t, 0.0, line + side * SIDE_OFFSET)
-				_append(point)
+				if _lamp_allowed(network, along_z, line, t, side):
+					_append(_lamp_point(line, t, side, along_z))
 		t += network.config.lamp_spacing
+
+
+## Laterne auf einer Strasse: quer [line], längs [t]; [side] = Straßenseite.
+func _lamp_point(line: float, t: float, side: float, along_z: bool) -> Vector3:
+	if along_z:
+		return Vector3(line + side * SIDE_OFFSET, 0.0, t)
+	return Vector3(t, 0.0, line + side * SIDE_OFFSET)
+
+
+## true, wenn bei [t] auf der Seite [side] eine Laterne stehen darf: nur im
+## Siedlungsgebiet des Blockfach, das den Mast aufnimmt.
+func _lamp_allowed(network: RoadNetwork, along_z: bool, line: float, t: float, side: float) -> bool:
+	var across: float = line + side * network.config.block_spacing * HALF
+	var cell: Vector2 = Vector2(across, t) if along_z else Vector2(t, across)
+	return network.settlement_at(cell)
 
 
 ## Steht [t] längs der Straße in [line] in der Nähe einer Kreuzung?

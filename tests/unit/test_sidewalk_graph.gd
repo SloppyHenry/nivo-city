@@ -144,5 +144,43 @@ func test_connected() -> void:
 				queue.append(n)
 	assert_true(visited > int(graph.nodes.size() / VISIT_FACTOR), "erreichte Knoten: %d." % visited)
 
+
+## Netz und Graph auf der großen Karte mit Zonenkarte.
+## Rückgabe: [Straßennetz, Gehweg-Graph].
+func _zoned_pair() -> Array:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
+	return [net, SidewalkGraph.build(net)]
+
+
+## Auf der Zone-Karte gibt es Knoten nur auf den Gehwegen der Siedlungsgebiete.
+func test_nodes_only_in_settlement() -> void:
+	var pair := _zoned_pair()
+	var net := pair[0] as RoadNetwork
+	var graph := pair[1] as SidewalkGraph
+	assert_true(net.sidewalk_slabs.size() < net.building_lots.size(), "Die Karte hat Land.")
+	assert_eq(graph.nodes.size(), 4 * net.sidewalk_slabs.size(), "Vier Knoten je Platte.")
+	for node: Vector2 in graph.nodes:
+		assert_true(net.settlement_at(node), "Knoten auf dem Land.")
+
+
+## Auf dem Land gibt es keine Überweg-Kanten: dort fehlt der Gehweg.
+func test_no_crossings_on_country_roads() -> void:
+	var pair := _zoned_pair()
+	var net := pair[0] as RoadNetwork
+	var graph := pair[1] as SidewalkGraph
+	var edges := _crossing_edges(graph)
+	assert_true(edges.size() > 0, "mindestens eine Überweg-Kante.")
+	for edge: Dictionary in edges:
+		var a := edge["a"] as int
+		var b := edge["b"] as int
+		assert_true(net.settlement_at(graph.nodes[a]), "Knoten a auf dem Land.")
+		assert_true(net.settlement_at(graph.nodes[b]), "Knoten b auf dem Land.")
+		assert_true(graph.edge_length(a, b) <= MAX_CROSSING_EDGE, "Kante zu lang.")
+
 ## Zusammenfassung: Der Gehweg-Graph bildet die Überweg-Geometrie korrekt
 ## ab und verbindet die Gehweg-Knoten der inneren Platten.

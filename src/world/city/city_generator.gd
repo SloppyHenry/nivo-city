@@ -40,7 +40,7 @@ func generate() -> void:
 		return
 	_rng.seed = config.seed
 	zone_map = ZonePlanner.plan(config, _zone_rng())
-	network = RoadNetwork.build(config)
+	network = RoadNetwork.build(config, zone_map)
 	var roads := RoadBuilder.new()
 	roads.name = "Roads"
 	add_child(roads)

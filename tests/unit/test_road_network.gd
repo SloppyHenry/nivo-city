@@ -63,3 +63,110 @@ func test_single_intersection_has_four_slabs() -> void:
 	assert_eq(net.sidewalk_slabs.size(), 4, "Vier Platten.")
 	assert_eq(net.crosswalks.size(), 4, "Vier Überwege.")
 	assert_eq(net.zebra_stripes.size(), 32, "32 Streifen.")
+
+
+## Raster und Hälfte einer großen Karte: am Rand liegt Land.
+const LARGE_GRID := 17
+const LARGE_HALF := 452.0
+const SEED := 7
+const EPSILON := 0.0001
+## Überwege je Kreuzung (die Datenliste bleibt voll).
+const CROSSWALKS_PER_INTERSECTION := 4
+## Haltelinien je Siedlungs-Kreuzung.
+const STOPS_PER_INTERSECTION := 4
+## Streifen je Überweg einer Siedlungs-Kreuzung.
+const STRIPES_PER_CROSSWALK := 8
+
+
+## grodes Netz ohne Zonenkarte: dieselbe Karte wie [func]_zoned[/func].
+func _plain_large() -> RoadNetwork:
+	var cfg := CityConfig.new()
+	cfg.grid_count = LARGE_GRID
+	cfg.half_extent = LARGE_HALF
+	return RoadNetwork.build(cfg)
+
+
+## Straßennetz und Zonenkarte auf der großen Karte.
+func _zoned() -> Array:
+	var cfg := CityConfig.new()
+	cfg.grid_count = LARGE_GRID
+	cfg.half_extent = LARGE_HALF
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var map := ZonePlanner.plan(cfg, rng)
+	return [RoadNetwork.build(cfg, map), map]
+
+
+## Anzahl der Blockfacher in den Siedlungsgebieten.
+func _settlement_cells(map: ZoneMap) -> int:
+	var count := 0
+	for zone: int in RoadNetwork.SIDEWALK_ZONES:
+		count += map.cells_of_zone(zone).size()
+	return count
+
+
+## true, wenn ein Punkt in der Innenstadt liegt.
+func _downtown(map: ZoneMap, point: Vector2) -> bool:
+	return map.zone_at(point) == ZoneMap.Zone.DOWNTOWN
+
+
+## Gehwegplatten entstehen nur in Siedlungsgebieten: die Zahl folgt der Karte.
+func test_sidewalks_only_in_settlement() -> void:
+	var pair := _zoned()
+	var net := pair[0] as RoadNetwork
+	var map := pair[1] as ZoneMap
+	var expected := _settlement_cells(map)
+	assert_true(expected > 0, "Die Karte hat Siedlungsgebiete.")
+	assert_true(expected < net.building_lots.size(), "Die Karte hat Land am Rand.")
+	assert_eq(net.sidewalk_slabs.size(), expected, "Platten nur in Siedlungsgebieten.")
+	for slab: Rect2 in net.sidewalk_slabs:
+		assert_true(net.settlement_at(slab.get_center()), "Platte liegt auf dem Land.")
+
+
+## Ausserhalb der Innenstadt ist die Mittellinie gestrichelt: jeder Strich kurz.
+func test_center_lines_dashed_outside_downtown() -> void:
+	var pair := _zoned()
+	var net := pair[0] as RoadNetwork
+	var map := pair[1] as ZoneMap
+	var dashes := 0
+	for line: Rect2 in net.center_lines:
+		var longest: float = maxf(line.size.x, line.size.y)
+		var center: Vector2 = line.get_center()
+		if _downtown(map, center):
+			assert_true(longest > RoadNetwork.DASH_LENGTH, "Innenstadt-Linie bleibt lang.")
+		else:
+			dashes += 1
+			assert_true(longest <= RoadNetwork.DASH_LENGTH + EPSILON, "Strich zu lang.")
+	assert_true(dashes > 0, "Es gibt gestrichelte Landstraßen.")
+
+
+## Landkreuzungen ohne Siedlungsgebiet bleiben ohne Haltelinien und Streifen.
+func test_country_intersections_are_unmarked() -> void:
+	var pair := _zoned()
+	var net := pair[0] as RoadNetwork
+	var marked := 0
+	for i: int in net.intersections.size():
+		if net.has_pedestrian_crossings(i):
+			marked += 1
+			assert_true(net.settlement_at(net.intersections[i]), "markierte Landkreuzung.")
+		else:
+			assert_true(not net.settlement_at(net.intersections[i]), "markierte Landkreuzung.")
+	assert_true(marked > 0, "mindestens eine Siedlungs-Kreuzung.")
+	assert_true(marked < net.intersections.size(), "mindestens eine Landkreuzung.")
+	assert_eq(net.stop_lines.size(), marked * STOPS_PER_INTERSECTION, "Haltelinien.")
+	assert_eq(net.crosswalks.size(), net.intersections.size() * CROSSWALKS_PER_INTERSECTION)
+	assert_eq(
+		net.zebra_stripes.size(),
+		marked * STRIPES_PER_CROSSWALK * CROSSWALKS_PER_INTERSECTION,
+		"Streifen nur in Siedlungsgebieten."
+	)
+
+
+## Die Überweg-Flächen bleiben vollzählig: Ampel- und Autos-Index bleibt gleich.
+func test_crosswalk_data_stays_complete() -> void:
+	var plain := _plain_large()
+	var pair := _zoned()
+	var net := pair[0] as RoadNetwork
+	assert_eq(net.crosswalks.size(), plain.crosswalks.size(), "Überwege bleiben indexgleich.")
+	assert_eq(net.crosswalk_axes.size(), plain.crosswalk_axes.size(), "Achsen bleiben voll.")
+	assert_true(net.zebra_stripes.size() < plain.zebra_stripes.size(), "Streifen weniger.")

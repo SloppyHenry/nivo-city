@@ -78,3 +78,19 @@ func test_budget_for_matches_options() -> void:
 			int(SettingsOptions.LIGHT_BUDGET[q]),
 			"Budget für Qualität %d" % q
 		)
+
+
+## Auf der Zone-Karte gibt es Laternen nur in Siedlungsgebieten.
+func test_lamps_only_in_settlement() -> void:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
+	var layout := LampLayout.build(net)
+	var plain := LampLayout.build(RoadNetwork.build(cfg))
+	assert_true(layout.count() > 0, "Die Stadt hat Laternen.")
+	assert_true(layout.count() < plain.count(), "Landstraßen bleiben ohne Laternen.")
+	for pos: Vector3 in layout.positions:
+		assert_true(net.settlement_at(Vector2(pos.x, pos.z)), "Laterne auf dem Land.")

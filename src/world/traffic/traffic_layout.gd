@@ -48,7 +48,8 @@ static func build(network: RoadNetwork) -> TrafficLayout:
 	var layout := TrafficLayout.new()
 	for i: int in network.intersections.size():
 		layout._add_vehicle_lights(network, i)
-		layout._add_ped_lights(i, network.intersections[i])
+		if network.has_pedestrian_crossings(i):
+			layout._add_ped_lights(i, network.intersections[i])
 	return layout
 
 

@@ -8,9 +8,15 @@ extends RefCounted
 ## Der zu einem Überweg gehörende Index einer Kante wird in
 ## [code]_crossings[/code] abgelegt (Schlüssel [code]a * KEY_BASE + b[/code]
 ## mit a < b).
+##
+## Das Straßennetz liefert Gehwegplatten nur in Siedlungsgebieten, darum
+## entstehen dort und nie Knoten am Außenrand der Region.
 
 const KEY_BASE: int = 100000
 const HALF: float = 0.5
+## Spielraum über der Reichweite eines Überwegs: weiter entfernte Knoten werden
+## nicht verbunden (Landkreuzungen ohne Gehweg bleiben frei).
+const CROSS_SLACK: float = 2.5
 
 ## Knotenpunkte der Fußgängerwege.
 var nodes: Array[Vector2] = []
@@ -62,6 +68,8 @@ func _build_rings(network: RoadNetwork) -> void:
 
 
 ## Jeder Überweg verbindet die nächstliegenden Knoten beiderseits der Fahrbahn.
+## Überwege an Landkreuzungen sind wirkungslos: dort fehlt der Gehweg, darum
+## wird nur verbunden, wenn ein Knoten nahe genug liegt.
 func _build_crossings(network: RoadNetwork) -> void:
 	var sw: float = network.config.sidewalk_width * HALF
 	for k: int in network.crosswalks.size():
@@ -71,28 +79,33 @@ func _build_crossings(network: RoadNetwork) -> void:
 		var b: int = -1
 		if network.crosswalk_axes[k] == RoadNetwork.Axis.NS:
 			var reach_x: float = cw.size.x * HALF + sw
-			a = _nearest(c + Vector2(-reach_x, 0.0))
-			b = _nearest(c + Vector2(reach_x, 0.0))
+			a = _nearest(c + Vector2(-reach_x, 0.0), reach_x + CROSS_SLACK)
+			b = _nearest(c + Vector2(reach_x, 0.0), reach_x + CROSS_SLACK)
 		else:
 			var reach_z: float = cw.size.y * HALF + sw
-			a = _nearest(c + Vector2(0.0, -reach_z))
-			b = _nearest(c + Vector2(0.0, reach_z))
-		if a == b:
+			a = _nearest(c + Vector2(0.0, -reach_z), reach_z + CROSS_SLACK)
+			b = _nearest(c + Vector2(0.0, reach_z), reach_z + CROSS_SLACK)
+		if a < 0 or a == b or b < 0:
 			continue
 		_link(a, b)
 		_crossings[_key(a, b)] = k
 
 
-## Index des Knotens mit dem geringsten Abstand zu [point].
-func _nearest(point: Vector2) -> int:
+## Index des Knotens mit dem geringsten Abstand zu [point]; -1 über [limit].
+func _nearest(point: Vector2, limit: float) -> int:
 	var best: int = -1
-	var best_dist: float = INF
+	var best_dist: float = limit * limit
 	for i: int in nodes.size():
 		var d: float = nodes[i].distance_squared_to(point)
 		if d < best_dist:
 			best_dist = d
 			best = i
 	return best
+
+
+## Index des nächsten Knotens zu [point].
+func nearest_node(point: Vector2) -> int:
+	return _nearest(point, INF)
 
 
 ## Verbindet zwei Knoten beidseitig, falls die Kante fehlt.
@@ -135,8 +148,3 @@ func pick_next(current: int, previous: int, rng: RandomNumberGenerator) -> int:
 			return current
 		return previous
 	return options[rng.randi_range(0, options.size() - 1)]
-
-
-## Index des nächsten Knotens zu [point].
-func nearest_node(point: Vector2) -> int:
-	return _nearest(point)

@@ -169,5 +169,27 @@ func test_followers_stay_beside_leader() -> void:
 	root.free()
 	controller.free()
 
+
+## Auf der Zone-Karte starten alle Bürger:innen auf Gehwegen der Siedlungsgebiete.
+func test_starts_only_in_settlement() -> void:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
+	var controller := TrafficLightController.new()
+	controller.timing = TrafficTiming.new()
+	controller.setup(net)
+	var root := Node.new()
+	var spawner := CitizenSpawner.new()
+	root.add_child(spawner)
+	spawner.spawn(COUNT, SidewalkGraph.build(net), controller, rng)
+	assert_true(net.sidewalk_slabs.size() < net.building_lots.size(), "Die Karte hat Land.")
+	for citizen: Citizen in spawner.citizens:
+		assert_true(net.settlement_at(citizen.brain.position), "Start auf dem Land.")
+	root.free()
+	controller.free()
+
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Bewegung mit
 ## Bodenhöhe, Blickrichtung und Begleitungsabstand.
