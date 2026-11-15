@@ -4,8 +4,8 @@ extends Node3D
 ## als MultiMesh, Gehäuse als MultiMesh und die Lampen als leuchtendes MultiMesh.
 ##
 ## Bei einem Phasenwechsel schaltet [method _on_phase_changed] nur die Lampen
-## der Kreuzung um; blinkende Fußgängersignale werden in [method _process]
-## nachgezogen. Unveränderte Energien werden nicht geschrieben.
+## der Kreuzungen in Kameranähe um; Fußgängerblink und Nahliste zieht
+## [method _process] nach. Unveränderte Energien werden nicht geschrieben.
 
 ## Glow-Shader für die Lampen: Instanzfarbe × Energie aus INSTANCE_CUSTOM.g.
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
@@ -49,7 +49,8 @@ const HALF: float = 0.5
 const BLINK_REFRESH: float = 0.05
 ## Rauheit der Mast- und Gehäusematerialien.
 const MATERIAL_ROUGHNESS: float = 0.8
-## Blinkzyklus der Lampen: Das Umschalten übernimmt der Code, nicht der Shader.
+const NEAR_DISTANCE: float = 260.0
+const NEAR_REFRESH: float = 0.5
 const GLOW_CYCLE: float = 0.0
 ## Lampen je Fahrzeugampel: rot, gelb, grün.
 const LAMPS_PER_VEHICLE: int = 3
@@ -73,9 +74,7 @@ const PED_COLORS: Array[Color] = [NeonPalette.SIGNAL_RED, NeonPalette.SIGNAL_GRE
 const LAMP_CUBE := Vector3(LAMP_SIZE, LAMP_SIZE, LAMP_SIZE)
 ## Würfelmaß der Fußgängerlampen.
 const PED_LAMP_CUBE := Vector3(PED_LAMP_SIZE, PED_LAMP_SIZE, PED_LAMP_SIZE)
-## Einheitsbox: jede Instanz skaliert ihre Basis auf ihr Maß.
 const UNIT_BOX := Vector3.ONE
-## Keine Instanzfarben für dunkle Bauteile.
 const EMPTY_COLORS: Array[Color] = []
 
 ## Controller, der die Ampelbilder liefert.
@@ -88,6 +87,8 @@ var _lamps: MultiMesh
 var _levels := PackedFloat32Array()
 ## Zeit seit dem letzten Nachziehen der Fußgängerlampen.
 var _blink_time: float = 0.0
+var _near: Dictionary = {}
+var _near_time: float = 0.0
 
 
 ## Baut Masten, Ausleger, Gehäuse und Lampen und verbindet das Umschalten
@@ -107,15 +108,18 @@ func build(controller: TrafficLightController) -> void:
 		_vehicle_parts(layout, k, poles, heads, lamps, lamp_colors)
 	for m: int in layout.ped_count():
 		_ped_parts(layout, m, poles, heads, lamps, lamp_colors)
-	add_child(_instances("Poles", mesh, poles, EMPTY_COLORS, _pole_material(), false))
-	add_child(_instances("Heads", mesh, heads, EMPTY_COLORS, _head_material(), false))
+	var pole_mat := _plain_material(NeonPalette.CURB)
+	var head_mat := _plain_material(NeonPalette.ROOF_PROP)
+	add_child(_instances("Poles", mesh, poles, EMPTY_COLORS, pole_mat, false))
+	add_child(_instances("Heads", mesh, heads, EMPTY_COLORS, head_mat, false))
 	var lamp_inst := _instances("Lamps", mesh, lamps, lamp_colors, _lamp_material(), true)
 	add_child(lamp_inst)
 	_lamps = lamp_inst.multimesh
 	_levels.resize(lamps.size())
 	_group_lamps = layout.lamp_groups(LAMPS_PER_VEHICLE, LAMPS_PER_PED)
 	controller.phase_changed.connect(_on_phase_changed)
-	refresh_all()
+	for g: int in _group_lamps.size():
+		_refresh_group(g)
 
 
 ## Mast, Ausleger, Gehäuse und drei Lampen der Fahrzeugampel [k]; die Ausleger
@@ -167,18 +171,10 @@ func _ped_parts(
 		colors.append(PED_COLORS[j])
 
 
-## Stumpfes Material für Masten und Ausleger.
-func _pole_material() -> StandardMaterial3D:
+## Stumpfes Material für Masten und Gehäuse mit übergebener Farbe.
+func _plain_material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.CURB
-	mat.roughness = MATERIAL_ROUGHNESS
-	return mat
-
-
-## Stumpfes Material für die Gehäuse.
-func _head_material() -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.ROOF_PROP
+	mat.albedo_color = color
 	mat.roughness = MATERIAL_ROUGHNESS
 	return mat
 
@@ -190,12 +186,6 @@ func _lamp_material() -> ShaderMaterial:
 	mat.set_shader_parameter(&"custom_level", true)
 	mat.set_shader_parameter(&"cycle", GLOW_CYCLE)
 	return mat
-
-
-## Setzt alle Fahrzeug- und Fußgängerlampen auf das aktuelle Ampelbild.
-func refresh_all() -> void:
-	for g: int in _group_lamps.size():
-		_refresh_group(g)
 
 
 ## Setzt die Lampen der Kreuzung [g] auf das aktuelle Ampelbild.
@@ -226,19 +216,31 @@ func _is_on(index: int) -> bool:
 ## Setzt die Fußgängerlampen nach: nur die Werte, die sich wirklich ändern.
 func _refresh_ped_lights() -> void:
 	var offset: int = _controller.layout.vehicle_count() * LAMPS_PER_VEHICLE
-	for m: int in _controller.layout.ped_count() * LAMPS_PER_PED:
+	var peds: Array[int] = _controller.layout.ped_intersections
+	for m: int in peds.size() * LAMPS_PER_PED:
+		if not _near.is_empty() and not _near.has(peds[m / LAMPS_PER_PED]):
+			continue
 		_set_level(offset + m, _is_on(offset + m))
 
 
-## Phasenwechsel einer Kreuzung: nur deren Lampen schalten um.
+## Phasenwechsel einer Kreuzung: schaltet nur die Lampen naher Kreuzungen.
 func _on_phase_changed(intersection: int) -> void:
+	if not _near.is_empty() and not _near.has(intersection):
+		return
 	_refresh_group(intersection)
 
 
 ## Die blinkenden Fußgängerlampen höchstens alle [constant BLINK_REFRESH]
-## Sekunden nachziehen; die Fahrzeuglampen schalten nur bei Phasenwechsel.
+## Sekunden nachziehen; die Nahliste alle [constant NEAR_REFRESH] Sekunden
+## neu; Fahrzeuglampen schalten nur bei Phasenwechsel.
 func _process(delta: float) -> void:
 	_blink_time += delta
+	_near_time += delta
+	if _near_time >= NEAR_REFRESH:
+		_near_time = 0.0
+		var cam: Camera3D = null if get_viewport() == null else get_viewport().get_camera_3d()
+		if cam != null:
+			_near = _controller.layout.near_intersections(cam.global_position, NEAR_DISTANCE)
 	if _blink_time >= BLINK_REFRESH:
 		_blink_time = 0.0
 		_refresh_ped_lights()

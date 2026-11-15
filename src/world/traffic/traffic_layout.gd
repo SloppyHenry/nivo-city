@@ -61,6 +61,17 @@ static func right_of(dir: Vector3) -> Vector3:
 	return dir.cross(Vector3.UP)
 
 
+## Die Kreuzungen, deren Fahrzeugampeln näher als [distance] an [origin]
+## liegen, als Menge mit den Kreuzungs-Indizes.
+func near_intersections(origin: Vector3, distance: float) -> Dictionary:
+	var result := Dictionary()
+	var limit := distance * distance
+	for k: int in vehicle_count():
+		if (vehicle_positions[k] - origin).length_squared() <= limit:
+			result[vehicle_intersections[k]] = true
+	return result
+
+
 ## Vier Fahrzeugampeln je Kreuzung: je Fahrtrichtung eine rechts der Spur.
 func _add_vehicle_lights(network: RoadNetwork, i: int) -> void:
 	var c := Vector3(network.intersections[i].x, 0.0, network.intersections[i].y)
