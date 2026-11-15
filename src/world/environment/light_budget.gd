@@ -120,7 +120,10 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	if _pool.is_empty():
 		return
-	var cam: Camera3D = get_viewport().get_camera_3d()
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var cam: Camera3D = vp.get_camera_3d()
 	if cam == null:
 		return
 	var idx: PackedInt32Array = _pick(_buckets, _sources, cam.global_position, _pool.size())

@@ -50,3 +50,37 @@ func test_bucketed_skips_far_points() -> void:
 func test_bucketed_count_larger_than_candidates() -> void:
 	var result: PackedInt32Array = LightBudget.bucketed(NEAR, Vector3.ZERO, 9)
 	assert_eq(result.size(), NEAR.size(), "Alle Kandidaten.")
+
+
+## Quelle im Eimer 0 und Quelle im Eimer 2; die Kamera wechselt von einer zur andern.
+const SWAP_A: Vector3 = Vector3(0, 0, 0)
+const SWAP_B: Vector3 = Vector3(64, 0, 0)
+## Schrittweite beim Blenden: drei Schritte ergeben die Blendzeit 0,3 s.
+const FADE_STEP: float = 0.1
+
+
+## Beim Quellenwechsel blendet das Licht stufenweise aus und wieder ein.
+## Der Wechsel wird ohne echte Kamera geprüft: [method LightBudget._apply]
+## setzt Licht 0 auf Quelle 0, dann steht der Wechsel auf Quelle 1 an.
+func test_fade_ramps_energy() -> void:
+	var budget := LightBudget.new()
+	budget.setup([SWAP_A, SWAP_B], [NeonPalette.WINDOW_WARM, NeonPalette.MOON])
+	assert_true(budget.get_children().size() >= 2, "Der Pool hat mindestens zwei Lichter.")
+	var light0: OmniLight3D = budget.get_children()[0] as OmniLight3D
+	budget._apply(0, 0)
+	budget._pending[0] = 1
+	budget._process(FADE_STEP)
+	assert_true(light0.light_energy > 0.0, "Erster Schritt: noch an.")
+	assert_true(light0.light_energy < LightBudget.LIGHT_ENERGY, "Erster Schritt: gedimmt.")
+	budget._process(FADE_STEP)
+	budget._process(FADE_STEP)
+	assert_eq(light0.light_energy, 0.0, "Nach 0,3 s ganz aus.")
+	assert_eq(
+		light0.position,
+		SWAP_B + Vector3.UP * LightBudget.LIGHT_HEIGHT,
+		"Erst nach dem Ausblenden auf der neuen Quelle."
+	)
+	budget._process(FADE_STEP)
+	assert_true(light0.light_energy > 0.0, "Rückweg: wieder an.")
+	assert_true(light0.light_energy < LightBudget.LIGHT_ENERGY, "Rückweg: noch nicht voll.")
+	budget.free()
