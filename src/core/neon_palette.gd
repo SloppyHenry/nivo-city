@@ -57,6 +57,10 @@ const METAL := Color("38404d")
 const METAL_DARK := Color("191c24")
 const STONE := Color("28303c")
 const SITE := Color("2a222c")
+## ferne Skyline und Huegel des Horizonts.
+const SKYLINE := Color("121726")
+const HILL := Color("202838")
+const HILL_EDGE := Color("2a3849")
 
 # --- Neon -----------------------------------------------------------------
 const NEON_PINK := Color("ff2fd0")

@@ -26,7 +26,8 @@ const ZOOM_SPEED: float = 1.5
 const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
 ## Ferne Clipping-Ebene je Sichtweite; Index = SettingsOptions.ViewDistance.
-const FAR_BY_VIEW: Array[float] = [250.0, 450.0, 750.0]
+## Die grosste Ebene reicht bis in den Horizont (Berge bis rund 1320 m Radius).
+const FAR_BY_VIEW: Array[float] = [250.0, 900.0, 1800.0]
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW

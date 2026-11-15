@@ -40,6 +40,12 @@ func _process(_delta: float) -> bool:
 			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
 			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
 		)
+		var shadow: int = RenderingServer.viewport_get_render_info(
+			rid,
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+		)
+		print("SHADOW drawcalls=%d" % shadow)
 		print("SV ", sv)
 		print("PERF raw=%s ms/frame=%.2f fps=%.1f drawcalls=%d" % [str(_raw), ms, 1000.0 / ms, dc])
 		return true

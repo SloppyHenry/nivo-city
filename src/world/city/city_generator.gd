@@ -107,7 +107,7 @@ func _build_vehicles(net: RoadNetwork) -> void:
 
 ## Zonen-Chunks als Kinder des Generators; Vorstadt, Industrie und Land werden
 ## bebaut, der Streamer blendet ferne Chunks aus. Laternenquellen melden sie an
-## das Lichtbudget.
+## das Lichtbudget. Der Horizont-Chunk bleibt immer sichtbar.
 func _build_zones(budget: LightBudget) -> void:
 	chunks = ZoneChunk.build_groups(zone_map, CELLS_PER_CHUNK)
 	for chunk: ZoneChunk in chunks:
@@ -118,6 +118,8 @@ func _build_zones(budget: LightBudget) -> void:
 	WaterProps.build(chunks, zone_map, _rng)
 	ParkProps.build(chunks, zone_map, _rng)
 	RuralProps.build(chunks, zone_map, _rng, budget)
+	var horizon := HorizonProps.build(self, config, _rng)
+	chunks.append(horizon)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"
 	add_child(streamer)
