@@ -19,6 +19,8 @@ const BRAKE: float = 16.0
 const FRICTION: float = 3.0
 ## Radstand des Fahrradmodells (m).
 const WHEELBASE: float = 2.6
+## Spurweite des Fahrradmodells (m).
+const TRACK: float = 1.8
 ## Maximaler Lenkwinkel (rad) und Annäherungsgeschwindigkeit (rad/s).
 const MAX_STEER: float = 0.55
 const STEER_SPEED: float = 3.0
@@ -167,3 +169,47 @@ func place(p_position: Vector2, p_yaw: float) -> void:
 	yaw = p_yaw
 	speed = 0.0
 	steer_angle = 0.0
+
+
+## Pose (y, Nick, Roll) aus den vier Radhöhen [wheels] = (fl, fr, rl, rr).
+## Nick positiv = bergauf (vorn höher als hinten), Roll positiv = links höher;
+## die Node-Rotation ist jeweils das Negative (Godot: +x kippt die Nase nach
+## unten, +z hebt die rechte Seite).
+static func ground_pose(wheels: Vector4, wheelbase: float, track: float) -> Dictionary:
+	var front: float = (wheels.x + wheels.y) * 0.5
+	var rear: float = (wheels.z + wheels.w) * 0.5
+	var left: float = (wheels.x + wheels.z) * 0.5
+	var right: float = (wheels.y + wheels.w) * 0.5
+	return {
+		"y": (front + rear) * 0.5,
+		"pitch": atan2(front - rear, wheelbase),
+		"roll": atan2(left - right, track),
+	}
+
+
+## Vier Radpositionen (fl, fr, rl, rr) in der xz-Ebene zu [pos] und [yaw].
+static func wheel_points(
+	pos: Vector2, yaw: float, wheelbase: float, track: float
+) -> Array[Vector2]:
+	var f := Vector2(sin(yaw), cos(yaw))
+	var r := Vector2(-f.y, f.x)
+	var hf := f * (wheelbase * 0.5)
+	var hr := r * (track * 0.5)
+	return [pos + hf - hr, pos + hf + hr, pos - hf - hr, pos - hf + hr]
+
+
+## Vier Radhöhen aus Höhenfeld und Straßenkorridor (W2.6): auf dem Raster
+## (±[grid_half]) bleibt alles y = 0, sonst mischen Feld und Korridor nach
+## Gewicht — auf Brücken liegt das Auto damit auf der Fahrbahn.
+static func wheel_heights(
+	field: HeightField, corridor: RoadCorridor, grid_half: float, pos: Vector2, yaw: float
+) -> Vector4:
+	if absf(pos.x) <= grid_half and absf(pos.y) <= grid_half:
+		return Vector4.ZERO
+	var pts := wheel_points(pos, yaw, WHEELBASE, TRACK)
+	var hs: Array[float] = []
+	for p: Vector2 in pts:
+		var q := corridor.query(p.x, p.y)
+		var w: float = q.get("weight", 0.0)
+		hs.append(lerpf(field.world_y(p.x, p.y), float(q.get("y", 0.0)), w))
+	return Vector4(hs[0], hs[1], hs[2], hs[3])

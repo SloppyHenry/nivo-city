@@ -17,6 +17,8 @@ const LOOK_AHEAD: float = 4.0
 const CAM_FOLLOW: float = 5.0
 ## Ferne Clipping-Ebene der Verfolgerkamera.
 const CAM_FAR: float = 600.0
+## Halbe Kantenlänge des Stadtrasters; innen bleibt das Auto auf y = 0 (W2.6).
+const GRID_HALF: float = 452.0
 ## Scheinwerfer: Reichweite, Öffnungswinkel und Energie.
 const LIGHT_RANGE: float = 30.0
 const LIGHT_ANGLE: float = 38.0
@@ -44,6 +46,9 @@ var half_extent: float = 100.0
 var car_centers: Array[Vector2] = []
 ## Mittelpunkte der Bürger:innen und Hunde (xz) als Hindernis für das Spielerauto.
 var ped_centers: Array[Vector2] = []
+## Höhenfeld und Straßenkorridor des Terrains (W2.6); null = flach y = 0.
+var ground: HeightField = null
+var corridor: RoadCorridor = null
 
 
 ## Baut Körper, Scheinwerfer und Kamera; [color] ist die Neonfarbe des Autos.
@@ -99,10 +104,22 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	apply_pose()
 
 
-## Überträgt die Physik auf die Node-Transform.
+## Überträgt die Physik auf die Node-Transform; mit Gelände (W2.6) auch
+## Höhe, Nick und Roll aus den vier Radhöhen.
 func apply_pose() -> void:
-	position = Vector3(physics.position.x, 0.0, physics.position.y)
-	rotation.y = physics.yaw
+	var y := 0.0
+	var pitch := 0.0
+	var roll := 0.0
+	if ground != null and corridor != null:
+		var wheels := CarPhysics.wheel_heights(
+			ground, corridor, GRID_HALF, physics.position, physics.yaw
+		)
+		var pose := CarPhysics.ground_pose(wheels, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+		y = pose.y
+		pitch = pose.pitch
+		roll = pose.roll
+	position = Vector3(physics.position.x, y, physics.position.y)
+	rotation = Vector3(-pitch, physics.yaw, -roll)
 
 
 ## Die Kamera springt sofort hinter das Auto.
@@ -118,16 +135,20 @@ func _follow(delta: float) -> void:
 	_aim_camera()
 
 
-## Sollposition der Kamera hinter dem Auto.
+## Sollposition der Kamera hinter dem Auto (über der Geländehöhe).
 func _cam_target() -> Vector3:
 	var f: Vector2 = physics.forward()
-	return Vector3(position.x - f.x * CAM_BACK, CAM_HEIGHT, position.z - f.y * CAM_BACK)
+	return Vector3(
+		position.x - f.x * CAM_BACK, position.y + CAM_HEIGHT, position.z - f.y * CAM_BACK
+	)
 
 
 ## Blickt die Kamera auf einen Punkt vor dem Auto.
 func _aim_camera() -> void:
 	var f: Vector2 = physics.forward()
-	var look := Vector3(position.x + f.x * LOOK_AHEAD, LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD)
+	var look := Vector3(
+		position.x + f.x * LOOK_AHEAD, position.y + LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
+	)
 	camera.look_at(look, Vector3.UP)
 
 

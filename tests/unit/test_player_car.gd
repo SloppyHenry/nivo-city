@@ -92,3 +92,40 @@ func test_empty_blockers_drive() -> void:
 		car.drive(DT, 1.0, 0.0, false)
 	assert_true(car.position.z > 5.0, "fährt ungeteilt")
 	car.free()
+
+
+## W2.6: mit Höhenfeld steht das Auto auf einer 9-%-Steigung mit y und Nick.
+func test_pose_follows_terrain() -> void:
+	var car: PlayerCar = _car()
+	car.ground = _slope_field()
+	car.corridor = RoadCorridor.build([])
+	car.physics.place(Vector2(1000.0, 1000.0), 0.0)
+	car.apply_pose()
+	assert_almost_eq(car.position.y, 90.0, 0.01, "y = 0.09 * 1000")
+	assert_almost_eq(car.rotation.x, -atan(0.09), 0.001, "Nick gekippt")
+	assert_almost_eq(car.rotation.z, 0.0, 0.0001, "Roll 0")
+	car.free()
+
+
+## W2.6: auf dem Raster bleibt alles y = 0, auch mit Höhenfeld.
+func test_pose_stays_zero_on_grid() -> void:
+	var car: PlayerCar = _car()
+	car.ground = _slope_field()
+	car.corridor = RoadCorridor.build([])
+	car.physics.place(Vector2(0.0, 0.0), 0.0)
+	car.apply_pose()
+	assert_eq(car.position.y, 0.0, "Raster bleibt y = 0")
+	assert_eq(car.rotation.x, 0.0, "kein Nick")
+	car.free()
+
+
+## Synthetisches Höhenfeld: Ebene mit 9 % Steigung in z (Welt-Y = 0.09 * z).
+func _slope_field() -> HeightField:
+	var field := HeightField.new()
+	field.size = 3
+	field.cell = 2000.0
+	field.origin = Vector2(-1000.0, -1000.0)
+	field.heights = PackedFloat32Array(
+		[122.0, 122.0, 122.0, 302.0, 302.0, 302.0, 482.0, 482.0, 482.0]
+	)
+	return field

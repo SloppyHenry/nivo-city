@@ -10,6 +10,8 @@ signal driving_changed(active: bool)
 const PICK_RADIUS: float = 60.0
 ## Größte Mausbewegung in Pixeln, die noch als Klick zählt.
 const CLICK_MAX_MOVE: float = 6.0
+## Halbe Kantenlänge der Weltkarte; das Auto darf das Raster verlassen (W2.6).
+const MAP_HALF: float = 5000.0
 
 ## Das Spielerauto, solange gefahren wird.
 var car: PlayerCar = null
@@ -127,7 +129,11 @@ func _start(vehicle: Vehicle) -> void:
 	car = PlayerCar.new()
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
-	car.setup(color, _city.network.building_lots, _city.network.half_extent())
+	car.setup(color, _city.network.building_lots, MAP_HALF)
+	var terrain := _city.get_parent().get_node_or_null("Terrain") as TerrainStreamer
+	if terrain != null:
+		car.ground = terrain.height_field()
+		car.corridor = terrain.region_roads().corridor
 	car.place(pos, atan2(h.x, h.y))
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED

@@ -24,6 +24,8 @@ const EDGE_POS: Vector2 = Vector2(9.5, 0.0)
 const CENTER_POS: Vector2 = Vector2(15.0, 0.0)
 const OVER_POS: Vector2 = Vector2(200.0, 0.0)
 const MAP_HALF: float = 100.0
+## Weltkarte für den Brücken-Test (W2.6).
+const MAP_PATH := "res://resources/world/world_map.json"
 
 
 ## Eine Zeit lang mit festen Steuerwerten simulieren.
@@ -199,6 +201,66 @@ func test_side_hit_pushes_out() -> void:
 	car.collide_cars([Vector2.ZERO])
 	assert_true(car.position.x >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "seitlich hinaus")
 	assert_eq(car.position.y, 0.0, "y unverändert")
+
+
+## W2.6: Auto auf 9-%-Steigung in z hat Nick = atan(0.09), Roll 0, y mittig.
+func test_ground_pose_pitch_on_9pct_slope() -> void:
+	var pts := CarPhysics.wheel_points(Vector2.ZERO, 0.0, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+	var wheels := Vector4(0.09 * pts[0].y, 0.09 * pts[1].y, 0.09 * pts[2].y, 0.09 * pts[3].y)
+	var pose := CarPhysics.ground_pose(wheels, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+	assert_almost_eq(float(pose.pitch), atan(0.09), 0.0001, "Nick = atan(0.09)")
+	assert_almost_eq(float(pose.roll), 0.0, 0.0001, "Roll 0")
+	assert_almost_eq(float(pose.y), 0.0, 0.0001, "y mittig")
+
+
+## W2.6: Querneigung in x ergibt Roll = atan(0.1), Nick 0.
+func test_ground_pose_roll_on_cross_slope() -> void:
+	var pts := CarPhysics.wheel_points(Vector2.ZERO, 0.0, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+	var wheels := Vector4(0.1 * pts[0].x, 0.1 * pts[1].x, 0.1 * pts[2].x, 0.1 * pts[3].x)
+	var pose := CarPhysics.ground_pose(wheels, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+	assert_almost_eq(float(pose.roll), atan(0.1), 0.0001, "Roll = atan(0.1)")
+	assert_almost_eq(float(pose.pitch), 0.0, 0.0001, "Nick 0")
+
+
+## W2.6: Raster innen -> Radhöhen 0; draußen -> Höhenfeld (9-%-Ebene).
+func test_wheel_heights_grid_and_terrain() -> void:
+	var field := _slope_field()
+	var corridor := RoadCorridor.build([])
+	var grid := CarPhysics.wheel_heights(field, corridor, 452.0, Vector2(0.0, 0.0), 0.0)
+	assert_eq(grid, Vector4.ZERO, "innen am Raster y = 0")
+	var off := CarPhysics.wheel_heights(field, corridor, 452.0, Vector2(1000.0, 1000.0), 0.0)
+	var pose := CarPhysics.ground_pose(off, CarPhysics.WHEELBASE, CarPhysics.TRACK)
+	assert_almost_eq(float(pose.y), 90.0, 0.01, "y = 0.09 * 1000")
+	assert_almost_eq(float(pose.pitch), atan(0.09), 0.001, "Nick aus dem Gelände")
+
+
+## W2.6: auf der Velabrücke folgen die Radhöhen der Fahrbahn, nicht dem Gelände.
+func test_wheel_heights_on_bridge_follow_deck() -> void:
+	var data := WorldMapData.load_file(MAP_PATH)
+	var field := HeightField.load_file()
+	var uses := LandUseMap.from_map(data)
+	var roads := RegionRoads.build(data, field, uses)
+	var bridge := Vector2(-1104.0, 1484.0)
+	var q := roads.corridor.query(bridge.x, bridge.y)
+	assert_almost_eq(float(q.weight), 1.0, 0.01, "Brückenmitte Gewicht 1")
+	assert_true(q.bridge, "Velabrücke als Brücke erkannt")
+	var wheels := CarPhysics.wheel_heights(field, roads.corridor, 452.0, bridge, 0.0)
+	for i: int in 4:
+		assert_almost_eq(wheels[i], float(q.y), 0.3, "Rad %d auf der Fahrbahn" % i)
+	var terrain: float = field.world_y(bridge.x, bridge.y)
+	assert_true(absf(wheels.x - terrain) > 1.0, "Fahrbahn liegt über dem Gelände")
+
+
+## Synthetisches Höhenfeld: Ebene mit 9 % Steigung in z (Welt-Y = 0.09 * z).
+func _slope_field() -> HeightField:
+	var field := HeightField.new()
+	field.size = 3
+	field.cell = 2000.0
+	field.origin = Vector2(-1000.0, -1000.0)
+	field.heights = PackedFloat32Array(
+		[122.0, 122.0, 122.0, 302.0, 302.0, 302.0, 482.0, 482.0, 482.0]
+	)
+	return field
 
 ## Zusammenfassung: geprüft sind Beschleunigung und Grenze, Fahrt entlang
 ## yaw, Auslaufen, Bremsen, Rückwärts, Bremsen vor Rückwärts, Lenken nach
