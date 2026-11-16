@@ -23,8 +23,8 @@ const PIXEL_VERTICAL: float = 0.085
 const PIXEL_SHOP: float = 0.06
 ## Pixelmaßstab der Werbeflächen.
 const PIXEL_BILLBOARD: float = 0.13
-## Leuchtstärke der Schrift: so hell wie die Schildfläche im Mockup (Weiß × 2,6).
-const TEXT_ENERGY: float = 2.6
+## Leuchtstärke der Schrift: 3,2 statt Weiß × 2,6; auf 260 m als Lichtpunkt (E3).
+const TEXT_ENERGY: float = 3.2
 ## Leuchtstärke der Neonkontur.
 const OUTLINE_ENERGY: float = 1.6
 ## Anteil Weiß in der Schriftfarbe: heller Kern, Neonfarbe kommt über den Glow.
@@ -41,8 +41,8 @@ const STRIP_HEIGHT: float = 0.08
 const STRIP_DEPTH: float = 0.06
 ## Anteil der Fassadenlänge, den das Band deckt.
 const STRIP_FACTOR: float = 0.9
-## Leuchtstärke der Bänder.
-const STRIP_ENERGY: float = 2.2
+## Leuchtstärke der Bänder: 3,0, damit sie in der Übersicht leuchten (E3).
+const STRIP_ENERGY: float = 3.0
 ## Blinken: Zykluslänge in Sekunden.
 const FLICKER_CYCLE: float = 5.3
 ## Blinken: Länge des Endfensters im Zyklus.
@@ -53,8 +53,8 @@ const FLICKER_RATE: float = 20.0
 const FLICKER_OFF: float = 0.25
 ## Halbierung einer Maßzahl.
 const HALF: float = 0.5
-## Leuchtstärke des Neonrands auf der Schildfläche (Mockup: Weiß × 2,6).
-const BORDER_ENERGY: float = 3.2
+## Leuchtstärke des Neonrands auf der Schildfläche: 4,0 statt Weiß × 2,6 (E3).
+const BORDER_ENERGY: float = 4.0
 ## Leuchtstärke der Seitenflächen des Schilds: Godots Glow greift schwächer,
 ## darum 2,0 statt der Mockup-Stärke 1,6.
 const SIDE_ENERGY: float = 2.0

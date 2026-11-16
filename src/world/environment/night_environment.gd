@@ -9,13 +9,15 @@ extends WorldEnvironment
 ## braucht 1,0 statt der Mockup-Stärke 0,8.
 const BASE_GLOW_INTENSITY: float = 1.0
 ## Schwelle vor dem Glow: das Mockup leuchtete ab 0,72; Godot greift früher,
-## weil sein Glow-Anteil pro Pixel kleiner ist.
-const GLOW_THRESHOLD: float = 0.55
+## weil sein Glow-Anteil pro Pixel kleiner ist. 0,5: so greift auch der
+## Leuchtkopf in der Übersicht (Fehlerliste 11.C, E3).
+const GLOW_THRESHOLD: float = 0.5
 ## Ausbreitung des Glow: das Mockup-Blur (Radius 0,35) erreicht mehrere Stufen.
 ## Index 0 entspricht der Stufe 1 von [Environment.glow_levels].
 ## Ausbreitung: die ersten Stufen sind stärker als die späteren, weil das
-## Mockup seinen Blur dicht um die hellen Kerle legt.
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 1.0, 0.7, 0.45, 0.3, 0.2]
+## Mockup seinen Blur dicht um die hellen Kerle legt. Stufe 1 von 1,0 auf 0,9
+## gedämmt gegen die Überstrahlung der Straße (Fehlerliste 11.C, E1).
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.7, 0.45, 0.3, 0.2]
 ## Breiter Grundbelag wie beim UnrealBloom-Pass des Mockups. Godot legt den
 ## Belag aufs ganze Bild – zu breit; 0,35 hellte die Straße über den Korridor
 ## (Fehlerliste 11.C, E1), darum 0,24.

@@ -16,8 +16,9 @@ const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshade
 const MAST_SIZE := Vector3(0.12, 4.0, 0.12)
 ## Kantenlänge des Blinklichts.
 const BEACON_SIZE: float = 0.3
-## Leuchtstärke des Blinklichts.
-const BEACON_ENERGY: float = 3.2
+## Leuchtstärke des Blinklichts: 4,2, damit die Mastspitzen auf 260 m als
+## Lichtpunkte leuchten (Fehlerliste 11.C, E3).
+const BEACON_ENERGY: float = 4.2
 ## Dauer eines Blinkzyklus in Sekunden.
 const BEACON_CYCLE: float = 1.6
 ## Anteil der Zykluszeit, in der das Licht brennt.
@@ -25,8 +26,9 @@ const BEACON_ON: float = 0.25
 ## Dicke einer Neonleiste.
 const NEON_THICKNESS: float = 0.12
 ## Leuchtstärke der Neonkante: Godots Glow greift schwächer und seine Tonemap
-## drückt die Werte, darum 3,6 statt der Mockup-Stärke 2,2.
-const NEON_ENERGY: float = 3.6
+## drückt die Werte, darum 5,2 statt der Mockup-Stärke 2,2 – in der Übersicht
+## leuchten die Kanten als Lichtpunkte (Fehlerliste 11.C, E3).
+const NEON_ENERGY: float = 5.2
 ## Leuchtstärke der Fenster wie im Mockup: 1,25.
 const WINDOW_ENERGY: float = 1.25
 ## Neonkanten blinken nie: Zyklus und Ein-Anteil bleiben auf Null.
