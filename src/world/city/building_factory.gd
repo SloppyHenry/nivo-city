@@ -180,7 +180,7 @@ func _build_props(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 		boxes.append_array(spec.roof_units)
 		boxes.append_array(spec.tanks)
 	return _quarter(
-		"RoofProps", boxes, colors, customs, _prop_material(), QuarterBatchNode.ROLE_MID
+		"RoofProps", boxes, colors, customs, _prop_material(), QuarterBatchNode.ROLE_NEAR
 	)
 
 
