@@ -50,7 +50,7 @@ func generate() -> void:
 	var factory := BuildingFactory.new()
 	factory.name = "Buildings"
 	add_child(factory)
-	factory.build(buildings)
+	factory.build(buildings, config.block_spacing)
 	var lamps := StreetLamps.new()
 	lamps.name = "StreetLamps"
 	add_child(lamps)
@@ -58,7 +58,7 @@ func generate() -> void:
 	var signs := NeonSigns.new()
 	signs.name = "NeonSigns"
 	add_child(signs)
-	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng))
+	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng), config.block_spacing)
 	_build_zones(lamps.budget)
 	_build_traffic(network)
 	_build_citizens(network)
