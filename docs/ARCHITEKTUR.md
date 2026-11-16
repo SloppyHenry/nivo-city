@@ -27,6 +27,8 @@ res://
 │   ├── world/
 │   │   ├── world.tscn     # Wurzel der Spielwelt (ab Phase 2)
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
+│   │   ├── terrain/       # HeightField, TerrainMesher, TerrainStreamer, Wasser (ab Welt-W0)
+│   │   ├── region/        # WorldMapData, Straßen-Wege, Landschafts-Inhalt, Regionalverkehr
 │   │   ├── voxel/         # VoxelModel (Resource) + VoxelMeshBuilder
 │   │   ├── city/          # CityConfig, CityGenerator, BuildingFactory
 │   │   ├── roads/         # RoadNetwork, Lane, Intersection, Markierungen
@@ -39,6 +41,7 @@ res://
 │   └── player/            # (Phase 8) fahrbares Auto, Kamera
 ├── resources/
 │   ├── config/            # city_config_default.tres, traffic_timing.tres …
+│   ├── world/             # world_map.json + heightmap.f32 (Export, unveränderlich)
 │   └── profiles/          # vordefinierte Bürger-/Hundeprofile (optional)
 ├── assets/                # nur Fremd- oder Rohdaten: fonts, audio, shaders, textures
 ├── tests/                 # test_runner.gd, test_case.gd, unit/test_*.gd
@@ -70,6 +73,8 @@ main_menu.tscn ──Start──────────► world.tscn (Phase 1:
 
 | System | Klasse(n) | Kennt | Kennt NICHT |
 |---|---|---|---|
+| Gelände (Welt W0/W1) | `HeightField` (rein), `TerrainMesher`, `TerrainStreamer` | Höhenfeld, `ViewRanges` | Bürger, Autos, Ampeln |
+| Weltkarte (Welt W0) | `WorldMapData`, `WorldMapTypes` (rein) | `resources/world/*` | Bürger, Autos, Ampeln |
 | Stadtgenerierung | `CityConfig` (Resource), `CityGenerator` | RoadNetwork, BuildingFactory | Bürger, Autos |
 | Straßennetz | `RoadNetwork`, `Lane`, `Intersection`, `SidewalkGraph` | Geometrie, Knoten/Kanten | Ampelzustände |
 | Ampeln | `TrafficPhaseModel` (rein, testbar), `TrafficLightController` (Node), `TrafficLight`, `PedestrianSignal` | Phasen, Zeiten | Wer wartet |
