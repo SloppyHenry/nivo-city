@@ -18,7 +18,7 @@ const BEAM_SHADER: Shader = preload("res://assets/shaders/vehicle_beam.gdshader"
 const CONE_NEAR_WIDTH: float = 2.0
 const CONE_FAR_WIDTH: float = 5.0
 const CONE_LENGTH: float = 12.0
-const CONE_OPACITY: float = 0.32
+const CONE_OPACITY: float = 0.75
 ## Rücklichtfleck: Breite, Länge, Deckkraft.
 const REAR_WIDTH: float = 2.0
 const REAR_LENGTH: float = 1.5
