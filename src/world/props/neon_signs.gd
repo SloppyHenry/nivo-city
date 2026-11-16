@@ -5,8 +5,9 @@ extends Node3D
 ## Die Schildkörper erscheinen als Leuchtkasten: ein dunkles Feld mit
 ## Neonrand ([assets/shaders/sign_panel.gdshader]) und Neon auf den Seiten-
 ## flächen; die Schrift ist [Label3D], die Leuchtbänder unter den Laden-
-## schildern sind weiteres MultiMesh mit Glow-Shader. Ein Teil der Schilder
-## flackert über [method flicker_level] in [method _process].
+## schildern sind weitere MultiMeshes mit Glow-Shader. Körper und Bänder
+## teilen sich je Viertelrechteck auf [QuarterBatchNode]-Kinder. Ein Teil der
+## Schilder flackert über [method flicker_level] in [method _process].
 
 ## Pixelige Retro-Schrift für alle Schilder.
 const FONT: Font = preload("res://assets/fonts/PressStart2P-Regular.ttf")
@@ -72,10 +73,14 @@ var _flicker_labels: Array[Label3D] = []
 var _flicker_specs: Array[SignSpec] = []
 ## Laufende Zeit für die Flackerfolge.
 var _time: float = 0.0
+## Der Blockabstand der Karte für die Viertelrechtecke.
+var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 
 
 ## Alte Kinder fliegen raus; danach entstehen Körper, Bänder und die Labels.
-func build(specs: Array[SignSpec]) -> void:
+## [spacing] ist der Blockabstand der Karte.
+func build(specs: Array[SignSpec], spacing: float = 44.0) -> void:
+	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
 	_flicker_labels.clear()
@@ -92,27 +97,30 @@ static func sign_basis(normal: Vector3) -> Basis:
 	return Basis.looking_at(-normal, Vector3.UP)
 
 
-## Schildkörper als Leuchtkasten: eine Instanz je Bauplan im lokalen Rahmen.
-func _build_bodies(specs: Array[SignSpec]) -> MultiMeshInstance3D:
+## Schildkörper als Leuchtkasten: eine Instanz je Bauplan im lokalen Rahmen,
+## aufgetteilt nach Viertelrechtecken.
+func _build_bodies(specs: Array[SignSpec]) -> QuarterBatchNode:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	mm.mesh = box
-	mm.instance_count = specs.size()
+	var transforms: Array[Transform3D] = []
+	var colors: Array[Color] = []
+	var customs: Array[Color] = []
 	for i: int in specs.size():
 		var s: SignSpec = specs[i]
 		var basis: Basis = sign_basis(s.normal).scaled_local(s.size)
-		mm.set_instance_transform(i, Transform3D(basis, s.center))
-		mm.set_instance_color(i, s.color)
-		mm.set_instance_custom_data(i, _sign_custom(s))
-	var inst := MultiMeshInstance3D.new()
-	inst.name = "SignBodies"
-	inst.multimesh = mm
-	inst.material_override = _panel_material()
-	return inst
+		transforms.append(Transform3D(basis, s.center))
+		colors.append(s.color)
+		customs.append(_sign_custom(s))
+	return QuarterBatchNode.build(
+		"SignBodies",
+		box,
+		transforms,
+		colors,
+		customs,
+		_panel_material(),
+		_spacing,
+		QuarterBatchNode.GLOW_MARGIN
+	)
 
 
 ## Datenvektor des Schildes: xyz = Normal für Rand und Seiten, a = Flackerphase.
@@ -136,8 +144,9 @@ static func _panel_material() -> ShaderMaterial:
 	return mat
 
 
-## Leuchtband unter jedem Ladenschild: Instanzfarbe ist die Neonfarbe.
-func _build_strips(specs: Array[SignSpec]) -> MultiMeshInstance3D:
+## Leuchtband unter jedem Ladenschild: Instanzfarbe ist die Neonfarbe,
+## aufgetteilt nach Viertelrechtecken.
+func _build_strips(specs: Array[SignSpec]) -> QuarterBatchNode:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	var transforms: Array[Transform3D] = []
@@ -150,24 +159,21 @@ func _build_strips(specs: Array[SignSpec]) -> MultiMeshInstance3D:
 		var pos := Vector3(s.center.x, STRIP_Y, s.center.z)
 		transforms.append(Transform3D(basis, pos))
 		colors.append(s.color)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = box
-	mm.instance_count = transforms.size()
-	for i: int in transforms.size():
-		mm.set_instance_transform(i, transforms[i])
-		mm.set_instance_color(i, colors[i])
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
 	mat.set_shader_parameter(&"energy", STRIP_ENERGY)
 	mat.set_shader_parameter(&"cycle", STRIP_CYCLE)
 	mat.set_shader_parameter(&"on_time", STRIP_ON_TIME)
-	var inst := MultiMeshInstance3D.new()
-	inst.name = "ShopStrips"
-	inst.multimesh = mm
-	inst.material_override = mat
-	return inst
+	return QuarterBatchNode.build(
+		"ShopStrips",
+		box,
+		transforms,
+		colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		mat,
+		_spacing,
+		QuarterBatchNode.GLOW_MARGIN
+	)
 
 
 ## Schrift als Label3D; hochgestellte Schilder bekommen eine Rückseite.
