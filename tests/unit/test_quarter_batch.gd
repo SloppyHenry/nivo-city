@@ -53,21 +53,19 @@ func test_center_is_quarter_middle() -> void:
 	assert_true(origin.distance_to(center) > QUARTER * 0.5, "Der Punkt liegt nicht in der Mitte")
 
 
-## Die Sichtende folgt der Tabellen-Reihe der eingestellten Sichtstufe.
+## Die Sichtende folgt der Nah-Spalte der eingestellten Sichtstufe.
 func test_end_follows_view_stage() -> void:
 	var node := _batch([Vector3(0.0, 0.0, 0.0), Vector3(QUARTER * 3.0, 0.0, 0.0)])
 	var stage: int = Settings.data.graphics.view_distance
-	var row: Vector3 = QuarterBatchNode.END_ROWS[stage]
+	var row: float = ViewRanges.NEAR_END[stage]
 	for child: Node in node.get_children():
-		assert_eq(
-			(child as MultiMeshInstance3D).visibility_range_end, row.x, "Nah-Spalte der Stufe"
-		)
+		assert_eq((child as MultiMeshInstance3D).visibility_range_end, row, "Nah-Spalte der Stufe")
 	Settings.data.graphics.view_distance = SettingsOptions.ViewDistance.NEAR
 	node._process(QuarterBatchNode.REFRESH + 0.1)
 	for child: Node in node.get_children():
 		assert_eq(
 			(child as MultiMeshInstance3D).visibility_range_end,
-			QuarterBatchNode.END_NEAR.x,
+			ViewRanges.NEAR_END[0],
 			"Stufe NEAR setzt die Sichtende auf 220"
 		)
 	Settings.data.graphics.view_distance = stage

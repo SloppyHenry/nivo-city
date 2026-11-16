@@ -2,8 +2,8 @@ class_name QuarterBatchNode
 extends Node3D
 ## Stadt-Batches je Viertel: ein [MultiMeshInstance3D] je Viertelrechteck aus 4 ×
 ## 4 Blockfächern. Die Sichtende jedes Viertels folgt der Sichtstufen-Tabelle
-## (Abschnitt 4) aus [member Settings.view_distance]; ferne Viertel geben ganz
-## auf. Leere Viertel entstehen nicht.
+## von [method ViewRanges.end]; ferne Viertel geben ganz auf. Leere Viertel
+## entstehen nicht.
 
 ## Blockfächer je Viertelseite.
 const CELLS: int = 4
@@ -17,20 +17,12 @@ const FADE_MARGIN: float = 60.0
 const EMPTY_COLORS: Array[Color] = []
 ## Leere Datenliste für Bauteile ohne Instanzdaten.
 const EMPTY_CUSTOMS: Array[Color] = []
-## Rolle „alles” der Tabelle: Sichtende der Nah-Spalte.
+## Rolle „Nah (alles)” der Tabelle: Spalte 0 von [method ViewRanges.end].
 const ROLE_NEAR: int = 0
-## Rolle „nur Großes” der Tabelle: Sichtende der Mittel-Spalte.
+## Rolle „Mittel (nur Großes)” der Tabelle: Spalte 1.
 const ROLE_MID: int = 1
-## Rolle „nur Lichtpunkte” der Tabelle: Sichtende der Fern-Spalte.
+## Rolle „Fern (nur Lichtpunkte)” der Tabelle: Spalte 2.
 const ROLE_GLOW: int = 2
-## Sichtenden der Stufe NEAR (Abschnitt 4: 220, 500, 1000).
-const END_NEAR := Vector3(220.0, 500.0, 1000.0)
-## Sichtenden der Stufe MEDIUM (Abschnitt 4: 320, 800, 1600).
-const END_MEDIUM := Vector3(320.0, 800.0, 1600.0)
-## Sichtenden der Stufe FAR (Abschnitt 4: 420, 1200, 2600).
-const END_FAR := Vector3(420.0, 1200.0, 2600.0)
-## Die drei Reihen in Reihenfolge der [SettingsOptions.ViewDistance].
-const END_ROWS: Array[Vector3] = [END_NEAR, END_MEDIUM, END_FAR]
 
 ## Rolle dieses Batches nach der Tabellen-Spalte.
 var _role: int = ROLE_MID
@@ -112,18 +104,9 @@ static func _quarter_mesh(
 	return inst
 
 
-## Das Sichtende der Stufe zu [role]: Spalte der Reihe nach [Settings.view_distance].
+## Das Sichtende der eingestellten Sichtstufe zu [role]: Spalte der Tabelle.
 static func _end_for(role: int) -> float:
-	var row: Vector3 = END_ROWS[clampi(
-		Settings.data.graphics.view_distance, 0, END_ROWS.size() - 1
-	)]
-	match role:
-		ROLE_NEAR:
-			return row.x
-		ROLE_MID:
-			return row.y
-		_:
-			return row.z
+	return ViewRanges.end(Settings.data.graphics.view_distance, role)
 
 
 ## Wirft den ganzen Batch keinen Schatten; für additive Bodenflecke.
