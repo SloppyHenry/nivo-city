@@ -8,8 +8,9 @@ const TILE := TerrainMesher.TILE
 
 ## Die gemessenen Kachel-Zahlen um die Kamera (0, 0): 60, 148, 368.
 const TILE_COUNTS: Array[int] = [60, 148, 368]
-## Die gemessene Eckpunkt-Zahl der groben Mesh über ±5000 bei Schritt 80.
-const COARSE_VERTS := 76758
+## Die gemessene Eckpunkt-Zahl der groben Mesh über ±5000 bei Schritt 80
+## (nach dem push_out-Fix: nur noch voll innen liegende Rasterzellen zerfallen).
+const COARSE_VERTS := 93150
 
 var _field: HeightField = null
 var _uses: LandUseMap = null
@@ -176,7 +177,7 @@ func test_area_cells_and_build_area() -> void:
 	assert_eq(coarse.verts.size(), COARSE_VERTS, "Eckpunkte der groben Mesh.")
 	assert_eq(coarse.normals.size(), COARSE_VERTS, "Normalen der groben Mesh.")
 	assert_eq(coarse.colors.size(), COARSE_VERTS, "Farben der groben Mesh.")
-	assert_eq(93750 - coarse.verts.size(), 16992, "zerfallene Flächen der groben Mesh.")
+	assert_eq(93750 - coarse.verts.size(), 600, "zerfallene Flächen der groben Mesh.")
 	var wrong := 0
 	var min_x := 1e30
 	var max_x := -1e30

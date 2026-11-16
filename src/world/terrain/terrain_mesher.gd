@@ -27,6 +27,9 @@ class Tile:
 	var colors: PackedColorArray = PackedColorArray()
 	## Farb-Cache je Eckpunkt (x, z) während des Baus; spart doppelte _colour-Aufrufe.
 	var color_cache: Dictionary = {}
+	## Absenkung der Kachel (horizon-Mesh); Korridor der Regionsstraßen (W2.3).
+	var drop: float = 0.0
+	var corridor: RoadCorridor = null
 
 
 static var _material: StandardMaterial3D = null
@@ -46,19 +49,27 @@ static func area_cells(from: Vector2, to: Vector2, step: float) -> Vector2i:
 ## Die Eckpunkte eines Rechtecks in beliebigem Schritt: keine Kanten-Streifen,
 ## die Höhen sind um [drop] tiefer gedreht, zerfallende Flächen bleiben weg.
 static func build_area(
-	field: HeightField, uses: LandUseMap, from: Vector2, to: Vector2, step: float, drop: float
+	field: HeightField,
+	uses: LandUseMap,
+	from: Vector2,
+	to: Vector2,
+	step: float,
+	drop: float = 0.0,
+	corridor: RoadCorridor = null
 ) -> Tile:
 	var tile := Tile.new()
+	tile.drop = drop
+	tile.corridor = corridor
 	var cells := area_cells(from, to, step)
 	for row: int in range(cells.y):
 		for col: int in range(cells.x):
 			var x0 := from.x + float(col) * step
 			var z0 := from.y + float(row) * step
 			var corners: Array = [
-				_corner(field, x0, z0, drop),
-				_corner(field, x0 + step, z0, drop),
-				_corner(field, x0 + step, z0 + step, drop),
-				_corner(field, x0, z0 + step, drop),
+				_corner(tile, field, x0, z0),
+				_corner(tile, field, x0 + step, z0),
+				_corner(tile, field, x0 + step, z0 + step),
+				_corner(tile, field, x0, z0 + step),
 			]
 			_add_quad_points(tile, field, uses, corners)
 	return tile
@@ -71,8 +82,11 @@ static func vertex_count(step: int) -> int:
 
 
 ## Die Mesh-Daten einer Kachel mit dem Ursprung [origin] und dem Schritt [step].
-static func build_tile(field: HeightField, uses: LandUseMap, origin: Vector2, step: int) -> Tile:
+static func build_tile(
+	field: HeightField, uses: LandUseMap, origin: Vector2, step: int, corridor: RoadCorridor = null
+) -> Tile:
 	var tile := Tile.new()
+	tile.corridor = corridor
 	var cells := cell_count(step)
 	for row: int in range(cells):
 		for col: int in range(cells):
@@ -117,10 +131,10 @@ static func _add_quad(
 	var x1 := x0 + float(step)
 	var z1 := z0 + float(step)
 	var corners: Array = [
-		_corner(field, x0, z0),
-		_corner(field, x1, z0),
-		_corner(field, x1, z1),
-		_corner(field, x0, z1),
+		_corner(tile, field, x0, z0),
+		_corner(tile, field, x1, z0),
+		_corner(tile, field, x1, z1),
+		_corner(tile, field, x0, z1),
 	]
 	_add_quad_points(tile, field, uses, corners)
 
@@ -191,10 +205,10 @@ static func _skirt_band(
 		var outer_low := _along(axis, outer, low)
 		var outer_high := _along(axis, outer, high)
 		var corners: Array = [
-			_corner(field, inner_low.x, inner_low.y),
-			_corner(field, inner_high.x, inner_high.y),
-			_corner(field, outer_high.x, outer_high.y),
-			_corner(field, outer_low.x, outer_low.y),
+			_corner(tile, field, inner_low.x, inner_low.y),
+			_corner(tile, field, inner_high.x, inner_high.y),
+			_corner(tile, field, outer_high.x, outer_high.y),
+			_corner(tile, field, outer_low.x, outer_low.y),
 		]
 		_add_quad_points(tile, field, uses, corners)
 
@@ -224,15 +238,22 @@ static func _face(tile: Tile, points: Array, colors: Array) -> void:
 		tile.colors.append(colors[i])
 
 
-## Der Eckpunkt einer Kachel: geschoben aus dem Stadt-Raster, Höhe aus dem Höhenfeld.
-static func _corner(field: HeightField, x: float, z: float, drop: float = 0.0) -> Vector3:
+## Der Eckpunkt einer Kachel: geschoben aus dem Stadt-Raster; Höhe aus dem
+## Höhenfeld, im Straßenkorridor auf die Straßenhöhe gemischt (nicht an Brücken).
+static func _corner(tile: Tile, field: HeightField, x: float, z: float) -> Vector3:
 	var point := _push_out(x, z)
-	return Vector3(point.x, field.world_y(point.x, point.y) - drop, point.y)
+	var y := field.world_y(point.x, point.y) - tile.drop
+	if tile.corridor != null:
+		var q: Dictionary = tile.corridor.query(point.x, point.y)
+		if float(q.weight) > 0.0 and not q.bridge:
+			y = lerpf(y, float(q.y), float(q.weight))
+	return Vector3(point.x, y, point.y)
 
 
-## Punkte innerhalb ±452 werden auf die nächste Kante des Stadt-Rasters geschoben.
+## Punkte innerhalb ±452 (beide Achsen) werden auf die nächste Kante des
+## Stadt-Rasters geschoben; Punkte nur einer Achse innen bleiben liegen.
 static func _push_out(x: float, z: float) -> Vector2:
-	if absf(x) >= GRID_HALF and absf(z) >= GRID_HALF:
+	if absf(x) >= GRID_HALF or absf(z) >= GRID_HALF:
 		return Vector2(x, z)
 	var edge_x := -GRID_HALF if x < 0.0 else GRID_HALF
 	var edge_z := -GRID_HALF if z < 0.0 else GRID_HALF

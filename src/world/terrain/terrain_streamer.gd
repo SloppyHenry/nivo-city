@@ -18,6 +18,9 @@ const BAND_STEPS: Array[int] = [4, 8, 16, 32]
 
 var _field: HeightField = null
 var _uses: LandUseMap = null
+var _corridor: RoadCorridor = null
+## Die gebündelten Regionsstraßen (Pfade, Profile, Korridor) dieser Welt.
+var roads: RegionRoads = null
 var _tiles: Dictionary = {}
 var _tile_steps: Dictionary = {}
 var _pending: Array[Vector2] = []
@@ -25,10 +28,11 @@ var _timer := 0.0
 var _horizon: MeshInstance3D = null
 
 
-## Höhenfeld und Landnutzung-Raster; legt die horizon-Mesh an und die Kacheln.
-func setup(field: HeightField, uses: LandUseMap) -> void:
+## Höhenfeld, Landnutzung und optionaler Straßenkorridor; legt horizon-Mesh und Kacheln an.
+func setup(field: HeightField, uses: LandUseMap, corridor: RoadCorridor = null) -> void:
 	_field = field
 	_uses = uses
+	_corridor = corridor
 	_build_horizon()
 	_pending = _wanted(Vector2.ZERO)
 
@@ -38,7 +42,12 @@ func height_field() -> HeightField:
 	return _field
 
 
-## Beim Start: Höhenfeld und Kartendaten laden, dann das Gelände legen.
+## Die Regionsstraßen dieser Welt (Pfade, Profile, Korridor); null vor setup().
+func region_roads() -> RegionRoads:
+	return roads
+
+
+## Beim Start: Höhenfeld und Kartendaten laden, Straßenkorridor bauen, Gelände legen.
 func _ready() -> void:
 	if _field != null:
 		return
@@ -47,7 +56,9 @@ func _ready() -> void:
 	if field == null or data == null:
 		push_error("Geländekacheln brauchen Höhenfeld und Weltkarte.")
 		return
-	setup(field, LandUseMap.from_map(data))
+	var uses := LandUseMap.from_map(data)
+	roads = RegionRoads.build(data, field, uses)
+	setup(field, uses, roads.corridor)
 
 
 ## baut höchstens eine Kachel je Bild; die Entfernungen alle 0,25 s neu.
@@ -74,7 +85,7 @@ func _build_horizon() -> void:
 	var span := float(_field.size - 1) * _field.cell
 	var extent := _field.origin + Vector2(span, span)
 	var tile := TerrainMesher.build_area(
-		_field, _uses, _field.origin, extent, COARSE_STEP, COARSE_DROP
+		_field, _uses, _field.origin, extent, COARSE_STEP, COARSE_DROP, _corridor
 	)
 	_horizon = MeshInstance3D.new()
 	_horizon.name = "Horizon"
@@ -107,7 +118,7 @@ func _build_next(camera_xz: Vector2) -> void:
 	var step := step_for(rect_distance(origin, camera_xz), _stage())
 	if step <= 0:
 		return
-	var tile := TerrainMesher.build_tile(_field, _uses, origin, step)
+	var tile := TerrainMesher.build_tile(_field, _uses, origin, step, _corridor)
 	if tile.verts.is_empty():
 		return
 	var placed := MeshInstance3D.new()
