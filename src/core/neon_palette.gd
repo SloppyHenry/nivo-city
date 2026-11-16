@@ -176,3 +176,8 @@ const TERRAIN_COLORS: Array[Color] = [
 	WATER,
 	SIDEWALK,
 ]
+
+# --- Landschaft der großen Welt (W3) ---------------------------------------
+## Heuballen auf Feldern; tote Baumkrone in der Sperrzone.
+const HAY := Color("7a6030")
+const TREE_DEAD := Color("2a241c")

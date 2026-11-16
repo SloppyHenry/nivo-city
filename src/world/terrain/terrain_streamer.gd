@@ -21,6 +21,8 @@ var _uses: LandUseMap = null
 var _corridor: RoadCorridor = null
 ## Die gebündelten Regionsstraßen (Pfade, Profile, Korridor) dieser Welt.
 var roads: RegionRoads = null
+## Die geladenen Kartendaten (z. B. für den Landschafts-Streamer, W3).
+var map_data: WorldMapData = null
 var _tiles: Dictionary = {}
 var _tile_steps: Dictionary = {}
 var _pending: Array[Vector2] = []
@@ -47,6 +49,24 @@ func region_roads() -> RegionRoads:
 	return roads
 
 
+## Die Landnutzung des Streamers (z. B. für den Landschafts-Streamer, W3).
+func land_uses() -> LandUseMap:
+	return _uses
+
+
+## Die Ursprünge aller liegenden Kacheln.
+func tile_origins() -> Array[Vector2]:
+	var origins: Array[Vector2] = []
+	for origin: Vector2 in _tiles.keys():
+		origins.append(origin)
+	return origins
+
+
+## Der Schritt der Kachel zu [origin]; -1, wenn keine Kachel dort liegt.
+func tile_step_at(origin: Vector2) -> int:
+	return int(_tile_steps.get(origin, -1))
+
+
 ## Beim Start: Höhenfeld und Kartendaten laden, Straßenkorridor bauen, Gelände legen.
 func _ready() -> void:
 	if _field != null:
@@ -58,6 +78,7 @@ func _ready() -> void:
 		return
 	var uses := LandUseMap.from_map(data)
 	roads = RegionRoads.build(data, field, uses)
+	map_data = data
 	setup(field, uses, roads.corridor)
 
 

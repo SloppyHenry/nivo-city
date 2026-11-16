@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/world/terrain/terrain_streamer.gd" id="7_terrain"]
 [ext_resource type="Script" path="res://src/world/terrain/water_surfaces.gd" id="8_water"]
 [ext_resource type="Script" path="res://src/world/region/road_builder_region.gd" id="9_roads"]
+[ext_resource type="Script" path="res://src/world/region/landscape_streamer.gd" id="10_land"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -32,6 +33,9 @@ script = ExtResource("8_water")
 
 [node name="Roads" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("9_roads")
+
+[node name="Landscape" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("10_land")
 
 [node name="City" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("5_city")

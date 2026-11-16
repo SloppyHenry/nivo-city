@@ -23,6 +23,7 @@ func _ready() -> void:
 	_setup_driving()
 	_setup_ground()
 	_setup_roads()
+	_setup_landscape()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -55,6 +56,15 @@ func _setup_roads() -> void:
 	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
 	var roads_node: RoadBuilderRegion = scene.get_node("Roads") as RoadBuilderRegion
 	roads_node.setup(terrain.region_roads(), terrain.height_field())
+
+
+## Landschafts-Inhalt der Geländekacheln anlegen (W3): Karte, Landnutzung und
+## Höhenfeld kommen vom Terrain-Knoten.
+func _setup_landscape() -> void:
+	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
+	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
+	var landscape: LandscapeStreamer = scene.get_node("Landscape") as LandscapeStreamer
+	landscape.setup(terrain.map_data, terrain.land_uses(), terrain.height_field(), terrain)
 
 
 ## Hinweistext je nach Fahrmodus.
