@@ -131,6 +131,7 @@ func _build_beams() -> MultiMeshInstance3D:
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2.ONE
 	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = mesh
