@@ -28,9 +28,11 @@ const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
 const MAX_FOG_DENSITY: float = 0.021
 ## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
 ## Himmelanteil (0,55 wie im Mockup) und der Füllfarbe (0,35 wie im Mockup).
+## Die Energie 2,1 hellt die unbeleuchteten Fassaden neben den Laternen auf
+## (Fehlerliste 11.C, E2).
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 1.0
+const AMBIENT_ENERGY: float = 2.1
 const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES wie im Mockup, mit dessen Belichtung 0,9. Das Mockup schneidet seine
 ## hellen Kerle ab (Basic-Materialien × 2,6 werden weiß); Godots ACES drückt

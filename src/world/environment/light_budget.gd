@@ -9,7 +9,9 @@ extends Node3D
 ## Eimer einsortiert; geprüft werden nur die Eimer im Umkreis der Kamera.
 ## Beim Wechsel einer Quelle blendet das Licht in 0,3 s aus und wieder ein.
 
-## Reichweite der echten Lichter.
+## Reichweite der echten Lichter: 13 m treffen die Fassadenflächen hinter den
+## Gehwegen (8 bis 14 m von der Fahrbahnmitte). Für die Fassadenhelligkeit
+## wirkt das Umgebungslicht dazu (Fehlerliste 11.C, E2).
 const LIGHT_RANGE: float = 13.0
 ## Lichtenergie je Laterne. Das Mockup leuchtete mit der Stärke 14; Godot
 ## legt mehrere echte Lichter auf dieselbe Fläche, darum 3 – sonst überstrahlt
