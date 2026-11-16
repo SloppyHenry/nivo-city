@@ -151,3 +151,22 @@ static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
 static func flat(color: Color, energy: float) -> Color:
 	var linear := color.srgb_to_linear()
 	return Color(linear.r * energy, linear.g * energy, linear.b * energy, color.a).linear_to_srgb()
+
+
+# --- Terrain der großen Welt (W1.2) ------------------------------------------
+## Fels an steilen Hängen (über 35 Grad) und Schnee über 1650 m über Meer.
+const TERRAIN_ROCK := Color("3f4a5a")
+const TERRAIN_SNOW := Color("b9c8dd")
+## Die Terrain-Farben je Landnutzung, Index wie in `LandUseMap.Use`:
+## GRASS, FIELD, MEADOW, FOREST, DEAD_FOREST, WASTE, SALT, WATER, DISTRICT.
+const TERRAIN_COLORS: Array[Color] = [
+	GRASS,
+	FIELD_LOW,
+	GRASS_EDGE,
+	TREE_LEAF,
+	TREE_TRUNK,
+	SITE,
+	SAND,
+	WATER,
+	SIDEWALK,
+]
