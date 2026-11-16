@@ -2,7 +2,8 @@ extends SceneTree
 ## Misst Draw Calls, Objekte und FPS der Welt nach 5 s Laufzeit.
 ## Nutzer-Argumente: "raw" (ohne VSync messen), optional Pose name:yaw:pitch:dist:tx:ty:tz,
 ## optional "off:<name>", das ein System vor der Messung stilllegt (siehe OFF_NODES),
-## optional "noshadow" (Mondlicht-Schatten aus – nur zum Profilieren).
+## optional "noshadow" (Mondlicht-Schatten aus – nur zum Profilieren),
+## optional "stage:<n>" (Sichtstufe 0=Nah, 1=Mittel, 2=Weit vor der Messung).
 
 var _frames: int = 0
 var _t0: int = 0
@@ -11,6 +12,8 @@ var _raw: bool = false
 var _off: PackedStringArray = []
 var _no_shadow: bool = false
 var _no_post: bool = false
+## Sichtstufe vor der Messung: -1 = eingestellt, 0..2 = vorgegeben.
+var _stage: int = -1
 ## Anzahl der Phasenwechsel während der Messung.
 var _phase_changes: int = 0
 
@@ -47,8 +50,13 @@ func _initialize() -> void:
 			_no_shadow = true
 		elif arg == "nopost":
 			_no_post = true
+		elif arg.begins_with("stage:"):
+			_stage = int(arg.trim_prefix("stage:"))
 		elif arg.contains(":"):
 			_pose = arg.split(":")
+	if _stage >= 0:
+		Settings.data.graphics.view_distance = _stage
+		print("STAGE ", _stage)
 	change_scene_to_file("res://src/world/world.tscn")
 
 
