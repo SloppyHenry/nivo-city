@@ -28,8 +28,8 @@ void fragment() {
 		// Kegel: die Breite ist hinten 0,2 und vorn 0,5 der Meshbreite.
 		float half_w = mix(0.2, 0.5, t);
 		mask = clamp((half_w - abs(UV.x - 0.5)) * 8.0, 0.0, 1.0);
-		float near = 1.0 - t;
-		fade = near * near;
+		// Der Abfall ist gerade, sonst ist der Kegel nach 4 m schon weg.
+		fade = 1.0 - t;
 	} else {
 		// Fleck: Fallkurve wie beim Laternenfleck.
 		float d = clamp(length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);
