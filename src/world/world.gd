@@ -22,6 +22,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_setup_driving()
 	_setup_ground()
+	_setup_roads()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -46,6 +47,14 @@ func _setup_ground() -> void:
 	var camera: DebugCamera = scene.get_node("Camera3D") as DebugCamera
 	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
 	camera.ground = terrain.height_field()
+
+
+## Regionsstraßen rendern: holt sich Pfade, Profile und Höhenfeld vom Terrain-Knoten.
+func _setup_roads() -> void:
+	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
+	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
+	var roads_node: RoadBuilderRegion = scene.get_node("Roads") as RoadBuilderRegion
+	roads_node.setup(terrain.region_roads(), terrain.height_field())
 
 
 ## Hinweistext je nach Fahrmodus.
