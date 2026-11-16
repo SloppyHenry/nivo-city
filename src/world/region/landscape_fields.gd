@@ -120,7 +120,7 @@ static func _stripe_lines(
 		var off := (float(i) - float(n) * 0.5) * style.step
 		var from := center + perp * off - dir * extent
 		var to := center + perp * off + dir * extent
-		for run: Array in _inside_runs(from, to, zone.polygon, ctx, 2.0):
+		for run: Array in _inside_runs(from, to, ctx, 2.0):
 			var a: Vector2 = run[0]
 			var b: Vector2 = run[1]
 			var mid := (a + b) * 0.5
@@ -169,9 +169,12 @@ static func _add_bales(
 		placed += 1
 
 
-## Die Inside-Läufe der Strecke [from]→[to] im Polygon (Abtastung [step] m).
+## Die Inside-Läufe der Strecke [from]→[to] im Feld (Abtastung [step] m).
+## Innen heißt: Landnutzungs-Raster sagt FIELD — das kodiert die Feldpolygone
+## bereits in 20-m-Zellen und ist um Größenordnungen schneller als eine
+## Punkt-in-Polygon-Prüfung auf jedem Abtastpunkt.
 static func _inside_runs(
-	from: Vector2, to: Vector2, polygon: PackedVector2Array, ctx: LandscapePlanner.Ctx, step: float
+	from: Vector2, to: Vector2, ctx: LandscapePlanner.Ctx, step: float
 ) -> Array:
 	var runs: Array = []
 	var n := maxi(int(from.distance_to(to) / step), 1)
@@ -179,10 +182,7 @@ static func _inside_runs(
 	var in_run := false
 	for s: int in n + 1:
 		var p := from.lerp(to, float(s) / float(n))
-		var inside := (
-			Geometry2D.is_point_in_polygon(p, polygon)
-			and ctx.uses.use_at(p.x, p.y) == LandUseMap.Use.FIELD
-		)
+		var inside := ctx.uses.use_at(p.x, p.y) == LandUseMap.Use.FIELD
 		if inside and not in_run:
 			run_start = p
 			in_run = true
