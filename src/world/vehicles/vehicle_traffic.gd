@@ -57,6 +57,12 @@ func _fits(driver: VehicleDriver) -> bool:
 	return true
 
 
+## Die Stufe je Auto; 0 ist die volle Stufe, darum genügt [resize].
+var _levels: Array[int] = []
+## Zähler der Frames seit dem letzten Update.
+var _frame: int = 0
+
+
 ## Die Kennnummer von [vehicle] in [member vehicles]; -1 wenn nicht enthalten.
 func _index_of(vehicle: Vehicle) -> int:
 	for i: int in vehicles.size():
@@ -98,18 +104,43 @@ func _gap_with(index: int, pos: Array[Vector2], head: Array[Vector2]) -> float:
 	return best
 
 
-## Steuert alle Autos mit der Framezeit.
+## Die Kamera der Viewport oder null ohne Viewport.
+func _camera() -> Camera3D:
+	var vp: Viewport = get_viewport()
+	return null if vp == null else vp.get_camera_3d()
+
+
+## Stuft alle Autos nach der Entfernung zu [origin]; schlafende sind unsichtbar.
+func _apply_activity(origin: Vector3) -> void:
+	_levels.resize(vehicles.size())
+	for i: int in vehicles.size():
+		var lvl: int = ActivityLevel.level(origin.distance_to(vehicles[i].global_position))
+		_levels[i] = lvl
+		vehicles[i].visible = lvl != ActivityLevel.SLEEP
+
+
+## Steuert alle Autos nach ihrer Aktivitätsstufe.
 func _process(delta: float) -> void:
+	var cam: Camera3D = _camera()
+	if cam != null:
+		_apply_activity(cam.global_position)
 	step(delta)
 
 
 ## Fortschritt: zuerst die Frame-Werte aller Autos sammeln, dann jeder
-## vorwärts; alle Autos sehen damit die Positionen vor dem Fortschritt.
+## vorwärts; schlafende Autos überspringen, grobe nur jeder 4. Frame mit der
+## vierfachen Zeit. Alle übrigen sehen die Positionen vor dem Fortschritt.
 func step(delta: float) -> void:
+	_levels.resize(vehicles.size())
 	var pos: Array[Vector2] = _frame_positions()
 	var head: Array[Vector2] = _frame_headings()
+	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
 	for i: int in vehicles.size():
-		vehicles[i].advance(delta, _gap_with(i, pos, head))
+		var lvl: int = _levels[i]
+		if lvl == ActivityLevel.SLEEP or (lvl == ActivityLevel.COARSE and not tick):
+			continue
+		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), _gap_with(i, pos, head))
+	_frame += 1
 
 
 ## Freier Stoßstangen-Abstand zum nächsten Hindernis vor diesem Auto: der
