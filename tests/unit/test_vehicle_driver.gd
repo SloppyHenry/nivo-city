@@ -187,6 +187,29 @@ func test_follows_lead_gap() -> void:
 	assert_true(found, "Kein Seed steht nach 10 s bei Gap 3 m")
 
 
+## Das Bremslicht: bei knappem Gap verzögert das Auto (`braking` true), auf
+## freier Straße verzögert es nicht (`braking` false). Beide Fälle über Seeds.
+func test_braking_flag() -> void:
+	var found_brake := false
+	var found_cruise := false
+	for seed_value: int in range(1, FOLLOW_SEEDS + 1):
+		var w := _setup(seed_value)
+		var driver := _driver(w)
+		_step(w, STEP, LEAD_GAP)
+		if driver.speed > SPEED_EPS and driver.braking:
+			found_brake = true
+		_free(w)
+		var free := _setup(seed_value)
+		var cruising := _driver(free)
+		if not cruising.must_stop() and cruising.speed > SPEED_EPS:
+			cruising.update(STEP, INF)
+			if not cruising.braking:
+				found_cruise = true
+		_free(free)
+	assert_true(found_brake, "Kein Seed verzögert bei Gap 3 m")
+	assert_true(found_cruise, "Kein Seed fährt ohne Bremslicht")
+
+
 ## Ein Auto, das bei knappem Gap nicht weiterkommt, wird nach dem Stillstand
 ## zum Geister und fährt danach wieder.
 func test_ghost_after_stuck() -> void:
@@ -243,5 +266,5 @@ func test_turn_completes() -> void:
 
 ## Zusammenfassung: geprüft sind Start auf Straße, Rechtsverkehr, Tempo auf
 ## freier Straße, TURN nur bei Grün oder Gelb, Überweg-Halt, Vordermann-Gap,
-## Geister nach Stillstand, gap_to und Kreuzungsquerungen. Der Vordermann in
-## der Kurve selbst ist in `test_vehicle_turn.gd` geprüft.
+## Bremslicht-Melde, Geister nach Stillstand, gap_to und Kreuzungsquerungen.
+## Der Vordermann in der Kurve selbst ist in `test_vehicle_turn.gd` geprüft.

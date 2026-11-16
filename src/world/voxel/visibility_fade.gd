@@ -13,8 +13,8 @@ const CAR_END: float = 320.0
 const CAR_FADE: float = 80.0
 
 
-## Setzt Entfernungs-Blendung auf ein Mesh-Kind; der Anfang bleibt bei 0.
-static func apply(mesh: MeshInstance3D, end_m: float, fade_m: float) -> void:
-	mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	mesh.visibility_range_end = end_m
-	mesh.visibility_range_end_margin = fade_m
+## Setzt Entfernungs-Blendung auf ein Sichtobjekt; der Anfang bleibt bei 0.
+static func apply(instance: GeometryInstance3D, end_m: float, fade_m: float) -> void:
+	instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	instance.visibility_range_end = end_m
+	instance.visibility_range_end_margin = fade_m

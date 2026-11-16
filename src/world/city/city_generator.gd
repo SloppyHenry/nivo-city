@@ -103,6 +103,10 @@ func _build_vehicles(net: RoadNetwork) -> void:
 	)
 	traffic_node.spawn(count, road_graph, traffic, _rng)
 	vehicles = traffic_node
+	var lights := VehicleLights.new()
+	lights.name = "VehicleLights"
+	traffic_node.add_child(lights)
+	lights.setup(traffic_node)
 
 
 ## Zonen-Chunks als Kinder des Generators; Vorstadt, Industrie und Land werden

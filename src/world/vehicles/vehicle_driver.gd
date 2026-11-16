@@ -59,6 +59,8 @@ var next_dir: int = 0
 var s: float = 0.0
 ## Aktuelles Tempo (m/s).
 var speed: float = 0.0
+## True, solange das Auto verzögert: das Zieltempo liegt unter dem aktuellen.
+var braking: bool = false
 ## Gewürfeltes Wunschtempo (m/s).
 var cruise: float = 0.0
 ## Stillstandszeit in Sekunden.
@@ -174,12 +176,14 @@ func must_stop() -> bool:
 ## Simuliert einen Schritt: Zieltempo aus Kreuzungs-, Ampel- und Überweg-
 ## Pflicht und aus dem Vordermann (lead_gap = freier Stoßstangen-Abstand,
 ## INF ohne Vordermann), dann Tempo und Strecke; Stillstand und Etappenwechsel.
+## [member braking] meldet dem Licht, ob das Auto dabei verzögert.
 func update(delta: float, lead_gap: float) -> void:
 	var target: float = TURN_SPEED if mode == Mode.TURN else cruise
 	if mode == Mode.SEGMENT and must_stop():
 		target = minf(target, sqrt(2.0 * DECEL * distance_to_stop()))
 	if lead_gap < INF and (mode == Mode.TURN or not ghost):
 		target = minf(target, _brake_target(lead_gap))
+	braking = target < speed - STOP_EPSILON
 	var accel: float = ACCEL if target > speed else DECEL
 	speed = move_toward(speed, target, accel * delta)
 	s += speed * delta
