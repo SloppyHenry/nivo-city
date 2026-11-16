@@ -138,7 +138,7 @@ func _build_beams() -> MultiMeshInstance3D:
 	node.multimesh = mm
 	var mat := ShaderMaterial.new()
 	mat.shader = BEAM_SHADER
-	node.material = mat
+	node.material_override = mat
 	VisibilityFade.apply(node, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
 	return node
 
