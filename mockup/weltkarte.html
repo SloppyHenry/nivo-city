@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weltkarte Entwurf</title>
+<!--
+  Entwurf der großen Weltkarte (nur Karte, keine Landschaft).
+  Koordinaten in Metern, wie im Spiel: x = Osten, z = Süden (SVG-y = Welt-z).
+  Ursprung = Mitte der heutigen Rasterstadt (Neontal). Karte 10 km × 10 km.
+-->
+<style>
+@font-face{font-family:'Silkscreen';src:url('../assets/fonts/Silkscreen-Regular.ttf')}
+@font-face{font-family:'Silkscreen';font-weight:700;src:url('../assets/fonts/Silkscreen-Bold.ttf')}
+@font-face{font-family:'PS2P';src:url('../assets/fonts/PressStart2P-Regular.ttf')}
+:root{--bg:#07040f;--panel:#0c0917;--line:#2a2150;--txt:#ddd6f5;--dim:#8a82ad;
+  --pink:#ff2fd0;--cyan:#22e7ff;--yellow:#ffe14a;--green:#7cff4f;--orange:#ff6a2a;--violet:#a05cff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Silkscreen',monospace;overflow:hidden}
+#app{display:grid;grid-template-columns:310px 1fr;height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 16px 24px;font-size:12px;line-height:1.45}
+h1{font-family:'PS2P',monospace;font-weight:400;font-size:14px;color:var(--pink);text-shadow:0 0 8px var(--pink);margin:0 0 4px;line-height:1.6}
+h2{font-family:'PS2P',monospace;font-weight:400;font-size:9px;color:var(--cyan);margin:18px 0 8px;letter-spacing:1px}
+.sub{color:var(--dim);margin:0}
+.layers label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.layers input{accent-color:var(--pink)}
+.legend{display:grid;grid-template-columns:18px 1fr;gap:4px 8px;align-items:center}
+.sw{width:16px;height:12px;border:1px solid #fff3;border-radius:2px}
+#info{border:1px solid var(--line);border-radius:6px;padding:10px;min-height:110px;background:#08061099}
+#info b{color:var(--yellow);font-weight:700;font-size:13px}
+#info .k{color:var(--cyan)}
+#info p{margin:6px 0 0;color:var(--txt)}
+table{border-collapse:collapse;width:100%}
+td{padding:2px 0;border-bottom:1px dashed #2a215080}
+td:last-child{text-align:right;color:var(--yellow)}
+#map{position:relative;overflow:hidden;min-height:0}
+svg#svg{width:100%;height:100%;display:block;cursor:grab;background:#04030a;touch-action:none}
+svg#svg.drag{cursor:grabbing}
+.hud{position:absolute;font-size:11px;color:var(--dim);background:#0c0917cc;border:1px solid var(--line);border-radius:6px;padding:6px 8px;pointer-events:none}
+#coords{left:12px;bottom:12px}
+#scale{right:12px;bottom:12px;text-align:center}
+#scale .bar{height:6px;border:1px solid var(--txt);border-top:0;margin-top:4px}
+#zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:34px;height:34px;background:#0c0917dd;color:var(--txt);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:16px;cursor:pointer}
+#zoom button:hover{border-color:var(--pink);color:var(--pink)}
+#compass{position:absolute;right:58px;top:12px;width:44px;height:44px;pointer-events:none}
+.feat{cursor:pointer}
+.feat:hover{filter:brightness(1.5)}
+.lbl{font-family:'Silkscreen',monospace;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#05030a;stroke-linejoin:round;pointer-events:none}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr;grid-template-rows:1fr 40%}
+  aside{order:2;border-right:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+  <h1>WELTKARTE<br>ENTWURF</h1>
+  <p class="sub">10 × 10 km · zwei Regionen, durch die Vela getrennt. Ziehen = verschieben, Mausrad = zoomen, Fläche anfahren = Info.</p>
+
+  <h2>AUSGEWÄHLT</h2>
+  <div id="info"><span class="sub">Fahr mit der Maus über einen Bezirk, Ort oder Punkt.</span></div>
+
+  <h2>EBENEN</h2>
+  <div class="layers" id="layers"></div>
+
+  <h2>LEGENDE</h2>
+  <div class="legend" id="legend"></div>
+
+  <h2>HÖHEN</h2>
+  <div id="hbar" style="height:12px;border-radius:3px;border:1px solid #fff3"></div>
+  <div style="display:flex;justify-content:space-between;color:var(--dim)"><span>100 m</span><span>650</span><span>1200</span><span>1700 m</span></div>
+  <p class="sub" style="margin-top:6px">Tal ≈ 210 m · Hochebene ≈ 300 m · Kronhöhe ≈ 640 m · Ostkamm bis ≈ 2200 m. Höhenlinien alle 50 m, kräftig alle 250 m.</p>
+
+  <h2>GRÖSSENORDNUNG</h2>
+  <table>
+    <tr><td>Diese Karte</td><td>100 km²</td></tr>
+    <tr><td>davon begehbar ohne Hochgebirge</td><td>≈ 80 km²</td></tr>
+    <tr><td>GTA V (Land, grob)</td><td>≈ 80 km²</td></tr>
+    <tr><td>Red Dead 2 (grob)</td><td>≈ 75 km²</td></tr>
+    <tr><td>Night City inkl. Badlands (grob)</td><td>≈ 60 km²</td></tr>
+    <tr><td>Neontal bebaut</td><td id="aNeontal">–</td></tr>
+    <tr><td>Kronhöhe bebaut</td><td id="aKronhöhe">–</td></tr>
+    <tr><td>Los Santos (GTA V, grob)</td><td>≈ 25–30 km²</td></tr>
+    <tr><td>Region laut AUFTRAG_REGION</td><td>64 km²</td></tr>
+    <tr><td>Heutige Karte (904 m)</td><td>0,8 km²</td></tr>
+  </table>
+  <p class="sub" style="margin-top:8px">Vergleichswerte sind ungefähre, oft genannte Größen. Sie sollen nur die Größenordnung zeigen.</p>
+</aside>
+<div id="map">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="-5200 -5200 10400 10400" preserveAspectRatio="xMidYMid meet">
+    <defs id="defs"></defs>
+    <g id="root"></g>
+  </svg>
+  <svg id="compass" viewBox="-22 -22 44 44"><circle r="20" fill="#0c0917cc" stroke="#2a2150"/><path d="M0-16 5 0 0 3-5 0Z" fill="#ff2fd0"/><path d="M0 16 5 0 0 3-5 0Z" fill="#8a82ad"/><text y="-9" x="0" font-size="7" fill="#fff" text-anchor="middle" font-family="Silkscreen">N</text></svg>
+  <div id="zoom"><button id="zin" title="Hineinzoomen">+</button><button id="zout" title="Herauszoomen">−</button><button id="zreset" title="Ganze Karte">⤢</button></div>
+  <div class="hud" id="coords">x 0 m · z 0 m</div>
+  <div class="hud" id="scale"><span id="scaleTxt">1 km</span><div class="bar" id="scaleBar" style="width:100px"></div></div>
+</div>
+</div>
+
+<script src="weltkarte_daten.js"></script>
+<script>
+'use strict';
+// ---------- Helfer ----------
+const NS = 'http://www.w3.org/2000/svg';
+const root = document.getElementById('root'), defs = document.getElementById('defs');
+function el(tag, at, parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||root).appendChild(e);return e;}
+function smooth(p, closed){ // Catmull-Rom als kubische Bézier
+  const n=p.length, g=i=>closed?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+  let d=`M${p[0][0]},${p[0][1]}`;
+  for(let i=0;i<(closed?n:n-1);i++){
+    const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+    d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`;
+  }
+  return closed?d+'Z':d;
+}
+const fmt=v=>v<0.1?v.toFixed(2).replace('.',','):v.toFixed(1).replace('.',',');
+
+// ---------- Muster ----------
+function pattern(id, w, h, build, rot){const p=el('pattern',{id,width:w,height:h,patternUnits:'userSpaceOnUse',patternTransform:rot?`rotate(${rot})`:''},defs);build(p);return`url(#${id})`;}
+function fieldPattern(a){return pattern('fld'+String(a).replace('-','m'),80,80,p=>{el('rect',{width:80,height:80,fill:C.field},p);el('rect',{width:80,height:28,fill:C.fieldRow},p);},a);}
+const PAT = {
+  forest: pattern('forest',110,110,p=>{el('rect',{width:110,height:110,fill:C.forest},p);for(const[x,y,r]of[[25,25,20],[80,40,24],[45,85,22],[100,100,14]])el('circle',{cx:x,cy:y,r,fill:C.forestDot},p);}),
+  dead: pattern('dead',110,110,p=>{el('rect',{width:110,height:110,fill:C.dead},p);for(const[x,y]of[[25,25],[80,40],[45,85]])el('path',{d:`M${x-14},${y+10}L${x},${y-14}L${x+14},${y+10}`,stroke:'#55504a',fill:'none','stroke-width':6},p);}),
+  waste: pattern('waste',160,160,p=>{el('rect',{width:160,height:160,fill:C.waste},p);el('path',{d:'M10,30 L50,45 L70,30 M90,110 L120,95 L150,120 M30,120 L45,140',stroke:'#24190f',fill:'none','stroke-width':6},p);el('circle',{cx:120,cy:40,r:6,fill:'#5a432a'},p);}),
+  salt: pattern('salt',120,120,p=>{el('rect',{width:120,height:120,fill:C.salt},p);el('path',{d:'M0,60 L40,50 L60,80 L120,70 M60,0 L50,50',stroke:'#4a443c',fill:'none','stroke-width':5},p);}),
+  zone: pattern('zonehatch',160,160,p=>{el('path',{d:'M0,160 L160,0',stroke:C.zone,'stroke-width':18,opacity:0.35},p);},45),
+  meadow: C.meadow,
+};
+// Leuchtfilter
+const glow=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
+el('feGaussianBlur',{stdDeviation:28,result:'b'},glow);const mg=el('feMerge',{},glow);el('feMergeNode',{in:'b'},mg);el('feMergeNode',{in:'SourceGraphic'},mg);
+const zoneGrad=el('radialGradient',{id:'zoneGrad'},defs);
+el('stop',{offset:'0%','stop-color':C.zone,'stop-opacity':0.35},zoneGrad);el('stop',{offset:'100%','stop-color':C.zone,'stop-opacity':0.05},zoneGrad);
+
+// ---------- Info-Panel ----------
+const info=document.getElementById('info');
+let pinned=null;
+function show(f){
+  if(!f){info.innerHTML='<span class="sub">Fahr mit der Maus über einen Bezirk, Ort oder Punkt.</span>';return;}
+  info.innerHTML=`<b>${f.name}</b><br><span class="k">${f.type}</span>${f.region?` · ${REGION[f.region]}`:''}${f.area?`<br>Fläche ≈ ${fmt(f.area)} km²`:''}${f.h!=null?`<br>Höhe ≈ ${Math.round(f.h)} m`:''}<p>${f.desc||''}</p>`;
+}
+function hover(node,f){node.classList.add('feat');
+  node.addEventListener('pointerenter',()=>{if(!pinned)show(f);});
+  node.addEventListener('pointerleave',()=>{if(!pinned)show(null);});
+  node.addEventListener('click',e=>{e.stopPropagation();pinned=pinned===f?null:f;show(pinned||f);});
+}
+
+// ---------- Ebenen ----------
+const layers={};
+const mapClip=el('clipPath',{id:'mapclip'},defs);el('rect',{x:-5000,y:-5000,width:10000,height:10000},mapClip);
+function layer(id,label,on=true){const clip=id!=='label'&&id!=='compare';
+  layers[id]={g:el('g',clip?{id:'L'+id,'clip-path':'url(#mapclip)'}:{id:'L'+id}),label,on};return layers[id].g;}
+const gBase=layer('base','Grundfläche');
+const gTerr=layer('terrain','Gelände (grob)');
+const gLand=layer('land','Felder, Wald, Ödland');
+const gWater=layer('water','Flüsse und Seen');
+const gZone=layer('zone','Sperrzone');
+const gRegion=layer('region','Regionsgrenze',true);
+const gCity=layer('city','Städte und Bezirke');
+const gShade=layer('shade','Reliefschatten');
+const gRoad=layer('road','Straßen und Bahn');
+const gPlace=layer('place','Orte und Punkte');
+const gToday=layer('today','Heutige Karte (904 m)');
+const gCompare=layer('compare','Größenvergleich',false);
+const gLabel=layer('label','Beschriftung');
+
+// Grundfläche + km-Gitter
+el('rect',{x:-5000,y:-5000,width:10000,height:10000,fill:C.land},gBase);
+for(let i=-5000;i<=5000;i+=1000){
+  el('line',{x1:i,y1:-5000,x2:i,y2:5000,stroke:'#ffffff',opacity:0.05,'stroke-width':8},gBase);
+  el('line',{x1:-5000,y1:i,x2:5000,y2:i,stroke:'#ffffff',opacity:0.05,'stroke-width':8},gBase);
+}
+
+const TINT=[[100,'#0d1613'],[200,'#122019'],[300,'#18261e'],[450,'#212b27'],[650,'#2a3236'],[900,'#313a4a'],[1200,'#3c4862'],[1450,'#64708e'],[1650,'#aeb8d2']];
+const TINT_RGB=TINT.map(([h,c])=>[h,parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]);
+function tint(h){if(h<=TINT_RGB[0][0])return TINT_RGB[0].slice(1);for(let i=1;i<TINT_RGB.length;i++){const a=TINT_RGB[i-1],b=TINT_RGB[i];
+  if(h<=b[0]){const t=(h-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t];}}return TINT_RGB[TINT_RGB.length-1].slice(1);}
+function buildRelief(){
+  const N=420,cell=10000/(N-1),G=new Float32Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++)G[j*N+i]=H(-5000+i*cell,-5000+j*cell);
+  // Schattierung auf dem groben Gitter rechnen und weich interpolieren (keine Treppen)
+  const L=[-0.55,0.62,-0.55],ln=Math.hypot(...L),Lx=L[0]/ln,Ly=L[1]/ln,Lz=L[2]/ln,EX=3.2;
+  const S=new Float32Array(N*N),SL=new Float32Array(N*N),g=(i,j)=>G[Math.max(0,Math.min(N-1,j))*N+Math.max(0,Math.min(N-1,i))];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const nx=-(g(i+1,j)-g(i-1,j))/(2*cell)*EX,nz=-(g(i,j+1)-g(i,j-1))/(2*cell)*EX;
+    S[j*N+i]=(nx*Lx+Ly+nz*Lz)/Math.hypot(nx,1,nz);SL[j*N+i]=Math.hypot(nx,nz)/EX;}
+  const R=1000,px=10000/R,hs=new Float32Array(R*R),ss=new Float32Array(R*R),sl=new Float32Array(R*R);
+  for(let j=0;j<R;j++)for(let i=0;i<R;i++){const gx=(i+0.5)*px/cell,gz=(j+0.5)*px/cell,i0=Math.min(N-2,gx|0),j0=Math.min(N-2,gz|0),fx=gx-i0,fz=gz-j0;
+    const bl=A=>{const a=A[j0*N+i0],b=A[j0*N+i0+1],c=A[(j0+1)*N+i0],d=A[(j0+1)*N+i0+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz;};
+    const k=j*R+i;hs[k]=bl(G);ss[k]=bl(S);sl[k]=bl(SL);}
+  const cv=document.createElement('canvas');cv.width=cv.height=R;const ctx=cv.getContext('2d'),img=ctx.createImageData(R,R);
+  const ov=document.createElement('canvas');ov.width=ov.height=R;const octx=ov.getContext('2d'),oimg=octx.createImageData(R,R);
+  for(let j=0;j<R;j++)for(let i=0;i<R;i++){const k=j*R+i,h=hs[k],hr=hs[j*R+Math.min(R-1,i+1)],hd=hs[Math.min(R-1,j+1)*R+i],sh=ss[k];
+    let[r,g2,b]=tint(h);let f=0.5+0.85*sh;
+    const c50=Math.floor(h/50)!==Math.floor(hr/50)||Math.floor(h/50)!==Math.floor(hd/50),c250=Math.floor(h/250)!==Math.floor(hr/250)||Math.floor(h/250)!==Math.floor(hd/250);
+    const steep=sl[k]>0.45;
+    if(c250)f*=steep?1.12:1.45;else if(c50&&!steep)f*=1.12;
+    img.data[k*4]=Math.min(255,r*f);img.data[k*4+1]=Math.min(255,g2*f);img.data[k*4+2]=Math.min(255,b*f);img.data[k*4+3]=255;
+    const df=sh-Ly;const dark=df<0;const al=dark?Math.min(0.45,-df*2.0):Math.min(0.1,df*0.6);
+    const v=dark?0:255;oimg.data[k*4]=v;oimg.data[k*4+1]=v;oimg.data[k*4+2]=v;oimg.data[k*4+3]=al*255;}
+  ctx.putImageData(img,0,0);octx.putImageData(oimg,0,0);
+  return[cv.toDataURL(),ov.toDataURL()];
+}
+const[reliefURL,shadeURL]=buildRelief();
+el('image',{href:reliefURL,x:-5000,y:-5000,width:10000,height:10000,preserveAspectRatio:'none'},gTerr);
+
+// Landnutzung
+for(const l of LAND){
+  const fill = l.k==='field'?fieldPattern(l.a):PAT[l.k];
+  const node=el('path',{d:smooth(l.pts,true),fill,stroke:'#000','stroke-opacity':0.3,'stroke-width':10,opacity:0.72},gLand);
+  const types={field:'Acker',meadow:'Wiese',forest:'Wald',dead:'Toter Wald',waste:'Ödland',salt:'Salzpfanne'};
+  const desc={field:'Ackerbau: Getreide, Raps, Mais. Höfe und Silos am Rand.',meadow:'Wiese und Weide.',forest:'Mischwald, Wege, Hochsitze.',dead:'Abgestorbener Wald in der Sperrzone, kahle Stämme.',waste:'Trockene Steppe aus Sand und Geröll, Schrott, kaum Straßen.',salt:'Ausgetrockneter Salzsee, flach und weiß.'}[l.k];
+  hover(node,{name:l.name||types[l.k],type:types[l.k],region:l.r,area:area(l.pts),desc});
+}
+
+// Sperrzone
+const zc=[3800,3900], zr=1500;
+const zoneNode=el('g',{},gZone);
+el('circle',{cx:zc[0],cy:zc[1],r:zr,fill:'url(#zoneGrad)'},zoneNode);
+el('circle',{cx:zc[0],cy:zc[1],r:zr,fill:PAT.zone,stroke:C.zone,'stroke-width':30,'stroke-dasharray':'120 80'},zoneNode);
+hover(zoneNode,{name:'Sperrzone Ostwind',type:'Verseuchtes Gebiet',region:'O',area:Math.PI*zr*zr/1e6/2.2,desc:'Nach dem Reaktorunglück eingezäunt. Strahlung, verlassenes Dorf, toter Wald, leuchtender Kühlsee. Nur durch den Kontrollpunkt oder Löcher im Zaun.'});
+
+// Wasser
+function river(pts,w,name,desc,r){
+  const d=smooth(pts,false);
+  el('path',{d,fill:'none',stroke:'#0a2433','stroke-width':w+40,'stroke-linecap':'round'},gWater);
+  const n=el('path',{d,fill:'none',stroke:C.water,'stroke-width':w,'stroke-linecap':'round'},gWater);
+  el('path',{d,fill:'none',stroke:C.waterEdge,'stroke-width':8,opacity:0.6,filter:'url(#glow)'},gWater);
+  hover(n,{name,type:'Fluss',region:r,desc});
+  return d;
+}
+const velaD=river(VELA,75,'Vela','Hauptfluss. Entspringt im Bergsee, fließt am Nordrand von Neontal vorbei und trennt die Karte in Kronland (West) und Velatal (Ost). Rund 11 km Lauf auf der Karte.');
+for(const c of CREEKS)river(c.pts,16,c.name,c.desc,c.r);
+river(SILBER,40,'Silberlauf','Zweiter Fluss. Kommt aus den Grauzinnen, quert die Hochebene, stürzt am Schleierfall ins Tal und mündet nördlich von Neontal in die Vela.','W');
+for(const L of LAKES){
+  const pts=blob(L.c[0],L.c[1],L.rx,11,L.seed,0.18,L.ry);
+  const col=L.toxic?'#2f6b2a':C.water, edge=L.toxic?C.zone:C.waterEdge;
+  const n=el('path',{d:smooth(pts,true),fill:col,stroke:edge,'stroke-width':14,'stroke-opacity':0.7},gWater);
+  hover(n,{name:L.name,type:L.toxic?'See (verseucht)':'See',region:L.r,area:area(pts),desc:L.desc});
+}
+// Wasserfall-Gischt
+for(let i=0;i<4;i++)el('path',{d:`M${-1930+i*14},${-1330+i*34} q60,30 120,0`,stroke:'#e8f8ff','stroke-width':14,fill:'none',opacity:0.9-i*0.18},gWater);
+
+// Regionsgrenze (Vela) und Regionsflächen
+const tail=velaD.replace(/^M[^C]*/,'');
+const westD=`M-5000,5000 L-5000,-5000 L880,-5000 L880,-4380 ${tail} L-1700,5000 Z`;
+const westPath=el('path',{d:westD,fill:C.violet,opacity:0.06},gRegion);
+el('path',{d:'M880,-5000 L880,-4380',stroke:'#ffffff','stroke-width':20,'stroke-dasharray':'60 60',opacity:0.4},gRegion);
+el('rect',{x:-5000,y:-5000,width:10000,height:10000,fill:'none',stroke:C.cyan,'stroke-width':20,opacity:0.4},gRegion);
+
+// Städte und Bezirke
+const CITY_GLOW={Neontal:[1100,500,3000],Kronhöhe:[-3100,1300,2200]};
+for(const k in CITY_GLOW){const[x,y,r]=CITY_GLOW[k];const g=el('radialGradient',{id:'cg'+k},defs);
+  el('stop',{offset:'0%','stop-color':C.pink,'stop-opacity':0.22},g);el('stop',{offset:'100%','stop-color':C.pink,'stop-opacity':0},g);
+  el('circle',{cx:x,cy:y,r,fill:`url(#cg${k})`},gCity);}
+const order=['suburb','rich','housing','slum','industry','docks','center','core'];
+const cityArea={};
+const sorted=[...DISTRICTS].sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));
+for(const D of sorted){
+  const pts=D.rect?rectPts(D.rect):D.blob?blob(...D.blob):D.pts;
+  const col=KIND[D.k].color;
+  const d=D.rect?`M${pts.map(p=>p.join(',')).join('L')}Z`:smooth(pts,true);
+  const n=el('path',{d,fill:col,'fill-opacity':D.k==='core'?0.45:0.28,stroke:col,'stroke-width':18,'stroke-opacity':0.9},gCity);
+  hover(n,{name:`${D.name}`,type:`${KIND[D.k].name} · ${D.city}`,region:D.r,area:area(pts),desc:D.desc,h:H(...(D.label||centroid(pts)))});
+  D._c=D.label||centroid(pts);
+  if(!D.inner)cityArea[D.city]=(cityArea[D.city]||0)+area(pts);
+}
+for(const k in cityArea)document.getElementById('a'+k).textContent=`≈ ${fmt(cityArea[k])} km²`;
+// Grobe Blockstruktur in den Städten (nur Andeutung)
+for(const D of DISTRICTS){ if(D.rect)continue;
+  const pts=D.blob?blob(...D.blob):D.pts, cp=el('clipPath',{id:'cp_'+D.name.replace(/\W/g,'')},defs);
+  el('path',{d:smooth(pts,true)},cp);
+  const step={core:60,center:90,housing:110,slum:50,industry:160,docks:140,suburb:120,rich:180}[D.k];
+  const g=el('g',{'clip-path':`url(#${cp.id})`,opacity:0.35,'pointer-events':'none'},gCity);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  for(let x=Math.min(...xs);x<Math.max(...xs);x+=step)el('line',{x1:x,y1:Math.min(...ys),x2:x+(D.k==='slum'?40:0),y2:Math.max(...ys),stroke:KIND[D.k].color,'stroke-width':6},g);
+  for(let y=Math.min(...ys);y<Math.max(...ys);y+=step)el('line',{x1:Math.min(...xs),y1:y,x2:Math.max(...xs),y2:y+(D.k==='slum'?30:0),stroke:KIND[D.k].color,'stroke-width':6},g);
+}
+
+el('image',{href:shadeURL,x:-5000,y:-5000,width:10000,height:10000,preserveAspectRatio:'none','pointer-events':'none'},gShade);
+document.getElementById('hbar').style.background=`linear-gradient(90deg,${TINT.map(([h,c])=>`${c} ${((h-100)/1600*100).toFixed(0)}%`).join(',')})`;
+
+// Straßen
+const RS={highway:{w:46,c:C.highway,o:1,glow:true},road:{w:20,c:C.road,o:0.8},closed:{w:18,c:'#888',o:0.6,dash:'60 50'},track:{w:12,c:'#8a6a48',o:0.8,dash:'30 30'},rail:{w:14,c:C.rail,o:0.85,dash:'70 40'},cable:{w:10,c:C.cyan,o:1,dash:'20 30'}};
+for(const R of ROADS){const s=RS[R.k];const d=R.k==='cable'?`M${R.pts.map(p=>p.join(',')).join('L')}`:smooth(R.pts,false);
+  if(R.k==='highway')el('path',{d,fill:'none',stroke:'#05030a','stroke-width':s.w+30,'stroke-linecap':'round'},gRoad);
+  const n=el('path',{d,fill:'none',stroke:s.c,'stroke-width':s.w,'stroke-opacity':s.o,'stroke-dasharray':s.dash||'','stroke-linecap':'round',filter:s.glow?'url(#glow)':''},gRoad);
+  const t={highway:'Autobahn',road:'Landstraße',closed:'Gesperrte Straße',track:'Feldweg',rail:'Bahnstrecke',cable:'Seilbahn'}[R.k];
+  hover(n,{name:R.name,type:t,desc:R.k==='highway'?'Vierspurig, verbindet beide Städte über die Velabrücke, Tunnel an beiden Kartenrändern.':R.k==='cable'?'Gondelbahn von Kronau hinauf in die Oberstadt, ca. 1,1 km.':''});
+}
+
+// Orte
+for(const P of PLACES){
+  const g=el('g',{},gPlace);
+  el('circle',{cx:P.p[0],cy:P.p[1],r:120,fill:P.ghost?'#555':C.yellow,opacity:0.25},g);
+  el('circle',{cx:P.p[0],cy:P.p[1],r:55,fill:P.ghost?'#777':C.yellow,stroke:'#05030a','stroke-width':14},g);
+  hover(g,{name:P.name,type:P.ghost?'Geisterdorf':'Dorf',region:P.r,desc:P.desc,h:H(...P.p)});
+  LABELS.push({t:P.name.toUpperCase(),p:[P.p[0],P.p[1]-170],s:115,c:P.ghost?'#aaa':'#ffe9a8',min:1.1});
+}
+// Punkte
+const ICON={fall:['≋',C.cyan],nuke:['☢',C.zone],gate:['⛔','#ff2a3a'],dam:['▬',C.cyan],bridge:['═','#fff'],air:['✈',C.orange],tower:['⊥','#ff2a3a'],tunnel:['∩','#fff'],cable:['◉',C.cyan],mine:['⚒',C.orange],train:['Ⓑ',C.rail],junc:['◆',C.highway]};
+for(const P of POIS){
+  const[ch,col]=ICON[P.ic];const g=el('g',{'data-poi':P.ic==='junc'||P.ic==='bridge'?'minor':'major'},gPlace);
+  const r=P.ic==='junc'?45:80;
+  el('circle',{cx:P.p[0],cy:P.p[1],r,fill:'#05030a',stroke:col,'stroke-width':14},g);
+  const t=el('text',{x:P.p[0],y:P.p[1]+r*0.38,'font-size':r*1.1,fill:col,'text-anchor':'middle','font-family':'system-ui,sans-serif'},g);t.textContent=P.ic==='junc'?'':ch;
+  hover(g,{name:P.name,type:'Ort von Interesse',region:P.r,desc:P.desc,h:H(...P.p)});
+  if(P.ic!=='junc'&&P.ic!=='bridge')LABELS.push({t:P.name,p:[P.p[0],P.p[1]+180],s:100,c:col,min:1.8});
+}
+
+// Heutige Karte
+const today=el('g',{},gToday);
+el('rect',{x:-452,y:-452,width:904,height:904,fill:'none',stroke:'#fff','stroke-width':14,'stroke-dasharray':'40 30'},today);
+for(let i=0;i<17;i++){const v=(i-8)*56.5;
+  el('line',{x1:v,y1:-452,x2:v,y2:452,stroke:'#fff','stroke-width':3,opacity:0.35},today);
+  el('line',{x1:-452,y1:v,x2:452,y2:v,stroke:'#fff','stroke-width':3,opacity:0.35},today);}
+LABELS.push({t:'HEUTIGE KARTE · 904 M',p:[0,520],s:60,c:'#fff',min:1.6,layer:'today'});
+
+// Größenvergleich
+el('rect',{x:-4096,y:-4096,width:8192,height:8192,fill:'none',stroke:C.cyan,'stroke-width':24,'stroke-dasharray':'100 80'},gCompare);
+LABELS.push({t:'AUFTRAG_REGION: 8 × 8 KM',p:[0,-4200],s:110,c:C.cyan,layer:'compare'});
+for(let i=1;i<=4;i++){el('circle',{cx:0,cy:0,r:i*1000,fill:'none',stroke:'#fff','stroke-width':8,opacity:0.25},gCompare);}
+LABELS.push({t:'1 KM',p:[0,-1080],s:70,c:'#fff',layer:'compare'},{t:'3 KM',p:[0,-3080],s:70,c:'#fff',layer:'compare'});
+
+// Beschriftung
+for(const L of LABELS){
+  const parent=L.layer?layers[L.layer].g:gLabel;
+  const t=el('text',{x:L.p[0],y:L.p[1],class:'lbl',fill:L.c,'fill-opacity':L.o||1,'font-weight':L.w||400,transform:L.rot?`rotate(${L.rot} ${L.p[0]} ${L.p[1]})`:''},parent);
+  t.textContent=L.t;t.dataset.base=L.s;t.dataset.min=L.min||0;t.dataset.max=L.max||99;
+}
+for(const D of DISTRICTS){ if(D.k==='core'&&D.city==='Neontal')continue;
+  const t=el('text',{x:D._c[0],y:D._c[1]+(D.name==='Oberstadt'?260:0),class:'lbl',fill:KIND[D.k].color},gLabel);
+  if(D.rect){t.setAttribute('y',-370);}
+  t.textContent=D.name.replace(' (heutiges Raster)','').toUpperCase();t.dataset.base=115;t.dataset.min=1.7;t.dataset.max=99;
+}
+
+// ---------- Ebenen-Schalter und Legende ----------
+const lay=document.getElementById('layers');
+for(const id in layers){const L=layers[id];if(id==='base')continue;
+  const lab=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=L.on;
+  L.g.style.display=L.on?'':'none';cb.onchange=()=>{L.g.style.display=cb.checked?'':'none';};
+  lab.append(cb,L.label);lay.append(lab);}
+const leg=document.getElementById('legend');
+const legItems=[...Object.values(KIND).map(k=>[k.color,k.name]),['#ffe14a','Dorf'],[C.water,'Fluss / See'],['#2f6b2a','Verseuchter See'],[C.field,'Acker'],[C.meadow,'Wiese'],[C.forestDot,'Wald'],[C.waste,'Ödland'],[C.zone,'Sperrzone'],[C.t2,'Gebirge'],[C.snow,'Schnee'],[C.highway,'Autobahn'],[C.road,'Landstraße'],[C.rail,'Bahn']];
+for(const[c,n]of legItems){const s=document.createElement('div');s.className='sw';s.style.background=c;const t=document.createElement('div');t.textContent=n;leg.append(s,t);}
+
+// ---------- Ansicht: verschieben, zoomen ----------
+const svg=document.getElementById('svg');
+const FULL=10400;let vb={x:-5200,y:-5200,w:FULL};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function apply(){
+  vb.w=clamp(vb.w,500,FULL*1.2);vb.x=clamp(vb.x,-5600-vb.w*0.5,5600-vb.w*0.5);vb.y=clamp(vb.y,-5600-vb.w*0.5,5600-vb.w*0.5);
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.w}`);
+  const z=FULL/vb.w;
+  for(const t of document.querySelectorAll('text.lbl')){
+    const fs=t.dataset.base*Math.pow(z,-0.65);t.setAttribute('font-size',fs);t.setAttribute('stroke-width',fs*0.22);
+    t.style.display=(z>=+t.dataset.min&&z<=+t.dataset.max)?'':'none';}
+  for(const g of document.querySelectorAll('[data-poi=minor]'))g.style.display=z>=1.5?'':'none';
+  const ppm=svg.getScreenCTM().a;const opts=[100,200,250,500,1000,2000];let m=opts[opts.length-1];
+  for(const o of opts){if(o*ppm>=70){m=o;break;}}
+  document.getElementById('scaleBar').style.width=(m*ppm)+'px';
+  document.getElementById('scaleTxt').textContent=m>=1000?`${m/1000} km`:`${m} m`;
+}
+function toMap(cx,cy){return new DOMPoint(cx,cy).matrixTransform(svg.getScreenCTM().inverse());}
+function zoomAt(f,cx,cy){const p=toMap(cx,cy);const nw=clamp(vb.w/f,500,FULL*1.2),k=nw/vb.w;vb.x=p.x-(p.x-vb.x)*k;vb.y=p.y-(p.y-vb.y)*k;vb.w=nw;apply();}
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);},{passive:false});
+const ptrs=new Map();let pinch=0,moved=0;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;svg.classList.add('drag');
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);}});
+svg.addEventListener('pointermove',e=>{
+  const p=toMap(e.clientX,e.clientY);
+  let reg='';try{reg=p.x>=-5000&&p.x<=5000&&p.y>=-5000&&p.y<=5000?(westPath.isPointInFill(new DOMPoint(p.x,p.y))?' · Kronland':' · Velatal'):'';}catch(_){}
+  document.getElementById('coords').textContent=`x ${Math.round(p.x)} m · z ${Math.round(p.y)} m · Höhe ${Math.round(H(p.x,p.y))} m${reg}`;
+  if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){zoomAt(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);}pinch=d;return;}
+  const dx=e.clientX-old.x,dy=e.clientY-old.y;moved+=Math.abs(dx)+Math.abs(dy);
+  if(moved>3){if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);
+    const ctm=svg.getScreenCTM();vb.x-=dx/ctm.a;vb.y-=dy/ctm.d;apply();}
+});
+function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)svg.classList.remove('drag');}
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('click',()=>{if(moved<=3&&pinned){pinned=null;show(null);}});
+const mid=()=>{const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+document.getElementById('zin').onclick=()=>zoomAt(1.6,...mid());
+document.getElementById('zout').onclick=()=>zoomAt(1/1.6,...mid());
+document.getElementById('zreset').onclick=()=>{vb={x:-5200,y:-5200,w:FULL};apply();};
+window.addEventListener('resize',apply);
+apply();
+</script>
+</body>
+</html>
