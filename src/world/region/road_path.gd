@@ -89,6 +89,17 @@ func lane_count() -> int:
 	return lane_count_of(kind)
 
 
+## Bogenlänge s des Stützpunktes [index] ab Anfang.
+func arc_of(index: int) -> float:
+	_ensure_cum()
+	return _cum[clampi(index, 0, _cum.size() - 1)]
+
+
+## Kumulierte Längen nach einer Änderung der Punkte verwerfen.
+func invalidate() -> void:
+	_cum_ready = false
+
+
 ## Kumulierte Längen je Stützpunkt aufbauen (einmalig).
 func _ensure_cum() -> void:
 	if _cum_ready:
