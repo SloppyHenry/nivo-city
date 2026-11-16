@@ -153,6 +153,12 @@ static func flat(color: Color, energy: float) -> Color:
 	return Color(linear.r * energy, linear.g * energy, linear.b * energy, color.a).linear_to_srgb()
 
 
+# --- Wasser der großen Welt (W1.4) ------------------------------------------
+## Kühlsee der Sperrzone: leuchtet nachts grün. Gischt und Schleier des Falls.
+const WATER_TOXIC := Color("3dff5e")
+const WATER_FOAM := Color("dff6ff")
+const WATER_FALL := Color("9fe6ff")
+
 # --- Terrain der großen Welt (W1.2) ------------------------------------------
 ## Fels an steilen Hängen (über 35 Grad) und Schnee über 1650 m über Meer.
 const TERRAIN_ROCK := Color("3f4a5a")

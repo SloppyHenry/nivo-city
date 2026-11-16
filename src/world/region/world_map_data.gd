@@ -15,6 +15,7 @@ var pois: Array[WorldMapTypes.Poi] = []
 var roads: Array[WorldMapTypes.RoadLine] = []
 var land_use: Array[WorldMapTypes.LandUseZone] = []
 var exclusion: WorldMapTypes.ExclusionZone = null
+var waterfall: WorldMapTypes.Waterfall = null
 var flat_rect: Rect2 = Rect2(-452.0, -452.0, 904.0, 904.0)
 var flat_height: float = 212.0
 var extent_min: float = -5000.0
@@ -76,6 +77,20 @@ func _fill(source: Dictionary) -> void:
 		exclusion = WorldMapTypes.ExclusionZone.new()
 		exclusion.center = Vector2(_num(zone_center[0], 0.0), _num(zone_center[1], 0.0))
 		exclusion.radius = _num(zone.get("radius"), 0.0)
+	waterfall = _waterfall_from(source.get("waterfall", {}))
+
+
+## Der Schleierfall aus dem waterfall-Block; null wenn pos fehlt.
+func _waterfall_from(entry: Dictionary) -> WorldMapTypes.Waterfall:
+	var fall_pos: Array = entry.get("pos", [])
+	if fall_pos.size() != 2:
+		return null
+	var fall := WorldMapTypes.Waterfall.new()
+	fall.name = _text(entry.get("name"))
+	fall.pos = Vector2(_num(fall_pos[0], 0.0), _num(fall_pos[1], 0.0))
+	fall.top = _num(entry.get("top"), 0.0)
+	fall.bottom = _num(entry.get("bottom"), 0.0)
+	return fall
 
 
 ## Ein Gewässersband: Punkte als Vector3(x, water_level, z).

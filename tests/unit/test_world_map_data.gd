@@ -97,6 +97,16 @@ func test_first_vela_point() -> void:
 	assert_eq(vela.points[0], Vector3(880.0, 880.0, -4380.0))
 
 
+## Der Schleierfall: Position, Ober- und Unterkante aus dem JSON.
+func test_waterfall() -> void:
+	var data: WorldMapData = _data()
+	assert_true(data.waterfall != null, "Wasserfall fehlt im geladenen Datensatz.")
+	assert_eq(data.waterfall.name, &"Schleierfall")
+	assert_eq(data.waterfall.pos, Vector2(-1850.0, -1250.0))
+	assert_almost_eq(data.waterfall.top, 283.0, 0.01)
+	assert_almost_eq(data.waterfall.bottom, 205.2, 0.01)
+
+
 ## Zentrum und Radius der Sperrzone Ostwind.
 func test_exclusion_zone() -> void:
 	var data: WorldMapData = _data()

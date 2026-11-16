@@ -76,3 +76,12 @@ class ExclusionZone:
 	## Der Kreis um den zerstörten Reaktor der Sperrzone Ostwind.
 	var center: Vector2 = Vector2.ZERO
 	var radius: float = 0.0
+
+
+class Waterfall:
+	extends RefCounted
+	## Der Schleierfall: Position (x, z), Ober- und Unterkante in Metern über Meer.
+	var name: StringName = &""
+	var pos: Vector2 = Vector2.ZERO
+	var top: float = 0.0
+	var bottom: float = 0.0
