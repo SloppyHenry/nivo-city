@@ -14,6 +14,8 @@
 
 **Keine** fertigen 3D-Modelle von außen (auch keine Voxel-Packs, Entscheidung 2026-11-15). Neue 3D-Elemente entwerfen wir selbst (prozedural oder eigene `.vox`). Die Recherche zu CC0-Voxel-Packs liegt nur als Archiv in `docs/pakete/brief_assets_3d.md`.
 
+**Neu (Entscheidung 2026-11-16): eigene Blender-Modelle.** Die Voxel-Modelle aus der eigenen Blender-Pipeline (`../blender-pipeline`, Lizenz: eigene Assets) dürfen die prozeduralen Platzhalter ersetzen. Sie liegen als GLB (Git LFS) in `assets/models/<gruppe>/`, kommen nur über `tools/dev/sync_assets.py` ins Projekt und werden nie von Hand geändert. Fremde 3D-Modelle bleiben ausgeschlossen. Einbau: `docs/AUFTRAG_ASSETS.en.md`.
+
 ## Beschaffung
 
 ```bash
