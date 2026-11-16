@@ -36,6 +36,22 @@ func test_pond_and_path_lead() -> void:
 	assert_eq(specs[1].kind, ParkPlanner.Kind.PATH, "Weg danach.")
 
 
+## Laterne und Bodenfleck: der Teich bleibt 7,4 m innerhalb der Fachkante,
+## Laterne und Bodenfleck: der Teich bleibt 7,4 m innerhalb der Fachkante,
+## damit der 3-m-Bodenfleck der Laterne (4,35 m inside) nie auf dem Wasser liegt.
+const LAMP_CLEAR := 7.4
+
+
+## Uber 20 Seeds bleibt der Teich mindestens LAMP_CLEAR von jeder Fachkante.
+func test_pond_clears_lamp_patch() -> void:
+	for seed: int in 20:
+		var pond := _specs(seed)[0].rect
+		var clear := Vector2(pond.position.x - CELL.position.x, pond.position.y - CELL.position.y)
+		var edge := Vector2(CELL.end.x - pond.end.x, CELL.end.y - pond.end.y)
+		var dist := minf(minf(clear.x, clear.y), minf(edge.x, edge.y))
+		assert_true(dist >= LAMP_CLEAR - EPSILON, "Teich zu nah an der Fachkante.")
+
+
 ## Teich und Weg bleiben im Fach und der Weg quert die volle Achse.
 func test_pond_and_path_inside_cell() -> void:
 	var specs := _specs(SEED_PLAN)

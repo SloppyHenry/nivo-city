@@ -10,7 +10,10 @@ const PARK_PITCH := 12.0
 const TRUNK_SPAN := Vector2(0.5, 0.5)
 const TRUNK_HEIGHT := Vector2(2.6, 3.4)
 const TREE_MARGIN := 1.0
-const POND_MARGIN := 4.0
+## Randabstand des Teichs in seinem Blockfach: 7,4 m, damit der 3-m-Bodenfleck
+## einer Laterne (4,35 m vor der Fachkante) nie auf Teichwasser oder Ufer liegt
+## (Fehlerliste 11.C, E4).
+const POND_MARGIN := 7.4
 const POND_SPAN := Vector2(10.0, 18.0)
 const POND_JITTER := 2.0
 const PATH_WIDTH := 2.2
