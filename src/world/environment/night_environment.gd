@@ -44,12 +44,15 @@ const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 0.9
 ## Position des Monds; das Licht kommt von dort in Richtung Ursprung.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
-const MOON_ENERGY: float = 0.25
+const MOON_ENERGY: float = 0.45
 const SHADOW_DISTANCE_LOW: float = 60.0
 const SHADOW_DISTANCE_HIGH: float = 140.0
 const SKY_SHADER: Shader = preload("res://assets/shaders/night_sky.gdshader")
-const MOON_SIZE: float = 0.03
+const MOON_SIZE: float = 0.05
 const MOON_GLOW: float = 1.4
+## Der Hof um die Scheibe: Richtungswinkel bis auf null und seine Stärke.
+const MOON_HALO: float = 0.22
+const MOON_HALO_ENERGY: float = 0.35
 
 var _moon: DirectionalLight3D
 
@@ -95,6 +98,14 @@ func _create_environment() -> Environment:
 
 ## Himmelstextur aus dem Shader: Verlauf, Sterne und Mondscheibe.
 func _create_sky() -> Sky:
+	var sky := Sky.new()
+	sky.sky_material = make_sky_material()
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	return sky
+
+
+## Der Shader-Material mit allen Mond-Werten: Scheibe, Hof und kalte Farbe.
+static func make_sky_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SKY_SHADER
 	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
@@ -104,10 +115,9 @@ func _create_sky() -> Sky:
 	mat.set_shader_parameter("moon_direction", MOON_DIRECTION.normalized())
 	mat.set_shader_parameter("moon_size", MOON_SIZE)
 	mat.set_shader_parameter("moon_energy", MOON_GLOW)
-	var sky := Sky.new()
-	sky.sky_material = mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_32
-	return sky
+	mat.set_shader_parameter("moon_halo", MOON_HALO)
+	mat.set_shader_parameter("moon_halo_energy", MOON_HALO_ENERGY)
+	return mat
 
 
 ## Kühles Mondlicht mit Schatten; die Ausrichtung passiert per Transform.

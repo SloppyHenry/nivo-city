@@ -6,8 +6,10 @@ uniform vec4 horizon_color : source_color;
 uniform vec4 star_color : source_color;
 uniform vec4 moon_color : source_color;
 uniform vec3 moon_direction = vec3(-0.53, 0.42, -0.71);
-uniform float moon_size = 0.03;
+uniform float moon_size = 0.05;
 uniform float moon_energy = 1.4;
+uniform float moon_halo = 0.22;
+uniform float moon_halo_energy = 0.35;
 uniform float star_cells = 220.0;
 uniform float star_threshold = 0.9965;
 uniform float star_min_height = 0.08;
@@ -24,8 +26,13 @@ void sky() {
 	if (dir.y > star_min_height && star > star_threshold) {
 		col = mix(col, star_color.rgb, (star - star_threshold) / (1.0 - star_threshold));
 	}
-	if (distance(dir, normalize(moon_direction)) < moon_size) {
+	float moon_d = distance(dir, normalize(moon_direction));
+	if (moon_d < moon_size) {
 		col = moon_color.rgb * moon_energy;
+	} else {
+		// Der Hof fällt vom Rand der Scheibe auf null bei moon_halo Richtung.
+		float ring = clamp((moon_d - moon_size) / moon_halo, 0.0, 1.0);
+		col += moon_color.rgb * moon_halo_energy * (1.0 - ring) * (1.0 - ring);
 	}
 	COLOR = col;
 }
