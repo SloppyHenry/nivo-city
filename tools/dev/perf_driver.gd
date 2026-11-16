@@ -55,10 +55,7 @@ func _initialize() -> void:
 		elif arg.contains(":"):
 			_pose = arg.split(":")
 	if _stage >= 0:
-		var settings: Node = root.get_node("Settings")
-		var data: Object = settings.get("data")
-		data.get("graphics").set("view_distance", _stage)
-		print("STAGE ", _stage)
+		_stage = clampi(_stage, 0, 2)
 	change_scene_to_file("res://src/world/world.tscn")
 
 
@@ -66,6 +63,11 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames == 1 and _raw:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if _frames == 2 and _stage >= 0:
+		var settings: Node = root.get_node("Settings")
+		var data: Object = settings.get("data")
+		data.get("graphics").set("view_distance", _stage)
+		print("STAGE ", _stage)
 	if _frames == 60:
 		_disable_systems()
 		_disable_shadows()
@@ -78,6 +80,8 @@ func _process(_delta: float) -> bool:
 			cam.set("distance", float(_pose[3]))
 			cam.set("target", Vector3(float(_pose[4]), float(_pose[5]), float(_pose[6])))
 			cam.set("_idle", -1000.0)
+			if cam.has_method("apply_settings"):
+				cam.call("apply_settings")
 	if _frames == 120:
 		_t0 = Time.get_ticks_msec()
 	if _frames == 420:
