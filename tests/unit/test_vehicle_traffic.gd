@@ -196,5 +196,57 @@ func test_step_uses_same_gap_as_lead_gap_of() -> void:
 	root.free()
 	(base["controller"] as TrafficLightController).free()
 
+
+## Der Versatz zur Kamera, der alle Autos schlafen lässt (über 360 m).
+const FAR_OFFSET := Vector3(0.0, 0.0, 500.0)
+## Der Versatz zur Kamera, der Autos grob statt voll stuft (160..360 m).
+const MID_OFFSET := Vector3(0.0, 0.0, 200.0)
+## Toleranz für „bleibt stehen“ in m.
+const STILL_TOL: float = 0.0001
+## Framezahl für eine volle Durchrunde der groben Kurve.
+const ROUND: int = 8
+
+
+## Schlafende Autos sind unsichtbar und fahren nicht weiter.
+func test_activity_sleep_stops_and_hides() -> void:
+	var world := _world(SEED)
+	var traffic: VehicleTraffic = world["traffic"]
+	var starts: Array[Vector3] = []
+	for vehicle: Vehicle in traffic.vehicles:
+		starts.append(vehicle.position)
+	traffic._apply_activity(traffic.vehicles[0].global_position + FAR_OFFSET)
+	for i: int in traffic.vehicles.size():
+		assert_false(traffic.vehicles[i].visible, "Schlafend ist unsichtbar")
+		assert_eq(traffic._levels[i], ActivityLevel.SLEEP, "Weit ist schlafend")
+	for _tick: int in ROUND:
+		traffic.step(STEP)
+	for i: int in traffic.vehicles.size():
+		assert_true(
+			traffic.vehicles[i].position.distance_to(starts[i]) <= STILL_TOL,
+			"Schlafendes Auto bleibt stehen"
+		)
+	(world["root"] as Node).free()
+	(world["controller"] as TrafficLightController).free()
+
+
+## Grobe Autos bleiben sichtbar und fahren nur jeder 4. Frame weiter.
+func test_activity_coarse_skips_the_other_frames() -> void:
+	var world := _world(SEED)
+	var traffic: VehicleTraffic = world["traffic"]
+	traffic._apply_activity(traffic.vehicles[0].global_position + MID_OFFSET)
+	assert_eq(traffic._levels[0], ActivityLevel.COARSE, "200 m stuft grob")
+	assert_true(traffic.vehicles[0].visible, "Grobe bleibt sichtbar")
+	traffic.step(STEP)
+	var after_first := traffic.vehicles[0].position
+	for _tick: int in ActivityLevel.COARSE_EVERY - 1:
+		traffic.step(STEP)
+	assert_true(
+		traffic.vehicles[0].position.distance_to(after_first) <= STILL_TOL,
+		"Die Frames nach dem Tick bringen nichts"
+	)
+	(world["root"] as Node).free()
+	(world["controller"] as TrafficLightController).free()
+
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Spawn-Abstand, Pose,
-## Bewegung mit Abstand, die Lücke gegen ein Hindernis und die Frame-Lücke.
+## Bewegung mit Abstand, die Lücke gegen ein Hindernis und die Frame-Lücke;
+## dazu die Aktivitätsstufen.

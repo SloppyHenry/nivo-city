@@ -191,5 +191,67 @@ func test_starts_only_in_settlement() -> void:
 	root.free()
 	controller.free()
 
+
+## Der Versatz zur Kamera, der alle Bürger:innen schlafen lässt (über 360 m).
+const FAR_OFFSET := Vector3(0.0, 0.0, 500.0)
+## Der Versatz zur Kamera, der Bürger:innen grob statt voll stuft (160..360 m).
+const MID_OFFSET := Vector3(0.0, 0.0, 200.0)
+## Toleranz für „bleibt stehen“ in m.
+const STILL_TOL: float = 0.0001
+## Framezahl für eine volle Durchrunde der groben Kurve.
+const ROUND: int = 8
+
+
+## Schlafende Bürger:innen sind unsichtbar, laufen nicht mehr und bleiben stehen.
+func test_activity_sleep_stops_and_hides() -> void:
+	var world := _world()
+	var controller: TrafficLightController = world["controller"]
+	var root := Node.new()
+	var spawner := CitizenSpawner.new()
+	root.add_child(spawner)
+	spawner.spawn(COUNT, world["graph"], controller, world["rng"])
+	var starts: Array[Vector3] = []
+	for citizen: Citizen in spawner.citizens:
+		starts.append(citizen.global_position)
+	spawner._apply_activity(spawner.citizens[0].global_position + FAR_OFFSET)
+	for i: int in spawner.citizens.size():
+		assert_false(spawner.citizens[i].visible, "Schlafende ist unsichtbar")
+		assert_eq(
+			spawner.citizens[i].process_mode, Node.PROCESS_MODE_DISABLED, "Schlafende läuft nicht"
+		)
+	for _tick: int in ROUND:
+		spawner._process(STEP)
+	for i: int in spawner.citizens.size():
+		assert_true(
+			spawner.citizens[i].global_position.distance_to(starts[i]) <= STILL_TOL,
+			"Schlafende bleibt stehen"
+		)
+	root.free()
+	controller.free()
+
+
+## Grobe Bürger:innen bleiben sichtbar und arbeiten nur jeder 4. Frame weiter.
+func test_activity_coarse_skips_the_other_frames() -> void:
+	var world := _world()
+	var controller: TrafficLightController = world["controller"]
+	var root := Node.new()
+	var spawner := CitizenSpawner.new()
+	root.add_child(spawner)
+	spawner.spawn(COUNT, world["graph"], controller, world["rng"])
+	spawner._apply_activity(spawner.citizens[0].global_position + MID_OFFSET)
+	assert_eq(spawner._levels[0], ActivityLevel.COARSE, "200 m stuft grob")
+	assert_true(spawner.citizens[0].visible, "Grobe bleibt sichtbar")
+	assert_eq(spawner.citizens[0].process_mode, Node.PROCESS_MODE_DISABLED, "Grobe Framezeit aus")
+	spawner._process(STEP)
+	var after_first: Vector3 = spawner.citizens[0].global_position
+	for _tick: int in ActivityLevel.COARSE_EVERY - 1:
+		spawner._process(STEP)
+	assert_true(
+		spawner.citizens[0].global_position.distance_to(after_first) <= STILL_TOL,
+		"Die Frames nach dem Tick bringen nichts"
+	)
+	root.free()
+	controller.free()
+
 ## Zusammenfassung: geprüft sind Zielanzahl, Erzeugung, Bewegung mit
-## Bodenhöhe, Blickrichtung und Begleitungsabstand.
+## Bodenhöhe, Blickrichtung und Begleitungsabstand; dazu die Aktivitätsstufen.
