@@ -17,8 +17,9 @@ const GLOW_THRESHOLD: float = 0.55
 ## Mockup seinen Blur dicht um die hellen Kerle legt.
 const GLOW_LEVELS: PackedFloat32Array = [0.0, 1.0, 0.7, 0.45, 0.3, 0.2]
 ## Breiter Grundbelag wie beim UnrealBloom-Pass des Mockups. Godot legt den
-## Belag aufs ganze Bild – zu breit, darum kleiner als die Mockup-Stärke 0,8.
-const GLOW_BLOOM: float = 0.35
+## Belag aufs ganze Bild – zu breit; 0,35 hellte die Straße über den Korridor
+## (Fehlerliste 11.C, E1), darum 0,24.
+const GLOW_BLOOM: float = 0.24
 ## Das Mockup blendet seinen Bloom nach der Tonemap (UnrealBloomPass).
 ## Godots Glow ist ein mehrstufiges Blur und mischt das Ergebnis standardmäßig
 ## „Mix“ – das verdunkelt die hellen Kerle. Additiv wie im Mockup.

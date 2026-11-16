@@ -28,9 +28,9 @@ const HEAD_ENERGY: float = 4.6
 const GROUND_RADIUS: float = 3.0
 ## Lage des Bodenflecks: knapp über dem Gehweg (Bordsteinhöhe 0.18).
 const GROUND_Y: float = 0.2
-## Deckkraft des additiven Bodenflecks: das Mockup nutzt 0,42, Godots Fleck
-## ist schwächer, darum 0,6.
-const GROUND_OPACITY: float = 0.6
+## Deckkraft des additiven Bodenflecks: das Mockup nutzt 0,42; mehrere Flecke
+## überlagern sich in Kameranahe, darum 0,22 statt 0,6 (Fehlerliste 11.C, E1).
+const GROUND_OPACITY: float = 0.22
 ## Halbierung einer Maßzahl.
 const HALF: float = 0.5
 ## Durchmesser-Vielfaches des Bodenflecks gegenüber dem Radius.
