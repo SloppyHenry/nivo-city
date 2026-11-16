@@ -99,9 +99,7 @@ func _build_poles(layout: LampLayout) -> QuarterBatchNode:
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * POLE_HEIGHT * HALF)
-	return _quarter(
-		"Poles", box, points, EMPTY_COLORS, _pole_material(), QuarterBatchNode.MID_MARGIN
-	)
+	return _quarter("Poles", box, points, EMPTY_COLORS, _pole_material(), QuarterBatchNode.ROLE_MID)
 
 
 ## Leuchtkopf: eine Instanz je Laterne, Farbe ist die Lichtfarbe.
@@ -112,7 +110,7 @@ func _build_heads(layout: LampLayout) -> QuarterBatchNode:
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * HEAD_Y)
 	return _quarter(
-		"Heads", box, points, layout.colors, _head_material(), QuarterBatchNode.GLOW_MARGIN
+		"Heads", box, points, layout.colors, _head_material(), QuarterBatchNode.ROLE_GLOW
 	)
 
 
@@ -124,7 +122,7 @@ func _build_ground(layout: LampLayout) -> QuarterBatchNode:
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * GROUND_Y)
 	var node := _quarter(
-		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.GLOW_MARGIN
+		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node

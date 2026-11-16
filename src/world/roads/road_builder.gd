@@ -125,7 +125,7 @@ func _marking_batch(node_name: String, rects: Array[Rect2], color: Color) -> Qua
 		QuarterBatchNode.EMPTY_CUSTOMS,
 		material,
 		_spacing,
-		QuarterBatchNode.MID_MARGIN
+		QuarterBatchNode.ROLE_MID
 	)
 
 

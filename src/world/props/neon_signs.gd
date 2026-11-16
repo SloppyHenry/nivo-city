@@ -119,7 +119,7 @@ func _build_bodies(specs: Array[SignSpec]) -> QuarterBatchNode:
 		customs,
 		_panel_material(),
 		_spacing,
-		QuarterBatchNode.GLOW_MARGIN
+		QuarterBatchNode.ROLE_GLOW
 	)
 
 
@@ -172,7 +172,7 @@ func _build_strips(specs: Array[SignSpec]) -> QuarterBatchNode:
 		QuarterBatchNode.EMPTY_CUSTOMS,
 		mat,
 		_spacing,
-		QuarterBatchNode.GLOW_MARGIN
+		QuarterBatchNode.ROLE_GLOW
 	)
 
 

@@ -72,7 +72,7 @@ func _build_spires(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 			var y: float = spec.top_height()
 			var base := Vector3(c.x - SPIRE_SIZE.x * HALF, y, c.y - SPIRE_SIZE.y * HALF)
 			boxes.append(AABB(base, Vector3(SPIRE_SIZE.x, spec.spire_height, SPIRE_SIZE.y)))
-	return _quarter("Spires", boxes, [], [], _prop_material(), QuarterBatchNode.MID_MARGIN)
+	return _quarter("Spires", boxes, [], [], _prop_material(), QuarterBatchNode.ROLE_MID)
 
 
 ## Sattdächer aller Specs: ein Knoten mit zwei Batches je First-Richtung.
@@ -136,7 +136,7 @@ func _build_facades(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 				customs
 			)
 	return _quarter(
-		"Facades", boxes, colors, customs, _facade_material(), QuarterBatchNode.MID_MARGIN
+		"Facades", boxes, colors, customs, _facade_material(), QuarterBatchNode.ROLE_MID
 	)
 
 
@@ -180,7 +180,7 @@ func _build_props(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 		boxes.append_array(spec.roof_units)
 		boxes.append_array(spec.tanks)
 	return _quarter(
-		"RoofProps", boxes, colors, customs, _prop_material(), QuarterBatchNode.MID_MARGIN
+		"RoofProps", boxes, colors, customs, _prop_material(), QuarterBatchNode.ROLE_MID
 	)
 
 
@@ -192,7 +192,7 @@ func _build_masts(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	for spec: BuildingSpec in specs:
 		if spec.has_antenna:
 			boxes.append(_mast_box(spec))
-	return _quarter("Masts", boxes, colors, customs, _prop_material(), QuarterBatchNode.MID_MARGIN)
+	return _quarter("Masts", boxes, colors, customs, _prop_material(), QuarterBatchNode.ROLE_MID)
 
 
 ## Mastmittelpunkt: mittig auf der Dachfläche, Unterkante = Dachoberkante.
@@ -223,7 +223,7 @@ func _build_beacons(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 		colors,
 		customs,
 		_glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON),
-		QuarterBatchNode.GLOW_MARGIN
+		QuarterBatchNode.ROLE_GLOW
 	)
 
 
@@ -278,7 +278,7 @@ func _build_neon(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 		colors,
 		customs,
 		_glow_material(NEON_ENERGY, NEON_STATIC_CYCLE, NEON_STATIC_ON),
-		QuarterBatchNode.GLOW_MARGIN
+		QuarterBatchNode.ROLE_GLOW
 	)
 
 

@@ -7,8 +7,6 @@ const SPACING: float = 44.0
 const QUARTER: float = SPACING * QuarterBatchNode.CELLS
 ## Zahl der Instanzen im ersten Test.
 const COUNT: int = 3
-## Toleranz für die Viertelmitte in Metern.
-const TOL: float = 0.001
 
 
 ## Ein Batch aus [points] mit leerer Farb- und Datenliste.
@@ -19,7 +17,7 @@ func _batch(points: Array[Vector3]) -> QuarterBatchNode:
 	var mesh := BoxMesh.new()
 	var material := StandardMaterial3D.new()
 	return QuarterBatchNode.build(
-		"Batch", mesh, transforms, [], [], material, SPACING, QuarterBatchNode.NEAR_MARGIN
+		"Batch", mesh, transforms, [], [], material, SPACING, QuarterBatchNode.ROLE_NEAR
 	)
 
 
@@ -55,17 +53,24 @@ func test_center_is_quarter_middle() -> void:
 	assert_true(origin.distance_to(center) > QUARTER * 0.5, "Der Punkt liegt nicht in der Mitte")
 
 
-## Ohne Kamera bleibt die Sichtende auf der Obergrenze: alles bleibt sichtbar.
-func test_without_camera_keeps_all_visible() -> void:
+## Die Sichtende folgt der Tabellen-Reihe der eingestellten Sichtstufe.
+func test_end_follows_view_stage() -> void:
 	var node := _batch([Vector3(0.0, 0.0, 0.0), Vector3(QUARTER * 3.0, 0.0, 0.0)])
+	var stage: int = Settings.data.graphics.view_distance
+	var row: Vector3 = QuarterBatchNode.END_ROWS[stage]
+	for child: Node in node.get_children():
+		assert_eq(
+			(child as MultiMeshInstance3D).visibility_range_end, row.x, "Nah-Spalte der Stufe"
+		)
+	Settings.data.graphics.view_distance = SettingsOptions.ViewDistance.NEAR
 	node._process(QuarterBatchNode.REFRESH + 0.1)
 	for child: Node in node.get_children():
-		assert_almost_eq(
+		assert_eq(
 			(child as MultiMeshInstance3D).visibility_range_end,
-			QuarterBatchNode.NO_CAMERA_END,
-			TOL,
-			"Sichtende bleibt ohne Kamera oben"
+			QuarterBatchNode.END_NEAR.x,
+			"Stufe NEAR setzt die Sichtende auf 220"
 		)
+	Settings.data.graphics.view_distance = stage
 
 
 ## Bodenflecke werfen nie: disable_shadows setzt alle Kinder ab.

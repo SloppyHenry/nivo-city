@@ -1,9 +1,9 @@
 class_name QuarterBatchNode
 extends Node3D
 ## Stadt-Batches je Viertel: ein [MultiMeshInstance3D] je Viertelrechteck aus 4 ×
-## 4 Blockfächern. Die Sichtende jedes Viertels wird alle [constant REFRESH]
-## Sekunden aus der Kamera-Distanz gesetzt; ferne Viertel geben ganz auf.
-## Leere Viertel entstehen nicht.
+## 4 Blockfächern. Die Sichtende jedes Viertels folgt der Sichtstufen-Tabelle
+## (Abschnitt 4) aus [member Settings.view_distance]; ferne Viertel geben ganz
+## auf. Leere Viertel entstehen nicht.
 
 ## Blockfächer je Viertelseite.
 const CELLS: int = 4
@@ -11,31 +11,36 @@ const CELLS: int = 4
 const DEFAULT_SPACING: float = 44.0
 ## Zeit bis zur neuen Sichtende in Sekunden.
 const REFRESH: float = 0.5
-## Sichtende für Gebäudekörper und Straßenbänder (Abschnitt 4: Mittel, Stufe NEAR).
-const MID_MARGIN: float = 500.0
-## Sichtende für Requisiten und Lichtköpfe (Abschnitt 4: Nah, Stufe NEAR).
-const NEAR_MARGIN: float = 220.0
-## Sichtende für Lichtpunkte und Glow-Requisiten (Abschnitt 4: Fern, Stufe NEAR).
-const GLOW_MARGIN: float = 1000.0
 ## Blendstrecke am Sichtende in Metern.
 const FADE_MARGIN: float = 60.0
-## Sichtende ohne Kamera: alles bleibt sichtbar.
-const NO_CAMERA_END: float = 100000.0
 ## Leere Farbliste für Bauteile ohne Instanzfarbe.
 const EMPTY_COLORS: Array[Color] = []
 ## Leere Datenliste für Bauteile ohne Instanzdaten.
 const EMPTY_CUSTOMS: Array[Color] = []
+## Rolle „alles” der Tabelle: Sichtende der Nah-Spalte.
+const ROLE_NEAR: int = 0
+## Rolle „nur Großes” der Tabelle: Sichtende der Mittel-Spalte.
+const ROLE_MID: int = 1
+## Rolle „nur Lichtpunkte” der Tabelle: Sichtende der Fern-Spalte.
+const ROLE_GLOW: int = 2
+## Sichtenden der Stufe NEAR (Abschnitt 4: 220, 500, 1000).
+const END_NEAR := Vector3(220.0, 500.0, 1000.0)
+## Sichtenden der Stufe MEDIUM (Abschnitt 4: 320, 800, 1600).
+const END_MEDIUM := Vector3(320.0, 800.0, 1600.0)
+## Sichtenden der Stufe FAR (Abschnitt 4: 420, 1200, 2600).
+const END_FAR := Vector3(420.0, 1200.0, 2600.0)
+## Die drei Reihen in Reihenfolge der [SettingsOptions.ViewDistance].
+const END_ROWS: Array[Vector3] = [END_NEAR, END_MEDIUM, END_FAR]
 
-## Viertel-Mitte je Kind in Reihenfolge der Kinder.
-var _centers: Array[Vector3] = []
-## Zuschlag zur Kamera-Distanz für das Sichtende dieses Batches.
-var _margin: float = MID_MARGIN
+## Rolle dieses Batches nach der Tabellen-Spalte.
+var _role: int = ROLE_MID
 ## Zeit seit der letzten Neuberechnung der Sichtenden.
 var _time: float = 0.0
 
 
 ## Baut einen Batch-Knoten aus [transforms]; [colors] und [customs] bleiben leer
-## oder indexgleich mit [transforms]. [spacing] ist der Blockabstand der Karte.
+## oder indexgleich mit [transforms]. [spacing] ist der Blockabstand der Karte,
+## [role] wählt die Tabellen-Spalte der Sichtende.
 static func build(
 	node_name: String,
 	mesh: Mesh,
@@ -44,20 +49,19 @@ static func build(
 	customs: Array[Color],
 	material: Material,
 	spacing: float,
-	margin: float
+	role: int
 ) -> QuarterBatchNode:
 	var node := QuarterBatchNode.new()
 	node.name = node_name
-	node._margin = margin
+	node._role = role
 	var cell: float = spacing * CELLS
 	var groups := _groups(transforms, spacing)
 	var keys: Array = groups.keys()
 	keys.sort()
 	for key: Vector2i in keys:
 		var indices: Array = groups[key]
-		var inst := _quarter_mesh(mesh, indices, transforms, colors, customs, material, key)
+		var inst := _quarter_mesh(mesh, indices, transforms, colors, customs, material, key, role)
 		node.add_child(inst)
-		node._centers.append(Vector3((key.x + 0.5) * cell, 0.0, (key.y + 0.5) * cell))
 	return node
 
 
@@ -82,7 +86,8 @@ static func _quarter_mesh(
 	colors: Array[Color],
 	customs: Array[Color],
 	material: Material,
-	key: Vector2i
+	key: Vector2i,
+	role: int
 ) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -101,10 +106,24 @@ static func _quarter_mesh(
 	inst.name = "Quarter%d_%d" % [key.x, key.y]
 	inst.multimesh = mm
 	inst.material_override = material
-	inst.visibility_range_end = NO_CAMERA_END
+	inst.visibility_range_end = _end_for(role)
 	inst.visibility_range_end_margin = FADE_MARGIN
 	inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return inst
+
+
+## Das Sichtende der Stufe zu [role]: Spalte der Reihe nach [Settings.view_distance].
+static func _end_for(role: int) -> float:
+	var row: Vector3 = END_ROWS[clampi(
+		Settings.data.graphics.view_distance, 0, END_ROWS.size() - 1
+	)]
+	match role:
+		ROLE_NEAR:
+			return row.x
+		ROLE_MID:
+			return row.y
+		_:
+			return row.z
 
 
 ## Wirft den ganzen Batch keinen Schatten; für additive Bodenflecke.
@@ -113,23 +132,12 @@ func disable_shadows() -> void:
 		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Die Kamera der Viewport oder null ohne Viewport.
-func _camera() -> Camera3D:
-	var vp: Viewport = get_viewport()
-	return null if vp == null else vp.get_camera_3d()
-
-
-## Setzt alle 0,5 Sekunden die Sichtende je Viertel auf Kamera-Distanz plus
-## Zuschlag; ohne Kamera bleibt alles sichtbar.
+## Setzt alle 0,5 Sekunden die Sichtende je Viertel nach der Sichtstufe neu.
 func _process(delta: float) -> void:
 	_time += delta
 	if _time < REFRESH:
 		return
 	_time = 0.0
-	var cam := _camera()
-	if cam == null:
-		return
-	var origin: Vector3 = cam.global_position
-	for i: int in get_child_count():
-		var inst: MultiMeshInstance3D = get_child(i)
-		inst.visibility_range_end = origin.distance_to(_centers[i]) + _margin
+	var end: float = _end_for(_role)
+	for child: Node in get_children():
+		(child as GeometryInstance3D).visibility_range_end = end
