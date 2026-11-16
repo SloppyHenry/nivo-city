@@ -25,6 +25,8 @@ class Tile:
 	var verts: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colors: PackedColorArray = PackedColorArray()
+	## Farb-Cache je Eckpunkt (x, z) während des Baus; spart doppelte _colour-Aufrufe.
+	var color_cache: Dictionary = {}
 
 
 static var _material: StandardMaterial3D = null
@@ -52,11 +54,13 @@ static func build_area(
 		for col: int in range(cells.x):
 			var x0 := from.x + float(col) * step
 			var z0 := from.y + float(row) * step
-			var a := _corner(field, x0, z0, drop)
-			var b := _corner(field, x0 + step, z0, drop)
-			var c := _corner(field, x0 + step, z0 + step, drop)
-			var d := _corner(field, x0, z0 + step, drop)
-			_add_quad_points(tile, field, uses, a, b, c, d)
+			var corners: Array = [
+				_corner(field, x0, z0, drop),
+				_corner(field, x0 + step, z0, drop),
+				_corner(field, x0 + step, z0 + step, drop),
+				_corner(field, x0, z0 + step, drop),
+			]
+			_add_quad_points(tile, field, uses, corners)
 	return tile
 
 
@@ -104,6 +108,7 @@ static func heights_along(tile: Tile, axis: int, value: float) -> Dictionary:
 
 
 ## Ein Quad der Kachel bei (col, row); zerfallende Quad werden übersprungen.
+## Die Eckpunkt-Farben kommen aus dem Cache der Kachel (jede Ecke nur einmal).
 static func _add_quad(
 	tile: Tile, field: HeightField, uses: LandUseMap, origin: Vector2, col: int, row: int, step: int
 ) -> void:
@@ -111,19 +116,46 @@ static func _add_quad(
 	var z0 := origin.y + float(row) * float(step)
 	var x1 := x0 + float(step)
 	var z1 := z0 + float(step)
-	var a := _corner(field, x0, z0)
-	var b := _corner(field, x1, z0)
-	var c := _corner(field, x1, z1)
-	var d := _corner(field, x0, z1)
-	_add_quad_points(tile, field, uses, a, b, c, d)
+	var corners: Array = [
+		_corner(field, x0, z0),
+		_corner(field, x1, z0),
+		_corner(field, x1, z1),
+		_corner(field, x0, z1),
+	]
+	_add_quad_points(tile, field, uses, corners)
 
 
-## Zwei Dreiecke aus einem Quad; die Reihenfolge wird je Dreieck gedreht.
+## Zwei Dreiecke aus einem Quad; zerfallende Dreiecke bleiben vor der Farberechnung weg.
 static func _add_quad_points(
-	tile: Tile, field: HeightField, uses: LandUseMap, a: Vector3, b: Vector3, c: Vector3, d: Vector3
+	tile: Tile, field: HeightField, uses: LandUseMap, corners: Array
 ) -> void:
-	_add_face(tile, field, uses, a, b, c)
-	_add_face(tile, field, uses, a, c, d)
+	_face_cached(tile, field, uses, [corners[0], corners[1], corners[2]])
+	_face_cached(tile, field, uses, [corners[0], corners[2], corners[3]])
+
+
+## Ein Dreieck mit Farben aus dem Kachel-Cache; zerfallende Dreiecke kosten keine Farbe.
+static func _face_cached(tile: Tile, field: HeightField, uses: LandUseMap, points: Array) -> void:
+	var a: Vector3 = points[0]
+	var b: Vector3 = points[1]
+	var c: Vector3 = points[2]
+	if (b - a).cross(c - a).length() < AREA_LIMIT:
+		return
+	var colors: Array = []
+	for point: Vector3 in points:
+		colors.append(_cached_colour(tile, field, uses, point))
+	_face(tile, points, colors)
+
+
+## Die Farbe eines Eckpunktes aus dem Kachel-Cache; rechnet sie nur einmal je Ecke.
+static func _cached_colour(
+	tile: Tile, field: HeightField, uses: LandUseMap, point: Vector3
+) -> Color:
+	var key := Vector2(point.x, point.z)
+	if tile.color_cache.has(key):
+		return tile.color_cache[key]
+	var color := _colour(field, uses, point)
+	tile.color_cache[key] = color
+	return color
 
 
 ## Der Randstreifen um alle vier Kanten: 2 m nach außen, Höhe aus dem Höhenfeld.
@@ -158,12 +190,13 @@ static func _skirt_band(
 		var inner_high := _along(axis, at, high)
 		var outer_low := _along(axis, outer, low)
 		var outer_high := _along(axis, outer, high)
-		var a := _corner(field, inner_low.x, inner_low.y)
-		var b := _corner(field, inner_high.x, inner_high.y)
-		var c := _corner(field, outer_low.x, outer_low.y)
-		var d := _corner(field, outer_high.x, outer_high.y)
-		_add_face(tile, field, uses, a, b, d)
-		_add_face(tile, field, uses, a, d, c)
+		var corners: Array = [
+			_corner(field, inner_low.x, inner_low.y),
+			_corner(field, inner_high.x, inner_high.y),
+			_corner(field, outer_high.x, outer_high.y),
+			_corner(field, outer_low.x, outer_low.y),
+		]
+		_add_quad_points(tile, field, uses, corners)
 
 
 ## Punkt auf einer Kante: Achse 0 setzt x auf [at], Achse 1 setzt z auf [at].
@@ -171,22 +204,24 @@ static func _along(axis: int, at: float, along: float) -> Vector2:
 	return Vector2(at, along) if axis == 0 else Vector2(along, at)
 
 
-## Ein Dreieck; die Reihenfolge wird gedreht, damit die Normale nach oben zeigt.
-static func _add_face(
-	tile: Tile, field: HeightField, uses: LandUseMap, a: Vector3, b: Vector3, c: Vector3
-) -> void:
+## Ein Dreieck aus Punkten und Farben; die Reihenfolge wird gedreht, damit die
+## Normale nach oben zeigt. Zerfallende Dreiecke bleiben weg.
+static func _face(tile: Tile, points: Array, colors: Array) -> void:
+	var a: Vector3 = points[0]
+	var b: Vector3 = points[1]
+	var c: Vector3 = points[2]
 	var normal := (b - a).cross(c - a)
 	if normal.length() < AREA_LIMIT:
 		return
-	var points: Array = [a, b, c]
 	if normal.y < 0.0:
 		points = [a, c, b]
+		colors = [colors[0], colors[2], colors[1]]
 		normal = -normal
 	normal = normal.normalized()
-	for point: Vector3 in points:
-		tile.verts.append(point)
+	for i: int in range(3):
+		tile.verts.append(points[i])
 		tile.normals.append(normal)
-		tile.colors.append(_colour(field, uses, point))
+		tile.colors.append(colors[i])
 
 
 ## Der Eckpunkt einer Kachel: geschoben aus dem Stadt-Raster, Höhe aus dem Höhenfeld.
