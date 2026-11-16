@@ -35,6 +35,31 @@ static func cell_count(step: int) -> int:
 	return int(TILE / float(step))
 
 
+## Die Zell-Zahl eines Rechtecks im Schritt [step]; mindestens eine Zelle.
+static func area_cells(from: Vector2, to: Vector2, step: float) -> Vector2i:
+	var cells := Vector2i(int((to.x - from.x) / step), int((to.y - from.y) / step))
+	return Vector2i(maxi(cells.x, 1), maxi(cells.y, 1))
+
+
+## Die Eckpunkte eines Rechtecks in beliebigem Schritt: keine Kanten-Streifen,
+## die Höhen sind um [drop] tiefer gedreht, zerfallende Flächen bleiben weg.
+static func build_area(
+	field: HeightField, uses: LandUseMap, from: Vector2, to: Vector2, step: float, drop: float
+) -> Tile:
+	var tile := Tile.new()
+	var cells := area_cells(from, to, step)
+	for row: int in range(cells.y):
+		for col: int in range(cells.x):
+			var x0 := from.x + float(col) * step
+			var z0 := from.y + float(row) * step
+			var a := _corner(field, x0, z0, drop)
+			var b := _corner(field, x0 + step, z0, drop)
+			var c := _corner(field, x0 + step, z0 + step, drop)
+			var d := _corner(field, x0, z0 + step, drop)
+			_add_quad_points(tile, field, uses, a, b, c, d)
+	return tile
+
+
 ## Eckpunkte einer Kachel ohne Stadtgebiet: 6 je Quad plus 24 je Randstreifen-Zelle.
 static func vertex_count(step: int) -> int:
 	var cells := cell_count(step)
@@ -90,6 +115,13 @@ static func _add_quad(
 	var b := _corner(field, x1, z0)
 	var c := _corner(field, x1, z1)
 	var d := _corner(field, x0, z1)
+	_add_quad_points(tile, field, uses, a, b, c, d)
+
+
+## Zwei Dreiecke aus einem Quad; die Reihenfolge wird je Dreieck gedreht.
+static func _add_quad_points(
+	tile: Tile, field: HeightField, uses: LandUseMap, a: Vector3, b: Vector3, c: Vector3, d: Vector3
+) -> void:
 	_add_face(tile, field, uses, a, b, c)
 	_add_face(tile, field, uses, a, c, d)
 
@@ -158,9 +190,9 @@ static func _add_face(
 
 
 ## Der Eckpunkt einer Kachel: geschoben aus dem Stadt-Raster, Höhe aus dem Höhenfeld.
-static func _corner(field: HeightField, x: float, z: float) -> Vector3:
+static func _corner(field: HeightField, x: float, z: float, drop: float = 0.0) -> Vector3:
 	var point := _push_out(x, z)
-	return Vector3(point.x, field.world_y(point.x, point.y), point.y)
+	return Vector3(point.x, field.world_y(point.x, point.y) - drop, point.y)
 
 
 ## Punkte innerhalb ±452 werden auf die nächste Kante des Stadt-Rasters geschoben.

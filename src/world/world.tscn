@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/world/environment/debug_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://src/world/city/city_generator.gd" id="5_city"]
 [ext_resource type="Resource" path="res://resources/config/city_config_default.tres" id="6_config"]
+[ext_resource type="Script" path="res://src/world/terrain/terrain_streamer.gd" id="7_terrain"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -20,6 +21,9 @@ script = ExtResource("3_env")
 [node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("4_camera")
 current = true
+
+[node name="Terrain" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("7_terrain")
 
 [node name="City" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("5_city")

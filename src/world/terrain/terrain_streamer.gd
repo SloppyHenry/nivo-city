@@ -1,0 +1,203 @@
+class_name TerrainStreamer
+extends Node3D
+## Die Geländekacheln um die Kamera und eine grobe Mesh über die ganze Karte (Horizont).
+##
+## Die Entscheidungen sind reine Funktionen – `band_limit`, `step_for`, `origins_for`,
+## `freed` – und damit ohne Node testbar. Der Knoten führt sie aus: höchstens eine Kachel
+## je Bild bauen, Kacheln über 1.3 × Bandende werden weggenommen (Mesh und Node, nicht nur
+## unsichtbar). Die grobe Mesh bleibt immer liegen und liegt 2 m unter dem Terrain.
+
+const TILE := TerrainMesher.TILE
+const COARSE_STEP := 80.0
+const COARSE_DROP := 2.0
+const FREE_FACTOR := 1.3
+const BUILD_PER_FRAME := 1
+const UPDATE_INTERVAL := 0.25
+## Die Schritte je Sichtband, von Nah bis Fern.
+const BAND_STEPS: Array[int] = [4, 8, 16, 32]
+
+var _field: HeightField = null
+var _uses: LandUseMap = null
+var _tiles: Dictionary = {}
+var _tile_steps: Dictionary = {}
+var _pending: Array[Vector2] = []
+var _timer := 0.0
+var _horizon: MeshInstance3D = null
+
+
+## Höhenfeld und Landnutzung-Raster; legt die horizon-Mesh an und die Kacheln.
+func setup(field: HeightField, uses: LandUseMap) -> void:
+	_field = field
+	_uses = uses
+	_build_horizon()
+	_pending = _wanted(Vector2.ZERO)
+
+
+## Beim Start: Höhenfeld und Kartendaten laden, dann das Gelände legen.
+func _ready() -> void:
+	if _field != null:
+		return
+	var field := HeightField.load_file()
+	var data := WorldMapData.load_file()
+	if field == null or data == null:
+		push_error("Geländekacheln brauchen Höhenfeld und Weltkarte.")
+		return
+	setup(field, LandUseMap.from_map(data))
+
+
+## baut höchstens eine Kachel je Bild; die Entfernungen alle 0,25 s neu.
+func _process(delta: float) -> void:
+	if _field == null:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var camera_xz := Vector2(camera.global_position.x, camera.global_position.z)
+	_timer += delta
+	if _timer >= UPDATE_INTERVAL:
+		_timer = 0.0
+		_pending = _wanted(camera_xz)
+		_free_stale(camera_xz)
+	for index: int in range(BUILD_PER_FRAME):
+		_build_next(camera_xz)
+
+
+## Die grobe Mesh über die ganze Karte; sie liegt 2 m unter dem Terrain.
+func _build_horizon() -> void:
+	if _field == null or _uses == null:
+		return
+	var span := float(_field.size - 1) * _field.cell
+	var extent := _field.origin + Vector2(span, span)
+	var tile := TerrainMesher.build_area(
+		_field, _uses, _field.origin, extent, COARSE_STEP, COARSE_DROP
+	)
+	_horizon = MeshInstance3D.new()
+	_horizon.name = "Horizon"
+	_horizon.mesh = TerrainMesher.mesh_from(tile)
+	add_child(_horizon)
+
+
+## Die Ursprünge, die das Sichtband erreichen und noch nicht liegen – nach Abstand geordnet.
+func _wanted(camera_xz: Vector2) -> Array[Vector2]:
+	var wanted: Array[Vector2] = []
+	for origin: Vector2 in origins_for(camera_xz, _stage()):
+		if not _tiles.has(origin):
+			wanted.append(origin)
+	return wanted
+
+
+## die Sichtstufe aus den Einstellungen (kein eigener Schlüssel)
+func _stage() -> int:
+	return int(Settings.data.graphics.view_distance)
+
+
+## die näheste Kachel der Warteliste bauen und legen
+func _build_next(camera_xz: Vector2) -> void:
+	if _pending.is_empty():
+		return
+	var origin: Vector2 = _pending[0]
+	_pending.remove_at(0)
+	if _tiles.has(origin):
+		return
+	var step := step_for(rect_distance(origin, camera_xz), _stage())
+	if step <= 0:
+		return
+	var tile := TerrainMesher.build_tile(_field, _uses, origin, step)
+	if tile.verts.is_empty():
+		return
+	var placed := MeshInstance3D.new()
+	placed.name = "Tile_%d_%d" % [int(origin.x), int(origin.y)]
+	placed.mesh = TerrainMesher.mesh_from(tile)
+	add_child(placed)
+	_tiles[origin] = placed
+	_tile_steps[origin] = step
+
+
+## Kacheln über dem 1.3-Fachen des Bandendes wegnehmen: Mesh und Node, nicht nur unsichtbar.
+func _free_stale(camera_xz: Vector2) -> void:
+	var gone: Array[Vector2] = []
+	for origin: Vector2 in _tiles.keys():
+		if freed(origin, camera_xz, int(_tile_steps[origin]), _stage()):
+			gone.append(origin)
+	for origin: Vector2 in gone:
+		var placed: MeshInstance3D = _tiles[origin]
+		_tiles.erase(origin)
+		_tile_steps.erase(origin)
+		placed.queue_free()
+
+
+## Das Bandende je Band aus der Sichtweiten-Tabelle: die Mittelwerte der Spalten.
+static func band_limit(stage: int, band: int) -> float:
+	var near := ViewRanges.end(stage, 0)
+	var mid := ViewRanges.end(stage, 1)
+	var glow := ViewRanges.end(stage, 2)
+	var limits: Array[float] = [
+		near, (near + mid) * 0.5, (mid + glow) * 0.5, ViewRanges.camera_far(stage)
+	]
+	return limits[clampi(band, 0, limits.size() - 1)]
+
+
+## Das Band zu einem Abstand; -1 über dem letzten Bandende.
+static func band_of(distance: float, stage: int) -> int:
+	for band: int in range(BAND_STEPS.size()):
+		if distance <= band_limit(stage, band) + 0.0001:
+			return band
+	return -1
+
+
+## Der Schritt des Sichtbands zu einem Abstand; -1 jenseits der Sichtweite.
+static func step_for(distance: float, stage: int) -> int:
+	var band := band_of(distance, stage)
+	if band < 0:
+		return -1
+	return BAND_STEPS[band]
+
+
+## Der Abstand der Kamera zum Rechteck einer Kachel (die näheste Stelle der Kachel).
+static func rect_distance(origin: Vector2, camera_xz: Vector2) -> float:
+	var nearest := Vector2(
+		clampf(camera_xz.x, origin.x, origin.x + TILE),
+		clampf(camera_xz.y, origin.y, origin.y + TILE)
+	)
+	return nearest.distance_to(camera_xz)
+
+
+## Reicht die Kachel bis [limit]?
+static func reaches(origin: Vector2, camera_xz: Vector2, limit: float) -> bool:
+	return rect_distance(origin, camera_xz) <= limit
+
+
+## Die Kachel-Ursprünge, die die Sichtweite erreichen – nach Abstand geordnet, aufgestellt.
+static func origins_for(camera_xz: Vector2, stage: int) -> Array[Vector2]:
+	var far := ViewRanges.camera_far(stage)
+	var pairs: Array = []
+	for z: float in _axis_values(camera_xz.y, far):
+		for x: float in _axis_values(camera_xz.x, far):
+			var origin := Vector2(x, z)
+			if reaches(origin, camera_xz, far):
+				pairs.append([rect_distance(origin, camera_xz), origin])
+	pairs.sort_custom(func(a: Variant, b: Variant) -> bool: return float(a[0]) < float(b[0]))
+	var origins: Array[Vector2] = []
+	for pair: Array in pairs:
+		var point: Vector2 = pair[1]
+		origins.append(point)
+	return origins
+
+
+## Die Kachel-Ursprünge einer Achse: Vielfache von 256 innerhalb von [far].
+static func _axis_values(axis: float, far: float) -> Array[float]:
+	var values: Array[float] = []
+	var value := floorf((axis - far) / TILE) * TILE
+	var last := floorf((axis + far) / TILE) * TILE
+	while value <= last:
+		values.append(value)
+		value += TILE
+	return values
+
+
+## true, wenn die Kachel über dem 1.3-Fachen ihres Bandendes liegt (wegnehmen).
+static func freed(origin: Vector2, camera_xz: Vector2, step: int, stage: int) -> bool:
+	var band := BAND_STEPS.find(step)
+	if band < 0:
+		return true
+	return rect_distance(origin, camera_xz) > band_limit(stage, band) * FREE_FACTOR
