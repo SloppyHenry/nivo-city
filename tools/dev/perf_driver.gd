@@ -55,7 +55,9 @@ func _initialize() -> void:
 		elif arg.contains(":"):
 			_pose = arg.split(":")
 	if _stage >= 0:
-		Settings.data.graphics.view_distance = _stage
+		var settings: Node = root.get_node("Settings")
+		var data: Object = settings.get("data")
+		data.get("graphics").set("view_distance", _stage)
 		print("STAGE ", _stage)
 	change_scene_to_file("res://src/world/world.tscn")
 
