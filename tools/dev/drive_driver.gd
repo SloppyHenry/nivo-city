@@ -5,8 +5,6 @@ extends SceneTree
 
 ## Startpunkt auf einer Rasterkreuzung (x=32, z=428 sind Straßenlinien).
 const START := Vector2(32.0, 428.0)
-## Halbe Kartenkante als Fahrbegrenzung (Weltkarte, nicht nur Raster).
-const MAP_HALF: float = 5000.0
 ## Wegpunkte: Raster-Nordkante -> A1 östlich der Vela -> Velabrücke ->
 ## westlich der Vela -> Kronserpentine bis oben.
 const WAYPOINTS: Array[Vector2] = [
@@ -50,7 +48,9 @@ const MAX_FRAMES: int = 12000
 
 var _f: int = 0
 var _wi: int = 0
-var _car: PlayerCar = null
+## Das Spielerauto als Node: statische Typen kompilieren im -s-Modus vor den
+## Autoloads (Settings) und schlagen fehl — deshalb dynamisch wie im alten Driver.
+var _car: Node = null
 var _shots: Dictionary = {}
 
 
@@ -88,21 +88,23 @@ func _process(_delta: float) -> bool:
 	return false
 
 
-## Spielerauto anlegen, mit Gelände und Korridor ausstatten und losfahren.
+## Spielerauto über den DriveController übernehmen (hängt Gelände und Korridor
+## selbst ein) und an den Startpunkt setzen.
 func _spawn() -> void:
-	var scene: Node3D = current_scene.get_node("PixelViewport/SubViewport/Scene3D")
-	var terrain := scene.get_node("Terrain") as TerrainStreamer
-	var city := scene.get_node("City") as CityGenerator
-	_car = PlayerCar.new()
-	_car.name = "PlayerCar"
-	scene.add_child(_car)
-	_car.setup(NeonPalette.NEON_CYAN, city.network.building_lots, MAP_HALF)
-	_car.ground = terrain.height_field()
-	_car.corridor = terrain.region_roads().corridor
+	var drive: Node = current_scene.get_node_or_null("DriveController")
+	var city: Node = current_scene.find_child("City", true, false)
+	if drive == null or city == null:
+		print("DRIVE FEHLER: DriveController oder City fehlt.")
+		return
+	var vehicles: Array = city.vehicles.vehicles
+	if vehicles.is_empty():
+		print("DRIVE FEHLER: keine KI-Autos in der Stadt.")
+		return
+	drive._start(vehicles[0])
+	_car = drive.car
 	var d: Vector2 = WAYPOINTS[0] - START
 	_car.place(START, atan2(d.x, d.y))
-	_car.camera.make_current()
-	print("DRIVE START pos=", _car.physics.position, " yaw=", _car.physics.yaw)
+	print("DRIVE START pos=", _car.physics.position, " y=", _car.position.y)
 
 
 ## Einfache Wegpunkt-Autopilot: Gas geben, zum nächsten Wegpunkt lenken.
@@ -142,6 +144,8 @@ func _take_shots() -> void:
 			continue
 		var p: Vector2 = SHOT_POINTS[name]
 		if _car.physics.position.distance_to(p) < SHOT_RADIUS:
-			root.get_texture().get_image().save_png(".gyro_tmp/shots/%s.png" % name)
-			_shots[name] = true
-			print("SHOT ", name, " pos=", _car.physics.position, " y=", _car.position.y)
+			var img := root.get_texture().get_image() if root.get_texture() != null else null
+			if img != null:
+				img.save_png(".gyro_tmp/shots/%s.png" % name)
+				_shots[name] = true
+				print("SHOT ", name, " pos=", _car.physics.position, " y=", _car.position.y)
