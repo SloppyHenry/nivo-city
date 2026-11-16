@@ -1,11 +1,12 @@
 class_name StreetLamps
 extends Node3D
-## Alle Straßenlaternen der Stadt als MultiMeshes plus ein Lichtbudget.
+## Alle Straßenlaternen der Stadt als Viertel-Batches plus ein Lichtbudget.
 ##
 ## Mast, Leuchtkopf und Bodenlichtfleck erscheinen als je ein
-## [MultiMeshInstance3D]; die echten Lichter übernimmt ein [LightBudget]-Kind.
-## Nur die kameranächsten Laternen leuchten wirklich, der Rest strahlt über
-## Emission (Glow-Shader) und den additiven Bodenfleck.
+## [QuarterBatchNode] mit einem Batch je Viertelrechteck; die echten Lichter
+## übernimmt ein [LightBudget]-Kind. Nur die kameranächsten Laternen leuchten
+## wirklich, der Rest strahlt über Emission (Glow-Shader) und den additiven
+## Bodenfleck.
 
 ## Glow-Shader für die Leuchtköpfe (Instanzfarbe x Energie).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
@@ -45,11 +46,14 @@ const EMPTY_COLORS: Array[Color] = []
 
 ## Das Lichtbudget der Laternen; die Zonen-Requisite melden ihre eigenen Quellen.
 var budget: LightBudget = null
+## Der Blockabstand der Karte für die Viertelrechtecke.
+var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 
 
 ## Alte Kinder fliegen raus, danach entstehen Mast, Köpfe, Bodenfleck
 ## und das [LightBudget] als neue Kinder.
 func build(network: RoadNetwork) -> void:
+	_spacing = network.config.block_spacing
 	for child: Node in get_children():
 		child.queue_free()
 	var layout: LampLayout = LampLayout.build(network)
@@ -89,53 +93,63 @@ func _ground_material() -> ShaderMaterial:
 
 
 ## Mastkörper: eine Instanz je Laterne, Mitte auf halber Masthöhe.
-func _build_poles(layout: LampLayout) -> MultiMeshInstance3D:
+func _build_poles(layout: LampLayout) -> QuarterBatchNode:
 	var box := BoxMesh.new()
 	box.size = Vector3(POLE_WIDTH, POLE_HEIGHT, POLE_WIDTH)
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * POLE_HEIGHT * HALF)
-	return _instances("Poles", box, points, EMPTY_COLORS, _pole_material())
+	return _quarter(
+		"Poles", box, points, EMPTY_COLORS, _pole_material(), QuarterBatchNode.MID_MARGIN
+	)
 
 
 ## Leuchtkopf: eine Instanz je Laterne, Farbe ist die Lichtfarbe.
-func _build_heads(layout: LampLayout) -> MultiMeshInstance3D:
+func _build_heads(layout: LampLayout) -> QuarterBatchNode:
 	var box := BoxMesh.new()
 	box.size = HEAD_SIZE
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * HEAD_Y)
-	return _instances("Heads", box, points, layout.colors, _head_material())
+	return _quarter(
+		"Heads", box, points, layout.colors, _head_material(), QuarterBatchNode.GLOW_MARGIN
+	)
 
 
 ## Lichtfleck am Boden: eine Instanz je Laterne, wirft keinen Schatten.
-func _build_ground(layout: LampLayout) -> MultiMeshInstance3D:
+func _build_ground(layout: LampLayout) -> QuarterBatchNode:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * GROUND_RADIUS * DIAMETER_FACTOR
 	var points: Array[Vector3] = []
 	for p: Vector3 in layout.positions:
 		points.append(p + Vector3.UP * GROUND_Y)
-	var inst := _instances("GroundGlow", plane, points, layout.colors, _ground_material())
-	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return inst
+	var node := _quarter(
+		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.GLOW_MARGIN
+	)
+	node.disable_shadows()
+	return node
 
 
-## Ein MultiMesh aus identischen Meshen: je Punkt eine Instanz.
+## Ein Viertel-Batch aus gleichen Meshen: je Punkt eine Instanz.
 ## [colors] leer = keine Instanzfarben, sonst indexgleich mit [points].
-func _instances(
-	node_name: String, mesh: Mesh, points: Array[Vector3], colors: Array[Color], material: Material
-) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = not colors.is_empty()
-	mm.mesh = mesh
-	mm.instance_count = points.size()
-	for i: int in points.size():
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, points[i]))
-		if mm.use_colors:
-			mm.set_instance_color(i, colors[i])
-	var inst := MultiMeshInstance3D.new()
-	inst.name = node_name
-	inst.multimesh = mm
-	inst.material_override = material
-	return inst
+func _quarter(
+	node_name: String,
+	mesh: Mesh,
+	points: Array[Vector3],
+	colors: Array[Color],
+	material: Material,
+	margin: float
+) -> QuarterBatchNode:
+	var transforms: Array[Transform3D] = []
+	for p: Vector3 in points:
+		transforms.append(Transform3D(Basis.IDENTITY, p))
+	return QuarterBatchNode.build(
+		node_name,
+		mesh,
+		transforms,
+		colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		material,
+		_spacing,
+		margin
+	)
