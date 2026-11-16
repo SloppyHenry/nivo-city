@@ -15,6 +15,8 @@ const REFRESH: float = 0.5
 const MID_MARGIN: float = 500.0
 ## Sichtende für Requisiten und Lichtköpfe (Abschnitt 4: Nah, Stufe NEAR).
 const NEAR_MARGIN: float = 220.0
+## Sichtende für Lichtpunkte und Glow-Requisiten (Abschnitt 4: Fern, Stufe NEAR).
+const GLOW_MARGIN: float = 1000.0
 ## Blendstrecke am Sichtende in Metern.
 const FADE_MARGIN: float = 60.0
 ## Sichtende ohne Kamera: alles bleibt sichtbar.

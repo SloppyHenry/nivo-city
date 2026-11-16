@@ -2,9 +2,10 @@ class_name BuildingFactory
 extends Node3D
 ## Baut aus [BuildingSpec]s die sichtbaren Hochhäuser.
 ##
-## Alle Bauteile laufen als wenige MultiMeshes aus skalierten Einheits-Würfeln:
+## Alle Bauteile laufen als MultiMeshes aus skalierten Einheits-Würfeln:
 ## eine Instanz je Kasten. Fassade, Dachrequisiten, Maste, Blinklichter und
-## Neonkanten teilen sich so auf fünf [MultiMeshInstance3D] auf.
+## Neonkanten teilen sich je Viertelrechteck auf [QuarterBatchNode]-Kinder;
+## ferne Viertel geben ganz auf.
 
 ## Fassaden-Shader mit prozeduralen Fenstern.
 const FACADE_SHADER: Shader = preload("res://assets/shaders/building_facade.gdshader")
@@ -41,10 +42,15 @@ const WING_HEIGHT: float = 0.75
 ## Grundmaß der Turmspitze in x und z.
 const SPIRE_SIZE := Vector2(0.5, 0.5)
 
+## Der Blockabstand der Karte für die Viertelrechtecke.
+var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
+
 
 ## Alte Kinder fliegen raus, danach entstehen Fassaden, Dachrequisiten,
 ## Antennenmaste, Blinklichter und Neonkanten als neue Kinder.
-func build(specs: Array[BuildingSpec]) -> void:
+## [spacing] ist der Blockabstand der Karte.
+func build(specs: Array[BuildingSpec], spacing: float = 44.0) -> void:
+	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
 	add_child(_build_facades(specs))
@@ -58,7 +64,7 @@ func build(specs: Array[BuildingSpec]) -> void:
 
 ## Turmspitzen aller Specs: ein schlanker Kasten je Spitze, mittig auf der
 ## obersten Fläche, Unterkante = Dachoberkante.
-func _build_spires(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_spires(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	for spec: BuildingSpec in specs:
 		if spec.has_spire:
@@ -66,7 +72,7 @@ func _build_spires(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 			var y: float = spec.top_height()
 			var base := Vector3(c.x - SPIRE_SIZE.x * HALF, y, c.y - SPIRE_SIZE.y * HALF)
 			boxes.append(AABB(base, Vector3(SPIRE_SIZE.x, spec.spire_height, SPIRE_SIZE.y)))
-	return _multimesh("Spires", boxes, [], [], _prop_material())
+	return _quarter("Spires", boxes, [], [], _prop_material(), QuarterBatchNode.MID_MARGIN)
 
 
 ## Sattdächer aller Specs: ein Knoten mit zwei Batches je First-Richtung.
@@ -74,37 +80,25 @@ func _build_roofs(specs: Array[BuildingSpec]) -> Node3D:
 	return RoofBuilder.build(specs)
 
 
-## Ein MultiMesh aus skalierten Einheits-Würfeln: je Kasten eine Instanz.
+## Ein Viertel-Batch aus skalierten Einheits-Würfeln: je Kasten eine Instanz.
 ## [colors] und [customs] müssen die gleiche Länge wie [boxes] haben oder leer
-## sein; beides wird vor der Instanzanzahl gesetzt.
-func _multimesh(
+## sein; jedes Viertelrechteck wird ein eigenes Kind mit eigener Sichtende.
+func _quarter(
 	node_name: String,
 	boxes: Array[AABB],
 	colors: Array[Color],
 	customs: Array[Color],
-	material: Material
-) -> MultiMeshInstance3D:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = not colors.is_empty()
-	mm.use_custom_data = not customs.is_empty()
-	mm.mesh = box
-	mm.instance_count = boxes.size()
-	for i: int in boxes.size():
-		var b: AABB = boxes[i]
-		var basis := Basis.from_scale(b.size)
-		mm.set_instance_transform(i, Transform3D(basis, b.get_center()))
-		if mm.use_colors:
-			mm.set_instance_color(i, colors[i])
-		if mm.use_custom_data:
-			mm.set_instance_custom_data(i, customs[i])
-	var inst := MultiMeshInstance3D.new()
-	inst.name = node_name
-	inst.multimesh = mm
-	inst.material_override = material
-	return inst
+	material: Material,
+	margin: float
+) -> QuarterBatchNode:
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	var transforms: Array[Transform3D] = []
+	for b: AABB in boxes:
+		transforms.append(Transform3D(Basis.from_scale(b.size), b.get_center()))
+	return QuarterBatchNode.build(
+		node_name, unit, transforms, colors, customs, material, _spacing, margin
+	)
 
 
 ## Ein Kasten über einem Rechteck der xz-Ebene mit Unterkante [y].
@@ -115,7 +109,7 @@ static func _box_on_rect(rect: Rect2, y: float, height: float) -> AABB:
 
 
 ## Hauptkörper und zurückgesetztes Dachgeschoss; pro Kasten eine Instanz.
-func _build_facades(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_facades(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
@@ -141,7 +135,9 @@ func _build_facades(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 				colors,
 				customs
 			)
-	return _multimesh("Facades", boxes, colors, customs, _facade_material())
+	return _quarter(
+		"Facades", boxes, colors, customs, _facade_material(), QuarterBatchNode.MID_MARGIN
+	)
 
 
 ## Hängt eine Fassade-Box samt Farb- und Datenvektor an die Listen.
@@ -176,25 +172,27 @@ func _facade_material() -> ShaderMaterial:
 
 
 ## Dachbauteile und Wassertanks aller Specs in einem MultiMesh.
-func _build_props(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_props(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
 	for spec: BuildingSpec in specs:
 		boxes.append_array(spec.roof_units)
 		boxes.append_array(spec.tanks)
-	return _multimesh("RoofProps", boxes, colors, customs, _prop_material())
+	return _quarter(
+		"RoofProps", boxes, colors, customs, _prop_material(), QuarterBatchNode.MID_MARGIN
+	)
 
 
 ## Antennenmasten über der obersten Fläche.
-func _build_masts(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_masts(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
 	for spec: BuildingSpec in specs:
 		if spec.has_antenna:
 			boxes.append(_mast_box(spec))
-	return _multimesh("Masts", boxes, colors, customs, _prop_material())
+	return _quarter("Masts", boxes, colors, customs, _prop_material(), QuarterBatchNode.MID_MARGIN)
 
 
 ## Mastmittelpunkt: mittig auf der Dachfläche, Unterkante = Dachoberkante.
@@ -205,7 +203,7 @@ func _mast_box(spec: BuildingSpec) -> AABB:
 
 
 ## Blinklicht auf Kran, Spitze oder Antennenmast: eine Instanz je Leuchtkote.
-func _build_beacons(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_beacons(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
@@ -219,8 +217,13 @@ func _build_beacons(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 		boxes.append(AABB(base, Vector3(BEACON_SIZE, BEACON_SIZE, BEACON_SIZE)))
 		colors.append(NeonPalette.SIGNAL_RED)
 		customs.append(_beacon_custom(spec))
-	return _multimesh(
-		"Beacons", boxes, colors, customs, _glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON)
+	return _quarter(
+		"Beacons",
+		boxes,
+		colors,
+		customs,
+		_glow_material(BEACON_ENERGY, BEACON_CYCLE, BEACON_ON),
+		QuarterBatchNode.GLOW_MARGIN
 	)
 
 
@@ -259,7 +262,7 @@ func _prop_material() -> StandardMaterial3D:
 
 
 ## Vier Neonleisten am Dachrand der obersten Fläche.
-func _build_neon(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
+func _build_neon(specs: Array[BuildingSpec]) -> QuarterBatchNode:
 	var boxes: Array[AABB] = []
 	var colors: Array[Color] = []
 	var customs: Array[Color] = []
@@ -269,12 +272,13 @@ func _build_neon(specs: Array[BuildingSpec]) -> MultiMeshInstance3D:
 			boxes.append_array(bars)
 			for _i: int in NEON_BAR_COUNT:
 				colors.append(spec.neon_color)
-	return _multimesh(
+	return _quarter(
 		"NeonEdges",
 		boxes,
 		colors,
 		customs,
-		_glow_material(NEON_ENERGY, NEON_STATIC_CYCLE, NEON_STATIC_ON)
+		_glow_material(NEON_ENERGY, NEON_STATIC_CYCLE, NEON_STATIC_ON),
+		QuarterBatchNode.GLOW_MARGIN
 	)
 
 
