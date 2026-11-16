@@ -2,9 +2,10 @@ class_name RoadBuilder
 extends Node3D
 ## Baut aus einem [RoadNetwork] die sichtbare Straße: Asphalt, erhöhte
 ## Gehwegplatten mit Fliesen, Bordsteine und Fahrbahnmarkierungen.
-## Wiederholte Platten und Markierungen laufen als MultiMesh. Gehweg und
-## Bordstein entstehen nur dort, wo das Netz Gehwegplatten liefert; die
-## Mittellinien werden wie geliefert gezeichnet (gestrichelt auf dem Land).
+## Wiederholte Platten laufen als MultiMesh, die Markierungen als Viertel-Batches
+## aus [QuarterBatchNode]. Gehweg und Bordstein entstehen nur dort, wo das
+## Netz Gehwegplatten liefert; die Mittellinien werden wie geliefert gezeichnet
+## (gestrichelt auf dem Land).
 
 const CURB_WIDTH: float = 0.18
 ## Der Bordstein ragt diese Menge über den Gehweg hinaus.
@@ -22,9 +23,13 @@ const YELLOW_ENERGY: float = 0.9
 ## die großen Streifen zu hell – die Kreuzung leuchtet über den Zielwert.
 const ZEBRA_ENERGY: float = 0.55
 
+## Der Blockabstand der Karte für die Viertelrechtecke der Markierungen.
+var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
+
 
 ## Erzeugt die komplette Straßengruppe; [rng] sorgt für den Asphalt-Sprenkel.
 func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
+	_spacing = network.config.block_spacing
 	for child: Node in get_children():
 		child.queue_free()
 	_build_asphalt(network, rng)
@@ -76,7 +81,7 @@ func _build_curbs(network: RoadNetwork) -> void:
 
 
 ## Fahrbahnmarkierungen: Weiß für Rand- und Haltlinien, die Streifen der
-## Überwege leuchten schwächer.
+## Überwege leuchten schwächer. Je Batch ein Kind pro Viertelrechteck.
 func _build_markings(network: RoadNetwork) -> void:
 	var white: Array[Rect2] = []
 	white.append_array(network.edge_lines)
@@ -84,37 +89,43 @@ func _build_markings(network: RoadNetwork) -> void:
 	var yellow: Array[Rect2] = []
 	yellow.append_array(network.center_lines)
 	add_child(
-		_boxes(
-			"WhiteMarkings",
-			white,
-			MARKING_HEIGHT,
-			MARKING_Y,
-			RoadTextures.flat_material(
-				NeonPalette.flat(NeonPalette.MARKING_WHITE, WHITE_ENERGY), true
-			)
+		_marking_batch(
+			"WhiteMarkings", white, NeonPalette.flat(NeonPalette.MARKING_WHITE, WHITE_ENERGY)
 		)
 	)
 	add_child(
-		_boxes(
-			"YellowMarkings",
-			yellow,
-			MARKING_HEIGHT,
-			MARKING_Y,
-			RoadTextures.flat_material(
-				NeonPalette.flat(NeonPalette.MARKING_YELLOW, YELLOW_ENERGY), true
-			)
+		_marking_batch(
+			"YellowMarkings", yellow, NeonPalette.flat(NeonPalette.MARKING_YELLOW, YELLOW_ENERGY)
 		)
 	)
 	add_child(
-		_boxes(
+		_marking_batch(
 			"CrosswalkStripes",
 			network.zebra_stripes,
-			MARKING_HEIGHT,
-			MARKING_Y,
-			RoadTextures.flat_material(
-				NeonPalette.flat(NeonPalette.MARKING_WHITE, ZEBRA_ENERGY), true
-			)
+			NeonPalette.flat(NeonPalette.MARKING_WHITE, ZEBRA_ENERGY)
 		)
+	)
+
+
+## Ein Viertel-Batch der Markierungen; die Farbe ist fertig aus [color].
+func _marking_batch(node_name: String, rects: Array[Rect2], color: Color) -> QuarterBatchNode:
+	var transforms: Array[Transform3D] = []
+	for r: Rect2 in rects:
+		var c: Vector2 = r.get_center()
+		var basis := Basis.from_scale(Vector3(r.size.x, MARKING_HEIGHT, r.size.y))
+		transforms.append(Transform3D(basis, Vector3(c.x, MARKING_Y, c.y)))
+	var material := RoadTextures.flat_material(color, true)
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	return QuarterBatchNode.build(
+		node_name,
+		unit,
+		transforms,
+		QuarterBatchNode.EMPTY_COLORS,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		material,
+		_spacing,
+		QuarterBatchNode.MID_MARGIN
 	)
 
 
