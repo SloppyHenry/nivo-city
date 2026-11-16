@@ -28,6 +28,11 @@ const NEAR_PLANE: float = 0.5
 ## Ferne Clipping-Ebene je Sichtweite; Index = SettingsOptions.ViewDistance.
 ## Die grosste Ebene reicht bis in den Horizont (Berge bis rund 1320 m Radius).
 const FAR_BY_VIEW: Array[float] = [250.0, 900.0, 1800.0]
+## Mindestabstand der Kamera über dem Gelände (W1.5).
+const MIN_GROUND_CLEARANCE: float = 2.0
+
+## Höhenfeld für die Gelände-Kollision; null = keine Kollision (z. B. im Test).
+var ground: HeightField = null
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
@@ -134,8 +139,24 @@ func _clamp() -> void:
 
 ## Kamera auf die berechnete Orbit-Position setzen und auf das Ziel schauen.
 func _update_transform() -> void:
-	global_position = orbit_position(_cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	global_position = _camera_position()
 	look_at(_cur_target, Vector3.UP)
+
+
+## Die Orbit-Position, mindestens MIN_GROUND_CLEARANCE über dem Gelände.
+func _camera_position() -> Vector3:
+	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	return clamp_above_ground(pos, ground, MIN_GROUND_CLEARANCE)
+
+
+## Hebt [pos] auf mindestens [clearance] über dem Gelände; ohne Höhenfeld bleibt sie.
+static func clamp_above_ground(pos: Vector3, ground: HeightField, clearance: float) -> Vector3:
+	if ground == null:
+		return pos
+	var min_y := ground.world_y(pos.x, pos.z) + clearance
+	if pos.y < min_y:
+		pos.y = min_y
+	return pos
 
 
 ## Punkt auf der Kugel um ein Zentrum: yaw um die y-Achse, pitch über der Ebene.

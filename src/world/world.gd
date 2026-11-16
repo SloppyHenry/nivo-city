@@ -21,6 +21,7 @@ func _ready() -> void:
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_setup_driving()
+	_setup_ground()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -37,6 +38,14 @@ func _setup_driving() -> void:
 	add_child(drive)
 	drive.setup(camera, city, view)
 	drive.driving_changed.connect(_on_driving_changed)
+
+
+## Kamera-Höhenfeld setzen: die Debug-Kamera bleibt mindestens 2 m über dem Gelände.
+func _setup_ground() -> void:
+	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
+	var camera: DebugCamera = scene.get_node("Camera3D") as DebugCamera
+	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
+	camera.ground = terrain.height_field()
 
 
 ## Hinweistext je nach Fahrmodus.

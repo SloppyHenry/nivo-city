@@ -33,6 +33,11 @@ func setup(field: HeightField, uses: LandUseMap) -> void:
 	_pending = _wanted(Vector2.ZERO)
 
 
+## Das Höhenfeld des Streamers (z. B. für die Gelände-Kollision der Kamera).
+func height_field() -> HeightField:
+	return _field
+
+
 ## Beim Start: Höhenfeld und Kartendaten laden, dann das Gelände legen.
 func _ready() -> void:
 	if _field != null:
