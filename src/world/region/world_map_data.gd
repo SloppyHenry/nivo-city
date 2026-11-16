@@ -42,6 +42,31 @@ func is_inside_flat(x: float, z: float) -> bool:
 	return flat_rect.has_point(Vector2(x, z))
 
 
+## Wasserpegel an (x, z) in m über Meer; -1e9, wenn dort kein Gewässer ist.
+## Flüsse: nächste Stelle der Mittellinie innerhalb der halben Breite (Pegel linear).
+static func water_level_at(data: WorldMapData, x: float, z: float) -> float:
+	var best := -1e9
+	var point := Vector2(x, z)
+	for river: WorldMapTypes.River in data.rivers:
+		for i: int in range(river.points.size() - 1):
+			var a := river.points[i]
+			var b := river.points[i + 1]
+			var closest := Geometry2D.get_closest_point_to_segment(
+				point, Vector2(a.x, a.z), Vector2(b.x, b.z)
+			)
+			if closest.distance_to(point) > river.width * 0.5:
+				continue
+			var seg := Vector2(b.x - a.x, b.z - a.z)
+			var t := 0.0
+			if seg.length_squared() > 0.001:
+				t = clampf((closest - Vector2(a.x, a.z)).dot(seg) / seg.length_squared(), 0.0, 1.0)
+			best = maxf(best, lerpf(a.y, b.y, t))
+	for lake: WorldMapTypes.Lake in data.lakes:
+		if Geometry2D.is_point_in_polygon(point, lake.polygon):
+			best = maxf(best, lake.level)
+	return best
+
+
 ## Füllt alle Felder aus dem parsed-Dictionary.
 func _fill(source: Dictionary) -> void:
 	var extent: Dictionary = source.get("extent", {})
