@@ -19,6 +19,10 @@ const SIDES: Array[float] = [-1.0, 1.0]
 ## Halfen der Blockfach-Kante: der Mast steht im angrenzenden Fach.
 const HALF: float = 0.5
 
+## Laternenart je Zone (A1.2): Kern = Doppellaterne, Industrie =
+## Strassenlaterne, Vorort/Park = alte Laterne.
+enum Kind { STANDARD, DOUBLE, OLD }
+
 ## Fußpunkte der Masten, y = 0.
 var positions: Array[Vector3] = []
 ## true = warme Laterne, false = kühle; wechselt in Erzeugungsreihenfolge.
@@ -26,6 +30,11 @@ var warm: Array[bool] = []
 ## Farbe je Laterne: [constant NeonPalette.LAMP_WARM] oder
 ## [constant NeonPalette.LAMP_COOL], indexgleich mit [member positions].
 var colors: Array[Color] = []
+## Art je Laterne (GLB-Mast), indexgleich mit [member positions].
+var kinds: Array[Kind] = []
+## Richtung je Laterne, in die der Ausleger zeigt (zur Fahrbahnmitte),
+## indexgleich mit [member positions].
+var facings: Array[Vector3] = []
 
 
 ## Legt alle Laternen aus dem Straßennetz fest.
@@ -46,7 +55,8 @@ func _add_line(network: RoadNetwork, along_z: bool, line: float) -> void:
 		if not _near_intersection(network, along_z, line, t):
 			for side: float in SIDES:
 				if _lamp_allowed(network, along_z, line, t, side):
-					_append(_lamp_point(line, t, side, along_z))
+					var point := _lamp_point(line, t, side, along_z)
+					_append(point, _facing(side, along_z), _kind_at(network, point))
 		t += network.config.lamp_spacing
 
 
@@ -76,11 +86,33 @@ func _near_intersection(network: RoadNetwork, along_z: bool, line: float, t: flo
 
 
 ## Laterne anhängen; die Farbe wechselt abwechselnd warm/kühl.
-func _append(point: Vector3) -> void:
+func _append(point: Vector3, facing: Vector3, kind: Kind) -> void:
 	var is_warm: bool = positions.size() % 2 == 0
 	positions.append(point)
 	warm.append(is_warm)
 	colors.append(NeonPalette.LAMP_WARM if is_warm else NeonPalette.LAMP_COOL)
+	kinds.append(kind)
+	facings.append(facing)
+
+
+## Ausleger-Richtung der Laterne: von der Seite [side] zur Fahrbahnmitte.
+func _facing(side: float, along_z: bool) -> Vector3:
+	if along_z:
+		return Vector3(-side, 0.0, 0.0)
+	return Vector3(0.0, 0.0, -side)
+
+
+## Laternenart aus der Zone des Mastfußes (A1.2); ohne Zonenkarte STANDARD.
+func _kind_at(network: RoadNetwork, point: Vector3) -> Kind:
+	if network.zones == null:
+		return Kind.STANDARD
+	match network.zones.zone_at(Vector2(point.x, point.z)):
+		ZoneMap.Zone.DOWNTOWN:
+			return Kind.DOUBLE
+		ZoneMap.Zone.SUBURB, ZoneMap.Zone.PARK:
+			return Kind.OLD
+		_:
+			return Kind.STANDARD
 
 
 ## Anzahl aller Laternen.

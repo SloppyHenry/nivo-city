@@ -80,6 +80,49 @@ func test_budget_for_matches_options() -> void:
 		)
 
 
+## Art und Ausleger-Richtung je Laterne: Arrays gleich lang, der Ausleger
+## zeigt zur Straßenmittellinie (A1.2).
+func test_kinds_and_facings() -> void:
+	var layout: LampLayout = _layout()
+	var net: RoadNetwork = RoadNetwork.build(CityConfig.new())
+	assert_eq(layout.kinds.size(), layout.count(), "Art je Laterne")
+	assert_eq(layout.facings.size(), layout.count(), "Richtung je Laterne")
+	for i: int in layout.count():
+		var pos: Vector3 = layout.positions[i]
+		var f: Vector3 = layout.facings[i]
+		assert_almost_eq(f.length(), 1.0, EPS, "Richtung ist ein Einheitsvektor")
+		assert_almost_eq(f.y, 0.0, EPS, "Richtung liegt in der Ebene")
+		var toward_road := false
+		for x: float in net.road_lines_x:
+			if absf(absf(pos.x - x) - SIDE) < EPS:
+				toward_road = signf(pos.x - x) == -signf(f.x)
+		for z: float in net.road_lines_z:
+			if absf(absf(pos.z - z) - SIDE) < EPS:
+				toward_road = toward_road or signf(pos.z - z) == -signf(f.z)
+		assert_true(toward_road, "Ausleger zeigt zur Fahrbahnmitte")
+
+
+## Die Art folgt der Zone des Mastfußes: Kern = Doppellaterne, Vorort =
+## alte Laterne (A1.2).
+func test_kind_follows_zone() -> void:
+	var cfg := CityConfig.new()
+	cfg.grid_count = 17
+	cfg.half_extent = 452.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
+	var layout := LampLayout.build(net)
+	for i: int in layout.count():
+		var pos: Vector3 = layout.positions[i]
+		var zone: int = net.zones.zone_at(Vector2(pos.x, pos.z))
+		var expected: int = LampLayout.Kind.STANDARD
+		if zone == ZoneMap.Zone.DOWNTOWN:
+			expected = LampLayout.Kind.DOUBLE
+		elif zone == ZoneMap.Zone.SUBURB or zone == ZoneMap.Zone.PARK:
+			expected = LampLayout.Kind.OLD
+		assert_eq(layout.kinds[i], expected, "Art zur Zone %d" % zone)
+
+
 ## Auf der Zone-Karte gibt es Laternen nur in Siedlungsgebieten.
 func test_lamps_only_in_settlement() -> void:
 	var cfg := CityConfig.new()

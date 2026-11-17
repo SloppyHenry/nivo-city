@@ -17,7 +17,8 @@ const LIGHT_RANGE: float = 13.0
 ## legt mehrere echte Lichter auf dieselbe Fläche, darum 3 – sonst überstrahlt
 ## der Boden vor der Kamera rein weiß (Fehlerliste 11.C, E1).
 const LIGHT_ENERGY: float = 3.0
-## Höhe der Leuchte über dem Quellpunkt (Mast 5 m, Leuchte auf 4.9).
+## Standard-Höhe der Leuchte über dem Quellpunkt, wenn keine je Quelle
+## übergeben wird (A1.2: je Laternenart aus den GLB-extras).
 const LIGHT_HEIGHT: float = 4.9
 ## Abstand der Aktualisierung der Lichtverteilung in Sekunden.
 const UPDATE_INTERVAL: float = 0.25
@@ -32,6 +33,8 @@ const FADE_SECONDS: float = 0.3
 var _sources: Array[Vector3] = []
 ## Farbe je Quelle.
 var _colors: Array[Color] = []
+## Höhe je Quelle über dem Quellpunkt; leer = überall [constant LIGHT_HEIGHT].
+var _heights: Array[float] = []
 ## Aktive echte Lichter, höchstens so viele wie das Budget hergibt.
 var _pool: Array[OmniLight3D] = []
 ## Herunterzählender Abstand bis zur nächsten Aktualisierung.
@@ -45,9 +48,12 @@ var _pending: Array[int] = []
 
 
 ## Nimmt die Quellen und Farben an und baut den Pool sofort auf.
-func setup(sources: Array[Vector3], colors: Array[Color]) -> void:
+## [heights] optional: Lichthöhe je Quelle (A1.2, je Laternenart aus den
+## GLB-extras); ohne Angabe gilt überall [constant LIGHT_HEIGHT].
+func setup(sources: Array[Vector3], colors: Array[Color], heights: Array[float] = []) -> void:
 	_sources.assign(sources.duplicate())
 	_colors.assign(colors.duplicate())
+	_heights.assign(heights.duplicate())
 	_rebuild_pool()
 	_index_buckets()
 	_refresh()
@@ -140,7 +146,10 @@ func _refresh() -> void:
 ## Setzt ein Licht auf seinen neuen Quellpunkt und merkt den Index.
 func _apply(index: int, source_index: int) -> void:
 	_assigned[index] = source_index
-	_pool[index].position = _sources[source_index] + Vector3.UP * LIGHT_HEIGHT
+	var height: float = LIGHT_HEIGHT
+	if source_index < _heights.size():
+		height = _heights[source_index]
+	_pool[index].position = _sources[source_index] + Vector3.UP * height
 	_pool[index].light_color = _colors[source_index]
 
 
