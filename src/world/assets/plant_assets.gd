@@ -131,7 +131,7 @@ static func _cache(prop: String, group: String) -> void:
 	var inst: Node3D = load(DIRS[group] + prop + ".glb").instantiate()
 	var fern := PackedStringArray([FERN_SUFFIX])
 	_meshes[prop] = GlbFlattener.flatten_plant(inst, fern)
-	_meshes_far[prop] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX, true)
+	_meshes_far[prop] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX)
 	var lod := GlbMeta.lod(inst)
 	_fern_ab[prop] = float(lod.get("fern_ab_m", DEFAULT_FERN_AB))
 	if is_plate(prop):

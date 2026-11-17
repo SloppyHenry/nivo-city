@@ -8,6 +8,9 @@ extends Node3D
 
 ## Sichtende des Kleinkrams (T3.3): dicht bis zur Hälfte, Band bis 30 m.
 const NEAR_END: float = 30.0
+## Kleinkram bekommt keine Fern-Stufe: im Band 20–30 m wären die groben
+## Fern-Meshes zu sichtbar (Look ±5 %). Er fällt bei 30 m komplett aus.
+const NEAR_HAS_FAR := false
 
 
 ## Baut alle Pflanzen; [rng] steuert die deterministische Verteilung.
@@ -49,7 +52,7 @@ func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 func _add_far(
 	prop: String, transforms: Array[Transform3D], far_ab: float, role: int, spacing: float
 ) -> void:
-	if far_ab <= 0.0:
+	if far_ab <= 0.0 or (role == QuarterBatchNode.ROLE_NEAR and not NEAR_HAS_FAR):
 		return
 	var far_mesh := PlantAssets.mesh_far(prop)
 	if far_mesh.get_surface_count() == 0:

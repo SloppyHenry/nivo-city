@@ -79,7 +79,7 @@ static func _cache(species: String) -> void:
 	var inst: Node3D = load(GLB_DIR + species + ".glb").instantiate()
 	var fern := PackedStringArray([FERN_SUFFIX])
 	_meshes[species] = GlbFlattener.flatten_plant(inst, fern)
-	_meshes_far[species] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX, true)
+	_meshes_far[species] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX)
 	var lod := GlbMeta.lod(inst)
 	_fern_ab[species] = float(lod.get("fern_ab_m", DEFAULT_FERN_AB))
 	var extra := GlbMeta.extras(inst)

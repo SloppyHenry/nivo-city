@@ -14,6 +14,9 @@ const GLB_YAW := PI
 const FERN_SUFFIX := "_fern"
 ## Vorgabe für fern_ab_m ohne lod_json (0 = keine Fern-Stufe).
 const DEFAULT_FERN_AB: float = 0.0
+## Mindest-Fernschwelle für Möbel: erst ab 60 m wechseln, sonst sind die groben
+## Fern-Meshes im Band 20–60 m sichtbar (Look ±5 %).
+const FURN_FAR_AB_MIN: float = 60.0
 
 ## Flach gezeichnete GLB-Meshes je Möbeltyp.
 static var _meshes: Dictionary = {}
@@ -95,10 +98,11 @@ static func _mesh_far(prop: String) -> ArrayMesh:
 	return _meshes_far.get(prop, ArrayMesh.new())
 
 
-## Ab dieser Entfernung gilt die Fern-Stufe (lod_json.fern_ab_m, B16).
+## Ab dieser Entfernung gilt die Fern-Stufe: lod_json.fern_ab_m, mindestens
+## [FURN_FAR_AB_MIN] (B16 + Look-Regel ±5 %).
 static func fern_ab(prop: String) -> float:
 	_load()
-	return float(_fern_ab.get(prop, DEFAULT_FERN_AB))
+	return maxf(float(_fern_ab.get(prop, DEFAULT_FERN_AB)), FURN_FAR_AB_MIN)
 
 
 ## Alle GLB-Meshes einmalig flach zeichnen (nah ohne _fern, fern grob).
@@ -110,7 +114,7 @@ static func _load() -> void:
 		var inst: Node3D = load(GLB_DIR + glb + ".glb").instantiate()
 		var fern := PackedStringArray([FERN_SUFFIX])
 		_meshes[glb] = GlbFlattener.flatten(inst, fern, true)
-		_meshes_far[glb] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX, true)
+		_meshes_far[glb] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX)
 		_fern_ab[glb] = float(GlbMeta.lod(inst).get("fern_ab_m", DEFAULT_FERN_AB))
 		inst.free()
 
