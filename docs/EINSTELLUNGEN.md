@@ -26,7 +26,7 @@ Spalte **wirkt ab** = Phase, ab der die Option sichtbare Wirkung hat. Gespeicher
 | `preset` | Voreinstellung | `LOW` „Niedrig“, `MEDIUM` „Mittel“, `HIGH` „Hoch“, `ULTRA` „Ultra“, `CUSTOM` „Benutzerdefiniert“ | `HIGH` | setzt die Preset-Werte (Tabelle unten). Wird automatisch zu `CUSTOM`, sobald eine Preset-Option abweicht (`GraphicsPresets.detect()`) | 1 |
 | `render_height` | Pixelgröße (Render-Auflösung) | 180 „Sehr grob“, 270 „Grob“, 360 „Standard“, 540 „Fein“, 720 „Sehr fein“; Breite = Höhe × Seitenverhältnis des Fensters | 360 | Größe des `SubViewport` der Welt (siehe ARCHITEKTUR 6) | 1 |
 | `glow` | Neon-Glow | float 0.0–2.0 | `1.0` | `Environment.glow_intensity` (× Basiswert) | 1 |
-| `fog` | Nebel | float 0.0–1.0 (UI in %) | `0.4` | `Environment.fog_density = fog × MAX_FOG_DENSITY` (Konstante in `NightEnvironment`, gegen das Mockup kalibrieren) | 1 |
+| `fog` | Nebel | float 0.0–1.0 (UI in %) | `0.4` | Tiefen-Nebel bis `Camera3D.far`: `Environment.fog_density = min(1, fog × FOG_AMOUNT_PER_SETTING)` (Konstante in `NightEnvironment`; Standard 0,4 = an der fernen Ebene voll) | 1 |
 | `volumetric_fog` | Volumetrischer Nebel | bool | `false` | `Environment.volumetric_fog_enabled` (Lichtkegel im Dunst) | 1 |
 | `light_quality` | Beleuchtung | `LOW` „Niedrig (8)“, `MEDIUM` „Mittel (16)“, `HIGH` „Hoch (24)“, `ULTRA` „Ultra (40)“ = max. gleichzeitig aktive echte Lichter | `HIGH` | `LightBudget` schaltet nur die N kameranächsten `OmniLight3D` ein, Rest nur Emission | 4 |
 | `shadows` | Schatten | `OFF`, `LOW`, `HIGH` | `LOW` | Mondlicht-Schatten (LOW), zusätzlich Schatten der 4 nächsten Laternen (HIGH); Shadow-Atlas-Größe | 2 |

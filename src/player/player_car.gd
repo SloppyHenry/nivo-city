@@ -15,8 +15,6 @@ const LOOK_HEIGHT: float = 1.2
 const LOOK_AHEAD: float = 4.0
 ## Folgegeschwindigkeit der Kamera.
 const CAM_FOLLOW: float = 5.0
-## Ferne Clipping-Ebene der Verfolgerkamera.
-const CAM_FAR: float = 600.0
 ## Halbe Kantenlänge des Stadtrasters; innen bleibt das Auto auf y = 0 (W2.6).
 const GRID_HALF: float = 452.0
 ## Scheinwerfer: Reichweite, Öffnungswinkel und Energie.
@@ -87,7 +85,7 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	add_child(light)
 	camera = Camera3D.new()
 	camera.top_level = true
-	camera.far = CAM_FAR
+	camera.far = ViewRanges.horizon_far(Settings.data.graphics.view_distance)
 	camera.fov = float(Settings.data.graphics.fov)
 	add_child(camera)
 	engine = LoopPlayer.new()

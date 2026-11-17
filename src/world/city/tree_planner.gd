@@ -20,11 +20,11 @@ class Spec:
 
 
 ## Schrittweite der Straßenbäume entlang der Gehweg-Kanten.
-const STREET_STEP: float = 12.0
+const STREET_STEP: float = 18.0
 ## Raster-Schrittweite der Parkbäume je Fach.
-const PARK_STEP: float = 9.0
-## Raster-Schrittweite der Randbäume (fichte/kiefer/birke).
-const EDGE_STEP: float = 7.0
+const PARK_STEP: float = 16.0
+## Raster-Schrittweite der Randbäume (fichte/kiefer/birke, nur Sichtstufe Nah).
+const EDGE_STEP: float = 12.0
 ## Mindestabstand zu Laternen.
 const LAMP_CLEARANCE: float = 3.0
 ## Umkreis um Überwege ohne Bäume.

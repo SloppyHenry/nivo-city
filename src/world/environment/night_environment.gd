@@ -26,8 +26,15 @@ const GLOW_BLOOM: float = 0.24
 ## Godots Glow ist ein mehrstufiges Blur und mischt das Ergebnis standardmäßig
 ## „Mix“ – das verdunkelt die hellen Kerle. Additiv wie im Mockup.
 const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
-## Bei Standard-Nebel 0.4 ergibt das 0.0084 wie im Mockup.
-const MAX_FOG_DENSITY: float = 0.021
+## Tiefen-Nebel statt exponentiellem Nebel: der alte Wert (0,0084 bei 0,4) ließ
+## nach 300 m nur 8 % Sicht, die Berge der großen Karte liegen aber Kilometer
+## weit. Der Nebel steigt von der Kamera bis zur fernen Clipping-Ebene
+## ([method ViewRanges.horizon_far]) und ist dort voll, wenn [code]fog[/code]
+## mindestens 0,4 (Standard) ist; kleinere Werte deckeln ihn.
+const FOG_AMOUNT_PER_SETTING: float = 2.5
+## Kurve des Tiefen-Nebels (< 1 steigt nah schneller): Stadt-Dunst in einigen
+## hundert Metern, ferne Berge bleiben als Silhouette lesbar.
+const FOG_DEPTH_CURVE: float = 0.28
 ## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
 ## Himmelanteil (0,55 wie im Mockup) und der Füllfarbe (0,35 wie im Mockup).
 ## Die Energie 2,1 hellt die unbeleuchteten Fassaden neben den Laternen auf
@@ -53,6 +60,9 @@ const MOON_GLOW: float = 1.4
 ## Der Hof um die Scheibe: Richtungswinkel bis auf null und seine Stärke.
 const MOON_HALO: float = 0.22
 const MOON_HALO_ENERGY: float = 0.35
+## Heller Streifen über dem Horizont (Richtungshöhe 0..1), vor dem sich
+## Bergkämme als Silhouette abheben.
+const HORIZON_WIDTH: float = 0.12
 
 var _moon: DirectionalLight3D
 
@@ -87,7 +97,9 @@ func _create_environment() -> Environment:
 		env.set_glow_level(i + 1, GLOW_LEVELS[i])
 	env.glow_bloom = GLOW_BLOOM
 	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 0.0
+	env.fog_depth_curve = FOG_DEPTH_CURVE
 	env.fog_light_color = NeonPalette.FOG
 	env.fog_sky_affect = 0.0
 	env.volumetric_fog_albedo = NeonPalette.FOG
@@ -109,7 +121,8 @@ static func make_sky_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SKY_SHADER
 	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
-	mat.set_shader_parameter("horizon_color", NeonPalette.NIGHT_SKY)
+	mat.set_shader_parameter("horizon_color", NeonPalette.HORIZON_GLOW)
+	mat.set_shader_parameter("horizon_width", HORIZON_WIDTH)
 	mat.set_shader_parameter("star_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_direction", MOON_DIRECTION.normalized())
@@ -132,6 +145,11 @@ func _create_moon() -> DirectionalLight3D:
 	return light
 
 
+## Deckel des Tiefen-Nebels zur Option [code]fog[/code] (0..1).
+static func fog_amount(fog: float) -> float:
+	return clampf(fog * FOG_AMOUNT_PER_SETTING, 0.0, 1.0)
+
+
 ## Helligkeit usw. liegen in „display“, deshalb bei jeder Sektion anwenden.
 func _on_settings_changed(_section: StringName) -> void:
 	apply_settings()
@@ -145,7 +163,8 @@ func apply_settings() -> void:
 	env.glow_enabled = graphics.glow > 0.0
 	env.glow_intensity = BASE_GLOW_INTENSITY * graphics.glow
 	env.fog_enabled = graphics.fog > 0.0
-	env.fog_density = graphics.fog * MAX_FOG_DENSITY
+	env.fog_density = fog_amount(graphics.fog)
+	env.fog_depth_end = ViewRanges.horizon_far(graphics.view_distance)
 	env.volumetric_fog_enabled = graphics.volumetric_fog
 	env.ssao_enabled = graphics.ssao
 	env.ssr_enabled = graphics.ssr

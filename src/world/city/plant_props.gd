@@ -15,13 +15,15 @@ func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 	for spec: PlantPlanner.Spec in specs:
 		if not by_prop.has(spec.prop):
 			by_prop[spec.prop] = [] as Array[Transform3D]
-		var rot := Basis.from_euler(Vector3(0.0, spec.yaw, 0.0))
+		var rot := Basis.from_euler(Vector3(0.0, spec.yaw, 0.0)).scaled(
+			Vector3(spec.scale, 1.0, spec.scale)
+		)
 		(by_prop[spec.prop] as Array[Transform3D]).append(Transform3D(rot, spec.position))
 	for prop: String in by_prop:
 		add_child(
 			PropInstancer.quarter_transforms(
 				"Plant_%s" % prop,
-				PlantAssets.mesh(prop),
+				_mesh_for(prop),
 				by_prop[prop],
 				PropInstancer.EMPTY_COLORS,
 				PropInstancer.EMPTY_CUSTOMS,
@@ -31,8 +33,16 @@ func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 		)
 
 
-## Sichtstufe je Pflanzentyp: Büschel nur nah, der Rest bis Mittel.
+## Mesh je Typ: Platten nur als Boden (A2.4), der Rest wind-bewusst voll.
+static func _mesh_for(prop: String) -> ArrayMesh:
+	if PlantAssets.is_plate(prop):
+		return PlantAssets.mesh_ground(prop)
+	return PlantAssets.mesh(prop)
+
+
+## Sichtstufe je Pflanzentyp: Büschel, Büsche, Beete, Platten nur nah
+## (A2.4-Perf), Hecken bis Mittel.
 static func _near_role(prop: String) -> int:
-	if prop.contains("grasbuechel") or prop == "ziergras" or prop == "klee":
-		return QuarterBatchNode.ROLE_NEAR
-	return QuarterBatchNode.ROLE_MID
+	if prop.begins_with("hecke_"):
+		return QuarterBatchNode.ROLE_MID
+	return QuarterBatchNode.ROLE_NEAR

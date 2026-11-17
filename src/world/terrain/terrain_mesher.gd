@@ -32,7 +32,6 @@ class Tile:
 	var corridor: RoadCorridor = null
 
 
-static var _material: StandardMaterial3D = null
 
 
 ## Zellen je Kachel bei einem Schritt.
@@ -104,7 +103,7 @@ static func mesh_from(tile: Tile) -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = tile.colors
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _mat())
+	mesh.surface_set_material(0, TerrainMaterial.shared())
 	return mesh
 
 
@@ -280,12 +279,3 @@ static func _colour(field: HeightField, uses: LandUseMap, point: Vector3) -> Col
 		)
 	return color
 
-
-## Das matte Material der Gelände-Meshes; wird geteilt.
-static func _mat() -> StandardMaterial3D:
-	if _material == null:
-		_material = StandardMaterial3D.new()
-		_material.vertex_color_use_as_albedo = true
-		_material.roughness = 1.0
-		_material.cull_mode = BaseMaterial3D.CULL_BACK
-	return _material

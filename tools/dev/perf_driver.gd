@@ -36,6 +36,8 @@ const OFF_NODES: Dictionary = {
 	"traffic": "TrafficLightController",
 	"signals": "TrafficLights",
 	"furniture": "StreetFurniture",
+	"trees": "Trees",
+	"plants": "Plants",
 	"zones": "ZoneStreamer",
 }
 

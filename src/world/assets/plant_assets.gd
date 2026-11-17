@@ -53,6 +53,7 @@ const PROPS: Dictionary = {
 const DEFAULT_MODULE: float = 2.0
 
 static var _meshes: Dictionary = {}
+static var _ground: Dictionary = {}
 static var _extras: Dictionary = {}
 static var _loaded := false
 
@@ -61,6 +62,23 @@ static var _loaded := false
 static func mesh(prop: String) -> ArrayMesh:
 	_load()
 	return _meshes.get(prop, ArrayMesh.new())
+
+
+## Nur-Boden-Mesh (ohne _gras/_lichter-Blätter) für die Platten (A2.4: volle
+## Platte ~9k Dreiecke, Boden allein deutlich weniger).
+static func mesh_ground(prop: String) -> ArrayMesh:
+	_load()
+	return _ground.get(prop, mesh(prop))
+
+
+## Ist [prop] eine kachelbare Bodenplatte?
+static func is_plate(prop: String) -> bool:
+	return prop.contains("platte")
+
+
+## Suffixe der Blatt-/Licht-Teile, die das Boden-Mesh auslässt.
+static func _ground_skip() -> PackedStringArray:
+	return ["_gras", "_lichter"]
 
 
 ## Offene Seiten des Heckenmoduls (z. B. ["x-", "x+"]); leer ohne anschluss.
@@ -90,9 +108,11 @@ static func _load() -> void:
 		_cache(prop, PROPS[prop])
 
 
-## Einen Typ cachen: Mesh flach mit Wind-Shader, extras merken.
+## Einen Typ cachen: Mesh flach mit Wind-Shader, Boden-Mesh, extras merken.
 static func _cache(prop: String, group: String) -> void:
 	var inst: Node3D = load(DIRS[group] + prop + ".glb").instantiate()
 	_meshes[prop] = GlbFlattener.flatten_plant(inst, PackedStringArray())
+	if is_plate(prop):
+		_ground[prop] = GlbFlattener.flatten_plant(inst, _ground_skip())
 	_extras[prop] = GlbMeta.extras(inst)
 	inst.free()

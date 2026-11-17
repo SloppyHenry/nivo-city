@@ -13,6 +13,8 @@ const AMBIENT := Color("2a2150")
 ## Himmelanteil des Umgebungslichts wie im Mockup (Hemisphärenlicht oben).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
+## Heller Streifen am Horizont; Bergkämme heben sich davor als Silhouette ab.
+const HORIZON_GLOW := Color("2e1a5c")
 
 # --- Boden & Straße -------------------------------------------------------
 const ASPHALT := Color("15131d")
@@ -163,6 +165,9 @@ const WATER_FALL := Color("9fe6ff")
 ## Fels an steilen Hängen (über 35 Grad) und Schnee über 1650 m über Meer.
 const TERRAIN_ROCK := Color("3f4a5a")
 const TERRAIN_SNOW := Color("b9c8dd")
+## Höhenlinien im Gelände (alle 50 m) und die kräftigere Linie alle 250 m.
+const CONTOUR := Color("6a3cff")
+const CONTOUR_MAJOR := Color("22e7ff")
 ## Die Terrain-Farben je Landnutzung, Index wie in `LandUseMap.Use`:
 ## GRASS, FIELD, MEADOW, FOREST, DEAD_FOREST, WASTE, SALT, WATER, DISTRICT.
 const TERRAIN_COLORS: Array[Color] = [

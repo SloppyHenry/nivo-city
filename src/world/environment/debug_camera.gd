@@ -25,9 +25,6 @@ const ZOOM_STEP: float = 1.12
 const ZOOM_SPEED: float = 1.5
 const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
-## Ferne Clipping-Ebene je Sichtweite; Index = SettingsOptions.ViewDistance.
-## Die grosste Ebene reicht bis in den Horizont (Berge bis rund 1320 m Radius).
-const FAR_BY_VIEW: Array[float] = [250.0, 900.0, 1800.0]
 ## Mindestabstand der Kamera über dem Gelände (W1.5).
 const MIN_GROUND_CLEARANCE: float = 2.0
 
@@ -58,12 +55,7 @@ func _ready() -> void:
 ## Sichtfeld und ferne Clipping-Ebene aus den Grafik-Optionen übernehmen.
 func apply_settings() -> void:
 	fov = float(Settings.data.graphics.fov)
-	var index: int = clampi(
-		Settings.data.graphics.view_distance,
-		0,
-		FAR_BY_VIEW.size() - 1,
-	)
-	far = FAR_BY_VIEW[index]
+	far = ViewRanges.horizon_far(Settings.data.graphics.view_distance)
 
 
 ## Nur die Grafik-Sektion betrifft die Kamera.

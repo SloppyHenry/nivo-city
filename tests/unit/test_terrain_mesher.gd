@@ -157,4 +157,4 @@ func test_mesh_from_tile_has_one_surface() -> void:
 	var arrays: Array = mesh.surface_get_arrays(0)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	assert_eq(verts.size(), tile.verts.size(), "Eckpunkte im Mesh fehlen.")
-	assert_true(mesh.surface_get_material(0) is StandardMaterial3D, "Material fehlt.")
+	assert_true(mesh.surface_get_material(0) is ShaderMaterial, "Material fehlt.")

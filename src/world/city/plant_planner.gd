@@ -9,7 +9,7 @@ extends RefCounted
 ## Beete und Büsche in Parks und Vorgärten. Deterministisch über [rng].
 
 
-## Ein Pflanzteil: GLB-Name, Fußpunkt und Drehung.
+## Ein Pflanzteil: GLB-Name, Fußpunkt, Drehung und Skalierung.
 class Spec:
 	extends RefCounted
 	## GLB-Name, z. B. "hecke_gerade".
@@ -18,6 +18,8 @@ class Spec:
 	var position: Vector3 = Vector3.ZERO
 	## Drehung um Y.
 	var yaw: float = 0.0
+	## Skalierung in der XZ-Ebene (Rasenplatten 2×, sonst 1).
+	var scale: float = 1.0
 
 
 ## Hecke innen am Parkrand.
@@ -36,8 +38,10 @@ const BED_INSET: float = 3.0
 const FRONT_INSET: float = 1.2
 ## Randversatz der Front-Hecke an den Fachkanten.
 const FRONT_MARGIN: float = 1.0
-## Rasenplatten innen am Heckenring.
+## Rasenplatten innen am Heckenring, im 2-m-Raster (A2.4: 1-m-Raster der
+## ~9k-Dreiecke-Platten wäre zu teuer, Boden-Mesh skaliert 2×).
 const LAWN_INSET: float = 1.2
+const LAWN_STEP: float = 2.0
 ## Halbe Werte für Mitten.
 const HALF: float = 0.5
 ## Modulänge der Hecke aus den extras.
@@ -52,7 +56,7 @@ const TUFTS: PackedStringArray = [
 	"ziergras",
 	"klee"
 ]
-const LAWNS: PackedStringArray = ["rasen_platte", "rasen_wild_platte", "moos_platte"]
+const LAWNS: PackedStringArray = ["rasen_platte"]
 const BUSHES: PackedStringArray = [
 	"kugelbusch",
 	"buchs_kugel",
@@ -158,16 +162,21 @@ static func _run_along(
 		specs.append(_spec("hecke_gerade", start + dir * (first + MODULE * i), yaw))
 
 
-## Rasenplatten kacheln [rect] im 1-m-Raster.
+## Rasenplatten kacheln [rect] im 2-m-Raster (skaliert 2×, A2.4-Perf).
 static func _lawn_tiles(rect: Rect2, rng: RandomNumberGenerator, specs: Array[Spec]) -> void:
 	var x: float = rect.position.x
 	while x < rect.end.x:
 		var z: float = rect.position.y
 		while z < rect.end.y:
-			var lawn: String = LAWNS[rng.randi_range(0, LAWNS.size() - 1)]
-			specs.append(_spec(lawn, Vector2(x + HALF, z + HALF), 0.0))
-			z += 1.0
-		x += 1.0
+			var spec := _spec(
+				LAWNS[rng.randi_range(0, LAWNS.size() - 1)],
+				Vector2(x + LAWN_STEP * HALF, z + LAWN_STEP * HALF),
+				0.0
+			)
+			spec.scale = LAWN_STEP
+			specs.append(spec)
+			z += LAWN_STEP
+		x += LAWN_STEP
 
 
 ## Beet-Reihe entlang der langen Seiten von [rect].
