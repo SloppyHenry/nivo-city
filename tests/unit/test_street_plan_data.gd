@@ -15,7 +15,7 @@ func test_load_real_plan() -> void:
 	assert_eq(data.plazas.size(), 7, "7 Plätze")
 	assert_eq(data.areas.size(), 7, "7 Gebiete")
 	assert_eq(data.gates.size(), 6, "6 Gates")
-	assert_eq(data.cul_de_sacs.size(), 4, "4 Wendehammer")
+	assert_true(data.cul_de_sacs.size() >= 4, "Mindestens die 4 manuellen Wendehammer")
 	assert_eq(data.bridges.size(), 1, "1 Brücke")
 	assert_eq(data.half_extent, 452.0, "Halbe Kante 452 m")
 	for road: StreetPlanData.Poly in data.roads:

@@ -319,6 +319,45 @@ CLS_ENUM = {
     "gasse": "LANE",
     "fuss": "FOOTPATH",
 }
+
+
+def _seg_dist(p, a, b):
+    """Abstand Punkt p zu Segment ab in 2D."""
+    ax, az = a
+    bx, bz = b
+    px, pz = p
+    dx, dz = bx - ax, bz - az
+    l2 = dx * dx + dz * dz
+    t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / l2))
+    return math.hypot(px - (ax + t * dx), pz - (az + t * dz))
+
+
+def _angeschlossen(end, i):
+    """True, wenn [end] innerhalb 2 m an einem Segment einer anderen Road liegt."""
+    for k, (_c2, pts2, _n2) in enumerate(ROADS):
+        if k == i:
+            continue
+        for j in range(len(pts2) - 1):
+            if _seg_dist(end, pts2[j], pts2[j + 1]) < 2.0:
+                return True
+    return False
+
+
+def auto_culs():
+    """Alle Straßenenden, die an keiner anderen Straße anschließen (2 m),
+    zusätzlich zu den manuellen Wendehämmern."""
+    out = list(CUL)
+    for i, (c, pts, _n) in enumerate(ROADS):
+        if c in ("bahn", "fuss"):
+            continue
+        for end in (pts[0], pts[-1]):
+            if any(math.hypot(end[0] - x, end[1] - z) < 2.0 for x, z in out):
+                continue
+            if not _angeschlossen(end, i):
+                out.append(end)
+    return out
+
+
 # Anschlüsse nach außen (aus der Tabelle in STRASSENNETZ_VORLAGE.md).
 GATES = [
     ("Nordbrücke", (bw_x(-440), -H)),
@@ -364,7 +403,7 @@ def write_json() -> None:
             {"name": name, "rect": [x0, z0, x1, z1]} for name, (x0, z0, x1, z1), _, _ in AREAS
         ],
         "gates": [{"name": name, "point": [round(x, 3), round(z, 3)]} for name, (x, z) in GATES],
-        "cul_de_sacs": [{"point": [x, z], "radius": 11.0} for x, z in CUL],
+        "cul_de_sacs": [{"point": [round(x, 3), round(z, 3)], "radius": 11.0} for x, z in auto_culs()],
         "canal": {"rect": [-H, -H, H, -H + 12.0]},
         "bridges": [
             {
