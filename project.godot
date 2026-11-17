@@ -25,6 +25,45 @@ EventBus="*res://src/autoload/event_bus.gd"
 Settings="*res://src/autoload/settings.gd"
 SceneRouter="*res://src/autoload/scene_router.gd"
 
+[shader_globals]
+
+plant_wind={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_5={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_6={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+plant_touch_7={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
 [debug]
 
 gdscript/warnings/untyped_declaration=2

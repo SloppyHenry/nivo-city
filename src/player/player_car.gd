@@ -29,6 +29,8 @@ const ENGINE_PITCH_GAIN: float = 2.2
 const ENGINE_IDLE_DB: float = -22.0
 ## Position des Scheinwerfers am Auto.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
+## Wirkradius des Spielerautos für die Pflanzen-Berührung (A2.1).
+const TOUCH_RADIUS: float = 1.2
 
 ## Die Fahrphysik des Autos.
 var physics: CarPhysics = CarPhysics.new()
@@ -49,6 +51,24 @@ var ped_centers: Array[Vector2] = []
 ## Höhenfeld und Straßenkorridor des Terrains (W2.6); null = flach y = 0.
 var ground: HeightField = null
 var corridor: RoadCorridor = null
+
+
+## Meldet das Auto als Berührer bei [PlantMotion] an (A2.1).
+func _ready() -> void:
+	var motion: Node = null
+	if get_tree() != null:
+		motion = get_tree().get_first_node_in_group("plant_motion")
+	if motion != null and motion.has_method("register"):
+		motion.call("register", self, TOUCH_RADIUS)
+
+
+## Meldet das Auto als Berührer wieder ab.
+func _exit_tree() -> void:
+	var motion: Node = null
+	if get_tree() != null:
+		motion = get_tree().get_first_node_in_group("plant_motion")
+	if motion != null and motion.has_method("unregister"):
+		motion.call("unregister", self)
 
 
 ## Baut Körper, Scheinwerfer und Kamera; [color] ist die Neonfarbe des Autos.
