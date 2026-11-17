@@ -27,6 +27,7 @@ var _tile_steps: Dictionary = {}
 var _pending: Array[Vector2] = []
 var _timer := 0.0
 var _horizon: MeshInstance3D = null
+var _refiner: HorizonRefiner = null
 ## Thread-Pool für das reine Meshing der Kacheln (T1.1); Mesh/Node bleibt Mainthread.
 var _pool := BuildPool.new()
 ## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
@@ -110,12 +111,16 @@ func _process(delta: float) -> void:
 		_free_stale(camera_xz)
 	_submit_builds(camera_xz)
 	_collect_builds(camera_xz)
+	if _refiner != null and _refiner.swap_into(_horizon):
+		_refiner = null  # feine Horizont-Mesh liegt
 	_record_build(Time.get_ticks_usec() - t0)
 
 
 ## Beim Verlassen des Baums auf laufende Build-Tasks warten (keine Leaks, T1.1).
 func _exit_tree() -> void:
 	_pool.wait_all()
+	if _refiner != null:
+		_refiner.wait()
 
 
 ## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
@@ -137,13 +142,16 @@ func _build_horizon() -> void:
 	_horizon.name = "Horizon"
 	_horizon.mesh = TerrainMesher.mesh_from(tile)
 	add_child(_horizon)
+	_refiner = HorizonRefiner.new()
+	_refiner.prepare(_field, _uses, _field.origin, extent, COARSE_DROP, _corridor)
 
 
 ## Die Ursprünge, die das Sichtband erreichen und noch nicht liegen – nach Abstand geordnet.
 func _wanted(camera_xz: Vector2) -> Array[Vector2]:
 	var wanted: Array[Vector2] = []
 	for origin: Vector2 in origins_for(camera_xz, _stage()):
-		if not _tiles.has(origin):
+		var distance := rect_distance(origin, camera_xz)
+		if not _tiles.has(origin) or needs_refine(tile_step_at(origin), distance, _stage()):
 			wanted.append(origin)
 	return wanted
 
@@ -158,10 +166,8 @@ func _submit_builds(camera_xz: Vector2) -> void:
 	while not _pending.is_empty() and _pool.in_flight() < BuildPool.MAX_IN_FLIGHT:
 		var origin: Vector2 = _pending[0]
 		_pending.remove_at(0)
-		if _tiles.has(origin):
-			continue
 		var step := step_for(rect_distance(origin, camera_xz), _stage())
-		if step <= 0:
+		if step <= 0 or (_tiles.has(origin) and tile_step_at(origin) <= step):
 			continue
 		_pool.submit([origin, step])
 
@@ -174,7 +180,7 @@ func _collect_builds(camera_xz: Vector2) -> void:
 			continue
 		var origin: Vector2 = key[0]
 		var step: int = key[1]
-		if _tiles.has(origin):
+		if _tiles.has(origin) and tile_step_at(origin) <= step:
 			continue
 		if step_for(rect_distance(origin, camera_xz), _stage()) <= 0:
 			continue
@@ -188,6 +194,8 @@ func _place_tile(origin: Vector2, step: int, tile: TerrainMesher.Tile) -> void:
 	var placed := MeshInstance3D.new()
 	placed.name = "Tile_%d_%d" % [int(origin.x), int(origin.y)]
 	placed.mesh = TerrainMesher.mesh_from(tile)
+	if _tiles.has(origin):
+		(_tiles[origin] as Node).queue_free()  # gröbere Kachel erst jetzt ersetzen: keine Lücke
 	add_child(placed)
 	_tiles[origin] = placed
 	_tile_steps[origin] = step
@@ -215,6 +223,12 @@ static func band_limit(stage: int, band: int) -> float:
 		near, (near + mid) * 0.5, (mid + glow) * 0.5, ViewRanges.camera_far(stage)
 	]
 	return limits[clampi(band, 0, limits.size() - 1)]
+
+
+## true, wenn die liegende Kachel mit [current_step] für [distance] zu grob ist (nachbauen).
+static func needs_refine(current_step: int, distance: float, stage: int) -> bool:
+	var step := step_for(distance, stage)
+	return step > 0 and step < current_step
 
 
 ## Das Band zu einem Abstand; -1 über dem letzten Bandende.

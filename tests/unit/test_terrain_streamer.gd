@@ -79,6 +79,15 @@ func test_step_for_distance() -> void:
 	assert_eq(TerrainStreamer.step_for(2601.0, 2), -1, "2601 m auf Stufe 2 ist zu fern.")
 
 
+## Eine zu grobe Kachel wird beim Näherkommen nachgebaut, eine feine nie vergröbert.
+func test_needs_refine_when_closer() -> void:
+	assert_true(TerrainStreamer.needs_refine(32, 100.0, 0), "32er-Kachel bei 100 m bleibt grob.")
+	assert_true(TerrainStreamer.needs_refine(16, 300.0, 0), "16er-Kachel bei 300 m bleibt grob.")
+	assert_false(TerrainStreamer.needs_refine(8, 300.0, 0), "8er-Kachel bei 300 m passt.")
+	assert_false(TerrainStreamer.needs_refine(4, 900.0, 0), "feine Kachel wird nicht vergröbert.")
+	assert_false(TerrainStreamer.needs_refine(32, 5000.0, 0), "jenseits der Sicht kein Nachbau.")
+
+
 ## Die Ursprünge sind Vielfache von 256, reichen bis camera_far und sind geordnet.
 func test_origins_reach_the_view() -> void:
 	for stage: int in range(3):
