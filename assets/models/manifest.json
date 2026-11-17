@@ -1,0 +1,124 @@
+{
+  "files": {
+    "strasse/ampel.glb": {
+      "file": "ampel.glb",
+      "group": "strasse",
+      "sha256": "a22bbd5628cba65079a1eb0f9aae72ecfeea338426a40fd00246122c605088c8",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/bushaltestelle.glb": {
+      "file": "bushaltestelle.glb",
+      "group": "strasse",
+      "sha256": "8b78a44530740f9d330df23375a975f71d5c3ca5ccab07deef23d06fa7299672",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/doppellaterne.glb": {
+      "file": "doppellaterne.glb",
+      "group": "strasse",
+      "sha256": "a702562e5a05336fac901f394f962072fe80d06220b4255b1c82929fe1c517de",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/fahrradstaender.glb": {
+      "file": "fahrradstaender.glb",
+      "group": "strasse",
+      "sha256": "25f74b98053e71043a8a7cc56bfa48670789f600ef7fc2c354cd36e9dd53e4bc",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/fussgaengerampel.glb": {
+      "file": "fussgaengerampel.glb",
+      "group": "strasse",
+      "sha256": "4b978385d18ed02d10529ee8985c7cabbd3204ad6db722ea1e3c977649f1e8ed",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/hydrant.glb": {
+      "file": "hydrant.glb",
+      "group": "strasse",
+      "sha256": "6dad6b28e32b01cdfec55db9edcf0656849edb423d28d73a26c6a13d535f709e",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/ladesaeule.glb": {
+      "file": "ladesaeule.glb",
+      "group": "strasse",
+      "sha256": "66a721460ec994759f37caa02ee5a7431d7967c6a45301f3b1c65822123744a7",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/laterne_alt.glb": {
+      "file": "laterne_alt.glb",
+      "group": "strasse",
+      "sha256": "f8ebf9a02cb573d1008b8bf0d9973e2af0f2c8b7cdbf5219d4cae556126bcc4b",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/litfasssaeule.glb": {
+      "file": "litfasssaeule.glb",
+      "group": "strasse",
+      "sha256": "8d7cd2a847d695b842d810f0868d2121dd68b551f3f81490119eaa4f9780731a",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/muelleimer.glb": {
+      "file": "muelleimer.glb",
+      "group": "strasse",
+      "sha256": "798917ebf2899a34324ef710b320708e1cabc929565ba157a2159faebe1c32e4",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/parkautomat.glb": {
+      "file": "parkautomat.glb",
+      "group": "strasse",
+      "sha256": "252e0867d1b24517d28c51d029ed7cb728069aea2277ce7b5ead6ccf08977906",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/parkbank.glb": {
+      "file": "parkbank.glb",
+      "group": "strasse",
+      "sha256": "59cb1d7cdd719f0db990add7da3562edee7902cb0514def0ef74dc91d0542b67",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/poller.glb": {
+      "file": "poller.glb",
+      "group": "strasse",
+      "sha256": "0c4a6152eb9c38b7e6a2d40926b5c41d5b13124c34c215a5a3dce31327444e1f",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/schild_parken.glb": {
+      "file": "schild_parken.glb",
+      "group": "strasse",
+      "sha256": "62b79c6e417a1e6da73a991dcb850053dab050d8ea3b43aae9e64c066ebffe32",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/schild_stop.glb": {
+      "file": "schild_stop.glb",
+      "group": "strasse",
+      "sha256": "3e0f3a8ed7553797d801eeaffc30d6fba9f390a5c80a2c1954c0a692a9e08c44",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/schild_tempo30.glb": {
+      "file": "schild_tempo30.glb",
+      "group": "strasse",
+      "sha256": "dbba094f1ed46ddd1bf50d4637bea6fc9a2645f20d29c84bab3f4170244733bf",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/schild_vorfahrt.glb": {
+      "file": "schild_vorfahrt.glb",
+      "group": "strasse",
+      "sha256": "1292bf5351cf80313c0b8f8e52c3389f6c2148322350b119d93231d1be2a1fc2",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/strassenlaterne.glb": {
+      "file": "strassenlaterne.glb",
+      "group": "strasse",
+      "sha256": "78a13b656897f89cbd62bacde185119fcd76b947482b33badc03ce3290e145b0",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/strassenschild.glb": {
+      "file": "strassenschild.glb",
+      "group": "strasse",
+      "sha256": "d6c603842f69a3dcc609ba5f5b73a7aeaa080226e1a53233acaba74bc69ebd40",
+      "source_package": "neonpixel-strassenmoebel"
+    },
+    "strasse/telefonzelle.glb": {
+      "file": "telefonzelle.glb",
+      "group": "strasse",
+      "sha256": "308e64e108755ee498bb44f984bfda167db8fd84f447610679484cc17c01a2e0",
+      "source_package": "neonpixel-strassenmoebel"
+    }
+  }
+}
