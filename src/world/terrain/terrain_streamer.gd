@@ -11,7 +11,6 @@ const TILE := TerrainMesher.TILE
 const COARSE_STEP := 80.0
 const COARSE_DROP := 2.0
 const FREE_FACTOR := 1.3
-const BUILD_PER_FRAME := 1
 const UPDATE_INTERVAL := 0.25
 ## Die Schritte je Sichtband, von Nah bis Fern.
 const BAND_STEPS: Array[int] = [4, 8, 16, 32]
@@ -28,6 +27,8 @@ var _tile_steps: Dictionary = {}
 var _pending: Array[Vector2] = []
 var _timer := 0.0
 var _horizon: MeshInstance3D = null
+## Thread-Pool für das reine Meshing der Kacheln (T1.1); Mesh/Node bleibt Mainthread.
+var _pool := BuildPool.new()
 ## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
 var build_usec_last: int = 0
 ## Mikrosekunden des längsten Bau-Schritts in _process (nur Profilieren, T0.3).
@@ -39,6 +40,13 @@ func setup(field: HeightField, uses: LandUseMap, corridor: RoadCorridor = null) 
 	_field = field
 	_uses = uses
 	_corridor = corridor
+	# reine Bau-Funktion für den Worker-Thread; lokale Kopien fangen die Daten ein
+	var f := _field
+	var u := _uses
+	var c := _corridor
+	_pool.setup(
+		func(k: Array) -> TerrainMesher.Tile: return TerrainMesher.build_tile(f, u, k[0], k[1], c)
+	)
 	_build_horizon()
 	_pending = _wanted(Vector2.ZERO)
 
@@ -100,9 +108,14 @@ func _process(delta: float) -> void:
 		_timer = 0.0
 		_pending = _wanted(camera_xz)
 		_free_stale(camera_xz)
-	for index: int in range(BUILD_PER_FRAME):
-		_build_next(camera_xz)
+	_submit_builds(camera_xz)
+	_collect_builds(camera_xz)
 	_record_build(Time.get_ticks_usec() - t0)
+
+
+## Beim Verlassen des Baums auf laufende Build-Tasks warten (keine Leaks, T1.1).
+func _exit_tree() -> void:
+	_pool.wait_all()
 
 
 ## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
@@ -140,18 +153,36 @@ func _stage() -> int:
 	return int(Settings.data.graphics.view_distance)
 
 
-## die näheste Kachel der Warteliste bauen und legen
-func _build_next(camera_xz: Vector2) -> void:
-	if _pending.is_empty():
-		return
-	var origin: Vector2 = _pending[0]
-	_pending.remove_at(0)
-	if _tiles.has(origin):
-		return
-	var step := step_for(rect_distance(origin, camera_xz), _stage())
-	if step <= 0:
-		return
-	var tile := TerrainMesher.build_tile(_field, _uses, origin, step, _corridor)
+## Reicht bis zu MAX_IN_FLIGHT Kacheln der Warteliste als Thread-Tasks ein (T1.1).
+func _submit_builds(camera_xz: Vector2) -> void:
+	while not _pending.is_empty() and _pool.in_flight() < BuildPool.MAX_IN_FLIGHT:
+		var origin: Vector2 = _pending[0]
+		_pending.remove_at(0)
+		if _tiles.has(origin):
+			continue
+		var step := step_for(rect_distance(origin, camera_xz), _stage())
+		if step <= 0:
+			continue
+		_pool.submit([origin, step])
+
+
+## Holt fertige Kacheln ab und legt sie an; nicht mehr gewollte Ergebnisse werden verworfen.
+func _collect_builds(camera_xz: Vector2) -> void:
+	for key: Variant in _pool.result_keys():
+		var tile: Variant = _pool.take(key)
+		if tile == null:
+			continue
+		var origin: Vector2 = key[0]
+		var step: int = key[1]
+		if _tiles.has(origin):
+			continue
+		if step_for(rect_distance(origin, camera_xz), _stage()) <= 0:
+			continue
+		_place_tile(origin, step, tile)
+
+
+## Legt eine fertige Kachel an: Mesh auf dem Mainthread, dann Node.
+func _place_tile(origin: Vector2, step: int, tile: TerrainMesher.Tile) -> void:
 	if tile.verts.is_empty():
 		return
 	var placed := MeshInstance3D.new()
