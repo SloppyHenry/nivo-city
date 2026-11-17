@@ -1,6 +1,6 @@
 # Straßennetz-Vorlage Neontal-Mitte (Entwurf 1)
 
-**Status:** Entwurf (2026-11-17). Das Team ändert diese Zeile auf `**Status:** abgenommen`, dann darf Phase S1 von `docs/AUFTRAG_STADT.en.md` starten.
+**Status:** abgenommen (2026-11-17). Phase S1 von `docs/AUFTRAG_STADT.en.md` darf starten.
 **Bild:** [`referenz/strassennetz_vorlage.svg`](referenz/strassennetz_vorlage.svg) (1 Einheit = 1 m, Norden oben).
 **Erzeugt mit:** `python3 -I tools/dev/strassennetz_vorlage.py .` Die Koordinaten im Skript sind die Quelle; Änderungen dort machen, Bild neu erzeugen.
 
@@ -79,8 +79,8 @@ Solange außen alles aus ist, enden diese Straßen am Rand.
 
 Geprüft: Mit ausgeblendetem `RuralGround` sind die Straßen wieder korrekt. Das Ausräumen der Land-Zonen (Schritt 1) behebt den Fehler mit. Park- und Industrieboden prüfen, sie bauen ähnlich.
 
-## Offene Entscheidungen
+## Entscheidungen
 
 1. ~~Außen per Schalter oder Code löschen?~~ Entschieden 2026-11-17: Code gelöscht (Commit `463dc75`).
-2. Broadway so (NO → SW, vom Kanal zum Park) oder andere Richtung?
-3. Vorstadt nur in der SO-Ecke (320 × 276 m) oder Stadtfläche nach Süden vergrößern?
+2. ~~Broadway-Richtung?~~ Entschieden 2026-11-17: wie gezeichnet (NO → SW, vom Kanal zum Park).
+3. ~~Größe der Vorstadt?~~ Entschieden 2026-11-17: SO-Ecke wie gezeichnet (320 × 276 m), Stadtfläche bleibt 904 m.
