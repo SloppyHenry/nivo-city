@@ -255,24 +255,33 @@ function H(x,z,noCreek){
     h+=52*sstep(mr,mr*0.86,dm)+18*sstep(mr*0.72,mr*0.6,dm)+10*sstep(mr*1.7,mr,dm)**2;}}
   // Heutiges Raster bleibt eben
   const m=sstep(1000,520,Math.max(Math.abs(x),Math.abs(z)));h=h*(1-m)+212*m;
+  // Seebecken vor den Flüssen: weite Mulde, wo das Land höher ist, sanfte Uferschwelle, wo es tiefer ist.
+  // So hängt kein Wasser über dem Boden; die Flüsse schneiden danach ihre Abflüsse durch die Schwelle.
+  const dam=gauss(x,z,880,-4380,160); // an der Staumauer hält die Mauer das Wasser
+  for(const L of LAKE_POLY){const cx=(L.bb[0]+L.bb[2])/2,cz=(L.bb[1]+L.bb[3])/2,r=(L.bb[2]-L.bb[0]+L.bb[3]-L.bb[1])/5.2;
+    const g=gauss(x,z,cx,cz,r*2.6)*(1-gauss(x,z,-1850,-1250,420));if(g>0.01&&h>L.lv+12)h-=(h-L.lv-12)*g*0.85;
+    const d=polyDist(x,z,L.p);if(d<600){const rim=L.lv+2+Math.max(0,d)*0.035,w=sstep(600,0,d)*(1-dam);if(rim>h)h+=(rim-h)*w;}}
   // Flüsse und Bäche: flache Aue, dann weich ansteigende, unregelmäßige Talflanken
-  for(const R of RIV){if(noCreek&&R.creek)continue;let best=1e12,ws=0,wl=0;for(const q of R.s){const dq=(x-q[0])**2+(z-q[1])**2;if(dq<best)best=dq;const w=1/((dq+2500)**2);ws+=w;wl+=w*q[2];}const lv=wl/ws;
+  const flows=[]; // [Abstand, Pegel, halbe Breite] je Fluss: Abflüsse aus Seen bleiben offen
+  for(const R of RIV){if(noCreek&&R.creek)continue;let best=1e12,ws=0,wl=0;for(const q of R.s){const dq=(x-q[0])**2+(z-q[1])**2;if(dq<best)best=dq;const w=1/((dq+2500)**2);ws+=w;wl+=w*q[2];}const lv=wl/ws;flows.push([Math.sqrt(best),lv,R.w*0.5]);
     const dr=Math.sqrt(best)+fbm(x/260,z/260,2)*R.w*0.35,hw=R.w*0.5,aue=R.creek?hw*0.6:R.w*1.4;
     const bed=-4*sstep(hw+16,0,dr),bank=Math.max(0,dr-hw)*R.a*0.4+Math.max(0,dr-hw-aue)*R.a*0.8+Math.max(0,dr-hw-aue)**2*R.b;
     const walls=fbm(x/420,z/420,3)*Math.min(Math.max(0,dr-hw-aue)*0.08,35);h=smin(h,lv+bed+bank+walls,R.creek?6:14);}
   // Seen: Wasser bis zum Pegel, flache Uferbänke statt Steilwänden
   const cliff=1+8*gauss(x,z,-1850,-1250,380); // am Schleierfall bleibt die Felswand
-  for(const L of LAKE_POLY){const cx=(L.bb[0]+L.bb[2])/2,cz=(L.bb[1]+L.bb[3])/2,r=(L.bb[2]-L.bb[0]+L.bb[3]-L.bb[1])/5.2;
-    const g=gauss(x,z,cx,cz,r*2.6)*(1-gauss(x,z,-1850,-1250,420));if(g>0.01&&h>L.lv+12)h-=(h-L.lv-12)*g*0.85;}
   for(const L of LAKE_POLY){const d=polyDist(x,z,L.p)+fbm(x/120,z/120,2)*18;
-    const t=d<0?L.lv-Math.min(-d*0.12,14):L.lv+0.5+(d*0.14+d*d*0.0005)*cliff;if(t<h+30)h=smin(h,t,8);}
+    const t=d<0?L.lv-Math.min(-d*0.12,14):L.lv+0.5+(d*0.14+d*d*0.0005)*cliff;if(t<h+30)h=smin(h,t,8);
+    // Uferschwelle: außerhalb des Sees liegt der Boden über dem Pegel, außer an Abflüssen und am Fall
+    if(d>0&&d<160){let open=0;for(const[fd,flv,fhw]of flows)if(flv<L.lv-0.5)open=Math.max(open,sstep(fhw+60,fhw+10,fd));
+      const w=sstep(160,25,d)*(1-open)*(1-gauss(x,z,-1850,-1250,300)),sill=L.lv+1.5+d*0.05;if(sill>h)h+=(sill-h)*w;}}
   {const d=Math.max(0,polyDist(x,z,SALT));h=smin(h,148+d*0.04+d*d*0.0008,6);}
   // Das heutige Raster (±452 m) liegt exakt eben auf 212 m, mit 8 m Rand
   if(Math.abs(x)<=460&&Math.abs(z)<=460)h=212;
   return h;
 }
-// Bachpegel folgen dem Gelände: knapp darunter und bergab nie steigend
-for(const R of RIV){if(!R.creek)continue;let prev=1e9;for(const q of R.s){prev=Math.min(prev,H(q[0],q[1],true)-10);q[2]=prev;}}
+// Bachpegel folgen dem Gelände: knapp darunter und bergab nie steigend; im See gilt der Seepegel
+for(const R of RIV){if(!R.creek)continue;let prev=1e9;for(const q of R.s){prev=Math.min(prev,H(q[0],q[1],true)-10);
+  for(const L of LAKE_POLY)if(inPoly(q[0],q[1],L.p)&&prev<L.lv)prev=L.lv;q[2]=prev;}}
 
 if(typeof module!=='undefined')module.exports={C,KIND,REGION,VELA,SILBER,LAND,LAKES,DISTRICTS,PLACES,ROADS,POIS,LABELS,
   CREEKS,RIV,RIDGES,HOCHEBENE,MESAS,LAKE_LV,LAKE_POLY,H,blob,rectPts,area,centroid,sampleLine};
