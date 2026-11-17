@@ -9,6 +9,9 @@ uniform float albedo_gain = 1.0;
 // Eigene schwache Grundhelligkeit statt des Umgebungslichts (Schattenseite).
 uniform vec4 fill_color : source_color;
 uniform float fill_energy = 0.3;
+// Himmelslicht von oben (Mondhimmel), additiv und unabhängig von der sehr
+// dunklen Bodenfarbe; gewichtet mit der Neigung nach oben.
+uniform float sky_sheen = 0.04;
 uniform vec4 moon_color : source_color;
 // Richtung zum Mond (Welt, normiert).
 uniform vec3 moon_direction = vec3(-0.53, 0.42, -0.71);
@@ -51,7 +54,8 @@ void fragment() {
 	float facing = max(dot(normalize(world_normal), normalize(moon_direction)), 0.0);
 	float sea = world_pos.y + datum;
 	float snow = clamp((sea - snow_from) / snow_range, 0.0, 1.0);
-	vec3 glow = fill_color.rgb * base * fill_energy;
+	float up = max(normalize(world_normal).y, 0.0);
+	vec3 glow = fill_color.rgb * (base * fill_energy + sky_sheen * up);
 	glow += moon_color.rgb * base * facing * mix(moon_sheen, snow_sheen, snow);
 	float d = sea / contour_spacing;
 	float minor = contour(d);

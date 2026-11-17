@@ -1,16 +1,12 @@
 class_name HorizonProps
 extends Object
-## Immer sichtbarer Horizont: Umlandboden, ferne Skyline, Bergkamm, Fensterlichter.
+## Immer sichtbarer Horizont: ferne Skyline, Bergkamm, Fensterlichter.
+## Den Boden ums Zentrum liefert das Regionsgelände ([TerrainStreamer]); der
+## frühere flache Umlandboden lag als graue Platte darüber und ist entfernt.
 ##
 ## Der Chunk ist immer sichtbar, weil der Horizont die Kamera nie verlaest.
-## Alle Requisiten stecken in drei Batches und damit in drei Draw Calls.
+## Alle Requisiten stecken in zwei Batches und damit in zwei Draw Calls.
 
-## Breite des Umlandbodens um das Zentrum herum.
-const TERRAIN_SPAN := 1400.0
-## Dicke des Umlandbodens unterhalb der Stadtflche.
-const TERRAIN_SINK := 1.2
-## Oberkante des Umlandbodens: knapp unter der Stadtflche.
-const TERRAIN_TOP := 0.02
 ## Rand der lighten Bergkante: schmler als der Berg selbst.
 const EDGE_MARGIN := 6.0
 ## Dicke der lighten Bergkante.
@@ -19,8 +15,6 @@ const EDGE_THICKNESS := 0.9
 const LIGHT_ENERGY := 2.2
 ## Energie der flachen Skyline- und Bergkoerper: dunkler als das Umgebungslicht.
 const BODY_ENERGY := 1.0
-## Rauheit des Umlandbodens.
-const TERRAIN_ROUGHNESS := 0.95
 ## Halbierung einer Maßzahl.
 const HALF := 0.5
 
@@ -29,7 +23,6 @@ const HALF := 0.5
 static func build(parent: Node3D, config: CityConfig, rng: RandomNumberGenerator) -> ZoneChunk:
 	var chunk := _horizon_chunk()
 	var plan := HorizonPlanner.plan(config.half_extent, rng)
-	_add_batch(chunk, _terrain_batch(config.half_extent))
 	_add_batch(chunk, _bodies_batch(plan.towers, plan.ridges))
 	_add_batch(chunk, _lights_batch(plan.lights))
 	parent.add_child(chunk)
@@ -49,34 +42,6 @@ static func _horizon_chunk() -> ZoneChunk:
 	chunk.zone = ZoneMap.Zone.RURAL
 	chunk.always_visible = true
 	return chunk
-
-
-## Umlandboden: vier Randbahnen rund um die Karte, Fluss und Stadt bleiben frei.
-static func _terrain_batch(half_extent: float) -> MultiMeshInstance3D:
-	var data := PropInstancer.BoxData.new()
-	for rect: Rect2 in _strip_rects(half_extent):
-		data.append(_box(rect), NeonPalette.HILL)
-	return PropInstancer.box_batch(
-		"HorizonGround", data, _plain(NeonPalette.HILL, TERRAIN_ROUGHNESS)
-	)
-
-
-## Randbahnen rund um die Karte: Nord, Sud, Ost und West bis in den Horizont.
-static func _strip_rects(half_extent: float) -> Array[Rect2]:
-	var wide := TERRAIN_SPAN * 2.0
-	var depth := TERRAIN_SPAN - half_extent
-	return [
-		Rect2(Vector2(-half_extent, half_extent), Vector2(wide, depth)),
-		Rect2(Vector2(-half_extent, -TERRAIN_SPAN), Vector2(wide, depth)),
-		Rect2(Vector2(half_extent, -half_extent), Vector2(depth, wide)),
-		Rect2(Vector2(-TERRAIN_SPAN, -half_extent), Vector2(depth, wide)),
-	]
-
-
-## Kasten ueber einer Randbahn: die Oberkante bleibt unter der Stadtflche.
-static func _box(rect: Rect2) -> AABB:
-	var size := Vector3(rect.size.x, TERRAIN_SINK + TERRAIN_TOP, rect.size.y)
-	return AABB(Vector3(rect.position.x, -TERRAIN_SINK, rect.position.y), size)
 
 
 ## Koerper der fernen Skyline und der Bergkamme samt lighter Bergkante.
@@ -113,8 +78,3 @@ static func _lights_batch(lights: Array[HorizonPlanner.Place]) -> MultiMeshInsta
 		var box := PropInstancer.box_centered(light.position, light.size)
 		data.append(box, NeonPalette.WINDOW_WARM)
 	return PropInstancer.box_batch("HorizonLights", data, PropInstancer.glow_material(LIGHT_ENERGY))
-
-
-## Stumpfes Material mit Instanzfarben.
-static func _plain(color: Color, roughness: float) -> StandardMaterial3D:
-	return PropInstancer.plain_material(color, roughness)

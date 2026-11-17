@@ -34,7 +34,7 @@ const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
 const FOG_AMOUNT_PER_SETTING: float = 2.5
 ## Kurve des Tiefen-Nebels (< 1 steigt nah schneller): Stadt-Dunst in einigen
 ## hundert Metern, ferne Berge bleiben als Silhouette lesbar.
-const FOG_DEPTH_CURVE: float = 0.28
+const FOG_DEPTH_CURVE: float = 0.2
 ## Godot hat kein Hemisphärenlicht. Das Umgebungslicht ist die Summe aus
 ## Himmelanteil (0,55 wie im Mockup) und der Füllfarbe (0,35 wie im Mockup).
 ## Die Energie 2,1 hellt die unbeleuchteten Fassaden neben den Laternen auf

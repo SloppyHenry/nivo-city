@@ -158,3 +158,16 @@ func test_mesh_from_tile_has_one_surface() -> void:
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	assert_eq(verts.size(), tile.verts.size(), "Eckpunkte im Mesh fehlen.")
 	assert_true(mesh.surface_get_material(0) is ShaderMaterial, "Material fehlt.")
+
+
+## Jedes Dreieck läuft von oben gesehen im Uhrzeigersinn (Godots Vorderseite):
+## sonst verwirft cull_back im Gelände-Shader den ganzen Boden.
+func test_faces_wind_clockwise_from_above() -> void:
+	var tile := _tile(Vector2(2560.0, -1024.0), 8)
+	var wrong := 0
+	for i: int in range(0, tile.verts.size(), 3):
+		var a: Vector3 = tile.verts[i]
+		var cross := (tile.verts[i + 1] - a).cross(tile.verts[i + 2] - a)
+		if cross.y >= 0.0:
+			wrong += 1
+	assert_eq(wrong, 0, "Dreiecke gegen den Uhrzeigersinn: %d." % wrong)

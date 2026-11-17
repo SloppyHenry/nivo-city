@@ -12,8 +12,11 @@ const SHADER: Shader = preload("res://assets/shaders/terrain_night.gdshader")
 const ALBEDO_GAIN: float = 1.3
 ## Grundhelligkeit der Schattenseite (das Umgebungslicht der Stadt ist aus).
 const FILL_ENERGY: float = 0.6
+## Himmelslicht von oben, additiv (nicht × Bodenfarbe): flache Böden und
+## Schattenhänge bleiben nicht schwarz.
+const SKY_SHEEN: float = 0.04
 const MOON_SHEEN: float = 0.12
-const SNOW_SHEEN: float = 0.35
+const SNOW_SHEEN: float = 0.1
 ## Linien alle 50 m über Meer, jede fünfte (250 m) kräftiger.
 const CONTOUR_SPACING: float = 50.0
 const MAJOR_EVERY: float = 5.0
@@ -37,6 +40,7 @@ static func create() -> ShaderMaterial:
 	mat.set_shader_parameter("albedo_gain", ALBEDO_GAIN)
 	mat.set_shader_parameter("fill_color", NeonPalette.AMBIENT_SKY)
 	mat.set_shader_parameter("fill_energy", FILL_ENERGY)
+	mat.set_shader_parameter("sky_sheen", SKY_SHEEN)
 	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_direction", NightEnvironment.MOON_DIRECTION.normalized())
 	mat.set_shader_parameter("moon_sheen", MOON_SHEEN)

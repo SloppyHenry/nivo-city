@@ -215,8 +215,9 @@ static func _along(axis: int, at: float, along: float) -> Vector2:
 	return Vector2(at, along) if axis == 0 else Vector2(along, at)
 
 
-## Ein Dreieck aus Punkten und Farben; die Reihenfolge wird gedreht, damit die
-## Normale nach oben zeigt. Zerfallende Dreiecke bleiben weg.
+## Ein Dreieck aus Punkten und Farben; die Normale zeigt nach oben und die
+## Punkte laufen von oben gesehen im Uhrzeigersinn (Godots Vorderseite, sonst
+## verwirft cull_back im Gelände-Shader den Boden). Zerfallende Dreiecke bleiben weg.
 static func _face(tile: Tile, points: Array, colors: Array) -> void:
 	var a: Vector3 = points[0]
 	var b: Vector3 = points[1]
@@ -224,9 +225,10 @@ static func _face(tile: Tile, points: Array, colors: Array) -> void:
 	var normal := (b - a).cross(c - a)
 	if normal.length() < AREA_LIMIT:
 		return
-	if normal.y < 0.0:
+	if normal.y > 0.0:
 		points = [a, c, b]
 		colors = [colors[0], colors[2], colors[1]]
+	else:
 		normal = -normal
 	normal = normal.normalized()
 	for i: int in range(3):
