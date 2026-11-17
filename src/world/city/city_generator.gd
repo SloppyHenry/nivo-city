@@ -64,6 +64,7 @@ func generate() -> void:
 	var walk := SidewalkGraph.build(network)
 	_build_furniture(network, lamps, walk)
 	_build_trees(network, walk, lamps.layout, lamps.budget)
+	_build_plants(network)
 	_build_citizens(network)
 	_build_vehicles(network)
 	city_built.emit(network)
@@ -99,6 +100,14 @@ func _build_trees(
 	trees.name = "Trees"
 	add_child(trees)
 	trees.build(net, walk, lamp_layout.positions, budget, _rng)
+
+
+## GLB-Pflanzen: Hecken, Rasen, Büschel, Beete, Büsche (A2.3).
+func _build_plants(net: RoadNetwork) -> void:
+	var plants := PlantProps.new()
+	plants.name = "Plants"
+	add_child(plants)
+	plants.build(net, _rng)
 
 
 ## Bürger:innen auf den Gehwegen; die Zahl folgt der Bevölkerungsdichte.
