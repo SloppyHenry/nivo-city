@@ -1,26 +1,18 @@
 extends SceneTree
-## Hitch-Treiber (T0.1/T0.2, docs/AUFTRAG_TEMPO.en.md Abschnitt 3): spielt eine
-## feste Route ab (Kamera-Position über die verstrichene Wanduhr-Zeit, nicht über
-## die Frame-Anzahl) und zeichnet jede Frame-Zeit mit Time.get_ticks_usec() auf.
-## Pro Route eine Zeile HITCH route=… frames=… avg=… p50=… p95=… p99=… max=…
-## over25=… over50=… vsync16=…% (ms, 2 Stellen) und die Roh-Frames als CSV nach
-## .gyro_tmp/hitch/<route>_<n>.csv (eine Zeile je Frame: <frame>,<usec>).
-##
-## Argumente (Stil wie perf_driver.gd): "raw" (VSync aus), "off:<name>",
-## "hide:<name>", "noshadow", "nopost", "stage:<n>", dazu "route:<name>" (mehrfach,
-## Default "still"), "all" (alle Routen einmal), "run:<n>" (CSV-Nummerierung),
-## "sec:<s>" (Route kürzen – nur Smoke-Test).
+## Hitch-Treiber (T0, docs/AUFTRAG_TEMPO.en.md 3): feste Routen abspielen (Kamera-
+## Position über die verstrichene Wanduhr-Zeit) und jede Frame-Zeit mit
+## Time.get_ticks_usec() aufzeichnen. Pro Route eine HITCH-Zeile (ms) + CSV
+## .gyro_tmp/hitch/<route>_<n>.csv (eine Zeile je Frame). Argumente wie
+## perf_driver.gd (raw, off:, hide:, noshadow, nopost, stage:) plus route:<name>
+## (mehrfach, Default "still"), all, run:<n>, sec:<s> (nur Smoke-Test).
 
 const HitchStats := preload("res://tools/dev/hitch_stats.gd")
+const HitchRoutes := preload("res://tools/dev/hitch_routes.gd")
 
 ## Verzeichnis der Roh-CSVs.
 const CSV_DIR := ".gyro_tmp/hitch/"
 ## Frames nach dem Szenenwechsel, bevor die Aufnahme startet (Welt aufbauen lassen).
 const WARMUP_FRAMES := 60
-## Route -> Dauer in Sekunden; T0.2 füllt die bewegten Routen.
-const ROUTE_SECONDS := {"still": 30.0}
-## Pose der Route "still": Startwerte der DebugCamera (target, yaw, pitch, distance).
-const STILL_POSE := [Vector3(0.0, 3.0, 0.0), 0.679, 0.688, 86.6]
 
 ## Argument off:<name> -> Knotenname im Baum (wie perf_driver.gd).
 const OFF_NODES: Dictionary = {
@@ -61,6 +53,9 @@ var _stats: RefCounted = null
 var _csv_rows: PackedStringArray = []
 ## DebugCamera als Node (dynamisch: Autoload-Typen kompilieren im -s-Modus nicht).
 var _cam: Node = null
+## Spielerauto der Route "auto" und aktueller Wegpunkt-Index.
+var _car: Node = null
+var _wi: int = 0
 
 
 func _initialize() -> void:
@@ -69,7 +64,7 @@ func _initialize() -> void:
 		if arg == "raw":
 			_raw = true
 		elif arg == "all":
-			for route: String in ROUTE_SECONDS.keys():
+			for route: String in HitchRoutes.route_names():
 				_routes.append(route)
 		elif arg.begins_with("route:"):
 			_routes.append(arg.trim_prefix("route:"))
@@ -128,7 +123,10 @@ func _tick_route() -> bool:
 	_last_tick = now
 	var elapsed := (now - _route_start_usec) / 1000000.0
 	var route: String = _routes[_route_i]
-	_apply_pose(route, elapsed)
+	if HitchRoutes.is_auto(route):
+		_wi = HitchRoutes.auto_pilot(_car, _wi)
+	else:
+		_apply_pose(route, elapsed)
 	if elapsed >= _route_seconds(route):
 		_finish_route()
 		_route_i += 1
@@ -137,52 +135,60 @@ func _tick_route() -> bool:
 	return false
 
 
-## Startet die nächste Route: Aufnahme zurücksetzen, Startzeit merken.
+## Startet die nächste Route: Aufnahme zurücksetzen, Startzeit merken, auto spawnen.
 func _start_route(now: int) -> void:
 	_route_start_usec = now
 	_last_tick = 0
 	_stats = HitchStats.new()
 	_csv_rows.clear()
-	print("ROUTE start=%s sec=%.1f" % [_routes[_route_i], _route_seconds(_routes[_route_i])])
+	var route: String = _routes[_route_i]
+	print("ROUTE start=%s sec=%.1f" % [route, _route_seconds(route)])
+	if HitchRoutes.is_auto(route):
+		_car = HitchRoutes.auto_spawn(current_scene)
+		_wi = 0
 
 
-## Beendet die laufende Route: CSV schreiben und HITCH-Zeile ausgeben.
+## Beendet die laufende Route: CSV schreiben, HITCH-Zeile, auto freigeben, neu starten.
 func _finish_route() -> void:
 	var route: String = _routes[_route_i]
 	_write_csv(route, _run_base + _route_i)
 	_print_hitch(route)
+	if HitchRoutes.is_auto(route):
+		HitchRoutes.auto_release(current_scene)
+		_car = null
+		_wi = 0
+	_stats = null
+	_csv_rows.clear()
 
 
-## Dauer der Route in Sekunden; sec:-Override schlägt ROUTE_SECONDS.
+## Dauer der Route in Sekunden; sec:-Override schlägt die Routen-Konstante.
 func _route_seconds(route: String) -> float:
 	if _sec_override >= 0.0:
 		return _sec_override
-	return float(ROUTE_SECONDS.get(route, 30.0))
+	return HitchRoutes.seconds(route)
 
 
 ## Setzt die Kamera auf die Pose der Route zur Zeit [t] (auch _cur_*, keine Dämpfung).
 func _apply_pose(route: String, t: float) -> void:
 	if _cam == null:
 		return
-	var pose: Array = _route_pose(route, t)
-	_cam.set("target", pose[0])
-	_cam.set("yaw", pose[1])
-	_cam.set("pitch", pose[2])
-	_cam.set("distance", pose[3])
-	_cam.set("_idle", -1000.0)
-	_cam.set("_cur_target", pose[0])
-	_cam.set("_cur_yaw", pose[1])
-	_cam.set("_cur_pitch", pose[2])
-	_cam.set("_cur_distance", pose[3])
-
-
-## Pose der Route [route] zur Zeit [t]: [Vector3 target, yaw, pitch, distance].
-func _route_pose(route: String, _t: float) -> Array:
-	match route:
-		"still":
-			return STILL_POSE
-	push_error("Unbekannte Route: " + route)
-	return STILL_POSE
+	var pose: Array = HitchRoutes.pose(route, t, _route_seconds(route))
+	var names: Array[StringName] = [
+		&"target",
+		&"yaw",
+		&"pitch",
+		&"distance",
+		&"_idle",
+		&"_cur_target",
+		&"_cur_yaw",
+		&"_cur_pitch",
+		&"_cur_distance",
+	]
+	var values: Array = [
+		pose[0], pose[1], pose[2], pose[3], -1000.0, pose[0], pose[1], pose[2], pose[3]
+	]
+	for i: int in names.size():
+		_cam.set(names[i], values[i])
 
 
 ## Schreibt die aufgenommenen Frames als CSV (eine Zeile je Frame: <frame>,<usec>).
@@ -201,41 +207,38 @@ func _write_csv(route: String, n: int) -> void:
 
 ## Gibt die HITCH-Zeile der laufenden Route aus (alle Zeiten in ms).
 func _print_hitch(route: String) -> void:
-	var frames: int = _stats.call("count")
-	var avg: float = _stats.call("avg_usec") / 1000.0
-	var p50: float = _stats.call("percentile_usec", 50.0) / 1000.0
-	var p95: float = _stats.call("percentile_usec", 95.0) / 1000.0
-	var p99: float = _stats.call("percentile_usec", 99.0) / 1000.0
-	var max_ms: float = _stats.call("max_usec") / 1000.0
-	var over25: int = _stats.call("over_usec", HitchStats.HITCH_USEC)
-	var over50: int = _stats.call("over_usec", HitchStats.SPIKE_USEC)
-	var vsync16: float = _stats.call("vsync16_share")
-	print(
-		(
-			(
-				"HITCH route=%s frames=%d avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f"
-				+ " over25=%d over50=%d vsync16=%.1f%%"
-			)
-			% [route, frames, avg, p50, p95, p99, max_ms, over25, over50, vsync16]
-		)
+	var fmt := (
+		"HITCH route=%s frames=%d avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f"
+		+ (" over25=%d over50=%d vsync16=%.1f%%")
 	)
+	var args: Array = [
+		route,
+		_stats.call("count"),
+		_stats.call("avg_usec") / 1000.0,
+		_stats.call("percentile_usec", 50.0) / 1000.0,
+		_stats.call("percentile_usec", 95.0) / 1000.0,
+		_stats.call("percentile_usec", 99.0) / 1000.0,
+		_stats.call("max_usec") / 1000.0,
+		_stats.call("over_usec", HitchStats.HITCH_USEC),
+		_stats.call("over_usec", HitchStats.SPIKE_USEC),
+		_stats.call("vsync16_share"),
+	]
+	print(fmt % args)
 
 
 ## Legt die per off:<name> genannten Systeme still; hide:<name> blendet sie aus.
 func _disable_systems() -> void:
 	for off_name: String in _off:
-		var key: String = (
-			off_name.trim_prefix("hide_") if off_name.begins_with("hide_") else off_name
-		)
+		var hide := off_name.begins_with("hide_")
+		var key := off_name.trim_prefix("hide_") if hide else off_name
 		var node_name: String = OFF_NODES.get(key, "")
-		if node_name.is_empty():
-			print("OFF unbekannt: ", off_name)
-			continue
-		var node: Node = current_scene.find_child(node_name, true, false)
+		var node: Node = (
+			current_scene.find_child(node_name, true, false) if not node_name.is_empty() else null
+		)
 		if node == null:
 			print("OFF nicht gefunden: ", off_name)
 			continue
-		if off_name.begins_with("hide_"):
+		if hide:
 			node.visible = false
 		else:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
