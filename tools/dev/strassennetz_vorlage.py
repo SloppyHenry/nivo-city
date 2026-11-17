@@ -306,3 +306,83 @@ w("</svg>")
 with open(f"{ROOT}/docs/referenz/strassennetz_vorlage.svg", "w") as f:
     f.write("\n".join(out))
 print("Straßen:", len(ROADS))
+
+# ---------------------------------------------------------------- JSON-Export (S1.1)
+# Gleiche Daten wie das SVG, als maschinenlesbarer Plan. Klassen-Mapping auf
+# die Enum-Werte von StreetGraph: haupt=MAIN … fuss=FOOTPATH; bahn -> tracks.
+CLS_ENUM = {
+    "haupt": "MAIN",
+    "boulevard": "BOULEVARD",
+    "sammel": "COLLECTOR",
+    "raster": "GRID",
+    "wohn": "RESIDENTIAL",
+    "gasse": "LANE",
+    "fuss": "FOOTPATH",
+}
+# Anschlüsse nach außen (aus der Tabelle in STRASSENNETZ_VORLAGE.md).
+GATES = [
+    ("Nordbrücke", (bw_x(-440), -H)),
+    ("Passstraße", (H, -400)),
+    ("Velahafen", (-H, -20)),
+    ("Industrie Ost", (H, 0)),
+    ("Südstraße", (-88, H)),
+    ("Gartenstadt", (308, H)),
+]
+
+
+def write_json() -> None:
+    """Schreibt resources/city/street_plan.json; zweimal laufen = kein Diff."""
+    plan = {
+        "meta": {"half_extent": H, "unit": "m", "source": "tools/dev/strassennetz_vorlage.py"},
+        "roads": [
+            {
+                "class": CLS_ENUM[c],
+                "name": name,
+                "points": [[round(x, 3), round(z, 3)] for x, z in pts],
+            }
+            for c, pts, name in ROADS
+            if c != "bahn"
+        ],
+        "tracks": [
+            {"name": name, "points": [[round(x, 3), round(z, 3)] for x, z in pts]}
+            for c, pts, name in ROADS
+            if c == "bahn"
+        ],
+        "plazas": [
+            {
+                "name": name,
+                "center": [round(x, 3), round(z, 3)],
+                "kind": kind,
+                "radius": 18.0 if kind == "rund" else 0.0,
+                "rx": 44.0 if kind == "bw" else 0.0,
+                "ry": 19.0 if kind == "bw" else 0.0,
+                "angle_deg": round(ang, 3) if kind == "bw" else 0.0,
+            }
+            for name, x, z, kind in PLAZAS
+        ],
+        "areas": [
+            {"name": name, "rect": [x0, z0, x1, z1]} for name, (x0, z0, x1, z1), _, _ in AREAS
+        ],
+        "gates": [{"name": name, "point": [round(x, 3), round(z, 3)]} for name, (x, z) in GATES],
+        "cul_de_sacs": [{"point": [x, z], "radius": 11.0} for x, z in CUL],
+        "canal": {"rect": [-H, -H, H, -H + 12.0]},
+        "bridges": [
+            {
+                "name": name,
+                "points": [[round(x, 3), round(z, 3)] for x, z in pts],
+            }
+            for c, pts, name in ROADS
+            if name == "Broadway-Brücke"
+        ],
+    }
+    import os
+
+    os.makedirs(f"{ROOT}/resources/city", exist_ok=True)
+    with open(f"{ROOT}/resources/city/street_plan.json", "w") as f:
+        json.dump(plan, f, indent=1)
+        f.write("\n")
+    print("JSON: resources/city/street_plan.json,", len(plan["roads"]), "Straßen")
+
+
+if "--json" in sys.argv:
+    write_json()
