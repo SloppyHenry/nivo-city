@@ -62,7 +62,7 @@ static func _cache(_kind: int, glb: String) -> void:
 	for part: Node in inst.find_children("*", "", true, false):
 		if LAMP_PART in part.name:
 			skip.append(part.name)
-	_housing.append(GlbFlattener.flatten(inst, skip))
+	_housing.append(GlbFlattener.flatten(inst, skip, true))
 	var extra := GlbMeta.extras(inst)
 	var height: float = float(extra.get("lichthoehe_m", 0.0))
 	var offsets: Array[Vector3] = []

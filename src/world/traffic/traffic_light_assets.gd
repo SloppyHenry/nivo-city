@@ -75,7 +75,7 @@ static func _cache(
 	kind: String, glb: String, skip: PackedStringArray, lamps: PackedStringArray
 ) -> void:
 	var inst: Node3D = load(glb).instantiate()
-	_housing[kind] = GlbFlattener.flatten(inst, skip)
+	_housing[kind] = GlbFlattener.flatten(inst, skip, true)
 	var offsets: Array[Vector3] = []
 	for suffix: String in lamps:
 		offsets.append(GlbFlattener.part_transform(inst, suffix).origin)

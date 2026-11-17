@@ -9,22 +9,41 @@ extends RefCounted
 
 
 ## Alle Mesh-Teile unterhalb von [root] zu einem ArrayMesh verschmelzen.
-static func flatten(root: Node3D, skip_parts: PackedStringArray) -> ArrayMesh:
+## Mit [merge_plain] landen alle nicht-emissiven Materialien in einer
+## gemeinsamen oberfläche mit Vertex-Farbe (weniger Draw Calls, A1.4);
+## emissive Materialien behalten ihre eigene Oberfläche.
+static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := false) -> ArrayMesh:
 	var buckets := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if _skipped(mi, root, skip_parts):
 			continue
 		var rel := _relative(mi, root)
-		_merge_mesh(buckets, mi, rel)
+		_merge_mesh(buckets, mi, rel, merge_plain)
 	var mesh := ArrayMesh.new()
-	for material: Variant in buckets.keys():
-		var bucket: Dictionary = buckets[material]
+	for key: Variant in buckets.keys():
+		var bucket: Dictionary = buckets[key]
 		var arrays: Array = bucket["arrays"]
 		_trim_empty(arrays)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		if material != null:
-			mesh.surface_set_material(mesh.get_surface_count() - 1, material as Material)
+		if key is StringName and key == &"__plain__":
+			mesh.surface_set_material(mesh.get_surface_count() - 1, plain_material())
+		elif key is Material:
+			mesh.surface_set_material(mesh.get_surface_count() - 1, key as Material)
 	return mesh
+
+
+## Gemeinsames Material für die gemergte Klartext-Oberfläche (Lazy-Singleton).
+static var _plain: StandardMaterial3D = null
+
+
+## Gemeinsames Material für die gemergte Klartext-Oberfläche: Vertex-Farbe
+## als Albedo, damit die GLB-Farben ohne Textur erhalten bleiben.
+static func plain_material() -> StandardMaterial3D:
+	if _plain == null:
+		_plain = StandardMaterial3D.new()
+		_plain.vertex_color_use_as_albedo = true
+		_plain.roughness = 0.9
+	return _plain
 
 
 ## Leere optionale Spalten (Farbe, UV) auf null: sonst ist das Array-Format
@@ -72,7 +91,9 @@ static func _relative(node: Node3D, root: Node3D) -> Transform3D:
 
 
 ## Ein Mesh mit allen Oberflächen in die Material-Buckets einsortieren.
-static func _merge_mesh(buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D) -> void:
+static func _merge_mesh(
+	buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D, merge_plain: bool
+) -> void:
 	var mesh := mi.mesh
 	var count := mesh.get_surface_count()
 	for s: int in count:
@@ -81,10 +102,14 @@ static func _merge_mesh(buckets: Dictionary, mi: MeshInstance3D, rel: Transform3
 		if material == null:
 			material = mi.material_override
 		var key: Variant = material if material != null else &"__kein_material__"
+		var fill := Color(-1.0, -1.0, -1.0, -1.0)
+		if merge_plain and material is StandardMaterial3D and not material.emission_enabled:
+			key = &"__plain__"
+			fill = material.albedo_color
 		if not buckets.has(key):
 			buckets[key] = {"arrays": _empty_arrays(), "offset": 0}
 		var bucket: Dictionary = buckets[key]
-		_append_surface(bucket, arrays, rel)
+		_append_surface(bucket, arrays, rel, fill)
 
 
 ## Leere ArrayMesh-Struktur (Position/Normal/UV/Farbe/Index).
@@ -99,8 +124,11 @@ static func _empty_arrays() -> Array:
 	return arrays
 
 
-## Eine Oberfläche mit [rel] transformiert an den Bucket anhängen.
-static func _append_surface(bucket: Dictionary, arrays: Array, rel: Transform3D) -> void:
+## Eine Oberfläche mit [rel] transformiert an den Bucket anhängen; [fill]
+## mit negativem Alpha färbt jeden Eckpunkt ein (gemergte Klartext-Surface).
+static func _append_surface(
+	bucket: Dictionary, arrays: Array, rel: Transform3D, fill := Color(-1.0, -1.0, -1.0, -1.0)
+) -> void:
 	var out: Array = bucket["arrays"]
 	var offset: int = out[Mesh.ARRAY_VERTEX].size()
 	var verts := _packed3(arrays, Mesh.ARRAY_VERTEX)
@@ -118,7 +146,11 @@ static func _append_surface(bucket: Dictionary, arrays: Array, rel: Transform3D)
 		for _i: int in verts.size():
 			out[Mesh.ARRAY_NORMAL].append(Vector3.UP)
 	out[Mesh.ARRAY_TEX_UV].append_array(uvs)
-	out[Mesh.ARRAY_COLOR].append_array(colors)
+	if fill.a >= 0.0:
+		for _i: int in verts.size():
+			out[Mesh.ARRAY_COLOR].append(fill)
+	else:
+		out[Mesh.ARRAY_COLOR].append_array(colors)
 	if indices.is_empty():
 		for i: int in verts.size():
 			out[Mesh.ARRAY_INDEX].append(offset + i)

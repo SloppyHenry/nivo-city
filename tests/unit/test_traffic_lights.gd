@@ -59,7 +59,7 @@ func test_glb_housings_built() -> void:
 	assert_true(vehicles != null and peds != null, "Gehäuse-Knoten da")
 	assert_eq(vehicles.multimesh.instance_count, layout.vehicle_count(), "Fahrzeuggehäuse")
 	assert_eq(peds.multimesh.instance_count, layout.ped_count(), "Fußgängergehäuse")
-	assert_true(vehicles.multimesh.mesh.get_surface_count() > 1, "GLB-Materialien je Oberfläche")
+	assert_true(vehicles.multimesh.mesh.get_surface_count() >= 1, "GLB-Oberflächen vorhanden")
 
 
 ## A1.1: Die Lampenposition der Fahrzeugampel k ist placement × GLB-Offset (±1 cm).

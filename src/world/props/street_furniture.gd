@@ -70,7 +70,7 @@ static func _load() -> void:
 	_loaded = true
 	for glb: String in _glb_names():
 		var inst: Node3D = load(GLB_DIR + glb + ".glb").instantiate()
-		_meshes[glb] = GlbFlattener.flatten(inst, PackedStringArray())
+		_meshes[glb] = GlbFlattener.flatten(inst, PackedStringArray(), true)
 		inst.free()
 
 
