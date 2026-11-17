@@ -1,6 +1,6 @@
 # Straßennetz-Vorlage Neontal-Mitte (Entwurf 1)
 
-**Status:** Entwurf vom 2026-11-17, wartet auf Abnahme. Noch kein Code.
+**Status:** Entwurf (2026-11-17). Das Team ändert diese Zeile auf `**Status:** abgenommen`, dann darf Phase S1 von `docs/AUFTRAG_STADT.en.md` starten.
 **Bild:** [`referenz/strassennetz_vorlage.svg`](referenz/strassennetz_vorlage.svg) (1 Einheit = 1 m, Norden oben).
 **Erzeugt mit:** `python3 -I tools/dev/strassennetz_vorlage.py .` Die Koordinaten im Skript sind die Quelle; Änderungen dort machen, Bild neu erzeugen.
 
@@ -81,6 +81,6 @@ Geprüft: Mit ausgeblendetem `RuralGround` sind die Straßen wieder korrekt. Das
 
 ## Offene Entscheidungen
 
-1. Außen ausschalten **per Schalter** (Code bleibt, Welt baut nur die Stadt) oder **Code löschen**?
+1. ~~Außen per Schalter oder Code löschen?~~ Entschieden 2026-11-17: Code gelöscht (Commit `463dc75`).
 2. Broadway so (NO → SW, vom Kanal zum Park) oder andere Richtung?
 3. Vorstadt nur in der SO-Ecke (320 × 276 m) oder Stadtfläche nach Süden vergrößern?

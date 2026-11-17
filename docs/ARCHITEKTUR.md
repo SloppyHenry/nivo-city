@@ -28,8 +28,7 @@ res://
 │   │   ├── world.tscn     # Wurzel der Spielwelt (ab Phase 2)
 │   │   ├── assets/        # GLB-Pipeline (ab A0): GlbMeta, GlbFlattener, AssetTheme, PlantMotion
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
-│   │   ├── terrain/       # HeightField, TerrainMesher, TerrainStreamer, Wasser (ab Welt-W0)
-│   │   ├── region/        # WorldMapData, Straßen-Wege, Landschafts-Inhalt, Regionalverkehr
+│   │   ├── streets/       # ab S1: StreetPlanData, StreetGraph, BlockFinder (Straßennetz aus der Vorlage)
 │   │   ├── voxel/         # VoxelModel (Resource) + VoxelMeshBuilder
 │   │   ├── city/          # CityConfig, CityGenerator, BuildingFactory
 │   │   ├── roads/         # RoadNetwork, Lane, Intersection, Markierungen
@@ -74,8 +73,7 @@ main_menu.tscn ──Start──────────► world.tscn (Phase 1:
 
 | System | Klasse(n) | Kennt | Kennt NICHT |
 |---|---|---|---|
-| Gelände (Welt W0/W1) | `HeightField` (rein), `TerrainMesher`, `TerrainStreamer` | Höhenfeld, `ViewRanges` | Bürger, Autos, Ampeln |
-| Weltkarte (Welt W0) | `WorldMapData`, `WorldMapTypes` (rein) | `resources/world/*` | Bürger, Autos, Ampeln |
+| Straßenplan (ab S1) | `StreetPlanData`, `StreetGraph`, `BlockFinder` (rein) | `resources/city/street_plan.json` | Nodes, Rendering |
 | Stadtgenerierung | `CityConfig` (Resource), `CityGenerator` | RoadNetwork, BuildingFactory | Bürger, Autos |
 | Straßennetz | `RoadNetwork`, `Lane`, `Intersection`, `SidewalkGraph` | Geometrie, Knoten/Kanten | Ampelzustände |
 | Ampeln | `TrafficPhaseModel` (rein, testbar), `TrafficLightController` (Node), `TrafficLight`, `PedestrianSignal` | Phasen, Zeiten | Wer wartet |
