@@ -226,8 +226,9 @@ const LAKE_POLY=LAKES.map(L=>({p:blob(L.c[0],L.c[1],L.rx,11,L.seed,0.18,L.ry),lv
 const SALT=LAND.find(l=>l.k==='salt').pts;
 // Weiche Minimum-/Maximum-Funktionen: keine Knicke an Ufern und Talrändern.
 const smin=(a,b,k)=>{const t=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-t*t*k*0.25;};
-// Gratrauschen: scharfe Kämme, weiche Täler; tiefere Oktaven dämpfen höhere (wie Erosion).
-function ridged(x,y,o){let s=0,a=0.5,w=1,n=0;for(let k=0;k<o;k++){let v=1-Math.abs(vnoise(x,y));v*=v*w;w=Math.min(1,v*1.8);s+=v*a;n+=a;x=x*2.03+17.1;y=y*2.03-9.7;a*=0.5;}return s/n;}
+// Gratrauschen: Kämme, weiche Täler; tiefere Oktaven dämpfen höhere (wie Erosion).
+// Weicher Betrag statt abs: Grate sind leicht gerundet statt messerscharf.
+function ridged(x,y,o){let s=0,a=0.5,w=1,n=0;for(let k=0;k<o;k++){const q=vnoise(x,y);let v=1-Math.sqrt(q*q+0.012);v*=v*w;w=Math.min(1,v*1.8);s+=v*a;n+=a;x=x*2.03+17.1;y=y*2.03-9.7;a*=0.5;}return s/n;}
 // Verzerrtes Gelände: Koordinaten werden von Rauschen verschoben, damit nichts rund oder gerade wirkt.
 function warp(x,z,s,f){return[x+fbm(x/s+3.1,z/s-1.7,3)*s*f,z+fbm(x/s-5.2,z/s+2.9,3)*s*f];}
 // Abstand zum Rand eines Polygons, innen negativ.
@@ -245,14 +246,14 @@ function H(x,z,noCreek){
   // Gebirgskämme: Gratrauschen mit Seitentälern, nach außen in Vorberge auslaufend
   for(const R of RIDGES){const dd=segDist(wx,wz,R.pts);if(dd<R.w*2.2){const e=Math.exp(-((dd/R.w)**2)*1.7),foot=Math.exp(-2.6*dd/R.w);
     const rg=ridged(wx/1300,wz/1300,5),fine=ridged(x/380,z/380,3);h+=R.peak*(0.55*e+0.3*foot)*(0.3+1.35*rg+0.25*fine*e);}}
-  if(h>1850)h=1850+(h-1850)*0.5; // Gipfel stauchen: Ostkamm bleibt bei ≈2200 m
+  if(h>1950)h=1950+(h-1950)*0.6; // Gipfel stauchen: Ostkamm bleibt bei ≈2200 m
   // Kronberg: steiler Einzelberg mit Plateau, Flanken von Rinnen zerfurcht
   const rk=Math.hypot(x+3000,z-1450)+fbm(x/700,z/700)*150+fbm(x/220,z/220,2)*40;
   const sh=Math.pow(sstep(1950,870,rk),1.15);if(sh>0){const gully=sh*(1-sh)*4*(ridged(x/260,z/260,3)-0.5)*40;h=Math.max(h,h+(640+fbm(x/300,z/300,2)*8-h)*sh)+gully;}
   // Rostebene: flaches Becken, zerfurcht, mit gestuften Tafelbergen und Schuttkegeln
   const wb=gauss(x,z,-3500,4000,1800);h+=wb*(-30+20*(1-Math.abs(fbm(x/380,z/380,3))));
   for(const[mx,mz,mr]of MESAS){const dm=Math.hypot(x-mx,z-mz)+fbm(x/90,z/90,3)*mr*0.22;if(dm<mr*1.7){
-    h+=52*sstep(mr,mr*0.86,dm)+18*sstep(mr*0.72,mr*0.6,dm)+10*sstep(mr*1.7,mr,dm)**2;}}
+    h+=46*sstep(mr*1.02,mr*0.74,dm)+16*sstep(mr*0.7,mr*0.5,dm)+14*sstep(mr*1.8,mr*0.9,dm)**1.5;}}
   // Heutiges Raster bleibt eben
   const m=sstep(1000,520,Math.max(Math.abs(x),Math.abs(z)));h=h*(1-m)+212*m;
   // Seebecken vor den Flüssen: weite Mulde, wo das Land höher ist, sanfte Uferschwelle, wo es tiefer ist.
@@ -269,11 +270,13 @@ function H(x,z,noCreek){
     const walls=fbm(x/420,z/420,3)*Math.min(Math.max(0,dr-hw-aue)*0.08,35);h=smin(h,lv+bed+bank+walls,R.creek?6:14);}
   // Seen: Wasser bis zum Pegel, flache Uferbänke statt Steilwänden
   const cliff=1+8*gauss(x,z,-1850,-1250,380); // am Schleierfall bleibt die Felswand
-  for(const L of LAKE_POLY){const d=polyDist(x,z,L.p)+fbm(x/120,z/120,2)*18;
+  for(const L of LAKE_POLY){const d0=polyDist(x,z,L.p),d=d0+fbm(x/120,z/120,2)*18;
     const t=d<0?L.lv-Math.min(-d*0.12,14):L.lv+0.5+(d*0.14+d*d*0.0005)*cliff;if(t<h+30)h=smin(h,t,8);
     // Uferschwelle: außerhalb des Sees liegt der Boden über dem Pegel, außer an Abflüssen und am Fall
-    if(d>0&&d<160){let open=0;for(const[fd,flv,fhw]of flows)if(flv<L.lv-0.5)open=Math.max(open,sstep(fhw+60,fhw+10,fd));
-      const w=sstep(160,25,d)*(1-open)*(1-gauss(x,z,-1850,-1250,300)),sill=L.lv+1.5+d*0.05;if(sill>h)h+=(sill-h)*w;}}
+    if(d<260){let open=0;for(const[fd,flv,fhw]of flows)if(flv<L.lv-0.5)open=Math.max(open,sstep(fhw+110,fhw+15,fd));
+      const w=sstep(260,0,Math.max(0,d))*(1-open)*(1-gauss(x,z,-1850,-1250,300)),sill=L.lv+1.5+Math.max(0,d)*0.05;if(sill>h)h+=(sill-h)*w;}
+    if(d<0)h=t+(h-t)*sstep(-40,0,d);
+    if(d0<0)h=Math.min(h,L.lv-0.3);} // in der Seefläche liegt der Boden immer unter Wasser // Seeboden: flache Mulde, kein Flussschnitt unter Wasser
   {const d=Math.max(0,polyDist(x,z,SALT));h=smin(h,148+d*0.04+d*d*0.0008,6);}
   // Das heutige Raster (±452 m) liegt exakt eben auf 212 m, mit 8 m Rand
   if(Math.abs(x)<=460&&Math.abs(z)<=460)h=212;
