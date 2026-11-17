@@ -1,0 +1,308 @@
+"""Erzeugt docs/referenz/strassennetz_vorlage.svg: Straßennetz-Vorlage Neontal-Mitte.
+
+1 Einheit = 1 m, x = Osten, z = Süden (SVG-y = z, Norden oben). Stadtgebiet ±452.
+Aufruf: python3 -I netz.py <projektordner>
+"""
+import json
+import math
+import sys
+
+ROOT = sys.argv[1]
+H = 452
+out = []
+w = out.append
+
+# Straßenklassen: Farbe, Breite (Fahrbahn + Gehweg, gerundet), Strich
+CLS = {
+    "haupt": ("#ff2fd0", 22, None),
+    "boulevard": ("#2aff8a", 22, None),
+    "sammel": ("#ffe14a", 14, None),
+    "raster": ("#bbbbcc", 11, None),
+    "gasse": ("#ff6a2a", 6, None),
+    "wohn": ("#ffc070", 8, None),
+    "fuss": ("#7cff4f", 2.5, "5 5"),
+    "bahn": ("#6b6488", 3, "10 4"),
+}
+AREAS = [
+    ("KULTURMEILE", (-452, -428, 220, -308), "#22e7ff", "lange Blöcke, Boulevard"),
+    ("TÜRMEVIERTEL", (-220, -308, 220, 176), "#a05cff", "Raster 44 m + Broadway"),
+    ("ALTSTADT", (-452, -308, -220, 176), "#ff6a2a", "gewachsen, Sternplatz"),
+    ("WERKVIERTEL", (220, -428, 452, 176), "#7cff4f", "Großblöcke 88 m"),
+    ("BAHNHOFSVIERTEL", (-176, 176, 132, 452), "#ffe14a", "Fächer vom Hbf"),
+    ("STADTPARK", (-452, 176, -176, 452), "#7cff4f", "nur Wege"),
+    ("VORSTADT", (132, 176, 452, 452), "#ffc070", "Schleifen, Wendehämmer"),
+]
+
+
+def bez(p0, p1, p2, p3, n=36):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+        pts.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return pts
+
+
+def poly(pts):
+    return " ".join(f"{x:.1f},{z:.1f}" for x, z in pts)
+
+
+ROADS = []  # (klasse, punkte, name)
+
+
+def road(cls, pts, name=""):
+    ROADS.append((cls, pts, name))
+
+
+def line(cls, a, b, name=""):
+    road(cls, [a, b], name)
+
+
+def text(x, y, s, size=12, fill="#e8e2ff", anchor="middle", weight="600", extra=""):
+    halo = "" if "stroke-width" in extra else 'stroke-width="3.5"'
+    w(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
+      f'font-weight="{weight}" paint-order="stroke" stroke="#07040f" {halo} {extra}>{s}</text>')
+
+
+def bw_x(z):
+    """Broadway: x = -z/2 + 11, trifft nie genau eine Rasterkreuzung."""
+    return -z / 2 + 11
+
+
+# ---------------------------------------------------------------- Netz festlegen
+# Uferstraße am Kanal
+line("sammel", (-H, -428), (H, -428), "Uferstraße")
+# Kulturmeile (Boulevard) und Querstraßen alle 88 m
+line("boulevard", (-H, -352), (220, -352), "Kulturmeile")
+for x in (-352, -264, -176, -88, 88, 176):
+    line("raster", (x, -428), (x, -308))
+line("raster", (-H, -308), (220, -308))
+# Zentralallee
+line("boulevard", (0, -428), (0, 282), "Zentralallee")
+
+# Türmeviertel: Raster 44 m mit Superblock 44..132 / 44..132
+SUPER = (44, 44, 132, 132)
+for x in range(-220, 221, 44):
+    if x == 0:
+        continue
+    zs = [(-308, 176)]
+    if x == 88:
+        zs = [(-308, 44), (132, 176)]
+    for z0, z1 in zs:
+        line("raster", (x, z0), (x, z1))
+for z in range(-264, 177, 44):
+    xs = [(-220, 220)]
+    if z == 88:
+        xs = [(-220, 44), (132, 220)]
+    for x0, x1 in xs:
+        line("raster", (x0, z), (x1, z))
+
+# Broadway: vom Kanal (Brücke zur Nordbrücke) bis zum Parktor
+BW = [(bw_x(z), z) for z in (-440, 352)]
+road("haupt", [(bw_x(-440), -560), (bw_x(-440), -440)], "Broadway-Brücke")
+road("haupt", BW, "Broadway")
+
+# Werkviertel: Großblöcke 88 m
+for x in (264, 352):
+    line("raster", (x, -428), (x, 176))
+line("raster", (H - 2, -428), (H - 2, 176))
+for z in (-352, -264, -176, -88, 0, 88):
+    line("raster", (220, z), (H, z))
+line("sammel", (220, 176), (H, 176), "Werkstraße")
+road("sammel", bez((H + 120, -470), (H + 40, -420), (420, -380), (352, -352), 20), "Passstraße")
+road("sammel", [(H, 0), (H + 120, 0)], "→ Industrie Ost")
+
+# Altstadt: gewachsen, Sternplatz (Marktplatz) bei (-300, -60)
+M = (-300, -60)
+line("raster", (-220, -308), (-220, 176))
+road("sammel", bez((-220, -264), (-280, -250), (-330, -150), M), "Laternengasse")
+road("sammel", bez(M, (-260, 10), (-330, 110), (-320, 176)), "")
+road("sammel", bez(M, (-360, -75), (-400, -30), (-H - 120, -20)), "Hafengasse → Velahafen")
+road("gasse", bez((-220, -132), (-250, -128), (-280, -100), M))
+road("gasse", bez((-220, 0), (-245, -10), (-275, -40), M))
+road("gasse", bez(M, (-370, -130), (-410, -220), (-440, -308)))
+road("gasse", bez((-322, -170), (-370, -180), (-410, -160), (-H, -165)))
+road("gasse", bez((-290, 40), (-350, 60), (-410, 95), (-H, 100)))
+road("gasse", bez((-220, 88), (-250, 80), (-270, 55), (-290, 40)))
+road("gasse", bez((-325, 110), (-380, 140), (-420, 150), (-H, 152)))
+road("gasse", bez((-220, -220), (-250, -225), (-270, -215), (-290, -205)))
+road("gasse", bez((-380, -132), (-385, -80), (-370, -40), (-360, -30)))
+road("gasse", bez((-405, -40), (-420, 20), (-400, 60), (-385, 82)))
+road("gasse", bez((-264, -308), (-262, -280), (-266, -262), (-270, -255)))
+road("gasse", bez((-352, -308), (-355, -260), (-340, -200), (-332, -170)))
+
+# Bahnhofsviertel: Fächer vom Bahnhofsplatz (0, 282)
+P = (0, 282)
+line("raster", (-176, 176), (-176, H))
+line("raster", (-176, 176), (132, 176))
+line("raster", (132, 176), (132, H))
+line("raster", (-176, 220), (132, 220))
+road("sammel", [P, (-132, 176)], "Fächer West")
+road("sammel", [P, (110, 176)], "Fächer Ost")
+line("raster", (-88, 176), (-88, H))
+line("sammel", (-88, H), (-88, H + 110), "Südstraße")
+line("raster", (88, 220), (88, 300))
+line("raster", (-176, 380), (-88, 380))
+line("raster", (60, 380), (132, 380))
+for x in range(-36, 50, 18):
+    road("bahn", [(x, 352), (x + 40, H + 120)])
+
+# Stadtpark: nur Wege
+road("fuss", bez((bw_x(352), 352), (-230, 300), (-300, 220), (-440, 200)))
+road("fuss", bez((bw_x(352), 352), (-220, 420), (-320, 440), (-440, 430)))
+road("fuss", bez((-330, 182), (-330, 260), (-200, 280), (-190, 440)))
+road("fuss", bez((-400, 330), (-420, 250), (-260, 240), (-250, 320)))
+road("fuss", bez((-250, 320), (-240, 400), (-390, 420), (-400, 330)))
+
+# Vorstadt: eine gerade Sammelstraße, Schleifen, Wendehämmer
+road("sammel", [(308, 176), (308, H + 110)], "Gartenallee → Gartenstadt")
+road("wohn", bez((176, 176), (176, 236), (226, 270), (308, 268)), "Bogenweg")
+road("wohn", bez((308, 318), (190, 300), (170, 430), (308, 420)), "Ahornschleife")
+road("wohn", bez((308, 214), (420, 200), (440, 330), (308, 364)), "Birkenring")
+road("wohn", bez((214, 360), (190, 360), (170, 352), (150, 344), 10))
+road("wohn", bez((392, 300), (410, 312), (425, 330), (440, 340), 10))
+road("wohn", bez((340, 382), (360, 400), (380, 420), (420, 430), 10))
+road("wohn", bez((176, 176), (160, 230), (150, 300), (150, 344), 20))
+road("wohn", bez((308, 440), (350, 446), (400, 444), (440, 446), 12))
+CUL = [(150, 344), (440, 340), (420, 430), (440, 446)]
+road("fuss", bez((330, 440), (360, 400), (400, 380), (446, 380)))
+
+PLAZAS = [
+    ("Opernplatz", bw_x(-352), -352, "bw"),
+    ("Lichterplatz", 88, (11 - 88) * 2, "bw"),
+    ("Neonplatz", 0, 22, "bw"),
+    ("Parktor", bw_x(352), 352, "bw"),
+    ("Marktplatz", M[0], M[1], "rund"),
+    ("Bahnhofsplatz", P[0], P[1], "rund"),
+    ("Rathausplatz", 0, -352, "rund"),
+]
+
+# ---------------------------------------------------------------- Zeichnen
+VB = (-600, -640, 1600, 1240)
+w(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB[0]} {VB[1]} {VB[2]} {VB[3]}" font-family="Helvetica, Arial, sans-serif">')
+w('<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/>'
+  '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>')
+w(f'<rect x="{VB[0]}" y="{VB[1]}" width="{VB[2]}" height="{VB[3]}" fill="#07040f"/>')
+w(f'<rect x="-600" y="-640" width="1160" height="1200" fill="#0e0c17"/>')
+data = json.load(open(f"{ROOT}/resources/world/world_map.json"))
+vela = [r for r in data["rivers"] if r["name"] == "Vela"][0]
+vp = [(p[0], p[1]) for p in vela["points"] if -700 < p[0] < 700 and -700 < p[1] < 600]
+w(f'<polyline points="{poly(vp)}" fill="none" stroke="#0b2233" stroke-width="75" stroke-linejoin="round"/>')
+text(-300, -556, "VELA", 15, "#6cc7d8", "middle", "700", 'letter-spacing="6"')
+w(f'<rect x="{-H}" y="{-H}" width="{2*H}" height="{2*H}" fill="#14111e" stroke="#3a3448" stroke-width="2"/>')
+w(f'<rect x="{-H}" y="{-H}" width="{2*H}" height="12" fill="#0b2233"/>')
+text(-H + 4, -H + 9, "Kanal", 8, "#6cc7d8", "start", "600")
+for name, (x0, z0, x1, z1), col, sub in AREAS:
+    w(f'<rect x="{x0+3}" y="{z0+3}" width="{x1-x0-6}" height="{z1-z0-6}" fill="{col}" fill-opacity="0.05" '
+      f'stroke="{col}" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="8 6" rx="6"/>')
+# Parksee
+lake = bez((-400, 330), (-420, 250), (-260, 240), (-250, 320), 30) + bez((-250, 320), (-240, 400), (-390, 420), (-400, 330), 30)
+w(f'<polygon points="{poly(lake)}" fill="#10283a"/>')
+ORDER = ["bahn", "fuss", "gasse", "wohn", "raster", "sammel", "boulevard", "haupt"]
+# Unterlage (Asphaltband) und Linie je Klasse
+for cls in ORDER:
+    col, width, dash = CLS[cls]
+    for c, pts, _ in ROADS:
+        if c != cls:
+            continue
+        if dash:
+            w(f'<polyline points="{poly(pts)}" fill="none" stroke="{col}" stroke-width="{width}" stroke-dasharray="{dash}" stroke-linecap="round"/>')
+            continue
+        w(f'<polyline points="{poly(pts)}" fill="none" stroke="#0c0a12" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
+        extra = ' filter="url(#glow)"' if cls == "haupt" else ""
+        op = "0.9" if cls in ("haupt", "boulevard", "sammel") else "0.75"
+        w(f'<polyline points="{poly(pts)}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{max(1.6, width*0.28):.1f}" stroke-linecap="round" stroke-linejoin="round"{extra}/>')
+for x, z in CUL:
+    w(f'<circle cx="{x}" cy="{z}" r="11" fill="#0c0a12" stroke="#ffc070" stroke-width="1.5"/>')
+# Hbf
+w('<rect x="-60" y="300" width="120" height="52" fill="#ffe14a" fill-opacity="0.8"/>')
+text(0, 332, "HBF", 14, "#07040f", "middle", "800", 'stroke-width="0"')
+# Plätze
+ang = math.degrees(math.atan2(BW[1][1] - BW[0][1], BW[1][0] - BW[0][0]))
+for name, x, z, kind in PLAZAS:
+    if kind == "bw":
+        w(f'<ellipse cx="{x:.1f}" cy="{z:.1f}" rx="44" ry="19" transform="rotate({ang:.1f} {x:.1f} {z:.1f})" fill="#ff2fd0" fill-opacity="0.15" stroke="#ff2fd0" stroke-width="1.5" stroke-dasharray="3 3"/>')
+    else:
+        w(f'<circle cx="{x:.1f}" cy="{z:.1f}" r="18" fill="#e8e2ff" fill-opacity="0.12" stroke="#e8e2ff" stroke-width="1.5" stroke-dasharray="3 3"/>')
+    text(x + 26, z - 20, name, 11, "#ffffff", "start", "700")
+# Bezirksnamen
+for name, (x0, z0, x1, z1), col, sub in AREAS:
+    cx = (x0 + x1) / 2
+    cz = z0 + 26
+    if name == "TÜRMEVIERTEL":
+        cx, cz = -110, -290
+    if name == "ALTSTADT":
+        cx, cz = -380, -285
+    if name == "WERKVIERTEL":
+        cx, cz = 336, -400
+    if name == "BAHNHOFSVIERTEL":
+        cx, cz = 10, 425
+    if name == "VORSTADT":
+        cx, cz = 230, 196
+    if name == "KULTURMEILE":
+        cx, cz = -150, -392
+    text(cx, cz, name, 15, col, "middle", "800", 'letter-spacing="1.5"')
+    text(cx, cz + 14, sub, 9.5, "#e8e2ff", "middle", "400")
+# Straßennamen entlang
+w(f'<text transform="translate({bw_x(-262):.1f} -262) rotate({ang:.1f})" dy="-14" font-size="14" fill="#ff2fd0" font-weight="800" letter-spacing="4" text-anchor="middle" paint-order="stroke" stroke="#07040f" stroke-width="4">BROADWAY</text>')
+w('<text transform="translate(-14 -160) rotate(90)" font-size="11" fill="#2aff8a" font-weight="700" letter-spacing="3" text-anchor="middle" paint-order="stroke" stroke="#07040f" stroke-width="4">ZENTRALALLEE</text>')
+text(-300, -357, "KULTURMEILE (Boulevard)", 10, "#2aff8a", "middle", "700", 'letter-spacing="1"')
+text(-40, -432, "Uferstraße", 9, "#ffe14a", "start", "600")
+text(316, 470, "Gartenallee → Gartenstadt", 10, "#ffe14a", "start", "600")
+text(-80, 548, "Südstraße ↓", 10, "#ffe14a", "start", "600")
+text(-590, -28, "← Velahafen", 10, "#ffe14a", "start", "600")
+text(470, -478, "Passstraße ↗", 10, "#ffe14a", "start", "600")
+text(470, -10, "Industrie Ost →", 10, "#ffe14a", "start", "600")
+text(bw_x(-440) + 12, -590, "Nordbrücke ↑", 10, "#ff2fd0", "start", "700")
+text(40, 520, "Gleise", 9, "#6b6488", "start", "600")
+text(-520, 540, "AUSSERHALB: vorerst leer (Gelände, Regionsstraßen, Dörfer aus)", 11, "#6b6488", "start", "400")
+# Maßstab, Nordpfeil
+w('<line x1="-560" y1="-600" x2="-460" y2="-600" stroke="#e8e2ff" stroke-width="3"/>')
+text(-510, -608, "100 m", 11)
+w('<polygon points="-560,-560 -552,-535 -568,-535" fill="#e8e2ff"/>')
+text(-560, -566, "N", 12)
+# Legende
+LX = 600
+text(LX, -596, "NEONTAL-MITTE · STRASSENNETZ", 20, "#e8e2ff", "start", "800")
+text(LX, -575, "Vorlage 1 · 904 × 904 m · Norden oben · 1 Einheit = 1 m", 11.5, "#8a83a8", "start", "400")
+LEG = [
+    ("haupt", "Hauptachse: Broadway, 2×2 Spuren, Gehweg 8 m"),
+    ("boulevard", "Boulevard: 2×2 Spuren + Mittelallee (Bäume)"),
+    ("sammel", "Sammelstraße: 2 Spuren, breiter, Anschluss außen"),
+    ("raster", "Rasterstraße: 2 Spuren (wie heute)"),
+    ("wohn", "Wohnstraße: schmal, ohne Markierung, Kurven"),
+    ("gasse", "Gasse: Schritttempo / Fußgänger"),
+    ("fuss", "Parkweg: nur Fußgänger"),
+    ("bahn", "Gleise"),
+]
+for i, (cls, s) in enumerate(LEG):
+    y = -540 + i * 26
+    col, width, dash = CLS[cls]
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    w(f'<line x1="{LX}" y1="{y-4}" x2="{LX+34}" y2="{y-4}" stroke="{col}" stroke-width="{min(width*0.4, 6):.1f}"{d} stroke-linecap="round"/>')
+    text(LX + 46, y, s, 12, "#e8e2ff", "start", "400", 'stroke-width="0"')
+y = -320
+w(f'<ellipse cx="{LX+17}" cy="{y-4}" rx="17" ry="7" fill="#ff2fd0" fill-opacity="0.15" stroke="#ff2fd0" stroke-dasharray="3 3"/>')
+text(LX + 46, y, "Platz am Broadway (Querstraße endet oder kreuzt)", 12, "#e8e2ff", "start", "400", 'stroke-width="0"')
+w(f'<circle cx="{LX+17}" cy="{y+22}" r="9" fill="#0c0a12" stroke="#ffc070" stroke-width="1.5"/>')
+text(LX + 46, y + 26, "Wendehammer", 12, "#e8e2ff", "start", "400", 'stroke-width="0"')
+NOTES = [
+    ("Muster je Gebiet (statt überall Schachbrett):", True),
+    ("Türmeviertel  Raster 44 m, ein Superblock, Broadway quer", False),
+    ("Kulturmeile   lange Blöcke, Querstraßen nur alle 88 m", False),
+    ("Altstadt      gewachsene Gassen, Sternplatz in der Mitte", False),
+    ("Werkviertel   Großblöcke 88 m für Hallen", False),
+    ("Bahnhof       Fächer vom Bahnhofsplatz, Gleise nach Süden", False),
+    ("Vorstadt      Schleifen + Wendehämmer an einer Gartenallee", False),
+    ("Stadtpark     keine Autos, nur Wege um den See", False),
+    ("", False),
+    ("Broadway: Gerade x = −z/2 + 11. Kreuzt Rasterstraßen", True),
+    ("nie an einer bestehenden Kreuzung, also nur 4er-Kreuzungen.", False),
+    ("An vier Stellen werden aus den Zwickeln Plätze.", False),
+]
+for i, (s, bold) in enumerate(NOTES):
+    text(LX, -250 + i * 19, s, 12, "#e8e2ff" if bold else "#bbbbcc", "start", "700" if bold else "400", 'stroke-width="0" xml:space="preserve"')
+w("</svg>")
+with open(f"{ROOT}/docs/referenz/strassennetz_vorlage.svg", "w") as f:
+    f.write("\n".join(out))
+print("Straßen:", len(ROADS))
