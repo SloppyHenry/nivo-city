@@ -51,6 +51,34 @@ func test_box_faces_and_scales() -> void:
 	assert_almost_eq(t.basis.z.length(), TEST_SIZE.z, 0.0001, "Tiefe")
 
 
+## A1.1: Die GLB-Gehäuse sind als MultiMeshes da, je Ampel eine Instanz.
+func test_glb_housings_built() -> void:
+	var layout := _controller.layout
+	var vehicles := _lights.get_node("VehicleHousings") as MultiMeshInstance3D
+	var peds := _lights.get_node("PedHousings") as MultiMeshInstance3D
+	assert_true(vehicles != null and peds != null, "Gehäuse-Knoten da")
+	assert_eq(vehicles.multimesh.instance_count, layout.vehicle_count(), "Fahrzeuggehäuse")
+	assert_eq(peds.multimesh.instance_count, layout.ped_count(), "Fußgängergehäuse")
+	assert_true(vehicles.multimesh.mesh.get_surface_count() > 1, "GLB-Materialien je Oberfläche")
+
+
+## A1.1: Die Lampenposition der Fahrzeugampel k ist placement × GLB-Offset (±1 cm).
+func test_lamp_offsets_match_glb_parts() -> void:
+	var layout := _controller.layout
+	var k := _first_ns(layout)
+	assert_true(k >= 0, "NS-Ampel an Kreuzung 0")
+	var facing: Vector3 = -layout.vehicle_dirs[k]
+	var placement := TrafficLightAssets.glb_placement(layout.vehicle_positions[k], facing)
+	var offsets := TrafficLightAssets.lamp_offsets("vehicle")
+	assert_eq(offsets.size(), TrafficLights.LAMPS_PER_VEHICLE, "drei Fahrzeuglampen")
+	for j: int in offsets.size():
+		var expected: Vector3 = placement * offsets[j]
+		var got: Vector3 = _lights.lamp_position(k * TrafficLights.LAMPS_PER_VEHICLE + j)
+		assert_almost_eq(got.x, expected.x, 0.01, "Lampen-x aus GLB-Teil (±1 cm)")
+		assert_almost_eq(got.y, expected.y, 0.01, "Lampen-y aus GLB-Teil (±1 cm)")
+		assert_almost_eq(got.z, expected.z, 0.01, "Lampen-z aus GLB-Teil (±1 cm)")
+
+
 ## Das Lampen-MultiMesh des fertig gebauten Ampelknotens.
 func _lamp_mesh() -> MultiMesh:
 	var inst := _lights.get_node("Lamps") as MultiMeshInstance3D
