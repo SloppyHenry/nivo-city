@@ -27,6 +27,16 @@ static func json_extra(node: Node, key: StringName) -> Variant:
 	return parsed if parsed != null else null
 
 
+## Die LOD-Tabelle des GLB (B16): {"nah": …, "fern": …, "fern_ab_m": …,
+## "voxel_fern_m": …}; leer, wenn das GLB keine hat.
+static func lod(root: Node) -> Dictionary:
+	var raw: Variant = extras(root).get(&"lod_json", "")
+	if typeof(raw) != TYPE_STRING or (raw as String).is_empty():
+		return raw as Dictionary if raw is Dictionary else {}
+	var parsed: Variant = JSON.parse_string(raw as String)
+	return parsed as Dictionary if parsed is Dictionary else {}
+
+
 ## Blender-Koordinaten [x, y, z] nach Godot: Vector3(x, z, -y).
 static func to_godot(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[2]), -float(v[1]))

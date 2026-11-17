@@ -106,6 +106,9 @@ func test_renderer_builds_species_batches() -> void:
 	assert_true(trees.get_child_count() > 0, "Baum-Batches vorhanden")
 	var saw_street := false
 	for child: Node in trees.get_children():
+		if child.name.begins_with("TreeFar_"):
+			assert_true(child is FarBatchNode, "Fern-Batch ist ein FarBatchNode")
+			continue
 		assert_true(child.name.begins_with("Tree_"), "Batch heißt Tree_*")
 		if child.name == "Tree_strassenbaum":
 			saw_street = true
@@ -118,3 +121,32 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	return rng
+
+
+## Fern-Stufe (B16): mesh_far ist grober als das Nah-Mesh, fern_ab aus lod_json.
+func test_far_mesh_and_far_ab() -> void:
+	var near := TreeAssets.mesh("ahorn")
+	var far := TreeAssets.mesh_far("ahorn")
+	assert_true(far.get_surface_count() > 0, "Fern-Mesh vorhanden")
+	assert_true(
+		(
+			far.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+			< near.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+		),
+		"Fern-Mesh hat weniger Eckpunkte"
+	)
+	assert_eq(TreeAssets.fern_ab("ahorn"), 55.0, "fern_ab_m aus lod_json")
+
+
+## Der Renderer baut je Art neben dem Nah-Batch einen Fern-Batch (TreeFar_*).
+func test_renderer_builds_far_batches() -> void:
+	var net := _big()
+	var trees := TreeProps.new()
+	trees.build(net, SidewalkGraph.build(net), [], null, _rng(3))
+	var far := 0
+	for child: Node in trees.get_children():
+		if child.name.begins_with("TreeFar_"):
+			far += 1
+			assert_true(child is FarBatchNode, "Fern-Batch ist ein FarBatchNode")
+	assert_true(far > 0, "Mindestens ein Fern-Batch")
+	trees.queue_free()

@@ -77,3 +77,15 @@ func test_disable_shadows() -> void:
 	node.disable_shadows()
 	var inst: MultiMeshInstance3D = node.get_child(0)
 	assert_eq(inst.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Kein Schattenwurf")
+
+
+## end_override kappt das Sichtende unter den Tabellenwert (E1 T3.2/T3.3).
+func test_end_override_caps_end() -> void:
+	var node := _batch([Vector3(0.0, 0.0, 0.0)])
+	node.end_override = 30.0
+	var row: float = ViewRanges.end(
+		Settings.data.graphics.view_distance, QuarterBatchNode.ROLE_NEAR
+	)
+	assert_eq(node._end_for(QuarterBatchNode.ROLE_NEAR), minf(row, 30.0), "min(Tabelle, Override)")
+	node.end_override = 0.0
+	assert_eq(node._end_for(QuarterBatchNode.ROLE_NEAR), row, "0 = Tabellenwert")

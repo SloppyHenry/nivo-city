@@ -49,3 +49,15 @@ func test_find_part() -> void:
 	assert_true(rot.name.ends_with("licht_rot"), "Name endet auf Suffix")
 	assert_true(GlbMeta.find_part(inst, "gibts_nicht") == null, "fehlender Teil = null")
 	inst.free()
+
+
+## lod liest lod_json als Dictionary mit fern_ab_m (B16); leer ohne Extra.
+func test_lod_reads_fern_ab() -> void:
+	var inst: Node3D = load("res://assets/models/strasse/poller.glb").instantiate()
+	var lod := GlbMeta.lod(inst)
+	assert_true(lod.has("fern"), "Fern-Mesh-Name vorhanden")
+	assert_true(float(lod.get("fern_ab_m", 0.0)) > 0.0, "fern_ab_m gesetzt")
+	inst.free()
+	var leer: Node3D = Node3D.new()
+	assert_eq(GlbMeta.lod(leer), {}, "Ohne Extra leeres Dictionary")
+	leer.free()

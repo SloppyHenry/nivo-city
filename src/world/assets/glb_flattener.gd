@@ -32,6 +32,27 @@ static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := 
 	return mesh
 
 
+## Wie [method flatten], aber nur Teile, deren Name (oder der eines Vorfahren)
+## auf [suffix] endet – z. B. das grobe `_fern`-Mesh der Fern-Stufe (B16).
+static func flatten_suffix(root: Node3D, suffix: String, merge_plain := false) -> ArrayMesh:
+	var buckets := {}
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if not _has_suffix(mi, root, suffix):
+			continue
+		_merge_mesh(buckets, mi, _relative(mi, root), merge_plain)
+	var mesh := ArrayMesh.new()
+	for key: Variant in buckets.keys():
+		var bucket: Dictionary = buckets[key]
+		var arrays: Array = bucket["arrays"]
+		_trim_empty(arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if key is StringName and key == &"__plain__":
+			mesh.surface_set_material(mesh.get_surface_count() - 1, plain_material())
+		elif key is Material:
+			mesh.surface_set_material(mesh.get_surface_count() - 1, key as Material)
+	return mesh
+
+
 ## Wie [method flatten], aber biegsame Teile (Name endet auf _gras/_bluehen/
 ## _laub/_krone/_lichter, siehe PlantMaterial) bekommen pro Ursprungsmaterial
 ## ein Wind-ShaderMaterial – für Pflanzen-MultiMeshes (A2.2).
@@ -123,6 +144,16 @@ static func _skipped(mi: Node3D, root: Node, skip_parts: PackedStringArray) -> b
 		for suffix: String in skip_parts:
 			if node.name.ends_with(suffix):
 				return true
+		node = node.get_parent()
+	return false
+
+
+## Ob [mi] (oder ein Vorfahr bis [root]) auf [suffix] endet.
+static func _has_suffix(mi: Node3D, root: Node, suffix: String) -> bool:
+	var node: Node = mi
+	while node != null and node != root:
+		if node.name.ends_with(suffix):
+			return true
 		node = node.get_parent()
 	return false
 

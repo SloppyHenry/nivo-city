@@ -77,3 +77,14 @@ func _vertex_count(mesh: ArrayMesh) -> int:
 	for s: int in mesh.get_surface_count():
 		total += mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX].size()
 	return total
+
+
+## flatten_suffix nimmt nur Teile mit dem Suffix (hier das `_fern`-Mesh, B16):
+## weniger Eckpunkte als das volle Mesh, mehr als null.
+func test_flatten_suffix_takes_only_fern() -> void:
+	var inst: Node3D = load(POLLER).instantiate()
+	var full := GlbFlattener.flatten(inst, PackedStringArray())
+	var fern := GlbFlattener.flatten_suffix(inst, "_fern")
+	assert_true(_vertex_count(fern) > 0, "Fern-Mesh hat Eckpunkte")
+	assert_true(_vertex_count(fern) < _vertex_count(full), "Fern-Mesh ist grober als nah")
+	inst.free()

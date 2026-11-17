@@ -27,18 +27,37 @@ func build(
 		var rot := Basis.from_euler(Vector3(0.0, spec.yaw, 0.0))
 		(by_species[spec.species] as Array[Transform3D]).append(Transform3D(rot, spec.position))
 	for species: String in by_species:
-		add_child(
-			PropInstancer.quarter_transforms(
-				"Tree_%s" % species,
-				TreeAssets.mesh(species),
-				by_species[species],
-				PropInstancer.EMPTY_COLORS,
-				PropInstancer.EMPTY_CUSTOMS,
-				network.config.block_spacing,
-				_role_for(species)
-			)
+		var batch := PropInstancer.quarter_transforms(
+			"Tree_%s" % species,
+			TreeAssets.mesh(species),
+			by_species[species],
+			PropInstancer.EMPTY_COLORS,
+			PropInstancer.EMPTY_CUSTOMS,
+			network.config.block_spacing,
+			_role_for(species)
 		)
+		var far_ab: float = TreeAssets.fern_ab(species)
+		if far_ab > 0.0:
+			batch.end_override = far_ab
+		add_child(batch)
+		_add_far(species, by_species[species], far_ab, network.config.block_spacing)
 	_add_lit_sources(specs, budget)
+
+
+## Fern-Stufe (B16): grobes `_fern`-Mesh ab [far_ab] bis Mittel.
+func _add_far(
+	species: String, transforms: Array[Transform3D], far_ab: float, spacing: float
+) -> void:
+	if far_ab <= 0.0:
+		return
+	var far_mesh := TreeAssets.mesh_far(species)
+	if far_mesh.get_surface_count() == 0:
+		return
+	var far := PropInstancer.far_transforms(
+		"TreeFar_%s" % species, far_mesh, transforms, spacing, far_ab, QuarterBatchNode.ROLE_MID
+	)
+	far.disable_shadows()
+	add_child(far)
 
 
 ## Sichtstufe je Art: alle Stadtbäume bis Mittel.

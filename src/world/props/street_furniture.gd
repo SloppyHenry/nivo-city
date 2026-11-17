@@ -10,9 +10,17 @@ const GLB_DIR := "res://assets/models/strasse/"
 ## Zusatz-Yaw für GLB-Möbel: Schauseite lokal -Z (Blender +Y), zeigen zur
 ## Straße — darum eine 180°-Drehung je Renderer (A1.3).
 const GLB_YAW := PI
+## Suffix des groben Fern-Meshes (B16); im Nah-Mesh ausgeblendet.
+const FERN_SUFFIX := "_fern"
+## Vorgabe für fern_ab_m ohne lod_json (0 = keine Fern-Stufe).
+const DEFAULT_FERN_AB: float = 0.0
 
 ## Flach gezeichnete GLB-Meshes je Möbeltyp.
 static var _meshes: Dictionary = {}
+## Grobe Fern-Meshes je Möbeltyp (B16).
+static var _meshes_far: Dictionary = {}
+## Fern-Entfernung je Möbeltyp aus lod_json.
+static var _fern_ab: Dictionary = {}
 static var _loaded := false
 
 
@@ -47,8 +55,26 @@ func build(
 			network.config.block_spacing,
 			QuarterBatchNode.ROLE_MID
 		)
+		var far_ab: float = fern_ab(prop)
+		if far_ab > 0.0:
+			batch.end_override = far_ab
 		batch.disable_shadows()
 		add_child(batch)
+		_add_far(prop, transforms, far_ab, network.config.block_spacing)
+
+
+## Fern-Stufe (B16): grobes `_fern`-Mesh ab [far_ab] bis Mittel.
+func _add_far(prop: String, transforms: Array[Transform3D], far_ab: float, spacing: float) -> void:
+	if far_ab <= 0.0:
+		return
+	var far_mesh := _mesh_far(prop)
+	if far_mesh.get_surface_count() == 0:
+		return
+	var far := PropInstancer.far_transforms(
+		"FurnFar_%s" % prop, far_mesh, transforms, spacing, far_ab, QuarterBatchNode.ROLE_MID
+	)
+	far.disable_shadows()
+	add_child(far)
 
 
 ## Platzierung eines GLB-Möbels: die Schauseite (lokal -Z) zeigt auf [facing].
@@ -63,14 +89,29 @@ static func _mesh(prop: String) -> ArrayMesh:
 	return _meshes.get(prop, ArrayMesh.new())
 
 
-## Alle GLB-Meshes einmalig flach zeichnen.
+## Das grobe Fern-Mesh des Möbels [prop] (B16); leer ohne `_fern`-Teil.
+static func _mesh_far(prop: String) -> ArrayMesh:
+	_load()
+	return _meshes_far.get(prop, ArrayMesh.new())
+
+
+## Ab dieser Entfernung gilt die Fern-Stufe (lod_json.fern_ab_m, B16).
+static func fern_ab(prop: String) -> float:
+	_load()
+	return float(_fern_ab.get(prop, DEFAULT_FERN_AB))
+
+
+## Alle GLB-Meshes einmalig flach zeichnen (nah ohne _fern, fern grob).
 static func _load() -> void:
 	if _loaded:
 		return
 	_loaded = true
 	for glb: String in _glb_names():
 		var inst: Node3D = load(GLB_DIR + glb + ".glb").instantiate()
-		_meshes[glb] = GlbFlattener.flatten(inst, PackedStringArray(), true)
+		var fern := PackedStringArray([FERN_SUFFIX])
+		_meshes[glb] = GlbFlattener.flatten(inst, fern, true)
+		_meshes_far[glb] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX, true)
+		_fern_ab[glb] = float(GlbMeta.lod(inst).get("fern_ab_m", DEFAULT_FERN_AB))
 		inst.free()
 
 

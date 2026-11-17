@@ -73,6 +73,9 @@ func test_renderer_roles() -> void:
 	plants.build(net, _rng(3))
 	assert_true(plants.get_child_count() > 0, "Pflanzen-Batches vorhanden")
 	for child: Node in plants.get_children():
+		if child.name.begins_with("PlantFar_"):
+			assert_true(child is FarBatchNode, "Fern-Batch ist ein FarBatchNode")
+			continue
 		assert_true(child.name.begins_with("Plant_"), "Batch heißt Plant_*")
 		assert_eq(
 			(child as QuarterBatchNode)._role,

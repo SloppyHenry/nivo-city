@@ -26,6 +26,11 @@ const ROLE_GLOW: int = 2
 
 ## Rolle dieses Batches nach der Tabellen-Spalte.
 var _role: int = ROLE_MID
+## Sichtende-Override (0 = Tabellenwert der Rolle); kapppt z. B. Kleinkram
+## auf 30 m oder den Nah-Baum auf seine fern_ab_m (E1 T3.2/T3.3).
+var end_override: float = 0.0
+## Blendstrecke am Sichtende in Metern.
+var fade_margin: float = FADE_MARGIN
 ## Zeit seit der letzten Neuberechnung der Sichtenden.
 var _time: float = 0.0
 ## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
@@ -102,15 +107,24 @@ static func _quarter_mesh(
 	inst.name = "Quarter%d_%d" % [key.x, key.y]
 	inst.multimesh = mm
 	inst.material_override = material
-	inst.visibility_range_end = _end_for(role)
+	inst.visibility_range_end = end_for(role, 0.0)
 	inst.visibility_range_end_margin = FADE_MARGIN
 	inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return inst
 
 
-## Das Sichtende der eingestellten Sichtstufe zu [role]: Spalte der Tabelle.
-static func _end_for(role: int) -> float:
-	return ViewRanges.end(Settings.data.graphics.view_distance, role)
+## Das Sichtende der eingestellten Sichtstufe zu [role], gekappt auf
+## [end_override] (> 0); statisch für den Bau, instanziiert mit Membern.
+static func end_for(role: int, end_override: float) -> float:
+	var end := ViewRanges.end(Settings.data.graphics.view_distance, role)
+	if end_override > 0.0:
+		end = minf(end, end_override)
+	return end
+
+
+## Das Sichtende dieses Batches.
+func _end_for(role: int) -> float:
+	return end_for(role, end_override)
 
 
 ## Wirft den ganzen Batch keinen Schatten; für additive Bodenflecke.
@@ -128,7 +142,9 @@ func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	var end: float = _end_for(_role)
 	for child: Node in get_children():
-		(child as GeometryInstance3D).visibility_range_end = end
+		var gi := child as GeometryInstance3D
+		gi.visibility_range_end = end
+		gi.visibility_range_end_margin = fade_margin
 	_record_build(Time.get_ticks_usec() - t0)
 
 

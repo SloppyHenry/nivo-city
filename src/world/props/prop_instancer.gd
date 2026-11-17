@@ -110,6 +110,19 @@ static func quarter_transforms(
 	return QuarterBatchNode.build(node_name, mesh, transforms, colors, customs, null, spacing, role)
 
 
+## Fern-Batch (B16): grobe Viertel mit dem `_fern`-Mesh, sichtbar ab [begin_m].
+static func far_transforms(
+	node_name: String,
+	mesh: Mesh,
+	transforms: Array[Transform3D],
+	spacing: float,
+	begin_m: float,
+	role: int,
+	end_override: float = 0.0
+) -> FarBatchNode:
+	return FarBatchNode.build(node_name, mesh, transforms, spacing, begin_m, role, end_override)
+
+
 ## Eine Instanz je fertigen Transform (Drehung und Größe inklusive).
 static func transforms(
 	node_name: String,

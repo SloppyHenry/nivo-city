@@ -51,17 +51,35 @@ const PROPS: Dictionary = {
 }
 ## Vorgabe für modul_laenge_m.
 const DEFAULT_MODULE: float = 2.0
+## Vorgabe für fern_ab_m ohne lod_json (0 = keine Fern-Stufe).
+const DEFAULT_FERN_AB: float = 0.0
+## Suffix des groben Fern-Meshes (B16); im Nah-Mesh ausgeblendet.
+const FERN_SUFFIX := "_fern"
 
 static var _meshes: Dictionary = {}
+static var _meshes_far: Dictionary = {}
+static var _fern_ab: Dictionary = {}
 static var _ground: Dictionary = {}
 static var _extras: Dictionary = {}
 static var _loaded := false
 
 
-## Das wind-bewusste Mesh des Pflanentyps [prop].
+## Das wind-bewusste Mesh des Pflanventyps [prop].
 static func mesh(prop: String) -> ArrayMesh:
 	_load()
 	return _meshes.get(prop, ArrayMesh.new())
+
+
+## Das grobe Fern-Mesh des Typs (B16); leer ohne `_fern`-Teil.
+static func mesh_far(prop: String) -> ArrayMesh:
+	_load()
+	return _meshes_far.get(prop, ArrayMesh.new())
+
+
+## Ab dieser Entfernung gilt die Fern-Stufe (lod_json.fern_ab_m, B16).
+static func fern_ab(prop: String) -> float:
+	_load()
+	return float(_fern_ab.get(prop, DEFAULT_FERN_AB))
 
 
 ## Nur-Boden-Mesh (ohne _gras/_lichter-Blätter) für die Platten (A2.4: volle
@@ -108,11 +126,15 @@ static func _load() -> void:
 		_cache(prop, PROPS[prop])
 
 
-## Einen Typ cachen: Mesh flach mit Wind-Shader, Boden-Mesh, extras merken.
+## Einen Typ cachen: Nah-Mesh ohne _fern, Fern-Mesh, fern_ab, Boden-Mesh, extras.
 static func _cache(prop: String, group: String) -> void:
 	var inst: Node3D = load(DIRS[group] + prop + ".glb").instantiate()
-	_meshes[prop] = GlbFlattener.flatten_plant(inst, PackedStringArray())
+	var fern := PackedStringArray([FERN_SUFFIX])
+	_meshes[prop] = GlbFlattener.flatten_plant(inst, fern)
+	_meshes_far[prop] = GlbFlattener.flatten_suffix(inst, FERN_SUFFIX, true)
+	var lod := GlbMeta.lod(inst)
+	_fern_ab[prop] = float(lod.get("fern_ab_m", DEFAULT_FERN_AB))
 	if is_plate(prop):
-		_ground[prop] = GlbFlattener.flatten_plant(inst, _ground_skip())
+		_ground[prop] = GlbFlattener.flatten_plant(inst, _ground_skip() + fern)
 	_extras[prop] = GlbMeta.extras(inst)
 	inst.free()
