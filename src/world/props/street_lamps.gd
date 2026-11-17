@@ -36,6 +36,8 @@ const EMPTY_COLORS: Array[Color] = []
 
 ## Das Lichtbudget der Laternen; die Zonen-Requisite melden ihre eigenen Quellen.
 var budget: LightBudget = null
+## Das Laternen-Layout des letzten Aufbaus (A1.3: Abstand der Möbel zu Laternen).
+var layout: LampLayout = null
 ## Der Blockabstand der Karte für die Viertelrechtecke.
 var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 
@@ -47,6 +49,7 @@ func build(network: RoadNetwork) -> void:
 	for child: Node in get_children():
 		child.queue_free()
 	var layout: LampLayout = LampLayout.build(network)
+	self.layout = layout
 	add_child(_build_poles(layout))
 	add_child(_build_heads(layout))
 	add_child(_build_ground(layout))

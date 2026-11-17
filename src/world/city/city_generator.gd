@@ -61,6 +61,7 @@ func generate() -> void:
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng), config.block_spacing)
 	_build_zones(lamps.budget)
 	_build_traffic(network)
+	_build_furniture(network, lamps)
 	_build_citizens(network)
 	_build_vehicles(network)
 	city_built.emit(network)
@@ -78,6 +79,14 @@ func _build_traffic(network: RoadNetwork) -> void:
 	lights.name = "TrafficLights"
 	add_child(lights)
 	lights.build(controller)
+
+
+## Straßenmöbel entlang der Gehwege (A1.3): Bauplan + GLB-Batches.
+func _build_furniture(net: RoadNetwork, lamps: StreetLamps) -> void:
+	var furniture := StreetFurniture.new()
+	furniture.name = "StreetFurniture"
+	add_child(furniture)
+	furniture.build(net, SidewalkGraph.build(net), lamps.layout, traffic.layout, _rng)
 
 
 ## Bürger:innen auf den Gehwegen; die Zahl folgt der Bevölkerungsdichte.

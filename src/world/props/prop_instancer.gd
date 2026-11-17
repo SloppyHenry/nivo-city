@@ -96,6 +96,20 @@ static func _scales(boxes: Array[AABB]) -> Array[Vector3]:
 	return scales
 
 
+## Viertel-Batch aus fertigen Transforms: ein MultiMesh je Viertelrechteck,
+## ohne Material-Override (GLB-Meshes behalten ihre Oberflächenmaterialien).
+static func quarter_transforms(
+	node_name: String,
+	mesh: Mesh,
+	transforms: Array[Transform3D],
+	colors: Array[Color],
+	customs: Array[Color],
+	spacing: float,
+	role: int
+) -> QuarterBatchNode:
+	return QuarterBatchNode.build(node_name, mesh, transforms, colors, customs, null, spacing, role)
+
+
 ## Eine Instanz je fertigen Transform (Drehung und Größe inklusive).
 static func transforms(
 	node_name: String,
