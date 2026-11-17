@@ -50,6 +50,22 @@ func test_anschluss_from_extras() -> void:
 	assert_almost_eq(PlantAssets.module_length("hecke_gerade"), 2.0, EPS, "Modul 2 m")
 
 
+## Kleine Pflanzen-Batches werfen keinen Schatten (T3.1); Baumbatches schon.
+func test_plant_batches_cast_no_shadow() -> void:
+	var net := _big()
+	var plants := PlantProps.new()
+	plants.build(net, _rng(3))
+	assert_true(plants.get_child_count() > 0, "Pflanzen-Batches vorhanden")
+	for child: Node in plants.get_children():
+		for quarter: Node in child.get_children():
+			assert_eq(
+				(quarter as GeometryInstance3D).cast_shadow,
+				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"Pflanzen-Batch ohne Schatten"
+			)
+	plants.queue_free()
+
+
 ## Der Renderer baut je Typ einen Viertel-Batch; Büschel in Stufe Nah.
 func test_renderer_roles() -> void:
 	var net := _big()

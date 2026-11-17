@@ -20,17 +20,17 @@ func build(network: RoadNetwork, rng: RandomNumberGenerator) -> void:
 		)
 		(by_prop[spec.prop] as Array[Transform3D]).append(Transform3D(rot, spec.position))
 	for prop: String in by_prop:
-		add_child(
-			PropInstancer.quarter_transforms(
-				"Plant_%s" % prop,
-				_mesh_for(prop),
-				by_prop[prop],
-				PropInstancer.EMPTY_COLORS,
-				PropInstancer.EMPTY_CUSTOMS,
-				network.config.block_spacing,
-				_near_role(prop)
-			)
+		var batch := PropInstancer.quarter_transforms(
+			"Plant_%s" % prop,
+			_mesh_for(prop),
+			by_prop[prop],
+			PropInstancer.EMPTY_COLORS,
+			PropInstancer.EMPTY_CUSTOMS,
+			network.config.block_spacing,
+			_near_role(prop)
 		)
+		batch.disable_shadows()
+		add_child(batch)
 
 
 ## Mesh je Typ: Platten nur als Boden (A2.4), der Rest wind-bewusst voll.

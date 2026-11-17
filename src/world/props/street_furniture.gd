@@ -38,17 +38,17 @@ func build(
 		(by_prop[spec.prop] as Array[Transform3D]).append(_placement(spec.position, spec.facing))
 	for prop: String in by_prop:
 		var transforms: Array[Transform3D] = by_prop[prop]
-		add_child(
-			PropInstancer.quarter_transforms(
-				"Furn_%s" % prop,
-				_mesh(prop),
-				transforms,
-				PropInstancer.EMPTY_COLORS,
-				PropInstancer.EMPTY_CUSTOMS,
-				network.config.block_spacing,
-				QuarterBatchNode.ROLE_MID
-			)
+		var batch := PropInstancer.quarter_transforms(
+			"Furn_%s" % prop,
+			_mesh(prop),
+			transforms,
+			PropInstancer.EMPTY_COLORS,
+			PropInstancer.EMPTY_CUSTOMS,
+			network.config.block_spacing,
+			QuarterBatchNode.ROLE_MID
 		)
+		batch.disable_shadows()
+		add_child(batch)
 
 
 ## Platzierung eines GLB-Möbels: die Schauseite (lokal -Z) zeigt auf [facing].

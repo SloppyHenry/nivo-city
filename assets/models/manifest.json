@@ -3,391 +3,391 @@
     "baeume/ahorn.glb": {
       "file": "ahorn.glb",
       "group": "baeume",
-      "sha256": "88bed83043e35fe5fbe226b4a75d27bf900fb1e817db94f7de7df53c7a5775b0",
+      "sha256": "62d8da1a2dddce544a9d8be81a5af7fbf45d881c4f5ccc5e8aabc8de61680e10",
       "source_package": "neonpixel-baeume"
     },
     "baeume/birke.glb": {
       "file": "birke.glb",
       "group": "baeume",
-      "sha256": "d54b4ee665111d5959babe70ed04c9a30d41da78da232ca77f8601dbd70e2f4b",
+      "sha256": "0b4834b804027e2c6dc19b45f59035450fa5893497fe9d128efce6a64f08e814",
       "source_package": "neonpixel-baeume"
     },
     "baeume/fichte.glb": {
       "file": "fichte.glb",
       "group": "baeume",
-      "sha256": "040ce7f7cf360f313b06b5d0d960a4c8971b31b429a8431f134121d56bd0cfb2",
+      "sha256": "97e466277b1619ed1e02bd89981b092edd11b43e11257fee0913e92bbd555c13",
       "source_package": "neonpixel-baeume"
     },
     "baeume/ginkgo.glb": {
       "file": "ginkgo.glb",
       "group": "baeume",
-      "sha256": "994b966e5e148c0d3dfc7b028fc044c46a4504de91a79f177dba50c500323c2d",
+      "sha256": "a72f076714bda3297b092ab2ad50e0b21c08448ec180c8f54b4520f0ec4c89b2",
       "source_package": "neonpixel-baeume"
     },
     "baeume/kiefer.glb": {
       "file": "kiefer.glb",
       "group": "baeume",
-      "sha256": "73a09e9aee7007e6da736ff4e0f306d209376a381ef28b424622b42c226bc661",
+      "sha256": "1c806c44d79687efc7939feea5603b60f271544b5ac9870a75dfdd1c33363c5c",
       "source_package": "neonpixel-baeume"
     },
     "baeume/kirsche.glb": {
       "file": "kirsche.glb",
       "group": "baeume",
-      "sha256": "0bc4fdcda91363d81fd9920d337983ae78b509eec624259e88d9529e5fbe3a91",
+      "sha256": "9238de484460eb878ca7f0f651e91dd98ed95335c94c6503ceec12affbea5d52",
       "source_package": "neonpixel-baeume"
     },
     "baeume/linde.glb": {
       "file": "linde.glb",
       "group": "baeume",
-      "sha256": "b18977b690aef732f01542698b9cdf1f86d21e3036c6269d9c6cb79bd56c2524",
+      "sha256": "565134a3ab882e3d94fe0eae998db591426b1c508325ff0e7469b43885067916",
       "source_package": "neonpixel-baeume"
     },
     "baeume/neonbaum.glb": {
       "file": "neonbaum.glb",
       "group": "baeume",
-      "sha256": "0314ca70fe074e134cf411694a968c98d9aa1a7271a90efaf9ef17bed8ec70e0",
+      "sha256": "308c357cd6e73c76e15dfe4f8ffb003bb02d27c8ebc9868a58c5603e819037d7",
       "source_package": "neonpixel-baeume"
     },
     "baeume/platane.glb": {
       "file": "platane.glb",
       "group": "baeume",
-      "sha256": "3955a0ead0c356fc71e8388cf1565dd1fc664153458fe8fbfa336f0d65cdd525",
+      "sha256": "8bf3171bdf3508ec16dffc7ea7afb6d690dc7af1e9c3f8d6f8df6c200e3a0e44",
       "source_package": "neonpixel-baeume"
     },
     "baeume/strassenbaum.glb": {
       "file": "strassenbaum.glb",
       "group": "baeume",
-      "sha256": "821ca8c1bdf4bffec23f3a8d0b0c53fc8856b9a8f67b77b69a6ceef5c62454b5",
+      "sha256": "cafcd5ba6bb391ef2daa68265e92f6afbc31afb29b0d4400835fe4b12d697a57",
       "source_package": "neonpixel-baeume"
     },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
       "group": "blumen",
-      "sha256": "16f6265098c1ff07db63505b9e417aba7aa8de1189e32bef938a88741e39074e",
+      "sha256": "e563806cef43c5feb3beaf413a904e8c7ab1da3afbb268e108882a939ef02e4e",
       "source_package": "neonpixel-blumen"
     },
     "blumen/beet_lang.glb": {
       "file": "beet_lang.glb",
       "group": "blumen",
-      "sha256": "f8f80001527df9e70ea54cee57a9a3f54ef12f89120664e68b403bc28f693fbd",
+      "sha256": "e2b009d6ac7e2a4f8e96aec4ee419b933ac06c3ee044ee85f5711fd7ca5937ff",
       "source_package": "neonpixel-blumen"
     },
     "blumen/beet_neon.glb": {
       "file": "beet_neon.glb",
       "group": "blumen",
-      "sha256": "36f8713d49a7a92f1fd39d0786cf2e0498fa7a5e1574028245a8107f7e1710d3",
+      "sha256": "a0bb56e462038695519837a74f7b1a6aa60ea6f5de238c92e8c25477cdf3b269",
       "source_package": "neonpixel-blumen"
     },
     "blumen/beet_rund.glb": {
       "file": "beet_rund.glb",
       "group": "blumen",
-      "sha256": "0996ac754d6439283a8b8b3afee308a22e319882a89e692db5af818812178f9c",
+      "sha256": "db879a5b97ed11998c1da595f4e729a27a72f98f8589291e488704529fd319a7",
       "source_package": "neonpixel-blumen"
     },
     "blumen/lavendel.glb": {
       "file": "lavendel.glb",
       "group": "blumen",
-      "sha256": "aa88597851b63e50bc3a17487b02c75b841517f941eb74c957c7557ff3fbdc1a",
+      "sha256": "74ea00b46cf7b36e9fb97a61d73cce41e1fa57189286e845f8febc71ed80f017",
       "source_package": "neonpixel-blumen"
     },
     "blumen/leuchtpilze.glb": {
       "file": "leuchtpilze.glb",
       "group": "blumen",
-      "sha256": "670391387119c88264f09af1b5d171b74c308f7a1570746fec525a4913c4e2b7",
+      "sha256": "757774c5f74a19d7c0cc85d05845525d74031794af4f09ea78633cdc5e0fd0ac",
       "source_package": "neonpixel-blumen"
     },
     "blumen/margeriten.glb": {
       "file": "margeriten.glb",
       "group": "blumen",
-      "sha256": "e7685e31ba40c31478da0688dacc9658851e9667e6efd1449cde4d5d7bcf0778",
+      "sha256": "1229fc36c955a17de783ed9607da2b68fd59b0124e3fd2394d2fd7c7e9f264b6",
       "source_package": "neonpixel-blumen"
     },
     "blumen/nachtbluete.glb": {
       "file": "nachtbluete.glb",
       "group": "blumen",
-      "sha256": "37c76d825862823c90a6c6a7a2706f5f772a2c4e388472497126357620b9bfec",
+      "sha256": "72509305f0226ca7636450fa443d51cc4ccdb89ce19dba60c3a28887aec1ada9",
       "source_package": "neonpixel-blumen"
     },
     "blumen/neon_lilie.glb": {
       "file": "neon_lilie.glb",
       "group": "blumen",
-      "sha256": "2e5c092d1582fe559a2d291fd42575d10998366bbf0f2fc4767ee0cea65da8f4",
+      "sha256": "8f12c9f27cb241d11e4b36b8ec4b005ba9938ef5d38786d9f302bef561998792",
       "source_package": "neonpixel-blumen"
     },
     "blumen/pflanzkuebel.glb": {
       "file": "pflanzkuebel.glb",
       "group": "blumen",
-      "sha256": "30cf334a5eead092befeb59a27387b92c9b528ef2403490d17e0d915a2e49544",
+      "sha256": "87f96dd45052a80263395d4197b5e43337ba6fabf96509516efc262591081a20",
       "source_package": "neonpixel-blumen"
     },
     "blumen/rosen.glb": {
       "file": "rosen.glb",
       "group": "blumen",
-      "sha256": "9a6c84b8b75c71b98ce1300cb918c16e6bcc6aa627521b7e19c53010ae59cf98",
+      "sha256": "520607cb90c1d4b4473141bfa16843ffb72c06f4c5ccd762212395e7170445d0",
       "source_package": "neonpixel-blumen"
     },
     "blumen/tulpen.glb": {
       "file": "tulpen.glb",
       "group": "blumen",
-      "sha256": "bc884a31d11a942d149fe80f0673640d7aed8edbb01af7fabb131c8154fc6d37",
+      "sha256": "55fdd9de3d17e538518bc85112362b838f04ac4e84a9a147fbf97a4e129a3af8",
       "source_package": "neonpixel-blumen"
     },
     "buesche/bambus.glb": {
       "file": "bambus.glb",
       "group": "buesche",
-      "sha256": "b9ee72600ed257566ec6e6939d6b77c3baf1fcb0af948f4e3dc989c7c3c6ff16",
+      "sha256": "3b3c92af3796e0176164a5dbe9928e39113af94044db386fd910d71f71c13406",
       "source_package": "neonpixel-buesche"
     },
     "buesche/buchs_kegel.glb": {
       "file": "buchs_kegel.glb",
       "group": "buesche",
-      "sha256": "410d373903f8e37b14b6ec40b92628ed4b12240c013c2e98b255112fa34fd0f0",
+      "sha256": "3ee2dee58e0536cfb251fdef3ae3a65c6d26744da925d1013a4717fc017d4fa4",
       "source_package": "neonpixel-buesche"
     },
     "buesche/buchs_kugel.glb": {
       "file": "buchs_kugel.glb",
       "group": "buesche",
-      "sha256": "310d30f40438f6ec7cecce4f848d2b64630e88625318b11713f1efb3288b447e",
+      "sha256": "655b984af54df59762d8e7d4dc1653f4ac81a162804b0e87c7f1dadfd62a9ef6",
       "source_package": "neonpixel-buesche"
     },
     "buesche/farn.glb": {
       "file": "farn.glb",
       "group": "buesche",
-      "sha256": "217b6775b56182bd51eff3e2965efc90bfba2298a631ca62890cbb851c8eb4e2",
+      "sha256": "f1758a9433656c307d628634cb2c30cc4933cc6d4a868f3df7eb30644660e087",
       "source_package": "neonpixel-buesche"
     },
     "buesche/flieder.glb": {
       "file": "flieder.glb",
       "group": "buesche",
-      "sha256": "f5ea4b58d947941777c9bcf8a2d4b097a50cac0c4c95eaf950815a6c0d2ae139",
+      "sha256": "48671645bad3b085d60d58081a6b28c9e3de088f8d69836b4b7b2bc75bc7f251",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hecke_durchgang.glb": {
       "file": "hecke_durchgang.glb",
       "group": "buesche",
-      "sha256": "9eebf5e1d1147568d9a4c0920de02f176374482257ee46b47ed930d5be4c9cb1",
+      "sha256": "6457340932d822b64423fab729969596997fd099ed44e73be7ee38e056f8465d",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hecke_ecke.glb": {
       "file": "hecke_ecke.glb",
       "group": "buesche",
-      "sha256": "d5ba3704a9e3d0d1cd7bf8be086f2b60e7941b259316f0e3b5c5d33366b41a4f",
+      "sha256": "aef25f04bfe78fa63752e7051e467fb54303c1afce87e9a51b393b398d070726",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hecke_ende.glb": {
       "file": "hecke_ende.glb",
       "group": "buesche",
-      "sha256": "10c7303369298d24063eaf1e3e4f01ef459af9d110d41342128a2a771b6d0f65",
+      "sha256": "ea4f9abd96c067faea90f0855bd4cc31331c7199a0fdad78718d2ca0c4e78b60",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hecke_gerade.glb": {
       "file": "hecke_gerade.glb",
       "group": "buesche",
-      "sha256": "b9228e796f8f00ef1396c241ddd7180b2cc93323d2f8a799587a3ee4712248d7",
+      "sha256": "d154218bb9ca2be84ca530f622dd1d27586f19f27f46ecb1ffe7e685301c5520",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hecke_neon.glb": {
       "file": "hecke_neon.glb",
       "group": "buesche",
-      "sha256": "16919c5f6f7f847643345cf6b21eb25a1565fd1e33ae68bb1954860a4beeda8c",
+      "sha256": "6161784d91f956599b02bdd96ab191cfe4c4a17b45f180d016042c5ec168976b",
       "source_package": "neonpixel-buesche"
     },
     "buesche/hortensie.glb": {
       "file": "hortensie.glb",
       "group": "buesche",
-      "sha256": "6e3eb91e1060b0040ee31f1c5eace3811c88b56c087f9724062803cc29e91ff0",
+      "sha256": "84f4cc885af8cf4786396c95ceb5c2f022d696a08376e24283890aa0501b07e2",
       "source_package": "neonpixel-buesche"
     },
     "buesche/kugelbusch.glb": {
       "file": "kugelbusch.glb",
       "group": "buesche",
-      "sha256": "9f82a9e4e82e048af0b9943a31f401a2a44a13a1077a1f9730d809aa37b5e892",
+      "sha256": "1791684fa99aa05bc565262c6702813b03fa58e3db514ce4875888a404ab44a5",
       "source_package": "neonpixel-buesche"
     },
     "buesche/leuchtbusch.glb": {
       "file": "leuchtbusch.glb",
       "group": "buesche",
-      "sha256": "9539127e0ea65ccd983abcfd3e6624301c7fc4cdf7bbbbc1989b10336b46afde",
+      "sha256": "2e4dcb15ab6ff7c6eb46ddce2e3ac55dc37b7a7372eb49f8c5735e80a6a567ae",
       "source_package": "neonpixel-buesche"
     },
     "buesche/rhododendron.glb": {
       "file": "rhododendron.glb",
       "group": "buesche",
-      "sha256": "d7aca5048751b8a5a5ba822324e99f591b46be8ee0d550b8be7c540c7b729f0b",
+      "sha256": "e0a0eab2ec9a829619ae5c1e2bedcd1af45fd9b503508053b195f74fd0007c25",
       "source_package": "neonpixel-buesche"
     },
     "gras/grasbuechel_kurz.glb": {
       "file": "grasbuechel_kurz.glb",
       "group": "gras",
-      "sha256": "3e64420e6717d2c234341114e25af51ceaf0aeef3e1be3266ef0c7b7a5e63bff",
+      "sha256": "e302b15176f3928efb993f9c1728d86711f5f456b348a786603116c12ee430a5",
       "source_package": "neonpixel-gras"
     },
     "gras/grasbuechel_lang.glb": {
       "file": "grasbuechel_lang.glb",
       "group": "gras",
-      "sha256": "bca13e985b82cd0867e40e7559a664cd1e46f4c8cdd636dc239fd013a06e87d2",
+      "sha256": "5694c58ce8026ae8057e6488688c463e552f31bb01a87e000292b53aa7a10e88",
       "source_package": "neonpixel-gras"
     },
     "gras/grasbuechel_neon.glb": {
       "file": "grasbuechel_neon.glb",
       "group": "gras",
-      "sha256": "77b55cbb28b29a8e79180b307e6c51b480e52b9154de33325beb28ac43427abe",
+      "sha256": "05412e4615bfdff171561ab0a24f3c636ac2efcdc9074f0eab5e68255bd4e62c",
       "source_package": "neonpixel-gras"
     },
     "gras/grasbuechel_wild.glb": {
       "file": "grasbuechel_wild.glb",
       "group": "gras",
-      "sha256": "30f60471ad1d379d549947a84b9d24e66f6e36f1c3357da7edd12008e62dc6a5",
+      "sha256": "a38aa81b97ee26347a11b0c785d3fb1ff67a176f2e7326f483dc6aad92e77903",
       "source_package": "neonpixel-gras"
     },
     "gras/klee.glb": {
       "file": "klee.glb",
       "group": "gras",
-      "sha256": "49e2a378b479f4f0f1a2868a59675ddab37957d8767a948e5ca2fb13b0ef0599",
+      "sha256": "87d3cfc55dc319d24a4ddf5e29176e6b1eea72a4efe3090edebb714e1007a3e0",
       "source_package": "neonpixel-gras"
     },
     "gras/moos_platte.glb": {
       "file": "moos_platte.glb",
       "group": "gras",
-      "sha256": "3616c45ea123f58fcbfcc4e2d43353040a81f15c52a89b9553cfe88781788c18",
+      "sha256": "1580c924614dd9187c1a5418449d3c32967436f3cb726993111f4872c182fecd",
       "source_package": "neonpixel-gras"
     },
     "gras/rasen_platte.glb": {
       "file": "rasen_platte.glb",
       "group": "gras",
-      "sha256": "5061ad44c34f1b00376d30028b5b16e78f45918bd3957882c052e0ad887e6f7b",
+      "sha256": "0b5dccaa5789a9f5bd522bedb9f46ac67fcae5263f488886118bfb9f35bedce4",
       "source_package": "neonpixel-gras"
     },
     "gras/rasen_wild_platte.glb": {
       "file": "rasen_wild_platte.glb",
       "group": "gras",
-      "sha256": "1a51eedab4bf3b3ceedad63cf7882da389b6007fcd12d74e6b97889950f30e9e",
+      "sha256": "23ac9136bfbb45e2822a44a7c8f62d09a36d8d78c0d4bc2fb64dd2a3a8434414",
       "source_package": "neonpixel-gras"
     },
     "gras/ziergras.glb": {
       "file": "ziergras.glb",
       "group": "gras",
-      "sha256": "54bbbe1ee14b1224d088494534dded33c63257a5c01b2f467454f5b0c360a5ac",
+      "sha256": "a28c772cd12c8555b15c56ec5bb4722c2b20f681f9e25cda962d045c3666ee04",
       "source_package": "neonpixel-gras"
     },
     "strasse/ampel.glb": {
       "file": "ampel.glb",
       "group": "strasse",
-      "sha256": "a22bbd5628cba65079a1eb0f9aae72ecfeea338426a40fd00246122c605088c8",
+      "sha256": "75b4ff25f012bcd4468cbee076be310523f0b6570ad104d1c3a1d63ab8dd6dee",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/bushaltestelle.glb": {
       "file": "bushaltestelle.glb",
       "group": "strasse",
-      "sha256": "8b78a44530740f9d330df23375a975f71d5c3ca5ccab07deef23d06fa7299672",
+      "sha256": "cedb090aa6e35d93ae2b58be871465a9eca61b075790958d86518db8797a9598",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/doppellaterne.glb": {
       "file": "doppellaterne.glb",
       "group": "strasse",
-      "sha256": "a702562e5a05336fac901f394f962072fe80d06220b4255b1c82929fe1c517de",
+      "sha256": "f8f18a226708b951f1dc3671e11ac79c13c74a43b537ec036c4f22f1622d7648",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/fahrradstaender.glb": {
       "file": "fahrradstaender.glb",
       "group": "strasse",
-      "sha256": "25f74b98053e71043a8a7cc56bfa48670789f600ef7fc2c354cd36e9dd53e4bc",
+      "sha256": "1eef7014a8f46f76fec9d8249c5b8d324bfbafd9286ca6f85b546937a484efbc",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/fussgaengerampel.glb": {
       "file": "fussgaengerampel.glb",
       "group": "strasse",
-      "sha256": "4b978385d18ed02d10529ee8985c7cabbd3204ad6db722ea1e3c977649f1e8ed",
+      "sha256": "fb591fb5a4b653cbec0787843c6a50b24e8f4c617e6c6c9b989838754cb8ffa6",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/hydrant.glb": {
       "file": "hydrant.glb",
       "group": "strasse",
-      "sha256": "6dad6b28e32b01cdfec55db9edcf0656849edb423d28d73a26c6a13d535f709e",
+      "sha256": "29a6a56bc8791f99aa5e14cbec4a6d5fbb0dd7b4008952f61b8b546db4b7778a",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/ladesaeule.glb": {
       "file": "ladesaeule.glb",
       "group": "strasse",
-      "sha256": "66a721460ec994759f37caa02ee5a7431d7967c6a45301f3b1c65822123744a7",
+      "sha256": "4990043daa26facd6a2be25d4d320ae1f50d4c032cf1090dcdee3fd72c539681",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/laterne_alt.glb": {
       "file": "laterne_alt.glb",
       "group": "strasse",
-      "sha256": "f8ebf9a02cb573d1008b8bf0d9973e2af0f2c8b7cdbf5219d4cae556126bcc4b",
+      "sha256": "1f7b30bca66663bb971ed27d3a64b0a79c16b1afcb4853fa00864f249d4c12ab",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/litfasssaeule.glb": {
       "file": "litfasssaeule.glb",
       "group": "strasse",
-      "sha256": "8d7cd2a847d695b842d810f0868d2121dd68b551f3f81490119eaa4f9780731a",
+      "sha256": "e050c5ba8d4c54cbbe658abba88dbb276a748c1039f141ceec166e07855a8b78",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/muelleimer.glb": {
       "file": "muelleimer.glb",
       "group": "strasse",
-      "sha256": "798917ebf2899a34324ef710b320708e1cabc929565ba157a2159faebe1c32e4",
+      "sha256": "667a8a4553b7c4ea13ccd11244ec4af7418f17e9c84fa01d6710474faa5cb2c2",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/parkautomat.glb": {
       "file": "parkautomat.glb",
       "group": "strasse",
-      "sha256": "252e0867d1b24517d28c51d029ed7cb728069aea2277ce7b5ead6ccf08977906",
+      "sha256": "7a09dac178c87b89ae7e9a79f0aba8bb4dbdb9d63501cab3173feb31f67c9e2f",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/parkbank.glb": {
       "file": "parkbank.glb",
       "group": "strasse",
-      "sha256": "59cb1d7cdd719f0db990add7da3562edee7902cb0514def0ef74dc91d0542b67",
+      "sha256": "a039a745c9a2c491cd091152735893ef5e1c185964f66cc4188f64d4ce1b355e",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/poller.glb": {
       "file": "poller.glb",
       "group": "strasse",
-      "sha256": "0c4a6152eb9c38b7e6a2d40926b5c41d5b13124c34c215a5a3dce31327444e1f",
+      "sha256": "021be127432485a529594811bb6b37e32c710e9e955cc6783620f69c4f642c4c",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/schild_parken.glb": {
       "file": "schild_parken.glb",
       "group": "strasse",
-      "sha256": "62b79c6e417a1e6da73a991dcb850053dab050d8ea3b43aae9e64c066ebffe32",
+      "sha256": "2f663ebf8e41472e74f2b33979f89c3f78d7e912555e79538fd3a694e119be8d",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/schild_stop.glb": {
       "file": "schild_stop.glb",
       "group": "strasse",
-      "sha256": "3e0f3a8ed7553797d801eeaffc30d6fba9f390a5c80a2c1954c0a692a9e08c44",
+      "sha256": "54314b8b544dcda02d58ab7e74bff4a171490cec19fcf572cfcdaf9cb62a3042",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/schild_tempo30.glb": {
       "file": "schild_tempo30.glb",
       "group": "strasse",
-      "sha256": "dbba094f1ed46ddd1bf50d4637bea6fc9a2645f20d29c84bab3f4170244733bf",
+      "sha256": "1f2ed250bec3b5ed72367b11b9a6a0f589dcba6ea22481e0aaac4fd23a9227b6",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/schild_vorfahrt.glb": {
       "file": "schild_vorfahrt.glb",
       "group": "strasse",
-      "sha256": "1292bf5351cf80313c0b8f8e52c3389f6c2148322350b119d93231d1be2a1fc2",
+      "sha256": "06446f5a9edef04e023a8a7bddcbc50566c25799095790893c3a0d7ca345b893",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/strassenlaterne.glb": {
       "file": "strassenlaterne.glb",
       "group": "strasse",
-      "sha256": "78a13b656897f89cbd62bacde185119fcd76b947482b33badc03ce3290e145b0",
+      "sha256": "eb56b52fc1d1fd6a2f90e9d24c200533b02953ddd373214763c85c940aad3cb4",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/strassenschild.glb": {
       "file": "strassenschild.glb",
       "group": "strasse",
-      "sha256": "d6c603842f69a3dcc609ba5f5b73a7aeaa080226e1a53233acaba74bc69ebd40",
+      "sha256": "7b604eedba98c5c130a5256b1390dbade718b097b461bcf0284094646ff472ce",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/telefonzelle.glb": {
       "file": "telefonzelle.glb",
       "group": "strasse",
-      "sha256": "308e64e108755ee498bb44f984bfda167db8fd84f447610679484cc17c01a2e0",
+      "sha256": "c50285e16f6404949764f2e6270fe1cabb59d9c4f411a2f59e666bf9c40154a2",
       "source_package": "neonpixel-strassenmoebel"
     }
   }
