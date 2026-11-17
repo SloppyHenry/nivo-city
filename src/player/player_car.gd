@@ -82,7 +82,7 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	add_child(light)
 	camera = Camera3D.new()
 	camera.top_level = true
-	camera.far = ViewRanges.horizon_far(Settings.data.graphics.view_distance)
+	camera.far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
 	camera.fov = float(Settings.data.graphics.fov)
 	add_child(camera)
 	engine = LoopPlayer.new()

@@ -52,7 +52,7 @@ func _ready() -> void:
 ## Sichtfeld und ferne Clipping-Ebene aus den Grafik-Optionen übernehmen.
 func apply_settings() -> void:
 	fov = float(Settings.data.graphics.fov)
-	far = ViewRanges.horizon_far(Settings.data.graphics.view_distance)
+	far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
 
 
 ## Nur die Grafik-Sektion betrifft die Kamera.

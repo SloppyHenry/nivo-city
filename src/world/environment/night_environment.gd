@@ -27,10 +27,9 @@ const GLOW_BLOOM: float = 0.24
 ## „Mix“ – das verdunkelt die hellen Kerle. Additiv wie im Mockup.
 const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
 ## Tiefen-Nebel statt exponentiellem Nebel: der alte Wert (0,0084 bei 0,4) ließ
-## nach 300 m nur 8 % Sicht, die Berge der großen Karte liegen aber Kilometer
-## weit. Der Nebel steigt von der Kamera bis zur fernen Clipping-Ebene
-## ([method ViewRanges.horizon_far]) und ist dort voll, wenn [code]fog[/code]
-## mindestens 0,4 (Standard) ist; kleinere Werte deckeln ihn.
+## nach 300 m nur 8 % Sicht. Der Nebel steigt von der Kamera bis zur
+## Clipping-Ebene ([method ViewRanges.camera_far]) und ist dort voll, wenn
+## [code]fog[/code] mindestens 0,4 (Standard) ist; kleinere Werte deckeln ihn.
 const FOG_AMOUNT_PER_SETTING: float = 2.5
 ## Kurve des Tiefen-Nebels (< 1 steigt nah schneller): Stadt-Dunst in einigen
 ## hundert Metern, ferne Berge bleiben als Silhouette lesbar.
@@ -164,7 +163,7 @@ func apply_settings() -> void:
 	env.glow_intensity = BASE_GLOW_INTENSITY * graphics.glow
 	env.fog_enabled = graphics.fog > 0.0
 	env.fog_density = fog_amount(graphics.fog)
-	env.fog_depth_end = ViewRanges.horizon_far(graphics.view_distance)
+	env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance)
 	env.volumetric_fog_enabled = graphics.volumetric_fog
 	env.ssao_enabled = graphics.ssao
 	env.ssr_enabled = graphics.ssr
