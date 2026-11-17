@@ -109,10 +109,8 @@ func _kind_at(network: RoadNetwork, point: Vector3) -> Kind:
 	match network.zones.zone_at(Vector2(point.x, point.z)):
 		ZoneMap.Zone.DOWNTOWN:
 			return Kind.DOUBLE
-		ZoneMap.Zone.SUBURB, ZoneMap.Zone.PARK:
-			return Kind.OLD
 		_:
-			return Kind.STANDARD
+			return Kind.OLD
 
 
 ## Anzahl aller Laternen.

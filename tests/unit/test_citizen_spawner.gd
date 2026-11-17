@@ -185,7 +185,7 @@ func test_starts_only_in_settlement() -> void:
 	var spawner := CitizenSpawner.new()
 	root.add_child(spawner)
 	spawner.spawn(COUNT, SidewalkGraph.build(net), controller, rng)
-	assert_true(net.sidewalk_slabs.size() < net.building_lots.size(), "Die Karte hat Land.")
+	assert_true(net.zones.cells_of_zone(ZoneMap.Zone.SUBURB).size() > 0, "Die Karte hat Vorstadt.")
 	for citizen: Citizen in spawner.citizens:
 		assert_true(net.settlement_at(citizen.brain.position), "Start auf dem Land.")
 	root.free()

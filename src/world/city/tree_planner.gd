@@ -2,10 +2,9 @@ class_name TreePlanner
 extends RefCounted
 ## Verteilt GLB-Bäume in der Stadt – rein, testbar (A2.2).
 ##
-## Strassenbäume stehen an den Gehweg-Kanten der Innenstadt, Parkbäume
-## (linde/ahorn/platane/kirsche/ginkgo) in den Park-Fächern, neonbaum selten
-## im Kern, fichte/kiefer/birke in den Land-Fächern am Rand. Mindestabstand
-## je zwei Bäume: 1.5 × max(krone_radius_m). Deterministisch über [rng].
+## Straßenbäume stehen an den Gehweg-Kanten der Innenstadt, neonbaum selten
+## dazwischen. Mindestabstand je zwei Bäume: 1.5 × max(krone_radius_m).
+## Deterministisch über [rng].
 
 
 ## Ein Baum: Art, Fußpunkt und Drehung (für Wind-Phasenversatz).
@@ -21,25 +20,17 @@ class Spec:
 
 ## Schrittweite der Straßenbäume entlang der Gehweg-Kanten.
 const STREET_STEP: float = 18.0
-## Raster-Schrittweite der Parkbäume je Fach.
-const PARK_STEP: float = 16.0
-## Raster-Schrittweite der Randbäume (fichte/kiefer/birke, nur Sichtstufe Nah).
-const EDGE_STEP: float = 12.0
 ## Mindestabstand zu Laternen.
 const LAMP_CLEARANCE: float = 3.0
 ## Umkreis um Überwege ohne Bäume.
 const CROSSWALK_CLEARANCE: float = 1.0
 ## Faktor auf den Kronenradius für den Mindestabstand je zwei Bäume.
 const CROWN_FACTOR: float = 1.5
-## Abstand der Baum-Fußpunkte vom Fachrand (nicht auf die Straße).
-const CELL_MARGIN: float = 2.0
 ## Abstand des Straßenbaums vom Bordstein.
 const CURB_OFFSET: float = 0.8
 ## Halbe Werte für Mitten.
 const HALF: float = 0.5
-## Arten je Zone.
-const PARK_SPECIES: PackedStringArray = ["linde", "ahorn", "platane", "kirsche", "ginkgo"]
-const EDGE_SPECIES: PackedStringArray = ["fichte", "kiefer", "birke"]
+## Arten.
 const STREET_SPECIES: String = "strassenbaum"
 const NEON_SPECIES: String = "neonbaum"
 ## Chance eines neonbaums statt eines Straßenbaums im Kern.
@@ -52,7 +43,6 @@ static func plan(
 ) -> Array[Spec]:
 	var specs: Array[Spec] = []
 	_walk_streets(network, graph, lamps, rng, specs)
-	_fill_cells(network, rng, specs)
 	return specs
 
 
@@ -82,61 +72,6 @@ static func _walk_streets(
 				if zone_ok and _clear(network, p, lamps, specs, TreeAssets.krone_radius(species)):
 					specs.append(_spec(species, p, network.config.curb_height, rng))
 				t += STREET_STEP
-
-
-## Park- und Randbäume auf dem Fach-Raster der Zonenkarte.
-static func _fill_cells(
-	network: RoadNetwork, rng: RandomNumberGenerator, specs: Array[Spec]
-) -> void:
-	var zones: ZoneMap = network.zones
-	if zones == null:
-		return
-	for col: int in zones.columns:
-		for row: int in zones.rows:
-			var zone: int = zones.zone_at_cell(col, row)
-			var step: float = PARK_STEP
-			var pick: PackedStringArray = PARK_SPECIES
-			if zone == ZoneMap.Zone.RURAL:
-				step = EDGE_STEP
-				pick = EDGE_SPECIES
-			elif zone != ZoneMap.Zone.PARK:
-				continue
-			_fill_cell(network, zones, col, row, step, pick, rng, specs)
-
-
-## Ein Fach auf dem Raster mit Jitter füllen (Park- oder Landbäume).
-static func _fill_cell(
-	network: RoadNetwork,
-	zones: ZoneMap,
-	col: int,
-	row: int,
-	step: float,
-	pick: PackedStringArray,
-	rng: RandomNumberGenerator,
-	specs: Array[Spec]
-) -> void:
-	var rect := (
-		Rect2(
-			Vector2(zones.bounds_x[col], zones.bounds_z[row]),
-			Vector2(
-				zones.bounds_x[col + 1] - zones.bounds_x[col],
-				zones.bounds_z[row + 1] - zones.bounds_z[row]
-			)
-		)
-		. grow(-CELL_MARGIN)
-	)
-	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
-		return
-	var x: float = rect.position.x + rng.randf() * step * HALF
-	while x < rect.end.x:
-		var z: float = rect.position.y + rng.randf() * step * HALF
-		while z < rect.end.y:
-			var p := Vector2(x, z)
-			var species: String = pick[rng.randi_range(0, pick.size() - 1)]
-			if _clear(network, p, [], specs, TreeAssets.krone_radius(species)):
-				specs.append(_spec(species, p, 0.0, rng))
-			z += step
-		x += step
 
 
 ## Ein Bauplan für eine Art an [p] mit zufälliger Drehung.

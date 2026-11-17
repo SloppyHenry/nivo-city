@@ -59,7 +59,7 @@ func generate() -> void:
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng), config.block_spacing)
-	_build_zones(lamps.budget)
+	_build_zones()
 	_build_traffic(network)
 	var walk := SidewalkGraph.build(network)
 	_build_furniture(network, lamps, walk)
@@ -139,21 +139,14 @@ func _build_vehicles(net: RoadNetwork) -> void:
 	lights.setup(traffic_node)
 
 
-## Zonen-Chunks als Kinder des Generators; Vorstadt, Industrie und Land werden
-## bebaut, der Streamer blendet ferne Chunks aus. Laternenquellen melden sie an
-## das Lichtbudget. Der Horizont-Chunk bleibt immer sichtbar.
-func _build_zones(budget: LightBudget) -> void:
+## Zonen-Chunks als Kinder des Generators; nur die Vorstadt wird bebaut, der
+## Streamer blendet ferne Chunks aus.
+func _build_zones() -> void:
 	chunks = ZoneChunk.build_groups(zone_map, CELLS_PER_CHUNK)
 	for chunk: ZoneChunk in chunks:
 		chunk.name = "Zone_%d_%d" % [int(chunk.zone), chunk.cell_index]
 		add_child(chunk)
 	SuburbProps.build(chunks, zone_map, _rng)
-	IndustryProps.build(chunks, zone_map, _rng)
-	WaterProps.build(chunks, zone_map, _rng)
-	ParkProps.build(chunks, zone_map, _rng)
-	RuralProps.build(chunks, zone_map, _rng, budget)
-	var horizon := HorizonProps.build(self, config, _rng)
-	chunks.append(horizon)
 	streamer = ZoneStreamer.new()
 	streamer.name = "ZoneStreamer"
 	add_child(streamer)

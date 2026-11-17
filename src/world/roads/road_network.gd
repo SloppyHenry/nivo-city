@@ -29,11 +29,10 @@ const STRIPE_END_INSET: float = 0.4
 const SIDES: Array[float] = [-1.0, 1.0]
 const HALF: float = 0.5
 
-## Zonen mit Gehweg: die Siedlungsgebiete. Alle anderen sind Landstraßen.
+## Zonen mit Gehweg: die Siedlungsgebiete (Kern und Vorstadt).
 const SIDEWALK_ZONES: Array[int] = [
 	ZoneMap.Zone.DOWNTOWN,
 	ZoneMap.Zone.SUBURB,
-	ZoneMap.Zone.PARK,
 ]
 ## Zone mit durchgehender Mittellinie: nur die Innenstadt.
 const SOLID_CENTER_ZONE: int = ZoneMap.Zone.DOWNTOWN

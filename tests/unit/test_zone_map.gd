@@ -15,7 +15,7 @@ func _map() -> ZoneMap:
 	cfg.half_extent = HALF
 	var zones: Array[int] = []
 	for i: int in CELLS:
-		zones.append(i % 6)
+		zones.append(i % 2)
 	return ZoneMap.from_config(cfg, zones)
 
 
@@ -26,14 +26,14 @@ func test_boundaries_include_map_edges() -> void:
 	assert_eq(bounds[4], HALF, "Letzter Rand ist der Kartenrand.")
 
 
-func test_from_config_fills_missing_with_rural() -> void:
+func test_from_config_fills_missing_with_suburb() -> void:
 	var cfg := CityConfig.new()
 	cfg.grid_count = GRID
 	cfg.half_extent = HALF
 	var short: Array[int] = [ZoneMap.Zone.DOWNTOWN]
 	var map := ZoneMap.from_config(cfg, short)
 	assert_eq(map.cell_count(), CELLS, "Ein Fach je Blockfach der Konfiguration.")
-	assert_eq(map.zones[CELLS - 1], ZoneMap.Zone.RURAL, "Fehlende Eintraege sind Land.")
+	assert_eq(map.zones[CELLS - 1], ZoneMap.Zone.SUBURB, "Fehlende Eintraege sind Vorstadt.")
 
 
 func test_cell_of_clamps_outside_points() -> void:

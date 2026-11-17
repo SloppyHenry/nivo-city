@@ -11,7 +11,7 @@ extends Node3D
 const CELL_SIZE := 40.0
 
 ## Zone-Enum-Wert der Gruppe.
-var zone: int = ZoneMap.Zone.RURAL
+var zone: int = ZoneMap.Zone.SUBURB
 ## Fachindex der Gruppe (kleinster Index der Gruppe).
 var cell_index: int = 0
 ## Alle Fachindizes der Gruppe, aufsteigend.

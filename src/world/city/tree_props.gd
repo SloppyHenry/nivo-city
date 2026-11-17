@@ -41,11 +41,8 @@ func build(
 	_add_lit_sources(specs, budget)
 
 
-## Sichtstufe je Art: Randbäume (fichte/kiefer/birke) nur nah, der Rest bis
-## Mittel (A2.4-Perf: sonst sind alle ~2500 Bäume immer sichtbar).
-static func _role_for(species: String) -> int:
-	if TreePlanner.EDGE_SPECIES.has(species):
-		return QuarterBatchNode.ROLE_NEAR
+## Sichtstufe je Art: alle Stadtbäume bis Mittel.
+static func _role_for(_species: String) -> int:
 	return QuarterBatchNode.ROLE_MID
 
 

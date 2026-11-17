@@ -11,7 +11,7 @@ func test_chunk_starts_visible_and_flags_default() -> void:
 	chunk.origin = Vector2(100.0, -100.0)
 	assert_true(chunk.visible, "Ein Chunk ist anfangs sichtbar.")
 	assert_false(chunk.always_visible, "Der Standardchunk ist nicht immer sichtbar.")
-	assert_eq(chunk.zone, ZoneMap.Zone.RURAL, "Ohne Zone ist ein Chunk Land.")
+	assert_eq(chunk.zone, ZoneMap.Zone.SUBURB, "Ohne Zone ist ein Chunk Vorstadt.")
 	chunk.free()
 
 

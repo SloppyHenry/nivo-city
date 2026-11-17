@@ -1,11 +1,11 @@
 class_name ZoneMap
 extends RefCounted
-## Zonenkarte der Region: genau eine Zone je Blockfach.
+## Zonenkarte der Stadt: genau eine Zone je Blockfach.
 ##
 ## Reine Daten (aus dem [ZonePlanner]); keine Nodes. Indizes: Spalten-zuerst,
 ## `index = col * rows + row`. Punkte in der xz-Ebene (Vector2: x=x, y=z).
 
-enum Zone { DOWNTOWN, SUBURB, INDUSTRY, PARK, WATER, RURAL }
+enum Zone { DOWNTOWN, SUBURB }
 
 ## Rueckgabe für Fachnummern außerhalb der Karte.
 const NO_ZONE := -1
@@ -29,7 +29,7 @@ static func boundaries(lines: Array[float], half: float) -> Array[float]:
 	return result
 
 
-## Baut die Karte aus einer Zone-Liste; falsche Langen fuellen auf Land auf.
+## Baut die Karte aus einer Zone-Liste; falsche Laengen fuellen auf Vorstadt auf.
 static func from_config(city: CityConfig, zone_list: Array[int]) -> ZoneMap:
 	var map := ZoneMap.new()
 	map.config = city
@@ -43,7 +43,7 @@ static func from_config(city: CityConfig, zone_list: Array[int]) -> ZoneMap:
 		if i < zone_list.size():
 			map.zones.append(zone_list[i])
 		else:
-			map.zones.append(Zone.RURAL)
+			map.zones.append(Zone.SUBURB)
 	return map
 
 

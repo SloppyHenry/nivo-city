@@ -78,25 +78,6 @@ func test_clear_of_lamps_and_lights() -> void:
 			)
 
 
-## In der Industrie stehen nur Hydrant und Poller.
-func test_industry_only_hydrant_and_bollard() -> void:
-	var net := _big_network()
-	var graph := SidewalkGraph.build(net)
-	var lamps: Array[Vector3] = LampLayout.build(net).positions
-	var specs := StreetFurniturePlanner.plan(net, graph, lamps, [], _rng(5))
-	var industry: int = 0
-	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
-		var zone: int = net.zones.zone_at(Vector2(spec.position.x, spec.position.z))
-		if zone != ZoneMap.Zone.INDUSTRY:
-			continue
-		industry += 1
-		assert_true(
-			spec.prop == "hydrant" or spec.prop == "poller",
-			"Industrie nur Hydrant/Poller, fand %s" % spec.prop
-		)
-	assert_true(industry > 0, "Es gibt Möbel in der Industrie")
-
-
 ## Der Renderer baut je Typ einen Viertel-Batch-Knoten.
 func test_renderer_builds_batches() -> void:
 	var net := RoadNetwork.build(CityConfig.new())

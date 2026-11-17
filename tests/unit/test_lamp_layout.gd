@@ -118,7 +118,7 @@ func test_kind_follows_zone() -> void:
 		var expected: int = LampLayout.Kind.STANDARD
 		if zone == ZoneMap.Zone.DOWNTOWN:
 			expected = LampLayout.Kind.DOUBLE
-		elif zone == ZoneMap.Zone.SUBURB or zone == ZoneMap.Zone.PARK:
+		elif zone == ZoneMap.Zone.SUBURB:
 			expected = LampLayout.Kind.OLD
 		assert_eq(layout.kinds[i], expected, "Art zur Zone %d" % zone)
 
@@ -134,6 +134,6 @@ func test_lamps_only_in_settlement() -> void:
 	var layout := LampLayout.build(net)
 	var plain := LampLayout.build(RoadNetwork.build(cfg))
 	assert_true(layout.count() > 0, "Die Stadt hat Laternen.")
-	assert_true(layout.count() < plain.count(), "Landstraßen bleiben ohne Laternen.")
+	assert_eq(layout.count(), plain.count(), "Ueberall Siedlung: alle Straßen haben Laternen.")
 	for pos: Vector3 in layout.positions:
 		assert_true(net.settlement_at(Vector2(pos.x, pos.z)), "Laterne auf dem Land.")

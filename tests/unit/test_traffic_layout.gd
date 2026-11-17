@@ -88,7 +88,7 @@ func test_ped_lights_only_in_settlement() -> void:
 		if net.has_pedestrian_crossings(i):
 			marked += 1
 	assert_true(marked > 0, "Es gibt Siedlungs-Kreuzungen.")
-	assert_true(marked < net.intersections.size(), "Es gibt Landkreuzungen.")
+	assert_eq(marked, net.intersections.size(), "Alle Kreuzungen sind Siedlung.")
 	assert_eq(layout.ped_count(), marked * PER_PED, "Fußgängerampeln nur markiert.")
 	assert_eq(
 		layout.vehicle_count(), net.intersections.size() * PER_VEHICLE, "Fahrzeugampeln überall."

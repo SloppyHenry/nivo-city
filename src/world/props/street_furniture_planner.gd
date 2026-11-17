@@ -6,8 +6,7 @@ extends RefCounted
 ## (sidewalk_width/2 - 0,5) zur Fahrbahn), die Schauseite zeigt zur Straße.
 ## Verboten: Überweg-Kanten und Überweg-Flächen, Fahrbahn, 3 m um Laternen
 ## und Ampeln, 2,5 m vor Hauseingängen (Grundstückkante zur Straße).
-## Dichte je Zone: Kern dicht und bunt, Vorort spärlich, Industrie nur
-## Hydrant und Poller, Park nur Bank und Eimer.
+## Dichte je Zone: Kern dicht und bunt, Vorstadt spärlich.
 ## Deterministisch über den übergebenen Zufallsgenerator.
 
 
@@ -74,47 +73,7 @@ static func plan(
 			if b <= a or graph.crossing_between(a, b) >= 0:
 				continue
 			_walk_edge(ctx, graph, a, b, rng, specs)
-	_walk_industry_roads(ctx, rng, specs)
 	return specs
-
-
-## Industriegebiete haben keine Gehwege: Hydrant und Poller stehen direkt
-## 0,5 m hinter dem Bordstein entlang der Straßen.
-static func _walk_industry_roads(
-	ctx: Ctx, rng: RandomNumberGenerator, specs: Array[FurnitureSpec]
-) -> void:
-	var network: RoadNetwork = ctx.network
-	var off: float = network.config.road_half_width + CURB_OFFSET
-	var table: Dictionary = _zone_props().get(ZoneMap.Zone.INDUSTRY, {})
-	for x: float in network.road_lines_x:
-		_walk_road_line(ctx, table, true, x, off, rng, specs)
-	for z: float in network.road_lines_z:
-		_walk_road_line(ctx, table, false, z, off, rng, specs)
-
-
-## Eine Straßenlinie entlanglaufen und Industrie-Möbel setzen.
-static func _walk_road_line(
-	ctx: Ctx,
-	table: Dictionary,
-	along_z: bool,
-	line: float,
-	off: float,
-	rng: RandomNumberGenerator,
-	specs: Array[FurnitureSpec]
-) -> void:
-	var network: RoadNetwork = ctx.network
-	var limit: float = network.config.half_extent - EDGE_MARGIN
-	var t: float = -limit + rng.randf() * PROP_STEP
-	while t <= limit:
-		for side: float in [-1.0, 1.0]:
-			var p := Vector2(line + side * off, t) if along_z else Vector2(t, line + side * off)
-			if _zone_at(network, p) != ZoneMap.Zone.INDUSTRY or not _allowed(ctx, p):
-				continue
-			var prop: String = _pick_prop(table, rng)
-			if prop != "":
-				var facing := Vector2(-side, 0.0) if along_z else Vector2(0.0, -side)
-				specs.append(_spec(prop, p, facing, 0.0, rng))
-		t += PROP_STEP
 
 
 ## Alle Kanten außer Überwege ablaufen und Möbel setzen.
@@ -270,15 +229,5 @@ static func _zone_props() -> Dictionary:
 			"schild": 0.15,
 			"strassenschild": 0.12,
 			"bushaltestelle": 0.04,
-		},
-		ZoneMap.Zone.INDUSTRY:
-		{
-			"hydrant": 0.35,
-			"poller": 0.45,
-		},
-		ZoneMap.Zone.PARK:
-		{
-			"parkbank": 0.35,
-			"muelleimer": 0.25,
 		},
 	}

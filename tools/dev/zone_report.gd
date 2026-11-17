@@ -9,9 +9,9 @@ func _initialize() -> void:
 	var zone_rng := RandomNumberGenerator.new()
 	zone_rng.seed = config.seed
 	var map := ZonePlanner.plan(config, zone_rng)
-	var wanted := int(ZoneMap.Zone.PARK)
+	var wanted := int(ZoneMap.Zone.SUBURB)
 	if OS.get_cmdline_user_args().size() > 0:
-		var names := {"DOWNTOWN": 0, "SUBURB": 1, "INDUSTRY": 2, "PARK": 3, "WATER": 4, "RURAL": 5}
+		var names := {"DOWNTOWN": 0, "SUBURB": 1}
 		wanted = int(names.get(OS.get_cmdline_user_args()[0].to_upper(), wanted))
 	for chunk: ZoneChunk in ZoneChunk.build_groups(map, 2):
 		if chunk.zone == wanted:
