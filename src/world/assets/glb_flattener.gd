@@ -1,0 +1,148 @@
+class_name GlbFlattener
+extends RefCounted
+## Flacht GLB-Instanzen zu einem ArrayMesh zusammen (A0.4): alle
+## MeshInstance3D unterhalb von [root], mit Transform relativ zu [root],
+## eine Oberfläche je Material (Materialien bleiben erhalten). Teile, deren
+## Name (oder der eines Vorfahren) auf einen Eintrag von [skip_parts] endet,
+## bleiben draußen — das ist die Brücke zu MultiMesh (eine Instanz je Teil).
+## Rein: arbeitet nur mit lokalen Transforms, auch außerhalb des Baums.
+
+
+## Alle Mesh-Teile unterhalb von [root] zu einem ArrayMesh verschmelzen.
+static func flatten(root: Node3D, skip_parts: PackedStringArray) -> ArrayMesh:
+	var buckets := {}
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if _skipped(mi, root, skip_parts):
+			continue
+		var rel := _relative(mi, root)
+		_merge_mesh(buckets, mi, rel)
+	var mesh := ArrayMesh.new()
+	for material: Variant in buckets.keys():
+		var bucket: Dictionary = buckets[material]
+		var arrays: Array = bucket["arrays"]
+		_trim_empty(arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if material != null:
+			mesh.surface_set_material(mesh.get_surface_count() - 1, material as Material)
+	return mesh
+
+
+## Leere optionale Spalten (Farbe, UV) auf null: sonst ist das Array-Format
+## ungültig (Spaltenlänge != Eckpunktzahl).
+static func _trim_empty(arrays: Array) -> void:
+	if (
+		arrays[Mesh.ARRAY_COLOR] is PackedColorArray
+		and (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).is_empty()
+	):
+		arrays[Mesh.ARRAY_COLOR] = null
+	if (
+		arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array
+		and (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty()
+	):
+		arrays[Mesh.ARRAY_TEX_UV] = null
+
+
+## Der Transform des Teils, dessen Name auf [suffix] endet, relativ zu [root].
+static func part_transform(root: Node3D, suffix: String) -> Transform3D:
+	var part := GlbMeta.find_part(root, suffix)
+	if part == null:
+		return Transform3D.IDENTITY
+	return _relative(part, root)
+
+
+## Ob [mi] (oder ein Vorfahr bis [root]) auf einen Skip-Eintrag endet.
+static func _skipped(mi: Node3D, root: Node, skip_parts: PackedStringArray) -> bool:
+	var node: Node = mi
+	while node != null and node != root:
+		for suffix: String in skip_parts:
+			if node.name.ends_with(suffix):
+				return true
+		node = node.get_parent()
+	return false
+
+
+## Lokaler Transform von [node] relativ zu [root] (Kette der lokalen Transforms).
+static func _relative(node: Node3D, root: Node3D) -> Transform3D:
+	var rel := node.transform
+	var n: Node = node.get_parent()
+	while n != null and n != root:
+		rel = (n as Node3D).transform * rel
+		n = n.get_parent()
+	return root.transform.affine_inverse() * rel
+
+
+## Ein Mesh mit allen Oberflächen in die Material-Buckets einsortieren.
+static func _merge_mesh(buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D) -> void:
+	var mesh := mi.mesh
+	var count := mesh.get_surface_count()
+	for s: int in count:
+		var arrays := mesh.surface_get_arrays(s)
+		var material: Material = mesh.surface_get_material(s)
+		if material == null:
+			material = mi.material_override
+		var key: Variant = material if material != null else &"__kein_material__"
+		if not buckets.has(key):
+			buckets[key] = {"arrays": _empty_arrays(), "offset": 0}
+		var bucket: Dictionary = buckets[key]
+		_append_surface(bucket, arrays, rel)
+
+
+## Leere ArrayMesh-Struktur (Position/Normal/UV/Farbe/Index).
+static func _empty_arrays() -> Array:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array()
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray()
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array()
+	return arrays
+
+
+## Eine Oberfläche mit [rel] transformiert an den Bucket anhängen.
+static func _append_surface(bucket: Dictionary, arrays: Array, rel: Transform3D) -> void:
+	var out: Array = bucket["arrays"]
+	var offset: int = out[Mesh.ARRAY_VERTEX].size()
+	var verts := _packed3(arrays, Mesh.ARRAY_VERTEX)
+	var normals := _packed3(arrays, Mesh.ARRAY_NORMAL)
+	var uvs := _packed2(arrays, Mesh.ARRAY_TEX_UV)
+	var colors := _packed_color(arrays, Mesh.ARRAY_COLOR)
+	var indices := _packed_i32(arrays, Mesh.ARRAY_INDEX)
+	var normal_basis := rel.basis.inverse().transposed()
+	for v: Vector3 in verts:
+		out[Mesh.ARRAY_VERTEX].append(rel * v)
+	if not normals.is_empty():
+		for n: Vector3 in normals:
+			out[Mesh.ARRAY_NORMAL].append((normal_basis * n).normalized())
+	else:
+		for _i: int in verts.size():
+			out[Mesh.ARRAY_NORMAL].append(Vector3.UP)
+	out[Mesh.ARRAY_TEX_UV].append_array(uvs)
+	out[Mesh.ARRAY_COLOR].append_array(colors)
+	if indices.is_empty():
+		for i: int in verts.size():
+			out[Mesh.ARRAY_INDEX].append(offset + i)
+	else:
+		for i: int in indices:
+			out[Mesh.ARRAY_INDEX].append(offset + i)
+
+
+## Eine Typed-Array-Spalte, fehlende Spalte als leer.
+static func _packed3(arrays: Array, slot: int) -> PackedVector3Array:
+	var v: Variant = arrays[slot]
+	return v if v is PackedVector3Array else PackedVector3Array()
+
+
+static func _packed2(arrays: Array, slot: int) -> PackedVector2Array:
+	var v: Variant = arrays[slot]
+	return v if v is PackedVector2Array else PackedVector2Array()
+
+
+static func _packed_color(arrays: Array, slot: int) -> PackedColorArray:
+	var v: Variant = arrays[slot]
+	return v if v is PackedColorArray else PackedColorArray()
+
+
+static func _packed_i32(arrays: Array, slot: int) -> PackedInt32Array:
+	var v: Variant = arrays[slot]
+	return v if v is PackedInt32Array else PackedInt32Array()
