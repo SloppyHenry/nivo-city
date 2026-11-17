@@ -1,8 +1,10 @@
-// Nachthimmel: Verlauf vom Horizont (Nebelfarbe) nach oben, Pixel-Sterne, Mondscheibe.
+// Nachthimmel: heller Streifen am Horizont, darüber Nachtblau, Pixel-Sterne, Mondscheibe.
 shader_type sky;
 
 uniform vec4 sky_color : source_color;
 uniform vec4 horizon_color : source_color;
+// Höhe (Richtung, 0..1), bis zu der der helle Horizontstreifen ausläuft.
+uniform float horizon_width = 0.12;
 uniform vec4 star_color : source_color;
 uniform vec4 moon_color : source_color;
 uniform vec3 moon_direction = vec3(-0.53, 0.42, -0.71);
@@ -21,7 +23,14 @@ float hash(vec3 p) {
 void sky() {
 	vec3 dir = normalize(EYEDIR);
 	float height = clamp(dir.y, 0.0, 1.0);
-	vec3 col = mix(horizon_color.rgb, sky_color.rgb, sqrt(height));
+	// Der Streifen nur über dem Horizont und nur im sichtbaren Himmel: in den
+	// Spiegelungen (Wasser, Fassaden) und unter dem Horizont bleibt es Nachtblau.
+	float band = 1.0 - smoothstep(0.0, horizon_width, height);
+	band *= smoothstep(-0.02, 0.0, dir.y);
+	if (AT_CUBEMAP_PASS) {
+		band = 0.0;
+	}
+	vec3 col = mix(sky_color.rgb, horizon_color.rgb, band);
 	float star = hash(floor(dir * star_cells));
 	if (dir.y > star_min_height && star > star_threshold) {
 		col = mix(col, star_color.rgb, (star - star_threshold) / (1.0 - star_threshold));

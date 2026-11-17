@@ -32,8 +32,6 @@ class Tile:
 	var corridor: RoadCorridor = null
 
 
-
-
 ## Zellen je Kachel bei einem Schritt.
 static func cell_count(step: int) -> int:
 	return int(TILE / float(step))
@@ -278,4 +276,3 @@ static func _colour(field: HeightField, uses: LandUseMap, point: Vector3) -> Col
 			NeonPalette.TERRAIN_SNOW, clampf((sea - SNOW_SEA) / SNOW_RANGE, 0.0, 1.0)
 		)
 	return color
-

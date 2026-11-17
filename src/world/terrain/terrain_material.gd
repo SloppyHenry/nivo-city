@@ -17,8 +17,8 @@ const SNOW_SHEEN: float = 0.35
 ## Linien alle 50 m über Meer, jede fünfte (250 m) kräftiger.
 const CONTOUR_SPACING: float = 50.0
 const MAJOR_EVERY: float = 5.0
-const CONTOUR_ENERGY: float = 0.8
-const CONTOUR_MAJOR_ENERGY: float = 1.6
+const CONTOUR_ENERGY: float = 0.3
+const CONTOUR_MAJOR_ENERGY: float = 0.6
 
 static var _material: ShaderMaterial = null
 
