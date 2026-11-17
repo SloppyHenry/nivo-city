@@ -181,3 +181,37 @@ const TERRAIN_COLORS: Array[Color] = [
 ## Heuballen auf Feldern; tote Baumkrone in der Sperrzone.
 const HAY := Color("7a6030")
 const TREE_DEAD := Color("2a241c")
+
+# --- Farbschemata der GLB-Assets (A0.5) ------------------------------------
+# Hex-Werte aus farbschemata.json / jahreszeiten.json der Blender-Pakete;
+# vorhandene Palette-Konstanten werden wiederverwendet, Rest neu hier.
+## Gebäudeschema cyberpink/eisblau: helle Fenster- und Akzenttöne.
+const SCHEME_PINK_LIGHT := Color("ffb0e8")
+const SCHEME_ICE_LIGHT := Color("cfefff")
+const SCHEME_ICE_DARK := Color("a8c8ff")
+## Gebäudeschema giftgruen.
+const SCHEME_LIME_LIGHT := Color("e8ff9a")
+const SCHEME_MINT := Color("9affd0")
+const SCHEME_LIME_PALE := Color("c8ff8a")
+## Gebäudeschema sonnenuntergang.
+const SCHEME_SUNSET_COOL := Color("ff9a7a")
+## Gebäudeschema violettnacht.
+const SCHEME_VIOLET_LIGHT := Color("d8b0ff")
+const SCHEME_VIOLET_COOL := Color("8fa8ff")
+## Gebäudeschema gold.
+const SCHEME_GOLD_COOL := Color("ffe8b0")
+const SCHEME_GOLD_DARK := Color("ffc890")
+## Saisonlaub: Frühling, Herbst, Winter, Neonnacht.
+const LEAF_SPRING_DARK := Color("2e6a2e")
+const LEAF_SPRING := Color("4a9a3a")
+const LEAF_SPRING_LIGHT := Color("7ac850")
+const BLOOM := Color("f8b8d8")
+const LEAF_AUTUMN_DARK := Color("7a2a10")
+const LEAF_AUTUMN := Color("c0541a")
+const LEAF_AUTUMN_LIGHT := Color("e8a030")
+const LEAF_WINTER_DARK := Color("2a3040")
+const LEAF_WINTER := Color("3e4658")
+const LEAF_WINTER_LIGHT := Color("8a94a8")
+const LEAF_NEON_DARK := Color("1a0e36")
+const LEAF_NEON := Color("2a1450")
+const LEAF_NEON_LIGHT := Color("3e2070")
