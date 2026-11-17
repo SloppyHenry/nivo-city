@@ -5,9 +5,9 @@ extends "res://tests/test_case.gd"
 const Routes := preload("res://tools/dev/hitch_routes.gd")
 
 
-func test_all_six_routes_have_positive_seconds() -> void:
+func test_all_five_routes_have_positive_seconds() -> void:
 	var names: Array = Routes.route_names()
-	assert_eq(names.size(), 6, "Sechs Routen erwartet.")
+	assert_eq(names.size(), 5, "Fünf Routen erwartet.")
 	for route: String in names:
 		assert_true(Routes.seconds(route) > 0.0, "Dauer positiv: " + route)
 
@@ -37,13 +37,9 @@ func test_strasse_flug_crosses_core_and_suburb() -> void:
 	assert_almost_eq(start[1], end[1], 0.0001, "Yaw konstant.")
 
 
-func test_rand_flug_goes_out_and_back() -> void:
-	var dur: float = Routes.seconds("rand_flug")
-	var mid: Array = Routes.pose("rand_flug", dur * 0.5, dur)
-	var start: Array = Routes.pose("rand_flug", 0.0, dur)
-	var end: Array = Routes.pose("rand_flug", dur, dur)
-	assert_true(mid[0].x >= 2400.0 - 1.0, "Mitte am fernsten Punkt.")
-	assert_true(start[0].x <= 400.0 + 1.0 and end[0].x <= 400.0 + 1.0, "Zurück am Rand.")
+func test_unknown_route_falls_back_to_still() -> void:
+	var pose: Array = Routes.pose("rand_flug", 1.0, 30.0)
+	assert_eq(pose, Routes.pose("still", 0.0, 30.0), "Unbekannte Route landet auf still.")
 
 
 func test_zoom_reaches_max_in_the_middle() -> void:

@@ -7,7 +7,6 @@ extends RefCounted
 const ROUTE_SECONDS := {
 	"stadt_orbit": 40.0,
 	"strasse_flug": 40.0,
-	"rand_flug": 60.0,
 	"zoom": 30.0,
 	"auto": 60.0,
 	"still": 30.0,
@@ -27,13 +26,6 @@ const STRASSE_TO := Vector3(380.0, 3.0, 0.0)
 const STRASSE_YAW := -PI / 2.0
 const STRASSE_PITCH := 0.12
 const STRASSE_DISTANCE := 30.0
-
-## rand_flug: vom Rasterrand weit hinaus über viele 256-m-Kacheln und zurück.
-const RAND_NEAR_X := 400.0
-const RAND_FAR_X := 2400.0
-const RAND_TARGET_Y := 60.0
-const RAND_DISTANCE := 100.0
-const RAND_PITCH := 0.5
 
 ## zoom: Abstand 30 -> 380 -> 30 (Dreieck über die Dauer).
 const ZOOM_TARGET := Vector3(0.0, 8.0, 0.0)
@@ -80,16 +72,6 @@ static func pose(route: String, t: float, dur: float) -> Array:
 		"strasse_flug":
 			var target := STRASSE_FROM.lerp(STRASSE_TO, clampf(t / dur, 0.0, 1.0))
 			return [target, STRASSE_YAW, STRASSE_PITCH, STRASSE_DISTANCE]
-		"rand_flug":
-			var half := dur * 0.5
-			var x := RAND_NEAR_X
-			var yaw := -PI / 2.0
-			if t < half:
-				x = lerpf(RAND_NEAR_X, RAND_FAR_X, t / half)
-			else:
-				x = lerpf(RAND_FAR_X, RAND_NEAR_X, (t - half) / half)
-				yaw = PI / 2.0
-			return [Vector3(x, RAND_TARGET_Y, 0.0), yaw, RAND_PITCH, RAND_DISTANCE]
 		"zoom":
 			var k := 1.0 - absf(2.0 * t / dur - 1.0)
 			return [ZOOM_TARGET, ZOOM_YAW, ZOOM_PITCH, lerpf(ZOOM_MIN, ZOOM_MAX, k)]
