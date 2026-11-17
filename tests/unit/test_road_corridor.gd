@@ -82,11 +82,11 @@ func test_mesher_blends_corner_to_road() -> void:
 	assert_true(not profile.is_bridge_at(s), "Testpunkt liegt auf einer Brücke.")
 	var origin := Vector2(floor(p.x / 256.0) * 256.0, floor(p.z / 256.0) * 256.0)
 	var tile := TerrainMesher.build_tile(_field, _uses, origin, 8, _roads.corridor)
-	var want: float = profile.world_y_at(s)
 	var found := false
 	for vert: Vector3 in tile.verts:
 		if Vector2(vert.x, vert.z).distance_to(Vector2(p.x, p.z)) < 9.0:
 			found = true
+			var want := _profile_y_near(profile, s, vert)
 			assert_almost_eq(vert.y, want, EPS, "Kachel-Ecke an der Straße ist nicht Profilhöhe.")
 	assert_true(found, "kein Eckpunkt nahe dem Straßenpunkt.")
 
@@ -103,3 +103,17 @@ func test_mesher_without_corridor_keeps_terrain() -> void:
 			assert_almost_eq(vert.y, ground, 0.6, "ohne Korridor wurde die Höhe verändert.")
 			return
 	assert_true(false, "kein Eckpunkt nahe dem Punkt.")
+
+
+## Profilhöhe an der Wegstelle nahe [s], die dem Eckpunkt [vert] am nächsten liegt.
+func _profile_y_near(profile: RoadProfile, s: float, vert: Vector3) -> float:
+	var best_s := s
+	var best_dist := 1e9
+	for step: int in range(-48, 49):
+		var cand := s + float(step) * 0.5
+		var q := profile.path.point_at(cand)
+		var dist := Vector2(q.x, q.z).distance_to(Vector2(vert.x, vert.z))
+		if dist < best_dist:
+			best_dist = dist
+			best_s = cand
+	return profile.world_y_at(best_s)

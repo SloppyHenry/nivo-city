@@ -224,30 +224,49 @@ const RIV=[
 const LAKE_LV={Bergsee:885,Fallsee:205,Birkensee:330,Spiegelsee:228,'Kühlsee':170,Kronbecken:634,Moorsee:262};
 const LAKE_POLY=LAKES.map(L=>({p:blob(L.c[0],L.c[1],L.rx,11,L.seed,0.18,L.ry),lv:LAKE_LV[L.name],bb:[L.c[0]-L.rx*1.3,L.c[1]-L.ry*1.3,L.c[0]+L.rx*1.3,L.c[1]+L.ry*1.3]}));
 const SALT=LAND.find(l=>l.k==='salt').pts;
+// Weiche Minimum-/Maximum-Funktionen: keine Knicke an Ufern und Talrändern.
+const smin=(a,b,k)=>{const t=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-t*t*k*0.25;};
+// Gratrauschen: scharfe Kämme, weiche Täler; tiefere Oktaven dämpfen höhere (wie Erosion).
+function ridged(x,y,o){let s=0,a=0.5,w=1,n=0;for(let k=0;k<o;k++){let v=1-Math.abs(vnoise(x,y));v*=v*w;w=Math.min(1,v*1.8);s+=v*a;n+=a;x=x*2.03+17.1;y=y*2.03-9.7;a*=0.5;}return s/n;}
+// Verzerrtes Gelände: Koordinaten werden von Rauschen verschoben, damit nichts rund oder gerade wirkt.
+function warp(x,z,s,f){return[x+fbm(x/s+3.1,z/s-1.7,3)*s*f,z+fbm(x/s-5.2,z/s+2.9,3)*s*f];}
+// Abstand zum Rand eines Polygons, innen negativ.
+function polyDist(x,z,p){const d=segDist(x,z,[...p,p[0]]);return inPoly(x,z,p)?-d:d;}
 function H(x,z,noCreek){
-  // Grundform: steigt von der Vela weg langsam an (alles entwässert zum Fluss), überall sanft gewellt
+  const[wx,wz]=warp(x,z,1400,0.45);
+  // Grundform: steigt von der Vela weg langsam an (alles entwässert zum Fluss), sanft gewellt
   let vb2=1e12,ws=0,wl=0;for(const q of RIV[0].s){const dq=(x-q[0])**2+(z-q[1])**2;if(dq<vb2)vb2=dq;const w=1/((dq+4e4)**2);ws+=w;wl+=w*q[2];}const vlv=wl/ws;
   let amp=55*(1-0.6*gauss(x,z,3000,2300,1700))*(1+0.9*gauss(x,z,4000,-900,1600))*(1-0.45*gauss(x,z,-3400,4000,1600));
-  let h=vlv+8+Math.sqrt(vb2)*0.025+fbm(x/2200,z/2200)*amp+fbm(x/650,z/650,3)*9;
-  // Hochebene mit Steilkante zum Velatal
-  let d=segDist(x,z,[...HOCHEBENE,HOCHEBENE[0]]);const sd=inPoly(x,z,HOCHEBENE)?d:-d;
-  const s=sstep(-110,110,sd);if(s>0)h=h*(1-s)+Math.max(h,300+fbm(x/1500,z/1500)*28+fbm(x/450,z/450,2)*6)*s;
-  // Gebirgskämme, gezackt
-  for(const R of RIDGES){const dd=segDist(x,z,R.pts);if(dd<R.w*2){const f=0.6*Math.exp(-2.2*dd/R.w)+0.4*Math.exp(-((dd/R.w)**2)*2.2),rg=1-Math.abs(fbm(x/900,z/900,4)),rg2=1-Math.abs(fbm(x/330,z/330,3));h+=R.peak*f*(0.4+0.45*rg+0.3*rg2);}}
-  // Kronberg: steiler Einzelberg mit Plateau
-  const rk=Math.hypot(x+3000,z-1450)+fbm(x/700,z/700)*150;
-  const sh=Math.pow(sstep(1950,870,rk),1.15);if(sh>0)h=Math.max(h,h+(640+fbm(x/300,z/300,2)*8-h)*sh);
-  // Rostebene: flaches Becken, zerfurcht, mit Tafelbergen
+  let h=vlv+8+Math.sqrt(vb2)*0.025+fbm(wx/2200,wz/2200)*amp+fbm(wx/650,wz/650,3)*9+fbm(x/170,z/170,2)*2.5;
+  // Hochebene mit ausgefranster Steilkante zum Velatal (am Schleierfall bleibt die Kante, wo sie ist)
+  const fray=fbm(x/380,z/380,3)*90*(1-gauss(x,z,-1850,-1250,350));
+  const sd=polyDist(x,z,HOCHEBENE)*-1+fray;
+  const s=sstep(-110,110,sd);if(s>0){const top=300+fbm(wx/1500,wz/1500)*28+fbm(x/450,z/450,2)*6;h=h*(1-s)+Math.max(h,top)*s;}
+  // Gebirgskämme: Gratrauschen mit Seitentälern, nach außen in Vorberge auslaufend
+  for(const R of RIDGES){const dd=segDist(wx,wz,R.pts);if(dd<R.w*2.2){const e=Math.exp(-((dd/R.w)**2)*1.7),foot=Math.exp(-2.6*dd/R.w);
+    const rg=ridged(wx/1300,wz/1300,5),fine=ridged(x/380,z/380,3);h+=R.peak*(0.55*e+0.3*foot)*(0.3+1.35*rg+0.25*fine*e);}}
+  if(h>1850)h=1850+(h-1850)*0.5; // Gipfel stauchen: Ostkamm bleibt bei ≈2200 m
+  // Kronberg: steiler Einzelberg mit Plateau, Flanken von Rinnen zerfurcht
+  const rk=Math.hypot(x+3000,z-1450)+fbm(x/700,z/700)*150+fbm(x/220,z/220,2)*40;
+  const sh=Math.pow(sstep(1950,870,rk),1.15);if(sh>0){const gully=sh*(1-sh)*4*(ridged(x/260,z/260,3)-0.5)*40;h=Math.max(h,h+(640+fbm(x/300,z/300,2)*8-h)*sh)+gully;}
+  // Rostebene: flaches Becken, zerfurcht, mit gestuften Tafelbergen und Schuttkegeln
   const wb=gauss(x,z,-3500,4000,1800);h+=wb*(-30+20*(1-Math.abs(fbm(x/380,z/380,3))));
-  for(const[mx,mz,mr]of MESAS){const dm=Math.hypot(x-mx,z-mz)+fbm(x/90,z/90,3)*mr*0.22;if(dm<mr)h+=70*sstep(mr,mr*0.78,dm);}
+  for(const[mx,mz,mr]of MESAS){const dm=Math.hypot(x-mx,z-mz)+fbm(x/90,z/90,3)*mr*0.22;if(dm<mr*1.7){
+    h+=52*sstep(mr,mr*0.86,dm)+18*sstep(mr*0.72,mr*0.6,dm)+10*sstep(mr*1.7,mr,dm)**2;}}
   // Heutiges Raster bleibt eben
   const m=sstep(1000,520,Math.max(Math.abs(x),Math.abs(z)));h=h*(1-m)+212*m;
-  // Flüsse und Bäche schneiden Täler
+  // Flüsse und Bäche: flache Aue, dann weich ansteigende, unregelmäßige Talflanken
   for(const R of RIV){if(noCreek&&R.creek)continue;let best=1e12,ws=0,wl=0;for(const q of R.s){const dq=(x-q[0])**2+(z-q[1])**2;if(dq<best)best=dq;const w=1/((dq+2500)**2);ws+=w;wl+=w*q[2];}const lv=wl/ws;
-    const dr=Math.sqrt(best);h=Math.min(h,lv+(dr<R.w*0.5?-4:0)+Math.max(0,dr-R.w*0.5)*R.a+dr*dr*R.b);}
-  // Seen und Salzpfanne sind eben
-  for(const L of LAKE_POLY){if(x>L.bb[0]&&x<L.bb[2]&&z>L.bb[1]&&z<L.bb[3]&&inPoly(x,z,L.p)){h=Math.min(h,L.lv);}}
-  if(x<-3300&&x>-4400&&z>3600&&z<4500&&inPoly(x,z,SALT))h=Math.min(h,148);
+    const dr=Math.sqrt(best)+fbm(x/260,z/260,2)*R.w*0.35,hw=R.w*0.5,aue=R.creek?hw*0.6:R.w*1.4;
+    const bed=-4*sstep(hw+16,0,dr),bank=Math.max(0,dr-hw)*R.a*0.4+Math.max(0,dr-hw-aue)*R.a*0.8+Math.max(0,dr-hw-aue)**2*R.b;
+    const walls=fbm(x/420,z/420,3)*Math.min(Math.max(0,dr-hw-aue)*0.08,35);h=smin(h,lv+bed+bank+walls,R.creek?6:14);}
+  // Seen: Wasser bis zum Pegel, flache Uferbänke statt Steilwänden
+  const cliff=1+8*gauss(x,z,-1850,-1250,380); // am Schleierfall bleibt die Felswand
+  for(const L of LAKE_POLY){const cx=(L.bb[0]+L.bb[2])/2,cz=(L.bb[1]+L.bb[3])/2,r=(L.bb[2]-L.bb[0]+L.bb[3]-L.bb[1])/5.2;
+    const g=gauss(x,z,cx,cz,r*2.6)*(1-gauss(x,z,-1850,-1250,420));if(g>0.01&&h>L.lv+12)h-=(h-L.lv-12)*g*0.85;}
+  for(const L of LAKE_POLY){const d=polyDist(x,z,L.p)+fbm(x/120,z/120,2)*18;
+    const t=d<0?L.lv-Math.min(-d*0.12,14):L.lv+0.5+(d*0.14+d*d*0.0005)*cliff;if(t<h+30)h=smin(h,t,8);}
+  {const d=Math.max(0,polyDist(x,z,SALT));h=smin(h,148+d*0.04+d*d*0.0008,6);}
   // Das heutige Raster (±452 m) liegt exakt eben auf 212 m, mit 8 m Rand
   if(Math.abs(x)<=460&&Math.abs(z)<=460)h=212;
   return h;

@@ -115,15 +115,17 @@ func test_colours_from_palette_at_measured_points() -> void:
 		NeonPalette.TERRAIN_COLORS[LandUseMap.Use.WATER],
 		"Spiegelsee bei (2640, -896) hat nicht die Wasserfarbe."
 	)
-	var cliff := _tile(Vector2(3328.0, 3072.0), 8)
+	var cliff := _tile(Vector2(-4864.0, -4864.0), 8)
 	assert_eq(
-		_colour_of(cliff, 3480.0, 3320.0), NeonPalette.TERRAIN_ROCK, "Fels fehlt bei (3480, 3320)."
+		_colour_of(cliff, -4800.0, -4664.0),
+		NeonPalette.TERRAIN_ROCK,
+		"Fels fehlt an der Westflanke bei (-4800, -4664)."
 	)
-	var peak := _tile(Vector2(3584.0, -4352.0), 8)
-	assert_eq(
-		_colour_of(peak, 3744.0, -4256.0),
-		NeonPalette.TERRAIN_SNOW,
-		"Schnee fehlt bei (3744, -4256)."
+	var peak := _tile(Vector2(3328.0, -4608.0), 8)
+	var snow: Variant = _colour_of(peak, 3416.0, -4400.0)
+	assert_true(
+		snow is Color and Color(snow).is_equal_approx(NeonPalette.TERRAIN_SNOW),
+		"Schnee fehlt bei (3416, -4400)."
 	)
 
 

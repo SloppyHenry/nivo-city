@@ -11,8 +11,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const W = require(path.join(ROOT, 'mockup', 'weltkarte_daten.js'));
 
 const EXTENT = 5000;          // Karte von -5000 bis +5000 m auf x und z
-const CELL = 20;              // Rasterweite der Höhenkarte in m
-const SIZE = 2 * EXTENT / CELL + 1; // 501 Punkte je Achse
+const CELL = 10;              // Rasterweite der Höhenkarte in m (10 m: keine Kristall-Facetten an Graten)
+const SIZE = 2 * EXTENT / CELL + 1; // 1001 Punkte je Achse
 const STEP = 25;              // Abstand der Stützpunkte in Punktfolgen
 const OUT = path.join(ROOT, 'resources', 'world');
 
@@ -76,7 +76,7 @@ function heightmap() {
 
 // Prüfpunkte für Tests in Godot: Höhe direkt aus dem Modell (nicht interpoliert).
 const CHECKS = [['mitte', 0, 0], ['oberstadt', -3000, 1450], ['hochebene', -3300, -1500],
-  ['schleierfall_oben', -1880, -1265], ['schleierfall_unten', -1700, -1170], ['ostkamm', 3600, -4400],
+  ['schleierfall_oben', -1880, -1265], ['schleierfall_unten', -1700, -1160], ['ostkamm', 3600, -4400],
   ['grauzinnen', -2400, -4700], ['kornebene', 3200, 2200], ['rostebene', -3500, 4000], ['ostend', 2600, 200],
   ['gitter_ecke', -5000, -5000], ['gitter_mitte', 20, 40]];
 
