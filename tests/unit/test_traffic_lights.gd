@@ -51,15 +51,23 @@ func test_box_faces_and_scales() -> void:
 	assert_almost_eq(t.basis.z.length(), TEST_SIZE.z, 0.0001, "Tiefe")
 
 
-## A1.1: Die GLB-Gehäuse sind als MultiMeshes da, je Ampel eine Instanz.
+## A1.1/A1.4: Die GLB-Gehäuse sind als Viertel-Batches da, je Ampel eine Instanz.
 func test_glb_housings_built() -> void:
 	var layout := _controller.layout
-	var vehicles := _lights.get_node("VehicleHousings") as MultiMeshInstance3D
-	var peds := _lights.get_node("PedHousings") as MultiMeshInstance3D
+	var vehicles := _lights.get_node("VehicleHousings") as QuarterBatchNode
+	var peds := _lights.get_node("PedHousings") as QuarterBatchNode
 	assert_true(vehicles != null and peds != null, "Gehäuse-Knoten da")
-	assert_eq(vehicles.multimesh.instance_count, layout.vehicle_count(), "Fahrzeuggehäuse")
-	assert_eq(peds.multimesh.instance_count, layout.ped_count(), "Fußgängergehäuse")
-	assert_true(vehicles.multimesh.mesh.get_surface_count() >= 1, "GLB-Oberflächen vorhanden")
+	assert_eq(_instance_count(vehicles), layout.vehicle_count(), "Fahrzeuggehäuse")
+	assert_eq(_instance_count(peds), layout.ped_count(), "Fußgängergehäuse")
+	assert_true(vehicles.get_child_count() > 0, "Viertel-Batches vorhanden")
+
+
+## Zahl aller Instanzen eines Viertel-Batches.
+func _instance_count(batch: QuarterBatchNode) -> int:
+	var total := 0
+	for child: Node in batch.get_children():
+		total += (child as MultiMeshInstance3D).multimesh.instance_count
+	return total
 
 
 ## A1.1: Die Lampenposition der Fahrzeugampel k ist placement × GLB-Offset (±1 cm).

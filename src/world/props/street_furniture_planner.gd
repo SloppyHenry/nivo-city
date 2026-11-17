@@ -32,6 +32,9 @@ const ENTRANCE_CLEARANCE: float = 2.5
 const CROSSWALK_CLEARANCE: float = 1.0
 ## Abstand zu den Kantenenden, an dem die Reihe beginnt/endet.
 const EDGE_MARGIN: float = 1.0
+## Schrittweite entlang einer Kante; je Schritt höchstens ein Möbel
+## (sonst explodiert die Zahl der GLB-Instanzen, A1.4).
+const PROP_STEP: float = 7.0
 ## Toleranz bei Kantenvergleichen.
 const EPS: float = 0.01
 ## Halbe Werte für Mitten.
@@ -101,18 +104,17 @@ static func _walk_road_line(
 ) -> void:
 	var network: RoadNetwork = ctx.network
 	var limit: float = network.config.half_extent - EDGE_MARGIN
-	var t: float = -limit + rng.randf() * 4.0
+	var t: float = -limit + rng.randf() * PROP_STEP
 	while t <= limit:
 		for side: float in [-1.0, 1.0]:
 			var p := Vector2(line + side * off, t) if along_z else Vector2(t, line + side * off)
 			if _zone_at(network, p) != ZoneMap.Zone.INDUSTRY or not _allowed(ctx, p):
 				continue
-			for prop: String in table:
-				var entry: Array = table[prop]
-				if rng.randf() < entry[1]:
-					var facing := Vector2(-side, 0.0) if along_z else Vector2(0.0, -side)
-					specs.append(_spec(prop, p, facing, 0.0, rng))
-		t += 6.0
+			var prop: String = _pick_prop(table, rng)
+			if prop != "":
+				var facing := Vector2(-side, 0.0) if along_z else Vector2(0.0, -side)
+				specs.append(_spec(prop, p, facing, 0.0, rng))
+		t += PROP_STEP
 
 
 ## Alle Kanten außer Überwege ablaufen und Möbel setzen.
@@ -136,16 +138,22 @@ static func _walk_edge(
 	var zone: int = _zone_at(network, pa + perp)
 	var table: Dictionary = _zone_props().get(zone, {})
 	var length: float = pa.distance_to(pb)
+	var t: float = EDGE_MARGIN + rng.randf() * PROP_STEP * HALF
+	while t < length - EDGE_MARGIN:
+		var p: Vector2 = pa + dir * t + perp * offset
+		var prop: String = _pick_prop(table, rng)
+		if prop != "" and _allowed(ctx, p):
+			specs.append(_spec(prop, p, perp, network.config.curb_height, rng))
+		t += PROP_STEP
+
+
+## Aus der Zonen-Tabelle höchstens einen Typ würfeln (Reihenfolge der
+## Tabelle, erste bestandene Chance gewinnt); "" = keiner dieser Schritt.
+static func _pick_prop(table: Dictionary, rng: RandomNumberGenerator) -> String:
 	for prop: String in table:
-		var entry: Array = table[prop]
-		var spacing: float = entry[0]
-		var chance: float = entry[1]
-		var t: float = EDGE_MARGIN + rng.randf() * spacing * HALF
-		while t < length - EDGE_MARGIN:
-			var p: Vector2 = pa + dir * t + perp * offset
-			if rng.randf() < chance and _allowed(ctx, p):
-				specs.append(_spec(prop, p, perp, network.config.curb_height, rng))
-			t += spacing
+		if rng.randf() < float(table[prop]):
+			return prop
+	return ""
 
 
 ## Ein Bauplan für ein Möbel an [p] mit Blickrichtung [facing].
@@ -235,41 +243,42 @@ static func _toward_road_sign(network: RoadNetwork, mid: Vector2, dir: Vector2) 
 	return best if best != 0.0 else 1.0
 
 
-## Abstand und Chance je Möbel je Zone: {Zone: {prop: [spacing, chance]}}.
+## Chance je Möbel je Zone und Schritt (A1.4: je Kante höchstens ein
+## Möbel je PROP_STEP, sonst explodieren die Instanzen): {Zone: {prop: chance}}.
 static func _zone_props() -> Dictionary:
 	return {
 		ZoneMap.Zone.DOWNTOWN:
 		{
-			"parkbank": [18.0, 0.8],
-			"muelleimer": [12.0, 0.8],
-			"hydrant": [40.0, 0.7],
-			"poller": [14.0, 0.8],
-			"fahrradstaender": [24.0, 0.7],
-			"parkautomat": [16.0, 0.7],
-			"schild": [20.0, 0.8],
-			"strassenschild": [44.0, 0.9],
-			"bushaltestelle": [60.0, 0.6],
-			"telefonzelle": [50.0, 0.5],
-			"litfasssaeule": [30.0, 0.7],
-			"ladesaeule": [36.0, 0.7],
+			"parkbank": 0.30,
+			"muelleimer": 0.30,
+			"hydrant": 0.10,
+			"poller": 0.25,
+			"fahrradstaender": 0.15,
+			"parkautomat": 0.20,
+			"schild": 0.25,
+			"strassenschild": 0.12,
+			"bushaltestelle": 0.05,
+			"telefonzelle": 0.06,
+			"litfasssaeule": 0.10,
+			"ladesaeule": 0.12,
 		},
 		ZoneMap.Zone.SUBURB:
 		{
-			"parkbank": [24.0, 0.6],
-			"muelleimer": [16.0, 0.6],
-			"poller": [18.0, 0.6],
-			"schild": [30.0, 0.6],
-			"strassenschild": [44.0, 0.9],
-			"bushaltestelle": [90.0, 0.5],
+			"parkbank": 0.20,
+			"muelleimer": 0.20,
+			"poller": 0.20,
+			"schild": 0.15,
+			"strassenschild": 0.12,
+			"bushaltestelle": 0.04,
 		},
 		ZoneMap.Zone.INDUSTRY:
 		{
-			"hydrant": [24.0, 0.9],
-			"poller": [12.0, 0.9],
+			"hydrant": 0.35,
+			"poller": 0.45,
 		},
 		ZoneMap.Zone.PARK:
 		{
-			"parkbank": [14.0, 0.8],
-			"muelleimer": [20.0, 0.8],
+			"parkbank": 0.35,
+			"muelleimer": 0.25,
 		},
 	}

@@ -45,6 +45,8 @@ func _initialize() -> void:
 	for arg: String in args:
 		if arg.begins_with("off:"):
 			_off.append(arg.trim_prefix("off:"))
+		elif arg.begins_with("hide:"):
+			_off.append("hide_" + arg.trim_prefix("hide:"))
 		elif arg == "raw":
 			_raw = true
 		elif arg == "noshadow":
@@ -158,10 +160,13 @@ func _on_phase(_intersection: int) -> void:
 	_phase_changes += 1
 
 
-## Legt die per off:<name> genannten Systeme still.
+## Legt die per off:<name> genannten Systeme still; hide:<name> blendet sie aus.
 func _disable_systems() -> void:
 	for off_name: String in _off:
-		var node_name: String = OFF_NODES.get(off_name, "")
+		var key: String = (
+			off_name.trim_prefix("hide_") if off_name.begins_with("hide_") else off_name
+		)
+		var node_name: String = OFF_NODES.get(key, "")
 		if node_name.is_empty():
 			print("OFF unbekannt: ", off_name)
 			continue
@@ -169,7 +174,10 @@ func _disable_systems() -> void:
 		if node == null:
 			print("OFF nicht gefunden: ", off_name)
 			continue
-		node.process_mode = Node.PROCESS_MODE_DISABLED
+		if off_name.begins_with("hide_"):
+			node.visible = false
+		else:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
 		print("OFF ", off_name)
 
 

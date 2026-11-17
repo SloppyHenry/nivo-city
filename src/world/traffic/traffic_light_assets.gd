@@ -53,21 +53,22 @@ static func glb_placement(center: Vector3, facing: Vector3) -> Transform3D:
 	return Transform3D(basis, center)
 
 
-## Ein MultiMesh für GLB-Gehäuse: das Mesh behält seine Oberflächenmaterialien,
-## darum kein material_override.
-static func housing_instances(
-	node_name: String, mesh: Mesh, transforms: Array[Transform3D]
-) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = transforms.size()
-	for i: int in transforms.size():
-		mm.set_instance_transform(i, transforms[i])
-	var inst := MultiMeshInstance3D.new()
-	inst.name = node_name
-	inst.multimesh = mm
-	return inst
+## Viertel-Batch für GLB-Gehäuse (A1.4: eine ungefasste MultiMesh zeichnete
+## alle Ampeln immer — 5,6 M Primitive je Frame): ein MultiMesh je
+## Viertelrechteck, die Sichtende folgt der Sichtstufen-Tabelle.
+static func housing_quarters(
+	node_name: String, mesh: Mesh, transforms: Array[Transform3D], spacing: float
+) -> QuarterBatchNode:
+	return QuarterBatchNode.build(
+		node_name,
+		mesh,
+		transforms,
+		QuarterBatchNode.EMPTY_COLORS,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		null,
+		spacing,
+		QuarterBatchNode.ROLE_MID
+	)
 
 
 ## Ein Art cachen: flaches Gehäuse und Lampen-Offsets aus part_transform.

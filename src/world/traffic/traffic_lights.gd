@@ -85,14 +85,15 @@ func build(controller: TrafficLightController) -> void:
 		_vehicle_parts(layout, k, vehicle_housings, lamps, lamp_colors)
 	for m: int in layout.ped_count():
 		_ped_parts(layout, m, ped_housings, lamps, lamp_colors)
+	var spacing: float = _controller.layout.block_spacing
 	add_child(
-		TrafficLightAssets.housing_instances(
-			"VehicleHousings", TrafficLightAssets.housing_mesh("vehicle"), vehicle_housings
+		TrafficLightAssets.housing_quarters(
+			"VehicleHousings", TrafficLightAssets.housing_mesh("vehicle"), vehicle_housings, spacing
 		)
 	)
 	add_child(
-		TrafficLightAssets.housing_instances(
-			"PedHousings", TrafficLightAssets.housing_mesh("ped"), ped_housings
+		TrafficLightAssets.housing_quarters(
+			"PedHousings", TrafficLightAssets.housing_mesh("ped"), ped_housings, spacing
 		)
 	)
 	var lamp_inst := _instances("Lamps", mesh, lamps, lamp_colors, _lamp_material(), true)

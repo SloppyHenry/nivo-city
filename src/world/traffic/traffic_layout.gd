@@ -43,12 +43,15 @@ var ped_road_axes: Array[int] = []
 var ped_intersections: Array[int] = []
 ## Anzahl der Kreuzungen, auf die [member vehicle_intersections] zeigt.
 var intersection_count: int = 0
+## Blockabstand der Karte (für Viertel-Batches der Ampelgehäuse, A1.4).
+var block_spacing: float = QuarterBatchNode.DEFAULT_SPACING
 
 
 ## Legt alle Ampeln aus dem Straßennetz fest.
 static func build(network: RoadNetwork) -> TrafficLayout:
 	var layout := TrafficLayout.new()
 	layout.intersection_count = network.intersections.size()
+	layout.block_spacing = network.config.block_spacing
 	for i: int in network.intersections.size():
 		layout._add_vehicle_lights(network, i)
 		if network.has_pedestrian_crossings(i):
