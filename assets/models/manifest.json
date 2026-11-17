@@ -1,5 +1,65 @@
 {
   "files": {
+    "baeume/ahorn.glb": {
+      "file": "ahorn.glb",
+      "group": "baeume",
+      "sha256": "88bed83043e35fe5fbe226b4a75d27bf900fb1e817db94f7de7df53c7a5775b0",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/birke.glb": {
+      "file": "birke.glb",
+      "group": "baeume",
+      "sha256": "d54b4ee665111d5959babe70ed04c9a30d41da78da232ca77f8601dbd70e2f4b",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/fichte.glb": {
+      "file": "fichte.glb",
+      "group": "baeume",
+      "sha256": "040ce7f7cf360f313b06b5d0d960a4c8971b31b429a8431f134121d56bd0cfb2",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/ginkgo.glb": {
+      "file": "ginkgo.glb",
+      "group": "baeume",
+      "sha256": "994b966e5e148c0d3dfc7b028fc044c46a4504de91a79f177dba50c500323c2d",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/kiefer.glb": {
+      "file": "kiefer.glb",
+      "group": "baeume",
+      "sha256": "73a09e9aee7007e6da736ff4e0f306d209376a381ef28b424622b42c226bc661",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/kirsche.glb": {
+      "file": "kirsche.glb",
+      "group": "baeume",
+      "sha256": "0bc4fdcda91363d81fd9920d337983ae78b509eec624259e88d9529e5fbe3a91",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/linde.glb": {
+      "file": "linde.glb",
+      "group": "baeume",
+      "sha256": "b18977b690aef732f01542698b9cdf1f86d21e3036c6269d9c6cb79bd56c2524",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/neonbaum.glb": {
+      "file": "neonbaum.glb",
+      "group": "baeume",
+      "sha256": "0314ca70fe074e134cf411694a968c98d9aa1a7271a90efaf9ef17bed8ec70e0",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/platane.glb": {
+      "file": "platane.glb",
+      "group": "baeume",
+      "sha256": "3955a0ead0c356fc71e8388cf1565dd1fc664153458fe8fbfa336f0d65cdd525",
+      "source_package": "neonpixel-baeume"
+    },
+    "baeume/strassenbaum.glb": {
+      "file": "strassenbaum.glb",
+      "group": "baeume",
+      "sha256": "821ca8c1bdf4bffec23f3a8d0b0c53fc8856b9a8f67b77b69a6ceef5c62454b5",
+      "source_package": "neonpixel-baeume"
+    },
     "strasse/ampel.glb": {
       "file": "ampel.glb",
       "group": "strasse",

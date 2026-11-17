@@ -61,7 +61,9 @@ func generate() -> void:
 	signs.build(SignPlanner.plan(buildings, network.building_lots, _rng), config.block_spacing)
 	_build_zones(lamps.budget)
 	_build_traffic(network)
-	_build_furniture(network, lamps)
+	var walk := SidewalkGraph.build(network)
+	_build_furniture(network, lamps, walk)
+	_build_trees(network, walk, lamps.layout, lamps.budget)
 	_build_citizens(network)
 	_build_vehicles(network)
 	city_built.emit(network)
@@ -82,11 +84,21 @@ func _build_traffic(network: RoadNetwork) -> void:
 
 
 ## Straßenmöbel entlang der Gehwege (A1.3): Bauplan + GLB-Batches.
-func _build_furniture(net: RoadNetwork, lamps: StreetLamps) -> void:
+func _build_furniture(net: RoadNetwork, lamps: StreetLamps, walk: SidewalkGraph) -> void:
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
-	furniture.build(net, SidewalkGraph.build(net), lamps.layout, traffic.layout, _rng)
+	furniture.build(net, walk, lamps.layout, traffic.layout, _rng)
+
+
+## GLB-Bäume: Straßenbäume im Kern, Park- und Randbäume je Zone (A2.2).
+func _build_trees(
+	net: RoadNetwork, walk: SidewalkGraph, lamp_layout: LampLayout, budget: LightBudget
+) -> void:
+	var trees := TreeProps.new()
+	trees.name = "Trees"
+	add_child(trees)
+	trees.build(net, walk, lamp_layout.positions, budget, _rng)
 
 
 ## Bürger:innen auf den Gehwegen; die Zahl folgt der Bevölkerungsdichte.

@@ -32,6 +32,53 @@ static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := 
 	return mesh
 
 
+## Wie [method flatten], aber biegsame Teile (Name endet auf _gras/_bluehen/
+## _laub/_krone/_lichter, siehe PlantMaterial) bekommen pro Ursprungsmaterial
+## ein Wind-ShaderMaterial – für Pflanzen-MultiMeshes (A2.2).
+static func flatten_plant(root: Node3D, skip_parts: PackedStringArray) -> ArrayMesh:
+	var buckets := {}
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if _skipped(mi, root, skip_parts):
+			continue
+		_merge_plant(buckets, mi, _relative(mi, root))
+	var mesh := ArrayMesh.new()
+	for key: Variant in buckets.keys():
+		var bucket: Dictionary = buckets[key]
+		var arrays: Array = bucket["arrays"]
+		_trim_empty(arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var out_mat: Material = bucket["material"]
+		if out_mat != null:
+			mesh.surface_set_material(mesh.get_surface_count() - 1, out_mat)
+	return mesh
+
+
+## Biegsame Teile in einen Wind-Bucket, starre wie gehabt ins Material-Bucket.
+static func _merge_plant(buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D) -> void:
+	var factor: float = PlantMaterial.factor_for(mi.name)
+	var mesh := mi.mesh
+	for s: int in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var material: Material = mesh.surface_get_material(s)
+		if material == null:
+			material = mi.material_override
+		var key: Variant = material if material != null else &"__kein_material__"
+		var out_mat: Material = material
+		if factor >= 0.0 and material != null:
+			var extras: Dictionary = mi.get_meta("extras", {}) as Dictionary
+			if mi.name.ends_with("_lichter") and mi.get_parent() is MeshInstance3D:
+				extras = (mi.get_parent() as MeshInstance3D).get_meta("extras", {}) as Dictionary
+			var height: float = float(
+				extras.get("biege_hoehe_m", PlantMaterial.DEFAULT_BEND_HEIGHT)
+			)
+			var stiff: float = float(extras.get("steifheit", 1.0))
+			key = "wind_%d_%.2f" % [material.get_instance_id(), factor]
+			out_mat = PlantMaterial.material_for(material, height, stiff, factor)
+		if not buckets.has(key):
+			buckets[key] = {"arrays": _empty_arrays(), "material": out_mat}
+		_append_surface(buckets[key], arrays, rel)
+
+
 ## Gemeinsames Material für die gemergte Klartext-Oberfläche (Lazy-Singleton).
 static var _plain: StandardMaterial3D = null
 

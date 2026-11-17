@@ -22,7 +22,7 @@ static var _cache: Dictionary = {}
 static func apply(root: Node, bend_height: float = -1.0) -> void:
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
-		var factor: float = _factor(mi.name)
+		var factor: float = factor_for(mi.name)
 		if factor < 0.0:
 			continue
 		var extras: Dictionary = mi.get_meta("extras", {}) as Dictionary
@@ -40,11 +40,18 @@ static func apply(root: Node, bend_height: float = -1.0) -> void:
 
 
 ## Wind-Faktor zur Mesh-Endung; -1 = nicht biegsam.
-static func _factor(mesh_name: String) -> float:
+static func factor_for(mesh_name: String) -> float:
 	for suffix: String in SUFFIX_FACTOR:
 		if mesh_name.ends_with(suffix):
 			return float(SUFFIX_FACTOR[suffix])
 	return -1.0
+
+
+## Wind-ShaderMaterial zu einem Ursprungsmaterial (für flatten_plant, A2.2).
+static func material_for(
+	old: Material, height: float, stiff: float, factor: float
+) -> ShaderMaterial:
+	return _material(old, height, stiff, factor)
 
 
 ## ShaderMaterial mit übernommenen Albedo/Emission des alten Materials; gecacht.
