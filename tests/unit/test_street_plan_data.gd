@@ -1,0 +1,78 @@
+extends "res://tests/test_case.gd"
+## Tests für StreetPlanData und GroundHeight (S1.2): Laden des Plans, Höhen
+## aus Datei oder GroundHeight, Fehlerfälle.
+
+const PLAN := "res://resources/city/street_plan.json"
+
+
+## Der echte Plan lädt: Anzahlen wie im JSON, Punkte innerhalb ±600 (Stadt
+## ±452 plus Außenanschlüsse bis ±572).
+func test_load_real_plan() -> void:
+	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	assert_true(data != null, "Plan lädt")
+	assert_eq(data.roads.size(), 89, "89 Straßen")
+	assert_eq(data.tracks.size(), 5, "5 Gleise")
+	assert_eq(data.plazas.size(), 7, "7 Plätze")
+	assert_eq(data.areas.size(), 7, "7 Gebiete")
+	assert_eq(data.gates.size(), 6, "6 Gates")
+	assert_eq(data.cul_de_sacs.size(), 4, "4 Wendehammer")
+	assert_eq(data.bridges.size(), 1, "1 Brücke")
+	assert_eq(data.half_extent, 452.0, "Halbe Kante 452 m")
+	for road: StreetPlanData.Poly in data.roads:
+		assert_true(road.cls >= 0, "Klasse gemappt: %s" % road.name)
+		assert_true(road.points.size() >= 2, "Mindestens 2 Punkte: %s" % road.name)
+		for p: Vector3 in road.points:
+			assert_true(absf(p.x) <= 600.0 and absf(p.z) <= 600.0, "Punkt innerhalb ±600")
+
+
+## Flacher Plan: jede Höhe ist 0 (aus GroundHeight).
+func test_flat_plan_all_y_zero() -> void:
+	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	for road: StreetPlanData.Poly in data.roads + data.tracks:
+		for p: Vector3 in road.points:
+			assert_eq(p.y, 0.0, "y = 0 auf flachem Boden")
+
+
+## Ein Plan mit [x, z, y] behält sein y; fehlendes y kommt vom Boden.
+func test_y_from_file_or_ground() -> void:
+	var json := """
+{
+  "meta": {"half_extent": 100.0},
+  "roads": [
+    {"class": "GRID", "name": "rampe", "points": [[0, 0, 5.0], [100, 0]]},
+    {"class": "MAIN", "name": "flach", "points": [[0, 10], [10, 10]]}
+  ]
+}
+"""
+	var path := "user://s1_test_plan.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(json)
+	f.close()
+	var data := StreetPlanData.load_file(path, GroundHeight.new())
+	assert_true(data != null, "Testplan lädt")
+	assert_eq(data.roads[0].points[0].y, 5.0, "y aus der Datei bleibt")
+	assert_eq(data.roads[0].points[1].y, 0.0, "fehlendes y = GroundHeight (0)")
+	assert_eq(data.roads[1].points[0].y, 0.0, "zweites y auch 0")
+	DirAccess.remove_absolute(path)
+
+
+## Fehlende oder kaputte Datei -> null, kein Absturz.
+func test_broken_file_returns_null() -> void:
+	assert_eq(
+		StreetPlanData.load_file("res://gibts_nicht.json", GroundHeight.new()),
+		null,
+		"fehlt -> null"
+	)
+	var path := "user://s1_kaputt.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{kein json")
+	f.close()
+	assert_eq(StreetPlanData.load_file(path, GroundHeight.new()), null, "kaputt -> null")
+	DirAccess.remove_absolute(path)
+
+
+## GroundHeight ist flach und ignoriert die Koordinaten.
+func test_ground_height_is_flat() -> void:
+	var g := GroundHeight.new()
+	assert_eq(g.height_at(0.0, 0.0), 0.0, "Mitte 0")
+	assert_eq(g.height_at(-452.0, 452.0), 0.0, "Rand 0")
