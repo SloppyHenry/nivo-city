@@ -26,6 +26,7 @@ res://
 │   │   └── settings_menu/ # settings_menu.tscn + settings_menu.gd
 │   ├── world/
 │   │   ├── world.tscn     # Wurzel der Spielwelt (ab Phase 2)
+│   │   ├── assets/        # GLB-Pipeline (ab A0): GlbMeta, GlbFlattener, AssetTheme, PlantMotion
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
 │   │   ├── terrain/       # HeightField, TerrainMesher, TerrainStreamer, Wasser (ab Welt-W0)
 │   │   ├── region/        # WorldMapData, Straßen-Wege, Landschafts-Inhalt, Regionalverkehr
@@ -43,7 +44,7 @@ res://
 │   ├── config/            # city_config_default.tres, traffic_timing.tres …
 │   ├── world/             # world_map.json + heightmap.f32 (Export, unveränderlich)
 │   └── profiles/          # vordefinierte Bürger-/Hundeprofile (optional)
-├── assets/                # nur Fremd- oder Rohdaten: fonts, audio, shaders, textures
+├── assets/                # Rohdaten: fonts, audio, shaders, textures + models/ (eigene GLBs via LFS, ab A0)
 ├── tests/                 # test_runner.gd, test_case.gd, unit/test_*.gd
 ├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh
 └── docs/                  # dieses und weitere Dokumente
