@@ -3,13 +3,17 @@ extends SceneTree
 ## Nutzer-Argumente: "raw" (ohne VSync messen), optional Pose name:yaw:pitch:dist:tx:ty:tz,
 ## optional "off:<name>", das ein System vor der Messung stilllegt (siehe OFF_NODES),
 ## optional "noshadow" (Mondlicht-Schatten aus – nur zum Profilieren),
-## optional "stage:<n>" (Sichtstufe 0=Nah, 1=Mittel, 2=Weit vor der Messung).
+## optional "stage:<n>" (Sichtstufe 0=Nah, 1=Mittel, 2=Weit vor der Messung),
+## optional "pop:<buerger:innen>:<fahrzeuge>" (max_citizens/max_vehicles der
+## gecachten Stadt-Konfiguration vor dem Laden der Welt setzen).
 
 var _frames: int = 0
 var _t0: int = 0
 var _pose: PackedStringArray = []
 var _raw: bool = false
 var _off: PackedStringArray = []
+## Populations-Vorgabe pop:C:V: -1 = unverändert.
+var _pop: Vector2i = Vector2i(-1, -1)
 var _no_shadow: bool = false
 var _no_post: bool = false
 ## Sichtstufe vor der Messung: -1 = eingestellt, 0..2 = vorgegeben.
@@ -57,10 +61,20 @@ func _initialize() -> void:
 			_no_post = true
 		elif arg.begins_with("stage:"):
 			_stage = int(arg.trim_prefix("stage:"))
+		elif arg.begins_with("pop:"):
+			var parts: PackedStringArray = arg.trim_prefix("pop:").split(":")
+			if parts.size() == 2:
+				_pop = Vector2i(int(parts[0]), int(parts[1]))
 		elif arg.contains(":"):
 			_pose = arg.split(":")
 	if _stage >= 0:
 		_stage = clampi(_stage, 0, 2)
+	if _pop.x >= 0:
+		# Resource-Cache: world.tscn lädt dieselbe Instanz und baut die Stadt mit diesen Werten.
+		var cfg: Resource = load("res://resources/config/city_config_default.tres")
+		cfg.set("max_citizens", _pop.x)
+		cfg.set("max_vehicles", _pop.y)
+		print("POP ", _pop.x, " ", _pop.y)
 	change_scene_to_file("res://src/world/world.tscn")
 
 
