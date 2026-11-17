@@ -26,8 +26,6 @@ const OFF_NODES: Dictionary = {
 	"trees": "Trees",
 	"plants": "Plants",
 	"zones": "ZoneStreamer",
-	"terrain": "Terrain",
-	"landscape": "Landscape",
 }
 
 ## Nachverarbeitungs-Flags für "nopost" (wie perf_driver.gd).

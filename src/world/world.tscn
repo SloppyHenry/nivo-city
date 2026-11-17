@@ -6,10 +6,6 @@
 [ext_resource type="Script" path="res://src/world/environment/debug_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://src/world/city/city_generator.gd" id="5_city"]
 [ext_resource type="Resource" path="res://resources/config/city_config_default.tres" id="6_config"]
-[ext_resource type="Script" path="res://src/world/terrain/terrain_streamer.gd" id="7_terrain"]
-[ext_resource type="Script" path="res://src/world/terrain/water_surfaces.gd" id="8_water"]
-[ext_resource type="Script" path="res://src/world/region/road_builder_region.gd" id="9_roads"]
-[ext_resource type="Script" path="res://src/world/region/landscape_streamer.gd" id="10_land"]
 [ext_resource type="Script" path="res://src/world/assets/plant_motion.gd" id="11_motion"]
 
 [node name="World" type="Node"]
@@ -25,18 +21,6 @@ script = ExtResource("3_env")
 [node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("4_camera")
 current = true
-
-[node name="Terrain" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
-script = ExtResource("7_terrain")
-
-[node name="Water" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
-script = ExtResource("8_water")
-
-[node name="Roads" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
-script = ExtResource("9_roads")
-
-[node name="Landscape" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
-script = ExtResource("10_land")
 
 [node name="City" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("5_city")

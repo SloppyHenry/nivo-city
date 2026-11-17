@@ -46,9 +46,6 @@ var half_extent: float = 100.0
 var car_centers: Array[Vector2] = []
 ## Mittelpunkte der Bürger:innen und Hunde (xz) als Hindernis für das Spielerauto.
 var ped_centers: Array[Vector2] = []
-## Höhenfeld und Straßenkorridor des Terrains (W2.6); null = flach y = 0.
-var ground: HeightField = null
-var corridor: RoadCorridor = null
 
 
 ## Meldet das Auto als Berührer bei [PlantMotion] an (A2.1).
@@ -122,22 +119,10 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	apply_pose()
 
 
-## Überträgt die Physik auf die Node-Transform; mit Gelände (W2.6) auch
-## Höhe, Nick und Roll aus den vier Radhöhen.
+## Überträgt die Physik auf die Node-Transform; die Stadt ist flach (y = 0).
 func apply_pose() -> void:
-	var y := 0.0
-	var pitch := 0.0
-	var roll := 0.0
-	if ground != null and corridor != null:
-		var wheels := CarPhysics.wheel_heights(
-			ground, corridor, GRID_HALF, physics.position, physics.yaw
-		)
-		var pose := CarPhysics.ground_pose(wheels, CarPhysics.WHEELBASE, CarPhysics.TRACK)
-		y = pose.y
-		pitch = pose.pitch
-		roll = pose.roll
-	position = Vector3(physics.position.x, y, physics.position.y)
-	rotation = Vector3(-pitch, physics.yaw, -roll)
+	position = Vector3(physics.position.x, 0.0, physics.position.y)
+	rotation = Vector3(0.0, physics.yaw, 0.0)
 
 
 ## Die Kamera springt sofort hinter das Auto.

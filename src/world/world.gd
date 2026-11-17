@@ -21,9 +21,6 @@ func _ready() -> void:
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_setup_driving()
-	_setup_ground()
-	_setup_roads()
-	_setup_landscape()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -40,31 +37,6 @@ func _setup_driving() -> void:
 	add_child(drive)
 	drive.setup(camera, city, view)
 	drive.driving_changed.connect(_on_driving_changed)
-
-
-## Kamera-Höhenfeld setzen: die Debug-Kamera bleibt mindestens 2 m über dem Gelände.
-func _setup_ground() -> void:
-	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
-	var camera: DebugCamera = scene.get_node("Camera3D") as DebugCamera
-	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
-	camera.ground = terrain.height_field()
-
-
-## Regionsstraßen rendern: holt sich Pfade, Profile und Höhenfeld vom Terrain-Knoten.
-func _setup_roads() -> void:
-	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
-	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
-	var roads_node: RoadBuilderRegion = scene.get_node("Roads") as RoadBuilderRegion
-	roads_node.setup(terrain.region_roads(), terrain.height_field())
-
-
-## Landschafts-Inhalt der Geländekacheln anlegen (W3): Karte, Landnutzung und
-## Höhenfeld kommen vom Terrain-Knoten.
-func _setup_landscape() -> void:
-	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
-	var terrain: TerrainStreamer = scene.get_node("Terrain") as TerrainStreamer
-	var landscape: LandscapeStreamer = scene.get_node("Landscape") as LandscapeStreamer
-	landscape.setup(terrain.map_data, terrain.land_uses(), terrain.height_field(), terrain)
 
 
 ## Hinweistext je nach Fahrmodus.

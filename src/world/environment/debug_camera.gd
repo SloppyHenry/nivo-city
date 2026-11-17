@@ -25,11 +25,8 @@ const ZOOM_STEP: float = 1.12
 const ZOOM_SPEED: float = 1.5
 const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
-## Mindestabstand der Kamera über dem Gelände (W1.5).
+## Mindestabstand der Kamera über dem Boden (y = 0).
 const MIN_GROUND_CLEARANCE: float = 2.0
-
-## Höhenfeld für die Gelände-Kollision; null = keine Kollision (z. B. im Test).
-var ground: HeightField = null
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
@@ -135,19 +132,15 @@ func _update_transform() -> void:
 	look_at(_cur_target, Vector3.UP)
 
 
-## Die Orbit-Position, mindestens MIN_GROUND_CLEARANCE über dem Gelände.
+## Die Orbit-Position, mindestens MIN_GROUND_CLEARANCE über dem Boden.
 func _camera_position() -> Vector3:
 	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, _cur_distance)
-	return clamp_above_ground(pos, ground, MIN_GROUND_CLEARANCE)
+	return clamp_above_ground(pos, MIN_GROUND_CLEARANCE)
 
 
-## Hebt [pos] auf mindestens [clearance] über dem Gelände; ohne Höhenfeld bleibt sie.
-static func clamp_above_ground(pos: Vector3, ground: HeightField, clearance: float) -> Vector3:
-	if ground == null:
-		return pos
-	var min_y := ground.world_y(pos.x, pos.z) + clearance
-	if pos.y < min_y:
-		pos.y = min_y
+## Hebt [pos] auf mindestens [clearance] über den flachen Boden (y = 0).
+static func clamp_above_ground(pos: Vector3, clearance: float) -> Vector3:
+	pos.y = maxf(pos.y, clearance)
 	return pos
 
 

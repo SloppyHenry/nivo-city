@@ -130,10 +130,6 @@ func _start(vehicle: Vehicle) -> void:
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
 	car.setup(color, _city.network.building_lots, MAP_HALF)
-	var terrain := _city.get_parent().get_node_or_null("Terrain") as TerrainStreamer
-	if terrain != null:
-		car.ground = terrain.height_field()
-		car.corridor = terrain.region_roads().corridor
 	car.place(pos, atan2(h.x, h.y))
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
