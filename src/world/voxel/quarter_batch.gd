@@ -28,6 +28,10 @@ const ROLE_GLOW: int = 2
 var _role: int = ROLE_MID
 ## Zeit seit der letzten Neuberechnung der Sichtenden.
 var _time: float = 0.0
+## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_last: int = 0
+## Mikrosekunden des längsten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_max: int = 0
 
 
 ## Baut einen Batch-Knoten aus [transforms]; [colors] und [customs] bleiben leer
@@ -121,6 +125,14 @@ func _process(delta: float) -> void:
 	if _time < REFRESH:
 		return
 	_time = 0.0
+	var t0 := Time.get_ticks_usec()
 	var end: float = _end_for(_role)
 	for child: Node in get_children():
 		(child as GeometryInstance3D).visibility_range_end = end
+	_record_build(Time.get_ticks_usec() - t0)
+
+
+## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
+func _record_build(usec: int) -> void:
+	build_usec_last = usec
+	build_usec_max = maxi(build_usec_max, usec)

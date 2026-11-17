@@ -26,6 +26,8 @@ const OFF_NODES: Dictionary = {
 	"trees": "Trees",
 	"plants": "Plants",
 	"zones": "ZoneStreamer",
+	"terrain": "Terrain",
+	"landscape": "Landscape",
 }
 
 ## Nachverarbeitungs-Flags für "nopost" (wie perf_driver.gd).
@@ -148,11 +150,12 @@ func _start_route(now: int) -> void:
 		_wi = 0
 
 
-## Beendet die laufende Route: CSV schreiben, HITCH-Zeile, auto freigeben, neu starten.
+## Beendet die laufende Route: CSV schreiben, HITCH-Zeile, TOP5, auto freigeben.
 func _finish_route() -> void:
 	var route: String = _routes[_route_i]
 	_write_csv(route, _run_base + _route_i)
 	_print_hitch(route)
+	_print_top5(route)
 	if HitchRoutes.is_auto(route):
 		HitchRoutes.auto_release(current_scene)
 		_car = null
@@ -189,6 +192,37 @@ func _apply_pose(route: String, t: float) -> void:
 	]
 	for i: int in names.size():
 		_cam.set(names[i], values[i])
+
+
+## Gibt die 5 Knoten mit dem höchsten build_usec_max der Route aus (T0.3).
+func _print_top5(route: String) -> void:
+	var found: Array = []
+	_collect_builders(current_scene, found)
+	found.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) > int(b[1]))
+	var count: int = mini(5, found.size())
+	for rank: int in count:
+		var e: Array = found[rank]
+		print(
+			(
+				"TOP route=%s rank=%d node=%s max_usec=%d last_usec=%d path=%s"
+				% [route, rank + 1, e[0], e[1], e[2], e[3]]
+			)
+		)
+
+
+## Sammelt rekursiv alle Knoten mit build_usec_max: [name, max, last, path].
+func _collect_builders(node: Node, found: Array) -> void:
+	if node.get("build_usec_max") is int:
+		found.append(
+			[
+				node.name,
+				node.get("build_usec_max"),
+				node.get("build_usec_last"),
+				str(node.get_path())
+			]
+		)
+	for child: Node in node.get_children():
+		_collect_builders(child, found)
 
 
 ## Schreibt die aufgenommenen Frames als CSV (eine Zeile je Frame: <frame>,<usec>).

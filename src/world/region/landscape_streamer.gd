@@ -17,6 +17,10 @@ var _terrain: TerrainStreamer = null
 var _content: Dictionary = {}
 var _pending: Array[Vector2] = []
 var _timer := 0.0
+## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_last: int = 0
+## Mikrosekunden des längsten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_max: int = 0
 var _props_mat: Material = null
 var _trunk_mat: Material = null
 var _box: BoxMesh = null
@@ -42,6 +46,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	var t0 := Time.get_ticks_usec()
 	var camera_xz := Vector2(camera.global_position.x, camera.global_position.z)
 	_timer += delta
 	if _timer >= UPDATE_INTERVAL:
@@ -49,6 +54,13 @@ func _process(delta: float) -> void:
 		_sync(camera_xz)
 	for i: int in BUILD_PER_FRAME:
 		_build_next()
+	_record_build(Time.get_ticks_usec() - t0)
+
+
+## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
+func _record_build(usec: int) -> void:
+	build_usec_last = usec
+	build_usec_max = maxi(build_usec_max, usec)
 
 
 ## Inhalt wegnehmen, dessen Kachel fehlt oder zu grob ist; fehlende Kacheln

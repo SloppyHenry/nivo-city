@@ -28,6 +28,10 @@ var _tile_steps: Dictionary = {}
 var _pending: Array[Vector2] = []
 var _timer := 0.0
 var _horizon: MeshInstance3D = null
+## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_last: int = 0
+## Mikrosekunden des längsten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_max: int = 0
 
 
 ## Höhenfeld, Landnutzung und optionaler Straßenkorridor; legt horizon-Mesh und Kacheln an.
@@ -89,6 +93,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	var t0 := Time.get_ticks_usec()
 	var camera_xz := Vector2(camera.global_position.x, camera.global_position.z)
 	_timer += delta
 	if _timer >= UPDATE_INTERVAL:
@@ -97,6 +102,13 @@ func _process(delta: float) -> void:
 		_free_stale(camera_xz)
 	for index: int in range(BUILD_PER_FRAME):
 		_build_next(camera_xz)
+	_record_build(Time.get_ticks_usec() - t0)
+
+
+## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
+func _record_build(usec: int) -> void:
+	build_usec_last = usec
+	build_usec_max = maxi(build_usec_max, usec)
 
 
 ## Die grobe Mesh über die ganze Karte; sie liegt 2 m unter dem Terrain.

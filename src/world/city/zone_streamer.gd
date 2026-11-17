@@ -11,6 +11,10 @@ var chunks: Array[ZoneChunk] = []
 ## Abstand der Chunk-Mittelpunkte zur Kamera, ab dem sie ausgeblendet werden.
 var radius: float = STREAM_RADIUS
 var _timer := 0.0
+## Mikrosekunden des letzten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_last: int = 0
+## Mikrosekunden des längsten Bau-Schritts in _process (nur Profilieren, T0.3).
+var build_usec_max: int = 0
 
 
 ## Nimmt die Chunks entgegen und blendet beim ersten Durchlauf.
@@ -26,7 +30,15 @@ func _process(delta: float) -> void:
 	if _timer < UPDATE_INTERVAL:
 		return
 	_timer = 0.0
+	var t0 := Time.get_ticks_usec()
 	_refresh()
+	_record_build(Time.get_ticks_usec() - t0)
+
+
+## Merkt [usec] als letzten und ggf. längsten Bau-Schritt.
+func _record_build(usec: int) -> void:
+	build_usec_last = usec
+	build_usec_max = maxi(build_usec_max, usec)
 
 
 ## Kamera holen und jede Sichtbarkeit neu setzen.
