@@ -28,7 +28,7 @@ res://
 │   │   ├── world.tscn     # Wurzel der Spielwelt (ab Phase 2)
 │   │   ├── assets/        # GLB-Pipeline (ab A0): GlbMeta, GlbFlattener, AssetTheme, PlantMotion
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
-│   │   ├── streets/       # ab S1: StreetPlanData, StreetGraph, BlockFinder (Straßennetz aus der Vorlage)
+│   │   ├── streets/       # ab S1: GroundHeight, StreetPlanData, StreetGraph, BlockFinder (Straßennetz aus der Vorlage, höhenfähig)
 │   │   ├── voxel/         # VoxelModel (Resource) + VoxelMeshBuilder
 │   │   ├── city/          # CityConfig, CityGenerator, BuildingFactory
 │   │   ├── roads/         # RoadNetwork, Lane, Intersection, Markierungen
