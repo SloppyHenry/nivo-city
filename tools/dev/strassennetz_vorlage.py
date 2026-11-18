@@ -103,9 +103,12 @@ def bw_x(z):
 line("sammel", (-H, -428), (H, -428), "Uferstraße")
 # Kulturmeile (Boulevard) und Querstraßen alle 88 m
 line("boulevard", (-H, -352), (220, -352), "Kulturmeile")
+# Kulturforum (Oper + Rathaus): Großblock x -176..0, Kulturmeile bis z = -264
+KF = (-176, 0, -264)
 for x in (-352, -264, -176, -88, 88, 176):
-    line("raster", (x, -428), (x, -308))
-line("raster", (-H, -308), (220, -308))
+    line("raster", (x, -428), (x, -352 if KF[0] < x < KF[1] else -308))
+line("raster", (-H, -308), (KF[0], -308))
+line("raster", (KF[1], -308), (220, -308))
 # Zentralallee
 line("boulevard", (0, -428), (0, 282), "Zentralallee")
 
@@ -114,7 +117,7 @@ SUPER = (44, 44, 132, 132)
 for x in range(-220, 221, 44):
     if x == 0:
         continue
-    zs = [(-308, 176)]
+    zs = [(KF[2] if KF[0] < x < KF[1] else -308, 176)]
     if x == 88:
         zs = [(-308, 44), (132, 176)]
     for z0, z1 in zs:
@@ -146,19 +149,15 @@ M = (-300, -60)
 line("raster", (-220, -308), (-220, 176))
 road("sammel", bez((-220, -264), (-280, -250), (-330, -150), M), "Laternengasse")
 road("sammel", bez(M, (-260, 10), (-330, 110), (-320, 176)), "")
-road("sammel", bez(M, (-360, -75), (-400, -30), (-H - 120, -20)), "Hafengasse → Velahafen")
+road("sammel", [M] + bez((-345, -70), (-385, -79), (-430, -30), (-H - 120, -20)), "Hafengasse → Velahafen")
+# Gassen: alle Enden an Straßen oder am Wall, keine Sackgassen
+road("gasse", [(-440, -308), (-440, 176), (-220, 176)], "Wallgasse")
 road("gasse", bez((-220, -132), (-250, -128), (-280, -100), M))
 road("gasse", bez((-220, 0), (-245, -10), (-275, -40), M))
-road("gasse", bez(M, (-370, -130), (-410, -220), (-440, -308)))
-road("gasse", bez((-322, -170), (-370, -180), (-410, -160), (-H, -165)))
-road("gasse", bez((-290, 40), (-350, 60), (-410, 95), (-H, 100)))
-road("gasse", bez((-220, 88), (-250, 80), (-270, 55), (-290, 40)))
-road("gasse", bez((-325, 110), (-380, 140), (-420, 150), (-H, 152)))
-road("gasse", bez((-220, -220), (-250, -225), (-270, -215), (-290, -205)))
-road("gasse", bez((-380, -132), (-385, -80), (-370, -40), (-360, -30)))
-road("gasse", bez((-405, -40), (-420, 20), (-400, 60), (-385, 82)))
-road("gasse", bez((-264, -308), (-262, -280), (-266, -262), (-270, -255)))
-road("gasse", bez((-352, -308), (-355, -260), (-340, -200), (-332, -170)))
+road("gasse", bez(M, (-360, -110), (-400, -200), (-440, -250)), "Kirchgasse")
+road("gasse", bez((-220, -220), (-300, -215), (-370, -190), (-440, -170)), "Zunftgasse")
+road("gasse", bez((-352, -308), (-360, -150), (-390, 20), (-385, 176)), "Mühlgasse")
+road("gasse", bez((-220, 88), (-300, 80), (-370, 95), (-440, 100)), "Brunnengasse")
 
 # Bahnhofsviertel: Fächer vom Bahnhofsplatz (0, 282)
 P = (0, 282)

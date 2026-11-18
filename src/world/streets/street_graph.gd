@@ -23,6 +23,8 @@ const MAX_GRADE: Array[float] = [0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14,
 const CAR_CLASSES: Array[int] = [
 	Class.MAIN, Class.BOULEVARD, Class.COLLECTOR, Class.GRID, Class.HIGHWAY, Class.RAMP
 ]
+## Im Graphen: Autoklassen plus Gassen (gebaut, Blockgrenze; Autos ab E10).
+const GRAPH_CLASSES: Array[int] = [0, 1, 2, 3, 9, 10, Class.LANE]
 
 ## Toleranz beim Knoten-Merging in Metern.
 const NODE_MERGE_M: float = 1.0
@@ -64,14 +66,14 @@ static func band_half(cls: int) -> float:
 	return ROAD_WIDTH[c] * 0.5 + SIDEWALK_WIDTH[c]
 
 
-## Baut den Car-Graphen aus dem Plan: nur [CAR_CLASSES] (D8: RESIDENTIAL/
-## LANE erst ab E10, FOOTPATH nie). Polylinien an Kreuzungen/Berührungen
+## Baut den Straßengraphen aus dem Plan: nur [GRAPH_CLASSES] (D8: RESIDENTIAL
+## erst ab E10, FOOTPATH nie; LANE ohne Autos). Polylinien an Kreuzungen/Berührungen
 ## (0,5 m) geteilt, Knoten näher als 1 m gemerged. Schwebende Enden snappen
 ## an die nächste Kante, isolierte Knoten werden entfernt.
 static func build(plan: StreetPlanData) -> StreetGraph:
 	var polys: Array = []
 	for road: StreetPlanData.Poly in plan.roads:
-		if not CAR_CLASSES.has(road.cls):
+		if not GRAPH_CLASSES.has(road.cls):
 			continue
 		polys.append({"cls": road.cls, "points": road.points})
 	var clipped := StreetPlazas.clip_roads(polys, plan)

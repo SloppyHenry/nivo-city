@@ -12,7 +12,7 @@ func test_real_plan_car_edges_connected() -> void:
 	var graph := StreetGraph.build(plan)
 	assert_true(graph.edges.size() > 50, "Genug Kanten: %d" % graph.edges.size())
 	for e: StreetGraph.Edge in graph.edges:
-		assert_true(StreetGraph.CAR_CLASSES.has(e.cls), "Nur Car-Klassen im Graphen")
+		assert_true(StreetGraph.GRAPH_CLASSES.has(e.cls), "Nur Graph-Klassen im Graphen")
 	var seen := {}
 	var queue: Array[int] = [0]
 	seen[0] = true

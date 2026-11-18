@@ -33,6 +33,10 @@ class Block:
 	var tip_angle: float = 180.0
 
 
+## Weiteste Entfernung eines Blocks zu einem Gebietsrechteck (m).
+const AREA_REACH := 30.0
+
+
 ## Alle Blöcke des Car-Graphen [graph]; Gebiete aus [plan], Höhen aus [ground].
 static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight) -> Array[Block]:
 	var blocks: Array[Block] = []
@@ -256,15 +260,13 @@ static func _centroid(poly: PackedVector2Array) -> Vector2:
 	return c / float(poly.size())
 
 
-## Name des Gebiets, dessen Rechteck [c] enthält; sonst nächster Mittelpunkt.
+## Name des Gebiets, dessen Rechteck [c] enthält; sonst das nächste Gebiet
+## bis [AREA_REACH] m Abstand, weiter draußen (Autobahn, Land) leer.
 static func _area_name(plan: StreetPlanData, c: Vector2) -> String:
-	for a: StreetPlanData.Area in plan.areas:
-		if a.rect.has_point(c):
-			return a.name
 	var best := ""
-	var best_d := INF
+	var best_d := AREA_REACH
 	for a: StreetPlanData.Area in plan.areas:
-		var d := a.rect.get_center().distance_to(c)
+		var d := c.distance_to(c.clamp(a.rect.position, a.rect.end))
 		if d < best_d:
 			best_d = d
 			best = a.name

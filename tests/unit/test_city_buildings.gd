@@ -80,6 +80,9 @@ func test_real_city_no_overlap_and_no_road() -> void:
 	var seen: Array[PackedVector2Array] = []
 	var bad := 0
 	for p: GlbPlacement in _real():
+		if BlockBuildingPlanner.FIXED.has(p.group + "/" + p.model):
+			seen.append(p.footprint)  # feste Wahrzeichen stehen außerhalb von Blöcken
+			continue
 		if GlbPlacement.overlaps(p.footprint, seen) or not _inside_some_block(p.footprint, 0.0):
 			bad += 1
 		elif not _inside_some_block(_model_box(p), MIN_SIDEWALK):

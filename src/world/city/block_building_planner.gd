@@ -54,12 +54,18 @@ const AREA_MODELS: Dictionary = {
 		"stadtbauten/parkhaus",
 	],
 }
-## Wahrzeichen je Gebiet, je eines (lage_gebiet aus den GLBs).
+## Wahrzeichen je Gebiet, je eines (lage_gebiet aus den GLBs). Oper und
+## Rathaus stehen im Kulturforum (Großblock an der Kulturmeile, Mitte im
+## Türmeviertel-Rechteck).
 const LANDMARKS: Dictionary = {
-	"KULTURMEILE":
-	["wahrzeichen/oper", "wahrzeichen/museum", "wahrzeichen/konzerthaus", "wahrzeichen/bibliothek"],
-	"BAHNHOFSVIERTEL": ["wahrzeichen/hauptbahnhof"],
-	"TÜRMEVIERTEL": ["wahrzeichen/rathaus"],
+	"KULTURMEILE": ["wahrzeichen/museum", "wahrzeichen/konzerthaus", "wahrzeichen/bibliothek"],
+	"TÜRMEVIERTEL": ["wahrzeichen/oper", "wahrzeichen/rathaus"],
+}
+## Wahrzeichen an festen Stellen außerhalb von Blöcken: Mitte (xz), Blickrichtung
+## der Front, Gebiet. Der Hauptbahnhof steht am Gleisvorfeld südlich des
+## Bahnhofsplatzes (0, 282; Radius 18 m) und schaut auf den Platz.
+const FIXED: Dictionary = {
+	"wahrzeichen/hauptbahnhof": [Vector2(0, 330), Vector2(0, -1), "BAHNHOFSVIERTEL"],
 }
 ## Höchstens so oft je Block (Einzelbauten, die gereiht seltsam wirken).
 const MAX_PER_BLOCK: Dictionary = {
@@ -74,6 +80,10 @@ const STEP := 2.0
 ## Kürzere Blockkanten bekommen keine Gebäude.
 const MIN_EDGE := 6.0
 const TOL_AREA := 0.5
+## Innenringe ab dieser Blockfläche (m²), Versatz je Ring (m), Zahl der Ringe.
+const INNER_MIN_AREA := 4000.0
+const INNER_STEP := 22.0
+const INNER_RINGS := 3
 
 
 ## [rects]: "gruppe/modell" -> Rect2 des Grundrisses in Godot-lokal xz
@@ -83,6 +93,7 @@ static func plan(
 ) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
 	var usable := _usable(blocks)
+	_place_fixed(rects, avoid, out)
 	_place_landmarks(usable, rects, avoid, out)
 	var taken: Array[PackedVector2Array] = avoid.duplicate()
 	for p: GlbPlacement in out:
@@ -91,6 +102,10 @@ static func plan(
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed + i * 7919
 		_fill_block(usable[i], rects, taken, rng, out)
+		for ring: BlockFinder.Block in BlockRings.inner(
+			usable[i], INNER_MIN_AREA, INNER_STEP, INNER_RINGS
+		):
+			_fill_block(ring, rects, taken, rng, out)
 	return out
 
 
@@ -126,6 +141,35 @@ static func _place_landmarks(
 				if p != null:
 					out.append(p)
 					break
+
+
+static func _place_fixed(
+	rects: Dictionary, avoid: Array[PackedVector2Array], out: Array[GlbPlacement]
+) -> void:
+	for key: String in FIXED:
+		if not rects.has(key):
+			continue
+		var spot: Array = FIXED[key]
+		var p := place_at(key, rects[key], spot[0], spot[1], spot[2])
+		if not GlbPlacement.overlaps(p.footprint, avoid):
+			out.append(p)
+
+
+## Gebäude [key] mit Grundrissmitte bei [center], Front in Richtung [forward].
+static func place_at(
+	key: String, rect: Rect2, center: Vector2, forward: Vector2, area: String
+) -> GlbPlacement:
+	var right := Vector2(-forward.y, forward.x)
+	var c := rect.get_center()
+	var origin := center - right * c.x + forward * c.y
+	var xf := GlbPlacement.frame(origin, right, forward, 0.0)
+	var p := GlbPlacement.new()
+	p.group = key.get_slice("/", 0)
+	p.model = key.get_slice("/", 1)
+	p.transform = xf
+	p.footprint = GlbPlacement.polygon_to_world(xf, rect_to_blender(rect))
+	p.area_name = area
+	return p
 
 
 static func _first_fit_on_block(

@@ -64,7 +64,9 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 		taken.append(p.footprint)
 	var rects := {}
 	for keys: Array in (
-		BlockBuildingPlanner.AREA_MODELS.values() + BlockBuildingPlanner.LANDMARKS.values()
+		BlockBuildingPlanner.AREA_MODELS.values()
+		+ BlockBuildingPlanner.LANDMARKS.values()
+		+ [BlockBuildingPlanner.FIXED.keys()]
 	):
 		for key: String in keys:
 			rects[key] = BuildingAssets.rect(key)
