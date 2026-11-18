@@ -24,15 +24,15 @@ const STRAIGHT_EPS := 0.02
 const TAPER_RATIO := 5.0
 ## Kürzeste Übergangslänge in m (gesamt, beide Arme).
 const TAPER_MIN := 6.0
-## Ein Ribbon zwischen zwei Kreuzungen ist mindestens so lang (m); kürzere
-## Kanten gehen in die Kreuzungsfläche über (Kreuzungsverbund).
 ## Längste Ribbon-Teilung in m (lange Kanten werden unterteilt).
 const MAX_RIBBON_SEG: float = 20.0
+## Ein Ribbon zwischen zwei Kreuzungen ist mindestens so lang (m); kürzere
+## Kanten gehen in die Kreuzungsfläche über (Kreuzungsverbund).
 const MIN_RIBBON := 3.0
 ## Stichkanten (Ende ohne Wendehammer) sind mindestens so lang (m).
+const MIN_STUB := 6.0
 ## Enden näher als so viel (m) an einer fremden Kante rasten dort ein.
 const NEAR_END_SNAP: float = 6.0
-const MIN_STUB := 6.0
 ## Außenecke (Lücke > 180°) wird nur gespitzt, wenn die Spitze höchstens
 ## so viele Halbbreiten vom Mittelpunkt entfernt liegt, sonst abgeschrägt.
 const MITER_LIMIT := 3.0
@@ -47,10 +47,10 @@ const CUL_SEGMENTS := 32
 
 ## Kleinster zulässiger Kurvenradius der Mittellinie je Klasse in m.
 const MIN_CURVE_RADIUS: Array[float] = [10.0, 10.0, 12.0, 8.0, 8.0, 8.0, 4.0]
-## Messtoleranz: Kurvenradius gilt ab diesem Anteil des Mindestradius als erfüllt
-## (die Messung am Polygonzug liegt knapp unter dem Radius des Bogens).
 ## Faktor, mit dem der Bézier-Bogen den Mindestradius übertrifft (Scheitel ~0,7 R).
 const BEZIER_K: float = 1.5
+## Messtoleranz: Kurvenradius gilt ab diesem Anteil des Mindestradius als erfüllt
+## (die Messung am Polygonzug liegt knapp unter dem Radius des Bogens).
 const CURVE_TOLERANCE := 0.85
 ## Winkelschritt beim Neuberechnen von Kurven in Grad.
 const CURVE_STEP_DEG := 5.0

@@ -1,0 +1,62 @@
+# Straßenregeln (Regelwerk des Straßennetzes)
+
+Vorbild: Cities: Skylines. Plan (`street_plan.json`) → Graph (`StreetGraph`) →
+**Normalisierung** (`StreetNormalizer`) → **Kreuzungsmodell** (`StreetNodeShape`,
+`StreetCluster`) → Meshes (`StreetMesher`, `StreetMarkings`, `StreetPlazas`).
+Alle Parameter stehen zentral in `src/world/streets/rules/street_rules.gd`
+(`StreetRules`); die Regelprüfung (`StreetChecker`) liest dieselben Werte.
+
+## Prüfen
+
+```bash
+godot --headless --path . -s tools/dev/street_rules_check.gd
+godot --headless --path . -s tools/dev/street_rules_check.gd -- crop:<x>:<z>:<halbe Breite m> [clean]
+```
+
+Schreibt `.gyro_tmp/shots/street_rules.png` (2 px = 1 m; Knotentypen farbig,
+Verstöße als Ringe; `clean` ohne Ringe/Knoten) und `street_rules.txt` (Zähler je
+Regel, Verstöße mit Koordinaten, Kennzahlen). `tests/unit/test_street_rules.gd`
+erzwingt **0 Verstöße** im echten Plan – `./tools/check.sh` schlägt sonst fehl.
+
+## Regeltabelle
+
+| Regel (Prüf-ID) | Parameter (`StreetRules`) | Wert | Begründung |
+|---|---|---|---|
+| Eckradien (Bordstein) | `CORNER_RADIUS` je Klasse, Paar = Minimum; `MAX_TANGENT`; `MIN_CORNER_RADIUS` | 10/10/7/5/4/3/0 m; 8 m; 0,6 m | Nebenstraße bestimmt die Ecke; spitze Ecken bekommen kleineren Radius (r = T·tan(α/2)) statt Spitzen. |
+| Mindestwinkel zwischen Armen (`arm_angle`) | `MIN_ARM_ANGLE_DEG` | 20° | Spitzere Arme erzeugen Keile ohne Fahrbahn; Plan-Broadway (27°) bleibt erlaubt. |
+| Übergang bei Breitenwechsel (`taper`) | `TAPER_RATIO`, `TAPER_MIN` | 5 m je m Halbbreite, ≥ 6 m | Fahrbahn verengt sich schräg statt mit Stufe. |
+| Mindestabstand Knoten / Ribbon (`stub`) | `MIN_RIBBON`, `MIN_STUB` | 3 m, 6 m | Kürzere Kanten gehen im Kreuzungsverbund auf; Stichkanten < 6 m entfallen. |
+| Einrasten naher Enden | `NEAR_END_SNAP` | 6 m | Ende knapp neben fremder Kante (Plan: Sackgasse 2 m hinter der Randstraße) wird T-Knoten bzw. auf vorhandenen Knoten gesetzt. |
+| Biegeknoten (`bend_node`) | – | Grad 2, gleiche Klasse | Wird zur Polylinie aufgelöst. |
+| Kurven (`curve_radius`) | `MIN_CURVE_RADIUS` je Klasse, `BEZIER_K`, `ROUND_MAX_SHARE`, `ROUND_MIN_DEG`, `CURVE_TOLERANCE` | 10/10/12/8/8/8/4 m; 1,5; 0,5; 1°; 0,85 | Knicke werden mit quadratischem Bézier gerundet (Scheitelradius ≈ 0,7·R, daher Faktor 1,5), höchstens die halbe Segmentlänge. Douglas-Peucker (0,03 m) macht Geraden zu langen Segmenten. |
+| Gerade Zuläufe (`lead_in`) | `LEAD_BLEND`, `BLEND_LEN` | 3 m, 24 m | Innerhalb des Kreuzungsabzugs ist der Arm gerade, danach Bézier-Einblendung in die Kurve. |
+| Enden | `END_CLEAR` | 1,5 m | Punkte direkt am Kantenende entfallen. |
+| Knotentypen | `NodeType`, `node_type()` | END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI | Steuern Markierungen und Kreuzungsform. |
+| Kreuzungsform (`triangulation`) | `MITER_LIMIT`, `ARC_STEP_DEG` | 3 Halbbreiten; 12° | Ein Polygon je Verbund mit Eckradien; Außenecken gespitzt oder abgeschrägt. |
+| Bordstein / Gehweg | `CURB_WIDTH` | 0,3 m | Kantstein liegt am Fahrbahnrand und folgt Ecken, Gehweg schließt an. |
+| Wendehammer | `CUL_RADIUS`, `CUL_SEGMENTS` | 11 m, 32 | Scheibe am Sackgassenende laut Plan. |
+| Markierungen je Knotentyp | `CROSSING_TYPES`, `CROSSING_GAP`, `SIGNAL_CLASSES` | T, CROSS, Y, MULTI; 1 m; MAIN/BOULEVARD/COLLECTOR | Zebra/Haltelinie nur an echten Kreuzungen signalisierter Klassen, nie in Verbünden oder Wendehämmern (`marking_off` prüft, dass alles auf Asphalt liegt). |
+| Ribbon-Teilung | `MAX_RIBBON_SEG` | 20 m | Lange 2-Punkt-Kanten werden geteilt: Schneidpräzision, Höhen. |
+| Mesh-Regeln | – | – | `asphalt_overlap`, `sidewalk_overlap`, `curb_overlap`, `sidewalk_on_asphalt`, `curb_on_asphalt`, `degenerate` (Fläche < 1e-4 m²), `facing` (alle Dreiecke nach oben), `plaza_overlap`. |
+
+## So ändert man eine Regel
+
+1. Wert in `street_rules.gd` ändern (nur dort).
+2. `street_rules_check.gd` laufen lassen und Bild/Bericht ansehen.
+3. Neue Verstöße beheben oder die zugehörige Regel bewusst lockern und hier
+   (Spalte „Wert“, „Begründung“) nachziehen.
+4. `./tools/check.sh` muss `ALLES GRÜN` melden.
+
+Neue Regel: ID in `StreetReport.RULES` eintragen, in `StreetChecker` (Graph-Regeln)
+oder `StreetMeshCheck` (Mesh-Regeln) prüfen, Zeile in dieser Tabelle ergänzen.
+
+## Kreuzungsmodell (Kurzfassung)
+
+* Jeder Knoten bekommt aus seinen Armen ein Polygon: zwischen benachbarten Armen
+  eine Lücke (`StreetGap`: Rundung, scharf, Sehne, Taper, Gehrung oder Fase).
+  Die Arme enden am Schnitt dieser Lücken (`pull`), Ribbons beginnen dort.
+* Kurze Kanten und überlappende Knoten werden zu einem **Verbund**
+  (`StreetCluster`): Asphalt, Gehweg und Kantstein als vereinigte Polygone.
+* `StreetClip.layered` schneidet jedes Ribbon-Dreieck an den Verbundflächen und
+  allen vorher gezeichneten Dreiecken ab – keine Überlappungen, auch nicht an
+  der Innenseite enger Kurven.
