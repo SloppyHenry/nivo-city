@@ -42,6 +42,8 @@ func _fill_blocks(img: Image, blocks: Array, plan: StreetPlanData) -> void:
 					idx = i
 					break
 			color = NeonPalette.NEON_COLORS[idx % NeonPalette.NEON_COLORS.size()].darkened(0.78)
+		if not b.island.is_empty():
+			color = NeonPalette.NEON_COLORS[0]
 		_fill_poly(img, b.polygon, color)
 
 

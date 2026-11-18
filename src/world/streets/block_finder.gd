@@ -26,6 +26,11 @@ class Block:
 	var base_height: float = 0.0
 	## true beim äußeren Face (Randstreifen außerhalb des Graphen).
 	var outer: bool = false
+	## Times-Square-Insel ([BlockIslands]): Modellname, leer = normaler Block.
+	var island: String = ""
+	## Inseln: spitzeste Ecke (Ankerpunkt des Modells) und Winkel dort (Grad).
+	var tip: Vector2 = Vector2.ZERO
+	var tip_angle: float = 180.0
 
 
 ## Alle Blöcke des Car-Graphen [graph]; Gebiete aus [plan], Höhen aus [ground].
@@ -48,6 +53,7 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 		block.area_name = _area_name(plan, _centroid(block.polygon))
 		block.base_height = _mean_height(block.polygon, ground)
 		blocks.append(block)
+	BlockIslands.classify(blocks, graph)
 	return blocks
 
 
