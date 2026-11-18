@@ -3,6 +3,8 @@ extends RefCounted
 ## Wendet die Netzregeln auf einen fertig gesnappten Graphen an (siehe
 ## `docs/STRASSENREGELN.md`), in dieser Reihenfolge:
 ##   1. Stümpfe (Sackgassen-Kanten < [constant StreetRules.MIN_STUB]) entfallen,
+##   1c. Sackgassen ohne Wendehammer (Nebenstraßen < DEAD_END_MAX) entfallen,
+##       aus + wird T,
 ##   1b. Enden knapp neben einer fremden Kante rasten auf ihr ein (T-Knoten),
 ##   2. Knoten mit zwei Kanten gleicher Klasse lösen sich zur Polylinie auf,
 ##   3. Wendehämmer werden markiert,
@@ -13,11 +15,76 @@ extends RefCounted
 static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	drop_stubs(graph)
 	snap_near_ends(graph)
+	prune_dead_ends(graph, plan)
+	merge_close_junctions(graph)
+	prune_dead_ends(graph, plan)
 	dissolve_bends(graph)
 	graph.compact()
 	mark_culs(graph, plan)
 	shape_curves(graph)
 	graph.compact()
+
+
+## Kurze Nebenstraßen-Kanten zwischen zwei Kreuzungen, von denen eine an einer
+## Hauptstraße (bis [constant StreetRules.HUB_MAJOR_CLASS]) liegt, fallen weg: beide Kreuzungen stehen frei
+## (eine saubere Hauptkreuzung, die Nebenkreuzung wird zum T).
+static func merge_close_junctions(graph: StreetGraph) -> void:
+	var changed := true
+	while changed:
+		changed = false
+		for i: int in graph.edges.size():
+			var e := graph.edges[i]
+			if StreetMesher.path_length(e.points) >= StreetRules.JUNCTION_MERGE:
+				continue
+			if graph.degree_of(e.a) < 3 or graph.degree_of(e.b) < 3:
+				continue
+			var keep := e.a if _has_major(graph, e.a) else (e.b if _has_major(graph, e.b) else -1)
+			if keep < 0 or e.cls <= StreetRules.HUB_MAJOR_CLASS:
+				continue
+			# Die Nebenkreuzung muss danach noch eine Kreuzung (T) sein, kein Knick.
+			if graph.degree_of(e.b if keep == e.a else e.a) < 4:
+				continue
+			graph.edges.remove_at(i)
+			graph.compact()
+			changed = true
+			break
+
+
+static func _has_major(graph: StreetGraph, n: int) -> bool:
+	for e: StreetGraph.Edge in graph.edges:
+		if (e.a == n or e.b == n) and e.cls <= StreetRules.HUB_MAJOR_CLASS:
+			return true
+	return false
+
+
+## Entfernt Nebenstraßen-Sackgassen ohne Wendehammer, die kürzer als
+## [constant StreetRules.DEAD_END_MAX] sind (z. B. Stummel an Plätzen): die
+## Kreuzung, an der sie abzweigen, wird zum T (wiederholt bis stabil).
+static func prune_dead_ends(graph: StreetGraph, plan: StreetPlanData) -> void:
+	var changed := true
+	while changed:
+		changed = false
+		for i: int in graph.edges.size():
+			var e := graph.edges[i]
+			if e.cls < StreetRules.PRUNE_MIN_CLASS:
+				continue
+			var end := (
+				e.a if graph.degree_of(e.a) == 1 else (e.b if graph.degree_of(e.b) == 1 else -1)
+			)
+			if end < 0 or _is_cul(graph.nodes[end], plan):
+				continue
+			if StreetMesher.path_length(e.points) < StreetRules.DEAD_END_MAX:
+				graph.edges.remove_at(i)
+				graph.compact()
+				changed = true
+				break
+
+
+static func _is_cul(pos: Vector3, plan: StreetPlanData) -> bool:
+	for c: StreetPlanData.Point in plan.cul_de_sacs:
+		if Vector2(c.point.x, c.point.z).distance_to(Vector2(pos.x, pos.z)) < 3.0:
+			return true
+	return false
 
 
 ## Enden (Grad 1) näher als [constant StreetRules.NEAR_END_SNAP] an einer fremden

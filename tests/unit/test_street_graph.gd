@@ -33,8 +33,11 @@ func test_broadway_crossings_have_degree_4() -> void:
 		if not graph.node_classes[n].has(StreetGraph.Class.MAIN):
 			continue
 		var deg := graph.degree_of(n)
+		# T (3) oder + (4): Stummel und Kurzkanten am Broadway entfallen per Regel.
 		if deg > 2:
-			assert_eq(deg, 4, "Broadway-Knoten Grad 4 bei %s" % str(graph.nodes[n]))
+			assert_true(
+				deg == 3 or deg == 4, "Broadway-Knoten Grad 3/4 bei %s" % str(graph.nodes[n])
+			)
 
 
 ## Grad-1-Knoten liegen nur an Gates, Wendehämmern (Distanz < 2 m) oder am

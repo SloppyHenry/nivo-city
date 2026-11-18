@@ -31,6 +31,14 @@ const MAX_RIBBON_SEG: float = 20.0
 const MIN_RIBBON := 3.0
 ## Stichkanten (Ende ohne Wendehammer) sind mindestens so lang (m).
 const MIN_STUB := 6.0
+## Kreuzungen an Hauptstraßen näher als so viel (m) verschmelzen zu einer.
+const JUNCTION_MERGE: float = 30.0
+## Klassen bis hier (COLLECTOR) gelten bei Kreuzungsabständen als Hauptstraße.
+const HUB_MAJOR_CLASS: int = 2
+## Nebenstraßen-Sackgassen ohne Wendehammer unter dieser Länge (m) entfallen.
+const DEAD_END_MAX: float = 60.0
+## Ab dieser Klasse (GRID) gelten Sackgassen als Nebenstraße.
+const PRUNE_MIN_CLASS: int = 3
 ## Enden näher als so viel (m) an einer fremden Kante rasten dort ein.
 const NEAR_END_SNAP: float = 6.0
 ## Außenecke (Lücke > 180°) wird nur gespitzt, wenn die Spitze höchstens
