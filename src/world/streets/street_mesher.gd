@@ -68,15 +68,15 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MeshSet:
 		var e := graph.edges[i]
 		var half := StreetGraph.road_half(e.cls)
 		var band := StreetGraph.band_half(e.cls)
-		var len := _length(e.points)
+		var len := path_length(e.points)
 		var s0: float = junctions.get(e.a, {}).get("pull", {}).get(i, 0.0)
 		var s1: float = len - junctions.get(e.b, {}).get("pull", {}).get(i, 0.0)
-		_ribbon(meshes.asphalt, e.points, -half, half, Y_OFFSET, s0, s1)
+		ribbon(meshes.asphalt, e.points, -half, half, Y_OFFSET, s0, s1)
 		if StreetGraph.SIDEWALK_WIDTH[e.cls] > 0.0:
-			_ribbon(meshes.sidewalk, e.points, half, band, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
-			_ribbon(meshes.sidewalk, e.points, -band, -half, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
-			_ribbon(meshes.curb, e.points, band - CURB_WIDTH, band, Y_OFFSET + CURB_LIFT, s0, s1)
-			_ribbon(meshes.curb, e.points, -band, -band + CURB_WIDTH, Y_OFFSET + CURB_LIFT, s0, s1)
+			ribbon(meshes.sidewalk, e.points, half, band, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
+			ribbon(meshes.sidewalk, e.points, -band, -half, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
+			ribbon(meshes.curb, e.points, band - CURB_WIDTH, band, Y_OFFSET + CURB_LIFT, s0, s1)
+			ribbon(meshes.curb, e.points, -band, -band + CURB_WIDTH, Y_OFFSET + CURB_LIFT, s0, s1)
 	for n: int in junctions:
 		_fan_junction(meshes, graph, n, junctions[n])
 	_culs(meshes, graph, plan)
@@ -126,7 +126,7 @@ static func _culs(meshes: MeshSet, graph: StreetGraph, plan: StreetPlanData) -> 
 
 ## Band-Streifen von lateral [lo] bis [hi] entlang der Polylinie von Arc [s0]
 ## bis [s1].
-static func _ribbon(
+static func ribbon(
 	surf: Surface,
 	points: Array[Vector3],
 	lo: float,
@@ -135,15 +135,16 @@ static func _ribbon(
 	s0: float = 0.0,
 	s1: float = -1.0
 ) -> void:
-	var length := _length(points)
+	var length := path_length(points)
 	if s1 < 0.0:
 		s1 = length
-	var steps := int(ceil((s1 - s0) / STEP)) + 1
+	var steps := 1 if points.size() <= 2 else maxi(1, int(ceil((s1 - s0) / STEP)))
+	var step := (s1 - s0) / steps
 	var prev_lo := Vector3.ZERO
 	var prev_hi := Vector3.ZERO
 	for i in steps + 1:
-		var s := s0 + minf(float(i) * STEP, s1 - s0)
-		var pt := _point_at(points, s)
+		var s := s0 + float(i) * step
+		var pt := point_at(points, s)
 		var nrm := Vector2(-pt[1].y, pt[1].x)
 		var v_lo := Vector3(pt[0].x + nrm.x * lo, pt[0].y + y_off, pt[0].z + nrm.y * lo)
 		var v_hi := Vector3(pt[0].x + nrm.x * hi, pt[0].y + y_off, pt[0].z + nrm.y * hi)
@@ -154,7 +155,7 @@ static func _ribbon(
 
 
 ## Punkt und Tangente bei Arc-Length [s] auf der Polylinie: [Vector3, Vector2].
-static func _point_at(points: Array[Vector3], s: float) -> Array:
+static func point_at(points: Array[Vector3], s: float) -> Array:
 	var acc := 0.0
 	for j in points.size() - 1:
 		var a := points[j]
@@ -172,7 +173,7 @@ static func _point_at(points: Array[Vector3], s: float) -> Array:
 
 
 ## Länge der Polylinie in der xz-Ebene.
-static func _length(points: Array[Vector3]) -> float:
+static func path_length(points: Array[Vector3]) -> float:
 	var sum := 0.0
 	for j in points.size() - 1:
 		sum += Vector2(points[j + 1].x - points[j].x, points[j + 1].z - points[j].z).length()
