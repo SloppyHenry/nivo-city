@@ -62,10 +62,15 @@ const LANDMARKS: Dictionary = {
 	"TÜRMEVIERTEL": ["wahrzeichen/oper", "wahrzeichen/rathaus"],
 }
 ## Wahrzeichen an festen Stellen außerhalb von Blöcken: Mitte (xz), Blickrichtung
-## der Front, Gebiet. Der Hauptbahnhof steht am Gleisvorfeld südlich des
-## Bahnhofsplatzes (0, 282; Radius 18 m) und schaut auf den Platz.
+## der Front, Gebiet, Anzahl, Versatz je weiterem Stück. Der Hauptbahnhof steht
+## am Gleisvorfeld südlich des Bahnhofsplatzes (0, 282; Radius 18 m) und schaut
+## auf den Platz; dahinter 8 Bahnsteig-Module à 20 m nach Süden (Gleise in der
+## Vorlage auf `gleise_x_m` des Moduls).
 const FIXED: Dictionary = {
-	"wahrzeichen/hauptbahnhof": [Vector2(0, 330), Vector2(0, -1), "BAHNHOFSVIERTEL"],
+	"wahrzeichen/hauptbahnhof":
+	[Vector2(0, 330), Vector2(0, -1), "BAHNHOFSVIERTEL", 1, Vector2.ZERO],
+	"wahrzeichen/bahnsteige":
+	[Vector2(0, 366.5), Vector2(0, -1), "BAHNHOFSVIERTEL", 8, Vector2(0, 20)],
 }
 ## Höchstens so oft je Block (Einzelbauten, die gereiht seltsam wirken).
 const MAX_PER_BLOCK: Dictionary = {
@@ -150,9 +155,11 @@ static func _place_fixed(
 		if not rects.has(key):
 			continue
 		var spot: Array = FIXED[key]
-		var p := place_at(key, rects[key], spot[0], spot[1], spot[2])
-		if not GlbPlacement.overlaps(p.footprint, avoid):
-			out.append(p)
+		for k: int in int(spot[3]):
+			var c: Vector2 = spot[0] + (spot[4] as Vector2) * k
+			var p := place_at(key, rects[key], c, spot[1], spot[2])
+			if not GlbPlacement.overlaps(p.footprint, avoid):
+				out.append(p)
 
 
 ## Gebäude [key] mit Grundrissmitte bei [center], Front in Richtung [forward].

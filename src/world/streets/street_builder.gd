@@ -37,6 +37,7 @@ func build() -> void:
 	_add("Pflaster", plazas.paved, tile)
 	_add_paths(plan)
 	_add_bridges(graph)
+	_add_tracks(plan)
 	_add_ground()
 
 
@@ -76,6 +77,18 @@ func _add_bridges(graph: StreetGraph) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_add("Bruecke", b["deck"], mat)
 	_add("BrueckeLicht", b["glow"], _glow(NeonPalette.BRIDGE_GLOW))
+
+
+## Gleise: Bett, Schwellen, Schienen, Neonkante ([TrackMesher]).
+func _add_tracks(plan: StreetPlanData) -> void:
+	var t := TrackMesher.build(plan)
+	var keys := ["bed", "sleeper", "rail"]
+	var colors := [NeonPalette.TRACK_BED, NeonPalette.TRACK_SLEEPER, NeonPalette.TRACK_RAIL]
+	for k: int in 3:
+		var mat := _flat(colors[k])
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_add("Gleis_" + keys[k], t[keys[k]], mat)
+	_add("GleisLicht", t["glow"], _glow(NeonPalette.TRACK_GLOW))
 
 
 ## Park-, Schotter- und Waldwege mit Leuchträndern ([PathMesher]).

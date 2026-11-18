@@ -259,8 +259,11 @@ parclo_quadrant(-1, 1)
 line("raster", (88, 220), (88, 300))
 line("raster", (-176, 380), (-88, 380))
 line("raster", (60, 380), (132, 380))
-for x in range(-36, 50, 18):
-    road("bahn", [(x, 352), (x + 40, H + 120)])
+# Gleisvorfeld: 6 Gleise auf den Gleismitten des Bahnsteig-Moduls (Blender
+# `gleise_x_m`), gerade unter den Bahnsteigen (z 356..516), dann gebündelt
+# nach Süden aus der Stadt
+for gx in (-24.5, -11.5, -6.5, 6.5, 11.5, 24.5):
+    road("bahn", [(gx, 352), (gx, 530)] + bez((gx, 530), (gx, 600), (gx * 0.4 + 40, 620), (gx * 0.4 + 40, 700), 16)[1:])
 
 # Stadtpark: nur Wege
 road("fuss", bez((bw_x(352), 352), (-230, 300), (-300, 220), (-440, 200)))
@@ -333,7 +336,8 @@ for cls in ORDER:
 for x, z in CUL:
     w(f'<circle cx="{x}" cy="{z}" r="11" fill="#0c0a12" stroke="#ffc070" stroke-width="1.5"/>')
 # Hbf
-w('<rect x="-60" y="300" width="120" height="52" fill="#ffe14a" fill-opacity="0.8"/>')
+w('<rect x="-22" y="356" width="44" height="160" fill="#22e7ff" fill-opacity="0.25"/>')  # Bahnsteige
+w('<rect x="-60" y="304" width="120" height="52" fill="#ffe14a" fill-opacity="0.8"/>')
 text(0, 332, "HBF", 14, "#07040f", "middle", "800", 'stroke-width="0"')
 # Plätze
 ang = math.degrees(math.atan2(BW[1][1] - BW[0][1], BW[1][0] - BW[0][0]))

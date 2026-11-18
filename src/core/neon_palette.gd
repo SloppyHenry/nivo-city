@@ -184,3 +184,8 @@ const PATH_GLOW_FOREST := Color("3affb0")
 ## Brücken (E3 S2.9): Beton dunkel, Leuchtleiste auf der Brüstung.
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")
+## Gleise (E3 S3.4): Schotterbett, Schwellen, Schienen, Neonkante des Betts.
+const TRACK_BED := Color("1c1a26")
+const TRACK_SLEEPER := Color("3a3442")
+const TRACK_RAIL := Color("8c88a8")
+const TRACK_GLOW := Color("ffd38a")

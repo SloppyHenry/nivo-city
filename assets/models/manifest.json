@@ -708,6 +708,12 @@
       "sha256": "c50285e16f6404949764f2e6270fe1cabb59d9c4f411a2f59e666bf9c40154a2",
       "source_package": "neonpixel-strassenmoebel"
     },
+    "wahrzeichen/bahnsteige.glb": {
+      "file": "bahnsteige.glb",
+      "group": "wahrzeichen",
+      "sha256": "fdae2e5e21983cca6a834ab0349458866b973cf84e3ea4463f0b147fd792ff5b",
+      "source_package": "neonpixel-wahrzeichen"
+    },
     "wahrzeichen/bibliothek.glb": {
       "file": "bibliothek.glb",
       "group": "wahrzeichen",
