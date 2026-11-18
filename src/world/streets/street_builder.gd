@@ -80,8 +80,20 @@ func _add_paths(plan: StreetPlanData) -> void:
 	}
 	for cls: int in looks:
 		var look: Array = looks[cls]
-		_add(look[0], paths[cls]["surface"], _flat(look[1]))
+		_add(look[0], paths[cls]["surface"], _path_material(cls, look[1]))
 		_add(look[0] + "Licht", paths[cls]["glow"], _glow(look[2]))
+
+
+## Kies- und Erdmuster ([PathTextures]); Parkweg einfarbig.
+func _path_material(cls: int, color: Color) -> Material:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + cls
+	match cls:
+		StreetGraph.Class.GRAVEL:
+			return PathTextures.material(PathTextures.gravel(rng))
+		StreetGraph.Class.FOREST:
+			return PathTextures.material(PathTextures.forest(rng))
+	return _flat(color)
 
 
 func _glow(color: Color) -> StandardMaterial3D:
