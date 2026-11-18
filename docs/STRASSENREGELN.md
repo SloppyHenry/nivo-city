@@ -24,9 +24,11 @@ erzwingt **0 Verstöße** im echten Plan – `./tools/check.sh` schlägt sonst f
 |---|---|---|---|
 | Eckradien (Bordstein) | `CORNER_RADIUS` je Klasse, Paar = Minimum; `MAX_TANGENT`; `MIN_CORNER_RADIUS` | 10/10/7/5/4/3/0 m; 8 m; 0,6 m | Nebenstraße bestimmt die Ecke; spitze Ecken bekommen kleineren Radius (r = T·tan(α/2)) statt Spitzen. |
 | Mindestwinkel zwischen Armen (`arm_angle`) | `MIN_ARM_ANGLE_DEG` | 20° | Spitzere Arme erzeugen Keile ohne Fahrbahn; Plan-Broadway (27°) bleibt erlaubt. |
-| Übergang bei Breitenwechsel (`taper`) | `TAPER_RATIO`, `TAPER_MIN` | 5 m je m Halbbreite, ≥ 6 m | Fahrbahn verengt sich schräg statt mit Stufe. |
+| Übergang bei Breitenwechsel (`taper`) | `TAPER_RATIO`, `TAPER_MIN` | 5 m je m Halbbreite, ≥ 6 m | Fahrbahn und Gehweg verengen sich schräg statt mit Stufe; der Übergang liegt ganz auf der **schmaleren** Straße, die breite endet am Knoten (wie im Straßen-Editor von Cities: Skylines; kollidiert so nicht mit einer nahen Kreuzung davor). |
 | Mindestabstand Knoten / Ribbon (`stub`) | `MIN_RIBBON`, `MIN_STUB` | 3 m, 6 m | Kürzere Kanten gehen im Kreuzungsverbund auf; Stichkanten < 6 m entfallen. |
 | Einrasten naher Enden | `NEAR_END_SNAP` | 6 m | Ende knapp neben fremder Kante (Plan: Sackgasse 2 m hinter der Randstraße) wird T-Knoten bzw. auf vorhandenen Knoten gesetzt. |
+| Sackgassen ohne Wendehammer | `DEAD_END_MAX`, `PRUNE_MIN_CLASS` | 60 m, ab GRID | Nebenstraßen-Stummel (z. B. Gitterreste an den Broadway-Plätzen) entfallen, aus + wird T. |
+| Kreuzungsabstand an Hauptstraßen | `JUNCTION_MERGE`, `HUB_MAJOR_CLASS` | 30 m, bis COLLECTOR | Kurze Nebenkanten zwischen einer Hauptkreuzung und einer Nebenkreuzung (Grad ≥ 4) entfallen: eine saubere große Kreuzung, die Nebenkreuzung wird T. |
 | Biegeknoten (`bend_node`) | – | Grad 2, gleiche Klasse | Wird zur Polylinie aufgelöst. |
 | Kurven (`curve_radius`) | `MIN_CURVE_RADIUS` je Klasse, `BEZIER_K`, `ROUND_MAX_SHARE`, `ROUND_MIN_DEG`, `CURVE_TOLERANCE` | 10/10/12/8/8/8/4 m; 1,5; 0,5; 1°; 0,85 | Knicke werden mit quadratischem Bézier gerundet (Scheitelradius ≈ 0,7·R, daher Faktor 1,5), höchstens die halbe Segmentlänge. Douglas-Peucker (0,03 m) macht Geraden zu langen Segmenten. |
 | Gerade Zuläufe (`lead_in`) | `LEAD_BLEND`, `BLEND_LEN` | 3 m, 24 m | Innerhalb des Kreuzungsabzugs ist der Arm gerade, danach Bézier-Einblendung in die Kurve. |
@@ -37,6 +39,8 @@ erzwingt **0 Verstöße** im echten Plan – `./tools/check.sh` schlägt sonst f
 | Wendehammer | `CUL_RADIUS`, `CUL_SEGMENTS` | 11 m, 32 | Scheibe am Sackgassenende laut Plan. |
 | Markierungen je Knotentyp | `CROSSING_TYPES`, `CROSSING_GAP`, `SIGNAL_CLASSES` | T, CROSS, Y, MULTI; 1 m; MAIN/BOULEVARD/COLLECTOR | Zebra/Haltelinie nur an echten Kreuzungen signalisierter Klassen, nie in Verbünden oder Wendehämmern (`marking_off` prüft, dass alles auf Asphalt liegt). |
 | Ribbon-Teilung | `MAX_RIBBON_SEG` | 20 m | Lange 2-Punkt-Kanten werden geteilt: Schneidpräzision, Höhen. |
+| Randsprung (`edge_step`) | `MAX_EDGE_STEP` | 5 cm | Am Übergang Kreuzungsfläche → Straße darf das Knotenpolygon nicht breiter sein als die Straße; reicht ein Arm bis zum Nachbarknoten, müssen seine Endecken in dessen Polygon liegen. |
+| Scherben (`shard`) | `MIN_SHARD_WIDTH`, `MIN_SHARD_AREA`; `MIN_PIECE_WIDTH`, `MIN_PIECE_AREA` | Gehweg 0,6 m / 0,5 m²; Pflaster 3 m / 40 m² | Flächenreste, die beim Schrumpfen um die halbe Breite fast ganz verschwinden oder zu klein sind. Platzpflaster wird vorher geöffnet (`StreetPolygons.open_parts`), dadurch entfallen die Sicheln in den Blöcken. |
 | Mesh-Regeln | – | – | `asphalt_overlap`, `sidewalk_overlap`, `curb_overlap`, `sidewalk_on_asphalt`, `curb_on_asphalt`, `degenerate` (Fläche < 1e-4 m²), `facing` (alle Dreiecke nach oben), `plaza_overlap`. |
 
 ## So ändert man eine Regel
