@@ -28,7 +28,7 @@ res://
 │   │   ├── world.tscn     # Wurzel der Spielwelt (ab Phase 2)
 │   │   ├── assets/        # GLB-Pipeline (ab A0): GlbMeta, GlbFlattener, AssetTheme, PlantMotion
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
-│   │   ├── streets/       # ab S1: GroundHeight, StreetPlanData, StreetGraph, BlockFinder (Straßennetz aus der Vorlage, höhenfähig); `rules/`: StreetRules (Parameter), StreetNormalizer/StreetCurves (Netzregeln, Kurven), StreetGap/StreetNodeShape/StreetCluster/StreetPolygons (Kreuzungsmodell), StreetChecker/StreetMeshCheck/StreetReport (Regelprüfung, siehe `docs/STRASSENREGELN.md`)
+│   │   ├── streets/       # ab S1: GroundHeight, StreetPlanData, StreetGraph, BlockFinder (Straßennetz aus der Vorlage, höhenfähig), PathMesher (Park-, Schotter-, Waldwege); `rules/`: StreetRules (Parameter), StreetNormalizer/StreetCurves (Netzregeln, Kurven), StreetGap/StreetNodeShape/StreetCluster/StreetPolygons (Kreuzungsmodell), StreetChecker/StreetMeshCheck/StreetReport (Regelprüfung, siehe `docs/STRASSENREGELN.md`)
 │   │   ├── voxel/         # VoxelModel (Resource) + VoxelMeshBuilder
 │   │   ├── city/          # CityConfig, CityGenerator, BuildingFactory
 │   │   ├── roads/         # RoadNetwork, Lane, Intersection, Markierungen

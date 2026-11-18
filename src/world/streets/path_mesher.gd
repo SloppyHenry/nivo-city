@@ -1,0 +1,79 @@
+class_name PathMesher
+extends RefCounted
+## Reine Geometrie der Wege ohne Autos (E3 S2.6): Parkweg (FOOTPATH),
+## Schotterweg (GRAVEL), Waldweg (FOREST). Je Weg ein flaches Band in
+## Klassenbreite, kein Bordstein, keine Markierung. Neonpixel-Stil über die
+## Ränder: Parkweg durchgehende Leuchtlinie, Schotterweg Leuchtsteine im
+## Takt, Waldweg einzelne Leuchtpilze, versetzt links/rechts.
+
+## Klassen, die hier gebaut werden.
+const CLASSES: Array[int] = [
+	StreetGraph.Class.FOOTPATH, StreetGraph.Class.GRAVEL, StreetGraph.Class.FOREST
+]
+## Höhe der Wegfläche über dem Gelände.
+const LIFT := 0.03
+## Breite der Leuchtränder.
+const GLOW_WIDTH := 0.12
+## Takt der Leuchtsteine (Schotter) und Leuchtpilze (Wald) in m.
+const STONE_STEP := 2.0
+const MUSHROOM_STEP := 5.0
+## Kantenlänge eines Leuchtsteins / Leuchtpilzes in m.
+const DOT := 0.25
+
+
+## Flächen je Klasse: Klasse -> {"surface": Surface, "glow": Surface}.
+static func build(plan: StreetPlanData) -> Dictionary:
+	var out := {}
+	for cls: int in CLASSES:
+		out[cls] = {"surface": StreetMesher.Surface.new(), "glow": StreetMesher.Surface.new()}
+	for road: StreetPlanData.Poly in plan.roads:
+		if not CLASSES.has(road.cls) or road.points.size() < 2:
+			continue
+		var half := StreetGraph.road_half(road.cls)
+		StreetMesher.ribbon(out[road.cls]["surface"], road.points, -half, half, LIFT)
+		_glow(out[road.cls]["glow"], road.cls, road.points, half)
+	return out
+
+
+static func _glow(surf: StreetMesher.Surface, cls: int, pts: Array[Vector3], half: float) -> void:
+	var y := LIFT + 0.01
+	match cls:
+		StreetGraph.Class.FOOTPATH:
+			StreetMesher.ribbon(surf, pts, half - GLOW_WIDTH, half, y)
+			StreetMesher.ribbon(surf, pts, -half, -half + GLOW_WIDTH, y)
+		StreetGraph.Class.GRAVEL:
+			_dots(surf, pts, STONE_STEP, half - DOT, true)
+		StreetGraph.Class.FOREST:
+			_dots(surf, pts, MUSHROOM_STEP, half + DOT * 2.0, false)
+
+
+## Kleine Leuchtquadrate im Takt [step] im Abstand [lat] von der Mitte; [both]
+## = beide Seiten gleichzeitig, sonst abwechselnd.
+static func _dots(
+	surf: StreetMesher.Surface, pts: Array[Vector3], step: float, lat: float, both: bool
+) -> void:
+	var length := StreetMesher.path_length(pts)
+	var k := 0
+	var s := step * 0.5
+	while s < length:
+		var at := StreetMesher.point_at(pts, s)
+		var side := 1.0 if k % 2 == 0 else -1.0
+		_square(surf, at, lat * side)
+		if both:
+			_square(surf, at, -lat * side)
+		s += step
+		k += 1
+
+
+static func _square(surf: StreetMesher.Surface, at: Array, lat: float) -> void:
+	var p: Vector3 = at[0]
+	var d: Vector2 = at[1]
+	var n := Vector2(-d.y, d.x)
+	var c := Vector2(p.x, p.z) + n * lat
+	var h := DOT * 0.5
+	var y := p.y + LIFT + 0.02
+	var q: Array[Vector3] = []
+	for o: Vector2 in [Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]:
+		var v := c + d * o.x + n * o.y
+		q.append(Vector3(v.x, y, v.y))
+	surf.add_quad(q[0], q[1], q[2], q[3])

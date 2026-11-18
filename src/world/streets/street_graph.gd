@@ -5,15 +5,15 @@ extends RefCounted
 ## (Breiten, Steigungslimits) aus `docs/STRASSENNETZ_VORLAGE.md`.
 
 ## Straßenklassen, Index = Enum-Wert.
-enum Class { MAIN, BOULEVARD, COLLECTOR, GRID, RESIDENTIAL, LANE, FOOTPATH }
+enum Class { MAIN, BOULEVARD, COLLECTOR, GRID, RESIDENTIAL, LANE, FOOTPATH, GRAVEL, FOREST }
 
 ## Fahrbahnbreite gesamt je Klasse (aus der Tabelle der Vorlage).
-const ROAD_WIDTH: Array[float] = [16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0]
+const ROAD_WIDTH: Array[float] = [16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0, 3.5, 2.0]
 ## Gehwegbreite je Seite je Klasse.
-const SIDEWALK_WIDTH: Array[float] = [8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0]
+const SIDEWALK_WIDTH: Array[float] = [8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0, 0.0, 0.0]
 ## Maximale Steigung je Klasse (D9): MAIN/BOULEVARD 6 %, COLLECTOR/GRID 8 %,
-## RESIDENTIAL/LANE 10 %, FOOTPATH 12 %.
-const MAX_GRADE: Array[float] = [0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12]
+## RESIDENTIAL/LANE 10 %, FOOTPATH 12 %, GRAVEL 14 %, FOREST 25 %.
+const MAX_GRADE: Array[float] = [0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14, 0.25]
 
 ## Klassen, die Autos befahren (D8: RESIDENTIAL/LANE erst ab E10).
 const CAR_CLASSES: Array[int] = [Class.MAIN, Class.BOULEVARD, Class.COLLECTOR, Class.GRID]

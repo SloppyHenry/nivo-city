@@ -21,6 +21,8 @@ CLS = {
     "gasse": ("#ff6a2a", 6, None),
     "wohn": ("#ffc070", 8, None),
     "fuss": ("#7cff4f", 2.5, "5 5"),
+    "schotter": ("#b8a0ff", 3, "2 3"),
+    "wald": ("#3affb0", 2, "1 4"),
     "bahn": ("#6b6488", 3, "10 4"),
 }
 AREAS = [
@@ -153,6 +155,9 @@ road("fuss", bez((bw_x(352), 352), (-220, 420), (-320, 440), (-440, 430)))
 road("fuss", bez((-330, 182), (-330, 260), (-200, 280), (-190, 440)))
 road("fuss", bez((-400, 330), (-420, 250), (-260, 240), (-250, 320)))
 road("fuss", bez((-250, 320), (-240, 400), (-390, 420), (-400, 330)))
+# Schotterweg am Westrand des Parks, Waldweg durch das Wäldchen im Nordwesten
+road("schotter", [(-440, 200), (-440, 300), (-440, 430)])
+road("wald", bez((-440, 260), (-400, 250), (-380, 210), (-330, 190)))
 
 # Vorstadt: eine gerade Sammelstraße, Schleifen, Wendehämmer
 road("sammel", [(308, 176), (308, H + 110)], "Gartenallee → Gartenstadt")
@@ -198,7 +203,7 @@ for name, (x0, z0, x1, z1), col, sub in AREAS:
 # Parksee
 lake = bez((-400, 330), (-420, 250), (-260, 240), (-250, 320), 30) + bez((-250, 320), (-240, 400), (-390, 420), (-400, 330), 30)
 w(f'<polygon points="{poly(lake)}" fill="#10283a"/>')
-ORDER = ["bahn", "fuss", "gasse", "wohn", "raster", "sammel", "boulevard", "haupt"]
+ORDER = ["bahn", "wald", "schotter", "fuss", "gasse", "wohn", "raster", "sammel", "boulevard", "haupt"]
 # Unterlage (Asphaltband) und Linie je Klasse
 for cls in ORDER:
     col, width, dash = CLS[cls]
@@ -273,6 +278,8 @@ LEG = [
     ("wohn", "Wohnstraße: schmal, ohne Markierung, Kurven"),
     ("gasse", "Gasse: Schritttempo / Fußgänger"),
     ("fuss", "Parkweg: nur Fußgänger"),
+    ("schotter", "Schotterweg: 3,5 m, Leuchtsteine am Rand"),
+    ("wald", "Waldweg: 2 m, Leuchtpilze statt Rand"),
     ("bahn", "Gleise"),
 ]
 for i, (cls, s) in enumerate(LEG):
@@ -318,6 +325,8 @@ CLS_ENUM = {
     "wohn": "RESIDENTIAL",
     "gasse": "LANE",
     "fuss": "FOOTPATH",
+    "schotter": "GRAVEL",
+    "wald": "FOREST",
 }
 
 
@@ -348,7 +357,7 @@ def auto_culs():
     zusätzlich zu den manuellen Wendehämmern."""
     out = list(CUL)
     for i, (c, pts, _n) in enumerate(ROADS):
-        if c in ("bahn", "fuss"):
+        if c in ("bahn", "fuss", "schotter", "wald"):
             continue
         for end in (pts[0], pts[-1]):
             if any(math.hypot(end[0] - x, end[1] - z) < 2.0 for x, z in out):

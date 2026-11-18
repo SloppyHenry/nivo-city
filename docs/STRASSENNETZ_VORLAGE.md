@@ -27,7 +27,9 @@ Neue Reihenfolge:
 | Rasterstraße | 2 Spuren (8 m) | 3 m | wie heute | wie heute | Türmeviertel |
 | Wohnstraße | 6 m, eine Fläche | keiner oder 1,5 m | keine | nein, Vorfahrt rechts | Vorstadt-Schleifen |
 | Gasse | 4–5 m | Mischfläche | keine | nein | Altstadt |
-| Parkweg | 3 m, nur Fußgänger | – | – | – | Stadtpark |
+| Parkweg | 3 m, nur Fußgänger | – | Leuchtlinie an beiden Rändern (cyan) | – | Stadtpark |
+| Schotterweg | 3,5 m, kein Bordstein | – | Leuchtsteine alle 2 m an beiden Rändern (violett) | – | Parkrand, später Felder |
+| Waldweg | 2 m, max. 25 % Steigung | – | Leuchtpilze alle 5 m neben dem Weg, abwechselnd links/rechts (mint) | – | Wäldchen im Park, später Wald |
 
 Wendehammer: Radius 11 m. Kurven der Wohnstraßen haben mindestens 20 m Radius.
 

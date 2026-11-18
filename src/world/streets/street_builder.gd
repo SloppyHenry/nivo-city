@@ -35,6 +35,7 @@ func build() -> void:
 	_add("MarkierungGelb", marks.yellow, _flat(NeonPalette.MARKING_YELLOW))
 	_add("Mittelstreifen", marks.median, _flat(NeonPalette.GRASS))
 	_add("Pflaster", plazas.paved, tile)
+	_add_paths(plan)
 	_add_ground()
 
 
@@ -64,6 +65,30 @@ func _flat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
+	return mat
+
+
+## Park-, Schotter- und Waldwege mit Leuchträndern ([PathMesher]).
+func _add_paths(plan: StreetPlanData) -> void:
+	var paths := PathMesher.build(plan)
+	var looks := {
+		StreetGraph.Class.FOOTPATH: ["Parkweg", NeonPalette.PATH_PARK, NeonPalette.PATH_GLOW_PARK],
+		StreetGraph.Class.GRAVEL:
+		["Schotterweg", NeonPalette.PATH_GRAVEL, NeonPalette.PATH_GLOW_GRAVEL],
+		StreetGraph.Class.FOREST:
+		["Waldweg", NeonPalette.PATH_FOREST, NeonPalette.PATH_GLOW_FOREST],
+	}
+	for cls: int in looks:
+		var look: Array = looks[cls]
+		_add(look[0], paths[cls]["surface"], _flat(look[1]))
+		_add(look[0] + "Licht", paths[cls]["glow"], _glow(look[2]))
+
+
+func _glow(color: Color) -> StandardMaterial3D:
+	var mat := _flat(color)
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.0
 	return mat
 
 
