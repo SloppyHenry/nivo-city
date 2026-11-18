@@ -26,6 +26,7 @@ static func check_built(
 	check_graph(report, graph)
 	_check_polygons(report, graph)
 	StreetMeshCheck.run(report, meshes, marks, plazas)
+	StreetEdgeCheck.run(report, graph, plazas.pieces)
 	return report
 
 
@@ -71,13 +72,11 @@ static func _check_taper(report: StreetReport, shape: StreetNodeShape, pos: Vect
 	var delta := absf(float(shape.arms[0]["half"]) - float(shape.arms[1]["half"]))
 	if delta < 0.05:
 		return
-	var need := StreetRules.taper_length(delta) * 0.5
-	for k: int in 2:
-		if shape.cuts[k] < need - 0.05:
-			report.add(
-				"taper", pos, "Übergang %.1f m statt %.1f m" % [shape.cuts[k] * 2.0, need * 2.0]
-			)
-			return
+	# Der Übergang liegt ganz auf dem schmaleren Arm (StreetGap._taper).
+	var need := StreetRules.taper_length(delta)
+	var k := 0 if float(shape.arms[0]["half"]) < float(shape.arms[1]["half"]) else 1
+	if shape.cuts[k] < need - 0.05:
+		report.add("taper", pos, "Übergang %.1f m statt %.1f m" % [shape.cuts[k], need])
 
 
 static func _check_edge(report: StreetReport, graph: StreetGraph, i: int, jd: Dictionary) -> void:

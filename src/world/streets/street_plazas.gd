@@ -15,6 +15,8 @@ const LIFT := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
 class PlazaSet:
 	extends RefCounted
 	var paved := StreetMesher.Surface.new()
+	## Pflasterpolygone nach dem Ausschneiden (für die Regelprüfung).
+	var pieces: Array = []
 	var tri_counts := {}
 
 
@@ -50,7 +52,9 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 				continue
 			for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
 				parts = _subtract(parts, poly)
-		_emit(out.paved, parts, p.center.y + LIFT)
+		var pieces := StreetPolygons.open_parts(parts)
+		out.pieces.append_array(pieces)
+		_emit(out.paved, pieces, p.center.y + LIFT)
 	out.tri_counts = {"paved": out.paved.tris}
 	return out
 

@@ -35,6 +35,18 @@ const MIN_STUB := 6.0
 const JUNCTION_MERGE: float = 30.0
 ## Klassen bis hier (COLLECTOR) gelten bei Kreuzungsabständen als Hauptstraße.
 const HUB_MAJOR_CLASS: int = 2
+## Flächenreste schmaler als diese Breite (m) gelten als Scherbe und entfallen.
+const MIN_PIECE_WIDTH: float = 3.0
+## Flächenreste unter dieser Fläche (m²) entfallen.
+const MIN_PIECE_AREA: float = 40.0
+## Größter erlaubter Randsprung am Übergang Kreuzungsfläche -> Ribbon (m).
+const MAX_EDGE_STEP: float = 0.05
+## Prüfbreite für Scherben: so breit muss ein Flächenrest im Kern sein (m).
+const MIN_SHARD_WIDTH: float = 0.6
+## Anteil der Fläche, der nach dem Schrumpfen um MIN_SHARD_WIDTH/2 bleiben muss.
+const SHARD_KEEP: float = 0.25
+## Kleinste zulässige Einzelfläche eines Gehweg-/Pflasterrests (m²).
+const MIN_SHARD_AREA: float = 0.5
 ## Nebenstraßen-Sackgassen ohne Wendehammer unter dieser Länge (m) entfallen.
 const DEAD_END_MAX: float = 60.0
 ## Ab dieser Klasse (GRID) gelten Sackgassen als Nebenstraße.

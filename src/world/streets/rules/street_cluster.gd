@@ -70,9 +70,11 @@ static func make(
 		if nodes.has(e.a) or nodes.has(e.b):
 			cl.absorbed.append(i)
 			var half := StreetGraph.road_half(e.cls)
-			a_list.append(strip(e, half))
-			c_list.append(strip(e, half + StreetRules.CURB_WIDTH))
-			b_list.append(strip(e, StreetGraph.band_half(e.cls)))
+			var r := span(e, i, shapes, false)
+			var r_sw := span(e, i, shapes, true)
+			_add_strip(a_list, e, half, r)
+			_add_strip(c_list, e, half + StreetRules.CURB_WIDTH, r)
+			_add_strip(b_list, e, StreetGraph.band_half(e.cls), r_sw)
 	cl.asphalt = StreetPolygons.union(a_list)
 	cl.hull = StreetPolygons.union(b_list)
 	var road: Array = cl.asphalt.duplicate()
@@ -85,9 +87,37 @@ static func make(
 	return cl
 
 
+## Bereich [s0, s1] einer verschmolzenen Kante zwischen den Abzügen ihrer
+## Knoten: davor liegen die Knotenpolygone (z. B. ein Taper), der Streifen
+## darf dort nicht in voller Breite überstehen.
+static func span(e: StreetGraph.Edge, i: int, shapes: Dictionary, sw: bool) -> Vector2:
+	var len := StreetMesher.path_length(e.points)
+	var s0 := 0.0
+	var s1 := len
+	for end: int in [e.a, e.b]:
+		if not shapes.has(end):
+			continue
+		var sh: StreetNodeShape = shapes[end]
+		var c: float = (sh.cut_sw_of if sw else sh.cut_of).get(i, 0.0)
+		if end == e.a:
+			s0 = maxf(s0, c - 0.05)
+		else:
+			s1 = minf(s1, len - c + 0.05)
+	return Vector2(s0, s1)
+
+
+static func _add_strip(list: Array, e: StreetGraph.Edge, w: float, span: Vector2) -> void:
+	if span.y - span.x > 0.1:
+		list.append(strip(e, w, span.x, span.y))
+
+
 ## Streifen ±[w] um die Polylinie der Kante (Ribbon-Querschnitte mit Gehrung).
-static func strip(e: StreetGraph.Edge, w: float) -> PackedVector2Array:
-	var fr := StreetMesher.frames(e.points, 0.0, StreetMesher.path_length(e.points))
+static func strip(
+	e: StreetGraph.Edge, w: float, s0: float = 0.0, s1: float = -1.0
+) -> PackedVector2Array:
+	if s1 < 0.0:
+		s1 = StreetMesher.path_length(e.points)
+	var fr := StreetMesher.frames(e.points, s0, s1)
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	for f: Array in fr:

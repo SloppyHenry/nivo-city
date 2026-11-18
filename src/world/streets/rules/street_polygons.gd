@@ -199,3 +199,31 @@ static func triangles(raw: PackedVector2Array) -> Array:
 	if absf(sum - area(poly)) > 0.02 * area(poly) + 0.01:
 		return []
 	return out
+
+
+## Entfernt schmale Reste (Scherben): Öffnung (erst um [constant
+## StreetRules.MIN_PIECE_WIDTH]/2 schrumpfen, dann wieder wachsen) und Teile unter
+## [constant StreetRules.MIN_PIECE_AREA]. Löcher (im Uhrzeigersinn) bleiben erhalten.
+static func open_parts(parts: Array) -> Array:
+	var r := StreetRules.MIN_PIECE_WIDTH * 0.5
+	var out: Array = []
+	for part: PackedVector2Array in parts:
+		if Geometry2D.is_polygon_clockwise(part):
+			continue
+		for shrunk: PackedVector2Array in Geometry2D.offset_polygon(
+			part, -r, Geometry2D.JOIN_MITER
+		):
+			if Geometry2D.is_polygon_clockwise(shrunk):
+				continue
+			for grown: PackedVector2Array in Geometry2D.offset_polygon(
+				shrunk, r, Geometry2D.JOIN_MITER
+			):
+				if Geometry2D.is_polygon_clockwise(grown):
+					continue
+				for piece: PackedVector2Array in Geometry2D.intersect_polygons(grown, part):
+					if (
+						not Geometry2D.is_polygon_clockwise(piece)
+						and area(piece) >= StreetRules.MIN_PIECE_AREA
+					):
+						out.append(piece)
+	return out

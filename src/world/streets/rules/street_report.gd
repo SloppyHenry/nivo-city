@@ -22,6 +22,8 @@ const RULES := {
 	"facing": "Dreieck zeigt nach unten",
 	"marking_off": "Markierung außerhalb des Asphalts",
 	"plaza_overlap": "Pflaster überlappt Fahrbahn/Gehweg",
+	"edge_step": "Rand springt am Übergang Kreuzung -> Straße (> StreetRules.MAX_EDGE_STEP)",
+	"shard": "Schmale/spitze Flächenreste (Scherben)",
 }
 const CELL := 4.0
 

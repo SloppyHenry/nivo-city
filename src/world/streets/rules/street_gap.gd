@@ -82,10 +82,14 @@ static func _sharp(pt: Vector2, si: float, sj: float, cap_i: float, cap_j: float
 	return {"kind": "sharp", "need_i": si, "need_j": sj, "mid": PackedVector2Array([pt])}
 
 
+## Breitenwechsel: der Übergang liegt ganz auf dem schmaleren Arm, der breite
+## endet am Knoten (so kollidiert er nicht mit einer nahen Kreuzung davor).
 static func _taper(wi: float, wj: float) -> Dictionary:
 	var delta := absf(wi - wj)
-	var need := 0.0 if delta < 0.05 else StreetRules.taper_length(delta) * 0.5
-	return {"kind": "taper", "need_i": need, "need_j": need, "mid": PackedVector2Array()}
+	var need := 0.0 if delta < 0.05 else StreetRules.taper_length(delta)
+	var need_i := need if wi < wj else 0.0
+	var need_j := need if wj < wi else 0.0
+	return {"kind": "taper", "need_i": need_i, "need_j": need_j, "mid": PackedVector2Array()}
 
 
 static func _outer(
