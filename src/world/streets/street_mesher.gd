@@ -11,10 +11,8 @@ extends RefCounted
 const Y_OFFSET := 0.05
 const SIDEWALK_LIFT := 0.08
 const CURB_LIFT := 0.13
-## Scheibenradius am Wendehammer in m.
-const CUL_RADIUS := 11.0
 ## Breite des Kantensteins in m.
-const CURB_WIDTH := 0.3
+const CURB_WIDTH := StreetRules.CURB_WIDTH
 
 
 ## Eine Dreieckfläche mit Welt-UV (uv = xz).
@@ -69,33 +67,44 @@ class MeshSet:
 	var tri_counts := {}
 
 
-## Baut alle Oberflächen aus dem Car-Graphen; Wendehammer aus [plan].
-## Ribbons werden an jedem Knoten um die Abzugsrechtecke zurückgezogen, damit
-## Kreuzungsfläche und Bänder aneinandergrenzen ohne Lücke und ohne Überlappung.
-static func build(graph: StreetGraph, plan: StreetPlanData) -> MeshSet:
+## Baut alle Oberflächen aus dem Car-Graphen. Ribbons beginnen und enden an den
+## Abzugslinien der Kreuzungsmodelle ([StreetJunction]); absorbierte Kanten
+## haben kein Ribbon (ihr Streifen steckt in der Kreuzungsfläche). Kreuzungs-
+## flächen, Gehweg-Ecken und Kantstein-Ringe kommen aus den Verbünden.
+static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
 	var meshes := MeshSet.new()
-	var junctions := StreetJunction.junction_data(graph)
+	var ribbons: Array[MeshSet] = []
+	var jd := StreetJunction.junction_data(graph)
+	var gone := StreetJunction.absorbed(graph)
 	for i: int in graph.edges.size():
-		var e := graph.edges[i]
-		var half := StreetGraph.road_half(e.cls)
-		var band := StreetGraph.band_half(e.cls)
-		var len := path_length(e.points)
-		var s0: float = junctions.get(e.a, {}).get("pull", {}).get(i, 0.0)
-		var s1: float = len - junctions.get(e.b, {}).get("pull", {}).get(i, 0.0)
-		ribbon(meshes.asphalt, e.points, -half, half, Y_OFFSET, s0, s1)
-		if StreetGraph.SIDEWALK_WIDTH[e.cls] > 0.0:
-			var w0: float = junctions.get(e.a, {}).get("sw_pull", {}).get(i, 0.0)
-			var w1: float = len - junctions.get(e.b, {}).get("sw_pull", {}).get(i, 0.0)
-			var y_sw := Y_OFFSET + SIDEWALK_LIFT
-			ribbon(meshes.sidewalk, e.points, half, band, y_sw, w0, w1)
-			ribbon(meshes.sidewalk, e.points, -band, -half, y_sw, w0, w1)
-			ribbon(meshes.curb, e.points, half, half + CURB_WIDTH, Y_OFFSET + CURB_LIFT, w0, w1)
-			ribbon(meshes.curb, e.points, -half - CURB_WIDTH, -half, Y_OFFSET + CURB_LIFT, w0, w1)
-	for n: int in junctions:
-		_fan_junction(meshes, graph, n, junctions[n])
-	_culs(meshes, graph, plan)
-	meshes.sidewalk = StreetClip.clip_surface(meshes.sidewalk, meshes.asphalt)
-	meshes.curb = StreetClip.clip_surface(meshes.curb, meshes.asphalt)
+		if not gone.has(i):
+			var rb := MeshSet.new()
+			_edge_ribbons(rb, graph.edges[i], i, jd)
+			ribbons.append(rb)
+	var cut_a: Array = []
+	var cut_b: Array = []
+	var cut_c: Array = []
+	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
+		_emit(meshes.asphalt, graph, cl, cl.asphalt, Y_OFFSET)
+		_emit(meshes.sidewalk, graph, cl, cl.sidewalk, Y_OFFSET + SIDEWALK_LIFT)
+		_emit(meshes.curb, graph, cl, cl.curb, Y_OFFSET + CURB_LIFT)
+		cut_a.append_array(_triangles(cl.asphalt))
+		cut_b.append_array(_triangles(cl.hull))
+		cut_c.append_array(_triangles(cl.curb))
+		cut_c.append_array(_triangles(cl.asphalt))
+	var ra: Array = []
+	var rs: Array = []
+	var rc: Array = []
+	for rb: MeshSet in ribbons:
+		ra.append(rb.asphalt)
+		rs.append(rb.sidewalk)
+		rc.append(rb.curb)
+	_append(meshes.asphalt, StreetClip.layered(ra, cut_a))
+	_append(meshes.sidewalk, StreetClip.layered(rs, cut_b))
+	_append(meshes.curb, StreetClip.layered(rc, cut_c))
+	var road := StreetClip.surface_tris(meshes.asphalt)
+	meshes.sidewalk = StreetClip.clip_surface(meshes.sidewalk, road)
+	meshes.curb = StreetClip.clip_surface(meshes.curb, road)
 	meshes.tri_counts = {
 		"asphalt": meshes.asphalt.tris,
 		"sidewalk": meshes.sidewalk.tris,
@@ -104,60 +113,58 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MeshSet:
 	return meshes
 
 
-## Kreuzungsfläche und Gehweg-Ecken: Triangulierung der Polygone des Knotens,
-## dazu der Kantstein entlang der Eck-Kanten zur Fahrbahn.
-static func _fan_junction(meshes: MeshSet, graph: StreetGraph, n: int, data: Dictionary) -> void:
-	var y := graph.nodes[n].y + Y_OFFSET
-	_fan(meshes.asphalt, data["polys"], y)
-	_fan(meshes.sidewalk, data.get("sw_polys", []), y + SIDEWALK_LIFT)
-	var yc := y + CURB_LIFT
-	for curb: Array in data.get("sw_curbs", []):
-		var p0: Vector2 = curb[0]
-		var p1: Vector2 = curb[1]
-		var q0: Vector2 = p0 + curb[2] * CURB_WIDTH
-		var q1: Vector2 = p1 + curb[2] * CURB_WIDTH
-		meshes.curb.add_quad(
-			Vector3(p0.x, yc, p0.y),
-			Vector3(p1.x, yc, p1.y),
-			Vector3(q1.x, yc, q1.y),
-			Vector3(q0.x, yc, q0.y)
-		)
-
-
-static func _fan(surf: Surface, polys: Array, y: float) -> void:
+## Dreiecke (xz) aller Polygone: kleine Schneidwerkzeuge für [StreetClip].
+static func _triangles(polys: Array) -> Array:
+	var out: Array = []
 	for poly: PackedVector2Array in polys:
-		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
-			continue
-		var idx := Geometry2D.triangulate_polygon(poly)
-		for t: int in range(0, idx.size(), 3):
-			var a := poly[idx[t]]
-			var b := poly[idx[t + 1]]
-			var c := poly[idx[t + 2]]
-			if absf((b - a).cross(c - a)) >= 1e-4:
-				surf.add_tri(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y))
+		out.append_array(StreetPolygons.triangles(poly))
+	return out
 
 
-## Wendehammer-Scheiben an den Cul-Knoten des Plans.
-static func _culs(meshes: MeshSet, graph: StreetGraph, plan: StreetPlanData) -> void:
-	for c: StreetPlanData.Point in plan.cul_de_sacs:
-		var p := Vector2(c.point.x, c.point.z)
-		var best := -1
-		var best_d := 3.0
-		for n: int in graph.nodes.size():
-			var d := Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(p)
-			if d < best_d:
-				best_d = d
-				best = n
-		if best < 0 or graph.degree_of(best) != 1:
-			continue
-		var y := graph.nodes[best].y + Y_OFFSET
-		var segs := 20
-		for i: int in segs:
-			var t0 := TAU * float(i) / segs
-			var t1 := TAU * float(i + 1) / segs
-			var a := p + Vector2(cos(t0), sin(t0)) * CUL_RADIUS
-			var b := p + Vector2(cos(t1), sin(t1)) * CUL_RADIUS
-			meshes.asphalt.add_tri(Vector3(p.x, y, p.y), Vector3(a.x, y, a.y), Vector3(b.x, y, b.y))
+## Hängt die Dreiecke von [extra] an [surf] an.
+static func _append(surf: Surface, extra: Surface) -> void:
+	var base := surf.verts.size()
+	surf.verts.append_array(extra.verts)
+	surf.uvs.append_array(extra.uvs)
+	for idx: int in extra.indices:
+		surf.indices.append(idx + base)
+	surf.tris += extra.tris
+
+
+static func _cut(jd: Dictionary, key: String, n: int, i: int) -> float:
+	return jd.get(n, {}).get(key, {}).get(i, 0.0)
+
+
+## Asphalt, Gehweg und Kantstein einer Kante zwischen den Abzügen ihrer Enden.
+static func _edge_ribbons(meshes: MeshSet, e: StreetGraph.Edge, i: int, jd: Dictionary) -> void:
+	var half := StreetGraph.road_half(e.cls)
+	var band := StreetGraph.band_half(e.cls)
+	var len := path_length(e.points)
+	var c0 := _cut(jd, "pull", e.a, i)
+	var s1 := len - _cut(jd, "pull", e.b, i)
+	ribbon(meshes.asphalt, e.points, -half, half, Y_OFFSET, c0, s1)
+	if StreetGraph.SIDEWALK_WIDTH[e.cls] <= 0.0:
+		return
+	var y_c := Y_OFFSET + CURB_LIFT
+	ribbon(meshes.curb, e.points, half, half + CURB_WIDTH, y_c, c0, s1)
+	ribbon(meshes.curb, e.points, -half - CURB_WIDTH, -half, y_c, c0, s1)
+	var w0 := _cut(jd, "pull_sw", e.a, i)
+	var w1 := len - _cut(jd, "pull_sw", e.b, i)
+	var y_sw := Y_OFFSET + SIDEWALK_LIFT
+	ribbon(meshes.sidewalk, e.points, half, band, y_sw, w0, w1)
+	ribbon(meshes.sidewalk, e.points, -band, -half, y_sw, w0, w1)
+
+
+## Triangulierte Flächen eines Verbunds; y aus den Kantenhöhen am Rand.
+static func _emit(
+	surf: Surface, graph: StreetGraph, cl: StreetJunction.Cluster, polys: Array, lift: float
+) -> void:
+	for poly: PackedVector2Array in polys:
+		for tri: PackedVector2Array in StreetPolygons.triangles(poly):
+			var v: Array[Vector3] = []
+			for p: Vector2 in tri:
+				v.append(Vector3(p.x, StreetCluster.height_at(graph, cl, p) + lift, p.y))
+			surf.add_tri(v[0], v[1], v[2])
 
 
 ## Band-Streifen von lateral [lo] bis [hi] entlang der Polylinie von Arc [s0]
@@ -200,7 +207,7 @@ static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
 	for j: int in range(1, points.size() - 1):
 		var d0 := _seg_dir(points, j - 1)
 		acc += Vector2(points[j].x - points[j - 1].x, points[j].z - points[j - 1].z).length()
-		if acc <= s0 + 1e-3 or acc >= s1 - 1e-3:
+		if acc <= s0 + 0.05 or acc >= s1 - 0.05:
 			continue
 		var miter := _left(d0) + _left(_seg_dir(points, j))
 		var k := miter.dot(_left(d0))
@@ -208,6 +215,20 @@ static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
 		out.append([points[j], miter])
 	var end := point_at(points, s1)
 	out.append([end[0], _left(end[1])])
+	return _subdivide(out)
+
+
+## Fügt in lange Abschnitte Zwischenquerschnitte ein (Schneidpräzision).
+static func _subdivide(fr: Array) -> Array:
+	var out: Array = [fr[0]]
+	for k: int in range(1, fr.size()):
+		var a: Array = fr[k - 1]
+		var b: Array = fr[k]
+		var parts := ceili((b[0] - a[0]).length() / StreetRules.MAX_RIBBON_SEG)
+		for q: int in range(1, parts):
+			var t := float(q) / float(parts)
+			out.append([(a[0] as Vector3).lerp(b[0], t), (a[1] as Vector2).lerp(b[1], t)])
+		out.append(b)
 	return out
 
 

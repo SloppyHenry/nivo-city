@@ -41,6 +41,10 @@ var nodes: Array[Vector3] = []
 var edges: Array[Edge] = []
 ## Klassen je Knoten (sortiert, eindeutig).
 var node_classes: Array[PackedInt32Array] = []
+## Wendehammer-Knoten (Knoten-Index -> true), gesetzt von [StreetNormalizer].
+var cul_nodes: Dictionary = {}
+## Zwischenspeicher der Kreuzungsflächen ([StreetJunction]); leer = ungültig.
+var junction_cache: Dictionary = {}
 
 
 ## Fahrbahnhälfte der Klasse ( halbe Breite ).
@@ -76,8 +80,8 @@ static func build(plan: StreetPlanData) -> StreetGraph:
 		plazas.append(Vector2(p.center.x, p.center.z))
 	GraphSnap.snap_loose_ends(graph, gates, plazas, plan.half_extent)
 	GraphSnap.drop_islands(graph)
-	graph._remove_isolated()
-	graph._finish()
+	graph.compact()
+	StreetNormalizer.apply(graph, plan)
 	return graph
 
 
@@ -152,8 +156,15 @@ func _add_edge(p: Dictionary, row: Array) -> void:
 	edges.append(edge)
 
 
+## Entfernt Knoten ohne Kanten und berechnet Klassen/Bereinigung neu.
+func compact() -> void:
+	_remove_isolated()
+	_finish()
+
+
 ## Grad je Knoten und Klassen je Knoten nach dem Einhängen aller Kanten.
 func _finish() -> void:
+	junction_cache = {}
 	node_classes.clear()
 	for i: int in nodes.size():
 		node_classes.append(PackedInt32Array())

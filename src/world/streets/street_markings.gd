@@ -44,7 +44,10 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
 	var out := MarkingSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	var signalled := _signalled_nodes(graph, plan)
+	var gone := StreetJunction.absorbed(graph)
 	for i: int in graph.edges.size():
+		if gone.has(i):
+			continue
 		var e := graph.edges[i]
 		var len := StreetMesher.path_length(e.points)
 		var s0: float = jd.get(e.a, {}).get("pull", {}).get(i, 0.0)
@@ -71,6 +74,8 @@ static func _crossing_ok(
 	jd: Dictionary, signalled: Dictionary, n: int, i: int, s0: float, s1: float
 ) -> bool:
 	if not signalled.has(n) or s1 - s0 < CROSS_ZONE * 2.0 + 2.0:
+		return false
+	if not StreetRules.CROSSING_TYPES.has(jd.get(n, {}).get("type", StreetRules.NodeType.END)):
 		return false
 	return not jd.get(n, {}).get("capped", {}).get(i, false)
 

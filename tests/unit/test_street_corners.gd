@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Tests für StreetCorners/StreetJunction: Gehweg liegt nie auf Asphalt
+## Tests für Kreuzungsmodell (StreetNodeShape/StreetJunction): Gehweg liegt nie auf Asphalt
 ## (Punkt-Sampling der Gehweg-Dreiecke), schräge Kreuzungen ohne Lücken und
 ## Überlappungen, Kantstein an den Ecken.
 
@@ -55,7 +55,10 @@ func test_acute_crossing_no_gaps_or_overlaps() -> void:
 		_sidewalk_on_asphalt(meshes).is_empty(),
 		"Gehweg nicht auf Asphalt %s" % str(_sidewalk_on_asphalt(meshes).slice(0, 8))
 	)
-	assert_true(not jd[n]["sw_curbs"].is_empty(), "Kantstein an den Ecken")
+	var curb_area := 0.0
+	for poly: PackedVector2Array in StreetJunction.clusters(graph)[jd[n]["cluster"]].curb:
+		curb_area += StreetPolygons.area(poly)
+	assert_true(curb_area > 1.0, "Kantstein an den Ecken: %.1f m²" % curb_area)
 
 
 func _center_node(graph: StreetGraph) -> int:

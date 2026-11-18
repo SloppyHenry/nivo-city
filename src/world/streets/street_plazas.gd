@@ -48,7 +48,7 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 		for n: int in graph.nodes.size():
 			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > reach:
 				continue
-			for poly: PackedVector2Array in jd.get(n, {}).get("polys", []):
+			for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
 				parts = _subtract(parts, poly)
 		_emit(out.paved, parts, p.center.y + LIFT)
 	out.tri_counts = {"paved": out.paved.tris}
@@ -90,7 +90,7 @@ static func _emit(surf: StreetMesher.Surface, parts: Array, y: float) -> void:
 			var a := poly[idx[t]]
 			var b := poly[idx[t + 1]]
 			var c := poly[idx[t + 2]]
-			if absf((b - a).cross(c - a)) < 1e-4:
+			if absf((b - a).cross(c - a)) < 4e-4:
 				continue
 			surf.add_tri(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y))
 

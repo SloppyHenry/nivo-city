@@ -1,0 +1,166 @@
+class_name StreetCurves
+extends RefCounted
+## Kurvenregeln für Polylinien (xz, y wird mitgeführt): gerade Zuläufe an
+## Kreuzungen und Rundung aller Knickpunkte mit dem Klassen-Mindestradius
+## ([StreetRules.min_curve_radius]) als quadratische Bézier-Bögen.
+
+
+## Ersetzt die ersten/letzten [lead_a]/[lead_b] m der Polylinie durch einen
+## geraden Zulauf entlang der Endtangente und blendet ihn über
+## [constant StreetRules.BLEND_LEN] mit einer kubischen Kurve in den Verlauf
+## ein (tangentenstetig). Zu kurze Kanten bleiben unverändert.
+static func straighten(pts: Array[Vector3], lead_a: float, lead_b: float) -> Array[Vector3]:
+	var len := StreetMesher.path_length(pts)
+	var room := len - lead_a - lead_b
+	if pts.size() < 3 or room < 2.0 * StreetRules.END_CLEAR + 2.0:
+		return pts
+	var blend := minf(StreetRules.BLEND_LEN, room * 0.4)
+	var head := _head(pts, lead_a, blend)
+	var rev: Array[Vector3] = pts.duplicate()
+	rev.reverse()
+	var tail := _head(rev, lead_b, blend)
+	var out: Array[Vector3] = head["points"].duplicate()
+	var lo: float = head["end_arc"] + StreetRules.END_CLEAR
+	var hi: float = len - float(tail["end_arc"]) - StreetRules.END_CLEAR
+	var acc := 0.0
+	for j: int in range(1, pts.size() - 1):
+		acc += _flat(pts[j - 1], pts[j])
+		if acc > lo and acc < hi:
+			out.append(pts[j])
+	var back: Array[Vector3] = tail["points"].duplicate()
+	back.reverse()
+	out.append_array(back)
+	return out
+
+
+## Anfang der Polylinie: Knoten, Zulaufpunkt im Abstand [lead] und Blendkurve
+## bis zum Verlaufspunkt bei [lead] + [blend]. Ohne Zulauf nur der Knoten.
+static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
+	if lead <= 0.0:
+		return {"points": [pts[0]] as Array[Vector3], "end_arc": 0.0}
+	var d := _dir(pts[0], pts[1])
+	var p0 := _along(pts, lead)
+	var out: Array[Vector3] = [pts[0], p0]
+	if blend < 4.0:
+		return {"points": out, "end_arc": lead}
+	var target: Array = StreetMesher.point_at(pts, lead + blend)
+	var p3: Vector3 = target[0]
+	var t3: Vector2 = target[1]
+	var k := Vector2(p3.x - p0.x, p3.z - p0.z).length() / 3.0
+	var c1 := Vector3(p0.x + d.x * k, p0.y, p0.z + d.y * k)
+	var c2 := Vector3(p3.x - t3.x * k, p3.y, p3.z - t3.y * k)
+	var n := maxi(3, ceili(k * 3.0 / 3.0))
+	for s: int in range(1, n + 1):
+		var u := float(s) / n
+		var w := 1.0 - u
+		out.append(
+			p0 * (w * w * w) + c1 * (3.0 * w * w * u) + c2 * (3.0 * w * u * u) + p3 * (u * u * u)
+		)
+	return {"points": out, "end_arc": lead + blend}
+
+
+## Punkt im Abstand [d] vom Anfang auf der Endtangente, y aus der Polylinie.
+static func _along(pts: Array[Vector3], d: float) -> Vector3:
+	var dir := _dir(pts[0], pts[1])
+	var y: float = StreetMesher.point_at(pts, d)[0].y
+	return Vector3(pts[0].x + dir.x * d, y, pts[0].z + dir.y * d)
+
+
+## Rundet alle Knickpunkte. Je Knick verbraucht der Bogen höchstens
+## [ROUND_MAX_SHARE] der angrenzenden Segmente; die Zuläufe ([protect_a] /
+## [protect_b] m am Anfang/Ende) bleiben gerade.
+static func round_corners(
+	pts: Array[Vector3], cls: int, protect_a: float, protect_b: float
+) -> Array[Vector3]:
+	if pts.size() < 3:
+		return pts
+	pts = simplify(pts, 0.03)
+	if pts.size() < 3:
+		return pts
+	var r_min := StreetRules.min_curve_radius(cls)
+	var out: Array[Vector3] = [pts[0]]
+	var last := pts.size() - 1
+	for j: int in range(1, last):
+		var d0 := _dir(pts[j - 1], pts[j])
+		var d1 := _dir(pts[j], pts[j + 1])
+		var turn := absf(d0.angle_to(d1))
+		if turn < deg_to_rad(StreetRules.ROUND_MIN_DEG):
+			out.append(pts[j])
+			continue
+		var l0 := _flat(pts[j - 1], pts[j])
+		var l1 := _flat(pts[j], pts[j + 1])
+		var av0 := l0 * StreetRules.ROUND_MAX_SHARE
+		if j == 1 and protect_a > 0.0:
+			av0 = maxf(0.0, l0 - protect_a)
+		var av1 := l1 * StreetRules.ROUND_MAX_SHARE
+		if j == last - 1 and protect_b > 0.0:
+			av1 = maxf(0.0, l1 - protect_b)
+		var t := minf(minf(av0, av1), r_min * StreetRules.BEZIER_K * tan(turn * 0.5))
+		_bezier(out, pts[j], d0, d1, t, turn)
+	out.append(pts[last])
+	return out
+
+
+## Douglas-Peucker: entfernt Punkte, die weniger als [eps] m (3D) von der
+## Verbindung ihrer Nachbarn abweichen; Geraden werden so zu langen Segmenten.
+static func simplify(pts: Array[Vector3], eps: float) -> Array[Vector3]:
+	if pts.size() < 3:
+		return pts
+	var keep := PackedByteArray()
+	keep.resize(pts.size())
+	keep[0] = 1
+	keep[pts.size() - 1] = 1
+	_dp(pts, 0, pts.size() - 1, eps, keep)
+	var out: Array[Vector3] = []
+	for j: int in pts.size():
+		if keep[j] == 1:
+			out.append(pts[j])
+	return out
+
+
+static func _dp(pts: Array[Vector3], i: int, j: int, eps: float, keep: PackedByteArray) -> void:
+	var worst := 0.0
+	var at := -1
+	for k: int in range(i + 1, j):
+		var d := _seg_dist(pts[k], pts[i], pts[j])
+		if d > worst:
+			worst = d
+			at = k
+	if at >= 0 and worst > eps:
+		keep[at] = 1
+		_dp(pts, i, at, eps, keep)
+		_dp(pts, at, j, eps, keep)
+
+
+static func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var ab := b - a
+	var t := (
+		0.0
+		if ab.length_squared() < 1e-12
+		else clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	)
+	return p.distance_to(a + ab * t)
+
+
+## Quadratischer Bogen um den Knick [p]: von p - d0·t über Kontrollpunkt p nach p + d1·t.
+static func _bezier(
+	out: Array[Vector3], p: Vector3, d0: Vector2, d1: Vector2, t: float, turn: float
+) -> void:
+	if t < 0.05:
+		out.append(p)
+		return
+	var a := Vector3(p.x - d0.x * t, p.y, p.z - d0.y * t)
+	var c := Vector3(p.x + d1.x * t, p.y, p.z + d1.y * t)
+	var n := maxi(2, ceili(turn / deg_to_rad(StreetRules.CURVE_STEP_DEG)))
+	for k: int in n + 1:
+		var u := float(k) / n
+		out.append(a * ((1.0 - u) * (1.0 - u)) + p * (2.0 * u * (1.0 - u)) + c * (u * u))
+
+
+static func _dir(a: Vector3, b: Vector3) -> Vector2:
+	var d := Vector2(b.x - a.x, b.z - a.z)
+	return d.normalized() if d.length_squared() > 1e-12 else Vector2(1, 0)
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(b.x - a.x, b.z - a.z).length()

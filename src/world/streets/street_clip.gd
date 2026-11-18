@@ -1,9 +1,10 @@
 class_name StreetClip
 extends RefCounted
-## Schneidet Gehweg- und Kantstein-Dreiecke an fremdem Asphalt ab (S2.x):
-## Wo Kreuzungen dicht beieinander liegen oder Arme sehr spitz zulaufen, reicht
-## der Gehweg einer Kante sonst über die Fahrbahn einer anderen. Dreiecke ohne
-## echte Überlappung bleiben unverändert; y kommt aus der Ebene des Dreiecks.
+## Schneidet Ribbon-Dreiecke an den Kreuzungsflächen ab: Wo Kreuzungen dicht
+## beieinander liegen oder Arme sehr spitz zulaufen, reicht ein Ribbon sonst in
+## die Fläche eines anderen Knotens. Dreiecke ohne echte Überlappung bleiben
+## unverändert; y kommt aus der Ebene des Dreiecks. Schneidwerkzeuge sind
+## Polygone (xz), z. B. die Flächen der Kreuzungsverbünde.
 
 ## Zellgröße des räumlichen Hashs in m.
 const CELL := 8.0
@@ -11,32 +12,99 @@ const CELL := 8.0
 const EPS := 0.01
 
 
-## Neue Fläche: [surf] minus alle Asphalt-Dreiecke aus [asphalt].
-static func clip_surface(
-	surf: StreetMesher.Surface, asphalt: StreetMesher.Surface
+## Neue Fläche: [surf] minus alle Dreiecke (PackedVector2Array(3)) aus [tris].
+static func clip_surface(surf: StreetMesher.Surface, tris: Array) -> StreetMesher.Surface:
+	return _clip(surf, tris, _hash(tris))
+
+
+## Fasst [surfs] zusammen; jedes Dreieck wird an den Cuttern [tris] und allen
+## vorher eingefügten Dreiecken abgeschnitten (keine Überlappung, auch nicht
+## auf der Innenseite enger Kurven).
+static func layered(surfs: Array, tris: Array) -> StreetMesher.Surface:
+	var cutters := tris.duplicate()
+	var cells := _hash(cutters)
+	var out := StreetMesher.Surface.new()
+	for surf: StreetMesher.Surface in surfs:
+		for t in range(0, surf.indices.size(), 3):
+			var piece := StreetMesher.Surface.new()
+			_clip_tri(
+				piece,
+				surf.verts[surf.indices[t]],
+				surf.verts[surf.indices[t + 1]],
+				surf.verts[surf.indices[t + 2]],
+				cutters,
+				cells
+			)
+			for q: PackedVector2Array in surface_tris(piece):
+				cutters.append(q)
+				for key: Vector2i in _keys(q):
+					if not cells.has(key):
+						cells[key] = []
+					cells[key].append(cutters.size() - 1)
+			_append(out, piece)
+	return out
+
+
+static func _append(out: StreetMesher.Surface, extra: StreetMesher.Surface) -> void:
+	var base := out.verts.size()
+	out.verts.append_array(extra.verts)
+	out.uvs.append_array(extra.uvs)
+	for idx: int in extra.indices:
+		out.indices.append(idx + base)
+	out.tris += extra.tris
+
+
+static func _clip(
+	surf: StreetMesher.Surface, tris: Array, cells: Dictionary
 ) -> StreetMesher.Surface:
-	var tris := _tris_2d(asphalt)
-	var cells := _hash(tris)
 	var out := StreetMesher.Surface.new()
 	for t in range(0, surf.indices.size(), 3):
-		var a := surf.verts[surf.indices[t]]
-		var b := surf.verts[surf.indices[t + 1]]
-		var c := surf.verts[surf.indices[t + 2]]
-		var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
-		var cutters: Array = []
-		for k: int in _candidates(tri, cells):
-			if _overlap(tri, tris[k]):
-				cutters.append(tris[k])
-		if cutters.is_empty():
-			out.add_tri(a, b, c)
-			continue
-		var parts: Array = [tri]
-		for cutter: PackedVector2Array in cutters:
-			var next: Array = []
-			for part: PackedVector2Array in parts:
-				next.append_array(Geometry2D.clip_polygons(part, cutter))
-			parts = next
-		_emit(out, parts, a, b, c)
+		_clip_tri(
+			out,
+			surf.verts[surf.indices[t]],
+			surf.verts[surf.indices[t + 1]],
+			surf.verts[surf.indices[t + 2]],
+			tris,
+			cells
+		)
+	return out
+
+
+static func _clip_tri(
+	out: StreetMesher.Surface, a: Vector3, b: Vector3, c: Vector3, tris: Array, cells: Dictionary
+) -> void:
+	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
+	if absf((tri[1] - tri[0]).cross(tri[2] - tri[0])) < 4e-4:
+		return
+	var cutters: Array = []
+	for k: int in _candidates(tri, cells):
+		if _overlap(tri, tris[k]):
+			cutters.append(tris[k])
+	if cutters.is_empty():
+		out.add_tri(a, b, c)
+		return
+	var parts: Array = [tri]
+	for cutter: PackedVector2Array in cutters:
+		var next: Array = []
+		for part: PackedVector2Array in parts:
+			next.append_array(Geometry2D.clip_polygons(part, cutter))
+		parts = next
+	_emit(out, parts, a, b, c)
+
+
+## Dreiecke (xz) einer Fläche als Schneidwerkzeug.
+static func surface_tris(surf: StreetMesher.Surface) -> Array:
+	var out: Array = []
+	for t in range(0, surf.indices.size(), 3):
+		out.append(
+			PackedVector2Array(
+				[
+					_xz(surf.verts[surf.indices[t]]),
+					_xz(surf.verts[surf.indices[t + 1]]),
+					_xz(surf.verts[surf.indices[t + 2]])
+				]
+			)
+		)
 	return out
 
 
@@ -50,7 +118,7 @@ static func _emit(
 		for t: int in range(0, idx.size(), 3):
 			if (
 				absf((poly[idx[t + 1]] - poly[idx[t]]).cross(poly[idx[t + 2]] - poly[idx[t]]))
-				< 1e-4
+				< 4e-4
 			):
 				continue
 			out.add_tri(
@@ -74,7 +142,7 @@ static func _lift(p: Vector2, a: Vector3, b: Vector3, c: Vector3) -> Vector3:
 	return Vector3(p.x, a.y + (b.y - a.y) * wb + (c.y - a.y) * wc, p.y)
 
 
-## Echte Überlappung (Trennachsen-Test mit Toleranz: Berührung zählt nicht).
+## Echte Überlappung zweier Dreiecke (Trennachsen-Test, Berührung zählt nicht).
 static func _overlap(p: PackedVector2Array, q: PackedVector2Array) -> bool:
 	for poly: PackedVector2Array in [p, q]:
 		for k: int in 3:
@@ -97,24 +165,6 @@ static func _overlap(p: PackedVector2Array, q: PackedVector2Array) -> bool:
 	return true
 
 
-static func _tris_2d(surf: StreetMesher.Surface) -> Array:
-	var out: Array = []
-	for t in range(0, surf.indices.size(), 3):
-		(
-			out
-			. append(
-				PackedVector2Array(
-					[
-						_xz(surf.verts[surf.indices[t]]),
-						_xz(surf.verts[surf.indices[t + 1]]),
-						_xz(surf.verts[surf.indices[t + 2]]),
-					]
-				)
-			)
-		)
-	return out
-
-
 static func _hash(tris: Array) -> Dictionary:
 	var cells := {}
 	for k: int in tris.size():
@@ -134,8 +184,11 @@ static func _candidates(tri: PackedVector2Array, cells: Dictionary) -> Dictionar
 
 
 static func _keys(tri: PackedVector2Array) -> Array[Vector2i]:
-	var lo := tri[0].min(tri[1]).min(tri[2])
-	var hi := tri[0].max(tri[1]).max(tri[2])
+	var lo := tri[0]
+	var hi := tri[0]
+	for v: Vector2 in tri:
+		lo = lo.min(v)
+		hi = hi.max(v)
 	var keys: Array[Vector2i] = []
 	for cx in range(floori(lo.x / CELL), floori(hi.x / CELL) + 1):
 		for cy in range(floori(lo.y / CELL), floori(hi.y / CELL) + 1):

@@ -131,7 +131,13 @@ func _check_junction(
 					# Echte Endtangente und Polylinie (gebogene Kanten), nicht die Sehne.
 					var dir := StreetJunction.end_tangent(e, n, graph)
 					var dist := StreetGraph.polyline_distance(p, e.points)
-					if (p - c).dot(dir) >= -0.01 and dist <= StreetGraph.road_half(e.cls) + 0.01:
+					var pull: float = jdata.get(n, {}).get("pull", {}).get(i, 0.0)
+					# Der Streifen beginnt erst am Kreuzungsabzug; davor gilt das Polygon
+					# (die Kreuzungsfläche folgt der Gehrung, nicht dem Rechteckende).
+					if (
+						(p - c).dot(dir) >= pull - 0.01
+						and dist <= StreetGraph.road_half(e.cls) + 0.01
+					):
 						expected = true
 						break
 			var cover := 0

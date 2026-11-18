@@ -1,60 +1,111 @@
 class_name StreetJunction
 extends RefCounted
-## Kreuzungs-Geometrie (S2.1): Abzugslängen der Ribbons und Kreuzungspolygone.
+## Kreuzungen als Verbünde (Cluster): jeder Knoten bekommt sein Modell aus
+## [StreetNodeShape]; Knoten, deren Flächen sich überlappen oder deren Kante
+## kürzer als beide Abzüge plus [constant StreetRules.MIN_RIBBON] ist, bilden
+## einen Verbund. Die Kante dazwischen wird "absorbiert" (kein Ribbon, Streifen
+## in der Fläche). Aus den vereinigten Umrissen entstehen je Verbund Asphalt-,
+## Gehweg- und Kantsteinflächen ([method clusters]).
 
 ## Länge der Hilfsstreifen für Schnitt-Tests in m.
 const STRIP_LEN := 200.0
-## Höchstens dieser Anteil der Kantenlänge wird je Ende abgezogen.
-const MAX_PULL_SHARE := 0.45
-## Fase an Ecken nur, wenn die Ecke höchstens so viele Halbbreiten vom
-## Ribbon-Ende entfernt liegt.
-const CHAMFER_SHARE := 1.5
+## Flächen kleiner als das gelten nicht als Überlappung (m²).
+const MIN_OVERLAP_AREA := 0.05
 
 
-## Pro Knoten: "polys" (Vereinigung der Abzugsrechtecke der Arme) und "pull"
-## je Kante — wie weit das Ribbonende in Kantenrichtung vor den Knoten
-## zurückgezogen wird. Das Abzugsrechteck eines Arms ist der Bereich zwischen
-## Knoten und Ribbonende, Breite = Halbbreite des Arms. Der Abzug reicht bis
-## hinter die Überlappung mit jedem Nachbararm (auch bei spitzen Winkeln), ist
-## aber auf [MAX_PULL_SHARE] der Kantenlänge begrenzt ("capped": Kante -> true,
-## wenn die Begrenzung griff; dann überlappt das Ribbon den Nachbararm).
+## Ein Verbund aus einem oder mehreren Knoten mit den fertigen Flächen.
+class Cluster:
+	extends RefCounted
+	var nodes: Array[int] = []
+	var edges: Array[int] = []
+	var absorbed: Array[int] = []
+	var asphalt: Array = []
+	var sidewalk: Array = []
+	var curb: Array = []
+	var hull: Array = []
+
+
+## Pro Knoten: "polys" (Fahrbahnfläche des Verbunds), "hull" (Gehweg-Außenkante),
+## "pull" (Kante -> Abzug ab Knoten), "capped" (Kante -> absorbiert), "cluster",
+## "type" (Knotentyp), "shape" ([StreetNodeShape]). Knoten mit nur einem Arm
+## fehlen, außer Wendehämmern.
 static func junction_data(graph: StreetGraph) -> Dictionary:
-	var out := {}
+	_ensure(graph)
+	return graph.junction_cache["data"]
+
+
+## Alle Verbünde (Array von [Cluster]).
+static func clusters(graph: StreetGraph) -> Array:
+	_ensure(graph)
+	return graph.junction_cache["clusters"]
+
+
+## Absorbierte Kanten (Kantenindex -> true).
+static func absorbed(graph: StreetGraph) -> Dictionary:
+	_ensure(graph)
+	return graph.junction_cache["absorbed"]
+
+
+static func _ensure(graph: StreetGraph) -> void:
+	if not graph.junction_cache.is_empty():
+		return
+	var shapes := {}
 	for n: int in graph.nodes.size():
-		var arms := arms_of(graph, n)
-		if arms.size() < 2:
-			continue
-		var c := Vector2(graph.nodes[n].x, graph.nodes[n].z)
-		var pull := {}
-		var capped := {}
-		var dirs: Array[Vector2] = []
-		var halves: Array[float] = []
-		var pulls: Array[float] = []
-		for arm: Dictionary in arms:
-			var p := 0.0
-			for other: Dictionary in arms:
-				if other["i"] != arm["i"]:
-					p = maxf(p, overlap_pull(arm["dir"], arm["half"], other["dir"], other["half"]))
-			var cap := float(arm["len"]) * MAX_PULL_SHARE
-			capped[arm["i"]] = p > cap
-			p = minf(p, cap)
-			pull[arm["i"]] = p
-			dirs.append(arm["dir"])
-			halves.append(arm["half"])
-			pulls.append(p)
-		var polys := _junction_polys(c, dirs, halves, pulls)
-		out[n] = {"polys": polys, "pull": pull, "capped": capped}
-	StreetCorners.add_to(graph, out)
+		var deg := graph.degree_of(n)
+		if deg >= 2 or (deg == 1 and graph.cul_nodes.has(n)):
+			shapes[n] = StreetNodeShape.build(graph, n, graph.cul_nodes.has(n))
+	var gone := _absorbed_edges(graph, shapes)
+	var groups := StreetCluster.group(graph, shapes, gone)
+	var list: Array = []
+	var data := {}
+	for g: Array in groups:
+		var cl := StreetCluster.make(graph, shapes, g, gone)
+		list.append(cl)
+		for n: int in cl.nodes:
+			data[n] = _node_entry(shapes[n], cl, list.size() - 1, gone)
+	graph.junction_cache = {"data": data, "clusters": list, "absorbed": gone}
+
+
+static func _node_entry(
+	shape: StreetNodeShape, cl: Cluster, idx: int, gone: Dictionary
+) -> Dictionary:
+	var capped := {}
+	for k: int in shape.arms.size():
+		capped[shape.arms[k]["i"]] = gone.has(shape.arms[k]["i"])
+	return {
+		"polys": cl.asphalt,
+		"hull": cl.hull,
+		"pull": shape.cut_of,
+		"pull_sw": shape.cut_sw_of,
+		"capped": capped,
+		"cluster": idx,
+		"type": shape.type,
+		"shape": shape
+	}
+
+
+## Kanten, die kürzer sind als beide Abzüge plus Mindest-Ribbon.
+static func _absorbed_edges(graph: StreetGraph, shapes: Dictionary) -> Dictionary:
+	var out := {}
+	for i: int in graph.edges.size():
+		var e := graph.edges[i]
+		var cut := 0.0
+		for n: int in [e.a, e.b]:
+			if shapes.has(n):
+				cut += shapes[n].cut_of.get(i, 0.0)
+		if StreetMesher.path_length(e.points) < cut + StreetRules.MIN_RIBBON:
+			if shapes.has(e.a) or shapes.has(e.b):
+				out[i] = true
 	return out
 
 
-## Arme des Knotens [n]: je inzidenter Kante {"i", "dir", "half", "band", "len"}.
+## Arme des Knotens [n]: je inzidenter Kante {"i", "dir", "half", "band", "len", "cls"}.
 static func arms_of(graph: StreetGraph, n: int) -> Array:
 	var arms: Array = []
 	for i: int in graph.edges.size():
 		var e := graph.edges[i]
 		if e.a == n or e.b == n:
-			var arm := {"i": i, "dir": end_tangent(e, n, graph)}
+			var arm := {"i": i, "dir": end_tangent(e, n, graph), "cls": e.cls}
 			arm["half"] = StreetGraph.road_half(e.cls)
 			arm["band"] = StreetGraph.band_half(e.cls)
 			arm["len"] = StreetMesher.path_length(e.points)
@@ -63,8 +114,7 @@ static func arms_of(graph: StreetGraph, n: int) -> Array:
 
 
 ## Abstand ab Knoten entlang [d_i], ab dem der Halbstreifen (Breite ±[w_i])
-## frei vom Halbstreifen des anderen Arms (±[w_j]) ist. Exakt für jeden Winkel:
-## größte Projektion der Schnittfläche beider Streifen auf [d_i].
+## frei vom Halbstreifen des anderen Arms (±[w_j]) ist.
 static func overlap_pull(d_i: Vector2, w_i: float, d_j: Vector2, w_j: float) -> float:
 	var a := rect(Vector2.ZERO, d_i, 0.0, STRIP_LEN, w_i)
 	var b := rect(Vector2.ZERO, d_j, 0.0, STRIP_LEN, w_j)
@@ -81,105 +131,6 @@ static func rect(c: Vector2, dir: Vector2, s0: float, s1: float, half: float) ->
 	return PackedVector2Array(
 		[c + dir * s0 - perp, c + dir * s0 + perp, c + dir * s1 + perp, c + dir * s1 - perp]
 	)
-
-
-## Kreuzungsflächen eines Knotens: je Arm das Abzugsrechteck plus Keile
-## zwischen benachbarten Armen ([method _wedges]), jeweils minus die
-## Ribbon-Streifen aller Arme, vereinigt.
-static func _junction_polys(
-	c: Vector2, dirs: Array[Vector2], halves: Array[float], pulls: Array[float]
-) -> Array:
-	var pieces: Array = _wedges(c, dirs, halves, pulls)
-	for i: int in dirs.size():
-		var rect_i := _pullback_rect(c, dirs[i], halves[i], pulls[i])
-		if rect_i.size() >= 3:
-			pieces.append(rect_i)
-	var out: Array = []
-	for piece: PackedVector2Array in pieces:
-		var parts: Array = [piece]
-		for j: int in dirs.size():
-			parts = _subtract_all(parts, _strip(c, dirs[j], halves[j], pulls[j]))
-		out.append_array(parts)
-	return union_polys(out)
-
-
-## Füllstücke zwischen winkelbenachbarten Armen i -> j (gegen den Uhrzeigersinn):
-## Bei Zwischenwinkel > 180° (Außenseite eines Knicks) das Polygon Mitte –
-## Fahrbahnränder – Ribbon-Ecken; bei < 180° eine Fase zwischen den beiden
-## Ribbon-Ecken, sofern die Ecke der Fahrbahnränder nah genug liegt (sonst
-## bleibt die scharfe Ecke).
-static func _wedges(
-	c: Vector2, dirs: Array[Vector2], halves: Array[float], pulls: Array[float]
-) -> Array:
-	var order: Array = range(dirs.size())
-	order.sort_custom(func(x: int, y: int) -> bool: return dirs[x].angle() < dirs[y].angle())
-	var out: Array = []
-	for k: int in order.size():
-		var i: int = order[k]
-		var j: int = order[(k + 1) % order.size()]
-		var alpha := fposmod(dirs[j].angle() - dirs[i].angle(), TAU)
-		if order.size() == 1 or absf(alpha - PI) < 0.01:
-			continue
-		var side_i := Vector2(-dirs[i].y, dirs[i].x) * halves[i]
-		var side_j := Vector2(dirs[j].y, -dirs[j].x) * halves[j]
-		var e_i := c + side_i + dirs[i] * pulls[i]
-		var e_j := c + side_j + dirs[j] * pulls[j]
-		if alpha > PI:
-			out.append(PackedVector2Array([c, c + side_j, e_j, e_i, c + side_i]))
-			continue
-		var y: Variant = Geometry2D.line_intersects_line(c + side_i, dirs[i], c + side_j, dirs[j])
-		if y == null:
-			continue
-		var reach := CHAMFER_SHARE * maxf(halves[i], halves[j])
-		if e_i.distance_to(y) <= reach and e_j.distance_to(y) <= reach:
-			out.append(PackedVector2Array([e_i, y, e_j]))
-	return out
-
-
-## Streifen eines Arms ab Abzugsgrenze (Ribbon-Bereich, weit genug für den Knoten).
-static func _strip(c: Vector2, dir: Vector2, half: float, pull: float) -> PackedVector2Array:
-	return rect(c, dir, pull, pull + STRIP_LEN, half)
-
-
-## Zieht [cutter] von jedem Polygon in [parts] ab.
-static func _subtract_all(parts: Array, cutter: PackedVector2Array) -> Array:
-	var out: Array = []
-	for part: Variant in parts:
-		var diff: Array[PackedVector2Array] = Geometry2D.clip_polygons(part, cutter)
-		out.append_array(diff)
-	return out
-
-
-## Abzugsrechteck eines Arms: von der Knotenmitte bis [pull] in Kantenrichtung,
-## lateral ±[half]. Leer, wenn [pull] praktisch 0 ist.
-static func _pullback_rect(
-	c: Vector2, dir: Vector2, half: float, pull: float
-) -> PackedVector2Array:
-	if pull < 1e-6:
-		return PackedVector2Array()
-	return rect(c, dir, 0.0, pull, half)
-
-
-## Vereinigt überlappende Polygone zu disjunkten Polygonen (Godot-Boolesch).
-static func union_polys(rects: Array) -> Array:
-	var polys: Array = []
-	for r: Variant in rects:
-		var poly: PackedVector2Array = r
-		if poly.size() < 3:
-			continue
-		var cur := poly
-		var changed := true
-		while changed:
-			changed = false
-			for k: int in polys.size():
-				var merged: Array[PackedVector2Array] = Geometry2D.merge_polygons(cur, polys[k])
-				if merged.size() == 1:
-					cur = merged[0]
-					polys.remove_at(k)
-					changed = true
-					break
-		polys.append(cur)
-	return polys
 
 
 ## Tangente der Kante [e] am Knoten [n] (Richtung vom Knoten weg): Richtung
