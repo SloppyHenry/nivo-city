@@ -1,0 +1,115 @@
+class_name BuildingAssets
+extends RefCounted
+## Stadtgebäude-GLBs (E3 S3): Grundriss, Aufsatzlage und LOD-Meshes je
+## Modell ("gruppe/modell" unter `res://assets/models/`). Nah-Mesh ohne
+## `_innen`/`_fern` (nicht-emissive Materialien zusammengelegt), Fern-Mesh aus
+## `_fern` oder – fehlt es (Hochhäuser, Stadtbauten) – ein dunkler Quader der
+## Modell-AABB. Lädt jedes GLB einmal und cached.
+
+const MODELS_DIR := "res://assets/models/"
+## Nah-Stufe ohne `lod_json.fern_ab_m` bis hier (m).
+const DEFAULT_FERN_AB := 220.0
+const SKIP: PackedStringArray = ["_innen", "_fern"]
+
+static var _cache: Dictionary = {}
+
+
+## Pfad des GLB zu [key] ("gruppe/modell").
+static func path(key: String) -> String:
+	return MODELS_DIR + key + ".glb"
+
+
+## Grundriss-Rechteck in Godot-lokal xz (aus der AABB des Nah-Meshes).
+static func rect(key: String) -> Rect2:
+	var box: AABB = _entry(key)["aabb"]
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+
+
+## Grundriss aus `grundriss_json` (Blender-xy); leer, wenn das GLB keinen hat.
+static func footprint(key: String) -> PackedVector2Array:
+	return _entry(key)["foot"]
+
+
+## Lage für einen Aufsatz (`spitze_anschluss_json`, Godot lokal); null ohne.
+static func anchor(key: String) -> Variant:
+	return _entry(key)["anchor"]
+
+
+static func near_mesh(key: String) -> ArrayMesh:
+	return _entry(key)["near"]
+
+
+static func far_mesh(key: String) -> Mesh:
+	return _entry(key)["far"]
+
+
+static func fern_ab(key: String) -> float:
+	return _entry(key)["fern_ab"]
+
+
+static func _entry(key: String) -> Dictionary:
+	if not _cache.has(key):
+		_cache[key] = _load(key)
+	return _cache[key]
+
+
+static func _load(key: String) -> Dictionary:
+	var scene := load(path(key)) as PackedScene
+	var root := scene.instantiate() as Node3D
+	var near := GlbFlattener.flatten(root, SKIP, true)
+	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern")
+	if far.get_surface_count() == 0:
+		far = box_mesh(near.get_aabb())
+	var lod := GlbMeta.lod(root)
+	var out := {
+		"aabb": near.get_aabb(),
+		"near": near,
+		"far": far,
+		"fern_ab": float(lod.get("fern_ab_m", DEFAULT_FERN_AB)),
+		"foot": _footprint(root),
+		"anchor": _anchor(root),
+	}
+	root.free()
+	return out
+
+
+static func _footprint(root: Node) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var raw: Variant = _json(root, &"grundriss_json")
+	if raw is Array:
+		for v: Variant in raw:
+			out.append(Vector2(float(v[0]), float(v[1])))
+	return out
+
+
+static func _anchor(root: Node) -> Variant:
+	var raw: Variant = _json(root, &"spitze_anschluss_json")
+	if not raw is Dictionary:
+		return null
+	var d: Dictionary = raw
+	return Vector3(float(d["x_m"]), float(d["z_m"]), -float(d["y_m"]))
+
+
+## Extra [key] als JSON; null, wenn das GLB es nicht hat.
+static func _json(root: Node, key: StringName) -> Variant:
+	if not GlbMeta.extras(root).has(key):
+		return null
+	return GlbMeta.json_extra(root, key)
+
+
+## Dunkler Quader als Fern-Stufe für GLBs ohne `_fern`-Mesh.
+static func box_mesh(box: AABB) -> Mesh:
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
+	mesh.material = mat
+	var arr := ArrayMesh.new()
+	var arrays := mesh.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in verts.size():
+		verts[i] += box.get_center()
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	arr.surface_set_material(0, mat)
+	return arr
