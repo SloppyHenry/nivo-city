@@ -26,6 +26,7 @@ MODELS = REPO / "assets" / "models"
 PACKAGE_GROUPS = {
     "neonpixel-baeume": "baeume",
     "neonpixel-blumen": "blumen",
+    "neonpixel-broadway-inseln": "broadway",
     "neonpixel-buesche": "buesche",
     "neonpixel-fahrzeuge": "fahrzeuge",
     "neonpixel-gras": "gras",
@@ -39,6 +40,7 @@ PACKAGE_GROUPS = {
     "neonpixel-strassen": "strasse",
     "neonpixel-strassenmoebel": "strasse",
     "neonpixel-tiere": "tiere",
+    "neonpixel-wahrzeichen": "wahrzeichen",
     "neonpixel-zaeune": "garten",
     "neonpixel-zweiraeder": "zweiraeder",
 }
