@@ -158,6 +158,7 @@ func _finish() -> void:
 	for i: int in nodes.size():
 		node_classes.append(PackedInt32Array())
 	for e: Edge in edges:
+		e.points = GraphGeometry.clean_points(e.points)
 		_add_class(e.a, e.cls)
 		_add_class(e.b, e.cls)
 

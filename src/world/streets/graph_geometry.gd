@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Toleranz für „cross or touch" in Metern.
 const TOUCH_TOL: float = 0.5
+## Mindestabstand aufeinanderfolgender Kantenpunkte in m.
+const END_TOL: float = 0.25
 
 
 ## Ein Split-Ereignis: Polylinie [poly], Segment [seg], Position [t] darauf.
@@ -164,6 +166,21 @@ static func _closest_on_segment(p: Vector2, c: Vector2, d: Vector2) -> Array:
 		return [c, 0.0]
 	var t := clampf((p - c).dot(seg) / len2, 0.0, 1.0)
 	return [c + seg * t, t]
+
+
+## Entfernt Doppelpunkte und Zwischenpunkte, die dichter als [END_TOL] am
+## Endpunkt liegen (sonst entstehen Nullsegmente mit beliebiger Richtung).
+static func clean_points(pts: Array[Vector3]) -> Array[Vector3]:
+	if pts.size() <= 2:
+		return pts
+	var last := _v2(pts[pts.size() - 1])
+	var out: Array[Vector3] = [pts[0]]
+	for j: int in range(1, pts.size() - 1):
+		var q := _v2(pts[j])
+		if q.distance_to(_v2(out[out.size() - 1])) > END_TOL and q.distance_to(last) > END_TOL:
+			out.append(pts[j])
+	out.append(pts[pts.size() - 1])
+	return out
 
 
 static func _v2(p: Vector3) -> Vector2:

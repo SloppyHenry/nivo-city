@@ -17,8 +17,12 @@ const STOP_DEPTH := 0.5
 const ZEBRA_LEN := 3.0
 const ZEBRA_BAR := 0.5
 const ZEBRA_PITCH := 1.0
-## Abstand der Haltelinie zum Ribbon-Ende.
+## Abstand des Zebrastreifens zum Ribbon-Ende.
 const STOP_GAP := 1.0
+## Abstand der Haltelinie hinter dem Zebrastreifen.
+const STOP_BACK := 0.8
+## Länge der Zone am signalisierten Ende, in der keine Mittellinie liegt.
+const CROSS_ZONE := STOP_GAP + ZEBRA_LEN + STOP_BACK + STOP_DEPTH + 0.7
 ## Reichweite eines Platzes für signalisierte Knoten (Zusatz zum Platzradius).
 const PLAZA_REACH := 12.0
 ## Klassen, die Ampel-Knoten auslösen (S3.2-Regel).
@@ -45,13 +49,30 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
 		var len := StreetMesher.path_length(e.points)
 		var s0: float = jd.get(e.a, {}).get("pull", {}).get(i, 0.0)
 		var s1: float = len - jd.get(e.b, {}).get("pull", {}).get(i, 0.0)
-		_lines(out, e, s0, s1)
-		if signalled.has(e.a):
+		var at_a := _crossing_ok(jd, signalled, e.a, i, s0, s1)
+		var at_b := _crossing_ok(jd, signalled, e.b, i, s0, s1)
+		var ls0 := s0 + (CROSS_ZONE if at_a else 0.0)
+		var ls1 := s1 - (CROSS_ZONE if at_b else 0.0)
+		var es0 := s0 + (STOP_GAP + ZEBRA_LEN if at_a else 0.0)
+		var es1 := s1 - (STOP_GAP + ZEBRA_LEN if at_b else 0.0)
+		_lines(out, e, es0, es1, ls0, ls1)
+		if at_a:
 			_crossing(out, e, s0, s1, true)
-		if signalled.has(e.b):
+		if at_b:
 			_crossing(out, e, s0, s1, false)
 	out.tri_counts = {"white": out.white.tris, "yellow": out.yellow.tris, "median": out.median.tris}
 	return out
+
+
+## Zebra + Haltelinie am Ende [n] der Kante [i]: nur an signalisierten Knoten,
+## wenn das Ribbon lang genug ist und der Abzug nicht gekappt wurde (sonst
+## läge der Zebrastreifen auf der Fahrbahn des Nachbararms).
+static func _crossing_ok(
+	jd: Dictionary, signalled: Dictionary, n: int, i: int, s0: float, s1: float
+) -> bool:
+	if not signalled.has(n) or s1 - s0 < CROSS_ZONE * 2.0 + 2.0:
+		return false
+	return not jd.get(n, {}).get("capped", {}).get(i, false)
 
 
 ## Knoten mit >= 3 Armen, an denen MAIN/BOULEVARD/COLLECTOR enden, plus Knoten
@@ -72,31 +93,31 @@ static func _signalled_nodes(graph: StreetGraph, plan: StreetPlanData) -> Dictio
 	return out
 
 
-## Mittel-, Rand- und Mittelstreifen-Linien einer Kante zwischen [s0] und [s1].
-static func _lines(out: MarkingSet, e: StreetGraph.Edge, s0: float, s1: float) -> void:
-	if s1 - s0 < 8.0:
+## Mittel-, Rand- und Mittelstreifen-Linien einer Kante: Randlinien über
+## [s0]..[s1] (enden am Zebrastreifen), Mittellinien nur über [ls0]..[ls1].
+static func _lines(
+	out: MarkingSet, e: StreetGraph.Edge, s0: float, s1: float, ls0: float, ls1: float
+) -> void:
+	if s1 - s0 < 4.0:
 		return
 	var half := StreetGraph.road_half(e.cls)
 	var y := StreetMesher.Y_OFFSET + LINE_LIFT
+	var center_ok := ls1 - ls0 > 4.0
 	match e.cls:
 		StreetGraph.Class.MAIN:
-			StreetMesher.ribbon(out.yellow, e.points, -0.35, -0.2, y, s0, s1)
-			StreetMesher.ribbon(out.yellow, e.points, 0.2, 0.35, y, s0, s1)
+			if center_ok:
+				StreetMesher.ribbon(out.yellow, e.points, -0.35, -0.2, y, ls0, ls1)
+				StreetMesher.ribbon(out.yellow, e.points, 0.2, 0.35, y, ls0, ls1)
 		StreetGraph.Class.BOULEVARD:
+			var med_y := StreetMesher.Y_OFFSET + MEDIAN_LIFT
 			StreetMesher.ribbon(
-				out.median,
-				e.points,
-				-MEDIAN_HALF,
-				MEDIAN_HALF,
-				StreetMesher.Y_OFFSET + MEDIAN_LIFT,
-				s0 + 3.0,
-				s1 - 3.0
+				out.median, e.points, -MEDIAN_HALF, MEDIAN_HALF, med_y, ls0 + 1.0, ls1 - 1.0
 			)
 			var mid := (half + MEDIAN_HALF) * 0.5
-			_dashed(out.white, e.points, -mid, s0, s1)
-			_dashed(out.white, e.points, mid, s0, s1)
+			_dashed(out.white, e.points, -mid, ls0, ls1)
+			_dashed(out.white, e.points, mid, ls0, ls1)
 		_:
-			_dashed(out.white, e.points, 0.0, s0, s1)
+			_dashed(out.white, e.points, 0.0, ls0, ls1)
 	if e.cls == StreetGraph.Class.MAIN or e.cls == StreetGraph.Class.BOULEVARD:
 		var edge := half - 0.4
 		StreetMesher.ribbon(out.white, e.points, -edge - LINE_W, -edge, y, s0, s1)
@@ -114,25 +135,22 @@ static func _dashed(
 		s += DASH_PERIOD
 
 
-## Haltelinie und Zebrastreifen auf der Einfahrseite (Rechtsverkehr) am Ende
-## [at_a] (Anfang der Kante) bzw. am Ende (b).
+## Zebrastreifen (nahe am Knoten) und dahinter die Haltelinie auf der
+## Einfahrseite (Rechtsverkehr) am Anfang ([at_a]) bzw. Ende der Kante.
 static func _crossing(
 	out: MarkingSet, e: StreetGraph.Edge, s0: float, s1: float, at_a: bool
 ) -> void:
 	var half := StreetGraph.road_half(e.cls)
 	var inner := MEDIAN_HALF + 0.3 if e.cls == StreetGraph.Class.BOULEVARD else 0.3
-	var outer := half - 0.3
-	var sign_a := -1.0 if at_a else 1.0
-	var zebra_end := STOP_GAP + STOP_DEPTH + ZEBRA_LEN + 1.0
-	if s1 - s0 < zebra_end * 2.0 + 2.0:
-		return
 	var y := StreetMesher.Y_OFFSET + LINE_LIFT
-	var stop_a := s0 + STOP_GAP if at_a else s1 - STOP_GAP - STOP_DEPTH
-	_lateral_band(out.white, e.points, inner, outer, sign_a, y, stop_a, stop_a + STOP_DEPTH)
-	var z0 := s0 + STOP_GAP + STOP_DEPTH + 1.0 if at_a else s1 - zebra_end
+	var z0 := s0 + STOP_GAP if at_a else s1 - STOP_GAP - ZEBRA_LEN
+	var stop_a := z0 + ZEBRA_LEN + STOP_BACK if at_a else z0 - STOP_BACK - STOP_DEPTH
+	var side := -1.0 if at_a else 1.0
+	_lateral_band(out.white, e.points, inner, half - 0.3, side, y, stop_a, stop_a + STOP_DEPTH)
 	var lat := -half + 0.5
 	while lat + ZEBRA_BAR <= half - 0.5:
-		StreetMesher.ribbon(out.white, e.points, lat, lat + ZEBRA_BAR, y, z0, z0 + ZEBRA_LEN)
+		if e.cls != StreetGraph.Class.BOULEVARD or absf(lat + ZEBRA_BAR * 0.5) > MEDIAN_HALF:
+			StreetMesher.ribbon(out.white, e.points, lat, lat + ZEBRA_BAR, y, z0, z0 + ZEBRA_LEN)
 		lat += ZEBRA_PITCH
 
 

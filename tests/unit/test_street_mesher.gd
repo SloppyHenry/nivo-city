@@ -128,13 +128,10 @@ func _check_junction(
 			if not expected:
 				for i: int in incident:
 					var e := graph.edges[i]
-					var other: int = e.b if e.a == n else e.a
-					var o := Vector2(graph.nodes[other].x, graph.nodes[other].z)
-					var dir := (o - c).normalized()
-					if (
-						(p - c).dot(dir) >= -0.01
-						and _dist_to_seg(p, c, o) <= StreetGraph.road_half(e.cls) + 0.01
-					):
+					# Echte Endtangente und Polylinie (gebogene Kanten), nicht die Sehne.
+					var dir := StreetJunction.end_tangent(e, n, graph)
+					var dist := StreetGraph.polyline_distance(p, e.points)
+					if (p - c).dot(dir) >= -0.01 and dist <= StreetGraph.road_half(e.cls) + 0.01:
 						expected = true
 						break
 			var cover := 0
@@ -160,14 +157,6 @@ func _check_junction(
 				cover_strict <= 1,
 				"Überlappung an Kreuzung %d bei %s (cover=%d)" % [n, str(p), cover_strict]
 			)
-
-
-## Abstand Punkt–Segment (2D).
-static func _dist_to_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
-	var seg := b - a
-	var len2 := seg.length_squared()
-	var t := 0.0 if len2 < 1e-12 else clampf((p - a).dot(seg) / len2, 0.0, 1.0)
-	return p.distance_to(a + seg * t)
 
 
 ## Liegt [p] in einem der Polygone?
@@ -216,12 +205,16 @@ static func _sign(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y)
 
 
-## Windung: Quads und Dreiecke zeigen nach oben (Godot: Uhrzeigersinn von oben).
+## Windung: Quads und Dreiecke zeigen nach oben (Godot: Vorderseite im
+## Uhrzeigersinn von oben, Rechte-Hand-Normale (b-a)x(c-a) zeigt nach -y),
+## unabhängig von der Eingabereihenfolge.
 func test_surface_faces_up() -> void:
 	var s := StreetMesher.Surface.new()
 	s.add_quad(Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1))
+	s.add_quad(Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 1), Vector3(1, 0, 0))
 	s.add_tri(Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1))
+	s.add_tri(Vector3(0, 0, 0), Vector3(1, 0, 1), Vector3(1, 0, 0))
 	for t in range(0, s.indices.size(), 3):
 		var a := s.verts[s.indices[t]]
 		var n := (s.verts[s.indices[t + 1]] - a).cross(s.verts[s.indices[t + 2]] - a)
-		assert_true(n.y > 0.0, "Dreieck %d zeigt nach oben" % t)
+		assert_true(n.y < 0.0, "Dreieck %d zeigt nach oben" % t)

@@ -55,16 +55,22 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 	return out
 
 
-## Zieht das Band (±band_half) jedes Segments der Kante von den Flächen ab.
+## Zieht das Band (±band_half) der Kante als ein Polygon von den Flächen ab —
+## Umriss aus den Ribbon-Querschnitten (mit Gehrung), damit an Knickpunkten
+## weder Pflaster-Keile noch Nahtsplitter über der Fahrbahn bleiben.
 static func _cut_edge(parts: Array, e: StreetGraph.Edge) -> Array:
 	var half := StreetGraph.band_half(e.cls)
-	for j: int in e.points.size() - 1:
-		var a := Vector2(e.points[j].x, e.points[j].z)
-		var b := Vector2(e.points[j + 1].x, e.points[j + 1].z)
-		var dir := (b - a).normalized()
-		var perp := Vector2(-dir.y, dir.x) * half
-		parts = _subtract(parts, PackedVector2Array([a - perp, a + perp, b + perp, b - perp]))
-	return parts
+	var fr := StreetMesher.frames(e.points, 0.0, StreetMesher.path_length(e.points))
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for f: Array in fr:
+		var pos := Vector2(f[0].x, f[0].z)
+		var off: Vector2 = f[1] * half
+		left.append(pos + off)
+		right.append(pos - off)
+	right.reverse()
+	left.append_array(right)
+	return _subtract(parts, left)
 
 
 static func _subtract(parts: Array, cutter: PackedVector2Array) -> Array:
@@ -84,6 +90,8 @@ static func _emit(surf: StreetMesher.Surface, parts: Array, y: float) -> void:
 			var a := poly[idx[t]]
 			var b := poly[idx[t + 1]]
 			var c := poly[idx[t + 2]]
+			if absf((b - a).cross(c - a)) < 1e-4:
+				continue
 			surf.add_tri(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y))
 
 

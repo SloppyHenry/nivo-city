@@ -3,7 +3,8 @@ extends RefCounted
 ## Reine Mesh-Geometrie des Straßennetzes (S2.1): Asphalt-Ribbons entlang der
 ## Kanten (Klassenbreite), Kreuzungs-Polygone (Vereinigung der Abzugsrechtecke
 ## der Arme), Wendehammer-Scheiben (r = 11 m), Gehweg- und Kantstein-Bänder
-## entlang der Kante, wo die Klasse einen Gehweg hat. Vertex-y aus den
+## entlang der Kante, wo die Klasse einen Gehweg hat (Kantstein am
+## Fahrbahnrand, auf der Gehwegseite). Vertex-y aus den
 ## Kantenpunkten. Keine Nodes.
 
 ## Höhenversatz der Bänder über dem Kanten-y.
@@ -14,8 +15,6 @@ const CURB_LIFT := 0.13
 const CUL_RADIUS := 11.0
 ## Breite des Kantensteins in m.
 const CURB_WIDTH := 0.3
-## Stützstellen-Abstand der Bänder in m.
-const STEP := 2.0
 
 
 ## Eine Dreieckfläche mit Welt-UV (uv = xz).
@@ -26,18 +25,26 @@ class Surface:
 	var indices: PackedInt32Array = PackedInt32Array()
 	var tris: int = 0
 
+	## Viereck nach oben gerichtet (Godot: Vorderseite = im Uhrzeigersinn von
+	## oben gesehen, d. h. Rechte-Hand-Normale zeigt nach -y).
 	func add_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 		var base := verts.size()
 		verts.append_array(PackedVector3Array([a, b, c, d]))
 		for v: Vector3 in [a, b, c, d]:
 			uvs.append(Vector2(v.x, v.z))
-		indices.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
+		if turn(a, b, c) > 0.0:
+			indices.append_array(
+				PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3])
+			)
+		else:
+			indices.append_array(
+				PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2])
+			)
 		tris += 2
 
 	## Dreieck nach oben gerichtet (Windung wird bei Bedarf gedreht).
 	func add_tri(a: Vector3, b: Vector3, c: Vector3) -> void:
-		var cross := (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
-		if cross > 0.0:
+		if turn(a, b, c) < 0.0:
 			var tmp := b
 			b = c
 			c = tmp
@@ -47,6 +54,10 @@ class Surface:
 			uvs.append(Vector2(v.x, v.z))
 		indices.append_array(PackedInt32Array([base, base + 1, base + 2]))
 		tris += 1
+
+	## Drehsinn in der xz-Ebene; > 0 heißt: von oben gesehen im Uhrzeigersinn.
+	static func turn(a: Vector3, b: Vector3, c: Vector3) -> float:
+		return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
 
 
 ## Alle Oberflächen des Netzes plus Dreieckzahlen.
@@ -73,13 +84,18 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MeshSet:
 		var s1: float = len - junctions.get(e.b, {}).get("pull", {}).get(i, 0.0)
 		ribbon(meshes.asphalt, e.points, -half, half, Y_OFFSET, s0, s1)
 		if StreetGraph.SIDEWALK_WIDTH[e.cls] > 0.0:
-			ribbon(meshes.sidewalk, e.points, half, band, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
-			ribbon(meshes.sidewalk, e.points, -band, -half, Y_OFFSET + SIDEWALK_LIFT, s0, s1)
-			ribbon(meshes.curb, e.points, band - CURB_WIDTH, band, Y_OFFSET + CURB_LIFT, s0, s1)
-			ribbon(meshes.curb, e.points, -band, -band + CURB_WIDTH, Y_OFFSET + CURB_LIFT, s0, s1)
+			var w0: float = junctions.get(e.a, {}).get("sw_pull", {}).get(i, 0.0)
+			var w1: float = len - junctions.get(e.b, {}).get("sw_pull", {}).get(i, 0.0)
+			var y_sw := Y_OFFSET + SIDEWALK_LIFT
+			ribbon(meshes.sidewalk, e.points, half, band, y_sw, w0, w1)
+			ribbon(meshes.sidewalk, e.points, -band, -half, y_sw, w0, w1)
+			ribbon(meshes.curb, e.points, half, half + CURB_WIDTH, Y_OFFSET + CURB_LIFT, w0, w1)
+			ribbon(meshes.curb, e.points, -half - CURB_WIDTH, -half, Y_OFFSET + CURB_LIFT, w0, w1)
 	for n: int in junctions:
 		_fan_junction(meshes, graph, n, junctions[n])
 	_culs(meshes, graph, plan)
+	meshes.sidewalk = StreetClip.clip_surface(meshes.sidewalk, meshes.asphalt)
+	meshes.curb = StreetClip.clip_surface(meshes.curb, meshes.asphalt)
 	meshes.tri_counts = {
 		"asphalt": meshes.asphalt.tris,
 		"sidewalk": meshes.sidewalk.tris,
@@ -88,17 +104,37 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MeshSet:
 	return meshes
 
 
-## Kreuzungsfläche: Triangulierung der Polygone des Knotens.
+## Kreuzungsfläche und Gehweg-Ecken: Triangulierung der Polygone des Knotens,
+## dazu der Kantstein entlang der Eck-Kanten zur Fahrbahn.
 static func _fan_junction(meshes: MeshSet, graph: StreetGraph, n: int, data: Dictionary) -> void:
 	var y := graph.nodes[n].y + Y_OFFSET
-	var polys: Array = data["polys"]
+	_fan(meshes.asphalt, data["polys"], y)
+	_fan(meshes.sidewalk, data.get("sw_polys", []), y + SIDEWALK_LIFT)
+	var yc := y + CURB_LIFT
+	for curb: Array in data.get("sw_curbs", []):
+		var p0: Vector2 = curb[0]
+		var p1: Vector2 = curb[1]
+		var q0: Vector2 = p0 + curb[2] * CURB_WIDTH
+		var q1: Vector2 = p1 + curb[2] * CURB_WIDTH
+		meshes.curb.add_quad(
+			Vector3(p0.x, yc, p0.y),
+			Vector3(p1.x, yc, p1.y),
+			Vector3(q1.x, yc, q1.y),
+			Vector3(q0.x, yc, q0.y)
+		)
+
+
+static func _fan(surf: Surface, polys: Array, y: float) -> void:
 	for poly: PackedVector2Array in polys:
+		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
+			continue
 		var idx := Geometry2D.triangulate_polygon(poly)
 		for t: int in range(0, idx.size(), 3):
 			var a := poly[idx[t]]
 			var b := poly[idx[t + 1]]
 			var c := poly[idx[t + 2]]
-			meshes.asphalt.add_tri(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y))
+			if absf((b - a).cross(c - a)) >= 1e-4:
+				surf.add_tri(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y))
 
 
 ## Wendehammer-Scheiben an den Cul-Knoten des Plans.
@@ -125,7 +161,8 @@ static func _culs(meshes: MeshSet, graph: StreetGraph, plan: StreetPlanData) -> 
 
 
 ## Band-Streifen von lateral [lo] bis [hi] entlang der Polylinie von Arc [s0]
-## bis [s1].
+## bis [s1]. Querschnitte an den Enden und an jedem Zwischenpunkt; dort
+## Gehrung (Winkelhalbierende), damit Bögen ohne Keile/Überlappung anschließen.
 static func ribbon(
 	surf: Surface,
 	points: Array[Vector3],
@@ -135,23 +172,52 @@ static func ribbon(
 	s0: float = 0.0,
 	s1: float = -1.0
 ) -> void:
-	var length := path_length(points)
 	if s1 < 0.0:
-		s1 = length
-	var steps := 1 if points.size() <= 2 else maxi(1, int(ceil((s1 - s0) / STEP)))
-	var step := (s1 - s0) / steps
+		s1 = path_length(points)
+	if s1 - s0 < 1e-3:
+		return
 	var prev_lo := Vector3.ZERO
 	var prev_hi := Vector3.ZERO
-	for i in steps + 1:
-		var s := s0 + float(i) * step
-		var pt := point_at(points, s)
-		var nrm := Vector2(-pt[1].y, pt[1].x)
-		var v_lo := Vector3(pt[0].x + nrm.x * lo, pt[0].y + y_off, pt[0].z + nrm.y * lo)
-		var v_hi := Vector3(pt[0].x + nrm.x * hi, pt[0].y + y_off, pt[0].z + nrm.y * hi)
-		if i > 0:
+	var first := true
+	for fr: Array in frames(points, s0, s1):
+		var pos: Vector3 = fr[0]
+		var off: Vector2 = fr[1]
+		var v_lo := Vector3(pos.x + off.x * lo, pos.y + y_off, pos.z + off.y * lo)
+		var v_hi := Vector3(pos.x + off.x * hi, pos.y + y_off, pos.z + off.y * hi)
+		if not first:
 			surf.add_quad(prev_lo, prev_hi, v_hi, v_lo)
+		first = false
 		prev_lo = v_lo
 		prev_hi = v_hi
+
+
+## Querschnitte [Vector3 Punkt, Vector2 Querversatz je m] von [s0] bis [s1]:
+## Enden senkrecht zur Tangente, Zwischenpunkte mit Gehrung (bis 120 Grad).
+static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
+	var start := point_at(points, s0)
+	var out: Array = [[start[0], _left(start[1])]]
+	var acc := 0.0
+	for j: int in range(1, points.size() - 1):
+		var d0 := _seg_dir(points, j - 1)
+		acc += Vector2(points[j].x - points[j - 1].x, points[j].z - points[j - 1].z).length()
+		if acc <= s0 + 1e-3 or acc >= s1 - 1e-3:
+			continue
+		var miter := _left(d0) + _left(_seg_dir(points, j))
+		var k := miter.dot(_left(d0))
+		miter = miter / k if k > 0.5 else _left(d0)
+		out.append([points[j], miter])
+	var end := point_at(points, s1)
+	out.append([end[0], _left(end[1])])
+	return out
+
+
+static func _left(d: Vector2) -> Vector2:
+	return Vector2(-d.y, d.x)
+
+
+static func _seg_dir(points: Array[Vector3], j: int) -> Vector2:
+	var d := Vector2(points[j + 1].x - points[j].x, points[j + 1].z - points[j].z)
+	return d.normalized() if d.length_squared() > 1e-12 else Vector2(1, 0)
 
 
 ## Punkt und Tangente bei Arc-Length [s] auf der Polylinie: [Vector3, Vector2].
