@@ -64,3 +64,10 @@ oder `StreetMeshCheck` (Mesh-Regeln) prüfen, Zeile in dieser Tabelle ergänzen.
 * `StreetClip.layered` schneidet jedes Ribbon-Dreieck an den Verbundflächen und
   allen vorher gezeichneten Dreiecken ab – keine Überlappungen, auch nicht an
   der Innenseite enger Kurven.
+
+## Autobahn und Rampen (E3 S2.8)
+
+- `HIGHWAY` steht im Enum hinten, zählt aber über `StreetRules.is_major()` zu den Hauptstraßen (kein Rückschnitt, keine Zusammenlegung, keine Ampeln oder Zebras an ihren Knoten).
+- Mindestkurvenradius Autobahn 250 m, Rampe 30 m.
+- Anschlussstelle als Trompete: Die Zubringerstraße endet vor der Autobahn, zwei Rampen münden mit einem geraden Einfädelstück (≥ 30 m) unter etwa 35° genau auf einem Stützpunkt der Autobahn.
+- Abziehen von Flächen (`StreetPolygons.subtract`) verwirft Rechenreste unter `CLIP_REST` = 0,01 m².

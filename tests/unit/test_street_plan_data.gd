@@ -5,12 +5,12 @@ extends "res://tests/test_case.gd"
 const PLAN := "res://resources/city/street_plan.json"
 
 
-## Der echte Plan lädt: Anzahlen wie im JSON, Punkte innerhalb ±600 (Stadt
-## ±452 plus Außenanschlüsse bis ±572).
+## Der echte Plan lädt: Anzahlen wie im JSON, Punkte innerhalb der Weltkarte
+## (±5000 m, `mockup/weltkarte_daten.js`; Stadt ±452, A1 bis ±1 900).
 func test_load_real_plan() -> void:
 	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
 	assert_true(data != null, "Plan lädt")
-	assert_eq(data.roads.size(), 91, "91 Straßen (mit Schotter- und Waldweg)")
+	assert_eq(data.roads.size(), 94, "94 Straßen (mit Wegen, A1, Rampen)")
 	assert_eq(data.tracks.size(), 5, "5 Gleise")
 	assert_eq(data.plazas.size(), 7, "7 Plätze")
 	assert_eq(data.areas.size(), 7, "7 Gebiete")
@@ -22,7 +22,7 @@ func test_load_real_plan() -> void:
 		assert_true(road.cls >= 0, "Klasse gemappt: %s" % road.name)
 		assert_true(road.points.size() >= 2, "Mindestens 2 Punkte: %s" % road.name)
 		for p: Vector3 in road.points:
-			assert_true(absf(p.x) <= 600.0 and absf(p.z) <= 600.0, "Punkt innerhalb ±600")
+			assert_true(absf(p.x) <= 5000.0 and absf(p.z) <= 5000.0, "Punkt innerhalb ±5000")
 
 
 ## Flacher Plan: jede Höhe ist 0 (aus GroundHeight).

@@ -26,6 +26,9 @@ const CROSS_ZONE := STOP_GAP + ZEBRA_LEN + STOP_BACK + STOP_DEPTH + 0.7
 ## Reichweite eines Platzes für signalisierte Knoten (Zusatz zum Platzradius).
 const PLAZA_REACH := 12.0
 ## Klassen, die Ampel-Knoten auslösen (S3.2-Regel).
+## Autobahn: halber Mittelstreifen und Spurbreite in m.
+const HIGHWAY_MEDIAN := 1.0
+const HIGHWAY_LANE := 3.75
 const SIGNAL_CLASSES: Array[int] = [
 	StreetGraph.Class.MAIN, StreetGraph.Class.BOULEVARD, StreetGraph.Class.COLLECTOR
 ]
@@ -85,7 +88,7 @@ static func _crossing_ok(
 static func _signalled_nodes(graph: StreetGraph, plan: StreetPlanData) -> Dictionary:
 	var out := {}
 	for n: int in graph.nodes.size():
-		if graph.degree_of(n) < 3:
+		if graph.degree_of(n) < 3 or Array(graph.node_classes[n]).has(StreetGraph.Class.HIGHWAY):
 			continue
 		var node_pos := Vector2(graph.nodes[n].x, graph.nodes[n].z)
 		for cls: int in graph.node_classes[n]:
@@ -121,12 +124,28 @@ static func _lines(
 			var mid := (half + MEDIAN_HALF) * 0.5
 			_dashed(out.white, e.points, -mid, ls0, ls1)
 			_dashed(out.white, e.points, mid, ls0, ls1)
+		StreetGraph.Class.HIGHWAY:
+			_highway(out, e, s0, s1)
+			return
 		_:
 			_dashed(out.white, e.points, 0.0, ls0, ls1)
 	if e.cls == StreetGraph.Class.MAIN or e.cls == StreetGraph.Class.BOULEVARD:
 		var edge := half - 0.4
 		StreetMesher.ribbon(out.white, e.points, -edge - LINE_W, -edge, y, s0, s1)
 		StreetMesher.ribbon(out.white, e.points, edge, edge + LINE_W, y, s0, s1)
+
+
+## Autobahn: grüner Mittelstreifen, Spurtrennung gestrichelt, Randlinien
+## durchgehend am Standstreifen.
+static func _highway(out: MarkingSet, e: StreetGraph.Edge, s0: float, s1: float) -> void:
+	var y := StreetMesher.Y_OFFSET + LINE_LIFT
+	var med_y := StreetMesher.Y_OFFSET + MEDIAN_LIFT
+	StreetMesher.ribbon(out.median, e.points, -HIGHWAY_MEDIAN, HIGHWAY_MEDIAN, med_y, s0, s1)
+	for side: float in [-1.0, 1.0]:
+		_dashed(out.white, e.points, side * (HIGHWAY_MEDIAN + HIGHWAY_LANE), s0, s1)
+		var edge := HIGHWAY_MEDIAN + HIGHWAY_LANE * 2.0
+		var lo := edge if side > 0.0 else -edge - LINE_W
+		StreetMesher.ribbon(out.white, e.points, lo, lo + LINE_W, y, s0, s1)
 
 
 ## Gestrichelte Linie bei Querversatz [lat], Strichlänge DASH_LEN.

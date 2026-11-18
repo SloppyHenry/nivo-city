@@ -29,6 +29,8 @@ Neue Reihenfolge:
 | Gasse | 4–5 m | Mischfläche | keine | nein | Altstadt |
 | Parkweg | 3 m, nur Fußgänger | – | Leuchtlinie an beiden Rändern (cyan) | – | Stadtpark |
 | Schotterweg | 3,5 m, kein Bordstein | – | Leuchtsteine alle 2 m an beiden Rändern (violett) | – | Parkrand, später Felder |
+| Autobahn | 2 × 2 Spuren à 3,75 m + 2 m Mittelstreifen + je 3,5 m Standstreifen (24 m) | – | Spurtrennung gestrichelt, Randlinien, grüner Mittelstreifen | nie | A1 Kronbahn |
+| Rampe | 8 m, zwei Spuren | – | gestrichelt | nein | Anschlussstellen der A1 |
 | Waldweg | 2 m, max. 25 % Steigung | – | Leuchtpilze alle 5 m neben dem Weg, abwechselnd links/rechts (mint) | – | Wäldchen im Park, später Wald |
 
 Wendehammer: Radius 11 m. Kurven der Wohnstraßen haben mindestens 20 m Radius.

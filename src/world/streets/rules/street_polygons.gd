@@ -15,6 +15,10 @@ static func area(poly: PackedVector2Array) -> float:
 
 
 ## Vereinigung aller Polygone aus [polys] (lochfreies Ergebnis).
+## Reste beim Abziehen unter dieser Fläche (m²) sind Rechenreste, keine Fläche.
+const CLIP_REST := 0.01
+
+
 static func union(polys: Array) -> Array:
 	var items: Array = []
 	for item: Variant in polys:
@@ -81,7 +85,11 @@ static func subtract(a: Array, b: Array) -> Array:
 		for part: Variant in parts:
 			next.append_array(Geometry2D.clip_polygons(part, cutter))
 		parts = next
-	return solid(parts)
+	var out: Array = []
+	for part: PackedVector2Array in solid(parts):
+		if area(part) >= CLIP_REST:
+			out.append(part)
+	return out
 
 
 ## Löst Löcher auf: jedes Polygon mit Loch wird durch einen Schnitt in

@@ -24,6 +24,8 @@ CLS = {
     "schotter": ("#b8a0ff", 3, "2 3"),
     "wald": ("#3affb0", 2, "1 4"),
     "bahn": ("#6b6488", 3, "10 4"),
+    "autobahn": ("#ffe14a", 24, None),
+    "rampe": ("#ffe14a", 8, None),
 }
 AREAS = [
     ("KULTURMEILE", (-452, -428, 220, -308), "#22e7ff", "lange Blöcke, Boulevard"),
@@ -142,7 +144,14 @@ line("raster", (-176, 220), (132, 220))
 road("sammel", [P, (-132, 176)], "Fächer West")
 road("sammel", [P, (110, 176)], "Fächer Ost")
 line("raster", (-88, 176), (-88, H))
-line("sammel", (-88, H), (-88, H + 110), "Südstraße")
+# Südstraße zur A1 (Weltkarte: AS Neontal-Süd bei (0, 1480)), dort Trompete:
+# die Südstraße endet nördlich der A1, zwei Rampen fädeln flach ein.
+road("sammel", [(-88, H)] + bez((-88, H + 110), (-88, 900), (0, 1000), (0, 1380))[0:], "Südstraße")
+A1 = bez((-1300, 1550), (-600, 1430), (600, 1500), (1900, 1500), 80)
+road("autobahn", A1, "A1 Kronbahn")
+# Rampen enden genau auf Stützpunkten der A1 und münden unter ~30° ein
+road("rampe", bez((0, 1380), (-40, 1415), (-122.2, 1448.5), (-142.7, 1462.8)) + [A1[34]], "Auffahrt West")
+road("rampe", bez((0, 1380), (40, 1415), (113.0, 1448.9), (133.5, 1463.3)) + [A1[42]], "Auffahrt Ost")
 line("raster", (88, 220), (88, 300))
 line("raster", (-176, 380), (-88, 380))
 line("raster", (60, 380), (132, 380))
@@ -203,7 +212,7 @@ for name, (x0, z0, x1, z1), col, sub in AREAS:
 # Parksee
 lake = bez((-400, 330), (-420, 250), (-260, 240), (-250, 320), 30) + bez((-250, 320), (-240, 400), (-390, 420), (-400, 330), 30)
 w(f'<polygon points="{poly(lake)}" fill="#10283a"/>')
-ORDER = ["bahn", "wald", "schotter", "fuss", "gasse", "wohn", "raster", "sammel", "boulevard", "haupt"]
+ORDER = ["autobahn", "rampe", "bahn", "wald", "schotter", "fuss", "gasse", "wohn", "raster", "sammel", "boulevard", "haupt"]
 # Unterlage (Asphaltband) und Linie je Klasse
 for cls in ORDER:
     col, width, dash = CLS[cls]
@@ -325,6 +334,8 @@ CLS_ENUM = {
     "wohn": "RESIDENTIAL",
     "gasse": "LANE",
     "fuss": "FOOTPATH",
+    "autobahn": "HIGHWAY",
+    "rampe": "RAMP",
     "schotter": "GRAVEL",
     "wald": "FOREST",
 }

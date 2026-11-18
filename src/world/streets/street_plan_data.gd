@@ -85,6 +85,8 @@ const CLASS_NAMES: Dictionary = {
 	"FOOTPATH": StreetGraph.Class.FOOTPATH,
 	"GRAVEL": StreetGraph.Class.GRAVEL,
 	"FOREST": StreetGraph.Class.FOREST,
+	"HIGHWAY": StreetGraph.Class.HIGHWAY,
+	"RAMP": StreetGraph.Class.RAMP,
 }
 
 

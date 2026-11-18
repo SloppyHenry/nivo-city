@@ -10,7 +10,7 @@ enum NodeType { END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI }
 
 ## Bordstein-Radius der Kreuzungsecken je Klasse in m (Index = Klasse). Am
 ## Klassenpaar gilt der kleinere Wert (Nebenstraße bestimmt die Ecke).
-const CORNER_RADIUS: Array[float] = [10.0, 10.0, 7.0, 5.0, 4.0, 3.0, 0.0]
+const CORNER_RADIUS: Array[float] = [10.0, 10.0, 7.0, 5.0, 4.0, 3.0, 0.0, 0.0, 0.0, 12.0, 8.0]
 ## Kleinster Eckradius am Bordstein (Rundung bleibt sichtbar, kein Entarten).
 const MIN_CORNER_RADIUS := 0.6
 ## Größte Tangentenlänge einer Eckrundung in m; spitze Ecken bekommen dadurch
@@ -66,7 +66,7 @@ const CUL_RADIUS := 11.0
 const CUL_SEGMENTS := 32
 
 ## Kleinster zulässiger Kurvenradius der Mittellinie je Klasse in m.
-const MIN_CURVE_RADIUS: Array[float] = [10.0, 10.0, 12.0, 8.0, 8.0, 8.0, 4.0]
+const MIN_CURVE_RADIUS: Array[float] = [10.0, 10.0, 12.0, 8.0, 8.0, 8.0, 4.0, 4.0, 3.0, 250.0, 30.0]
 ## Faktor, mit dem der Bézier-Bogen den Mindestradius übertrifft (Scheitel ~0,7 R).
 const BEZIER_K: float = 1.5
 ## Messtoleranz: Kurvenradius gilt ab diesem Anteil des Mindestradius als erfüllt
@@ -130,3 +130,9 @@ static func node_type(dirs: Array[Vector2], cul: bool) -> NodeType:
 	if n == 4:
 		return NodeType.CROSS if straight >= 2 else NodeType.MULTI
 	return NodeType.T if straight >= 1 else NodeType.Y
+
+
+## Hauptstraße für Kreuzungs- und Rückschnittregeln: MAIN … COLLECTOR und die
+## Autobahn (HIGHWAY steht im Enum hinten, gehört aber zu den großen).
+static func is_major(cls: int) -> bool:
+	return cls <= HUB_MAJOR_CLASS or cls == StreetGraph.Class.HIGHWAY

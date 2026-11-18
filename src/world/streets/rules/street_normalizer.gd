@@ -39,7 +39,7 @@ static func merge_close_junctions(graph: StreetGraph) -> void:
 			if graph.degree_of(e.a) < 3 or graph.degree_of(e.b) < 3:
 				continue
 			var keep := e.a if _has_major(graph, e.a) else (e.b if _has_major(graph, e.b) else -1)
-			if keep < 0 or e.cls <= StreetRules.HUB_MAJOR_CLASS:
+			if keep < 0 or StreetRules.is_major(e.cls):
 				continue
 			# Die Nebenkreuzung muss danach noch eine Kreuzung (T) sein, kein Knick.
 			if graph.degree_of(e.b if keep == e.a else e.a) < 4:
@@ -52,7 +52,7 @@ static func merge_close_junctions(graph: StreetGraph) -> void:
 
 static func _has_major(graph: StreetGraph, n: int) -> bool:
 	for e: StreetGraph.Edge in graph.edges:
-		if (e.a == n or e.b == n) and e.cls <= StreetRules.HUB_MAJOR_CLASS:
+		if (e.a == n or e.b == n) and StreetRules.is_major(e.cls):
 			return true
 	return false
 
@@ -66,7 +66,7 @@ static func prune_dead_ends(graph: StreetGraph, plan: StreetPlanData) -> void:
 		changed = false
 		for i: int in graph.edges.size():
 			var e := graph.edges[i]
-			if e.cls < StreetRules.PRUNE_MIN_CLASS:
+			if e.cls < StreetRules.PRUNE_MIN_CLASS or StreetRules.is_major(e.cls):
 				continue
 			var end := (
 				e.a if graph.degree_of(e.a) == 1 else (e.b if graph.degree_of(e.b) == 1 else -1)

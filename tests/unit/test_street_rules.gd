@@ -120,3 +120,14 @@ func test_edge_step_flags_node_area_overhanging_neighbour() -> void:
 	var ok := StreetReport.new()
 	StreetEdgeCheck._reach(ok, e, 0, 30.0, 8.0, wide)
 	assert_eq(ok.counts.get("edge_step", 0), 0, "passender Nachbar")
+
+
+## Autobahn und Rampen (E3 S2.8): Autoklassen, Autobahn zählt als Hauptstraße.
+func test_highway_classes() -> void:
+	assert_true(StreetGraph.CAR_CLASSES.has(StreetGraph.Class.HIGHWAY))
+	assert_true(StreetGraph.CAR_CLASSES.has(StreetGraph.Class.RAMP))
+	assert_true(StreetRules.is_major(StreetGraph.Class.HIGHWAY))
+	assert_false(StreetRules.is_major(StreetGraph.Class.RAMP))
+	assert_eq(StreetRules.MIN_CURVE_RADIUS.size(), StreetGraph.Class.size())
+	assert_eq(StreetRules.CORNER_RADIUS.size(), StreetGraph.Class.size())
+	assert_eq(StreetGraph.SIDEWALK_WIDTH[StreetGraph.Class.HIGHWAY], 0.0)

@@ -15,7 +15,7 @@ const Y = (z) => ((z + HALF) * S).toFixed(1);
 const pts = (p) => p.map((q) => X(q[0]) + ',' + Y(q[1])).join(' ');
 const out = [];
 const w = (s) => out.push(s);
-const BUILT = ['MAIN', 'BOULEVARD', 'COLLECTOR', 'GRID'];
+const BUILT = ['MAIN', 'BOULEVARD', 'COLLECTOR', 'GRID', 'HIGHWAY', 'RAMP'];
 
 w(`<svg xmlns="http://www.w3.org/2000/svg" width="${PX + 300}" height="${PX}" viewBox="0 0 ${PX + 300} ${PX}" font-family="Helvetica,Arial,sans-serif">`);
 w(`<rect width="${PX + 300}" height="${PX}" fill="#0a0910"/>`);
@@ -62,7 +62,7 @@ for (const l of W.LABELS.filter((l) => l.s >= 240)) w(`<text x="${X(l.p[0])}" y=
 // Legende
 const LX = PX + 20;
 const leg = [
-  ['#ff2fd0', 3, '', 'Gebaut: Autostraßen Neontal-Mitte (904 m)'],
+  ['#ff2fd0', 3, '', 'Gebaut: Autostraßen Neontal-Mitte, Südstraße, A1-Stück'],
   ['#7cff4f', 2, '2 2', 'Im Plan, noch nicht gebaut: Gassen, Wohnstr.'],
   ['#7cff4f', 2, '2 2', '(Park-, Schotter-, Waldwege gebaut, ohne Autos)'],
   ['#ffe14a', 4, '', 'Nur Mockup: Autobahn A1 Kronbahn'],
