@@ -41,3 +41,21 @@ func test_bridge_does_not_cut_road_below() -> void:
 			above += area
 	assert_almost_eq(below, 200.0 * 24.0, 1.0, "Autobahn unter der Brücke vollständig")
 	assert_almost_eq(above, 200.0 * 9.0, 1.0, "Brücke vollständig")
+
+
+func test_bridge_gets_walls_and_pillars() -> void:
+	var g := _cross(8.0)
+	var b := BridgeMesher.build(g, GroundHeight.new())
+	var deck: StreetMesher.Surface = b["deck"]
+	var glow: StreetMesher.Surface = b["glow"]
+	assert_true(deck.tris > 0, "Brückenwände")
+	assert_true(glow.tris > 0, "Neonleiste")
+	var low := 1e9
+	for v: Vector3 in deck.verts:
+		low = minf(low, v.y)
+	assert_almost_eq(low, 0.0, 1e-4, "Pfeiler stehen auf dem Boden")
+
+
+func test_ground_road_has_no_bridge() -> void:
+	var b := BridgeMesher.build(_cross(0.0), GroundHeight.new())
+	assert_eq((b["deck"] as StreetMesher.Surface).tris, 0)

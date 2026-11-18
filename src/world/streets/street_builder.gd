@@ -36,6 +36,7 @@ func build() -> void:
 	_add("Mittelstreifen", marks.median, _flat(NeonPalette.GRASS))
 	_add("Pflaster", plazas.paved, tile)
 	_add_paths(plan)
+	_add_bridges(graph)
 	_add_ground()
 
 
@@ -66,6 +67,15 @@ func _flat(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
 	return mat
+
+
+## Brückenwände, Pfeiler und Brüstungs-Neon ([BridgeMesher]).
+func _add_bridges(graph: StreetGraph) -> void:
+	var b := BridgeMesher.build(graph, GroundHeight.new())
+	var mat := _flat(NeonPalette.BRIDGE)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_add("Bruecke", b["deck"], mat)
+	_add("BrueckeLicht", b["glow"], _glow(NeonPalette.BRIDGE_GLOW))
 
 
 ## Park-, Schotter- und Waldwege mit Leuchträndern ([PathMesher]).
