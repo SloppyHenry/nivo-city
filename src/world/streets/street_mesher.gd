@@ -31,7 +31,7 @@ class Surface:
 		verts.append_array(PackedVector3Array([a, b, c, d]))
 		for v: Vector3 in [a, b, c, d]:
 			uvs.append(Vector2(v.x, v.z))
-		indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		indices.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
 		tris += 2
 
 	## Dreieck nach oben gerichtet (Windung wird bei Bedarf gedreht).

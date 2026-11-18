@@ -214,3 +214,14 @@ static func _in_tri_eps(p: Vector2, a: Vector2, b: Vector2, c: Vector2, eps: flo
 
 static func _sign(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y)
+
+
+## Windung: Quads und Dreiecke zeigen nach oben (Godot: Uhrzeigersinn von oben).
+func test_surface_faces_up() -> void:
+	var s := StreetMesher.Surface.new()
+	s.add_quad(Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1))
+	s.add_tri(Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1))
+	for t in range(0, s.indices.size(), 3):
+		var a := s.verts[s.indices[t]]
+		var n := (s.verts[s.indices[t + 1]] - a).cross(s.verts[s.indices[t + 2]] - a)
+		assert_true(n.y > 0.0, "Dreieck %d zeigt nach oben" % t)

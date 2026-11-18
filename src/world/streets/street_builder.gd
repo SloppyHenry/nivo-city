@@ -1,0 +1,79 @@
+class_name StreetBuilder
+extends Node3D
+## Baut das Straßennetz aus dem Plan als Meshes (S2.4): je Material ein
+## MeshInstance3D (Asphalt, Gehweg, Kantstein, Markierungen, Mittelstreifen,
+## Platzpflaster). Nutzt [StreetMesher], [StreetMarkings], [StreetPlazas].
+
+const PLAN := "res://resources/city/street_plan.json"
+## Seed für den Asphalt-Sprenkel.
+const SEED := 4242
+## Mattes Schwarz-Grün für den Boden zwischen den Straßen (nur Vorschau).
+const GROUND_SIZE := 2000.0
+
+## Nach [method build]: Name der Fläche -> Dreieckzahl.
+var tri_counts := {}
+
+
+func _ready() -> void:
+	build()
+
+
+## Lädt Plan, baut Graph und Meshes und hängt die MeshInstances an.
+func build() -> void:
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var graph := StreetGraph.build(plan)
+	var meshes := StreetMesher.build(graph, plan)
+	var marks := StreetMarkings.build(graph, plan)
+	var plazas := StreetPlazas.build(graph, plan)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var tile := RoadTextures.world_material(RoadTextures.tile_texture(), RoadTextures.TILE_METERS)
+	_add("Asphalt", meshes.asphalt, RoadTextures.asphalt_material(rng))
+	_add("Gehweg", meshes.sidewalk, tile)
+	_add("Kantstein", meshes.curb, _flat(NeonPalette.CURB))
+	_add("MarkierungWeiss", marks.white, _flat(NeonPalette.MARKING_WHITE))
+	_add("MarkierungGelb", marks.yellow, _flat(NeonPalette.MARKING_YELLOW))
+	_add("Mittelstreifen", marks.median, _flat(NeonPalette.GRASS))
+	_add("Pflaster", plazas.paved, tile)
+	_add_ground()
+
+
+func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
+	tri_counts[label] = surf.tris
+	if surf.tris == 0:
+		return
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = surf.verts
+	arrays[Mesh.ARRAY_TEX_UV] = surf.uvs
+	arrays[Mesh.ARRAY_INDEX] = surf.indices
+	var normals := PackedVector3Array()
+	normals.resize(surf.verts.size())
+	normals.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var inst := MeshInstance3D.new()
+	inst.name = label
+	inst.mesh = mesh
+	inst.material_override = mat
+	add_child(inst)
+
+
+func _flat(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = RoadTextures.ROUGHNESS
+	return mat
+
+
+## Dunkler Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt.
+func _add_ground() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(GROUND_SIZE, GROUND_SIZE)
+	var inst := MeshInstance3D.new()
+	inst.name = "Boden"
+	inst.mesh = plane
+	inst.position = Vector3(0.0, -0.05, 0.0)
+	inst.material_override = _flat(NeonPalette.GRASS)
+	add_child(inst)
