@@ -11,25 +11,32 @@ extends RefCounted
 const GROUP := "broadway"
 ## Broadway-Richtung x = −z/2 + 11 als Einheitsvektor (x, z).
 const BROADWAY_DIR := Vector2(-0.4472136, 0.8944272)
-## Kante gilt als Broadway-Kante bis zu diesem |sin| zur Broadway-Richtung.
-const PARALLEL_SIN := 0.035
+## Kante gilt als Broadway-Kante bis zu diesem |sin| zur Broadway-Richtung
+## (4°: drei Inseln liegen 2,6–3,5° neben der Broadway-Richtung).
+const PARALLEL_SIN := 0.07
 const MIN_EDGE := 4.0
 ## Suchschritt und Vorlauf über die Kantenenden hinaus (m).
 const STEP := 0.5
 const LEAD := 20.0
 ## Gespiegelte Lagen (scale.x = −1) zeigen die Schriftzüge in Spiegelschrift,
-## deshalb aus; Inseln, die nur gespiegelt passen, brauchen `_l`/`_r`-Modelle.
+## deshalb aus; dafür gibt es je Modell eine echte Spiegelvariante [MIRROR_SUFFIX]
+## (B23: Broadway läuft dort nach Blender −y).
 const ALLOW_MIRROR := false
+const MIRROR_SUFFIX := "_l"
 ## Erlaubte Fläche außerhalb der Insel (Rundungsreste, m²).
 const TOL_AREA := 0.5
-## Fallback-Reihenfolge, groß nach klein.
+## Fallback-Reihenfolge, groß nach klein; je Eintrag wird auch die
+## Spiegelvariante (+ [MIRROR_SUFFIX]) probiert.
 const CHAIN: PackedStringArray = [
 	"insel_keil_l",
 	"insel_trapez_l",
+	"insel_trapez_ms",
 	"insel_trapez_m",
+	"insel_trapez_s",
 	"insel_keil_m",
 	"insel_keil_s",
-	"insel_flach"
+	"insel_flach",
+	"insel_flach_s",
 ]
 ## Aufsätze reihum für Gebäude mit `spitze_anschluss_json`.
 const ADDONS: PackedStringArray = [
@@ -59,6 +66,8 @@ static func plan(
 			continue
 		if anchors.has(p.model):
 			p.addon = ADDONS[out.size() % ADDONS.size()]
+			if is_mirrored(p.model):
+				p.addon += MIRROR_SUFFIX
 			p.addon_offset = anchors[p.model]
 		out.append(p)
 	return out
@@ -70,13 +79,27 @@ static func place_block(
 ) -> GlbPlacement:
 	var start := CHAIN.find(b.island)
 	for i: int in range(maxi(start, 0), CHAIN.size()):
-		var model: String = CHAIN[i]
-		if not footprints.has(model):
-			continue
-		var p := fit(b, model, footprints[model], avoid)
-		if p != null:
-			return p
+		for model: String in [CHAIN[i], CHAIN[i] + MIRROR_SUFFIX]:
+			if not footprints.has(model) or (footprints[model] as PackedVector2Array).is_empty():
+				continue
+			var p := fit(b, model, footprints[model], avoid)
+			if p != null:
+				return p
 	return null
+
+
+## Alle Modellnamen (Original und Spiegelvariante) für den Katalog.
+static func all_models() -> PackedStringArray:
+	var out := PackedStringArray()
+	for m: String in CHAIN:
+		out.append(m)
+		out.append(m + MIRROR_SUFFIX)
+	return out
+
+
+## true für Spiegelvarianten; `insel_keil_l` ist das Original (Größe L).
+static func is_mirrored(model: String) -> bool:
+	return model.ends_with(MIRROR_SUFFIX) and not CHAIN.has(model)
 
 
 ## Lage von [model] mit Grundriss [foot] in Block [b]; null ohne Passung.
@@ -90,7 +113,7 @@ static func fit(
 		var e: Vector2 = frame[1]
 		var length: float = frame[3]
 		var t := -LEAD
-		while t <= length:
+		while t <= length + LEAD:
 			var xf := GlbPlacement.frame(start + e * t, frame[2], e, b.base_height)
 			var world := GlbPlacement.polygon_to_world(xf, foot)
 			var ok := GlbPlacement.outside_area(world, b.polygon) < TOL_AREA

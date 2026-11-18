@@ -53,8 +53,10 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 		avoid.append(StreetPlazas.outline(pz))
 	var feet := {}
 	var anchors := {}
-	for m: String in IslandPlanner.CHAIN:
+	for m: String in IslandPlanner.all_models():
 		var key := IslandPlanner.GROUP + "/" + m
+		if not ResourceLoader.exists(BuildingAssets.path(key)):
+			continue
 		feet[m] = BuildingAssets.footprint(key)
 		if BuildingAssets.anchor(key) != null:
 			anchors[m] = BuildingAssets.anchor(key)

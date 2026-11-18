@@ -135,73 +135,181 @@
     "broadway/insel_flach.glb": {
       "file": "insel_flach.glb",
       "group": "broadway",
-      "sha256": "2e7e6019466e7ad029800aca5772b57955169a6a1b40f65b0ee52e899f443fb8",
+      "sha256": "a7b643c89d4155d9d109e7054d8facad7cbf98fb106b8848946c0647fa49bb37",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_flach_l.glb": {
+      "file": "insel_flach_l.glb",
+      "group": "broadway",
+      "sha256": "6f8ddd3f165f64572038ad9fd1eb5cbfc7f28183e90757dbee759a88bb3b7e2a",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_flach_s.glb": {
+      "file": "insel_flach_s.glb",
+      "group": "broadway",
+      "sha256": "5cd81b9b0f3095ddc2a491b041d7b18eb2b1b687781f507120ca66087b506ced",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_flach_s_l.glb": {
+      "file": "insel_flach_s_l.glb",
+      "group": "broadway",
+      "sha256": "cfe6fcf6ea557a5c0abfd31079bc4fa3b14557167a2b1c7737703fb14fb480d9",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_keil_l.glb": {
       "file": "insel_keil_l.glb",
       "group": "broadway",
-      "sha256": "c6ac733e0ea96e145134030307a1a8dbf7dd083ca711c29b7828a1c90bcbb4fd",
+      "sha256": "ea3432b362dc7c260577f3ff4f304ecd558620538b855a42d3e3c4822e3054f9",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_keil_l_l.glb": {
+      "file": "insel_keil_l_l.glb",
+      "group": "broadway",
+      "sha256": "4d4ebd36657dc56a76fa3b8a9d22e6c0e8069f3aae519044be973c556c5f50a8",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_keil_m.glb": {
       "file": "insel_keil_m.glb",
       "group": "broadway",
-      "sha256": "54c4e70bf20486e19a639d07f08ff4708cd7b720bca29eb4d62077e80001e020",
+      "sha256": "6caccddd0fe0cce296278e657f76e0daf57b85f08d375fa19999e65f284d4fd3",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_keil_m_l.glb": {
+      "file": "insel_keil_m_l.glb",
+      "group": "broadway",
+      "sha256": "f531059ecf4f9a5d7d6807127d357686c69b79692bb1be1733023af0b237ae59",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_keil_s.glb": {
       "file": "insel_keil_s.glb",
       "group": "broadway",
-      "sha256": "487d081f6b6a49d2d51c09cdfb4967ac2f3cf4605c8edaf178f24138084ee9bc",
+      "sha256": "d88264ca633eefb1ac5a325b25e00338372b52b66beab7a4dd7ae948ca699723",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_keil_s_l.glb": {
+      "file": "insel_keil_s_l.glb",
+      "group": "broadway",
+      "sha256": "d667db15c21880311ae4bd8d438c983267c8e724ad005333d00a1f26f6b1e36a",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_a.glb": {
       "file": "insel_spitze_a.glb",
       "group": "broadway",
-      "sha256": "b83b592d6adc4190129757bff4d930fc9760e11ffa5b706ab3f175a5cc93aa14",
+      "sha256": "d6adb10fb086c65d9d1dd7104437537e5e288e6514ca97522d3d8d7a44c07bf8",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_a_l.glb": {
+      "file": "insel_spitze_a_l.glb",
+      "group": "broadway",
+      "sha256": "2f595c5fd7356786678c7fa41907eba8de50a909a4b6d56e2d7994d60879a6de",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_b.glb": {
       "file": "insel_spitze_b.glb",
       "group": "broadway",
-      "sha256": "4fe33b2b5f9965af6e562b118acb81e11f652ecc899db3de5c9437812afbe1b6",
+      "sha256": "8a6c627bc42b4685bd105ec6b78b2c5deab518eeb7606cdc81acd1632ef2aa9d",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_b_l.glb": {
+      "file": "insel_spitze_b_l.glb",
+      "group": "broadway",
+      "sha256": "ed1c8d811c9c38f9673d06f5ef9582309fe6b9b8ede4322fd19f1696f6382cc3",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_c.glb": {
       "file": "insel_spitze_c.glb",
       "group": "broadway",
-      "sha256": "a84396f4f3097287a2e72ebfa30fc8a8bad81640009b4a25bdcf09d32d448fb8",
+      "sha256": "06ee0788b7f773c553f319117b6dadb31e18fee51d0df054c536c0a8b8e81caf",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_c_l.glb": {
+      "file": "insel_spitze_c_l.glb",
+      "group": "broadway",
+      "sha256": "948b668a3d6638f37dfa85225d990cb1da98385e4a463a62fe6ddaea38397123",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_d.glb": {
       "file": "insel_spitze_d.glb",
       "group": "broadway",
-      "sha256": "73b281e46f8b886d8cda03489e96f0790532cf329821c967c15a166053155092",
+      "sha256": "3bdb1bd2f01bef83dacc5159adb1e2785aa8910061e5ca5c46acdcc852aa6b07",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_d_l.glb": {
+      "file": "insel_spitze_d_l.glb",
+      "group": "broadway",
+      "sha256": "34abbe8eb1a28498bf6ace6899e2878085a378aa38a804ca602ae8a700f57b57",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_e.glb": {
       "file": "insel_spitze_e.glb",
       "group": "broadway",
-      "sha256": "c58593cd7b2a51a07904763d52ac9277e34b7f4745c0fcf3b368d4adb5d80974",
+      "sha256": "28ae51a97317b7a219ac6885757b9ce9740a69c4b2fd3cdfb35c7c74c021c8a0",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_e_l.glb": {
+      "file": "insel_spitze_e_l.glb",
+      "group": "broadway",
+      "sha256": "9b7791dd6050a34a61d1c7287671a4ca2a85308f3875e414b782101b627bb1f7",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_spitze_f.glb": {
       "file": "insel_spitze_f.glb",
       "group": "broadway",
-      "sha256": "9669e06b2c8594fcf9aa58806a555f50f7b9cfd8241ed67d040ab106a35613c0",
+      "sha256": "b42b324015ece12d28b18f2913e2165fee2222659b7dfa25a0a8758e53614014",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_spitze_f_l.glb": {
+      "file": "insel_spitze_f_l.glb",
+      "group": "broadway",
+      "sha256": "5fd0f258cc65bcfe1c003bf0f67ea546757bd51c5565cf8a7b72439b1fe74e6b",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_trapez_l.glb": {
       "file": "insel_trapez_l.glb",
       "group": "broadway",
-      "sha256": "15d704c129abf9f9adcc6e9b3cb85c29ef47f6ebdacd5b2468f32d88911af3ad",
+      "sha256": "c2b10364870afd8ceee0f9358c78df6865b59a814cec6ca66d5faa218d146c5a",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_l_l.glb": {
+      "file": "insel_trapez_l_l.glb",
+      "group": "broadway",
+      "sha256": "d6d7da38dd64bba36ca28b295465e677483ab3a7a3358bdd8342b5238f40b693",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/insel_trapez_m.glb": {
       "file": "insel_trapez_m.glb",
       "group": "broadway",
-      "sha256": "2945c3f4ea2c5512607ff5af72976e08f3e370d01289a67442e4043039001852",
+      "sha256": "c0ee8ccc1a58bb7ede59865e5ee0ffbdff9db7a2da7ceab3e142fa5422b2c122",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_m_l.glb": {
+      "file": "insel_trapez_m_l.glb",
+      "group": "broadway",
+      "sha256": "323b7310075cb631d5602367b0468d586ef709e0aaaadeacf4b34442e89d121a",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_ms.glb": {
+      "file": "insel_trapez_ms.glb",
+      "group": "broadway",
+      "sha256": "1ee882cbd64ba6a071658810f89f24abd36fffa390af9897d7d30ade69f4df79",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_ms_l.glb": {
+      "file": "insel_trapez_ms_l.glb",
+      "group": "broadway",
+      "sha256": "22a57e175da1c0f023921b526537120604b3684c7f3ece98b9ad8f78e01207dc",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_s.glb": {
+      "file": "insel_trapez_s.glb",
+      "group": "broadway",
+      "sha256": "fe57726f26842e0401f22d22a42a0448bf4d1d108f9151bd3d7398c206f85e79",
+      "source_package": "neonpixel-broadway-inseln"
+    },
+    "broadway/insel_trapez_s_l.glb": {
+      "file": "insel_trapez_s_l.glb",
+      "group": "broadway",
+      "sha256": "a5278eb4187d6df745382660499bef4432cf8da04f29e59fadb2fe4ae3654854",
       "source_package": "neonpixel-broadway-inseln"
     },
     "broadway/werbetafel_10x6.glb": {
