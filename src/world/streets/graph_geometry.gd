@@ -5,6 +5,9 @@ extends RefCounted
 
 ## Toleranz für „cross or touch" in Metern.
 const TOUCH_TOL: float = 0.5
+## Ebenen (E3 S2.9): Polylinien, die sich in xz schneiden, aber an der Stelle
+## mehr als diesen Höhenunterschied (m) haben, kreuzen sich nicht (Brücke).
+const LEVEL_GAP: float = 2.5
 ## Mindestabstand aufeinanderfolgender Kantenpunkte in m.
 const END_TOL: float = 0.25
 
@@ -22,7 +25,8 @@ class Split:
 	var point: Vector2 = Vector2.ZERO
 
 
-## Teilt Polylinien an allen Kreuzungen und Berührungen (Toleranz 0,5 m).
+## Teilt Polylinien an allen Kreuzungen und Berührungen (Toleranz 0,5 m) auf
+## gleicher Ebene (Höhenunterschied <= [constant LEVEL_GAP]).
 ## [polys] = Array von Dictionaries {"cls": int, "points": Array[Vector3]}.
 ## Rückgabe: neue Array derselben Dictionaries, an den Splits geteilt.
 static func split_polylines(polys: Array) -> Array:
@@ -61,6 +65,8 @@ static func _add_crossings(polys: Array, splits: Dictionary) -> void:
 						continue
 					var t: float = hit[0]
 					var u: float = hit[1]
+					if absf(_y_at(pts_i, j, t) - _y_at(pts_k, l, u)) > LEVEL_GAP:
+						continue
 					_add_split(splits, i, j, t, a.lerp(b, t))
 					_add_split(splits, k, l, u, c.lerp(d, u))
 
@@ -79,7 +85,10 @@ static func _add_touches(polys: Array, splits: Dictionary) -> void:
 					var c := _v2(pts_k[l])
 					var d := _v2(pts_k[l + 1])
 					var near := _closest_on_segment(pv, c, d)
-					if pv.distance_to(near[0]) < TOUCH_TOL:
+					if (
+						pv.distance_to(near[0]) < TOUCH_TOL
+						and absf(p.y - _y_at(pts_k, l, near[1])) <= LEVEL_GAP
+					):
 						_add_split(splits, k, l, near[1], near[0])
 
 

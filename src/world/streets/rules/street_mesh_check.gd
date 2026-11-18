@@ -36,16 +36,21 @@ static func run(
 		["paved", plazas.paved]
 	]:
 		_quality(report, pair[1], pair[0])
+	var y_a := StreetClip.surface_heights(meshes.asphalt)
+	var y_s := StreetClip.surface_heights(meshes.sidewalk)
+	var y_c := StreetClip.surface_heights(meshes.curb)
+	var y_p := StreetClip.surface_heights(plazas.paved)
 	var a_hash := _hash(asphalt)
-	_overlap(report, asphalt, asphalt, a_hash, "asphalt_overlap", true)
-	_overlap(report, sidewalk, asphalt, a_hash, "sidewalk_on_asphalt", false)
-	_overlap(report, curb, asphalt, a_hash, "curb_on_asphalt", false)
-	_overlap(report, sidewalk, sidewalk, _hash(sidewalk), "sidewalk_overlap", true)
-	_overlap(report, curb, curb, _hash(curb), "curb_overlap", true)
-	_overlap(report, paved, asphalt, a_hash, "plaza_overlap", false)
-	_overlap(report, paved, sidewalk, _hash(sidewalk), "plaza_overlap", false)
+	var s_hash := _hash(sidewalk)
+	_overlap(report, [asphalt, y_a], [asphalt, y_a], a_hash, "asphalt_overlap", true)
+	_overlap(report, [sidewalk, y_s], [asphalt, y_a], a_hash, "sidewalk_on_asphalt", false)
+	_overlap(report, [curb, y_c], [asphalt, y_a], a_hash, "curb_on_asphalt", false)
+	_overlap(report, [sidewalk, y_s], [sidewalk, y_s], s_hash, "sidewalk_overlap", true)
+	_overlap(report, [curb, y_c], [curb, y_c], _hash(curb), "curb_overlap", true)
+	_overlap(report, [paved, y_p], [asphalt, y_a], a_hash, "plaza_overlap", false)
+	_overlap(report, [paved, y_p], [sidewalk, y_s], s_hash, "plaza_overlap", false)
 	for surf: StreetMesher.Surface in [marks.white, marks.yellow, marks.median]:
-		_marking_off(report, surf, asphalt, a_hash)
+		_marking_off(report, surf, [asphalt, y_a], a_hash)
 
 
 ## Entartete (Fläche ~ 0) und nach unten zeigende Dreiecke einer Fläche.
@@ -62,11 +67,15 @@ static func _quality(report: StreetReport, surf: StreetMesher.Surface, _label: S
 			report.add("facing", at, "Windung nach unten")
 
 
-## Meldet Dreiecke aus [a], die Dreiecke aus [b] (Hash [b_hash]) überlappen.
-## [same]: a und b sind dieselbe Liste (jedes Paar nur einmal).
+## Meldet Dreiecke aus [la], die Dreiecke aus [lb] (Hash [b_hash]) auf gleicher
+## Ebene überlappen. [la]/[lb] = [Dreiecke, Höhen]; [same]: dieselbe Liste.
 static func _overlap(
-	report: StreetReport, a: Array, b: Array, b_hash: Dictionary, rule: String, same: bool
+	report: StreetReport, la: Array, lb: Array, b_hash: Dictionary, rule: String, same: bool
 ) -> void:
+	var a: Array = la[0]
+	var b: Array = lb[0]
+	var ya: PackedFloat32Array = la[1]
+	var yb: PackedFloat32Array = lb[1]
 	for i: int in a.size():
 		var seen := {}
 		for key: Vector2i in _keys(a[i]):
@@ -74,6 +83,8 @@ static func _overlap(
 				if (same and j <= i) or seen.has(j):
 					continue
 				seen[j] = true
+				if absf(ya[i] - yb[j]) > GraphGeometry.LEVEL_GAP:
+					continue
 				if _sat(a[i], b[j]):
 					var c: Vector2 = (a[i][0] + a[i][1] + a[i][2]) / 3.0
 					report.add(rule, c, "Dreieck %d x %d" % [i, j])
@@ -81,12 +92,16 @@ static func _overlap(
 
 ## Markierungs-Eckpunkte, die in keinem Asphalt-Dreieck liegen.
 static func _marking_off(
-	report: StreetReport, surf: StreetMesher.Surface, asphalt: Array, a_hash: Dictionary
+	report: StreetReport, surf: StreetMesher.Surface, la: Array, a_hash: Dictionary
 ) -> void:
+	var asphalt: Array = la[0]
+	var ya: PackedFloat32Array = la[1]
 	for k: int in range(0, surf.verts.size(), 3):
 		var p := Vector2(surf.verts[k].x, surf.verts[k].z)
 		var inside := false
 		for j: int in a_hash.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), []):
+			if absf(ya[j] - surf.verts[k].y) > GraphGeometry.LEVEL_GAP:
+				continue
 			if _inside(p, asphalt[j]):
 				inside = true
 				break

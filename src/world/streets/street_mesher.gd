@@ -84,14 +84,15 @@ static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
 	var cut_a: Array = []
 	var cut_b: Array = []
 	var cut_c: Array = []
+	var ys := {"a": PackedFloat32Array(), "b": PackedFloat32Array(), "c": PackedFloat32Array()}
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		_emit(meshes.asphalt, graph, cl, cl.asphalt, Y_OFFSET)
 		_emit(meshes.sidewalk, graph, cl, cl.sidewalk, Y_OFFSET + SIDEWALK_LIFT)
 		_emit(meshes.curb, graph, cl, cl.curb, Y_OFFSET + CURB_LIFT)
-		cut_a.append_array(_triangles(cl.asphalt))
-		cut_b.append_array(_triangles(cl.hull))
-		cut_c.append_array(_triangles(cl.curb))
-		cut_c.append_array(_triangles(cl.asphalt))
+		_cutters(graph, cl, cl.asphalt, cut_a, ys["a"])
+		_cutters(graph, cl, cl.hull, cut_b, ys["b"])
+		_cutters(graph, cl, cl.curb, cut_c, ys["c"])
+		_cutters(graph, cl, cl.asphalt, cut_c, ys["c"])
 	var ra: Array = []
 	var rs: Array = []
 	var rc: Array = []
@@ -99,12 +100,13 @@ static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
 		ra.append(rb.asphalt)
 		rs.append(rb.sidewalk)
 		rc.append(rb.curb)
-	_append(meshes.asphalt, StreetClip.layered(ra, cut_a))
-	_append(meshes.sidewalk, StreetClip.layered(rs, cut_b))
-	_append(meshes.curb, StreetClip.layered(rc, cut_c))
+	_append(meshes.asphalt, StreetClip.layered(ra, cut_a, ys["a"]))
+	_append(meshes.sidewalk, StreetClip.layered(rs, cut_b, ys["b"]))
+	_append(meshes.curb, StreetClip.layered(rc, cut_c, ys["c"]))
 	var road := StreetClip.surface_tris(meshes.asphalt)
-	meshes.sidewalk = StreetClip.clip_surface(meshes.sidewalk, road)
-	meshes.curb = StreetClip.clip_surface(meshes.curb, road)
+	var road_y := StreetClip.surface_heights(meshes.asphalt)
+	meshes.sidewalk = StreetClip.clip_surface(meshes.sidewalk, road, road_y)
+	meshes.curb = StreetClip.clip_surface(meshes.curb, road, road_y)
 	meshes.tri_counts = {
 		"asphalt": meshes.asphalt.tris,
 		"sidewalk": meshes.sidewalk.tris,
@@ -113,12 +115,19 @@ static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
 	return meshes
 
 
-## Dreiecke (xz) aller Polygone: kleine Schneidwerkzeuge für [StreetClip].
-static func _triangles(polys: Array) -> Array:
-	var out: Array = []
+## Dreiecke (xz) aller Polygone eines Verbunds als Schneidwerkzeuge für
+## [StreetClip], mit Höhe am Schwerpunkt (Ebenen).
+static func _cutters(
+	graph: StreetGraph,
+	cl: StreetJunction.Cluster,
+	polys: Array,
+	tris: Array,
+	ys: PackedFloat32Array
+) -> void:
 	for poly: PackedVector2Array in polys:
-		out.append_array(StreetPolygons.triangles(poly))
-	return out
+		for tri: PackedVector2Array in StreetPolygons.triangles(poly):
+			tris.append(tri)
+			ys.append(StreetCluster.height_at(graph, cl, (tri[0] + tri[1] + tri[2]) / 3.0))
 
 
 ## Hängt die Dreiecke von [extra] an [surf] an.

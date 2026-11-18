@@ -124,14 +124,16 @@ static func _cluster_nodes(polys: Array, graph: StreetGraph) -> Array:
 	return assignment
 
 
-## Knoten-Index für [p]: nächster bestehender Knoten innerhalb 1 m, sonst neu.
+## Knoten-Index für [p]: nächster bestehender Knoten innerhalb 1 m auf gleicher
+## Ebene, sonst neu.
 static func _node_for(
 	p: Vector3, node_pos: Array[Vector3], node_sum: Array[Vector3], node_count: Array[int]
 ) -> int:
 	for k: int in node_pos.size():
 		var dx := node_pos[k].x - p.x
 		var dz := node_pos[k].z - p.z
-		if dx * dx + dz * dz < NODE_MERGE_M * NODE_MERGE_M:
+		var level_ok := absf(node_pos[k].y - p.y) <= GraphGeometry.LEVEL_GAP
+		if level_ok and dx * dx + dz * dz < NODE_MERGE_M * NODE_MERGE_M:
 			node_sum[k] += p
 			node_count[k] += 1
 			return k

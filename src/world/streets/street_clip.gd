@@ -4,7 +4,10 @@ extends RefCounted
 ## beieinander liegen oder Arme sehr spitz zulaufen, reicht ein Ribbon sonst in
 ## die Fläche eines anderen Knotens. Dreiecke ohne echte Überlappung bleiben
 ## unverändert; y kommt aus der Ebene des Dreiecks. Schneidwerkzeuge sind
-## Polygone (xz), z. B. die Flächen der Kreuzungsverbünde.
+## Polygone (xz), z. B. die Flächen der Kreuzungsverbünde. Ebenen (E3 S2.9):
+## Optional trägt jedes Schneidwerkzeug eine Höhe ([code]ys[/code]); es
+## schneidet nur Dreiecke, deren mittlere Höhe höchstens
+## [constant GraphGeometry.LEVEL_GAP] davon abweicht (Brücke über Straße).
 
 ## Zellgröße des räumlichen Hashs in m.
 const CELL := 8.0
@@ -13,15 +16,23 @@ const EPS := 0.01
 
 
 ## Neue Fläche: [surf] minus alle Dreiecke (PackedVector2Array(3)) aus [tris].
-static func clip_surface(surf: StreetMesher.Surface, tris: Array) -> StreetMesher.Surface:
-	return _clip(surf, tris, _hash(tris))
+static func clip_surface(
+	surf: StreetMesher.Surface, tris: Array, ys: PackedFloat32Array = PackedFloat32Array()
+) -> StreetMesher.Surface:
+	return _clip(surf, tris, _hash(tris), ys)
 
 
 ## Fasst [surfs] zusammen; jedes Dreieck wird an den Cuttern [tris] und allen
 ## vorher eingefügten Dreiecken abgeschnitten (keine Überlappung, auch nicht
 ## auf der Innenseite enger Kurven).
-static func layered(surfs: Array, tris: Array) -> StreetMesher.Surface:
+static func layered(
+	surfs: Array, tris: Array, ys: PackedFloat32Array = PackedFloat32Array()
+) -> StreetMesher.Surface:
 	var cutters := tris.duplicate()
+	var heights := ys.duplicate()
+	if heights.size() != cutters.size():
+		heights.resize(cutters.size())
+		heights.fill(NAN)
 	var cells := _hash(cutters)
 	var out := StreetMesher.Surface.new()
 	for surf: StreetMesher.Surface in surfs:
@@ -33,10 +44,15 @@ static func layered(surfs: Array, tris: Array) -> StreetMesher.Surface:
 				surf.verts[surf.indices[t + 1]],
 				surf.verts[surf.indices[t + 2]],
 				cutters,
-				cells
+				cells,
+				heights
 			)
-			for q: PackedVector2Array in surface_tris(piece):
+			var piece_ys := surface_heights(piece)
+			var tris_out := surface_tris(piece)
+			for qi: int in tris_out.size():
+				var q: PackedVector2Array = tris_out[qi]
 				cutters.append(q)
+				heights.append(piece_ys[qi])
 				for key: Vector2i in _keys(q):
 					if not cells.has(key):
 						cells[key] = []
@@ -55,7 +71,7 @@ static func _append(out: StreetMesher.Surface, extra: StreetMesher.Surface) -> v
 
 
 static func _clip(
-	surf: StreetMesher.Surface, tris: Array, cells: Dictionary
+	surf: StreetMesher.Surface, tris: Array, cells: Dictionary, ys: PackedFloat32Array
 ) -> StreetMesher.Surface:
 	var out := StreetMesher.Surface.new()
 	for t in range(0, surf.indices.size(), 3):
@@ -65,19 +81,29 @@ static func _clip(
 			surf.verts[surf.indices[t + 1]],
 			surf.verts[surf.indices[t + 2]],
 			tris,
-			cells
+			cells,
+			ys
 		)
 	return out
 
 
 static func _clip_tri(
-	out: StreetMesher.Surface, a: Vector3, b: Vector3, c: Vector3, tris: Array, cells: Dictionary
+	out: StreetMesher.Surface,
+	a: Vector3,
+	b: Vector3,
+	c: Vector3,
+	tris: Array,
+	cells: Dictionary,
+	ys: PackedFloat32Array
 ) -> void:
+	var tri_y := (a.y + b.y + c.y) / 3.0
 	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
 	if absf((tri[1] - tri[0]).cross(tri[2] - tri[0])) < 4e-4:
 		return
 	var cutters: Array = []
 	for k: int in _candidates(tri, cells):
+		if k < ys.size() and absf(ys[k] - tri_y) > GraphGeometry.LEVEL_GAP:
+			continue
 		if _overlap(tri, tris[k]):
 			cutters.append(tris[k])
 	if cutters.is_empty():
@@ -105,6 +131,17 @@ static func surface_tris(surf: StreetMesher.Surface) -> Array:
 				]
 			)
 		)
+	return out
+
+
+## Mittlere Höhe je Dreieck einer Fläche (gleiche Reihenfolge wie [method surface_tris]).
+static func surface_heights(surf: StreetMesher.Surface) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for t in range(0, surf.indices.size(), 3):
+		var y := 0.0
+		for k: int in 3:
+			y += surf.verts[surf.indices[t + k]].y
+		out.append(y / 3.0)
 	return out
 
 
