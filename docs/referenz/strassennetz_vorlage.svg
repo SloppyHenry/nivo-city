@@ -155,18 +155,12 @@
 <polyline points="-176.0,176.0 -176.0,452.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-176.0,176.0 132.0,176.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-176.0,176.0 132.0,176.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="132.0,176.0 132.0,452.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="132.0,176.0 132.0,452.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="-176.0,220.0 132.0,220.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="-176.0,220.0 132.0,220.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="-176.0,220.0 132.0,220.0 132.0,176.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="-176.0,220.0 132.0,220.0 132.0,176.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-88.0,176.0 -88.0,452.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-88.0,176.0 -88.0,452.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="88.0,220.0 88.0,300.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="88.0,220.0 88.0,300.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-176.0,380.0 -88.0,380.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-176.0,380.0 -88.0,380.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="60.0,380.0 132.0,380.0" fill="none" stroke="#0c0a12" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="60.0,380.0 132.0,380.0" fill="none" stroke="#bbbbcc" stroke-opacity="0.75" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-452.0,-428.0 452.0,-428.0" fill="none" stroke="#0c0a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="-452.0,-428.0 452.0,-428.0" fill="none" stroke="#ffe14a" stroke-opacity="0.9" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="220.0,176.0 452.0,176.0" fill="none" stroke="#0c0a12" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>

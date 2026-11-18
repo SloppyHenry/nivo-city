@@ -163,8 +163,7 @@ road("gasse", bez((-220, 88), (-300, 80), (-370, 95), (-440, 100)), "Brunnengass
 P = (0, 282)
 line("raster", (-176, 176), (-176, H))
 line("raster", (-176, 176), (132, 176))
-line("raster", (132, 176), (132, H))
-line("raster", (-176, 220), (132, 220))
+road("raster", [(-176, 220), (132, 220), (132, 176)])  # Ecke statt Stummel nach Süden
 road("sammel", [P, (-132, 176)], "Fächer West")
 road("sammel", [P, (110, 176)], "Fächer Ost")
 line("raster", (-88, 176), (-88, H))
@@ -256,9 +255,7 @@ road("sammel", with_y([(0, N0), (0, N1)], 0.0, BRIDGE_Y)
 road("sammel", [(0, S0), (0, S0 + 100)], "Südstraße")
 parclo_quadrant(1, -1)
 parclo_quadrant(-1, 1)
-line("raster", (88, 220), (88, 300))
 line("raster", (-176, 380), (-88, 380))
-line("raster", (60, 380), (132, 380))
 # Gleisvorfeld: 6 Gleise auf den Gleismitten des Bahnsteig-Moduls (Blender
 # `gleise_x_m`), gerade unter den Bahnsteigen (z 356..516), dann gebündelt
 # nach Süden aus der Stadt
