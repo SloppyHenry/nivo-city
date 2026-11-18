@@ -74,3 +74,33 @@ static func _near_any(p: Vector2, points: Array[Vector2], tol: float) -> bool:
 		if p.distance_to(a) < tol:
 			return true
 	return false
+
+
+## Entfernt Kanten außerhalb der größten zusammenhängenden Komponente
+## (Reste, die das Plaza-Clipping vom Netz getrennt hat).
+static func drop_islands(graph: StreetGraph) -> void:
+	var comp := PackedInt32Array()
+	comp.resize(graph.nodes.size())
+	comp.fill(-1)
+	var sizes: Array[int] = []
+	for start: int in graph.nodes.size():
+		if comp[start] >= 0:
+			continue
+		var id := sizes.size()
+		var count := 0
+		var queue: Array[int] = [start]
+		comp[start] = id
+		while not queue.is_empty():
+			var n: int = queue.pop_back()
+			count += 1
+			for m: int in graph.neighbors(n):
+				if comp[m] < 0:
+					comp[m] = id
+					queue.append(m)
+		sizes.append(count)
+	if sizes.size() < 2:
+		return
+	var big := sizes.find(sizes.max())
+	for i: int in range(graph.edges.size() - 1, -1, -1):
+		if comp[graph.edges[i].a] != big:
+			graph.edges.remove_at(i)

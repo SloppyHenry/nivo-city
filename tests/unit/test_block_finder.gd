@@ -131,7 +131,7 @@ func test_no_block_point_on_road_band() -> void:
 
 
 ## Realer Plan: an den bw-Plätzen mit Broadway-Durchzug wird je ein Dreieck
-## gefunden; am Parktor (Broadway-Ende) liegt der Wendehammer am Platz.
+## gefunden oder (S2.3) vom Platz aufgenommen; am Parktor (Broadway-Ende) liegt der Wendehammer am Platz.
 func test_broadway_triangles_at_plazas() -> void:
 	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
 	var graph := StreetGraph.build(plan)
@@ -159,7 +159,16 @@ func test_broadway_triangles_at_plazas() -> void:
 				continue
 			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(center) < 10.0:
 				end_near = true
-		assert_true(found >= 1 or end_near, "Dreieck oder Straßenende an %s" % pl.name)
+		# Seit S2.3 enden GRID-Gassen am Ellipsenrand; die Dreiecke gehen im Platz auf.
+		var absorbed := true
+		for e: StreetGraph.Edge in graph.edges:
+			if e.cls == StreetGraph.Class.GRID:
+				for pt: Vector3 in e.points:
+					if StreetPlazas.in_ellipse(pl, Vector2(pt.x, pt.z), 0.98):
+						absorbed = false
+		assert_true(
+			found >= 1 or end_near or absorbed, "Dreieck, Straßenende oder Platz an %s" % pl.name
+		)
 
 
 ## Knoten-Polygon eines Face als PackedVector2Array.

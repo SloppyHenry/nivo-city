@@ -47,6 +47,10 @@ func test_degree_1_only_at_gates_culs_or_edge() -> void:
 		anchors.append(Vector2(g.point.x, g.point.z))
 	for c: StreetPlanData.Point in plan.cul_de_sacs:
 		anchors.append(Vector2(c.point.x, c.point.z))
+	var polys: Array = []
+	for r: StreetPlanData.Poly in plan.roads:
+		polys.append({"cls": r.cls, "points": r.points})
+	anchors.append_array(StreetPlazas.rim_points(StreetPlazas.clip_roads(polys, plan), plan))
 	var plazas: Array[Vector2] = []
 	for pl: StreetPlanData.Plaza in plan.plazas:
 		plazas.append(Vector2(pl.center.x, pl.center.z))

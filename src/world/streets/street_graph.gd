@@ -64,8 +64,9 @@ static func build(plan: StreetPlanData) -> StreetGraph:
 		if not CAR_CLASSES.has(road.cls):
 			continue
 		polys.append({"cls": road.cls, "points": road.points})
-	var graph := build_from_polys(polys)
-	var gates: Array[Vector2] = []
+	var clipped := StreetPlazas.clip_roads(polys, plan)
+	var graph := build_from_polys(clipped)
+	var gates: Array[Vector2] = StreetPlazas.rim_points(clipped, plan)
 	for g: StreetPlanData.Point in plan.gates:
 		gates.append(Vector2(g.point.x, g.point.z))
 	for c: StreetPlanData.Point in plan.cul_de_sacs:
@@ -74,6 +75,7 @@ static func build(plan: StreetPlanData) -> StreetGraph:
 	for p: StreetPlanData.Plaza in plan.plazas:
 		plazas.append(Vector2(p.center.x, p.center.z))
 	GraphSnap.snap_loose_ends(graph, gates, plazas, plan.half_extent)
+	GraphSnap.drop_islands(graph)
 	graph._remove_isolated()
 	graph._finish()
 	return graph
