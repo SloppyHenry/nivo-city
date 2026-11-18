@@ -96,7 +96,9 @@ static func round_corners(
 		if j == last - 1 and protect_b > 0.0:
 			av1 = maxf(0.0, l1 - protect_b)
 		var t := minf(minf(av0, av1), r_min * StreetRules.BEZIER_K * tan(turn * 0.5))
-		_bezier(out, pts[j], d0, d1, t, turn)
+		var ya := lerpf(pts[j].y, pts[j - 1].y, minf(1.0, t / maxf(l0, 1e-6)))
+		var yc := lerpf(pts[j].y, pts[j + 1].y, minf(1.0, t / maxf(l1, 1e-6)))
+		_bezier(out, pts[j], Vector4(d0.x, d0.y, d1.x, d1.y), Vector3(t, ya, yc), turn)
 	out.append(pts[last])
 	return out
 
@@ -143,18 +145,19 @@ static func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
 
 
 ## Quadratischer Bogen um den Knick [p]: von p - d0·t über Kontrollpunkt p nach p + d1·t.
-static func _bezier(
-	out: Array[Vector3], p: Vector3, d0: Vector2, d1: Vector2, t: float, turn: float
-) -> void:
+static func _bezier(out: Array[Vector3], p: Vector3, d: Vector4, tyy: Vector3, turn: float) -> void:
+	var t := tyy.x
 	if t < 0.05:
 		out.append(p)
 		return
-	var a := Vector3(p.x - d0.x * t, p.y, p.z - d0.y * t)
-	var c := Vector3(p.x + d1.x * t, p.y, p.z + d1.y * t)
+	# Höhe der Bogenenden entlang der Nachbarsegmente: keine Höhentreppe im Bogen
+	var a := Vector3(p.x - d.x * t, tyy.y, p.z - d.y * t)
+	var c := Vector3(p.x + d.z * t, tyy.z, p.z + d.w * t)
+	var mid := Vector3(p.x, (tyy.y + tyy.z) * 0.5, p.z)
 	var n := maxi(2, ceili(turn / deg_to_rad(StreetRules.CURVE_STEP_DEG)))
 	for k: int in n + 1:
 		var u := float(k) / n
-		out.append(a * ((1.0 - u) * (1.0 - u)) + p * (2.0 * u * (1.0 - u)) + c * (u * u))
+		out.append(a * ((1.0 - u) * (1.0 - u)) + mid * (2.0 * u * (1.0 - u)) + c * (u * u))
 
 
 static func _dir(a: Vector3, b: Vector3) -> Vector2:

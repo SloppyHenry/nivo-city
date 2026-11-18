@@ -47,8 +47,33 @@ def bez(p0, p1, p2, p3, n=36):
     return pts
 
 
+def _scaled(t, length):
+    """Richtung [t] mit Länge [length] (Tangente passend zur Segmentlänge)."""
+    ln = math.hypot(t[0], t[1])
+    return (t[0] / ln * length, t[1] / ln * length)
+
+
+def spline(pts, t0, t1, n=24):
+    """Glatte Kurve (Catmull-Rom als Bézier-Kette) durch [pts]; t0/t1 =
+    Tangentenrichtung am Anfang/Ende."""
+    out = []
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        seg_len = math.hypot(b[0] - a[0], b[1] - a[1])
+        ta = _scaled(t0, seg_len) if i == 0 else ((b[0] - pts[i - 1][0]) / 2, (b[1] - pts[i - 1][1]) / 2)
+        tb = _scaled(t1, seg_len) if i == len(pts) - 2 else ((pts[i + 2][0] - a[0]) / 2, (pts[i + 2][1] - a[1]) / 2)
+        seg = bez(a, (a[0] + ta[0] / 3, a[1] + ta[1] / 3), (b[0] - tb[0] / 3, b[1] - tb[1] / 3), b, n)
+        out += seg if i == 0 else seg[1:]
+    return out
+
+
 def poly(pts):
-    return " ".join(f"{x:.1f},{z:.1f}" for x, z in pts)
+    return " ".join(f"{p[0]:.1f},{p[1]:.1f}" for p in pts)
+
+
+def jpt(p):
+    """JSON-Punkt [x, z] oder [x, z, y] (y = Höhe, z. B. auf Brücken)."""
+    return [round(p[0], 3), round(p[1], 3)] + ([round(p[2], 3)] if len(p) > 2 else [])
 
 
 ROADS = []  # (klasse, punkte, name)
@@ -144,14 +169,94 @@ line("raster", (-176, 220), (132, 220))
 road("sammel", [P, (-132, 176)], "Fächer West")
 road("sammel", [P, (110, 176)], "Fächer Ost")
 line("raster", (-88, 176), (-88, H))
-# Südstraße zur A1 (Weltkarte: AS Neontal-Süd bei (0, 1480)), dort Trompete:
-# die Südstraße endet nördlich der A1, zwei Rampen fädeln flach ein.
-road("sammel", [(-88, H)] + bez((-88, H + 110), (-88, 900), (0, 1000), (0, 1380))[0:], "Südstraße")
 A1 = bez((-1300, 1550), (-600, 1430), (600, 1500), (1900, 1500), 80)
 road("autobahn", A1, "A1 Kronbahn")
-# Rampen enden genau auf Stützpunkten der A1 und münden unter ~30° ein
-road("rampe", bez((0, 1380), (-40, 1415), (-122.2, 1448.5), (-142.7, 1462.8)) + [A1[34]], "Auffahrt West")
-road("rampe", bez((0, 1380), (40, 1415), (113.0, 1448.9), (133.5, 1463.3)) + [A1[42]], "Auffahrt Ost")
+
+
+def a1_z(x):
+    """z der A1 bei x (lineare Interpolation der Polylinie)."""
+    for p, q in zip(A1, A1[1:]):
+        if p[0] <= x <= q[0]:
+            return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])
+    raise ValueError(x)
+
+
+def with_y(pts, y0, y1):
+    """Punkte mit Höhe, linear nach Bogenlänge von [y0] nach [y1]."""
+    d = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        d.append(d[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    return [(p[0], p[1], y0 + (y1 - y0) * d[i] / d[-1]) for i, p in enumerate(pts)]
+
+
+# Anschlussstelle Neontal-Süd als halbes Kleeblatt (deutsche Bauart): die
+# Südstraße überquert die A1 auf einer Brücke (7 m), in den Quadranten NO und
+# SW je eine Schleife (R 55 m) und eine Rampe. Rechtsverkehr: Nordfahrbahn
+# fährt nach Westen, Südfahrbahn nach Osten.
+BRIDGE_Y = 7.0
+LOOP_R = 50.0
+AS_X = 0.0
+AS_Z = a1_z(AS_X)
+T_OFF = 150.0  # Abstand der Rampenknoten von der A1 (außerhalb der Schleife)
+FLAT = 160.0  # Brückenstraße eben auf 7 m bis zu diesem Abstand
+SLOPE = 150.0  # Länge der Rampe der Brückenstraße (4,7 %)
+
+
+def on_a1(x):
+    """Punkt auf der A1-Mittellinie bei x (Einmündung, Höhe 0)."""
+    return (x, a1_z(x))
+
+
+def parclo_quadrant(sx, sz):
+    """Ein Quadrant des halben Kleeblatts: Schleife (innen) und Rampe (außen),
+    beide ab dem Knoten T auf der Brückenstraße, getrennt um 60°."""
+    t = (AS_X, AS_Z + sz * T_OFF)
+    c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+    # Schleife nur aus Kreisbögen und Geraden (lokal: u quer, v Abstand zur A1)
+    loc = lambda u, v: (AS_X + sx * u, AS_Z + sz * v)
+    re_, phi, lead = 80.0, math.radians(25), 25.0  # gerader Vorlauf, dann Bogen
+    loop = [loc(0.0, T_OFF), loc(lead * math.cos(phi), T_OFF - lead * math.sin(phi))]
+    u1, v1 = lead * math.cos(phi), T_OFF - lead * math.sin(phi)
+    for k in range(1, 8):
+        a = phi * (1 - k / 7)
+        loop.append(loc(u1 + re_ * (math.sin(phi) - math.sin(a)), v1 - re_ * (math.cos(a) - math.cos(phi))))
+    px, top_v = u1 + re_ * math.sin(phi), v1 - re_ * (1 - math.cos(phi))
+    cx, cv = px + 15.0, top_v - LOOP_R
+    for k in range(19):  # 180°: oben -> außen -> unten
+        a = math.radians(90 - 10 * k)
+        loop.append(loc(cx + LOOP_R * math.cos(a), cv + LOOP_R * math.sin(a)))
+    end = on_a1(AS_X - sx * 110.0)
+    end_v = sz * (end[1] - AS_Z)
+    rx, out = 100.0, math.radians(22)
+    ou, ov = -110.0 + 60 * math.cos(out), end_v + 60 * math.sin(out)  # 60 m gerade einfädeln
+    th = math.acos((1 + math.cos(out) - (cv - LOOP_R - ov) / rx) / 2)
+    u0 = ou + rx * (2 * math.sin(th) - math.sin(out))
+    loop.append(loc(u0, cv - LOOP_R))
+    for k in range(1, 13):  # S-Bogen: erst zur A1 hin, dann flach einfädeln
+        a = th * k / 6 if k <= 6 else th - (th - out) * (k - 6) / 6
+        u = u0 - rx * math.sin(min(a, th) if k <= 6 else th) - (0 if k <= 6 else rx * (math.sin(th) - math.sin(a)))
+        v = cv - LOOP_R - (rx * (1 - math.cos(a)) if k <= 6 else rx * (1 - 2 * math.cos(th) + math.cos(a)))
+        loop.append(loc(u, v))
+    loop.append(end)
+    road("rampe", with_y(loop, BRIDGE_Y, 0.0), "Schleife")
+    # Rampe: vom Knoten nach außen, weit um die Schleife, flach auf die A1
+    r = on_a1(AS_X + sx * 420.0)
+    t2 = (AS_X + sx * 30 * c30, t[1] + sz * 30 * s30)
+    ramp_pts = [t] + bez(t2, (AS_X + sx * 100 * c30, t[1] + sz * 100 * s30), (AS_X + sx * 300, AS_Z + sz * 70), r, 36)
+    road("rampe", with_y(ramp_pts, BRIDGE_Y, 0.0), "Rampe")
+
+
+# Südstraße: eben bis vor die A1, dann auf 7 m, über die A1, wieder hinunter
+# und weiter nach Süden (Weltkarte: Südstraße Richtung Lerchenau).
+N0, N1 = AS_Z - FLAT - SLOPE, AS_Z - FLAT
+S1, S0 = AS_Z + FLAT, AS_Z + FLAT + SLOPE
+road("sammel", [(-88, H)] + bez((-88, H + 110), (-88, 900), (0, 1000), (0, N0)), "Südstraße")
+road("sammel", with_y([(0, N0), (0, N1)], 0.0, BRIDGE_Y)
+     + [(0, z, BRIDGE_Y) for z in (AS_Z - T_OFF, AS_Z, AS_Z + T_OFF)]
+     + with_y([(0, S1), (0, S0)], BRIDGE_Y, 0.0), "Südstraße (Brücke)")
+road("sammel", [(0, S0), (0, S0 + 100)], "Südstraße")
+parclo_quadrant(1, -1)
+parclo_quadrant(-1, 1)
 line("raster", (88, 220), (88, 300))
 line("raster", (-176, 380), (-88, 380))
 line("raster", (60, 380), (132, 380))
@@ -343,9 +448,9 @@ CLS_ENUM = {
 
 def _seg_dist(p, a, b):
     """Abstand Punkt p zu Segment ab in 2D."""
-    ax, az = a
-    bx, bz = b
-    px, pz = p
+    ax, az = a[:2]
+    bx, bz = b[:2]
+    px, pz = p[:2]
     dx, dz = bx - ax, bz - az
     l2 = dx * dx + dz * dz
     t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / l2))
@@ -374,7 +479,7 @@ def auto_culs():
             if any(math.hypot(end[0] - x, end[1] - z) < 2.0 for x, z in out):
                 continue
             if not _angeschlossen(end, i):
-                out.append(end)
+                out.append(tuple(end[:2]))
     return out
 
 
@@ -397,7 +502,7 @@ def write_json() -> None:
             {
                 "class": CLS_ENUM[c],
                 "name": name,
-                "points": [[round(x, 3), round(z, 3)] for x, z in pts],
+                "points": [jpt(p) for p in pts],
             }
             for c, pts, name in ROADS
             if c != "bahn"

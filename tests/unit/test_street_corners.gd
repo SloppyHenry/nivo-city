@@ -82,13 +82,16 @@ func _sidewalk_on_asphalt(meshes: StreetMesher.MeshSet) -> Array:
 		if absf((b - a).cross(c - a)) < 0.02:
 			continue
 		for p: Vector2 in [g, g.lerp(a, 0.8), g.lerp(b, 0.8), g.lerp(c, 0.8)]:
-			if _count_strict(meshes.asphalt, p, cells) > 0:
+			if _count_strict(meshes.asphalt, p, cells, sw.verts[sw.indices[t]].y) > 0:
 				bad.append(p)
 				break
 	return bad
 
 
-func _count_strict(surf: StreetMesher.Surface, p: Vector2, cells: Dictionary = {}) -> int:
+## [y] gesetzt: nur Asphalt auf gleicher Ebene zählt (Brücke über Straße ist erlaubt).
+func _count_strict(
+	surf: StreetMesher.Surface, p: Vector2, cells: Dictionary = {}, y: float = NAN
+) -> int:
 	var cand: Array = []
 	if cells.is_empty():
 		cand = range(0, surf.indices.size(), 3)
@@ -96,6 +99,8 @@ func _count_strict(surf: StreetMesher.Surface, p: Vector2, cells: Dictionary = {
 		cand = cells.get(Vector2i(floori(p.x / CELL), floori(p.y / CELL)), [])
 	var n := 0
 	for t: int in cand:
+		if not is_nan(y) and absf(surf.verts[surf.indices[t]].y - y) > GraphGeometry.LEVEL_GAP:
+			continue
 		var a := _xz(surf.verts[surf.indices[t]])
 		var b := _xz(surf.verts[surf.indices[t + 1]])
 		var c := _xz(surf.verts[surf.indices[t + 2]])

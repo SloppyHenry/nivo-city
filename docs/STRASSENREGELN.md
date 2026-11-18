@@ -69,5 +69,6 @@ oder `StreetMeshCheck` (Mesh-Regeln) prüfen, Zeile in dieser Tabelle ergänzen.
 
 - `HIGHWAY` steht im Enum hinten, zählt aber über `StreetRules.is_major()` zu den Hauptstraßen (kein Rückschnitt, keine Zusammenlegung, keine Ampeln oder Zebras an ihren Knoten).
 - Mindestkurvenradius Autobahn 250 m, Rampe 30 m.
-- Anschlussstelle als Trompete: Die Zubringerstraße endet vor der Autobahn, zwei Rampen münden mit einem geraden Einfädelstück (≥ 30 m) unter etwa 35° genau auf einem Stützpunkt der Autobahn.
-- Abziehen von Flächen (`StreetPolygons.subtract`) verwirft Rechenreste unter `CLIP_REST` = 0,01 m².
+- Anschlussstelle als halbes Kleeblatt (deutsches Vorbild): Die Zubringerstraße überquert die Autobahn auf einer Brücke (7 m). In zwei gegenüberliegenden Quadranten zweigen an einem Knoten (150 m vor der Achse) je eine Schleife (innen, Kreisbogen R 50 m) und eine Rampe (außen) ab, getrennt um ≥ 50°. Jeder Arm hat einen geraden Vorlauf (≥ 25 m) am Knoten; die Schleife besteht nur aus Kreisbögen (R ≥ 80 m Zulauf, S-Bogen R 100 m) und fädelt mit 60 m Geraden unter 22° genau auf der Autobahnachse ein. Ein volles Kreuz bekommt Schleifen in allen vier Quadranten.
+- Höhen an Bögen: Beim Abrunden werden die Bogenenden entlang der Nachbarsegmente gehoben (`StreetCurves`), sonst entsteht eine Höhentreppe.
+- Abziehen von Flächen (`StreetPolygons.subtract`) verwirft Rechenreste unter `CLIP_REST` = 0,2 m² (auch in den Kreuzungsflächen).

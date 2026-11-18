@@ -75,8 +75,8 @@ static func make(
 			_add_strip(a_list, e, half, r)
 			_add_strip(c_list, e, half + StreetRules.CURB_WIDTH, r)
 			_add_strip(b_list, e, StreetGraph.band_half(e.cls), r_sw)
-	cl.asphalt = StreetPolygons.union(a_list)
-	cl.hull = StreetPolygons.union(b_list)
+	cl.asphalt = StreetPolygons.drop_rests(StreetPolygons.union(a_list))
+	cl.hull = StreetPolygons.drop_rests(StreetPolygons.union(b_list))
 	var road: Array = cl.asphalt.duplicate()
 	for i: int in cl.edges:
 		if not cl.absorbed.has(i):

@@ -10,7 +10,7 @@ const PLAN := "res://resources/city/street_plan.json"
 func test_load_real_plan() -> void:
 	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
 	assert_true(data != null, "Plan lädt")
-	assert_eq(data.roads.size(), 94, "94 Straßen (mit Wegen, A1, Rampen)")
+	assert_eq(data.roads.size(), 98, "98 Straßen (mit Wegen, A1, Rampen, Kleeblatt)")
 	assert_eq(data.tracks.size(), 5, "5 Gleise")
 	assert_eq(data.plazas.size(), 7, "7 Plätze")
 	assert_eq(data.areas.size(), 7, "7 Gebiete")
@@ -28,9 +28,13 @@ func test_load_real_plan() -> void:
 ## Flacher Plan: jede Höhe ist 0 (aus GroundHeight).
 func test_flat_plan_all_y_zero() -> void:
 	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	const RAISED: Array[String] = ["Südstraße (Brücke)", "Schleife", "Rampe"]
 	for road: StreetPlanData.Poly in data.roads + data.tracks:
 		for p: Vector3 in road.points:
-			assert_eq(p.y, 0.0, "y = 0 auf flachem Boden")
+			if road.name in RAISED:
+				assert_true(p.y >= 0.0 and p.y <= 7.0, "Brücke/Rampe zwischen 0 und 7 m")
+			else:
+				assert_eq(p.y, 0.0, "y = 0 auf flachem Boden")
 
 
 ## Ein Plan mit [x, z, y] behält sein y; fehlendes y kommt vom Boden.
