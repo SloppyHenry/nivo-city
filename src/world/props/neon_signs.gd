@@ -23,6 +23,10 @@ const PIXEL_VERTICAL: float = 0.085
 const PIXEL_SHOP: float = 0.06
 ## Pixelmaßstab der Werbeflächen.
 const PIXEL_BILLBOARD: float = 0.13
+## Sichtweite der Schrift je Schildart (m): fern ist sie kleiner als ein Pixel (E5).
+const RANGE_SHOP: float = 120.0
+const RANGE_VERTICAL: float = 220.0
+const RANGE_BILLBOARD: float = 320.0
 ## Leuchtstärke der Schrift: 3,2 statt Weiß × 2,6; auf 260 m als Lichtpunkt (E3).
 const TEXT_ENERGY: float = 3.2
 ## Leuchtstärke der Neonkontur.
@@ -204,6 +208,7 @@ func _make_label(spec: SignSpec, facing: Vector3) -> Label3D:
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
 	label.basis = sign_basis(facing)
+	label.visibility_range_end = _text_range(spec.kind)
 	label.position = spec.center + facing * (spec.size.z * HALF + TEXT_OFFSET)
 	add_child(label)
 	return label
@@ -228,6 +233,17 @@ static func _pixel_size(kind: SignSpec.Kind) -> float:
 			return PIXEL_SHOP
 		_:
 			return PIXEL_BILLBOARD
+
+
+## Sichtweite der Schrift nach Schildart.
+static func _text_range(kind: SignSpec.Kind) -> float:
+	match kind:
+		SignSpec.Kind.VERTICAL:
+			return RANGE_VERTICAL
+		SignSpec.Kind.SHOP:
+			return RANGE_SHOP
+		_:
+			return RANGE_BILLBOARD
 
 
 ## Leuchtstärke eines flackernden Schilds: fast ruhig, im Endfenster wild.
