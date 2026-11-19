@@ -804,6 +804,78 @@
       "sha256": "9c9a3eebdbc39cacc40a4fb41d7398efa2444249be0dec45e8c26af53be24552",
       "source_package": "neonpixel-hochhaeuser"
     },
+    "industrie/chemiewerk.glb": {
+      "file": "chemiewerk.glb",
+      "group": "industrie",
+      "sha256": "744d9e32b42506f816f1e57d3aea8336bb1faeef752088f94d0fd2588fd486a2",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/containerstapel.glb": {
+      "file": "containerstapel.glb",
+      "group": "industrie",
+      "sha256": "6fb7bd406d35517ec8f0ef0b305eebd20de80bf2c123f2c9376e34480f5e9d35",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/giesserei.glb": {
+      "file": "giesserei.glb",
+      "group": "industrie",
+      "sha256": "f58edbfc87c80636e8b54a80eab7df44b2ef87d023ba7460cc3a75617567df31",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/kuehlturm.glb": {
+      "file": "kuehlturm.glb",
+      "group": "industrie",
+      "sha256": "b515fc02b153fb4f0b032d2dd630384a2d875a3327cbc6e42a5582f71785dbeb",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/ladekai.glb": {
+      "file": "ladekai.glb",
+      "group": "industrie",
+      "sha256": "b29a3a20a054163b5a51329f8bd8d08bf08ee9b6df67a2b67f6e5e30dea5e338",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/lkw_umschlag.glb": {
+      "file": "lkw_umschlag.glb",
+      "group": "industrie",
+      "sha256": "f70eef0e20169486893480e1de2d6601b6024757fa01a101ce1a9bce6ddfee47",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/portalkran.glb": {
+      "file": "portalkran.glb",
+      "group": "industrie",
+      "sha256": "021038a2bd3ae9b40c70018839bf87f6a29128454e5ef32b11bd4231006c747d",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/rohrbruecke.glb": {
+      "file": "rohrbruecke.glb",
+      "group": "industrie",
+      "sha256": "d025bab0c22aa6574a934a8f7052be7321a7122fc11aa17c2dd9b417d2d68550",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/schrottplatz.glb": {
+      "file": "schrottplatz.glb",
+      "group": "industrie",
+      "sha256": "cf71c60e4061e4b2e29bf2a740f8b14f4f16db3eb5970e22e557324483523274",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/tanklager.glb": {
+      "file": "tanklager.glb",
+      "group": "industrie",
+      "sha256": "b9b7169b13eb51e6e75a7b992ce42e504332232d43fec8224a2a540e35798e42",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/walzwerk.glb": {
+      "file": "walzwerk.glb",
+      "group": "industrie",
+      "sha256": "2b3e2b9411c205529d5ddc874edb29337eb73cca83a0c2c5864548f5fea086b0",
+      "source_package": "neonpixel-industrie"
+    },
+    "industrie/werkstor.glb": {
+      "file": "werkstor.glb",
+      "group": "industrie",
+      "sha256": "780453dab3fc3f741dc7a202130bfc3863ef944a59c4917a60c18b0008a46480",
+      "source_package": "neonpixel-industrie"
+    },
     "kulturmeile/cafe.glb": {
       "file": "cafe.glb",
       "group": "kulturmeile",
@@ -929,6 +1001,66 @@
       "group": "plaetze",
       "sha256": "0b5d1d6deb20ea2577e569672042ddfefe030bc990849ebb2aa5f0b892ac16a5",
       "source_package": "neonpixel-plaetze"
+    },
+    "slums/budenzeile.glb": {
+      "file": "budenzeile.glb",
+      "group": "slums",
+      "sha256": "22e9f2d3cdaef9ff85376dc237dc35c6772f923f14d780d9dca57b35154680c2",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/container_2.glb": {
+      "file": "container_2.glb",
+      "group": "slums",
+      "sha256": "bddda7b1c48feab46118c70cc8b97ada5670f24d104f47d075c55d9cff079043",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/container_3.glb": {
+      "file": "container_3.glb",
+      "group": "slums",
+      "sha256": "adbb524d09af7206f7eebefe4ecdeea991b65ebd53ca0c42dd256c528acc218b",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/container_4.glb": {
+      "file": "container_4.glb",
+      "group": "slums",
+      "sha256": "a9978a26476be8dada712f5df431c8f787a1d3ba3bad330f55bd035b7894d329",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/garkueche.glb": {
+      "file": "garkueche.glb",
+      "group": "slums",
+      "sha256": "4f51a4e3b6a9b3f7e24418dbfa8f84ae216166d2eb1f56d7043157abe3b40a86",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/huette_anbau.glb": {
+      "file": "huette_anbau.glb",
+      "group": "slums",
+      "sha256": "8ca6cb71137a32e79b6ac89e0cdbcc347f48112270eda0c7947fbcd06c30c727",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/huette_klein.glb": {
+      "file": "huette_klein.glb",
+      "group": "slums",
+      "sha256": "6d5342b6c1cdf657818a41e3fcf48c1c1cfe2e7beee3d620e83837c46d66d199",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/huette_laden.glb": {
+      "file": "huette_laden.glb",
+      "group": "slums",
+      "sha256": "be1f26d505af13f6e40e331dd4323d5aaf319dff0b9e8dedb788ad80399cd927",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/huette_zwei.glb": {
+      "file": "huette_zwei.glb",
+      "group": "slums",
+      "sha256": "e654b594f098cbe614232e5d834bf423b487844a7cc83aff5599500c1ce70e76",
+      "source_package": "neonpixel-slums"
+    },
+    "slums/marktstand.glb": {
+      "file": "marktstand.glb",
+      "group": "slums",
+      "sha256": "79ff759bbdcc66729ecdd6046820093edec8170c952fb821f11e3c823af0f1cf",
+      "source_package": "neonpixel-slums"
     },
     "stadtbauten/altbau_eck.glb": {
       "file": "altbau_eck.glb",

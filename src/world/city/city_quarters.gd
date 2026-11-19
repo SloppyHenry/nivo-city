@@ -88,7 +88,7 @@ const QUARTERS: Array[Dictionary] = [
 		"center": Vector2(-410, -20),
 		"radius": 90.0,
 		"weights": {"haeuser/stadthaus_wohnen": 0.3, "altstadt/haus_hoch": 0.3},
-		"anchors": ["stadtbauten/lagerhalle", "stadtbauten/halle_kuehl"],
+		"anchors": ["industrie/portalkran", "stadtbauten/lagerhalle", "industrie/containerstapel"],
 		"anchor_chance": 0.95,
 	},
 	{
@@ -123,7 +123,23 @@ const QUARTERS: Array[Dictionary] = [
 			"werkviertel/fabrik_shed",
 			"werkviertel/umspannwerk",
 			"werkviertel/schornstein",
+			"industrie/walzwerk",
 		],
+	},
+	{
+		"name": "Kraftwerk und Hütten",
+		"area": "INDUSTRIE_OST",
+		"center": Vector2(1200, 0),
+		"radius": 900.0,
+		"anchors":
+		[
+			"industrie/kuehlturm",
+			"industrie/walzwerk",
+			"werkviertel/gasometer",
+			"werkviertel/schornstein",
+			"werkviertel/silos",
+		],
+		"anchor_chance": 0.5,
 	},
 ]
 ## Ladenbauten: an Platz- und Inselfronten öfter (Faktor [constant SHOP_BOOST]).

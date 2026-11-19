@@ -43,6 +43,8 @@ class Area:
 	var name: String = ""
 	## Rechteck in der xz-Ebene.
 	var rect: Rect2 = Rect2()
+	## Umriss in der xz-Ebene (Gegenden außerhalb des Quadrats); leer = nur [member rect].
+	var polygon: PackedVector2Array = PackedVector2Array()
 
 
 ## Ein Anschluss nach außen (Gate) oder Wendehammer.
@@ -123,6 +125,8 @@ static func load_file(path: String, ground: GroundHeight) -> StreetPlanData:
 		area.rect = Rect2(
 			float(rc[0]), float(rc[1]), float(rc[2]) - float(rc[0]), float(rc[3]) - float(rc[1])
 		)
+		for q: Array in a.get("polygon", []):
+			area.polygon.append(Vector2(float(q[0]), float(q[1])))
 		data.areas.append(area)
 	for g: Dictionary in raw.get("gates", []):
 		data.gates.append(_point(g, ground))

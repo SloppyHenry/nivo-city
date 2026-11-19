@@ -505,6 +505,26 @@ GATES = [
 ]
 
 
+# Gegenden außerhalb des Quadrats: Gebietsname je Stil (Gebäude: CityModelLists)
+OUTER_AREAS = {
+    "hafen": "VELAHAFEN",
+    "industrie": "INDUSTRIE_OST",
+    "slum": "BLECHVIERTEL",
+    "slum_ufer": "BRUECKENVIERTEL",
+    "wohnblock": "SUEDSTADT",
+}
+
+
+def _outer_area(style, pts):
+    xs = [p[0] for p in pts]
+    zs = [p[1] for p in pts]
+    return {
+        "name": OUTER_AREAS[style],
+        "rect": [min(xs), min(zs), max(xs), max(zs)],
+        "polygon": [[x, z] for x, z in pts],
+    }
+
+
 def write_json() -> None:
     """Schreibt resources/city/street_plan.json; zweimal laufen = kein Diff."""
     plan = {
@@ -538,7 +558,8 @@ def write_json() -> None:
         ],
         "areas": [
             {"name": name, "rect": [x0, z0, x1, z1]} for name, (x0, z0, x1, z1), _, _ in AREAS
-        ],
+        ]
+        + [_outer_area(style, pts) for style, pts in AUSSEN.DISTRICTS],
         "gates": [{"name": name, "point": [round(x, 3), round(z, 3)]} for name, (x, z) in GATES],
         "cul_de_sacs": [{"point": [round(x, 3), round(z, 3)], "radius": 11.0} for x, z in auto_culs()],
         "canal": {"rect": [-H, -H, H, -H + 12.0]},

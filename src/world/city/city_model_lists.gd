@@ -3,6 +3,48 @@ extends RefCounted
 ## Welche GLB-Modelle ("gruppe/modell") in welches Stadtgebiet kommen
 ## ([BlockBuildingPlanner]). Reine Daten; neue Lieferungen hier eintragen.
 
+## Slums (B49-B51): Hütten, Container-Wohnungen, Buden.
+const SLUM_MODELS: Array = [
+	"slums/huette_klein",
+	"slums/huette_anbau",
+	"slums/huette_zwei",
+	"slums/huette_laden",
+	"slums/container_2",
+	"slums/container_3",
+	"slums/container_4",
+	"slums/garkueche",
+	"slums/marktstand",
+	"slums/budenzeile",
+]
+## Plattenbauten (Karte: Südstadt).
+const HOUSING_MODELS: Array = [
+	"hochhaeuser/mt_wohn",
+	"hochhaeuser/wohnturm",
+	"hochhaeuser/mt_loft",
+	"haeuser/stadthaus_wohnen",
+	"stadtbauten/supermarkt",
+]
+## Industrie (Hallen + B52/B53). Großbauten zusätzlich als Anker in [CityQuarters].
+const INDUSTRY_MODELS: Array = [
+	"stadtbauten/lagerhalle",
+	"stadtbauten/halle_kuehl",
+	"stadtbauten/halle_werkstatt",
+	"industrie/lkw_umschlag",
+	"industrie/containerstapel",
+	"industrie/schrottplatz",
+	"industrie/tanklager",
+	"industrie/chemiewerk",
+	"industrie/giesserei",
+]
+const DOCK_MODELS: Array = [
+	"stadtbauten/lagerhalle",
+	"stadtbauten/halle_kuehl",
+	"industrie/containerstapel",
+	"industrie/portalkran",
+	"industrie/lkw_umschlag",
+]
+const SLUM_INNER: Array = ["slums/huette_klein", "slums/container_2", "slums/marktstand"]
+
 ## Modelle je Gebiet, reihum an die Blockkanten; Gebiete ohne Eintrag bleiben leer.
 ## Große Einzelbauten und Eckbauten kommen über [CityQuarters] (Anker, Ecken).
 const AREA_MODELS: Dictionary = {
@@ -52,31 +94,15 @@ const AREA_MODELS: Dictionary = {
 		"altstadt/haus_mansard",
 		"altstadt/haus_durchfahrt",
 	],
-	"INDUSTRIE":
-	[
-		"stadtbauten/lagerhalle",
-		"stadtbauten/halle_kuehl",
-		"stadtbauten/halle_werkstatt",
-		"stadtbauten/parkhaus",
-	],
-	## Karte: Südstadt. Plattenbauten und Wohnhäuser.
-	"WOHNBLOCKS":
-	[
-		"hochhaeuser/mt_wohn",
-		"hochhaeuser/wohnturm",
-		"hochhaeuser/mt_loft",
-		"haeuser/stadthaus_wohnen",
-		"stadtbauten/supermarkt",
-	],
-	## Karte: Blechviertel. Bis B49-B51 geliefert sind: Hinterhof-Bauten.
-	"SLUMS":
-	[
-		"hinterhoefe/hinterhaus",
-		"hinterhoefe/garage_box",
-		"hinterhoefe/werkhof",
-		"haeuser/stadthaus_wohnen",
-		"stadtbauten/tankstelle",
-	],
+	"INDUSTRIE": INDUSTRY_MODELS,
+	"WOHNBLOCKS": HOUSING_MODELS,
+	"SLUMS": SLUM_MODELS,
+	# Gegenden außerhalb des Quadrats (Umriss aus der Weltkarte)
+	"INDUSTRIE_OST": INDUSTRY_MODELS,
+	"VELAHAFEN": DOCK_MODELS,
+	"BLECHVIERTEL": SLUM_MODELS,
+	"BRUECKENVIERTEL": SLUM_MODELS,
+	"SUEDSTADT": HOUSING_MODELS,
 	"BAHNHOFSVIERTEL":
 	[
 		"hochhaeuser/hotel_neon",
@@ -103,8 +129,13 @@ const INNER_MODELS: Dictionary = {
 		"hinterhoefe/garage_box",
 		"hinterhoefe/hof",
 	],
-	"SLUMS": ["hinterhoefe/hof", "hinterhoefe/garage_box", "hinterhoefe/hinterhaus"],
+	"SLUMS": SLUM_INNER,
+	"BLECHVIERTEL": SLUM_INNER,
+	"BRUECKENVIERTEL": SLUM_INNER,
 	"WOHNBLOCKS": ["hinterhoefe/hof", "hinterhoefe/garage_box"],
+	"SUEDSTADT": ["hinterhoefe/hof", "hinterhoefe/garage_box"],
+	"INDUSTRIE_OST": ["hinterhoefe/werkhof", "industrie/containerstapel", "hinterhoefe/garage_box"],
+	"VELAHAFEN": ["industrie/containerstapel", "hinterhoefe/werkhof"],
 	"BAHNHOFSVIERTEL": ["hinterhoefe/hinterhaus", "hinterhoefe/garage_box", "hinterhoefe/hof"],
 	"KULTURMEILE": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
 	"ALTSTADT": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
@@ -153,4 +184,14 @@ const MAX_PER_BLOCK: Dictionary = {
 	"hochhaeuser/mt_loft": 2,
 	"hochhaeuser/mt_nadel": 2,
 	"hochhaeuser/mt_schmal": 3,
+	"industrie/tanklager": 1,
+	"industrie/chemiewerk": 1,
+	"industrie/giesserei": 1,
+	"industrie/schrottplatz": 1,
+	"industrie/portalkran": 1,
+	"industrie/kuehlturm": 1,
+	"industrie/walzwerk": 1,
+	"slums/garkueche": 2,
+	"slums/marktstand": 2,
+	"slums/budenzeile": 1,
 }

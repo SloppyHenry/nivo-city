@@ -79,6 +79,60 @@ def smooth(pts, n=6):
     return out
 
 
+def _mid(pts, near):
+    """Mitte des Abschnitts von [pts], der [near] am nächsten liegt: Einmündung
+    auf geradem Stück statt auf einem Knickpunkt der Glättung."""
+    best = min(zip(pts, pts[1:]), key=lambda pq: math.dist(((pq[0][0] + pq[1][0]) / 2, (pq[0][1] + pq[1][1]) / 2), near))
+    return (round((best[0][0] + best[1][0]) / 2, 3), round((best[0][1] + best[1][1]) / 2, 3))
+
+
+def _foot(parent, near, toward, length=28.0):
+    """Einmündung auf [parent] nahe [near]: (Fußpunkt J, Punkt length m senkrecht
+    davor auf der Seite von [toward]). Arme müssen rechtwinklig ankommen, sonst
+    bricht die Bordsteinrundung der Kreuzung."""
+    j = _mid(parent, near)
+    a, b = min(zip(parent, parent[1:]), key=lambda pq: math.dist(pq[0], j) + math.dist(pq[1], j))
+    d = (b[0] - a[0], b[1] - a[1])
+    ln = math.hypot(*d)
+    _straighten(parent, parent.index(a), j, (d[0] / ln, d[1] / ln))
+    n = (-d[1] / ln, d[0] / ln)
+    if (toward[0] - j[0]) * n[0] + (toward[1] - j[1]) * n[1] < 0:
+        n = (-n[0], -n[1])
+    return j, (round(j[0] + n[0] * length, 3), round(j[1] + n[1] * length, 3))
+
+
+def _straighten(parent, i, j, u, half=30.0):
+    """Macht [parent] um den Fußpunkt j (auf Abschnitt i) auf ±half m gerade:
+    Knickpunkte daneben fallen weg, damit die Kreuzungsrundung auf geradem
+    Stück liegt. Ändert [parent] in place; j bleibt auf der Linie."""
+    before = [p for p in parent[: i + 1] if math.dist(p, j) > half + 8]
+    after = [p for p in parent[i + 1:] if math.dist(p, j) > half + 8]
+    mid = [(round(j[0] - u[0] * half, 3), round(j[1] - u[1] * half, 3)), j,
+           (round(j[0] + u[0] * half, 3), round(j[1] + u[1] * half, 3))]
+    parent[:] = before + mid + after
+
+
+def arm(ctrl, n=4, start=None, end=None):
+    """Gekrümmte Straße durch [ctrl]; start/end = (parent, near): beginnt bzw.
+    endet rechtwinklig auf der Straße [parent]."""
+    pts = list(ctrl)
+    head, tail = [], []
+    if start:
+        j, q = _foot(start[0], start[1], pts[0])
+        head, pts = [j], [q] + pts
+    if end:
+        j, q = _foot(end[0], end[1], pts[-1])
+        tail, pts = [j], pts + [q]
+    return head + smooth(pts, n) + tail
+
+
+def _straight_on(pts, length=30.0):
+    """Punkt length m hinter dem Ende von [pts] in Fortsetzung des letzten Abschnitts."""
+    a, b = pts[-2], pts[-1]
+    ln = math.dist(a, b)
+    return (round(b[0] + (b[0] - a[0]) / ln * length, 3), round(b[1] + (b[1] - a[1]) / ln * length, 3))
+
+
 def _velahafen(r):
     """Flusshafen: Hafenstraße N-S hinter den Becken, Molen als Stichstraßen
     zum Fluss (Becken dazwischen bleiben frei), Nachtmarkt-Gassen am Stadtrand."""
@@ -105,7 +159,8 @@ def _industrie(r):
     Talbahn, Lkw-Höfe als Stichstraßen mit Wendefläche."""
     nord = smooth([(572, -470), (760, -482), (1000, -500), (1200, -503), (1390, -468), (1600, -418),
                    (1712, -320), (1768, -150), (1880, 60)], 4)
-    ind = smooth([(572, 0), (700, -12), (900, -42), (1150, -60), (1400, -38), (1650, 4), (1880, 60)], 4)
+    ind = arm([(572, 0), (700, -12), (900, -42), (1150, -60), (1400, -38), (1650, 4), (1740, 0)],
+              end=(nord, (1800, -60)))
     werk = smooth([(452, 176), (620, 168), (820, 140), (1050, 108), (1250, 82)], 4)
     r("sammel", nord, "Nordtangente")
     r("sammel", ind, "Industriestraße")
@@ -114,10 +169,11 @@ def _industrie(r):
     r("raster", [_at_x(ind, 706), (718, 60), _at_x(werk, 726)], "Schlotweg Süd")
     r("raster", [_at_x(nord, 1000), (986, -260), _at_x(ind, 1010)], "Kesselstraße")
     r("raster", [_at_x(ind, 1010), (1028, 40), _at_x(werk, 1040)], "Kesselstraße Süd")
-    r("sammel", [_at_x(nord, 1380), (1362, -250), _at_x(ind, 1392)], "Kraftwerkstraße")
+    r("sammel", [_mid(nord, (1380, -470)), (1362, -250), _mid(ind, (1392, -38))], "Kraftwerkstraße")
     r("raster", [_at_x(ind, 1250), (1250, 82)], "Gleisstraße")
     r("raster", [_at_x(ind, 850), (856, 40)], "Ladehof Nord")
-    r("raster", [_at_x(nord, 1200), (1205, -380)], "Kraftwerkshof")
+    j = _mid(nord, (1200, -503))
+    r("raster", [j, (j[0] - 2, j[1] + 120)], "Kraftwerkshof")
     r("raster", [_at_x(ind, 1560), (1575, 130), (1640, 210)], "Schrotthof")
     r("raster", [_at_x(nord, 1600), (1560, -330), (1500, -250)], "Kohlenlager")
     # Güterbahnhof: Hauptgleis der Talbahn und drei Abstellgleise nördlich davon
@@ -135,14 +191,16 @@ def _blechviertel(r):
                     (900, 1040), (962, 1182)], 4)
     r("gasse", markt, "Marktgasse")
     r("gasse", smooth([(700, 640), (822, 612), (952, 646), (1080, 700), (1198, 762)], 4), "Kanisterweg")
-    r("gasse", smooth([(780, 760), (682, 802), (562, 850), (498, 902)], 4), "Wellblechgasse")
     r("gasse", smooth([(822, 900), (962, 878), (1088, 930), (1178, 1002)], 4), "Drahtgasse")
-    r("gasse", smooth([(900, 1040), (1012, 1082), (1088, 930)], 4), "Rattenschleife")
+    draht = smooth([(822, 900), (962, 878), (1088, 930), (1178, 1002)], 4)
+    r("gasse", smooth([(900, 1040), (1012, 1082), _mid(draht, (1050, 905))], 4), "Rattenschleife")
     r("gasse", smooth([(660, 520), (764, 420), (902, 332), (1100, 282), (1350, 256), (1600, 300),
                        (1700, 480)], 4), "Schrottweg")
     r("gasse", smooth([(952, 646), (930, 560), (968, 470)], 3), "Ölgasse")
-    r("gasse", smooth([(562, 850), (600, 960), (700, 1050), (760, 1150)], 4), "Kistengasse")
-    r("fuss", [(1198, 762), (1150, 880), (1088, 930)], "")
+    wb = smooth([(780, 760), (682, 802), (600, 805), (581, 827), (562, 850), (543, 873), (498, 902)], 4)
+    r("gasse", wb, "Wellblechgasse")
+    r("gasse", arm([(640, 960), (700, 1050), (760, 1150)], start=(wb, (640, 805))), "Kistengasse")
+    r("fuss", [(1198, 762), (1150, 880), _mid(draht, (1140, 970))], "")
     r("fuss", [(700, 1050), (900, 1040)], "")
     return markt
 
@@ -161,10 +219,11 @@ def _suedstadt(r, sued):
     r("sammel", gart, "Gartenallee Süd")
     r("raster", smooth([_at_z(gart, 600), (180, 594), (112, 620), _at_x(einkauf, 92)], 4), "Hochhausweg")
     r("gasse", smooth([_at_z(gart, 625), (420, 628), (560, 610), (700, 640)], 4), "Brachweg")
-    sring = smooth([_at_x(einkauf, -250), (-340, 930), (-362, 1080), (-262, 1200), (-130, 1182),
-                    _at_z(sued, 1100)], 5)
+    sring = arm([_at_x(einkauf, -250), (-340, 930), (-362, 1080), (-262, 1200), (-130, 1182)],
+                   end=(sued, (-3, 1110)), n=5)
     r("sammel", sring, "Südring")
-    oring = smooth([_at_x(einkauf, 330), (384, 900), (362, 1050), (222, 1130), _at_z(sued, 1120)], 5)
+    oring = arm([_at_x(einkauf, 330), (384, 900), (362, 1050), (222, 1130)],
+                   end=(sued, (-1, 1160)), n=5)
     r("sammel", oring, "Ostring")
     r("raster", [_at_z(sued, 960), (-180, 952), (-250, 948)], "Plattenweg")
     r("raster", [_at_z(sued, 960), (130, 946), (240, 950)], "Wohnhof Ost")
@@ -177,15 +236,16 @@ def _brueckenviertel(r, hafen, einkauf):
     Schmugglergasse als krumme Hauptgasse, Querwege und Stege zu den Hausbooten."""
     ufer = smooth([(-955, 470), (-915, 620), (-872, 760), (-833, 910), (-822, 1060), (-854, 1200),
                    (-895, 1280)], 4)
-    r("gasse", ufer, "Ufergasse")
-    schm = smooth([hafen[-1], (-650, 520), (-690, 640), (-700, 760), (-640, 900), (-620, 1050),
+    schm = [hafen[-1]] + smooth([_straight_on(hafen), (-650, 520), (-690, 640), (-700, 760), (-640, 900), (-620, 1050),
                    (-680, 1200), (-760, 1282)], 4)
+    r("gasse", [einkauf[0]] + arm([_straight_on(einkauf[1::-1], 40), (-540, 840)], 3, end=(schm, (-645, 880))),
+      "Brückengasse")
+    r("gasse", arm([(-740, 600), (-800, 610)], 3, start=(schm, (-675, 590)), end=(ufer, (-905, 640))), "Netzgasse")
+    r("gasse", arm([(-760, 790)], 3, start=(schm, (-700, 740)), end=(ufer, (-850, 800))), "Bootsgasse")
+    r("gasse", arm([(-740, 1002)], 3, start=(schm, (-625, 1030)), end=(ufer, (-825, 1000))), "Pfahlgasse")
+    r("gasse", arm([(-760, 1215)], 3, start=(schm, (-690, 1215)), end=(ufer, (-860, 1215))), "Unter der Brücke")
+    r("gasse", ufer, "Ufergasse")
     r("gasse", schm, "Schmugglergasse")
-    r("gasse", smooth([einkauf[0], (-520, 832), (-640, 900)], 3), "Brückengasse")
-    r("gasse", smooth([(-690, 640), (-800, 600), _at_z(ufer, 620)], 3), "Netzgasse")
-    r("gasse", smooth([(-700, 760), (-790, 802), _at_z(ufer, 762)], 3), "Bootsgasse")
-    r("gasse", smooth([(-620, 1050), (-740, 1002), _at_z(ufer, 1062)], 3), "Pfahlgasse")
-    r("gasse", [(-680, 1200), _at_z(ufer, 1200)], "Unter der Brücke")
     for z in (700, 910, 1130):
         p = _at_z(ufer, z)
         r("fuss", [p, (p[0] - 34, z + 3)], "Steg")

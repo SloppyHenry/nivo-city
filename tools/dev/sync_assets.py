@@ -33,6 +33,8 @@ PACKAGE_GROUPS = {
     "neonpixel-oeffentlich": "oeffentlich",
     "neonpixel-plaetze": "plaetze",
     "neonpixel-werkviertel": "werkviertel",
+    "neonpixel-slums": "slums",
+    "neonpixel-industrie": "industrie",
     "neonpixel-wolkenkratzer": "wolkenkratzer",
     "neonpixel-blumen": "blumen",
     "neonpixel-broadway-inseln": "broadway",

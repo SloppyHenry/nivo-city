@@ -261,12 +261,18 @@ static func _centroid(poly: PackedVector2Array) -> Vector2:
 	return c / float(poly.size())
 
 
-## Name des Gebiets, dessen Rechteck [c] enthält; sonst das nächste Gebiet
-## bis [AREA_REACH] m Abstand, weiter draußen (Autobahn, Land) leer.
+## Name des Gebiets, dessen Umriss [c] enthält (Gegenden außerhalb des Quadrats),
+## sonst dessen Rechteck [c] enthält; sonst das nächste Rechteck bis [AREA_REACH] m
+## Abstand, weiter draußen (Autobahn, Land) leer.
 static func _area_name(plan: StreetPlanData, c: Vector2) -> String:
+	for a: StreetPlanData.Area in plan.areas:
+		if not a.polygon.is_empty() and Geometry2D.is_point_in_polygon(c, a.polygon):
+			return a.name
 	var best := ""
 	var best_d := AREA_REACH
 	for a: StreetPlanData.Area in plan.areas:
+		if not a.polygon.is_empty():
+			continue
 		var d := c.distance_to(c.clamp(a.rect.position, a.rect.end))
 		if d < best_d:
 			best_d = d
