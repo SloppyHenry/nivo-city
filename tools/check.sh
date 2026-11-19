@@ -7,15 +7,34 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 LOG="$(mktemp)"
-trap 'rm -f "$LOG"' EXIT
+# Nur eine Instanz gleichzeitig (mehrere Sessions im selben Ordner).
+LOCK=".godot/check.lock"
+mkdir -p .godot
+if ! mkdir "$LOCK" 2>/dev/null; then
+  if kill -0 "$(cat "$LOCK/pid" 2>/dev/null)" 2>/dev/null; then
+    echo "FEHLER: check.sh läuft schon (PID $(cat "$LOCK/pid")). Bitte warten."
+    exit 2
+  fi
+  rm -rf "$LOCK" && mkdir "$LOCK"  # verwaiste Sperre
+fi
+echo $$ >"$LOCK/pid"
+trap 'rm -f "$LOG"; rm -rf "$LOCK"' EXIT
+# Zeitlimit je Godot-Lauf (Sekunden), danach wird nur dieser Lauf beendet.
+LIMIT="${CHECK_LIMIT:-600}"
+limited() {
+  perl -e 'alarm shift; exec @ARGV or die "exec: $!"' "$LIMIT" "$@"
+  local rc=$?
+  [ $rc -eq 142 ] && echo "FEHLER: Zeitlimit ${LIMIT} s überschritten: $*"
+  return $rc
+}
 
 echo "==> 1/3 Import & Parse"
-"$GODOT" --headless --path . --import >"$LOG" 2>&1
+limited "$GODOT" --headless --path . --import >"$LOG" 2>&1
 if grep -E "SCRIPT ERROR|Parse Error|Compile Error|ERROR:" "$LOG"; then
   echo "FEHLER: Godot meldet Skript-/Importfehler (siehe oben)."
   exit 1
 fi
-"$GODOT" --headless --path . -s res://tools/parse_all.gd >"$LOG" 2>&1
+limited "$GODOT" --headless --path . -s res://tools/parse_all.gd >"$LOG" 2>&1
 PARSE_EXIT=$?
 if [ $PARSE_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error|Compile Error" "$LOG"; then
   grep -E "PARSE-FEHLER|SCRIPT ERROR|Parse Error|Compile Error|at: |Geprüft" "$LOG"
@@ -26,7 +45,7 @@ grep "Geprüft" "$LOG"
 echo "    ok"
 
 echo "==> 2/3 Unit-Tests"
-"$GODOT" --headless --path . -s res://tests/test_runner.gd >"$LOG" 2>&1
+limited "$GODOT" --headless --path . -s res://tests/test_runner.gd >"$LOG" 2>&1
 TEST_EXIT=$?
 grep -E "  OK |  FAIL|        - |Tests:|SCRIPT ERROR|ERROR:" "$LOG"
 if [ $TEST_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error" "$LOG"; then

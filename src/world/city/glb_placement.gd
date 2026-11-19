@@ -57,11 +57,21 @@ static func outside_area(poly: PackedVector2Array, outer: PackedVector2Array) ->
 
 ## true, wenn [poly] eines der Polygone in [others] schneidet.
 static func overlaps(poly: PackedVector2Array, others: Array[PackedVector2Array]) -> bool:
+	var box := _bounds(poly)
 	for o: PackedVector2Array in others:
+		if not box.intersects(_bounds(o)):
+			continue  # Vortest: getrennte Umrissrechtecke schneiden sich nie
 		for part: PackedVector2Array in Geometry2D.intersect_polygons(poly, o):
 			if absf(_area(part)) > 0.25:
 				return true
 	return false
+
+
+static func _bounds(poly: PackedVector2Array) -> Rect2:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for v: Vector2 in poly:
+		r = r.expand(v)
+	return r
 
 
 static func _area(poly: PackedVector2Array) -> float:

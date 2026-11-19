@@ -52,7 +52,7 @@ func test_roof_parts_stay_on_roof() -> void:
 
 
 func test_real_city_uses_new_packages() -> void:
-	var b := CityBuildings.plan_all(CityBuildings.PLAN)
+	var b := TestRealCity.placements()
 	var groups := {}
 	for p: GlbPlacement in b + CityBuildings.plan_kit(b):
 		groups[p.group] = int(groups.get(p.group, 0)) + 1

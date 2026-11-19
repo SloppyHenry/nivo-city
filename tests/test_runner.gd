@@ -10,6 +10,7 @@ const TEST_DIR := "res://tests/unit"
 func _initialize() -> void:
 	var passed: int = 0
 	var failed: int = 0
+	var t_start: int = Time.get_ticks_msec()
 	var files: PackedStringArray = DirAccess.get_files_at(TEST_DIR)
 	files.sort()
 	for file_name: String in files:
@@ -23,7 +24,13 @@ func _initialize() -> void:
 			else:
 				failed += 1
 	print("")
-	print("Tests: %d bestanden, %d fehlgeschlagen" % [passed, failed])
+	_print_slowest()
+	print(
+		(
+			"Tests: %d bestanden, %d fehlgeschlagen (%.1f s)"
+			% [passed, failed, (Time.get_ticks_msec() - t_start) / 1000.0]
+		)
+	)
 	quit(1 if failed > 0 else 0)
 
 
@@ -36,12 +43,26 @@ func _collect_test_names(script: GDScript) -> PackedStringArray:
 	return names
 
 
+## Laufzeit je Test in ms ("datei :: test" -> ms), für die Liste der langsamsten.
+var _times: Dictionary[String, int] = {}
+
+
+func _print_slowest() -> void:
+	var keys: Array[String] = _times.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return _times[a] > _times[b])
+	print("Langsamste Tests:")
+	for k: String in keys.slice(0, 8):
+		print("  %6d ms  %s" % [_times[k], k])
+
+
 func _run_single(suite: RefCounted, file_name: String, test_name: String) -> bool:
+	var t0: int = Time.get_ticks_msec()
 	suite.call("clear_failures")
 	suite.call("before_each")
 	suite.call(test_name)
 	suite.call("after_each")
 	var failures: PackedStringArray = suite.call("get_failures")
+	_times["%s :: %s" % [file_name, test_name]] = Time.get_ticks_msec() - t0
 	if failures.is_empty():
 		print("  OK    %s :: %s" % [file_name, test_name])
 		return true
