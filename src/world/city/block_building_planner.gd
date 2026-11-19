@@ -54,9 +54,9 @@ static func plan(
 		var b := usable[i]
 		var q := CityQuarters.quarter_at(b.area_name, _centroid(b.polygon))
 		_place_anchor(b, q, ctx)
-		_fill_block(b, AREA_MODELS[b.area_name], q, ctx, true)
+		_fill_block(b, IndustryBusinesses.edge(b), q, ctx, true)
 		for ring: BlockFinder.Block in BlockRings.inner(b, INNER_MIN_AREA, INNER_STEP, INNER_RINGS):
-			var inner: Array = INNER_MODELS.get(ring.area_name, AREA_MODELS[ring.area_name])
+			var inner: Array = IndustryBusinesses.inner(ring, b)
 			_fill_block(ring, inner, q, ctx, false)
 	return ctx.out
 

@@ -32,6 +32,10 @@ func build() -> void:
 	placements = plan_all(PLAN)
 	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
 	kit += plan_parks(PLAN, placements)
+	var fence_node := MeshInstance3D.new()
+	fence_node.name = "Industriezaun"
+	fence_node.mesh = IndustryFenceMesh.build(plan_fences(PLAN, placements), GroundHeight.new())
+	add_child(fence_node)
 	var batches := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
@@ -79,8 +83,24 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	):
 		for key: String in keys:
 			rects[key] = BuildingAssets.rect(key)
-	out.append_array(BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	var gates := IndustryFence.plan_gates(_lots(blocks), taken, _gate_rect())
+	for g: GlbPlacement in gates:
+		taken.append(g.footprint)
+	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
 	return out
+
+
+## Betriebsflächen der Industrie ([IndustryBusinesses]).
+static func _lots(blocks: Array[BlockFinder.Block]) -> Array[PackedVector2Array]:
+	var lots: Array[PackedVector2Array] = []
+	for b: BlockFinder.Block in blocks:
+		if IndustryBusinesses.is_industry(b.area_name) and not b.outer and b.island.is_empty():
+			lots.append(b.polygon)
+	return lots
+
+
+static func _gate_rect() -> Rect2:
+	return BuildingAssets.rect(IndustryFence.GATE)
 
 
 ## Platzmöbel (B36) auf den Pflasterflächen, frei von [buildings].
@@ -128,6 +148,20 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	for p: GlbPlacement in buildings:
 		taken.append(p.footprint)
 	return ParkPlanner.plan(parks, paths, rects, taken, SEED)
+
+
+## Zäune um Industriebetriebe, offen an den Werkstoren aus [buildings].
+static func plan_fences(
+	plan_path: String, buildings: Array[GlbPlacement]
+) -> Array[PackedVector2Array]:
+	var ground := GroundHeight.new()
+	var plan := StreetPlanData.load_file(plan_path, ground)
+	var blocks := BlockFinder.find(StreetGraph.build(plan), plan, ground)
+	var gates: Array[GlbPlacement] = []
+	for p: GlbPlacement in buildings:
+		if p.group + "/" + p.model == IndustryFence.GATE:
+			gates.append(p)
+	return IndustryFence.lines(_lots(blocks), gates, _gate_rect())
 
 
 ## Rechteck des Gebiets [area_name] als Polygon (xz).
