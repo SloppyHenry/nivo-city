@@ -1,0 +1,66 @@
+extends "res://tests/test_case.gd"
+## Tests für den Moduswechsel Vogel / Zu Fuß / Auto und die Spielfigur.
+
+const M := PlayerModeSwitch.Mode
+const W := PlayerModeSwitch.Wish
+const DT: float = 0.1
+
+
+## F3 schaltet Vogel ↔ Zu Fuß und holt aus dem Auto in den Vogel.
+func test_walk_toggle() -> void:
+	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.WALK, false), M.FUSS, "Vogel → Fuß")
+	assert_eq(PlayerModeSwitch.next(M.FUSS, W.WALK, false), M.VOGEL, "Fuß → Vogel")
+	assert_eq(PlayerModeSwitch.next(M.AUTO, W.WALK, false), M.VOGEL, "Auto → Vogel")
+
+
+## F2/E steigt nur mit Auto in Reichweite ein; Aussteigen führt zu Fuß.
+func test_car_enter_exit() -> void:
+	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, true), M.AUTO, "einsteigen")
+	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, false), M.FUSS, "kein Auto nah")
+	assert_eq(PlayerModeSwitch.next(M.AUTO, W.CAR, false), M.FUSS, "aussteigen")
+	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.CAR, false), M.AUTO, "Vogel: Bildmitte")
+
+
+## Esc führt aus jedem Modus in den Vogel.
+func test_bird_from_all() -> void:
+	for m: PlayerModeSwitch.Mode in [M.VOGEL, M.FUSS, M.AUTO]:
+		assert_eq(PlayerModeSwitch.next(m, W.BIRD, true), M.VOGEL, "Vogel")
+
+
+## Nächstes Auto in Reichweite.
+func test_nearest() -> void:
+	var pts: Array[Vector2] = [Vector2(20, 0), Vector2(3, 1)]
+	assert_eq(PlayerModeSwitch.nearest(pts, Vector2.ZERO, 6.0), 1, "nah")
+	assert_eq(PlayerModeSwitch.nearest(pts, Vector2(100, 100), 6.0), -1, "keins")
+
+
+## Die Figur läuft vorwärts, rennt schneller und bleibt am Boden.
+func test_avatar_walks_and_runs() -> void:
+	var a := AvatarController.new()
+	var lots: Array[Rect2] = []
+	a.setup(lots)
+	a.place(Vector2.ZERO, 0.0)
+	a.step(1.0, 1.0, 0.0, false)
+	assert_almost_eq(a.position.z, AvatarController.WALK_SPEED, 0.001, "gehen")
+	a.step(1.0, 1.0, 0.0, true)
+	assert_almost_eq(
+		a.position.z, AvatarController.WALK_SPEED + AvatarController.RUN_SPEED, 0.001, "rennen"
+	)
+	assert_eq(a.position.y, 0.0, "am Boden")
+	a.free()
+
+
+## Die Figur kommt nicht in ein Gebäude.
+func test_avatar_blocked_by_lot() -> void:
+	var a := AvatarController.new()
+	var lots: Array[Rect2] = [Rect2(-5, 2, 10, 10)]
+	a.setup(lots)
+	a.place(Vector2.ZERO, 0.0)
+	for _i: int in 20:
+		a.step(DT, 1.0, 0.0, true)
+	assert_true(a.position.z <= 2.0 - AvatarController.RADIUS + 0.001, "vor der Wand")
+	a.place(Vector2(0, 5), 0.0)
+	assert_false(
+		Rect2(-5, 2, 10, 10).has_point(Vector2(a.position.x, a.position.z)), "hinausgeschoben"
+	)
+	a.free()

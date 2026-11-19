@@ -71,7 +71,7 @@ func _spawn() -> void:
 		print("DRIVE FEHLER: keine KI-Autos in der Stadt.")
 		return
 	_plan_route(city, vehicles[0].driver)
-	drive._start(vehicles[0])
+	drive.start(vehicles[0])
 	_car = drive.car
 	print("DRIVE START pos=", _car.physics.position, " y=", _car.position.y)
 

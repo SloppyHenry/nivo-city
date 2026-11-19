@@ -38,10 +38,10 @@ func _process(_delta: float) -> bool:
 
 ## Übernimmt das mittlere Auto, sonst das erste Auto der Stadt.
 func _take(drive: Node) -> void:
-	drive._take_center()
+	drive.take_center()
 	if drive.car == null:
 		var city: Node = current_scene.find_child("City", true, false)
-		drive._start(city.vehicles.vehicles[0])
+		drive.start(city.vehicles.vehicles[0])
 
 
 ## Kleinster Abstand des Spielerautos zu einem Auto oder einer Person in m.

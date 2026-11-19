@@ -8,9 +8,12 @@ extends Node
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 const HINT: String = (
 	"WASD: bewegen · Mausrad: zoomen · Q/E: drehen · "
-	+ "Leertaste: schneller · F1: Einstellungen · ESC: Menü"
+	+ "Leertaste: schneller · F3: zu Fuß · F2/Klick: Auto · F1: Einstellungen · ESC: Menü"
 )
-const DRIVE_HINT: String = "W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · F2/ESC: aussteigen"
+const DRIVE_HINT: String = (
+	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "F2/E: aussteigen · F3/ESC: Vogel"
+)
+const WALK_HINT: String = "W/S: laufen · A/D: drehen · Shift: rennen · F2/E: einsteigen · F3/ESC: Vogel"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
@@ -40,7 +43,7 @@ func _build_life() -> void:
 	life.build(streets.graph, streets.plan, buildings.placements)
 
 
-## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.
+## Spielerauto-Steuerung und Moduswechsel anlegen und den Hinweistext mitführen.
 func _setup_driving() -> void:
 	var view: SubViewport = $PixelViewport/SubViewport
 	var city: CityLife = view.get_node("Scene3D/CityLife") as CityLife
@@ -49,12 +52,24 @@ func _setup_driving() -> void:
 	drive.name = "DriveController"
 	add_child(drive)
 	drive.setup(camera, city, view)
-	drive.driving_changed.connect(_on_driving_changed)
+	var modes := PlayerModeSwitch.new()
+	modes.name = "PlayerModeSwitch"
+	add_child(modes)
+	modes.setup(camera, city, drive)
+	modes.mode_changed.connect(_on_mode_changed)
 
 
-## Hinweistext je nach Fahrmodus.
-func _on_driving_changed(active: bool) -> void:
-	_hint.text = DRIVE_HINT if active else HINT
+## Hinweistext und Mausauswahl je nach Modus (Vogel, zu Fuß, Auto).
+func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
+	var drive: DriveController = $DriveController as DriveController
+	drive.picking = mode == PlayerModeSwitch.Mode.VOGEL
+	match mode:
+		PlayerModeSwitch.Mode.FUSS:
+			_hint.text = WALK_HINT
+		PlayerModeSwitch.Mode.AUTO:
+			_hint.text = DRIVE_HINT
+		_:
+			_hint.text = HINT
 
 
 ## F1 öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

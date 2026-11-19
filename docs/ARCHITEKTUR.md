@@ -40,7 +40,7 @@ res://
 │   │   ├── citizens/      # Citizen, CitizenProfile, CitizenBody, States
 │   │   ├── dogs/          # Dog, DogProfile, Leash
 │   │   └── vehicles/      # (Phase 8) KI-Autos
-│   └── player/            # (Phase 8) fahrbares Auto, Kamera
+│   └── player/            # fahrbares Auto, Spielfigur zu Fuß, Moduswechsel Vogel/Fuß/Auto
 ├── resources/
 │   ├── config/            # city_config_default.tres, traffic_timing.tres …
 │   ├── world/             # world_map.json + heightmap.f32 (Export, unveränderlich)

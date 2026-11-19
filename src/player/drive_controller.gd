@@ -1,7 +1,8 @@
 class_name DriveController
 extends Node
-## Spielerauto-Steuerung der Welt: Ein Klick auf ein KI-Auto (oder F2) übernimmt
-## es, F2 oder Esc gibt es wieder frei und schaltet auf die freie Kamera zurück.
+## Spielerauto-Steuerung der Welt: Ein Klick auf ein KI-Auto übernimmt es.
+## Tasten (F2, E, F3, Esc) wertet [PlayerModeSwitch] aus und ruft [method start],
+## [method take_center] und [method release].
 
 ## Das Fahren hat begonnen oder aufgehört.
 signal driving_changed(active: bool)
@@ -15,6 +16,8 @@ const MAP_HALF: float = 5000.0
 
 ## Das Spielerauto, solange gefahren wird.
 var car: PlayerCar = null
+## Mausklicks wählen ein Auto (nur im Vogel-Modus).
+var picking: bool = true
 var _camera: DebugCamera
 var _city: CityLife
 var _view: SubViewport
@@ -72,17 +75,9 @@ func _ped_centers() -> Array[Vector2]:
 	return out
 
 
-## Klicks, F2 und Esc auswerten.
+## Mausklick im Vogel-Modus wertet ein Auto aus.
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		car != null
-		and (event.is_action_pressed("toggle_drive") or event.is_action_pressed("ui_cancel"))
-	):
-		get_viewport().set_input_as_handled()
-		release()
-		return
-	if car == null and event.is_action_pressed("toggle_drive"):
-		_take_center()
+	if not picking:
 		return
 	var mb := event as InputEventMouseButton
 	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT or car != null:
@@ -100,7 +95,7 @@ func _to_view(window_pos: Vector2) -> Vector2:
 
 
 ## Übernimmt das Auto in der Bildmitte.
-func _take_center() -> void:
+func take_center() -> void:
 	_take_at(Vector2(_view.size) * 0.5)
 
 
@@ -117,11 +112,11 @@ func _take_at(view_pos: Vector2) -> void:
 	var index: int = pick_index(points, view_pos, PICK_RADIUS)
 	if index < 0:
 		return
-	_start(traffic.vehicles[index])
+	start(traffic.vehicles[index])
 
 
 ## Ersetzt das KI-Auto durch das Spielerauto an derselben Stelle.
-func _start(vehicle: Vehicle) -> void:
+func start(vehicle: Vehicle) -> void:
 	var pos: Vector2 = vehicle.driver.position()
 	var h: Vector2 = vehicle.driver.heading()
 	var color: Color = vehicle.color
@@ -137,12 +132,13 @@ func _start(vehicle: Vehicle) -> void:
 	driving_changed.emit(true)
 
 
-## Gibt das Spielerauto frei: freie Kamera zurück, ein KI-Auto kommt nach.
-func release() -> void:
+## Gibt das Spielerauto frei; [param to_camera]: freie Kamera zurück. Ein KI-Auto kommt nach.
+func release(to_camera: bool = true) -> void:
 	_city.vehicles.obstacle = null
 	car.queue_free()
 	car = null
-	_camera.process_mode = Node.PROCESS_MODE_INHERIT
-	_camera.make_current()
+	if to_camera:
+		_camera.process_mode = Node.PROCESS_MODE_INHERIT
+		_camera.make_current()
 	_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 	driving_changed.emit(false)
