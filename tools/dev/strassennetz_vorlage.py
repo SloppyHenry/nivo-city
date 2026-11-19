@@ -287,6 +287,12 @@ road("gasse", bez((308, 236), (350, 246), (395, 222), (H - 2, 238)), "Rostgasse"
 road("gasse", bez((308, 302), (340, 318), (405, 288), (H - 2, 312)), "Kesselgasse")
 road("gasse", bez((308, 382), (350, 372), (398, 398), (H - 2, 386)), "Garküchengasse")
 road("gasse", bez((382, 176), (372, 230), (392, 300), (378, 446)), "Blechgasse")
+# Neontal außerhalb des Quadrats (Velahafen, Industrie Ost, Blechviertel,
+# Südstadt, Brückenviertel): eigenes Modul, siehe strassennetz_aussen.py.
+sys.path.insert(0, __import__("os").path.dirname(__file__))
+import strassennetz_aussen as AUSSEN  # noqa: E402
+
+AUSSEN.add(road, ROADS)
 CUL = []
 PLAZAS = [
     ("Opernplatz", bw_x(-352), -352, "bw"),
@@ -508,6 +514,7 @@ def write_json() -> None:
                 "class": CLS_ENUM[c],
                 "name": name,
                 "points": [jpt(p) for p in pts],
+                **({"style": AUSSEN.style_of(pts)} if AUSSEN.style_of(pts) else {}),
             }
             for c, pts, name in ROADS
             if c != "bahn"
