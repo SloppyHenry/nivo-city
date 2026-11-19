@@ -19,7 +19,7 @@ VALLEY_X0, VALLEY_X1 = 500.0, 1850.0   # ab hier flacher Talboden (Kronau, Hafen
 SPURS = [(5, 0.7, 30), (-95, 0.8, 22), (165, 0.6, 24), (100, 0.5, 18), (-40, 0.35, 16)]
 # Stadt-Steigungsgrenzen (höher als D9, Begründung im Konzept).
 GRADE = {"MAIN": .08, "BOULEVARD": .06, "COLLECTOR": .12, "GRID": .12,
-         "RESIDENTIAL": .15, "LANE": .18, "FOOTPATH": .20, "GRAVEL": .18}
+         "RESIDENTIAL": .15, "LANE": .18, "FOOTPATH": .20, "GRAVEL": .18, "STAIRS": .70}
 
 
 def spur(a):
@@ -184,7 +184,7 @@ def build():
     for name, a, h0, h1 in [("Paifang-Stiege", 135, 540, 636), ("Kronstiege", 55, 430, 636),
                             ("Fußviertel-Treppe", 50, 260, 430), ("Terrassentreppe", -70, 430, 540),
                             ("Campus-Stiege", -140, 540, 636), ("Westtreppe", 210, 430, 540)]:
-        roads.append(road("FOOTPATH", name, stiege(a, h0, h1), stairs=True))
+        roads.append(road("STAIRS", name, stiege(a, h0, h1)))
     roads.append(road("COLLECTOR", "Hafenkai", [pt(1900, z) for z in range(-300, 701, 100)]))
     roads += [road("GRID", "", [pt(x, z0), pt(x, z0 + 500)]) for x, z0 in
               [(1700, -250), (1800, -250)]] + \
@@ -226,7 +226,7 @@ def svg(plan):
     S, W = 0.2, 1000
     P = lambda p: f"{W/2 + p[0]*S:.1f},{W/2 + p[1]*S:.1f}"
     col = {"MAIN": "#ffd23f", "BOULEVARD": "#ff2fd0", "COLLECTOR": "#e0d8ff", "GRID": "#ff8fe6",
-           "RESIDENTIAL": "#9ad0ff", "LANE": "#ffb36b", "FOOTPATH": "#7dff9a"}
+           "RESIDENTIAL": "#9ad0ff", "LANE": "#ffb36b", "FOOTPATH": "#7dff9a", "STAIRS": "#7dff9a"}
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{W}" style="background:#0b0820">']
     for H in range(250, 640, 50):
         o.append(f'<polyline points="{" ".join(P(p) for p in contour(H, step=4))}" fill="none" stroke="#2a2550"/>')
@@ -251,7 +251,7 @@ def svg(plan):
         o.append(f'<polyline points="{" ".join(P(p) for p in t["points"])}" fill="none" '
                  f'stroke="#ff7ad9" stroke-dasharray="6 4" stroke-width="2"/>')
     for rd in plan["roads"]:
-        dash = ' stroke-dasharray="2 3"' if rd.get("stairs") else ""
+        dash = ' stroke-dasharray="2 3"' if rd["class"] == "STAIRS" else ""
         o.append(f'<polyline points="{" ".join(P(p) for p in rd["points"])}" fill="none" '
                  f'stroke="{col.get(rd["class"], "#fff")}" stroke-width="1.6"{dash}/>')
     o.append(f'<text x="{W/2+1985*S}" y="{W-20}" fill="#2b8fd8" font-size="12" transform="rotate(-90 {W/2+1985*S} {W-20})">VELA</text><rect x="{W/2+1960*S}" y="0" width="14" height="{W}" fill="#2b8fd8" opacity=".5"/>')
@@ -267,7 +267,7 @@ if __name__ == "__main__":
         if not rd["name"]:
             continue
         lim, g = GRADE[rd["class"]], max_grade(rd["points"])
-        flag = "" if g <= lim + 1e-3 or rd.get("stairs") else "  ZU STEIL"
+        flag = "" if g <= lim + 1e-3 else "  ZU STEIL"
         cf = f' Einschnitt/Damm bis {rd["max_cut_fill_m"]} m' if "max_cut_fill_m" in rd else ""
         print(f'{rd["class"]:12} {rd["name"]:20} max {g*100:5.1f} % (Grenze {lim*100:.0f} %){flag}{cf}')
     with open(os.path.join(ROOT, "street_plan.json"), "w") as f:

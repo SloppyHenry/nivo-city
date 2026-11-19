@@ -42,6 +42,7 @@ func build() -> void:
 	_add("Mittelstreifen", marks.median, _flat(NeonPalette.GRASS))
 	_add("Pflaster", plazas.paved, tile)
 	_add_paths(plan)
+	_add_stairs(plan)
 	_add_bridges(graph)
 	_add_tracks(plan)
 	_add_ground()
@@ -111,6 +112,15 @@ func _add_paths(plan: StreetPlanData) -> void:
 		var look: Array = looks[cls]
 		_add(look[0], paths[cls]["surface"], _path_material(cls, look[1]))
 		_add(look[0] + "Licht", paths[cls]["glow"], _glow(look[2]))
+
+
+## Treppen mit Neonkanten ([StairsMesher]).
+func _add_stairs(plan: StreetPlanData) -> void:
+	var st := StairsMesher.build(plan)
+	var mat := _flat(NeonPalette.STAIRS)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_add("Treppe", st["surface"], mat)
+	_add("TreppeLicht", st["glow"], _glow(NeonPalette.STAIRS_GLOW))
 
 
 ## Kies- und Erdmuster ([PathTextures]); Parkweg einfarbig.

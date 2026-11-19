@@ -181,6 +181,9 @@ const PATH_FOREST := Color("1e2a22")
 const PATH_GLOW_PARK := Color("22e7ff")
 const PATH_GLOW_GRAVEL := Color("b8a0ff")
 const PATH_GLOW_FOREST := Color("3affb0")
+## Treppen (Kronhöhe): Stein dunkel, Neonkante an jeder Stufe.
+const STAIRS := Color("34303f")
+const STAIRS_GLOW := Color("ff4fd8")
 ## Brücken (E3 S2.9): Beton dunkel, Leuchtleiste auf der Brüstung.
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")

@@ -37,3 +37,19 @@ func test_kronhoehe_plan_loads_with_heights() -> void:
 		for p: Vector3 in r.points:
 			top = maxf(top, p.y)
 	assert_true(top > 600.0, "Höhen aus [x, z, y] übernommen: %.1f" % top)
+
+
+## Kronhöhe: alle Straßen, Wege und Treppen unter den Grenzen des Plans; mit
+## D9 wären die Steigen zu steil (Stadt am Berg braucht die eigenen Grenzen).
+func test_kronhoehe_grades_within_plan_limits() -> void:
+	var plan := StreetPlanData.load_file(KRON, TerrainHeight.for_plan(KRON))
+	var bad := StreetGrades.plan_violations(plan, plan.max_grade)
+	assert_eq(bad.size(), 0, "Verstöße: %s" % str(bad))
+	assert_true(plan.max_grade[StreetGraph.Class.MAIN] > 0.07, "MAIN 8 % aus dem Plan")
+	var d9 := StreetGrades.plan_violations(plan, StreetGrades.MAX_GRADE)
+	assert_true(d9.size() > 0, "mit D9 zu steil")
+
+
+func test_city1_keeps_d9() -> void:
+	var plan := StreetPlanData.load_file(CITY1, GroundHeight.new())
+	assert_eq(plan.max_grade, StreetGrades.MAX_GRADE, "Stadt 1: D9")

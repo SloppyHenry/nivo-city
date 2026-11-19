@@ -18,7 +18,8 @@
    "RESIDENTIAL": 0.15,
    "LANE": 0.18,
    "FOOTPATH": 0.2,
-   "GRAVEL": 0.18
+   "GRAVEL": 0.18,
+   "STAIRS": 0.7
   },
   "terrain": {
    "top": 640.0,
@@ -14166,7 +14167,7 @@
    ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Paifang-Stiege",
    "points": [
     [
@@ -14224,11 +14225,10 @@
      381.0,
      636.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Kronstiege",
    "points": [
     [
@@ -14286,11 +14286,10 @@
      405.4,
      636.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Fußviertel-Treppe",
    "points": [
     [
@@ -14348,11 +14347,10 @@
      933.0,
      430.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Terrassentreppe",
    "points": [
     [
@@ -14410,11 +14408,10 @@
      -1009.3,
      540.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Campus-Stiege",
    "points": [
     [
@@ -14472,11 +14469,10 @@
      -309.3,
      636.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
-   "class": "FOOTPATH",
+   "class": "STAIRS",
    "name": "Westtreppe",
    "points": [
     [
@@ -14534,8 +14530,7 @@
      -444.5,
      540.0
     ]
-   ],
-   "stairs": true
+   ]
   },
   {
    "class": "COLLECTOR",

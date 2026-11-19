@@ -58,6 +58,8 @@ class Point:
 
 ## Halbe Kantenlänge der Stadtkarte in Metern.
 var half_extent: float = 0.0
+## Steigungsgrenze je Klasse: D9 oder `meta.max_grade` des Plans ([StreetGrades]).
+var max_grade: Array[float] = StreetGrades.MAX_GRADE
 ## Straßen (alle Klassen außer Gleise).
 var roads: Array[Poly] = []
 ## Gleise des Bahnhofs.
@@ -87,6 +89,7 @@ const CLASS_NAMES: Dictionary = {
 	"FOREST": StreetGraph.Class.FOREST,
 	"HIGHWAY": StreetGraph.Class.HIGHWAY,
 	"RAMP": StreetGraph.Class.RAMP,
+	"STAIRS": StreetGraph.Class.STAIRS,
 }
 
 
@@ -102,6 +105,7 @@ static func load_file(path: String, ground: GroundHeight) -> StreetPlanData:
 	var data := StreetPlanData.new()
 	var meta: Dictionary = raw.get("meta", {})
 	data.half_extent = float(meta.get("half_extent", 0.0))
+	data.max_grade = StreetGrades.from_meta(meta)
 	for r: Dictionary in raw.get("roads", []):
 		data.roads.append(_poly(r, ground))
 	for r: Dictionary in raw.get("tracks", []):

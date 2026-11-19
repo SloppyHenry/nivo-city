@@ -6,18 +6,28 @@ extends RefCounted
 
 ## Straßenklassen, Index = Enum-Wert.
 enum Class {
-	MAIN, BOULEVARD, COLLECTOR, GRID, RESIDENTIAL, LANE, FOOTPATH, GRAVEL, FOREST, HIGHWAY, RAMP
+	MAIN,
+	BOULEVARD,
+	COLLECTOR,
+	GRID,
+	RESIDENTIAL,
+	LANE,
+	FOOTPATH,
+	GRAVEL,
+	FOREST,
+	HIGHWAY,
+	RAMP,
+	STAIRS
 }
 
 ## Fahrbahnbreite gesamt je Klasse (aus der Tabelle der Vorlage). HIGHWAY:
 ## 2 × 2 Spuren à 3,75 m, 2 m Mittelstreifen, je 3,5 m Standstreifen.
 ## RAMP: Auf-/Abfahrt, 2 Spuren ohne Gehweg.
-const ROAD_WIDTH: Array[float] = [16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0, 3.5, 2.0, 24.0, 8.0]
+const ROAD_WIDTH: Array[float] = [16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0, 3.5, 2.0, 24.0, 8.0, 3.0]
 ## Gehwegbreite je Seite je Klasse.
-const SIDEWALK_WIDTH: Array[float] = [8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-## Maximale Steigung je Klasse (D9): MAIN/BOULEVARD 6 %, COLLECTOR/GRID 8 %,
-## RESIDENTIAL/LANE 10 %, FOOTPATH 12 %, GRAVEL 14 %, FOREST 25 %, HIGHWAY 5 %, RAMP 6 %.
-const MAX_GRADE: Array[float] = [0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14, 0.25, 0.05, 0.06]
+const SIDEWALK_WIDTH: Array[float] = [8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+## Maximale Steigung je Klasse (D9), Tabelle in [StreetGrades].
+const MAX_GRADE: Array[float] = StreetGrades.MAX_GRADE
 
 ## Klassen, die Autos befahren (D8: RESIDENTIAL/LANE erst ab E10).
 const CAR_CLASSES: Array[int] = [
@@ -279,22 +289,7 @@ static func polyline_distance(p: Vector2, pts: Array[Vector3]) -> float:
 	return best
 
 
-## Kanten der Klasse [cls], deren Steigung das Klassenlimit überschreitet.
-func grade_violations(cls: int) -> Array[int]:
-	var limit: float = MAX_GRADE[clampi(cls, 0, MAX_GRADE.size() - 1)]
-	var out: Array[int] = []
-	for i: int in edges_of(cls):
-		if _max_grade(edges[i].points) > limit + 1e-6:
-			out.append(i)
-	return out
-
-
-## Maximale Steigung einer Polylinie: größtes |dy| / horizontale Länge.
-static func _max_grade(pts: Array[Vector3]) -> float:
-	var worst := 0.0
-	for j: int in pts.size() - 1:
-		var dy := absf(pts[j + 1].y - pts[j].y)
-		var run := Vector2(pts[j + 1].x - pts[j].x, pts[j + 1].z - pts[j].z).length()
-		if run > 1e-6:
-			worst = maxf(worst, dy / run)
-	return worst
+## Kanten der Klasse [cls], deren Steigung das Klassenlimit überschreitet
+## ([limits] je Klasse, Standard D9; Kronhöhe nutzt die Grenzen aus dem Plan).
+func grade_violations(cls: int, limits: Array[float] = MAX_GRADE) -> Array[int]:
+	return StreetGrades.violations(self, cls, limits)
