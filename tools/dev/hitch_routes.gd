@@ -87,7 +87,7 @@ static func auto_start_heading() -> float:
 	return atan2(d.x, d.y)
 
 
-## Übernimmt ein KI-Auto als Spielerauto (DriveController._start) und setzt es auf
+## Übernimmt ein KI-Auto als Spielerauto (DriveController.start) und setzt es auf
 ## AUTO_START; liefert das Auto oder null bei Fehler.
 static func auto_spawn(scene: Node) -> Node:
 	var drive: Node = scene.get_node_or_null("DriveController")
@@ -99,7 +99,7 @@ static func auto_spawn(scene: Node) -> Node:
 	if vehicles.is_empty():
 		push_error("Auto-Route: keine KI-Autos in der Stadt.")
 		return null
-	drive.call("_start", vehicles[0])
+	drive.call("start", vehicles[0])
 	var car: Node = drive.get("car")
 	car.call("place", AUTO_START, auto_start_heading())
 	print("AUTO START pos=", car.get("physics").get("position"))
