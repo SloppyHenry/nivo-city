@@ -66,9 +66,18 @@ static func plan(
 static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void:
 	var keys: Array = (q.get("anchors", []) as Array).filter(
 		func(k: String) -> bool:
-			return ctx.rects.has(k) and int(ctx.anchors_used.get(k, 0)) < CityQuarters.ANCHOR_MAX
+			return (
+				ctx.rects.has(k)
+				and (
+					int(ctx.anchors_used.get(k, 0))
+					< int(q.get("anchor_max", CityQuarters.ANCHOR_MAX))
+				)
+			)
 	)
-	if keys.is_empty() or ctx.rng.randf() > CityQuarters.ANCHOR_CHANCE:
+	if (
+		keys.is_empty()
+		or ctx.rng.randf() > float(q.get("anchor_chance", CityQuarters.ANCHOR_CHANCE))
+	):
 		return
 	keys.shuffle()
 	keys.sort_custom(

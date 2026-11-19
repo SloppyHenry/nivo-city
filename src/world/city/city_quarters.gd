@@ -10,16 +10,46 @@ const QUARTERS: Array[Dictionary] = [
 	{
 		"name": "Hochhauskern",
 		"area": "TÜRMEVIERTEL",
-		"center": Vector2(40, -120),
-		"radius": 150.0,
+		"center": Vector2(30, -110),
+		"radius": 200.0,
 		"weights":
 		{
 			"hochhaeuser/artdeco": 4.0,
 			"hochhaeuser/buero_glas": 4.0,
 			"hochhaeuser/versetzt": 3.0,
 			"hochhaeuser/podium": 3.0,
-			"hochhaeuser/schlank": 0.4,
+			"hochhaeuser/schlank": 0.2,
 			"hochhaeuser/wohnturm": 0.5,
+			"hochhaeuser/mt_stufe": 3.0,
+			"hochhaeuser/mt_eck": 3.0,
+			"hochhaeuser/mt_scheibe": 3.0,
+			"hochhaeuser/mt_kasten": 3.0,
+			"hochhaeuser/mt_nadel": 2.0,
+		},
+		"anchors":
+		[
+			"wolkenkratzer/wk_nadel",
+			"wolkenkratzer/wk_glas",
+			"wolkenkratzer/wk_staffel",
+			"wolkenkratzer/wk_zwilling",
+			"wolkenkratzer/wk_schlank",
+			"wolkenkratzer/wk_antenne",
+		],
+		"anchor_chance": 0.95,
+		"anchor_max": 4,
+	},
+	{
+		"name": "Türmerand",
+		"area": "TÜRMEVIERTEL",
+		"center": Vector2(0, -66),
+		"radius": 500.0,
+		"weights":
+		{
+			"hochhaeuser/schlank": 0.3,
+			"hochhaeuser/mt_schmal": 2.0,
+			"hochhaeuser/mt_wohn": 2.0,
+			"hochhaeuser/mt_loft": 2.0,
+			"hochhaeuser/wohnturm": 2.0,
 		},
 	},
 	{
@@ -71,7 +101,13 @@ const QUARTERS: Array[Dictionary] = [
 		"area": "WERKVIERTEL",
 		"center": Vector2(340, -130),
 		"radius": 400.0,
-		"weights": {"stadtbauten/buero_mittel": 0.4, "stadtbauten/lagerhalle": 3.0},
+		"weights":
+		{
+			"stadtbauten/buero_mittel": 0.4,
+			"stadtbauten/lagerhalle": 2.0,
+			"stadtbauten/halle_kuehl": 2.0,
+			"stadtbauten/halle_werkstatt": 2.0,
+		},
 		"anchors":
 		[
 			"werkviertel/gasometer",

@@ -61,6 +61,15 @@ func test_real_city_uses_new_packages() -> void:
 	]:
 		assert_true(int(groups.get(g, 0)) >= 1, "Gruppe %s fehlt: %s" % [g, groups])
 	assert_eq(int(groups.get("oeffentlich", 0)), 6, "alle öffentlichen Gebäude")
+	var sky := int(groups.get("wolkenkratzer", 0))
+	assert_true(sky >= 15 and sky <= 25, "Wolkenkratzer im Kern (B29): %d" % sky)
+
+
+func test_far_meshes_delivered() -> void:
+	# Ohne `_fern` nimmt BuildingAssets einen Quader (12 Dreiecke = 36 Ecken).
+	for key: String in ["wolkenkratzer/wk_nadel", "hochhaeuser/mt_stufe", "stadtbauten/kaufhaus"]:
+		var faces := BuildingAssets.far_mesh(key).get_faces().size()
+		assert_true(faces > 36, "%s hat _fern (B26): %d" % [key, faces])
 
 
 func test_plaza_props_on_paving() -> void:

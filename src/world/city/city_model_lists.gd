@@ -16,6 +16,14 @@ const AREA_MODELS: Dictionary = {
 		"hochhaeuser/versetzt",
 		"hochhaeuser/wohnturm",
 		"stadtbauten/kaufhaus",
+		"hochhaeuser/mt_eck",
+		"hochhaeuser/mt_scheibe",
+		"hochhaeuser/mt_kasten",
+		"hochhaeuser/mt_stufe",
+		"hochhaeuser/mt_wohn",
+		"hochhaeuser/mt_schmal",
+		"hochhaeuser/mt_loft",
+		"hochhaeuser/mt_nadel",
 	],
 	"KULTURMEILE":
 	[
@@ -51,6 +59,9 @@ const AREA_MODELS: Dictionary = {
 		"stadtbauten/parkhaus",
 		"stadtbauten/tankstelle",
 		"stadtbauten/buero_mittel",
+		"stadtbauten/halle_kuehl",
+		"stadtbauten/halle_werkstatt",
+		"stadtbauten/buero_flach",
 	],
 	"BAHNHOFSVIERTEL":
 	[
@@ -65,6 +76,8 @@ const AREA_MODELS: Dictionary = {
 		"bahnhofsviertel/hotel_orbit",
 		"bahnhofsviertel/pfandhaus",
 		"bahnhofsviertel/imbiss_zeile",
+		"hochhaeuser/mt_wohn",
+		"hochhaeuser/mt_loft",
 	],
 }
 ## Blockinneres (Innenringe großer Blöcke, B32); fehlt ein Gebiet: [constant AREA_MODELS].
@@ -121,4 +134,7 @@ const MAX_PER_BLOCK: Dictionary = {
 	"hinterhoefe/werkhof": 1,
 	"hinterhoefe/hof": 1,
 	"hinterhoefe/garage_box": 3,
+	"hochhaeuser/mt_loft": 2,
+	"hochhaeuser/mt_nadel": 2,
+	"hochhaeuser/mt_schmal": 3,
 }
