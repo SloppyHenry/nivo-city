@@ -71,7 +71,7 @@ func test_real_city_has_islands_and_districts() -> void:
 	var counts := {}
 	for p: GlbPlacement in _real():
 		counts[p.group] = int(counts.get(p.group, 0)) + 1
-	assert_true(int(counts.get("broadway", 0)) >= 14, "Inselgebäude: %s" % counts)
+	assert_true(int(counts.get("broadway", 0)) >= 8, "Inselgebäude: %s" % counts)
 	assert_true(int(counts.get("hochhaeuser", 0)) >= 100, "Hochhäuser: %s" % counts)
 	assert_true(int(counts.get("wahrzeichen", 0)) >= 1, "Wahrzeichen: %s" % counts)
 

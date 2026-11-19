@@ -59,7 +59,8 @@ static func _has_major(graph: StreetGraph, n: int) -> bool:
 
 ## Entfernt Nebenstraßen-Sackgassen ohne Wendehammer, die kürzer als
 ## [constant StreetRules.DEAD_END_MAX] sind (z. B. Stummel an Plätzen): die
-## Kreuzung, an der sie abzweigen, wird zum T (wiederholt bis stabil).
+## Kreuzung, an der sie abzweigen, wird zum T (wiederholt bis stabil); eine
+## Kreuzung mit nur drei Armen behält ihren Stummel (sonst entstünde eine L-Ecke).
 static func prune_dead_ends(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var changed := true
 	while changed:
@@ -72,6 +73,9 @@ static func prune_dead_ends(graph: StreetGraph, plan: StreetPlanData) -> void:
 				e.a if graph.degree_of(e.a) == 1 else (e.b if graph.degree_of(e.b) == 1 else -1)
 			)
 			if end < 0 or _is_cul(graph.nodes[end], plan):
+				continue
+			# Nur wenn danach mindestens ein T bleibt: aus + wird T, nie L (P1).
+			if graph.degree_of(e.a + e.b - end) < 4:
 				continue
 			if StreetMesher.path_length(e.points) < StreetRules.DEAD_END_MAX:
 				graph.edges.remove_at(i)

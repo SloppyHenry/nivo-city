@@ -12,7 +12,7 @@ func test_load_real_plan() -> void:
 	assert_true(data != null, "Plan lädt")
 	assert_eq(data.roads.size(), 144, "144 Straßen (mit Wegen, Gassen und Ausfallstraßen)")
 	assert_eq(data.tracks.size(), 12, "12 Gleise (2 Strecken, 4 Hbf, 3 Abstell-, Hafenbahn, 2 Kai)")
-	assert_eq(data.plazas.size(), 7, "7 Plätze")
+	assert_eq(data.plazas.size(), 11, "11 Plätze (4 Sternknoten-Plätze am Broadway, P1)")
 	assert_eq(data.areas.size(), 13, "13 Gebiete (8 im Quadrat, 5 außen)")
 	assert_eq(data.gates.size(), 6, "6 Gates")
 	assert_true(data.cul_de_sacs.size() >= 4, "Mindestens die 4 manuellen Wendehammer")

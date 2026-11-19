@@ -260,6 +260,13 @@ PLAZAS = [
     ("Bahnhofsplatz", P[0], P[1], "rund"),
     ("Rathausplatz", 0, -352, "rund"),
 ]
+# P1: Jeder Sternknoten am Broadway wird ein Platz. Der Broadway (Steigung 1/2,
+# Versatz 11 m) quert je 98 m eine Längsstraße genau zwischen zwei Querstraßen,
+# die ihn 11 m neben einer Rasterkreuzung treffen. Eine Ellipse um diese
+# Längsstraßen-Querung schließt beide Kreuzungen und die Rasterknoten ein; die
+# Gittergassen enden an ihrem Rand (wie Neon- und Lichterplatz).
+for _name, _z in (("Nordsternplatz", -242), ("Glimmerplatz", -66), ("Funkenplatz", 110), ("Fächerplatz", 198)):
+    PLAZAS.append((_name, bw_x(_z), _z, "bw"))
 
 # ---------------------------------------------------------------- Zeichnen
 VB = (-600, -640, 1600, 1240)

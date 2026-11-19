@@ -140,7 +140,7 @@ func test_broadway_triangles_at_plazas() -> void:
 	for pl: StreetPlanData.Plaza in plan.plazas:
 		if pl.kind == "bw":
 			bw.append(pl)
-	assert_eq(bw.size(), 4, "Vier bw-Plätze im Plan")
+	assert_eq(bw.size(), 8, "Acht bw-Plätze im Plan (4 + 4 Sternknoten-Plätze, P1)")
 	for pl: StreetPlanData.Plaza in bw:
 		var center := Vector2(pl.center.x, pl.center.z)
 		var found := 0

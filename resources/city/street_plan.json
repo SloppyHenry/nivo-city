@@ -10147,6 +10147,54 @@
    "rx": 0.0,
    "ry": 0.0,
    "angle_deg": 0.0
+  },
+  {
+   "name": "Nordsternplatz",
+   "center": [
+    132.0,
+    -242
+   ],
+   "kind": "bw",
+   "radius": 0.0,
+   "rx": 44.0,
+   "ry": 19.0,
+   "angle_deg": 116.565
+  },
+  {
+   "name": "Glimmerplatz",
+   "center": [
+    44.0,
+    -66
+   ],
+   "kind": "bw",
+   "radius": 0.0,
+   "rx": 44.0,
+   "ry": 19.0,
+   "angle_deg": 116.565
+  },
+  {
+   "name": "Funkenplatz",
+   "center": [
+    -44.0,
+    110
+   ],
+   "kind": "bw",
+   "radius": 0.0,
+   "rx": 44.0,
+   "ry": 19.0,
+   "angle_deg": 116.565
+  },
+  {
+   "name": "F\u00e4cherplatz",
+   "center": [
+    -88.0,
+    198
+   ],
+   "kind": "bw",
+   "radius": 0.0,
+   "rx": 44.0,
+   "ry": 19.0,
+   "angle_deg": 116.565
   }
  ],
  "areas": [
