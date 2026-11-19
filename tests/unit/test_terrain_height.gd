@@ -1,0 +1,39 @@
+extends "res://tests/test_case.gd"
+## Tests für TerrainHeight (Kronhöhe-Gelände): gleiche Werte wie
+## `tools/dev/kronhoehe_plan.py`, Plan ohne Gelände bleibt flach.
+
+const KRON := "res://data/kronhoehe/street_plan.json"
+const CITY1 := "res://resources/city/street_plan.json"
+
+
+func test_kronhoehe_matches_generator() -> void:
+	var g := TerrainHeight.for_plan(KRON)
+	assert_true(g is TerrainHeight, "Kronhöhe-Plan hat Gelände")
+	var cases := [
+		[0.0, 0.0, 640.0],
+		[800.0, 300.0, 573.352],
+		[-900.0, -400.0, 517.517],
+		[1500.0, 200.0, 263.954],
+		[300.0, -1200.0, 532.62],
+	]
+	for c: Array in cases:
+		var h := g.height_at(c[0], c[1])
+		assert_true(absf(h - float(c[2])) < 0.01, "Höhe %s: %.3f" % [str(c), h])
+
+
+func test_city1_stays_flat() -> void:
+	var g := TerrainHeight.for_plan(CITY1)
+	assert_true(not g is TerrainHeight, "Stadt 1 ohne meta.terrain")
+	assert_eq(g.height_at(123.0, -45.0), 0.0, "flach")
+
+
+## Plan-Punkte liegen auf der Fahrbahnhöhe aus der Datei, nicht unter dem Gelände.
+func test_kronhoehe_plan_loads_with_heights() -> void:
+	var g := TerrainHeight.for_plan(KRON)
+	var plan := StreetPlanData.load_file(KRON, g)
+	assert_true(plan.roads.size() > 20, "Straßen geladen: %d" % plan.roads.size())
+	var top := 0.0
+	for r: StreetPlanData.Poly in plan.roads:
+		for p: Vector3 in r.points:
+			top = maxf(top, p.y)
+	assert_true(top > 600.0, "Höhen aus [x, z, y] übernommen: %.1f" % top)

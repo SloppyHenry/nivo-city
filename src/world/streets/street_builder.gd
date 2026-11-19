@@ -10,8 +10,13 @@ const SEED := 4242
 ## Mattes Schwarz-Grün für den Boden zwischen den Straßen (nur Vorschau).
 const GROUND_SIZE := 2000.0
 
+## Plan-Datei; Stadt 2 (Kronhöhe) nutzt `res://data/kronhoehe/street_plan.json`.
+@export var plan_path: String = PLAN
+
 ## Nach [method build]: Name der Fläche -> Dreieckzahl.
 var tri_counts := {}
+## Gelände des Plans ([TerrainHeight] mit `meta.terrain`, sonst flach).
+var ground: GroundHeight = GroundHeight.new()
 
 
 func _ready() -> void:
@@ -20,7 +25,8 @@ func _ready() -> void:
 
 ## Lädt Plan, baut Graph und Meshes und hängt die MeshInstances an.
 func build() -> void:
-	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	ground = TerrainHeight.for_plan(plan_path)
+	var plan := StreetPlanData.load_file(plan_path, ground)
 	var graph := StreetGraph.build(plan)
 	var meshes := StreetMesher.build(graph, plan)
 	var marks := StreetMarkings.build(graph, plan)
@@ -72,7 +78,7 @@ func _flat(color: Color) -> StandardMaterial3D:
 
 ## Brückenwände, Pfeiler und Brüstungs-Neon ([BridgeMesher]).
 func _add_bridges(graph: StreetGraph) -> void:
-	var b := BridgeMesher.build(graph, GroundHeight.new())
+	var b := BridgeMesher.build(graph, ground)
 	var mat := _flat(NeonPalette.BRIDGE)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_add("Bruecke", b["deck"], mat)

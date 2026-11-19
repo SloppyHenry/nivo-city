@@ -25,6 +25,9 @@
    "valley": 210.0,
    "r_plateau": 380.0,
    "r_valley": 2100.0,
+   "edge": 0.2,
+   "valley_x0": 500.0,
+   "valley_x1": 1850.0,
    "spurs_deg_amp_width": [
     [
      5,
