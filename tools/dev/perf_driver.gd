@@ -20,6 +20,9 @@ var _no_post: bool = false
 var _stage: int = -1
 ## Anzahl der Phasenwechsel während der Messung.
 var _phase_changes: int = 0
+## Summen der gemessenen Render-Zeiten (CPU- und GPU-Seite) über die Messung.
+var _gpu_sum: float = 0.0
+var _rcpu_sum: float = 0.0
 
 ## Argumente für die Messung: „noshadow“ (Mondlicht-Schatten aus), „nopost“
 ## (Glow, SSAO, SSR und volumischer Nebel aus). Beides nur zum Profilieren.
@@ -42,6 +45,8 @@ const OFF_NODES: Dictionary = {
 	"furniture": "StreetFurniture",
 	"signs": "NeonSigns",
 	"buildings": "Buildings",
+	"streets": "Streets",
+	"ground": "Umgebung",
 }
 
 
@@ -100,8 +105,13 @@ func _process(_delta: float) -> bool:
 			cam.set("_idle", -1000.0)
 			if cam.has_method("apply_settings"):
 				cam.call("apply_settings")
+	if _frames == 100:
+		RenderingServer.viewport_set_measure_render_time(_rid(), true)
 	if _frames == 120:
 		_t0 = Time.get_ticks_msec()
+	if _frames > 120:
+		_gpu_sum += RenderingServer.viewport_get_measured_render_time_gpu(_rid())
+		_rcpu_sum += RenderingServer.viewport_get_measured_render_time_cpu(_rid())
 	if _frames == 420:
 		_report(float(Time.get_ticks_msec() - _t0) / 300.0, _sv(current_scene))
 		return true
@@ -126,6 +136,7 @@ func _report(ms: float, sv: SubViewport) -> void:
 	var prims: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	var objects: int = int(Performance.get_monitor(Performance.OBJECT_COUNT))
 	print("SHADOW drawcalls=%d" % shadow)
+	print("RENDER gpu=%.2fms cpu=%.2fms" % [_gpu_sum / 300.0, _rcpu_sum / 300.0])
 	print("SV ", sv)
 	print("PHASEN wechsel=%d wahrend %.2f ms" % [_phase_changes, ms * 300.0])
 	print(
@@ -175,7 +186,7 @@ func _on_phase(_intersection: int) -> void:
 	_phase_changes += 1
 
 
-## Legt die per off:<name> genannten Systeme still; hide:<name> blendet sie aus.
+## off:<name> legt ein System still und blendet es aus; hide:<name> blendet es nur aus.
 func _disable_systems() -> void:
 	for off_name: String in _off:
 		var key: String = (
@@ -193,7 +204,14 @@ func _disable_systems() -> void:
 			node.visible = false
 		else:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
+			if node is Node3D:
+				(node as Node3D).visible = false
 		print("OFF ", off_name)
+
+
+func _rid() -> RID:
+	var sv: SubViewport = _sv(current_scene)
+	return sv.get_viewport_rid() if sv != null else root.get_viewport_rid()
 
 
 func _sv(n: Node) -> SubViewport:
