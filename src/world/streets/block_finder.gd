@@ -57,6 +57,7 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 		block.area_name = _area_name(plan, _centroid(block.polygon))
 		block.base_height = _mean_height(block.polygon, ground)
 		blocks.append(block)
+	blocks = BlockPlazaCut.apply(blocks, plan, graph)
 	BlockIslands.classify(blocks, graph)
 	return blocks
 

@@ -235,3 +235,39 @@ static func _point_in_poly(p: Vector2, poly: PackedVector2Array) -> bool:
 				inside = not inside
 		j = i
 	return inside
+
+
+## Synthetisch: runder Platz (r 20) mitten im 100er-Quadrat -> Block geteilt,
+## Fläche um die Kreisfläche kleiner, kein Blockpunkt im Platz.
+func test_plaza_cut_from_block() -> void:
+	var pair: Array = _square_graph(100.0)
+	var plaza := StreetPlanData.Plaza.new()
+	plaza.kind = "rund"
+	plaza.radius = 20.0
+	pair[1].plazas.append(plaza)
+	var blocks := BlockFinder.find(pair[0], pair[1], GroundHeight.new())
+	var area := 0.0
+	for b: BlockFinder.Block in blocks:
+		if b.outer:
+			continue
+		area += b.area
+		assert_true(b.area > 0.0, "Stück mit positiver Fläche")
+		for p: Vector2 in b.polygon:
+			assert_true(p.length() > 19.5, "Blockpunkt nicht im Platz: %s" % p)
+	var hole := 86.0 * 86.0 - PI * 400.0
+	assert_true(absf(area - hole) < 40.0, "Fläche ohne Platz %.0f, ist %.0f" % [hole, area])
+
+
+## Realer Plan: kein Innen-Block überdeckt einen Platz (S2.3-Restpunkt).
+func test_real_plan_blocks_free_of_plazas() -> void:
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var blocks := BlockFinder.find(StreetGraph.build(plan), plan, GroundHeight.new())
+	for p: StreetPlanData.Plaza in plan.plazas:
+		var outline := StreetPlazas.outline(p)
+		for b: BlockFinder.Block in blocks:
+			if b.outer:
+				continue
+			var a := 0.0
+			for o: PackedVector2Array in Geometry2D.intersect_polygons(b.polygon, outline):
+				a += absf(BlockPlazaCut._area(o))
+			assert_true(a < 1.0, "%s: Block überdeckt %.1f m²" % [p.name, a])
