@@ -31,7 +31,7 @@ const POST_FLAGS: Array[StringName] = [
 	&"fog_enabled",
 ]
 
-## Argument off:<name> -> Knotenname im Baum (Kinder von CityGenerator).
+## Argument off:<name> -> Knotenname im Baum (Kinder von CityLife bzw. Scene3D).
 const OFF_NODES: Dictionary = {
 	"citizens": "Citizens",
 	"vehicles": "Vehicles",
@@ -40,8 +40,8 @@ const OFF_NODES: Dictionary = {
 	"traffic": "TrafficLightController",
 	"signals": "TrafficLights",
 	"furniture": "StreetFurniture",
-	"trees": "Trees",
-	"plants": "Plants",
+	"signs": "NeonSigns",
+	"buildings": "Buildings",
 }
 
 

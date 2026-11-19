@@ -23,8 +23,8 @@ const OFF_NODES: Dictionary = {
 	"traffic": "TrafficLightController",
 	"signals": "TrafficLights",
 	"furniture": "StreetFurniture",
-	"trees": "Trees",
-	"plants": "Plants",
+	"signs": "NeonSigns",
+	"buildings": "Buildings",
 }
 
 ## Nachverarbeitungs-Flags für "nopost" (wie perf_driver.gd).
