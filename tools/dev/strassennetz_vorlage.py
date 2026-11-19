@@ -209,6 +209,48 @@ sys.path.insert(0, __import__("os").path.dirname(__file__))
 import strassennetz_aussen as AUSSEN  # noqa: E402
 
 AUSSEN.add(road, ROADS)
+
+# Ausfallstraßen bis zum Kartenrand (P5): die offenen Enden laufen auf den
+# Straßen der Weltkarte weiter (flach; Höhen der Karte bleiben unbenutzt).
+def _world_road(name):
+    wm = json.load(open(f"{ROOT}/resources/world/world_map.json"))
+    return [(p[0], p[1]) for p in next(r for r in wm["roads"] if r["name"] == name)["points"]]
+
+
+def _thin(pts, step=40.0):
+    """Jeden Punkt im Abstand >= [step] behalten (Kurven bleiben weich)."""
+    out = [pts[0]]
+    for q in pts[1:-1]:
+        if math.dist(out[-1], q) >= step:
+            out.append(q)
+    return out + [pts[-1]]
+
+
+def _until_sharp(pts, max_deg=40.0):
+    """Polylinie bis vor die erste Knickstelle > [max_deg] (Serpentinen am Berg
+    lassen sich flach nicht nachbauen; dort endet die Straße im Nebel)."""
+    for i in range(1, len(pts) - 1):
+        a, b, c = pts[i - 1], pts[i], pts[i + 1]
+        t1 = math.atan2(b[1] - a[1], b[0] - a[0])
+        t2 = math.atan2(c[1] - b[1], c[0] - b[0])
+        if abs((t2 - t1 + math.pi) % (2 * math.pi) - math.pi) > math.radians(max_deg):
+            return pts[:i]
+    return pts
+
+
+def ausfall(cls, start, world, after, name):
+    """Straße ab [start] auf der Weltkarten-Straße [world], ab deren Punkt
+    [after] (Index) bis zum Kartenrand bzw. bis vor die erste Serpentine."""
+    road(cls, _until_sharp([start] + _thin(_world_road(world)[after:])), name)
+
+
+SUED = ROADS.index(next(r for r in ROADS if r[2] == "Südstraße" and r[1][-1] == (0, 1250)))
+ROADS[SUED] = ("sammel", _until_sharp(ROADS[SUED][1][:-1] + _thin(_world_road("Südstraße"))), "Südstraße")
+ausfall("haupt", (231, -560), "Steilwandstraße", 10, "Nordstraße")
+ausfall("sammel", (572, -470), "Passstraße", 0, "Passstraße")
+OST = _world_road("Oststraße")
+ausfall("sammel", (1880, 60), "Oststraße", next(i for i, p in enumerate(OST) if p[0] > 1960), "Oststraße")
+
 CUL = []
 PLAZAS = [
     ("Opernplatz", bw_x(-352), -352, "bw"),
@@ -395,6 +437,9 @@ def _angeschlossen(end, i):
     return False
 
 
+FAR_END = 2400.0  # m vom Mittelpunkt
+
+
 def auto_culs():
     """Alle Straßenenden, die an keiner anderen Straße anschließen (2 m),
     zusätzlich zu den manuellen Wendehämmern."""
@@ -405,6 +450,8 @@ def auto_culs():
         for end in (pts[0], pts[-1]):
             if any(math.hypot(end[0] - x, end[1] - z) < 2.0 for x, z in out):
                 continue
+            if math.hypot(end[0], end[1]) > FAR_END:
+                continue  # Ausfallstraße endet im Nebel, kein Wendeplatz
             if not _angeschlossen(end, i):
                 out.append(tuple(end[:2]))
     return out

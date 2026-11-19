@@ -7,8 +7,6 @@ extends Node3D
 const PLAN := "res://resources/city/street_plan.json"
 ## Seed für den Asphalt-Sprenkel.
 const SEED := 4242
-## Mattes Schwarz-Grün für den Boden zwischen den Straßen (nur Vorschau).
-const GROUND_SIZE := 2000.0
 
 ## Plan-Datei; Stadt 2 (Kronhöhe) nutzt `res://data/kronhoehe/street_plan.json`.
 @export var plan_path: String = PLAN
@@ -142,17 +140,13 @@ func _glow(color: Color) -> StandardMaterial3D:
 	return mat
 
 
-## Dunkler Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt;
-## am Berg (Kronhöhe) ein Geländegitter aus [member ground].
+## Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt: flach die
+## Umgebung bis zum Horizont ([WorldGround]), am Berg (Kronhöhe) ein
+## Geländegitter aus [member ground].
 func _add_ground() -> void:
 	if ground is ConformedHeight:
 		_add("Gelaende", TerrainMesh.build(ground), _flat(NeonPalette.GRASS))
 		return
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(GROUND_SIZE, GROUND_SIZE)
-	var inst := MeshInstance3D.new()
-	inst.name = "Boden"
-	inst.mesh = plane
-	inst.position = Vector3(0.0, -0.05, 0.0)
-	inst.material_override = _flat(NeonPalette.GRASS)
-	add_child(inst)
+	var world := WorldGround.new()
+	world.name = "Umgebung"
+	add_child(world)
