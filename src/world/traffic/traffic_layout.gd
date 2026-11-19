@@ -43,6 +43,10 @@ var ped_road_axes: Array[int] = []
 var ped_intersections: Array[int] = []
 ## Anzahl der Kreuzungen, auf die [member vehicle_intersections] zeigt.
 var intersection_count: int = 0
+## Neue Stadt (E4): Graph-Knoten je Kreuzung (leer im alten Netz).
+var intersection_nodes: Array[int] = []
+## Neue Stadt (E4): ankommende Kante je Fahrzeugampel, indexgleich.
+var vehicle_edges: Array[int] = []
 ## Blockabstand der Karte (für Viertel-Batches der Ampelgehäuse, A1.4).
 var block_spacing: float = QuarterBatchNode.DEFAULT_SPACING
 

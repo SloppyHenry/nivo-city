@@ -46,6 +46,20 @@ func setup(network: RoadNetwork) -> void:
 		)
 
 
+## Neue Stadt (E4): Modelle aus einem fertigen Layout ([GraphTrafficLayout]);
+## Überwege kommen mit dem Gehweg-Graphen (S3.5).
+func setup_layout(p_layout: TrafficLayout) -> void:
+	if timing == null:
+		timing = load(DEFAULT_TIMING) as TrafficTiming
+		if timing == null:
+			timing = TrafficTiming.new()
+	layout = p_layout
+	_models.clear()
+	for i: int in layout.intersection_count:
+		_models.append(TrafficPhaseModel.new(timing, float(i) * WAVE_OFFSET))
+	crosswalks.clear()
+
+
 ## Schaltet im Spiel weiter.
 func _process(delta: float) -> void:
 	tick(delta)

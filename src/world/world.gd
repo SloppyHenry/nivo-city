@@ -23,11 +23,21 @@ func _ready() -> void:
 	_hint.theme = NeonThemeBuilder.build()
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_build_life()
 	_setup_driving()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
 	ambience.start_loop(SoundPaths.AMBIENCE, &"Ambience", SoundPaths.AMBIENCE_DB)
+
+
+## Laternen, Ampeln, Möbel und Schilder auf das fertige Straßennetz stellen.
+func _build_life() -> void:
+	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
+	var streets: StreetBuilder = scene.get_node("Streets") as StreetBuilder
+	var buildings: CityBuildings = scene.get_node("Buildings") as CityBuildings
+	var life: CityLife = scene.get_node("CityLife") as CityLife
+	life.build(streets.graph, streets.plan, buildings.placements)
 
 
 ## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.

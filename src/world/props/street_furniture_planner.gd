@@ -95,7 +95,7 @@ static func _walk_edge(
 	)
 	var offset: float = network.config.sidewalk_width * HALF - CURB_OFFSET
 	var zone: int = _zone_at(network, pa + perp)
-	var table: Dictionary = _zone_props().get(zone, {})
+	var table: Dictionary = zone_props().get(zone, {})
 	var length: float = pa.distance_to(pb)
 	var t: float = EDGE_MARGIN + rng.randf() * PROP_STEP * HALF
 	while t < length - EDGE_MARGIN:
@@ -204,7 +204,7 @@ static func _toward_road_sign(network: RoadNetwork, mid: Vector2, dir: Vector2) 
 
 ## Chance je Möbel je Zone und Schritt (A1.4: je Kante höchstens ein
 ## Möbel je PROP_STEP, sonst explodieren die Instanzen): {Zone: {prop: chance}}.
-static func _zone_props() -> Dictionary:
+static func zone_props() -> Dictionary:
 	return {
 		ZoneMap.Zone.DOWNTOWN:
 		{

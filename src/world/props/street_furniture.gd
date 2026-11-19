@@ -36,12 +36,17 @@ func build(
 	traffic_layout: TrafficLayout,
 	rng: RandomNumberGenerator
 ) -> void:
-	for child: Node in get_children():
-		child.queue_free()
 	var lights: Array[Vector3] = []
 	lights.append_array(traffic_layout.vehicle_positions)
 	lights.append_array(traffic_layout.ped_positions)
 	var specs := StreetFurniturePlanner.plan(network, graph, lamp_layout.positions, lights, rng)
+	build_specs(specs, network.config.block_spacing)
+
+
+## Baut die GLB-Batches aus fertigen Bauplänen (neue Stadt: [GraphFurniturePlanner]).
+func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float) -> void:
+	for child: Node in get_children():
+		child.queue_free()
 	var by_prop: Dictionary = {}
 	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
 		if not by_prop.has(spec.prop):
@@ -55,7 +60,7 @@ func build(
 			transforms,
 			PropInstancer.EMPTY_COLORS,
 			PropInstancer.EMPTY_CUSTOMS,
-			network.config.block_spacing,
+			spacing,
 			QuarterBatchNode.ROLE_MID
 		)
 		var far_ab: float = fern_ab(prop)
@@ -63,7 +68,7 @@ func build(
 			batch.end_override = far_ab
 		batch.disable_shadows()
 		add_child(batch)
-		_add_far(prop, transforms, far_ab, network.config.block_spacing)
+		_add_far(prop, transforms, far_ab, spacing)
 
 
 ## Fern-Stufe (B16): grobes `_fern`-Mesh ab [far_ab] bis Mittel.

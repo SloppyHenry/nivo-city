@@ -85,6 +85,11 @@ func _near_intersection(network: RoadNetwork, along_z: bool, line: float, t: flo
 	return false
 
 
+## Laterne von außen anhängen ([GraphLampLayout], E4).
+func add(point: Vector3, facing: Vector3, kind: Kind) -> void:
+	_append(point, facing, kind)
+
+
 ## Laterne anhängen; die Farbe wechselt abwechselnd warm/kühl.
 func _append(point: Vector3, facing: Vector3, kind: Kind) -> void:
 	var is_warm: bool = positions.size() % 2 == 0

@@ -45,10 +45,15 @@ var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 ## Alte Kinder fliegen raus, danach entstehen Masten, Köpfe, Bodenfleck
 ## und das [LightBudget] als neue Kinder.
 func build(network: RoadNetwork) -> void:
-	_spacing = network.config.block_spacing
+	build_layout(LampLayout.build(network), network.config.block_spacing)
+
+
+## Baut Masten, Köpfe, Bodenfleck und Lichtbudget aus einem fertigen Layout
+## (neue Stadt: [GraphLampLayout]); [spacing] = Kantenlänge der Viertel-Batches.
+func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING) -> void:
+	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
-	var layout: LampLayout = LampLayout.build(network)
 	self.layout = layout
 	add_child(_build_poles(layout))
 	add_child(_build_heads(layout))

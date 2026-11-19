@@ -1,0 +1,49 @@
+class_name CityLife
+extends Node3D
+## Alles, was auf dem neuen Straßennetz steht und lebt (E4): Laternen, Ampeln,
+## Straßenmöbel, Neonschilder; später Verkehr und Bürger:innen. Die Welt ruft
+## [method build] auf, sobald [StreetBuilder] und [CityBuildings] fertig sind.
+
+const SEED := 6161
+## Kantenlänge der Viertel-Batches (m): grob, damit die Draw Calls klein bleiben.
+const BATCH_CELL := 120.0
+
+var lamps: StreetLamps = null
+var controller: TrafficLightController = null
+var traffic_layout: TrafficLayout = null
+
+
+## Baut alle Systeme aus Graph, Plan und Gebäuden.
+func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlacement]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	lamps = StreetLamps.new()
+	lamps.name = "StreetLamps"
+	add_child(lamps)
+	lamps.build_layout(GraphLampLayout.build(graph), BATCH_CELL)
+	_build_traffic_lights(graph, plan)
+	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
+	blocked.append_array(traffic_layout.vehicle_positions)
+	blocked.append_array(traffic_layout.ped_positions)
+	var furniture := StreetFurniture.new()
+	furniture.name = "StreetFurniture"
+	add_child(furniture)
+	furniture.build_specs(GraphFurniturePlanner.plan(graph, blocked, rng), BATCH_CELL)
+	var signs := NeonSigns.new()
+	signs.name = "NeonSigns"
+	add_child(signs)
+	signs.build(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL)
+
+
+## Ampelsteuerung und Ampelmodelle auf den signalisierten Knoten.
+func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
+	traffic_layout = GraphTrafficLayout.build(graph, plan)
+	traffic_layout.block_spacing = BATCH_CELL
+	controller = TrafficLightController.new()
+	controller.name = "TrafficLightController"
+	add_child(controller)
+	controller.setup_layout(traffic_layout)
+	var lights := TrafficLights.new()
+	lights.name = "TrafficLights"
+	add_child(lights)
+	lights.build(controller)

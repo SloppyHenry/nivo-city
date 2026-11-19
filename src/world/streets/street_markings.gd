@@ -46,7 +46,7 @@ class MarkingSet:
 static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
 	var out := MarkingSet.new()
 	var jd := StreetJunction.junction_data(graph)
-	var signalled := _signalled_nodes(graph, plan)
+	var signalled := signalled_nodes(graph, plan)
 	var gone := StreetJunction.absorbed(graph)
 	for i: int in graph.edges.size():
 		if gone.has(i):
@@ -55,8 +55,8 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
 		var len := StreetMesher.path_length(e.points)
 		var s0: float = jd.get(e.a, {}).get("pull", {}).get(i, 0.0)
 		var s1: float = len - jd.get(e.b, {}).get("pull", {}).get(i, 0.0)
-		var at_a := _crossing_ok(jd, signalled, e.a, i, s0, s1)
-		var at_b := _crossing_ok(jd, signalled, e.b, i, s0, s1)
+		var at_a := crossing_ok(jd, signalled, e.a, i, s0, s1)
+		var at_b := crossing_ok(jd, signalled, e.b, i, s0, s1)
 		var ls0 := s0 + (CROSS_ZONE if at_a else 0.0)
 		var ls1 := s1 - (CROSS_ZONE if at_b else 0.0)
 		var es0 := s0 + (STOP_GAP + ZEBRA_LEN if at_a else 0.0)
@@ -73,7 +73,7 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
 ## Zebra + Haltelinie am Ende [n] der Kante [i]: nur an signalisierten Knoten,
 ## wenn das Ribbon lang genug ist und der Abzug nicht gekappt wurde (sonst
 ## läge der Zebrastreifen auf der Fahrbahn des Nachbararms).
-static func _crossing_ok(
+static func crossing_ok(
 	jd: Dictionary, signalled: Dictionary, n: int, i: int, s0: float, s1: float
 ) -> bool:
 	if not signalled.has(n) or s1 - s0 < CROSS_ZONE * 2.0 + 2.0:
@@ -85,7 +85,7 @@ static func _crossing_ok(
 
 ## Knoten mit >= 3 Armen, an denen MAIN/BOULEVARD/COLLECTOR enden, plus Knoten
 ## in Reichweite eines Platzes (Menge: Knoten-Index -> true).
-static func _signalled_nodes(graph: StreetGraph, plan: StreetPlanData) -> Dictionary:
+static func signalled_nodes(graph: StreetGraph, plan: StreetPlanData) -> Dictionary:
 	var out := {}
 	for n: int in graph.nodes.size():
 		if graph.degree_of(n) < 3 or Array(graph.node_classes[n]).has(StreetGraph.Class.HIGHWAY):

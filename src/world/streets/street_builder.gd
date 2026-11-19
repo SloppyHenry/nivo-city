@@ -13,6 +13,9 @@ const SEED := 4242
 
 ## Nach [method build]: Name der Fläche -> Dreieckzahl.
 var tri_counts := {}
+## Nach [method build]: Plan und Straßengraph (E4: Laternen, Ampeln, Verkehr).
+var plan: StreetPlanData = null
+var graph: StreetGraph = null
 ## Gelände des Plans ([TerrainHeight] mit `meta.terrain`, sonst flach).
 var ground: GroundHeight = GroundHeight.new()
 
@@ -24,10 +27,10 @@ func _ready() -> void:
 ## Lädt Plan, baut Graph und Meshes und hängt die MeshInstances an.
 func build() -> void:
 	ground = TerrainHeight.for_plan(plan_path)
-	var plan := StreetPlanData.load_file(plan_path, ground)
+	plan = StreetPlanData.load_file(plan_path, ground)
 	if ground is TerrainHeight:
 		ground = ConformedHeight.create(plan, ground)
-	var graph := StreetGraph.build(plan)
+	graph = StreetGraph.build(plan)
 	var meshes := StreetMesher.build(graph, plan)
 	var marks := StreetMarkings.build(graph, plan)
 	var plazas := StreetPlazas.build(graph, plan)

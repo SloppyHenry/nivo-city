@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/world/streets/street_builder.gd" id="5_streets"]
 [ext_resource type="Script" path="res://src/world/city/city_buildings.gd" id="6_buildings"]
 [ext_resource type="Script" path="res://src/world/assets/plant_motion.gd" id="11_motion"]
+[ext_resource type="Script" path="res://src/world/life/city_life.gd" id="12_life"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -27,6 +28,9 @@ script = ExtResource("5_streets")
 
 [node name="Buildings" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("6_buildings")
+
+[node name="CityLife" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("12_life")
 
 [node name="CityLight" type="DirectionalLight3D" parent="PixelViewport/SubViewport/Scene3D"]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 50, 0)
