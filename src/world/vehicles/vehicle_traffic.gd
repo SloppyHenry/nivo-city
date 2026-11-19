@@ -48,6 +48,36 @@ func spawn(
 		_next_id += 1
 
 
+## Neue Stadt (E4 S3.3): bis zu [count] Autos auf zufälligen Spuren des
+## [LaneNet], je mit Abstand [constant MIN_SPAWN_DISTANCE] zu den anderen.
+func spawn_lanes(
+	count: int, router: LaneRouter, traffic: TrafficLightController, rng: RandomNumberGenerator
+) -> void:
+	for _i: int in count:
+		var driver := LaneDriver.new()
+		var fits := false
+		for _try: int in SPAWN_TRIES:
+			var lane := router.random_lane(rng)
+			var start := rng.randf() * router.net.pieces[lane].length
+			driver.setup_lane(router, traffic, rng, _next_id, lane, start)
+			fits = _fits(driver)
+			if fits:
+				break
+		if fits:
+			add_driver(driver, VehicleParts.random_color(rng))
+
+
+## Hängt ein Auto mit fertigem Fahrer an.
+func add_driver(driver: VehicleDriver, color: Color) -> Vehicle:
+	var vehicle := Vehicle.new()
+	vehicle.name = "Vehicle%d" % _next_id
+	add_child(vehicle)
+	vehicle.setup(driver, color)
+	vehicles.append(vehicle)
+	_next_id += 1
+	return vehicle
+
+
 ## Ist die Position dieses Fahrers weit genug von allen bisherigen Autos entfernt?
 func _fits(driver: VehicleDriver) -> bool:
 	var pos: Vector2 = driver.position()

@@ -126,6 +126,11 @@ func position() -> Vector2:
 	return RoadGraph.bezier(pts[0], pts[1], pts[2], _turn_t())
 
 
+## Höhe der Fahrbahn unter dem Auto (altes Netz: flach).
+func height() -> float:
+	return 0.0
+
+
 ## Blickrichtung, normiert: im Segment der Fahrvektor, im TURN die
 ## Punktdifferenz der Kurve um das aktuelle t herum.
 func heading() -> Vector2:

@@ -11,6 +11,9 @@ const BATCH_CELL := 120.0
 var lamps: StreetLamps = null
 var controller: TrafficLightController = null
 var traffic_layout: TrafficLayout = null
+var lanes: LaneNet = null
+var router: LaneRouter = null
+var vehicles: VehicleTraffic = null
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
@@ -33,6 +36,25 @@ func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlaceme
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL)
+	_build_vehicles(graph, plan, rng)
+
+
+## KI-Autos auf dem Spurnetz (S3.3); Zahl nach Verkehrsdichte.
+func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
+	lanes = LaneNet.build(graph, plan, traffic_layout)
+	router = LaneRouter.create(lanes, rng)
+	vehicles = VehicleTraffic.new()
+	vehicles.name = "Vehicles"
+	add_child(vehicles)
+	var config := load(CityGenerator.DEFAULT_CONFIG) as CityConfig
+	var count := VehicleTraffic.target_count(
+		config.max_vehicles, Settings.data.graphics.traffic_density
+	)
+	vehicles.spawn_lanes(count, router, controller, rng)
+	var lights := VehicleLights.new()
+	lights.name = "VehicleLights"
+	vehicles.add_child(lights)
+	lights.setup(vehicles)
 
 
 ## Ampelsteuerung und Ampelmodelle auf den signalisierten Knoten.

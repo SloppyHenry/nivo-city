@@ -31,6 +31,6 @@ func advance(delta: float, lead_gap: float) -> void:
 ## Überträgt Fahrerposition und Blick auf die Node.
 func apply_pose() -> void:
 	var p: Vector2 = driver.position()
-	position = Vector3(p.x, 0.0, p.y)
+	position = Vector3(p.x, driver.height(), p.y)
 	var h: Vector2 = driver.heading()
 	rotation.y = atan2(h.x, h.y)
