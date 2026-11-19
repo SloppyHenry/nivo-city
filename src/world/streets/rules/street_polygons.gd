@@ -8,9 +8,14 @@ extends RefCounted
 
 ## Fläche des Polygons (immer >= 0).
 static func area(poly: PackedVector2Array) -> float:
+	if poly.is_empty():
+		return 0.0
+	# Relativ zum ersten Punkt: absolute Koordinaten (~1 km) kosten in 32-Bit-Float
+	# bei schmalen Bordsteinen mehrere Prozent Fläche.
+	var o := poly[0]
 	var sum := 0.0
 	for i: int in poly.size():
-		sum += poly[i].cross(poly[(i + 1) % poly.size()])
+		sum += (poly[i] - o).cross(poly[(i + 1) % poly.size()] - o)
 	return absf(sum) * 0.5
 
 

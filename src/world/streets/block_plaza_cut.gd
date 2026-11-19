@@ -16,8 +16,7 @@ static func apply(
 	var cutters: Array[PackedVector2Array] = []
 	for p: StreetPlanData.Plaza in plan.plazas:
 		cutters.append(StreetPlazas.outline(p))
-		if p.kind == "rund":
-			cutters.append_array(_bands_near(p, graph))
+		cutters.append_array(_bands_near(p, graph))
 	var out: Array[BlockFinder.Block] = []
 	for b: BlockFinder.Block in blocks:
 		if b.outer:
@@ -87,7 +86,7 @@ static func _split_cut(
 	return res
 
 
-## Straßenbänder der Kanten an runden Plätzen (Knotenplätze) (Blöcke dürfen dort
+## Straßenbänder der Kanten an Plätzen (Blöcke dürfen dort
 ## nicht über die Fahrbahn reichen, wenn der Platzrand sie freilegt).
 static func _bands_near(p: StreetPlanData.Plaza, graph: StreetGraph) -> Array[PackedVector2Array]:
 	var res: Array[PackedVector2Array] = []
