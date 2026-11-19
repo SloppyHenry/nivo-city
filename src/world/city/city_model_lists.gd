@@ -1,0 +1,124 @@
+class_name CityModelLists
+extends RefCounted
+## Welche GLB-Modelle ("gruppe/modell") in welches Stadtgebiet kommen
+## ([BlockBuildingPlanner]). Reine Daten; neue Lieferungen hier eintragen.
+
+## Modelle je Gebiet, reihum an die Blockkanten; Gebiete ohne Eintrag bleiben leer.
+## Große Einzelbauten und Eckbauten kommen über [CityQuarters] (Anker, Ecken).
+const AREA_MODELS: Dictionary = {
+	"TÜRMEVIERTEL":
+	[
+		"hochhaeuser/artdeco",
+		"hochhaeuser/buero_glas",
+		"hochhaeuser/hotel_neon",
+		"hochhaeuser/podium",
+		"hochhaeuser/schlank",
+		"hochhaeuser/versetzt",
+		"hochhaeuser/wohnturm",
+		"stadtbauten/kaufhaus",
+	],
+	"KULTURMEILE":
+	[
+		"stadtbauten/kino",
+		"stadtbauten/gruenderzeit",
+		"stadtbauten/diner",
+		"stadtbauten/buero_mittel",
+		"kulturmeile/galerie",
+		"kulturmeile/cafe",
+		"kulturmeile/plattenladen",
+		"kulturmeile/jazzclub",
+		"kulturmeile/kunstschule",
+	],
+	"ALTSTADT":
+	[
+		"haeuser/stadthaus_laden",
+		"haeuser/stadthaus_wohnen",
+		"stadtbauten/gruenderzeit",
+		"altstadt/haus_schmal",
+		"altstadt/haus_baecker",
+		"altstadt/haus_bar",
+		"altstadt/haus_buch",
+		"altstadt/haus_erker",
+		"altstadt/haus_fachwerk",
+		"altstadt/haus_hoch",
+		"altstadt/haus_mansard",
+		"altstadt/haus_durchfahrt",
+	],
+	"WERKVIERTEL":
+	[
+		"stadtbauten/lagerhalle",
+		"stadtbauten/supermarkt",
+		"stadtbauten/parkhaus",
+		"stadtbauten/tankstelle",
+		"stadtbauten/buero_mittel",
+	],
+	"BAHNHOFSVIERTEL":
+	[
+		"hochhaeuser/hotel_neon",
+		"stadtbauten/buero_mittel",
+		"stadtbauten/kaufhaus",
+		"stadtbauten/diner",
+		"haeuser/stadthaus_laden",
+		"stadtbauten/parkhaus",
+		"bahnhofsviertel/hotel_komet",
+		"bahnhofsviertel/hotel_luna",
+		"bahnhofsviertel/hotel_orbit",
+		"bahnhofsviertel/pfandhaus",
+		"bahnhofsviertel/imbiss_zeile",
+	],
+}
+## Blockinneres (Innenringe großer Blöcke, B32); fehlt ein Gebiet: [constant AREA_MODELS].
+const INNER_MODELS: Dictionary = {
+	"WERKVIERTEL":
+	[
+		"hinterhoefe/werkhof",
+		"hinterhoefe/hinterhaus",
+		"hinterhoefe/garage_box",
+		"hinterhoefe/hof",
+	],
+	"BAHNHOFSVIERTEL": ["hinterhoefe/hinterhaus", "hinterhoefe/garage_box", "hinterhoefe/hof"],
+	"KULTURMEILE": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
+	"ALTSTADT": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
+}
+## Wahrzeichen und öffentliche Gebäude je Gebiet, je eines (zuerst im größten
+## Block, der passt). Oper und Rathaus stehen im Kulturforum (Großblock an der
+## Kulturmeile, Mitte im Türmeviertel-Rechteck).
+const LANDMARKS: Dictionary = {
+	"KULTURMEILE": ["wahrzeichen/museum", "wahrzeichen/konzerthaus", "wahrzeichen/bibliothek"],
+	"TÜRMEVIERTEL": ["wahrzeichen/oper", "wahrzeichen/rathaus", "oeffentlich/krankenhaus"],
+	"ALTSTADT": ["oeffentlich/kirche", "oeffentlich/schule"],
+	"BAHNHOFSVIERTEL": ["oeffentlich/polizei", "oeffentlich/post"],
+	"WERKVIERTEL": ["oeffentlich/feuerwache"],
+}
+## Wahrzeichen an festen Stellen außerhalb von Blöcken: Mitte (xz), Blickrichtung
+## der Front, Gebiet, Anzahl, Versatz je weiterem Stück. Der Hauptbahnhof steht
+## am Gleisvorfeld südlich des Bahnhofsplatzes (0, 282; Radius 18 m) und schaut
+## auf den Platz; dahinter 8 Bahnsteig-Module à 20 m nach Süden (Gleise in der
+## Vorlage auf `gleise_x_m` des Moduls).
+const FIXED: Dictionary = {
+	"wahrzeichen/hauptbahnhof":
+	[Vector2(0, 330), Vector2(0, -1), "BAHNHOFSVIERTEL", 1, Vector2.ZERO],
+	"wahrzeichen/bahnsteige":
+	[Vector2(0, 366.5), Vector2(0, -1), "BAHNHOFSVIERTEL", 8, Vector2(0, 20)],
+}
+## Höchstens so oft je Block (Einzelbauten, die gereiht seltsam wirken).
+const MAX_PER_BLOCK: Dictionary = {
+	"stadtbauten/diner": 1,
+	"stadtbauten/tankstelle": 1,
+	"stadtbauten/kino": 1,
+	"stadtbauten/supermarkt": 2,
+	"kulturmeile/theater": 1,
+	"kulturmeile/oper_klein": 1,
+	"kulturmeile/rathaus_klein": 1,
+	"altstadt/haus_durchfahrt": 1,
+	"werkviertel/silos": 1,
+	"werkviertel/gasometer": 1,
+	"werkviertel/schornstein": 1,
+	"werkviertel/fabrik_shed": 1,
+	"werkviertel/umspannwerk": 1,
+	"bahnhofsviertel/motel": 1,
+	"bahnhofsviertel/spielhalle": 1,
+	"hinterhoefe/werkhof": 1,
+	"hinterhoefe/hof": 1,
+	"hinterhoefe/garage_box": 3,
+}

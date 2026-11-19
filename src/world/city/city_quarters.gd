@@ -1,0 +1,154 @@
+class_name CityQuarters
+extends RefCounted
+## Quartiere: Profile innerhalb der Stadtgebiete für [BlockBuildingPlanner].
+## Ein Block gehört zum ersten Quartier seines Gebiets, dessen Kreis seine
+## Mitte enthält; sonst gilt das Gebiet ohne Gewichte (alle Modelle 1).
+## Profil: "weights" (Modell -> Gewicht, 0 = nie), "anchors" (große Bauten,
+## je Block höchstens einer, vor dem Reihum-Füllen gesetzt). Reine Daten + Wahl.
+
+const QUARTERS: Array[Dictionary] = [
+	{
+		"name": "Hochhauskern",
+		"area": "TÜRMEVIERTEL",
+		"center": Vector2(40, -120),
+		"radius": 150.0,
+		"weights":
+		{
+			"hochhaeuser/artdeco": 4.0,
+			"hochhaeuser/buero_glas": 4.0,
+			"hochhaeuser/versetzt": 3.0,
+			"hochhaeuser/podium": 3.0,
+			"hochhaeuser/schlank": 0.4,
+			"hochhaeuser/wohnturm": 0.5,
+		},
+	},
+	{
+		"name": "Hotelmeile",
+		"area": "BAHNHOFSVIERTEL",
+		"center": Vector2(0, 282),
+		"radius": 130.0,
+		"weights":
+		{
+			"bahnhofsviertel/hotel_komet": 3.0,
+			"bahnhofsviertel/hotel_luna": 3.0,
+			"bahnhofsviertel/hotel_orbit": 3.0,
+			"bahnhofsviertel/pfandhaus": 2.0,
+			"bahnhofsviertel/imbiss_zeile": 2.0,
+			"stadtbauten/buero_mittel": 0.3,
+		},
+		"anchors": ["bahnhofsviertel/spielhalle", "bahnhofsviertel/motel"],
+	},
+	{
+		"name": "Theaterviertel",
+		"area": "KULTURMEILE",
+		"center": Vector2(-60, -380),
+		"radius": 330.0,
+		"weights":
+		{
+			"kulturmeile/galerie": 3.0,
+			"kulturmeile/cafe": 3.0,
+			"kulturmeile/jazzclub": 2.0,
+			"stadtbauten/buero_mittel": 0.3,
+		},
+		"anchors": ["kulturmeile/theater", "kulturmeile/oper_klein", "kulturmeile/rathaus_klein"],
+	},
+	{
+		"name": "Marktviertel",
+		"area": "ALTSTADT",
+		"center": Vector2(-300, -60),
+		"radius": 100.0,
+		"weights":
+		{
+			"altstadt/haus_baecker": 3.0,
+			"altstadt/haus_bar": 3.0,
+			"altstadt/haus_buch": 3.0,
+			"haeuser/stadthaus_laden": 3.0,
+			"haeuser/stadthaus_wohnen": 0.5,
+		},
+	},
+	{
+		"name": "Schwerindustrie",
+		"area": "WERKVIERTEL",
+		"center": Vector2(340, -130),
+		"radius": 400.0,
+		"weights": {"stadtbauten/buero_mittel": 0.4, "stadtbauten/lagerhalle": 3.0},
+		"anchors":
+		[
+			"werkviertel/gasometer",
+			"werkviertel/silos",
+			"werkviertel/fabrik_shed",
+			"werkviertel/umspannwerk",
+			"werkviertel/schornstein",
+		],
+	},
+]
+## Ladenbauten: an Platz- und Inselfronten öfter (Faktor [constant SHOP_BOOST]).
+const SHOPS: PackedStringArray = [
+	"haeuser/stadthaus_laden",
+	"altstadt/haus_baecker",
+	"altstadt/haus_bar",
+	"altstadt/haus_buch",
+	"kulturmeile/cafe",
+	"kulturmeile/plattenladen",
+	"kulturmeile/galerie",
+	"stadtbauten/diner",
+	"bahnhofsviertel/imbiss_zeile",
+	"bahnhofsviertel/pfandhaus",
+]
+const SHOP_BOOST := 4.0
+## Eckbauten je Gebiet: an der ersten Stelle einer Kante nach einer Blockecke.
+const CORNERS: Dictionary = {
+	"ALTSTADT": ["altstadt/eckhaus_90", "stadtbauten/altbau_eck"],
+	"KULTURMEILE": ["stadtbauten/altbau_eck"],
+}
+## Ankerbau je Block mit dieser Wahrscheinlichkeit; je Modell stadtweit höchstens so oft.
+const ANCHOR_CHANCE := 0.6
+const ANCHOR_MAX := 3
+
+
+static func quarter_at(area: String, p: Vector2) -> Dictionary:
+	for q: Dictionary in QUARTERS:
+		if q["area"] == area and p.distance_to(q["center"]) <= float(q["radius"]):
+			return q
+	return {}
+
+
+## Alle Modelle, die nur über Quartiere/Ecken kommen (für die Rechteck-Liste).
+static func extra_models() -> Array:
+	var out: Array = []
+	for q: Dictionary in QUARTERS:
+		out.append_array(q.get("anchors", []))
+	for list: Array in CORNERS.values():
+		out.append_array(list)
+	return out
+
+
+static func weight(q: Dictionary, key: String, shop_front: bool) -> float:
+	var w := float((q.get("weights", {}) as Dictionary).get(key, 1.0))
+	if shop_front and SHOPS.has(key):
+		w *= SHOP_BOOST
+	return w
+
+
+## [keys] in gewichtet gezogener Reihenfolge (ohne Zurücklegen, Gewicht 0 fällt weg).
+static func weighted_order(keys: Array, weights: Array, rng: RandomNumberGenerator) -> Array:
+	var ks: Array = []
+	var ws: Array = []
+	for i: int in keys.size():
+		if float(weights[i]) > 0.0:
+			ks.append(keys[i])
+			ws.append(float(weights[i]))
+	var out: Array = []
+	while not ks.is_empty():
+		var total := 0.0
+		for w: float in ws:
+			total += w
+		var r := rng.randf() * total
+		var i := 0
+		while i < ws.size() - 1 and r >= float(ws[i]):
+			r -= float(ws[i])
+			i += 1
+		out.append(ks[i])
+		ks.remove_at(i)
+		ws.remove_at(i)
+	return out

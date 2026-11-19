@@ -8,77 +8,11 @@ extends RefCounted
 ## anderes schneidet. Auswahl deterministisch aus [param seed].
 ## Rein: Grundrisse kommen als Daten, keine Nodes.
 
-## Modelle je Gebiet ("gruppe/modell"); Gebiete ohne Eintrag bleiben leer.
-const AREA_MODELS: Dictionary = {
-	"TÜRMEVIERTEL":
-	[
-		"hochhaeuser/artdeco",
-		"hochhaeuser/buero_glas",
-		"hochhaeuser/hotel_neon",
-		"hochhaeuser/podium",
-		"hochhaeuser/schlank",
-		"hochhaeuser/versetzt",
-		"hochhaeuser/wohnturm",
-		"stadtbauten/kaufhaus",
-	],
-	"KULTURMEILE":
-	[
-		"stadtbauten/kino",
-		"stadtbauten/altbau_eck",
-		"stadtbauten/gruenderzeit",
-		"stadtbauten/diner",
-		"stadtbauten/buero_mittel",
-	],
-	"ALTSTADT":
-	[
-		"haeuser/stadthaus_laden",
-		"haeuser/stadthaus_wohnen",
-		"stadtbauten/altbau_eck",
-		"stadtbauten/gruenderzeit",
-	],
-	"WERKVIERTEL":
-	[
-		"stadtbauten/lagerhalle",
-		"stadtbauten/supermarkt",
-		"stadtbauten/parkhaus",
-		"stadtbauten/tankstelle",
-		"stadtbauten/buero_mittel",
-	],
-	"BAHNHOFSVIERTEL":
-	[
-		"hochhaeuser/hotel_neon",
-		"stadtbauten/buero_mittel",
-		"stadtbauten/kaufhaus",
-		"stadtbauten/diner",
-		"haeuser/stadthaus_laden",
-		"stadtbauten/parkhaus",
-	],
-}
-## Wahrzeichen je Gebiet, je eines (lage_gebiet aus den GLBs). Oper und
-## Rathaus stehen im Kulturforum (Großblock an der Kulturmeile, Mitte im
-## Türmeviertel-Rechteck).
-const LANDMARKS: Dictionary = {
-	"KULTURMEILE": ["wahrzeichen/museum", "wahrzeichen/konzerthaus", "wahrzeichen/bibliothek"],
-	"TÜRMEVIERTEL": ["wahrzeichen/oper", "wahrzeichen/rathaus"],
-}
-## Wahrzeichen an festen Stellen außerhalb von Blöcken: Mitte (xz), Blickrichtung
-## der Front, Gebiet, Anzahl, Versatz je weiterem Stück. Der Hauptbahnhof steht
-## am Gleisvorfeld südlich des Bahnhofsplatzes (0, 282; Radius 18 m) und schaut
-## auf den Platz; dahinter 8 Bahnsteig-Module à 20 m nach Süden (Gleise in der
-## Vorlage auf `gleise_x_m` des Moduls).
-const FIXED: Dictionary = {
-	"wahrzeichen/hauptbahnhof":
-	[Vector2(0, 330), Vector2(0, -1), "BAHNHOFSVIERTEL", 1, Vector2.ZERO],
-	"wahrzeichen/bahnsteige":
-	[Vector2(0, 366.5), Vector2(0, -1), "BAHNHOFSVIERTEL", 8, Vector2(0, 20)],
-}
-## Höchstens so oft je Block (Einzelbauten, die gereiht seltsam wirken).
-const MAX_PER_BLOCK: Dictionary = {
-	"stadtbauten/diner": 1,
-	"stadtbauten/tankstelle": 1,
-	"stadtbauten/kino": 1,
-	"stadtbauten/supermarkt": 2,
-}
+const AREA_MODELS: Dictionary = CityModelLists.AREA_MODELS
+const INNER_MODELS: Dictionary = CityModelLists.INNER_MODELS
+const LANDMARKS: Dictionary = CityModelLists.LANDMARKS
+const FIXED: Dictionary = CityModelLists.FIXED
+const MAX_PER_BLOCK: Dictionary = CityModelLists.MAX_PER_BLOCK
 ## Abstand zwischen Nachbargebäuden und Suchschritt entlang der Kante (m).
 const GAP := 1.0
 const STEP := 2.0
@@ -91,27 +25,70 @@ const INNER_STEP := 22.0
 const INNER_RINGS := 3
 
 
+## Arbeitsstand eines Planungslaufs.
+class Ctx:
+	extends RefCounted
+	var rects: Dictionary = {}
+	var taken: Array[PackedVector2Array] = []
+	var avoid: Array[PackedVector2Array] = []
+	var anchors_used: Dictionary = {}
+	var rng := RandomNumberGenerator.new()
+	var out: Array[GlbPlacement] = []
+
+
 ## [rects]: "gruppe/modell" -> Rect2 des Grundrisses in Godot-lokal xz
-## (position = min x/z). [avoid]: Flächen ohne Gebäude (Plätze).
+## (position = min x/z). [avoid]: Flächen ohne Gebäude (Plätze, Inseln).
 static func plan(
 	blocks: Array[BlockFinder.Block], rects: Dictionary, avoid: Array[PackedVector2Array], seed: int
 ) -> Array[GlbPlacement]:
-	var out: Array[GlbPlacement] = []
+	var ctx := Ctx.new()
+	ctx.rects = rects
+	ctx.avoid = avoid
 	var usable := _usable(blocks)
-	_place_fixed(rects, avoid, out)
-	_place_landmarks(usable, rects, avoid, out)
-	var taken: Array[PackedVector2Array] = avoid.duplicate()
-	for p: GlbPlacement in out:
-		taken.append(p.footprint)
+	_place_fixed(rects, avoid, ctx.out)
+	_place_landmarks(usable, rects, avoid, ctx.out)
+	ctx.taken = avoid.duplicate()
+	for p: GlbPlacement in ctx.out:
+		ctx.taken.append(p.footprint)
 	for i: int in usable.size():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed + i * 7919
-		_fill_block(usable[i], rects, taken, rng, out)
-		for ring: BlockFinder.Block in BlockRings.inner(
-			usable[i], INNER_MIN_AREA, INNER_STEP, INNER_RINGS
-		):
-			_fill_block(ring, rects, taken, rng, out)
-	return out
+		ctx.rng.seed = seed + i * 7919
+		var b := usable[i]
+		var q := CityQuarters.quarter_at(b.area_name, _centroid(b.polygon))
+		_place_anchor(b, q, ctx)
+		_fill_block(b, AREA_MODELS[b.area_name], q, ctx, true)
+		for ring: BlockFinder.Block in BlockRings.inner(b, INNER_MIN_AREA, INNER_STEP, INNER_RINGS):
+			var inner: Array = INNER_MODELS.get(ring.area_name, AREA_MODELS[ring.area_name])
+			_fill_block(ring, inner, q, ctx, false)
+	return ctx.out
+
+
+## Ein großer Ankerbau des Quartiers (Gasometer, Theater …) zuerst in den Block.
+static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void:
+	var keys: Array = (q.get("anchors", []) as Array).filter(
+		func(k: String) -> bool:
+			return ctx.rects.has(k) and int(ctx.anchors_used.get(k, 0)) < CityQuarters.ANCHOR_MAX
+	)
+	if keys.is_empty() or ctx.rng.randf() > CityQuarters.ANCHOR_CHANCE:
+		return
+	keys.shuffle()
+	keys.sort_custom(
+		func(a: String, c: String) -> bool:
+			return int(ctx.anchors_used.get(a, 0)) < int(ctx.anchors_used.get(c, 0))
+	)
+	for key: String in keys:
+		var p := _first_fit_on_block(b, key, ctx.rects[key], ctx.taken)
+		if p != null:
+			ctx.out.append(p)
+			ctx.taken.append(p.footprint)
+			ctx.anchors_used[key] = int(ctx.anchors_used.get(key, 0)) + 1
+			return
+
+
+static func _centroid(poly: PackedVector2Array) -> Vector2:
+	var c := Vector2.ZERO
+	for v: Vector2 in poly:
+		c += v / poly.size()
+	return c
 
 
 ## Blöcke mit Gebietsliste, ohne Inseln und Rand; größte zuerst.
@@ -194,20 +171,18 @@ static func _first_fit_on_block(
 
 
 static func _fill_block(
-	b: BlockFinder.Block,
-	rects: Dictionary,
-	taken: Array[PackedVector2Array],
-	rng: RandomNumberGenerator,
-	out: Array[GlbPlacement]
+	b: BlockFinder.Block, candidates: Array, q: Dictionary, ctx: Ctx, street: bool
 ) -> void:
-	var models: Array = AREA_MODELS[b.area_name].filter(
-		func(k: String) -> bool: return rects.has(k)
-	)
+	var models: Array = candidates.filter(func(k: String) -> bool: return ctx.rects.has(k))
 	if models.is_empty():
 		return
+	var corners: Array = (CityQuarters.CORNERS.get(b.area_name, []) as Array).filter(
+		func(k: String) -> bool: return street and ctx.rects.has(k)
+	)
 	var used := {}
 	for i: int in b.polygon.size():
 		var edge := _edge(b.polygon, i)
+		var shop := street and _faces_open(edge, ctx.avoid)
 		var s := 0.0
 		var last := ""
 		while s < edge[2] - MIN_EDGE:
@@ -215,28 +190,42 @@ static func _fill_block(
 				func(k: String) -> bool:
 					return k != last and int(used.get(k, 0)) < int(MAX_PER_BLOCK.get(k, 999))
 			)
-			var p := _try_models(b, pool, rects, edge, s, taken, rng.randi())
+			var w: Array = pool.map(
+				func(k: String) -> float: return CityQuarters.weight(q, k, shop)
+			)
+			var order := CityQuarters.weighted_order(pool, w, ctx.rng)
+			if s == 0.0 and not corners.is_empty():
+				order = corners.filter(func(k: String) -> bool: return k != last) + order
+			var p := _try_models(b, order, ctx.rects, edge, s, ctx.taken)
 			if p == null:
 				s += STEP
 				continue
-			out.append(p)
-			taken.append(p.footprint)
+			ctx.out.append(p)
+			ctx.taken.append(p.footprint)
 			last = p.group + "/" + p.model
 			used[last] = int(used.get(last, 0)) + 1
-			s += (rects[last] as Rect2).size.x + GAP
+			s += (ctx.rects[last] as Rect2).size.x + GAP
+
+
+## Liegt vor der Kante (14 m nach außen) ein Platz oder eine Insel?
+static func _faces_open(edge: Array, avoid: Array[PackedVector2Array]) -> bool:
+	var mid: Vector2 = edge[0] + (edge[1] as Vector2) * (float(edge[2]) * 0.5)
+	var probe: Vector2 = mid - (edge[3] as Vector2) * 14.0
+	for poly: PackedVector2Array in avoid:
+		if Geometry2D.is_point_in_polygon(probe, poly):
+			return true
+	return false
 
 
 static func _try_models(
 	b: BlockFinder.Block,
-	models: Array,
+	order: Array,
 	rects: Dictionary,
 	edge: Array,
 	s: float,
-	taken: Array[PackedVector2Array],
-	pick: int
+	taken: Array[PackedVector2Array]
 ) -> GlbPlacement:
-	for k: int in models.size():
-		var key: String = models[(pick + k) % models.size()]
+	for key: String in order:
 		var p := _try(b, key, rects[key], edge, s, taken)
 		if p != null:
 			return p

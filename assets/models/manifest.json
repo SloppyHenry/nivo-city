@@ -1,5 +1,71 @@
 {
   "files": {
+    "altstadt/eckhaus_63.glb": {
+      "file": "eckhaus_63.glb",
+      "group": "altstadt",
+      "sha256": "5107123ce3e3f34a61b5d7fd8cf18040114ecffacdd5354c71295b9cdaadaa5c",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/eckhaus_90.glb": {
+      "file": "eckhaus_90.glb",
+      "group": "altstadt",
+      "sha256": "686b7369889178d4dde537b50675cc8f2defc3bed87f83bec1b5f28a4bf564b8",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_baecker.glb": {
+      "file": "haus_baecker.glb",
+      "group": "altstadt",
+      "sha256": "b1b29d2f8262acfcd6fca2eacfc41ccf0315e04a14eb5d7c2bbea3e8c3c139e6",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_bar.glb": {
+      "file": "haus_bar.glb",
+      "group": "altstadt",
+      "sha256": "78e8c9882e7b31f5b5c666a847e3e0d7e94f568b19b4e9723dea4113e1e759e2",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_buch.glb": {
+      "file": "haus_buch.glb",
+      "group": "altstadt",
+      "sha256": "337aee9746825ea73459bb2b93405a73efd9a18159c6bd85ded65ae31c0b1458",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_durchfahrt.glb": {
+      "file": "haus_durchfahrt.glb",
+      "group": "altstadt",
+      "sha256": "412c1ab7c7b7d3838aa0cc4d67c85b009f1ac4f6e31a0ee77e3e737df59c1fea",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_erker.glb": {
+      "file": "haus_erker.glb",
+      "group": "altstadt",
+      "sha256": "7056a24c49cc0f6b79fa85319430db26be70eeb27706fd18e37413762fe91db0",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_fachwerk.glb": {
+      "file": "haus_fachwerk.glb",
+      "group": "altstadt",
+      "sha256": "a8e1acc30c06edd3027bc3f27a937f84ed24976087757547aaaa8e55e201027a",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_hoch.glb": {
+      "file": "haus_hoch.glb",
+      "group": "altstadt",
+      "sha256": "d41e2313073d5de31c07ce70eadab282f8df5f5c98e06ce95ab8a2e6844aaa4a",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_mansard.glb": {
+      "file": "haus_mansard.glb",
+      "group": "altstadt",
+      "sha256": "eeec80adc1eae9db39094ad8bf894e9ef853e129984114168b9268effe5ad02a",
+      "source_package": "neonpixel-altstadt"
+    },
+    "altstadt/haus_schmal.glb": {
+      "file": "haus_schmal.glb",
+      "group": "altstadt",
+      "sha256": "ace4ad6955fb2a2b0c9245b01306c1346b037902502fadbe84f0aea4f4c26af7",
+      "source_package": "neonpixel-altstadt"
+    },
     "baeume/ahorn.glb": {
       "file": "ahorn.glb",
       "group": "baeume",
@@ -59,6 +125,60 @@
       "group": "baeume",
       "sha256": "cafcd5ba6bb391ef2daa68265e92f6afbc31afb29b0d4400835fe4b12d697a57",
       "source_package": "neonpixel-baeume"
+    },
+    "bahnhofsviertel/hotel_komet.glb": {
+      "file": "hotel_komet.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "8b3a2434dbee1a82547fee450ffcea2ad8409af45c1c1b07ff3c74b177c258e7",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/hotel_luna.glb": {
+      "file": "hotel_luna.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "a57d1e461498f49bf8b8a539685b7e735c9082c699361f8c92767dbd33bf2132",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/hotel_orbit.glb": {
+      "file": "hotel_orbit.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "667b06f63c6d29d14262350b4df45e9171f169583b47f8cb39dfc5f3fbf32159",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/imbiss_zeile.glb": {
+      "file": "imbiss_zeile.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "47a98411244ea512f91365ef2189d36e1f97d037bceef7d7d9819cc4a69601b4",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/motel.glb": {
+      "file": "motel.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "60f352324abc2c9a9c5cfefc1cb8c1e5f67b8c0848465e991d6d055d6dbf8956",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/pfandhaus.glb": {
+      "file": "pfandhaus.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "675c547b90988b2fddfa9c5a002fdc566661d996099dd19a4b0bc32b1236a5bb",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/spielhalle.glb": {
+      "file": "spielhalle.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "76a03e0702931c63ab4e573308dc0916bbffb7a93eb50004680dac38339cea70",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/taxistand.glb": {
+      "file": "taxistand.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "09eb6c010305fc71676dc020948dc083646024c34f1754ddaf306feddfab1fa6",
+      "source_package": "neonpixel-bahnhofsviertel"
+    },
+    "bahnhofsviertel/ubahn_eingang.glb": {
+      "file": "ubahn_eingang.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "3dafbd78ce613926a246cfd9ee59e4208b3950dcbffd766ddde6a6516ef94598",
+      "source_package": "neonpixel-bahnhofsviertel"
     },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
@@ -420,6 +540,90 @@
       "sha256": "e0a0eab2ec9a829619ae5c1e2bedcd1af45fd9b503508053b195f74fd0007c25",
       "source_package": "neonpixel-buesche"
     },
+    "dachbausatz/antennenwald.glb": {
+      "file": "antennenwald.glb",
+      "group": "dachbausatz",
+      "sha256": "b471b39ff477cb02a8ebb1c9b41e3bdc4bf40f6110eec17f2dbc6d353e64ffdd",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/balkonreihe.glb": {
+      "file": "balkonreihe.glb",
+      "group": "dachbausatz",
+      "sha256": "ffce0cf1811e6083707cb3359d2abae8df31fc6b9baa2da4ec9c715319ebbcaa",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/dachgarten.glb": {
+      "file": "dachgarten.glb",
+      "group": "dachbausatz",
+      "sha256": "f41a4313d3f9fc810de643b09ac75402a71e5d0058c10933dcd4264d8c2ad815",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/dachwerbetafel_l.glb": {
+      "file": "dachwerbetafel_l.glb",
+      "group": "dachbausatz",
+      "sha256": "d5f6830d32f5206de730fbc0db3447f2fb5ee61063f6ccf488e95b4bd26cf8d0",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/dachwerbetafel_m.glb": {
+      "file": "dachwerbetafel_m.glb",
+      "group": "dachbausatz",
+      "sha256": "f7c7b8e3b2ba06c93e3b3f0062cac59e7f82d4521b431cfd0051b2ea13a1a07f",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/dachwerbetafel_s.glb": {
+      "file": "dachwerbetafel_s.glb",
+      "group": "dachbausatz",
+      "sha256": "bbc9cb0973da740a49bdd4096d7cb1d76eba9708105ad09d3f696bebe347f186",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/feuertreppe_leicht.glb": {
+      "file": "feuertreppe_leicht.glb",
+      "group": "dachbausatz",
+      "sha256": "d592d22cf7532da329fc2daa3d2e4481f44f93f1a60b18636c0df840985dee32",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/klimareihe.glb": {
+      "file": "klimareihe.glb",
+      "group": "dachbausatz",
+      "sha256": "bd3a3d71293158fc2015f16a32e56d0466d21169b37ead4bdaf3bf43bf7aa79d",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/landeplatz.glb": {
+      "file": "landeplatz.glb",
+      "group": "dachbausatz",
+      "sha256": "e56b9ba0322a9c5e3bdc250035075479659b8e29d9ba24e2b25c995b2262d135",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/lueftungsblock.glb": {
+      "file": "lueftungsblock.glb",
+      "group": "dachbausatz",
+      "sha256": "66c6e27907ce91667bcb4963276a29caa5ed6682393e39eb32ec89e43f30b6e0",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/neonfahne_bar.glb": {
+      "file": "neonfahne_bar.glb",
+      "group": "dachbausatz",
+      "sha256": "3e12d20e1e31188054f2b4dd516711afd518bd5cf54e97f1f7e7c5e68becd4de",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/neonfahne_hotel.glb": {
+      "file": "neonfahne_hotel.glb",
+      "group": "dachbausatz",
+      "sha256": "1fd6a1eed8c0d8f08a027e62128375fa847845c6645d7282e1594f6108914df3",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/neonfahne_nudeln.glb": {
+      "file": "neonfahne_nudeln.glb",
+      "group": "dachbausatz",
+      "sha256": "e651048a034ee94fcf4f42be773310613a6b44e258f676daaf960064d1ae8406",
+      "source_package": "neonpixel-dachbausatz"
+    },
+    "dachbausatz/wassertank.glb": {
+      "file": "wassertank.glb",
+      "group": "dachbausatz",
+      "sha256": "462554e056c7c0ef3b2833c547bcc7147fe50534b5a24865f317b54b91db093e",
+      "source_package": "neonpixel-dachbausatz"
+    },
     "gras/grasbuechel_kurz.glb": {
       "file": "grasbuechel_kurz.glb",
       "group": "gras",
@@ -486,6 +690,30 @@
       "sha256": "cede2abcde7daa1235a73fabfff7cef6523f5845b273e35921dbb71e00a15d7c",
       "source_package": "neonpixel-haeuser"
     },
+    "hinterhoefe/garage_box.glb": {
+      "file": "garage_box.glb",
+      "group": "hinterhoefe",
+      "sha256": "a014665bfb05f6f4040aa60c9739f6c05dcae973765cd8cb85eef71aa0a4a1b1",
+      "source_package": "neonpixel-hinterhoefe"
+    },
+    "hinterhoefe/hinterhaus.glb": {
+      "file": "hinterhaus.glb",
+      "group": "hinterhoefe",
+      "sha256": "dd55461987f5646011054a469d2ecc5306ba9bb0678a24e2a9608af7b051d4eb",
+      "source_package": "neonpixel-hinterhoefe"
+    },
+    "hinterhoefe/hof.glb": {
+      "file": "hof.glb",
+      "group": "hinterhoefe",
+      "sha256": "d1dd78b79126adefdb7bd8793c4903628a3f26e25109b0cde0a19cdae4eb1462",
+      "source_package": "neonpixel-hinterhoefe"
+    },
+    "hinterhoefe/werkhof.glb": {
+      "file": "werkhof.glb",
+      "group": "hinterhoefe",
+      "sha256": "70fe59e47c79f43d6b51800e8d3ff636cd7d5c8aa016416eafec04c7e95e80b9",
+      "source_package": "neonpixel-hinterhoefe"
+    },
     "hochhaeuser/artdeco.glb": {
       "file": "artdeco.glb",
       "group": "hochhaeuser",
@@ -527,6 +755,132 @@
       "group": "hochhaeuser",
       "sha256": "10719590e2635eeefe2247b57a565159a35d69a07347b9052491e1f46ba4657b",
       "source_package": "neonpixel-hochhaeuser"
+    },
+    "kulturmeile/cafe.glb": {
+      "file": "cafe.glb",
+      "group": "kulturmeile",
+      "sha256": "350c98a4a1c64abae7f64727915e556564c12f157204d607aa066d53fa3c2f4f",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/galerie.glb": {
+      "file": "galerie.glb",
+      "group": "kulturmeile",
+      "sha256": "27e7b1b819f22932a3b818d8c3fdb6c5b27d6cd3aca8785a8644751048a4c867",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/jazzclub.glb": {
+      "file": "jazzclub.glb",
+      "group": "kulturmeile",
+      "sha256": "67066b9fec12e4d47ffd267e59ae94611acce6e704204a37c70495f28c7189a2",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/kunstschule.glb": {
+      "file": "kunstschule.glb",
+      "group": "kulturmeile",
+      "sha256": "9fb5233a5d91502c99e528825c17c642fa421e0b0f0045914970adae72d2941d",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/oper_klein.glb": {
+      "file": "oper_klein.glb",
+      "group": "kulturmeile",
+      "sha256": "f5fd328fdd783c0bec85832db8d5761d98e2ea1dbce6b3412ffa0269a3047d79",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/plattenladen.glb": {
+      "file": "plattenladen.glb",
+      "group": "kulturmeile",
+      "sha256": "986dd28fb1dd8be7064c0278adb215347f59b6d33dd35599ac940b94a0b5d5bf",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/rathaus_klein.glb": {
+      "file": "rathaus_klein.glb",
+      "group": "kulturmeile",
+      "sha256": "9d12d73aff0473205de38ab942ec7dd435f77487bb3852d8968f1c8d1f3973f6",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "kulturmeile/theater.glb": {
+      "file": "theater.glb",
+      "group": "kulturmeile",
+      "sha256": "31be6f0aa75227776368177eae432b71a31e453564d8f001c29664a0cd2982b9",
+      "source_package": "neonpixel-kulturmeile"
+    },
+    "oeffentlich/feuerwache.glb": {
+      "file": "feuerwache.glb",
+      "group": "oeffentlich",
+      "sha256": "c7d4d452fe52b2d1fee0472e5cd2a660a64bc0afbb47d614b5e38a92fc7af367",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "oeffentlich/kirche.glb": {
+      "file": "kirche.glb",
+      "group": "oeffentlich",
+      "sha256": "882d918cf0454e1bb033564c1f4032af7f2d5e3aa5cbd501992f276bc03faf96",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "oeffentlich/krankenhaus.glb": {
+      "file": "krankenhaus.glb",
+      "group": "oeffentlich",
+      "sha256": "f4b0c319f269fd600a7a93045a75d635ae862029da38a54c021400e4a5dbfc6d",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "oeffentlich/polizei.glb": {
+      "file": "polizei.glb",
+      "group": "oeffentlich",
+      "sha256": "2000ea01d72af89e0d9611bc204151cf1108edd686bbca2d996396bf914698e8",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "oeffentlich/post.glb": {
+      "file": "post.glb",
+      "group": "oeffentlich",
+      "sha256": "b1045ab5f889eab8c9f19e978ceb4dbbb3dc7dd0e28d6ad8b6c2b36633b4f8e8",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "oeffentlich/schule.glb": {
+      "file": "schule.glb",
+      "group": "oeffentlich",
+      "sha256": "bb722f4e9323f3058a4ac9156dd1840bcac716c5e97e168e73fc652e853c20e5",
+      "source_package": "neonpixel-oeffentlich"
+    },
+    "plaetze/brunnen.glb": {
+      "file": "brunnen.glb",
+      "group": "plaetze",
+      "sha256": "f9b469bcc9f51d9e5249b6b050104f3105453a66c520773560366206f6c10abf",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/denkmal.glb": {
+      "file": "denkmal.glb",
+      "group": "plaetze",
+      "sha256": "fce8c70de0f74389e4bd59b2e4c9ad34db0247cc0d0ebb6a6b7903d19446ee5c",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/marktstand.glb": {
+      "file": "marktstand.glb",
+      "group": "plaetze",
+      "sha256": "81d0f8d7c05dede69f7605e36ae7cf46837110b28336a37d2c8ae06342900833",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/musikpavillon.glb": {
+      "file": "musikpavillon.glb",
+      "group": "plaetze",
+      "sha256": "65000b4f3073c89fba4d587d015de7d01fde21157797ac26a39b263bef73d06a",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/nachtmarkt_dach.glb": {
+      "file": "nachtmarkt_dach.glb",
+      "group": "plaetze",
+      "sha256": "21a46dcc6b8342c1a84da39a7ccbf8e26f75ef2ce64dd4361f38bddb8e2795f9",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/uhrensaeule.glb": {
+      "file": "uhrensaeule.glb",
+      "group": "plaetze",
+      "sha256": "0dbc2c927f74eb181eaeaa431c563d53e23fbc36e05896182b05b83806aad8e9",
+      "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/zeitungskiosk.glb": {
+      "file": "zeitungskiosk.glb",
+      "group": "plaetze",
+      "sha256": "0b5d1d6deb20ea2577e569672042ddfefe030bc990849ebb2aa5f0b892ac16a5",
+      "source_package": "neonpixel-plaetze"
     },
     "stadtbauten/altbau_eck.glb": {
       "file": "altbau_eck.glb",
@@ -749,6 +1103,36 @@
       "group": "wahrzeichen",
       "sha256": "e886c718f8ede3ce9af4c72cdbe2a8df8b3f6fad734c72ac5bf3e77fb7bc1aba",
       "source_package": "neonpixel-wahrzeichen"
+    },
+    "werkviertel/fabrik_shed.glb": {
+      "file": "fabrik_shed.glb",
+      "group": "werkviertel",
+      "sha256": "ecf7ed12d286af5067a6f080a872225245c5602541a0651d1b5644e89e878166",
+      "source_package": "neonpixel-werkviertel"
+    },
+    "werkviertel/gasometer.glb": {
+      "file": "gasometer.glb",
+      "group": "werkviertel",
+      "sha256": "d48ea28320835d91349e6760c7455af0b000f8c125d168f214d55f4b98168c02",
+      "source_package": "neonpixel-werkviertel"
+    },
+    "werkviertel/schornstein.glb": {
+      "file": "schornstein.glb",
+      "group": "werkviertel",
+      "sha256": "b38ff760ced1c1450cf669cafe11935ceeeaac65ea21d28c6fd4921a6eda44f1",
+      "source_package": "neonpixel-werkviertel"
+    },
+    "werkviertel/silos.glb": {
+      "file": "silos.glb",
+      "group": "werkviertel",
+      "sha256": "a5ea53a800e34e504543dc7420aac0e3f7723e3dda7eff4dbdbd56134da0fbb4",
+      "source_package": "neonpixel-werkviertel"
+    },
+    "werkviertel/umspannwerk.glb": {
+      "file": "umspannwerk.glb",
+      "group": "werkviertel",
+      "sha256": "0290c53793c42e28d8138b83c89d448562b5895e78539bc307ca579105237a69",
+      "source_package": "neonpixel-werkviertel"
     }
   }
 }

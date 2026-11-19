@@ -24,7 +24,15 @@ MODELS = REPO / "assets" / "models"
 
 # Paket -> Zielfgruppe (aus den READMEs der Blender-Pakete, Abschnitt 3).
 PACKAGE_GROUPS = {
+    "neonpixel-altstadt": "altstadt",
+    "neonpixel-bahnhofsviertel": "bahnhofsviertel",
     "neonpixel-baeume": "baeume",
+    "neonpixel-dachbausatz": "dachbausatz",
+    "neonpixel-hinterhoefe": "hinterhoefe",
+    "neonpixel-kulturmeile": "kulturmeile",
+    "neonpixel-oeffentlich": "oeffentlich",
+    "neonpixel-plaetze": "plaetze",
+    "neonpixel-werkviertel": "werkviertel",
     "neonpixel-blumen": "blumen",
     "neonpixel-broadway-inseln": "broadway",
     "neonpixel-buesche": "buesche",

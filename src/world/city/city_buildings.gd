@@ -15,6 +15,8 @@ const CELL := 120.0
 
 ## Nach [method build]: alle Platzierungen (Inseln zuerst).
 var placements: Array[GlbPlacement] = []
+## Nach [method build]: Dach- und Fassadenteile (B38).
+var kit: Array[GlbPlacement] = []
 ## Nach [method build]: Zahl der getauschten Bildschirm-/Laufschriftflächen.
 var screen_surfaces: int = 0
 
@@ -26,8 +28,9 @@ func _ready() -> void:
 ## Plant und baut alle Gebäude.
 func build() -> void:
 	placements = plan_all(PLAN)
+	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements)
 	var batches := {}
-	for p: GlbPlacement in placements:
+	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
 			_add_island(p)
 			continue
@@ -67,13 +70,44 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	var rects := {}
 	for keys: Array in (
 		BlockBuildingPlanner.AREA_MODELS.values()
+		+ BlockBuildingPlanner.INNER_MODELS.values()
 		+ BlockBuildingPlanner.LANDMARKS.values()
-		+ [BlockBuildingPlanner.FIXED.keys()]
+		+ [BlockBuildingPlanner.FIXED.keys(), CityQuarters.extra_models()]
 	):
 		for key: String in keys:
 			rects[key] = BuildingAssets.rect(key)
 	out.append_array(BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
 	return out
+
+
+## Platzmöbel (B36) auf den Pflasterflächen, frei von [buildings].
+static func plan_plaza_props(
+	plan_path: String, buildings: Array[GlbPlacement]
+) -> Array[GlbPlacement]:
+	var plan := StreetPlanData.load_file(plan_path, GroundHeight.new())
+	var pieces := StreetPlazas.build(StreetGraph.build(plan), plan).pieces
+	var rects := {}
+	for key: String in PlazaPropPlanner.models():
+		if ResourceLoader.exists(BuildingAssets.path(key)):
+			rects[key] = BuildingAssets.rect(key)
+	var taken: Array[PackedVector2Array] = []
+	for p: GlbPlacement in buildings:
+		taken.append(p.footprint)
+	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
+
+
+## Dach-/Fassadenteile zu den Blockgebäuden aus [method plan_all].
+static func plan_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
+	var rects := {}
+	var tops := {}
+	var keys: Array = RoofKitPlanner.models()
+	keys.append_array(RoofKitPlanner.FLAT_ROOFS)
+	keys.append_array(RoofKitPlanner.FACADE_HOSTS)
+	for key: String in keys:
+		if ResourceLoader.exists(BuildingAssets.path(key)):
+			rects[key] = BuildingAssets.rect(key)
+			tops[key] = BuildingAssets.near_mesh(key).get_aabb().end.y
+	return RoofKitPlanner.plan(buildings, rects, tops, SEED)
 
 
 func _add_island(p: GlbPlacement) -> void:
