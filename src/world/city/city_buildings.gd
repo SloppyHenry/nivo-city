@@ -12,6 +12,8 @@ const FERN := "_fern"
 ## Kantenlänge der Zellen, in denen gleiche Modelle ein MultiMesh teilen (m):
 ## Sichtweite (Nah/Fern) und Culling wirken je Zelle, nicht je Stadt.
 const CELL := 120.0
+## Gebiete, die der [ParkPlanner] füllt.
+const PARK_AREAS: Array = ["STADTPARK"]
 
 ## Nach [method build]: alle Platzierungen (Inseln zuerst).
 var placements: Array[GlbPlacement] = []
@@ -29,6 +31,7 @@ func _ready() -> void:
 func build() -> void:
 	placements = plan_all(PLAN)
 	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
+	kit += plan_parks(PLAN, placements)
 	var batches := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
@@ -94,6 +97,48 @@ static func plan_plaza_props(
 	for p: GlbPlacement in buildings:
 		taken.append(p.footprint)
 	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
+
+
+## Parks ([ParkPlanner]): Blöcke der Gebiete in [constant PARK_AREAS] mit
+## ihren Fußwegen.
+static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
+	var ground := GroundHeight.new()
+	var plan := StreetPlanData.load_file(plan_path, ground)
+	var parks: Array[PackedVector2Array] = []
+	for b: BlockFinder.Block in BlockFinder.find(StreetGraph.build(plan), plan, ground):
+		if PARK_AREAS.has(b.area_name) and not b.outer:
+			parks.append_array(
+				Geometry2D.intersect_polygons(b.polygon, _area_rect(plan, b.area_name))
+			)
+	var paths: Array[PackedVector2Array] = []
+	for r: StreetPlanData.Poly in plan.roads:
+		if (
+			r.cls
+			in [StreetGraph.Class.FOOTPATH, StreetGraph.Class.GRAVEL, StreetGraph.Class.FOREST]
+		):
+			var line := PackedVector2Array()
+			for v: Vector3 in r.points:
+				line.append(Vector2(v.x, v.z))
+			paths.append(line)
+	var rects := {}
+	for key: String in ParkPlanner.models():
+		if ResourceLoader.exists(BuildingAssets.path(key)):
+			rects[key] = BuildingAssets.rect(key)
+	var taken: Array[PackedVector2Array] = []
+	for p: GlbPlacement in buildings:
+		taken.append(p.footprint)
+	return ParkPlanner.plan(parks, paths, rects, taken, SEED)
+
+
+## Rechteck des Gebiets [area_name] als Polygon (xz).
+static func _area_rect(plan: StreetPlanData, area_name: String) -> PackedVector2Array:
+	for a: StreetPlanData.Area in plan.areas:
+		if a.name == area_name:
+			var r := a.rect
+			return PackedVector2Array(
+				[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+			)
+	return PackedVector2Array()
 
 
 ## Vorgärten vor zurückgesetzten Gebäuden ([FrontYardPlanner]).

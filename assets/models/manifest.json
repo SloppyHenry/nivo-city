@@ -960,6 +960,54 @@
       "sha256": "cf51fa09866908b96f70e95bef9c74055d53b56b8f25634a026484160a07c1e3",
       "source_package": "neonpixel-oeffentlich"
     },
+    "park/pavillon.glb": {
+      "file": "pavillon.glb",
+      "group": "park",
+      "sha256": "0f318054a656290adcaeadda72bc1052d9ee2d495d727ec8f06a41f96c38b4aa",
+      "source_package": "neonpixel-park"
+    },
+    "park/picknicktisch.glb": {
+      "file": "picknicktisch.glb",
+      "group": "park",
+      "sha256": "5b56e5d40e634e50a00a65dee0093992aecaeecd0e8d300e44d984dc69c94e30",
+      "source_package": "neonpixel-park"
+    },
+    "park/rutsche.glb": {
+      "file": "rutsche.glb",
+      "group": "park",
+      "sha256": "06f412b8a99a5db7cefb2c23da9fc49c7f004aaf850f75910360ef12776c5ae9",
+      "source_package": "neonpixel-park"
+    },
+    "park/sandkasten.glb": {
+      "file": "sandkasten.glb",
+      "group": "park",
+      "sha256": "0c41a5daa3334711df426b088c9b80f0b051c4e731e8e6905a0a8e6bf44a693c",
+      "source_package": "neonpixel-park"
+    },
+    "park/schaukel.glb": {
+      "file": "schaukel.glb",
+      "group": "park",
+      "sha256": "4ed519ce0e645b6039c254521d1b003b06120a1086e731fe21836e42c49f6bbc",
+      "source_package": "neonpixel-park"
+    },
+    "park/tischtennis.glb": {
+      "file": "tischtennis.glb",
+      "group": "park",
+      "sha256": "046f2960fbde85e0e9a45bcb1c878058efcdca553266ace84f5e596adcd9a556",
+      "source_package": "neonpixel-park"
+    },
+    "park/trinkbrunnen.glb": {
+      "file": "trinkbrunnen.glb",
+      "group": "park",
+      "sha256": "175da6c3734c5320894b87e9e34bc5ebcd15655802e1172b651f1b371c9f87ce",
+      "source_package": "neonpixel-park"
+    },
+    "park/wippe.glb": {
+      "file": "wippe.glb",
+      "group": "park",
+      "sha256": "2437dce53dc162591d4326a4c91375432829a0495feabbdfc81078b6c5015d34",
+      "source_package": "neonpixel-park"
+    },
     "plaetze/brunnen.glb": {
       "file": "brunnen.glb",
       "group": "plaetze",
