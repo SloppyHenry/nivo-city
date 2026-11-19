@@ -14,9 +14,10 @@ const SHOULDER := 3.0
 ## Böschungsneigung (Höhe je Meter); 1,0 = 1:1 wie übliche Hangeinschnitte.
 ## Muss steiler sein als der Hang (bis ≈ 0,5), sonst endet die Böschung nie.
 const SLOPE := 1.0
-## Reichweite einer Straße in m; ab REACH − 15 m weitet sich der Kegel
-## steil auf, damit er am Rand nicht abbricht.
+## Reichweite des Böschungskegels in m; danach weitet er sich auf FADE m steil
+## auf, damit er am Rand nicht abbricht.
 const REACH := 40.0
+const FADE := 15.0
 ## Rundung am Böschungsfuß und an der Oberkante in m.
 const ROUND := 3.0
 ## Zellgröße des Suchrasters in m.
@@ -54,10 +55,10 @@ func height_at(x: float, z: float) -> float:
 		var ab := Vector2(b.x, b.z) - a2
 		var t := clampf((p - a2).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
 		var out := maxf(p.distance_to(a2 + ab * t) - float(seg[2]) - SHOULDER, 0.0)
-		if out > REACH:
+		if out > REACH + FADE:
 			continue
 		var y := lerpf(a.y, b.y, t)
-		var fade := 2.0 * pow(maxf(out - REACH + 15.0, 0.0), 2.0)
+		var fade := 2.0 * pow(maxf(out - REACH, 0.0), 2.0)
 		lo = maxf(lo, y - SLOPE * out - fade)
 		hi = minf(hi, y + SLOPE * out + fade)
 		near = minf(near, out)
@@ -83,7 +84,7 @@ static func _smin(a: float, b: float, k: float) -> float:
 
 ## Segment in alle Zellen eintragen, die seine Einflussweite berührt.
 func _insert(a: Vector3, b: Vector3, half: float) -> void:
-	var reach := half + SHOULDER + REACH
+	var reach := half + SHOULDER + REACH + FADE
 	var lo := Vector2(minf(a.x, b.x), minf(a.z, b.z)) - Vector2.ONE * reach
 	var hi := Vector2(maxf(a.x, b.x), maxf(a.z, b.z)) + Vector2.ONE * reach
 	for cx: int in range(floori(lo.x / CELL), floori(hi.x / CELL) + 1):

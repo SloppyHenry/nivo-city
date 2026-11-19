@@ -10,11 +10,12 @@ func test_kronhoehe_matches_generator() -> void:
 	var g := TerrainHeight.for_plan(KRON)
 	assert_true(g is TerrainHeight, "Kronhöhe-Plan hat Gelände")
 	var cases := [
-		[0.0, 0.0, 640.0],
-		[800.0, 300.0, 573.352],
-		[-900.0, -400.0, 517.517],
-		[1500.0, 200.0, 263.954],
-		[300.0, -1200.0, 532.62],
+		[0.0, 0.0, 635.657],
+		[800.0, 300.0, 491.686],
+		[-900.0, -400.0, 541.146],
+		[1500.0, 200.0, 230.026],
+		[300.0, -1200.0, 537.202],
+		[-1700.0, 1100.0, 392.431],
 	]
 	for c: Array in cases:
 		var h := g.height_at(c[0], c[1])
@@ -74,9 +75,12 @@ func test_terrain_mesh_follows_ground() -> void:
 	var surf := TerrainMesh.build(g, 60.0)
 	assert_true(surf.tris > 5000, "Gitter: %d Dreiecke" % surf.tris)
 	var top := -INF
+	var low := INF
 	for v: Vector3 in surf.verts:
 		top = maxf(top, v.y)
-	assert_true(absf(top - (640.0 - TerrainMesh.SINK)) < 0.01, "Kuppe: %.2f" % top)
+		low = minf(low, v.y)
+	assert_true(top > 630.0 and top < 650.0, "Kuppe: %.2f" % top)
+	assert_true(absf(low - (210.0 - TerrainMesh.SINK)) < 0.01, "Tal: %.2f" % low)
 
 
 ## Angepasstes Gelände: auf der Fahrbahn Straßenhöhe, weit weg natürlicher
@@ -86,10 +90,11 @@ func test_conformed_ground_cut_and_fill() -> void:
 	var plan := StreetPlanData.new()
 	var road := StreetPlanData.Poly.new()
 	road.cls = StreetGraph.Class.MAIN
-	road.points = [Vector3(800, 560, 0), Vector3(800, 560, 200)]
+	var y := nat.height_at(800.0, 100.0) + 8.0
+	road.points = [Vector3(800, y, 0), Vector3(800, y, 200)]
 	plan.roads.append(road)
 	var c := ConformedHeight.create(plan, nat)
-	assert_true(absf(c.height_at(800.0, 100.0) - 560.0) < 0.01, "auf der Fahrbahn")
+	assert_true(absf(c.height_at(800.0, 100.0) - y) < 0.01, "auf der Fahrbahn (8 m Damm)")
 	assert_true(absf(c.height_at(860.0, 100.0) - nat.height_at(860.0, 100.0)) < 0.01, "weit weg")
 	var prev := c.height_at(800.0, 100.0)
 	for k: int in range(1, 60):

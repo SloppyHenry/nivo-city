@@ -12,41 +12,15 @@ Stadtgrenze übersteigt, Treppen in den Mulden auf der Falllinie.
 import json, math, os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "kronhoehe")
-H_TOP, H_TAL, R_PLAT, R_TAL, EDGE = 640.0, 210.0, 380.0, 2100.0, 0.2
-VALLEY_X0, VALLEY_X1 = 500.0, 1850.0   # ab hier flacher Talboden (Kronau, Hafen)
-# Grate (Sporne): Winkel, Stärke, Breite in Grad. Nach der Weltkarte:
-# Ost nach Kronau, Nord zur Sattelstadt, Südwest Westhang, Süd Minen.
-SPURS = [(5, 0.7, 30), (-95, 0.8, 22), (165, 0.6, 24), (100, 0.5, 18), (-40, 0.35, 16)]
+import kronhoehe_terrain as T
+
 # Stadt-Steigungsgrenzen (höher als D9, Begründung im Konzept).
 GRADE = {"MAIN": .08, "BOULEVARD": .06, "COLLECTOR": .12, "GRID": .12,
          "RESIDENTIAL": .15, "LANE": .18, "FOOTPATH": .20, "GRAVEL": .18, "STAIRS": .70}
 
 
-def spur(a):
-    s = 0.0
-    for c, amp, w in SPURS:
-        d = (a - c + 180) % 360 - 180
-        s += amp * math.exp(-(d / w) ** 2)
-    return s
-
-
-def profile(t):
-    """1 oben, 0 im Tal; linear mit gerundeten Enden (Breite EDGE)."""
-    t = min(max(t, 0.0), 1.0)
-    k = 1.0 / (1.0 - EDGE)
-    if t < EDGE:
-        return 1 - k * t * t / (2 * EDGE)
-    if t > 1 - EDGE:
-        return k * (1 - t) ** 2 / (2 * EDGE)
-    return 1 - k * (t - EDGE / 2)
-
-
 def h(x, z):
-    r, a = math.hypot(x, z), math.degrees(math.atan2(z, x))
-    re = r / (1 + spur(a))
-    hh = (H_TOP - H_TAL) * profile((re - R_PLAT) / (R_TAL - R_PLAT))
-    t = min(max((x - VALLEY_X0) / (VALLEY_X1 - VALLEY_X0), 0.0), 1.0)
-    return H_TAL + hh * (1 - t * t * (3 - 2 * t))   # Talboden an der Vela
+    return T.height(x, z)
 
 
 def pt(x, z):
@@ -62,25 +36,36 @@ def r_at(a, H):
     lo, hi = 0.0, 4500.0
     for _ in range(40):
         m = (lo + hi) / 2
-        if h(*polar(m, a)) > H:
+        if T.height(*polar(m, a), detail=False) > H:
             lo = m
         else:
             hi = m
     return (lo + hi) / 2
 
 
-def contour(H, a0=-180, a1=180, step=2.0):
+def contour(H, a0=-180, a1=180, step=2.0, smooth=4):
+    """Straße entlang der Höhe H: Linie aus dem rauschfreien Gelände, Fahrbahnhöhe
+    aus dem echten Gelände, gleitend gemittelt (Einschnitt/Damm gleicht aus)."""
     n = int(abs(a1 - a0) / step) + 1
-    return [pt(*polar(r_at(a0 + (a1 - a0) * i / (n - 1), H), a0 + (a1 - a0) * i / (n - 1)))
-            for i in range(n)]
+    pts = [pt(*polar(r_at(a0 + (a1 - a0) * i / (n - 1), H), a0 + (a1 - a0) * i / (n - 1)))
+           for i in range(n)]
+    closed = abs(abs(a1 - a0) - 360) < 1e-6
+    ys = []
+    for i in range(n):
+        win = [pts[(i + k) % n if closed else min(max(i + k, 0), n - 1)][2]
+               for k in range(-smooth, smooth + 1)]
+        ys.append(round(sum(win) / len(win), 2))
+    return [[p[0], p[1], y] for p, y in zip(pts, ys)]
 
 
 def grad(x, z, e=1.0):
-    return ((h(x + e, z) - h(x - e, z)) / (2 * e), (h(x, z + e) - h(x, z - e)) / (2 * e))
+    """Gefälle des geglätteten Geländes: Trassen folgen der großen Hangform."""
+    b = lambda u, v: T.height(u, v, detail=False)
+    return ((b(x + e, z) - b(x - e, z)) / (2 * e), (b(x, z + e) - b(x, z - e)) / (2 * e))
 
 
 R_KEHRE = {"MAIN": 12.0, "COLLECTOR": 10.0, "RESIDENTIAL": 9.0}
-BAND = {"MAIN": 380.0, "COLLECTOR": 260.0, "RESIDENTIAL": 150.0}
+BAND = {"MAIN": 900.0, "COLLECTOR": 260.0, "RESIDENTIAL": 150.0}
 
 
 def steige(cls, a, H0, H1, step=6.0):
@@ -146,6 +131,13 @@ def max_grade(pts):
     return m
 
 
+def smooth_y(pts, k):
+    """Fahrbahnhöhe gleitend mitteln (offene Linie), Lage bleibt."""
+    n = len(pts)
+    return [[p[0], p[1], round(sum(pts[min(max(i + j, 0), n - 1)][2] for j in range(-k, k + 1))
+                               / (2 * k + 1), 2)] for i, p in enumerate(pts)]
+
+
 def plateau_grid():
     """Kern: leicht schiefes Raster, auf die Plateaukante (Höhenlinie 630) gekappt."""
     out, rot = [], math.radians(12)
@@ -155,65 +147,67 @@ def plateau_grid():
             for s in range(-600, 601, 25):
                 u, v = (s, o) if horiz else (o, s)
                 x, z = u * math.cos(rot) - v * math.sin(rot), u * math.sin(rot) + v * math.cos(rot)
-                if h(x, z) >= 638.5:
+                if T.height(x, z, detail=False) >= 632.0:
                     seg.append(pt(x, z))
             if len(seg) > 2:
+                seg = smooth_y(seg, 3)
                 cls = "BOULEVARD" if o == 0 else "GRID"
                 out.append(road(cls, ("Kronachse " + ("Ost-West" if horiz else "Nord-Süd")) if o == 0 else "", seg))
     return out
 
 
 def build():
-    roads = [road("BOULEVARD", "Kronring", contour(636)),
-             road("COLLECTOR", "Oberer Ring", contour(540)),
-             road("COLLECTOR", "Hangstraße", contour(430, -130, 140)),
-             road("RESIDENTIAL", "Untere Hangstraße", contour(320, -60, 60))]
+    roads = [road("BOULEVARD", "Kronring", contour(628)),
+             road("COLLECTOR", "Oberer Ring", contour(548)),
+             road("COLLECTOR", "Hangstraße", contour(444, -130, 140)),
+             road("RESIDENTIAL", "Untere Hangstraße", contour(300, -60, 60))]
     roads += plateau_grid()
-    for cls, name, a, h0, h1 in [("MAIN", "Kronsteige", 5, 215, 636), ("MAIN", "Sattelsteige", -95, 230, 636),
-                                 ("COLLECTOR", "Weststeige", 165, 240, 540),
-                                 ("COLLECTOR", "Minenweg", 100, 230, 540),
-                                 ("RESIDENTIAL", "Villenkehre", -40, 330, 540)]:
+    for cls, name, a, h0, h1 in [("MAIN", "Kronsteige", 5, 215, 628), ("MAIN", "Sattelsteige", -95, 230, 628),
+                                 ("COLLECTOR", "Weststeige", 165, 240, 548),
+                                 ("COLLECTOR", "Minenweg", 100, 230, 548),
+                                 ("RESIDENTIAL", "Villenkehre", -40, 444, 548)]:
         pts, cf = steige(cls, a, h0, h1)
         roads.append(road(cls, name, pts, max_cut_fill_m=cf))
     roads += [
-        road("LANE", "Chinatown-Gasse", contour(585, 110, 160, 2), pedestrian_zone=True),
-        road("LANE", "Little-Italy-Gasse", contour(590, 45, 95, 2)),
-        road("LANE", "Koreatown-Gasse", contour(590, 175, 240, 2)),
+        road("LANE", "Chinatown-Gasse", contour(552, 110, 160, 2), pedestrian_zone=True),
+        road("LANE", "Little-Italy-Gasse", contour(552, 45, 95, 2)),
+        road("LANE", "Koreatown-Gasse", contour(552, 175, 240, 2)),
     ]
     # Treppen in den Mulden zwischen den Graten
-    for name, a, h0, h1 in [("Paifang-Stiege", 135, 540, 636), ("Kronstiege", 55, 430, 636),
-                            ("Fußviertel-Treppe", 50, 260, 430), ("Terrassentreppe", -70, 430, 540),
-                            ("Campus-Stiege", -140, 540, 636), ("Westtreppe", 210, 430, 540)]:
+    for name, a, h0, h1 in [("Paifang-Stiege", 135, 548, 628), ("Kronstiege", 55, 444, 628),
+                            ("Fußviertel-Treppe", 50, 300, 444), ("Terrassentreppe", -70, 444, 548),
+                            ("Campus-Stiege", -140, 548, 628), ("Westtreppe", 210, 444, 548)]:
         roads.append(road("STAIRS", name, stiege(a, h0, h1)))
     roads.append(road("COLLECTOR", "Hafenkai", [pt(1900, z) for z in range(-300, 701, 100)]))
     roads += [road("GRID", "", [pt(x, z0), pt(x, z0 + 500)]) for x, z0 in
               [(1700, -250), (1800, -250)]] + \
-             [road("GRID", "", [pt(1600, z), pt(1900, z)]) for z in (-150, 50, 250)]
-    tracks = [{"name": "Hochbahn Oberstadt", "viaduct": True, "points": thin(contour(575, step=3), 1)},
+             [road("GRID", "", [pt(x, z) for x in range(1650, 1901, 50)]) for z in (-150, 50, 250)]
+    tracks = [{"name": "Hochbahn Oberstadt", "viaduct": True, "points": thin(contour(560, step=3), 1)},
               {"name": "Zahnradbahn Kronau", "rack": True,
-               "points": stiege(20, 215, 575, 16)}]
+               "points": stiege(20, 215, 560, 16)}]
     areas = [
-        ("TÜRME", "core", "plateau_grid", {"above_m": 636}),
-        ("VERGNÜGEN", "center", "ring_sectors", {"m": [540, 636], "ang": [-20, 40]}),
-        ("LITTLE ITALY", "center", "contour_lanes", {"m": [540, 636], "ang": [40, 105]}),
-        ("CHINATOWN", "center", "pedestrian_core", {"m": [540, 636], "ang": [105, 165]}),
-        ("KOREATOWN", "center", "ring_sectors", {"m": [540, 636], "ang": [165, 245]}),
-        ("CAMPUS", "center", "campus_loop", {"m": [540, 636], "ang": [245, 340]}),
-        ("VILLEN", "rich", "contour_cul_de_sacs", {"m": [330, 540], "ang": [-80, -10]}),
-        ("WESTHANG", "suburb", "serpentine_terraces", {"m": [240, 540], "ang": [140, 200]}),
-        ("KRONAU", "suburb", "valley_grid", {"m": [210, 330], "ang": [-30, 40]}),
+        ("TÜRME", "core", "plateau_grid", {"above_m": 628}),
+        ("VERGNÜGEN", "center", "ring_sectors", {"m": [530, 628], "ang": [-20, 40]}),
+        ("LITTLE ITALY", "center", "contour_lanes", {"m": [530, 628], "ang": [40, 105]}),
+        ("CHINATOWN", "center", "pedestrian_core", {"m": [530, 628], "ang": [105, 165]}),
+        ("KOREATOWN", "center", "ring_sectors", {"m": [530, 628], "ang": [165, 245]}),
+        ("CAMPUS", "center", "campus_loop", {"m": [530, 628], "ang": [245, 340]}),
+        ("VILLEN", "rich", "contour_cul_de_sacs", {"m": [430, 530], "ang": [-80, -10]}),
+        ("WESTHANG", "suburb", "serpentine_terraces", {"m": [240, 530], "ang": [140, 200]}),
+        ("KRONAU", "suburb", "valley_grid", {"m": [215, 330], "ang": [-30, 40]}),
         ("HAFEN", "docks", "quay_grid", {"x": [1600, 1950], "z": [-300, 700]}),
-        ("FUSSVIERTEL", "slum", "stairs_only", {"m": [260, 430], "ang": [35, 75]}),
-        ("MINENVIERTEL", "industry", "switchback_haul", {"m": [220, 430], "ang": [85, 125]}),
+        ("FUSSVIERTEL", "slum", "stairs_only", {"m": [300, 430], "ang": [35, 75]}),
+        ("MINENVIERTEL", "industry", "switchback_haul", {"m": [230, 430], "ang": [85, 125]}),
         ("SCHUTTSTADT", "slum", "organic_tracks", {"m": [210, 300], "ang": [125, 150]}),
     ]
     return {
-        "meta": {"unit": "m", "city": "Kronhöhe", "version": 1, "origin_world": [-3000, 1450],
+        "meta": {"unit": "m", "city": "Kronhöhe", "version": 2, "origin_world": [-3000, 1450],
                  "point_format": "[x, z, y]", "status": "Phase 1, Konzept",
                  "source": "tools/dev/kronhoehe_plan.py", "max_grade": GRADE,
-                 "terrain": {"top": H_TOP, "valley": H_TAL, "r_plateau": R_PLAT,
-                             "r_valley": R_TAL, "edge": EDGE, "valley_x0": VALLEY_X0,
-                             "valley_x1": VALLEY_X1, "spurs_deg_amp_width": SPURS}},
+                 "terrain": {"model": "kronhoehe_v2", "valley": T.TAL, "profile": T.PROFILE,
+                             "spurs_deg_amp_width": T.SPURS, "edge_warp": T.EDGE_WARP, "edge_group": T.EDGE_GROUP,
+                             "octaves": T.OCTAVES,
+                             "river": [T.RIVER_X, T.RIVER_AMP, T.RIVER_WL, T.RIVER_BANK, T.RIVER_REACH]}},
         "roads": roads, "tracks": tracks,
         "areas": [{"name": n, "kind": k, "pattern": p, **g} for n, k, p, g in areas],
         "gates": [{"name": "AS Kronau", "point": pt(1550, 200)},
@@ -255,7 +249,7 @@ def svg(plan):
         o.append(f'<polyline points="{" ".join(P(p) for p in rd["points"])}" fill="none" '
                  f'stroke="{col.get(rd["class"], "#fff")}" stroke-width="1.6"{dash}/>')
     o.append(f'<text x="{W/2+1985*S}" y="{W-20}" fill="#2b8fd8" font-size="12" transform="rotate(-90 {W/2+1985*S} {W-20})">VELA</text><rect x="{W/2+1960*S}" y="0" width="14" height="{W}" fill="#2b8fd8" opacity=".5"/>')
-    o.append('<text x="10" y="18" fill="#ff2fd0" font-size="14">KRONHÖHE Straßenplan v1 '
+    o.append('<text x="10" y="18" fill="#ff2fd0" font-size="14">KRONHÖHE Straßenplan v2 '
              '(1 px ≈ 6 m, Höhenlinien alle 50 m)</text></svg>')
     return "\n".join(o)
 
