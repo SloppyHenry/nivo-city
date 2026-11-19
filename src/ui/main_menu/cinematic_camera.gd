@@ -16,8 +16,6 @@ const SWAY: float = 1.2
 const SWAY_RATE: float = 0.35
 ## Ferne Clipping-Ebene.
 const FAR_PLANE: float = 500.0
-## Straßenlinie, auf der die Bahn beginnt (Abstand zum Rand).
-const PATH_INSET: int = 1
 
 ## Die geflogene Bahn.
 var path: CinematicPath
@@ -33,9 +31,11 @@ func _ready() -> void:
 	fov = float(Settings.data.graphics.fov)
 
 
-## Bahn aus dem Straßennetz der Stadt bauen (nach [signal CityGenerator.city_built]).
-func follow_network(network: RoadNetwork) -> void:
-	path = CinematicPath.around_streets(network.road_lines_x, network.road_lines_z, PATH_INSET)
+## Bahn aus geschlossenen Wegpunkten (xz) übernehmen ([method LaneRouter.loop_points]).
+func follow_points(points: Array[Vector2]) -> void:
+	if points.size() < 3:
+		return
+	path = CinematicPath.from_points(points)
 	_apply()
 
 

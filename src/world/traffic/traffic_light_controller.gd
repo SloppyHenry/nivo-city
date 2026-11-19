@@ -21,33 +21,14 @@ const CROSSWALKS_PER_INTERSECTION: int = 4
 @export var timing: TrafficTiming
 ## Standorte und Achsen aller Ampeln, indexgleich mit dem Netz.
 var layout: TrafficLayout
-## Überwege der Stadt, indexgleich mit [member RoadNetwork.crosswalks].
+## Überwege der Stadt ([GraphSidewalks]).
 var crosswalks: Array[Crosswalk] = []
 ## Ein Phasenmodell je Kreuzung.
 var _models: Array[TrafficPhaseModel] = []
 
 
-## Lädt das Timing, baut Layout, Modelle und Überwege aus dem Straßennetz.
-func setup(network: RoadNetwork) -> void:
-	if timing == null:
-		timing = load(DEFAULT_TIMING) as TrafficTiming
-		if timing == null:
-			timing = TrafficTiming.new()
-	layout = TrafficLayout.build(network)
-	_models.clear()
-	for i: int in network.intersections.size():
-		_models.append(TrafficPhaseModel.new(timing, float(i) * WAVE_OFFSET))
-	crosswalks.clear()
-	for k: int in network.crosswalks.size():
-		crosswalks.append(
-			Crosswalk.new(
-				k, network.crosswalks[k], network.crosswalk_axes[k], k / CROSSWALKS_PER_INTERSECTION
-			)
-		)
-
-
-## Neue Stadt (E4): Modelle aus einem fertigen Layout ([GraphTrafficLayout]);
-## Überwege kommen mit dem Gehweg-Graphen (S3.5).
+## Modelle aus einem fertigen Layout ([GraphTrafficLayout]); die Überwege
+## setzt [CityLife] aus dem Gehweg-Graphen.
 func setup_layout(p_layout: TrafficLayout) -> void:
 	if timing == null:
 		timing = load(DEFAULT_TIMING) as TrafficTiming

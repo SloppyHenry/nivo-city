@@ -3,9 +3,63 @@ extends RefCounted
 ## Neonschilder für die GLB-Gebäude der neuen Stadt (E4 S3.2): je Gebäude die
 ## Grundrisskante, die einer Straße am nächsten liegt, bekommt mit
 ## [constant SHOP_CHANCE] ein Ladenschild; hohe Gruppen dazu mit
-## [constant VERTICAL_CHANCE] eine hochgestellte Schrift. Maße, Texte und
-## Farben wie im [SignPlanner]. Deterministisch über [rng].
+## [constant VERTICAL_CHANCE] eine hochgestellte Schrift. Maße und Texte
+## wie im alten SignPlanner. Deterministisch über [rng].
 
+## Texte für hochgestellte Schilder.
+const VERTICAL_TEXTS: PackedStringArray = [
+	"RAMEN",
+	"HOTEL",
+	"BAR",
+	"SUSHI",
+	"TAXI",
+	"CLUB",
+	"NEON",
+	"PIXEL",
+	"DISCO",
+	"KEBAB",
+	"BYTE",
+	"NUDEL",
+]
+## Texte für Ladenschilder.
+const SHOP_TEXTS: PackedStringArray = [
+	"24/7",
+	"ARCADE",
+	"KARAOKE",
+	"CAFE",
+	"VOXEL BAR",
+	"NOODLES",
+	"KIOSK",
+	"TATTOO",
+	"PIZZA",
+	"LIVE",
+]
+## Höhe eines einzelnen Buchstabens.
+const LETTER_HEIGHT: float = 0.9
+## Zwischenraum über und unter den Buchstaben.
+const VERTICAL_PAD: float = 0.3
+## Dicke der Schrift (Tiefe des Schildkörpers).
+const VERTICAL_THICK: float = 0.18
+## Ausladung des Schilds quer zur Fassade (Leserichtung).
+const VERTICAL_DEPTH: float = 1.15
+## Abstand vom Mauerwerk bis zur Schildmitte.
+const VERTICAL_OUT: float = 0.7
+## Höhe der Ladenschildmitte über Boden.
+const SHOP_Y: float = 3.3
+## Höhe des Ladenschilds.
+const SHOP_HEIGHT: float = 0.85
+## Ausladung des Ladenschilds aus der Fassade.
+const SHOP_DEPTH: float = 0.12
+## Anteil der Fassadenlänge, den das Ladenschild maximal deckt.
+const SHOP_WIDTH_FACTOR: float = 0.7
+## Breite eines Buchstabens am Ladenschild.
+const LETTER_WIDTH: float = 0.55
+## Zwischenraum an den Enden des Ladenschilds.
+const SHOP_PAD: float = 0.6
+## Wahrscheinlichkeit für ein flackerndes Schild.
+const FLICKER_CHANCE: float = 0.25
+## Dauer eines Flackerzyklus' (für den Phasenversatz).
+const FLICKER_CYCLE: float = 5.3
 ## Gruppen ohne Schilder (eigene Bildschirme bzw. eingezäunt).
 const SKIP: Array[String] = ["broadway", "industrie", "werkviertel"]
 ## Gruppen mit hohen Fassaden (hochgestellte Schrift möglich).
@@ -91,32 +145,27 @@ static func _nearest(grid: Dictionary, p: Vector2) -> float:
 
 
 static func _shop(face: Dictionary, y: float, rng: RandomNumberGenerator) -> SignSpec:
-	var texts := SignPlanner.SHOP_TEXTS
+	var texts := SHOP_TEXTS
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
 	var length: float = face["length"]
-	var w := minf(
-		length * SignPlanner.SHOP_WIDTH_FACTOR,
-		float(text.length()) * SignPlanner.LETTER_WIDTH + SignPlanner.SHOP_PAD
-	)
+	var w := minf(length * SHOP_WIDTH_FACTOR, float(text.length()) * LETTER_WIDTH + SHOP_PAD)
 	var mid: Vector2 = face["mid"]
 	var n: Vector3 = face["normal"]
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.SHOP
 	spec.text = text
-	spec.center = (
-		Vector3(mid.x, y + SignPlanner.SHOP_Y, mid.y) + n * (SignPlanner.SHOP_DEPTH * 0.5)
-	)
+	spec.center = (Vector3(mid.x, y + SHOP_Y, mid.y) + n * (SHOP_DEPTH * 0.5))
 	spec.normal = n
-	spec.size = Vector3(w, SignPlanner.SHOP_HEIGHT, SignPlanner.SHOP_DEPTH)
+	spec.size = Vector3(w, SHOP_HEIGHT, SHOP_DEPTH)
 	spec.facade_width = length
 	_finish(spec, rng)
 	return spec
 
 
 static func _vertical(face: Dictionary, y: float, rng: RandomNumberGenerator) -> SignSpec:
-	var texts := SignPlanner.VERTICAL_TEXTS
+	var texts := VERTICAL_TEXTS
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
-	var h := float(text.length()) * SignPlanner.LETTER_HEIGHT + SignPlanner.VERTICAL_PAD
+	var h := float(text.length()) * LETTER_HEIGHT + VERTICAL_PAD
 	var base := rng.randf_range(VERTICAL_BASE.x, VERTICAL_BASE.y)
 	var mid: Vector2 = face["mid"]
 	var n: Vector3 = face["normal"]
@@ -125,11 +174,9 @@ static func _vertical(face: Dictionary, y: float, rng: RandomNumberGenerator) ->
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.VERTICAL
 	spec.text = text
-	spec.center = (
-		Vector3(mid.x, y + base + h * 0.5, mid.y) + n * SignPlanner.VERTICAL_OUT + along * shift
-	)
+	spec.center = (Vector3(mid.x, y + base + h * 0.5, mid.y) + n * VERTICAL_OUT + along * shift)
 	spec.normal = along
-	spec.size = Vector3(SignPlanner.VERTICAL_DEPTH, h, SignPlanner.VERTICAL_THICK)
+	spec.size = Vector3(VERTICAL_DEPTH, h, VERTICAL_THICK)
 	spec.facade_width = face["length"]
 	_finish(spec, rng)
 	return spec
@@ -138,5 +185,5 @@ static func _vertical(face: Dictionary, y: float, rng: RandomNumberGenerator) ->
 static func _finish(spec: SignSpec, rng: RandomNumberGenerator) -> void:
 	var index: int = rng.randi_range(0, NeonPalette.NEON_COLORS.size() - 1)
 	spec.color = NeonPalette.NEON_COLORS[index]
-	spec.flicker = rng.randf() < SignPlanner.FLICKER_CHANCE
-	spec.flicker_phase = rng.randf() * SignPlanner.FLICKER_CYCLE
+	spec.flicker = rng.randf() < FLICKER_CHANCE
+	spec.flicker_phase = rng.randf() * FLICKER_CYCLE

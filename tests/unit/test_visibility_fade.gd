@@ -45,15 +45,12 @@ func test_dog_fades() -> void:
 
 ## Die Karosserie eines Autos ist geblendet.
 func test_vehicle_fades() -> void:
-	var network := RoadNetwork.build(CityConfig.new())
-	var graph := RoadGraph.build(network)
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(network)
+	var controller := TestRealCity.controller()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var driver := VehicleDriver.new()
-	driver.setup(graph, controller, rng, 0)
+	var router := LaneRouter.create(TestRealCity.lanes(), rng)
+	var driver := LaneDriver.new()
+	driver.setup_lane(router, controller, rng, 0, router.random_lane(rng), 0.0)
 	var vehicle := Vehicle.new()
 	vehicle.setup(driver, NeonPalette.NEON_PINK)
 	assert_eq(vehicle.body.visibility_range_end, VisibilityFade.CAR_END, "Ende des Autos")

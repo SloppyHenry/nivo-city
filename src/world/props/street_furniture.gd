@@ -27,22 +27,6 @@ static var _fern_ab: Dictionary = {}
 static var _loaded := false
 
 
-## Baut alle Möbel aus dem Straßennetz, Gehweg-Graph, Laternen- und
-## Ampel-Layout; [rng] steuert die deterministische Verteilung.
-func build(
-	network: RoadNetwork,
-	graph: SidewalkGraph,
-	lamp_layout: LampLayout,
-	traffic_layout: TrafficLayout,
-	rng: RandomNumberGenerator
-) -> void:
-	var lights: Array[Vector3] = []
-	lights.append_array(traffic_layout.vehicle_positions)
-	lights.append_array(traffic_layout.ped_positions)
-	var specs := StreetFurniturePlanner.plan(network, graph, lamp_layout.positions, lights, rng)
-	build_specs(specs, network.config.block_spacing)
-
-
 ## Baut die GLB-Batches aus fertigen Bauplänen (neue Stadt: [GraphFurniturePlanner]).
 func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float) -> void:
 	for child: Node in get_children():

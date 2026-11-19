@@ -6,7 +6,7 @@ extends RefCounted
 ## ALL_RED_B. Fußgänger:innen queren die NS-Straße, solange EW Grün hat, und
 ## die EW-Straße, solange NS Grün hat.
 
-## Achsen, gleiche Reihenfolge wie [constant RoadNetwork.Axis].
+## Zwei Achsen je Kreuzung ([GraphTrafficLayout] teilt die Arme zu).
 enum Axis { NS, EW }
 ## Phasen eines vollen Zyklus.
 enum Phase { NS_GREEN, NS_YELLOW, ALL_RED_A, EW_GREEN, EW_YELLOW, ALL_RED_B }

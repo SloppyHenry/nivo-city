@@ -21,14 +21,18 @@ static func plan(
 	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var grid := _grid(blocked)
-	var tables := StreetFurniturePlanner.zone_props()
+	var tables := StreetFurniturePlanner.density_props()
 	var out: Array[StreetFurniturePlanner.FurnitureSpec] = []
 	for sp: StreetSpans.Span in StreetSpans.all(graph):
 		var e := graph.edges[sp.edge]
 		if StreetGraph.SIDEWALK_WIDTH[e.cls] <= 0.0:
 			continue
-		var zone := ZoneMap.Zone.DOWNTOWN if DENSE.has(e.cls) else ZoneMap.Zone.SUBURB
-		var table: Dictionary = tables[zone]
+		var density := (
+			StreetFurniturePlanner.Density.DENSE
+			if DENSE.has(e.cls)
+			else StreetFurniturePlanner.Density.SPARSE
+		)
+		var table: Dictionary = tables[density]
 		for side: float in [-1.0, 1.0]:
 			_walk(e, sp, side, table, grid, rng, out)
 	return out

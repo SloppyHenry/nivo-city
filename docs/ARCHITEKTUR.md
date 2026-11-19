@@ -30,8 +30,10 @@ res://
 │   │   ├── environment/   # PixelViewport, NightEnvironment (Himmel, Nebel, Glow), Scanlines
 │   │   ├── streets/       # ab S1: GroundHeight, StreetPlanData, StreetGraph, BlockFinder/BlockIslands (Straßennetz aus der Vorlage, höhenfähig), PathMesher/PathTextures (Park-, Schotter-, Waldwege, Kies- und Erdmuster), BridgeMesher (Brücken); `rules/`: StreetRules (Parameter), StreetNormalizer/StreetCurves (Netzregeln, Kurven), StreetGap/StreetNodeShape/StreetCluster/StreetPolygons (Kreuzungsmodell), StreetChecker/StreetMeshCheck/StreetReport (Regelprüfung, siehe `docs/STRASSENREGELN.md`)
 │   │   ├── voxel/         # VoxelModel (Resource) + VoxelMeshBuilder
-│   │   ├── city/          # CityConfig, CityGenerator, BuildingFactory
-│   │   ├── roads/         # RoadNetwork, Lane, Intersection, Markierungen
+│   │   ├── city/          # CityConfig, CityBuildings, Block-/Insel-/Park-Planer (GLB-Gebäude)
+│   │   ├── streets/       # StreetPlanData, StreetGraph, StreetBuilder, Knotenflächen, Markierungen
+│   │   ├── life/          # CityLife: Laternen, Ampeln, Möbel, Schilder, Verkehr, Bürger:innen
+│   │   ├── roads/         # RoadTextures (Asphalt, Pflaster)
 │   │   ├── traffic/       # TrafficLightController, TrafficLight, Crosswalk
 │   │   └── props/         # StreetLamp, NeonSign, Bänke, Hydranten …
 │   ├── actors/
@@ -74,8 +76,8 @@ main_menu.tscn ──Start──────────► world.tscn (Phase 1:
 | System | Klasse(n) | Kennt | Kennt NICHT |
 |---|---|---|---|
 | Straßenplan (ab S1) | `StreetPlanData`, `StreetGraph`, `BlockFinder` (rein) | `resources/city/street_plan.json` | Nodes, Rendering |
-| Stadtgenerierung | `CityConfig` (Resource), `CityGenerator` | RoadNetwork, BuildingFactory | Bürger, Autos |
-| Straßennetz | `RoadNetwork`, `Lane`, `Intersection`, `SidewalkGraph` | Geometrie, Knoten/Kanten | Ampelzustände |
+| Stadtgenerierung | `StreetBuilder`, `CityBuildings`, `CityLife` | StreetGraph, GLB-Planer | Bürger, Autos direkt |
+| Straßennetz | `StreetGraph`, `StreetSpans`, `LaneNet` (Spuren, Abbiegewege), `GraphSidewalks`/`SidewalkGraph` | Geometrie, Knoten/Kanten | Ampelzustände |
 | Ampeln | `TrafficPhaseModel` (rein, testbar), `TrafficLightController` (Node), `TrafficLight`, `PedestrianSignal` | Phasen, Zeiten | Wer wartet |
 | Zebrastreifen | `Crosswalk` | eigene Fläche, „wer ist drauf“ | Ampellogik |
 | Bürger | `Citizen` (Node3D), `CitizenProfile` (Resource), `CitizenBody` (Voxel-Mesh), `CitizenBrain` (StateMachine) | SidewalkGraph, fragt Ampel/Zebrastreifen über Interface | Autos direkt |

@@ -26,12 +26,8 @@ const SEED: int = 3
 
 ## Welt mit Person; das Profil wird je nach Flag mit oder ohne Hund gebaut.
 func _dog_citizen(seed_value: int, with_dog: bool = true) -> Dictionary:
-	var config := CityConfig.new()
-	var network := RoadNetwork.build(config)
-	var graph := SidewalkGraph.build(network)
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(network)
+	var graph := TestRealCity.walks().graph
+	var controller := TestRealCity.controller()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var profile := CitizenProfileGenerator.generate(rng)

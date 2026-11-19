@@ -20,9 +20,7 @@ var _lights: TrafficLights
 
 ## Controller auf dem Standardnetz plus fertig gebaute Ampeln.
 func before_each() -> void:
-	_controller = TrafficLightController.new()
-	_controller.timing = TrafficTiming.new()
-	_controller.setup(RoadNetwork.build(CityConfig.new()))
+	_controller = TestRealCity.controller()
 	_lights = TrafficLights.new()
 	_lights.build(_controller)
 
@@ -37,7 +35,7 @@ func after_each() -> void:
 func _first_ns(layout: TrafficLayout) -> int:
 	for k: int in layout.vehicle_count():
 		if layout.vehicle_intersections[k] == FIRST_INTERSECTION:
-			if layout.vehicle_axes[k] == RoadNetwork.Axis.NS:
+			if layout.vehicle_axes[k] == TrafficPhaseModel.Axis.NS:
 				return k
 	return -1
 
@@ -157,16 +155,17 @@ func test_process_without_camera() -> void:
 ## Phasenwechsel bleibt ungezeichnet, nahe Kreuzungen schalten weiter um.
 func test_far_intersection_not_updated() -> void:
 	var layout := _controller.layout
+	var origin := layout.vehicle_positions[_first_ns(layout)]
 	var far_id := layout.intersection_count - 1
 	var far_k := -1
 	for k: int in layout.vehicle_count():
 		if layout.vehicle_intersections[k] == far_id:
-			layout.vehicle_positions[k] = FAR_LAMP
+			layout.vehicle_positions[k] = origin + FAR_LAMP
 			if far_k < 0:
 				far_k = k
 	var lights := TrafficLights.new()
 	lights.build(_controller)
-	lights._near = layout.near_intersections(Vector3.ZERO, TrafficLights.NEAR_DISTANCE)
+	lights._near = layout.near_intersections(origin, TrafficLights.NEAR_DISTANCE)
 	assert_true(not lights._near.has(far_id), "Ferne Kreuzung fehlt in der Nahliste")
 	var far_red := far_k * TrafficLights.LAMPS_PER_VEHICLE
 	var before := lights.lamp_level(far_red)

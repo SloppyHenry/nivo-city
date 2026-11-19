@@ -24,31 +24,7 @@ static func target_count(max_vehicles: int, density: float) -> int:
 	return roundi(max_vehicles * clampf(density, 0.0, 1.0))
 
 
-## Erzeugt bis zu [count] Autos: je bis [constant SPAWN_TRIES] Würfe, bis die
-## Position mindestens [constant MIN_SPAWN_DISTANCE] von allen bisherigen
-## Autos entfernt ist; ohne passenden Platz wird das Auto weggelassen.
-func spawn(
-	count: int, graph: RoadGraph, traffic: TrafficLightController, rng: RandomNumberGenerator
-) -> void:
-	for _i: int in count:
-		var driver := VehicleDriver.new()
-		var fits: bool = false
-		for _try: int in SPAWN_TRIES:
-			driver.setup(graph, traffic, rng, _next_id)
-			fits = _fits(driver)
-			if fits:
-				break
-		if not fits:
-			continue
-		var vehicle := Vehicle.new()
-		vehicle.name = "Vehicle%d" % _next_id
-		add_child(vehicle)
-		vehicle.setup(driver, VehicleParts.random_color(rng))
-		vehicles.append(vehicle)
-		_next_id += 1
-
-
-## Neue Stadt (E4 S3.3): bis zu [count] Autos auf zufälligen Spuren des
+## Bis zu [count] Autos auf zufälligen Spuren des
 ## [LaneNet], je mit Abstand [constant MIN_SPAWN_DISTANCE] zu den anderen.
 func spawn_lanes(
 	count: int, router: LaneRouter, traffic: TrafficLightController, rng: RandomNumberGenerator

@@ -28,7 +28,7 @@ const HALF: float = 0.5
 var vehicle_positions: Array[Vector3] = []
 ## Fahrtrichtung der ankommenden Autos, indexgleich mit [member vehicle_positions].
 var vehicle_dirs: Array[Vector3] = []
-## Achse der zugehörigen Straße ([constant RoadNetwork.Axis], indexgleich).
+## Achse der zugehörigen Straße ([enum TrafficPhaseModel.Axis], indexgleich).
 var vehicle_axes: Array[int] = []
 ## Index der Kreuzung, an der die Ampel steht, indexgleich.
 var vehicle_intersections: Array[int] = []
@@ -37,7 +37,7 @@ var vehicle_intersections: Array[int] = []
 var ped_positions: Array[Vector3] = []
 ## Richtung, in die das Signal leuchtet (quer über die Straße), indexgleich.
 var ped_facings: Array[Vector3] = []
-## Achse der gequerten Straße ([constant RoadNetwork.Axis], indexgleich).
+## Achse der gequerten Straße ([enum TrafficPhaseModel.Axis], indexgleich).
 var ped_road_axes: Array[int] = []
 ## Index der Kreuzung, zu der die Ampel gehört, indexgleich.
 var ped_intersections: Array[int] = []
@@ -49,18 +49,6 @@ var intersection_nodes: Array[int] = []
 var vehicle_edges: Array[int] = []
 ## Blockabstand der Karte (für Viertel-Batches der Ampelgehäuse, A1.4).
 var block_spacing: float = QuarterBatchNode.DEFAULT_SPACING
-
-
-## Legt alle Ampeln aus dem Straßennetz fest.
-static func build(network: RoadNetwork) -> TrafficLayout:
-	var layout := TrafficLayout.new()
-	layout.intersection_count = network.intersections.size()
-	layout.block_spacing = network.config.block_spacing
-	for i: int in network.intersections.size():
-		layout._add_vehicle_lights(network, i)
-		if network.has_pedestrian_crossings(i):
-			layout._add_ped_lights(i, network.intersections[i])
-	return layout
 
 
 ## Rechte Seite von [dir] in Fahrtrichtung (Beispiel: (0,0,1) -> (-1,0,0)).
@@ -77,38 +65,6 @@ func near_intersections(origin: Vector3, distance: float) -> Dictionary:
 		if (vehicle_positions[k] - origin).length_squared() <= limit:
 			result[vehicle_intersections[k]] = true
 	return result
-
-
-## Vier Fahrzeugampeln je Kreuzung: je Fahrtrichtung eine rechts der Spur.
-func _add_vehicle_lights(network: RoadNetwork, i: int) -> void:
-	var c := Vector3(network.intersections[i].x, 0.0, network.intersections[i].y)
-	var back: float = network.config.stop_offset() + POLE_BACK
-	var side: float = network.config.road_half_width + POLE_SIDE
-	for dir: Vector3 in TRAVEL_DIRS:
-		var pos: Vector3 = c - dir * back + right_of(dir) * side
-		var axis: int = RoadNetwork.Axis.NS if absf(dir.z) > HALF else RoadNetwork.Axis.EW
-		vehicle_positions.append(pos)
-		vehicle_dirs.append(dir)
-		vehicle_axes.append(axis)
-		vehicle_intersections.append(i)
-
-
-## Vier Fußgängerampeln je Kreuzung: je Überwegseite zwei Masten.
-func _add_ped_lights(i: int, c2: Vector2) -> void:
-	for sz: float in SIGNS:
-		for sx: float in SIGNS:
-			var pos := Vector3(c2.x + sx * PED_NEAR, 0.0, c2.y + sz * PED_FAR)
-			ped_positions.append(pos)
-			ped_facings.append(Vector3(-sx, 0.0, 0.0))
-			ped_road_axes.append(RoadNetwork.Axis.NS)
-			ped_intersections.append(i)
-	for sx: float in SIGNS:
-		for sz: float in SIGNS:
-			var pos := Vector3(c2.x + sx * PED_FAR, 0.0, c2.y + sz * PED_NEAR)
-			ped_positions.append(pos)
-			ped_facings.append(Vector3(0.0, 0.0, -sz))
-			ped_road_axes.append(RoadNetwork.Axis.EW)
-			ped_intersections.append(i)
 
 
 ## Anzahl aller Fahrzeugampeln.

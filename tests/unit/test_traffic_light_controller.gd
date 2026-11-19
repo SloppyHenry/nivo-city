@@ -11,18 +11,25 @@ const JUST_PAST_GREEN: float = 12.1
 
 ## Controller mit frischem Timing auf dem Standard-Stadtnetz.
 func _controller() -> TrafficLightController:
-	var c := TrafficLightController.new()
-	c.timing = TrafficTiming.new()
-	c.setup(RoadNetwork.build(CityConfig.new()))
-	return c
+	return TestRealCity.controller()
+
+
+## Erster Index an Kreuzung 0 mit Achse [axis] (0 = NS, 1 = EW).
+func _first(axes: Array[int], ints: Array[int], axis: int) -> int:
+	for k: int in axes.size():
+		if ints[k] == 0 and axes[k] == axis:
+			return k
+	return -1
 
 
 ## Je Kreuzung ein Modell und je Überweg ein Crosswalk.
 func test_one_model_per_intersection() -> void:
-	var net := RoadNetwork.build(CityConfig.new())
 	var c := _controller()
-	assert_eq(c.intersection_count(), net.intersections.size(), "Ein Phasenmodell je Kreuzung")
-	assert_eq(c.crosswalks.size(), net.crosswalks.size(), "Ein Crosswalk je Überweg")
+	var layout := TestRealCity.layout()
+	assert_eq(c.intersection_count(), layout.intersection_count, "Ein Phasenmodell je Kreuzung")
+	assert_eq(
+		c.crosswalks.size(), TestRealCity.walks().crosswalks.size(), "Ein Crosswalk je Überweg"
+	)
 	c.free()
 
 
@@ -47,12 +54,12 @@ func test_vehicle_signal_matches_model() -> void:
 			"Ampelbild folgt dem Kreuzungsmodell"
 		)
 	assert_eq(
-		c.get_vehicle_signal(0),
+		c.get_vehicle_signal(_first(layout.vehicle_axes, layout.vehicle_intersections, 0)),
 		TrafficPhaseModel.Light.GREEN,
 		"NS-Ampel Kreuzung 0 ist bei Zeit 0 grün"
 	)
 	assert_eq(
-		c.get_vehicle_signal(2),
+		c.get_vehicle_signal(_first(layout.vehicle_axes, layout.vehicle_intersections, 1)),
 		TrafficPhaseModel.Light.RED,
 		"EW-Ampel Kreuzung 0 ist bei Zeit 0 rot"
 	)
@@ -62,8 +69,13 @@ func test_vehicle_signal_matches_model() -> void:
 ## Bei NS-Grün darf die NS-Straße nicht gequert werden, die EW-Straße wohl.
 func test_pedestrians_wait_on_ns_green() -> void:
 	var c := _controller()
-	assert_false(c.can_pedestrian_start(0, NEED), "NS-Überweg bei Zeit 0 gesperrt")
-	assert_true(c.can_pedestrian_start(1, NEED), "EW-Überweg bei Zeit 0 frei")
+	var axes: Array[int] = []
+	var ints: Array[int] = []
+	for cw: Crosswalk in c.crosswalks:
+		axes.append(cw.road_axis)
+		ints.append(cw.intersection)
+	assert_false(c.can_pedestrian_start(_first(axes, ints, 0), NEED), "NS-Überweg bei 0 gesperrt")
+	assert_true(c.can_pedestrian_start(_first(axes, ints, 1), NEED), "EW-Überweg bei 0 frei")
 	c.free()
 
 

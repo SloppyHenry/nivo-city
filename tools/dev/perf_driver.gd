@@ -42,7 +42,6 @@ const OFF_NODES: Dictionary = {
 	"furniture": "StreetFurniture",
 	"trees": "Trees",
 	"plants": "Plants",
-	"zones": "ZoneStreamer",
 }
 
 

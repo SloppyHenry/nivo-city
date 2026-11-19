@@ -2,21 +2,12 @@ class_name SidewalkGraph
 extends RefCounted
 ## Gehweg-Graph für Fußgänger: rein Geometrie, keine Nodes.
 ##
-## Die Knoten liegen als [Vector2] in der xz-Ebene. Je Gehwegplatte werden
-## vier Eckpunkte auf der Mittellinie angelegt und als Ring verbunden;
-## Überwege verbinden zusätzlich die nächsten Knoten beiderseits der Fahrbahn.
-## Der zu einem Überweg gehörende Index einer Kante wird in
+## Die Knoten liegen als [Vector2] in der xz-Ebene; gebaut von
+## [GraphSidewalks]. Der zu einem Überweg gehörende Index einer Kante wird in
 ## [code]_crossings[/code] abgelegt (Schlüssel [code]a * KEY_BASE + b[/code]
 ## mit a < b).
-##
-## Das Straßennetz liefert Gehwegplatten nur in Siedlungsgebieten, darum
-## entstehen dort und nie Knoten am Außenrand der Region.
 
 const KEY_BASE: int = 100000
-const HALF: float = 0.5
-## Spielraum über der Reichweite eines Überwegs: weiter entfernte Knoten werden
-## nicht verbunden (Landkreuzungen ohne Gehweg bleiben frei).
-const CROSS_SLACK: float = 2.5
 
 ## Knotenpunkte der Fußgängerwege.
 var nodes: Array[Vector2] = []
@@ -26,15 +17,6 @@ var neighbors: Array = []
 var sidewalk_y: float = 0.0
 ## Überweg-Index je Kante, Schlüssel wie oben beschrieben.
 var _crossings: Dictionary = {}
-
-
-## Baut den Graphen aus dem Straßennetz (Platten-Ringe und Überwege).
-static func build(network: RoadNetwork) -> SidewalkGraph:
-	var graph := SidewalkGraph.new()
-	graph.sidewalk_y = network.config.curb_height
-	graph._build_rings(network)
-	graph._build_crossings(network)
-	return graph
 
 
 ## Schlüssel für die Kante a-b mit a < b.
@@ -51,52 +33,12 @@ func _add_node(point: Vector2) -> int:
 	return nodes.size() - 1
 
 
-## Vier Eckknoten je Platte auf deren Mittellinie, als Ring verbunden.
-func _build_rings(network: RoadNetwork) -> void:
-	var shrink: float = network.config.sidewalk_width * HALF
-	for slab: Rect2 in network.sidewalk_slabs:
-		var mid: Rect2 = slab.grow(-shrink)
-		var base: int = nodes.size()
-		_add_node(mid.position)
-		_add_node(Vector2(mid.end.x, mid.position.y))
-		_add_node(mid.end)
-		_add_node(Vector2(mid.position.x, mid.end.y))
-		_link(base, base + 1)
-		_link(base + 1, base + 2)
-		_link(base + 2, base + 3)
-		_link(base + 3, base)
-
-
-## Jeder Überweg verbindet die nächstliegenden Knoten beiderseits der Fahrbahn.
-## Überwege an Landkreuzungen sind wirkungslos: dort fehlt der Gehweg, darum
-## wird nur verbunden, wenn ein Knoten nahe genug liegt.
-func _build_crossings(network: RoadNetwork) -> void:
-	var sw: float = network.config.sidewalk_width * HALF
-	for k: int in network.crosswalks.size():
-		var cw: Rect2 = network.crosswalks[k]
-		var c: Vector2 = cw.get_center()
-		var a: int = -1
-		var b: int = -1
-		if network.crosswalk_axes[k] == RoadNetwork.Axis.NS:
-			var reach_x: float = cw.size.x * HALF + sw
-			a = _nearest(c + Vector2(-reach_x, 0.0), reach_x + CROSS_SLACK)
-			b = _nearest(c + Vector2(reach_x, 0.0), reach_x + CROSS_SLACK)
-		else:
-			var reach_z: float = cw.size.y * HALF + sw
-			a = _nearest(c + Vector2(0.0, -reach_z), reach_z + CROSS_SLACK)
-			b = _nearest(c + Vector2(0.0, reach_z), reach_z + CROSS_SLACK)
-		if a < 0 or a == b or b < 0:
-			continue
-		_link(a, b)
-		_crossings[_key(a, b)] = k
-
-
-## Neue Stadt (E4 S3.5): Knoten von außen anlegen ([GraphSidewalks]).
+## Knoten von außen anlegen ([GraphSidewalks]).
 func add_node(point: Vector2) -> int:
 	return _add_node(point)
 
 
-## Neue Stadt: Kante a-b als Überweg [k] eintragen (verbindet beide Knoten).
+## Kante a-b als Überweg [k] eintragen (verbindet beide Knoten).
 func set_crossing(a: int, b: int, k: int) -> void:
 	_link(a, b)
 	_crossings[_key(a, b)] = k

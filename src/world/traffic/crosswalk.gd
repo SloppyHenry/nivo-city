@@ -9,7 +9,7 @@ extends RefCounted
 var id: int = 0
 ## Fläche des Überwegs in der xz-Ebene.
 var area: Rect2 = Rect2()
-## RoadNetwork.Axis der gequerten Straße.
+## [enum TrafficPhaseModel.Axis] der gequerten Straße.
 var road_axis: int = 0
 ## Index der zugehörigen Kreuzung.
 var intersection: int = 0

@@ -28,3 +28,41 @@ static func graph() -> StreetGraph:
 	if _graph == null:
 		_graph = StreetGraph.build(plan())
 	return _graph
+
+
+static var _layout: TrafficLayout = null
+static var _walks: GraphSidewalks = null
+static var _lanes: LaneNet = null
+
+
+## Ampel-Layout der Stadt 1.
+static func layout() -> TrafficLayout:
+	if _layout == null:
+		_layout = GraphTrafficLayout.build(graph(), plan())
+	return _layout
+
+
+## Gehweg-Graph mit Überwegen der Stadt 1.
+static func walks() -> GraphSidewalks:
+	if _walks == null:
+		_walks = GraphSidewalks.build(graph(), layout())
+	return _walks
+
+
+## Spurnetz der Stadt 1.
+static func lanes() -> LaneNet:
+	if _lanes == null:
+		_lanes = LaneNet.build(graph(), plan(), layout(), walks().crossings)
+	return _lanes
+
+
+## Neuer Ampel-Controller (nicht im Baum) mit Layout und frischen Überwegen.
+static func controller() -> TrafficLightController:
+	var c := TrafficLightController.new()
+	c.timing = TrafficTiming.new()
+	c.setup_layout(GraphTrafficLayout.build(graph(), plan()))
+	var fresh: Array[Crosswalk] = []
+	for cw: Crosswalk in walks().crosswalks:
+		fresh.append(Crosswalk.new(cw.id, cw.area, cw.road_axis, cw.intersection))
+	c.crosswalks = fresh
+	return c

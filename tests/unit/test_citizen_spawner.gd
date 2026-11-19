@@ -27,19 +27,15 @@ const GRAPH_Y_TOL: float = 0.0001
 
 ## Welt aus Netz, Graph, Ampel und Zufall mit festem Seed.
 func _world() -> Dictionary:
-	var config := CityConfig.new()
-	var network := RoadNetwork.build(config)
-	var graph := SidewalkGraph.build(network)
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(network)
+	var graph := TestRealCity.walks().graph
+	var controller := TestRealCity.controller()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	return {
 		"graph": graph,
 		"controller": controller,
 		"rng": rng,
-		"sidewalk_y": config.curb_height,
+		"sidewalk_y": graph.sidewalk_y,
 	}
 
 
@@ -166,28 +162,6 @@ func test_followers_stay_beside_leader() -> void:
 		var dy: float = citizen.brain.position.y - citizen.leader.brain.position.y
 		assert_true(Vector2(dx, dy).length() <= FOLLOW_MAX, "Begleitung nahe Anführer:in")
 	assert_true(followers > 0, "Es gibt mindestens eine Begleitung")
-	root.free()
-	controller.free()
-
-
-## Auf der Zone-Karte starten alle Bürger:innen auf Gehwegen der Siedlungsgebiete.
-func test_starts_only_in_settlement() -> void:
-	var cfg := CityConfig.new()
-	cfg.grid_count = 17
-	cfg.half_extent = 452.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED
-	var net := RoadNetwork.build(cfg, ZonePlanner.plan(cfg, rng))
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(net)
-	var root := Node.new()
-	var spawner := CitizenSpawner.new()
-	root.add_child(spawner)
-	spawner.spawn(COUNT, SidewalkGraph.build(net), controller, rng)
-	assert_true(net.zones.cells_of_zone(ZoneMap.Zone.SUBURB).size() > 0, "Die Karte hat Vorstadt.")
-	for citizen: Citizen in spawner.citizens:
-		assert_true(net.settlement_at(citizen.brain.position), "Start auf dem Land.")
 	root.free()
 	controller.free()
 

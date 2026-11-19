@@ -83,3 +83,27 @@ func distances(goal: int) -> PackedFloat32Array:
 				heap.push(nd, q)
 	_dist[goal] = dist
 	return dist
+
+
+## Geschlossene Runde für die Menü-Kamera: von Spur [start] zur Spur [goal]
+## und zurück, je kürzester Weg; Punkte (xz) etwa alle [step] m.
+func loop_points(start: int, goal: int, step: float = 8.0) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for leg: Vector2i in [Vector2i(start, goal), Vector2i(goal, start)]:
+		var dist := distances(leg.y)
+		var p := leg.x
+		var guard := 0
+		while p != leg.y and guard < 2000 and not is_inf(dist[p]):
+			for q: Vector3 in net.pieces[p].points:
+				var v := Vector2(q.x, q.z)
+				if out.is_empty() or out[out.size() - 1].distance_to(v) >= step:
+					out.append(v)
+			var best := -1
+			for o: int in net.pieces[p].next:
+				if best < 0 or dist[o] < dist[best]:
+					best = o
+			p = best
+			guard += 1
+			if p < 0:
+				break
+	return out

@@ -31,15 +31,11 @@ const SEED: int = 6
 
 ## Netz, Graph, Ampel und Zufall mit festem Seed.
 func _base(seed_value: int) -> Dictionary:
-	var config := CityConfig.new()
-	var network := RoadNetwork.build(config)
-	var graph := RoadGraph.build(network)
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(network)
+	var controller := TestRealCity.controller()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	return {"graph": graph, "controller": controller, "rng": rng}
+	var router := LaneRouter.create(TestRealCity.lanes(), rng)
+	return {"graph": router, "controller": controller, "rng": rng}
 
 
 ## Welt mit eingehängter Traffic und [constant COUNT] Autos.
@@ -48,7 +44,7 @@ func _world(seed_value: int) -> Dictionary:
 	var root := Node.new()
 	var traffic := VehicleTraffic.new()
 	root.add_child(traffic)
-	traffic.spawn(COUNT, base["graph"], base["controller"], base["rng"])
+	traffic.spawn_lanes(COUNT, base["graph"], base["controller"], base["rng"])
 	return {
 		"controller": base["controller"],
 		"traffic": traffic,
@@ -148,7 +144,7 @@ func test_obstacle_stops_car() -> void:
 	var root := Node.new()
 	var traffic := VehicleTraffic.new()
 	root.add_child(traffic)
-	traffic.spawn(1, base["graph"], base["controller"], base["rng"])
+	traffic.spawn_lanes(1, base["graph"], base["controller"], base["rng"])
 	assert_true(traffic.vehicles.size() == 1, "ein Auto erzeugt")
 	var vehicle: Vehicle = traffic.vehicles[0]
 	var p: Vector2 = vehicle.driver.position()
@@ -172,21 +168,21 @@ func test_step_uses_same_gap_as_lead_gap_of() -> void:
 	var root := Node.new()
 	var traffic := VehicleTraffic.new()
 	root.add_child(traffic)
-	traffic.spawn(PAIR_COUNT, base["graph"], base["controller"], base["rng"])
+	traffic.spawn_lanes(PAIR_COUNT, base["graph"], base["controller"], base["rng"])
 	assert_true(traffic.vehicles.size() == PAIR_COUNT, "drei Autos erzeugt")
 	var car: Vehicle = traffic.vehicles[0]
 	var lead: Vehicle = traffic.vehicles[1]
 	var behind: Vehicle = traffic.vehicles[2]
-	for driver: VehicleDriver in [car.driver, lead.driver, behind.driver]:
-		driver.node = car.driver.node
-		driver.dir = car.driver.dir
-		driver.next_dir = car.driver.next_dir
-		driver.mode = VehicleDriver.Mode.SEGMENT
-		driver.cruise = DRIVE_SPEED
-		driver.speed = DRIVE_SPEED
-	car.driver.s = 0.0
-	lead.driver.s = OBSTACLE_DIST
-	behind.driver.s = -OBSTACLE_DIST
+	var router: LaneRouter = base["graph"]
+	var lane := _longest_lane(router.net)
+	var starts := [OBSTACLE_DIST * 2.0, OBSTACLE_DIST * 3.0, OBSTACLE_DIST]
+	var cars: Array[Vehicle] = [car, lead, behind]
+	for k: int in cars.size():
+		var d := cars[k].driver as LaneDriver
+		d.setup_lane(router, d.traffic, d.rng, d.id, lane, starts[k])
+		d.factor = DRIVE_SPEED / router.net.pieces[lane].speed
+		d.cruise = DRIVE_SPEED
+		d.speed = DRIVE_SPEED
 	var gap: float = traffic.lead_gap_of(car)
 	assert_true(gap > 0.0, "Lücke vor dem Schritt positiv")
 	traffic.step(STEP)
@@ -195,6 +191,15 @@ func test_step_uses_same_gap_as_lead_gap_of() -> void:
 	)
 	root.free()
 	(base["controller"] as TrafficLightController).free()
+
+
+## Längste Spur des Netzes (drei Autos passen hintereinander).
+func _longest_lane(net: LaneNet) -> int:
+	var best := -1
+	for i: int in net.lane_indices():
+		if best < 0 or net.pieces[i].length > net.pieces[best].length:
+			best = i
+	return best
 
 
 ## Der Versatz zur Kamera, der alle Autos schlafen lässt (über 360 m).

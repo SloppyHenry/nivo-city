@@ -3,12 +3,16 @@ extends Control
 ## Lebendiger Menü-Hintergrund: die echte Stadt, in der die Kamera langsam durch
 ## die Straßen fliegt. Gerendert wird im Pixel-Look wie im Spiel.
 
+## Seed für die Wahl der Menü-Runde.
+const LOOP_SEED := 77
 const PIXEL_VIEWPORT: PackedScene = preload("res://src/world/environment/pixel_viewport.tscn")
 
 ## Die Kamerafahrt.
 var camera: CinematicCamera
-## Die Stadt hinter dem Menü.
-var city: CityGenerator
+## Straßen und Leben der Stadt hinter dem Menü (ohne Gebäude: deren Planung
+## dauert noch über 30 s, siehe OFFENE_PUNKTE).
+var streets: StreetBuilder
+var life: CityLife
 
 
 ## Baut Viewport, Umgebung, Stadt und Kamera auf.
@@ -23,7 +27,14 @@ func _ready() -> void:
 	view.add_child(scene3d)
 	scene3d.add_child(NightEnvironment.new())
 	camera = CinematicCamera.new()
-	city = CityGenerator.new()
-	city.city_built.connect(camera.follow_network)
 	scene3d.add_child(camera)
-	scene3d.add_child(city)
+	streets = StreetBuilder.new()
+	scene3d.add_child(streets)
+	life = CityLife.new()
+	scene3d.add_child(life)
+	life.build(streets.graph, streets.plan, [] as Array[GlbPlacement])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = LOOP_SEED
+	var lanes := life.router.net.lane_indices()
+	var start := lanes[rng.randi_range(0, lanes.size() - 1)]
+	camera.follow_points(life.router.loop_points(start, life.router.goals[0]))

@@ -25,21 +25,6 @@ static func from_points(pts: Array[Vector2]) -> CinematicPath:
 	return path
 
 
-## Rechteck entlang der Straßenlinien: [lines_x[inset]] und die gespiegelte
-## Linie, ebenso für [lines_z]. Reihenfolge: (x0, z0), (x1, z0), (x1, z1),
-## (x0, z1). Zu großes [inset] wird auf (size − 1) / 2 − 1 begrenzt (min. 0).
-static func around_streets(
-	lines_x: Array[float], lines_z: Array[float], inset: int
-) -> CinematicPath:
-	var limit: int = maxi((lines_x.size() - 1) / 2 - 1, 0)
-	var i: int = clampi(inset, 0, limit)
-	var x0: float = lines_x[i]
-	var x1: float = lines_x[lines_x.size() - 1 - i]
-	var z0: float = lines_z[i]
-	var z1: float = lines_z[lines_z.size() - 1 - i]
-	return from_points([Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)])
-
-
 ## Berechnet die Kantenlängen (auch die Schlusskante) und die Gesamtlänge.
 func _compute() -> void:
 	_lengths.clear()

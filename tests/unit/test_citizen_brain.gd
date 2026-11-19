@@ -32,11 +32,8 @@ const NAME_CROSS: StringName = &"cross"
 
 ## Gehirn auf dem Standard-Stadtnetz mit festem Seed.
 func _setup(seed_value: int) -> Dictionary:
-	var network := RoadNetwork.build(CityConfig.new())
-	var graph := SidewalkGraph.build(network)
-	var controller := TrafficLightController.new()
-	controller.timing = TrafficTiming.new()
-	controller.setup(network)
+	var graph := TestRealCity.walks().graph
+	var controller := TestRealCity.controller()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var brain := CitizenBrain.new()

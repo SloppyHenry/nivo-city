@@ -17,9 +17,7 @@ const AHEAD: float = 3.0
 const AHEAD_OVER: float = 4.0
 ## Straßenlinien und deren Umfang; inset-Werte.
 const STREET_LINES: Array[float] = [-44.0, 0.0, 44.0]
-const STREET_LINES_BIG: Array[float] = [-88.0, -44.0, 0.0, 44.0, 88.0]
 const STREET_PERIM: float = 352.0
-const INSET_1: int = 1
 const FOUR_POINTS: int = 4
 ## Erwartete Positionen auf dem Qurat und auf der Straßenbahn-Ecke.
 const START_POS: Vector2 = Vector2(0.0, 0.0)
@@ -77,18 +75,6 @@ func test_look_target_ahead() -> void:
 	var path := _square()
 	assert_eq(path.look_target(HALF_EDGE, AHEAD), path.sample(HALF_EDGE + AHEAD))
 	assert_eq(path.look_target(BEFORE_CORNER, AHEAD_OVER), TURN_POS, "Ecke")
-
-
-## Die Straßenbahn hat vier Ecken und den erwarteten Umfang; ein zu großes
-## inset wird begrenzt und liefert dieselbe Bahn.
-func test_around_streets() -> void:
-	var small := CinematicPath.around_streets(STREET_LINES, STREET_LINES, 0)
-	assert_eq(small.points.size(), FOUR_POINTS, "vier Ecken")
-	assert_eq(small.total, STREET_PERIM, "4 × 88")
-	var clamped := CinematicPath.around_streets(STREET_LINES, STREET_LINES, INSET_1)
-	assert_eq(clamped.total, STREET_PERIM, "inset auf 0 begrenzt")
-	var big := CinematicPath.around_streets(STREET_LINES_BIG, STREET_LINES_BIG, INSET_1)
-	assert_eq(big.total, STREET_PERIM, "Ecken bei ±44")
 
 
 ## Eine leere Bahn liefert Ausweichwerte ohne Rechnerei.
