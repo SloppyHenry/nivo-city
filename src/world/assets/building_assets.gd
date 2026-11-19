@@ -12,7 +12,10 @@ const DEFAULT_FERN_AB := 220.0
 const SKIP: PackedStringArray = ["_innen", "_fern"]
 ## Fensterlicht der Nah-Stufe: Namensteil, Leuchtstärke (E5, so hell wie die Fern-Textur).
 const WINDOW_LIGHT := "glaslicht"
-const WINDOW_ENERGY := 3.0
+const WINDOW_ENERGY := 0.8
+## Leuchtstärke der Fern-Fassadentextur (`vx_fern_*`), sonst überbelichtet.
+const FERN_FACADE := "vx_fern_"
+const FERN_ENERGY := 0.6
 
 static var _bright: Dictionary = {}
 
@@ -66,6 +69,8 @@ static func _load(key: String) -> Dictionary:
 	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern", true)
 	if far.get_surface_count() == 0:
 		far = box_mesh(near.get_aabb())
+	else:
+		_set_energy(far as ArrayMesh, FERN_FACADE, FERN_ENERGY, false)
 	var lod := GlbMeta.lod(root)
 	var out := {
 		"aabb": near.get_aabb(),
@@ -106,15 +111,21 @@ static func _json(root: Node, key: StringName) -> Variant:
 ## Fensterlicht hell und deckend: Nah sonst viel dunkler als die Fern-Textur,
 ## die Fenster schienen beim Näherkommen auszugehen. Deckend spart den Vorpass.
 static func brighten_windows(mesh: ArrayMesh) -> void:
+	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
+
+
+## Materialien mit [part] im Namen bekommen Leuchtstärke [energy]; [opaque] macht sie deckend.
+static func _set_energy(mesh: ArrayMesh, part: String, energy: float, opaque: bool) -> void:
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
+		if mat == null or not mat.resource_name.contains(part):
 			continue
 		if not _bright.has(mat):
 			var lit := mat.duplicate() as StandardMaterial3D
-			lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-			lit.albedo_color.a = 1.0
-			lit.emission_energy_multiplier = WINDOW_ENERGY
+			if opaque:
+				lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+				lit.albedo_color.a = 1.0
+			lit.emission_energy_multiplier = energy
 			_bright[mat] = lit
 		mesh.surface_set_material(i, _bright[mat])
 
