@@ -3,12 +3,12 @@ extends Node
 ## Spielwelt: enthält die generierte Stadt, die Kamera und das HUD.
 ##
 ## Hier lassen sich Pixelgröße, Glow, Nebel, Helligkeit, Kontrast, Sättigung und
-## Sichtfeld ausprobieren. Die Stadt baut der [CityGenerator] selbst.
+## Sichtfeld ausprobieren. Die Stadt bauen [StreetBuilder] und [CityBuildings] (neue Stadt seit E4).
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 const HINT: String = (
 	"WASD: bewegen · Mausrad: zoomen · Q/E: drehen · "
-	+ "F1: Einstellungen · ESC: Menü · F2: fahren"
+	+ "Leertaste: schneller · F1: Einstellungen · ESC: Menü"
 )
 const DRIVE_HINT: String = "W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · F2/ESC: aussteigen"
 
@@ -33,7 +33,9 @@ func _ready() -> void:
 ## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.
 func _setup_driving() -> void:
 	var view: SubViewport = $PixelViewport/SubViewport
-	var city: CityGenerator = view.get_node("Scene3D/City") as CityGenerator
+	var city: CityGenerator = view.get_node_or_null("Scene3D/City") as CityGenerator
+	if city == null:
+		return  # Autos fahren erst nach dem Verkehrs-Umzug (E4 S3.3) wieder.
 	var camera: DebugCamera = view.get_node("Scene3D/Camera3D") as DebugCamera
 	var drive := DriveController.new()
 	drive.name = "DriveController"
