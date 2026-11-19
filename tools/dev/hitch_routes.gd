@@ -91,9 +91,9 @@ static func auto_start_heading() -> float:
 ## AUTO_START; liefert das Auto oder null bei Fehler.
 static func auto_spawn(scene: Node) -> Node:
 	var drive: Node = scene.get_node_or_null("DriveController")
-	var city: Node = scene.find_child("City", true, false)
+	var city: Node = scene.find_child("CityLife", true, false)
 	if drive == null or city == null:
-		push_error("Auto-Route: DriveController oder City fehlt.")
+		push_error("Auto-Route: DriveController oder CityLife fehlt.")
 		return null
 	var vehicles: Array = city.get("vehicles").get("vehicles")
 	if vehicles.is_empty():

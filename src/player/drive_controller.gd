@@ -16,18 +16,18 @@ const MAP_HALF: float = 5000.0
 ## Das Spielerauto, solange gefahren wird.
 var car: PlayerCar = null
 var _camera: DebugCamera
-var _city: CityGenerator
+var _city: CityLife
 var _view: SubViewport
 var _press: Vector2 = Vector2.ZERO
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-## Verbindet Kamera, Stadt und die Render-SubViewport.
-func setup(camera: DebugCamera, city: CityGenerator, view: SubViewport) -> void:
+## Verbindet Kamera, Stadtleben ([CityLife]) und die Render-SubViewport.
+func setup(camera: DebugCamera, city: CityLife, view: SubViewport) -> void:
 	_camera = camera
 	_city = city
 	_view = view
-	_rng.seed = city.config.seed
+	_rng.seed = CityLife.SEED
 
 
 ## Index des Punkts, der der Maus am nächsten liegt und innerhalb des Radius.
@@ -129,7 +129,7 @@ func _start(vehicle: Vehicle) -> void:
 	car = PlayerCar.new()
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
-	car.setup(color, _city.network.building_lots, MAP_HALF)
+	car.setup(color, _city.lots, MAP_HALF)
 	car.place(pos, atan2(h.x, h.y))
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
@@ -144,5 +144,5 @@ func release() -> void:
 	car = null
 	_camera.process_mode = Node.PROCESS_MODE_INHERIT
 	_camera.make_current()
-	_city.vehicles.spawn(1, _city.road_graph, _city.traffic, _rng)
+	_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 	driving_changed.emit(false)

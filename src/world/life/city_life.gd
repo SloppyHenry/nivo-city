@@ -14,12 +14,17 @@ var traffic_layout: TrafficLayout = null
 var lanes: LaneNet = null
 var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
+## Bürger:innen (S3.5); null, solange es keine gibt.
+var citizens: CitizenSpawner = null
+## Achsparallele Hüllrechtecke der Gebäude (Kollision des Spielerautos).
+var lots: Array[Rect2] = []
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
 func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlacement]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
+	lots = building_rects(buildings)
 	lamps = StreetLamps.new()
 	lamps.name = "StreetLamps"
 	add_child(lamps)
@@ -69,3 +74,16 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 	lights.name = "TrafficLights"
 	add_child(lights)
 	lights.build(controller)
+
+
+## Hüllrechteck je Gebäude-Grundriss (xz).
+static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for b: GlbPlacement in buildings:
+		if b.footprint.size() < 3:
+			continue
+		var r := Rect2(b.footprint[0], Vector2.ZERO)
+		for q: Vector2 in b.footprint:
+			r = r.expand(q)
+		out.append(r)
+	return out

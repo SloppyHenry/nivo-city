@@ -43,9 +43,7 @@ func _build_life() -> void:
 ## Spielerauto-Steuerung anlegen und den Hinweistext mitführen.
 func _setup_driving() -> void:
 	var view: SubViewport = $PixelViewport/SubViewport
-	var city: CityGenerator = view.get_node_or_null("Scene3D/City") as CityGenerator
-	if city == null:
-		return  # Autos fahren erst nach dem Verkehrs-Umzug (E4 S3.3) wieder.
+	var city: CityLife = view.get_node("Scene3D/CityLife") as CityLife
 	var camera: DebugCamera = view.get_node("Scene3D/Camera3D") as DebugCamera
 	var drive := DriveController.new()
 	drive.name = "DriveController"
