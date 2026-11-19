@@ -54,20 +54,28 @@ class Piece:
 	var group: int = -1
 	## Fahrzeugampel am Spurende (Index im [TrafficLayout]) oder -1.
 	var light: int = -1
+	## Überweg am Spurende / am Spuranfang ([GraphSidewalks]) oder -1.
+	var cw_in: int = -1
+	var cw_out: int = -1
 
 
 var pieces: Array[Piece] = []
 ## Nur beim Bau: Verbund je Knoten und (Knoten, Kante) -> Ampel.
 var _groups := PackedInt32Array()
 var _lights := {}
+var _crossings := {}
 ## Verbund-Schlüssel -> ankommende Spuren / abgehende Spuren.
 var incoming := {}
 var outgoing := {}
 
 
-## Baut Spuren und Abbiegewege; [lights] = (Knoten, Kante) -> Ampelindex.
-static func build(graph: StreetGraph, plan: StreetPlanData, layout: TrafficLayout) -> LaneNet:
+## Baut Spuren und Abbiegewege; Ampeln aus [layout], Überwege aus
+## [crossings] (Vector2i(Knoten, Kante) -> Überweg, [member GraphSidewalks.crossings]).
+static func build(
+	graph: StreetGraph, plan: StreetPlanData, layout: TrafficLayout, crossings: Dictionary = {}
+) -> LaneNet:
 	var net := LaneNet.new()
+	net._crossings = crossings
 	net._groups = group_of_nodes(graph)
 	if layout != null:
 		for k: int in layout.vehicle_count():
@@ -132,6 +140,8 @@ func _finish(p: Piece, e: StreetGraph.Edge, edge: int, lane: Vector2i, end_node:
 	p.group = _groups[end_node]
 	p.light = _lights.get(Vector2i(end_node, edge), -1)
 	var start := e.a if end_node == e.b else e.b
+	p.cw_in = _crossings.get(Vector2i(end_node, edge), -1)
+	p.cw_out = _crossings.get(Vector2i(start, edge), -1)
 	var idx := add_piece(p)
 	_push(incoming, p.group, idx)
 	_push(outgoing, _groups[start], idx)

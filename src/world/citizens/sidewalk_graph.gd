@@ -91,6 +91,17 @@ func _build_crossings(network: RoadNetwork) -> void:
 		_crossings[_key(a, b)] = k
 
 
+## Neue Stadt (E4 S3.5): Knoten von außen anlegen ([GraphSidewalks]).
+func add_node(point: Vector2) -> int:
+	return _add_node(point)
+
+
+## Neue Stadt: Kante a-b als Überweg [k] eintragen (verbindet beide Knoten).
+func set_crossing(a: int, b: int, k: int) -> void:
+	_link(a, b)
+	_crossings[_key(a, b)] = k
+
+
 ## Index des Knotens mit dem geringsten Abstand zu [point]; -1 über [limit].
 func _nearest(point: Vector2, limit: float) -> int:
 	var best: int = -1

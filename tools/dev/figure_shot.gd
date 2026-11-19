@@ -12,8 +12,8 @@ const FIRST_SHOT: int = 150
 const LAST_SHOT: int = 260
 ## Frame, ab dem die Kamera auf eine Bürgerin mit Hund gelegt wird.
 const DOG_AIM: int = 200
-## Suchradius der Figuren um den Blickpunkt in m.
-const SEARCH_RADIUS: float = 40.0
+## Suchradius der Figuren um die Kartenmitte in m (neue Stadt: unbegrenzt, nächste gewinnt).
+const SEARCH_RADIUS: float = 1.0e9
 ## Blickpunkt über dem Boden der Figuren.
 const LOOK_Y: float = 0.9
 ## Kamera-Einstellung: yaw, pitch und Abstand in m.

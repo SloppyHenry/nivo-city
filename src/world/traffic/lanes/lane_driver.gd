@@ -73,7 +73,8 @@ func distance_to_stop() -> float:
 	return maxf(0.0, net.pieces[piece].length - s - CAR_HALF_LENGTH)
 
 
-## Rot hält, Gelb hält, wenn der Bremsweg reicht; ohne Ampel nie.
+## Rot hält, Gelb hält, wenn der Bremsweg reicht; ein belegter Überweg vor
+## mir oder hinter dem Abbiegeweg hält auch bei Grün. Ohne Ampel nie.
 func must_stop() -> bool:
 	var p := net.pieces[piece]
 	if p.kind != LaneNet.Kind.LANE or p.light < 0 or traffic == null:
@@ -81,9 +82,16 @@ func must_stop() -> bool:
 	var light := traffic.get_vehicle_signal(p.light)
 	if light == TrafficPhaseModel.Light.RED:
 		return true
+	var blocked := _occupied(p.cw_in)
+	if next_piece >= 0 and not net.pieces[next_piece].next.is_empty():
+		blocked = blocked or _occupied(net.pieces[net.pieces[next_piece].next[0]].cw_out)
 	if light == TrafficPhaseModel.Light.YELLOW:
-		return distance_to_stop() > speed * speed / (2.0 * DECEL) + YELLOW_SAFETY
-	return false
+		return blocked or distance_to_stop() > speed * speed / (2.0 * DECEL) + YELLOW_SAFETY
+	return blocked
+
+
+func _occupied(cw: int) -> bool:
+	return cw >= 0 and cw < traffic.crosswalks.size() and traffic.crosswalks[cw].is_occupied()
 
 
 func update(delta: float, lead_gap: float) -> void:

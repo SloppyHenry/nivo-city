@@ -5,12 +5,14 @@ extends Node3D
 ## [method build] auf, sobald [StreetBuilder] und [CityBuildings] fertig sind.
 
 const SEED := 6161
+const CONFIG := "res://resources/config/city_config_default.tres"
 ## Kantenlänge der Viertel-Batches (m): grob, damit die Draw Calls klein bleiben.
 const BATCH_CELL := 120.0
 
 var lamps: StreetLamps = null
 var controller: TrafficLightController = null
 var traffic_layout: TrafficLayout = null
+var walks: GraphSidewalks = null
 var lanes: LaneNet = null
 var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
@@ -41,19 +43,21 @@ func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlaceme
 	signs.name = "NeonSigns"
 	add_child(signs)
 	signs.build(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL)
+	walks = GraphSidewalks.build(graph, traffic_layout)
+	controller.crosswalks = walks.crosswalks
 	_build_vehicles(graph, plan, rng)
+	_build_citizens(rng)
 
 
 ## KI-Autos auf dem Spurnetz (S3.3); Zahl nach Verkehrsdichte.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
-	lanes = LaneNet.build(graph, plan, traffic_layout)
+	lanes = LaneNet.build(graph, plan, traffic_layout, walks.crossings)
 	router = LaneRouter.create(lanes, rng)
 	vehicles = VehicleTraffic.new()
 	vehicles.name = "Vehicles"
 	add_child(vehicles)
-	var config := load(CityGenerator.DEFAULT_CONFIG) as CityConfig
 	var count := VehicleTraffic.target_count(
-		config.max_vehicles, Settings.data.graphics.traffic_density
+		_config().max_vehicles, Settings.data.graphics.traffic_density
 	)
 	vehicles.spawn_lanes(count, router, controller, rng)
 	var lights := VehicleLights.new()
@@ -74,6 +78,22 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 	lights.name = "TrafficLights"
 	add_child(lights)
 	lights.build(controller)
+
+
+## Bürger:innen auf dem Gehweg-Graphen (S3.5); Zahl nach Bevölkerungsdichte.
+func _build_citizens(rng: RandomNumberGenerator) -> void:
+	citizens = CitizenSpawner.new()
+	citizens.name = "Citizens"
+	add_child(citizens)
+	var count := CitizenSpawner.target_count(
+		_config().max_citizens, Settings.data.graphics.citizen_density
+	)
+	citizens.spawn(count, walks.graph, controller, rng)
+
+
+## Stadt-Einstellungen (Zahl der Autos und Bürger:innen; perf_driver setzt sie).
+static func _config() -> CityConfig:
+	return load(CONFIG) as CityConfig
 
 
 ## Hüllrechteck je Gebäude-Grundriss (xz).
