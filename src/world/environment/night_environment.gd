@@ -138,6 +138,9 @@ func _create_moon() -> DirectionalLight3D:
 	light.name = "MoonLight"
 	light.light_color = NeonPalette.MOON
 	light.light_energy = MOON_ENERGY
+	# Zwei Schattenstufen statt vier: auf 60 m reicht das, und jede Stufe
+	# zeichnet die Gebäudezellen ganz (E5).
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	# look_at_from_position() funktioniert erst, wenn die Node im Baum steckt,
 	# deshalb die Transform direkt gesetzt.
 	light.transform = Transform3D.IDENTITY.looking_at(-MOON_DIRECTION, Vector3.UP)
