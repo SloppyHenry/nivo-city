@@ -189,19 +189,29 @@ def _blechviertel(r):
     Sackgassen, Trampelpfade als Abkürzungen."""
     markt = smooth([(450, 386), (520, 397), (585, 430), (660, 520), (700, 640), (780, 760), (822, 900),
                     (900, 1040), (962, 1182)], 4)
-    r("gasse", markt, "Marktgasse")
-    r("gasse", smooth([(700, 640), (822, 612), (952, 646), (1080, 700), (1198, 762)], 4), "Kanisterweg")
     r("gasse", smooth([(822, 900), (962, 878), (1088, 930), (1178, 1002)], 4), "Drahtgasse")
     draht = smooth([(822, 900), (962, 878), (1088, 930), (1178, 1002)], 4)
     r("gasse", smooth([(900, 1040), (1012, 1082), _mid(draht, (1050, 905))], 4), "Rattenschleife")
-    r("gasse", smooth([(660, 520), (764, 420), (902, 332), (1100, 282), (1350, 256), (1600, 300),
-                       (1700, 480)], 4), "Schrottweg")
-    r("gasse", smooth([(952, 646), (930, 560), (968, 470)], 3), "Ölgasse")
+    schrott = smooth([(660, 520), (764, 420), (902, 332), (1100, 282), (1350, 256), (1600, 300),
+                      (1700, 480)], 4)
+    r("gasse", schrott, "Schrottweg")
+    kanister = smooth([(700, 640), (822, 612), (952, 646), (1080, 700), (1198, 762)], 4)
+    # Querverbindungen: aus Sackgassen werden Schleifen, damit Blöcke entstehen
+    r("gasse", arm([(930, 560), (968, 470), (985, 390)], 3, start=(kanister, (952, 640)),
+                   end=(schrott, (995, 315))), "Ölgasse")
     wb = smooth([(780, 760), (682, 802), (600, 805), (581, 827), (562, 850), (543, 873), (498, 902)], 4)
     r("gasse", wb, "Wellblechgasse")
-    r("gasse", arm([(640, 960), (700, 1050), (760, 1150)], start=(wb, (640, 805))), "Kistengasse")
-    r("fuss", [(1198, 762), (1150, 880), _mid(draht, (1140, 970))], "")
-    r("fuss", [(700, 1050), (900, 1040)], "")
+    kiste = arm([(640, 960), (700, 1050), (760, 1150)], start=(wb, (640, 805)))
+    r("gasse", kiste, "Kistengasse")
+    r("gasse", arm([(760, 1005), (800, 1040)], 3, start=(kiste, (695, 1040)), end=(markt, (880, 1010))),
+      "Flickgasse")
+    r("gasse", arm([(830, 1110), (870, 1160)], 3, start=(kiste, (755, 1140)), end=(markt, (945, 1145))),
+      "Lötgasse")
+    r("gasse", arm([(1160, 870)], 3, start=(kanister, (1170, 745)), end=(draht, (1150, 975))), "Blechsteig")
+    r("gasse", arm([(655, 700), (642, 745)], 3, start=(markt, (680, 580)), end=(wb, (640, 805))),
+      "Planengasse")
+    r("gasse", markt, "Marktgasse")
+    r("gasse", kanister, "Kanisterweg")
     return markt
 
 
