@@ -52,16 +52,30 @@ const AREA_MODELS: Dictionary = {
 		"altstadt/haus_mansard",
 		"altstadt/haus_durchfahrt",
 	],
-	"WERKVIERTEL":
+	"INDUSTRIE":
 	[
 		"stadtbauten/lagerhalle",
-		"stadtbauten/supermarkt",
-		"stadtbauten/parkhaus",
-		"stadtbauten/tankstelle",
-		"stadtbauten/buero_mittel",
 		"stadtbauten/halle_kuehl",
 		"stadtbauten/halle_werkstatt",
-		"stadtbauten/buero_flach",
+		"stadtbauten/parkhaus",
+	],
+	## Karte: Südstadt. Plattenbauten und Wohnhäuser.
+	"WOHNBLOCKS":
+	[
+		"hochhaeuser/mt_wohn",
+		"hochhaeuser/wohnturm",
+		"hochhaeuser/mt_loft",
+		"haeuser/stadthaus_wohnen",
+		"stadtbauten/supermarkt",
+	],
+	## Karte: Blechviertel. Bis B49-B51 geliefert sind: Hinterhof-Bauten.
+	"SLUMS":
+	[
+		"hinterhoefe/hinterhaus",
+		"hinterhoefe/garage_box",
+		"hinterhoefe/werkhof",
+		"haeuser/stadthaus_wohnen",
+		"stadtbauten/tankstelle",
 	],
 	"BAHNHOFSVIERTEL":
 	[
@@ -82,13 +96,15 @@ const AREA_MODELS: Dictionary = {
 }
 ## Blockinneres (Innenringe großer Blöcke, B32); fehlt ein Gebiet: [constant AREA_MODELS].
 const INNER_MODELS: Dictionary = {
-	"WERKVIERTEL":
+	"INDUSTRIE":
 	[
 		"hinterhoefe/werkhof",
 		"hinterhoefe/hinterhaus",
 		"hinterhoefe/garage_box",
 		"hinterhoefe/hof",
 	],
+	"SLUMS": ["hinterhoefe/hof", "hinterhoefe/garage_box", "hinterhoefe/hinterhaus"],
+	"WOHNBLOCKS": ["hinterhoefe/hof", "hinterhoefe/garage_box"],
 	"BAHNHOFSVIERTEL": ["hinterhoefe/hinterhaus", "hinterhoefe/garage_box", "hinterhoefe/hof"],
 	"KULTURMEILE": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
 	"ALTSTADT": ["hinterhoefe/hinterhaus", "hinterhoefe/hof", "hinterhoefe/garage_box"],
@@ -101,7 +117,7 @@ const LANDMARKS: Dictionary = {
 	"TÜRMEVIERTEL": ["wahrzeichen/oper", "wahrzeichen/rathaus", "oeffentlich/krankenhaus"],
 	"ALTSTADT": ["oeffentlich/kirche", "oeffentlich/schule"],
 	"BAHNHOFSVIERTEL": ["oeffentlich/polizei", "oeffentlich/post"],
-	"WERKVIERTEL": ["oeffentlich/feuerwache"],
+	"INDUSTRIE": ["oeffentlich/feuerwache"],
 }
 ## Wahrzeichen an festen Stellen außerhalb von Blöcken: Mitte (xz), Blickrichtung
 ## der Front, Gebiet, Anzahl, Versatz je weiterem Stück. Der Hauptbahnhof steht

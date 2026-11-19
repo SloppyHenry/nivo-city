@@ -21,7 +21,7 @@ func test_anchor_goes_first_into_block() -> void:
 		[Vector2(300, -150), Vector2(370, -150), Vector2(370, -80), Vector2(300, -80)]
 	)
 	b.area = 4900.0
-	b.area_name = "WERKVIERTEL"
+	b.area_name = "INDUSTRIE"
 	var rects := {
 		"werkviertel/gasometer": Rect2(-16, -16, 32, 32),
 		"stadtbauten/lagerhalle": Rect2(-6, -5, 12, 10)

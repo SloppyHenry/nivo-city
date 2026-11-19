@@ -31,10 +31,11 @@ AREAS = [
     ("KULTURMEILE", (-452, -428, 220, -308), "#22e7ff", "lange Blöcke, Boulevard"),
     ("TÜRMEVIERTEL", (-220, -308, 220, 176), "#a05cff", "Raster 44 m + Broadway"),
     ("ALTSTADT", (-452, -308, -220, 176), "#ff6a2a", "gewachsen, Sternplatz"),
-    ("WERKVIERTEL", (220, -428, 452, 176), "#7cff4f", "Großblöcke 88 m"),
+    ("INDUSTRIE", (220, -428, 452, 176), "#ff6a2a", "Großblöcke, Werkzufahrten"),
     ("BAHNHOFSVIERTEL", (-176, 176, 132, 452), "#ffe14a", "Fächer vom Hbf"),
     ("STADTPARK", (-452, 176, -176, 452), "#7cff4f", "nur Wege"),
-    ("VORSTADT", (132, 176, 452, 452), "#ffc070", "Schleifen, Wendehämmer"),
+    ("WOHNBLOCKS", (132, 176, 308, 452), "#4fa8ff", "Raster 88 m, Plattenbauten"),
+    ("SLUMS", (308, 176, 452, 452), "#d0462e", "enge, krumme Gassen"),
 ]
 
 
@@ -134,13 +135,15 @@ BW = [(bw_x(z), z) for z in (-440, 352)]
 road("haupt", [(bw_x(-440), -560), (bw_x(-440), -440)], "Broadway-Brücke")
 road("haupt", BW, "Broadway")
 
-# Werkviertel: Großblöcke 88 m
-for x in (264, 352):
+# Industrie (Karte: Industrie Ost): Großblöcke 132 m breit, Werkzufahrten
+for x in (352,):
     line("raster", (x, -428), (x, 176))
 line("raster", (H - 2, -428), (H - 2, 176))
-for z in (-352, -264, -176, -88, 0, 88):
+for z in (-352, -176, -88, 0):
     line("raster", (220, z), (H, z))
 line("sammel", (220, 176), (H, 176), "Werkstraße")
+line("raster", (352, -264), (280, -264), "Werkzufahrt Nord")
+line("raster", (352, 88), (280, 88), "Werkzufahrt Süd")
 road("sammel", bez((H + 120, -470), (H + 40, -420), (420, -380), (352, -352), 20), "Passstraße")
 road("sammel", [(H, 0), (H + 120, 0)], "→ Industrie Ost")
 
@@ -272,19 +275,19 @@ road("fuss", bez((-250, 320), (-240, 400), (-390, 420), (-400, 330)))
 road("schotter", [(-440, 200), (-440, 300), (-440, 430)])
 road("wald", bez((-440, 260), (-400, 250), (-380, 210), (-330, 190)))
 
-# Vorstadt: eine gerade Sammelstraße, Schleifen, Wendehämmer
+# Wohnblocks (Karte: Südstadt) und Slums (Karte: Blechviertel) an der Gartenallee
 road("sammel", [(308, 176), (308, H + 110)], "Gartenallee → Gartenstadt")
-road("wohn", bez((176, 176), (176, 236), (226, 270), (308, 268)), "Bogenweg")
-road("wohn", bez((308, 318), (190, 300), (170, 430), (308, 420)), "Ahornschleife")
-road("wohn", bez((308, 214), (420, 200), (440, 330), (308, 364)), "Birkenring")
-road("wohn", bez((214, 360), (190, 360), (170, 352), (150, 344), 10))
-road("wohn", bez((392, 300), (410, 312), (425, 330), (440, 340), 10))
-road("wohn", bez((340, 382), (360, 400), (380, 420), (420, 430), 10))
-road("wohn", bez((176, 176), (160, 230), (150, 300), (150, 344), 20))
-road("wohn", bez((308, 440), (350, 446), (400, 444), (440, 446), 12))
-CUL = [(150, 344), (440, 340), (420, 430), (440, 446)]
-road("fuss", bez((330, 440), (360, 400), (400, 380), (446, 380)))
-
+line("raster", (176, 176), (176, 440))
+for z in (264, 352):
+    line("raster", (176, z), (308, z))
+road("raster", [(176, 440), (308, 440)])
+# Slums: krumme Gassen, alle Enden an Straßen oder an der Wallgasse
+road("gasse", [(H - 2, 176), (H - 2, 446), (308, 446)], "Blechwall")
+road("gasse", bez((308, 236), (350, 246), (395, 222), (H - 2, 238)), "Rostgasse")
+road("gasse", bez((308, 302), (340, 318), (405, 288), (H - 2, 312)), "Kesselgasse")
+road("gasse", bez((308, 382), (350, 372), (398, 398), (H - 2, 386)), "Garküchengasse")
+road("gasse", bez((382, 176), (372, 230), (392, 300), (378, 446)), "Blechgasse")
+CUL = []
 PLAZAS = [
     ("Opernplatz", bw_x(-352), -352, "bw"),
     ("Lichterplatz", 88, (11 - 88) * 2, "bw"),
@@ -352,12 +355,14 @@ for name, (x0, z0, x1, z1), col, sub in AREAS:
         cx, cz = -110, -290
     if name == "ALTSTADT":
         cx, cz = -380, -285
-    if name == "WERKVIERTEL":
+    if name == "INDUSTRIE":
         cx, cz = 336, -400
     if name == "BAHNHOFSVIERTEL":
         cx, cz = 10, 425
-    if name == "VORSTADT":
-        cx, cz = 230, 196
+    if name == "WOHNBLOCKS":
+        cx, cz = 220, 196
+    if name == "SLUMS":
+        cx, cz = 380, 196
     if name == "KULTURMEILE":
         cx, cz = -150, -392
     text(cx, cz, name, 15, col, "middle", "800", 'letter-spacing="1.5"')
@@ -412,9 +417,9 @@ NOTES = [
     ("Türmeviertel  Raster 44 m, ein Superblock, Broadway quer", False),
     ("Kulturmeile   lange Blöcke, Querstraßen nur alle 88 m", False),
     ("Altstadt      gewachsene Gassen, Sternplatz in der Mitte", False),
-    ("Werkviertel   Großblöcke 88 m für Hallen", False),
+    ("Industrie     Großblöcke 132 m, Werkzufahrten", False),
     ("Bahnhof       Fächer vom Bahnhofsplatz, Gleise nach Süden", False),
-    ("Vorstadt      Schleifen + Wendehämmer an einer Gartenallee", False),
+    ("Wohnblocks    Raster 88 m; Slums krumme Gassen", False),
     ("Stadtpark     keine Autos, nur Wege um den See", False),
     ("", False),
     ("Broadway: Gerade x = −z/2 + 11. Kreuzt Rasterstraßen", True),

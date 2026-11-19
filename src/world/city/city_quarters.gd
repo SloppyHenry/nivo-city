@@ -83,6 +83,15 @@ const QUARTERS: Array[Dictionary] = [
 		"anchors": ["kulturmeile/theater", "kulturmeile/oper_klein", "kulturmeile/rathaus_klein"],
 	},
 	{
+		"name": "Hafenkante",
+		"area": "ALTSTADT",
+		"center": Vector2(-410, -20),
+		"radius": 90.0,
+		"weights": {"haeuser/stadthaus_wohnen": 0.3, "altstadt/haus_hoch": 0.3},
+		"anchors": ["stadtbauten/lagerhalle", "stadtbauten/halle_kuehl"],
+		"anchor_chance": 0.95,
+	},
+	{
 		"name": "Marktviertel",
 		"area": "ALTSTADT",
 		"center": Vector2(-300, -60),
@@ -98,12 +107,11 @@ const QUARTERS: Array[Dictionary] = [
 	},
 	{
 		"name": "Schwerindustrie",
-		"area": "WERKVIERTEL",
+		"area": "INDUSTRIE",
 		"center": Vector2(340, -130),
 		"radius": 400.0,
 		"weights":
 		{
-			"stadtbauten/buero_mittel": 0.4,
 			"stadtbauten/lagerhalle": 2.0,
 			"stadtbauten/halle_kuehl": 2.0,
 			"stadtbauten/halle_werkstatt": 2.0,

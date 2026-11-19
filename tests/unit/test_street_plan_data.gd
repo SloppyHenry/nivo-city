@@ -10,10 +10,10 @@ const PLAN := "res://resources/city/street_plan.json"
 func test_load_real_plan() -> void:
 	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
 	assert_true(data != null, "Plan lädt")
-	assert_eq(data.roads.size(), 91, "91 Straßen (mit Wegen, Gassen, A1, Kleeblatt)")
+	assert_eq(data.roads.size(), 90, "90 Straßen (mit Wegen, Gassen, A1, Kleeblatt)")
 	assert_eq(data.tracks.size(), 6, "6 Gleise (Bahnsteig-Modul)")
 	assert_eq(data.plazas.size(), 7, "7 Plätze")
-	assert_eq(data.areas.size(), 7, "7 Gebiete")
+	assert_eq(data.areas.size(), 8, "8 Gebiete")
 	assert_eq(data.gates.size(), 6, "6 Gates")
 	assert_true(data.cul_de_sacs.size() >= 4, "Mindestens die 4 manuellen Wendehammer")
 	assert_eq(data.bridges.size(), 1, "1 Brücke")
