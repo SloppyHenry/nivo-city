@@ -23,6 +23,10 @@ const ORBIT_SPEED: float = 1.6
 const PAN_SPEED: float = 0.6
 const ZOOM_STEP: float = 1.12
 const ZOOM_SPEED: float = 1.5
+## Faktor fürs Panen, solange die Leertaste gehalten wird.
+const BOOST: float = 4.0
+## Trackpad: Zoom je Einheit Wischweg bzw. Pinch.
+const PAN_GESTURE_ZOOM: float = 0.08
 const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
 ## Mindestabstand der Kamera über dem Boden (y = 0).
@@ -74,12 +78,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distance *= ZOOM_STEP
 			_idle = 0.0
+	_zoom_gesture(event)
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null and _dragging:
 		yaw -= motion.relative.x * MOUSE_SENSITIVITY
 		pitch += motion.relative.y * MOUSE_SENSITIVITY
 		_idle = 0.0
 	_clamp()
+
+
+## Trackpad-Gesten (macOS liefert Zwei-Finger-Wischen statt Radklicks).
+func _zoom_gesture(event: InputEvent) -> void:
+	var pan: InputEventPanGesture = event as InputEventPanGesture
+	if pan != null:
+		distance *= exp(pan.delta.y * PAN_GESTURE_ZOOM)
+		_idle = 0.0
+	var mag: InputEventMagnifyGesture = event as InputEventMagnifyGesture
+	if mag != null and mag.factor > 0.0:
+		distance /= mag.factor
+		_idle = 0.0
 
 
 ## Eingaben lesen, Auto-Rotation laufen lassen und gedämpft umsetzen.
@@ -114,7 +131,8 @@ func _read_actions(delta: float) -> void:
 		_idle = 0.0
 	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
-	target += (right * pan.x - forward * pan.y) * PAN_SPEED * distance * delta
+	var boost: float = BOOST if Input.is_physical_key_pressed(KEY_SPACE) else 1.0
+	target += (right * pan.x - forward * pan.y) * PAN_SPEED * boost * distance * delta
 	yaw -= orbit.x * ORBIT_SPEED * delta
 	pitch += orbit.y * ORBIT_SPEED * delta
 	distance *= exp(zoom * ZOOM_SPEED * delta)
