@@ -175,11 +175,7 @@ line("raster", (-88, 176), (-88, H))
 # Ausfallstraße eben nach Süden (Weltkarte: Richtung Lerchenau).
 road("sammel", [(-88, H)] + bez((-88, H + 110), (-88, 900), (0, 1000), (0, 1250)), "Südstraße")
 line("raster", (-176, 380), (-88, 380))
-# Gleisvorfeld: 6 Gleise auf den Gleismitten des Bahnsteig-Moduls (Blender
-# `gleise_x_m`), gerade unter den Bahnsteigen (z 356..516), dann gebündelt
-# nach Süden aus der Stadt
-for gx in (-24.5, -11.5, -6.5, 6.5, 11.5, 24.5):
-    road("bahn", [(gx, 352), (gx, 530)] + bez((gx, 530), (gx, 600), (gx * 0.4 + 40, 620), (gx * 0.4 + 40, 700), 16)[1:])
+# Gleise: eigenes Modul (Netzplan P2), siehe strassennetz_bahn.py.
 
 # Stadtpark: nur Wege
 road("fuss", bez((bw_x(352), 352), (-230, 300), (-300, 220), (-440, 200)))
@@ -250,6 +246,9 @@ ausfall("haupt", (231, -560), "Steilwandstraße", 10, "Nordstraße")
 ausfall("sammel", (572, -470), "Passstraße", 0, "Passstraße")
 OST = _world_road("Oststraße")
 ausfall("sammel", (1880, 60), "Oststraße", next(i for i, p in enumerate(OST) if p[0] > 1960), "Oststraße")
+import strassennetz_bahn as BAHN  # noqa: E402
+
+BAHN.add(road, _world_road("Talbahn"), _thin, bez)
 
 CUL = []
 PLAZAS = [

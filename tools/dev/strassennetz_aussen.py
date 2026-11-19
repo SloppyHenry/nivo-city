@@ -148,8 +148,7 @@ def _velahafen(r):
     r("gasse", smooth([(-440, -170), (-520, -158), (-610, -176), _at_z(hafen, -150)], 4), "Zunftgasse")
     r("gasse", smooth([(-440, 100), (-528, 114), (-610, 94), _at_z(hafen, 104)], 4), "Brunnengasse")
     r("gasse", smooth([(-560, -163.5), (-583, -90), (-576, 20), (-556, 108)], 4), "Nachtmarktgasse")
-    r("bahn", [(-735, -64), (-940, -64)], "Kranmole Gleis")
-    r("bahn", [(-735, 188), (-980, 188)], "Containerkai Gleis")
+    # Kaigleise: im Gleisnetz (strassennetz_bahn.py)
     return hafen
 
 
@@ -176,11 +175,7 @@ def _industrie(r):
     r("raster", [j, (j[0] - 2, j[1] + 120)], "Kraftwerkshof")
     r("raster", [_at_x(ind, 1560), (1575, 130), (1640, 210)], "Schrotthof")
     r("raster", [_at_x(nord, 1600), (1560, -330), (1500, -250)], "Kohlenlager")
-    # Güterbahnhof: Hauptgleis der Talbahn und drei Abstellgleise nördlich davon
-    rail = [(520, 249), (1000, 184), (1500, 120), (1890, 72)]
-    r("bahn", rail, "Talbahn")
-    for k, off in enumerate((7, 13, 19)):
-        r("bahn", [(880, 200 - off), (1000, 184 - off), (1420, 130 - off)], f"Güterbahnhof Gleis {k + 1}")
+    # Talbahn und Güterbahnhof: im Gleisnetz (strassennetz_bahn.py)
     return nord, ind, werk
 
 

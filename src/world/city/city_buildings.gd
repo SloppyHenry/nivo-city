@@ -14,6 +14,8 @@ const FERN := "_fern"
 const CELL := 120.0
 ## Gebiete, die der [ParkPlanner] füllt.
 const PARK_AREAS: Array = ["STADTPARK"]
+## Halbe Breite des gebäudefreien Streifens um ein Gleis (m).
+const TRACK_CLEAR := 4.0
 
 ## Nach [method build]: alle Platzierungen (Inseln zuerst).
 var placements: Array[GlbPlacement] = []
@@ -61,6 +63,7 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	var avoid: Array[PackedVector2Array] = []
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
+	avoid.append_array(track_corridors(plan))
 	var feet := {}
 	var anchors := {}
 	for m: String in IslandPlanner.all_models():
@@ -87,6 +90,18 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	return out
+
+
+## Freihaltestreifen entlang aller Gleise (P2), je Abschnitt ein Rechteck.
+static func track_corridors(plan: StreetPlanData) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for t: StreetPlanData.Poly in plan.tracks:
+		for i: int in t.points.size() - 1:
+			var a := Vector2(t.points[i].x, t.points[i].z)
+			var b := Vector2(t.points[i + 1].x, t.points[i + 1].z)
+			var n := (b - a).normalized().orthogonal() * TRACK_CLEAR
+			out.append(PackedVector2Array([a + n, b + n, b - n, a - n]))
 	return out
 
 
