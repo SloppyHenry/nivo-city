@@ -10,6 +10,11 @@ const MODELS_DIR := "res://assets/models/"
 ## Nah-Stufe ohne `lod_json.fern_ab_m` bis hier (m).
 const DEFAULT_FERN_AB := 220.0
 const SKIP: PackedStringArray = ["_innen", "_fern"]
+## Fensterlicht der Nah-Stufe: Namensteil, Leuchtstärke (E5, so hell wie die Fern-Textur).
+const WINDOW_LIGHT := "glaslicht"
+const WINDOW_ENERGY := 3.0
+
+static var _bright: Dictionary = {}
 
 static var _cache: Dictionary = {}
 
@@ -57,6 +62,7 @@ static func _load(key: String) -> Dictionary:
 	var scene := load(path(key)) as PackedScene
 	var root := scene.instantiate() as Node3D
 	var near := GlbFlattener.flatten(root, SKIP, true)
+	brighten_windows(near)
 	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern", true)
 	if far.get_surface_count() == 0:
 		far = box_mesh(near.get_aabb())
@@ -95,6 +101,22 @@ static func _json(root: Node, key: StringName) -> Variant:
 	if not GlbMeta.extras(root).has(key):
 		return null
 	return GlbMeta.json_extra(root, key)
+
+
+## Fensterlicht hell und deckend: Nah sonst viel dunkler als die Fern-Textur,
+## die Fenster schienen beim Näherkommen auszugehen. Deckend spart den Vorpass.
+static func brighten_windows(mesh: ArrayMesh) -> void:
+	for i: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as StandardMaterial3D
+		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
+			continue
+		if not _bright.has(mat):
+			var lit := mat.duplicate() as StandardMaterial3D
+			lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			lit.albedo_color.a = 1.0
+			lit.emission_energy_multiplier = WINDOW_ENERGY
+			_bright[mat] = lit
+		mesh.surface_set_material(i, _bright[mat])
 
 
 ## Dunkler Quader als Fern-Stufe für GLBs ohne `_fern`-Mesh.
