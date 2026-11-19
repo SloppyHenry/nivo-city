@@ -6,7 +6,10 @@ extends Node
 ## Sichtfeld ausprobieren. Die Stadt baut der [CityGenerator] selbst.
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
-const HINT: String = "F1: Einstellungen · ESC: Menü · Klick auf ein Auto oder F2: fahren"
+const HINT: String = (
+	"WASD: bewegen · Mausrad: zoomen · Q/E: drehen · "
+	+ "F1: Einstellungen · ESC: Menü · F2: fahren"
+)
 const DRIVE_HINT: String = "W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · F2/ESC: aussteigen"
 
 @onready var _hint: Label = $Hud/HintLabel
