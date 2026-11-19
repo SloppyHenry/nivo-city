@@ -79,7 +79,7 @@ def grad(x, z, e=1.0):
     return ((h(x + e, z) - h(x - e, z)) / (2 * e), (h(x, z + e) - h(x, z - e)) / (2 * e))
 
 
-R_KEHRE = {"MAIN": 25.0, "COLLECTOR": 18.0, "RESIDENTIAL": 12.0}
+R_KEHRE = {"MAIN": 12.0, "COLLECTOR": 10.0, "RESIDENTIAL": 9.0}
 BAND = {"MAIN": 380.0, "COLLECTOR": 260.0, "RESIDENTIAL": 150.0}
 
 
@@ -119,8 +119,8 @@ def steige(cls, a, H0, H1, step=6.0):
         x, z = x + hx * step, z + hz * step
         y += max(-g * step, min(g * step, h(x, z) - y))
         cf = max(cf, abs(h(x, z) - y))
-        out.append([round(x, 1), round(z, 1), round(y, 1)])
-    return thin(out, 2), round(cf, 1)
+        out.append([round(x, 2), round(z, 2), round(y, 2)])
+    return out, round(cf, 1)
 
 
 def thin(pts, keep=3):

@@ -71,9 +71,30 @@ func test_normals_follow_slope() -> void:
 
 func test_terrain_mesh_follows_ground() -> void:
 	var g := TerrainHeight.for_plan(KRON)
-	var surf := TerrainMesh.build(g)
-	assert_true(surf.tris > 10000, "Gitter: %d Dreiecke" % surf.tris)
+	var surf := TerrainMesh.build(g, 60.0)
+	assert_true(surf.tris > 5000, "Gitter: %d Dreiecke" % surf.tris)
 	var top := -INF
 	for v: Vector3 in surf.verts:
 		top = maxf(top, v.y)
 	assert_true(absf(top - (640.0 - TerrainMesh.SINK)) < 0.01, "Kuppe: %.2f" % top)
+
+
+## Angepasstes Gelände: auf der Fahrbahn Straßenhöhe, weit weg natürlicher
+## Hang, dazwischen eine Böschung ohne Sprung.
+func test_conformed_ground_cut_and_fill() -> void:
+	var nat := TerrainHeight.for_plan(KRON)
+	var plan := StreetPlanData.new()
+	var road := StreetPlanData.Poly.new()
+	road.cls = StreetGraph.Class.MAIN
+	road.points = [Vector3(800, 560, 0), Vector3(800, 560, 200)]
+	plan.roads.append(road)
+	var c := ConformedHeight.create(plan, nat)
+	assert_true(absf(c.height_at(800.0, 100.0) - 560.0) < 0.01, "auf der Fahrbahn")
+	assert_true(absf(c.height_at(860.0, 100.0) - nat.height_at(860.0, 100.0)) < 0.01, "weit weg")
+	var prev := c.height_at(800.0, 100.0)
+	for k: int in range(1, 60):
+		var h := c.height_at(800.0 + k, 100.0)
+		assert_true(
+			absf(h - prev) < 1.2, "kein Sprung (1:1 + Rundung) bei %d m: %.2f" % [k, h - prev]
+		)
+		prev = h

@@ -27,6 +27,8 @@ func _ready() -> void:
 func build() -> void:
 	ground = TerrainHeight.for_plan(plan_path)
 	var plan := StreetPlanData.load_file(plan_path, ground)
+	if ground is TerrainHeight:
+		ground = ConformedHeight.create(plan, ground)
 	var graph := StreetGraph.build(plan)
 	var meshes := StreetMesher.build(graph, plan)
 	var marks := StreetMarkings.build(graph, plan)
@@ -143,7 +145,7 @@ func _glow(color: Color) -> StandardMaterial3D:
 ## Dunkler Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt;
 ## am Berg (Kronhöhe) ein Geländegitter aus [member ground].
 func _add_ground() -> void:
-	if ground is TerrainHeight:
+	if ground is ConformedHeight:
 		_add("Gelaende", TerrainMesh.build(ground), _flat(NeonPalette.GRASS))
 		return
 	var plane := PlaneMesh.new()

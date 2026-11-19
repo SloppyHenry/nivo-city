@@ -2,36 +2,39 @@ class_name TerrainMesh
 extends RefCounted
 ## Geländegitter für einen Plan mit [TerrainHeight] (Kronhöhe) und Normalen
 ## für geneigte Flächen. Das Gitter liegt [const SINK] m unter dem Gelände,
-## damit Straßen und Wege darüber sichtbar bleiben. Böschungen an Einschnitten
-## und Dämmen fehlen noch (siehe `docs/pakete/kronhoehe_konzept.md`).
+## damit Straßen und Wege darüber sichtbar bleiben. Mit [ConformedHeight]
+## folgt es den Einschnitten und Dämmen der Straßen.
 
 ## Halbe Kantenlänge des Gitters in m.
 const HALF := 2400.0
-## Zellgröße in m.
-const CELL := 30.0
+## Zellgröße in m (fein genug, dass Böschungen weich wirken).
+const CELL := 10.0
 ## Absenkung unter das Gelände in m.
 const SINK := 0.25
 
 
-## Gitter über [-HALF, HALF]² mit Höhen aus [ground].
-static func build(ground: GroundHeight) -> StreetMesher.Surface:
+## Gitter über [-half, half]² mit Höhen aus [ground]; Ecken werden geteilt.
+static func build(
+	ground: GroundHeight, cell: float = CELL, half: float = HALF
+) -> StreetMesher.Surface:
 	var surf := StreetMesher.Surface.new()
-	var n := int(2.0 * HALF / CELL)
+	var n := int(2.0 * half / cell)
+	for i: int in n + 1:
+		for j: int in n + 1:
+			var x := -half + i * cell
+			var z := -half + j * cell
+			surf.verts.append(Vector3(x, ground.height_at(x, z) - SINK, z))
+			surf.uvs.append(Vector2(x, z))
+	var flip := StreetMesher.Surface.turn(surf.verts[0], surf.verts[n + 1], surf.verts[n + 2]) < 0.0
 	for i: int in n:
 		for j: int in n:
-			var x0 := -HALF + i * CELL
-			var z0 := -HALF + j * CELL
-			surf.add_quad(
-				_v(ground, x0, z0),
-				_v(ground, x0 + CELL, z0),
-				_v(ground, x0 + CELL, z0 + CELL),
-				_v(ground, x0, z0 + CELL)
-			)
+			var v := i * (n + 1) + j
+			var q := PackedInt32Array([v, v + n + 1, v + n + 2, v, v + n + 2, v + 1])
+			if flip:
+				q = PackedInt32Array([v, v + n + 2, v + n + 1, v, v + 1, v + n + 2])
+			surf.indices.append_array(q)
+	surf.tris = 2 * n * n
 	return surf
-
-
-static func _v(ground: GroundHeight, x: float, z: float) -> Vector3:
-	return Vector3(x, ground.height_at(x, z) - SINK, z)
 
 
 ## Glatte Normalen je Ecke aus den Dreiecken; nach oben gedreht, damit Fahrbahn
