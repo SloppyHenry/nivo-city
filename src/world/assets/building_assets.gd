@@ -57,7 +57,7 @@ static func _load(key: String) -> Dictionary:
 	var scene := load(path(key)) as PackedScene
 	var root := scene.instantiate() as Node3D
 	var near := GlbFlattener.flatten(root, SKIP, true)
-	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern")
+	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern", true)
 	if far.get_surface_count() == 0:
 		far = box_mesh(near.get_aabb())
 	var lod := GlbMeta.lod(root)

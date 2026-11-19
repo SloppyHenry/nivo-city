@@ -38,20 +38,24 @@ func build() -> void:
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(plan_fences(PLAN, placements), GroundHeight.new())
 	add_child(fence_node)
-	var batches := {}
+	var near := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
 			_add_island(p)
 			continue
-		var cell := Vector2i(
-			floori(p.transform.origin.x / CELL), floori(p.transform.origin.z / CELL)
-		)
-		var key := "%s/%s@%d,%d" % [p.group, p.model, cell.x, cell.y]
-		if not batches.has(key):
-			batches[key] = [] as Array[Transform3D]
-		(batches[key] as Array[Transform3D]).append(p.transform)
-	for key: String in batches:
-		_add_batch(key, batches[key])
+		_collect(near, p, CELL)
+	for key: String in near:
+		_add_batch(key, near[key], false)
+		_add_batch(key, near[key], true)
+
+
+## Sortiert [p] in die Zelle der Kantenlänge [cell] ein (Schlüssel Modell@Zelle).
+static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
+	var c := Vector2i(floori(p.transform.origin.x / cell), floori(p.transform.origin.z / cell))
+	var key := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+	if not batches.has(key):
+		batches[key] = [] as Array[Transform3D]
+	(batches[key] as Array[Transform3D]).append(p.transform)
 
 
 ## Rein planen (für Tests und Berichte): Inseln, dann normale Blöcke.
@@ -244,17 +248,20 @@ func _instance(key: String, fern_ab := -1.0) -> Node3D:
 
 
 ## [batch]: "gruppe/modell@zx,zz" (Modell und Zelle).
-func _add_batch(batch: String, xfs: Array[Transform3D]) -> void:
+func _add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
 	var key := batch.get_slice("@", 0)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
 	var ab := BuildingAssets.fern_ab(key)
-	_add_multimesh(label, BuildingAssets.near_mesh(key), xfs, 0.0, ab)
-	_add_multimesh(label + FERN, BuildingAssets.far_mesh(key), xfs, ab, 0.0)
+	if far:
+		var inst := _add_multimesh(label + FERN, BuildingAssets.far_mesh(key), xfs, ab, 0.0)
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		_add_multimesh(label, BuildingAssets.near_mesh(key), xfs, 0.0, ab)
 
 
 func _add_multimesh(
 	label: String, mesh: Mesh, xfs: Array[Transform3D], begin: float, end: float
-) -> void:
+) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -267,3 +274,4 @@ func _add_multimesh(
 	inst.visibility_range_begin = begin
 	inst.visibility_range_end = end
 	add_child(inst)
+	return inst
