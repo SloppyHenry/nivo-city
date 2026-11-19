@@ -163,6 +163,9 @@ const FIXED: Dictionary = {
 }
 ## Höchstens so oft je Block (Einzelbauten, die gereiht seltsam wirken).
 const MAX_PER_BLOCK: Dictionary = {
+	"slums/container_2": 1,
+	"slums/container_3": 1,
+	"slums/container_4": 1,
 	"stadtbauten/diner": 1,
 	"stadtbauten/tankstelle": 1,
 	"stadtbauten/kino": 1,
@@ -194,4 +197,21 @@ const MAX_PER_BLOCK: Dictionary = {
 	"slums/garkueche": 2,
 	"slums/marktstand": 2,
 	"slums/budenzeile": 1,
+}
+
+## Seltene Modelle: Gewichtsfaktor beim Ziehen (Container tragen alle das
+## Schild „HAFENBLICK“, P4).
+const RARE: Dictionary = {
+	"slums/container_2": 0.2,
+	"slums/container_3": 0.2,
+	"slums/container_4": 0.2,
+}
+## Größter Rücksprung von der Straße (m) je Gebiet: Parzellen mit
+## unterschiedlichem Abstand und Vorgarten statt gerader Zeilen (P4).
+const SETBACK: Dictionary = {
+	"SLUMS": 3.0,
+	"BLECHVIERTEL": 3.0,
+	"BRUECKENVIERTEL": 3.0,
+	"WOHNBLOCKS": 4.0,
+	"SUEDSTADT": 5.0,
 }

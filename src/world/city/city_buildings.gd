@@ -28,7 +28,7 @@ func _ready() -> void:
 ## Plant und baut alle Gebäude.
 func build() -> void:
 	placements = plan_all(PLAN)
-	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements)
+	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
 	var batches := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
@@ -94,6 +94,15 @@ static func plan_plaza_props(
 	for p: GlbPlacement in buildings:
 		taken.append(p.footprint)
 	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
+
+
+## Vorgärten vor zurückgesetzten Gebäuden ([FrontYardPlanner]).
+static func plan_yards(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
+	var rects := {}
+	for key: String in FrontYardPlanner.MODELS:
+		if ResourceLoader.exists(BuildingAssets.path(key)):
+			rects[key] = BuildingAssets.rect(key)
+	return FrontYardPlanner.plan(buildings, rects, SEED)
 
 
 ## Dach-/Fassadenteile zu den Blockgebäuden aus [method plan_all].

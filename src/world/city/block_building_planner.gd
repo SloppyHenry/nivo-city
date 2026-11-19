@@ -6,7 +6,6 @@ extends RefCounted
 ## gesetzt, wenn sein Grundriss (Rechteck aus der Modell-AABB, Blender-xy)
 ## ganz im Blockpolygon liegt (Block = bis Gehweg-Hinterkante) und nichts
 ## anderes schneidet. Auswahl deterministisch aus [param seed].
-## Rein: Grundrisse kommen als Daten, keine Nodes.
 
 const AREA_MODELS: Dictionary = CityModelLists.AREA_MODELS
 const INNER_MODELS: Dictionary = CityModelLists.INNER_MODELS
@@ -200,12 +199,14 @@ static func _fill_block(
 					return k != last and int(used.get(k, 0)) < int(MAX_PER_BLOCK.get(k, 999))
 			)
 			var w: Array = pool.map(
-				func(k: String) -> float: return CityQuarters.weight(q, k, shop)
+				func(k: String) -> float:
+					return CityQuarters.weight(q, k, shop) * float(CityModelLists.RARE.get(k, 1.0))
 			)
 			var order := CityQuarters.weighted_order(pool, w, ctx.rng)
 			if s == 0.0 and not corners.is_empty():
 				order = corners.filter(func(k: String) -> bool: return k != last) + order
-			var p := _try_models(b, order, ctx.rects, edge, s, ctx.taken)
+			var back := ctx.rng.randf() * float(CityModelLists.SETBACK.get(b.area_name, 0.0))
+			var p := _try_models(b, order, ctx.rects, edge, s, ctx.taken, back if street else 0.0)
 			if p == null:
 				s += STEP
 				continue
@@ -213,7 +214,7 @@ static func _fill_block(
 			ctx.taken.append(p.footprint)
 			last = p.group + "/" + p.model
 			used[last] = int(used.get(last, 0)) + 1
-			s += (ctx.rects[last] as Rect2).size.x + GAP
+			s += (ctx.rects[last] as Rect2).size.x + GAP + back
 
 
 ## Liegt vor der Kante (14 m nach außen) ein Platz oder eine Insel?
@@ -232,10 +233,11 @@ static func _try_models(
 	rects: Dictionary,
 	edge: Array,
 	s: float,
-	taken: Array[PackedVector2Array]
+	taken: Array[PackedVector2Array],
+	back := 0.0
 ) -> GlbPlacement:
 	for key: String in order:
-		var p := _try(b, key, rects[key], edge, s, taken)
+		var p := _try(b, key, rects[key], edge, s, taken, back)
 		if p != null:
 			return p
 	return null
@@ -259,7 +261,8 @@ static func _try(
 	rect: Rect2,
 	edge: Array,
 	s: float,
-	taken: Array[PackedVector2Array]
+	taken: Array[PackedVector2Array],
+	back := 0.0
 ) -> GlbPlacement:
 	if s + rect.size.x > edge[2] + 0.01:
 		return null
@@ -269,7 +272,7 @@ static func _try(
 	var along: Vector2 = edge[0] + (edge[1] as Vector2) * s
 	if right.dot(edge[1]) < 0.0:
 		along += (edge[1] as Vector2) * rect.size.x
-	var origin := along - right * rect.position.x - n * rect.position.y
+	var origin := along - right * rect.position.x - n * rect.position.y + n * back
 	var xf := GlbPlacement.frame(origin, right, forward, b.base_height)
 	var world := GlbPlacement.polygon_to_world(xf, rect_to_blender(rect))
 	if GlbPlacement.outside_area(world, b.polygon) > TOL_AREA:
@@ -282,6 +285,7 @@ static func _try(
 	p.transform = xf
 	p.footprint = world
 	p.area_name = b.area_name
+	p.setback = back
 	return p
 
 

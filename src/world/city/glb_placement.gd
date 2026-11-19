@@ -17,6 +17,8 @@ var area_name: String = ""
 ## Optionaler Aufsatz (`insel_spitze_*`) und seine Lage relativ zum Gebäude.
 var addon: String = ""
 var addon_offset: Vector3 = Vector3.ZERO
+## Rücksprung von der Blockkante (m); davor ist Platz für einen Vorgarten.
+var setback: float = 0.0
 
 
 ## Pfad zum GLB.
