@@ -222,13 +222,30 @@ def build():
 
 
 def svg(plan):
-    S, W = 0.17, 820
+    S, W = 0.2, 1000
     P = lambda p: f"{W/2 + p[0]*S:.1f},{W/2 + p[1]*S:.1f}"
     col = {"MAIN": "#ffd23f", "BOULEVARD": "#ff2fd0", "COLLECTOR": "#e0d8ff", "GRID": "#ff8fe6",
            "RESIDENTIAL": "#9ad0ff", "LANE": "#ffb36b", "FOOTPATH": "#7dff9a"}
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{W}" style="background:#0b0820">']
     for H in range(250, 640, 50):
         o.append(f'<polyline points="{" ".join(P(p) for p in contour(H, step=4))}" fill="none" stroke="#2a2550"/>')
+    fill = {"core": "#ff2fd0", "center": "#a05cff", "rich": "#ffd23f", "suburb": "#7dff9a",
+            "docks": "#2fe0ff", "slum": "#ff5a3c", "industry": "#ff8a2f"}
+    for ar in plan["areas"]:
+        c = fill[ar["kind"]]
+        if "ang" in ar:
+            (m0, m1), (a0, a1) = ar["m"], ar["ang"]
+            poly = contour(m1, a0, a1, 3) + contour(m0, a0, a1, 3)[::-1]
+            lab = pt(*polar(r_at((a0 + a1) / 2, (m0 + m1) / 2), (a0 + a1) / 2))
+        elif "x" in ar:
+            (x0, x1), (z0, z1) = ar["x"], ar["z"]
+            poly = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
+            lab = [(x0 + x1) / 2, (z0 + z1) / 2]
+        else:
+            poly, lab = contour(ar["above_m"], step=4), [0, 0]
+        o.append(f'<polygon points="{" ".join(P(p) for p in poly)}" fill="{c}" fill-opacity=".16" stroke="{c}" stroke-opacity=".5"/>')
+        o.append(f'<text x="{W/2 + lab[0]*S:.0f}" y="{W/2 + lab[1]*S:.0f}" fill="{c}" font-size="11" '
+                 f'font-weight="bold" text-anchor="middle">{ar["name"]}</text>')
     for t in plan["tracks"]:
         o.append(f'<polyline points="{" ".join(P(p) for p in t["points"])}" fill="none" '
                  f'stroke="#ff7ad9" stroke-dasharray="6 4" stroke-width="2"/>')
@@ -236,7 +253,7 @@ def svg(plan):
         dash = ' stroke-dasharray="2 3"' if rd.get("stairs") else ""
         o.append(f'<polyline points="{" ".join(P(p) for p in rd["points"])}" fill="none" '
                  f'stroke="{col.get(rd["class"], "#fff")}" stroke-width="1.6"{dash}/>')
-    o.append(f'<rect x="{W/2+1960*S}" y="0" width="14" height="{W}" fill="#2b8fd8" opacity=".5"/>')
+    o.append(f'<text x="{W/2+1985*S}" y="{W-20}" fill="#2b8fd8" font-size="12" transform="rotate(-90 {W/2+1985*S} {W-20})">VELA</text><rect x="{W/2+1960*S}" y="0" width="14" height="{W}" fill="#2b8fd8" opacity=".5"/>')
     o.append('<text x="10" y="18" fill="#ff2fd0" font-size="14">KRONHÖHE Straßenplan v1 '
              '(1 px ≈ 6 m, Höhenlinien alle 50 m)</text></svg>')
     return "\n".join(o)
