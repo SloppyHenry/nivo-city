@@ -53,3 +53,27 @@ func test_kronhoehe_grades_within_plan_limits() -> void:
 func test_city1_keeps_d9() -> void:
 	var plan := StreetPlanData.load_file(CITY1, GroundHeight.new())
 	assert_eq(plan.max_grade, StreetGrades.MAX_GRADE, "Stadt 1: D9")
+
+
+## Normalen: eben genau UP, geneigte Fläche kippt mit der Steigung.
+func test_normals_follow_slope() -> void:
+	var flat := TerrainMesh.normals(
+		PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)]),
+		PackedInt32Array([0, 1, 2])
+	)
+	assert_eq(flat[0], Vector3.UP, "eben")
+	var ramp := TerrainMesh.normals(
+		PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 1, 0), Vector3(0, 0, 10)]),
+		PackedInt32Array([0, 2, 1])
+	)
+	assert_true(ramp[0].y > 0.99 and ramp[0].x < -0.09, "geneigt: %s" % str(ramp[0]))
+
+
+func test_terrain_mesh_follows_ground() -> void:
+	var g := TerrainHeight.for_plan(KRON)
+	var surf := TerrainMesh.build(g)
+	assert_true(surf.tris > 10000, "Gitter: %d Dreiecke" % surf.tris)
+	var top := -INF
+	for v: Vector3 in surf.verts:
+		top = maxf(top, v.y)
+	assert_true(absf(top - (640.0 - TerrainMesh.SINK)) < 0.01, "Kuppe: %.2f" % top)

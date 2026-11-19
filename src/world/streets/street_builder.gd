@@ -57,10 +57,7 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = surf.verts
 	arrays[Mesh.ARRAY_TEX_UV] = surf.uvs
 	arrays[Mesh.ARRAY_INDEX] = surf.indices
-	var normals := PackedVector3Array()
-	normals.resize(surf.verts.size())
-	normals.fill(Vector3.UP)
-	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_NORMAL] = TerrainMesh.normals(surf.verts, surf.indices)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()
@@ -143,8 +140,12 @@ func _glow(color: Color) -> StandardMaterial3D:
 	return mat
 
 
-## Dunkler Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt.
+## Dunkler Boden unter dem Netz, damit die Vorschau nicht im Leeren hängt;
+## am Berg (Kronhöhe) ein Geländegitter aus [member ground].
 func _add_ground() -> void:
+	if ground is TerrainHeight:
+		_add("Gelaende", TerrainMesh.build(ground), _flat(NeonPalette.GRASS))
+		return
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(GROUND_SIZE, GROUND_SIZE)
 	var inst := MeshInstance3D.new()
