@@ -17,9 +17,7 @@ function zeichnen() {
 }
 
 function meldung(text, fehler = false) {
-  const el = $("status");
-  el.textContent = text;
-  el.className = fehler ? "fehler" : "";
+  Ux.toast(text, fehler);
 }
 
 // ---------- Laden / Speichern ----------
@@ -35,6 +33,7 @@ function setzeNetz(doc) {
   S.angewendet = doc.applied_ops || 0;
   S.veraltet = false;
   S.auswahl = null;
+  Ux.dirty(false);
   fuelleKlassen();
   if (!karte.geladen) karte.einpassen(doc.half_extent || 460);
   seitenleiste();
@@ -48,7 +47,7 @@ async function laden() {
       if (r.ok) { setzeNetz(await r.json()); meldung(`Geladen: ${url}`); return; }
     } catch (_) { /* nächster Versuch */ }
   }
-  meldung("Kein Export gefunden: serve.py starten oder netz.json über „Öffnen“ laden.", true);
+  meldung("Keine Stadt geladen. Starte den Editor über Strassen-Editor.command oder lade eine Straßennetz-Datei (Ordner-Symbol unten links).", true);
 }
 
 function overridesDok() {
@@ -62,17 +61,18 @@ async function speichern() {
       body: JSON.stringify(overridesDok(), null, 1),
     });
     if (!r.ok) throw new Error(await r.text());
-    meldung(`Gespeichert: ${S.ops.length} Operationen`);
+    Ux.dirty(false);
+    meldung(`Gespeichert (${S.ops.length} Änderungen)`);
     return true;
   } catch (e) {
     herunterladen();
-    meldung("Kein Server: Datei heruntergeladen. Nach resources/city/street_plan.overrides.json legen.", true);
+    meldung("Speichern im Projekt ging nicht – deine Änderungen sind als Datei heruntergeladen. Lege sie nach resources/city/street_plan.overrides.json oder starte den Editor neu.", true);
     return false;
   }
 }
 
 async function pruefen() {
-  if (!(await speichern())) return;
+  if (!(await speichern())) return undefined;
   meldung("Godot prüft … (~15 s)");
   $("pruefen").disabled = true;
   try {
@@ -80,9 +80,11 @@ async function pruefen() {
     if (!r.ok) throw new Error(await r.text());
     setzeNetz(await r.json());
     const n = S.netz.report.violations.length;
-    meldung(`Geprüft: ${S.netz.graph.edges.length} Kanten, ${n} Verstöße`, n > 0);
+    meldung(n ? `Geprüft: ${n} ${n === 1 ? "Problem" : "Probleme"} gefunden.` : "Alles baubar – ab auf die Straße! ▶ Spielen", n > 0);
+    return n;
   } catch (e) {
-    meldung(`Prüfung fehlgeschlagen: ${e.message}`, true);
+    console.error(e);
+    meldung("Godot konnte nicht prüfen. Läuft Godot? Nochmal versuchen.", true);
   } finally {
     $("pruefen").disabled = false;
   }
@@ -91,13 +93,19 @@ async function pruefen() {
 // Speichern und das Spiel direkt in der Stadt starten (serve.py startet Godot).
 async function spielen() {
   if (!(await speichern())) return;
+  if (S.veraltet || S.ops.length > S.angewendet) {
+    const n = await pruefen();
+    if (n === undefined) return;
+    if (n > 0 && !confirm(`Es gibt noch ${n} ${n === 1 ? "Problem" : "Probleme"}. Trotzdem in Godot starten?`)) return;
+  }
   try {
     const r = await fetch("/api/spielen", { method: "POST" });
-    if (r.status === 404) throw new Error("Editor-Server ist veraltet – bitte einmal neu starten");
+    if (r.status === 404) throw new Error("alt");
     if (!r.ok) throw new Error(await r.text());
-    meldung("Godot startet mit den neuen Straßen …");
+    meldung("Godot startet mit deinen Straßen …");
   } catch (e) {
-    meldung(`Start fehlgeschlagen: ${e.message}`, true);
+    meldung(e.message === "alt" ? "Der Editor wurde aktualisiert. Bitte das Editor-Fenster (Terminal) schließen und neu starten."
+      : "Godot ließ sich nicht starten. Läuft der Editor-Server noch?", true);
   }
 }
 
@@ -110,13 +118,14 @@ function herunterladen() {
 }
 
 function oeffnen(datei) {
-  datei.text().then((t) => { setzeNetz(JSON.parse(t)); meldung(`Geöffnet: ${datei.name}`); });
+  datei.text().then((t) => { setzeNetz(JSON.parse(t)); Ux.dirty(true); meldung(`Geöffnet: ${datei.name}`); });
 }
 
 // ---------- Operationen ----------
 
 function opAnhaengen(op) {
   S.ops.push(op);
+  Ux.dirty(true);
   seitenleiste();
   zeichnen();
 }
@@ -125,6 +134,7 @@ function rueckgaengig() {
   if (S.zeichnung.length) { S.zeichnung.pop(); S.enden.pop(); zeichnen(); return; }
   if (!S.ops.length) return;
   S.ops.pop();
+  Ux.dirty(true);
   if (S.auswahl && S.auswahl.op >= S.ops.length) delete S.auswahl.op;
   if (S.ops.length < S.angewendet) { S.angewendet = S.ops.length; S.veraltet = true; }
   seitenleiste();
@@ -277,6 +287,7 @@ function seitenleiste() {
   Seite.auswahl();
   Seite.operationen();
   Seite.verstoesse();
+  Ux.zustand();
 }
 
 window.addEventListener("load", () => {

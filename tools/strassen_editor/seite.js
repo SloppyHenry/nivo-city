@@ -99,6 +99,7 @@ const Seite = (() => {
       S.ops.push(neu);
       a.op = S.ops.length - 1;
     } else return;
+    Ux.dirty(true);
     operationen();
     auswahl();
     meldung(`Kante ${a.i}: ${typVon(cls, typ).label} · ${cls} (ungeprüft)`);
