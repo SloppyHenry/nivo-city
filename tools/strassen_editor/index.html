@@ -45,8 +45,11 @@
     <button data-werkzeug="linie" title="L">Linie ziehen</button>
     <button data-werkzeug="verschieben" title="M">Knoten verschieben</button>
     <button data-werkzeug="loeschen" title="D">Kante löschen</button>
+    <button data-werkzeug="kreisel" title="K">Kreisel</button>
   </div>
   <div class="gruppe">
+    <select id="art" title="Wegeart"></select>
+    <select id="typ" title="Straßentyp"></select>
     <select id="klasse" title="Klasse für neue Linien"></select>
     <input id="name" placeholder="Straßenname" size="14">
   </div>
@@ -87,6 +90,8 @@
     Mausrad: Zoom · rechte Maustaste oder Leertaste+Ziehen: Karte schieben<br>
     <b>Linie</b>: Klick setzt Stützpunkte, Doppelklick oder Enter beendet, Esc bricht ab.
     Enden rasten an Knoten und Kanten ein; Knicke werden mit dem Wunschradius der Klasse gerundet.<br>
+    <b>Einbahn</b>: Fahrtrichtung = Zeichenrichtung. <b>Kreisel</b>: Klick Mitte, Klick Radius
+    (vorgemerkt, Generator baut noch keine). Gleise: Mindestradius 150 m (nur Vorschau).<br>
     Rot = Regelverstoß, Orange = Hinweis, Gelb = noch nicht von Godot geprüft.<br>
     Maßgeblich ist die Godot-Prüfung („Prüfen“).
   </p>

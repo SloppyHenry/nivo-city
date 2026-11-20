@@ -43,7 +43,7 @@ def pruefe_overrides(doc: object) -> None:
     if not isinstance(doc, dict) or not isinstance(doc.get("ops"), list):
         raise ValueError("erwartet {\"version\": 1, \"ops\": [...]}")
     for op in doc["ops"]:
-        if not isinstance(op, dict) or op.get("op") not in ("add", "remove", "move"):
+        if not isinstance(op, dict) or op.get("op") not in ("add", "remove", "move", "roundabout"):
             raise ValueError(f"ungültige Operation: {op!r}"[:200])
 
 

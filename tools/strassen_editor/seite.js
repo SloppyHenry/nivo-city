@@ -18,6 +18,13 @@ const Seite = (() => {
     const el = $("auswahl");
     const a = S.auswahl;
     if (!S.netz || !a) { el.innerHTML = "<p class='leise'>Nichts ausgewählt.</p>"; return; }
+    if (a.art === "weg") {
+      const w = S.netz.plan[a.liste][a.i];
+      el.innerHTML = `<p><b>${w.kind === "gleis" ? "Gleis" : "Parkweg"}</b> ${esc(w.name || "")} · ${w.class}<br>` +
+        `Länge ${Kurven.laenge(w.points).toFixed(1)} m</p><button id="sel-loeschen">Löschen</button>`;
+      $("sel-loeschen").onclick = () => Werkzeuge.loescheKante(a.i, a.liste);
+      return;
+    }
     if (a.art === "knoten") {
       const n = S.netz.graph.nodes[a.i];
       el.innerHTML = `<p><b>Knoten ${a.i}</b><br>x ${n[0]}  z ${n[1]}  y ${n[2]}<br>` +
@@ -47,15 +54,18 @@ const Seite = (() => {
   }
 
   function beschreibung(op) {
-    if (op.op === "add") return `+ ${op.class} ${op.name ? `„${esc(op.name)}“ ` : ""}` +
+    const art = op.kind && op.kind !== "strasse" ? `${op.kind} ` : "";
+    if (op.op === "roundabout") return `○ Kreisel r=${op.radius} m (vorgemerkt)`;
+    if (op.op === "add") return `+ ${art}${op.type === "einbahn" ? "Einbahn " : ""}${op.class || ""} ${op.name ? `„${esc(op.name)}“ ` : ""}` +
       `${Kurven.laenge(op.points).toFixed(0)} m`;
-    if (op.op === "remove") return `− ${op.class} ${Kurven.laenge(op.points).toFixed(0)} m`;
+    if (op.op === "remove") return `− ${art}${op.class || ""} ${Kurven.laenge(op.points).toFixed(0)} m`;
     if (op.op === "move") return `↦ (${op.from.join(", ")}) → (${op.to.join(", ")})`;
     return esc(op.op);
   }
 
   function ankerVon(op) {
     if (op.op === "move") return op.from;
+    if (op.op === "roundabout") return op.center;
     const p = op.points || [[0, 0]];
     return p[Math.floor(p.length / 2)];
   }

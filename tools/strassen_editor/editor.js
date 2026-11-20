@@ -27,6 +27,9 @@ function setzeNetz(doc) {
   S.netz = doc;
   S.klassen = {};
   for (const k of doc.classes) S.klassen[k.name] = k;
+  const gleis = (doc.kinds || []).find((k) => k.id === "gleis") || {};
+  S.klassen.TRACK = { name: "TRACK", road_width: gleis.width || 4, sidewalk: 0,
+    min_curve_radius: gleis.min_curve_radius || 150, corner_radius: 0 };
   S.ops = JSON.parse(JSON.stringify((doc.overrides && doc.overrides.ops) || []));
   S.angewendet = doc.applied_ops || 0;
   S.veraltet = false;
@@ -179,8 +182,12 @@ function hintergrund() {
 function offeneOps() {
   for (const op of offen()) {
     if (op.op === "remove") karte.linie(op.points, ROT, 2, 3, [6, 4]);
+    else if (op.op === "roundabout") {
+      karte.kreis(op.center, op.radius, FARBE.NEON_CYAN, false);
+      karte.kreis(op.center, 0, FARBE.NEON_CYAN, true, 3);
+    }
     else if (op.op === "add") {
-      const k = S.klassen[op.class];
+      const k = S.klassen[op.kind === "gleis" ? "TRACK" : op.class];
       karte.strasse(op.points, k, 0.7);
       karte.linie(op.points, FARBE.NEON_CYAN, 0, 1, [3, 3]);
     } else if (op.op === "move") {
@@ -206,17 +213,41 @@ function verstoesse() {
 
 // ---------- Seitenleiste ----------
 
+function fuelleArten() {
+  const art = $("art"), typ = $("typ");
+  if (!art.options.length) {
+    for (const k of S.netz.kinds || [{ id: "strasse", label: "Straße" }]) art.add(new Option(k.label, k.id));
+    for (const t of S.netz.street_types || []) typ.add(new Option(t.label, t.id));
+    typ.value = "stadt_einspurig";
+  }
+  typ.style.display = art.value === "strasse" ? "" : "none";
+}
+
+// Erlaubte Klassen für Wegeart und Straßentyp.
+function erlaubteKlassen() {
+  const art = $("art").value;
+  if (art !== "strasse") return ((S.netz.kinds || []).find((k) => k.id === art) || {}).classes || [];
+  const t = aktuellerTyp();
+  return t && t.classes ? t.classes : S.netz.classes.filter((c) => c.in_graph).map((c) => c.name);
+}
+
+function aktuellerTyp() {
+  return (S.netz.street_types || []).find((t) => t.id === $("typ").value);
+}
+
 function fuelleKlassen() {
+  fuelleArten();
   const sel = $("klasse");
   const alt = sel.value || "GRID";
   sel.innerHTML = "";
-  for (const k of S.netz.classes.filter((c) => c.in_graph)) {
+  const namen = erlaubteKlassen();
+  for (const k of [...S.netz.classes, S.klassen.TRACK].filter((c) => namen.includes(c.name))) {
     const o = document.createElement("option");
     o.value = k.name;
     o.textContent = `${k.name}  (${k.road_width} m + 2×${k.sidewalk} m, R ≥ ${k.min_curve_radius} m)`;
     sel.appendChild(o);
   }
-  sel.value = S.klassen[alt] ? alt : "GRID";
+  sel.value = namen.includes(alt) ? alt : namen[0];
 }
 
 function seitenleiste() {

@@ -29,6 +29,21 @@ const Werkzeuge = (() => {
       const grenze = Math.max(S.klassen[e.class].road_width / 2, fangM());
       if (d < grenze && (!best || d < best.d)) best = { art: "kante", i, d };
     });
+    return best || trefferWeg(p);
+  }
+
+  // Gleise und Parkwege aus dem Plan (nur wenn ihre Ebene sichtbar ist).
+  function trefferWeg(p) {
+    let best = null;
+    const listen = [["tracks", S.ebenen.gleise], ["other_roads", S.ebenen.wege]];
+    for (const [liste, an] of listen) {
+      if (!an) continue;
+      S.netz.plan[liste].forEach((w, i) => {
+        if (w.kind === "strasse") return;
+        const d = Kurven.naechster(p, w.points).d;
+        if (d < fangM() && (!best || d < best.d)) best = { art: "weg", liste, i, d };
+      });
+    }
     return best;
   }
 
@@ -60,7 +75,7 @@ const Werkzeuge = (() => {
     return { p, art: "frei", richtungen: [] };
   }
 
-  function klasse() { return S.klassen[$("klasse").value]; }
+  function klasse() { return S.klassen[$("art").value === "gleis" ? "TRACK" : $("klasse").value]; }
 
   // Aktuelle Zeichnung inklusive Mauspunkt, geglättet, mit Vorschau-Verstößen.
   function entwurf(mitMaus) {
@@ -77,8 +92,14 @@ const Werkzeuge = (() => {
     const ent = entwurf(false);
     S.zeichnung = []; S.enden = [];
     if (ent.punkte.length < 2 || Kurven.laenge(ent.punkte) < 1) { zeichnen(); return; }
-    opAnhaengen({ op: "add", class: klasse().name, name: $("name").value.trim(),
-      points: ent.punkte.map(r2) });
+    const op = { op: "add", kind: $("art").value, class: klasse().name,
+      name: $("name").value.trim(), points: ent.punkte.map(r2) };
+    if (op.kind === "strasse") {
+      op.type = $("typ").value;
+      if (op.type === "einbahn") op.oneway = "forward"; // Fahrtrichtung = Zeichenrichtung
+    }
+    if (op.kind === "gleis") delete op.class;
+    opAnhaengen(op);
     const harte = ent.verstoesse.filter((v) => !v.warnung).length;
     meldung(`Linie angelegt (${Math.round(Kurven.laenge(ent.punkte))} m)` +
       (harte ? `, ${harte} Vorschau-Verstöße` : ""), harte > 0);
@@ -95,6 +116,9 @@ const Werkzeuge = (() => {
           karte.text([v.x, v.z], v.msg, v.warnung ? FARBE.NEON_ORANGE : ROT);
         }
       }
+    }
+    if (S.werkzeug === "kreisel" && S.kreisel && S.maus) {
+      karte.kreis(S.kreisel, Kurven.dist(S.kreisel, S.maus), FARBE.NEON_CYAN, false);
     }
     if (S.zieh) {
       const n = S.netz.graph.nodes[S.zieh.i];
@@ -124,9 +148,16 @@ const Werkzeuge = (() => {
       const k = trefferKnoten(p);
       if (k) S.zieh = { i: k.i, ziel: S.netz.graph.nodes[k.i].slice(0, 2), x: ev.clientX, y: ev.clientY };
       else pan = { x: ev.clientX, y: ev.clientY };
+    } else if (S.werkzeug === "kreisel") {
+      if (!S.kreisel) S.kreisel = fang(p).p;
+      else {
+        const r = Kurven.dist(S.kreisel, p);
+        if (r > 3) opAnhaengen({ op: "roundabout", class: $("klasse").value, center: r2(S.kreisel), radius: Math.round(r * 10) / 10 });
+        S.kreisel = null;
+      }
     } else if (S.werkzeug === "loeschen") {
       const k = trefferKante(p);
-      if (k) loescheKante(k.i);
+      if (k) loescheKante(k.i, k.liste);
     } else {
       S.auswahl = trefferKnoten(p) || trefferKante(p);
       if (!S.auswahl) pan = { x: ev.clientX, y: ev.clientY };
@@ -144,7 +175,7 @@ const Werkzeuge = (() => {
     S.maus = wPunkt(ev);
     if (S.zieh && Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4) S.zieh.ziel = S.maus;
     S.hover = S.werkzeug === "linie" ? null : trefferKnoten(S.maus) || trefferKante(S.maus);
-    if (S.werkzeug === "loeschen" && S.hover && S.hover.art !== "kante") S.hover = null;
+    if (S.werkzeug === "loeschen" && S.hover && S.hover.art === "knoten") S.hover = null;
     $("koord").textContent = `x ${S.maus[0].toFixed(1)}  z ${S.maus[1].toFixed(1)}`;
     zeichnen();
   }
@@ -162,9 +193,11 @@ const Werkzeuge = (() => {
     zeichnen();
   }
 
-  function loescheKante(i) {
-    const e = S.netz.graph.edges[i];
-    opAnhaengen({ op: "remove", class: e.class, points: e.points.map(r2) });
+  function loescheKante(i, liste) {
+    const e = liste ? S.netz.plan[liste][i] : S.netz.graph.edges[i];
+    const op = { op: "remove", kind: e.kind || "strasse", class: e.class, points: e.points.map(r2) };
+    if (op.kind === "gleis") delete op.class;
+    opAnhaengen(op);
     S.auswahl = null;
     Seite.auswahl();
   }
@@ -173,10 +206,10 @@ const Werkzeuge = (() => {
     if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
     const k = ev.key.toLowerCase();
     if (k === " ") { leertaste = true; ev.preventDefault(); return; }
-    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen" };
+    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen", k: "kreisel" };
     if (kuerzel[k] && !ev.metaKey && !ev.ctrlKey) setzeWerkzeug(kuerzel[k]);
     else if (k === "enter" && S.werkzeug === "linie") linieFertig();
-    else if (k === "escape") { S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
+    else if (k === "escape") { S.kreisel = null; S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
     else if (k === "backspace" || (k === "z" && (ev.metaKey || ev.ctrlKey))) rueckgaengig();
     else if (k === "delete" && S.auswahl && S.auswahl.art === "kante") loescheKante(S.auswahl.i);
     zeichnen();
@@ -200,6 +233,7 @@ const Werkzeuge = (() => {
     document.querySelectorAll("[data-werkzeug]").forEach((b) =>
       b.addEventListener("click", () => setzeWerkzeug(b.dataset.werkzeug)));
     $("klasse").addEventListener("change", zeichnen);
+    for (const id of ["art", "typ"]) $(id).addEventListener("change", () => { fuelleKlassen(); zeichnen(); });
   }
 
   return { init, vorschau, setzeWerkzeug, loescheKante };

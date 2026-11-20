@@ -43,6 +43,21 @@ und jedem Normalizer-Schritt. Operationen sind deshalb **geometrisch** (Koordina
 }
 ```
 
+Jede Operation kann `"kind"` tragen: `strasse` (Standard), `gleis` (wirkt auf `plan.tracks`, ohne
+`class`) oder `parkweg` (Klassen FOOTPATH/GRAVEL/FOREST, Standard FOOTPATH). Weitere Felder:
+
+| Feld | Bedeutung | Generator |
+|---|---|---|
+| `type` | Straßentyp: `autobahn` (HIGHWAY), `stadt_einspurig` (GRID/COLLECTOR/LANE), `stadt_mehrspurig` (MAIN/BOULEVARD, 2 Spuren je Richtung), `auffahrt` (RAMP), `einbahn` | Klassen ja; Typ selbst nur Information |
+| `oneway` | `forward` = Zeichenrichtung, `backward` = entgegen | nein, vorgemerkt |
+| `tunnel`, `crossings` | Gleis: Tunnel, Bahnübergänge | nein, vorgemerkt |
+| `{"op": "roundabout", "center": [x, z], "radius": r, "class": ...}` | Kreisel als eigenes Element | nein, vorgemerkt |
+
+Autobahn: kein Gehweg und keine Zebrastreifen hat HIGHWAY schon (Gehweg 0); „nur an Auffahrten
+anbindbar“ prüft noch niemand. Gleise: Vorrang vor Straßen und Häusern, Schotterbett, Zäune sind
+vorgemerkt; Mindestradius 150 m nur als Editor-Vorschau (`StreetEditorTypes`). Die Tabellen `kinds`
+und `street_types` stehen auch in `netz.json`.
+
 Die Liste wird **der Reihe nach** angewendet (Rückgängig = letzte Operation entfernen).
 
 | op | Wirkung im Plan | Toleranz |

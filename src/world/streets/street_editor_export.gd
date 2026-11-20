@@ -20,6 +20,8 @@ static func to_dict(
 		"version": VERSION,
 		"half_extent": plan.half_extent,
 		"classes": classes(),
+		"kinds": StreetEditorTypes.kinds(),
+		"street_types": StreetEditorTypes.street_types(),
 		"rules": rules(),
 		"graph": graph_dict(graph),
 		"plan": plan_dict(plan),
@@ -78,7 +80,18 @@ static func graph_dict(graph: StreetGraph) -> Dictionary:
 		nodes.append([_r(p.x), _r(p.z), _r(p.y)])
 	var edges: Array = []
 	for e: StreetGraph.Edge in graph.edges:
-		edges.append({"a": e.a, "b": e.b, "class": class_name_of(e.cls), "points": flat(e.points)})
+		(
+			edges
+			. append(
+				{
+					"kind": "strasse",
+					"a": e.a,
+					"b": e.b,
+					"class": class_name_of(e.cls),
+					"points": flat(e.points),
+				}
+			)
+		)
 	return {"nodes": nodes, "edges": edges, "cul_nodes": graph.cul_nodes.keys()}
 
 
@@ -138,7 +151,10 @@ static func flat(points: Array[Vector3]) -> Array:
 
 
 static func _poly(r: StreetPlanData.Poly) -> Dictionary:
-	return {"class": class_name_of(r.cls), "name": r.name, "points": flat(r.points)}
+	var kind := "gleis" if r.cls < 0 else "strasse"
+	if StreetOverrides.PARK_CLASSES.has(r.cls):
+		kind = "parkweg"
+	return {"kind": kind, "class": class_name_of(r.cls), "name": r.name, "points": flat(r.points)}
 
 
 static func _plaza(p: StreetPlanData.Plaza) -> Dictionary:

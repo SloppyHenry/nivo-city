@@ -17,6 +17,12 @@ const END_KEEP := 0.5
 const MOVE_TOL := 3.0
 ## Kürzere Reste nach dem Löschen entfallen.
 const MIN_PIECE := 1.0
+## Wegearten (`kind` einer Operation); fehlt `kind`, gilt "strasse".
+const KINDS: Array[String] = ["strasse", "gleis", "parkweg"]
+## Klassen, die als Parkweg gelten (erste = Standard).
+const PARK_CLASSES: Array[int] = [
+	StreetGraph.Class.FOOTPATH, StreetGraph.Class.GRAVEL, StreetGraph.Class.FOREST
+]
 
 
 ## Dateiname der Overrides zu einem Plan: `street_plan.json` -> `street_plan.overrides.json`.
@@ -52,15 +58,43 @@ static func apply(
 				msg = _move(data, op, ground)
 			"add":
 				msg = _add(data, op, ground)
+			"roundabout":
+				msg = "vorgemerkt (Generator baut noch keine Kreisel)"
 			_:
 				msg = "unbekannte Operation '%s'" % kind
+		msg += _notes(op)
 		out.append("%d %s: %s" % [i, kind, msg])
 	return out
 
 
-## Klassen-Index aus dem Namen ("GRID"); unbekannt = -1.
+## Klassen-Index aus dem Namen ("GRID"); Gleis = -1, Parkweg ohne Klasse = FOOTPATH.
 static func class_of(op: Dictionary) -> int:
-	return int(StreetPlanData.CLASS_NAMES.get(str(op.get("class", "")), -1))
+	var cls := int(StreetPlanData.CLASS_NAMES.get(str(op.get("class", "")), -1))
+	if kind_of(op) == "parkweg" and not PARK_CLASSES.has(cls):
+		return PARK_CLASSES[0]
+	return -1 if kind_of(op) == "gleis" else cls
+
+
+## Wegeart der Operation ("strasse", "gleis", "parkweg").
+static func kind_of(op: Dictionary) -> String:
+	var k := str(op.get("kind", "strasse"))
+	return k if KINDS.has(k) else "strasse"
+
+
+## Liste, auf die eine Operation wirkt: Gleise oder Straßen/Wege.
+static func _target(data: StreetPlanData, op: Dictionary) -> Array[StreetPlanData.Poly]:
+	return data.tracks if kind_of(op) == "gleis" else data.roads
+
+
+## Hinweise auf vorgemerkte, noch nicht gebaute Felder.
+static func _notes(op: Dictionary) -> String:
+	var out := ""
+	if op.has("oneway"):
+		out += "; Einbahn vorgemerkt"
+	for key: String in ["tunnel", "crossings"]:
+		if op.has(key):
+			out += "; %s vorgemerkt" % key
+	return out
 
 
 ## [[x, z], ...] -> Array[Vector2].
@@ -79,8 +113,8 @@ static func _remove(data: StreetPlanData, op: Dictionary) -> String:
 		return "Warnung: weniger als 2 Punkte"
 	var kept: Array[StreetPlanData.Poly] = []
 	var hits := 0
-	for road: StreetPlanData.Poly in data.roads:
-		if cls >= 0 and road.cls != cls:
+	for road: StreetPlanData.Poly in _target(data, op):
+		if kind_of(op) != "gleis" and cls >= 0 and road.cls != cls:
 			kept.append(road)
 			continue
 		var result := StreetOverrideGeometry.cut(road.points, edge)
@@ -91,7 +125,10 @@ static func _remove(data: StreetPlanData, op: Dictionary) -> String:
 		for pts: Array[Vector3] in result["pieces"]:
 			if StreetMesher.path_length(pts) >= MIN_PIECE:
 				kept.append(_poly_like(road, pts))
-	data.roads = kept
+	if kind_of(op) == "gleis":
+		data.tracks = kept
+	else:
+		data.roads = kept
 	return "%d Straßen geschnitten" % hits if hits > 0 else "Warnung: keine Straße getroffen"
 
 
@@ -101,7 +138,7 @@ static func _move(data: StreetPlanData, op: Dictionary, ground: GroundHeight) ->
 	var dst := flat_points([op.get("to", [0.0, 0.0])])[0]
 	var y := ground.height_at(dst.x, dst.y)
 	var hits := 0
-	for road: StreetPlanData.Poly in data.roads:
+	for road: StreetPlanData.Poly in _target(data, op):
 		if StreetOverrideGeometry.move_point(road.points, src, Vector3(dst.x, y, dst.y), MOVE_TOL):
 			hits += 1
 	return "%d Straßen verschoben" % hits if hits > 0 else "Warnung: kein Punkt getroffen"
@@ -110,7 +147,7 @@ static func _move(data: StreetPlanData, op: Dictionary, ground: GroundHeight) ->
 ## Hängt eine neue Plan-Straße an.
 static func _add(data: StreetPlanData, op: Dictionary, ground: GroundHeight) -> String:
 	var cls := class_of(op)
-	if cls < 0:
+	if cls < 0 and kind_of(op) != "gleis":
 		return "Warnung: unbekannte Klasse '%s'" % str(op.get("class", ""))
 	var poly := StreetPlanData.Poly.new()
 	poly.cls = cls
@@ -122,8 +159,8 @@ static func _add(data: StreetPlanData, op: Dictionary, ground: GroundHeight) -> 
 		poly.points.append(Vector3(x, y, z))
 	if poly.points.size() < 2:
 		return "Warnung: weniger als 2 Punkte"
-	data.roads.append(poly)
-	return "Straße mit %d Punkten" % poly.points.size()
+	_target(data, op).append(poly)
+	return "%s mit" % kind_of(op).capitalize() + " %d Punkten" % poly.points.size()
 
 
 static func _poly_like(road: StreetPlanData.Poly, pts: Array[Vector3]) -> StreetPlanData.Poly:

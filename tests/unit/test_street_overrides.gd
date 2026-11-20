@@ -168,3 +168,42 @@ func _write(path: String, doc: Dictionary) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(doc))
 	f.close()
+
+
+## Wegearten: Gleis landet in tracks, Parkweg ohne Klasse wird FOOTPATH, Gleis-Löschen trifft nur Gleise.
+func test_kinds_track_and_park_path() -> void:
+	var data := _plan()
+	var ops := [
+		{"op": "add", "kind": "gleis", "points": [[0, 20], [100, 20]]},
+		{"op": "add", "kind": "parkweg", "points": [[0, 40], [100, 40]]},
+		{"op": "remove", "kind": "gleis", "points": [[40, 20], [60, 20]]},
+	]
+	var log_lines := StreetOverrides.apply(data, {"ops": ops}, GroundHeight.new())
+	assert_eq(data.tracks.size(), 2, "Gleis angelegt und geteilt: %s" % str(log_lines))
+	assert_eq(data.tracks[0].cls, -1, "Gleis ohne Straßenklasse")
+	assert_eq(data.roads.size(), 4, "Straßen unberührt plus Parkweg")
+	assert_eq(data.roads[3].cls, StreetGraph.Class.FOOTPATH, "Parkweg = FOOTPATH")
+
+
+## Kreisel und Einbahn sind vorgemerkt und ändern den Plan nicht.
+func test_reserved_roundabout_and_oneway() -> void:
+	var data := _plan()
+	var ops := [
+		{"op": "roundabout", "center": [50, 0], "radius": 15, "class": "GRID"},
+		{
+			"op": "add",
+			"class": "GRID",
+			"type": "einbahn",
+			"oneway": "forward",
+			"points": [[0, 30], [100, 30]]
+		},
+	]
+	var log_lines := StreetOverrides.apply(data, {"ops": ops}, GroundHeight.new())
+	assert_true(log_lines[0].contains("vorgemerkt"), log_lines[0])
+	assert_true(log_lines[1].contains("Einbahn vorgemerkt"), log_lines[1])
+	assert_eq(data.roads.size(), 4, "nur die Einbahn-Linie dazu")
+	var doc := StreetEditorExport.to_dict(
+		data, StreetGraph.new(), StreetReport.new(), {}, log_lines
+	)
+	assert_eq(doc["kinds"].size(), 3, "strasse, gleis, parkweg")
+	assert_eq(doc["plan"]["tracks"].size(), 0, "keine Gleise im Testplan")
