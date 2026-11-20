@@ -155,7 +155,7 @@ const Werkzeuge = (() => {
     if (letzter && Kurven.dist(letzter, f.p) >= 1) {
       neueStrasse([letzter, f.p]);
       meldung(`Gerade angelegt (${Math.round(Kurven.dist(letzter, f.p))} m)`);
-      if (f.art !== "frei") { linieFertig(); return; }
+      if (f.art !== "frei") { Ux.funke(f.p); linieFertig(); return; }
     } else if (letzter) return;
     S.zeichnung = [f.p]; S.enden = [f];
   }
@@ -204,10 +204,6 @@ const Werkzeuge = (() => {
       shift = ev.shiftKey;
       const f = fangLinie(p);
       geradeKlick(f);
-    } else if (S.werkzeug === "verschieben") {
-      const k = trefferKnoten(p);
-      if (k) Ziehen.start(k.i, ev);
-      else pan = { x: ev.clientX, y: ev.clientY };
     } else if (S.werkzeug === "kurve") {
       Kurve.klick(p, ev);
     } else if (S.werkzeug === "kreisel") {
@@ -241,7 +237,7 @@ const Werkzeuge = (() => {
     if (S.zieh) Ziehen.bewegen(S.maus, ev);
     S.hover = S.werkzeug === "linie" ? null : trefferKnoten(S.maus) || trefferKante(S.maus);
     if (S.werkzeug === "loeschen" && S.hover && S.hover.art === "knoten") S.hover = null;
-    $("koord").textContent = `x ${S.maus[0].toFixed(1)}  z ${S.maus[1].toFixed(1)}`;
+    if ($("koord-an").checked) $("koord").textContent = `x ${S.maus[0].toFixed(1)}  z ${S.maus[1].toFixed(1)}`;
     zeichnen();
   }
 

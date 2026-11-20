@@ -27,7 +27,7 @@
   .marke small { display: block; font-weight: 500; letter-spacing: .08em; color: var(--text);
     -webkit-text-fill-color: var(--text); opacity: .6; font-size: 10px; }
   .feld { display: flex; flex-direction: column; gap: 1px; }
-  .feld span { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; opacity: .55; padding-left: 2px; }
+  .feld span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; padding-left: 2px; }
   .eigenschaften { display: flex; gap: 8px; align-items: flex-end; padding-left: 14px; border-left: 1px solid var(--rand);
     min-width: 0; flex: 0 1 auto; overflow: hidden; }
   .eigenschaften .feld { min-width: 0; }
@@ -59,14 +59,15 @@
   nav button kbd { position: absolute; right: 3px; bottom: 2px; font: 9px ui-monospace, monospace; opacity: .5; }
   nav button.aktiv { color: var(--cyan); border-color: var(--cyan); background: rgba(34,231,255,.1);
     box-shadow: 0 0 14px rgba(34,231,255,.35), inset 0 0 10px rgba(34,231,255,.12); }
-  nav button[data-tip]:hover::after { content: attr(data-tip); position: absolute; left: 50px; top: 50%; transform: translateY(-50%);
+  nav button[data-tip]:hover::after, nav button[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 50px; top: 50%; transform: translateY(-50%);
     background: var(--fog); border: 1px solid var(--rand); color: var(--hell); padding: 4px 9px; border-radius: 6px;
     white-space: nowrap; font-size: 12px; z-index: 5; pointer-events: none; }
   nav .gruppe { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0 8px;
     width: 100%; border-bottom: 1px solid var(--rand); }
   nav .gruppe.unten { margin-top: auto; border-bottom: 0; border-top: 1px solid var(--rand); }
-  nav .gruppe > span { font: 600 8.5px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--rand-hell, #6b6480); opacity: .8; }
+  nav .gruppe > span { font: 600 10px ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text); opacity: .8; }
+  nav button:focus-visible, .aktionen button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   nav button { width: 40px; height: 40px; }
   nav .trenner { width: 26px; height: 1px; background: var(--rand); margin: 4px 0; }
 
@@ -75,8 +76,11 @@
   #karte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .schwebe { position: absolute; background: var(--panel); backdrop-filter: blur(8px); border: 1px solid var(--rand);
     border-radius: 10px; padding: 6px 10px; font-size: 11px; }
-  #koord { left: 12px; bottom: 12px; font-family: ui-monospace, monospace; color: var(--hell); }
-  .legende { right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center; }
+  #koord { display: none; left: 12px; bottom: 12px; font-family: ui-monospace, monospace; color: var(--hell); }
+  .legende { right: 12px; bottom: 12px; max-width: 70%; }
+  .legende summary { padding: 0; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--hell); }
+  #legende-inhalt { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; }
+  .legende details { background: none; border: 0; }
   .legende small { opacity: .6; }
   .legende i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   .kartenknoepfe { right: 12px; top: 12px; display: flex; gap: 6px; padding: 5px; }
@@ -94,7 +98,7 @@
   li { padding: 6px 8px; margin-bottom: 3px; border-radius: 7px; cursor: pointer; border-left: 2px solid transparent;
     background: rgba(7,4,15,.45); transition: background .12s; }
   li:hover { background: rgba(160,92,255,.14); }
-  li.offen { border-left-color: var(--yellow); color: var(--yellow); }
+  li.offen { border-left: 2px dashed var(--cyan); font-style: italic; }
   li.warn small { color: var(--orange); }
   li small { opacity: .75; }
   #verstoesse li { border-left-color: var(--pink); } #verstoesse li b { color: var(--pink); }
@@ -114,6 +118,9 @@
   details.profi summary { padding: 2px 0; font-size: 10.5px; text-transform: none; letter-spacing: 0; color: var(--text); opacity: .75; }
   details.profi p { margin: 4px 0 0; font-size: 11px; opacity: .8; }
   .op-weg { padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+  .ebenen-gruppe { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px 10px; margin-bottom: 8px; }
+  .ebenen-gruppe b { grid-column: 1 / -1; color: var(--hell); font-size: 11px; }
+  .ebenen-gruppe label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
   .ebenen { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
   .ebenen label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
   input[type=checkbox] { accent-color: var(--pink); }
@@ -122,7 +129,7 @@
   kbd { font: 10px ui-monospace, monospace; background: var(--side); border: 1px solid var(--curb);
     border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--hell); }
   #kennzahlen { margin-bottom: 6px; }
-  @media (max-width: 1100px) { body { grid-template-columns: 58px 1fr 270px; } .legende, .marke small { display: none; } }
+  @media (max-width: 1100px) { body { grid-template-columns: 58px 1fr 270px; } .marke small { display: none; } }
   @media (max-width: 1000px) { .marke small, #status { display: none; } .eigenschaften { padding-left: 8px; gap: 5px; }
     .aktionen button .txt-lang { display: none; } }
   @media (max-width: 800px) { body { grid-template-columns: 58px 1fr 230px; }
@@ -189,11 +196,7 @@
     <button id="willkommen-zu" class="primaer">Los geht's</button>
   </div>
   <div id="koord" class="schwebe">–</div>
-  <div class="schwebe legende">
-    <span><i style="background:var(--pink)"></i>Haupt</span><span><i style="background:var(--orange)"></i>Boulevard</span>
-    <span><i style="background:var(--yellow)"></i>Sammel</span><span><i style="background:var(--cyan)"></i>Raster</span>
-    <span><i style="background:var(--violet)"></i>Gasse</span><span><i style="background:var(--green)"></i>Autobahn</span>
-  </div>
+  <div class="schwebe legende"><details id="legende-d"><summary>Legende</summary><div id="legende-inhalt"></div></details></div>
 </main>
 <dialog id="hilfe-dialog"><button id="hilfe-zu" aria-label="Schließen">✕</button><h2>Hilfe</h2><div id="hilfe-inhalt" class="hilfe"></div></dialog>
 <aside>
@@ -203,19 +206,24 @@
   <details id="ops-panel"><summary><span id="ops-titel">Deine Änderungen</span></summary><div class="inhalt"><ul id="ops"></ul></div></details>
   <details id="probleme-panel" open><summary><span id="v-titel">Probleme</span></summary><div class="inhalt">
     <div id="kennzahlen" class="hilfe"></div><ul id="verstoesse"></ul></div></details>
-  <details id="ebenen-panel"><summary>Ebenen</summary><div class="inhalt ebenen">
-    <label><input type="checkbox" data-ebene="gelaende"> Gelände</label>
-    <label><input type="checkbox" data-ebene="gewaesser"> Gewässer</label>
-    <label><input type="checkbox" data-ebene="landnutzung"> Landnutzung</label>
-    <label><input type="checkbox" data-ebene="bezirke"> Bezirke</label>
-    <label><input type="checkbox" data-ebene="weltstrassen"> Weltstraßen</label>
-    <label><input type="checkbox" data-ebene="orte"> Orte</label>
-    <label><input type="checkbox" data-ebene="gebiete"> Gebiete</label>
-    <label><input type="checkbox" data-ebene="plaetze"> Plätze</label>
-    <label><input type="checkbox" data-ebene="gleise"> Gleise</label>
-    <label><input type="checkbox" data-ebene="wege"> Wege</label>
-    <label><input type="checkbox" data-ebene="knoten"> Knoten</label>
-    <label><input type="checkbox" data-ebene="verstoesse"> Verstöße</label>
+  <details id="ebenen-panel"><summary>Ebenen</summary><div class="inhalt">
+    <div class="ebenen-gruppe"><b>Untergrund</b>
+      <label title="Höhenrelief der Welt"><input type="checkbox" data-ebene="gelaende"> Gelände</label>
+      <label title="Flüsse, Kanäle und Seen"><input type="checkbox" data-ebene="gewaesser"> Gewässer</label>
+      <label title="Wald, Wiese, Industrie usw."><input type="checkbox" data-ebene="landnutzung"> Landnutzung</label>
+      <label title="Bahntrassen"><input type="checkbox" data-ebene="gleise"> Gleise</label>
+      <label title="Parkwege und Fußwege"><input type="checkbox" data-ebene="wege"> Wege</label>
+      <label title="Plätze und Kreisverkehre"><input type="checkbox" data-ebene="plaetze"> Plätze</label></div>
+    <div class="ebenen-gruppe"><b>Beschriftung</b>
+      <label title="Große Stadtbezirke"><input type="checkbox" data-ebene="bezirke"> Bezirke</label>
+      <label title="Namen von Ortsteilen und Orten"><input type="checkbox" data-ebene="orte"> Orte</label>
+      <label title="Bebaubare Flächen der Stadt"><input type="checkbox" data-ebene="gebiete"> Gebiete</label></div>
+    <div class="ebenen-gruppe"><b>Straßen &amp; Prüfung</b>
+      <label title="Straßen außerhalb der Stadt"><input type="checkbox" data-ebene="weltstrassen"> Weltstraßen</label>
+      <label title="Kreuzungen und Straßenenden"><input type="checkbox" data-ebene="knoten"> Kreuzungen</label>
+      <label title="Ring und ⚠ an Stellen, die Godot nicht bauen kann"><input type="checkbox" data-ebene="verstoesse"> Probleme</label></div>
+    <div class="ebenen-gruppe"><b>Anzeige</b>
+      <label title="Zeigt Weltkoordinaten unter der Maus"><input type="checkbox" id="koord-an"> Koordinaten der Maus</label></div>
   </div></details>
 </aside>
 <script src="kurven.js"></script>

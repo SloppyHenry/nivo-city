@@ -73,5 +73,45 @@ const Ux = (() => {
     if (typeof Hilfe !== "undefined") Hilfe.werkzeug(w);
   }
 
-  return { werkzeugGewechselt, toast, zustand, dirty, istDirty: () => ungespeichert };
+  // Kurzes Aufleuchten beim Andocken.
+  let funken = [];
+  function funke(p) {
+    funken.push({ p: p.slice(), t0: performance.now() });
+    zeichnen();
+  }
+  function zeichneFunken() {
+    const jetzt = performance.now();
+    funken = funken.filter((f) => jetzt - f.t0 < 450);
+    for (const f of funken) {
+      const t = (jetzt - f.t0) / 450;
+      karte.kreis(f.p, 0, FARBE.NEON_CYAN, false, 6 + 26 * t);
+    }
+    if (funken.length) requestAnimationFrame(zeichnen);
+  }
+
+  // „Deine Stadt“: Straßenlänge, Gebäude, Pflanzen.
+  function stadtzaehler() {
+    if (!S.netz || typeof Gebaeude === "undefined") return;
+    let m = S.netz.graph.edges.reduce((a, e) => a + Kurven.laenge(e.points), 0);
+    for (const op of S.ops.slice(S.angewendet)) {
+      if (op.op === "add") m += Kurven.laenge(op.points);
+      else if (op.op === "remove") m -= Kurven.laenge(op.points);
+    }
+    const zahl = (n) => Math.round(n).toLocaleString("de-DE");
+    document.getElementById("kennzahlen").textContent =
+      `Deine Stadt: ${(m / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km Straße, ` +
+      `${zahl(Gebaeude.anzahl())} Gebäude, ${zahl(Bepflanzung.anzahl())} Pflanzen`;
+  }
+
+  function init() {
+    const orig = Werkzeuge.vorschau;
+    Werkzeuge.vorschau = () => { orig(); zeichneFunken(); };
+    document.querySelectorAll("[data-tip]").forEach((b) => b.setAttribute("aria-label", b.dataset.tip));
+    document.getElementById("koord-an").onchange = (ev) => {
+      document.getElementById("koord").style.display = ev.target.checked ? "block" : "none";
+    };
+    setInterval(stadtzaehler, 1500);
+  }
+
+  return { init, funke, werkzeugGewechselt, toast, zustand, dirty, istDirty: () => ungespeichert };
 })();

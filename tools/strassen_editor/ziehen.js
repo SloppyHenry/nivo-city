@@ -73,6 +73,7 @@ const Ziehen = (() => {
     if (Math.hypot(ev.clientX - z.x, ev.clientY - z.y) <= 4 || Kurven.dist(n, z.ziel) < 0.5) return;
     const r2 = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
     opAnhaengen({ op: "move", from: r2(n), to: r2(z.ziel) });
+    if (z.magnet) Ux.funke(z.magnet.p);
     meldung(z.magnet ? `Angedockt an ${z.magnet.art === "knoten" ? "Kreuzung" : "Straße"} (ungeprüft)` : "Verschoben (ungeprüft)");
   }
 

@@ -222,8 +222,8 @@ function offeneOps() {
       karte.strasse(op.points, k, 0.7);
       karte.linie(op.points, FARBE.NEON_CYAN, 0, 1, [3, 3]);
     } else if (op.op === "move") {
-      karte.linie([op.from, op.to], FARBE.NEON_YELLOW, 0, 1, [3, 3]);
-      karte.kreis(op.to, 0, FARBE.NEON_YELLOW, true, 4);
+      karte.linie([op.from, op.to], FARBE.NEON_CYAN, 0, 1, [3, 3]);
+      karte.kreis(op.to, 0, FARBE.NEON_CYAN, true, 4);
     }
   }
 }
@@ -239,7 +239,11 @@ function knoten() {
 }
 
 function verstoesse() {
-  for (const v of S.netz.report.violations) karte.kreis([v.x, v.z], 6, ROT, false, 7);
+  for (const v of S.netz.report.violations) {
+    karte.kreis([v.x, v.z], 6, ROT, false, 7);
+    karte.kreis([v.x, v.z], 9, FARBE.MARKING_WHITE, false, 5);
+    karte.text([v.x, v.z - 11], "⚠", ROT);
+  }
 }
 
 // ---------- Seitenleiste ----------

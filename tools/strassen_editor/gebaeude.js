@@ -232,5 +232,5 @@ const Gebaeude = (() => {
     api("").then(baueUi).catch(() => { el("geb-inhalt").innerHTML = '<p class="leise">Gebäude-Katalog nicht erreichbar</p>'; });
   }
   window.addEventListener("load", init);
-  return {};
+  return { anzahl: () => eintraege.length };
 })();

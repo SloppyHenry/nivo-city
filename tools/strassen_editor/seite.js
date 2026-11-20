@@ -170,8 +170,6 @@ const Seite = (() => {
     $("verstoesse").innerHTML = zeilen.join("") || "<li class='leise'>Keine Probleme – alles baubar.</li>";
     $("v-titel").textContent = `Probleme (${r.violations.length})`;
     klickbar($("verstoesse"));
-    const s = r.stats || {};
-    $("kennzahlen").textContent = `${s.kanten || 0} Straßenstücke, ${s.knoten || 0} Kreuzungen`;
   }
 
   function klickbar(liste) {
@@ -181,7 +179,8 @@ const Seite = (() => {
 
   // Legende aus der Klassenliste: dieselben Namen wie im Feld „Klasse“, dazu der Typ.
   function legende() {
-    const el = document.querySelector(".legende");
+    const el = $("legende-inhalt");
+    $("legende-d").open = window.innerWidth >= 1100;
     const zeig = () => {
       if (!S.netz) { setTimeout(zeig, 300); return; }
       const typen = S.netz.street_types || [];
@@ -205,6 +204,7 @@ const Seite = (() => {
     $("stadt").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };
     legende();
     Hilfe.init();
+    Ux.init();
     $("datei").onchange = (ev) => { if (ev.target.files[0]) oeffnen(ev.target.files[0]); };
     document.querySelectorAll("[data-ebene]").forEach((cb) => {
       cb.checked = S.ebenen[cb.dataset.ebene];

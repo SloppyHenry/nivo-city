@@ -75,6 +75,7 @@ const Kurve = (() => {
       const r = isFinite(e.radius) ? `r=${Math.round(e.radius)} m` : "gerade";
       meldung(`Kurve angelegt (${Math.round(Kurven.laenge(e.punkte))} m, ${r})`, zuEng(e));
       // Kette: am Ende tangential weiter, außer es dockt an Bestehendes an.
+      if (e.fang.art !== "frei") Ux.funke(e.fang.p);
       start = e.fang.art === "frei" ? { p: e.ende, t: e.tEnde } : null;
     }
     zeichnen();

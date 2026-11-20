@@ -763,5 +763,5 @@ const Bepflanzung = (() => {
   window.addEventListener("load", () => {
     init();
   });
-  return { init, zeichne: zeichneBepflanzung, entwurfAbbrechen };
+  return { init, zeichne: zeichneBepflanzung, entwurfAbbrechen, anzahl: () => objects.length + genCache.reduce((a, g) => a + (Array.isArray(g) ? g.length : 0), 0) };
 })();
