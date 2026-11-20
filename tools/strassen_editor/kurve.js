@@ -103,7 +103,9 @@ const Kurve = (() => {
     if (e.fang.art !== "frei") karte.kreis(e.fang.p, 0, FARBE.NEON_CYAN, false, 10);
     const r = isFinite(e.radius) ? `r ${Math.round(e.radius)} m` : "gerade";
     const min = Werkzeuge.klasse().min_curve_radius;
-    karte.text(e.ende, `${r}${zuEng(e) ? ` < ${min} m` : ""} · ${Math.round(Kurven.laenge(e.punkte))} m`, farbe);
+    const l = Kurven.laenge(e.punkte);
+    const grad = isFinite(e.radius) ? ` · ${Math.round((l / e.radius) * 180 / Math.PI)}°` : "";
+    karte.text(e.ende, `${r}${zuEng(e) ? ` < ${min} m` : ""} · ${Math.round(l)} m${grad}`, farbe);
   }
 
   return { klick, vorschau, abbrechen, bogen };
