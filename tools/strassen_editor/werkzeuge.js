@@ -5,6 +5,23 @@ const Werkzeuge = (() => {
   const FANG_PX = 12;
   let pan = null; // {x, y} letzter Mauspunkt beim Verschieben der Ansicht
   let leertaste = false;
+  let shift = false; // Winkelraster beim Zeichnen
+  const RASTER_GRAD = 45;
+
+  // Shift: Punkt auf ein 45°-Raster ab dem letzten Stützpunkt zwingen; rastet
+  // nur an Knoten/Kanten ein, wenn der Fangpunkt (fast) auf dem Strahl liegt.
+  function fangLinie(p) {
+    const letzter = S.zeichnung[S.zeichnung.length - 1];
+    if (!shift || !letzter) return fang(p);
+    const d = Kurven.sub(p, letzter);
+    const schritt = (RASTER_GRAD * Math.PI) / 180;
+    const w = Math.round(Math.atan2(d[1], d[0]) / schritt) * schritt;
+    const l = Math.hypot(d[0], d[1]);
+    const q = [letzter[0] + Math.cos(w) * l, letzter[1] + Math.sin(w) * l];
+    const f = fang(q);
+    const quer = Math.abs(Math.sin(w) * (f.p[0] - letzter[0]) - Math.cos(w) * (f.p[1] - letzter[1]));
+    return f.art !== "frei" && quer < 0.5 ? f : { p: q, art: "frei", richtungen: [] };
+  }
 
   const wPunkt = (ev) => {
     const r = karte.canvas.getBoundingClientRect();
@@ -81,7 +98,7 @@ const Werkzeuge = (() => {
   function entwurf(mitMaus) {
     const stuetz = S.zeichnung.slice();
     const enden = S.enden.slice();
-    if (mitMaus && S.maus) { const f = fang(S.maus); stuetz.push(f.p); enden.push(f); }
+    if (mitMaus && S.maus) { const f = fangLinie(S.maus); stuetz.push(f.p); enden.push(f); }
     const g = Kurven.glaetten(stuetz, klasse(), S.netz.rules);
     const v = g.verstoesse.concat(
       Kurven.pruefeEnden(g.punkte, [enden[0], enden[enden.length - 1]], S.netz.rules));
@@ -141,7 +158,8 @@ const Werkzeuge = (() => {
     const p = wPunkt(ev);
     if (ev.button !== 0 || leertaste) { pan = { x: ev.clientX, y: ev.clientY }; return; }
     if (S.werkzeug === "linie") {
-      const f = fang(p);
+      shift = ev.shiftKey;
+      const f = fangLinie(p);
       const letzter = S.zeichnung[S.zeichnung.length - 1];
       if (!letzter || Kurven.dist(letzter, f.p) > 0.5) { S.zeichnung.push(f.p); S.enden.push(f); }
     } else if (S.werkzeug === "verschieben") {
@@ -173,6 +191,7 @@ const Werkzeuge = (() => {
       pan = { x: ev.clientX, y: ev.clientY };
     }
     S.maus = wPunkt(ev);
+    shift = ev.shiftKey;
     if (S.zieh && Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4) S.zieh.ziel = S.maus;
     S.hover = S.werkzeug === "linie" ? null : trefferKnoten(S.maus) || trefferKante(S.maus);
     if (S.werkzeug === "loeschen" && S.hover && S.hover.art === "knoten") S.hover = null;

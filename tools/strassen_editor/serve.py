@@ -51,6 +51,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(HIER), **kwargs)
 
+    def end_headers(self) -> None:
+        # Editor-Dateien nie zwischenspeichern, sonst lädt der Browser alte Skripte.
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def _antwort(self, code: int, body: bytes, typ: str = "application/json") -> None:
         self.send_response(code)
         self.send_header("Content-Type", typ)
