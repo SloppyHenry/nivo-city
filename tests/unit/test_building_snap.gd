@@ -127,3 +127,54 @@ func test_snap_free_slides() -> void:
 	var pos: Vector2 = s["pos"]
 	assert_true(absf(pos.x - 50.0) >= 10.0 and absf(pos.x - 50.0) < 13.0)
 	assert_almost_eq(pos.y, 14.1, 0.01)
+
+
+func test_corner_aligns_to_cross_street() -> void:
+	var bands: Array[BuildingSnap.Band] = [
+		BuildingSnap.Band.new(Vector2(0, 0), Vector2(100, 0), 10.0),
+		BuildingSnap.Band.new(Vector2(60, -50), Vector2(60, 50), 8.0),
+	]
+	var s := BuildingSnap.snap_free(Vector2(48, 20), RECT, bands, [], 0.0)
+	assert_true(bool(s["free"]))
+	assert_true(bool(s.get("corner", false)))
+	var pos: Vector2 = s["pos"]
+	assert_almost_eq(pos.y, 15.1, 0.01)
+	var poly := BuildingSnap.footprint(pos, float(s["rot"]), RECT)
+	var maxx := poly[0].x
+	var minx := poly[0].x
+	for v: Vector2 in poly:
+		if v.x > maxx:
+			maxx = v.x
+		if v.x < minx:
+			minx = v.x
+	assert_almost_eq(maxx, 51.9, 0.05)
+	assert_false(BuildingSnap.collides(poly, bands))
+	var mind := absf(poly[0].x - 60.0)
+	for v: Vector2 in poly:
+		var dd := absf(v.x - 60.0)
+		if dd < mind:
+			mind = dd
+	assert_almost_eq(mind, 8.1, 0.05)
+
+
+func test_no_corner_far_from_cross_street() -> void:
+	var bands: Array[BuildingSnap.Band] = [
+		BuildingSnap.Band.new(Vector2(0, 0), Vector2(100, 0), 10.0),
+		BuildingSnap.Band.new(Vector2(60, -50), Vector2(60, 50), 8.0),
+	]
+	var s := BuildingSnap.snap_free(Vector2(20, 20), RECT, bands, [], 0.0)
+	assert_false(bool(s.get("corner", false)))
+	var pos: Vector2 = s["pos"]
+	assert_almost_eq(pos.x, 20.0, 0.01)
+
+
+## Magnet: mitten im Block (weit von der Querstraße) bleibt das Gebäude, wo es ist.
+func test_corner_magnet_only_near() -> void:
+	var bands: Array[BuildingSnap.Band] = [
+		BuildingSnap.Band.new(Vector2(0, 0), Vector2(100, 0), 10.0),
+		BuildingSnap.Band.new(Vector2(60, -50), Vector2(60, 50), 8.0),
+	]
+	var taken: Array[PackedVector2Array] = []
+	var s := BuildingSnap.snap_free(Vector2(36, 20), RECT, bands, taken)
+	assert_false(s.get("corner", false))
+	assert_almost_eq(Vector2(s["pos"]).x, 36.0, 0.01)

@@ -12,6 +12,12 @@ const GRID := 1.0
 const FILL_GAP := 1.0
 ## Höchstens so weit rutscht ein belegtes Gebäude entlang der Straße (m).
 const SLIDE := 25.0
+## So nah muss die zweite Straße an der Maus sein (Bandkante), für ein Eckhaus (m).
+const CORNER_DIST := 25.0
+## Mindestwinkel zwischen den beiden Straßen für ein Eckhaus (Grad).
+const CORNER_MIN_ANGLE := 50.0
+## Magnet: höchstens so weit (m) rückt ein Gebäude entlang der Straße ins Eck.
+const CORNER_SNAP := 6.0
 
 
 ## Straßenabschnitt: Mittellinie a-b, halbe Breite Fahrbahn + Gehweg.
@@ -76,6 +82,73 @@ static func front_at(band: Band, t: float, side: Vector2, rect: Rect2) -> Dictio
 	return {"pos": pos, "rot": rad_to_deg(atan2(nrm.x, nrm.y)), "snapped": true}
 
 
+## Eckhaus: richtet bei einer zweiten, nahen Straße die Seitenfläche am Band j aus.
+static func corner(p: Vector2, rect: Rect2, bands: Array[Band], s: Dictionary) -> Dictionary:
+	if not bool(s.get("snapped", false)):
+		return s.duplicate()
+	var ni: Dictionary = nearest(p, bands)
+	var i: int = int(ni["index"])
+	if i < 0:
+		return s.duplicate()
+	var di: Vector2 = (bands[i].b - bands[i].a).normalized()
+	var best_j := -1
+	var best_dist := INF
+	for k: int in bands.size():
+		if k == i:
+			continue
+		var footk: Vector2 = Geometry2D.get_closest_point_to_segment(p, bands[k].a, bands[k].b)
+		var dk: float = p.distance_to(footk)
+		if dk - bands[k].half >= CORNER_DIST:
+			continue
+		var dj: Vector2 = (bands[k].b - bands[k].a).normalized()
+		if absf(di.dot(dj)) > cos(deg_to_rad(CORNER_MIN_ANGLE)):
+			continue
+		if dk < best_dist:
+			best_dist = dk
+			best_j = k
+	if best_j < 0:
+		return s.duplicate()
+	var j: int = best_j
+	var band_j: Band = bands[j]
+	var pos: Vector2 = s["pos"] as Vector2
+	var rot: float = float(s["rot"])
+	var a: float = deg_to_rad(rot)
+	var u: Vector2 = Vector2(cos(a), -sin(a))
+	var w: Vector2 = Vector2(sin(a), cos(a))
+	var foot_j: Vector2 = Geometry2D.get_closest_point_to_segment(pos, band_j.a, band_j.b)
+	var nrm_j: Vector2
+	var diff: Vector2 = pos - foot_j
+	if diff.length() > 0.0:
+		nrm_j = diff.normalized()
+	else:
+		nrm_j = (band_j.b - band_j.a).normalized().orthogonal()
+	var side_plus: bool = u.dot(foot_j - pos) > 0.0
+	var x_side: float = rect.end.x if side_plus else rect.position.x
+	var target: float = band_j.half + 0.1
+	var corners: Array[Vector2] = [
+		pos + x_side * u + rect.position.y * w,
+		pos + x_side * u + rect.end.y * w,
+	]
+	var dists: Array[float] = []
+	for c: Vector2 in corners:
+		dists.append((c - foot_j).dot(nrm_j))
+	var min_idx := 0
+	if dists[1] < dists[0]:
+		min_idx = 1
+	var dist0: float = dists[min_idx]
+	var denom: float = u.dot(nrm_j)
+	if absf(denom) < 1e-9:
+		return s.duplicate()
+	var delta: float = (target - dist0) / denom
+	if absf(delta) > CORNER_SNAP:
+		return s.duplicate()
+	var new_pos: Vector2 = pos + delta * u
+	var out: Dictionary = s.duplicate()
+	out["pos"] = new_pos
+	out["corner"] = true
+	return out
+
+
 ## Wie [method snap], aber ist die Lage belegt (Kreuzung, Nachbar), rutscht das
 ## Gebäude entlang der Straße bis [constant SLIDE] m zur nächsten freien Stelle.
 ## Ergebnis zusätzlich mit "free".
@@ -83,6 +156,12 @@ static func snap_free(
 	p: Vector2, rect: Rect2, bands: Array[Band], taken: Array[PackedVector2Array], turn: float = 0.0
 ) -> Dictionary:
 	var s := snap(p, rect, bands)
+	var sc := corner(p, rect, bands, s)
+	var has_corner := bool(sc.get("corner", false))
+	sc["rot"] = fposmod(float(sc["rot"]) + turn, 360.0)
+	sc["free"] = is_free(footprint(sc["pos"], sc["rot"], rect), bands, taken)
+	if has_corner and sc["free"]:
+		return sc
 	s["rot"] = fposmod(float(s["rot"]) + turn, 360.0)
 	s["free"] = is_free(footprint(s["pos"], s["rot"], rect), bands, taken)
 	if s["free"] or not s["snapped"]:

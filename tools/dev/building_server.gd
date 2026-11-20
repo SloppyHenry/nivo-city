@@ -10,10 +10,19 @@ var _plan: StreetPlanData
 var _graph: StreetGraph
 var _bands: Array[BuildingSnap.Band] = []
 var _rect_cache: Dictionary = {}
+var _net_mtime: int = 0
 
 
 func _initialize() -> void:
 	ProjectSettings.set_setting("application/run/flush_stdout_on_print", true)
+	_load_net()
+	if _plan == null:
+		return
+	print(JSON.stringify({"bereit": true}))
+	_loop()
+
+
+func _load_net() -> void:
 	var ground := GroundHeight.new()
 	_plan = StreetPlanData.load_file(PLAN_PATH, ground)
 	if _plan == null:
@@ -22,8 +31,9 @@ func _initialize() -> void:
 		return
 	_graph = StreetGraph.build(_plan)
 	_bands = BuildingSnap.bands_of(_graph)
-	print(JSON.stringify({"bereit": true}))
-	_loop()
+
+	var opath := StreetOverrides.path_for(PLAN_PATH)
+	_net_mtime = int(FileAccess.get_modified_time(ProjectSettings.globalize_path(opath)))
 
 
 ## Eine Zeile je Aufruf (ohne Zeilenumbruch); leere Zeile oder EOF beendet.
@@ -37,14 +47,25 @@ func _loop() -> void:
 
 
 func _handle_line(line: String) -> void:
+	var netz_neu := false
+	var opath := StreetOverrides.path_for(PLAN_PATH)
+	var mt := int(FileAccess.get_modified_time(ProjectSettings.globalize_path(opath)))
+	if mt != _net_mtime:
+		_load_net()
+		netz_neu = true
 	var raw: Variant = JSON.parse_string(line)
 	if not raw is Dictionary:
-		print(JSON.stringify({"id": 0, "fehler": "kein JSON-Objekt"}))
+		var r0: Dictionary = {"id": 0, "fehler": "kein JSON-Objekt"}
+		if netz_neu:
+			r0["netz_neu"] = true
+		print(JSON.stringify(r0))
 		return
 	var req: Dictionary = raw as Dictionary
 	var id: int = int(req.get("id", 0))
 	var cmd := str(req.get("cmd", ""))
 	var resp: Dictionary = {"id": id}
+	if netz_neu:
+		resp["netz_neu"] = true
 	match cmd:
 		"katalog":
 			resp["katalog"] = BuildingCatalog.tabs()
@@ -89,6 +110,7 @@ func _einrasten(req: Dictionary) -> Dictionary:
 	var pos: Vector2
 	var rot: float
 	var free: bool
+	var is_corner := false
 	if frei:
 		pos = BuildingSnap.snap_to_grid(p)
 		rot = turn
@@ -99,11 +121,13 @@ func _einrasten(req: Dictionary) -> Dictionary:
 		pos = s["pos"] as Vector2
 		rot = float(s["rot"])
 		free = bool(s["free"])
+		is_corner = bool(s.get("corner", false))
 	var poly := BuildingSnap.footprint(pos, rot, rect)
 	return {
 		"pos": [_r(pos.x), _r(pos.y)],
 		"rot": _r(rot),
 		"free": free,
+		"corner": is_corner,
 		"poly": _poly(poly),
 	}
 
