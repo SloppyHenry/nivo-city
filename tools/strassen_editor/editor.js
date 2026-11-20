@@ -87,6 +87,18 @@ async function pruefen() {
   }
 }
 
+// Speichern und das Spiel direkt in der Stadt starten (serve.py startet Godot).
+async function spielen() {
+  if (!(await speichern())) return;
+  try {
+    const r = await fetch("/api/spielen", { method: "POST" });
+    if (!r.ok) throw new Error(await r.text());
+    meldung("Godot startet mit den neuen Straßen …");
+  } catch (e) {
+    meldung(`Start fehlgeschlagen: ${e.message}`, true);
+  }
+}
+
 function herunterladen() {
   const blob = new Blob([JSON.stringify(overridesDok(), null, 1)], { type: "application/json" });
   const a = document.createElement("a");

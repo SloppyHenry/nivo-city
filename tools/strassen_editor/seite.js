@@ -159,6 +159,7 @@ const Seite = (() => {
   function init() {
     $("speichern").onclick = speichern;
     $("pruefen").onclick = pruefen;
+    $("spielen").onclick = spielen;
     $("rueckgaengig").onclick = rueckgaengig;
     $("herunterladen").onclick = herunterladen;
     $("einpassen").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };

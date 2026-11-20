@@ -23,6 +23,17 @@ PROJEKT = HIER.parent.parent
 NETZ = HIER / "data" / "netz.json"
 OVERRIDES = PROJEKT / "resources" / "city" / "street_plan.overrides.json"
 EXPORT = "res://tools/dev/street_editor_export.gd"
+WELT = "res://src/world/world.tscn"
+_spiel: "subprocess.Popen | None" = None
+
+
+def spielen() -> None:
+    """Startet Godot direkt in der Stadt; läuft es schon, lädt es die Straßen live neu."""
+    global _spiel
+    if _spiel is not None and _spiel.poll() is None:
+        return
+    godot = os.environ.get("GODOT", "godot")
+    _spiel = subprocess.Popen([godot, "--path", str(PROJEKT), WELT])
 MAX_BYTES = 20 * 1024 * 1024
 
 
@@ -89,6 +100,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 doc = json.loads(self.rfile.read(laenge))
                 pruefe_overrides(doc)
                 OVERRIDES.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", "utf-8")
+                self._antwort(200, b'{"ok": true}')
+            elif pfad == "/api/spielen":
+                spielen()
                 self._antwort(200, b'{"ok": true}')
             elif pfad == "/api/pruefen":
                 print(exportieren())
