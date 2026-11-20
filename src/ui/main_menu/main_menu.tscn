@@ -41,7 +41,7 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 48.0
-offset_bottom = 80.0
+offset_bottom = 104.0
 grow_horizontal = 2
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 24
@@ -71,7 +71,7 @@ anchor_bottom = 0.5
 offset_left = -80.0
 offset_top = -16.0
 offset_right = 80.0
-offset_bottom = 80.0
+offset_bottom = 104.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
@@ -80,6 +80,11 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 layout_mode = 2
 text = "Start"
+
+[node name="EditorButton" parent="Buttons" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Gebäude platzieren"
 
 [node name="SettingsButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true

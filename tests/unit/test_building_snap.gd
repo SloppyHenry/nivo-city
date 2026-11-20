@@ -18,6 +18,23 @@ func _square(c: Vector2, s: float) -> PackedVector2Array:
 	)
 
 
+func _box(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array(
+		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	)
+
+
+## Nur Punkte innerhalb des Polygons werden bebaut (schräge Auswahl).
+func test_fill_only_inside_polygon() -> void:
+	var keys: Array[String] = ["a/x"]
+	var tri := PackedVector2Array([Vector2(0, 0), Vector2(100, 40), Vector2(0, 40)])
+	var taken: Array[PackedVector2Array] = []
+	var out := BuildingSnap.fill(tri, keys, {"a/x": RECT}, _road(), taken)
+	assert_true(out.size() > 0)
+	for e: Dictionary in out:
+		assert_true(Geometry2D.is_point_in_polygon(Vector2(e["x"], e["z"]), tri))
+
+
 func _front(rot: float) -> Vector3:
 	return Basis(Vector3.UP, deg_to_rad(rot)) * Vector3(0, 0, -1)
 
@@ -68,7 +85,7 @@ func test_fill() -> void:
 	var keys: Array[String] = ["a/x", "a/y"]
 	var rects := {"a/x": RECT, "a/y": Rect2(-3, -6, 6, 12)}
 	var taken: Array[PackedVector2Array] = []
-	var out := BuildingSnap.fill(Rect2(0, -40, 100, 80), keys, rects, _road(), taken)
+	var out := BuildingSnap.fill(_box(Rect2(0, -40, 100, 80)), keys, rects, _road(), taken)
 	assert_true(out.size() >= 12)
 	var polys: Array[PackedVector2Array] = []
 	for e: Dictionary in out:
@@ -82,7 +99,7 @@ func test_fill() -> void:
 func test_fill_respects_taken() -> void:
 	var keys: Array[String] = ["a/x"]
 	var taken: Array[PackedVector2Array] = [_square(Vector2(50, 20), 200)]
-	var out := BuildingSnap.fill(Rect2(0, 0, 100, 40), keys, {"a/x": RECT}, _road(), taken)
+	var out := BuildingSnap.fill(_box(Rect2(0, 0, 100, 40)), keys, {"a/x": RECT}, _road(), taken)
 	assert_eq(out.size(), 0)
 
 

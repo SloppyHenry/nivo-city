@@ -134,10 +134,10 @@ static func is_free(
 	return not collides(poly, bands) and not GlbPlacement.overlaps(poly, taken)
 
 
-## Füllt die Straßenränder in [area] reihum mit [keys] ([rects]: key -> Rect2).
+## Füllt die Straßenränder im Polygon [area] (xz) reihum mit [keys] ([rects]: key -> Rect2).
 ## [taken] wird um die neuen Grundrisse ergänzt. Rückgabe: Einträge {key,x,z,rot}.
 static func fill(
-	area: Rect2,
+	area: PackedVector2Array,
 	keys: Array[String],
 	rects: Dictionary,
 	bands: Array[Band],
@@ -147,8 +147,11 @@ static func fill(
 	if keys.is_empty():
 		return out
 	var turn := [0]
+	var box := Rect2(area[0], Vector2.ZERO)
+	for v: Vector2 in area:
+		box = box.expand(v)
 	for band: Band in bands:
-		if not _touches(band, area):
+		if not _touches(band, box):
 			continue
 		var nrm := (band.b - band.a).normalized().orthogonal()
 		var mid := (band.a + band.b) * 0.5
@@ -165,7 +168,7 @@ static func _touches(band: Band, area: Rect2) -> bool:
 static func _fill_side(
 	band: Band,
 	side: Vector2,
-	area: Rect2,
+	area: PackedVector2Array,
 	keys: Array[String],
 	rects: Dictionary,
 	bands: Array[Band],
@@ -181,7 +184,7 @@ static func _fill_side(
 		var at := front_at(band, t + rect.size.x * 0.5, side, rect)
 		var pos: Vector2 = at["pos"]
 		var poly := footprint(pos, float(at["rot"]), rect)
-		if area.has_point(pos) and is_free(poly, bands, taken):
+		if Geometry2D.is_point_in_polygon(pos, area) and is_free(poly, bands, taken):
 			taken.append(poly)
 			out.append({"key": key, "x": pos.x, "z": pos.y, "rot": float(at["rot"])})
 			turn[0] = int(turn[0]) + 1
