@@ -14,21 +14,25 @@ const Seite = (() => {
     return S.netz.graph.edges.filter((e) => e.a === i || e.b === i).length;
   }
 
+  const profi = (html) => `<details class="profi"><summary>Details</summary>${html}</details>`;
+
   function auswahl() {
     const el = $("auswahl");
     const a = S.auswahl;
-    if (!S.netz || !a) { el.innerHTML = "<p class='leise'>Nichts ausgewählt.</p>"; return; }
+    if (!S.netz || !a) { el.innerHTML = "<p class='leise'>Nichts ausgewählt. Klick eine Straße oder Kreuzung an.</p>"; return; }
     if (a.art === "weg") {
       const w = S.netz.plan[a.liste][a.i];
-      el.innerHTML = `<p><b>${w.kind === "gleis" ? "Gleis" : "Parkweg"}</b> ${esc(w.name || "")} · ${w.class}<br>` +
+      el.innerHTML = `<p><b>${w.kind === "gleis" ? "Gleis" : "Parkweg"}</b> ${esc(w.name || "")} · ${Begriffe.klasse(w.class)}<br>` +
         `Länge ${Kurven.laenge(w.points).toFixed(1)} m</p><button id="sel-loeschen">Löschen</button>`;
       $("sel-loeschen").onclick = () => Werkzeuge.loescheKante(a.i, a.liste);
       return;
     }
     if (a.art === "knoten") {
       const n = S.netz.graph.nodes[a.i];
-      el.innerHTML = `<p><b>Knoten ${a.i}</b><br>x ${n[0]}  z ${n[1]}  y ${n[2]}<br>` +
-        `Grad ${grad(a.i)}${S.netz.graph.cul_nodes.includes(a.i) ? ", Wendehammer" : ""}</p>`;
+      const ende = grad(a.i) <= 1;
+      el.innerHTML = `<p><b>${ende ? "Straßenende" : "Kreuzung"}</b>${S.netz.graph.cul_nodes.includes(a.i) ? " mit Wendehammer" : ""}<br>` +
+        `${grad(a.i)} ${grad(a.i) === 1 ? "Straße" : "Straßen"} treffen sich hier</p>` +
+        profi(`<p>Knoten ${a.i} · x ${n[0]} z ${n[1]} y ${n[2]}</p>`);
       return;
     }
     const e = S.netz.graph.edges[a.i];
@@ -37,12 +41,13 @@ const Seite = (() => {
     const k = S.klassen[cls];
     const t = typVon(cls, geaendert ? geaendert.type : null);
     const spuren = t && t.lanes_per_dir ? `, ${t.lanes_per_dir} Spur${t.lanes_per_dir > 1 ? "en" : ""} je Richtung` : "";
-    el.innerHTML = `<p><b>Kante ${a.i}</b> · ${t ? esc(t.label) : ""} · ${cls}${geaendert ? " <i>(geändert, ungeprüft)</i>" : ""}<br>` +
+    el.innerHTML = `<p><b>Straßenstück</b> · ${Begriffe.klasse(cls)}${geaendert ? " <i>(geändert, ungeprüft)</i>" : ""}<br>` +
       `${t && t.oneway ? "Einbahn (Zeichenrichtung)" : "beide Richtungen"}${spuren}<br>` +
-      `Länge ${Kurven.laenge(e.points).toFixed(1)} m, ${e.points.length} Punkte<br>` +
-      `Fahrbahn ${k.road_width} m, Gehweg 2×${k.sidewalk} m<br>` +
-      `Knoten ${e.a} (Grad ${grad(e.a)}) → ${e.b} (Grad ${grad(e.b)})</p>` +
-      `<button id="sel-loeschen">Kante löschen</button>`;
+      `Länge ${Kurven.laenge(e.points).toFixed(1)} m<br>` +
+      `Fahrbahn ${k.road_width} m, Gehweg 2×${k.sidewalk} m</p>` +
+      `<button id="sel-loeschen">Straßenstück löschen</button>` +
+      profi(`<p>Kante ${a.i} · ${cls} · ${t ? esc(t.label) : ""} · ${e.points.length} Punkte<br>` +
+        `Von Knoten ${e.a} (Grad ${grad(e.a)}) nach ${e.b} (Grad ${grad(e.b)})</p>`);
     $("sel-loeschen").onclick = () => Werkzeuge.loescheKante(a.i);
   }
 
@@ -102,16 +107,16 @@ const Seite = (() => {
     Ux.dirty(true);
     operationen();
     auswahl();
-    meldung(`Kante ${a.i}: ${typVon(cls, typ).label} · ${cls} (ungeprüft)`);
+    meldung(`Straßenstück geändert: ${typVon(cls, typ).label}, ${Begriffe.klasse(cls)} (ungeprüft)`);
   }
 
   function beschreibung(op) {
-    const art = op.kind && op.kind !== "strasse" ? `${op.kind} ` : "";
-    if (op.op === "roundabout") return `○ Kreisel r=${op.radius} m (vorgemerkt)`;
-    if (op.op === "add") return `+ ${art}${op.type === "einbahn" ? "Einbahn " : ""}${op.class || ""} ${op.name ? `„${esc(op.name)}“ ` : ""}` +
-      `${Kurven.laenge(op.points).toFixed(0)} m`;
-    if (op.op === "remove") return `− ${art}${op.class || ""} ${Kurven.laenge(op.points).toFixed(0)} m`;
-    if (op.op === "move") return `↦ (${op.from.join(", ")}) → (${op.to.join(", ")})`;
+    const name = (c) => Begriffe.klasse(c || (op.kind === "gleis" ? "TRACK" : ""));
+    const laenge = op.points ? `${Kurven.laenge(op.points).toFixed(0)} m` : "";
+    if (op.op === "roundabout") return `○ Kreisel r=${op.radius} m (kommt bald)`;
+    if (op.op === "add") return `+ ${op.type === "einbahn" ? "Einbahn " : ""}${name(op.class)} ${op.name ? `„${esc(op.name)}“ ` : ""}${laenge}`;
+    if (op.op === "remove") return `− ${name(op.class)} ${laenge} entfernt`;
+    if (op.op === "move") return "↦ Kreuzung verschoben";
     return esc(op.op);
   }
 
@@ -122,34 +127,50 @@ const Seite = (() => {
     return p[Math.floor(p.length / 2)];
   }
 
+  // Eine Änderung aus der Liste nehmen (z. B. wenn sie nichts mehr bewirkt).
+  function opLoeschen(i) {
+    S.ops.splice(i, 1);
+    if (i < S.angewendet) { S.angewendet--; S.veraltet = true; }
+    S.auswahl = null;
+    Ux.dirty(true);
+    seitenleiste();
+    zeichnen();
+    meldung("Änderung gelöscht");
+  }
+
   function operationen() {
     const log = (S.netz && S.netz.override_log) || [];
     const zeilen = S.ops.map((op, i) => {
       const offen = i >= S.angewendet;
       const zeile = log[i] && !offen ? log[i].replace(/^\d+ \w+: /, "") : "";
       const warn = /Warnung|Fehler/.test(zeile);
+      const nichts = /keine Straße getroffen/.test(zeile);
       const [x, z] = ankerVon(op);
+      const hinweis = nichts ? `Diese Änderung hat nichts mehr bewirkt. <button class="op-weg" data-i="${i}">Löschen</button>` : esc(zeile);
       return `<li class="${offen ? "offen" : ""} ${warn ? "warn" : ""}" data-x="${x}" data-z="${z}">` +
-        `${i}. ${beschreibung(op)}${offen ? " <i>(ungeprüft)</i>" : ""}` +
-        `${zeile ? `<br><small>${esc(zeile)}</small>` : ""}</li>`;
+        `${beschreibung(op)}${offen ? " <i>(ungeprüft)</i>" : ""}` +
+        `${zeile ? `<br><small>${hinweis}</small>` : ""}</li>`;
     });
-    $("ops").innerHTML = zeilen.join("") || "<li class='leise'>Keine Handarbeit.</li>";
-    $("ops-titel").textContent = `Operationen (${S.ops.length})` +
-      (S.veraltet || S.ops.length > S.angewendet ? " – Prüfen nötig" : "");
+    $("ops").innerHTML = zeilen.join("") || "<li class='leise'>Noch keine Änderungen von dir.</li>";
+    $("ops-titel").textContent = `Deine Änderungen (${S.ops.length})` +
+      (S.veraltet || S.ops.length > S.angewendet ? " – prüfen" : "");
     klickbar($("ops"));
+    $("ops").querySelectorAll(".op-weg").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.stopPropagation(); opLoeschen(+b.dataset.i);
+    }));
   }
 
   function verstoesse() {
     if (!S.netz) return;
     const r = S.netz.report;
     const zeilen = r.violations.map((v) =>
-      `<li data-x="${v.x}" data-z="${v.z}"><b>${esc(v.rule)}</b> (${v.x}, ${v.z})<br>` +
-      `<small>${esc(v.msg)}</small></li>`);
-    $("verstoesse").innerHTML = zeilen.join("") || "<li class='leise'>Keine Verstöße (Godot).</li>";
-    $("v-titel").textContent = `Godot-Verstöße (${r.violations.length})`;
+      `<li data-x="${v.x}" data-z="${v.z}"><b>⚠ ${esc(Begriffe.regel(v.rule))}</b> – hier klicken ` +
+      `<small>(${esc(v.rule)})</small><br><small>${esc(v.msg)}</small></li>`);
+    $("verstoesse").innerHTML = zeilen.join("") || "<li class='leise'>Keine Probleme – alles baubar.</li>";
+    $("v-titel").textContent = `Probleme (${r.violations.length})`;
     klickbar($("verstoesse"));
     const s = r.stats || {};
-    $("kennzahlen").textContent = `${s.knoten || 0} Knoten, ${s.kanten || 0} Kanten`;
+    $("kennzahlen").textContent = `${s.kanten || 0} Straßenstücke, ${s.knoten || 0} Kreuzungen`;
   }
 
   function klickbar(liste) {
@@ -165,8 +186,8 @@ const Seite = (() => {
       const typen = S.netz.street_types || [];
       el.innerHTML = S.netz.classes.filter((k) => k.in_graph).map((k) => {
         const t = typen.find((x) => x.classes && x.classes.includes(k.name) && x.id !== "einbahn");
-        return `<span title="${t ? esc(t.label) : ""}"><i style="background:${KLASSEN_FARBE[k.name]}"></i>` +
-          `${k.name}${t ? ` <small>${esc(t.label.replace("Stadtstraße ", ""))}</small>` : ""}</span>`;
+        return `<span title="${esc(Begriffe.klasseTip(k))}"><i style="background:${KLASSEN_FARBE[k.name]}"></i>` +
+          `${Begriffe.klasse(k.name)}</span>`;
       }).join("");
     };
     zeig();

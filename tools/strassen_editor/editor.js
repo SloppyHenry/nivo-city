@@ -277,7 +277,8 @@ function fuelleKlassen() {
   for (const k of [...S.netz.classes, S.klassen.TRACK].filter((c) => namen.includes(c.name))) {
     const o = document.createElement("option");
     o.value = k.name;
-    o.textContent = `${k.name}  (${k.road_width} m + 2×${k.sidewalk} m, R ≥ ${k.min_curve_radius} m)`;
+    o.textContent = Begriffe.klasseText(k);
+    o.title = Begriffe.klasseTip(k);
     sel.appendChild(o);
   }
   sel.value = namen.includes(alt) ? alt : namen[0];

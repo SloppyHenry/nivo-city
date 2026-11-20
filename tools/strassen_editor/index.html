@@ -99,6 +99,10 @@
   li small { opacity: .75; }
   #verstoesse li { border-left-color: var(--pink); } #verstoesse li b { color: var(--pink); }
   .leise { opacity: .55; cursor: default; background: none !important; border: 0 !important; }
+  details.profi { background: none; border: 0; margin-top: 6px; }
+  details.profi summary { padding: 2px 0; font-size: 10.5px; text-transform: none; letter-spacing: 0; color: var(--text); opacity: .75; }
+  details.profi p { margin: 4px 0 0; font-size: 11px; opacity: .8; }
+  .op-weg { padding: 1px 7px; font-size: 11px; margin-left: 4px; }
   .ebenen { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
   .ebenen label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
   input[type=checkbox] { accent-color: var(--pink); }
@@ -124,11 +128,11 @@
 <header>
   <div class="marke">NEONPIXEL CITY<small>Straßeneditor</small></div>
   <div class="eigenschaften">
-    <label class="feld"><span>Wegeart</span><select id="art"></select></label>
-    <label class="feld"><span>Typ</span><select id="typ"></select></label>
-    <label class="feld"><span>Klasse</span><select id="klasse"></select></label>
-    <label class="feld"><span>Radius m</span><input id="radius" type="number" min="0" step="5" placeholder="auto"
-      title="Kurvenradius (leer = Mindestradius der Klasse × 1,5)" style="width:6em"></label>
+    <label class="feld"><span>Was?</span><select id="art"></select></label>
+    <label class="feld"><span>Straßenart</span><select id="typ"></select></label>
+    <label class="feld"><span>Breite</span><select id="klasse"></select></label>
+    <label class="feld"><span>Radius m</span><input id="radius" type="number" min="0" step="5" placeholder="automatisch"
+      title="Kurvenradius (leer = automatisch: Mindestradius × 1,5)" style="width:6em"></label>
     <label class="feld" id="name-feld"><span>Name</span><input id="name" placeholder="optional" size="12"></label>
   </div>
   <div class="aktionen">
@@ -142,27 +146,26 @@
 </header>
 <nav>
   <div class="gruppe"><span>Wählen</span>
-  <button data-werkzeug="auswahl" class="aktiv" data-tip="Auswählen & Knoten ziehen"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg><kbd>V</kbd></button>
-  <button data-werkzeug="verschieben" data-tip="Knoten verschieben"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><kbd>M</kbd></button>
-  <button data-werkzeug="loeschen" data-tip="Kante löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><kbd>D</kbd></button>
+  <button data-werkzeug="auswahl" class="aktiv" data-tip="Auswählen & Kreuzungen ziehen (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg><kbd>V</kbd></button>
+  <button data-werkzeug="loeschen" data-tip="Straßenstück löschen (D)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><kbd>D</kbd></button>
   </div>
   <div class="gruppe"><span>Straße</span>
-  <button data-werkzeug="linie" data-tip="Gerade Straße"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><kbd>L</kbd></button>
-  <button data-werkzeug="kurve" data-tip="Kurve: Start, Richtung, Ende"><svg viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/><path d="M4 20L4 4l16 0" stroke-dasharray="2 3" opacity=".5"/></svg><kbd>C</kbd></button>
-  <button data-werkzeug="kreisel" data-tip="Kreisel – kommt bald" disabled aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><kbd>K</kbd></button>
+  <button data-werkzeug="linie" data-tip="Gerade Straße (L)"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><kbd>L</kbd></button>
+  <button data-werkzeug="kurve" data-tip="Kurve: Start, Richtung, Ende (C)"><svg viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/><path d="M4 20L4 4l16 0" stroke-dasharray="2 3" opacity=".5"/></svg><kbd>C</kbd></button>
+  <button data-werkzeug="kreisel" data-tip="Kreisel – kommt bald (K)" disabled aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><kbd>K</kbd></button>
   </div>
   <div class="gruppe"><span>Welt</span>
-  <button data-werkzeug="gebaeude" data-tip="Gebäude platzieren / auffüllen"><svg viewBox="0 0 24 24"><path d="M4 20V9l6-4v15M10 20V3h10v17M13 7h4M13 11h4M13 15h4"/></svg><kbd>G</kbd></button>
-  <button data-werkzeug="bepflanzung" data-tip="Bepflanzung & Ausstattung"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M12 13v7"/></svg><kbd>B</kbd></button>
+  <button data-werkzeug="gebaeude" data-tip="Gebäude setzen (G)"><svg viewBox="0 0 24 24"><path d="M4 20V9l6-4v15M10 20V3h10v17M13 7h4M13 11h4M13 15h4"/></svg><kbd>G</kbd></button>
+  <button data-werkzeug="bepflanzung" data-tip="Bepflanzung (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M12 13v7"/></svg><kbd>B</kbd></button>
   </div>
   <div class="gruppe"><span>Ansicht</span>
   <button id="stadt" data-tip="Auf die Stadt zoomen"><svg viewBox="0 0 24 24"><path d="M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7"/></svg></button>
   <button id="einpassen" data-tip="Ganze Weltkarte"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div class="gruppe unten"><span>Datei</span>
-  <button id="oeffnen-knopf" data-tip="netz.json öffnen" onclick="document.getElementById('datei').click()"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+  <button id="oeffnen-knopf" data-tip="Straßennetz-Datei laden" onclick="document.getElementById('datei').click()"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
   <input type="file" id="datei" accept=".json" hidden>
-  <button id="herunterladen" data-tip="Overrides herunterladen"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+  <button id="herunterladen" data-tip="Änderungen als Datei sichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   </div>
 </nav>
 <main>
@@ -175,13 +178,13 @@
   </div>
 </main>
 <aside>
-  <details id="geb-panel"><summary>Gebäude</summary><div class="inhalt" id="geb-inhalt"><p class="leise">Lade Gebäude …</p></div></details>
+  <details id="geb-panel" hidden><summary>Gebäude</summary><div class="inhalt" id="geb-inhalt"><p class="leise">Lade Gebäude …</p></div></details>
   <details id="bepf-panel" open hidden><summary>Bepflanzung</summary><div class="inhalt" id="bepf-inhalt"></div></details>
-  <details open><summary>Auswahl</summary><div class="inhalt"><div id="auswahl"></div></div></details>
-  <details open><summary><span id="ops-titel">Operationen</span></summary><div class="inhalt"><ul id="ops"></ul></div></details>
-  <details open><summary><span id="v-titel">Godot-Verstöße</span></summary><div class="inhalt">
+  <details id="auswahl-panel" open><summary>Auswahl</summary><div class="inhalt"><div id="auswahl"></div></div></details>
+  <details id="ops-panel"><summary><span id="ops-titel">Deine Änderungen</span></summary><div class="inhalt"><ul id="ops"></ul></div></details>
+  <details id="probleme-panel" open><summary><span id="v-titel">Probleme</span></summary><div class="inhalt">
     <div id="kennzahlen" class="hilfe"></div><ul id="verstoesse"></ul></div></details>
-  <details open><summary>Ebenen</summary><div class="inhalt ebenen">
+  <details id="ebenen-panel"><summary>Ebenen</summary><div class="inhalt ebenen">
     <label><input type="checkbox" data-ebene="gelaende"> Gelände</label>
     <label><input type="checkbox" data-ebene="gewaesser"> Gewässer</label>
     <label><input type="checkbox" data-ebene="landnutzung"> Landnutzung</label>
@@ -197,7 +200,7 @@
   </div></details>
   <details><summary>Regeln – was rot bedeutet</summary><div class="inhalt hilfe">
     <p>Der Editor prüft beim Zeichnen nur grob. <b>„Prüfen“</b> lässt Godot das Netz wirklich bauen und
-      jede Regel prüfen; Treffer erscheinen als roter Ring und in der Liste „Godot-Verstöße“ (Klick = hinzoomen).</p>
+      jede Regel prüfen; Treffer erscheinen als roter Ring und in der Liste „Probleme“ (Klick = hinzoomen).</p>
     <p><b>Kurve zu eng</b> (curve_radius): Jede Klasse hat einen kleinsten Radius, z. B. Raster 8 m,
       Sammelstraße 12 m, Auffahrt 30 m, Autobahn 250 m. Darunter passt die Fahrbahn nicht.</p>
     <p><b>Zu spitzer Winkel</b> (arm_angle): Zwei Straßen treffen sich mit weniger als 20°. Lösung: steiler
@@ -229,6 +232,7 @@
 </aside>
 <script src="kurven.js"></script>
 <script src="karte.js"></script>
+<script src="begriffe.js"></script>
 <script src="ux.js"></script>
 <script src="editor.js"></script>
 <script src="welt.js"></script>

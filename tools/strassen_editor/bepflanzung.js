@@ -170,12 +170,12 @@ const Bepflanzung = (() => {
   function baueGenerator() {
     const el = $("bepf-gen");
     if (!el) return;
-    el.innerHTML = `<div class="bepf-gen"><label>Preset</label><select id="bepf-preset"></select><label>Dichte <span id="bepf-dichte-val"></span></label><input type="range" id="bepf-dichte" min="0.1" max="20" step="0.1"><label>Mindestabstand <span id="bepf-mindist-val"></span></label><input type="range" id="bepf-mindist" min="0.5" max="20" step="0.5"><label>Seitenversatz <span id="bepf-side-val"></span></label><input type="range" id="bepf-side" min="0" max="10" step="0.5"><label>Boden</label><select id="bepf-ground"></select><label>Seed</label><input type="number" id="bepf-seed" min="0" max="1000000" step="1"><div class="bepf-btns"><button id="bepf-reroll">Neu würfeln</button><button id="bepf-mix">Auswahl als Mischung</button><button id="bepf-apply">Übernehmen</button><button id="bepf-discard">Verwerfen</button></div><div id="bepf-count">0 Objekte</div></div>`;
+    el.innerHTML = `<div class="bepf-gen"><label>Vorlage</label><select id="bepf-preset"></select><label>Dichte <span id="bepf-dichte-val"></span></label><input type="range" id="bepf-dichte" min="0.1" max="20" step="0.1"><label>Mindestabstand <span id="bepf-mindist-val"></span></label><input type="range" id="bepf-mindist" min="0.5" max="20" step="0.5"><label>Seitenversatz <span id="bepf-side-val"></span></label><input type="range" id="bepf-side" min="0" max="10" step="0.5"><label>Boden</label><select id="bepf-ground"></select><label>Seed</label><input type="number" id="bepf-seed" min="0" max="1000000" step="1"><div class="bepf-btns"><button id="bepf-reroll">Neu würfeln</button><button id="bepf-mix">Auswahl als Mischung</button><button id="bepf-apply">Übernehmen</button><button id="bepf-discard">Verwerfen</button></div><div id="bepf-count">0 Objekte</div></div>`;
     const psel = $("bepf-preset");
     for (const p of ["park", "wald", "wiese", "allee", "hecke"]) {
       const o = document.createElement("option");
       o.value = p;
-      o.textContent = p;
+      o.textContent = Begriffe.gross(p);
       psel.appendChild(o);
     }
     const gsel = $("bepf-ground");

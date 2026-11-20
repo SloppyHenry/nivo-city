@@ -192,6 +192,7 @@ const Werkzeuge = (() => {
     document.querySelectorAll("[data-werkzeug]").forEach((b) =>
       b.classList.toggle("aktiv", b.dataset.werkzeug === w));
     karte.canvas.style.cursor = w === "auswahl" ? "default" : "crosshair";
+    Ux.werkzeugGewechselt(w);
     zeichnen();
   }
 
@@ -265,7 +266,7 @@ const Werkzeuge = (() => {
     if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
     const k = ev.key.toLowerCase();
     if (k === " ") { leertaste = true; ev.preventDefault(); return; }
-    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen", k: "kreisel", c: "kurve" };
+    const kuerzel = { v: "auswahl", l: "linie", m: "auswahl", d: "loeschen", k: "kreisel", c: "kurve" };
     if (kuerzel[k] && !ev.metaKey && !ev.ctrlKey) setzeWerkzeug(kuerzel[k]);
     else if (k === "enter" && S.werkzeug === "linie") linieFertig();
     else if (k === "escape") { linieFertig(); Kurve.abbrechen(); S.kreisel = null; S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
@@ -276,6 +277,7 @@ const Werkzeuge = (() => {
 
   function init() {
     $("radius").closest(".feld").style.display = "none";
+    Ux.werkzeugGewechselt("auswahl");
     const c = karte.canvas;
     c.addEventListener("mousedown", runter);
     window.addEventListener("mousemove", bewegen);

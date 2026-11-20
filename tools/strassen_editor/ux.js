@@ -59,5 +59,18 @@ const Ux = (() => {
     zustand();
   }
 
-  return { toast, zustand, dirty, istDirty: () => ungespeichert };
+  // Seitenleiste folgt dem Werkzeug: sein Panel steht oben und offen, der Rest ist zu.
+  function werkzeugGewechselt(w) {
+    const aside = document.querySelector("aside");
+    const id = (x) => document.getElementById(x);
+    const eigenes = w === "gebaeude" ? "geb-panel" : w === "bepflanzung" ? "bepf-panel" : null;
+    id("geb-panel").hidden = w !== "gebaeude";
+    id("bepf-panel").hidden = w !== "bepflanzung";
+    const offen = eigenes ? [eigenes] : ["auswahl-panel", "probleme-panel"];
+    aside.querySelectorAll("details").forEach((d) => { d.open = offen.includes(d.id); });
+    if (eigenes) aside.prepend(id(eigenes));
+    aside.scrollTop = 0;
+  }
+
+  return { werkzeugGewechselt, toast, zustand, dirty, istDirty: () => ungespeichert };
 })();

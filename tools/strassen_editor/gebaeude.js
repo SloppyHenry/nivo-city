@@ -72,7 +72,8 @@ const Gebaeude = (() => {
     const reiter = el("geb-reiter");
     for (const t of Object.keys(katalog)) {
       const b = document.createElement("button");
-      b.textContent = t;
+      b.textContent = Begriffe.ordner(t);
+      b.title = t;
       b.addEventListener("click", () => {
         tab = t; reiter.querySelectorAll("button").forEach((x) => x.classList.toggle("aktiv", x === b)); zeichneKacheln();
       });
