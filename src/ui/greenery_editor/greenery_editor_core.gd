@@ -55,6 +55,7 @@ func _setup_streets() -> void:
 	add_child(_streets)
 	var buildings: Array[GlbPlacement] = CityBuildings.plan_all(PLAN)
 	_mask = GreeneryPlacements.mask_for(_streets.graph, buildings)
+	_mask.add_plan_paths(_streets.plan)
 	var lots: Array[Dictionary] = []
 	for b: GlbPlacement in buildings:
 		var pts: Array = []

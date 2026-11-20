@@ -15,9 +15,9 @@ const GROUND_Y := 0.04
 static func ground_color(ground: String) -> Variant:
 	match ground:
 		"wiese":
-			return NeonPalette.GRASS.lightened(0.08)
+			return NeonPalette.GRASS.lightened(0.3)
 		"gras":
-			return NeonPalette.GRASS
+			return NeonPalette.GRASS.lightened(0.18)
 		"kies":
 			return NeonPalette.PATH_GRAVEL
 	return null
@@ -50,6 +50,7 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 		return out
 	var plan := StreetPlanData.load_file(plan_path, GroundHeight.new())
 	var mask := mask_for(StreetGraph.build(plan), buildings)
+	mask.add_plan_paths(plan)
 	for obj: Dictionary in objects_of(data, mask):
 		var key := str(obj["key"])
 		if not ResourceLoader.exists(BuildingAssets.path(key)):

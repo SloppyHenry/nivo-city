@@ -1,5 +1,5 @@
 class_name GreeneryEditor
-extends GreeneryEditorInput
+extends GreeneryEditorTools
 ## Bepflanzungs-Editor (Hauptskript).
 
 

@@ -9,7 +9,7 @@ func _ready() -> void:
 
 func _on_tool_changed(tool: String) -> void:
 	_tool = tool
-	if _drawing and (tool == "set" or tool == "delete"):
+	if _drawing and tool != "area" and tool != "line":
 		_cancel_drawing()
 	_update_ghost()
 

@@ -27,6 +27,13 @@ func add_object(obj: Dictionary) -> void:
 	objects.append(_deep_dict(obj))
 
 
+## Mehrere Objekte als ein Rückgängig-Schritt.
+func add_objects(list: Array[Dictionary]) -> void:
+	_push_undo()
+	for obj: Dictionary in list:
+		objects.append(_deep_dict(obj))
+
+
 func add_area(area: Dictionary) -> void:
 	_push_undo()
 	areas.append(_deep_dict(area))

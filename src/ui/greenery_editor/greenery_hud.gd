@@ -61,13 +61,15 @@ func _ready() -> void:
 
 func _build_bar() -> void:
 	var bar := HBoxContainer.new()
-	bar.position = Vector2(196, 4)
+	bar.position = Vector2(150, 4)
 	bar.add_theme_constant_override(&"separation", 4)
 	add_child(bar)
 	_tool_button(bar, "Setzen", "set")
 	_tool_button(bar, "Löschen", "delete")
 	_tool_button(bar, "Fläche", "area")
 	_tool_button(bar, "Linie", "line")
+	_tool_button(bar, "Rechteck", "rect")
+	_tool_button(bar, "Pinsel", "brush")
 	_simple_button(bar, "Rückgängig", func() -> void: undo_pressed.emit())
 	_simple_button(bar, "Zurück", func() -> void: back_pressed.emit())
 
@@ -122,6 +124,10 @@ func set_tool(tool: String) -> void:
 			_help.text = "Fläche: Klicks setzen Punkte · Enter/Doppelklick schließt · Esc bricht ab"
 		"line":
 			_help.text = "Linie: Klicks setzen Punkte · Enter/Doppelklick schließt · Esc bricht ab"
+		"rect":
+			_help.text = "Rechteck: Ziehen spannt eine Fläche auf · danach Generator einstellen"
+		"brush":
+			_help.text = "Pinsel: Ziehen streut gewählte Modelle · ein Schritt rückgängig"
 
 
 func set_status(text: String) -> void:
