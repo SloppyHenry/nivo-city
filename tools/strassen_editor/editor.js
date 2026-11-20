@@ -92,6 +92,7 @@ async function spielen() {
   if (!(await speichern())) return;
   try {
     const r = await fetch("/api/spielen", { method: "POST" });
+    if (r.status === 404) throw new Error("Editor-Server ist veraltet – bitte einmal neu starten");
     if (!r.ok) throw new Error(await r.text());
     meldung("Godot startet mit den neuen Straßen …");
   } catch (e) {

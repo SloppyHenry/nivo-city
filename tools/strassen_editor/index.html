@@ -34,7 +34,7 @@
     border-radius: 7px; padding: 4px 8px; font: inherit; font-size: 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
   select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,231,255,.15); }
   button { background: rgba(42,37,54,.6); color: var(--text); border: 1px solid var(--curb); border-radius: 8px;
-    padding: 6px 11px; font: inherit; font-size: 12px; cursor: pointer; transition: all .15s; }
+    padding: 6px 11px; font: inherit; font-size: 12px; cursor: pointer; transition: all .15s; white-space: nowrap; }
   button:hover { border-color: var(--violet); color: var(--hell); background: rgba(160,92,255,.12); }
   button:disabled { opacity: .45; cursor: wait; }
   button.primaer { border-color: var(--pink); color: #fff; background: linear-gradient(135deg, rgba(255,47,208,.35), rgba(160,92,255,.3));
@@ -113,7 +113,7 @@
   </div>
   <div class="aktionen">
     <span id="status">Lade …</span>
-    <button id="rueckgaengig" title="Cmd+Z / Backspace">↶ Rückgängig</button>
+    <button id="rueckgaengig" title="Cmd+Z / Backspace">Rückgängig</button>
     <button id="speichern">Speichern</button>
     <button id="pruefen">Prüfen</button>
     <button id="spielen" class="primaer" title="Speichern und Godot mit den neuen Straßen starten">▶ In Godot starten</button>
@@ -153,6 +153,21 @@
     <label><input type="checkbox" data-ebene="wege"> Wege</label>
     <label><input type="checkbox" data-ebene="knoten"> Knoten</label>
     <label><input type="checkbox" data-ebene="verstoesse"> Verstöße</label>
+  </div></details>
+  <details><summary>Regeln – was rot bedeutet</summary><div class="inhalt hilfe">
+    <p>Der Editor prüft beim Zeichnen nur grob. <b>„Prüfen“</b> lässt Godot das Netz wirklich bauen und
+      jede Regel prüfen; Treffer erscheinen als roter Ring und in der Liste „Godot-Verstöße“ (Klick = hinzoomen).</p>
+    <p><b>Kurve zu eng</b> (curve_radius): Jede Klasse hat einen kleinsten Radius, z. B. Raster 8 m,
+      Sammelstraße 12 m, Auffahrt 30 m, Autobahn 250 m. Darunter passt die Fahrbahn nicht.</p>
+    <p><b>Zu spitzer Winkel</b> (arm_angle): Zwei Straßen treffen sich mit weniger als 20°. Lösung: steiler
+      ankommen lassen.</p>
+    <p><b>Kreuzung krumm</b> (lead_in): Kurz vor der Kreuzung muss die Straße gerade sein.</p>
+    <p><b>Breitenwechsel zu abrupt</b> (taper): Wechselt die Klasse, braucht der Übergang Länge.</p>
+    <p><b>Stummel</b> (stub): Stichstraßen unter 6 m entfernt der Generator. Lose Enden (orange) unter 60 m
+      ohne Wendehammer ebenso.</p>
+    <p><b>Flächenfehler</b> (asphalt_overlap, shard, triangulation …): Fahrbahn oder Gehweg überlappen
+      oder bilden Splitter – meist weil Straßen zu dicht nebeneinander oder zu spitz zusammenlaufen.</p>
+    <p>Gelb = von dir geändert, aber noch nicht geprüft.</p>
   </div></details>
   <details><summary>Bedienung</summary><div class="inhalt hilfe">
     <p><kbd>Rad</kbd> Zoom · <kbd>Rechte Maus</kbd> oder <kbd>Leertaste</kbd>+Ziehen: Karte schieben</p>

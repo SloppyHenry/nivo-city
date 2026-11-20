@@ -82,14 +82,40 @@ const Werkzeuge = (() => {
       const n = S.netz.graph.nodes[k.i];
       return { p: [n[0], n[1]], art: "knoten", richtungen: arme(k.i) };
     }
+    const neu = fangNeu(p);
+    if (neu && neu.art === "knoten") return neu;
     const e = trefferKante(p);
     if (e) {
-      const pts = kantenPunkte(S.netz.graph.edges[e.i]);
-      const q = Kurven.naechster(p, pts);
-      const d = Kurven.sub(pts[q.seg + 1], pts[q.seg]);
-      return { p: q.p, art: "kante", richtungen: [d, [-d[0], -d[1]]] };
+      const pts = e.art === "weg" ? S.netz.plan[e.liste][e.i].points : kantenPunkte(S.netz.graph.edges[e.i]);
+      const alt = aufLinie(p, pts);
+      return neu && neu.d < alt.d ? neu : alt;
     }
-    return { p, art: "frei", richtungen: [] };
+    return neu || { p, art: "frei", richtungen: [] };
+  }
+
+  function aufLinie(p, pts) {
+    const q = Kurven.naechster(p, pts);
+    const d = Kurven.sub(pts[q.seg + 1], pts[q.seg]);
+    return { p: q.p, art: "kante", richtungen: [d, [-d[0], -d[1]]], d: q.d };
+  }
+
+  // Noch ungeprüfte neue Straßen: ihre Enden wie Knoten, ihre Linien wie Kanten.
+  function fangNeu(p) {
+    let best = null;
+    for (const op of offen()) {
+      if (op.op !== "add" || op.points.length < 2) continue;
+      const pts = op.points, n = pts.length;
+      for (const [ende, nachbar] of [[pts[0], pts[1]], [pts[n - 1], pts[n - 2]]]) {
+        const d = Kurven.dist(p, ende);
+        if (d < fangM() && (!best || best.art !== "knoten" || d < best.d)) {
+          best = { p: ende.slice(), art: "knoten", richtungen: [Kurven.sub(nachbar, ende)], d };
+        }
+      }
+      if (best && best.art === "knoten") continue;
+      const l = aufLinie(p, pts);
+      if (l.d < fangM() && (!best || l.d < best.d)) best = l;
+    }
+    return best;
   }
 
   function klasse() { return S.klassen[$("art").value === "gleis" ? "TRACK" : $("klasse").value]; }
