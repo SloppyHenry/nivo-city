@@ -80,6 +80,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._antwort(code, text.encode("utf-8"), "text/plain; charset=utf-8")
 
     def do_GET(self) -> None:
+        welt = {"/api/welt": "world_map.json", "/api/hoehe": "heightmap.f32"}.get(self.path.split("?")[0])
+        if welt:
+            datei = PROJEKT / "resources" / "world" / welt
+            typ = "application/json" if welt.endswith(".json") else "application/octet-stream"
+            self._antwort(200, datei.read_bytes(), typ)
+            return
         if self.path.split("?")[0] != "/api/netz":
             super().do_GET()
             return

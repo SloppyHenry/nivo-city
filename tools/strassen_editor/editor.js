@@ -5,7 +5,8 @@ const S = {
   netz: null, klassen: {}, ops: [], angewendet: 0, veraltet: false,
   werkzeug: "auswahl", auswahl: null, hover: null,
   zeichnung: [], enden: [], maus: null, zieh: null,
-  ebenen: { gebiete: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
+  ebenen: { gelaende: true, gewaesser: true, landnutzung: true, bezirke: false, weltstrassen: true, orte: true,
+    gebiete: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
 };
 const $ = (id) => document.getElementById(id);
 let karte;
@@ -156,6 +157,7 @@ function render() {
   if (!S.netz) return;
   if (!(karte.skala > 0.05)) karte.einpassen(S.netz.half_extent || 460);
   karte.welt();
+  Welt.zeichne(S.ebenen);
   hintergrund();
   const g = S.netz.graph;
   const ersetzt = new Set(offen().filter((o) => o.op === "remove").map((o) => JSON.stringify(o.points)));
@@ -170,6 +172,7 @@ function render() {
   offeneOps();
   if (S.ebenen.knoten) knoten();
   if (S.ebenen.verstoesse) verstoesse();
+  Welt.beschriften(S.ebenen);
   Werkzeuge.vorschau();
 }
 
@@ -282,4 +285,5 @@ window.addEventListener("load", () => {
   Seite.init();
   window.addEventListener("resize", zeichnen);
   laden();
+  Welt.laden();
 });

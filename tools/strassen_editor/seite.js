@@ -156,13 +156,30 @@ const Seite = (() => {
       li.addEventListener("click", () => hinZu(+li.dataset.x, +li.dataset.z)));
   }
 
+  // Legende aus der Klassenliste: dieselben Namen wie im Feld „Klasse“, dazu der Typ.
+  function legende() {
+    const el = document.querySelector(".legende");
+    const zeig = () => {
+      if (!S.netz) { setTimeout(zeig, 300); return; }
+      const typen = S.netz.street_types || [];
+      el.innerHTML = S.netz.classes.filter((k) => k.in_graph).map((k) => {
+        const t = typen.find((x) => x.classes && x.classes.includes(k.name) && x.id !== "einbahn");
+        return `<span title="${t ? esc(t.label) : ""}"><i style="background:${KLASSEN_FARBE[k.name]}"></i>` +
+          `${k.name}${t ? ` <small>${esc(t.label.replace("Stadtstraße ", ""))}</small>` : ""}</span>`;
+      }).join("");
+    };
+    zeig();
+  }
+
   function init() {
     $("speichern").onclick = speichern;
     $("pruefen").onclick = pruefen;
     $("spielen").onclick = spielen;
     $("rueckgaengig").onclick = rueckgaengig;
     $("herunterladen").onclick = herunterladen;
-    $("einpassen").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };
+    $("einpassen").onclick = () => { karte.einpassen(Welt.ausdehnung()); zeichnen(); };
+    $("stadt").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };
+    legende();
     $("datei").onchange = (ev) => { if (ev.target.files[0]) oeffnen(ev.target.files[0]); };
     document.querySelectorAll("[data-ebene]").forEach((cb) => {
       cb.checked = S.ebenen[cb.dataset.ebene];

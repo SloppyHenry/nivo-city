@@ -56,7 +56,7 @@ class Karte {
 
   zoom(faktor, px, py) {
     const vorher = this.zuWelt(px, py);
-    this.skala = Math.max(0.2, Math.min(40, this.skala * faktor));
+    this.skala = Math.max(0.02, Math.min(40, this.skala * faktor));
     const nachher = this.zuWelt(px, py);
     this.mitte = [this.mitte[0] + vorher[0] - nachher[0], this.mitte[1] + vorher[1] - nachher[1]];
   }

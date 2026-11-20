@@ -65,6 +65,7 @@
     border-radius: 10px; padding: 6px 10px; font-size: 11px; }
   #koord { left: 12px; bottom: 12px; font-family: ui-monospace, monospace; color: var(--hell); }
   .legende { right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center; }
+  .legende small { opacity: .6; }
   .legende i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   .kartenknoepfe { right: 12px; top: 12px; display: flex; gap: 6px; padding: 5px; }
 
@@ -127,7 +128,8 @@
   <button data-werkzeug="loeschen" data-tip="Kante löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><kbd>D</kbd></button>
   <button data-werkzeug="kreisel" data-tip="Kreisel (vorgemerkt)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><kbd>K</kbd></button>
   <div class="trenner"></div>
-  <button id="einpassen" data-tip="Einpassen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="stadt" data-tip="Auf die Stadt zoomen"><svg viewBox="0 0 24 24"><path d="M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7"/></svg></button>
+  <button id="einpassen" data-tip="Ganze Weltkarte"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button id="oeffnen-knopf" data-tip="netz.json öffnen" onclick="document.getElementById('datei').click()"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
   <input type="file" id="datei" accept=".json" hidden>
   <button id="herunterladen" data-tip="Overrides herunterladen"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
@@ -147,6 +149,12 @@
   <details open><summary><span id="v-titel">Godot-Verstöße</span></summary><div class="inhalt">
     <div id="kennzahlen" class="hilfe"></div><ul id="verstoesse"></ul></div></details>
   <details open><summary>Ebenen</summary><div class="inhalt ebenen">
+    <label><input type="checkbox" data-ebene="gelaende"> Gelände</label>
+    <label><input type="checkbox" data-ebene="gewaesser"> Gewässer</label>
+    <label><input type="checkbox" data-ebene="landnutzung"> Landnutzung</label>
+    <label><input type="checkbox" data-ebene="bezirke"> Bezirke</label>
+    <label><input type="checkbox" data-ebene="weltstrassen"> Weltstraßen</label>
+    <label><input type="checkbox" data-ebene="orte"> Orte</label>
     <label><input type="checkbox" data-ebene="gebiete"> Gebiete</label>
     <label><input type="checkbox" data-ebene="plaetze"> Plätze</label>
     <label><input type="checkbox" data-ebene="gleise"> Gleise</label>
@@ -189,6 +197,7 @@
 <script src="kurven.js"></script>
 <script src="karte.js"></script>
 <script src="editor.js"></script>
+<script src="welt.js"></script>
 <script src="ziehen.js"></script>
 <script src="kurve.js"></script>
 <script src="werkzeuge.js"></script>
