@@ -99,6 +99,17 @@
   li small { opacity: .75; }
   #verstoesse li { border-left-color: var(--pink); } #verstoesse li b { color: var(--pink); }
   .leise { opacity: .55; cursor: default; background: none !important; border: 0 !important; }
+  #hinweis { left: 12px; top: 12px; max-width: calc(100% - 24px); color: var(--hell); pointer-events: none; }
+  #hinweis:empty { display: none; }
+  #willkommen { left: 50%; top: 84px; transform: translateX(-50%); width: min(460px, calc(100% - 24px)); font-size: 12.5px;
+    padding: 12px 14px; border-color: var(--pink); box-shadow: 0 0 24px rgba(255,47,208,.25); z-index: 3; }
+  #willkommen[hidden] { display: none; } #willkommen button { display: block; margin: 10px 0 0 auto; }
+  dialog { background: var(--fog); color: var(--text); border: 1px solid var(--violet); border-radius: 14px; padding: 16px 20px;
+    width: min(560px, calc(100% - 24px)); max-height: 80vh; overflow-y: auto; }
+  dialog::backdrop { background: rgba(7,4,15,.7); }
+  dialog h2 { margin: 0 0 8px; color: var(--hell); font-size: 16px; } dialog h3 { margin: 14px 0 6px; color: var(--cyan); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  #hilfe-zu { position: absolute; right: 12px; top: 12px; padding: 2px 8px; }
+  table.kuerzel td { padding: 2px 12px 2px 0; vertical-align: top; }
   details.profi { background: none; border: 0; margin-top: 6px; }
   details.profi summary { padding: 2px 0; font-size: 10.5px; text-transform: none; letter-spacing: 0; color: var(--text); opacity: .75; }
   details.profi p { margin: 4px 0 0; font-size: 11px; opacity: .8; }
@@ -136,6 +147,7 @@
     <label class="feld" id="name-feld"><span>Name</span><input id="name" placeholder="optional" size="12"></label>
   </div>
   <div class="aktionen">
+    <button id="hilfe-knopf" title="Hilfe und Tastenkürzel (?)" aria-label="Hilfe">?</button>
     <span id="status">Lade …</span>
     <button id="rueckgaengig" title="Rückgängig (Cmd+Z)" aria-label="Rückgängig"><span class="sym">↶</span><span class="txt">Rückgängig</span></button>
     <button id="wiederholen" title="Wiederholen (Cmd+Shift+Z)" aria-label="Wiederholen"><span class="sym">↷</span><span class="txt">Wiederholen</span></button>
@@ -170,6 +182,12 @@
 </nav>
 <main>
   <canvas id="karte"></canvas>
+  <div id="hinweis" class="schwebe" aria-live="polite"></div>
+  <div id="willkommen" class="schwebe" hidden>
+    <b>Willkommen!</b> Wähle links ein Werkzeug: <b>Straße zeichnen</b> (L), <b>Gebäude setzen</b> (G) oder
+    <b>Bäume pflanzen</b> (B). Mit <b>Prüfen lassen</b> schaut Godot, ob alles baubar ist, mit <b>▶ Spielen</b> fährst du gleich los.
+    <button id="willkommen-zu" class="primaer">Los geht's</button>
+  </div>
   <div id="koord" class="schwebe">–</div>
   <div class="schwebe legende">
     <span><i style="background:var(--pink)"></i>Haupt</span><span><i style="background:var(--orange)"></i>Boulevard</span>
@@ -177,6 +195,7 @@
     <span><i style="background:var(--violet)"></i>Gasse</span><span><i style="background:var(--green)"></i>Autobahn</span>
   </div>
 </main>
+<dialog id="hilfe-dialog"><button id="hilfe-zu" aria-label="Schließen">✕</button><h2>Hilfe</h2><div id="hilfe-inhalt" class="hilfe"></div></dialog>
 <aside>
   <details id="geb-panel" hidden><summary>Gebäude</summary><div class="inhalt" id="geb-inhalt"><p class="leise">Lade Gebäude …</p></div></details>
   <details id="bepf-panel" open hidden><summary>Bepflanzung</summary><div class="inhalt" id="bepf-inhalt"></div></details>
@@ -198,37 +217,6 @@
     <label><input type="checkbox" data-ebene="knoten"> Knoten</label>
     <label><input type="checkbox" data-ebene="verstoesse"> Verstöße</label>
   </div></details>
-  <details><summary>Regeln – was rot bedeutet</summary><div class="inhalt hilfe">
-    <p>Der Editor prüft beim Zeichnen nur grob. <b>„Prüfen“</b> lässt Godot das Netz wirklich bauen und
-      jede Regel prüfen; Treffer erscheinen als roter Ring und in der Liste „Probleme“ (Klick = hinzoomen).</p>
-    <p><b>Kurve zu eng</b> (curve_radius): Jede Klasse hat einen kleinsten Radius, z. B. Raster 8 m,
-      Sammelstraße 12 m, Auffahrt 30 m, Autobahn 250 m. Darunter passt die Fahrbahn nicht.</p>
-    <p><b>Zu spitzer Winkel</b> (arm_angle): Zwei Straßen treffen sich mit weniger als 20°. Lösung: steiler
-      ankommen lassen.</p>
-    <p><b>Kreuzung krumm</b> (lead_in): Kurz vor der Kreuzung muss die Straße gerade sein.</p>
-    <p><b>Breitenwechsel zu abrupt</b> (taper): Wechselt die Klasse, braucht der Übergang Länge.</p>
-    <p><b>Stummel</b> (stub): Stichstraßen unter 6 m entfernt der Generator. Lose Enden (orange) unter 60 m
-      ohne Wendehammer ebenso.</p>
-    <p><b>Flächenfehler</b> (asphalt_overlap, shard, triangulation …): Fahrbahn oder Gehweg überlappen
-      oder bilden Splitter – meist weil Straßen zu dicht nebeneinander oder zu spitz zusammenlaufen.</p>
-    <p>Gelb = von dir geändert, aber noch nicht geprüft.</p>
-  </div></details>
-  <details><summary>Bedienung</summary><div class="inhalt hilfe">
-    <p><kbd>Rad</kbd> Zoom · <kbd>Rechte Maus</kbd> oder <kbd>Leertaste</kbd>+Ziehen: Karte schieben</p>
-    <p><b>Gerade</b> (<kbd>L</kbd>): Klick Start, jeder weitere Klick legt ein gerades Stück an und baut weiter.
-      <kbd>Doppelklick</kbd>/<kbd>Enter</kbd>/<kbd>Esc</kbd> beendet; Andocken an Straße/Kreuzung beendet automatisch;
-      <kbd>Shift</kbd> = 45°-Raster.</p>
-    <p><b>Kurve</b> (<kbd>C</kbd>): Start klicken, Richtung klicken, Ende klicken → gleichmäßiger Kreisbogen.
-      Start an einem Straßenende übernimmt dessen Richtung (Richtungsklick entfällt). Nach dem Ende geht es
-      tangential weiter; <kbd>Esc</kbd> beendet. Feld „Radius m“ (nur bei diesem Werkzeug) = fester Radius. Rot = unter Mindestradius.</p>
-    <p><b>Knoten ziehen</b>: Ende länger, kürzer, andere Richtung. Magnet an Kreuzungen/Straßen (Ring),
-      weiterziehen löst; <kbd>Alt</kbd> = ohne Magnet; <kbd>Shift</kbd> = 45° oder geradeaus.</p>
-    <p><b>Auswahl</b>: Wegeart, Typ, Klasse oben zeigen die Straße; Ändern dort ändert sie.</p>
-    <p><b>Einbahn</b>: Fahrtrichtung = Zeichenrichtung. <b>Kreisel</b>: Klick Mitte, Klick Radius (vorgemerkt).
-      Gleise: Mindestradius 150 m (Vorschau).</p>
-    <p><span style="color:var(--pink)">Rot</span> = Verstoß, <span style="color:var(--orange)">Orange</span> = Hinweis,
-      <span style="color:var(--yellow)">Gelb</span> = ungeprüft. Maßgeblich ist „Prüfen“ (Godot).</p>
-  </div></details>
 </aside>
 <script src="kurven.js"></script>
 <script src="karte.js"></script>
@@ -239,6 +227,7 @@
 <script src="ziehen.js"></script>
 <script src="kurve.js"></script>
 <script src="werkzeuge.js"></script>
+<script src="hilfe.js"></script>
 <script src="seite.js"></script>
 <script src="gebaeude.js"></script>
 <script src="bepflanzung.js"></script>

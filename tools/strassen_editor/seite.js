@@ -202,6 +202,7 @@ const Seite = (() => {
     $("einpassen").onclick = () => { karte.einpassen(Welt.ausdehnung()); zeichnen(); };
     $("stadt").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };
     legende();
+    Hilfe.init();
     $("datei").onchange = (ev) => { if (ev.target.files[0]) oeffnen(ev.target.files[0]); };
     document.querySelectorAll("[data-ebene]").forEach((cb) => {
       cb.checked = S.ebenen[cb.dataset.ebene];

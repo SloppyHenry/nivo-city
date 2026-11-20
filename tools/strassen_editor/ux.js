@@ -70,6 +70,7 @@ const Ux = (() => {
     aside.querySelectorAll("details").forEach((d) => { d.open = offen.includes(d.id); });
     if (eigenes) aside.prepend(id(eigenes));
     aside.scrollTop = 0;
+    if (typeof Hilfe !== "undefined") Hilfe.werkzeug(w);
   }
 
   return { werkzeugGewechselt, toast, zustand, dirty, istDirty: () => ungespeichert };
