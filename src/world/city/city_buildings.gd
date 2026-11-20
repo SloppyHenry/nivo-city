@@ -34,6 +34,8 @@ func build() -> void:
 	placements = plan_all(PLAN)
 	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
 	kit += plan_parks(PLAN, placements)
+	kit += GreeneryPlacements.placements(PLAN, placements)
+	add_child(GreeneryPlacements.ground_node(PLAN))
 	var fence_node := MeshInstance3D.new()
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(plan_fences(PLAN, placements), GroundHeight.new())

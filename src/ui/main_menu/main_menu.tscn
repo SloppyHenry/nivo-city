@@ -86,6 +86,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Gebäude platzieren"
 
+[node name="GreeneryButton" parent="Buttons" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bepflanzen & Ausstatten"
+
 [node name="SettingsButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
 layout_mode = 2
