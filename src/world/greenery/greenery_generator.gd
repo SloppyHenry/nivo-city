@@ -103,7 +103,8 @@ static func generate(area: Dictionary, mask: GreeneryMask, margin: float) -> Arr
 		var max_count := int(area_m2(poly) / 100.0 * float(area.get("density", 1.0)))
 		if max_count < 0:
 			max_count = 0
-		candidates = PoissonDisk.sample(poly, min_dist, max_count, rng)
+		candidates = PoissonDisk.sample(poly, min_dist, PoissonDisk.HARD_CAP, rng)
+		candidates = PoissonDisk.pick(_free_only(candidates, mask, margin), max_count, rng)
 	var mix: Variant = area.get("mix", {})
 	var keys := _sorted_keys(mix)
 	var weights := _weights(mix, keys)
@@ -126,6 +127,18 @@ static func generate(area: Dictionary, mask: GreeneryMask, margin: float) -> Arr
 		}
 		result.append(obj)
 	return result
+
+
+static func _free_only(
+	points: PackedVector2Array, mask: GreeneryMask, margin: float
+) -> PackedVector2Array:
+	if mask == null:
+		return points
+	var out := PackedVector2Array()
+	for p: Vector2 in points:
+		if mask.is_free(p, margin):
+			out.append(p)
+	return out
 
 
 static func _sorted_keys(mix: Variant) -> Array:

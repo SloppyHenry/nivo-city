@@ -96,3 +96,19 @@ Verschieben), `StreetEditorExport` (JSON), Tests `tests/unit/test_street_overrid
 
 Gleise, Parks/Plätze, Gebäudeflächen: werden angezeigt (Gleise, Plätze, Gebiete, Kanal), aber
 nicht bearbeitet. Das Format lässt Platz für weitere `op`-Arten (`add_track`, `plaza`, …).
+
+## Bepflanzung (Werkzeug B)
+
+Werkzeug „Bepflanzung & Ausstattung“ (`bepflanzung.js`) auf derselben Karte: Katalog mit
+Vorschaubildern (Tabs Bäume, Sträucher & Hecken, Blumen & Wiese, Möbel, Deko), Unterwerkzeuge
+Setzen, Pinsel, Fläche, Linie, Rechteck, Löschen (auch Rechtsklick). Eine gezeichnete Fläche wird
+ein Entwurf mit Generator-Reglern (Preset Park/Wald/Wiese/Allee/Hecke, Dichte je 100 m²,
+Mindestabstand, Seitenversatz, Boden, Seed, „Neu würfeln“, „Auswahl als Mischung“) und sofortiger
+Vorschau; „Übernehmen“ speichert. Cmd+Z macht im Modus nur Bepflanzung rückgängig, die
+Straßen-Operationen bleiben unberührt.
+
+Datei: `resources/city/street_plan.greenery.json` (`GreeneryData`), Stadtbau liest sie in
+`CityBuildings.build()` (`GreeneryPlacements`). Generator und Ausschluss (Straßenbänder, Parkwege,
+Gebäudegrundrisse) rechnet Godot: `serve.py` startet beim ersten Aufruf einmal
+`tools/dev/greenery_server.gd` (headless, stdin/stdout, ~40 s Start wegen Gebäudeplanung) unter
+`/api/bepflanzung*`; Vorschaubilder unter `/api/vorschaubild/<gruppe>__<modell>.png`.

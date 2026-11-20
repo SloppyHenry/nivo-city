@@ -69,3 +69,18 @@ func test_along_line_side() -> void:
 	var line := PackedVector2Array([Vector2(0, 0), Vector2(100, 0)])
 	var pts := PoissonDisk.along_line(line, 10.0, 2.0)
 	assert_eq(pts.size(), 22)
+
+
+## Wenige Punkte in großer Fläche: über die ganze Fläche verteilt, nicht geballt.
+func test_capped_points_spread_over_area() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var poly := PackedVector2Array(
+		[Vector2(0, 0), Vector2(200, 0), Vector2(200, 200), Vector2(0, 200)]
+	)
+	var pts := PoissonDisk.sample(poly, 4.0, 40, rng)
+	assert_eq(pts.size(), 40)
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p: Vector2 in pts:
+		box = box.expand(p)
+	assert_true(box.size.x > 140.0 and box.size.y > 140.0)

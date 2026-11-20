@@ -2,6 +2,9 @@ class_name PoissonDisk
 extends RefCounted
 ## Bridson-Poisson-Disk-Stichproben im Polygon (reine Logik, keine Nodes).
 
+## Obergrenze der Punkte vor der Auswahl (Schutz bei riesigen Flächen).
+const HARD_CAP := 20000
+
 const K_ATTEMPTS: int = 30
 
 
@@ -42,7 +45,7 @@ static func sample(
 		floori((start as Vector2).x / cell_size), floori((start as Vector2).y / cell_size)
 	)
 	grid[sc] = 0
-	while not active.is_empty() and result.size() < max_count:
+	while not active.is_empty() and result.size() < HARD_CAP:
 		var ai := rng.randi_range(0, active.size() - 1)
 		var pi := active[ai]
 		var pt := result[pi]
@@ -75,7 +78,24 @@ static func sample(
 				break
 		if not accepted:
 			active.remove_at(ai)
-	return result
+	return pick(result, max_count, rng)
+
+
+## Zufällige Auswahl von höchstens [param count] Punkten (gleichmäßig über die
+## Fläche verteilt statt um den Startpunkt geballt).
+static func pick(
+	points: PackedVector2Array, count: int, rng: RandomNumberGenerator
+) -> PackedVector2Array:
+	if points.size() <= count:
+		return points
+	var out := points.duplicate()
+	for i: int in range(out.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t := out[i]
+		out[i] = out[j]
+		out[j] = t
+	out.resize(count)
+	return out
 
 
 ## Sucht einen zufälligen Startpunkt im Polygon (bis 50 Versuche).
