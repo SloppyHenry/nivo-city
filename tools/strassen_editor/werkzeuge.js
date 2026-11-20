@@ -297,5 +297,5 @@ const Werkzeuge = (() => {
     $("radius").addEventListener("input", zeichnen);
   }
 
-  return { init, vorschau, setzeWerkzeug, loescheKante, fang, klasse, neueStrasse };
+  return { init, vorschau, setzeWerkzeug, loescheKante, fang, klasse, neueStrasse, trefferKante };
 })();
