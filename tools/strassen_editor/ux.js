@@ -60,12 +60,15 @@ const Ux = (() => {
   }
 
   // Seitenleiste folgt dem Werkzeug: sein Panel steht oben und offen, der Rest ist zu.
+  // Weitere Module melden ihr Panel mit Ux.panelFuer(werkzeug, panelId) an.
+  const PANELS = { gebaeude: "geb-panel", bepflanzung: "bepf-panel" };
+  const panelFuer = (w, id) => { PANELS[w] = id; };
+
   function werkzeugGewechselt(w) {
     const aside = document.querySelector("aside");
     const id = (x) => document.getElementById(x);
-    const eigenes = w === "gebaeude" ? "geb-panel" : w === "bepflanzung" ? "bepf-panel" : null;
-    id("geb-panel").hidden = w !== "gebaeude";
-    id("bepf-panel").hidden = w !== "bepflanzung";
+    const eigenes = PANELS[w] || null;
+    for (const p of Object.values(PANELS)) if (id(p)) id(p).hidden = p !== eigenes;
     const offen = eigenes ? [eigenes] : ["auswahl-panel", "probleme-panel"];
     aside.querySelectorAll("details").forEach((d) => { d.open = offen.includes(d.id); });
     if (eigenes) aside.prepend(id(eigenes));
@@ -113,5 +116,5 @@ const Ux = (() => {
     setInterval(stadtzaehler, 1500);
   }
 
-  return { init, funke, werkzeugGewechselt, toast, zustand, dirty, istDirty: () => ungespeichert };
+  return { init, funke, werkzeugGewechselt, panelFuer, toast, zustand, dirty, istDirty: () => ungespeichert };
 })();

@@ -49,6 +49,8 @@ const Hilfe = (() => {
     if (!d.open) d.showModal();
   }
 
+  const hinweis = (w, html) => { HINWEIS[w] = html; };
+
   function werkzeug(w) {
     const h = document.getElementById("hinweis");
     if (h) h.innerHTML = HINWEIS[w] || "";
@@ -76,5 +78,5 @@ const Hilfe = (() => {
     werkzeug(S.werkzeug);
   }
 
-  return { init, werkzeug, oeffnen };
+  return { init, werkzeug, oeffnen, hinweis };
 })();
