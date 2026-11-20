@@ -7,6 +7,7 @@ GET  /               Editor (Dateien aus diesem Ordner)
 GET  /api/netz       data/netz.json (fehlt sie, wird zuerst exportiert)
 POST /api/overrides  schreibt resources/city/street_plan.overrides.json
 POST /api/pruefen    Godot-Export + Regelprüfung, Antwort: neue netz.json
+/api/gebaeude*  Gebäude-Editor (gebaeude_api.py)
 
 Nur 127.0.0.1, keine Abhängigkeiten außer Python 3 und `godot` im PATH
 (oder Umgebungsvariable GODOT).
@@ -14,6 +15,7 @@ Nur 127.0.0.1, keine Abhängigkeiten außer Python 3 und `godot` im PATH
 import argparse
 import http.server
 import json
+import gebaeude_api
 import os
 import subprocess
 from pathlib import Path
@@ -80,6 +82,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._antwort(code, text.encode("utf-8"), "text/plain; charset=utf-8")
 
     def do_GET(self) -> None:
+        if gebaeude_api.behandle(self, "GET"): return
         welt = {"/api/welt": "world_map.json", "/api/hoehe": "heightmap.f32"}.get(self.path.split("?")[0])
         if welt:
             datei = PROJEKT / "resources" / "world" / welt
@@ -97,6 +100,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._fehler(500, f"Export fehlgeschlagen:\n{e}")
 
     def do_POST(self) -> None:
+        if gebaeude_api.behandle(self, "POST"): return
         pfad = self.path.split("?")[0]
         try:
             if pfad == "/api/overrides":
