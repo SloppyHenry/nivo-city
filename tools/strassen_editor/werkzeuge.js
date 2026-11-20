@@ -105,18 +105,23 @@ const Werkzeuge = (() => {
     return { punkte: g.punkte, stuetz, verstoesse: v, radien: g.radien };
   }
 
-  function linieFertig() {
-    const ent = entwurf(false);
-    S.zeichnung = []; S.enden = [];
-    if (ent.punkte.length < 2 || Kurven.laenge(ent.punkte) < 1) { zeichnen(); return; }
+  // add-Operation mit Wegeart, Typ, Klasse und Name aus der Leiste oben.
+  function neueStrasse(punkte) {
     const op = { op: "add", kind: $("art").value, class: klasse().name,
-      name: $("name").value.trim(), points: ent.punkte.map(r2) };
+      name: $("name").value.trim(), points: punkte.map(r2) };
     if (op.kind === "strasse") {
       op.type = $("typ").value;
       if (op.type === "einbahn") op.oneway = "forward"; // Fahrtrichtung = Zeichenrichtung
     }
     if (op.kind === "gleis") delete op.class;
     opAnhaengen(op);
+  }
+
+  function linieFertig() {
+    const ent = entwurf(false);
+    S.zeichnung = []; S.enden = [];
+    if (ent.punkte.length < 2 || Kurven.laenge(ent.punkte) < 1) { zeichnen(); return; }
+    neueStrasse(ent.punkte);
     const harte = ent.verstoesse.filter((v) => !v.warnung).length;
     meldung(`Linie angelegt (${Math.round(Kurven.laenge(ent.punkte))} m)` +
       (harte ? `, ${harte} Vorschau-Verstöße` : ""), harte > 0);
@@ -141,10 +146,12 @@ const Werkzeuge = (() => {
       karte.kreis(S.kreisel, Kurven.dist(S.kreisel, S.maus), FARBE.NEON_CYAN, false);
     }
     Ziehen.vorschau();
+    if (S.werkzeug === "kurve") Kurve.vorschau();
   }
 
   function setzeWerkzeug(w) {
     if (S.werkzeug === "linie" && w !== "linie") { S.zeichnung = []; S.enden = []; }
+    if (w !== "kurve") Kurve.abbrechen();
     S.werkzeug = w;
     document.querySelectorAll("[data-werkzeug]").forEach((b) =>
       b.classList.toggle("aktiv", b.dataset.werkzeug === w));
@@ -165,6 +172,8 @@ const Werkzeuge = (() => {
       const k = trefferKnoten(p);
       if (k) Ziehen.start(k.i, ev);
       else pan = { x: ev.clientX, y: ev.clientY };
+    } else if (S.werkzeug === "kurve") {
+      Kurve.klick(p, ev);
     } else if (S.werkzeug === "kreisel") {
       if (!S.kreisel) S.kreisel = fang(p).p;
       else {
@@ -221,10 +230,10 @@ const Werkzeuge = (() => {
     if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
     const k = ev.key.toLowerCase();
     if (k === " ") { leertaste = true; ev.preventDefault(); return; }
-    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen", k: "kreisel" };
+    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen", k: "kreisel", c: "kurve" };
     if (kuerzel[k] && !ev.metaKey && !ev.ctrlKey) setzeWerkzeug(kuerzel[k]);
     else if (k === "enter" && S.werkzeug === "linie") linieFertig();
-    else if (k === "escape") { S.kreisel = null; S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
+    else if (k === "escape") { Kurve.abbrechen(); S.kreisel = null; S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
     else if (k === "backspace" || (k === "z" && (ev.metaKey || ev.ctrlKey))) rueckgaengig();
     else if (k === "delete" && S.auswahl && S.auswahl.art === "kante") loescheKante(S.auswahl.i);
     zeichnen();
@@ -254,5 +263,5 @@ const Werkzeuge = (() => {
     $("radius").addEventListener("input", zeichnen);
   }
 
-  return { init, vorschau, setzeWerkzeug, loescheKante };
+  return { init, vorschau, setzeWerkzeug, loescheKante, fang, klasse, neueStrasse };
 })();
