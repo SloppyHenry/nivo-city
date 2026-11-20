@@ -51,6 +51,7 @@
     <select id="art" title="Wegeart"></select>
     <select id="typ" title="Straßentyp"></select>
     <select id="klasse" title="Klasse für neue Linien"></select>
+    <input id="radius" type="number" min="0" step="5" placeholder="Radius auto" title="Kurvenradius in m (leer = Mindestradius der Klasse × 1,5)" style="width:7em">
     <input id="name" placeholder="Straßenname" size="14">
   </div>
   <div class="gruppe">
@@ -89,6 +90,9 @@
   <p class="hilfe">
     Mausrad: Zoom · rechte Maustaste oder Leertaste+Ziehen: Karte schieben<br>
     <b>Linie</b>: Klick setzt Stützpunkte, Doppelklick oder Enter beendet, Esc bricht ab. Shift gedrückt: Richtung im 45°-Raster.
+    <b>Große Kurven</b>: Radius oben eintragen und die Stützpunkte weit genug auseinander setzen;
+    die Zahl am Knick zeigt den erreichten Radius (orange = Punkte zu nah, Radius gekürzt).<br>
+    <b>Auswahl</b>: Wegeart, Typ und Klasse oben zeigen die angeklickte Straße; Ändern dort ändert sie.
     Enden rasten an Knoten und Kanten ein; Knicke werden mit dem Wunschradius der Klasse gerundet.<br>
     <b>Einbahn</b>: Fahrtrichtung = Zeichenrichtung. <b>Kreisel</b>: Klick Mitte, Klick Radius
     (vorgemerkt, Generator baut noch keine). Gleise: Mindestradius 150 m (nur Vorschau).<br>

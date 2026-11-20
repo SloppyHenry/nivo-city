@@ -23,16 +23,19 @@ const Kurven = (() => {
 
   // Glättet die Stützpunkte: jeder Knick wird ein Kreisbogen. Rückgabe:
   // { punkte: [[x,z]...], verstoesse: [{x, z, msg}] } (Radius unter Mindestradius).
-  function glaetten(stuetz, klasse, regeln) {
-    const out = { punkte: [], verstoesse: [] };
+  // [radiusWunsch] (m, optional) hebt den Radius über den Klassen-Wunschradius.
+  function glaetten(stuetz, klasse, regeln, radiusWunsch = 0) {
+    const out = { punkte: [], verstoesse: [], radien: [] };
     if (stuetz.length < 2) { out.punkte = stuetz.slice(); return out; }
-    const R = wunschRadius(klasse, regeln);
+    const R = Math.max(wunschRadius(klasse, regeln), radiusWunsch || 0);
     const minR = klasse.min_curve_radius * regeln.curve_tolerance;
     out.punkte.push(stuetz[0]);
     for (let i = 1; i < stuetz.length - 1; i++) {
       const bogen = rundung(stuetz[i - 1], stuetz[i], stuetz[i + 1], R, i, stuetz.length);
       if (!bogen) { out.punkte.push(stuetz[i]); continue; }
       out.punkte.push(...bogen.punkte);
+      // Radius kleiner als gewünscht = Stützpunkte zu nah beieinander.
+      out.radien.push({ x: stuetz[i][0], z: stuetz[i][1], r: bogen.radius, knapp: bogen.radius < R - 0.5 });
       if (bogen.radius < minR) {
         out.verstoesse.push({
           x: stuetz[i][0], z: stuetz[i][1], regel: "curve_radius",

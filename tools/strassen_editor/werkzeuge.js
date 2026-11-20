@@ -99,10 +99,10 @@ const Werkzeuge = (() => {
     const stuetz = S.zeichnung.slice();
     const enden = S.enden.slice();
     if (mitMaus && S.maus) { const f = fangLinie(S.maus); stuetz.push(f.p); enden.push(f); }
-    const g = Kurven.glaetten(stuetz, klasse(), S.netz.rules);
+    const g = Kurven.glaetten(stuetz, klasse(), S.netz.rules, +$("radius").value || 0);
     const v = g.verstoesse.concat(
       Kurven.pruefeEnden(g.punkte, [enden[0], enden[enden.length - 1]], S.netz.rules));
-    return { punkte: g.punkte, stuetz, verstoesse: v };
+    return { punkte: g.punkte, stuetz, verstoesse: v, radien: g.radien };
   }
 
   function linieFertig() {
@@ -127,6 +127,9 @@ const Werkzeuge = (() => {
       const ent = entwurf(true);
       if (ent.punkte.length >= 2) karte.strasse(ent.punkte, klasse(), 0.8);
       for (const p of ent.stuetz) karte.kreis(p, 0, FARBE.NEON_CYAN, true, 3);
+      for (const r of ent.radien) {
+        karte.text([r.x, r.z], `r=${Math.round(r.r)} m`, r.knapp ? FARBE.NEON_ORANGE : FARBE.NEON_CYAN);
+      }
       if (S.zeichnung.length) {
         for (const v of ent.verstoesse) {
           karte.kreis([v.x, v.z], 5, v.warnung ? FARBE.NEON_ORANGE : ROT, false, 6);
@@ -179,6 +182,7 @@ const Werkzeuge = (() => {
     } else {
       S.auswahl = trefferKnoten(p) || trefferKante(p);
       if (!S.auswahl) pan = { x: ev.clientX, y: ev.clientY };
+      Seite.zeigeTyp();
       Seite.auswahl();
     }
     zeichnen();
@@ -251,8 +255,11 @@ const Werkzeuge = (() => {
     window.addEventListener("keyup", (ev) => { if (ev.key === " ") leertaste = false; });
     document.querySelectorAll("[data-werkzeug]").forEach((b) =>
       b.addEventListener("click", () => setzeWerkzeug(b.dataset.werkzeug)));
-    $("klasse").addEventListener("change", zeichnen);
-    for (const id of ["art", "typ"]) $(id).addEventListener("change", () => { fuelleKlassen(); zeichnen(); });
+    $("klasse").addEventListener("change", () => { Seite.typGeaendert(); zeichnen(); });
+    for (const id of ["art", "typ"]) {
+      $(id).addEventListener("change", () => { fuelleKlassen(); Seite.typGeaendert(); zeichnen(); });
+    }
+    $("radius").addEventListener("input", zeichnen);
   }
 
   return { init, vorschau, setzeWerkzeug, loescheKante };

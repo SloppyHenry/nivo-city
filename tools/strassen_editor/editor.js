@@ -111,6 +111,7 @@ function rueckgaengig() {
   if (S.zeichnung.length) { S.zeichnung.pop(); S.enden.pop(); zeichnen(); return; }
   if (!S.ops.length) return;
   S.ops.pop();
+  if (S.auswahl && S.auswahl.op >= S.ops.length) delete S.auswahl.op;
   if (S.ops.length < S.angewendet) { S.angewendet = S.ops.length; S.veraltet = true; }
   seitenleiste();
   zeichnen();
@@ -140,12 +141,14 @@ function render() {
   karte.welt();
   hintergrund();
   const g = S.netz.graph;
+  const ersetzt = new Set(offen().filter((o) => o.op === "remove").map((o) => JSON.stringify(o.points)));
   g.edges.forEach((e, i) => {
     const pts = kantenPunkte(e);
     const k = S.klassen[e.class];
     if (istGewaehlt("kante", i)) karte.linie(pts, FARBE.MARKING_WHITE, k.road_width + 2 * k.sidewalk + 4);
     else if (istHover("kante", i)) karte.linie(pts, FARBE.CURB, k.road_width + 2 * k.sidewalk + 4);
-    karte.strasse(pts, k);
+    // Kanten mit offener Lösch-/Änderungs-Operation zeigt die Vorschau.
+    if (!ersetzt.has(JSON.stringify(e.points))) karte.strasse(pts, k);
   });
   offeneOps();
   if (S.ebenen.knoten) knoten();

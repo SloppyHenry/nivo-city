@@ -32,25 +32,76 @@ const Seite = (() => {
       return;
     }
     const e = S.netz.graph.edges[a.i];
-    const k = S.klassen[e.class];
-    el.innerHTML = `<p><b>Kante ${a.i}</b> · ${e.class}<br>` +
+    const geaendert = a.op !== undefined ? S.ops[a.op] : null;
+    const cls = geaendert ? geaendert.class : e.class;
+    const k = S.klassen[cls];
+    const t = typVon(cls, geaendert ? geaendert.type : null);
+    const spuren = t && t.lanes_per_dir ? `, ${t.lanes_per_dir} Spur${t.lanes_per_dir > 1 ? "en" : ""} je Richtung` : "";
+    el.innerHTML = `<p><b>Kante ${a.i}</b> · ${t ? esc(t.label) : ""} · ${cls}${geaendert ? " <i>(geändert, ungeprüft)</i>" : ""}<br>` +
+      `${t && t.oneway ? "Einbahn (Zeichenrichtung)" : "beide Richtungen"}${spuren}<br>` +
       `Länge ${Kurven.laenge(e.points).toFixed(1)} m, ${e.points.length} Punkte<br>` +
       `Fahrbahn ${k.road_width} m, Gehweg 2×${k.sidewalk} m<br>` +
       `Knoten ${e.a} (Grad ${grad(e.a)}) → ${e.b} (Grad ${grad(e.b)})</p>` +
-      `<button id="sel-loeschen">Kante löschen</button> ` +
-      `<button id="sel-klasse">Klasse → ${esc($("klasse").value)}</button>`;
+      `<button id="sel-loeschen">Kante löschen</button>`;
     $("sel-loeschen").onclick = () => Werkzeuge.loescheKante(a.i);
-    $("sel-klasse").onclick = () => klasseAendern(a.i, $("klasse").value);
   }
 
-  // Klasse ändern = Kante löschen und mit gleicher Linie neu anlegen.
-  function klasseAendern(i, neu) {
-    const e = S.netz.graph.edges[i];
-    if (e.class === neu) return;
-    S.ops.push({ op: "remove", class: e.class, points: e.points });
-    opAnhaengen({ op: "add", class: neu, name: "", points: e.points });
-    S.auswahl = null;
+  // Straßentyp zu einer Klasse (oder der gespeicherte Typ, z. B. Einbahn).
+  function typVon(cls, typId) {
+    const typen = S.netz.street_types || [];
+    return typen.find((t) => t.id === typId) || typen.find((t) => t.classes && t.classes.includes(cls));
+  }
+
+  let synchron = false;
+
+  // Auswahl -> Leiste oben: Wegeart, Typ und Klasse der angeklickten Straße zeigen.
+  function zeigeTyp() {
+    const a = S.auswahl;
+    if (!a || a.art === "knoten") return;
+    if (a.art === "kante" && a.op === undefined) {
+      // Schon (ungeprüft) geändert? Dann die passende add-Operation weiterbenutzen.
+      const key = JSON.stringify(S.netz.graph.edges[a.i].points);
+      for (let j = S.ops.length - 1; j >= S.angewendet; j--) {
+        if (S.ops[j].op === "add" && JSON.stringify(S.ops[j].points) === key) { a.op = j; break; }
+      }
+    }
+    synchron = true;
+    if (a.art === "weg") {
+      const w = S.netz.plan[a.liste][a.i];
+      $("art").value = w.kind;
+      fuelleKlassen();
+      if (w.kind !== "gleis") $("klasse").value = w.class;
+    } else {
+      const e = S.netz.graph.edges[a.i];
+      const op = a.op !== undefined ? S.ops[a.op] : null;
+      const cls = op ? op.class : e.class;
+      $("art").value = "strasse";
+      const t = typVon(cls, op ? op.type : null);
+      if (t) $("typ").value = t.id;
+      fuelleKlassen();
+      $("klasse").value = cls;
+    }
+    synchron = false;
+  }
+
+  // Leiste oben -> Auswahl: Typ/Klasse einer gewählten Straße ändern (löschen + neu anlegen).
+  // Eine zweite Änderung derselben Straße passt die schon angelegte Operation an.
+  function typGeaendert() {
+    const a = S.auswahl;
+    if (synchron || !a || a.art !== "kante" || $("art").value !== "strasse") return;
+    const e = S.netz.graph.edges[a.i];
+    const cls = $("klasse").value, typ = $("typ").value;
+    const neu = { op: "add", kind: "strasse", class: cls, type: typ, name: "", points: e.points };
+    if (typ === "einbahn") neu.oneway = "forward";
+    if (a.op !== undefined) S.ops[a.op] = neu;
+    else if (cls !== e.class || typ === "einbahn") {
+      S.ops.push({ op: "remove", kind: "strasse", class: e.class, points: e.points });
+      S.ops.push(neu);
+      a.op = S.ops.length - 1;
+    } else return;
+    operationen();
     auswahl();
+    meldung(`Kante ${a.i}: ${typVon(cls, typ).label} · ${cls} (ungeprüft)`);
   }
 
   function beschreibung(op) {
@@ -118,5 +169,5 @@ const Seite = (() => {
     });
   }
 
-  return { init, auswahl, operationen, verstoesse };
+  return { init, auswahl, operationen, verstoesse, zeigeTyp, typGeaendert };
 })();
