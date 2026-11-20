@@ -96,7 +96,11 @@ const CLASS_NAMES: Dictionary = {
 
 
 ## Lädt den Plan aus [path]; [ground] liefert fehlende Höhen. Fehler -> null.
-static func load_file(path: String, ground: GroundHeight) -> StreetPlanData:
+## Liegt daneben `<plan>.overrides.json` (Straßeneditor), wird sie angewendet,
+## außer [with_overrides] ist false ([StreetOverrides]).
+static func load_file(
+	path: String, ground: GroundHeight, with_overrides: bool = true
+) -> StreetPlanData:
 	if not FileAccess.file_exists(path):
 		push_error("StreetPlanData: Datei fehlt: %s" % path)
 		return null
@@ -142,6 +146,12 @@ static func load_file(path: String, ground: GroundHeight) -> StreetPlanData:
 			float(canal[2]) - float(canal[0]),
 			float(canal[3]) - float(canal[1])
 		)
+	if with_overrides:
+		for line: String in StreetOverrides.apply_file(
+			data, StreetOverrides.path_for(path), ground
+		):
+			if line.contains("Warnung") or line.contains("Fehler"):
+				push_warning("StreetOverrides: " + line)
 	return data
 
 

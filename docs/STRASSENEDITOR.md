@@ -1,0 +1,83 @@
+# Straßeneditor (Phase 1: Grundgerüst)
+
+Ziel: Straßen von Hand einzeichnen, löschen und verschieben, ohne die Plan-Vorlage
+(`tools/dev/strassennetz_vorlage.py`) anzufassen. Der Generator bleibt Quelle des Netzes;
+die Handarbeit liegt als **Override-Liste** daneben und hat Vorrang.
+
+## Ablauf
+
+```
+resources/city/street_plan.json            (generiert, unverändert)
+resources/city/street_plan.overrides.json  (Handarbeit aus dem Editor)
+        │
+        ▼  StreetPlanData.load_file()  ── wendet die Overrides an (StreetOverrides)
+StreetPlan (Polylinien) ──▶ StreetGraph.build() ──▶ Normalizer/Kurven ──▶ Meshes ──▶ StreetChecker
+        │
+        ▼  tools/dev/street_editor_export.gd (headless)
+tools/strassen_editor/data/netz.json       (Graph, Plan-Ebenen, Regeln, Verstöße, Override-Protokoll)
+        │
+        ▼  tools/strassen_editor/index.html (über serve.py)
+Editor: neue Operationen anhängen ──▶ speichern (overrides.json) ──▶ „Prüfen" exportiert neu
+```
+
+**Einhängepunkt:** nur `StreetPlanData.load_file()`. Gibt es neben dem Plan eine Datei
+`<plan>.overrides.json`, werden ihre Operationen auf `plan.roads` angewendet, **bevor** der Graph
+gebaut wird. Damit laufen alle bestehenden Regeln (Snap, Stümpfe, Sackgassen, Kurvenrundung,
+Kreuzungsmodell) und die Prüfung unverändert auch über die Handarbeit. Testpläne haben keine
+Override-Datei und bleiben unberührt.
+
+Warum Plan-Ebene statt Graph-Ebene: Knoten- und Kantenindizes ändern sich bei jeder Generierung
+und jedem Normalizer-Schritt. Operationen sind deshalb **geometrisch** (Koordinaten in Metern) und
+überleben eine Neugenerierung, solange die Straße ungefähr dort bleibt.
+
+## Override-Format (`street_plan.overrides.json`)
+
+```json
+{
+  "version": 1,
+  "ops": [
+    {"op": "remove", "class": "GRID", "points": [[x, z], ...]},
+    {"op": "move", "from": [x, z], "to": [x, z]},
+    {"op": "add", "class": "COLLECTOR", "name": "Neue Straße", "points": [[x, z], ...]}
+  ]
+}
+```
+
+Die Liste wird **der Reihe nach** angewendet (Rückgängig = letzte Operation entfernen).
+
+| op | Wirkung im Plan | Toleranz |
+|---|---|---|
+| `remove` | Schneidet aus allen Plan-Straßen der Klasse den Abschnitt heraus, der parallel und innerhalb `REMOVE_TOL` an der angegebenen Kanten-Polylinie liegt, genau zwischen deren Endpunkten. Reste enden an den Kreuzungen. | 6 m, parallel ≥ 0,85 |
+| `move` | Alle Plan-Punkte innerhalb `MOVE_TOL` um `from` springen auf `to`; läuft eine Straße nur durch, wird dort ein Punkt eingefügt. | 3 m |
+| `add` | Neue Plan-Straße. Punkte sind bereits im Editor geglättet (Kurven mit Mindestradius der Klasse). Fehlt `y`, kommt es aus `GroundHeight`. | – |
+
+Trifft eine Operation nichts, steht eine Warnung im Protokoll (`netz.json` → `override_log`).
+
+## Editor (`tools/strassen_editor/`)
+
+Ohne Build-Tools: `index.html`, `editor.js` (Zustand, Laden/Speichern, Zeichnen), `werkzeuge.js`
+(Maus/Tastatur, Einrasten), `seite.js` (Seitenleiste), `karte.js` (Ansicht, Zeichenhilfen),
+`kurven.js` (Glättung, Editor-Regeln), `serve.py` (lokaler Server, speichert und startet die
+Godot-Prüfung). `data/` ist erzeugt und nicht versioniert; `.gdignore` hält Godot aus dem Ordner.
+Start (oder im Browser-Pane über `.claude/launch.json` → `strassen-editor`):
+
+```bash
+python3 tools/strassen_editor/serve.py
+```
+
+Dann `http://127.0.0.1:8770` öffnen. Werkzeuge: Auswählen, Linie ziehen (Klick setzt Stützpunkte,
+Doppelklick/Enter beendet, Enden rasten an Knoten/Kanten ein), Knoten verschieben, Kante löschen,
+Klasse wählen. Noch nicht geprüfte Operationen erscheinen als Vorschau. Verstöße: rot; Godot-Verstöße
+aus der letzten Prüfung als Ringe und in der Liste. Die Editor-Prüfung (Kurvenradius, Armwinkel,
+lose Enden) ist nur eine Vorschau; maßgeblich ist `StreetChecker`.
+
+Ohne Server: `godot --headless --path . -s tools/dev/street_editor_export.gd` schreibt
+`data/netz.json`; im Editor „Öffnen…“ wählen. „Speichern“ lädt dann die Override-Datei herunter.
+
+Code in Godot: `StreetOverrides` (Anwenden, Protokoll), `StreetOverrideGeometry` (Schneiden,
+Verschieben), `StreetEditorExport` (JSON), Tests `tests/unit/test_street_overrides.gd`.
+
+## Vorgemerkt, nicht gebaut
+
+Gleise, Parks/Plätze, Gebäudeflächen: werden angezeigt (Gleise, Plätze, Gebiete, Kanal), aber
+nicht bearbeitet. Das Format lässt Platz für weitere `op`-Arten (`add_track`, `plaza`, …).

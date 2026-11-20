@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neonpixel City · Straßeneditor</title>
+<style>
+  /* Farben aus NeonPalette (src/core/neon_palette.gd) */
+  :root { --bg: #07040f; --panel: #1a0b33; --line: #3a3448; --text: #bbbbcc;
+    --cyan: #22e7ff; --pink: #ff2fd0; --orange: #ff6a2a; --yellow: #ffe14a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 320px; background: var(--bg); color: var(--text);
+    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  header { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header .gruppe { display: flex; gap: 4px; align-items: center; padding-right: 10px;
+    border-right: 1px solid var(--line); }
+  button, select, input { background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 4px; padding: 4px 8px; font: inherit; }
+  button:hover { border-color: var(--cyan); }
+  button.aktiv { border-color: var(--cyan); color: var(--cyan); }
+  button:disabled { opacity: 0.5; }
+  #karte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  main { position: relative; overflow: hidden; min-height: 0; }
+  #koord { position: absolute; left: 8px; bottom: 6px; font: 11px ui-monospace, monospace; opacity: 0.7; }
+  aside { min-height: 0; overflow-y: auto; padding: 8px 10px; background: var(--panel); border-left: 1px solid var(--line); }
+  h3 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 3px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  li:hover { background: var(--bg); }
+  li.offen { color: var(--yellow); }
+  li.warn small { color: var(--orange); }
+  #verstoesse li b { color: var(--pink); }
+  .leise { opacity: 0.6; cursor: default; }
+  #status { margin-left: auto; opacity: 0.85; }
+  #status.fehler { color: var(--pink); }
+  label { white-space: nowrap; }
+  .hilfe { font-size: 11px; opacity: 0.7; }
+</style>
+</head>
+<body>
+<header>
+  <div class="gruppe">
+    <button data-werkzeug="auswahl" class="aktiv" title="V">Auswählen</button>
+    <button data-werkzeug="linie" title="L">Linie ziehen</button>
+    <button data-werkzeug="verschieben" title="M">Knoten verschieben</button>
+    <button data-werkzeug="loeschen" title="D">Kante löschen</button>
+  </div>
+  <div class="gruppe">
+    <select id="klasse" title="Klasse für neue Linien"></select>
+    <input id="name" placeholder="Straßenname" size="14">
+  </div>
+  <div class="gruppe">
+    <button id="rueckgaengig" title="Backspace / Cmd+Z">Rückgängig</button>
+    <button id="speichern">Speichern</button>
+    <button id="pruefen">Prüfen (Godot)</button>
+  </div>
+  <div class="gruppe">
+    <button id="einpassen">Einpassen</button>
+    <label><input type="file" id="datei" accept=".json" hidden><span class="knopf"
+      onclick="document.getElementById('datei').click()" style="cursor:pointer">Öffnen…</span></label>
+    <button id="herunterladen">Overrides ↓</button>
+  </div>
+  <span id="status">Lade …</span>
+</header>
+<main>
+  <canvas id="karte"></canvas>
+  <div id="koord"></div>
+</main>
+<aside>
+  <h3>Auswahl</h3>
+  <div id="auswahl"></div>
+  <h3 id="ops-titel">Operationen</h3>
+  <ul id="ops"></ul>
+  <h3 id="v-titel">Godot-Verstöße</h3>
+  <div id="kennzahlen" class="hilfe"></div>
+  <ul id="verstoesse"></ul>
+  <h3>Ebenen</h3>
+  <label><input type="checkbox" data-ebene="gebiete"> Gebiete</label>
+  <label><input type="checkbox" data-ebene="plaetze"> Plätze</label>
+  <label><input type="checkbox" data-ebene="gleise"> Gleise</label>
+  <label><input type="checkbox" data-ebene="wege"> Wege</label>
+  <label><input type="checkbox" data-ebene="knoten"> Knoten</label>
+  <label><input type="checkbox" data-ebene="verstoesse"> Verstöße</label>
+  <h3>Bedienung</h3>
+  <p class="hilfe">
+    Mausrad: Zoom · rechte Maustaste oder Leertaste+Ziehen: Karte schieben<br>
+    <b>Linie</b>: Klick setzt Stützpunkte, Doppelklick oder Enter beendet, Esc bricht ab.
+    Enden rasten an Knoten und Kanten ein; Knicke werden mit dem Wunschradius der Klasse gerundet.<br>
+    Rot = Regelverstoß, Orange = Hinweis, Gelb = noch nicht von Godot geprüft.<br>
+    Maßgeblich ist die Godot-Prüfung („Prüfen“).
+  </p>
+</aside>
+<script src="kurven.js"></script>
+<script src="karte.js"></script>
+<script src="editor.js"></script>
+<script src="werkzeuge.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>

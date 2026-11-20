@@ -8,7 +8,8 @@ const PLAN := "res://resources/city/street_plan.json"
 ## Der echte Plan lädt: Anzahlen wie im JSON, Punkte innerhalb der Weltkarte
 ## (±5000 m, `mockup/weltkarte_daten.js`; Stadt ±452, A1 bis ±1 900).
 func test_load_real_plan() -> void:
-	var data := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	# Ohne Editor-Overrides: geprüft wird die generierte Datei selbst.
+	var data := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)
 	assert_true(data != null, "Plan lädt")
 	assert_eq(data.roads.size(), 144, "144 Straßen (mit Wegen, Gassen und Ausfallstraßen)")
 	assert_eq(data.tracks.size(), 12, "12 Gleise (2 Strecken, 4 Hbf, 3 Abstell-, Hafenbahn, 2 Kai)")

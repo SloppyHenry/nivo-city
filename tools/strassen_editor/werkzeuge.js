@@ -1,0 +1,206 @@
+// Werkzeuge: Auswählen, Linie ziehen, Knoten verschieben, Kante löschen.
+"use strict";
+
+const Werkzeuge = (() => {
+  const FANG_PX = 12;
+  let pan = null; // {x, y} letzter Mauspunkt beim Verschieben der Ansicht
+  let leertaste = false;
+
+  const wPunkt = (ev) => {
+    const r = karte.canvas.getBoundingClientRect();
+    return karte.zuWelt(ev.clientX - r.left, ev.clientY - r.top);
+  };
+  const fangM = () => FANG_PX / karte.skala;
+  const r2 = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
+
+  function trefferKnoten(p) {
+    let best = null;
+    S.netz.graph.nodes.forEach((n, i) => {
+      const d = Kurven.dist(p, n);
+      if (d < fangM() && (!best || d < best.d)) best = { art: "knoten", i, d };
+    });
+    return best;
+  }
+
+  function trefferKante(p) {
+    let best = null;
+    S.netz.graph.edges.forEach((e, i) => {
+      const d = Kurven.naechster(p, kantenPunkte(e)).d;
+      const grenze = Math.max(S.klassen[e.class].road_width / 2, fangM());
+      if (d < grenze && (!best || d < best.d)) best = { art: "kante", i, d };
+    });
+    return best;
+  }
+
+  // Richtungen der Kantenarme am Knoten i (vom Knoten weg).
+  function arme(i) {
+    const out = [];
+    for (const e of S.netz.graph.edges) {
+      const pts = kantenPunkte(e);
+      if (e.a === i) out.push(Kurven.sub(pts[1], pts[0]));
+      if (e.b === i) out.push(Kurven.sub(pts[pts.length - 2], pts[pts.length - 1]));
+    }
+    return out;
+  }
+
+  // Einrasten: Knoten vor Kante vor frei.
+  function fang(p) {
+    const k = trefferKnoten(p);
+    if (k) {
+      const n = S.netz.graph.nodes[k.i];
+      return { p: [n[0], n[1]], art: "knoten", richtungen: arme(k.i) };
+    }
+    const e = trefferKante(p);
+    if (e) {
+      const pts = kantenPunkte(S.netz.graph.edges[e.i]);
+      const q = Kurven.naechster(p, pts);
+      const d = Kurven.sub(pts[q.seg + 1], pts[q.seg]);
+      return { p: q.p, art: "kante", richtungen: [d, [-d[0], -d[1]]] };
+    }
+    return { p, art: "frei", richtungen: [] };
+  }
+
+  function klasse() { return S.klassen[$("klasse").value]; }
+
+  // Aktuelle Zeichnung inklusive Mauspunkt, geglättet, mit Vorschau-Verstößen.
+  function entwurf(mitMaus) {
+    const stuetz = S.zeichnung.slice();
+    const enden = S.enden.slice();
+    if (mitMaus && S.maus) { const f = fang(S.maus); stuetz.push(f.p); enden.push(f); }
+    const g = Kurven.glaetten(stuetz, klasse(), S.netz.rules);
+    const v = g.verstoesse.concat(
+      Kurven.pruefeEnden(g.punkte, [enden[0], enden[enden.length - 1]], S.netz.rules));
+    return { punkte: g.punkte, stuetz, verstoesse: v };
+  }
+
+  function linieFertig() {
+    const ent = entwurf(false);
+    S.zeichnung = []; S.enden = [];
+    if (ent.punkte.length < 2 || Kurven.laenge(ent.punkte) < 1) { zeichnen(); return; }
+    opAnhaengen({ op: "add", class: klasse().name, name: $("name").value.trim(),
+      points: ent.punkte.map(r2) });
+    const harte = ent.verstoesse.filter((v) => !v.warnung).length;
+    meldung(`Linie angelegt (${Math.round(Kurven.laenge(ent.punkte))} m)` +
+      (harte ? `, ${harte} Vorschau-Verstöße` : ""), harte > 0);
+  }
+
+  function vorschau() {
+    if (S.werkzeug === "linie" && (S.zeichnung.length || S.maus)) {
+      const ent = entwurf(true);
+      if (ent.punkte.length >= 2) karte.strasse(ent.punkte, klasse(), 0.8);
+      for (const p of ent.stuetz) karte.kreis(p, 0, FARBE.NEON_CYAN, true, 3);
+      if (S.zeichnung.length) {
+        for (const v of ent.verstoesse) {
+          karte.kreis([v.x, v.z], 5, v.warnung ? FARBE.NEON_ORANGE : ROT, false, 6);
+          karte.text([v.x, v.z], v.msg, v.warnung ? FARBE.NEON_ORANGE : ROT);
+        }
+      }
+    }
+    if (S.zieh) {
+      const n = S.netz.graph.nodes[S.zieh.i];
+      karte.linie([n, S.zieh.ziel], FARBE.NEON_YELLOW, 0, 1, [3, 3]);
+      karte.kreis(S.zieh.ziel, 0, FARBE.NEON_YELLOW, true, 5);
+    }
+  }
+
+  function setzeWerkzeug(w) {
+    if (S.werkzeug === "linie" && w !== "linie") { S.zeichnung = []; S.enden = []; }
+    S.werkzeug = w;
+    document.querySelectorAll("[data-werkzeug]").forEach((b) =>
+      b.classList.toggle("aktiv", b.dataset.werkzeug === w));
+    karte.canvas.style.cursor = w === "auswahl" ? "default" : "crosshair";
+    zeichnen();
+  }
+
+  function runter(ev) {
+    if (!S.netz) return;
+    const p = wPunkt(ev);
+    if (ev.button !== 0 || leertaste) { pan = { x: ev.clientX, y: ev.clientY }; return; }
+    if (S.werkzeug === "linie") {
+      const f = fang(p);
+      const letzter = S.zeichnung[S.zeichnung.length - 1];
+      if (!letzter || Kurven.dist(letzter, f.p) > 0.5) { S.zeichnung.push(f.p); S.enden.push(f); }
+    } else if (S.werkzeug === "verschieben") {
+      const k = trefferKnoten(p);
+      if (k) S.zieh = { i: k.i, ziel: S.netz.graph.nodes[k.i].slice(0, 2), x: ev.clientX, y: ev.clientY };
+      else pan = { x: ev.clientX, y: ev.clientY };
+    } else if (S.werkzeug === "loeschen") {
+      const k = trefferKante(p);
+      if (k) loescheKante(k.i);
+    } else {
+      S.auswahl = trefferKnoten(p) || trefferKante(p);
+      if (!S.auswahl) pan = { x: ev.clientX, y: ev.clientY };
+      Seite.auswahl();
+    }
+    zeichnen();
+  }
+
+  function bewegen(ev) {
+    if (!S.netz) return;
+    if (pan) {
+      karte.schieben(ev.clientX - pan.x, ev.clientY - pan.y);
+      pan = { x: ev.clientX, y: ev.clientY };
+    }
+    S.maus = wPunkt(ev);
+    if (S.zieh && Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4) S.zieh.ziel = S.maus;
+    S.hover = S.werkzeug === "linie" ? null : trefferKnoten(S.maus) || trefferKante(S.maus);
+    if (S.werkzeug === "loeschen" && S.hover && S.hover.art !== "kante") S.hover = null;
+    $("koord").textContent = `x ${S.maus[0].toFixed(1)}  z ${S.maus[1].toFixed(1)}`;
+    zeichnen();
+  }
+
+  function hoch(ev) {
+    pan = null;
+    if (!S.zieh) return;
+    const n = S.netz.graph.nodes[S.zieh.i];
+    const gezogen = Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4;
+    if (gezogen) S.zieh.ziel = wPunkt(ev);
+    if (gezogen && Kurven.dist(n, S.zieh.ziel) > 0.5) {
+      opAnhaengen({ op: "move", from: r2(n), to: r2(S.zieh.ziel) });
+    }
+    S.zieh = null;
+    zeichnen();
+  }
+
+  function loescheKante(i) {
+    const e = S.netz.graph.edges[i];
+    opAnhaengen({ op: "remove", class: e.class, points: e.points.map(r2) });
+    S.auswahl = null;
+    Seite.auswahl();
+  }
+
+  function taste(ev) {
+    if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
+    const k = ev.key.toLowerCase();
+    if (k === " ") { leertaste = true; ev.preventDefault(); return; }
+    const kuerzel = { v: "auswahl", l: "linie", m: "verschieben", d: "loeschen" };
+    if (kuerzel[k] && !ev.metaKey && !ev.ctrlKey) setzeWerkzeug(kuerzel[k]);
+    else if (k === "enter" && S.werkzeug === "linie") linieFertig();
+    else if (k === "escape") { S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
+    else if (k === "backspace" || (k === "z" && (ev.metaKey || ev.ctrlKey))) rueckgaengig();
+    else if (k === "delete" && S.auswahl && S.auswahl.art === "kante") loescheKante(S.auswahl.i);
+    zeichnen();
+  }
+
+  function init() {
+    const c = karte.canvas;
+    c.addEventListener("mousedown", runter);
+    window.addEventListener("mousemove", bewegen);
+    window.addEventListener("mouseup", hoch);
+    c.addEventListener("dblclick", () => { if (S.werkzeug === "linie") linieFertig(); });
+    c.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    c.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const r = c.getBoundingClientRect();
+      karte.zoom(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+      zeichnen();
+    }, { passive: false });
+    window.addEventListener("keydown", taste);
+    window.addEventListener("keyup", (ev) => { if (ev.key === " ") leertaste = false; });
+    document.querySelectorAll("[data-werkzeug]").forEach((b) =>
+      b.addEventListener("click", () => setzeWerkzeug(b.dataset.werkzeug)));
+    $("klasse").addEventListener("change", zeichnen);
+  }
+
+  return { init, vorschau, setzeWerkzeug, loescheKante };
+})();

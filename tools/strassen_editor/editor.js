@@ -1,0 +1,234 @@
+// Zustand, Laden/Speichern und Zeichnen des Straßeneditors.
+"use strict";
+
+const S = {
+  netz: null, klassen: {}, ops: [], angewendet: 0, veraltet: false,
+  werkzeug: "auswahl", auswahl: null, hover: null,
+  zeichnung: [], enden: [], maus: null, zieh: null,
+  ebenen: { gebiete: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
+};
+const $ = (id) => document.getElementById(id);
+let karte;
+let neuZeichnen = false;
+
+function zeichnen() {
+  if (!neuZeichnen) { neuZeichnen = true; requestAnimationFrame(render); }
+}
+
+function meldung(text, fehler = false) {
+  const el = $("status");
+  el.textContent = text;
+  el.className = fehler ? "fehler" : "";
+}
+
+// ---------- Laden / Speichern ----------
+
+function setzeNetz(doc) {
+  S.netz = doc;
+  S.klassen = {};
+  for (const k of doc.classes) S.klassen[k.name] = k;
+  S.ops = JSON.parse(JSON.stringify((doc.overrides && doc.overrides.ops) || []));
+  S.angewendet = doc.applied_ops || 0;
+  S.veraltet = false;
+  S.auswahl = null;
+  fuelleKlassen();
+  if (!karte.geladen) karte.einpassen(doc.half_extent || 460);
+  seitenleiste();
+  zeichnen();
+}
+
+async function laden() {
+  for (const url of ["/api/netz", "data/netz.json"]) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (r.ok) { setzeNetz(await r.json()); meldung(`Geladen: ${url}`); return; }
+    } catch (_) { /* nächster Versuch */ }
+  }
+  meldung("Kein Export gefunden: serve.py starten oder netz.json über „Öffnen“ laden.", true);
+}
+
+function overridesDok() {
+  return { version: 1, ops: S.ops };
+}
+
+async function speichern() {
+  try {
+    const r = await fetch("/api/overrides", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(overridesDok(), null, 1),
+    });
+    if (!r.ok) throw new Error(await r.text());
+    meldung(`Gespeichert: ${S.ops.length} Operationen`);
+    return true;
+  } catch (e) {
+    herunterladen();
+    meldung("Kein Server: Datei heruntergeladen. Nach resources/city/street_plan.overrides.json legen.", true);
+    return false;
+  }
+}
+
+async function pruefen() {
+  if (!(await speichern())) return;
+  meldung("Godot prüft … (~15 s)");
+  $("pruefen").disabled = true;
+  try {
+    const r = await fetch("/api/pruefen", { method: "POST" });
+    if (!r.ok) throw new Error(await r.text());
+    setzeNetz(await r.json());
+    const n = S.netz.report.violations.length;
+    meldung(`Geprüft: ${S.netz.graph.edges.length} Kanten, ${n} Verstöße`, n > 0);
+  } catch (e) {
+    meldung(`Prüfung fehlgeschlagen: ${e.message}`, true);
+  } finally {
+    $("pruefen").disabled = false;
+  }
+}
+
+function herunterladen() {
+  const blob = new Blob([JSON.stringify(overridesDok(), null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "street_plan.overrides.json";
+  a.click();
+}
+
+function oeffnen(datei) {
+  datei.text().then((t) => { setzeNetz(JSON.parse(t)); meldung(`Geöffnet: ${datei.name}`); });
+}
+
+// ---------- Operationen ----------
+
+function opAnhaengen(op) {
+  S.ops.push(op);
+  seitenleiste();
+  zeichnen();
+}
+
+function rueckgaengig() {
+  if (S.zeichnung.length) { S.zeichnung.pop(); S.enden.pop(); zeichnen(); return; }
+  if (!S.ops.length) return;
+  S.ops.pop();
+  if (S.ops.length < S.angewendet) { S.angewendet = S.ops.length; S.veraltet = true; }
+  seitenleiste();
+  zeichnen();
+}
+
+const offen = () => S.ops.slice(S.angewendet);
+
+// Kanten-Punkte mit Vorschau verschobener Knoten (offene move-Ops).
+function kantenPunkte(e) {
+  const pts = e.points.map((p) => p.slice());
+  for (const op of offen()) {
+    if (op.op !== "move") continue;
+    for (const i of [0, pts.length - 1]) {
+      if (Kurven.dist(pts[i], op.from) <= S.netz.rules.move_tol) pts[i] = op.to.slice();
+    }
+  }
+  return pts;
+}
+
+// ---------- Zeichnen ----------
+
+function render() {
+  neuZeichnen = false;
+  karte.leeren();
+  if (!S.netz) return;
+  if (!(karte.skala > 0.05)) karte.einpassen(S.netz.half_extent || 460);
+  karte.welt();
+  hintergrund();
+  const g = S.netz.graph;
+  g.edges.forEach((e, i) => {
+    const pts = kantenPunkte(e);
+    const k = S.klassen[e.class];
+    if (istGewaehlt("kante", i)) karte.linie(pts, FARBE.MARKING_WHITE, k.road_width + 2 * k.sidewalk + 4);
+    else if (istHover("kante", i)) karte.linie(pts, FARBE.CURB, k.road_width + 2 * k.sidewalk + 4);
+    karte.strasse(pts, k);
+  });
+  offeneOps();
+  if (S.ebenen.knoten) knoten();
+  if (S.ebenen.verstoesse) verstoesse();
+  Werkzeuge.vorschau();
+}
+
+const istGewaehlt = (art, i) => S.auswahl && S.auswahl.art === art && S.auswahl.i === i;
+const istHover = (art, i) => S.hover && S.hover.art === art && S.hover.i === i;
+
+function hintergrund() {
+  const p = S.netz.plan;
+  if (S.ebenen.gebiete) {
+    for (const a of p.areas) {
+      if (a.polygon.length) karte.polygon(a.polygon, FARBE.FOG);
+      else karte.rechteck(a.rect, FARBE.FOG, false);
+      karte.text([a.rect[0], a.rect[1]], a.name, FARBE.CURB);
+    }
+  }
+  if (p.canal && p.canal[2] > p.canal[0]) karte.rechteck(p.canal, FARBE.WATER);
+  if (S.ebenen.plaetze) {
+    for (const pl of p.plazas) {
+      const rx = pl.kind === "bw" ? pl.rx : pl.radius;
+      const ry = pl.kind === "bw" ? pl.ry : pl.radius;
+      karte.ellipse(pl.center, rx, ry, pl.angle_deg, FARBE.FOG);
+    }
+  }
+  if (S.ebenen.wege) for (const r of p.other_roads) karte.linie(r.points, FARBE.SIDEWALK, 1.5, 1);
+  if (S.ebenen.gleise) {
+    for (const r of p.tracks) karte.linie(r.points, FARBE.MARKING_WHITE, 0, 1, [4, 4]);
+  }
+}
+
+function offeneOps() {
+  for (const op of offen()) {
+    if (op.op === "remove") karte.linie(op.points, ROT, 2, 3, [6, 4]);
+    else if (op.op === "add") {
+      const k = S.klassen[op.class];
+      karte.strasse(op.points, k, 0.7);
+      karte.linie(op.points, FARBE.NEON_CYAN, 0, 1, [3, 3]);
+    } else if (op.op === "move") {
+      karte.linie([op.from, op.to], FARBE.NEON_YELLOW, 0, 1, [3, 3]);
+      karte.kreis(op.to, 0, FARBE.NEON_YELLOW, true, 4);
+    }
+  }
+}
+
+function knoten() {
+  const g = S.netz.graph;
+  g.nodes.forEach((n, i) => {
+    let farbe = FARBE.CURB;
+    if (istGewaehlt("knoten", i)) farbe = FARBE.MARKING_WHITE;
+    else if (istHover("knoten", i)) farbe = FARBE.NEON_YELLOW;
+    karte.kreis([n[0], n[1]], 0, farbe, true, istHover("knoten", i) ? 5 : 2.5);
+  });
+}
+
+function verstoesse() {
+  for (const v of S.netz.report.violations) karte.kreis([v.x, v.z], 6, ROT, false, 7);
+}
+
+// ---------- Seitenleiste ----------
+
+function fuelleKlassen() {
+  const sel = $("klasse");
+  const alt = sel.value || "GRID";
+  sel.innerHTML = "";
+  for (const k of S.netz.classes.filter((c) => c.in_graph)) {
+    const o = document.createElement("option");
+    o.value = k.name;
+    o.textContent = `${k.name}  (${k.road_width} m + 2×${k.sidewalk} m, R ≥ ${k.min_curve_radius} m)`;
+    sel.appendChild(o);
+  }
+  sel.value = S.klassen[alt] ? alt : "GRID";
+}
+
+function seitenleiste() {
+  Seite.auswahl();
+  Seite.operationen();
+  Seite.verstoesse();
+}
+
+window.addEventListener("load", () => {
+  karte = new Karte($("karte"));
+  Werkzeuge.init();
+  Seite.init();
+  window.addEventListener("resize", zeichnen);
+  laden();
+});
