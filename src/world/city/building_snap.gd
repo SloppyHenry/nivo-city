@@ -10,6 +10,8 @@ const SNAP_DIST := 40.0
 const GRID := 1.0
 ## Lücke zwischen zwei aufgefüllten Gebäuden (m).
 const FILL_GAP := 1.0
+## Höchstens so weit rutscht ein belegtes Gebäude entlang der Straße (m).
+const SLIDE := 25.0
 
 
 ## Straßenabschnitt: Mittellinie a-b, halbe Breite Fahrbahn + Gehweg.
@@ -72,6 +74,30 @@ static func front_at(band: Band, t: float, side: Vector2, rect: Rect2) -> Dictio
 		nrm = -nrm
 	var pos := foot + nrm * (band.half - rect.position.y + 0.1)
 	return {"pos": pos, "rot": rad_to_deg(atan2(nrm.x, nrm.y)), "snapped": true}
+
+
+## Wie [method snap], aber ist die Lage belegt (Kreuzung, Nachbar), rutscht das
+## Gebäude entlang der Straße bis [constant SLIDE] m zur nächsten freien Stelle.
+## Ergebnis zusätzlich mit "free".
+static func snap_free(
+	p: Vector2, rect: Rect2, bands: Array[Band], taken: Array[PackedVector2Array], turn: float = 0.0
+) -> Dictionary:
+	var s := snap(p, rect, bands)
+	s["rot"] = fposmod(float(s["rot"]) + turn, 360.0)
+	s["free"] = is_free(footprint(s["pos"], s["rot"], rect), bands, taken)
+	if s["free"] or not s["snapped"]:
+		return s
+	var band := bands[int(nearest(p, bands)["index"])]
+	var d := (band.b - band.a).normalized()
+	var t := snappedf((Vector2(s["pos"]) - band.a).dot(d), GRID)
+	for k: int in range(1, int(SLIDE / GRID) + 1):
+		for sign: float in [1.0, -1.0]:
+			var cand := front_at(band, t + sign * k * GRID, p, rect)
+			cand["rot"] = fposmod(float(cand["rot"]) + turn, 360.0)
+			if is_free(footprint(cand["pos"], cand["rot"], rect), bands, taken):
+				cand["free"] = true
+				return cand
+	return s
 
 
 static func rotate_step(rot: float, step: float = 90.0) -> float:

@@ -117,3 +117,13 @@ func test_catalog_real() -> void:
 	assert_true(BuildingCatalog.scan_keys().has("hochhaeuser/artdeco"))
 	assert_true(BuildingCatalog.tabs().has("TÜRMEVIERTEL"))
 	assert_eq(BuildingCatalog.label_of("hochhaeuser/buero_glas"), "Buero Glas")
+
+
+## Belegte Stelle: das Gebäude rutscht entlang der Straße zur nächsten freien.
+func test_snap_free_slides() -> void:
+	var taken: Array[PackedVector2Array] = [_square(Vector2(50, 14), 10)]
+	var s := BuildingSnap.snap_free(Vector2(50, 25), RECT, _road(), taken)
+	assert_true(s["free"])
+	var pos: Vector2 = s["pos"]
+	assert_true(absf(pos.x - 50.0) >= 10.0 and absf(pos.x - 50.0) < 13.0)
+	assert_almost_eq(pos.y, 14.1, 0.01)

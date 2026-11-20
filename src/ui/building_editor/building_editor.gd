@@ -141,7 +141,7 @@ func _on_key(key: InputEventKey) -> void:
 		_update_ghost()
 
 
-## Lage unter der Maus: {"pos", "rot", "poly", "free"}; leer ohne Modell/Boden.
+## Lage unter der Maus: {"pos", "rot", "free"}; leer ohne Modell/Boden.
 func _pose() -> Dictionary:
 	if _key == "" or _fill:
 		return {}
@@ -149,17 +149,14 @@ func _pose() -> Dictionary:
 	if p == null:
 		return {}
 	var rect := _store.rect_of(_key)
-	var s := {"pos": BuildingSnap.snap_to_grid(p), "rot": 0.0}
-	if not Input.is_key_pressed(KEY_SHIFT):
-		s = BuildingSnap.snap(p, rect, _bands)
-	var rot := fposmod(float(s["rot"]) + _turn, 360.0)
-	var poly := BuildingSnap.footprint(s["pos"], rot, rect)
-	return {
-		"pos": s["pos"],
-		"rot": rot,
-		"poly": poly,
-		"free": BuildingSnap.is_free(poly, _bands, _store.polys),
-	}
+	var s := {"pos": BuildingSnap.snap_to_grid(p), "rot": _turn}
+	if Input.is_key_pressed(KEY_SHIFT):
+		s["free"] = BuildingSnap.is_free(
+			BuildingSnap.footprint(s["pos"], _turn, rect), _bands, _store.polys
+		)
+	else:
+		s = BuildingSnap.snap_free(p, rect, _bands, _store.polys, _turn)
+	return s
 
 
 func _update_ghost() -> void:
@@ -217,15 +214,26 @@ func _changed(msg: String) -> void:
 	_update_ghost()
 
 
-## Gesetzte Gebäude neu anzeigen.
+## Gesetzte Gebäude neu anzeigen: je Modell ein MultiMesh (ein Draw Call je Material).
 func _refresh() -> void:
 	for c: Node in _placed.get_children():
 		c.queue_free()
+	var by_key := {}
 	for e: Dictionary in _store.entries:
-		var m := MeshInstance3D.new()
-		m.mesh = BuildingAssets.near_mesh(e["key"])
-		m.transform = BuildingOverrides.transform_of(e)
-		_placed.add_child(m)
+		if not by_key.has(e["key"]):
+			by_key[e["key"]] = []
+		(by_key[e["key"]] as Array).append(BuildingOverrides.transform_of(e))
+	for key: String in by_key:
+		var xfs: Array = by_key[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = BuildingAssets.near_mesh(key)
+		mm.instance_count = xfs.size()
+		for i: int in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = mm
+		_placed.add_child(inst)
 	_hud.set_status("%d Gebäude von Hand gesetzt" % _store.entries.size())
 
 
