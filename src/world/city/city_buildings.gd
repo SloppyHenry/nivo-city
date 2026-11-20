@@ -94,6 +94,15 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	return BuildingOverrides.apply(out, manual_placements(plan_path))
+
+
+## Handplatzierte Gebäude aus dem Gebäude-Editor (`<plan>.buildings.json`).
+static func manual_placements(plan_path: String) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for e: Dictionary in BuildingOverrides.load_entries(BuildingOverrides.path_for(plan_path)):
+		if ResourceLoader.exists(BuildingAssets.path(e["key"])):
+			out.append(BuildingOverrides.to_placement(e, BuildingAssets.rect(e["key"])))
 	return out
 
 

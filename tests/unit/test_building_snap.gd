@@ -1,0 +1,102 @@
+extends "res://tests/test_case.gd"
+## Tests für das Raster des Gebäude-Editors (BuildingSnap) und den Katalog.
+
+const RECT := Rect2(-5, -4, 10, 8)
+
+
+func _road() -> Array[BuildingSnap.Band]:
+	var out: Array[BuildingSnap.Band] = [
+		BuildingSnap.Band.new(Vector2(0, 0), Vector2(100, 0), 10.0)
+	]
+	return out
+
+
+func _square(c: Vector2, s: float) -> PackedVector2Array:
+	var h := s * 0.5
+	return PackedVector2Array(
+		[c + Vector2(-h, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h)]
+	)
+
+
+func _front(rot: float) -> Vector3:
+	return Basis(Vector3.UP, deg_to_rad(rot)) * Vector3(0, 0, -1)
+
+
+func test_grid() -> void:
+	assert_eq(BuildingSnap.snap_to_grid(Vector2(1.4, -2.6)), Vector2(1, -3))
+
+
+## Südseite: Front zeigt nach −Z zur Straße, Vorderkante an der Bandkante.
+func test_snap_south_side() -> void:
+	var s := BuildingSnap.snap(Vector2(33.3, 25), RECT, _road())
+	assert_true(s["snapped"])
+	var pos: Vector2 = s["pos"]
+	assert_almost_eq(pos.x, 33.0, 0.01)
+	assert_almost_eq(pos.y, 14.1, 0.01)
+	assert_almost_eq(_front(s["rot"]).z, -1.0, 0.01)
+
+
+func test_snap_north_side() -> void:
+	var s := BuildingSnap.snap(Vector2(50, -30), RECT, _road())
+	var pos: Vector2 = s["pos"]
+	assert_almost_eq(pos.y, -14.1, 0.01)
+	assert_almost_eq(_front(s["rot"]).z, 1.0, 0.01)
+
+
+func test_far_away_is_free_grid() -> void:
+	assert_false(BuildingSnap.snap(Vector2(50, 500), RECT, _road())["snapped"])
+
+
+func test_rotate_step() -> void:
+	assert_almost_eq(BuildingSnap.rotate_step(270.0), 0.0, 0.001)
+
+
+func test_collides() -> void:
+	assert_true(BuildingSnap.collides(_square(Vector2(50, 0), 4), _road()))
+	assert_true(BuildingSnap.collides(_square(Vector2(50, 11), 4), _road()))
+	assert_false(BuildingSnap.collides(_square(Vector2(50, 30), 4), _road()))
+
+
+func test_snapped_building_does_not_collide() -> void:
+	var s := BuildingSnap.snap(Vector2(33.3, 25), RECT, _road())
+	var poly := BuildingSnap.footprint(s["pos"], s["rot"], RECT)
+	assert_false(BuildingSnap.collides(poly, _road()))
+
+
+## Auffüllen: beide Straßenseiten, nichts überlappt, nichts auf der Straße.
+func test_fill() -> void:
+	var keys: Array[String] = ["a/x", "a/y"]
+	var rects := {"a/x": RECT, "a/y": Rect2(-3, -6, 6, 12)}
+	var taken: Array[PackedVector2Array] = []
+	var out := BuildingSnap.fill(Rect2(0, -40, 100, 80), keys, rects, _road(), taken)
+	assert_true(out.size() >= 12)
+	var polys: Array[PackedVector2Array] = []
+	for e: Dictionary in out:
+		var poly := BuildingSnap.footprint(Vector2(e["x"], e["z"]), e["rot"], rects[e["key"]])
+		assert_false(BuildingSnap.collides(poly, _road()))
+		assert_false(GlbPlacement.overlaps(poly, polys))
+		polys.append(poly)
+	assert_true(out[0]["key"] != out[1]["key"])
+
+
+func test_fill_respects_taken() -> void:
+	var keys: Array[String] = ["a/x"]
+	var taken: Array[PackedVector2Array] = [_square(Vector2(50, 20), 200)]
+	var out := BuildingSnap.fill(Rect2(0, 0, 100, 40), keys, {"a/x": RECT}, _road(), taken)
+	assert_eq(out.size(), 0)
+
+
+func test_catalog_tabs_from() -> void:
+	var lists: Array[Dictionary] = [{"A": ["g/x", "g/y", "g/fehlt"]}, {"A": ["g/x"], "B": ["h/z"]}]
+	var keys: Array[String] = ["g/x", "g/y", "h/z", "k/w", "baeume/eiche"]
+	var tabs := BuildingCatalog.tabs_from(lists, keys)
+	assert_eq(tabs["A"], ["g/x", "g/y"] as Array[String])
+	assert_eq(tabs["B"], ["h/z"] as Array[String])
+	assert_eq(tabs[BuildingCatalog.OTHER], ["k/w"] as Array[String])
+	assert_eq(tabs.size(), 3)
+
+
+func test_catalog_real() -> void:
+	assert_true(BuildingCatalog.scan_keys().has("hochhaeuser/artdeco"))
+	assert_true(BuildingCatalog.tabs().has("TÜRMEVIERTEL"))
+	assert_eq(BuildingCatalog.label_of("hochhaeuser/buero_glas"), "Buero Glas")
