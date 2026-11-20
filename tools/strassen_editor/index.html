@@ -173,6 +173,7 @@
   <button data-werkzeug="kreisel" data-tip="Kreisel – kommt bald (K)" disabled aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><kbd>K</kbd></button>
   </div>
   <div class="gruppe"><span>Planen</span>
+  <button data-werkzeug="viertel" data-tip="Viertel malen: Wohnen, Gewerbe, Industrie, Park (Q)"><svg viewBox="0 0 24 24"><path d="M4 4h9v9H4zM13 13h7v7h-7z"/><path d="M13 4h7v6" opacity=".5"/></svg><kbd>Q</kbd></button>
   <button data-werkzeug="raster" data-tip="Raster: Rechteck aufziehen, Straßenraster (N)"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg><kbd>N</kbd></button>
   </div>
   <div class="gruppe"><span>Welt</span>
@@ -219,7 +220,8 @@
     <div class="ebenen-gruppe"><b>Beschriftung</b>
       <label title="Große Stadtbezirke"><input type="checkbox" data-ebene="bezirke"> Bezirke</label>
       <label title="Namen von Ortsteilen und Orten"><input type="checkbox" data-ebene="orte"> Orte</label>
-      <label title="Bebaubare Flächen der Stadt"><input type="checkbox" data-ebene="gebiete"> Gebiete</label></div>
+      <label title="Bebaubare Flächen der Stadt"><input type="checkbox" data-ebene="gebiete"> Gebiete</label>
+      <label title="Gemalte Viertel: Wohnen, Gewerbe, Industrie, Park"><input type="checkbox" data-ebene="viertel"> Viertel</label></div>
     <div class="ebenen-gruppe"><b>Straßen &amp; Prüfung</b>
       <label title="Straßen außerhalb der Stadt"><input type="checkbox" data-ebene="weltstrassen"> Weltstraßen</label>
       <label title="Kreuzungen und Straßenenden"><input type="checkbox" data-ebene="knoten"> Kreuzungen</label>
@@ -249,5 +251,6 @@
 <script src="ops.js"></script>
 <script src="raster.js"></script>
 <script src="masse.js"></script>
+<script src="viertel.js"></script>
 </body>
 </html>

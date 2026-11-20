@@ -232,5 +232,10 @@ const Gebaeude = (() => {
     api("").then(baueUi).catch(() => { el("geb-inhalt").innerHTML = '<p class="leise">Gebäude-Katalog nicht erreichbar</p>'; });
   }
   window.addEventListener("load", init);
-  return { anzahl: () => eintraege.length };
+  return {
+    anzahl: () => eintraege.length,
+    schluessel: () => Object.values(katalog).flat(),
+    polys: () => eintraege.map((e) => e.poly),
+    ergaenze: (neu, text) => aendere([...eintraege, ...neu], text),
+  };
 })();
