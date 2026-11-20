@@ -140,11 +140,7 @@ const Werkzeuge = (() => {
     if (S.werkzeug === "kreisel" && S.kreisel && S.maus) {
       karte.kreis(S.kreisel, Kurven.dist(S.kreisel, S.maus), FARBE.NEON_CYAN, false);
     }
-    if (S.zieh) {
-      const n = S.netz.graph.nodes[S.zieh.i];
-      karte.linie([n, S.zieh.ziel], FARBE.NEON_YELLOW, 0, 1, [3, 3]);
-      karte.kreis(S.zieh.ziel, 0, FARBE.NEON_YELLOW, true, 5);
-    }
+    Ziehen.vorschau();
   }
 
   function setzeWerkzeug(w) {
@@ -167,7 +163,7 @@ const Werkzeuge = (() => {
       if (!letzter || Kurven.dist(letzter, f.p) > 0.5) { S.zeichnung.push(f.p); S.enden.push(f); }
     } else if (S.werkzeug === "verschieben") {
       const k = trefferKnoten(p);
-      if (k) S.zieh = { i: k.i, ziel: S.netz.graph.nodes[k.i].slice(0, 2), x: ev.clientX, y: ev.clientY };
+      if (k) Ziehen.start(k.i, ev);
       else pan = { x: ev.clientX, y: ev.clientY };
     } else if (S.werkzeug === "kreisel") {
       if (!S.kreisel) S.kreisel = fang(p).p;
@@ -182,6 +178,7 @@ const Werkzeuge = (() => {
     } else {
       S.auswahl = trefferKnoten(p) || trefferKante(p);
       if (!S.auswahl) pan = { x: ev.clientX, y: ev.clientY };
+      else if (S.auswahl.art === "knoten") Ziehen.start(S.auswahl.i, ev);
       Seite.zeigeTyp();
       Seite.auswahl();
     }
@@ -196,7 +193,7 @@ const Werkzeuge = (() => {
     }
     S.maus = wPunkt(ev);
     shift = ev.shiftKey;
-    if (S.zieh && Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4) S.zieh.ziel = S.maus;
+    if (S.zieh) Ziehen.bewegen(S.maus, ev);
     S.hover = S.werkzeug === "linie" ? null : trefferKnoten(S.maus) || trefferKante(S.maus);
     if (S.werkzeug === "loeschen" && S.hover && S.hover.art === "knoten") S.hover = null;
     $("koord").textContent = `x ${S.maus[0].toFixed(1)}  z ${S.maus[1].toFixed(1)}`;
@@ -206,13 +203,8 @@ const Werkzeuge = (() => {
   function hoch(ev) {
     pan = null;
     if (!S.zieh) return;
-    const n = S.netz.graph.nodes[S.zieh.i];
-    const gezogen = Math.hypot(ev.clientX - S.zieh.x, ev.clientY - S.zieh.y) > 4;
-    if (gezogen) S.zieh.ziel = wPunkt(ev);
-    if (gezogen && Kurven.dist(n, S.zieh.ziel) > 0.5) {
-      opAnhaengen({ op: "move", from: r2(n), to: r2(S.zieh.ziel) });
-    }
-    S.zieh = null;
+    Ziehen.bewegen(wPunkt(ev), ev);
+    Ziehen.ende(ev);
     zeichnen();
   }
 

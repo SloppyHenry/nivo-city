@@ -128,6 +128,10 @@ function kantenPunkte(e) {
       if (Kurven.dist(pts[i], op.from) <= S.netz.rules.move_tol) pts[i] = op.to.slice();
     }
   }
+  if (S.zieh) { // Live-Vorschau beim Ziehen
+    if (e.a === S.zieh.i) pts[0] = S.zieh.ziel.slice();
+    if (e.b === S.zieh.i) pts[pts.length - 1] = S.zieh.ziel.slice();
+  }
   return pts;
 }
 
