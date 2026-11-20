@@ -270,7 +270,7 @@ const Werkzeuge = (() => {
     if (kuerzel[k] && !ev.metaKey && !ev.ctrlKey) setzeWerkzeug(kuerzel[k]);
     else if (k === "enter" && S.werkzeug === "linie") linieFertig();
     else if (k === "escape") { linieFertig(); Kurve.abbrechen(); S.kreisel = null; S.zeichnung = []; S.enden = []; S.auswahl = null; Seite.auswahl(); }
-    else if (k === "backspace" || (k === "z" && (ev.metaKey || ev.ctrlKey))) rueckgaengig();
+    else if (k === "z" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); if (ev.shiftKey) wiederholen(); else rueckgaengig(); }
     else if (k === "delete" && S.auswahl && S.auswahl.art === "kante") loescheKante(S.auswahl.i);
     zeichnen();
   }

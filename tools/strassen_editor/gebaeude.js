@@ -4,7 +4,7 @@
 const Gebaeude = (() => {
   let katalog = {}, eintraege = [], tab = null, gewaehlt = [];
   let modus = "platzieren", turn = 0, geist = null, anfrage = false, wartend = null;
-  let rechteck = null, leertaste = false, shift = false, rueck = [];
+  let rechteck = null, leertaste = false, shift = false, rueck = [], vor = [], blinkBis = 0;
   const el = (id) => document.getElementById(id);
   const aktiv = () => S.werkzeug === "gebaeude";
   const api = (pfad, daten) => fetch("/api/gebaeude" + pfad, daten
@@ -80,22 +80,27 @@ const Gebaeude = (() => {
       b.classList.toggle("aktiv", t === tab);
       reiter.appendChild(b);
     }
-    el("geb-rueck").addEventListener("click", rueckgaengig);
+    el("geb-rueck").addEventListener("click", () => rueckgaengig());
     zeichneKacheln(); zaehler(); zeichnen();
   }
 
   const strip = (e) => ({ key: e.key, x: e.x, z: e.z, rot: e.rot });
   function speichern() {
-    api("/speichern", { placements: eintraege.map(strip) }).catch(() => meldung("Gebäude speichern fehlgeschlagen", true));
+    api("/speichern", { placements: eintraege.map(strip) }).catch(() => meldung("Gebäude konnten nicht gespeichert werden. Läuft der Editor-Server noch?", true));
   }
   function aendere(neu, text) {
     rueck.push(eintraege); eintraege = neu; if (rueck.length > 50) rueck.shift();
+    Verlauf.merke("gebaeude", text);
     speichern(); zaehler(); zeichnen(); meldung(text);
   }
-  function rueckgaengig() {
-    if (!rueck.length) { meldung("Nichts rückgängig zu machen"); return; }
-    eintraege = rueck.pop(); speichern(); zaehler(); zeichnen(); meldung("Gebäude: Rückgängig");
+  function tausche(von, nach) {
+    nach.push(eintraege); eintraege = von.pop(); speichern(); zaehler(); zeichnen();
   }
+  Verlauf.registriere("gebaeude", {
+    leeren() { vor = []; },
+    zurueck() { if (rueck.length) tausche(rueck, vor); },
+    wiederholen() { if (vor.length) tausche(vor, rueck); },
+  });
 
   const wPunkt = (ev) => { const r = karte.canvas.getBoundingClientRect(); return karte.zuWelt(ev.clientX - r.left, ev.clientY - r.top); };
   const nah = (p, poly) => poly.some((q) => Math.abs(q[0] - p[0]) < 150 && Math.abs(q[1] - p[1]) < 150);
@@ -124,8 +129,11 @@ const Gebaeude = (() => {
   }
 
   function setzen() {
-    if (!gewaehlt.length) { meldung("Erst ein Modell wählen", true); return; }
-    if (!geist || !geist.free) { meldung("Hier nicht: ragt auf die Straße oder in ein Gebäude", true); return; }
+    if (!gewaehlt.length) { meldung("Wähle zuerst rechts ein Gebäude aus.", true); return; }
+    if (!geist || !geist.free) {
+      meldung("Hier nicht: ragt auf die Straße oder in ein Gebäude", true);
+      blinkBis = Date.now() + 700; zeichnen(); return;
+    }
     aendere([...eintraege, { key: gewaehlt[0], x: geist.pos[0], z: geist.pos[1], rot: geist.rot, poly: geist.poly }], "Gebäude gesetzt");
     geist = null; frageGeist(S.maus || [0, 0]);
   }
@@ -139,16 +147,16 @@ const Gebaeude = (() => {
   }
 
   function auffuellen(a, b) {
-    if (!gewaehlt.length) { meldung("Erst Modelle wählen", true); return; }
-    if (Math.abs(a[0] - b[0]) < 3 || Math.abs(a[1] - b[1]) < 3) { meldung("Rechteck zu klein", true); return; }
+    if (!gewaehlt.length) { meldung("Wähle zuerst rechts ein Gebäude aus.", true); return; }
+    if (Math.abs(a[0] - b[0]) < 3 || Math.abs(a[1] - b[1]) < 3) { meldung("Fläche zu klein – zieh ein größeres Rechteck.", true); return; }
     meldung("Fülle auf …");
     const area = [a, [b[0], a[1]], b, [a[0], b[1]]];
     api("/auffuellen", { area, keys: gewaehlt, taken: taken([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).concat(eintraege.map((e) => e.poly)) })
       .then((r) => {
         const neu = r.eintraege || [];
-        if (!neu.length) { meldung("Nichts passt in die Fläche", true); return; }
+        if (!neu.length) { meldung("In diese Fläche passt kein Gebäude.", true); return; }
         aendere([...eintraege, ...neu], `${neu.length} Gebäude aufgefüllt`);
-      }).catch(() => meldung("Auffüllen fehlgeschlagen", true));
+      }).catch(() => meldung("Auffüllen ging nicht. Läuft Godot? Nochmal versuchen.", true));
   }
 
   function runter(ev) {
@@ -182,9 +190,6 @@ const Gebaeude = (() => {
     if (!aktiv()) return;
     if (k === "r" && !ev.metaKey && !ev.ctrlKey) { turn = (turn + 1) % 4; if (S.maus) frageGeist(S.maus); ev.preventDefault(); }
     else if (k === "escape") { geist = null; rechteck = null; zeichnen(); }
-    else if (k === "backspace" || (k === "z" && (ev.metaKey || ev.ctrlKey))) {
-      ev.stopImmediatePropagation(); ev.preventDefault(); rueckgaengig();
-    }
   }
 
   function polygon(poly, fuell, linie, alpha) {
@@ -200,6 +205,10 @@ const Gebaeude = (() => {
     if (aktiv() && geist) {
       const ok = geist.free;
       polygon(geist.poly, ok ? FARBE.NEON_GREEN : FARBE.NEON_PINK, ok ? FARBE.NEON_GREEN : FARBE.NEON_PINK, 0.4);
+      if (blinkBis > Date.now()) {
+        polygon(geist.poly, FARBE.NEON_PINK, FARBE.NEON_PINK, Math.floor(Date.now() / 120) % 2 ? 0.9 : 0.3);
+        setTimeout(zeichnen, 120);
+      }
     }
     if (aktiv() && rechteck) {
       const [a, b] = rechteck;
@@ -223,5 +232,5 @@ const Gebaeude = (() => {
     api("").then(baueUi).catch(() => { el("geb-inhalt").innerHTML = '<p class="leise">Gebäude-Katalog nicht erreichbar</p>'; });
   }
   window.addEventListener("load", init);
-  return { rueckgaengig };
+  return {};
 })();

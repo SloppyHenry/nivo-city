@@ -103,6 +103,7 @@ const Seite = (() => {
       S.ops.push({ op: "remove", kind: "strasse", class: e.class, points: e.points });
       S.ops.push(neu);
       a.op = S.ops.length - 1;
+      Verlauf.merke("strassen", "Straßenart geändert", 2);
     } else return;
     Ux.dirty(true);
     operationen();
@@ -198,6 +199,7 @@ const Seite = (() => {
     $("pruefen").onclick = pruefen;
     $("spielen").onclick = spielen;
     $("rueckgaengig").onclick = rueckgaengig;
+    $("wiederholen").onclick = wiederholen;
     $("herunterladen").onclick = herunterladen;
     $("einpassen").onclick = () => { karte.einpassen(Welt.ausdehnung()); zeichnen(); };
     $("stadt").onclick = () => { karte.einpassen(S.netz ? S.netz.half_extent : 460); zeichnen(); };

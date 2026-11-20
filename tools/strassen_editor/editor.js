@@ -125,6 +125,7 @@ function oeffnen(datei) {
 
 function opAnhaengen(op) {
   S.ops.push(op);
+  Verlauf.merke("strassen", Verlauf.opText(op));
   Ux.dirty(true);
   seitenleiste();
   zeichnen();
@@ -132,14 +133,11 @@ function opAnhaengen(op) {
 
 function rueckgaengig() {
   if (S.zeichnung.length) { S.zeichnung.pop(); S.enden.pop(); zeichnen(); return; }
-  if (!S.ops.length) return;
-  S.ops.pop();
-  Ux.dirty(true);
-  if (S.auswahl && S.auswahl.op >= S.ops.length) delete S.auswahl.op;
-  if (S.ops.length < S.angewendet) { S.angewendet = S.ops.length; S.veraltet = true; }
-  seitenleiste();
-  zeichnen();
+  if (Bepflanzung.entwurfAbbrechen()) return;
+  Verlauf.zurueck();
 }
+
+const wiederholen = () => Verlauf.wiederholen();
 
 const offen = () => S.ops.slice(S.angewendet);
 

@@ -11,9 +11,11 @@ const Bepflanzung = (() => {
   const deepCopy = (x) => JSON.parse(JSON.stringify(x));
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const r2 = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
-  function pushUndo() {
+  let redoStack = [];
+  function pushUndo(text = "Bepflanzung geändert") {
     undoStack.push({ areas: deepCopy(areas), objects: deepCopy(objects) });
     if (undoStack.length > 50) undoStack.shift();
+    Verlauf.merke("bepflanzung", text);
   }
   function pointInPoly(p, poly) {
     if (!poly || poly.length < 3) return false;
@@ -84,13 +86,13 @@ const Bepflanzung = (() => {
     }
     zeichnen();
   }
-  async function speichern() {
+  async function speichern(melden = true) {
     try {
       const r = await fetch("/api/bepflanzung", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: 1, areas, objects }) });
       if (!r.ok) throw new Error(await r.text());
-      meldung("Bepflanzung gespeichert");
+      if (melden) meldung("Bepflanzung gespeichert");
     } catch (e) {
-      meldung("Speichern fehlgeschlagen: " + (e.message || e), true);
+      meldung("Bepflanzung konnte nicht gespeichert werden. Läuft der Editor-Server noch?", true);
     }
   }
   function bauePanel() {
@@ -291,7 +293,7 @@ const Bepflanzung = (() => {
   }
   function applyDraft() {
     if (!draftArea) return;
-    pushUndo();
+    pushUndo("Pflanzfläche übernommen");
     areas.push(deepCopy(draftArea));
     draftArea = null;
     draftObjects = [];
@@ -416,7 +418,7 @@ const Bepflanzung = (() => {
   }
   async function platzieren() {
     if (!keys.length) {
-      meldung("Erst Modell wählen", true);
+      meldung("Wähle zuerst rechts eine Pflanze aus.", true);
       return;
     }
     if (!maus) return;
@@ -428,12 +430,12 @@ const Bepflanzung = (() => {
     } catch (e) {
     }
     if (!frei) {
-      meldung("Hier nicht: Straße oder Gebäude", true);
+      meldung("Hier nicht: ragt auf die Straße oder in ein Gebäude", true);
       return;
     }
     const key = keys.length > 1 ? keys[Math.floor(Math.random() * keys.length)] : keys[0];
     const obj = { key, x: r2(maus)[0], z: r2(maus)[1], rot: Math.random() * 360, scale: 1 + (Math.random() * 0.3 - 0.15) };
-    pushUndo();
+    pushUndo("Pflanze gesetzt");
     objects.push(obj);
     ghostRot = Math.random() * 360;
     ghostScale = 1 + (Math.random() * 0.3 - 0.15);
@@ -471,7 +473,7 @@ const Bepflanzung = (() => {
       brushPreview = [];
       return;
     }
-    pushUndo();
+    pushUndo("Pinselstrich");
     for (const o of brushBatch) objects.push(o);
     const n = brushBatch.length;
     brushBatch = [];
@@ -496,7 +498,7 @@ const Bepflanzung = (() => {
     const need = drawShape === "polygon" ? 3 : 2;
     if (drawPoints.length < need) {
       cancelDrawing();
-      meldung("Zu wenige Punkte", true);
+      meldung("Zieh die Fläche mit mindestens 3 Klicks auf.", true);
       return;
     }
     const area = defaultArea(preset);
@@ -535,7 +537,7 @@ const Bepflanzung = (() => {
       }
     }
     if (objIdx >= 0) {
-      pushUndo();
+      pushUndo("Pflanze entfernt");
       objects.splice(objIdx, 1);
       await speichern();
       zeichnen();
@@ -576,7 +578,7 @@ const Bepflanzung = (() => {
       if (shape === "line") ok = best < 3;
       else ok = pointInPoly(p, pts) || best < 1e-3;
       if (ok) {
-        pushUndo();
+        pushUndo("Pflanzfläche entfernt");
         areas.splice(areaIdx, 1);
         await regeneriereGespeichert();
         await speichern();
@@ -585,14 +587,9 @@ const Bepflanzung = (() => {
         return;
       }
     }
-    meldung("Nichts in der Nähe", true);
+    meldung("Hier ist nichts zum Entfernen.", true);
   }
-  function undo() {
-    if (undoStack.length === 0) {
-      if (drawing) cancelDrawing();
-      return;
-    }
-    const snap = undoStack.pop();
+  function wiederherstellen(snap) {
     areas = (snap.areas || []).map(deepCopy);
     objects = (snap.objects || []).map(deepCopy);
     draftArea = null;
@@ -600,9 +597,24 @@ const Bepflanzung = (() => {
     const gen = $("bepf-gen");
     if (gen) gen.hidden = true;
     regeneriereGespeichert();
-    speichern();
+    speichern(false);
     zeichnen();
-    meldung("Rückgängig");
+  }
+  function tausche(von, nach) {
+    if (!von.length) return;
+    nach.push({ areas: deepCopy(areas), objects: deepCopy(objects) });
+    wiederherstellen(von.pop());
+  }
+  Verlauf.registriere("bepflanzung", {
+    leeren() { redoStack = []; },
+    zurueck() { tausche(undoStack, redoStack); },
+    wiederholen() { tausche(redoStack, undoStack); },
+  });
+  // Cmd+Z bricht zuerst einen angefangenen Entwurf ab.
+  function entwurfAbbrechen() {
+    if (!modus || !drawing) return false;
+    cancelDrawing();
+    return true;
   }
   function registriereMaus() {
     const c = karte.canvas;
@@ -631,7 +643,7 @@ const Bepflanzung = (() => {
       platzieren();
     } else if (subtool === "pinsel") {
       if (!keys.length) {
-        meldung("Erst Modell wählen", true);
+        meldung("Wähle zuerst rechts eine Pflanze aus.", true);
         return;
       }
       brushing = true;
@@ -682,7 +694,7 @@ const Bepflanzung = (() => {
       rectFrom = null;
       if (areaM2(corners) < 4) {
         cancelDrawing();
-        meldung("Rechteck zu klein", true);
+        meldung("Fläche zu klein – zieh ein größeres Rechteck.", true);
         return;
       }
       drawShape = "polygon";
@@ -740,10 +752,6 @@ const Bepflanzung = (() => {
         cancelDrawing();
         ev.preventDefault();
       }
-    } else if (ev.key === "Backspace" || ev.key.toLowerCase() === "z" && (ev.metaKey || ev.ctrlKey)) {
-      undo();
-      ev.stopImmediatePropagation();
-      ev.preventDefault();
     }
   }, true);
   window.addEventListener("keydown", (ev) => {
@@ -755,5 +763,5 @@ const Bepflanzung = (() => {
   window.addEventListener("load", () => {
     init();
   });
-  return { init, zeichne: zeichneBepflanzung };
+  return { init, zeichne: zeichneBepflanzung, entwurfAbbrechen };
 })();
