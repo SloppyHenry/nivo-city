@@ -70,6 +70,7 @@ const Hilfe = (() => {
     document.getElementById("willkommen").hidden = gesehen;
     window.addEventListener("keydown", (ev) => {
       const feld = ["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName);
+      if (ev.key === "Escape" && !document.getElementById("willkommen").hidden) willkommenZu();
       if (ev.key === "?" && !feld) { oeffnen(); ev.preventDefault(); }
     });
     werkzeug(S.werkzeug);
