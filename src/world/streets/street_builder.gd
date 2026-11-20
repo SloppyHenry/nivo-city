@@ -24,6 +24,15 @@ func _ready() -> void:
 	build()
 
 
+## Entfernt alle gebauten Meshes und baut neu (Live-Neuladen des Editors).
+func rebuild() -> void:
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	tri_counts = {}
+	build()
+
+
 ## Lädt Plan, baut Graph und Meshes und hängt die MeshInstances an.
 func build() -> void:
 	ground = TerrainHeight.for_plan(plan_path)

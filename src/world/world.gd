@@ -28,6 +28,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_build_life()
 	_setup_driving()
+	_setup_live_reload()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -41,6 +42,22 @@ func _build_life() -> void:
 	var buildings: CityBuildings = scene.get_node("Buildings") as CityBuildings
 	var life: CityLife = scene.get_node("CityLife") as CityLife
 	life.build(streets.graph, streets.plan, buildings.placements)
+
+
+## Debug: Straßen neu bauen, sobald der Straßeneditor die Overrides speichert.
+func _setup_live_reload() -> void:
+	if not OS.is_debug_build():
+		return
+	var live := StreetLiveReload.new()
+	live.name = "StreetLiveReload"
+	add_child(live)
+	live.watch($PixelViewport/SubViewport/Scene3D/Streets as StreetBuilder)
+	live.reloaded.connect(_on_streets_reloaded)
+
+
+## Kurzer Hinweis nach dem Neuladen.
+func _on_streets_reloaded(edges: int) -> void:
+	_hint.text = "Straßen neu geladen (%d Kanten) · Gebäude/Verkehr erst nach Neustart" % edges
 
 
 ## Spielerauto-Steuerung und Moduswechsel anlegen und den Hinweistext mitführen.
