@@ -127,6 +127,7 @@
   <button data-werkzeug="verschieben" data-tip="Knoten verschieben"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><kbd>M</kbd></button>
   <button data-werkzeug="loeschen" data-tip="Kante löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><kbd>D</kbd></button>
   <button data-werkzeug="kreisel" data-tip="Kreisel (vorgemerkt)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><kbd>K</kbd></button>
+  <button data-werkzeug="gebaeude" data-tip="Gebäude platzieren / auffüllen"><svg viewBox="0 0 24 24"><path d="M4 20V9l6-4v15M10 20V3h10v17M13 7h4M13 11h4M13 15h4"/></svg><kbd>G</kbd></button>
   <div class="trenner"></div>
   <button id="stadt" data-tip="Auf die Stadt zoomen"><svg viewBox="0 0 24 24"><path d="M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7"/></svg></button>
   <button id="einpassen" data-tip="Ganze Weltkarte"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -144,6 +145,7 @@
   </div>
 </main>
 <aside>
+  <details id="geb-panel"><summary>Gebäude</summary><div class="inhalt" id="geb-inhalt"><p class="leise">Lade Gebäude …</p></div></details>
   <details open><summary>Auswahl</summary><div class="inhalt"><div id="auswahl"></div></div></details>
   <details open><summary><span id="ops-titel">Operationen</span></summary><div class="inhalt"><ul id="ops"></ul></div></details>
   <details open><summary><span id="v-titel">Godot-Verstöße</span></summary><div class="inhalt">
@@ -202,5 +204,6 @@
 <script src="kurve.js"></script>
 <script src="werkzeuge.js"></script>
 <script src="seite.js"></script>
+<script src="gebaeude.js"></script>
 </body>
 </html>
