@@ -8,8 +8,6 @@ extends Control
 const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 
 @onready var _start: NeonButton = %StartButton
-@onready var _editor: NeonButton = %EditorButton
-@onready var _greenery: NeonButton = %GreeneryButton
 @onready var _settings: NeonButton = %SettingsButton
 @onready var _quit: NeonButton = %QuitButton
 @onready var _background: ColorRect = %Background
@@ -25,8 +23,6 @@ func _ready() -> void:
 	_setup_labels()
 	_setup_focus()
 	_start.pressed.connect(_on_start_pressed)
-	_editor.pressed.connect(_on_editor_pressed)
-	_greenery.pressed.connect(_on_greenery_pressed)
 	_settings.pressed.connect(_on_settings_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
 	_start.grab_focus()
@@ -58,21 +54,15 @@ func _setup_labels() -> void:
 func _setup_focus() -> void:
 	_start.focus_neighbor_top = _start.get_path_to(_quit)
 	_quit.focus_neighbor_bottom = _quit.get_path_to(_start)
-	_start.focus_neighbor_bottom = _start.get_path_to(_editor)
-	_editor.focus_neighbor_top = _editor.get_path_to(_start)
-	_editor.focus_neighbor_bottom = _editor.get_path_to(_greenery)
-	_greenery.focus_neighbor_top = _greenery.get_path_to(_editor)
-	_greenery.focus_neighbor_bottom = _greenery.get_path_to(_settings)
+	_start.focus_neighbor_bottom = _start.get_path_to(_settings)
 	_settings.focus_neighbor_bottom = _settings.get_path_to(_quit)
-	_settings.focus_neighbor_top = _settings.get_path_to(_greenery)
+	_settings.focus_neighbor_top = _settings.get_path_to(_start)
 	_quit.focus_neighbor_top = _quit.get_path_to(_settings)
 
 
 ## Alle Knöpfe sperren oder freigeben (während Übergang oder Overlay).
 func _set_buttons_disabled(value: bool) -> void:
 	_start.disabled = value
-	_editor.disabled = value
-	_greenery.disabled = value
 	_settings.disabled = value
 	_quit.disabled = value
 
@@ -84,14 +74,6 @@ func _on_start_pressed() -> void:
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
 	SceneRouter.go_to(SceneRouter.WORLD)
-
-
-## Gebäude-Editor öffnen (Gebäude von Hand auf die Stadtkarte setzen).
-func _on_editor_pressed() -> void:
-	if SceneRouter.is_busy():
-		return
-	_set_buttons_disabled(true)
-	SceneRouter.go_to(SceneRouter.BUILDING_EDITOR)
 
 
 ## Einstellungsmenü als Overlay über das Hauptmenü legen.
@@ -117,11 +99,3 @@ func _on_quit_pressed() -> void:
 	_set_buttons_disabled(true)
 	await SceneRouter.fade_out()
 	SceneRouter.quit_clean()
-
-
-## Bepflanzungs-Editor öffnen (Bäume, Pflanzen, Möbel setzen und generieren).
-func _on_greenery_pressed() -> void:
-	if SceneRouter.is_busy():
-		return
-	_set_buttons_disabled(true)
-	SceneRouter.go_to(SceneRouter.GREENERY_EDITOR)

@@ -25,17 +25,23 @@ var kit: Array[GlbPlacement] = []
 var screen_surfaces: int = 0
 
 
+## Das Spiel liest Gebäude-/Bepflanzungs-Daten der Editoren noch nicht ein
+## (erst nach Abnahme des World-Editors einschalten). Die Editoren selbst nutzen sie.
+const GAME_USES_EDITOR_DATA: bool = false
+
+
 func _ready() -> void:
 	build()
 
 
 ## Plant und baut alle Gebäude.
 func build() -> void:
-	placements = plan_all(PLAN)
+	placements = plan_all(PLAN, GAME_USES_EDITOR_DATA)
 	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
 	kit += plan_parks(PLAN, placements)
-	kit += GreeneryPlacements.placements(PLAN, placements)
-	add_child(GreeneryPlacements.ground_node(PLAN))
+	if GAME_USES_EDITOR_DATA:
+		kit += GreeneryPlacements.placements(PLAN, placements)
+		add_child(GreeneryPlacements.ground_node(PLAN))
 	var fence_node := MeshInstance3D.new()
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(plan_fences(PLAN, placements), GroundHeight.new())
@@ -61,7 +67,7 @@ static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
 
 
 ## Rein planen (für Tests und Berichte): Inseln, dann normale Blöcke.
-static func plan_all(plan_path: String) -> Array[GlbPlacement]:
+static func plan_all(plan_path: String, with_manual: bool = true) -> Array[GlbPlacement]:
 	var ground := GroundHeight.new()
 	var plan := StreetPlanData.load_file(plan_path, ground)
 	var graph := StreetGraph.build(plan)
@@ -96,6 +102,8 @@ static func plan_all(plan_path: String) -> Array[GlbPlacement]:
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	if not with_manual:
+		return out
 	return BuildingOverrides.apply(out, manual_placements(plan_path))
 
 
