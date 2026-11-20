@@ -22,3 +22,6 @@ docs/referenz/*.import
 # Python-Werkzeuge für Format und Lint
 /.venv/
 __pycache__/
+
+# Versionen des Editors (lokal)
+/tools/strassen_editor/data/versionen/
