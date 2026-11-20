@@ -31,7 +31,7 @@
   .eigenschaften { display: flex; gap: 8px; align-items: flex-end; padding-left: 14px; border-left: 1px solid var(--rand);
     min-width: 0; flex: 0 1 auto; overflow: hidden; }
   .eigenschaften .feld { min-width: 0; }
-  .eigenschaften select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  .eigenschaften select { min-width: 7em; max-width: 100%; text-overflow: ellipsis; }
   .aktionen { margin-left: auto; display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
   .aktionen button .sym { display: none; }
   #speichern.ungespeichert { border-color: var(--yellow); color: var(--yellow); }
@@ -129,13 +129,12 @@
   kbd { font: 10px ui-monospace, monospace; background: var(--side); border: 1px solid var(--curb);
     border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--hell); }
   #kennzahlen { margin-bottom: 6px; }
-  @media (max-width: 1100px) { body { grid-template-columns: 58px 1fr 270px; } .marke small { display: none; } }
-  @media (max-width: 1000px) { .marke small, #status { display: none; } .eigenschaften { padding-left: 8px; gap: 5px; }
-    .aktionen button .txt-lang { display: none; } }
-  @media (max-width: 800px) { body { grid-template-columns: 58px 1fr 230px; }
-    header { gap: 8px; padding: 0 8px; } .marke { display: none; } #name-feld { display: none; }
+  @media (max-width: 1100px) { body { grid-template-columns: 58px 1fr 270px; } .marke small, #status { display: none; }
+    .eigenschaften { padding-left: 8px; gap: 5px; } .aktionen { gap: 4px; }
     .aktionen button { padding: 6px 8px; } .aktionen button .txt { display: none; } .aktionen button .sym { display: inline; }
     #spielen .txt { display: inline; } #spielen .sym { display: none; } }
+  @media (max-width: 1000px) { .marke, #name-feld { display: none; } header { gap: 8px; padding: 0 8px; } }
+  @media (max-width: 800px) { body { grid-template-columns: 58px 1fr 230px; } }
   #toast { position: fixed; z-index: 20; padding: 6px 11px; border-radius: 9px; font-size: 12px; pointer-events: none;
     background: var(--fog); border: 1px solid rgba(124,255,79,.45); color: var(--hell); opacity: 0; transition: opacity .2s; }
   #toast.an { opacity: 1; } #toast.fehler { border-color: rgba(255,47,208,.6); color: #ffd6f6; }
