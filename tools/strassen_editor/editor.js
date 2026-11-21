@@ -6,7 +6,7 @@ const S = {
   werkzeug: "auswahl", auswahl: null, hover: null,
   zeichnung: [], enden: [], maus: null, zieh: null,
   ebenen: { gelaende: true, gewaesser: true, landnutzung: true, bezirke: false, weltstrassen: true, orte: true,
-    gebiete: true, viertel: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
+    gebiete: true, viertel: true, props: true, spots: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
 };
 const $ = (id) => document.getElementById(id);
 let karte;
