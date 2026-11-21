@@ -116,7 +116,7 @@ func test_catalog_tabs_from() -> void:
 func test_catalog_real() -> void:
 	assert_true(BuildingCatalog.scan_keys().has("hochhaeuser/artdeco"))
 	assert_true(BuildingCatalog.tabs().has("TÜRMEVIERTEL"))
-	assert_eq(BuildingCatalog.label_of("hochhaeuser/buero_glas"), "Buero Glas")
+	assert_eq(BuildingCatalog.label_of("hochhaeuser/buero_glas"), "Büro Glas")
 
 
 ## Belegte Stelle: das Gebäude rutscht entlang der Straße zur nächsten freien.

@@ -239,60 +239,14 @@ static func is_free(
 	return not collides(poly, bands) and not GlbPlacement.overlaps(poly, taken)
 
 
-## Füllt die Straßenränder im Polygon [area] (xz) reihum mit [keys] ([rects]: key -> Rect2).
+## Füllt das Polygon [area] (xz) mit Modellen aus [keys] ([rects]: key -> Rect2), siehe [BuildingFiller].
 ## [taken] wird um die neuen Grundrisse ergänzt. Rückgabe: Einträge {key,x,z,rot}.
 static func fill(
 	area: PackedVector2Array,
 	keys: Array[String],
 	rects: Dictionary,
 	bands: Array[Band],
-	taken: Array[PackedVector2Array]
-) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if keys.is_empty():
-		return out
-	var turn := [0]
-	var box := Rect2(area[0], Vector2.ZERO)
-	for v: Vector2 in area:
-		box = box.expand(v)
-	for band: Band in bands:
-		if not _touches(band, box):
-			continue
-		var nrm := (band.b - band.a).normalized().orthogonal()
-		var mid := (band.a + band.b) * 0.5
-		for side: Vector2 in [mid + nrm, mid - nrm]:
-			_fill_side(band, side, area, keys, rects, bands, taken, out, turn)
-	return out
-
-
-static func _touches(band: Band, area: Rect2) -> bool:
-	var grown := area.grow(band.half + SNAP_DIST)
-	return grown.has_point(band.a) or grown.has_point(band.b)
-
-
-static func _fill_side(
-	band: Band,
-	side: Vector2,
-	area: PackedVector2Array,
-	keys: Array[String],
-	rects: Dictionary,
-	bands: Array[Band],
 	taken: Array[PackedVector2Array],
-	out: Array[Dictionary],
-	turn: Array
-) -> void:
-	var length := band.a.distance_to(band.b)
-	var t := 0.0
-	while t < length:
-		var key := keys[int(turn[0]) % keys.size()]
-		var rect: Rect2 = rects[key]
-		var at := front_at(band, t + rect.size.x * 0.5, side, rect)
-		var pos: Vector2 = at["pos"]
-		var poly := footprint(pos, float(at["rot"]), rect)
-		if Geometry2D.is_point_in_polygon(pos, area) and is_free(poly, bands, taken):
-			taken.append(poly)
-			out.append({"key": key, "x": pos.x, "z": pos.y, "rot": float(at["rot"])})
-			turn[0] = int(turn[0]) + 1
-			t += rect.size.x + FILL_GAP
-		else:
-			t += GRID * 2.0
+	opts: Dictionary = {}
+) -> Array[Dictionary]:
+	return BuildingFiller.fill(area, keys, rects, bands, taken, opts)

@@ -79,6 +79,108 @@ static func scan_keys(dir: String = MODELS_DIR) -> Array[String]:
 	return out
 
 
-## Anzeigename: "hochhaeuser/buero_glas" -> "Buero Glas".
+## Kategorien des Katalogs in Anzeigereihenfolge.
+const CATEGORIES: Array[String] = [
+	"Wohnen", "Gewerbe", "Hochhaus", "Industrie", "Öffentlich", "Wahrzeichen", "Sonstiges"
+]
+## Gruppe (Ordner) -> Kategorie; Einzelfälle stehen in [constant CATEGORY_OF_KEY].
+const CATEGORY_OF_GROUP := {
+	"haeuser": "Wohnen",
+	"altstadt": "Wohnen",
+	"slums": "Wohnen",
+	"hinterhoefe": "Wohnen",
+	"bahnhofsviertel": "Gewerbe",
+	"stadtbauten": "Gewerbe",
+	"kulturmeile": "Gewerbe",
+	"hochhaeuser": "Hochhaus",
+	"wolkenkratzer": "Hochhaus",
+	"industrie": "Industrie",
+	"werkviertel": "Industrie",
+	"wahrzeichen": "Wahrzeichen",
+	"oeffentlich": "Öffentlich",
+	"broadway": "Sonstiges",
+}
+const CATEGORY_OF_KEY := {
+	"haeuser/stadthaus_laden": "Gewerbe",
+	"hinterhoefe/garage_box": "Gewerbe",
+	"hinterhoefe/werkhof": "Industrie",
+	"stadtbauten/halle_kuehl": "Industrie",
+	"stadtbauten/halle_werkstatt": "Industrie",
+	"stadtbauten/lagerhalle": "Industrie",
+	"stadtbauten/gruenderzeit": "Wohnen",
+	"stadtbauten/altbau_eck": "Wohnen",
+	"hochhaeuser/mt_wohn": "Wohnen",
+	"hochhaeuser/mt_loft": "Wohnen",
+	"hochhaeuser/wohnturm": "Wohnen",
+	"kulturmeile/kunstschule": "Öffentlich",
+	"kulturmeile/rathaus_klein": "Öffentlich",
+	"kulturmeile/theater": "Öffentlich",
+	"kulturmeile/oper_klein": "Öffentlich",
+	"kulturmeile/galerie": "Öffentlich",
+}
+## Wörter im Dateinamen mit Umlaut oder ß für die Anzeige.
+const UMLAUTS := {
+	"baecker": "Bäcker",
+	"buero": "Büro",
+	"gruenderzeit": "Gründerzeit",
+	"kuehl": "Kühl",
+	"kuehlturm": "Kühlturm",
+	"giesserei": "Gießerei",
+	"rohrbruecke": "Rohrbrücke",
+	"garkueche": "Gärküche",
+	"huette": "Hütte",
+}
+
+## Gebietsnamen-Anfänge mit Umlaut (Namen im Code ohne Umlaut).
+const AREA_UMLAUTS := {"Brueck": "Brück", "Sued": "Süd", "Tuer": "Tür"}
+
+
+static func category_of(key: String) -> String:
+	if CATEGORY_OF_KEY.has(key):
+		return str(CATEGORY_OF_KEY[key])
+	if key.begins_with("broadway/werbetafel"):
+		return "Gewerbe"
+	return str(CATEGORY_OF_GROUP.get(key.get_slice("/", 0), "Sonstiges"))
+
+
+## Eckgebäude (passen an Straßenecken): "…eck…" im Namen.
+static func is_corner(key: String) -> bool:
+	return key.get_slice("/", 1).contains("eck")
+
+
+## Anzeigename: "altstadt/haus_erker" -> "Haus Erker", "stadtbauten/buero_mittel" -> "Büro Mittel".
 static func label_of(key: String) -> String:
-	return key.get_slice("/", 1).replace("_", " ").capitalize()
+	return display_words(key.get_slice("/", 1))
+
+
+## "buero_mittel" -> "Büro Mittel".
+static func display_words(raw: String) -> String:
+	var words: Array[String] = []
+	for w: String in raw.to_lower().split("_"):
+		words.append(str(UMLAUTS[w]) if UMLAUTS.has(w) else w.capitalize())
+	return " ".join(words)
+
+
+## Gebietsname: "BRUECKENVIERTEL" -> "Brückenviertel", "INDUSTRIE_OST" -> "Industrie Ost".
+static func area_label(area: String) -> String:
+	var words: Array[String] = []
+	for w: String in area.split("_"):
+		var t := w.capitalize()
+		for raw: String in AREA_UMLAUTS:
+			if t.begins_with(raw):
+				t = str(AREA_UMLAUTS[raw]) + t.trim_prefix(raw)
+		words.append(t)
+	return " ".join(words)
+
+
+## Kategorien, lesbare Namen und Gebietsnamen zu [param tabs] für den Editor.
+static func names_for(tabs: Dictionary) -> Dictionary:
+	var kat := {}
+	var namen := {}
+	var gebiete := {}
+	for area: String in tabs:
+		gebiete[area] = area_label(area)
+		for key: String in tabs[area]:
+			kat[key] = category_of(key)
+			namen[key] = label_of(key)
+	return {"kategorien": kat, "namen": namen, "gebiete": gebiete, "kategorie_liste": CATEGORIES}

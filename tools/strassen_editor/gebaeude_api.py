@@ -132,6 +132,10 @@ def behandle(handler, methode: str) -> bool:
             eintraege_antwort = _anfrage("laden")
             ergebnis = {
                 "katalog": katalog_antwort.get("katalog"),
+                "kategorien": katalog_antwort.get("kategorien", {}),
+                "namen": katalog_antwort.get("namen", {}),
+                "gebiete": katalog_antwort.get("gebiete", {}),
+                "kategorie_liste": katalog_antwort.get("kategorie_liste", []),
                 "eintraege": eintraege_antwort.get("eintraege"),
                 "entfernt": eintraege_antwort.get("entfernt", []),
             }

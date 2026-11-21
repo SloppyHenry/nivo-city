@@ -73,6 +73,7 @@ func _handle_line(line: String) -> void:
 	match cmd:
 		"katalog":
 			resp["katalog"] = BuildingCatalog.tabs()
+			resp.merge(BuildingCatalog.names_for(resp["katalog"] as Dictionary), true)
 		"laden":
 			resp["eintraege"] = _laden()
 			resp["entfernt"] = _entfernt()
@@ -158,7 +159,8 @@ func _auffuellen(req: Dictionary) -> Array:
 	var rects: Dictionary = {}
 	for key: String in keys:
 		rects[key] = _rect(key)
-	var result: Array[Dictionary] = BuildingSnap.fill(area, keys, rects, _bands, taken)
+	var opts := {"seed": int(req.get("seed", 0)), "info": BuildingFiller.info_for(keys)}
+	var result: Array[Dictionary] = BuildingSnap.fill(area, keys, rects, _bands, taken, opts)
 	var out: Array = []
 	for e: Dictionary in result:
 		var key := str(e.get("key", ""))
