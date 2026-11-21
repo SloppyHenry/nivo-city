@@ -109,9 +109,8 @@ const Viertel = (() => {
   }
 
   function vorschau() {
-    if (!S.ebenen.viertel && !aktiv()) return;
     const c = karte.ctx;
-    for (const v of liste) {
+    for (const v of S.ebenen.viertel ? liste : []) {
       const f = ARTEN[v.typ].farbe, [x0, z0, x1, z1] = v.rect;
       c.globalAlpha = v.id === gewaehlt ? 0.3 : 0.15;
       c.fillStyle = f; c.fillRect(x0, z0, x1 - x0, z1 - z0);

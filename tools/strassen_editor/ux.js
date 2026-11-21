@@ -51,7 +51,11 @@ const Ux = (() => {
     el.title = verlauf.length ? verlauf.slice().reverse().join("\n") : text;
   }
 
-  function dirty(v) {
+  // Stand der Straßen beim letzten Laden/Speichern: Rückgängig bis dorthin = wieder gespeichert.
+  let basis = null;
+  function dirty(v, erzwingen = false) {
+    if (!v) basis = S.ops ? JSON.stringify(S.ops) : null;
+    else if (!erzwingen && basis !== null && JSON.stringify(S.ops) === basis) v = false;
     ungespeichert = v;
     const b = document.getElementById("speichern");
     b.classList.toggle("ungespeichert", v);

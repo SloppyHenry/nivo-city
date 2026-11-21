@@ -58,8 +58,7 @@ const Marker = (() => {
     }
 
     function vorschau() {
-      if (!S.ebenen[k.ebene] && !aktiv()) return;
-      for (const e of liste) { symbol(e); if (e.text || e.name) karte.text([e.x, e.z + 10 / karte.skala], e.text || e.name, k.arten[e.typ].farbe); }
+      for (const e of S.ebenen[k.ebene] ? liste : []) { symbol(e); if (e.text || e.name) karte.text([e.x, e.z + 10 / karte.skala], e.text || e.name, k.arten[e.typ].farbe); }
       if (aktiv() && S.maus) symbol({ typ: art, x: S.maus[0], z: S.maus[1], rot }, 0.5);
     }
 

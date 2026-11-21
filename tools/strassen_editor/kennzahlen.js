@@ -1,5 +1,5 @@
 // Stadt-Kennzahlen (Panel „Kennzahlen“): Straßen-km, Gebäude und Grünanteil je Viertel und gesamt.
-// Grünanteil = Anteil der Viertelfläche, die in einer Pflanzfläche der Bepflanzung liegt (Raster 6 m).
+// Grün = Anteil der Viertelfläche, den Kronen und Pflanzen bedecken (Baum 3 m, Busch 1,2 m Radius).
 "use strict";
 
 const Kennzahlen = (() => {
@@ -23,31 +23,34 @@ const Kennzahlen = (() => {
     return s;
   }, 0);
 
+  // Grün = Fläche der Baumkronen/Büsche/Pflanzen im Viertel (Radius je Art) im Verhältnis zur Viertelfläche.
+  const RADIUS = { baeume: 3, buesche: 1.2, blumen: 0.6, gras: 0.5 };
   function gruenAnteil(r) {
-    const flaechen = Bepf.areas.filter((a) => a.points && a.points.length >= 3);
-    if (!flaechen.length) return 0;
-    let drinnen = 0, gesamt = 0;
-    for (let x = r[0] + 3; x < r[2]; x += 6) {
-      for (let z = r[1] + 3; z < r[3]; z += 6) {
-        gesamt++;
-        if (flaechen.some((a) => Bepf.pointInPoly([x, z], a.points))) drinnen++;
-      }
+    const objs = [...Bepf.objects, ...Bepf.genCache.flat()];
+    let m2 = 0;
+    for (const o of objs) {
+      if (!drin([o.x, o.z], r)) continue;
+      const ra = RADIUS[(o.key || "").split("/")[0]] || 0.5;
+      m2 += Math.PI * ra * ra;
     }
-    return gesamt ? drinnen / gesamt : 0;
+    return Math.min(1, m2 / Math.max(1, (r[2] - r[0]) * (r[3] - r[1])));
   }
 
   function zeilen() {
     const ls = linien();
     const geb = Gebaeude.eintraege();
     const pflanzen = Bepflanzung.anzahl();
-    const zeilen = [{ name: "Ganze Stadt", ha: null, km: strassenM(ls) / 1000, geb: geb.length, gruen: null, pflanzen }];
+    const mitte = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+    const gen = Gebaeude.bestand().map(mitte);
+    const ha = (S.netz.plan.areas || []).reduce((a, g) => a + Math.abs((g.rect[2] - g.rect[0]) * (g.rect[3] - g.rect[1])), 0) / 10000;
+    const zeilen = [{ name: "Ganze Stadt", ha, km: strassenM(ls) / 1000, geb: geb.length, gen: gen.length, gruen: null, pflanzen }];
     const zaehler = {};
     for (const v of Viertel.liste()) {
       zaehler[v.typ] = (zaehler[v.typ] || 0) + 1;
       zeilen.push({
         name: `${Viertel.ARTEN[v.typ].text} ${zaehler[v.typ]}`, farbe: Viertel.ARTEN[v.typ].farbe,
         ha: Viertel.flaeche(v) / 10000, km: strassenM(ls, v.rect) / 1000,
-        geb: geb.filter((e) => drin([e.x, e.z], v.rect)).length, gruen: gruenAnteil(v.rect),
+        geb: geb.filter((e) => drin([e.x, e.z], v.rect)).length, gen: gen.filter((p) => drin(p, v.rect)).length, gruen: gruenAnteil(v.rect),
       });
     }
     return zeilen;
@@ -56,9 +59,9 @@ const Kennzahlen = (() => {
   function zeigen() {
     if (!ui || !ui.open || !S.netz || typeof Gebaeude === "undefined") return;
     const z = zeilen();
-    ui.querySelector(".inhalt").innerHTML = `<table class="kuerzel"><tr><td></td><td>ha</td><td>km</td><td>Geb.</td><td>Grün</td></tr>` +
+    ui.querySelector(".inhalt").innerHTML = `<table class="kuerzel"><tr><td></td><td>ha</td><td>km</td><td>Eigene</td><td>Generiert</td><td>Grün</td></tr>` +
       z.map((r) => `<tr><td>${r.farbe ? `<span style="color:${r.farbe}">■</span> ` : ""}<b>${r.name}</b></td><td>${r.ha === null ? "–" : de(r.ha, 1)}</td>` +
-        `<td>${de(r.km, 1)}</td><td>${de(r.geb)}</td><td>${r.gruen === null ? de(r.pflanzen) + " Pfl." : de(r.gruen * 100) + " %"}</td></tr>`).join("") + "</table>" +
+        `<td>${de(r.km, 1)}</td><td>${de(r.geb)}</td><td>${de(r.gen)}</td><td>${r.gruen === null ? de(r.pflanzen) + " Pfl." : de(r.gruen * 100) + " %"}</td></tr>`).join("") + "</table>" +
       `<p class="hilfe">Straßen und Gebäude je Viertel zählen, was darin liegt. Viertel malst du mit dem Werkzeug Viertel (Q).</p>`;
   }
 

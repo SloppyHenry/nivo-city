@@ -210,8 +210,8 @@ const Gebaeude = (() => {
   function zeichneAlles() {
     const c = karte.ctx;
     c.save();
-    if (aktiv()) for (const poly of bestand) polygon(poly, FARBE.NEON_ORANGE, FARBE.NEON_ORANGE, 0.25);
-    for (const e of eintraege) polygon(e.poly, FARBE.NEON_CYAN, FARBE.NEON_CYAN, 0.35);
+    if (S.ebenen.bestand) for (const poly of bestand) polygon(poly, FARBE.NEON_ORANGE, FARBE.NEON_ORANGE, 0.25);
+    if (S.ebenen.eigene) for (const e of eintraege) polygon(e.poly, FARBE.NEON_CYAN, FARBE.NEON_CYAN, 0.35);
     if (aktiv() && geist) {
       const ok = geist.free;
       polygon(geist.poly, ok ? FARBE.NEON_GREEN : FARBE.NEON_PINK, ok ? FARBE.NEON_GREEN : FARBE.NEON_PINK, 0.4);
@@ -250,6 +250,7 @@ const Gebaeude = (() => {
     polys: () => eintraege.map((e) => e.poly),
     ergaenze: (neu, text) => aendere([...eintraege, ...neu], text),
     eintraege: () => eintraege,
+    bestand: () => bestand,
     ersetze: (i, e, text) => aendere(eintraege.map((x, k) => (k === i ? e : x)), text),
     entferne: (i, text) => aendere(eintraege.filter((_, k) => k !== i), text),
     modus: () => modus, dreheGeist, api, bildUrl,

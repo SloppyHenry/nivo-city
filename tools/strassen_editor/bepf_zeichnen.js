@@ -78,6 +78,7 @@
     if (!farbe) return;
     const pts = a.points;
     if (!pts || pts.length < 3) return;
+    if (!S.ebenen.gruen && !Bepf.draftArea && !Bepf.drawing) return;
     const ctx = karte.ctx;
     const base = Bepf.modus ? 1 : 0.45;
     ctx.globalAlpha = base * ga;

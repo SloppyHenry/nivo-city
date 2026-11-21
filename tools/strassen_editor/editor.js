@@ -6,7 +6,7 @@ const S = {
   werkzeug: "auswahl", auswahl: null, hover: null,
   zeichnung: [], enden: [], maus: null, zieh: null,
   ebenen: { gelaende: true, gewaesser: true, landnutzung: true, bezirke: false, weltstrassen: true, orte: true,
-    gebiete: true, viertel: true, props: true, spots: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
+    gebiete: true, viertel: true, props: true, spots: true, bestand: true, eigene: true, gruen: true, plaetze: true, gleise: true, wege: true, knoten: true, verstoesse: true },
 };
 const $ = (id) => document.getElementById(id);
 let karte;
@@ -118,7 +118,7 @@ function herunterladen() {
 }
 
 function oeffnen(datei) {
-  datei.text().then((t) => { setzeNetz(JSON.parse(t)); Ux.dirty(true); meldung(`Geöffnet: ${datei.name}`); });
+  datei.text().then((t) => { setzeNetz(JSON.parse(t)); Ux.dirty(true, true); meldung(`Geöffnet: ${datei.name}`); });
 }
 
 // ---------- Operationen ----------

@@ -32,6 +32,15 @@ const Hilfe = (() => {
       <tr><td><kbd>D</kbd></td><td>Straßenstück löschen</td></tr>
       <tr><td><kbd>G</kbd></td><td>Gebäude setzen (<kbd>R</kbd> dreht)</td></tr>
       <tr><td><kbd>B</kbd></td><td>Bepflanzung</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Raster: Rechteck aufziehen, Straßenraster</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>Viertel malen (Wohnen, Gewerbe, Industrie, Park) und füllen</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Licht &amp; Schilder (Daten, das Spiel liest sie noch nicht)</td></tr>
+      <tr><td><kbd>O</kbd></td><td>Spielorte: Start, Parkplatz, Haltestelle</td></tr>
+      <tr><td><kbd>3</kbd></td><td>3D-Klötzchen-Vorschau ein/aus</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Belegung (Gebäude, Pflanzen, Schilder, Viertel) ein/aus</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Drehen: Gebäude, Schild, Spielort (auch <kbd>Alt</kbd>+<kbd>Rad</kbd> bei Gebäuden)</td></tr>
+      <tr><td><kbd>Zahl</kbd>+<kbd>Enter</kbd></td><td>Beim Zeichnen: genaue Länge (Gerade) oder Radius (Kurve)</td></tr>
+      <tr><td><kbd>Shift</kbd>+Klick/Ziehen</td><td>Auswählen: mehrere Straßenstücke</td></tr>
       <tr><td><kbd>Cmd</kbd>+<kbd>Z</kbd></td><td>Rückgängig · mit <kbd>Shift</kbd> wiederholen</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Zeichnen abbrechen</td></tr>
       <tr><td><kbd>Rad</kbd></td><td>Zoomen</td></tr>

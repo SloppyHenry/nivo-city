@@ -80,6 +80,12 @@ const Vorschau3d = (() => {
       const g = new THREE.ExtrudeGeometry(sh, { depth: hoeheVon(e.key), bevelEnabled: false }).rotateX(-Math.PI / 2);
       szene.add(new THREE.Mesh(g, kasten), new THREE.LineSegments(new THREE.EdgesGeometry(g), kante));
     }
+    const generiert = new THREE.MeshBasicMaterial({ color: farbe(FARBE.NEON_ORANGE).multiplyScalar(0.4), side: THREE.DoubleSide });
+    for (const poly of Gebaeude.bestand()) {
+      if (!nah(poly)) continue;
+      const sh = new THREE.Shape(poly.map((p) => new THREE.Vector2(p[0], -p[1])));
+      szene.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 14, bevelEnabled: false }).rotateX(-Math.PI / 2), generiert));
+    }
     baeume(nah);
   }
 
@@ -105,7 +111,7 @@ const Vorschau3d = (() => {
   // Bei Änderungen (Karte verschoben, Ops, Gebäude, Pflanzen, Viertel) kurz verzögert neu aufbauen.
   function pruefe() {
     if (!sichtbar) return;
-    const k = [Math.round(karte.mitte[0] / 20), Math.round(karte.mitte[1] / 20), S.ops.length, S.angewendet, Gebaeude.anzahl(),
+    const k = [Math.round(karte.mitte[0] / 20), Math.round(karte.mitte[1] / 20), S.ops.length, S.angewendet, Gebaeude.anzahl(), Gebaeude.bestand().length,
       Bepflanzung.anzahl(), Viertel.liste().length].join("|");
     if (k !== schluesselAlt) {
       schluesselAlt = k;
