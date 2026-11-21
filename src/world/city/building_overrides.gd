@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Dateiendung der Gebäude-Override-Datei.
 const FILE_SUFFIX := ".buildings.json"
+## Höchstabstand der Mittelpunkte, damit ein Entfernen-Eintrag ein Gebäude trifft (m).
+const REMOVE_TOL := 1.0
 
 
 ## Pfad der Override-Datei zu einem Plan-Pfad.
@@ -47,9 +49,50 @@ static func load_entries(path: String) -> Array[Dictionary]:
 	return out
 
 
-## Schreibt [entries] nach [path]; true bei Erfolg.
-static func save_entries(path: String, entries: Array[Dictionary]) -> bool:
+## Entfernte Generator-Gebäude: Mittelpunkte ihrer Grundrisse (Liste `removed` in der Datei).
+static func load_removed(path: String) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not FileAccess.file_exists(path):
+		return out
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not raw is Dictionary:
+		return out
+	var removed: Variant = (raw as Dictionary).get("removed", [])
+	if not removed is Array:
+		return out
+	for item: Variant in removed:
+		if item is Dictionary:
+			var d: Dictionary = item as Dictionary
+			out.append(Vector2(float(d.get("x", 0.0)), float(d.get("z", 0.0))))
+	return out
+
+
+## Mittelpunkt eines Grundrisses.
+static func centroid_of(poly: PackedVector2Array) -> Vector2:
+	var sum := Vector2.ZERO
+	for p: Vector2 in poly:
+		sum += p
+	return sum / maxf(1.0, float(poly.size()))
+
+
+## Gehört der Grundriss [poly] zu einem entfernten Gebäude (Mittelpunkt auf 1 m genau)?
+static func is_removed(poly: PackedVector2Array, removed: Array[Vector2]) -> bool:
+	if poly.is_empty():
+		return false
+	var c := centroid_of(poly)
+	for r: Vector2 in removed:
+		if c.distance_to(r) <= REMOVE_TOL:
+			return true
+	return false
+
+
+## Schreibt [entries] (und die Liste [removed] als {x, z}) nach [path]; true bei Erfolg.
+static func save_entries(
+	path: String, entries: Array[Dictionary], removed: Array[Dictionary] = []
+) -> bool:
 	var data: Dictionary = {"version": 1, "placements": entries}
+	if not removed.is_empty():
+		data["removed"] = removed
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -97,13 +140,18 @@ static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 
 
 ## Wendet manuelle Platzierungen auf die automatischen an: überlappende
-## automatische fallen weg, manuelle werden angehängt.
-static func apply(auto: Array[GlbPlacement], manual: Array[GlbPlacement]) -> Array[GlbPlacement]:
+## automatische fallen weg, manuelle werden angehängt. [removed] = vom Editor
+## entfernte Generator-Gebäude (Mittelpunkte), sie fallen ebenfalls weg.
+static func apply(
+	auto: Array[GlbPlacement], manual: Array[GlbPlacement], removed: Array[Vector2] = []
+) -> Array[GlbPlacement]:
 	var manual_footprints: Array[PackedVector2Array] = []
 	for m: GlbPlacement in manual:
 		manual_footprints.append(m.footprint)
 	var out: Array[GlbPlacement] = []
 	for a: GlbPlacement in auto:
+		if is_removed(a.footprint, removed):
+			continue
 		if not a.footprint.is_empty() and GlbPlacement.overlaps(a.footprint, manual_footprints):
 			continue
 		out.append(a)

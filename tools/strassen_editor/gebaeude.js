@@ -4,7 +4,7 @@
 const Gebaeude = (() => {
   let katalog = {}, eintraege = [], tab = null, gewaehlt = [];
   let modus = "platzieren", turn = 0, geist = null, anfrage = false, wartend = null;
-  let rechteck = null, leertaste = false, shift = false, rueck = [], vor = [], blinkBis = 0;
+  let entfernt = [], rechteck = null, leertaste = false, shift = false, rueck = [], vor = [], blinkBis = 0;
   const el = (id) => document.getElementById(id);
   const aktiv = () => S.werkzeug === "gebaeude";
   const api = (pfad, daten) => fetch("/api/gebaeude" + pfad, daten
@@ -52,6 +52,8 @@ const Gebaeude = (() => {
     const hilfe = el("geb-hilfe");
     if (hilfe) hilfe.innerHTML = modus === "platzieren"
       ? "Orange = schon bebaut (Generator) · <kbd>Klick</kbd> setzen · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> drehen · <kbd>Shift</kbd> freies Raster · <kbd>Rechtsklick</kbd> löschen"
+      : modus === "entfernen"
+        ? "<kbd>Klick</kbd> oder Rechteck ziehen wählt (auch orange, vom Generator) · <kbd>Shift</kbd> fügt hinzu · <kbd>Entf</kbd> entfernt"
       : modus === "aendern"
         ? "<kbd>Klick</kbd> wählt ein Gebäude · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> dreht es · „Ähnliches“ tauscht gegen gleich große"
         : "Rechteck ziehen: füllt die Fläche mit den gewählten Modellen. <kbd>Esc</kbd> bricht ab.";
@@ -62,9 +64,10 @@ const Gebaeude = (() => {
   function baueUi(daten) {
     katalog = daten.katalog || {};
     eintraege = daten.eintraege || [];
+    entfernt = daten.entfernt || [];
     tab = Object.keys(katalog)[0] || null;
     const wo = el("geb-inhalt");
-    wo.innerHTML = `<div class="modus"><button data-modus="platzieren">Platzieren</button><button data-modus="auffuellen">Auffüllen</button><button data-modus="aendern">Ändern</button></div>
+    wo.innerHTML = `<div class="modus"><button data-modus="platzieren">Platzieren</button><button data-modus="auffuellen">Auffüllen</button><button data-modus="aendern">Ändern</button><button data-modus="entfernen">Entfernen</button></div>
       <div class="reiter" id="geb-reiter"></div><div class="kacheln" id="geb-kacheln"></div>
       <p class="hilfe" id="geb-hilfe" style="margin-top:8px"></p>
       <div class="fuss"><small id="geb-zaehler"></small><button id="geb-rueck">Rückgängig</button></div>`;
@@ -88,7 +91,7 @@ const Gebaeude = (() => {
 
   const strip = (e) => ({ key: e.key, x: e.x, z: e.z, rot: e.rot });
   function speichern() {
-    api("/speichern", { placements: eintraege.map(strip) }).catch(() => meldung("Gebäude konnten nicht gespeichert werden. Läuft der Editor-Server noch?", true));
+    api("/speichern", { placements: eintraege.map(strip), removed: entfernt }).catch(() => meldung("Gebäude konnten nicht gespeichert werden. Läuft der Editor-Server noch?", true));
   }
   function aendere(neu, text) {
     rueck.push(eintraege); eintraege = neu; if (rueck.length > 50) rueck.shift();
@@ -171,6 +174,7 @@ const Gebaeude = (() => {
     ev.stopImmediatePropagation(); ev.preventDefault();
     if (modus === "auffuellen") rechteck = [p, p];
     else if (modus === "aendern") GebAendern.klick(p);
+    else if (modus === "entfernen") GebEntfernen.runter(p, ev.shiftKey);
     else setzen();
   }
   function bewegen(ev) {
@@ -210,7 +214,7 @@ const Gebaeude = (() => {
   function zeichneAlles() {
     const c = karte.ctx;
     c.save();
-    if (S.ebenen.bestand) for (const poly of bestand) polygon(poly, FARBE.NEON_ORANGE, FARBE.NEON_ORANGE, 0.25);
+    if (S.ebenen.bestand) for (const poly of bestandAktiv()) polygon(poly, FARBE.NEON_ORANGE, FARBE.NEON_ORANGE, 0.25);
     if (S.ebenen.eigene) for (const e of eintraege) polygon(e.poly, FARBE.NEON_CYAN, FARBE.NEON_CYAN, 0.35);
     if (aktiv() && geist) {
       const ok = geist.free;
@@ -229,6 +233,14 @@ const Gebaeude = (() => {
   }
 
   let bestand = [];
+  const mitte = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+  const istEntfernt = (poly) => { const c = mitte(poly); return entfernt.some((r) => Math.hypot(c[0] - r.x, c[1] - r.z) <= 1); };
+  let cacheE = null, cacheB = null, cacheL = [];
+  function bestandAktiv() {
+    if (!entfernt.length) return bestand;
+    if (cacheE !== entfernt || cacheB !== bestand) { cacheE = entfernt; cacheB = bestand; cacheL = bestand.filter((p) => !istEntfernt(p)); }
+    return cacheL;
+  }
   function init() {
     const stil = document.createElement("style"); stil.textContent = CSS; document.head.appendChild(stil);
     const orig = Werkzeuge.vorschau;
@@ -250,7 +262,10 @@ const Gebaeude = (() => {
     polys: () => eintraege.map((e) => e.poly),
     ergaenze: (neu, text) => aendere([...eintraege, ...neu], text),
     eintraege: () => eintraege,
-    bestand: () => bestand,
+    bestand: () => bestand, bestandAktiv, mitte,
+    entfernt: () => entfernt,
+    setzeEntfernt: (l) => { entfernt = l; speichern(); zeichnen(); },
+    entferneMehrere: (idx, text) => aendere(eintraege.filter((_, k) => !idx.includes(k)), text),
     ersetze: (i, e, text) => aendere(eintraege.map((x, k) => (k === i ? e : x)), text),
     entferne: (i, text) => aendere(eintraege.filter((_, k) => k !== i), text),
     modus: () => modus, dreheGeist, api, bildUrl,

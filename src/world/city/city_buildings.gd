@@ -104,7 +104,8 @@ static func plan_all(plan_path: String, with_manual: bool = true) -> Array[GlbPl
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
 	if not with_manual:
 		return out
-	return BuildingOverrides.apply(out, manual_placements(plan_path))
+	var removed := BuildingOverrides.load_removed(BuildingOverrides.path_for(plan_path))
+	return BuildingOverrides.apply(out, manual_placements(plan_path), removed)
 
 
 ## Handplatzierte Gebäude aus dem Gebäude-Editor (`<plan>.buildings.json`).

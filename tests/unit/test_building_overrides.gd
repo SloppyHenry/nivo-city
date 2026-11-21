@@ -120,3 +120,28 @@ func test_apply_empty_footprint_stays() -> void:
 	)
 	var res := BuildingOverrides.apply([auto], [manual])
 	assert_eq(res.size(), 2)
+
+
+func test_apply_removed() -> void:
+	var auto1 := GlbPlacement.new()
+	auto1.footprint = PackedVector2Array(
+		[Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)]
+	)
+	var auto2 := GlbPlacement.new()
+	auto2.footprint = PackedVector2Array(
+		[Vector2(10, 10), Vector2(12, 10), Vector2(12, 12), Vector2(10, 12)]
+	)
+	var removed: Array[Vector2] = [Vector2(11.4, 11.0)]
+	var res := BuildingOverrides.apply([auto1, auto2], [], removed)
+	assert_eq(res.size(), 1)
+	assert_eq(res[0], auto1)
+
+
+func test_removed_roundtrip() -> void:
+	var entries: Array[Dictionary] = []
+	var removed: Array[Dictionary] = [{"x": 5.5, "z": -3.0}]
+	assert_true(BuildingOverrides.save_entries(TMP, entries, removed))
+	var loaded := BuildingOverrides.load_removed(TMP)
+	assert_eq(loaded.size(), 1)
+	assert_almost_eq(loaded[0].x, 5.5, 0.0001)
+	assert_almost_eq(loaded[0].y, -3.0, 0.0001)

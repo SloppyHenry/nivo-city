@@ -12,6 +12,7 @@ var _bands: Array[BuildingSnap.Band] = []
 var _rect_cache: Dictionary = {}
 var _net_mtime: int = 0
 var _bestand: Array = []
+var _bestand_polys: Array[PackedVector2Array] = []
 
 
 func _initialize() -> void:
@@ -54,6 +55,7 @@ func _handle_line(line: String) -> void:
 	if mt != _net_mtime:
 		_load_net()
 		_bestand = []
+		_bestand_polys = []
 		netz_neu = true
 	var raw: Variant = JSON.parse_string(line)
 	if not raw is Dictionary:
@@ -73,6 +75,7 @@ func _handle_line(line: String) -> void:
 			resp["katalog"] = BuildingCatalog.tabs()
 		"laden":
 			resp["eintraege"] = _laden()
+			resp["entfernt"] = _entfernt()
 		"einrasten":
 			resp.merge(_einrasten(req), true)
 		"auffuellen":
@@ -110,7 +113,7 @@ func _einrasten(req: Dictionary) -> Dictionary:
 	var z := float(req.get("z", 0.0))
 	var turn := float(req.get("turn", 0.0))
 	var frei := bool(req.get("frei", false))
-	var taken: Array[PackedVector2Array] = _parse_taken(req.get("taken", []))
+	var taken: Array[PackedVector2Array] = _belegt(req.get("taken", []))
 	var rect := _rect(key)
 	var p := Vector2(x, z)
 	var pos: Vector2
@@ -151,7 +154,7 @@ func _auffuellen(req: Dictionary) -> Array:
 	if keys_raw is Array:
 		for k: Variant in keys_raw:
 			keys.append(str(k))
-	var taken: Array[PackedVector2Array] = _parse_taken(req.get("taken", []))
+	var taken: Array[PackedVector2Array] = _belegt(req.get("taken", []))
 	var rects: Dictionary = {}
 	for key: String in keys:
 		rects[key] = _rect(key)
@@ -175,7 +178,27 @@ func _bestand_laden() -> Array:
 		for p: GlbPlacement in CityBuildings.plan_all(PLAN_PATH, false):
 			if p.footprint.size() >= 3:
 				_bestand.append(_poly(p.footprint))
+				_bestand_polys.append(p.footprint)
 	return _bestand
+
+
+## Belegt: vom Editor übergebene Grundrisse plus der Bestand des Generators.
+func _belegt(raw: Variant) -> Array[PackedVector2Array]:
+	_bestand_laden()
+	var out: Array[PackedVector2Array] = _parse_taken(raw)
+	var removed := BuildingOverrides.load_removed(BuildingOverrides.path_for(PLAN_PATH))
+	for poly: PackedVector2Array in _bestand_polys:
+		if not BuildingOverrides.is_removed(poly, removed):
+			out.append(poly)
+	return out
+
+
+## Entfernte Generator-Gebäude als [{x, z}] (Mittelpunkte).
+func _entfernt() -> Array:
+	var out: Array = []
+	for r: Vector2 in BuildingOverrides.load_removed(BuildingOverrides.path_for(PLAN_PATH)):
+		out.append({"x": _r(r.x), "z": _r(r.y)})
+	return out
 
 
 ## Grundriss und „frei“ für ein Modell an fester Lage/Drehung (Drehen, Tauschen).
@@ -183,7 +206,7 @@ func _grundriss(req: Dictionary) -> Dictionary:
 	var key := str(req.get("key", ""))
 	var pos := Vector2(float(req.get("x", 0.0)), float(req.get("z", 0.0)))
 	var rot := float(req.get("rot", 0.0))
-	var taken: Array[PackedVector2Array] = _parse_taken(req.get("taken", []))
+	var taken: Array[PackedVector2Array] = _belegt(req.get("taken", []))
 	var poly := BuildingSnap.footprint(pos, rot, _rect(key))
 	return {"poly": _poly(poly), "free": BuildingSnap.is_free(poly, _bands, taken)}
 
@@ -207,8 +230,15 @@ func _speichern(req: Dictionary) -> Dictionary:
 					}
 				)
 			)
+	var removed: Array[Dictionary] = []
+	var rem_raw: Variant = req.get("removed", [])
+	if rem_raw is Array:
+		for item: Variant in rem_raw:
+			if item is Dictionary:
+				var d: Dictionary = item as Dictionary
+				removed.append({"x": float(d.get("x", 0.0)), "z": float(d.get("z", 0.0))})
 	var path := BuildingOverrides.path_for(PLAN_PATH)
-	var ok := BuildingOverrides.save_entries(path, placements)
+	var ok := BuildingOverrides.save_entries(path, placements, removed)
 	return {"ok": ok, "anzahl": placements.size()}
 
 

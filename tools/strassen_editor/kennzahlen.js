@@ -41,7 +41,7 @@ const Kennzahlen = (() => {
     const geb = Gebaeude.eintraege();
     const pflanzen = Bepflanzung.anzahl();
     const mitte = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
-    const gen = Gebaeude.bestand().map(mitte);
+    const gen = Gebaeude.bestandAktiv().map(mitte);
     const ha = (S.netz.plan.areas || []).reduce((a, g) => a + Math.abs((g.rect[2] - g.rect[0]) * (g.rect[3] - g.rect[1])), 0) / 10000;
     const zeilen = [{ name: "Ganze Stadt", ha, km: strassenM(ls) / 1000, geb: geb.length, gen: gen.length, gruen: null, pflanzen }];
     const zaehler = {};

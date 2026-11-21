@@ -133,6 +133,7 @@ def behandle(handler, methode: str) -> bool:
             ergebnis = {
                 "katalog": katalog_antwort.get("katalog"),
                 "eintraege": eintraege_antwort.get("eintraege"),
+                "entfernt": eintraege_antwort.get("entfernt", []),
             }
             handler._antwort(200, json.dumps(ergebnis, ensure_ascii=False).encode("utf-8"), "application/json")
         except Exception as e:  # noqa: BLE001
