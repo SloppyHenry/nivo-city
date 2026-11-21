@@ -11,6 +11,7 @@ var _graph: StreetGraph
 var _bands: Array[BuildingSnap.Band] = []
 var _rect_cache: Dictionary = {}
 var _net_mtime: int = 0
+var _bestand: Array = []
 
 
 func _initialize() -> void:
@@ -52,6 +53,7 @@ func _handle_line(line: String) -> void:
 	var mt := int(FileAccess.get_modified_time(ProjectSettings.globalize_path(opath)))
 	if mt != _net_mtime:
 		_load_net()
+		_bestand = []
 		netz_neu = true
 	var raw: Variant = JSON.parse_string(line)
 	if not raw is Dictionary:
@@ -79,6 +81,8 @@ func _handle_line(line: String) -> void:
 			resp.merge(_speichern(req), true)
 		"grundriss":
 			resp.merge(_grundriss(req), true)
+		"bestand":
+			resp["bestand"] = _bestand_laden()
 		_:
 			resp["fehler"] = "unbekannter Befehl: " + cmd
 	print(JSON.stringify(resp))
@@ -163,6 +167,15 @@ func _auffuellen(req: Dictionary) -> Array:
 		copy["poly"] = _poly(poly)
 		out.append(copy)
 	return out
+
+
+## Grundrisse der vom Generator gebauten Stadtgebäude (ohne Handplatziertes), einmal berechnet.
+func _bestand_laden() -> Array:
+	if _bestand.is_empty():
+		for p: GlbPlacement in CityBuildings.plan_all(PLAN_PATH, false):
+			if p.footprint.size() >= 3:
+				_bestand.append(_poly(p.footprint))
+	return _bestand
 
 
 ## Grundriss und „frei“ für ein Modell an fester Lage/Drehung (Drehen, Tauschen).

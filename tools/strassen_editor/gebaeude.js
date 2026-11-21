@@ -51,7 +51,7 @@ const Gebaeude = (() => {
     if (z) z.textContent = `${eintraege.length} Gebäude · ${gewaehlt.length} gewählt`;
     const hilfe = el("geb-hilfe");
     if (hilfe) hilfe.innerHTML = modus === "platzieren"
-      ? "<kbd>Klick</kbd> setzen · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> drehen · <kbd>Shift</kbd> freies Raster · <kbd>Rechtsklick</kbd> löschen"
+      ? "Orange = schon bebaut (Generator) · <kbd>Klick</kbd> setzen · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> drehen · <kbd>Shift</kbd> freies Raster · <kbd>Rechtsklick</kbd> löschen"
       : modus === "aendern"
         ? "<kbd>Klick</kbd> wählt ein Gebäude · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> dreht es · „Ähnliches“ tauscht gegen gleich große"
         : "Rechteck ziehen: füllt die Fläche mit den gewählten Modellen. <kbd>Esc</kbd> bricht ab.";
@@ -210,6 +210,7 @@ const Gebaeude = (() => {
   function zeichneAlles() {
     const c = karte.ctx;
     c.save();
+    if (aktiv()) for (const poly of bestand) polygon(poly, FARBE.NEON_ORANGE, FARBE.NEON_ORANGE, 0.25);
     for (const e of eintraege) polygon(e.poly, FARBE.NEON_CYAN, FARBE.NEON_CYAN, 0.35);
     if (aktiv() && geist) {
       const ok = geist.free;
@@ -227,6 +228,7 @@ const Gebaeude = (() => {
     c.restore();
   }
 
+  let bestand = [];
   function init() {
     const stil = document.createElement("style"); stil.textContent = CSS; document.head.appendChild(stil);
     const orig = Werkzeuge.vorschau;
@@ -238,6 +240,7 @@ const Gebaeude = (() => {
     window.addEventListener("mouseup", hoch);
     window.addEventListener("keydown", taste, true);
     window.addEventListener("keyup", taste, true);
+    api("/bestand", {}).then((r) => { bestand = r.bestand || []; zeichnen(); }).catch(() => {});
     api("").then(baueUi).catch(() => { el("geb-inhalt").innerHTML = '<p class="leise">Gebäude-Katalog nicht erreichbar</p>'; });
   }
   window.addEventListener("load", init);
