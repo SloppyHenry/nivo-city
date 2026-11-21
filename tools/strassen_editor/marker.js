@@ -8,7 +8,7 @@ const Marker = (() => {
     props: { werkzeug: "props", datei: "props", taste: "p", titel: "Licht & Schilder", ebene: "props", arten: {
       schild: { text: "Neon-Schild", farbe: FARBE.NEON_PINK }, laterne: { text: "Laterne", farbe: FARBE.NEON_YELLOW },
       ampel: { text: "Ampel", farbe: FARBE.NEON_GREEN } },
-      hinweis: "Art rechts wählen · <kbd>Klick</kbd> setzt · <kbd>R</kbd> dreht · <kbd>Rechtsklick</kbd> löscht · Das Spiel liest das noch nicht" },
+      hinweis: "Art rechts wählen · <kbd>Klick</kbd> setzt, rastet am Gehweg ein (Ampel nur an Kreuzungen, <kbd>Alt</kbd> = frei) · <kbd>Rechtsklick</kbd> löscht · Das Spiel liest das noch nicht" },
     spots: { werkzeug: "spots", datei: "spots", taste: "o", titel: "Spielorte", ebene: "spots", arten: {
       start: { text: "Startpunkt", farbe: FARBE.NEON_CYAN }, parkplatz: { text: "Parkplatz", farbe: FARBE.NEON_VIOLET },
       haltestelle: { text: "Haltestelle", farbe: FARBE.NEON_ORANGE } },
@@ -30,8 +30,11 @@ const Marker = (() => {
 
     const zaehler = () => { if (ui) ui.querySelector(".zaehl").textContent = `${liste.length} gesetzt`; };
 
-    function setzen(p) {
-      const eintrag = { typ: art, x: Math.round(p[0] * 10) / 10, z: Math.round(p[1] * 10) / 10, rot };
+    function setzen(maus) {
+      const platz = Strassenrand.einrasten(maus, art);
+      if (!platz.ok) { meldung(platz.grund, true); return; }
+      const p = platz.p;
+      const eintrag = { typ: art, x: Math.round(p[0] * 10) / 10, z: Math.round(p[1] * 10) / 10, rot: platz.rot === null ? rot : Math.round(platz.rot) };
       if (art === "schild") eintrag.text = (ui.querySelector("#mk-text") || {}).value || "NEON";
       if (art === "start" || art === "haltestelle") eintrag.name = (ui.querySelector("#mk-name") || {}).value || "";
       aendere([...liste, eintrag], `${k.arten[art].text} gesetzt`);
@@ -59,7 +62,11 @@ const Marker = (() => {
 
     function vorschau() {
       for (const e of S.ebenen[k.ebene] ? liste : []) { symbol(e); if (e.text || e.name) karte.text([e.x, e.z + 10 / karte.skala], e.text || e.name, k.arten[e.typ].farbe); }
-      if (aktiv() && S.maus) symbol({ typ: art, x: S.maus[0], z: S.maus[1], rot }, 0.5);
+      if (aktiv() && S.maus) {
+        const platz = Strassenrand.einrasten(S.maus, art);
+        symbol({ typ: art, x: platz.p[0], z: platz.p[1], rot: platz.rot === null ? rot : platz.rot }, platz.ok ? 0.6 : 0.2);
+        if (!platz.ok) karte.kreis(platz.p, 0, FARBE.NEON_PINK, false, 10);
+      }
     }
 
     function baueUi() {
@@ -80,7 +87,8 @@ const Marker = (() => {
       try { liste = (await (await fetch(`/api/daten/${k.datei}`, { cache: "no-store" })).json())[k.datei] || []; } catch (_) { liste = []; }
       zaehler(); zeichnen();
     }
-    return { init, vorschau, setzen, loeschen, aktiv, drehen: () => { rot = (rot + 45) % 360; zeichnen(); }, liste: () => liste };
+    const entferne = (idx) => { if (idx.size) aendere(liste.filter((_, i) => !idx.has(i)), `${idx.size} ${k.titel} gelöscht`); };
+    return { init, vorschau, setzen, loeschen, entferne, aktiv, drehen: () => { rot = (rot + 45) % 360; zeichnen(); }, liste: () => liste };
   }
 
   function start() {

@@ -1,7 +1,7 @@
 // Gebäude entfernen (Gebäude-Panel, Modus „Entfernen“): eigene und vom Generator gesetzte (orange)
 // Gebäude per Klick oder Rechteck wählen, mit Entf oder Knopf entfernen, rückgängig machbar.
 // Entfernte Generator-Gebäude stehen als „removed“ (Mittelpunkt) in <plan>.buildings.json; sie zählen
-// danach beim Einrasten und Füllen als frei und erscheinen gestrichelt rosa. Das Spiel liest die Datei noch nicht.
+// danach beim Einrasten und Füllen als frei und erscheinen gestrichelt rosa. Das Spiel liest die Datei.
 "use strict";
 
 const GebEntfernen = (() => {
@@ -50,6 +50,13 @@ const GebEntfernen = (() => {
   }
 
   function entfernen() {
+    entferneListe(gew);
+    gew = [];
+    zeigen();
+  }
+
+  // Kandidaten (aus kandidaten()) entfernen; generierte werden als „removed“ gemerkt.
+  function entferneListe(gew) {
     if (!gew.length) return;
     const eigene = gew.filter((x) => x.art === "eigen").map((x) => x.i);
     const gen = gew.filter((x) => x.art === "gen");
@@ -60,9 +67,7 @@ const GebEntfernen = (() => {
       Gebaeude.setzeEntfernt(neu);
     }
     if (eigene.length) Gebaeude.entferneMehrere(eigene, `${eigene.length} eigene Gebäude entfernt`);
-    meldung(`${gew.length} Gebäude entfernt${gen.length ? " (generierte gelten im Spiel erst, wenn es die Editor-Daten liest)" : ""}`);
-    gew = [];
-    zeigen();
+    meldung(`${gew.length} Gebäude entfernt`);
   }
 
   function zeigen() {
@@ -120,5 +125,5 @@ const GebEntfernen = (() => {
     }, true);
   }
   window.addEventListener("load", init);
-  return { runter };
+  return { runter, kandidaten, entferneListe };
 })();

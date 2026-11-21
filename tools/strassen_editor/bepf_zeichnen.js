@@ -62,7 +62,14 @@
       farbe = FARBE.GRASS;
     }
     r *= o.scale || 1;
-    karte.kreis([o.x, o.z], r, farbe, true, 2);
+    if (cat === "strasse" || cat === "park" || cat === "plaetze") {
+      // Möbel und Deko: Quadrat in Orange/Violett, auch weit herausgezoomt sichtbar.
+      const h = Math.max(r, 3 / karte.skala);
+      karte.ctx.fillStyle = cat === "strasse" ? FARBE.NEON_ORANGE : FARBE.NEON_VIOLET;
+      karte.ctx.fillRect(o.x - h, o.z - h, 2 * h, 2 * h);
+      return;
+    }
+    karte.kreis([o.x, o.z], r, farbe, true, cat === "baeume" ? 3.5 : 2.5);
   };
   Bepf.drawGround = function drawGround(a) {
     if (!a || a.shape !== "polygon") return;
@@ -104,7 +111,9 @@
     allObjs.push(...Bepf.objects);
     if (Bepf.draftArea) allObjs.push(...Bepf.draftObjects);
     if (Bepf.brushPreview.length) allObjs.push(...Bepf.brushPreview);
+    ctx.globalAlpha = Math.max(base, 0.85);
     for (const o of allObjs) Bepf.drawObj(o);
+    ctx.globalAlpha = base;
     for (const a of Bepf.areas) {
       const pts = a.points;
       if (a.shape === "line") karte.linie(pts, FARBE.NEON_PINK, 1, 1);
@@ -141,7 +150,8 @@
       else if (cat === "buesche") r = 1.2;
       else if (cat === "blumen" || cat === "gras") r = 0.6;
       r *= Bepf.ghostScale;
-      karte.kreis(Bepf.maus, r, FARBE.NEON_CYAN, false, 2);
+      const platz = Strassenrand.einrasten(Bepf.maus, Bepf.keys[0]);
+      karte.kreis(platz.p, r, platz.ok ? FARBE.NEON_CYAN : FARBE.NEON_PINK, false, 4);
     }
     ctx.globalAlpha = 1;
     ctx.restore();

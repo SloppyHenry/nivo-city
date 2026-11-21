@@ -30,14 +30,17 @@ const Mehrfach = (() => {
     return true;
   }
 
-  function imRechteck(r) {
-    const weg = geloescht();
+  // Indizes der (nicht schon gelöschten) Kanten, die das Rechteck r berühren.
+  function kantenImRechteck(r) {
+    const weg = geloescht(), out = [];
     S.netz.graph.edges.forEach((e, i) => {
       if (weg.has(JSON.stringify(e.points))) return;
       const pts = kantenPunkte(e);
-      for (let k = 0; k + 1 < pts.length; k++) if (streckeImRechteck(pts[k], pts[k + 1], r)) { sel.add(i); return; }
+      for (let k = 0; k + 1 < pts.length; k++) if (streckeImRechteck(pts[k], pts[k + 1], r)) { out.push(i); return; }
     });
+    return out;
   }
+  const imRechteck = (r) => { for (const i of kantenImRechteck(r)) sel.add(i); };
 
   const umschalten = (i) => { if (sel.has(i)) sel.delete(i); else sel.add(i); };
 
@@ -150,5 +153,5 @@ const Mehrfach = (() => {
     window.addEventListener("keyup", (ev) => { if (ev.key === " ") leertaste = false; });
   }
   window.addEventListener("load", init);
-  return { kanten, leeren, anzahl: () => sel.size };
+  return { kanten, leeren, anzahl: () => sel.size, kantenImRechteck, geloescht };
 })();

@@ -88,6 +88,24 @@ eine Kette nirgends am Netz hängt (Kurven zeigen ihren Radius). Godot meldet na
 nicht angebunden, Ende knapp daneben, zu wenig Platz für Häuser, Kreuzungsfläche nicht baubar
 (`StreetNetCheck`, Tabelle in `docs/STRASSENREGELN.md`). Zwei Straßen als L werden ein Eckknoten
 (Knick), gezeichnete Kurven bleiben rund, Löschen hinterlässt keine automatisch erzeugten Verbindungsstücke.
+Eine Kurve, die tangential an einer Straße beginnt, bleibt eine Kante (Berührungen bis 12 m um den
+Anschlusspunkt zählen nicht als Kreuzung, `GraphGeometry.ANCHOR_ZONE`); ihr gerader Zulauf an der
+Kreuzung folgt bei dicht gezeichneten Linien der Sehne statt der ersten, oft schiefen Teilstrecke.
+
+**Karte bewegen**: W/A/S/D oder Pfeiltasten (Shift = schneller, `wasd.js`), Leertaste/rechte Maustaste
++ Ziehen, Rad zoomt.
+
+**Löschen (X)** (`loeschen.js`) gilt für alles Sichtbare: Straßen und Wege, eigene und generierte
+Gebäude, Pflanzen und Pflanzflächen, Licht & Schilder, Spielorte, Viertel. Klick löscht das Objekt
+unter der Maus, Ziehen wählt alles im Rechteck, Shift+Klick wählt einzeln, Entf löscht die Auswahl.
+Rückgängig je Objektart (Cmd+Z). Ausgeblendete Ebenen bleiben unberührt.
+
+**Straßenrand** (`strassenrand.js`): Straßenmöbel (Bank, Laterne, Mülleimer, Hydrant, Poller,
+Fahrradständer, Litfaßsäule, Telefonzelle, Haltestelle) und Licht & Schilder rasten auf dem Gehweg
+der nächsten Straße ein (Laterne am Bordstein, Bank zur Hauskante) und schauen zur Fahrbahn;
+Ampeln nur bis 18 m an Kreuzungen. Auf die Fahrbahn lässt sich nichts setzen, auch keine Pflanze;
+der Geist wird dann rosa. Alt = frei setzen (weiterhin nicht auf die Fahrbahn). Gesetzte Pflanzen
+sind auch weit herausgezoomt sichtbar (Bäume grün, Möbel orange, Deko violett).
 
 Ohne Server: `godot --headless --path . -s tools/dev/street_editor_export.gd` schreibt
 `data/netz.json`; im Editor „Öffnen…“ wählen. „Speichern“ lädt dann die Override-Datei herunter.

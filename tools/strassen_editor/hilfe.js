@@ -4,7 +4,7 @@
 const Hilfe = (() => {
   const HINWEIS = {
     auswahl: "<kbd>Klick</kbd> wählt aus · Kreuzung ziehen verschiebt sie (<kbd>Alt</kbd> = ohne Magnet) · <kbd>Entf</kbd> löscht",
-    loeschen: "<kbd>Klick</kbd> auf ein Straßenstück löscht es",
+    loeschen: "<kbd>Klick</kbd> löscht, was unter der Maus liegt · <kbd>Ziehen</kbd> wählt im Rechteck · <kbd>Entf</kbd> löscht die Auswahl",
     linie: "<kbd>Klick</kbd> = Start · weitere Klicks bauen weiter · <kbd>Doppelklick</kbd> = fertig · <kbd>Shift</kbd> = 45°",
     kurve: "<kbd>Klick</kbd> Start · <kbd>Klick</kbd> Richtung · <kbd>Klick</kbd> Ende · <kbd>Esc</kbd> beendet",
     kreisel: "Kommt bald",
@@ -29,7 +29,7 @@ const Hilfe = (() => {
       <tr><td><kbd>V</kbd></td><td>Auswählen &amp; Kreuzungen ziehen</td></tr>
       <tr><td><kbd>L</kbd></td><td>Gerade Straße zeichnen</td></tr>
       <tr><td><kbd>C</kbd></td><td>Kurve (Start, Richtung, Ende)</td></tr>
-      <tr><td><kbd>D</kbd></td><td>Straßenstück löschen</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Löschen: Straßen, Gebäude, Pflanzen, Schilder, Spielorte, Viertel</td></tr>
       <tr><td><kbd>G</kbd></td><td>Gebäude setzen (<kbd>R</kbd> dreht)</td></tr>
       <tr><td><kbd>B</kbd></td><td>Bepflanzung</td></tr>
       <tr><td><kbd>N</kbd></td><td>Raster: Rechteck aufziehen, Straßenraster</td></tr>
@@ -43,6 +43,7 @@ const Hilfe = (() => {
       <tr><td><kbd>Shift</kbd>+Klick/Ziehen</td><td>Auswählen: mehrere Straßenstücke</td></tr>
       <tr><td><kbd>Cmd</kbd>+<kbd>Z</kbd></td><td>Rückgängig · mit <kbd>Shift</kbd> wiederholen</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Zeichnen abbrechen</td></tr>
+      <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Karte schieben (auch Pfeiltasten, <kbd>Shift</kbd> = schneller)</td></tr>
       <tr><td><kbd>Rad</kbd></td><td>Zoomen</td></tr>
       <tr><td><kbd>Leertaste</kbd>+Ziehen</td><td>Karte schieben (auch rechte Maustaste)</td></tr>
       <tr><td><kbd>Shift</kbd></td><td>45°-Raster beim Zeichnen</td></tr>

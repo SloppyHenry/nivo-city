@@ -8,9 +8,12 @@
       return;
     }
     if (!Bepf.maus) return;
+    const key = Bepf.keys.length > 1 ? Bepf.keys[Math.floor(Math.random() * Bepf.keys.length)] : Bepf.keys[0];
+    const platz = Strassenrand.einrasten(Bepf.maus, key);
+    if (!platz.ok) { meldung(platz.grund, true); return; }
     let frei = true;
     try {
-      const r = await fetch("/api/bepflanzung/frei", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: [[Bepf.maus[0], Bepf.maus[1]]] }) });
+      const r = await fetch("/api/bepflanzung/frei", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: [platz.p] }) });
       const j = await r.json();
       frei = !!(j.frei && j.frei[0]);
     } catch (e) {
@@ -19,8 +22,8 @@
       meldung("Hier nicht: ragt auf die Straße oder in ein Gebäude", true);
       return;
     }
-    const key = Bepf.keys.length > 1 ? Bepf.keys[Math.floor(Math.random() * Bepf.keys.length)] : Bepf.keys[0];
-    const obj = { key, x: r2(Bepf.maus)[0], z: r2(Bepf.maus)[1], rot: Math.random() * 360, scale: 1 + (Math.random() * 0.3 - 0.15) };
+    const rot = platz.rot === null ? Math.random() * 360 : Math.round(platz.rot);
+    const obj = { key, x: r2(platz.p)[0], z: r2(platz.p)[1], rot, scale: 1 + (Math.random() * 0.3 - 0.15) };
     Bepf.pushUndo("Pflanze gesetzt");
     Bepf.objects.push(obj);
     Bepf.ghostRot = Math.random() * 360;
@@ -36,6 +39,7 @@
     const ang = Math.random() * Math.PI * 2;
     const rad = Math.random() * 2;
     const at = [Bepf.maus[0] + Math.cos(ang) * rad, Bepf.maus[1] + Math.sin(ang) * rad];
+    if (Strassenrand.aufFahrbahn(at)) return;
     let frei = true;
     try {
       const r = await fetch("/api/bepflanzung/frei", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: [at] }) });
