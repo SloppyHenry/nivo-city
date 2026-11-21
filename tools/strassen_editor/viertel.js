@@ -4,18 +4,14 @@
 "use strict";
 
 const Viertel = (() => {
+  // kat: Kategorien aus dem Gebäude-Katalog; der Füller wählt gewichtet zufällig aus allen passenden Modellen.
   const ARTEN = {
-    wohnen: { text: "Wohnen", farbe: FARBE.NEON_CYAN, preset: "park", dichte: 0.3,
-      geb: ["haeuser/stadthaus_wohnen", "altstadt/haus_mansard", "altstadt/haus_schmal", "altstadt/haus_erker",
-        "hochhaeuser/mt_wohn", "hochhaeuser/mt_loft", "hochhaeuser/wohnturm", "stadtbauten/supermarkt"] },
-    gewerbe: { text: "Gewerbe", farbe: FARBE.NEON_YELLOW, preset: "wiese", dichte: 0.15,
-      geb: ["haeuser/stadthaus_laden", "altstadt/haus_baecker", "altstadt/haus_bar", "altstadt/haus_buch",
-        "stadtbauten/buero_mittel", "stadtbauten/kaufhaus", "stadtbauten/diner", "bahnhofsviertel/imbiss_zeile"] },
-    industrie: { text: "Industrie", farbe: FARBE.NEON_ORANGE, preset: "wiese", dichte: 0.08,
-      geb: ["stadtbauten/halle_werkstatt", "stadtbauten/halle_kuehl", "stadtbauten/lagerhalle", "werkviertel/fabrik_shed",
-        "hinterhoefe/werkhof", "industrie/containerstapel", "industrie/lkw_umschlag", "industrie/giesserei"] },
-    park: { text: "Park", farbe: FARBE.NEON_GREEN, preset: "park", dichte: 1, geb: [] },
+    wohnen: { text: "Wohnen", farbe: FARBE.NEON_CYAN, preset: "park", dichte: 0.3, kat: ["Wohnen"] },
+    gewerbe: { text: "Gewerbe", farbe: FARBE.NEON_YELLOW, preset: "wiese", dichte: 0.15, kat: ["Gewerbe", "Hochhaus"] },
+    industrie: { text: "Industrie", farbe: FARBE.NEON_ORANGE, preset: "wiese", dichte: 0.08, kat: ["Industrie"] },
+    park: { text: "Park", farbe: FARBE.NEON_GREEN, preset: "park", dichte: 1, kat: [] },
   };
+  let letzte = null; // letzte Auffüllung: { id, eintraege } für „Neu würfeln“
   let liste = [], gewaehlt = null, art = "wohnen", rechteck = null, leertaste = false, ui = null;
   let rueck = [], vor = [];
   const aktiv = () => S.werkzeug === "viertel";
@@ -41,18 +37,41 @@ const Viertel = (() => {
     wiederholen() { if (vor.length) tausche(vor, rueck); },
   });
 
+  const modelle = (spec) => Gebaeude.schluessel().filter((k) => spec.kat.includes(Gebaeude.kategorie(k)));
+
+  // Gebäude des Viertels per Godot-Füller; mit [alt] ersetzt es eine frühere Auffüllung (Neu würfeln).
+  async function fuelleGebaeude(v, spec, alt) {
+    const keys = modelle(spec);
+    if (!keys.length) return 0;
+    const taken = alt ? Gebaeude.polysOhne(alt) : Gebaeude.polys();
+    const seed = Math.floor(Math.random() * 1e9);
+    const r = await (await post("/api/gebaeude/auffuellen", { area: ecken(v.rect), keys, taken, seed })).json();
+    const neu = r.eintraege || [];
+    const text = `${neu.length} Gebäude im Viertel „${spec.text}“`;
+    if (alt) Gebaeude.tauscheEintraege(alt, neu, text + " neu gewürfelt");
+    else if (neu.length) Gebaeude.ergaenze(neu, text);
+    letzte = neu.length ? { id: v.id, eintraege: Gebaeude.eintraege().slice(-neu.length) } : null;
+    panel();
+    return neu.length;
+  }
+
+  async function wuerfeln() {
+    const v = liste.find((x) => x.id === gewaehlt);
+    if (!v || !letzte || letzte.id !== v.id) { meldung("Erst „Viertel füllen“, dann kannst du neu würfeln.", true); return; }
+    const alt = letzte.eintraege.filter((e) => Gebaeude.eintraege().includes(e));
+    meldung("Würfle neu …");
+    try { const n = await fuelleGebaeude(v, ARTEN[v.typ], alt); meldung(`Neu gewürfelt: ${n} Gebäude`); }
+    catch (_) { meldung("Neu würfeln ging nicht. Läuft Godot?", true); }
+    zeichnen();
+  }
+
   async function fuellen(v) {
     const spec = ARTEN[v.typ];
     const teile = [];
-    const keys = spec.geb.filter((k) => Gebaeude.schluessel().includes(k));
-    if (ui.querySelector("#vi-geb").checked && keys.length) {
+    if (ui.querySelector("#vi-geb").checked && modelle(spec).length) {
       meldung("Fülle Viertel mit Gebäuden …");
-      try {
-        const r = await (await post("/api/gebaeude/auffuellen", { area: ecken(v.rect), keys, taken: Gebaeude.polys() })).json();
-        const neu = r.eintraege || [];
-        if (neu.length) Gebaeude.ergaenze(neu, `${neu.length} Gebäude im Viertel „${spec.text}“`);
-        teile.push(`${neu.length} Gebäude`);
-      } catch (_) { meldung("Gebäude füllen ging nicht. Läuft Godot? Nochmal versuchen.", true); return; }
+      try { teile.push(`${await fuelleGebaeude(v, spec, null)} Gebäude`); }
+      catch (_) { meldung("Gebäude füllen ging nicht. Läuft Godot? Nochmal versuchen.", true); return; }
     }
     if (ui.querySelector("#vi-gruen").checked && Bepf.katalog) {
       const a = Bepf.defaultArea(spec.preset);
@@ -76,6 +95,7 @@ const Viertel = (() => {
       ? `${ARTEN[v.typ].text}: ${Math.round(flaeche(v) / 100) / 100} ha gewählt` : `${liste.length} Viertel · zieh ein Rechteck auf`;
     ui.querySelector("#vi-fuellen").disabled = !v;
     ui.querySelector("#vi-weg").disabled = !v;
+    ui.querySelector("#vi-wuerfeln").disabled = !(v && letzte && letzte.id === v.id);
   }
 
   function loeschen() {
@@ -132,9 +152,9 @@ const Viertel = (() => {
       <p class="hilfe" id="vi-info"></p>
       <div class="zeile"><label><input type="checkbox" id="vi-geb" checked> Gebäude</label>
         <label><input type="checkbox" id="vi-gruen" checked> Bepflanzung</label></div>
-      <div class="zeile"><button id="vi-fuellen" class="primaer">Viertel füllen</button><button id="vi-weg">Löschen</button></div>
+      <div class="zeile" style="flex-wrap:wrap"><button id="vi-fuellen" class="primaer">Viertel füllen</button><button id="vi-wuerfeln" title="Ersetzt die letzte Gebäude-Auffüllung durch eine neue Zufallsvariante">Neu würfeln</button><button id="vi-weg">Löschen</button></div>
       <p class="hilfe">Wähle eine Art, zieh ein Rechteck. Klick in ein Viertel wählt es, <kbd>Entf</kbd> löscht.
-        „Füllen“ setzt passende Gebäude und Pflanzen (nur auf freie Flächen, neben den Straßen).</p>`;
+        „Füllen“ wählt zufällig aus allen passenden Modellen: höhere an wichtigen Straßen, Eckhäuser an Kreuzungen, Blockinneres mit. Bestand und Straßen bleiben frei.</p>`;
     ui.querySelectorAll("[data-art]").forEach((b) => b.addEventListener("click", () => {
       art = b.dataset.art;
       const v = liste.find((x) => x.id === gewaehlt);
@@ -143,6 +163,7 @@ const Viertel = (() => {
     }));
     ui.querySelector("#vi-fuellen").onclick = () => { const v = liste.find((x) => x.id === gewaehlt); if (v) fuellen(v); };
     ui.querySelector("#vi-weg").onclick = loeschen;
+    ui.querySelector("#vi-wuerfeln").onclick = wuerfeln;
     panel();
   }
 
@@ -169,5 +190,6 @@ const Viertel = (() => {
     panel(); zeichnen();
   }
   window.addEventListener("load", init);
-  return { liste: () => liste, ARTEN, flaeche };
+  const entferne = (ids) => { if (ids.size) { aendere(liste.filter((x) => !ids.has(x.id)), `${ids.size} Viertel gelöscht`); gewaehlt = null; panel(); } };
+  return { liste: () => liste, ARTEN, flaeche, entferne };
 })();

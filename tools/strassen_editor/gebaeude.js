@@ -2,7 +2,7 @@
 // Einrast- und Geometrielogik liegt in Godot (gebaeude_api.py); hier nur Bedienung und Anzeige.
 "use strict";
 const Gebaeude = (() => {
-  let katalog = {}, eintraege = [], tab = null, gewaehlt = [];
+  let katalog = {}, kategorien = {}, eintraege = [], gewaehlt = [];
   let modus = "platzieren", turn = 0, geist = null, anfrage = false, wartend = null;
   let entfernt = [], rechteck = null, leertaste = false, shift = false, rueck = [], vor = [], blinkBis = 0;
   const el = (id) => document.getElementById(id);
@@ -13,37 +13,13 @@ const Gebaeude = (() => {
   const bildUrl = (k) => "/api/gebaeude/bild/" + k.replace("/", "__") + ".png";
 
   const CSS = `
-  #geb-inhalt .reiter { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
-  #geb-inhalt .reiter button { padding:3px 8px; font-size:11px; }
-  #geb-inhalt .reiter button.aktiv, #geb-inhalt .modus button.aktiv { color:var(--cyan); border-color:var(--cyan); background:rgba(34,231,255,.1); }
   #geb-inhalt .modus { display:flex; gap:6px; margin-bottom:8px; }
   #geb-inhalt .modus button { flex:1; }
-  #geb-inhalt .kacheln { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-height:300px; overflow-y:auto; }
-  #geb-inhalt .kachel { background:rgba(7,4,15,.6); border:1px solid var(--curb); border-radius:8px; padding:4px;
-    cursor:pointer; text-align:center; transition:all .12s; }
-  #geb-inhalt .kachel:hover { border-color:var(--violet); }
-  #geb-inhalt .kachel.gew { border-color:var(--cyan); box-shadow:0 0 10px rgba(34,231,255,.45); background:rgba(34,231,255,.1); }
-  #geb-inhalt .kachel img { width:100%; aspect-ratio:1; object-fit:contain; image-rendering:pixelated; display:block; }
-  #geb-inhalt .kachel span { display:block; font-size:9.5px; line-height:1.2; word-break:break-all; color:var(--hell); }
   #geb-inhalt .fuss { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }`;
 
-  function zeichneKacheln() {
-    const wo = el("geb-kacheln");
-    if (!wo) return;
-    wo.innerHTML = "";
-    for (const k of katalog[tab] || []) {
-      const d = document.createElement("div");
-      d.className = "kachel" + (gewaehlt.includes(k) ? " gew" : "");
-      d.title = k;
-      d.innerHTML = `<img loading="lazy" src="${bildUrl(k)}" alt=""><span>${k.split("/")[1]}</span>`;
-      d.addEventListener("click", (ev) => {
-        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) {
-          gewaehlt = gewaehlt.includes(k) ? gewaehlt.filter((x) => x !== k) : [...gewaehlt, k];
-        } else gewaehlt = [k];
-        geist = null; zeichneKacheln(); zaehler(); zeichnen();
-      });
-      wo.appendChild(d);
-    }
+  function waehle(k, mehrfach) {
+    gewaehlt = mehrfach ? (gewaehlt.includes(k) ? gewaehlt.filter((x) => x !== k) : [...gewaehlt, k]) : [k];
+    geist = null; GebKatalog.zeichne(); zaehler(); zeichnen();
   }
 
   function zaehler() {
@@ -63,30 +39,20 @@ const Gebaeude = (() => {
 
   function baueUi(daten) {
     katalog = daten.katalog || {};
+    kategorien = daten.kategorien || {};
     eintraege = daten.eintraege || [];
     entfernt = daten.entfernt || [];
-    tab = Object.keys(katalog)[0] || null;
     const wo = el("geb-inhalt");
     wo.innerHTML = `<div class="modus"><button data-modus="platzieren">Platzieren</button><button data-modus="auffuellen">Auffüllen</button><button data-modus="aendern">Ändern</button><button data-modus="entfernen">Entfernen</button></div>
-      <div class="reiter" id="geb-reiter"></div><div class="kacheln" id="geb-kacheln"></div>
+      <div id="geb-katalog"></div>
       <p class="hilfe" id="geb-hilfe" style="margin-top:8px"></p>
       <div class="fuss"><small id="geb-zaehler"></small><button id="geb-rueck">Rückgängig</button></div>`;
     wo.querySelectorAll(".modus button").forEach((b) => b.addEventListener("click", () => {
       modus = b.dataset.modus; geist = null; rechteck = null; zaehler(); zeichnen();
     }));
-    const reiter = el("geb-reiter");
-    for (const t of Object.keys(katalog)) {
-      const b = document.createElement("button");
-      b.textContent = Begriffe.ordner(t);
-      b.title = t;
-      b.addEventListener("click", () => {
-        tab = t; reiter.querySelectorAll("button").forEach((x) => x.classList.toggle("aktiv", x === b)); zeichneKacheln();
-      });
-      b.classList.toggle("aktiv", t === tab);
-      reiter.appendChild(b);
-    }
+    GebKatalog.baue(daten, { gewaehlt: () => gewaehlt, waehle });
     el("geb-rueck").addEventListener("click", () => rueckgaengig());
-    zeichneKacheln(); zaehler(); zeichnen();
+    zaehler(); zeichnen();
   }
 
   const strip = (e) => ({ key: e.key, x: e.x, z: e.z, rot: e.rot });
@@ -261,6 +227,9 @@ const Gebaeude = (() => {
     schluessel: () => Object.values(katalog).flat(),
     polys: () => eintraege.map((e) => e.poly),
     ergaenze: (neu, text) => aendere([...eintraege, ...neu], text),
+    polysOhne: (alt) => eintraege.filter((e) => !alt.includes(e)).map((e) => e.poly),
+    tauscheEintraege: (alt, neu, text) => aendere([...eintraege.filter((e) => !alt.includes(e)), ...neu], text),
+    kategorie: (k) => (kategorien[k] || "Sonstiges"),
     eintraege: () => eintraege,
     bestand: () => bestand, bestandAktiv, mitte,
     entfernt: () => entfernt,
