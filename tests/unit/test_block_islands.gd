@@ -5,7 +5,7 @@ const PLAN := "res://resources/city/street_plan.json"
 
 
 func _islands() -> Array[BlockFinder.Block]:
-	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)
 	var graph := StreetGraph.build(plan)
 	var out: Array[BlockFinder.Block] = []
 	for b: BlockFinder.Block in BlockFinder.find(graph, plan, GroundHeight.new()):

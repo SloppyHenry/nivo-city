@@ -66,9 +66,11 @@ static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
 
 
 ## Rein planen (für Tests und Berichte): Inseln, dann normale Blöcke.
-static func plan_all(plan_path: String, with_manual: bool = true) -> Array[GlbPlacement]:
+static func plan_all(
+	plan_path: String, with_manual: bool = true, with_overrides: bool = true
+) -> Array[GlbPlacement]:
 	var ground := GroundHeight.new()
-	var plan := StreetPlanData.load_file(plan_path, ground)
+	var plan := StreetPlanData.load_file(plan_path, ground, with_overrides)
 	var graph := StreetGraph.build(plan)
 	var blocks := BlockFinder.find(graph, plan, ground)
 	var avoid: Array[PackedVector2Array] = []

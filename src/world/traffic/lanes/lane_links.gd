@@ -60,6 +60,11 @@ static func _junction(net: LaneNet, i: int, outs: PackedInt32Array) -> void:
 	for o: int in others:
 		if _lane_ok(net, i, o):
 			link(net, i, o, _bezier(net, i, o))
+	# Ohne erlaubten Abbiegeweg (z. B. Knick mit nur einem weiteren Arm): gleiche Spur weiter.
+	if lane.next.is_empty():
+		for o: int in others:
+			if net.pieces[o].lane == mini(lane.lane, net.pieces[o].lanes - 1):
+				link(net, i, o, _bezier(net, i, o))
 
 
 ## Darf Spur [i] auf Spur [o] wechseln (Spurwahl nach Abbiegerichtung)?

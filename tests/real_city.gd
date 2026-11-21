@@ -1,14 +1,16 @@
 class_name TestRealCity
 extends RefCounted
 ## Gemeinsamer Zwischenspeicher für Tests mit der echten Stadt: `plan_all`
-## dauert lange und läuft so nur einmal je Testlauf.
+## dauert lange und läuft so nur einmal je Testlauf. Geprüft wird der
+## generierte Plan ohne Editor-Änderungen (`street_plan.overrides.json`),
+## damit handgebaute Zwischenstände die Tests nicht rot färben.
 
 static var _placements: Array[GlbPlacement] = []
 
 
 static func placements() -> Array[GlbPlacement]:
 	if _placements.is_empty():
-		_placements = CityBuildings.plan_all(CityBuildings.PLAN)
+		_placements = CityBuildings.plan_all(CityBuildings.PLAN, false, false)
 	return _placements
 
 
@@ -19,7 +21,7 @@ static var _graph: StreetGraph = null
 ## Plan der Stadt 1 (flach), einmal je Testlauf geladen.
 static func plan() -> StreetPlanData:
 	if _plan == null:
-		_plan = StreetPlanData.load_file(StreetBuilder.PLAN, GroundHeight.new())
+		_plan = StreetPlanData.load_file(StreetBuilder.PLAN, GroundHeight.new(), false)
 	return _plan
 
 

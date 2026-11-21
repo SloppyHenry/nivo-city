@@ -12,7 +12,7 @@ static var _blocks: Array[BlockFinder.Block] = []
 func _real() -> Array[GlbPlacement]:
 	if _placements.is_empty():
 		_placements = TestRealCity.placements()
-		var plan := StreetPlanData.load_file(CityBuildings.PLAN, GroundHeight.new())
+		var plan := StreetPlanData.load_file(CityBuildings.PLAN, GroundHeight.new(), false)
 		_blocks = BlockFinder.find(StreetGraph.build(plan), plan, GroundHeight.new())
 	return _placements
 
