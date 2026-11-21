@@ -24,10 +24,9 @@ var kit: Array[GlbPlacement] = []
 ## Nach [method build]: Zahl der getauschten Bildschirm-/Laufschriftflächen.
 var screen_surfaces: int = 0
 
-
-## Das Spiel liest Gebäude-/Bepflanzungs-Daten der Editoren noch nicht ein
-## (erst nach Abnahme des World-Editors einschalten). Die Editoren selbst nutzen sie.
-const GAME_USES_EDITOR_DATA: bool = false
+## Das Spiel liest die Gebäude-/Bepflanzungs-Daten der Editoren
+## (`street_plan.buildings.json`, `street_plan.greenery.json`) mit ein.
+const GAME_USES_EDITOR_DATA: bool = true
 
 
 func _ready() -> void:
