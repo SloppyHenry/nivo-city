@@ -112,3 +112,13 @@ Datei: `resources/city/street_plan.greenery.json` (`GreeneryData`), Stadtbau lie
 Gebäudegrundrisse) rechnet Godot: `serve.py` startet beim ersten Aufruf einmal
 `tools/dev/greenery_server.gd` (headless, stdin/stdout, ~40 s Start wegen Gebäudeplanung) unter
 `/api/bepflanzung*`; Vorschaubilder unter `/api/vorschaubild/<gruppe>__<modell>.png`.
+
+## Ausbau (Raster bis Spielorte)
+
+- **Werkzeuge:** Raster (N), Viertel (Q), Licht & Schilder (P), Spielorte (O). Gerade/Kurve: Zahl + Enter = genaue Länge/Radius.
+- **Auswählen:** Shift+Klick/Ziehen = Mehrfachauswahl (löschen, verschieben, Typ ändern); bei einem Straßenstück „Parallel versetzen“.
+- **Gebäude:** Modus „Ändern“ (Klick, R oder Alt+Rad dreht, „Ähnliches“ tauscht gleich große).
+- **Ansicht:** 3D-Klötzchen (3, three.js lokal in `vendor/`), Verkehr (Sackgassen, Inseln, Auslastung), Vorher/Nachher (generierter Plan, `/api/netz/original`), Panel „Kennzahlen“.
+- **Versionen:** Uhr-Knopf, Ablage `data/versionen/` (nicht im Git); vor dem Zurückspringen wird der Stand gesichert.
+- **Neue Dateien neben dem Plan** (das Spiel liest sie noch nicht): `street_plan.districts.json`, `.props.json`, `.spots.json`.
+- **Beheben:** Knopf in der Problemliste bei engen Kurven und Stummeln.
