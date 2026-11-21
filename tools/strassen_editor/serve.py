@@ -8,6 +8,7 @@ GET  /api/netz       data/netz.json (fehlt sie, wird zuerst exportiert)
 POST /api/overrides  schreibt resources/city/street_plan.overrides.json
 POST /api/pruefen    Godot-Export + Regelprüfung, Antwort: neue netz.json
 /api/gebaeude*  Gebäude-Editor (gebaeude_api.py)
+/api/netz/original  generierter Plan ohne Overrides (original_api.py)
 /api/versionen*  Versionen aller Editor-Dateien (versionen_api.py)
 /api/daten/<viertel|props|spots>  kleine JSON-Dateien neben dem Plan (daten_api.py)
 GET  /api/bepflanzung                 Bepflanzungs-Datei + Katalog
@@ -25,6 +26,7 @@ import http.server
 import json
 import daten_api
 import gebaeude_api
+import original_api
 import versionen_api
 import os
 import re
@@ -172,7 +174,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._antwort(code, text.encode("utf-8"), "text/plain; charset=utf-8")
 
     def do_GET(self) -> None:
-        if gebaeude_api.behandle(self, "GET") or daten_api.behandle(self, "GET") or versionen_api.behandle(self, "GET"): return
+        if gebaeude_api.behandle(self, "GET") or original_api.behandle(self, "GET") or daten_api.behandle(self, "GET") or versionen_api.behandle(self, "GET"): return
         welt = {"/api/welt": "world_map.json", "/api/hoehe": "heightmap.f32"}.get(self.path.split("?")[0])
         if welt:
             datei = PROJEKT / "resources" / "world" / welt

@@ -3,7 +3,8 @@ extends SceneTree
 ## wendet `street_plan.overrides.json` an, baut Graph und Meshes, prüft alle
 ## Regeln und schreibt `tools/strassen_editor/data/netz.json`.
 ## Aufruf: godot --headless --path . -s tools/dev/street_editor_export.gd
-## Optional: `-- out:<Pfad>` für eine andere Zieldatei.
+## Optional: `-- out:<Pfad>` für eine andere Zieldatei, `-- ohne` = ohne Overrides
+## (der generierte Plan, für die Vorher-Ansicht des Editors).
 
 const PLAN := "res://resources/city/street_plan.json"
 const OUT := "res://tools/strassen_editor/data/netz.json"
@@ -39,6 +40,8 @@ func _initialize() -> void:
 
 
 func _read_overrides() -> Dictionary:
+	if "ohne" in OS.get_cmdline_user_args():
+		return {"version": 1, "ops": []}
 	var path := StreetOverrides.path_for(PLAN)
 	if not FileAccess.file_exists(path):
 		return {"version": 1, "ops": []}
