@@ -36,7 +36,7 @@ func test_graphics_defaults() -> void:
 func test_audio_defaults() -> void:
 	var data := SettingsData.new()
 	assert_almost_eq(data.audio.master, 0.8)
-	assert_almost_eq(data.audio.music, 0.7)
+	assert_almost_eq(data.audio.music, 0.0)
 	assert_almost_eq(data.audio.sfx, 0.8)
 	assert_almost_eq(data.audio.ambience, 0.6)
 	assert_eq(data.audio.mute_unfocused, true)

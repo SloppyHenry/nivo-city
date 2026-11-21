@@ -5,7 +5,7 @@ extends RefCounted
 const SECTION: String = "audio"
 
 const DEFAULT_MASTER: float = 0.8
-const DEFAULT_MUSIC: float = 0.7
+const DEFAULT_MUSIC: float = 0.0
 const DEFAULT_SFX: float = 0.8
 const DEFAULT_AMBIENCE: float = 0.6
 const DEFAULT_MUTE_UNFOCUSED: bool = true

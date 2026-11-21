@@ -54,7 +54,7 @@ Presets setzen **nur** diese Spalten. Glow, Nebel, Helligkeit, Sichtfeld und Sca
 | Schlüssel | UI-Text | Bus | Standard |
 |---|---|---|---|
 | `master` | Gesamtlautstärke | `Master` | 0.8 |
-| `music` | Musik | `Music` | 0.7 |
+| `music` | Musik | `Music` | 0.0 |
 | `sfx` | Effekte | `SFX` | 0.8 |
 | `ambience` | Stadtgeräusche | `Ambience` | 0.6 |
 | `mute_unfocused` | Stumm im Hintergrund | – (bool) | `true` |
