@@ -4,6 +4,13 @@ extends RefCounted
 ## Kreuzungen und Rundung aller Knickpunkte mit dem Klassen-Mindestradius
 ## ([StreetRules.min_curve_radius]) als quadratische Bézier-Bögen.
 
+## Länge (m), über die die Zulaufrichtung gemessen wird (ein gezeichneter
+## Strich pendelt auf der ersten Teilstrecke oft um Zentimeter).
+const AIM_LEN := 4.0
+## Weicht die Sehne bis zum Zulaufende höchstens so weit (Grad) von dieser
+## Richtung ab, folgt der Zulauf der Sehne und bleibt auf einer flachen Kurve.
+const CHORD_MAX_DEG := 12.0
+
 
 ## Ersetzt die ersten/letzten [lead_a]/[lead_b] m der Polylinie durch einen
 ## geraden Zulauf entlang der Endtangente und blendet ihn über
@@ -38,8 +45,9 @@ static func straighten(pts: Array[Vector3], lead_a: float, lead_b: float) -> Arr
 static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
 	if lead <= 0.0:
 		return {"points": [pts[0]] as Array[Vector3], "end_arc": 0.0}
-	var d := _dir(pts[0], pts[1])
-	var p0 := _along(pts, lead)
+	var d := _lead_dir(pts, lead)
+	var y: float = StreetMesher.point_at(pts, lead)[0].y
+	var p0 := Vector3(pts[0].x + d.x * lead, y, pts[0].z + d.y * lead)
 	var out: Array[Vector3] = [pts[0], p0]
 	if blend < 4.0:
 		return {"points": out, "end_arc": lead}
@@ -61,11 +69,17 @@ static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
 	return {"points": out, "end_arc": lead + blend}
 
 
-## Punkt im Abstand [d] vom Anfang auf der Endtangente, y aus der Polylinie.
-static func _along(pts: Array[Vector3], d: float) -> Vector3:
-	var dir := _dir(pts[0], pts[1])
-	var y: float = StreetMesher.point_at(pts, d)[0].y
-	return Vector3(pts[0].x + dir.x * d, y, pts[0].z + dir.y * d)
+## Richtung des geraden Zulaufs. Lange erste Teilstrecke (generierte Straße):
+## ihre Richtung. Dicht gezeichnete Linie: Sehne bis [lead], wenn sie nah an
+## der Richtung über die ersten AIM_LEN m liegt, sonst diese Richtung.
+static func _lead_dir(pts: Array[Vector3], lead: float) -> Vector2:
+	if _flat(pts[0], pts[1]) >= AIM_LEN:
+		return _dir(pts[0], pts[1])
+	var aim := _dir(pts[0], StreetMesher.point_at(pts, minf(lead, AIM_LEN))[0])
+	var chord := _dir(pts[0], StreetMesher.point_at(pts, lead)[0])
+	if absf(rad_to_deg(aim.angle_to(chord))) <= CHORD_MAX_DEG:
+		return chord
+	return aim
 
 
 ## Rundet alle Knickpunkte. Je Knick verbraucht der Bogen höchstens

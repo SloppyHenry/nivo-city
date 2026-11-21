@@ -102,3 +102,25 @@ func test_parallel_roads_too_close_flagged() -> void:
 func test_clean_grid_has_no_findings() -> void:
 	var report := StreetChecker.check(_plan(_grid()))
 	assert_eq(report.total(), 0, report.text(5))
+
+
+## Kurve, die tangential an einer Straße beginnt und leicht um sie pendelt
+## (Zeichenstrich): eine Kante, keine Doppelkanten, bleibt auf dem Bogen.
+func test_tangent_curve_stays_one_edge() -> void:
+	var arc: Array[Vector2] = []
+	for k: int in 31:
+		var w := PI - PI * 0.5 * float(k) / 30.0
+		var wobble := 0.08 * sin(float(k) * 2.0)
+		arc.append(Vector2(120, 0) + Vector2(cos(w), sin(w)) * (60.0 + wobble))
+	var roads := _grid()
+	roads.append([StreetGraph.Class.GRID, arc])
+	var graph := StreetGraph.build(_plan(roads))
+	var pairs := {}
+	var curve := 0
+	for e: StreetGraph.Edge in graph.edges:
+		var key := Vector2i(mini(e.a, e.b), maxi(e.a, e.b))
+		assert_false(pairs.has(key), "Doppelkante %s" % key)
+		pairs[key] = true
+		if e.points.size() >= 10:
+			curve += 1
+	assert_eq(curve, 1, "Kurve als eine Kante")

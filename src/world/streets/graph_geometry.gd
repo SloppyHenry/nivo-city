@@ -8,6 +8,10 @@ const TOUCH_TOL: float = 0.5
 ## Ebenen (E3 S2.9): Polylinien, die sich in xz schneiden, aber an der Stelle
 ## mehr als diesen Höhenunterschied (m) haben, kreuzen sich nicht (Brücke).
 const LEVEL_GAP: float = 2.5
+## Um den Anschlusspunkt zweier Straßen (Ende der einen auf der anderen) gelten
+## Berührungen nicht als Kreuzung: eine tangential abgehende Kurve streift die
+## Straße dort nur (m).
+const ANCHOR_ZONE: float = 12.0
 ## Mindestabstand aufeinanderfolgender Kantenpunkte in m.
 const END_TOL: float = 0.25
 
@@ -78,6 +82,8 @@ static func _add_crossings(polys: Array, splits: Dictionary) -> void:
 					var u: float = hit[1]
 					if absf(_y_at(pts_i, j, t) - _y_at(pts_k, l, u)) > LEVEL_GAP:
 						continue
+					if _near_anchor(pts_i, pts_k, a.lerp(b, t)):
+						continue
 					_add_split(splits, i, j, t, a.lerp(b, t))
 					_add_split(splits, k, l, u, c.lerp(d, u))
 
@@ -99,8 +105,33 @@ static func _add_touches(polys: Array, splits: Dictionary) -> void:
 					if (
 						pv.distance_to(near[0]) < TOUCH_TOL
 						and absf(p.y - _y_at(pts_k, l, near[1])) <= LEVEL_GAP
+						and not _near_anchor(pts_i, pts_k, near[0])
 					):
 						_add_split(splits, k, l, near[1], near[0])
+
+
+## Liegt [p] nahe (aber nicht auf) einem Anschlusspunkt der beiden Linien,
+## also einem Ende der einen, das auf der anderen liegt?
+static func _near_anchor(pts_i: Array, pts_k: Array, p: Vector2) -> bool:
+	for pair: Array in [[pts_i, pts_k], [pts_k, pts_i]]:
+		var own: Array = pair[0]
+		var other: Array = pair[1]
+		for end: Vector3 in [own[0], own[own.size() - 1]]:
+			var e := _v2(end)
+			var dist := p.distance_to(e)
+			if dist < TOUCH_TOL or dist > ANCHOR_ZONE:
+				continue
+			if _on_poly(e, other):
+				return true
+	return false
+
+
+static func _on_poly(p: Vector2, pts: Array) -> bool:
+	for l: int in pts.size() - 1:
+		var near := _closest_on_segment(p, _v2(pts[l]), _v2(pts[l + 1]))
+		if p.distance_to(near[0]) < TOUCH_TOL:
+			return true
+	return false
 
 
 ## Wendet die Splits an: Jede Polylinie wird an ihren Split-Punkten in Kanten
