@@ -51,8 +51,10 @@ const Gebaeude = (() => {
     if (z) z.textContent = `${eintraege.length} Gebäude · ${gewaehlt.length} gewählt`;
     const hilfe = el("geb-hilfe");
     if (hilfe) hilfe.innerHTML = modus === "platzieren"
-      ? "<kbd>Klick</kbd> setzen · <kbd>R</kbd> drehen · <kbd>Shift</kbd> freies Raster · <kbd>Rechtsklick</kbd> löschen"
-      : "Rechteck ziehen: füllt die Fläche mit den gewählten Modellen. <kbd>Esc</kbd> bricht ab.";
+      ? "<kbd>Klick</kbd> setzen · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> drehen · <kbd>Shift</kbd> freies Raster · <kbd>Rechtsklick</kbd> löschen"
+      : modus === "aendern"
+        ? "<kbd>Klick</kbd> wählt ein Gebäude · <kbd>R</kbd> oder <kbd>Alt</kbd>+<kbd>Rad</kbd> dreht es · „Ähnliches“ tauscht gegen gleich große"
+        : "Rechteck ziehen: füllt die Fläche mit den gewählten Modellen. <kbd>Esc</kbd> bricht ab.";
     document.querySelectorAll("#geb-inhalt .modus button").forEach((b) =>
       b.classList.toggle("aktiv", b.dataset.modus === modus));
   }
@@ -62,7 +64,7 @@ const Gebaeude = (() => {
     eintraege = daten.eintraege || [];
     tab = Object.keys(katalog)[0] || null;
     const wo = el("geb-inhalt");
-    wo.innerHTML = `<div class="modus"><button data-modus="platzieren">Platzieren</button><button data-modus="auffuellen">Auffüllen</button></div>
+    wo.innerHTML = `<div class="modus"><button data-modus="platzieren">Platzieren</button><button data-modus="auffuellen">Auffüllen</button><button data-modus="aendern">Ändern</button></div>
       <div class="reiter" id="geb-reiter"></div><div class="kacheln" id="geb-kacheln"></div>
       <p class="hilfe" id="geb-hilfe" style="margin-top:8px"></p>
       <div class="fuss"><small id="geb-zaehler"></small><button id="geb-rueck">Rückgängig</button></div>`;
@@ -119,7 +121,7 @@ const Gebaeude = (() => {
     if (modus !== "platzieren" || !gewaehlt.length) return;
     if (anfrage) { wartend = p; return; }
     anfrage = true;
-    api("/einrasten", { key: gewaehlt[0], x: p[0], z: p[1], turn, frei: shift, taken: taken(p) })
+    api("/einrasten", { key: gewaehlt[0], x: p[0], z: p[1], turn: turn * 90, frei: shift, taken: taken(p) })
       .then((r) => { geist = r && r.poly ? r : null; })
       .catch(() => { geist = null; })
       .finally(() => {
@@ -127,6 +129,8 @@ const Gebaeude = (() => {
         if (wartend) { const w = wartend; wartend = null; frageGeist(w); }
       });
   }
+
+  function dreheGeist(d) { turn = (turn + d + 4) % 4; if (S.maus) frageGeist(S.maus); }
 
   function setzen() {
     if (!gewaehlt.length) { meldung("Wähle zuerst rechts ein Gebäude aus.", true); return; }
@@ -165,7 +169,9 @@ const Gebaeude = (() => {
     if (ev.button === 2) { ev.stopImmediatePropagation(); ev.preventDefault(); loeschen(p); return; }
     if (ev.button !== 0 || leertaste) return;
     ev.stopImmediatePropagation(); ev.preventDefault();
-    if (modus === "auffuellen") rechteck = [p, p]; else setzen();
+    if (modus === "auffuellen") rechteck = [p, p];
+    else if (modus === "aendern") GebAendern.klick(p);
+    else setzen();
   }
   function bewegen(ev) {
     if (!aktiv() || !karte) return;
@@ -188,7 +194,10 @@ const Gebaeude = (() => {
       Werkzeuge.setzeWerkzeug("gebaeude"); el("geb-panel").open = true; ev.preventDefault(); return;
     }
     if (!aktiv()) return;
-    if (k === "r" && !ev.metaKey && !ev.ctrlKey) { turn = (turn + 1) % 4; if (S.maus) frageGeist(S.maus); ev.preventDefault(); }
+    if (k === "r" && !ev.metaKey && !ev.ctrlKey) {
+      if (modus === "aendern") GebAendern.drehen(1); else dreheGeist(1);
+      ev.preventDefault();
+    }
     else if (k === "escape") { geist = null; rechteck = null; zeichnen(); }
   }
 
@@ -237,5 +246,9 @@ const Gebaeude = (() => {
     schluessel: () => Object.values(katalog).flat(),
     polys: () => eintraege.map((e) => e.poly),
     ergaenze: (neu, text) => aendere([...eintraege, ...neu], text),
+    eintraege: () => eintraege,
+    ersetze: (i, e, text) => aendere(eintraege.map((x, k) => (k === i ? e : x)), text),
+    entferne: (i, text) => aendere(eintraege.filter((_, k) => k !== i), text),
+    modus: () => modus, dreheGeist, api, bildUrl,
   };
 })();

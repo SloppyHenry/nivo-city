@@ -45,7 +45,7 @@ const Ops = (() => {
     d.id = id; d.hidden = true; d.open = true;
     d.innerHTML = `<summary>${titel}</summary><div class="inhalt"></div>`;
     document.querySelector("aside").prepend(d);
-    Ux.panelFuer(werkzeug, id);
+    if (werkzeug) Ux.panelFuer(werkzeug, id);
     return d.querySelector(".inhalt");
   }
 

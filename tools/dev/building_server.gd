@@ -77,6 +77,8 @@ func _handle_line(line: String) -> void:
 			resp["eintraege"] = _auffuellen(req)
 		"speichern":
 			resp.merge(_speichern(req), true)
+		"grundriss":
+			resp.merge(_grundriss(req), true)
 		_:
 			resp["fehler"] = "unbekannter Befehl: " + cmd
 	print(JSON.stringify(resp))
@@ -161,6 +163,16 @@ func _auffuellen(req: Dictionary) -> Array:
 		copy["poly"] = _poly(poly)
 		out.append(copy)
 	return out
+
+
+## Grundriss und „frei“ für ein Modell an fester Lage/Drehung (Drehen, Tauschen).
+func _grundriss(req: Dictionary) -> Dictionary:
+	var key := str(req.get("key", ""))
+	var pos := Vector2(float(req.get("x", 0.0)), float(req.get("z", 0.0)))
+	var rot := float(req.get("rot", 0.0))
+	var taken: Array[PackedVector2Array] = _parse_taken(req.get("taken", []))
+	var poly := BuildingSnap.footprint(pos, rot, _rect(key))
+	return {"poly": _poly(poly), "free": BuildingSnap.is_free(poly, _bands, taken)}
 
 
 func _speichern(req: Dictionary) -> Dictionary:

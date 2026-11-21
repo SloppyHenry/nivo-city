@@ -161,7 +161,7 @@ def behandle(handler, methode: str) -> bool:
             handler._fehler(500, str(e))
         return True
 
-    if pfad in ("/api/gebaeude/einrasten", "/api/gebaeude/auffuellen", "/api/gebaeude/speichern"):
+    if pfad in ("/api/gebaeude/einrasten", "/api/gebaeude/auffuellen", "/api/gebaeude/speichern", "/api/gebaeude/grundriss"):
         if methode != "POST":
             handler._fehler(405, "Methode nicht erlaubt")
             return True
