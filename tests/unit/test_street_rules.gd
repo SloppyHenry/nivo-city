@@ -6,15 +6,19 @@ extends "res://tests/test_case.gd"
 const PLAN := "res://resources/city/street_plan.json"
 
 
-## Hauptprüfung: Plan -> Graph -> Meshes erfüllt alle Regeln.
+## Hauptprüfung: generierter Plan -> Graph erfüllt die Editor-Prüfung. Die
+## Handarbeit (Overrides) darf offene Punkte haben, die zeigt der Editor.
 func test_plan_has_no_rule_violations() -> void:
-	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)
 	var report := StreetChecker.check(plan)
 	assert_eq(report.total(), 0, "Regelverstöße:\n%s" % report.text(10))
 
 
 func test_all_rules_are_registered() -> void:
 	for rule: String in [
+		"nicht_angebunden",
+		"fast_angebunden",
+		"bauplatz",
 		"arm_angle",
 		"curve_radius",
 		"lead_in",

@@ -6,6 +6,9 @@ extends RefCounted
 
 ## Regel-IDs mit kurzer Erklärung (Reihenfolge = Ausgabe).
 const RULES := {
+	"nicht_angebunden": "Straße hängt nicht am Straßennetz",
+	"fast_angebunden": "Loses Ende knapp neben einer Straße, nicht angeschlossen",
+	"bauplatz": "Zu wenig Platz für Häuser zwischen zwei Straßen (StreetRules.MIN_LOT_DEPTH)",
 	"arm_angle": "Winkel zwischen zwei Armen kleiner als StreetRules.MIN_ARM_ANGLE_DEG",
 	"curve_radius": "Kurvenradius kleiner als der Klassen-Mindestradius",
 	"lead_in": "Arm ist innerhalb des Kreuzungsabzugs nicht gerade",

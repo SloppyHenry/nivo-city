@@ -49,7 +49,9 @@ static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
 	var k := Vector2(p3.x - p0.x, p3.z - p0.z).length() / 3.0
 	var c1 := Vector3(p0.x + d.x * k, p0.y, p0.z + d.y * k)
 	var c2 := Vector3(p3.x - t3.x * k, p3.y, p3.z - t3.y * k)
-	var n := maxi(3, ceili(k * 3.0 / 3.0))
+	# Dicht abtasten (alle BLEND_STEP m): die Blendkurve ersetzt die Punkte des
+	# gezeichneten Bogens, sonst wird aus einer Kurve ein grober Polygonzug.
+	var n := maxi(3, ceili(k * 3.0 / StreetRules.BLEND_STEP))
 	for s: int in range(1, n + 1):
 		var u := float(s) / n
 		var w := 1.0 - u

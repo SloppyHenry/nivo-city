@@ -5,10 +5,11 @@ extends "res://tests/test_case.gd"
 const PLAN := "res://resources/city/street_plan.json"
 
 
-## Der reale Plan: alle Car-Kanten (CAR_CLASSES) in einer Komponente, keine
+## Der generierte Plan (ohne Handarbeit, die darf Sackgassen und lose Teile
+## haben; das meldet die Prüfung): alle Car-Kanten in einer Komponente, keine
 ## Fußwege und keine Wohnstraßen/Gassen im Car-Graphen (D8).
 func test_real_plan_car_edges_connected() -> void:
-	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)
 	var graph := StreetGraph.build(plan)
 	assert_true(graph.edges.size() > 50, "Genug Kanten: %d" % graph.edges.size())
 	for e: StreetGraph.Edge in graph.edges:
@@ -41,9 +42,10 @@ func test_broadway_crossings_have_degree_4() -> void:
 
 
 ## Grad-1-Knoten liegen nur an Gates, Wendehämmern (Distanz < 2 m) oder am
-## Stadtrand (Straßen enden außen am Rand, bis Anschlüsse kommen).
+## Stadtrand (Straßen enden außen am Rand, bis Anschlüsse kommen). Generierter
+## Plan ohne Handarbeit: im Editor sind Sackgassen erlaubt.
 func test_degree_1_only_at_gates_culs_or_edge() -> void:
-	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
+	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)
 	var graph := StreetGraph.build(plan)
 	var anchors: Array[Vector2] = []
 	for g: StreetPlanData.Point in plan.gates:

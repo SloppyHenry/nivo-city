@@ -126,7 +126,7 @@ const Werkzeuge = (() => {
     const enden = S.enden.slice();
     if (mitMaus && S.maus) { const f = fangLinie(S.maus); stuetz.push(f.p); enden.push(f); }
     // Gerade: keine Rundung, die Stützpunkte sind die Straße.
-    const v = Kurven.pruefeEnden(stuetz, [enden[0], enden[enden.length - 1]], S.netz.rules);
+    const v = Kurven.pruefeEnden(stuetz, [S.kette || enden[0], enden[enden.length - 1]]);
     return { punkte: stuetz, stuetz, verstoesse: v };
   }
 
@@ -144,7 +144,7 @@ const Werkzeuge = (() => {
 
   // Kette beenden (Doppelklick, Enter, Esc).
   function linieFertig() {
-    S.zeichnung = []; S.enden = [];
+    S.zeichnung = []; S.enden = []; S.kette = null;
     zeichnen();
   }
 
@@ -157,6 +157,7 @@ const Werkzeuge = (() => {
       meldung(`Gerade angelegt (${Math.round(Kurven.dist(letzter, f.p))} m)`);
       if (f.art !== "frei") { Ux.funke(f.p); linieFertig(); return; }
     } else if (letzter) return;
+    if (!letzter) S.kette = f; // Anfang der Kette (hängt sie am Netz?)
     S.zeichnung = [f.p]; S.enden = [f];
   }
 
@@ -251,9 +252,7 @@ const Werkzeuge = (() => {
 
   function loescheKante(i, liste) {
     const e = liste ? S.netz.plan[liste][i] : S.netz.graph.edges[i];
-    const op = { op: "remove", kind: e.kind || "strasse", class: e.class, points: e.points.map(r2) };
-    if (op.kind === "gleis") delete op.class;
-    opAnhaengen(op);
+    opAnhaengen(Ops.loeschOp(e));
     S.auswahl = null;
     Seite.auswahl();
   }

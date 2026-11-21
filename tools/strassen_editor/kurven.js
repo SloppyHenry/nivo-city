@@ -79,32 +79,17 @@ const Kurven = (() => {
     return (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI;
   }
 
-  // Vorschau-Regeln für eine neue Linie: Armwinkel an angeschlossenen Knoten,
-  // lose Enden. [enden] = [{art: "knoten"|"kante"|"frei", richtungen: [[dx,dz]]}].
-  function pruefeEnden(punkte, enden, regeln) {
-    const v = [];
-    if (punkte.length < 2) return v;
-    const richtung = [
-      sub(punkte[1], punkte[0]),
-      sub(punkte[punkte.length - 2], punkte[punkte.length - 1]),
-    ];
-    const pos = [punkte[0], punkte[punkte.length - 1]];
-    for (let k = 0; k < 2; k++) {
-      const e = enden[k];
-      if (!e || e.art === "frei") {
-        v.push({ x: pos[k][0], z: pos[k][1], regel: "loses_ende", warnung: true,
-          msg: "Loses Ende: Sackgasse (kurze entfernt der Generator)" });
-        continue;
-      }
-      for (const arm of e.richtungen) {
-        const w = winkel(richtung[k], arm);
-        if (w < regeln.min_arm_angle_deg) {
-          v.push({ x: pos[k][0], z: pos[k][1], regel: "arm_angle",
-            msg: `Armwinkel ${w.toFixed(0)}° < ${regeln.min_arm_angle_deg}°` });
-        }
-      }
-    }
-    return v;
+  // Vorschau-Regel für eine neue Linie (wie die Godot-Prüfung): sie muss am
+  // Straßennetz hängen. Eine Kette baut weiter, deshalb zählt nur der Anfang
+  // der Kette ([enden][0]) und der aktuelle Endpunkt ([enden][1]).
+  // [enden] = [{art: "knoten"|"kante"|"frei"}].
+  function pruefeEnden(punkte, enden) {
+    if (punkte.length < 2) return [];
+    const frei = (e) => !e || e.art === "frei";
+    if (!frei(enden[0]) || !frei(enden[1])) return [];
+    const p = punkte[punkte.length - 1];
+    return [{ x: p[0], z: p[1], regel: "nicht_angebunden", warnung: true,
+      msg: "Noch nicht am Straßennetz – an eine Straße oder Kreuzung andocken" }];
   }
 
   // Länge einer Polylinie.

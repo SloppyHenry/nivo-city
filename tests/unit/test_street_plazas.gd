@@ -10,7 +10,8 @@ func test_paved_never_covers_car_edges() -> void:
 	var graph := StreetGraph.build(plan)
 	var pset := StreetPlazas.build(graph, plan)
 	printerr("S2.3 tri_counts: ", pset.tri_counts)
-	assert_true(pset.paved.tris > 100, "Pflaster vorhanden: %d" % pset.paved.tris)
+	# 99 seit den Knick-Knoten (2026-11-21, runder Platz 4 Dreiecke weniger).
+	assert_true(pset.paved.tris > 90, "Pflaster vorhanden: %d" % pset.paved.tris)
 	var v := pset.paved.verts
 	var idx := pset.paved.indices
 	for t in range(0, idx.size(), 3):

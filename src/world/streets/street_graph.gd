@@ -61,6 +61,9 @@ var edges: Array[Edge] = []
 var node_classes: Array[PackedInt32Array] = []
 ## Wendehammer-Knoten (Knoten-Index -> true), gesetzt von [StreetNormalizer].
 var cul_nodes: Dictionary = {}
+## Gewollte Enden (Knoten-Index -> "platz" oder "tor"): an Platzrändern bzw.
+## Toren und Wendehämmern laut Plan; die Prüfung meldet sie nicht als lose.
+var anchored_ends: Dictionary = {}
 ## Zwischenspeicher der Kreuzungsflächen ([StreetJunction]); leer = ungültig.
 var junction_cache: Dictionary = {}
 
@@ -78,8 +81,8 @@ static func band_half(cls: int) -> float:
 
 ## Baut den Straßengraphen aus dem Plan: nur [GRAPH_CLASSES] (D8: RESIDENTIAL
 ## erst ab E10, FOOTPATH nie; LANE ohne Autos). Polylinien an Kreuzungen/Berührungen
-## (0,5 m) geteilt, Knoten näher als 1 m gemerged. Schwebende Enden snappen
-## an die nächste Kante, isolierte Knoten werden entfernt.
+## (0,5 m) und Knicken geteilt, Knoten näher als 1 m gemerged. Lose Enden und
+## nicht angebundene Teile bleiben, wie gezeichnet (die Prüfung meldet sie).
 static func build(plan: StreetPlanData) -> StreetGraph:
 	var polys: Array = []
 	for road: StreetPlanData.Poly in plan.roads:
@@ -88,18 +91,11 @@ static func build(plan: StreetPlanData) -> StreetGraph:
 		polys.append({"cls": road.cls, "points": road.points})
 	var clipped := StreetPlazas.clip_roads(polys, plan)
 	var graph := build_from_polys(clipped)
-	var gates: Array[Vector2] = StreetPlazas.rim_points(clipped, plan)
-	for g: StreetPlanData.Point in plan.gates:
-		gates.append(Vector2(g.point.x, g.point.z))
-	for c: StreetPlanData.Point in plan.cul_de_sacs:
-		gates.append(Vector2(c.point.x, c.point.z))
-	var plazas: Array[Vector2] = []
-	for p: StreetPlanData.Plaza in plan.plazas:
-		plazas.append(Vector2(p.center.x, p.center.z))
-	GraphSnap.snap_loose_ends(graph, gates, plazas, plan.half_extent)
-	GraphSnap.drop_islands(graph)
 	graph.compact()
+	var rims := StreetPlazas.rim_points(clipped, plan)
+	StreetPlazaEnds.mark(graph, rims, plan)
 	StreetNormalizer.apply(graph, plan)
+	StreetPlazaEnds.mark(graph, rims, plan)
 	return graph
 
 

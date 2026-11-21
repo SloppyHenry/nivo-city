@@ -1,23 +1,25 @@
 class_name StreetNormalizer
 extends RefCounted
-## Wendet die Netzregeln auf einen fertig gesnappten Graphen an (siehe
-## `docs/STRASSENREGELN.md`), in dieser Reihenfolge:
+## Wendet die Netzregeln auf den Graphen an (siehe `docs/STRASSENREGELN.md`).
+## Das Netz wird von Hand gebaut (Straßeneditor): es wird nichts mehr
+## weit verbunden, verschmolzen oder weggeschnitten, nur Reste aufgeräumt:
 ##   1. Stümpfe (Sackgassen-Kanten < [constant StreetRules.MIN_STUB]) entfallen,
-##   1c. Sackgassen ohne Wendehammer (Nebenstraßen < DEAD_END_MAX) entfallen,
-##       aus + wird T,
-##   1b. Enden knapp neben einer fremden Kante rasten auf ihr ein (T-Knoten),
+##   1b. Enden knapp neben einer fremden Kante oder knapp vor ihrem Rand
+##       rasten auf ihr ein (T-Knoten, wie das Einrasten in Cities: Skylines),
+##   1c. Gitterreste am Rand eines Broadway-Platzes (Sackgasse < DEAD_END_MAX
+##       an einer Kreuzung mit 4 Armen) entfallen, aus + wird T,
 ##   2. Knoten mit zwei Kanten gleicher Klasse lösen sich zur Polylinie auf,
+##      außer an einem Knick (>= [constant StreetRules.KNICK_MIN_DEG]): der
+##      bleibt ein Eckknoten wie in Cities: Skylines,
 ##   3. Wendehämmer werden markiert,
-##   4. Kurven: gerade Zuläufe an Kreuzungen, Rundung aller Knicke.
+##   4. Kurven: gerade Zuläufe an Kreuzungen, Rundung kleiner Knicke.
 
 
 ## Normalisiert [graph] in Place.
 static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	drop_stubs(graph)
 	snap_near_ends(graph)
-	prune_dead_ends(graph, plan)
-	merge_close_junctions(graph)
-	prune_dead_ends(graph, plan)
+	StreetPlazaEnds.prune_stubs(graph)
 	dissolve_bends(graph)
 	graph.compact()
 	mark_culs(graph, plan)
@@ -25,94 +27,18 @@ static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	graph.compact()
 
 
-## Kurze Nebenstraßen-Kanten zwischen zwei Kreuzungen, von denen eine an einer
-## Hauptstraße (bis [constant StreetRules.HUB_MAJOR_CLASS]) liegt, fallen weg: beide Kreuzungen stehen frei
-## (eine saubere Hauptkreuzung, die Nebenkreuzung wird zum T).
-static func merge_close_junctions(graph: StreetGraph) -> void:
-	var changed := true
-	while changed:
-		changed = false
-		for i: int in graph.edges.size():
-			var e := graph.edges[i]
-			if StreetMesher.path_length(e.points) >= StreetRules.JUNCTION_MERGE:
-				continue
-			if graph.degree_of(e.a) < 3 or graph.degree_of(e.b) < 3:
-				continue
-			var keep := e.a if _has_major(graph, e.a) else (e.b if _has_major(graph, e.b) else -1)
-			if keep < 0 or StreetRules.is_major(e.cls):
-				continue
-			# Die Nebenkreuzung muss danach noch eine Kreuzung (T) sein, kein Knick.
-			if graph.degree_of(e.b if keep == e.a else e.a) < 4:
-				continue
-			graph.edges.remove_at(i)
-			graph.compact()
-			changed = true
-			break
-
-
-static func _has_major(graph: StreetGraph, n: int) -> bool:
-	for e: StreetGraph.Edge in graph.edges:
-		if (e.a == n or e.b == n) and StreetRules.is_major(e.cls):
-			return true
-	return false
-
-
-## Entfernt Nebenstraßen-Sackgassen ohne Wendehammer, die kürzer als
-## [constant StreetRules.DEAD_END_MAX] sind (z. B. Stummel an Plätzen): die
-## Kreuzung, an der sie abzweigen, wird zum T (wiederholt bis stabil); eine
-## Kreuzung mit nur drei Armen behält ihren Stummel (sonst entstünde eine L-Ecke).
-static func prune_dead_ends(graph: StreetGraph, plan: StreetPlanData) -> void:
-	var changed := true
-	while changed:
-		changed = false
-		for i: int in graph.edges.size():
-			var e := graph.edges[i]
-			if e.cls < StreetRules.PRUNE_MIN_CLASS or StreetRules.is_major(e.cls):
-				continue
-			var end := (
-				e.a if graph.degree_of(e.a) == 1 else (e.b if graph.degree_of(e.b) == 1 else -1)
-			)
-			if end < 0 or _is_cul(graph.nodes[end], plan):
-				continue
-			# Nur wenn danach mindestens ein T bleibt: aus + wird T, nie L (P1).
-			if graph.degree_of(e.a + e.b - end) < 4:
-				continue
-			if StreetMesher.path_length(e.points) < StreetRules.DEAD_END_MAX:
-				graph.edges.remove_at(i)
-				graph.compact()
-				changed = true
-				break
-
-
-static func _is_cul(pos: Vector3, plan: StreetPlanData) -> bool:
-	for c: StreetPlanData.Point in plan.cul_de_sacs:
-		if Vector2(c.point.x, c.point.z).distance_to(Vector2(pos.x, pos.z)) < 3.0:
-			return true
-	return false
-
-
-## Enden (Grad 1) näher als [constant StreetRules.NEAR_END_SNAP] an einer fremden
-## Kante werden auf deren Fußpunkt verschoben; die fremde Kante wird dort geteilt.
+## Lose Enden (Grad 1) nahe einer fremden Kante (siehe [method _end_target])
+## rasten dort ein; die fremde Kante wird am Treffpunkt geteilt.
 static func snap_near_ends(graph: StreetGraph) -> void:
 	for n: int in graph.nodes.size():
 		if graph.degree_of(n) != 1:
 			continue
-		var p := Vector2(graph.nodes[n].x, graph.nodes[n].z)
-		var own := -1
-		var best := -1
-		var best_d := StreetRules.NEAR_END_SNAP
-		for i: int in graph.edges.size():
-			var e := graph.edges[i]
-			if e.a == n or e.b == n:
-				own = i
-				continue
-			var d := StreetGraph.polyline_distance(p, e.points)
-			if d < best_d:
-				best_d = d
-				best = i
-		if best < 0 or own < 0:
+		var found := _end_target(graph, n)
+		if found.is_empty():
 			continue
-		var at := StreetGraph.closest_point_on_polyline(p, graph.edges[best].points)
+		var own: int = found[0]
+		var best: int = found[1]
+		var at: Array = found[2]
 		var m := _snap_target(graph, graph.edges[own], n, graph.edges[best], at)
 		var own_edge := graph.edges[own]
 		if m == -2 or m == own_edge.a or m == own_edge.b:
@@ -128,6 +54,60 @@ static func snap_near_ends(graph: StreetGraph) -> void:
 		else:
 			oe.b = m
 			oe.points[oe.points.size() - 1] = graph.nodes[m]
+
+
+## Ziel für das lose Ende [n]: [eigene Kante, Zielkante, [Fußpunkt, Segment]].
+## Zuerst eine fremde Kante näher als NEAR_END_SNAP, sonst die Straße, auf die
+## das Ende geradeaus zuläuft (bis an ihren Gehwegrand + NEAR_LOOSE). Leer = keins.
+static func _end_target(graph: StreetGraph, n: int) -> Array:
+	var p := Vector2(graph.nodes[n].x, graph.nodes[n].z)
+	var own := -1
+	var best := -1
+	var best_d := StreetRules.NEAR_END_SNAP
+	for i: int in graph.edges.size():
+		var e := graph.edges[i]
+		if e.a == n or e.b == n:
+			own = i
+			continue
+		var d := StreetGraph.polyline_distance(p, e.points)
+		if d < best_d:
+			best_d = d
+			best = i
+	if own < 0:
+		return []
+	if best >= 0:
+		return [own, best, StreetGraph.closest_point_on_polyline(p, graph.edges[best].points)]
+	if graph.anchored_ends.has(n):
+		return []  # endet gewollt (Platzrand, Tor, Wendehammer)
+	return _extension_hit(graph, n, own, p)
+
+
+## Verlängert das Ende [n] geradeaus bis zur ersten fremden Kante.
+static func _extension_hit(graph: StreetGraph, n: int, own: int, p: Vector2) -> Array:
+	var e := graph.edges[own]
+	var near := e.points[1] if e.a == n else e.points[e.points.size() - 2]
+	var dir := (p - Vector2(near.x, near.z)).normalized()
+	var reach := StreetGraph.band_half(StreetGraph.Class.HIGHWAY) + StreetRules.NEAR_LOOSE
+	var best: Array = []
+	var best_t := INF
+	for i: int in graph.edges.size():
+		var t_edge := graph.edges[i]
+		if i == own:
+			continue
+		var pts := t_edge.points
+		for k: int in pts.size() - 1:
+			var a := Vector2(pts[k].x, pts[k].z)
+			var hit: Variant = Geometry2D.segment_intersects_segment(
+				p, p + dir * reach, a, Vector2(pts[k + 1].x, pts[k + 1].z)
+			)
+			if hit == null:
+				continue
+			var t := p.distance_to(hit)
+			var limit := StreetGraph.band_half(t_edge.cls) + StreetRules.NEAR_LOOSE
+			if t < best_t and t <= limit:
+				best_t = t
+				best = [own, i, [hit, k]]
+	return best
 
 
 ## Zielknoten für das Einrasten von [own] (Ende [n]) auf [target]: bestehender
@@ -187,7 +167,8 @@ static func drop_stubs(graph: StreetGraph) -> void:
 				break
 
 
-## Löst Knoten mit genau zwei Kanten gleicher Klasse zu einer Polylinie auf.
+## Löst Knoten mit genau zwei Kanten gleicher Klasse zu einer Polylinie auf;
+## Knicke ab [constant StreetRules.KNICK_MIN_DEG] bleiben Knoten (Ecke).
 static func dissolve_bends(graph: StreetGraph) -> void:
 	var changed := true
 	while changed:
@@ -217,7 +198,7 @@ static func _merge_at(graph: StreetGraph, n: int, i: int, j: int) -> bool:
 	if e2.b == n:
 		p2.reverse()
 		other2 = e2.a
-	if other1 == other2:
+	if other1 == other2 or is_knick(p1[p1.size() - 2], p1[p1.size() - 1], p2[1]):
 		return false
 	p1.append_array(p2.slice(1))
 	var merged := StreetGraph.Edge.new()
@@ -229,6 +210,16 @@ static func _merge_at(graph: StreetGraph, n: int, i: int, j: int) -> bool:
 	graph.edges.remove_at(mini(i, j))
 	graph.edges.append(merged)
 	return true
+
+
+## true, wenn der Weg [a] -> [b] -> [c] bei [b] um mindestens
+## [constant StreetRules.KNICK_MIN_DEG] abknickt.
+static func is_knick(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var d0 := Vector2(b.x - a.x, b.z - a.z)
+	var d1 := Vector2(c.x - b.x, c.z - b.z)
+	if d0.length_squared() < 1e-9 or d1.length_squared() < 1e-9:
+		return false
+	return absf(d0.angle_to(d1)) >= deg_to_rad(StreetRules.KNICK_MIN_DEG)
 
 
 ## Markiert Knoten mit Grad 1 in 3 m Umkreis eines Plan-Wendehammers.

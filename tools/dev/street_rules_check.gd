@@ -38,7 +38,7 @@ func _initialize() -> void:
 	var meshes := StreetMesher.build(graph, plan)
 	var marks := StreetMarkings.build(graph, plan)
 	var plazas := StreetPlazas.build(graph, plan)
-	var report := StreetChecker.check_built(graph, meshes, marks, plazas)
+	var report := StreetChecker.check_technical(graph, meshes, marks, plazas)
 	_read_crop()
 	var size := int(_half * 2.0 * _scale)
 	_img = Image.create(size, size, false, Image.FORMAT_RGBA8)

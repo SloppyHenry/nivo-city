@@ -32,6 +32,7 @@ class Split:
 static func split_polylines(polys: Array) -> Array:
 	var splits := {}
 	_add_endpoints(polys, splits)
+	_add_knicks(polys, splits)
 	_add_crossings(polys, splits)
 	_add_touches(polys, splits)
 	return _apply_splits(polys, splits)
@@ -44,6 +45,16 @@ static func _add_endpoints(polys: Array, splits: Dictionary) -> void:
 		var n: int = pts.size() - 1
 		_add_split(splits, i, 0, 0.0, _v2(pts[0]))
 		_add_split(splits, i, n - 1, 1.0, _v2(pts[n]))
+
+
+## Knicke (Richtungswechsel ab [constant StreetRules.KNICK_MIN_DEG]) werden
+## Knoten: dort entsteht eine Ecke statt einer gerundeten Kurve.
+static func _add_knicks(polys: Array, splits: Dictionary) -> void:
+	for i: int in polys.size():
+		var pts: Array = polys[i]["points"]
+		for j: int in range(1, pts.size() - 1):
+			if StreetNormalizer.is_knick(pts[j - 1], pts[j], pts[j + 1]):
+				_add_split(splits, i, j, 0.0, _v2(pts[j]))
 
 
 ## Alle Segmentpaare verschiedener Polylinien: Kreuzung -> Split auf beiden.

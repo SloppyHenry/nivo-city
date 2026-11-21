@@ -60,8 +60,10 @@ static func rules() -> Dictionary:
 		"curve_tolerance": StreetRules.CURVE_TOLERANCE,
 		"bezier_k": StreetRules.BEZIER_K,
 		"near_end_snap": StreetRules.NEAR_END_SNAP,
+		"near_loose": StreetRules.NEAR_LOOSE,
+		"min_lot_depth": StreetRules.MIN_LOT_DEPTH,
+		"knick_min_deg": StreetRules.KNICK_MIN_DEG,
 		"min_stub": StreetRules.MIN_STUB,
-		"dead_end_max": StreetRules.DEAD_END_MAX,
 		"node_merge": StreetGraph.NODE_MERGE_M,
 		"move_tol": StreetOverrides.MOVE_TOL,
 	}

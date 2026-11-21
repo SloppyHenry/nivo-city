@@ -22,7 +22,7 @@ Editor: neue Operationen anhängen ──▶ speichern (overrides.json) ──�
 
 **Einhängepunkt:** nur `StreetPlanData.load_file()`. Gibt es neben dem Plan eine Datei
 `<plan>.overrides.json`, werden ihre Operationen auf `plan.roads` angewendet, **bevor** der Graph
-gebaut wird. Damit laufen alle bestehenden Regeln (Snap, Stümpfe, Sackgassen, Kurvenrundung,
+gebaut wird. Damit laufen alle Regeln (Einrasten, Stümpfe, Knick, Kurvenrundung,
 Kreuzungsmodell) und die Prüfung unverändert auch über die Handarbeit. Testpläne haben keine
 Override-Datei und bleiben unberührt.
 
@@ -83,8 +83,11 @@ python3 tools/strassen_editor/serve.py
 Dann `http://127.0.0.1:8770` öffnen. Werkzeuge: Auswählen, Linie ziehen (Klick setzt Stützpunkte,
 Doppelklick/Enter beendet, Enden rasten an Knoten/Kanten ein), Knoten verschieben, Kante löschen,
 Klasse wählen. Noch nicht geprüfte Operationen erscheinen als Vorschau. Verstöße: rot; Godot-Verstöße
-aus der letzten Prüfung als Ringe und in der Liste. Die Editor-Prüfung (Kurvenradius, Armwinkel,
-lose Enden) ist nur eine Vorschau; maßgeblich ist `StreetChecker`.
+aus der letzten Prüfung als Ringe und in der Liste. Beim Zeichnen warnt der Editor nur, wenn
+eine Kette nirgends am Netz hängt (Kurven zeigen ihren Radius). Godot meldet nach „Prüfen“ nur noch:
+nicht angebunden, Ende knapp daneben, zu wenig Platz für Häuser, Kreuzungsfläche nicht baubar
+(`StreetNetCheck`, Tabelle in `docs/STRASSENREGELN.md`). Zwei Straßen als L werden ein Eckknoten
+(Knick), gezeichnete Kurven bleiben rund, Löschen hinterlässt keine automatisch erzeugten Verbindungsstücke.
 
 Ohne Server: `godot --headless --path . -s tools/dev/street_editor_export.gd` schreibt
 `data/netz.json`; im Editor „Öffnen…“ wählen. „Speichern“ lädt dann die Override-Datei herunter.

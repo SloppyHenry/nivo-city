@@ -8,7 +8,8 @@ const Begriffe = (() => {
     FOOTPATH: "Fußweg", GRAVEL: "Kiesweg", FOREST: "Waldweg", STAIRS: "Treppe", TRACK: "Gleis",
   };
   const REGEL = {
-    taper: "Breite wechselt zu abrupt", curve_radius: "Kurve zu eng", arm_angle: "Zu spitzer Winkel",
+    nicht_angebunden: "Nicht am Straßennetz", fast_angebunden: "Ende knapp daneben",
+    bauplatz: "Zu wenig Platz für Häuser", taper: "Breite wechselt zu abrupt", curve_radius: "Kurve zu eng", arm_angle: "Zu spitzer Winkel",
     lead_in: "Kreuzung krumm", stub: "Stummel", asphalt_overlap: "Fahrbahn überlappt",
     shard: "Splitter in der Fläche", triangulation: "Fläche nicht baubar",
   };

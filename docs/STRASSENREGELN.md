@@ -15,8 +15,22 @@ godot --headless --path . -s tools/dev/street_rules_check.gd -- crop:<x>:<z>:<ha
 
 Schreibt `.gyro_tmp/shots/street_rules.png` (2 px = 1 m; Knotentypen farbig,
 Verstöße als Ringe; `clean` ohne Ringe/Knoten) und `street_rules.txt` (Zähler je
-Regel, Verstöße mit Koordinaten, Kennzahlen). `tests/unit/test_street_rules.gd`
-erzwingt **0 Verstöße** im echten Plan – `./tools/check.sh` schlägt sonst fehl.
+Regel, Verstöße mit Koordinaten, Kennzahlen). Das Werkzeug nutzt die
+**technische Feinprüfung** (`StreetChecker.check_technical`, alle Regeln der Tabelle).
+
+**Editor-Prüfung** (seit 2026-11-21, `StreetChecker.check_built` →
+`StreetNetCheck`): Das Netz wird von Hand gebaut, deshalb meldet der Straßeneditor
+nur, was für die Stadt zählt:
+
+| Prüf-ID | Parameter | Bedeutung |
+|---|---|---|
+| `nicht_angebunden` | – | Straße liegt außerhalb des größten zusammenhängenden Netzes. |
+| `fast_angebunden` | `NEAR_LOOSE` 8 m | Loses Ende knapp neben einer Straße, aber nicht verbunden (Platzränder, Tore, Wendehämmer ausgenommen). |
+| `bauplatz` | `MIN_LOT_DEPTH` 12 m | Zwischen den Gehwegkanten zweier (fast) paralleler Straßen bleibt weniger Platz; negativ = Überlappung (zählt bei jedem Winkel). Spitze Zwickel an Kreuzungen zählen nicht. |
+| `triangulation` | – | Kreuzungsfläche ließ sich nicht bauen (Loch im Spiel). |
+
+`tests/unit/test_street_rules.gd` erzwingt 0 Meldungen im **generierten** Plan
+(ohne Overrides); die Handarbeit zeigt ihre Meldungen im Editor.
 
 ## Regeltabelle
 
@@ -26,13 +40,13 @@ erzwingt **0 Verstöße** im echten Plan – `./tools/check.sh` schlägt sonst f
 | Mindestwinkel zwischen Armen (`arm_angle`) | `MIN_ARM_ANGLE_DEG` | 20° | Spitzere Arme erzeugen Keile ohne Fahrbahn; Plan-Broadway (27°) bleibt erlaubt. |
 | Übergang bei Breitenwechsel (`taper`) | `TAPER_RATIO`, `TAPER_MIN` | 5 m je m Halbbreite, ≥ 6 m | Fahrbahn und Gehweg verengen sich schräg statt mit Stufe; der Übergang liegt ganz auf der **schmaleren** Straße, die breite endet am Knoten (wie im Straßen-Editor von Cities: Skylines; kollidiert so nicht mit einer nahen Kreuzung davor). |
 | Mindestabstand Knoten / Ribbon (`stub`) | `MIN_RIBBON`, `MIN_STUB` | 3 m, 6 m | Kürzere Kanten gehen im Kreuzungsverbund auf; Stichkanten < 6 m entfallen. |
-| Einrasten naher Enden | `NEAR_END_SNAP` | 6 m | Ende knapp neben fremder Kante (Plan: Sackgasse 2 m hinter der Randstraße) wird T-Knoten bzw. auf vorhandenen Knoten gesetzt. |
-| Sackgassen ohne Wendehammer | `DEAD_END_MAX`, `PRUNE_MIN_CLASS` | 60 m, ab GRID | Nebenstraßen-Stummel (z. B. Gitterreste an den Broadway-Plätzen) entfallen, aus + wird T. Ein T behält seinen Stummel (nie L-Ecke aus zwei gekappten Armen). |
+| Einrasten naher Enden | `NEAR_END_SNAP`, `NEAR_LOOSE` | 6 m; Rand + 8 m | Ende knapp neben fremder Kante wird T-Knoten bzw. auf vorhandenen Knoten gesetzt; ein Ende, das geradeaus knapp vor einer Straße aufhört (bis Gehwegrand + 8 m), wird bis zu ihr verlängert (Einrasten wie in Cities: Skylines). Weiter entfernte Enden bleiben lose (keine Verbindungsstücke mehr, Prüfung meldet sie). |
+| Knick (Eckknoten) | `KNICK_MIN_DEG` | 25° | Ein Richtungswechsel ab 25° (auch zwei Straßen als L) wird ein Knoten mit Kreuzungsform: außen spitze Ecke, innen Bordsteinradius. Kleinere Knicke werden zur Kurve gerundet. |
+| Entfallen 2026-11-21 | – | – | Für das von Hand gebaute Netz gestrichen: Verbinden loser Enden bis 30 m (`GraphSnap`, erzeugte beim Löschen neue Stücke), Löschen von Sackgassen < 60 m, Zusammenlegen naher Kreuzungen (< 30 m), Wegwerfen nicht angebundener Teile. |
 | Sternknoten → Platz (P1) | Plätze `bw` in der Vorlage | Ellipse 44 × 19 m je 98 m Broadway | Trifft eine Schrägachse das Raster neben einer Rasterkreuzung (Broadway: 11 m), entsteht kein Mehrfachknoten: eine Platz-Ellipse schließt beide Querungen und die Rasterknoten ein, Gittergassen enden an ihrem Rand, die Hauptstraße läuft durch. Restflächen im Platz sind Pflaster; Zebras gibt es nur an echten Kreuzungen der Zufahrten, nicht im Platz. |
-| Kreuzungsabstand an Hauptstraßen | `JUNCTION_MERGE`, `HUB_MAJOR_CLASS` | 30 m, bis COLLECTOR | Kurze Nebenkanten zwischen einer Hauptkreuzung und einer Nebenkreuzung (Grad ≥ 4) entfallen: eine saubere große Kreuzung, die Nebenkreuzung wird T. |
-| Biegeknoten (`bend_node`) | – | Grad 2, gleiche Klasse | Wird zur Polylinie aufgelöst. |
+| Biegeknoten (`bend_node`) | – | Grad 2, gleiche Klasse | Wird zur Polylinie aufgelöst (außer Knick). |
 | Kurven (`curve_radius`) | `MIN_CURVE_RADIUS` je Klasse, `BEZIER_K`, `ROUND_MAX_SHARE`, `ROUND_MIN_DEG`, `CURVE_TOLERANCE` | 10/10/12/8/8/8/4 m; 1,5; 0,5; 1°; 0,85 | Knicke werden mit quadratischem Bézier gerundet (Scheitelradius ≈ 0,7·R, daher Faktor 1,5), höchstens die halbe Segmentlänge. Douglas-Peucker (0,03 m) macht Geraden zu langen Segmenten. |
-| Gerade Zuläufe (`lead_in`) | `LEAD_BLEND`, `BLEND_LEN` | 3 m, 24 m | Innerhalb des Kreuzungsabzugs ist der Arm gerade, danach Bézier-Einblendung in die Kurve. |
+| Gerade Zuläufe (`lead_in`) | `LEAD_BLEND`, `BLEND_LEN`, `BLEND_STEP` | 3 m, 24 m, 1,5 m | Innerhalb des Kreuzungsabzugs ist der Arm gerade, danach Bézier-Einblendung in die Kurve, alle 1,5 m abgetastet (vorher grob: gezeichnete Kurven wurden zum Vieleck). Kürzere Einblendung (10–16 m) bricht Kreuzungsflächen an generierten Außenstraßen. |
 | Enden | `END_CLEAR` | 1,5 m | Punkte direkt am Kantenende entfallen. |
 | Knotentypen | `NodeType`, `node_type()` | END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI | Steuern Markierungen und Kreuzungsform. |
 | Kreuzungsform (`triangulation`) | `MITER_LIMIT`, `ARC_STEP_DEG` | 3 Halbbreiten; 12° | Ein Polygon je Verbund mit Eckradien; Außenecken gespitzt oder abgeschrägt. |
@@ -68,7 +82,7 @@ oder `StreetMeshCheck` (Mesh-Regeln) prüfen, Zeile in dieser Tabelle ergänzen.
 
 ## Autobahn und Rampen (E3 S2.8)
 
-- `HIGHWAY` steht im Enum hinten, zählt aber über `StreetRules.is_major()` zu den Hauptstraßen (kein Rückschnitt, keine Zusammenlegung, keine Ampeln oder Zebras an ihren Knoten).
+- `HIGHWAY` steht im Enum hinten, zählt aber über `StreetRules.is_major()` zu den Hauptstraßen (keine Ampeln oder Zebras an ihren Knoten).
 - Mindestkurvenradius Autobahn 250 m, Rampe 30 m.
 - Anschlussstelle als halbes Kleeblatt (deutsches Vorbild): Die Zubringerstraße überquert die Autobahn auf einer Brücke (7 m). In zwei gegenüberliegenden Quadranten zweigen an einem Knoten (150 m vor der Achse) je eine Schleife (innen, Kreisbogen R 50 m) und eine Rampe (außen) ab, getrennt um ≥ 50°. Jeder Arm hat einen geraden Vorlauf (≥ 25 m) am Knoten; die Schleife besteht nur aus Kreisbögen (R ≥ 80 m Zulauf, S-Bogen R 100 m) und fädelt mit 60 m Geraden unter 22° genau auf der Autobahnachse ein. Ein volles Kreuz bekommt Schleifen in allen vier Quadranten.
 - Höhen an Bögen: Beim Abrunden werden die Bogenenden entlang der Nachbarsegmente gehoben (`StreetCurves`), sonst entsteht eine Höhentreppe.

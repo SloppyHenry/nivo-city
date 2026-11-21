@@ -1,7 +1,8 @@
 class_name StreetChecker
 extends RefCounted
-## Prüft das Straßennetz gegen das Regelwerk ([StreetRules]): Graph-Regeln
-## (Winkel, Kurven, Übergänge, Stümpfe) hier, Mesh-Regeln in [StreetMeshCheck].
+## Prüft das Straßennetz ([StreetRules]): für den Editor schlank
+## ([method check_built], [StreetNetCheck]); die technische Feinprüfung
+## (Winkel, Kurven, Mesh-Regeln in [StreetMeshCheck]) nur für Entwickler.
 ## Ergebnis: [StreetReport]. Das Tool `tools/dev/street_rules_check.gd` und der
 ## Test `test_street_rules.gd` benutzen diese Klasse.
 
@@ -15,8 +16,25 @@ static func check(plan: StreetPlanData) -> StreetReport:
 	return check_built(graph, meshes, marks, plazas)
 
 
-## Prüfung mit bereits gebauten Daten (das Tool braucht sie fürs Bild).
+## Prüfung für den Straßeneditor: nur, was für die Stadt zählt (Anbindung ans
+## Netz, Platz für Häuser, Kreuzungsflächen baubar). [StreetNetCheck]
 static func check_built(
+	graph: StreetGraph,
+	_meshes: StreetMesher.MeshSet,
+	_marks: StreetMarkings.MarkingSet,
+	_plazas: StreetPlazas.PlazaSet
+) -> StreetReport:
+	var report := StreetReport.new()
+	StreetNetCheck.run(report, graph)
+	_check_polygons(report, graph)
+	report.stats["knoten"] = graph.nodes.size()
+	report.stats["kanten"] = graph.edges.size()
+	return report
+
+
+## Technische Feinprüfung der Meshes (Entwickler-Werkzeug
+## `tools/dev/street_rules_check.gd`): Winkel, Kurven, Überlappungen, Scherben.
+static func check_technical(
 	graph: StreetGraph,
 	meshes: StreetMesher.MeshSet,
 	marks: StreetMarkings.MarkingSet,
@@ -55,7 +73,7 @@ static func _check_node(
 	types: Dictionary
 ) -> void:
 	var deg := graph.degree_of(n)
-	if deg == 2 and graph.node_classes[n].size() == 1:
+	if deg == 2 and graph.node_classes[n].size() == 1 and not _is_knick_node(graph, n):
 		report.add("bend_node", pos, "Knoten %d: zwei Kanten gleicher Klasse" % n)
 	if not jd.has(n):
 		return
@@ -66,6 +84,17 @@ static func _check_node(
 		report.add("arm_angle", pos, "%.1f° zwischen zwei Armen" % shape.min_angle_deg)
 	if shape.type == StreetRules.NodeType.TRANSITION:
 		_check_taper(report, shape, pos)
+
+
+## Eckknoten (Knick) mit zwei Armen: gewollt, keine aufzulösende Polylinie.
+static func _is_knick_node(graph: StreetGraph, n: int) -> bool:
+	var near: Array[Vector3] = []
+	for e: StreetGraph.Edge in graph.edges:
+		if e.a == n:
+			near.append(e.points[1])
+		elif e.b == n:
+			near.append(e.points[e.points.size() - 2])
+	return near.size() == 2 and StreetNormalizer.is_knick(near[0], graph.nodes[n], near[1])
 
 
 static func _check_taper(report: StreetReport, shape: StreetNodeShape, pos: Vector2) -> void:

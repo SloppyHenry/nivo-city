@@ -31,10 +31,21 @@ const MAX_RIBBON_SEG: float = 20.0
 const MIN_RIBBON := 3.0
 ## Stichkanten (Ende ohne Wendehammer) sind mindestens so lang (m).
 const MIN_STUB := 6.0
-## Kreuzungen an Hauptstraßen näher als so viel (m) verschmelzen zu einer.
-const JUNCTION_MERGE: float = 30.0
-## Klassen bis hier (COLLECTOR) gelten bei Kreuzungsabständen als Hauptstraße.
+## Klassen bis hier (COLLECTOR) gelten als Hauptstraße.
 const HUB_MAJOR_CLASS: int = 2
+## Ab diesem Richtungswechsel (Grad) wird ein Polylinienpunkt ein Eckknoten
+## (Knick wie in Cities: Skylines) statt einer gerundeten Kurve.
+const KNICK_MIN_DEG := 25.0
+## Enden näher als so viel (m) an einer fremden Kante rasten dort ein.
+const NEAR_END_SNAP: float = 6.0
+## Lose Enden näher als so viel (m) am Rand einer fremden Straße gelten als
+## „fast angeschlossen" (Prüfregel, es wird nichts verschoben).
+const NEAR_LOOSE := 8.0
+## Freier Streifen zwischen den Gehwegkanten zweier Straßen, der mindestens
+## bleiben muss, damit Häuser Platz haben (m).
+const MIN_LOT_DEPTH := 12.0
+## Gitterreste am Platzrand unter dieser Länge (m) entfallen.
+const DEAD_END_MAX: float = 60.0
 ## Flächenreste schmaler als diese Breite (m) gelten als Scherbe und entfallen.
 const MIN_PIECE_WIDTH: float = 3.0
 ## Flächenreste unter dieser Fläche (m²) entfallen.
@@ -47,12 +58,6 @@ const MIN_SHARD_WIDTH: float = 0.6
 const SHARD_KEEP: float = 0.25
 ## Kleinste zulässige Einzelfläche eines Gehweg-/Pflasterrests (m²).
 const MIN_SHARD_AREA: float = 0.5
-## Nebenstraßen-Sackgassen ohne Wendehammer unter dieser Länge (m) entfallen.
-const DEAD_END_MAX: float = 60.0
-## Ab dieser Klasse (GRID) gelten Sackgassen als Nebenstraße.
-const PRUNE_MIN_CLASS: int = 3
-## Enden näher als so viel (m) an einer fremden Kante rasten dort ein.
-const NEAR_END_SNAP: float = 6.0
 ## Außenecke (Lücke > 180°) wird nur gespitzt, wenn die Spitze höchstens
 ## so viele Halbbreiten vom Mittelpunkt entfernt liegt, sonst abgeschrägt.
 const MITER_LIMIT := 3.0
@@ -84,6 +89,8 @@ const ROUND_MIN_DEG := 1.0
 const LEAD_BLEND := 3.0
 ## Länge der Einblendkurve vom geraden Zulauf in den Kurvenverlauf (m).
 const BLEND_LEN := 24.0
+## Abstand der Stützpunkte auf der Einblendkurve (m).
+const BLEND_STEP := 1.5
 ## Punkte näher als dieser Abstand an Kantenenden entfallen (m).
 const END_CLEAR := 1.5
 
@@ -134,7 +141,7 @@ static func node_type(dirs: Array[Vector2], cul: bool) -> NodeType:
 	return NodeType.T if straight >= 1 else NodeType.Y
 
 
-## Hauptstraße für Kreuzungs- und Rückschnittregeln: MAIN … COLLECTOR und die
+## Hauptstraße für Kreuzungsregeln: MAIN … COLLECTOR und die
 ## Autobahn (HIGHWAY steht im Enum hinten, gehört aber zu den großen).
 static func is_major(cls: int) -> bool:
 	return cls <= HUB_MAJOR_CLASS or cls == StreetGraph.Class.HIGHWAY
