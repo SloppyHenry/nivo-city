@@ -190,6 +190,16 @@ static func weight(q: Dictionary, key: String, shop_front: bool) -> float:
 	return w
 
 
+## Mischt [arr] mit [rng] (Array.shuffle() nutzt den globalen Zufall: dann
+## stünde die Stadt bei jedem Start anders, Editor und Spiel wichen ab).
+static func shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
+	for i: int in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp: Variant = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+
+
 ## [keys] in gewichtet gezogener Reihenfolge (ohne Zurücklegen, Gewicht 0 fällt weg).
 static func weighted_order(keys: Array, weights: Array, rng: RandomNumberGenerator) -> Array:
 	var ks: Array = []

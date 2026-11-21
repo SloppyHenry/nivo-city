@@ -82,3 +82,16 @@ func test_plaza_props_on_paving() -> void:
 		for poly: PackedVector2Array in pieces:
 			ok = ok or GlbPlacement.outside_area(p.footprint, poly) < 0.05
 		assert_true(ok, "%s auf Pflaster" % p.model)
+
+
+## Mischen hängt nur am Startwert: gleiche Stadt bei jedem Start (Editor = Spiel).
+func test_shuffle_is_seeded() -> void:
+	var runs: Array = []
+	for n: int in 2:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 42
+		var arr: Array = range(20)
+		CityQuarters.shuffle(arr, rng)
+		runs.append(arr)
+	assert_eq(runs[0], runs[1], "gleicher Startwert, gleiche Reihenfolge")
+	assert_true(runs[0] != range(20), "tatsächlich gemischt")

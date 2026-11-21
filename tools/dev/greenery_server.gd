@@ -10,15 +10,33 @@ var _plan: StreetPlanData
 var _graph: StreetGraph
 var _buildings: Array[GlbPlacement] = []
 var _mask: GreeneryMask
+## Änderungszeiten von Straßen-Overrides und Gebäudedatei beim letzten Laden.
+var _stand := ""
 
 
 func _initialize() -> void:
+	_load_city()
+	_serve()
+
+
+## Netz, Gebäude (Generator + Editor) und Sperrmaske wie im Spiel berechnen.
+func _load_city() -> void:
 	_plan = StreetPlanData.load_file(PLAN_PATH, GroundHeight.new())
 	_graph = StreetGraph.build(_plan)
 	_buildings = CityBuildings.plan_all(PLAN_PATH)
 	_mask = GreeneryPlacements.mask_for(_graph, _buildings)
 	_mask.add_plan_paths(_plan)
-	_serve()
+	_stand = _current_stand()
+
+
+## Hat der Editor seit dem Laden Straßen oder Gebäude geändert?
+func _current_stand() -> String:
+	var out := ""
+	for path: String in [
+		StreetOverrides.path_for(PLAN_PATH), BuildingOverrides.path_for(PLAN_PATH)
+	]:
+		out += "%d;" % FileAccess.get_modified_time(ProjectSettings.globalize_path(path))
+	return out
 
 
 func _serve() -> void:
@@ -34,6 +52,8 @@ func _serve() -> void:
 			_reply({"error": "kein JSON"})
 			continue
 		var d: Dictionary = req
+		if _current_stand() != _stand:
+			_load_city()
 		var cmd := str(d.get("cmd", ""))
 		match cmd:
 			"katalog":

@@ -98,7 +98,10 @@
     ctx.globalAlpha = base;
   };
   Bepf.zeichneBepflanzung = function zeichneBepflanzung() {
+    const vorher = Bepf.modus;
     Bepf.modus = S.werkzeug === "bepflanzung";
+    // Gebäude können sich seit dem letzten Mal geändert haben: Grundrisse neu holen.
+    if (Bepf.modus && !vorher) Bepf.ladeGrundrisse();
     const panel = $("bepf-panel");
     if (panel) panel.hidden = !Bepf.modus;
     const ctx = karte.ctx;

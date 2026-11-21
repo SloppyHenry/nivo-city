@@ -78,7 +78,7 @@ static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void
 		or ctx.rng.randf() > float(q.get("anchor_chance", CityQuarters.ANCHOR_CHANCE))
 	):
 		return
-	keys.shuffle()
+	CityQuarters.shuffle(keys, ctx.rng)
 	keys.sort_custom(
 		func(a: String, c: String) -> bool:
 			return int(ctx.anchors_used.get(a, 0)) < int(ctx.anchors_used.get(c, 0))
