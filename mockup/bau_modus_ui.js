@@ -329,6 +329,7 @@ function render(t) {
   ctx.strokeStyle = "#3a2a60"; ctx.lineWidth = 2 / view.z; ctx.strokeRect(0, 0, WORLD, WORLD);
   const tl = toWorld(0, 0), br = toWorld(cw, ch), vb = { x0: tl.x - 40, y0: tl.y - 40, x1: br.x + 40, y1: br.y + 160 };
   if (view.zones || S.tool === "zone") drawZones(tl, br);
+  if (decor) drawDecor(decor);
   const items = [];
   for (const s of segs.values()) if (bbHit(s.bb, vb)) items.push({ poly: s.poly, type: s.type, len: s.len, trimA: trimAt(s.a, s.id), trimB: trimAt(s.b, s.id), id: s.id });
   drawRoads(items);
@@ -422,7 +423,7 @@ let zoneLabels = [], zoneLabelKey = "";
 function drawLabels(tl, br) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (view.z > 1.6) return;
-  const key = Z.join("");
+  const key = decor ? zoneLabelKey : Z.join("");
   if (key !== zoneLabelKey) {
     zoneLabelKey = key;
     const acc = {};
@@ -430,10 +431,18 @@ function drawLabels(tl, br) {
     zoneLabels = Object.entries(acc).map(([z, a]) => ({ z: +z, x: (a[0] / a[2] + 0.5) * ZCELL, y: (a[1] / a[2] + 0.5) * ZCELL }));
   }
   ctx.font = "13px Silk, monospace"; ctx.textAlign = "center";
-  for (const l of zoneLabels) {
-    const p = toScreen(l.x, l.y);
-    ctx.fillStyle = "rgba(5,3,10,0.6)"; const w = ctx.measureText(ZONES[l.z].name.toUpperCase()).width;
+  for (const l of decor ? areaLabels(decor) : zoneLabels) {
+    const p = toScreen(l.x, l.y), n = (l.n || ZONES[l.z].name).toUpperCase();
+    if (l.w && l.w * view.z < n.length * 10) continue; // passt nicht ins Gebiet
+    ctx.fillStyle = "rgba(5,3,10,0.6)"; const w = ctx.measureText(n).width;
     ctx.fillRect(p.x - w / 2 - 6, p.y - 13, w + 12, 19);
-    ctx.fillStyle = ZONES[l.z].col; ctx.fillText(ZONES[l.z].name.toUpperCase(), p.x, p.y);
+    ctx.fillStyle = ZONES[l.z].col; ctx.fillText(n, p.x, p.y);
   }
+}
+// Ausgangskarte: echte Gebietsnamen (Mitte des Umrisses, sonst des Rechtecks).
+function areaLabels(d) {
+  return (d.labels = d.labels || d.areas.map(([z, x0, y0, x1, y1, poly, n]) => {
+    const pts = poly.length > 2 ? poly : [[x0, y0], [x1, y1]];
+    return { z, n, w: x1 - x0, x: pts.reduce((a, q) => a + q[0], 0) / pts.length, y: pts.reduce((a, q) => a + q[1], 0) / pts.length };
+  }));
 }

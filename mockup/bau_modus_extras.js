@@ -100,7 +100,9 @@ function greenStrip(st, sub) {
 const densityText = () => `${(S.density / 10).toFixed(1).replace(".", ",")} je 100 m² · ${S.plantSel.length} ${S.plantSel.length === 1 ? "Art" : "Arten"}`;
 
 // --- Gelände-Generator ---------------------------------------------------------------
+const sc = () => WORLD / 1200; // Formen wurden für 1,2 km entworfen
 const TERRA_PRESETS = [
+  { id: "neontal", n: "Neontal heute", relief: 0.2, rough: 0.3, river: 0, sea: 0, flat: 0, terrace: 0, erode: 0 },
   { id: "tal", n: "Flusstal", relief: 1, rough: 0.5, river: 0.55, sea: 0, flat: 0.6, terrace: 0, erode: 0.4 },
   { id: "kueste", n: "Küstenstadt", relief: 0.8, rough: 0.5, river: 0.3, sea: 0.25, flat: 0.5, terrace: 0, erode: 0.3 },
   { id: "huegel", n: "Hügelstadt", relief: 1.3, rough: 0.6, river: 0.2, sea: 0, flat: 0.35, terrace: 0.4, erode: 0.5 },
@@ -112,7 +114,7 @@ const gen = { ...TERRA_PRESETS[0], seed: 1, dirty: false };
 function genRiverX(p, y, i) {
   const s = p.seed, base = WORLD * (0.3 + 0.25 * hash(s, i, 7));
   const spread = p.id === "delta" ? (i - 1) * (y / WORLD) * WORLD * 0.35 : 0;
-  return base + spread + (40 + 60 * hash(s, i, 8)) * Math.sin(y / (130 + 60 * hash(s, i, 9)) + 6 * hash(s, i, 10));
+  return base + spread + (40 + 60 * hash(s, i, 8)) * sc() * Math.sin(y / ((130 + 60 * hash(s, i, 9)) * sc()) + 6 * hash(s, i, 10));
 }
 const rivers = (p) => (p.river < 0.05 ? 0 : p.id === "delta" ? 3 : 1);
 function fbm(x, y, p) {
@@ -123,13 +125,14 @@ function fbm(x, y, p) {
 }
 function terraShape(p, x, y) {
   const u = x / WORLD, v = y / WORLD, s = p.seed;
+  if (p.id === "neontal") return 3 + 4 * smooth(0, WORLD, y); // heute: fast eben, leichtes Gefälle nach Norden
   if (p.id === "tal") return 3 + 55 * smooth(0.04, 0.5, Math.abs(x - genRiverX(p, y, 0)) / WORLD);
   if (p.id === "kueste") return (u * 0.8 + v * 0.6 + 0.15 * (vnoise(x / 260, y / 260, s + 9) - 0.5) - 0.5) * 110;
   if (p.id === "kessel") return 4 + 80 * smooth(0.5, 1.15, Math.hypot(u - 0.5, v - 0.5) * 2);
   if (p.id === "delta") return 1 + 9 * (1 - v);
   let h = 4;
   for (let i = 0; i < 6; i++) {
-    const hx = WORLD * (0.1 + 0.8 * hash(s, i, 1)), hy = WORLD * (0.1 + 0.8 * hash(s, i, 2)), r = 110 + 150 * hash(s, i, 3);
+    const hx = WORLD * (0.1 + 0.8 * hash(s, i, 1)), hy = WORLD * (0.1 + 0.8 * hash(s, i, 2)), r = (110 + 150 * hash(s, i, 3)) * sc();
     h += (18 + 30 * hash(s, i, 4)) * Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (2 * r * r));
   }
   return h;
@@ -138,13 +141,15 @@ function terraShape(p, x, y) {
 function terraBase(p, x, y) {
   let h = terraShape(p, x, y) * (0.4 + 0.6 * p.relief) + p.relief * 24 * (fbm(x, y, p) - 0.45);
   h -= p.sea * 30;
-  const R = 100 + 340 * p.flat, d = Math.hypot(x - WORLD * 0.52, y - WORLD * 0.5);
+  const R = (100 + 340 * p.flat) * sc(), d = Math.hypot(x - WORLD * 0.52, y - WORLD * 0.5);
   if (p.flat > 0) h = lerp(h, Math.max(6, Math.min(h, 14)), smooth(R, R * 0.55, d));
   return h;
 }
 // Danach: Flüsse eingraben, Terrassen (Pixel-Stufen).
 function terraPost(p, x, y, h) {
-  const w = 8 + 30 * p.river;
+  const w = (8 + 30 * p.river) * Math.sqrt(sc());
+  const k = NEONTAL.canal; // Kanal am Nordrand des Kerns
+  if (p.id === "neontal" && x > k[0] - 2 && x < k[2] + 2 && y > k[1] - 2 && y < k[3] + 2) h = -3;
   for (let i = 0; i < rivers(p); i++) {
     const d = Math.abs(x - genRiverX(p, y, i));
     h = d < w ? Math.min(h, -3) : Math.min(h, -1 + (d - w) * 0.3);

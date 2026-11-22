@@ -288,41 +288,29 @@ $("karteBtn").onclick = () => openMaps();
 function cityRoad(type, a, b, c) {
   placeRoad(type, snapAt(a[0], a[1], 3) || { x: a[0], y: a[1] }, snapAt(b[0], b[1], 3) || { x: b[0], y: b[1] }, c ? { x: c[0], y: c[1] } : null);
 }
+// Ausgangskarte: das echte Neontal (Netz, Viertel, Kanal, Gleise, Plätze aus netz.json).
+let decor = null, mapName = "Neontal (Ausgangskarte)";
 function buildCity() {
-  genTerrain(); genZones();
-  cityRoad("boulevard", [40, 556], [1160, 556]);
-  cityRoad("boulevard", [612, 120], [612, 1135]);
-  for (const x of [900, 1000, 1100]) cityRoad("stadt", [x, 400], [x, 900]);
-  for (const y of [450, 760, 900]) cityRoad("stadt", [860, y], [1150, y]);
-  cityRoad("allee", [420, 300], [804, 300]);
-  for (const x of [420, 484, 548, 676, 740, 804]) cityRoad("stadt", [x, 300], [x, 960]);
-  for (const y of [364, 428, 492, 684, 748, 860, 960]) cityRoad("stadt", [420, y], [804, y]);
-  cityRoad("stadt", [804, 620], [1150, 620]);
-  cityRoad("stadt", [420, 620], [804, 620]);
-  cityRoad("stadt", [60, 364], [420, 364]);
-  cityRoad("stadt", [60, 748], [420, 748]);
-  cityRoad("allee", [804, 300], [1000, 400], [930, 270]);
-  const A = { x: 190, y: 120 }, Cc = { x: 200, y: 580 }, B = { x: 270, y: 1050 }, bank = (t) => { const p = qpt(A, Cc, B, t); return [p.x, p.y]; };
-  cityRoad("stadt", [A.x, A.y], [B.x, B.y], [Cc.x, Cc.y]);
-  cityRoad("gasse", [50, 280], bank(0.2), [140, 250]);
-  cityRoad("gasse", [40, 470], bank(0.42), [120, 520]);
-  cityRoad("gasse", [70, 640], [150, 830], [60, 770]);
-  cityRoad("gasse", [150, 830], bank(0.84), [210, 890]);
-  cityRoad("gasse", [880, 170], [1130, 250], [1010, 50]);
-  cityRoad("gasse", [880, 170], [1130, 250], [1000, 320]);
-  cityRoad("schnell", [30, 1090], [1170, 1010], [600, 1190]);
+  setWorld(NEONTAL.size); nodes = new Map(); segs = new Map(); blds = []; trees = []; poofs = [];
+  Object.assign(gen, TERRA_PRESETS[0], { seed: 1, dirty: false });
+  generateTerrain(); genZones();
+  const ids = NEONTAL.nodes.map(([x, y]) => addNode(x, y));
+  for (const [a, b, type, c] of NEONTAL.segs) addSeg(ids[a], ids[b], type, c ? { x: c[0], y: c[1] } : null);
   for (const s of segs.values()) conformTerrain(s);
   for (const s of segs.values()) fillSeg(s, 0);
-  scatterTrees(1010, 170, 175, 240, TREES);
-  scatterTrees(160, 1000, 90, 40, TREES.slice(0, 3));
+  for (const [z, x0, y0, x1, y1] of NEONTAL.areas) {
+    if (z !== 5) continue; // Stadtpark
+    for (let k = 0; k < 9; k++) scatterTrees(lerp(x0, x1, 0.15 + 0.7 * hash(k, 1, 5)), lerp(y0, y1, 0.15 + 0.7 * hash(k, 2, 5)), 45, 22, TREES);
+  }
   for (const o of [...blds, ...trees]) o.born = 0;
+  decor = NEONTAL; mapName = "Neontal (Ausgangskarte)";
   past.length = 0; future.length = 0;
 }
 
 resize();
 buildCity();
-view.z = clamp(Math.min(cw, ch) / 1050, 0.3, 2); view.x = 600; view.y = 640;
+{ const c = NEONTAL.core; view.z = clamp(Math.min(cw, ch) / 1000, 0.15, 2); view.x = (c[0] + c[2]) / 2; view.y = (c[1] + c[3]) / 2; }
 buildDock(); updateHint();
 setInterval(updateStatus, 250);
 requestAnimationFrame(frame);
-setTimeout(() => toast("Mockup: Straße ziehen (R), Viertel malen (Z), neue Karte (M), Probefahrt (F). K erklärt das Konzept."), 400);
+setTimeout(() => toast("Das ist das echte Neontal. Straße ziehen (R), Viertel malen (Z), Gelände unterlegen (T, 5), neue Karte (M). K erklärt das Konzept."), 400);

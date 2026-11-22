@@ -19,7 +19,7 @@ function worldTransform() {
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 function rgba(hex, a) { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; }
 
-// --- Gelände als Pixelbild (eine Zelle = ein Pixel, 10 m) ---------------------
+// --- Gelände als Pixelbild (eine Zelle = ein Pixel, 8 m) ---------------------
 const tcv = document.createElement("canvas");
 tcv.width = HN; tcv.height = HN;
 let tKey = "";
@@ -27,6 +27,7 @@ function terrainImage() {
   const key = terrainVer + view.mode + view.contours;
   if (key === tKey) return tcv;
   tKey = key;
+  if (tcv.width !== HN) { tcv.width = HN; tcv.height = HN; }
   const tc = tcv.getContext("2d"), img = tc.createImageData(HN, HN), W = HN + 1, plan = view.mode === "plan";
   const lo = rgb(plan ? "#1a1730" : "#0f1517"), hi = rgb(plan ? "#2c2848" : "#1f2c25"), wa = rgb(C.water);
   for (let j = 0; j < HN; j++) for (let i = 0; i < HN; i++) {
@@ -261,4 +262,20 @@ function drawTree(o, t, tint) {
   ctx.fillStyle = tint || (o.t && o.t.col) || C.leaf; ctx.beginPath(); ctx.arc(o.x, cy, r, 0, 7); ctx.fill();
   ctx.fillStyle = tint || C.leaf2; ctx.beginPath(); ctx.arc(o.x - r * 0.3, cy - r * 0.3, r * 0.55, 0, 7); ctx.fill();
   if (glowCol && !tint) { ctx.globalCompositeOperation = "lighter"; ctx.drawImage(glow(glowCol), o.x - r * 2, cy - r * 2, r * 4, r * 4); ctx.globalCompositeOperation = "source-over"; }
+}
+
+// Plandetails der Ausgangskarte: Plätze, Parkwege, Gleise (im Spiel eigene Ebenen im Bau-Modus).
+function strokePts(pts, w, col, dash) {
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.lineWidth = w; ctx.strokeStyle = col; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawDecor(d) {
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const [x, y, rx, ry, ang] of d.plazas) {
+    if (!rx) continue;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2);
+    ctx.fillStyle = C.sidewalk; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.cyan, 0.35); ctx.stroke();
+  }
+  for (const p of d.paths) strokePts(p, 2.4, "#3b3550", [5, 3]);
+  for (const p of d.tracks) { strokePts(p, 4.2, "#4a4458"); strokePts(p, 2.6, "#141019"); strokePts(p, 3.4, rgba(C.violet, 0.25), [0.6, 2]); }
 }

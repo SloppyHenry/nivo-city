@@ -38,8 +38,8 @@ Mit „Karten erstellen und bespielen“ ist der Bau-Modus im Spiel der einzige 
 ## 3. Karten als Spielinhalt
 
 - **Hauptmenü:** Spielen (Karte wählen) · Bauen (Karte wählen oder neu) · Einstellungen.
-- **Neue Karte:** Name, Größe (klein/mittel/groß), Gelände-Vorlage mit Vorschau, Startwert,
-  Start „Leeres Land“, „Mit Hauptachsen“ oder „Beispielstadt“ (im Mockup: Taste M).
+- **Neue Karte:** Name, Größe (1 / 2 / 3 km; 3 km entspricht Neontal), Gelände-Vorlage mit Vorschau,
+  Startwert, Start „Leeres Land“, „Mit Hauptachsen“ oder „Neontal als Vorlage“ (im Mockup: Taste M).
 - **Ablage:** `user://karten/<name>/` mit `karte.json` (Netz, Gebäude, Pflanzen, Orte, Einstellungen),
   `hoehe.png` (16 Bit), `viertel.png`, `vorschau.png`. **Nur Daten, kein Code**, damit fremde Karten
   gefahrlos geladen werden können. Versionsnummer im Format, Umwandler für alte Stände.
@@ -99,7 +99,8 @@ Ja, als eigenständige Programme oder Godot-Erweiterungen:
 
 Weil Spieler:innen Karten im Spiel bauen, darf kein fremdes Programm Pflicht sein. Ein kleiner,
 eigener Generator reicht und kennt die Stadt (Mockup: Gelände → Generator):
-- **Vorlagen:** Flusstal, Küstenstadt, Hügelstadt, Bergkessel, Flussdelta (mit Vorschau).
+- **Vorlagen:** Neontal heute (eben, Kanal), Flusstal, Küstenstadt, Hügelstadt, Bergkessel,
+  Flussdelta (mit Vorschau). Jede Vorlage lässt sich auch unter eine bestehende Stadt legen.
 - **Regler:** Relief, Rauheit, Fluss, Meer, **Stadtfläche** (ebener, bebaubarer Kern), Terrassen
   (Pixel-Stufen, passt zum Voxel-Look), Verwittern (einfache Erosion); **Würfeln** (`N`) = neuer Startwert.
 - **Verhalten:** Straßen bleiben und ebnen sich neu ein, über neuem Wasser werden sie Brücken,
@@ -111,22 +112,36 @@ Technik: Höhenkarte als Quelle (`GroundHeight`-Unterklasse liest sie, alle frag
 `height_at()`); `TerrainHeight`/`kronhoehe_v2` wird eine Generator-Vorlage. Darstellung Terrain3D
 oder eigenes Pixel-Gitter (Entscheidung nach Spike B0).
 
-## 7. Die Ausgangskarte
+## 7. Die Ausgangskarte: das bestehende Neontal
 
-Heute: 904 × 904 m, **flach**, 13 rechteckige Gebiete (`areas` als Rechtecke), ein Kanal, der Fluss
-liegt außerhalb. Das liest sich wie ein Bebauungsplan, nicht wie ein Ort; darum wirkt sie künstlich,
-egal wie gut einzelne Häuser sind.
+**Entscheidung Mensch (22.11.):** Ausgangslage ist die **bestehende Karte**; sie gibt auch die
+Größenordnung vor, gegebenenfalls etwas kleiner. Kein Neubau von null.
 
-Vorschlag: **erst die Landschaft, dann die Stadt**, so wie echte Städte entstehen.
-1. **Gelände zuerst** (Flusstal-Vorlage, von Hand nachformen): Fluss mit einer großen Schleife durch
-   die Karte, flache Aue in der Mitte, ein Hügel im Nordosten, Hang im Süden, Hafenbecken flussabwärts.
-2. **Viertel folgen dem Gelände:** Altstadt in der Flussschleife (krumme Gassen, Brücken), Türme auf
-   der flachen Aue, Werkviertel und Bahnhof flussabwärts an Gleis und Hafen, Villen und Park am Hügel,
-   Vorstadt-Schleifen am Südhang.
-3. **Straßen folgen der Landschaft:** Uferstraßen, Brücken als Engstellen (gut zum Fahren),
-   Serpentinen am Hügel, Raster nur auf der Ebene, Boulevard als Sichtachse auf ein Wahrzeichen.
-4. **Gebaut mit dem neuen Bau-Modus selbst** – die Beispielstadt ist die erste Spielerkarte und
-   prüft so das Werkzeug. Sie wird als „Neontal“ mitgeliefert.
+Was Neontal heute ist (gemessen an `tools/strassen_editor/data/netz.json`):
+- **Kern** 904 × 904 m (`half_extent` 452), 8 Gebiete als Rechtecke, Kanal am Nordrand.
+- **Außen** fünf Gegenden mit Umriss (Velahafen, Industrie Ost, Blechviertel, Brückenviertel,
+  Südstadt) und die A1. Bebauter Bereich damit **≈ 2,9 × 1,9 km** (x −1000 … 1900, z −560 … 1550).
+- 300 Knoten, 445 Kanten, 55 km Straße (42,7 km im 3-km-Ausschnitt; die drei Ausfahrten bis ±5 km
+  enden am Rand), 12 Gleise, 11 Plätze. Gelände **flach**.
+
+Im Mockup ist Neontal jetzt die Startkarte (3-km-Ausschnitt mit echtem Netz, Gebieten, Gleisen,
+Plätzen und Parkwegen; erzeugt nach `mockup/bau_modus_neontal.js`). Die Häuser wachsen dort als
+Platzhalter nach Viertel; im Spiel steht die echte Belegung. Die „Spielbereit?“-Prüfung findet
+schon am echten Neontal etwas: ein GRID-Stück bei x −300, z 631 … 720 hängt nicht am Netz, dazu
+32 Sackgassen. Das Leistungsbudget ist an Neontal geeicht (heute ≈ 75 %).
+
+**Weiterentwickeln statt neu bauen:**
+1. **Umwandeln** (B1): Neontal 1:1 ins Kartenformat, nichts ändert sich sichtbar.
+2. **Gelände unterlegen:** eine Generator-Vorlage unter das bestehende Netz legen (im Mockup:
+   Gelände → Generator, Vorlage wählen; Straßen ebnen sich ein, über Wasser werden sie Brücken).
+   Vorschlag: Kern bleibt eben, sanfte Hänge zu Südstadt und Brückenviertel, Kanal und Vela als
+   echtes Wasser, Hafenbecken am Velahafen.
+3. **Rechtecke lockern:** Gebiete werden gemalte Viertel; Grenzen folgen Straßen, Wasser und Hängen.
+4. **Kleiner, wo es nichts bringt:** leere Ränder und lange Ausfahrten kürzen; reicht die Leistung
+   nicht, Außengegenden ausdünnen. Die Größenordnung bleibt die von heute.
+
+**Kartengrößen für neue Karten:** 1 km, 2 km (Vorgabe), 3 km (wie Neontal). Budgets je Größe,
+geeicht an Neontal.
 
 ## 8. Was noch in den Editor gehört
 
@@ -182,13 +197,14 @@ Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
 | B4 Häuser und Grün | Viertel, Wachsen, Setzen, Abriss; Grün mit Dichte, Vielfalt, Einzeln | gleiche Karte nach Neustart |
 | B5 Gelände | Höhenkarte, Pinsel, Generator, Import/Export | Generator-Karte ist spielbar |
 | B6 Karten-Komfort | Neu-Dialog, Autosave, „Spielbereit?“, Leistungsbudget, Vorschaubild | fremde Karte lädt sicher |
-| B7 Neontal neu | Ausgangskarte nach Abschnitt 7 im Bau-Modus bauen | Mensch nimmt die Karte ab |
+| B7 Neontal weiter | Gelände unterlegen, Gebiete lockern, Ränder kürzen (Abschnitt 7), im Bau-Modus | Mensch nimmt die Karte ab |
 | B8 Abschied Browser-Editor | Rest übernehmen, `tools/strassen_editor` ins Archiv | nichts geht verloren |
 
 ## 11. Offene Entscheidungen (Mensch)
 
 1. Browser-Editor bis B8 einfrieren (nur noch Fehler beheben)?
 2. Gelände-Darstellung: Terrain3D (wenn B0 klappt) oder eigenes Pixel-Gitter?
-3. Kartengrößen: welche Stufen (z. B. 0,6 / 1,2 / 2 km)? Beeinflusst Budgets.
-4. Ausgangskarte: Vorschlag aus Abschnitt 7 so übernehmen?
+3. „Bestehende Map“ als Maßstab: nur der Kern (0,9 km) oder Neontal mit Außengegenden (≈ 2,9 × 1,9 km)?
+   Davon hängen die Größenstufen (Vorschlag 1 / 2 / 3 km) und die Budgets ab.
+4. Ausgangskarte: welche Schritte aus Abschnitt 7 (Gelände unterlegen, Rechtecke lockern, Ränder kürzen)?
 5. Fremde Programme (Gaea) nur für uns intern, im Spiel nur der eigene Generator?

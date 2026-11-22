@@ -164,25 +164,26 @@ button.go:hover{background:#7ff0ff}
     </ul>
     <h3>Karten bauen und bespielen</h3>
     <ul>
-      <li><b>Karten (M):</b> neue Karte mit Gelände-Vorlage, Startwert und Start (leer, Hauptachsen, Beispielstadt); speichern und laden.</li>
+      <li><b>Karten (M):</b> neue Karte mit Gelände-Vorlage, Startwert und Größe 1/2/3 km und Start (leer, Hauptachsen, Neontal als Vorlage); speichern und laden.</li>
       <li><b>▶ Spielen:</b> prüft vorher, ob die Karte spielbereit ist (Netz zusammenhängend, Häuser, Leistungsbudget).</li>
       <li><b>Grün:</b> einzeln setzen oder mit Pinsel; Dichte und Vielfalt per Regler, fertige Mischungen (Park, Wald, Neon-Garten, Wiese).</li>
-      <li><b>Gelände-Generator (T, dann 5):</b> Flusstal, Küste, Hügel, Kessel, Delta; Regler für Relief, Fluss, Meer, Stadtfläche, Terrassen, Verwittern; N würfelt.</li>
+      <li><b>Gelände-Generator (T, dann 5):</b> Neontal heute, Flusstal, Küste, Hügel, Kessel, Delta, auch unter die bestehende Stadt; Regler für Relief, Fluss, Meer, Stadtfläche, Terrassen, Verwittern; N würfelt.</li>
     </ul>
     <h3>Gelände und Generatoren</h3>
     <p>Quelle wird eine <b>Höhenkarte</b> (16 Bit). Fremde Programme (Gaea, World Machine, Gullywash) bleiben optional über Import; im Spiel reicht der eigene Generator, weil er die Stadt kennt (ebener Kern, Flüsse, Brücken).</p>
     <h3>Ausgangskarte</h3>
-    <p>Heute flach, rechteckige Gebiete. Vorschlag: erst Landschaft (Fluss mit Schleife, Aue, Hügel, Hafen), dann Viertel nach Gelände, gebaut mit dem Bau-Modus selbst.</p>
+    <p>Startkarte ist das <b>bestehende Neontal</b>: Kern 904 m plus Außengegenden und A1 (≈ 2,9 × 1,9 km), echtes Netz, Gebiete, Gleise und Plätze. Es wird weiterentwickelt statt neu gebaut: Gelände unterlegen (Generator, Vorlage wählen), Rechtecke zu gemalten Vierteln lockern, leere Ränder kürzen. Neue Karten: 1, 2 oder 3 km.</p>
     <p style="color:var(--dim)">Details, alle Ideen für den Editor, Fahrplan und Quellen: <code>docs/WELTEDITOR_KONZEPT.md</code></p>
   </div>
 </div>
 
-<script src="bau_modus_welt.js?v=9"></script>
-<script src="bau_modus_netz.js?v=9"></script>
-<script src="bau_modus_zeichnen.js?v=9"></script>
-<script src="bau_modus_ui.js?v=9"></script>
-<script src="bau_modus_extras.js?v=9"></script>
-<script src="bau_modus_start.js?v=9"></script>
-<script src="bau_modus_karten.js?v=9"></script>
+<script src="bau_modus_neontal.js?v=15"></script>
+<script src="bau_modus_welt.js?v=15"></script>
+<script src="bau_modus_netz.js?v=15"></script>
+<script src="bau_modus_zeichnen.js?v=15"></script>
+<script src="bau_modus_ui.js?v=15"></script>
+<script src="bau_modus_extras.js?v=15"></script>
+<script src="bau_modus_start.js?v=15"></script>
+<script src="bau_modus_karten.js?v=15"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@
 // Bau-Modus Mockup: Welt-Daten (Gelände, Viertel, Katalog, Gebäude, Bäume).
 // Farben wie src/core/neon_palette.gd.
 
-const WORLD = 1200, HN = 120, CELL = WORLD / HN, ZN = 60, ZCELL = WORLD / ZN;
+// Kartengröße je Karte: Höhenraster 8 m, Viertelraster 16 m. Start: Ausschnitt von Neontal (3 km).
+let WORLD = 0, HN = 0, CELL = 8, ZN = 0, ZCELL = 16;
 const C = {
   asphalt: "#15131d", sidewalk: "#2a2536", curb: "#3a3448", white: "#bbbbcc", yellow: "#e0b830",
   roof: "#0b0910", warm: "#ffd38a", cool: "#8fe8ff", mag: "#ff8bf0", dark: "#0d0c16",
@@ -85,22 +86,6 @@ const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); ret
 // --- Gelände (Höhenkarte, wie später als 16-Bit-PNG) ----------------------
 let H = new Float32Array((HN + 1) * (HN + 1));
 let terrainVer = 1;
-const riverX = (y) => 250 + y * 0.12 + 45 * Math.sin(y / 150);
-
-function genTerrain() {
-  for (let j = 0; j <= HN; j++) for (let i = 0; i <= HN; i++) {
-    const x = i * CELL, y = j * CELL;
-    let h = 6 + 10 * vnoise(x / 260, y / 260, 1) + 4 * vnoise(x / 90, y / 90, 2);
-    const dx = x - 1010, dy = y - 170;
-    h += 38 * Math.exp(-(dx * dx + dy * dy) / (2 * 170 * 170));
-    const f = smooth(470, 330, Math.hypot(x - 640, y - 600));
-    h = lerp(h, 8, f * 0.85);
-    const d = Math.abs(x - riverX(y));
-    h = d < 26 ? -3 : Math.min(h, -1 + (d - 26) * 0.2);
-    H[j * (HN + 1) + i] = h;
-  }
-  terrainVer++;
-}
 function hAt(x, y) {
   const fx = clamp(x / CELL, 0, HN - 0.001), fy = clamp(y / CELL, 0, HN - 0.001);
   const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, W = HN + 1;
@@ -109,19 +94,22 @@ function hAt(x, y) {
 }
 
 // --- Viertel ---------------------------------------------------------------
-let Z = new Uint8Array(ZN * ZN);
+let Z = new Uint8Array(0);
+function setWorld(size) {
+  WORLD = size; HN = Math.round(size / 8); CELL = size / HN; ZN = Math.round(size / 16); ZCELL = size / ZN;
+  H = new Float32Array((HN + 1) * (HN + 1)); Z = new Uint8Array(ZN * ZN); terrainVer++;
+}
+setWorld(NEONTAL.size);
+const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+// Viertel der Ausgangskarte aus den Gebieten von Neontal.
 function genZones() {
-  for (let j = 0; j < ZN; j++) for (let i = 0; i < ZN; i++) {
-    const x = (i + 0.5) * ZCELL, y = (j + 0.5) * ZCELL;
-    let z = 0;
-    if (Math.hypot(x - 1010, y - 170) < 190) z = 5;
-    else if (x < riverX(y) - 34 && y > 80 && y < 1120 && x > 40) z = 2;
-    else if (x > 850 && x < 1170 && y > 360 && y < 940) z = 3;
-    else if (y > 790 && y < 1010 && x > 370 && x < 850) z = 4;
-    else if (Math.hypot(x - 612, y - 528) < 175) z = 1;
-    else if (x > 360 && x < 850 && y > 270 && y < 790) z = 2;
-    Z[j * ZN + i] = z;
-  }
+  Z.fill(0);
+  for (const [z, x0, y0, x1, y1, poly] of NEONTAL.areas)
+    for (let j = Math.max(0, Math.floor(y0 / ZCELL)); j < Math.min(ZN, Math.ceil(y1 / ZCELL)); j++)
+      for (let i = Math.max(0, Math.floor(x0 / ZCELL)); i < Math.min(ZN, Math.ceil(x1 / ZCELL)); i++) {
+        const x = (i + 0.5) * ZCELL, y = (j + 0.5) * ZCELL;
+        if (x >= x0 && x < x1 && y >= y0 && y < y1 && (poly.length < 3 || inPoly(poly, x, y))) Z[j * ZN + i] = z;
+      }
 }
 const zoneAt = (x, y) => {
   const i = Math.floor(x / ZCELL), j = Math.floor(y / ZCELL);
