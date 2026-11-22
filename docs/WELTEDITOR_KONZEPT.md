@@ -35,6 +35,39 @@ fragen muss. Das macht ihn langsam und ungenau, egal wie viel man an der Oberfl�
 
 Mit „Karten erstellen und bespielen“ ist der Bau-Modus im Spiel der einzige Weg.
 
+### Ansicht: die echte 3D-Stadt, dazu der 2D-Plan (Entscheidung Mensch 22.11.)
+
+Weil der Bau-Modus in derselben Szene läuft, sieht man beim Bauen **die Stadt so, wie sie wirklich
+aussieht**: echte GLB-Gebäude, Straßen-Meshes, Licht, Neon, Nebel. Das ist der Weg von
+Cities: Skylines: Man baut in der 3D-Ansicht, Werkzeuge zeigen Vorschauen direkt in der Welt
+(Straße mit voller Breite, Zonenraster beidseits der Straße, Hilfslinien, Einrasten), und
+**Info-Ansichten** färben die Welt nach einem Thema ein. Das 2D-Mockup bleibt die Vorlage für
+Bedienung und Werkzeuge; in Godot wird es **nicht** nachgebaut, sondern gleich in 3D umgesetzt.
+
+- **3D-Ansicht (Hauptansicht):** freie Schrägkamera wie `EditorCamera` aus dem Gebäude-Editor
+  (verschieben, Mausrad 25–900 m Höhe, Q/E drehen), dazu weiches Fahren zu einem Ort. Gezeigt wird
+  die echte Szene; Bürger:innen und Verkehr ruhen im Bau-Modus, das gibt Leistung frei.
+- **Vorschauen in der Welt:** Die Straße beim Ziehen ist schon das echte Mesh (gleicher Baucode,
+  nur die Kachel), halbtransparent; Häuser und Bäume, die weichen müssen, leuchten rot
+  (Farbe je MultiMesh-Instanz); neue Häuser erscheinen als Geist an ihrem Platz; Kurvenradius,
+  Länge und Steigung als Beschriftung am Zeiger.
+- **Überlagerungen auf dem Boden:** Viertel-Raster, Pinselkreis, Hilfslinien, Höhenlinien als eine
+  Überlagerungs-Textur im Boden-Shader (eine Karte für die ganze Welt, 16-m-Zellen ≈ 190 × 190 Pixel)
+  statt vieler Decals.
+- **Info-Ansichten** (Taste, wie Cities: Skylines): Viertel, Höhen, Wasser, Leistungsbudget je Kachel,
+  später Verkehr. Umsetzung als globaler Shader-Parameter, der die Welt einfärbt.
+- **2D-Plan (zusätzlich, Tab):** Draufsicht für Überblick und genaues Zeichnen über die ganze
+  Karte, gezeichnet direkt aus den Netzdaten wie im Mockup (schnell, auch bei 3 km). Dieselben
+  Werkzeuge wirken in beiden Ansichten; der Plan dient auch als Minikarte in der 3D-Ansicht.
+- **Zeigen und Treffen:** Mausstrahl gegen die Höhenkarte (ohne Physik), Gebäude und Bäume über ein
+  Raster-Verzeichnis statt tausender Kollisionskörper.
+- **Pixel-Look:** Der Bau-Modus nutzt die normale Pixel-Darstellung; Beschriftungen und Raster liegen
+  als UI darüber, damit sie scharf bleiben.
+- **Ganze Karte in 3D:** Neontal ist ≈ 2,9 × 1,9 km; von oben sieht man mehr als die heutigen
+  Sichtweiten (`ViewRanges`: Nah bis 420 m, Mittel bis 1 200 m, Licht bis 2 600 m). Für die hohe
+  Bau-Kamera braucht es deshalb eine **Fernstufe je Kachel** (zusammengefasste Klötze mit
+  Fensterlicht, HLOD). Das löst zugleich den offenen Punkt „E5: Übersicht über dem Draw-Call-Budget“.
+
 ## 3. Karten als Spielinhalt
 
 - **Hauptmenü:** Spielen (Karte wählen) · Bauen (Karte wählen oder neu) · Einstellungen.
@@ -114,8 +147,9 @@ oder eigenes Pixel-Gitter (Entscheidung nach Spike B0).
 
 ## 7. Die Ausgangskarte: das bestehende Neontal
 
-**Entscheidung Mensch (22.11.):** Ausgangslage ist die **bestehende Karte**; sie gibt auch die
-Größenordnung vor, gegebenenfalls etwas kleiner. Kein Neubau von null.
+**Entscheidung Mensch (22.11.):** Ausgangslage ist die **bestehende Karte**, und zwar die
+**ganze** Karte mit Außengegenden (≈ 2,9 × 1,9 km); sie gibt die Größenordnung vor, gegebenenfalls
+etwas kleiner. Kein Neubau von null.
 
 Was Neontal heute ist (gemessen an `tools/strassen_editor/data/netz.json`):
 - **Kern** 904 × 904 m (`half_extent` 452), 8 Gebiete als Rechtecke, Kanal am Nordrand.
@@ -141,7 +175,7 @@ schon am echten Neontal etwas: ein GRID-Stück bei x −300, z 631 … 720 häng
    nicht, Außengegenden ausdünnen. Die Größenordnung bleibt die von heute.
 
 **Kartengrößen für neue Karten:** 1 km, 2 km (Vorgabe), 3 km (wie Neontal). Budgets je Größe,
-geeicht an Neontal.
+geeicht an Neontal; 3 km ist die Obergrenze.
 
 ## 8. Was noch in den Editor gehört
 
@@ -183,17 +217,17 @@ geeicht an Neontal.
 ## 9. Schneller, lokaler Neubau (Voraussetzung)
 
 Ziel **unter 50 ms** sichtbares Ergebnis je Aktion: Netz in Kacheln (z. B. 128 m), nur betroffene
-Kacheln neu bauen; Rechnen im `WorkerThreadPool`, Meshes im Haupt-Thread (Muster aus `build_pool.gd`,
+Kacheln neu bauen (auch ihre Fernstufe); Rechnen im `WorkerThreadPool`, Meshes im Haupt-Thread (Muster aus `build_pool.gd`,
 Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
 
 ## 10. Fahrplan (je Schritt ein Commit, Umsetzung als Worker-Auftrag)
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| B0 Spike | Neubau-Zeit je Kachel messen; Terrain3D unter 4.7 laden | Zahlen in `FORTSCHRITT.md`, Entscheidung Terrain3D ja/nein |
+| B0 Spike | Neubau-Zeit je Kachel messen; Terrain3D unter 4.7 laden; ganze Karte von 900 m Höhe: Draw Calls und fps heute und mit Fern-Klötzen je Kachel | Zahlen in `FORTSCHRITT.md`, Entscheidung Terrain3D und Fernstufe |
 | B1 Kartenformat | `user://karten/<name>/`, Netz als Quelle, Umwandlung der heutigen Stadt, Laden im Spiel | Spiel lädt „Neontal“ aus dem neuen Format, Tests grün |
-| B2 Bau-Modus-Gerüst | Hauptmenü „Bauen“, Bau-Kamera, Dock, Verlauf, Bauen ↔ Spielen | Umschalten ohne Neuladen |
-| B3 Straßen | Gerade/Kurve/Raster/Umbauen, Einrasten, Vorschau, Kachel-Neubau | Straße erscheint < 50 ms nach Klick |
+| B2 Bau-Modus-Gerüst | Hauptmenü „Bauen“, 3D-Bau-Kamera (aus `EditorCamera`), 2D-Plan per Tab, Boden-Überlagerung, Dock, Verlauf, Bauen ↔ Spielen | Umschalten ohne Neuladen; ganze Karte flüssig von oben |
+| B3 Straßen | Gerade/Kurve/Raster/Umbauen, Einrasten, Vorschau als echtes Mesh in 3D, Kachel-Neubau | Straße erscheint < 50 ms nach Klick |
 | B4 Häuser und Grün | Viertel, Wachsen, Setzen, Abriss; Grün mit Dichte, Vielfalt, Einzeln | gleiche Karte nach Neustart |
 | B5 Gelände | Höhenkarte, Pinsel, Generator, Import/Export | Generator-Karte ist spielbar |
 | B6 Karten-Komfort | Neu-Dialog, Autosave, „Spielbereit?“, Leistungsbudget, Vorschaubild | fremde Karte lädt sicher |
@@ -202,9 +236,9 @@ Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
 
 ## 11. Offene Entscheidungen (Mensch)
 
+Geklärt am 22.11.: ganze Karte als Maßstab (Abschnitt 7); 3D-Bauansicht plus 2D-Plan (Abschnitt 2).
+
 1. Browser-Editor bis B8 einfrieren (nur noch Fehler beheben)?
 2. Gelände-Darstellung: Terrain3D (wenn B0 klappt) oder eigenes Pixel-Gitter?
-3. „Bestehende Map“ als Maßstab: nur der Kern (0,9 km) oder Neontal mit Außengegenden (≈ 2,9 × 1,9 km)?
-   Davon hängen die Größenstufen (Vorschlag 1 / 2 / 3 km) und die Budgets ab.
-4. Ausgangskarte: welche Schritte aus Abschnitt 7 (Gelände unterlegen, Rechtecke lockern, Ränder kürzen)?
-5. Fremde Programme (Gaea) nur für uns intern, im Spiel nur der eigene Generator?
+3. Ausgangskarte: welche Schritte aus Abschnitt 7 (Gelände unterlegen, Rechtecke lockern, Ränder kürzen)?
+4. Fremde Programme (Gaea) nur für uns intern, im Spiel nur der eigene Generator?
