@@ -270,12 +270,12 @@ function terraBrush(dt) {
 
 // --- Probefahrt ------------------------------------------------------------------
 function toggleCar() {
-  if (S.car) { S.car = null; S.follow = false; $("play").classList.remove("on"); toast("Probefahrt beendet"); return; }
+  if (S.car) { S.car = null; S.follow = false; $("probe").classList.remove("on"); toast("Probefahrt beendet"); return; }
   let best = null, bd = Infinity;
   for (const s of segs.values()) { const n = nearestOnPoly(s.poly, view.x, view.y); if (n.d < bd) { bd = n.d; best = s; } }
   if (!best) return;
   S.car = { seg: best, fwd: true, d: 0, v: 14 }; S.follow = true;
-  $("play").classList.add("on");
+  $("probe").classList.add("on");
   toast("Probefahrt: Im Spiel säßest du jetzt am Steuer. F beendet.");
 }
 function carStep(dt) {
@@ -311,12 +311,8 @@ function frame(t) {
     if (vx !== view.x || vy !== view.y) { S.follow = false; const w = toWorld(S.mouse.sx, S.mouse.sy); S.mouse.x = w.x; S.mouse.y = w.y; updateTool(S.keys.has("Shift")); }
   }
   if (S.down && !S.pan) {
-    if (S.tool === "terrain") terraBrush(dt);
-    if (S.tool === "green" && (S.brushAcc += dt) > 0.06) {
-      S.brushAcc = 0;
-      if (S.keys.has("Shift")) trees = trees.filter((o) => Math.hypot(o.x - S.mouse.x, o.y - S.mouse.y) > S.brush);
-      else scatterTrees(S.mouse.x, S.mouse.y, S.brush, Math.max(1, Math.round(S.brush / 12)), [TREES[S.tree]]);
-    }
+    if (S.tool === "terrain" && S.terra !== "gen") terraBrush(dt);
+    if (S.tool === "green" && (S.brushAcc += dt) > 0.06) { S.brushAcc = 0; greenTick(); }
   }
   carStep(dt);
   if (S.car && S.follow) { const p = carPose(); view.x = lerp(view.x, p.x, 0.12); view.y = lerp(view.y, p.y, 0.12); }
@@ -345,11 +341,13 @@ function render(t) {
   if (K()) { ctx.globalCompositeOperation = "lighter"; const gl = glow(C.lamp); for (const l of lamps) ctx.drawImage(gl, l.x - 7, l.y - 7, 14, 14); ctx.globalCompositeOperation = "source-over"; }
   for (const b of blds) if (b.x > vb.x0 - 40 && b.x < vb.x1 + 40 && b.y > vb.y0 && b.y < vb.y1) objs.push({ b, key: b.y + Math.max(b.w, b.d) / 2 });
   for (const tr of trees) if (tr.x > vb.x0 && tr.x < vb.x1 && tr.y > vb.y0 && tr.y < vb.y1) objs.push({ tree: true, ...tr, ref: tr, key: tr.y });
+  if (g && g.kind === "plant") objs.push({ tree: true, ...g.p, ghostPlant: true, key: g.p.y });
   if (g && g.kind === "bld") objs.push({ b: g.b, ghost: true, key: g.b.y + Math.max(g.b.w, g.b.d) / 2 });
   objs.sort((a, b) => a.key - b.key);
   const vic = new Set(g && g.vic ? [...g.vic.blds, ...g.vic.trees] : []);
   const hov = S.tool === "bulldoze" && S.hover ? S.hover.o : null;
   for (const o of objs) {
+    if (o.ghostPlant) { ctx.globalAlpha = 0.75; drawTree(o, t, g.ok ? null : C.red); ctx.globalAlpha = 1; continue; }
     if (o.tree) { const ref = o.ref || o; drawTree(o, t, vic.has(ref) || hov === ref ? C.red : null); continue; }
     if (o.ghost) { ctx.globalAlpha = 0.85; drawBld(o.b, t, g.ok ? null : C.red); ctx.globalAlpha = 1; outline(o.b, g.ok ? C.cyan : C.red); continue; }
     const red = vic.has(o.b) || hov === o.b;
@@ -411,7 +409,7 @@ function drawOverlay() {
   if (g && g.kind === "road" && g.C) { ctx.strokeStyle = rgba(C.cyan, 0.4); ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.lineTo(g.C.x, g.C.y); ctx.lineTo(g.B.x, g.B.y); ctx.stroke(); ring(g.C.x, g.C.y, 4 * px, C.cyan); }
   if (S.A) ring(S.A.x, S.A.y, 6 * px, C.ny);
   if (S.snap && S.tool === "road") ring(S.snap.x, S.snap.y, (S.snap.kind === "node" ? 8 : 6) * px, S.snap.kind === "node" ? C.green : C.cyan);
-  if (["zone", "green", "terrain"].includes(S.tool)) {
+  if (S.tool === "zone" || (S.tool === "green" && S.gMode !== "single") || (S.tool === "terrain" && S.terra !== "gen")) {
     ctx.strokeStyle = S.tool === "zone" ? ZONES[S.zone]?.col || C.white : S.tool === "green" ? C.green : C.orange;
     ctx.beginPath(); ctx.arc(m.x, m.y, S.brush, 0, 7); ctx.stroke();
   }

@@ -77,13 +77,9 @@ function buildDock() {
     sub.append(...f.map(([z, n]) => el("button", { cls: bldFilter === z ? "on" : "", on: { click: () => { bldFilter = z; buildDock(); } } }, n)));
     for (const m of CAT.filter((m) => bldFilter < 0 || m.z === bldFilter)) st.append(card(m.n, `${m.w}×${m.d} m · ${m.h} m`, imgOf(m.k), S.bld === m, () => { S.bld = m; buildDock(); }));
   } else if (S.tool === "green") {
-    sub.append(slider("Pinsel", 8, 80, S.brush, (v) => (S.brush = v)), el("label", {}, "Shift = entfernen"));
-    TREES.forEach((t, i) => st.append(card(t.n, `Krone ${t.r * 2} m`, imgOf(t.k), S.tree === i, () => { S.tree = i; buildDock(); })));
+    greenStrip(st, sub);
   } else if (S.tool === "terrain") {
-    sub.append(...subButtons([["raise", "Heben", "1"], ["lower", "Senken", "2"], ["smooth", "Glätten", "3"], ["flat", "Ebnen", "4"]], S.terra, (id) => { S.terra = id; buildDock(); }));
-    st.append(el("div", { cls: "sub" }, slider("Pinsel", 20, 200, S.brush, (v) => (S.brush = v)), slider("Stärke", 1, 20, S.strength, (v) => (S.strength = v))));
-    st.append(el("button", { cls: "card", on: { click: () => toast("Im Spiel: 16-Bit-Höhenkarte (PNG/EXR) laden, z. B. aus Gaea oder World Machine") } }, el("div", { cls: "sw" }, "⛰"), el("b", {}, "Höhenkarte laden"), el("span", {}, "Gaea, World Machine …")));
-    st.append(el("div", { cls: "note" }, el("b", {}, "Straßen ebnen ihren Streifen selbst. "), "Wasser entsteht unter 0 m; Straßen darüber werden Brücken."));
+    terrainStrip(st, sub);
   } else {
     sub.append(el("label", {}, "Klick oder ziehen"));
     st.append(el("div", { cls: "note" }, el("b", {}, "Abriss: "), "Straße, Haus oder Baum unter der Maus leuchtet rot. Klick entfernt, Ziehen räumt alles auf dem Weg. Cmd+Z holt es zurück."));
@@ -99,12 +95,16 @@ const HINTS = {
   upgrade: "<b>Umbauen:</b> Straßentyp unten wählen, dann eine Straße anklicken.",
   zone: "<b>Viertel malen:</b> Ziehen färbt, Loslassen lässt Häuser an den Straßen wachsen. <kbd>N</kbd> würfelt den Block unter der Maus neu.",
   bld: "<b>Gebäude:</b> rastet an der nächsten Straße ein und schaut zu ihr. <kbd>E</kbd> dreht · <kbd>Alt</kbd> frei setzen.",
-  green: "<b>Grün:</b> Ziehen pflanzt, <kbd>Shift</kbd>+Ziehen entfernt. Straßen und Häuser bleiben frei.",
-  terrain: "<b>Gelände:</b> Ziehen formt. <kbd>1</kbd> Heben · <kbd>2</kbd> Senken · <kbd>3</kbd> Glätten · <kbd>4</kbd> Ebnen",
+  single: "<b>Grün einzeln:</b> Klick setzt eine Pflanze aus deiner Auswahl (Vielfalt würfelt Art und Größe).",
+  brush: "<b>Grün-Pinsel:</b> Ziehen füllt bis zur eingestellten Dichte auf, nie dichter. Shift+Klick auf Karten mischt Arten. <kbd>Shift</kbd>+Ziehen entfernt.",
+  erase: "<b>Grün entfernen:</b> Ziehen räumt alle Pflanzen im Kreis.",
+  terrain: "<b>Gelände:</b> Ziehen formt. <kbd>1</kbd> Heben · <kbd>2</kbd> Senken · <kbd>3</kbd> Glätten · <kbd>4</kbd> Ebnen · <kbd>5</kbd> Generator",
+  gen: "<b>Gelände-Generator:</b> Vorlage wählen, Regler schieben, <kbd>N</kbd> würfelt. Straßen bleiben und ebnen sich neu, Häuser im Wasser verschwinden.",
   bulldoze: "<b>Abriss:</b> Klick oder ziehen. Rot = wird entfernt.",
 };
 function updateHint() {
-  $("hint").innerHTML = (S.tool === "road" ? HINTS[S.roadMode] : HINTS[S.tool]) +
+  const key = S.tool === "road" ? S.roadMode : S.tool === "green" ? S.gMode : S.tool === "terrain" && S.terra === "gen" ? "gen" : S.tool;
+  $("hint").innerHTML = HINTS[key] +
     " &nbsp;·&nbsp; <span style='opacity:.8'>Rad zoomt · Rechts ziehen/WASD schiebt · <kbd>Tab</kbd> Plan · <kbd>F</kbd> Probefahrt</span>";
 }
 let toastTimer = 0;
@@ -132,12 +132,14 @@ function tipLines() {
   } else if (S.tool === "bld" && g) out.push(`<b>${S.bld.n}</b>`, g.ok ? `<span class="ok">passt</span>` : `<span class="bad">kein Platz</span>`);
   else if (S.tool === "bulldoze" && S.hover) out.push(`<span class="bad">Abreißen: ${S.hover.kind === "bld" ? S.hover.o.m.n : S.hover.kind === "tree" ? "Baum" : TYPES[S.hover.o.type].name}</span>`);
   else if (S.tool === "zone") out.push(`<b>${S.zone ? ZONES[S.zone].name : "Leeren"}</b>`);
-  else if (S.tool === "terrain") out.push(`Boden ${hAt(S.mouse.x, S.mouse.y).toFixed(1)} m`);
+  else if (S.tool === "terrain" && S.terra !== "gen") out.push(`Boden ${hAt(S.mouse.x, S.mouse.y).toFixed(1)} m`);
+  else if (S.tool === "green" && g && g.kind === "plant") out.push(`<b>${g.p.t.n}</b> · ${g.p.h.toFixed(1)} m`, g.ok ? `<span class="ok">passt</span>` : `<span class="bad">kein Platz</span>`);
+  else if (S.tool === "green" && S.gMode === "brush") out.push(`<span class="dim">${densityText()}</span>`);
   return out;
 }
 function updateTip() {
   const lines = tipLines(), t = $("tip");
-  if (!lines.length || S.pan) { t.style.display = "none"; return; }
+  if (!lines.length || S.pan || (!S.mouse.sx && !S.mouse.sy)) { t.style.display = "none"; return; }
   t.innerHTML = lines.join("<br>"); t.style.display = "block";
   const x = Math.min(S.mouse.sx + 18, cw - t.offsetWidth - 8), y = Math.min(S.mouse.sy + 20, ch - t.offsetHeight - 170);
   t.style.left = x + "px"; t.style.top = y + "px";
@@ -146,10 +148,15 @@ let infoKey = null;
 function updateInfo() {
   const box = $("info"), drawing = S.A || S.gridFrom || S.tool === "bld";
   const h = drawing ? null : pick(S.mouse.x, S.mouse.y);
-  const o = h && h.kind === "bld" ? h.o : null;
+  const o = h && (h.kind === "bld" || (h.kind === "tree" && h.o.t && h.o.t.k)) ? h.o : null;
   if (o === infoKey) return;
   infoKey = o;
   if (!o) { box.style.display = "none"; return; }
+  if (!o.m) {
+    const [g2, m2] = o.t.k.split("__");
+    box.innerHTML = `<img src="${thumb(o.t.k)}" alt=""><h3>${o.t.n}</h3><p><code>assets/models/${g2}/${m2}.glb</code></p><p>${o.h.toFixed(1)} m hoch</p>`;
+    box.style.display = "block"; return;
+  }
   const [grp, mdl] = o.m.k.split("__");
   box.innerHTML = `<img src="${thumb(o.m.k)}" alt=""><h3>${o.m.n}</h3><p><code>assets/models/${grp}/${mdl}.glb</code></p>` +
     `<p>${o.m.z ? ZONES[o.m.z].name : "Besonderes Gebäude"}</p><p>${o.m.w}×${o.m.d} m · ${Math.round(o.h)} m hoch</p>` +
@@ -167,6 +174,7 @@ function updateStatus() {
 function updateTool(shift, alt) {
   if (S.tool === "road") roadGhost(shift);
   else if (S.tool === "bld") bldGhost(alt);
+  else if (S.tool === "green") plantGhost();
   else { S.ghost = null; S.snap = null; }
   if (S.tool === "bulldoze") S.hover = pick(S.mouse.x, S.mouse.y);
   updateTip(); updateInfo();
@@ -187,8 +195,8 @@ cv.addEventListener("pointerdown", (e) => {
     const g = S.ghost;
     if (g && g.ok) { commit(); blds.push({ ...g.b, seed: Math.floor(Math.random() * 1e9), born: now() }); poof(g.b.x, g.b.y, C.cyan); }
     else toast("Hier ist kein Platz: Straße, Wasser, Hang oder Nachbarhaus im Weg.", true);
-  } else if (S.tool === "green") { commit(); S.brushAcc = 1; }
-  else if (S.tool === "terrain") { commit(); S.flatH = hAt(m.x, m.y); }
+  } else if (S.tool === "green") plantClick();
+  else if (S.tool === "terrain" && S.terra !== "gen") { commit(); S.flatH = hAt(m.x, m.y); }
   else if (S.tool === "bulldoze") { S.hover = pick(m.x, m.y); bulldoze(); }
   updateTool(e.shiftKey, e.altKey);
 });
@@ -210,7 +218,7 @@ cv.addEventListener("pointerup", (e) => {
   S.down = false;
   if (S.tool === "road" && S.roadMode === "grid") gridRelease();
   if (S.tool === "zone") zoneRelease();
-  if (S.tool === "terrain") { const wet = blds.filter((b) => corners(b).some((p) => hAt(p.x, p.y) < 0)); wet.forEach((b) => poof(b.x, b.y, C.spark)); const w = new Set(wet); blds = blds.filter((b) => !w.has(b)); }
+  if (S.tool === "terrain" && S.terra !== "gen") { const wet = blds.filter((b) => corners(b).some((p) => hAt(p.x, p.y) < 0)); wet.forEach((b) => poof(b.x, b.y, C.spark)); const w = new Set(wet); blds = blds.filter((b) => !w.has(b)); }
   updateTool(e.shiftKey, e.altKey);
 });
 cv.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -232,12 +240,17 @@ window.addEventListener("keydown", (e) => {
   S.keys.add(k);
   if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); if (e.shiftKey ? redo() : undo()) toast(e.shiftKey ? "Wiederholt" : "Rückgängig"); cancelRoad(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey && k !== "Alt") return;
-  if (k === "Escape") { if ($("konzept").classList.contains("open")) toggleKonzept(false); else cancelRoad(); }
+  if (k === "Escape") {
+    const open = ["konzept", "karten", "check"].find((id) => $(id) && $(id).classList.contains("open"));
+    if (open) $(open).classList.remove("open"); else cancelRoad();
+  }
   else if (k === "Tab") { e.preventDefault(); setView(view.mode === "neon" ? "plan" : "neon"); }
   else if (k === "k") toggleKonzept();
+  else if (k === "m") openMaps();
   else if (k === "f") toggleCar();
   else if (k === "v") { view.zones = !view.zones; $("vZone").classList.toggle("on", view.zones); }
   else if (k === "h") { view.contours = !view.contours; $("vHoehe").classList.toggle("on", view.contours); }
+  else if (k === "n" && S.tool === "terrain" && S.terra === "gen") { terraChange(() => gen.seed++, true); buildDock(); toast(`Neu gewürfelt (Startwert ${gen.seed})`); }
   else if (k === "n") rerollAt();
   else if (k === "Enter") cancelRoad();
   else if ((k === "e" || k === "q") && S.tool === "bld") S.rot += (k === "e" ? 1 : -1) * Math.PI / 2;
@@ -249,8 +262,8 @@ window.addEventListener("keydown", (e) => {
     const n = +k;
     if (S.tool === "road" && n >= 1 && n <= 4) { S.roadMode = ["straight", "curve", "grid", "upgrade"][n - 1]; cancelRoad(); buildDock(); updateHint(); }
     else if (S.tool === "zone" && n <= 5) { S.zone = n; buildDock(); }
-    else if (S.tool === "terrain" && n >= 1 && n <= 4) { S.terra = ["raise", "lower", "smooth", "flat"][n - 1]; buildDock(); }
-    else if (S.tool === "green" && n >= 1 && n <= TREES.length) { S.tree = n - 1; buildDock(); }
+    else if (S.tool === "terrain" && n >= 1 && n <= 5) { S.terra = ["raise", "lower", "smooth", "flat", "gen"][n - 1]; gen.dirty = false; buildDock(); updateHint(); }
+    else if (S.tool === "green" && n >= 1 && n <= 3) { S.gMode = ["single", "brush", "erase"][n - 1]; S.ghost = null; buildDock(); updateHint(); }
   }
   updateTool(e.shiftKey, e.altKey);
 });
@@ -267,7 +280,9 @@ $("vHoehe").onclick = () => { view.contours = !view.contours; $("vHoehe").classL
 $("konzeptBtn").onclick = () => toggleKonzept(true);
 $("konzeptZu").onclick = () => toggleKonzept(false);
 $("konzept").addEventListener("click", (e) => { if (e.target.id === "konzept") toggleKonzept(false); });
-$("play").onclick = () => toggleCar();
+$("probe").onclick = () => toggleCar();
+$("play").onclick = () => openCheck();
+$("karteBtn").onclick = () => openMaps();
 
 // --- Startstadt ----------------------------------------------------------------------
 function cityRoad(type, a, b, c) {
@@ -310,4 +325,4 @@ view.z = clamp(Math.min(cw, ch) / 1050, 0.3, 2); view.x = 600; view.y = 640;
 buildDock(); updateHint();
 setInterval(updateStatus, 250);
 requestAnimationFrame(frame);
-setTimeout(() => toast("Mockup: Straße ziehen (R), Viertel malen (Z), Probefahrt (F). K erklärt das Konzept."), 400);
+setTimeout(() => toast("Mockup: Straße ziehen (R), Viertel malen (Z), neue Karte (M), Probefahrt (F). K erklärt das Konzept."), 400);

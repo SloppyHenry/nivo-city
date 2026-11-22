@@ -243,12 +243,22 @@ function drawBld(b, t, tint) {
 function drawTree(o, t, tint) {
   const g = growOf(o, t);
   if (g <= 0) return;
-  const k = K(), r = o.r * (0.4 + 0.6 * g);
-  if (!k) { ctx.fillStyle = tint || rgba(C.green, 0.45); ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, 0, 7); ctx.fill(); return; }
+  const k = K(), r = o.r * (0.4 + 0.6 * g), kind = (o.t && o.t.kind) || "tree", glowCol = o.t && o.t.glow;
+  if (kind === "flower") { // kleine Farbtupfer
+    ctx.fillStyle = tint || (o.t.col || C.ny);
+    for (let i = 0; i < 6; i++) { const a = hash(o.seed || 1, i, 1) * 7, d = r * Math.sqrt(hash(o.seed || 1, i, 2)); ctx.fillRect(o.x + Math.cos(a) * d - 0.25, o.y + Math.sin(a) * d - 0.25 - o.h * k, 0.5, 0.5); }
+    if (glowCol && !tint && k) { ctx.globalCompositeOperation = "lighter"; ctx.drawImage(glow(glowCol), o.x - r * 1.6, o.y - r * 1.6, r * 3.2, r * 3.2); ctx.globalCompositeOperation = "source-over"; }
+    return;
+  }
+  if (!k) { ctx.fillStyle = tint || rgba(kind === "bush" ? C.leaf2 : C.green, 0.45); ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, 0, 7); ctx.fill(); return; }
   ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(o.x + 1, o.y + 0.6, r * 0.8, r * 0.45, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#241a14"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x, o.y - o.h * k * 0.45 * g); ctx.stroke();
-  const cy = o.y - o.h * k * 0.7 * g;
-  ctx.fillStyle = tint || C.leaf; ctx.beginPath(); ctx.arc(o.x, cy, r, 0, 7); ctx.fill();
+  let cy;
+  if (kind === "bush") cy = o.y - o.h * k * 0.5 * g;
+  else {
+    ctx.strokeStyle = "#241a14"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x, o.y - o.h * k * 0.45 * g); ctx.stroke();
+    cy = o.y - o.h * k * 0.7 * g;
+  }
+  ctx.fillStyle = tint || (o.t && o.t.col) || C.leaf; ctx.beginPath(); ctx.arc(o.x, cy, r, 0, 7); ctx.fill();
   ctx.fillStyle = tint || C.leaf2; ctx.beginPath(); ctx.arc(o.x - r * 0.3, cy - r * 0.3, r * 0.55, 0, 7); ctx.fill();
-  if (o.t && o.t.glow && !tint) { ctx.globalCompositeOperation = "lighter"; ctx.drawImage(glow(o.t.glow), o.x - r * 2, cy - r * 2, r * 4, r * 4); ctx.globalCompositeOperation = "source-over"; }
+  if (glowCol && !tint) { ctx.globalCompositeOperation = "lighter"; ctx.drawImage(glow(glowCol), o.x - r * 2, cy - r * 2, r * 4, r * 4); ctx.globalCompositeOperation = "source-over"; }
 }

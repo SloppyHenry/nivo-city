@@ -2,8 +2,13 @@
 
 Stand 2026-11-22. Anlass: Der Browser-Editor (`tools/strassen_editor/`) fühlt sich behäbig, unsauber
 und unintuitiv an; Gebäude und Assets sieht man nicht so, wie sie im Spiel stehen; das Gelände gefällt nicht.
+
+**Entscheidung Mensch (22.11.):** Der Editor wird ein **Hauptwerkzeug im Spiel**. Spieler:innen erstellen
+dort eigene Karten und bespielen sie danach. Damit ist er kein Entwickler-Werkzeug mehr, sondern ein
+Spielmodus mit denselben Ansprüchen an Bedienung, Tempo und Stabilität wie das Fahren.
+
 Mockup zum Ausprobieren: `mockup/bau_modus.html` (Server `mockup` aus `.claude/launch.json`,
-dann `http://127.0.0.1:8765/mockup/bau_modus.html`). Das Mockup ist eine Browser-Attrappe für die
+dann `http://127.0.0.1:8765/mockup/bau_modus.html`). Es ist eine Browser-Attrappe für die
 **Bedienung**; Klötze stehen für die echten Modelle.
 
 ## 1. Befund (gemessen am 22.11.)
@@ -24,109 +29,166 @@ fragen muss. Das macht ihn langsam und ungenau, egal wie viel man an der Oberfl�
 
 | Weg | Plus | Minus |
 |---|---|---|
-| Browser-Editor weiterbauen | vorhanden, schnelle UI | bleibt Nachbau; echte Modelle, Licht und Kreuzungen nie 1:1; Wartezeiten bleiben |
-| Godot-**Editor**-Plugin (`@tool`, `EditorPlugin`) | echte Szene im Godot-Editor | Godot-Editor-Bedienung statt Spiel-Gefühl; Plugin-Code und Spiel-Code driften; schwer für „Probefahrt“ |
-| **Bau-Modus im Spiel** (empfohlen) | gleiche Szene, gleiche Meshes, gleiches Licht; Probefahrt per Taste; ein Code-Pfad; später Spielfeature | UI in Godot bauen; Neubau muss schnell und lokal werden |
+| Browser-Editor weiterbauen | vorhanden, schnelle UI | Spieler:innen haben keinen Browser-Server; Nachbau, Wartezeiten bleiben |
+| Godot-**Editor**-Plugin (`@tool`, `EditorPlugin`) | echte Szene im Godot-Editor | Im ausgelieferten Spiel nicht vorhanden → für das neue Ziel ausgeschlossen |
+| **Bau-Modus im Spiel** (gesetzt) | gleiche Szene, gleiche Meshes, gleiches Licht; „Bauen ↔ Spielen“ per Taste; ein Code-Pfad | UI in Godot bauen; Neubau muss schnell und lokal werden |
 
-Der Bau-Modus ist eine Kamera (Draufsicht, schräg, frei zoombar) plus Werkzeug-Dock über der laufenden
-Stadt. `StreetLiveReload` zeigt, dass der Neubau im Spiel grundsätzlich geht; heute baut er aber das
-ganze Netz neu und lässt Häuser, Laternen und Verkehr alt.
+Mit „Karten erstellen und bespielen“ ist der Bau-Modus im Spiel der einzige Weg.
 
-## 3. Datenmodell: das Netz ist die Quelle
+## 3. Karten als Spielinhalt
 
-- `resources/city/street_net.json`: **Knoten** (id, x, z, Höhe) und **Segmente** (id, a, b, Kontrollpunkt
-  der Bézier-Kurve oder gerade, Typ, Einbahn, Brücke/Tunnel). Keine Override-Liste mehr.
-- Einmalige Umstellung: Generator-Plan + 119 Overrides **einmal** in `street_net.json` backen
-  (`StreetOverrides` ist dafür schon da). Danach ist der Generator nur noch ein Werkzeug
-  („Gebiet generieren“), nicht mehr die Grundlage.
-- Gebäude: Viertel-Karte (Raster, wie im Mockup) + Liste der von Hand gesetzten/entfernten Häuser.
-  Wachsen = `BuildingFiller` an der Straßenfront, mit Startwert, also reproduzierbar.
-- Bepflanzung, Licht & Schilder, Spielorte: bestehende Dateien bleiben.
+- **Hauptmenü:** Spielen (Karte wählen) · Bauen (Karte wählen oder neu) · Einstellungen.
+- **Neue Karte:** Name, Größe (klein/mittel/groß), Gelände-Vorlage mit Vorschau, Startwert,
+  Start „Leeres Land“, „Mit Hauptachsen“ oder „Beispielstadt“ (im Mockup: Taste M).
+- **Ablage:** `user://karten/<name>/` mit `karte.json` (Netz, Gebäude, Pflanzen, Orte, Einstellungen),
+  `hoehe.png` (16 Bit), `viertel.png`, `vorschau.png`. **Nur Daten, kein Code**, damit fremde Karten
+  gefahrlos geladen werden können. Versionsnummer im Format, Umwandler für alte Stände.
+- **Autosave** alle paar Minuten und beim Wechsel zum Spielen; Versionen zum Zurückspringen.
+- **„Spielbereit?“ vor dem Spielen** (im Mockup „▶ Spielen“): Netz zusammenhängend, Sackgassen,
+  genug Häuser, Spielerstart, **Leistungsbudget in %** (Gebäude, Pflanzen, Lichter gegen die
+  Budgets aus `MASTERPLAN.md`). Harte Fehler blockieren, Warnungen nicht.
+- **Teilen** als eine Datei (Zip), später Werkstatt/Liste im Spiel.
+- **Gamepad-Bedienung** von Anfang an mitdenken (Radialmenü für Werkzeuge, Cursor mit Einrasten).
 
-## 4. Straßenwerkzeug wie Cities: Skylines, plus
+## 4. Datenmodell: das Netz ist die Quelle
 
-Im Mockup umgesetzt und testbar:
-- **Gerade** (verkettet), **Kurve** (Start · Richtung · Ende; die nächste Kurve geht tangential weiter),
-  **Raster** (Rechteck aufziehen, Blockgröße), **Umbauen** (Typ einer Straße per Klick ändern).
-- Vorschau in **voller Breite** mit Gehweg und Markierung; ungültig = rot mit Grund.
-- Einrasten: Knoten, Straßenmitte (T-Kreuzung), **Hilfslinien** (Verlängerung gerader Straßen),
-  15°-Winkel und Richtung der Anschlussstraße, Längen in 8-m-Schritten; Shift erzwingt 15°.
-- Am Mauszeiger: Länge, Radius, Steigung, neue Kreuzungen, Brückenlänge, „3 Häuser weichen“.
-- Kreuzungen entstehen von selbst; Häuser/Bäume im Weg leuchten rot und verschwinden beim Bauen;
-  über Wasser wird eine Brücke daraus; der Streifen unter der Straße wird geebnet.
-- Häuser wachsen sofort an neuen Straßen (Viertel-Farbe bestimmt den Katalog).
-- Ein Verlauf für alles (Cmd+Z / Cmd+Shift+Z).
+- Knoten (id, x, z, Höhe) und Segmente (id, a, b, Kontrollpunkt der Bézier-Kurve oder gerade, Typ,
+  Einbahn, Brücke/Tunnel). Keine Override-Liste mehr.
+- Die heutige Stadt wird einmal umgewandelt (Generator-Plan + 119 Overrides → Netz) und ist dann
+  die mitgelieferte „Beispielstadt“.
+- Gebäude: Viertel-Karte + Liste gesetzter/entfernter Häuser. Wachsen = `BuildingFiller` an der
+  Straßenfront, mit Startwert, also reproduzierbar.
 
-Besser als Cities: Skylines (Vorschläge für die Godot-Umsetzung):
-- **Probefahrt (F)**: Spielerauto genau dort absetzen, Esc zurück in den Bau-Modus, gleiche Szene.
-- **Blöcke neu würfeln (N)** statt Häuser einzeln zu tauschen.
-- **Kreuzungs-Klick**: Ampel/Zebrastreifen/Abbiegespuren je Kreuzung umschalten (wie „Node Controller“).
-- **Vorlagen**: Kreisel, Platz mit Brunnen, Bahnhofsvorplatz als Stück zum Absetzen.
-- **Höhen**: Bild-auf/ab hebt das Straßenende (Brücke, Rampe, Tunnel) in 4-m-Schritten.
+## 5. Werkzeuge (Stand Mockup)
 
-## 5. Gebäude und Assets 1:1
+**Straßen wie Cities: Skylines:** Gerade (verkettet), Kurve (Start · Richtung · Ende, nächste Kurve
+tangential), Raster, Umbauen. Vorschau in voller Breite, Einrasten an Knoten, Straßen, Hilfslinien,
+15°-Winkeln und 8-m-Längen. Am Mauszeiger: Länge, Radius, Steigung, neue Kreuzungen, Brückenlänge,
+weichende Häuser. Kreuzungen entstehen von selbst, über Wasser Brücken, Streifen wird geebnet.
 
-- Im Bau-Modus stehen die **echten GLBs** (`BuildingAssets`, `GlbMeta` für Grundfläche/Höhe).
-  Der Geist beim Setzen ist das echte Modell, halbtransparent; rot, wenn es nicht passt.
-- Katalog im Dock mit den vorhandenen Vorschaubildern (`assets/textures/building_thumbs`, 140 Stück).
-- Maus über Haus: Name, Datei, Größe (im Mockup schon so).
-- Tempo: beim Bauen nur Fern-Stufe/Platzhalter für weit entfernte Blöcke; Budgets aus `MASTERPLAN.md` gelten.
+**Viertel und Häuser:** Viertel malen, Häuser wachsen; `N` würfelt einen Block neu; einzelne Häuser
+aus dem Katalog setzen (rasten an der Straße ein, `E` dreht, `Alt` frei); Maus über Haus zeigt das echte Modell.
 
-## 6. Schneller, lokaler Neubau (Voraussetzung)
+**Grün (neu):**
+- **Einzeln** (`1`): eine Pflanze setzen, wie ein Haus; Geist rot, wenn kein Platz.
+- **Pinsel** (`2`): füllt bis zur eingestellten **Dichte** auf (0,1–4 Pflanzen je 100 m²), nie dichter;
+  mehrfaches Überstreichen macht es nicht voller.
+- **Vielfalt** (0–100): 0 = nur die Hauptart in gleicher Größe; 100 = alle gewählten Arten gleich oft,
+  Größe ±35 %. Arten per Shift+Klick zur Mischung hinzufügen.
+- **Mischungen** als Vorlage: Park, Wald, Neon-Garten, Wiese (setzen Arten, Dichte und Vielfalt).
+- **Entfernen** (`3` oder Shift+Ziehen). Bäume, Büsche und Blumen aus den echten Modellen.
 
-Ziel: **unter 50 ms** sichtbares Ergebnis je Aktion, ohne Ruckler.
-- Netz in Kacheln (z. B. 128 m); eine Änderung baut nur die betroffenen Kacheln neu
-  (Straßen-Mesh, Kreuzungen, Markierungen, Laternen, Häuser an der Front).
-- Rechnen im `WorkerThreadPool`, Meshes im Haupt-Thread (Muster aus `build_pool.gd`, Tag
-  `stand-vor-stadtfokus-2026-11-17`).
-- **Erster Schritt ist eine Messung (Spike):** Wie lange braucht `StreetBuilder` heute für eine Kachel?
+**Gelände:** Heben, Senken, Glätten, Ebnen, dazu der **Generator** (`5`, siehe 6). Abriss räumt alles.
 
-## 7. Gelände
+## 6. Gelände-Generator
 
-Heute: Stadt 1 flach (`GroundHeight` = 0), Stadt 2 eine Formel im Code (`TerrainHeight`, Modell
-`kronhoehe_v2`) mit Python-Zwilling. Das ist schwer zu formen und schwer zu beurteilen.
+### Gibt es so etwas schon?
 
-Vorschlag:
-1. **Höhenkarte als Quelle** (16-Bit-PNG oder EXR; 8-Bit-PNG gibt Treppenstufen).
-   `GroundHeight`-Unterklasse liest sie; alle Systeme fragen weiter nur `height_at()`.
-2. **Formen im Bau-Modus** (Heben, Senken, Glätten, Ebnen; im Mockup testbar). Straßen schreiben ihren
-   geebneten Streifen in die Höhenkarte (Logik aus `ConformedHeight`).
-3. **Darstellung**: [Terrain3D](https://github.com/TokisanGames/Terrain3D) (MIT, GPU-Clipmap, Malen,
-   Löcher für Tunnel). Laut Asset Library gibt es v1.1 für Godot 4.5; **ob es mit 4.7 läuft, ist nicht
-   geprüft** → Spike. Alternative: eigenes grobes Gitter wie `TerrainMesh` mit Pixel-Stufen, passend
-   zum Voxel-Look (die alten 435-ms-Ruckler kamen vom Kachel-Meshing im Haupt-Thread).
-4. **Generatoren für die Rohform**, danach von Hand nachformen:
-   - [Gaea](https://quadspinner.com/download) (Community Edition gratis, nur nicht-kommerziell,
-     Export bis 1024×1024): Flusstäler, Erosion, Grate. Für ein Hobby-Projekt passend;
-     bei späterem Verkauf Lizenz nötig.
-   - World Machine (Basic gratis, nicht-kommerziell; Grenzen vor Nutzung prüfen).
-   - Echte Landschaft als Vorlage: [Terraining](https://github.com/nonta1234/terraining-heightmap-generator)
-     (Höhenkarte aus realem Gelände, für Cities: Skylines gebaut).
+Ja, als eigenständige Programme oder Godot-Erweiterungen:
 
-## 8. Generatoren für Straßennetze?
+| Werkzeug | Art | Für uns |
+|---|---|---|
+| [Gaea](https://quadspinner.com/download) | Desktop, Knoten-Graph, Erosion | Sehr gute Rohformen; Community Edition nur nicht-kommerziell, Export bis 1024² |
+| World Machine | Desktop, Erosion | ähnlich; Basic-Grenzen vor Nutzung prüfen |
+| [Gullywash](https://arcade.pirillo.com/gullywash.html) | Browser, Malen + Erosion, 16-Bit-PNG 1024² | schnell zum Ausprobieren; Stand nicht unabhängig geprüft |
+| [Heightmapper (Tangram)](https://github.com/tangrams/heightmapper) / [Terraining](https://github.com/nonta1234/terraining-heightmap-generator) | echte Landschaft als Höhenkarte | gute Vorlagen für glaubwürdige Täler und Küsten |
+| [HTerrain](https://github.com/Zylann/godot_heightmap_plugin) (Godot 4.1+, MIT) | Godot-Plugin mit Generator- und Erosions-Werkzeug | nur im Godot-**Editor**, nicht im Spiel |
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) (MIT) | Godot-Gelände mit Malen, Löchern, LOD | Darstellung; Godot 4.7 ungeprüft |
 
-- [ProbableTrain City Generator](https://probabletrain.itch.io/city-generator): läuft im Browser,
-  Straßen in drei Stufen, Export als SVG/PNG und Höhenkarte. Gut als **Ideen-Vorlage** oder zum
-  Nachzeichnen; als Quelle taugt er nicht (keine Klassen, Kurvenradien, Gehwege).
-- Watabou-Generatoren: mittelalterlich/fantastisch, passt nicht zum Neon-Stil.
-- Empfehlung: kein fremder Generator als Quelle. Unser eigener (`tools/dev/strassennetz_vorlage.py`)
-  wird ein Knopf „Gebiet generieren“ im Bau-Modus; danach formt man von Hand weiter.
+### Empfehlung: eigener Generator im Bau-Modus
 
-## 9. Fahrplan (je Schritt ein Commit, Umsetzung als Worker-Auftrag)
+Weil Spieler:innen Karten im Spiel bauen, darf kein fremdes Programm Pflicht sein. Ein kleiner,
+eigener Generator reicht und kennt die Stadt (Mockup: Gelände → Generator):
+- **Vorlagen:** Flusstal, Küstenstadt, Hügelstadt, Bergkessel, Flussdelta (mit Vorschau).
+- **Regler:** Relief, Rauheit, Fluss, Meer, **Stadtfläche** (ebener, bebaubarer Kern), Terrassen
+  (Pixel-Stufen, passt zum Voxel-Look), Verwittern (einfache Erosion); **Würfeln** (`N`) = neuer Startwert.
+- **Verhalten:** Straßen bleiben und ebnen sich neu ein, über neuem Wasser werden sie Brücken,
+  Häuser im Wasser verschwinden. Alles mit Rückgängig.
+- **Import/Export** einer 16-Bit-Höhenkarte für alle, die mit Gaea, Gullywash oder echten Daten arbeiten wollen.
+- Danach von Hand nachformen (Pinsel).
+
+Technik: Höhenkarte als Quelle (`GroundHeight`-Unterklasse liest sie, alle fragen weiter nur
+`height_at()`); `TerrainHeight`/`kronhoehe_v2` wird eine Generator-Vorlage. Darstellung Terrain3D
+oder eigenes Pixel-Gitter (Entscheidung nach Spike B0).
+
+## 7. Die Ausgangskarte
+
+Heute: 904 × 904 m, **flach**, 13 rechteckige Gebiete (`areas` als Rechtecke), ein Kanal, der Fluss
+liegt außerhalb. Das liest sich wie ein Bebauungsplan, nicht wie ein Ort; darum wirkt sie künstlich,
+egal wie gut einzelne Häuser sind.
+
+Vorschlag: **erst die Landschaft, dann die Stadt**, so wie echte Städte entstehen.
+1. **Gelände zuerst** (Flusstal-Vorlage, von Hand nachformen): Fluss mit einer großen Schleife durch
+   die Karte, flache Aue in der Mitte, ein Hügel im Nordosten, Hang im Süden, Hafenbecken flussabwärts.
+2. **Viertel folgen dem Gelände:** Altstadt in der Flussschleife (krumme Gassen, Brücken), Türme auf
+   der flachen Aue, Werkviertel und Bahnhof flussabwärts an Gleis und Hafen, Villen und Park am Hügel,
+   Vorstadt-Schleifen am Südhang.
+3. **Straßen folgen der Landschaft:** Uferstraßen, Brücken als Engstellen (gut zum Fahren),
+   Serpentinen am Hügel, Raster nur auf der Ebene, Boulevard als Sichtachse auf ein Wahrzeichen.
+4. **Gebaut mit dem neuen Bau-Modus selbst** – die Beispielstadt ist die erste Spielerkarte und
+   prüft so das Werkzeug. Sie wird als „Neontal“ mitgeliefert.
+
+## 8. Was noch in den Editor gehört
+
+**Muss für die erste Spielversion (Kern)**
+- Karten verwalten: neu, speichern, laden, Autosave, Vorschaubild, „Spielbereit?“, Leistungsbudget.
+- Spielerstart und Garagen setzen; Bauen ↔ Spielen auf Knopfdruck.
+- Auswahl, Verschieben, Kopieren, Drehen von allem (wie „Move It“); Mehrfachauswahl mit Rechteck.
+- Ein Verlauf für alles, Tastenkürzel, Gamepad, kurze Einführung beim ersten Start, Kontexthinweise.
+- Info-Ansichten: Verkehr/Erreichbarkeit, Leistung (Heatmap: wo wird es zu voll), Viertel, Höhen.
+
+**Straßen und Verkehr**
+- Einbahnstraßen, Spurenzahl, Abbiegespuren; Kreisel; Höhen setzen (Brücke, Rampe, Tunnel, `Bild↑/↓`).
+- **Kreuzungs-Editor:** Ampel ja/nein, Zebrastreifen je Arm, Vorfahrt, Abbiegeverbote.
+- Parkplätze und Parkstreifen, Haltestellen, Bus-/Tram-Linien, Gleise und Bahnhöfe, Fußwege, Treppen, Plätze.
+- Verkehrsdichte und Fußgängerdichte je Viertel.
+
+**Wasser und Gelände**
+- Fluss, See, Kanal malen (mit Fließrichtung), Ufer als Kaimauer oder Böschung, Strand.
+- Generator (Abschnitt 6), Import/Export Höhenkarte, Pinsel mit Glätten und Ebnen auf Straßenhöhe.
+
+**Gebäude und Charakter**
+- Viertel-Regler: Dichte, Höhe (min/max), Alter, Neon-Anteil; Wahrzeichen setzen.
+- Je Haus: Variante, Fassadenfarbe aus `NeonPalette`, Dachschild, Leuchtreklame mit eigenem Text.
+- Vorlagen/Stempel: eigene Blöcke speichern und wieder absetzen; Spiegeln.
+
+**Licht und Stimmung**
+- Uhrzeit, Wetter (Regen, Nebel), Mondlicht; Straßenlicht-Stil je Viertel (warm, kalt, Natrium).
+- Werbetafeln und Lauflichter platzieren; Farbschema der Karte als Variante der Palette.
+- Musik/Atmo je Viertel.
+
+**Spielinhalte**
+- Zielpunkte, Checkpoints, Rennstrecken, Lieferaufträge, Sammelobjekte (später Missions-Editor).
+- Kamerafahrten (z. B. für das Hauptmenü der Karte), Fotopunkte.
+
+**Später**
+- Karten teilen und herunterladen im Spiel, Bewertungen.
+- Zufallsstadt: Generator für Gelände **und** Netz als Startpunkt („Überrasch mich“).
+
+## 9. Schneller, lokaler Neubau (Voraussetzung)
+
+Ziel **unter 50 ms** sichtbares Ergebnis je Aktion: Netz in Kacheln (z. B. 128 m), nur betroffene
+Kacheln neu bauen; Rechnen im `WorkerThreadPool`, Meshes im Haupt-Thread (Muster aus `build_pool.gd`,
+Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
+
+## 10. Fahrplan (je Schritt ein Commit, Umsetzung als Worker-Auftrag)
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
 | B0 Spike | Neubau-Zeit je Kachel messen; Terrain3D unter 4.7 laden | Zahlen in `FORTSCHRITT.md`, Entscheidung Terrain3D ja/nein |
-| B1 Netz als Quelle | `street_net.json` + Bake der Overrides, Spiel liest es | Spiel sieht aus wie heute, Tests grün |
-| B2 Bau-Kamera + Dock | Taste im Spiel öffnet den Bau-Modus; Draufsicht, Zoom, WASD; Dock-UI | Umschalten ohne Neuladen |
-| B3 Straßenwerkzeug | Gerade/Kurve/Raster/Umbauen, Einrasten, Vorschau, Kachel-Neubau | Straße erscheint < 50 ms nach Klick |
-| B4 Häuser | Viertel malen, Wachsen, Setzen mit echtem Geist, Abriss | gleiche Stadt nach Neustart |
-| B5 Gelände | Höhenkarte, Pinsel, Straßen ebnen, Import 16-Bit-PNG | Kronhöhe als Höhenkarte nachgebaut |
-| B6 Abschied Browser-Editor | Bepflanzung/Schilder/Spielorte in den Bau-Modus, `tools/strassen_editor` ins Archiv | nichts geht verloren |
+| B1 Kartenformat | `user://karten/<name>/`, Netz als Quelle, Umwandlung der heutigen Stadt, Laden im Spiel | Spiel lädt „Neontal“ aus dem neuen Format, Tests grün |
+| B2 Bau-Modus-Gerüst | Hauptmenü „Bauen“, Bau-Kamera, Dock, Verlauf, Bauen ↔ Spielen | Umschalten ohne Neuladen |
+| B3 Straßen | Gerade/Kurve/Raster/Umbauen, Einrasten, Vorschau, Kachel-Neubau | Straße erscheint < 50 ms nach Klick |
+| B4 Häuser und Grün | Viertel, Wachsen, Setzen, Abriss; Grün mit Dichte, Vielfalt, Einzeln | gleiche Karte nach Neustart |
+| B5 Gelände | Höhenkarte, Pinsel, Generator, Import/Export | Generator-Karte ist spielbar |
+| B6 Karten-Komfort | Neu-Dialog, Autosave, „Spielbereit?“, Leistungsbudget, Vorschaubild | fremde Karte lädt sicher |
+| B7 Neontal neu | Ausgangskarte nach Abschnitt 7 im Bau-Modus bauen | Mensch nimmt die Karte ab |
+| B8 Abschied Browser-Editor | Rest übernehmen, `tools/strassen_editor` ins Archiv | nichts geht verloren |
 
-## 10. Offene Entscheidungen (Mensch)
+## 11. Offene Entscheidungen (Mensch)
 
-1. Bau-Modus im Spiel als Richtung? (Empfehlung: ja)
-2. Browser-Editor bis B6 einfrieren (nur noch Fehler beheben)?
-3. Gelände: Terrain3D (wenn B0 klappt) oder eigenes Pixel-Gitter?
-4. Gaea-Lizenz: Projekt bleibt nicht-kommerziell?
+1. Browser-Editor bis B8 einfrieren (nur noch Fehler beheben)?
+2. Gelände-Darstellung: Terrain3D (wenn B0 klappt) oder eigenes Pixel-Gitter?
+3. Kartengrößen: welche Stufen (z. B. 0,6 / 1,2 / 2 km)? Beeinflusst Budgets.
+4. Ausgangskarte: Vorschlag aus Abschnitt 7 so übernehmen?
+5. Fremde Programme (Gaea) nur für uns intern, im Spiel nur der eigene Generator?

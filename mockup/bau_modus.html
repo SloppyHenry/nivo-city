@@ -21,7 +21,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 canvas#map{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 .hud{position:fixed;z-index:5}
-#top{top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap}
+#top{top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:nowrap;overflow-x:auto}
 #top>*{pointer-events:auto}
 .brand{font-family:Silk,monospace;letter-spacing:.08em;color:var(--pink);text-shadow:0 0 8px #ff2fd088;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
 .brand small{color:var(--dim);font-family:ui-monospace,monospace;letter-spacing:0;margin-left:8px;text-shadow:none;font-size:11px}
@@ -78,6 +78,28 @@ input[type=checkbox]{accent-color:var(--cyan)}
 #konzept th,#konzept td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 #konzept th{color:var(--dim);font-weight:500;background:#0c0818}
 #konzept .x{float:right}
+#karten{inset:0;background:#05030acc;display:none;align-items:center;justify-content:center;z-index:20}
+#karten.open{display:flex}
+#karten .box{width:min(980px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--panel2);border:1px solid var(--violet);border-radius:16px;padding:20px 24px}
+#karten h2{font-family:Silk,monospace;color:var(--pink);margin:0 0 8px;font-weight:400}
+#karten h3{color:var(--cyan);margin:6px 0 8px;font-size:14px}
+#karten .x{float:right}
+#karten .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+@media (max-width:760px){#karten .cols{grid-template-columns:1fr}}
+#karten .cards{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.row input[type=text],#karten input[type=text]{font:inherit;color:var(--text);background:#0c0818;border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0;flex:1}
+button.go{background:var(--cyan);color:#07040f;font-weight:700}
+button.go:hover{background:#7ff0ff}
+.maprow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0}
+.maprow>div{flex:1;min-width:0;font-size:12.5px}
+.dim{color:var(--dim);font-size:12px}
+#check{right:10px;top:62px;width:min(340px,calc(100% - 20px));background:var(--panel2);border:1px solid var(--pink);border-radius:12px;padding:12px 14px;display:none;z-index:12}
+#check.open{display:block}
+#check h3{margin:0 0 8px;font-size:13px;color:var(--pink)}
+#check .ok{color:var(--green)} #check .warn{color:var(--yellow)} #check .bad{color:var(--red)}
+#check div{font-size:12.5px;margin:3px 0}
+@media (max-width:1100px){#top kbd,.brand small{display:none}#top button{padding:6px 8px}}
 @media (max-width:720px){#hint{display:none}#info{display:none!important}.brand small{display:none}}
 </style>
 </head>
@@ -99,7 +121,9 @@ input[type=checkbox]{accent-color:var(--cyan)}
   <div class="spacer"></div>
   <div class="group">
     <button id="konzeptBtn" title="Konzept und Begründung (K)">Konzept <kbd>K</kbd></button>
-    <button id="play" title="Probefahrt: Auto auf die Straße setzen (F)">▶ Probefahrt <kbd>F</kbd></button>
+    <button id="karteBtn" title="Karten: neu, speichern, laden (M)">Karten <kbd>M</kbd></button>
+    <button id="probe" title="Probefahrt ohne Prüfung (F)">Probefahrt <kbd>F</kbd></button>
+    <button id="play" title="Prüfen und die Karte spielen">▶ Spielen</button>
   </div>
 </div>
 
@@ -138,16 +162,27 @@ input[type=checkbox]{accent-color:var(--cyan)}
       <li><b>Gelände formen:</b> Heben, Senken, Glätten, Ebnen. Straßen ebnen ihren Streifen selbst.</li>
       <li><b>Probefahrt (F):</b> ein Auto fährt sofort auf dem neuen Netz. Im Spiel säße man selbst drin.</li>
     </ul>
+    <h3>Karten bauen und bespielen</h3>
+    <ul>
+      <li><b>Karten (M):</b> neue Karte mit Gelände-Vorlage, Startwert und Start (leer, Hauptachsen, Beispielstadt); speichern und laden.</li>
+      <li><b>▶ Spielen:</b> prüft vorher, ob die Karte spielbereit ist (Netz zusammenhängend, Häuser, Leistungsbudget).</li>
+      <li><b>Grün:</b> einzeln setzen oder mit Pinsel; Dichte und Vielfalt per Regler, fertige Mischungen (Park, Wald, Neon-Garten, Wiese).</li>
+      <li><b>Gelände-Generator (T, dann 5):</b> Flusstal, Küste, Hügel, Kessel, Delta; Regler für Relief, Fluss, Meer, Stadtfläche, Terrassen, Verwittern; N würfelt.</li>
+    </ul>
     <h3>Gelände und Generatoren</h3>
-    <p>Statt der Formel im Code eine <b>Höhenkarte</b> (16-Bit-PNG/EXR) als Quelle. Die lässt sich mit Generatoren wie Gaea oder World Machine erzeugen, in Godot mit Terrain3D malen und von Straßen ebnen. Für Straßennetze taugt ein Generator wie ProbableTrain's City Generator höchstens als Vorlage (SVG/PNG), das Netz selbst gehört in den Bau-Modus.</p>
-    <p style="color:var(--dim)">Details, Fahrplan und Quellen: <code>docs/WELTEDITOR_KONZEPT.md</code></p>
+    <p>Quelle wird eine <b>Höhenkarte</b> (16 Bit). Fremde Programme (Gaea, World Machine, Gullywash) bleiben optional über Import; im Spiel reicht der eigene Generator, weil er die Stadt kennt (ebener Kern, Flüsse, Brücken).</p>
+    <h3>Ausgangskarte</h3>
+    <p>Heute flach, rechteckige Gebiete. Vorschlag: erst Landschaft (Fluss mit Schleife, Aue, Hügel, Hafen), dann Viertel nach Gelände, gebaut mit dem Bau-Modus selbst.</p>
+    <p style="color:var(--dim)">Details, alle Ideen für den Editor, Fahrplan und Quellen: <code>docs/WELTEDITOR_KONZEPT.md</code></p>
   </div>
 </div>
 
-<script src="bau_modus_welt.js?v=3"></script>
-<script src="bau_modus_netz.js?v=3"></script>
-<script src="bau_modus_zeichnen.js?v=3"></script>
-<script src="bau_modus_ui.js?v=3"></script>
-<script src="bau_modus_start.js?v=3"></script>
+<script src="bau_modus_welt.js?v=9"></script>
+<script src="bau_modus_netz.js?v=9"></script>
+<script src="bau_modus_zeichnen.js?v=9"></script>
+<script src="bau_modus_ui.js?v=9"></script>
+<script src="bau_modus_extras.js?v=9"></script>
+<script src="bau_modus_start.js?v=9"></script>
+<script src="bau_modus_karten.js?v=9"></script>
 </body>
 </html>
