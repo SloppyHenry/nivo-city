@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bau-Modus Mockup</title>
+<!--
+  Mockup: Bau-Modus im Spiel (Konzept docs/WELTEDITOR_KONZEPT.md).
+  Nur Browser-Attrappe zum Ausprobieren der Bedienung. Im echten Spiel liefe das in Godot
+  in derselben Szene wie das Spiel, mit den echten Modellen statt der Klötze.
+  Start: python3 -m http.server 8765 im Projektordner, dann /mockup/bau_modus.html
+  Koordinaten in Metern: x = Osten, y = Süden (Welt-z im Spiel).
+-->
+<style>
+@font-face{font-family:Silk;src:url('../assets/fonts/Silkscreen-Regular.ttf')}
+:root{
+  --bg:#07040f; --panel:#120c22ee; --panel2:#1a1230; --line:#3a2a60; --text:#e8e2ff; --dim:#a69cc8;
+  --pink:#ff2fd0; --cyan:#22e7ff; --yellow:#ffe14a; --green:#7cff4f; --orange:#ff6a2a; --violet:#a05cff; --red:#ff2a3a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas#map{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.hud{position:fixed;z-index:5}
+#top{top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap}
+#top>*{pointer-events:auto}
+.brand{font-family:Silk,monospace;letter-spacing:.08em;color:var(--pink);text-shadow:0 0 8px #ff2fd088;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.brand small{color:var(--dim);font-family:ui-monospace,monospace;letter-spacing:0;margin-left:8px;text-shadow:none;font-size:11px}
+.group{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{background:#2a1d4a}
+button.on{background:#2a1d4a;border-color:var(--cyan);box-shadow:0 0 10px #22e7ff44 inset}
+button:disabled{opacity:.35;cursor:default;background:transparent}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+kbd{font:11px ui-monospace,monospace;background:#0008;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--dim)}
+.spacer{flex:1}
+#play{color:#07040f;background:var(--pink);font-weight:700}
+#play.on{background:var(--yellow)}
+#dock{left:50%;transform:translateX(-50%);bottom:34px;width:min(1040px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px)}
+#tabs{display:flex;gap:2px;padding:6px 6px 0;overflow-x:auto}
+#tabs button{border-radius:8px 8px 0 0;padding:8px 12px;color:var(--dim)}
+#tabs button.on{color:var(--text);background:var(--panel2);border-color:var(--line);border-bottom-color:transparent;box-shadow:none}
+#tabs button .ico{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+#strip{background:var(--panel2);border-radius:0 0 14px 14px;padding:8px 10px;display:flex;gap:10px;align-items:stretch;overflow-x:auto;min-height:100px}
+.card{flex:0 0 auto;width:112px;white-space:normal;border:1px solid var(--line);border-radius:10px;background:#0c0818;padding:6px;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;color:var(--text)}
+.card:hover{border-color:var(--violet);background:#140d26}
+.card.on{border-color:var(--cyan);box-shadow:0 0 12px #22e7ff55}
+.card canvas,.card img{width:88px;height:46px;image-rendering:pixelated;object-fit:contain}
+.card b{font-size:12px;font-weight:600;line-height:1.2}
+.card span{font-size:10.5px;color:var(--dim);line-height:1.2}
+.card .sw{width:88px;height:46px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:3px}
+.card .sw img{width:36px;height:36px}
+.sub{display:flex;flex-direction:column;gap:3px;padding-right:10px;border-right:1px solid var(--line);min-width:150px;flex:0 0 auto}
+.sub button{text-align:left;padding:5px 8px;display:flex;justify-content:space-between;gap:10px}
+.sub label{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px;justify-content:space-between}
+.note{font-size:11.5px;color:var(--dim);max-width:260px;align-self:center;flex:0 0 auto}
+.note b{color:var(--text)}
+input[type=range]{width:96px;accent-color:var(--cyan)}
+input[type=checkbox]{accent-color:var(--cyan)}
+#status{left:0;right:0;bottom:0;height:26px;display:flex;gap:18px;align-items:center;padding:0 14px;font:11.5px ui-monospace,monospace;color:var(--dim);background:#05030acc;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+#status b{color:var(--text);font-weight:500}
+#tip{pointer-events:none;background:#05030aee;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px/1.5 ui-monospace,monospace;white-space:nowrap;display:none;z-index:8}
+#tip .bad{color:var(--red)} #tip .warn{color:var(--yellow)} #tip .ok{color:var(--green)} #tip .dim{color:var(--dim)}
+#info{right:10px;top:62px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:none}
+#info img{width:96px;height:96px;image-rendering:pixelated;float:right;margin:-2px -2px 0 6px}
+#info h3{margin:0 0 4px;font-size:13px}
+#info p{margin:2px 0;color:var(--dim);font-size:12px}
+#info code{font-size:11px;color:var(--cyan)}
+#hint{left:10px;top:62px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--dim);max-width:min(560px,calc(100% - 290px))}
+#hint b{color:var(--text)}
+#toast{left:50%;top:64px;transform:translateX(-50%);background:#05030aee;border:1px solid var(--cyan);border-radius:10px;padding:8px 14px;display:none;z-index:9;max-width:calc(100% - 32px)}
+#konzept{inset:0;background:#05030acc;display:none;align-items:center;justify-content:center;z-index:20}
+#konzept.open{display:flex}
+#konzept .box{width:min(860px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--panel2);border:1px solid var(--violet);border-radius:16px;padding:22px 26px;box-shadow:0 0 40px #a05cff33}
+#konzept h2{font-family:Silk,monospace;color:var(--pink);margin:0 0 6px;font-weight:400;letter-spacing:.05em}
+#konzept h3{color:var(--cyan);margin:18px 0 6px;font-size:14px}
+#konzept p,#konzept li{color:#d4cdf0;font-size:13.5px}
+#konzept table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}
+#konzept th,#konzept td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#konzept th{color:var(--dim);font-weight:500;background:#0c0818}
+#konzept .x{float:right}
+@media (max-width:720px){#hint{display:none}#info{display:none!important}.brand small{display:none}}
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="Stadtkarte"></canvas>
+
+<div id="top" class="hud">
+  <div class="brand">NEONPIXEL CITY<small>Bau-Modus · Mockup</small></div>
+  <div class="group">
+    <button id="undo" title="Rückgängig (Cmd/Strg+Z)" aria-label="Rückgängig">↶</button>
+    <button id="redo" title="Wiederholen (Cmd/Strg+Shift+Z)" aria-label="Wiederholen">↷</button>
+  </div>
+  <div class="group">
+    <button id="vNeon" class="on" title="Neon-Ansicht mit Höhe (Tab)">Neon</button>
+    <button id="vPlan" title="Plan-Ansicht flach (Tab)">Plan</button>
+    <button id="vZone" title="Viertel einfärben (V)">Viertel</button>
+    <button id="vHoehe" title="Höhenlinien (H)">Höhen</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="group">
+    <button id="konzeptBtn" title="Konzept und Begründung (K)">Konzept <kbd>K</kbd></button>
+    <button id="play" title="Probefahrt: Auto auf die Straße setzen (F)">▶ Probefahrt <kbd>F</kbd></button>
+  </div>
+</div>
+
+<div id="hint" class="hud"></div>
+<div id="info" class="hud"></div>
+<div id="toast" class="hud"></div>
+<div id="tip" class="hud"></div>
+
+<div id="dock" class="hud">
+  <div id="tabs" role="tablist"></div>
+  <div id="strip"></div>
+</div>
+<div id="status" class="hud"></div>
+
+<div id="konzept" class="hud" role="dialog" aria-modal="true" aria-label="Konzept">
+  <div class="box">
+    <button class="x" id="konzeptZu" aria-label="Schließen">✕</button>
+    <h2>Bau-Modus statt Browser-Editor</h2>
+    <p>Dieses Mockup zeigt, wie sich das Bauen anfühlen soll. Im Spiel liefe es <b>in Godot, in derselben Szene wie das Spiel</b>: echte Modelle, echtes Licht, echte Straßen-Meshes. Die Klötze hier sind nur die Browser-Attrappe.</p>
+    <h3>Was heute bremst (gemessen am 22.11.)</h3>
+    <table>
+      <tr><th>Befund</th><th>Folge</th></tr>
+      <tr><td>Gebäude erscheinen erst nach ~48 s (zwei Godot-Prozesse im Hintergrund)</td><td>Werkzeugwechsel fühlt sich kaputt an</td></tr>
+      <tr><td>Straße = dünne Linie, wahres Ergebnis erst nach „Prüfen“ (~10 s Godot-Lauf)</td><td>Man baut blind und prüft hinterher</td></tr>
+      <tr><td>Häuser nur als orange Umrisse, 3D nur als Klötze</td><td>Kein Gefühl für die echte Stadt</td></tr>
+      <tr><td>Straßen werden als 119 „Änderungen“ über den Generator gelegt</td><td>Änderungen können ins Leere laufen, Gebäude springen</td></tr>
+      <tr><td>Logik doppelt: JS im Editor, GDScript im Spiel</td><td>Editor und Spiel sind sich oft nicht einig</td></tr>
+    </table>
+    <h3>Was hier anders ist (bitte ausprobieren)</h3>
+    <ul>
+      <li><b>Straße ziehen wie in Cities: Skylines:</b> echte Breite schon beim Ziehen, Einrasten an Kreuzungen, Straßen und Hilfslinien, 15°-Winkel, Längen in 8-m-Schritten. Länge, Radius und Steigung stehen am Mauszeiger.</li>
+      <li><b>Folgen sofort sichtbar:</b> Häuser im Weg leuchten rot und weichen, Kreuzungen entstehen von selbst, über Wasser wird eine Brücke daraus.</li>
+      <li><b>Häuser wachsen:</b> Viertel malen, die Häuser wachsen an den Straßen aus dem echten Katalog. Ein Klick auf „Neu würfeln“ (R) tauscht einen Block.</li>
+      <li><b>Jedes Haus ist ein echtes Modell:</b> Maus drüber zeigt Name, Datei und Vorschaubild.</li>
+      <li><b>Kurven verketten:</b> nach einer Kurve geht die nächste tangential weiter, wie im Spiel.</li>
+      <li><b>Gelände formen:</b> Heben, Senken, Glätten, Ebnen. Straßen ebnen ihren Streifen selbst.</li>
+      <li><b>Probefahrt (F):</b> ein Auto fährt sofort auf dem neuen Netz. Im Spiel säße man selbst drin.</li>
+    </ul>
+    <h3>Gelände und Generatoren</h3>
+    <p>Statt der Formel im Code eine <b>Höhenkarte</b> (16-Bit-PNG/EXR) als Quelle. Die lässt sich mit Generatoren wie Gaea oder World Machine erzeugen, in Godot mit Terrain3D malen und von Straßen ebnen. Für Straßennetze taugt ein Generator wie ProbableTrain's City Generator höchstens als Vorlage (SVG/PNG), das Netz selbst gehört in den Bau-Modus.</p>
+    <p style="color:var(--dim)">Details, Fahrplan und Quellen: <code>docs/WELTEDITOR_KONZEPT.md</code></p>
+  </div>
+</div>
+
+<script src="bau_modus_welt.js?v=3"></script>
+<script src="bau_modus_netz.js?v=3"></script>
+<script src="bau_modus_zeichnen.js?v=3"></script>
+<script src="bau_modus_ui.js?v=3"></script>
+<script src="bau_modus_start.js?v=3"></script>
+</body>
+</html>
