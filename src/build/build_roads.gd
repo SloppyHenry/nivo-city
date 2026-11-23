@@ -19,6 +19,9 @@ var _life: CityLife
 var _far: FarStreets
 var plans: Array[BuildPlan] = []
 var _life_edits := 0
+var _graph: StreetGraph
+var _graph_task := -1
+var _graph_edits := -1
 var _label := RoadLabel.new()
 ## Vor [method setup] zu setzen: Oberfläche und 2D-Pläne.
 var layer: CanvasLayer
@@ -104,6 +107,8 @@ func restore(state: Dictionary) -> void:
 
 
 func _on_rebuilt(tiles: Array, _lines: Array) -> void:
+	if not editor.is_busy():
+		prepare_graph()
 	_far.rebuild_tiles(_map, tiles)
 	for p: BuildPlan in plans:
 		p.refresh()
@@ -124,16 +129,25 @@ static func _safe_name(raw: String) -> String:
 	return out.substr(0, 40) if not out.is_empty() else "karte"
 
 
-## Spurnetz, Verkehr und Möbel neu bauen, falls sich das Netz geändert hat.
+## Straßengraph im Hintergrund vorbereiten (nach jeder fertigen Änderung gestartet).
+func prepare_graph() -> void:
+	if _graph_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_graph_task)
+	_graph_edits = editor.edits
+	var plan := editor.plan
+	_graph_task = WorkerThreadPool.add_task(func() -> void: _graph = StreetGraph.build(plan))
+
+
+## Ampeln, Spurnetz, Verkehr und Bürger neu bauen, falls sich das Netz geändert hat.
 func rebuild_life() -> void:
 	editor.process(true)
 	if editor.edits == _life_edits:
 		return
 	var t0 := Time.get_ticks_usec()
-	for c: Node in _life.get_children():
-		_life.remove_child(c)
-		c.queue_free()
-	var city := _scene.get_node("Buildings") as CityBuildings
-	_life.build(StreetGraph.build(editor.plan), editor.plan, city.placements)
+	if _graph_task < 0 or _graph_edits != editor.edits:
+		prepare_graph()
+	WorkerThreadPool.wait_for_task_completion(_graph_task)
+	_graph_task = -1
+	_life.rebuild_traffic(_graph, editor.plan)
 	_life_edits = editor.edits
 	lanes_ms = float(Time.get_ticks_usec() - t0) / 1000.0

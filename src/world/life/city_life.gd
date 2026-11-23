@@ -20,6 +20,8 @@ var vehicles: VehicleTraffic = null
 var citizens: CitizenSpawner = null
 ## Achsparallele Hüllrechtecke der Gebäude (Kollision des Spielerautos).
 var lots: Array[Rect2] = []
+var _spread_left := 0
+var _spread_rng: RandomNumberGenerator = null
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
@@ -49,6 +51,31 @@ func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlaceme
 	_build_citizens(rng)
 
 
+## Nur Ampeln, Spurnetz und Autos neu (Bau-Modus nach Straßenänderungen). Laternen, Möbel,
+## Schilder und die Bürger:innen (samt ihrer alten Ampelsteuerung) bleiben stehen.
+func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
+	for c: Node in get_children():
+		if c is TrafficLights or c == vehicles:
+			remove_child(c)
+			c.queue_free()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	_spread_rng = rng
+	_build_traffic_lights(graph, plan)
+	walks = GraphSidewalks.build(graph, traffic_layout)
+	controller.crosswalks = walks.crosswalks
+	_build_vehicles(graph, plan, rng)
+
+
+## Restliche Autos nach einem Neubau verteilt auf mehrere Frames erzeugen.
+func _process(_delta: float) -> void:
+	if _spread_left <= 0 or vehicles == null or not vehicles.is_processing():
+		return
+	var n := mini(_spread_left, 6)
+	vehicles.spawn_lanes(n, router, controller, _spread_rng)
+	_spread_left -= n
+
+
 ## KI-Autos auf dem Spurnetz (S3.3); Zahl nach Verkehrsdichte.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
 	lanes = LaneNet.build(graph, plan, traffic_layout, walks.crossings)
@@ -59,7 +86,9 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 	var count := VehicleTraffic.target_count(
 		_config().max_vehicles, Settings.data.graphics.traffic_density
 	)
-	vehicles.spawn_lanes(count, router, controller, rng)
+	var first := count if _spread_rng == null else count / 12
+	vehicles.spawn_lanes(first, router, controller, rng)
+	_spread_left = count - first
 	var lights := VehicleLights.new()
 	lights.name = "VehicleLights"
 	vehicles.add_child(lights)

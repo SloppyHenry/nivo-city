@@ -47,8 +47,9 @@ static func spans_in(line: PackedVector2Array, rect: Rect2) -> Array:
 	var inside := false
 	for i: int in line.size() - 1:
 		var seg_len := line[i].distance_to(line[i + 1])
-		for k: int in 9:
-			var t := float(k) / 8.0
+		var steps := maxi(8, ceili(seg_len / 2.0))
+		for k: int in steps + 1:
+			var t := float(k) / float(steps)
 			var p := line[i].lerp(line[i + 1], t)
 			var now := rect.has_point(p)
 			if now and not inside:
