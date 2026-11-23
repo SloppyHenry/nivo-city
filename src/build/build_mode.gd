@@ -23,6 +23,7 @@ var stage := FarStage.new()
 var overlay: GroundOverlay
 var dock: BuildDock
 var roads := BuildRoads.new()
+var houses := BuildHouses.new()
 ## Dauer des letzten Umschaltens in ms (für Messung).
 var last_switch_ms := 0.0
 
@@ -41,6 +42,10 @@ var _stat_t := 0.0
 var _areas_on := false
 var _env: Environment
 var _fog_end := 0.0
+
+
+func _exit_tree() -> void:
+	roads.shutdown()
 
 
 func _ready() -> void:
@@ -103,11 +108,19 @@ func _build_nodes() -> void:
 	dock.plan_toggled.connect(toggle_plan)
 	dock.areas_toggled.connect(_toggle_areas)
 	dock.overlay_toggled.connect(func(on: bool) -> void: overlay.visible = on)
-	dock.tool_selected.connect(func(id: StringName) -> void: roads.set_active(id == &"street"))
+	dock.tool_selected.connect(_on_tool)
 	roads.layer = _layer
 	roads.plans = [_plan_big, _plan_mini]
 	roads.setup(map, _scene3d, _life, history, far_streets)
 	dock.add_extra(roads.bar)
+	houses.setup(map, _scene3d, history, roads, far_tiles, _layer)
+	dock.add_extra(houses.bar)
+	houses.save_pressed.connect(roads.save)
+
+
+func _on_tool(id: StringName) -> void:
+	roads.set_active(id == &"street")
+	houses.set_tool(id)
 
 
 func _make_plan(is_mini: bool) -> BuildPlan:
@@ -167,14 +180,7 @@ func enter_play() -> void:
 
 ## Bürger:innen, Verkehr, Fahrsteuerung und Vogelkamera an/aus.
 func _set_play_processing(on: bool) -> void:
-	var m := Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
-	for n: Node3D in [_life.vehicles, _life.citizens]:
-		if n != null:
-			n.process_mode = m
-			n.visible = on
-	_drive.process_mode = m
-	_modes.process_mode = m
-	_bird.process_mode = m
+	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
 
 
 func _toggle_areas() -> void:
@@ -189,11 +195,13 @@ func toggle_plan() -> void:
 
 
 func undo() -> void:
-	roads.restore(history.undo())
+	if not houses.actions.is_busy():
+		houses.restore(roads, history.undo())
 
 
 func redo() -> void:
-	roads.restore(history.redo())
+	if not houses.actions.is_busy():
+		houses.restore(roads, history.redo())
 
 
 func _on_history_changed() -> void:
@@ -213,6 +221,7 @@ func _process(delta: float) -> void:
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
 	roads.process()
+	houses.process()
 	stage.update(cam.height, true)
 	_sync_plans()
 	_stat_t -= delta
@@ -241,7 +250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if mode == BuildSwitch.Mode.BAUEN:
-		if roads.input(event):
+		if roads.input(event) or houses.input(event):
 			get_viewport().set_input_as_handled()
 			return
 		_on_mouse(event)
@@ -283,7 +292,5 @@ func _on_mouse(event: InputEvent) -> void:
 	var hit: Variant = cam.ground_point(mm.position * k)
 	if hit != null:
 		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)
-	if hit == null:
-		overlay.set_brush(Vector2.ZERO, 0.0)
-	else:
-		overlay.set_brush(hit, 12.0)
+		houses.motion(hit, mm.alt_pressed, mm.position)
+	overlay.set_brush(Vector2.ZERO if hit == null else hit, 0.0 if hit == null else 12.0)

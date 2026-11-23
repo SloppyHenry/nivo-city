@@ -52,8 +52,8 @@ func build() -> void:
 			continue
 		_collect(near, p, CELL)
 	for key: String in near:
-		_add_batch(key, near[key], false)
-		_add_batch(key, near[key], true)
+		add_batch(key, near[key], false)
+		add_batch(key, near[key], true)
 
 
 ## Sortiert [p] in die Zelle der Kantenlänge [cell] ein (Schlüssel Modell@Zelle).
@@ -268,8 +268,8 @@ func _instance(key: String, fern_ab := -1.0) -> Node3D:
 	return root
 
 
-## [batch]: "gruppe/modell@zx,zz" (Modell und Zelle).
-func _add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
+## [batch]: "gruppe/modell@zx,zz" (Modell und Zelle). Auch vom Bau-Modus ([HouseCells]) genutzt.
+func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
 	var key := batch.get_slice("@", 0)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
 	var ab := BuildingAssets.fern_ab(key)

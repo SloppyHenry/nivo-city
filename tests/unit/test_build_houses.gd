@@ -1,0 +1,144 @@
+extends "res://tests/test_case.gd"
+## B4: Häuser und Grün im Bau-Modus – Rundreise Speichern/Laden, Abgleich der Szene mit den
+## Kartendaten (setzen, entfernen, Rückgängig), Pinsel-Dichte, Zell-Neubau.
+
+const KEY := "altstadt/eckhaus_63"
+
+var _nodes: Array[Node] = []
+
+
+func after_each() -> void:
+	for n: Node in _nodes:
+		n.free()
+	_nodes.clear()
+
+
+func _map() -> MapData:
+	var m := MapData.new()
+	m.map_name = "t"
+	m.nodes = [
+		{"id": 0, "x": -200.0, "z": 0.0, "y": 0.0},
+		{"id": 1, "x": 200.0, "z": 0.0, "y": 0.0},
+	]
+	m.segments = [
+		{"id": 0, "a": 0, "b": 1, "class": "GRID", "kind": "strasse", "name": "", "points": []}
+	]
+	return m
+
+
+## Mini-Stadt ohne Szene: ein [CityBuildings] mit einem Generatorhaus bei (50, 50).
+func _world() -> Dictionary:
+	var city := CityBuildings.new()
+	_nodes.append(city)
+	var auto := BuildingOverrides.to_placement(
+		{"key": KEY, "x": 50.0, "z": 50.0, "rot": 0.0}, BuildingAssets.rect(KEY)
+	)
+	auto.area_name = "ALTSTADT"
+	city.placements.append(auto)
+	var far := FarTiles.new()
+	_nodes.append(far)
+	far.build(city.placements)
+	var cells := HouseCells.new()
+	cells.setup(city, far)
+	var m := _map()
+	var sync := HouseSync.new()
+	sync.setup(cells, m, city)
+	return {"city": city, "cells": cells, "sync": sync, "map": m, "auto": auto, "far": far}
+
+
+func test_roundtrip_buildings_green_districts() -> void:
+	var m := _map()
+	m.buildings_placed = [{"key": KEY, "x": 10.5, "z": -20.25, "rot": 90.0}]
+	m.buildings_removed = [{"x": 3.0, "z": 4.0}]
+	m.greenery_objects = [{"key": "baeume/ahorn", "x": 1.5, "z": 2.5, "rot": 33.0, "scale": 1.1}]
+	m.greenery_areas = [{"points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0]], "preset": "park"}]
+	m.districts = [{"name": "ALTSTADT", "x": 5.0, "z": 6.0}]
+	var dir := "user://karten/_test_b4"
+	assert_true(MapStore.save_map(m, dir))
+	var back := MapStore.load_map(dir)
+	assert_true(back != null)
+	if back == null:
+		return
+	assert_eq(back.buildings_placed, m.buildings_placed)
+	assert_eq(back.buildings_removed, m.buildings_removed)
+	assert_eq(back.greenery_objects, m.greenery_objects)
+	assert_eq(back.districts, m.districts)
+	assert_eq(back.greenery_areas.size(), 1)
+
+
+func test_sync_places_and_removes_house() -> void:
+	var w := _world()
+	var cells: HouseCells = w["cells"]
+	var sync: HouseSync = w["sync"]
+	var city: CityBuildings = w["city"]
+	var before := MapState.capture(w["map"])
+	var e := {"key": KEY, "x": -80.0, "z": 30.0, "rot": 0.0}
+	(w["map"] as MapData).buildings_placed.append(e)
+	var after := MapState.capture(w["map"])
+	sync.apply(before, after)
+	assert_eq(city.placements.size(), 2)
+	assert_true(cells.house_at(Vector2(-80.0, 30.0)) != null)
+	var label := HouseCells.label_of("altstadt/eckhaus_63@-1,0")
+	assert_true(city.get_node_or_null(label) != null, "Stapel der Zelle gebaut")
+	sync.apply(after, before)
+	assert_eq(city.placements.size(), 1)
+	assert_true(cells.house_at(Vector2(-80.0, 30.0)) == null)
+	assert_true(city.get_node_or_null(label) == null, "Stapel der Zelle weg")
+
+
+func test_sync_hides_and_revives_generator_house() -> void:
+	var w := _world()
+	var cells: HouseCells = w["cells"]
+	var sync: HouseSync = w["sync"]
+	var auto: GlbPlacement = w["auto"]
+	var before := MapState.capture(w["map"])
+	var c := BuildingOverrides.centroid_of(auto.footprint)
+	(w["map"] as MapData).buildings_removed.append(
+		{"x": snappedf(c.x, 0.01), "z": snappedf(c.y, 0.01)}
+	)
+	var after := MapState.capture(w["map"])
+	sync.apply(before, after)
+	assert_true(cells.house_at(Vector2(50.0, 50.0)) == null, "Haus entfernt")
+	assert_eq((w["city"] as CityBuildings).placements.size(), 0)
+	sync.apply(after, before)
+	assert_true(cells.house_at(Vector2(50.0, 50.0)) == auto, "dasselbe Haus wieder da")
+
+
+func test_sync_green_objects() -> void:
+	var w := _world()
+	var sync: HouseSync = w["sync"]
+	var before := MapState.capture(w["map"])
+	(w["map"] as MapData).greenery_objects.append(
+		{"key": "baeume/ahorn", "x": 70.0, "z": -40.0, "rot": 0.0, "scale": 1.0}
+	)
+	var after := MapState.capture(w["map"])
+	sync.apply(before, after)
+	assert_eq((w["city"] as CityBuildings).kit.size(), 1)
+	sync.apply(after, before)
+	assert_eq((w["city"] as CityBuildings).kit.size(), 0)
+
+
+func test_brush_never_denser_than_density() -> void:
+	var w := _world()
+	var m: MapData = w["map"]
+	var editor := RoadEditor.new()
+	editor.map = m
+	editor.plan = MapPlan.to_plan(m, GroundHeight.new())
+	var actions := HouseActions.new()
+	actions.setup(m, BuildHistory.new(), w["cells"], w["sync"], editor)
+	var g := GreenTool.new()
+	g.actions = actions
+	g.cells = w["cells"]
+	g.set_preset("park")
+	g.density = 1.0
+	g.radius = 20.0
+	g._pos = Vector2(0.0, 120.0)
+	var first := g.stamp()
+	var again := g.stamp()
+	var cap := int(1.0 * PI * 20.0 * 20.0 / 100.0)
+	assert_true(first > 0 and first <= cap, "erster Abdruck füllt bis zur Dichte (%d)" % first)
+	assert_eq(again, 0, "zweiter Abdruck füllt nichts nach")
+	g.mode = GreenTool.Mode.ERASE
+	assert_eq(g.stamp(), first, "Entfernen räumt den Kreis")
+	assert_eq(m.greenery_objects.size(), 0)
+	actions.band_cache.get_bands(true)

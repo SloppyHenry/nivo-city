@@ -25,3 +25,14 @@ static func put_car(
 	drive.car.place(pos, atan2(dir.x, dir.y))
 	modes.mode = PlayerModeSwitch.Mode.AUTO
 	modes.mode_changed.emit(modes.mode)
+
+
+## Bürger:innen und Verkehr sichtbar/aktiv ([param on]) oder ruhend, dazu die [param nodes].
+static func set_processing(on: bool, life: CityLife, nodes: Array) -> void:
+	var m := Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	for n: Node3D in [life.vehicles, life.citizens]:
+		if n != null:
+			n.process_mode = m
+			n.visible = on
+	for n: Node in nodes:
+		n.process_mode = m

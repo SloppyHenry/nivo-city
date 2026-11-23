@@ -8,12 +8,15 @@ const SHADER := preload("res://src/build/far_window.gdshader")
 var tile_count := 0
 var building_count := 0
 
+var _mat: ShaderMaterial
+
 
 ## Baut je Kachel ein Mesh aus [placements]. Liefert die Zahl der Kacheln.
 func build(placements: Array[GlbPlacement]) -> int:
 	for c: Node in get_children():
 		c.queue_free()
 	var mat := ShaderMaterial.new()
+	_mat = mat
 	mat.shader = SHADER
 	mat.set_shader_parameter("window_warm", NeonPalette.WINDOW_WARM)
 	mat.set_shader_parameter("window_cool", NeonPalette.WINDOW_COOL)
@@ -32,6 +35,23 @@ func build(placements: Array[GlbPlacement]) -> int:
 	tile_count = groups.size()
 	building_count = placements.size()
 	return tile_count
+
+
+## Ersetzt das Mesh der Kachel [t] durch die Häuser [list] (Bau-Modus, nach einer Änderung).
+func rebuild_tile(t: Vector2i, list: Array[GlbPlacement]) -> void:
+	var node := get_node_or_null("Kachel_%d_%d" % [t.x, t.y]) as MeshInstance3D
+	if list.is_empty():
+		if node != null:
+			remove_child(node)
+			node.free()
+		return
+	if node == null:
+		node = MeshInstance3D.new()
+		node.name = "Kachel_%d_%d" % [t.x, t.y]
+		node.material_override = _mat
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	node.mesh = _tile_mesh(list, {})
 
 
 static func _tile_mesh(list: Array[GlbPlacement], boxes: Dictionary) -> ArrayMesh:

@@ -37,6 +37,13 @@ func hide(p: GlbPlacement) -> void:
 	_hidden[p] = rec
 
 
+## Blendet [p] nach einem Neubau seines Stapels erneut aus (alte Verweise sind ungültig).
+func rebind(p: GlbPlacement) -> void:
+	if _hidden.has(p):
+		_hidden.erase(p)
+		hide(p)
+
+
 func show(p: GlbPlacement) -> void:
 	for r: Array in _hidden.get(p, []):
 		(r[0] as MultiMesh).set_instance_transform(int(r[1]), r[2])

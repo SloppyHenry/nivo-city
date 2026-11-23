@@ -1,0 +1,208 @@
+class_name HouseCells
+extends RefCounted
+## Zell-Verzeichnis der Stadt-MultiMeshes im Bau-Modus: Häuser und Kleinkram (Dachteile, Vorgärten,
+## Pflanzen) je 120-m-Zelle ([constant CityBuildings.CELL]). Eine Änderung baut nur die Stapel
+## der berührten Zellen neu ([method flush]) und die Fernstufe der berührten 128-m-Kacheln.
+## Inseln (Szenen-Instanzen) bleiben unangetastet und sind nicht entfernbar.
+
+## Zelle (Vector2i) → Array[GlbPlacement].
+var _houses := {}
+var _kit := {}
+## Zelle → Array[String]: gebaute Stapel "gruppe/modell@zx,zz" (zum Wegräumen).
+var _built := {}
+var _tiles := {}
+var _dirty := {}
+var _dirty_tiles := {}
+var _city: CityBuildings
+var _far: FarTiles
+## Vom Straßenbau ausgeblendete Häuser zählen nicht mehr (sie sind so gut wie entfernt).
+var hider: BuildingHider
+## Dauer des letzten [method flush] in ms.
+var last_flush_ms := 0.0
+
+
+func setup(city: CityBuildings, far: FarTiles) -> void:
+	_city = city
+	_far = far
+	for p: GlbPlacement in city.placements:
+		_put(_houses, p)
+		_put(_tiles, p, true)
+	for p: GlbPlacement in city.kit:
+		_put(_kit, p)
+	for c: Vector2i in _houses:
+		_built[c] = _batches(c)
+	for c: Vector2i in _kit:
+		_built[c] = _batches(c)
+
+
+func add_house(p: GlbPlacement) -> void:
+	_city.placements.append(p)
+	_put(_houses, p)
+	_put(_tiles, p, true)
+	_mark(p, true)
+
+
+func add_kit(p: GlbPlacement) -> void:
+	_city.kit.append(p)
+	_put(_kit, p)
+	_mark(p, false)
+
+
+func remove_house(p: GlbPlacement) -> void:
+	_city.placements.erase(p)
+	_take(_houses, p)
+	_take(_tiles, p, true)
+	_mark(p, true)
+
+
+func remove_kit(p: GlbPlacement) -> void:
+	_city.kit.erase(p)
+	_take(_kit, p)
+	_mark(p, false)
+
+
+## Alle Häuser (ohne Inseln) mit Mittelpunkt im Quadrat um [pos] mit Halbkante [r].
+func houses_near(pos: Vector2, r: float, with_islands: bool = false) -> Array[GlbPlacement]:
+	return _near(_houses, pos, r, with_islands)
+
+
+func kit_near(pos: Vector2, r: float) -> Array[GlbPlacement]:
+	return _near(_kit, pos, r, true)
+
+
+## Das Haus (ohne Inseln), dessen Grundriss [pos] enthält, sonst null.
+func house_at(pos: Vector2) -> GlbPlacement:
+	for p: GlbPlacement in _near(_houses, pos, 40.0, false):
+		if p.footprint.size() >= 3 and Geometry2D.is_point_in_polygon(pos, p.footprint):
+			return p
+	return null
+
+
+## Grundrisse aller Häuser (auch Inseln) um [pos] – das „belegt“ für das Einrasten.
+func footprints_near(pos: Vector2, r: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for p: GlbPlacement in _near(_houses, pos, r, true):
+		if p.footprint.size() >= 3:
+			out.append(p.footprint)
+	return out
+
+
+## Alle Häuser der Zellen, die [box] berühren.
+func houses_in_box(box: Rect2) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for p: GlbPlacement in _near(
+		_houses, box.get_center(), maxf(box.size.x, box.size.y) * 0.5 + 30.0, true
+	):
+		if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
+			out.append(p)
+	return out
+
+
+## Baut alle geänderten Zellen neu; liefert sie. Dauer in [member last_flush_ms].
+func flush() -> Array[Vector2i]:
+	var t0 := Time.get_ticks_usec()
+	var done: Array[Vector2i] = []
+	for c: Vector2i in _dirty:
+		_rebuild_cell(c)
+		done.append(c)
+	_dirty.clear()
+	for t: Vector2i in _dirty_tiles:
+		_far.rebuild_tile(t, _tiles.get(t, [] as Array[GlbPlacement]))
+	_dirty_tiles.clear()
+	last_flush_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	return done
+
+
+static func cell_of(p: GlbPlacement) -> Vector2i:
+	return Vector2i(
+		floori(p.transform.origin.x / CityBuildings.CELL),
+		floori(p.transform.origin.z / CityBuildings.CELL)
+	)
+
+
+## Name des Stapels in der Szene (wie [CityBuildings] und [BuildingHider]).
+static func label_of(batch: String) -> String:
+	return batch.replace("/", "_").replace("@", "_").replace(",", "_")
+
+
+func _put(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
+	var c := _tile_of(p) if tile else cell_of(p)
+	if not dict.has(c):
+		dict[c] = [] as Array[GlbPlacement]
+	(dict[c] as Array[GlbPlacement]).append(p)
+
+
+func _take(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
+	var c := _tile_of(p) if tile else cell_of(p)
+	if dict.has(c):
+		(dict[c] as Array[GlbPlacement]).erase(p)
+
+
+static func _tile_of(p: GlbPlacement) -> Vector2i:
+	return BuildTiles.tile_of(Vector2(p.transform.origin.x, p.transform.origin.z))
+
+
+func _mark(p: GlbPlacement, house: bool) -> void:
+	_dirty[cell_of(p)] = true
+	if house:
+		_dirty_tiles[_tile_of(p)] = true
+
+
+func _gone(p: GlbPlacement) -> bool:
+	return hider != null and hider.is_hidden(p)
+
+
+func _near(dict: Dictionary, pos: Vector2, r: float, with_islands: bool) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	var lo := Vector2i(
+		floori((pos.x - r) / CityBuildings.CELL), floori((pos.y - r) / CityBuildings.CELL)
+	)
+	var hi := Vector2i(
+		floori((pos.x + r) / CityBuildings.CELL), floori((pos.y + r) / CityBuildings.CELL)
+	)
+	for x: int in range(lo.x, hi.x + 1):
+		for z: int in range(lo.y, hi.y + 1):
+			for p: GlbPlacement in dict.get(Vector2i(x, z), []):
+				if (with_islands or p.group != IslandPlanner.GROUP) and not _gone(p):
+					out.append(p)
+	return out
+
+
+## Stapelnamen der Zelle [c] aus den Listen (ohne Inseln).
+func _batches(c: Vector2i) -> Array[String]:
+	var out: Array[String] = []
+	for dict: Dictionary in [_houses, _kit]:
+		for p: GlbPlacement in dict.get(c, []):
+			if p.group == IslandPlanner.GROUP:
+				continue
+			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+			if not out.has(b):
+				out.append(b)
+	return out
+
+
+func _rebuild_cell(c: Vector2i) -> void:
+	for b: String in _built.get(c, [] as Array[String]):
+		var label := label_of(b)
+		for n: String in [label, label + CityBuildings.FERN]:
+			var node := _city.get_node_or_null(n)
+			if node != null:
+				_city.remove_child(node)
+				node.free()
+	var groups := {}
+	for dict: Dictionary in [_houses, _kit]:
+		for p: GlbPlacement in dict.get(c, []):
+			if p.group == IslandPlanner.GROUP:
+				continue
+			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+			if not groups.has(b):
+				groups[b] = [] as Array[Transform3D]
+			(groups[b] as Array[Transform3D]).append(p.transform)
+	for b: String in groups:
+		_city.add_batch(b, groups[b], false)
+		_city.add_batch(b, groups[b], true)
+	_built[c] = _batches(c)
+	if hider != null:
+		for p: GlbPlacement in hider.hidden_list():
+			if cell_of(p) == c:
+				hider.rebind(p)

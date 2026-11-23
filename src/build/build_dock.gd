@@ -1,7 +1,7 @@
 class_name BuildDock
 extends Control
 ## Dock des Bau-Modus: Werkzeug-Leiste unten, Statuszeile darüber (Draw Calls, fps, Höhe).
-## Außer „Auswählen“ haben die Werkzeuge noch keine Funktion (kommen mit B3 ff.).
+## „Gelände“ kommt mit B5.
 
 signal tool_selected(tool_id: StringName)
 signal overlay_toggled(on: bool)
@@ -15,11 +15,11 @@ signal play_pressed
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
 	[&"street", "Straße", ""],
-	[&"district", "Viertel", "B4"],
-	[&"house", "Haus", "B4"],
-	[&"green", "Grün", "B4"],
+	[&"district", "Viertel", ""],
+	[&"house", "Haus", ""],
+	[&"green", "Grün", ""],
 	[&"terrain", "Gelände", "B5"],
-	[&"demolish", "Abriss", "B4"],
+	[&"demolish", "Abriss", ""],
 ]
 
 var _status: Label

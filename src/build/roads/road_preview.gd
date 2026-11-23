@@ -40,7 +40,7 @@ func _show_blocks(found: Dictionary) -> void:
 	if polys.is_empty():
 		_blocks.mesh = null
 		return
-	_blocks.mesh = _prisms(polys)
+	_blocks.mesh = prisms(polys)
 	_blocks.material_override = RoadProvisional._ghost_material(BLOCK)
 
 
@@ -60,7 +60,7 @@ static func _square(c: Vector2) -> PackedVector2Array:
 
 
 ## Ein Mesh aus Prismen (Dach und Wände) über den Umrissen [polys].
-static func _prisms(polys: Array[PackedVector2Array]) -> ArrayMesh:
+static func prisms(polys: Array[PackedVector2Array]) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for poly: PackedVector2Array in polys:
