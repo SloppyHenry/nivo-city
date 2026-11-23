@@ -18,6 +18,7 @@ var map: MapData
 var history := BuildHistory.new()
 var cam: BuildCamera
 var far_tiles: FarTiles
+var far_streets: FarStreets
 var stage := FarStage.new()
 var overlay: GroundOverlay
 var dock: BuildDock
@@ -36,6 +37,7 @@ var _plan_mini: BuildPlan
 var _hint: Label
 var _layer := CanvasLayer.new()
 var _stat_t := 0.0
+var _areas_on := false
 var _env: Environment
 var _fog_end := 0.0
 
@@ -72,7 +74,11 @@ func _build_nodes() -> void:
 	_scene3d.add_child(far_tiles)
 	var buildings := _scene3d.get_node("Buildings") as CityBuildings
 	far_tiles.build(buildings.placements)
-	stage.setup(buildings, _life, far_tiles)
+	far_streets = FarStreets.new()
+	far_streets.name = "FarStreets"
+	_scene3d.add_child(far_streets)
+	far_streets.build(map)
+	stage.setup(buildings, _life, [far_tiles, far_streets])
 	overlay = GroundOverlay.new()
 	overlay.name = "GroundOverlay"
 	_scene3d.add_child(overlay)
@@ -94,6 +100,7 @@ func _build_nodes() -> void:
 	dock.undo_pressed.connect(undo)
 	dock.redo_pressed.connect(redo)
 	dock.plan_toggled.connect(toggle_plan)
+	dock.areas_toggled.connect(_toggle_areas)
 	dock.overlay_toggled.connect(func(on: bool) -> void: overlay.visible = on)
 
 
@@ -146,7 +153,7 @@ func enter_play() -> void:
 	_set_play_processing(true)
 	_bird.target = Vector3(spot.x, 0.0, spot.y)
 	_bird.make_current()
-	_put_car(spot)
+	BuildPlayer.put_car(map, _life, _drive, _modes, spot)
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
 
@@ -163,25 +170,9 @@ func _set_play_processing(on: bool) -> void:
 	_bird.process_mode = m
 
 
-## Stellt das Spielerauto auf die nächste Straße am Kamerapunkt (sonst bleibt es beim Vogel).
-func _put_car(spot: Vector2) -> void:
-	var s := MapGeometry.nearest_street(map, spot)
-	var traffic: VehicleTraffic = _life.vehicles
-	if s.is_empty() or traffic == null or traffic.vehicles.is_empty():
-		return
-	var pos: Vector2 = s["pos"]
-	var best: Vehicle = null
-	var best_d := INF
-	for v: Vehicle in traffic.vehicles:
-		var d := Vector2(v.position.x, v.position.z).distance_squared_to(pos)
-		if d < best_d:
-			best_d = d
-			best = v
-	_drive.start(best)
-	var dir: Vector2 = s["dir"]
-	_drive.car.place(pos, atan2(dir.x, dir.y))
-	_modes.mode = PlayerModeSwitch.Mode.AUTO
-	_modes.mode_changed.emit(_modes.mode)
+func _toggle_areas() -> void:
+	_areas_on = not _areas_on
+	overlay.set_areas_visible(_areas_on)
 
 
 func toggle_plan() -> void:
@@ -258,6 +249,8 @@ func _build_key(key: InputEventKey) -> bool:
 			toggle_plan()
 		KEY_G:
 			overlay.visible = not overlay.visible
+		KEY_V:
+			_toggle_areas()
 		KEY_Z:
 			if not ctrl:
 				return false

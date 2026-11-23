@@ -43,12 +43,12 @@ func _paint(map: MapData) -> Image:
 	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
 	for a: Dictionary in map.areas:
 		_fill(
-			img, MapGeometry.area_outline(a), MapGeometry.area_color(str(a.get("name", "")), 0.10)
+			img, MapGeometry.area_outline(a), MapGeometry.area_color(str(a.get("name", "")), 0.18)
 		)
 	if map.canal.size() == 4:
 		var c := map.canal
 		var water := NeonPalette.WATER_SPARK
-		water.a = 0.25
+		water.a = 0.18
 		_fill(
 			img,
 			PackedVector2Array(
@@ -74,3 +74,8 @@ func _fill(img: Image, poly: PackedVector2Array, color: Color) -> void:
 			var p := _rect.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * TEXEL
 			if Geometry2D.is_point_in_polygon(p, poly):
 				img.set_pixel(x, y, color)
+
+
+## Info-Ansicht „Viertel“: Gebietsfarben ein/aus (dezent, Deckkraft ≤ 0,2).
+func set_areas_visible(on: bool) -> void:
+	_mat.set_shader_parameter("area_mix", 1.0 if on else 0.0)

@@ -6,6 +6,7 @@ extends Control
 signal tool_selected(tool_id: StringName)
 signal overlay_toggled(on: bool)
 signal plan_toggled
+signal areas_toggled
 signal undo_pressed
 signal redo_pressed
 signal play_pressed
@@ -52,6 +53,7 @@ func _ready() -> void:
 	grid.toggle_mode = true
 	grid.button_pressed = true
 	grid.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(on))
+	_button(row, "Viertel", "Info-Ansicht Viertel (V)", areas_toggled.emit)
 	_button(row, "Plan", "2D-Plan (Tab)", plan_toggled.emit)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

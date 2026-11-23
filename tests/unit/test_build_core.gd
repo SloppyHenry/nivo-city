@@ -126,3 +126,23 @@ func test_switch_rules() -> void:
 	assert_false(BuildSwitch.play_runs(BuildSwitch.Mode.BAUEN))
 	assert_true(BuildSwitch.build_ui(BuildSwitch.Mode.BAUEN))
 	assert_false(BuildSwitch.build_ui(BuildSwitch.Mode.SPIELEN))
+
+
+func test_far_streets_per_tile() -> void:
+	var m := MapData.new()
+	m.nodes.assign(
+		[{"id": 0, "x": 10.0, "z": 10.0, "y": 0.0}, {"id": 1, "x": 300.0, "z": 10.0, "y": 0.0}]
+	)
+	m.segments.assign([{"id": 0, "a": 0, "b": 1, "class": "MAIN", "kind": "strasse", "points": []}])
+	var fs := FarStreets.new()
+	# Eine gerade Kante: Mittelpunkt in Kachel (1, 0); Asphalt, 2 Kanten, Mittellinie = 4 Streifen.
+	assert_eq(fs.build(m), 1)
+	assert_eq(fs.triangle_count, 8)
+	fs.free()
+
+
+func test_far_streets_normals_and_colors() -> void:
+	var n := FarStreets.normals(PackedVector2Array([Vector2(0, 0), Vector2(10, 0)]))
+	assert_eq(n[0], Vector2(0, 1))
+	assert_eq(n.size(), 2)
+	assert_eq(FarStreets.colors_of({"kind": "gleis"})[1], NeonPalette.NEON_ORANGE)

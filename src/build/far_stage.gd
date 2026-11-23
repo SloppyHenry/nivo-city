@@ -7,15 +7,17 @@ extends RefCounted
 var far := false
 var _buildings: CityBuildings
 var _life: CityLife
-var _tiles: FarTiles
+var _shown: Array[Node3D] = []
 var _detail: Array[GeometryInstance3D] = []
 
 
-func setup(buildings: CityBuildings, life: CityLife, tiles: FarTiles) -> void:
+## [shown]: Nodes, die nur in der Fernstufe sichtbar sind (Gebäude- und Straßenkacheln).
+func setup(buildings: CityBuildings, life: CityLife, shown: Array[Node3D]) -> void:
 	_buildings = buildings
 	_life = life
-	_tiles = tiles
-	_tiles.visible = false
+	_shown = shown
+	for n: Node3D in _shown:
+		n.visible = false
 	for gi: Node in _buildings.find_children("*", "GeometryInstance3D", true, false):
 		if gi is MultiMeshInstance3D or gi.get_parent() != _buildings:
 			_detail.append(gi as GeometryInstance3D)
@@ -36,7 +38,8 @@ func reset() -> void:
 
 func _apply(on: bool) -> void:
 	far = on
-	_tiles.visible = on
+	for n: Node3D in _shown:
+		n.visible = on
 	_life.visible = not on
 	for g: GeometryInstance3D in _detail:
 		if is_instance_valid(g):

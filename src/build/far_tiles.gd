@@ -17,6 +17,9 @@ func build(placements: Array[GlbPlacement]) -> int:
 	mat.shader = SHADER
 	mat.set_shader_parameter("window_warm", NeonPalette.WINDOW_WARM)
 	mat.set_shader_parameter("window_cool", NeonPalette.WINDOW_COOL)
+	mat.set_shader_parameter("accent_a", NeonPalette.NEON_PINK)
+	mat.set_shader_parameter("accent_b", NeonPalette.NEON_CYAN)
+	mat.set_shader_parameter("accent_c", NeonPalette.NEON_VIOLET)
 	var boxes := {}
 	var groups := BuildTiles.group_placements(placements)
 	for t: Vector2i in groups:
@@ -35,6 +38,7 @@ static func _tile_mesh(list: Array[GlbPlacement], boxes: Dictionary) -> ArrayMes
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
+	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for i: int in list.size():
 		var p := list[i]
@@ -42,14 +46,33 @@ static func _tile_mesh(list: Array[GlbPlacement], boxes: Dictionary) -> ArrayMes
 		if not boxes.has(key):
 			boxes[key] = BuildingAssets.far_mesh(key).get_aabb()
 		var box: AABB = boxes[key]
-		var tint: Color = NeonPalette.BUILDING_BASE[i % NeonPalette.BUILDING_BASE.size()]
+		var tint: Color = NeonPalette.BUILDING_BASE[i % NeonPalette.BUILDING_BASE.size()].darkened(
+			0.4
+		)
 		var b := p.transform.basis
-		_add_box(v, n, c, idx, p.transform * box.get_center(), box.size, b.x, b.z, tint)
+		var mid := p.transform * box.get_center()
+		var accent := fposmod(
+			absf(p.transform.origin.x * 0.137 + p.transform.origin.z * 0.291), 1.0
+		)
+		_add_box(
+			v,
+			n,
+			c,
+			uv,
+			idx,
+			mid,
+			box.size,
+			b.x,
+			b.z,
+			tint,
+			Vector2(mid.y + box.size.y * 0.5, accent)
+		)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
 	arrays[Mesh.ARRAY_NORMAL] = n
 	arrays[Mesh.ARRAY_COLOR] = c
+	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -70,12 +93,14 @@ static func _add_box(
 	v: PackedVector3Array,
 	n: PackedVector3Array,
 	c: PackedColorArray,
+	uvs: PackedVector2Array,
 	idx: PackedInt32Array,
 	center: Vector3,
 	size: Vector3,
 	ax: Vector3,
 	az: Vector3,
-	tint: Color
+	tint: Color,
+	extra: Vector2
 ) -> void:
 	var basis := Basis(ax, Vector3.UP, az)
 	var h := size * 0.5
@@ -89,4 +114,5 @@ static func _add_box(
 			v.append(mid + basis * (u * h * s.x + w * h * s.y))
 			n.append(basis * nrm)
 			c.append(tint)
+			uvs.append(extra)
 		idx.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
