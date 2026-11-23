@@ -24,6 +24,7 @@ var overlay: GroundOverlay
 var dock: BuildDock
 var roads := BuildRoads.new()
 var houses := BuildHouses.new()
+var terrain := BuildTerrain.new()
 ## Dauer des letzten Umschaltens in ms (für Messung).
 var last_switch_ms := 0.0
 
@@ -47,6 +48,7 @@ var _fog_end := 0.0
 func _exit_tree() -> void:
 	roads.shutdown()
 	houses.shutdown()
+	terrain.shutdown()
 
 
 func _ready() -> void:
@@ -68,7 +70,9 @@ func _setup() -> void:
 	if map == null:
 		map = MapStore.load_map(MapSource.NEONTAL_DIR)
 	_build_nodes()
-	history.changed.connect(_on_history_changed)
+	history.changed.connect(
+		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
+	)
 	enter_build(true)
 
 
@@ -117,17 +121,19 @@ func _build_nodes() -> void:
 	houses.setup(map, _scene3d, history, roads, far_tiles, _layer)
 	dock.add_extra(houses.bar)
 	houses.save_pressed.connect(roads.save)
+	terrain.setup(map, _scene3d, history, roads, houses, dock)
 
 
 func _on_tool(id: StringName) -> void:
 	roads.set_active(id == &"street")
 	houses.set_tool(id)
+	terrain.set_active(id == &"terrain")
 
 
 func _make_plan(is_mini: bool) -> BuildPlan:
 	var p := BuildPlan.new()
 	p.setup(map, is_mini)
-	p.plan_clicked.connect(_on_plan_clicked)
+	p.plan_clicked.connect(func(w: Vector2) -> void: cam.fly_to(w))
 	_layer.add_child(p)
 	return p
 
@@ -196,21 +202,15 @@ func toggle_plan() -> void:
 
 
 func undo() -> void:
-	if not houses.actions.is_busy():
+	if not houses.actions.is_busy() and not terrain.is_busy():
 		houses.restore(roads, history.undo())
+		terrain.restore()
 
 
 func redo() -> void:
-	if not houses.actions.is_busy():
+	if not houses.actions.is_busy() and not terrain.is_busy():
 		houses.restore(roads, history.redo())
-
-
-func _on_history_changed() -> void:
-	dock.set_history(history.can_undo(), history.can_redo())
-
-
-func _on_plan_clicked(world: Vector2) -> void:
-	cam.fly_to(world)
+		terrain.restore()
 
 
 func _sync_plans() -> void:
@@ -219,6 +219,7 @@ func _sync_plans() -> void:
 
 
 func _process(delta: float) -> void:
+	terrain.process()
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
 	roads.process()
@@ -251,7 +252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if mode == BuildSwitch.Mode.BAUEN:
-		if roads.input(event) or houses.input(event):
+		if roads.input(event) or houses.input(event) or terrain.input(event):
 			get_viewport().set_input_as_handled()
 			return
 		_on_mouse(event)
@@ -294,4 +295,6 @@ func _on_mouse(event: InputEvent) -> void:
 	if hit != null:
 		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)
 		houses.motion(hit, mm.alt_pressed, mm.position)
-	overlay.set_brush(Vector2.ZERO if hit == null else hit, 0.0 if hit == null else 12.0)
+		terrain.motion_cam(cam, mm.position * k, hit)
+	var ring := terrain.brush.radius if terrain.active else 12.0
+	overlay.set_brush(Vector2.ZERO if hit == null else hit, 0.0 if hit == null else ring)

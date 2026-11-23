@@ -12,6 +12,8 @@ const RIM := 24.0
 ## Ausdehnung der geänderten Fläche um eine Linie bzw. um Enden/Kreuzungen in m.
 const REACH_LINE := 14.0
 const REACH_SPOT := 26.0
+## Kacheln je Aufruf beim schrittweisen Einsetzen der Kachel-Meshes.
+const FLUSH_STEP := 4
 
 var last_ms := 0.0
 var last_windows := 0
@@ -91,6 +93,11 @@ class Job:
 	var task := -1
 	var t0 := 0
 	var cells := 0
+	## Fortschritt des schrittweisen Einsetzens ([method RoadRebuild.step]).
+	var next := 0
+	var flushed := 0
+	var touched := {}
+	var t_replace := 0
 
 	func is_done() -> bool:
 		return task < 0 or WorkerThreadPool.is_group_task_completed(task)
@@ -116,24 +123,39 @@ func start(plan: StreetPlanData, ground: GroundHeight, dirty: Dictionary) -> Job
 
 ## Wartet auf [job], setzt die Ergebnisse in [store] ein; liefert die berührten Kacheln.
 func finish(store: RoadStore, job: Job) -> Array:
+	while not step(store, job, INF):
+		pass
+	return job.touched.keys()
+
+
+## Setzt fertige Fenster von [job] nach und nach ein (höchstens [param budget_ms] je Aufruf),
+## dann die Kachel-Meshes. true, wenn alles eingesetzt ist ([code]job.touched[/code] gilt dann).
+func step(store: RoadStore, job: Job, budget_ms: float) -> bool:
 	if job.task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(job.task)
-	var t1 := Time.get_ticks_usec()
-	var touched := {}
-	for i: int in job.wins.size():
-		for t: Vector2i in store.replace_rect(job.wins[i], job.results[i]):
-			touched[t] = true
-	var t2 := Time.get_ticks_usec()
-	store.flush(touched.keys())
-	var t3 := Time.get_ticks_usec()
+		job.task = -1
+		job.t_replace = Time.get_ticks_usec()
+	var t0 := Time.get_ticks_usec()
+	while job.next < job.wins.size():
+		for t: Vector2i in store.replace_rect(job.wins[job.next], job.results[job.next]):
+			job.touched[t] = true
+		job.next += 1
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			return false
+	var keys := job.touched.keys()
+	while job.flushed < keys.size():
+		store.flush(keys.slice(job.flushed, job.flushed + FLUSH_STEP))
+		job.flushed += FLUSH_STEP
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			return false
 	win_ms = job.times
-	t_build = float(t1 - job.t0) / 1000.0
-	t_replace = float(t2 - t1) / 1000.0
-	t_flush = float(t3 - t2) / 1000.0
+	t_build = float(job.t_replace - job.t0) / 1000.0
+	t_replace = float(Time.get_ticks_usec() - job.t_replace) / 1000.0
+	t_flush = 0.0
 	last_windows = job.wins.size()
 	last_cells = job.cells
-	last_ms = float(t3 - job.t0) / 1000.0
-	return touched.keys()
+	last_ms = float(Time.get_ticks_usec() - job.t0) / 1000.0
+	return true
 
 
 ## Wartet auf [job] und verwirft die Ergebnisse (Beenden, Szenenwechsel).

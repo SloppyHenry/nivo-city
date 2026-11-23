@@ -19,6 +19,8 @@ var _far: FarTiles
 var hider: BuildingHider
 ## Dauer des letzten [method flush] in ms.
 var last_flush_ms := 0.0
+## Gelände, dem Häuser und Kleinkram folgen (null = flach, nichts anfassen).
+var ground: GroundHeight
 
 
 func setup(city: CityBuildings, far: FarTiles) -> void:
@@ -36,6 +38,7 @@ func setup(city: CityBuildings, far: FarTiles) -> void:
 
 
 func add_house(p: GlbPlacement) -> void:
+	_lift(p, true)
 	_city.placements.append(p)
 	_put(_houses, p)
 	_put(_tiles, p, true)
@@ -43,6 +46,7 @@ func add_house(p: GlbPlacement) -> void:
 
 
 func add_kit(p: GlbPlacement) -> void:
+	_lift(p, false)
 	_city.kit.append(p)
 	_put(_kit, p)
 	_mark(p, false)
@@ -96,6 +100,36 @@ func houses_in_box(box: Rect2) -> Array[GlbPlacement]:
 		if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
 			out.append(p)
 	return out
+
+
+## Häuser und Kleinkram im Quadrat [box] aufs Gelände setzen (Zellen werden zum Neubau vorgemerkt).
+func lift_area(box: Rect2) -> int:
+	var n := 0
+	var r := maxf(box.size.x, box.size.y) * 0.5 + 40.0
+	for house: bool in [true, false]:
+		var list := (
+			houses_near(box.get_center(), r, true) if house else kit_near(box.get_center(), r)
+		)
+		for p: GlbPlacement in list:
+			if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
+				if _lift(p, house):
+					_mark(p, house)
+					n += 1
+	return n
+
+
+## Ändert die Höhe von [p] auf das Gelände (Unterschied zur zuletzt gesetzten Höhe).
+func _lift(p: GlbPlacement, house: bool) -> bool:
+	if ground == null or p.group == IslandPlanner.GROUP:
+		return false
+	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
+	var y := TerrainFollow.house_height(ground, o, p.footprint if house else PackedVector2Array())
+	var old: float = p.get_meta(&"ty", 0.0)
+	if is_equal_approx(old, y):
+		return false
+	p.transform.origin.y += y - old
+	p.set_meta(&"ty", y)
+	return true
 
 
 ## Baut alle geänderten Zellen neu; liefert sie. Dauer in [member last_flush_ms].
@@ -201,6 +235,9 @@ func _rebuild_cell(c: Vector2i) -> void:
 	for b: String in groups:
 		_city.add_batch(b, groups[b], false)
 		_city.add_batch(b, groups[b], true)
+		var mid := _city.get_node_or_null(label_of(b) + CityBuildings.FERN) as GeometryInstance3D
+		if mid != null:
+			FarStage.adopt(mid)
 	_built[c] = _batches(c)
 	if hider != null:
 		for p: GlbPlacement in hider.hidden_list():

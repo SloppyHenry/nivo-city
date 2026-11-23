@@ -136,7 +136,7 @@ func _height(
 	p: Vector2, hill: FastNoiseLite, peaks: FastNoiseLite, val: FastNoiseLite, det: FastNoiseLite
 ) -> float:
 	var y := hill.get_noise_2d(p.x, p.y) * HILL_AMP * hills
-	var m := maxf(peaks.get_noise_2d(p.x, p.y) - 0.1, 0.0) / 0.9
+	var m := clampf((peaks.get_noise_2d(p.x, p.y) + 0.1) / 0.5, 0.0, 1.3)
 	y += m * m * MOUNTAIN_AMP * mountains
 	y += det.get_noise_2d(p.x, p.y) * 1.5 * (hills + mountains)
 	var ridge := 1.0 - absf(val.get_noise_2d(p.x, p.y)) * 2.0

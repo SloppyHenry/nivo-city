@@ -7,11 +7,15 @@ const SHADER := preload("res://src/build/far_streets.gdshader")
 ## Höhe über dem Boden in m (über Fahrbahn und Gehweg des Spiels).
 const LIFT := 0.35
 ## Breite der leuchtenden Kante und Mittellinie in m.
+## Zusätzliche Höhe über dem Gelände in m (Dämme und Einschnitte der Straßen).
+const TERRAIN_AIR := 2.5
 const EDGE := 1.6
 const CENTER := 0.9
 ## Ab dieser Fahrbahnbreite (m) gibt es Kantenlinien und Mittellinie.
 const MIN_LINES := 8.0
 
+## Gelände, auf dem die Straßen liegen (null = flach); gibt ein Stück Luft gegen Böschungen.
+var ground: GroundHeight
 var tile_count := 0
 var triangle_count := 0
 ## Nur diese Kacheln bauen (leer = alle).
@@ -124,6 +128,10 @@ func _add_segment(tiles: Dictionary, line: PackedVector2Array, seg: Dictionary) 
 				_strip(arr, i, 0.0, CENTER, NeonPalette.NEON_YELLOW.darkened(0.3), 1.0)
 
 
+func _lift_at(q: Vector2) -> float:
+	return 0.0 if ground == null else maxf(ground.height_at(q.x, q.y), 0.0) + TERRAIN_AIR
+
+
 ## Streifen von Punkt [i] zu [i]+1, um [offset] seitlich verschoben, [width] breit.
 func _strip(arr: Array, i: int, offset: float, width: float, color: Color, glow: float) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -137,7 +145,7 @@ func _strip(arr: Array, i: int, offset: float, width: float, color: Color, glow:
 		var n := _nrm[i + k]
 		for side: float in [-1.0, 1.0]:
 			var q := p + n * (offset + side * width * 0.5)
-			v.append(Vector3(q.x, y, q.y))
+			v.append(Vector3(q.x, y + _lift_at(q), q.y))
 			c.append(color)
 			uv.append(Vector2(glow, 0.0))
 	ix.append_array([base, base + 1, base + 2, base + 1, base + 3, base + 2])

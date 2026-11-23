@@ -59,6 +59,11 @@ func setup(
 	bar.save_pressed.connect(save)
 
 
+## Fernstufe der Straßen auf dem Gelände zeichnen (null = flach).
+func set_far_ground(g: GroundHeight) -> void:
+	_far.ground = g
+
+
 func set_active(on: bool) -> void:
 	active = on
 	bar.visible = on
@@ -70,6 +75,8 @@ func set_active(on: bool) -> void:
 func process() -> void:
 	store.poll()
 	editor.process()
+	if _graph_task >= 0 and _graph_edits != editor.life_stamp() and not editor.is_busy():
+		prepare_graph()
 
 
 ## Zeiger bewegt ([world] schon auf dem Boden).
@@ -143,7 +150,7 @@ func prepare_graph() -> void:
 		if not WorkerThreadPool.is_task_completed(_graph_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_graph_task)
-	_graph_edits = editor.edits
+	_graph_edits = editor.life_stamp()
 	var plan := editor.plan
 	_graph_task = WorkerThreadPool.add_task(func() -> void: _graph = StreetGraph.build(plan))
 
@@ -151,13 +158,16 @@ func prepare_graph() -> void:
 ## Ampeln, Spurnetz, Verkehr und Bürger neu bauen, falls sich das Netz geändert hat.
 func rebuild_life() -> void:
 	editor.process(true)
-	if editor.edits == _life_edits:
+	if editor.life_stamp() == _life_edits:
 		return
 	var t0 := Time.get_ticks_usec()
-	if _graph_task < 0 or _graph_edits != editor.edits:
+	if _graph_task < 0 or _graph_edits != editor.life_stamp():
 		prepare_graph()
 	WorkerThreadPool.wait_for_task_completion(_graph_task)
 	_graph_task = -1
+	if _graph_edits != editor.life_stamp():
+		_graph = StreetGraph.build(editor.plan)
+		_graph_edits = editor.life_stamp()
 	_life.rebuild_traffic(_graph, editor.plan)
-	_life_edits = editor.edits
+	_life_edits = editor.life_stamp()
 	lanes_ms = float(Time.get_ticks_usec() - t0) / 1000.0

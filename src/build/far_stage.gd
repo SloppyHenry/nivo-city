@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Entfernung (m) der Nah-Gebäude und Beginn der Gebäude-Klötze.
 const NEAR_END := 420.0
+## Gruppe der nach dem Start neu gebauten Mittelstufen-Instanzen.
+const MID_GROUP := &"far_mid"
 
 var far := false
 var streets_far := false
@@ -66,3 +68,15 @@ func _set_active(on: bool) -> void:
 			_mid[i].visibility_range_end = (
 				NEAR_END if on and (old == 0.0 or old > NEAR_END) else old
 			)
+	for g: Node in _tiles.get_tree().get_nodes_in_group(MID_GROUP):
+		var geo := g as GeometryInstance3D
+		var old: float = geo.get_meta(&"orig_end", 0.0)
+		geo.visibility_range_end = NEAR_END if on and (old == 0.0 or old > NEAR_END) else old
+
+
+## Neu gebaute Mittelstufe ([param g], z. B. aus dem Haus-Neubau) in die Stufen einhängen.
+static func adopt(g: GeometryInstance3D) -> void:
+	g.set_meta(&"orig_end", g.visibility_range_end)
+	g.add_to_group(MID_GROUP)
+	if g.visibility_range_end == 0.0 or g.visibility_range_end > NEAR_END:
+		g.visibility_range_end = NEAR_END

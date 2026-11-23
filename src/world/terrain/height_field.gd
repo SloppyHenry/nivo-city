@@ -129,3 +129,27 @@ func copy_from(o: HeightField) -> void:
 	heights = o.heights.duplicate()
 	water = o.water.duplicate()
 	soil = o.soil.duplicate()
+
+
+## Kacheln, die das Rechteck [area] berühren (mit einer Zelle Rand).
+func tiles_in(area: Rect2) -> Array:
+	var out := []
+	var n := tile_count()
+	for z: int in n.y:
+		for x: int in n.x:
+			if tile_rect(Vector2i(x, z)).grow(cell).intersects(area):
+				out.append(Vector2i(x, z))
+	return out
+
+
+## Rechteck (Zellmitten), in dem sich [param old] von den Höhen unterscheidet;
+## Größe (-1, -1), wenn gleich.
+func diff_box(old: PackedFloat32Array) -> Rect2:
+	var box := Rect2(Vector2.ZERO, Vector2(-1, -1))
+	var first := true
+	for i: int in old.size():
+		if old[i] != heights[i]:
+			var p := center_of(i % cols, i / cols)
+			box = Rect2(p, Vector2.ZERO) if first else box.expand(p)
+			first = false
+	return box

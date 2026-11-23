@@ -11,11 +11,20 @@ extends RefCounted
 ## Das Netz wurde neu gebaut: berührte Kacheln und geänderte Linien (xz).
 signal rebuilt(tiles: Array, lines: Array)
 
+## Zeitbudget des schrittweisen Einsetzens je Bild in ms.
+const STEP_MS := 6.0
+
 var map: MapData
 var history: BuildHistory
 var store: RoadStore
 var provisional: RoadProvisional
 var ground := GroundHeight.new()
+## Gelände, dem die Straßenhöhen folgen (null = flach).
+var follow: TerrainFollow
+## Zahl der Geländeänderungen (Spurnetz muss beim Spielen neu gebaut werden).
+var terrain_edits := 0
+## Dauer des letzten Planbaus in ms.
+var t_plan := 0.0
 var plan: StreetPlanData
 var rebuild := RoadRebuild.new()
 ## Zahl der Änderungen seit dem Laden (Spurnetz muss beim Spielen neu gebaut werden).
@@ -35,7 +44,7 @@ func setup(m: MapData, h: BuildHistory, s: RoadStore, prov: RoadProvisional = nu
 	history = h
 	store = s
 	provisional = prov
-	plan = MapPlan.to_plan(map, ground)
+	_make_plan()
 
 
 ## Führt [op] (ändert [map], liefert {"lines": [...]} oder leer) mit Verlaufseintrag aus.
@@ -65,7 +74,7 @@ func restore(state: Dictionary) -> void:
 func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array = []) -> void:
 	_t_click = Time.get_ticks_usec()
 	process(true)
-	plan = MapPlan.to_plan(map, ground)
+	_make_plan()
 	var all := RoadRebuild.dirty_cells(lines, spots)
 	var fast := provisional != null and not (added.is_empty() and erased.is_empty())
 	if fast:
@@ -81,11 +90,43 @@ func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array =
 	_job_lines = lines
 
 
-## Jeden Frame aufrufen: setzt einen fertigen Hintergrund-Neubau ein ([force]: wartet darauf).
+## Straßenplan aus der Karte, Höhen vom Gelände.
+func _make_plan() -> void:
+	var t0 := Time.get_ticks_usec()
+	plan = MapPlan.to_plan(map, ground)
+	if follow != null:
+		follow.apply(plan)
+	t_plan = float(Time.get_ticks_usec() - t0) / 1000.0
+
+
+## Stand für das Spurnetz: ändert sich bei Straßen- und bei Geländeänderungen.
+func life_stamp() -> int:
+	return edits + terrain_edits
+
+
+## Gelände geändert: Zellen [quick] sofort neu bauen, die übrigen in [all] im Hintergrund.
+func terrain_changed(quick: Dictionary, all: Dictionary) -> void:
+	_t_click = Time.get_ticks_usec()
+	process(true)
+	terrain_edits += 1
+	_make_plan()
+	if not quick.is_empty():
+		rebuilt.emit(rebuild.run(store, plan, ground, quick), [])
+	for c: Vector2i in quick:
+		all.erase(c)
+	last_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
+	_job = rebuild.start(plan, ground, all)
+	_job_lines = []
+
+
+## Jeden Frame aufrufen: setzt einen fertigen Hintergrund-Neubau ein, in Schritten von
+## [constant STEP_MS] je Bild ([force]: wartet darauf und setzt alles sofort ein).
 func process(force: bool = false) -> void:
 	if _job == null or not (force or _job.is_done()):
 		return
-	var touched := rebuild.finish(store, _job)
+	if not rebuild.step(store, _job, INF if force else STEP_MS):
+		return
+	var touched := _job.touched.keys()
 	_job = null
 	if provisional != null:
 		provisional.clear()

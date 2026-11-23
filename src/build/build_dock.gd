@@ -18,7 +18,7 @@ const TOOLS: Array = [
 	[&"district", "Viertel", ""],
 	[&"house", "Haus", ""],
 	[&"green", "Grün", ""],
-	[&"terrain", "Gelände", "B5"],
+	[&"terrain", "Gelände", ""],
 	[&"demolish", "Abriss", ""],
 ]
 

@@ -19,6 +19,14 @@ var soil_kind := 0
 var target := 0.0
 
 
+## Pinsel einstellen (Art, Radius in m, Stärke, Bodenart).
+func configure(new_mode: int, new_radius: float, new_strength: float, soil: int) -> void:
+	mode = new_mode as Mode
+	radius = new_radius
+	strength = new_strength
+	soil_kind = soil
+
+
 ## Ein Stempel bei [p] (xz). Liefert den geänderten Zellbereich (leer = nichts).
 func stamp(p: Vector2) -> Rect2i:
 	var c := field.cell_of(p.x, p.y)
