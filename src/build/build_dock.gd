@@ -1,0 +1,97 @@
+class_name BuildDock
+extends Control
+## Dock des Bau-Modus: Werkzeug-Leiste unten, Statuszeile darüber (Draw Calls, fps, Höhe).
+## Außer „Auswählen“ haben die Werkzeuge noch keine Funktion (kommen mit B3 ff.).
+
+signal tool_selected(tool_id: StringName)
+signal overlay_toggled(on: bool)
+signal plan_toggled
+signal undo_pressed
+signal redo_pressed
+signal play_pressed
+
+## (Kennung, Beschriftung, ab welchem Schritt nutzbar; "" = jetzt).
+const TOOLS: Array = [
+	[&"select", "Auswählen", ""],
+	[&"street", "Straße", "B3"],
+	[&"district", "Viertel", "B4"],
+	[&"house", "Haus", "B4"],
+	[&"green", "Grün", "B4"],
+	[&"terrain", "Gelände", "B5"],
+	[&"demolish", "Abriss", "B4"],
+]
+
+var _status: Label
+var _undo: Button
+var _redo: Button
+var _tool_buttons := {}
+
+
+func _ready() -> void:
+	theme = NeonThemeBuilder.build()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar := PanelContainer.new()
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(bar)
+	var col := VBoxContainer.new()
+	bar.add_child(col)
+	_status = Label.new()
+	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_status.add_theme_font_size_override("font_size", 8)
+	col.add_child(_status)
+	var row := HBoxContainer.new()
+	col.add_child(row)
+	_build_tools(row)
+	row.add_child(VSeparator.new())
+	_undo = _button(row, "↶", "Rückgängig (Strg+Z)", undo_pressed.emit)
+	_redo = _button(row, "↷", "Wiederholen (Strg+Y)", redo_pressed.emit)
+	row.add_child(VSeparator.new())
+	var grid := _button(row, "Raster", "Boden-Überlagerung ein/aus (G)", Callable())
+	grid.toggle_mode = true
+	grid.button_pressed = true
+	grid.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(on))
+	_button(row, "Plan", "2D-Plan (Tab)", plan_toggled.emit)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	_button(row, "▶ Spielen", "Zum Spielen wechseln (B)", play_pressed.emit)
+	set_history(false, false)
+
+
+func _build_tools(row: HBoxContainer) -> void:
+	var group := ButtonGroup.new()
+	for t: Array in TOOLS:
+		var b := _button(row, str(t[1]), "", Callable())
+		b.toggle_mode = true
+		b.button_group = group
+		var id: StringName = t[0]
+		if str(t[2]) != "":
+			b.disabled = true
+			b.tooltip_text = "kommt mit %s" % t[2]
+		b.pressed.connect(func() -> void: tool_selected.emit(id))
+		_tool_buttons[id] = b
+	(_tool_buttons[&"select"] as Button).button_pressed = true
+
+
+func _button(parent: Node, label: String, tip: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 16)
+	if cb.is_valid():
+		b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func set_status(text: String) -> void:
+	_status.text = text
+
+
+## Rückgängig/Wiederholen ein- oder ausgrauen.
+func set_history(can_undo: bool, can_redo: bool) -> void:
+	_undo.disabled = not can_undo
+	_redo.disabled = not can_redo

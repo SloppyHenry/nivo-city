@@ -8,6 +8,7 @@ extends Control
 const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 
 @onready var _start: NeonButton = %StartButton
+@onready var _build: NeonButton = %BuildButton
 @onready var _settings: NeonButton = %SettingsButton
 @onready var _quit: NeonButton = %QuitButton
 @onready var _background: ColorRect = %Background
@@ -23,6 +24,7 @@ func _ready() -> void:
 	_setup_labels()
 	_setup_focus()
 	_start.pressed.connect(_on_start_pressed)
+	_build.pressed.connect(_on_build_pressed)
 	_settings.pressed.connect(_on_settings_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
 	_start.grab_focus()
@@ -54,15 +56,18 @@ func _setup_labels() -> void:
 func _setup_focus() -> void:
 	_start.focus_neighbor_top = _start.get_path_to(_quit)
 	_quit.focus_neighbor_bottom = _quit.get_path_to(_start)
-	_start.focus_neighbor_bottom = _start.get_path_to(_settings)
+	_start.focus_neighbor_bottom = _start.get_path_to(_build)
+	_build.focus_neighbor_top = _build.get_path_to(_start)
+	_build.focus_neighbor_bottom = _build.get_path_to(_settings)
 	_settings.focus_neighbor_bottom = _settings.get_path_to(_quit)
-	_settings.focus_neighbor_top = _settings.get_path_to(_start)
+	_settings.focus_neighbor_top = _settings.get_path_to(_build)
 	_quit.focus_neighbor_top = _quit.get_path_to(_settings)
 
 
 ## Alle Knöpfe sperren oder freigeben (während Übergang oder Overlay).
 func _set_buttons_disabled(value: bool) -> void:
 	_start.disabled = value
+	_build.disabled = value
 	_settings.disabled = value
 	_quit.disabled = value
 
@@ -74,6 +79,15 @@ func _on_start_pressed() -> void:
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
 	SceneRouter.go_to(SceneRouter.WORLD)
+
+
+## Bauen: Welt im Bau-Modus laden (Karte Neontal; Kartenwahl kommt in B6).
+func _on_build_pressed() -> void:
+	if SceneRouter.is_busy():
+		return
+	_set_buttons_disabled(true)
+	EventBus.game_started.emit()
+	SceneRouter.go_to(SceneRouter.BUILD_WORLD)
 
 
 ## Einstellungsmenü als Overlay über das Hauptmenü legen.

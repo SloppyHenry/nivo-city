@@ -36,6 +36,7 @@ res://
 │   │   ├── roads/         # RoadTextures (Asphalt, Pflaster)
 │   │   ├── traffic/       # TrafficLightController, TrafficLight, Crosswalk
 │   │   └── props/         # StreetLamp, NeonSign, Bänke, Hydranten …
+│   ├── build/             # Bau-Modus (B2): BuildMode, BuildCamera, Fernstufe, Plan, Dock, Verlauf; Szene build_world.tscn erbt world.tscn
 │   ├── actors/
 │   │   ├── citizens/      # Citizen, CitizenProfile, CitizenBody, States
 │   │   ├── dogs/          # Dog, DogProfile, Leash

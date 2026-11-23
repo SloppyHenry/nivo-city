@@ -37,6 +37,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	handle_input(event)
+
+
+## Eingabe auswerten (öffentlich, damit der Bau-Modus sie von außen einspeisen kann).
+func handle_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed:
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
