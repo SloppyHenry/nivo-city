@@ -46,7 +46,18 @@ static func validate(d: Dictionary) -> Array[String]:
 	_greenery(err, d.get("gruen"))
 	_list(err, d.get("props"), "props", _prop)
 	_list(err, d.get("viertel"), "viertel", _any_dict)
+	_terrain(err, d.get("gelaende"))
 	return err.slice(0, MAX_ERRORS)
+
+
+## Gelände (v2, optional): Maße prüfen und die gepackten Felder einmal entpacken.
+static func _terrain(err: Array[String], v: Variant) -> void:
+	if v == null or (v is Dictionary and (v as Dictionary).is_empty()):
+		return
+	if not v is Dictionary:
+		err.append("gelaende: kein Wörterbuch")
+	elif TerrainCodec.decode(v as Dictionary) == null:
+		err.append("gelaende: Maße oder gepackte Felder ungültig")
 
 
 static func _is_num(v: Variant) -> bool:

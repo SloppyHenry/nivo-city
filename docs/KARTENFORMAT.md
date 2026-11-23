@@ -1,4 +1,4 @@
-# Kartenformat v1
+# Kartenformat v2 (v1 bleibt lesbar)
 
 Eine Karte ist ein Ordner mit `karte.json` und optionalen Bilddateien. Das Spiel
 liest nur Text und Bilder: **nie Code, keine Ressourcen, keine Skripte** laden.
@@ -44,6 +44,7 @@ ausgewertet, aber reserviert (`MapData.EXTRA_FILES`).
 | `gruen` | `{flaechen, objekte}`: Grünflächen `{points: [[x, z], …]}` (mindestens 2 Punkte) und Einzelpflanzen `{key, x, z}` (Aufbau wie `GreeneryData`). |
 | `props` | Liste `{typ, x, z, rot, text?}` der Kleingegenstände; `text` nur bei Schildern. |
 | `viertel` | Liste gemalter Viertel (v1 freie Einträge, beliebige Objekte). |
+| `gelaende` | **Ab v2, optional.** Höhengitter (siehe unten). Fehlt der Schlüssel, ist die Karte flach (Neontal). |
 
 Alle Koordinaten sind Meter, `y` ist die Höhe (D9: Stadt zunächst flach).
 `class` ist ein Klassenname aus `StreetPlanData.CLASS_NAMES` (`MAIN`,
@@ -83,3 +84,29 @@ godot --headless --path . -s tools/dev/map_convert_neontal.gd
 Optional `-- out:<Ordner>` (Standard `res://resources/karten/neontal`). Der
 Lauf meldet Knoten-, Segment-, Gebiet- und Gebäudezahlen; `check.sh` prüft danach
 die Gleichheit von alter und neuer Lesart (`tests/unit/test_map_neontal.gd`).
+
+## Gelände (v2, `gelaende`)
+
+Ein Pixel-Höhengitter (`HeightField`, `TerrainCodec` in `src/world/terrain/`), aufgebaut aus
+Zellen von `zelle` Metern (Standard 8). Der Schlüssel fehlt, solange nichts gemalt oder erzeugt
+wurde; dann bleibt die Datei **Version 1** und byteweise wie vorher.
+
+| Schlüssel | Inhalt |
+|---|---|
+| `ursprung` | `[x, z]` der linken oberen Ecke des Gitters in Metern. |
+| `zelle` | Zellkante in m (2 … 64). |
+| `breite`, `tiefe` | Zellen in x und z (je ≥ 2, zusammen höchstens 1 000 000). |
+| `hoehe` | base64 von Deflate(float32-Bytes, `breite·tiefe` Werte, Meter über der Straßenebene, zeilenweise). |
+| `wasser` | base64 von Deflate(Bytes, 0 = Land, 1 = Wasser). |
+| `boden` | base64 von Deflate(Bytes, 0 Wiese, 1 Feld, 2 Wald, 3 Ödland). |
+
+**Versionsregel:** `MapData.VERSION` ist 2. Der Schreiber legt `version: 2` nur ab, wenn
+`gelaende` vorhanden ist, sonst 1. Das Spiel liest 1 und 2 und lehnt alles darüber ab (ein
+altes Spiel lehnt v2-Karten also ab, statt sie flach zu zeigen). `MapValidator` prüft Maße,
+Zellgröße, Zellzahl, base64-Zeichen und entpackt die drei Felder einmal; schlägt das fehl,
+wird die Karte abgelehnt. Alles bleibt reine Daten, nie Code.
+
+**Folgen im Spiel:** Wasser liegt auf −0,4 m (Zellen darunter oder mit `wasser` = 1 sind Wasser).
+Straßen und Gleise bekommen ihre Höhe aus dem Gitter (nie unter 0, geglättet, Knoten fest);
+die Karte speichert diese Höhen nicht, sie werden beim Laden abgeleitet. Häuser stehen auf dem
+tiefsten Punkt ihres Grundrisses. Böschungen entstehen über `ConformedHeight` im Geländemesh.

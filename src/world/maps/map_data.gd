@@ -5,7 +5,7 @@ extends RefCounted
 ## `karte.json`, [MapValidator] prüft fremde Dateien, [MapStore] liest/schreibt.
 
 ## Aktuelle Formatversion; neuere Dateien werden abgelehnt.
-const VERSION := 1
+const VERSION := 2
 ## Dateiname der Karte im Kartenordner.
 const FILE := "karte.json"
 ## Höchstgröße einer `karte.json` in Bytes (Schutz vor Riesendateien).
@@ -57,5 +57,7 @@ var player_start: Dictionary = {"x": 0.0, "z": 0.0, "rot": 0.0}
 var start_seed: int = 0
 ## Steigungsgrenzen je Klasse (leer = Standard D9).
 var max_grade: Array[float] = []
+## Gelände (Format v2): Wörterbuch von [TerrainCodec]; leer = flach (Version 1).
+var terrain: Dictionary = {}
 ## Dateien neben `karte.json`, die später dazukommen (Höhe, Viertel, Vorschau).
 const EXTRA_FILES: Array[String] = ["hoehe.png", "viertel.png", "vorschau.png"]

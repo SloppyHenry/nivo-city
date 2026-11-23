@@ -6,8 +6,8 @@ extends RefCounted
 
 ## Wörterbuch für `karte.json`.
 static func to_dict(m: MapData) -> Dictionary:
-	return {
-		"version": float(m.version),
+	var out := {
+		"version": 2.0 if not m.terrain.is_empty() else 1.0,
 		"name": m.map_name,
 		"groesse": {"breite": m.size.x, "tiefe": m.size.y},
 		"grenzen": _rect_out(m.bounds),
@@ -32,6 +32,9 @@ static func to_dict(m: MapData) -> Dictionary:
 		"props": m.props,
 		"viertel": m.districts,
 	}
+	if not m.terrain.is_empty():
+		out["gelaende"] = m.terrain
+	return out
 
 
 ## Karte aus einem geprüften Wörterbuch.
@@ -65,6 +68,7 @@ static func from_dict(d: Dictionary) -> MapData:
 	m.greenery_objects = _dicts(gr.get("objekte", []))
 	m.props = _dicts(d.get("props", []))
 	m.districts = _dicts(d.get("viertel", []))
+	m.terrain = _dict(d.get("gelaende", {}))
 	return m
 
 
