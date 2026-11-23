@@ -103,14 +103,19 @@ func test_queue_runs_in_order_and_reports_progress() -> void:
 	assert_eq(q.progress(), 1.0, "fertig")
 
 
-func test_affected_cells_only_near_area() -> void:
-	var plan := StreetPlanData.new()
-	plan.roads = [
+func test_changed_cells_only_where_height_changed() -> void:
+	var old := StreetPlanData.new()
+	old.roads = [
 		_poly(Vector3(0, 0, 0), Vector3(10, 0, 0)), _poly(Vector3(900, 0, 0), Vector3(910, 0, 0))
 	]
-	var near := TerrainQueue.affected(Rect2(-20, -20, 40, 40), plan)
-	assert_true(near.has(Vector2i(0, 0)), "nahe Straße")
-	assert_false(near.has(Vector2i(28, 0)), "ferne Straße nicht")
+	var now := StreetPlanData.new()
+	now.roads = [
+		_poly(Vector3(0, 3, 0), Vector3(10, 3, 0)), _poly(Vector3(900, 0, 0), Vector3(910, 0, 0))
+	]
+	var cells := TerrainQueue.changed_cells(old, now)
+	assert_true(cells.has(Vector2i(0, 0)), "geänderte Straße")
+	assert_false(cells.has(Vector2i(28, 0)), "unveränderte Straße nicht")
+	assert_true(TerrainQueue.changed_cells(old, old).is_empty(), "nichts geändert")
 
 
 func test_neontal_file_stays_flat_version_one() -> void:

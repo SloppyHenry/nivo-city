@@ -186,9 +186,10 @@ func _test_water() -> void:
 	await _key(KEY_5)
 	_check("Taste 5 = Wasser", int(_t.brush.mode) == 4)
 	_t.brush.radius = 24.0
-	var a := _spot + Vector2(300, -150)
-	await _drag(a, a + Vector2(0, 300), 30)
-	_check("Fluss gemalt", _t.field.is_water_at(a.x, a.y + 150.0))
+	# Mitte des Bildes: weit weg von Minikarte und Leiste (Ursache des früheren Flackerns).
+	var a := _spot + Vector2(300, -100)
+	await _drag(a, a + Vector2(0, 200), 30)
+	_check("Fluss gemalt", _t.field.is_water_at(a.x, a.y + 100.0))
 	await _idle()
 	await _shot("fluss")
 
@@ -252,6 +253,8 @@ func _test_overview() -> void:
 func _test_switch() -> void:
 	_cam.call("jump_to", _spot, 90.0)
 	await _frames(6)
+	# Wie ein Mensch: kurz innehalten; im Leerlauf (2 s) wird das Spurnetz vorbereitet.
+	await create_timer(2.6).timeout
 	_bm.call("enter_play")
 	await _frames(3)
 	var ms: float = _bm.get("last_switch_ms")

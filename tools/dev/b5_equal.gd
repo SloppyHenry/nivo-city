@@ -38,8 +38,7 @@ func _initialize() -> void:
 	_follow.set_field(_field)
 	_editor.follow = _follow
 	_editor.ground = _field
-	var all := TerrainQueue.affected(_field.area(), _editor.plan)
-	_editor.terrain_changed({}, all)
+	_editor.terrain_changed(_field.area().get_center(), 0, _field.area())
 	_editor.process(true)
 	var brush := TerrainBrush.new()
 	brush.field = _field
@@ -50,7 +49,7 @@ func _initialize() -> void:
 		for k: int in 6:
 			brush.stamp(p)
 		var box := Rect2(p - Vector2(70, 70), Vector2(140, 140))
-		_editor.terrain_changed({}, TerrainQueue.affected(box, _editor.plan))
+		_editor.terrain_changed(box.get_center(), 0, box)
 		_editor.process(true)
 	_compare(store)
 	quit()

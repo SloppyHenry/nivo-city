@@ -22,6 +22,7 @@ var citizens: CitizenSpawner = null
 var lots: Array[Rect2] = []
 var _spread_left := 0
 var _spread_rng: RandomNumberGenerator = null
+var _lights_pending: TrafficLights = null
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
@@ -69,6 +70,11 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 ## Restliche Autos nach einem Neubau verteilt auf mehrere Frames erzeugen.
 func _process(_delta: float) -> void:
+	if _lights_pending != null:
+		var pending := _lights_pending
+		_lights_pending = null
+		if is_instance_valid(pending):
+			pending.build(controller)
 	if _spread_left <= 0 or vehicles == null or not vehicles.is_processing():
 		return
 	var n := mini(_spread_left, 6)
@@ -106,7 +112,10 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var lights := TrafficLights.new()
 	lights.name = "TrafficLights"
 	add_child(lights)
-	lights.build(controller)
+	if _spread_rng != null:
+		_lights_pending = lights  # Neubau im Bau-Modus: Ampelmodelle im nächsten Bild
+	else:
+		lights.build(controller)
 
 
 ## Bürger:innen auf dem Gehweg-Graphen (S3.5); Zahl nach Bevölkerungsdichte.

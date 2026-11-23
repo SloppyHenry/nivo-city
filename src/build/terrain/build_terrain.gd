@@ -8,7 +8,7 @@ extends RefCounted
 ## Rand um die bebaute Fläche, den das Gitter zusätzlich abdeckt, in m.
 const MARGIN := 400.0
 ## Höchstzahl Straßenzellen, die sofort (statt im Hintergrund) neu gebaut werden.
-const QUICK_CELLS := 2
+const QUICK_CELLS := 1
 ## Rand um den Strich, in dem Häuser nachgeführt werden, in m.
 const LIFT_REACH := 8.0
 ## Ab dieser Fläche in m² läuft die Nachführung über die [TerrainQueue].
@@ -252,8 +252,7 @@ func _changed(area: Rect2, near: Vector2) -> void:
 
 
 func _follow_roads(area: Rect2, near: Vector2, quick_n: int) -> void:
-	var cells := TerrainQueue.affected(area, _roads.editor.plan)
-	_roads.editor.terrain_changed(TerrainQueue.nearest(cells, near, quick_n), cells)
+	_roads.editor.terrain_changed(near, quick_n, area)
 	view.fine_plan = _roads.editor.plan
 	_roads.prepare_graph()
 	warnings = TerrainFollow.warnings(_roads.editor.plan)

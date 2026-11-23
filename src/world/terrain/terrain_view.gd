@@ -19,7 +19,7 @@ var tile_count := 0
 var hold := false
 
 var _tiles := {}
-var _mat := StandardMaterial3D.new()
+var _mat := ShaderMaterial.new()
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
@@ -32,10 +32,8 @@ var _snapshot: HeightField
 
 func _ready() -> void:
 	name = "TerrainView"
-	_mat.vertex_color_use_as_albedo = true
-	_mat.vertex_color_is_srgb = true
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
+	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
 

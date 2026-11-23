@@ -5,6 +5,9 @@ extends RefCounted
 
 signal save_done(ok: bool, path: String)
 
+## Ruhezeit nach der letzten Änderung, bevor das Spurnetz vorbereitet wird, in ms.
+const LIFE_IDLE_MS := 2000
+
 var tool := RoadTool.new()
 var editor := RoadEditor.new()
 var store := RoadStore.new()
@@ -22,6 +25,11 @@ var _life_edits := 0
 var _graph: StreetGraph
 var _graph_task := -1
 var _graph_edits := -1
+## Anzahl der Straßenänderungen (ohne Gelände), für die [member _graph] gebaut wurde.
+var _graph_roads := -1
+## Stand und Zeit der letzten Änderung (für das Vorbereiten des Spurnetzes im Leerlauf).
+var _seen_stamp := -1
+var _seen_ms := 0
 var _label := RoadLabel.new()
 ## Vor [method setup] zu setzen: Oberfläche und 2D-Pläne.
 var layer: CanvasLayer
@@ -75,8 +83,31 @@ func set_active(on: bool) -> void:
 func process() -> void:
 	store.poll()
 	editor.process()
+	if _graph == null and _graph_task < 0 and store.is_ready():
+		prepare_graph()  # früh vorbereiten: spätere Geländeänderungen ziehen nur Höhen nach
 	if _graph_task >= 0 and _graph_edits != editor.life_stamp() and not editor.is_busy():
 		prepare_graph()
+	_prepare_life_when_idle()
+
+
+## Spurnetz im Leerlauf vorbereiten: 2 s nach der letzten Änderung, Graph fertig, keine Taste
+## gedrückt. Dann braucht der Wechsel ins Spielen kaum noch Zeit.
+func _prepare_life_when_idle() -> void:
+	var stamp := editor.life_stamp()
+	if stamp != _seen_stamp:
+		_seen_stamp = stamp
+		_seen_ms = Time.get_ticks_msec()
+	if (
+		stamp == _life_edits
+		or editor.is_busy()
+		or _graph_task < 0
+		or _graph_edits != stamp
+		or not WorkerThreadPool.is_task_completed(_graph_task)
+		or Time.get_ticks_msec() - _seen_ms < LIFE_IDLE_MS
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	):
+		return
+	rebuild_life()
 
 
 ## Zeiger bewegt ([world] schon auf dem Boden).
@@ -152,7 +183,13 @@ func prepare_graph() -> void:
 		WorkerThreadPool.wait_for_task_completion(_graph_task)
 	_graph_edits = editor.life_stamp()
 	var plan := editor.plan
-	_graph_task = WorkerThreadPool.add_task(func() -> void: _graph = StreetGraph.build(plan))
+	# Nur das Gelände hat sich geändert: Form bleibt, Höhen werden nachgezogen (schnell).
+	var base := _graph if _graph != null and _graph_roads == editor.edits else null
+	_graph_roads = editor.edits
+	_graph_task = WorkerThreadPool.add_task(
+		func() -> void:
+			_graph = GraphHeights.patched(base, plan) if base != null else StreetGraph.build(plan)
+	)
 
 
 ## Ampeln, Spurnetz, Verkehr und Bürger neu bauen, falls sich das Netz geändert hat.
@@ -168,6 +205,7 @@ func rebuild_life() -> void:
 	if _graph_edits != editor.life_stamp():
 		_graph = StreetGraph.build(editor.plan)
 		_graph_edits = editor.life_stamp()
+		_graph_roads = editor.edits
 	_life.rebuild_traffic(_graph, editor.plan)
 	_life_edits = editor.life_stamp()
 	lanes_ms = float(Time.get_ticks_usec() - t0) / 1000.0

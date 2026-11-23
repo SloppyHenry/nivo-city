@@ -27,6 +27,10 @@ func _run() -> void:
 	_t = _bm.get("terrain")
 	while not _bm.get("roads").store.is_ready():
 		await process_frame
+	var rd: Object = _bm.get("roads")
+	rd.prepare_graph()
+	while rd._graph_task < 0 or not WorkerThreadPool.is_task_completed(rd._graph_task):
+		await process_frame
 	print("B5 flach: %s, Zellen %d x %d" % [_t.field.is_flat(), _t.field.cols, _t.field.rows])
 	var flat_before: int = _bm.get("roads").editor.plan.roads.size()
 	_t.set_active(true)
@@ -78,9 +82,24 @@ func _stroke(c: Vector2, mode: int, steps: int) -> void:
 	_t.release()
 	_rec("Strichende: Straßen und Häuser sichtbar", float(Time.get_ticks_usec() - t2) / 1000.0)
 	var t3 := Time.get_ticks_usec()
+	var tr := -1.0
 	while _t.view.is_busy() or _bm.get("roads").editor.is_busy():
+		if tr < 0.0 and not _bm.get("roads").editor.is_busy():
+			tr = float(Time.get_ticks_usec() - t3) / 1000.0
 		await process_frame
+	print("B5 Straßen fertig nach %.0f ms" % tr)
 	_rec("Strichende bis Endzustand (Hintergrund)", float(Time.get_ticks_usec() - t3) / 1000.0)
+	print(
+		(
+			"B5 Endzustand %.0f ms Fenster %d bauen %.0f einsetzen %.0f"
+			% [
+				float(Time.get_ticks_usec() - t3) / 1000.0,
+				_bm.get("roads").editor.rebuild.last_windows,
+				_bm.get("roads").editor.rebuild.t_build,
+				_bm.get("roads").editor.rebuild.t_replace
+			]
+		)
+	)
 
 
 func _strokes() -> void:

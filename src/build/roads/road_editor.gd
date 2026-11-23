@@ -12,7 +12,9 @@ extends RefCounted
 signal rebuilt(tiles: Array, lines: Array)
 
 ## Zeitbudget des schrittweisen Einsetzens je Bild in ms.
-const STEP_MS := 6.0
+const STEP_MS := 8.0
+## Zellen je Stapel beim Neubau nach einer Geländeänderung (nahe zuerst, Rest folgt).
+const BATCH := 120
 
 var map: MapData
 var history: BuildHistory
@@ -36,6 +38,8 @@ var final_ms := 0.0
 
 var _job: RoadRebuild.Job
 var _job_lines: Array = []
+## Noch nicht gebaute Zellen späterer Stapel, nach Abstand sortiert.
+var _rest: Array = []
 var _t_click := 0
 
 
@@ -73,7 +77,7 @@ func restore(state: Dictionary) -> void:
 ## Stufe 1 und Start von Stufe 2 für die geänderten [lines].
 func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array = []) -> void:
 	_t_click = Time.get_ticks_usec()
-	process(true)
+	_finish_current()
 	_make_plan()
 	var all := RoadRebuild.dirty_cells(lines, spots)
 	var fast := provisional != null and not (added.is_empty() and erased.is_empty())
@@ -104,40 +108,75 @@ func life_stamp() -> int:
 	return edits + terrain_edits
 
 
-## Gelände geändert: Zellen [quick] sofort neu bauen, die übrigen in [all] im Hintergrund.
-func terrain_changed(quick: Dictionary, all: Dictionary) -> void:
+## Gelände geändert: Plan neu rechnen; die [param quick_n] Zellen mit geänderter Höhe, die [param
+## near] am nächsten liegen, sofort neu bauen, die übrigen in Stapeln im Hintergrund (nahe zuerst).
+func terrain_changed(near: Vector2, quick_n: int, area: Rect2) -> void:
 	_t_click = Time.get_ticks_usec()
-	process(true)
+	_finish_current()
 	terrain_edits += 1
+	var old := plan
 	_make_plan()
+	var all := TerrainQueue.changed_cells(old, plan, area)
+	for c: Vector2i in _rest:
+		all[c] = true
+	_rest = []
+	var quick := TerrainQueue.nearest(all, near, quick_n)
 	if not quick.is_empty():
 		rebuilt.emit(rebuild.run(store, plan, ground, quick), [])
 	for c: Vector2i in quick:
 		all.erase(c)
 	last_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
-	_job = rebuild.start(plan, ground, all)
+	_rest = TerrainQueue.sorted(all, near)
 	_job_lines = []
+	_next_batch()
 
 
-## Jeden Frame aufrufen: setzt einen fertigen Hintergrund-Neubau ein, in Schritten von
-## [constant STEP_MS] je Bild ([force]: wartet darauf und setzt alles sofort ein).
-func process(force: bool = false) -> void:
-	if _job == null or not (force or _job.is_done()):
+## Nächster Stapel der [member _rest]-Zellen als Hintergrund-Neubau.
+func _next_batch() -> void:
+	if _rest.is_empty():
 		return
-	if not rebuild.step(store, _job, INF if force else STEP_MS):
+	var batch := {}
+	for c: Vector2i in _rest.slice(0, BATCH):
+		batch[c] = true
+	_rest = _rest.slice(BATCH)
+	_job = rebuild.start(plan, ground, batch)
+
+
+## Setzt nur den laufenden Neubau sofort ein (die Stapel danach bleiben in [member _rest]).
+func _finish_current() -> void:
+	if _job == null:
 		return
+	rebuild.step(store, _job, INF)
 	var touched := _job.touched.keys()
 	_job = null
 	if provisional != null:
 		provisional.clear()
-	final_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
 	rebuilt.emit(touched, _job_lines)
+
+
+## Jeden Frame aufrufen: setzt einen fertigen Hintergrund-Neubau ein, in Schritten von
+## [constant STEP_MS] je Bild ([force]: wartet auf alles und setzt es sofort ein).
+func process(force: bool = false) -> void:
+	while _job != null and (force or _job.is_done()):
+		if not rebuild.step(store, _job, INF if force else STEP_MS):
+			return
+		var touched := _job.touched.keys()
+		_job = null
+		if provisional != null:
+			provisional.clear()
+		_next_batch()
+		if _job == null:
+			final_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
+		rebuilt.emit(touched, _job_lines)
+		if not force:
+			return
 
 
 ## Beenden: laufenden Hintergrund-Neubau abwarten, ohne ihn einzusetzen.
 func shutdown() -> void:
 	rebuild.abandon(_job)
 	_job = null
+	_rest = []
 
 
 func is_busy() -> bool:

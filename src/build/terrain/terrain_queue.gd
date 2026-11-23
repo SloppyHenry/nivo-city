@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Zeitbudget je Bild in ms.
 const BUDGET_MS := 6.0
+## Höhenänderung einer Straße in m, ab der ihre Zelle neu gebaut wird.
+const HEIGHT_TOL := 0.03
 
 var _items: Array[Callable] = []
 ## Gesamtzahl beim Start (für den Fortschritt).
@@ -71,21 +73,72 @@ static func nearest(cells: Dictionary, p: Vector2, n: int) -> Dictionary:
 	return out
 
 
-## Zellen der Straßen und Gleise von [param plan] nahe [param area]: Linienstücke mit einem Punkt
-## im Bereich samt Glättungsreichweite (die Höhe hängt über das Glätten an den Nachbarpunkten).
-static func affected(area: Rect2, plan: StreetPlanData) -> Dictionary:
+## Zellen aus [param cells] nach Abstand zu [param p] sortiert (nahe zuerst).
+static func sorted(cells: Dictionary, p: Vector2) -> Array:
+	var keys := cells.keys()
+	keys.sort_custom(
+		func(a: Vector2i, b: Vector2i) -> bool:
+			return (
+				(Vector2(a) * RoadStore.CELL).distance_squared_to(p)
+				< (Vector2(b) * RoadStore.CELL).distance_squared_to(p)
+			)
+	)
+	return keys
+
+
+## Zellen der Straßen, Gleise und Brücken, deren Höhe sich von [param old] zu [param plan]
+## um mehr als [constant HEIGHT_TOL] geändert hat (Segmente mit einem geänderten Punkt).
+## Die Höhe eines neuen Punkts wird aus der alten Linie gleichen Indexes gelesen.
+static func changed_cells(
+	old: StreetPlanData, plan: StreetPlanData, area: Rect2 = Rect2(-1e9, -1e9, 2e9, 2e9)
+) -> Dictionary:
 	var lines: Array = []
 	var spots: Array = []
-	var reach := area.grow(
-		TerrainFollow.STEP * TerrainFollow.SMOOTH_PASSES + RoadRebuild.REACH_SPOT
-	)
-	for list: Array in [plan.roads, plan.tracks, plan.bridges]:
-		for r: StreetPlanData.Poly in list:
-			var n := r.points.size()
-			for i: int in n:
-				var a := Vector2(r.points[i].x, r.points[i].z)
-				var b := Vector2(r.points[mini(i + 1, n - 1)].x, r.points[mini(i + 1, n - 1)].z)
-				if reach.has_point(a) or reach.has_point(b):
-					lines.append(PackedVector2Array([a, b]))
-					spots.append(a)
+	var reach := area.grow(TerrainFollow.STEP * (TerrainFollow.SMOOTH_PASSES + 1))
+	for k: int in 3:
+		var now: Array = [plan.roads, plan.tracks, plan.bridges][k]
+		var was: Array = [old.roads, old.tracks, old.bridges][k]
+		for i: int in now.size():
+			var r: StreetPlanData.Poly = now[i]
+			var o: StreetPlanData.Poly = was[i] if i < was.size() else null
+			if not _near(r, reach):
+				continue
+			var same := o != null and o.points.size() == r.points.size()
+			var moved: Array[bool] = []
+			for j: int in r.points.size():
+				var p := r.points[j]
+				var y := o.points[j].y if same else (_y_on(o, p) if o != null else INF)
+				moved.append(absf(p.y - y) > HEIGHT_TOL)
+			for j: int in r.points.size():
+				if not moved[j]:
+					continue
+				var a := Vector2(r.points[j].x, r.points[j].z)
+				spots.append(a)
+				for n: int in [j - 1, j + 1]:
+					if n >= 0 and n < r.points.size():
+						var b := Vector2(r.points[n].x, r.points[n].z)
+						lines.append(PackedVector2Array([a, b]))
 	return RoadRebuild.dirty_cells(lines, spots)
+
+
+static func _near(r: StreetPlanData.Poly, box: Rect2) -> bool:
+	for p: Vector3 in r.points:
+		if box.has_point(Vector2(p.x, p.z)):
+			return true
+	return false
+
+
+## Höhe der Linie [param o] am nächsten Punkt zu [param p] (xz).
+static func _y_on(o: StreetPlanData.Poly, p: Vector3) -> float:
+	var best := INF
+	var y := p.y
+	var q := Vector2(p.x, p.z)
+	for i: int in o.points.size() - 1:
+		var a := Vector2(o.points[i].x, o.points[i].z)
+		var ab := Vector2(o.points[i + 1].x, o.points[i + 1].z) - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		var d := q.distance_squared_to(a + ab * t)
+		if d < best:
+			best = d
+			y = lerpf(o.points[i].y, o.points[i + 1].y, t)
+	return y
