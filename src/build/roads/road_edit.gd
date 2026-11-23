@@ -104,11 +104,18 @@ static func _foot(line: PackedVector2Array, p: Vector2) -> Array:
 
 ## Legt ein Segment von Knoten [a] nach [b] mit inneren Punkten [inner] (xz) an; ID.
 static func add_segment(
-	map: MapData, a: int, b: int, inner: PackedVector2Array, cls: String, kind: String = "strasse"
+	map: MapData,
+	a: int,
+	b: int,
+	inner: PackedVector2Array,
+	cls: String,
+	kind: String = "strasse",
+	ys: PackedFloat32Array = PackedFloat32Array()
 ) -> int:
 	var pts: Array = []
-	for q: Vector2 in inner:
-		pts.append([snappedf(q.x, 0.0001), snappedf(q.y, 0.0001), 0.0])
+	for i: int in inner.size():
+		var y := ys[i] if i < ys.size() else 0.0
+		pts.append([snappedf(inner[i].x, 0.0001), snappedf(inner[i].y, 0.0001), snappedf(y, 0.001)])
 	var id := _next_id(map.segments)
 	map.segments.append(
 		{"id": id, "a": a, "b": b, "class": cls, "kind": kind, "name": "", "points": pts}
@@ -119,7 +126,12 @@ static func add_segment(
 ## Baut eine Polylinie [line] (xz, Enden eingerastet) als Segment ein: Enden auf
 ## Knoten oder auf Straßen (dann wird dort geteilt). Liefert {"seg": ID, "lines": [Linien]}
 ## mit allen geänderten Linien (für den Teil-Neubau); leer, wenn zu kurz.
-static func add_polyline(map: MapData, line: PackedVector2Array, cls: String) -> Dictionary:
+static func add_polyline(
+	map: MapData,
+	line: PackedVector2Array,
+	cls: String,
+	ys: PackedFloat32Array = PackedFloat32Array()
+) -> Dictionary:
 	if line.size() < 2:
 		return {}
 	var lines: Array = [line]
@@ -129,11 +141,17 @@ static func add_polyline(map: MapData, line: PackedVector2Array, cls: String) ->
 	if ends[0] == ends[1]:
 		return {}
 	var inner := line.slice(1, line.size() - 1)
+	var inner_y := ys.slice(1, line.size() - 1) if ys.size() == line.size() else ys
 	var spots: Array = crossings(map, line)
 	spots.append(line[0])
 	spots.append(line[line.size() - 1])
-	var id := add_segment(map, ends[0], ends[1], inner, cls)
-	return {"seg": id, "lines": lines, "spots": spots, "add": [{"line": line, "cls": cls}]}
+	var id := add_segment(map, ends[0], ends[1], inner, cls, "strasse", inner_y)
+	return {
+		"seg": id,
+		"lines": lines,
+		"spots": spots,
+		"add": [{"line": line, "cls": cls, "ys": ys}],
+	}
 
 
 ## Knoten für ein Linienende: vorhandener Knoten, Teilung einer Straße oder neuer Knoten.

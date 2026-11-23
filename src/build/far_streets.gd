@@ -14,6 +14,8 @@ const MIN_LINES := 8.0
 
 var tile_count := 0
 var triangle_count := 0
+## Nur diese Kacheln bauen (leer = alle).
+var _only := {}
 var _line := PackedVector2Array()
 var _nrm := PackedVector2Array()
 
@@ -63,6 +65,44 @@ static func normals(line: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
+## Baut nur die Kacheln [only] (Menge Vector2i) neu; die anderen bleiben.
+func rebuild_tiles(map: MapData, only: Array) -> void:
+	var want := {}
+	for t: Vector2i in only:
+		want[t] = true
+		var old := get_node_or_null("Strasse_%d_%d" % [t.x, t.y])
+		if old != null:
+			remove_child(old)
+			old.queue_free()
+	_only = want
+	var mat := _material()
+	var idx := MapGeometry.node_index(map)
+	var tiles := {}
+	for seg: Dictionary in map.segments:
+		var line := MapGeometry.polyline(seg, idx)
+		if line.size() >= 2:
+			_add_segment(tiles, line, seg)
+	_only = {}
+	for t: Vector2i in tiles:
+		_add_tile(t, tiles[t], mat)
+	tile_count = get_child_count()
+
+
+func _material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	return mat
+
+
+func _add_tile(t: Vector2i, arrays: Array, mat: ShaderMaterial) -> void:
+	var inst := MeshInstance3D.new()
+	inst.name = "Strasse_%d_%d" % [t.x, t.y]
+	inst.mesh = _mesh(arrays)
+	inst.material_override = mat
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(inst)
+
+
 func _add_segment(tiles: Dictionary, line: PackedVector2Array, seg: Dictionary) -> void:
 	var width := MapGeometry.width_of(seg)
 	var cols := colors_of(seg)
@@ -70,6 +110,8 @@ func _add_segment(tiles: Dictionary, line: PackedVector2Array, seg: Dictionary) 
 	_nrm = normals(line)
 	for i: int in range(line.size() - 1):
 		var t := BuildTiles.tile_of((line[i] + line[i + 1]) * 0.5)
+		if not _only.is_empty() and not _only.has(t):
+			continue
 		if not tiles.has(t):
 			tiles[t] = _new_arrays()
 		var arr: Array = tiles[t]

@@ -22,6 +22,7 @@ var far_streets: FarStreets
 var stage := FarStage.new()
 var overlay: GroundOverlay
 var dock: BuildDock
+var roads := BuildRoads.new()
 ## Dauer des letzten Umschaltens in ms (für Messung).
 var last_switch_ms := 0.0
 
@@ -102,6 +103,11 @@ func _build_nodes() -> void:
 	dock.plan_toggled.connect(toggle_plan)
 	dock.areas_toggled.connect(_toggle_areas)
 	dock.overlay_toggled.connect(func(on: bool) -> void: overlay.visible = on)
+	dock.tool_selected.connect(func(id: StringName) -> void: roads.set_active(id == &"street"))
+	roads.layer = _layer
+	roads.plans = [_plan_big, _plan_mini]
+	roads.setup(map, _scene3d, _life, history, far_streets)
+	dock.add_extra(roads.bar)
 
 
 func _make_plan(is_mini: bool) -> BuildPlan:
@@ -143,6 +149,7 @@ func enter_play() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := cam.target
+	roads.rebuild_life()
 	mode = BuildSwitch.Mode.SPIELEN
 	_env.fog_depth_end = _fog_end
 	cam.active = false
@@ -182,15 +189,11 @@ func toggle_plan() -> void:
 
 
 func undo() -> void:
-	var s := history.undo()
-	if not s.is_empty():
-		MapState.restore(map, s)
+	roads.restore(history.undo())
 
 
 func redo() -> void:
-	var s := history.redo()
-	if not s.is_empty():
-		MapState.restore(map, s)
+	roads.restore(history.redo())
 
 
 func _on_history_changed() -> void:
@@ -209,6 +212,7 @@ func _sync_plans() -> void:
 func _process(delta: float) -> void:
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
+	roads.process()
 	stage.update(cam.height, true)
 	_sync_plans()
 	_stat_t -= delta
@@ -237,6 +241,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if mode == BuildSwitch.Mode.BAUEN:
+		if roads.input(event):
+			get_viewport().set_input_as_handled()
+			return
 		_on_mouse(event)
 		cam.handle_input(event)
 
@@ -274,6 +281,8 @@ func _on_mouse(event: InputEvent) -> void:
 		return
 	var k := Vector2(_sv.size) / get_viewport().get_visible_rect().size
 	var hit: Variant = cam.ground_point(mm.position * k)
+	if hit != null:
+		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)
 	if hit == null:
 		overlay.set_brush(Vector2.ZERO, 0.0)
 	else:

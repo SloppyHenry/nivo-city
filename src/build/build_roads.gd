@@ -1,0 +1,139 @@
+class_name BuildRoads
+extends RefCounted
+## Straßenbau im Bau-Modus: verbindet [RoadTool], [RoadEditor], [RoadStore], Vorschau, Leiste,
+## Fernstufe und 2D-Plan. Der [BuildMode] reicht Eingaben herein und Kartenänderungen raus.
+
+signal save_done(ok: bool, path: String)
+
+var tool := RoadTool.new()
+var editor := RoadEditor.new()
+var store := RoadStore.new()
+var bar := RoadBar.new()
+var active := false
+## Dauer des letzten Spurnetz-Neubaus in ms.
+var lanes_ms := 0.0
+
+var _map: MapData
+var _scene: Node3D
+var _life: CityLife
+var _far: FarStreets
+var plans: Array[BuildPlan] = []
+var _life_edits := 0
+var _label := RoadLabel.new()
+## Vor [method setup] zu setzen: Oberfläche und 2D-Pläne.
+var layer: CanvasLayer
+
+
+func setup(
+	map: MapData, scene: Node3D, life: CityLife, history: BuildHistory, far: FarStreets
+) -> void:
+	_map = map
+	_scene = scene
+	_life = life
+	_far = far
+	store.name = "RoadStore"
+	scene.add_child(store)
+	store.adopt(scene.get_node("Streets") as StreetBuilder)
+	var prov := RoadProvisional.new()
+	scene.add_child(prov)
+	var preview := RoadPreview.new()
+	scene.add_child(preview)
+	editor.setup(map, history, store, prov)
+	editor.rebuilt.connect(_on_rebuilt)
+	var city := scene.get_node("Buildings") as CityBuildings
+	tool.editor = editor
+	tool.preview = preview
+	tool.label = _label
+	tool.houses = city.placements
+	tool.kit = city.kit
+	tool.hider = BuildingHider.new()
+	tool.hider.setup(city)
+	layer.add_child(_label)
+	bar.visible = false
+	bar.mode_selected.connect(func(m: int) -> void: tool.set_mode(m as RoadTool.Mode))
+	bar.class_selected.connect(tool.set_class)
+	bar.spacing_changed.connect(func(v: float) -> void: tool.grid_spacing = v)
+	bar.save_pressed.connect(save)
+
+
+func set_active(on: bool) -> void:
+	active = on
+	bar.visible = on
+	if not on:
+		tool.cancel()
+
+
+## Jeden Frame: Zerlegung abschließen, fertige Hintergrundjobs einsetzen.
+func process() -> void:
+	store.poll()
+	editor.process()
+
+
+## Zeiger bewegt ([world] schon auf dem Boden).
+func motion(world: Vector2, shift: bool, height: float, screen: Vector2) -> void:
+	if active and store.is_ready():
+		tool.motion(world, shift, height, screen)
+
+
+## Eingabe der Werkzeuge; true, wenn behandelt.
+func input(event: InputEvent) -> bool:
+	if not active:
+		return false
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			return tool.press()
+		if mb.button_index == MOUSE_BUTTON_RIGHT and tool.is_drawing():
+			tool.cancel()
+			return true
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo:
+		if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
+			tool.cancel()
+			return true
+		var i := key.physical_keycode - KEY_1
+		if i >= 0 and i < RoadBar.MODES.size() and not key.ctrl_pressed:
+			bar.select_mode(int(RoadBar.MODES[i][0]))
+			return true
+	return false
+
+
+func restore(state: Dictionary) -> void:
+	editor.restore(state)
+	tool.sync_houses(_map)
+
+
+func _on_rebuilt(tiles: Array, _lines: Array) -> void:
+	_far.rebuild_tiles(_map, tiles)
+	for p: BuildPlan in plans:
+		p.refresh()
+
+
+## Speichert die Karte unter user://karten/<Name>/.
+func save() -> void:
+	var n := MapStore.user_dir(_safe_name(_map.map_name))
+	var ok := MapStore.save_map(_map, n)
+	bar.set_status("gespeichert" if ok else "Speichern fehlgeschlagen")
+	save_done.emit(ok, n)
+
+
+static func _safe_name(raw: String) -> String:
+	var out := ""
+	for ch: String in raw.to_lower():
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	return out.substr(0, 40) if not out.is_empty() else "karte"
+
+
+## Spurnetz, Verkehr und Möbel neu bauen, falls sich das Netz geändert hat.
+func rebuild_life() -> void:
+	editor.process(true)
+	if editor.edits == _life_edits:
+		return
+	var t0 := Time.get_ticks_usec()
+	for c: Node in _life.get_children():
+		_life.remove_child(c)
+		c.queue_free()
+	var city := _scene.get_node("Buildings") as CityBuildings
+	_life.build(StreetGraph.build(editor.plan), editor.plan, city.placements)
+	_life_edits = editor.edits
+	lanes_ms = float(Time.get_ticks_usec() - t0) / 1000.0

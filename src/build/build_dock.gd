@@ -14,7 +14,7 @@ signal play_pressed
 ## (Kennung, Beschriftung, ab welchem Schritt nutzbar; "" = jetzt).
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
-	[&"street", "Straße", "B3"],
+	[&"street", "Straße", ""],
 	[&"district", "Viertel", "B4"],
 	[&"house", "Haus", "B4"],
 	[&"green", "Grün", "B4"],
@@ -26,6 +26,7 @@ var _status: Label
 var _undo: Button
 var _redo: Button
 var _tool_buttons := {}
+var _col: VBoxContainer
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _ready() -> void:
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(bar)
 	var col := VBoxContainer.new()
+	_col = col
 	bar.add_child(col)
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
@@ -97,3 +99,9 @@ func set_status(text: String) -> void:
 func set_history(can_undo: bool, can_redo: bool) -> void:
 	_undo.disabled = not can_undo
 	_redo.disabled = not can_redo
+
+
+## Zusätzliche Leiste (z. B. Straßen) über der Werkzeugzeile einhängen.
+func add_extra(node: Control) -> void:
+	_col.add_child(node)
+	_col.move_child(node, 1)

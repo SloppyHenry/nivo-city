@@ -19,6 +19,8 @@ var materials := {}
 var _nodes := {}
 var _task := -1
 var _pending: Array = []
+## Meshes des [StreetBuilder]; sie verschwinden erst, wenn die Zellen angezeigt werden.
+var _originals: Array[MeshInstance3D] = []
 var _ready_flag := false
 
 ## Wie viele Dreiecke zuletzt neu zusammengesetzt wurden (Messung).
@@ -55,7 +57,7 @@ func adopt(streets: StreetBuilder) -> void:
 		var label := String(mi.name)
 		materials[label] = mi.material_override
 		surfs[label] = _surface_of(mi.mesh)
-		mi.visible = false
+		_originals.append(mi)
 	_pending = [surfs]
 	_task = WorkerThreadPool.add_task(_split_all.bind(surfs))
 
@@ -71,6 +73,9 @@ func poll() -> void:
 	for c: Vector2i in cells:
 		tiles[tile_of_cell(c)] = true
 	flush(tiles.keys())
+	for mi: MeshInstance3D in _originals:
+		mi.visible = false
+	_originals.clear()
 	_ready_flag = true
 
 

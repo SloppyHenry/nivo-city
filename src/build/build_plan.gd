@@ -24,6 +24,12 @@ func setup(map: MapData, is_mini: bool) -> void:
 	queue_redraw()
 
 
+## Zeichnet nach einer Änderung des Netzes neu.
+func refresh() -> void:
+	_idx = MapGeometry.node_index(_map)
+	queue_redraw()
+
+
 ## Kameramarke (Ziel, Blickrichtung, Höhe) nachführen.
 func set_camera(target: Vector2, yaw: float, height: float) -> void:
 	_cam_pos = target
