@@ -286,3 +286,12 @@ func _finish_fill() -> void:
 		var l := _end_label
 		_end_label = ""
 		_close_group(l)
+
+
+## Wartet auf das laufende Füllen und verwirft die Warteschlange (vor dem Beenden oder Löschen).
+func shutdown() -> void:
+	_queue.clear()
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	band_cache.shutdown()

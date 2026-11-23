@@ -189,3 +189,9 @@ func _on_config(cfg: Dictionary) -> void:
 	var preset := str(cfg.get("preset", "park"))
 	var keys: Array = (GreeneryGenerator.PRESETS[preset] as Dictionary)["mix"].keys()
 	green.species.assign(keys)
+
+
+## Alle Hintergrundaufgaben abschließen (beim Verlassen des Bau-Modus oder Beenden).
+func shutdown() -> void:
+	actions.shutdown()
+	blocks.shutdown()

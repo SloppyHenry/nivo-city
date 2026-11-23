@@ -48,6 +48,10 @@ func _exit_tree() -> void:
 	roads.shutdown()
 
 
+func _exit_tree() -> void:
+	houses.shutdown()
+
+
 func _ready() -> void:
 	_world = get_parent() as World
 	call_deferred(&"_setup")

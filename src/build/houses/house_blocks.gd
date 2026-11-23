@@ -36,6 +36,13 @@ func poll(wait: bool = false) -> bool:
 	return true
 
 
+## Wartet auf einen laufenden Lauf (vor dem Beenden oder Löschen).
+func shutdown() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
 func is_ready() -> bool:
 	return _task < 0 and not blocks.is_empty()
 

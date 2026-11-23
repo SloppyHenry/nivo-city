@@ -58,6 +58,12 @@ func near(center: Vector2, r: float, wait: bool = false) -> Array[BuildingSnap.B
 	return out
 
 
+## Wartet auf einen laufenden Lauf (vor dem Beenden oder Löschen).
+func shutdown() -> void:
+	if _task >= 0:
+		_collect()
+
+
 func _collect_waiting() -> void:
 	_collect()
 	poll()
