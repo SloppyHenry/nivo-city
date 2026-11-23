@@ -46,9 +46,6 @@ var _fog_end := 0.0
 
 func _exit_tree() -> void:
 	roads.shutdown()
-
-
-func _exit_tree() -> void:
 	houses.shutdown()
 
 

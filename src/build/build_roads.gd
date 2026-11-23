@@ -129,9 +129,19 @@ static func _safe_name(raw: String) -> String:
 	return out.substr(0, 40) if not out.is_empty() else "karte"
 
 
+## Beenden: alle Hintergrundaufgaben abwarten (genau einmal je Aufgabe).
+func shutdown() -> void:
+	editor.shutdown()
+	if _graph_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_graph_task)
+		_graph_task = -1
+
+
 ## Straßengraph im Hintergrund vorbereiten (nach jeder fertigen Änderung gestartet).
 func prepare_graph() -> void:
 	if _graph_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_graph_task):
+			return
 		WorkerThreadPool.wait_for_task_completion(_graph_task)
 	_graph_edits = editor.edits
 	var plan := editor.plan

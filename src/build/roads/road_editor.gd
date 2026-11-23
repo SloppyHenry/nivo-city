@@ -93,6 +93,12 @@ func process(force: bool = false) -> void:
 	rebuilt.emit(touched, _job_lines)
 
 
+## Beenden: laufenden Hintergrund-Neubau abwarten, ohne ihn einzusetzen.
+func shutdown() -> void:
+	rebuild.abandon(_job)
+	_job = null
+
+
 func is_busy() -> bool:
 	return _job != null
 

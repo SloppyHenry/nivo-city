@@ -136,6 +136,13 @@ func finish(store: RoadStore, job: Job) -> Array:
 	return touched.keys()
 
 
+## Wartet auf [job] und verwirft die Ergebnisse (Beenden, Szenenwechsel).
+func abandon(job: Job) -> void:
+	if job != null and job.task >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(job.task)
+		job.task = -1
+
+
 ## Baut und setzt sofort ein (blockiert bis fertig).
 func run(store: RoadStore, plan: StreetPlanData, ground: GroundHeight, dirty: Dictionary) -> Array:
 	return finish(store, start(plan, ground, dirty))

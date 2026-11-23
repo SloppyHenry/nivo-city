@@ -27,6 +27,12 @@ var _ready_flag := false
 var last_flush_tris := 0
 
 
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
 func is_ready() -> bool:
 	return _ready_flag
 
