@@ -1,0 +1,141 @@
+extends "res://tests/test_case.gd"
+## B3: Netz-Bearbeitung auf Kartendaten, Fenster/Zellen, Flächen-Zerlegung.
+
+
+func _map() -> MapData:
+	var m := MapData.new()
+	m.nodes = [
+		{"id": 0, "x": 0.0, "z": 0.0, "y": 0.0},
+		{"id": 1, "x": 100.0, "z": 0.0, "y": 0.0},
+	]
+	m.segments = [
+		{"id": 0, "a": 0, "b": 1, "class": "GRID", "kind": "strasse", "name": "", "points": []}
+	]
+	return m
+
+
+func test_add_polyline_snaps_to_node_and_splits_segment() -> void:
+	var m := _map()
+	var line := PackedVector2Array([Vector2(50, 40), Vector2(50, 0)])
+	var res := RoadEdit.add_polyline(m, line, "COLLECTOR")
+	assert_false(res.is_empty())
+	assert_eq(m.segments.size(), 3, "bestehende Straße geteilt, neue dazu")
+	assert_eq(m.nodes.size(), 4)
+	assert_true(RoadEdit.node_at(m, Vector2(50, 0)) >= 0)
+	assert_eq(str(RoadEdit.segment_by_id(m, int(res["seg"]))["class"]), "COLLECTOR")
+
+
+func test_add_polyline_to_existing_nodes_adds_no_node() -> void:
+	var m := _map()
+	var res := RoadEdit.add_polyline(
+		m, PackedVector2Array([Vector2(0, 0), Vector2(50, 50), Vector2(100, 0)]), "LANE"
+	)
+	assert_false(res.is_empty())
+	assert_eq(m.nodes.size(), 2)
+	var seg := RoadEdit.segment_by_id(m, int(res["seg"]))
+	assert_eq((seg["points"] as Array).size(), 1)
+
+
+func test_split_keeps_inner_points_on_both_halves() -> void:
+	var m := _map()
+	m.segments[0]["points"] = [[30.0, 10.0, 0.0], [70.0, 10.0, 0.0]]
+	var n := RoadEdit.split_at(m, 0, Vector2(50, 10))
+	assert_true(n >= 0)
+	assert_eq(m.segments.size(), 2)
+	assert_eq((m.segments[0]["points"] as Array).size(), 1)
+	assert_eq((m.segments[1]["points"] as Array).size(), 1)
+
+
+func test_remove_segment_drops_orphan_nodes() -> void:
+	var m := _map()
+	var res := RoadEdit.remove_segment(m, 0)
+	assert_false(res.is_empty())
+	assert_eq(m.segments.size(), 0)
+	assert_eq(m.nodes.size(), 0)
+
+
+func test_set_class_changes_and_reports_line() -> void:
+	var m := _map()
+	assert_true(RoadEdit.set_class(m, 0, "GRID").is_empty(), "gleiche Klasse = nichts")
+	var res := RoadEdit.set_class(m, 0, "MAIN")
+	assert_false(res.is_empty())
+	assert_eq(str(m.segments[0]["class"]), "MAIN")
+
+
+func test_crossings_found_for_crossing_line() -> void:
+	var m := _map()
+	var hits := RoadEdit.crossings(m, PackedVector2Array([Vector2(50, -20), Vector2(50, 20)]))
+	assert_eq(hits.size(), 1)
+	assert_true(hits[0].distance_to(Vector2(50, 0)) < 0.01)
+
+
+func test_diff_reports_changed_and_new_segments() -> void:
+	var m := _map()
+	var a := MapState.capture(m)
+	RoadEdit.set_class(m, 0, "MAIN")
+	RoadEdit.add_polyline(m, PackedVector2Array([Vector2(0, 0), Vector2(0, 60)]), "GRID")
+	var b := MapState.capture(m)
+	assert_eq(RoadDiff.lines(a, a).size(), 0)
+	assert_true(RoadDiff.lines(a, b).size() >= 2)
+
+
+func test_history_restores_nodes_and_segments() -> void:
+	var m := _map()
+	var h := BuildHistory.new()
+	var before := MapState.capture(m)
+	RoadEdit.add_polyline(m, PackedVector2Array([Vector2(50, 40), Vector2(50, 0)]), "GRID")
+	h.record("Straße", before, MapState.capture(m))
+	MapState.restore(m, h.undo())
+	assert_eq(m.segments.size(), 1)
+	assert_eq(m.nodes.size(), 2)
+	MapState.restore(m, h.redo())
+	assert_eq(m.segments.size(), 3)
+
+
+func test_windows_are_cell_aligned_and_cover_dirty_cells() -> void:
+	var dirty := RoadRebuild.dirty_cells([PackedVector2Array([Vector2(10, 10), Vector2(150, 30)])])
+	var wins := RoadRebuild.windows(dirty)
+	assert_true(wins.size() >= 2)
+	for w: Rect2 in wins:
+		assert_eq(fmod(w.position.x, RoadStore.CELL), 0.0)
+		assert_eq(fmod(w.size.y, RoadStore.CELL), 0.0)
+	for c: Vector2i in dirty:
+		var hit := false
+		for w: Rect2 in wins:
+			if w.encloses(RoadStore.cell_rect(c)):
+				hit = true
+		assert_true(hit, "Zelle %s liegt in einem Fenster" % c)
+
+
+func _quad_surface(x0: float, z0: float, x1: float, z1: float) -> StreetMesher.Surface:
+	var s := StreetMesher.Surface.new()
+	s.add_quad(Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1))
+	return s
+
+
+func test_cell_split_keeps_total_area() -> void:
+	var s := _quad_surface(-10, -5, 75, 40)
+	var parts := SurfaceCells.split(s, 32.0)
+	var sum := 0.0
+	for c: Vector2i in parts:
+		sum += RoadSurfaces.area_of(parts[c])
+	assert_true(parts.size() >= 6)
+	assert_true(absf(sum - 85.0 * 45.0) < 0.5)
+
+
+func test_to_rect_and_outside_rect_partition_the_surface() -> void:
+	var s := _quad_surface(0, 0, 100, 60)
+	var r := Rect2(20, 10, 40, 30)
+	var inside := RoadSurfaces.area_of(SurfaceCells.to_rect(s, r))
+	var outside := RoadSurfaces.area_of(SurfaceCells.outside_rect(s, r))
+	assert_true(absf(inside - 1200.0) < 0.5)
+	assert_true(absf(inside + outside - 6000.0) < 0.5)
+
+
+func test_minus_polygons_removes_footprint() -> void:
+	var s := _quad_surface(0, 0, 40, 40)
+	var hole := PackedVector2Array(
+		[Vector2(10, 10), Vector2(30, 10), Vector2(30, 30), Vector2(10, 30)]
+	)
+	var out := SurfaceCells.minus_polygons(s, [hole], Rect2(10, 10, 20, 20))
+	assert_true(absf(RoadSurfaces.area_of(out) - (1600.0 - 400.0)) < 0.5)

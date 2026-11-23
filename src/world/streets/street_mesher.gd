@@ -71,13 +71,13 @@ class MeshSet:
 ## Abzugslinien der Kreuzungsmodelle ([StreetJunction]); absorbierte Kanten
 ## haben kein Ribbon (ihr Streifen steckt in der Kreuzungsfläche). Kreuzungs-
 ## flächen, Gehweg-Ecken und Kantstein-Ringe kommen aus den Verbünden.
-static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
+static func build(graph: StreetGraph, _plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
 	var meshes := MeshSet.new()
 	var ribbons: Array[MeshSet] = []
 	var jd := StreetJunction.junction_data(graph)
 	var gone := StreetJunction.absorbed(graph)
 	for i: int in graph.edges.size():
-		if not gone.has(i):
+		if not gone.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
 			var rb := MeshSet.new()
 			_edge_ribbons(rb, graph.edges[i], i, jd)
 			ribbons.append(rb)
@@ -86,6 +86,8 @@ static func build(graph: StreetGraph, _plan: StreetPlanData) -> MeshSet:
 	var cut_c: Array = []
 	var ys := {"a": PackedFloat32Array(), "b": PackedFloat32Array(), "c": PackedFloat32Array()}
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
+		if not MeshFocus.wanted(focus, MeshFocus.cluster_box(cl)):
+			continue
 		_emit(meshes.asphalt, graph, cl, cl.asphalt, Y_OFFSET)
 		_emit(meshes.sidewalk, graph, cl, cl.sidewalk, Y_OFFSET + SIDEWALK_LIFT)
 		_emit(meshes.curb, graph, cl, cl.curb, Y_OFFSET + CURB_LIFT)

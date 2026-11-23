@@ -1,10 +1,12 @@
 class_name MapState
 extends RefCounted
 ## Zustand der bearbeitbaren Kartenteile als Wörterbuch (tiefe Kopie), für den
-## [BuildHistory]. Straßen und Gelände kommen in B3/B5 dazu.
+## [BuildHistory]. Straßen (Knoten, Segmente) seit B3, Gelände kommt in B5 dazu.
 
 ## Felder von [MapData], die der Bau-Modus ändert.
 const KEYS: Array[String] = [
+	"nodes",
+	"segments",
 	"buildings_placed",
 	"buildings_removed",
 	"greenery_areas",
