@@ -78,7 +78,7 @@ func _build_nodes() -> void:
 	far_streets.name = "FarStreets"
 	_scene3d.add_child(far_streets)
 	far_streets.build(map)
-	stage.setup(buildings, _life, [far_tiles, far_streets])
+	stage.setup(buildings, _life, far_tiles, far_streets)
 	overlay = GroundOverlay.new()
 	overlay.name = "GroundOverlay"
 	_scene3d.add_child(overlay)

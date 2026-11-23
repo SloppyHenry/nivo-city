@@ -7,6 +7,8 @@ extends SceneTree
 
 const SHOT_DIR := ".gyro_tmp/shots/"
 const HEIGHTS: Array[float] = [250.0, 500.0, 900.0]
+## Höhen der Übergangsbilder (Nah ↔ Fern).
+const TRANSITION: Array[float] = [300.0, 380.0, 470.0, 600.0]
 const SETTLE := 60
 const SAMPLE := 120
 
@@ -72,11 +74,11 @@ func _next() -> bool:
 		_label = "fahr-vorher"
 		_place_car_like_build()
 		return false
-	if _job >= HEIGHTS.size() + 2 and _job < HEIGHTS.size() + 4:
-		var h := 380.0 if _job == HEIGHTS.size() + 2 else 470.0
+	if _job >= HEIGHTS.size() + 2 and _job < HEIGHTS.size() + 6:
+		var h: float = TRANSITION[_job - HEIGHTS.size() - 2]
 		_bm.call("enter_build")
 		_bm.get("cam").call("jump_to", Vector2(450.0, 330.0), h)
-		_label = "uebergang-%s-%d" % ["nah" if h < 400.0 else "fern", int(h)]
+		_label = "uebergang-%d" % int(h)
 		return false
 	if _job < HEIGHTS.size():
 		var cam: Node = _bm.get("cam")

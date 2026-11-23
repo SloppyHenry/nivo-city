@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
-// Fernstufe der Gebäude: dunkle Quader, dunkle Dächer, sparsames Fensterlicht (warm/kühl)
+// Fernstufe der Gebäude: Quader in den Gebäude-Pastellfarben (Dächer heller), sparsames Fensterlicht (warm/kühl)
 // und Neon-Akzente an der Oberkante hoher Häuser. UV.x = Oberkante (m), UV.y = Akzent-Zufall.
 
 uniform vec3 window_warm : source_color = vec3(1.0, 0.83, 0.54);
@@ -8,7 +8,6 @@ uniform vec3 window_cool : source_color = vec3(0.56, 0.91, 1.0);
 uniform vec3 accent_a : source_color = vec3(1.0, 0.18, 0.82);
 uniform vec3 accent_b : source_color = vec3(0.13, 0.9, 1.0);
 uniform vec3 accent_c : source_color = vec3(0.63, 0.36, 1.0);
-uniform vec3 roof_color : source_color = vec3(0.03, 0.025, 0.05);
 uniform float energy = 1.1;
 uniform float cell = 3.6;
 uniform float accent_min_height = 38.0;
@@ -26,7 +25,7 @@ void vertex() {
 void fragment() {
 	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float side = step(abs(n.y), 0.5);
-	ALBEDO = mix(roof_color, COLOR.rgb, side);
+	ALBEDO = mix(COLOR.rgb * 1.9, COLOR.rgb * 1.4, side);
 	ROUGHNESS = 1.0;
 	vec2 uv = vec2(wpos.x + wpos.z, wpos.y) / cell;
 	vec2 id = floor(uv);

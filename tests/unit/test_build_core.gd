@@ -38,6 +38,13 @@ func test_far_rule_has_hysteresis() -> void:
 	assert_false(FarRule.is_far(FarRule.EXIT_HEIGHT, true))
 
 
+func test_streets_rule_has_hysteresis() -> void:
+	assert_false(FarRule.streets_far(100.0, false))
+	assert_true(FarRule.streets_far(FarRule.STREETS_ENTER, false))
+	assert_true(FarRule.streets_far(FarRule.STREETS_EXIT + 1.0, true))
+	assert_false(FarRule.streets_far(FarRule.STREETS_EXIT, true))
+
+
 func test_history_undo_redo_order() -> void:
 	var h := BuildHistory.new()
 	assert_false(h.can_undo())

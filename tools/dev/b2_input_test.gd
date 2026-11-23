@@ -36,6 +36,14 @@ func _run() -> void:
 	quit(0 if _ok == _total else 1)
 
 
+## Taste/Zeit halten: Bilder abwarten, bis [sec] Sekunden vergangen sind (robust bei Laderuckeln).
+func _hold(sec: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - t0) < sec * 1000.0:
+		await process_frame
+	await process_frame
+
+
 func _frames(n: int) -> void:
 	for i: int in n:
 		await process_frame
@@ -83,12 +91,12 @@ func _tap(code: Key, ctrl: bool = false, shift: bool = false) -> void:
 func _test_wasd() -> void:
 	var p0 := _tgt()
 	Input.parse_input_event(_key(KEY_W))
-	await _frames(20)
+	await _hold(0.5)
 	Input.parse_input_event(_key(KEY_W, false))
 	var p1 := _tgt()
 	_check("W schiebt nach Norden", p1.y < p0.y - 5.0, "%s -> %s" % [p0, p1])
 	Input.parse_input_event(_key(KEY_D))
-	await _frames(20)
+	await _hold(0.5)
 	Input.parse_input_event(_key(KEY_D, false))
 	_check("D schiebt nach Osten", _tgt().x > p1.x + 5.0)
 
