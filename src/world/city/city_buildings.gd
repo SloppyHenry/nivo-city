@@ -105,14 +105,14 @@ static func plan_all(
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
 	if not with_manual:
 		return out
-	var removed := BuildingOverrides.load_removed(BuildingOverrides.path_for(plan_path))
+	var removed := MapSource.removed_buildings(plan_path)
 	return BuildingOverrides.apply(out, manual_placements(plan_path), removed)
 
 
 ## Handplatzierte Gebäude aus dem Gebäude-Editor (`<plan>.buildings.json`).
 static func manual_placements(plan_path: String) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
-	for e: Dictionary in BuildingOverrides.load_entries(BuildingOverrides.path_for(plan_path)):
+	for e: Dictionary in MapSource.placed_buildings(plan_path):
 		if ResourceLoader.exists(BuildingAssets.path(e["key"])):
 			out.append(BuildingOverrides.to_placement(e, BuildingAssets.rect(e["key"])))
 	return out

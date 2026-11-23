@@ -96,9 +96,21 @@ const CLASS_NAMES: Dictionary = {
 
 
 ## Lädt den Plan aus [path]; [ground] liefert fehlende Höhen. Fehler -> null.
-## Liegt daneben `<plan>.overrides.json` (Straßeneditor), wird sie angewendet,
-## außer [with_overrides] ist false ([StreetOverrides]).
+## Der Standardplan kommt mit [with_overrides] aus der Karte Neontal ([MapSource]);
+## sonst gilt [method load_legacy].
 static func load_file(
+	path: String, ground: GroundHeight, with_overrides: bool = true
+) -> StreetPlanData:
+	if with_overrides:
+		var map := MapSource.map_for(path)
+		if map != null:
+			return MapPlan.to_plan(map, ground)
+	return load_legacy(path, ground, with_overrides)
+
+
+## Alter Weg: Plan-Datei plus daneben `<plan>.overrides.json` (Straßeneditor),
+## außer [with_overrides] ist false ([StreetOverrides]).
+static func load_legacy(
 	path: String, ground: GroundHeight, with_overrides: bool = true
 ) -> StreetPlanData:
 	if not FileAccess.file_exists(path):

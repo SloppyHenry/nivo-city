@@ -1,0 +1,183 @@
+class_name MapPlan
+extends RefCounted
+## Brücke zwischen Karte und Straßenplan: [method to_plan] macht aus einer
+## [MapData] den [StreetPlanData], den der Stadtbau schon kennt; [method from_plan]
+## ist der Rückweg für den Umwandler (`tools/dev/map_convert_neontal.gd`).
+
+const ROUND := 0.0001
+const PARK_CLASSES: Array[String] = ["FOOTPATH", "GRAVEL", "FOREST"]
+
+
+## Straßenplan aus [map]; Höhen von Plätzen und Toren liefert [ground].
+static func to_plan(map: MapData, ground: GroundHeight) -> StreetPlanData:
+	var plan := StreetPlanData.new()
+	plan.half_extent = map.half_extent
+	if not map.max_grade.is_empty():
+		plan.max_grade = map.max_grade.duplicate()
+	var pos := {}
+	for n: Dictionary in map.nodes:
+		pos[int(n["id"])] = Vector3(float(n["x"]), float(n["y"]), float(n["z"]))
+	for s: Dictionary in map.segments:
+		var poly := _poly(s, pos)
+		match str(s["kind"]):
+			"gleis":
+				plan.tracks.append(poly)
+			"bruecke":
+				plan.bridges.append(poly)
+			_:
+				plan.roads.append(poly)
+	for p: Dictionary in map.plazas:
+		plan.plazas.append(_plaza(p, ground))
+	for a: Dictionary in map.areas:
+		plan.areas.append(_area(a))
+	for g: Dictionary in map.gates:
+		plan.gates.append(_point(g, ground, 0.0))
+	for c: Dictionary in map.cul_de_sacs:
+		plan.cul_de_sacs.append(_point(c, ground, float(c.get("radius", 0.0))))
+	if map.canal.size() == 4:
+		plan.canal_rect = Rect2(
+			map.canal[0], map.canal[1], map.canal[2] - map.canal[0], map.canal[3] - map.canal[1]
+		)
+	return plan
+
+
+static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
+	var p := StreetPlanData.Poly.new()
+	p.cls = -1 if s["kind"] == "gleis" else int(StreetPlanData.CLASS_NAMES.get(s["class"], -1))
+	p.name = str(s.get("name", ""))
+	p.points.append(pos[int(s["a"])])
+	for q: Array in s["points"]:
+		p.points.append(Vector3(float(q[0]), float(q[2]), float(q[1])))
+	p.points.append(pos[int(s["b"])])
+	return p
+
+
+static func _plaza(d: Dictionary, ground: GroundHeight) -> StreetPlanData.Plaza:
+	var pl := StreetPlanData.Plaza.new()
+	pl.name = str(d.get("name", ""))
+	var x := float(d["x"])
+	var z := float(d["z"])
+	pl.center = Vector3(x, ground.height_at(x, z), z)
+	pl.kind = str(d["kind"])
+	pl.radius = float(d["radius"])
+	pl.rx = float(d["rx"])
+	pl.ry = float(d["ry"])
+	pl.angle_deg = float(d["angle_deg"])
+	return pl
+
+
+static func _area(d: Dictionary) -> StreetPlanData.Area:
+	var a := StreetPlanData.Area.new()
+	a.name = str(d["name"])
+	var r: Array = d["rect"]
+	a.rect = Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1]))
+	for q: Array in d.get("polygon", []):
+		a.polygon.append(Vector2(float(q[0]), float(q[1])))
+	return a
+
+
+static func _point(d: Dictionary, ground: GroundHeight, radius: float) -> StreetPlanData.Point:
+	var p := StreetPlanData.Point.new()
+	p.name = str(d.get("name", ""))
+	var x := float(d["x"])
+	var z := float(d["z"])
+	p.point = Vector3(x, ground.height_at(x, z), z)
+	p.radius = radius
+	return p
+
+
+## Rundet auf 0,1 mm: kleine, stabile Dateien ohne sichtbaren Unterschied.
+static func rnd(v: float) -> float:
+	return snappedf(v, ROUND)
+
+
+## Knoten und Segmente aus dem Plan in [map] eintragen (Reihenfolge je Liste bleibt).
+static func from_plan(plan: StreetPlanData, map: MapData) -> void:
+	var ids := {}
+	var all: Array = []
+	for r: StreetPlanData.Poly in plan.roads:
+		all.append([r, "parkweg" if _is_park(r.cls) else "strasse"])
+	for r: StreetPlanData.Poly in plan.tracks:
+		all.append([r, "gleis"])
+	for r: StreetPlanData.Poly in plan.bridges:
+		all.append([r, "bruecke"])
+	for e: Array in all:
+		map.segments.append(_segment(e[0], e[1], ids, map))
+	map.half_extent = plan.half_extent
+	map.max_grade = plan.max_grade.duplicate()
+	_copy_rest(plan, map)
+
+
+static func _is_park(cls: int) -> bool:
+	for n: String in PARK_CLASSES:
+		if StreetPlanData.CLASS_NAMES[n] == cls:
+			return true
+	return false
+
+
+static func _node_id(p: Vector3, ids: Dictionary, map: MapData) -> int:
+	var key := Vector3(rnd(p.x), rnd(p.y), rnd(p.z))
+	if not ids.has(key):
+		ids[key] = map.nodes.size()
+		map.nodes.append({"id": map.nodes.size(), "x": key.x, "z": key.z, "y": key.y})
+	return ids[key]
+
+
+static func _segment(
+	r: StreetPlanData.Poly, kind: String, ids: Dictionary, map: MapData
+) -> Dictionary:
+	var cname := "GLEIS" if kind == "gleis" else ""
+	for k: String in StreetPlanData.CLASS_NAMES:
+		if StreetPlanData.CLASS_NAMES[k] == r.cls:
+			cname = k
+	var inner: Array = []
+	for i: int in range(1, r.points.size() - 1):
+		inner.append([rnd(r.points[i].x), rnd(r.points[i].z), rnd(r.points[i].y)])
+	return {
+		"id": map.segments.size(),
+		"a": _node_id(r.points[0], ids, map),
+		"b": _node_id(r.points[r.points.size() - 1], ids, map),
+		"class": cname,
+		"kind": kind,
+		"name": r.name,
+		"points": inner,
+	}
+
+
+static func _copy_rest(plan: StreetPlanData, map: MapData) -> void:
+	for pl: StreetPlanData.Plaza in plan.plazas:
+		(
+			map
+			. plazas
+			. append(
+				{
+					"name": pl.name,
+					"x": pl.center.x,
+					"z": pl.center.z,
+					"kind": pl.kind,
+					"radius": pl.radius,
+					"rx": pl.rx,
+					"ry": pl.ry,
+					"angle_deg": pl.angle_deg,
+				}
+			)
+		)
+	for a: StreetPlanData.Area in plan.areas:
+		var poly: Array = []
+		for q: Vector2 in a.polygon:
+			poly.append([q.x, q.y])
+		var rc := a.rect
+		map.areas.append(
+			{
+				"name": a.name,
+				"rect": [rc.position.x, rc.position.y, rc.end.x, rc.end.y],
+				"polygon": poly
+			}
+		)
+	for g: StreetPlanData.Point in plan.gates:
+		map.gates.append({"name": g.name, "x": g.point.x, "z": g.point.z})
+	for c: StreetPlanData.Point in plan.cul_de_sacs:
+		map.cul_de_sacs.append({"x": c.point.x, "z": c.point.z, "radius": c.radius})
+	var cr := plan.canal_rect
+	if cr.size != Vector2.ZERO:
+		map.canal = [cr.position.x, cr.position.y, cr.end.x, cr.end.y]

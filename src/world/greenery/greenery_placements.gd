@@ -45,7 +45,7 @@ static func objects_of(data: Dictionary, mask: GreeneryMask) -> Array[Dictionary
 ## Platzierungen für [CityBuildings]; leer ohne Override-Datei.
 static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
-	var data := GreeneryData.load_file(GreeneryData.path_for(plan_path))
+	var data := _data(plan_path)
 	if data["areas"].is_empty() and data["objects"].is_empty():
 		return out
 	var plan := StreetPlanData.load_file(plan_path, GroundHeight.new())
@@ -96,6 +96,14 @@ static func ground_mesh(areas: Array[Dictionary]) -> ArrayMesh:
 static func ground_node(plan_path: String) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "Bepflanzungsboden"
-	var data := GreeneryData.load_file(GreeneryData.path_for(plan_path))
+	var data := _data(plan_path)
 	node.mesh = ground_mesh(data["areas"])
 	return node
+
+
+## Bepflanzungsdaten: aus der Karte (Neontal), sonst aus der Datei neben dem Plan.
+static func _data(plan_path: String) -> Dictionary:
+	var from_map: Variant = MapSource.greenery(plan_path)
+	if from_map != null:
+		return from_map as Dictionary
+	return GreeneryData.load_file(GreeneryData.path_for(plan_path))
