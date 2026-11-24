@@ -11,7 +11,9 @@ const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Ordner, deren Skripte den Schlüssel mitbestimmen.
 const CODE_DIRS: Array[String] = [
-	"res://src/world/city", "res://src/world/streets", "res://src/world/greenery",
+	"res://src/world/city",
+	"res://src/world/streets",
+	"res://src/world/greenery",
 	"res://src/world/maps",
 ]
 const MODELS := "res://assets/models"
@@ -20,7 +22,9 @@ const MODELS := "res://assets/models"
 ## Schlüssel für [plan_path] mit der aktuell aktiven Karte.
 static func key_for(plan_path: String) -> String:
 	var parts: PackedStringArray = [str(FORMAT), plan_path, MapSource.active_dir]
-	var map_file := MapSource.NEONTAL_DIR if MapSource.active_dir.is_empty() else MapSource.active_dir
+	var map_file := (
+		MapSource.NEONTAL_DIR if MapSource.active_dir.is_empty() else MapSource.active_dir
+	)
 	parts.append(FileAccess.get_sha256(map_file.path_join(MapData.FILE)))
 	for f: String in _files(plan_path.get_base_dir(), [".json"]):
 		if f.begins_with(plan_path.get_basename()):

@@ -51,7 +51,16 @@ static func _pack(list: Array[GlbPlacement]) -> Array:
 	var out: Array = []
 	for p: GlbPlacement in list:
 		out.append(
-			[p.group, p.model, p.transform, p.footprint, p.area_name, p.addon, p.addon_offset, p.setback]
+			[
+				p.group,
+				p.model,
+				p.transform,
+				p.footprint,
+				p.area_name,
+				p.addon,
+				p.addon_offset,
+				p.setback
+			]
 		)
 	return out
 
@@ -76,9 +85,14 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 		if not (r is Array and r.size() == 8):
 			return false
 		var ok: bool = (
-			r[0] is String and r[1] is String and r[2] is Transform3D
-			and r[3] is PackedVector2Array and r[4] is String and r[5] is String
-			and r[6] is Vector3 and (r[7] is float)
+			r[0] is String
+			and r[1] is String
+			and r[2] is Transform3D
+			and r[3] is PackedVector2Array
+			and r[4] is String
+			and r[5] is String
+			and r[6] is Vector3
+			and (r[7] is float)
 		)
 		if not ok:
 			return false

@@ -45,7 +45,12 @@ func build() -> void:
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(result.fences, GroundHeight.new())
 	add_child(fence_node)
-	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, "Cache" if result.from_cache else "neu"])
+	print(
+		(
+			"CityBuildings: Planung %d ms (%s)"
+			% [Time.get_ticks_msec() - t0, "Cache" if result.from_cache else "neu"]
+		)
+	)
 	var near := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
