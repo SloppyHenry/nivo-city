@@ -31,7 +31,7 @@ ausgewertet, aber reserviert (`MapData.EXTRA_FILES`).
 | `grenzen` | `[x0, z0, x1, z1]`, bebauter Bereich in der xz-Ebene. |
 | `kern_halb` | Halbe Kantenlänge des Kerns in Metern (Plan-Meta `half_extent`). |
 | `startwert` | Zufallsstartwert der Karte. |
-| `spieler_start` | `{x, z, rot}`; v1 Platzhalter `(0, 0, 0)`, noch ungenutzt. |
+| `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` ist der vom Werkzeug „Start“ gesetzte Spielerstart (B6-C), sonst Platzhalter `(0, 0, 0)`. |
 | `max_steigung` | Liste mit höchstens 12 Steigungsgrenzen je Klasse (leer = Standard D9). |
 | `knoten` | Liste `{id, x, z, y}`; Endpunkte der Segmente, `id` eindeutig. |
 | `segmente` | Liste `{id, a, b, class, kind, name, points}`; `a`/`b` = vorhandene Knoten-IDs, `points` = höchstens 5 000 innere Punkte `[x, z, y]` (Polylinie, Endpunkte liegen in `knoten`). `kind`: `strasse`, `parkweg`, `gleis`, `bruecke`; `parkweg` = Fuß-/Schotter-/Waldweg, `gleis` = Schiene, `bruecke` = über das Kanalband. |

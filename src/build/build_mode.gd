@@ -1,33 +1,29 @@
 class_name BuildMode
 extends Node
-## Bau-Modus im laufenden Spiel (B2): hängt als Kind an der Welt ([World]) und schaltet per
-## Taste B zwischen Bauen und Spielen um, ohne die Szene neu zu laden. Im Bauen ruhen
-## Bürger:innen und Verkehr, die [BuildCamera] übernimmt, Fernstufe, 2D-Plan, Boden-Überlagerung
-## und Dock sind aktiv. Im Spielen ist alles wie im normalen Spiel.
+## Bau-Modus im laufenden Spiel: schaltet per B zwischen Bauen und Spielen. Im Bauen
+## ruhen Verkehr und Bürger:innen, die Bau-Kamera übernimmt; Fernstufe, 2D-Plan,
+## Boden-Überlagerung und Dock sind aktiv. B6 ergänzt Prüfpanel und Start-Werkzeug.
 
 signal mode_changed(mode: BuildSwitch.Mode)
 
-## Starthöhe der Bau-Kamera in m.
 const START_HEIGHT := 500.0
-const MINI_SIZE := Vector2(150.0, 100.0)
-## Ende des Tiefen-Nebels in der Bau-Ansicht in m (die ganze Karte soll klar sichtbar sein).
 const FOG_END := 9000.0
 
 var mode: BuildSwitch.Mode = BuildSwitch.Mode.BAUEN
 var map: MapData
 var history := BuildHistory.new()
 var cam: BuildCamera
-var far_tiles: FarTiles
-var far_streets: FarStreets
-var stage := FarStage.new()
-var overlay: GroundOverlay
+var visuals := BuildVisuals.new()
 var dock: BuildDock
 var roads := BuildRoads.new()
 var houses := BuildHouses.new()
 var terrain := BuildTerrain.new()
 var maps := MapBuildBridge.new()
 var pointer := BuildPointer.new()
-## Dauer des letzten Umschaltens in ms (für Messung).
+var plans := BuildPlans.new()
+var b6 := BuildB6Wiring.new()
+var input_handler := BuildInput.new()
+var generated_count := 0
 var last_switch_ms := 0.0
 
 var _world: World
@@ -37,21 +33,16 @@ var _life: CityLife
 var _bird: DebugCamera
 var _drive: DriveController
 var _modes: PlayerModeSwitch
-var _plan_big: BuildPlan
-var _plan_mini: BuildPlan
 var _hint: Label
-var _layer := CanvasLayer.new()
 var _stat_t := 0.0
-var _areas_on := false
 var _env: Environment
 var _fog_end := 0.0
+var _layer := CanvasLayer.new()
 
 
 func _exit_tree() -> void:
-	roads.shutdown()
-	houses.shutdown()
-	terrain.shutdown()
-	maps.shutdown()
+	for n: Object in [roads, houses, terrain, maps]:
+		n.shutdown()
 
 
 func _ready() -> void:
@@ -70,9 +61,6 @@ func _setup() -> void:
 	_env = (_scene3d.get_node("NightEnvironment") as WorldEnvironment).environment
 	_fog_end = _env.fog_depth_end
 	map = MapSource.map_for(MapSource.LEGACY_PLAN)
-	if map == null:
-		push_error("BuildMode: keine Karte ladbar")
-		return
 	_build_nodes()
 	maps.setup(map, history, _layer, dock)
 	roads.session = maps.session
@@ -86,73 +74,71 @@ func _setup() -> void:
 func _build_nodes() -> void:
 	cam = BuildCamera.new()
 	BuildSceneNodes.add(_scene3d, cam, "BuildCamera")
-	far_tiles = FarTiles.new()
-	BuildSceneNodes.add(_scene3d, far_tiles, "FarTiles")
 	var buildings := _scene3d.get_node("Buildings") as CityBuildings
-	far_tiles.build(buildings.placements)
-	far_streets = FarStreets.new()
-	BuildSceneNodes.add(_scene3d, far_streets, "FarStreets")
-	far_streets.build(map)
-	stage.setup(buildings, _life, far_tiles, far_streets)
-	overlay = GroundOverlay.new()
-	BuildSceneNodes.add(_scene3d, overlay, "GroundOverlay")
-	overlay.build(map)
+	generated_count = buildings.placements.size()
+	visuals.setup(_scene3d, map, _life, buildings)
 	_layer.layer = 5
 	add_child(_layer)
-	_plan_big = _make_plan(false)
-	_plan_big.set_anchors_and_offsets_preset(
-		Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12
-	)
-	_plan_big.visible = false
-	_plan_mini = _make_plan(true)
-	_plan_mini.custom_minimum_size = MINI_SIZE
-	_plan_mini.size = MINI_SIZE
-	_plan_mini.position = Vector2(6.0, 6.0)
 	dock = BuildDock.new()
 	_layer.add_child(dock)
 	dock.connect_all(
 		[
-			enter_play,
+			_request_play,
 			undo,
 			redo,
 			toggle_plan,
 			_toggle_areas,
-			overlay.set_visible,
+			visuals.set_visible,
 			_on_tool,
-			maps.open
+			maps.open,
+			_request_check
 		]
 	)
+	var ctx := BuildB6Context.new()
+	ctx.map = map
+	ctx.scene = _scene3d
+	ctx.cam = cam
+	ctx.sv = _sv
+	ctx.layer = _layer
+	ctx.dock = dock
+	ctx.history = history
+	ctx.maps = maps
+	ctx.generated_count = generated_count
+	ctx.play = enter_play
+	b6.setup(ctx)
 	roads.layer = _layer
-	roads.plans = [_plan_big, _plan_mini]
-	roads.setup(map, _scene3d, _life, history, far_streets)
+	roads.plans = [plans.big, plans.mini]
+	roads.setup(map, _scene3d, _life, history, visuals.far_streets)
 	dock.add_extra(roads.bar)
-	houses.setup(map, _scene3d, history, roads, far_tiles, _layer)
+	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
 	dock.add_extra(houses.bar)
 	houses.save_pressed.connect(roads.save)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
-	pointer.setup(cam, _sv, roads, houses, terrain, overlay)
+	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
+	plans.setup(map, _layer, cam)
+	_setup_input()
+	_sync_plans()
 
 
 func _toggle_areas() -> void:
-	_areas_on = not _areas_on
-	overlay.set_areas_visible(_areas_on)
+	visuals.toggle_areas()
 
 
 func _on_tool(id: StringName) -> void:
 	roads.set_active(id == &"street")
 	houses.set_tool(id)
 	terrain.set_active(id == &"terrain")
+	b6.set_tool(id)
 
 
-func _make_plan(is_mini: bool) -> BuildPlan:
-	var p := BuildPlan.new()
-	p.setup(map, is_mini)
-	p.plan_clicked.connect(func(w: Vector2) -> void: cam.fly_to(w))
-	_layer.add_child(p)
-	return p
+func _request_play() -> void:
+	b6.request_play()
 
 
-## In den Bau-Modus wechseln (Bürger:innen und Verkehr ruhen, Bau-Kamera aktiv).
+func _request_check() -> void:
+	b6.request_check()
+
+
 func enter_build(first: bool = false) -> void:
 	var t0 := Time.get_ticks_usec()
 	var spot := Vector2(map.bounds.get_center())
@@ -168,28 +154,29 @@ func enter_build(first: bool = false) -> void:
 	cam.active = true
 	cam.make_current()
 	cam.jump_to(spot, height)
-	overlay.visible = true
+	b6.set_build_visible(true)
+	visuals.overlay.visible = true
 	_layer.visible = true
 	_hint.visible = false
-	stage.update(cam.height, true)
+	visuals.update(cam.height)
 	_sync_plans()
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
 
 
-## Zum Spielen wechseln: Fahrzeug an den Kamerapunkt, normale Fahr-Ansicht.
 func enter_play() -> void:
 	if mode == BuildSwitch.Mode.SPIELEN:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := cam.target
 	maps.save_now()
+	b6.set_build_visible(false)
 	roads.rebuild_life()
 	mode = BuildSwitch.Mode.SPIELEN
 	_env.fog_depth_end = _fog_end
 	cam.active = false
-	stage.reset()
-	overlay.visible = false
+	visuals.reset()
+	visuals.overlay.visible = false
 	_layer.visible = false
 	_hint.visible = true
 	_set_play_processing(true)
@@ -200,28 +187,38 @@ func enter_play() -> void:
 	mode_changed.emit(mode)
 
 
-## Bürger:innen, Verkehr, Fahrsteuerung und Vogelkamera an/aus.
 func _set_play_processing(on: bool) -> void:
 	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
 
 
 func toggle_plan() -> void:
-	_plan_big.visible = not _plan_big.visible
-	_plan_mini.visible = not _plan_big.visible
+	plans.toggle()
 	_sync_plans()
 
 
 func undo() -> void:
-	BuildHistoryStep.apply(false, history, houses, roads, terrain)
+	var state := history.undo()
+	if not state.is_empty():
+		b6.restore(state)
+		_apply_state(state)
 
 
 func redo() -> void:
-	BuildHistoryStep.apply(true, history, houses, roads, terrain)
+	var state := history.redo()
+	if not state.is_empty():
+		b6.restore(state)
+		_apply_state(state)
+
+
+func _apply_state(state: Dictionary) -> void:
+	if not houses.actions.is_busy() and not terrain.is_busy():
+		houses.restore(roads, state)
+		terrain.restore()
 
 
 func _sync_plans() -> void:
-	for p: BuildPlan in [_plan_big, _plan_mini]:
-		p.set_camera(cam.target, cam.yaw, cam.height)
+	if cam != null:
+		plans.sync(cam)
 
 
 func _process(delta: float) -> void:
@@ -230,69 +227,36 @@ func _process(delta: float) -> void:
 		return
 	roads.process()
 	houses.process()
-	stage.update(cam.height, true)
+	visuals.update(cam.height)
 	_sync_plans()
+	b6.tick(delta)
 	_stat_t -= delta
 	if _stat_t <= 0.0:
 		_stat_t = 0.25
 		dock.set_status(
-			BuildStats.text(maps.title(), cam.height, BuildStats.draw_calls(_sv), stage.far)
+			BuildStats.text(maps.title(), cam.height, BuildStats.draw_calls(_sv), visuals.stage.far)
 		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if cam == null:
-		return
-	if maps.blocking():
-		maps.handle_key(event)
+	if input_handler.handle(event, mode):
 		get_viewport().set_input_as_handled()
-		return
-	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo:
-		if key.physical_keycode == KEY_M and mode == BuildSwitch.Mode.BAUEN:
-			if maps.handle_key(key):
-				get_viewport().set_input_as_handled()
-				return
-		if key.physical_keycode == KEY_B:
-			get_viewport().set_input_as_handled()
-			if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:
-				enter_play()
-			else:
-				enter_build()
-			return
-		if mode == BuildSwitch.Mode.BAUEN and _build_key(key):
-			get_viewport().set_input_as_handled()
-			return
-	if mode == BuildSwitch.Mode.BAUEN:
-		if roads.input(event) or houses.input(event) or terrain.input(event):
-			get_viewport().set_input_as_handled()
-			return
-		pointer.handle(event)
-		cam.handle_input(event)
 
 
-## Tab, G, Strg+Z, Strg+Y; true, wenn behandelt.
-func _build_key(key: InputEventKey) -> bool:
-	var ctrl := key.ctrl_pressed or key.meta_pressed
-	match key.physical_keycode:
-		KEY_TAB:
-			toggle_plan()
-		KEY_G:
-			overlay.visible = not overlay.visible
-		KEY_V:
-			_areas_on = not _areas_on
-			overlay.set_areas_visible(_areas_on)
-		KEY_Z:
-			if not ctrl:
-				return false
-			if key.shift_pressed:
-				redo()
-			else:
-				undo()
-		KEY_Y:
-			if not ctrl:
-				return false
-			redo()
-		_:
-			return false
-	return true
+func _setup_input() -> void:
+	input_handler.maps = maps
+	input_handler.b6 = b6
+	input_handler.pointer = pointer
+	input_handler.roads = roads
+	input_handler.houses = houses
+	input_handler.terrain = terrain
+	input_handler.cam = cam
+	input_handler.play = _request_play
+	input_handler.to_build = enter_build
+	input_handler.check = _request_check
+	input_handler.undo = undo
+	input_handler.redo = redo
+	input_handler.plan = toggle_plan
+	input_handler.areas = _toggle_areas
+	input_handler.overlay = visuals.set_visible
+	input_handler.overlay_on = visuals.overlay.visible

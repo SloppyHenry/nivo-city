@@ -1,14 +1,22 @@
 class_name BuildPlayer
 extends RefCounted
-## Setzt beim Wechsel zum Spielen das Spielerauto auf die nächste Straße am Kamerapunkt.
+## Setzt beim Wechsel zum Spielen das Spielerauto auf der Straße nahe dem
+## Spielerstart (falls gesetzt), sonst nahe dem Kamerapunkt.
 
 
-## Ersetzt das nächste KI-Auto durch das Spielerauto auf der Straße nahe [spot] (xz);
-## ohne Straße oder Autos bleibt es bei der Vogelkamera.
+## Startpunkt für das Spielerauto: gesetzter [member MapData.player_start] oder [param spot].
+static func start_point(map: MapData, spot: Vector2) -> Vector2:
+	if map != null and bool(map.player_start.get("gesetzt", false)):
+		return Vector2(float(map.player_start.get("x", 0.0)), float(map.player_start.get("z", 0.0)))
+	return spot
+
+
+## Ersetzt das nächste KI-Auto durch das Spielerauto. Ist [member MapData.player_start]
+## gesetzt, hat dieser Vorrang vor [param spot] (Kamerapunkt xz).
 static func put_car(
 	map: MapData, life: CityLife, drive: DriveController, modes: PlayerModeSwitch, spot: Vector2
 ) -> void:
-	var s := MapGeometry.nearest_street(map, spot)
+	var s := MapGeometry.nearest_street(map, start_point(map, spot))
 	var traffic: VehicleTraffic = life.vehicles
 	if s.is_empty() or traffic == null or traffic.vehicles.is_empty():
 		return

@@ -28,6 +28,11 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(620.0, 340.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = NeonPalette.NIGHT_SKY
+	sb.border_color = NeonPalette.UI_ACCENT
+	sb.set_border_width_all(1)
+	add_theme_stylebox_override(&"panel", sb)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_placeholder = ImageTexture.create_from_image(_placeholder_image())
 	var box := VBoxContainer.new()
@@ -59,7 +64,7 @@ func _build_right(parent: Node) -> void:
 	_preview = TextureRect.new()
 	_preview.name = "Vorschau"
 	_preview.custom_minimum_size = Vector2(240.0, 150.0)
-	_preview.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	col.add_child(_preview)
 	_info = _label(col, "Info", "")
@@ -130,6 +135,12 @@ func _set_enabled(node_name: String, on: bool) -> void:
 func open() -> void:
 	visible = true
 	refresh()
+	_recenter.call_deferred()
+
+
+func _recenter() -> void:
+	size = Vector2.ZERO
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
 
 func refresh() -> void:

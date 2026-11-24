@@ -30,6 +30,12 @@ static func validate(d: Dictionary) -> Array[String]:
 	_num(err, d.get("startwert"), "startwert")
 	_dict_num(err, d.get("spieler_start"), ["x", "z", "rot"], "spieler_start")
 	if (
+		d.get("spieler_start") is Dictionary
+		and (d["spieler_start"] as Dictionary).has("gesetzt")
+		and not (d["spieler_start"] as Dictionary)["gesetzt"] is bool
+	):
+		err.append("spieler_start.gesetzt: kein Wahrheitswert")
+	if (
 		d.has("max_steigung")
 		and not (d["max_steigung"] is Array and (d["max_steigung"] as Array).is_empty())
 	):

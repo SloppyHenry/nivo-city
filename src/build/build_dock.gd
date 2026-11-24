@@ -11,10 +11,12 @@ signal undo_pressed
 signal redo_pressed
 signal play_pressed
 signal map_menu_pressed
+signal check_pressed
 
 ## (Kennung, Beschriftung, ab welchem Schritt nutzbar; "" = jetzt).
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
+	[&"start", "Start", ""],
 	[&"street", "Straße", ""],
 	[&"district", "Viertel", ""],
 	[&"house", "Haus", ""],
@@ -40,7 +42,8 @@ func connect_all(callbacks: Array) -> void:
 		areas_toggled,
 		overlay_toggled,
 		tool_selected,
-		map_menu_pressed
+		map_menu_pressed,
+		check_pressed
 	]
 	for i: int in mini(callbacks.size(), signals.size()):
 		signals[i].connect(callbacks[i])
@@ -48,7 +51,7 @@ func connect_all(callbacks: Array) -> void:
 
 func _ready() -> void:
 	theme = NeonThemeBuilder.build()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bar := PanelContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -61,7 +64,7 @@ func _ready() -> void:
 	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_status.add_theme_font_size_override("font_size", 8)
 	col.add_child(_status)
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()
 	col.add_child(row)
 	_build_tools(row)
 	row.add_child(VSeparator.new())
@@ -75,14 +78,12 @@ func _ready() -> void:
 	_button(row, "Viertel", "Info-Ansicht Viertel (V)", areas_toggled.emit)
 	_button(row, "Plan", "2D-Plan (Tab)", plan_toggled.emit)
 	_button(row, "Karte", "Kartenmenü (M)", map_menu_pressed.emit)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+	_button(row, "Prüfen", "Spielbereit prüfen (P)", check_pressed.emit)
 	_button(row, "▶ Spielen", "Zum Spielen wechseln (B)", play_pressed.emit)
 	set_history(false, false)
 
 
-func _build_tools(row: HBoxContainer) -> void:
+func _build_tools(row: HFlowContainer) -> void:
 	var group := ButtonGroup.new()
 	for t: Array in TOOLS:
 		var b := _button(row, str(t[1]), "", Callable())
