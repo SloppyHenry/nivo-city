@@ -41,7 +41,8 @@ func _build_life() -> void:
 	var streets: StreetBuilder = scene.get_node("Streets") as StreetBuilder
 	var buildings: CityBuildings = scene.get_node("Buildings") as CityBuildings
 	var life: CityLife = scene.get_node("CityLife") as CityLife
-	life.build(streets.graph, streets.plan, buildings.placements)
+	life.defer_traffic = true
+	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
 
 
 ## Debug: Straßen neu bauen, sobald der Straßeneditor die Overrides speichert.

@@ -16,6 +16,8 @@ var tri_counts := {}
 ## Nach [method build]: Plan und Straßengraph (E4: Laternen, Ampeln, Verkehr).
 var plan: StreetPlanData = null
 var graph: StreetGraph = null
+## Nach [method build]: Laternenstandorte (aus dem Cache oder neu).
+var lamp_layout: LampLayout = null
 ## Gelände des Plans ([TerrainHeight] mit `meta.terrain`, sonst flach).
 var ground: GroundHeight = GroundHeight.new()
 
@@ -39,8 +41,9 @@ func build() -> void:
 	plan = StreetPlanData.load_file(plan_path, ground)
 	if ground is TerrainHeight:
 		ground = ConformedHeight.create(plan, ground)
-	graph = StreetGraph.build(plan)
-	var surf := StreetMeshCache.load_or_build(graph, plan, plan_path)
+	var surf := StreetMeshCache.load_or_build(plan, plan_path, ground)
+	graph = surf["graph"]
+	lamp_layout = surf["lamps"]
 	var plazas := StreetPlazas.build(graph, plan)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
@@ -54,8 +57,8 @@ func build() -> void:
 	_add("Pflaster", plazas.paved, tile)
 	_add_paths(plan)
 	_add_stairs(plan)
-	_add_bridges(graph)
-	_add_tracks(plan)
+	_add_bridges(surf)
+	_add_tracks(surf)
 	_add_ground()
 
 
@@ -68,7 +71,10 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = surf.verts
 	arrays[Mesh.ARRAY_TEX_UV] = surf.uvs
 	arrays[Mesh.ARRAY_INDEX] = surf.indices
-	arrays[Mesh.ARRAY_NORMAL] = TerrainMesh.normals(surf.verts, surf.indices)
+	var nrm := surf.normals
+	if nrm.size() != surf.verts.size():
+		nrm = TerrainMesh.normals(surf.verts, surf.indices)
+	arrays[Mesh.ARRAY_NORMAL] = nrm
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()
@@ -86,24 +92,22 @@ func _flat(color: Color) -> StandardMaterial3D:
 
 
 ## Brückenwände, Pfeiler und Brüstungs-Neon ([BridgeMesher]).
-func _add_bridges(graph: StreetGraph) -> void:
-	var b := BridgeMesher.build(graph, ground)
+func _add_bridges(b: Dictionary) -> void:
 	var mat := _flat(NeonPalette.BRIDGE)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_add("Bruecke", b["deck"], mat)
-	_add("BrueckeLicht", b["glow"], _glow(NeonPalette.BRIDGE_GLOW))
+	_add("BrueckeLicht", b["bridge_glow"], _glow(NeonPalette.BRIDGE_GLOW))
 
 
 ## Gleise: Bett, Schwellen, Schienen, Neonkante ([TrackMesher]).
-func _add_tracks(plan: StreetPlanData) -> void:
-	var t := TrackMesher.build(plan)
+func _add_tracks(t: Dictionary) -> void:
 	var keys := ["bed", "sleeper", "rail"]
 	var colors := [NeonPalette.TRACK_BED, NeonPalette.TRACK_SLEEPER, NeonPalette.TRACK_RAIL]
 	for k: int in 3:
 		var mat := _flat(colors[k])
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_add("Gleis_" + keys[k], t[keys[k]], mat)
-	_add("GleisLicht", t["glow"], _glow(NeonPalette.TRACK_GLOW))
+	_add("GleisLicht", t["track_glow"], _glow(NeonPalette.TRACK_GLOW))
 
 
 ## Park-, Schotter- und Waldwege mit Leuchträndern ([PathMesher]).

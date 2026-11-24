@@ -22,6 +22,8 @@ class Surface:
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var indices: PackedInt32Array = PackedInt32Array()
 	var tris: int = 0
+	## Optional vorberechnete Normalen (Cache); leer = beim Bauen berechnen.
+	var normals: PackedVector3Array = PackedVector3Array()
 
 	## Viereck nach oben gerichtet (Godot: Vorderseite = im Uhrzeigersinn von
 	## oben gesehen, d. h. Rechte-Hand-Normale zeigt nach -y).

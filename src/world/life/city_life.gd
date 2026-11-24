@@ -23,17 +23,30 @@ var lots: Array[Rect2] = []
 var _spread_left := 0
 var _spread_rng: RandomNumberGenerator = null
 var _lights_pending: TrafficLights = null
+## Frames, die die verschobene Arbeit noch wartet; 0 nach dem ersten Bild.
+var _hold := 0
+## true: Spurnetz und Autos erst im ersten Frame (Spielwelt; das Menü braucht sie sofort).
+var defer_traffic := false
+## Mesh-Aufbau nach dem ersten Bild (Möbel, Schilder): einer je Frame.
+var _deferred: Array[Callable] = []
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
-func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlacement]) -> void:
+## [lamp_layout] null = aus dem Graphen neu berechnen.
+func build(
+	graph: StreetGraph,
+	plan: StreetPlanData,
+	buildings: Array[GlbPlacement],
+	lamp_layout: LampLayout = null
+) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	lots = building_rects(buildings)
 	lamps = StreetLamps.new()
 	lamps.name = "StreetLamps"
 	add_child(lamps)
-	lamps.build_layout(GraphLampLayout.build(graph), BATCH_CELL)
+	var layout := lamp_layout if lamp_layout != null else GraphLampLayout.build(graph)
+	lamps.build_layout(layout, BATCH_CELL)
 	_build_traffic_lights(graph, plan)
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
@@ -41,15 +54,24 @@ func build(graph: StreetGraph, plan: StreetPlanData, buildings: Array[GlbPlaceme
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
-	furniture.build_specs(GraphFurniturePlanner.plan(graph, blocked, rng), BATCH_CELL)
+	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
+	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
 	var signs := NeonSigns.new()
 	signs.name = "NeonSigns"
 	add_child(signs)
-	signs.build(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL)
+	_deferred.append(signs.build.bind(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL))
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
-	_build_vehicles(graph, plan, rng)
-	_build_citizens(rng)
+	_spread_rng = rng  # Erststart: Autos, Ampelmodelle und Leute in den ersten Frames
+	if defer_traffic:
+		_deferred.push_front(_build_vehicles.bind(graph, plan, rng))
+	else:
+		_build_vehicles(graph, plan, rng)
+	var people := RandomNumberGenerator.new()
+	people.seed = SEED + 1
+	_deferred.append(_build_citizens.bind(people))
+	_hold = 3
+	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
 
 ## Nur Ampeln, Spurnetz und Autos neu (Bau-Modus nach Straßenänderungen). Laternen, Möbel,
@@ -68,8 +90,17 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	_build_vehicles(graph, plan, rng)
 
 
+func _release() -> void:
+	_hold = 0
+
+
 ## Restliche Autos nach einem Neubau verteilt auf mehrere Frames erzeugen.
 func _process(_delta: float) -> void:
+	if _hold > 0:
+		_hold -= 1  # erst nach dem ersten Bild (oder nach 3 Frames ohne Zeichnen)
+		return
+	if not _deferred.is_empty():
+		_deferred.pop_front().call()
 	if _lights_pending != null:
 		var pending := _lights_pending
 		_lights_pending = null
@@ -128,7 +159,7 @@ func _build_citizens(rng: RandomNumberGenerator) -> void:
 	var count := CitizenSpawner.target_count(
 		_config().max_citizens, Settings.data.graphics.citizen_density
 	)
-	citizens.spawn(count, walks.graph, controller, rng)
+	citizens.spawn_spread(count, walks.graph, controller, rng)
 
 
 ## Stadt-Einstellungen (Zahl der Autos und Bürger:innen; perf_driver setzt sie).

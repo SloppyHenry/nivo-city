@@ -5,7 +5,7 @@ const MAP := "test_plan_cache"
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PlanCache.DIR.path_join("city_%s.cache" % MAP))
+	DirAccess.remove_absolute(PlanCache._path(MAP, "city"))
 
 
 func _sample() -> CityPlan:
@@ -50,7 +50,7 @@ func test_other_key_is_miss_and_removed() -> void:
 
 func test_corrupt_file_is_discarded() -> void:
 	DirAccess.make_dir_recursive_absolute(PlanCache.DIR)
-	var path := PlanCache.DIR.path_join("city_%s.cache" % MAP)
+	var path := PlanCache._path(MAP, "city")
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string("das ist kein Cache, nur Müll 0123456789")
 	f.close()

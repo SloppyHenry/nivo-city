@@ -62,25 +62,38 @@ static func _entry(key: String) -> Dictionary:
 
 
 static func _load(key: String) -> Dictionary:
-	var scene := load(path(key)) as PackedScene
-	var root := scene.instantiate() as Node3D
-	var near := GlbFlattener.flatten(root, SKIP, true)
+	var raw := _raw(key)
+	var near := raw.near
 	brighten_windows(near)
-	var far: Mesh = GlbFlattener.flatten_suffix(root, "_fern", true)
+	var far := raw.far
 	if far.get_surface_count() == 0:
 		far = box_mesh(near.get_aabb())
 	else:
 		_set_energy(far as ArrayMesh, FERN_FACADE, FERN_ENERGY, false)
-	var lod := GlbMeta.lod(root)
-	var out := {
+	return {
 		"aabb": near.get_aabb(),
 		"near": near,
 		"far": far,
-		"fern_ab": float(lod.get("fern_ab_m", DEFAULT_FERN_AB)),
-		"foot": _footprint(root),
-		"anchor": _anchor(root),
+		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
+		"foot": raw.foot,
+		"anchor": raw.anchor,
 	}
+
+
+## Verschmolzene Meshes und Metadaten: aus [BuildingMeshCache] oder aus dem GLB.
+static func _raw(key: String) -> BuildingMeshCache:
+	var hit := BuildingMeshCache.read(path(key))
+	if hit != null:
+		return hit
+	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
+	var out := BuildingMeshCache.new()
+	out.near = GlbFlattener.flatten(root, SKIP, true)
+	out.far = GlbFlattener.flatten_suffix(root, "_fern", true)
+	out.lod = GlbMeta.lod(root)
+	out.foot = _footprint(root)
+	out.anchor = _anchor(root)
 	root.free()
+	BuildingMeshCache.write(path(key), out)
 	return out
 
 

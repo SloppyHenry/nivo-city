@@ -1,0 +1,43 @@
+class_name BuildingMeshCache
+extends Resource
+## Plattencache je Gebäudemodell (`user://cache/meshes/`): verschmolzene Nah- und
+## Fern-Meshes plus Metadaten. Spart beim Warmstart das Zurücklesen der GLB-Meshes
+## ([method Mesh.surface_get_arrays]), das im Fenster (Metal) Sekunden kostet.
+## Schlüssel: [constant PlanCache.CACHE_VERSION], Modellpfad und GLB-Größe.
+
+const DIR := "user://cache/meshes"
+
+@export var near: ArrayMesh = null
+@export var far: Mesh = null
+@export var lod: Dictionary = {}
+@export var foot: PackedVector2Array = PackedVector2Array()
+@export var anchor: Variant = null
+
+
+## Gespeicherter Eintrag für [glb] oder null (fehlt, veraltet, kaputt).
+static func read(glb: String) -> BuildingMeshCache:
+	var p := _path(glb)
+	if not FileAccess.file_exists(p):
+		return null
+	var res := ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE) as BuildingMeshCache
+	if res == null or res.near == null or res.far == null:
+		DirAccess.remove_absolute(p)
+		return null
+	return res
+
+
+## Speichert [entry] atomar (erst .tmp.res, dann umbenennen); false bei Fehler.
+static func write(glb: String, entry: BuildingMeshCache) -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var p := _path(glb)
+	var tmp := p.get_basename() + ".tmp.res"
+	if ResourceSaver.save(entry, tmp) != OK:
+		return false
+	return DirAccess.rename_absolute(tmp, p) == OK
+
+
+static func _path(glb: String) -> String:
+	var f := FileAccess.open(glb, FileAccess.READ)
+	var size := 0 if f == null else f.get_length()
+	var id := "%d|%s|%d" % [PlanCache.CACHE_VERSION, glb, size]
+	return DIR.path_join("%s_%s.res" % [glb.get_file().get_basename(), id.md5_text()])

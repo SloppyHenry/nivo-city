@@ -32,7 +32,7 @@ func _ready() -> void:
 	scene3d.add_child(streets)
 	life = CityLife.new()
 	scene3d.add_child(life)
-	life.build(streets.graph, streets.plan, [] as Array[GlbPlacement])
+	life.build(streets.graph, streets.plan, [] as Array[GlbPlacement], streets.lamp_layout)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = LOOP_SEED
 	var lanes := life.router.net.lane_indices()

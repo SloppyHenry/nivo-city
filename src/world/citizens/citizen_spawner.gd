@@ -11,8 +11,13 @@ static func target_count(max_citizens: int, density: float) -> int:
 	return roundi(max_citizens * clampf(density, 0.0, 1.0))
 
 
+## Bürger:innen je Frame beim verteilten Erzeugen.
+const SPREAD_PER_FRAME := 12
+
 ## Alle erzeugten Bürger:innen.
 var citizens: Array[Citizen] = []
+## Offenes verteiltes Erzeugen (count, graph, traffic, rng); leer = fertig.
+var _pending: Dictionary = {}
 
 
 ## Erzeugt [count] Bürger:innen auf zufälligen Startknoten des Graphen.
@@ -20,16 +25,49 @@ var citizens: Array[Citizen] = []
 func spawn(
 	count: int, graph: SidewalkGraph, traffic: TrafficLightController, rng: RandomNumberGenerator
 ) -> void:
+	spawn_spread(count, graph, traffic, rng, maxi(count, 1))
+
+
+## Wie [method spawn], aber verteilt: sofort [per_frame] (0 = erst ab dem nächsten
+## Frame), danach [constant SPREAD_PER_FRAME] je Frame; Gruppen, sobald alle da sind.
+func spawn_spread(
+	count: int,
+	graph: SidewalkGraph,
+	traffic: TrafficLightController,
+	rng: RandomNumberGenerator,
+	per_frame: int = 0
+) -> void:
 	if graph.nodes.is_empty():
 		return
-	for i: int in count:
+	_pending = {"count": count, "graph": graph, "traffic": traffic, "rng": rng}
+	if per_frame > 0:
+		_pending_step(per_frame)
+
+
+## true, solange noch Bürger:innen auf ihr Erscheinen warten.
+func is_spawning() -> bool:
+	return not _pending.is_empty()
+
+
+func _pending_step(n: int) -> void:
+	var count: int = _pending["count"]
+	var graph: SidewalkGraph = _pending["graph"]
+	var rng: RandomNumberGenerator = _pending["rng"]
+	var stop := mini(citizens.size() + n, count)
+	for i: int in range(citizens.size(), stop):
 		var citizen := Citizen.new()
 		citizen.name = "Citizen%d" % i
 		var profile: CitizenProfile = CitizenProfileGenerator.generate(rng)
 		var start_node: int = rng.randi_range(0, graph.nodes.size() - 1)
 		add_child(citizen)
-		citizen.setup(profile, graph, traffic, rng, i, start_node)
+		citizen.setup(profile, graph, _pending["traffic"], rng, i, start_node)
 		citizens.append(citizen)
+	if citizens.size() >= count:
+		_pending = {}
+		_group(count, rng)
+
+
+func _group(count: int, rng: RandomNumberGenerator) -> void:
 	var plan: Array[int] = GroupPlanner.plan(count, rng)
 	var slots: Array[int] = []
 	slots.resize(count)
@@ -73,6 +111,8 @@ func _apply_activity(origin: Vector3) -> void:
 ## Nach der Aktivitätsstufe: volle Bürger:innen laufen in ihrer eigenen Framezeit,
 ## grobe nur jeder 4. Frame mit der vierfachen Zeit, schlafende gar nicht.
 func _process(delta: float) -> void:
+	if not _pending.is_empty():
+		_pending_step(SPREAD_PER_FRAME)
 	_levels.resize(citizens.size())
 	var cam: Camera3D = _camera()
 	if cam != null:
