@@ -29,11 +29,15 @@ static func target_count(max_vehicles: int, density: float) -> int:
 func spawn_lanes(
 	count: int, router: LaneRouter, traffic: TrafficLightController, rng: RandomNumberGenerator
 ) -> void:
+	if router.net.pieces.is_empty():
+		return
 	for _i: int in count:
 		var driver := LaneDriver.new()
 		var fits := false
 		for _try: int in SPAWN_TRIES:
 			var lane := router.random_lane(rng)
+			if lane < 0:
+				continue
 			var start := rng.randf() * router.net.pieces[lane].length
 			driver.setup_lane(router, traffic, rng, _next_id, lane, start)
 			fits = _fits(driver)

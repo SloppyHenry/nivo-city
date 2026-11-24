@@ -4,6 +4,8 @@ extends RefCounted
 ## Fernstufe und 2D-Plan. Der [BuildMode] reicht Eingaben herein und Kartenänderungen raus.
 
 signal save_done(ok: bool, path: String)
+## Die Karte hat noch keinen Ordnernamen; das Menü soll „Speichern unter“ öffnen.
+signal need_name
 
 ## Ruhezeit nach der letzten Änderung, bevor das Spurnetz vorbereitet wird, in ms.
 const LIFE_IDLE_MS := 2000
@@ -17,6 +19,7 @@ var active := false
 var lanes_ms := 0.0
 
 var _map: MapData
+var session: MapSession
 var _scene: Node3D
 var _life: CityLife
 var _far: FarStreets
@@ -152,12 +155,25 @@ func _on_rebuilt(tiles: Array, _lines: Array) -> void:
 		p.refresh()
 
 
-## Speichert die Karte unter user://karten/<Name>/.
+## Speichert die offene Karte über die Sitzung; ohne Kennung folgt „Speichern unter“.
 func save() -> void:
-	var n := MapStore.user_dir(_safe_name(_map.map_name))
-	var ok := MapStore.save_map(_map, n)
-	bar.set_status("gespeichert" if ok else "Speichern fehlgeschlagen")
-	save_done.emit(ok, n)
+	if session != null:
+		if session.save():
+			bar.set_status("gespeichert")
+			save_done.emit(true, MapLibrary.user_dir(session.map_id))
+			return
+		if session.map_id.is_empty():
+			need_name.emit()
+			bar.set_status("Bitte Namen wählen")
+			return
+	elif _map != null:
+		var n := MapStore.user_dir(_safe_name(_map.map_name))
+		var ok := MapStore.save_map(_map, n)
+		bar.set_status("gespeichert" if ok else "Speichern fehlgeschlagen")
+		save_done.emit(ok, n)
+		return
+	bar.set_status("Speichern fehlgeschlagen")
+	save_done.emit(false, "")
 
 
 static func _safe_name(raw: String) -> String:
@@ -169,7 +185,8 @@ static func _safe_name(raw: String) -> String:
 
 ## Beenden: alle Hintergrundaufgaben abwarten (genau einmal je Aufgabe).
 func shutdown() -> void:
-	editor.shutdown()
+	if editor != null:
+		editor.shutdown()
 	if _graph_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_graph_task)
 		_graph_task = -1

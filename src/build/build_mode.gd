@@ -25,6 +25,8 @@ var dock: BuildDock
 var roads := BuildRoads.new()
 var houses := BuildHouses.new()
 var terrain := BuildTerrain.new()
+var maps := MapBuildBridge.new()
+var pointer := BuildPointer.new()
 ## Dauer des letzten Umschaltens in ms (für Messung).
 var last_switch_ms := 0.0
 
@@ -49,6 +51,7 @@ func _exit_tree() -> void:
 	roads.shutdown()
 	houses.shutdown()
 	terrain.shutdown()
+	maps.shutdown()
 
 
 func _ready() -> void:
@@ -68,8 +71,12 @@ func _setup() -> void:
 	_fog_end = _env.fog_depth_end
 	map = MapSource.map_for(MapSource.LEGACY_PLAN)
 	if map == null:
-		map = MapStore.load_map(MapSource.NEONTAL_DIR)
+		push_error("BuildMode: keine Karte ladbar")
+		return
 	_build_nodes()
+	maps.setup(map, history, _layer, dock)
+	roads.session = maps.session
+	roads.need_name.connect(maps.ask_save_as)
 	history.changed.connect(
 		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
 	)
@@ -78,21 +85,17 @@ func _setup() -> void:
 
 func _build_nodes() -> void:
 	cam = BuildCamera.new()
-	cam.name = "BuildCamera"
-	_scene3d.add_child(cam)
+	BuildSceneNodes.add(_scene3d, cam, "BuildCamera")
 	far_tiles = FarTiles.new()
-	far_tiles.name = "FarTiles"
-	_scene3d.add_child(far_tiles)
+	BuildSceneNodes.add(_scene3d, far_tiles, "FarTiles")
 	var buildings := _scene3d.get_node("Buildings") as CityBuildings
 	far_tiles.build(buildings.placements)
 	far_streets = FarStreets.new()
-	far_streets.name = "FarStreets"
-	_scene3d.add_child(far_streets)
+	BuildSceneNodes.add(_scene3d, far_streets, "FarStreets")
 	far_streets.build(map)
 	stage.setup(buildings, _life, far_tiles, far_streets)
 	overlay = GroundOverlay.new()
-	overlay.name = "GroundOverlay"
-	_scene3d.add_child(overlay)
+	BuildSceneNodes.add(_scene3d, overlay, "GroundOverlay")
 	overlay.build(map)
 	_layer.layer = 5
 	add_child(_layer)
@@ -107,13 +110,18 @@ func _build_nodes() -> void:
 	_plan_mini.position = Vector2(6.0, 6.0)
 	dock = BuildDock.new()
 	_layer.add_child(dock)
-	dock.play_pressed.connect(enter_play)
-	dock.undo_pressed.connect(undo)
-	dock.redo_pressed.connect(redo)
-	dock.plan_toggled.connect(toggle_plan)
-	dock.areas_toggled.connect(_toggle_areas)
-	dock.overlay_toggled.connect(func(on: bool) -> void: overlay.visible = on)
-	dock.tool_selected.connect(_on_tool)
+	dock.connect_all(
+		[
+			enter_play,
+			undo,
+			redo,
+			toggle_plan,
+			_toggle_areas,
+			overlay.set_visible,
+			_on_tool,
+			maps.open
+		]
+	)
 	roads.layer = _layer
 	roads.plans = [_plan_big, _plan_mini]
 	roads.setup(map, _scene3d, _life, history, far_streets)
@@ -122,6 +130,12 @@ func _build_nodes() -> void:
 	dock.add_extra(houses.bar)
 	houses.save_pressed.connect(roads.save)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
+	pointer.setup(cam, _sv, roads, houses, terrain, overlay)
+
+
+func _toggle_areas() -> void:
+	_areas_on = not _areas_on
+	overlay.set_areas_visible(_areas_on)
 
 
 func _on_tool(id: StringName) -> void:
@@ -169,6 +183,7 @@ func enter_play() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := cam.target
+	maps.save_now()
 	roads.rebuild_life()
 	mode = BuildSwitch.Mode.SPIELEN
 	_env.fog_depth_end = _fog_end
@@ -190,11 +205,6 @@ func _set_play_processing(on: bool) -> void:
 	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
 
 
-func _toggle_areas() -> void:
-	_areas_on = not _areas_on
-	overlay.set_areas_visible(_areas_on)
-
-
 func toggle_plan() -> void:
 	_plan_big.visible = not _plan_big.visible
 	_plan_mini.visible = not _plan_big.visible
@@ -202,15 +212,11 @@ func toggle_plan() -> void:
 
 
 func undo() -> void:
-	if not houses.actions.is_busy() and not terrain.is_busy():
-		houses.restore(roads, history.undo())
-		terrain.restore()
+	BuildHistoryStep.apply(false, history, houses, roads, terrain)
 
 
 func redo() -> void:
-	if not houses.actions.is_busy() and not terrain.is_busy():
-		houses.restore(roads, history.redo())
-		terrain.restore()
+	BuildHistoryStep.apply(true, history, houses, roads, terrain)
 
 
 func _sync_plans() -> void:
@@ -229,18 +235,24 @@ func _process(delta: float) -> void:
 	_stat_t -= delta
 	if _stat_t <= 0.0:
 		_stat_t = 0.25
-		dock.set_status(_status_text())
-
-
-func _status_text() -> String:
-	return BuildStats.text(map.map_name, cam.height, BuildStats.draw_calls(_sv), stage.far)
+		dock.set_status(
+			BuildStats.text(maps.title(), cam.height, BuildStats.draw_calls(_sv), stage.far)
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if cam == null:
 		return
+	if maps.blocking():
+		maps.handle_key(event)
+		get_viewport().set_input_as_handled()
+		return
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo:
+		if key.physical_keycode == KEY_M and mode == BuildSwitch.Mode.BAUEN:
+			if maps.handle_key(key):
+				get_viewport().set_input_as_handled()
+				return
 		if key.physical_keycode == KEY_B:
 			get_viewport().set_input_as_handled()
 			if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:
@@ -255,7 +267,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if roads.input(event) or houses.input(event) or terrain.input(event):
 			get_viewport().set_input_as_handled()
 			return
-		_on_mouse(event)
+		pointer.handle(event)
 		cam.handle_input(event)
 
 
@@ -268,7 +280,8 @@ func _build_key(key: InputEventKey) -> bool:
 		KEY_G:
 			overlay.visible = not overlay.visible
 		KEY_V:
-			_toggle_areas()
+			_areas_on = not _areas_on
+			overlay.set_areas_visible(_areas_on)
 		KEY_Z:
 			if not ctrl:
 				return false
@@ -283,18 +296,3 @@ func _build_key(key: InputEventKey) -> bool:
 		_:
 			return false
 	return true
-
-
-## Pinselkreis-Platzhalter folgt der Maus auf dem Boden.
-func _on_mouse(event: InputEvent) -> void:
-	var mm := event as InputEventMouseMotion
-	if mm == null:
-		return
-	var k := Vector2(_sv.size) / get_viewport().get_visible_rect().size
-	var hit: Variant = cam.ground_point(mm.position * k)
-	if hit != null:
-		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)
-		houses.motion(hit, mm.alt_pressed, mm.position)
-		terrain.motion_cam(cam, mm.position * k, hit)
-	var ring := terrain.brush.radius if terrain.active else 12.0
-	overlay.set_brush(Vector2.ZERO if hit == null else hit, 0.0 if hit == null else ring)

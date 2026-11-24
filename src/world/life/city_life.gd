@@ -93,8 +93,10 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 		_config().max_vehicles, Settings.data.graphics.traffic_density
 	)
 	var first := count if _spread_rng == null else count / 12
+	if lanes.pieces.is_empty():
+		first = 0
+	_spread_left = 0 if lanes.pieces.is_empty() else count - first
 	vehicles.spawn_lanes(first, router, controller, rng)
-	_spread_left = count - first
 	var lights := VehicleLights.new()
 	lights.name = "VehicleLights"
 	vehicles.add_child(lights)

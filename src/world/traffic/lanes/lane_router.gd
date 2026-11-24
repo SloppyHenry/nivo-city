@@ -27,6 +27,8 @@ static func create(p_net: LaneNet, rng: RandomNumberGenerator) -> LaneRouter:
 			var arr := r._prev[o]
 			arr.append(i)
 			r._prev[o] = arr
+	if r._lanes.is_empty():
+		return r
 	for _k: int in GOALS:
 		r.goals.append(r._lanes[rng.randi_range(0, r._lanes.size() - 1)])
 	return r
@@ -34,6 +36,8 @@ static func create(p_net: LaneNet, rng: RandomNumberGenerator) -> LaneRouter:
 
 ## Zufällige Spur (Start, Notsprung).
 func random_lane(rng: RandomNumberGenerator) -> int:
+	if _lanes.is_empty():
+		return -1
 	return _lanes[rng.randi_range(0, _lanes.size() - 1)]
 
 

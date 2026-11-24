@@ -10,6 +10,7 @@ signal areas_toggled
 signal undo_pressed
 signal redo_pressed
 signal play_pressed
+signal map_menu_pressed
 
 ## (Kennung, Beschriftung, ab welchem Schritt nutzbar; "" = jetzt).
 const TOOLS: Array = [
@@ -27,6 +28,22 @@ var _undo: Button
 var _redo: Button
 var _tool_buttons := {}
 var _col: VBoxContainer
+
+
+## Alle Dock-Knöpfe auf einmal verdrahten (vom Bau-Modus aufgerufen).
+func connect_all(callbacks: Array) -> void:
+	var signals := [
+		play_pressed,
+		undo_pressed,
+		redo_pressed,
+		plan_toggled,
+		areas_toggled,
+		overlay_toggled,
+		tool_selected,
+		map_menu_pressed
+	]
+	for i: int in mini(callbacks.size(), signals.size()):
+		signals[i].connect(callbacks[i])
 
 
 func _ready() -> void:
@@ -57,6 +74,7 @@ func _ready() -> void:
 	grid.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(on))
 	_button(row, "Viertel", "Info-Ansicht Viertel (V)", areas_toggled.emit)
 	_button(row, "Plan", "2D-Plan (Tab)", plan_toggled.emit)
+	_button(row, "Karte", "Kartenmenü (M)", map_menu_pressed.emit)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)

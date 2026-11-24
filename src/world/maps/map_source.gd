@@ -2,8 +2,8 @@ class_name MapSource
 extends RefCounted
 ## Quelle der Stadtdaten für das Spiel: Der Standardplan
 ## (`res://resources/city/street_plan.json`) kommt ab B1 aus der Karte „Neontal“
-## (`res://resources/karten/neontal/karte.json`). Fehlt oder misslingt sie, gilt der alte
-## Pfad (Plan + Overrides + Editor-Dateien) als Rückfall, bis B8.
+## (`res://resources/karten/neontal/karte.json`). [member active_dir] erlaubt ab B6-B,
+## eine andere Karte aus `user://karten` zu laden. Bei Fehlern gilt Neontal als Rückfall.
 
 ## Der Plan, den die Karte ersetzt.
 const LEGACY_PLAN := "res://resources/city/street_plan.json"
@@ -12,31 +12,42 @@ const NEONTAL_DIR := "res://resources/karten/neontal"
 
 ## Schalter: false = immer der alte Pfad (z. B. für den Gleichheitstest).
 static var enabled: bool = true
-static var _cached: MapData = null
-static var _tried: bool = false
+## Ordnername der aktiven Karte; "" = mitgelieferte Karte Neontal.
+static var active_dir: String = ""
+## Letzter Fehler beim Laden von [member active_dir].
+static var last_error: String = ""
+static var _cache: Dictionary = {}
 
 
 ## Die Karte zu [plan_path]; null = alter Pfad gilt (anderer Plan, abgeschaltet, Fehler).
 static func map_for(plan_path: String) -> MapData:
 	if not enabled or plan_path != LEGACY_PLAN:
 		return null
-	if not _tried:
-		_tried = true
-		_cached = MapStore.load_map(NEONTAL_DIR)
-		if _cached == null:
-			push_warning(
-				(
-					"MapSource: Neontal nicht ladbar, Rückfall auf street_plan.json: %s"
-					% [MapStore.last_errors]
-				)
-			)
-	return _cached
+	var dir := active_dir if not active_dir.is_empty() else NEONTAL_DIR
+	if not _cache.has(dir):
+		_load(dir)
+	return _cache[dir] as MapData
 
 
-## Cache verwerfen (nach dem Umwandeln oder in Tests).
+static func _load(dir: String) -> void:
+	last_error = ""
+	var map := MapStore.load_map(dir)
+	if map == null:
+		last_error = "; ".join(MapStore.last_errors)
+		if last_error.is_empty():
+			last_error = "Karte nicht ladbar: %s" % dir
+		if dir != NEONTAL_DIR:
+			push_warning("MapSource: %s nicht ladbar, Rückfall auf Neontal: %s" % [dir, last_error])
+			map = MapStore.load_map(NEONTAL_DIR)
+		if map == null:
+			push_warning("MapSource: Neontal nicht ladbar: %s" % last_error)
+	_cache[dir] = map
+
+
+## Cache verwerfen (nach dem Umwandeln, bei Kartenwechsel oder in Tests).
 static func reset() -> void:
-	_cached = null
-	_tried = false
+	_cache.clear()
+	last_error = ""
 
 
 ## Entfernte Generator-Gebäude (Mittelpunkte): Karte, sonst Datei neben dem Plan.
