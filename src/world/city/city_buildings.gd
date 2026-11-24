@@ -35,16 +35,17 @@ func _ready() -> void:
 
 ## Plant und baut alle Gebäude.
 func build() -> void:
-	placements = plan_all(PLAN, GAME_USES_EDITOR_DATA)
-	kit = plan_kit(placements) + plan_plaza_props(PLAN, placements) + plan_yards(placements)
-	kit += plan_parks(PLAN, placements)
+	var t0 := Time.get_ticks_msec()
+	var result := CityPlan.load_or_plan(PLAN)
+	placements = result.placements
+	kit = result.kit
 	if GAME_USES_EDITOR_DATA:
-		kit += GreeneryPlacements.placements(PLAN, placements)
 		add_child(GreeneryPlacements.ground_node(PLAN))
 	var fence_node := MeshInstance3D.new()
 	fence_node.name = "Industriezaun"
-	fence_node.mesh = IndustryFenceMesh.build(plan_fences(PLAN, placements), GroundHeight.new())
+	fence_node.mesh = IndustryFenceMesh.build(result.fences, GroundHeight.new())
 	add_child(fence_node)
+	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, "Cache" if result.from_cache else "neu"])
 	var near := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
