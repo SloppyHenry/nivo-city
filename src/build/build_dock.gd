@@ -29,6 +29,7 @@ var _status: Label
 var _undo: Button
 var _redo: Button
 var _tool_buttons := {}
+var _current_tool: StringName = &"select"
 var _col: VBoxContainer
 
 
@@ -93,9 +94,15 @@ func _build_tools(row: HFlowContainer) -> void:
 		if str(t[2]) != "":
 			b.disabled = true
 			b.tooltip_text = "kommt mit %s" % t[2]
-		b.pressed.connect(func() -> void: tool_selected.emit(id))
+		b.pressed.connect(_on_tool_pressed.bind(id))
 		_tool_buttons[id] = b
+	_current_tool = &"select"
 	(_tool_buttons[&"select"] as Button).button_pressed = true
+
+
+func _on_tool_pressed(id: StringName) -> void:
+	_current_tool = id
+	tool_selected.emit(id)
 
 
 func _button(parent: Node, label: String, tip: String, cb: Callable) -> Button:
@@ -112,6 +119,29 @@ func _button(parent: Node, label: String, tip: String, cb: Callable) -> Button:
 
 func set_status(text: String) -> void:
 	_status.text = text
+
+
+## B6-D: Geklemmte Werkzeugkennung und Beschriftung für den Pad-Zyklus.
+func current_tool() -> StringName:
+	return _current_tool
+
+
+func set_tool(id: StringName) -> void:
+	_current_tool = id
+	var b := get_tool_button(id)
+	if b != null:
+		b.button_pressed = true
+
+
+func get_tool_button(id: StringName) -> Button:
+	return _tool_buttons.get(id) as Button
+
+
+func tool_name(id: StringName) -> String:
+	for t: Array in TOOLS:
+		if t[0] == id:
+			return str(t[1])
+	return str(id)
 
 
 ## Rückgängig/Wiederholen ein- oder ausgrauen.

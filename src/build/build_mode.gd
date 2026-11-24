@@ -105,6 +105,11 @@ func _build_nodes() -> void:
 	ctx.maps = maps
 	ctx.generated_count = generated_count
 	ctx.play = enter_play
+	ctx.toggle_mode = enter_build
+	ctx.undo = undo
+	ctx.redo = redo
+	ctx.plan = toggle_plan
+	ctx.cancel_tool = _cancel_tool
 	b6.setup(ctx)
 	roads.layer = _layer
 	roads.plans = [plans.big, plans.mini]
@@ -122,6 +127,13 @@ func _build_nodes() -> void:
 
 func _toggle_areas() -> void:
 	visuals.toggle_areas()
+
+
+## B: laufendes Werkzeug abbrechen (wie Esc); Panels schließt BuildB6Wiring zuerst.
+func _cancel_tool() -> void:
+	roads.set_active(false)
+	roads.set_active(true)
+	houses.set_tool(&"select")
 
 
 func _on_tool(id: StringName) -> void:
@@ -229,8 +241,11 @@ func _process(delta: float) -> void:
 	houses.process()
 	visuals.update(cam.height)
 	_sync_plans()
-	b6.tick(delta)
+	b6.tick(delta, mode)
 	_stat_t -= delta
+	if b6.pad != null and b6.pad.status_ttl > 0.0:
+		b6.pad.status_ttl = maxf(0.0, b6.pad.status_ttl - delta)
+		return
 	if _stat_t <= 0.0:
 		_stat_t = 0.25
 		dock.set_status(

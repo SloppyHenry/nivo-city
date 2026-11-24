@@ -51,6 +51,25 @@ func jump_to(p: Vector2, h: float) -> void:
 	_apply()
 
 
+## Öffentliche Bewegungs-API für den Gamepad-Pfad (B6-D).
+func pan_by(delta: Vector2) -> void:
+	target += delta
+	_fly_to = null
+	_apply()
+
+
+## Höhe ändern (LT/RT).
+func zoom_by(delta: float) -> void:
+	height = clampf(height + delta, MIN_HEIGHT, MAX_HEIGHT)
+	_apply()
+
+
+## Blickwinkel ändern (D-Pad).
+func turn_by(delta: float) -> void:
+	yaw += delta
+	_apply()
+
+
 ## Rechtsziehen verschiebt, sonst wie [EditorCamera].
 func handle_input(event: InputEvent) -> void:
 	if not active:

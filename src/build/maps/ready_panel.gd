@@ -64,6 +64,11 @@ func open() -> void:
 	show()
 	refresh()
 	_recenter.call_deferred()
+	_focus.call_deferred()
+
+
+func _focus() -> void:
+	BuildPad.focus_first(self)
 
 
 func _recenter() -> void:

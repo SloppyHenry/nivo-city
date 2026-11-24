@@ -13,3 +13,8 @@ var history: BuildHistory
 var maps: MapBuildBridge
 var generated_count: int = 0
 var play: Callable
+var toggle_mode: Callable
+var undo: Callable
+var redo: Callable
+var plan: Callable
+var cancel_tool: Callable

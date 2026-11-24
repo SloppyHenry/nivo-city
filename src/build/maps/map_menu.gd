@@ -42,6 +42,11 @@ func _connect(node_name: StringName, cb: Callable) -> void:
 func open() -> void:
 	_clear_confirm()
 	super.open()
+	_focus.call_deferred()
+
+
+func _focus() -> void:
+	BuildPad.focus_first(self)
 
 
 func _ask(action: String, id: String, question: String, input: String = "") -> void:

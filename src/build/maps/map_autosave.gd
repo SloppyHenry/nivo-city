@@ -47,11 +47,10 @@ func save() -> bool:
 	if _task >= 0:
 		return false
 	var t0 := Time.get_ticks_usec()
-	var text := MapStore.to_text(session.map)
+	# Nur die Kopie der Daten im Haupt-Thread (≈ 0,5 ms); Text und Schreiben im Hintergrund.
+	var snap: Dictionary = MapCodec.to_dict(session.map).duplicate(true)
 	last_snapshot_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	if text.is_empty():
-		return false
-	_task = WorkerThreadPool.add_task(_write.bind(text, target_dir()))
+	_task = WorkerThreadPool.add_task(_write.bind(snap, target_dir()))
 	return true
 
 
@@ -82,7 +81,7 @@ func target_dir() -> String:
 	return MapStore.USER_ROOT.path_join(TEMP_PREFIX + safe)
 
 
-func _write(text: String, dir: String) -> void:
+func _write(snap: Dictionary, dir: String) -> void:
 	var t0 := Time.get_ticks_usec()
-	_last_ok = MapStore.save_text(text, dir)
+	_last_ok = MapStore.save_text(JSON.stringify(snap, "\t", false), dir)
 	last_write_ms = float(Time.get_ticks_usec() - t0) / 1000.0

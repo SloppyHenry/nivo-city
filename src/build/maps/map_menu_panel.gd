@@ -136,6 +136,18 @@ func open() -> void:
 	visible = true
 	refresh()
 	_recenter.call_deferred()
+	_focus.call_deferred()
+
+
+func _focus() -> void:
+	var liste: Control = _list
+	var first: Control = _buttons.get(&"BtnLaden") as Control
+	if liste != null:
+		liste.focus_mode = Control.FOCUS_ALL
+		liste.grab_focus()
+	if first != null:
+		first.focus_mode = Control.FOCUS_ALL
+		BuildPad.focus_first(self)
 
 
 func _recenter() -> void:

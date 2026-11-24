@@ -25,6 +25,14 @@ var overlay_on: bool = true
 func handle(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 	if event == null or cam == null:
 		return false
+	if _pad(event, mode):
+		return true
+	if _dispatch(event, mode):
+		return true
+	return false
+
+
+func _dispatch(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 	if b6.handle_key(event):
 		return true
 	if maps.blocking():
@@ -36,6 +44,10 @@ func handle(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 	if mode == BuildSwitch.Mode.BAUEN:
 		return _mouse(event)
 	return false
+
+
+func _pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
+	return b6.handle_pad(event, mode)
 
 
 func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
@@ -58,6 +70,20 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 
 func _mouse(event: InputEvent) -> bool:
 	if b6.panel != null and b6.panel.visible:
+		return false
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
+		pointer.handle(event)
+		if b6.handle_input(event):
+			return true
+	if event is InputEventMouseButton and (event as InputEventMouseButton).has_meta(&"b6_pad"):
+		if (
+			b6.handle_input(event)
+			or roads.input(event)
+			or houses.input(event)
+			or terrain.input(event)
+		):
+			return true
+	if (event as InputEvent).has_meta(&"b6_pad"):
 		return false
 	pointer.handle(event)
 	if b6.handle_input(event) or roads.input(event) or houses.input(event) or terrain.input(event):

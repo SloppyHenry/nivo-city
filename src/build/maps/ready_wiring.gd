@@ -1,16 +1,20 @@
 class_name BuildB6Wiring
 extends RefCounted
-## B6-C-Verdrahtung in [BuildMode]: Prüfpanel, Budgetbalken und Start-Werkzeug.
-## Den Spiel-Start meldet das Panel über [member ReadyPanel.play_pressed] nach oben.
+## B6-B/C/D-Verdrahtung in [BuildMode]: Prüfpanel, Budgetbalken, Start-Werkzeug
+## und Gamepad. Den Spiel-Start meldet das Panel über [member ReadyPanel.play_pressed].
 
 var panel: ReadyPanel
 var budget: BudgetBar
 var start_tool: PlayerStartTool
+var pad: BuildPad
+var pad_cursor: PadCursor
 
 var _map: MapData
 var _maps: MapBuildBridge
 var _play: Callable
 var _generated_count: int
+var _toggle_mode: Callable
+var _cancel_tool: Callable
 
 
 func setup(ctx: BuildB6Context) -> void:
@@ -18,6 +22,8 @@ func setup(ctx: BuildB6Context) -> void:
 	_maps = ctx.maps
 	_play = ctx.play
 	_generated_count = ctx.generated_count
+	_toggle_mode = ctx.toggle_mode
+	_cancel_tool = ctx.cancel_tool
 	panel = ReadyPanel.new()
 	panel.name = "ReadyPanel"
 	panel.session = ctx.maps.session
@@ -33,6 +39,24 @@ func setup(ctx: BuildB6Context) -> void:
 	start_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
 	start_tool.message.connect(ctx.dock.set_status)
 	budget.refresh(_map, _generated_count)
+	_setup_pad(ctx)
+
+
+func _setup_pad(ctx: BuildB6Context) -> void:
+	pad_cursor = PadCursor.new()
+	pad_cursor.name = "PadCursor"
+	ctx.layer.add_child(pad_cursor)
+	pad = BuildPad.new()
+	pad.setup(ctx.cam, ctx.dock, pad_cursor)
+	pad.active = true
+	pad.undo = ctx.undo
+	pad.redo = ctx.redo
+	pad.check = request_check
+	pad.plan = ctx.plan
+	pad.menu = _maps.open
+	pad.toggle_mode = _toggle_mode
+	pad.cancel = cancel_tool
+	pad.focus_root = _focus_root
 
 
 ## Anzahl der Generatorhäuser nach dem Laden übernehmen.
@@ -86,14 +110,50 @@ func set_build_visible(on: bool) -> void:
 		start_tool.set_build_visible(on)
 
 
-func tick(delta: float) -> void:
+func tick(delta: float, mode: BuildSwitch.Mode) -> void:
 	if budget != null:
 		budget.tick(delta, _map, _generated_count)
+	if mode != BuildSwitch.Mode.BAUEN or pad == null:
+		return
+	pad.tick(delta)
+
+
+## Joypad-Ereignisse; nur im Bauen aktiv.
+func handle_pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
+	if mode != BuildSwitch.Mode.BAUEN or pad == null or not pad.active:
+		return false
+	return pad.handle(event, mode)
 
 
 func restore(state: Dictionary) -> void:
 	if start_tool != null:
 		start_tool.restore(state)
+
+
+## B/Pad-B: zuerst offene Dialoge schließen, dann laufendes Werkzeug abbrechen.
+func cancel_tool() -> void:
+	if _maps.blocking():
+		_maps.close()
+		return
+	if panel != null and panel.visible:
+		close_panel()
+		return
+	if start_tool != null:
+		start_tool.set_active(false)
+	_run(_cancel_tool)
+
+
+func _focus_root() -> Control:
+	if _maps.blocking():
+		return _maps.menu
+	if panel != null and panel.visible:
+		return panel
+	return null
+
+
+func _run(cb: Callable) -> void:
+	if cb.is_valid():
+		cb.call()
 
 
 ## Esc schließt das Panel; true, wenn die Taste verbraucht wurde.
