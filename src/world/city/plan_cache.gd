@@ -38,8 +38,8 @@ static func key_for(plan_path: String) -> String:
 
 
 ## Gespeichertes Ergebnis zu [key]; leer bei Fehlen, Abweichung oder Schaden.
-static func read(map_name: String, key: String) -> Dictionary:
-	var path := _path(map_name)
+static func read(map_name: String, key: String, kind: String = "city") -> Dictionary:
+	var path := _path(map_name, kind)
 	if not FileAccess.file_exists(path):
 		return {}
 	var bytes := FileAccess.get_file_as_bytes(path)
@@ -56,9 +56,9 @@ static func read(map_name: String, key: String) -> Dictionary:
 
 
 ## Speichert [data] atomar (erst .tmp, dann umbenennen); false bei Fehler.
-static func write(map_name: String, key: String, data: Dictionary) -> bool:
+static func write(map_name: String, key: String, data: Dictionary, kind: String = "city") -> bool:
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var path := _path(map_name)
+	var path := _path(map_name, kind)
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -68,8 +68,14 @@ static func write(map_name: String, key: String, data: Dictionary) -> bool:
 	return DirAccess.rename_absolute(tmp, path) == OK
 
 
-static func _path(map_name: String) -> String:
-	return DIR.path_join("city_%s.cache" % map_name.validate_filename())
+static func _path(map_name: String, kind: String) -> String:
+	return DIR.path_join("%s_%s.cache" % [kind, map_name.validate_filename()])
+
+
+## Name der aktiven Karte für den Dateinamen (leer = Neontal).
+static func active_map() -> String:
+	var n := MapSource.active_dir.get_file()
+	return "neontal" if n.is_empty() else n
 
 
 static func _length(path: String) -> int:
