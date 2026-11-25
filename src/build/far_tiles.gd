@@ -66,9 +66,7 @@ static func _tile_mesh(list: Array[GlbPlacement], boxes: Dictionary) -> ArrayMes
 		if not boxes.has(key):
 			boxes[key] = BuildingAssets.far_mesh(key).get_aabb()
 		var box: AABB = boxes[key]
-		var tint: Color = NeonPalette.BUILDING_BASE[i % NeonPalette.BUILDING_BASE.size()].darkened(
-			0.4
-		)
+		var tint := BuildingAssets.far_tint(key)
 		var b := p.transform.basis
 		var mid := p.transform * box.get_center()
 		var accent := fposmod(
