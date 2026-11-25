@@ -40,7 +40,17 @@ static func _entry(id: String) -> Dictionary:
 		return entry
 	if not map.map_name.is_empty():
 		entry["name"] = map.map_name
+	entry["info"] = info_for(map)
 	return entry
+
+
+## Kurzdaten einer Karte für Auswahllisten: Größe in m, Straßen, Häuser.
+static func info_for(map: MapData) -> Dictionary:
+	return {
+		"size": map.bounds.size,
+		"streets": map.segments.size(),
+		"houses": map.buildings_placed.size(),
+	}
 
 
 ## Gültige, freie Kennung aus einem Anzeigenamen (Umlaute aufgelöst, max. 40 Zeichen).

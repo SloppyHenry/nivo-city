@@ -2,15 +2,16 @@ class_name CardButton
 extends Button
 ## Knopf mit Vorschaubild und zwei Textzeilen (Kartenauswahl, Spielstände).
 
-const THUMB := Vector2(56.0, 35.0)
+const THUMB := Vector2(64.0, 40.0)
 
 var _thumb: TextureRect
 var _title: Label
 var _sub: Label
+var _sub2: Label
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(230.0, 42.0)
+	custom_minimum_size = Vector2(250.0, 44.0)
 	focus_mode = Control.FOCUS_ALL
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var row := HBoxContainer.new()
@@ -36,6 +37,7 @@ func _init() -> void:
 	row.add_child(col)
 	_title = _label(col, UiFonts.sans_medium(), UiFonts.SIZE, NeonPalette.UI_TEXT)
 	_sub = _label(col, UiFonts.mono(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
+	_sub2 = _label(col, UiFonts.mono(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
 
 
 func _label(parent: Node, font: Font, size: int, color: Color) -> Label:
@@ -50,12 +52,25 @@ func _label(parent: Node, font: Font, size: int, color: Color) -> Label:
 
 
 ## Texte und Bild setzen; [param image_path] darf fehlen.
-func set_card(title_text: String, sub_text: String, image_path: String = "") -> void:
+func set_card(
+	title_text: String, sub_text: String, image_path: String = "", sub_text2: String = ""
+) -> void:
 	_title.text = title_text
 	_sub.text = sub_text
-	_thumb.texture = null
-	if image_path.is_empty() or not FileAccess.file_exists(image_path):
-		return
-	var img := Image.load_from_file(image_path)
-	if img != null and not img.is_empty() and img.get_width() <= 2048:
-		_thumb.texture = ImageTexture.create_from_image(img)
+	_sub2.text = sub_text2
+	_sub2.visible = not sub_text2.is_empty()
+	_thumb.texture = _texture(image_path)
+
+
+## Mitgeliefertes Bild (res://) als Ressource, Vorschau einer Spielerkarte (user://) als Datei.
+static func _texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if path.begins_with("res://"):
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if not FileAccess.file_exists(path):
+		return null
+	var img := Image.load_from_file(path)
+	if img == null or img.is_empty() or img.get_width() > 2048:
+		return null
+	return ImageTexture.create_from_image(img)

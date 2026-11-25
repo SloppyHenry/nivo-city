@@ -13,6 +13,7 @@ var _shots := "shots" in _args
 
 func _initialize() -> void:
 	SaveGame.root = "user://spielstaende_e2e"
+	MapLibrary.root = "user://karten_e2e"  # nie die echte Kartenbibliothek anfassen
 	change_scene_to_file("res://src/ui/main_menu/main_menu.tscn")
 	_run()
 
@@ -145,6 +146,7 @@ func _drive_a_bit() -> void:
 
 func _menue() -> void:
 	await _shot("hauptmenue")
+	print("UI MESSUNG Hauptmenü fps: ", Engine.get_frames_per_second())
 	var start := _button("Neues Spiel")
 	_check("Eintrag Neues Spiel", start != null)
 	_check("Eintrag Spiel laden", _button("Spiel laden") != null)
@@ -154,7 +156,13 @@ func _menue() -> void:
 	_check("Kartenauswahl offen", picker != null)
 	await _shot("kartenauswahl")
 	await _key(KEY_ENTER)
+	var t_start := Time.get_ticks_msec()
 	var ok := await _wait_world(true)
+	print(
+		"UI MESSUNG Neues Spiel bis spielbereit: ",
+		snappedf((Time.get_ticks_msec() - t_start) / 1000.0 - 1.0, 0.1),
+		" s"
+	)
 	_check("Welt im Spielmodus", ok)
 	if not ok:
 		return
@@ -213,8 +221,11 @@ func _menue() -> void:
 func _neu() -> void:
 	await _click_node(_button("Neues Spiel"))
 	await _frames(10)
-	var card := _button("+ Neue Karte bauen")
+	var picker: Node = current_scene.get_node("MapPicker")
+	var card: Control = picker.list.get_child(picker.list.get_child_count() - 1)
 	_check("Karte-bauen-Eintrag", card != null)
+	picker.scroll_to(card)
+	await _frames(5)
 	await _click_node(card)
 	var ok := await _wait_world(false)
 	_check("Bau-Modus offen", ok)
@@ -228,11 +239,52 @@ func _neu() -> void:
 	ok = await _wait_world(false)
 	_check("neue Karte geladen", ok and _bm().get("map").get("map_name") == "E2E Karte")
 	await _shot("bau_modus")
+	await _measure_ui()
 	await _key(KEY_B)
 	await _frames(60)
+	var panel: Control = root.find_child("ReadyPanel", true, false)
+	if panel != null and panel.visible:
+		await _shot("spielbereit")
+		await _click_node(panel.find_child("BtnSpielen", true, false))
+		await _frames(120)
 	_check(
 		"Spielen auf dieser Karte",
 		_bm().get("mode") == 1 and _bm().get("map").get("map_name") == "E2E Karte"
 	)
 	var id: String = _bm().get("maps").get("session").get("map_id")
 	MapLibrary.delete_map(id)
+
+
+## Höhe der Bau-Oberfläche je Werkzeug (unten: Leiste plus Unterwerkzeug-Zeile; Ecke oben).
+func _measure_ui() -> void:
+	var dock: Node = _bm().get("dock")
+	var limit := 0.12 * 360.0
+	for id: StringName in [
+		&"select", &"start", &"street", &"district", &"house", &"green", &"terrain"
+	]:
+		dock.emit_signal("tool_selected", id)
+		dock.call("set_tool", id)
+		await _frames(20)
+		var bar: Control = dock.find_child("Leiste", true, false)
+		var sub: Control = dock.find_child("Unterwerkzeuge", true, false)
+		var corner: Control = dock.find_child("Ecke", true, false)
+		var rect: Rect2 = bar.get_global_rect()
+		if sub.visible:
+			rect = rect.merge(sub.get_global_rect())
+		var h := rect.size.y + 3.0
+		print(
+			"UI HÖHE ",
+			id,
+			" unten ",
+			snappedf(h, 0.1),
+			" px = ",
+			snappedf(h / 3.6, 0.1),
+			" %  Ecke ",
+			snappedf(corner.size.y / 3.6, 0.1),
+			" %"
+		)
+		_check("Höhe %s ≤ 12 %%" % id, h <= limit and corner.size.y <= limit, str(h))
+		if id in [&"street", &"house", &"terrain"]:
+			await _shot("bau_" + str(id))
+	dock.call("set_tool", &"select")
+	dock.emit_signal("tool_selected", &"select")

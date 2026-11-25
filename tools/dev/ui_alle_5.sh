@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Läuft jeden Eingabetest 5-mal (Fenster, ohne Ton) und fasst zusammen.
+#   tools/dev/ui_alle_5.sh [Test ...]   Standard: menue neu b2 b3 b4 b5 b6_ready b6_pad
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+GODOT="${GODOT:-godot}"
+OUT=".gyro_tmp/alle5"
+mkdir -p "$OUT"
+tests=("$@")
+[ ${#tests[@]} -eq 0 ] && tests=(menue neu b2 b3 b4 b5 b6_ready b6_pad)
+for t in "${tests[@]}"; do
+  ok=0
+  for i in 1 2 3 4 5; do
+    log="$OUT/${t}_$i.log"
+    case "$t" in
+      menue|neu) script=tools/dev/ui_e2e.gd; args=(-- "$t") ;;
+      *) script="tools/dev/${t}_input_test.gd"; [ -f "$script" ] || script="tools/dev/${t}_test.gd"; args=() ;;
+    esac
+    perl -e 'alarm 1200; exec @ARGV' "$GODOT" --path . --audio-driver Dummy --script "$script" "${args[@]}" >"$log" 2>&1
+    rc=$?
+    if [ $rc -eq 0 ] && ! grep -qE "SCRIPT ERROR|FEHLER" "$log"; then ok=$((ok + 1)); fi
+    echo "  $t Lauf $i: rc=$rc"
+  done
+  echo "TEST $t: $ok/5 grün"
+done

@@ -12,16 +12,18 @@ const PANEL_ALPHA := 0.78
 
 
 ## Fertiges Theme für Label, Button, Panel, Slider, Tabs, Tooltip, Eingabefelder.
-static func build() -> Theme:
+## [param compact]: kleinere Schrift und Abstände (Unterwerkzeug-Zeile im Bau-Modus).
+static func build(compact: bool = false) -> Theme:
 	var theme := Theme.new()
 	var font := UiFonts.sans()
 	if font != null:
 		theme.default_font = font
-	theme.default_font_size = UiFonts.SIZE
+	var pad := 1.0 if compact else 4.0
+	theme.default_font_size = UiFonts.SIZE_SMALL - 1 if compact else UiFonts.SIZE
 	_labels(theme)
-	_buttons(theme)
+	_buttons(theme, pad)
 	_panels(theme)
-	_inputs(theme)
+	_inputs(theme, pad)
 	_slider(theme)
 	_tabs(theme)
 	return theme
@@ -59,21 +61,24 @@ static func _labels(theme: Theme) -> void:
 	)
 
 
-static func _buttons(theme: Theme) -> void:
+static func _buttons(theme: Theme, pad: float) -> void:
 	var clear := Color(NeonPalette.NIGHT_SKY, 0.0)
 	var dim := Color(NeonPalette.NIGHT_SKY, 0.55)
-	for kind: String in ["Button", "CheckButton", "OptionButton"]:
+	for kind: String in ["Button", "CheckButton", "CheckBox", "OptionButton"]:
 		theme.set_color("font_color", kind, NeonPalette.UI_TEXT)
 		theme.set_color("font_hover_color", kind, NeonPalette.UI_ACCENT)
 		theme.set_color("font_focus_color", kind, NeonPalette.UI_ACCENT)
 		theme.set_color("font_pressed_color", kind, NeonPalette.UI_ACCENT)
 		theme.set_color("font_disabled_color", kind, NeonPalette.UI_TEXT_DIM)
-		theme.set_stylebox("normal", kind, box(clear, Color(NeonPalette.AMBIENT, 0.9)))
-		theme.set_stylebox("hover", kind, box(dim, NeonPalette.UI_ACCENT))
-		theme.set_stylebox("focus", kind, box(clear, NeonPalette.UI_FOCUS))
-		theme.set_stylebox("pressed", kind, box(Color(NeonPalette.FOG, 0.8), NeonPalette.UI_ACCENT))
-		theme.set_stylebox("disabled", kind, box(clear, Color(NeonPalette.AMBIENT, 0.5)))
-		theme.set_font_size("font_size", kind, UiFonts.SIZE)
+		theme.set_stylebox("normal", kind, box(clear, Color(NeonPalette.AMBIENT, 0.9), pad))
+		theme.set_stylebox("hover", kind, box(dim, NeonPalette.UI_ACCENT, pad))
+		theme.set_stylebox("focus", kind, box(clear, NeonPalette.UI_FOCUS, pad))
+		theme.set_stylebox(
+			"pressed", kind, box(Color(NeonPalette.FOG, 0.8), NeonPalette.UI_ACCENT, pad)
+		)
+		theme.set_stylebox("disabled", kind, box(clear, Color(NeonPalette.AMBIENT, 0.5), pad))
+		theme.set_font_size("font_size", kind, theme.default_font_size)
+		theme.set_constant("icon_max_width", kind, theme.default_font_size)
 
 
 static func _panels(theme: Theme) -> void:
@@ -82,10 +87,10 @@ static func _panels(theme: Theme) -> void:
 	theme.set_stylebox("panel", "PanelContainer", p)
 
 
-static func _inputs(theme: Theme) -> void:
-	var field := box(Color(NeonPalette.NIGHT_SKY, 0.8), NeonPalette.AMBIENT)
+static func _inputs(theme: Theme, pad: float) -> void:
+	var field := box(Color(NeonPalette.NIGHT_SKY, 0.8), NeonPalette.AMBIENT, pad)
 	theme.set_stylebox("normal", "LineEdit", field)
-	theme.set_stylebox("focus", "LineEdit", box(field.bg_color, NeonPalette.UI_ACCENT))
+	theme.set_stylebox("focus", "LineEdit", box(field.bg_color, NeonPalette.UI_ACCENT, pad))
 	theme.set_color("font_color", "LineEdit", NeonPalette.UI_TEXT)
 	theme.set_color("caret_color", "LineEdit", NeonPalette.UI_ACCENT)
 	theme.set_font("font", "LineEdit", UiFonts.mono())

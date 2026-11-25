@@ -18,7 +18,7 @@ func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(NeonPalette.NIGHT_SKY, 0.72)
+	dim.color = Color(NeonPalette.NIGHT_SKY, 0.94)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -28,6 +28,9 @@ func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	add_child(center)
 	panel = PanelContainer.new()
 	panel.name = "Panel"
+	panel.add_theme_stylebox_override(
+		"panel", UiTheme.box(NeonPalette.NIGHT_SKY, Color(NeonPalette.UI_ACCENT, 0.8), 5.0)
+	)
 	center.add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
@@ -65,6 +68,11 @@ func _fit() -> void:
 	_scroll.custom_minimum_size.y = minf(list.get_combined_minimum_size().y, _max_height)
 
 
+## Eintrag [param c] in den sichtbaren Bereich scrollen.
+func scroll_to(c: Control) -> void:
+	_scroll.ensure_control_visible(c)
+
+
 func set_hint(text: String) -> void:
 	_hint.text = text
 
@@ -79,9 +87,11 @@ func add_button(label: String, cb: Callable) -> Button:
 	return b
 
 
-func add_card(title_text: String, sub_text: String, image: String, cb: Callable) -> CardButton:
+func add_card(
+	title_text: String, sub_text: String, image: String, cb: Callable, sub2: String = ""
+) -> CardButton:
 	var c := CardButton.new()
-	c.set_card(title_text, sub_text, image)
+	c.set_card(title_text, sub_text, image, sub2)
 	c.pressed.connect(cb)
 	list.add_child(c)
 	return c

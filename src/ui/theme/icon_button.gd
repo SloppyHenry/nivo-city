@@ -3,7 +3,7 @@ extends Button
 ## Schmaler Knopf mit Linien-Symbol statt Text; die Erklärung steht im Tooltip.
 ## Farbe: normal gedämpft, Maus/Fokus Akzent, gewählt Neon-Pink, gesperrt dunkel.
 
-const SIDE := 16.0
+const SIDE := 15.0
 
 var glyph_id: StringName = &""
 
@@ -21,7 +21,8 @@ func _init(id: StringName = &"", tip: String = "") -> void:
 	_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_glyph.draw.connect(_draw_glyph)
 	add_child(_glyph)
-	for s: Signal in [toggled, mouse_entered, mouse_exited, button_down, button_up, resized]:
+	toggled.connect(func(_on: bool) -> void: _glyph.queue_redraw())
+	for s: Signal in [mouse_entered, mouse_exited, button_down, button_up, resized]:
 		s.connect(_glyph.queue_redraw)
 
 

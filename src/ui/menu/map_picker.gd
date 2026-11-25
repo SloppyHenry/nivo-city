@@ -22,28 +22,44 @@ func _ready() -> void:
 
 
 func _fill() -> void:
+	var neontal := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var base := _info_text(MapLibrary.info_for(neontal)) if neontal != null else ""
 	add_card(
-		"Neontal",
-		"Mitgelieferte Stadt mit Hügeln, Verkehr, Bürger:innen",
+		"Neontal  ·  mitgeliefert",
+		"Stadt mit Hügeln, Verkehr, Bürger:innen",
 		NEONTAL_PREVIEW,
-		map_chosen.emit.bind("")
+		map_chosen.emit.bind(""),
+		base
 	)
 	for e: Dictionary in MapLibrary.list():
 		_add_user(e)
-	add_card("+ Neue Karte bauen", "Im Bau-Modus anlegen, dann spielen", "", build_new.emit)
+	var fresh := add_card(
+		"+ Neue Karte bauen", "Im Bau-Modus anlegen, dann spielen", "", build_new.emit
+	)
+
+
+func _info_text(info: Dictionary) -> String:
+	var size: Vector2 = info["size"]
+	return (
+		"%.1f × %.1f km · %d Straßen · %d Häuser"
+		% [size.x / 1000.0, size.y / 1000.0, int(info["streets"]), int(info["houses"])]
+	)
 
 
 func _add_user(e: Dictionary) -> void:
 	var id := str(e["id"])
+	if id.begins_with("_"):
+		return  # interne Ordner (Autosaves, Testkarten)
 	if not bool(e.get("ok", false)):
 		var bad := add_card(str(e["name"]), "beschädigt – nicht spielbar", "", func() -> void: pass)
 		bad.disabled = true
 		return
 	var dir := MapLibrary.user_dir(id)
-	var when := Time.get_datetime_string_from_unix_time(int(e["modified"]), true)
+	var when := Time.get_datetime_string_from_unix_time(int(e["modified"]), true).left(16)
 	add_card(
 		str(e["name"]),
-		"Eigene Karte · %s" % when,
+		"Eigene Karte · geändert %s" % when.replace("T", " "),
 		dir.path_join(MapLibrary.PREVIEW),
-		map_chosen.emit.bind(dir)
+		map_chosen.emit.bind(dir),
+		_info_text(e["info"])
 	)

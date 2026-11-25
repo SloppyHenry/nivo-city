@@ -68,6 +68,11 @@ func _ready() -> void:
 	_sub = PanelContainer.new()
 	_sub.name = "Unterwerkzeuge"
 	_sub.visible = false
+	_sub.theme = UiTheme.build(true)
+	_sub.add_theme_stylebox_override(
+		"panel",
+		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.62), Color(NeonPalette.UI_ACCENT, 0.55), 1.0)
+	)
 	_sub_row = HBoxContainer.new()
 	_sub_row.add_theme_constant_override("separation", 3)
 	_sub.add_child(_sub_row)
@@ -107,7 +112,7 @@ func _build_corner() -> void:
 	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	corner.offset_top = 3.0
-	corner.offset_right = -3.0
+	corner.offset_right = -40.0  # links neben der FPS-Anzeige
 	corner.add_theme_stylebox_override(
 		"panel",
 		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.5), Color(NeonPalette.AMBIENT, 0.8), 2.0)
