@@ -37,6 +37,7 @@ static func build_all(
 	_put(out, "Treppe", st["surface"])
 	_put(out, "TreppeLicht", st["glow"])
 	var br := BridgeMesher.build(graph, ground)
+	BridgeDecks.add_all(plan, ground, meshes.asphalt, br["deck"], br["glow"])
 	_put(out, "Bruecke", br["deck"])
 	_put(out, "BrueckeLicht", br["glow"])
 	var tr := TrackMesher.build(plan)

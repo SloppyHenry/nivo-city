@@ -161,7 +161,8 @@ func _bridge() -> void:
 			used.append(p)
 	for n: int in used.size():
 		print("B7 Bruecke ", used[n])
-		await _jump(used[n], 55.0, 60)
+		_bm.get("cam").set("yaw", 0.0)
+		await _jump(used[n], 70.0, 60)
 		await _shot("bruecke_%d" % n)
 
 
