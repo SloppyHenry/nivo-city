@@ -20,6 +20,7 @@ const FERN_ENERGY := 0.6
 static var _bright: Dictionary = {}
 
 static var _cache: Dictionary = {}
+static var _tints: Dictionary = {}
 
 
 ## Pfad des GLB zu [key] ("gruppe/modell").
@@ -55,6 +56,33 @@ static func fern_ab(key: String) -> float:
 	return _entry(key)["fern_ab"]
 
 
+## Mittlere Wandfarbe des Modells (Scheitelfarben der nicht leuchtenden Flächen des Nah-Meshes).
+## Die Fernstufe färbt ihre Quader damit, damit der Übergang nicht ins Dunkle springt.
+static func far_tint(key: String) -> Color:
+	if not _tints.has(key):
+		_tints[key] = _mean_color(near_mesh(key))
+	return _tints[key]
+
+
+static func _mean_color(mesh: ArrayMesh) -> Color:
+	var sum := Vector3.ZERO
+	var count := 0
+	for i: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as StandardMaterial3D
+		if mat != null and mat.emission_enabled:
+			continue
+		var cols: Variant = mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
+		if not cols is PackedColorArray:
+			continue
+		for c: Color in cols as PackedColorArray:
+			sum += Vector3(c.r, c.g, c.b)
+			count += 1
+	if count == 0:
+		return NeonPalette.BUILDING_BASE[0]
+	sum /= float(count)
+	return Color(sum.x, sum.y, sum.z)
+
+
 static func _entry(key: String) -> Dictionary:
 	if not _cache.has(key):
 		_cache[key] = _load(key)
@@ -65,6 +93,7 @@ static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
 	var near := raw.near
 	brighten_windows(near)
+	near = SurfaceMerger.merge(near)
 	var far := raw.far
 	if far.get_surface_count() == 0:
 		far = box_mesh(near.get_aabb())
