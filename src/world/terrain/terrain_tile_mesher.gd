@@ -92,7 +92,8 @@ static func _color(kind: int, wet: bool, h: float, n: Vector3) -> Color:
 	c = c.lightened(clampf(h / 80.0, 0.0, 0.3) + (0.05 if int(floorf(h / 8.0)) % 2 == 0 else 0.0))
 	c = c.lerp(NeonPalette.SAND, clampf((1.0 - n.y) * 1.6, 0.0, 0.7))
 	var shade := 0.55 + 0.35 * clampf(n.dot(SUN), 0.0, 1.0)
-	return Color(c.r * shade, c.g * shade, c.b * shade)
+	# Alpha = Steilheit 0..1 (Böschungen ab ≈ 25°); der Shader färbt und schraffiert sie.
+	return Color(c.r * shade, c.g * shade, c.b * shade, smoothstep(0.06, 0.2, 1.0 - n.y))
 
 
 ## Dreiecksindizes eines (n+1)²-Gitters (geteilt für alle Kacheln gleicher Größe).
