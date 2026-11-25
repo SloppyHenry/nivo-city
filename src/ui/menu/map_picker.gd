@@ -23,10 +23,10 @@ func _ready() -> void:
 
 func _fill() -> void:
 	var neontal := MapStore.load_map(MapSource.NEONTAL_DIR)
-	var base := _info_text(MapLibrary.info_for(neontal)) if neontal != null else ""
+	var base := _info_text(MapLibrary.info_for(neontal), false) if neontal != null else ""
 	add_card(
 		"Neontal  ·  mitgeliefert",
-		"Stadt mit Hügeln, Verkehr, Bürger:innen",
+		"Hügel, Verkehr, Bürger:innen",
 		NEONTAL_PREVIEW,
 		map_chosen.emit.bind(""),
 		base
@@ -38,8 +38,12 @@ func _fill() -> void:
 	)
 
 
-func _info_text(info: Dictionary) -> String:
+func _info_text(info: Dictionary, with_houses: bool = true) -> String:
 	var size: Vector2 = info["size"]
+	if not with_houses:  # Neontal: Generatorhäuser zählen hier nicht mit
+		return (
+			"%.1f × %.1f km · %d Straßen" % [size.x / 1000.0, size.y / 1000.0, int(info["streets"])]
+		)
 	return (
 		"%.1f × %.1f km · %d Straßen · %d Häuser"
 		% [size.x / 1000.0, size.y / 1000.0, int(info["streets"]), int(info["houses"])]
