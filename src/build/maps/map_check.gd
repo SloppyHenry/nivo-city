@@ -4,7 +4,6 @@ extends RefCounted
 
 const NEAR_START := 30.0
 const START_MAX_DIST := 40.0
-const CUL_SAC_NEAR := 30.0
 const MIN_HOUSES := 20
 const DEFAULT_GRADE := 0.12
 const STEEP_FACTOR := 1.5
@@ -136,6 +135,10 @@ static func _unite_polylines(
 		var keys: Array[String] = []
 		for p: Vector2 in line:
 			keys.append(_ensure(parent, _point_key(p)))
+		for end: int in [0, line.size() - 1]:
+			var plaza := MapPlazaLinks.index_at(map, line[end])
+			if plaza >= 0:
+				_union(parent, keys[end], _ensure(parent, "platz%d" % plaza))
 		for j: int in range(keys.size() - 1):
 			_union(parent, keys[j], keys[j + 1])
 			_index_edge(grid, seen_edges, line[j], line[j + 1])
@@ -268,30 +271,6 @@ static func _check_grades(map: MapData, idx: Dictionary, out: Array[Dictionary])
 
 
 static func _check_dead_ends(map: MapData, idx: Dictionary, out: Array[Dictionary]) -> void:
-	var degree: Dictionary = {}
-	for seg: Dictionary in map.segments:
-		if not _drivable(seg):
-			continue
-		for key: String in ["a", "b"]:
-			var a := int(seg.get(key, -1))
-			degree[a] = int(degree.get(a, 0)) + 1
-	var count := 0
-	var first := Vector2.INF
-	for key: int in degree:
-		if int(degree[key]) != 1 or not idx.has(key):
-			continue
-		var p: Vector2 = idx[key]
-		if _near(p, map.gates) or _near(p, map.cul_de_sacs):
-			continue
-		count += 1
-		if is_inf(first.x):
-			first = p
-	if count > 0:
-		_note(out, &"sackgassen", &"warnung", "%d Sackgassen" % count, first)
-
-
-static func _near(p: Vector2, items: Array[Dictionary]) -> bool:
-	for g: Dictionary in items:
-		if Vector2(float(g.get("x", 0.0)), float(g.get("z", 0.0))).distance_to(p) < CUL_SAC_NEAR:
-			return true
-	return false
+	var found := MapDeadEnds.find(map, idx)
+	if not found.is_empty():
+		_note(out, &"sackgassen", &"warnung", "%d Sackgassen" % found.size(), found[0])

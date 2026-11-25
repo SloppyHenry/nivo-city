@@ -152,7 +152,8 @@ func _on_rebuilt(tiles: Array, _lines: Array) -> void:
 		prepare_graph()
 	_far.rebuild_tiles(_map, tiles)
 	for p: BuildPlan in plans:
-		p.refresh()
+		if p != null:  # beim Start (Gelände unter der Karte) noch nicht angelegt
+			p.refresh()
 
 
 ## Speichert die offene Karte über die Sitzung; ohne Kennung folgt „Speichern unter“.

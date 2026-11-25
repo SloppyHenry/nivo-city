@@ -1,9 +1,12 @@
 extends "res://tests/test_case.gd"
 ## Gleisnetz (P2): keine offenen Enden. Jedes Ende liegt auf einem anderen
-## Gleis, am Prellbock im Hauptbahnhof, am Kai oder weit draußen.
+## Gleis, am Prellbock im Hauptbahnhof, am Kai oder am Rand der Karte (seit B7 enden
+## die Strecken dort, nicht mehr bei 2 km und weiter).
 
 ## Ab hier läuft ein Gleis in den Nebel (Talbahn West endet auf der Weltkarte bei 2,2 km).
 const FAR_END := 2000.0
+## Gleisenden näher als so an der Kartengrenze gelten als „am Rand“.
+const EDGE_MARGIN := 80.0
 const HBF_Z := 352.0
 const QUAY_X: Array = [-940.0, -980.0]
 
@@ -26,7 +29,9 @@ func _on_other(p: Vector2, own: int, tracks: Array[StreetPlanData.Poly]) -> bool
 
 
 func _allowed(p: Vector2) -> bool:
-	return p.length() > FAR_END or absf(p.y - HBF_Z) < 0.5 or QUAY_X.has(snappedf(p.x, 1.0))
+	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+	var edge := map != null and not map.bounds.grow(-EDGE_MARGIN).has_point(p)
+	return edge or p.length() > FAR_END or absf(p.y - HBF_Z) < 0.5 or QUAY_X.has(snappedf(p.x, 1.0))
 
 
 func test_no_open_track_ends() -> void:

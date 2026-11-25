@@ -118,9 +118,9 @@ func test_changed_cells_only_where_height_changed() -> void:
 	assert_true(TerrainQueue.changed_cells(old, old).is_empty(), "nichts geändert")
 
 
-func test_neontal_file_stays_flat_version_one() -> void:
-	var m := MapStore.load_map("res://resources/karten/neontal")
-	assert_true(m != null, "Neontal lädt")
+func test_neontal_base_stays_flat_version_one() -> void:
+	var m := MapStore.load_map("res://tools/dev/data/neontal_v1")
+	assert_true(m != null, "Neontal-Basis lädt")
 	assert_true(m.terrain.is_empty(), "ohne Gelände")
 	assert_eq(m.version, 1, "Version 1")
 	assert_false(MapCodec.to_dict(m).has("gelaende"), "schreibt kein gelaende")

@@ -2,10 +2,13 @@ extends "res://tests/test_case.gd"
 ## Gleichheit: Neontal aus der Karte (B1) = Neontal aus Plan + Overrides (alter Pfad).
 
 const PLAN := MapSource.LEGACY_PLAN
+## Stand B1 (1:1 aus den alten Dateien); die ausgelieferte Karte ist seit B7 v2.
+const BASE_DIR := "res://tools/dev/data/neontal_v1"
 
 
 func after_each() -> void:
 	MapSource.enabled = true
+	MapSource.active_dir = ""
 	MapSource.reset()
 
 
@@ -15,6 +18,7 @@ func _legacy() -> StreetPlanData:
 
 func _from_map() -> StreetPlanData:
 	MapSource.enabled = true
+	MapSource.active_dir = BASE_DIR
 	MapSource.reset()
 	return StreetPlanData.load_file(PLAN, GroundHeight.new())
 
@@ -83,6 +87,7 @@ func test_building_count_equal() -> void:
 	MapSource.enabled = false
 	var legacy := CityBuildings.plan_all(PLAN, true, true)
 	MapSource.enabled = true
+	MapSource.active_dir = BASE_DIR
 	MapSource.reset()
 	var mapped := CityBuildings.plan_all(PLAN, true, true)
 	assert_true(legacy.size() > 500, "Neontal hat Häuser: %d" % legacy.size())

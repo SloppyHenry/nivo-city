@@ -73,17 +73,26 @@ Einbahnstraßen und Tunnel gibt es in v1 noch nicht.
 
 ## Neontal neu erzeugen
 
-Der Umwandler liest bewusst den **alten** Pfad (`street_plan.json` plus
-Overrides, Gebäude-, Grün-, Prop- und Vierteldateien) und schreibt daraus die
-Karte. Nach Editor-Änderungen an den alten Dateien erneut laufen lassen:
+**Seit B7 ist die ausgelieferte Karte Neontal Version 2** (mit Gelände). Sie wird nicht mehr aus
+den alten Dateien umgewandelt, sondern aus der eingefrorenen Version-1-Basis
+`tools/dev/data/neontal_v1/karte.json` (Stand B1, 1:1 aus den alten Dateien) abgeleitet:
 
 ```bash
-godot --headless --path . -s tools/dev/map_convert_neontal.gd
+godot --headless --path . -s tools/dev/b7_neontal_v2.gd
 ```
 
-Optional `-- out:<Ordner>` (Standard `res://resources/karten/neontal`). Der
-Lauf meldet Knoten-, Segment-, Gebiet- und Gebäudezahlen; `check.sh` prüft danach
-die Gleichheit von alter und neuer Lesart (`tests/unit/test_map_neontal.gd`).
+Optional `-- out:<Ordner>` (Standard `res://resources/karten/neontal`). Das Ergebnis ist bei
+jedem Lauf byteweise gleich (feste Startwerte). Schritte: Nordbrücke an Broadway anschließen,
+Außengebiete mit organischen Rändern, Straßen- und Gleisenden auf ≈ 50 m hinter die Gebiete
+kürzen, lose Stücke unter 100 m und Lücken unter 4 m schließen, Wendehammer an echten
+Sackgassen, Gelände unterlegen (`b7_terrain.gd`: Kern eben, Hügel bis ≈ 20 m, Straßen und Gleise
+bleiben unter den Grenzen von `StreetGrades`). `tools/dev/b7_check_map.gd` druckt die
+„Spielbereit?“-Befunde einer Karte.
+
+Der alte Umwandler `tools/dev/map_convert_neontal.gd` bleibt für den alten Pfad (Basis-Stand B1,
+`test_map_neontal.gd` vergleicht die Basis mit dem alten Plan). Ändert jemand die Karte, ändert
+sich ihr SHA-256 und damit der Schlüssel des Planungs-Caches (`PlanCache.key_for`); der alte Cache
+wird verworfen (`test_neontal_v2.gd`).
 
 ## Gelände (v2, `gelaende`)
 
