@@ -181,6 +181,7 @@ func enter_play() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := cam.target
+	terrain.flush()
 	maps.save_now()
 	b6.set_build_visible(false)
 	roads.rebuild_life()

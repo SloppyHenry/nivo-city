@@ -20,6 +20,7 @@ var view := TerrainView.new()
 var follow := TerrainFollow.new()
 var gen := TerrainGenerator.new()
 var queue := TerrainQueue.new()
+var encoder := TerrainEncodeJob.new()
 var bar := TerrainBar.new()
 var active := false
 var warnings: Array[String] = []
@@ -80,7 +81,7 @@ func set_active(on: bool) -> void:
 
 
 func is_busy() -> bool:
-	return gen.is_running() or not queue.is_empty()
+	return gen.is_running() or not queue.is_empty() or encoder.is_running()
 
 
 ## Zeiger bewegt ([world] auf dem Boden).
@@ -88,19 +89,10 @@ func motion(world: Vector2) -> void:
 	_pos = world
 
 
-## Zeiger bewegt: [param hit] ist der Treffer auf der Bodenebene; er wird entlang des Strahls
-## auf das Gelände nachgeführt, damit der Pinsel auf Hügeln unter der Maus bleibt.
+## Zeiger bewegt: [param hit] ist der Treffer auf der Bodenebene; auf Hügeln wird er entlang des
+## Strahls aufs Gelände nachgeführt, damit der Pinsel unter der Maus bleibt.
 func motion_cam(cam: Camera3D, screen: Vector2, hit: Vector2) -> void:
-	_pos = hit
-	if not follow.active:
-		return
-	var from := cam.project_ray_origin(screen)
-	var dir := cam.project_ray_normal(screen)
-	if absf(dir.y) < 0.0001:
-		return
-	for i: int in 3:
-		var q := from + dir * ((field.height_at(_pos.x, _pos.y) - from.y) / dir.y)
-		_pos = Vector2(q.x, q.z)
+	_pos = TerrainBrush.on_surface(field, cam, screen, hit) if follow.active else hit
 
 
 func press() -> bool:
@@ -121,9 +113,7 @@ func release() -> void:
 		return
 	_down = false
 	var t0 := Time.get_ticks_usec()
-	_map.terrain = TerrainCodec.encode(field)
-	_synced = _map.terrain
-	_history.record("Gelände", _before, MapState.capture(_map))
+	encoder.start(field)
 	if _has_touch:
 		_changed(_touch, _pos)
 	last_follow_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -150,6 +140,8 @@ func input(event: InputEvent) -> bool:
 ## Jeden Frame (auch beim Spielen): Strich fortsetzen, Hintergrundaufgaben einsetzen.
 func process() -> void:
 	view.process()
+	if encoder.is_done():
+		flush()
 	if not queue.is_empty():
 		queue.run()
 		bar.set_progress(queue.progress())
@@ -213,6 +205,7 @@ func on_roads_rebuilt(lines: Array) -> void:
 
 ## Rückgängig/Wiederholen: Gitter aus der Karte nachladen, falls das Gelände abweicht.
 func restore() -> void:
+	flush()
 	if _map.terrain == _synced:
 		return
 	_synced = _map.terrain
@@ -290,7 +283,17 @@ func _apply_everything() -> void:
 	_changed(field.area(), field.area().get_center())
 
 
+## Schließt das Kodieren des letzten Strichs ab: Karte und Verlauf bekommen den neuen Stand.
+func flush() -> void:
+	if not encoder.is_running():
+		return
+	_map.terrain = encoder.finish()
+	_synced = _map.terrain
+	_history.record("Gelände", _before, MapState.capture(_map))
+
+
 func shutdown() -> void:
+	encoder.abandon()
 	gen.abandon()
 	queue.clear()
 	view.shutdown()

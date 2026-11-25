@@ -70,3 +70,16 @@ func _apply(ix: int, iz: int, w: float, src: PackedFloat32Array) -> void:
 		Mode.BODEN:
 			if w > 0.1:
 				field.soil[i] = soil_kind
+
+
+## Treffer [param hit] (Bodenebene) entlang des Kamerastrahls zur Geländehöhe verschoben.
+static func on_surface(f: HeightField, cam: Camera3D, screen: Vector2, hit: Vector2) -> Vector2:
+	var from := cam.project_ray_origin(screen)
+	var dir := cam.project_ray_normal(screen)
+	var pos := hit
+	if absf(dir.y) < 0.0001:
+		return pos
+	for i: int in 3:
+		var q := from + dir * ((f.height_at(pos.x, pos.y) - from.y) / dir.y)
+		pos = Vector2(q.x, q.z)
+	return pos
