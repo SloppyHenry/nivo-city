@@ -57,7 +57,7 @@ anchor_right = 1.0
 offset_top = 86.0
 offset_bottom = 98.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 9
 text = "EINE STADT, DIE NIE SCHLÄFT"
 horizontal_alignment = 1
 
@@ -71,7 +71,7 @@ anchor_bottom = 0.5
 offset_left = -80.0
 offset_top = -16.0
 offset_right = 80.0
-offset_bottom = 136.0
+offset_bottom = 156.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
@@ -79,7 +79,12 @@ theme_override_constants/separation = 8
 [node name="StartButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Start"
+text = "Neues Spiel"
+
+[node name="LoadButton" parent="Buttons" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Spiel laden"
 
 [node name="BuildButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
@@ -107,7 +112,7 @@ offset_top = -24.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 9
 text = "↑↓ Auswahl · Enter Bestätigen"
 horizontal_alignment = 1
 
@@ -125,5 +130,5 @@ offset_right = -6.0
 offset_bottom = -2.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 9
 horizontal_alignment = 2

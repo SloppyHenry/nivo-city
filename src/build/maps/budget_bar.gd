@@ -39,6 +39,7 @@ func _ready() -> void:
 	_label.name = "BudgetText"
 	_label.text = "Budget –"
 	_label.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	_label.add_theme_font_override(&"font", UiFonts.mono())
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_label)
 

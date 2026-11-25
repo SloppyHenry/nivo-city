@@ -8,6 +8,7 @@ extends Control
 const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 
 @onready var _start: NeonButton = %StartButton
+@onready var _load: NeonButton = %LoadButton
 @onready var _build: NeonButton = %BuildButton
 @onready var _settings: NeonButton = %SettingsButton
 @onready var _quit: NeonButton = %QuitButton
@@ -19,11 +20,14 @@ const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 
 ## Theme anlegen, Hintergrund füllen, Beschriftungen, Fokus-Nachbarn, Signale.
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
+	GameContext.reset()
+	MapSource.active_dir = ""
 	_setup_background()
 	_setup_labels()
 	_setup_focus()
 	_start.pressed.connect(_on_start_pressed)
+	_load.pressed.connect(_on_load_pressed)
 	_build.pressed.connect(_on_build_pressed)
 	_settings.pressed.connect(_on_settings_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
@@ -52,36 +56,80 @@ func _setup_labels() -> void:
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
 
-## ↑/↓ laufen um: Start steht über Beenden, Beenden unter Start.
+## ↑/↓ laufen um: der erste Eintrag steht unter dem letzten und umgekehrt.
 func _setup_focus() -> void:
-	_start.focus_neighbor_top = _start.get_path_to(_quit)
-	_quit.focus_neighbor_bottom = _quit.get_path_to(_start)
-	_start.focus_neighbor_bottom = _start.get_path_to(_build)
-	_build.focus_neighbor_top = _build.get_path_to(_start)
-	_build.focus_neighbor_bottom = _build.get_path_to(_settings)
-	_settings.focus_neighbor_bottom = _settings.get_path_to(_quit)
-	_settings.focus_neighbor_top = _settings.get_path_to(_build)
-	_quit.focus_neighbor_top = _quit.get_path_to(_settings)
+	var order: Array[NeonButton] = [_start, _load, _build, _settings, _quit]
+	for i: int in order.size():
+		var up: NeonButton = order[(i + order.size() - 1) % order.size()]
+		var down: NeonButton = order[(i + 1) % order.size()]
+		order[i].focus_neighbor_top = order[i].get_path_to(up)
+		order[i].focus_neighbor_bottom = order[i].get_path_to(down)
 
 
 ## Alle Knöpfe sperren oder freigeben (während Übergang oder Overlay).
 func _set_buttons_disabled(value: bool) -> void:
 	_start.disabled = value
+	_load.disabled = value
 	_build.disabled = value
 	_settings.disabled = value
 	_quit.disabled = value
 
 
-## Start: Welt laden (Doppelklick sperrt der SceneRouter und die Knopfsperre).
+## Neues Spiel: Kartenauswahl als Overlay.
 func _on_start_pressed() -> void:
 	if SceneRouter.is_busy():
 		return
+	var picker := MapPicker.new()
+	picker.map_chosen.connect(_on_map_chosen)
+	picker.build_new.connect(_on_build_new)
+	_open_overlay(picker, _start)
+
+
+## Spiel laden: Liste der Spielstände als Overlay.
+func _on_load_pressed() -> void:
+	if SceneRouter.is_busy():
+		return
+	var list := SaveList.new(false)
+	list.slot_picked.connect(_on_slot_picked)
+	_open_overlay(list, _load)
+
+
+## Overlay über das Menü legen; beim Schließen geht der Fokus zurück auf [param back].
+func _open_overlay(screen: MenuScreen, back: NeonButton) -> void:
+	add_child(screen)
+	_set_buttons_disabled(true)
+	screen.closed.connect(
+		func() -> void:
+			screen.queue_free()
+			_set_buttons_disabled(false)
+			back.grab_focus()
+	)
+
+
+func _on_map_chosen(dir: String) -> void:
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
-	SceneRouter.go_to(SceneRouter.WORLD)
+	SaveLauncher.begin(dir)
 
 
-## Bauen: Welt im Bau-Modus laden (Karte Neontal; Kartenwahl kommt in B6).
+func _on_build_new() -> void:
+	_set_buttons_disabled(true)
+	EventBus.game_started.emit()
+	GameContext.reset()
+	GameContext.open_new_map = true
+	SceneRouter.go_to(SceneRouter.BUILD_WORLD)
+
+
+func _on_slot_picked(slot: String) -> void:
+	var data := SaveGame.read(slot)
+	if data.is_empty():
+		return
+	_set_buttons_disabled(true)
+	EventBus.game_started.emit()
+	SaveLauncher.start(data)
+
+
+## Bauen: Welt im Bau-Modus laden (Karte Neontal).
 func _on_build_pressed() -> void:
 	if SceneRouter.is_busy():
 		return

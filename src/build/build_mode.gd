@@ -24,6 +24,7 @@ var plans := BuildPlans.new()
 var b6 := BuildB6Wiring.new()
 var input_handler := BuildInput.new()
 var generated_count := 0
+var game: GameSession
 var last_switch_ms := 0.0
 
 var _world: World
@@ -69,6 +70,7 @@ func _setup() -> void:
 		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
 	)
 	enter_build(true)
+	_attach_game()
 
 
 func _build_nodes() -> void:
@@ -125,6 +127,11 @@ func _build_nodes() -> void:
 	_sync_plans()
 
 
+## Spielsitzung (Pause, Spielstände) anlegen; im Spielmodus gleich ins Spiel wechseln.
+func _attach_game() -> void:
+	game = GameBoot.attach(self, _world, [_drive, _modes, _bird, _sv])
+
+
 func _toggle_areas() -> void:
 	visuals.toggle_areas()
 
@@ -152,6 +159,8 @@ func _request_check() -> void:
 
 
 func enter_build(first: bool = false) -> void:
+	if GameContext.play_only and not first:
+		return
 	var t0 := Time.get_ticks_usec()
 	var spot := Vector2(map.bounds.get_center())
 	var height := START_HEIGHT

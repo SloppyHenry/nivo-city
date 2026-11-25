@@ -26,16 +26,11 @@ var _jump_targets: Array[Vector2] = []
 
 
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
 	name = "ReadyPanel"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(430.0, 230.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = NeonPalette.NIGHT_SKY
-	sb.border_color = NeonPalette.UI_ACCENT
-	sb.set_border_width_all(1)
-	add_theme_stylebox_override(&"panel", sb)
+	custom_minimum_size = Vector2(300.0, 120.0)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	var box := VBoxContainer.new()
 	box.name = "Inhalt"
@@ -43,10 +38,10 @@ func _ready() -> void:
 	_label(box, "Titel", "SPIELBEREIT?")
 	var scroll := ScrollContainer.new()
 	scroll.name = "ScrollMaengel"
-	scroll.custom_minimum_size = Vector2(400.0, 130.0)
+	scroll.custom_minimum_size = Vector2(290.0, 70.0)
 	_liste = VBoxContainer.new()
 	_liste.name = "ListeMaengel"
-	_liste.custom_minimum_size = Vector2(390.0, 0.0)
+	_liste.custom_minimum_size = Vector2(280.0, 0.0)
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_liste)
 	box.add_child(scroll)

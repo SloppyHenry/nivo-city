@@ -1,7 +1,7 @@
 class_name BuildDock
 extends Control
-## Dock des Bau-Modus: Werkzeug-Leiste unten, Statuszeile darüber (Draw Calls, fps, Höhe).
-## „Gelände“ kommt mit B5.
+## Dock des Bau-Modus: schmale Symbolleiste unten, Unterwerkzeuge als kleine Zeile darüber,
+## Status und Budget kompakt oben rechts.
 
 signal tool_selected(tool_id: StringName)
 signal overlay_toggled(on: bool)
@@ -26,11 +26,13 @@ const TOOLS: Array = [
 ]
 
 var _status: Label
-var _undo: Button
-var _redo: Button
+var _undo: IconButton
+var _redo: IconButton
 var _tool_buttons := {}
 var _current_tool: StringName = &"select"
-var _col: VBoxContainer
+var _sub: PanelContainer
+var _sub_row: HBoxContainer
+var _corner_row: HBoxContainer
 
 
 ## Alle Dock-Knöpfe auf einmal verdrahten (vom Bau-Modus aufgerufen).
@@ -51,46 +53,84 @@ func connect_all(callbacks: Array) -> void:
 
 
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bar := PanelContainer.new()
-	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(bar)
+	_build_corner()
 	var col := VBoxContainer.new()
-	_col = col
-	bar.add_child(col)
-	_status = Label.new()
-	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	_status.add_theme_font_size_override("font_size", 8)
-	col.add_child(_status)
-	var row := HFlowContainer.new()
-	col.add_child(row)
+	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	col.offset_bottom = -3.0
+	col.add_theme_constant_override("separation", 2)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(col)
+	_sub = PanelContainer.new()
+	_sub.name = "Unterwerkzeuge"
+	_sub.visible = false
+	_sub_row = HBoxContainer.new()
+	_sub_row.add_theme_constant_override("separation", 3)
+	_sub.add_child(_sub_row)
+	col.add_child(_sub)
+	var bar := PanelContainer.new()
+	bar.name = "Leiste"
+	bar.add_theme_stylebox_override(
+		"panel",
+		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.62), Color(NeonPalette.UI_ACCENT, 0.55), 2.0)
+	)
+	col.add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 1)
+	bar.add_child(row)
 	_build_tools(row)
 	row.add_child(VSeparator.new())
-	_undo = _button(row, "↶", "Rückgängig (Strg+Z)", undo_pressed.emit)
-	_redo = _button(row, "↷", "Wiederholen (Strg+Y)", redo_pressed.emit)
+	_undo = _icon(row, &"undo", "Rückgängig (Strg+Z)", undo_pressed.emit)
+	_redo = _icon(row, &"redo", "Wiederholen (Strg+Y)", redo_pressed.emit)
 	row.add_child(VSeparator.new())
-	var grid := _button(row, "Raster", "Boden-Überlagerung ein/aus (G)", Callable())
+	var grid := _icon(row, &"grid", "Boden-Überlagerung ein/aus (G)", Callable())
 	grid.toggle_mode = true
 	grid.button_pressed = true
 	grid.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(on))
-	_button(row, "Viertel", "Info-Ansicht Viertel (V)", areas_toggled.emit)
-	_button(row, "Plan", "2D-Plan (Tab)", plan_toggled.emit)
-	_button(row, "Karte", "Kartenmenü (M)", map_menu_pressed.emit)
-	_button(row, "Prüfen", "Spielbereit prüfen (P)", check_pressed.emit)
-	_button(row, "▶ Spielen", "Zum Spielen wechseln (B)", play_pressed.emit)
+	_icon(row, &"areas", "Info-Ansicht Viertel (V)", areas_toggled.emit)
+	_icon(row, &"plan", "2D-Plan (Tab)", plan_toggled.emit)
+	_icon(row, &"map", "Kartenmenü (M)", map_menu_pressed.emit)
+	_icon(row, &"check", "Spielbereit prüfen (P)", check_pressed.emit)
+	row.add_child(VSeparator.new())
+	_icon(row, &"play", "Zum Spielen wechseln (B)", play_pressed.emit)
 	set_history(false, false)
 
 
-func _build_tools(row: HFlowContainer) -> void:
+## Statuszeile und Budget kompakt oben rechts.
+func _build_corner() -> void:
+	var corner := PanelContainer.new()
+	corner.name = "Ecke"
+	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	corner.offset_top = 3.0
+	corner.offset_right = -3.0
+	corner.add_theme_stylebox_override(
+		"panel",
+		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.5), Color(NeonPalette.AMBIENT, 0.8), 2.0)
+	)
+	add_child(corner)
+	_corner_row = HBoxContainer.new()
+	_corner_row.add_theme_constant_override("separation", 6)
+	corner.add_child(_corner_row)
+	_status = Label.new()
+	_status.name = "Status"
+	_status.add_theme_font_override("font", UiFonts.mono())
+	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_status.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL - 1)
+	_corner_row.add_child(_status)
+
+
+func _build_tools(row: HBoxContainer) -> void:
 	var group := ButtonGroup.new()
 	for t: Array in TOOLS:
-		var b := _button(row, str(t[1]), "", Callable())
+		var id: StringName = t[0]
+		var b := _icon(row, id, str(t[1]), Callable())
 		b.toggle_mode = true
 		b.button_group = group
-		var id: StringName = t[0]
 		if str(t[2]) != "":
 			b.disabled = true
 			b.tooltip_text = "kommt mit %s" % t[2]
@@ -105,12 +145,8 @@ func _on_tool_pressed(id: StringName) -> void:
 	tool_selected.emit(id)
 
 
-func _button(parent: Node, label: String, tip: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = label
-	b.tooltip_text = tip
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(0, 16)
+func _icon(parent: Node, id: StringName, tip: String, cb: Callable) -> IconButton:
+	var b := IconButton.new(id, tip)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	parent.add_child(b)
@@ -150,7 +186,20 @@ func set_history(can_undo: bool, can_redo: bool) -> void:
 	_redo.disabled = not can_redo
 
 
-## Zusätzliche Leiste (z. B. Straßen) über der Werkzeugzeile einhängen.
+## Zusätzliche Leiste einhängen: das Budget in die Ecke, Werkzeugleisten in die kleine
+## Zeile über der Leiste (sie erscheint nur, solange eine davon sichtbar ist).
 func add_extra(node: Control) -> void:
-	_col.add_child(node)
-	_col.move_child(node, 1)
+	if node is BudgetBar:
+		_corner_row.add_child(node)
+		return
+	_sub_row.add_child(node)
+
+
+func _process(_delta: float) -> void:
+	var any := false
+	for c: Node in _sub_row.get_children():
+		if c is Control and (c as Control).visible:
+			any = true
+			break
+	if _sub.visible != any:
+		_sub.visible = any
