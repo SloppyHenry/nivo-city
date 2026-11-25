@@ -1,24 +1,33 @@
 class_name BridgeMesher
 extends RefCounted
-## Brücken (E3 S2.9): Wo eine Kante deutlich über dem Boden liegt, bekommt sie
-## Brückenkanten (Seitenwand vom Deck-Unterrand bis zur Brüstung), eine
-## Neonleiste auf der Brüstung und Pfeiler im festen Abstand. Reine
-## Geometrie; Bodenhöhe aus [GroundHeight].
+## Brücken (E3 S2.9, B7): Wo eine Kante deutlich über dem Boden liegt, bekommt sie
+## eine Randblende (vom Deck-Unterrand bis zur Bordkante), ein Geländer (Pfosten,
+## Handlauf mit Neonleiste, Zwischenholm) und Pfeilerpaare mit Querträger im festen
+## Abstand. Reine Geometrie; Bodenhöhe aus [GroundHeight].
 
 ## Ab dieser Höhe über dem Boden (m) ist eine Kante Brücke.
 const MIN_CLEAR := 1.5
-## Dicke des Decks unter der Fahrbahn und Höhe der Brüstung in m.
+## Dicke des Decks unter der Fahrbahn, Höhe der Bordkante und des Geländers in m.
 const DECK := 1.2
-const PARAPET := 1.0
-## Schrittweite entlang der Kante und Pfeilerabstand in m.
+const CURB := 0.3
+const RAIL := 1.15
+const RAIL_MID := 0.6
+## Halber Querschnitt von Handlauf/Holm und Pfosten in m.
+const BAR := 0.07
+const POST := 0.09
+## Schrittweite entlang der Kante, Pfostenabstand und Pfeilerabstand in m.
 const STEP := 2.0
-const PILLAR_STEP := 30.0
-## Halbe Kantenlänge eines Pfeilers und Breite der Neonleiste in m.
-const PILLAR_HALF := 0.7
+const POST_STEP := 3.0
+const PILLAR_STEP := 26.0
+## Halbe Säulenkante, Querträger-Höhe und Überstand des Querträgers in m.
+const PILLAR_HALF := 0.55
+const CAP_H := 0.9
+const CAP_OVER := 0.4
+## Breite der Neonleiste auf dem Handlauf in m.
 const GLOW_W := 0.15
 
 
-## Brückenflächen: {"deck": Surface (Wände, Pfeiler), "glow": Surface}.
+## Brückenflächen: {"deck": Surface (Blende, Geländer, Pfeiler), "glow": Surface}.
 static func build(graph: StreetGraph, ground: GroundHeight) -> Dictionary:
 	var deck := StreetMesher.Surface.new()
 	var glow := StreetMesher.Surface.new()
@@ -38,31 +47,77 @@ static func _edge(
 	var prev: Array = []
 	var s := 0.0
 	var next_pillar := PILLAR_STEP * 0.5
+	var next_post := 0.0
 	while s <= length:
 		var at := StreetMesher.point_at(e.points, s)
 		var p: Vector3 = at[0]
-		var high := p.y - ground.height_at(p.x, p.z) > MIN_CLEAR
+		var floor_y := ground.height_at(p.x, p.z)
+		var high := p.y - floor_y > MIN_CLEAR
 		if high and not prev.is_empty():
 			_walls(deck, glow, prev, at, half)
+		if high and s >= next_post:
+			_posts(deck, at, half)
+			next_post = s + POST_STEP
 		if high and s >= next_pillar:
-			_pillar(deck, p, ground.height_at(p.x, p.z))
+			_pillar(deck, at, floor_y, half)
 			next_pillar = s + PILLAR_STEP
 		prev = at if high else []
 		s += STEP
 
 
-## Seitenwände und Neonleiste zwischen zwei Querschnitten [a] und [b].
+## Randblende, Handlauf, Zwischenholm und Neonleiste zwischen zwei Querschnitten.
 static func _walls(
 	deck: StreetMesher.Surface, glow: StreetMesher.Surface, a: Array, b: Array, half: float
 ) -> void:
 	for side: float in [-1.0, 1.0]:
 		var pa := _edge_point(a, half * side)
 		var pb := _edge_point(b, half * side)
-		var top := Vector3.UP * (StreetMesher.Y_OFFSET + PARAPET)
+		var lift := Vector3.UP * StreetMesher.Y_OFFSET
 		var bottom := Vector3.DOWN * DECK
-		deck.add_quad(pa + bottom, pb + bottom, pb + top, pa + top)
-		var inward := _edge_point(a, (half - GLOW_W) * side) - _edge_point(a, half * side)
-		glow.add_quad(pa + top, pb + top, pb + top + inward, pa + top + inward)
+		var curb := lift + Vector3.UP * CURB
+		deck.add_quad(pa + bottom, pb + bottom, pb + curb, pa + curb)
+		var inset := side * -(BAR + 0.03)
+		var qa := _edge_point(a, half * side + inset) + lift
+		var qb := _edge_point(b, half * side + inset) + lift
+		_bar(deck, qa + Vector3.UP * RAIL, qb + Vector3.UP * RAIL, _lat(a), BAR)
+		_bar(deck, qa + Vector3.UP * RAIL_MID, qb + Vector3.UP * RAIL_MID, _lat(a), BAR * 0.7)
+		var inward := _edge_point(a, (half - GLOW_W) * side) - pa
+		var top := lift + Vector3.UP * (RAIL + BAR + 0.005)
+		var ga := _edge_point(a, half * side + inset - side * BAR) + top
+		var gb := _edge_point(b, half * side + inset - side * BAR) + top
+		var step := inward.normalized() * BAR * 2.0
+		glow.add_quad(ga, gb, gb + step, ga + step)
+
+
+## Geländerpfosten an beiden Rändern bei [at].
+static func _posts(deck: StreetMesher.Surface, at: Array, half: float) -> void:
+	var lat := _lat(at)
+	var dir := Vector3(at[1].x, 0.0, at[1].y)
+	for side: float in [-1.0, 1.0]:
+		var base := _edge_point(at, (half - BAR - 0.03) * side) + Vector3.UP * StreetMesher.Y_OFFSET
+		var h := (RAIL - CURB) * 0.5
+		_box(deck, base + Vector3.UP * (CURB + h), lat * POST, Vector3.UP * h, dir * POST)
+
+
+## Pfeilerpaar mit Querträger vom Boden [floor_y] bis unter das Deck bei [at].
+static func _pillar(deck: StreetMesher.Surface, at: Array, floor_y: float, half: float) -> void:
+	var p: Vector3 = at[0]
+	var lat := _lat(at)
+	var dir := Vector3(at[1].x, 0.0, at[1].y)
+	var top := p.y - DECK - CAP_H
+	var h := (top - floor_y) * 0.5
+	if h <= 0.0:
+		return
+	for side: float in [-1.0, 1.0]:
+		var c := Vector3(p.x, floor_y + h, p.z) + lat * (half * 0.55 * side)
+		_box(deck, c, lat * PILLAR_HALF, Vector3.UP * h, dir * PILLAR_HALF)
+	var cap := Vector3(p.x, p.y - DECK - CAP_H * 0.5, p.z)
+	_box(deck, cap, lat * (half + CAP_OVER), Vector3.UP * (CAP_H * 0.5), dir * (PILLAR_HALF * 1.6))
+
+
+static func _lat(at: Array) -> Vector3:
+	var d: Vector2 = at[1]
+	return Vector3(-d.y, 0.0, d.x)
 
 
 static func _edge_point(at: Array, lat: float) -> Vector3:
@@ -71,18 +126,23 @@ static func _edge_point(at: Array, lat: float) -> Vector3:
 	return Vector3(p.x - d.y * lat, p.y, p.z + d.x * lat)
 
 
-## Quaderpfeiler vom Boden [floor_y] bis unter das Deck bei [p].
-static func _pillar(deck: StreetMesher.Surface, p: Vector3, floor_y: float) -> void:
-	var y0 := floor_y
-	var y1 := p.y - DECK
-	var h := PILLAR_HALF
-	var c: Array[Vector2] = [Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]
-	for k: int in 4:
-		var u := c[k]
-		var v := c[(k + 1) % 4]
-		deck.add_quad(
-			Vector3(p.x + u.x, y0, p.z + u.y),
-			Vector3(p.x + v.x, y0, p.z + v.y),
-			Vector3(p.x + v.x, y1, p.z + v.y),
-			Vector3(p.x + u.x, y1, p.z + u.y)
-		)
+## Quadratischer Stab von [a] nach [b] (Halbkante [r]); [lat] ist die Querrichtung.
+static func _bar(
+	deck: StreetMesher.Surface, a: Vector3, b: Vector3, lat: Vector3, r: float
+) -> void:
+	var along := (b - a) * 0.5
+	_box(deck, (a + b) * 0.5, lat * r, Vector3.UP * r, along)
+
+
+## Quader um [c] mit den Halbachsen [ax], [ay], [az] (alle sechs Seiten).
+static func _box(
+	deck: StreetMesher.Surface, c: Vector3, ax: Vector3, ay: Vector3, az: Vector3
+) -> void:
+	var axes: Array[Vector3] = [ax, ay, az]
+	for k: int in 3:
+		var n: Vector3 = axes[k]
+		var u: Vector3 = axes[(k + 1) % 3]
+		var v: Vector3 = axes[(k + 2) % 3]
+		for face: float in [-1.0, 1.0]:
+			var m := c + n * face
+			deck.add_quad(m - u - v, m + u - v, m + u + v, m - u + v)

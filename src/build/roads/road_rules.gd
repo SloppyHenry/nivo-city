@@ -15,7 +15,7 @@ const TYPES: Array = [
 ## Kürzeste Straße in m.
 const MIN_LENGTH := 8.0
 ## Brückendeck über dem Boden in m (muss über [constant BridgeMesher.MIN_CLEAR] liegen).
-const BRIDGE_HEIGHT := 1.8
+const BRIDGE_HEIGHT := 3.0
 ## Schrittweite der Punkte auf Rampen in m.
 const RAMP_STEP := 4.0
 
