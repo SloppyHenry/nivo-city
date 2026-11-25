@@ -12,6 +12,11 @@ const BORDER: int = 2
 
 ## Ergibt ein fertiges Theme mit Schrift, Label, Button, Panel, Slider, CheckButton.
 static func build() -> Theme:
+	return UiTheme.build()
+
+
+## Altes Pixel-Theme (nur noch für Vergleiche und Tests).
+static func build_legacy() -> Theme:
 	var theme := Theme.new()
 	if ResourceLoader.exists(FONT_PATH):
 		theme.default_font = load(FONT_PATH) as Font
