@@ -59,10 +59,10 @@ func _add_user(e: Dictionary) -> void:
 		bad.disabled = true
 		return
 	var dir := MapLibrary.user_dir(id)
-	var when := Time.get_datetime_string_from_unix_time(int(e["modified"]), true).left(16)
+	var when := Time.get_datetime_string_from_unix_time(int(e["modified"]), true).left(10)
 	add_card(
 		str(e["name"]),
-		"Eigene Karte · geändert %s" % when.replace("T", " "),
+		"Eigene Karte · geändert %s" % when,
 		dir.path_join(MapLibrary.PREVIEW),
 		map_chosen.emit.bind(dir),
 		_info_text(e["info"])
