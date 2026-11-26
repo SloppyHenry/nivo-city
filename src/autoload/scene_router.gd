@@ -7,8 +7,6 @@ extends Node
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const WORLD: String = "res://src/world/world.tscn"
 const BUILD_WORLD: String = "res://src/build/build_world.tscn"
-const BUILDING_EDITOR: String = "res://src/ui/building_editor/building_editor.tscn"
-const GREENERY_EDITOR: String = "res://src/ui/greenery_editor/greenery_editor.tscn"
 const FPS_OVERLAY: String = "res://src/ui/components/fps_overlay.tscn"
 const FADE_TIME: float = 0.25
 ## Wartezeit zwischen dem Stoppen der Klänge und dem Quit (Audio-Tion löst Stimmen ab).

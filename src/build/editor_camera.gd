@@ -1,6 +1,6 @@
 class_name EditorCamera
 extends Camera3D
-## Schräge Draufsicht des Gebäude-Editors: WASD/Pfeile oder mittlere Maustaste
+## Schräge Draufsicht (Grundlage von [BuildCamera]): WASD/Pfeile oder mittlere Maustaste
 ## verschieben, Mausrad zoomt, Q/E drehen die Ansicht.
 
 const MIN_HEIGHT := 25.0
