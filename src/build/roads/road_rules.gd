@@ -11,6 +11,10 @@ const TYPES: Array = [
 	["MAIN", "Haupt 16 m"],
 	["LANE", "Gasse 4,5 m"],
 	["HIGHWAY", "Autobahn 24 m"],
+	["RAMP", "Auffahrt 8 m"],
+	["FOOTPATH", "Fußweg 3 m"],
+	["GRAVEL", "Schotterweg 3,5 m"],
+	["FOREST", "Waldweg 2 m"],
 ]
 ## Kürzeste Straße in m.
 const MIN_LENGTH := 8.0

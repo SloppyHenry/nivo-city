@@ -1,11 +1,12 @@
 class_name RoadTool
 extends RefCounted
 ## Straßenwerkzeuge des Bau-Modus: Gerade (verkettet), Kurve (Start, Richtung, Ende; die nächste
-## Kurve schließt tangential an), Raster (Rechteck aufziehen), Umbauen (Typ wechseln), Abriss.
+## Kurve schließt tangential an), Raster (Rechteck aufziehen), Umbauen (Typ wechseln), Abriss,
+## Verschieben ([RoadMover]).
 ## Der [BuildMode] reicht Zeigerbewegung, Klick und Abbruch herein; hier entstehen Vorschau,
 ## Beschriftung und beim Klick die Änderung über den [RoadEditor].
 
-enum Mode { STRAIGHT, CURVE, GRID, REBUILD, DEMOLISH }
+enum Mode { STRAIGHT, CURVE, GRID, REBUILD, DEMOLISH, MOVE }
 
 ## Die Vorschau hat sich gerechnet (Dauer in ms, für Messungen).
 signal previewed(ms: float)
@@ -24,6 +25,7 @@ var hider: BuildingHider
 ## Auswertung der letzten Vorschau ({"valid", "lines", "info", "found"}), leer ohne Vorschau.
 var current := {}
 var last_preview_ms := 0.0
+var mover := RoadMover.new()
 
 var _anchor: Variant = null
 var _control: Variant = null
@@ -32,6 +34,10 @@ var _snap := {}
 var _index: Array = []
 var _index_edits := -1
 var _hide_log := {}
+
+
+func _init() -> void:
+	mover.tool = self
 
 
 func set_mode(m: Mode) -> void:
@@ -50,6 +56,7 @@ func cancel() -> void:
 	_control = null
 	_tangent = null
 	current = {}
+	mover.reset()
 	if preview != null:
 		preview.clear()
 	if label != null:
@@ -57,7 +64,7 @@ func cancel() -> void:
 
 
 func is_drawing() -> bool:
-	return _anchor != null
+	return _anchor != null or mover.is_active()
 
 
 ## Zeiger bewegt: [world] (xz), [shift] hält 15°-Winkel, [height] ist die Kamerahöhe, [screen] die
@@ -67,6 +74,9 @@ func motion(world: Vector2, shift: bool, height: float, screen: Vector2) -> void
 		_index = RoadSnap.build_index(editor.map)
 		_index_edits = editor.edits
 	var radius := RoadSnap.radius_for(height)
+	if mode == Mode.MOVE:
+		mover.motion(world, radius, screen)
+		return
 	_snap = RoadSnap.snap(editor.map, _index, world, _anchor, shift, radius)
 	_screen = screen
 	_refresh()
@@ -77,6 +87,8 @@ var _screen := Vector2.ZERO
 
 ## Linksklick am eingerasteten Punkt. Liefert true, wenn etwas geschah.
 func press() -> bool:
+	if mode == Mode.MOVE:
+		return mover.press()
 	if _snap.is_empty():
 		return false
 	var pos: Vector2 = _snap["pos"]
@@ -182,7 +194,7 @@ func _refresh() -> void:
 		preview.clear()
 		label.visible = false
 		return
-	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, _hidden_skip())
+	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip())
 	var demolish := mode == Mode.DEMOLISH
 	preview.show_lines(
 		current["lines"], current["valid"] and not demolish, editor.ground, current["found"]
@@ -192,7 +204,8 @@ func _refresh() -> void:
 	previewed.emit(last_preview_ms)
 
 
-func _hidden_skip() -> Dictionary:
+## Schon ausgeblendete Häuser und Dinge (keine Hindernisse mehr).
+func hidden_skip() -> Dictionary:
 	var skip := {}
 	for p: GlbPlacement in hider.hidden_list():
 		skip[p] = true
@@ -206,16 +219,23 @@ func _commit(ev: Dictionary) -> bool:
 	var found: Dictionary = ev["found"]
 	var lines: Array = ev["lines"]
 	var map := editor.map
+	return run(
+		"Straße" if lines.size() == 1 else "Raster",
+		found,
+		func() -> Dictionary: return _build(map, lines, found)
+	)
+
+
+## Änderung [op] mit Verlaufseintrag ausführen; die Hindernisse [found] weichen in der Szene.
+func run(title: String, found: Dictionary, op: Callable) -> bool:
+	var map := editor.map
 	var manual := {}
 	for p: GlbPlacement in found["houses"]:
 		manual[p] = (
 			RoadBlockers._placed_index(map, Vector2(p.transform.origin.x, p.transform.origin.z))
 			>= 0
 		)
-	var res := editor.apply(
-		"Straße" if lines.size() == 1 else "Raster",
-		func() -> Dictionary: return _build(map, lines, found)
-	)
+	var res := editor.apply(title, op)
 	if res.is_empty():
 		return false
 	_hide_scene(found, map, manual)

@@ -11,6 +11,11 @@ const NODE_TOL := 0.75
 const KINDS: Array[String] = ["strasse", "parkweg"]
 
 
+## Segmentart (`kind`) zur Klasse: Wege sind „parkweg“, alles andere „strasse“.
+static func kind_of(cls: String) -> String:
+	return "parkweg" if MapPlan.PARK_CLASSES.has(cls) else "strasse"
+
+
 ## Knoten-Position (xz) zu [id]; null ohne Knoten.
 static func node_pos(map: MapData, id: int) -> Variant:
 	for n: Dictionary in map.nodes:
@@ -145,7 +150,7 @@ static func add_polyline(
 	var spots: Array = crossings(map, line)
 	spots.append(line[0])
 	spots.append(line[line.size() - 1])
-	var id := add_segment(map, ends[0], ends[1], inner, cls, "strasse", inner_y)
+	var id := add_segment(map, ends[0], ends[1], inner, cls, kind_of(cls), inner_y)
 	return {
 		"seg": id,
 		"lines": lines,
@@ -216,6 +221,7 @@ static func set_class(map: MapData, seg_id: int, cls: String) -> Dictionary:
 		return {}
 	var old := str(seg["class"])
 	seg["class"] = cls
+	seg["kind"] = kind_of(cls)
 	var line := MapGeometry.polyline(seg, MapGeometry.node_index(map))
 	return {
 		"lines": [line],

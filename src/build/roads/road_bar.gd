@@ -1,6 +1,6 @@
 class_name RoadBar
 extends HBoxContainer
-## Leiste „Straßen“ im Dock: Werkzeug (Gerade, Kurve, Raster, Umbauen, Abriss), Straßentyp,
+## Leiste „Straßen“ im Dock: Werkzeug (Gerade, Kurve, Raster, Umbauen, Abriss, Verschieben), Straßentyp,
 ## Rasterabstand, Speichern. Erscheint, wenn das Werkzeug „Straße“ gewählt ist.
 
 signal mode_selected(mode: int)
@@ -14,6 +14,7 @@ const MODES: Array = [
 	[RoadTool.Mode.GRID, "Raster", "Rechteck aufziehen, Abstand rechts einstellen (3)"],
 	[RoadTool.Mode.REBUILD, "Umbauen", "Typ einer Straße wechseln (4)"],
 	[RoadTool.Mode.DEMOLISH, "Abriss", "Straße abreißen (5)"],
+	[RoadTool.Mode.MOVE, "Verschieben", "Kreuzung oder Ende anklicken, bewegen, klicken (6)"],
 ]
 
 var _buttons := {}
@@ -70,7 +71,7 @@ func _spacing() -> void:
 	add_child(box)
 
 
-## Werkzeug von außen wählen (Tasten 1–5).
+## Werkzeug von außen wählen (Tasten 1–6).
 func select_mode(mode: int) -> void:
 	(_buttons[mode] as Button).button_pressed = true
 	mode_selected.emit(mode)
