@@ -149,8 +149,8 @@ func _test_keys_rotate() -> void:
 
 
 func _test_plan() -> void:
-	var big: Control = _bm.get("_plan_big")
-	var mini: Control = _bm.get("_plan_mini")
+	var big: Control = _bm.get("plans").get("big")
+	var mini: Control = _bm.get("plans").get("mini")
 	_tap(KEY_TAB)
 	await _frames(2)
 	_check("Tab öffnet den großen Plan", big.visible and not mini.visible)

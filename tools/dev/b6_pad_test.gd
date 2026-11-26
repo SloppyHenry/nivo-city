@@ -205,6 +205,7 @@ func _test_menu() -> void:
 
 func _test_ready() -> void:
 	_map.set("player_start", {"x": 15000.0, "z": 15000.0, "rot": 0.0})
+	B6Island.add(_map)
 	_panel.call("refresh")
 	await _button(JOY_BUTTON_DPAD_UP)
 	_check("D-Pad hoch öffnet Prüfpanel", bool(_panel.get("visible")))
@@ -242,6 +243,7 @@ func _test_ready() -> void:
 		_check("A löst Hinspringen aus", before.distance_to(_cam.get("target")) > 0.5, status)
 	await _button(JOY_BUTTON_B)
 	_check("B schließt Prüfpanel", not bool(_panel.get("visible")))
+	B6Island.remove(_map)
 
 
 func _test_zoom() -> void:

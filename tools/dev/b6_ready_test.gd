@@ -136,7 +136,11 @@ func _test_panel_neontal() -> void:
 	_check("Prüfen-Knopf gefunden", await _click_button("Spielbereit prüfen (P)"))
 	await _frames(20)
 	_check("Panel per Maus geöffnet", _panel_open())
-	_check("Neontal zeigt Mängel", _has_text("getrennt") or _panel.get("issues").size() > 0)
+	# Neontal v2 ist geheilt: keine Fehler, Spielen erlaubt.
+	_check("Neontal ohne Fehler", not MapCheck.has_errors(_panel.get("issues")))
+	_check(
+		"Spielen erlaubt", not (_panel.get_node("Inhalt/BtnZeile/BtnSpielen") as Button).disabled
+	)
 	_check(
 		"Prüfung < 200 ms",
 		float(_panel.get("last_check_ms")) < 200.0,
@@ -164,6 +168,7 @@ func _has_text(part: String) -> bool:
 func _test_panel_errors() -> void:
 	var old_start: Dictionary = (_map.get("player_start") as Dictionary).duplicate(true)
 	_map.set("player_start", {"x": 15000.0, "z": 15000.0, "rot": 0.0})
+	B6Island.add(_map)
 	_panel.call("refresh")
 	await _frames(10)
 	_check("Fehler: Start fehlt", _has_text("Start"))
@@ -203,6 +208,7 @@ func _test_panel_errors() -> void:
 		)
 	await _click_button("Schließen")
 	await _frames(20)
+	B6Island.remove(_map)
 	_map.set("player_start", old_start)
 
 

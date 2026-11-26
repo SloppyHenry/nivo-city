@@ -32,7 +32,7 @@ func handle(event: InputEvent) -> void:
 	var mm := event as InputEventMouseMotion
 	if mm == null:
 		return
-	var k := Vector2(sv.size) / cam.get_viewport().get_visible_rect().size
+	var k := Vector2(sv.size) / sv.get_tree().root.get_visible_rect().size
 	var hit: Variant = cam.ground_point(mm.position * k)
 	if hit != null:
 		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)

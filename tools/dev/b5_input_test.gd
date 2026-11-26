@@ -23,13 +23,17 @@ func _run() -> void:
 		await process_frame
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	_bm = current_scene.get_node("BuildMode")
+	TestKarte.setup(_bm, "b5")
 	_t = _bm.get("terrain")
 	_map = _bm.get("map")
 	_cam = _bm.get("cam")
 	while not _bm.get("roads").store.is_ready():
 		await process_frame
-	_check("Neontal flach und ohne Gelände-Mesh", _t.field.is_flat() and _t.view.tile_count == 0)
-	_check("Karte ohne gelaende", _map.terrain.is_empty())
+	# Neontal v2 (B7) bringt sein Gelände mit.
+	_check(
+		"Neontal mit Gelände und Gelände-Mesh", not _t.field.is_flat() and _t.view.tile_count > 0
+	)
+	_check("Karte mit gelaende", not _map.terrain.is_empty())
 	_pick_spot()
 	await _test_brush()
 	await _test_follow()
@@ -39,6 +43,7 @@ func _run() -> void:
 	await _test_save()
 	await _test_overview()
 	await _test_switch()
+	TestKarte.cleanup()
 	print("B5 INPUT ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -225,7 +230,7 @@ func _test_generator() -> void:
 
 func _test_save() -> void:
 	_t.bar.emit_signal("save_pressed")
-	var back: Object = MapStore.load_map(MapStore.user_dir("neontal"))
+	var back: Object = MapStore.load_map(TestKarte.dir())
 	_check(
 		"Speichern + Laden: Gelände",
 		back != null and TerrainCodec.decode(back.terrain).heights == _t.field.heights

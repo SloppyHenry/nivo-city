@@ -10,7 +10,7 @@ tests=("$@")
 [ ${#tests[@]} -eq 0 ] && tests=(menue neu b2 b3 b4 b5 b6_ready b6_pad)
 for t in "${tests[@]}"; do
   ok=0
-  for i in 1 2 3 4 5; do
+  for i in $(seq 1 "${RUNS:-5}"); do
     log="$OUT/${t}_$i.log"
     case "$t" in
       menue|neu) script=tools/dev/ui_e2e.gd; args=(-- "$t") ;;
@@ -21,5 +21,5 @@ for t in "${tests[@]}"; do
     if [ $rc -eq 0 ] && ! grep -qE "SCRIPT ERROR|FEHLER" "$log"; then ok=$((ok + 1)); fi
     echo "  $t Lauf $i: rc=$rc"
   done
-  echo "TEST $t: $ok/5 grün"
+  echo "TEST $t: $ok/${RUNS:-5} grün"
 done

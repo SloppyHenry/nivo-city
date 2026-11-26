@@ -23,6 +23,7 @@ func _run() -> void:
 		await process_frame
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	_bm = current_scene.get_node("BuildMode")
+	TestKarte.setup(_bm, "b4")
 	_h = _bm.get("houses")
 	_map = _bm.get("map")
 	_cam = _bm.get("cam")
@@ -41,6 +42,7 @@ func _run() -> void:
 	await _test_save()
 	await _test_overview("nachher")
 	await _test_switch()
+	TestKarte.cleanup()
 	print("B4 INPUT ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -258,13 +260,9 @@ func _test_green() -> void:
 
 func _test_save() -> void:
 	_h.bar.save_pressed.emit()
-	var back: Object = MapStore.load_map(MapStore.user_dir("neontal"))
+	var back: Object = MapStore.load_map(TestKarte.dir())
 	for f: String in ["buildings_placed", "buildings_removed", "greenery_objects"]:
 		var same: bool = back != null and JSON.stringify(back.get(f)) == JSON.stringify(_map.get(f))
-		if back != null and not same:
-			print("B4 DIFF %s: %d / %d" % [f, back.get(f).size(), _map.get(f).size()])
-			print("B4 DIFF ", JSON.stringify(back.get(f)).substr(0, 200))
-			print("B4 DIFF ", JSON.stringify(_map.get(f)).substr(0, 200))
 		_check("Speichern + Laden: " + f, same)
 	_check("Speichern + Laden: Viertel", back != null and back.districts == _map.districts)
 
