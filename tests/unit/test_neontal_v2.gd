@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## Neontal v2 (B7): Gelände unterlegt, Steigungen eingehalten, „Spielbereit?“ ohne Mangel,
 ## Ränder gekürzt, Cache-Schlüssel folgt der Karte; dazu die Sackgassen-Erkennung.
 
-const TEST_DIR := "user://karten/b7_test"
+const TEST_DIR := "user://karten_test/b7_test"
 
 
 func after_each() -> void:
@@ -11,6 +11,7 @@ func after_each() -> void:
 	for f: String in ["karte.json"]:
 		DirAccess.remove_absolute(TEST_DIR.path_join(f))
 	DirAccess.remove_absolute(TEST_DIR)
+	TestTmp.clean()
 
 
 func _map() -> MapData:

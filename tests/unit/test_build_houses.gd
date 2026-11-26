@@ -11,6 +11,7 @@ func after_each() -> void:
 	for n: Node in _nodes:
 		n.free()
 	_nodes.clear()
+	TestTmp.clean()
 
 
 func _map() -> MapData:
@@ -53,7 +54,7 @@ func test_roundtrip_buildings_green_districts() -> void:
 	m.greenery_objects = [{"key": "baeume/ahorn", "x": 1.5, "z": 2.5, "rot": 33.0, "scale": 1.1}]
 	m.greenery_areas = [{"points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0]], "preset": "park"}]
 	m.districts = [{"name": "ALTSTADT", "x": 5.0, "z": 6.0}]
-	var dir := "user://karten/_test_b4"
+	var dir := "user://karten_test/_test_b4"
 	assert_true(MapStore.save_map(m, dir))
 	var back := MapStore.load_map(dir)
 	assert_true(back != null)

@@ -2,6 +2,10 @@ extends "res://tests/test_case.gd"
 ## B3: Einrasten, Kurve, Rundreise Bauen → Speichern → Laden.
 
 
+func after_each() -> void:
+	TestTmp.clean()
+
+
 func _map() -> MapData:
 	var m := MapData.new()
 	m.map_name = "t"
@@ -38,7 +42,7 @@ func test_bezier_endpoints_and_radius() -> void:
 func test_roundtrip_save_load() -> void:
 	var m := _map()
 	RoadEdit.add_polyline(m, PackedVector2Array([Vector2(50, 40), Vector2(50, 0)]), "GRID")
-	var dir := "user://karten/_test_b3"
+	var dir := "user://karten_test/_test_b3"
 	assert_true(MapStore.save_map(m, dir))
 	var back := MapStore.load_map(dir)
 	assert_true(back != null)
