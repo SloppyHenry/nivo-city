@@ -243,3 +243,14 @@ static func _area(poly: PackedVector2Array) -> float:
 	for i: int in poly.size():
 		s += poly[i].cross(poly[(i + 1) % poly.size()])
 	return s * 0.5
+
+
+## Rechteck des Gebiets [area_name] als Polygon (xz).
+static func area_rect(plan: StreetPlanData, area_name: String) -> PackedVector2Array:
+	for a: StreetPlanData.Area in plan.areas:
+		if a.name == area_name:
+			var r := a.rect
+			return PackedVector2Array(
+				[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+			)
+	return PackedVector2Array()

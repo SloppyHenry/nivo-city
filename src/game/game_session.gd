@@ -66,10 +66,17 @@ func start_when_ready(life: CityLife) -> void:
 	_boot_frames = 1
 
 
+## true, bis der Spielmodus gestartet ist.
+func is_booting() -> bool:
+	return _boot_frames > 0
+
+
 func _boot_step() -> void:
 	_boot_frames += 1
 	var cars: VehicleTraffic = _life.vehicles
 	var ready := cars != null and not cars.vehicles.is_empty()
+	if WorldLoadScreen.is_active():
+		ready = ready and WorldLoadScreen.current.world_ready
 	if not ready and _boot_frames < BOOT_TIMEOUT:
 		return
 	_boot_frames = 0

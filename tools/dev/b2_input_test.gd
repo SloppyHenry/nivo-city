@@ -202,6 +202,11 @@ func _test_switch() -> void:
 	_check(
 		"Fahrzeug des Spielers steht", current_scene.get_node("DriveController").get("car") != null
 	)
+	# Der Ladebildschirm hält Eingaben, bis die Welt vollständig steht.
+	while WorldLoadScreen.current != null:
+		await process_frame
+	var ready_ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	_check("Ladebildschirm gibt frei", ready_ms < 8000.0, "nach %.0f ms" % ready_ms)
 	await _frames(30)
 	t0 = Time.get_ticks_usec()
 	_tap(KEY_B)

@@ -82,6 +82,12 @@ func set_active(on: bool) -> void:
 		tool.cancel()
 
 
+## true, wenn Straßenkacheln stehen und kein Graph mehr im Hintergrund rechnet.
+func is_settled() -> bool:
+	var graph_done := _graph_task < 0 or WorkerThreadPool.is_task_completed(_graph_task)
+	return store.is_ready() and graph_done and not editor.is_busy()
+
+
 ## Jeden Frame: Zerlegung abschließen, fertige Hintergrundjobs einsetzen.
 func process() -> void:
 	store.poll()

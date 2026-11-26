@@ -10,6 +10,8 @@ const INNEN := "_innen"
 const FERN := "_fern"
 ## Zellkante (m) für gemeinsame MultiMeshes: Sichtweite und Culling wirken je Zelle.
 const CELL := 120.0
+## So viele Stapel je Fortschrittsmeldung.
+const BATCHES_PER_REPORT := 150
 ## Gebiete, die der [ParkPlanner] füllt.
 const PARK_AREAS: Array = ["STADTPARK"]
 ## Halbe Breite des gebäudefreien Streifens um ein Gleis (m).
@@ -32,6 +34,7 @@ func _ready() -> void:
 
 ## Plant und baut alle Gebäude.
 func build() -> void:
+	LoadReport.step("Stadtplanung", 0.2)
 	var t0 := Time.get_ticks_msec()
 	var result := CityPlan.load_or_plan(PLAN)
 	placements = result.placements
@@ -54,7 +57,11 @@ func build() -> void:
 			_add_island(p)
 			continue
 		_collect(near, p, CELL)
+	var done := 0
 	for key: String in near:
+		if done % BATCHES_PER_REPORT == 0:
+			LoadReport.step("Häuser aufstellen", lerpf(0.25, 0.54, float(done) / near.size()))
+		done += 1
 		add_batch(key, near[key], false)
 		add_batch(key, near[key], true)
 
@@ -170,7 +177,7 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	for b: BlockFinder.Block in BlockFinder.find(StreetGraph.build(plan), plan, ground):
 		if PARK_AREAS.has(b.area_name) and not b.outer:
 			parks.append_array(
-				Geometry2D.intersect_polygons(b.polygon, _area_rect(plan, b.area_name))
+				Geometry2D.intersect_polygons(b.polygon, ParkPlanner.area_rect(plan, b.area_name))
 			)
 	var paths: Array[PackedVector2Array] = []
 	for r: StreetPlanData.Poly in plan.roads:
@@ -204,17 +211,6 @@ static func plan_fences(
 		if p.group + "/" + p.model == IndustryFence.GATE:
 			gates.append(p)
 	return IndustryFence.lines(_lots(blocks), gates, _gate_rect())
-
-
-## Rechteck des Gebiets [area_name] als Polygon (xz).
-static func _area_rect(plan: StreetPlanData, area_name: String) -> PackedVector2Array:
-	for a: StreetPlanData.Area in plan.areas:
-		if a.name == area_name:
-			var r := a.rect
-			return PackedVector2Array(
-				[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-			)
-	return PackedVector2Array()
 
 
 ## Vorgärten vor zurückgesetzten Gebäuden ([FrontYardPlanner]).

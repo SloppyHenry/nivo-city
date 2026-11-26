@@ -49,6 +49,20 @@ func is_spawning() -> bool:
 	return not _pending.is_empty()
 
 
+## Offene Schritte zu je [constant SPREAD_PER_FRAME] Bürger:innen.
+func pending_units() -> int:
+	if _pending.is_empty():
+		return 0
+	var left: int = int(_pending["count"]) - citizens.size()
+	return maxi(1, ceili(left / float(SPREAD_PER_FRAME)))
+
+
+## Einen Schritt sofort erzeugen (auch wenn die Bürger:innen ruhen).
+func spawn_step() -> void:
+	if not _pending.is_empty():
+		_pending_step(SPREAD_PER_FRAME)
+
+
 func _pending_step(n: int) -> void:
 	var count: int = _pending["count"]
 	var graph: SidewalkGraph = _pending["graph"]

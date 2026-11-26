@@ -17,6 +17,8 @@ const STEP_MS := 8.0
 const BATCH := 120
 
 var map: MapData
+## true, solange der erste Geländeabgleich noch gespeichert werden soll.
+var cache_wanted := false
 var history: BuildHistory
 var store: RoadStore
 var provisional: RoadProvisional
@@ -116,6 +118,8 @@ func terrain_changed(near: Vector2, quick_n: int, area: Rect2) -> void:
 	terrain_edits += 1
 	var old := plan
 	_make_plan()
+	if edits == 0 and terrain_edits == 1 and _restore_cached():
+		return
 	var all := TerrainQueue.changed_cells(old, plan, area)
 	for c: Vector2i in _rest:
 		all[c] = true
@@ -129,6 +133,24 @@ func terrain_changed(near: Vector2, quick_n: int, area: Rect2) -> void:
 	_rest = TerrainQueue.sorted(all, near)
 	_job_lines = []
 	_next_batch()
+
+
+## Erster Geländeabgleich einer Karte: fertige Straßen aus [TerrainRoadCache].
+func _restore_cached() -> bool:
+	var tiles := TerrainRoadCache.restore(store, map)
+	if tiles.is_empty():
+		cache_wanted = true
+		return false
+	_rest = []
+	rebuilt.emit(tiles, [])
+	return true
+
+
+## Nach dem ersten Abgleich (nichts mehr offen) den Cache schreiben.
+func save_cache_if_wanted() -> void:
+	if cache_wanted and edits == 0 and terrain_edits == 1 and not is_busy():
+		cache_wanted = false
+		TerrainRoadCache.save(store, map)
 
 
 ## Nächster Stapel der [member _rest]-Zellen als Hintergrund-Neubau.

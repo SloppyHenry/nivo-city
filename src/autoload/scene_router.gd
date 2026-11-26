@@ -99,10 +99,18 @@ func go_to(scene_path: String) -> void:
 	_is_busy = true
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0)
+	var screen: WorldLoadScreen = null
+	if scene_path == BUILD_WORLD:
+		screen = WorldLoadScreen.open(get_tree().root)
+		await _tween_fade(0.0)
 	var err: Error = get_tree().change_scene_to_file(scene_path)
 	if err != OK:
 		push_error("Szenenwechsel nach %s fehlgeschlagen: %s" % [scene_path, error_string(err)])
 	await get_tree().process_frame
+	if screen != null:
+		# Zuletzt im Baum: bekommt Eingaben vor der Welt.
+		get_tree().root.move_child(screen, -1)
+		WorldLoader.run(screen)
 	await _tween_fade(0.0)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_is_busy = false

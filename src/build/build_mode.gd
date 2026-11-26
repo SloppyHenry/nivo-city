@@ -48,6 +48,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_world = get_parent() as World
+	LoadReport.step("Fernstufe und Bau-Werkzeuge", 0.62)
 	call_deferred(&"_setup")
 
 
@@ -106,7 +107,7 @@ func _build_nodes() -> void:
 	ctx.history = history
 	ctx.maps = maps
 	ctx.generated_count = generated_count
-	ctx.play = enter_play
+	ctx.play = WorldLoader.play.bind(self)
 	ctx.toggle_mode = enter_build
 	ctx.undo = undo
 	ctx.redo = redo

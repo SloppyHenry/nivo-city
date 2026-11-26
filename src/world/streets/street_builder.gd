@@ -37,6 +37,7 @@ func rebuild() -> void:
 
 ## Lädt Plan, baut Graph und Meshes und hängt die MeshInstances an.
 func build() -> void:
+	LoadReport.step("Straßennetz", 0.08)
 	ground = TerrainHeight.for_plan(plan_path)
 	plan = StreetPlanData.load_file(plan_path, ground)
 	if ground is TerrainHeight:
@@ -44,6 +45,7 @@ func build() -> void:
 	var surf := StreetMeshCache.load_or_build(plan, plan_path, ground)
 	graph = surf["graph"]
 	lamp_layout = surf["lamps"]
+	LoadReport.step("Straßenflächen", 0.16)
 	var plazas := StreetPlazas.build(graph, plan)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
