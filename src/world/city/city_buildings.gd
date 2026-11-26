@@ -1,16 +1,14 @@
 class_name CityBuildings
 extends Node3D
-## Stellt die GLB-Stadtgebäude auf das neue Straßennetz (E3 S3): Broadway-
-## Inseln ([IslandPlanner], als Szenen-Instanzen, damit [BroadwayScreens]
-## die Bildschirme je Fläche tauschen kann) und die übrigen Blöcke
-## ([BlockBuildingPlanner], je Modell ein MultiMesh nah und eins fern).
+## GLB-Stadtgebäude auf dem Straßennetz (E3 S3): Broadway-Inseln ([IslandPlanner],
+## Szenen-Instanzen für [BroadwayScreens]) und Blöcke ([BlockBuildingPlanner],
+## je Modell ein MultiMesh nah und eins fern).
 
 const PLAN := "res://resources/city/street_plan.json"
 const SEED := 5151
 const INNEN := "_innen"
 const FERN := "_fern"
-## Kantenlänge der Zellen, in denen gleiche Modelle ein MultiMesh teilen (m):
-## Sichtweite (Nah/Fern) und Culling wirken je Zelle, nicht je Stadt.
+## Zellkante (m) für gemeinsame MultiMeshes: Sichtweite und Culling wirken je Zelle.
 const CELL := 120.0
 ## Gebiete, die der [ParkPlanner] füllt.
 const PARK_AREAS: Array = ["STADTPARK"]
@@ -24,8 +22,7 @@ var kit: Array[GlbPlacement] = []
 ## Nach [method build]: Zahl der getauschten Bildschirm-/Laufschriftflächen.
 var screen_surfaces: int = 0
 
-## Das Spiel liest die Gebäude-/Bepflanzungs-Daten der Editoren
-## (`street_plan.buildings.json`, `street_plan.greenery.json`) mit ein.
+## Das Spiel liest die Gebäude- und Bepflanzungsdaten der Karte mit ein.
 const GAME_USES_EDITOR_DATA: bool = true
 
 
@@ -165,8 +162,7 @@ static func plan_plaza_props(
 	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
 
 
-## Parks ([ParkPlanner]): Blöcke der Gebiete in [constant PARK_AREAS] mit
-## ihren Fußwegen.
+## Parks ([ParkPlanner]): Blöcke der [constant PARK_AREAS] mit ihren Fußwegen.
 static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	var ground := GroundHeight.new()
 	var plan := StreetPlanData.load_file(plan_path, ground)

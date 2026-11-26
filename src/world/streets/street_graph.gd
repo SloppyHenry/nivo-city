@@ -66,6 +66,8 @@ var cul_nodes: Dictionary = {}
 var anchored_ends: Dictionary = {}
 ## Zwischenspeicher der Kreuzungsflächen ([StreetJunction]); leer = ungültig.
 var junction_cache: Dictionary = {}
+## Knotenpaare der Kanten (Duplikate beim Aufbau).
+var _pairs: Dictionary = {}
 
 
 ## Fahrbahnhälfte der Klasse ( halbe Breite ).
@@ -119,11 +121,12 @@ static func _cluster_nodes(polys: Array, graph: StreetGraph) -> Array:
 	var node_sum: Array[Vector3] = []
 	var node_count: Array[int] = []
 	var assignment: Array = []
+	var grid := NodeGrid.new()
 	for i: int in polys.size():
 		var pts: Array = polys[i]["points"]
 		var row: Array[int] = []
 		for p: Vector3 in pts:
-			row.append(_node_for(p, node_pos, node_sum, node_count))
+			row.append(_node_for(p, node_pos, node_sum, node_count, grid))
 		assignment.append(row)
 	for k: int in node_pos.size():
 		if node_count[k] > 0:
@@ -135,19 +138,21 @@ static func _cluster_nodes(polys: Array, graph: StreetGraph) -> Array:
 ## Knoten-Index für [p]: nächster bestehender Knoten innerhalb 1 m auf gleicher
 ## Ebene, sonst neu.
 static func _node_for(
-	p: Vector3, node_pos: Array[Vector3], node_sum: Array[Vector3], node_count: Array[int]
+	p: Vector3,
+	node_pos: Array[Vector3],
+	node_sum: Array[Vector3],
+	node_count: Array[int],
+	grid: NodeGrid
 ) -> int:
-	for k: int in node_pos.size():
-		var dx := node_pos[k].x - p.x
-		var dz := node_pos[k].z - p.z
-		var level_ok := absf(node_pos[k].y - p.y) <= GraphGeometry.LEVEL_GAP
-		if level_ok and dx * dx + dz * dz < NODE_MERGE_M * NODE_MERGE_M:
-			node_sum[k] += p
-			node_count[k] += 1
-			return k
+	var k := grid.find(p, node_pos)
+	if k >= 0:
+		node_sum[k] += p
+		node_count[k] += 1
+		return k
 	node_pos.append(p)
 	node_sum.append(p)
 	node_count.append(1)
+	grid.add(node_pos.size() - 1, p)
 	return node_pos.size() - 1
 
 
@@ -159,9 +164,10 @@ func _add_edge(p: Dictionary, row: Array) -> void:
 	var b: int = row[row.size() - 1]
 	if a == b:
 		return
-	for e: Edge in edges:
-		if (e.a == a and e.b == b) or (e.a == b and e.b == a):
-			return
+	var pair := Vector2i(mini(a, b), maxi(a, b))
+	if _pairs.has(pair):
+		return
+	_pairs[pair] = true
 	var edge := Edge.new()
 	edge.a = a
 	edge.b = b

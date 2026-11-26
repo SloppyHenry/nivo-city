@@ -63,10 +63,11 @@ static func _add_knicks(polys: Array, splits: Dictionary) -> void:
 
 ## Alle Segmentpaare verschiedener Polylinien: Kreuzung -> Split auf beiden.
 static func _add_crossings(polys: Array, splits: Dictionary) -> void:
+	var boxes := _boxes(polys)
 	for i: int in polys.size():
 		var pts_i: Array = polys[i]["points"]
 		for k: int in polys.size():
-			if k <= i:
+			if k <= i or not boxes[i].intersects(boxes[k]):
 				continue
 			var pts_k: Array = polys[k]["points"]
 			for j: int in pts_i.size() - 1:
@@ -90,14 +91,17 @@ static func _add_crossings(polys: Array, splits: Dictionary) -> void:
 
 ## Punkte, die innerhalb der Toleranz auf einem fremden Segment liegen.
 static func _add_touches(polys: Array, splits: Dictionary) -> void:
+	var boxes := _boxes(polys)
 	for i: int in polys.size():
 		var pts_i: Array = polys[i]["points"]
 		for k: int in polys.size():
-			if k == i:
+			if k == i or not boxes[i].intersects(boxes[k]):
 				continue
 			var pts_k: Array = polys[k]["points"]
 			for p: Vector3 in pts_i:
 				var pv := _v2(p)
+				if not boxes[k].has_point(pv):
+					continue
 				for l: int in pts_k.size() - 1:
 					var c := _v2(pts_k[l])
 					var d := _v2(pts_k[l + 1])
@@ -108,6 +112,19 @@ static func _add_touches(polys: Array, splits: Dictionary) -> void:
 						and not _near_anchor(pts_i, pts_k, near[0])
 					):
 						_add_split(splits, k, l, near[1], near[0])
+
+
+## Umrissrechtecke (xz) der Polylinien, 1 m groß gezogen: nur wo sie sich
+## schneiden, kann es Kreuzungen oder Berührungen geben.
+static func _boxes(polys: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for poly: Dictionary in polys:
+		var pts: Array = poly["points"]
+		var r := Rect2(_v2(pts[0]), Vector2.ZERO)
+		for p: Vector3 in pts:
+			r = r.expand(_v2(p))
+		out.append(r.grow(1.0))
+	return out
 
 
 ## Liegt [p] nahe (aber nicht auf) einem Anschlusspunkt der beiden Linien,
