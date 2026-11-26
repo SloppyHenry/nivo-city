@@ -3,7 +3,7 @@ extends RefCounted
 ## Grün im Bau-Modus: Einzeln setzen, mit dem Pinsel bis zur Dichte auffüllen (nie dichter),
 ## entfernen. Dichte = Pflanzen je 100 m²; Vielfalt 0 = nur die Hauptart in gleicher Größe,
 ## 100 = alle gewählten Arten gleich oft, Größe ±35 %. Pflanzen liegen in
-## [member MapData.greenery_objects].
+## [member MapData.greenery_objects]. Straßenmöbel rasten über [StreetFurnitureSnap] am Gehweg ein.
 
 enum Mode { SINGLE, BRUSH, ERASE }
 
@@ -28,6 +28,8 @@ var last_ms := 0.0
 var _pos := Vector2.ZERO
 var _screen := Vector2.ZERO
 var _down := false
+## Alt gehalten: Möbel nicht einrasten.
+var _free_place := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -49,8 +51,9 @@ func cancel() -> void:
 		label.visible = false
 
 
-func motion(world: Vector2, screen: Vector2) -> void:
+func motion(world: Vector2, screen: Vector2, alt: bool = false) -> void:
 	_pos = world
+	_free_place = alt
 	_screen = screen
 	if _down and mode != Mode.SINGLE:
 		stamp()
@@ -84,9 +87,24 @@ func stamp() -> int:
 
 
 func _place_one() -> void:
-	var o := _object(_pos, true)
-	if _free(_pos, _blocked(_pos, 6.0), actions.bands_near(_pos, 40.0)):
-		actions.map.greenery_objects.append(o)
+	var s := _single_spot()
+	if not s["ok"]:
+		return
+	var o := _object(s["pos"], true)
+	if not is_nan(float(s["rot"])):
+		o["rot"] = snappedf(float(s["rot"]), 0.1)
+	actions.map.greenery_objects.append(o)
+
+
+## Wohin ein einzelnes Objekt käme: {"pos", "rot", "ok"}.
+func _single_spot() -> Dictionary:
+	var bands := actions.bands_near(_pos, 40.0)
+	var blocked := _blocked(_pos, 6.0)
+	if not species.is_empty() and StreetFurnitureSnap.applies(species[0]):
+		var s := StreetFurnitureSnap.place(species[0], _pos, bands, _free_place)
+		s["ok"] = s["ok"] and _outside(s["pos"], blocked)
+		return s
+	return {"pos": _pos, "rot": NAN, "ok": _free(_pos, blocked, bands)}
 
 
 func _fill() -> int:
@@ -147,6 +165,10 @@ func _free(p: Vector2, blocked: Array[PackedVector2Array], bands: Array[Building
 		var n := BuildingSnap.nearest(p, bands)
 		if float(n["dist"]) - bands[int(n["index"])].half < MARGIN:
 			return false
+	return _outside(p, blocked)
+
+
+static func _outside(p: Vector2, blocked: Array[PackedVector2Array]) -> bool:
 	for poly: PackedVector2Array in blocked:
 		if Geometry2D.is_point_in_polygon(p, poly):
 			return false
@@ -179,9 +201,8 @@ func _object(p: Vector2, single: bool) -> Dictionary:
 func _show() -> void:
 	if mode == Mode.SINGLE:
 		preview.hide_ghost()
-		preview.show_circle(
-			_pos, 1.5, _free(_pos, _blocked(_pos, 6.0), actions.bands_near(_pos, 40.0))
-		)
+		var s := _single_spot()
+		preview.show_circle(s["pos"], 1.5, s["ok"])
 	else:
 		preview.show_circle(_pos, radius, mode == Mode.BRUSH)
 	if label != null:
@@ -191,7 +212,7 @@ func _show() -> void:
 func _text() -> String:
 	match mode:
 		Mode.SINGLE:
-			return "Einzeln"
+			return "Einzeln" if species.is_empty() else GreeneryCatalog.label_of(species[0])
 		Mode.ERASE:
 			return "Entfernen"
 	return "%.1f je 100 m² · Vielfalt %d" % [density, roundi(variety)]

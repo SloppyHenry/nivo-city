@@ -19,6 +19,9 @@ var _swap: CheckBox
 var _dq: OptionButton
 var _mode: OptionButton
 var _preset: OptionButton
+var _object: OptionButton
+## Modell je Eintrag von [member _object]; "" = Mischung.
+var _objects: Array[String] = [""]
 var _spins := {}
 var _status: Label
 var _quarters: Array[String] = []
@@ -95,9 +98,15 @@ func _green_row() -> Array:
 	_mode = _options(GREEN_MODES, func(_i: int) -> void: _emit())
 	_mode.select(1)
 	_preset = _options(PRESET_LABELS, func(i: int) -> void: _on_preset(i))
+	_object = _options(_object_labels(), func(i: int) -> void: _on_object(i))
+	_object.name = "Objekt"
+	_object.tooltip_text = "Einzelnes Modell statt der Mischung: Pflanzen, Möbel, Deko"
+	_object.fit_to_longest_item = false
+	_object.custom_minimum_size.x = 96.0
 	return [
 		_mode,
 		_preset,
+		_object,
 		_spin("dichte", "Dichte", 0.1, 4.0, 0.1, 2.0),
 		_spin("vielfalt", "Vielfalt", 0, 100, 5, 50),
 		_spin("radius", "Radius", 3, 60, 1, 12),
@@ -146,7 +155,25 @@ func _fill_models() -> void:
 	_emit()
 
 
+func _object_labels() -> Array:
+	var out: Array = ["Mischung"]
+	var tabs := GreeneryCatalog.tabs()
+	for tab: String in tabs:
+		for key: String in tabs[tab]:
+			_objects.append(key)
+			out.append("%s: %s" % [tab, GreeneryCatalog.label_of(key)])
+	return out
+
+
+## Ein gewähltes Modell wird einzeln gesetzt; Möbel und Deko gibt es nur so.
+func _on_object(i: int) -> void:
+	if i > 0:
+		_mode.select(GreenTool.Mode.SINGLE)
+	_emit()
+
+
 func _on_preset(i: int) -> void:
+	_object.select(0)
 	var p: Dictionary = GreeneryGenerator.PRESETS[PRESETS[i]]
 	(_spins["dichte"] as SpinBox).set_value_no_signal(float(p["density"]))
 	_emit()
@@ -166,6 +193,7 @@ func _emit() -> void:
 		"swap": _swap.button_pressed,
 		"green_mode": _mode.selected,
 		"preset": PRESETS[_preset.selected],
+		"object": _objects[maxi(_object.selected, 0)],
 	}
 	for k: String in _spins:
 		cfg[k] = (_spins[k] as SpinBox).value

@@ -25,6 +25,8 @@ class Band:
 	var a: Vector2
 	var b: Vector2
 	var half: float
+	## Halbe Fahrbahnbreite ohne Gehweg (0 = unbekannt).
+	var road := 0.0
 
 	func _init(from: Vector2, to: Vector2, half_width: float) -> void:
 		a = from
@@ -40,7 +42,9 @@ static func bands_of(graph: StreetGraph) -> Array[Band]:
 		for i: int in e.points.size() - 1:
 			var p := e.points[i]
 			var q := e.points[i + 1]
-			out.append(Band.new(Vector2(p.x, p.z), Vector2(q.x, q.z), half))
+			var band := Band.new(Vector2(p.x, p.z), Vector2(q.x, q.z), half)
+			band.road = StreetGraph.road_half(e.cls)
+			out.append(band)
 	return out
 
 

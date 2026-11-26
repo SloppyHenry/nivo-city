@@ -1,6 +1,6 @@
 extends SceneTree
 ## B8: echte Eingabe-Ereignisse für die aus dem Browser-Editor übernommenen Funktionen
-## (Wege zeichnen, Knoten verschieben). Braucht ein Fenster:
+## (Wege zeichnen, Knoten verschieben, Möbel setzen). Braucht ein Fenster:
 ##   godot --path . --audio-driver Dummy --script tools/dev/b8_input_test.gd
 ## Ausgabe "B8 INPUT ok|FEHLER <Name>"; Endzeile "B8 INPUT ERGEBNIS n/m". Untypisiert (--script).
 
@@ -30,6 +30,7 @@ func _run() -> void:
 	await _frames(2)
 	await _test_path()
 	await _test_move()
+	await _test_furniture()
 	TestKarte.cleanup()
 	print("B8 INPUT ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
@@ -86,6 +87,54 @@ func _test_move() -> void:
 	_roads.save()
 	var map: Object = MapStore.load_map(TestKarte.dir())
 	_check("Speichern + Laden", map != null and map.segments.size() == _map.segments.size())
+
+
+## Parkbank wählen, auf eine Straße klicken: sie rastet am Gehweg ein.
+func _test_furniture() -> void:
+	_bm.get("dock").emit_signal("tool_selected", &"green")
+	await _frames(4)
+	var bar: Node = _bm.get("houses").bar
+	var pick: OptionButton = bar.get("_object")
+	var index: int = bar.get("_objects").find("strasse/parkbank")
+	_check("Parkbank wählbar", index > 0)
+	pick.select(index)
+	pick.item_selected.emit(index)
+	var actions: Object = _bm.get("houses").actions
+	var bands: Array = actions.band_cache.get_bands(true)
+	var band: Object = null
+	for b: Object in bands:
+		var mid: Vector2 = (b.a + b.b) * 0.5
+		if mid.length() < 60.0 and b.half - b.road >= 1.0 and b.a.distance_to(b.b) > 12.0:
+			band = b
+			break
+	_check("Straße mit Gehweg gefunden", band != null)
+	if band == null:
+		return
+	var centre: Vector2 = (band.a + band.b) * 0.5
+	var side: Vector2 = (band.b - band.a).normalized().orthogonal()
+	_bm.get("cam").call("jump_to", centre, 60.0)
+	await _frames(6)
+	var cam: Camera3D = _bm.get("cam")
+	var n0: int = _map.greenery_objects.size()
+	# Klick auf die Fahrbahn: die Bank landet trotzdem am Gehweg.
+	await _click(_screen(cam, centre + side * 1.0))
+	_check("Parkbank gesetzt", _map.greenery_objects.size() == n0 + 1)
+	if _map.greenery_objects.size() == n0:
+		return
+	var o: Dictionary = _map.greenery_objects[-1]
+	var at := Vector2(float(o["x"]), float(o["z"]))
+	var d: float = Geometry2D.get_closest_point_to_segment(at, band.a, band.b).distance_to(at)
+	_check("am Gehweg", d >= band.road and d <= band.half, "%.2f" % d)
+	await _shot("moebel")
+	await _key(KEY_Z, true)
+	_check("Strg+Z nimmt Bank zurück", _map.greenery_objects.size() == n0)
+	await _key(KEY_Y, true)
+	_roads.save()
+	var map: Object = MapStore.load_map(TestKarte.dir())
+	var kept := false
+	for e: Dictionary in map.greenery_objects:
+		kept = kept or e["key"] == "strasse/parkbank"
+	_check("Bank gespeichert", kept)
 
 
 ## Wurzel-Fensterposition (virtuelle Pixel) eines Bodenpunkts.

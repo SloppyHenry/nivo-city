@@ -116,7 +116,7 @@ func motion(world: Vector2, alt: bool, screen: Vector2) -> void:
 	if not active:
 		return
 	if tool_id == &"green":
-		green.motion(world, screen)
+		green.motion(world, screen, alt)
 	else:
 		house.motion(world, alt, screen)
 
@@ -188,6 +188,11 @@ func _on_config(cfg: Dictionary) -> void:
 	green.radius = float(cfg.get("radius", 12.0))
 	var preset := str(cfg.get("preset", "park"))
 	var keys: Array = (GreeneryGenerator.PRESETS[preset] as Dictionary)["mix"].keys()
+	var object := str(cfg.get("object", ""))
+	if not object.is_empty():
+		keys = [object]
+		if StreetFurnitureSnap.applies(object):
+			green.mode = GreenTool.Mode.SINGLE if green.mode == GreenTool.Mode.BRUSH else green.mode
 	green.species.assign(keys)
 
 
