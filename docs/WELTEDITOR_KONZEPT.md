@@ -1,6 +1,6 @@
 # Welteditor neu: Bau-Modus im Spiel
 
-Stand 2026-11-22. Anlass: Der Browser-Editor (`tools/strassen_editor/`) fühlt sich behäbig, unsauber
+Stand 2026-11-26 (B0–B8 umgesetzt). Anlass (22.11.): Der Browser-Editor (heute `archiv/strassen_editor/`) fühlt sich behäbig, unsauber
 und unintuitiv an; Gebäude und Assets sieht man nicht so, wie sie im Spiel stehen; das Gelände gefällt nicht.
 
 **Entscheidung Mensch (22.11.):** Der Editor wird ein **Hauptwerkzeug im Spiel**. Spieler:innen erstellen
@@ -151,7 +151,7 @@ oder eigenes Pixel-Gitter (Entscheidung nach Spike B0).
 **ganze** Karte mit Außengegenden (≈ 2,9 × 1,9 km); sie gibt die Größenordnung vor, gegebenenfalls
 etwas kleiner. Kein Neubau von null.
 
-Was Neontal heute ist (gemessen an `tools/strassen_editor/data/netz.json`):
+Was Neontal heute ist (gemessen am Netz-Export des Browser-Editors, `netz.json`):
 - **Kern** 904 × 904 m (`half_extent` 452), 8 Gebiete als Rechtecke, Kanal am Nordrand.
 - **Außen** fünf Gegenden mit Umriss (Velahafen, Industrie Ost, Blechviertel, Brückenviertel,
   Südstadt) und die A1. Bebauter Bereich damit **≈ 2,9 × 1,9 km** (x −1000 … 1900, z −560 … 1550).
@@ -234,11 +234,16 @@ Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
 | B7 Neontal weiter | Gelände unterlegen, Gebiete lockern, Ränder kürzen (Abschnitt 7), im Bau-Modus | Mensch nimmt die Karte ab |
 | B8 Abschied Browser-Editor | Rest übernehmen, `tools/strassen_editor` ins Archiv | nichts geht verloren |
 
+**Stand B8 (26.11.):** erledigt. Übernommen: Wege und Auffahrten zeichnen, Knoten verschieben,
+einzelne Modelle/Möbel/Deko mit Einrasten am Gehweg. Browser-Editor liegt in
+`archiv/strassen_editor/`; Zuordnung aller Funktionen in `docs/B8_INVENTUR.md`. Offen gebliebene
+Wünsche stehen in `OFFENE_PUNKTE.md` unter „Bau-Modus: Rest aus dem Browser-Editor“.
+
 ## 11. Offene Entscheidungen (Mensch)
 
 Geklärt am 22.11.: ganze Karte als Maßstab (Abschnitt 7); 3D-Bauansicht plus 2D-Plan (Abschnitt 2).
 
-1. Browser-Editor bis B8 einfrieren (nur noch Fehler beheben)?
+1. Erledigt mit B8: Der Browser-Editor ist archiviert.
 2. Gelände-Darstellung: Terrain3D (wenn B0 klappt) oder eigenes Pixel-Gitter?
 3. Ausgangskarte: welche Schritte aus Abschnitt 7 (Gelände unterlegen, Rechtecke lockern, Ränder kürzen)?
 4. Fremde Programme (Gaea) nur für uns intern, im Spiel nur der eigene Generator?

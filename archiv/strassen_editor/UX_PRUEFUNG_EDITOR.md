@@ -1,5 +1,7 @@
 # UX-Prüfung: Browser-Editor `tools/strassen_editor`
 
+> **Archiviert (B8, 2026-11-26).** Der Editor liegt in `archiv/strassen_editor/`.
+
 Stand 2026-11-20. Blickwinkel: jemand, der nur ab und zu eine Stadt baut. Geprüft im eingebauten Browser (800×600 und Code: `index.html`, `seite.js`, `werkzeuge.js`, `gebaeude.js`, `bepflanzung.js`). Nichts gespeichert, kein Code geändert.
 
 ## Gesamteindruck

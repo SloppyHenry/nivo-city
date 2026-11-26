@@ -1,6 +1,6 @@
 class_name StreetEditorTypes
 extends RefCounted
-## Wegearten und Straßentypen des Straßeneditors (`docs/STRASSENEDITOR.md`):
+## Wegearten und Straßentypen des Straßeneditors (`archiv/strassen_editor/STRASSENEDITOR.md`):
 ## Abbildung der Editor-Typen auf [enum StreetGraph.Class] und Stand im Generator.
 
 ## Kleinster Kurvenradius eines Gleises in m (Vorschau; Godot prüft Gleise noch nicht).

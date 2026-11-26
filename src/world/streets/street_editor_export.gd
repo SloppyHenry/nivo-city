@@ -1,7 +1,7 @@
 class_name StreetEditorExport
 extends RefCounted
 ## Wandelt Plan, Graph und Prüfbericht in das JSON-Format des Straßeneditors
-## (`docs/STRASSENEDITOR.md`, `tools/strassen_editor/`). Reine Funktionen.
+## (`archiv/strassen_editor/STRASSENEDITOR.md`, `archiv/strassen_editor/`). Reine Funktionen.
 
 ## Formatversion von `netz.json`.
 const VERSION := 1

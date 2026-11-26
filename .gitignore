@@ -24,4 +24,4 @@ docs/referenz/*.import
 __pycache__/
 
 # Versionen des Editors (lokal)
-/tools/strassen_editor/data/versionen/
+/archiv/strassen_editor/data/

@@ -1,6 +1,6 @@
 class_name StreetLiveReload
 extends Node
-## Live-Neuladen für den Straßeneditor (`docs/STRASSENEDITOR.md`): prüft jede
+## Live-Neuladen für den Straßeneditor (`archiv/strassen_editor/STRASSENEDITOR.md`): prüft jede
 ## Sekunde die Änderungszeit der Override-Datei und baut bei Änderung die
 ## Straßen-Meshes von [member streets] neu. Nur in Debug-Builds. Gebäude,
 ## Laternen und Verkehr bleiben bis zum Neustart auf dem alten Netz.

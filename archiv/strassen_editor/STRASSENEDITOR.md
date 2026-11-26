@@ -1,5 +1,9 @@
 # Straßeneditor (Phase 1: Grundgerüst)
 
+> **Archiviert (B8, 2026-11-26).** Gebaut wird im Bau-Modus im Spiel (`docs/WELTEDITOR_KONZEPT.md`,
+> Zuordnung aller Funktionen in `docs/B8_INVENTUR.md`). Pfade unten sind der alte Stand. Das
+> Override-Format gilt noch für den alten Ladepfad (`StreetOverrides`, `MapSource.enabled = false`).
+
 Ziel: Straßen von Hand einzeichnen, löschen und verschieben, ohne die Plan-Vorlage
 (`tools/dev/strassennetz_vorlage.py`) anzufassen. Der Generator bleibt Quelle des Netzes;
 die Handarbeit liegt als **Override-Liste** daneben und hat Vorrang.

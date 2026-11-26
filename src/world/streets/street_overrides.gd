@@ -1,6 +1,6 @@
 class_name StreetOverrides
 extends RefCounted
-## Handarbeit aus dem Straßeneditor (`docs/STRASSENEDITOR.md`): eine geordnete
+## Handarbeit aus dem Straßeneditor (`archiv/strassen_editor/STRASSENEDITOR.md`): eine geordnete
 ## Liste geometrischer Operationen (`remove`, `move`, `add`), die auf
 ## [member StreetPlanData.roads] angewendet wird, bevor der Graph entsteht.
 ## Reine Funktionen; Rückgabe ist ein Protokoll (eine Zeile je Operation).
