@@ -85,14 +85,18 @@ func _next() -> bool:
 		var map: Object = _bm.get("map")
 		cam.call("jump_to", (map.get("bounds") as Rect2).get_center(), HEIGHTS[_job])
 		_label = "bauen-%d" % int(HEIGHTS[_job])
-		_bm.get("overlay").set("visible", "noov" not in _args)
+		_bm.get("visuals").get("overlay").set("visible", "noov" not in _args)
 	elif _job == HEIGHTS.size():
 		var t := Time.get_ticks_usec()
 		_bm.call("enter_play")
 		print(
 			(
 				"B2 CHECK spielen: far=%s mode=%s szene_gleich=%s"
-				% [_bm.get("stage").get("far"), _bm.get("mode"), current_scene == _scene0]
+				% [
+					_bm.get("visuals").get("stage").get("far"),
+					_bm.get("mode"),
+					current_scene == _scene0
+				]
 			)
 		)
 		print(

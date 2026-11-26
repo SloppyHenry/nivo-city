@@ -11,7 +11,7 @@ const FORMAT := 1
 const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Bei jeder Änderung an Planern, Straßen-Mesher, Graph oder Laternen-Layout erhöhen.
-const CACHE_VERSION := 3
+const CACHE_VERSION := 4
 const MODELS := "res://assets/models"
 
 static var _models := ""

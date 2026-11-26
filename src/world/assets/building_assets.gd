@@ -91,25 +91,17 @@ static func _entry(key: String) -> Dictionary:
 
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
-	var near := raw.near
-	brighten_windows(near)
-	near = SurfaceMerger.merge(near)
-	var far := raw.far
-	if far.get_surface_count() == 0:
-		far = box_mesh(near.get_aabb())
-	else:
-		_set_energy(far as ArrayMesh, FERN_FACADE, FERN_ENERGY, false)
 	return {
-		"aabb": near.get_aabb(),
-		"near": near,
-		"far": far,
+		"aabb": raw.near.get_aabb(),
+		"near": raw.near,
+		"far": raw.far,
 		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
 		"foot": raw.foot,
 		"anchor": raw.anchor,
 	}
 
 
-## Verschmolzene Meshes und Metadaten: aus [BuildingMeshCache] oder aus dem GLB.
+## Fertige Meshes und Metadaten: aus [BuildingMeshCache] oder aus dem GLB.
 static func _raw(key: String) -> BuildingMeshCache:
 	var hit := BuildingMeshCache.read(path(key))
 	if hit != null:
@@ -117,7 +109,14 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
 	var out := BuildingMeshCache.new()
 	out.near = GlbFlattener.flatten(root, SKIP, true)
-	out.far = GlbFlattener.flatten_suffix(root, "_fern", true)
+	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
+	brighten_windows(out.near)
+	out.near = SurfaceMerger.merge(out.near)
+	if far.get_surface_count() == 0:
+		out.far = box_mesh(out.near.get_aabb())
+	else:
+		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
+		out.far = FarMerger.merge(far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = _footprint(root)
 	out.anchor = _anchor(root)
