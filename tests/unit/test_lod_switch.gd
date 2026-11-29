@@ -1,0 +1,45 @@
+extends "res://tests/test_case.gd"
+## Nah/Fern-Umschaltung: Hysterese ohne Hin-und-Her, immer genau eine Hälfte sichtbar.
+
+
+func test_hysteresis_keeps_state_inside_band() -> void:
+	var limit := 200.0
+	var inside := limit + LodSwitch.HYSTERESIS * 0.5
+	assert_eq(LodSwitch.wants_far(inside, limit, false), false, "nah bleibt nah")
+	assert_eq(LodSwitch.wants_far(inside, limit, true), true, "fern bleibt fern")
+	assert_eq(LodSwitch.wants_far(limit + 100.0, limit, false), true, "weit weg: fern")
+	assert_eq(LodSwitch.wants_far(limit - 100.0, limit, true), false, "dicht dran: nah")
+
+
+func test_exactly_one_half_visible_while_driving_back_and_forth() -> void:
+	var lod := LodSwitch.new()
+	var near := Node3D.new()
+	var far := Node3D.new()
+	lod.add(near, Vector3.ZERO, 200.0, false)
+	lod.add(far, Vector3.ZERO, 200.0, true)
+	var switches := 0
+	var before := true
+	for x: float in [100.0, 195.0, 205.0, 195.0, 205.0, 230.0, 205.0, 195.0, 170.0]:
+		lod.update(Vector3(x, 0.0, 0.0))
+		assert_true(near.visible != far.visible, "genau eine bei %.0f m" % x)
+		if near.visible != before:
+			switches += 1
+			before = near.visible
+	assert_eq(switches, 2, "einmal fern, einmal zurück")
+	near.free()
+	far.free()
+	lod.free()
+
+
+func test_new_batch_inside_band_is_visible_at_once() -> void:
+	var lod := LodSwitch.new()
+	var near := Node3D.new()
+	var far := Node3D.new()
+	lod.update(Vector3(205.0, 0.0, 0.0))
+	lod.add(near, Vector3.ZERO, 200.0, false)
+	lod.add(far, Vector3.ZERO, 200.0, true)
+	lod.update(Vector3(205.0, 0.0, 0.0))
+	assert_true(far.visible and not near.visible, "kein Loch im Band")
+	near.free()
+	far.free()
+	lod.free()

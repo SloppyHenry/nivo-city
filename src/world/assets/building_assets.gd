@@ -117,6 +117,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	else:
 		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
 		out.far = FarMerger.merge(far)
+	out.far = FarMatch.apply(key, out.near, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = _footprint(root)
 	out.anchor = _anchor(root)

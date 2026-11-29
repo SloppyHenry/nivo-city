@@ -28,7 +28,7 @@ func setup(buildings: CityBuildings, life: CityLife, tiles: FarTiles, streets: N
 	_streets = streets
 	for gi: Node in buildings.find_children("*", "GeometryInstance3D", true, false):
 		var g := gi as GeometryInstance3D
-		if g.visibility_range_begin > 0.0:
+		if g.get_meta(LodSwitch.META_FAR, false) or g.visibility_range_begin > 0.0:
 			_mid.append(g)
 			_mid_end.append(g.visibility_range_end)
 	for m: MeshInstance3D in tiles.get_children():

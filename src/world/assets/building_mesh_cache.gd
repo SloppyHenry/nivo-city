@@ -3,7 +3,7 @@ extends Resource
 ## Plattencache je Gebäudemodell (`user://cache/meshes/`): verschmolzene Nah- und
 ## Fern-Meshes plus Metadaten. Spart beim Warmstart das Zurücklesen der GLB-Meshes
 ## ([method Mesh.surface_get_arrays]), das im Fenster (Metal) Sekunden kostet.
-## Schlüssel: [constant PlanCache.CACHE_VERSION], Modellpfad und GLB-Größe.
+## Schlüssel: [constant PlanCache.CACHE_VERSION], Modellpfad, GLB-Größe und Fern-Abgleich.
 
 const DIR := "user://cache/meshes"
 
@@ -39,5 +39,6 @@ static func write(glb: String, entry: BuildingMeshCache) -> bool:
 static func _path(glb: String) -> String:
 	var f := FileAccess.open(glb, FileAccess.READ)
 	var size := 0 if f == null else f.get_length()
-	var id := "%d|%s|%d" % [PlanCache.CACHE_VERSION, glb, size]
+	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
+	var id := "%d|%s|%d|%s" % [PlanCache.CACHE_VERSION, glb, size, table]
 	return DIR.path_join("%s_%s.res" % [glb.get_file().get_basename(), id.md5_text()])

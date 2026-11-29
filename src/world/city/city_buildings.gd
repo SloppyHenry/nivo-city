@@ -7,6 +7,7 @@ extends Node3D
 const PLAN := "res://resources/city/street_plan.json"
 const SEED := 5151
 const INNEN := "_innen"
+const ISLAND_FAR := 2.0
 const FERN := "_fern"
 ## Zellkante (m) für gemeinsame MultiMeshes: Sichtweite und Culling wirken je Zelle.
 const CELL := 120.0
@@ -23,9 +24,15 @@ var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 ## Nach [method build]: Zahl der getauschten Bildschirm-/Laufschriftflächen.
 var screen_surfaces: int = 0
+## Nah/Fern-Umschaltung aller Stapel und Inseln (intern, zählt nicht zu [method get_children]).
+var _lod := LodSwitch.new()
 
 ## Das Spiel liest die Gebäude- und Bepflanzungsdaten der Karte mit ein.
 const GAME_USES_EDITOR_DATA: bool = true
+
+
+func _init() -> void:
+	add_child(_lod, false, Node.INTERNAL_MODE_FRONT)
 
 
 func _ready() -> void:
@@ -237,31 +244,31 @@ static func plan_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 
 
 func _add_island(p: GlbPlacement) -> void:
-	var inst := _instance(p.group + "/" + p.model)
+	var inst := _instance(p.group + "/" + p.model, p.transform.origin)
 	inst.transform = p.transform
 	add_child(inst)
 	if not p.addon.is_empty():
-		var top := _instance(
-			p.group + "/" + p.addon, BuildingAssets.fern_ab(p.group + "/" + p.model)
-		)
+		var ab := BuildingAssets.fern_ab(p.group + "/" + p.model)
+		var top := _instance(p.group + "/" + p.addon, p.transform.origin, ab)
 		top.position = p.addon_offset
 		inst.add_child(top)
 
 
-## GLB als Szene: ohne Innenleben, Nah/Fern über Sichtweite, Bildschirme.
+## GLB als Szene: ohne Innenleben, Nah/Fern über [LodSwitch] um [param center], Bildschirme.
 ## [fern_ab] < 0: Wert des GLB; Aufsätze wechseln mit ihrem Gebäude.
-func _instance(key: String, fern_ab := -1.0) -> Node3D:
+func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
-	var ab := BuildingAssets.fern_ab(key) if fern_ab < 0.0 else fern_ab
+	# Inseln sind Wahrzeichen mit Bildschirmen: erst doppelt so weit auf Fern wechseln.
+	var ab := (BuildingAssets.fern_ab(key) if fern_ab < 0.0 else fern_ab) * ISLAND_FAR
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := node as GeometryInstance3D
 		var n := String(gi.name)
-		if n.ends_with(INNEN):
+		if n.ends_with(INNEN) or n.ends_with(FERN):
 			gi.queue_free()
-		elif n.ends_with(FERN):
-			gi.visibility_range_begin = ab
 		else:
-			gi.visibility_range_end = ab
+			_lod.add(gi, center, ab, false)
+	var far := BuildingAssets.far_mesh(key)  # abgeglichen wie bei den Stapeln
+	_lod.add_far_mesh(root, key.get_file() + FERN, far, center, ab)
 	screen_surfaces += BroadwayScreens.apply(root)
 	return root
 
@@ -271,16 +278,14 @@ func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
 	var key := batch.get_slice("@", 0)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
 	var ab := BuildingAssets.fern_ab(key)
+	var mesh := BuildingAssets.far_mesh(key) if far else BuildingAssets.near_mesh(key)
+	var inst := _add_multimesh(label + (FERN if far else ""), mesh, xfs)
 	if far:
-		var inst := _add_multimesh(label + FERN, BuildingAssets.far_mesh(key), xfs, ab, 0.0)
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	else:
-		_add_multimesh(label, BuildingAssets.near_mesh(key), xfs, 0.0, ab)
+	_lod.add(inst, LodSwitch.center_of(xfs), ab, far)
 
 
-func _add_multimesh(
-	label: String, mesh: Mesh, xfs: Array[Transform3D], begin: float, end: float
-) -> MultiMeshInstance3D:
+func _add_multimesh(label: String, mesh: Mesh, xfs: Array[Transform3D]) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -290,7 +295,5 @@ func _add_multimesh(
 	var inst := MultiMeshInstance3D.new()
 	inst.name = label
 	inst.multimesh = mm
-	inst.visibility_range_begin = begin
-	inst.visibility_range_end = end
 	add_child(inst)
 	return inst

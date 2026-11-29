@@ -4,6 +4,10 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform float energy_scale = 4.0;
+// Fern nie heller leuchten als nah (sonst Lichtbälle um Dachlichter beim Wechsel).
+uniform float max_energy = 0.9;
+// Abgleich mit der Nah-Stufe, je Modell (linear).
+uniform vec3 gain = vec3(1.0);
 uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D emission_tex : source_color, filter_nearest_mipmap, repeat_enable;
 
@@ -14,7 +18,7 @@ vec3 to_linear(vec3 c) {
 }
 
 void vertex() {
-	v_energy = COLOR.a * energy_scale;
+	v_energy = min(COLOR.a * energy_scale, max_energy);
 	if (UV2.x > 1.5) {
 		COLOR.rgb = to_linear(COLOR.rgb);
 	}
@@ -30,4 +34,6 @@ void fragment() {
 		EMISSION = COLOR.rgb * v_energy;
 		ROUGHNESS = 0.9;
 	}
+	ALBEDO *= gain;
+	EMISSION *= min(gain, vec3(1.0));
 }
