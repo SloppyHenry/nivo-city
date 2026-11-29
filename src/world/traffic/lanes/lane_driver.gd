@@ -24,6 +24,8 @@ var pieces_done: int = 0
 var goal: int = -1
 ## Zahl der Notsprünge (Prüfung im Dauerlauf).
 var respawns: int = 0
+## true, solange das Auto im Kamerabild ist: dann kein Notsprung.
+var watched := false
 
 
 ## Setzt Netz, Router, Ampeln und Zufall und startet auf Spur [lane] bei [start_s].
@@ -118,7 +120,7 @@ func _count_stuck(delta: float, stop: bool) -> void:
 	if speed < STUCK_SPEED and not stop:
 		stuck += delta
 		ghost = stuck > STUCK_TIME
-		if stuck > RESPAWN_TIME:
+		if stuck > RESPAWN_TIME and not watched:
 			stuck = 0.0
 			respawns += 1
 			_enter(router.random_lane(rng), 0.0)

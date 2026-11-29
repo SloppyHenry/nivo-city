@@ -34,6 +34,23 @@ static func build(
 			_junction(net, i, outs)
 	for plaza: StreetPlanData.Plaza in gates.values().reduce(_unique, []):
 		_plaza(net, plaza, gates)
+	_close_ends(net)
+
+
+## Keine Spur endet im Nichts (das Auto spränge sichtbar weg): ohne Nachfolger Wende auf eine
+## abgehende Spur desselben Verbunds, möglichst auf derselben Kante.
+static func _close_ends(net: LaneNet) -> void:
+	for g: int in net.incoming:
+		var outs: PackedInt32Array = net.outgoing.get(g, PackedInt32Array())
+		for i: int in net.incoming[g]:
+			if not net.pieces[i].next.is_empty() or outs.is_empty():
+				continue
+			var pick := outs[0]
+			for o: int in outs:
+				if net.pieces[o].edge == net.pieces[i].edge:
+					pick = o
+					break
+			link(net, i, pick, _uturn(net, i, pick))
 
 
 static func _unique(acc: Array, p: Variant) -> Array:

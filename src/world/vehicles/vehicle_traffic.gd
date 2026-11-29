@@ -120,13 +120,22 @@ func _camera() -> Camera3D:
 	return null if vp == null else vp.get_camera_3d()
 
 
-## Stuft alle Autos nach der Entfernung zu [origin]; schlafende sind unsichtbar.
+## Stuft alle Autos nach der Entfernung zu [origin]. Autos schlafen nie: Straßen sind weit zu
+## sehen, ein ausgeblendetes Auto verschwände mitten im Bild; ferne rechnen nur grob.
 func _apply_activity(origin: Vector3) -> void:
 	_levels.resize(vehicles.size())
 	for i: int in vehicles.size():
-		var lvl: int = ActivityLevel.level(origin.distance_to(vehicles[i].global_position))
-		_levels[i] = lvl
-		vehicles[i].visible = lvl != ActivityLevel.SLEEP
+		var dist := origin.distance_to(vehicles[i].global_position)
+		_levels[i] = mini(ActivityLevel.level(dist), ActivityLevel.COARSE)
+		vehicles[i].visible = true
+
+
+## Autos im Bild dürfen nicht auf eine andere Spur springen ([member LaneDriver.watched]).
+func _mark_watched(cam: Camera3D) -> void:
+	for vehicle: Vehicle in vehicles:
+		var driver := vehicle.driver as LaneDriver
+		if driver != null:
+			driver.watched = cam.is_position_in_frustum(vehicle.global_position)
 
 
 ## Steuert alle Autos nach ihrer Aktivitätsstufe.
@@ -134,12 +143,12 @@ func _process(delta: float) -> void:
 	var cam: Camera3D = _camera()
 	if cam != null:
 		_apply_activity(cam.global_position)
+		_mark_watched(cam)
 	step(delta)
 
 
-## Fortschritt: zuerst die Frame-Werte aller Autos sammeln, dann jeder
-## vorwärts; schlafende Autos überspringen, grobe nur jeder 4. Frame mit der
-## vierfachen Zeit. Alle übrigen sehen die Positionen vor dem Fortschritt.
+## Fortschritt: zuerst die Frame-Werte aller Autos sammeln, dann jeder vorwärts; grobe nur
+## jeder 4. Frame mit der vierfachen Zeit.
 func step(delta: float) -> void:
 	_levels.resize(vehicles.size())
 	var pos: Array[Vector2] = _frame_positions()

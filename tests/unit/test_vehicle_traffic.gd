@@ -212,8 +212,8 @@ const STILL_TOL: float = 0.0001
 const ROUND: int = 8
 
 
-## Schlafende Autos sind unsichtbar und fahren nicht weiter.
-func test_activity_sleep_stops_and_hides() -> void:
+## Auch weit entfernte Autos bleiben sichtbar und fahren weiter (grob).
+func test_far_cars_stay_visible_and_drive() -> void:
 	var world := _world(SEED)
 	var traffic: VehicleTraffic = world["traffic"]
 	var starts: Array[Vector3] = []
@@ -221,15 +221,16 @@ func test_activity_sleep_stops_and_hides() -> void:
 		starts.append(vehicle.position)
 	traffic._apply_activity(traffic.vehicles[0].global_position + FAR_OFFSET)
 	for i: int in traffic.vehicles.size():
-		assert_false(traffic.vehicles[i].visible, "Schlafend ist unsichtbar")
-		assert_eq(traffic._levels[i], ActivityLevel.SLEEP, "Weit ist schlafend")
+		assert_true(traffic.vehicles[i].visible, "fern bleibt sichtbar")
+		assert_eq(traffic._levels[i], ActivityLevel.COARSE, "fern rechnet grob")
+		var body: MeshInstance3D = traffic.vehicles[i].body
+		assert_true(body.visibility_range_end >= 800.0, "Sichtweite reicht über die Straßen")
 	for _tick: int in ROUND:
 		traffic.step(STEP)
+	var moved := 0
 	for i: int in traffic.vehicles.size():
-		assert_true(
-			traffic.vehicles[i].position.distance_to(starts[i]) <= STILL_TOL,
-			"Schlafendes Auto bleibt stehen"
-		)
+		moved += int(traffic.vehicles[i].position.distance_to(starts[i]) > STILL_TOL)
+	assert_true(moved > 0, "ferne Autos fahren weiter")
 	(world["root"] as Node).free()
 	(world["controller"] as TrafficLightController).free()
 

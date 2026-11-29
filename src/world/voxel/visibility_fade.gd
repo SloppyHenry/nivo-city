@@ -7,10 +7,10 @@ extends RefCounted
 const CITIZEN_END: float = 180.0
 ## Übergangstrecke, in der die Figur von voll auf unsichtbar blendet.
 const CITIZEN_FADE: float = 60.0
-## Bis zu dieser Entfernung ist ein Auto voll sichtbar.
-const CAR_END: float = 320.0
+## Bis zu dieser Entfernung ist ein Auto voll sichtbar (so weit, wie Straßen erkennbar sind).
+const CAR_END: float = 2000.0
 ## Übergangstrecke für die Autos.
-const CAR_FADE: float = 80.0
+const CAR_FADE: float = 100.0
 
 
 ## Setzt Entfernungs-Blendung auf ein Sichtobjekt; der Anfang bleibt bei 0.

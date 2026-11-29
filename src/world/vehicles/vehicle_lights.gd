@@ -124,7 +124,7 @@ static func spot_shine(heading: Vector2) -> Vector3:
 	return spot_transform(Vector3.ZERO, heading).basis * SHINE_AXIS
 
 
-## Die Ebene als MultiMesh-Batch mit Farben und Instanzdaten, geblendet wie Autos.
+## Die Ebene als MultiMesh-Batch mit Farben und Instanzdaten.
 func _build_beams() -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	node.name = "Beams"
@@ -139,7 +139,7 @@ func _build_beams() -> MultiMeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = BEAM_SHADER
 	node.material_override = mat
-	VisibilityFade.apply(node, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
+	# Keine Sichtweite am Sammelknoten: sie gälte ab seiner Mitte, nicht je Auto.
 	return node
 
 
