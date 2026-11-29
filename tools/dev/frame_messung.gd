@@ -21,6 +21,13 @@ var _phase := "start"
 var _phase_t := 0
 var _frames: Array[Vector2] = []
 var _shot_done := false
+var _seen: PackedFloat64Array = []
+## Zeitpunkte (µs) des laufenden Bilds: Physik/Skripte ab, vor und nach dem Zeichnen.
+var _t_proc := 0
+var _t_pre := 0
+var _t_post := 0
+var _script_ms := 0.0
+var _draw_ms := 0.0
 var _steps: PackedStringArray = []
 var _step_ms: PackedInt64Array = []
 var _route: PackedVector3Array = []
@@ -28,8 +35,17 @@ var _leg := 0
 var _along := 0.0
 
 
+func _initialize() -> void:
+	RenderingServer.frame_pre_draw.connect(func() -> void: _t_pre = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: _t_post = Time.get_ticks_usec())
+
+
 func _process(_delta: float) -> bool:
 	var now := Time.get_ticks_usec()
+	# Werte des vorigen Bilds: Skripte vom Frame-Beginn bis zum Zeichnen, dann das Zeichnen.
+	_script_ms = float(_t_pre - _t_proc) / 1000.0
+	_draw_ms = float(_t_post - _t_pre) / 1000.0
+	_t_proc = now
 	var ms := float(now - _last) / 1000.0
 	_last = now
 	match _phase:
@@ -115,6 +131,14 @@ func _begin(phase: String) -> void:
 	_phase = phase
 	_phase_t = Time.get_ticks_msec()
 	_frames.clear()
+	if "frei" in OS.get_cmdline_user_args():
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+	if "nurvsync" in OS.get_cmdline_user_args():
+		Engine.max_fps = 0
+	if "nurkappe" in OS.get_cmdline_user_args():
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	print("FRAME vsync=%d max_fps=%d" % [DisplayServer.window_get_vsync_mode(), Engine.max_fps])
 	var life := current_scene.find_child("CityLife", true, false)
 	print(
 		(
@@ -132,6 +156,61 @@ func _begin(phase: String) -> void:
 
 func _record(ms: float) -> void:
 	_frames.append(Vector2(Time.get_ticks_msec() - _phase_t, ms))
+	var now := _monitors()
+	if ms > 19.0:
+		var at := Time.get_ticks_msec() - _phase_t
+		var parts := "skript=%.1f zeichnen=%.1f" % [_script_ms, _draw_ms]
+		print("FRAME   spitze %s %.1f ms bei %d | %s %s" % [_phase, ms, at, parts, _describe(now)])
+	_seen = now
+
+
+## Zähler, die eine Spitze erklären: Skripte, Physik, Rendern, neue Pipelines, Objekte.
+func _monitors() -> PackedFloat64Array:
+	var out: PackedFloat64Array = []
+	for m: int in [
+		Performance.TIME_PROCESS,
+		Performance.TIME_PHYSICS_PROCESS,
+		Performance.PIPELINE_COMPILATIONS_MESH,
+		Performance.PIPELINE_COMPILATIONS_SURFACE,
+		Performance.PIPELINE_COMPILATIONS_DRAW,
+		Performance.PIPELINE_COMPILATIONS_SPECIALIZATION,
+		Performance.OBJECT_COUNT,
+		Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME,
+		Performance.RENDER_VIDEO_MEM_USED,
+	]:
+		out.append(Performance.get_monitor(m))
+	var view := root.find_child("SubViewport", true, false) as SubViewport
+	var cpu := 0.0
+	var gpu := 0.0
+	if view != null:
+		var rid := view.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+		cpu = RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		gpu = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	out.append(cpu + RenderingServer.get_frame_setup_time_cpu())
+	out.append(gpu)
+	return out
+
+
+func _describe(now: PackedFloat64Array) -> String:
+	if _seen.size() != now.size():
+		return ""
+	return (
+		"proc=%.1f phys=%.1f cpu=%.1f gpu=%.1f pipe=%d/%d/%d/%d obj=%+d dc=%d vram=%+d"
+		% [
+			now[0] * 1000.0,
+			now[1] * 1000.0,
+			now[9],
+			now[10],
+			int(now[2] - _seen[2]),
+			int(now[3] - _seen[3]),
+			int(now[4] - _seen[4]),
+			int(now[5] - _seen[5]),
+			int(now[6] - _seen[6]),
+			int(now[7]),
+			int(now[8] - _seen[8])
+		]
+	)
 
 
 ## Route: die längste Straße des Plans.
@@ -196,8 +275,6 @@ func _report(phase: String) -> void:
 			]
 		)
 	)
-	for f: Vector2 in _frames:
-		if f.y > 20.0:
-			print("FRAME   lang: %.1f ms bei %.1f s" % [f.y, f.x / 1000.0])
+	print("FRAME %s Fenster im Vordergrund: %s" % [phase, DisplayServer.window_is_focused()])
 	var file := FileAccess.open(".gyro_tmp/frames_%s.csv" % phase, FileAccess.WRITE)
 	file.store_string(csv)
