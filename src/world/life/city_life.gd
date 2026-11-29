@@ -154,7 +154,8 @@ func _process(_delta: float) -> void:
 		_build_pending_lights()
 	if _spread_left <= 0 or vehicles == null or not vehicles.is_processing():
 		return
-	_spawn_cars()
+	if not WorldLoadScreen.is_active():  # sonst nach dem Gelände durch den Lader (nicht doppelt)
+		_spawn_cars()
 
 
 ## KI-Autos auf dem Spurnetz (S3.3); Zahl nach Verkehrsdichte.

@@ -15,11 +15,19 @@ const FIGURE_FLOOR: float = 0.24
 
 ## Gemeinsames Material mit Vertexfarben und Eigenglanz.
 static var _lit_material: StandardMaterial3D = null
+## Fertige Meshes je Voxel-Inhalt: gleiche Beine, Arme usw. werden nur einmal gebaut.
+static var _meshes: Dictionary = {}
 
 
 ## Wie [method VoxelMeshBuilder.build], aber mit aufgehelltem Mattmaterial.
 static func build(model: VoxelModel) -> ArrayMesh:
+	var key := var_to_bytes(
+		[model.size, model.voxel_size, model.data, model.palette, model.energies]
+	)
+	if _meshes.has(key):
+		return _meshes[key]
 	var mesh: ArrayMesh = VoxelMeshBuilder.build(model)
+	_meshes[key] = mesh
 	_brighten(mesh)
 	for i: int in mesh.get_surface_count():
 		if mesh.surface_get_material(i) is StandardMaterial3D:
