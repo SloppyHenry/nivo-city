@@ -825,7 +825,7 @@
     "industrie/kuehlturm.glb": {
       "file": "kuehlturm.glb",
       "group": "industrie",
-      "sha256": "b515fc02b153fb4f0b032d2dd630384a2d875a3327cbc6e42a5582f71785dbeb",
+      "sha256": "9ec0c09681bbce9c93d91f45343eb37dbb872641488fac83b835272f4e52749f",
       "source_package": "neonpixel-industrie"
     },
     "industrie/ladekai.glb": {
