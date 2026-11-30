@@ -28,6 +28,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_build_life()
 	_setup_driving()
+	GameSetup.attach(self)
 	_setup_live_reload()
 	var ambience := LoopPlayer.new()
 	ambience.name = "Ambience"
