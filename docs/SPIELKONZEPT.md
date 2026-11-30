@@ -102,7 +102,7 @@ Aufträge kommen von **Kontakten**: zwielichtige Gestalten in Hinterhöfen, am H
 | Groß | **Banküberfall**, Kunstraub im Museum | Mehrstufiger Plan mit Crew (NPCs oder Spieler): Rollen Fahrer, Hacker, Tresor, Wache | Hitze 5 |
 | Laufend | Geldwäsche | Schwarzgeld über eigenes Geschäft „sauber“ machen | Steuerprüfung |
 
-Festlegung (Vorschlag): **kein Töten.** Konflikte enden mit K.o., Flucht oder Festnahme. Das passt zum Ton, hält das Spiel zugänglich und erspart uns Waffen-Wettrüsten. Wer bedroht, nutzt Attrappen, Brechstange oder Bluff.
+Festlegung (2026-11-30): **Töten ist aus.** Konflikte enden mit K.o., Flucht oder Festnahme. Wer K.o. geht, verliert einen Teil seines Bargelds. Dieses Geld fließt in einen **Gemeinschaftstopf** der Stadt, aus dem später etwas anderes bezahlt wird (Verwendung offen). Wer bedroht, nutzt Attrappen, Brechstange oder Bluff.
 
 Schwarzgeld ist eine eigene Währung, die man erst waschen muss, bevor man damit offen Großes kauft.
 
@@ -140,7 +140,9 @@ Auch ehrliche Spieler spüren das System: Strafzettel fürs Falschparken, Blitze
 | Dienste | Bank (Konto, Kredit, Schließfach), Pfandhaus, Arzt, Krankenhaus, Bürgeramt, Arbeitsamt |
 | Ereignisse | Stadtfest, Straßenrennen, Stromausfall, Streik der Müllabfuhr (Straßen verdrecken sichtbar), Razzien |
 
-**Spielzeit:** Eine Uhr für Schichten, Öffnungszeiten, Miete und Haftdauer (1 Spieltag ≈ 24 min, einstellbar). Die Welt bleibt laut Kunststil immer Nacht. Offene Frage: Dämmerung und Tag als Erweiterung?
+**Spielzeit:** Eine Uhr für Schichten, Öffnungszeiten, Miete und Haftdauer (1 Spieltag ≈ 24 min, einstellbar). Die Welt bleibt **immer Nacht** (entschieden 2026-11-30), die Uhr ändert nur Abläufe, nicht das Licht.
+
+**Währung:** Wie viel Geld „viel“ ist, legen die Preise fest. Anker (Vorschlag): Brötchen 1 CR, Pommes 4 CR, Imbiss-Menü 8 CR, eine Nacht Notunterkunft 10 CR, WG-Zimmer 120 CR je Woche, Schicht Pommesbude 40–60 CR, gebrauchtes Fahrrad 80 CR, Moped 600 CR, Gebrauchtwagen 3 000 CR, Penthouse 250 000 CR. **Start mit 200 CR** (entschieden), das reicht für einige Tage, nicht für ein Zimmer.
 
 ## 8. Besitz
 
@@ -182,9 +184,11 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 
 ## 10. Multiplayer
 
-- **Geteilte Stadt auf einem Server.** Sobald Spieler einander bestehlen, verhaften oder anstellen, muss der **Server** über Geld, Besitz und Akte entscheiden. Das ändert die Festlegung „Credits lokal“ aus `AUFTRAG_SPIELER.md` und muss vor dem ersten Geld-Code feststehen. Alles läuft schon im Einzelspieler über eine Stelle, die später der Server ist.
+- **Der Server entscheidet über Geld, Besitz, Akte, Hitze und Baustellen** (entschieden 2026-11-30). Das ersetzt die Festlegung „Credits lokal“ aus `AUFTRAG_SPIELER.md`.
+- **Aufbau wie Valheim, aber mit klarer Autorität:** Das Spiel besteht aus einem Server-Teil (Regeln und Spielstand) und einem Client-Teil (Bild, Steuerung, Ton). Im Einzelspieler laufen beide **im selben Godot-Prozess**, der Spieler ist Peer 1, alle Anfragen gehen über denselben Weg wie später übers Netz. Mit Freunden öffnet dasselbe Spiel zusätzlich einen Netzzugang (Listen-Server). Für die dauerhafte Stadt läuft das Spiel ohne Grafik als dedizierter Server (Roadmap 22).
+- **Anders als Valheim:** Spielstand, Geld und Besitz liegen nie beim Client, auch nicht die eigene Figur samt Inventar. Clients schicken Wünsche („kaufen“, „Schloss knacken“), der Server prüft und entscheidet. Nur die eigene Bewegung rechnet der Client selbst, der Server prüft sie auf Plausibilität. Im Einzelspieler ist der Spielstand eine lokale Datei, die nur der Server-Teil schreibt.
 - **Rollen zwischen Spielern:** Polizei gegen Ganoven, Crews für Überfälle, Anwälte vor Gericht, Chefs stellen Spieler ein, Baufirmen bauen für andere, Händler handeln.
-- **Schutz:** Wohnung und Besitz sind offline sicher, Neulinge haben eine Schonzeit, Spieler-Raub nur in markierten Gegenden oder per Einstellung.
+- **Verbrechen zwischen Spielern sind überall möglich** (entschieden). Nur Wohnung und Besitz sind sicher, solange man offline ist.
 - **Später:** Stadtrat und Bürgermeisterwahl, Steuern, gemeinsame Großprojekte (Stadion, Hochbahnlinie).
 
 ## 11. Systeme, die das Spiel braucht
@@ -195,8 +199,8 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 
 | Etappe | Inhalt | Spielbar danach |
 |---|---|---|
-| G1 | Gerüst: Profil, Spielstand, Ablauf Titel → Profil → Welt, `GameClock`, `Wallet` | – |
-| G2 | Figur aus Teilen + Charakter-Editor | eigene Figur |
+| G1 | Gerüst: Server- und Client-Teil im selben Prozess, Profil, Spielstand beim Server, Ablauf Titel → Profil → Welt, `GameClock`, `Wallet` | – |
+| G2 | Avatar-Editor aus der Sandbox ins Spiel übernehmen (Abschnitt 14), eigene Figur in der Stadt | eigene Figur |
 | G3 | Notunterkunft und erste Wohnung, Bedürfnisse, Handy mit „Ich“-App | Leben |
 | G4 | Erste Schleife: Straßenmusik, Pommesbude, Straßenkehren; Imbiss essen; Kleidungsladen | **erstes echtes Spiel** |
 | G5 | Fahrzeuge kaufen, Führerschein, Kurier und Taxi | Mobilität |
@@ -208,10 +212,21 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 | G11 | Großcoups mit Crew | Höhepunkte |
 | G12 | Multiplayer (Roadmap 22, Server mit Autorität) | gemeinsam |
 
-## 13. Offene Entscheidungen
+## 13. Entscheidungen (2026-11-30)
 
-1. Kein Töten (Vorschlag ja)?
-2. Start mit fast nichts (Vorschlag 50 CR, Notunterkunft) statt 5000 CR aus `AUFTRAG_SPIELER.md`?
-3. Immer Nacht bleiben, oder Tageszeiten als Erweiterung?
-4. Multiplayer: Server entscheidet über Geld von Anfang an (Vorschlag ja)?
-5. Spieler-gegen-Spieler-Verbrechen: überall, nur in Zonen, oder per Einstellung?
+1. Töten ist aus. K.o. kostet einen Teil des Bargelds, das in den Gemeinschaftstopf geht.
+2. Start mit 200 CR, Preise nach dem Währungsanker in Abschnitt 7.
+3. Immer Nacht.
+4. Der Server entscheidet über Geld, im Einzelspieler im selben Prozess (Abschnitt 10).
+5. Verbrechen zwischen Spielern überall.
+
+Offen: Wofür wird der Gemeinschaftstopf ausgegeben?
+
+## 14. Charakter-Editor: was schon da ist
+
+Es gibt bereits einen Avatar-Editor als Unterprojekt `sandbox/avatar_editor` auf dem Branch `claude/avatar-editor-3ec838` (Worktree `.claude/worktrees/avatar-editor-3ec838`, **nicht in `main`**). Rechts die Figur, links die Kategorien. Stand:
+- Teile aus den Blender-Testbögen `neonpixel-menschen`: 10 Monitor-Köpfe, 25 Frisuren und Kopfbedeckungen, 23 Kleidungsstücke (Oberteil, Hose, Jacke, Schuhe), 14 Zubehör und Hilfsmittel, Kopfteile je Gehäuse (`kt_*.glb`). Beschreibung: `sandbox/avatar_editor/BLENDER_ASSETS.md`.
+- Ein gemeinsames Skelett mit 19 Bones, starres Skinning, 30 Animationsclips aus `figur_00.glb`; Teile werden auf das Grundskelett umgebunden (`part_extractor.gd`).
+- Farben über Lichtrollen und `NeonPalette`, Monitorgesicht mit Ausdrücken, Blick-Modifier, Seed-Generator für NPCs, NPC-Galerie, Kamera-Regionen, Tests headless.
+
+Für G2 heißt das: Der Editor wird nicht neu gebaut, sondern **übernommen**. Code nach `src/avatar/` und `src/ui/avatar_editor/` umziehen, eigene `NeonPalette`-Kopie durch die des Spiels ersetzen, `AvatarConfig` als Abschnitt `avatar` in den Spielstand (beim Server), Teile über `sync_assets` statt Kopie, Bürger der Stadt aus demselben Generator, damit Spieler und NPCs gleich aussehen. Danach wächst der Katalog um die Berufskleidung (B63–B66).
