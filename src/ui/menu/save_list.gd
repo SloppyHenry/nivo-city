@@ -48,12 +48,13 @@ func _add(e: Dictionary) -> void:
 static func _describe(d: Dictionary) -> String:
 	var karte: Dictionary = d["karte"]
 	var when := str(d["datum"]).replace("T", " ").left(16)
+	var seconds := float(d["uhr"]["sekunden"])
 	return (
 		"%s · %s · %s · %s"
 		% [
 			str(karte["name"]),
-			SaveGame.clock_text(float(d["tageszeit"])),
-			SaveGame.duration_text(float(d["spielzeit"])),
+			SaveGame.clock_text(SaveGame.clock_hours(seconds)),
+			SaveGame.duration_text(seconds),
 			when,
 		]
 	)

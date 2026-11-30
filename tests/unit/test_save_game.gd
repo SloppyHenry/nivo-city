@@ -33,8 +33,9 @@ func _sample() -> Dictionary:
 	return {
 		"karte": SaveGame.map_ref("", "Neontal"),
 		"spieler": {"modus": 2, "x": 12.5, "z": -40.25, "yaw": 1.5},
-		"tageszeit": 22.5,
-		"spielzeit": 125.0,
+		"profil": {"name": "Ada Neu", "avatar": {"seed": 7, "teile": ["a", "b"]}},
+		"geld": {"bar": 340, "konto": 25},
+		"uhr": {"sekunden": 90.0},
 		"datum": "2026-11-25T10:00:00",
 	}
 
@@ -47,8 +48,14 @@ func test_roundtrip() -> void:
 	assert_almost_eq(float(back["spieler"]["x"]), 12.5)
 	assert_almost_eq(float(back["spieler"]["z"]), -40.25)
 	assert_eq(int(back["spieler"]["modus"]), 2)
-	assert_almost_eq(float(back["tageszeit"]), 22.5)
-	assert_almost_eq(float(back["spielzeit"]), 125.0)
+	assert_eq(int(back["version"]), 2)
+	assert_eq(str(back["profil"]["name"]), "Ada Neu")
+	assert_eq(int(back["profil"]["avatar"]["seed"]), 7)
+	assert_eq(back["profil"]["avatar"]["teile"], ["a", "b"])
+	assert_eq(int(back["geld"]["bar"]), 340)
+	assert_eq(int(back["geld"]["konto"]), 25)
+	assert_almost_eq(float(back["uhr"]["sekunden"]), 90.0)
+	assert_false(back.has("spielzeit") or back.has("tageszeit"))
 	assert_eq(str(back["karte"]["art"]), "neontal")
 	assert_eq(str(back["datum"]), "2026-11-25T10:00:00")
 	assert_true(FileAccess.file_exists(TMP + "/platz1/" + SaveGame.PREVIEW))
@@ -86,6 +93,70 @@ func test_broken_files_never_crash() -> void:
 	var entry := SaveGame.list()[3]
 	assert_false(entry["leer"])
 	assert_false(entry["ok"])
+
+
+func test_version_1_is_converted() -> void:
+	var old := {
+		"version": 1,
+		"karte": SaveGame.map_ref("", "Neontal"),
+		"spieler": {"modus": 1, "x": 3.0, "z": 4.0, "yaw": 0.5},
+		"tageszeit": 23.0,
+		"spielzeit": 120.0,
+		"datum": "2026-11-01T08:00:00",
+	}
+	DirAccess.make_dir_recursive_absolute(TMP + "/platz4")
+	var f := FileAccess.open(TMP + "/platz4/" + SaveGame.FILE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old))
+	f.close()
+	var back := SaveGame.read("platz4")
+	assert_eq(int(back["version"]), 2)
+	assert_eq(str(back["profil"]["name"]), "Gast")
+	assert_eq(int(back["profil"]["avatar"]["seed"]), ServerSections.DEFAULT_AVATAR_SEED)
+	assert_eq(int(back["geld"]["bar"]), 200)
+	assert_eq(int(back["geld"]["konto"]), 0)
+	assert_almost_eq(float(back["uhr"]["sekunden"]), 120.0)
+	assert_almost_eq(float(back["spieler"]["x"]), 3.0)
+	assert_true(SaveGame.write("platz4", back))
+	assert_eq(SaveGame.read("platz4"), back, "nochmals gespeichert gleich")
+
+
+func test_broken_server_sections_give_defaults() -> void:
+	var variants: Array[Dictionary] = [
+		{},
+		{"profil": 5, "geld": "x", "uhr": []},
+		{"profil": {"name": ""}, "geld": {"bar": null}, "uhr": {"sekunden": "spät"}},
+	]
+	for broken: Dictionary in variants:
+		var data := _sample()
+		for key: String in ["profil", "geld", "uhr"]:
+			data.erase(key)
+		data.merge(broken)
+		assert_true(SaveGame.write("platz5", data))
+		var back := SaveGame.read("platz5")
+		assert_false(back.is_empty(), str(broken))
+		assert_eq(str(back["profil"]["name"]), "Gast", str(broken))
+		assert_eq(int(back["geld"]["bar"]), 200, str(broken))
+		assert_almost_eq(float(back["uhr"]["sekunden"]), 0.0)
+
+
+func test_unknown_versions_are_refused() -> void:
+	for version: Variant in [0, 3, "2", null]:
+		var data := _sample()
+		data["version"] = version
+		assert_true(SaveGame.sanitize(data).is_empty(), str(version))
+
+
+func test_host_snapshot_roundtrip() -> void:
+	var host := GameHost.new()
+	host.restore({"geld": {"bar": 512, "konto": 4}, "uhr": {"sekunden": 321.0}})
+	var data := _sample()
+	data.merge(host.snapshot(), true)
+	assert_true(SaveGame.write(SaveGame.QUICK, data))
+	var other := GameHost.new()
+	other.restore(SaveGame.read(SaveGame.QUICK))
+	assert_eq(other.snapshot(), host.snapshot())
+	host.free()
+	other.free()
 
 
 func test_changed_and_missing_map() -> void:

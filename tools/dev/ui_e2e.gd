@@ -210,12 +210,22 @@ func _menue() -> void:
 		_check(
 			"geladen: Position", _car_pos().distance_to(saved) < 4.0, "%s %s" % [_car_pos(), saved]
 		)
-		var t0: float = _bm().get("game").get("play_seconds")
-		_check("geladen: Spielzeit übernommen", t0 >= float(data["spielzeit"]) - 0.5)
-		var before: float = SaveGame.read("auto").get("spielzeit", -1.0)
+		var t0 := float(_server()["uhr"]["sekunden"])
+		_check("geladen: Spielzeit übernommen", t0 >= float(data["uhr"]["sekunden"]) - 0.5)
+		var before := _saved_seconds("auto")
 		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-		var after: float = SaveGame.read("auto").get("spielzeit", -1.0)
+		var after := _saved_seconds("auto")
 		_check("Autosave beim Beenden", after >= before and after > 0.0, "%s %s" % [before, after])
+
+
+## Server-Teil des laufenden Spiels (wie beim Speichern).
+func _server() -> Dictionary:
+	return current_scene.get_node("GameHost").call("snapshot")
+
+
+func _saved_seconds(slot: String) -> float:
+	var data := SaveGame.read(slot)
+	return -1.0 if data.is_empty() else float(data["uhr"]["sekunden"])
 
 
 func _neu() -> void:

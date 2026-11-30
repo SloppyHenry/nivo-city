@@ -41,7 +41,7 @@ static func profile(raw: Variant) -> Dictionary:
 	var avatar: Variant = d.get("avatar")
 	if avatar is Dictionary and not (avatar as Dictionary).is_empty():
 		if JSON.stringify(avatar).length() <= MAX_AVATAR_LENGTH:
-			out["avatar"] = (avatar as Dictionary).duplicate(true)
+			out["avatar"] = _canonical(avatar)
 	return out
 
 
@@ -58,6 +58,20 @@ static func clock(raw: Variant) -> Dictionary:
 	var value: Variant = d.get("sekunden")
 	var seconds := float(value) if _is_number(value) else 0.0
 	return {"sekunden": clampf(seconds, 0.0, GameClock.MAX_SECONDS)}
+
+
+## Tiefe Kopie, in der ganze Zahlen wieder `int` sind (JSON liest alle als `float`).
+static func _canonical(value: Variant) -> Variant:
+	if value is float and is_finite(value) and floorf(value) == value:
+		return int(value)
+	if value is Array:
+		return (value as Array).map(_canonical)
+	if value is Dictionary:
+		var out := {}
+		for key: Variant in value:
+			out[key] = _canonical(value[key])
+		return out
+	return value
 
 
 static func _amount(value: Variant, fallback: int) -> int:

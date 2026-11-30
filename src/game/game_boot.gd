@@ -10,6 +10,7 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	game.name = "GameSession"
 	world.add_child(game)
 	game.setup(build, parts[0], parts[1], parts[2], parts[3])
+	game.host = world.get_node("GameHost") as GameHost
 	if GameContext.open_new_map:
 		GameContext.open_new_map = false
 		build.maps.open()
