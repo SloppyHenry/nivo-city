@@ -2,7 +2,7 @@ extends SceneTree
 ## Nah- gegen Fern-Mesh je Gebäudemodell in derselben Kamera: Deckung der Umrisse (IoU),
 ## mittlere Helligkeit und Anteil leuchtender Pixel. Braucht ein Fenster.
 ##   godot --path . --audio-driver Dummy --script tools/dev/lod_vergleich.gd -- [bild] [modell…]
-## Ausgabe "LOD modell|iou|hell nah|hell fern|licht nah|licht fern"; "bild" speichert
+## Ausgabe "LOD modell|iou|hell nah|hell fern|licht nah|licht fern|Farbabstand"; "bild" speichert
 ## `.gyro_tmp/shots/lod_modell_<name>.png` (links nah, rechts fern).
 
 const SIZE := 256
@@ -29,6 +29,7 @@ var _table := {}
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	_shots = "bild" in args
+	_wait = 20
 	for a: String in args:
 		if a.contains("/"):
 			_keys.append(a)
@@ -97,6 +98,8 @@ func _show(key: String) -> void:
 
 
 func _process(_delta: float) -> bool:
+	if _at < 0:
+		DisplayServer.window_move_to_foreground()
 	if _wait > 0:
 		_wait -= 1
 		return false
@@ -116,11 +119,13 @@ func _process(_delta: float) -> bool:
 			file.store_string(JSON.stringify(_table, "\t"))
 		return true
 	_show(_keys[_at])
-	_wait = 3
+	_wait = 8
 	return false
 
 
 func _compare(key: String) -> void:
+	# Auch bei verdecktem Fenster zeichnen, sonst werden alte Bilder verglichen.
+	RenderingServer.force_draw()
 	var a := _views[0].get_texture().get_image()
 	var b := _views[1].get_texture().get_image()
 	var both := 0
@@ -142,7 +147,10 @@ func _compare(key: String) -> void:
 	var iou := float(both) / maxi(any, 1)
 	var n: Vector3 = stats[0] / maxf((stats[0] as Vector3).x, 1.0)
 	var f: Vector3 = stats[1] / maxf((stats[1] as Vector3).x, 1.0)
-	print("LOD %s|%.3f|%.3f|%.3f|%.3f|%.3f" % [key, iou, n.y, f.y, n.z, f.z])
+	var gap: float = (colors[0] / maxf((stats[0] as Vector3).x, 1.0)).distance_to(
+		colors[1] / maxf((stats[1] as Vector3).x, 1.0)
+	)
+	print("LOD %s|%.3f|%.3f|%.3f|%.3f|%.3f|%.3f" % [key, iou, n.y, f.y, n.z, f.z, gap])
 	_bad.append([iou, key])
 	if _write:
 		var mean: Array[Vector3] = []

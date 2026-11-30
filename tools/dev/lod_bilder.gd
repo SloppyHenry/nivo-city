@@ -46,6 +46,8 @@ func _process(_delta: float) -> bool:
 	if _wait > 0:
 		return false
 	var job := _jobs[_at]
+	# Auch bei verdecktem Fenster zeichnen (Bild und Zähler wären sonst alt).
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(SHOT_DIR + _name(job) + ".png")
 	var info := RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME
 	print("LODBILD %s draw_calls=%d" % [_name(job), RenderingServer.get_rendering_info(info)])

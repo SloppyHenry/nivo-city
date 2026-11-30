@@ -1,0 +1,94 @@
+extends SceneTree
+## Erzeugt die Fern-Stufen aller Stadtgebäude neu aus den Nahmodellen; die GLBs bleiben
+## unverändert. Ergebnis: `assets/models_fern/<gruppe>_<name>.res`.
+##   godot --headless --path . --script tools/fern/fern_bauen.gd -- [modell…]
+## Modelle, deren alter Umriss nicht passt ([constant SHELL]) oder die kein `_fern` haben,
+## bekommen eine neue Hülle; die übrigen behalten ihre Geometrie und bekommen neue Texturen.
+## Modelle mit `"nah"` im Fern-Abgleich bleiben beim Nah-Mesh.
+
+const Source := preload("res://tools/fern/fern_quelle.gd")
+const Shell := preload("res://tools/fern/fern_huelle.gd")
+const Atlas := preload("res://tools/fern/fern_bild.gd")
+
+const SHELL: PackedStringArray = [
+	"industrie/kuehlturm",
+	"park/pavillon",
+	"werkviertel/gasometer",
+	"industrie/schrottplatz",
+	"industrie/chemiewerk",
+	"werkviertel/umspannwerk",
+	"werkviertel/schornstein",
+	"broadway/insel_spitze_b",
+	"broadway/insel_spitze_b_l",
+	"broadway/insel_spitze_c",
+	"broadway/insel_spitze_c_l",
+	"broadway/insel_spitze_d_l",
+	"broadway/insel_flach_s",
+	"broadway/insel_flach_s_l",
+]
+const SKIP_DIRS: PackedStringArray = [
+	"baeume", "buesche", "gras", "blumen", "strasse", "dachbausatz"
+]
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(FarMatch.GENERATED)
+	var keys: PackedStringArray = []
+	for a: String in OS.get_cmdline_user_args():
+		keys.append(a)
+	if keys.is_empty():
+		keys = _all_keys()
+	var done := 0
+	for key: String in keys:
+		if FarMatch.entry(key).get("nah", false) and not SHELL.has(key):
+			continue
+		_build(key)
+		done += 1
+	print("FERN %d Modelle erzeugt" % done)
+	quit()
+
+
+static func _all_keys() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for dir: String in DirAccess.get_directories_at(BuildingAssets.MODELS_DIR):
+		if SKIP_DIRS.has(dir):
+			continue
+		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + dir):
+			if f.ends_with(".glb"):
+				out.append(dir + "/" + f.trim_suffix(".glb"))
+	return out
+
+
+func _build(key: String) -> void:
+	var near := BuildingAssets.near_mesh(key)
+	var source := Source.new(near)
+	var atlas := Atlas.new(source)
+	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+	var old := GlbFlattener.flatten_suffix(root, "_fern", true)
+	root.free()
+	var shell := SHELL.has(key) or old.get_surface_count() == 0
+	if shell:
+		for q: Array in Shell.build(source.faces, near.get_aabb()):
+			atlas.add_quad(q[0], q[1], q[2], q[3])
+	else:
+		_old_geometry(atlas, old)
+	var mesh := atlas.build()
+	var error := ResourceSaver.save(mesh, FarMatch.generated(key), ResourceSaver.FLAG_COMPRESS)
+	var count := mesh.surface_get_array_len(0) / 3
+	print("FERN %s %s dreiecke=%d fehler=%d" % [key, "huelle" if shell else "textur", count, error])
+
+
+func _old_geometry(atlas: Atlas, old: ArrayMesh) -> void:
+	var faces := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i: int in old.get_surface_count():
+		var a := old.surface_get_arrays(i)
+		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx: Variant = a[Mesh.ARRAY_INDEX]
+		var order := PackedInt32Array(range(verts.size()))
+		if idx != null and not (idx as PackedInt32Array).is_empty():
+			order = idx
+		for j: int in order:
+			faces.append(verts[j])
+			normals.append((a[Mesh.ARRAY_NORMAL] as PackedVector3Array)[j])
+	atlas.add_triangles(faces, normals)

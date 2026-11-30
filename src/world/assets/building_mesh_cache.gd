@@ -40,5 +40,7 @@ static func _path(glb: String) -> String:
 	var f := FileAccess.open(glb, FileAccess.READ)
 	var size := 0 if f == null else f.get_length()
 	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
-	var id := "%d|%s|%d|%s" % [PlanCache.CACHE_VERSION, glb, size, table]
+	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
+	var far := FileAccess.get_md5(FarMatch.generated(key))
+	var id := "%d|%s|%d|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far]
 	return DIR.path_join("%s_%s.res" % [glb.get_file().get_basename(), id.md5_text()])

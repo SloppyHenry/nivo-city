@@ -6,6 +6,8 @@ extends RefCounted
 ## (erzeugt von `tools/dev/lod_vergleich.gd -- schreib`).
 
 const TABLE := "res://assets/models/fern_abgleich.json"
+## Neu aus den Nahmodellen erzeugte Fern-Stufen (`tools/fern/fern_bauen.gd`).
+const GENERATED := "res://assets/models_fern/"
 ## Nah-Mesh als Fern-Stufe nur mit höchstens so vielen Flächen (Draw Calls bleiben).
 const NEAR_SURFACES := 1
 ## Höchste Leuchtstärke der Fern-Stufe (wie im Fern-Shader).
@@ -25,8 +27,15 @@ static func entry(key: String) -> Dictionary:
 	return _table.get(key, {})
 
 
-## Fern-Mesh zu [key]: [param near], wenn so festgelegt, sonst [param far] mit Faktoren.
+## Pfad der erzeugten Fern-Stufe zu [key].
+static func generated(key: String) -> String:
+	return GENERATED + key.replace("/", "_") + ".res"
+
+
+## Fern-Mesh zu [key]: erzeugte Stufe, sonst Nah-Mesh oder [param far] mit Faktoren.
 static func apply(key: String, near: ArrayMesh, far: Mesh) -> Mesh:
+	if ResourceLoader.exists(generated(key)):
+		return load(generated(key)) as Mesh
 	var e := entry(key)
 	if e.get("nah", false) and near.get_surface_count() <= NEAR_SURFACES:
 		return near
