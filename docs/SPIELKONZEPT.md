@@ -224,6 +224,7 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 7. Web-Oberfläche zur Serververwaltung aus einem eigenen Verwaltungsdienst neben dem Spielserver (`docs/SERVER_VERWALTUNG.md`): Rust und MariaDB, zuerst im Heimnetz, mehrere Rollen.
 8. Menüeintrag „Multiplayer“ mit direktem Verbinden und Serversuche (`docs/SERVERLISTE.md`).
 9. Name, Spielerzahl und weitere Regeln stellt man am Server ein (`docs/SERVERREGELN.md`).
+10. Verbindungen sind verschlüsselt; Web-Anmeldung mit Passwort, Zwei-Faktor freiwillig mit regelmäßiger Erinnerung.
 
 Offen: Wofür wird der Gemeinschaftstopf ausgegeben?
 
