@@ -10,13 +10,23 @@ var body: MeshInstance3D
 ## Die Karosseriefarbe dieses Autos.
 var color: Color
 
+## Gezeichnete Fahrbahn; ohne sie steht das Auto auf der Spurhöhe.
+var road: RoadHeight = null
+## Lage beim letzten Aufstellen (xz, Blick) und Stand der Fahrbahn.
+var _posed := Vector3.INF
+var _road_stamp := -1
+
+## Erst nach so viel Weg (m bzw. rad) wird neu aufgestellt.
+const REPOSE := 0.12
+
 ## Ein Mesh je Karosseriefarbe: der Voxel-Aufbau kostet rund 25 ms.
 static var _meshes: Dictionary = {}
 
 
 ## Speichert Fahrer und Farbe, baut den Körper als Kind und setzt die Pose.
-func setup(p_driver: VehicleDriver, p_color: Color) -> void:
+func setup(p_driver: VehicleDriver, p_color: Color, p_road: RoadHeight = null) -> void:
 	driver = p_driver
+	road = p_road
 	color = p_color
 	body = MeshInstance3D.new()
 	body.mesh = _mesh_for(p_color)
@@ -37,9 +47,23 @@ func advance(delta: float, lead_gap: float) -> void:
 	apply_pose()
 
 
-## Überträgt Fahrerposition und Blick auf die Node.
+## Überträgt Fahrerposition und Blick auf die Node und stellt das Auto auf die Fahrbahn.
 func apply_pose() -> void:
 	var p: Vector2 = driver.position()
-	position = Vector3(p.x, driver.height(), p.y)
 	var h: Vector2 = driver.heading()
-	rotation.y = atan2(h.x, h.y)
+	var yaw := atan2(h.x, h.y)
+	position.x = p.x
+	position.z = p.y
+	rotation.y = yaw
+	if road == null:
+		position.y = driver.height()
+		return
+	var now := Vector3(p.x, p.y, yaw)
+	if _posed.distance_to(now) < REPOSE and road.stamp() == _road_stamp:
+		return
+	_posed = now
+	_road_stamp = road.stamp()
+	var lane := driver.height()
+	var pose := CarPose.solve(road, p, yaw, lane, lane + StreetMesher.Y_OFFSET)
+	position.y = pose.x
+	rotation = Vector3(pose.y, yaw, pose.z)

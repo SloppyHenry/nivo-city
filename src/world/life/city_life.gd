@@ -27,6 +27,8 @@ var _spread_rng: RandomNumberGenerator = null
 var _lights_pending: TrafficLights = null
 ## Frames, die die verschobene Arbeit noch wartet; 0 nach dem ersten Bild.
 var _hold := 0
+## Gezeichnete Fahrbahn, auf der Spielerauto und Verkehr stehen.
+var road := RoadHeight.new()
 ## true: Spurnetz und Autos erst im ersten Frame (Spielwelt; das Menü braucht sie sofort).
 var defer_traffic := false
 ## Mesh-Aufbau nach dem ersten Bild (Möbel, Schilder): einer je Frame.
@@ -45,6 +47,9 @@ func build(
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	lots = building_rects(buildings)
+	var streets := get_parent().get_node_or_null("Streets") as StreetBuilder
+	if streets != null:
+		road.use_streets(streets)
 	lamps = StreetLamps.new()
 	lamps.name = "StreetLamps"
 	add_child(lamps)
@@ -164,6 +169,7 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 	router = LaneRouter.create(lanes, rng)
 	vehicles = VehicleTraffic.new()
 	vehicles.name = "Vehicles"
+	vehicles.road = road
 	add_child(vehicles)
 	var count := VehicleTraffic.target_count(
 		_config().max_vehicles, Settings.data.graphics.traffic_density

@@ -15,6 +15,8 @@ var vehicles: Array[Vehicle] = []
 ## Optionaler weiterer Verkehrsteilnehmer (z. B. das Spielerauto): seine
 ## xz-Position zählt für alle Autos als Hindernis.
 var obstacle: Node3D = null
+## Gezeichnete Fahrbahn für die Autos (siehe [Vehicle]).
+var road: RoadHeight = null
 ## Die nächste Fahrzeug-Kennnummer.
 var _next_id: int = 0
 
@@ -52,7 +54,7 @@ func add_driver(driver: VehicleDriver, color: Color) -> Vehicle:
 	var vehicle := Vehicle.new()
 	vehicle.name = "Vehicle%d" % _next_id
 	add_child(vehicle)
-	vehicle.setup(driver, color)
+	vehicle.setup(driver, color, road)
 	vehicles.append(vehicle)
 	_next_id += 1
 	return vehicle

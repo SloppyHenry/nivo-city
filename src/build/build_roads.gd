@@ -54,6 +54,7 @@ func setup(
 	scene.add_child(preview)
 	editor.setup(map, history, store, prov)
 	editor.rebuilt.connect(_on_rebuilt)
+	life.road.use_store(store, editor)
 	var city := scene.get_node("Buildings") as CityBuildings
 	tool.editor = editor
 	tool.preview = preview

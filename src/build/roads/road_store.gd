@@ -25,6 +25,8 @@ var _ready_flag := false
 
 ## Wie viele Dreiecke zuletzt neu zusammengesetzt wurden (Messung).
 var last_flush_tris := 0
+## Zählt die Neuaufbauten (siehe [RoadHeight]).
+var stamp := 0
 
 
 func _exit_tree() -> void:
@@ -163,6 +165,7 @@ static func footprint(line: PackedVector2Array, cls_name: String) -> Array:
 ## Baut die Kachel-Meshes der Kacheln [tiles] neu zusammen.
 func flush(tiles: Array) -> void:
 	last_flush_tris = 0
+	stamp += 1
 	for t: Vector2i in tiles:
 		var merged := _merge_tile(t)
 		var have: Dictionary = _nodes.get(t, {})

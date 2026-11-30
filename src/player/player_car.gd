@@ -15,8 +15,6 @@ const LOOK_HEIGHT: float = 1.2
 const LOOK_AHEAD: float = 4.0
 ## Folgegeschwindigkeit der Kamera.
 const CAM_FOLLOW: float = 5.0
-## Halbe Kantenlänge des Stadtrasters; innen bleibt das Auto auf y = 0 (W2.6).
-const GRID_HALF: float = 452.0
 ## Scheinwerfer: Reichweite, Öffnungswinkel und Energie.
 const LIGHT_RANGE: float = 30.0
 const LIGHT_ANGLE: float = 38.0
@@ -38,6 +36,8 @@ var camera: Camera3D
 var engine: LoopPlayer
 ## Hupe.
 var horn: AudioStreamPlayer
+## Gezeichnete Fahrbahn und Gelände; ohne sie ist alles flach (y = 0).
+var road: RoadHeight = null
 ## Hindernisse: Baugrundstücke der Stadt.
 var lots: Array[Rect2] = []
 ## Halbe Kantenlänge der Karte.
@@ -48,8 +48,11 @@ var car_centers: Array[Vector2] = []
 var ped_centers: Array[Vector2] = []
 
 
-## Meldet das Auto als Berührer bei [PlantMotion] an (A2.1).
+## Holt die Fahrbahn aus der Stadt und meldet das Auto bei [PlantMotion] an (A2.1).
 func _ready() -> void:
+	var life := get_parent().get_node_or_null("CityLife") as CityLife
+	if life != null:
+		road = life.road
 	var motion: Node = null
 	if get_tree() != null:
 		motion = get_tree().get_first_node_in_group("plant_motion")
@@ -97,7 +100,7 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 ## Stellt das Auto an einen Ort, mit Blick wie [yaw] (0 = +z).
 func place(pos: Vector2, yaw: float) -> void:
 	physics.place(pos, yaw)
-	apply_pose()
+	apply_pose(INF)
 	_snap_camera()
 
 
@@ -119,10 +122,17 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	apply_pose()
 
 
-## Überträgt die Physik auf die Node-Transform; die Stadt ist flach (y = 0).
-func apply_pose() -> void:
+## Überträgt die Physik auf die Node-Transform und stellt das Auto auf Fahrbahn bzw.
+## Gelände. [param near]: Bezugshöhe, normalerweise die bisherige (INF beim Hinstellen).
+func apply_pose(near: float = NAN) -> void:
+	var from := position.y if is_nan(near) else near
 	position = Vector3(physics.position.x, 0.0, physics.position.y)
 	rotation = Vector3(0.0, physics.yaw, 0.0)
+	if road == null:
+		return
+	var pose := CarPose.solve(road, physics.position, physics.yaw, from)
+	position.y = pose.x
+	rotation = Vector3(pose.y, physics.yaw, pose.z)
 
 
 ## Die Kamera springt sofort hinter das Auto.
