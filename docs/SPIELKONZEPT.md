@@ -220,7 +220,8 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 3. Immer Nacht.
 4. Der Server entscheidet über Geld, im Einzelspieler im selben Prozess (Abschnitt 10).
 5. Verbrechen zwischen Spielern überall.
-6. Anmeldung am Server mit Benutzername und Passwort (`docs/ANMELDUNG.md`).
+6. Anmeldung am Server mit Benutzername und Passwort, ein Konto je Server, mehrere Figuren, Registrierung einstellbar (zurzeit nur Einladung), Datenschutz eingebaut (`docs/ANMELDUNG.md`).
+7. Web-Oberfläche zur Serververwaltung (`docs/SERVER_VERWALTUNG.md`).
 
 Offen: Wofür wird der Gemeinschaftstopf ausgegeben?
 
