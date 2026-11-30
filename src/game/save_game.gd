@@ -154,13 +154,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 			return {}
 	var out := {
 		"version": VERSION,
-		"karte":
-		{
-			"art": str(k["art"]),
-			"id": str(k["id"]).left(80),
-			"name": str(k["name"]).left(80),
-			"pruefsumme": str(k["pruefsumme"]).left(80),
-		},
+		"karte": _bounded_map(k),
 		"spieler":
 		{
 			"modus": clampi(int(s.get("modus", 2)), 0, 2),
@@ -171,6 +165,14 @@ static func sanitize(raw: Variant) -> Dictionary:
 		"datum": str(d.get("datum", "")).left(40),
 	}
 	out.merge(ServerSections.sanitize(d if int(version) == VERSION else _from_v1(d)))
+	return out
+
+
+## Geprüfte Kartenangabe mit gekürzten Texten.
+static func _bounded_map(karte: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in ["art", "id", "name", "pruefsumme"]:
+		out[key] = str(karte[key]).left(80)
 	return out
 
 
