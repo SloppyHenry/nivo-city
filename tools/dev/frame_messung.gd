@@ -2,8 +2,10 @@ extends SceneTree
 ## Ladebildschirm und Frame-Zeiten im Fenster: Neues Spiel (Neontal) hinter dem
 ## Ladebildschirm, dann 30 s Stehen ab Freigabe, dann eine automatische Fahrt.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
-##     --script tools/dev/frame_messung.gd [-- build]
+##     --script tools/dev/frame_messung.gd [-- build|vollbild]
 ## "build": Bau-Modus laden und über den Ladebildschirm ins Spielen wechseln.
+## "vollbild": exklusives Vollbild statt Fenster. Das Fenster wird immer nach vorn geholt;
+## ob es dort blieb, steht je Phase in der Ausgabe (sonst drosselt macOS das Zeichnen).
 ## Ergebnis: Zeilen "FRAME ..." und `.gyro_tmp/frames_<phase>.csv`.
 
 const STAND_MS := 30000
@@ -88,6 +90,7 @@ func _start() -> void:
 	GameContext.play_only = not _build_path
 	_t0 = Time.get_ticks_msec()
 	root.get_node("SceneRouter").call("go_to", "res://src/build/build_world.tscn")
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 	_phase = "laden"
 
 
@@ -100,6 +103,7 @@ func _watch_loading() -> void:
 	if not _shot_done and screen.fraction >= 0.86:
 		_shot_done = true
 		root.get_texture().get_image().save_png(SHOT)
+		_front()
 	if screen.fraction < 1.0:
 		return
 	print("FRAME geladen nach %d ms" % (Time.get_ticks_msec() - _t0))
@@ -111,6 +115,14 @@ func _watch_loading() -> void:
 		_phase_t = Time.get_ticks_msec()
 	else:
 		_begin("stehen")
+
+
+## Nach vorn holen, auf Wunsch in exklusives Vollbild (noch hinter dem Ladebildschirm).
+func _front() -> void:
+	if "vollbild" in OS.get_cmdline_user_args():
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, false)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	DisplayServer.window_move_to_foreground()
 
 
 ## Erst die Blende abwarten, dann B (Spielen) auslösen und auf die Freigabe warten.
@@ -131,6 +143,13 @@ func _begin(phase: String) -> void:
 	_phase = phase
 	_phase_t = Time.get_ticks_msec()
 	_frames.clear()
+	DisplayServer.window_move_to_foreground()
+	print(
+		(
+			"FRAME %s Modus=%d vorn=%s"
+			% [phase, DisplayServer.window_get_mode(), DisplayServer.window_is_focused()]
+		)
+	)
 	if "frei" in OS.get_cmdline_user_args():
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = 0
@@ -275,6 +294,7 @@ func _report(phase: String) -> void:
 			]
 		)
 	)
-	print("FRAME %s Fenster im Vordergrund: %s" % [phase, DisplayServer.window_is_focused()])
+	var focus := DisplayServer.window_is_focused()
+	print("FRAME %s Fenster im Vordergrund: %s" % [phase, focus])
 	var file := FileAccess.open(".gyro_tmp/frames_%s.csv" % phase, FileAccess.WRITE)
 	file.store_string(csv)
