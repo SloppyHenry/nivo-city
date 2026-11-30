@@ -187,6 +187,7 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 - **Der Server entscheidet über Geld, Besitz, Akte, Hitze und Baustellen** (entschieden 2026-11-30). Das ersetzt die Festlegung „Credits lokal“ aus der alten Fassung von `AUFTRAG_SPIELER.md`.
 - **Aufbau wie Valheim, aber mit klarer Autorität:** Das Spiel besteht aus einem Server-Teil (Regeln und Spielstand) und einem Client-Teil (Bild, Steuerung, Ton). Im Einzelspieler laufen beide **im selben Godot-Prozess**, der Spieler ist Peer 1, alle Anfragen gehen über denselben Weg wie später übers Netz. Mit Freunden öffnet dasselbe Spiel zusätzlich einen Netzzugang (Listen-Server). Für die dauerhafte Stadt läuft das Spiel ohne Grafik als dedizierter Server (Roadmap 22).
 - **Anders als Valheim:** Spielstand, Geld und Besitz liegen nie beim Client, auch nicht die eigene Figur samt Inventar. Clients schicken Wünsche („kaufen“, „Schloss knacken“), der Server prüft und entscheidet. Nur die eigene Bewegung rechnet der Client selbst, der Server prüft sie auf Plausibilität. Im Einzelspieler ist der Spielstand eine lokale Datei, die nur der Server-Teil schreibt.
+- **Anmeldung** (entschieden 2026-11-30): auf einem Server mit Benutzername und Passwort, im Einzelspieler ohne. Konzept: `docs/ANMELDUNG.md`.
 - **Rollen zwischen Spielern:** Polizei gegen Ganoven, Crews für Überfälle, Anwälte vor Gericht, Chefs stellen Spieler ein, Baufirmen bauen für andere, Händler handeln.
 - **Verbrechen zwischen Spielern sind überall möglich** (entschieden). Nur Wohnung und Besitz sind sicher, solange man offline ist.
 - **Später:** Stadtrat und Bürgermeisterwahl, Steuern, gemeinsame Großprojekte (Stadion, Hochbahnlinie).
@@ -219,6 +220,7 @@ Der Spieler kann als Bauarbeiter oder Kranführer selbst mitarbeiten (Abschnitt 
 3. Immer Nacht.
 4. Der Server entscheidet über Geld, im Einzelspieler im selben Prozess (Abschnitt 10).
 5. Verbrechen zwischen Spielern überall.
+6. Anmeldung am Server mit Benutzername und Passwort (`docs/ANMELDUNG.md`).
 
 Offen: Wofür wird der Gemeinschaftstopf ausgegeben?
 
