@@ -13,6 +13,8 @@ const BEWEGUNG := "bewegung"
 const TESTBUCHUNG := "testbuchung"
 const GELD_GEAENDERT := "geld_geaendert"
 const FEHLER := "fehler"
+## Spieler-ID im Einzelspieler.
+const LOCAL_PLAYER := "lokal"
 
 ## Feldarten: Text, Ganzzahl, Kommazahl, Dictionary.
 enum Kind { TEXT, WHOLE, NUMBER, MAP }
