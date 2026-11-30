@@ -2,7 +2,8 @@ extends SceneTree
 ## Ladebildschirm und Frame-Zeiten im Fenster: Neues Spiel (Neontal) hinter dem
 ## Ladebildschirm, dann 30 s Stehen ab Freigabe, dann eine automatische Fahrt.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
-##     --script tools/dev/frame_messung.gd [-- build|vollbild]
+##     --script tools/dev/frame_messung.gd [-- menu|build|vollbild|<Schalter>]
+## Schalter siehe `frame_schalter.gd`.
 ## "build": Bau-Modus laden und über den Ladebildschirm ins Spielen wechseln.
 ## "vollbild": exklusives Vollbild statt Fenster. Das Fenster wird immer nach vorn geholt;
 ## ob es dort blieb, steht je Phase in der Ausgabe (sonst drosselt macOS das Zeichnen).
@@ -13,9 +14,11 @@ const DRIVE_MS := 25000
 ## Fahrtempo (m/s): über viele Gebäudezellen und Kacheln.
 const SPEED := 18.0
 const SHOT := ".gyro_tmp/shots/ui_ladebildschirm.png"
+const Switches := preload("res://tools/dev/frame_schalter.gd")
 
 ## Vergleich: nur das Hauptmenü (Grundrauschen von System und Fenster).
 var _idle := "menu" in OS.get_cmdline_user_args()
+var _armed := false
 var _build_path := "build" in OS.get_cmdline_user_args()
 var _t0 := 0
 var _last := 0
@@ -60,7 +63,9 @@ func _process(_delta: float) -> bool:
 				_start()
 		"leerlauf":
 			if Time.get_ticks_msec() - _phase_t < 3000:
-				_frames.clear()
+				if not _armed:
+					_armed = true
+					Switches.apply()
 				return false
 			_record(ms)
 			if Time.get_ticks_msec() - _phase_t >= 3000 + STAND_MS:
@@ -143,21 +148,7 @@ func _begin(phase: String) -> void:
 	_phase = phase
 	_phase_t = Time.get_ticks_msec()
 	_frames.clear()
-	DisplayServer.window_move_to_foreground()
-	print(
-		(
-			"FRAME %s Modus=%d vorn=%s"
-			% [phase, DisplayServer.window_get_mode(), DisplayServer.window_is_focused()]
-		)
-	)
-	if "frei" in OS.get_cmdline_user_args():
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		Engine.max_fps = 0
-	if "nurvsync" in OS.get_cmdline_user_args():
-		Engine.max_fps = 0
-	if "nurkappe" in OS.get_cmdline_user_args():
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	print("FRAME vsync=%d max_fps=%d" % [DisplayServer.window_get_vsync_mode(), Engine.max_fps])
+	Switches.apply()
 	var life := current_scene.find_child("CityLife", true, false)
 	print(
 		(
