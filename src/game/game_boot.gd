@@ -11,6 +11,7 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	world.add_child(game)
 	game.setup(build, parts[0], parts[1], parts[2], parts[3])
 	game.host = world.get_node("GameHost") as GameHost
+	_show_status_in_play(build, world.get_node("Hud/StatusLine") as StatusLine)
 	if GameContext.open_new_map:
 		GameContext.open_new_map = false
 		build.maps.open()
@@ -20,3 +21,11 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	build.dock.visible = false
 	game.start_when_ready(world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife)
 	return game
+
+
+## Die HUD-Zeile gehört zum Spielen; beim Bauen ist sie ausgeblendet.
+static func _show_status_in_play(build: BuildMode, status: StatusLine) -> void:
+	var follow := func(mode: BuildSwitch.Mode) -> void:
+		status.visible = mode == BuildSwitch.Mode.SPIELEN
+	build.mode_changed.connect(follow)
+	follow.call(build.mode)
