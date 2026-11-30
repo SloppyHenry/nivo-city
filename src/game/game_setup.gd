@@ -14,3 +14,5 @@ static func attach(world: Node) -> void:
 	client.name = "GameClient"
 	client.setup(ends[0])
 	world.add_child(client)
+	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
+	modes.pose_changed.connect(client.report_movement)

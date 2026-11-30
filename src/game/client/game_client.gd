@@ -11,6 +11,7 @@ signal rejected(code: String, text: String)
 var state := ClientState.new()
 
 var _link: GameLink
+var _movement := MovementThrottle.new()
 var _next_id: int = 0
 var _hello_frame: int = 0
 
@@ -30,9 +31,24 @@ func _ready() -> void:
 	_link.send_request(GameMessage.hello(_request_id(), state.player_id))
 
 
-func _process(_delta: float) -> void:
-	if _link != null:
-		_link.poll()
+## Erst die Post, dann die nächste fällige Bewegungsmeldung.
+func _process(delta: float) -> void:
+	if _link == null:
+		return
+	_link.poll()
+	if not state.welcomed:
+		return
+	var report := _movement.take(delta)
+	if not report.is_empty():
+		var msg := GameMessage.movement(
+			_request_id(), state.player_id, report["pos"], report["yaw"], report["mode"]
+		)
+		_link.send_request(msg)
+
+
+## Vermerkt die eigene Lage; gesendet wird höchstens zehnmal je Sekunde.
+func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
+	_movement.offer(pos, yaw, mode)
 
 
 func _request_id() -> int:
