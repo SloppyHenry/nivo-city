@@ -18,14 +18,18 @@ res://
 ├── project.godot
 ├── src/
 │   ├── autoload/          # NUR die 3 erlaubten Singletons (siehe 3.)
+│   ├── avatar/            # Figur (G2): Avatar, AvatarMotion (Clips), LookModifier, MonitorFace
+│   │   ├── build/         # PartExtractor (Teile aus den GLBs auf ein Skelett), AvatarColors
+│   │   └── data/          # AvatarConfig, AvatarCatalog, AvatarGenerator, AvatarCheck (Prüfung), AvatarProfile, AvatarStore (`user://avatar.json`)
 │   ├── core/              # Querschnitt: Palette, StateMachine, Hilfsfunktionen
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
 │   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
 │   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
-│   │   ├── server/        # ServerCore, ServerHub, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
-│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers
+│   │   ├── server/        # ServerCore, ServerHub, ServerSections, ProfileBroadcast, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
+│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers/RemotePlayer (Mitspieler als Avatar)
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
+│   │   ├── avatar_editor/ # AvatarEditor (Bild für neues Spiel, Pause und Mehrspieler), Bühne, Kategorien, NewGameFlow (Editor → Karte)
 │   │   ├── main_menu/     # main_menu.tscn + main_menu.gd
 │   │   └── settings_menu/ # settings_menu.tscn + settings_menu.gd
 │   ├── world/
@@ -70,7 +74,7 @@ Ein weiteres Autoload gibt es nur nach Rückfrage.
 ## 4. Szenenfluss
 
 ```
-main_menu.tscn ──Start──────────► world.tscn (Phase 1: Platzhalter)
+main_menu.tscn ──Start──► NewGameFlow (Editor → Karte) ──► build_world.tscn (spielen)
      │  ▲                              │
      │  └───────────Esc / Zurück───────┘
      ├──Einstellungen──► settings_menu.tscn (als Overlay-Instanz, kein Szenenwechsel)
@@ -88,6 +92,10 @@ Client und Server reden nur über Nachrichten (`GameLink`). Drei Startarten mit 
 | Dediziert (`-- --server`) | `dedicated_server.tscn`, keine Welt | – | `NetLink` |
 
 Im Mehrspieler speichert nur der Server (`user://server/<welt>/welt.json`).
+
+### Avatar-Profil (G2)
+
+`AvatarConfig.to_dict()` geht als Wunsch mit `hallo` bzw. `avatar_aendern` an den Server. Er prüft es (`AvatarCheck`: bekannte Teile, Farbindizes, Größe), speichert es im Spielerdatensatz, schickt dem Spieler den neuen Zustand und allen anderen `profil`. Figuren (eigene und Mitspieler) zeigen nur, was der Server bestätigt hat. Teile liegen in `assets/models/menschen/` (`docs/AVATAR_ASSETS.md`) und werden bei Bedarf geladen; der Ordner zählt nicht zu den Gebäudemodellen (`BuildingAssets.FIGURE_GROUP`).
 
 ## 5. Weltsysteme (ab Phase 2): Zuständigkeiten
 
