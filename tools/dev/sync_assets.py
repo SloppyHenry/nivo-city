@@ -3,7 +3,9 @@
 
 --add <package> <file...>  kopiert <source>/<package>/export/einzeln/<file>
                            nach assets/models/<gruppe>/ und trägt sha256 in
-                           assets/models/manifest.json ein.
+                           assets/models/manifest.json ein. Ein <file> mit "/"
+                           ist ein Pfad im Paket (z. B. godot/atlas.png);
+                           --dest <ordner> (relativ zum Repo) ändert das Ziel.
 --check                    vergleicht sha256 aller Manifest-Einträge mit der
                            Quelle; exit 1 bei "veraltet:"/"fehlt:", sonst 0
                            (bei fehlender Quelle: 0 mit Hinweis).
@@ -74,7 +76,15 @@ def save_manifest(manifest: dict) -> None:
     )
 
 
-def cmd_add(package: str, files: list[str], source: Path, group: str | None) -> int:
+def source_path(source: Path, package: str, file: str) -> Path:
+    """Ohne "/" liegt die Datei in export/einzeln/, sonst direkt im Paket."""
+    inner = file if "/" in file else f"export/einzeln/{file}"
+    return source / package / inner
+
+
+def cmd_add(
+    package: str, files: list[str], source: Path, group: str | None, dest: str | None
+) -> int:
     if not source.is_dir():
         print(f"Quelle nicht gefunden: {source}")
         return 1
@@ -83,21 +93,24 @@ def cmd_add(package: str, files: list[str], source: Path, group: str | None) -> 
         print(f"Unbekanntes Paket ohne --group: {package}")
         return 1
     manifest = load_manifest()
-    target_dir = MODELS / resolved_group
+    target_dir = REPO / dest if dest else MODELS / resolved_group
     target_dir.mkdir(parents=True, exist_ok=True)
     for name in files:
-        src = source / package / "export" / "einzeln" / name
+        src = source_path(source, package, name)
         if not src.is_file():
             print(f"fehlt in der Quelle: {src}")
             return 1
-        dst = target_dir / name
+        dst = target_dir / Path(name).name
         shutil.copy2(src, dst)
-        manifest["files"][f"{resolved_group}/{name}"] = {
+        entry = {
             "group": resolved_group,
             "file": name,
             "source_package": package,
             "sha256": sha256_of(src),
         }
+        if dest:
+            entry["target"] = f"{dest.rstrip('/')}/{dst.name}"
+        manifest["files"][f"{resolved_group}/{dst.name}"] = entry
         print(f"hinzugefügt: {resolved_group}/{name} (sha256 {sha256_of(src)[:12]}…)")
     save_manifest(manifest)
     return 0
@@ -110,7 +123,7 @@ def cmd_check(source: Path) -> int:
     manifest = load_manifest()
     problems = 0
     for key, entry in sorted(manifest.get("files", {}).items()):
-        src = source / entry["source_package"] / "export" / "einzeln" / entry["file"]
+        src = source_path(source, entry["source_package"], entry["file"])
         if not src.is_file():
             print(f"fehlt: {key} (Quelle {src})")
             problems += 1
@@ -119,7 +132,7 @@ def cmd_check(source: Path) -> int:
         if digest != entry["sha256"]:
             print(f"veraltet: {key} (Manifest {entry['sha256'][:12]}…, Quelle {digest[:12]}…)")
             problems += 1
-        local = MODELS / key
+        local = REPO / entry["target"] if "target" in entry else MODELS / key
         if not local.is_file():
             print(f"fehlt lokal: {key}")
             problems += 1
@@ -139,8 +152,9 @@ def main() -> int:
         add_parser.add_argument("package")
         add_parser.add_argument("files", nargs="+")
         add_parser.add_argument("--group", default=None)
+        add_parser.add_argument("--dest", default=None)
         add = add_parser.parse_args(rest[1:])
-        return cmd_add(add.package, add.files, args.source, add.group)
+        return cmd_add(add.package, add.files, args.source, add.group, add.dest)
     if rest and rest[0] == "--check":
         return cmd_check(args.source)
     parser.print_help()
