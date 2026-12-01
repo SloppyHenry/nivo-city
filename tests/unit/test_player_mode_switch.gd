@@ -6,19 +6,40 @@ const W := PlayerModeSwitch.Wish
 const DT: float = 0.1
 
 
-## F3 schaltet Vogel ↔ Zu Fuß und holt aus dem Auto in den Vogel.
+## G schaltet Vogel ↔ Zu Fuß und holt aus dem Auto in den Vogel.
 func test_walk_toggle() -> void:
 	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.WALK, false), M.FUSS, "Vogel → Fuß")
 	assert_eq(PlayerModeSwitch.next(M.FUSS, W.WALK, false), M.VOGEL, "Fuß → Vogel")
 	assert_eq(PlayerModeSwitch.next(M.AUTO, W.WALK, false), M.VOGEL, "Auto → Vogel")
 
 
-## F2/E steigt nur mit Auto in Reichweite ein; Aussteigen führt zu Fuß.
+## C/E steigt nur mit Auto in Reichweite ein; Aussteigen führt zu Fuß.
 func test_car_enter_exit() -> void:
 	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, true), M.AUTO, "einsteigen")
 	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, false), M.FUSS, "kein Auto nah")
 	assert_eq(PlayerModeSwitch.next(M.AUTO, W.CAR, false), M.FUSS, "aussteigen")
 	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.CAR, false), M.AUTO, "Vogel: Bildmitte")
+
+
+## Moduswechsel und Einstellungen teilen keine Taste mit der Kamera.
+func test_mode_keys_leave_camera_alone() -> void:
+	var camera := {}
+	for action: StringName in InputMap.get_actions():
+		if str(action).begins_with("camera_"):
+			for code: int in _keys(action):
+				camera[code] = action
+	assert_true(camera.has(KEY_V), "V kippt die Kamera")
+	for action: StringName in [&"toggle_walk", &"toggle_drive", &"open_settings"]:
+		for code: int in _keys(action):
+			assert_false(camera.has(code), "%s: %s" % [action, OS.get_keycode_string(code)])
+
+
+func _keys(action: StringName) -> Array[int]:
+	var codes: Array[int] = []
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			codes.append((event as InputEventKey).physical_keycode)
+	return codes
 
 
 ## Esc führt aus jedem Modus in den Vogel.
