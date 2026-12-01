@@ -21,7 +21,7 @@ func _init(
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(NeonPalette.NIGHT_SKY, 0.94)
+	dim.color = Color(NeonPalette.NIGHT_SKY, 0.82)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -32,7 +32,7 @@ func _init(
 	panel = PanelContainer.new()
 	panel.name = "Panel"
 	panel.add_theme_stylebox_override(
-		"panel", UiTheme.box(NeonPalette.NIGHT_SKY, Color(NeonPalette.UI_ACCENT, 0.8), 5.0)
+		"panel", UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.96), NeonPalette.UI_ACCENT, 5.0)
 	)
 	center.add_child(panel)
 	var col := VBoxContainer.new()

@@ -41,7 +41,8 @@ func to_dict() -> Dictionary:
 		"accessoires": accessories.duplicate(),
 		"farben": colors.duplicate(),
 		"ausdruck": expression,
-		"groesse": height,
+		# Auf Hundertstel, so wie sie aus JSON zurückkommt (sonst 0.9500000000000001 ≠ 0.95).
+		"groesse": roundf(height * 100.0) / 100.0,
 		"seed": seed_value,
 	}
 

@@ -1,14 +1,17 @@
 class_name UiTheme
 extends RefCounted
-## Gemeinsames Theme aller Menüs und des Bau-Modus: Plex-Schrift, dünne Neonkanten
-## statt voller Flächen, halbtransparente Hintergründe. Farben nur aus [NeonPalette].
+## Gemeinsames Theme aller Menüs und des Bau-Modus: Plex-Schrift, Neonkanten,
+## dunkle halbtransparente Flächen; Fokus pink, Hover und Auswahl cyan gefüllt.
+## Farben nur aus [NeonPalette].
 ##
 ## Schärfe: Die Oberfläche liegt in Fensterauflösung (Stretch „canvas_items“), nur die
 ## 3D-Welt wird in 640×360 gerendert. Plex wird deshalb beim Skalieren neu gerastert und
 ## bleibt scharf; Graustufen-Antialiasing und leichtes Hinting kommen aus dem Import.
 
 const BORDER := 1
-const PANEL_ALPHA := 0.78
+## Kantenbreite von Knöpfen unter Maus, Fokus und gewählt.
+const STRONG_BORDER := 2
+const PANEL_ALPHA := 0.9
 
 
 ## Fertiges Theme für Label, Button, Panel, Slider, Tabs, Tooltip, Eingabefelder.
@@ -62,23 +65,32 @@ static func _labels(theme: Theme) -> void:
 
 
 static func _buttons(theme: Theme, pad: float) -> void:
-	var clear := Color(NeonPalette.NIGHT_SKY, 0.0)
-	var dim := Color(NeonPalette.NIGHT_SKY, 0.55)
+	var normal := box(Color(NeonPalette.FOG, 0.92), Color(NeonPalette.UI_ACCENT, 0.75), pad)
+	var hover := _strong(NeonPalette.AMBIENT, NeonPalette.UI_ACCENT, pad)
+	var focus := _strong(Color(NeonPalette.UI_FOCUS, 0.3), NeonPalette.UI_FOCUS, pad)
+	var pressed := _strong(Color(NeonPalette.UI_ACCENT, 0.3), NeonPalette.UI_ACCENT, pad)
+	var disabled := box(Color(NeonPalette.NIGHT_SKY, 0.8), NeonPalette.AMBIENT, pad)
 	for kind: String in ["Button", "CheckButton", "CheckBox", "OptionButton"]:
 		theme.set_color("font_color", kind, NeonPalette.UI_TEXT)
-		theme.set_color("font_hover_color", kind, NeonPalette.UI_ACCENT)
-		theme.set_color("font_focus_color", kind, NeonPalette.UI_ACCENT)
+		theme.set_color("font_hover_color", kind, NeonPalette.UI_TEXT)
+		theme.set_color("font_focus_color", kind, NeonPalette.UI_TEXT)
 		theme.set_color("font_pressed_color", kind, NeonPalette.UI_ACCENT)
+		theme.set_color("font_hover_pressed_color", kind, NeonPalette.UI_ACCENT)
 		theme.set_color("font_disabled_color", kind, NeonPalette.UI_TEXT_DIM)
-		theme.set_stylebox("normal", kind, box(clear, Color(NeonPalette.AMBIENT, 0.9), pad))
-		theme.set_stylebox("hover", kind, box(dim, NeonPalette.UI_ACCENT, pad))
-		theme.set_stylebox("focus", kind, box(clear, NeonPalette.UI_FOCUS, pad))
-		theme.set_stylebox(
-			"pressed", kind, box(Color(NeonPalette.FOG, 0.8), NeonPalette.UI_ACCENT, pad)
-		)
-		theme.set_stylebox("disabled", kind, box(clear, Color(NeonPalette.AMBIENT, 0.5), pad))
+		theme.set_stylebox("normal", kind, normal)
+		theme.set_stylebox("hover", kind, hover)
+		theme.set_stylebox("focus", kind, focus)
+		theme.set_stylebox("pressed", kind, pressed)
+		theme.set_stylebox("disabled", kind, disabled)
 		theme.set_font_size("font_size", kind, theme.default_font_size)
 		theme.set_constant("icon_max_width", kind, theme.default_font_size)
+
+
+## Wie [method box], aber mit breiter Kante.
+static func _strong(bg: Color, edge: Color, pad: float) -> StyleBoxFlat:
+	var b := box(bg, edge, pad)
+	b.set_border_width_all(STRONG_BORDER)
+	return b
 
 
 static func _panels(theme: Theme) -> void:
@@ -88,9 +100,10 @@ static func _panels(theme: Theme) -> void:
 
 
 static func _inputs(theme: Theme, pad: float) -> void:
-	var field := box(Color(NeonPalette.NIGHT_SKY, 0.8), NeonPalette.AMBIENT, pad)
+	var field := box(Color(NeonPalette.FOG, 0.92), Color(NeonPalette.UI_ACCENT, 0.75), pad)
 	theme.set_stylebox("normal", "LineEdit", field)
-	theme.set_stylebox("focus", "LineEdit", box(field.bg_color, NeonPalette.UI_ACCENT, pad))
+	var focus := _strong(Color(NeonPalette.NIGHT_SKY, 0.0), NeonPalette.UI_FOCUS, pad)
+	theme.set_stylebox("focus", "LineEdit", focus)
 	theme.set_color("font_color", "LineEdit", NeonPalette.UI_TEXT)
 	theme.set_color("caret_color", "LineEdit", NeonPalette.UI_ACCENT)
 	theme.set_font("font", "LineEdit", UiFonts.mono())

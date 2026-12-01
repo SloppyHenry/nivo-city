@@ -185,3 +185,11 @@ func _at(skeleton: Skeleton3D, anim: Animation, bone: int, time: float) -> Vecto
 		out = local * out
 		bone = skeleton.get_bone_parent(bone)
 	return out.origin
+
+
+## Ein gewürfeltes Profil übersteht JSON unverändert (Server, Spielstand, Mehrspieler).
+func test_generated_profile_survives_json() -> void:
+	for i: int in 50:
+		var a := AvatarProfile.generate(i * 331).to_dict()
+		var parsed: Dictionary = JSON.parse_string(JSON.stringify(a))
+		assert_eq(AvatarConfig.from_dict(parsed).to_dict(), a, "Seed %d" % i)
