@@ -1,7 +1,7 @@
 class_name ServerSections
 extends RefCounted
-## Die Abschnitte `profil`, `geld` und `uhr`, die nur der Server schreibt: Standardwerte
-## und Prüfung. Kaputte Angaben ergeben Standardwerte, nie einen Fehler.
+## Die Abschnitte `profil`, `geld`, `uhr` und `lage`, die nur der Server schreibt:
+## Standardwerte und Prüfung. Kaputte Angaben ergeben Standardwerte, nie einen Fehler.
 
 const DEFAULT_NAME := "Gast"
 const NAME_LENGTH := 16
@@ -58,6 +58,22 @@ static func clock(raw: Variant) -> Dictionary:
 	var value: Variant = d.get("sekunden")
 	var seconds := float(value) if _is_number(value) else 0.0
 	return {"sekunden": clampf(seconds, 0.0, GameClock.MAX_SECONDS)}
+
+
+## Geprüfte `lage` {x, z, yaw, modus}; {} wenn etwas fehlt oder nicht passt.
+static func spot(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var d: Dictionary = raw
+	for key: String in ["x", "z", "yaw", "modus"]:
+		if not _is_number(d.get(key)):
+			return {}
+	var x := float(d["x"])
+	var z := float(d["z"])
+	var mode := int(d["modus"])
+	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or not MovementRules.is_mode(mode):
+		return {}
+	return {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
 
 
 ## Tiefe Kopie, in der ganze Zahlen wieder `int` sind (JSON liest alle als `float`).

@@ -14,6 +14,8 @@ var has_position: bool = false
 var position := Vector2.ZERO
 var yaw: float = 0.0
 var mode: int = PlayerModeSwitch.Mode.VOGEL
+## true, wenn je eine Lage anerkannt oder aus dem Weltstand übernommen wurde.
+var has_spot: bool = false
 ## Serverzeit in Sekunden, zu der die Lage anerkannt wurde.
 var seen_at: float = 0.0
 
@@ -29,6 +31,24 @@ func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
 	mode = new_mode
 	seen_at = time
 	has_position = true
+	has_spot = true
+
+
+## Letzte Lage als Abschnitt `lage` {x, z, yaw, modus}; {} ohne Lage.
+func spot_dict() -> Dictionary:
+	if not has_spot:
+		return {}
+	return {"x": position.x, "z": position.y, "yaw": yaw, "modus": mode}
+
+
+## Gespeicherte Lage übernehmen (geprüft, siehe [method ServerSections.spot]).
+func restore_spot(spot: Dictionary) -> void:
+	if spot.is_empty():
+		return
+	position = Vector2(float(spot["x"]), float(spot["z"]))
+	yaw = float(spot["yaw"])
+	mode = int(spot["modus"])
+	has_spot = true
 
 
 ## Abschnitte `profil` und `geld` (siehe [ServerSections]).
@@ -46,3 +66,4 @@ func restore(sections: Dictionary) -> void:
 	avatar = (profile["avatar"] as Dictionary).duplicate(true)
 	wallet.restore(sections["geld"])
 	has_position = false
+	has_spot = false
