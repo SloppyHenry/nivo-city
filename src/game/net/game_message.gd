@@ -18,6 +18,8 @@ const AUSKUNFT_ANTWORT := "auskunft_antwort"
 const PING := "ping"
 const PONG := "pong"
 const MITSPIELER := "mitspieler"
+const AVATAR_AENDERN := "avatar_aendern"
+const PROFIL := "profil"
 ## Spieler-ID im Einzelspieler.
 const LOCAL_PLAYER := "lokal"
 
@@ -60,10 +62,12 @@ const FIELDS: Dictionary = {
 	PING: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	PONG: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
+	AVATAR_AENDERN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "avatar": Kind.MAP},
+	PROFIL: {"spieler_id": Kind.TEXT, "id": Kind.TEXT, "name": Kind.TEXT, "avatar": Kind.MAP},
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
-	HALLO: {"name": Kind.TEXT},
+	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP},
 	WILLKOMMEN: {"karte": Kind.MAP},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
 	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
@@ -75,12 +79,31 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-## Anmeldung; [param name] ist der Anzeigename eines Gasts.
-static func hello(request_id: int, player_id: String, name: String = "") -> Dictionary:
+## Anmeldung; [param name] ist der Anzeigename, [param avatar] die gewünschte Figur
+## ([method AvatarConfig.to_dict]); leer = die der Server kennt.
+static func hello(
+	request_id: int, player_id: String, name: String = "", avatar: Dictionary = {}
+) -> Dictionary:
 	var out := {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
 	if not name.is_empty():
 		out["name"] = name
+	if not avatar.is_empty():
+		out["avatar"] = avatar
 	return out
+
+
+## Bitte, die eigene Figur zu wechseln.
+static func avatar_change(request_id: int, player_id: String, avatar: Dictionary) -> Dictionary:
+	return {
+		"typ": AVATAR_AENDERN, "anfrage_id": request_id, "spieler_id": player_id, "avatar": avatar
+	}
+
+
+## An [param player_id]: Name und Figur des Mitspielers [param other].
+static func profile(
+	player_id: String, other: String, name: String, avatar: Dictionary
+) -> Dictionary:
+	return {"typ": PROFIL, "spieler_id": player_id, "id": other, "name": name, "avatar": avatar}
 
 
 ## Frage vor dem Beitritt: Welche Karte läuft, ist Platz für [param player_id]?

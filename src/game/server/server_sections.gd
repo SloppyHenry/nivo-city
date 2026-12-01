@@ -7,8 +7,6 @@ const DEFAULT_NAME := "Gast"
 const NAME_LENGTH := 16
 ## Fester Startwert, aus dem die Figur ohne eigenes Profil entsteht.
 const DEFAULT_AVATAR_SEED := 4242
-## Größter Avatar-Eintrag als JSON-Text.
-const MAX_AVATAR_LENGTH := 4096
 ## Höchster Wert von `modus` ([enum PlayerModeSwitch.Mode]). Bewusst ohne Verweis auf die
 ## Klasse: [SaveGame] soll sich ohne Spielwelt und Autoloads übersetzen lassen.
 const MAX_MODE := 2
@@ -41,10 +39,9 @@ static func profile(raw: Variant) -> Dictionary:
 	var name: Variant = d.get("name")
 	if name is String and not (name as String).strip_edges().is_empty():
 		out["name"] = (name as String).strip_edges().left(NAME_LENGTH)
-	var avatar: Variant = d.get("avatar")
-	if avatar is Dictionary and not (avatar as Dictionary).is_empty():
-		if JSON.stringify(avatar).length() <= MAX_AVATAR_LENGTH:
-			out["avatar"] = _canonical(avatar)
+	var avatar := AvatarCheck.clean(d.get("avatar"))
+	if not avatar.is_empty():
+		out["avatar"] = avatar
 	return out
 
 
@@ -77,20 +74,6 @@ static func spot(raw: Variant) -> Dictionary:
 	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or mode < 0 or mode > MAX_MODE:
 		return {}
 	return {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
-
-
-## Tiefe Kopie, in der ganze Zahlen wieder `int` sind (JSON liest alle als `float`).
-static func _canonical(value: Variant) -> Variant:
-	if value is float and is_finite(value) and floorf(value) == value:
-		return int(value)
-	if value is Array:
-		return (value as Array).map(_canonical)
-	if value is Dictionary:
-		var out := {}
-		for key: Variant in value:
-			out[key] = _canonical(value[key])
-		return out
-	return value
 
 
 static func _amount(value: Variant, fallback: int) -> int:

@@ -15,6 +15,7 @@ const ERR_NAME := "name"
 const ERR_NAME_TAKEN := "name_belegt"
 const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
+const ERR_AVATAR := "avatar"
 ## Höchstzahl der Gäste (der lokale Spieler zählt nicht).
 const MAX_GUESTS := 16
 ## So viele Spieler merkt sich eine Welt höchstens (Namen sind frei wählbar).
@@ -34,6 +35,7 @@ var _players: Dictionary[String, PlayerRecord] = {}
 var _time: float = 0.0
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
+var _profiles := ProfileBroadcast.new()
 
 
 ## Anfragen, die eine Verbindung vor der Anmeldung stellen darf.
@@ -67,6 +69,8 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 			return _move(msg, player)
 		GameMessage.TESTBUCHUNG:
 			return _test_booking(msg, player)
+		GameMessage.AVATAR_AENDERN:
+			return _change_avatar(msg, player)
 		GameMessage.PING:
 			return [GameMessage.pong(msg)]
 		_:
@@ -78,11 +82,10 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 func tick(delta: float) -> Array[Dictionary]:
 	_time += maxf(delta, 0.0)
 	clock.advance(delta)
-	var online: Array[PlayerRecord] = []
-	for player: PlayerRecord in _players.values():
-		if player.connected:
-			online.append(player)
-	var out: Array[Dictionary] = _broadcast.tick(maxf(delta, 0.0), online)
+	var online := _online()
+	# Erst die Figuren, dann die Lagen: so steht die Figur beim ersten Erscheinen.
+	var out: Array[Dictionary] = _profiles.take()
+	out.append_array(_broadcast.tick(maxf(delta, 0.0), online))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
@@ -99,6 +102,7 @@ func leave(player_id: String) -> void:
 	player.connected = false
 	player.has_position = false
 	_broadcast.forget(player_id)
+	_profiles.forget(player_id)
 	dirty = true
 
 
@@ -154,6 +158,8 @@ func restore(player_id: String, data: Dictionary) -> Array[Dictionary]:
 func ensure(player_id: String) -> PlayerRecord:
 	if not _players.has(player_id):
 		var player := PlayerRecord.new(player_id)
+		if player_id != GameMessage.LOCAL_PLAYER:
+			player.avatar = AvatarProfile.fallback(player_id)
 		player.wallet = Wallet.opening(clock.seconds)
 		_players[player_id] = player
 	return _players[player_id]
@@ -168,14 +174,44 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	player.connected = true
 	if msg.has("name") and PlayerName.is_valid(name) or player_id != GameMessage.LOCAL_PLAYER:
 		player.name = name
+	var wish := AvatarCheck.clean(msg.get("avatar"))
+	if not wish.is_empty():
+		player.avatar = wish
 	dirty = true
+	_profiles.joined(player, _online())
 	var state := state_of(player_id)
 	if player.has_spot:
 		state["lage"] = player.spot_dict()
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
 		out["karte"] = map_info
-	return [out]
+	var replies: Array[Dictionary] = [out]
+	if msg.has("avatar") and wish.is_empty():
+		var why := AvatarCheck.problem(msg["avatar"])
+		replies.append(GameMessage.error(ERR_AVATAR, "Figur abgelehnt: %s" % why, msg))
+	return replies
+
+
+## Neue Figur prüfen, übernehmen und allen zeigen.
+func _change_avatar(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	var wish := AvatarCheck.clean(msg["avatar"])
+	if wish.is_empty():
+		var why := AvatarCheck.problem(msg["avatar"])
+		return [GameMessage.error(ERR_AVATAR, "Figur abgelehnt: %s" % why, msg)]
+	if wish != player.avatar:
+		player.avatar = wish
+		dirty = true
+		_profiles.changed(player, _online())
+	return [GameMessage.state(player.id, state_of(player.id))]
+
+
+## Alle verbundenen Spieler.
+func _online() -> Array[PlayerRecord]:
+	var out: Array[PlayerRecord] = []
+	for player: PlayerRecord in _players.values():
+		if player.connected:
+			out.append(player)
+	return out
 
 
 ## Warum [param player_id] nicht beitreten darf: {code, text}, sonst {}.

@@ -10,6 +10,8 @@ static var play_only: bool = false
 static var open_new_map: bool = false
 ## Spielstand (bereits geprüft), der nach dem Laden der Welt angewendet wird.
 static var pending_save: Dictionary = {}
+## Profil {name, avatar} aus dem Editor, das der Client mit `hallo` an den Server schickt.
+static var pending_profile: Dictionary = {}
 ## Hinweis, der in der Welt einmal erscheint (z. B. „Karte wurde geändert“).
 static var notice: String = ""
 
@@ -29,6 +31,7 @@ static func reset() -> void:
 	open_new_map = false
 	pending_save = {}
 	notice = ""
+	pending_profile = {}
 	net_mode = Net.NONE
 	net_name = ""
 	net_address = ""

@@ -9,11 +9,15 @@ extends RefCounted
 static func attach(world: Node) -> void:
 	var client := GameClient.new()
 	client.name = "GameClient"
+	var profile := GameContext.pending_profile
+	GameContext.pending_profile = {}
+	client.avatar_wish = profile.get("avatar", {})
 	if GameContext.net_mode != GameContext.Net.JOIN:
 		var ends := LocalLink.pair()
 		var host := _host(ends[1])
 		world.add_child(host)
-		client.setup(ends[0], GameMessage.LOCAL_PLAYER, GameContext.net_name)
+		var name := str(profile.get("name", GameContext.net_name))
+		client.setup(ends[0], GameMessage.LOCAL_PLAYER, name)
 	world.add_child(client)
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	modes.pose_changed.connect(client.report_movement)

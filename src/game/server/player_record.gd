@@ -4,7 +4,7 @@ extends RefCounted
 
 var id: String = ""
 var name: String = ServerSections.DEFAULT_NAME
-## Aussehen als JSON-Dictionary (ab G2 `AvatarConfig.to_dict()`).
+## Aussehen: [method AvatarConfig.to_dict] oder `{"seed": n}` (siehe [AvatarCheck]).
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 var wallet := Wallet.new()
 ## true, sobald der Spieler `hallo` gesagt hat.

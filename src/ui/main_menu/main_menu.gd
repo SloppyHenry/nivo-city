@@ -100,14 +100,21 @@ func _set_buttons_disabled(value: bool) -> void:
 	_quit.disabled = value
 
 
-## Neues Spiel: Kartenauswahl als Overlay.
+## Neues Spiel: erst der Charakter-Editor, dann die Kartenauswahl.
 func _on_start_pressed() -> void:
 	if SceneRouter.is_busy():
 		return
-	var picker := MapPicker.new()
-	picker.map_chosen.connect(_on_map_chosen)
-	picker.build_new.connect(_on_build_new)
-	_open_overlay(picker, _start)
+	var flow := NewGameFlow.new()
+	flow.map_chosen.connect(_on_map_chosen)
+	flow.build_new.connect(_on_build_new)
+	add_child(flow)
+	_set_buttons_disabled(true)
+	flow.closed.connect(
+		func() -> void:
+			flow.queue_free()
+			_set_buttons_disabled(false)
+			_start.grab_focus()
+	)
 
 
 ## Spiel laden: Liste der Spielstände als Overlay.
@@ -168,16 +175,19 @@ func _open_overlay(screen: MenuScreen, back: NeonButton) -> void:
 	)
 
 
-func _on_map_chosen(dir: String) -> void:
+## [param profile] = {name, avatar} aus dem Editor.
+func _on_map_chosen(dir: String, profile: Dictionary) -> void:
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
+	GameContext.pending_profile = profile
 	SaveLauncher.begin(dir)
 
 
-func _on_build_new() -> void:
+func _on_build_new(profile: Dictionary) -> void:
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
 	GameContext.reset()
+	GameContext.pending_profile = profile
 	GameContext.open_new_map = true
 	SceneRouter.go_to(SceneRouter.BUILD_WORLD)
 
