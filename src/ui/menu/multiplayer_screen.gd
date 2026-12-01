@@ -1,6 +1,6 @@
 class_name MultiplayerScreen
 extends MenuScreen
-## „Mehrspieler“: Name, Port und Verschlüsselung; „Hosten“ führt zur Kartenwahl,
+## „Mehrspieler“: Name und Port; „Hosten“ führt zur Kartenwahl,
 ## „Beitreten“ fragt erst beim Server nach und sucht die passende eigene Karte.
 ## Die Eingaben stehen in den Einstellungen (Sektion `network`).
 
@@ -14,7 +14,6 @@ const HINT := "Tab oder ↑↓ Auswahl · Esc zurück"
 var name_edit: LineEdit
 var port_edit: LineEdit
 var address_edit: LineEdit
-var tls_check: CheckButton
 var host_button: Button
 var join_button: Button
 var status := Label.new()
@@ -32,12 +31,9 @@ func _ready() -> void:
 	var net: NetworkSettings = Settings.data.network
 	name_edit = _field("Name", net.player_name, PlayerName.MAX_LENGTH)
 	port_edit = _field("Port", str(net.port), 5)
-	tls_check = CheckButton.new()
-	tls_check.text = "Verschlüsselt (TLS)"
-	tls_check.button_pressed = net.tls
-	list.add_child(tls_check)
 	host_button = add_button("Hosten …", _on_host)
 	address_edit = _field("Adresse zum Beitreten", net.address, NetworkSettings.MAX_ADDRESS)
+	address_edit.placeholder_text = "192.168.1.5 oder wss://spiel.example.org"
 	address_edit.text_submitted.connect(func(_t: String) -> void: _on_join())
 	join_button = add_button("Beitreten", _on_join)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -55,7 +51,6 @@ static func apply_to_context(mode: GameContext.Net) -> void:
 	GameContext.net_name = net.player_name
 	GameContext.net_address = net.address
 	GameContext.net_port = net.port
-	GameContext.net_tls = net.tls
 
 
 ## "" wenn die Eingaben taugen, sonst der Grund.
@@ -108,7 +103,6 @@ func _store() -> bool:
 	net.player_name = name_edit.text.strip_edges()
 	net.port = port_edit.text.strip_edges().to_int()
 	net.address = address_edit.text
-	net.tls = tls_check.button_pressed
 	Settings.commit(&"network")
 	Settings.save()
 	return true
@@ -123,13 +117,12 @@ func _on_join() -> void:
 	if _probe != null or not _store():
 		return
 	var net: NetworkSettings = Settings.data.network
-	status.text = "Frage %s:%d …" % [net.address, net.port]
+	status.text = "Frage %s …" % net.address
 	_probe = JoinProbe.new()
 	_probe.answered.connect(_on_answer)
 	_probe.failed.connect(_on_failed)
 	add_child(_probe)
-	var tls: TLSOptions = NetTls.client_options() if net.tls else null
-	_probe.ask(NetLink.connect_to(net.address, net.port, tls), net.player_name)
+	_probe.ask(NetLink.dial(net.address, net.port), net.player_name)
 
 
 func _on_answer(map: Dictionary) -> void:

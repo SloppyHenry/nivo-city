@@ -136,13 +136,35 @@ func test_tls_round_trip() -> void:
 	var options := NetTls.server_options()
 	assert_true(options != null, "Zertifikat erzeugt")
 	assert_eq(_server.listen(0, options), OK)
-	var guest := _join(NetTls.client_options())
+	var here := ServerAddress.parse("wss://127.0.0.1:1", 0)
+	var guest := _join(NetTls.client_options(here))
 	guest.send_request(GameMessage.hello(1, "anna"))
 	assert_true(_pump(func() -> bool: return _accepted.size() == 1 and _count(_accepted[0]) == 1))
 	for file: String in [NetTls.CERT, NetTls.KEY]:
 		DirAccess.remove_absolute(NetTls.dir.path_join(file))
 	DirAccess.remove_absolute(NetTls.dir)
 	NetTls.dir = before
+
+
+func test_addresses() -> void:
+	var cases := {
+		"192.168.1.5": "ws://192.168.1.5:24560",
+		" haus.local:25000 ": "ws://haus.local:25000",
+		"wss://spiel.example.org": "wss://spiel.example.org:443",
+		"WSS://spiel.example.org:8443/stadt/": "wss://spiel.example.org:8443/stadt",
+		"ws://rechner": "ws://rechner:24560",
+		"::1": "ws://[::1]:24560",
+		"[fe80::2]:9000": "ws://[fe80::2]:9000",
+	}
+	for text: String in cases:
+		var to := ServerAddress.parse(text, 24560)
+		assert_eq("" if to == null else to.url(), cases[text], text)
+	for bad: String in ["", "http://a", "a b", "[::1", "rechner:abc", "rechner:99999", "wss://"]:
+		assert_eq(ServerAddress.parse(bad, 24560), null, bad)
+	assert_true(ServerAddress.parse("wss://localhost", 1).is_loopback())
+	assert_false(ServerAddress.parse("wss://spiel.example.org", 1).is_loopback())
+	var plain := ServerAddress.parse("haus.local", 24560)
+	assert_eq(plain.key(), TokenStore.server_key("haus.local", 24560))
 
 
 func test_player_names() -> void:
@@ -158,9 +180,7 @@ func test_network_settings_survive_and_stay_in_range() -> void:
 	data.network.player_name = "Anna"
 	data.network.port = 70000
 	data.network.address = "  "
-	data.network.tls = true
 	var back := SettingsData.from_config(data.to_config()).network
 	assert_eq(back.player_name, "Anna")
 	assert_eq(back.port, 65535)
 	assert_eq(back.address, "127.0.0.1")
-	assert_true(back.tls)

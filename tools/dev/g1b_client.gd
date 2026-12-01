@@ -63,8 +63,7 @@ func _run() -> void:
 
 func _join(name: String) -> bool:
 	_gone = ""
-	var tls: TLSOptions = NetTls.client_options() if _args.has("tls") else null
-	_link = NetLink.connect_to("127.0.0.1", int(_args["port"]), tls)
+	_link = _dial()
 	_client = GameClient.new()
 	_client.setup(_link, PlayerName.id_of(name), name)
 	var server := TokenStore.server_key("e2e", int(_args["port"]))
@@ -88,6 +87,11 @@ func _join(name: String) -> bool:
 			var spot := _client.state.spot
 			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
+
+
+func _dial() -> NetLink:
+	var scheme := "wss" if _args.has("tls") else "ws"
+	return NetLink.dial("%s://127.0.0.1" % scheme + ":%d" % int(_args["port"]), 0)
 
 
 ## Zu Fuß 1 m/s hin und her; die Blickrichtung trägt die Sendezeit für die Latenzmessung.
@@ -153,9 +157,7 @@ func _role_b() -> void:
 
 ## Derselbe Name ein zweites Mal wird abgewiesen.
 func _second_login(name: String) -> void:
-	var link := NetLink.connect_to(
-		"127.0.0.1", int(_args["port"]), NetTls.client_options() if _args.has("tls") else null
-	)
+	var link := _dial()
 	var other := GameClient.new()
 	other.setup(link, PlayerName.id_of(name), name)
 	var reason: Array[String] = []

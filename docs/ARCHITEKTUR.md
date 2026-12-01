@@ -21,9 +21,9 @@ res://
 │   ├── core/              # Querschnitt: Palette, StateMachine, Hilfsfunktionen
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
 │   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
-│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
+│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, ServerAddress, PlayerName
 │   │   ├── server/        # ServerCore, ServerHub, PlayerToken, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
-│   │   └── client/        # GameClient, ClientState, TokenStore, JoinProbe, RemotePlayers
+│   │   └── client/        # GameClient, ClientState, ServerTime, TokenStore, JoinProbe, RemotePlayers
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
 │   │   ├── main_menu/     # main_menu.tscn + main_menu.gd

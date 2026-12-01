@@ -41,6 +41,16 @@ func _init() -> void:
 	_ws.outbound_buffer_size = BUFFER_BYTES
 
 
+## Baut zu einer eingetippten Adresse auf ([ServerAddress]); null, wenn sie nicht taugt.
+static func dial(text: String, default_port: int) -> NetLink:
+	var to := ServerAddress.parse(text, default_port)
+	if to == null:
+		return null
+	var options: TLSOptions = NetTls.client_options(to) if to.tls else null
+	var link := NetLink.new()
+	return link if link._ws.connect_to_url(to.url(), options) == OK else null
+
+
 ## Baut zu [param address]:[param port] auf; mit [param tls] verschlüsselt. null, wenn schon
 ## die Adresse unbrauchbar ist.
 static func connect_to(address: String, port: int, tls: TLSOptions = null) -> NetLink:

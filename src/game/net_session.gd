@@ -66,7 +66,7 @@ func _start() -> void:
 
 
 func _open() -> void:
-	var err := host.listen(GameContext.net_port, GameContext.net_tls)
+	var err := host.listen(GameContext.net_port)
 	if err != OK:
 		fail("Port %d lässt sich nicht öffnen (%s)" % [GameContext.net_port, error_string(err)])
 		return
@@ -79,13 +79,13 @@ func _open() -> void:
 
 
 func _connect() -> void:
-	var tls: TLSOptions = NetTls.client_options() if GameContext.net_tls else null
-	var link := NetLink.connect_to(GameContext.net_address, GameContext.net_port, tls)
-	if link == null:
+	var to := ServerAddress.parse(GameContext.net_address, GameContext.net_port)
+	var link := NetLink.dial(GameContext.net_address, GameContext.net_port)
+	if to == null or link == null:
 		fail("Die Adresse „%s“ ist unbrauchbar" % GameContext.net_address)
 		return
 	var id := PlayerName.id_of(GameContext.net_name)
-	var server := TokenStore.server_key(GameContext.net_address, GameContext.net_port)
+	var server := to.key()
 	client.setup(link, id, GameContext.net_name)
 	client.token = TokenStore.read(server, id)
 	client.token_issued.connect(_keep_token.bind(server, id))

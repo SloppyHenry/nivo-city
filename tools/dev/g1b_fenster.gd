@@ -103,7 +103,6 @@ func _open_screen(player: String, port: int) -> void:
 	(screen.get("name_edit") as LineEdit).text = player
 	(screen.get("port_edit") as LineEdit).text = str(port)
 	(screen.get("address_edit") as LineEdit).text = "127.0.0.1"
-	(screen.get("tls_check") as CheckButton).button_pressed = false
 
 
 func _enter_world(label: String) -> bool:
