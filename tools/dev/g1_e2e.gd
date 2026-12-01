@@ -23,6 +23,18 @@ func _menue() -> void:
 	await _save_and_load()
 
 
+## Tasten kommen erst an, wenn auch der Ladebildschirm weg ist (er prüft die Bildrate bis 8 s).
+func _wait_world(want_play: bool) -> bool:
+	if not await super(want_play):
+		return false
+	var from := Time.get_ticks_msec()
+	while WorldLoadScreen.is_active() and Time.get_ticks_msec() - from < 30000:
+		await process_frame
+	print("UI MESSUNG Ladebildschirm danach noch ms: ", Time.get_ticks_msec() - from)
+	await _frames(10)
+	return not WorldLoadScreen.is_active()
+
+
 func _line() -> Label:
 	return current_scene.get_node("Hud/StatusLine")
 

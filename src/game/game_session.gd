@@ -94,7 +94,8 @@ func _process(delta: float) -> void:
 	if _boot_frames > 0:
 		_boot_step()
 		return
-	host.set_clock_running(is_playing() and not get_tree().paused)
+	var loading := WorldLoadScreen.is_active()
+	host.set_clock_running(is_playing() and not loading and not get_tree().paused)
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast.visible = _toast_left > 0.0
