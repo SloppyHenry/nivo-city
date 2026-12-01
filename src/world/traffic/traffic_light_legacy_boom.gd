@@ -5,7 +5,7 @@ extends RefCounted
 ## Signalkopf. Der Einbau erwartet: Ursprung am Mastfuß, Ausleger entlang
 ## [b]+X[/b], Schauseite -Z. Diese Klasse formt Gehäuse und Lampen-Offsets
 ## entsprechend um. Ein Modell mit Root-Extra `ausleger_achse = "+x"` (Wunsch
-## B96) braucht das nicht; dann kann die Datei weg.
+## B97) braucht das nicht; dann kann die Datei weg.
 
 ## Root-Extra eines Modells, das die Einbau-Regel schon erfüllt.
 const AXIS_KEY := &"ausleger_achse"
