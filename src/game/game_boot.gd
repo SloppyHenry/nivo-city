@@ -10,7 +10,12 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	game.name = "GameSession"
 	world.add_child(game)
 	game.setup(build, parts[0], parts[1], parts[2], parts[3])
-	game.host = world.get_node("GameHost") as GameHost
+	game.host = world.get_node_or_null("GameHost") as GameHost
+	if GameContext.net_mode != GameContext.Net.NONE:
+		game.net = NetSession.new()
+		game.net.name = "NetSession"
+		game.net.setup(game, game.host, world.get_node("GameClient") as GameClient)
+		game.add_child(game.net)
 	_show_status_in_play(build, world.get_node("Hud/StatusLine") as StatusLine)
 	if GameContext.open_new_map:
 		GameContext.open_new_map = false

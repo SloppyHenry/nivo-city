@@ -36,6 +36,24 @@ func _ready() -> void:
 	_settings.pressed.connect(_on_settings_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
 	_start.grab_focus()
+	_show_notice()
+
+
+## Hinweis aus der letzten Runde (Verbindungsabbruch) einmal zeigen.
+func _show_notice() -> void:
+	if GameContext.menu_notice.is_empty():
+		return
+	var box := MenuScreen.new("HINWEIS", "Enter weiter")
+	box.name = "Notice"
+	var text := Label.new()
+	text.text = GameContext.menu_notice
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 240.0
+	box.list.add_child(text)
+	box.add_button("OK", box.closed.emit)
+	GameContext.menu_notice = ""
+	_open_overlay(box, _start)
+	box.focus_first()
 
 
 ## Shader-Parameter des Hintergrunds aus der Palette füllen.
