@@ -190,10 +190,9 @@ func apply(data: Dictionary) -> void:
 ## Spielfigur an die Stelle [param s] {x, z, yaw, modus} stellen.
 func place(s: Dictionary) -> void:
 	var pos := Vector2(float(s["x"]), float(s["z"]))
-	var near := MapGeometry.nearest_street(_build.map, pos)
-	var lost := near.is_empty() or (near["pos"] as Vector2).distance_to(pos) > MAX_STREET_DISTANCE
 	var yaw := float(s["yaw"])
-	if lost:
+	# Im Mehrspieler gilt die Stelle des Servers, auch abseits der Straßen.
+	if net == null and _off_street(pos):
 		var start := MapGeometry.nearest_street(
 			_build.map, BuildPlayer.start_point(_build.map, pos)
 		)
@@ -202,13 +201,12 @@ func place(s: Dictionary) -> void:
 			var dir: Vector2 = start["dir"]
 			yaw = atan2(dir.x, dir.y)
 		show_notice("Gespeicherte Stelle gibt es nicht mehr – Start am Startpunkt")
-	if _drive.car != null:
-		_drive.car.place(pos, yaw)
-	var mode := int(s["modus"]) as PlayerModeSwitch.Mode
-	# Wer zu Fuß geht, erscheint am Blickziel der freien Kamera.
-	_bird.target = Vector3(pos.x, 0.0, pos.y)
-	if mode != PlayerModeSwitch.Mode.AUTO and _modes.mode != mode:
-		_modes.call(&"_enter", mode)
+	_modes.put(pos, yaw, int(s["modus"]) as PlayerModeSwitch.Mode)
+
+
+func _off_street(pos: Vector2) -> bool:
+	var near := MapGeometry.nearest_street(_build.map, pos)
+	return near.is_empty() or (near["pos"] as Vector2).distance_to(pos) > MAX_STREET_DISTANCE
 
 
 func open_pause() -> void:

@@ -66,7 +66,7 @@ const OPTIONAL: Dictionary = {
 	HALLO: {"name": Kind.TEXT, "token": Kind.TEXT},
 	WILLKOMMEN: {"karte": Kind.MAP, "token": Kind.TEXT},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
-	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
+	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP},
 }
 ## Größte Verschachtelung und größte Länge einer kodierten Nachricht.
 const MAX_DEPTH := 8

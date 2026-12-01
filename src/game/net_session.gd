@@ -19,6 +19,7 @@ func setup(p_session: GameSession, p_host: GameHost, p_client: GameClient) -> vo
 	host = p_host
 	client = p_client
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	client.corrected.connect(session.place)
 	client.disconnected.connect(
 		func(reason: String) -> void: fail("Verbindung beendet: %s" % reason)
 	)
@@ -99,6 +100,7 @@ func _keep_token(token: String, server: String, player_id: String) -> void:
 func _place(state: ClientState) -> void:
 	if not state.spot.is_empty():
 		session.place(state.spot)
+	client.holding = false
 	if not is_host():
 		session.show_notice("Beigetreten als %s" % state.name)
 

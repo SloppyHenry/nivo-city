@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ende-zu-Ende G1b: headless Server und zwei headless Clients auf localhost.
-# Beitritt, Bewegung, Testbuchung, Trennen, Weltstand, Neustart; misst Latenz und Bandbreite.
+# Beitritt, Bewegung, abgelehnte Testbuchung, Trennen, Weltstand, Neustart; misst Latenz und Bandbreite.
 #   tools/dev/g1b_e2e.sh [--tls]
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -58,7 +58,7 @@ import json, sys
 world = json.load(open(sys.argv[1]))
 players = world["spieler"]
 checks = {
-    "Weltstand: Anna 210 CR": players["anna"]["geld"]["bar"] == 210,
+    "Weltstand: Anna 200 CR": players["anna"]["geld"]["bar"] == 200,
     "Weltstand: Ben 200 CR": players["ben"]["geld"]["bar"] == 200,
     "Weltstand: Lage zu Fuß": all(p["lage"]["modus"] == 1 for p in players.values()),
     "Weltstand: kein lokaler Spieler": "lokal" not in players,
@@ -70,7 +70,7 @@ sys.exit(0 if all(checks.values()) else 1)
 PY
 
 start_server 2
-client --role pruefe --name Anna --geld 210 >"$OUT/pruefe.log" 2>&1 || FAILED=1
+client --role pruefe --name Anna --geld 200 >"$OUT/pruefe.log" 2>&1 || FAILED=1
 grep -h "^E2E" "$OUT/pruefe.log"
 stop_server
 

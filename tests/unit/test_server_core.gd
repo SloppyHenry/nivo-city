@@ -139,10 +139,11 @@ func test_jumps_are_rejected() -> void:
 	assert_eq(_move(core, Vector2(2.0e6, 0.0), M.VOGEL).size(), 1, "außerhalb")
 
 
-func test_waiting_widens_reach_and_bird_is_free() -> void:
+func test_waiting_saves_up_a_second_and_bird_is_free() -> void:
 	var core := _greeted()
 	_move(core, Vector2.ZERO, M.AUTO)
-	assert_eq(_move(core, Vector2(200.0, 0.0), M.AUTO, 10.0).size(), 0, "10 s Fahrt")
+	assert_eq(_move(core, Vector2(200.0, 0.0), M.AUTO, 10.0).size(), 1, "nichts angespart")
+	assert_eq(_move(core, Vector2(30.0, 0.0), M.AUTO).size(), 0, "eine Sekunde Fahrt")
 	assert_eq(_move(core, Vector2(900.0, 900.0), M.VOGEL).size(), 0, "Vogel")
 	assert_eq(_move(core, Vector2(-400.0, 0.0), M.AUTO).size(), 0, "vom Vogel ins Auto")
 

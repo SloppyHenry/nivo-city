@@ -20,6 +20,7 @@ var _rejected: Array[String] = []
 var _gone := ""
 var _walking := false
 var _origin := Vector2.ZERO
+var _base := Vector2.INF
 var _failed := 0
 
 
@@ -82,6 +83,10 @@ func _join(name: String) -> bool:
 	_check("%s: Beitritt" % name, ok, _gone)
 	if ok:
 		print("E2E MESSUNG %s Beitritt ms: %d" % [name, Time.get_ticks_msec() - started])
+		# Gegangen wird neben der Stelle, die der Server kennt; x und z sind der Versatz.
+		if _base == Vector2.INF:
+			var spot := _client.state.spot
+			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
 
 
@@ -90,9 +95,11 @@ func _walk() -> void:
 	if not _walking or _client == null or not _client.state.welcomed:
 		return
 	var now := Time.get_unix_time_from_system()
-	var x := _origin.x + pingpong(now, 6.0)
+	if _base == Vector2.INF:
+		return
+	var at := _base + _origin + Vector2(pingpong(now, 6.0), 0.0)
 	var stamp := fposmod(now, 1000.0)
-	_client.report_movement(Vector2(x, _origin.y), stamp, PlayerModeSwitch.Mode.FUSS)
+	_client.report_movement(at, stamp, PlayerModeSwitch.Mode.FUSS)
 
 
 func _on_players(list: Array) -> void:
@@ -115,8 +122,9 @@ func _role_a(name: String) -> void:
 	_check("sieht Ben", await _wait(30.0, func() -> bool: return _others.has("ben")))
 	await _measure(name)
 	_client.request_test_booking()
-	var booked := await _wait(5.0, func() -> bool: return _client.state.cash == 210)
-	_check("Testbuchung: 210 CR", booked, str(_client.state.cash))
+	var refused := await _wait(5.0, func() -> bool: return _rejected.has("verboten"))
+	_check("Testbuchung als Gast abgelehnt", refused and _client.state.cash == 200)
+	_rejected.erase("verboten")
 	await _second_login(name)
 	_check("Ben ist weg", await _wait(30.0, func() -> bool: return not _others.has("ben")))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
@@ -125,7 +133,7 @@ func _role_a(name: String) -> void:
 	await _wait(1.0, func() -> bool: return false)
 	_client.queue_free()
 	if await _join(name):
-		_check("zurück: 210 CR", _client.state.cash == 210, str(_client.state.cash))
+		_check("zurück: 200 CR", _client.state.cash == 200, str(_client.state.cash))
 		_check("zurück: Lage bekannt", not _client.state.spot.is_empty())
 
 

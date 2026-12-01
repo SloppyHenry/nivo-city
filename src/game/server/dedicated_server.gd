@@ -30,7 +30,8 @@ func _start(args: ServerArgs) -> String:
 	host = GameHost.new()
 	host.name = "GameHost"
 	host.setup(null)
-	host.load_world(args.world, SaveGame.map_ref("" if neontal else dir, map.map_name))
+	var ref := SaveGame.map_ref("" if neontal else dir, map.map_name)
+	host.load_world(args.world, ref, ServerSpawn.of(map))
 	var err := host.listen(args.port, args.tls, args.max_guests)
 	if err != OK:
 		return "Port %d nicht belegbar: %s" % [args.port, error_string(err)]

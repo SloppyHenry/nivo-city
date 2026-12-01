@@ -14,6 +14,8 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Antwortzeit eines `ping` in ms.
 signal ping_measured(ms: float)
+## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
+signal corrected(spot: Dictionary)
 ## Der Server hat ein neues Token vergeben; sofort aufheben.
 signal token_issued(token: String)
 ## Die Netzverbindung ist zu Ende; einmalig.
@@ -29,6 +31,10 @@ const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 var state := ClientState.new()
 ## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
 var token: String = ""
+## false: Der Server lässt diesen Spieler nicht in den Vogel, also nicht melden.
+var may_fly: bool = true
+## true: noch keine Bewegungen melden (die Figur steht noch nicht richtig).
+var holding: bool = false
 ## Prüfsumme der eigenen Karte; "" = nicht prüfen (derselbe Prozess).
 var map_checksum: String = ""
 
@@ -94,6 +100,8 @@ func _process(delta: float) -> void:
 
 ## Vermerkt die eigene Lage; gesendet wird höchstens zehnmal je Sekunde.
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
+	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
+		return
 	_movement.offer(pos, yaw, mode)
 
 
@@ -152,6 +160,10 @@ func _on_message(msg: Dictionary) -> void:
 			_last_error = str(msg["text"])
 			print("GameClient: Server lehnt ab (%s): %s" % [msg["code"], _last_error])
 			rejected.emit(str(msg["code"]), _last_error)
+			var spot := ServerSections.spot(msg.get("lage"))
+			if not spot.is_empty():
+				_movement.clear()
+				corrected.emit(spot)
 		GameMessage.PONG:
 			var sent: int = _pings.get(int(msg["anfrage_id"]), 0)
 			if _pings.erase(int(msg["anfrage_id"])):

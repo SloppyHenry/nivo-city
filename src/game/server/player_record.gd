@@ -20,6 +20,9 @@ var mode: int = PlayerModeSwitch.Mode.VOGEL
 var has_spot: bool = false
 ## Serverzeit in Sekunden, zu der die Lage anerkannt wurde.
 var seen_at: float = 0.0
+## Wegvorrat in m und Zeit des letzten Umsteige-Zuschlags ([MovementCheck]).
+var budget: float = 0.0
+var switched_at: float = 0.0
 
 
 func _init(player_id: String = "") -> void:
