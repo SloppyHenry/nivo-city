@@ -118,6 +118,12 @@ func restore(data: Dictionary) -> void:
 	_hub.deliver(_core.restore(GameMessage.LOCAL_PLAYER, data))
 
 
+## Anzeigename eines bekannten Spielers, sonst die ID.
+func player_name(player_id: String) -> String:
+	var record := _core.record(player_id)
+	return player_id if record == null else record.name
+
+
 ## Uhr laufen lassen (Spiel) oder anhalten (Laden, Bauen).
 func set_clock_running(running: bool) -> void:
 	_core.clock.paused = not running

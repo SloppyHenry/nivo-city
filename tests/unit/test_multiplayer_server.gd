@@ -277,3 +277,4 @@ func test_spot_is_checked() -> void:
 	assert_eq(ServerSections.spot({"x": 1, "z": 2, "yaw": 0, "modus": 9}), {})
 	assert_eq(ServerSections.spot({"x": 1.0e9, "z": 2, "yaw": 0, "modus": 1}), {})
 	assert_eq(ServerSections.spot({"x": 1, "z": 2, "yaw": 0, "modus": 1})["x"], 1.0)
+	assert_eq(ServerSections.MAX_MODE, PlayerModeSwitch.Mode.size() - 1)

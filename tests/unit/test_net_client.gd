@@ -87,3 +87,21 @@ func test_welcome_carries_spot() -> void:
 	var snap := {"lage": {"x": 3.0, "z": 4.0, "yaw": 0.5, "modus": 1}}
 	state.apply(GameMessage.welcome(1, "anna", snap))
 	assert_eq(state.spot["x"], 3.0)
+
+
+func test_menu_inputs() -> void:
+	assert_eq(MultiplayerScreen.input_problem("Anna", "24560"), "")
+	assert_true(MultiplayerScreen.input_problem("A", "24560") != "")
+	for port: String in ["", "80", "70000", "abc"]:
+		assert_true(MultiplayerScreen.input_problem("Anna", port) != "", port)
+
+
+func test_map_picker_can_hide_new_map() -> void:
+	var with_new := MapPicker.new()
+	with_new._fill()
+	var without := MapPicker.new()
+	without.allow_new = false
+	without._fill()
+	assert_eq(without.list.get_child_count(), with_new.list.get_child_count() - 1)
+	with_new.free()
+	without.free()

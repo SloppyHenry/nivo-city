@@ -9,6 +9,9 @@ const NAME_LENGTH := 16
 const DEFAULT_AVATAR_SEED := 4242
 ## Größter Avatar-Eintrag als JSON-Text.
 const MAX_AVATAR_LENGTH := 4096
+## Höchster Wert von `modus` ([enum PlayerModeSwitch.Mode]). Bewusst ohne Verweis auf die
+## Klasse: [SaveGame] soll sich ohne Spielwelt und Autoloads übersetzen lassen.
+const MAX_MODE := 2
 
 
 ## Alle drei Abschnitte eines neuen Spielers.
@@ -71,7 +74,7 @@ static func spot(raw: Variant) -> Dictionary:
 	var x := float(d["x"])
 	var z := float(d["z"])
 	var mode := int(d["modus"])
-	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or not MovementRules.is_mode(mode):
+	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or mode < 0 or mode > MAX_MODE:
 		return {}
 	return {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
 

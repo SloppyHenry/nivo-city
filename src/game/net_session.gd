@@ -96,7 +96,7 @@ func _place(state: ClientState) -> void:
 
 func _announce(player_id: String, what: String) -> void:
 	if player_id != GameMessage.LOCAL_PLAYER:
-		session.show_notice("%s %s" % [player_id, what])
+		session.show_notice("%s %s" % [host.player_name(player_id), what])
 
 
 func _leave() -> void:
