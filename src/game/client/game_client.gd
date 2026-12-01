@@ -29,6 +29,8 @@ const SILENCE_SECONDS := 10.0
 const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 
 var state := ClientState.new()
+## Die Server-Uhr (Ampeln im Mehrspieler).
+var server_time := ServerTime.new()
 ## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
 var token: String = ""
 ## false: Der Server lässt diesen Spieler nicht in den Vogel, also nicht melden.
@@ -86,6 +88,7 @@ func _process(delta: float) -> void:
 	_link.poll()
 	if _lost:
 		return
+	server_time.advance(delta)
 	if _remote:
 		_keep_alive(delta)
 	if _lost or not state.welcomed:
@@ -188,6 +191,8 @@ func _apply(msg: Dictionary) -> void:
 			return
 	if not state.apply(msg):
 		return
+	if welcome or str(msg["typ"]) == GameMessage.ZUSTAND:
+		server_time.sync(state.clock_seconds)
 	if welcome:
 		var frames := Engine.get_process_frames() - _hello_frame
 		print('GameClient: willkommen für "%s" nach %d Frames' % [state.player_id, frames])

@@ -23,6 +23,7 @@ func show_players(list: Array) -> void:
 			figure.setup(id, entry["name"])
 			_figures[id] = figure
 			add_child(figure)
+		_figures[id].mode = entry["mode"]
 		_figures[id].buffer.add(now, entry["pos"], entry["yaw"])
 	for id: String in _figures.keys():
 		if not seen.has(id):
@@ -39,7 +40,7 @@ func count() -> int:
 	return _figures.size()
 
 
-## Geprüfter Eintrag {id, name, pos, yaw}; {} wenn er unbrauchbar ist.
+## Geprüfter Eintrag {id, name, pos, yaw, mode}; {} wenn er unbrauchbar ist.
 static func clean(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
@@ -54,13 +55,22 @@ static func clean(raw: Variant) -> Dictionary:
 		"name": str(d["name"]).left(PlayerName.MAX_LENGTH),
 		"pos": Vector2(spot["x"], spot["z"]),
 		"yaw": spot["yaw"],
+		"mode": spot["modus"],
 	}
 
 
 func _process(delta: float) -> void:
 	var time := _now() - DELAY
+	var road := _road()
 	for figure_node: RemotePlayer in _figures.values():
-		figure_node.advance(time, delta)
+		figure_node.advance(time, delta, road)
+
+
+## Die Fahrbahn der Stadt neben diesem Node; null ohne Stadt (alles flach).
+func _road() -> RoadHeight:
+	var parent := get_parent()
+	var life := null if parent == null else parent.get_node_or_null("CityLife") as CityLife
+	return null if life == null else life.road
 
 
 static func _now() -> float:

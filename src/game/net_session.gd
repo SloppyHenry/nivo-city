@@ -45,11 +45,17 @@ func save(announce: bool = true) -> bool:
 
 
 func _process(_delta: float) -> void:
+	if client.server_time.known:
+		session.share_light_clock(_server_seconds)
 	if not _failure.is_empty():
 		_leave()
 	elif not _started and session.is_playing() and not WorldLoadScreen.is_active():
 		_started = true
 		_start()
+
+
+func _server_seconds() -> float:
+	return client.server_time.seconds
 
 
 func _start() -> void:

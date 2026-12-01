@@ -105,6 +105,12 @@ func _process(delta: float) -> void:
 		_toast.visible = _toast_left > 0.0
 
 
+## Die Ampeln folgen [param clock] (auch nach einem Neubau des Straßennetzes).
+func share_light_clock(clock: Callable) -> void:
+	if _life != null and _life.controller != null:
+		_life.controller.clock = clock
+
+
 func show_notice(text: String) -> void:
 	if text.is_empty():
 		return
