@@ -25,6 +25,8 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_defaults.pressed.connect(_on_defaults_pressed)
 	_back.pressed.connect(close)
+	_defaults.focus_neighbor_right = _defaults.get_path_to(_back)
+	_back.focus_neighbor_left = _back.get_path_to(_defaults)
 	_tabs.tab_changed.connect(_on_tab_changed)
 	_focus_current_tab.call_deferred()
 

@@ -10,7 +10,8 @@ signal cancelled
 
 ## Drehung der Figur mit dem rechten Stick in Radiant je Sekunde.
 const STICK_SPIN := 2.5
-const STICK_DEAD := 0.25
+const HELP := "Q/E Kategorie    Ziehen drehen    Esc zurück"
+const PAD_HELP := "LB/RB Kategorie  ·  R-Stick drehen  ·  Start fertig  ·  B zurück"
 const FIRST_SLOT := "kopf"
 
 var name_edit: LineEdit
@@ -103,8 +104,12 @@ func _build_header() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
-	var help := "Q/E · LB/RB Kategorie    Ziehen · rechter Stick drehen    Esc zurück"
-	head.add_child(AvatarUiStyle.caption(help, NeonPalette.UI_TEXT_DIM))
+	var help := AvatarUiStyle.caption("", NeonPalette.UI_TEXT_DIM)
+	InputHint.attach(help, HELP.to_upper(), PAD_HELP.to_upper())
+	head.add_child(help)
+	var fps_gap := Control.new()  # Platz für die Bildraten-Anzeige oben rechts
+	fps_gap.custom_minimum_size.x = 34.0
+	head.add_child(fps_gap)
 	return head
 
 
@@ -136,7 +141,7 @@ func _build_bar() -> Control:
 	name_edit.focus_mode = Control.FOCUS_NONE if _locked else Control.FOCUS_ALL
 	name_edit.text_changed.connect(func(_t: String) -> void: _check_name())
 	name_edit.text_submitted.connect(func(_t: String) -> void: confirm())
-	name_edit.gui_input.connect(_leave_field)
+	PadKeyboard.attach(name_edit, PlayerName.ALLOWED)
 	bar.add_child(name_edit)
 	_problem = AvatarUiStyle.caption("", NeonPalette.NEON_YELLOW)
 	_problem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -155,13 +160,6 @@ func _button(parent: Control, text: String, cb: Callable) -> NeonButton:
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
-
-
-## ↑ (auch Steuerkreuz) verlässt das Namensfeld.
-func _leave_field(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_up"):
-		name_edit.accept_event()
-		focus_first()
 
 
 ## Prüft den Namen, zeigt den Grund und sperrt die Bestätigung.
@@ -237,10 +235,8 @@ func _on_preview_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	for pad: int in Input.get_connected_joypads():
-		var x := Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X)
-		if absf(x) > STICK_DEAD:
-			_stage.avatar.rotation.y += x * STICK_SPIN * delta
+	var spin := Input.get_axis("look_left", "look_right")
+	_stage.avatar.rotation.y += spin * STICK_SPIN * delta
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -255,6 +251,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_select(panel.neighbor(step))
 		focus_first()
+	elif event.is_action_pressed("pause_menu"):
+		get_viewport().set_input_as_handled()
+		confirm()
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		cancelled.emit()

@@ -10,6 +10,7 @@ signal host_chosen
 signal join_ready(dir: String)
 
 const HINT := "Tab oder ↑↓ Auswahl · Esc zurück"
+const PAD_HINT := "Steuerkreuz Auswahl · A wählen und tippen · B zurück"
 
 var name_edit: LineEdit
 var port_edit: LineEdit
@@ -26,15 +27,15 @@ var _probe: JoinProbe
 
 
 func _init() -> void:
-	super._init("MEHRSPIELER", HINT)
+	super._init("MEHRSPIELER", HINT, PAD_HINT)
 	name = "MultiplayerScreen"
 	limit_height(230.0)
 
 
 func _ready() -> void:
 	var net: NetworkSettings = Settings.data.network
-	name_edit = _field("Name", net.player_name, PlayerName.MAX_LENGTH)
-	port_edit = _field("Port", str(net.port), 5)
+	name_edit = _field("Name", net.player_name, PlayerName.MAX_LENGTH, PlayerName.ALLOWED)
+	port_edit = _field("Port", str(net.port), 5, "0123456789")
 	tls_check = CheckButton.new()
 	tls_check.text = "Verschlüsselt (TLS)"
 	tls_check.button_pressed = net.tls
@@ -80,7 +81,7 @@ static func input_problem(player_name: String, port: String) -> String:
 	return ""
 
 
-func _field(label: String, value: String, length: int) -> LineEdit:
+func _field(label: String, value: String, length: int, allowed: String = "") -> LineEdit:
 	var caption := Label.new()
 	caption.text = label
 	caption.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
@@ -88,21 +89,9 @@ func _field(label: String, value: String, length: int) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.text = value
 	edit.max_length = length
-	edit.gui_input.connect(_leave_field.bind(edit))
+	PadKeyboard.attach(edit, allowed)
 	list.add_child(edit)
 	return edit
-
-
-## ↑/↓ (auch Steuerkreuz) verlassen das Feld; sonst behielte es die Tasten.
-func _leave_field(event: InputEvent, edit: LineEdit) -> void:
-	var next: Control = null
-	if event.is_action_pressed("ui_down"):
-		next = edit.find_next_valid_focus()
-	elif event.is_action_pressed("ui_up"):
-		next = edit.find_prev_valid_focus()
-	if next != null:
-		edit.accept_event()
-		next.grab_focus()
 
 
 ## Eingaben prüfen und speichern; false mit Meldung, wenn sie nicht taugen.

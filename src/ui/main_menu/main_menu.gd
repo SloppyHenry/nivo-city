@@ -45,7 +45,7 @@ func _ready() -> void:
 func _show_notice() -> void:
 	if GameContext.menu_notice.is_empty():
 		return
-	var box := MenuScreen.new("HINWEIS", "Enter weiter")
+	var box := MenuScreen.new("HINWEIS", "Enter weiter", "A weiter")
 	box.name = "Notice"
 	var text := Label.new()
 	text.text = GameContext.menu_notice
@@ -77,6 +77,7 @@ func _setup_labels() -> void:
 	_subtitle.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_version.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	InputHint.attach(_hint, _hint.text, "Steuerkreuz Auswahl · A Bestätigen")
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
 

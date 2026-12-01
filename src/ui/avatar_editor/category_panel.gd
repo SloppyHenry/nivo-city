@@ -46,6 +46,7 @@ func setup(catalog: AvatarCatalog) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.x = 176
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	add_child(scroll)
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL

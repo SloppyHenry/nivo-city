@@ -1,6 +1,9 @@
 class_name PauseMenu
 extends MenuScreen
-## Pausemenü im Spiel: Weiter, Aussehen, Speichern, Laden, Bauen, Hauptmenü, Beenden.
+## Pausemenü im Spiel: Weiter, Aussehen, Speichern, Laden, Bauen, Hauptmenü,
+## Einstellungen, Beenden.
+
+const SETTINGS_MENU := "res://src/ui/settings_menu/settings_menu.tscn"
 
 var session: GameSession
 
@@ -9,7 +12,7 @@ var _sub: Control
 
 
 func _init() -> void:
-	super._init("PAUSE", "Esc weiter")
+	super._init("PAUSE", "Esc weiter", "B weiter")
 	name = "PauseMenu"
 
 
@@ -21,6 +24,7 @@ func _ready() -> void:
 	if not GameContext.play_only:
 		add_button("Zurück zum Bauen", session.return_to_build)
 	add_button("Hauptmenü", session.to_main_menu)
+	add_button("Einstellungen", _open_settings)
 	add_button("Beenden", session.quit_game)
 	focus_first()
 
@@ -45,6 +49,14 @@ func _open_look() -> void:
 	editor.confirmed.connect(_on_look)
 	_sub = editor
 	add_child(editor)
+
+
+## Einstellungen über der Welt; sie speichern und entfernen sich selbst.
+func _open_settings() -> void:
+	var settings := (load(SETTINGS_MENU) as PackedScene).instantiate() as SettingsMenu
+	settings.closed.connect(_close_sub)
+	_sub = settings
+	add_child(settings)
 
 
 ## Anfrage abschicken und weiterspielen: der Server antwortet erst, wenn er wieder läuft.
@@ -86,5 +98,9 @@ func _on_slot(slot: String, saving: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _sub != null:
+		return
+	if event.is_action_pressed("pause_menu"):
+		get_viewport().set_input_as_handled()
+		closed.emit()
 		return
 	super._unhandled_input(event)
