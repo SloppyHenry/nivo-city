@@ -3,11 +3,15 @@ extends RefCounted
 ## Spielstände unter `user://spielstaende/<platz>/` (stand.json + vorschau.png), getrennt von
 ## Karten. Ein Stand verweist nur auf die Karte (Art, Kennung, Prüfsumme der karte.json).
 ## Gelesen wird nur Text; jede Abweichung ergibt einen leeren Stand statt eines Absturzes.
+## Die Abschnitte `profil`, `geld` und `uhr` schreibt nur der Server ([ServerSections]);
+## sind sie kaputt, gelten dort Standardwerte. Stände der Version 1 werden umgewandelt.
 
 const ROOT := "user://spielstaende"
 const FILE := "stand.json"
 const PREVIEW := "vorschau.png"
-const VERSION := 1
+const VERSION := 2
+## Älteste Version, die noch gelesen wird.
+const FIRST_VERSION := 1
 const MAX_BYTES := 64 * 1024
 const SLOT_COUNT := 5
 const QUICK := "schnell"
@@ -131,7 +135,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
 	var d: Dictionary = raw
-	if int(d.get("version", 0)) != VERSION:
+	var version: Variant = d.get("version")
+	if not _num(version) or int(version) < FIRST_VERSION or int(version) > VERSION:
 		return {}
 	var karte: Variant = d.get("karte")
 	var spieler: Variant = d.get("spieler")
@@ -149,13 +154,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 			return {}
 	var out := {
 		"version": VERSION,
-		"karte":
-		{
-			"art": str(k["art"]),
-			"id": str(k["id"]).left(80),
-			"name": str(k["name"]).left(80),
-			"pruefsumme": str(k["pruefsumme"]).left(80),
-		},
+		"karte": _bounded_map(k),
 		"spieler":
 		{
 			"modus": clampi(int(s.get("modus", 2)), 0, 2),
@@ -163,19 +162,30 @@ static func sanitize(raw: Variant) -> Dictionary:
 			"z": float(s["z"]),
 			"yaw": float(s["yaw"]),
 		},
-		"tageszeit": _clamped(d.get("tageszeit"), 0.0, 24.0),
-		"spielzeit": _clamped(d.get("spielzeit"), 0.0, 1.0e9),
 		"datum": str(d.get("datum", "")).left(40),
 	}
+	out.merge(ServerSections.sanitize(d if int(version) == VERSION else _from_v1(d)))
+	return out
+
+
+## Geprüfte Kartenangabe mit gekürzten Texten.
+static func _bounded_map(karte: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in ["art", "id", "name", "pruefsumme"]:
+		out[key] = str(karte[key]).left(80)
+	return out
+
+
+## Server-Abschnitte eines Stands der Version 1: Name „Gast“, Figur aus dem festen Seed,
+## Startgeld; die Uhr übernimmt die alte Spielzeit.
+static func _from_v1(old: Dictionary) -> Dictionary:
+	var out := ServerSections.defaults()
+	out["uhr"] = {"sekunden": old.get("spielzeit")}
 	return out
 
 
 static func _num(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(float(v)) and absf(float(v)) < LIMIT
-
-
-static func _clamped(v: Variant, lo: float, hi: float) -> float:
-	return clampf(float(v), lo, hi) if _num(v) or (v is float and is_finite(v)) else 0.0
 
 
 ## Übersicht aller Plätze für Menüs: {slot, label, leer, ok, daten, vorschau}.

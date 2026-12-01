@@ -1,6 +1,7 @@
 class_name GameSession
 extends Node
-## Sitzung im Spielmodus: Spielzeit, Pause, Speichern, Laden, Autosave, Hinweise.
+## Sitzung im Spielmodus: Pause, Speichern, Laden, Autosave, Hinweise. Spielzeit, Geld und
+## Profil hält der Server; die Sitzung holt und übergibt sie über [member host].
 ## Läuft als Kind der Welt; [BuildMode] legt sie an und übergibt die Bausteine.
 ## ESC öffnet im Spielen das Pausemenü (statt zurück ins Hauptmenü), F5/F9 sind
 ## Schnellspeichern und Schnellladen.
@@ -11,7 +12,8 @@ const PREVIEW_SIZE := Vector2i(160, 90)
 ## Weiter als so viele Meter von der nächsten Straße: gespeicherte Stelle gilt als ungültig.
 const MAX_STREET_DISTANCE := 30.0
 
-var play_seconds: float = 0.0
+## Server der Welt; liefert und übernimmt den Server-Teil der Spielstände.
+var host: GameHost
 
 var _build: BuildMode
 var _drive: DriveController
@@ -92,8 +94,8 @@ func _process(delta: float) -> void:
 	if _boot_frames > 0:
 		_boot_step()
 		return
-	if is_playing() and not get_tree().paused:
-		play_seconds += delta
+	var loading := WorldLoadScreen.is_active()
+	host.set_clock_running(is_playing() and not loading and not get_tree().paused)
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast.visible = _toast_left > 0.0
@@ -109,34 +111,20 @@ func show_notice(text: String) -> void:
 
 ## Aktueller Zustand im Dateiformat von [SaveGame].
 func capture() -> Dictionary:
-	var spot := _player_spot()
-	return {
+	var spot := _modes.spot()
+	var data := {
 		"karte": SaveGame.map_ref(_active_dir, _build.map.map_name),
 		"spieler":
 		{
 			"modus": int(_modes.mode),
 			"x": spot.x,
 			"z": spot.y,
-			"yaw": _yaw(),
+			"yaw": _modes.heading(),
 		},
-		"tageszeit": SaveGame.clock_hours(play_seconds),
-		"spielzeit": play_seconds,
 		"datum": Time.get_datetime_string_from_system(),
 	}
-
-
-func _player_spot() -> Vector2:
-	if _modes.mode == PlayerModeSwitch.Mode.AUTO and _drive.car != null:
-		return Vector2(_drive.car.position.x, _drive.car.position.z)
-	if _modes.mode == PlayerModeSwitch.Mode.FUSS and _modes.avatar != null:
-		return Vector2(_modes.avatar.position.x, _modes.avatar.position.z)
-	return Vector2(_bird.target.x, _bird.target.z)
-
-
-func _yaw() -> float:
-	if _drive.car != null:
-		return _drive.car.physics.yaw
-	return _bird.yaw
+	data.merge(host.snapshot())
+	return data
 
 
 ## Verkleinerter Bildschirminhalt der Spielwelt; leer, wenn es kein Bild gibt (ohne Fenster).
@@ -181,9 +169,10 @@ func quick_load() -> bool:
 	return load_slot(SaveGame.QUICK)
 
 
-## Gespeicherten Zustand nach dem Laden der Welt anwenden (Position, Modus, Zeit).
+## Gespeicherten Zustand nach dem Laden der Welt anwenden (Server-Teil, Position, Modus).
+## [param data] muss durch [method SaveGame.sanitize] gegangen sein.
 func apply(data: Dictionary) -> void:
-	play_seconds = float(data.get("spielzeit", 0.0))
+	host.restore(data)
 	var s: Dictionary = data["spieler"]
 	var pos := Vector2(float(s["x"]), float(s["z"]))
 	var near := MapGeometry.nearest_street(_build.map, pos)

@@ -6,6 +6,8 @@ extends Node
 
 ## Der Modus hat gewechselt.
 signal mode_changed(mode: Mode)
+## Lage des Spielers (xz, Blickrichtung, Modus), je Physik-Schritt und nach Moduswechseln.
+signal pose_changed(pos: Vector2, yaw: float, mode: Mode)
 
 enum Mode { VOGEL, FUSS, AUTO }
 ## Wunsch aus einer Taste.
@@ -29,6 +31,8 @@ func setup(camera: DebugCamera, city: CityLife, drive: DriveController) -> void:
 	_city = city
 	_drive = drive
 	_drive.driving_changed.connect(_on_driving_changed)
+	# Erst am Frame-Ende: Nach dem Wechsel wird die Figur oft noch versetzt (Laden).
+	mode_changed.connect(func(_mode: Mode) -> void: report_pose.call_deferred())
 
 
 ## Zielmodus aus aktuellem Modus und Wunsch; [param car_near] = Auto in Reichweite.
@@ -51,6 +55,34 @@ static func next(current: Mode, wish: Wish, car_near: bool) -> Mode:
 ## Index des nächsten Punkts innerhalb von [param radius] um [param at], sonst −1.
 static func nearest(points: Array[Vector2], at: Vector2, radius: float) -> int:
 	return DriveController.pick_index(points, at, radius)
+
+
+## Stelle des Spielers in der xz-Ebene: Auto, Figur oder Blickziel der freien Kamera.
+func spot() -> Vector2:
+	if mode == Mode.AUTO and _drive.car != null:
+		return Vector2(_drive.car.position.x, _drive.car.position.z)
+	if mode == Mode.FUSS and avatar != null:
+		return Vector2(avatar.position.x, avatar.position.z)
+	return Vector2(_camera.target.x, _camera.target.z)
+
+
+## Blickrichtung um y passend zu [method spot].
+func heading() -> float:
+	if mode == Mode.AUTO and _drive.car != null:
+		return _drive.car.physics.yaw
+	if mode == Mode.FUSS and avatar != null:
+		return avatar.yaw
+	return _camera.yaw
+
+
+## Meldet die aktuelle Lage über [signal pose_changed].
+func report_pose() -> void:
+	if _camera != null:
+		pose_changed.emit(spot(), heading(), mode)
+
+
+func _physics_process(_delta: float) -> void:
+	report_pose()
 
 
 ## Tasten in Wünsche übersetzen und den Modus wechseln.
