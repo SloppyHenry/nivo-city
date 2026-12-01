@@ -67,8 +67,8 @@ func _walk() -> void:
 	var t := Time.get_ticks_usec()
 	modes.call(&"_enter", 1)
 	print("G2 Figur erzeugt in %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
-	Input.action_press(&"car_forward")
-	Input.action_press(&"car_left", 0.25)
+	Input.action_press(&"move_forward")
+	Input.action_press(&"look_right", 0.45)
 	_variant(modes.get("avatar").get("body"))
 
 

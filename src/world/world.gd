@@ -13,7 +13,7 @@ const HINT: String = (
 const DRIVE_HINT: String = (
 	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "C/E: aussteigen · G/ESC: Vogel"
 )
-const WALK_HINT: String = "W/S: laufen · A/D: drehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
+const WALK_HINT: String = "WASD: laufen · Maus: umsehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud

@@ -15,6 +15,7 @@ var _max_height := 200.0
 
 func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	theme = UiTheme.build()
+	add_to_group(MouseCapture.OVERLAY_GROUP)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()

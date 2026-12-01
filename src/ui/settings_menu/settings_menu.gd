@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Halbtransparentes Einstellungs-Overlay mit drei Reitern; speichert beim Schließen.
+## Halbtransparentes Einstellungs-Overlay mit vier Reitern; speichert beim Schließen.
 ##
 ## Der Reiterwechsel erfolgt über `ui_tab_previous`/`ui_tab_next`; der Fokus
 ## wandert danach auf das erste Steuerelement des aktuellen Reiters.
@@ -12,6 +12,7 @@ signal closed
 @onready var _display_tab: DisplayTab = %DisplayTab
 @onready var _graphics_tab: GraphicsTab = %GraphicsTab
 @onready var _audio_tab: AudioTab = %AudioTab
+@onready var _controls_tab: ControlsTab = %ControlsTab
 @onready var _defaults: NeonButton = %DefaultsButton
 @onready var _back: NeonButton = %BackButton
 
@@ -19,6 +20,7 @@ signal closed
 ## Theme anlegen, Dimmung setzen, Signale verbinden, Fokus holen.
 func _ready() -> void:
 	theme = NeonThemeBuilder.build()
+	add_to_group(MouseCapture.OVERLAY_GROUP)
 	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.7)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_defaults.pressed.connect(_on_defaults_pressed)
@@ -74,6 +76,8 @@ func _current_first_focus() -> Control:
 			return _graphics_tab.first_focus()
 		2:
 			return _audio_tab.first_focus()
+		3:
+			return _controls_tab.first_focus()
 		_:
 			return null
 
@@ -93,6 +97,10 @@ func _on_defaults_pressed() -> void:
 			Settings.data.audio.reset()
 			Settings.commit(&"audio")
 			_audio_tab.refresh()
+		3:
+			Settings.data.controls.reset()
+			Settings.commit(&"controls")
+			_controls_tab.refresh()
 
 
 ## Speichern, das „closed“-Signal melden und das Overlay entfernen.
