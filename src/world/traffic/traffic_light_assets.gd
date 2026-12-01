@@ -3,16 +3,26 @@ extends RefCounted
 ## GLB-Gehäuse und Lampen-Offsets der Ampeln (A1.1): das Gehäuse ist
 ## GlbFlattener.flatten(ampel) ohne die schaltbaren Licht-Teile; die Lampen-
 ## Positionen kommen aus part_transform der licht_*-Teile (relativ zum Root).
+## Einbau-Regel der Fahrzeugampel: Ursprung am Mastfuß, Ausleger entlang +X
+## (über die ankommende Fahrbahn), Schauseite -Z. Ältere Modelle formt
+## [TrafficLightLegacyBoom] um.
 ## Rein: lädt die GLBs einmalig und cached Mesh + Offsets.
 
 const AMPEL := "res://assets/models/strasse/ampel.glb"
 const PED := "res://assets/models/strasse/fussgaengerampel.glb"
 ## Fahrzeugampel: Gehäuse ohne alle Licht-Teile und Taster.
 const VEHICLE_SKIP: PackedStringArray = [
-	"licht_rot", "licht_gelb", "licht_gruen", "licht2_rot", "licht2_gelb", "licht2_gruen", "taster"
+	"licht_rot",
+	"licht_gelb",
+	"licht_gruen",
+	"licht2_rot",
+	"licht2_gelb",
+	"licht2_gruen",
+	"taster",
+	"_fern",
 ]
 ## Fußgängerampel: Gehäuse ohne die beiden Licht-Teile (Taster bleibt drin).
-const PED_SKIP: PackedStringArray = ["licht_steh", "licht_geh"]
+const PED_SKIP: PackedStringArray = ["licht_steh", "licht_geh", "_fern"]
 ## Lampen-Teile je Art, in der Reihenfolge rot, gelb, grün bzw. steh, geh.
 const VEHICLE_LAMPS: PackedStringArray = ["licht_rot", "licht_gelb", "licht_gruen"]
 const PED_LAMPS: PackedStringArray = ["licht_steh", "licht_geh"]
@@ -81,4 +91,16 @@ static func _cache(
 	for suffix: String in lamps:
 		offsets.append(GlbFlattener.part_transform(inst, suffix).origin)
 	_lamp_offsets[kind] = offsets
+	if kind == "vehicle" and TrafficLightLegacyBoom.needed(inst):
+		_adapt_legacy(kind)
 	inst.free()
+
+
+## Gehäuse und Lampen des alten Modells auf die Einbau-Regel umformen; die
+## Fahrzeuglampen sitzen alle am Kopf am Ende des Auslegers.
+static func _adapt_legacy(kind: String) -> void:
+	_housing[kind] = TrafficLightLegacyBoom.adapt_mesh(_housing[kind])
+	var moved: Array[Vector3] = []
+	for v: Vector3 in _lamp_offsets[kind]:
+		moved.append(TrafficLightLegacyBoom.move(v, TrafficLightLegacyBoom.Part.HEAD))
+	_lamp_offsets[kind] = moved
