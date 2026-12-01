@@ -1,18 +1,20 @@
 class_name SettingsData
 extends RefCounted
-## Bündelt die drei Einstellungs-Sektionen und liest/schreibt sie als ConfigFile.
+## Bündelt die Einstellungs-Sektionen und liest/schreibt sie als ConfigFile.
 
 var display: DisplaySettings = DisplaySettings.new()
 var graphics: GraphicsSettings = GraphicsSettings.new()
 var audio: AudioSettings = AudioSettings.new()
+var network: NetworkSettings = NetworkSettings.new()
 
 
-## Erzeugt eine neue ConfigFile mit allen drei Sektionen.
+## Erzeugt eine neue ConfigFile mit allen Sektionen.
 func to_config() -> ConfigFile:
 	var cfg := ConfigFile.new()
 	display.write_to(cfg)
 	graphics.write_to(cfg)
 	audio.write_to(cfg)
+	network.write_to(cfg)
 	return cfg
 
 
@@ -22,4 +24,5 @@ static func from_config(cfg: ConfigFile) -> SettingsData:
 	data.display.read_from(cfg)
 	data.graphics.read_from(cfg)
 	data.audio.read_from(cfg)
+	data.network.read_from(cfg)
 	return data
