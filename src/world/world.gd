@@ -89,6 +89,8 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 			_hint.text = DRIVE_HINT
 		_:
 			_hint.text = HINT
+	if not ($PlayerModeSwitch as PlayerModeSwitch).bird_allowed:
+		_hint.text = _hint.text.replace("G/ESC: Vogel", "Esc: Pause")
 
 
 ## O öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

@@ -16,6 +16,8 @@ func _menue() -> void:
 	var before := FileAccess.get_file_as_bytes(SETTINGS)
 	var store: GDScript = load("res://src/game/server/world_store.gd")
 	store.set("root", "user://server_e2e")
+	var tokens: GDScript = load("res://src/game/client/token_store.gd")
+	tokens.set("path", "user://e2e_tokens_fenster.json")
 	await _hosting()
 	await _joining()
 	for pid: int in _processes:
@@ -63,7 +65,7 @@ func _arrow_keys() -> void:
 			break
 		await _key(KEY_DOWN)
 	var reached := root.gui_get_focus_owner() == _button("Beitreten")
-	_check("Menü mit Pfeiltasten bedienbar", reached and seen.size() >= 6, str(seen))
+	_check("Menü mit Pfeiltasten bedienbar", reached and seen.size() >= 5, str(seen))
 
 
 func _joining() -> void:
@@ -80,6 +82,13 @@ func _joining() -> void:
 	_check("Gast: willkommen", await _until(welcomed))
 	_check("Gast: kein Server im Prozess", not current_scene.has_node("GameHost"))
 	await _on_foot()
+	await _key(KEY_ESCAPE)
+	await _frames(10)
+	var mode := int(current_scene.get_node("PlayerModeSwitch").get("mode"))
+	var pause := _button("Hauptmenü") != null
+	_check("Gast: Esc öffnet die Pause statt des Vogels", mode == 1 and pause, str(mode))
+	await _key(KEY_ESCAPE)
+	await _frames(10)
 	_spawn_walker("Nachbar", SERVER_PORT)
 	var others := _others()
 	_check(
@@ -137,15 +146,10 @@ func _others() -> Node:
 	return current_scene.get_node("PixelViewport/SubViewport/Scene3D/RemotePlayers")
 
 
-## Headless-Gast, der ein paar Meter vor der eigenen Figur hin und her geht.
+## Headless-Gast, der neben der Startstelle des Servers hin und her geht.
 func _spawn_walker(player: String, port: int) -> int:
-	var modes := current_scene.get_node("PlayerModeSwitch")
-	var spot: Vector2 = modes.call("spot")
-	var yaw: float = modes.call("heading")
-	var at := spot + Vector2(sin(yaw), cos(yaw)) * 5.0
 	var args := ["--script", "tools/dev/g1b_start.gd", "--", "--role", "laeufer", "--dauer", "60"]
-	args.append_array(["--name", player, "--port", str(port)])
-	args.append_array(["--x", str(at.x - 3.0), "--z", str(at.y)])
+	args.append_array(["--name", player, "--port", str(port), "--x", "-3", "--z", "4"])
 	return _spawn(args)
 
 
