@@ -69,6 +69,22 @@ func _walk() -> void:
 	print("G2 Figur erzeugt in %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
 	Input.action_press(&"car_forward")
 	Input.action_press(&"car_left", 0.25)
+	_variant(modes.get("avatar").get("body"))
+
+
+## Teilkosten: "ohne" blendet die Figur aus, "starr" hält die Animation an.
+func _variant(body: Node3D) -> void:
+	var args := OS.get_cmdline_user_args()
+	if "ohne" in args:
+		body.visible = false
+		body.process_mode = Node.PROCESS_MODE_DISABLED
+	if "starr" in args:
+		body.process_mode = Node.PROCESS_MODE_DISABLED
+	var meshes := body.find_children("*", "MeshInstance3D", true, false)
+	var surfaces := 0
+	for m: MeshInstance3D in meshes:
+		surfaces += m.mesh.get_surface_count()
+	print("G2 Figur: %d Meshes, %d Flächen" % [meshes.size(), surfaces])
 
 
 func _report() -> void:
@@ -98,4 +114,8 @@ func _report() -> void:
 			]
 		)
 	)
+	var calls := RenderingServer.get_rendering_info(
+		RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME
+	)
+	print("G2 Draw Calls %d" % calls)
 	print("G2 Fenster im Vordergrund: %s" % DisplayServer.window_is_focused())

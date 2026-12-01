@@ -1,6 +1,6 @@
 class_name AvatarController
 extends Node3D
-## Spielfigur zu Fuß: Voxel-Körper der Bürger:innen, Third-Person-Kamera.
+## Spielfigur zu Fuß: der [Avatar] aus dem eigenen Profil, Third-Person-Kamera.
 ##
 ## W/S laufen vor und zurück, A/D drehen, Shift rennt. Die Figur bleibt auf y = 0
 ## und wird aus den Baugrundstücken [member lots] hinausgeschoben.
@@ -17,8 +17,6 @@ const CAM_BACK: float = 4.5
 const CAM_HEIGHT: float = 2.4
 const LOOK_HEIGHT: float = 1.4
 const CAM_FOLLOW: float = 6.0
-## Startwert für das Aussehen der Figur.
-const LOOK_SEED: int = 4242
 
 ## Blickrichtung um y; 0 bedeutet Blick nach +z.
 var yaw: float = 0.0
@@ -26,21 +24,29 @@ var yaw: float = 0.0
 var lots: Array[Rect2] = []
 ## Die Verfolgerkamera (dreht nicht mit der Figur).
 var camera: Camera3D
-## Der sichtbare Körper.
-var body: CitizenBody
+## Die sichtbare Figur.
+var body: Avatar
+## Profil, nach dem die Figur gebaut ist.
+var _profile: Dictionary = {}
 
 
-## Körper und Kamera anlegen.
-func setup(p_lots: Array[Rect2]) -> void:
+## Figur und Kamera anlegen; [param profile] wie [member ClientState.avatar].
+func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
 	lots = p_lots
-	var rng := RandomNumberGenerator.new()
-	rng.seed = LOOK_SEED
-	body = CitizenBody.new()
-	body.setup(CitizenProfileGenerator.generate(rng))
+	body = Avatar.new()
 	add_child(body)
+	show_profile(profile)
 	camera = Camera3D.new()
 	camera.top_level = true
 	add_child(camera)
+
+
+## Zieht die Figur nach [param profile] an; ohne Änderung geschieht nichts.
+func show_profile(profile: Dictionary) -> void:
+	if body == null or (body.config != null and profile == _profile):
+		return
+	_profile = profile.duplicate(true)
+	body.apply(AvatarProfile.config(profile))
 
 
 ## Stellt die Figur auf [param pos] (xz) mit Blickrichtung [param p_yaw].
@@ -78,7 +84,9 @@ func step(delta: float, move: float, turn: float, run: bool) -> void:
 	rotation = Vector3(0.0, yaw, 0.0)
 	var moved: float = position.distance_to(before)
 	if body != null:
-		body.animate(delta, moved, moved > 0.0001)
+		# Rückwärts läuft der Clip rückwärts; gegen die Wand steht die Figur.
+		var pace := moved / delta if delta > 0.0 else 0.0
+		body.motion.move(pace * (-1.0 if move < 0.0 else 1.0))
 
 
 ## Schiebt den Punkt aus allen Baugrundstücken heraus und hält ihn am Boden.

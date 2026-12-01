@@ -12,7 +12,60 @@ func _menue() -> void:
 	if not await _new_game():
 		return
 	await _in_world()
+	await _on_foot()
 	DirAccess.remove_absolute(STORE)
+
+
+const SECOND_PLACE := Vector2(120.0, -40.0)
+
+
+## Zu Fuß an zwei Stellen: Figur laut Server-Profil, Clips stehen/gehen/rennen.
+func _on_foot() -> void:
+	var modes := current_scene.get_node("PlayerModeSwitch")
+	await _key(KEY_E)
+	await _frames(60)
+	_check("zu Fuß", int(modes.get("mode")) == 1, str(modes.get("mode")))
+	var client := current_scene.get_node("GameClient")
+	var wanted: Dictionary = client.get("state").get("avatar")
+	var body: Node = modes.get("avatar").get("body")
+	_check(
+		"Figur wie beim Server",
+		not wanted.is_empty() and body.get("config").call("to_dict") == wanted
+	)
+	await _look(modes, "stehen", "stehen")
+	Input.action_press(&"car_forward")
+	await _frames(60)
+	await _look(modes, "gehen", "gehen")
+	Input.action_press(&"avatar_run")
+	await _frames(60)
+	await _look(modes, "rennen", "rennen")
+	Input.action_release(&"car_forward")
+	Input.action_release(&"avatar_run")
+	await _key(KEY_G)
+	var camera: Object = modes.get("_camera")
+	camera.set("target", Vector3(SECOND_PLACE.x, 0.0, SECOND_PLACE.y))
+	await _frames(90)
+	await _key(KEY_G)
+	await _frames(60)
+	await _look(modes, "ort2", "stehen")
+	await _front(modes.get("avatar"))
+
+
+func _look(modes: Node, shot: String, clip: String) -> void:
+	var motion: Object = modes.get("avatar").get("body").get("motion")
+	var now := str(motion.get("_player").current_animation)
+	_check("Clip " + clip, now.ends_with(clip), now)
+	await _shot_always("fuss_" + shot)
+
+
+## Von vorn: Monitorgesicht mit dem gewählten Ausdruck.
+func _front(figure: Node3D) -> void:
+	figure.set_physics_process(false)
+	var camera: Camera3D = figure.get("camera")
+	var ahead := figure.global_basis.z
+	camera.global_position = figure.global_position + ahead * 2.2 + Vector3(0.0, 1.7, 0.0)
+	camera.look_at(figure.global_position + Vector3(0.0, 1.35, 0.0))
+	await _shot_always("fuss_vorn")
 
 
 ## Editor bedienen und die Karte wählen; true, wenn die Welt im Spielmodus steht.

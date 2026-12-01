@@ -9,6 +9,7 @@ var _booked_at := -1
 
 func _menue() -> void:
 	await _click_node(_button("Neues Spiel"))
+	await _through_editor()
 	await _key(KEY_ENTER)
 	var ok := await _wait_world(true)
 	_check("Welt im Spielmodus", ok)

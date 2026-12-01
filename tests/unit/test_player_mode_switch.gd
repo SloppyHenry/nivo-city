@@ -85,3 +85,14 @@ func test_avatar_blocked_by_lot() -> void:
 		Rect2(-5, 2, 10, 10).has_point(Vector2(a.position.x, a.position.z)), "hinausgeschoben"
 	)
 	a.free()
+
+
+## Die Figur trägt das Profil des Servers und zieht sich beim Wechsel um.
+func test_avatar_shows_profile() -> void:
+	var a := AvatarController.new()
+	var lots: Array[Rect2] = []
+	a.setup(lots, {"seed": 4})
+	assert_eq(a.body.config.to_dict(), AvatarProfile.generate(4).to_dict(), "Start")
+	a.show_profile(AvatarProfile.generate(9).to_dict())
+	assert_eq(a.body.config.to_dict(), AvatarProfile.generate(9).to_dict(), "umgezogen")
+	a.free()
