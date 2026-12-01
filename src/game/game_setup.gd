@@ -43,4 +43,6 @@ static func _host(link: GameLink) -> GameHost:
 		var id := str(ref["id"])
 		var spawn := {} if map == null else ServerSpawn.of(map)
 		host.load_world(ServerArgs.NEONTAL if id.is_empty() else id, ref, spawn)
+		var active := MapSource.active_dir
+		host.share_map(MapSource.NEONTAL_DIR if active.is_empty() else active)
 	return host

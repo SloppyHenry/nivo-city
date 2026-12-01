@@ -28,7 +28,7 @@ start_server() {
   # Container); es bekommt dieselben Parameter. Dann liegt der Weltstand unter SAVE.
   local run=("$GODOT" --headless --path . --)
   [ -n "${SERVER_CMD:-}" ] && run=("$SERVER_CMD")
-  "${run[@]}" --server --port "$PORT" --karte neontal --welt "$WORLD" $TLS \
+  "${run[@]}" --server --port "$PORT" --karte "${KARTE:-neontal}" --welt "$WORLD" $TLS \
     >"$OUT/server_$1.log" 2>&1 &
   SERVER_PID=$!
   for _ in $(seq 1 100); do
@@ -77,6 +77,19 @@ start_server 2
 client --role pruefe --name Anna --geld 200 >"$OUT/pruefe.log" 2>&1 || FAILED=1
 grep -h "^E2E" "$OUT/pruefe.log"
 stop_server
+
+# Gast ohne die Karte: Der Server führt eine eigene Karte (Neontal unter anderem Namen).
+BASE="$(dirname "$(dirname "$(dirname "$SAVE")")")"
+MAPDIR="$BASE/karten/e2e_serverkarte"
+mkdir -p "$MAPDIR"
+sed 's/Neontal/Serverstadt/g' resources/karten/neontal/karte.json >"$MAPDIR/karte.json"
+KARTE=e2e_serverkarte
+WORLD=g1b_e2e_karte
+start_server 3
+client --role ohnekarte --name Cleo >"$OUT/cleo.log" 2>&1 || FAILED=1
+grep -h "^E2E" "$OUT/cleo.log"
+stop_server
+rm -rf "$MAPDIR" "$BASE/server/$WORLD"
 
 if grep -h -E "SCRIPT ERROR|^ERROR" "$OUT"/*.log; then FAILED=1; fi
 grep -h "^SERVER" "$OUT/server_1.log"

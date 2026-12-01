@@ -9,6 +9,8 @@ extends Node
 const WINDOW := 10.0
 
 var _args: Dictionary = {}
+## Karte, mit der der Client beitritt.
+var _map_dir := MapSource.NEONTAL_DIR
 var _client: GameClient
 var _link: NetLink
 ## Zuletzt gemeldete Mitspieler je ID.
@@ -42,12 +44,16 @@ func _ready() -> void:
 func _run() -> void:
 	var role := str(_args.get("role", "a"))
 	var name := str(_args.get("name", "Anna"))
+	if role == "ohnekarte":
+		await _fetch_map(name)
 	if await _join(name):
 		match role:
 			"a":
 				await _role_a(name)
 			"b":
 				await _role_b()
+			"ohnekarte":
+				_check("mit geladener Karte beigetreten", _client.state.welcomed)
 			"pruefe":
 				_check("Neustart: Geld behalten", _client.state.cash == int(_args["geld"]))
 				_check("Neustart: Lage behalten", not _client.state.spot.is_empty())
@@ -70,7 +76,7 @@ func _join(name: String) -> bool:
 	var id := PlayerName.id_of(name)
 	_client.token = TokenStore.read(server, id)
 	_client.token_issued.connect(func(t: String) -> void: TokenStore.store(server, id, t))
-	_client.map_checksum = SaveGame.map_checksum(MapSource.NEONTAL_DIR)
+	_client.map_checksum = SaveGame.map_checksum(_map_dir)
 	_client.players_changed.connect(_on_players)
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
 	_client.rejected.connect(func(code: String, _t: String) -> void: _rejected.append(code))
@@ -87,6 +93,30 @@ func _join(name: String) -> bool:
 			var spot := _client.state.spot
 			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
+
+
+## Gast ohne die Karte des Servers: eigene leere Bibliothek, fragen, laden, prüfen.
+func _fetch_map(name: String) -> void:
+	MapLibrary.root = "user://e2e_gast_karten"
+	for entry: Dictionary in MapLibrary.list():
+		MapLibrary.delete_map(str(entry["id"]))
+	var probe := JoinProbe.new()
+	var got: Array[String] = []
+	var shares: Array[float] = []
+	probe.answered.connect(func(_m: Dictionary, dir: String) -> void: got.append(dir))
+	probe.failed.connect(func(text: String) -> void: got.append("FEHLER " + text))
+	probe.progressed.connect(func(r: float) -> void: shares.append(r))
+	var from := Time.get_ticks_msec()
+	get_tree().root.add_child(probe)
+	probe.ask(_dial(), name, "e2e")
+	await _wait(60.0, func() -> bool: return not got.is_empty())
+	probe.queue_free()
+	var ok := not got.is_empty() and got[0].begins_with(MapLibrary.root + "/server_")
+	_check("Karte vom Server geladen", ok, str(got))
+	if ok:
+		_map_dir = got[0]
+		var spent := Time.get_ticks_msec() - from
+		print("E2E MESSUNG Karte ms: %d, Fortschrittsmeldungen: %d" % [spent, shares.size()])
 
 
 func _dial() -> NetLink:

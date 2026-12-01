@@ -11,6 +11,8 @@ var guard := RateGuard.new()
 ## Sekunden seit dem Verbinden bzw. seit der letzten Nachricht.
 var age: float = 0.0
 var idle: float = 0.0
+## Gelieferte Kartenstücke vor der Anmeldung.
+var map_parts: int = 0
 ## Schon gezählte verworfene Nachrichten der Leitung.
 var counted_drops: int = 0
 

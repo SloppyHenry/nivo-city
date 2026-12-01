@@ -32,6 +32,7 @@ func _start(args: ServerArgs) -> String:
 	host.setup(null)
 	var ref := SaveGame.map_ref("" if neontal else dir, map.map_name)
 	host.load_world(args.world, ref, ServerSpawn.of(map))
+	host.share_map(dir)
 	var err := host.listen(args.port, args.tls, args.max_guests)
 	if err != OK:
 		return "Port %d nicht belegbar: %s" % [args.port, error_string(err)]

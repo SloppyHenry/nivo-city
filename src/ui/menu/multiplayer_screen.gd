@@ -1,7 +1,8 @@
 class_name MultiplayerScreen
 extends MenuScreen
 ## „Mehrspieler“: Name und Port; „Hosten“ führt zur Kartenwahl,
-## „Beitreten“ fragt erst beim Server nach und sucht die passende eigene Karte.
+## „Beitreten“ fragt erst beim Server nach, sucht die passende eigene Karte und lädt sie
+## sonst herunter.
 ## Die Eingaben stehen in den Einstellungen (Sektion `network`).
 
 ## Hosten mit den gespeicherten Angaben.
@@ -121,18 +122,19 @@ func _on_join() -> void:
 	_probe = JoinProbe.new()
 	_probe.answered.connect(_on_answer)
 	_probe.failed.connect(_on_failed)
+	_probe.progressed.connect(_on_progress)
 	add_child(_probe)
-	_probe.ask(NetLink.dial(net.address, net.port), net.player_name)
+	_probe.ask(NetLink.dial(net.address, net.port), net.player_name, net.address)
 
 
-func _on_answer(map: Dictionary) -> void:
+func _on_answer(map: Dictionary, dir: String) -> void:
 	_drop_probe()
-	var dir := MapMatch.find(map)
-	if dir.is_empty():
-		status.text = MapMatch.mismatch_text(map)
-		return
 	status.text = "Lade „%s“ …" % str(map.get("name", ""))
 	join_ready.emit(dir)
+
+
+func _on_progress(ratio: float) -> void:
+	status.text = "Karte wird vom Server geladen … %d %%" % roundi(ratio * 100.0)
 
 
 func _on_failed(text: String) -> void:

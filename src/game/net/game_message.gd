@@ -18,6 +18,8 @@ const AUSKUNFT_ANTWORT := "auskunft_antwort"
 const PING := "ping"
 const PONG := "pong"
 const MITSPIELER := "mitspieler"
+const KARTE_HOLEN := "karte_holen"
+const KARTE_STUECK := "karte_stueck"
 ## Spieler-ID im Einzelspieler.
 const LOCAL_PLAYER := "lokal"
 
@@ -60,6 +62,17 @@ const FIELDS: Dictionary = {
 	PING: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	PONG: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
+	KARTE_HOLEN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "ab": Kind.WHOLE},
+	KARTE_STUECK:
+	{
+		"anfrage_id": Kind.WHOLE,
+		"spieler_id": Kind.TEXT,
+		"ab": Kind.WHOLE,
+		"teile": Kind.WHOLE,
+		"groesse": Kind.WHOLE,
+		"pruefsumme": Kind.TEXT,
+		"daten": Kind.TEXT,
+	},
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {

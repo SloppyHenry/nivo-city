@@ -59,6 +59,11 @@ func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> 
 	WorldStore.apply(_core, WorldStore.read(world))
 
 
+## Die Karte aus [param dir] an Gäste weitergeben, denen sie fehlt.
+func share_map(dir: String) -> void:
+	_core.map_share = MapShare.load_dir(dir)
+
+
 ## Netzzugang öffnen (Port 0 = frei); bei [param tls] verschlüsselt.
 func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUESTS) -> Error:
 	var options: TLSOptions = null

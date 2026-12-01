@@ -30,6 +30,8 @@ var local_may_fly: bool = true
 var spawn: Dictionary = {}
 ## Karte der Runde {art, id, name, pruefsumme}; geht mit `willkommen` an die Gäste.
 var map_info: Dictionary = {}
+## Dieselbe Karte zum Herunterladen; null = keine Weitergabe.
+var map_share: MapShare
 var max_guests: int = MAX_GUESTS
 ## true, sobald sich Speicherwürdiges geändert hat ([WorldStore] setzt es zurück).
 var dirty: bool = false
@@ -43,7 +45,7 @@ var _broadcast := PositionBroadcast.new()
 
 ## Anfragen, die eine Verbindung vor der Anmeldung stellen darf.
 static func is_open_request(type: String) -> bool:
-	return type == GameMessage.HALLO or type == GameMessage.AUSKUNFT
+	return type in [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
 
 
 ## Bearbeitet eine Anfrage; liefert die Nachrichten an den Client.
@@ -54,15 +56,31 @@ func handle(msg: Dictionary) -> Array[Dictionary]:
 	var player_id := str(msg["spieler_id"]) if msg.has("spieler_id") else ""
 	if player_id.is_empty() or player_id.length() > MAX_ID_LENGTH:
 		return [GameMessage.error(ERR_MESSAGE, "Spieler-ID unbrauchbar")]
-	if msg["typ"] == GameMessage.HALLO:
-		return _hello(msg, player_id)
-	if msg["typ"] == GameMessage.AUSKUNFT:
-		var reason: String = _refusal(player_id, player_id).get("text", "")
-		return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
+	if is_open_request(str(msg["typ"])):
+		return _open(msg, player_id)
 	var player := record(player_id)
 	if player == null or not player.connected:
 		return [GameMessage.error(ERR_UNKNOWN_PLAYER, "Erst „hallo“ schicken", msg)]
 	return _dispatch(msg, player)
+
+
+## Anfragen vor der Anmeldung.
+func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
+	match str(msg["typ"]):
+		GameMessage.HALLO:
+			return _hello(msg, player_id)
+		GameMessage.AUSKUNFT:
+			var reason: String = _refusal(player_id, player_id).get("text", "")
+			return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
+		_:
+			return _map_part(msg)
+
+
+func _map_part(msg: Dictionary) -> Array[Dictionary]:
+	var part := {} if map_share == null else map_share.reply(msg)
+	if part.is_empty():
+		return [GameMessage.error(ERR_MESSAGE, "Dieses Kartenstück gibt es nicht", msg)]
+	return [part]
 
 
 ## Anfragen eines angemeldeten Spielers.

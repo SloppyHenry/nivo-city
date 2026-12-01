@@ -116,7 +116,16 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 		_bind(str(msg["spieler_id"]), replies, peer)
 		return
 	for reply: Dictionary in replies:
+		if reply["typ"] == GameMessage.KARTE_STUECK:
+			_count_part(peer)
 		peer.link.send_request(reply)
+
+
+## Wer die Karte lädt, darf sich dafür Zeit lassen, aber nur für höchstens zwei Durchgänge.
+func _count_part(peer: ServerPeer) -> void:
+	peer.map_parts += 1
+	if peer.player_id.is_empty() and peer.map_parts <= core.map_share.parts() * 2:
+		peer.age = 0.0
 
 
 ## Antwort auf ein `hallo`: binden oder mit Begründung trennen.
