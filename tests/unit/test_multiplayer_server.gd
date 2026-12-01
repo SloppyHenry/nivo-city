@@ -8,6 +8,7 @@ var _hub: ServerHub
 var _links: Dictionary = {}
 var _got: Dictionary = {}
 var _left: Array[String] = []
+var _tokens: Dictionary = {}
 
 
 func before_each() -> void:
@@ -19,6 +20,7 @@ func before_each() -> void:
 	_links = {}
 	_got = {}
 	_left = []
+	_tokens = {}
 	_hub.player_left.connect(func(id: String, _why: String) -> void: _left.append(id))
 
 
@@ -55,9 +57,12 @@ func _send(key: String, msg: Dictionary) -> void:
 func _join(name: String) -> String:
 	var id := PlayerName.id_of(name)
 	_connect(id)
-	_send(id, GameMessage.hello(1, id, name))
+	_send(id, GameMessage.hello(1, id, name, str(_tokens.get(id, ""))))
 	_step()
 	_step()
+	for welcome: Dictionary in _of(id, "willkommen"):
+		if welcome.has("token"):
+			_tokens[id] = welcome["token"]
 	return id
 
 
@@ -172,7 +177,7 @@ func test_rejoin_gets_money_and_spot() -> void:
 func test_name_taken_wrong_and_full() -> void:
 	_join("Anna")
 	_connect("zweit")
-	_send("zweit", GameMessage.hello(1, "anna", "ANNA"))
+	_send("zweit", GameMessage.hello(1, "anna", "ANNA", _tokens["anna"]))
 	_connect("kurz")
 	_send("kurz", GameMessage.hello(1, "ab", "ab"))
 	_step()

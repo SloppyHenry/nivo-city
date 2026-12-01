@@ -22,8 +22,8 @@ res://
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
 │   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
 │   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
-│   │   ├── server/        # ServerCore, ServerHub, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
-│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers
+│   │   ├── server/        # ServerCore, ServerHub, PlayerToken, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
+│   │   └── client/        # GameClient, ClientState, TokenStore, JoinProbe, RemotePlayers
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
 │   │   ├── main_menu/     # main_menu.tscn + main_menu.gd
@@ -88,6 +88,8 @@ Client und Server reden nur über Nachrichten (`GameLink`). Drei Startarten mit 
 | Dediziert (`-- --server`) | `dedicated_server.tscn`, keine Welt | – | `NetLink` |
 
 Im Mehrspieler speichert nur der Server (`user://server/<welt>/welt.json`).
+
+Anmeldung ohne Passwort (G1c): Beim ersten Beitritt eines Namens vergibt der Server ein Token (`willkommen.token`), speichert nur dessen Hash und verlangt es danach in `hallo.token`. Der Client merkt es in `user://server_tokens.json`.
 
 ## 5. Weltsysteme (ab Phase 2): Zuständigkeiten
 

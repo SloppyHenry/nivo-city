@@ -77,13 +77,22 @@ func _connect() -> void:
 	if link == null:
 		fail("Die Adresse „%s“ ist unbrauchbar" % GameContext.net_address)
 		return
-	client.setup(link, PlayerName.id_of(GameContext.net_name), GameContext.net_name)
+	var id := PlayerName.id_of(GameContext.net_name)
+	var server := TokenStore.server_key(GameContext.net_address, GameContext.net_port)
+	client.setup(link, id, GameContext.net_name)
+	client.token = TokenStore.read(server, id)
+	client.token_issued.connect(_keep_token.bind(server, id))
 	client.map_checksum = SaveGame.map_checksum(
 		MapSource.active_dir if not MapSource.active_dir.is_empty() else MapSource.NEONTAL_DIR
 	)
 	client.welcomed.connect(_place)
 	session.show_notice("Verbinde …")
 	client.join()
+
+
+func _keep_token(token: String, server: String, player_id: String) -> void:
+	if not TokenStore.store(server, player_id, token):
+		session.show_notice("Der Ausweis für diesen Server ließ sich nicht speichern")
 
 
 ## Spielfigur an die Stelle stellen, die der Server kennt.

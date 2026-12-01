@@ -30,6 +30,10 @@ func _ready() -> void:
 		if raw[i].begins_with("--"):
 			_args[raw[i].substr(2)] = raw[i + 1] if i + 1 < raw.size() else ""
 	_origin = Vector2(float(_args.get("x", "0")), float(_args.get("z", "0")))
+	# Je Name eine eigene Datei: Die Clients laufen gleichzeitig.
+	TokenStore.path = "user://e2e_tokens_%s.json" % str(_args.get("name", "Anna")).to_lower()
+	if str(_args.get("role", "a")) != "pruefe":
+		DirAccess.remove_absolute(TokenStore.path)
 	get_tree().process_frame.connect(_walk)
 	_run()
 
@@ -62,6 +66,10 @@ func _join(name: String) -> bool:
 	_link = NetLink.connect_to("127.0.0.1", int(_args["port"]), tls)
 	_client = GameClient.new()
 	_client.setup(_link, PlayerName.id_of(name), name)
+	var server := TokenStore.server_key("e2e", int(_args["port"]))
+	var id := PlayerName.id_of(name)
+	_client.token = TokenStore.read(server, id)
+	_client.token_issued.connect(func(t: String) -> void: TokenStore.store(server, id, t))
 	_client.map_checksum = SaveGame.map_checksum(MapSource.NEONTAL_DIR)
 	_client.players_changed.connect(_on_players)
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
@@ -146,8 +154,8 @@ func _second_login(name: String) -> void:
 	other.disconnected.connect(func(text: String) -> void: reason.append(text))
 	get_tree().root.add_child(other)
 	await _wait(5.0, func() -> bool: return not reason.is_empty())
-	var ok := not reason.is_empty() and reason[0].contains("schon in der Runde")
-	_check("doppelter Name abgewiesen", ok, str(reason))
+	var ok := not reason.is_empty() and reason[0].contains("Token")
+	_check("fremder Rechner ohne Token abgewiesen", ok, str(reason))
 	other.queue_free()
 
 

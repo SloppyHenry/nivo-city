@@ -14,6 +14,8 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Antwortzeit eines `ping` in ms.
 signal ping_measured(ms: float)
+## Der Server hat ein neues Token vergeben; sofort aufheben.
+signal token_issued(token: String)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
 
@@ -25,6 +27,8 @@ const SILENCE_SECONDS := 10.0
 const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 
 var state := ClientState.new()
+## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
+var token: String = ""
 ## Prüfsumme der eigenen Karte; "" = nicht prüfen (derselbe Prozess).
 var map_checksum: String = ""
 
@@ -66,7 +70,7 @@ func join() -> void:
 	if _link == null:
 		return
 	_hello_frame = Engine.get_process_frames()
-	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name))
+	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name, token))
 
 
 ## Erst die Post, dann Lebenszeichen und die nächste fällige Bewegungsmeldung.
@@ -161,6 +165,10 @@ func _on_message(msg: Dictionary) -> void:
 
 func _apply(msg: Dictionary) -> void:
 	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
+	# Vor der Kartenprüfung: Der Name ist ab jetzt vergeben.
+	if welcome and msg.has("token") and str(msg["spieler_id"]) == state.player_id:
+		token = str(msg["token"])
+		token_issued.emit(token)
 	if welcome and not map_checksum.is_empty():
 		var map: Dictionary = msg.get("karte", {})
 		if str(map.get("pruefsumme", "")) != map_checksum:

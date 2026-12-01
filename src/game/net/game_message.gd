@@ -63,8 +63,8 @@ const FIELDS: Dictionary = {
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
-	HALLO: {"name": Kind.TEXT},
-	WILLKOMMEN: {"karte": Kind.MAP},
+	HALLO: {"name": Kind.TEXT, "token": Kind.TEXT},
+	WILLKOMMEN: {"karte": Kind.MAP, "token": Kind.TEXT},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
 	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 }
@@ -75,11 +75,16 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-## Anmeldung; [param name] ist der Anzeigename eines Gasts.
-static func hello(request_id: int, player_id: String, name: String = "") -> Dictionary:
+## Anmeldung; [param name] ist der Anzeigename eines Gasts, [param token] sein Ausweis
+## ([PlayerToken]).
+static func hello(
+	request_id: int, player_id: String, name: String = "", token: String = ""
+) -> Dictionary:
 	var out := {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
 	if not name.is_empty():
 		out["name"] = name
+	if not token.is_empty():
+		out["token"] = token
 	return out
 
 

@@ -15,6 +15,7 @@ const ERR_NAME := "name"
 const ERR_NAME_TAKEN := "name_belegt"
 const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
+const ERR_TOKEN := "token"
 ## Höchstzahl der Gäste (der lokale Spieler zählt nicht).
 const MAX_GUESTS := 16
 ## So viele Spieler merkt sich eine Welt höchstens (Namen sind frei wählbar).
@@ -161,6 +162,9 @@ func ensure(player_id: String) -> PlayerRecord:
 
 func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var name := str(msg.get("name", player_id)).strip_edges()
+	if not _may_use(player_id, str(msg.get("token", ""))):
+		var text := "Der Name „%s“ ist auf diesem Server vergeben (Token fehlt oder falsch)" % name
+		return [GameMessage.error(ERR_TOKEN, text, msg)]
 	var refusal := _refusal(player_id, name)
 	if not refusal.is_empty():
 		return [GameMessage.error(str(refusal["code"]), str(refusal["text"]), msg)]
@@ -175,7 +179,19 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
 		out["karte"] = map_info
+	if player_id != GameMessage.LOCAL_PLAYER and player.token_hash.is_empty():
+		var token := PlayerToken.create()
+		player.token_hash = PlayerToken.digest(token)
+		out["token"] = token
 	return [out]
+
+
+## false, wenn der Name schon ein Token hat und [param token] nicht dazu passt.
+func _may_use(player_id: String, token: String) -> bool:
+	var player := record(player_id)
+	if player_id == GameMessage.LOCAL_PLAYER or player == null:
+		return true
+	return player.token_hash.is_empty() or PlayerToken.matches(token, player.token_hash)
 
 
 ## Warum [param player_id] nicht beitreten darf: {code, text}, sonst {}.

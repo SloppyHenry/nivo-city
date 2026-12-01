@@ -7,6 +7,8 @@ var name: String = ServerSections.DEFAULT_NAME
 ## Aussehen als JSON-Dictionary (ab G2 `AvatarConfig.to_dict()`).
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 var wallet := Wallet.new()
+## SHA-256 des Tokens ([PlayerToken]); "" solange keines vergeben ist. Geht nie an Clients.
+var token_hash: String = ""
 ## true, sobald der Spieler `hallo` gesagt hat.
 var connected: bool = false
 ## false, solange noch keine Lage anerkannt ist (neu oder gerade geladen).
