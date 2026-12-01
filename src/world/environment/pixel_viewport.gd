@@ -22,6 +22,17 @@ func _ready() -> void:
 	_update_size()
 
 
+## Maus- und Trackpad-Eingaben an die 3D-Welt weiterreichen (Zoomen, Drehen).
+## Eine SubViewport unter einem Control bekommt sonst keine Eingaben.
+func _unhandled_input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		or event is InputEventMouseMotion
+		or event is InputEventGesture
+	):
+		_sub_viewport.push_input(event)
+
+
 ## Neue Rendergröße, wenn die Grafik-Optionen geändert wurden.
 func _on_settings_changed(section: StringName) -> void:
 	if section == &"graphics":

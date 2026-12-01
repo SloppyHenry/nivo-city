@@ -8,12 +8,12 @@ extends Node
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 const HINT: String = (
 	"WASD: bewegen · Mausrad: zoomen · Q/E: drehen · "
-	+ "Leertaste: schneller · F3: zu Fuß · F2/Klick: Auto · F1: Einstellungen · ESC: Menü"
+	+ "Leertaste: schneller · G: zu Fuß · C/Klick: Auto · O: Einstellungen · ESC: Menü"
 )
 const DRIVE_HINT: String = (
-	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "F2/E: aussteigen · F3/ESC: Vogel"
+	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "C/E: aussteigen · G/ESC: Vogel"
 )
-const WALK_HINT: String = "W/S: laufen · A/D: drehen · Shift: rennen · F2/E: einsteigen · F3/ESC: Vogel"
+const WALK_HINT: String = "W/S: laufen · A/D: drehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
@@ -91,7 +91,7 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 			_hint.text = HINT
 
 
-## F1 öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.
+## O öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.
 func _unhandled_input(event: InputEvent) -> void:
 	if _overlay != null:
 		return

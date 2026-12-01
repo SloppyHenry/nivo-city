@@ -1,7 +1,7 @@
 class_name DriveController
 extends Node
 ## Spielerauto-Steuerung der Welt: Ein Klick auf ein KI-Auto übernimmt es.
-## Tasten (F2, E, F3, Esc) wertet [PlayerModeSwitch] aus und ruft [method start],
+## Tasten (C, E, G, Esc) wertet [PlayerModeSwitch] aus und ruft [method start],
 ## [method take_center] und [method release].
 
 ## Das Fahren hat begonnen oder aufgehört.
