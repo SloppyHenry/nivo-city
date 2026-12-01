@@ -150,3 +150,38 @@ static func _triangles(mesh: ArrayMesh) -> int:
 	for s: int in mesh.get_surface_count():
 		out += mesh.surface_get_array_index_len(s) / 3
 	return out
+
+
+## Beim Vorschwingen ist der Fuß im Mittel höher als im Standbein (sonst tappt die Figur).
+func test_gait_lifts_the_swinging_foot() -> void:
+	var avatar := Avatar.new()
+	var skeleton := avatar.skeleton
+	var foot := skeleton.find_bone("LeftFoot")
+	for clip: String in [AvatarMotion.WALK, AvatarMotion.RUN]:
+		var anim := avatar.player.get_animation_library("").get_animation(clip)
+		var heights := [0.0, 0.0]
+		var counts := [0, 0]
+		var before := Vector3.ZERO
+		for i: int in 49:
+			var now := _at(skeleton, anim, foot, anim.length * i / 48.0)
+			if i > 0:
+				var side := 1 if now.z > before.z else 0
+				heights[side] += now.y
+				counts[side] += 1
+			before = now
+		assert_true(heights[1] / counts[1] > heights[0] / counts[0] + 0.02, clip)
+	avatar.free()
+
+
+## Lage des Knochens im Skelett, selbst gerechnet (ohne Szenenbaum aktualisiert Godot nicht).
+func _at(skeleton: Skeleton3D, anim: Animation, bone: int, time: float) -> Vector3:
+	var out := Transform3D.IDENTITY
+	while bone >= 0:
+		var local := skeleton.get_bone_rest(bone)
+		var path := NodePath("Skeleton3D:" + skeleton.get_bone_name(bone))
+		var track := anim.find_track(path, Animation.TYPE_ROTATION_3D)
+		if track >= 0:
+			local.basis = Basis(anim.rotation_track_interpolate(track, time))
+		out = local * out
+		bone = skeleton.get_bone_parent(bone)
+	return out.origin

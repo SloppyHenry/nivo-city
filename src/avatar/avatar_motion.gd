@@ -12,8 +12,8 @@ const RUN := "rennen"
 const STILL := 0.15
 const RUN_FROM := 3.0
 ## Tempo (m/s), zu dem die Clips bei Abspieltempo 1 passen (Schrittweite der Blender-Figur).
-const WALK_PACE := 1.1
-const RUN_PACE := 2.7
+const WALK_PACE := 1.45
+const RUN_PACE := 3.6
 ## Reaktion je Kategorie: Blick [Brust, Hals, Kopf], Haltezeit, Gesicht, Clip danach.
 const REACTIONS: Dictionary = {
 	"oberteil":
