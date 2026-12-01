@@ -6,9 +6,6 @@ signal rebuilt
 
 const BASE_FILE := "kleid_00_tshirt"
 const ANIM_FILE := "figur_00"
-## Verzögerung der Knie in Gang-Clips (Anteil einer Periode) und Zahl der neuen Schlüssel.
-const KNEE_DELAY := 0.625
-const KNEE_KEYS := 24
 
 static var catalog: AvatarCatalog
 static var extractor: PartExtractor
@@ -141,27 +138,7 @@ static func _animations() -> AnimationLibrary:
 				continue
 			var p := str(a.track_get_path(t))
 			a.track_set_path(t, NodePath("Skeleton3D:" + p.get_slice(":", 1)))
-		if str(n) in [AvatarMotion.WALK, AvatarMotion.RUN]:
-			_retime_knees(a)
+		GaitClips.apply(str(n), a)
 		_library.add_animation(n, a)
 	scene.free()
 	return _library
-
-
-## In den Gang-Clips beugt sich das Knie zur falschen Zeit (Blender, B96): Der Fuß hebt sich
-## hinter der Figur und schleift beim Vorschwingen, sie tappt auf der Stelle. Beide Knie-Spuren
-## laufen deshalb um [constant KNEE_DELAY] einer Periode später.
-static func _retime_knees(a: Animation) -> void:
-	for bone: String in ["LeftLowerLeg", "RightLowerLeg"]:
-		var path := NodePath("Skeleton3D:" + bone)
-		var track := a.find_track(path, Animation.TYPE_ROTATION_3D)
-		if track < 0:
-			continue
-		var values: Array[Quaternion] = []
-		for i: int in KNEE_KEYS + 1:
-			var at := fposmod(float(i) / KNEE_KEYS - KNEE_DELAY, 1.0) * a.length
-			values.append(a.rotation_track_interpolate(track, at))
-		for k: int in range(a.track_get_key_count(track) - 1, -1, -1):
-			a.track_remove_key(track, k)
-		for i: int in KNEE_KEYS + 1:
-			a.rotation_track_insert_key(track, a.length * i / KNEE_KEYS, values[i])
