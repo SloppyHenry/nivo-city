@@ -1,8 +1,8 @@
 class_name PlayerModeSwitch
 extends Node
 ## Wechselt zwischen Vogel (freie Kamera), Zu Fuß ([AvatarController]) und Auto
-## ([DriveController]). F3: Vogel ↔ Zu Fuß, aus dem Auto zurück in den Vogel.
-## F2 oder E: ein- und aussteigen. Esc im Auto oder zu Fuß: zurück in den Vogel.
+## ([DriveController]). G: Vogel ↔ Zu Fuß, aus dem Auto zurück in den Vogel.
+## C oder E: ein- und aussteigen. Esc im Auto oder zu Fuß: zurück in den Vogel.
 
 ## Der Modus hat gewechselt.
 signal mode_changed(mode: Mode)

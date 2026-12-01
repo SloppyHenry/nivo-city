@@ -48,6 +48,6 @@ offset_top = 8.0
 offset_right = 400.0
 offset_bottom = 24.0
 theme_override_font_sizes/font_size = 8
-text = "F1: Einstellungen · ESC: Menü"
+text = "O: Einstellungen · ESC: Menü"
 
 [editable path="PixelViewport"]
