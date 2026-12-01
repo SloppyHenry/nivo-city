@@ -1,10 +1,11 @@
 class_name PauseMenu
 extends MenuScreen
-## Pausemenü im Spiel: Weiter, Speichern, Laden, Bauen, Hauptmenü, Beenden.
+## Pausemenü im Spiel: Weiter, Aussehen, Speichern, Laden, Bauen, Hauptmenü, Beenden.
 
 var session: GameSession
 
-var _sub: MenuScreen
+## Offenes Unterbild ([SaveList] oder [AvatarEditor]).
+var _sub: Control
 
 
 func _init() -> void:
@@ -14,6 +15,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_button("Weiter", closed.emit)
+	if session.client != null and session.client.state.welcomed:
+		add_button("Aussehen ändern", _open_look)
 	_add_save_buttons()
 	if not GameContext.play_only:
 		add_button("Zurück zum Bauen", session.return_to_build)
@@ -32,16 +35,37 @@ func _add_save_buttons() -> void:
 		add_button("Welt speichern (F5)", _quick)
 
 
+## Derselbe Editor wie beim neuen Spiel, über der Welt; der Name steht fest.
+func _open_look() -> void:
+	var state := session.client.state
+	var editor := AvatarEditor.new(
+		AvatarProfile.config(state.avatar), state.name, true, "Übernehmen"
+	)
+	editor.cancelled.connect(_close_sub)
+	editor.confirmed.connect(_on_look)
+	_sub = editor
+	add_child(editor)
+
+
+## Anfrage abschicken und weiterspielen: der Server antwortet erst, wenn er wieder läuft.
+func _on_look(player_name: String, avatar: Dictionary) -> void:
+	if session.net != null:
+		AvatarStore.save(player_name, avatar)
+	session.client.request_avatar(avatar)
+	closed.emit()
+
+
 func _quick() -> void:
 	session.quick_save()
 	closed.emit()
 
 
 func _open_save(saving: bool) -> void:
-	_sub = SaveList.new(saving)
-	_sub.closed.connect(_close_sub)
-	(_sub as SaveList).slot_picked.connect(_on_slot.bind(saving))
-	add_child(_sub)
+	var list_screen := SaveList.new(saving)
+	list_screen.closed.connect(_close_sub)
+	list_screen.slot_picked.connect(_on_slot.bind(saving))
+	_sub = list_screen
+	add_child(list_screen)
 
 
 func _close_sub() -> void:

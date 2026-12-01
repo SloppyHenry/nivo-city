@@ -16,6 +16,8 @@ const MAX_STREET_DISTANCE := 30.0
 var host: GameHost
 ## Mehrspieler-Teil; null im Einzelspieler. Dann gibt es Pause und Spielstand-Plätze.
 var net: NetSession
+## Client der Welt; „Aussehen ändern“ schickt darüber die Anfrage.
+var client: GameClient
 
 var _build: BuildMode
 var _drive: DriveController

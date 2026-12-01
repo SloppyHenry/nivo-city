@@ -13,6 +13,7 @@ func _menue() -> void:
 		return
 	await _in_world()
 	await _on_foot()
+	await _change_look()
 	DirAccess.remove_absolute(STORE)
 
 
@@ -30,7 +31,8 @@ func _on_foot() -> void:
 	var body: Node = modes.get("avatar").get("body")
 	_check(
 		"Figur wie beim Server",
-		not wanted.is_empty() and body.get("config").call("to_dict") == wanted
+		not wanted.is_empty() and body.get("config").call("to_dict") == wanted,
+		"%s / %s" % [wanted, body.get("config").call("to_dict")]
 	)
 	await _look(modes, "stehen", "stehen")
 	Input.action_press(&"car_forward")
@@ -66,6 +68,67 @@ func _front(figure: Node3D) -> void:
 	camera.global_position = figure.global_position + ahead * 2.2 + Vector3(0.0, 1.7, 0.0)
 	camera.look_at(figure.global_position + Vector3(0.0, 1.35, 0.0))
 	await _shot_always("fuss_vorn")
+
+
+## „Aussehen ändern“ im Pausemenü; die Änderung übersteht Speichern und Laden.
+func _change_look() -> void:
+	var modes := current_scene.get_node("PlayerModeSwitch")
+	modes.get("avatar").set_physics_process(true)
+	var before := _worn()
+	await _open_pause()
+	await _shot_always("pause")
+	await _click_node(_button("Aussehen ändern"))
+	await _frames(40)
+	var editor := _editor()
+	_check("Editor über der Welt", editor != null and paused)
+	_check("Name gesperrt", not (editor.get("name_edit") as LineEdit).editable)
+	await _click_node(_button("ZUFALL"))
+	await _frames(60)
+	await _shot_always("pause_editor")
+	var chosen: Dictionary = editor.get("config").call("to_dict")
+	await _click_node(_button("ÜBERNEHMEN"))
+	var changed := func() -> bool: return _worn() == chosen
+	_check(
+		"Figur geändert", await _until(changed) and chosen != before, "%s / %s" % [chosen, _worn()]
+	)
+	_check("weitergespielt", not paused)
+	await _key(KEY_F5)
+	await _frames(30)
+	var saved := SaveGame.read("schnell")
+	_check("F5 gespeichert", not saved.is_empty())
+	await _key(KEY_F9)
+	await _frames(30)
+	if not await _enter_world("F9: Welt geladen"):
+		return
+	var kept := func() -> bool: return _client_avatar() == chosen
+	_check("nach dem Laden behalten", await _until(kept), str(_client_avatar()))
+	await _key(KEY_E)
+	await _frames(60)
+	_check("Figur nach dem Laden", _worn() == chosen)
+	await _shot_always("fuss_nach_laden")
+
+
+## Esc führt zuerst in den Vogel, dann ins Pausemenü.
+func _open_pause() -> void:
+	for i: int in 3:
+		if _button("Aussehen ändern") != null:
+			break
+		await _key(KEY_ESCAPE)
+		await _frames(15)
+	_check("Pausemenü offen", _button("Aussehen ändern") != null)
+
+
+func _client_avatar() -> Dictionary:
+	var client := current_scene.get_node_or_null("GameClient")
+	return {} if client == null else client.get("state").get("avatar")
+
+
+## Konfiguration der sichtbaren Figur; ohne Figur (Vogel) die des Servers.
+func _worn() -> Dictionary:
+	var figure: Node = current_scene.get_node("PlayerModeSwitch").get("avatar")
+	if figure == null:
+		return _client_avatar()
+	return figure.get("body").get("config").call("to_dict")
 
 
 ## Editor bedienen und die Karte wählen; true, wenn die Welt im Spielmodus steht.

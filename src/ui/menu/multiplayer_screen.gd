@@ -17,6 +17,9 @@ var address_edit: LineEdit
 var tls_check: CheckButton
 var host_button: Button
 var join_button: Button
+var look_button: Button
+## Offener Charakter-Editor; sonst null.
+var look_editor: AvatarEditor
 var status := Label.new()
 
 var _probe: JoinProbe
@@ -36,6 +39,7 @@ func _ready() -> void:
 	tls_check.text = "Verschlüsselt (TLS)"
 	tls_check.button_pressed = net.tls
 	list.add_child(tls_check)
+	look_button = add_button("Aussehen …", _on_look)
 	host_button = add_button("Hosten …", _on_host)
 	address_edit = _field("Adresse zum Beitreten", net.address, NetworkSettings.MAX_ADDRESS)
 	address_edit.text_submitted.connect(func(_t: String) -> void: _on_join())
@@ -56,6 +60,9 @@ static func apply_to_context(mode: GameContext.Net) -> void:
 	GameContext.net_address = net.address
 	GameContext.net_port = net.port
 	GameContext.net_tls = net.tls
+	var avatar := AvatarStore.avatar()
+	if not avatar.is_empty():
+		GameContext.pending_profile = {"name": net.player_name, "avatar": avatar}
 
 
 ## "" wenn die Eingaben taugen, sonst der Grund.
@@ -112,6 +119,27 @@ func _store() -> bool:
 	Settings.commit(&"network")
 	Settings.save()
 	return true
+
+
+## Figur für den Mehrspieler wählen; der Name kommt aus dem Feld darüber.
+func _on_look() -> void:
+	if _probe != null or not _store():
+		return
+	var name_now: String = Settings.data.network.player_name
+	look_editor = AvatarEditor.new(NewGameFlow.suggestion(), name_now, true, "Übernehmen")
+	look_editor.confirmed.connect(
+		func(player_name: String, avatar: Dictionary) -> void:
+			AvatarStore.save(player_name, avatar)
+			_close_look()
+	)
+	look_editor.cancelled.connect(_close_look)
+	add_child(look_editor)
+
+
+func _close_look() -> void:
+	look_editor.queue_free()
+	look_editor = null
+	look_button.grab_focus()
 
 
 func _on_host() -> void:

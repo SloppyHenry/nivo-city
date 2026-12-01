@@ -177,7 +177,7 @@ func _menue() -> void:
 	await _key(KEY_ESCAPE)
 	_check("Pause offen", _bm().get("game").call("is_paused"))
 	await _shot("pause")
-	await _key(KEY_DOWN, 2)
+	await _key(KEY_DOWN, 3)
 	await _key(KEY_ENTER)
 	_check("Speichern-Liste", root.find_child("SaveList", true, false) != null)
 	await _key(KEY_DOWN, 2)
@@ -191,7 +191,7 @@ func _menue() -> void:
 		str(data.get("spieler"))
 	)
 	await _key(KEY_ESCAPE)
-	await _key(KEY_DOWN, 4)
+	await _key(KEY_DOWN, 5)
 	await _key(KEY_ENTER)
 	for i: int in 900:
 		await process_frame

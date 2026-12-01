@@ -21,6 +21,7 @@ static func attach(world: Node) -> void:
 	world.add_child(client)
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	modes.pose_changed.connect(client.report_movement)
+	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	var status := StatusLine.new()
 	world.get_node("Hud").add_child(status)
 	client.state_changed.connect(status.show_state)
@@ -28,6 +29,7 @@ static func attach(world: Node) -> void:
 	others.name = "RemotePlayers"
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
 	client.players_changed.connect(others.show_players)
+	client.profile_received.connect(others.set_profile)
 
 
 static func _host(link: GameLink) -> GameHost:

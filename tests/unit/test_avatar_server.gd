@@ -137,3 +137,19 @@ func test_editor_suggests_the_stored_avatar() -> void:
 	assert_eq(NewGameFlow.suggestion().to_dict(), _avatar(6))
 	DirAccess.remove_absolute(AvatarStore.path)
 	AvatarStore.path = AvatarStore.PATH
+
+
+## Mitspieler tragen das empfangene Profil, auch wenn es vor der Figur ankommt.
+func test_remote_figures_wear_received_profiles() -> void:
+	var others := RemotePlayers.new()
+	var first := AvatarProfile.generate(3).to_dict()
+	others.set_profile("ben", "Ben", first)
+	others.show_players([{"id": "ben", "name": "Ben", "x": 0.0, "z": 0.0, "yaw": 0.0, "modus": 1}])
+	var figure := others.figure("ben")
+	assert_eq(figure.body.config.to_dict(), first, "beim Anlegen")
+	var second := AvatarProfile.generate(8).to_dict()
+	others.set_profile("ben", "Ben", second)
+	assert_eq(figure.body.config.to_dict(), second, "umgezogen")
+	others.set_profile("ben", "Ben", {"quatsch": 1})
+	assert_eq(figure.body.config.to_dict(), second, "Ungültiges ignoriert")
+	others.free()
