@@ -11,7 +11,7 @@ TLS="${1:-}"
 OUT=".gyro_tmp/g1b_e2e"
 USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Neon Pixel City"
 [ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Neon Pixel City"
-SAVE="$USERDATA/server/$WORLD/welt.json"
+SAVE="${SAVE:-$USERDATA/server/$WORLD/welt.json}"
 rm -rf "$OUT" "$USERDATA/server/$WORLD"
 mkdir -p "$OUT"
 SERVER_PID=""
@@ -24,7 +24,11 @@ stop_server() {
 trap 'stop_server; rm -rf "$USERDATA/server/$WORLD"' EXIT
 
 start_server() {
-  "$GODOT" --headless --path . -- --server --port "$PORT" --karte neontal --welt "$WORLD" $TLS \
+  # SERVER_CMD: Programm, das statt des Projekts den Server startet (exportiertes Paket,
+  # Container); es bekommt dieselben Parameter. Dann liegt der Weltstand unter SAVE.
+  local run=("$GODOT" --headless --path . --)
+  [ -n "${SERVER_CMD:-}" ] && run=("$SERVER_CMD")
+  "${run[@]}" --server --port "$PORT" --karte neontal --welt "$WORLD" $TLS \
     >"$OUT/server_$1.log" 2>&1 &
   SERVER_PID=$!
   for _ in $(seq 1 100); do

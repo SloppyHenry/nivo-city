@@ -53,7 +53,8 @@ res://
 │   └── profiles/          # vordefinierte Bürger-/Hundeprofile (optional)
 ├── assets/                # Rohdaten: fonts, audio, shaders, textures + models/ (eigene GLBs via LFS, ab A0)
 ├── tests/                 # test_runner.gd, test_case.gd, unit/test_*.gd
-├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh
+├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh; server/: Export und Container-Lauf
+├── deploy/                # Dockerfile, docker-compose.yml, Caddyfile (docs/SERVER.md)
 └── docs/                  # dieses und weitere Dokumente
 ```
 

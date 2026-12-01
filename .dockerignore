@@ -1,0 +1,6 @@
+# Das Image braucht nur den exportierten Server und die Startskripte.
+*
+!deploy
+!build
+build/*
+!build/server
