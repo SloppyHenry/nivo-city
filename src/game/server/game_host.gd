@@ -1,36 +1,127 @@
 class_name GameHost
 extends Node
-## Der Server in der Spielwelt: besitzt [ServerCore] und das Server-Ende der Verbindung
-## und treibt beide je Frame. Pausiert mit dem Szenenbaum. Im Einzelspieler holt die
-## Sitzung hier den Server-Teil des Spielstands ([method snapshot], [method restore]).
+## Der Server als Node: besitzt [ServerCore] und [ServerHub] und treibt sie je Frame.
+## Einzelspieler: nur der lokale Spieler, pausiert mit dem Szenenbaum, die Sitzung holt
+## den Server-Teil des Spielstands ([method snapshot], [method restore]).
+## Mehrspieler: [method load_world] und [method listen]; läuft dann auch in der Pause und
+## speichert den Weltstand selbst ([WorldStore]). Der dedizierte Server hat keinen
+## lokalen Spieler.
+
+signal player_joined(player_id: String)
+signal player_left(player_id: String, reason: String)
+
+## So spät werden Änderungen spätestens gespeichert.
+const SAVE_SECONDS := 5.0
+## So lange wartet das Herunterfahren auf den Versand des Abschieds.
+const CLOSE_MS := 300
+const CLOSED_TEXT := "Der Host hat die Runde beendet"
 
 var _core := ServerCore.new()
-var _link: GameLink
+var _hub := ServerHub.new(_core)
+var _server: NetServer
+## Name des Weltstands; "" im Einzelspieler.
+var _world: String = ""
+var _since_save: float = 0.0
 
 
-## Verbindet das Server-Ende [param link]; Testbuchungen nur in Entwickler-Builds.
+func _init() -> void:
+	_hub.player_joined.connect(func(id: String) -> void: player_joined.emit(id))
+	_hub.player_left.connect(_on_player_left)
+
+
+## Verbindet das Server-Ende [param link] des lokalen Spielers (null: keiner);
+## Testbuchungen nur in Entwickler-Builds.
 func setup(link: GameLink) -> void:
-	_link = link
-	_link.message_received.connect(_on_message)
+	if link != null:
+		_hub.add_local(link)
 	_core.allow_test_booking = OS.is_debug_build()
 
 
-## Erst die Uhr, dann die Post.
+## Erst die Uhr, dann die Post; neue Verbindungen und Speichern im Mehrspieler.
 func _process(delta: float) -> void:
-	if _link == null:
+	if _server != null:
+		_server.poll()
+	_hub.tick(delta)
+	_since_save += delta
+	if _core.dirty and _since_save >= SAVE_SECONDS:
+		save_world()
+
+
+## Mehrspieler: Weltstand [param world] laden und für die Karte [param map_info] führen.
+func load_world(world: String, map_info: Dictionary) -> void:
+	_world = world
+	_core.map_info = map_info
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	WorldStore.apply(_core, WorldStore.read(world))
+
+
+## Netzzugang öffnen (Port 0 = frei); bei [param tls] verschlüsselt.
+func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUESTS) -> Error:
+	var options: TLSOptions = null
+	if tls:
+		options = NetTls.server_options()
+		if options == null:
+			return ERR_CANT_CREATE
+	var server := NetServer.new()
+	var err := server.listen(port, options)
+	if err != OK:
+		return err
+	_core.max_guests = max_guests
+	_server = server
+	_server.connected.connect(_hub.add_guest)
+	return OK
+
+
+## Der belegte Port; 0 ohne Netzzugang.
+func port() -> int:
+	return 0 if _server == null else _server.port()
+
+
+func save_world() -> bool:
+	if _world.is_empty():
+		return false
+	_since_save = 0.0
+	_core.dirty = false
+	var ok := WorldStore.write(_world, WorldStore.capture(_core))
+	if not ok:
+		_core.dirty = true
+		push_warning("Weltstand „%s“ nicht gespeichert" % _world)
+	return ok
+
+
+## Netzzugang schließen, Gäste verabschieden, Welt speichern.
+func close(reason: String = CLOSED_TEXT) -> void:
+	if _server == null:
+		save_world()
 		return
-	_send(_core.tick(delta))
-	_link.poll()
+	_server.stop()
+	_server = null
+	_hub.close_guests(reason)
+	var start := Time.get_ticks_msec()
+	while _hub.is_draining() and Time.get_ticks_msec() - start < CLOSE_MS:
+		_hub.drain(0.01)
+		OS.delay_msec(10)
+	save_world()
 
 
-## Abschnitte `profil`, `geld`, `uhr` des Einzelspielers für den Spielstand.
+func _exit_tree() -> void:
+	close()
+
+
+## Abschnitte `profil`, `geld`, `uhr` des lokalen Spielers für den Spielstand.
 func snapshot() -> Dictionary:
 	return _core.state_of(GameMessage.LOCAL_PLAYER)
 
 
 ## Server-Teil eines Spielstands übernehmen; der Client erfährt es per Nachricht.
 func restore(data: Dictionary) -> void:
-	_send(_core.restore(GameMessage.LOCAL_PLAYER, data))
+	_hub.deliver(_core.restore(GameMessage.LOCAL_PLAYER, data))
+
+
+## Anzeigename eines bekannten Spielers, sonst die ID.
+func player_name(player_id: String) -> String:
+	var record := _core.record(player_id)
+	return player_id if record == null else record.name
 
 
 ## Uhr laufen lassen (Spiel) oder anhalten (Laden, Bauen).
@@ -38,10 +129,6 @@ func set_clock_running(running: bool) -> void:
 	_core.clock.paused = not running
 
 
-func _on_message(msg: Dictionary) -> void:
-	_send(_core.handle(msg))
-
-
-func _send(messages: Array[Dictionary]) -> void:
-	for msg: Dictionary in messages:
-		_link.send_request(msg)
+func _on_player_left(player_id: String, reason: String) -> void:
+	save_world()
+	player_left.emit(player_id, reason)

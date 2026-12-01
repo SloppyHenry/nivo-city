@@ -1,21 +1,38 @@
 class_name GameSetup
 extends RefCounted
-## Baut Server und Client in die Spielwelt ein und verbindet beide über einen [LocalLink].
+## Baut Client und (außer beim Gast) Server in die Spielwelt ein. Einzelspieler und
+## Listen-Server verbinden beide über einen [LocalLink]; ein Gast bekommt seine
+## Netzverbindung erst von der [NetSession].
 
 
-## Legt [GameHost] und [GameClient] als Kinder von [param world] an.
+## Legt [GameHost], [GameClient] und [RemotePlayers] in [param world] an.
 static func attach(world: Node) -> void:
-	var ends := LocalLink.pair()
-	var host := GameHost.new()
-	host.name = "GameHost"
-	host.setup(ends[1])
-	world.add_child(host)
 	var client := GameClient.new()
 	client.name = "GameClient"
-	client.setup(ends[0])
+	if GameContext.net_mode != GameContext.Net.JOIN:
+		var ends := LocalLink.pair()
+		var host := _host(ends[1])
+		world.add_child(host)
+		client.setup(ends[0], GameMessage.LOCAL_PLAYER, GameContext.net_name)
 	world.add_child(client)
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	modes.pose_changed.connect(client.report_movement)
 	var status := StatusLine.new()
 	world.get_node("Hud").add_child(status)
 	client.state_changed.connect(status.show_state)
+	var others := RemotePlayers.new()
+	others.name = "RemotePlayers"
+	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
+	client.players_changed.connect(others.show_players)
+
+
+static func _host(link: GameLink) -> GameHost:
+	var host := GameHost.new()
+	host.name = "GameHost"
+	host.setup(link)
+	if GameContext.net_mode == GameContext.Net.HOST:
+		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+		var ref := SaveGame.map_ref(MapSource.active_dir, "" if map == null else map.map_name)
+		var id := str(ref["id"])
+		host.load_world(ServerArgs.NEONTAL if id.is_empty() else id, ref)
+	return host

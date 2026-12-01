@@ -20,6 +20,10 @@ res://
 │   ├── autoload/          # NUR die 3 erlaubten Singletons (siehe 3.)
 │   ├── core/              # Querschnitt: Palette, StateMachine, Hilfsfunktionen
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
+│   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
+│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
+│   │   ├── server/        # ServerCore, ServerHub, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
+│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
 │   │   ├── main_menu/     # main_menu.tscn + main_menu.gd
@@ -72,6 +76,18 @@ main_menu.tscn ──Start──────────► world.tscn (Phase 1:
      ├──Einstellungen──► settings_menu.tscn (als Overlay-Instanz, kein Szenenwechsel)
      └──Beenden───────► get_tree().quit()
 ```
+
+### Server und Client (G1, G1b)
+
+Client und Server reden nur über Nachrichten (`GameLink`). Drei Startarten mit demselben Code:
+
+| Startart | Server | Spieler im Prozess | Gäste |
+|---|---|---|---|
+| Einzelspieler | `GameHost` in der Welt | `LocalLink` | – |
+| Listen-Server (Mehrspieler → Hosten) | `GameHost` in der Welt, lauscht, sobald sie steht | `LocalLink` | `NetLink` |
+| Dediziert (`-- --server`) | `dedicated_server.tscn`, keine Welt | – | `NetLink` |
+
+Im Mehrspieler speichert nur der Server (`user://server/<welt>/welt.json`).
 
 ## 5. Weltsysteme (ab Phase 2): Zuständigkeiten
 

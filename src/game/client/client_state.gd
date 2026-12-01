@@ -12,6 +12,8 @@ var cash: int = 0
 var bank: int = 0
 ## Spielsekunden der Server-Uhr.
 var clock_seconds: float = 0.0
+## Letzte Lage {x, z, yaw, modus} laut `willkommen`; {} ohne gespeicherte Lage.
+var spot: Dictionary = {}
 
 
 ## Übernimmt `willkommen`, `zustand` oder `geld_geaendert`; true, wenn sich etwas geändert
@@ -22,6 +24,7 @@ func apply(msg: Dictionary) -> bool:
 	match str(msg.get("typ", "")):
 		GameMessage.WILLKOMMEN:
 			welcomed = true
+			spot = ServerSections.spot((msg["zustand"] as Dictionary).get("lage"))
 			_apply_snapshot(msg["zustand"])
 		GameMessage.ZUSTAND:
 			_apply_snapshot(msg["zustand"])

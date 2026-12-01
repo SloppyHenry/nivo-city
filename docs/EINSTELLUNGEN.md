@@ -1,6 +1,6 @@
 # Einstellungen: vollständiger Katalog
 
-Verbindliche Liste aller Optionen. Gespeichert in `user://settings.cfg` (`ConfigFile`, Sektionen `display`, `graphics`, `audio`).
+Verbindliche Liste aller Optionen. Gespeichert in `user://settings.cfg` (`ConfigFile`, Sektionen `display`, `graphics`, `audio`, `network`).
 Spalte **wirkt ab** = Phase, ab der die Option sichtbare Wirkung hat. Gespeichert und im Menü bedienbar sind **alle Optionen schon ab Phase 1**.
 
 ## Reiter „Anzeige“ (`display`), angewendet von `DisplayApplier`
@@ -68,3 +68,14 @@ Alle Lautstärken float 0.0–1.0, UI in %, Umrechnung `linear_to_db()`. Bei 0 w
 - Fußzeile: **„Standard“** (setzt den aktuellen Reiter auf die Defaults zurück) und **„Zurück“** (`ui_cancel`)
 - Ausgegraute Optionen zeigen per Tooltip, warum (z. B. „Im Vollbild nicht verfügbar“)
 - Optionen, die erst in einer späteren Phase wirken, sind trotzdem bedienbar. Tooltip: „Wirkt, sobald die Stadt da ist“
+
+## Sektion „network“ (`network`), bedient im Hauptmenü unter „Mehrspieler“
+
+Kein eigener Reiter im Einstellungsmenü. Ab G1b.
+
+| Schlüssel | UI-Text | Typ / Werte | Standard | Wirkung |
+|---|---|---|---|---|
+| `player_name` | Name | Text, 3–16 Zeichen (`PlayerName`) | `Gast` | Name in der Runde, vorläufige Kennung beim Server |
+| `address` | Adresse | Text, höchstens 255 Zeichen | `127.0.0.1` | Ziel beim Beitreten |
+| `port` | Port | int 1024–65535 | `24560` | Port beim Hosten und Beitreten |
+| `tls` | Verschlüsselt (TLS) | bool | `false` | `wss://` statt `ws://`; Zertifikat in `user://tls/` |

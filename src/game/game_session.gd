@@ -12,8 +12,10 @@ const PREVIEW_SIZE := Vector2i(160, 90)
 ## Weiter als so viele Meter von der nächsten Straße: gespeicherte Stelle gilt als ungültig.
 const MAX_STREET_DISTANCE := 30.0
 
-## Server der Welt; liefert und übernimmt den Server-Teil der Spielstände.
+## Server der Welt; liefert und übernimmt den Server-Teil der Spielstände. null beim Gast.
 var host: GameHost
+## Mehrspieler-Teil; null im Einzelspieler. Dann gibt es Pause und Spielstand-Plätze.
+var net: NetSession
 
 var _build: BuildMode
 var _drive: DriveController
@@ -95,7 +97,9 @@ func _process(delta: float) -> void:
 		_boot_step()
 		return
 	var loading := WorldLoadScreen.is_active()
-	host.set_clock_running(is_playing() and not loading and not get_tree().paused)
+	if host != null:
+		var paused := net == null and get_tree().paused
+		host.set_clock_running(is_playing() and not loading and not paused)
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast.visible = _toast_left > 0.0
@@ -140,6 +144,8 @@ func _preview() -> Image:
 func save(slot: String) -> bool:
 	if not is_playing():
 		return false
+	if net != null:
+		return net.save()
 	var ok := SaveGame.write(slot, capture(), _preview())
 	show_notice("%s gespeichert" % SaveGame.slot_label(slot) if ok else "Speichern fehlgeschlagen")
 	return ok
@@ -150,12 +156,17 @@ func quick_save() -> bool:
 
 
 func autosave() -> void:
-	if is_playing():
+	if net != null:
+		net.save(false)
+	elif is_playing():
 		SaveGame.write(SaveGame.AUTO, capture(), _preview())
 
 
 ## Stand laden: gleiche Karte direkt, sonst Welt neu starten.
 func load_slot(slot: String) -> bool:
+	if net != null:
+		show_notice("Laden geht im Mehrspieler nicht")
+		return false
 	var data := SaveGame.read(slot)
 	if data.is_empty():
 		show_notice("Spielstand nicht lesbar")
@@ -173,7 +184,11 @@ func quick_load() -> bool:
 ## [param data] muss durch [method SaveGame.sanitize] gegangen sein.
 func apply(data: Dictionary) -> void:
 	host.restore(data)
-	var s: Dictionary = data["spieler"]
+	place(data["spieler"])
+
+
+## Spielfigur an die Stelle [param s] {x, z, yaw, modus} stellen.
+func place(s: Dictionary) -> void:
 	var pos := Vector2(float(s["x"]), float(s["z"]))
 	var near := MapGeometry.nearest_street(_build.map, pos)
 	var lost := near.is_empty() or (near["pos"] as Vector2).distance_to(pos) > MAX_STREET_DISTANCE
@@ -190,6 +205,8 @@ func apply(data: Dictionary) -> void:
 	if _drive.car != null:
 		_drive.car.place(pos, yaw)
 	var mode := int(s["modus"]) as PlayerModeSwitch.Mode
+	# Wer zu Fuß geht, erscheint am Blickziel der freien Kamera.
+	_bird.target = Vector3(pos.x, 0.0, pos.y)
 	if mode != PlayerModeSwitch.Mode.AUTO and _modes.mode != mode:
 		_modes.call(&"_enter", mode)
 
@@ -202,7 +219,7 @@ func open_pause() -> void:
 	_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	_menu.closed.connect(close_pause)
 	_layer.add_child(_menu)
-	get_tree().paused = true
+	get_tree().paused = net == null
 
 
 func close_pause() -> void:

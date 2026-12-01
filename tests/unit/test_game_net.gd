@@ -28,6 +28,11 @@ func _all_types() -> Array[Dictionary]:
 		GameMessage.money_changed("lokal", money, 10, "test"),
 		GameMessage.error("unbekannt", "Wer?", GameMessage.hello(4, "x")),
 		GameMessage.error("kaputt", "Ohne Anfrage"),
+		GameMessage.query(5, "anna"),
+		GameMessage.query_reply(GameMessage.query(5, "anna"), {"name": "Neontal"}, 1, ""),
+		GameMessage.ping(6, "anna"),
+		GameMessage.pong(GameMessage.ping(6, "anna")),
+		GameMessage.players("anna", [{"id": "ben", "x": 1.5}]),
 	]
 
 
@@ -41,6 +46,13 @@ func _same(a: Variant, b: Variant) -> bool:
 		return (
 			x.size() == y.size()
 			and x.keys().all(func(k: Variant) -> bool: return y.has(k) and _same(x[k], y[k]))
+		)
+	if a is Array and b is Array:
+		var u: Array = a
+		var v: Array = b
+		return (
+			u.size() == v.size()
+			and range(u.size()).all(func(i: int) -> bool: return _same(u[i], v[i]))
 		)
 	return typeof(a) == typeof(b) and a == b
 

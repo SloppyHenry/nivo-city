@@ -7,6 +7,9 @@ extends MenuScreen
 signal map_chosen(dir: String)
 signal build_new
 
+## false blendet „Neue Karte bauen“ aus (Hosten).
+var allow_new: bool = true
+
 const NEONTAL_PREVIEW := "res://resources/karten/neontal/vorschau.png"
 
 
@@ -33,9 +36,8 @@ func _fill() -> void:
 	)
 	for e: Dictionary in MapLibrary.list():
 		_add_user(e)
-	var fresh := add_card(
-		"+ Neue Karte bauen", "Im Bau-Modus anlegen, dann spielen", "", build_new.emit
-	)
+	if allow_new:
+		add_card("+ Neue Karte bauen", "Im Bau-Modus anlegen, dann spielen", "", build_new.emit)
 
 
 func _info_text(info: Dictionary, with_houses: bool = true) -> String:

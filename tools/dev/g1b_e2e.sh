@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Ende-zu-Ende G1b: headless Server und zwei headless Clients auf localhost.
+# Beitritt, Bewegung, Testbuchung, Trennen, Weltstand, Neustart; misst Latenz und Bandbreite.
+#   tools/dev/g1b_e2e.sh [--tls]
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+GODOT="${GODOT:-godot}"
+PORT="${PORT:-24599}"
+WORLD="g1b_e2e"
+TLS="${1:-}"
+OUT=".gyro_tmp/g1b_e2e"
+USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Neon Pixel City"
+[ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Neon Pixel City"
+SAVE="$USERDATA/server/$WORLD/welt.json"
+rm -rf "$OUT" "$USERDATA/server/$WORLD"
+mkdir -p "$OUT"
+SERVER_PID=""
+FAILED=0
+
+stop_server() {
+  [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null && wait "$SERVER_PID" 2>/dev/null
+  SERVER_PID=""
+}
+trap 'stop_server; rm -rf "$USERDATA/server/$WORLD"' EXIT
+
+start_server() {
+  "$GODOT" --headless --path . -- --server --port "$PORT" --karte neontal --welt "$WORLD" $TLS \
+    >"$OUT/server_$1.log" 2>&1 &
+  SERVER_PID=$!
+  for _ in $(seq 1 100); do
+    grep -q "SERVER bereit" "$OUT/server_$1.log" && return 0
+    kill -0 "$SERVER_PID" 2>/dev/null || break
+    perl -e 'select(undef,undef,undef,0.2)'
+  done
+  echo "FEHLER: Server startet nicht"
+  cat "$OUT/server_$1.log"
+  exit 1
+}
+
+client() {
+  perl -e 'alarm 150; exec @ARGV' "$GODOT" --headless --path . \
+    --script tools/dev/g1b_start.gd -- --port "$PORT" $TLS "$@"
+}
+
+start_server 1
+client --role a --name Anna --z 2 >"$OUT/anna.log" 2>&1 &
+A=$!
+client --role b --name Ben --z 4 >"$OUT/ben.log" 2>&1 &
+B=$!
+wait $A || FAILED=1
+wait $B || FAILED=1
+grep -h "^E2E" "$OUT/anna.log" "$OUT/ben.log"
+perl -e 'select(undef,undef,undef,1.0)'
+stop_server
+
+python3 - "$SAVE" <<'PY' || FAILED=1
+import json, sys
+world = json.load(open(sys.argv[1]))
+players = world["spieler"]
+checks = {
+    "Weltstand: Anna 210 CR": players["anna"]["geld"]["bar"] == 210,
+    "Weltstand: Ben 200 CR": players["ben"]["geld"]["bar"] == 200,
+    "Weltstand: Lage zu Fuß": all(p["lage"]["modus"] == 1 for p in players.values()),
+    "Weltstand: kein lokaler Spieler": "lokal" not in players,
+    "Weltstand: Uhr läuft": world["uhr"]["sekunden"] > 10,
+}
+for name, ok in checks.items():
+    print("E2E", "ok" if ok else "FEHLER", name)
+sys.exit(0 if all(checks.values()) else 1)
+PY
+
+start_server 2
+client --role pruefe --name Anna --geld 210 >"$OUT/pruefe.log" 2>&1 || FAILED=1
+grep -h "^E2E" "$OUT/pruefe.log"
+stop_server
+
+if grep -h -E "SCRIPT ERROR|^ERROR" "$OUT"/*.log; then FAILED=1; fi
+grep -h "^SERVER" "$OUT/server_1.log"
+[ $FAILED -eq 0 ] && echo "E2E GESAMT ok" || echo "E2E GESAMT FEHLER"
+exit $FAILED

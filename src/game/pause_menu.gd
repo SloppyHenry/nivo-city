@@ -14,14 +14,22 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_button("Weiter", closed.emit)
-	add_button("Schnellspeichern (F5)", _quick)
-	add_button("Speichern …", _open_save.bind(true))
-	add_button("Laden …", _open_save.bind(false))
+	_add_save_buttons()
 	if not GameContext.play_only:
 		add_button("Zurück zum Bauen", session.return_to_build)
 	add_button("Hauptmenü", session.to_main_menu)
 	add_button("Beenden", session.quit_game)
 	focus_first()
+
+
+## Im Mehrspieler gibt es nur den Weltstand des Servers.
+func _add_save_buttons() -> void:
+	if session.net == null:
+		add_button("Schnellspeichern (F5)", _quick)
+		add_button("Speichern …", _open_save.bind(true))
+		add_button("Laden …", _open_save.bind(false))
+	elif session.net.is_host():
+		add_button("Welt speichern (F5)", _quick)
 
 
 func _quick() -> void:

@@ -13,11 +13,16 @@ const BEWEGUNG := "bewegung"
 const TESTBUCHUNG := "testbuchung"
 const GELD_GEAENDERT := "geld_geaendert"
 const FEHLER := "fehler"
+const AUSKUNFT := "auskunft"
+const AUSKUNFT_ANTWORT := "auskunft_antwort"
+const PING := "ping"
+const PONG := "pong"
+const MITSPIELER := "mitspieler"
 ## Spieler-ID im Einzelspieler.
 const LOCAL_PLAYER := "lokal"
 
-## Feldarten: Text, Ganzzahl, Kommazahl, Dictionary.
-enum Kind { TEXT, WHOLE, NUMBER, MAP }
+## Feldarten: Text, Ganzzahl, Kommazahl, Dictionary, Array.
+enum Kind { TEXT, WHOLE, NUMBER, MAP, LIST }
 
 ## Pflichtfelder je Typ (ohne `typ`).
 const FIELDS: Dictionary = {
@@ -43,9 +48,23 @@ const FIELDS: Dictionary = {
 		"grund": Kind.TEXT,
 	},
 	FEHLER: {"code": Kind.TEXT, "text": Kind.TEXT},
+	AUSKUNFT: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
+	AUSKUNFT_ANTWORT:
+	{
+		"anfrage_id": Kind.WHOLE,
+		"spieler_id": Kind.TEXT,
+		"karte": Kind.MAP,
+		"spieler": Kind.WHOLE,
+		"grund": Kind.TEXT,
+	},
+	PING: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
+	PONG: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
+	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
+	HALLO: {"name": Kind.TEXT},
+	WILLKOMMEN: {"karte": Kind.MAP},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
 	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 }
@@ -56,8 +75,48 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-static func hello(request_id: int, player_id: String) -> Dictionary:
-	return {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
+## Anmeldung; [param name] ist der Anzeigename eines Gasts.
+static func hello(request_id: int, player_id: String, name: String = "") -> Dictionary:
+	var out := {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
+	if not name.is_empty():
+		out["name"] = name
+	return out
+
+
+## Frage vor dem Beitritt: Welche Karte läuft, ist Platz für [param player_id]?
+static func query(request_id: int, player_id: String) -> Dictionary:
+	return {"typ": AUSKUNFT, "anfrage_id": request_id, "spieler_id": player_id}
+
+
+## [param reason] ist "", wenn ein Beitritt möglich ist.
+static func query_reply(
+	request: Dictionary, map: Dictionary, count: int, reason: String
+) -> Dictionary:
+	return {
+		"typ": AUSKUNFT_ANTWORT,
+		"anfrage_id": int(request["anfrage_id"]),
+		"spieler_id": str(request["spieler_id"]),
+		"karte": map,
+		"spieler": count,
+		"grund": reason,
+	}
+
+
+static func ping(request_id: int, player_id: String) -> Dictionary:
+	return {"typ": PING, "anfrage_id": request_id, "spieler_id": player_id}
+
+
+static func pong(request: Dictionary) -> Dictionary:
+	return {
+		"typ": PONG,
+		"anfrage_id": int(request["anfrage_id"]),
+		"spieler_id": str(request["spieler_id"]),
+	}
+
+
+## Lage der anderen: Einträge {id, name, x, z, yaw, modus}.
+static func players(player_id: String, list: Array) -> Dictionary:
+	return {"typ": MITSPIELER, "spieler_id": player_id, "liste": list}
 
 
 static func welcome(request_id: int, player_id: String, state: Dictionary) -> Dictionary:
@@ -170,6 +229,8 @@ static func _fits(value: Variant, kind: Kind) -> bool:
 			return _is_number(value) and absf(float(value)) <= MAX_WHOLE and _is_whole(value)
 		Kind.NUMBER:
 			return _is_number(value)
+		Kind.LIST:
+			return value is Array and _is_json(value, 0)
 		_:
 			return value is Dictionary and _is_json(value, 0)
 
