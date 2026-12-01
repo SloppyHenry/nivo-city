@@ -17,6 +17,8 @@ var life: CityLife
 
 ## Baut Viewport, Umgebung, Stadt und Kamera auf.
 func _ready() -> void:
+	if ServerArgs.requested():
+		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pixel: Control = PIXEL_VIEWPORT.instantiate() as Control

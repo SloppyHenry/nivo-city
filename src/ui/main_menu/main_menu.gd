@@ -20,6 +20,10 @@ const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 
 ## Theme anlegen, Hintergrund füllen, Beschriftungen, Fokus-Nachbarn, Signale.
 func _ready() -> void:
+	if ServerArgs.requested():
+		# Der dedizierte Server braucht kein Menü (siehe [DedicatedServer]).
+		get_tree().change_scene_to_file.call_deferred(DedicatedServer.SCENE)
+		return
 	theme = UiTheme.build()
 	GameContext.reset()
 	MapSource.active_dir = ""
