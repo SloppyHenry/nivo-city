@@ -1,8 +1,9 @@
 class_name NetTls
 extends RefCounted
-## TLS für den Netzweg. Der Server nutzt `server.crt` und `server.key` aus [member dir] und
-## erzeugt sie selbstsigniert, wenn sie fehlen. Der Gast vertraut der `server.crt` in
-## seinem Ordner, sonst den Zertifikaten des Systems.
+## TLS für den Netzweg. Im Internet beendet ein Reverse-Proxy TLS mit einem gültigen
+## Zertifikat; der Gast prüft gegen die Zertifikate des Systems. Das eigene TLS des Servers
+## (`--tls`) ist nur für Tests auf demselben Rechner: Er nutzt `server.crt` und
+## `server.key` aus [member dir] und erzeugt sie selbstsigniert, wenn sie fehlen.
 
 const CERT := "server.crt"
 const KEY := "server.key"
@@ -30,7 +31,10 @@ static func server_options() -> TLSOptions:
 	return TLSOptions.server(key, cert)
 
 
-static func client_options() -> TLSOptions:
+## Dem selbstsignierten Zertifikat traut der Gast nur auf demselben Rechner.
+static func client_options(to: ServerAddress) -> TLSOptions:
+	if not to.is_loopback():
+		return TLSOptions.client()
 	var cert := X509Certificate.new()
 	var path := dir.path_join(CERT)
 	if FileAccess.file_exists(path) and cert.load(path) == OK:

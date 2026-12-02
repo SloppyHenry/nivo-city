@@ -15,16 +15,23 @@ const ERR_NAME := "name"
 const ERR_NAME_TAKEN := "name_belegt"
 const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
+const ERR_TOKEN := "token"
 ## Höchstzahl der Gäste (der lokale Spieler zählt nicht).
 const MAX_GUESTS := 16
 ## So viele Spieler merkt sich eine Welt höchstens (Namen sind frei wählbar).
 const MAX_KNOWN := 1000
 
 var clock := GameClock.new()
-## Testbuchungen annehmen (Entwickler-Builds).
+## Testbuchungen des lokalen Spielers annehmen (Entwickler-Builds).
 var allow_test_booking: bool = false
+## Darf der lokale Spieler in den Vogel? Im Mehrspieler nur in Entwickler-Builds. Gäste nie.
+var local_may_fly: bool = true
+## Stelle neuer Spieler im Mehrspieler ([ServerSpawn]); {} im Einzelspieler.
+var spawn: Dictionary = {}
 ## Karte der Runde {art, id, name, pruefsumme}; geht mit `willkommen` an die Gäste.
 var map_info: Dictionary = {}
+## Dieselbe Karte zum Herunterladen; null = keine Weitergabe.
+var map_share: MapShare
 var max_guests: int = MAX_GUESTS
 ## true, sobald sich Speicherwürdiges geändert hat ([WorldStore] setzt es zurück).
 var dirty: bool = false
@@ -38,7 +45,7 @@ var _broadcast := PositionBroadcast.new()
 
 ## Anfragen, die eine Verbindung vor der Anmeldung stellen darf.
 static func is_open_request(type: String) -> bool:
-	return type == GameMessage.HALLO or type == GameMessage.AUSKUNFT
+	return type in [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
 
 
 ## Bearbeitet eine Anfrage; liefert die Nachrichten an den Client.
@@ -49,15 +56,31 @@ func handle(msg: Dictionary) -> Array[Dictionary]:
 	var player_id := str(msg["spieler_id"]) if msg.has("spieler_id") else ""
 	if player_id.is_empty() or player_id.length() > MAX_ID_LENGTH:
 		return [GameMessage.error(ERR_MESSAGE, "Spieler-ID unbrauchbar")]
-	if msg["typ"] == GameMessage.HALLO:
-		return _hello(msg, player_id)
-	if msg["typ"] == GameMessage.AUSKUNFT:
-		var reason: String = _refusal(player_id, player_id).get("text", "")
-		return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
+	if is_open_request(str(msg["typ"])):
+		return _open(msg, player_id)
 	var player := record(player_id)
 	if player == null or not player.connected:
 		return [GameMessage.error(ERR_UNKNOWN_PLAYER, "Erst „hallo“ schicken", msg)]
 	return _dispatch(msg, player)
+
+
+## Anfragen vor der Anmeldung.
+func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
+	match str(msg["typ"]):
+		GameMessage.HALLO:
+			return _hello(msg, player_id)
+		GameMessage.AUSKUNFT:
+			var reason: String = _refusal(player_id, player_id).get("text", "")
+			return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
+		_:
+			return _map_part(msg)
+
+
+func _map_part(msg: Dictionary) -> Array[Dictionary]:
+	var part := {} if map_share == null else map_share.reply(msg)
+	if part.is_empty():
+		return [GameMessage.error(ERR_MESSAGE, "Dieses Kartenstück gibt es nicht", msg)]
+	return [part]
 
 
 ## Anfragen eines angemeldeten Spielers.
@@ -161,11 +184,17 @@ func ensure(player_id: String) -> PlayerRecord:
 
 func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var name := str(msg.get("name", player_id)).strip_edges()
+	if not _may_use(player_id, str(msg.get("token", ""))):
+		var text := "Der Name „%s“ ist auf diesem Server vergeben (Token fehlt oder falsch)" % name
+		return [GameMessage.error(ERR_TOKEN, text, msg)]
 	var refusal := _refusal(player_id, name)
 	if not refusal.is_empty():
 		return [GameMessage.error(str(refusal["code"]), str(refusal["text"]), msg)]
 	var player := ensure(player_id)
 	player.connected = true
+	if not player.has_spot:
+		player.restore_spot(spawn)
+	MovementCheck.join(player, _time)
 	if msg.has("name") and PlayerName.is_valid(name) or player_id != GameMessage.LOCAL_PLAYER:
 		player.name = name
 	dirty = true
@@ -175,7 +204,19 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
 		out["karte"] = map_info
+	if player_id != GameMessage.LOCAL_PLAYER and player.token_hash.is_empty():
+		var token := PlayerToken.create()
+		player.token_hash = PlayerToken.digest(token)
+		out["token"] = token
 	return [out]
+
+
+## false, wenn der Name schon ein Token hat und [param token] nicht dazu passt.
+func _may_use(player_id: String, token: String) -> bool:
+	var player := record(player_id)
+	if player_id == GameMessage.LOCAL_PLAYER or player == null:
+		return true
+	return player.token_hash.is_empty() or PlayerToken.matches(token, player.token_hash)
 
 
 ## Warum [param player_id] nicht beitreten darf: {code, text}, sonst {}.
@@ -205,27 +246,44 @@ func _answers_to(id: String, wanted: String) -> bool:
 	return id == wanted or PlayerName.id_of(_players[id].name) == wanted
 
 
-## Anerkennt eine Lage oder lehnt den Sprung ab; Anerkanntes bleibt ohne Antwort.
+## true, wenn [param player_id] frei fliegen darf (Vogel, beliebige Strecken).
+func may_fly(player_id: String) -> bool:
+	return player_id == GameMessage.LOCAL_PLAYER and local_may_fly
+
+
+## Anerkennt eine Lage oder lehnt sie ab; Anerkanntes bleibt ohne Antwort.
 func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var pos := Vector2(float(msg["x"]), float(msg["z"]))
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
+	if mode == PlayerModeSwitch.Mode.VOGEL and not may_fly(player.id):
+		return _reject(msg, player, "Der Vogel ist im Mehrspieler abgeschaltet")
 	if absf(pos.x) >= SaveGame.LIMIT or absf(pos.y) >= SaveGame.LIMIT:
-		return [GameMessage.error(ERR_MOVEMENT, "Außerhalb der Welt", msg)]
-	if player.has_position:
+		return _reject(msg, player, "Außerhalb der Welt")
+	# Auch die erste Meldung zählt, wenn der Server die Stelle kennt.
+	var known := player.has_position or player.has_spot and not may_fly(player.id)
+	if known and not MovementCheck.allow(player, pos, mode, _time):
 		var way := player.position.distance_to(pos)
-		var limit := MovementRules.reach(player.mode, mode, _time - player.seen_at)
-		if way > limit:
-			var text := "Sprung um %.1f m (möglich: %.1f m)" % [way, limit]
-			return [GameMessage.error(ERR_MOVEMENT, text, msg)]
+		return _reject(msg, player, "Sprung um %.1f m" % way)
+	# Der größere Vorrat nach dem Beitritt gilt nur für die erste Meldung.
+	if not player.has_position:
+		player.budget = minf(player.budget, MovementRules.SLACK)
 	player.move_to(pos, float(msg["yaw"]), mode, _time)
 	dirty = true
 	return []
 
 
+## Ablehnung samt der gültigen Lage, damit der Client zurückspringt.
+func _reject(msg: Dictionary, player: PlayerRecord, text: String) -> Array[Dictionary]:
+	var out := GameMessage.error(ERR_MOVEMENT, text, msg)
+	if player.has_spot:
+		out["lage"] = player.spot_dict()
+	return [out]
+
+
 func _test_booking(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
-	if not allow_test_booking:
+	if not allow_test_booking or player.id != GameMessage.LOCAL_PLAYER:
 		return [GameMessage.error(ERR_FORBIDDEN, "Testbuchungen sind abgeschaltet", msg)]
 	if not player.wallet.book(TEST_AMOUNT, Wallet.REASON_TEST, clock.seconds):
 		return [GameMessage.error(ERR_FORBIDDEN, "Buchung nicht möglich", msg)]

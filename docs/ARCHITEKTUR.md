@@ -21,9 +21,9 @@ res://
 │   ├── core/              # Querschnitt: Palette, StateMachine, Hilfsfunktionen
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
 │   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
-│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
-│   │   ├── server/        # ServerCore, ServerHub, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
-│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers
+│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, ServerAddress, PlayerName
+│   │   ├── server/        # ServerCore, ServerHub, PlayerToken, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
+│   │   └── client/        # GameClient, ClientState, ServerTime, TokenStore, JoinProbe, RemotePlayers
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
 │   │   ├── main_menu/     # main_menu.tscn + main_menu.gd
@@ -53,7 +53,8 @@ res://
 │   └── profiles/          # vordefinierte Bürger-/Hundeprofile (optional)
 ├── assets/                # Rohdaten: fonts, audio, shaders, textures + models/ (eigene GLBs via LFS, ab A0)
 ├── tests/                 # test_runner.gd, test_case.gd, unit/test_*.gd
-├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh
+├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh; server/: Export und Container-Lauf
+├── deploy/                # Dockerfile, docker-compose.yml, Caddyfile (docs/SERVER.md)
 └── docs/                  # dieses und weitere Dokumente
 ```
 
@@ -88,6 +89,8 @@ Client und Server reden nur über Nachrichten (`GameLink`). Drei Startarten mit 
 | Dediziert (`-- --server`) | `dedicated_server.tscn`, keine Welt | – | `NetLink` |
 
 Im Mehrspieler speichert nur der Server (`user://server/<welt>/welt.json`).
+
+Anmeldung ohne Passwort (G1c): Beim ersten Beitritt eines Namens vergibt der Server ein Token (`willkommen.token`), speichert nur dessen Hash und verlangt es danach in `hallo.token`. Der Client merkt es in `user://server_tokens.json`.
 
 ## 5. Weltsysteme (ab Phase 2): Zuständigkeiten
 

@@ -37,6 +37,13 @@ func advance(delta: float) -> bool:
 	return phase() != old
 
 
+## Stellt die Zeit im Zyklus auf [param at]; true bedeutet Phasenwechsel.
+func sync_to(at: float) -> bool:
+	var old: Phase = phase()
+	time = fposmod(at, timing.cycle_length())
+	return phase() != old
+
+
 ## Aktuelle Phase des Zyklus.
 func phase() -> Phase:
 	var step: int = _step(_time_in_half())

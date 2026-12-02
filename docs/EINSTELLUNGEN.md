@@ -78,4 +78,3 @@ Kein eigener Reiter im Einstellungsmenü. Ab G1b.
 | `player_name` | Name | Text, 3–16 Zeichen (`PlayerName`) | `Gast` | Name in der Runde, vorläufige Kennung beim Server |
 | `address` | Adresse | Text, höchstens 255 Zeichen | `127.0.0.1` | Ziel beim Beitreten |
 | `port` | Port | int 1024–65535 | `24560` | Port beim Hosten und Beitreten |
-| `tls` | Verschlüsselt (TLS) | bool | `false` | `wss://` statt `ws://`; Zertifikat in `user://tls/` |

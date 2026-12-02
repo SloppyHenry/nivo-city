@@ -34,7 +34,8 @@ func _init() -> void:
 func setup(link: GameLink) -> void:
 	if link != null:
 		_hub.add_local(link)
-	_core.allow_test_booking = OS.is_debug_build()
+	# Nie ohne lokalen Spieler (dedizierter Server).
+	_core.allow_test_booking = OS.is_debug_build() and link != null
 
 
 ## Erst die Uhr, dann die Post; neue Verbindungen und Speichern im Mehrspieler.
@@ -47,12 +48,20 @@ func _process(delta: float) -> void:
 		save_world()
 
 
-## Mehrspieler: Weltstand [param world] laden und für die Karte [param map_info] führen.
-func load_world(world: String, map_info: Dictionary) -> void:
+## Mehrspieler: Weltstand [param world] laden und für die Karte [param map_info] führen;
+## [param spawn] ist die Stelle neuer Spieler.
+func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> void:
 	_world = world
 	_core.map_info = map_info
+	_core.spawn = spawn
+	_core.local_may_fly = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	WorldStore.apply(_core, WorldStore.read(world))
+
+
+## Die Karte aus [param dir] an Gäste weitergeben, denen sie fehlt.
+func share_map(dir: String) -> void:
+	_core.map_share = MapShare.load_dir(dir)
 
 
 ## Netzzugang öffnen (Port 0 = frei); bei [param tls] verschlüsselt.

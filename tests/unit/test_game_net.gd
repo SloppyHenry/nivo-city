@@ -33,6 +33,8 @@ func _all_types() -> Array[Dictionary]:
 		GameMessage.ping(6, "anna"),
 		GameMessage.pong(GameMessage.ping(6, "anna")),
 		GameMessage.players("anna", [{"id": "ben", "x": 1.5}]),
+		MapMessage.request(7, "anna", 0),
+		MapMessage.part(MapMessage.request(7, "anna", 0), 3, 100, "ab", "QUJD"),
 	]
 
 

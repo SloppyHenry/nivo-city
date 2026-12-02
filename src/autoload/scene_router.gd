@@ -22,6 +22,9 @@ var _music: LoopPlayer
 ## Overlay aufbauen und die FPS-Schicht ergänzen, sobald es sie gibt.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Der exportierte Server hat weder Bild noch Ton (und deren Dateien nicht).
+	if OS.has_feature("dedicated_server"):
+		return
 	_apply_app_icon()
 	_build_overlay()
 	_add_fps_overlay()

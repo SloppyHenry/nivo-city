@@ -9,6 +9,8 @@ extends Node
 const WINDOW := 10.0
 
 var _args: Dictionary = {}
+## Karte, mit der der Client beitritt.
+var _map_dir := MapSource.NEONTAL_DIR
 var _client: GameClient
 var _link: NetLink
 ## Zuletzt gemeldete Mitspieler je ID.
@@ -20,6 +22,7 @@ var _rejected: Array[String] = []
 var _gone := ""
 var _walking := false
 var _origin := Vector2.ZERO
+var _base := Vector2.INF
 var _failed := 0
 
 
@@ -30,6 +33,10 @@ func _ready() -> void:
 		if raw[i].begins_with("--"):
 			_args[raw[i].substr(2)] = raw[i + 1] if i + 1 < raw.size() else ""
 	_origin = Vector2(float(_args.get("x", "0")), float(_args.get("z", "0")))
+	# Je Name eine eigene Datei: Die Clients laufen gleichzeitig.
+	TokenStore.path = "user://e2e_tokens_%s.json" % str(_args.get("name", "Anna")).to_lower()
+	if str(_args.get("role", "a")) != "pruefe":
+		DirAccess.remove_absolute(TokenStore.path)
 	get_tree().process_frame.connect(_walk)
 	_run()
 
@@ -37,12 +44,16 @@ func _ready() -> void:
 func _run() -> void:
 	var role := str(_args.get("role", "a"))
 	var name := str(_args.get("name", "Anna"))
+	if role == "ohnekarte":
+		await _fetch_map(name)
 	if await _join(name):
 		match role:
 			"a":
 				await _role_a(name)
 			"b":
 				await _role_b()
+			"ohnekarte":
+				_check("mit geladener Karte beigetreten", _client.state.welcomed)
 			"pruefe":
 				_check("Neustart: Geld behalten", _client.state.cash == int(_args["geld"]))
 				_check("Neustart: Lage behalten", not _client.state.spot.is_empty())
@@ -58,11 +69,14 @@ func _run() -> void:
 
 func _join(name: String) -> bool:
 	_gone = ""
-	var tls: TLSOptions = NetTls.client_options() if _args.has("tls") else null
-	_link = NetLink.connect_to("127.0.0.1", int(_args["port"]), tls)
+	_link = _dial()
 	_client = GameClient.new()
 	_client.setup(_link, PlayerName.id_of(name), name)
-	_client.map_checksum = SaveGame.map_checksum(MapSource.NEONTAL_DIR)
+	var server := TokenStore.server_key("e2e", int(_args["port"]))
+	var id := PlayerName.id_of(name)
+	_client.token = TokenStore.read(server, id)
+	_client.token_issued.connect(func(t: String) -> void: TokenStore.store(server, id, t))
+	_client.map_checksum = SaveGame.map_checksum(_map_dir)
 	_client.players_changed.connect(_on_players)
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
 	_client.rejected.connect(func(code: String, _t: String) -> void: _rejected.append(code))
@@ -74,7 +88,40 @@ func _join(name: String) -> bool:
 	_check("%s: Beitritt" % name, ok, _gone)
 	if ok:
 		print("E2E MESSUNG %s Beitritt ms: %d" % [name, Time.get_ticks_msec() - started])
+		# Gegangen wird neben der Stelle, die der Server kennt; x und z sind der Versatz.
+		if _base == Vector2.INF:
+			var spot := _client.state.spot
+			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
+
+
+## Gast ohne die Karte des Servers: eigene leere Bibliothek, fragen, laden, prüfen.
+func _fetch_map(name: String) -> void:
+	MapLibrary.root = "user://e2e_gast_karten"
+	for entry: Dictionary in MapLibrary.list():
+		MapLibrary.delete_map(str(entry["id"]))
+	var probe := JoinProbe.new()
+	var got: Array[String] = []
+	var shares: Array[float] = []
+	probe.answered.connect(func(_m: Dictionary, dir: String) -> void: got.append(dir))
+	probe.failed.connect(func(text: String) -> void: got.append("FEHLER " + text))
+	probe.progressed.connect(func(r: float) -> void: shares.append(r))
+	var from := Time.get_ticks_msec()
+	get_tree().root.add_child(probe)
+	probe.ask(_dial(), name, "e2e")
+	await _wait(60.0, func() -> bool: return not got.is_empty())
+	probe.queue_free()
+	var ok := not got.is_empty() and got[0].begins_with(MapLibrary.root + "/server_")
+	_check("Karte vom Server geladen", ok, str(got))
+	if ok:
+		_map_dir = got[0]
+		var spent := Time.get_ticks_msec() - from
+		print("E2E MESSUNG Karte ms: %d, Fortschrittsmeldungen: %d" % [spent, shares.size()])
+
+
+func _dial() -> NetLink:
+	var scheme := "wss" if _args.has("tls") else "ws"
+	return NetLink.dial("%s://127.0.0.1" % scheme + ":%d" % int(_args["port"]), 0)
 
 
 ## Zu Fuß 1 m/s hin und her; die Blickrichtung trägt die Sendezeit für die Latenzmessung.
@@ -82,9 +129,11 @@ func _walk() -> void:
 	if not _walking or _client == null or not _client.state.welcomed:
 		return
 	var now := Time.get_unix_time_from_system()
-	var x := _origin.x + pingpong(now, 6.0)
+	if _base == Vector2.INF:
+		return
+	var at := _base + _origin + Vector2(pingpong(now, 6.0), 0.0)
 	var stamp := fposmod(now, 1000.0)
-	_client.report_movement(Vector2(x, _origin.y), stamp, PlayerModeSwitch.Mode.FUSS)
+	_client.report_movement(at, stamp, PlayerModeSwitch.Mode.FUSS)
 
 
 func _on_players(list: Array) -> void:
@@ -107,8 +156,9 @@ func _role_a(name: String) -> void:
 	_check("sieht Ben", await _wait(30.0, func() -> bool: return _others.has("ben")))
 	await _measure(name)
 	_client.request_test_booking()
-	var booked := await _wait(5.0, func() -> bool: return _client.state.cash == 210)
-	_check("Testbuchung: 210 CR", booked, str(_client.state.cash))
+	var refused := await _wait(5.0, func() -> bool: return _rejected.has("verboten"))
+	_check("Testbuchung als Gast abgelehnt", refused and _client.state.cash == 200)
+	_rejected.erase("verboten")
 	await _second_login(name)
 	_check("Ben ist weg", await _wait(30.0, func() -> bool: return not _others.has("ben")))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
@@ -117,7 +167,7 @@ func _role_a(name: String) -> void:
 	await _wait(1.0, func() -> bool: return false)
 	_client.queue_free()
 	if await _join(name):
-		_check("zurück: 210 CR", _client.state.cash == 210, str(_client.state.cash))
+		_check("zurück: 200 CR", _client.state.cash == 200, str(_client.state.cash))
 		_check("zurück: Lage bekannt", not _client.state.spot.is_empty())
 
 
@@ -137,17 +187,15 @@ func _role_b() -> void:
 
 ## Derselbe Name ein zweites Mal wird abgewiesen.
 func _second_login(name: String) -> void:
-	var link := NetLink.connect_to(
-		"127.0.0.1", int(_args["port"]), NetTls.client_options() if _args.has("tls") else null
-	)
+	var link := _dial()
 	var other := GameClient.new()
 	other.setup(link, PlayerName.id_of(name), name)
 	var reason: Array[String] = []
 	other.disconnected.connect(func(text: String) -> void: reason.append(text))
 	get_tree().root.add_child(other)
 	await _wait(5.0, func() -> bool: return not reason.is_empty())
-	var ok := not reason.is_empty() and reason[0].contains("schon in der Runde")
-	_check("doppelter Name abgewiesen", ok, str(reason))
+	var ok := not reason.is_empty() and reason[0].contains("Token")
+	_check("fremder Rechner ohne Token abgewiesen", ok, str(reason))
 	other.queue_free()
 
 

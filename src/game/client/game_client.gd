@@ -14,6 +14,10 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Antwortzeit eines `ping` in ms.
 signal ping_measured(ms: float)
+## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
+signal corrected(spot: Dictionary)
+## Der Server hat ein neues Token vergeben; sofort aufheben.
+signal token_issued(token: String)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
 
@@ -25,6 +29,14 @@ const SILENCE_SECONDS := 10.0
 const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 
 var state := ClientState.new()
+## Die Server-Uhr (Ampeln im Mehrspieler).
+var server_time := ServerTime.new()
+## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
+var token: String = ""
+## false: Der Server lässt diesen Spieler nicht in den Vogel, also nicht melden.
+var may_fly: bool = true
+## true: noch keine Bewegungen melden (die Figur steht noch nicht richtig).
+var holding: bool = false
 ## Prüfsumme der eigenen Karte; "" = nicht prüfen (derselbe Prozess).
 var map_checksum: String = ""
 
@@ -66,7 +78,7 @@ func join() -> void:
 	if _link == null:
 		return
 	_hello_frame = Engine.get_process_frames()
-	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name))
+	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name, token))
 
 
 ## Erst die Post, dann Lebenszeichen und die nächste fällige Bewegungsmeldung.
@@ -76,6 +88,7 @@ func _process(delta: float) -> void:
 	_link.poll()
 	if _lost:
 		return
+	server_time.advance(delta)
 	if _remote:
 		_keep_alive(delta)
 	if _lost or not state.welcomed:
@@ -90,6 +103,8 @@ func _process(delta: float) -> void:
 
 ## Vermerkt die eigene Lage; gesendet wird höchstens zehnmal je Sekunde.
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
+	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
+		return
 	_movement.offer(pos, yaw, mode)
 
 
@@ -148,6 +163,10 @@ func _on_message(msg: Dictionary) -> void:
 			_last_error = str(msg["text"])
 			print("GameClient: Server lehnt ab (%s): %s" % [msg["code"], _last_error])
 			rejected.emit(str(msg["code"]), _last_error)
+			var spot := ServerSections.spot(msg.get("lage"))
+			if not spot.is_empty():
+				_movement.clear()
+				corrected.emit(spot)
 		GameMessage.PONG:
 			var sent: int = _pings.get(int(msg["anfrage_id"]), 0)
 			if _pings.erase(int(msg["anfrage_id"])):
@@ -161,6 +180,10 @@ func _on_message(msg: Dictionary) -> void:
 
 func _apply(msg: Dictionary) -> void:
 	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
+	# Vor der Kartenprüfung: Der Name ist ab jetzt vergeben.
+	if welcome and msg.has("token") and str(msg["spieler_id"]) == state.player_id:
+		token = str(msg["token"])
+		token_issued.emit(token)
 	if welcome and not map_checksum.is_empty():
 		var map: Dictionary = msg.get("karte", {})
 		if str(map.get("pruefsumme", "")) != map_checksum:
@@ -168,6 +191,8 @@ func _apply(msg: Dictionary) -> void:
 			return
 	if not state.apply(msg):
 		return
+	if welcome or str(msg["typ"]) == GameMessage.ZUSTAND:
+		server_time.sync(state.clock_seconds)
 	if welcome:
 		var frames := Engine.get_process_frames() - _hello_frame
 		print('GameClient: willkommen für "%s" nach %d Frames' % [state.player_id, frames])

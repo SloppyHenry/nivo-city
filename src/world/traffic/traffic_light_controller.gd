@@ -21,6 +21,9 @@ const CROSSWALKS_PER_INTERSECTION: int = 4
 @export var timing: TrafficTiming
 ## Standorte und Achsen aller Ampeln, indexgleich mit dem Netz.
 var layout: TrafficLayout
+## Gemeinsame Uhr in Sekunden (Mehrspieler: die Server-Uhr); ohne sie zählt jede Ampel
+## selbst.
+var clock: Callable
 ## Überwege der Stadt ([GraphSidewalks]).
 var crosswalks: Array[Crosswalk] = []
 ## Ein Phasenmodell je Kreuzung.
@@ -48,8 +51,12 @@ func _process(delta: float) -> void:
 
 ## Schaltet alle Modelle weiter und meldet Phasenwechsel.
 func tick(delta: float) -> void:
+	var shared := clock.is_valid()
+	var now: float = clock.call() if shared else 0.0
 	for i: int in _models.size():
-		if _models[i].advance(delta):
+		var model_i := _models[i]
+		var offset := float(i) * WAVE_OFFSET
+		if model_i.sync_to(now + offset) if shared else model_i.advance(delta):
 			phase_changed.emit(i)
 
 

@@ -24,6 +24,11 @@ func offer(pos: Vector2, yaw: float, mode: int) -> void:
 		_waiting.pop_front()
 
 
+## Wartende Meldungen verwerfen (die Figur wurde versetzt).
+func clear() -> void:
+	_waiting.clear()
+
+
 ## Zählt [param delta] Sekunden und liefert die nächste fällige Meldung, sonst {}.
 func take(delta: float) -> Dictionary:
 	_pause -= delta
