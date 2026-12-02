@@ -4,17 +4,19 @@ Stand 2026-12-02. Auftrag: `docs/AUFTRAG_SPIELER.md`, Abschnitt GI. Spielidee: `
 
 ## 1. Ist-Stand (untersucht)
 
+Ablage: Die Innenraum-Pakete (`neonpixel-gastro`, `-justiz`, `-wohnen`, `-moebel`) liegen unter `assets/models/innen/<paket>/`, nicht direkt unter `assets/models/`, damit der Gebäudekatalog des Bau-Modus (scannt eine Ordnerebene) Möbel und Wohnungen nicht als Gebäude führt. Ob Lokale und Justizbauten auch in der Stadt stehen, entscheidet Phase B oder die Stadtplanung.
+
 Blender liefert begehbare Gebäude mit getrennten Meshes `<name>_aussen`, `<name>_innen`, `<name>_fern` (Root-Extra `aufteilung="aussen_innen"`). Das Spiel verwirft `_innen` beim Laden (`BuildingAssets.SKIP`, `CityBuildings._instance`). Die Figur kollidiert nur mit Grundstücks-Rechtecken.
 
 Gemessen an den GLBs (Godot-Import, Dreiecke nah):
 
 | Modell | Grundriss | Etagen | außen | innen | Lichter | Türen |
 |---|---|---|---|---|---|---|
-| `gastro/pommesbude` | 11 × 9 m | 1 | 1 462 | 906 | 3 Omni | `tuer_bude`, Klappe |
-| `justiz/polizeiwache` | 19 × 16 m | 1 | 1 972 | 3 672 | Omni je Raum | `tuer_eingang_l/_r`, 4 Zellen, Rolltor |
-| `justiz/zellenblock` | – | 3 Ebenen | – | ≈ 11 500 | – | 72 Gittertüren |
+| `innen/gastro/pommesbude` | 11 × 9 m | 1 | 1 462 | 906 | 3 Omni | `tuer_bude`, Klappe |
+| `innen/justiz/polizeiwache` | 19 × 16 m | 1 | 1 972 | 3 672 | Omni je Raum | `tuer_eingang_l/_r`, 4 Zellen, Rolltor |
+| `innen/justiz/zellenblock` | – | 3 Ebenen | – | ≈ 11 500 | – | 72 Gittertüren |
 | `hochhaeuser/mt_wohn` | 14 × 18 m | 29 | 28 822 | **54 774** | 1 je Flur und Etage | Eingang l/r, Wohnungstüren, 2 Aufzüge mit `halte_z_m` |
-| `wohnen/einzimmer` | 5 × 7 m | – | – | 532 (nur innen) | Slots | Öffnung `tueren_json` |
+| `innen/wohnen/einzimmer` | 5 × 7 m | – | – | 532 (nur innen) | Slots | Öffnung `tueren_json` |
 
 Weitere Befunde:
 - Alle Etagen eines Hochhauses stecken in **einem** `_innen`-Mesh (Etagenhöhe `etagenhoehe_m` = 3 m, Boden je Etage bei `n · 3 + 0,25`).
@@ -34,7 +36,7 @@ Weitere Befunde:
 
 Begründung: Die Leistungsbudgets (MASTERPLAN 4) lassen kein Innenleben für viele Gebäude zu, und im Mehrspieler darf die Stadt nie pausieren. Darum ist die „Instanz“ **logisch**, nicht räumlich: Der Innenraum wird an der echten Lage des Gebäudes gebaut, die Fassade dieses Gebäudes und seine Fernstufe werden ausgeblendet, die Stadt läuft weiter (Fenster zeigen die echte Nacht). Bürger und Verkehr bleiben, werden in Phase B aber im Innenraum gedrosselt (Aktivitätsstufe), weil man sie kaum sieht.
 
-Ablauf: Figur steht an einer Tür → Interaktionstaste → Blende aus (0,3 s) → Innenraum bauen (gemessen ≤ 50 ms, sonst vorab im Hintergrund) → Figur auf den Ankunftspunkt hinter der Tür → Blende ein. Hinaus genauso, Figur landet vor der Tür.
+Ablauf: Figur steht an einer Tür → Interaktionstaste → Blende aus (0,3 s) → Innenraum bauen (Ziel ≤ 50 ms; Phase A misst 10–106 ms, darum in Phase B Etagen cachen bzw. während der Blende im Hintergrund bauen) → Figur auf den Ankunftspunkt hinter der Tür → Blende ein. Hinaus genauso, Figur landet vor der Tür.
 
 **Wohnungen** haben keine Fassade. Sie werden als eigene Instanz unter der Karte gebaut (`y = −400 m`, je Spieler-Wohnung ein eigener Platz), die Stadt wird dabei ausgeblendet und gedrosselt (nur Fensterflächen als Neon-Material). Die Wohnungstür im Hochhaus-Flur führt dorthin.
 
@@ -49,7 +51,7 @@ Ablauf: Figur steht an einer Tür → Interaktionstaste → Blende aus (0,3 s) �
 Datei `resources/interiors/innenraeume.json`, ein Eintrag je Modell (`gruppe/modell`):
 
 ```json
-{"gastro/pommesbude": {"art": "laden", "ganz": true,
+{"innen/gastro/pommesbude": {"art": "laden", "ganz": true,
   "tueren": [{"name": "bude", "x": 3.3, "z": 4.6, "richtung": [0, 1]}]}}
 ```
 
@@ -60,11 +62,11 @@ Datei `resources/interiors/innenraeume.json`, ein Eintrag je Modell (`gruppe/mod
 
 ## 5. Kollision innen
 
-Aus den Voxel-Meshes der aktuellen Etage (innen **und** Außenhülle, damit Außenwände und Fenster halten) ein `ConcavePolygonShape3D` in einem `StaticBody3D` (Ebene 1, wie die Welt). Türblätter sind in Phase A offen gedacht (nicht kollidierend). Die Figur ist eine Kapsel (`CharacterBody3D`, Radius 0,3 m, Höhe 1,7 m, Stufenhöhe über `floor_snap`/Treppen-Hilfe 0,3 m). Prüfgröße: Aufbau ≤ 20 ms je Etage.
+Aus den Voxel-Meshes der aktuellen Etage (innen **und** Außenhülle, damit Außenwände und Fenster halten) ein `ConcavePolygonShape3D` in einem `StaticBody3D` (Ebene 1, wie die Welt). Türblätter sind in Phase A offen gedacht (nicht kollidierend). Aufzugsschächte bekommen auf der aktuellen Etage eine Bodenplatte (die Kabine wird nicht gebaut, sonst fällt man in den Schacht). Die Figur ist eine Kapsel (`CharacterBody3D`, Radius 0,3 m, Höhe 1,7 m, Stufenhöhe über `floor_snap`/Treppen-Hilfe 0,3 m). Prüfgröße: Aufbau ≤ 20 ms je Etage.
 
 ## 6. Licht innen (immer Nacht)
 
-- Die `OmniLight3D` aus dem GLB, aber nur die der aktuellen Etage (Name `licht_e<n>_…`, sonst Höhe); Schatten aus, Reichweite wie geliefert, höchstens 8 je Raum (nächste zur Figur).
+- Die `OmniLight3D` aus dem GLB, aber nur die der aktuellen Etage (nach Höhe); Schatten aus, höchstens 8. Sie kommen in Blender-Watt (Energie ≈ 3 000, Reichweite 4 096 m) und werden auf Energie 0,8, Reichweite 6 m normiert (Farbe bleibt).
 - Grundlicht innen: ein schwaches warmes Füll-Omni je Raum aus `raeume` (Farbe `NeonPalette.LAMP_WARM`, Energie 0,4), damit unbeleuchtete Ecken nicht schwarz sind. Leuchtende Materialien (`vx_neon_*`, `vx_glaslicht_*`) bleiben emissiv, der Glow der Stadt-Umgebung wirkt weiter.
 - Wohnungen: Licht über `licht_slots_json` (Deckenmitte), Stimmung später im Möbel-Editor.
 
@@ -77,7 +79,7 @@ Aus den Voxel-Meshes der aktuellen Etage (innen **und** Außenhülle, damit Auß
 
 ## 8. Wohnung des Spielers
 
-Eigene Instanz unter der Karte (Abschnitt 2) aus `wohnen/<typ>` mit Möbel-Raster aus `raster_m` und `zellen_json`. Möbel liegen im Spielstand als Liste `{teil, zelle, drehung}`; Phase A stellt nur fest platzierte Testmöbel aus `neonpixel-moebel` auf, um Raster und Leistung zu prüfen. Der Möbel-Editor kommt später (Prinzip wie der Bau-Modus).
+Eigene Instanz unter der Karte (Abschnitt 2) aus `innen/wohnen/<typ>` mit Möbel-Raster aus `raster_m` und `zellen_json`. Möbel liegen im Spielstand als Liste `{teil, zelle, drehung}`; Phase A stellt nur fest platzierte Testmöbel aus `neonpixel-moebel` auf, um Raster und Leistung zu prüfen. Der Möbel-Editor kommt später (Prinzip wie der Bau-Modus).
 
 ## 9. Code-Aufteilung
 

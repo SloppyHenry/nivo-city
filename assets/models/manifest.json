@@ -624,27 +624,27 @@
       "sha256": "462554e056c7c0ef3b2833c547bcc7147fe50534b5a24865f317b54b91db093e",
       "source_package": "neonpixel-dachbausatz"
     },
-    "gastro/nudelbar.glb": {
+    "innen/gastro/nudelbar.glb": {
       "file": "nudelbar.glb",
-      "group": "gastro",
+      "group": "innen/gastro",
       "sha256": "41e4ec143fd9db1acbe71db1d3956d94fa562b6f60ba6ffe86942796f05cf461",
       "source_package": "neonpixel-gastro"
     },
-    "gastro/pizzeria.glb": {
+    "innen/gastro/pizzeria.glb": {
       "file": "pizzeria.glb",
-      "group": "gastro",
+      "group": "innen/gastro",
       "sha256": "af33016a505d44fce19151181f9b7f16bc90546271376b30fe7662580f86fd45",
       "source_package": "neonpixel-gastro"
     },
-    "gastro/pommesbude.glb": {
+    "innen/gastro/pommesbude.glb": {
       "file": "pommesbude.glb",
-      "group": "gastro",
+      "group": "innen/gastro",
       "sha256": "d2ef17181c4d97115e9166517c829bbd8a05e62c018e5e9a89a55627fe7b696e",
       "source_package": "neonpixel-gastro"
     },
-    "gastro/restaurant.glb": {
+    "innen/gastro/restaurant.glb": {
       "file": "restaurant.glb",
-      "group": "gastro",
+      "group": "innen/gastro",
       "sha256": "0dcec75e825af8133fd2f75d7ed887ab85db75a4bf2dfe1f554a16c4d43a4611",
       "source_package": "neonpixel-gastro"
     },
@@ -900,87 +900,87 @@
       "sha256": "780453dab3fc3f741dc7a202130bfc3863ef944a59c4917a60c18b0008a46480",
       "source_package": "neonpixel-industrie"
     },
-    "justiz/bank.glb": {
+    "innen/justiz/bank.glb": {
       "file": "bank.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "3f5b299e5ea1af5916ab2f794701deb912b158f4a1ea3932cd5515930670c63a",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_besucherraum.glb": {
+    "innen/justiz/gefaengnis_besucherraum.glb": {
       "file": "gefaengnis_besucherraum.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "af2d3ab57ebdf10a694b221be07631e5879d790b7930ba7b269b584ce4930818",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_hof_gewichte.glb": {
+    "innen/justiz/gefaengnis_hof_gewichte.glb": {
       "file": "gefaengnis_hof_gewichte.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "8d7572d7cce6706fd9a6b9075665f8d636604bdb56b79219cf871878d836707a",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_hof_sport.glb": {
+    "innen/justiz/gefaengnis_hof_sport.glb": {
       "file": "gefaengnis_hof_sport.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "c9cbed436f5060eeace4edc0489de9d24c5521d1352ca35e592408578a4f3b59",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_kantine.glb": {
+    "innen/justiz/gefaengnis_kantine.glb": {
       "file": "gefaengnis_kantine.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "29f236cfdc1b868a6d865eab3e8a3a2f66ef25f9f4747c3bedd59f88a3835f00",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_mauer.glb": {
+    "innen/justiz/gefaengnis_mauer.glb": {
       "file": "gefaengnis_mauer.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "98bfa93bbe2d809a8e30e35e689a0b896d62638ab44d6d972154648fc683caee",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_mauer_turm.glb": {
+    "innen/justiz/gefaengnis_mauer_turm.glb": {
       "file": "gefaengnis_mauer_turm.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "d03cdaa4c9d92d3cc90b7955be029a4df90ee36c61d28bb2c001b6cc14c8107d",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_tor.glb": {
+    "innen/justiz/gefaengnis_tor.glb": {
       "file": "gefaengnis_tor.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "1660b098f9509f95ff1583aee8fb416ae7fe4816106732df3b2604c8cb4501e4",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gefaengnis_werkstatt.glb": {
+    "innen/justiz/gefaengnis_werkstatt.glb": {
       "file": "gefaengnis_werkstatt.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "d7a264abfb75854f0e90a11460c24f7979bb4293d37d6155e64371dc634bd491",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/gericht.glb": {
+    "innen/justiz/gericht.glb": {
       "file": "gericht.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "17f15b335445019cee1a300ccd8b87c54d2c05c4c8eaef4e3a4b2dc17155a627",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/juwelier.glb": {
+    "innen/justiz/juwelier.glb": {
       "file": "juwelier.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "40a28c0808cd2408114259dbd51a5c67726373bd0429a00b12411d38ad9c32a0",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/pfandhaus.glb": {
+    "innen/justiz/pfandhaus.glb": {
       "file": "pfandhaus.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "8f539f206973a185b00d0f6b218ac7922be1d6c1bbf66d6ac0772fedef186e4e",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/polizeiwache.glb": {
+    "innen/justiz/polizeiwache.glb": {
       "file": "polizeiwache.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "7d6933be270f37375b4fa9521bef7107e4ce004fc2b7ece19ca250c10516e5a2",
       "source_package": "neonpixel-justiz"
     },
-    "justiz/zellenblock.glb": {
+    "innen/justiz/zellenblock.glb": {
       "file": "zellenblock.glb",
-      "group": "justiz",
+      "group": "innen/justiz",
       "sha256": "3157d93620ee9b8c3d48961d137fedc01865b4418037a8ff9b1b5ec648930883",
       "source_package": "neonpixel-justiz"
     },
@@ -1032,237 +1032,237 @@
       "sha256": "83abffb7527e9b179e0930294133fd38b5b217db9636bccd0b29b4d5cae7e557",
       "source_package": "neonpixel-kulturmeile"
     },
-    "moebel/bad_billig.glb": {
+    "innen/moebel/bad_billig.glb": {
       "file": "bad_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "8d709079231edf2bb79bd6ac55b53f698086515182ed181a5ee3bb9e8844e3d2",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/bad_luxus.glb": {
+    "innen/moebel/bad_luxus.glb": {
       "file": "bad_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "91c1641e2b6bae5f57c53c91da366fa7f7f1330d404cd88560c8190a3d6b3706",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/bad_solide.glb": {
+    "innen/moebel/bad_solide.glb": {
       "file": "bad_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "33eaba2b36c9846a78c6c50b9bf4425f5ba14ab2af88b9ddcb1d449383576d06",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/bett_billig.glb": {
+    "innen/moebel/bett_billig.glb": {
       "file": "bett_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "a6c0efcf967ec62c3f5182460dccf4ebe7822d81dc3e617382635de590ba828b",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/bett_luxus.glb": {
+    "innen/moebel/bett_luxus.glb": {
       "file": "bett_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "af509d04d39c6e51285492c339a799d26f956f7ff0dc86810374831d2712bb7d",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/bett_solide.glb": {
+    "innen/moebel/bett_solide.glb": {
       "file": "bett_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "d246e0f182bf4bbc0bad963fc499c2a54e1b066107300cdf1de76e1c08c303ae",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/fernseher_billig.glb": {
+    "innen/moebel/fernseher_billig.glb": {
       "file": "fernseher_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "0f35da5619f15a1ffbb563e3e07a59889d820816b36365659e71f9a3015537a4",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/fernseher_luxus.glb": {
+    "innen/moebel/fernseher_luxus.glb": {
       "file": "fernseher_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "388913c73bd96ab76b14bbe91488269a168dd2c66f41139ce07853993c293928",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/fernseher_solide.glb": {
+    "innen/moebel/fernseher_solide.glb": {
       "file": "fernseher_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "f204750a7a48a477fddd18cfb2bb3828887539df8325c68431867ebdb6323772",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/kueche_billig.glb": {
+    "innen/moebel/kueche_billig.glb": {
       "file": "kueche_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "62405e32a8223eb6387063ceb5e96aa7108f67de8289ac68dfaab6ff555cf81d",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/kueche_luxus.glb": {
+    "innen/moebel/kueche_luxus.glb": {
       "file": "kueche_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "60b7810b44bf7e09acf23ad6932de8c84e1c7d5fa0d5b1fb0f1f20111711dc2a",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/kueche_solide.glb": {
+    "innen/moebel/kueche_solide.glb": {
       "file": "kueche_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "53106cf11dd201b9393a867d275cd142755afd6cfa23295c7e92f3e2c47f8883",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/lampe_billig.glb": {
+    "innen/moebel/lampe_billig.glb": {
       "file": "lampe_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "be19a63d3401915bfa7bca4514d4649083d44e43f22345f4704666bb1835a816",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/lampe_luxus.glb": {
+    "innen/moebel/lampe_luxus.glb": {
       "file": "lampe_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "80dc75b687e5eed8ccc31223dc4768241bd8015d9ca5340b092bc126ded779a5",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/lampe_solide.glb": {
+    "innen/moebel/lampe_solide.glb": {
       "file": "lampe_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "baf7c362639044bec93205b612da32159f885e816fcc3e3d7f8fbba6298dfd07",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/pflanze_billig.glb": {
+    "innen/moebel/pflanze_billig.glb": {
       "file": "pflanze_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "2b15621e9a3f82f9112a51cb682b1a5e16b15b1c88e27d72b64b9eb8ffb8a349",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/pflanze_luxus.glb": {
+    "innen/moebel/pflanze_luxus.glb": {
       "file": "pflanze_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "f05f72e50fd2c0cd1523023e86edf6816a914e9268f05af3dc766cabebf4e218",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/pflanze_solide.glb": {
+    "innen/moebel/pflanze_solide.glb": {
       "file": "pflanze_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "3bd639c91aacc4c30989ce52d1c796e03ee8ab254daeb17c52fc93b79d253450",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/schrank_billig.glb": {
+    "innen/moebel/schrank_billig.glb": {
       "file": "schrank_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "6ced39d448bd962f4ca8f9285b07a402d59220421ad2236481375baad2d6cc06",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/schrank_luxus.glb": {
+    "innen/moebel/schrank_luxus.glb": {
       "file": "schrank_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "a54a4b5c059c689d2faa8dd538d0e1f0034e02c6dc114691cc6ae3a3b52e6572",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/schrank_solide.glb": {
+    "innen/moebel/schrank_solide.glb": {
       "file": "schrank_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "4e663ca339cdfe098c42c0d61bca5040ef7bdb0c71e48a69bfc657e0c7aa7904",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sessel_billig.glb": {
+    "innen/moebel/sessel_billig.glb": {
       "file": "sessel_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "7a575fed6d9c621e3a35f915a9328135f770dd5abefa2c98a6b259803b4758f1",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sessel_luxus.glb": {
+    "innen/moebel/sessel_luxus.glb": {
       "file": "sessel_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "a6a6905b18a6aa0f597077e6f5cc60662e6c932ea13fd9b8419136df93447a12",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sessel_solide.glb": {
+    "innen/moebel/sessel_solide.glb": {
       "file": "sessel_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "95fb8fbbcf82c434df4b2d715f3456522cddae38e4600bb0c678c7e1477457ce",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sofa_billig.glb": {
+    "innen/moebel/sofa_billig.glb": {
       "file": "sofa_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "4eeb3ac64d66b70a81574df237a34fe7228b3071a98199d88d9328dc41722562",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sofa_luxus.glb": {
+    "innen/moebel/sofa_luxus.glb": {
       "file": "sofa_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "40a236d41b4f67114d5cc628990326499d1b32e53dc47ca811719bb1b8c22277",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/sofa_solide.glb": {
+    "innen/moebel/sofa_solide.glb": {
       "file": "sofa_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "b9de6054391cddc7c4dc5a602d1d0cd625d9def89242af604feaa5503c5a3c35",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/stuhl_billig.glb": {
+    "innen/moebel/stuhl_billig.glb": {
       "file": "stuhl_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "39b837085e79f90facef1dcd28e2f355b2052d4d18138dca13540b83922ff372",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/stuhl_luxus.glb": {
+    "innen/moebel/stuhl_luxus.glb": {
       "file": "stuhl_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "e980e1bebfa5b7eec6eb59b04b69a816100528259084472c8040eccd294ba432",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/stuhl_solide.glb": {
+    "innen/moebel/stuhl_solide.glb": {
       "file": "stuhl_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "5a4d6189efebd2fd1798f2d25ab3b890cfe6bf5c738a090ab106a92e4be348c8",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/teppich_billig.glb": {
+    "innen/moebel/teppich_billig.glb": {
       "file": "teppich_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "7933f619ee7420ef1e7b1a0b62b725d28046a677d90e4901057b8cb4d79b4b33",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/teppich_luxus.glb": {
+    "innen/moebel/teppich_luxus.glb": {
       "file": "teppich_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "c225447935097ed9e38631b2e940a1b7b14b954814d938c142ba560244c254b7",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/teppich_solide.glb": {
+    "innen/moebel/teppich_solide.glb": {
       "file": "teppich_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "77242f41506ee7f343a3b6c39949e18bc1735d788048b04dfd7150f4c8d81212",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/tisch_billig.glb": {
+    "innen/moebel/tisch_billig.glb": {
       "file": "tisch_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "69260898fad8bb1c32b1a00e736aab325d69d7a538cb202a9319d08b9a57b4e4",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/tisch_luxus.glb": {
+    "innen/moebel/tisch_luxus.glb": {
       "file": "tisch_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "dadf0fb09df88d55ee1715eb909c6b599d323f1b0d711e77c13056b2d0a67e9a",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/tisch_solide.glb": {
+    "innen/moebel/tisch_solide.glb": {
       "file": "tisch_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "0f065ed78f9d9a9bb40d78a7b70ae0e9aa15b28f546b9fb8c1d7d000add3c5a7",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/wandbild_billig.glb": {
+    "innen/moebel/wandbild_billig.glb": {
       "file": "wandbild_billig.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "20d812623ec2ce88ff3ce7ed1d2a958ee73eeb6f55f402fb06fd4d37182b8a86",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/wandbild_luxus.glb": {
+    "innen/moebel/wandbild_luxus.glb": {
       "file": "wandbild_luxus.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "d168eadcc76ae6712100e2faa23472caeeca3f03bd6c8cf691b783d0a3ea6631",
       "source_package": "neonpixel-moebel"
     },
-    "moebel/wandbild_solide.glb": {
+    "innen/moebel/wandbild_solide.glb": {
       "file": "wandbild_solide.glb",
-      "group": "moebel",
+      "group": "innen/moebel",
       "sha256": "d69c647a74ff0cf912c66c8bdb56f4c670224b98f2d35c7aab6115868ef86544",
       "source_package": "neonpixel-moebel"
     },
@@ -1722,27 +1722,27 @@
       "sha256": "0290c53793c42e28d8138b83c89d448562b5895e78539bc307ca579105237a69",
       "source_package": "neonpixel-werkviertel"
     },
-    "wohnen/einzimmer.glb": {
+    "innen/wohnen/einzimmer.glb": {
       "file": "einzimmer.glb",
-      "group": "wohnen",
+      "group": "innen/wohnen",
       "sha256": "872abba4ef667a1984fd4612da157483ab71f095ce9d4c74b12bab0be9cd7106",
       "source_package": "neonpixel-wohnen"
     },
-    "wohnen/loft.glb": {
+    "innen/wohnen/loft.glb": {
       "file": "loft.glb",
-      "group": "wohnen",
+      "group": "innen/wohnen",
       "sha256": "947f3b3e22a64af140779649e123982cc24b1930de32fe6f96ef1041190a210b",
       "source_package": "neonpixel-wohnen"
     },
-    "wohnen/penthouse.glb": {
+    "innen/wohnen/penthouse.glb": {
       "file": "penthouse.glb",
-      "group": "wohnen",
+      "group": "innen/wohnen",
       "sha256": "2d155ab2dd7bb07aa6355670fd10c5ffa0590a0b46476ec417fb94ca057e2f67",
       "source_package": "neonpixel-wohnen"
     },
-    "wohnen/wg_zimmer.glb": {
+    "innen/wohnen/wg_zimmer.glb": {
       "file": "wg_zimmer.glb",
-      "group": "wohnen",
+      "group": "innen/wohnen",
       "sha256": "f366db038596a92aa009abaa54c248f4fd862b2ea8d0602e1cfab1c7a44b1207",
       "source_package": "neonpixel-wohnen"
     },

@@ -1,0 +1,26 @@
+{
+	"_hinweis": "Betretbare Gebäude (GI). Schlüssel = gruppe/modell. Türen: Godot lokal, Mitte der Öffnung am Boden, richtung nach außen (xz). Vorschläge: tools/dev/innenraum_tueren.gd. Konzept: docs/INNENRAEUME_KONZEPT.md",
+	"innen/gastro/pommesbude": {
+		"art": "laden",
+		"ganz": true,
+		"tueren": [{"name": "bude", "x": 4.0, "z": -3.25, "richtung": [0, -1]}]
+	},
+	"innen/justiz/polizeiwache": {
+		"art": "dienst",
+		"ganz": true,
+		"tueren": [
+			{"name": "eingang", "x": 0.0, "z": -7.5, "richtung": [0, -1]},
+			{"name": "garage", "x": -6.0, "z": 8.0, "richtung": [0, 1]}
+		]
+	},
+	"hochhaeuser/mt_wohn": {
+		"art": "wohnhaus",
+		"stock_start": 0,
+		"tueren": [{"name": "eingang", "x": 0.0, "z": -8.25, "richtung": [0, -1]}]
+	},
+	"innen/wohnen/einzimmer": {
+		"art": "wohnung",
+		"ganz": true,
+		"tueren": [{"name": "wohnung", "x": -1.5, "z": -3.6, "richtung": [0, -1]}]
+	}
+}
