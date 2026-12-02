@@ -39,6 +39,8 @@ func login(login_name: String, password: String, stay: bool) -> Dictionary:
 	var wait := brake.wait(key, t)
 	if wait > 0.0:
 		return _error("passwort", "Zu viele Fehlversuche. Bitte %d s warten." % ceili(wait))
+	if account.is_empty():
+		PasswordHash.derive(password, PackedByteArray([0]), rounds)  # gleiche Zeit wie ein Treffer
 	if account.is_empty() or not PasswordHash.verify(password, account["passwort"]):
 		brake.failed(key, t)
 		return _error("passwort", WRONG)

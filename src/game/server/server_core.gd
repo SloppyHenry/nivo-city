@@ -34,6 +34,8 @@ var map_info: Dictionary = {}
 ## Dieselbe Karte zum Herunterladen; null = keine Weitergabe.
 var map_share: MapShare
 var max_guests: int = MAX_GUESTS
+## Konten des Servers; null = Gäste treten nur mit Namen bei (Tests, alte Welten).
+var accounts: AccountService
 ## true, sobald sich Speicherwürdiges geändert hat ([WorldStore] setzt es zurück).
 var dirty: bool = false
 
@@ -47,7 +49,8 @@ var _profiles := ProfileBroadcast.new()
 
 ## Anfragen, die eine Verbindung vor der Anmeldung stellen darf.
 static func is_open_request(type: String) -> bool:
-	return type in [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
+	var open := [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
+	return type in open or AccountMessage.is_request(type)
 
 
 ## Bearbeitet eine Anfrage; liefert die Nachrichten an den Client.
@@ -76,8 +79,10 @@ func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 				"text", ""
 			)
 			return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
-		_:
+		GameMessage.KARTE_HOLEN:
 			return _map_part(msg)
+		_:
+			return AccountDesk.answer(accounts, _players, msg)
 
 
 func _map_part(msg: Dictionary) -> Array[Dictionary]:
@@ -192,9 +197,10 @@ func ensure(player_id: String) -> PlayerRecord:
 
 func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var name := str(msg.get("name", player_id)).strip_edges()
-	if not JoinRules.may_use(_players, player_id, str(msg.get("token", ""))):
-		var text := "Der Name „%s“ ist auf diesem Server vergeben (Token fehlt oder falsch)" % name
-		return [GameMessage.error(ERR_TOKEN, text, msg)]
+	if not JoinRules.signed_in(accounts, player_id, str(msg.get("token", ""))):
+		return [GameMessage.error(ERR_TOKEN, "Bitte neu anmelden", msg)]
+	if accounts != null and player_id != GameMessage.LOCAL_PLAYER:
+		name = accounts.nick_of(player_id)
 	var refusal := JoinRules.refusal(_players, player_id, name, max_guests)
 	if not refusal.is_empty():
 		return [GameMessage.error(str(refusal["code"]), str(refusal["text"]), msg)]
@@ -216,10 +222,6 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
 		out["karte"] = map_info
-	if player_id != GameMessage.LOCAL_PLAYER and player.token_hash.is_empty():
-		var token := PlayerToken.create()
-		player.token_hash = PlayerToken.digest(token)
-		out["token"] = token
 	var replies: Array[Dictionary] = [out]
 	replies.append_array(ProfileBroadcast.refusal(msg))
 	return replies

@@ -76,9 +76,16 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 	if err != OK:
 		return err
 	_core.max_guests = max_guests
+	if _core.accounts == null:
+		_core.accounts = AccountService.new(AccountStore.open(accounts_path()))
 	_server = server
 	_server.connected.connect(_hub.add_guest)
 	return OK
+
+
+## Kontendatei der Server dieses Rechners (neben den Welten).
+static func accounts_path() -> String:
+	return WorldStore.root.path_join("konten.json")
 
 
 ## Der belegte Port; 0 ohne Netzzugang.
