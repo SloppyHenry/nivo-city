@@ -22,6 +22,8 @@ var mode: Mode = Mode.VOGEL
 ## false im Mehrspieler: kein Wechsel in den Vogel (Esc bleibt dem Pausemenü).
 var bird_allowed: bool = true
 var avatar: AvatarController = null
+## Eigenes Profil laut Server (siehe [method show_profile]).
+var _profile: Dictionary = {}
 var _camera: DebugCamera
 var _city: CityLife
 var _drive: DriveController
@@ -35,6 +37,20 @@ func setup(camera: DebugCamera, city: CityLife, drive: DriveController) -> void:
 	_drive.driving_changed.connect(_on_driving_changed)
 	# Erst am Frame-Ende: Nach dem Wechsel wird die Figur oft noch versetzt (Laden).
 	mode_changed.connect(func(_mode: Mode) -> void: report_pose.call_deferred())
+
+
+## Übernimmt das vom Server bestätigte Profil. Ohne Figur wird sie einmal vorgebaut,
+## damit der erste Wechsel zu Fuß nicht ruckelt (die Teile bleiben im Speicher).
+func show_profile(profile: Dictionary) -> void:
+	if profile == _profile:
+		return
+	_profile = profile.duplicate(true)
+	if avatar != null:
+		avatar.show_profile(_profile)
+	else:
+		var warm := Avatar.new()
+		warm.apply(AvatarProfile.config(_profile))
+		warm.free()
 
 
 ## Zielmodus aus aktuellem Modus und Wunsch; [param car_near] = Auto in Reichweite,
@@ -175,7 +191,7 @@ func _enter_car(from: Mode) -> void:
 func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar = AvatarController.new()
 	avatar.name = "Avatar"
-	avatar.setup(_city.lots)
+	avatar.setup(_city.lots, _profile)
 	_city.get_parent().add_child(avatar)
 	avatar.place(pos, yaw)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED

@@ -1,0 +1,109 @@
+class_name MonitorFace
+extends Node
+## Pixelgesicht auf dem Monitor-Kopf (Port von MonitorGesicht aus dem Blender-Paket):
+## Ausdruck setzen, selbst blinzeln, sprechen, kurze Bildstörung.
+
+const ATLAS: Texture2D = preload("res://assets/models/menschen/monitor_atlas_maske.png")
+const SHADER: Shader = preload("res://assets/shaders/monitor_gesicht.gdshader")
+const CELLS: Array[String] = [
+	"neutral",
+	"froh",
+	"lachen",
+	"muede",
+	"wuetend",
+	"traurig",
+	"verliebt",
+	"ueberrascht",
+	"zwinkern",
+	"augen_zu",
+	"sprechen_1",
+	"sprechen_2",
+	"cool",
+	"schlafen",
+	"verwirrt",
+	"sterne",
+	"fehler",
+	"musik",
+	"herz",
+	"ausrufe",
+	"frage",
+	"haken",
+	"laden",
+	"rauschen",
+]
+
+static var _material: ShaderMaterial
+
+var expression: String = "neutral"
+var _mesh: MeshInstance3D
+var _talk_until: float = 0.0
+var _blink: float = 3.0
+var _temp_until: float = 0.0
+var _temp: String = ""
+
+
+## Hängt das Gesicht an die Fläche "bildschirm" von [param mesh].
+func attach(mesh: MeshInstance3D, color: Color) -> void:
+	_mesh = mesh
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+		_material.set_shader_parameter("atlas", ATLAS)
+	for i: int in mesh.mesh.get_surface_count():
+		if mesh.mesh.surface_get_name(i) == "bildschirm":
+			mesh.set_surface_override_material(i, _material)
+	mesh.set_instance_shader_parameter("farbe", color)
+	mesh.set_instance_shader_parameter("akzent", NeonPalette.NEON_PINK)
+	_show(expression)
+
+
+func set_expression(cell: String) -> void:
+	expression = cell
+
+
+## Zeigt [param cell] für [param seconds] und kehrt dann zum Ausdruck zurück.
+func flash(cell: String, seconds: float) -> void:
+	_temp = cell
+	_temp_until = _now() + seconds
+
+
+func talk(seconds: float) -> void:
+	_talk_until = _now() + seconds
+
+
+func glitch(strength: float = 1.0) -> void:
+	if _mesh == null:
+		return
+	var m := _mesh
+	var t := create_tween()
+	t.tween_method(
+		func(v: float) -> void: m.set_instance_shader_parameter("stoerung", v), strength, 0.0, 0.4
+	)
+
+
+func _process(delta: float) -> void:
+	if _mesh == null or not is_instance_valid(_mesh):
+		return
+	var now: float = _now()
+	if now < _talk_until:
+		_show(["sprechen_1", "sprechen_2", expression][int(now * 8.0) % 3])
+		return
+	if now < _temp_until:
+		_show(_temp)
+		return
+	_blink -= delta
+	if _blink < 0.0:
+		_show("augen_zu")
+		if _blink < -0.12:
+			_blink = randf_range(2.5, 6.0)
+		return
+	_show(expression)
+
+
+func _show(cell: String) -> void:
+	if _mesh:
+		_mesh.set_instance_shader_parameter("zelle", maxi(0, CELLS.find(cell)))
+
+
+static func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0

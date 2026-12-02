@@ -38,7 +38,7 @@ func commit(section: StringName) -> void:
 			DisplayApplier.apply(data.display)
 		&"audio":
 			AudioApplier.apply(data.audio)
-		&"graphics", &"network":
+		&"graphics", &"network", &"controls":
 			pass
 		_:
 			push_warning("Unbekannte Einstellungs-Sektion %s" % String(section))

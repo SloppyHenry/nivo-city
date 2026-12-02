@@ -16,6 +16,8 @@ const MAX_STREET_DISTANCE := 30.0
 var host: GameHost
 ## Mehrspieler-Teil; null im Einzelspieler. Dann gibt es Pause und Spielstand-Plätze.
 var net: NetSession
+## Client der Welt; „Aussehen ändern“ schickt darüber die Anfrage.
+var client: GameClient
 
 var _build: BuildMode
 var _drive: DriveController
@@ -259,7 +261,8 @@ func return_to_build() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_playing() or SceneRouter.is_busy():
 		return
-	if _menu == null and event.is_action_pressed("ui_cancel"):
+	var back := event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_menu")
+	if _menu == null and back:
 		get_viewport().set_input_as_handled()
 		open_pause()
 		return

@@ -18,6 +18,8 @@ const AUSKUNFT_ANTWORT := "auskunft_antwort"
 const PING := "ping"
 const PONG := "pong"
 const MITSPIELER := "mitspieler"
+const AVATAR_AENDERN := "avatar_aendern"
+const PROFIL := "profil"
 const KARTE_HOLEN := "karte_holen"
 const KARTE_STUECK := "karte_stueck"
 ## Spieler-ID im Einzelspieler.
@@ -62,6 +64,8 @@ const FIELDS: Dictionary = {
 	PING: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	PONG: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
+	AVATAR_AENDERN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "avatar": Kind.MAP},
+	PROFIL: {"spieler_id": Kind.TEXT, "id": Kind.TEXT, "name": Kind.TEXT, "avatar": Kind.MAP},
 	KARTE_HOLEN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "ab": Kind.WHOLE},
 	KARTE_STUECK:
 	{
@@ -76,7 +80,7 @@ const FIELDS: Dictionary = {
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
-	HALLO: {"name": Kind.TEXT, "token": Kind.TEXT},
+	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP, "token": Kind.TEXT},
 	WILLKOMMEN: {"karte": Kind.MAP, "token": Kind.TEXT},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
 	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP},
@@ -88,17 +92,30 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-## Anmeldung; [param name] ist der Anzeigename eines Gasts, [param token] sein Ausweis
-## ([PlayerToken]).
+## Anmeldung: Name, Ausweis ([PlayerToken]), gewünschte Figur (leer = die bekannte).
 static func hello(
-	request_id: int, player_id: String, name: String = "", token: String = ""
+	request_id: int, player_id: String, name: String = "", token: String = "", avatar := {}
 ) -> Dictionary:
 	var out := {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
 	if not name.is_empty():
 		out["name"] = name
+	if not avatar.is_empty():
+		out["avatar"] = avatar
 	if not token.is_empty():
 		out["token"] = token
 	return out
+
+
+## Bitte, die eigene Figur zu wechseln.
+static func avatar_change(request_id: int, player_id: String, avatar: Dictionary) -> Dictionary:
+	return {
+		"typ": AVATAR_AENDERN, "anfrage_id": request_id, "spieler_id": player_id, "avatar": avatar
+	}
+
+
+## An [param to]: Name und Figur des Mitspielers [param other].
+static func profile(to: String, other: String, name: String, avatar: Dictionary) -> Dictionary:
+	return {"typ": PROFIL, "spieler_id": to, "id": other, "name": name, "avatar": avatar}
 
 
 ## Frage vor dem Beitritt: Welche Karte läuft, ist Platz für [param player_id]?

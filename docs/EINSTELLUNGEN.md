@@ -1,6 +1,6 @@
 # Einstellungen: vollständiger Katalog
 
-Verbindliche Liste aller Optionen. Gespeichert in `user://settings.cfg` (`ConfigFile`, Sektionen `display`, `graphics`, `audio`, `network`).
+Verbindliche Liste aller Optionen. Gespeichert in `user://settings.cfg` (`ConfigFile`, Sektionen `display`, `graphics`, `audio`, `controls`, `network`).
 Spalte **wirkt ab** = Phase, ab der die Option sichtbare Wirkung hat. Gespeichert und im Menü bedienbar sind **alle Optionen schon ab Phase 1**.
 
 ## Reiter „Anzeige“ (`display`), angewendet von `DisplayApplier`
@@ -60,6 +60,13 @@ Presets setzen **nur** diese Spalten. Glow, Nebel, Helligkeit, Sichtfeld und Sca
 | `mute_unfocused` | Stumm im Hintergrund | – (bool) | `true` |
 
 Alle Lautstärken float 0.0–1.0, UI in %, Umrechnung `linear_to_db()`. Bei 0 wird der Bus stummgeschaltet (`set_bus_mute`).
+
+## Reiter „Steuerung“ (`controls`), gelesen von `AvatarController`
+
+| Schlüssel | UI-Text | Typ / Werte | Standard | Wirkung | wirkt ab |
+|---|---|---|---|---|---|
+| `look_sensitivity` | Kamera-Empfindlichkeit | float 0.25–3.0, Schritt 0.05 (UI in %) | `1.0` | Drehtempo der Kamera zu Fuß (Maus und rechter Stick) | G2 |
+| `invert_y` | Y-Achse umkehren | bool | `false` | Hoch/runter beim Umsehen vertauscht | G2 |
 
 ## Bedienung im Menü
 

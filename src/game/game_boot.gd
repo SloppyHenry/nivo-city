@@ -11,6 +11,7 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	world.add_child(game)
 	game.setup(build, parts[0], parts[1], parts[2], parts[3])
 	game.host = world.get_node_or_null("GameHost") as GameHost
+	game.client = world.get_node_or_null("GameClient") as GameClient
 	if GameContext.net_mode != GameContext.Net.NONE:
 		game.net = NetSession.new()
 		game.net.name = "NetSession"

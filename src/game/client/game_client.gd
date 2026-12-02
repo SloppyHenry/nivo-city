@@ -14,6 +14,8 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Antwortzeit eines `ping` in ms.
 signal ping_measured(ms: float)
+## Name und Figur eines Mitspielers.
+signal profile_received(player_id: String, name: String, avatar: Dictionary)
 ## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
 ## Der Server hat ein neues Token vergeben; sofort aufheben.
@@ -39,6 +41,8 @@ var may_fly: bool = true
 var holding: bool = false
 ## Prüfsumme der eigenen Karte; "" = nicht prüfen (derselbe Prozess).
 var map_checksum: String = ""
+## Figur, die beim `hallo` gewünscht wird; {} = die der Server kennt.
+var avatar_wish: Dictionary = {}
 
 var _link: GameLink
 var _name: String = ""
@@ -78,7 +82,8 @@ func join() -> void:
 	if _link == null:
 		return
 	_hello_frame = Engine.get_process_frames()
-	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name, token))
+	var id := _request_id()
+	_link.send_request(GameMessage.hello(id, state.player_id, _name, token, avatar_wish))
 
 
 ## Erst die Post, dann Lebenszeichen und die nächste fällige Bewegungsmeldung.
@@ -112,6 +117,12 @@ func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
 func request_test_booking() -> void:
 	if state.welcomed and not _lost:
 		_link.send_request(GameMessage.test_booking(_request_id(), state.player_id))
+
+
+## Bittet den Server um eine neue Figur; sie gilt erst mit seiner Antwort.
+func request_avatar(avatar: Dictionary) -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(GameMessage.avatar_change(_request_id(), state.player_id, avatar))
 
 
 ## Verbindung selbst beenden (ohne [signal disconnected]).
@@ -174,6 +185,9 @@ func _on_message(msg: Dictionary) -> void:
 		GameMessage.MITSPIELER:
 			if str(msg["spieler_id"]) == state.player_id:
 				players_changed.emit(msg["liste"])
+		GameMessage.PROFIL:
+			if str(msg["spieler_id"]) == state.player_id:
+				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
 		_:
 			_apply(msg)
 

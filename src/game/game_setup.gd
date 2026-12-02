@@ -9,11 +9,15 @@ extends RefCounted
 static func attach(world: Node) -> void:
 	var client := GameClient.new()
 	client.name = "GameClient"
+	var profile := GameContext.pending_profile
+	GameContext.pending_profile = {}
+	client.avatar_wish = profile.get("avatar", {})
 	if GameContext.net_mode != GameContext.Net.JOIN:
 		var ends := LocalLink.pair()
 		var host := _host(ends[1])
 		world.add_child(host)
-		client.setup(ends[0], GameMessage.LOCAL_PLAYER, GameContext.net_name)
+		var name := str(profile.get("name", GameContext.net_name))
+		client.setup(ends[0], GameMessage.LOCAL_PLAYER, name)
 	world.add_child(client)
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	# Im Mehrspieler meldet der Client erst, wenn die Figur an der Stelle des Servers steht.
@@ -24,6 +28,7 @@ static func attach(world: Node) -> void:
 	client.may_fly = modes.bird_allowed
 	client.holding = net != GameContext.Net.NONE
 	modes.pose_changed.connect(client.report_movement)
+	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	var status := StatusLine.new()
 	world.get_node("Hud").add_child(status)
 	client.state_changed.connect(status.show_state)
@@ -31,6 +36,7 @@ static func attach(world: Node) -> void:
 	others.name = "RemotePlayers"
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
 	client.players_changed.connect(others.show_players)
+	client.profile_received.connect(others.set_profile)
 
 
 static func _host(link: GameLink) -> GameHost:

@@ -16,6 +16,8 @@ var _link: NetLink
 ## Zuletzt gemeldete Mitspieler je ID.
 var _others: Dictionary = {}
 var _lists := 0
+## Empfangene Figuren je ID, in der Reihenfolge des Eintreffens.
+var _figures: Dictionary = {}
 var _latencies: Array[float] = []
 var _pings: Array[float] = []
 var _rejected: Array[String] = []
@@ -57,6 +59,7 @@ func _run() -> void:
 			"pruefe":
 				_check("Neustart: Geld behalten", _client.state.cash == int(_args["geld"]))
 				_check("Neustart: Lage behalten", not _client.state.spot.is_empty())
+				_check("Neustart: Figur behalten", _wears(name))
 			_:
 				_walking = true
 				await _wait(float(_args.get("dauer", "60")), func() -> bool: return _gone != "")
@@ -81,6 +84,9 @@ func _join(name: String) -> bool:
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
 	_client.rejected.connect(func(code: String, _t: String) -> void: _rejected.append(code))
 	_client.disconnected.connect(func(reason: String) -> void: _gone = reason)
+	_client.profile_received.connect(_on_profile)
+	if str(_args.get("role", "a")) != "pruefe":
+		_client.avatar_wish = _look(name)
 	var started := Time.get_ticks_msec()
 	get_tree().root.add_child(_client)
 	var ok := await _wait(20.0, func() -> bool: return _client.state.welcomed or _gone != "")
@@ -93,6 +99,22 @@ func _join(name: String) -> bool:
 			var spot := _client.state.spot
 			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
+
+
+## Die Figur, die der Client zu [param key] wählt (für alle nachrechenbar).
+static func _look(key: String) -> Dictionary:
+	return AvatarProfile.generate(key.hash()).to_dict()
+
+
+func _on_profile(player_id: String, _name: String, avatar: Dictionary) -> void:
+	if not _figures.has(player_id):
+		_figures[player_id] = []
+	_figures[player_id].append(AvatarCheck.clean(avatar))
+
+
+## Hat [param player_id] laut Server (auch) die Figur zu [param key] gezeigt?
+func _got(player_id: String, key: String) -> bool:
+	return _figures.get(player_id, []).has(AvatarCheck.clean(_look(key)))
 
 
 ## Gast ohne die Karte des Servers: eigene leere Bibliothek, fragen, laden, prüfen.
@@ -154,12 +176,16 @@ func _on_players(list: Array) -> void:
 func _role_a(name: String) -> void:
 	_walking = true
 	_check("sieht Ben", await _wait(30.0, func() -> bool: return _others.has("ben")))
+	_check("Annas Figur beim Server", _wears(name))
+	_check("Bens Figur erhalten", await _wait(10.0, func() -> bool: return _got("ben", "Ben")))
 	await _measure(name)
 	_client.request_test_booking()
 	var refused := await _wait(5.0, func() -> bool: return _rejected.has("verboten"))
 	_check("Testbuchung als Gast abgelehnt", refused and _client.state.cash == 200)
 	_rejected.erase("verboten")
 	await _second_login(name)
+	var changed := func() -> bool: return _got("ben", "Ben neu")
+	_check("Bens neue Figur erhalten", await _wait(15.0, changed))
 	_check("Ben ist weg", await _wait(30.0, func() -> bool: return not _others.has("ben")))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
 	_walking = false
@@ -179,10 +205,18 @@ func _role_b() -> void:
 		5.0, func() -> bool: return _others.get("anna", {}).get("pos", from).distance_to(from) > 1.0
 	)
 	_check("sieht Anna gehen", moved)
+	_check("Annas Figur erhalten", await _wait(10.0, func() -> bool: return _got("anna", "Anna")))
 	await _measure("Ben")
+	_client.request_avatar(_look("Ben neu"))
+	var dressed := await _wait(5.0, func() -> bool: return _wears("Ben neu"))
+	_check("Aussehen geändert", dressed)
 	await _wait(4.0, func() -> bool: return false)
 	_check("fremde Buchung ändert nichts", _client.state.cash == 200, str(_client.state.cash))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
+
+
+func _wears(key: String) -> bool:
+	return AvatarCheck.clean(_client.state.avatar) == AvatarCheck.clean(_look(key))
 
 
 ## Derselbe Name ein zweites Mal wird abgewiesen.

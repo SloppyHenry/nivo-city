@@ -13,12 +13,15 @@ var _scroll: ScrollContainer
 var _max_height := 200.0
 
 
-func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
+func _init(
+	title_text: String = "", hint_text: String = "Esc zurück", pad_hint: String = "B zurück"
+) -> void:
 	theme = UiTheme.build()
+	add_to_group(MouseCapture.OVERLAY_GROUP)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(NeonPalette.NIGHT_SKY, 0.94)
+	dim.color = Color(NeonPalette.NIGHT_SKY, 0.82)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -29,7 +32,7 @@ func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	panel = PanelContainer.new()
 	panel.name = "Panel"
 	panel.add_theme_stylebox_override(
-		"panel", UiTheme.box(NeonPalette.NIGHT_SKY, Color(NeonPalette.UI_ACCENT, 0.8), 5.0)
+		"panel", UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.96), NeonPalette.UI_ACCENT, 5.0)
 	)
 	center.add_child(panel)
 	var col := VBoxContainer.new()
@@ -44,6 +47,7 @@ func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(250.0, 0.0)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
 	col.add_child(_scroll)
 	list = VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -51,11 +55,11 @@ func _init(title_text: String = "", hint_text: String = "Esc zurück") -> void:
 	_scroll.add_child(list)
 	list.minimum_size_changed.connect(_fit)
 	_hint = Label.new()
-	_hint.text = hint_text
 	_hint.add_theme_font_override("font", UiFonts.mono())
 	_hint.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL - 1)
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	col.add_child(_hint)
+	InputHint.attach(_hint, hint_text, pad_hint)
 
 
 ## Größte Höhe des Listenbereichs (Bildhöhe 360); darunter wächst er mit dem Inhalt.
@@ -71,10 +75,6 @@ func _fit() -> void:
 ## Eintrag [param c] in den sichtbaren Bereich scrollen.
 func scroll_to(c: Control) -> void:
 	_scroll.ensure_control_visible(c)
-
-
-func set_hint(text: String) -> void:
-	_hint.text = text
 
 
 func add_button(label: String, cb: Callable) -> Button:
