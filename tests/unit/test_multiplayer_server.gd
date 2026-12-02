@@ -8,6 +8,7 @@ var _hub: ServerHub
 var _links: Dictionary = {}
 var _got: Dictionary = {}
 var _left: Array[String] = []
+var _tokens: Dictionary = {}
 
 
 func before_each() -> void:
@@ -19,6 +20,7 @@ func before_each() -> void:
 	_links = {}
 	_got = {}
 	_left = []
+	_tokens = {}
 	_hub.player_left.connect(func(id: String, _why: String) -> void: _left.append(id))
 
 
@@ -55,9 +57,12 @@ func _send(key: String, msg: Dictionary) -> void:
 func _join(name: String) -> String:
 	var id := PlayerName.id_of(name)
 	_connect(id)
-	_send(id, GameMessage.hello(1, id, name))
+	_send(id, GameMessage.hello(1, id, name, str(_tokens.get(id, ""))))
 	_step()
 	_step()
+	for welcome: Dictionary in _of(id, "willkommen"):
+		if welcome.has("token"):
+			_tokens[id] = welcome["token"]
 	return id
 
 
@@ -82,14 +87,15 @@ func test_two_guests_join_with_own_state() -> void:
 
 
 func test_money_belongs_to_one_player() -> void:
-	var a := _join("Anna")
+	_connect("lokal", true)
+	_send("lokal", GameMessage.hello(1, "lokal"))
 	var b := _join("Ben")
-	_send(a, GameMessage.test_booking(2, a))
+	_send("lokal", GameMessage.test_booking(2, "lokal"))
 	_step()
 	_step()
-	assert_eq(_core.record(a).wallet.cash, 210)
+	assert_eq(_core.record("lokal").wallet.cash, 210)
 	assert_eq(_core.record(b).wallet.cash, 200)
-	assert_eq(_of(a, "geld_geaendert").size(), 1)
+	assert_eq(_of("lokal", "geld_geaendert").size(), 1)
 	assert_eq(_of(b, "geld_geaendert").size(), 0)
 
 
@@ -106,9 +112,11 @@ func test_positions_go_to_others_only() -> void:
 
 
 func test_bird_is_invisible() -> void:
-	var a := _join("Anna")
+	_connect("lokal", true)
+	_send("lokal", GameMessage.hello(1, "lokal"))
 	var b := _join("Ben")
-	_send(a, GameMessage.movement(2, a, Vector2.ONE, 0.0, PlayerModeSwitch.Mode.VOGEL))
+	var bird := PlayerModeSwitch.Mode.VOGEL
+	_send("lokal", GameMessage.movement(2, "lokal", Vector2.ONE, 0.0, bird))
 	_step()
 	_settle()
 	assert_eq(_of(b, "mitspieler").size(), 0)
@@ -157,7 +165,7 @@ func test_silent_guest_times_out_local_player_stays() -> void:
 
 func test_rejoin_gets_money_and_spot() -> void:
 	var a := _join("Anna")
-	_send(a, GameMessage.test_booking(2, a))
+	_core.record(a).wallet.book(10, Wallet.REASON_TEST, 0.0)
 	_walk(a, 7.0)
 	_step()
 	for i: int in 12:
@@ -172,7 +180,7 @@ func test_rejoin_gets_money_and_spot() -> void:
 func test_name_taken_wrong_and_full() -> void:
 	_join("Anna")
 	_connect("zweit")
-	_send("zweit", GameMessage.hello(1, "anna", "ANNA"))
+	_send("zweit", GameMessage.hello(1, "anna", "ANNA", _tokens["anna"]))
 	_connect("kurz")
 	_send("kurz", GameMessage.hello(1, "ab", "ab"))
 	_step()
@@ -234,10 +242,9 @@ func test_query_answers_without_joining() -> void:
 func test_rate_limit_and_abuse() -> void:
 	var a := _join("Anna")
 	for i: int in 100:
-		_send(a, GameMessage.test_booking(i, a))
+		_send(a, GameMessage.ping(i, a))
 	_step()
 	_step()
-	assert_true(_core.record(a).wallet.cash <= 200 + 400, str(_core.record(a).wallet.cash))
 	assert_eq(_of(a, "fehler").size(), 1, "nur eine Warnung")
 	for i: int in 300:
 		_send(a, GameMessage.ping(i, a))

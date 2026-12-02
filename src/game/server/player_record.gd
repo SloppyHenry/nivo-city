@@ -7,6 +7,8 @@ var name: String = ServerSections.DEFAULT_NAME
 ## Aussehen: [method AvatarConfig.to_dict] oder `{"seed": n}` (siehe [AvatarCheck]).
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 var wallet := Wallet.new()
+## SHA-256 des Tokens ([PlayerToken]); "" solange keines vergeben ist. Geht nie an Clients.
+var token_hash: String = ""
 ## true, sobald der Spieler `hallo` gesagt hat.
 var connected: bool = false
 ## false, solange noch keine Lage anerkannt ist (neu oder gerade geladen).
@@ -18,6 +20,9 @@ var mode: int = PlayerModeSwitch.Mode.VOGEL
 var has_spot: bool = false
 ## Serverzeit in Sekunden, zu der die Lage anerkannt wurde.
 var seen_at: float = 0.0
+## Wegvorrat in m und Zeit des letzten Umsteige-Zuschlags ([MovementCheck]).
+var budget: float = 0.0
+var switched_at: float = 0.0
 
 
 func _init(player_id: String = "") -> void:

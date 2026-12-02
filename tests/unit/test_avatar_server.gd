@@ -15,7 +15,7 @@ static func _avatar(seed_value: int) -> Dictionary:
 
 ## `hallo`, wie es über die Leitung ankommt (JSON kennt nur eine Zahlenart).
 func _join(id: String, name: String, avatar: Dictionary = {}) -> Array[Dictionary]:
-	var msg := GameMessage.hello(1, id, name, avatar)
+	var msg := GameMessage.hello(1, id, name, "", avatar)
 	return _core.handle(GameMessage.decode(GameMessage.encode(msg)))
 
 

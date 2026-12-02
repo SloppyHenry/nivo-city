@@ -26,6 +26,14 @@ func forget(player_id: String) -> void:
 	_outbox = _outbox.filter(func(m: Dictionary) -> bool: return m["spieler_id"] != player_id)
 
 
+## Ablehnung einer unbrauchbaren Figur in [param msg]; [] wenn sie taugt oder fehlt.
+static func refusal(msg: Dictionary) -> Array[Dictionary]:
+	if not msg.has("avatar") or not AvatarCheck.clean(msg["avatar"]).is_empty():
+		return []
+	var why := AvatarCheck.problem(msg["avatar"])
+	return [GameMessage.error(ServerCore.ERR_AVATAR, "Figur abgelehnt: %s" % why, msg)]
+
+
 func take() -> Array[Dictionary]:
 	var out := _outbox
 	_outbox = []

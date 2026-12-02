@@ -24,9 +24,9 @@ res://
 │   ├── core/              # Querschnitt: Palette, StateMachine, Hilfsfunktionen
 │   │   └── settings/      # Einstellungs-Daten (testbar), Presets, Applier
 │   ├── game/              # Spielsitzung: Pause, Spielstände, NetSession, MapMatch
-│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, PlayerName
-│   │   ├── server/        # ServerCore, ServerHub, ServerSections, ProfileBroadcast, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
-│   │   └── client/        # GameClient, ClientState, JoinProbe, RemotePlayers/RemotePlayer (Mitspieler als Avatar)
+│   │   ├── net/           # GameMessage, GameLink, LocalLink, NetLink, NetServer, NetTls, ServerAddress, PlayerName
+│   │   ├── server/        # ServerCore, ServerHub, JoinRules, PlayerToken, ServerSections, ProfileBroadcast, WorldStore (reine Logik); GameHost, DedicatedServer (Nodes)
+│   │   └── client/        # GameClient, ClientState, ServerTime, TokenStore, JoinProbe, RemotePlayers/RemotePlayer (Mitspieler zu Fuß als Avatar, im Auto als Auto)
 │   ├── ui/
 │   │   ├── components/    # wiederverwendbar: NeonButton, Setting-Rows, Dialoge, FPS-Overlay, Theme
 │   │   ├── avatar_editor/ # AvatarEditor (Bild für neues Spiel, Pause und Mehrspieler), Bühne, Kategorien, NewGameFlow (Editor → Karte)
@@ -57,7 +57,8 @@ res://
 │   └── profiles/          # vordefinierte Bürger-/Hundeprofile (optional)
 ├── assets/                # Rohdaten: fonts, audio, shaders, textures + models/ (eigene GLBs via LFS, ab A0)
 ├── tests/                 # test_runner.gd, test_case.gd, unit/test_*.gd
-├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh
+├── tools/                 # check.sh, parse_all.gd, fetch_fonts.sh; server/: Export und Container-Lauf
+├── deploy/                # Dockerfile, docker-compose.yml, Caddyfile (docs/SERVER.md)
 └── docs/                  # dieses und weitere Dokumente
 ```
 
@@ -96,6 +97,8 @@ Im Mehrspieler speichert nur der Server (`user://server/<welt>/welt.json`).
 ### Avatar-Profil (G2)
 
 `AvatarConfig.to_dict()` geht als Wunsch mit `hallo` bzw. `avatar_aendern` an den Server. Er prüft es (`AvatarCheck`: bekannte Teile, Farbindizes, Größe), speichert es im Spielerdatensatz, schickt dem Spieler den neuen Zustand und allen anderen `profil`. Figuren (eigene und Mitspieler) zeigen nur, was der Server bestätigt hat. Teile liegen in `assets/models/menschen/` (`docs/AVATAR_ASSETS.md`) und werden bei Bedarf geladen; der Ordner zählt nicht zu den Gebäudemodellen (`BuildingAssets.FIGURE_GROUP`).
+
+Anmeldung ohne Passwort (G1c): Beim ersten Beitritt eines Namens vergibt der Server ein Token (`willkommen.token`), speichert nur dessen Hash und verlangt es danach in `hallo.token`. Der Client merkt es in `user://server_tokens.json`.
 
 ## 5. Weltsysteme (ab Phase 2): Zuständigkeiten
 

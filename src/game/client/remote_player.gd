@@ -1,6 +1,7 @@
 class_name RemotePlayer
 extends Node3D
-## Die Figur eines Mitspielers: sein [Avatar] mit Namensschild.
+## Die Figur eines Mitspielers mit Namensschild: zu Fuß sein [Avatar], im Auto ein Auto.
+## Höhe und Neigung rechnet jeder Rechner aus seiner Karte ([CarPose]).
 
 ## Höhe des Namensschilds über dem Boden in m.
 const TAG_HEIGHT := 2.3
@@ -8,11 +9,20 @@ const TAG_HEIGHT := 2.3
 var buffer := PoseBuffer.new()
 var body: Avatar
 var tag := Label3D.new()
+## Wie [enum PlayerModeSwitch.Mode]; kommt mit `mitspieler`.
+var mode: int = PlayerModeSwitch.Mode.FUSS
+## Erst beim ersten Einsteigen gebaut.
+var car: MeshInstance3D
+
 var _profile: Dictionary = {}
+var _color: Color
 
 
 ## Ohne [param profile] bestimmt [param player_id] das Aussehen, damit alle dasselbe sehen.
 func setup(player_id: String, display_name: String, profile: Dictionary = {}) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = player_id.hash()
+	_color = VehicleParts.random_color(rng)
 	body = Avatar.new()
 	add_child(body)
 	show_profile(profile if not profile.is_empty() else AvatarProfile.fallback(player_id))
@@ -38,15 +48,37 @@ func show_profile(profile: Dictionary) -> void:
 	body.apply(AvatarProfile.config(profile))
 
 
-## Zur Zeit [param time] an die geglättete Lage stellen.
-func advance(time: float, delta: float) -> void:
+## Zur Zeit [param time] an die geglättete Lage stellen; [param road] gibt dem Auto Höhe
+## und Neigung.
+func advance(time: float, delta: float, road: RoadHeight = null) -> void:
 	var pose := buffer.sample(time)
 	if pose.is_empty():
 		return
+	var driving := mode == PlayerModeSwitch.Mode.AUTO
+	# Nach dem Einsteigen oder Erscheinen gibt es keine Bezugshöhe: oberste Fläche.
+	var near := position.y if visible and car != null and car.visible else INF
+	_show_car(driving)
 	var at: Vector2 = pose["pos"]
+	var yaw := float(pose["yaw"])
 	var before := position
 	position = Vector3(at.x, 0.0, at.y)
-	rotation.y = float(pose["yaw"])
+	rotation = Vector3(0.0, yaw, 0.0)
+	if driving and road != null:
+		var tilt := CarPose.solve(road, at, yaw, near)
+		position.y = tilt.x
+		rotation = Vector3(tilt.y, yaw, tilt.z)
 	var moved := position.distance_to(before) if visible else 0.0
 	visible = true
-	body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
+	if not driving:
+		body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
+
+
+func _show_car(driving: bool) -> void:
+	if driving and car == null:
+		car = MeshInstance3D.new()
+		car.mesh = CharacterMesh.build(VehicleParts.build(_color))
+		car.visible = false
+		add_child(car)
+	body.visible = not driving
+	if car != null:
+		car.visible = driving

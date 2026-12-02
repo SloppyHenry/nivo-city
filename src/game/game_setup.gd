@@ -20,6 +20,13 @@ static func attach(world: Node) -> void:
 		client.setup(ends[0], GameMessage.LOCAL_PLAYER, name)
 	world.add_child(client)
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
+	# Im Mehrspieler meldet der Client erst, wenn die Figur an der Stelle des Servers steht.
+	var net := GameContext.net_mode
+	modes.bird_allowed = (
+		net == GameContext.Net.NONE or net == GameContext.Net.HOST and OS.is_debug_build()
+	)
+	client.may_fly = modes.bird_allowed
+	client.holding = net != GameContext.Net.NONE
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	var status := StatusLine.new()
@@ -40,5 +47,8 @@ static func _host(link: GameLink) -> GameHost:
 		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
 		var ref := SaveGame.map_ref(MapSource.active_dir, "" if map == null else map.map_name)
 		var id := str(ref["id"])
-		host.load_world(ServerArgs.NEONTAL if id.is_empty() else id, ref)
+		var spawn := {} if map == null else ServerSpawn.of(map)
+		host.load_world(ServerArgs.NEONTAL if id.is_empty() else id, ref, spawn)
+		var active := MapSource.active_dir
+		host.share_map(MapSource.NEONTAL_DIR if active.is_empty() else active)
 	return host

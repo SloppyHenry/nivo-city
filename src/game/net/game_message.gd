@@ -20,6 +20,8 @@ const PONG := "pong"
 const MITSPIELER := "mitspieler"
 const AVATAR_AENDERN := "avatar_aendern"
 const PROFIL := "profil"
+const KARTE_HOLEN := "karte_holen"
+const KARTE_STUECK := "karte_stueck"
 ## Spieler-ID im Einzelspieler.
 const LOCAL_PLAYER := "lokal"
 
@@ -64,13 +66,24 @@ const FIELDS: Dictionary = {
 	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
 	AVATAR_AENDERN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "avatar": Kind.MAP},
 	PROFIL: {"spieler_id": Kind.TEXT, "id": Kind.TEXT, "name": Kind.TEXT, "avatar": Kind.MAP},
+	KARTE_HOLEN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "ab": Kind.WHOLE},
+	KARTE_STUECK:
+	{
+		"anfrage_id": Kind.WHOLE,
+		"spieler_id": Kind.TEXT,
+		"ab": Kind.WHOLE,
+		"teile": Kind.WHOLE,
+		"groesse": Kind.WHOLE,
+		"pruefsumme": Kind.TEXT,
+		"daten": Kind.TEXT,
+	},
 }
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
-	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP},
-	WILLKOMMEN: {"karte": Kind.MAP},
+	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP, "token": Kind.TEXT},
+	WILLKOMMEN: {"karte": Kind.MAP, "token": Kind.TEXT},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
-	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
+	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP},
 }
 ## Größte Verschachtelung und größte Länge einer kodierten Nachricht.
 const MAX_DEPTH := 8
@@ -79,16 +92,17 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-## Anmeldung; [param name] ist der Anzeigename, [param avatar] die gewünschte Figur
-## ([method AvatarConfig.to_dict]); leer = die der Server kennt.
+## Anmeldung: Name, Ausweis ([PlayerToken]), gewünschte Figur (leer = die bekannte).
 static func hello(
-	request_id: int, player_id: String, name: String = "", avatar: Dictionary = {}
+	request_id: int, player_id: String, name: String = "", token: String = "", avatar := {}
 ) -> Dictionary:
 	var out := {"typ": HALLO, "anfrage_id": request_id, "spieler_id": player_id}
 	if not name.is_empty():
 		out["name"] = name
 	if not avatar.is_empty():
 		out["avatar"] = avatar
+	if not token.is_empty():
+		out["token"] = token
 	return out
 
 
@@ -99,11 +113,9 @@ static func avatar_change(request_id: int, player_id: String, avatar: Dictionary
 	}
 
 
-## An [param player_id]: Name und Figur des Mitspielers [param other].
-static func profile(
-	player_id: String, other: String, name: String, avatar: Dictionary
-) -> Dictionary:
-	return {"typ": PROFIL, "spieler_id": player_id, "id": other, "name": name, "avatar": avatar}
+## An [param to]: Name und Figur des Mitspielers [param other].
+static func profile(to: String, other: String, name: String, avatar: Dictionary) -> Dictionary:
+	return {"typ": PROFIL, "spieler_id": to, "id": other, "name": name, "avatar": avatar}
 
 
 ## Frage vor dem Beitritt: Welche Karte läuft, ist Platz für [param player_id]?

@@ -85,7 +85,7 @@ static func _add_arm(
 	var f: Array = StreetSpans.frame_at(e, StreetSpans.s_from(e, n, p + STOP_FROM_EDGE), 0.0)
 	var into := -(f[1] as Vector3) if n == e.a else (f[1] as Vector3)
 	var right := TrafficLayout.right_of(into)
-	layout.vehicle_positions.append((f[0] as Vector3) + right * (half + TrafficLayout.POLE_SIDE))
+	layout.vehicle_positions.append((f[0] as Vector3) + right * TrafficLayout.mast_side(half))
 	layout.vehicle_dirs.append(into)
 	layout.vehicle_axes.append(axis)
 	layout.vehicle_intersections.append(k)

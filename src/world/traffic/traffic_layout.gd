@@ -11,6 +11,10 @@ extends RefCounted
 const POLE_SIDE: float = 0.45
 ## Abstand des Mastes hinter der Haltelinie (vor der Kreuzung).
 const POLE_BACK: float = 1.0
+## Waagerechter Abstand zwischen Mast und Signalkopf des Auslegers (m).
+const ARM_LENGTH: float = 3.0
+## Mindestabstand des Signalkopfs rechts von der Fahrbahnmitte (m).
+const LAMP_MIN_SIDE: float = 0.8
 ## Abstand der Fußgängerampel von der Mitte der gequerten Straße.
 const PED_NEAR: float = 4.45
 ## Querversatz der Fußgängerampel längs der gequerten Straße.
@@ -54,6 +58,13 @@ var block_spacing: float = QuarterBatchNode.DEFAULT_SPACING
 ## Rechte Seite von [dir] in Fahrtrichtung (Beispiel: (0,0,1) -> (-1,0,0)).
 static func right_of(dir: Vector3) -> Vector3:
 	return dir.cross(Vector3.UP)
+
+
+## Querabstand des Mastes von der Fahrbahnmitte bei halber Fahrbahnbreite
+## [half]: am Rand; an schmalen Straßen weiter außen, damit der Kopf über der
+## ankommenden Fahrbahnhälfte hängt statt über der Gegenseite.
+static func mast_side(half: float) -> float:
+	return maxf(half + POLE_SIDE, ARM_LENGTH + LAMP_MIN_SIDE)
 
 
 ## Die Kreuzungen, deren Fahrzeugampeln näher als [distance] an [origin]

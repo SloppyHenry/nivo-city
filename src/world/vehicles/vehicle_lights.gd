@@ -59,9 +59,9 @@ var _beams: MultiMeshInstance3D = null
 ## Die echten Scheinwerfer; höchstens so viele wie die Qualität hergibt.
 var _spots: Array[SpotLight3D] = []
 ## Das Auto je Scheinwerfer; null = keiner zugewiesen.
-var _assigned: Array[Vehicle] = []
+var _assigned: Array = []
 ## Zielauto des laufenden Ausblendens; null = kein Auto nach dem Blend.
-var _next: Array[Vehicle] = []
+var _next: Array = []
 ## true = dieser Scheinwerfer blendet gerade aus oder ein.
 var _switching: Array[bool] = []
 ## Warte bis zur nächsten Verteilung.
@@ -243,19 +243,27 @@ func _process(delta: float) -> void:
 		_fade_spot(_spots[i], i, delta)
 
 
+## [param entry] als Auto; null, wenn leer oder das Auto schon entfernt ist. Ein entferntes
+## Auto darf in keine typisierte Variable.
+static func _alive(entry: Variant) -> Vehicle:
+	return entry if is_instance_valid(entry) else null
+
+
 ## Blend dieses Scheinwerfers: aus bei Wechsel, hoch bei zugewiesenem Auto.
 func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 	var step: float = SPOT_ENERGY * delta / SPOT_FADE
 	if _switching[i]:
 		spot.light_energy = maxf(spot.light_energy - step, 0.0)
 		if spot.light_energy <= 0.0:
-			_assigned[i] = _next[i]
+			_assigned[i] = _alive(_next[i])
 			_next[i] = null
 			_switching[i] = false
 	elif _assigned[i] != null and spot.light_energy < SPOT_ENERGY:
 		spot.light_energy = minf(spot.light_energy + step, SPOT_ENERGY)
-	var car: Vehicle = _assigned[i]
-	var live: bool = car != null and is_instance_valid(car) and car.visible
+	var car := _alive(_assigned[i])
+	if car == null:
+		_assigned[i] = null
+	var live: bool = car != null and car.visible
 	if car != null and not live and not _switching[i]:
 		_switching[i] = true
 		_next[i] = null

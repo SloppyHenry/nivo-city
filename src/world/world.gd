@@ -88,13 +88,15 @@ func _setup_driving() -> void:
 func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 	var drive: DriveController = $DriveController as DriveController
 	drive.picking = mode == PlayerModeSwitch.Mode.VOGEL
-	match mode:
-		PlayerModeSwitch.Mode.FUSS:
-			InputHint.attach(_hint, WALK_HINT, PAD_WALK_HINT)
-		PlayerModeSwitch.Mode.AUTO:
-			InputHint.attach(_hint, DRIVE_HINT, PAD_DRIVE_HINT)
-		_:
-			InputHint.attach(_hint, HINT, PAD_HINT)
+	var texts: Array[String] = [HINT, PAD_HINT]
+	if mode == PlayerModeSwitch.Mode.FUSS:
+		texts = [WALK_HINT, PAD_WALK_HINT]
+	elif mode == PlayerModeSwitch.Mode.AUTO:
+		texts = [DRIVE_HINT, PAD_DRIVE_HINT]
+	if not ($PlayerModeSwitch as PlayerModeSwitch).bird_allowed:
+		texts[0] = texts[0].replace("G/ESC: Vogel", "Esc: Pause")
+		texts[1] = texts[1].replace("View: Vogel", "Start: Pause")
+	InputHint.attach(_hint, texts[0], texts[1])
 
 
 ## O öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

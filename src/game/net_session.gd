@@ -19,6 +19,7 @@ func setup(p_session: GameSession, p_host: GameHost, p_client: GameClient) -> vo
 	host = p_host
 	client = p_client
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	client.corrected.connect(session.place)
 	client.disconnected.connect(
 		func(reason: String) -> void: fail("Verbindung beendet: %s" % reason)
 	)
@@ -44,11 +45,17 @@ func save(announce: bool = true) -> bool:
 
 
 func _process(_delta: float) -> void:
+	if client.server_time.known:
+		session.share_light_clock(_server_seconds)
 	if not _failure.is_empty():
 		_leave()
 	elif not _started and session.is_playing() and not WorldLoadScreen.is_active():
 		_started = true
 		_start()
+
+
+func _server_seconds() -> float:
+	return client.server_time.seconds
 
 
 func _start() -> void:
@@ -59,7 +66,7 @@ func _start() -> void:
 
 
 func _open() -> void:
-	var err := host.listen(GameContext.net_port, GameContext.net_tls)
+	var err := host.listen(GameContext.net_port)
 	if err != OK:
 		fail("Port %d lässt sich nicht öffnen (%s)" % [GameContext.net_port, error_string(err)])
 		return
@@ -72,12 +79,16 @@ func _open() -> void:
 
 
 func _connect() -> void:
-	var tls: TLSOptions = NetTls.client_options() if GameContext.net_tls else null
-	var link := NetLink.connect_to(GameContext.net_address, GameContext.net_port, tls)
-	if link == null:
+	var to := ServerAddress.parse(GameContext.net_address, GameContext.net_port)
+	var link := NetLink.dial(GameContext.net_address, GameContext.net_port)
+	if to == null or link == null:
 		fail("Die Adresse „%s“ ist unbrauchbar" % GameContext.net_address)
 		return
-	client.setup(link, PlayerName.id_of(GameContext.net_name), GameContext.net_name)
+	var id := PlayerName.id_of(GameContext.net_name)
+	var server := to.key()
+	client.setup(link, id, GameContext.net_name)
+	client.token = TokenStore.read(server, id)
+	client.token_issued.connect(_keep_token.bind(server, id))
 	client.map_checksum = SaveGame.map_checksum(
 		MapSource.active_dir if not MapSource.active_dir.is_empty() else MapSource.NEONTAL_DIR
 	)
@@ -86,10 +97,16 @@ func _connect() -> void:
 	client.join()
 
 
+func _keep_token(token: String, server: String, player_id: String) -> void:
+	if not TokenStore.store(server, player_id, token):
+		session.show_notice("Der Ausweis für diesen Server ließ sich nicht speichern")
+
+
 ## Spielfigur an die Stelle stellen, die der Server kennt.
 func _place(state: ClientState) -> void:
 	if not state.spot.is_empty():
 		session.place(state.spot)
+	client.holding = false
 	if not is_host():
 		session.show_notice("Beigetreten als %s" % state.name)
 

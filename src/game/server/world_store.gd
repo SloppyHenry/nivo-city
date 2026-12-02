@@ -28,6 +28,8 @@ static func capture(core: ServerCore) -> Dictionary:
 		var entry := record.to_dict()
 		if record.has_spot:
 			entry["lage"] = record.spot_dict()
+		if not record.token_hash.is_empty():
+			entry["token"] = record.token_hash
 		players[record.id] = entry
 	return {
 		"version": VERSION,
@@ -52,6 +54,9 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 		var record := core.ensure(id)
 		record.restore(ServerSections.sanitize(entry))
 		record.restore_spot(ServerSections.spot((entry as Dictionary).get("lage")))
+		var hash: Variant = (entry as Dictionary).get("token")
+		if PlayerToken.is_digest(hash):
+			record.token_hash = hash
 
 
 ## Schreibt den Stand atomar über eine Temp-Datei.

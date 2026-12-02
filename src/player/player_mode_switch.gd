@@ -19,6 +19,8 @@ const ENTER_RADIUS: float = 6.0
 const EXIT_SIDE: float = 2.5
 
 var mode: Mode = Mode.VOGEL
+## false im Mehrspieler: kein Wechsel in den Vogel (Esc bleibt dem Pausemenü).
+var bird_allowed: bool = true
 var avatar: AvatarController = null
 ## Eigenes Profil laut Server (siehe [method show_profile]).
 var _profile: Dictionary = {}
@@ -51,8 +53,14 @@ func show_profile(profile: Dictionary) -> void:
 		warm.free()
 
 
-## Zielmodus aus aktuellem Modus und Wunsch; [param car_near] = Auto in Reichweite.
-static func next(current: Mode, wish: Wish, car_near: bool) -> Mode:
+## Zielmodus aus aktuellem Modus und Wunsch; [param car_near] = Auto in Reichweite,
+## [param bird] = Vogel erlaubt.
+static func next(current: Mode, wish: Wish, car_near: bool, bird: bool = true) -> Mode:
+	var target := _target(current, wish, car_near)
+	return current if target == Mode.VOGEL and not bird else target
+
+
+static func _target(current: Mode, wish: Wish, car_near: bool) -> Mode:
 	match wish:
 		Wish.WALK:
 			return Mode.FUSS if current == Mode.VOGEL else Mode.VOGEL
@@ -101,13 +109,30 @@ func _physics_process(_delta: float) -> void:
 	report_pose()
 
 
+## Stellt den Spieler an [param pos] mit Blick [param yaw] im Modus [param wanted]. Ins
+## Auto wird dabei niemand gesetzt.
+func put(pos: Vector2, yaw: float, wanted: Mode) -> void:
+	if wanted == Mode.VOGEL and not bird_allowed:
+		wanted = Mode.FUSS
+	if _drive.car != null:
+		_drive.car.place(pos, yaw)
+	# Wer zu Fuß geht, erscheint am Blickziel der freien Kamera.
+	_camera.target = Vector3(pos.x, 0.0, pos.y)
+	if wanted != Mode.AUTO and mode != wanted:
+		_enter(wanted)
+	if mode == Mode.VOGEL and not bird_allowed:
+		_enter(Mode.FUSS)
+	if mode == Mode.FUSS and avatar != null:
+		avatar.place(pos, yaw)
+
+
 ## Tasten in Wünsche übersetzen und den Modus wechseln.
 func _unhandled_input(event: InputEvent) -> void:
 	var wish: Wish = _wish(event)
 	if wish == Wish.NONE:
 		return
 	get_viewport().set_input_as_handled()
-	var target: Mode = next(mode, wish, _near_car() >= 0)
+	var target: Mode = next(mode, wish, _near_car() >= 0, bird_allowed)
 	if target != mode:
 		_enter(target)
 
@@ -120,7 +145,7 @@ func _wish(event: InputEvent) -> Wish:
 		return Wish.CAR
 	if mode != Mode.VOGEL and event.is_action_pressed("enter_car"):
 		return Wish.CAR
-	if mode != Mode.VOGEL and event.is_action_pressed("ui_cancel"):
+	if bird_allowed and mode != Mode.VOGEL and event.is_action_pressed("ui_cancel"):
 		return Wish.BIRD
 	return Wish.NONE
 

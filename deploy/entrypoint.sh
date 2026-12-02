@@ -1,0 +1,10 @@
+#!/bin/sh
+# Startet den Server aus den Umgebungsvariablen. Eigene Parameter ersetzen sie:
+#   docker run … neonpixel-server --server --port 24560 --karte neontal
+set -eu
+if [ "$#" -eq 0 ]; then
+  set -- --server --port "${NPC_PORT:-24560}" --karte "${NPC_MAP:-neontal}" \
+    --max "${NPC_MAX:-16}"
+  [ -z "${NPC_WORLD:-}" ] || set -- "$@" --welt "$NPC_WORLD"
+fi
+exec "$(dirname "$0")/neonpixel-server" --headless -- "$@"

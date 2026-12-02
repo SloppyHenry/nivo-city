@@ -14,6 +14,7 @@ config/name="Neon Pixel City"
 config/description="3D-Neon-Pixel-Art-Stadt bei Nacht, später befahrbar."
 config/version="0.1.0"
 run/main_scene="res://src/ui/loading_screen/loading_screen.tscn"
+run/main_scene.dedicated_server="res://src/game/server/dedicated_server.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/icons/icon_1024.png"
 config/macos_native_icon="res://assets/icons/icon.icns"
