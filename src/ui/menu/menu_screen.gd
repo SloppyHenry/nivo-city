@@ -62,6 +62,10 @@ func _init(
 	InputHint.attach(_hint, hint_text, pad_hint)
 
 
+func set_title(text: String) -> void:
+	_title.text = text
+
+
 ## Größte Höhe des Listenbereichs (Bildhöhe 360); darunter wächst er mit dem Inhalt.
 func limit_height(pixels: float) -> void:
 	_max_height = pixels

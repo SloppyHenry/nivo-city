@@ -8,6 +8,7 @@ const HOST_PORT := 24597
 const SERVER_PORT := 24596
 const WORLD := "g1b_fenster"
 const SETTINGS := "user://settings.cfg"
+const ACCOUNTS := "g1b_fenster_konten"
 
 var _processes: Array[int] = []
 
@@ -17,14 +18,14 @@ func _menue() -> void:
 	var store: GDScript = load("res://src/game/server/world_store.gd")
 	store.set("root", "user://server_e2e")
 	DirAccess.remove_absolute(AvatarStore.path)
-	var tokens: GDScript = load("res://src/game/client/token_store.gd")
-	tokens.set("path", "user://e2e_tokens_fenster.json")
+	DirAccess.remove_absolute("user://server/%s.json" % ACCOUNTS)
 	await _hosting()
 	await _joining()
 	for pid: int in _processes:
 		OS.kill(pid)
 	_remove("user://server_e2e/neontal")
 	_remove("user://server/" + WORLD)
+	DirAccess.remove_absolute("user://server/%s.json" % ACCOUNTS)
 	DirAccess.remove_absolute(AvatarStore.path)
 	if not before.is_empty():
 		FileAccess.open(SETTINGS, FileAccess.WRITE).store_buffer(before)
@@ -71,7 +72,9 @@ func _look_choice() -> void:
 
 ## Die Figur des Mitspielers ist die, die er selbst gewählt hat (aus dem Namen).
 func _check_figure(others: Node, player: String) -> void:
-	var figure: Node = others.call("figure", player.to_lower())
+	# IDs sind Konto-IDs (G1d); in der Runde ist genau ein anderer.
+	var figures: Dictionary = others.get("_figures")
+	var figure: Node = figures.values()[0] if figures.size() == 1 else null
 	var wanted := AvatarProfile.generate(player.hash()).to_dict()
 	var worn: Dictionary = {}
 	if figure != null:
@@ -97,11 +100,17 @@ func _arrow_keys() -> void:
 
 func _joining() -> void:
 	var server := _spawn(
-		["--", "--server", "--port", str(SERVER_PORT), "--karte", "neontal", "--welt", WORLD]
+		["--", "--server", "--port", str(SERVER_PORT), "--welt", WORLD, "--konten", ACCOUNTS]
 	)
 	await _frames(200)
 	await _open_screen("Fensterkind", SERVER_PORT)
 	await _click_node(_button("Beitreten"))
+	await _frames(10)
+	var mask := current_scene.get_node("MultiplayerScreen").get_node_or_null("LoginScreen")
+	_check("Gast: Anmeldemaske beim Beitreten", mask != null)
+	if mask != null:
+		await _shot_always("anmeldemaske")
+		await _register_in(mask, "Fensterkind", "kind@e2e.test")
 	if not await _enter_world("Gast: Welt im Spielmodus"):
 		return
 	var client := current_scene.get_node("GameClient")

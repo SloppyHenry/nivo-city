@@ -16,6 +16,8 @@ const SAVE_SECONDS := 5.0
 const CLOSE_MS := 300
 const CLOSED_TEXT := "Der Host hat die Runde beendet"
 
+## Name der Kontendatei unter [member WorldStore.root] ([ServerArgs] `--konten`).
+var accounts_name: String = "konten"
 var _core := ServerCore.new()
 var _hub := ServerHub.new(_core)
 var _server: NetServer
@@ -84,8 +86,8 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 
 
 ## Kontendatei der Server dieses Rechners (neben den Welten).
-static func accounts_path() -> String:
-	return WorldStore.root.path_join("konten.json")
+func accounts_path() -> String:
+	return WorldStore.root.path_join(accounts_name + ".json")
 
 
 ## Der belegte Port; 0 ohne Netzzugang.

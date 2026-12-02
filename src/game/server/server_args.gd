@@ -1,7 +1,7 @@
 class_name ServerArgs
 extends RefCounted
 ## Aufrufparameter des dedizierten Servers (hinter `--`):
-## `--server [--port N] [--karte <id>] [--welt <name>] [--max N] [--tls]`.
+## `--server [--port N] [--karte <id>] [--welt <name>] [--max N] [--konten <name>] [--tls]`.
 
 const FLAG := "--server"
 const NEONTAL := "neontal"
@@ -12,6 +12,8 @@ var map_id: String = NEONTAL
 var world: String = ""
 var max_guests: int = ServerCore.MAX_GUESTS
 var tls: bool = false
+## Name der Kontendatei neben den Welten (`<name>.json`).
+var accounts: String = "konten"
 ## "" wenn die Parameter brauchbar sind, sonst der Grund.
 var error: String = ""
 
@@ -53,5 +55,8 @@ func _take(key: String, value: String) -> void:
 			max_guests = value.to_int()
 			var ok := value.is_valid_int() and max_guests > 0 and max_guests <= 64
 			error = "" if ok else "Ungültige Spielerzahl: %s" % value
+		"--konten":
+			accounts = value
+			error = "" if MapStore.is_valid_name(value) else "Ungültige Kontendatei: %s" % value
 		_:
 			error = "Unbekannter Parameter: %s" % key
