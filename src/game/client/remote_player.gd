@@ -4,7 +4,8 @@ extends Node3D
 ## Höhe und Neigung rechnet jeder Rechner aus seiner Karte ([CarPose]).
 
 ## Höhe des Namensschilds über dem Boden in m.
-const TAG_HEIGHT := 2.3
+## Über dem höchsten Kopf (1,15 × Afro bis 1,94 m ≈ 2,23 m), siehe G2.10.
+const TAG_HEIGHT := 2.45
 
 var buffer := PoseBuffer.new()
 var body: Avatar

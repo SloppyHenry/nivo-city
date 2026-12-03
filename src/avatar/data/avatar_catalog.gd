@@ -22,6 +22,28 @@ const SKIN: Array[String] = ["haut", "haut_schatten"]
 const HEAD_ROLES: Array[String] = [
 	"gehaeuse", "gehaeuse_rahmen", "bildschirm_rand", "bildschirm", "aufkleber", "kabel"
 ]
+## Am Kopf-Knochen gehört alles außer Haaren zum Monitor: Blender vergibt Lichtrollen je Farbe,
+## teilt das Gehäuse eine Farbe mit der Kleidung, trägt es deren Rolle (Wunsch B102).
+const HEAD_CLASH: Array[String] = [
+	"oberteil",
+	"oberteil_schatten",
+	"unterteil",
+	"unterteil_schatten",
+	"jacke",
+	"jacke_schatten",
+	"schuhe",
+	"unbekannt"
+]
+const HEAD_RENAME: Dictionary = {
+	"oberteil": "gehaeuse",
+	"oberteil_schatten": "gehaeuse_rahmen",
+	"unterteil": "gehaeuse",
+	"unterteil_schatten": "gehaeuse_rahmen",
+	"jacke": "gehaeuse",
+	"jacke_schatten": "gehaeuse_rahmen",
+	"schuhe": "gehaeuse",
+	"unbekannt": "gehaeuse_rahmen"
+}
 const UPPER: Array[String] = [
 	"Spine",
 	"Chest",
@@ -69,7 +91,11 @@ const KOPFBEDECKUNGEN: Array[String] = [
 	"kopfhoerer",
 	"stirnband",
 	"katzenohren",
-	"bandana"
+	"bandana",
+	"sturmhaube",
+	"maske",
+	"helm",
+	"polizeimuetze",
 ]
 const KOPFTEIL_ROLES: Array[String] = [
 	"haar", "haar_ansatz", "kopfbedeckung", "kopfbedeckung_schatten", "kopfhoerer", "neon"
@@ -92,22 +118,23 @@ const EXPRESSIONS: Array[String] = [
 	"fehler",
 	"laden"
 ]
-## Zubehör-Testbogen: je vier Figuren teilen denselben Körper. Vergleichsfigur = Nachbar.
-const ACCESSORIES: Dictionary = {
-	"ohrringe": ["zub_00_ohrringe", "zub_04_regenschirm"],
-	"handy": ["zub_01_handy", "zub_05_hoergeraet"],
-	"tasche": ["zub_02_tasche", "zub_06_uhr_led"],
-	"rucksack": ["zub_03_rucksack", "zub_07_antenne"],
-	"regenschirm": ["zub_04_regenschirm", "zub_00_ohrringe"],
-	"hoergeraet": ["zub_05_hoergeraet", "zub_01_handy"],
-	"uhr_led": ["zub_06_uhr_led", "zub_02_tasche"],
-	"antenne": ["zub_07_antenne", "zub_03_rucksack"],
-	"gehstock": ["zub_08_gehstock", "zub_00_ohrringe"],
-	"blindenstock": ["zub_09_blindenstock", "zub_01_handy"],
-	"rollator": ["zub_10_rollator", "zub_02_tasche"],
-	"beinprothese": ["zub_12_beinprothese", "zub_00_ohrringe"],
-	"armprothese": ["zub_13_armprothese", "zub_01_handy"],
+## Teile im Kleidungs-Testbogen nach Namen (die Dateinummern ändern sich mit jedem Bogen).
+const TOPS: Array[String] = ["tshirt", "tanktop", "langarm", "hemd", "hoodie", "pulli", "bauchfrei"]
+const BOTTOMS: Array[String] = [
+	"hose", "shorts", "rock", "midirock", "leggings", "cargo", "kleid", "overall"
+]
+## Berufskleidung (B58–B66): im Editor wählbar, der Zufall nimmt sie nie.
+const WORK: Dictionary = {
+	"jacke": ["warnweste", "uniformjacke", "sakko", "robe", "feuerwehrjacke"],
+	"hose": ["overall"],
+	"accessoires": ["handschuhe", "kuriertasche"],
 }
+## Kopfbedeckungen der Berufe (Zufall nimmt sie nie).
+const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske"]
+## Zubehör-Testbogen: je vier Figuren teilen denselben Körper (Blender `zubehoer_test`), die
+## Vergleichsfigur für den Unterschied ist die Figur vier Plätze weiter. Zugeordnet nach Namen.
+## Rollstuhl: Avatar tauscht dafür die Clips ([constant Avatar.WHEELCHAIR_FILE]).
+const NO_ACCESSORY: Array[String] = []
 
 var _options: Dictionary = {}
 
@@ -116,32 +143,43 @@ func _init() -> void:
 	for slot: String in PART_SLOTS:
 		_options[slot] = {}
 	for m: String in MONITORS:
-		_add("kopf", m, "monitor_" + m, HEAD_ROLES, [], "")
-	var top: Array[String] = ["oberteil", "oberteil_schatten"]
-	var jacket: Array[String] = ["jacke", "jacke_schatten"]
+		_add("kopf", m, "monitor_" + m, HEAD_ROLES, ["Head"], "")
+		_options["kopf"][m]["bone_roles"] = HEAD_CLASH
+		_options["kopf"][m]["rename"] = HEAD_RENAME
+	var top: Array[String] = ["oberteil", "oberteil_schatten", "knoepfe"]
+	var jacket: Array[String] = [
+		"jacke", "jacke_schatten", "leuchtstreifen", "abzeichen", "robe_kragen"
+	]
 	var bottom: Array[String] = ["unterteil", "unterteil_schatten"]
 	for file: String in _files("kleid_"):
 		var id: String = file.split("_", true, 2)[2]
-		var num: int = file.split("_")[1].to_int()
-		if num <= 6:
-			_add("oberteil", id, file, top + SKIN, UPPER, "kleid_00_tshirt")
-		elif num <= 13:
-			_add("hose", id, file, bottom + SKIN, LOWER, "kleid_07_hose")
+		if id in TOPS:
+			_add("oberteil", id, file, top + SKIN, UPPER, _file_of("tshirt"))
+		elif id in BOTTOMS:
+			var legs: Array[String] = LOWER.duplicate()
+			if id in ["kleid", "overall"]:
+				legs.append_array(["Spine", "Chest"])
+			_add("hose", id, file, bottom + SKIN, legs, _file_of("hose"))
 			_options["hose"][id]["bone_roles"] = LEG_ROLES
 			_options["hose"][id]["rename"] = LEG_RENAME
-		elif num <= 18:
-			_add("jacke", id, file, jacket, UPPER + LOWER, "kleid_00_tshirt")
-		else:
+		elif id.ends_with("_shorts"):
 			_add("schuhe", id.get_slice("_", 0), file, ["schuhe", "sohle"], FEET, "")
-	_add("schuhe", "sneaker", "kleid_00_tshirt", ["schuhe", "sohle"], FEET, "")
+		else:
+			_add("jacke", id, file, jacket, UPPER + LOWER, _file_of("tshirt"))
+	_add("schuhe", "sneaker", _file_of("tshirt"), ["schuhe", "sohle"], FEET, "")
 	_add("jacke", "keine", "", [], [], "")
+
+
+## true für Berufskleidung und -zubehör ([constant WORK], [constant WORK_HATS]).
+static func is_work(slot: String, id: String) -> bool:
+	return (WORK.get(slot, []) as Array).has(id) or (slot == "kopfbedeckung" and id in WORK_HATS)
 
 
 ## Optionen eines Slots in fester Reihenfolge.
 func options(slot: String) -> Array[String]:
 	var out: Array[String] = []
 	if slot == "accessoires":
-		out.assign(ACCESSORIES.keys())
+		out.assign(_accessory_files().keys())
 	elif slot == "gesicht":
 		out = EXPRESSIONS.duplicate()
 	elif slot == "frisur":
@@ -156,9 +194,14 @@ func options(slot: String) -> Array[String]:
 
 ## Bauplan einer Option, leeres Dictionary, wenn unbekannt.
 func spec(slot: String, id: String) -> Dictionary:
-	if slot == "accessoires" and ACCESSORIES.has(id):
-		var pair: Array = ACCESSORIES[id]
-		return {"file": pair[0], "roles": [], "bones": [], "ref": "", "diff": pair[1]}
+	if slot == "accessoires":
+		var files: Dictionary = _accessory_files()
+		if not files.has(id):
+			return {}
+		var all: Array[String] = _files("zub_")
+		var i: int = all.find(files[id])
+		var partner: String = all[(i + 4) % all.size()]
+		return {"file": files[id], "roles": [], "bones": [], "ref": "", "diff": partner}
 	return (_options.get(slot, {}) as Dictionary).get(id, {})
 
 
@@ -171,12 +214,12 @@ func head_specs(gehaeuse: String, frisur: String, hut: String) -> Array[Dictiona
 			if ResourceLoader.exists(DIR + f + ".glb"):
 				out.append(_teil_spec(f))
 		return out
-	var covered: bool = ["cap", "muetze", "hut", "bandana"].has(hut)
-	var with_hair: bool = ["kopfhoerer", "stirnband", "katzenohren"].has(hut)
+	var covered: bool = ["cap", "muetze", "hut", "bandana", "helm", "polizeimuetze"].has(hut)
+	var with_hair: bool = ["kopfhoerer", "stirnband", "katzenohren", "maske"].has(hut)
 	var hut_file: String = "kt_%s_hut_%s" % [gehaeuse, hut]
 	if ResourceLoader.exists(DIR + hut_file + ".glb"):
 		out.append(_teil_spec(hut_file))
-	if hut == "kopftuch" or hut == "turban":
+	if hut in ["kopftuch", "turban", "sturmhaube"]:
 		return out
 	if frisur == "glatze":
 		return out
@@ -200,7 +243,25 @@ func _add(
 	_options[slot][id] = {"file": file, "roles": roles, "bones": bones, "ref": ref, "diff": ""}
 
 
-func _files(prefix: String) -> Array[String]:
+## Testbogen-Datei eines Kleidungsteils nach Namen ("tshirt" → "kleid_00_tshirt").
+static func _file_of(id: String) -> String:
+	for f: String in _files("kleid_"):
+		if f.split("_", true, 2)[2] == id:
+			return f
+	return ""
+
+
+## Zubehör-Name → Datei ("tasche" → "zub_02_tasche").
+static func _accessory_files() -> Dictionary:
+	var out := {}
+	for f: String in _files("zub_"):
+		var id: String = f.split("_", true, 2)[2]
+		if not id in NO_ACCESSORY:
+			out[id] = f
+	return out
+
+
+static func _files(prefix: String) -> Array[String]:
 	var out: Array[String] = []
 	for f: String in ResourceLoader.list_directory(DIR):
 		if f.begins_with(prefix) and f.ends_with(".glb"):

@@ -1,0 +1,604 @@
+{
+ "hinweis": "B67: Stil → Slot → Teil; farben[v] = Farbvariante v (hex ohne #). Slots wie im Figuren-Vertrag (oberteil, jacke, unterteil, schuhe, kopfbedeckung). Farben wirken über die Lichtrollen.",
+ "slots": {
+  "oberteil": [
+   "tshirt",
+   "tanktop",
+   "langarm",
+   "hemd",
+   "hoodie",
+   "pulli",
+   "bauchfrei"
+  ],
+  "jacke": [
+   "keine",
+   "bomber",
+   "leder",
+   "regenmantel",
+   "weste_led",
+   "mantel",
+   "warnweste",
+   "uniformjacke",
+   "sakko",
+   "robe",
+   "feuerwehrjacke"
+  ],
+  "unterteil": [
+   "hose",
+   "shorts",
+   "rock",
+   "midirock",
+   "leggings",
+   "cargo",
+   "kleid",
+   "overall"
+  ],
+  "schuhe": [
+   "sneaker",
+   "hightop",
+   "stiefel",
+   "sandalen",
+   "plateau"
+  ],
+  "kopfbedeckung": [
+   "keine",
+   "cap",
+   "muetze",
+   "hut",
+   "kopftuch",
+   "turban",
+   "kopfhoerer",
+   "stirnband",
+   "katzenohren",
+   "bandana",
+   "sturmhaube",
+   "maske",
+   "helm",
+   "polizeimuetze"
+  ]
+ },
+ "stile": {
+  "streetwear": {
+   "oberteil": "hoodie",
+   "jacke": "bomber",
+   "unterteil": "cargo",
+   "schuhe": "hightop",
+   "kopfbedeckung": "cap",
+   "farbvarianten": [
+    {
+     "oberteil": "3a1e3a",
+     "jacke": "8a2030",
+     "unterteil": "1a1a24",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "8a2030"
+    },
+    {
+     "oberteil": "1e3a4a",
+     "jacke": "d0a028",
+     "unterteil": "3a4a5a",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "d0a028"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "2a4a3a",
+     "unterteil": "26262e",
+     "schuhe": "101014",
+     "kopfbedeckung": "2a4a3a"
+    }
+   ]
+  },
+  "business": {
+   "oberteil": "hemd",
+   "jacke": "sakko",
+   "unterteil": "hose",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "farbvarianten": [
+    {
+     "oberteil": "e8e8f0",
+     "jacke": "1a1a24",
+     "unterteil": "1a1a24",
+     "schuhe": "101014",
+     "kopfbedeckung": "1a1a24"
+    },
+    {
+     "oberteil": "b8d0e8",
+     "jacke": "3a3a44",
+     "unterteil": "3a3a44",
+     "schuhe": "2a1a10",
+     "kopfbedeckung": "3a3a44"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "4a3a2a",
+     "unterteil": "26262e",
+     "schuhe": "2a1a10",
+     "kopfbedeckung": "4a3a2a"
+    }
+   ]
+  },
+  "sport": {
+   "oberteil": "tanktop",
+   "jacke": "keine",
+   "unterteil": "shorts",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "stirnband",
+   "farbvarianten": [
+    {
+     "oberteil": "8a2030",
+     "jacke": "1a1a24",
+     "unterteil": "1a1a24",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "e8e0d0"
+    },
+    {
+     "oberteil": "305a8a",
+     "jacke": "1a1a24",
+     "unterteil": "e8e0d0",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "305a8a"
+    },
+    {
+     "oberteil": "2a4a3a",
+     "jacke": "1a1a24",
+     "unterteil": "26262e",
+     "schuhe": "e0701a",
+     "kopfbedeckung": "e0701a"
+    }
+   ]
+  },
+  "punk": {
+   "oberteil": "tshirt",
+   "jacke": "leder",
+   "unterteil": "leggings",
+   "schuhe": "hightop",
+   "kopfbedeckung": "bandana",
+   "farbvarianten": [
+    {
+     "oberteil": "101014",
+     "jacke": "101014",
+     "unterteil": "8a2030",
+     "schuhe": "101014",
+     "kopfbedeckung": "8a2030"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "101014",
+     "unterteil": "1a1a24",
+     "schuhe": "c0281e",
+     "kopfbedeckung": "101014"
+    },
+    {
+     "oberteil": "3a1e3a",
+     "jacke": "26262e",
+     "unterteil": "101014",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "d0a028"
+    }
+   ]
+  },
+  "retro": {
+   "oberteil": "pulli",
+   "jacke": "weste_led",
+   "unterteil": "hose",
+   "schuhe": "sandalen",
+   "kopfbedeckung": "hut",
+   "farbvarianten": [
+    {
+     "oberteil": "d0a028",
+     "jacke": "4a3a2a",
+     "unterteil": "4a3a2a",
+     "schuhe": "6a4a2a",
+     "kopfbedeckung": "4a3a2a"
+    },
+    {
+     "oberteil": "c05a20",
+     "jacke": "6a3a1a",
+     "unterteil": "26303a",
+     "schuhe": "6a4a2a",
+     "kopfbedeckung": "6a3a1a"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "8a2030",
+     "unterteil": "3a5a8a",
+     "schuhe": "6a4a2a",
+     "kopfbedeckung": "8a2030"
+    }
+   ]
+  },
+  "workwear": {
+   "oberteil": "tshirt",
+   "jacke": "warnweste",
+   "unterteil": "overall",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "farbvarianten": [
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "e0701a",
+     "unterteil": "2a4a8a",
+     "schuhe": "4a3a2a",
+     "kopfbedeckung": "f0c828"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "e8c820",
+     "unterteil": "3a5a2a",
+     "schuhe": "101014",
+     "kopfbedeckung": "e8e8f0"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "e0701a",
+     "unterteil": "6a6a72",
+     "schuhe": "4a3a2a",
+     "kopfbedeckung": "c8281e"
+    }
+   ]
+  },
+  "elegant": {
+   "oberteil": "langarm",
+   "jacke": "mantel",
+   "unterteil": "midirock",
+   "schuhe": "plateau",
+   "kopfbedeckung": "hut",
+   "farbvarianten": [
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "3a1e3a",
+     "unterteil": "1a1a24",
+     "schuhe": "101014",
+     "kopfbedeckung": "3a1e3a"
+    },
+    {
+     "oberteil": "5a1e2a",
+     "jacke": "1a1a24",
+     "unterteil": "26262e",
+     "schuhe": "e8e0d0",
+     "kopfbedeckung": "1a1a24"
+    },
+    {
+     "oberteil": "1e3a4a",
+     "jacke": "d8d0c0",
+     "unterteil": "1e3a4a",
+     "schuhe": "6a4a2a",
+     "kopfbedeckung": "d8d0c0"
+    }
+   ]
+  },
+  "outdoor": {
+   "oberteil": "langarm",
+   "jacke": "regenmantel",
+   "unterteil": "cargo",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "muetze",
+   "farbvarianten": [
+    {
+     "oberteil": "3a5a2a",
+     "jacke": "d0a028",
+     "unterteil": "4a3a2a",
+     "schuhe": "4a3a2a",
+     "kopfbedeckung": "d0a028"
+    },
+    {
+     "oberteil": "e8e0d0",
+     "jacke": "305a8a",
+     "unterteil": "26303a",
+     "schuhe": "101014",
+     "kopfbedeckung": "305a8a"
+    },
+    {
+     "oberteil": "6a3a1a",
+     "jacke": "c05a20",
+     "unterteil": "3a4a5a",
+     "schuhe": "2a1a10",
+     "kopfbedeckung": "c05a20"
+    }
+   ]
+  }
+ },
+ "ausstattungen": {
+  "kurier": {
+   "oberteil": "hoodie",
+   "unterteil": "leggings",
+   "jacke": "keine",
+   "schuhe": "hightop",
+   "kopfbedeckung": "sturmhaube",
+   "zubehoer": [
+    "handschuhe",
+    "kuriertasche"
+   ],
+   "abgetragen": false
+  },
+  "kurierin_maske": {
+   "oberteil": "langarm",
+   "unterteil": "hose",
+   "jacke": "keine",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "maske",
+   "zubehoer": [
+    "handschuhe",
+    "kuriertasche"
+   ],
+   "abgetragen": false
+  },
+  "einbrecher": {
+   "oberteil": "langarm",
+   "unterteil": "hose",
+   "jacke": "keine",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "sturmhaube",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "streifenpolizei": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "polizeimuetze",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "verkehrspolizei": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "polizeimuetze",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "kripo": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "mantel",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "richter": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "robe",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "anwalt": {
+   "oberteil": "hemd",
+   "unterteil": "midirock",
+   "jacke": "sakko",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "gefaengnispersonal": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "polizeimuetze",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "haeftling": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "keine",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "imbiss": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "keine",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "cap",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "strassenreinigung": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "cap",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "muellabfuhr": {
+   "oberteil": "tshirt",
+   "unterteil": "overall",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "cap",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": true
+  },
+  "bauarbeiter": {
+   "oberteil": "tshirt",
+   "unterteil": "cargo",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": true
+  },
+  "mechaniker": {
+   "oberteil": "tshirt",
+   "unterteil": "overall",
+   "jacke": "keine",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "cap",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": true
+  },
+  "sanitaeter": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "maske",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "feuerwehr": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "feuerwehrjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "wachmann": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "polizeimuetze",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "tuersteher": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "mantel",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "barkeeper": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "weste_led",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "taxi": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "sakko",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "cap",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "busfahrer": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "uniformjacke",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "polizeimuetze",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "windkraft": {
+   "oberteil": "tshirt",
+   "unterteil": "overall",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "rechenzentrum": {
+   "oberteil": "hoodie",
+   "unterteil": "hose",
+   "jacke": "keine",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "kopfhoerer",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "kraftwerk": {
+   "oberteil": "tshirt",
+   "unterteil": "overall",
+   "jacke": "keine",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "hafen": {
+   "oberteil": "tshirt",
+   "unterteil": "cargo",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "helm",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": true
+  },
+  "obdachlos": {
+   "oberteil": "pulli",
+   "unterteil": "hose",
+   "jacke": "mantel",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "muetze",
+   "zubehoer": [],
+   "abgetragen": true
+  },
+  "musiker": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "leder",
+   "schuhe": "hightop",
+   "kopfbedeckung": "bandana",
+   "zubehoer": [],
+   "abgetragen": false
+  },
+  "sportler": {
+   "oberteil": "tanktop",
+   "unterteil": "shorts",
+   "jacke": "keine",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "stirnband",
+   "zubehoer": [
+    "handschuhe"
+   ],
+   "abgetragen": false
+  },
+  "anzugtraeger": {
+   "oberteil": "hemd",
+   "unterteil": "hose",
+   "jacke": "sakko",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "keine",
+   "zubehoer": [],
+   "abgetragen": false
+  }
+ }
+}

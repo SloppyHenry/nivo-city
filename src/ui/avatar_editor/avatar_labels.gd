@@ -26,6 +26,22 @@ const COLOR_NAMES: Dictionary = {
 	"gesicht": "Bildschirmfarbe",
 }
 
+## Namen der Teile aus B58–B66 (fehlen noch in namen.json).
+const WORK_NAMES: Dictionary = {
+	"sturmhaube": "Sturmhaube",
+	"maske": "Maske",
+	"helm": "Bauhelm",
+	"polizeimuetze": "Polizeimütze",
+	"uniformjacke": "Uniformjacke",
+	"sakko": "Sakko",
+	"robe": "Robe",
+	"warnweste": "Warnweste",
+	"feuerwehrjacke": "Feuerwehrjacke",
+	"overall": "Overall",
+	"handschuhe": "Handschuhe",
+	"kuriertasche": "Kuriertasche",
+}
+
 static var _names: Dictionary = {}
 
 
@@ -46,4 +62,5 @@ static func option(slot: String, id: String) -> String:
 			)
 	if slot == "kopfbedeckung" and id == "keine":
 		return "Keine"
-	return str((_names.get(slot, {}) as Dictionary).get(id, id.capitalize()))
+	var fallback: String = WORK_NAMES.get(id, id.capitalize())
+	return str((_names.get(slot, {}) as Dictionary).get(id, fallback))

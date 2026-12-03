@@ -8,7 +8,7 @@ const ZOOM_STEP := 0.15
 const ZOOM_SPEED := 8.0
 ## Ganzkörper-Ansicht, zu der das Mausrad hinauszoomt.
 const FULL_TARGET := Vector3(0.0, 0.9, 0.0)
-const FULL_DISTANCE := 4.4
+const FULL_DISTANCE := 6.0
 
 ## Fokuspunkt und Abstand der gewählten Region (werden getweent).
 var focus_target: Vector3 = FULL_TARGET
