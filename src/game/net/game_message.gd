@@ -83,6 +83,7 @@ const OPTIONAL: Dictionary = {
 	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP, "token": Kind.TEXT},
 	WILLKOMMEN: {"karte": Kind.MAP},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
+	BEWEGUNG: {"ort": Kind.MAP},
 	FEHLER:
 	{"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP, "feld": Kind.TEXT},
 }

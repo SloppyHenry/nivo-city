@@ -135,6 +135,9 @@ func capture() -> Dictionary:
 		},
 		"datum": Time.get_datetime_string_from_system(),
 	}
+	var interiors := get_parent().get_node_or_null("InteriorGame") as InteriorGame
+	if interiors != null and not interiors.place.is_empty():
+		data["spieler"]["ort"] = interiors.place.duplicate()
 	data.merge(host.snapshot())
 	return data
 
@@ -200,7 +203,8 @@ func place(s: Dictionary) -> void:
 	var pos := Vector2(float(s["x"]), float(s["z"]))
 	var yaw := float(s["yaw"])
 	# Im Mehrspieler gilt die Stelle des Servers, auch abseits der Straßen.
-	if net == null and _off_street(pos):
+	var inside: Dictionary = s.get("ort", {})
+	if net == null and inside.is_empty() and _off_street(pos):
 		var start := MapGeometry.nearest_street(
 			_build.map, BuildPlayer.start_point(_build.map, pos)
 		)
@@ -210,6 +214,9 @@ func place(s: Dictionary) -> void:
 			yaw = atan2(dir.x, dir.y)
 		show_notice("Gespeicherte Stelle gibt es nicht mehr – Start am Startpunkt")
 	_modes.put(pos, yaw, int(s["modus"]) as PlayerModeSwitch.Mode)
+	var interiors := get_parent().get_node_or_null("InteriorGame") as InteriorGame
+	if interiors != null and not inside.is_empty():
+		interiors.enter_saved(inside)
 
 
 func _off_street(pos: Vector2) -> bool:

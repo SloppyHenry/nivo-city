@@ -134,6 +134,11 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 	lift_arrived.emit(site, target)
 
 
+## Etage [floor_index] von [site] laden und zeigen (gespeicherter Ort).
+func request_floor(site: int, floor_index: int) -> void:
+	_want(site, floor_index, false)
+
+
 ## Ziel-Etage der laufenden Fahrt, sonst -1.
 func ride_target() -> int:
 	return int(_ride.get("ziel", -1))

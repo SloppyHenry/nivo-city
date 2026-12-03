@@ -273,6 +273,7 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	if not player.has_position:
 		player.budget = minf(player.budget, MovementRules.SLACK)
 	player.move_to(pos, float(msg["yaw"]), mode, _time)
+	player.place = ServerPlace.of(msg.get("ort"))
 	dirty = true
 	return []
 

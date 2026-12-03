@@ -17,6 +17,8 @@ const PANEL_KEYS := "Pfeile/WASD: wählen · Eingabe/Klick: fahren · F/Esc: zur
 const PANEL_PAD := "Steuerkreuz: wählen · A: fahren · B/X: zurück"
 
 var streamer := InteriorStreamer.new()
+## Mitspieler-Anzeige: bekommt drinnen die Etagenhöhe.
+var others: RemotePlayers = null
 ## Ort der Figur, wie zuletzt gemeldet.
 var place: Dictionary = {}
 var _modes: PlayerModeSwitch = null
@@ -26,6 +28,8 @@ var _buildings: Node = null
 var _next_scan := 0
 var _hint := Label.new()
 var _panel: InteriorLiftPanel = null
+## Gespeicherter Ort, dessen Etage noch lädt: {site, stock}; Figur wartet.
+var _pending: Dictionary = {}
 
 
 ## [scene]: Scene3D der Welt; [buildings]: die Stadt; [hud]: für den Hinweis.
@@ -100,14 +104,37 @@ func _physics_process(_delta: float) -> void:
 	if _avatar == null:
 		_set_place({})
 		return
+	if not _pending.is_empty():
+		_settle_pending()
 	var fwd := Vector3(sin(_avatar.yaw), 0.0, cos(_avatar.yaw))
 	streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
 	var at := _where(_avatar.position)
+	if others != null:
+		others.ground_y = _avatar.position.y if at.x >= 0 else 0.0
 	_hint.visible = _panel != null or (at.x >= 0 and _lift_of(at.x) >= 0)
 	if at.x < 0:
 		_set_place({})
 	else:
 		_set_place({"gebaeude": _ids[at.x], "stock": streamer.room_of(at.x).current_floor})
+
+
+## Stellt die Figur an einen gespeicherten Ort (nach [method PlayerModeSwitch.put]).
+func enter_saved(p: Dictionary) -> void:
+	scan_city()
+	var site := _ids.find(str(p.get("gebaeude", "")))
+	if site < 0:
+		return
+	_pending = {"site": site, "stock": int(p.get("stock", 0))}
+	streamer.request_floor(site, _pending["stock"])
+
+
+## Liegt die gespeicherte Etage bereit, steht die Figur auf ihrem Boden.
+func _settle_pending() -> void:
+	var room := streamer.room_of(int(_pending["site"]))
+	if room == null or room.current_floor != int(_pending["stock"]) or _avatar == null:
+		return
+	_avatar.position.y = room.to_global(Vector3(0, room.floor_y(room.current_floor), 0)).y
+	_pending = {}
 
 
 func _attach(avatar: AvatarController) -> void:
@@ -120,6 +147,8 @@ func _attach(avatar: AvatarController) -> void:
 
 ## Für [AvatarController.blocker]: drinnen und an der Tür gilt die Etagen-Kollision.
 func _block(from: Vector3, to: Vector3) -> Variant:
+	if not _pending.is_empty():
+		return from
 	if _near_room(to) < 0 and _near_room(from) < 0:
 		return null
 	if streamer.is_riding() or _panel != null:

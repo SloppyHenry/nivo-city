@@ -8,6 +8,9 @@ const DELAY := 0.15
 ## So viele Profile werden höchstens behalten (die Runde fasst weniger Spieler).
 const MAX_PROFILES := 64
 
+## Bodenhöhe der Figuren zu Fuß: drinnen die eigene Etage (Mitspieler gibt es
+## nur am selben Ort), gesetzt vom [InteriorGame].
+var ground_y := 0.0
 var _figures: Dictionary[String, RemotePlayer] = {}
 ## Profil je ID, auch bevor die Figur zu sehen ist.
 var _profiles: Dictionary[String, Dictionary] = {}
@@ -85,7 +88,7 @@ func _process(delta: float) -> void:
 	var time := _now() - DELAY
 	var road := _road()
 	for figure_node: RemotePlayer in _figures.values():
-		figure_node.advance(time, delta, road)
+		figure_node.advance(time, delta, road, ground_y)
 
 
 ## Die Fahrbahn der Stadt neben diesem Node; null ohne Stadt (alles flach).
