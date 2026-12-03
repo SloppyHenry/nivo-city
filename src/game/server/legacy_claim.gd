@@ -8,7 +8,7 @@ extends RefCounted
 ## Der alte Spieler zum Nick; null, wenn es keinen gibt.
 static func old_record(players: Dictionary, nick: String) -> PlayerRecord:
 	var id := PlayerName.id_of(nick)
-	if id.begins_with(AccountStore.PREFIX):
+	if AccountStore.is_account_id(id):
 		return null
 	return players.get(id)
 

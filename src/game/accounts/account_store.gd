@@ -7,6 +7,8 @@ const VERSION := 1
 const MAX_BYTES := 32 * 1024 * 1024
 const PREFIX := "konto_"
 const MAX_SESSIONS := 10
+## Konto-IDs aus dem Verwaltungsdienst (G1e) bzw. später vom Koordinator: UUID.
+const UUID_PATTERN := "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
 ## Dateipfad; "" = nur im Speicher (Tests).
 var path: String = ""
@@ -139,3 +141,11 @@ static func _is_account(a: Variant) -> bool:
 		and (a as Dictionary).get("email") is String
 		and PasswordHash.is_entry((a as Dictionary).get("passwort"))
 	)
+
+
+## true für Konto-IDs (G1d `konto_…` oder UUID), false für alte Namens-IDs.
+static func is_account_id(id: String) -> bool:
+	if id.begins_with(PREFIX):
+		return true
+	var re := RegEx.create_from_string(UUID_PATTERN)
+	return re.search(id) != null
