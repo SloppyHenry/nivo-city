@@ -8,7 +8,7 @@ const PLAN := "res://resources/city/street_plan.json"
 ## Seed für den Asphalt-Sprenkel.
 const SEED := 4242
 
-## Plan-Datei; Stadt 2 (Kronhöhe) nutzt `res://data/kronhoehe/street_plan.json`.
+## Plan-Datei; Stadt 2 (Kronhöhe) nutzt `res://resources/karten/kronhoehe/street_plan.json`.
 @export var plan_path: String = PLAN
 
 ## Nach [method build]: Name der Fläche -> Dreieckzahl.

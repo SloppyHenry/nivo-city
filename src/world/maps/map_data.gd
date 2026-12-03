@@ -1,6 +1,6 @@
 class_name MapData
 extends RefCounted
-## Karte im Kartenformat v1 (`docs/KARTENFORMAT.md`): reine Daten, kein Code.
+## Karte im Kartenformat v1 (`docs/technik/KARTENFORMAT.md`): reine Daten, kein Code.
 ## Inhalt ist JSON-tauglich (Zahlen, Texte, Listen); [MapCodec] wandelt von/nach
 ## `karte.json`, [MapValidator] prüft fremde Dateien, [MapStore] liest/schreibt.
 

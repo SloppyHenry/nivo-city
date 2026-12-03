@@ -2,7 +2,7 @@ class_name StreetGraph
 extends RefCounted
 ## Planarer Straßengraph (S1.3): Knoten = Kreuzungen und Enden, Kanten =
 ## Polylinien mit Klasse. Reine Daten, keine Nodes. Klassen-Enum und Tabellen
-## (Breiten, Steigungslimits) aus `docs/STRASSENNETZ_VORLAGE.md`.
+## (Breiten, Steigungslimits) aus `docs/technik/STRASSENNETZ_VORLAGE.md`.
 
 ## Straßenklassen, Index = Enum-Wert.
 enum Class {

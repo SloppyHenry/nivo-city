@@ -2,7 +2,7 @@ class_name TerrainHeight
 extends GroundHeight
 ## Berechnetes Berggelände der Kronhöhe (Stadt 2), Modell `kronhoehe_v2`.
 ##
-## Gleiche Formel wie `tools/dev/kronhoehe_terrain.py`, Werte aus `meta.terrain`
+## Gleiche Formel wie `tools/dev/karten/kronhoehe_terrain.py`, Werte aus `meta.terrain`
 ## des Plans: Profil über dem effektiven Radius (Plateau, Kanten, Stufen, Fuß;
 ## monotone kubische Hermite-Kurve), Grate, je Kante eigenes Rauschen über den
 ## Winkel, Wertrauschen in Oktaven und das Flusstal der Vela.

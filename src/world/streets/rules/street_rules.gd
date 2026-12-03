@@ -3,7 +3,7 @@ extends RefCounted
 ## Zentrales Regelwerk des Straßennetzes (Vorbild Cities: Skylines). Alle
 ## Parameter stehen hier; Normalisierung ([StreetNormalizer]), Kreuzungsmodell
 ## ([StreetNodeShape]) und Prüfung ([StreetChecker]) lesen nur diese Datei.
-## Begründung und Änderungsanleitung: `docs/STRASSENREGELN.md`.
+## Begründung und Änderungsanleitung: `docs/technik/STRASSENREGELN.md`.
 
 ## Knotentypen (Ergebnis von [method node_type]).
 enum NodeType { END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI }

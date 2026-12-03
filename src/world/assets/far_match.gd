@@ -3,7 +3,7 @@ extends RefCounted
 ## Gleicht die Fern-Stufe eines Gebäudes an die Nah-Stufe an: Modelle, deren Fern-Mesh den
 ## Umriss nicht trifft und deren Nah-Mesh klein ist, zeigen fern das Nah-Mesh; die übrigen
 ## bekommen Helligkeitsfaktoren je Modell aus [constant TABLE]
-## (erzeugt von `tools/dev/lod_vergleich.gd -- schreib`).
+## (erzeugt von `tools/dev/messung/lod_vergleich.gd -- schreib`).
 
 const TABLE := "res://assets/models/fern_abgleich.json"
 ## Neu aus den Nahmodellen erzeugte Fern-Stufen (`tools/fern/fern_bauen.gd`).

@@ -3,7 +3,7 @@ extends RefCounted
 ## Prüft das Straßennetz ([StreetRules]): für den Editor schlank
 ## ([method check_built], [StreetNetCheck]); die technische Feinprüfung
 ## (Winkel, Kurven, Mesh-Regeln in [StreetMeshCheck]) nur für Entwickler.
-## Ergebnis: [StreetReport]. Das Tool `tools/dev/street_rules_check.gd` und der
+## Ergebnis: [StreetReport]. Das Tool `tools/dev/karten/street_rules_check.gd` und der
 ## Test `test_street_rules.gd` benutzen diese Klasse.
 
 
@@ -33,7 +33,7 @@ static func check_built(
 
 
 ## Technische Feinprüfung der Meshes (Entwickler-Werkzeug
-## `tools/dev/street_rules_check.gd`): Winkel, Kurven, Überlappungen, Scherben.
+## `tools/dev/karten/street_rules_check.gd`): Winkel, Kurven, Überlappungen, Scherben.
 static func check_technical(
 	graph: StreetGraph,
 	meshes: StreetMesher.MeshSet,

@@ -2,7 +2,7 @@
  "meta": {
   "half_extent": 452,
   "unit": "m",
-  "source": "tools/dev/strassennetz_vorlage.py"
+  "source": "tools/dev/karten/strassennetz_vorlage.py"
  },
  "roads": [
   {

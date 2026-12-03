@@ -1,11 +1,11 @@
 # Straßeneditor (Phase 1: Grundgerüst)
 
-> **Archiviert (B8, 2026-11-26).** Gebaut wird im Bau-Modus im Spiel (`docs/WELTEDITOR_KONZEPT.md`,
+> **Archiviert (B8, 2026-11-26).** Gebaut wird im Bau-Modus im Spiel (`docs/konzepte/WELTEDITOR_KONZEPT.md`,
 > Zuordnung aller Funktionen in `docs/B8_INVENTUR.md`). Pfade unten sind der alte Stand. Das
 > Override-Format gilt noch für den alten Ladepfad (`StreetOverrides`, `MapSource.enabled = false`).
 
 Ziel: Straßen von Hand einzeichnen, löschen und verschieben, ohne die Plan-Vorlage
-(`tools/dev/strassennetz_vorlage.py`) anzufassen. Der Generator bleibt Quelle des Netzes;
+(`tools/dev/karten/strassennetz_vorlage.py`) anzufassen. Der Generator bleibt Quelle des Netzes;
 die Handarbeit liegt als **Override-Liste** daneben und hat Vorrang.
 
 ## Ablauf
@@ -90,7 +90,7 @@ Klasse wählen. Noch nicht geprüfte Operationen erscheinen als Vorschau. Verst�
 aus der letzten Prüfung als Ringe und in der Liste. Beim Zeichnen warnt der Editor nur, wenn
 eine Kette nirgends am Netz hängt (Kurven zeigen ihren Radius). Godot meldet nach „Prüfen“ nur noch:
 nicht angebunden, Ende knapp daneben, zu wenig Platz für Häuser, Kreuzungsfläche nicht baubar
-(`StreetNetCheck`, Tabelle in `docs/STRASSENREGELN.md`). Zwei Straßen als L werden ein Eckknoten
+(`StreetNetCheck`, Tabelle in `docs/technik/STRASSENREGELN.md`). Zwei Straßen als L werden ein Eckknoten
 (Knick), gezeichnete Kurven bleiben rund, Löschen hinterlässt keine automatisch erzeugten Verbindungsstücke.
 Eine Kurve, die tangential an einer Straße beginnt, bleibt eine Kante (Berührungen bis 12 m um den
 Anschlusspunkt zählen nicht als Kreuzung, `GraphGeometry.ANCHOR_ZONE`); ihr gerader Zulauf an der

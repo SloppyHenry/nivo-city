@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Tests für die Städte im Gebäude-Katalog (CityCatalog, assets/staedte/*.json).
+## Tests für die Städte im Gebäude-Katalog (CityCatalog, resources/staedte/*.json).
 
 
 func test_cities_home_first_then_bonn() -> void:

@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
-## Tests für die Routen des Hitch-Treibers (T0.2, tools/dev/hitch_routes.gd):
+## Tests für die Routen des Hitch-Treibers (T0.2, tools/dev/messung/hitch_routes.gd):
 ## jede Route hat eine Dauer und bleibt mit ihrer Pose in den Kamera-Grenzen.
 
-const Routes := preload("res://tools/dev/hitch_routes.gd")
+const Routes := preload("res://tools/dev/messung/hitch_routes.gd")
 
 
 func test_all_five_routes_have_positive_seconds() -> void:

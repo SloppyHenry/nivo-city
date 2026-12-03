@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
 ## Tests für TerrainHeight (Kronhöhe-Gelände): gleiche Werte wie
-## `tools/dev/kronhoehe_plan.py`, Plan ohne Gelände bleibt flach.
+## `tools/dev/karten/kronhoehe_plan.py`, Plan ohne Gelände bleibt flach.
 
-const KRON := "res://data/kronhoehe/street_plan.json"
+const KRON := "res://resources/karten/kronhoehe/street_plan.json"
 const CITY1 := "res://resources/city/street_plan.json"
 
 

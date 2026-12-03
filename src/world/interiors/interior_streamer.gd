@@ -1,6 +1,6 @@
 class_name InteriorStreamer
 extends Node3D
-## Mischform der Innenräume (GI.7, `docs/INNENRAEUME_KONZEPT.md` Abschnitt 2):
+## Mischform der Innenräume (GI.7, `docs/konzepte/INNENRAEUME_KONZEPT.md` Abschnitt 2):
 ## Erdgeschosse nahtlos (Vorladen beim Annähern, Anzeige sobald fertig,
 ## Freigabe nach dem Weggehen), obere Etagen über [method ride], Sonderorte
 ## über [method open_instance]. Die Außenhüllen stehen in der Stadt; der

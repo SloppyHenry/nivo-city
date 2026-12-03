@@ -1,5 +1,5 @@
 {
-	"_hinweis": "Betretbare Gebäude (GI). Schlüssel = gruppe/modell. Türen: Godot lokal, Mitte der Öffnung am Boden, richtung nach außen (xz). instanz: Sonderort mit Blende statt nahtlos (Gefängnis, Gericht, Wohnung). Vorschläge: tools/dev/innenraum_tueren.gd. Konzept: docs/INNENRAEUME_KONZEPT.md",
+	"_hinweis": "Betretbare Gebäude (GI). Schlüssel = gruppe/modell. Türen: Godot lokal, Mitte der Öffnung am Boden, richtung nach außen (xz). instanz: Sonderort mit Blende statt nahtlos (Gefängnis, Gericht, Wohnung). Vorschläge: tools/dev/innenraum/innenraum_tueren.gd. Konzept: docs/konzepte/INNENRAEUME_KONZEPT.md",
 	"innen/gastro/pommesbude": {
 		"art": "laden",
 		"ganz": true,

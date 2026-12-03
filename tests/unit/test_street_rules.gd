@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Tests für das Straßenregelwerk (`src/world/streets/rules/`,
-## `docs/STRASSENREGELN.md`): der echte Plan hat 0 Verstöße, Regelfunktionen
+## `docs/technik/STRASSENREGELN.md`): der echte Plan hat 0 Verstöße, Regelfunktionen
 ## und Knotentypen verhalten sich wie dokumentiert.
 
 const PLAN := "res://resources/city/street_plan.json"

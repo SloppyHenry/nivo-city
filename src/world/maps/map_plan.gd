@@ -2,7 +2,7 @@ class_name MapPlan
 extends RefCounted
 ## Brücke zwischen Karte und Straßenplan: [method to_plan] macht aus einer
 ## [MapData] den [StreetPlanData], den der Stadtbau schon kennt; [method from_plan]
-## ist der Rückweg für den Umwandler (`tools/dev/map_convert_neontal.gd`).
+## ist der Rückweg für den Umwandler (`tools/dev/karten/map_convert_neontal.gd`).
 
 const ROUND := 0.0001
 const PARK_CLASSES: Array[String] = ["FOOTPATH", "GRAVEL", "FOREST"]

@@ -1,5 +1,5 @@
 // Weltkarte: Daten und Höhenmodell (rein, ohne DOM).
-// Wird von mockup/weltkarte.html geladen und von tools/dev/export_world.js nach
+// Wird von mockup/weltkarte.html geladen und von tools/dev/karten/export_world.js nach
 // resources/world/ exportiert. Koordinaten in Metern: x = Osten, z = Süden.
 'use strict';
 

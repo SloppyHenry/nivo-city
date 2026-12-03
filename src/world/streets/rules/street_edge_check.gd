@@ -1,6 +1,6 @@
 class_name StreetEdgeCheck
 extends RefCounted
-## Rand-Regeln (siehe `docs/STRASSENREGELN.md`):
+## Rand-Regeln (siehe `docs/technik/STRASSENREGELN.md`):
 ##   edge_step: Fahrbahn-/Gehweg-Rand springt am Übergang Kreuzungsfläche ->
 ##              Ribbon um mehr als [constant StreetRules.MAX_EDGE_STEP],
 ##   shard:     schmale Flächenreste: Gehweg der Verbünde (MIN_SHARD_WIDTH/

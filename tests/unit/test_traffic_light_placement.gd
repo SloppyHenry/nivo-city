@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## Gehwegrand rechts der ankommenden Spur, Ausleger quer über die ankommende
 ## Fahrbahn, Lichter dem Verkehr entgegen (Maße am echten Mesh, [AmpelCheck]).
 
-const Check := preload("res://tests/ampel_check.gd")
+const Check := preload("res://tests/helpers/ampel_check.gd")
 
 
 ## Alle Ampeln, die [fault] haben.

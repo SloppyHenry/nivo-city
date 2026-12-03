@@ -1,11 +1,11 @@
 class_name CityCatalog
 extends RefCounted
 ## Städte des Gebäude-Katalogs. Die Heimatstadt [constant HOME] kommt aus [BuildingCatalog];
-## jede weitere Stadt ist eine Datei `assets/staedte/<stadt>.json`:
+## jede weitere Stadt ist eine Datei `resources/staedte/<stadt>.json`:
 ## `{"name": "Bonn", "tabs": {"Wahrzeichen": ["bonn_wahrzeichen"], …}}` (Tab -> Modell-Gruppen).
 ## Eine neue Stadt braucht nur ihre JSON-Datei und ihre Gruppen unter `assets/models/`.
 
-const DIR := "res://assets/staedte/"
+const DIR := "res://resources/staedte/"
 const HOME := "Neontal"
 
 static var _defs := {}

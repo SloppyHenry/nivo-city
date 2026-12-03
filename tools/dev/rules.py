@@ -2,7 +2,7 @@
 # Farbliterale und Elternpfade. Innere Klassen zählen korrekt.
 import re, pathlib
 
-# Höchst zulässige Werte aus AGENTS.md und docs/CODING_STANDARDS.md.
+# Höchst zulässige Werte aus AGENTS.md und docs/technik/CODING_STANDARDS.md.
 MAX_FILE_LINES = 300
 MAX_FUNC_LINES = 40
 MAX_LINE_CHARS = 110

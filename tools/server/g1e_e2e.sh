@@ -55,7 +55,7 @@ warte_auf "$OUT/dienst.log" "Spielserver verbunden" || sleep 2
 curl -fsS -b "$DOSE" "$API/uebersicht" | grep -q '"verbunden":true'
 pruefe "Dienst sieht den gekoppelten Spielserver" $?
 
-perl -e 'alarm 90; exec @ARGV' "$GODOT" --headless --path . --script tools/dev/g1e_start.gd -- \
+perl -e 'alarm 90; exec @ARGV' "$GODOT" --headless --path . --script tools/dev/abnahme/g1e_start.gd -- \
   --port "$SPIEL" --name Gina >"$OUT/client.log" 2>&1 &
 CLIENT=$!
 if warte_auf "$OUT/client.log" "E2E BEREIT_FUER_RAUSWURF"; then

@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
-## Tests für die reine Frame-Statistik HitchStats (T0.1, tools/dev/hitch_stats.gd).
+## Tests für die reine Frame-Statistik HitchStats (T0.1, tools/dev/messung/hitch_stats.gd).
 
-const Stats := preload("res://tools/dev/hitch_stats.gd")
+const Stats := preload("res://tools/dev/messung/hitch_stats.gd")
 
 
 func test_empty_stats_are_zero() -> void:

@@ -1,6 +1,6 @@
 class_name StreetNormalizer
 extends RefCounted
-## Wendet die Netzregeln auf den Graphen an (siehe `docs/STRASSENREGELN.md`).
+## Wendet die Netzregeln auf den Graphen an (siehe `docs/technik/STRASSENREGELN.md`).
 ## Das Netz wird von Hand gebaut (Straßeneditor): es wird nichts mehr
 ## weit verbunden, verschmolzen oder weggeschnitten, nur Reste aufgeräumt:
 ##   1. Stümpfe (Sackgassen-Kanten < [constant StreetRules.MIN_STUB]) entfallen,

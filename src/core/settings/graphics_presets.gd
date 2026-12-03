@@ -1,6 +1,6 @@
 class_name GraphicsPresets
 extends RefCounted
-## Preset-Tabelle der Grafik-Optionen (Quelle: docs/EINSTELLUNGEN.md).
+## Preset-Tabelle der Grafik-Optionen (Quelle: docs/technik/EINSTELLUNGEN.md).
 ##
 ## Reine Datenklasse: Glow, Nebel, FOV und Scanlines werden nie verändert.
 

@@ -20,5 +20,5 @@ RUN
 chmod +x "$RUNNER"
 export SERVER_CMD="$RUNNER"
 export SAVE="$DATA/godot/app_userdata/Neon Pixel City/server/g1b_e2e/welt.json"
-tools/dev/g1b_e2e.sh
+tools/dev/abnahme/g1b_e2e.sh
 docker image ls "$IMAGE"
