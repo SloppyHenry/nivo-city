@@ -61,9 +61,9 @@ func test_avatar_walks_and_runs() -> void:
 	var lots: Array[Rect2] = []
 	a.setup(lots)
 	a.place(Vector2.ZERO, 0.0)
-	a.step(1.0, 1.0, 0.0, false)
+	a.step(1.0, Vector2(0.0, 1.0), false)
 	assert_almost_eq(a.position.z, AvatarController.WALK_SPEED, 0.001, "gehen")
-	a.step(1.0, 1.0, 0.0, true)
+	a.step(1.0, Vector2(0.0, 1.0), true)
 	assert_almost_eq(
 		a.position.z, AvatarController.WALK_SPEED + AvatarController.RUN_SPEED, 0.001, "rennen"
 	)
@@ -78,10 +78,21 @@ func test_avatar_blocked_by_lot() -> void:
 	a.setup(lots)
 	a.place(Vector2.ZERO, 0.0)
 	for _i: int in 20:
-		a.step(DT, 1.0, 0.0, true)
+		a.step(DT, Vector2(0.0, 1.0), true)
 	assert_true(a.position.z <= 2.0 - AvatarController.RADIUS + 0.001, "vor der Wand")
 	a.place(Vector2(0, 5), 0.0)
 	assert_false(
 		Rect2(-5, 2, 10, 10).has_point(Vector2(a.position.x, a.position.z)), "hinausgeschoben"
 	)
+	a.free()
+
+
+## Die Figur trägt das Profil des Servers und zieht sich beim Wechsel um.
+func test_avatar_shows_profile() -> void:
+	var a := AvatarController.new()
+	var lots: Array[Rect2] = []
+	a.setup(lots, {"seed": 4})
+	assert_eq(a.body.config.to_dict(), AvatarProfile.generate(4).to_dict(), "Start")
+	a.show_profile(AvatarProfile.generate(9).to_dict())
+	assert_eq(a.body.config.to_dict(), AvatarProfile.generate(9).to_dict(), "umgezogen")
 	a.free()

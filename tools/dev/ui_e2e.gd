@@ -5,6 +5,9 @@ extends SceneTree
 ## "neu":   Neue Karte bauen → Karte anlegen → spielen.
 ## Ausgabe "UI E2E ok|FEHLER <Name>", Endzeile "UI E2E ERGEBNIS n/m".
 
+const Masse := preload("res://tools/dev/ui_e2e_masse.gd")
+const Konto := preload("res://tools/dev/e2e_konto.gd")
+
 var _args := OS.get_cmdline_user_args()
 var _ok := 0
 var _total := 0
@@ -14,14 +17,17 @@ var _shots := "shots" in _args
 func _initialize() -> void:
 	SaveGame.root = "user://spielstaende_e2e"
 	MapLibrary.root = "user://karten_e2e"  # nie die echte Kartenbibliothek anfassen
+	AvatarStore.path = "user://avatar_e2e.json"
+	Konto.prepare_local()
 	change_scene_to_file("res://src/ui/main_menu/main_menu.tscn")
 	_run()
 
 
 func _run() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
-	_wipe()
 	await _frames(40)
+	await _sign_in_local()
+	_wipe()
 	if "neu" in _args:
 		await _neu()
 	else:
@@ -29,6 +35,22 @@ func _run() -> void:
 	_wipe()
 	print("UI E2E ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
+
+
+func _sign_in_local() -> void:
+	var mask: Node = current_scene.get_node_or_null("LoginScreen")
+	_check("Anmeldemaske beim Start", mask != null)
+	if mask != null:
+		await _register_in(mask, "Tester", "tester@e2e.test")
+		_check("Anmeldemaske: lokal angemeldet", not LocalAccounts.current.is_empty())
+
+
+## In der Anmeldemaske registrieren und warten, bis sie fertig ist.
+func _register_in(mask: Node, nick: String, email: String) -> void:
+	await _click_node(mask.get("switch_button"))
+	Konto.fill(mask, nick, email)
+	await _click_node(mask.get("submit"))
+	await Konto.until_gone(mask, self)
 
 
 func _wipe() -> void:
@@ -152,7 +174,8 @@ func _menue() -> void:
 	_check("Eintrag Spiel laden", _button("Spiel laden") != null)
 	_check("Eintrag Bauen", _button("Bauen") != null)
 	await _click_node(start)
-	var picker := current_scene.get_node_or_null("MapPicker")
+	await _through_editor()
+	var picker := current_scene.get_node_or_null("NewGameFlow/MapPicker")
 	_check("Kartenauswahl offen", picker != null)
 	await _shot("kartenauswahl")
 	await _key(KEY_ENTER)
@@ -173,7 +196,7 @@ func _menue() -> void:
 	await _key(KEY_ESCAPE)
 	_check("Pause offen", _bm().get("game").call("is_paused"))
 	await _shot("pause")
-	await _key(KEY_DOWN, 2)
+	await _key(KEY_DOWN, 3)
 	await _key(KEY_ENTER)
 	_check("Speichern-Liste", root.find_child("SaveList", true, false) != null)
 	await _key(KEY_DOWN, 2)
@@ -187,7 +210,7 @@ func _menue() -> void:
 		str(data.get("spieler"))
 	)
 	await _key(KEY_ESCAPE)
-	await _key(KEY_DOWN, 4)
+	await _key(KEY_DOWN, 5)
 	await _key(KEY_ENTER)
 	for i: int in 900:
 		await process_frame
@@ -228,10 +251,20 @@ func _saved_seconds(slot: String) -> float:
 	return -1.0 if data.is_empty() else float(data["uhr"]["sekunden"])
 
 
+## Charakter-Editor mit dem Vorschlag bestätigen.
+func _through_editor() -> void:
+	await _frames(10)
+	var editor := current_scene.get_node_or_null("NewGameFlow/AvatarEditor")
+	_check("Charakter-Editor offen", editor != null)
+	if editor != null:
+		await _click_node(editor.get("confirm_button"))
+		await _frames(10)
+
+
 func _neu() -> void:
 	await _click_node(_button("Neues Spiel"))
-	await _frames(10)
-	var picker: Node = current_scene.get_node("MapPicker")
+	await _through_editor()
+	var picker: Node = current_scene.get_node("NewGameFlow/MapPicker")
 	var card: Control = picker.list.get_child(picker.list.get_child_count() - 1)
 	_check("Karte-bauen-Eintrag", card != null)
 	picker.scroll_to(card)
@@ -249,7 +282,7 @@ func _neu() -> void:
 	ok = await _wait_world(false)
 	_check("neue Karte geladen", ok and _bm().get("map").get("map_name") == "E2E Karte")
 	await _shot("bau_modus")
-	await _measure_ui()
+	await Masse.run(self)
 	await _key(KEY_B)
 	await _frames(60)
 	var panel: Control = root.find_child("ReadyPanel", true, false)
@@ -263,38 +296,3 @@ func _neu() -> void:
 	)
 	var id: String = _bm().get("maps").get("session").get("map_id")
 	MapLibrary.delete_map(id)
-
-
-## Höhe der Bau-Oberfläche je Werkzeug (unten: Leiste plus Unterwerkzeug-Zeile; Ecke oben).
-func _measure_ui() -> void:
-	var dock: Node = _bm().get("dock")
-	var limit := 0.12 * 360.0
-	for id: StringName in [
-		&"select", &"start", &"street", &"district", &"house", &"green", &"terrain"
-	]:
-		dock.emit_signal("tool_selected", id)
-		dock.call("set_tool", id)
-		await _frames(20)
-		var bar: Control = dock.find_child("Leiste", true, false)
-		var sub: Control = dock.find_child("Unterwerkzeuge", true, false)
-		var corner: Control = dock.find_child("Ecke", true, false)
-		var rect: Rect2 = bar.get_global_rect()
-		if sub.visible:
-			rect = rect.merge(sub.get_global_rect())
-		var h := rect.size.y + 3.0
-		print(
-			"UI HÖHE ",
-			id,
-			" unten ",
-			snappedf(h, 0.1),
-			" px = ",
-			snappedf(h / 3.6, 0.1),
-			" %  Ecke ",
-			snappedf(corner.size.y / 3.6, 0.1),
-			" %"
-		)
-		_check("Höhe %s ≤ 12 %%" % id, h <= limit and corner.size.y <= limit, str(h))
-		if id in [&"street", &"house", &"terrain"]:
-			await _shot("bau_" + str(id))
-	dock.call("set_tool", &"select")
-	dock.emit_signal("tool_selected", &"select")

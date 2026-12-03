@@ -7,6 +7,7 @@ extends Node
 
 ## Länge des Messfensters in s.
 const WINDOW := 10.0
+const Konto := preload("res://tools/dev/e2e_konto_netz.gd")
 
 var _args: Dictionary = {}
 ## Karte, mit der der Client beitritt.
@@ -16,6 +17,8 @@ var _link: NetLink
 ## Zuletzt gemeldete Mitspieler je ID.
 var _others: Dictionary = {}
 var _lists := 0
+## Empfangene Figuren je ID, in der Reihenfolge des Eintreffens.
+var _figures: Dictionary = {}
 var _latencies: Array[float] = []
 var _pings: Array[float] = []
 var _rejected: Array[String] = []
@@ -34,9 +37,9 @@ func _ready() -> void:
 			_args[raw[i].substr(2)] = raw[i + 1] if i + 1 < raw.size() else ""
 	_origin = Vector2(float(_args.get("x", "0")), float(_args.get("z", "0")))
 	# Je Name eine eigene Datei: Die Clients laufen gleichzeitig.
-	TokenStore.path = "user://e2e_tokens_%s.json" % str(_args.get("name", "Anna")).to_lower()
+	SessionStore.path = "user://e2e_sitzungen_%s.json" % str(_args.get("name", "Anna")).to_lower()
 	if str(_args.get("role", "a")) != "pruefe":
-		DirAccess.remove_absolute(TokenStore.path)
+		DirAccess.remove_absolute(SessionStore.path)
 	get_tree().process_frame.connect(_walk)
 	_run()
 
@@ -57,6 +60,7 @@ func _run() -> void:
 			"pruefe":
 				_check("Neustart: Geld behalten", _client.state.cash == int(_args["geld"]))
 				_check("Neustart: Lage behalten", not _client.state.spot.is_empty())
+				_check("Neustart: Figur behalten", _wears(name))
 			_:
 				_walking = true
 				await _wait(float(_args.get("dauer", "60")), func() -> bool: return _gone != "")
@@ -69,18 +73,21 @@ func _run() -> void:
 
 func _join(name: String) -> bool:
 	_gone = ""
+	var account: Dictionary = await _account(name)
+	if account.is_empty():
+		return false
 	_link = _dial()
 	_client = GameClient.new()
-	_client.setup(_link, PlayerName.id_of(name), name)
-	var server := TokenStore.server_key("e2e", int(_args["port"]))
-	var id := PlayerName.id_of(name)
-	_client.token = TokenStore.read(server, id)
-	_client.token_issued.connect(func(t: String) -> void: TokenStore.store(server, id, t))
+	_client.setup(_link, str(account["konto"]), str(account["nick"]))
+	_client.token = str(account["sitzung"])
 	_client.map_checksum = SaveGame.map_checksum(_map_dir)
 	_client.players_changed.connect(_on_players)
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
 	_client.rejected.connect(func(code: String, _t: String) -> void: _rejected.append(code))
 	_client.disconnected.connect(func(reason: String) -> void: _gone = reason)
+	_client.profile_received.connect(_on_profile)
+	if str(_args.get("role", "a")) != "pruefe":
+		_client.avatar_wish = _look(name)
 	var started := Time.get_ticks_msec()
 	get_tree().root.add_child(_client)
 	var ok := await _wait(20.0, func() -> bool: return _client.state.welcomed or _gone != "")
@@ -93,6 +100,36 @@ func _join(name: String) -> bool:
 			var spot := _client.state.spot
 			_base = Vector2(float(spot.get("x", 0.0)), float(spot.get("z", 0.0)))
 	return ok
+
+
+## Die Figur, die der Client zu [param key] wählt (für alle nachrechenbar).
+static func _look(key: String) -> Dictionary:
+	return AvatarProfile.generate(key.hash()).to_dict()
+
+
+## Konto holen: gemerkte Sitzung, sonst registrieren bzw. (Name vergeben) anmelden.
+func _account(name: String) -> Dictionary:
+	var server := "e2e:%d" % int(_args["port"])
+	var result: Dictionary = await Konto.session(self, _url(), name, server)
+	var label := "gemerkte Sitzung" if result.has("gemerkt") else "Konto"
+	_check("%s: %s" % [name, label], result.has("konto"), str(result))
+	return result if result.has("konto") else {}
+
+
+func _url() -> String:
+	return "%s://127.0.0.1:%d" % ["wss" if _args.has("tls") else "ws", int(_args["port"])]
+
+
+func _on_profile(_id: String, name: String, avatar: Dictionary) -> void:
+	var key := PlayerName.id_of(name)
+	if not _figures.has(key):
+		_figures[key] = []
+	_figures[key].append(AvatarCheck.clean(avatar))
+
+
+## Hat [param player_id] laut Server (auch) die Figur zu [param key] gezeigt?
+func _got(player_id: String, key: String) -> bool:
+	return _figures.get(player_id, []).has(AvatarCheck.clean(_look(key)))
 
 
 ## Gast ohne die Karte des Servers: eigene leere Bibliothek, fragen, laden, prüfen.
@@ -120,8 +157,7 @@ func _fetch_map(name: String) -> void:
 
 
 func _dial() -> NetLink:
-	var scheme := "wss" if _args.has("tls") else "ws"
-	return NetLink.dial("%s://127.0.0.1" % scheme + ":%d" % int(_args["port"]), 0)
+	return NetLink.dial(_url(), 0)
 
 
 ## Zu Fuß 1 m/s hin und her; die Blickrichtung trägt die Sendezeit für die Latenzmessung.
@@ -144,22 +180,27 @@ func _on_players(list: Array) -> void:
 		var entry := RemotePlayers.clean(raw)
 		if entry.is_empty():
 			continue
-		var before: Dictionary = _others.get(entry["id"], {})
+		var key := PlayerName.id_of(str(entry["name"]))
+		var before: Dictionary = _others.get(key, {})
 		if not before.is_empty() and before["yaw"] != entry["yaw"]:
 			_latencies.append(fposmod(now - float(entry["yaw"]), 1000.0) * 1000.0)
-		seen[entry["id"]] = entry
+		seen[key] = entry
 	_others = seen
 
 
 func _role_a(name: String) -> void:
 	_walking = true
 	_check("sieht Ben", await _wait(30.0, func() -> bool: return _others.has("ben")))
+	_check("Annas Figur beim Server", _wears(name))
+	_check("Bens Figur erhalten", await _wait(10.0, func() -> bool: return _got("ben", "Ben")))
 	await _measure(name)
 	_client.request_test_booking()
 	var refused := await _wait(5.0, func() -> bool: return _rejected.has("verboten"))
 	_check("Testbuchung als Gast abgelehnt", refused and _client.state.cash == 200)
 	_rejected.erase("verboten")
 	await _second_login(name)
+	var changed := func() -> bool: return _got("ben", "Ben neu")
+	_check("Bens neue Figur erhalten", await _wait(15.0, changed))
 	_check("Ben ist weg", await _wait(30.0, func() -> bool: return not _others.has("ben")))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
 	_walking = false
@@ -179,23 +220,33 @@ func _role_b() -> void:
 		5.0, func() -> bool: return _others.get("anna", {}).get("pos", from).distance_to(from) > 1.0
 	)
 	_check("sieht Anna gehen", moved)
+	_check("Annas Figur erhalten", await _wait(10.0, func() -> bool: return _got("anna", "Anna")))
 	await _measure("Ben")
+	_client.request_avatar(_look("Ben neu"))
+	var dressed := await _wait(5.0, func() -> bool: return _wears("Ben neu"))
+	_check("Aussehen geändert", dressed)
 	await _wait(4.0, func() -> bool: return false)
 	_check("fremde Buchung ändert nichts", _client.state.cash == 200, str(_client.state.cash))
 	_check("keine abgelehnte Anfrage", _rejected.is_empty(), str(_rejected.slice(0, 5)))
 
 
-## Derselbe Name ein zweites Mal wird abgewiesen.
+func _wears(key: String) -> bool:
+	return AvatarCheck.clean(_client.state.avatar) == AvatarCheck.clean(_look(key))
+
+
+## Falsches Passwort und fremde Sitzung werden abgewiesen.
 func _second_login(name: String) -> void:
-	var link := _dial()
+	var wrong: Dictionary = await Konto.wrong_password(self, _url(), name)
+	_check("falsches Passwort abgelehnt", str(wrong.get("feld", "")) == "passwort", str(wrong))
 	var other := GameClient.new()
-	other.setup(link, PlayerName.id_of(name), name)
+	other.setup(_dial(), _client.state.player_id, name)
+	other.token = "erfunden"
 	var reason: Array[String] = []
 	other.disconnected.connect(func(text: String) -> void: reason.append(text))
 	get_tree().root.add_child(other)
 	await _wait(5.0, func() -> bool: return not reason.is_empty())
-	var ok := not reason.is_empty() and reason[0].contains("Token")
-	_check("fremder Rechner ohne Token abgewiesen", ok, str(reason))
+	var ok := not reason.is_empty() and reason[0].contains("anmelden")
+	_check("fremder Rechner ohne Sitzung abgewiesen", ok, str(reason))
 	other.queue_free()
 
 

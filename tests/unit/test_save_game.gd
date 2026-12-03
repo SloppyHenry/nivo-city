@@ -33,7 +33,7 @@ func _sample() -> Dictionary:
 	return {
 		"karte": SaveGame.map_ref("", "Neontal"),
 		"spieler": {"modus": 2, "x": 12.5, "z": -40.25, "yaw": 1.5},
-		"profil": {"name": "Ada Neu", "avatar": {"seed": 7, "teile": ["a", "b"]}},
+		"profil": {"name": "Ada Neu", "avatar": AvatarProfile.generate(7).to_dict()},
 		"geld": {"bar": 340, "konto": 25},
 		"uhr": {"sekunden": 90.0},
 		"datum": "2026-11-25T10:00:00",
@@ -51,7 +51,7 @@ func test_roundtrip() -> void:
 	assert_eq(int(back["version"]), 2)
 	assert_eq(str(back["profil"]["name"]), "Ada Neu")
 	assert_eq(int(back["profil"]["avatar"]["seed"]), 7)
-	assert_eq(back["profil"]["avatar"]["teile"], ["a", "b"])
+	assert_eq(back["profil"]["avatar"], AvatarProfile.generate(7).to_dict())
 	assert_eq(int(back["geld"]["bar"]), 340)
 	assert_eq(int(back["geld"]["konto"]), 25)
 	assert_almost_eq(float(back["uhr"]["sekunden"]), 90.0)

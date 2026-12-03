@@ -9,6 +9,7 @@ var _booked_at := -1
 
 func _menue() -> void:
 	await _click_node(_button("Neues Spiel"))
+	await _through_editor()
 	await _key(KEY_ENTER)
 	var ok := await _wait_world(true)
 	_check("Welt im Spielmodus", ok)
@@ -77,12 +78,12 @@ func _walk_a_bit() -> void:
 	await _key(KEY_E)
 	await _frames(30)
 	_check("zu Fuß", str(current_scene.get_node("PlayerModeSwitch").get("mode")) == "1")
-	Input.action_press(&"car_forward")
+	Input.action_press(&"move_forward")
 	await _frames(90)
 	Input.action_press(&"avatar_run")
 	await _frames(90)
 	await _shot_always("hud_zu_fuss")
-	Input.action_release(&"car_forward")
+	Input.action_release(&"move_forward")
 	Input.action_release(&"avatar_run")
 	await _frames(10)
 	_check("keine abgelehnte Bewegung", _rejected.is_empty(), str(_rejected.slice(0, 5)))

@@ -8,6 +8,7 @@ const HOST_PORT := 24597
 const SERVER_PORT := 24596
 const WORLD := "g1b_fenster"
 const SETTINGS := "user://settings.cfg"
+const ACCOUNTS := "g1b_fenster_konten"
 
 var _processes: Array[int] = []
 
@@ -16,14 +17,16 @@ func _menue() -> void:
 	var before := FileAccess.get_file_as_bytes(SETTINGS)
 	var store: GDScript = load("res://src/game/server/world_store.gd")
 	store.set("root", "user://server_e2e")
-	var tokens: GDScript = load("res://src/game/client/token_store.gd")
-	tokens.set("path", "user://e2e_tokens_fenster.json")
+	DirAccess.remove_absolute(AvatarStore.path)
+	DirAccess.remove_absolute("user://server/%s.json" % ACCOUNTS)
 	await _hosting()
 	await _joining()
 	for pid: int in _processes:
 		OS.kill(pid)
 	_remove("user://server_e2e/neontal")
 	_remove("user://server/" + WORLD)
+	DirAccess.remove_absolute("user://server/%s.json" % ACCOUNTS)
+	DirAccess.remove_absolute(AvatarStore.path)
 	if not before.is_empty():
 		FileAccess.open(SETTINGS, FileAccess.WRITE).store_buffer(before)
 
@@ -32,6 +35,7 @@ func _hosting() -> void:
 	await _open_screen("Wirtin", HOST_PORT)
 	await _shot_always("menue")
 	await _arrow_keys()
+	await _look_choice()
 	await _click_node(_button("Hosten …"))
 	await _frames(10)
 	await _key(KEY_ENTER)
@@ -44,6 +48,7 @@ func _hosting() -> void:
 	var others := _others()
 	_check("Host: Gast sichtbar", await _until(func() -> bool: return others.call("count") == 1))
 	await _frames(120)
+	_check_figure(others, "Besucher")
 	await _shot_always("host_mit_gast")
 	await _key(KEY_ESCAPE)
 	await _key(KEY_ESCAPE)
@@ -54,10 +59,35 @@ func _hosting() -> void:
 	await _main_menu()
 
 
+## „Aussehen …“ im Menü: Zufall, übernehmen, gespeichert.
+func _look_choice() -> void:
+	await _click_node(_button("Aussehen …"))
+	await _frames(30)
+	await _click_node(_button("ZUFALL"))
+	await _frames(30)
+	await _click_node(_button("ÜBERNEHMEN"))
+	await _frames(10)
+	_check("Menü: Figur gespeichert", not AvatarStore.avatar().is_empty())
+
+
+## Die Figur des Mitspielers ist die, die er selbst gewählt hat (aus dem Namen).
+func _check_figure(others: Node, player: String) -> void:
+	# IDs sind Konto-IDs (G1d); in der Runde ist genau ein anderer.
+	var figures: Dictionary = others.get("_figures")
+	var figure: Node = figures.values()[0] if figures.size() == 1 else null
+	var wanted := AvatarProfile.generate(player.hash()).to_dict()
+	var worn: Dictionary = {}
+	if figure != null:
+		worn = figure.get("body").get("config").call("to_dict")
+	_check("Figur von %s" % player, JSON.stringify(worn) == JSON.stringify(wanted))
+	var own: Node = current_scene.get_node("PlayerModeSwitch").get("avatar").get("body")
+	_check("zwei verschiedene Figuren", own.get("config").call("to_dict") != worn)
+
+
 ## Mit ↓ erreicht man jedes Feld bis „Beitreten“.
 func _arrow_keys() -> void:
 	var seen: Array[String] = []
-	for i: int in 12:
+	for i: int in 14:
 		var focus := root.gui_get_focus_owner()
 		if focus != null:
 			seen.append(str(focus.get("text")))
@@ -70,11 +100,17 @@ func _arrow_keys() -> void:
 
 func _joining() -> void:
 	var server := _spawn(
-		["--", "--server", "--port", str(SERVER_PORT), "--karte", "neontal", "--welt", WORLD]
+		["--", "--server", "--port", str(SERVER_PORT), "--welt", WORLD, "--konten", ACCOUNTS]
 	)
 	await _frames(200)
 	await _open_screen("Fensterkind", SERVER_PORT)
 	await _click_node(_button("Beitreten"))
+	await _frames(10)
+	var mask := current_scene.get_node("MultiplayerScreen").get_node_or_null("LoginScreen")
+	_check("Gast: Anmeldemaske beim Beitreten", mask != null)
+	if mask != null:
+		await _shot_always("anmeldemaske")
+		await _register_in(mask, "Fensterkind", "kind@e2e.test")
 	if not await _enter_world("Gast: Welt im Spielmodus"):
 		return
 	var client := current_scene.get_node("GameClient")
@@ -95,6 +131,9 @@ func _joining() -> void:
 		"Gast: Mitspieler sichtbar", await _until(func() -> bool: return others.call("count") == 1)
 	)
 	await _frames(120)
+	_check_figure(others, "Nachbar")
+	var wanted := AvatarStore.avatar()
+	_check("Gast: eigene Figur aus dem Menü", client.get("state").get("avatar") == wanted)
 	var line: Label = current_scene.get_node("Hud/StatusLine")
 	_check("Gast: HUD vom Server", line.text.ends_with("200 CR"), line.text)
 	await _shot_always("gast_mit_nachbar")

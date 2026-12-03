@@ -1,0 +1,57 @@
+extends "res://tests/test_case.gd"
+## Kamera zu Fuß: Grenzen, Ausweichen vor Gebäuden, Laufen relativ zur Kamera.
+
+
+func test_pitch_and_zoom_are_limited() -> void:
+	var cam := OrbitCamera.new()
+	cam.look(0.0, -9.0)
+	assert_almost_eq(cam.pitch, deg_to_rad(-60.0), 0.001, "unten")
+	cam.look(0.0, 9.0)
+	assert_almost_eq(cam.pitch, deg_to_rad(40.0), 0.001, "oben")
+	cam.zoom(99.0)
+	assert_eq(cam.distance, OrbitCamera.DIST_MAX)
+	cam.zoom(-99.0)
+	assert_eq(cam.distance, OrbitCamera.DIST_MIN)
+	cam.look(TAU * 3.0 + 0.5, 0.0)
+	assert_almost_eq(cam.yaw, -0.5, 0.001, "rundum ohne Grenze")
+	cam.free()
+
+
+func test_camera_stops_before_a_wall_and_the_ground() -> void:
+	var pivot := Vector3(0.0, 1.4, 0.0)
+	var lots: Array[Rect2] = [Rect2(-5.0, -10.0, 10.0, 8.0)]
+	var back := Vector3(0.0, 0.0, -1.0)
+	var free := OrbitCamera.free_distance(pivot, back, 4.5, lots)
+	assert_almost_eq(free, 2.0 - OrbitCamera.WALL_GAP, 0.01, "vor der Wand")
+	var none: Array[Rect2] = []
+	assert_eq(OrbitCamera.free_distance(pivot, back, 4.5, none), 4.5, "frei")
+	var down := Vector3(0.0, -0.6, -0.8)
+	var low := OrbitCamera.free_distance(pivot, down, 4.5, none)
+	assert_true(pivot.y + down.y * low >= OrbitCamera.MIN_HEIGHT - 0.001, "über dem Boden")
+
+
+func test_movement_follows_the_camera() -> void:
+	var ahead := AvatarController.wish_direction(Vector2(0.0, 1.0), PI / 2.0)
+	assert_true(ahead.distance_to(Vector2(1.0, 0.0)) < 0.001, "vor = Blickrichtung")
+	var right := AvatarController.wish_direction(Vector2(1.0, 0.0), 0.0)
+	assert_true(right.distance_to(Vector2(-1.0, 0.0)) < 0.001, "rechts bei Blick nach +z")
+	assert_true(AvatarController.wish_direction(Vector2(1.0, 1.0), 0.0).length() <= 1.001)
+
+
+func test_figure_turns_into_walking_direction() -> void:
+	var figure := AvatarController.new()
+	var lots: Array[Rect2] = []
+	figure.setup(lots)
+	for _i: int in 90:
+		figure.step(1.0 / 60.0, Vector2(1.0, 0.0), false)
+	assert_almost_eq(figure.yaw, PI / 2.0, 0.01)
+	figure.free()
+
+
+func test_controls_settings_round_trip() -> void:
+	var data := SettingsData.new()
+	data.controls.look_sensitivity = 9.0
+	data.controls.invert_y = true
+	var back := SettingsData.from_config(data.to_config())
+	assert_eq(back.controls.look_sensitivity, ControlsSettings.MAX_LOOK_SENSITIVITY)
+	assert_true(back.controls.invert_y)

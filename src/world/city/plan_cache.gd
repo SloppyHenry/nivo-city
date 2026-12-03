@@ -99,6 +99,8 @@ static func _files(dir: String, exts: Array[String]) -> PackedStringArray:
 			if f.ends_with(e):
 				out.append(dir.path_join(f))
 	for d: String in DirAccess.get_directories_at(dir):
+		if d == BuildingAssets.FIGURE_GROUP:
+			continue
 		out.append_array(_files(dir.path_join(d), exts))
 	out.sort()
 	return out

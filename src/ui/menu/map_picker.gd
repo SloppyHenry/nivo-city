@@ -14,7 +14,7 @@ const NEONTAL_PREVIEW := "res://resources/karten/neontal/vorschau.png"
 
 
 func _init() -> void:
-	super._init("NEUES SPIEL", "Karte wählen · Esc zurück")
+	super._init("NEUES SPIEL", "Karte wählen · Esc zurück", "A Karte wählen · B zurück")
 	name = "MapPicker"
 	limit_height(190.0)
 

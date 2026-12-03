@@ -13,6 +13,9 @@ var age: float = 0.0
 var idle: float = 0.0
 ## Gelieferte Kartenstücke vor der Anmeldung.
 var map_parts: int = 0
+## Fehlgeschlagene Konten-Anfragen und Pause bis zur nächsten (s).
+var login_fails: int = 0
+var login_wait: float = 0.0
 ## Schon gezählte verworfene Nachrichten der Leitung.
 var counted_drops: int = 0
 

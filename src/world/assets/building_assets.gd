@@ -7,6 +7,8 @@ extends RefCounted
 ## Modell-AABB. Lädt jedes GLB einmal und cached.
 
 const MODELS_DIR := "res://assets/models/"
+## Ordner mit Figurenteilen: keine Gebäude, also weder Katalog noch Fern-Stufe noch Plan.
+const FIGURE_GROUP := "menschen"
 ## Nah-Stufe ohne `lod_json.fern_ab_m` bis hier (m).
 const DEFAULT_FERN_AB := 220.0
 const SKIP: PackedStringArray = ["_innen", "_fern"]

@@ -5,7 +5,12 @@ extends Node3D
 ## So weit hinkt die Anzeige hinterher, damit zwischen Meldungen interpoliert werden kann.
 const DELAY := 0.15
 
+## So viele Profile werden höchstens behalten (die Runde fasst weniger Spieler).
+const MAX_PROFILES := 64
+
 var _figures: Dictionary[String, RemotePlayer] = {}
+## Profil je ID, auch bevor die Figur zu sehen ist.
+var _profiles: Dictionary[String, Dictionary] = {}
 
 
 ## Übernimmt die Liste: Einträge {id, name, x, z, yaw, modus}. Fehlende verschwinden.
@@ -20,7 +25,7 @@ func show_players(list: Array) -> void:
 		seen[id] = true
 		if not _figures.has(id):
 			var figure := RemotePlayer.new()
-			figure.setup(id, entry["name"])
+			figure.setup(id, entry["name"], _profiles.get(id, {}))
 			_figures[id] = figure
 			add_child(figure)
 		_figures[id].mode = entry["mode"]
@@ -29,6 +34,23 @@ func show_players(list: Array) -> void:
 		if not seen.has(id):
 			_figures[id].queue_free()
 			_figures.erase(id)
+
+
+## Merkt sich die Figur eines Mitspielers und zieht eine sichtbare sofort um.
+func set_profile(player_id: String, _name: String, avatar: Dictionary) -> void:
+	var data := AvatarCheck.clean(avatar)
+	if data.is_empty():
+		return
+	if not _profiles.has(player_id) and _profiles.size() >= MAX_PROFILES:
+		_profiles.erase(_profiles.keys()[0])
+	_profiles[player_id] = data
+	if _figures.has(player_id):
+		_figures[player_id].show_profile(data)
+
+
+## Bekanntes Profil zu [param player_id]; {} ohne.
+func profile(player_id: String) -> Dictionary:
+	return _profiles.get(player_id, {})
 
 
 ## Die Figur zu [param player_id]; null, wenn sie nicht zu sehen ist.

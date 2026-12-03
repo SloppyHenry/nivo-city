@@ -15,6 +15,7 @@ const ERR_NAME := "name"
 const ERR_NAME_TAKEN := "name_belegt"
 const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
+const ERR_AVATAR := "avatar"
 const ERR_TOKEN := "token"
 ## Höchstzahl der Gäste (der lokale Spieler zählt nicht).
 const MAX_GUESTS := 16
@@ -33,6 +34,8 @@ var map_info: Dictionary = {}
 ## Dieselbe Karte zum Herunterladen; null = keine Weitergabe.
 var map_share: MapShare
 var max_guests: int = MAX_GUESTS
+## Konten des Servers; null = Gäste treten nur mit Namen bei (Tests, alte Welten).
+var accounts: AccountService
 ## true, sobald sich Speicherwürdiges geändert hat ([WorldStore] setzt es zurück).
 var dirty: bool = false
 
@@ -41,11 +44,13 @@ var _players: Dictionary[String, PlayerRecord] = {}
 var _time: float = 0.0
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
+var _profiles := ProfileBroadcast.new()
 
 
 ## Anfragen, die eine Verbindung vor der Anmeldung stellen darf.
 static func is_open_request(type: String) -> bool:
-	return type in [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
+	var open := [GameMessage.HALLO, GameMessage.AUSKUNFT, GameMessage.KARTE_HOLEN]
+	return type in open or AccountMessage.is_request(type)
 
 
 ## Bearbeitet eine Anfrage; liefert die Nachrichten an den Client.
@@ -70,10 +75,14 @@ func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 		GameMessage.HALLO:
 			return _hello(msg, player_id)
 		GameMessage.AUSKUNFT:
-			var reason: String = _refusal(player_id, player_id).get("text", "")
+			var reason: String = JoinRules.refusal(_players, player_id, player_id, max_guests).get(
+				"text", ""
+			)
 			return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
-		_:
+		GameMessage.KARTE_HOLEN:
 			return _map_part(msg)
+		_:
+			return AccountDesk.answer(accounts, _players, msg)
 
 
 func _map_part(msg: Dictionary) -> Array[Dictionary]:
@@ -90,6 +99,8 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 			return _move(msg, player)
 		GameMessage.TESTBUCHUNG:
 			return _test_booking(msg, player)
+		GameMessage.AVATAR_AENDERN:
+			return _change_avatar(msg, player)
 		GameMessage.PING:
 			return [GameMessage.pong(msg)]
 		_:
@@ -101,11 +112,10 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 func tick(delta: float) -> Array[Dictionary]:
 	_time += maxf(delta, 0.0)
 	clock.advance(delta)
-	var online: Array[PlayerRecord] = []
-	for player: PlayerRecord in _players.values():
-		if player.connected:
-			online.append(player)
-	var out: Array[Dictionary] = _broadcast.tick(maxf(delta, 0.0), online)
+	var online := _online()
+	# Erst die Figuren, dann die Lagen: so steht die Figur beim ersten Erscheinen.
+	var out: Array[Dictionary] = _profiles.take()
+	out.append_array(_broadcast.tick(maxf(delta, 0.0), online))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
@@ -122,6 +132,7 @@ func leave(player_id: String) -> void:
 	player.connected = false
 	player.has_position = false
 	_broadcast.forget(player_id)
+	_profiles.forget(player_id)
 	dirty = true
 
 
@@ -177,6 +188,8 @@ func restore(player_id: String, data: Dictionary) -> Array[Dictionary]:
 func ensure(player_id: String) -> PlayerRecord:
 	if not _players.has(player_id):
 		var player := PlayerRecord.new(player_id)
+		if player_id != GameMessage.LOCAL_PLAYER:
+			player.avatar = AvatarProfile.fallback(player_id)
 		player.wallet = Wallet.opening(clock.seconds)
 		_players[player_id] = player
 	return _players[player_id]
@@ -184,10 +197,11 @@ func ensure(player_id: String) -> PlayerRecord:
 
 func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var name := str(msg.get("name", player_id)).strip_edges()
-	if not _may_use(player_id, str(msg.get("token", ""))):
-		var text := "Der Name „%s“ ist auf diesem Server vergeben (Token fehlt oder falsch)" % name
-		return [GameMessage.error(ERR_TOKEN, text, msg)]
-	var refusal := _refusal(player_id, name)
+	if not JoinRules.signed_in(accounts, player_id, str(msg.get("token", ""))):
+		return [GameMessage.error(ERR_TOKEN, "Bitte neu anmelden", msg)]
+	if accounts != null and player_id != GameMessage.LOCAL_PLAYER:
+		name = accounts.nick_of(player_id)
+	var refusal := JoinRules.refusal(_players, player_id, name, max_guests)
 	if not refusal.is_empty():
 		return [GameMessage.error(str(refusal["code"]), str(refusal["text"]), msg)]
 	var player := ensure(player_id)
@@ -197,53 +211,42 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	MovementCheck.join(player, _time)
 	if msg.has("name") and PlayerName.is_valid(name) or player_id != GameMessage.LOCAL_PLAYER:
 		player.name = name
+	var wish := AvatarCheck.clean(msg.get("avatar"))
+	if not wish.is_empty():
+		player.avatar = wish
 	dirty = true
+	_profiles.joined(player, _online())
 	var state := state_of(player_id)
 	if player.has_spot:
 		state["lage"] = player.spot_dict()
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
 		out["karte"] = map_info
-	if player_id != GameMessage.LOCAL_PLAYER and player.token_hash.is_empty():
-		var token := PlayerToken.create()
-		player.token_hash = PlayerToken.digest(token)
-		out["token"] = token
-	return [out]
+	var replies: Array[Dictionary] = [out]
+	replies.append_array(ProfileBroadcast.refusal(msg))
+	return replies
 
 
-## false, wenn der Name schon ein Token hat und [param token] nicht dazu passt.
-func _may_use(player_id: String, token: String) -> bool:
-	var player := record(player_id)
-	if player_id == GameMessage.LOCAL_PLAYER or player == null:
-		return true
-	return player.token_hash.is_empty() or PlayerToken.matches(token, player.token_hash)
+## Neue Figur prüfen, übernehmen und allen zeigen.
+func _change_avatar(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	var refused := ProfileBroadcast.refusal(msg)
+	if not refused.is_empty():
+		return refused
+	var wish := AvatarCheck.clean(msg["avatar"])
+	if wish != player.avatar:
+		player.avatar = wish
+		dirty = true
+		_profiles.changed(player, _online())
+	return [GameMessage.state(player.id, state_of(player.id))]
 
 
-## Warum [param player_id] nicht beitreten darf: {code, text}, sonst {}.
-## Der lokale Spieler darf immer.
-func _refusal(player_id: String, name: String) -> Dictionary:
-	if player_id == GameMessage.LOCAL_PLAYER:
-		return {}
-	var problem := PlayerName.problem(name)
-	if problem.is_empty() and PlayerName.id_of(name) != player_id:
-		problem = "Name und Spieler-ID passen nicht zusammen"
-	if not problem.is_empty():
-		return {"code": ERR_NAME, "text": problem}
-	var taken := connected_ids().any(func(id: String) -> bool: return _answers_to(id, player_id))
-	if taken:
-		return {"code": ERR_NAME_TAKEN, "text": "Der Name „%s“ ist schon in der Runde" % name}
-	var guests := connected_ids().filter(
-		func(id: String) -> bool: return id != GameMessage.LOCAL_PLAYER
-	)
-	var known_full := not _players.has(player_id) and _players.size() >= MAX_KNOWN
-	if guests.size() >= max_guests or known_full:
-		return {"code": ERR_FULL, "text": "Der Server ist voll"}
-	return {}
-
-
-## true, wenn der Verbundene [param id] die ID oder den Namen [param wanted] trägt.
-func _answers_to(id: String, wanted: String) -> bool:
-	return id == wanted or PlayerName.id_of(_players[id].name) == wanted
+## Alle verbundenen Spieler.
+func _online() -> Array[PlayerRecord]:
+	var out: Array[PlayerRecord] = []
+	for player: PlayerRecord in _players.values():
+		if player.connected:
+			out.append(player)
+	return out
 
 
 ## true, wenn [param player_id] frei fliegen darf (Vogel, beliebige Strecken).

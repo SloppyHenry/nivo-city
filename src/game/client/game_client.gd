@@ -14,10 +14,10 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Antwortzeit eines `ping` in ms.
 signal ping_measured(ms: float)
+## Name und Figur eines Mitspielers.
+signal profile_received(player_id: String, name: String, avatar: Dictionary)
 ## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
-## Der Server hat ein neues Token vergeben; sofort aufheben.
-signal token_issued(token: String)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
 
@@ -31,7 +31,7 @@ const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 var state := ClientState.new()
 ## Die Server-Uhr (Ampeln im Mehrspieler).
 var server_time := ServerTime.new()
-## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
+## Sitzung des Kontos auf diesem Server ([SessionStore]).
 var token: String = ""
 ## false: Der Server lässt diesen Spieler nicht in den Vogel, also nicht melden.
 var may_fly: bool = true
@@ -39,6 +39,8 @@ var may_fly: bool = true
 var holding: bool = false
 ## Prüfsumme der eigenen Karte; "" = nicht prüfen (derselbe Prozess).
 var map_checksum: String = ""
+## Figur, die beim `hallo` gewünscht wird; {} = die der Server kennt.
+var avatar_wish: Dictionary = {}
 
 var _link: GameLink
 var _name: String = ""
@@ -78,7 +80,8 @@ func join() -> void:
 	if _link == null:
 		return
 	_hello_frame = Engine.get_process_frames()
-	_link.send_request(GameMessage.hello(_request_id(), state.player_id, _name, token))
+	var id := _request_id()
+	_link.send_request(GameMessage.hello(id, state.player_id, _name, token, avatar_wish))
 
 
 ## Erst die Post, dann Lebenszeichen und die nächste fällige Bewegungsmeldung.
@@ -112,6 +115,12 @@ func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
 func request_test_booking() -> void:
 	if state.welcomed and not _lost:
 		_link.send_request(GameMessage.test_booking(_request_id(), state.player_id))
+
+
+## Bittet den Server um eine neue Figur; sie gilt erst mit seiner Antwort.
+func request_avatar(avatar: Dictionary) -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(GameMessage.avatar_change(_request_id(), state.player_id, avatar))
 
 
 ## Verbindung selbst beenden (ohne [signal disconnected]).
@@ -174,16 +183,15 @@ func _on_message(msg: Dictionary) -> void:
 		GameMessage.MITSPIELER:
 			if str(msg["spieler_id"]) == state.player_id:
 				players_changed.emit(msg["liste"])
+		GameMessage.PROFIL:
+			if str(msg["spieler_id"]) == state.player_id:
+				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
 		_:
 			_apply(msg)
 
 
 func _apply(msg: Dictionary) -> void:
 	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
-	# Vor der Kartenprüfung: Der Name ist ab jetzt vergeben.
-	if welcome and msg.has("token") and str(msg["spieler_id"]) == state.player_id:
-		token = str(msg["token"])
-		token_issued.emit(token)
 	if welcome and not map_checksum.is_empty():
 		var map: Dictionary = msg.get("karte", {})
 		if str(map.get("pruefsumme", "")) != map_checksum:

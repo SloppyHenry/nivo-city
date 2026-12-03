@@ -8,7 +8,8 @@ var saving: bool = false
 
 
 func _init(for_saving: bool = false) -> void:
-	super._init("SPEICHERN" if for_saving else "SPIEL LADEN", "Platz wählen · Esc zurück")
+	var title_text := "SPEICHERN" if for_saving else "SPIEL LADEN"
+	super._init(title_text, "Platz wählen · Esc zurück", "A Platz wählen · B zurück")
 	name = "SaveList"
 	saving = for_saving
 	limit_height(190.0)

@@ -13,7 +13,10 @@ const HINT: String = (
 const DRIVE_HINT: String = (
 	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "C/E: aussteigen · G/ESC: Vogel"
 )
-const WALK_HINT: String = "W/S: laufen · A/D: drehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
+const WALK_HINT: String = "WASD: laufen · Maus: umsehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
+const PAD_HINT := "L/R-Stick: Kamera · LT/RT: Zoom · View: zu Fuß · Y: Auto · Start: Menü"
+const PAD_DRIVE_HINT := "RT/LT: Gas · L-Stick: lenken · X: Bremse · Y: aussteigen · View: Vogel"
+const PAD_WALK_HINT := "L-Stick: laufen · R-Stick: umsehen · A: rennen · Y: einsteigen · View: Vogel"
 
 @onready var _hint: Label = $Hud/HintLabel
 @onready var _hud: CanvasLayer = $Hud
@@ -24,8 +27,10 @@ var _overlay: SettingsMenu = null
 ## Theme und Hint anlegen; die Stadt und die Kamera steuern sich selbst.
 func _ready() -> void:
 	_hint.theme = NeonThemeBuilder.build()
-	_hint.text = HINT
-	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	InputHint.attach(_hint, HINT, PAD_HINT)
+	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
+	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
+	_hint.add_theme_constant_override("outline_size", 4)
 	_build_life()
 	_setup_driving()
 	GameSetup.attach(self)
@@ -59,7 +64,8 @@ func _setup_live_reload() -> void:
 
 ## Kurzer Hinweis nach dem Neuladen.
 func _on_streets_reloaded(edges: int) -> void:
-	_hint.text = "Straßen neu geladen (%d Kanten) · Gebäude/Verkehr erst nach Neustart" % edges
+	var text := "Straßen neu geladen (%d Kanten) · Gebäude/Verkehr erst nach Neustart" % edges
+	InputHint.attach(_hint, text, text)
 
 
 ## Spielerauto-Steuerung und Moduswechsel anlegen und den Hinweistext mitführen.
@@ -82,15 +88,15 @@ func _setup_driving() -> void:
 func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 	var drive: DriveController = $DriveController as DriveController
 	drive.picking = mode == PlayerModeSwitch.Mode.VOGEL
-	match mode:
-		PlayerModeSwitch.Mode.FUSS:
-			_hint.text = WALK_HINT
-		PlayerModeSwitch.Mode.AUTO:
-			_hint.text = DRIVE_HINT
-		_:
-			_hint.text = HINT
+	var texts: Array[String] = [HINT, PAD_HINT]
+	if mode == PlayerModeSwitch.Mode.FUSS:
+		texts = [WALK_HINT, PAD_WALK_HINT]
+	elif mode == PlayerModeSwitch.Mode.AUTO:
+		texts = [DRIVE_HINT, PAD_DRIVE_HINT]
 	if not ($PlayerModeSwitch as PlayerModeSwitch).bird_allowed:
-		_hint.text = _hint.text.replace("G/ESC: Vogel", "Esc: Pause")
+		texts[0] = texts[0].replace("G/ESC: Vogel", "Esc: Pause")
+		texts[1] = texts[1].replace("View: Vogel", "Start: Pause")
+	InputHint.attach(_hint, texts[0], texts[1])
 
 
 ## O öffnet die Einstellungen als Overlay, ESC führt zurück ins Hauptmenü.

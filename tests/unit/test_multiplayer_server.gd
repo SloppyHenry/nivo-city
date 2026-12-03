@@ -180,7 +180,7 @@ func test_rejoin_gets_money_and_spot() -> void:
 func test_name_taken_wrong_and_full() -> void:
 	_join("Anna")
 	_connect("zweit")
-	_send("zweit", GameMessage.hello(1, "anna", "ANNA", _tokens["anna"]))
+	_send("zweit", GameMessage.hello(1, "anna", "ANNA", str(_tokens.get("anna", ""))))
 	_connect("kurz")
 	_send("kurz", GameMessage.hello(1, "ab", "ab"))
 	_step()
