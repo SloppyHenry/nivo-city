@@ -20,7 +20,7 @@ static func refusal(
 	if player_id == GameMessage.LOCAL_PLAYER:
 		return {}
 	# Konto-Nicks sind schon bei der Registrierung geprüft.
-	var by_name := not player_id.begins_with(AccountStore.PREFIX)
+	var by_name := not AccountStore.is_account_id(player_id)
 	var problem := PlayerName.problem(name) if by_name else ""
 	if problem.is_empty() and by_name and PlayerName.id_of(name) != player_id:
 		problem = "Name und Spieler-ID passen nicht zusammen"

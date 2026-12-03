@@ -206,9 +206,16 @@ static func error(code: String, text: String, request: Dictionary = {}) -> Dicti
 	return out
 
 
-## Pflichtfelder von [param type], auch der Konten-Nachrichten ([AccountMessage]).
+## Pflichtfelder von [param type], auch der Konten- und Chat-Nachrichten.
 static func required_of(type: String) -> Dictionary:
-	return FIELDS.get(type, AccountMessage.FIELDS.get(type, {}))
+	return FIELDS.get(type, AccountMessage.FIELDS.get(type, ChatMessage.FIELDS.get(type, {})))
+
+
+## Zusatzfelder von [param type] aus allen Nachrichtenklassen.
+static func optional_of(type: String) -> Dictionary:
+	var out: Dictionary = OPTIONAL.get(type, AccountMessage.OPTIONAL.get(type, {})).duplicate()
+	out.merge(ChatMessage.OPTIONAL.get(type, {}))
+	return out
 
 
 ## "" wenn [param msg] gültig ist, sonst der Grund.
@@ -217,7 +224,7 @@ static func problem(msg: Dictionary) -> String:
 	if not type is String or required_of(type).is_empty():
 		return "unbekannter oder fehlender Typ"
 	var required: Dictionary = required_of(type)
-	var optional: Dictionary = OPTIONAL.get(type, AccountMessage.OPTIONAL.get(type, {}))
+	var optional: Dictionary = optional_of(type)
 	for key: String in required:
 		if not msg.has(key):
 			return "Feld fehlt: %s" % key
@@ -252,7 +259,7 @@ static func decode(text: String) -> Dictionary:
 	if not problem(msg).is_empty():
 		return {}
 	var kinds: Dictionary = required_of(msg["typ"]).duplicate()
-	kinds.merge(OPTIONAL.get(msg["typ"], AccountMessage.OPTIONAL.get(msg["typ"], {})))
+	kinds.merge(optional_of(msg["typ"]))
 	for key: String in kinds:
 		if not msg.has(key):
 			continue

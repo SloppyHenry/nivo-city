@@ -85,3 +85,4 @@ Kein eigener Reiter im Einstellungsmenü. Ab G1b.
 | `player_name` | Name | Text, 3–16 Zeichen (`PlayerName`) | `Gast` | Name in der Runde, vorläufige Kennung beim Server |
 | `address` | Adresse | Text, höchstens 255 Zeichen | `127.0.0.1` | Ziel beim Beitreten |
 | `port` | Port | int 1024–65535 | `24560` | Port beim Hosten und Beitreten |
+| `directory_url` | Serverliste | Text, `http://` oder `https://`, höchstens 255 Zeichen, leer = keine | leer | Adresse der öffentlichen Serverliste für „Server suchen“ (G1e) |

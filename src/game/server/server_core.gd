@@ -4,7 +4,8 @@ extends RefCounted
 ## [method handle] nimmt eine Anfrage an und liefert die Antworten, [method tick] treibt die
 ## Zeit. Nur [GameHost] ruft diese Klasse auf; der Client schickt Nachrichten.
 
-const MAX_ID_LENGTH := 32
+## Platz für UUID-Konto-IDs (36 Zeichen) aus dem Verwaltungsdienst bzw. Koordinator.
+const MAX_ID_LENGTH := 40
 ## Betrag der Testbuchung (nur wenn [member allow_test_booking]).
 const TEST_AMOUNT := 10
 const ERR_MESSAGE := "ungueltig"
