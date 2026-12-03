@@ -42,6 +42,22 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit_pressed)
 	_start.grab_focus()
 	_show_notice()
+	if not LocalAccounts.resume():
+		_open_login()
+
+
+## Anmeldemaske des Einzelspielers; erst danach ist das Menü frei.
+func _open_login() -> void:
+	var login := LoginScreen.local()
+	login.signed_in.connect(
+		func(result: Dictionary) -> void:
+			LocalAccounts.sign_in(result)
+			login.queue_free()
+			_set_buttons_disabled(false)
+			_start.grab_focus()
+	)
+	add_child(login)
+	_set_buttons_disabled(true)
 
 
 ## Hinweis aus der letzten Runde (Verbindungsabbruch) einmal zeigen.

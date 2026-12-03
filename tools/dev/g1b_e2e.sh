@@ -12,7 +12,8 @@ OUT=".gyro_tmp/g1b_e2e"
 USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Neon Pixel City"
 [ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Neon Pixel City"
 SAVE="${SAVE:-$USERDATA/server/$WORLD/welt.json}"
-rm -rf "$OUT" "$USERDATA/server/$WORLD"
+ACCOUNTS="g1b_e2e_konten"
+rm -rf "$OUT" "$USERDATA/server/$WORLD" "$USERDATA/server/$ACCOUNTS.json"
 mkdir -p "$OUT"
 SERVER_PID=""
 FAILED=0
@@ -21,14 +22,14 @@ stop_server() {
   [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null && wait "$SERVER_PID" 2>/dev/null
   SERVER_PID=""
 }
-trap 'stop_server; rm -rf "$USERDATA/server/$WORLD"' EXIT
+trap 'stop_server; rm -rf "$USERDATA/server/$WORLD" "$USERDATA/server/$ACCOUNTS.json"' EXIT
 
 start_server() {
   # SERVER_CMD: Programm, das statt des Projekts den Server startet (exportiertes Paket,
   # Container); es bekommt dieselben Parameter. Dann liegt der Weltstand unter SAVE.
   local run=("$GODOT" --headless --path . --)
   [ -n "${SERVER_CMD:-}" ] && run=("$SERVER_CMD")
-  "${run[@]}" --server --port "$PORT" --karte "${KARTE:-neontal}" --welt "$WORLD" $TLS \
+  "${run[@]}" --server --port "$PORT" --karte "${KARTE:-neontal}" --welt "$WORLD" --konten "$ACCOUNTS" $TLS \
     >"$OUT/server_$1.log" 2>&1 &
   SERVER_PID=$!
   for _ in $(seq 1 100); do
@@ -57,11 +58,15 @@ grep -h "^E2E" "$OUT/anna.log" "$OUT/ben.log"
 perl -e 'select(undef,undef,undef,1.0)'
 stop_server
 
-python3 - "$SAVE" <<'PY' || FAILED=1
+python3 - "$SAVE" "$USERDATA/server/$ACCOUNTS.json" <<'PY' || FAILED=1
 import json, sys
 world = json.load(open(sys.argv[1]))
-players = world["spieler"]
+accounts = open(sys.argv[2]).read()
+players = {p["profil"]["name"].lower(): p for p in world["spieler"].values()}
 checks = {
+    "Weltstand: Spieler unter Konto-ID": all(k.startswith("konto_") for k in world["spieler"]),
+    "Konten: kein Passwort im Klartext": "e2e-passwort" not in accounts,
+    "Konten: Anna und Ben": accounts.count('"nick"') == 2,
     "Weltstand: Anna 200 CR": players["anna"]["geld"]["bar"] == 200,
     "Weltstand: Ben 200 CR": players["ben"]["geld"]["bar"] == 200,
     "Weltstand: Lage zu Fuß": all(p["lage"]["modus"] == 1 for p in players.values()),

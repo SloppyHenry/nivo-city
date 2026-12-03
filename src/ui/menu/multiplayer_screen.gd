@@ -24,6 +24,10 @@ var look_editor: AvatarEditor
 var status := Label.new()
 
 var _probe: JoinProbe
+var _login: LoginScreen
+
+## Anmeldung beim Server, dem beigetreten wird ([method apply_to_context] übernimmt sie).
+static var account: Dictionary = {}
 
 
 func _init() -> void:
@@ -57,6 +61,7 @@ static func apply_to_context(mode: GameContext.Net) -> void:
 	GameContext.net_name = net.player_name
 	GameContext.net_address = net.address
 	GameContext.net_port = net.port
+	GameContext.net_account = account
 	var avatar := AvatarStore.avatar()
 	if not avatar.is_empty():
 		GameContext.pending_profile = {"name": net.player_name, "avatar": avatar}
@@ -135,13 +140,42 @@ func _on_join() -> void:
 	if _probe != null or not _store():
 		return
 	var net: NetworkSettings = Settings.data.network
+	var to := ServerAddress.parse(net.address, net.port)
+	account = SessionStore.read(to.key()) if to != null else {}
+	if account.is_empty():
+		_ask_login(net)
+		return
+	_continue_join(net)
+
+
+func _continue_join(net: NetworkSettings) -> void:
 	status.text = "Frage %s …" % net.address
 	_probe = JoinProbe.new()
 	_probe.answered.connect(_on_answer)
 	_probe.failed.connect(_on_failed)
 	_probe.progressed.connect(_on_progress)
 	add_child(_probe)
-	_probe.ask(NetLink.dial(net.address, net.port), net.player_name, net.address)
+	_probe.ask(NetLink.dial(net.address, net.port), str(account["konto"]), net.address)
+
+
+## Ohne gemerkte Sitzung erst anmelden, dann weiter wie gehabt.
+func _ask_login(net: NetworkSettings) -> void:
+	_login = LoginScreen.remote(net.address, net.port)
+	_login.signed_in.connect(
+		func(result: Dictionary) -> void:
+			_close_login()
+			account = result
+			_continue_join(net)
+	)
+	_login.closed.connect(_close_login)
+	add_child(_login)
+
+
+func _close_login() -> void:
+	if _login != null:
+		_login.queue_free()
+		_login = null
+		join_button.grab_focus()
 
 
 func _on_answer(map: Dictionary, dir: String) -> void:

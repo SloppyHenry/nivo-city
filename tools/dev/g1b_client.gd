@@ -7,6 +7,7 @@ extends Node
 
 ## Länge des Messfensters in s.
 const WINDOW := 10.0
+const Konto := preload("res://tools/dev/e2e_konto_netz.gd")
 
 var _args: Dictionary = {}
 ## Karte, mit der der Client beitritt.
@@ -36,9 +37,9 @@ func _ready() -> void:
 			_args[raw[i].substr(2)] = raw[i + 1] if i + 1 < raw.size() else ""
 	_origin = Vector2(float(_args.get("x", "0")), float(_args.get("z", "0")))
 	# Je Name eine eigene Datei: Die Clients laufen gleichzeitig.
-	TokenStore.path = "user://e2e_tokens_%s.json" % str(_args.get("name", "Anna")).to_lower()
+	SessionStore.path = "user://e2e_sitzungen_%s.json" % str(_args.get("name", "Anna")).to_lower()
 	if str(_args.get("role", "a")) != "pruefe":
-		DirAccess.remove_absolute(TokenStore.path)
+		DirAccess.remove_absolute(SessionStore.path)
 	get_tree().process_frame.connect(_walk)
 	_run()
 
@@ -72,13 +73,13 @@ func _run() -> void:
 
 func _join(name: String) -> bool:
 	_gone = ""
+	var account: Dictionary = await _account(name)
+	if account.is_empty():
+		return false
 	_link = _dial()
 	_client = GameClient.new()
-	_client.setup(_link, PlayerName.id_of(name), name)
-	var server := TokenStore.server_key("e2e", int(_args["port"]))
-	var id := PlayerName.id_of(name)
-	_client.token = TokenStore.read(server, id)
-	_client.token_issued.connect(func(t: String) -> void: TokenStore.store(server, id, t))
+	_client.setup(_link, str(account["konto"]), str(account["nick"]))
+	_client.token = str(account["sitzung"])
 	_client.map_checksum = SaveGame.map_checksum(_map_dir)
 	_client.players_changed.connect(_on_players)
 	_client.ping_measured.connect(func(ms: float) -> void: _pings.append(ms))
@@ -106,10 +107,24 @@ static func _look(key: String) -> Dictionary:
 	return AvatarProfile.generate(key.hash()).to_dict()
 
 
-func _on_profile(player_id: String, _name: String, avatar: Dictionary) -> void:
-	if not _figures.has(player_id):
-		_figures[player_id] = []
-	_figures[player_id].append(AvatarCheck.clean(avatar))
+## Konto holen: gemerkte Sitzung, sonst registrieren bzw. (Name vergeben) anmelden.
+func _account(name: String) -> Dictionary:
+	var server := "e2e:%d" % int(_args["port"])
+	var result: Dictionary = await Konto.session(self, _url(), name, server)
+	var label := "gemerkte Sitzung" if result.has("gemerkt") else "Konto"
+	_check("%s: %s" % [name, label], result.has("konto"), str(result))
+	return result if result.has("konto") else {}
+
+
+func _url() -> String:
+	return "%s://127.0.0.1:%d" % ["wss" if _args.has("tls") else "ws", int(_args["port"])]
+
+
+func _on_profile(_id: String, name: String, avatar: Dictionary) -> void:
+	var key := PlayerName.id_of(name)
+	if not _figures.has(key):
+		_figures[key] = []
+	_figures[key].append(AvatarCheck.clean(avatar))
 
 
 ## Hat [param player_id] laut Server (auch) die Figur zu [param key] gezeigt?
@@ -142,8 +157,7 @@ func _fetch_map(name: String) -> void:
 
 
 func _dial() -> NetLink:
-	var scheme := "wss" if _args.has("tls") else "ws"
-	return NetLink.dial("%s://127.0.0.1" % scheme + ":%d" % int(_args["port"]), 0)
+	return NetLink.dial(_url(), 0)
 
 
 ## Zu Fuß 1 m/s hin und her; die Blickrichtung trägt die Sendezeit für die Latenzmessung.
@@ -166,10 +180,11 @@ func _on_players(list: Array) -> void:
 		var entry := RemotePlayers.clean(raw)
 		if entry.is_empty():
 			continue
-		var before: Dictionary = _others.get(entry["id"], {})
+		var key := PlayerName.id_of(str(entry["name"]))
+		var before: Dictionary = _others.get(key, {})
 		if not before.is_empty() and before["yaw"] != entry["yaw"]:
 			_latencies.append(fposmod(now - float(entry["yaw"]), 1000.0) * 1000.0)
-		seen[entry["id"]] = entry
+		seen[key] = entry
 	_others = seen
 
 
@@ -219,17 +234,19 @@ func _wears(key: String) -> bool:
 	return AvatarCheck.clean(_client.state.avatar) == AvatarCheck.clean(_look(key))
 
 
-## Derselbe Name ein zweites Mal wird abgewiesen.
+## Falsches Passwort und fremde Sitzung werden abgewiesen.
 func _second_login(name: String) -> void:
-	var link := _dial()
+	var wrong: Dictionary = await Konto.wrong_password(self, _url(), name)
+	_check("falsches Passwort abgelehnt", str(wrong.get("feld", "")) == "passwort", str(wrong))
 	var other := GameClient.new()
-	other.setup(link, PlayerName.id_of(name), name)
+	other.setup(_dial(), _client.state.player_id, name)
+	other.token = "erfunden"
 	var reason: Array[String] = []
 	other.disconnected.connect(func(text: String) -> void: reason.append(text))
 	get_tree().root.add_child(other)
 	await _wait(5.0, func() -> bool: return not reason.is_empty())
-	var ok := not reason.is_empty() and reason[0].contains("Token")
-	_check("fremder Rechner ohne Token abgewiesen", ok, str(reason))
+	var ok := not reason.is_empty() and reason[0].contains("anmelden")
+	_check("fremder Rechner ohne Sitzung abgewiesen", ok, str(reason))
 	other.queue_free()
 
 

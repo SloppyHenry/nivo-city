@@ -19,11 +19,16 @@ const MAX_REQUEST_BYTES := 4096
 const SPARE_PEERS := 8
 ## So lange darf eine geschlossene Verbindung noch senden.
 const CLOSE_SECONDS := 2.0
+## Pause nach einer fehlgeschlagenen Konten-Anfrage, Trennung nach so vielen Fehlern.
+const LOGIN_PAUSE := 1.0
+const MAX_LOGIN_FAILS := 10
 
 const TIMEOUT_TEXT := "Zeitüberschreitung"
 const FULL_TEXT := "Der Server ist voll"
 const SLOW_TEXT := "Anmeldung dauert zu lange"
 const ABUSE_TEXT := "Zu viele Nachrichten"
+const LOGIN_WAIT_TEXT := "Bitte kurz warten und erneut versuchen"
+const LOGIN_ABUSE_TEXT := "Zu viele Fehlversuche"
 
 var core: ServerCore
 
@@ -68,6 +73,7 @@ func tick(delta: float) -> void:
 		peer.age += step
 		peer.idle += step
 		peer.guard.refill(step)
+		peer.login_wait = maxf(peer.login_wait - step, 0.0)
 		peer.link.poll()
 		if _peers.has(peer):
 			_check(peer)
@@ -111,7 +117,14 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 	peer.idle = 0.0
 	if not peer.local and not _admit(msg, peer):
 		return
+	var account := AccountMessage.is_request(str(msg["typ"])) and not peer.local
+	if account and peer.login_wait > 0.0:
+		peer.link.send_request(GameMessage.error(ServerCore.ERR_RATE, LOGIN_WAIT_TEXT, msg))
+		return
 	var replies := core.handle(msg)
+	if account and replies[0]["typ"] == GameMessage.FEHLER:
+		_login_failed(replies, peer)
+		return
 	if peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO:
 		_bind(str(msg["spieler_id"]), replies, peer)
 		return
@@ -119,6 +132,16 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 		if reply["typ"] == GameMessage.KARTE_STUECK:
 			_count_part(peer)
 		peer.link.send_request(reply)
+
+
+## Fehlversuch einer Verbindung: Pause, nach [constant MAX_LOGIN_FAILS] trennen.
+func _login_failed(replies: Array[Dictionary], peer: ServerPeer) -> void:
+	for reply: Dictionary in replies:
+		peer.link.send_request(reply)
+	peer.login_fails += 1
+	peer.login_wait = LOGIN_PAUSE
+	if peer.login_fails >= MAX_LOGIN_FAILS:
+		_remove(peer, LOGIN_ABUSE_TEXT)
 
 
 ## Wer die Karte lädt, darf sich dafür Zeit lassen, aber nur für höchstens zwei Durchgänge.

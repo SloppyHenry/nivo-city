@@ -84,11 +84,13 @@ func _connect() -> void:
 	if to == null or link == null:
 		fail("Die Adresse „%s“ ist unbrauchbar" % GameContext.net_address)
 		return
-	var id := PlayerName.id_of(GameContext.net_name)
-	var server := to.key()
-	client.setup(link, id, GameContext.net_name)
-	client.token = TokenStore.read(server, id)
-	client.token_issued.connect(_keep_token.bind(server, id))
+	var account := GameContext.net_account
+	if account.is_empty():
+		fail("Bitte zuerst anmelden")
+		return
+	client.setup(link, str(account["konto"]), str(account["nick"]))
+	client.token = str(account["sitzung"])
+	client.rejected.connect(_on_rejected.bind(to.key()))
 	client.map_checksum = SaveGame.map_checksum(
 		MapSource.active_dir if not MapSource.active_dir.is_empty() else MapSource.NEONTAL_DIR
 	)
@@ -97,9 +99,11 @@ func _connect() -> void:
 	client.join()
 
 
-func _keep_token(token: String, server: String, player_id: String) -> void:
-	if not TokenStore.store(server, player_id, token):
-		session.show_notice("Der Ausweis für diesen Server ließ sich nicht speichern")
+## Sitzung abgelaufen oder widerrufen: vergessen und neu anmelden lassen.
+func _on_rejected(code: String, _text: String, server: String) -> void:
+	if code == ServerCore.ERR_TOKEN:
+		SessionStore.forget(server)
+		fail("Die Anmeldung ist abgelaufen. Bitte neu anmelden.")
 
 
 ## Spielfigur an die Stelle stellen, die der Server kennt.

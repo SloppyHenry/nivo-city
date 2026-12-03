@@ -20,6 +20,8 @@ static var net_mode: Net = Net.NONE
 static var net_name: String = ""
 static var net_address: String = ""
 static var net_port: int = NetworkSettings.DEFAULT_PORT
+## Anmeldung beim Server, dem der Gast beitritt: {konto, nick, sitzung, ablauf}.
+static var net_account: Dictionary = {}
 ## Hinweis für das Hauptmenü (Verbindungsabbruch); [method reset] lässt ihn stehen.
 static var menu_notice: String = ""
 
@@ -35,3 +37,4 @@ static func reset() -> void:
 	net_name = ""
 	net_address = ""
 	net_port = NetworkSettings.DEFAULT_PORT
+	net_account = {}

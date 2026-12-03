@@ -1,15 +1,15 @@
 class_name JoinRules
 extends RefCounted
-## Wer einer Runde beitreten darf: Token des Namens, gültiger Name, freier Platz.
+## Wer einer Runde beitreten darf: Sitzung des Kontos, gültiger Name, freier Platz.
 ## [param players] ist die Spielerliste von [ServerCore] (ID → [PlayerRecord]).
 
 
-## false, wenn der Name schon ein Token hat und [param token] nicht dazu passt.
-static func may_use(players: Dictionary, player_id: String, token: String) -> bool:
-	var player: PlayerRecord = players.get(player_id)
-	if player_id == GameMessage.LOCAL_PLAYER or player == null:
+## true, wenn [param player_id] mit der Sitzung [param token] beitreten darf. Mit Konten
+## braucht jeder Gast eine gültige Sitzung; ohne Konten (null) gilt der Name allein.
+static func signed_in(accounts: AccountService, player_id: String, token: String) -> bool:
+	if player_id == GameMessage.LOCAL_PLAYER or accounts == null:
 		return true
-	return player.token_hash.is_empty() or PlayerToken.matches(token, player.token_hash)
+	return accounts.session_ok(player_id, token)
 
 
 ## Warum [param player_id] nicht beitreten darf: {code, text}, sonst {}.
@@ -19,8 +19,10 @@ static func refusal(
 ) -> Dictionary:
 	if player_id == GameMessage.LOCAL_PLAYER:
 		return {}
-	var problem := PlayerName.problem(name)
-	if problem.is_empty() and PlayerName.id_of(name) != player_id:
+	# Konto-Nicks sind schon bei der Registrierung geprüft.
+	var by_name := not player_id.begins_with(AccountStore.PREFIX)
+	var problem := PlayerName.problem(name) if by_name else ""
+	if problem.is_empty() and by_name and PlayerName.id_of(name) != player_id:
 		problem = "Name und Spieler-ID passen nicht zusammen"
 	if not problem.is_empty():
 		return {"code": ServerCore.ERR_NAME, "text": problem}

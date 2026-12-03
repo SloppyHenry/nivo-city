@@ -18,8 +18,6 @@ signal ping_measured(ms: float)
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
 ## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
-## Der Server hat ein neues Token vergeben; sofort aufheben.
-signal token_issued(token: String)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
 
@@ -33,7 +31,7 @@ const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 var state := ClientState.new()
 ## Die Server-Uhr (Ampeln im Mehrspieler).
 var server_time := ServerTime.new()
-## Ausweis für diesen Namen auf diesem Server ([TokenStore]); "" beim ersten Beitritt.
+## Sitzung des Kontos auf diesem Server ([SessionStore]).
 var token: String = ""
 ## false: Der Server lässt diesen Spieler nicht in den Vogel, also nicht melden.
 var may_fly: bool = true
@@ -194,10 +192,6 @@ func _on_message(msg: Dictionary) -> void:
 
 func _apply(msg: Dictionary) -> void:
 	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
-	# Vor der Kartenprüfung: Der Name ist ab jetzt vergeben.
-	if welcome and msg.has("token") and str(msg["spieler_id"]) == state.player_id:
-		token = str(msg["token"])
-		token_issued.emit(token)
 	if welcome and not map_checksum.is_empty():
 		var map: Dictionary = msg.get("karte", {})
 		if str(map.get("pruefsumme", "")) != map_checksum:

@@ -41,6 +41,7 @@ var _along := 0.0
 
 
 func _initialize() -> void:
+	LocalAccounts.current = {"konto": "konto_dev", "nick": "Dev"}  # ohne Anmeldemaske
 	RenderingServer.frame_pre_draw.connect(func() -> void: _t_pre = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func() -> void: _t_post = Time.get_ticks_usec())
 

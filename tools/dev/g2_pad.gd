@@ -23,12 +23,29 @@ func _menue() -> void:
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _save("hauptmenue")
+	await _login_pad()
 	await _multiplayer()
 	await _settings("Einstellungen", "einstellungen")
 	await _load_list()
 	if not await _editor():
 		return
 	await _game()
+
+
+## Anmeldemaske (G1d) mit dem Gamepad: Hinweis, jedes Feld erreichbar, Umschalten per A.
+func _login_pad() -> void:
+	var mask: Node = load("res://src/ui/menu/login_screen.gd").call("local")
+	current_scene.add_child(mask)
+	await _frames(10)
+	_check("Anmeldung: Gamepad-Hinweis", await _hint_is_pad(mask))
+	_check("Anmeldung: alles erreichbar", (await _unreachable(mask)).is_empty())
+	_check("Anmeldung: Umschalten per A", await _press("Neues Konto anlegen …"))
+	await _frames(5)
+	_check("Registrieren: alles erreichbar", (await _unreachable(mask)).is_empty())
+	await _save("anmeldung")
+	mask.queue_free()
+	(current_scene.get_node("%StartButton") as Control).grab_focus()
+	await _frames(5)
 
 
 func _multiplayer() -> void:

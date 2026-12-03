@@ -81,9 +81,10 @@ const FIELDS: Dictionary = {
 ## Felder, die ein Typ zusätzlich tragen darf.
 const OPTIONAL: Dictionary = {
 	HALLO: {"name": Kind.TEXT, "avatar": Kind.MAP, "token": Kind.TEXT},
-	WILLKOMMEN: {"karte": Kind.MAP, "token": Kind.TEXT},
+	WILLKOMMEN: {"karte": Kind.MAP},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
-	FEHLER: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP},
+	FEHLER:
+	{"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP, "feld": Kind.TEXT},
 }
 ## Größte Verschachtelung und größte Länge einer kodierten Nachricht.
 const MAX_DEPTH := 8
@@ -92,7 +93,7 @@ const MAX_LENGTH := 64 * 1024
 const MAX_WHOLE := 9007199254740992.0
 
 
-## Anmeldung: Name, Ausweis ([PlayerToken]), gewünschte Figur (leer = die bekannte).
+## Anmeldung: Name, Sitzung aus [AccountMessage], gewünschte Figur (leer = die bekannte).
 static func hello(
 	request_id: int, player_id: String, name: String = "", token: String = "", avatar := {}
 ) -> Dictionary:
@@ -204,13 +205,18 @@ static func error(code: String, text: String, request: Dictionary = {}) -> Dicti
 	return out
 
 
+## Pflichtfelder von [param type], auch der Konten-Nachrichten ([AccountMessage]).
+static func required_of(type: String) -> Dictionary:
+	return FIELDS.get(type, AccountMessage.FIELDS.get(type, {}))
+
+
 ## "" wenn [param msg] gültig ist, sonst der Grund.
 static func problem(msg: Dictionary) -> String:
 	var type: Variant = msg.get("typ")
-	if not type is String or not FIELDS.has(type):
+	if not type is String or required_of(type).is_empty():
 		return "unbekannter oder fehlender Typ"
-	var required: Dictionary = FIELDS[type]
-	var optional: Dictionary = OPTIONAL.get(type, {})
+	var required: Dictionary = required_of(type)
+	var optional: Dictionary = OPTIONAL.get(type, AccountMessage.OPTIONAL.get(type, {}))
 	for key: String in required:
 		if not msg.has(key):
 			return "Feld fehlt: %s" % key
@@ -220,7 +226,7 @@ static func problem(msg: Dictionary) -> String:
 		var kind: Variant = required.get(key, optional.get(key))
 		if kind == null:
 			return "unbekanntes Feld: %s" % str(key)
-		if not _fits(msg[key], kind):
+		if not JsonKinds.fits(msg[key], kind):
 			return "falscher Typ: %s" % str(key)
 	return ""
 
@@ -244,8 +250,8 @@ static func decode(text: String) -> Dictionary:
 	var msg: Dictionary = json.data
 	if not problem(msg).is_empty():
 		return {}
-	var kinds: Dictionary = (FIELDS[msg["typ"]] as Dictionary).duplicate()
-	kinds.merge(OPTIONAL.get(msg["typ"], {}))
+	var kinds: Dictionary = required_of(msg["typ"]).duplicate()
+	kinds.merge(OPTIONAL.get(msg["typ"], AccountMessage.OPTIONAL.get(msg["typ"], {})))
 	for key: String in kinds:
 		if not msg.has(key):
 			continue
@@ -254,47 +260,3 @@ static func decode(text: String) -> Dictionary:
 		elif kinds[key] == Kind.NUMBER:
 			msg[key] = float(msg[key])
 	return msg
-
-
-static func _fits(value: Variant, kind: Kind) -> bool:
-	match kind:
-		Kind.TEXT:
-			return value is String
-		Kind.WHOLE:
-			return _is_number(value) and absf(float(value)) <= MAX_WHOLE and _is_whole(value)
-		Kind.NUMBER:
-			return _is_number(value)
-		Kind.LIST:
-			return value is Array and _is_json(value, 0)
-		_:
-			return value is Dictionary and _is_json(value, 0)
-
-
-static func _is_number(value: Variant) -> bool:
-	return (value is int or value is float) and is_finite(float(value))
-
-
-static func _is_whole(value: Variant) -> bool:
-	return value is int or floorf(float(value)) == float(value)
-
-
-## Nur null, Bool, endliche Zahl, String, Array und Dictionary mit String-Schlüsseln.
-static func _is_json(value: Variant, depth: int) -> bool:
-	if depth > MAX_DEPTH:
-		return false
-	match typeof(value):
-		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_STRING:
-			return true
-		TYPE_FLOAT:
-			return is_finite(value)
-		TYPE_ARRAY:
-			return (value as Array).all(
-				func(item: Variant) -> bool: return _is_json(item, depth + 1)
-			)
-		TYPE_DICTIONARY:
-			var map: Dictionary = value
-			return map.keys().all(
-				func(k: Variant) -> bool: return k is String and _is_json(map[k], depth + 1)
-			)
-		_:
-			return false

@@ -6,6 +6,7 @@ extends SceneTree
 ## Ausgabe "UI E2E ok|FEHLER <Name>", Endzeile "UI E2E ERGEBNIS n/m".
 
 const Masse := preload("res://tools/dev/ui_e2e_masse.gd")
+const Konto := preload("res://tools/dev/e2e_konto.gd")
 
 var _args := OS.get_cmdline_user_args()
 var _ok := 0
@@ -17,14 +18,16 @@ func _initialize() -> void:
 	SaveGame.root = "user://spielstaende_e2e"
 	MapLibrary.root = "user://karten_e2e"  # nie die echte Kartenbibliothek anfassen
 	AvatarStore.path = "user://avatar_e2e.json"
+	Konto.prepare_local()
 	change_scene_to_file("res://src/ui/main_menu/main_menu.tscn")
 	_run()
 
 
 func _run() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
-	_wipe()
 	await _frames(40)
+	await _sign_in_local()
+	_wipe()
 	if "neu" in _args:
 		await _neu()
 	else:
@@ -32,6 +35,22 @@ func _run() -> void:
 	_wipe()
 	print("UI E2E ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
+
+
+func _sign_in_local() -> void:
+	var mask: Node = current_scene.get_node_or_null("LoginScreen")
+	_check("Anmeldemaske beim Start", mask != null)
+	if mask != null:
+		await _register_in(mask, "Tester", "tester@e2e.test")
+		_check("Anmeldemaske: lokal angemeldet", not LocalAccounts.current.is_empty())
+
+
+## In der Anmeldemaske registrieren und warten, bis sie fertig ist.
+func _register_in(mask: Node, nick: String, email: String) -> void:
+	await _click_node(mask.get("switch_button"))
+	Konto.fill(mask, nick, email)
+	await _click_node(mask.get("submit"))
+	await Konto.until_gone(mask, self)
 
 
 func _wipe() -> void:

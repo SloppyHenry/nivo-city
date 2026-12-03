@@ -3,6 +3,7 @@ var _f: int = 0
 
 
 func _initialize() -> void:
+	LocalAccounts.current = {"konto": "konto_dev", "nick": "Dev"}  # ohne Anmeldemaske
 	change_scene_to_file("res://src/ui/main_menu/main_menu.tscn")
 
 
