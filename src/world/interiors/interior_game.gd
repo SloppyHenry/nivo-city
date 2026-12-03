@@ -1,0 +1,228 @@
+class_name InteriorGame
+extends Node
+## Innenräume im echten Spiel (GI Phase B). Meldet die betretbaren Gebäude der
+## Stadt beim [InteriorStreamer] an, gibt der Spielfigur drinnen Wände und
+## Etagen ([InteriorBody]), öffnet mit der Interaktionstaste das Tastenfeld im
+## Aufzug und meldet den Ort nach oben ([signal place_changed]).
+
+## Neuer Ort: {} draußen, sonst {"gebaeude": id, "stock": n}.
+signal place_changed(place: Dictionary)
+
+## So nah an Tür oder Grundriss gilt die Etagen-Kollision statt der Grundstücke.
+const NEAR_DOOR := 2.5
+const SCAN_MS := 3000
+const HINT_KEYS := "F: Tastenfeld"
+const HINT_PAD := "X: Tastenfeld"
+const PANEL_KEYS := "Pfeile/WASD: wählen · Eingabe/Klick: fahren · F/Esc: zurück"
+const PANEL_PAD := "Steuerkreuz: wählen · A: fahren · B/X: zurück"
+
+var streamer := InteriorStreamer.new()
+## Ort der Figur, wie zuletzt gemeldet.
+var place: Dictionary = {}
+var _modes: PlayerModeSwitch = null
+var _avatar: AvatarController = null
+var _ids: Array[String] = []
+var _buildings: Node = null
+var _next_scan := 0
+var _hint := Label.new()
+var _panel: InteriorLiftPanel = null
+
+
+## [scene]: Scene3D der Welt; [buildings]: die Stadt; [hud]: für den Hinweis.
+func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasLayer) -> void:
+	_modes = modes
+	streamer.name = "Innenraeume"
+	streamer.loader.catalog = InteriorCatalog.load_file()
+	scene.add_child(streamer)
+	streamer.lift_arrived.connect(_on_lift_arrived)
+	_buildings = buildings
+	_hint.visible = false
+	_hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
+	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
+	_hint.add_theme_constant_override("outline_size", 4)
+	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.position.y -= 80
+	hud.add_child(_hint)
+	InputHint.attach(_hint, HINT_KEYS, HINT_PAD)
+
+
+## Meldet ein Gebäude an, wenn es betretbar ist; gibt den Ort-Index zurück (-1 sonst).
+func add_building(model_key: String, xf: Transform3D, buildings: Node = null) -> int:
+	var cat := streamer.loader.catalog
+	if not cat.has(model_key) or bool(cat.entry(model_key).get("instanz", false)):
+		return -1
+	var id := site_id(model_key, xf)
+	if _ids.has(id):
+		return _ids.find(id)
+	var shell: InteriorCityShell = null
+	if buildings != null:
+		shell = InteriorCityShell.lazy(buildings, model_key, xf)
+	_ids.append(id)
+	return streamer.add_site(model_key, xf, shell)
+
+
+## Sucht in den Stadt-Stapeln betretbare Modelle (die Stadt baut nach dem Laden
+## der Karte und im Bau-Modus neu, darum regelmäßig).
+func scan_city() -> void:
+	if _buildings == null or not is_instance_valid(_buildings):
+		return
+	var cat := streamer.loader.catalog
+	for key: String in cat.keys():
+		var prefix := key.replace("/", "_") + "_"
+		for child: Node in _buildings.get_children():
+			var mmi := child as MultiMeshInstance3D
+			if mmi == null or not String(mmi.name).begins_with(prefix):
+				continue
+			if String(mmi.name).ends_with(CityBuildings.FERN):
+				continue
+			for i: int in mmi.multimesh.instance_count:
+				var xf := mmi.multimesh.get_instance_transform(i)
+				if xf.origin.y > InteriorCityShell.AWAY.y + 1.0:
+					add_building(key, xf, _buildings)
+
+
+## Kennung eines Gebäudes auf der Karte (Modell + Lage), auch für den Server.
+static func site_id(model_key: String, xf: Transform3D) -> String:
+	return "%s@%d,%d" % [model_key, roundi(xf.origin.x), roundi(xf.origin.z)]
+
+
+func site_count() -> int:
+	return _ids.size()
+
+
+func _physics_process(_delta: float) -> void:
+	if Time.get_ticks_msec() >= _next_scan:
+		_next_scan = Time.get_ticks_msec() + SCAN_MS
+		scan_city()
+	var avatar := _modes.avatar if _modes != null else null
+	if avatar != _avatar:
+		_attach(avatar)
+	if _avatar == null:
+		_set_place({})
+		return
+	var fwd := Vector3(sin(_avatar.yaw), 0.0, cos(_avatar.yaw))
+	streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
+	var at := _where(_avatar.position)
+	_hint.visible = _panel != null or (at.x >= 0 and _lift_of(at.x) >= 0)
+	if at.x < 0:
+		_set_place({})
+	else:
+		_set_place({"gebaeude": _ids[at.x], "stock": streamer.room_of(at.x).current_floor})
+
+
+func _attach(avatar: AvatarController) -> void:
+	_close_panel()
+	_avatar = avatar
+	if avatar != null:
+		avatar.blocker = _block
+		avatar.camera_clip = _clip
+
+
+## Für [AvatarController.blocker]: drinnen und an der Tür gilt die Etagen-Kollision.
+func _block(from: Vector3, to: Vector3) -> Variant:
+	if _near_room(to) < 0 and _near_room(from) < 0:
+		return null
+	if streamer.is_riding() or _panel != null:
+		return from
+	return InteriorBody.move(_avatar.get_world_3d().direct_space_state, from, to)
+
+
+func _clip(pivot: Vector3, at: Vector3) -> Vector3:
+	if _near_room(pivot) < 0:
+		return at
+	return InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
+
+
+## Ort-Index, in dessen geladenem Raum (oder an dessen Tür) [p] liegt, sonst -1.
+func _near_room(p: Vector3) -> int:
+	for i: int in _ids.size():
+		var room := streamer.room_of(i)
+		if room == null:
+			continue
+		if room.contains(p) or _flat(streamer.door_world(i) - p) <= NEAR_DOOR:
+			return i
+	return -1
+
+
+## (Ort, 0) wenn [p] drinnen steht, sonst (-1, 0).
+func _where(p: Vector3) -> Vector2i:
+	for i: int in _ids.size():
+		var room := streamer.room_of(i)
+		if room != null and room.contains(p):
+			return Vector2i(i, 0)
+	return Vector2i(-1, 0)
+
+
+func _lift_of(site: int) -> int:
+	var room := streamer.room_of(site)
+	return -1 if room == null else room.lift_at(room.to_local(_avatar.position))
+
+
+func _set_place(p: Dictionary) -> void:
+	if p != place:
+		place = p
+		place_changed.emit(p)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _panel != null:
+		var view := _avatar.camera.get_viewport()
+		if _panel.handle_input(event, _mouse_in(view, event)):
+			get_viewport().set_input_as_handled()
+		return
+	if _avatar == null or not event.is_action_pressed("interact"):
+		return
+	var site := _where(_avatar.position).x
+	if site < 0 or _lift_of(site) < 0:
+		return
+	get_viewport().set_input_as_handled()
+	_open_panel(site, _lift_of(site))
+
+
+func _open_panel(site: int, lift: int) -> void:
+	_panel = streamer.room_of(site).lifts[lift].panel
+	_panel.floor_chosen.connect(_on_floor_chosen.bind(site, lift))
+	_panel.closed.connect(_on_panel_closed, CONNECT_ONE_SHOT)
+	_panel.open(_avatar.camera.get_viewport())
+	_avatar.body.visible = false  # steht direkt vor dem Feld, sonst im Bild
+	InputHint.attach(_hint, PANEL_KEYS, PANEL_PAD)
+
+
+func _on_floor_chosen(floor_index: int, site: int, lift: int) -> void:
+	streamer.ride_lift(site, lift, floor_index, _avatar)
+
+
+func _on_lift_arrived(_site: int, _floor: int) -> void:
+	_close_panel()
+
+
+func _close_panel() -> void:
+	if _panel != null and _panel.is_open:
+		_panel.close()
+	_on_panel_closed()
+
+
+func _on_panel_closed() -> void:
+	if _panel != null:
+		for c: Dictionary in _panel.floor_chosen.get_connections():
+			_panel.floor_chosen.disconnect(c["callable"])
+		if _panel.closed.is_connected(_on_panel_closed):
+			_panel.closed.disconnect(_on_panel_closed)
+	_panel = null
+	InputHint.attach(_hint, HINT_KEYS, HINT_PAD)
+	if _avatar != null:
+		_avatar.body.visible = true
+		_avatar.camera.make_current()
+
+
+## Mausposition in Bildpunkten des 3D-Viewports (Pixel-Viewport ist kleiner).
+func _mouse_in(view: Viewport, event: InputEvent) -> Vector2:
+	var mouse := event as InputEventMouse
+	if mouse == null or not view is SubViewport:
+		return Vector2.ZERO
+	var size := Vector2((view as SubViewport).size)
+	return mouse.position * size / get_viewport().get_visible_rect().size
+
+
+static func _flat(v: Vector3) -> float:
+	return Vector2(v.x, v.z).length()

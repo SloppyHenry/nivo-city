@@ -142,6 +142,13 @@ func handle_input(event: InputEvent, view_pos := Vector2.ZERO) -> bool:
 			KEY_ESCAPE, KEY_F:
 				close()
 		return true
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed:
+		_pad(pad.button_index)
+		return true
+	if event.is_action_pressed("interact"):
+		close()
+		return true
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var i := key_at(view_pos)
@@ -150,6 +157,22 @@ func handle_input(event: InputEvent, view_pos := Vector2.ZERO) -> bool:
 			press()
 		return true
 	return false
+
+
+func _pad(button: JoyButton) -> void:
+	match button:
+		JOY_BUTTON_DPAD_LEFT:
+			move(-1, 0)
+		JOY_BUTTON_DPAD_RIGHT:
+			move(1, 0)
+		JOY_BUTTON_DPAD_UP:
+			move(0, 1)
+		JOY_BUTTON_DPAD_DOWN:
+			move(0, -1)
+		JOY_BUTTON_A:
+			press()
+		JOY_BUTTON_B, JOY_BUTTON_X:
+			close()
 
 
 ## Farben: Ziel orange, aktuelle Etage grün, Auswahl pink, sonst cyan.

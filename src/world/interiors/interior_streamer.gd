@@ -40,9 +40,14 @@ func _ready() -> void:
 
 ## Meldet ein betretbares Gebäude der Stadt an; gibt den Index zurück.
 ## [shell]: dessen Außenhülle in der Stadt (Fensterleuchten werden zu Glas, solange innen da ist).
-func add_site(model_key: String, xf: Transform3D, shell: Node = null) -> int:
+## Eine Node wird versteckt, ein [InteriorCityShell] weggeschaltet.
+func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 	_sites.append({"key": model_key, "xf": xf, "shell": shell, "room": null, "fern_seit": 0.0})
 	return _sites.size() - 1
+
+
+func site_key(site: int) -> String:
+	return _sites[site]["key"]
 
 
 func room_of(site: int) -> InteriorRoom:
@@ -77,8 +82,11 @@ func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
 	s["drin"] = inside
-	if s["shell"] != null:
-		(s["shell"] as Node3D).visible = not inside
+	var shell: Object = s["shell"]
+	if shell is Node3D:
+		(shell as Node3D).visible = not inside
+	elif shell is InteriorCityShell:
+		(shell as InteriorCityShell).set_shown(not inside)
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).show_shell(inside)
 

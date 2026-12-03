@@ -37,6 +37,11 @@ static func attach(world: Node) -> void:
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
 	client.players_changed.connect(others.show_players)
 	client.profile_received.connect(others.set_profile)
+	var interiors := InteriorGame.new()
+	interiors.name = "InteriorGame"
+	world.add_child(interiors)
+	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
+	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 
 
 static func _host(link: GameLink) -> GameHost:
