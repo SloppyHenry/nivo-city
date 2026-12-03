@@ -36,6 +36,7 @@ func start(with_photos: bool) -> void:
 	await _go(door - out * 1.6)
 	await _wait(0.8)
 	await _shot("3_innen")
+	await _guest_shot(door - out * 4.0 + out.cross(Vector3.UP) * 1.3)
 	_section("annaehern_betreten", _stuck(door - out * 1.6))
 	await _lift_trip()
 	await _apartment()
@@ -137,6 +138,24 @@ func _lift_trip() -> void:
 	await _arrived()
 	await _wait(0.5)
 	_section("aufzug_e0", "Etage %d" % room.current_floor)
+
+
+## Bild mit einem Mitspieler in der Lobby (Anzeige wie aus `mitspieler`; das Netz
+## selbst prüft gi_e2e.sh).
+func _guest_shot(p: Vector3) -> void:
+	var others := get_tree().current_scene.get_node_or_null(
+		"PixelViewport/SubViewport/Scene3D/RemotePlayers"
+	)
+	if others == null or not photos:
+		return
+	var face := atan2(p.x - _modes.avatar.position.x, p.z - _modes.avatar.position.z) + PI
+	var entry := {"id": "gast", "name": "Ben", "x": p.x, "z": p.z, "yaw": face, "modus": 1}
+	for i: int in 8:
+		others.call("show_players", [entry])
+		await get_tree().process_frame
+	await _wait(0.6)
+	await _shot("3b_mitspieler_lobby")
+	others.call("show_players", [])
 
 
 ## Taste W: Blende, Wohnung, an die Wohnungstür, F: zurück in die Kabine.

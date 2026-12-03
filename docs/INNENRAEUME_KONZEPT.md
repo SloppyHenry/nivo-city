@@ -98,7 +98,13 @@ Neu unter `src/world/interiors/` (keine Änderung an Stadt, Spieler oder Netz in
 | `interior_look.gd` | Innen-Materialien (Neon gedämpft, Fenster klar), nur Hauptthread |
 | `interior_lift.gd` | sichtbare Kabine mit Schiebetüren |
 | `interior_streamer.gd` | Mischform: Vorladen, Freigabe, `ride_lift`, `open_instance` |
+| `interior_lift_panel.gd` | Tastenfeld in der Kabine, Nahansicht, Taste W (Wohnung) |
+| `interior_game.gd` | Phase B: Einbau ins Spiel (Gebäude aus den Stadt-Stapeln, Figur, Interaktion, Ort) |
+| `interior_body.gd` | Phase B: Figur drinnen (Kugel gleitet an Wänden, Boden per Strahl), Kamera vor Wänden |
+| `interior_city_shell.gd` | Phase B: eine MultiMesh-Instanz der Stadt-Hülle weg- und zurückschalten |
+| `interior_home.gd` | Phase B: eigene Wohnung mit Blende (Daten `wohnungen.json`) |
+| `src/game/server/server_place.gd` | Phase B: Ort je Spieler prüfen, gleicher Ort, eigene Wohnung |
 
 Regel: Im Thread keine Materialien anlegen oder ändern (Verklemmung mit dem Hauptthread).
 
-Phase B: Türen der Stadtgebäude als Vorlade-Auslöser, Interaktion (Aufzug, Sonderorte), Blende, Third-Person-Kamera innen, Stadt gröber, Server-Ort, Mitspieler-Filter.
+Phase B (umgesetzt, siehe FORTSCHRITT GI B.1–B.3): Türen der Stadtgebäude als Vorlade-Auslöser, Interaktion (Aufzug, Wohnung), Blende, Third-Person-Kamera innen, Server-Ort, Mitspieler-Filter. Offen: Stadt drinnen gröber (Aktivitätsstufe), Lokale/Justiz in der Stadt.
