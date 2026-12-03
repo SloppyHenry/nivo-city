@@ -73,7 +73,11 @@ static func spot(raw: Variant) -> Dictionary:
 	var mode := int(d["modus"])
 	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or mode < 0 or mode > MAX_MODE:
 		return {}
-	return {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
+	var out := {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
+	var place := ServerPlace.of(d.get("ort"))
+	if not place.is_empty():
+		out["ort"] = place
+	return out
 
 
 static func _amount(value: Variant, fallback: int) -> int:

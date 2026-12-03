@@ -164,6 +164,9 @@ static func sanitize(raw: Variant) -> Dictionary:
 		},
 		"datum": str(d.get("datum", "")).left(40),
 	}
+	var place := ServerPlace.of(s.get("ort"))
+	if not place.is_empty():
+		out["spieler"]["ort"] = place
 	out.merge(ServerSections.sanitize(d if int(version) == VERSION else _from_v1(d)))
 	return out
 

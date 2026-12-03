@@ -40,9 +40,23 @@ func _ready() -> void:
 
 ## Meldet ein betretbares Gebäude der Stadt an; gibt den Index zurück.
 ## [shell]: dessen Außenhülle in der Stadt (Fensterleuchten werden zu Glas, solange innen da ist).
-func add_site(model_key: String, xf: Transform3D, shell: Node = null) -> int:
+## Eine Node wird versteckt, ein [InteriorCityShell] weggeschaltet.
+func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 	_sites.append({"key": model_key, "xf": xf, "shell": shell, "room": null, "fern_seit": 0.0})
 	return _sites.size() - 1
+
+
+## Aufzüge von [site] mit Taste W (vor dem ersten Laden).
+func set_home_key(site: int, on: bool) -> void:
+	_sites[site]["wohnung"] = on
+
+
+func site_count() -> int:
+	return _sites.size()
+
+
+func site_key(site: int) -> String:
+	return _sites[site]["key"]
 
 
 func room_of(site: int) -> InteriorRoom:
@@ -77,8 +91,11 @@ func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
 	s["drin"] = inside
-	if s["shell"] != null:
-		(s["shell"] as Node3D).visible = not inside
+	var shell: Object = s["shell"]
+	if shell is Node3D:
+		(shell as Node3D).visible = not inside
+	elif shell is InteriorCityShell:
+		(shell as InteriorCityShell).set_shown(not inside)
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).show_shell(inside)
 
@@ -126,14 +143,22 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 	lift_arrived.emit(site, target)
 
 
+## Etage [floor_index] von [site] laden und zeigen (gespeicherter Ort).
+func request_floor(site: int, floor_index: int) -> void:
+	_want(site, floor_index, false)
+
+
 ## Ziel-Etage der laufenden Fahrt, sonst -1.
 func ride_target() -> int:
 	return int(_ride.get("ziel", -1))
 
 
 ## Sonderort [model_key] als Instanz unter der Karte (mit Hülle); Index zurück.
-func open_instance(model_key: String, slot := 0) -> int:
+## [at]: Lage in xz (sonst Platz [slot]); die Instanz liegt immer bei [const INSTANCE_Y].
+func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
 	var xf := Transform3D(Basis(), Vector3(slot * 100.0, INSTANCE_Y, 0.0))
+	if at != Vector3.INF:
+		xf.origin = Vector3(at.x, INSTANCE_Y, at.z)
 	var site := add_site(model_key, xf)
 	_sites[site]["instanz"] = true
 	_want(site, 0, true)
@@ -178,6 +203,7 @@ func _show(s: Dictionary, data: Dictionary) -> void:
 		room = InteriorRoom.new()
 		room.name = "Innen_" + String(s["key"]).get_file()
 		room.transform = s["xf"]
+		room.home_key = bool(s.get("wohnung", false))
 		add_child(room)
 		s["room"] = room
 	var before := room.current_floor

@@ -1,8 +1,8 @@
 class_name PositionBroadcast
 extends RefCounted
 ## Rundsendung `mitspieler`: Jeder angemeldete Spieler erfährt die Lage aller anderen, die
-## zu Fuß oder im Auto sind, höchstens zehnmal je Sekunde und spätestens nach
-## [constant REFRESH] auch ohne Änderung. Wer allein ist, bekommt nichts.
+## zu Fuß oder im Auto und am selben Ort ([ServerPlace]) sind, höchstens zehnmal je
+## Sekunde und spätestens nach [constant REFRESH] auch ohne Änderung. Wer allein ist, bekommt nichts.
 
 const INTERVAL := 0.1
 const REFRESH := 1.0
@@ -23,7 +23,10 @@ func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
 	_wait = maxf(_wait + INTERVAL, 0.0)
 	var shown := _visible(players)
 	for player: PlayerRecord in players:
-		var others := shown.filter(func(e: Dictionary) -> bool: return e["id"] != player.id)
+		var others := shown.filter(
+			func(e: Dictionary) -> bool:
+				return e["id"] != player.id and ServerPlace.same(e.get("ort", {}), player.place)
+		)
 		var last: Dictionary = _sent.get(player.id, {"liste": [], "age": 0.0})
 		var changed: bool = others != last["liste"]
 		var stale: bool = not others.is_empty() and float(last["age"]) >= REFRESH
@@ -52,6 +55,7 @@ static func _visible(players: Array[PlayerRecord]) -> Array:
 						"z": snappedf(p.position.y, 0.01),
 						"yaw": snappedf(p.yaw, 0.001),
 						"modus": p.mode,
+						"ort": p.place.duplicate(),
 					}
 				)
 			)

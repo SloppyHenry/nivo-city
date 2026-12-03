@@ -8,6 +8,8 @@ extends Node3D
 
 signal floor_chosen(floor_index: int)
 signal closed
+## Taste W: zur eigenen Wohnung ([method build] mit [param home]).
+signal home_chosen
 
 const COLUMNS := 4
 const KEY := 0.058
@@ -28,16 +30,17 @@ var _current := 0
 var _target := -1
 
 
-func build(floor_count: int) -> void:
+func build(floor_count: int, home := false) -> void:
 	floors = maxi(floor_count, 1)
-	var rows := ceili(float(floors) / COLUMNS)
+	var keys := floors + int(home)
+	var rows := ceili(float(keys) / COLUMNS)
 	var size := Vector2(
 		COLUMNS * (KEY + GAP) - GAP + 2 * MARGIN, rows * (KEY + GAP) - GAP + 2 * MARGIN + DISPLAY
 	)
 	add_child(
 		_box(Vector3(size.x, size.y, 0.02), Vector3(0, 0, -0.01), NeonPalette.METAL_DARK, 0.0)
 	)
-	for i: int in floors:
+	for i: int in keys:
 		var col := i % COLUMNS
 		var row := i / COLUMNS
 		var p := Vector3(
@@ -46,7 +49,7 @@ func build(floor_count: int) -> void:
 			0.006
 		)
 		var key := _box(Vector3(KEY, KEY, 0.012), p, NeonPalette.METAL, 0.0)
-		key.add_child(_label("EG" if i == 0 else str(i), Vector3(0, 0, 0.008), 40))
+		key.add_child(_label(_name_of(i), Vector3(0, 0, 0.008), 40))
 		add_child(key)
 		_keys.append(key)
 	_display = _label("", Vector3(0, size.y / 2 - DISPLAY / 2 - 0.01, 0.004), 56)
@@ -97,12 +100,25 @@ func close() -> void:
 
 ## Auswahl verschieben (Spalten/Reihen, Reihe 0 unten).
 func move(dx: int, dy: int) -> void:
-	selected = clampi(selected + dx + dy * COLUMNS, 0, floors - 1)
+	selected = clampi(selected + dx + dy * COLUMNS, 0, _keys.size() - 1)
 	_refresh()
 
 
 func press() -> void:
-	floor_chosen.emit(selected)
+	if selected >= floors:
+		home_chosen.emit()
+	else:
+		floor_chosen.emit(selected)
+
+
+func has_home() -> bool:
+	return _keys.size() > floors
+
+
+func _name_of(i: int) -> String:
+	if i >= floors:
+		return "W"
+	return "EG" if i == 0 else str(i)
 
 
 ## Taste unter dem Bildpunkt [screen] der Nahkamera, sonst -1.
@@ -119,6 +135,16 @@ func key_at(screen: Vector2) -> int:
 		if absf(local.x - k.x) <= KEY / 2 and absf(local.y - k.y) <= KEY / 2:
 			return i
 	return -1
+
+
+## Mausposition von [event] in Bildpunkten von [view] (der Pixel-Viewport ist
+## kleiner als das Fenster); ohne Maus (0, 0).
+static func view_point(view: Viewport, event: InputEvent) -> Vector2:
+	var mouse := event as InputEventMouse
+	if mouse == null or not view is SubViewport:
+		return Vector2.ZERO
+	var window := view.get_tree().root.get_visible_rect().size
+	return mouse.position * Vector2((view as SubViewport).size) / window
 
 
 ## Eingabe, solange offen; true = verbraucht. [view_pos]: Mausposition im
@@ -142,6 +168,13 @@ func handle_input(event: InputEvent, view_pos := Vector2.ZERO) -> bool:
 			KEY_ESCAPE, KEY_F:
 				close()
 		return true
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed:
+		_pad(pad.button_index)
+		return true
+	if event.is_action_pressed("interact"):
+		close()
+		return true
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var i := key_at(view_pos)
@@ -152,10 +185,26 @@ func handle_input(event: InputEvent, view_pos := Vector2.ZERO) -> bool:
 	return false
 
 
-## Farben: Ziel orange, aktuelle Etage grün, Auswahl pink, sonst cyan.
+func _pad(button: JoyButton) -> void:
+	match button:
+		JOY_BUTTON_DPAD_LEFT:
+			move(-1, 0)
+		JOY_BUTTON_DPAD_RIGHT:
+			move(1, 0)
+		JOY_BUTTON_DPAD_UP:
+			move(0, 1)
+		JOY_BUTTON_DPAD_DOWN:
+			move(0, -1)
+		JOY_BUTTON_A:
+			press()
+		JOY_BUTTON_B, JOY_BUTTON_X:
+			close()
+
+
+## Farben: Ziel orange, aktuelle Etage grün, Auswahl pink, W gelb, sonst cyan.
 func _refresh() -> void:
 	for i: int in _keys.size():
-		var c := NeonPalette.NEON_CYAN
+		var c := NeonPalette.NEON_YELLOW if i >= floors else NeonPalette.NEON_CYAN
 		var glow := 0.15
 		if i == _target:
 			c = NeonPalette.NEON_ORANGE

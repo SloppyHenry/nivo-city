@@ -51,7 +51,8 @@ func show_profile(profile: Dictionary) -> void:
 
 ## Zur Zeit [param time] an die geglättete Lage stellen; [param road] gibt dem Auto Höhe
 ## und Neigung.
-func advance(time: float, delta: float, road: RoadHeight = null) -> void:
+## [param ground]: Bodenhöhe zu Fuß (drinnen die Etage, siehe [member RemotePlayers.ground_y]).
+func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) -> void:
 	var pose := buffer.sample(time)
 	if pose.is_empty():
 		return
@@ -62,7 +63,7 @@ func advance(time: float, delta: float, road: RoadHeight = null) -> void:
 	var at: Vector2 = pose["pos"]
 	var yaw := float(pose["yaw"])
 	var before := position
-	position = Vector3(at.x, 0.0, at.y)
+	position = Vector3(at.x, 0.0 if driving else ground, at.y)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if driving and road != null:
 		var tilt := CarPose.solve(road, at, yaw, near)

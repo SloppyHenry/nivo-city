@@ -54,17 +54,46 @@ static func triangle_count(mesh: Mesh) -> int:
 ## Teil von [mesh] mit allen Dreiecken, deren Höhen [y0, y1] berühren.
 ## Materialien bleiben je Fläche erhalten; leere Flächen entfallen.
 static func slice(mesh: Mesh, y0: float, y1: float) -> ArrayMesh:
-	var out := ArrayMesh.new()
+	return to_mesh(slice_surfaces(surfaces(mesh), y0, y1))
+
+
+## Flächen von [mesh] als Kopie im Speicher: [[arrays, material], …]. Einmal je
+## Modell lesen: `surface_get_arrays` wartet auf den RenderingServer, das hielt
+## beim Etagenbau im Thread den Hauptthread an (Ruckler bei der Aufzugsfahrt).
+static func surfaces(mesh: Mesh) -> Array:
+	var out := []
 	if mesh == null:
 		return out
 	for s: int in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
-		var keep := _band_indices(arrays, y0 - EPS, y1 + EPS)
-		if keep.is_empty():
-			continue
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _compact(arrays, keep))
-		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+		out.append([mesh.surface_get_arrays(s), mesh.surface_get_material(s)])
 	return out
+
+
+## Wie [method slice], aber auf [method surfaces]-Listen (ohne RenderingServer).
+static func slice_surfaces(surfs: Array, y0: float, y1: float) -> Array:
+	var out := []
+	for surf: Array in surfs:
+		var keep := _band_indices(surf[0], y0 - EPS, y1 + EPS)
+		if not keep.is_empty():
+			out.append([_compact(surf[0], keep), surf[1]])
+	return out
+
+
+static func to_mesh(surfs: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for surf: Array in surfs:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf[0])
+		out.surface_set_material(out.get_surface_count() - 1, surf[1])
+	return out
+
+
+static func surface_triangles(surfs: Array) -> int:
+	var n := 0
+	for surf: Array in surfs:
+		var idx: PackedInt32Array = (surf[0] as Array)[Mesh.ARRAY_INDEX]
+		var verts: PackedVector3Array = (surf[0] as Array)[Mesh.ARRAY_VERTEX]
+		n += (idx.size() if not idx.is_empty() else verts.size()) / 3
+	return n
 
 
 ## Etage eines Punkts bei [height] je Etage (Boden je Etage leicht erhöht).

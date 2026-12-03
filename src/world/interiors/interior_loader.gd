@@ -77,6 +77,13 @@ func release(model_key: String) -> void:
 			_floor_order.erase(job)
 
 
+## Vergisst auch das Modell (Messläufe: kalt annähern).
+func drop_model(model_key: String) -> void:
+	release(model_key)
+	_models.erase(model_key)
+	_model_order.erase(model_key)
+
+
 func _process(_delta: float) -> void:
 	_poll()
 

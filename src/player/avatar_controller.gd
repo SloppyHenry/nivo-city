@@ -25,6 +25,11 @@ var lots: Array[Rect2] = []
 var camera: OrbitCamera
 ## Die sichtbare Figur.
 var body: Avatar
+## Innenräume (GI): `func(from: Vector3, to: Vector3) -> Variant`; ein Vector3 ersetzt
+## die Grundstücks-Kollision (Wände, Etagenhöhe), null heißt draußen.
+var blocker: Callable = Callable()
+## Innenräume: `func(pivot: Vector3, at: Vector3) -> Vector3`, rückt die Kamera vor Wände.
+var camera_clip: Callable = Callable()
 ## Profil, nach dem die Figur gebaut ist.
 var _profile: Dictionary = {}
 
@@ -52,8 +57,8 @@ func show_profile(profile: Dictionary) -> void:
 ## Stellt die Figur auf [param pos] (xz) mit Blickrichtung [param p_yaw], Kamera dahinter.
 func place(pos: Vector2, p_yaw: float) -> void:
 	yaw = p_yaw
-	position = Vector3(pos.x, 0.0, pos.y)
-	position = _collide(position)
+	var at := Vector3(pos.x, position.y, pos.y)
+	position = _move(at, at)  # Sprung: keine Wandprüfung auf dem Weg
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
 		camera.reset_behind(yaw)
@@ -111,7 +116,7 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	var speed: float = RUN_SPEED if run else WALK_SPEED
 	var before: Vector3 = position
 	var f: Vector2 = dir * speed * delta
-	position = _collide(position + Vector3(f.x, 0.0, f.y))
+	position = _move(position, position + Vector3(f.x, 0.0, f.y))
 	rotation = Vector3(0.0, yaw, 0.0)
 	if body != null:
 		# Gegen die Wand steht die Figur.
@@ -126,7 +131,19 @@ func _look_with_stick(delta: float) -> void:
 
 
 func _follow(delta: float) -> void:
-	camera.follow(position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0), lots, delta)
+	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0)
+	camera.follow(pivot, lots, delta)
+	if camera_clip.is_valid() and camera.is_inside_tree():
+		camera.global_position = camera_clip.call(pivot, camera.global_position)
+
+
+## Drinnen bestimmt [member blocker] die Lage, draußen die Grundstücke.
+func _move(from: Vector3, to: Vector3) -> Vector3:
+	if blocker.is_valid():
+		var inside: Variant = blocker.call(from, to)
+		if inside != null:
+			return inside as Vector3
+	return _collide(to)
 
 
 ## Schiebt den Punkt aus allen Baugrundstücken heraus und hält ihn am Boden.

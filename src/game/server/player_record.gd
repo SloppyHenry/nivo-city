@@ -18,6 +18,8 @@ var yaw: float = 0.0
 var mode: int = PlayerModeSwitch.Mode.VOGEL
 ## true, wenn je eine Lage anerkannt oder aus dem Weltstand übernommen wurde.
 var has_spot: bool = false
+## Ort drinnen ([ServerPlace]); {} draußen.
+var place: Dictionary = {}
 ## Serverzeit in Sekunden, zu der die Lage anerkannt wurde.
 var seen_at: float = 0.0
 ## Wegvorrat in m und Zeit des letzten Umsteige-Zuschlags ([MovementCheck]).
@@ -43,7 +45,10 @@ func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
 func spot_dict() -> Dictionary:
 	if not has_spot:
 		return {}
-	return {"x": position.x, "z": position.y, "yaw": yaw, "modus": mode}
+	var out := {"x": position.x, "z": position.y, "yaw": yaw, "modus": mode}
+	if not place.is_empty():
+		out["ort"] = place.duplicate()
+	return out
 
 
 ## Gespeicherte Lage übernehmen (geprüft, siehe [method ServerSections.spot]).
@@ -53,6 +58,7 @@ func restore_spot(spot: Dictionary) -> void:
 	position = Vector2(float(spot["x"]), float(spot["z"]))
 	yaw = float(spot["yaw"])
 	mode = int(spot["modus"])
+	place = ServerPlace.of(spot.get("ort"))
 	has_spot = true
 
 

@@ -41,6 +41,8 @@ var holding: bool = false
 var map_checksum: String = ""
 ## Figur, die beim `hallo` gewünscht wird; {} = die der Server kennt.
 var avatar_wish: Dictionary = {}
+## Eigener Ort drinnen ([ServerPlace]), geht mit jeder Bewegung mit; {} draußen.
+var place: Dictionary = {}
 
 var _link: GameLink
 var _name: String = ""
@@ -101,6 +103,8 @@ func _process(delta: float) -> void:
 		var msg := GameMessage.movement(
 			_request_id(), state.player_id, report["pos"], report["yaw"], report["mode"]
 		)
+		if not place.is_empty():
+			msg["ort"] = place
 		_link.send_request(msg)
 
 
