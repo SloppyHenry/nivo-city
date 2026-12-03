@@ -16,6 +16,9 @@ var current_floor := -1
 var stats: Dictionary = {}
 
 var lifts: Array[InteriorLift] = []
+## Etagen-Hülle zeigen (Figur ist drin, Stadt-Hülle aus).
+var shell_shown := false
+var _shell_node: Node3D = null
 var _floor_node: Node3D = null
 
 
@@ -37,6 +40,15 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		InteriorLook.apply(mi)
 		_floor_node.add_child(mi)
+	_shell_node = Node3D.new()
+	_shell_node.name = "Huelle"
+	_shell_node.visible = shell_shown
+	for mesh: ArrayMesh in data.get("huelle", []):
+		var hull := MeshInstance3D.new()
+		hull.mesh = mesh
+		InteriorLook.apply(hull)
+		_shell_node.add_child(hull)
+	_floor_node.add_child(_shell_node)
 	for shape: Shape3D in data["formen"]:
 		var cs := CollisionShape3D.new()
 		cs.shape = shape
@@ -75,6 +87,12 @@ func arrival(door := 0) -> Vector3:
 func exit_point(door := 0) -> Vector3:
 	var d: Dictionary = (model.entry["tueren"] as Array)[door]
 	return d["pos"] + (d["richtung"] as Vector3) * ARRIVE + Vector3(0, 0.3, 0)
+
+
+func show_shell(on: bool) -> void:
+	shell_shown = on
+	if _shell_node != null:
+		_shell_node.visible = on
 
 
 ## Steht der Weltpunkt [world_pos] im Grundriss des Innenraums (mit 0,3 m Rand nach innen)?
@@ -120,12 +138,13 @@ func _place_lifts() -> void:
 		for i: int in model.lifts.size():
 			var lift := InteriorLift.new()
 			lift.name = "Aufzug%d" % (i + 1)
-			lift.build(model.lift_cab, model.lift_door, model.lift_facing[i])
+			lift.build(model.lift_cab, model.lift_door, model.lift_facing[i], model.floors)
 			add_child(lift)
 			lifts.append(lift)
 	for i: int in lifts.size():
 		var l := model.lifts[i]
 		lifts[i].position = Vector3(l.x, floor_y(current_floor) - 0.05, l.z)
+		lifts[i].panel.set_state(current_floor, lifts[i].panel.target_floor())
 
 
 ## Kabinenboden je Aufzug auf dieser Etage (die Kabinen selbst bauen wir nicht,

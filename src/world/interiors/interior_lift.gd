@@ -13,8 +13,12 @@ const LEAF := 0.5
 const FRONT := 0.72
 ## Anzeige über der Tür: leuchtet, solange die Kabine fährt.
 const SIGNAL_SIZE := Vector3(0.5, 0.08, 0.04)
+## Vor dem Neon-Würfel der Kabine (x 0,5–0,75), der sonst das Feld verdeckt.
+const PANEL_POS := Vector3(0.48, 1.35, -0.375)
 
 var facing := Vector3.FORWARD
+## Tastenfeld an der rechten Innenwand.
+var panel: InteriorLiftPanel = null
 var is_open := true
 var _leaves: Array[Node3D] = []
 var _signal: MeshInstance3D = null
@@ -22,7 +26,7 @@ var _tween: Tween = null
 
 
 ## Baut Kabine und Türen. [cab]/[door] dürfen fehlen (dann Ersatzkörper).
-func build(cab: Mesh, door: Mesh, dir: Vector3) -> void:
+func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1) -> void:
 	facing = dir
 	basis = Basis.looking_at(dir, Vector3.UP)
 	if cab != null:
@@ -47,6 +51,12 @@ func build(cab: Mesh, door: Mesh, dir: Vector3) -> void:
 	_signal.material_override = _signal_material(false)
 	add_child(_signal)
 	_place_leaves(1.0)
+	panel = InteriorLiftPanel.new()
+	panel.name = "Tastenfeld"
+	panel.position = PANEL_POS
+	panel.rotation.y = -PI / 2  # Vorderseite zeigt in die Kabine (-X)
+	add_child(panel)
+	panel.build(floor_count)
 
 
 ## Türen auf ([open] = true) oder zu; [signal doors_moved] nach der Bewegung.

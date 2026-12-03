@@ -96,12 +96,18 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			solid.append(hit if floors == 1 else InteriorMesh.slice(hit, y0, y1))
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces(solid, doors, _door_floor())
+	# Hülle dieser Etage zum Zeichnen, solange die Figur drin ist (die Stadt-Hülle
+	# ist dann aus). Nicht in Instanzen, dort steckt sie schon in [visual].
+	var shell_parts: Array[ArrayMesh] = []
+	if _shell != null and not with_shell:
+		shell_parts.append(_shell if floors == 1 else InteriorMesh.slice(_shell, y0, y1))
 	var tris := 0
 	for part: ArrayMesh in visual:
 		tris += InteriorMesh.triangle_count(part)
 	return {
 		"etage": index,
 		"meshes": visual,
+		"huelle": shell_parts,
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"dreiecke": tris,

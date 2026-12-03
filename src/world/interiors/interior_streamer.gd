@@ -70,13 +70,17 @@ func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
 			s["fern_seit"] = 0.0
 
 
-## Fensterglas nur, solange die Figur im Gebäude steht; die Außensicht bleibt
-## immer unverändert (der Shader macht ohnehin nur die Innenseiten klar).
+## Steht die Figur im Gebäude, ist dessen Stadt-Hülle aus und der Raum zeigt die
+## Hülle nur der aktuellen Etage (Fenster klar). Von außen ändert sich nichts.
+## (Ein Material-Tausch auf der ganzen Stadt-Hülle kostete bis 230 ms je Bild.)
 func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
 	s["drin"] = inside
-	InteriorLook.set_windows_lit(s["shell"], not inside)
+	if s["shell"] != null:
+		(s["shell"] as Node3D).visible = not inside
+	if s["room"] != null:
+		(s["room"] as InteriorRoom).show_shell(inside)
 
 
 func is_riding() -> bool:
@@ -109,12 +113,14 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 		if int(_ride["ziel"]) != chosen:  # Wahl geändert: kurz abwarten, ob noch mehr kommt
 			chosen = int(_ride["ziel"])
 			chosen_at = now
+		cab.panel.set_state(room.current_floor, chosen)
 		if chosen != target and now - chosen_at >= SETTLE_MS:
 			target = chosen
 			t_end = maxi(t_end, now + MIN_RIDE_MS / 2)
 			_want(site, target, false)
 		await get_tree().process_frame
 	_ride = {}
+	cab.panel.set_state(room.current_floor, -1)
 	cab.move_doors(true)
 	await cab.doors_moved
 	lift_arrived.emit(site, target)

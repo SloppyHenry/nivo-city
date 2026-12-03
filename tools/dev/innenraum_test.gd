@@ -6,8 +6,9 @@ extends Node
 ## Messlauf: godot --always-on-top --path . res://tools/dev/innenraum_test.tscn -- --mess
 ## (Fenster muss sichtbar sein, sonst zeichnet macOS nicht und die Zeiten sind
 ## geschönt; mit --ohne-bilder ohne Fotos, deren Auslesen selbst ruckelt.)
-## Tasten: WASD gehen, Q/E drehen, Leertaste springen, am Aufzug Bild hoch/runter
-## (Stockwerkswahl), F12 Bildschirmfoto. Hinein geht man einfach durch die Tür.
+## Tasten: WASD gehen, Q/E drehen, Leertaste springen; in der Kabine F = Tastenfeld
+## (Pfeile + Eingabe oder Klick), Bild hoch/runter = eine Etage, F12 Bildschirmfoto.
+## Hinein geht man einfach durch die Tür.
 
 const SHOT_DIR := "user://innenraum/"
 ## Testgebäude (Stadt-Ersatz): Modell und Lage.
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_hud.position = Vector2(8, 8)
 	add_child(_hud)
 	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
+	streamer.lift_arrived.connect(func(_s: int, _f: int) -> void: _close_panel())
 	if OS.get_cmdline_user_args().has("--mess"):
 		var run := InnenraumMesslauf.new()
 		add_child(run)
@@ -94,6 +96,43 @@ func call_lift(site: int, floor_index: int) -> bool:
 	return true
 
 
+## Tastenfeld der Kabine, in der die Figur steht, öffnen (Taste E).
+func use_panel() -> InteriorLiftPanel:
+	var room := streamer.room_of(1)
+	if room == null:
+		return null
+	var lift := room.lift_at(room.to_local(walker.global_position))
+	if lift < 0:
+		return null
+	var panel := room.lifts[lift].panel
+	if not panel.floor_chosen.is_connected(_on_floor_chosen):
+		panel.floor_chosen.connect(_on_floor_chosen)
+	walker.frozen = true
+	panel.open(walker.camera.get_viewport())
+	return panel
+
+
+## Offenes Tastenfeld oder null.
+func open_panel() -> InteriorLiftPanel:
+	var room := streamer.room_of(1)
+	if room == null:
+		return null
+	for lift: InteriorLift in room.lifts:
+		if lift.panel.is_open:
+			return lift.panel
+	return null
+
+
+func _close_panel() -> void:
+	var panel := open_panel()
+	if panel != null:
+		panel.close()
+
+
+func _on_floor_chosen(floor_index: int) -> void:
+	call_lift(1, floor_index)
+
+
 ## Stellt die Testmöbel in [room] (Wohnung); Szenen vorher per Thread geladen.
 func furnish(room: Node3D) -> void:
 	for f: Array in FURNITURE:
@@ -119,7 +158,7 @@ func _process(_delta: float) -> void:
 	_frame_t = now
 	var fwd := -walker.global_transform.basis.z
 	streamer.update(walker.global_position, fwd, now / 1e6)
-	walker.frozen = streamer.is_riding()
+	walker.frozen = streamer.is_riding() or open_panel() != null
 	var room := streamer.room_of(1)
 	_hud.text = (
 		"%d fps  %s  %s"
@@ -138,14 +177,31 @@ func _process(_delta: float) -> void:
 func _lift_text(room: InteriorRoom) -> String:
 	if streamer.is_riding():
 		return "Aufzug fährt  → Etage %d" % streamer.ride_target()
-	return "Aufzug  Etage %d  (Bild hoch/runter)" % room.current_floor
+	if open_panel() != null:
+		return "Tastenfeld: Pfeile + Eingabe oder Klick, F/Esc zurück"
+	return "Aufzug  Etage %d  (F = Tastenfeld, Bild hoch/runter)" % room.current_floor
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	var panel := open_panel()
+	if panel != null:
+		var vp := scene3d.get_viewport() as SubViewport
+		var pos := Vector2.ZERO
+		if event is InputEventMouse:
+			pos = (
+				(event as InputEventMouse).position
+				* Vector2(vp.size)
+				/ get_viewport().get_visible_rect().size
+			)
+		if panel.handle_input(event, pos):
+			get_viewport().set_input_as_handled()
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.keycode == KEY_F12:
+	if key.keycode == KEY_F:
+		use_panel()
+	elif key.keycode == KEY_F12:
 		shot("handfoto_%d" % Time.get_ticks_msec())
 	elif key.keycode == KEY_PAGEUP or key.keycode == KEY_PAGEDOWN:
 		var room := streamer.room_of(1)
