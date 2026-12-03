@@ -7,11 +7,16 @@ signal rebuilt
 const BASE_FILE := "kleid_00_tshirt"
 ## Ausstattung mit allen 69 Clips (B59–B62); figur_00 hat nur die ersten 30.
 const ANIM_FILE := "kurier"
+## Hüfthöhe der Clip-Figur in Ruhe (≈ Grundkörper 0,681 m) und Schwelle für Hüftbewegung.
+const HIPS_REST := 0.688
+## Clips im Rollstuhl (Blender: Gehen wird Schieben, Sprünge und Hinsetzen fehlen).
+const WHEELCHAIR_FILE := "zub_13_rollstuhl"
+const HIPS_MOVE := 0.05
 
 static var catalog: AvatarCatalog
 static var extractor: PartExtractor
 static var palette: AvatarColors
-static var _library: AnimationLibrary
+static var _libraries: Dictionary = {}
 
 var config: AvatarConfig
 var skeleton: Skeleton3D
@@ -97,6 +102,7 @@ func apply(cfg: AvatarConfig) -> void:
 	for key: String in built:
 		_set_part(key, built[key], base["skin"])
 	_rig.scale = Vector3.ONE * cfg.height
+	_use_clips(cfg)
 	face.set_expression(cfg.expression)
 	rebuilt.emit()
 
@@ -138,23 +144,53 @@ func _set_part(key: String, mesh: ArrayMesh, skin: Skin) -> void:
 		face.attach(mi, AvatarColors.color_of("gesicht", int(config.colors.get("gesicht", 0))))
 
 
-## Clips aus figur_00 (Blender-NLA), Pfade auf "Skeleton3D:Bone" umgeschrieben,
-## Positionsspuren entfernt, weil die Figur andere Körpermaße hat.
-static func _animations() -> AnimationLibrary:
-	if _library:
-		return _library
-	_library = AnimationLibrary.new()
-	var scene: Node = (load(AvatarCatalog.DIR + ANIM_FILE + ".glb") as PackedScene).instantiate()
+## Hüft-Positionsspur nur behalten, wenn die Hüfte sich um mehr als [constant HIPS_MOVE] hebt
+## oder senkt (Sitzen, Liegen, Springen); Gangarten bleiben ohne (G2.8 abgenommen).
+static func _keeps_hips(a: Animation, t: int) -> bool:
+	if a.track_get_type(t) != Animation.TYPE_POSITION_3D:
+		return false
+	if not str(a.track_get_path(t)).ends_with(":Hips"):
+		return false
+	var lo := INF
+	var hi := -INF
+	for k: int in a.track_get_key_count(t):
+		var y: float = (a.track_get_key_value(t, k) as Vector3).y
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	return hi - lo > HIPS_MOVE or absf(lo - HIPS_REST) > HIPS_MOVE
+
+
+## Clips aus [param file] (Blender-NLA), Pfade auf "Skeleton3D:Bone" umgeschrieben,
+## Positionsspuren bis auf die Hüfte (siehe [method _keeps_hips]) entfernt.
+## Der Rollstuhl bringt eigene Clips mit denselben Namen (Schieben statt Gehen).
+static func _animations(file: String = ANIM_FILE) -> AnimationLibrary:
+	if _libraries.has(file):
+		return _libraries[file]
+	var lib := AnimationLibrary.new()
+	var scene: Node = (load(AvatarCatalog.DIR + file + ".glb") as PackedScene).instantiate()
 	var ap: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
 	for n: StringName in ap.get_animation_list():
 		var a: Animation = ap.get_animation(n).duplicate(true)
 		for t: int in range(a.get_track_count() - 1, -1, -1):
-			if a.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			var p := str(a.track_get_path(t))
+			if a.track_get_type(t) != Animation.TYPE_ROTATION_3D and not _keeps_hips(a, t):
 				a.remove_track(t)
 				continue
-			var p := str(a.track_get_path(t))
 			a.track_set_path(t, NodePath("Skeleton3D:" + p.get_slice(":", 1)))
-		GaitClips.apply(str(n), a)
-		_library.add_animation(n, a)
+		if file == ANIM_FILE:
+			GaitClips.apply(str(n), a)
+		lib.add_animation(n, a)
 	scene.free()
-	return _library
+	_libraries[file] = lib
+	return lib
+
+
+## Tauscht die Clips, wenn der Rollstuhl dazukommt oder wegfällt.
+func _use_clips(cfg: AvatarConfig) -> void:
+	var file: String = WHEELCHAIR_FILE if cfg.accessories.has("rollstuhl") else ANIM_FILE
+	if player.get_animation_library("") == _animations(file):
+		return
+	var current: String = player.current_animation
+	player.remove_animation_library("")
+	player.add_animation_library("", _animations(file))
+	player.play(current if player.has_animation(current) else AvatarMotion.IDLE)

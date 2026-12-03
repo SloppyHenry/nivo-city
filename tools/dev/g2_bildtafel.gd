@@ -50,11 +50,16 @@ func _run() -> void:
 	var clips: bool = "clips" in OS.get_cmdline_user_args()
 	var cells: Array[Image] = []
 	var extra: Array = Array(OS.get_cmdline_user_args()).slice(1)
+	var chair: bool = extra.has("rollstuhl")
+	extra.erase("rollstuhl")
 	var list: Array = extra if not extra.is_empty() else CLIPS
 	if clips:
 		for h: float in [0.85, 1.0, 1.15]:
 			for clip: String in list:
-				cells.append(await _shot({"groesse": str(h)}, clip))
+				var c := {"groesse": str(h)}
+				if chair:
+					c["acc"] = "rollstuhl"
+				cells.append(await _shot(c, clip))
 	else:
 		var combos: Array[Dictionary] = PassCheck.pairwise()
 		for i: int in COUNT:
@@ -67,6 +72,9 @@ func _run() -> void:
 
 func _shot(c: Dictionary, clip: String) -> Image:
 	var cfg: AvatarConfig = PassCheck.config_of(c)
+	if c.has("acc"):
+		cfg.parts.erase("acc")
+		cfg.accessories.assign([c["acc"]])
 	cfg.colors["oberteil"] = absi(c.hash()) % 7 + 2
 	cfg.colors["jacke"] = absi(c.hash() / 7) % 7 + 2
 	_figure.apply(cfg)

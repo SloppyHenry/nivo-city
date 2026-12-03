@@ -133,8 +133,8 @@ const WORK: Dictionary = {
 const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske"]
 ## Zubehör-Testbogen: je vier Figuren teilen denselben Körper (Blender `zubehoer_test`), die
 ## Vergleichsfigur für den Unterschied ist die Figur vier Plätze weiter. Zugeordnet nach Namen.
-## Rollstuhl fehlt bewusst: braucht eigene Sitz-Clips (OFFENE_PUNKTE).
-const NO_ACCESSORY: Array[String] = ["rollstuhl"]
+## Rollstuhl: Avatar tauscht dafür die Clips ([constant Avatar.WHEELCHAIR_FILE]).
+const NO_ACCESSORY: Array[String] = []
 
 var _options: Dictionary = {}
 

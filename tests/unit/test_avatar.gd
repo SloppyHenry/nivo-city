@@ -264,3 +264,29 @@ static func _box(mesh: ArrayMesh, skip: Array) -> AABB:
 			out = AABB(pos[i], Vector3.ZERO) if first else out.expand(pos[i])
 			first = false
 	return out
+
+
+## Stilkatalog: Stile ohne Berufskleidung, Farben aus der Palette; Rollstuhl tauscht die Clips.
+func test_styles_and_wheelchair() -> void:
+	var styles: Array[String] = AvatarStyles.names()
+	assert_true(styles.has("streetwear"), "streetwear")
+	assert_false(styles.has("workwear"), "workwear ist Berufskleidung")
+	var c := AvatarConfig.new()
+	AvatarStyles.apply(c, "business", 0)
+	assert_eq(str(c.parts["oberteil"]), "hemd")
+	assert_true(str(c.parts["jacke"]) != "sakko", "kein Sakko")
+	var styled := 0
+	for i: int in 100:
+		var g := AvatarProfile.generate(i)
+		styled += int(str(g.parts["hose"]) == "cargo" and str(g.parts["schuhe"]) == "hightop")
+	assert_true(styled > 0, "Zufall nutzt Stile")
+	var figure := Avatar.new()
+	c.accessories.assign(["rollstuhl"])
+	figure.apply(c)
+	assert_true(figure._meshes.has("acc_rollstuhl"), "Rollstuhl sichtbar")
+	assert_true(figure.player.has_animation("gehen"), "Schieben statt Gehen")
+	assert_false(figure.player.has_animation("springen"), "Rollstuhl-Clips aktiv")
+	c.accessories.clear()
+	figure.apply(c)
+	assert_true(figure.player.has_animation("springen"), "zurück zu den normalen Clips")
+	figure.free()
