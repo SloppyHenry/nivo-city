@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lowlight
+Comment=Lebenssimulation in einer Neon-Stadt
+Exec=lowlight
+Icon=lowlight
+Categories=Game;Simulation;
+Terminal=false

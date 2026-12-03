@@ -1,0 +1,24 @@
+name: Godot einrichten
+description: Lädt Godot und die Export-Vorlagen (Version aus env.GODOT_VERSION), zwischengespeichert.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: cache
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-${{ env.GODOT_VERSION }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+        mkdir -p ~/godot "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+        curl -fsSL -o /tmp/g.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+        unzip -q /tmp/g.zip -d ~/godot && mv ~/godot/Godot_v* ~/godot/godot
+        curl -fsSL -o /tmp/t.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+        unzip -q /tmp/t.tpz -d /tmp/t
+        mv /tmp/t/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+    - shell: bash
+      run: echo "$HOME/godot" >> "$GITHUB_PATH"

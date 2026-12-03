@@ -1,0 +1,84 @@
+# Prüfen bei jedem Push/PR; Pakete für Linux (AppImage, tar.gz), Windows (Setup, zip)
+# und macOS (dmg, zip) bei einem Tag v* oder von Hand. Tag-Läufe hängen sie ans Release.
+name: Spiel
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: ./.github/actions/godot
+      - run: ./tools/check.sh
+
+  export:
+    needs: pruefen
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: ./.github/actions/godot
+      - name: Version aus dem Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: tools/release/build_client.sh linux windows macos
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "build/dist/*linux*\nbuild/dist/*.AppImage" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-roh, path: build/client/windows }
+      - uses: actions/upload-artifact@v4
+        with: { name: macos-roh, path: build/client/macos/Lowlight.zip }
+      - uses: actions/upload-artifact@v4
+        with: { name: zips, path: "build/dist/*-windows.zip\nbuild/dist/*-macos.zip" }
+
+  windows-setup:
+    needs: export
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "installer\nassets/icons\nproject.godot" }
+      - uses: actions/download-artifact@v4
+        with: { name: windows-roh, path: build/client/windows }
+      - shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF" == refs/tags/v* ]] || v=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          iscc "/DAppVersion=$v" installer/windows/lowlight.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-setup, path: build/dist/*-setup.exe }
+
+  macos-dmg:
+    needs: export
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools/release\nproject.godot" }
+      - uses: actions/download-artifact@v4
+        with: { name: macos-roh, path: build/client/macos }
+      - run: |
+          [[ "$GITHUB_REF" == refs/tags/v* ]] && export VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p build/dist && tools/release/macos_dmg.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: macos-dmg, path: build/dist/*.dmg }
+
+  release:
+    needs: [windows-setup, macos-dmg]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, pattern: "{linux,zips,windows-setup,macos-dmg}", merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with: { files: "dist/*" }

@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Exportiert den Spiel-Client nach build/client/<plattform>/ und baut die Pakete.
+# Braucht Godot 4.7 samt Export-Vorlagen.
+#   tools/release/build_client.sh [linux|windows|macos …]   (ohne Angabe: alle)
+# Pakete landen in build/dist/:
+#   linux   → Lowlight-<v>-x86_64.AppImage, Lowlight-<v>-linux-x86_64.tar.gz
+#   windows → Lowlight-<v>-windows.zip (+ Setup-Exe, wenn iscc vorhanden)
+#   macos   → Lowlight-<v>-macos.zip   (+ .dmg, wenn hdiutil vorhanden)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+GODOT="${GODOT:-godot}"
+VERSION="${VERSION:-$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)}"
+export VERSION
+mkdir -p build/dist
+touch build/.gdignore
+"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+
+export_preset() { # preset ziel
+  rm -rf "$(dirname "$2")"
+  mkdir -p "$(dirname "$2")"
+  "$GODOT" --headless --path . --export-release "$1" "$2"
+  test -s "$2"
+}
+
+for p in "${@:-linux windows macos}"; do
+  for plat in $p; do
+    case "$plat" in
+      linux)
+        export_preset "Linux" build/client/linux/lowlight.x86_64
+        tools/release/linux_pakete.sh ;;
+      windows)
+        export_preset "Windows" build/client/windows/Lowlight.exe
+        (cd build/client/windows && zip -qr "../../dist/Lowlight-$VERSION-windows.zip" .)
+        if command -v iscc >/dev/null 2>&1; then
+          iscc "/DAppVersion=$VERSION" installer/windows/lowlight.iss
+        else
+          echo "Hinweis: iscc (Inno Setup) fehlt, Setup-Exe übersprungen."
+        fi ;;
+      macos)
+        export_preset "macOS" build/client/macos/Lowlight.zip
+        cp build/client/macos/Lowlight.zip "build/dist/Lowlight-$VERSION-macos.zip"
+        if command -v hdiutil >/dev/null 2>&1; then
+          tools/release/macos_dmg.sh
+        else
+          echo "Hinweis: hdiutil fehlt (nur auf macOS), DMG übersprungen."
+        fi ;;
+      *) echo "Unbekannte Plattform: $plat" >&2; exit 2 ;;
+    esac
+  done
+done
+ls -lh build/dist
