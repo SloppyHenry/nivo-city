@@ -24,6 +24,7 @@ func _ready() -> void:
 	_connect(&"BtnUmbenennen", _on_rename)
 	_connect(&"BtnLoeschen", _on_delete)
 	_connect(&"BtnAutosave", _on_autosave)
+	_connect(&"BtnExport", _on_export)
 	_connect(&"BtnSchliessen", closed.emit)
 	_yes.pressed.connect(_on_yes)
 	_no.pressed.connect(_on_no)
@@ -128,6 +129,22 @@ func _on_autosave() -> void:
 	var e := _selected()
 	if not e.is_empty():
 		_ask(&"autosave", str(e["id"]), "Autosave dieser Karte laden?")
+
+
+## Karte als `.npkarte` für die Server-Verwaltung schreiben; der Pfad steht im Hinweis.
+func _on_export() -> void:
+	var e := _selected()
+	if e.is_empty() or str(e["id"]).is_empty():
+		_hint.text = "Bitte eine eigene, gespeicherte Karte wählen."
+		return
+	var path := MapBundle.export(_dir(e), str(e["id"]))
+	if path.is_empty():
+		_hint.text = "Export fehlgeschlagen."
+		return
+	_hint.text = (
+		"Exportiert nach %s (in der Server-Verwaltung unter Karten hochladen)."
+		% (ProjectSettings.globalize_path(path))
+	)
 
 
 func _on_new() -> void:

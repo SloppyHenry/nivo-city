@@ -87,6 +87,7 @@ func _build_right(parent: Node) -> void:
 	_button(more, "BtnUmbenennen", "Umbenennen …", Callable())
 	_button(more, "BtnLoeschen", "Löschen …", Callable())
 	_button(more, "BtnAutosave", "Autosave laden", Callable())
+	_button(more, "BtnExport", "Exportieren", Callable())
 	_button(more, "BtnSchliessen", "Schließen", Callable())
 
 
