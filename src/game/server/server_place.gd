@@ -27,6 +27,13 @@ static func of(raw: Variant) -> Dictionary:
 	return {"gebaeude": text, "stock": clampi(int(stock), 0, MAX_FLOOR)}
 
 
+## Ort aus einer Meldung von [player_id]: In eine Wohnung kommt man nur in die
+## eigene (vorerst hat jedes Konto genau eine).
+static func of_player(raw: Variant, player_id: String) -> Dictionary:
+	var place := of(raw)
+	return home_of(player_id) if is_home(place) else place
+
+
 ## Gleicher Ort (draußen = draußen)?
 static func same(a: Dictionary, b: Dictionary) -> bool:
 	if a.is_empty() or b.is_empty():

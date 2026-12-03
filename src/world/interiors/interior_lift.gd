@@ -26,7 +26,8 @@ var _tween: Tween = null
 
 
 ## Baut Kabine und Türen. [cab]/[door] dürfen fehlen (dann Ersatzkörper).
-func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1) -> void:
+## [home]: Tastenfeld mit Taste W (eigene Wohnung).
+func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false) -> void:
 	facing = dir
 	basis = Basis.looking_at(dir, Vector3.UP)
 	if cab != null:
@@ -56,7 +57,7 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1) -> void:
 	panel.position = PANEL_POS
 	panel.rotation.y = -PI / 2  # Vorderseite zeigt in die Kabine (-X)
 	add_child(panel)
-	panel.build(floor_count)
+	panel.build(floor_count, home)
 
 
 ## Türen auf ([open] = true) oder zu; [signal doors_moved] nach der Bewegung.

@@ -46,6 +46,15 @@ func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 	return _sites.size() - 1
 
 
+## Aufzüge von [site] mit Taste W (vor dem ersten Laden).
+func set_home_key(site: int, on: bool) -> void:
+	_sites[site]["wohnung"] = on
+
+
+func site_count() -> int:
+	return _sites.size()
+
+
 func site_key(site: int) -> String:
 	return _sites[site]["key"]
 
@@ -145,8 +154,11 @@ func ride_target() -> int:
 
 
 ## Sonderort [model_key] als Instanz unter der Karte (mit Hülle); Index zurück.
-func open_instance(model_key: String, slot := 0) -> int:
+## [at]: Lage in xz (sonst Platz [slot]); die Instanz liegt immer bei [const INSTANCE_Y].
+func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
 	var xf := Transform3D(Basis(), Vector3(slot * 100.0, INSTANCE_Y, 0.0))
+	if at != Vector3.INF:
+		xf.origin = Vector3(at.x, INSTANCE_Y, at.z)
 	var site := add_site(model_key, xf)
 	_sites[site]["instanz"] = true
 	_want(site, 0, true)
@@ -191,6 +203,7 @@ func _show(s: Dictionary, data: Dictionary) -> void:
 		room = InteriorRoom.new()
 		room.name = "Innen_" + String(s["key"]).get_file()
 		room.transform = s["xf"]
+		room.home_key = bool(s.get("wohnung", false))
 		add_child(room)
 		s["room"] = room
 	var before := room.current_floor

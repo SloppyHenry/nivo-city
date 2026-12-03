@@ -34,6 +34,11 @@ var lift_facing: Array[Vector3] = []
 var _inner: ArrayMesh = null
 var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
+## Flächen von _inner/_shell/_extra einmal im Speicher ([method InteriorMesh.surfaces]):
+## Der Etagenbau liest nur noch diese Kopien, nie den RenderingServer.
+var _inner_s: Array = []
+var _shell_s: Array = []
+var _extra_s: Array = []
 var _rooms: Array = []
 ## Lichter als {"pos": Vector3, "farbe": Color}.
 var _lights: Array[Dictionary] = []
@@ -61,6 +66,10 @@ static func from_scene(
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	if m._inner == null:  # Nur-Innen-Modell (Wohnung)
 		m._extra = InteriorMesh.all_meshes(root)
+	m._inner_s = InteriorMesh.surfaces(m._inner)
+	m._shell_s = InteriorMesh.surfaces(m._shell)
+	for mesh: ArrayMesh in m._extra:
+		m._extra_s.append(InteriorMesh.surfaces(mesh))
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
 	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
 	m._face_lifts()
@@ -84,26 +93,21 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var y0 := index * floor_height
 	var y1 := y0 + floor_height if floors > 1 else 1000.0
 	var visual: Array[ArrayMesh] = []
-	var solid: Array[ArrayMesh] = []
+	var solid := []
+	var tris := 0
 	for pair: Array in _parts(with_shell):
-		var draw: ArrayMesh = pair[0]
-		var hit: ArrayMesh = pair[1]
-		if draw != null:
-			var part := draw if floors == 1 else InteriorMesh.slice(draw, y0, y1)
-			if part.get_surface_count() > 0:
-				visual.append(part)
-		if hit != null:
-			solid.append(hit if floors == 1 else InteriorMesh.slice(hit, y0, y1))
+		var cut := pair[1] as Array if floors == 1 else InteriorMesh.slice_surfaces(pair[1], y0, y1)
+		solid.append(cut)
+		if bool(pair[0]) and not cut.is_empty():
+			visual.append(InteriorMesh.to_mesh(cut))
+			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
-	var faces := InteriorCollision.faces(solid, doors, _door_floor())
+	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
 	# Hülle dieser Etage zum Zeichnen, solange die Figur drin ist (die Stadt-Hülle
 	# ist dann aus). Nicht in Instanzen, dort steckt sie schon in [visual].
 	var shell_parts: Array[ArrayMesh] = []
 	if _shell != null and not with_shell:
-		shell_parts.append(_shell if floors == 1 else InteriorMesh.slice(_shell, y0, y1))
-	var tris := 0
-	for part: ArrayMesh in visual:
-		tris += InteriorMesh.triangle_count(part)
+		shell_parts.append(InteriorMesh.to_mesh(solid[1 if _inner != null else 0]))
 	return {
 		"etage": index,
 		"meshes": visual,
@@ -119,15 +123,15 @@ func floor_y(index: int) -> float:
 	return index * floor_height + 0.3
 
 
-## Paare [zeichnen, kollidieren]: innen beides, Hülle nur in Instanzen sichtbar.
+## Paare [zeichnen?, Flächen]: innen beides, Hülle nur in Instanzen sichtbar.
 func _parts(with_shell: bool) -> Array[Array]:
 	var out: Array[Array] = []
 	if _inner != null:
-		out.append([_inner, _inner])
+		out.append([true, _inner_s])
 	if _shell != null:
-		out.append([_shell if with_shell else null, _shell])
-	for mesh: ArrayMesh in _extra:
-		out.append([mesh, mesh])
+		out.append([with_shell, _shell_s])
+	for surfs: Array in _extra_s:
+		out.append([true, surfs])
 	return out
 
 

@@ -25,7 +25,10 @@ func start(with_photos: bool) -> void:
 	print("Gebäude ", _site, " von ", _game.site_count(), " Tür ", door.snapped(Vector3.ONE * 0.1))
 	_modes.put(Vector2(door.x + out.x * 12.0, door.z + out.z * 12.0), atan2(-out.x, -out.z), 1)
 	await _wait(2.0)
+	# Kalt annähern: Raum und Modell vergessen, dann lädt alles beim Gehen.
 	_take()
+	s.close(_site)
+	s.loader.drop_model(MODEL)
 	await _go(door + out * 3.0)
 	await _shot("1_vor_tuer")
 	await _go(door)
@@ -35,6 +38,7 @@ func start(with_photos: bool) -> void:
 	await _shot("3_innen")
 	_section("annaehern_betreten", _stuck(door - out * 1.6))
 	await _lift_trip()
+	await _apartment()
 	await _walk_out(door, out)
 	print("MESSUNG echtes Spiel (Abschnitt | Bilder | max ms | > 33 ms | Hinweis)")
 	for l: String in _lines:
@@ -133,6 +137,37 @@ func _lift_trip() -> void:
 	await _arrived()
 	await _wait(0.5)
 	_section("aufzug_e0", "Etage %d" % room.current_floor)
+
+
+## Taste W: Blende, Wohnung, an die Wohnungstür, F: zurück in die Kabine.
+func _apartment() -> void:
+	var home := _game.home
+	_take()
+	await _tap("interact")
+	await _wait(0.3)
+	var room := _game.streamer.room_of(_site)
+	var panel := room.lifts[0].panel
+	panel.selected = panel.floors
+	panel.press()
+	await _until(func() -> bool: return home.is_inside() and not home.busy)
+	await _wait(0.8)
+	await _shot("8_wohnung")
+	var flat := home.room()
+	var inside_place := _game.place
+	if flat != null:
+		await _go(flat.to_global(flat.door_point() - flat.door_outward() * 0.9))
+	await _shot("9_wohnungstuer")
+	await _tap("interact")
+	await _until(func() -> bool: return not home.is_inside() and not home.busy)
+	await _wait(0.5)
+	var back := room.lift_at(room.to_local(_modes.avatar.position)) >= 0
+	_section("wohnung", "Ort drin %s, zurück in der Kabine %s" % [inside_place, back])
+
+
+func _until(done: Callable) -> void:
+	var t_end := Time.get_ticks_msec() + 20000
+	while not done.call() and Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
 
 
 ## Wartet auf die Ankunft des Aufzugs, höchstens 15 s.

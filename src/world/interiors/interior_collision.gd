@@ -24,10 +24,18 @@ const RAMP_HALF_WIDTH := 0.6
 ## Dreiecke aller [meshes] als Flächenliste, ohne Türdurchgänge; dazu Rampen.
 ## [doors]: Katalog-Türen ({pos, richtung}); [floor_top]: Innenboden an der Tür.
 static func faces(meshes: Array[ArrayMesh], doors: Array, floor_top: float) -> PackedVector3Array:
-	var out := PackedVector3Array()
+	var lists := []
 	for mesh: ArrayMesh in meshes:
-		for s: int in mesh.get_surface_count():
-			_add_surface(mesh.surface_get_arrays(s), doors, out)
+		lists.append(InteriorMesh.surfaces(mesh))
+	return faces_of(lists, doors, floor_top)
+
+
+## Wie [method faces] auf [method InteriorMesh.surfaces]-Listen (ohne RenderingServer).
+static func faces_of(lists: Array, doors: Array, floor_top: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for surfs: Array in lists:
+		for surf: Array in surfs:
+			_add_surface(surf[0], doors, out)
 	for d: Variant in doors:
 		_add_ramp(d as Dictionary, floor_top, out)
 	return out

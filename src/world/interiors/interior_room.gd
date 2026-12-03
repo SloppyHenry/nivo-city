@@ -16,6 +16,8 @@ var current_floor := -1
 var stats: Dictionary = {}
 
 var lifts: Array[InteriorLift] = []
+## Aufzüge bekommen die Taste W (Eingang zu den Wohnungen); vor der ersten Etage setzen.
+var home_key := false
 ## Etagen-Hülle zeigen (Figur ist drin, Stadt-Hülle aus).
 var shell_shown := false
 var _shell_node: Node3D = null
@@ -138,7 +140,9 @@ func _place_lifts() -> void:
 		for i: int in model.lifts.size():
 			var lift := InteriorLift.new()
 			lift.name = "Aufzug%d" % (i + 1)
-			lift.build(model.lift_cab, model.lift_door, model.lift_facing[i], model.floors)
+			lift.build(
+				model.lift_cab, model.lift_door, model.lift_facing[i], model.floors, home_key
+			)
 			add_child(lift)
 			lifts.append(lift)
 	for i: int in lifts.size():

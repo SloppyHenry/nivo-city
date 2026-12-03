@@ -81,3 +81,35 @@ func _player(id: String, pos: Vector2, place: Dictionary) -> PlayerRecord:
 	p.move_to(pos, 0.0, PlayerModeSwitch.Mode.FUSS, 0.0)
 	p.place = place.duplicate()
 	return p
+
+
+func test_only_own_apartment() -> void:
+	var raw := {"gebaeude": "wohnung:fremd", "stock": 0}
+	assert_eq(ServerPlace.of_player(raw, "anna"), ServerPlace.home_of("anna"))
+	assert_eq(ServerPlace.of_player(InteriorHome.PLACE, "ben"), ServerPlace.home_of("ben"))
+	assert_eq(ServerPlace.of_player(TOWER, "anna"), TOWER)
+	var a := _player("a", Vector2.ZERO, ServerPlace.home_of("a"))
+	var b := _player("b", Vector2(1, 0), ServerPlace.home_of("b"))
+	var out := PositionBroadcast.new().tick(1.0, [a, b] as Array[PlayerRecord])
+	assert_true(out.is_empty(), "zwei Wohnungen: niemand sieht den anderen")
+
+
+func test_home_data_and_panel_key() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(InteriorHome.DATA))
+	assert_true(
+		InteriorCatalog.load_file().has(str(data["start_wohnung"])), "Startwohnung im Katalog"
+	)
+	var panel := InteriorLiftPanel.new()
+	panel.build(3, true)
+	var homes := [0]
+	var floors_chosen: Array[int] = []
+	panel.home_chosen.connect(func() -> void: homes[0] += 1)
+	panel.floor_chosen.connect(func(f: int) -> void: floors_chosen.append(f))
+	assert_true(panel.has_home())
+	panel.move(10, 0)
+	panel.press()
+	assert_eq(homes[0], 1, "W ist die letzte Taste")
+	panel.selected = 2
+	panel.press()
+	assert_eq(floors_chosen, [2] as Array[int])
+	panel.free()
