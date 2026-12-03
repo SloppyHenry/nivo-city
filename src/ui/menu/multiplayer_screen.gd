@@ -46,6 +46,7 @@ func _ready() -> void:
 	address_edit.placeholder_text = "192.168.1.5 oder wss://spiel.example.org"
 	address_edit.text_submitted.connect(func(_t: String) -> void: _on_join())
 	join_button = add_button("Beitreten", _on_join)
+	add_button("Server suchen …", _on_browse)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.x = 240.0
 	status.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
@@ -108,6 +109,19 @@ func _store() -> bool:
 	Settings.commit(&"network")
 	Settings.save()
 	return true
+
+
+## Öffentliche Serverliste; die Auswahl landet im Adressfeld.
+func _on_browse() -> void:
+	var browser := ServerBrowser.new()
+	browser.chosen.connect(
+		func(address: String) -> void:
+			address_edit.text = address
+			browser.queue_free()
+			join_button.grab_focus()
+	)
+	browser.closed.connect(browser.queue_free)
+	add_child(browser)
 
 
 ## Figur für den Mehrspieler wählen; der Name kommt aus dem Feld darüber.

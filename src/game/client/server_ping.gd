@@ -1,0 +1,51 @@
+class_name ServerPing
+extends Node
+## Antwortzeit eines Servers: baut die Verbindung auf, schickt `auskunft` und misst bis zur
+## Antwort (inklusive Verbindungsaufbau). Danach trennt er wieder.
+
+signal measured(ms: int)
+signal failed
+
+const TIMEOUT := 5.0
+
+var _link: GameLink
+var _start: int = 0
+var _age: float = 0.0
+var _done: bool = false
+
+
+func ping(address: String) -> void:
+	_link = NetLink.dial(address, NetworkSettings.DEFAULT_PORT)
+	if _link == null:
+		_finish(-1)
+		return
+	_start = Time.get_ticks_msec()
+	_link.message_received.connect(_on_message)
+	_link.closed.connect(func(_r: String) -> void: _finish(-1))
+	_link.send_request(GameMessage.query(1, "ping"))
+
+
+func _process(delta: float) -> void:
+	if _link == null or _done:
+		return
+	_link.poll()
+	_age += minf(delta, 1.0)
+	if _age > TIMEOUT:
+		_finish(-1)
+
+
+func _on_message(msg: Dictionary) -> void:
+	if msg["typ"] == GameMessage.AUSKUNFT_ANTWORT:
+		_finish(Time.get_ticks_msec() - _start)
+
+
+func _finish(ms: int) -> void:
+	if _done:
+		return
+	_done = true
+	if _link != null:
+		_link.close()
+	if ms >= 0:
+		measured.emit(ms)
+	else:
+		failed.emit()
