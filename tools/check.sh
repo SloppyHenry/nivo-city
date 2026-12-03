@@ -28,7 +28,7 @@ limited() {
   return $rc
 }
 
-echo "==> 1/4 Import & Parse"
+echo "==> 1/3 Import & Parse"
 limited "$GODOT" --headless --path . --import >"$LOG" 2>&1
 if grep -E "SCRIPT ERROR|Parse Error|Compile Error|ERROR:" "$LOG"; then
   echo "FEHLER: Godot meldet Skript-/Importfehler (siehe oben)."
@@ -44,7 +44,7 @@ fi
 grep "Geprüft" "$LOG"
 echo "    ok"
 
-echo "==> 2/4 Unit-Tests"
+echo "==> 2/3 Unit-Tests"
 limited "$GODOT" --headless --path . -s res://tests/test_runner.gd >"$LOG" 2>&1
 TEST_EXIT=$?
 grep -E "  OK |  FAIL|        - |Tests:|SCRIPT ERROR|ERROR:" "$LOG"
@@ -53,7 +53,7 @@ if [ $TEST_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error" "$LOG"; then
   exit 1
 fi
 
-echo "==> 3/4 Format & Lint"
+echo "==> 3/3 Format & Lint"
 if test -x .venv/bin/gdformat && test -x .venv/bin/gdlint; then
   .venv/bin/gdformat --check src tests tools ||
     { echo "FEHLER: gdformat src tests tools ausführen."; exit 1; }
@@ -64,17 +64,6 @@ elif command -v gdformat >/dev/null && command -v gdlint >/dev/null; then
   gdlint src tests tools || exit 1
 else
   echo "    übersprungen (gdtoolkit nicht installiert)"
-fi
-
-echo "==> 4/4 Server-Dienste (Rust, Web)"
-python3 tools/server/zeilen.py || { echo "FEHLER: Datei unter server/ zu lang."; exit 1; }
-if command -v cargo >/dev/null; then
-  (cd server && cargo fmt --check) || { echo "FEHLER: cd server && cargo fmt"; exit 1; }
-  (cd server && cargo clippy -q --all-targets -- -D warnings) || { echo "FEHLER: clippy"; exit 1; }
-  (cd server && cargo test -q 2>&1 | grep -E "test result|FAILED|panicked") ;
-  (cd server && cargo test -q >/dev/null 2>&1) || { echo "FEHLER: cargo test"; exit 1; }
-else
-  echo "    übersprungen (cargo nicht installiert)"
 fi
 
 echo "ALLES GRÜN"

@@ -7,6 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 WURZEL="$PWD"
+SERVER_REPO="${SERVER_REPO:-$WURZEL/../lowlight-server}"
 GODOT="${GODOT:-godot}"
 SPIEL=24598 WEB=24591 KOPPLUNG=24592
 OUT="$WURZEL/.gyro_tmp/g1e_e2e"
@@ -29,11 +30,11 @@ pruefe() { if [ "$2" = 0 ]; then echo "E2E ok $1"; else echo "E2E FEHLER $1"; FE
 warte_auf() { for _ in $(seq 1 150); do grep -q "$2" "$1" 2>/dev/null && return 0; perl -e 'select(undef,undef,undef,0.2)'; done; return 1; }
 
 GEHEIM="e2e-geheimnis-nur-fuer-den-test-123456"
-(cd server && cargo build -q -p npv-verwaltung) || exit 1
+(cd "$SERVER_REPO" && cargo build -q -p npv-verwaltung) || exit 1
 NPV_DB="datei:$OUT/verwaltung.json" NPV_DATEN="$USERDATA" NPV_WEB="127.0.0.1:$WEB" NPV_KOPPLUNG="127.0.0.1:$KOPPLUNG" \
   NPV_GEHEIMNIS="$GEHEIM" NPV_SCHLUESSEL="e2e-schluessel-nur-fuer-den-test-123456" NPV_TEST=1 NPV_LOG=text \
-  NPV_WEB_DIR="$WURZEL/server/verwaltung/web" NPV_ADMIN_NAME=Chef NPV_ADMIN_PASSWORT=e2e-admin-passwort \
-  server/target/debug/npv-verwaltung >"$OUT/dienst.log" 2>&1 &
+  NPV_WEB_DIR="$SERVER_REPO/verwaltung/web" NPV_ADMIN_NAME=Chef NPV_ADMIN_PASSWORT=e2e-admin-passwort \
+  "$SERVER_REPO/target/debug/npv-verwaltung" >"$OUT/dienst.log" 2>&1 &
 PIDS+=($!)
 warte_auf "$OUT/dienst.log" "Verwaltung bereit" || { cat "$OUT/dienst.log"; exit 1; }
 
