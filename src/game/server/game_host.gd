@@ -24,6 +24,8 @@ var _server: NetServer
 ## Name des Weltstands; "" im Einzelspieler.
 var _world: String = ""
 var _since_save: float = 0.0
+## Kopplung mit der Server-Verwaltung; null ohne Dienst.
+var service: ServiceBridge
 
 
 func _init() -> void:
@@ -42,9 +44,12 @@ func setup(link: GameLink) -> void:
 
 ## Erst die Uhr, dann die Post; neue Verbindungen und Speichern im Mehrspieler.
 func _process(delta: float) -> void:
+	var start := Time.get_ticks_usec()
 	if _server != null:
 		_server.poll()
 	_hub.tick(delta)
+	if service != null:
+		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
 	_since_save += delta
 	if _core.dirty and _since_save >= SAVE_SECONDS:
 		save_world()
@@ -83,6 +88,14 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 	_server = server
 	_server.connected.connect(_hub.add_guest)
 	return OK
+
+
+func server_hub() -> ServerHub:
+	return _hub
+
+
+func server_core() -> ServerCore:
+	return _core
 
 
 ## Kontendatei der Server dieses Rechners (neben den Welten).

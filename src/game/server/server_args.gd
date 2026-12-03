@@ -1,7 +1,8 @@
 class_name ServerArgs
 extends RefCounted
 ## Aufrufparameter des dedizierten Servers (hinter `--`):
-## `--server [--port N] [--karte <id>] [--welt <name>] [--max N] [--konten <name>] [--tls]`.
+## `--server [--port N] [--karte <id>] [--welt <name>] [--max N] [--konten <name>] [--tls]
+## [--dienst ws://…]`.
 
 const FLAG := "--server"
 const NEONTAL := "neontal"
@@ -14,6 +15,11 @@ var max_guests: int = ServerCore.MAX_GUESTS
 var tls: bool = false
 ## Name der Kontendatei neben den Welten (`<name>.json`).
 var accounts: String = "konten"
+## Adresse des Verwaltungsdienstes (`ws://127.0.0.1:24562`); "" = eingebaute Konten.
+## Das Geheimnis kommt aus der Umgebung (`NPC_DIENST_GEHEIMNIS`), nie als Parameter.
+var service: String = ""
+## Ausdrücklich angegebene Parameter (gehen der Datei der Verwaltung vor).
+var given: Dictionary[String, bool] = {}
 ## "" wenn die Parameter brauchbar sind, sonst der Grund.
 var error: String = ""
 
@@ -40,7 +46,12 @@ static func parse(args: PackedStringArray) -> ServerArgs:
 
 
 func _take(key: String, value: String) -> void:
+	given[key] = true
 	match key:
+		"--dienst":
+			service = value
+			var ok := value.begins_with("ws://") or value.begins_with("wss://")
+			error = "" if ok else "Ungültige Dienst-Adresse: %s" % value
 		"--port":
 			port = value.to_int()
 			var ok := value.is_valid_int() and port >= 0 and port <= NetworkSettings.MAX_PORT

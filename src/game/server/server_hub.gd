@@ -31,6 +31,15 @@ const LOGIN_WAIT_TEXT := "Bitte kurz warten und erneut versuchen"
 const LOGIN_ABUSE_TEXT := "Zu viele Fehlversuche"
 
 var core: ServerCore
+var chat := ChatRelay.new()
+## Beitrittsprüfung beim Verwaltungsdienst; null = keine (Listen-Server, Tests).
+var gate: JoinGate
+## Beitrittspasswort ("" = keins) und Zusatzangaben der Auskunft ([ChatMessage.OPTIONAL]).
+var join_password: String = ""
+var info_extra: Dictionary = {}
+## Gezählte Nachrichten (rein und raus) und Bytes geschlossener Leitungen.
+var message_count: int = 0
+var _bytes_gone: int = 0
 
 var _peers: Array[ServerPeer] = []
 ## Geschlossene Verbindungen, die noch auslaufen: [Leitung, Restzeit].
@@ -86,6 +95,7 @@ func deliver(messages: Array[Dictionary]) -> void:
 		for peer: ServerPeer in _peers:
 			if peer.player_id == str(msg.get("spieler_id", "")):
 				peer.link.send_request(msg)
+				message_count += 1
 
 
 ## Alle Gäste trennen (Server endet).
@@ -115,8 +125,69 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 	if not _peers.has(peer):
 		return
 	peer.idle = 0.0
+	message_count += 1
 	if not peer.local and not _admit(msg, peer):
 		return
+	if msg["typ"] == ChatMessage.CHAT_SENDEN:
+		var name := core.record(peer.player_id).name
+		deliver(chat.take(msg, peer.player_id, name, core.connected_ids()))
+		return
+	var hello: bool = (
+		not peer.local and peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO
+	)
+	if hello and not _hello_allowed(msg, peer):
+		return
+	_handle(msg, peer)
+
+
+## `hallo` eines Gasts: Passwort prüfen, beim Dienst nachfragen (wartet dann).
+func _hello_allowed(msg: Dictionary, peer: ServerPeer) -> bool:
+	if not join_password.is_empty() and str(msg.get("server_passwort", "")) != join_password:
+		_refuse(msg, peer, "Falsches Beitrittspasswort")
+		return false
+	if gate == null or gate.passed(msg):
+		return true
+	gate.check(msg, _after_gate.bind(msg, peer))
+	return false
+
+
+func _after_gate(ok: bool, reason: String, msg: Dictionary, peer: ServerPeer) -> void:
+	if not _peers.has(peer):
+		return
+	if ok:
+		_handle(msg, peer)
+	else:
+		_refuse(msg, peer, reason)
+
+
+func _refuse(msg: Dictionary, peer: ServerPeer, reason: String) -> void:
+	peer.link.send_request(GameMessage.error(ServerCore.ERR_TOKEN, reason, msg))
+	_remove(peer, reason)
+
+
+## Spieler [param player_id] trennen (Verwaltung); false, wenn er nicht verbunden ist.
+func kick(player_id: String, reason: String) -> bool:
+	for peer: ServerPeer in _peers:
+		if peer.player_id == player_id and not peer.local:
+			peer.link.send_request(GameMessage.error(ServerCore.ERR_FORBIDDEN, reason))
+			_remove(peer, reason)
+			return true
+	return false
+
+
+func bytes_total() -> int:
+	var sum := _bytes_gone
+	for peer: ServerPeer in _peers:
+		sum += _bytes_of(peer.link)
+	return sum
+
+
+static func _bytes_of(link: GameLink) -> int:
+	var net := link as NetLink
+	return 0 if net == null else net.bytes_sent + net.bytes_received
+
+
+func _handle(msg: Dictionary, peer: ServerPeer) -> void:
 	var account := AccountMessage.is_request(str(msg["typ"])) and not peer.local
 	if account and peer.login_wait > 0.0:
 		peer.link.send_request(GameMessage.error(ServerCore.ERR_RATE, LOGIN_WAIT_TEXT, msg))
@@ -131,6 +202,8 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 	for reply: Dictionary in replies:
 		if reply["typ"] == GameMessage.KARTE_STUECK:
 			_count_part(peer)
+		elif reply["typ"] == GameMessage.AUSKUNFT_ANTWORT:
+			reply.merge(info_extra)
 		peer.link.send_request(reply)
 
 
@@ -204,6 +277,7 @@ func _on_closed(reason: String, peer: ServerPeer) -> void:
 
 func _remove(peer: ServerPeer, reason: String) -> void:
 	_peers.erase(peer)
+	_bytes_gone += _bytes_of(peer.link)
 	if not peer.link.is_closed():
 		_retire(peer.link, reason)
 	if not peer.player_id.is_empty():
