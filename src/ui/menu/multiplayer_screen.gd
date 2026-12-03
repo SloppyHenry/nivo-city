@@ -172,17 +172,50 @@ func _continue_join(net: NetworkSettings) -> void:
 	_probe.ask(NetLink.dial(net.address, net.port), str(account["konto"]), net.address)
 
 
-## Ohne gemerkte Sitzung erst anmelden, dann weiter wie gehabt.
+## Ohne gemerkte Sitzung erst anmelden: Der Server sagt in der Auskunft, ob seine
+## Verwaltung die Konten führt (`konten_url`), dann geht die Anmeldung dorthin.
 func _ask_login(net: NetworkSettings) -> void:
-	_login = LoginScreen.remote(net.address, net.port)
+	status.text = "Frage %s …" % net.address
+	var probe := ServerPing.new()
+	add_child(probe)
+	probe.answered.connect(
+		func(msg: Dictionary) -> void: _open_login(net, str(msg.get("konten_url", "")))
+	)
+	probe.failed.connect(func() -> void: status.text = NetLink.NO_ANSWER)
+	probe.measured.connect(func(_ms: int) -> void: probe.queue_free())
+	probe.failed.connect(probe.queue_free)
+	probe.ping_port(net.address, net.port)
+
+
+func _open_login(net: NetworkSettings, url: String) -> void:
+	status.text = ""
+	if url.is_empty():
+		_login = LoginScreen.remote(net.address, net.port)
+	else:
+		_login = LoginScreen.service(url, net.address, net.port)
 	_login.signed_in.connect(
 		func(result: Dictionary) -> void:
 			_close_login()
 			account = result
-			_continue_join(net)
+			_after_login(net, url)
 	)
 	_login.closed.connect(_close_login)
 	add_child(_login)
+
+
+## Beim Verwaltungsdienst muss die E-Mail erst bestätigt sein (falls der Server das will).
+func _after_login(net: NetworkSettings, url: String) -> void:
+	if url.is_empty() or account.get("bestaetigt", true):
+		_continue_join(net)
+		return
+	var screen := AccountCodeScreen.confirm(url, str(account["sitzung"]))
+	screen.done.connect(
+		func(_r: Dictionary) -> void:
+			screen.queue_free()
+			_continue_join(net)
+	)
+	screen.closed.connect(screen.queue_free)
+	add_child(screen)
 
 
 func _close_login() -> void:

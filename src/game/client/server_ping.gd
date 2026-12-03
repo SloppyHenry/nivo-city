@@ -4,6 +4,8 @@ extends Node
 ## Antwort (inklusive Verbindungsaufbau). Danach trennt er wieder.
 
 signal measured(ms: int)
+## Die ganze `auskunft_antwort` (z. B. `konten_url` für die Anmeldung).
+signal answered(msg: Dictionary)
 signal failed
 
 const TIMEOUT := 5.0
@@ -15,7 +17,12 @@ var _done: bool = false
 
 
 func ping(address: String) -> void:
-	_link = NetLink.dial(address, NetworkSettings.DEFAULT_PORT)
+	ping_port(address, NetworkSettings.DEFAULT_PORT)
+
+
+## Wie [method ping], mit Standard-Port [param port] für Adressen ohne Port.
+func ping_port(address: String, port: int) -> void:
+	_link = NetLink.dial(address, port)
 	if _link == null:
 		_finish(-1)
 		return
@@ -35,7 +42,8 @@ func _process(delta: float) -> void:
 
 
 func _on_message(msg: Dictionary) -> void:
-	if msg["typ"] == GameMessage.AUSKUNFT_ANTWORT:
+	if msg["typ"] == GameMessage.AUSKUNFT_ANTWORT and not _done:
+		answered.emit(msg)
 		_finish(Time.get_ticks_msec() - _start)
 
 
