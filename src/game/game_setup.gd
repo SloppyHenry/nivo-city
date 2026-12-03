@@ -32,6 +32,12 @@ static func attach(world: Node) -> void:
 	var status := StatusLine.new()
 	world.get_node("Hud").add_child(status)
 	client.state_changed.connect(status.show_state)
+	if GameContext.net_mode != GameContext.Net.NONE:
+		var chat := ChatPanel.new()
+		world.get_node("Hud").add_child(chat)
+		client.chat_received.connect(chat.add_line)
+		client.chat_removed.connect(chat.remove_line)
+		chat.submitted.connect(client.send_chat)
 	var others := RemotePlayers.new()
 	others.name = "RemotePlayers"
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)

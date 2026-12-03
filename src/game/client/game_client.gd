@@ -18,6 +18,10 @@ signal ping_measured(ms: float)
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
 ## Der Server hat eine Bewegung abgelehnt; hierhin gehört die Figur ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
+## Chatzeile vom Server; [param from_name] leer = Meldung des Servers.
+signal chat_received(id: int, from_name: String, text: String)
+## Die Verwaltung hat Chatzeile [param id] gelöscht.
+signal chat_removed(id: int)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
 
@@ -105,6 +109,12 @@ func _process(delta: float) -> void:
 
 
 ## Vermerkt die eigene Lage; gesendet wird höchstens zehnmal je Sekunde.
+## Schickt eine Chatzeile an den Server.
+func send_chat(text: String) -> void:
+	if _link != null and state.welcomed:
+		_link.send_request(ChatMessage.send(_request_id(), state.player_id, text))
+
+
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
 	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
 		return
@@ -183,6 +193,10 @@ func _on_message(msg: Dictionary) -> void:
 		GameMessage.MITSPIELER:
 			if str(msg["spieler_id"]) == state.player_id:
 				players_changed.emit(msg["liste"])
+		ChatMessage.CHAT:
+			chat_received.emit(int(msg["id"]), str(msg["name"]), str(msg["text"]))
+		ChatMessage.CHAT_WEG:
+			chat_removed.emit(int(msg["id"]))
 		GameMessage.PROFIL:
 			if str(msg["spieler_id"]) == state.player_id:
 				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
