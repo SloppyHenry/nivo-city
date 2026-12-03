@@ -21,6 +21,8 @@ const SLOT_RANGE := 4.0
 var key := ""
 var entry: Dictionary = {}
 var floors := 1
+## Grundriss-Box des Innenlebens (Modell-lokal).
+var bounds := AABB()
 var floor_height := 3.0
 ## Kabinenmitten der Aufzüge (Godot lokal, y = 0).
 var lifts: Array[Vector3] = []
@@ -48,6 +50,13 @@ static func from_scene(
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
 	m._read_meta(GlbMeta.extras(root))
+	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
+		if not String(mesh.resource_name).ends_with("_fern"):
+			m.bounds = (
+				mesh.get_aabb()
+				if m.bounds.size == Vector3.ZERO
+				else m.bounds.merge(mesh.get_aabb())
+			)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	if m._inner == null:  # Nur-Innen-Modell (Wohnung)

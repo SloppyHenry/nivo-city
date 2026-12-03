@@ -38,7 +38,7 @@ func _run() -> void:
 	await _walk_out(BUDE, "pommesbude_verlassen")
 	await _approach(WOHN, "mt_wohn_lobby", false)
 	await _to_lift()
-	await _lift(5)
+	await _lift_steps(5)
 	await _lift(20)
 	await _lift(0)
 	await _walk_out(WOHN, "mt_wohn_verlassen")
@@ -117,6 +117,29 @@ func _lift(floor_index: int) -> void:
 	await _wait(0.8)
 	await _t.shot("5_aufzug_etage_%d" % floor_index)
 	_section("aufzug_e%d" % floor_index, "Fahrt %d ms, Etage %d" % [ms, room.current_floor])
+
+
+## Wie ein Spieler: fünfmal „Bild hoch“ kurz hintereinander. Die Türen dürfen
+## nur einmal zu- und einmal aufgehen.
+func _lift_steps(floor_index: int) -> void:
+	await _wait(0.5)
+	_t.take_frames()
+	var room := _s.room_of(WOHN)
+	var moves: Array[bool] = []
+	var count := func(open: bool) -> void: moves.append(open)
+	room.lifts[0].doors_moved.connect(count)
+	for f: int in range(room.current_floor + 1, floor_index + 1):
+		_t.call_lift(WOHN, f)
+		await _wait(0.25)
+	await _t.shot("4_aufzug_tueren_zu")
+	await _s.lift_arrived
+	room.lifts[0].doors_moved.disconnect(count)
+	await _wait(0.8)
+	await _t.shot("5_aufzug_etage_%d" % floor_index)
+	_section(
+		"aufzug_e%d_tasten" % floor_index,
+		"Etage %d, Türbewegungen %s" % [room.current_floor, moves]
+	)
 
 
 ## Wohnung als Sonderort: Blende zu, laden, Möbel, hin, Blende auf.

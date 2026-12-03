@@ -135,6 +135,12 @@ func _process(_delta: float) -> void:
 	)
 
 
+func _lift_text(room: InteriorRoom) -> String:
+	if streamer.is_riding():
+		return "Aufzug fährt  → Etage %d" % streamer.ride_target()
+	return "Aufzug  Etage %d  (Bild hoch/runter)" % room.current_floor
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
@@ -144,7 +150,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key.keycode == KEY_PAGEUP or key.keycode == KEY_PAGEDOWN:
 		var room := streamer.room_of(1)
 		if room != null:
-			call_lift(1, room.current_floor + (1 if key.keycode == KEY_PAGEUP else -1))
+			var from := streamer.ride_target() if streamer.is_riding() else room.current_floor
+			call_lift(1, from + (1 if key.keycode == KEY_PAGEUP else -1))
 
 
 func _add_ground() -> void:

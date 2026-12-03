@@ -77,6 +77,15 @@ func exit_point(door := 0) -> Vector3:
 	return d["pos"] + (d["richtung"] as Vector3) * ARRIVE + Vector3(0, 0.3, 0)
 
 
+## Steht der Weltpunkt [world_pos] im Grundriss des Innenraums (mit 0,3 m Rand nach innen)?
+func contains(world_pos: Vector3) -> bool:
+	if model == null:
+		return false
+	var p := to_local(world_pos)
+	var b := model.bounds.grow(-0.3)
+	return p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
+
+
 ## Richtung von Tür [door] nach außen (Modell-lokal, xz).
 func door_outward(door := 0) -> Vector3:
 	return ((model.entry["tueren"] as Array)[door] as Dictionary)["richtung"]

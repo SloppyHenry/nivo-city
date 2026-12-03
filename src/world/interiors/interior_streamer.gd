@@ -20,6 +20,8 @@ const RELEASE_AFTER := 5.0
 const INSTANCE_Y := -400.0
 ## Kürzeste Fahrt (ms): auch eine fertige Etage fährt man kurz, sonst wirkt es wie ein Schnitt.
 const MIN_RIDE_MS := 900
+## So lange darf sich die Etagenwahl nicht mehr ändern, bevor gebaut wird (ms).
+const SETTLE_MS := 300
 
 var loader := InteriorLoader.new()
 ## Gebäude: {key, xf: Transform3D, shell: Node|null, room: InteriorRoom|null, fern_seit: float}.
@@ -56,6 +58,7 @@ func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
 		var d := _door_distance(s, pos)
 		var to_door := _door_world(s) - pos
 		var facing := Vector2(forward.x, forward.z).dot(Vector2(to_door.x, to_door.z).normalized())
+		_set_inside(s, s["room"] != null and (s["room"] as InteriorRoom).contains(pos))
 		if d <= PREFETCH_DIST and (facing >= FACING_DOT or d < 6.0) and s["room"] == null:
 			_want(i, 0, false)
 		if d > RELEASE_DIST and s["room"] != null:
@@ -67,6 +70,15 @@ func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
 			s["fern_seit"] = 0.0
 
 
+## Fensterglas nur, solange die Figur im Gebäude steht; die Außensicht bleibt
+## immer unverändert (der Shader macht ohnehin nur die Innenseiten klar).
+func _set_inside(s: Dictionary, inside: bool) -> void:
+	if bool(s.get("drin", false)) == inside:
+		return
+	s["drin"] = inside
+	InteriorLook.set_windows_lit(s["shell"], not inside)
+
+
 func is_riding() -> bool:
 	return not _ride.is_empty()
 
@@ -75,23 +87,42 @@ func is_riding() -> bool:
 ## bauen und hinter den Türen tauschen, [body] fährt mit, Türen auf.
 func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 	var room := room_of(site)
-	if room == null or is_riding() or lift < 0 or lift >= room.lifts.size():
+	if room == null or lift < 0 or lift >= room.lifts.size():
 		return
 	floor_index = clampi(floor_index, 0, room.floors() - 1)
+	if is_riding():  # Weitere Wahl während der Fahrt: nur das Ziel ändern, Türen bleiben zu.
+		if int(_ride["site"]) == site:
+			_ride["ziel"] = floor_index
+		return
 	if floor_index == room.current_floor:
 		return
-	_ride = {"site": site, "body": body}
+	_ride = {"site": site, "body": body, "ziel": floor_index}
 	var cab := room.lifts[lift]
 	cab.move_doors(false)
 	await cab.doors_moved
+	var target := -1
+	var chosen := -1
+	var chosen_at := 0
 	var t_end := Time.get_ticks_msec() + MIN_RIDE_MS
-	_want(site, floor_index, false)
-	while room.current_floor != floor_index or Time.get_ticks_msec() < t_end:
+	while target < 0 or room.current_floor != target or Time.get_ticks_msec() < t_end:
+		var now := Time.get_ticks_msec()
+		if int(_ride["ziel"]) != chosen:  # Wahl geändert: kurz abwarten, ob noch mehr kommt
+			chosen = int(_ride["ziel"])
+			chosen_at = now
+		if chosen != target and now - chosen_at >= SETTLE_MS:
+			target = chosen
+			t_end = maxi(t_end, now + MIN_RIDE_MS / 2)
+			_want(site, target, false)
 		await get_tree().process_frame
 	_ride = {}
 	cab.move_doors(true)
 	await cab.doors_moved
-	lift_arrived.emit(site, floor_index)
+	lift_arrived.emit(site, target)
+
+
+## Ziel-Etage der laufenden Fahrt, sonst -1.
+func ride_target() -> int:
+	return int(_ride.get("ziel", -1))
 
 
 ## Sonderort [model_key] als Instanz unter der Karte (mit Hülle); Index zurück.
@@ -110,9 +141,11 @@ func close(site: int) -> void:
 
 func _want(site: int, floor_index: int, shell: bool) -> void:
 	var key: String = _sites[site]["key"]
-	for w: Dictionary in _wanted:
+	for w: Dictionary in _wanted.duplicate():
 		if w["site"] == site and w["etage"] == floor_index:
 			return
+		if w["site"] == site and not bool(w["huelle"]):
+			_wanted.erase(w)  # ältere Wahl im selben Gebäude ist überholt
 	_wanted.append({"site": site, "etage": floor_index, "huelle": shell})
 	if not loader.floor_data(key, floor_index, shell).is_empty():
 		_on_floor_ready(key, floor_index)
@@ -143,8 +176,6 @@ func _show(s: Dictionary, data: Dictionary) -> void:
 		s["room"] = room
 	var before := room.current_floor
 	room.show_floor(loader.model(s["key"]), data)
-	if before < 0 and not bool(s.get("instanz", false)):
-		InteriorLook.set_windows_lit(s["shell"], false)
 	var body: Node3D = _ride.get("body")
 	if body != null and is_same(_sites[int(_ride["site"])], s) and before >= 0:
 		body.global_position.y += room.floor_y(room.current_floor) - room.floor_y(before)
@@ -155,7 +186,7 @@ func _release(site: int) -> void:
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).queue_free()
 		s["room"] = null
-		InteriorLook.set_windows_lit(s["shell"], true)
+	_set_inside(s, false)
 	s["fern_seit"] = 0.0
 	loader.release(s["key"])
 
