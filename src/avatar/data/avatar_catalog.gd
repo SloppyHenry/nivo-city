@@ -23,7 +23,7 @@ const HEAD_ROLES: Array[String] = [
 	"gehaeuse", "gehaeuse_rahmen", "bildschirm_rand", "bildschirm", "aufkleber", "kabel"
 ]
 ## Am Kopf-Knochen gehört alles außer Haaren zum Monitor: Blender vergibt Lichtrollen je Farbe,
-## teilt das Gehäuse eine Farbe mit der Kleidung, trägt es deren Rolle (Wunsch B98).
+## teilt das Gehäuse eine Farbe mit der Kleidung, trägt es deren Rolle (Wunsch B102).
 const HEAD_CLASH: Array[String] = [
 	"oberteil",
 	"oberteil_schatten",

@@ -45,7 +45,7 @@ func donor(file: String) -> Dictionary:
 
 
 ## Der Mix-Stil dunkelt Stoff nach (Blender `dunkler`, ganzzahlig je Kanal), ohne die
-## Lichtrollen nachzutragen (Wunsch B98): fehlende Farben über diese Faktoren zuordnen.
+## Lichtrollen nachzutragen (Wunsch B102): fehlende Farben über diese Faktoren zuordnen.
 const DARKEN: Array[float] = [0.68, 0.476, 0.7, 0.42, 0.78, 0.85, 0.75, 0.8, 0.6]
 
 
