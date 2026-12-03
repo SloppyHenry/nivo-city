@@ -176,3 +176,7 @@ func test_uuid_counts_as_account_id() -> void:
 	assert_true(AccountStore.is_account_id("konto_00aa"))
 	assert_true(AccountStore.is_account_id("0f8e2c1a-1b2c-4d3e-8f90-0123456789ab"))
 	assert_false(AccountStore.is_account_id("anna"))
+
+
+func test_uuid_fits_player_id() -> void:
+	assert_true(ServerCore.MAX_ID_LENGTH >= "0f8e2c1a-1b2c-4d3e-8f90-0123456789ab".length())
