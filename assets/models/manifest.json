@@ -252,6 +252,174 @@
       "sha256": "55fdd9de3d17e538518bc85112362b838f04ac4e84a9a147fbf97a4e129a3af8",
       "source_package": "neonpixel-blumen"
     },
+    "bonn_kirchen/beispiel_gross.glb": {
+      "file": "beispiel_gross.glb",
+      "group": "bonn_kirchen",
+      "sha256": "d3b64a4ba1f3f9e5d4229981ab80f10a6d04f468a542bbb706548a03a67f8955",
+      "source_package": "bonn-kirchen"
+    },
+    "bonn_kirchen/beispiel_klein.glb": {
+      "file": "beispiel_klein.glb",
+      "group": "bonn_kirchen",
+      "sha256": "b03a92ef3fa119a1922a8086f0524f3d5a846e55923cbe74a9e29669f4dbe4d0",
+      "source_package": "bonn-kirchen"
+    },
+    "bonn_kleinbau/carport.glb": {
+      "file": "carport.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "2308b7cf4274d2e7721082a8a143fc396be13c377ecb55157031a8cba1c7a448",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/garage.glb": {
+      "file": "garage.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "7082e7603a74a8dabf20ace67ccac6f874844876587627caa86519a37741bb73",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/garagenzeile_ende.glb": {
+      "file": "garagenzeile_ende.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "6153e051d18cf00aa92c43981baa5ec567c29ee8ce7650b09a9934825b56ee39",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/garagenzeile_modul.glb": {
+      "file": "garagenzeile_modul.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "f18ffef4881a696b2d39d1a9da1bd73960c810575e6c88af5177a153ea7ee8d2",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/gewaechshaus.glb": {
+      "file": "gewaechshaus.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "2df66b14993df01accbcf081534f0326e21c393892e0e7baa89e3d2ae5062980",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/kiosk.glb": {
+      "file": "kiosk.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "706869d386645cb860df37e68e796049714b177bd2d4f69de49462b672dc3cac",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/muellhaus.glb": {
+      "file": "muellhaus.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "6ed74cbebaa2233a3617db480137b1426d043ab6e48a938507ca14c03f0ace25",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/schuppen.glb": {
+      "file": "schuppen.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "8d7ddefb966041952e414c68d47edae999c58e359a8de337b40ba261811dfa49",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/trafohaus.glb": {
+      "file": "trafohaus.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "506529878c47cdf5db473c958a9e16d9e92eee9a073ad0cb70148d1766863644",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_kleinbau/wartehaeuschen.glb": {
+      "file": "wartehaeuschen.glb",
+      "group": "bonn_kleinbau",
+      "sha256": "f1e4b96520b93e927d482ac24d1fb55d3809cea862376fac892bd18057f9c342",
+      "source_package": "bonn-kleinbau"
+    },
+    "bonn_villen/villa_backstein.glb": {
+      "file": "villa_backstein.glb",
+      "group": "bonn_villen",
+      "sha256": "44158b8f2bcaf4d8bf1222f96ff1d4549f4dadd7a432b92b040ff77cefba15fd",
+      "source_package": "bonn-villa"
+    },
+    "bonn_villen/villa_ocker.glb": {
+      "file": "villa_ocker.glb",
+      "group": "bonn_villen",
+      "sha256": "9c9bb09df4d81890eb5b619b9cd9d426d461f15d7232875eaa55f634269ce173",
+      "source_package": "bonn-villa"
+    },
+    "bonn_villen/villa_putz.glb": {
+      "file": "villa_putz.glb",
+      "group": "bonn_villen",
+      "sha256": "3f28efdf574e90733ce49936e0912aaad06524a1339194f9c08e54dced21e7f6",
+      "source_package": "bonn-villa"
+    },
+    "bonn_wahrzeichen/altes_rathaus.glb": {
+      "file": "altes_rathaus.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "22ee6afb24229a669496028e3a13dd578536094fa1307519511286d056465e9c",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/bundeskunsthalle.glb": {
+      "file": "bundeskunsthalle.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "1a9c7030cf68d930a4aede7a5f28c41a054f1171b8cbdacb62de87bd042898f6",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/godesburg.glb": {
+      "file": "godesburg.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "7c8b5333d884df6f3923a0b19bef162988c2e7475adfb31069b7fbd5662a2789",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/godesburg_bergfried.glb": {
+      "file": "godesburg_bergfried.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "3dd3da794ac7746743607d78671f1296230eea64cc384c2c061d52b9bf433ced",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/hauptbahnhof.glb": {
+      "file": "hauptbahnhof.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "c16e8c1550e2122398c3af3143af5e094f37e1889a08694658aaeccd8aa472b9",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/kurfuerstliches_schloss.glb": {
+      "file": "kurfuerstliches_schloss.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "78ee27614eb89920adf7e3674a9b07eecdb2d89828181044e1de52f4d3665911",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/langer_eugen.glb": {
+      "file": "langer_eugen.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "e0225b7e0a0c7ec80df4cd042ac9f7193c4eca5ea6ae4b8ce0a8c4f3b5849104",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/muenster.glb": {
+      "file": "muenster.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "83b5e283f1669f8c72eb453c3fc44cfd2d7f8874fc70b94fd94a2e3dc25bbe06",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/poppelsdorfer_schloss.glb": {
+      "file": "poppelsdorfer_schloss.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "e127fef917927558819b42508601f588455a114273249ba1d4742e040d9e7cca",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/post_tower.glb": {
+      "file": "post_tower.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "ac5f11eca1337ae575bcc0ee4423d4e89a7e8255739da98f3911b1a26b9344af",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/redoute.glb": {
+      "file": "redoute.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "0cd4191e93d11e5ef5278bc002a7a530cb1519b0f79ea4a00e735edcc80be84b",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/stadthalle_godesberg.glb": {
+      "file": "stadthalle_godesberg.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "7bfd4de7a1327ed36725ae00541cd98411e500ce67260ad0a83413379ea6eefe",
+      "source_package": "bonn-wahrzeichen"
+    },
+    "bonn_wahrzeichen/stadthaus.glb": {
+      "file": "stadthaus.glb",
+      "group": "bonn_wahrzeichen",
+      "sha256": "3b64c487a4ceb22fc4bc360eefefec8837e7680e691df6c80c9b291ba6bd6267",
+      "source_package": "bonn-wahrzeichen"
+    },
     "broadway/insel_flach.glb": {
       "file": "insel_flach.glb",
       "group": "broadway",

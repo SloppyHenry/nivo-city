@@ -56,6 +56,11 @@ PACKAGE_GROUPS = {
     "neonpixel-wahrzeichen": "wahrzeichen",
     "neonpixel-zaeune": "garten",
     "neonpixel-zweiraeder": "zweiraeder",
+    # Städte (assets/staedte/<stadt>.json ordnet die Gruppen einer Stadt zu)
+    "bonn-wahrzeichen": "bonn_wahrzeichen",
+    "bonn-kirchen": "bonn_kirchen",
+    "bonn-villa": "bonn_villen",
+    "bonn-kleinbau": "bonn_kleinbau",
 }
 
 

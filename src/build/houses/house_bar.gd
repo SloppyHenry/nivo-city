@@ -13,6 +13,7 @@ const PRESETS: Array[String] = ["park", "wald", "wiese"]
 const PRESET_LABELS: Array[String] = ["Park", "Wald", "Wiese"]
 
 var _sections := {}
+var _city: OptionButton
 var _quarter: OptionButton
 var _model: OptionButton
 var _swap: CheckBox
@@ -26,10 +27,13 @@ var _spins := {}
 var _status: Label
 var _quarters: Array[String] = []
 var _keys: Array[String] = []
+## Tabs der gewählten Stadt in [member _quarter] (Heimatstadt: [member _quarters]).
+var _tabs: Array[String] = []
 
 
 func _ready() -> void:
 	_quarters = HouseCatalog.quarters()
+	_tabs = _quarters
 	_section("house", _house_row())
 	_section("district", _district_row())
 	_section("green", _green_row())
@@ -76,13 +80,15 @@ func _section(id: String, nodes: Array) -> void:
 
 
 func _house_row() -> Array:
+	_city = _options(HouseCatalog.cities(), func(_i: int) -> void: _fill_tabs())
+	_city.tooltip_text = "Stadt"
 	_quarter = _options(_quarters, func(_i: int) -> void: _fill_models())
 	_model = _options([] as Array[String], func(_i: int) -> void: _emit())
 	_swap = CheckBox.new()
 	_swap.text = "Tauschen"
 	_swap.focus_mode = Control.FOCUS_NONE
 	_swap.toggled.connect(func(_on: bool) -> void: _emit())
-	return [_quarter, _model, _swap, _hint("R dreht · Alt frei")]
+	return [_city, _quarter, _model, _swap, _hint("R dreht · Alt frei")]
 
 
 func _district_row() -> Array:
@@ -149,10 +155,29 @@ func _hint(text: String) -> Label:
 
 func _fill_models() -> void:
 	_model.clear()
-	_keys = HouseCatalog.keys_of(_quarters[_quarter.selected]) if not _quarters.is_empty() else []
+	var tab := (
+		_tabs[_quarter.selected]
+		if _quarter.selected >= 0 and _quarter.selected < _tabs.size()
+		else ""
+	)
+	_keys = HouseCatalog.keys_in(_city_name(), tab) if not tab.is_empty() else []
 	for k: String in _keys:
 		_model.add_item(BuildingCatalog.label_of(k))
 	_emit()
+
+
+## Stadt gewechselt: Tabs (Heimatstadt: Viertel) und Modelle neu füllen.
+func _fill_tabs() -> void:
+	var home := _city_name() == CityCatalog.HOME
+	_tabs = _quarters if home else HouseCatalog.tabs_in(_city_name())
+	_quarter.clear()
+	for t: String in _tabs:
+		_quarter.add_item(BuildingCatalog.area_label(t) if home else t)
+	_fill_models()
+
+
+func _city_name() -> String:
+	return _city.get_item_text(_city.selected) if _city.selected >= 0 else CityCatalog.HOME
 
 
 func _object_labels() -> Array:
@@ -187,7 +212,7 @@ func _emit() -> void:
 	if _model == null:
 		return
 	var cfg := {
-		"quarter": _quarters[_quarter.selected] if not _quarters.is_empty() else "",
+		"quarter": _home_quarter(),
 		"key":
 		_keys[_model.selected] if _model.selected >= 0 and _model.selected < _keys.size() else "",
 		"swap": _swap.button_pressed,
@@ -198,3 +223,10 @@ func _emit() -> void:
 	for k: String in _spins:
 		cfg[k] = (_spins[k] as SpinBox).value
 	config_changed.emit(cfg)
+
+
+## Viertel für den Bau-Modus; nur die Heimatstadt hat Viertel.
+func _home_quarter() -> String:
+	if _city_name() != CityCatalog.HOME or _quarters.is_empty():
+		return ""
+	return _quarters[_quarter.selected]

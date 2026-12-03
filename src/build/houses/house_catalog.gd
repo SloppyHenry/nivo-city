@@ -40,3 +40,26 @@ static func rects_of(keys: Array[String]) -> Dictionary:
 	for k: String in keys:
 		out[k] = BuildingAssets.rect(k)
 	return out
+
+
+## Städte des Katalogs ([CityCatalog]), Heimatstadt zuerst.
+static func cities() -> Array[String]:
+	return CityCatalog.cities()
+
+
+## Tabs einer Stadt in Anzeigereihenfolge.
+static func tabs_in(city: String) -> Array[String]:
+	if city == CityCatalog.HOME:
+		return quarters()
+	var out: Array[String] = []
+	out.assign(CityCatalog.tabs_of(city).keys())
+	return out
+
+
+## Modelle eines Tabs einer Stadt; in der Heimatstadt wie [method keys_of].
+static func keys_in(city: String, tab: String) -> Array[String]:
+	if city == CityCatalog.HOME:
+		return keys_of(tab)
+	var out: Array[String] = []
+	out.assign(CityCatalog.tabs_of(city).get(tab, []))
+	return out

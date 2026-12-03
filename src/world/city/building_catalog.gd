@@ -13,7 +13,12 @@ const OTHER := "WEITERE"
 
 ## Tab-Name -> sortierte Keys.
 static func tabs() -> Dictionary:
-	return tabs_from(known_lists(), scan_keys())
+	var city_groups := CityCatalog.city_groups()
+	var keys: Array[String] = []
+	for key: String in scan_keys():
+		if not city_groups.has(key.get_slice("/", 0)):
+			keys.append(key)
+	return tabs_from(known_lists(), keys)
 
 
 ## [lists]: Gebiet -> Keys; nur Keys aus [all_keys], Rest (ohne Deko) in [constant OTHER].
@@ -101,6 +106,10 @@ const CATEGORY_OF_GROUP := {
 	"wahrzeichen": "Wahrzeichen",
 	"oeffentlich": "Öffentlich",
 	"broadway": "Sonstiges",
+	"bonn_wahrzeichen": "Wahrzeichen",
+	"bonn_kirchen": "Öffentlich",
+	"bonn_villen": "Wohnen",
+	"bonn_kleinbau": "Sonstiges",
 }
 const CATEGORY_OF_KEY := {
 	"haeuser/stadthaus_laden": "Gewerbe",
@@ -131,6 +140,11 @@ const UMLAUTS := {
 	"rohrbruecke": "Rohrbrücke",
 	"garkueche": "Gärküche",
 	"huette": "Hütte",
+	"kurfuerstliches": "Kurfürstliches",
+	"muenster": "Münster",
+	"muellhaus": "Müllhaus",
+	"gewaechshaus": "Gewächshaus",
+	"wartehaeuschen": "Wartehäuschen",
 }
 
 ## Gebietsnamen-Anfänge mit Umlaut (Namen im Code ohne Umlaut).
