@@ -5,7 +5,8 @@ extends Node3D
 signal rebuilt
 
 const BASE_FILE := "kleid_00_tshirt"
-const ANIM_FILE := "figur_00"
+## Ausstattung mit allen 69 Clips (B59–B62); figur_00 hat nur die ersten 30.
+const ANIM_FILE := "kurier"
 
 static var catalog: AvatarCatalog
 static var extractor: PartExtractor
@@ -72,7 +73,10 @@ func apply(cfg: AvatarConfig) -> void:
 		str(cfg.parts.get("frisur", "glatze")),
 		str(cfg.parts.get("kopfbedeckung", "keine"))
 	)
+	var fit: Array = _head_box(wanted["kopf"], base)
 	for i: int in head_specs.size():
+		if not fit.is_empty():
+			head_specs[i]["fit"] = fit
 		wanted["kopfteil_%d" % i] = head_specs[i]
 	for acc: String in cfg.accessories:
 		wanted["acc_" + acc] = catalog.spec("accessoires", acc)
@@ -80,6 +84,7 @@ func apply(cfg: AvatarConfig) -> void:
 		if not wanted.has(key):
 			(_meshes[key] as Node).queue_free()
 			_meshes.erase(key)
+	var built: Dictionary = {}
 	for key: String in wanted:
 		var spec: Dictionary = wanted[key]
 		if spec.is_empty() or str(spec["file"]) == "":
@@ -87,10 +92,21 @@ func apply(cfg: AvatarConfig) -> void:
 				(_meshes[key] as Node).queue_free()
 				_meshes.erase(key)
 			continue
-		_set_part(key, extractor.part(spec, base), base["skin"])
+		built[key] = extractor.part(spec, base)
+	built = PartLayers.resolve(cfg.parts, built)
+	for key: String in built:
+		_set_part(key, built[key], base["skin"])
 	_rig.scale = Vector3.ONE * cfg.height
 	face.set_expression(cfg.expression)
 	rebuilt.emit()
+
+
+## Kopfmaße des Monitor-Spenders als [Höhe, Breite] (leer ohne Kopf), für die Kopfteile.
+static func _head_box(spec: Dictionary, _base: Dictionary) -> Array:
+	if spec.is_empty() or str(spec["file"]) == "":
+		return []
+	var size: Vector2 = PartExtractor.head_size(extractor.donor(str(spec["file"])))
+	return [] if size.x <= 0.0 else [size.x, size.y]
 
 
 ## Spielt die passende Reaktion auf eine Änderung in [param slot].

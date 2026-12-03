@@ -25,6 +25,7 @@ func donor(file: String) -> Dictionary:
 			mi = c
 	var extras: Dictionary = inner.get_meta("extras", {})
 	var roles: Dictionary = JSON.parse_string(str(extras.get("lichtrollen", "{}")))
+	_add_darkened(roles, mi.mesh)
 	var names: PackedStringArray = []
 	for i: int in mi.skin.get_bind_count():
 		var bn: String = mi.skin.get_bind_name(i)
@@ -41,6 +42,62 @@ func donor(file: String) -> Dictionary:
 	root.free()
 	_donors[file] = d
 	return d
+
+
+## Der Mix-Stil dunkelt Stoff nach (Blender `dunkler`, ganzzahlig je Kanal), ohne die
+## Lichtrollen nachzutragen (Wunsch B98): fehlende Farben über diese Faktoren zuordnen.
+const DARKEN: Array[float] = [0.68, 0.476, 0.7, 0.42, 0.78, 0.85, 0.75, 0.8, 0.6]
+
+
+static func _add_darkened(roles: Dictionary, mesh: Mesh) -> void:
+	for s: int in mesh.get_surface_count():
+		var mat: Material = mesh.surface_get_material(s)
+		var n: String = mat.resource_name if mat else ""
+		if roles.has(n) or not n.begins_with("vx_") or n.begins_with("vx_neon"):
+			continue
+		var hit: String = ""
+		for f: float in DARKEN:
+			hit = _darkened_role(roles, n, f)
+			if hit != "":
+				break
+		if hit == "":
+			hit = _uniform_role(roles, n)
+		if hit != "":
+			roles[n] = hit
+
+
+static func _darkened_role(roles: Dictionary, name: String, f: float) -> String:
+	for key: String in roles:
+		if not key.begins_with("vx_") or key.begins_with("vx_neon"):
+			continue
+		var c: int = key.substr(3).hex_to_int()
+		var d: int = (
+			(int((c >> 16 & 255) * f) << 16) | (int((c >> 8 & 255) * f) << 8) | int((c & 255) * f)
+		)
+		if "vx_%06x" % d == name:
+			return str(roles[key])
+	return ""
+
+
+## Letzter Versuch: gleichmäßig abgedunkelt (ein Faktor 0,3–0,95 für alle Kanäle, ±1).
+static func _uniform_role(roles: Dictionary, name: String) -> String:
+	var t: Color = Color(name.substr(3))
+	for key: String in roles:
+		if not key.begins_with("vx_") or key.begins_with("vx_neon"):
+			continue
+		var c: Color = Color(key.substr(3))
+		var top: float = maxf(c.r, maxf(c.g, c.b))
+		if top < 0.08:
+			continue
+		var f: float = maxf(t.r, maxf(t.g, t.b)) / top
+		if f < 0.3 or f > 0.95:
+			continue
+		var ok := true
+		for ch: int in 3:
+			ok = ok and absf(t[ch] - c[ch] * f) <= 1.5 / 255.0
+		if ok:
+			return str(roles[key])
+	return ""
 
 
 ## Das leere Skelett aus [param file]; der Aufrufer besitzt den Node.
@@ -70,7 +127,7 @@ static func role_of(d: Dictionary, surface: int) -> String:
 	var file: String = str(d.get("file", ""))
 	if file.contains("_hut_"):
 		return "kopfbedeckung"
-	return "haar"
+	return "haar" if file.begins_with("kt_") else "unbekannt"
 
 
 ## Liefert das Teil als ArrayMesh, gebunden an [param base] (Spenderdaten des Grundkörpers).
@@ -92,6 +149,8 @@ func part(spec: Dictionary, base: Dictionary) -> ArrayMesh:
 			continue
 		arrays[Mesh.ARRAY_INDEX] = keep
 		_rebind(arrays, d, base, remap)
+		if spec.has("fit"):
+			_fit(arrays, d, base, spec["fit"])
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var surf: int = out.get_surface_count() - 1
 		out.surface_set_material(surf, mesh.surface_get_material(s))
@@ -105,10 +164,12 @@ func _select(
 ) -> PackedInt32Array:
 	var idx: PackedInt32Array = _indices(arrays)
 	var keep := PackedInt32Array()
-	if (spec["roles"] as Array).has(role):
-		return idx
 	var bones: Array = spec["bones"]
-	var own: bool = (spec.get("bone_roles", []) as Array).has(role)
+	if (spec["roles"] as Array).has(role) and bones.is_empty():
+		return idx
+	var own: bool = (
+		(spec.get("bone_roles", []) as Array).has(role) or (spec["roles"] as Array).has(role)
+	)
 	var shared: bool = (own or AvatarCatalog.SHARED.has(role)) and not bones.is_empty()
 	if not shared and diff.is_empty():
 		return keep
@@ -148,6 +209,33 @@ func _rebind(arrays: Array, d: Dictionary, base: Dictionary, remap: PackedInt32A
 		arrays[Mesh.ARRAY_NORMAL] = nor
 	arrays[Mesh.ARRAY_BONES] = vb
 	arrays[Mesh.ARRAY_TANGENT] = null
+
+
+## Kopfteile sind auf dem Standardkopf gebaut: um den Head-Knochen auf den Kopf des Monitors
+## skalieren. [param fit] = [Kopfhöhe, Kopfbreite] in Metern (siehe [method head_size]).
+func _fit(arrays: Array, d: Dictionary, base: Dictionary, fit: Array) -> void:
+	var own: Vector2 = head_size(d)
+	if own.x <= 0.0:
+		return
+	var k := Vector3(float(fit[1]) / own.y, float(fit[0]) / own.x, float(fit[0]) / own.x)
+	var j: int = (base["bones"] as PackedStringArray).find("Head")
+	var bind: Transform3D = (base["skin"] as Skin).get_bind_pose(j)
+	var unbind: Transform3D = bind.affine_inverse()
+	var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for v: int in pos.size():
+		pos[v] = unbind * ((bind * pos[v]) * k)
+	arrays[Mesh.ARRAY_VERTEX] = pos
+
+
+## Kopfhöhe und -breite aus den Blender-Reglern (`masse()`: Kopf = Größe × Kopfanteil,
+## Breite = Kopf × 0,8 × Kopfbreite); Vector2.ZERO ohne Regler.
+static func head_size(d: Dictionary) -> Vector2:
+	var raw: Variant = JSON.parse_string(str((d["extras"] as Dictionary).get("regler", "")))
+	if not raw is Dictionary:
+		return Vector2.ZERO
+	var r: Dictionary = raw
+	var kopf: float = float(r.get("groesse_m", 0.0)) * float(r.get("kopf_anteil", 0.0))
+	return Vector2(kopf, kopf * 0.8 * float(r.get("kopf_breite", 1.0)))
 
 
 func _remap(d: Dictionary, base: Dictionary) -> PackedInt32Array:

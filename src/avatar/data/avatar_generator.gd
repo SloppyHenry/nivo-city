@@ -21,7 +21,9 @@ func generate(seed_value: int) -> AvatarConfig:
 	var c := AvatarConfig.new()
 	c.seed_value = seed_value
 	for slot: String in AvatarCatalog.PART_SLOTS:
-		var opts: Array[String] = _catalog.options(slot)
+		var opts: Array[String] = _catalog.options(slot).filter(
+			func(id: String) -> bool: return not AvatarCatalog.is_work(slot, id)
+		)
 		if slot == "jacke":
 			c.parts[slot] = _pick(rng, opts) if rng.randf() < JACKET_CHANCE else "keine"
 		else:
@@ -29,14 +31,16 @@ func generate(seed_value: int) -> AvatarConfig:
 	c.parts["frisur"] = _pick(rng, _catalog.options("frisur"))
 	if rng.randf() < 0.3:
 		var hats: Array[String] = _catalog.options("kopfbedeckung").filter(
-			func(h: String) -> bool: return h != "keine"
+			func(h: String) -> bool:
+				return h != "keine" and not AvatarCatalog.is_work("kopfbedeckung", h)
 		)
 		c.parts["kopfbedeckung"] = _pick(rng, hats)
 	else:
 		c.parts["kopfbedeckung"] = "keine"
 	c.accessories.clear()
 	var normal: Array[String] = _catalog.options("accessoires").filter(
-		func(a: String) -> bool: return not AIDS.has(a)
+		func(a: String) -> bool:
+			return not AIDS.has(a) and not AvatarCatalog.is_work("accessoires", a)
 	)
 	if rng.randf() < ACCESSORY_CHANCE:
 		c.accessories.append(_pick(rng, normal))

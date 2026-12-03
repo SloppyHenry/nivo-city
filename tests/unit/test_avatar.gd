@@ -193,3 +193,74 @@ func test_generated_profile_survives_json() -> void:
 		var a := AvatarProfile.generate(i * 331).to_dict()
 		var parsed: Dictionary = JSON.parse_string(JSON.stringify(a))
 		assert_eq(AvatarConfig.from_dict(parsed).to_dict(), a, "Seed %d" % i)
+
+
+## B58–B66: Berufskleidung ist wählbar, der Zufall nimmt sie nie; die neuen Clips sind da.
+func test_work_clothes_and_new_clips() -> void:
+	var catalog := AvatarCheck.catalog()
+	for slot: String in ["jacke", "hose", "accessoires"]:
+		for id: String in AvatarCatalog.WORK[slot]:
+			assert_true(catalog.options(slot).has(id), slot + "/" + id)
+	for hat: String in AvatarCatalog.WORK_HATS:
+		assert_true(catalog.options("kopfbedeckung").has(hat), hat)
+		assert_false(catalog.head_specs("crt", "kurz", hat).is_empty(), hat)
+	for i: int in 200:
+		var c := AvatarProfile.generate(i)
+		for slot: String in ["jacke", "hose", "kopfbedeckung"]:
+			assert_false(AvatarCatalog.is_work(slot, str(c.parts[slot])), "Seed %d %s" % [i, slot])
+		for a: String in c.accessories:
+			assert_false(AvatarCatalog.is_work("accessoires", a), "Seed %d %s" % [i, a])
+	var figure := Avatar.new()
+	for clip: String in ["fegen", "haende_hoch", "ko_fallen", "schwimmen"]:
+		assert_true(figure.player.has_animation(clip), clip)
+	figure.free()
+
+
+## Gespeicherte Avatare nennen Teile beim Namen; die Nummern der Testbögen dürfen wechseln.
+func test_parts_by_name_not_number() -> void:
+	var catalog := AvatarCheck.catalog()
+	var cases: Dictionary = {
+		"jacke": "bomber", "oberteil": "hoodie", "hose": "cargo", "schuhe": "stiefel"
+	}
+	for slot: String in cases:
+		var spec: Dictionary = catalog.spec(slot, cases[slot])
+		assert_true(
+			str(spec.get("file", "")).ends_with("_" + str(cases[slot])) or slot == "schuhe", slot
+		)
+		assert_false(spec.is_empty(), slot)
+	var old := AvatarConfig.from_dict({"teile": {"jacke": "bomber", "hose": "overall"}})
+	assert_eq(str(old.parts["jacke"]), "bomber")
+	assert_false(catalog.spec("hose", str(old.parts["hose"])).is_empty())
+
+
+## Kopfteile werden auf den Kopf des Monitors skaliert und sitzen oben am Gehäuse (G2.10).
+func test_head_parts_sit_on_monitor() -> void:
+	var figure := Avatar.new()
+	var c := AvatarConfig.new()
+	for m: String in ["crt", "handy", "tv", "laptop"]:
+		c.parts["kopf"] = m
+		c.parts["frisur"] = "kurz"
+		c.parts["kopfbedeckung"] = "keine"
+		figure.apply(c)
+		var head: AABB = _box(
+			(figure._meshes["kopf"] as MeshInstance3D).mesh, ["kabel", "neon", "metall"]
+		)
+		var hair: AABB = _box((figure._meshes["kopfteil_0"] as MeshInstance3D).mesh, [])
+		assert_true(hair.intersects(head.grow(0.03)), m)
+		assert_true(hair.size.x < head.size.x * 1.4, m + " Breite")
+		assert_true(hair.end.y > head.position.y + head.size.y * 0.7, m + " oben")
+	figure.free()
+
+
+static func _box(mesh: ArrayMesh, skip: Array) -> AABB:
+	var out := AABB()
+	var first := true
+	for s: int in mesh.get_surface_count():
+		if mesh.surface_get_name(s) in skip:
+			continue
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			out = AABB(pos[i], Vector3.ZERO) if first else out.expand(pos[i])
+			first = false
+	return out
