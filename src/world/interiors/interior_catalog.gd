@@ -42,7 +42,8 @@ func keys() -> PackedStringArray:
 	return PackedStringArray(_entries.keys())
 
 
-## Eintrag {art, ganz, stock_start, tueren: [{name, pos: Vector3, richtung: Vector3}]}.
+## Eintrag {art, ganz, instanz (Sonderort mit Blende), stock_start,
+## tueren: [{name, pos: Vector3, richtung: Vector3}]}.
 func entry(key: String) -> Dictionary:
 	return _entries.get(key, {})
 
@@ -80,6 +81,7 @@ static func _normalized(e: Dictionary) -> Dictionary:
 	return {
 		"art": str(e["art"]),
 		"ganz": bool(e.get("ganz", false)),
+		"instanz": bool(e.get("instanz", false)),
 		"stock_start": int(e.get("stock_start", 0)),
 		"tueren": doors,
 	}

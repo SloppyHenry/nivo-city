@@ -8,8 +8,10 @@ const JUMP := 4.0
 const GRAVITY := 12.0
 const TURN := 2.0
 
-## Gehen ohne Eingabe (Messlauf): Richtung im Raum der Figur.
-var auto_walk := Vector2.ZERO
+## Gehen ohne Eingabe (Messlauf): Ziel in Weltkoordinaten, INF = keins.
+var goal := Vector3.INF
+## Angehalten (Aufzugfahrt, Blende).
+var frozen := false
 var arm: SpringArm3D = null
 var camera: Camera3D = null
 
@@ -30,7 +32,7 @@ func _ready() -> void:
 	mat.albedo_color = NeonPalette.NEON_CYAN
 	mat.emission_enabled = true
 	mat.emission = NeonPalette.NEON_CYAN
-	mat.emission_energy_multiplier = 0.4
+	mat.emission_energy_multiplier = 0.15
 	mesh.material = mat
 	body.mesh = mesh
 	body.position.y = 0.85
@@ -41,9 +43,9 @@ func _ready() -> void:
 
 func _add_camera() -> void:
 	arm = SpringArm3D.new()
-	arm.position.y = 1.5
-	arm.spring_length = 3.0
-	arm.rotation_degrees.x = -20.0
+	arm.position.y = 1.35
+	arm.spring_length = 2.6
+	arm.rotation_degrees.x = -12.0
 	var probe := SphereShape3D.new()
 	probe.radius = 0.2
 	arm.shape = probe
@@ -56,18 +58,26 @@ func _add_camera() -> void:
 	camera.current = true
 
 
+func at_goal() -> bool:
+	return goal == Vector3.INF
+
+
 func _physics_process(delta: float) -> void:
-	var input := auto_walk
-	if input == Vector2.ZERO:
-		input = Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")
-		if Input.is_key_pressed(KEY_A):
-			input.x = -1.0
-		if Input.is_key_pressed(KEY_D):
-			input.x = 1.0
-		if Input.is_key_pressed(KEY_W):
-			input.y = -1.0
-		if Input.is_key_pressed(KEY_S):
-			input.y = 1.0
+	if frozen:
+		velocity = Vector3.ZERO
+		return
+	if goal != Vector3.INF:
+		_steer()
+		return
+	var input := Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")
+	if Input.is_key_pressed(KEY_A):
+		input.x = -1.0
+	if Input.is_key_pressed(KEY_D):
+		input.x = 1.0
+	if Input.is_key_pressed(KEY_W):
+		input.y = -1.0
+	if Input.is_key_pressed(KEY_S):
+		input.y = 1.0
 	if Input.is_key_pressed(KEY_Q):
 		rotation.y += TURN * delta
 	if Input.is_key_pressed(KEY_E):
@@ -78,4 +88,20 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= GRAVITY * delta
 	if is_on_floor() and Input.is_key_pressed(KEY_SPACE):
 		velocity.y = JUMP
+	move_and_slide()
+
+
+## Läuft gerade auf [member goal] zu und dreht sich dorthin.
+func _steer() -> void:
+	var to := goal - global_position
+	to.y = 0.0
+	if to.length() < 0.3:
+		goal = Vector3.INF
+		velocity = Vector3.ZERO
+		return
+	var dir := to.normalized()
+	rotation.y = atan2(-dir.x, -dir.z)
+	velocity.x = dir.x * SPEED
+	velocity.z = dir.z * SPEED
+	velocity.y -= GRAVITY * get_physics_process_delta_time()
 	move_and_slide()

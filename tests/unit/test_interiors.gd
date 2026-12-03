@@ -65,28 +65,97 @@ func test_door_finder_finds_pommesbude_door() -> void:
 		assert_eq(doors[0]["richtung"], [0.0, -1.0])
 
 
-func test_room_builds_one_floor_with_collision() -> void:
-	var room := InteriorRoom.new()
-	assert_true(room.setup(WOHN, InteriorCatalog.load_file().entry(WOHN)))
-	assert_eq(room.floors, 29)
-	assert_eq(room.lift_count(), 2)
-	room.build_floor(5)
-	assert_eq(room.current_floor, 5)
-	assert_true(int(room.stats["formen"]) >= 1, "Kollision vorhanden.")
-	var tris := int(room.stats["dreiecke"])
+func test_model_floor_data_one_floor() -> void:
+	var m := _model(WOHN)
+	assert_eq(m.floors, 29)
+	assert_eq(m.lifts.size(), 2)
+	var data := m.floor_data(5, false)
+	assert_eq(data["etage"], 5)
+	var tris := int(data["dreiecke"])
 	assert_true(tris > 1000 and tris < 16000, "Etage statt ganzem Turm: %d" % tris)
-	assert_true(int(room.stats["lichter"]) >= 1, "Licht der Etage.")
-	room.free()
+	assert_eq((data["formen"] as Array).size(), 1, "Eine Kollisionsform aus innen und Hülle.")
+	assert_true(int(m.floor_data(5, true)["dreiecke"]) > tris, "Mit Hülle mehr Dreiecke.")
+	assert_true((data["lichter"] as Array).size() >= 1, "Licht der Etage.")
 
 
-func test_room_arrival_is_inside() -> void:
+func test_room_shows_floor_and_arrival() -> void:
+	var m := _model(BUDE)
 	var room := InteriorRoom.new()
-	room.setup(BUDE, InteriorCatalog.load_file().entry(BUDE))
-	room.build_floor(0)
+	room.show_floor(m, m.floor_data(0, false))
+	assert_eq(room.current_floor, 0)
+	assert_true(int(room.stats["formen"]) >= 1, "Kollision vorhanden.")
 	var p := room.arrival()
 	assert_almost_eq(p.z, -2.05, 0.01, "Hinter der Tür, also weiter innen.")
 	assert_true(room.exit_point().z < -4.0, "Ausgang liegt draußen vor der Front.")
 	room.free()
+
+
+## Ohne Threads (Deadlock-frei im Test); den Hintergrundweg misst die Testszene.
+func test_loader_caches_floors_lru() -> void:
+	var loader := InteriorLoader.new()
+	loader.use_threads = false
+	loader.catalog = InteriorCatalog.load_file()
+	loader.request(WOHN, 3)
+	loader.request(WOHN, 4)
+	loader.request("gibt/es_nicht", 0)
+	assert_false(loader.is_busy())
+	assert_eq(int(loader.floor_data(WOHN, 3)["etage"]), 3)
+	assert_eq(int(loader.floor_data(WOHN, 4)["etage"]), 4)
+	for f: int in range(5, 9):
+		loader.request(WOHN, f)
+	assert_true(loader.floor_data(WOHN, 3).is_empty(), "LRU hält höchstens 4 Etagen.")
+	loader.release(WOHN)
+	assert_true(loader.floor_data(WOHN, 8).is_empty(), "Freigabe leert das Modell.")
+	assert_true(loader.model(WOHN) != null, "Das Modell bleibt im Cache.")
+	loader.free()
+
+
+func test_collision_cuts_door_and_adds_ramp() -> void:
+	var door := {"pos": Vector3(0, 0, -2), "richtung": Vector3(0, 0, -1)}
+	var wall := PackedVector3Array([Vector3(-0.2, 0, -2), Vector3(0.2, 0, -2), Vector3(0, 2, -2)])
+	var floor_tri := PackedVector3Array(
+		[Vector3(-0.2, 0.25, -2.2), Vector3(0.2, 0.25, -2.2), Vector3(0, 0.25, -1.8)]
+	)
+	var mesh := ArrayMesh.new()
+	for tri: PackedVector3Array in [wall, floor_tri]:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = tri
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var faces := InteriorCollision.faces([mesh] as Array[ArrayMesh], [door], 0.25)
+	assert_false(faces.has(Vector3(0, 2, -2)), "Wand in der Tür fällt weg.")
+	assert_true(faces.has(Vector3(0, 0.25, -1.8)), "Boden in der Tür bleibt.")
+	assert_eq(faces.size(), 3 + 12, "Boden und zwei Rampen-Vierecke.")
+	assert_true(faces.has(Vector3(-0.6, 0.0, -3.9)), "Rampe beginnt draußen auf der Straße.")
+
+
+func test_lift_faces_lobby() -> void:
+	var m := _model(WOHN)
+	assert_eq(m.lift_facing.size(), 2)
+	assert_eq(m.lift_facing[0], Vector3(0, 0, -1), "Kabinentür zeigt in die Lobby.")
+	assert_true(m.lift_cab != null, "Kabine aus dem GLB.")
+
+
+func test_look_dims_neon_and_clears_windows() -> void:
+	var neon := StandardMaterial3D.new()
+	neon.resource_name = "vx_neon_22e7ff"
+	neon.emission_enabled = true
+	neon.emission_energy_multiplier = 3.0
+	var dim := InteriorLook.inside_material(neon)
+	assert_almost_eq(dim.emission_energy_multiplier, InteriorLook.NEON_INSIDE, 0.001)
+	assert_almost_eq(neon.emission_energy_multiplier, 3.0, 0.001, "Original bleibt.")
+	var win := StandardMaterial3D.new()
+	win.resource_name = "vx_glaslicht_8fe8ff"
+	win.emission_enabled = true
+	var glass := InteriorLook.inside_material(win)
+	assert_false(glass.emission_enabled, "Fensterleuchte wird klares Glas.")
+	assert_true(glass.albedo_color.a < 0.5)
+
+
+func _model(key: String) -> InteriorModel:
+	var scene := load(BuildingAssets.path(key)) as PackedScene
+	return InteriorModel.from_scene(key, scene, InteriorCatalog.load_file().entry(key))
 
 
 func _scene(key: String) -> Node:
