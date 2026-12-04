@@ -9,9 +9,9 @@ const PIXEL_VIEWPORT: PackedScene = preload("res://src/world/environment/pixel_v
 
 ## Die Kamerafahrt.
 var camera: CinematicCamera
-## Straßen und Leben der Stadt hinter dem Menü (ohne Gebäude: deren Planung
-## dauert noch über 30 s, siehe OFFENE_PUNKTE).
+## Straßen, Gebäude und Leben der Stadt hinter dem Menü.
 var streets: StreetBuilder
+var buildings: CityBuildings
 var life: CityLife
 
 
@@ -32,9 +32,12 @@ func _ready() -> void:
 	scene3d.add_child(camera)
 	streets = StreetBuilder.new()
 	scene3d.add_child(streets)
+	buildings = CityBuildings.new()
+	scene3d.add_child(buildings)
 	life = CityLife.new()
 	scene3d.add_child(life)
-	life.build(streets.graph, streets.plan, [] as Array[GlbPlacement], streets.lamp_layout)
+	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
+	camera.avoid = FootprintGrid.from([] as Array[PackedVector2Array], buildings.placements)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = LOOP_SEED
 	var lanes := life.router.net.lane_indices()

@@ -53,6 +53,41 @@ func overlaps(poly: PackedVector2Array) -> bool:
 	return false
 
 
+## [param p] aus allen Grundrissen geschoben, mit [param gap] Abstand zur Wand.
+## Liegt p frei und weiter als gap weg, kommt es unverändert zurück.
+func push_out(p: Vector2, gap: float) -> Vector2:
+	var q := p
+	for _pass in 4:
+		var moved := false
+		var probe := Rect2(q - Vector2(gap, gap), Vector2(gap, gap) * 2.0)
+		for c: Vector2i in _cells_of(probe):
+			for id: int in _cells.get(c, PackedInt32Array()) as PackedInt32Array:
+				if not _boxes[id].grow(gap).has_point(q):
+					continue
+				var poly := _polys[id]
+				var at := _closest_on_ring(q, poly)
+				var inside := Geometry2D.is_point_in_polygon(q, poly)
+				if not inside and q.distance_to(at) >= gap:
+					continue
+				var out := (at - q) if inside else (q - at)
+				if out.length_squared() < 1e-6:
+					out = Vector2(1, 0)
+				q = at + out.normalized() * gap
+				moved = true
+		if not moved:
+			break
+	return q
+
+
+static func _closest_on_ring(p: Vector2, poly: PackedVector2Array) -> Vector2:
+	var best := poly[0]
+	for i: int in poly.size():
+		var c := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+		if p.distance_squared_to(c) < p.distance_squared_to(best):
+			best = c
+	return best
+
+
 func size() -> int:
 	return _polys.size()
 

@@ -16,12 +16,18 @@ const SWAY: float = 1.2
 const SWAY_RATE: float = 0.35
 ## Ferne Clipping-Ebene.
 const FAR_PLANE: float = 500.0
+## Mindestabstand zu Gebäudewänden in m und wie schnell das Ausweichen folgt (1/s).
+const WALL_GAP: float = 2.5
+const DODGE_RATE: float = 3.0
 
+## Gebäudegrundrisse (Welt-xz), aus denen die Kamera herausbleibt; null = keine.
+var avoid: FootprintGrid
 ## Die geflogene Bahn.
 var path: CinematicPath
 ## Bereits zurückgelegte Strecke in m.
 var travelled: float = 0.0
 var _time: float = 0.0
+var _dodge := Vector2.ZERO
 
 
 ## Kamera einschalten und Sichtfeld aus den Grafik-Optionen übernehmen.
@@ -45,15 +51,19 @@ func _process(delta: float) -> void:
 		return
 	travelled += SPEED * delta
 	_time += delta
-	_apply()
+	_apply(delta)
 
 
 ## Setzt Position und Blick aus der Bahn.
-func _apply() -> void:
+func _apply(delta: float = 1.0) -> void:
 	var p: Vector2 = path.sample(travelled)
 	var dir: Vector2 = path.direction(travelled)
-	var side := Vector2(-dir.y, dir.x) * sin(_time * SWAY_RATE) * SWAY
-	var here := Vector3(p.x + side.x, HEIGHT, p.y + side.y)
+	p += Vector2(-dir.y, dir.x) * sin(_time * SWAY_RATE) * SWAY
+	if avoid != null:
+		var need := avoid.push_out(p, WALL_GAP) - p
+		_dodge = _dodge.lerp(need, minf(1.0, delta * DODGE_RATE))
+		p += _dodge
+	var here := Vector3(p.x, HEIGHT, p.y)
 	var t: Vector2 = path.look_target(travelled, LOOK_AHEAD)
 	position = here
 	look_at(Vector3(t.x, LOOK_HEIGHT, t.y), Vector3.UP)
