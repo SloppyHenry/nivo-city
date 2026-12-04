@@ -29,12 +29,15 @@ var band: PackedVector2Array = PackedVector2Array()
 var min_angle_deg: float = 180.0
 
 
-## Baut die Form des Knotens [n]; [cul]: Wendehammer laut Plan.
-static func build(graph: StreetGraph, n: int, cul: bool) -> StreetNodeShape:
+## Baut die Form des Knotens [n]; [cul]: Wendehammer laut Plan. [edges]:
+## inzidente Kanten aus [method StreetJunction.incidence] (leer = selbst suchen).
+static func build(
+	graph: StreetGraph, n: int, cul: bool, edges: PackedInt32Array = PackedInt32Array()
+) -> StreetNodeShape:
 	var s := StreetNodeShape.new()
 	s.node = n
 	s.center = Vector2(graph.nodes[n].x, graph.nodes[n].z)
-	s.arms = StreetJunction.arms_of(graph, n)
+	s.arms = StreetJunction.arms_of(graph, n, edges)
 	s.arms.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool: return a["dir"].angle() < b["dir"].angle()
 	)

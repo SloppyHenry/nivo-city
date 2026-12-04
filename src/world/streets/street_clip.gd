@@ -121,7 +121,7 @@ static func _clip_tri(
 		for part: PackedVector2Array in parts:
 			next.append_array(Geometry2D.clip_polygons(part, cutter))
 		parts = next
-	_emit(out, parts, a, b, c)
+	emit_parts(out, parts, a, b, c)
 
 
 ## Dreiecke (xz) einer Fläche als Schneidwerkzeug.
@@ -151,7 +151,9 @@ static func surface_heights(surf: StreetMesher.Surface) -> PackedFloat32Array:
 	return out
 
 
-static func _emit(
+## Trianguliert die Reststücke [parts] (Polygone xz, gegen den Uhrzeigersinn)
+## und hebt sie auf die Ebene des Dreiecks a-b-c; winzige Dreiecke entfallen.
+static func emit_parts(
 	out: StreetMesher.Surface, parts: Array, a: Vector3, b: Vector3, c: Vector3
 ) -> void:
 	for poly: PackedVector2Array in parts:
