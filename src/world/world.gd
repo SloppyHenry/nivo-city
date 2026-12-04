@@ -76,6 +76,7 @@ func _setup_driving() -> void:
 	var drive := DriveController.new()
 	drive.name = "DriveController"
 	add_child(drive)
+	camera.walls = city.walls
 	drive.setup(camera, city, view)
 	var modes := PlayerModeSwitch.new()
 	modes.name = "PlayerModeSwitch"

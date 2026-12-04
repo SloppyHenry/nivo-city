@@ -63,3 +63,23 @@ func test_push_out_of_rotated_building() -> void:
 	var out := grid.push_out(Vector2(1, 1), 1.0)
 	assert_false(Geometry2D.is_point_in_polygon(out, diamond), "aus dem Haus geschoben")
 	assert_almost_eq(out.length(), 10.0 / sqrt(2.0) + 1.0, 0.01, "1 m vor der Wand")
+
+
+func test_blocks_only_below_top() -> void:
+	var g := FootprintGrid.new()
+	g.add(
+		PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)]), 30.0
+	)
+	assert_true(g.blocks(Vector3(5, 10, 5)), "im Haus")
+	assert_false(g.blocks(Vector3(5, 35, 5)), "über dem Dach")
+	assert_false(g.blocks(Vector3(15, 10, 5)), "daneben")
+
+
+func test_camera_stops_before_wall() -> void:
+	var g := FootprintGrid.new()
+	g.add(
+		PackedVector2Array([Vector2(-5, 20), Vector2(5, 20), Vector2(5, 30), Vector2(-5, 30)]), 50.0
+	)
+	var d := DebugCamera.free_distance(g, Vector3(0, 2, 0), 0.0, 0.1, 80.0)
+	assert_true(d < 20.0 and d > 15.0, "vor der Wand: %f" % d)
+	assert_eq(DebugCamera.free_distance(g, Vector3(0, 2, 0), PI, 0.1, 80.0), 80.0, "freie Seite")

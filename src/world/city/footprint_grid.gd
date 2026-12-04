@@ -8,6 +8,8 @@ const CELL := 32.0
 
 var _polys: Array[PackedVector2Array] = []
 var _boxes: Array[Rect2] = []
+## Oberkante (y) je Grundriss; INF = unbegrenzt hoch.
+var _tops := PackedFloat32Array()
 var _cells: Dictionary = {}
 
 
@@ -15,18 +17,33 @@ var _cells: Dictionary = {}
 static func from(polys: Array[PackedVector2Array], placed: Array[GlbPlacement]) -> FootprintGrid:
 	var g := FootprintGrid.new()
 	g.add_all(polys)
-	for p: GlbPlacement in placed:
-		g.add(p.footprint)
+	g.add_placed(placed)
 	return g
 
 
-func add(poly: PackedVector2Array) -> void:
+## Grundrisse samt Oberkante aus [param placed] dazunehmen.
+func add_placed(placed: Array[GlbPlacement]) -> void:
+	for p: GlbPlacement in placed:
+		add(p.footprint, _top_of(p))
+
+
+## Oberkante von [param p] aus dem Nah-Mesh; INF, wenn das Modell fehlt.
+static func _top_of(p: GlbPlacement) -> float:
+	var key := "%s/%s" % [p.group, p.model]
+	if p.group.is_empty() or not ResourceLoader.exists(BuildingAssets.path(key)):
+		return INF
+	var aabb := p.transform * BuildingAssets.near_mesh(key).get_aabb()
+	return aabb.end.y
+
+
+func add(poly: PackedVector2Array, top: float = INF) -> void:
 	if poly.size() < 3:
 		return  # ohne Grundriss (z. B. Dachteile) nichts zu prüfen
 	var box := GlbPlacement.bounds(poly)
 	var id := _polys.size()
 	_polys.append(poly)
 	_boxes.append(box)
+	_tops.append(top)
 	for c: Vector2i in _cells_of(box):
 		# PackedInt32Array ist ein Werttyp: holen, ergänzen, zurückschreiben.
 		var ids: PackedInt32Array = _cells.get(c, PackedInt32Array())
@@ -51,6 +68,17 @@ func overlaps(poly: PackedVector2Array) -> bool:
 				continue
 			seen[id] = true
 			if GlbPlacement.overlaps_one(poly, _polys[id]):
+				return true
+	return false
+
+
+## true, wenn [param p] in einem Gebäude liegt (im Grundriss und unter dessen Oberkante).
+func blocks(p: Vector3) -> bool:
+	var q := Vector2(p.x, p.z)
+	var c := Vector2i(floori(q.x / CELL), floori(q.y / CELL))
+	for id: int in _cells.get(c, PackedInt32Array()) as PackedInt32Array:
+		if p.y < _tops[id] and _boxes[id].has_point(q):
+			if Geometry2D.is_point_in_polygon(q, _polys[id]):
 				return true
 	return false
 

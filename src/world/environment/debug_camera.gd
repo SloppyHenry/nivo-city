@@ -31,6 +31,8 @@ const DAMPING: float = 8.0
 const NEAR_PLANE: float = 0.5
 ## Mindestabstand der Kamera über dem Boden (y = 0).
 const MIN_GROUND_CLEARANCE: float = 2.0
+## Schrittweite (m) der Wandsuche zwischen Ziel und Kamera.
+const WALL_STEP: float = 1.5
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
@@ -42,6 +44,8 @@ var _cur_pitch: float = START_PITCH
 var _cur_distance: float = START_DISTANCE
 var _idle: float = IDLE_DELAY
 var _dragging: bool = false
+## Gebäude, vor die die Kamera rückt, statt in sie hineinzusehen; null = keine.
+var walls: FootprintGrid = null
 
 
 ## Kamera einschalten, die Grafik-Optionen anwenden und die Pose herstellen.
@@ -152,8 +156,25 @@ func _update_transform() -> void:
 
 ## Die Orbit-Position, mindestens MIN_GROUND_CLEARANCE über dem Boden.
 func _camera_position() -> Vector3:
-	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	var reach := free_distance(walls, _cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, reach)
 	return clamp_above_ground(pos, MIN_GROUND_CLEARANCE)
+
+
+## Abstand bis kurz vor dem ersten Gebäude auf dem Weg vom Ziel zur Kamera
+## (wie ein Federarm), höchstens [param radius].
+static func free_distance(
+	grid: FootprintGrid, center: Vector3, yaw_angle: float, pitch_angle: float, radius: float
+) -> float:
+	if grid == null:
+		return radius
+	var dir := orbit_position(Vector3.ZERO, yaw_angle, pitch_angle, 1.0)
+	var d := WALL_STEP
+	while d < radius:
+		if grid.blocks(center + dir * d):
+			return maxf(d - WALL_STEP, NEAR_PLANE)
+		d += WALL_STEP
+	return radius
 
 
 ## Hebt [pos] auf mindestens [clearance] über den flachen Boden (y = 0).

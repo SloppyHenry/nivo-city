@@ -20,7 +20,6 @@ var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
 ## Bürger:innen (S3.5); null, solange es keine gibt.
 var citizens: CitizenSpawner = null
-## Achsparallele Hüllrechtecke der Gebäude (Kollision des Spielerautos).
 ## Gebäudegrundrisse (auch gedrehte) für die Kollision von Spielerauto und Figur.
 var walls := FootprintGrid.new()
 var lots: Array[Rect2] = []
@@ -49,7 +48,7 @@ func build(
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	lots = building_rects(buildings)
-	walls = FootprintGrid.from([] as Array[PackedVector2Array], buildings)
+	walls.add_placed(buildings)  # füllen statt ersetzen: Kamera und Auto halten das Raster
 	var streets := get_parent().get_node_or_null("Streets") as StreetBuilder
 	if streets != null:
 		road.use_streets(streets)
