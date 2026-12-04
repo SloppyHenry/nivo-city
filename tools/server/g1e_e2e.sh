@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 WURZEL="$PWD"
-SERVER_REPO="${SERVER_REPO:-$WURZEL/../lowlight-server}"
+SERVER_REPO="${SERVER_REPO:-$WURZEL/../nivo-city-server}"
 GODOT="${GODOT:-godot}"
 SPIEL=24598 WEB=24591 KOPPLUNG=24592
 OUT="$WURZEL/.gyro_tmp/g1e_e2e"

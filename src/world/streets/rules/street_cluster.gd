@@ -129,6 +129,19 @@ static func strip(
 	return left
 
 
+## Höhen für viele Punkte auf einmal; rechnet in Rust ([StreetHeightRust]),
+## falls geladen, sonst Punkt für Punkt mit [method height_at].
+static func heights_at(
+	graph: StreetGraph, cl: StreetJunction.Cluster, pts: PackedVector2Array
+) -> PackedFloat64Array:
+	if StreetHeightRust.active():
+		return StreetHeightRust.heights_at(graph, cl, pts)
+	var out := PackedFloat64Array()
+	for p: Vector2 in pts:
+		out.append(height_at(graph, cl, p))
+	return out
+
+
 ## Höhe der Fläche bei [p]: y des nächsten Punkts auf den Kanten des Verbunds.
 static func height_at(graph: StreetGraph, cl: StreetJunction.Cluster, p: Vector2) -> float:
 	var best := INF

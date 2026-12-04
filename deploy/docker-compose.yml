@@ -31,7 +31,7 @@ services:
 
   verwaltung:
     build:
-      context: ../../lowlight-server
+      context: ../../nivo-city-server
       dockerfile: deploy/Dockerfile.verwaltung
     image: neonpixel-verwaltung:latest
     init: true
@@ -70,7 +70,7 @@ services:
 
   liste:
     build:
-      context: ../../lowlight-coordinator
+      context: ../../nivo-city-coordinator
       dockerfile: deploy/Dockerfile.liste
     image: neonpixel-liste:latest
     profiles: [liste]

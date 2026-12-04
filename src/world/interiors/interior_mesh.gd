@@ -70,9 +70,15 @@ static func surfaces(mesh: Mesh) -> Array:
 
 
 ## Wie [method slice], aber auf [method surfaces]-Listen (ohne RenderingServer).
+## Rechnet in Rust ([InteriorSliceRust]), falls geladen.
 static func slice_surfaces(surfs: Array, y0: float, y1: float) -> Array:
 	var out := []
 	for surf: Array in surfs:
+		if InteriorSliceRust.active():
+			var cut := InteriorSliceRust.slice(surf[0], y0 - EPS, y1 + EPS)
+			if not cut.is_empty():
+				out.append([cut, surf[1]])
+			continue
 		var keep := _band_indices(surf[0], y0 - EPS, y1 + EPS)
 		if not keep.is_empty():
 			out.append([_compact(surf[0], keep), surf[1]])

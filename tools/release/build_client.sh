@@ -3,9 +3,9 @@
 # Braucht Godot 4.7 samt Export-Vorlagen.
 #   tools/release/build_client.sh [linux|windows|macos …]   (ohne Angabe: alle)
 # Pakete landen in build/dist/:
-#   linux   → Lowlight-<v>-x86_64.AppImage, Lowlight-<v>-linux-x86_64.tar.gz
-#   windows → Lowlight-<v>-windows.zip (+ Setup-Exe, wenn iscc vorhanden)
-#   macos   → Lowlight-<v>-macos.zip   (+ .dmg, wenn hdiutil vorhanden)
+#   linux   → NivoCity-<v>-x86_64.AppImage, NivoCity-<v>-linux-x86_64.tar.gz
+#   windows → NivoCity-<v>-windows.zip (+ Setup-Exe, wenn iscc vorhanden)
+#   macos   → NivoCity-<v>-macos.zip   (+ .dmg, wenn hdiutil vorhanden)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
@@ -26,19 +26,19 @@ for p in "${@:-linux windows macos}"; do
   for plat in $p; do
     case "$plat" in
       linux)
-        export_preset "Linux" build/client/linux/lowlight.x86_64
+        export_preset "Linux" build/client/linux/nivo-city.x86_64
         tools/release/linux_pakete.sh ;;
       windows)
-        export_preset "Windows" build/client/windows/Lowlight.exe
-        (cd build/client/windows && zip -qr "../../dist/Lowlight-$VERSION-windows.zip" .)
+        export_preset "Windows" build/client/windows/NivoCity.exe
+        (cd build/client/windows && zip -qr "../../dist/NivoCity-$VERSION-windows.zip" .)
         if command -v iscc >/dev/null 2>&1; then
-          iscc "/DAppVersion=$VERSION" installer/windows/lowlight.iss
+          iscc "/DAppVersion=$VERSION" installer/windows/nivo-city.iss
         else
           echo "Hinweis: iscc (Inno Setup) fehlt, Setup-Exe übersprungen."
         fi ;;
       macos)
-        export_preset "macOS" build/client/macos/Lowlight.zip
-        cp build/client/macos/Lowlight.zip "build/dist/Lowlight-$VERSION-macos.zip"
+        export_preset "macOS" build/client/macos/NivoCity.zip
+        cp build/client/macos/NivoCity.zip "build/dist/NivoCity-$VERSION-macos.zip"
         if command -v hdiutil >/dev/null 2>&1; then
           tools/release/macos_dmg.sh
         else

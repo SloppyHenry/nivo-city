@@ -1,15 +1,18 @@
 extends "res://tests/test_case.gd"
-## Die Rust-Fassung von StreetClip muss bitgleich zur GDScript-Fassung sein:
+## Die Rust-Fassungen im Straßenbau (StreetClip, Verbund-Höhen) müssen bitgleich
+## zur GDScript-Fassung sein:
 ## dichtes Fenster der Altstadt-Karte einmal mit, einmal ohne Rust bauen.
 
 
 func _build(rect: Rect2, native: bool) -> StreetMesher.MeshSet:
 	StreetClipRust.enabled = native
+	StreetHeightRust.enabled = native
 	var ground := GroundHeight.new()
 	var plan := StreetPlanData.load_file(MapSource.LEGACY_PLAN, ground)
 	var sub := RoadSubPlan.make(plan, rect, RoadRebuild.RIM)
 	var meshes := StreetMesher.build(StreetGraph.build(sub), sub)
 	StreetClipRust.enabled = true
+	StreetHeightRust.enabled = true
 	return meshes
 
 
@@ -21,7 +24,7 @@ func _same(a: StreetMesher.Surface, b: StreetMesher.Surface, what: String) -> vo
 
 
 func test_rust_matches_gdscript() -> void:
-	if not StreetClipRust.active():
+	if not (StreetClipRust.active() and StreetHeightRust.active()):
 		print("    (übersprungen: native Bibliothek nicht gebaut)")
 		return
 	for rect: Rect2 in [Rect2(-256, -256, 64, 64), Rect2(-64, -64, 128, 128)]:

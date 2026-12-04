@@ -19,11 +19,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, out: liblowlight_native.x86_64.so, lib: liblowlight_native.so }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, out: liblowlight_native.arm64.so, lib: liblowlight_native.so }
-          - { os: windows-latest, target: x86_64-pc-windows-msvc, out: lowlight_native.dll, lib: lowlight_native.dll }
-          - { os: macos-latest, target: aarch64-apple-darwin, out: arm64.dylib, lib: liblowlight_native.dylib }
-          - { os: macos-latest, target: x86_64-apple-darwin, out: x86_64.dylib, lib: liblowlight_native.dylib }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, out: libnivo_city_native.x86_64.so, lib: libnivo_city_native.so }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, out: libnivo_city_native.arm64.so, lib: libnivo_city_native.so }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, out: nivo_city_native.dll, lib: nivo_city_native.dll }
+          - { os: macos-latest, target: aarch64-apple-darwin, out: arm64.dylib, lib: libnivo_city_native.dylib }
+          - { os: macos-latest, target: x86_64-apple-darwin, out: x86_64.dylib, lib: libnivo_city_native.dylib }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "native-*", path: bin, merge-multiple: true }
       - run: |
-          lipo -create bin/arm64.dylib bin/x86_64.dylib -output bin/liblowlight_native.dylib
+          lipo -create bin/arm64.dylib bin/x86_64.dylib -output bin/libnivo_city_native.dylib
           rm bin/arm64.dylib bin/x86_64.dylib
           ls -l bin
       - uses: actions/upload-artifact@v4
@@ -78,12 +78,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows-roh, path: build/client/windows }
       - uses: actions/upload-artifact@v4
-        with: { name: macos-roh, path: build/client/macos/Lowlight.zip }
+        with: { name: macos-roh, path: build/client/macos/NivoCity.zip }
       - uses: actions/upload-artifact@v4
         with: { name: zips, path: "build/dist/*-windows.zip\nbuild/dist/*-macos.zip" }
 
   # Dedizierter Server als Docker-Image (amd64, arm64) nach ghcr.io; der Installer im
-  # Repo lowlight-server zieht es von dort. Tag-Läufe setzen zusätzlich die Version.
+  # Repo nivo-city-server zieht es von dort. Tag-Läufe setzen zusätzlich die Version.
   server-image:
     needs: [pruefen, native-bin]
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -102,7 +102,7 @@ jobs:
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - name: Tags
         run: |
-          t="ghcr.io/sloppyhenry/lowlight-spielserver"
+          t="ghcr.io/sloppyhenry/nivo-city-spielserver"
           tags="$t:latest"
           [[ "$GITHUB_REF" == refs/tags/v* ]] && tags="$tags,$t:${GITHUB_REF_NAME#v}"
           echo "TAGS=$tags" >> "$GITHUB_ENV"
@@ -126,7 +126,7 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"
           [[ "$GITHUB_REF" == refs/tags/v* ]] || v=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
-          MSYS2_ARG_CONV_EXCL="*" iscc "/DAppVersion=$v" installer/windows/lowlight.iss
+          MSYS2_ARG_CONV_EXCL="*" iscc "/DAppVersion=$v" installer/windows/nivo-city.iss
       - uses: actions/upload-artifact@v4
         with: { name: windows-setup, path: build/dist/*-setup.exe }
 

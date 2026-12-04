@@ -1,4 +1,4 @@
-# Lowlight
+# Nivo City
 
 Lebenssimulation in einer Neon-Stadt, in der es immer Nacht ist: ehrlich arbeiten oder gaunern, mit Ruf, Akte, Polizei und Justiz, Besitz und Bauen. Einzelspieler und Mehrspieler mit dediziertem Server.
 
@@ -6,7 +6,7 @@ Lebenssimulation in einer Neon-Stadt, in der es immer Nacht ist: ehrlich arbeite
 - Prüfen: `./tools/check.sh`
 - Architektur: `docs/technik/ARCHITEKTUR.md`, Spielidee: `docs/konzepte/SPIELKONZEPT.md`, Server: `docs/server/SERVER.md`
 
-Zugehörige Repos: `lowlight-server` (Verwaltungsdienst mit Weboberfläche), `lowlight-coordinator` (Serverliste und zentrale Anmeldung). Für Docker und die Ende-zu-Ende-Läufe liegen alle drei nebeneinander im selben Ordner.
+Zugehörige Repos: `nivo-city-server` (Verwaltungsdienst mit Weboberfläche), `nivo-city-coordinator` (Serverliste und zentrale Anmeldung). Für Docker und die Ende-zu-Ende-Läufe liegen alle drei nebeneinander im selben Ordner.
 
 ## Ordner
 

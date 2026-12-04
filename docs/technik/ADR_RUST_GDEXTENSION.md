@@ -4,12 +4,24 @@ Status: Angenommen, Pilot umgesetzt (2026-12-04)
 
 **Pilot-Ergebnis:** `StreetClip` läuft in Rust (`native/rust/src/street_clip/`), bitgleich zur GDScript-Fassung. Schlimmstes 64-m-Fenster beim Straßen-Neubau: 140 ms → 48 ms; der Zuschnitt selbst ≈ 60 ms → < 1 ms. Nächster Engpass im selben Pfad: Kreuzungsverbünde (`StreetJunction`, 25–35 ms).
 
+## Ergebnisse nach Schritt 2 (2026-12-04)
+
+| Kern | GDScript | Rust | Messung |
+|---|---|---|---|
+| Straßen-Neubau, schlimmstes 64-m-Fenster | 140 ms | 18 ms | `b3_probe` |
+| davon Zuschnitt (`StreetClip`) | ≈ 60 ms | < 1 ms | `b3_probe` |
+| davon Höhen der Kreuzungsverbünde | 20–32 ms | ≈ 3 ms | `b3_probe` |
+| Spurnetz, Kreuzungssuche `JunctionGate` (ganze Karte) | 210 ms | 21 ms | Probe über `LaneNet` |
+| Etage im Turm `mt_wohn` aufbauen | 14–18 ms | 5–12 ms | Probe über `InteriorModel.floor_data` |
+
+Alle Kerne sind bitgleich zur GDScript-Fassung, und je ein Test prüft das. Zurückgestellt ist **Block füllen** (`BuildingFiller`, `FootprintGrid`), weil dort parallel andere Änderungen laufen. Ebenfalls noch offen ist der erste Aufbau von `StreetJunction.junction_data` für die ganze Karte (≈ 165 ms beim ersten Aufruf).
+
 ## Ausgangslage
 
 - Spiel: Godot 4.7, rund 49 000 Zeilen GDScript in 428 Dateien unter `src/`.
 - Struktur ist bereits durch `gdlintrc` geregelt: höchstens 300 Zeilen pro Datei, 40 pro Funktion, alle Dateien mit Kopfkommentar. Auf diesem Gebiet ist nichts nachzuholen.
 - Java gibt es im Projekt nicht. Die GitHub-Statistik zeigt **JavaScript** aus `mockup/` und `archiv/`, das sind Browser-Prototypen und nicht das Spiel.
-- Die Dienste `lowlight-server` und `lowlight-coordinator` sind schon in Rust geschrieben.
+- Die Dienste `nivo-city-server` und `nivo-city-coordinator` sind schon in Rust geschrieben.
 
 ## Gemessene Engpässe (aus `docs/OFFENE_PUNKTE.md`)
 

@@ -128,10 +128,13 @@ static func _cutters(
 	tris: Array,
 	ys: PackedFloat32Array
 ) -> void:
+	var centers := PackedVector2Array()
 	for poly: PackedVector2Array in polys:
 		for tri: PackedVector2Array in StreetPolygons.triangles(poly):
 			tris.append(tri)
-			ys.append(StreetCluster.height_at(graph, cl, (tri[0] + tri[1] + tri[2]) / 3.0))
+			centers.append((tri[0] + tri[1] + tri[2]) / 3.0)
+	for y: float in StreetCluster.heights_at(graph, cl, centers):
+		ys.append(y)
 
 
 ## Hängt die Dreiecke von [extra] an [surf] an.
@@ -172,12 +175,16 @@ static func _edge_ribbons(meshes: MeshSet, e: StreetGraph.Edge, i: int, jd: Dict
 static func _emit(
 	surf: Surface, graph: StreetGraph, cl: StreetJunction.Cluster, polys: Array, lift: float
 ) -> void:
+	var pts := PackedVector2Array()
 	for poly: PackedVector2Array in polys:
 		for tri: PackedVector2Array in StreetPolygons.triangles(poly):
-			var v: Array[Vector3] = []
-			for p: Vector2 in tri:
-				v.append(Vector3(p.x, StreetCluster.height_at(graph, cl, p) + lift, p.y))
-			surf.add_tri(v[0], v[1], v[2])
+			pts.append_array(tri)
+	var ys := StreetCluster.heights_at(graph, cl, pts)
+	for k: int in range(0, pts.size(), 3):
+		var v: Array[Vector3] = []
+		for j: int in 3:
+			v.append(Vector3(pts[k + j].x, ys[k + j] + lift, pts[k + j].y))
+		surf.add_tri(v[0], v[1], v[2])
 
 
 ## Band-Streifen von lateral [lo] bis [hi] entlang der Polylinie von Arc [s0]

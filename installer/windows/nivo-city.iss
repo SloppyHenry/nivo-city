@@ -1,23 +1,23 @@
-; Inno-Setup-Skript für den Windows-Installer von Lowlight.
+; Inno-Setup-Skript für den Windows-Installer von Nivo City.
 ; Bauen (nach tools/release/build_client.sh windows):
-;   iscc /DAppVersion=0.1.0 installer\windows\lowlight.iss
+;   iscc /DAppVersion=0.1.0 installer\windows\nivo-city.iss
 #ifndef AppVersion
   #define AppVersion "0.1.1"
 #endif
 
 [Setup]
 AppId={{6F1C2A8E-4B7D-4E39-9C51-2D8A0E7B3F14}
-AppName=Lowlight
+AppName=Nivo City
 AppVersion={#AppVersion}
-AppPublisher=Lowlight
-DefaultDirName={autopf}\Lowlight
-DefaultGroupName=Lowlight
+AppPublisher=Nivo City
+DefaultDirName={autopf}\Nivo City
+DefaultGroupName=Nivo City
 DisableProgramGroupPage=yes
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\..\build\dist
-OutputBaseFilename=Lowlight-{#AppVersion}-windows-setup
+OutputBaseFilename=NivoCity-{#AppVersion}-windows-setup
 SetupIconFile=..\..\assets\icons\icon.ico
-UninstallDisplayIcon={app}\Lowlight.exe
+UninstallDisplayIcon={app}\NivoCity.exe
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -35,8 +35,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\..\build\client\windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\Lowlight"; Filename: "{app}\Lowlight.exe"
-Name: "{autodesktop}\Lowlight"; Filename: "{app}\Lowlight.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Nivo City"; Filename: "{app}\NivoCity.exe"
+Name: "{autodesktop}\Nivo City"; Filename: "{app}\NivoCity.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Lowlight.exe"; Description: "{cm:LaunchProgram,Lowlight}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\NivoCity.exe"; Description: "{cm:LaunchProgram,Nivo City}"; Flags: nowait postinstall skipifsilent
