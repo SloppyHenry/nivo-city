@@ -29,6 +29,7 @@ static func load_or_plan(plan_path: String, use_cache: bool = true) -> CityPlan:
 ## Plant ohne Cache.
 static func plan_fresh(plan_path: String) -> CityPlan:
 	var out := CityPlan.new()
+	PlanBasis.begin()
 	out.placements = CityBuildings.plan_all(plan_path, CityBuildings.GAME_USES_EDITOR_DATA)
 	var b := out.placements
 	out.kit = (
@@ -40,6 +41,7 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
+	PlanBasis.finish()
 	return out
 
 

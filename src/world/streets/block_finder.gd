@@ -39,6 +39,7 @@ const AREA_REACH := 30.0
 
 ## Alle Blöcke des Car-Graphen [graph]; Gebiete aus [plan], Höhen aus [ground].
 static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight) -> Array[Block]:
+	_bands = StreetBandBoxes.new(graph)
 	var blocks: Array[Block] = []
 	var half := plan.half_extent
 	for face: Dictionary in _faces(graph):
@@ -57,6 +58,7 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 		block.area_name = _area_name(plan, _centroid(block.polygon))
 		block.base_height = _mean_height(block.polygon, ground)
 		blocks.append(block)
+	_bands = null
 	blocks = BlockPlazaCut.apply(blocks, plan, graph)
 	BlockIslands.classify(blocks, graph)
 	return blocks
@@ -179,6 +181,10 @@ static func _offset_corner(pts: PackedVector2Array, i: int, b_prev: float, b_cur
 
 ## Schiebt [q] aus allen Straßenbändern heraus (an enge Kreuzungen ragende
 ## Offset-Spitzen): näher als band_half an einer Kante -> auf deren Band-Rand.
+## Band-Vortest, nur während [method find] gesetzt.
+static var _bands: StreetBandBoxes = null
+
+
 static func _push_out(q: Vector2, graph: StreetGraph) -> Vector2:
 	var p := q
 	if _min_gap(p, graph) >= -0.01:
@@ -188,6 +194,8 @@ static func _push_out(q: Vector2, graph: StreetGraph) -> Vector2:
 		var worst_gap := -0.01
 		var worst_at := Vector2.ZERO
 		for i: int in graph.edges.size():
+			if _bands != null and _bands.far(p, i):
+				continue
 			var e := graph.edges[i]
 			var b := StreetGraph.band_half(e.cls)
 			var at := StreetGraph.closest_point_on_polyline(p, e.points)
@@ -208,7 +216,10 @@ static func _push_out(q: Vector2, graph: StreetGraph) -> Vector2:
 ## Kleinster Abstand minus band_half über alle Kanten (negativ = im Band).
 static func _min_gap(p: Vector2, graph: StreetGraph) -> float:
 	var worst := 1e9
-	for e: StreetGraph.Edge in graph.edges:
+	for i: int in graph.edges.size():
+		if _bands != null and _bands.far(p, i):
+			continue
+		var e := graph.edges[i]
 		var b := StreetGraph.band_half(e.cls)
 		var at := StreetGraph.closest_point_on_polyline(p, e.points)
 		worst = minf(worst, p.distance_to(at[0]) - b)

@@ -28,7 +28,7 @@ const INNER_RINGS := 3
 class Ctx:
 	extends RefCounted
 	var rects: Dictionary = {}
-	var taken: Array[PackedVector2Array] = []
+	var taken := FootprintGrid.new()
 	var avoid: Array[PackedVector2Array] = []
 	var anchors_used: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
@@ -46,9 +46,9 @@ static func plan(
 	var usable := _usable(blocks)
 	_place_fixed(rects, avoid, ctx.out)
 	_place_landmarks(usable, rects, avoid, ctx.out)
-	ctx.taken = avoid.duplicate()
+	ctx.taken.add_all(avoid)
 	for p: GlbPlacement in ctx.out:
-		ctx.taken.append(p.footprint)
+		ctx.taken.add(p.footprint)
 	for i: int in usable.size():
 		ctx.rng.seed = seed + i * 7919
 		var b := usable[i]
@@ -87,7 +87,7 @@ static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void
 		var p := _first_fit_on_block(b, key, ctx.rects[key], ctx.taken)
 		if p != null:
 			ctx.out.append(p)
-			ctx.taken.append(p.footprint)
+			ctx.taken.add(p.footprint)
 			ctx.anchors_used[key] = int(ctx.anchors_used.get(key, 0)) + 1
 			return
 
@@ -124,9 +124,7 @@ static func _place_landmarks(
 			for b: BlockFinder.Block in blocks:
 				if b.area_name != area:
 					continue
-				var taken: Array[PackedVector2Array] = avoid.duplicate()
-				for p: GlbPlacement in out:
-					taken.append(p.footprint)
+				var taken := FootprintGrid.from(avoid, out)
 				var p := _first_fit_on_block(b, key, rects[key], taken)
 				if p != null:
 					out.append(p)
@@ -165,7 +163,7 @@ static func place_at(
 
 
 static func _first_fit_on_block(
-	b: BlockFinder.Block, key: String, rect: Rect2, taken: Array[PackedVector2Array]
+	b: BlockFinder.Block, key: String, rect: Rect2, taken: FootprintGrid
 ) -> GlbPlacement:
 	for i: int in b.polygon.size():
 		var edge := _edge(b.polygon, i)
@@ -211,7 +209,7 @@ static func _fill_block(
 				s += STEP
 				continue
 			ctx.out.append(p)
-			ctx.taken.append(p.footprint)
+			ctx.taken.add(p.footprint)
 			last = p.group + "/" + p.model
 			used[last] = int(used.get(last, 0)) + 1
 			s += (ctx.rects[last] as Rect2).size.x + GAP + back
@@ -233,7 +231,7 @@ static func _try_models(
 	rects: Dictionary,
 	edge: Array,
 	s: float,
-	taken: Array[PackedVector2Array],
+	taken: FootprintGrid,
 	back := 0.0
 ) -> GlbPlacement:
 	for key: String in order:
@@ -261,7 +259,7 @@ static func _try(
 	rect: Rect2,
 	edge: Array,
 	s: float,
-	taken: Array[PackedVector2Array],
+	taken: FootprintGrid,
 	back := 0.0
 ) -> GlbPlacement:
 	if s + rect.size.x > edge[2] + 0.01:
@@ -277,7 +275,7 @@ static func _try(
 	var world := GlbPlacement.polygon_to_world(xf, rect_to_blender(rect))
 	if GlbPlacement.outside_area(world, b.polygon) > TOL_AREA:
 		return null
-	if GlbPlacement.overlaps(world, taken):
+	if taken.overlaps(world):
 		return null
 	var p := GlbPlacement.new()
 	p.group = key.get_slice("/", 0)

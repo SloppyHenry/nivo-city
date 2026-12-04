@@ -86,10 +86,9 @@ static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
 static func plan_all(
 	plan_path: String, with_manual: bool = true, with_overrides: bool = true
 ) -> Array[GlbPlacement]:
-	var ground := GroundHeight.new()
-	var plan := StreetPlanData.load_file(plan_path, ground, with_overrides)
-	var graph := StreetGraph.build(plan)
-	var blocks := BlockFinder.find(graph, plan, ground)
+	var basis := PlanBasis.of(plan_path, with_overrides)
+	var plan := basis.plan
+	var blocks := basis.blocks()
 	var avoid: Array[PackedVector2Array] = []
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
@@ -164,8 +163,9 @@ static func _gate_rect() -> Rect2:
 static func plan_plaza_props(
 	plan_path: String, buildings: Array[GlbPlacement]
 ) -> Array[GlbPlacement]:
-	var plan := StreetPlanData.load_file(plan_path, GroundHeight.new())
-	var pieces := StreetPlazas.build(StreetGraph.build(plan), plan).pieces
+	var basis := PlanBasis.of(plan_path)
+	var plan := basis.plan
+	var pieces := StreetPlazas.build(basis.graph, plan).pieces
 	var rects := {}
 	for key: String in PlazaPropPlanner.models():
 		if ResourceLoader.exists(BuildingAssets.path(key)):
@@ -178,10 +178,10 @@ static func plan_plaza_props(
 
 ## Parks ([ParkPlanner]): Blöcke der [constant PARK_AREAS] mit ihren Fußwegen.
 static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
-	var ground := GroundHeight.new()
-	var plan := StreetPlanData.load_file(plan_path, ground)
+	var basis := PlanBasis.of(plan_path)
+	var plan := basis.plan
 	var parks: Array[PackedVector2Array] = []
-	for b: BlockFinder.Block in BlockFinder.find(StreetGraph.build(plan), plan, ground):
+	for b: BlockFinder.Block in basis.blocks():
 		if PARK_AREAS.has(b.area_name) and not b.outer:
 			parks.append_array(
 				Geometry2D.intersect_polygons(b.polygon, ParkPlanner.area_rect(plan, b.area_name))
@@ -210,9 +210,7 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 static func plan_fences(
 	plan_path: String, buildings: Array[GlbPlacement]
 ) -> Array[PackedVector2Array]:
-	var ground := GroundHeight.new()
-	var plan := StreetPlanData.load_file(plan_path, ground)
-	var blocks := BlockFinder.find(StreetGraph.build(plan), plan, ground)
+	var blocks := PlanBasis.of(plan_path).blocks()
 	var gates: Array[GlbPlacement] = []
 	for p: GlbPlacement in buildings:
 		if p.group + "/" + p.model == IndustryFence.GATE:

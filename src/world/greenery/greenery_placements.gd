@@ -48,8 +48,9 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	var data := _data(plan_path)
 	if data["areas"].is_empty() and data["objects"].is_empty():
 		return out
-	var plan := StreetPlanData.load_file(plan_path, GroundHeight.new())
-	var mask := mask_for(StreetGraph.build(plan), buildings)
+	var basis := PlanBasis.of(plan_path)
+	var plan := basis.plan
+	var mask := mask_for(basis.graph, buildings)
 	mask.add_plan_paths(plan)
 	for obj: Dictionary in objects_of(data, mask):
 		var key := str(obj["key"])

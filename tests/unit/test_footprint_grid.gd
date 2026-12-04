@@ -1,0 +1,45 @@
+extends "res://tests/test_case.gd"
+## FootprintGrid muss dasselbe melden wie GlbPlacement.overlaps über die ganze Liste.
+
+
+func _square(c: Vector2, half: float) -> PackedVector2Array:
+	return PackedVector2Array(
+		[
+			c + Vector2(-half, -half),
+			c + Vector2(half, -half),
+			c + Vector2(half, half),
+			c + Vector2(-half, half)
+		]
+	)
+
+
+func test_same_answer_as_linear_check() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var list: Array[PackedVector2Array] = []
+	var grid := FootprintGrid.new()
+	for i: int in 300:
+		var p := _square(
+			Vector2(rng.randf_range(-400, 400), rng.randf_range(-400, 400)), rng.randf_range(2, 40)
+		)
+		list.append(p)
+		grid.add(p)
+	var differ := 0
+	for i: int in 500:
+		var q := _square(
+			Vector2(rng.randf_range(-450, 450), rng.randf_range(-450, 450)), rng.randf_range(1, 60)
+		)
+		if grid.overlaps(q) != GlbPlacement.overlaps(q, list):
+			differ += 1
+	assert_eq(differ, 0, "Raster und lineare Prüfung stimmen überein")
+
+
+func test_cell_shared_by_many() -> void:
+	var grid := FootprintGrid.new()
+	for i: int in 5:
+		grid.add(_square(Vector2(i * 3.0, 0), 1.0))
+	assert_true(
+		grid.overlaps(_square(Vector2(12, 0), 0.8)), "letztes Polygon derselben Zelle gefunden"
+	)
+	assert_false(grid.overlaps(_square(Vector2(1.5, 5), 0.4)), "freie Stelle bleibt frei")
+	assert_eq(grid.size(), 5)
