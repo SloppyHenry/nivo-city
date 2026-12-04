@@ -179,5 +179,8 @@ func lead_gap_of(vehicle: Vehicle) -> float:
 
 ## Entfernt ein Auto aus der Stadt (z. B. wenn der Spieler es übernimmt).
 func remove_vehicle(vehicle: Vehicle) -> void:
+	var lane := vehicle.driver as LaneDriver
+	if lane != null:
+		lane.release_gate()
 	vehicles.erase(vehicle)
 	vehicle.queue_free()

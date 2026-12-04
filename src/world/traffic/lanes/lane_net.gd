@@ -57,9 +57,13 @@ class Piece:
 	## Überweg am Spurende / am Spuranfang ([GraphSidewalks]) oder -1.
 	var cw_in: int = -1
 	var cw_out: int = -1
+	## Abbiegeweg: Spur, aus der er kommt (-1 bei Spuren).
+	var src: int = -1
 
 
 var pieces: Array[Piece] = []
+## Vorfahrt an Knoten ohne Ampel ([JunctionGate]); nach [method build] gesetzt.
+var gate: JunctionGate = null
 ## Nur beim Bau: Verbund je Knoten und (Knoten, Kante) -> Ampel.
 var _groups := PackedInt32Array()
 var _lights := {}
@@ -86,6 +90,7 @@ static func build(
 		if CAR_CLASSES.has(e.cls) and sp.s1 - sp.s0 > 1.0:
 			net._add_lanes(e, sp)
 	LaneLinks.build(net, graph, plan, net._groups)
+	net.gate = JunctionGate.build(net)
 	return net
 
 

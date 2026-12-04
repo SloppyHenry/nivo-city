@@ -10,6 +10,8 @@ const CRUISE_FACTOR := Vector2(0.85, 1.0)
 ## Nach so langem Stillstand ohne Ampelpflicht springt das Auto auf eine
 ## freie Spur (letzter Deadlock-Schutz, s).
 const RESPAWN_TIME := 25.0
+## So weit vor dem Bremspunkt reserviert ein Auto den Abbiegeweg (m).
+const GATE_MARGIN := 3.0
 
 var net: LaneNet
 var router: LaneRouter
@@ -26,6 +28,8 @@ var goal: int = -1
 var respawns: int = 0
 ## true, solange das Auto im Kamerabild ist: dann kein Notsprung.
 var watched := false
+## Reservierter Abbiegeweg am Knoten ohne Ampel ([JunctionGate]) oder -1.
+var held: int = -1
 
 
 ## Setzt Netz, Router, Ampeln und Zufall und startet auf Spur [lane] bei [start_s].
@@ -48,6 +52,8 @@ func setup_lane(
 
 
 func _enter(p: int, start_s: float) -> void:
+	if held >= 0 and held != p:
+		release_gate()
 	piece = p
 	s = start_s
 	ghost = false
@@ -103,7 +109,7 @@ func update(delta: float, lead_gap: float) -> void:
 		var slow := net.pieces[next_piece].speed * factor
 		var rest := maxf(0.0, p.length - s - CAR_HALF_LENGTH)
 		target = minf(target, sqrt(slow * slow + 2.0 * DECEL * rest))
-	var stop := must_stop()
+	var stop := must_stop() or _wait_at_junction()
 	if stop:
 		target = minf(target, sqrt(2.0 * DECEL * distance_to_stop()))
 	if lead_gap < INF and not ghost:
@@ -113,6 +119,29 @@ func update(delta: float, lead_gap: float) -> void:
 	s += speed * delta
 	_count_stuck(delta, stop)
 	_advance(stop)
+
+
+## Knoten ohne Ampel: kurz vor der Haltelinie den Abbiegeweg reservieren; true = warten.
+func _wait_at_junction() -> bool:
+	var gate := net.gate
+	if gate == null or next_piece < 0 or held == next_piece:
+		return false
+	var p := net.pieces[piece]
+	if p.kind != LaneNet.Kind.LANE or p.light >= 0 or not gate.is_gated(next_piece):
+		return false
+	if distance_to_stop() > speed * speed / (2.0 * DECEL) + GATE_MARGIN:
+		return false
+	if gate.try_enter(next_piece, id, Time.get_ticks_msec()):
+		held = next_piece
+		return false
+	return true
+
+
+## Gibt den reservierten Abbiegeweg frei.
+func release_gate() -> void:
+	if held >= 0 and net != null and net.gate != null:
+		net.gate.leave(held, id)
+	held = -1
 
 
 ## Stillstand ohne Haltepflicht: erst Geist (ignoriert den Vordermann), dann Sprung.

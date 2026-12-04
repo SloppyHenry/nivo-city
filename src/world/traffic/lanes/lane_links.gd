@@ -117,6 +117,7 @@ static func link(net: LaneNet, i: int, o: int, pts: PackedVector3Array) -> void:
 	p.speed = minf(net.pieces[i].speed, net.pieces[o].speed) if straight else TURN_SPEED
 	p.next = PackedInt32Array([o])
 	p.group = net.pieces[i].group
+	p.src = i
 	var idx := net.add_piece(p)
 	var nxt := net.pieces[i].next
 	nxt.append(idx)
