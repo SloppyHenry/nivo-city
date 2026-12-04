@@ -50,16 +50,17 @@ static func _ensure(graph: StreetGraph) -> void:
 	if not graph.junction_cache.is_empty():
 		return
 	var shapes := {}
+	var inc := incidence(graph)
 	for n: int in graph.nodes.size():
-		var deg := graph.degree_of(n)
+		var deg := inc[n].size()
 		if deg >= 2 or (deg == 1 and graph.cul_nodes.has(n)):
-			shapes[n] = StreetNodeShape.build(graph, n, graph.cul_nodes.has(n))
+			shapes[n] = StreetNodeShape.build(graph, n, graph.cul_nodes.has(n), inc[n])
 	var gone := _absorbed_edges(graph, shapes)
 	var groups := StreetCluster.group(graph, shapes, gone)
 	var list: Array = []
 	var data := {}
 	for g: Array in groups:
-		var cl := StreetCluster.make(graph, shapes, g, gone)
+		var cl := StreetCluster.make(graph, shapes, g, gone, inc)
 		list.append(cl)
 		for n: int in cl.nodes:
 			data[n] = _node_entry(shapes[n], cl, list.size() - 1, gone)
@@ -99,10 +100,30 @@ static func _absorbed_edges(graph: StreetGraph, shapes: Dictionary) -> Dictionar
 	return out
 
 
-## Arme des Knotens [n]: je inzidenter Kante {"i", "dir", "half", "band", "len", "cls"}.
-static func arms_of(graph: StreetGraph, n: int) -> Array:
-	var arms: Array = []
+## Inzidente Kanten je Knoten in aufsteigender Reihenfolge (ein Durchlauf über
+## alle Kanten statt einer Suche je Knoten).
+static func incidence(graph: StreetGraph) -> Array[PackedInt32Array]:
+	var out: Array[PackedInt32Array] = []
+	out.resize(graph.nodes.size())
 	for i: int in graph.edges.size():
+		var e := graph.edges[i]
+		for n: int in [e.a] if e.a == e.b else [e.a, e.b]:
+			var list := out[n]
+			list.append(i)  # Werttyp: ergänzen und zurückschreiben
+			out[n] = list
+	return out
+
+
+## Arme des Knotens [n]: je inzidenter Kante {"i", "dir", "half", "band", "len", "cls"}.
+## [edges]: inzidente Kanten, falls schon bekannt ([method incidence]).
+static func arms_of(
+	graph: StreetGraph, n: int, edges: PackedInt32Array = PackedInt32Array()
+) -> Array:
+	var arms: Array = []
+	var list := edges
+	if list.is_empty():
+		list = PackedInt32Array(range(graph.edges.size()))
+	for i: int in list:
 		var e := graph.edges[i]
 		if e.a == n or e.b == n:
 			var arm := {"i": i, "dir": end_tangent(e, n, graph), "cls": e.cls}

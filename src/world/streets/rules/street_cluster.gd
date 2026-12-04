@@ -49,8 +49,14 @@ static func _overlap(a: StreetNodeShape, b: StreetNodeShape) -> bool:
 
 
 ## Flächen eines Verbunds: vereinigte Umrisse plus Streifen absorbierter Kanten.
+## [inc]: inzidente Kanten je Knoten ([method StreetJunction.incidence]); leer =
+## alle Kanten durchsuchen.
 static func make(
-	graph: StreetGraph, shapes: Dictionary, nodes: Array, gone: Dictionary
+	graph: StreetGraph,
+	shapes: Dictionary,
+	nodes: Array,
+	gone: Dictionary,
+	inc: Array[PackedInt32Array] = []
 ) -> StreetJunction.Cluster:
 	var cl := StreetJunction.Cluster.new()
 	var a_list: Array = []
@@ -62,9 +68,7 @@ static func make(
 		a_list.append(s.asphalt)
 		c_list.append(s.curb)
 		b_list.append(s.band)
-	for i: int in graph.edges.size():
-		if nodes.has(graph.edges[i].a) or nodes.has(graph.edges[i].b):
-			cl.edges.append(i)
+	cl.edges = _edges_of(graph, nodes, inc)
 	for i: int in gone:
 		var e := graph.edges[i]
 		if nodes.has(e.a) or nodes.has(e.b):
@@ -85,6 +89,23 @@ static func make(
 	cl.sidewalk = StreetPolygons.subtract(cl.hull, road)
 	cl.curb = StreetPolygons.subtract(StreetPolygons.union(c_list), road)
 	return cl
+
+
+## Kanten mit einem Ende in [nodes], aufsteigend und ohne Doppelte.
+static func _edges_of(graph: StreetGraph, nodes: Array, inc: Array[PackedInt32Array]) -> Array[int]:
+	var out: Array[int] = []
+	if inc.is_empty():
+		for i: int in graph.edges.size():
+			if nodes.has(graph.edges[i].a) or nodes.has(graph.edges[i].b):
+				out.append(i)
+		return out
+	var seen := {}
+	for n: int in nodes:
+		for i: int in inc[n]:
+			seen[i] = true
+	out.assign(seen.keys())
+	out.sort()
+	return out
 
 
 ## Bereich [s0, s1] einer verschmolzenen Kante zwischen den Abzügen ihrer
