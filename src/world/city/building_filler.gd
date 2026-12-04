@@ -35,6 +35,7 @@ static func fill(
 	ctx.rects = rects
 	ctx.bands = bands
 	ctx.taken = taken
+	ctx.grid.add_all(taken)
 	ctx.out = out
 	ctx.ranks = _height_ranks(keys, info)
 	ctx.info = info
@@ -142,14 +143,14 @@ static func pick(
 static func _place(ctx: BuildingFillContext, key: String, pos: Vector2, rot: float) -> bool:
 	var rect: Rect2 = ctx.rects[key]
 	var poly := BuildingSnap.footprint(pos, rot, rect)
-	var bands: Array[BuildingSnap.Band] = ctx.bands
-	var taken: Array[PackedVector2Array] = ctx.taken
 	if (
 		not Geometry2D.is_point_in_polygon(pos, ctx.area)
-		or not BuildingSnap.is_free(poly, bands, taken)
+		or BuildingSnap.collides(poly, ctx.bands)
+		or ctx.grid.overlaps(poly)
 	):
 		return false
-	taken.append(poly)
+	ctx.taken.append(poly)
+	ctx.grid.add(poly)
 	ctx.out.append({"key": key, "x": pos.x, "z": pos.y, "rot": rot})
 	return true
 

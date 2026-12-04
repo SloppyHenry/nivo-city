@@ -22,11 +22,13 @@ static func plan_gates(
 	lots: Array[PackedVector2Array], taken: Array[PackedVector2Array], gate: Rect2
 ) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
+	var grid := FootprintGrid.new()
+	grid.add_all(taken)
 	for poly: PackedVector2Array in lots:
 		var ring := _outset(poly)
 		if ring.size() < 3:
 			continue
-		var g := _place_gate(ring, taken, gate)
+		var g := _place_gate(ring, grid, gate)
 		if g != null:
 			out.append(g)
 	return out
@@ -70,9 +72,7 @@ static func _closed(ring: PackedVector2Array) -> PackedVector2Array:
 
 
 ## Tor an der längsten Kante, deren Stelle frei ist; Front nach außen.
-static func _place_gate(
-	ring: PackedVector2Array, taken: Array[PackedVector2Array], r: Rect2
-) -> GlbPlacement:
+static func _place_gate(ring: PackedVector2Array, taken: FootprintGrid, r: Rect2) -> GlbPlacement:
 	var order: Array = range(ring.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return _len(ring, a) > _len(ring, b))
 	for i: int in order:
@@ -89,7 +89,7 @@ static func _place_gate(
 			var s := ((k + 1) / 2) * GATE_STEP * (1.0 if k % 2 == 0 else -1.0)
 			var c := a.lerp(b, 0.5) + d * s - n * (r.size.y * 0.5 + OUTSET + 0.1)
 			var p := _gate_at(c, n, r)
-			if not GlbPlacement.overlaps(p.footprint, taken):
+			if not taken.overlaps(p.footprint):
 				return p
 	return null
 

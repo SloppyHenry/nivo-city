@@ -12,6 +12,8 @@ var rects: Dictionary
 var bands: Array[BuildingSnap.Band]
 ## Belegte Grundrisse; neue Häuser kommen hinzu.
 var taken: Array[PackedVector2Array]
+## Dieselben Grundrisse mit Rasterindex für schnelle Überlappungstests.
+var grid := FootprintGrid.new()
 ## Ergebnis: Einträge {key, x, z, rot}.
 var out: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
