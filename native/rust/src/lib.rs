@@ -6,6 +6,7 @@
 
 use godot::prelude::*;
 
+mod interior_slice;
 mod junction_gate;
 mod street_clip;
 mod street_height;
