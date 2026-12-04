@@ -12,6 +12,12 @@ const CRUISE_FACTOR := Vector2(0.85, 1.0)
 const RESPAWN_TIME := 25.0
 ## So weit vor dem Bremspunkt reserviert ein Auto den Abbiegeweg (m).
 const GATE_MARGIN := 3.0
+## Spurwechsel: Dauer (s), Mindestweg bis zum Spurende (m), Abstand zum Vordermann, ab dem
+## ein Wechsel lohnt (m), und Tempoanteil, unter dem das Auto sich ausgebremst fühlt.
+const SHIFT_TIME := 2.5
+const SHIFT_REST := 15.0
+const SHIFT_GAP := 20.0
+const SHIFT_SLOW := 0.95
 
 var net: LaneNet
 var router: LaneRouter
@@ -30,6 +36,11 @@ var respawns: int = 0
 var watched := false
 ## Reservierter Abbiegeweg am Knoten ohne Ampel ([JunctionGate]) oder -1.
 var held: int = -1
+## Spurwechsel: alte Spur und Fortschritt 0..1 (1 = kein Wechsel).
+var shift_from: int = -1
+var shift_t: float = 1.0
+## Abstand zum Vordermann im letzten Schritt (für den Wunsch nach Spurwechsel).
+var last_gap: float = INF
 
 
 ## Setzt Netz, Router, Ampeln und Zufall und startet auf Spur [lane] bei [start_s].
@@ -56,6 +67,7 @@ func _enter(p: int, start_s: float) -> void:
 		release_gate()
 	piece = p
 	s = start_s
+	shift_t = 1.0
 	ghost = false
 	cruise = net.pieces[p].speed * factor
 	next_piece = router.choose(self, p)
@@ -63,7 +75,39 @@ func _enter(p: int, start_s: float) -> void:
 
 func position() -> Vector2:
 	var v := net.point_at(piece, s)
+	if shift_t < 1.0:
+		var ratio := net.pieces[shift_from].length / maxf(net.pieces[piece].length, 0.01)
+		var old := net.point_at(shift_from, s * ratio)
+		v = old.lerp(v, smoothstep(0.0, 1.0, shift_t))
 	return Vector2(v.x, v.z)
+
+
+## Will das Auto auf die Nachbarspur (ausgebremst, Nachbarspur vorhanden, genug Weg)?
+func wants_shift() -> bool:
+	var p := net.pieces[piece]
+	return (
+		p.kind == LaneNet.Kind.LANE
+		and p.side >= 0
+		and shift_t >= 1.0
+		and not ghost
+		and last_gap < SHIFT_GAP
+		and speed < cruise * SHIFT_SLOW
+		and p.length - s > SHIFT_REST
+	)
+
+
+## Wechselt auf die Nachbarspur (gleicher Anteil der Strecke) und wählt den Weg neu.
+func shift_to_side() -> void:
+	var old := piece
+	var side := net.pieces[piece].side
+	var ratio := net.pieces[side].length / maxf(net.pieces[old].length, 0.01)
+	if held >= 0:
+		release_gate()
+	piece = side
+	s *= ratio
+	shift_from = old
+	shift_t = 0.0
+	next_piece = router.choose(self, side)
 
 
 func height() -> float:
@@ -103,6 +147,9 @@ func _occupied(cw: int) -> bool:
 
 
 func update(delta: float, lead_gap: float) -> void:
+	last_gap = lead_gap
+	if shift_t < 1.0:
+		shift_t = minf(1.0, shift_t + delta / SHIFT_TIME)
 	var p := net.pieces[piece]
 	var target := cruise
 	if next_piece >= 0:

@@ -156,12 +156,23 @@ func step(delta: float) -> void:
 	var pos: Array[Vector2] = _frame_positions()
 	var head: Array[Vector2] = _frame_headings()
 	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
+	if _frame % LaneShift.EVERY == 0:
+		LaneShift.run(_lane_drivers())
 	for i: int in vehicles.size():
 		var lvl: int = _levels[i]
 		if lvl == ActivityLevel.SLEEP or (lvl == ActivityLevel.COARSE and not tick):
 			continue
 		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), _gap_with(i, pos, head))
 	_frame += 1
+
+
+func _lane_drivers() -> Array[LaneDriver]:
+	var out: Array[LaneDriver] = []
+	for v: Vehicle in vehicles:
+		var d := v.driver as LaneDriver
+		if d != null:
+			out.append(d)
+	return out
 
 
 ## Freier Stoßstangen-Abstand zum nächsten Hindernis vor diesem Auto: der

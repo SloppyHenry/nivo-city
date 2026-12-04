@@ -58,6 +58,8 @@ class Piece:
 	var cw_in: int = -1
 	var cw_out: int = -1
 	## Abbiegeweg: Spur, aus der er kommt (-1 bei Spuren).
+	## Spur: parallele Nachbarspur gleicher Richtung (-1, wenn einspurig).
+	var side: int = -1
 	var src: int = -1
 
 
@@ -107,12 +109,17 @@ static func group_of_nodes(graph: StreetGraph) -> PackedInt32Array:
 ## Alle Spuren einer Kante in beiden Richtungen.
 func _add_lanes(e: StreetGraph.Edge, sp: StreetSpans.Span) -> void:
 	var count: int = LANES[e.cls]
+	var first := pieces.size()
 	for k: int in count:
 		var off := lane_offset(e.cls, k, count)
 		var fwd := _lane(e, sp.s0, sp.s1, -off)
 		var back := _lane(e, sp.s1, sp.s0, off)
 		_finish(fwd, e, sp.edge, Vector2i(k, count), e.b)
 		_finish(back, e, sp.edge, Vector2i(k, count), e.a)
+	if count == 2:  # Reihenfolge: hin 0, zurück 0, hin 1, zurück 1
+		for d: int in 2:
+			pieces[first + d].side = first + d + 2
+			pieces[first + d + 2].side = first + d
 
 
 ## Querversatz der Spurmitte [k] (0 = innen) von der Fahrbahnmitte.
