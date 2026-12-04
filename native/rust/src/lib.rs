@@ -7,6 +7,7 @@
 use godot::prelude::*;
 
 mod street_clip;
+mod street_height;
 
 /// Einstiegspunkt der Erweiterung (Symbol `gdext_rust_init`).
 struct LowlightNative;

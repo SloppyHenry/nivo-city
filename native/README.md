@@ -16,7 +16,7 @@ Begründung und Auswahlregeln stehen in `docs/technik/ADR_RUST_GDEXTENSION.md`.
 ## Regeln
 
 - Jede Rust-Klasse hat eine GDScript-Fassung mit derselben Schnittstelle. Eine Brücke (z. B. `StreetClipRust`) wählt die Rust-Fassung, wenn die Bibliothek geladen ist.
-- Ergebnisse sind bitgleich zur GDScript-Fassung; ein Unit-Test vergleicht beide (`tests/unit/test_street_clip_rust.gd`).
+- Ergebnisse sind bitgleich zur GDScript-Fassung; ein Unit-Test vergleicht beide (`tests/unit/test_street_rust.gd`).
 - Höchstens 300 Zeilen pro Datei; `cargo fmt` und `cargo clippy -D warnings` sind sauber.
 
 ## Bauen
