@@ -25,3 +25,7 @@ __pycache__/
 
 # Versionen des Editors (lokal)
 /archiv/strassen_editor/data/
+
+# Native Bibliothek (Rust): Build-Ordner und gebaute Bibliotheken
+/native/rust/target/
+/native/bin/

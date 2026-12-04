@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Qualitäts-Gate: MUSS nach jeder Änderung grün sein, bevor ein Schritt als fertig gilt.
+#   0. Rust-Erweiterung bauen, falls cargo vorhanden (native/)
 #   1. Projekt importieren und alle Skripte parsen (Fehler => Abbruch)
 #   2. Unit-Tests ausführen
 #   3. gdformat/gdlint aus .venv oder PATH, falls vorhanden
@@ -27,6 +28,9 @@ limited() {
   [ $rc -eq 142 ] && echo "FEHLER: Zeitlimit ${LIMIT} s überschritten: $*"
   return $rc
 }
+
+echo "==> 0/3 Rust-Erweiterung (native/)"
+tools/native_build.sh --check || { echo "FEHLER: Rust-Erweiterung baut nicht."; exit 1; }
 
 echo "==> 1/3 Import & Parse"
 limited "$GODOT" --headless --path . --import >"$LOG" 2>&1

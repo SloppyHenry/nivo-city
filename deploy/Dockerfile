@@ -7,8 +7,8 @@ FROM debian:bookworm-slim
 ARG TARGETARCH
 RUN useradd --create-home --uid 10001 neon && mkdir -p /data && chown neon:neon /data
 
-COPY --chmod=0755 build/server/${TARGETARCH}/neonpixel-server /opt/neonpixel/
-COPY build/server/${TARGETARCH}/neonpixel-server.pck /opt/neonpixel/
+# Ganzer Export-Ordner: Programm, .pck und die Rust-Bibliothek (falls gebaut).
+COPY --chmod=0755 build/server/${TARGETARCH}/ /opt/neonpixel/
 COPY --chmod=0755 deploy/entrypoint.sh deploy/healthcheck.sh /opt/neonpixel/
 
 # user:// liegt damit im Volume.

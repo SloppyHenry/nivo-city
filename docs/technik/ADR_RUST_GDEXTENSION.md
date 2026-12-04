@@ -1,0 +1,39 @@
+# ADR: Rechenlastige Weltlogik in Rust (GDExtension)
+
+Status: Angenommen, Pilot umgesetzt (2026-12-04)
+
+**Pilot-Ergebnis:** `StreetClip` läuft in Rust (`native/rust/src/street_clip/`), bitgleich zur GDScript-Fassung. Schlimmstes 64-m-Fenster beim Straßen-Neubau: 140 ms → 48 ms; der Zuschnitt selbst ≈ 60 ms → < 1 ms. Nächster Engpass im selben Pfad: Kreuzungsverbünde (`StreetJunction`, 25–35 ms).
+
+## Ausgangslage
+
+- Spiel: Godot 4.7, rund 49 000 Zeilen GDScript in 428 Dateien unter `src/`.
+- Struktur ist bereits durch `gdlintrc` geregelt: höchstens 300 Zeilen pro Datei, 40 pro Funktion, alle Dateien mit Kopfkommentar. Auf diesem Gebiet ist nichts nachzuholen.
+- Java gibt es im Projekt nicht. Die GitHub-Statistik zeigt **JavaScript** aus `mockup/` und `archiv/`, das sind Browser-Prototypen und nicht das Spiel.
+- Die Dienste `lowlight-server` und `lowlight-coordinator` sind schon in Rust geschrieben.
+
+## Gemessene Engpässe (aus `docs/OFFENE_PUNKTE.md`)
+
+| Vorgang | Heute | Ziel | Code |
+|---|---|---|---|
+| Endzustand nach einer Straßenänderung | 120–630 ms | < 50 ms | `src/world/streets/` (Clip, Kreuzung, Mesher) |
+| Block füllen (Bau-Modus) | 250–950 ms, kalt bis 3,4 s | < 100 ms | `src/world/city/building_filler.gd`, `footprint_grid.gd` |
+| Etage aufbauen (Innenraum) | 60–106 ms | ≤ 50 ms | Mesh-Schnitt und Trimesh in `src/world/interiors/` |
+| Spurnetz neu bauen | ≈ 440 ms | < 100 ms | `src/world/traffic/lanes/` |
+| GPU (Schatten, Post) | 10–19 ms | – | Rust hilft hier **nicht** |
+
+Diese Vorgänge sind reine CPU-Geometrie: Polygon-Schnitte, Raster und Graphen in Schleifen. Genau dabei ist GDScript etwa 10- bis 50-mal langsamer als kompilierter Code.
+
+## Entscheidung (vorgeschlagen)
+
+Für diese Geometriekerne wird schrittweise eine Rust-GDExtension auf Basis von `godot-rust/gdext` eingeführt. Alles andere bleibt in GDScript: Szenen, UI, Spiellogik und Netzwerk.
+
+1. **Pilot:** zuerst der Straßen-Endzustand (Clip und Kreuzungsflächen). Er ist der größte Engpass, hat klare Ein- und Ausgaben (Graph rein, Arrays raus) und vorhandene Unit-Tests als Referenz.
+2. Die Schnittstelle bleibt schmal: Die Rust-Seite nimmt `PackedVector2Array`/`PackedFloat32Array` und gibt fertige Mesh-Arrays zurück. GDScript ruft sie über eine Klasse auf, die ihre bisherige API behält.
+3. Die GDScript-Version bleibt während des Pilots als Rückfall erhalten. Ein Test prüft, dass beide Fassungen gleiche Ergebnisse liefern.
+4. Übernommen wird nur, was messbar mindestens 5-mal schneller ist. Danach folgen Block füllen und dann das Spurnetz.
+
+## Folgen
+
+- **Plus:** Die Bau-Modus-Ruckler verschwinden voraussichtlich, die Rust-Werkzeuge sind schon im Team bekannt, und der Code lässt sich mit den Diensten teilen (z. B. Kartenprüfung auf dem Server).
+- **Minus:** Für jede Plattform muss eine native Bibliothek gebaut werden (macOS arm64/x86, Windows, Linux). Die CI wird dadurch länger, und `tools/check.sh` braucht vorher einen `cargo build`-Schritt.
+- **Nicht betroffen:** GPU-Last, Draw Calls und die Skelett-Animation. Dafür sind Instancing, LOD und Shader-Arbeit nötig, keine andere Sprache.
