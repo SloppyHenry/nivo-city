@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/loading_screen/loading_screen.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://assets/logo/nivo_logo_660.png" id="2_logo"]
 
 [node name="LoadingScreen" type="Control"]
 layout_mode = 3
@@ -36,13 +36,13 @@ layout_mode = 2
 custom_minimum_size = Vector2(360, 0)
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Center/Panel"]
+[node name="Title" type="TextureRect" parent="Center/Panel"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-text = "NEON PIXEL CITY"
-horizontal_alignment = 1
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ProgressBar" type="ProgressBar" parent="Center/Panel"]
 unique_name_in_owner = true
@@ -55,7 +55,6 @@ show_percentage = false
 [node name="StatusLabel" type="Label" parent="Center/Panel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 10
 text = "LADE ... 0 %"
 horizontal_alignment = 1

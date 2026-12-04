@@ -15,7 +15,7 @@ const PULSE_DURATION: float = 0.9
 enum LoadState { LOADING, READY, FAILED, SWITCHING }
 
 @onready var _background: ColorRect = %Background
-@onready var _title: Label = %Title
+@onready var _title: TextureRect = %Title
 @onready var _bar: ProgressBar = %ProgressBar
 @onready var _status: Label = %StatusLabel
 
@@ -67,9 +67,7 @@ static func format_progress(fraction: float) -> String:
 ## Setzt alle Farben ausschließlich aus NeonPalette.
 func _apply_colors() -> void:
 	_background.color = NeonPalette.NIGHT_SKY
-	_title.add_theme_color_override("font_color", NeonPalette.NEON_PINK)
-	_title.add_theme_color_override("font_outline_color", NeonPalette.NEON_CYAN)
-	_title.add_theme_constant_override("outline_size", 2)
+	_status.add_theme_font_override("font", UiFonts.mono())
 	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = NeonPalette.UI_ACCENT
@@ -83,7 +81,7 @@ func _apply_colors() -> void:
 	_bar.add_theme_stylebox_override("background", track)
 
 
-## Startet die sanfte Helligkeitsbewegung des Titels.
+## Startet das sanfte Flackern des Neon-Logos.
 func _start_title_pulse() -> void:
 	var tween: Tween = create_tween()
 	tween.set_loops()
