@@ -1,4 +1,4 @@
-# Architektur – Neon Pixel City
+# Architektur – Nivo City
 
 Dieses Dokument ist **verbindlich**. Wer davon abweichen will, fragt vorher.
 

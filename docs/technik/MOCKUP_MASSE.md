@@ -1,6 +1,6 @@
 # Maße und Regeln aus dem Mockup
 
-Aus `mockup/index.html` extrahiert (Three.js). Einheiten in Metern bzw. Sekunden. Diese Werte sind die Referenz für die Phasen 2–9; Abweichungen werden hier begründet.
+Aus dem früheren Browser-Mockup (`mockup/index.html`, nur noch in der Git-Historie) extrahiert (Three.js). Einheiten in Metern bzw. Sekunden. Diese Werte sind die Referenz für die Phasen 2–9; Abweichungen werden hier begründet.
 
 ## Rendering und Kamera
 

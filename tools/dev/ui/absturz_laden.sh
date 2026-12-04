@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
-CACHE="$HOME/Library/Application Support/Godot/app_userdata/Neon Pixel City/cache"
+CACHE="$HOME/Library/Application Support/Godot/app_userdata/Nivo City/cache"
 LOG="$(mktemp)"
 waits=(2 9 20 0.4 0.8 1.2 1.6 2.0 0.6 1.0)
 for i in $(seq 0 9); do

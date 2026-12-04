@@ -19,5 +19,3 @@ Zugehörige Repos: `nivo-city-server` (Verwaltungsdienst mit Weboberfläche), `n
 | `tools/` | `check.sh` (Qualitäts-Gate), `server/`, `fern/`; `dev/` mit `abnahme/`, `messung/`, `bilder/`, `ui/`, `karten/`, `innenraum/` |
 | `docs/` | `technik/`, `konzepte/`, `server/`, `referenz/` |
 | `deploy/` | Docker-Dateien für den dedizierten Server |
-| `mockup/` | Browser-Mockups als Vorlage für Look und Verhalten |
-| `archiv/` | ältere Editor-Versionen, nicht mehr aktiv |

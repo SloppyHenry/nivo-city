@@ -1,4 +1,4 @@
-// Neon Pixel City – gemeinsamer Pflanzen-Shader (Gras, Blumen, Büsche, Baumkronen), A2.1.
+// Nivo City – gemeinsamer Pflanzen-Shader (Gras, Blumen, Büsche, Baumkronen), A2.1.
 // Port von neonpixel-gras pflanzen_wind.gdshader; globale Uniforms plant_wind /
 // plant_touch_0..7 werden in project.godot [shader_globals] deklariert und von
 // PlantMotion zur Laufzeit gesetzt.

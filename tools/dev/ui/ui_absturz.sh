@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 LOG="$(mktemp)"
-DIR="$HOME/Library/Application Support/Godot/app_userdata/Neon Pixel City/spielstaende_absturz"
+DIR="$HOME/Library/Application Support/Godot/app_userdata/Nivo City/spielstaende_absturz"
 rm -rf "$DIR"
 waits=(0.5 1.0 1.5 2.0 3.0 6.0 7.0 8.0 9.0 10.0)
 fail=0

@@ -1,6 +1,6 @@
 // Weltkarte: Daten und Höhenmodell (rein, ohne DOM).
-// Wird von mockup/weltkarte.html geladen und von tools/dev/karten/export_world.js nach
-// resources/world/ exportiert. Koordinaten in Metern: x = Osten, z = Süden.
+// Quelle der Weltkarte; tools/dev/karten/export_world.js exportiert sie nach
+// resources/world/. Koordinaten in Metern: x = Osten, z = Süden.
 'use strict';
 
 // ---------- Farben (angelehnt an NeonPalette) ----------

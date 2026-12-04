@@ -17,8 +17,8 @@ for arch in "${@:-amd64 arm64}"; do
     esac
     rm -rf "build/server/$a"
     mkdir -p "build/server/$a"
-    "$GODOT" --headless --path . --export-release "$preset" "build/server/$a/neonpixel-server"
-    test -x "build/server/$a/neonpixel-server" -a -s "build/server/$a/neonpixel-server.pck"
+    "$GODOT" --headless --path . --export-release "$preset" "build/server/$a/nivo-city-server"
+    test -x "build/server/$a/nivo-city-server" -a -s "build/server/$a/nivo-city-server.pck"
     du -h "build/server/$a"/*
   done
 done

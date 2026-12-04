@@ -32,7 +32,7 @@ Die Stadtplanung `plan_all` braucht insgesamt ≈ 2 s; der Rest steckt in Godots
 
 - Spiel: Godot 4.7, rund 49 000 Zeilen GDScript in 428 Dateien unter `src/`.
 - Struktur ist bereits durch `gdlintrc` geregelt: höchstens 300 Zeilen pro Datei, 40 pro Funktion, alle Dateien mit Kopfkommentar. Auf diesem Gebiet ist nichts nachzuholen.
-- Java gibt es im Projekt nicht. Die GitHub-Statistik zeigt **JavaScript** aus `mockup/` und `archiv/`, das sind Browser-Prototypen und nicht das Spiel.
+- Java gibt es im Projekt nicht. Die GitHub-Statistik zeigt **JavaScript** aus `mockup/` und `archiv/`, das waren Browser-Prototypen und nicht das Spiel; beide Ordner sind inzwischen entfernt.
 - Die Dienste `nivo-city-server` und `nivo-city-coordinator` sind schon in Rust geschrieben.
 
 ## Gemessene Engpässe (aus `docs/OFFENE_PUNKTE.md`)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Startet den Server aus den Umgebungsvariablen. Eigene Parameter ersetzen sie:
-#   docker run … neonpixel-server --server --port 24560 --karte neontal
+#   docker run … nivo-city-server --server --port 24560 --karte neontal
 set -eu
 if [ "$#" -eq 0 ]; then
   set -- --server --port "${NPC_PORT:-24560}" --karte "${NPC_MAP:-neontal}" \
@@ -9,4 +9,4 @@ if [ "$#" -eq 0 ]; then
   # G1e: Kopplung an den Verwaltungsdienst (Geheimnis kommt aus NPC_DIENST_GEHEIMNIS).
   [ -z "${NPC_DIENST:-}" ] || set -- "$@" --dienst "$NPC_DIENST"
 fi
-exec "$(dirname "$0")/neonpixel-server" --headless -- "$@"
+exec "$(dirname "$0")/nivo-city-server" --headless -- "$@"
