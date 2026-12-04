@@ -1,7 +1,7 @@
 class_name MenuScreen
 extends Control
 ## Gemeinsamer Rahmen für Overlays im Neon-Stil: abgedunkelter Grund, schmales Panel in der
-## Mitte, Titel in Pixelschrift, Knopfliste darunter, Hinweiszeile unten. ESC/B schließt.
+## Mitte, Titel in Plex Medium, Knopfliste darunter, Hinweiszeile unten. ESC/B schließt.
 
 signal closed
 
@@ -31,18 +31,14 @@ func _init(
 	add_child(center)
 	panel = PanelContainer.new()
 	panel.name = "Panel"
-	panel.add_theme_stylebox_override(
-		"panel", UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.96), NeonPalette.UI_ACCENT, 5.0)
-	)
+	panel.add_theme_stylebox_override("panel", UiTheme.sign_box(NeonPalette.UI_FOCUS, 7.0))
 	center.add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	panel.add_child(col)
 	_title = Label.new()
-	_title.text = title_text
-	_title.add_theme_font_override("font", UiFonts.title())
-	_title.add_theme_font_size_override("font_size", 8)
-	_title.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	_title.text = title_text.to_upper()
+	_title.theme_type_variation = UiTheme.MENU_TITLE
 	col.add_child(_title)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(250.0, 0.0)
@@ -56,14 +52,14 @@ func _init(
 	list.minimum_size_changed.connect(_fit)
 	_hint = Label.new()
 	_hint.add_theme_font_override("font", UiFonts.mono())
-	_hint.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL - 1)
+	_hint.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL)
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	col.add_child(_hint)
 	InputHint.attach(_hint, hint_text, pad_hint)
 
 
 func set_title(text: String) -> void:
-	_title.text = text
+	_title.text = text.to_upper()
 
 
 ## Größte Höhe des Listenbereichs (Bildhöhe 360); darunter wächst er mit dem Inhalt.
@@ -85,6 +81,7 @@ func add_button(label: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = label
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.theme_type_variation = UiTheme.MENU_ENTRY
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(cb)
 	list.add_child(b)

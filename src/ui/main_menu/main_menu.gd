@@ -1,13 +1,13 @@
 class_name MainMenu
 extends Control
-## Hauptmenü der Stadt: Titel, untertitelte Hinweise, sechs Knöpfe, Skyline-Hintergrund.
+## Hauptmenü der Stadt: Neon-Logo, Hinweise, sechs Knöpfe, Skyline-Hintergrund.
 ##
 ## Der Hintergrund ist ein eigener Node [member _background] und über
 ## [method _setup_background] austauschbar; die Menülogik greift sonst nicht darauf zu.
 
 const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
-## Rand der Fläche um die Knöpfe.
-const BACKING_PAD := 8.0
+## Anteil der Bildbreite, über den die Abdunklung links ausläuft.
+const SCRIM_WIDTH := 0.55
 
 @onready var _start: NeonButton = %StartButton
 @onready var _load: NeonButton = %LoadButton
@@ -16,7 +16,6 @@ const BACKING_PAD := 8.0
 @onready var _settings: NeonButton = %SettingsButton
 @onready var _quit: NeonButton = %QuitButton
 @onready var _background: ColorRect = %Background
-@onready var _subtitle: Label = %Subtitle
 @onready var _hint: Label = %Hint
 @onready var _version: Label = %Version
 
@@ -34,7 +33,7 @@ func _ready() -> void:
 	CacheSweep.start()  # nach dem Hintergrund: der schreibt selbst in den Cache
 	_setup_labels()
 	_setup_focus()
-	_add_backing()
+	_add_scrim()
 	_start.pressed.connect(_on_start_pressed)
 	_load.pressed.connect(_on_load_pressed)
 	_multi.pressed.connect(_on_multiplayer_pressed)
@@ -82,29 +81,33 @@ func _setup_background() -> void:
 
 ## Hinweise und Versionsnummer aus ProjectSettings beschriften.
 func _setup_labels() -> void:
-	_subtitle.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	_hint.add_theme_constant_override("outline_size", 4)
+	_hint.add_theme_font_override("font", UiFonts.mono())
+	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_version.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	InputHint.attach(_hint, _hint.text, "Steuerkreuz Auswahl · A Bestätigen")
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
 
-## Dunkle, halbtransparente Fläche hinter den Knöpfen, damit sie sich von der Stadt abheben.
-func _add_backing() -> void:
-	var buttons := _start.get_parent() as Control
-	var back := Panel.new()
-	back.name = "Backing"
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(back)
-	move_child(back, buttons.get_index())
-	var fit := func() -> void:
-		var height := buttons.get_combined_minimum_size().y
-		back.position = buttons.position - Vector2.ONE * BACKING_PAD
-		back.size = Vector2(buttons.size.x, height) + Vector2.ONE * BACKING_PAD * 2.0
-	buttons.item_rect_changed.connect(fit)
-	fit.call_deferred()
+## Abdunklung von links: Logo, Menü und Hinweise stehen auf ruhigem Grund,
+## rechts bleibt die Stadt hell sichtbar.
+func _add_scrim() -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(NeonPalette.NIGHT_SKY, 0.92))
+	grad.set_color(1, Color(NeonPalette.NIGHT_SKY, 0.0))
+	grad.add_point(0.45, Color(NeonPalette.NIGHT_SKY, 0.7))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 4
+	var scrim := TextureRect.new()
+	scrim.name = "Scrim"
+	scrim.texture = tex
+	scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scrim.anchor_bottom = 1.0
+	scrim.anchor_right = SCRIM_WIDTH
+	add_child(scrim)
+	move_child(scrim, _background.get_index() + 1)
 
 
 ## ↑/↓ laufen um: der erste Eintrag steht unter dem letzten und umgekehrt.

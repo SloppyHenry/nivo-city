@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="Script" path="res://src/ui/main_menu/title_flicker.gd" id="3_flicker"]
-[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="4_font"]
+[ext_resource type="Texture2D" path="res://assets/logo/nivo_logo_660.png" id="3_logo"]
 [ext_resource type="PackedScene" path="res://src/ui/components/neon_button.tscn" id="5_button"]
 [ext_resource type="Script" path="res://src/ui/main_menu/menu_city.gd" id="6_city"]
 
@@ -36,45 +35,28 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="TextureRect" parent="."]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 48.0
-offset_bottom = 104.0
-grow_horizontal = 2
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 24
-text = "NEON PIXEL CITY"
-horizontal_alignment = 1
-script = ExtResource("3_flicker")
-
-[node name="Subtitle" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 86.0
-offset_bottom = 98.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 9
-text = "EINE STADT, DIE NIE SCHLÄFT"
-horizontal_alignment = 1
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 182.0
+offset_bottom = 109.0
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 4
 anchor_top = 0.5
-anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -80.0
-offset_top = -40.0
-offset_right = 80.0
-offset_bottom = 150.0
-grow_horizontal = 2
+offset_left = 36.0
+offset_top = -52.0
+offset_right = 216.0
+offset_bottom = 138.0
 grow_vertical = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="StartButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
@@ -109,17 +91,16 @@ text = "Beenden"
 [node name="Hint" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -24.0
+offset_left = 36.0
+offset_top = -26.0
+offset_right = 400.0
 offset_bottom = -12.0
-grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 9
 text = "↑↓ Auswahl · Enter Bestätigen"
-horizontal_alignment = 1
 
 [node name="Version" type="Label" parent="."]
 unique_name_in_owner = true

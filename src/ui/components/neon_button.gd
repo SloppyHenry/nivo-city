@@ -1,10 +1,8 @@
 class_name NeonButton
 extends Button
-## Neon-Knopf mit Auswahlpräfix und Glow-Puls; Maus-Hover holt den Fokus.
-##
-## Der Text wird immer aus [member _base_text] gebaut, damit kein Präfix doppelt entsteht.
+## Menüeintrag im Leitsystem-Stil (Leiste links statt Präfix) mit Glow-Puls;
+## Maus-Hover holt den Fokus.
 
-const PREFIX: String = "> "
 const GLOW_FACTOR: float = 1.6
 const PULSE_TIME: float = 0.12
 
@@ -17,6 +15,8 @@ var _click_sound: AudioStreamPlayer
 ## Grundtext übernehmen und die Signale für Fokus und Maus-Hover verbinden.
 func _ready() -> void:
 	_base_text = text
+	theme_type_variation = UiTheme.MENU_ENTRY
+	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	focus_mode = Control.FOCUS_ALL
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
@@ -26,10 +26,10 @@ func _ready() -> void:
 	_click_sound = _make_player(SoundPaths.UI_CLICK)
 
 
-## Beschriftung setzen; ohne Fokus ohne Präfix, mit Fokus mit Präfix.
+## Beschriftung setzen.
 func set_label(value: String) -> void:
 	_base_text = value
-	text = PREFIX + value if has_focus() else value
+	text = value
 
 
 ## Hover ohne Fokus holt den Fokus, deaktivierte Knöpfe bleiben ohne Fokus.
@@ -38,17 +38,21 @@ func _on_mouse_entered() -> void:
 		grab_focus()
 
 
-## Fokus: Präfix voranstellen und kurz aufleuchten.
+## Fokus: kurz aufleuchten.
 func _on_focus_entered() -> void:
+	# Godot zeigt den Fokus-Stil nur nach Tastatureingabe; das Menü soll die Auswahl
+	# aber immer zeigen, deshalb ersetzt der Fokus-Stil hier die Grundfläche.
+	add_theme_stylebox_override("normal", get_theme_stylebox("focus"))
+	add_theme_color_override("font_color", get_theme_color("font_focus_color"))
 	if _hover_sound != null:
 		_hover_sound.play()
-	text = PREFIX + _base_text
 	_pulse()
 
 
-## Fokus raus: Text ohne Präfix und den Glow zurücknehmen.
+## Fokus raus: den Glow zurücknehmen.
 func _on_focus_exited() -> void:
-	text = _base_text
+	remove_theme_stylebox_override("normal")
+	remove_theme_color_override("font_color")
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	modulate = Color.WHITE
