@@ -16,6 +16,18 @@ Status: Angenommen, Pilot umgesetzt (2026-12-04)
 
 Alle Kerne sind bitgleich zur GDScript-Fassung, und je ein Test prüft das. Zurückgestellt ist **Block füllen** (`BuildingFiller`, `FootprintGrid`), weil dort parallel andere Änderungen laufen. Ebenfalls noch offen ist der erste Aufbau von `StreetJunction.junction_data` für die ganze Karte (≈ 165 ms beim ersten Aufruf).
 
+## Schritt 3: Algorithmen statt Sprache (2026-12-04)
+
+Manche Engpässe lagen nicht an GDScript, sondern an linearen Suchen. Ein Index hat dort mehr gebracht als jede Portierung, und die Ergebnisse sind gleich geblieben:
+
+| Stelle | Vorher | Nachher | Änderung |
+|---|---|---|---|
+| Block füllen bei voller Stadt (2 865 Grundrisse) | 741 ms | 21 ms | `FootprintGrid` statt Liste im `BuildingFiller` |
+| Tore an Industriezäunen | 99 ms | 8 ms | `FootprintGrid` in `IndustryFence.plan_gates` |
+| Erster Aufbau der Kreuzungsdaten | 162 ms | 98 ms | Kanten-Index `StreetJunction.incidence` |
+
+Die Stadtplanung `plan_all` braucht insgesamt ≈ 2 s; der Rest steckt in Godots Polygon-Operationen und im Laden der Modelle. GPU-Last (Draw Calls, Schatten, Figuren) ist keine Sprachfrage und bleibt eigene Arbeit.
+
 ## Ausgangslage
 
 - Spiel: Godot 4.7, rund 49 000 Zeilen GDScript in 428 Dateien unter `src/`.
