@@ -1,4 +1,4 @@
-//! Native Rechenkerne für Lowlight (Godot-GDExtension).
+//! Native Rechenkerne für Nivo City (Godot-GDExtension).
 //!
 //! Hier liegt nur CPU-lastige Geometrie, die in GDScript zu langsam ist.
 //! Jede Klasse hat ein GDScript-Gegenstück mit derselben Schnittstelle; fehlt
@@ -12,7 +12,7 @@ mod street_clip;
 mod street_height;
 
 /// Einstiegspunkt der Erweiterung (Symbol `gdext_rust_init`).
-struct LowlightNative;
+struct NivoCityNative;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for LowlightNative {}
+unsafe impl ExtensionLibrary for NivoCityNative {}

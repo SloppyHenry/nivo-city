@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Lowlight
+Name=Nivo City
 Comment=Lebenssimulation in einer Neon-Stadt
-Exec=lowlight
-Icon=lowlight
+Exec=nivo-city
+Icon=nivo-city
 Categories=Game;Simulation;
 Terminal=false

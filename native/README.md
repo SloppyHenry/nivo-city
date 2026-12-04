@@ -8,7 +8,7 @@ Begründung und Auswahlregeln stehen in `docs/technik/ADR_RUST_GDEXTENSION.md`.
 
 | Pfad | Inhalt |
 |---|---|
-| `lowlight_native.gdextension` | Godot-Eintrag mit den Bibliotheken je Plattform |
+| `nivo_city_native.gdextension` | Godot-Eintrag mit den Bibliotheken je Plattform |
 | `rust/src/lib.rs` | Einstiegspunkt der Erweiterung |
 | `rust/src/street_clip/` | Zuschnitt der Straßenflächen (Gegenstück: `src/world/streets/street_clip.gd`) |
 | `rust/src/street_height.rs` | Höhen auf Kreuzungsflächen (Gegenstück: `StreetCluster.height_at`) |

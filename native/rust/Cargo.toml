@@ -1,9 +1,9 @@
 [package]
-name = "lowlight_native"
+name = "nivo_city_native"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.94"
-description = "Rechenkerne von Lowlight als Godot-GDExtension"
+description = "Rechenkerne von Nivo City als Godot-GDExtension"
 publish = false
 
 [lib]
