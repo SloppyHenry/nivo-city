@@ -5,8 +5,6 @@ extends RefCounted
 ## Bilddateien aus [constant MapData.EXTRA_FILES]. Nur Daten, nie Code.
 
 const FORMAT := "nivo-city-karte"
-## Formatname vor der Umbenennung; solche Pakete lassen sich weiter laden.
-const FORMAT_ALT := "neonpixel-karte"
 const VERSION := 1
 const EXTENSION := "npkarte"
 const EXPORT_DIR := "user://export"
@@ -43,10 +41,7 @@ static func export(dir: String, id: String) -> String:
 
 ## Dateien eines Bündels {datei: Bytes}; {} wenn es keins ist oder Fremdes enthält.
 static func unpack(bundle: Dictionary) -> Dictionary:
-	if (
-		not [FORMAT, FORMAT_ALT].has(bundle.get("format"))
-		or int(bundle.get("version", 0)) != VERSION
-	):
+	if bundle.get("format") != FORMAT or int(bundle.get("version", 0)) != VERSION:
 		return {}
 	var raw: Variant = bundle.get("dateien")
 	if not raw is Dictionary or not (raw as Dictionary).has(MapData.FILE):

@@ -27,9 +27,3 @@ func test_export_writes_file() -> void:
 
 func test_pack_without_map_is_empty() -> void:
 	assert_true(MapBundle.pack("user://gibt_es_nicht", "x").is_empty())
-
-
-func test_unpack_accepts_old_format_name() -> void:
-	var bundle := MapBundle.pack(MapSource.NEONTAL_DIR, "neontal")
-	bundle["format"] = MapBundle.FORMAT_ALT
-	assert_false(MapBundle.unpack(bundle).is_empty(), "Pakete von vor der Umbenennung laden weiter")
