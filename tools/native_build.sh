@@ -11,7 +11,8 @@ if ! command -v cargo >/dev/null; then
 fi
 if [ "${1:-}" = "--check" ]; then
   cargo fmt --check
-  cargo clippy --release --quiet -- -D warnings
+  cargo clippy --release --quiet --all-targets -- -D warnings
+  cargo test --release --quiet
 fi
 cargo build --release --quiet
 mkdir -p ../bin

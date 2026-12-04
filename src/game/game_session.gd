@@ -30,6 +30,10 @@ var _toast_left := 0.0
 var _menu: PauseMenu
 var _active_dir: String = ""
 var _life: CityLife
+## Die Stadt mit Verkehr und Leuten; null vor [method start_when_ready].
+var life: CityLife:
+	get:
+		return _life
 var _boot_frames := 0
 
 

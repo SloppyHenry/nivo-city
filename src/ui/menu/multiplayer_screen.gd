@@ -43,10 +43,11 @@ func _ready() -> void:
 	look_button = add_button("Aussehen …", _on_look)
 	host_button = add_button("Hosten …", _on_host)
 	address_edit = _field("Adresse zum Beitreten", net.address, NetworkSettings.MAX_ADDRESS)
-	address_edit.placeholder_text = "192.168.1.5 oder wss://spiel.example.org"
+	address_edit.placeholder_text = "NIVO-7K3Q-M9XA, 192.168.1.5 oder wss://…"
 	address_edit.text_submitted.connect(func(_t: String) -> void: _on_join())
 	join_button = add_button("Beitreten", _on_join)
 	add_button("Server suchen …", _on_browse)
+	add_button("Meine Server …", _on_my_servers)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.x = 240.0
 	status.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
@@ -124,6 +125,19 @@ func _on_browse() -> void:
 	add_child(browser)
 
 
+## Gespeicherte Server mit Code; die Auswahl (volle ID) landet im Adressfeld.
+func _on_my_servers() -> void:
+	var mine := MyServers.new()
+	mine.chosen.connect(
+		func(address: String) -> void:
+			address_edit.text = address
+			mine.queue_free()
+			join_button.grab_focus()
+	)
+	mine.closed.connect(mine.queue_free)
+	add_child(mine)
+
+
 ## Figur für den Mehrspieler wählen; der Name kommt aus dem Feld darüber.
 func _on_look() -> void:
 	if _probe != null or not _store():
@@ -169,7 +183,7 @@ func _continue_join(net: NetworkSettings) -> void:
 	_probe.failed.connect(_on_failed)
 	_probe.progressed.connect(_on_progress)
 	add_child(_probe)
-	_probe.ask(NetLink.dial(net.address, net.port), str(account["konto"]), net.address)
+	_probe.ask(NetDial.dial(net.address, net.port), str(account["konto"]), net.address)
 
 
 ## Ohne gemerkte Sitzung erst anmelden: Der Server sagt in der Auskunft, ob seine
@@ -181,7 +195,11 @@ func _ask_login(net: NetworkSettings) -> void:
 	probe.answered.connect(
 		func(msg: Dictionary) -> void: _open_login(net, str(msg.get("konten_url", "")))
 	)
-	probe.failed.connect(func() -> void: status.text = NetLink.NO_ANSWER)
+	probe.failed.connect(
+		func() -> void:
+			if not _ask_access(net):
+				status.text = NetLink.NO_ANSWER
+	)
 	probe.measured.connect(func(_ms: int) -> void: probe.queue_free())
 	probe.failed.connect(probe.queue_free)
 	probe.ping_port(net.address, net.port)
@@ -237,7 +255,30 @@ func _on_progress(ratio: float) -> void:
 
 func _on_failed(text: String) -> void:
 	_drop_probe()
-	status.text = text
+	if not _ask_access(Settings.data.network):
+		status.text = text
+
+
+## Server-Code abgelehnt: bei Serverpasswort den Zugangsdialog zeigen, sonst den Grund
+## (z. B. Sperre nach Fehlversuchen). false, wenn es keine Ablehnung gab.
+func _ask_access(net: NetworkSettings) -> bool:
+	var denied := FernStore.take_denied(net.address)
+	if denied.is_empty():
+		return false
+	if not str(denied.get("grund", "")) in ["passwort", "falsch"]:
+		status.text = str(denied.get("text", ""))
+		return true
+	status.text = ""
+	var dialog := AccessDialog.new("", str(denied.get("text", "")))
+	dialog.submitted.connect(
+		func(password: String) -> void:
+			FernStore.set_password(net.address, password)
+			dialog.queue_free()
+			_on_join()
+	)
+	dialog.closed.connect(dialog.queue_free)
+	add_child(dialog)
+	return true
 
 
 ## Die Frage darf noch ihren Abschied senden, bevor der Node verschwindet.

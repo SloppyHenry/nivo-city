@@ -1,8 +1,9 @@
 class_name DedicatedServer
 extends Node
-## Server ohne Spielwelt (`godot --headless --path . -- --server …`): lädt und prüft die
-## Karte, rendert nichts und führt über [GameHost] den Weltstand selbst. Mit `--dienst`
-## koppelt er sich an die Server-Verwaltung ([ServiceBridge]).
+## Server ohne Bild (`godot --headless --path . -- --server …`): lädt und prüft die
+## Karte, rechnet Verkehr und Leute ([ServerCity]), rendert nichts und führt über
+## [GameHost] den Weltstand selbst. Mit `--dienst` koppelt er sich an die
+## Server-Verwaltung ([ServiceBridge]).
 
 const SCENE := "res://src/game/server/dedicated_server.tscn"
 ## Bildrate der Serverschleife.
@@ -48,6 +49,7 @@ func _start(args: ServerArgs) -> String:
 		return "Port %d nicht belegbar: %s" % [args.port, error_string(err)]
 	_log_players()
 	add_child(host)
+	_build_city(dir)
 	host.save_world()
 	var info := [host.port(), map.map_name, args.world, "an" if args.tls else "aus"]
 	print("SERVER bereit: Port %d, Karte %s, Welt %s, TLS %s" % info)
@@ -62,6 +64,7 @@ func _couple(args: ServerArgs) -> String:
 	if secret.length() < 32:
 		return "%s fehlt oder ist kürzer als 32 Zeichen" % SECRET_ENV
 	var bridge := ServiceBridge.new(host, args.service, secret)
+	FernOrigin.secret = secret
 	bridge.map_id = args.map_id
 	if FileAccess.file_exists(RUNNING_FLAG):
 		bridge.startup_note = "Der letzte Lauf des Spielservers endete unerwartet (Absturz oder Abbruch)."
@@ -71,6 +74,15 @@ func _couple(args: ServerArgs) -> String:
 	host.service = bridge
 	print("SERVER Verwaltung: %s" % args.service)
 	return ""
+
+
+## Straßen, Verkehr und Leute rechnet der Server selbst; die Gäste zeigen sie nur.
+func _build_city(dir: String) -> void:
+	var city := ServerCity.new()
+	city.name = "ServerCity"
+	add_child(city)
+	city.build(dir, host.clock_seconds)
+	host.share_traffic(city.life)
 
 
 func _log_players() -> void:

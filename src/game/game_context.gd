@@ -20,6 +20,13 @@ static var net_mode: Net = Net.NONE
 static var net_name: String = ""
 static var net_address: String = ""
 static var net_port: int = NetworkSettings.DEFAULT_PORT
+## Hosten (docs/server/RELAY.md §4a): Höchstzahl Gäste, Serverpasswort (leer = keins,
+## wird nur als Hash gespeichert), in der öffentlichen Liste zeigen.
+static var net_max: int = FernHost.DEFAULT_MAX
+static var net_password: String = ""
+static var net_public: bool = false
+## Gespeichertes Serverpasswort der Welt entfernen.
+static var net_no_password: bool = false
 ## Anmeldung beim Server, dem der Gast beitritt: {konto, nick, sitzung, ablauf}.
 static var net_account: Dictionary = {}
 ## Hinweis für das Hauptmenü (Verbindungsabbruch); [method reset] lässt ihn stehen.
@@ -38,3 +45,7 @@ static func reset() -> void:
 	net_address = ""
 	net_port = NetworkSettings.DEFAULT_PORT
 	net_account = {}
+	net_max = FernHost.DEFAULT_MAX
+	net_password = ""
+	net_public = false
+	net_no_password = false

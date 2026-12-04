@@ -1,0 +1,107 @@
+class_name TrafficMirror
+extends Node
+## Gast im Mehrspieler: zeigt Autos und Leute so, wie der Server sie rechnet
+## (docs/server/VERKEHR_SYNC.md). Erst die erste Nachricht schaltet die eigene Simulation
+## ab; dazwischen gleitet jede Figur vom gezeigten zum neuen Stand.
+
+## Kürzeste und längste Gleitzeit zwischen zwei Ständen einer Figur (s).
+const SPAN_MIN := 0.1
+const SPAN_MAX := 1.5
+## Ohne Meldung so lange sichtbar (s): Leute kommen nur aus der Nähe, Autos auch von fern.
+const PERSON_KEEP := 1.0
+const CAR_KEEP := 3.0
+
+var life: CityLife
+## true ab dem ersten Stand vom Server.
+var active: bool = false
+var _now: float = 0.0
+## Je Kennnummer: {from: Vector4, to: Vector4, age, span, seen}.
+var _cars: Dictionary[int, Dictionary] = {}
+var _people: Dictionary[int, Dictionary] = {}
+var _car_nodes: Dictionary[int, Vehicle] = {}
+var _car_count: int = -1
+
+
+func setup(p_life: CityLife) -> void:
+	life = p_life
+
+
+## Neuer Stand (Base64 aus `verkehr`).
+func receive(text: String) -> void:
+	var state := TrafficCodec.unpack(TrafficCodec.from_text(text))
+	if state.is_empty():
+		return
+	active = true
+	_merge(_cars, state["autos"])
+	_merge(_people, state["leute"])
+
+
+func _merge(into: Dictionary[int, Dictionary], fresh: Dictionary) -> void:
+	for id: int in fresh:
+		var next: Vector4 = fresh[id]
+		var old: Dictionary = into.get(id, {})
+		if old.is_empty():
+			into[id] = {"from": next, "to": next, "age": 0.0, "span": SPAN_MIN, "seen": _now}
+			continue
+		var span := clampf(_now - float(old["seen"]), SPAN_MIN, SPAN_MAX)
+		into[id] = {"from": _shown(old), "to": next, "age": 0.0, "span": span, "seen": _now}
+
+
+## Gezeigter Stand: zwischen from und to nach Alter (Blick über den kurzen Weg).
+static func _shown(e: Dictionary) -> Vector4:
+	var t := clampf(float(e["age"]) / float(e["span"]), 0.0, 1.0)
+	var a: Vector4 = e["from"]
+	var b: Vector4 = e["to"]
+	return a.lerp(b, t)
+
+
+func _process(delta: float) -> void:
+	if not active or not is_instance_valid(life):
+		return
+	_now += delta
+	if life.vehicles != null:
+		life.vehicles.mirrored = true
+		_show_cars(delta)
+	if life.citizens != null:
+		life.citizens.mirrored = true
+		_show_people(delta)
+
+
+func _show_cars(delta: float) -> void:
+	var list := life.vehicles.vehicles
+	if list.size() != _car_count:
+		_car_count = list.size()
+		_car_nodes.clear()
+		for v: Vehicle in list:
+			_car_nodes[TrafficFeed.car_id(v)] = v
+	for id: int in _car_nodes:
+		var v := _car_nodes[id]
+		if not is_instance_valid(v):
+			continue
+		var e: Dictionary = _cars.get(id, {})
+		v.visible = not e.is_empty() and _now - float(e["seen"]) <= CAR_KEEP
+		if not v.visible:
+			continue
+		e["age"] = float(e["age"]) + delta
+		var s := _shown(e)
+		var to: Vector4 = e["to"]
+		var from: Vector4 = e["from"]
+		var yaw := lerp_angle(from.w, to.w, minf(1.0, float(e["age"]) / float(e["span"])))
+		v.place(Vector2(s.x, s.z), yaw, s.y)
+
+
+func _show_people(delta: float) -> void:
+	var list := life.citizens.citizens
+	for i: int in list.size():
+		var c := list[i]
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		var e: Dictionary = _people.get(i, {})
+		c.visible = not e.is_empty() and _now - float(e["seen"]) <= PERSON_KEEP
+		if not c.visible:
+			continue
+		e["age"] = float(e["age"]) + delta
+		var s := _shown(e)
+		var to: Vector4 = e["to"]
+		var from: Vector4 = e["from"]
+		var yaw := lerp_angle(from.z, to.z, minf(1.0, float(e["age"]) / float(e["span"])))
+		c.mirror(delta, Vector2(s.x, s.y), yaw, int(to.w))

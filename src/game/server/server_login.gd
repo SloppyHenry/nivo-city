@@ -25,6 +25,8 @@ func _init(p_core: ServerCore, failed: Callable, connected: Callable) -> void:
 
 ## IP der Verbindung; "" bei Leitungen ohne Netz (Tests, lokal).
 static func ip_of(peer: ServerPeer) -> String:
+	if peer.link is IrohGameLink:
+		return "iroh:" + (peer.link as IrohGameLink).remote_ip
 	var net := peer.link as NetLink
 	return "" if net == null else net.remote_ip
 

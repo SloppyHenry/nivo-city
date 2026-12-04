@@ -76,6 +76,28 @@ func test_both_directions_keep_order() -> void:
 	assert_true(guest.bytes_sent > 0 and guest.bytes_received > 0)
 
 
+func test_forwarded_origin_only_with_signature() -> void:
+	assert_eq(_server.listen(0), OK)
+	FernOrigin.secret = "g".repeat(32)
+	var now := int(Time.get_unix_time_from_system())
+	var mac := FernOrigin.mac(FernOrigin.secret, "198.51.100.4", now)
+	var query := "?fern_ip=198.51.100.4&fern_zeit=%d&fern_mac=%s" % [now, mac]
+	for q: String in [query, query.replace("100.4", "100.5")]:
+		var link := NetLink.new()
+		link._ws.connect_to_url("ws://127.0.0.1:%d/%s" % [_server.port(), q])
+		_guests.append(link)
+		_watch(link)
+	assert_true(_pump(func() -> bool: return _accepted.size() == 2 and _accepted.all(_is_open)))
+	FernOrigin.secret = ""
+	var ips := _accepted.map(func(l: NetLink) -> String: return l.remote_ip)
+	ips.sort()
+	assert_eq(ips, ["127.0.0.1", "198.51.100.4"], "falsche Unterschrift: TCP-Gegenstelle")
+
+
+func _is_open(link: NetLink) -> bool:
+	return link.is_open()
+
+
 func test_two_guests_have_own_links() -> void:
 	_server.listen(0)
 	var a := _join()

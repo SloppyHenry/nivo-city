@@ -21,11 +21,15 @@ var accounts_name: String = "konten"
 var _core := ServerCore.new()
 var _hub := ServerHub.new(_core)
 var _server: NetServer
+## Zugang ohne Portfreigabe (Server-Code); null, wenn nicht gestartet.
+var fern: FernHost
 ## Name des Weltstands; "" im Einzelspieler.
 var _world: String = ""
 var _since_save: float = 0.0
 ## Kopplung mit der Server-Verwaltung; null ohne Dienst.
 var service: ServiceBridge
+## Verkehr und Leute für die Gäste; null ohne Quelle.
+var _traffic: TrafficFeed
 
 
 func _init() -> void:
@@ -47,7 +51,12 @@ func _process(delta: float) -> void:
 	var start := Time.get_ticks_usec()
 	if _server != null:
 		_server.poll()
+	if fern != null:
+		for link: IrohGameLink in fern.poll(delta, _hub.players().size()):
+			_hub.add_guest(link)
 	_hub.tick(delta)
+	if _traffic != null:
+		_hub.deliver(_traffic.tick(delta, _core.records()))
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
 	_since_save += delta
@@ -64,6 +73,11 @@ func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> 
 	_core.local_may_fly = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	WorldStore.apply(_core, WorldStore.read(world))
+
+
+## Der Server rechnet Verkehr und Leute aus [param life] für alle Gäste.
+func share_traffic(life: CityLife) -> void:
+	_traffic = TrafficFeed.new(life)
 
 
 ## Die Karte aus [param dir] an Gäste weitergeben, denen sie fehlt.
@@ -89,6 +103,22 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 	_server = server
 	_server.connected.connect(_hub.add_guest)
 	return OK
+
+
+## Zugang über Server-Code dazu (RELAY.md §4a); "" oder der Grund, warum nicht.
+func open_fern(password: String, no_password: bool, public: bool) -> String:
+	fern = FernHost.new()
+	var info := {
+		"name": _world.left(40),
+		"version": ProjectSettings.get_setting("application/config/version", ""),
+		"oeffentlich": public,
+		"max": _core.max_guests,
+		"spieler": 0,
+	}
+	var problem := fern.start(_world, password, no_password, info)
+	if not problem.is_empty():
+		fern = null
+	return problem
 
 
 func server_hub() -> ServerHub:
@@ -128,6 +158,9 @@ func close(reason: String = CLOSED_TEXT) -> void:
 		return
 	_server.stop()
 	_server = null
+	if fern != null:
+		fern.stop()
+		fern = null
 	_hub.close_guests(reason)
 	var start := Time.get_ticks_msec()
 	while _hub.is_draining() and Time.get_ticks_msec() - start < CLOSE_MS:
@@ -157,6 +190,11 @@ func player_name(player_id: String) -> String:
 
 
 ## Uhr laufen lassen (Spiel) oder anhalten (Laden, Bauen).
+## Sekunden der Serveruhr (Ampeln der Serverstadt).
+func clock_seconds() -> float:
+	return _core.clock.seconds
+
+
 func set_clock_running(running: bool) -> void:
 	_core.clock.paused = not running
 

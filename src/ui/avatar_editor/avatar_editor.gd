@@ -27,7 +27,8 @@ var _confirm_text: String
 var _rng := RandomNumberGenerator.new()
 
 
-## [param start] wird kopiert; bei [param name_locked] ist der Name nur zu lesen.
+## [param start] wird kopiert; bei [param name_locked] ist der Name nur zu lesen,
+## ist er dazu leer, wird das Namensfeld ganz ausgeblendet (Einzelspieler).
 func _init(
 	start: AvatarConfig, player_name: String, name_locked: bool, confirm_text: String = "Weiter"
 ) -> void:
@@ -140,6 +141,7 @@ func _build_bar() -> Control:
 	name_edit.max_length = PlayerName.MAX_LENGTH
 	name_edit.custom_minimum_size.x = 120.0
 	name_edit.editable = not _locked
+	name_edit.visible = not (_locked and _name.is_empty())
 	name_edit.focus_mode = Control.FOCUS_NONE if _locked else Control.FOCUS_ALL
 	name_edit.text_changed.connect(func(_t: String) -> void: _check_name())
 	name_edit.text_submitted.connect(func(_t: String) -> void: confirm())

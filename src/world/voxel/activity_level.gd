@@ -39,3 +39,11 @@ static func scaled_delta(p_level: int, delta: float) -> float:
 	if p_level == COARSE:
 		return delta * COARSE_EVERY
 	return delta
+
+
+## Abstand von [param at] zum nächsten Zentrum: [param origin] oder eines aus [param extra].
+static func nearest(at: Vector3, origin: Vector3, extra: Array[Vector3]) -> float:
+	var best := origin.distance_to(at)
+	for o: Vector3 in extra:
+		best = minf(best, Vector2(o.x - at.x, o.z - at.z).length())
+	return best

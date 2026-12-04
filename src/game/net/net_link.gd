@@ -23,7 +23,8 @@ const NO_ANSWER := "Keine Antwort vom Server"
 ## Längste angenommene Nachricht in Bytes; der Server setzt sie niedriger.
 var max_incoming: int = GameMessage.MAX_LENGTH * 4
 ## Gezählte Nutzdaten (ohne WebSocket- und TCP-Rahmen).
-## IP der Gegenstelle (nur am Server-Ende, sonst "").
+## IP der Gegenstelle (nur am Server-Ende, sonst ""); über den Fernzugang die vom
+## Verwaltungsdienst durchgereichte ([FernOrigin]).
 var remote_ip: String = ""
 var bytes_sent: int = 0
 var bytes_received: int = 0
@@ -36,6 +37,8 @@ var _closing: bool = false
 var _done: bool = false
 var _reason: String = ""
 var _started_ms: int = Time.get_ticks_msec()
+## Server-Ende: nach dem Aufbau die durchgereichte Herkunft prüfen.
+var _accepted: bool = false
 
 
 func _init() -> void:
@@ -72,6 +75,7 @@ static func accept(stream: StreamPeer) -> NetLink:
 		tcp = (stream as StreamPeerTLS).get_stream() as StreamPeerTCP
 	if tcp != null:
 		link.remote_ip = tcp.get_connected_host()
+	link._accepted = true
 	return link if link._ws.accept_stream(stream) == OK else null
 
 
@@ -115,6 +119,8 @@ func advance() -> WebSocketPeer.State:
 	var state := _ws.get_ready_state()
 	if state == WebSocketPeer.STATE_OPEN and not _open:
 		_open = true
+		if _accepted:
+			_take_origin()
 		for text: String in _waiting:
 			_send_text(text)
 		_waiting.clear()
@@ -139,6 +145,13 @@ func close(reason: String = "") -> void:
 		text = text.left(text.length() - 1)
 	_ws.close(1000, text)
 	_ws.poll()
+
+
+func _take_origin() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var ip := FernOrigin.read(_ws.get_requested_url(), FernOrigin.secret, now)
+	if not ip.is_empty():
+		remote_ip = ip
 
 
 func _send_text(text: String) -> bool:

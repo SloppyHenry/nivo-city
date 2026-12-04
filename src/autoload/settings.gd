@@ -13,6 +13,7 @@ var data: SettingsData = SettingsData.new()
 
 ## Liest die Datei und legt die Einstellungen sofort auf Display und Audio an.
 func _ready() -> void:
+	UserDirMigration.run()
 	load_settings()
 	DisplayApplier.apply(data.display)
 	AudioApplier.apply(data.audio)
