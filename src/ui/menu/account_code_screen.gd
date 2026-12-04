@@ -23,11 +23,14 @@ var _session: String = ""
 ## Schritt beim Vergessen: false = Code anfordern, true = neues Passwort setzen.
 var _has_code: bool = false
 var _client: ServiceAccountClient
+## Zentrale Konten: Zurücksetzen beim Koordinator.
+var _coordinator: bool = false
 
 
-static func reset(url: String, login_name: String) -> AccountCodeScreen:
+static func reset(url: String, login_name: String, central := false) -> AccountCodeScreen:
 	var s := AccountCodeScreen.new("PASSWORT VERGESSEN")
 	s._url = url
+	s._coordinator = central
 	s.kennung.text = login_name.strip_edges()
 	return s
 
@@ -113,6 +116,7 @@ func _on_resend() -> void:
 
 func _send(path: String, body: Dictionary) -> void:
 	_client = ServiceAccountClient.new()
+	_client.coordinator = _coordinator
 	add_child(_client)
 	var refused := _client.open(_url)
 	if not refused.is_empty() and path == "passwort_neu":

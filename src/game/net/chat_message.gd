@@ -23,7 +23,15 @@ const FIELDS: Dictionary = {
 const OPTIONAL: Dictionary = {
 	GameMessage.HALLO: {"server_passwort": T},
 	GameMessage.AUSKUNFT_ANTWORT:
-	{"server_name": T, "konten_url": T, "passwort": W, "max": W, "begruessung": T},
+	{
+		"server_name": T,
+		"konten_url": T,
+		"koordinator": T,
+		"konten_ziel": T,
+		"passwort": W,
+		"max": W,
+		"begruessung": T,
+	},
 }
 
 

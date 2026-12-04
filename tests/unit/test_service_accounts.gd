@@ -40,3 +40,39 @@ func test_login_screen_shows_service_fields() -> void:
 	plain.show_mode(true)
 	assert_false((plain.edits["einladung"] as LineEdit).get_parent().visible)
 	plain.free()
+
+
+func test_coordinator_calls() -> void:
+	var to := "nivo://join/abc"
+	var login := ServiceAccountClient.coordinator_call(
+		"anmelden", {"kennung": "Anna", "passwort": "pw", "bleiben": true}, to
+	)
+	assert_eq(login[0], "konto/anmelden")
+	assert_eq(login[1], {"name": "Anna", "passwort": "pw", "server": to})
+	var reg := ServiceAccountClient.coordinator_call(
+		"registrieren",
+		{"nick": "Anna", "email": "a@b.de", "passwort": "pw", "datenschutz": true},
+		to
+	)
+	assert_eq(reg[0], "konto/registrieren")
+	assert_true(reg[1]["datenschutz"])
+	assert_eq(reg[1]["server"], to)
+	var neu := ServiceAccountClient.coordinator_call(
+		"passwort_neu", {"kennung": "Anna", "code": "ABCD-EFGH", "passwort": "neu"}, to
+	)
+	assert_eq(
+		neu, ["konto/zuruecksetzen", {"name": "Anna", "code": "ABCD-EFGH", "passwort": "neu"}]
+	)
+	assert_eq(ServiceAccountClient.coordinator_call("code_neu", {}, to), [])
+
+
+func test_login_of_token() -> void:
+	var inhalt := Marshalls.utf8_to_base64('{"sub":7,"name":"nova","v":1,"exp":99,"aud":"x"}')
+	inhalt = inhalt.replace("+", "-").replace("/", "_").trim_suffix("=").trim_suffix("=")
+	var token := inhalt + ".signatur"
+	var r := ServiceAccountClient.login_of_token(token)
+	assert_eq(r["konto"], "k7")
+	assert_eq(r["nick"], "nova")
+	assert_eq(r["sitzung"], token)
+	assert_eq(r["ablauf"], 99)
+	assert_true(ServiceAccountClient.login_of_token("kaputt").has("feld"))

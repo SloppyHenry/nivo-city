@@ -192,9 +192,7 @@ func _ask_login(net: NetworkSettings) -> void:
 	status.text = "Frage %s …" % net.address
 	var probe := ServerPing.new()
 	add_child(probe)
-	probe.answered.connect(
-		func(msg: Dictionary) -> void: _open_login(net, str(msg.get("konten_url", "")))
-	)
+	probe.answered.connect(func(msg: Dictionary) -> void: _open_login(net, msg))
 	probe.failed.connect(
 		func() -> void:
 			if not _ask_access(net):
@@ -205,9 +203,17 @@ func _ask_login(net: NetworkSettings) -> void:
 	probe.ping_port(net.address, net.port)
 
 
-func _open_login(net: NetworkSettings, url: String) -> void:
+## [param info] ist die Auskunft des Servers: `koordinator` (zentrale Konten, Token für
+## `konten_ziel`), sonst `konten_url` (Verwaltung) oder nichts (Konten am Spielserver).
+func _open_login(net: NetworkSettings, info: Dictionary) -> void:
 	status.text = ""
-	if url.is_empty():
+	var central := str(info.get("koordinator", ""))
+	var url := str(info.get("konten_url", ""))
+	if not central.is_empty():
+		var server := str(info.get("konten_ziel", ""))
+		_login = LoginScreen.central(central, server, net.address, net.port)
+		url = ""
+	elif url.is_empty():
 		_login = LoginScreen.remote(net.address, net.port)
 	else:
 		_login = LoginScreen.service(url, net.address, net.port)
