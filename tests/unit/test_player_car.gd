@@ -104,3 +104,18 @@ func test_pose_is_flat() -> void:
 	assert_eq(car.rotation.z, 0.0, "kein Roll")
 	assert_almost_eq(car.rotation.y, 0.7, 0.0001, "Gierwinkel aus der Physik")
 	car.free()
+
+
+## Abgestellt steht das Auto still, ohne Licht und Motor; wieder eingestiegen läuft es.
+func test_park_and_unpark() -> void:
+	var car: PlayerCar = _car()
+	car.physics.speed = 5.0
+	car.park()
+	assert_true(car.is_parked(), "abgestellt")
+	assert_eq(car.physics.speed, 0.0, "steht")
+	assert_false((car.get_node("Scheinwerfer") as SpotLight3D).visible, "Licht aus")
+	assert_false(car.engine.playing, "Motor aus")
+	car.unpark()
+	assert_false(car.is_parked(), "wieder unterwegs")
+	assert_true((car.get_node("Scheinwerfer") as SpotLight3D).visible, "Licht an")
+	car.free()

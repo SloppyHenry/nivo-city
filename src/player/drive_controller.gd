@@ -16,6 +16,8 @@ const MAP_HALF: float = 5000.0
 
 ## Das Spielerauto, solange gefahren wird.
 var car: PlayerCar = null
+## Das zuletzt abgestellte Spielerauto (bleibt stehen, bis ein anderes abgestellt wird).
+var parked: PlayerCar = null
 ## Mausklicks wählen ein Auto (nur im Vogel-Modus).
 var picking: bool = true
 var _camera: DebugCamera
@@ -132,13 +134,31 @@ func start(vehicle: Vehicle) -> void:
 	driving_changed.emit(true)
 
 
-## Gibt das Spielerauto frei; [param to_camera]: freie Kamera zurück. Ein KI-Auto kommt nach.
+## Steigt aus: das Auto bleibt abgestellt stehen und hält den KI-Verkehr auf Abstand.
+## Ein früher abgestelltes Auto verschwindet, dafür kommt ein KI-Auto nach.
+## [param to_camera]: freie Kamera zurück.
 func release(to_camera: bool = true) -> void:
-	_city.vehicles.obstacle = null
-	car.queue_free()
+	if parked != null:
+		parked.queue_free()
+		_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
+	parked = car
 	car = null
+	parked.park()
+	_city.vehicles.obstacle = parked
 	if to_camera:
 		_camera.process_mode = Node.PROCESS_MODE_INHERIT
 		_camera.make_current()
-	_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 	driving_changed.emit(false)
+
+
+## Steigt wieder in das abgestellte Auto; false, wenn keins da ist.
+func resume() -> bool:
+	if parked == null:
+		return false
+	car = parked
+	parked = null
+	car.unpark()
+	_city.vehicles.obstacle = car
+	_camera.process_mode = Node.PROCESS_MODE_DISABLED
+	driving_changed.emit(true)
+	return true

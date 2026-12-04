@@ -15,6 +15,9 @@ enum Wish { NONE, WALK, CAR, BIRD }
 
 ## Größter Abstand Figur–Auto zum Einsteigen in m.
 const ENTER_RADIUS: float = 6.0
+## Rückgaben von [method _near_car] ohne KI-Auto-Index.
+const NO_CAR := -1
+const PARKED_CAR := -2
 ## Seitlicher Abstand der Figur zum Auto beim Aussteigen in m.
 const EXIT_SIDE: float = 2.5
 
@@ -132,7 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if wish == Wish.NONE:
 		return
 	get_viewport().set_input_as_handled()
-	var target: Mode = next(mode, wish, _near_car() >= 0, bird_allowed)
+	var target: Mode = next(mode, wish, _near_car() != NO_CAR, bird_allowed)
 	if target != mode:
 		_enter(target)
 
@@ -182,7 +185,10 @@ func _enter_car(from: Mode) -> void:
 	if from == Mode.FUSS:
 		var i: int = _near_car()
 		_remove_avatar()
-		_drive.start(_city.vehicles.vehicles[i])
+		if i == PARKED_CAR:
+			_drive.resume()
+		else:
+			_drive.start(_city.vehicles.vehicles[i])
 	else:
 		_drive.take_center()
 
@@ -205,14 +211,19 @@ func _remove_avatar() -> void:
 		avatar = null
 
 
-## Index des nächsten KI-Autos in Einsteigweite der Figur, sonst −1.
+## Index des nächsten KI-Autos in Einsteigweite der Figur, [constant PARKED_CAR] für das
+## abgestellte Auto, sonst [constant NO_CAR].
 func _near_car() -> int:
 	if avatar == null or _city.vehicles == null:
 		return -1
 	var points: Array[Vector2] = []
 	for v: Vehicle in _city.vehicles.vehicles:
 		points.append(Vector2(v.position.x, v.position.z))
-	return nearest(points, Vector2(avatar.position.x, avatar.position.z), ENTER_RADIUS)
+	var p := _drive.parked
+	if p != null:
+		points.append(Vector2(p.position.x, p.position.z))
+	var i := nearest(points, Vector2(avatar.position.x, avatar.position.z), ENTER_RADIUS)
+	return PARKED_CAR if p != null and i == points.size() - 1 else i
 
 
 ## Übernimmt den Zielmodus; ein gescheiterter Einstieg (kein Auto) bleibt beim Ausgang.

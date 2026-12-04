@@ -77,6 +77,7 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	body.mesh = CharacterMesh.build(VehicleParts.build(color))
 	add_child(body)
 	var light := SpotLight3D.new()
+	light.name = "Scheinwerfer"
 	light.position = LIGHT_POS
 	light.spot_range = LIGHT_RANGE
 	light.spot_angle = LIGHT_ANGLE
@@ -102,6 +103,29 @@ func place(pos: Vector2, yaw: float) -> void:
 	physics.place(pos, yaw)
 	apply_pose(INF)
 	_snap_camera()
+
+
+## Abgestellt: keine Eingabe, kein Motor, kein Licht; das Auto bleibt als Hindernis stehen.
+func park() -> void:
+	physics.speed = 0.0
+	set_physics_process(false)
+	engine.stop()
+	(get_node("Scheinwerfer") as SpotLight3D).visible = false
+	camera.current = false
+
+
+## Wieder einsteigen: Steuerung, Motor und Licht an, Kamera hinter das Auto.
+func unpark() -> void:
+	set_physics_process(true)
+	if engine.is_inside_tree():
+		engine.play()
+	(get_node("Scheinwerfer") as SpotLight3D).visible = true
+	_snap_camera()
+	camera.make_current()
+
+
+func is_parked() -> bool:
+	return not is_physics_processing()
 
 
 ## Liest die Steuerung und fährt.
