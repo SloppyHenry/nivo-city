@@ -6,7 +6,7 @@ const PLAN := "res://resources/city/street_plan.json"
 
 
 ## Der echte Plan lädt: Anzahlen wie im JSON, Punkte innerhalb der Weltkarte
-## (±5000 m, `mockup/weltkarte_daten.js`; Stadt ±452, A1 bis ±1 900).
+## (±5000 m, `tools/dev/karten/weltkarte_daten.js`; Stadt ±452, A1 bis ±1 900).
 func test_load_real_plan() -> void:
 	# Ohne Editor-Overrides: geprüft wird die generierte Datei selbst.
 	var data := StreetPlanData.load_file(PLAN, GroundHeight.new(), false)

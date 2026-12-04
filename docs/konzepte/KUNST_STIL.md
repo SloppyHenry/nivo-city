@@ -1,6 +1,6 @@
 # Kunst-Stil: „Neon Pixel Noir“
 
-Referenz zum Anschauen: `mockup/index.html` im Browser öffnen.
+Das frühere Browser-Mockup (`mockup/index.html`) ist nur noch in der Git-Historie.
 
 ## Grundregeln
 

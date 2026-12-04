@@ -1,6 +1,6 @@
 """Straßennetz Neontal außerhalb des Quadrats ±452 (Stadt 1, Erweiterung).
 
-Fünf Gegenden aus der Weltkarte (mockup/weltkarte_daten.js): Velahafen,
+Fünf Gegenden aus der Weltkarte (tools/dev/karten/weltkarte_daten.js): Velahafen,
 Industrie Ost, Blechviertel, Südstadt, Brückenviertel. Jede Gegend hat ein
 eigenes, gewachsenes Muster und einen eigenen Straßenstil (Feld "style" im
 Plan, Beschreibung in docs/pakete/stadt1_aussen_netz.md).

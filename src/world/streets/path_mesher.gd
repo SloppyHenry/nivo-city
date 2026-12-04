@@ -2,7 +2,7 @@ class_name PathMesher
 extends RefCounted
 ## Reine Geometrie der Wege ohne Autos (E3 S2.6): Parkweg (FOOTPATH),
 ## Schotterweg (GRAVEL), Waldweg (FOREST). Je Weg ein flaches Band in
-## Klassenbreite, kein Bordstein, keine Markierung. Neonpixel-Stil über die
+## Klassenbreite, kein Bordstein, keine Markierung. Nivo-City-Stil über die
 ## Ränder: Parkweg durchgehende Leuchtlinie, Schotterweg Leuchtsteine im
 ## Takt, Waldweg einzelne Leuchtpilze, versetzt links/rechts.
 
