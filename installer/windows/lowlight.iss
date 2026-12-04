@@ -2,7 +2,7 @@
 ; Bauen (nach tools/release/build_client.sh windows):
 ;   iscc /DAppVersion=0.1.0 installer\windows\lowlight.iss
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.1.1"
 #endif
 
 [Setup]
