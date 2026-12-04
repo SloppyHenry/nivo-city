@@ -198,6 +198,7 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar = AvatarController.new()
 	avatar.name = "Avatar"
 	avatar.setup(_city.lots, _profile)
+	avatar.walls = _city.walls
 	_city.get_parent().add_child(avatar)
 	avatar.place(pos, yaw)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED

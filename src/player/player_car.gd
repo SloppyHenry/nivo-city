@@ -40,6 +40,8 @@ var horn: AudioStreamPlayer
 var road: RoadHeight = null
 ## Hindernisse: Baugrundstücke der Stadt.
 var lots: Array[Rect2] = []
+## Echte Gebäudegrundrisse; gesetzt ersetzen sie [member lots] bei der Kollision.
+var walls: FootprintGrid = null
 ## Halbe Kantenlänge der Karte.
 var half_extent: float = 100.0
 ## Mittelpunkte der anderen Autos (xz) als Hindernis für das Spielerauto.
@@ -140,7 +142,10 @@ func _physics_process(delta: float) -> void:
 ## Ein Fahrschritt mit gegebener Steuerung (auch für Tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	physics.step(delta, throttle, steer, brake)
-	physics.collide(lots, half_extent)
+	if walls != null:
+		physics.collide_walls(walls, half_extent)
+	else:
+		physics.collide(lots, half_extent)
 	physics.collide_cars(car_centers)
 	physics.collide_pedestrians(ped_centers)
 	apply_pose()

@@ -109,6 +109,15 @@ func collide(lots: Array[Rect2], half_extent: float) -> void:
 	_limit_bounds(half_extent)
 
 
+## Wie [method collide], aber gegen die echten Grundrisse in [param walls] (auch gedrehte).
+func collide_walls(walls: FootprintGrid, half_extent: float) -> void:
+	var out := walls.push_out(position, HIT_RADIUS)
+	if out != position:
+		position = out
+		speed *= HIT_SPEED_KEEP
+	_limit_bounds(half_extent)
+
+
 ## Schiebt das Auto aus allen Mittelpunkten [centers] auf [min_distance]
 ## Abstand hinaus und dämpft das Tempo um den Faktor [keep].
 func collide_circles(centers: Array[Vector2], min_distance: float, keep: float) -> void:

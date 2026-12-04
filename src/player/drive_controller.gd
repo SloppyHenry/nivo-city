@@ -127,6 +127,7 @@ func start(vehicle: Vehicle) -> void:
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
 	car.setup(color, _city.lots, MAP_HALF)
+	car.walls = _city.walls
 	car.place(pos, atan2(h.x, h.y))
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED

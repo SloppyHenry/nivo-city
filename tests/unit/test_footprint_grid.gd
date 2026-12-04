@@ -50,3 +50,16 @@ func test_empty_footprint_is_ignored() -> void:
 	grid.add(PackedVector2Array())
 	assert_eq(grid.size(), 0)
 	assert_false(grid.overlaps(_square(Vector2.ZERO, 1.0)))
+
+
+func test_push_out_of_rotated_building() -> void:
+	var grid := FootprintGrid.new()
+	var diamond := PackedVector2Array(
+		[Vector2(0, -10), Vector2(10, 0), Vector2(0, 10), Vector2(-10, 0)]
+	)
+	grid.add(diamond)
+	# Ecke des Hüllrechtecks: außerhalb des gedrehten Hauses, also frei.
+	assert_eq(grid.push_out(Vector2(8, 8), 1.0), Vector2(8, 8), "Ecke des Hüllrechtecks frei")
+	var out := grid.push_out(Vector2(1, 1), 1.0)
+	assert_false(Geometry2D.is_point_in_polygon(out, diamond), "aus dem Haus geschoben")
+	assert_almost_eq(out.length(), 10.0 / sqrt(2.0) + 1.0, 0.01, "1 m vor der Wand")

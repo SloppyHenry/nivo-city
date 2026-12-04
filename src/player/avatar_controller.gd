@@ -21,6 +21,8 @@ const STICK_SPEED: float = 2.8
 var yaw: float = 0.0
 ## Hindernisse: Baugrundstücke der Stadt.
 var lots: Array[Rect2] = []
+## Echte Gebäudegrundrisse; gesetzt ersetzen sie [member lots] beim Laufen.
+var walls: FootprintGrid = null
 ## Die Verfolgerkamera (dreht nicht mit der Figur).
 var camera: OrbitCamera
 ## Die sichtbare Figur.
@@ -149,6 +151,9 @@ func _move(from: Vector3, to: Vector3) -> Vector3:
 ## Schiebt den Punkt aus allen Baugrundstücken heraus und hält ihn am Boden.
 func _collide(p: Vector3) -> Vector3:
 	var q := Vector2(p.x, p.z)
+	if walls != null:
+		q = walls.push_out(q, RADIUS)
+		return Vector3(q.x, 0.0, q.y)
 	for r: Rect2 in lots:
 		var grown: Rect2 = r.grow(RADIUS)
 		if not grown.has_point(q):

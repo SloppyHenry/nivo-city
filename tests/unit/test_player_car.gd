@@ -119,3 +119,17 @@ func test_park_and_unpark() -> void:
 	assert_false(car.is_parked(), "wieder unterwegs")
 	assert_true((car.get_node("Scheinwerfer") as SpotLight3D).visible, "Licht an")
 	car.free()
+
+
+## Mit echten Grundrissen prallt das Auto erst an der schrägen Wand ab, nicht am Hüllrechteck.
+func test_walls_follow_rotated_building() -> void:
+	var car: PlayerCar = _car()
+	car.walls = FootprintGrid.new()
+	car.walls.add(
+		PackedVector2Array([Vector2(0, 10), Vector2(10, 20), Vector2(0, 30), Vector2(-10, 20)])
+	)
+	car.place(Vector2(7.0, 10.0), 0.0)
+	for _i: int in 10:
+		car.drive(DT, 1.0, 0.0, false)
+	assert_true(car.position.z > 13.0, "fährt in die freie Ecke des Hüllrechtecks")
+	car.free()
