@@ -15,6 +15,11 @@ const PAIRS: Array = [
 	["hose", "schuhe"],
 ]
 const OVER_TOP: Array[String] = ["kleid", "overall"]
+## Abstand je Schichtstufe nach außen (m): fast deckungsgleiche Flächen verschiedener Teile
+## liegen so in fester Reihenfolge und flimmern nicht, auch nicht in Bewegung.
+const LIFT := 0.0015
+## Stufe je Teil (siehe [method rank]); Kopf = Körper = 0.
+const RANKS: Dictionary = {"kopf": 0, "schuhe": 1, "hose": 2, "oberteil": 3, "jacke": 4}
 
 
 ## Paare für die aktuelle Konfiguration, inklusive Kopfteile über dem Monitor
@@ -40,6 +45,56 @@ static func resolve(parts: Dictionary, meshes: Dictionary) -> Dictionary:
 	for pair: Array in order(parts, meshes.keys()):
 		if out.has(pair[0]) and out.has(pair[1]):
 			out[pair[1]] = without(out[pair[1]], cells(out[pair[0]]))
+	var accs: Array = out.keys().filter(func(k: String) -> bool: return k.begins_with("acc_"))
+	accs.sort()
+	for key: String in out:
+		var step := rank(parts, key, accs)
+		if step > 0:
+			out[key] = lifted(out[key], step * LIFT)
+	return out
+
+
+## Schichtstufe: Kleid/Overall über dem Oberteil, Kopfteile (Haare, Hut) und Accessoires
+## ganz außen (jedes Accessoire eine eigene Stufe in [param accs]),
+## kopfteil_0 (Kopfbedeckung) über kopfteil_1.
+static func rank(parts: Dictionary, key: String, accs: Array = []) -> int:
+	if key == "hose" and str(parts.get("hose", "")) in OVER_TOP:
+		return 4
+	if key.begins_with("kopfteil_"):
+		return 7 - mini(key.trim_prefix("kopfteil_").to_int(), 2)
+	if key.begins_with("acc_"):
+		return 8 + maxi(accs.find(key), 0)
+	return int(RANKS.get(key, 0))
+
+
+## Kopie von [param mesh], jede Ecke um [param amount] entlang der gemittelten Normale aller
+## Ecken an derselben Stelle (so reißen Würfelkanten nicht auf).
+static func lifted(mesh: ArrayMesh, amount: float) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var nor: Variant = arrays[Mesh.ARRAY_NORMAL]
+		if nor is PackedVector3Array and (nor as PackedVector3Array).size() == pos.size():
+			arrays[Mesh.ARRAY_VERTEX] = _push(pos, nor as PackedVector3Array, amount)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+		out.surface_set_name(s, mesh.surface_get_name(s))
+	return out
+
+
+static func _push(
+	pos: PackedVector3Array, nor: PackedVector3Array, amount: float
+) -> PackedVector3Array:
+	var sum := {}
+	for i: int in pos.size():
+		var k := Vector3i((pos[i] * 10000.0).round())
+		sum[k] = (sum.get(k, Vector3.ZERO) as Vector3) + nor[i]
+	var out := PackedVector3Array(pos)
+	for i: int in pos.size():
+		var n: Vector3 = sum[Vector3i((pos[i] * 10000.0).round())]
+		if n.length_squared() > 1e-8:
+			out[i] = pos[i] + n.normalized() * amount
 	return out
 
 
