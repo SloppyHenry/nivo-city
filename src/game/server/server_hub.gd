@@ -32,6 +32,7 @@ const LOGIN_ABUSE_TEXT := "Zu viele Fehlversuche"
 
 var core: ServerCore
 var chat := ChatRelay.new()
+var login: ServerLogin
 ## Beitrittsprüfung beim Verwaltungsdienst; null = keine (Listen-Server, Tests).
 var gate: JoinGate
 ## Beitrittspasswort ("" = keins) und Zusatzangaben der Auskunft ([ChatMessage.OPTIONAL]).
@@ -48,6 +49,7 @@ var _closing: Array[Array] = []
 
 func _init(p_core: ServerCore) -> void:
 	core = p_core
+	login = ServerLogin.new(core, _login_failed, _peers.has)
 
 
 ## Der Spieler im selben Prozess; er ist immer [constant GameMessage.LOCAL_PLAYER].
@@ -188,14 +190,10 @@ static func _bytes_of(link: GameLink) -> int:
 
 
 func _handle(msg: Dictionary, peer: ServerPeer) -> void:
-	var account := AccountMessage.is_request(str(msg["typ"])) and not peer.local
-	if account and peer.login_wait > 0.0:
-		peer.link.send_request(GameMessage.error(ServerCore.ERR_RATE, LOGIN_WAIT_TEXT, msg))
+	if AccountMessage.is_request(str(msg["typ"])) and not peer.local:
+		login.request(msg, peer)
 		return
 	var replies := core.handle(msg)
-	if account and replies[0]["typ"] == GameMessage.FEHLER:
-		_login_failed(replies, peer)
-		return
 	if peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO:
 		_bind(str(msg["spieler_id"]), replies, peer)
 		return
@@ -208,9 +206,7 @@ func _handle(msg: Dictionary, peer: ServerPeer) -> void:
 
 
 ## Fehlversuch einer Verbindung: Pause, nach [constant MAX_LOGIN_FAILS] trennen.
-func _login_failed(replies: Array[Dictionary], peer: ServerPeer) -> void:
-	for reply: Dictionary in replies:
-		peer.link.send_request(reply)
+func _login_failed(peer: ServerPeer) -> void:
 	peer.login_fails += 1
 	peer.login_wait = LOGIN_PAUSE
 	if peer.login_fails >= MAX_LOGIN_FAILS:

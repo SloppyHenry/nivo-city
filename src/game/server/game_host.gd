@@ -85,6 +85,7 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 	_core.max_guests = max_guests
 	if _core.accounts == null:
 		_core.accounts = AccountService.new(AccountStore.open(accounts_path()))
+	_core.accounts.threaded = true
 	_server = server
 	_server.connected.connect(_hub.add_guest)
 	return OK

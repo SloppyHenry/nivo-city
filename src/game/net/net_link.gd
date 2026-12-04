@@ -23,6 +23,8 @@ const NO_ANSWER := "Keine Antwort vom Server"
 ## Längste angenommene Nachricht in Bytes; der Server setzt sie niedriger.
 var max_incoming: int = GameMessage.MAX_LENGTH * 4
 ## Gezählte Nutzdaten (ohne WebSocket- und TCP-Rahmen).
+## IP der Gegenstelle (nur am Server-Ende, sonst "").
+var remote_ip: String = ""
 var bytes_sent: int = 0
 var bytes_received: int = 0
 
@@ -65,6 +67,11 @@ static func connect_to(address: String, port: int, tls: TLSOptions = null) -> Ne
 ## Server-Ende über eine angenommene TCP- oder TLS-Verbindung; null bei Fehlern.
 static func accept(stream: StreamPeer) -> NetLink:
 	var link := NetLink.new()
+	var tcp := stream as StreamPeerTCP
+	if stream is StreamPeerTLS:
+		tcp = (stream as StreamPeerTLS).get_stream() as StreamPeerTCP
+	if tcp != null:
+		link.remote_ip = tcp.get_connected_host()
 	return link if link._ws.accept_stream(stream) == OK else null
 
 
