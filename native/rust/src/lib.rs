@@ -1,0 +1,15 @@
+//! Native Rechenkerne für Lowlight (Godot-GDExtension).
+//!
+//! Hier liegt nur CPU-lastige Geometrie, die in GDScript zu langsam ist.
+//! Jede Klasse hat ein GDScript-Gegenstück mit derselben Schnittstelle; fehlt
+//! die Bibliothek, nutzt das Spiel automatisch die GDScript-Fassung.
+
+use godot::prelude::*;
+
+mod street_clip;
+
+/// Einstiegspunkt der Erweiterung (Symbol `gdext_rust_init`).
+struct LowlightNative;
+
+#[gdextension]
+unsafe impl ExtensionLibrary for LowlightNative {}

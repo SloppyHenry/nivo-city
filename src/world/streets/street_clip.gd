@@ -8,6 +8,8 @@ extends RefCounted
 ## Optional trägt jedes Schneidwerkzeug eine Höhe ([code]ys[/code]); es
 ## schneidet nur Dreiecke, deren mittlere Höhe höchstens
 ## [constant GraphGeometry.LEVEL_GAP] davon abweicht (Brücke über Straße).
+## Ist die Rust-Erweiterung geladen, rechnen [method clip_surface] und
+## [method layered] dort (siehe [StreetClipRust]); Ergebnis bitgleich.
 
 ## Zellgröße des räumlichen Hashs in m.
 const CELL := 8.0
@@ -19,6 +21,8 @@ const EPS := 0.01
 static func clip_surface(
 	surf: StreetMesher.Surface, tris: Array, ys: PackedFloat32Array = PackedFloat32Array()
 ) -> StreetMesher.Surface:
+	if StreetClipRust.active():
+		return StreetClipRust.clip_surface(surf, tris, ys)
 	return _clip(surf, tris, _hash(tris), ys)
 
 
@@ -28,6 +32,8 @@ static func clip_surface(
 static func layered(
 	surfs: Array, tris: Array, ys: PackedFloat32Array = PackedFloat32Array()
 ) -> StreetMesher.Surface:
+	if StreetClipRust.active():
+		return StreetClipRust.layered(surfs, tris, ys)
 	var cutters := tris.duplicate()
 	var heights := ys.duplicate()
 	if heights.size() != cutters.size():
