@@ -31,6 +31,7 @@ func _ready() -> void:
 	GameContext.reset()
 	MapSource.active_dir = ""
 	_setup_background()
+	CacheSweep.start()  # nach dem Hintergrund: der schreibt selbst in den Cache
 	_setup_labels()
 	_setup_focus()
 	_add_backing()

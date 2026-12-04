@@ -1,11 +1,13 @@
 class_name BuildingMeshCache
 extends Resource
-## Plattencache je Gebäudemodell (`user://cache/meshes/`): verschmolzene Nah- und
+## Plattencache je Gebäudemodell (`user://cache/modelle/`): verschmolzene Nah- und
 ## Fern-Meshes plus Metadaten. Spart beim Warmstart das Zurücklesen der GLB-Meshes
 ## ([method Mesh.surface_get_arrays]), das im Fenster (Metal) Sekunden kostet.
 ## Schlüssel: [constant PlanCache.CACHE_VERSION], Modellpfad, GLB-Größe und Fern-Abgleich.
 
-const DIR := "user://cache/meshes"
+const DIR := "user://cache/modelle"
+## Trennt Modellschlüssel und Hash im Dateinamen (kommt in Schlüsseln nicht vor).
+const SEP := "~"
 
 @export var near: ArrayMesh = null
 @export var far: Mesh = null
@@ -43,4 +45,25 @@ static func _path(glb: String) -> String:
 	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
 	var far := FileAccess.get_md5(FarMatch.generated(key))
 	var id := "%d|%s|%d|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far]
-	return DIR.path_join("%s_%s.res" % [glb.get_file().get_basename(), id.md5_text()])
+	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
+
+
+## Löscht Schreibreste und je Modell alle Stände außer dem neuesten; Zahl gelöschter Dateien.
+static func sweep() -> int:
+	var newest := {}
+	var removed := 0
+	for f: String in DirAccess.get_files_at(DIR):
+		var path := DIR.path_join(f)
+		if f.ends_with(".tmp.res") or not f.contains(SEP):
+			removed += int(DirAccess.remove_absolute(path) == OK)
+			continue
+		var model := f.get_slice(SEP, 0)
+		var old: String = newest.get(model, "")
+		if old.is_empty():
+			newest[model] = path
+			continue
+		var keep_new := FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(old)
+		removed += int(DirAccess.remove_absolute(old if keep_new else path) == OK)
+		if keep_new:
+			newest[model] = path
+	return removed
