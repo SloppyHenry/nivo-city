@@ -38,6 +38,7 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 		+ CityBuildings.plan_yards(b)
 	)
 	out.kit += CityBuildings.plan_parks(plan_path, b)
+	out.kit += StreetTreePlanner.plan(PlanBasis.of(plan_path).graph)
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
