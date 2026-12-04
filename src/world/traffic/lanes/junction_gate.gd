@@ -23,6 +23,9 @@ static func build(net: LaneNet) -> JunctionGate:
 			var list: PackedInt32Array = by_group.get(p.group, PackedInt32Array())
 			list.append(i)  # Werttyp: ergänzen und zurückschreiben
 			by_group[p.group] = list
+	if JunctionGateRust.active():
+		gate.conflicts = _native(net, by_group)
+		return gate
 	for group: Variant in by_group:
 		var links: PackedInt32Array = by_group[group]
 		for a: int in links:
@@ -32,6 +35,17 @@ static func build(net: LaneNet) -> JunctionGate:
 					hits.append(b)
 			gate.conflicts[a] = hits
 	return gate
+
+
+## Rust-Fassung der Schleife in [method build] (gleiche Treffer, gleiche Reihenfolge).
+static func _native(net: LaneNet, by_group: Dictionary) -> Dictionary:
+	var links := PackedInt32Array()
+	var groups := PackedInt32Array()
+	for group: Variant in by_group:
+		for i: int in by_group[group] as PackedInt32Array:
+			links.append(i)
+			groups.append(int(group))
+	return JunctionGateRust.conflicts(net, links, groups)
 
 
 ## Kreuzen sich zwei Abbiegewege (verschiedene Herkunft; gleiches Ziel oder Linien schneiden sich)?
