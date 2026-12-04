@@ -21,6 +21,8 @@ static func from(polys: Array[PackedVector2Array], placed: Array[GlbPlacement]) 
 
 
 func add(poly: PackedVector2Array) -> void:
+	if poly.size() < 3:
+		return  # ohne Grundriss (z. B. Dachteile) nichts zu prüfen
 	var box := GlbPlacement.bounds(poly)
 	var id := _polys.size()
 	_polys.append(poly)

@@ -43,3 +43,10 @@ func test_cell_shared_by_many() -> void:
 	)
 	assert_false(grid.overlaps(_square(Vector2(1.5, 5), 0.4)), "freie Stelle bleibt frei")
 	assert_eq(grid.size(), 5)
+
+
+func test_empty_footprint_is_ignored() -> void:
+	var grid := FootprintGrid.new()
+	grid.add(PackedVector2Array())
+	assert_eq(grid.size(), 0)
+	assert_false(grid.overlaps(_square(Vector2.ZERO, 1.0)))
