@@ -8,6 +8,10 @@ extends Node3D
 ## Lichtpunkte sitzen an den GLB-extras (lichthoehe_m/ausleger_m), die
 ## echten Lichter übernimmt ein [LightBudget]-Kind mit je Quelle eigener Höhe.
 
+## Bis hierher (m) zeigt der Mast sein GLB-Modell, dahinter einen Stab.
+const POLE_DETAIL_END := 140.0
+## Kantenlänge des Fern-Stabs (m).
+const POLE_STICK_WIDTH := 0.2
 ## Glow-Shader für die Leuchtköpfe (Instanzfarbe x Energie).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
 ## Additiver Shader für den Lichtfleck am Boden.
@@ -77,6 +81,20 @@ func _ground_material() -> ShaderMaterial:
 	return mat
 
 
+## Schlichter Stab in Masthöhe für die Ferne: der GLB-Mast hat Hunderte Dreiecke,
+## ab [constant POLE_DETAIL_END] sind davon nur ein, zwei Pixel zu sehen.
+static func _pole_stick(mesh: Mesh) -> Mesh:
+	var top := mesh.get_aabb().end.y
+	var box := BoxMesh.new()
+	box.size = Vector3(POLE_STICK_WIDTH, top, POLE_STICK_WIDTH)
+	var st := SurfaceTool.new()
+	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, top * 0.5, 0.0)))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.METAL_DARK
+	st.set_material(mat)
+	return st.commit()
+
+
 ## GLB-Masten: je Laternenart ein Viertel-Batch mit dem GLB-Mast-Mesh.
 func _build_poles(layout: LampLayout) -> Node3D:
 	var parent := Node3D.new()
@@ -100,7 +118,20 @@ func _build_poles(layout: LampLayout) -> Node3D:
 				QuarterBatchNode.EMPTY_CUSTOMS,
 				null,
 				_spacing,
-				QuarterBatchNode.ROLE_MID
+				QuarterBatchNode.ROLE_NEAR
+			)
+		)
+		var near := parent.get_child(-1) as QuarterBatchNode
+		near.end_override = POLE_DETAIL_END
+		var stick := _pole_stick(mesh)
+		parent.add_child(
+			FarBatchNode.build(
+				"PoleSticks%d" % kind,
+				stick,
+				transforms,
+				_spacing,
+				POLE_DETAIL_END,
+				QuarterBatchNode.ROLE_NEAR
 			)
 		)
 	return parent

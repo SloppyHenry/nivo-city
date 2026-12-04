@@ -278,8 +278,10 @@ func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
 	var ab := BuildingAssets.fern_ab(key)
 	var mesh := BuildingAssets.far_mesh(key) if far else BuildingAssets.near_mesh(key)
 	var inst := _add_multimesh(label + (FERN if far else ""), mesh, xfs)
-	if far:
-		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not far:  # Schatten wirft die grobe Fern-Stufe, ohne Nah/Fern-Wechsel
+		var shade := _add_multimesh(label + "_schatten", BuildingAssets.far_mesh(key), xfs)
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	_lod.add(inst, LodSwitch.center_of(xfs), ab, far)
 
 
