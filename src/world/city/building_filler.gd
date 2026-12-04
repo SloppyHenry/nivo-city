@@ -28,22 +28,19 @@ static func fill(
 	var out: Array[Dictionary] = []
 	if keys.is_empty() or area.size() < 3:
 		return out
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(opts.get("seed", 0))
 	var info: Dictionary = opts.get("info", {})
-	var ctx := {
-		"area": area,
-		"rects": rects,
-		"bands": bands,
-		"taken": taken,
-		"out": out,
-		"rng": rng,
-		"ranks": _height_ranks(keys, info),
-		"info": info,
-		"normal": _normal_keys(keys, info),
-		"corner": _corner_keys(keys, info),
-		"half": _half_range(bands),
-	}
+	var ctx := BuildingFillContext.new()
+	ctx.rng.seed = int(opts.get("seed", 0))
+	ctx.area = area
+	ctx.rects = rects
+	ctx.bands = bands
+	ctx.taken = taken
+	ctx.out = out
+	ctx.ranks = _height_ranks(keys, info)
+	ctx.info = info
+	ctx.normal = _normal_keys(keys, info)
+	ctx.corner = _corner_keys(keys, info)
+	ctx.half = _half_range(bands)
 	_fill_corners(ctx)
 	var box := _box(area)
 	for band: BuildingSnap.Band in bands:
@@ -115,24 +112,26 @@ static func _half_range(bands: Array[BuildingSnap.Band]) -> Vector2:
 
 
 ## Wichtigkeit der Straße 0..1 (breite Straße = wichtig); eine Klasse allein: 0.5.
-static func importance(ctx: Dictionary, half: float) -> float:
-	var r: Vector2 = ctx["half"]
+static func importance(ctx: BuildingFillContext, half: float) -> float:
+	var r := ctx.half
 	return 0.5 if r.y - r.x < 0.01 else clampf((half - r.x) / (r.y - r.x), 0.0, 1.0)
 
 
 ## Gewichtet zufälliges Modell; wichtige Straße (imp→1) bevorzugt hohe, unwichtige niedrige.
-static func pick(ctx: Dictionary, pool: Array[String], imp: float, avoid: String) -> String:
+static func pick(
+	ctx: BuildingFillContext, pool: Array[String], imp: float, avoid: String
+) -> String:
 	var weights: Array[float] = []
 	var total := 0.0
 	for k: String in pool:
-		var rank := float((ctx["ranks"] as Dictionary).get(k, 0.5))
-		var w := float(((ctx["info"] as Dictionary).get(k, {}) as Dictionary).get("w", 1.0))
+		var rank := float(ctx.ranks.get(k, 0.5))
+		var w := float((ctx.info.get(k, {}) as Dictionary).get("w", 1.0))
 		w *= clampf(1.0 + (imp * 2.0 - 1.0) * (rank * 2.0 - 1.0) * HEIGHT_BIAS, 0.15, 3.0)
 		if k == avoid and pool.size() > 1:
 			w = 0.0
 		weights.append(w)
 		total += w
-	var r: float = (ctx["rng"] as RandomNumberGenerator).randf() * total
+	var r := ctx.rng.randf() * total
 	for i: int in pool.size():
 		r -= weights[i]
 		if r <= 0.0 and weights[i] > 0.0:
@@ -140,29 +139,29 @@ static func pick(ctx: Dictionary, pool: Array[String], imp: float, avoid: String
 	return pool[pool.size() - 1]
 
 
-static func _place(ctx: Dictionary, key: String, pos: Vector2, rot: float) -> bool:
-	var rect: Rect2 = (ctx["rects"] as Dictionary)[key]
+static func _place(ctx: BuildingFillContext, key: String, pos: Vector2, rot: float) -> bool:
+	var rect: Rect2 = ctx.rects[key]
 	var poly := BuildingSnap.footprint(pos, rot, rect)
-	var bands: Array[BuildingSnap.Band] = ctx["bands"]
-	var taken: Array[PackedVector2Array] = ctx["taken"]
+	var bands: Array[BuildingSnap.Band] = ctx.bands
+	var taken: Array[PackedVector2Array] = ctx.taken
 	if (
-		not Geometry2D.is_point_in_polygon(pos, ctx["area"])
+		not Geometry2D.is_point_in_polygon(pos, ctx.area)
 		or not BuildingSnap.is_free(poly, bands, taken)
 	):
 		return false
 	taken.append(poly)
-	(ctx["out"] as Array[Dictionary]).append({"key": key, "x": pos.x, "z": pos.y, "rot": rot})
+	ctx.out.append({"key": key, "x": pos.x, "z": pos.y, "rot": rot})
 	return true
 
 
-static func _fill_side(ctx: Dictionary, band: BuildingSnap.Band, side: Vector2) -> void:
+static func _fill_side(ctx: BuildingFillContext, band: BuildingSnap.Band, side: Vector2) -> void:
 	var length := band.a.distance_to(band.b)
 	var imp := importance(ctx, band.half)
-	var pool: Array[String] = ctx["normal"]
+	var pool: Array[String] = ctx.normal
 	var key := pick(ctx, pool, imp, "")
 	var t := 0.0
 	while t < length:
-		var rect: Rect2 = (ctx["rects"] as Dictionary)[key]
+		var rect: Rect2 = ctx.rects[key]
 		var at := BuildingSnap.front_at(band, t + rect.size.x * 0.5, side, rect)
 		if _place(ctx, key, at["pos"], float(at["rot"])):
 			t += rect.size.x + BuildingSnap.FILL_GAP
@@ -172,12 +171,12 @@ static func _fill_side(ctx: Dictionary, band: BuildingSnap.Band, side: Vector2) 
 
 
 ## Kreuzungen: in jedem Viertel um die Kreuzung ein Eckgebäude, wenn eines passt.
-static func _fill_corners(ctx: Dictionary) -> void:
-	var corner_keys: Array[String] = ctx["corner"]
+static func _fill_corners(ctx: BuildingFillContext) -> void:
+	var corner_keys: Array[String] = ctx.corner
 	if corner_keys.is_empty():
 		return
-	var bands: Array[BuildingSnap.Band] = ctx["bands"]
-	var near := _box(ctx["area"]).grow(30.0)
+	var bands: Array[BuildingSnap.Band] = ctx.bands
+	var near := _box(ctx.area).grow(30.0)
 	for junction: Dictionary in junctions(bands):
 		var p: Vector2 = junction["p"]
 		if not near.has_point(p):
@@ -191,16 +190,16 @@ static func _fill_corners(ctx: Dictionary) -> void:
 				_try_corner(ctx, spot, corner_keys)
 
 
-static func _try_corner(ctx: Dictionary, spot: Vector2, corner_keys: Array[String]) -> void:
+static func _try_corner(
+	ctx: BuildingFillContext, spot: Vector2, corner_keys: Array[String]
+) -> void:
 	var keys: Array[String] = corner_keys.duplicate()
-	var rng: RandomNumberGenerator = ctx["rng"]
-	var bands: Array[BuildingSnap.Band] = ctx["bands"]
+	var rng: RandomNumberGenerator = ctx.rng
+	var bands: Array[BuildingSnap.Band] = ctx.bands
 	while not keys.is_empty():
 		var key: String = keys.pop_at(rng.randi() % keys.size())
-		var rect: Rect2 = (ctx["rects"] as Dictionary)[key]
-		var s := BuildingSnap.snap_free(
-			spot, rect, bands, ctx["taken"] as Array[PackedVector2Array]
-		)
+		var rect: Rect2 = ctx.rects[key]
+		var s := BuildingSnap.snap_free(spot, rect, bands, ctx.taken)
 		if (
 			bool(s.get("corner", false))
 			and bool(s["free"])
@@ -236,12 +235,12 @@ static func junctions(bands: Array[BuildingSnap.Band]) -> Array[Dictionary]:
 
 
 ## Blockinneres: Raster mit Zufallsversatz, Front zur nächsten Straße, bevorzugt niedrige Modelle.
-static func _fill_inner(ctx: Dictionary, box: Rect2) -> void:
-	var bands: Array[BuildingSnap.Band] = ctx["bands"]
+static func _fill_inner(ctx: BuildingFillContext, box: Rect2) -> void:
+	var bands: Array[BuildingSnap.Band] = ctx.bands
 	if bands.is_empty():
 		return
-	var rng: RandomNumberGenerator = ctx["rng"]
-	var pool: Array[String] = ctx["normal"]
+	var rng: RandomNumberGenerator = ctx.rng
+	var pool: Array[String] = ctx.normal
 	var last := ""
 	var z := box.position.y
 	while z < box.end.y:
@@ -249,7 +248,7 @@ static func _fill_inner(ctx: Dictionary, box: Rect2) -> void:
 		while x < box.end.x:
 			var p := Vector2(x, z) + Vector2(rng.randf(), rng.randf()) * INNER_STEP * 0.5
 			x += INNER_STEP
-			if rng.randf() < INNER_SKIP or not Geometry2D.is_point_in_polygon(p, ctx["area"]):
+			if rng.randf() < INNER_SKIP or not Geometry2D.is_point_in_polygon(p, ctx.area):
 				continue
 			var n := BuildingSnap.nearest(p, bands)
 			if float(n["dist"]) - bands[int(n["index"])].half < INNER_MARGIN:

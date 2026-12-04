@@ -46,7 +46,7 @@ static func outside_rect(surf: StreetMesher.Surface, rect: Rect2) -> StreetMeshe
 			out.add_tri(a, b, c)
 		elif not rect.encloses(box):
 			var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
-			StreetClip._emit(out, Geometry2D.clip_polygons(tri, poly), a, b, c)
+			StreetClip.emit_parts(out, Geometry2D.clip_polygons(tri, poly), a, b, c)
 	return out
 
 
@@ -68,7 +68,7 @@ static func minus_polygons(
 			for part: PackedVector2Array in parts:
 				next.append_array(Geometry2D.clip_polygons(part, poly))
 			parts = next
-		StreetClip._emit(out, parts, a, b, c)
+		StreetClip.emit_parts(out, parts, a, b, c)
 	return out
 
 
@@ -120,7 +120,7 @@ static func _add_clipped(
 		out.add_tri(a, b, c)
 		return
 	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
-	StreetClip._emit(out, Geometry2D.intersect_polygons(tri, poly), a, b, c)
+	StreetClip.emit_parts(out, Geometry2D.intersect_polygons(tri, poly), a, b, c)
 
 
 static func _box(a: Vector3, b: Vector3, c: Vector3) -> Rect2:
