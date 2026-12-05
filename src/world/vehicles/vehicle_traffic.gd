@@ -33,6 +33,9 @@ var _activity_wait: float = 0.0
 ## Zeit dazwischen geht gesammelt in den nächsten Schritt.
 var headless_step_every: float = 0.0
 var _step_time: float = 0.0
+## true: Autos ohne Körper (Server ohne Bild); jede Lageänderung liefe sonst durch alle
+## Kinder bis in den Render-Server.
+var bodiless := false
 ## Die nächste Fahrzeug-Kennnummer.
 var _next_id: int = 0
 ## Rust-Verkehr ([code]TrafficSimNative[/code], [method LaneSim.create_traffic]); null =
@@ -86,7 +89,7 @@ func add_driver(driver: VehicleDriver, color: Color) -> Vehicle:
 	var vehicle := Vehicle.new()
 	vehicle.name = "Vehicle%d" % _next_id
 	add_child(vehicle)
-	vehicle.setup(driver, color, road)
+	vehicle.setup(driver, color, road, not bodiless)
 	vehicles.append(vehicle)
 	_next_id += 1
 	return vehicle
@@ -179,6 +182,12 @@ func _mark_watched(cam: Camera3D) -> void:
 func _process(delta: float) -> void:
 	if mirrored:
 		return
+	ServerProfil.begin("autos")
+	_process_cars(delta)
+	ServerProfil.end("autos")
+
+
+func _process_cars(delta: float) -> void:
 	var cam: Camera3D = _camera()
 	if cam != null:
 		_apply_activity(cam.global_position)

@@ -63,20 +63,26 @@ func setup(
 ## Wie [method setup], aber das Gehirn rechnet in Rust ([NativeCrowd]): hier nur Körper,
 ## Hund und ein Gehirn als Datenträger (Lage, Blick, Bewegung).
 func setup_native(
-	p_profile: CitizenProfile, graph: SidewalkGraph, id: int, start_node: int
+	p_profile: CitizenProfile,
+	graph: SidewalkGraph,
+	id: int,
+	start_node: int,
+	with_body: bool = true
 ) -> void:
 	profile = p_profile
 	sidewalk_y = graph.sidewalk_y
 	set_process(false)
-	body = CitizenBody.new()
-	add_child(body)
-	body.setup(profile)
 	brain = CitizenBrain.new()
 	brain.walker_id = id
 	brain.speed = profile.walk_speed
 	brain.position = graph.nodes[start_node]
 	_ground_y = sidewalk_y
 	_apply_position()
+	if not with_body:
+		return
+	body = CitizenBody.new()
+	add_child(body)
+	body.setup(profile)
 	if profile.has_dog:
 		dog = Dog.new()
 		add_child(dog)
@@ -93,7 +99,7 @@ func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -
 	_ground_y = st[k + 2]
 	position = Vector3(st[k], _ground_y, st[k + 1])
 	rotation.y = st[k + 3]
-	if not animate:
+	if not animate or body == null:
 		return
 	body.animate(delta, st[k + 8], brain.moving)
 	if dog != null:

@@ -190,6 +190,7 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 	lanes = LaneNet.build(graph, plan, traffic_layout, walks.crossings)
 	router = LaneRouter.create(lanes, rng)
 	vehicles = VehicleTraffic.new()
+	vehicles.bodiless = server
 	vehicles.name = "Vehicles"
 	vehicles.road = road
 	add_child(vehicles)
@@ -229,6 +230,7 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 ## Bürger:innen auf dem Gehweg-Graphen (S3.5); Zahl nach Bevölkerungsdichte.
 func _build_citizens(rng: RandomNumberGenerator) -> void:
 	citizens = CitizenSpawner.new()
+	citizens.bodiless = server
 	citizens.name = "Citizens"
 	add_child(citizens)
 	var count := CitizenSpawner.target_count(

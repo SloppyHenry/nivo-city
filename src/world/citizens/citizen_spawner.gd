@@ -28,6 +28,9 @@ var headless: bool = false
 ## langsam gegenüber den Stufengrenzen; der Server spart so die meiste Arbeit.
 var headless_activity_every: float = 0.0
 var _activity_wait: float = 0.0
+## true: Personen ohne Körper und Hund (Server ohne Bild), siehe [member
+## VehicleTraffic.bodiless]. Nur mit den Gehirnen in Rust.
+var bodiless := false
 ## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
 var crowd: RefCounted = null
 ## Ampeln für die Gehirne in Rust (Zykluszeiten).
@@ -149,6 +152,12 @@ func _apply_activity(origin: Vector3) -> void:
 ## Nach der Aktivitätsstufe: volle Bürger:innen laufen in ihrer eigenen Framezeit,
 ## grobe nur jeder 4. Frame mit der vierfachen Zeit, schlafende gar nicht.
 func _process(delta: float) -> void:
+	ServerProfil.begin("leute")
+	_process_people(delta)
+	ServerProfil.end("leute")
+
+
+func _process_people(delta: float) -> void:
 	if not _pending.is_empty():
 		_pending_step(SPREAD_PER_FRAME)
 	if mirrored:

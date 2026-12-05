@@ -51,7 +51,7 @@ static func spawn_one(
 	var citizen := Citizen.new()
 	citizen.name = "Citizen%d" % i
 	s.add_child(citizen)
-	citizen.setup_native(profile, graph, i, start_node)
+	citizen.setup_native(profile, graph, i, start_node, not s.bodiless)
 	citizen.native_spawner = s
 	s.crowd.call(&"add", i, profile.walk_speed, start_node)
 	return citizen
