@@ -113,6 +113,31 @@ func _present(delta: float, before: Vector2) -> void:
 		dog.advance(delta, brain.position, brain.heading, speed, _ground_y, hand_world())
 
 
+## Flags für [TrafficCodec]: geht, quert die Straße (Begleitungen wie ihre Anführer:in).
+func mirror_flags() -> int:
+	var lead := self if leader == null else leader
+	var flags := TrafficCodec.MOVING if lead.brain.moving else 0
+	if lead.brain.machine.current_name == STATE_CROSS:
+		flags |= TrafficCodec.CROSSING
+	return flags
+
+
+## Gast im Mehrspieler: zeigt die Person an [param pos] mit Blick [param yaw]; Animation,
+## Bordstein und Hund laufen hier, die Lage kommt vom Server.
+func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
+	var moving := flags & TrafficCodec.MOVING != 0
+	var moved := Vector2(position.x, position.z).distance_to(pos)
+	var ziel := 0.0 if flags & TrafficCodec.CROSSING != 0 else sidewalk_y
+	_ground_y = move_toward(_ground_y, ziel, LIFT_SPEED * delta)
+	position = Vector3(pos.x, _ground_y, pos.y)
+	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, TURN_SPEED * delta))
+	body.animate(delta, moved, moving)
+	if dog != null:
+		var heading := Vector2(sin(yaw), cos(yaw))
+		var speed: float = profile.walk_speed if moving else 0.0
+		dog.advance(delta, pos, heading, speed, _ground_y, hand_world())
+
+
 ## Weltposition der Hand, von der die Leine startet.
 func hand_world() -> Vector3:
 	var local: Vector3 = Vector3(CitizenParts.ARM_OFFSET_X, HAND_HEIGHT, 0.0)

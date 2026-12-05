@@ -22,6 +22,8 @@ const AVATAR_AENDERN := "avatar_aendern"
 const PROFIL := "profil"
 const KARTE_HOLEN := "karte_holen"
 const KARTE_STUECK := "karte_stueck"
+## Autos und Leute vom Server (TrafficCodec in `daten`).
+const VERKEHR := "verkehr"
 ## Spieler-ID im Einzelspieler.
 const LOCAL_PLAYER := "lokal"
 
@@ -64,6 +66,7 @@ const FIELDS: Dictionary = {
 	PING: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	PONG: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT},
 	MITSPIELER: {"spieler_id": Kind.TEXT, "liste": Kind.LIST},
+	VERKEHR: {"spieler_id": Kind.TEXT, "daten": Kind.TEXT},
 	AVATAR_AENDERN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "avatar": Kind.MAP},
 	PROFIL: {"spieler_id": Kind.TEXT, "id": Kind.TEXT, "name": Kind.TEXT, "avatar": Kind.MAP},
 	KARTE_HOLEN: {"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "ab": Kind.WHOLE},
@@ -154,6 +157,11 @@ static func pong(request: Dictionary) -> Dictionary:
 ## Lage der anderen: Einträge {id, name, x, z, yaw, modus}.
 static func players(player_id: String, list: Array) -> Dictionary:
 	return {"typ": MITSPIELER, "spieler_id": player_id, "liste": list}
+
+
+## Verkehrsstand [param data] (Base64, [TrafficCodec]) an [param player_id].
+static func traffic(player_id: String, data: String) -> Dictionary:
+	return {"typ": VERKEHR, "spieler_id": player_id, "daten": data}
 
 
 static func welcome(request_id: int, player_id: String, state: Dictionary) -> Dictionary:

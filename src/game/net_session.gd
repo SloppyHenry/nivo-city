@@ -66,11 +66,13 @@ func _start() -> void:
 
 
 func _open() -> void:
-	var err := host.listen(GameContext.net_port)
+	var err := host.listen(GameContext.net_port, false, GameContext.net_max)
 	if err != OK:
 		fail("Port %d lässt sich nicht öffnen (%s)" % [GameContext.net_port, error_string(err)])
 		return
 	session.show_notice("Runde offen auf Port %d" % host.port())
+	_open_fern()
+	host.share_traffic(session.life)
 	host.player_joined.connect(_announce.bind("ist da"))
 	host.player_left.connect(
 		func(id: String, _reason: String) -> void: _announce(id, "ist gegangen")
@@ -78,12 +80,28 @@ func _open() -> void:
 	_place(client.state)
 
 
+## Zugang über Server-Code (ohne Portfreigabe); scheitert er, bleibt Adresse und Port.
+func _open_fern() -> void:
+	var problem := host.open_fern(
+		GameContext.net_password, GameContext.net_no_password, GameContext.net_public
+	)
+	if not problem.is_empty():
+		push_warning("Server-Code nicht verfügbar: %s" % problem)
+		return
+	add_child(FernBar.new(host.fern))
+
+
 func _connect() -> void:
 	var to := ServerAddress.parse(GameContext.net_address, GameContext.net_port)
-	var link := NetLink.dial(GameContext.net_address, GameContext.net_port)
+	var link := NetDial.dial(GameContext.net_address, GameContext.net_port)
 	if to == null or link == null:
-		fail("Die Adresse „%s“ ist unbrauchbar" % GameContext.net_address)
+		fail(NetDial.problem(GameContext.net_address))
 		return
+	if link is IrohGameLink:
+		client.welcomed.connect(
+			func(_s: ClientState) -> void:
+				session.show_notice("Verbunden (%s)" % (link as IrohGameLink).describe())
+		)
 	var account := GameContext.net_account
 	if account.is_empty():
 		fail("Bitte zuerst anmelden")
@@ -95,6 +113,11 @@ func _connect() -> void:
 		MapSource.active_dir if not MapSource.active_dir.is_empty() else MapSource.NEONTAL_DIR
 	)
 	client.welcomed.connect(_place)
+	var mirror := TrafficMirror.new()
+	mirror.name = "TrafficMirror"
+	mirror.setup(session.life)
+	add_child(mirror)
+	client.traffic_received.connect(mirror.receive)
 	session.show_notice("Verbinde …")
 	client.join()
 

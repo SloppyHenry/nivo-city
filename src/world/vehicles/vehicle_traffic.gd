@@ -17,6 +17,14 @@ var vehicles: Array[Vehicle] = []
 var obstacle: Node3D = null
 ## Gezeichnete Fahrbahn für die Autos (siehe [Vehicle]).
 var road: RoadHeight = null
+## Weitere Zentren voller Aktivität (Gäste im Mehrspieler, [TrafficFeed]).
+var extra_origins: Array[Vector3] = []
+## Weitere Hindernisse in xz (Autos der Gäste).
+var extra_obstacles: Array[Vector2] = []
+## true: der Server rechnet, [TrafficMirror] stellt die Autos ([method step] ruht).
+var mirrored: bool = false
+## true: ohne Kamera (Server); nur [member extra_origins] halten Figuren wach.
+var headless: bool = false
 ## Die nächste Fahrzeug-Kennnummer.
 var _next_id: int = 0
 
@@ -110,9 +118,9 @@ func _gap_with(index: int, pos: Array[Vector2], head: Array[Vector2]) -> float:
 			best = gap
 	if obstacle != null:
 		var o: Vector2 = Vector2(obstacle.position.x, obstacle.position.z)
-		var obstacle_gap: float = VehicleDriver.gap_to(pos[index], head[index], o)
-		if obstacle_gap < best:
-			best = obstacle_gap
+		best = minf(best, VehicleDriver.gap_to(pos[index], head[index], o))
+	for o: Vector2 in extra_obstacles:
+		best = minf(best, VehicleDriver.gap_to(pos[index], head[index], o))
 	return best
 
 
@@ -127,7 +135,7 @@ func _camera() -> Camera3D:
 func _apply_activity(origin: Vector3) -> void:
 	_levels.resize(vehicles.size())
 	for i: int in vehicles.size():
-		var dist := origin.distance_to(vehicles[i].global_position)
+		var dist := ActivityLevel.nearest(vehicles[i].global_position, origin, extra_origins)
 		_levels[i] = mini(ActivityLevel.level(dist), ActivityLevel.COARSE)
 		vehicles[i].visible = true
 
@@ -142,10 +150,14 @@ func _mark_watched(cam: Camera3D) -> void:
 
 ## Steuert alle Autos nach ihrer Aktivitätsstufe.
 func _process(delta: float) -> void:
+	if mirrored:
+		return
 	var cam: Camera3D = _camera()
 	if cam != null:
 		_apply_activity(cam.global_position)
 		_mark_watched(cam)
+	elif headless:
+		_apply_activity(Vector3.INF)
 	step(delta)
 
 
@@ -158,12 +170,24 @@ func step(delta: float) -> void:
 	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
 	if _frame % LaneShift.EVERY == 0:
 		LaneShift.run(_lane_drivers())
+	var gaps := _native_gaps(pos, head)
 	for i: int in vehicles.size():
 		var lvl: int = _levels[i]
 		if lvl == ActivityLevel.SLEEP or (lvl == ActivityLevel.COARSE and not tick):
 			continue
-		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), _gap_with(i, pos, head))
+		var gap := gaps[i] if not gaps.is_empty() else _gap_with(i, pos, head)
+		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), gap)
 	_frame += 1
+
+
+## Alle Lücken auf einmal in Rust ([CarGaps]); leer, wenn Rust fehlt.
+func _native_gaps(pos: Array[Vector2], head: Array[Vector2]) -> PackedFloat32Array:
+	if not CarGaps.active():
+		return PackedFloat32Array()
+	var extra := PackedVector2Array(extra_obstacles)
+	if obstacle != null:
+		extra.append(Vector2(obstacle.position.x, obstacle.position.z))
+	return CarGaps.all(PackedVector2Array(pos), PackedVector2Array(head), extra)
 
 
 func _lane_drivers() -> Array[LaneDriver]:

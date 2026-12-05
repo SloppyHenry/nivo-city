@@ -10,6 +10,7 @@ signal failed(text: String)
 signal progressed(ratio: float)
 
 const TIMEOUT := 10.0
+const FERN_TIMEOUT := 25.0
 ## Abstand zwischen zwei Stücken in s; bleibt unter der Rate des Servers.
 const REQUEST_PAUSE := 0.05
 
@@ -46,7 +47,7 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	_age += minf(delta, 1.0)
-	if _age > TIMEOUT:
+	if _age > (FERN_TIMEOUT if _link is IrohGameLink else TIMEOUT):
 		_fail(NetLink.NO_ANSWER)
 		return
 	if _due >= 0.0:

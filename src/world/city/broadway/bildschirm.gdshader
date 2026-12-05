@@ -1,4 +1,4 @@
-// Neon Pixel City – screen panels of the Broadway islands (material prefix "bildschirm").
+// Nivo City – screen panels of the Broadway islands (material prefix "bildschirm").
 // UV  = 0..1 per panel (u right as seen from outside; in Godot v = 0 is the top edge).
 // UV2 = (panel number, phase 0..1; glTF stores it as 1 - phase, which does not matter) – every panel gets its own offset in the animation.
 // frames: sprite sheet with columns × rows frames of 32×18 px (row by row, top left first).

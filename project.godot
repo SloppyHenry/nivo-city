@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Neon Pixel City"
-config/description="3D-Neon-Pixel-Art-Stadt bei Nacht, später befahrbar."
+config/name="Nivo City"
+config/description="Nivo City – Neon-Pixel-Art-Stadt bei Nacht."
 config/version="0.1.1"
 run/main_scene="res://src/ui/loading_screen/loading_screen.tscn"
 run/main_scene.dedicated_server="res://src/game/server/dedicated_server.tscn"

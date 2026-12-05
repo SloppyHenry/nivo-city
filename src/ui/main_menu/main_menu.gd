@@ -43,22 +43,10 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit_pressed)
 	_start.grab_focus()
 	_show_notice()
-	if not LocalAccounts.resume():
-		_open_login()
-
-
-## Anmeldemaske des Einzelspielers; erst danach ist das Menü frei.
-func _open_login() -> void:
-	var login := LoginScreen.local()
-	login.signed_in.connect(
-		func(result: Dictionary) -> void:
-			LocalAccounts.sign_in(result)
-			login.queue_free()
-			_set_buttons_disabled(false)
-			_start.grab_focus()
-	)
-	add_child(login)
-	_set_buttons_disabled(true)
+	# Einzelspieler braucht kein Konto: eine gemerkte lokale Anmeldung wird still
+	# übernommen (Stände des Kontos), sonst gilt die Ablage ohne Konto.
+	# Anmelden muss man sich nur im Mehrspieler ([MultiplayerScreen]).
+	LocalAccounts.resume()
 
 
 ## Hinweis aus der letzten Runde (Verbindungsabbruch) einmal zeigen.
@@ -179,7 +167,7 @@ func _on_multiplayer_pressed() -> void:
 func _on_host_chosen(below: MultiplayerScreen) -> void:
 	var picker := MapPicker.new()
 	picker.allow_new = false
-	picker.map_chosen.connect(func(dir: String) -> void: _start_net(dir, GameContext.Net.HOST))
+	picker.map_chosen.connect(func(dir: String) -> void: _ask_host(picker, dir))
 	picker.closed.connect(
 		func() -> void:
 			picker.queue_free()
@@ -188,6 +176,14 @@ func _on_host_chosen(below: MultiplayerScreen) -> void:
 	)
 	below.visible = false
 	add_child(picker)
+
+
+## Hosten-Dialog (Passwort, öffentlich, Höchstzahl) über der Kartenwahl.
+func _ask_host(picker: MapPicker, dir: String) -> void:
+	var dialog := HostDialog.new()
+	dialog.confirmed.connect(func() -> void: _start_net(dir, GameContext.Net.HOST))
+	dialog.closed.connect(dialog.queue_free)
+	picker.add_child(dialog)
 
 
 func _on_join_ready(dir: String) -> void:
@@ -199,6 +195,8 @@ func _start_net(dir: String, mode: GameContext.Net) -> void:
 		return
 	EventBus.game_started.emit()
 	MultiplayerScreen.apply_to_context(mode)
+	if mode == GameContext.Net.HOST:
+		HostDialog.apply()
 	SaveLauncher.begin(dir)
 
 

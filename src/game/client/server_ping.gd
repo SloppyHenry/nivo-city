@@ -9,6 +9,8 @@ signal answered(msg: Dictionary)
 signal failed
 
 const TIMEOUT := 5.0
+## Server-Codes: Auflösen, Hole Punching oder Relay brauchen länger.
+const FERN_TIMEOUT := 20.0
 
 var _link: GameLink
 var _start: int = 0
@@ -22,7 +24,7 @@ func ping(address: String) -> void:
 
 ## Wie [method ping], mit Standard-Port [param port] für Adressen ohne Port.
 func ping_port(address: String, port: int) -> void:
-	_link = NetLink.dial(address, port)
+	_link = NetDial.dial(address, port)
 	if _link == null:
 		_finish(-1)
 		return
@@ -37,7 +39,7 @@ func _process(delta: float) -> void:
 		return
 	_link.poll()
 	_age += minf(delta, 1.0)
-	if _age > TIMEOUT:
+	if _age > (FERN_TIMEOUT if _link is IrohGameLink else TIMEOUT):
 		_finish(-1)
 
 

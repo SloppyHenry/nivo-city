@@ -1,6 +1,7 @@
 class_name NewGameFlow
 extends Control
-## „Neues Spiel“: Charakter-Editor (Figur und Name), danach die Kartenwahl. „Zurück“ führt
+## „Neues Spiel“: Charakter-Editor (nur die Figur; den Namen fragt erst der Mehrspieler),
+## danach die Kartenwahl. „Zurück“ führt
 ## von der Karte in den Editor und vom Editor ins Hauptmenü ([signal closed]).
 
 signal closed
@@ -17,7 +18,7 @@ var _profile: Dictionary = {}
 func _ready() -> void:
 	name = "NewGameFlow"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	editor = AvatarEditor.new(suggestion(), suggested_name(), false)
+	editor = AvatarEditor.new(suggestion(), "", true)
 	editor.confirmed.connect(_on_confirmed)
 	editor.cancelled.connect(closed.emit)
 	add_child(editor)
@@ -35,7 +36,8 @@ static func suggested_name() -> String:
 	return stored if not stored.is_empty() else Settings.data.network.player_name
 
 
-func _on_confirmed(player_name: String, avatar: Dictionary) -> void:
+func _on_confirmed(_unused: String, avatar: Dictionary) -> void:
+	var player_name := suggested_name()
 	AvatarStore.save(player_name, avatar)
 	_profile = {"name": player_name, "avatar": avatar}
 	picker = MapPicker.new()

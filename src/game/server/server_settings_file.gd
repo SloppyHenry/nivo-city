@@ -38,6 +38,8 @@ static func apply_live(values: Dictionary, host: GameHost) -> void:
 	hub.info_extra = {
 		"server_name": str(values.get("name", "")).left(40),
 		"konten_url": str(values.get("konten_url", "")).left(200),
+		"koordinator": str(values.get("koordinator", "")).left(200),
+		"konten_ziel": str(values.get("konten_ziel", "")).left(200),
 		"passwort": int(not hub.join_password.is_empty()),
 		"max": host.server_core().max_guests,
 	}

@@ -21,6 +21,11 @@ var switch_button: Button
 var forgot_button: Button
 ## Spiel-API des Verwaltungsdiensts; "" = Konten am Spielserver bzw. eingebaut.
 var konten_url: String = ""
+## Zentrale Konten: [member konten_url] ist der Koordinator, das Token gilt für [member target].
+var coordinator: bool = false
+var target: String = ""
+## Registrieren beim Koordinator verlangt die Zustimmung zum Datenschutzhinweis.
+var privacy := CheckBox.new()
 var status := Label.new()
 ## Feld → LineEdit bzw. Fehler-Label.
 var edits: Dictionary = {}
@@ -48,6 +53,14 @@ static func remote(address: String, port: int) -> LoginScreen:
 	var to := ServerAddress.parse(address, port)
 	screen._server = to.key() if to != null else address
 	screen.cancellable = true
+	return screen
+
+
+## Zentrale Konten beim Koordinator [param url]; das Token gilt für [param server].
+static func central(url: String, server: String, address: String, port: int) -> LoginScreen:
+	var screen := service(url, address, port)
+	screen.coordinator = true
+	screen.target = server
 	return screen
 
 
@@ -84,6 +97,9 @@ func _build() -> void:
 	stay.text = "Angemeldet bleiben"
 	stay.button_pressed = true
 	list.add_child(stay)
+	privacy.text = "Datenschutzhinweis gelesen (Nivo-Konto)"
+	privacy.tooltip_text = "Steht unter <Koordinator>/datenschutz"
+	list.add_child(privacy)
 	submit = add_button("Anmelden", _on_submit)
 	switch_button = add_button(
 		"Neues Konto anlegen …", func() -> void: show_mode(not register_mode)
@@ -102,8 +118,10 @@ func show_mode(registering: bool) -> void:
 	set_title("REGISTRIEREN" if registering else "ANMELDEN")
 	for key: String in KEYS:
 		var shown := key != "kennung" if registering else key in ["kennung", "passwort"]
-		shown = shown and (key != "einladung" or not konten_url.is_empty())
+		shown = shown and (key != "einladung" or (not konten_url.is_empty() and not coordinator))
 		(edits[key] as LineEdit).get_parent().visible = shown
+	privacy.visible = registering and coordinator
+	privacy.tooltip_text = "%s/datenschutz" % konten_url.trim_suffix("/")
 	submit.text = "Konto anlegen" if registering else "Anmelden"
 	forgot_button.visible = not registering and not konten_url.is_empty()
 	switch_button.text = "Ich habe schon ein Konto" if registering else "Neues Konto anlegen …"
@@ -144,6 +162,8 @@ func _on_submit() -> void:
 func _open_client() -> String:
 	if not konten_url.is_empty():
 		var web := ServiceAccountClient.new()
+		web.coordinator = coordinator
+		web.target = target
 		_client = web
 		add_child(web)
 		web.finished.connect(_on_finished)
@@ -159,7 +179,9 @@ func _open_client() -> String:
 
 
 func _on_forgot() -> void:
-	var screen := AccountCodeScreen.reset(konten_url, (edits["kennung"] as LineEdit).text)
+	var screen := AccountCodeScreen.reset(
+		konten_url, (edits["kennung"] as LineEdit).text, coordinator
+	)
 	screen.closed.connect(screen.queue_free)
 	screen.done.connect(
 		func(_r: Dictionary) -> void:
@@ -173,9 +195,12 @@ func _on_forgot() -> void:
 func _local_problem() -> Dictionary:
 	var text := func(key: String) -> String: return (edits[key] as LineEdit).text
 	if register_mode:
-		return AccountRules.registration_problem(
+		var problem := AccountRules.registration_problem(
 			text.call("nick"), text.call("email"), text.call("passwort"), text.call("bestaetigung")
 		)
+		if problem.is_empty() and coordinator and not privacy.button_pressed:
+			return {"feld": "", "text": "Bitte den Datenschutzhinweis bestätigen."}
+		return problem
 	if str(text.call("kennung")).strip_edges().is_empty():
 		return {"feld": "kennung", "text": "Bitte Nickname oder E-Mail angeben."}
 	if str(text.call("passwort")).is_empty():
@@ -191,7 +216,9 @@ func _request() -> Dictionary:
 	var old_key := TokenStore.read(_server, PlayerName.id_of(nick))
 	var email := (edits["email"] as LineEdit).text
 	var msg := AccountMessage.register(1, nick, email, pw, stay.button_pressed, old_key)
-	if not konten_url.is_empty():
+	if coordinator:
+		msg["datenschutz"] = privacy.button_pressed
+	elif not konten_url.is_empty():
 		msg["einladung"] = (edits["einladung"] as LineEdit).text.strip_edges()
 	return msg
 

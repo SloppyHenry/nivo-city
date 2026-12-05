@@ -31,9 +31,9 @@ func open_remote(address: String, port: int, with_password: bool = true) -> Stri
 		return "Die Adresse „%s“ ist unbrauchbar" % address
 	if with_password and not insecure(to).is_empty():
 		return INSECURE_TEXT
-	var link := NetLink.dial(address, port)
+	var link := NetDial.dial(address, port)
 	if link == null:
-		return "Die Adresse „%s“ ist unbrauchbar" % address
+		return NetDial.problem(address)
 	_use(link)
 	return ""
 
@@ -94,6 +94,6 @@ func _finish(result: Dictionary) -> void:
 	if _done:
 		return
 	_done = true
-	if _link is NetLink:
+	if _link is NetLink or _link is IrohGameLink:
 		_link.close()
 	finished.emit(result)

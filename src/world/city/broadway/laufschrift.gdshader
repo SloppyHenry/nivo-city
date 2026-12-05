@@ -1,4 +1,4 @@
-// Neon Pixel City – ticker bands of the Broadway islands (material prefix "laufschrift").
+// Nivo City – ticker bands of the Broadway islands (material prefix "laufschrift").
 // UV.x = 0..1 once around the building (reads correctly from outside), UV.y = 0..1 over the 1.5 m band.
 shader_type spatial;
 render_mode unshaded, cull_back;

@@ -1,8 +1,9 @@
 class_name ServerAddress
 extends RefCounted
-## Adresse eines Servers, wie man sie eintippt: `rechner`, `rechner:port`, `ws://…` oder
-## `wss://rechner[:port][/pfad]`. Im Heimnetz ohne TLS mit dem eingestellten Port; `wss://`
-## führt über einen Reverse-Proxy (Port 443).
+## Adresse eines Servers, wie man sie eintippt: `rechner`, `rechner:port`, `ws://…`,
+## `wss://rechner[:port][/pfad]` oder ein Server-Code, Link bzw. eine Server-ID
+## ([FernAddress]). Im Heimnetz ohne TLS mit dem eingestellten Port; `wss://` führt über
+## einen Reverse-Proxy (Port 443). Codes laufen Ende-zu-Ende verschlüsselt (QUIC).
 
 const SECURE_PORT := 443
 const LOOPBACK: Array[String] = ["127.0.0.1", "::1", "localhost"]
@@ -12,12 +13,19 @@ var port: int = 0
 var tls: bool = false
 ## Pfad ab `/`; leer ohne.
 var path: String = ""
+## Code oder Server-ID in Normalform; leer bei Adresse und Port.
+var fern: String = ""
 
 
 ## [param default_port] gilt ohne Angabe, außer bei `wss://`. null bei unbrauchbarem Text.
 static func parse(text: String, default_port: int) -> ServerAddress:
 	var out := ServerAddress.new()
 	var rest := text.strip_edges()
+	if FernAddress.is_fern(rest):
+		out.fern = FernStore.target(rest)
+		out.host = out.fern
+		out.tls = true
+		return out
 	var scheme := rest.get_slice("://", 0).to_lower() if rest.contains("://") else ""
 	if not scheme in ["", "ws", "wss"]:
 		return null
@@ -40,6 +48,8 @@ func url() -> String:
 
 ## Schlüssel für [TokenStore].
 func key() -> String:
+	if not fern.is_empty():
+		return "nivo:" + fern
 	return TokenStore.server_key(host + path, port)
 
 

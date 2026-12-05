@@ -1,12 +1,19 @@
 //! Native Rechenkerne für Nivo City (Godot-GDExtension).
 //!
-//! Hier liegt nur CPU-lastige Geometrie, die in GDScript zu langsam ist.
-//! Jede Klasse hat ein GDScript-Gegenstück mit derselben Schnittstelle; fehlt
-//! die Bibliothek, nutzt das Spiel automatisch die GDScript-Fassung.
+//! Hier liegt CPU-lastige Geometrie, die in GDScript zu langsam ist. Jede dieser Klassen
+//! hat ein GDScript-Gegenstück; fehlt die Bibliothek, nutzt das Spiel die GDScript-Fassung.
+//!
+//! Ausnahme zum ADR (docs/server/RELAY.md §2): die Leitung für Server ohne Portfreigabe
+//! (`IrohLink`, `IrohServer`, iroh/QUIC). Die Protokolllogik bleibt in GDScript; ohne
+//! Bibliothek gibt es nur Adresse und Port.
 
 use godot::prelude::*;
 
+mod car_gaps;
+mod fern;
 mod interior_slice;
+mod iroh_link;
+mod iroh_server;
 mod junction_gate;
 mod street_clip;
 mod street_height;

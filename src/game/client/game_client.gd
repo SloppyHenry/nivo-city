@@ -24,6 +24,8 @@ signal chat_received(id: int, from_name: String, text: String)
 signal chat_removed(id: int)
 ## Die Netzverbindung ist zu Ende; einmalig.
 signal disconnected(reason: String)
+## Verkehrsstand vom Server ([TrafficCodec], Base64).
+signal traffic_received(data: String)
 
 ## Entwickler-Taste (nur in Debug-Builds): Testbuchung über +10 CR.
 const TEST_BOOKING_KEY := KEY_F7
@@ -197,6 +199,9 @@ func _on_message(msg: Dictionary) -> void:
 		GameMessage.MITSPIELER:
 			if str(msg["spieler_id"]) == state.player_id:
 				players_changed.emit(msg["liste"])
+		GameMessage.VERKEHR:
+			if str(msg["spieler_id"]) == state.player_id:
+				traffic_received.emit(str(msg["daten"]))
 		ChatMessage.CHAT:
 			chat_received.emit(int(msg["id"]), str(msg["name"]), str(msg["text"]))
 		ChatMessage.CHAT_WEG:

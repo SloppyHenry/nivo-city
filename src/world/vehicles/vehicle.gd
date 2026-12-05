@@ -49,21 +49,24 @@ func advance(delta: float, lead_gap: float) -> void:
 
 ## Überträgt Fahrerposition und Blick auf die Node und stellt das Auto auf die Fahrbahn.
 func apply_pose() -> void:
-	var p: Vector2 = driver.position()
 	var h: Vector2 = driver.heading()
-	var yaw := atan2(h.x, h.y)
+	place(driver.position(), atan2(h.x, h.y), driver.height())
+
+
+## Stellt das Auto an [param p] (xz) mit Blick [param yaw] auf die Fahrbahn; [param lane]
+## ist die Spurhöhe (auch für Gäste, die den Stand vom Server bekommen).
+func place(p: Vector2, yaw: float, lane: float) -> void:
 	position.x = p.x
 	position.z = p.y
 	rotation.y = yaw
 	if road == null:
-		position.y = driver.height()
+		position.y = lane
 		return
 	var now := Vector3(p.x, p.y, yaw)
 	if _posed.distance_to(now) < REPOSE and road.stamp() == _road_stamp:
 		return
 	_posed = now
 	_road_stamp = road.stamp()
-	var lane := driver.height()
 	var pose := CarPose.solve(road, p, yaw, lane, lane + StreetMesher.Y_OFFSET)
 	position.y = pose.x
 	rotation = Vector3(pose.y, yaw, pose.z)

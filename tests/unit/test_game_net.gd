@@ -33,6 +33,7 @@ func _all_types() -> Array[Dictionary]:
 		GameMessage.ping(6, "anna"),
 		GameMessage.pong(GameMessage.ping(6, "anna")),
 		GameMessage.players("anna", [{"id": "ben", "x": 1.5}]),
+		GameMessage.traffic("anna", "AQAAAAA="),
 		GameMessage.avatar_change(7, "anna", AvatarProfile.generate(3).to_dict()),
 		GameMessage.profile("anna", "ben", "Ben", {"seed": 5}),
 		MapMessage.request(7, "anna", 0),

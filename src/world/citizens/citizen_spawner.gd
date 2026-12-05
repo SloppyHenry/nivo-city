@@ -18,6 +18,12 @@ const SPREAD_PER_FRAME := 12
 var citizens: Array[Citizen] = []
 ## Offenes verteiltes Erzeugen (count, graph, traffic, rng); leer = fertig.
 var _pending: Dictionary = {}
+## Weitere Zentren voller Aktivität (Gäste im Mehrspieler, [TrafficFeed]).
+var extra_origins: Array[Vector3] = []
+## true: der Server rechnet, [TrafficMirror] stellt die Leute.
+var mirrored: bool = false
+## true: ohne Kamera (Server); nur [member extra_origins] halten Figuren wach.
+var headless: bool = false
 
 
 ## Erzeugt [count] Bürger:innen auf zufälligen Startknoten des Graphen.
@@ -113,7 +119,8 @@ func _camera() -> Camera3D:
 func _apply_activity(origin: Vector3) -> void:
 	_levels.resize(citizens.size())
 	for i: int in citizens.size():
-		var lvl: int = ActivityLevel.level(origin.distance_to(citizens[i].global_position))
+		var at := citizens[i].global_position
+		var lvl: int = ActivityLevel.level(ActivityLevel.nearest(at, origin, extra_origins))
 		_levels[i] = lvl
 		if lvl == ActivityLevel.FULL:
 			citizens[i].process_mode = PROCESS_MODE_INHERIT
@@ -127,10 +134,14 @@ func _apply_activity(origin: Vector3) -> void:
 func _process(delta: float) -> void:
 	if not _pending.is_empty():
 		_pending_step(SPREAD_PER_FRAME)
+	if mirrored:
+		return
 	_levels.resize(citizens.size())
 	var cam: Camera3D = _camera()
 	if cam != null:
 		_apply_activity(cam.global_position)
+	elif headless:
+		_apply_activity(Vector3.INF)
 	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
 	for i: int in citizens.size():
 		if _levels[i] == ActivityLevel.FULL or not tick:
