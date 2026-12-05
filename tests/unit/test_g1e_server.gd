@@ -180,3 +180,10 @@ func test_uuid_counts_as_account_id() -> void:
 
 func test_uuid_fits_player_id() -> void:
 	assert_true(ServerCore.MAX_ID_LENGTH >= "0f8e2c1a-1b2c-4d3e-8f90-0123456789ab".length())
+
+
+func test_server_args_fps() -> void:
+	assert_eq(ServerArgs.parse(PackedStringArray(["--server"])).fps, ServerArgs.DEFAULT_FPS)
+	assert_eq(ServerArgs.parse(PackedStringArray(["--server", "--fps", "30"])).fps, 30)
+	assert_false(ServerArgs.parse(PackedStringArray(["--server", "--fps", "5"])).error.is_empty())
+	assert_false(ServerArgs.parse(PackedStringArray(["--server", "--fps", "x"])).error.is_empty())

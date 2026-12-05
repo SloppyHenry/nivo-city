@@ -13,7 +13,7 @@ COPY --chmod=0755 deploy/entrypoint.sh deploy/healthcheck.sh /opt/nivo-city/
 
 # user:// liegt damit im Volume.
 ENV XDG_DATA_HOME=/data \
-    NPC_PORT=24560 NPC_MAP=neontal NPC_WORLD= NPC_MAX=16
+    NPC_PORT=24560 NPC_MAP=neontal NPC_WORLD= NPC_MAX=16 NPC_FPS=
 VOLUME /data
 USER neon
 WORKDIR /opt/nivo-city
