@@ -6,7 +6,7 @@ extends RefCounted
 
 const FLAG := "--server"
 const NEONTAL := "neontal"
-const DEFAULT_FPS := 60
+const DEFAULT_FPS := 30
 
 var port: int = NetworkSettings.DEFAULT_PORT
 var map_id: String = NEONTAL

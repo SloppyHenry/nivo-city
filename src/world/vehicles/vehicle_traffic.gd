@@ -25,6 +25,14 @@ var extra_obstacles: Array[Vector2] = []
 var mirrored: bool = false
 ## true: ohne Kamera (Server); nur [member extra_origins] halten Figuren wach.
 var headless: bool = false
+## Ohne Kamera: Stufen nur alle so viele Sekunden neu (0 = jeden Frame). Gäste gehen
+## langsam gegenüber den Stufengrenzen; der Server spart so die meiste Arbeit.
+var headless_activity_every: float = 0.0
+var _activity_wait: float = 0.0
+## Ohne Kamera: höchstens ein Rechenschritt je so viele Sekunden (0 = jeden Frame); die
+## Zeit dazwischen geht gesammelt in den nächsten Schritt.
+var headless_step_every: float = 0.0
+var _step_time: float = 0.0
 ## Die nächste Fahrzeug-Kennnummer.
 var _next_id: int = 0
 
@@ -157,7 +165,15 @@ func _process(delta: float) -> void:
 		_apply_activity(cam.global_position)
 		_mark_watched(cam)
 	elif headless:
-		_apply_activity(Vector3.INF)
+		_activity_wait -= delta
+		if _activity_wait <= 0.0 or _levels.size() != vehicles.size():
+			_activity_wait = headless_activity_every
+			_apply_activity(Vector3.INF)
+		_step_time += delta
+		if _step_time < headless_step_every:
+			return
+		delta = _step_time
+		_step_time = 0.0
 	step(delta)
 
 
