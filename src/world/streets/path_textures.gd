@@ -2,7 +2,7 @@ class_name PathTextures
 extends RefCounted
 ## Pixel-Muster der Wege ohne Autos (E3 S2.6), im Code erzeugt wie
 ## [RoadTextures]: Kies für den Schotterweg, Erde mit Wurzeln und Laub für den
-## Waldweg. Neonpixel-Stil: dunkle Grundfläche, darin einzelne leuchtende
+## Waldweg. Nivo-City-Stil: dunkle Grundfläche, darin einzelne leuchtende
 ## Körnchen (eigene Emissionstextur, sonst schwarz). Filter "nearest",
 ## Welt-Triplanar-UV, nahtlos kachelnd.
 

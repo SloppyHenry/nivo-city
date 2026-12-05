@@ -1,14 +1,13 @@
 # Welteditor neu: Bau-Modus im Spiel
 
-Stand 2026-11-26 (B0–B8 umgesetzt). Anlass (22.11.): Der Browser-Editor (heute `archiv/strassen_editor/`) fühlt sich behäbig, unsauber
+Stand 2026-11-26 (B0–B8 umgesetzt). Anlass (22.11.): Der Browser-Editor (früher `archiv/strassen_editor/`, nur noch in der Git-Historie) fühlt sich behäbig, unsauber
 und unintuitiv an; Gebäude und Assets sieht man nicht so, wie sie im Spiel stehen; das Gelände gefällt nicht.
 
 **Entscheidung Mensch (22.11.):** Der Editor wird ein **Hauptwerkzeug im Spiel**. Spieler:innen erstellen
 dort eigene Karten und bespielen sie danach. Damit ist er kein Entwickler-Werkzeug mehr, sondern ein
 Spielmodus mit denselben Ansprüchen an Bedienung, Tempo und Stabilität wie das Fahren.
 
-Mockup zum Ausprobieren: `mockup/bau_modus.html` (Server `mockup` aus `.claude/launch.json`,
-dann `http://127.0.0.1:8765/mockup/bau_modus.html`). Es ist eine Browser-Attrappe für die
+Das frühere Mockup `mockup/bau_modus.html` (nur noch in der Git-Historie) war eine Browser-Attrappe für die
 **Bedienung**; Klötze stehen für die echten Modelle.
 
 ## 1. Befund (gemessen am 22.11.)
@@ -159,7 +158,7 @@ Was Neontal heute ist (gemessen am Netz-Export des Browser-Editors, `netz.json`)
   enden am Rand), 12 Gleise, 11 Plätze. Gelände **flach**.
 
 Im Mockup ist Neontal jetzt die Startkarte (3-km-Ausschnitt mit echtem Netz, Gebieten, Gleisen,
-Plätzen und Parkwegen; erzeugt nach `mockup/bau_modus_neontal.js`). Die Häuser wachsen dort als
+Plätzen und Parkwegen; damals erzeugt nach `mockup/bau_modus_neontal.js`). Die Häuser wachsen dort als
 Platzhalter nach Viertel; im Spiel steht die echte Belegung. Die „Spielbereit?“-Prüfung findet
 schon am echten Neontal etwas: ein GRID-Stück bei x −300, z 631 … 720 hängt nicht am Netz, dazu
 32 Sackgassen. Das Leistungsbudget ist an Neontal geeicht (heute ≈ 75 %).
@@ -235,8 +234,7 @@ Tag `stand-vor-stadtfokus-2026-11-17`). Erst messen (Spike B0).
 | B8 Abschied Browser-Editor | Rest übernehmen, `tools/strassen_editor` ins Archiv | nichts geht verloren |
 
 **Stand B8 (26.11.):** erledigt. Übernommen: Wege und Auffahrten zeichnen, Knoten verschieben,
-einzelne Modelle/Möbel/Deko mit Einrasten am Gehweg. Browser-Editor liegt in
-`archiv/strassen_editor/`; Zuordnung aller Funktionen in `docs/B8_INVENTUR.md`. Offen gebliebene
+einzelne Modelle/Möbel/Deko mit Einrasten am Gehweg. Der Browser-Editor ist entfernt (Git-Historie); Zuordnung aller Funktionen in `docs/B8_INVENTUR.md`. Offen gebliebene
 Wünsche stehen in `OFFENE_PUNKTE.md` unter „Bau-Modus: Rest aus dem Browser-Editor“.
 
 ## 11. Offene Entscheidungen (Mensch)

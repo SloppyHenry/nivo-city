@@ -4,7 +4,7 @@ extends RefCounted
 ## JSON `{format, version, name, dateien: {datei: base64}}` mit `karte.json` und den
 ## Bilddateien aus [constant MapData.EXTRA_FILES]. Nur Daten, nie Code.
 
-const FORMAT := "neonpixel-karte"
+const FORMAT := "nivo-city-karte"
 const VERSION := 1
 const EXTENSION := "npkarte"
 const EXPORT_DIR := "user://export"

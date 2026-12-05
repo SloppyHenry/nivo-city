@@ -1,2 +1,0 @@
-three.js r160 (MIT-Lizenz, https://threejs.org), lokal abgelegt, damit der Editor ohne CDN läuft.
-Quelle: three@0.160.0/build/three.min.js

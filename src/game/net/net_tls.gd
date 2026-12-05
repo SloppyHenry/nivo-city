@@ -8,7 +8,7 @@ extends RefCounted
 const CERT := "server.crt"
 const KEY := "server.key"
 ## Name im selbstsignierten Zertifikat; der Gast prüft gegen ihn statt gegen die Adresse.
-const COMMON_NAME := "neonpixel"
+const COMMON_NAME := "nivo-city"
 const KEY_BITS := 2048
 const NOT_BEFORE := "20260101000000"
 const NOT_AFTER := "20461231235959"

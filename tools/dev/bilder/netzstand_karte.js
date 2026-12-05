@@ -1,12 +1,12 @@
-// Übersichtskarte "Netzstand": Weltkarte aus mockup/weltkarte_daten.js mit dem
+// Übersichtskarte "Netzstand": Weltkarte aus tools/dev/karten/weltkarte_daten.js mit dem
 // heutigen Straßenplan (resources/city/street_plan.json) darin. Zeigt, was im
 // Spiel gebaut ist und was nur geplant ist.
 // Aufruf: node tools/dev/bilder/netzstand_karte.js  -> docs/referenz/netzstand_karte.svg
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.join(__dirname, '..', '..');
-const W = require(path.join(ROOT, 'mockup', 'weltkarte_daten.js'));
+const ROOT = path.join(__dirname, '..', '..', '..');
+const W = require(path.join(ROOT, 'tools', 'dev', 'karten', 'weltkarte_daten.js'));
 const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'resources/city/street_plan.json'), 'utf8'));
 
 const HALF = 5000, PX = 1000, S = PX / (2 * HALF);
