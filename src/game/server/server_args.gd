@@ -2,10 +2,11 @@ class_name ServerArgs
 extends RefCounted
 ## Aufrufparameter des dedizierten Servers (hinter `--`):
 ## `--server [--port N] [--karte <id>] [--welt <name>] [--max N] [--konten <name>] [--tls]
-## [--dienst ws://…]`.
+## [--dienst ws://…] [--fps N]`.
 
 const FLAG := "--server"
 const NEONTAL := "neontal"
+const DEFAULT_FPS := 60
 
 var port: int = NetworkSettings.DEFAULT_PORT
 var map_id: String = NEONTAL
@@ -13,6 +14,8 @@ var map_id: String = NEONTAL
 var world: String = ""
 var max_guests: int = ServerCore.MAX_GUESTS
 var tls: bool = false
+## Bildrate der Serverschleife; kleiner für schwache Rechner (Raspberry Pi 3: 30 oder 20).
+var fps: int = DEFAULT_FPS
 ## Name der Kontendatei neben den Welten (`<name>.json`).
 var accounts: String = "konten"
 ## Adresse des Verwaltungsdienstes (`ws://127.0.0.1:24562`); "" = eingebaute Konten.
@@ -66,6 +69,10 @@ func _take(key: String, value: String) -> void:
 			max_guests = value.to_int()
 			var ok := value.is_valid_int() and max_guests > 0 and max_guests <= 64
 			error = "" if ok else "Ungültige Spielerzahl: %s" % value
+		"--fps":
+			fps = value.to_int()
+			var ok := value.is_valid_int() and fps >= 10 and fps <= 120
+			error = "" if ok else "Ungültige Bildrate (10–120): %s" % value
 		"--konten":
 			accounts = value
 			error = "" if MapStore.is_valid_name(value) else "Ungültige Kontendatei: %s" % value

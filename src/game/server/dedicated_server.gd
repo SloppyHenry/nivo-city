@@ -6,8 +6,6 @@ extends Node
 ## Server-Verwaltung ([ServiceBridge]).
 
 const SCENE := "res://src/game/server/dedicated_server.tscn"
-## Bildrate der Serverschleife.
-const FPS := 60
 ## Liegt diese Datei beim Start noch da, endete der letzte Lauf nicht sauber.
 const RUNNING_FLAG := "user://server/laeuft"
 const SECRET_ENV := "NPC_DIENST_GEHEIMNIS"
@@ -16,8 +14,8 @@ var host: GameHost
 
 
 func _ready() -> void:
-	Engine.max_fps = FPS
 	var args := ServerArgs.parse(OS.get_cmdline_user_args())
+	Engine.max_fps = args.fps
 	if args.error.is_empty() and not args.service.is_empty():
 		ServerSettingsFile.apply_start(ServerSettingsFile.read(), args)
 	var problem := args.error if not args.error.is_empty() else _start(args)
