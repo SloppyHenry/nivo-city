@@ -11,7 +11,14 @@ extends RefCounted
 const BORDER := 1
 ## Kantenbreite von Knöpfen unter Maus, Fokus und gewählt.
 const STRONG_BORDER := 2
-const PANEL_ALPHA := 0.9
+const PANEL_ALPHA := 0.94
+## Typ-Variante für Menüeinträge („Leitsystem“): ohne Kasten, Leiste links, Fokus pink.
+const MENU_ENTRY := &"MenuEntry"
+## Typ-Variante für Überschriften in Menüs: Plex Medium in Großbuchstaben, Akzentfarbe.
+const MENU_TITLE := &"MenuTitle"
+## Breite der Leiste links an Menüeinträgen (normal, mit Fokus).
+const BAR := 2
+const BAR_STRONG := 4
 
 
 ## Fertiges Theme für Label, Button, Panel, Slider, Tabs, Tooltip, Eingabefelder.
@@ -29,6 +36,7 @@ static func build(compact: bool = false) -> Theme:
 	_inputs(theme, pad)
 	_slider(theme)
 	_tabs(theme)
+	_menu_entries(theme)
 	return theme
 
 
@@ -93,8 +101,17 @@ static func _strong(bg: Color, edge: Color, pad: float) -> StyleBoxFlat:
 	return b
 
 
+## Schild-Fläche: fast deckend, dünner Rand, oben eine kräftige Akzentkante.
+static func sign_box(edge: Color, pad: float = 5.0) -> StyleBoxFlat:
+	var b := box(Color(NeonPalette.NIGHT_SKY, PANEL_ALPHA), Color(edge, 0.55), pad)
+	b.border_width_top = STRONG_BORDER
+	b.border_color = edge
+	b.content_margin_top = pad + 1.0
+	return b
+
+
 static func _panels(theme: Theme) -> void:
-	var p := box(Color(NeonPalette.NIGHT_SKY, PANEL_ALPHA), Color(NeonPalette.UI_ACCENT, 0.7), 5.0)
+	var p := sign_box(NeonPalette.UI_ACCENT)
 	theme.set_stylebox("panel", "Panel", p)
 	theme.set_stylebox("panel", "PanelContainer", p)
 
@@ -129,3 +146,54 @@ static func _tabs(theme: Theme) -> void:
 	theme.set_color("font_selected_color", "TabContainer", NeonPalette.UI_ACCENT)
 	theme.set_color("font_unselected_color", "TabContainer", NeonPalette.UI_TEXT_DIM)
 	theme.set_color("font_hovered_color", "TabContainer", NeonPalette.UI_TEXT)
+
+
+## Menüeintrag: Text links, keine Kastenkante, nur eine Leiste am linken Rand.
+## Fokus = pinke breite Leiste auf getönter Fläche, Hover = cyan.
+static func _menu_entries(theme: Theme) -> void:
+	theme.set_type_variation(MENU_ENTRY, "Button")
+	theme.set_stylebox(
+		"normal",
+		MENU_ENTRY,
+		_bar(Color(NeonPalette.NIGHT_SKY, 0.55), Color(NeonPalette.UI_TEXT_DIM, 0.5), BAR)
+	)
+	theme.set_stylebox(
+		"hover", MENU_ENTRY, _bar(Color(NeonPalette.FOG, 0.9), NeonPalette.UI_ACCENT, BAR_STRONG)
+	)
+	theme.set_stylebox(
+		"focus",
+		MENU_ENTRY,
+		_bar(Color(NeonPalette.UI_FOCUS, 0.22), NeonPalette.UI_FOCUS, BAR_STRONG)
+	)
+	theme.set_stylebox(
+		"pressed",
+		MENU_ENTRY,
+		_bar(Color(NeonPalette.UI_FOCUS, 0.35), NeonPalette.UI_FOCUS, BAR_STRONG)
+	)
+	theme.set_stylebox(
+		"disabled", MENU_ENTRY, _bar(Color(NeonPalette.NIGHT_SKY, 0.4), NeonPalette.AMBIENT, BAR)
+	)
+	theme.set_color("font_color", MENU_ENTRY, NeonPalette.UI_TEXT)
+	theme.set_color("font_hover_color", MENU_ENTRY, NeonPalette.UI_TEXT)
+	theme.set_color("font_focus_color", MENU_ENTRY, NeonPalette.MOON)
+	theme.set_color("font_pressed_color", MENU_ENTRY, NeonPalette.UI_FOCUS)
+	theme.set_color("font_disabled_color", MENU_ENTRY, NeonPalette.UI_TEXT_DIM)
+	var medium := UiFonts.sans_medium()
+	if medium != null:
+		theme.set_font("font", MENU_ENTRY, medium)
+	theme.set_font_size("font_size", MENU_ENTRY, UiFonts.SIZE + 1)
+	theme.set_type_variation(MENU_TITLE, "Label")
+	if medium != null:
+		theme.set_font("font", MENU_TITLE, medium)
+	theme.set_font_size("font_size", MENU_TITLE, UiFonts.SIZE + 1)
+	theme.set_color("font_color", MENU_TITLE, NeonPalette.UI_ACCENT)
+
+
+## Fläche mit farbiger Leiste links, sonst ohne Kante.
+static func _bar(bg: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var b := box(bg, edge, 4.0)
+	b.set_border_width_all(0)
+	b.border_width_left = width
+	b.content_margin_left = 12.0
+	b.content_margin_right = 12.0
+	return b

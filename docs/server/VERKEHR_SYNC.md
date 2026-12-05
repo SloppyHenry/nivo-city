@@ -98,6 +98,6 @@ Mit 1+3 sind es etwa 3,5 kB/s je Gast. Die Zahlen sind geschätzt. `ServerHub.by
 ## 5. Phasen
 
 1. **Host-Server autoritativ** (dieser Schritt): Codec, Feed, Spiegel, Aktivitätszentren und Hindernisse der Gäste.
-2. **Dedizierter Server** (gebaut): `ServerCity` baut Straßen und `CityLife` ohne Gebäude im kopflosen Server. Die Ampeln folgen der Serveruhr, `TrafficFeed` hängt wie beim Host am `GameHost`. Ohne Kamera rechnen alle Figuren mit voller Stufe (60 Hz Serverschleife). Gemessen ohne Gäste: ≈ 89 % eines Kerns und ≈ 290 MB RAM. Phase 3 muss das senken (20-Hz-Takt, Schlafen fern aller Gäste, Rust für die Abstandssuche).
+2. **Dedizierter Server** (gebaut): `ServerCity` baut Straßen und `CityLife` ohne Gebäude im kopflosen Server. Die Ampeln folgen der Serveruhr, `TrafficFeed` hängt wie beim Host am `GameHost`. Ohne Kamera rechnen alle Figuren mit voller Stufe (60 Hz Serverschleife). Fern aller Gäste rechnen Autos nur grob, und Leute schlafen (`headless`). Die Abstandssuche der Autos läuft in Rust (`CarGapsNative`, mit GDScript-Rückfall). Gemessen ohne Gäste: ≈ 89 % eines Kerns, danach ≈ 48 %, bei ≈ 290 MB RAM. Der nächste Hebel wäre ein 20-Hz-Takt.
 3. **Sparstufen** aus §4 und Lasttest mit 16 Bots.
 4. **Dichte**: Der Server gibt seine Auto- und Leutezahl im `willkommen` mit. Gäste spawnen genauso viele, unabhängig von der eigenen Grafikeinstellung. Bis dahin fehlen beim Gast Figuren, wenn seine Dichte kleiner ist als die des Hosts.
