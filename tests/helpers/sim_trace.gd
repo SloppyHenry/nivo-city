@@ -12,6 +12,9 @@ const EVERY := 50
 const PATH := "res://tests/data/sim_reference.json"
 const MAX_BUILD := 400
 
+## Ob der letzte [method record] den Rust-Verkehr nutzte.
+static var used_native := false
+
 
 ## Baut die Stadt unter [param root]; Aufrufer gibt sie mit [code]free()[/code] frei.
 static func build_city(root: Node, time: Array) -> ServerCity:
@@ -36,6 +39,7 @@ static func record(root: Node) -> Array:
 	var city := build_city(root, time)
 	var life := city.life
 	var out: Array = []
+	used_native = life.vehicles.sim != null
 	for step: int in STEPS + 1:
 		if step % EVERY == 0:
 			out.append(sample(life))
@@ -54,9 +58,9 @@ static func record(root: Node) -> Array:
 ## Zustand jetzt: Autos (Stück, Weg, Tempo), Ampelbilder, Leute (xz).
 static func sample(life: CityLife) -> Dictionary:
 	var cars: Array = []
-	for v: Vehicle in life.vehicles.vehicles:
-		var d := v.driver as LaneDriver
-		cars.append([d.piece, snappedf(d.s, 0.001), snappedf(d.speed, 0.001)])
+	for i: int in life.vehicles.vehicles.size():
+		var st := life.vehicles.lane_state(i)
+		cars.append([st[0], snappedf(st[1], 0.001), snappedf(st[2], 0.001)])
 	var lights: Array = []
 	var layout := life.controller.layout
 	for k: int in layout.vehicle_count():

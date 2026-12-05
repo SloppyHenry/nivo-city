@@ -40,7 +40,14 @@ impl CarGapsNative {
     }
 }
 
-fn gap(me: Vector2, h: Vector2, other: Vector2, range: f32, width: f32, length: f32) -> f32 {
+pub(crate) fn gap(
+    me: Vector2,
+    h: Vector2,
+    other: Vector2,
+    range: f32,
+    width: f32,
+    length: f32,
+) -> f32 {
     let rel = other - me;
     let ahead = rel.x * h.x + rel.y * h.y;
     let side = (rel.x * -h.y + rel.y * h.x).abs();

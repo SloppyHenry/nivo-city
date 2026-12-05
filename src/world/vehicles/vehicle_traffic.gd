@@ -35,6 +35,14 @@ var headless_step_every: float = 0.0
 var _step_time: float = 0.0
 ## Die nächste Fahrzeug-Kennnummer.
 var _next_id: int = 0
+## Rust-Verkehr ([code]TrafficSimNative[/code], [method LaneSim.create_traffic]); null =
+## GDScript-Fahrer ([LaneDriver]). Erst beim ersten Spawnen gesetzt.
+var sim: RefCounted = null
+## Zustand aller Autos aus Rust nach dem letzten Schritt ([NativeDriver] liest daraus).
+var native_state := PackedFloat32Array()
+var native_stride: int = 9
+## Ampeln für den Rust-Verkehr (Zykluszeiten, belegte Überwege).
+var lights_controller: TrafficLightController = null
 
 
 ## Zielanzahl aus maximaler Anzahl und Dichte (0..1).
@@ -48,6 +56,13 @@ func spawn_lanes(
 	count: int, router: LaneRouter, traffic: TrafficLightController, rng: RandomNumberGenerator
 ) -> void:
 	if router.net.pieces.is_empty():
+		return
+	if sim == null and vehicles.is_empty() and LaneSim.active():
+		sim = LaneSim.create_traffic(router, traffic, rng)
+		native_stride = int(sim.get(&"STRIDE"))
+		lights_controller = traffic
+	if sim != null:
+		NativeTraffic.spawn(self, count)
 		return
 	for _i: int in count:
 		var driver := LaneDriver.new()
@@ -150,6 +165,9 @@ func _apply_activity(origin: Vector3) -> void:
 
 ## Autos im Bild dürfen nicht auf eine andere Spur springen ([member LaneDriver.watched]).
 func _mark_watched(cam: Camera3D) -> void:
+	if sim != null:
+		NativeTraffic.mark_watched(self, cam)
+		return
 	for vehicle: Vehicle in vehicles:
 		var driver := vehicle.driver as LaneDriver
 		if driver != null:
@@ -181,6 +199,10 @@ func _process(delta: float) -> void:
 ## jeder 4. Frame mit der vierfachen Zeit.
 func step(delta: float) -> void:
 	_levels.resize(vehicles.size())
+	if sim != null:
+		NativeTraffic.step(self, _levels, delta)
+		_frame += 1
+		return
 	var pos: Array[Vector2] = _frame_positions()
 	var head: Array[Vector2] = _frame_headings()
 	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
@@ -194,6 +216,15 @@ func step(delta: float) -> void:
 		var gap := gaps[i] if not gaps.is_empty() else _gap_with(i, pos, head)
 		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), gap)
 	_frame += 1
+
+
+## Prüfhilfe: Stück, Weg und Tempo von Auto [param i] (Rust oder [LaneDriver]).
+func lane_state(i: int) -> Array:
+	if sim != null:
+		var all: PackedFloat64Array = sim.call(&"lane_state")
+		return [int(all[i * 3]), all[i * 3 + 1], all[i * 3 + 2]]
+	var d := vehicles[i].driver as LaneDriver
+	return [d.piece, d.s, d.speed]
 
 
 ## Alle Lücken auf einmal in Rust ([CarGaps]); leer, wenn Rust fehlt.
@@ -230,6 +261,8 @@ func lead_gap_of(vehicle: Vehicle) -> float:
 
 ## Entfernt ein Auto aus der Stadt (z. B. wenn der Spieler es übernimmt).
 func remove_vehicle(vehicle: Vehicle) -> void:
+	if NativeTraffic.remove(self, vehicle):
+		return
 	var lane := vehicle.driver as LaneDriver
 	if lane != null:
 		lane.release_gate()

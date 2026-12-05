@@ -60,6 +60,24 @@ func tick(delta: float) -> void:
 			phase_changed.emit(i)
 
 
+## Zykluszeit je Kreuzung (für den Rust-Verkehr, [method LaneSim.create_traffic]).
+func cycle_times() -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	out.resize(_models.size())
+	for i: int in _models.size():
+		out[i] = _models[i].time
+	return out
+
+
+## Je Überweg 1, wenn jemand darauf ist (für den Rust-Verkehr).
+func occupied_crosswalks() -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(crosswalks.size())
+	for i: int in crosswalks.size():
+		out[i] = int(crosswalks[i].is_occupied())
+	return out
+
+
 ## Das Phasenmodell einer Kreuzung.
 func model(intersection: int) -> TrafficPhaseModel:
 	return _models[intersection]

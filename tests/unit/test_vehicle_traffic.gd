@@ -163,7 +163,9 @@ func test_obstacle_stops_car() -> void:
 ## step() sammelt die Positionen vor dem Fortschritt, lead_gap_of() sammelt
 ## neu: weil alle drei Autos im Schritt dieselbe Strecke zurücklegen, bleibt
 ## die Lücke des mittleren Autos vor und nach dem Schritt gleich.
+## Setzt [LaneDriver] von Hand: läuft mit den GDScript-Fahrern.
 func test_step_uses_same_gap_as_lead_gap_of() -> void:
+	LaneSim.enabled = false
 	var base := _base(SEED)
 	var root := Node.new()
 	var traffic := VehicleTraffic.new()
@@ -191,6 +193,7 @@ func test_step_uses_same_gap_as_lead_gap_of() -> void:
 	)
 	root.free()
 	(base["controller"] as TrafficLightController).free()
+	LaneSim.enabled = true
 
 
 ## Längste Spur des Netzes (drei Autos passen hintereinander).

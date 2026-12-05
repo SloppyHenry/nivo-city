@@ -12,6 +12,7 @@ func test_simulation_matches_reference() -> void:
 	var want: Array = JSON.parse_string(text)
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var got := TestSimTrace.record(root)
+	assert_eq(TestSimTrace.used_native, LaneSim.active(), "Rust-Verkehr, sofern gebaut")
 	assert_eq(got.size(), want.size(), "Stichproben")
 	for i: int in mini(got.size(), want.size()):
 		var g: Dictionary = got[i]
