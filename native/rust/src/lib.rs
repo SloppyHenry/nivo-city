@@ -15,6 +15,7 @@ mod interior_slice;
 mod iroh_link;
 mod iroh_server;
 mod junction_gate;
+mod sim;
 mod street_clip;
 mod street_height;
 
