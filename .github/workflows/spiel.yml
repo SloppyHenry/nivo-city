@@ -135,7 +135,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "tools/release\nproject.godot" }
+        with: { sparse-checkout: "tools/release\nassets/icons\nproject.godot" }
       - uses: actions/download-artifact@v4
         with: { name: macos-roh, path: build/client/macos }
       - run: |
