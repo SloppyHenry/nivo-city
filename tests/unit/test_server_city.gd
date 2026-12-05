@@ -35,3 +35,25 @@ func test_dedicated_city_feeds_guest() -> void:
 	assert_eq(city.life.vehicles.extra_origins.size(), 1, "Gast hält Figuren wach")
 	MapSource.reset()
 	city.free()
+
+
+func test_server_builds_no_visual_props_and_rests_without_guests() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var city := ServerCity.new()
+	root.add_child(city)
+	city.build(MapSource.NEONTAL_DIR, func() -> float: return 12.0)
+	for _i: int in MAX_STEPS:
+		if city.life.pending_units() == 0:
+			break
+		city.life.finish_step()
+	for kind: String in ["TrafficLights", "NeonSigns", "StreetFurniture"]:
+		assert_true(city.life.find_children("*", kind, true, false).is_empty(), "%s fehlt" % kind)
+	assert_true(city.life.lamps.layout != null, "Laternen-Positionen bleiben")
+	city._process(0.1)
+	assert_true(city.idle, "ohne Gäste ruht die Stadt")
+	assert_eq(city.life.vehicles.process_mode, Node.PROCESS_MODE_DISABLED)
+	city.life.vehicles.extra_origins = [Vector3.ZERO] as Array[Vector3]
+	city._process(0.1)
+	assert_false(city.idle, "ein Gast weckt die Stadt")
+	MapSource.reset()
+	city.free()

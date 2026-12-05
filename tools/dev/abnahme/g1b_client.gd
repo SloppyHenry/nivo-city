@@ -1,15 +1,14 @@
 extends Node
 ## Headless-Client für die Ende-zu-Ende-Läufe: ein echter [GameClient] über [NetLink].
 ##   godot --headless --path . --script tools/dev/abnahme/g1b_start.gd -- --role a|b|pruefe|laeufer
-##         --port N [--name Anna] [--tls] [--x 0 --z 0 --dauer 60]
-## "a"/"b" laufen zusammen (siehe g1b_e2e.sh), "pruefe" prüft den gespeicherten Stand,
-## "laeufer" geht nur hin und her. Ausgabe "E2E ok|FEHLER …", "E2E MESSUNG …".
+##         --port N [--host H] [--name Anna] [--tls] [--x 0 --z 0 --dauer 60] [--messen 1]
+## "a"/"b" laufen zusammen (siehe g1b_e2e.sh), "pruefe" prüft den gespeicherten Stand, "laeufer"
+## geht hin und her (--messen: Ping, Latenz). Ausgabe "E2E ok|FEHLER …", "E2E MESSUNG …".
 
-## Länge des Messfensters in s.
-const WINDOW := 10.0
+const WINDOW := 10.0  # Länge des Messfensters in s
 const Konto := preload("res://tools/dev/abnahme/e2e_konto_netz.gd")
 
-var _args: Dictionary = {}
+var _args: Dictionary = {"host": "127.0.0.1"}
 ## Karte, mit der der Client beitritt.
 var _map_dir := MapSource.NEONTAL_DIR
 var _client: GameClient
@@ -63,6 +62,8 @@ func _run() -> void:
 				_check("Neustart: Figur behalten", _wears(name))
 			_:
 				_walking = true
+				if _args.has("messen"):
+					await _measure(name)
 				await _wait(float(_args.get("dauer", "60")), func() -> bool: return _gone != "")
 	if _client != null:
 		_client.leave()
@@ -117,7 +118,7 @@ func _account(name: String) -> Dictionary:
 
 
 func _url() -> String:
-	return "%s://127.0.0.1:%d" % ["wss" if _args.has("tls") else "ws", int(_args["port"])]
+	return "%s://%s:%d" % ["wss" if _args.has("tls") else "ws", _args["host"], int(_args["port"])]
 
 
 func _on_profile(_id: String, name: String, avatar: Dictionary) -> void:

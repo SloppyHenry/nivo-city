@@ -24,6 +24,10 @@ var extra_origins: Array[Vector3] = []
 var mirrored: bool = false
 ## true: ohne Kamera (Server); nur [member extra_origins] halten Figuren wach.
 var headless: bool = false
+## Ohne Kamera: Stufen nur alle so viele Sekunden neu (0 = jeden Frame). Gäste gehen
+## langsam gegenüber den Stufengrenzen; der Server spart so die meiste Arbeit.
+var headless_activity_every: float = 0.0
+var _activity_wait: float = 0.0
 
 
 ## Erzeugt [count] Bürger:innen auf zufälligen Startknoten des Graphen.
@@ -141,10 +145,12 @@ func _process(delta: float) -> void:
 	if cam != null:
 		_apply_activity(cam.global_position)
 	elif headless:
-		_apply_activity(Vector3.INF)
-	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
-	for i: int in citizens.size():
-		if _levels[i] == ActivityLevel.FULL or not tick:
-			continue
-		citizens[i].advance(ActivityLevel.scaled_delta(_levels[i], delta))
+		_activity_wait -= delta
+		if _activity_wait <= 0.0 or _levels.size() != citizens.size():
+			_activity_wait = headless_activity_every
+			_apply_activity(Vector3.INF)
+	if _frame % ActivityLevel.COARSE_EVERY == 0:
+		for i: int in citizens.size():
+			if _levels[i] == ActivityLevel.COARSE:
+				citizens[i].advance(ActivityLevel.scaled_delta(_levels[i], delta))
 	_frame += 1
