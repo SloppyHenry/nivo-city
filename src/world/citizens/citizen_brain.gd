@@ -43,6 +43,9 @@ var pending_crossing: int = -1
 ## Kennnummer dieser Person.
 var walker_id: int = 0
 
+## Quert gerade (nur ohne Zustandsmaschine gesetzt: Person rechnet in Rust).
+var native_crossing := false
+
 ## Der Gehweg-Graph.
 var _graph: SidewalkGraph
 ## Der Ampel-Controller.
@@ -75,6 +78,13 @@ func setup(
 	machine.add(STATE_PAUSE, PauseState.new(self))
 	var first: StringName = begin_leg()
 	machine.start(first)
+
+
+## Quert die Person gerade eine Straße?
+func is_crossing() -> bool:
+	if machine == null:
+		return native_crossing
+	return machine.current_name == STATE_CROSS
 
 
 ## Übergibt die Framezeit an die Maschine.

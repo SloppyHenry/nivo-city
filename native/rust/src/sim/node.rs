@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use godot::prelude::*;
 
+use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::gate::Gate;
 use super::lanes::{Kind, LaneNet, Piece};
 use super::lights::Timing;
@@ -292,5 +293,136 @@ impl TrafficSimNative {
     #[func]
     fn shifts(&self) -> i64 {
         self.sim.as_ref().map_or(0, |s| s.shifts)
+    }
+}
+
+/// Alle Bürger:innen in Rust (`CitizenSpawner` mit [code]CrowdSimNative[/code]).
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct CrowdSimNative {
+    crowd: Option<Crowd>,
+}
+
+/// Werte je Person in [`CrowdSimNative::state`].
+const CROWD_STRIDE: usize = 10;
+
+#[godot_api]
+impl CrowdSimNative {
+    #[constant]
+    const STRIDE: i32 = CROWD_STRIDE as i32;
+
+    /// Gehweg-Graph: Knoten, Nachbarn, Überweg-Kanten (je a, b, Überweg), Bordsteinhöhe.
+    #[func]
+    fn setup(
+        &mut self,
+        nodes: PackedVector2Array,
+        neighbors: Array<PackedInt32Array>,
+        crossings: PackedInt32Array,
+        sidewalk_y: f64,
+    ) {
+        let mut g = Graph {
+            nodes: nodes.as_slice().iter().map(|v| [v.x, v.y]).collect(),
+            neighbors: neighbors.iter_shared().map(|n| n.to_vec()).collect(),
+            crossings: Default::default(),
+            sidewalk_y,
+        };
+        for t in crossings.as_slice().as_chunks::<3>().0 {
+            g.crossings.insert((t[0].min(t[1]), t[0].max(t[1])), t[2]);
+        }
+        self.crowd = Some(Crowd::new(g, GodotRng::new(0)));
+    }
+
+    /// Überwege (Kreuzung, Achse der Straße) und Ampelzeiten samt Blinkzeit.
+    #[func]
+    fn set_crosswalks(
+        &mut self,
+        inter: PackedInt32Array,
+        axes: PackedInt32Array,
+        timing: PackedFloat64Array,
+    ) {
+        let c = self.crowd.as_mut().unwrap();
+        c.cw.intersection = inter.to_vec();
+        c.cw.road_axis = axes.to_vec();
+        c.cw.occupants = vec![Default::default(); inter.len()];
+        let t = timing.as_slice();
+        c.lights.timing = Timing {
+            green: t[0],
+            yellow: t[1],
+            all_red: t[2],
+        };
+        c.lights.flash = t[3];
+    }
+
+    /// Stand des gemeinsamen Zufalls (GDScript würfelt die Profile dazwischen).
+    #[func]
+    fn rng_state(&self) -> i64 {
+        self.crowd.as_ref().unwrap().rng.state() as i64
+    }
+
+    #[func]
+    fn set_rng_state(&mut self, state: i64) {
+        self.crowd.as_mut().unwrap().rng = GodotRng::with_state(state as u64);
+    }
+
+    #[func]
+    fn add(&mut self, id: i64, speed: f64, start: i32) {
+        self.crowd.as_mut().unwrap().add(id, speed, start);
+    }
+
+    #[func]
+    fn follow(&mut self, i: i64, leader: i64, offset: Vector2) {
+        let c = self.crowd.as_mut().unwrap();
+        c.follow(i as usize, leader as usize, [offset.x, offset.y]);
+    }
+
+    #[func]
+    fn count(&self) -> i64 {
+        self.crowd.as_ref().map_or(0, |c| c.walkers.len() as i64)
+    }
+
+    #[func]
+    fn step(&mut self, delta: f64, light_times: PackedFloat64Array, levels: PackedByteArray) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.step(delta, levels.as_slice());
+    }
+
+    /// Nur Person `i` einen Schritt (`Citizen.advance` von außen, Tests).
+    #[func]
+    fn advance_one(&mut self, i: i64, delta: f64, light_times: PackedFloat64Array) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.advance(i as usize, delta);
+    }
+
+    /// Je Überweg 1, wenn jemand darauf ist.
+    #[func]
+    fn occupied(&self) -> PackedByteArray {
+        PackedByteArray::from(self.crowd.as_ref().map_or(Vec::new(), |c| c.occupied()))
+    }
+
+    /// Je Person: x, z, Bodenhöhe, Drehung, Blick x, Blick z, geht, quert, Weg, gerechnet.
+    #[func]
+    fn state(&self) -> PackedFloat32Array {
+        let Some(c) = &self.crowd else {
+            return PackedFloat32Array::new();
+        };
+        let mut out = Vec::with_capacity(c.walkers.len() * CROWD_STRIDE);
+        for w in &c.walkers {
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            out.extend_from_slice(&[
+                w.pos[0],
+                w.pos[1],
+                w.ground_y as f32,
+                w.yaw,
+                w.heading[0],
+                w.heading[1],
+                w.moving as u8 as f32,
+                (lead.state == CrowdState::Cross) as u8 as f32,
+                w.moved,
+                w.updated as u8 as f32,
+            ]);
+        }
+        PackedFloat32Array::from(out)
     }
 }

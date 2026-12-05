@@ -8,6 +8,7 @@
 // Fahrlogik (Etappe 3) nutzt `choose` und `random_lane`; bis dahin nur von Tests.
 #![allow(dead_code)]
 
+pub mod crowd;
 pub mod driver;
 pub mod gate;
 pub mod heap;

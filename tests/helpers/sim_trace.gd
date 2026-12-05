@@ -39,7 +39,7 @@ static func record(root: Node) -> Array:
 	var city := build_city(root, time)
 	var life := city.life
 	var out: Array = []
-	used_native = life.vehicles.sim != null
+	used_native = life.vehicles.sim != null and life.citizens.crowd != null
 	for step: int in STEPS + 1:
 		if step % EVERY == 0:
 			out.append(sample(life))
@@ -48,8 +48,7 @@ static func record(root: Node) -> Array:
 		time[0] = float(time[0]) + DT
 		life.controller.tick(DT)
 		life.vehicles.step(DT)
-		for c: Citizen in life.citizens.citizens:
-			c.advance(DT)
+		life.citizens.step(DT)
 	MapSource.reset()
 	city.free()
 	return out

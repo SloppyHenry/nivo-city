@@ -26,6 +26,8 @@ var layout: TrafficLayout
 var clock: Callable
 ## Überwege der Stadt ([GraphSidewalks]).
 var crosswalks: Array[Crosswalk] = []
+## Bürger:innen in Rust ([NativeCrowd]): belegen die Überwege dort statt in [Crosswalk].
+var crowd: RefCounted = null
 ## Ein Phasenmodell je Kreuzung.
 var _models: Array[TrafficPhaseModel] = []
 
@@ -71,6 +73,8 @@ func cycle_times() -> PackedFloat64Array:
 
 ## Je Überweg 1, wenn jemand darauf ist (für den Rust-Verkehr).
 func occupied_crosswalks() -> PackedByteArray:
+	if crowd != null:
+		return crowd.call(&"occupied")
 	var out := PackedByteArray()
 	out.resize(crosswalks.size())
 	for i: int in crosswalks.size():

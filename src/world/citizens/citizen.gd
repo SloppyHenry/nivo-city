@@ -28,6 +28,8 @@ var leader: Citizen = null
 var slot: int = 0
 ## Gehweghöhe, auf der die Person außerhalb von Straßen steht.
 var sidewalk_y: float = 0.18
+## Rechnet in Rust: der Spawner mit dem [code]CrowdSimNative[/code] ([NativeCrowd]).
+var native_spawner: CitizenSpawner = null
 ## Aktuelle Höhe der Person über dem Boden.
 var _ground_y: float = 0.0
 
@@ -58,6 +60,47 @@ func setup(
 		dog.setup(profile, brain.position, brain.heading)
 
 
+## Wie [method setup], aber das Gehirn rechnet in Rust ([NativeCrowd]): hier nur Körper,
+## Hund und ein Gehirn als Datenträger (Lage, Blick, Bewegung).
+func setup_native(
+	p_profile: CitizenProfile, graph: SidewalkGraph, id: int, start_node: int
+) -> void:
+	profile = p_profile
+	sidewalk_y = graph.sidewalk_y
+	set_process(false)
+	body = CitizenBody.new()
+	add_child(body)
+	body.setup(profile)
+	brain = CitizenBrain.new()
+	brain.walker_id = id
+	brain.speed = profile.walk_speed
+	brain.position = graph.nodes[start_node]
+	_ground_y = sidewalk_y
+	_apply_position()
+	if profile.has_dog:
+		dog = Dog.new()
+		add_child(dog)
+		dog.setup(profile, brain.position, brain.heading)
+
+
+## Übernimmt den Stand aus Rust ([param st] ab [param k], siehe [NativeCrowd]); Körper
+## und Hund nur mit [param animate] (nicht auf dem Server).
+func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -> void:
+	brain.position = Vector2(st[k], st[k + 1])
+	brain.heading = Vector2(st[k + 4], st[k + 5])
+	brain.moving = st[k + 6] > 0.5
+	brain.native_crossing = st[k + 7] > 0.5
+	_ground_y = st[k + 2]
+	position = Vector3(st[k], _ground_y, st[k + 1])
+	rotation.y = st[k + 3]
+	if not animate:
+		return
+	body.animate(delta, st[k + 8], brain.moving)
+	if dog != null:
+		var speed: float = profile.walk_speed if brain.moving else 0.0
+		dog.advance(delta, brain.position, brain.heading, speed, _ground_y, hand_world())
+
+
 ## Läuft die Person mit der Framezeit.
 func _process(delta: float) -> void:
 	advance(delta)
@@ -65,6 +108,9 @@ func _process(delta: float) -> void:
 
 ## Fortschritt: Begleitung folgt der Anführer:in, sonst Gehirn und Darstellung.
 func advance(delta: float) -> void:
+	if native_spawner != null:
+		NativeCrowd.advance_one(native_spawner, brain.walker_id, delta)
+		return
 	if leader != null:
 		_follow_leader(delta)
 		return
@@ -100,7 +146,7 @@ func _follow_leader(delta: float) -> void:
 func _present(delta: float, before: Vector2) -> void:
 	var moved: float = before.distance_to(brain.position)
 	var ziel: float = 0.0
-	if brain.machine.current_name != STATE_CROSS:
+	if not brain.is_crossing():
 		ziel = sidewalk_y
 	_ground_y = move_toward(_ground_y, ziel, LIFT_SPEED * delta)
 	_apply_position()
@@ -117,7 +163,7 @@ func _present(delta: float, before: Vector2) -> void:
 func mirror_flags() -> int:
 	var lead := self if leader == null else leader
 	var flags := TrafficCodec.MOVING if lead.brain.moving else 0
-	if lead.brain.machine.current_name == STATE_CROSS:
+	if lead.brain.is_crossing():
 		flags |= TrafficCodec.CROSSING
 	return flags
 

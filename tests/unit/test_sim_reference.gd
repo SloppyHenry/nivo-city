@@ -20,7 +20,7 @@ func test_simulation_matches_reference() -> void:
 		assert_eq(g["ampeln"], _ints(w["ampeln"]), "Ampeln bei Stichprobe %d" % i)
 		var bad := _car_mismatch(g["autos"], w["autos"])
 		assert_eq(bad, "", "Autos bei Stichprobe %d" % i)
-		assert_eq((g["leute"] as Array).size(), (w["leute"] as Array).size(), "Leute")
+		assert_eq(_people_mismatch(g["leute"], w["leute"]), "", "Leute bei Stichprobe %d" % i)
 
 
 static func _ints(a: Array) -> Array:
@@ -28,6 +28,18 @@ static func _ints(a: Array) -> Array:
 	for v: Variant in a:
 		out.append(int(v))
 	return out
+
+
+## Erste Person, die mehr als [constant TOL] m abweicht, als Text; "" wenn alles passt.
+static func _people_mismatch(got: Array, want: Array) -> String:
+	if got.size() != want.size():
+		return "Anzahl %d statt %d" % [got.size(), want.size()]
+	for k: int in got.size():
+		var g: Array = got[k]
+		var w: Array = want[k]
+		if absf(float(g[0]) - float(w[0])) > TOL or absf(float(g[1]) - float(w[1])) > TOL:
+			return "Person %d: %s statt %s" % [k, g, w]
+	return ""
 
 
 ## Erste Abweichung als Text, "" wenn alles passt.
