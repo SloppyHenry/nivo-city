@@ -40,7 +40,7 @@ var _next_id: int = 0
 var sim: RefCounted = null
 ## Zustand aller Autos aus Rust nach dem letzten Schritt ([NativeDriver] liest daraus).
 var native_state := PackedFloat32Array()
-var native_stride: int = 9
+var native_stride: int = 13
 ## Ampeln für den Rust-Verkehr (Zykluszeiten, belegte Überwege).
 var lights_controller: TrafficLightController = null
 
@@ -59,8 +59,9 @@ func spawn_lanes(
 		return
 	if sim == null and vehicles.is_empty() and LaneSim.active():
 		sim = LaneSim.create_traffic(router, traffic, rng)
-		native_stride = int(sim.get(&"STRIDE"))
+		native_stride = ClassDB.class_get_integer_constant(&"TrafficSimNative", &"STRIDE")
 		lights_controller = traffic
+		NativeTraffic.setup_road(self)
 	if sim != null:
 		NativeTraffic.spawn(self, count)
 		return

@@ -15,5 +15,6 @@ pub mod lanes;
 pub mod lights;
 pub mod node;
 pub mod rng;
+pub mod road;
 pub mod router;
 pub mod traffic;

@@ -10,6 +10,7 @@ use super::gate::Gate;
 use super::lanes::LaneNet;
 use super::lights::Lights;
 use super::rng::GodotRng;
+use super::road::RoadGrid;
 use super::router::LaneRouter;
 use crate::car_gaps::gap;
 
@@ -33,6 +34,10 @@ pub struct TrafficSim {
     pub crosswalks: Vec<bool>,
     pub rng: GodotRng,
     pub drivers: Vec<Driver>,
+    /// Fahrbahn zum Aufstellen; leer = GDScript stellt auf.
+    pub road: RoadGrid,
+    /// Fahrbahn liegt so viel über der Spur (`StreetMesher.Y_OFFSET`).
+    pub road_offset: f64,
     /// Ob das Auto im letzten Schritt gerechnet wurde (Pose neu setzen).
     pub moved: Vec<bool>,
     next_id: i64,
@@ -50,6 +55,8 @@ impl TrafficSim {
             crosswalks: Vec::new(),
             rng,
             drivers: Vec::new(),
+            road: RoadGrid::default(),
+            road_offset: 0.0,
             moved: Vec::new(),
             next_id: 0,
             frame: 0,

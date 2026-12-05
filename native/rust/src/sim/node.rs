@@ -9,6 +9,7 @@ use super::gate::Gate;
 use super::lanes::{Kind, LaneNet, Piece};
 use super::lights::Timing;
 use super::rng::GodotRng;
+use super::road::RoadGrid;
 use super::router::LaneRouter;
 use super::traffic::TrafficSim;
 
@@ -120,7 +121,7 @@ pub struct TrafficSimNative {
 }
 
 /// Werte je Auto in [`TrafficSimNative::state`].
-const STRIDE: usize = 9;
+const STRIDE: usize = 13;
 
 #[godot_api]
 impl TrafficSimNative {
@@ -226,7 +227,17 @@ impl TrafficSimNative {
         sim.step(delta, levels.as_slice(), &extra, now_ms);
     }
 
-    /// Je Auto [`STRIDE`] Werte: x, Höhe, z, Blick x, Blick z, Tempo, Bremse, gerechnet, Geist.
+    /// Fahrbahn aus allen befahrbaren Flächen (Ecken, Indizes); `offset` = `StreetMesher.Y_OFFSET`.
+    #[func]
+    fn set_road(&mut self, verts: PackedVector3Array, indices: PackedInt32Array, offset: f64) {
+        let sim = self.sim.as_mut().unwrap();
+        let v: Vec<[f32; 3]> = verts.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
+        sim.road = RoadGrid::new(&v, indices.as_slice());
+        sim.road_offset = offset;
+    }
+
+    /// Je Auto [`STRIDE`] Werte: x, Spurhöhe, z, Blick x, Blick z, Tempo, Bremse, gerechnet,
+    /// Geist, Blickwinkel, dann mit Fahrbahn Höhe, rotation.x, rotation.z (sonst NAN).
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(sim) = &self.sim else {
@@ -237,6 +248,13 @@ impl TrafficSimNative {
         for (d, &moved) in sim.drivers.iter().zip(&sim.moved) {
             let p = d.position(net);
             let h = d.heading(net);
+            let yaw = (h[0] as f64).atan2(h[1] as f64);
+            let lane = d.height(net) as f64;
+            let pose = if sim.road.is_empty() {
+                [f64::NAN; 3]
+            } else {
+                sim.road.pose(p, yaw, lane, lane + sim.road_offset)
+            };
             out.extend_from_slice(&[
                 p[0],
                 d.height(net),
@@ -247,6 +265,10 @@ impl TrafficSimNative {
                 d.braking as u8 as f32,
                 moved as u8 as f32,
                 d.ghost as u8 as f32,
+                yaw as f32,
+                pose[0] as f32,
+                pose[1] as f32,
+                pose[2] as f32,
             ]);
         }
         PackedFloat32Array::from(out)

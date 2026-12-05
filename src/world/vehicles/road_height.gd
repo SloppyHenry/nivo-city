@@ -57,6 +57,25 @@ func stamp() -> int:
 	return 0 if _store == null else _store.stamp
 
 
+## Alle befahrbaren Flächen in einem Stück ([code][Ecken, Indizes][/code]) für den
+## Rust-Verkehr; leer im Bau-Modus (die Fahrbahn ändert sich) und ohne Straßen.
+func merged_surfaces() -> Array:
+	if _store != null or _streets == null:
+		return []
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for label: String in LABELS:
+		var mi := _streets.get_node_or_null(label) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var surf := RoadStore._surface_of(mi.mesh)
+		var base := verts.size()
+		verts.append_array(surf.verts)
+		for i: int in surf.indices:
+			indices.append(base + i)
+	return [] if indices.is_empty() else [verts, indices]
+
+
 ## Gelände neben der Fahrbahn.
 func ground_at(x: float, z: float) -> float:
 	if _editor != null:

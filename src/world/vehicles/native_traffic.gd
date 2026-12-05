@@ -4,6 +4,15 @@ extends RefCounted
 ## Entfernen in [code]TrafficSimNative[/code]; GDScript stellt nur die Nodes.
 
 
+## Gibt Rust die Fahrbahn zum Aufstellen (sonst stellt [method Vehicle.apply_pose] auf).
+static func setup_road(t: VehicleTraffic) -> void:
+	if t.road == null:
+		return
+	var merged := t.road.merged_surfaces()
+	if not merged.is_empty():
+		t.sim.call(&"set_road", merged[0], merged[1], StreetMesher.Y_OFFSET)
+
+
 ## Bis zu [param count] Autos in Rust (gleiche Würfe wie [method VehicleTraffic.spawn_lanes]).
 static func spawn(t: VehicleTraffic, count: int) -> void:
 	var colors: PackedInt32Array = t.sim.call(&"spawn", count, VehicleParts.BODY_COLORS.size())
@@ -37,8 +46,15 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 		d.speed = st[i * n + 5]
 		d.braking = st[i * n + 6] > 0.5
 		d.ghost = st[i * n + 8] > 0.5
-		if st[i * n + 7] > 0.5:
-			t.vehicles[i].apply_pose()
+		if st[i * n + 7] < 0.5:
+			continue
+		var v := t.vehicles[i]
+		var y := st[i * n + 10]
+		if is_nan(y):
+			v.apply_pose()
+		else:
+			v.position = Vector3(st[i * n], y, st[i * n + 2])
+			v.rotation = Vector3(st[i * n + 11], st[i * n + 9], st[i * n + 12])
 
 
 ## Autos im Bild springen nicht auf eine andere Spur.
