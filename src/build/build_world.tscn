@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/world.tscn" id="1_world"]
+[ext_resource type="Script" path="res://src/build/build_mode.gd" id="2_mode"]
+
+[node name="BuildWorld" instance=ExtResource("1_world")]
+
+[node name="BuildMode" type="Node" parent="." index="3"]
+script = ExtResource("2_mode")

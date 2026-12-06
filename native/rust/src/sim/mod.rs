@@ -1,0 +1,21 @@
+//! City simulation in Rust (lane network, routes, lights, cars and people).
+//!
+//! Pure Rust logic without Godot types, so it can be spread across several cores and
+//! checked with `cargo test`. Numbers follow the GDScript version exactly:
+//! stored values f32 (packed arrays, vectors), computed in f64 (GDScript float).
+//! The Godot binding lives in `node.rs`.
+
+// Driving logic uses `choose` and `random_lane`; before that only tests did.
+#![allow(dead_code)]
+
+pub mod crowd;
+pub mod driver;
+pub mod gate;
+pub mod heap;
+pub mod lanes;
+pub mod lights;
+pub mod node;
+pub mod rng;
+pub mod road;
+pub mod router;
+pub mod traffic;

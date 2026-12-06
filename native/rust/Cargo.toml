@@ -1,0 +1,31 @@
+[package]
+name = "nivo_city_native"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Compute kernels of Nivo City as a Godot GDExtension"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "0.5", features = ["api-4-7", "experimental-threads"] }
+# Remote access without port forwarding (docs/multiplayer/REMOTE_ACCESS.md): IrohLink, IrohServer.
+iroh = "1.6"
+# Find servers on the home network without internet (mDNS).
+iroh-mdns-address-lookup = "0.6"
+n0-future = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "io-util"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+argon2 = "0.5"
+sha2 = "0.10"
+hex = "0.4"
+data-encoding = "2"
+rand = "0.8"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

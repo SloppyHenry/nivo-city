@@ -1,0 +1,203 @@
+class_name DebugCamera
+extends Camera3D
+## Free orbit camera as in the look reference: it slowly circles by itself,
+## mouse drag rotates, mouse wheel zooms, WASD moves the target,
+## gamepad sticks too. All values are damped.
+
+const START_TARGET := Vector3(0.0, 3.0, 0.0)
+const START_YAW: float = 0.679
+const START_PITCH: float = 0.688
+const START_DISTANCE: float = 86.6
+const MIN_PITCH: float = 0.094
+const MAX_PITCH: float = 1.45
+const MIN_DISTANCE: float = 6.0
+const MAX_DISTANCE: float = 380.0
+## Slow auto-rotation in rad/s once input stops.
+const AUTO_ROTATE_SPEED: float = 0.037
+## Seconds without input until the camera circles by itself.
+const IDLE_DELAY: float = 3.0
+const MOUSE_SENSITIVITY: float = 0.006
+const ORBIT_SPEED: float = 1.6
+## Panning in units per fraction of a second; times the distance, so it scales
+## with the zoom.
+const PAN_SPEED: float = 0.6
+const ZOOM_STEP: float = 1.12
+const ZOOM_SPEED: float = 1.5
+## Pan factor while the space bar is held.
+const BOOST: float = 4.0
+## Trackpad: zoom per unit of swipe or pinch.
+const PAN_GESTURE_ZOOM: float = 0.08
+const DAMPING: float = 8.0
+const NEAR_PLANE: float = 0.5
+## Minimum camera height above the ground (y = 0).
+const MIN_GROUND_CLEARANCE: float = 2.0
+## Step size (m) of the wall search between target and camera.
+const WALL_STEP: float = 1.5
+
+var target: Vector3 = START_TARGET
+var yaw: float = START_YAW
+var pitch: float = START_PITCH
+var distance: float = START_DISTANCE
+var _cur_target: Vector3 = START_TARGET
+var _cur_yaw: float = START_YAW
+var _cur_pitch: float = START_PITCH
+var _cur_distance: float = START_DISTANCE
+var _idle: float = IDLE_DELAY
+var _dragging: bool = false
+## Buildings the camera moves in front of instead of looking into them; null = none.
+var walls: FootprintGrid = null
+
+
+## Enable the camera, apply the graphics options and set up the pose.
+func _ready() -> void:
+	near = NEAR_PLANE
+	current = true
+	Settings.changed.connect(_on_settings_changed)
+	apply_settings()
+	_update_transform()
+
+
+## Take field of view and far clipping plane from the graphics options.
+func apply_settings() -> void:
+	fov = float(Settings.data.graphics.fov)
+	far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
+
+
+## Only the graphics section affects the camera.
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"graphics":
+		apply_settings()
+
+
+## Left mouse button drags, the wheel zooms; every input holds the camera.
+func _unhandled_input(event: InputEvent) -> void:
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null:
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			_idle = 0.0
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance /= ZOOM_STEP
+			_idle = 0.0
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance *= ZOOM_STEP
+			_idle = 0.0
+	_zoom_gesture(event)
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion != null and _dragging:
+		yaw -= motion.relative.x * MOUSE_SENSITIVITY
+		pitch += motion.relative.y * MOUSE_SENSITIVITY
+		_idle = 0.0
+	_clamp()
+
+
+## Trackpad gestures (macOS sends two-finger swipes instead of wheel clicks).
+func _zoom_gesture(event: InputEvent) -> void:
+	var pan: InputEventPanGesture = event as InputEventPanGesture
+	if pan != null:
+		distance *= exp(pan.delta.y * PAN_GESTURE_ZOOM)
+		_idle = 0.0
+	var mag: InputEventMagnifyGesture = event as InputEventMagnifyGesture
+	if mag != null and mag.factor > 0.0:
+		distance /= mag.factor
+		_idle = 0.0
+
+
+## Read input, run the auto-rotation and apply it damped.
+func _process(delta: float) -> void:
+	_read_actions(delta)
+	if _idle >= IDLE_DELAY:
+		yaw += AUTO_ROTATE_SPEED * delta
+	_idle += delta
+	_clamp()
+	var t: float = 1.0 - exp(-DAMPING * delta)
+	_cur_target = _cur_target.lerp(target, t)
+	_cur_yaw = lerpf(_cur_yaw, yaw, t)
+	_cur_pitch = lerpf(_cur_pitch, pitch, t)
+	_cur_distance = lerpf(_cur_distance, distance, t)
+	_update_transform()
+
+
+## Apply keyboard, wheel and gamepad axes to target, angles and distance.
+func _read_actions(delta: float) -> void:
+	var pan := Input.get_vector("camera_left", "camera_right", "camera_forward", "camera_back")
+	var orbit: Vector2 = (
+		Input
+		. get_vector(
+			"camera_orbit_left",
+			"camera_orbit_right",
+			"camera_orbit_up",
+			"camera_orbit_down",
+		)
+	)
+	var zoom: float = Input.get_axis("camera_zoom_in", "camera_zoom_out")
+	if pan != Vector2.ZERO or orbit != Vector2.ZERO or not is_zero_approx(zoom):
+		_idle = 0.0
+	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var boost: float = BOOST if Input.is_physical_key_pressed(KEY_SPACE) else 1.0
+	target += (right * pan.x - forward * pan.y) * PAN_SPEED * boost * distance * delta
+	yaw -= orbit.x * ORBIT_SPEED * delta
+	pitch += orbit.y * ORBIT_SPEED * delta
+	distance *= exp(zoom * ZOOM_SPEED * delta)
+
+
+## Clamp pitch and distance to the given limits.
+func _clamp() -> void:
+	pitch = clampf(pitch, MIN_PITCH, MAX_PITCH)
+	distance = clampf(distance, MIN_DISTANCE, MAX_DISTANCE)
+
+
+## Put the camera at the computed orbit position and look at the target.
+func _update_transform() -> void:
+	global_position = _camera_position()
+	look_at(_cur_target, Vector3.UP)
+
+
+## The orbit position, at least MIN_GROUND_CLEARANCE above the ground.
+func _camera_position() -> Vector3:
+	var reach := free_distance(walls, _cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, reach)
+	return clamp_above_ground(pos, MIN_GROUND_CLEARANCE)
+
+
+## Distance up to just before the first building on the way from target to camera
+## (like a spring arm), at most [param radius].
+static func free_distance(
+	grid: FootprintGrid, center: Vector3, yaw_angle: float, pitch_angle: float, radius: float
+) -> float:
+	if grid == null:
+		return radius
+	var dir := orbit_position(Vector3.ZERO, yaw_angle, pitch_angle, 1.0)
+	var d := WALL_STEP
+	while d < radius:
+		if grid.blocks(center + dir * d):
+			return maxf(d - WALL_STEP, NEAR_PLANE)
+		d += WALL_STEP
+	return radius
+
+
+## Lifts [pos] to at least [clearance] above the flat ground (y = 0).
+static func clamp_above_ground(pos: Vector3, clearance: float) -> Vector3:
+	pos.y = maxf(pos.y, clearance)
+	return pos
+
+
+## Point on the sphere around a center: yaw around the y axis, pitch above the plane.
+static func orbit_position(
+	center: Vector3,
+	yaw_angle: float,
+	pitch_angle: float,
+	radius: float,
+) -> Vector3:
+	return (
+		center
+		+ (
+			Vector3(
+				sin(yaw_angle) * cos(pitch_angle),
+				sin(pitch_angle),
+				cos(yaw_angle) * cos(pitch_angle),
+			)
+			* radius
+		)
+	)

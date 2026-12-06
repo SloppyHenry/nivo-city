@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings_menu/settings_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/display_tab.gd" id="2_display"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/graphics_tab.gd" id="3_graphics"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/audio_tab.gd" id="4_audio"]
+[ext_resource type="PackedScene" path="res://src/ui/components/neon_button.tscn" id="5_button"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/controls_tab.gd" id="6_controls"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -164.0
+offset_right = 280.0
+offset_bottom = 164.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "EINSTELLUNGEN"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Anzeige" type="ScrollContainer" parent="Panel/Layout/Tabs"]
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="DisplayTab" type="VBoxContainer" parent="Panel/Layout/Tabs/Anzeige"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_display")
+
+[node name="Grafik" type="ScrollContainer" parent="Panel/Layout/Tabs"]
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="GraphicsTab" type="VBoxContainer" parent="Panel/Layout/Tabs/Grafik"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("3_graphics")
+
+[node name="Audio" type="ScrollContainer" parent="Panel/Layout/Tabs"]
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 2
+
+[node name="AudioTab" type="VBoxContainer" parent="Panel/Layout/Tabs/Audio"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_audio")
+
+[node name="Steuerung" type="ScrollContainer" parent="Panel/Layout/Tabs"]
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 3
+
+[node name="ControlsTab" type="VBoxContainer" parent="Panel/Layout/Tabs/Steuerung"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("6_controls")
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Layout"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="DefaultsButton" parent="Panel/Layout/Footer" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Standard"
+
+[node name="BackButton" parent="Panel/Layout/Footer" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zurück"

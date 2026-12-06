@@ -1,0 +1,245 @@
+class_name GameClient
+extends Node
+## The client part in the game world: owns the client end of the connection, holds the last
+## snapshot ([ClientState]), sends requests and reports changes upward via signals.
+## Over the network ([NetLink]) it also sends `ping` and reports the end of the connection.
+
+## The snapshot changed (also on `willkommen`).
+signal state_changed(state: ClientState)
+## The server rejected a request.
+signal rejected(code: String, text: String)
+## The server accepted the login; [member ClientState.spot] is set.
+signal welcomed(state: ClientState)
+## Positions of the other players (see [RemotePlayers]).
+signal players_changed(list: Array)
+## Round-trip time of a `ping` in ms.
+signal ping_measured(ms: float)
+## Name and figure of another player.
+signal profile_received(player_id: String, name: String, avatar: Dictionary)
+## The server rejected a movement; the figure belongs here ({x, z, yaw, modus}).
+signal corrected(spot: Dictionary)
+## Chat line from the server; empty [param from_name] = message from the server.
+signal chat_received(id: int, from_name: String, text: String)
+## The admin service deleted chat line [param id].
+signal chat_removed(id: int)
+## The network connection has ended; once.
+signal disconnected(reason: String)
+## Traffic state from the server ([TrafficCodec], Base64).
+signal traffic_received(data: String)
+
+## Developer key (debug builds only): test booking of +10 CR.
+const TEST_BOOKING_KEY := KEY_F7
+const PING_SECONDS := 2.0
+## How long the server may stay silent.
+const SILENCE_SECONDS := 10.0
+const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
+
+var state := ClientState.new()
+## The server clock (traffic lights in multiplayer).
+var server_time := ServerTime.new()
+## Account session on this server ([SessionStore]).
+var token: String = ""
+## false: the server doesn't let this player into the bird view, so don't report.
+var may_fly: bool = true
+## true: don't report movements yet (the figure isn't placed properly yet).
+var holding: bool = false
+## Checksum of the own map; "" = don't check (same process).
+var map_checksum: String = ""
+## Figure requested with `hallo`; {} = the one the server knows.
+var avatar_wish: Dictionary = {}
+## Own place indoors ([ServerPlace]), sent along with every movement; {} outdoors.
+var place: Dictionary = {}
+
+var _link: GameLink
+var _name: String = ""
+var _remote: bool = false
+var _movement := MovementThrottle.new()
+var _next_id: int = 0
+var _hello_frame: int = 0
+var _silence: float = 0.0
+var _until_ping: float = PING_SECONDS
+## Offene Pings: anfrage_id -> Sendezeit in µs.
+var _pings: Dictionary[int, int] = {}
+var _lost: bool = false
+## Last error message from the server, in case it closes without a reason.
+var _last_error: String = ""
+
+
+## Connects client end [param link] for player [param player_id] with display
+## name [param player_name]. Before entering the tree or via [method join].
+func setup(
+	link: GameLink, player_id: String = GameMessage.LOCAL_PLAYER, player_name: String = ""
+) -> void:
+	_link = link
+	_name = player_name
+	_remote = link is NetLink
+	state.player_id = player_id
+	_link.message_received.connect(_on_message)
+	_link.closed.connect(_on_closed)
+
+
+## Logs in to the server.
+func _ready() -> void:
+	join()
+
+
+## Sends `hallo` as soon as a link is up.
+func join() -> void:
+	if _link == null:
+		return
+	_hello_frame = Engine.get_process_frames()
+	var id := _request_id()
+	_link.send_request(GameMessage.hello(id, state.player_id, _name, token, avatar_wish))
+
+
+## Mail first, then keepalive and the next due movement report.
+func _process(delta: float) -> void:
+	if _link == null or _lost:
+		return
+	_link.poll()
+	if _lost:
+		return
+	server_time.advance(delta)
+	if _remote:
+		_keep_alive(delta)
+	if _lost or not state.welcomed:
+		return
+	var report := _movement.take(delta)
+	if not report.is_empty():
+		var msg := GameMessage.movement(
+			_request_id(), state.player_id, report["pos"], report["yaw"], report["mode"]
+		)
+		if not place.is_empty():
+			msg["ort"] = place
+		_link.send_request(msg)
+
+
+## Records the own position; it is sent at most ten times per second.
+## Sends a chat line to the server.
+func send_chat(text: String) -> void:
+	if _link != null and state.welcomed:
+		_link.send_request(ChatMessage.send(_request_id(), state.player_id, text))
+
+
+func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
+	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
+		return
+	_movement.offer(pos, yaw, mode)
+
+
+## Asks the server for a test booking; it refuses outside debug builds.
+func request_test_booking() -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(GameMessage.test_booking(_request_id(), state.player_id))
+
+
+## Asks the server for a new figure; it only applies with its response.
+func request_avatar(avatar: Dictionary) -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(GameMessage.avatar_change(_request_id(), state.player_id, avatar))
+
+
+## Ends the connection on our side (without [signal disconnected]).
+func leave() -> void:
+	if _link == null or _lost:
+		return
+	_lost = true
+	_link.close("Verlassen")
+	_link.poll()
+
+
+## A guest says goodbye when leaving the world.
+func _exit_tree() -> void:
+	if _remote:
+		leave()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not OS.is_debug_build() or key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == TEST_BOOKING_KEY:
+		get_viewport().set_input_as_handled()
+		request_test_booking()
+
+
+func _keep_alive(delta: float) -> void:
+	var step := minf(delta, 1.0)
+	_silence += step
+	_until_ping -= step
+	if _silence > SILENCE_SECONDS:
+		_end(TIMEOUT_TEXT)
+	elif _until_ping <= 0.0 and state.welcomed:
+		_until_ping = PING_SECONDS
+		var id := _request_id()
+		_pings[id] = Time.get_ticks_usec()
+		_link.send_request(GameMessage.ping(id, state.player_id))
+
+
+func _request_id() -> int:
+	_next_id += 1
+	return _next_id
+
+
+func _on_message(msg: Dictionary) -> void:
+	_silence = 0.0
+	match str(msg["typ"]):
+		GameMessage.FEHLER:
+			_last_error = str(msg["text"])
+			print("GameClient: Server lehnt ab (%s): %s" % [msg["code"], _last_error])
+			rejected.emit(str(msg["code"]), _last_error)
+			var spot := ServerSections.spot(msg.get("lage"))
+			if not spot.is_empty():
+				_movement.clear()
+				corrected.emit(spot)
+		GameMessage.PONG:
+			var sent: int = _pings.get(int(msg["anfrage_id"]), 0)
+			if _pings.erase(int(msg["anfrage_id"])):
+				ping_measured.emit((Time.get_ticks_usec() - sent) / 1000.0)
+		GameMessage.MITSPIELER:
+			if str(msg["spieler_id"]) == state.player_id:
+				players_changed.emit(msg["liste"])
+		GameMessage.VERKEHR:
+			if str(msg["spieler_id"]) == state.player_id:
+				traffic_received.emit(str(msg["daten"]))
+		ChatMessage.CHAT:
+			chat_received.emit(int(msg["id"]), str(msg["name"]), str(msg["text"]))
+		ChatMessage.CHAT_WEG:
+			chat_removed.emit(int(msg["id"]))
+		GameMessage.PROFIL:
+			if str(msg["spieler_id"]) == state.player_id:
+				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
+		_:
+			_apply(msg)
+
+
+func _apply(msg: Dictionary) -> void:
+	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
+	if welcome and not map_checksum.is_empty():
+		var map: Dictionary = msg.get("karte", {})
+		if str(map.get("pruefsumme", "")) != map_checksum:
+			_end(MapMatch.mismatch_text(map))
+			return
+	if not state.apply(msg):
+		return
+	if welcome or str(msg["typ"]) == GameMessage.ZUSTAND:
+		server_time.sync(state.clock_seconds)
+	if welcome:
+		var frames := Engine.get_process_frames() - _hello_frame
+		print('GameClient: willkommen für "%s" nach %d Frames' % [state.player_id, frames])
+		welcomed.emit(state)
+	state_changed.emit(state)
+
+
+func _on_closed(reason: String) -> void:
+	var generic := reason == NetLink.LOST and not _last_error.is_empty()
+	_end(_last_error if generic else reason)
+
+
+## The connection is lost or unusable.
+func _end(reason: String) -> void:
+	if _lost:
+		return
+	leave()
+	_lost = true
+	disconnected.emit(reason)

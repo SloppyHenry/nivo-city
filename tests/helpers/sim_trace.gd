@@ -1,0 +1,71 @@
+class_name TestSimTrace
+extends RefCounted
+## Reference run of the city simulation (step 0 of the Rust port): builds the server city
+## (Neontal, fixed seeds), computes [constant STEPS] steps of [constant DT] s at full
+## activity and records cars, lights and people every [constant EVERY] steps. The
+## Rust simulation has to recompute this course (tests/unit/test_sim_reference.gd).
+
+const STEPS := 600
+const DT := 0.1
+const EVERY := 50
+## Reference file, produced with tools/dev/messung/sim_reference.gd.
+const PATH := "res://tests/data/sim_reference.json"
+const MAX_BUILD := 400
+
+## Whether the last [method record] used the Rust traffic.
+static var used_native := false
+
+
+## Builds the city under [param root]; the caller frees it with [code]free()[/code].
+static func build_city(root: Node, time: Array) -> ServerCity:
+	var city := ServerCity.new()
+	root.add_child(city)
+	city.build(MapSource.NEONTAL_DIR, func() -> float: return float(time[0]))
+	for _i: int in MAX_BUILD:
+		if city.life.pending_units() == 0:
+			break
+		city.life.finish_step()
+	city.set_process(false)
+	city.life.set_process(false)
+	city.life.vehicles.set_process(false)
+	city.life.citizens.set_process(false)
+	city.life.controller.set_process(false)
+	return city
+
+
+## Computes the reference run; returns the list of samples.
+static func record(root: Node) -> Array:
+	var time := [0.0]
+	var city := build_city(root, time)
+	var life := city.life
+	var out: Array = []
+	used_native = life.vehicles.sim != null and life.citizens.crowd != null
+	for step: int in STEPS + 1:
+		if step % EVERY == 0:
+			out.append(sample(life))
+		if step == STEPS:
+			break
+		time[0] = float(time[0]) + DT
+		life.controller.tick(DT)
+		life.vehicles.step(DT)
+		life.citizens.step(DT)
+	MapSource.reset()
+	city.free()
+	return out
+
+
+## State now: cars (piece, distance, speed), light states, people (xz).
+static func sample(life: CityLife) -> Dictionary:
+	var cars: Array = []
+	for i: int in life.vehicles.vehicles.size():
+		var st := life.vehicles.lane_state(i)
+		cars.append([st[0], snappedf(st[1], 0.001), snappedf(st[2], 0.001)])
+	var lights: Array = []
+	var layout := life.controller.layout
+	for k: int in layout.vehicle_count():
+		lights.append(int(life.controller.get_vehicle_signal(k)))
+	var people: Array = []
+	for c: Citizen in life.citizens.citizens:
+		var p := c.brain.position
+		people.append([snappedf(p.x, 0.01), snappedf(p.y, 0.01)])
+	return {"autos": cars, "ampeln": lights, "leute": people}

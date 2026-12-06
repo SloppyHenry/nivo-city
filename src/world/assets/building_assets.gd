@@ -1,0 +1,192 @@
+class_name BuildingAssets
+extends RefCounted
+## City building GLBs: footprint, top attachment and LOD meshes per
+## model ("group/model" under `res://assets/models/`). Near mesh without
+## `_innen`/`_fern` (non-emissive materials merged), far mesh from
+## `_fern` or – if missing (high-rises, civic buildings) – a dark box of the
+## model AABB. Loads every GLB once and caches it.
+
+const MODELS_DIR := "res://assets/models/"
+## Folder with figure parts: not buildings, so no catalog, no far stage and no plan.
+const FIGURE_GROUP := "menschen"
+## Near stage without `lod_json.fern_ab_m` up to here (m).
+const DEFAULT_FERN_AB := 220.0
+const SKIP: PackedStringArray = ["_innen", "_fern"]
+## Window light of the near stage: name part, emission strength (as bright as the far texture).
+const WINDOW_LIGHT := "glaslicht"
+const WINDOW_ENERGY := 0.8
+## Emission strength of the far facade texture (`vx_fern_*`), otherwise overexposed.
+const FERN_FACADE := "vx_fern_"
+const FERN_ENERGY := 0.6
+
+static var _bright: Dictionary = {}
+
+static var _cache: Dictionary = {}
+static var _tints: Dictionary = {}
+
+
+## Path of the GLB for [key] ("group/model").
+static func path(key: String) -> String:
+	return MODELS_DIR + key + ".glb"
+
+
+## Footprint rectangle in Godot local xz (from the AABB of the near mesh).
+static func rect(key: String) -> Rect2:
+	var box: AABB = _entry(key)["aabb"]
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+
+
+## Footprint from `grundriss_json` (Blender xy); empty if the GLB has none.
+static func footprint(key: String) -> PackedVector2Array:
+	return _entry(key)["foot"]
+
+
+## Position for a top attachment (`spitze_anschluss_json`, Godot local); null if none.
+static func anchor(key: String) -> Variant:
+	return _entry(key)["anchor"]
+
+
+static func near_mesh(key: String) -> ArrayMesh:
+	return _entry(key)["near"]
+
+
+static func far_mesh(key: String) -> Mesh:
+	return _entry(key)["far"]
+
+
+static func fern_ab(key: String) -> float:
+	return _entry(key)["fern_ab"]
+
+
+## Mean wall color of the model (vertex colors of the non-glowing surfaces of the near mesh).
+## The far stage colors its boxes with it so the transition doesn't jump to dark.
+static func far_tint(key: String) -> Color:
+	if not _tints.has(key):
+		_tints[key] = _mean_color(near_mesh(key))
+	return _tints[key]
+
+
+static func _mean_color(mesh: ArrayMesh) -> Color:
+	var sum := Vector3.ZERO
+	var count := 0
+	for i: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as StandardMaterial3D
+		if mat != null and mat.emission_enabled:
+			continue
+		var cols: Variant = mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
+		if not cols is PackedColorArray:
+			continue
+		for c: Color in cols as PackedColorArray:
+			sum += Vector3(c.r, c.g, c.b)
+			count += 1
+	if count == 0:
+		return NeonPalette.BUILDING_BASE[0]
+	sum /= float(count)
+	return Color(sum.x, sum.y, sum.z)
+
+
+static func _entry(key: String) -> Dictionary:
+	if not _cache.has(key):
+		_cache[key] = _load(key)
+	return _cache[key]
+
+
+static func _load(key: String) -> Dictionary:
+	var raw := _raw(key)
+	return {
+		"aabb": raw.near.get_aabb(),
+		"near": raw.near,
+		"far": raw.far,
+		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
+		"foot": raw.foot,
+		"anchor": raw.anchor,
+	}
+
+
+## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
+static func _raw(key: String) -> BuildingMeshCache:
+	var hit := BuildingMeshCache.read(path(key))
+	if hit != null:
+		return hit
+	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
+	var out := BuildingMeshCache.new()
+	out.near = GlbFlattener.flatten(root, SKIP, true)
+	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
+	brighten_windows(out.near)
+	out.near = SurfaceMerger.merge(out.near)
+	if far.get_surface_count() == 0:
+		out.far = box_mesh(out.near.get_aabb())
+	else:
+		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
+		out.far = FarMerger.merge(far)
+	out.far = FarMatch.apply(key, out.near, out.far)
+	out.lod = GlbMeta.lod(root)
+	out.foot = _footprint(root)
+	out.anchor = _anchor(root)
+	root.free()
+	BuildingMeshCache.write(path(key), out)
+	return out
+
+
+static func _footprint(root: Node) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var raw: Variant = _json(root, &"grundriss_json")
+	if raw is Array:
+		for v: Variant in raw:
+			out.append(Vector2(float(v[0]), float(v[1])))
+	return out
+
+
+static func _anchor(root: Node) -> Variant:
+	var raw: Variant = _json(root, &"spitze_anschluss_json")
+	if not raw is Dictionary:
+		return null
+	var d: Dictionary = raw
+	return Vector3(float(d["x_m"]), float(d["z_m"]), -float(d["y_m"]))
+
+
+## Extra [key] as JSON; null if the GLB doesn't have it.
+static func _json(root: Node, key: StringName) -> Variant:
+	if not GlbMeta.extras(root).has(key):
+		return null
+	return GlbMeta.json_extra(root, key)
+
+
+## Window light bright and opaque: otherwise near is much darker than the far texture
+## and the windows seemed to go out when getting closer. Opaque saves the prepass.
+static func brighten_windows(mesh: ArrayMesh) -> void:
+	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
+
+
+## Materials with [part] in their name get emission strength [energy]; [opaque] makes them opaque.
+static func _set_energy(mesh: ArrayMesh, part: String, energy: float, opaque: bool) -> void:
+	for i: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as StandardMaterial3D
+		if mat == null or not mat.resource_name.contains(part):
+			continue
+		if not _bright.has(mat):
+			var lit := mat.duplicate() as StandardMaterial3D
+			if opaque:
+				lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+				lit.albedo_color.a = 1.0
+			lit.emission_energy_multiplier = energy
+			_bright[mat] = lit
+		mesh.surface_set_material(i, _bright[mat])
+
+
+## Dark box as the far stage for GLBs without a `_fern` mesh.
+static func box_mesh(box: AABB) -> Mesh:
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
+	mesh.material = mat
+	var arr := ArrayMesh.new()
+	var arrays := mesh.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in verts.size():
+		verts[i] += box.get_center()
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	arr.surface_set_material(0, mat)
+	return arr

@@ -1,0 +1,174 @@
+class_name AvatarController
+extends Node3D
+## Player figure on foot: the [Avatar] from the own profile, camera like in third-person games.
+##
+## WASD or left stick walk relative to the camera, the figure turns into the walking direction;
+## mouse or right stick rotate the camera, Shift runs. The figure stays at y = 0 and
+## is pushed out of the building lots [member lots].
+
+## Walking and running speed in m/s.
+const WALK_SPEED: float = 1.8
+const RUN_SPEED: float = 5.0
+## How quickly the figure turns into the walking direction (per second).
+const TURN_RATE: float = 10.0
+## Body radius for collision in m.
+const RADIUS: float = 0.4
+## Camera: rad per mouse pixel and rad/s at full stick (sensitivity 1).
+const MOUSE_SPEED: float = 0.0035
+const STICK_SPEED: float = 2.8
+
+## Facing of the figure around y; 0 means facing +z.
+var yaw: float = 0.0
+## Obstacles: the city's building lots.
+var lots: Array[Rect2] = []
+## Real building footprints; when set they replace [member lots] while walking.
+var walls: FootprintGrid = null
+## The follow camera (doesn't rotate with the figure).
+var camera: OrbitCamera
+## Die sichtbare Figur.
+var body: Avatar
+## Interiors: `func(from: Vector3, to: Vector3) -> Variant`; a Vector3 replaces
+## the lot collision (walls, floor height), null means outdoors.
+var blocker: Callable = Callable()
+## Interiors: `func(pivot: Vector3, at: Vector3) -> Vector3`, moves the camera in front of walls.
+var camera_clip: Callable = Callable()
+## Profile the figure is built from.
+var _profile: Dictionary = {}
+
+
+## Creates figure and camera; [param profile] like [member ClientState.avatar].
+func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
+	lots = p_lots
+	body = Avatar.new()
+	add_child(body)
+	show_profile(profile)
+	camera = OrbitCamera.new()
+	camera.top_level = true
+	add_child(camera)
+	add_child(MouseCapture.new())
+
+
+## Dresses the figure according to [param profile]; nothing happens without a change.
+func show_profile(profile: Dictionary) -> void:
+	if body == null or (body.config != null and profile == _profile):
+		return
+	_profile = profile.duplicate(true)
+	body.apply(AvatarProfile.config(profile))
+
+
+## Puts the figure at [param pos] (xz) facing [param p_yaw], camera behind it.
+func place(pos: Vector2, p_yaw: float) -> void:
+	yaw = p_yaw
+	var at := Vector3(pos.x, position.y, pos.y)
+	position = _move(at, at)  # Jump: no wall check along the way
+	rotation = Vector3(0.0, yaw, 0.0)
+	if camera != null:
+		camera.reset_behind(yaw)
+		_follow(0.0)
+
+
+## Facing as a vector in the xz plane.
+func forward() -> Vector2:
+	return Vector2(sin(yaw), cos(yaw))
+
+
+## Desired walk in the xz plane from [param input] (x right, y forward), relative to the camera.
+static func wish_direction(input: Vector2, camera_yaw: float) -> Vector2:
+	var ahead := Vector2(sin(camera_yaw), cos(camera_yaw))
+	var right := Vector2(-ahead.y, ahead.x)
+	return (right * input.x + ahead * input.y).limit_length(1.0)
+
+
+func _physics_process(delta: float) -> void:
+	# In menus stick and keys belong to the menu (in multiplayer the world keeps running).
+	var input := Vector2.ZERO
+	if not MouseCapture.blocked(get_tree()):
+		_look_with_stick(delta)
+		input = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+	var dir := wish_direction(input, camera.yaw)
+	step(delta, dir, Input.is_action_pressed("avatar_run"))
+	_follow(delta)
+
+
+## The mouse rotates the captured camera, the wheel changes the distance.
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look_by(motion.screen_relative * MOUSE_SPEED)
+	var wheel := event as InputEventMouseButton
+	if wheel != null and wheel.pressed:
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera.zoom(-1.0)
+		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera.zoom(1.0)
+
+
+## Rotates the camera by [param amount] (rad; positive y = mouse/stick down).
+func look_by(amount: Vector2) -> void:
+	var controls: ControlsSettings = Settings.data.controls
+	var up := amount.y if controls.invert_y else -amount.y
+	camera.look(amount.x * controls.look_sensitivity, up * controls.look_sensitivity)
+
+
+## One movement step in direction [param dir] (length 0..1 = fraction of the speed).
+func step(delta: float, dir: Vector2, run: bool) -> void:
+	if dir.length() > 0.01:
+		var turn := 1.0 - exp(-TURN_RATE * delta)
+		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
+	var speed: float = RUN_SPEED if run else WALK_SPEED
+	var before: Vector3 = position
+	var f: Vector2 = dir * speed * delta
+	position = _move(position, position + Vector3(f.x, 0.0, f.y))
+	rotation = Vector3(0.0, yaw, 0.0)
+	if body != null:
+		# Against a wall the figure stands still.
+		var moved: float = position.distance_to(before)
+		body.motion.move(moved / delta if delta > 0.0 else 0.0)
+
+
+func _look_with_stick(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick != Vector2.ZERO:
+		look_by(stick * STICK_SPEED * delta)
+
+
+func _follow(delta: float) -> void:
+	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0)
+	camera.follow(pivot, lots, delta)
+	if camera_clip.is_valid() and camera.is_inside_tree():
+		camera.global_position = camera_clip.call(pivot, camera.global_position)
+
+
+## Indoors [member blocker] decides the position, outdoors the lots.
+func _move(from: Vector3, to: Vector3) -> Vector3:
+	if blocker.is_valid():
+		var inside: Variant = blocker.call(from, to)
+		if inside != null:
+			return inside as Vector3
+	return _collide(to)
+
+
+## Pushes the point out of all building lots and keeps it on the ground.
+func _collide(p: Vector3) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	if walls != null:
+		q = walls.push_out(q, RADIUS)
+		return Vector3(q.x, 0.0, q.y)
+	for r: Rect2 in lots:
+		var grown: Rect2 = r.grow(RADIUS)
+		if not grown.has_point(q):
+			continue
+		var dl: float = q.x - grown.position.x
+		var dr: float = grown.end.x - q.x
+		var dt: float = q.y - grown.position.y
+		var db: float = grown.end.y - q.y
+		var best: float = minf(minf(dl, dr), minf(dt, db))
+		if best == dl:
+			q.x = grown.position.x
+		elif best == dr:
+			q.x = grown.end.x
+		elif best == dt:
+			q.y = grown.position.y
+		else:
+			q.y = grown.end.y
+	return Vector3(q.x, 0.0, q.y)

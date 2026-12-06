@@ -1,0 +1,115 @@
+class_name LodSwitch
+extends Node
+## Switches building stacks between near and far with hysteresis: up to [constant HYSTERESIS] before
+## the limit it stays "near", only that far beyond it becomes "far"; in between the old
+## state applies. So nothing flips back and forth while driving. Both halves of a stack have
+## the same center, so exactly one is always visible (Godot's visibility range
+## margins left gaps in the transition band).
+
+const HYSTERESIS := 15.0
+## Check again once the camera has moved this far (m).
+const STEP := 3.0
+const META_FAR := &"lod_far"
+
+var _nodes: Array[Node3D] = []
+var _centers: PackedVector3Array = []
+var _limits: PackedFloat32Array = []
+var _fresh: Array[int] = []
+var _last := Vector3.INF
+
+
+## Registers [node]: [param far] = far half, limit [param limit] around [param center].
+func add(node: Node3D, center: Vector3, limit: float, far: bool) -> void:
+	node.set_meta(META_FAR, far)
+	_fresh.append(_nodes.size())
+	_nodes.append(node)
+	_centers.append(center)
+	_limits.append(limit)
+
+
+## Hangs [param mesh] as far half under [param root] (islands) and registers it.
+func add_far_mesh(root: Node3D, label: String, mesh: Mesh, center: Vector3, limit: float) -> void:
+	var far := MeshInstance3D.new()
+	far.name = label
+	far.mesh = mesh
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(far)
+	add(far, center, limit, true)
+
+
+## true = show the far half; [param was_far] applies inside the hysteresis band.
+static func wants_far(distance: float, limit: float, was_far: bool) -> bool:
+	if distance > limit + HYSTERESIS:
+		return true
+	if distance < limit - HYSTERESIS:
+		return false
+	return was_far
+
+
+## Shows the far ([param far]) or near half everywhere, until the next [method update]
+## after a camera move (image comparison).
+func force(far: bool) -> void:
+	for node: Node3D in _nodes:
+		if is_instance_valid(node):
+			node.visible = node.get_meta(META_FAR) == far
+	_fresh.clear()
+	_last = Vector3.INF
+
+
+## Center of a stack from its placements.
+static func center_of(xfs: Array[Transform3D]) -> Vector3:
+	var sum := Vector3.ZERO
+	for x: Transform3D in xfs:
+		sum += x.origin
+	return sum / maxi(xfs.size(), 1)
+
+
+func _process(_delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		update(cam.global_position)
+
+
+## Adapts all stacks to camera position [param eye]; new ones at once, others only after [constant STEP].
+func update(eye: Vector3) -> void:
+	for i: int in _fresh:
+		_apply(i, eye, true)
+	_fresh.clear()
+	if eye.distance_to(_last) < STEP:
+		return
+	_last = eye
+	var dead := false
+	for i: int in _nodes.size():
+		if is_instance_valid(_nodes[i]):
+			_apply(i, eye, false)
+		else:
+			dead = true
+	if dead:
+		_compact()
+
+
+func _apply(i: int, eye: Vector3, initial: bool) -> void:
+	if not is_instance_valid(_nodes[i]):
+		return
+	var node := _nodes[i]
+	var far: bool = node.get_meta(META_FAR)
+	var d := eye.distance_to(_centers[i])
+	var now_far := d > _limits[i]
+	if not initial:
+		now_far = wants_far(d, _limits[i], node.get_meta(&"lod_is_far", now_far))
+	node.set_meta(&"lod_is_far", now_far)
+	node.visible = now_far == far
+
+
+func _compact() -> void:
+	var keep := 0
+	for i: int in _nodes.size():
+		if not is_instance_valid(_nodes[i]):
+			continue
+		_nodes[keep] = _nodes[i]
+		_centers[keep] = _centers[i]
+		_limits[keep] = _limits[i]
+		keep += 1
+	_nodes.resize(keep)
+	_centers.resize(keep)
+	_limits.resize(keep)

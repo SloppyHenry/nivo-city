@@ -1,0 +1,5 @@
+{
+	"_hinweis": "Wohnungen (GI Phase B): Jedes Konto hat vorerst dieselbe Startwohnung. 'eingang': Gebäude, deren Aufzug eine Taste W (Wohnung) hat.",
+	"start_wohnung": "innen/wohnen/einzimmer",
+	"eingang": ["hochhaeuser/mt_wohn"]
+}

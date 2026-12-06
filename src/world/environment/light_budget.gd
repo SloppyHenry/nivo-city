@@ -1,0 +1,215 @@
+class_name LightBudget
+extends Node3D
+## Light budget: keeps a pool of real [OmniLight3D] nodes.
+##
+## Only the N sources closest to the camera ever cast light.
+## N comes from [member GraphicsSettings.light_quality] and is rebuilt
+## on [signal Settings.changed]. All other sources only glow
+## via emission (see [LampLayout]). The sources are sorted once into 32 m grid
+## buckets; only the buckets around the camera are checked.
+## When a source changes, the light fades out and back in over 0.3 s.
+
+## Range of the real lights: 13 m reaches the facades behind the
+## sidewalks (8 to 14 m from the roadway center). The ambient light adds
+## to the facade brightness.
+const LIGHT_RANGE: float = 13.0
+## Light energy per lamp. The look reference used strength 14; Godot
+## stacks several real lights on the same surface, hence 3 – otherwise the
+## ground in front of the camera blows out to pure white.
+const LIGHT_ENERGY: float = 3.0
+## Default height of the lamp head above the source point when none is passed
+## per source (per lamp type from the GLB extras).
+const LIGHT_HEIGHT: float = 4.9
+## Interval of the light distribution update in seconds.
+const UPDATE_INTERVAL: float = 0.25
+## Edge length of a grid bucket the sources are sorted into.
+const BUCKET_SIZE: float = 32.0
+## Buckets checked around the camera (radius around the camera bucket).
+const BUCKET_RANGE: int = 3
+## Time in which a light fades out and back in when its source changes.
+const FADE_SECONDS: float = 0.3
+
+## Source points of the lamps (same index as [member _colors]).
+var _sources: Array[Vector3] = []
+## Farbe je Quelle.
+var _colors: Array[Color] = []
+## Height per source above the source point; empty = [constant LIGHT_HEIGHT] everywhere.
+var _heights: Array[float] = []
+## Active real lights, at most as many as the budget allows.
+var _pool: Array[OmniLight3D] = []
+## Countdown until the next update.
+var _timer: float = 0.0
+## Source indices per grid bucket; sorted once on build.
+var _buckets: Dictionary = {}
+## Source index per light; -1 = never assigned.
+var _assigned: Array[int] = []
+## New source index while fading out; -1 = no change in progress.
+var _pending: Array[int] = []
+
+
+## Takes the sources and colors and builds the pool right away.
+## [heights] optional: light height per source (per lamp type from the
+## GLB extras); without it [constant LIGHT_HEIGHT] applies everywhere.
+func setup(sources: Array[Vector3], colors: Array[Color], heights: Array[float] = []) -> void:
+	_sources.assign(sources.duplicate())
+	_colors.assign(colors.duplicate())
+	_heights.assign(heights.duplicate())
+	_rebuild_pool()
+	_index_buckets()
+	_refresh()
+
+
+## Additional sources (yard and wind turbine lamps); the pool is rebuilt.
+func add_sources(sources: Array[Vector3], colors: Array[Color]) -> void:
+	_sources.append_array(sources)
+	_colors.append_array(colors)
+	_rebuild_pool()
+	_index_buckets()
+	_refresh()
+
+
+## React to settings changes.
+func _ready() -> void:
+	Settings.changed.connect(_on_settings_changed)
+
+
+## With a new light quality the pool has to be resized.
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"graphics":
+		_rebuild_pool()
+	_refresh()
+
+
+## Number of real lights for a quality level.
+static func budget_for(quality: int) -> int:
+	return int(SettingsOptions.LIGHT_BUDGET.get(quality, 0))
+
+
+## Bring the pool to the wanted size: add new lights, remove the last ones.
+func _rebuild_pool() -> void:
+	var wanted: int = mini(budget_for(Settings.data.graphics.light_quality), _sources.size())
+	while _pool.size() < wanted:
+		var light := OmniLight3D.new()
+		light.omni_range = LIGHT_RANGE
+		light.light_energy = LIGHT_ENERGY
+		light.shadow_enabled = false
+		add_child(light)
+		_pool.append(light)
+		_assigned.append(-1)
+		_pending.append(-1)
+	while _pool.size() > wanted:
+		var last: OmniLight3D = _pool.pop_back()
+		last.queue_free()
+		_assigned.pop_back()
+		_pending.pop_back()
+
+
+## Fades running changes and updates the distribution every few seconds.
+func _process(delta: float) -> void:
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = UPDATE_INTERVAL
+		_refresh()
+	for i: int in _pool.size():
+		var light: OmniLight3D = _pool[i]
+		if _pending[i] >= 0:
+			var out: float = light.light_energy - LIGHT_ENERGY * delta / FADE_SECONDS
+			light.light_energy = maxf(out, 0.0)
+			if out <= 0.0:
+				_apply(i, _pending[i])
+				_pending[i] = -1
+		elif light.light_energy < LIGHT_ENERGY:
+			light.light_energy = minf(
+				light.light_energy + LIGHT_ENERGY * delta / FADE_SECONDS, LIGHT_ENERGY
+			)
+
+
+## Puts the lights on the sources closest to the camera in the bucket window.
+## Changed sources fade out first (see [func _process]).
+func _refresh() -> void:
+	if _pool.is_empty():
+		return
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var cam: Camera3D = vp.get_camera_3d()
+	if cam == null:
+		return
+	var idx: PackedInt32Array = _pick(_buckets, _sources, cam.global_position, _pool.size())
+	for i: int in idx.size():
+		if _assigned[i] >= 0 and _assigned[i] != idx[i]:
+			_pending[i] = idx[i]
+		else:
+			_apply(i, idx[i])
+
+
+## Moves a light to its new source point and remembers the index.
+func _apply(index: int, source_index: int) -> void:
+	_assigned[index] = source_index
+	var height: float = LIGHT_HEIGHT
+	if source_index < _heights.size():
+		height = _heights[source_index]
+	_pool[index].position = _sources[source_index] + Vector3.UP * height
+	_pool[index].light_color = _colors[source_index]
+
+
+## Sorts the sources into the grid buckets once.
+func _index_buckets() -> void:
+	_buckets = _bucket_map(_sources)
+
+
+## Indices of the nearest sources in the bucket window around the origin point.
+static func _pick(
+	buckets: Dictionary, points: Array[Vector3], origin: Vector3, count: int
+) -> PackedInt32Array:
+	var candidates: Array[int] = []
+	var cell := bucket_of(origin)
+	for dx: int in range(-BUCKET_RANGE, BUCKET_RANGE + 1):
+		for dz: int in range(-BUCKET_RANGE, BUCKET_RANGE + 1):
+			for i: int in buckets.get(Vector2i(cell.x + dx, cell.y + dz), PackedInt32Array()):
+				candidates.append(i)
+	candidates.sort_custom(
+		func(a: int, b: int) -> bool:
+			return points[a].distance_squared_to(origin) < points[b].distance_squared_to(origin)
+	)
+	var result := PackedInt32Array()
+	for k: int in mini(count, candidates.size()):
+		result.append(candidates[k])
+	return result
+
+
+## Grid cell of the point (bucket edge BUCKET_SIZE); y is the height and is ignored.
+static func bucket_of(point: Vector3) -> Vector2i:
+	return Vector2i(int(floor(point.x / BUCKET_SIZE)), int(floor(point.z / BUCKET_SIZE)))
+
+
+## Sorts the points once into a dictionary of bucket indices.
+static func _bucket_map(points: Array[Vector3]) -> Dictionary:
+	var map := {}
+	for i: int in points.size():
+		var cell := bucket_of(points[i])
+		var bucket: PackedInt32Array = map.get(cell, PackedInt32Array())
+		bucket.append(i)
+		map[cell] = bucket
+	return map
+
+
+## Indices closest to the camera from the bucket window — like [func nearest]
+## if all points lie in the window. For tests.
+static func bucketed(points: Array[Vector3], origin: Vector3, count: int) -> PackedInt32Array:
+	return _pick(_bucket_map(points), points, origin, count)
+
+
+## Indices of the [count] nearest points, sorted by ascending distance.
+static func nearest(points: Array[Vector3], origin: Vector3, count: int) -> PackedInt32Array:
+	var order: Array[int] = []
+	for i: int in points.size():
+		order.append(i)
+	order.sort_custom(
+		func(a: int, b: int) -> bool:
+			return points[a].distance_squared_to(origin) < points[b].distance_squared_to(origin)
+	)
+	var result := PackedInt32Array()
+	for k: int in mini(count, order.size()):
+		result.append(order[k])
+	return result

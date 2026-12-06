@@ -1,0 +1,109 @@
+{
+ "kopf": {
+  "crt": "Röhrenmonitor",
+  "flach": "Flachbildschirm",
+  "rund": "Rundmonitor",
+  "handy": "Smartphone",
+  "tv": "Fernseher",
+  "laptop": "Laptop",
+  "tablet": "Tablet",
+  "konsole": "Konsole",
+  "terminal": "Terminal",
+  "uhr": "Smartwatch"
+ },
+ "oberteil": {
+  "tshirt": "T-Shirt",
+  "tanktop": "Tanktop",
+  "langarm": "Langarmshirt",
+  "hemd": "Hemd",
+  "hoodie": "Hoodie",
+  "pulli": "Pullover",
+  "bauchfrei": "Bauchfrei"
+ },
+ "hose": {
+  "hose": "Hose",
+  "shorts": "Shorts",
+  "rock": "Rock",
+  "midirock": "Midirock",
+  "leggings": "Leggings",
+  "cargo": "Cargohose",
+  "kleid": "Kleid"
+ },
+ "jacke": {
+  "keine": "Keine",
+  "bomber": "Bomberjacke",
+  "leder": "Lederjacke",
+  "regenmantel": "Regenmantel",
+  "weste_led": "LED-Weste",
+  "mantel": "Mantel"
+ },
+ "schuhe": {
+  "sneaker": "Sneaker",
+  "hightop": "High-Tops",
+  "stiefel": "Stiefel",
+  "sandalen": "Sandalen",
+  "plateau": "Plateau-Schuhe"
+ },
+ "accessoires": {
+  "ohrringe": "Ohrringe",
+  "handy": "Smartphone",
+  "tasche": "Tasche",
+  "rucksack": "Rucksack",
+  "regenschirm": "Regenschirm",
+  "hoergeraet": "Hörgerät",
+  "uhr_led": "LED-Uhr",
+  "antenne": "Antenne",
+  "gehstock": "Gehstock",
+  "blindenstock": "Blindenstock",
+  "rollator": "Rollator",
+  "rollstuhl": "Rollstuhl",
+  "beinprothese": "Beinprothese",
+  "armprothese": "Armprothese"
+ },
+ "frisur": {
+  "glatze": "Glatze",
+  "stoppel": "Stoppeln",
+  "kurz": "Kurzhaar",
+  "seitenscheitel": "Seitenscheitel",
+  "bob": "Bob",
+  "lang": "Langhaar",
+  "locken": "Locken",
+  "afro": "Afro",
+  "locs": "Locs",
+  "zoepfe": "Zöpfe",
+  "dutt": "Dutt",
+  "pferdeschwanz": "Pferdeschwanz",
+  "undercut": "Undercut",
+  "irokese": "Irokese",
+  "space_buns": "Space Buns"
+ },
+ "kopfbedeckung": {
+  "cap": "Cap",
+  "muetze": "Mütze",
+  "hut": "Hut",
+  "kopftuch": "Kopftuch",
+  "turban": "Turban",
+  "kopfhoerer": "Kopfhörer",
+  "stirnband": "Stirnband",
+  "katzenohren": "Katzenohren",
+  "bandana": "Bandana"
+ },
+ "gesicht": {
+  "neutral": "Neutral",
+  "froh": "Froh",
+  "lachen": "Lachen",
+  "cool": "Cool",
+  "zwinkern": "Zwinkern",
+  "verliebt": "Verliebt",
+  "sterne": "Sternenaugen",
+  "muede": "Müde",
+  "verwirrt": "Verwirrt",
+  "ueberrascht": "Überrascht",
+  "wuetend": "Wütend",
+  "traurig": "Traurig",
+  "musik": "Musik",
+  "herz": "Herz",
+  "fehler": "Fehler",
+  "laden": "Lädt …"
+ }
+}

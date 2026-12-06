@@ -1,0 +1,245 @@
+class_name HouseCells
+extends RefCounted
+## Cell index of the city MultiMeshes in build mode: houses and small stuff (roof parts, front
+## yards, plants) per 120 m cell ([constant CityBuildings.CELL]). A change only rebuilds the stacks
+## of the touched cells ([method flush]) and the far stage of the touched 128 m tiles.
+## Islands (scene instances) stay untouched and cannot be removed.
+
+## Zelle (Vector2i) → Array[GlbPlacement].
+var _houses := {}
+var _kit := {}
+## Cell → Array[String]: built stacks "group/model@zx,zz" (for clearing).
+var _built := {}
+var _tiles := {}
+var _dirty := {}
+var _dirty_tiles := {}
+var _city: CityBuildings
+var _far: FarTiles
+## Houses hidden by road building no longer count (they are as good as removed).
+var hider: BuildingHider
+## Duration of the last [method flush] in ms.
+var last_flush_ms := 0.0
+## Terrain that houses and small stuff follow (null = flat, touch nothing).
+var ground: GroundHeight
+
+
+func setup(city: CityBuildings, far: FarTiles) -> void:
+	_city = city
+	_far = far
+	for p: GlbPlacement in city.placements:
+		_put(_houses, p)
+		_put(_tiles, p, true)
+	for p: GlbPlacement in city.kit:
+		_put(_kit, p)
+	for c: Vector2i in _houses:
+		_built[c] = _batches(c)
+	for c: Vector2i in _kit:
+		_built[c] = _batches(c)
+
+
+func add_house(p: GlbPlacement) -> void:
+	_lift(p, true)
+	_city.placements.append(p)
+	_put(_houses, p)
+	_put(_tiles, p, true)
+	_mark(p, true)
+
+
+func add_kit(p: GlbPlacement) -> void:
+	_lift(p, false)
+	_city.kit.append(p)
+	_put(_kit, p)
+	_mark(p, false)
+
+
+func remove_house(p: GlbPlacement) -> void:
+	_city.placements.erase(p)
+	_take(_houses, p)
+	_take(_tiles, p, true)
+	_mark(p, true)
+
+
+func remove_kit(p: GlbPlacement) -> void:
+	_city.kit.erase(p)
+	_take(_kit, p)
+	_mark(p, false)
+
+
+## All houses (without islands) with their center in the square around [pos] with half edge [r].
+func houses_near(pos: Vector2, r: float, with_islands: bool = false) -> Array[GlbPlacement]:
+	return _near(_houses, pos, r, with_islands)
+
+
+func kit_near(pos: Vector2, r: float) -> Array[GlbPlacement]:
+	return _near(_kit, pos, r, true)
+
+
+## The house (without islands) whose footprint contains [pos], otherwise null.
+func house_at(pos: Vector2) -> GlbPlacement:
+	for p: GlbPlacement in _near(_houses, pos, 40.0, false):
+		if p.footprint.size() >= 3 and Geometry2D.is_point_in_polygon(pos, p.footprint):
+			return p
+	return null
+
+
+## Footprints of all houses (islands too) around [pos] – the "taken" for snapping.
+func footprints_near(pos: Vector2, r: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for p: GlbPlacement in _near(_houses, pos, r, true):
+		if p.footprint.size() >= 3:
+			out.append(p.footprint)
+	return out
+
+
+## All houses of the cells that touch [box].
+func houses_in_box(box: Rect2) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for p: GlbPlacement in _near(
+		_houses, box.get_center(), maxf(box.size.x, box.size.y) * 0.5 + 30.0, true
+	):
+		if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
+			out.append(p)
+	return out
+
+
+## Puts houses and small stuff in square [box] onto the terrain (cells are marked for rebuild).
+func lift_area(box: Rect2) -> int:
+	var n := 0
+	var r := maxf(box.size.x, box.size.y) * 0.5 + 40.0
+	for house: bool in [true, false]:
+		var list := (
+			houses_near(box.get_center(), r, true) if house else kit_near(box.get_center(), r)
+		)
+		for p: GlbPlacement in list:
+			if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
+				if _lift(p, house):
+					_mark(p, house)
+					n += 1
+	return n
+
+
+## Moves [p] to the terrain height (difference to the last set height).
+func _lift(p: GlbPlacement, house: bool) -> bool:
+	if ground == null or p.group == IslandPlanner.GROUP:
+		return false
+	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
+	var y := TerrainFollow.house_height(ground, o, p.footprint if house else PackedVector2Array())
+	var old: float = p.get_meta(&"ty", 0.0)
+	if is_equal_approx(old, y):
+		return false
+	p.transform.origin.y += y - old
+	p.set_meta(&"ty", y)
+	return true
+
+
+## Rebuilds all changed cells and returns them. Duration in [member last_flush_ms].
+func flush() -> Array[Vector2i]:
+	var t0 := Time.get_ticks_usec()
+	var done: Array[Vector2i] = []
+	for c: Vector2i in _dirty:
+		_rebuild_cell(c)
+		done.append(c)
+	_dirty.clear()
+	for t: Vector2i in _dirty_tiles:
+		_far.rebuild_tile(t, _tiles.get(t, [] as Array[GlbPlacement]))
+	_dirty_tiles.clear()
+	last_flush_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	return done
+
+
+static func cell_of(p: GlbPlacement) -> Vector2i:
+	return Vector2i(
+		floori(p.transform.origin.x / CityBuildings.CELL),
+		floori(p.transform.origin.z / CityBuildings.CELL)
+	)
+
+
+## Name of the stack in the scene (like [CityBuildings] and [BuildingHider]).
+static func label_of(batch: String) -> String:
+	return batch.replace("/", "_").replace("@", "_").replace(",", "_")
+
+
+func _put(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
+	var c := _tile_of(p) if tile else cell_of(p)
+	if not dict.has(c):
+		dict[c] = [] as Array[GlbPlacement]
+	(dict[c] as Array[GlbPlacement]).append(p)
+
+
+func _take(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
+	var c := _tile_of(p) if tile else cell_of(p)
+	if dict.has(c):
+		(dict[c] as Array[GlbPlacement]).erase(p)
+
+
+static func _tile_of(p: GlbPlacement) -> Vector2i:
+	return BuildTiles.tile_of(Vector2(p.transform.origin.x, p.transform.origin.z))
+
+
+func _mark(p: GlbPlacement, house: bool) -> void:
+	_dirty[cell_of(p)] = true
+	if house:
+		_dirty_tiles[_tile_of(p)] = true
+
+
+func _gone(p: GlbPlacement) -> bool:
+	return hider != null and hider.is_hidden(p)
+
+
+func _near(dict: Dictionary, pos: Vector2, r: float, with_islands: bool) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	var lo := Vector2i(
+		floori((pos.x - r) / CityBuildings.CELL), floori((pos.y - r) / CityBuildings.CELL)
+	)
+	var hi := Vector2i(
+		floori((pos.x + r) / CityBuildings.CELL), floori((pos.y + r) / CityBuildings.CELL)
+	)
+	for x: int in range(lo.x, hi.x + 1):
+		for z: int in range(lo.y, hi.y + 1):
+			for p: GlbPlacement in dict.get(Vector2i(x, z), []):
+				if (with_islands or p.group != IslandPlanner.GROUP) and not _gone(p):
+					out.append(p)
+	return out
+
+
+## Stack names of cell [c] from the lists (without islands).
+func _batches(c: Vector2i) -> Array[String]:
+	var out: Array[String] = []
+	for dict: Dictionary in [_houses, _kit]:
+		for p: GlbPlacement in dict.get(c, []):
+			if p.group == IslandPlanner.GROUP:
+				continue
+			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+			if not out.has(b):
+				out.append(b)
+	return out
+
+
+func _rebuild_cell(c: Vector2i) -> void:
+	for b: String in _built.get(c, [] as Array[String]):
+		var label := label_of(b)
+		for n: String in [label, label + CityBuildings.FERN]:
+			var node := _city.get_node_or_null(n)
+			if node != null:
+				_city.remove_child(node)
+				node.free()
+	var groups := {}
+	for dict: Dictionary in [_houses, _kit]:
+		for p: GlbPlacement in dict.get(c, []):
+			if p.group == IslandPlanner.GROUP:
+				continue
+			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+			if not groups.has(b):
+				groups[b] = [] as Array[Transform3D]
+			(groups[b] as Array[Transform3D]).append(p.transform)
+	for b: String in groups:
+		_city.add_batch(b, groups[b], false)
+		_city.add_batch(b, groups[b], true)
+		var mid := _city.get_node_or_null(label_of(b) + CityBuildings.FERN) as GeometryInstance3D
+		if mid != null:
+			FarStage.adopt(mid)
+	_built[c] = _batches(c)
+	if hider != null:
+		for p: GlbPlacement in hider.hidden_list():
+			if cell_of(p) == c:
+				hider.rebind(p)

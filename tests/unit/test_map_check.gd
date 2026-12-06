@@ -1,0 +1,118 @@
+extends "res://tests/test_case.gd"
+## "Ready to play?" check with a deliberately broken map and budget comparison.
+
+
+func _base() -> MapData:
+	var m := MapTemplates.create(&"hauptachsen", 1, 11, "Prüfung")
+	m.buildings_placed = []
+	for i: int in 25:
+		m.buildings_placed.append({"key": "haeuser/test", "x": float(i * 4), "z": 20.0, "rot": 0.0})
+	return m
+
+
+func _ids(list: Array[Dictionary]) -> Array[String]:
+	var out: Array[String] = []
+	for e: Dictionary in list:
+		out.append(str(e.get("id", "")))
+	return out
+
+
+func test_clean_cross_has_no_errors() -> void:
+	var list := MapCheck.run(_base())
+	assert_false(MapCheck.has_errors(list))
+	assert_false(_ids(list).has("kein_start"))
+	assert_false(_ids(list).has("getrennte_teile"))
+	assert_false(_ids(list).has("zu_wenig_haeuser"))
+
+
+func test_broken_map_finds_all_categories() -> void:
+	var m := _base()
+	m.player_start = {"x": 100.0, "z": 100.0, "rot": 0.0}
+	m.nodes.append({"id": 100, "x": 2500.0, "z": 2500.0, "y": 0.0})
+	m.nodes.append({"id": 101, "x": 2540.0, "z": 2500.0, "y": 0.0})
+	m.segments.append(
+		{
+			"id": 999,
+			"a": 100,
+			"b": 101,
+			"class": "MAIN",
+			"kind": "strasse",
+			"name": "Insel",
+			"points": []
+		}
+	)
+	m.nodes[6]["y"] = 90.0
+	m.max_grade = [0.05, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14, 0.25, 0.05, 0.06, 0.70]
+	m.cul_de_sacs = []
+	m.gates = []
+	m.buildings_placed = m.buildings_placed.slice(0, 3)
+	var t0 := Time.get_ticks_usec()
+	for i: int in 400:
+		m.segments.append(
+			{
+				"id": 1000 + i,
+				"a": 0,
+				"b": 1,
+				"class": "MAIN",
+				"kind": "strasse",
+				"name": "Budget",
+				"points": []
+			}
+		)
+	var list := MapCheck.run(m)
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	print("B6 CHECK ms=%.2f" % ms)
+	assert_true(ms < 200.0, "Prüfung zu langsam: %.1f ms" % ms)
+	var ids := _ids(list)
+	assert_true(ids.has("kein_start"), str(ids))
+	assert_true(ids.has("getrennte_teile"), str(ids))
+	assert_true(ids.has("zu_steil"), str(ids))
+	assert_true(ids.has("sackgassen"), str(ids))
+	assert_true(ids.has("zu_wenig_haeuser"), str(ids))
+	assert_true(ids.has("budget"), str(ids))
+	assert_true(MapCheck.has_errors(list))
+	for e: Dictionary in list:
+		assert_true(str(e.get("text", "")).length() > 0)
+		assert_true(e.get("where") is Vector2)
+
+
+func test_start_on_small_island_still_reports_split_network() -> void:
+	var m := _base()
+	m.player_start = {"x": 2520.0, "z": 2500.0, "rot": 0.0}
+	m.nodes.append({"id": 100, "x": 2500.0, "z": 2500.0, "y": 0.0})
+	m.nodes.append({"id": 101, "x": 2540.0, "z": 2500.0, "y": 0.0})
+	m.segments.append(
+		{
+			"id": 999,
+			"a": 100,
+			"b": 101,
+			"class": "MAIN",
+			"kind": "strasse",
+			"name": "Insel",
+			"points": []
+		}
+	)
+	assert_true(_ids(MapCheck.run(m)).has("getrennte_teile"))
+
+
+func test_cross_is_playable_and_neontal_check_is_fast() -> void:
+	assert_false(
+		MapCheck.has_errors(MapCheck.run(MapTemplates.create(&"hauptachsen", 1, 3, "Test")))
+	)
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var t0 := Time.get_ticks_usec()
+	var list := MapCheck.run(m, 2900)
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	assert_true(ms < 200.0, "Neontal-Prüfung zu langsam: %.1f ms" % ms)
+	assert_true(list is Array[Dictionary])
+	for e: Dictionary in list:
+		assert_true(e.get("severity") == &"fehler" or e.get("severity") == &"warnung")
+
+
+func test_budget_is_calibrated_and_text_is_german() -> void:
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var values: Dictionary = MapBudget.measure(m, 2900)
+	var total := float(values["werte"].get("gesamt", 0.0))
+	assert_true(total > 65.0 and total < 85.0, "Budget %.1f %% nicht bei ~75%%" % total)
+	assert_true(str(values.get("text", "")).begins_with("Budget "))
+	assert_true(str(MapBudget.text_for({"gesamt": 50.0, "gebaeude": 1.0})).contains("50 %"))

@@ -1,0 +1,240 @@
+class_name PlayerModeSwitch
+extends Node
+## Switches between bird view (free camera), on foot ([AvatarController]) and car
+## ([DriveController]). G: bird view ↔ on foot, from the car back to bird view.
+## C or E: get in and out. Esc in the car or on foot: back to bird view.
+
+## The mode changed.
+signal mode_changed(mode: Mode)
+## Player position (xz, facing, mode), per physics step and after mode changes.
+signal pose_changed(pos: Vector2, yaw: float, mode: Mode)
+
+enum Mode { VOGEL, FUSS, AUTO }
+## Wish from a key.
+enum Wish { NONE, WALK, CAR, BIRD }
+
+## Largest figure–car distance for getting in, in m.
+const ENTER_RADIUS: float = 6.0
+## Return values of [method _near_car] without an AI car index.
+const NO_CAR := -1
+const PARKED_CAR := -2
+## Sideways distance of the figure to the car when getting out, in m.
+const EXIT_SIDE: float = 2.5
+
+var mode: Mode = Mode.VOGEL
+## false in multiplayer: no switch to bird view (Esc stays with the pause menu).
+var bird_allowed: bool = true
+var avatar: AvatarController = null
+## Own profile according to the server (see [method show_profile]).
+var _profile: Dictionary = {}
+var _camera: DebugCamera
+var _city: CityLife
+var _drive: DriveController
+
+
+## Connects free camera, city life and car control.
+func setup(camera: DebugCamera, city: CityLife, drive: DriveController) -> void:
+	_camera = camera
+	_city = city
+	_drive = drive
+	_drive.driving_changed.connect(_on_driving_changed)
+	# Only at the end of the frame: after the switch the figure is often moved again (loading).
+	mode_changed.connect(func(_mode: Mode) -> void: report_pose.call_deferred())
+
+
+## Takes over the profile confirmed by the server. Without a figure it is prebuilt once
+## so the first switch to on-foot doesn't stutter (the parts stay in memory).
+func show_profile(profile: Dictionary) -> void:
+	if profile == _profile:
+		return
+	_profile = profile.duplicate(true)
+	if avatar != null:
+		avatar.show_profile(_profile)
+	else:
+		var warm := Avatar.new()
+		warm.apply(AvatarProfile.config(_profile))
+		warm.free()
+
+
+## Target mode from the current mode and the wish; [param car_near] = car in reach,
+## [param bird] = bird view allowed.
+static func next(current: Mode, wish: Wish, car_near: bool, bird: bool = true) -> Mode:
+	var target := _target(current, wish, car_near)
+	return current if target == Mode.VOGEL and not bird else target
+
+
+static func _target(current: Mode, wish: Wish, car_near: bool) -> Mode:
+	match wish:
+		Wish.WALK:
+			return Mode.FUSS if current == Mode.VOGEL else Mode.VOGEL
+		Wish.BIRD:
+			return Mode.VOGEL
+		Wish.CAR:
+			if current == Mode.AUTO:
+				return Mode.FUSS
+			if current == Mode.FUSS and car_near:
+				return Mode.AUTO
+			if current == Mode.VOGEL:
+				return Mode.AUTO
+	return current
+
+
+## Index of the nearest point within [param radius] around [param at], otherwise −1.
+static func nearest(points: Array[Vector2], at: Vector2, radius: float) -> int:
+	return DriveController.pick_index(points, at, radius)
+
+
+## The player's spot in the xz plane: car, figure or the free camera's look-at target.
+func spot() -> Vector2:
+	if mode == Mode.AUTO and _drive.car != null:
+		return Vector2(_drive.car.position.x, _drive.car.position.z)
+	if mode == Mode.FUSS and avatar != null:
+		return Vector2(avatar.position.x, avatar.position.z)
+	return Vector2(_camera.target.x, _camera.target.z)
+
+
+## Facing around y matching [method spot].
+func heading() -> float:
+	if mode == Mode.AUTO and _drive.car != null:
+		return _drive.car.physics.yaw
+	if mode == Mode.FUSS and avatar != null:
+		return avatar.yaw
+	return _camera.yaw
+
+
+## Reports the current position through [signal pose_changed].
+func report_pose() -> void:
+	if _camera != null:
+		pose_changed.emit(spot(), heading(), mode)
+
+
+func _physics_process(_delta: float) -> void:
+	report_pose()
+
+
+## Puts the player at [param pos] facing [param yaw] in mode [param wanted]. Nobody is
+## put into a car this way.
+func put(pos: Vector2, yaw: float, wanted: Mode) -> void:
+	if wanted == Mode.VOGEL and not bird_allowed:
+		wanted = Mode.FUSS
+	if _drive.car != null:
+		_drive.car.place(pos, yaw)
+	# Whoever walks appears at the free camera's look-at target.
+	_camera.target = Vector3(pos.x, 0.0, pos.y)
+	if wanted != Mode.AUTO and mode != wanted:
+		_enter(wanted)
+	if mode == Mode.VOGEL and not bird_allowed:
+		_enter(Mode.FUSS)
+	if mode == Mode.FUSS and avatar != null:
+		avatar.place(pos, yaw)
+
+
+## Translates keys into wishes and switches the mode.
+func _unhandled_input(event: InputEvent) -> void:
+	var wish: Wish = _wish(event)
+	if wish == Wish.NONE:
+		return
+	get_viewport().set_input_as_handled()
+	var target: Mode = next(mode, wish, _near_car() != NO_CAR, bird_allowed)
+	if target != mode:
+		_enter(target)
+
+
+## Wish from the event; Esc only counts outside the bird view, E only on foot/in the car.
+func _wish(event: InputEvent) -> Wish:
+	if event.is_action_pressed("toggle_walk"):
+		return Wish.WALK
+	if event.is_action_pressed("toggle_drive"):
+		return Wish.CAR
+	if mode != Mode.VOGEL and event.is_action_pressed("enter_car"):
+		return Wish.CAR
+	if bird_allowed and mode != Mode.VOGEL and event.is_action_pressed("ui_cancel"):
+		return Wish.BIRD
+	return Wish.NONE
+
+
+## Switches to the target mode.
+func _enter(target: Mode) -> void:
+	var from: Mode = mode
+	var spot := Vector2(_camera.target.x, _camera.target.z)
+	var yaw: float = _camera.yaw + PI
+	if from == Mode.AUTO:
+		spot = Vector2(_drive.car.position.x, _drive.car.position.z)
+		yaw = _drive.car.physics.yaw
+		mode = target
+		_drive.release(target == Mode.VOGEL)
+	elif from == Mode.FUSS:
+		spot = Vector2(avatar.position.x, avatar.position.z)
+		yaw = avatar.yaw
+	match target:
+		Mode.VOGEL:
+			_remove_avatar()
+			_camera.target = Vector3(spot.x, 0.0, spot.y)
+			_camera.process_mode = Node.PROCESS_MODE_INHERIT
+			_camera.make_current()
+		Mode.FUSS:
+			var side: float = EXIT_SIDE if from == Mode.AUTO else 0.0
+			_spawn_avatar(spot + Vector2(cos(yaw), -sin(yaw)) * side, yaw)
+		Mode.AUTO:
+			_enter_car(from)
+	_set_mode(from, target)
+
+
+## Gets into a car: on foot the nearest one in reach, in bird view the one in the screen center.
+func _enter_car(from: Mode) -> void:
+	if from == Mode.FUSS:
+		var i: int = _near_car()
+		_remove_avatar()
+		if i == PARKED_CAR:
+			_drive.resume()
+		else:
+			_drive.start(_city.vehicles.vehicles[i])
+	else:
+		_drive.take_center()
+
+
+## Puts the figure at [param pos] and activates its camera.
+func _spawn_avatar(pos: Vector2, yaw: float) -> void:
+	avatar = AvatarController.new()
+	avatar.name = "Avatar"
+	avatar.setup(_city.lots, _profile)
+	avatar.walls = _city.walls
+	_city.get_parent().add_child(avatar)
+	avatar.place(pos, yaw)
+	_camera.process_mode = Node.PROCESS_MODE_DISABLED
+	avatar.camera.make_current()
+
+
+## Figur entfernen.
+func _remove_avatar() -> void:
+	if avatar != null:
+		avatar.queue_free()
+		avatar = null
+
+
+## Index of the nearest AI car within the figure's reach, [constant PARKED_CAR] for the
+## parked car, otherwise [constant NO_CAR].
+func _near_car() -> int:
+	if avatar == null or _city.vehicles == null:
+		return -1
+	var points: Array[Vector2] = []
+	for v: Vehicle in _city.vehicles.vehicles:
+		points.append(Vector2(v.position.x, v.position.z))
+	var p := _drive.parked
+	if p != null:
+		points.append(Vector2(p.position.x, p.position.z))
+	var i := nearest(points, Vector2(avatar.position.x, avatar.position.z), ENTER_RADIUS)
+	return PARKED_CAR if p != null and i == points.size() - 1 else i
+
+
+## Takes over the target mode; a failed get-in (no car) stays in the starting mode.
+func _set_mode(from: Mode, target: Mode) -> void:
+	mode = target if target != Mode.AUTO or _drive.car != null else from
+	mode_changed.emit(mode)
+
+
+## Car takeover via mouse click in bird view.
+func _on_driving_changed(active: bool) -> void:
+	if active and mode == Mode.VOGEL:
+		mode = Mode.AUTO
+		mode_changed.emit(mode)

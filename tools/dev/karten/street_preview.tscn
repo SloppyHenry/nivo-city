@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/environment/pixel_viewport.tscn" id="2_pixel"]
+[ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="3_env"]
+[ext_resource type="Script" path="res://src/world/environment/debug_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://src/world/streets/street_builder.gd" id="5_streets"]
+[ext_resource type="Script" path="res://src/world/city/city_buildings.gd" id="6_buildings"]
+
+[node name="World" type="Node"]
+
+[node name="PixelViewport" parent="." instance=ExtResource("2_pixel")]
+
+[node name="Scene3D" type="Node3D" parent="PixelViewport/SubViewport"]
+
+[node name="NightEnvironment" type="WorldEnvironment" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("3_env")
+
+[node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("4_camera")
+current = true
+
+[node name="Streets" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("5_streets")
+
+[node name="Buildings" type="Node3D" parent="PixelViewport/SubViewport/Scene3D"]
+script = ExtResource("6_buildings")
+
+[node name="PreviewLight" type="DirectionalLight3D" parent="PixelViewport/SubViewport/Scene3D"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 50, 0)
+light_color = Color(0.75, 0.8, 1, 1)
+light_energy = 1.2

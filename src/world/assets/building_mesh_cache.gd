@@ -1,0 +1,69 @@
+class_name BuildingMeshCache
+extends Resource
+## Disk cache per building model (`user://cache/modelle/`): merged near and
+## far meshes plus metadata. On a warm start this saves reading back the GLB meshes
+## ([method Mesh.surface_get_arrays]), which costs seconds with a window (Metal).
+## Key: [constant PlanCache.CACHE_VERSION], model path, GLB size and far match.
+
+const DIR := "user://cache/modelle"
+## Separates model key and hash in the file name (doesn't occur in keys).
+const SEP := "~"
+
+@export var near: ArrayMesh = null
+@export var far: Mesh = null
+@export var lod: Dictionary = {}
+@export var foot: PackedVector2Array = PackedVector2Array()
+@export var anchor: Variant = null
+
+
+## Stored entry for [glb] or null (missing, outdated, broken).
+static func read(glb: String) -> BuildingMeshCache:
+	var p := _path(glb)
+	if not FileAccess.file_exists(p):
+		return null
+	var res := ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE) as BuildingMeshCache
+	if res == null or res.near == null or res.far == null:
+		DirAccess.remove_absolute(p)
+		return null
+	return res
+
+
+## Stores [entry] atomically (.tmp.res first, then rename); false on error.
+static func write(glb: String, entry: BuildingMeshCache) -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var p := _path(glb)
+	var tmp := p.get_basename() + ".tmp.res"
+	if ResourceSaver.save(entry, tmp) != OK:
+		return false
+	return DirAccess.rename_absolute(tmp, p) == OK
+
+
+static func _path(glb: String) -> String:
+	var f := FileAccess.open(glb, FileAccess.READ)
+	var size := 0 if f == null else f.get_length()
+	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
+	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
+	var far := FileAccess.get_md5(FarMatch.generated(key))
+	var id := "%d|%s|%d|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far]
+	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
+
+
+## Deletes write leftovers and, per model, all versions except the newest; number of deleted files.
+static func sweep() -> int:
+	var newest := {}
+	var removed := 0
+	for f: String in DirAccess.get_files_at(DIR):
+		var path := DIR.path_join(f)
+		if f.ends_with(".tmp.res") or not f.contains(SEP):
+			removed += int(DirAccess.remove_absolute(path) == OK)
+			continue
+		var model := f.get_slice(SEP, 0)
+		var old: String = newest.get(model, "")
+		if old.is_empty():
+			newest[model] = path
+			continue
+		var keep_new := FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(old)
+		removed += int(DirAccess.remove_absolute(old if keep_new else path) == OK)
+		if keep_new:
+			newest[model] = path
+	return removed

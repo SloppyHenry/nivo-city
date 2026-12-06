@@ -1,0 +1,250 @@
+class_name InteriorModel
+extends RefCounted
+## Data of an enterable model: metadata, interior meshes, lights
+## and floor data. Thread-safe: [method from_scene] and [method floor_data]
+## run in the background (no nodes in the tree, only resources). Materials
+## are NEVER created or changed here: Godot then locks a global
+## material mutex and waits for the main thread (deadlock). The
+## indoor materials are set by [InteriorRoom] on the main thread ([InteriorLook]).
+
+## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is normalized.
+const LIGHT_ENERGY := 0.8
+const LIGHT_RANGE := 6.0
+const MAX_LIGHTS := 8
+## Fill light per room, so unlit corners aren't black.
+const FILL_ENERGY := 0.4
+const FILL_RANGE := 7.0
+## Apartment slots: small rooms, so weaker and shorter.
+const SLOT_ENERGY := 0.35
+const SLOT_RANGE := 4.0
+
+var key := ""
+var entry: Dictionary = {}
+var floors := 1
+## Footprint box of the interior (model local).
+var bounds := AABB()
+var floor_height := 3.0
+## Cabin centers of the elevators (Godot local, y = 0).
+var lifts: Array[Vector3] = []
+## Elevator: cabin and one door wing from the GLB (they sit at the origin there),
+## facing of the cabin door per elevator (toward the nearest room, xz).
+var lift_cab: ArrayMesh = null
+var lift_door: ArrayMesh = null
+var lift_facing: Array[Vector3] = []
+var _inner: ArrayMesh = null
+var _shell: ArrayMesh = null
+var _extra: Array[ArrayMesh] = []
+## Surfaces of _inner/_shell/_extra kept in memory once ([method InteriorMesh.surfaces]):
+## floor building only reads these copies, never the RenderingServer.
+var _inner_s: Array = []
+var _shell_s: Array = []
+var _extra_s: Array = []
+var _rooms: Array = []
+## Lights as {"pos": Vector3, "farbe": Color}.
+var _lights: Array[Dictionary] = []
+
+
+## Model from the loaded scene; null without a scene.
+static func from_scene(
+	model_key: String, scene: PackedScene, catalog_entry: Dictionary
+) -> InteriorModel:
+	if scene == null:
+		return null
+	var m := InteriorModel.new()
+	m.key = model_key
+	m.entry = catalog_entry
+	var root := scene.instantiate() as Node3D
+	m._read_meta(GlbMeta.extras(root))
+	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
+		if not String(mesh.resource_name).ends_with("_fern"):
+			m.bounds = (
+				mesh.get_aabb()
+				if m.bounds.size == Vector3.ZERO
+				else m.bounds.merge(mesh.get_aabb())
+			)
+	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
+	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
+	if m._inner == null:  # Nur-Innen-Modell (Wohnung)
+		m._extra = InteriorMesh.all_meshes(root)
+	m._inner_s = InteriorMesh.surfaces(m._inner)
+	m._shell_s = InteriorMesh.surfaces(m._shell)
+	for mesh: ArrayMesh in m._extra:
+		m._extra_s.append(InteriorMesh.surfaces(mesh))
+	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
+	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
+	m._face_lifts()
+	for node: Node in root.find_children("*", "OmniLight3D", true, false):
+		var light := node as OmniLight3D
+		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
+	root.free()
+	return m
+
+
+## Special location with a fade (prison, court, apartment) instead of seamless.
+func is_instance() -> bool:
+	return bool(entry.get("instanz", false))
+
+
+## Floor data {etage, meshes, formen, lichter, dreiecke, ms}. [with_shell]:
+## also draw the outer shell (instance); otherwise only as collision.
+func floor_data(index: int, with_shell: bool) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	index = clampi(index, 0, floors - 1)
+	var y0 := index * floor_height
+	var y1 := y0 + floor_height if floors > 1 else 1000.0
+	var visual: Array[ArrayMesh] = []
+	var solid := []
+	var tris := 0
+	for pair: Array in _parts(with_shell):
+		var cut := pair[1] as Array if floors == 1 else InteriorMesh.slice_surfaces(pair[1], y0, y1)
+		solid.append(cut)
+		if bool(pair[0]) and not cut.is_empty():
+			visual.append(InteriorMesh.to_mesh(cut))
+			tris += InteriorMesh.surface_triangles(cut)
+	var doors: Array = entry.get("tueren", []) if index == 0 else []
+	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
+	# Shell of this floor for drawing while the figure is inside (the city shell
+	# is off then). Not in instances, there it is already in [visual].
+	var shell_parts: Array[ArrayMesh] = []
+	if _shell != null and not with_shell:
+		shell_parts.append(InteriorMesh.to_mesh(solid[1 if _inner != null else 0]))
+	return {
+		"etage": index,
+		"meshes": visual,
+		"huelle": shell_parts,
+		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
+		"lichter": _floor_lights(index, y0, y1),
+		"dreiecke": tris,
+		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
+	}
+
+
+func floor_y(index: int) -> float:
+	return index * floor_height + 0.3
+
+
+## Pairs [draw?, surfaces]: inner both, shell visible only in instances.
+func _parts(with_shell: bool) -> Array[Array]:
+	var out: Array[Array] = []
+	if _inner != null:
+		out.append([true, _inner_s])
+	if _shell != null:
+		out.append([with_shell, _shell_s])
+	for surfs: Array in _extra_s:
+		out.append([true, surfs])
+	return out
+
+
+## Height of the inner floor at the doors (top floor value of the rooms, floor 0).
+func _door_floor() -> float:
+	var top := 0.0
+	for r: Variant in _rooms:
+		if int((r as Dictionary).get("etage", 0)) == 0:
+			top = maxf(top, float((r as Dictionary).get("boden_z", 0.0)))
+	return top
+
+
+## Cabin door faces the nearest room of floor 0 that doesn't contain the elevator.
+func _face_lifts() -> void:
+	for l: Vector3 in lifts:
+		var best := Vector3.FORWARD
+		var best_d := INF
+		for r: Variant in _rooms:
+			var c := _room_center(r as Dictionary)
+			var d := Vector2(c.x - l.x, c.z - l.z)
+			if (
+				int((r as Dictionary).get("etage", 0)) != 0
+				or d.length() < 0.8
+				or d.length() >= best_d
+			):
+				continue
+			best_d = d.length()
+			best = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.y) else Vector3(0, 0, signf(d.y))
+		lift_facing.append(best)
+
+
+static func _room_center(room: Dictionary) -> Vector3:
+	var xs: Array = room.get("x", [0.0, 0.0])
+	var ys: Array = room.get("y", [0.0, 0.0])
+	return Vector3((float(xs[0]) + float(xs[1])) * 0.5, 0.0, -(float(ys[0]) + float(ys[1])) * 0.5)
+
+
+## Light list of the floor: GLB lights in the band (normalized) and a fill light per room.
+func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in _lights:
+		var y := (l["pos"] as Vector3).y
+		if y >= y0 and y <= y1 and out.size() < MAX_LIGHTS:
+			(
+				out
+				. append(
+					{
+						"pos": l["pos"],
+						"farbe": l["farbe"],
+						"energie": l.get("energie", LIGHT_ENERGY),
+						"weite": l.get("weite", LIGHT_RANGE),
+					}
+				)
+			)
+	for r: Variant in _rooms:
+		var room := r as Dictionary
+		if floors > 1 and int(room.get("etage", 0)) != index:
+			continue
+		var p := _room_center(room) + Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
+		out.append(
+			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE}
+		)
+	return out
+
+
+func _read_meta(ex: Dictionary) -> void:
+	floor_height = float(ex.get("etagenhoehe_m", 3.0))
+	floors = 1 if bool(entry.get("ganz", false)) else maxi(int(ex.get("etagen", 1)), 1)
+	var rooms: Variant = _json(ex, "raeume")
+	_rooms = rooms as Array if rooms is Array else []
+	if _rooms.is_empty():  # apartments: one room over the whole model
+		var hx := float(ex.get("breite_m", 4.0)) * 0.5
+		var hz := float(ex.get("tiefe_m", 4.0)) * 0.5
+		_rooms = [{"etage": 0, "x": [-hx, hx], "y": [-hz, hz], "boden_z": 0.05}]
+	_read_slots(_json(ex, "licht_slots_json"), float(ex.get("hoehe_raum_m", 2.6)))
+	var raw: Variant = _json(ex, "aufzuege")
+	if raw is Array:
+		for l: Variant in raw:
+			var d := l as Dictionary
+			lifts.append(Vector3(float(d.get("x", 0.0)), 0.0, -float(d.get("y", 0.0))))
+
+
+## Apartments: light slots (Blender x/y, without z = below the ceiling) as warm lamps.
+func _read_slots(slots: Variant, ceiling: float) -> void:
+	if not slots is Array:
+		return
+	for sl: Variant in slots:
+		var d := sl as Dictionary
+		var z: Variant = d.get("z_m")
+		var y := float(z) if z != null else ceiling - 0.35
+		var pos := Vector3(float(d.get("x_m", 0.0)), y, -float(d.get("y_m", 0.0)))
+		_lights.append(
+			{
+				"pos": pos,
+				"farbe": NeonPalette.LAMP_WARM,
+				"energie": SLOT_ENERGY,
+				"weite": SLOT_RANGE
+			}
+		)
+
+
+static func _json(ex: Dictionary, field: String) -> Variant:
+	var raw: Variant = ex.get(field, "")
+	if typeof(raw) != TYPE_STRING or (raw as String).is_empty():
+		return raw
+	return JSON.parse_string(raw as String)
+
+
+## Position of [node] relative to [root] (without a tree: chain of parents).
+static func _local_pos(root: Node3D, node: Node3D) -> Vector3:
+	var xf := node.transform
+	var p := node.get_parent()
+	while p != null and p != root:
+		xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf.origin

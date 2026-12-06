@@ -1,0 +1,9 @@
+{
+	"name": "Bonn",
+	"tabs": {
+		"Wahrzeichen": ["bonn_wahrzeichen"],
+		"Kirchen": ["bonn_kirchen"],
+		"Villen": ["bonn_villen"],
+		"Kleinbauten": ["bonn_kleinbau"]
+	}
+}

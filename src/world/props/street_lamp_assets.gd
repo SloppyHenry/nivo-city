@@ -1,0 +1,81 @@
+class_name StreetLampAssets
+extends RefCounted
+## GLB poles and light points of the street lamps: the pole is
+## GlbFlattener.flatten(laterne) without the lampe parts (the lamp heads
+## stay the existing glow boxes); the light points come from the
+## extras `lichthoehe_m` / `ausleger_m` (median: both sides).
+## Pure: loads the GLBs once and caches mesh + offsets.
+
+## GLB per lamp type, same index as LampLayout.Kind.
+const GLB_PATHS: Array[String] = [
+	"res://assets/models/strasse/strassenlaterne.glb",
+	"res://assets/models/strasse/doppellaterne.glb",
+	"res://assets/models/strasse/laterne_alt.glb",
+]
+## Extra yaw for GLB poles: the arm points to local -Z (Blender +Y),
+## our lamps point the arm at the roadway — hence 180° per renderer.
+const GLB_YAW := PI
+## Name part of the switchable light parts in the GLB.
+const LAMP_PART: String = "lampe"
+## Name part of the bulb parts (bulb positions).
+const BULB_PART: String = "licht_lampe"
+
+static var _housing: Array[ArrayMesh] = []
+static var _light_offsets: Array[Array] = []
+static var _loaded := false
+
+
+## The flat pole mesh of type [kind] (LampLayout.Kind); surface
+## materials stay on the mesh, hence no material_override.
+static func housing_mesh(kind: int) -> ArrayMesh:
+	_load()
+	return _housing[kind]
+
+
+## The light point offsets of the type relative to the GLB root: y = lichthoehe_m,
+## z = -ausleger_m (or both sides for the median).
+static func light_offsets(kind: int) -> Array[Vector3]:
+	_load()
+	return _light_offsets[kind]
+
+
+## Placement of a GLB pole: the arm (local -Z) points to [facing]
+## — that is, toward the roadway.
+static func glb_placement(center: Vector3, facing: Vector3) -> Transform3D:
+	var basis := Basis.looking_at(-facing) * Basis.from_euler(Vector3(0.0, GLB_YAW, 0.0))
+	return Transform3D(basis, center)
+
+
+## Load the GLBs once, flatten the poles, light points from the extras.
+static func _load() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	for k: int in GLB_PATHS.size():
+		_cache(k, GLB_PATHS[k])
+
+
+## Cache one type: pole without lampe parts, light points from the extras.
+static func _cache(_kind: int, glb: String) -> void:
+	var inst: Node3D = load(glb).instantiate()
+	var skip := PackedStringArray()
+	for part: Node in inst.find_children("*", "", true, false):
+		if LAMP_PART in part.name:
+			skip.append(part.name)
+	_housing.append(GlbFlattener.flatten(inst, skip, true))
+	var extra := GlbMeta.extras(inst)
+	var height: float = float(extra.get("lichthoehe_m", 0.0))
+	var offsets: Array[Vector3] = []
+	if bool(extra.get("mittelstreifen", false)):
+		# Median lamp without ausleger_m: the arm positions come
+		# from the bulb parts, the height from lichthoehe_m.
+		for part: Node in inst.find_children("*", "", true, false):
+			if BULB_PART in part.name:
+				var t := GlbFlattener.part_transform(inst, part.name).origin
+				offsets.append(Vector3(t.x, height, t.z))
+		offsets.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z < b.z)
+	else:
+		var arm: float = float(extra.get("ausleger_m", 0.0))
+		offsets.append(Vector3(0.0, height, -arm))
+	_light_offsets.append(offsets)
+	inst.free()

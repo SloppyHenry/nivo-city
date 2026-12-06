@@ -1,0 +1,52 @@
+class_name Wallet
+extends RefCounted
+## A player's money in CR (integer, never negative) with a booking log.
+## Every change to the cash goes through [method book] and names a reason.
+
+## Startgeld in bar.
+const START_CASH := 200
+const REASON_START := "start"
+const REASON_TEST := "test"
+## This many bookings stay in the log.
+const MAX_ENTRIES := 50
+## Upper limit per balance (cash or account).
+const MAX_AMOUNT := 1_000_000_000
+
+var cash: int = 0
+var bank: int = 0
+## Bookings, oldest first: {betrag, grund, bar, zeit}.
+var entries: Array[Dictionary] = []
+
+
+## Wallet of a new player with [constant START_CASH].
+static func opening(game_seconds: float) -> Wallet:
+	var wallet := Wallet.new()
+	wallet.book(START_CASH, REASON_START, game_seconds)
+	return wallet
+
+
+## Books [param amount] onto the cash; false (and nothing happens) if the balance would become
+## negative or too large, the amount is 0 or the reason is missing.
+func book(amount: int, reason: String, game_seconds: float) -> bool:
+	if amount == 0 or reason.is_empty() or absi(amount) > MAX_AMOUNT:
+		return false
+	var after := cash + amount
+	if after < 0 or after > MAX_AMOUNT:
+		return false
+	cash = after
+	entries.append({"betrag": amount, "grund": reason, "bar": cash, "zeit": game_seconds})
+	if entries.size() > MAX_ENTRIES:
+		entries.pop_front()
+	return true
+
+
+## Section `geld` in the state and save game.
+func to_dict() -> Dictionary:
+	return {"bar": cash, "konto": bank}
+
+
+## Takes over the balance from a validated `geld` section; the log starts over.
+func restore(money: Dictionary) -> void:
+	cash = clampi(int(money.get("bar", 0)), 0, MAX_AMOUNT)
+	bank = clampi(int(money.get("konto", 0)), 0, MAX_AMOUNT)
+	entries.clear()

@@ -1,0 +1,80 @@
+class_name PlayerRecord
+extends RefCounted
+## Everything the server knows about a player: profile, money and last accepted position.
+
+var id: String = ""
+var name: String = ServerSections.DEFAULT_NAME
+## Appearance: [method AvatarConfig.to_dict] or `{"seed": n}` (see [AvatarCheck]).
+var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
+var wallet := Wallet.new()
+## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
+var token_hash: String = ""
+## true once the player has said `hallo`.
+var connected: bool = false
+## false as long as no position is accepted yet (new or just loaded).
+var has_position: bool = false
+var position := Vector2.ZERO
+var yaw: float = 0.0
+var mode: int = PlayerModeSwitch.Mode.VOGEL
+## true if a position was ever accepted or taken over from the world state.
+var has_spot: bool = false
+## Place indoors ([ServerPlace]); {} outdoors.
+var place: Dictionary = {}
+## Server time in seconds at which the position was accepted.
+var seen_at: float = 0.0
+## Distance budget in m and time of the last vehicle-change allowance ([MovementCheck]).
+var budget: float = 0.0
+var switched_at: float = 0.0
+
+
+func _init(player_id: String = "") -> void:
+	id = player_id
+
+
+## Takes over an accepted position.
+func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
+	position = pos
+	yaw = heading
+	mode = new_mode
+	seen_at = time
+	has_position = true
+	has_spot = true
+
+
+## Last position as section `lage` {x, z, yaw, modus}; {} without a position.
+func spot_dict() -> Dictionary:
+	if not has_spot:
+		return {}
+	var out := {"x": position.x, "z": position.y, "yaw": yaw, "modus": mode}
+	if not place.is_empty():
+		out["ort"] = place.duplicate()
+	return out
+
+
+## Takes over a saved position (validated, see [method ServerSections.spot]).
+func restore_spot(spot: Dictionary) -> void:
+	if spot.is_empty():
+		return
+	position = Vector2(float(spot["x"]), float(spot["z"]))
+	yaw = float(spot["yaw"])
+	mode = int(spot["modus"])
+	place = ServerPlace.of(spot.get("ort"))
+	has_spot = true
+
+
+## Sections `profil` and `geld` (see [ServerSections]).
+func to_dict() -> Dictionary:
+	return {
+		"profil": {"name": name, "avatar": avatar.duplicate(true)},
+		"geld": wallet.to_dict(),
+	}
+
+
+## Takes over validated sections; the next reported position is then accepted unchecked.
+func restore(sections: Dictionary) -> void:
+	var profile: Dictionary = sections["profil"]
+	name = str(profile["name"])
+	avatar = (profile["avatar"] as Dictionary).duplicate(true)
+	wallet.restore(sections["geld"])
+	has_position = false
+	has_spot = false

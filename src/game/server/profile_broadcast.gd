@@ -1,0 +1,44 @@
+class_name ProfileBroadcast
+extends RefCounted
+## Collects the `profil` messages: on join everyone learns the new figure and the
+## newcomer learns the others', later every change. [method take] picks them up for sending.
+
+var _outbox: Array[Dictionary] = []
+
+
+## [param player] joined; [param online] are all connected players (including them).
+func joined(player: PlayerRecord, online: Array[PlayerRecord]) -> void:
+	changed(player, online)
+	for other: PlayerRecord in online:
+		if other.id != player.id:
+			_outbox.append(_about(player.id, other))
+
+
+## The figure of [param player] to all others.
+func changed(player: PlayerRecord, online: Array[PlayerRecord]) -> void:
+	for other: PlayerRecord in online:
+		if other.id != player.id:
+			_outbox.append(_about(other.id, player))
+
+
+## Discards mail to a player who left.
+func forget(player_id: String) -> void:
+	_outbox = _outbox.filter(func(m: Dictionary) -> bool: return m["spieler_id"] != player_id)
+
+
+## Rejection of an unusable figure in [param msg]; [] if it is fine or missing.
+static func refusal(msg: Dictionary) -> Array[Dictionary]:
+	if not msg.has("avatar") or not AvatarCheck.clean(msg["avatar"]).is_empty():
+		return []
+	var why := AvatarCheck.problem(msg["avatar"])
+	return [GameMessage.error(ServerCore.ERR_AVATAR, "Figur abgelehnt: %s" % why, msg)]
+
+
+func take() -> Array[Dictionary]:
+	var out := _outbox
+	_outbox = []
+	return out
+
+
+static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
+	return GameMessage.profile(recipient, player.id, player.name, player.avatar.duplicate(true))

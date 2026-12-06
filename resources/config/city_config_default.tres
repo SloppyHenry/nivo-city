@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CityConfig" format=3]
+
+[ext_resource type="Script" path="res://src/world/city/city_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+grid_count = 17
+half_extent = 452.0
+max_citizens = 400
+max_vehicles = 150

@@ -1,0 +1,40 @@
+class_name MovementCheck
+extends RefCounted
+## Checks reported paths against a distance budget per player: it fills at the
+## maximum speed ([MovementRules]) up to at most [constant BURST] seconds of travel. There are no
+## allowances per report, otherwise many reports would allow jumping arbitrarily far.
+
+## At most this many seconds of travel can be saved up (batched reports).
+const BURST := 1.0
+## The allowance for getting in and out is granted at most this often.
+const SWITCH_PAUSE := 2.0
+## Budget after joining: the figure stands next to the saved spot.
+const JOIN_BUDGET := MovementRules.SLACK + MovementRules.SWITCH_SLACK
+
+
+## On join: from now on the path counts from the player's spot.
+static func join(player: PlayerRecord, time: float) -> void:
+	player.budget = JOIN_BUDGET
+	player.seen_at = time
+	player.switched_at = -SWITCH_PAUSE
+
+
+## true if the path to [param pos] in mode [param mode] is plausible; books it then.
+static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float) -> bool:
+	var speed := maxf(MovementRules.max_speed(player.mode), MovementRules.max_speed(mode))
+	if is_inf(speed):
+		player.budget = MovementRules.SLACK
+		return true
+	var fill := speed * MovementRules.TOLERANCE
+	var full := maxf(fill * BURST + MovementRules.SLACK, player.budget)
+	var budget := minf(player.budget + fill * maxf(time - player.seen_at, 0.0), full)
+	var switching := mode != player.mode and time - player.switched_at >= SWITCH_PAUSE
+	if switching:
+		budget += MovementRules.SWITCH_SLACK
+	var way := player.position.distance_to(pos)
+	if way > budget:
+		return false
+	player.budget = budget - way
+	if switching:
+		player.switched_at = time
+	return true

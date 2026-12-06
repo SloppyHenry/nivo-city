@@ -1,0 +1,86 @@
+class_name RemotePlayer
+extends Node3D
+## Another player's figure with a name tag: their [Avatar] on foot, a car in the car.
+## Every machine computes height and tilt from its own map ([CarPose]).
+
+## Height of the name tag above the ground in m.
+## Above the tallest head (1.15 × afro up to 1.94 m ≈ 2.23 m).
+const TAG_HEIGHT := 2.45
+
+var buffer := PoseBuffer.new()
+var body: Avatar
+var tag := Label3D.new()
+## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
+var mode: int = PlayerModeSwitch.Mode.FUSS
+## Only built on the first time getting in.
+var car: MeshInstance3D
+
+var _profile: Dictionary = {}
+var _color: Color
+
+
+## Without [param profile], [param player_id] decides the look so everyone sees the same.
+func setup(player_id: String, display_name: String, profile: Dictionary = {}) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = player_id.hash()
+	_color = VehicleParts.random_color(rng)
+	body = Avatar.new()
+	add_child(body)
+	show_profile(profile if not profile.is_empty() else AvatarProfile.fallback(player_id))
+	tag.text = display_name
+	tag.position.y = TAG_HEIGHT
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font = UiFonts.mono()
+	tag.font_size = 32
+	tag.pixel_size = 0.012
+	tag.outline_size = 10
+	tag.modulate = NeonPalette.NEON_CYAN
+	tag.outline_modulate = NeonPalette.NIGHT_SKY
+	tag.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	add_child(tag)
+	visible = false
+
+
+## Dresses the figure according to [param profile].
+func show_profile(profile: Dictionary) -> void:
+	if profile == _profile:
+		return
+	_profile = profile.duplicate(true)
+	body.apply(AvatarProfile.config(profile))
+
+
+## Places the figure at the smoothed position for time [param time]; [param road] gives the car height
+## and tilt.
+## [param ground]: ground height on foot (indoors the floor, see [member RemotePlayers.ground_y]).
+func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) -> void:
+	var pose := buffer.sample(time)
+	if pose.is_empty():
+		return
+	var driving := mode == PlayerModeSwitch.Mode.AUTO
+	# After getting in or appearing there is no reference height: topmost surface.
+	var near := position.y if visible and car != null and car.visible else INF
+	_show_car(driving)
+	var at: Vector2 = pose["pos"]
+	var yaw := float(pose["yaw"])
+	var before := position
+	position = Vector3(at.x, 0.0 if driving else ground, at.y)
+	rotation = Vector3(0.0, yaw, 0.0)
+	if driving and road != null:
+		var tilt := CarPose.solve(road, at, yaw, near)
+		position.y = tilt.x
+		rotation = Vector3(tilt.y, yaw, tilt.z)
+	var moved := position.distance_to(before) if visible else 0.0
+	visible = true
+	if not driving:
+		body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
+
+
+func _show_car(driving: bool) -> void:
+	if driving and car == null:
+		car = MeshInstance3D.new()
+		car.mesh = CharacterMesh.build(VehicleParts.build(_color))
+		car.visible = false
+		add_child(car)
+	body.visible = not driving
+	if car != null:
+		car.visible = driving

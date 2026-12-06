@@ -1,0 +1,156 @@
+class_name DisplaySettings
+extends RefCounted
+## Display options (section "display"). Pure data, no DisplayServer calls.
+
+const SECTION: String = "display"
+
+const DEFAULT_WINDOW_MODE: int = SettingsOptions.WindowMode.WINDOWED
+const DEFAULT_SCREEN: int = -1
+const DEFAULT_RESOLUTION: Vector2i = Vector2i(1280, 720)
+const DEFAULT_VSYNC: int = SettingsOptions.VSync.ENABLED
+const DEFAULT_MAX_FPS: int = -1
+const DEFAULT_SHOW_FPS: bool = false
+const DEFAULT_BRIGHTNESS: float = 1.0
+const DEFAULT_CONTRAST: float = 1.0
+const DEFAULT_SATURATION: float = 1.0
+
+var _window_mode: int = DEFAULT_WINDOW_MODE
+var _screen: int = DEFAULT_SCREEN
+var _resolution: Vector2i = DEFAULT_RESOLUTION
+var _vsync: int = DEFAULT_VSYNC
+var _max_fps: int = DEFAULT_MAX_FPS
+var _show_fps: bool = DEFAULT_SHOW_FPS
+var _brightness: float = DEFAULT_BRIGHTNESS
+var _contrast: float = DEFAULT_CONTRAST
+var _saturation: float = DEFAULT_SATURATION
+
+## Window mode (clamped to the list, otherwise default).
+var window_mode: SettingsOptions.WindowMode:
+	get:
+		return _window_mode
+	set(value):
+		if SettingsOptions.WINDOW_MODE_VALUES.has(value):
+			_window_mode = value
+		else:
+			_window_mode = DEFAULT_WINDOW_MODE
+
+## Screen index (-1 = automatic, otherwise >= 0).
+var screen: int:
+	get:
+		return _screen
+	set(value):
+		_screen = value if value >= -1 else DEFAULT_SCREEN
+
+## Window size only from the given list, otherwise default.
+var resolution: Vector2i:
+	get:
+		return _resolution
+	set(value):
+		_resolution = value if SettingsOptions.RESOLUTIONS.has(value) else DEFAULT_RESOLUTION
+
+## VSync selection (clamped to the list, otherwise default).
+var vsync: SettingsOptions.VSync:
+	get:
+		return _vsync
+	set(value):
+		if SettingsOptions.VSYNC_VALUES.has(value):
+			_vsync = value
+		else:
+			_vsync = DEFAULT_VSYNC
+
+## FPS limit only from the given list, otherwise -1.
+var max_fps: int:
+	get:
+		return _max_fps
+	set(value):
+		_max_fps = value if SettingsOptions.FPS_LIMITS.has(value) else DEFAULT_MAX_FPS
+
+## FPS counter on screen on or off.
+var show_fps: bool:
+	get:
+		return _show_fps
+	set(value):
+		_show_fps = value
+
+## Brightness in the range 0.5 to 1.5.
+var brightness: float:
+	get:
+		return _brightness
+	set(value):
+		_brightness = clampf(value, 0.5, 1.5)
+
+## Contrast in the range 0.5 to 1.5.
+var contrast: float:
+	get:
+		return _contrast
+	set(value):
+		_contrast = clampf(value, 0.5, 1.5)
+
+## Saturation in the range 0.0 to 2.0.
+var saturation: float:
+	get:
+		return _saturation
+	set(value):
+		_saturation = clampf(value, 0.0, 2.0)
+
+
+## Writes all values of this section to the ConfigFile.
+func write_to(cfg: ConfigFile) -> void:
+	cfg.set_value(SECTION, "window_mode", window_mode)
+	cfg.set_value(SECTION, "screen", screen)
+	cfg.set_value(SECTION, "resolution", resolution)
+	cfg.set_value(SECTION, "vsync", vsync)
+	cfg.set_value(SECTION, "max_fps", max_fps)
+	cfg.set_value(SECTION, "show_fps", show_fps)
+	cfg.set_value(SECTION, "brightness", brightness)
+	cfg.set_value(SECTION, "contrast", contrast)
+	cfg.set_value(SECTION, "saturation", saturation)
+
+
+## Reads the values. Missing or wrongly typed values give the default.
+func read_from(cfg: ConfigFile) -> void:
+	window_mode = ConfigReader.read_enum(
+		cfg, SECTION, "window_mode", DEFAULT_WINDOW_MODE, SettingsOptions.WINDOW_MODE_VALUES
+	)
+	screen = ConfigReader.read_int(cfg, SECTION, "screen", DEFAULT_SCREEN)
+	resolution = ConfigReader.read_vector2i(
+		cfg, SECTION, "resolution", DEFAULT_RESOLUTION, SettingsOptions.RESOLUTIONS
+	)
+	vsync = ConfigReader.read_enum(
+		cfg, SECTION, "vsync", DEFAULT_VSYNC, SettingsOptions.VSYNC_VALUES
+	)
+	max_fps = ConfigReader.read_enum(
+		cfg, SECTION, "max_fps", DEFAULT_MAX_FPS, SettingsOptions.FPS_LIMITS
+	)
+	show_fps = ConfigReader.read_bool(cfg, SECTION, "show_fps", DEFAULT_SHOW_FPS)
+	brightness = ConfigReader.read_float(cfg, SECTION, "brightness", DEFAULT_BRIGHTNESS)
+	contrast = ConfigReader.read_float(cfg, SECTION, "contrast", DEFAULT_CONTRAST)
+	saturation = ConfigReader.read_float(cfg, SECTION, "saturation", DEFAULT_SATURATION)
+
+
+## Resets all values to default.
+func reset() -> void:
+	window_mode = DEFAULT_WINDOW_MODE
+	screen = DEFAULT_SCREEN
+	resolution = DEFAULT_RESOLUTION
+	vsync = DEFAULT_VSYNC
+	max_fps = DEFAULT_MAX_FPS
+	show_fps = DEFAULT_SHOW_FPS
+	brightness = DEFAULT_BRIGHTNESS
+	contrast = DEFAULT_CONTRAST
+	saturation = DEFAULT_SATURATION
+
+
+## Returns an independent copy.
+func duplicate_settings() -> DisplaySettings:
+	var copy := DisplaySettings.new()
+	copy.window_mode = window_mode
+	copy.screen = screen
+	copy.resolution = resolution
+	copy.vsync = vsync
+	copy.max_fps = max_fps
+	copy.show_fps = show_fps
+	copy.brightness = brightness
+	copy.contrast = contrast
+	copy.saturation = saturation
+	return copy

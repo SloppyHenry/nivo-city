@@ -1,0 +1,113 @@
+# Map format v2 (v1 stays readable)
+
+A map is a folder with `karte.json` and optional image files. The game only reads text and images:
+**never code, resources or scripts**. Only `JSON.parse_string` is used, never `load()` or
+`ResourceLoader` for map content; model names stay plain strings.
+
+Structure: `MapData` (`src/world/maps/map_data.gd`), translation into the street plan via
+`MapPlan`, validation by `MapValidator`, file access through `MapStore`. `MapSource`
+(`src/world/maps/map_source.gd`) decides whether the default plan uses the Neontal map or the
+legacy path (`street_plan.json` plus overrides); with `MapSource.enabled = false` the legacy path is
+always used.
+
+## Folders
+
+| Location | Purpose |
+|---|---|
+| `user://karten/<name>/` | Player maps. `<name>`: `[a-zA-Z0-9_-]`, 1–40 characters; `../` is rejected (`MapStore.user_dir`). The file lives directly in the folder: `user://karten/<name>/karte.json`. |
+| `res://resources/karten/neontal/` | Bundled map "Neontal" (the game's default). |
+
+Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (painted districts) and
+`vorschau.png` (preview image). They are reserved but not read yet (`MapData.EXTRA_FILES`).
+
+## Keys of `karte.json`
+
+| Key | Content |
+|---|---|
+| `version` | Format version, `1` or `2`. |
+| `name` | Display name of the map. |
+| `groesse` | `{breite, tiefe}` in meters (extent of the map). |
+| `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
+| `kern_halb` | Half edge length of the core in meters (plan meta `half_extent`). |
+| `startwert` | Random seed of the map. |
+| `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. |
+| `max_steigung` | List of at most 12 slope limits per class (empty = default). |
+| `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
+| `segmente` | List `{id, a, b, class, kind, name, points}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). |
+| `gebiete` | List `{name, rect, polygon}`; `rect` = `[x0, z0, x1, z1]`, `polygon` = `[[x, z], …]`. |
+| `kanal` | `[x0, z0, x1, z1]` of the canal band, or an empty list. |
+| `plaetze` | List `{name, x, z, kind, radius, rx, ry, angle_deg}`; `kind`: `bw` (Broadway ellipse) or `rund` (round). |
+| `tore` | List `{name, x, z}` of connections to the outside. |
+| `wendehammer` | List `{x, z, radius}` of turning circles. |
+| `gebaeude` | `{gesetzt, entfernt, startwert}`: placed houses `{key, x, z, rot}`, removed generated houses `{x, z}`, seed of the building planner. |
+| `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`). |
+| `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. |
+| `viertel` | List of painted districts (free entries). |
+| `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
+
+All coordinates are meters, `y` is the height. `class` is a class name from
+`StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
+polylines; one-way streets and tunnels do not exist yet.
+
+## Validation (`MapValidator`, `MapStore`)
+
+- File at most **16 MiB** (`MapData.MAX_BYTES`); larger files are rejected.
+- All numbers finite and within the **world limit of ±20,000 m**; `id`/`a`/`b` are integers, every
+  segment refers to existing nodes (duplicate IDs are not allowed). All keys above must be present;
+  `grenzen` and `kanal` are either empty or have exactly 4 numbers.
+- List limits: at most 100,000 nodes and segments, 5,000 points per polyline or polygon, 300,000
+  entries per list, 200 characters per text, at most 12 values in `max_steigung`.
+- `kind` only `strasse`/`parkweg`/`gleis`/`bruecke`, plaza kind only `bw`/`rund`; building and
+  plant model names only `[a-z0-9_]+(/[a-z0-9_]+)+` (at least one slash, e.g.
+  `hochhaeuser/artdeco`). No `..`, no paths, no code.
+- **Version check:** a missing `version`, a non-number, `< 1` or greater than `MapData.VERSION` is
+  rejected with an error message.
+- Errors are collected (at most 20 lines) and reported in `MapStore.last_errors`; the map is then
+  not loaded. `MapStore.save_map` validates with the same checker before writing and creates the
+  folder if needed.
+
+## Regenerating Neontal
+
+The bundled Neontal map is version 2 (with terrain). It is derived from the frozen version 1 base
+`tools/dev/data/neontal_v1/karte.json`:
+
+```bash
+godot --headless --path . -s tools/dev/abnahme/b7_neontal_v2.gd
+```
+
+Optional `-- out:<folder>` (default `res://resources/karten/neontal`). The result is byte-identical
+on every run (fixed seeds). Steps: connect the northern bridge to the Broadway, outer districts with
+organic edges, trim street and rail ends to about 50 m beyond the districts, close loose pieces
+under 100 m and gaps under 4 m, turning circles at real dead ends, add terrain (`b7_terrain.gd`:
+flat core, hills up to about 20 m, streets and rails stay within the limits of `StreetGrades`).
+`tools/dev/abnahme/b7_check_map.gd` prints the "ready to play?" findings of a map.
+
+The old converter `tools/dev/karten/map_convert_neontal.gd` remains for the legacy path
+(`test_map_neontal.gd` compares the base with the old plan). Changing the map changes its SHA-256
+and therefore the key of the planning cache (`PlanCache.key_for`); the old cache is discarded
+(`test_neontal_v2.gd`).
+
+## Terrain (v2, `gelaende`)
+
+A pixel height grid (`HeightField`, `TerrainCodec` in `src/world/terrain/`) made of cells of
+`zelle` meters (default 8). The key is absent as long as nothing has been painted or generated; the
+file then stays **version 1** and byte-identical.
+
+| Key | Content |
+|---|---|
+| `ursprung` | `[x, z]` of the top left corner of the grid in meters. |
+| `zelle` | Cell edge in m (2 … 64). |
+| `breite`, `tiefe` | Cells in x and z (each ≥ 2, at most 1,000,000 in total). |
+| `hoehe` | base64 of deflate(float32 bytes, `breite·tiefe` values, meters above street level, row by row). |
+| `wasser` | base64 of deflate(bytes, 0 = land, 1 = water). |
+| `boden` | base64 of deflate(bytes, 0 meadow, 1 field, 2 forest, 3 wasteland). |
+
+**Version rule:** `MapData.VERSION` is 2. The writer only stores `version: 2` if `gelaende` is
+present, otherwise 1. The game reads 1 and 2 and rejects anything higher (so an old game rejects v2
+maps instead of showing them flat). `MapValidator` checks dimensions, cell size, cell count and
+base64 characters and unpacks the three fields once; if that fails, the map is rejected.
+
+**In the game:** water lies at −0.4 m (cells below that or with `wasser` = 1 are water). Streets and
+rails take their height from the grid (never below 0, smoothed, nodes fixed); the map does not store
+these heights, they are derived on load. Houses stand on the lowest point of their footprint.
+Embankments come from `ConformedHeight` in the terrain mesh.

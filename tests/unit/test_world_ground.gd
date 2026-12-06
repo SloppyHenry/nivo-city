@@ -1,0 +1,24 @@
+extends "res://tests/test_case.gd"
+## WorldGround: surroundings out to the horizon from the world map.
+
+
+func test_builds_land_and_water_from_map() -> void:
+	var g := WorldGround.new()
+	g.build()
+	assert_true(int(g.tri_counts.get("Land_field", 0)) > 0, "Felder: %s" % g.tri_counts)
+	assert_true(int(g.tri_counts.get("Land_forest", 0)) > 0, "Wälder: %s" % g.tri_counts)
+	assert_true(int(g.tri_counts.get("Wasser", 0)) > 100, "Flüsse und Seen: %s" % g.tri_counts)
+	assert_true(g.get_node_or_null("Grund") != null, "Grundfläche")
+	g.free()
+
+
+func test_ribbon_has_two_triangles_per_segment() -> void:
+	var tris := WorldGround.ribbon_tris([[0, 0], [10, 0], [20, 5]], 4.0, 0.0)
+	assert_eq(tris.size(), 12, "2 Segmente x 2 Dreiecke x 3 Ecken")
+	assert_almost_eq(tris[0].z, 2.0, 1e-4, "halbe Breite quer zur Richtung")
+
+
+func test_polygon_tris_square() -> void:
+	var tris := WorldGround.polygon_tris([[0, 0], [10, 0], [10, 10], [0, 10]], -0.4)
+	assert_eq(tris.size(), 6, "Quadrat = 2 Dreiecke")
+	assert_almost_eq(tris[0].y, -0.4, 1e-4, "Höhe der Schicht")

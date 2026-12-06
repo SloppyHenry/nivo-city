@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nivo City
+Comment=Lebenssimulation in einer Neon-Stadt
+Exec=nivo-city
+Icon=nivo-city
+Categories=Game;Simulation;
+Terminal=false

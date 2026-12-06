@@ -1,0 +1,145 @@
+class_name Dog
+extends Node3D
+## The little dog on the leash: body with leg pairs and a glowing
+## leash to the person's hand.
+##
+## The dog lives in world coordinates (`top_level = true` in [method setup]),
+## so it doesn't follow the person's rotation.
+
+## Turn speed of the dog in rad/s.
+const TURN_SPEED: float = 8.0
+## Leash thickness in meters.
+const LEASH_THICKNESS: float = 0.03
+## Leash glow as emission energy.
+const LEASH_ENERGY: float = 2.0
+## Offset above the body for the leash attachment; stays at 0.
+const HEAD_OFFSET: float = 0.2
+## Below this distance the dog counts as standing.
+const MOVING_MIN: float = 0.0001
+## Speed at which the legs return to the rest pose, per second.
+const REST_SPEED: float = 6.0
+## Minimum length for the leash to be aligned.
+const ALIGN_MIN: float = 0.001
+
+## Profile of the person walking the dog.
+var profile: CitizenProfile
+## Body with head, ears, tail and collar.
+var body: MeshInstance3D
+## Front leg joint (+z) with one leg pair.
+var front_legs: Node3D
+## Rear leg joint (−z) with one leg pair.
+var back_legs: Node3D
+## The glowing leash between hand and collar.
+var leash: MeshInstance3D
+## Dog position in the xz plane.
+var pos: Vector2 = Vector2.ZERO
+## Walk phase in rad for the leg animation.
+var phase: float = 0.0
+## Target facing in rad.
+var yaw_target: float = 0.0
+## Last hand position of the person, for [method leash_length].
+var last_hand: Vector3 = Vector3.ZERO
+
+
+## Builds body, leg joints and leash and puts the dog behind the person.
+func setup(p_profile: CitizenProfile, start: Vector2, owner_heading: Vector2) -> void:
+	top_level = true
+	profile = p_profile
+	pos = DogMotion.goal(start, owner_heading)
+	position = Vector3(pos.x, 0.0, pos.y)
+	body = MeshInstance3D.new()
+	body.mesh = CharacterMesh.build(DogParts.body(profile))
+	body.position.y = DogParts.LEG_LENGTH
+	VisibilityFade.apply(body, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
+	add_child(body)
+	front_legs = _add_leg_pair(DogParts.LEG_JOINT_Z)
+	back_legs = _add_leg_pair(-DogParts.LEG_JOINT_Z)
+	scale = Vector3.ONE * profile.dog_size
+	_add_leash()
+
+
+## Leg joint at z with a hanging leg pair; the mesh pivot is at the bottom.
+func _add_leg_pair(z: float) -> Node3D:
+	var joint: Node3D = Node3D.new()
+	joint.position = Vector3(0.0, DogParts.LEG_LENGTH, z)
+	add_child(joint)
+	var mesh: MeshInstance3D = MeshInstance3D.new()
+	mesh.mesh = CharacterMesh.build(DogParts.legs(profile))
+	mesh.position = Vector3(0.0, -DogParts.LEG_LENGTH, 0.0)
+	VisibilityFade.apply(mesh, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
+	joint.add_child(mesh)
+	return joint
+
+
+## The neon leash as a box of length 1; it gets scaled to the length.
+func _add_leash() -> void:
+	leash = MeshInstance3D.new()
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(LEASH_THICKNESS, LEASH_THICKNESS, 1.0)
+	leash.mesh = box
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = NeonPalette.LEASH
+	material.emission_enabled = true
+	material.emission = NeonPalette.LEASH
+	material.emission_energy_multiplier = LEASH_ENERGY
+	leash.material_override = material
+	leash.top_level = true
+	VisibilityFade.apply(leash, VisibilityFade.CITIZEN_END, VisibilityFade.CITIZEN_FADE)
+	add_child(leash)
+
+
+## Dog update: target, leash, turning and leg animation.
+## The six parameters are allowed here as an exception.
+func advance(
+	delta: float,
+	owner_pos: Vector2,
+	owner_heading: Vector2,
+	owner_speed: float,
+	ground_y: float,
+	hand: Vector3
+) -> void:
+	var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
+	var before: Vector2 = pos
+	pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
+	var moved: float = before.distance_to(pos)
+	position = Vector3(pos.x, ground_y, pos.y)
+	if moved > MOVING_MIN:
+		yaw_target = atan2(pos.x - before.x, pos.y - before.y)
+	rotation.y = lerp_angle(rotation.y, yaw_target, minf(1.0, TURN_SPEED * delta))
+	_animate_legs(delta, moved)
+	_update_leash(hand)
+
+
+## Walking: advance the phase; standing: legs back to the rest pose.
+func _animate_legs(delta: float, moved: float) -> void:
+	if moved > MOVING_MIN:
+		phase += moved * DogMotion.STRIDE_PER_METER
+		front_legs.rotation.x = DogMotion.leg_angle(phase, true)
+		back_legs.rotation.x = DogMotion.leg_angle(phase, false)
+	else:
+		front_legs.rotation.x = move_toward(front_legs.rotation.x, 0.0, REST_SPEED * delta)
+		back_legs.rotation.x = move_toward(back_legs.rotation.x, 0.0, REST_SPEED * delta)
+
+
+## Leash attachment in world coordinates; the scale is in its own transform.
+func collar_world() -> Vector3:
+	return transform * (DogParts.COLLAR_POINT + Vector3(0.0, HEAD_OFFSET, 0.0))
+
+
+## Leash: centered between hand and collar, aligned toward the collar side.
+func _update_leash(hand: Vector3) -> void:
+	last_hand = hand
+	var to: Vector3 = collar_world()
+	var from: Vector3 = hand
+	var length: float = from.distance_to(to)
+	var mid: Vector3 = (from + to) * 0.5
+	var direction: Vector3 = to - from
+	var basis := Basis.IDENTITY
+	if length > ALIGN_MIN and absf(direction.normalized().dot(Vector3.UP)) < 1.0 - ALIGN_MIN:
+		basis = Basis.looking_at(direction.normalized(), Vector3.UP)
+	leash.transform = Transform3D(basis.scaled_local(Vector3(1.0, 1.0, length)), mid)
+
+
+## Current leash length: distance from the last known hand to the collar.
+func leash_length() -> float:
+	return last_hand.distance_to(collar_world())

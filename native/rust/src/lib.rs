@@ -1,0 +1,28 @@
+//! Native compute kernels for Nivo City (Godot GDExtension).
+//!
+//! CPU-heavy geometry that is too slow in GDScript lives here. Each of these classes
+//! has a GDScript counterpart; if the library is missing, the game uses the GDScript version.
+//!
+//! Exception to the ADR (docs/multiplayer/REMOTE_ACCESS.md): the line for servers without port
+//! forwarding (`IrohLink`, `IrohServer`, iroh/QUIC). The protocol logic stays in GDScript;
+//! without the library there is only address and port.
+
+use godot::prelude::*;
+
+mod car_gaps;
+mod fern;
+mod interior_slice;
+mod iroh_lan;
+mod iroh_link;
+mod iroh_server;
+mod json_check;
+mod junction_gate;
+mod sim;
+mod street_clip;
+mod street_height;
+
+/// Entry point of the extension (symbol `gdext_rust_init`).
+struct NivoCityNative;
+
+#[gdextension]
+unsafe impl ExtensionLibrary for NivoCityNative {}

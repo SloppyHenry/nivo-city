@@ -1,0 +1,25 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+/build/
+/android/
+
+# OS / editor
+.DS_Store
+*.tmp
+.vscode/
+.idea/
+
+# Temporary working files of dev tools
+/.tmp/
+
+# Python tools for formatting and linting
+/.venv/
+__pycache__/
+
+# Native library (Rust): build folder and built libraries
+/native/rust/target/
+/native/bin/

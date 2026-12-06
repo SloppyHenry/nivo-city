@@ -1,0 +1,144 @@
+class_name IndustryFence
+extends RefCounted
+## Fence around industrial businesses: bar grating on the lot boundary
+## (block edge, slightly onto the sidewalk), posts every [constant POST_STEP] m,
+## a neon handrail on top. One factory gate per business (`industrie/werkstor`) on the
+## longest free edge; the fence stays open there. Pure; [IndustryFenceMesh] builds the mesh.
+
+const GATE := "industrie/werkstor"
+const OUTSET := 0.5
+const HEIGHT := 2.4
+const POST_STEP := 3.0
+const POST := 0.12
+## Smaller leftover areas get no fence (m²).
+const MIN_LOT := 1500.0
+## Step in which a gate spot is searched along an edge (from the center) (m).
+const GATE_STEP := 4.0
+
+
+## One factory gate per business lot in [lots], clear of [taken]; [gate]: footprint
+## of the gate. Runs before the buildings so the entrance stays free.
+static func plan_gates(
+	lots: Array[PackedVector2Array], taken: Array[PackedVector2Array], gate: Rect2
+) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	var grid := FootprintGrid.new()
+	grid.add_all(taken)
+	for poly: PackedVector2Array in lots:
+		var ring := _outset(poly)
+		if ring.size() < 3:
+			continue
+		var g := _place_gate(ring, grid, gate)
+		if g != null:
+			out.append(g)
+	return out
+
+
+## Fence lines around [lots], open at the [gates] (width from [gate]).
+static func lines(
+	lots: Array[PackedVector2Array], gates: Array[GlbPlacement], gate: Rect2
+) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for poly: PackedVector2Array in lots:
+		var ring := _outset(poly)
+		if ring.size() < 3:
+			continue
+		var parts: Array[PackedVector2Array] = [_closed(ring)]
+		for g: GlbPlacement in gates:
+			var c := _center(g)
+			if Geometry2D.is_point_in_polygon(c, ring):
+				var cut: Array[PackedVector2Array] = []
+				for part: PackedVector2Array in parts:
+					cut.append_array(_cut(part, c, gate.size.x * 0.5))
+				parts = cut
+		out.append_array(parts)
+	return out
+
+
+static func _outset(poly: PackedVector2Array) -> PackedVector2Array:
+	var area := 0.0
+	for i: int in poly.size():
+		area += poly[i].cross(poly[(i + 1) % poly.size()]) * 0.5
+	if absf(area) < MIN_LOT:
+		return PackedVector2Array()
+	var out := Geometry2D.offset_polygon(poly, OUTSET, Geometry2D.JOIN_MITER)
+	return out[0] if out.size() == 1 else PackedVector2Array()
+
+
+static func _closed(ring: PackedVector2Array) -> PackedVector2Array:
+	var line := ring.duplicate()
+	line.append(ring[0])
+	return line
+
+
+## Gate on the longest edge whose spot is free; front facing outward.
+static func _place_gate(ring: PackedVector2Array, taken: FootprintGrid, r: Rect2) -> GlbPlacement:
+	var order: Array = range(ring.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return _len(ring, a) > _len(ring, b))
+	for i: int in order:
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		if a.distance_to(b) < r.size.x + 6.0:
+			break
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x)
+		if Geometry2D.is_point_in_polygon(a.lerp(b, 0.5) + n, ring):
+			n = -n
+		var room := (a.distance_to(b) - r.size.x) * 0.5 - 2.0
+		for k: int in int(room / GATE_STEP) * 2 + 1:
+			var s := ((k + 1) / 2) * GATE_STEP * (1.0 if k % 2 == 0 else -1.0)
+			var c := a.lerp(b, 0.5) + d * s - n * (r.size.y * 0.5 + OUTSET + 0.1)
+			var p := _gate_at(c, n, r)
+			if not taken.overlaps(p.footprint):
+				return p
+	return null
+
+
+static func _gate_at(c: Vector2, forward: Vector2, r: Rect2) -> GlbPlacement:
+	var right := Vector2(-forward.y, forward.x)
+	var origin := c - right * r.get_center().x + forward * r.get_center().y
+	var p := GlbPlacement.new()
+	p.group = GATE.get_slice("/", 0)
+	p.model = GATE.get_slice("/", 1)
+	p.transform = GlbPlacement.frame(origin, right, forward, 0.0)
+	p.footprint = GlbPlacement.polygon_to_world(
+		p.transform, BlockBuildingPlanner.rect_to_blender(r)
+	)
+	p.area_name = "INDUSTRIE"
+	return p
+
+
+static func _center(p: GlbPlacement) -> Vector2:
+	var c := Vector2.ZERO
+	for v: Vector2 in p.footprint:
+		c += v / p.footprint.size()
+	return c
+
+
+static func _len(ring: PackedVector2Array, i: int) -> float:
+	return ring[i].distance_to(ring[(i + 1) % ring.size()])
+
+
+## Cuts everything closer than [half] to [c] out of the line (gap for the gate).
+static func _cut(line: PackedVector2Array, c: Vector2, half: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var cur := PackedVector2Array()
+	for i: int in line.size() - 1:
+		var a := line[i]
+		var b := line[i + 1]
+		var steps := maxi(1, ceili(a.distance_to(b) / 1.0))
+		for k: int in steps + 1:
+			var v := a.lerp(b, float(k) / steps)
+			if v.distance_to(c) < half + 1.0:
+				if cur.size() >= 2:
+					out.append(cur)
+				cur = PackedVector2Array()
+			elif cur.is_empty() or cur[cur.size() - 1] != v:
+				cur.append(v)
+	if cur.size() >= 2:
+		out.append(cur)
+	if out.size() >= 2 and out[0][0] == out[out.size() - 1][out[out.size() - 1].size() - 1]:
+		var last: PackedVector2Array = out.pop_back()
+		last.append_array(out[0].slice(1))
+		out[0] = last
+	return out

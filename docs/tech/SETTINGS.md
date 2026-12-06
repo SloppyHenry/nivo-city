@@ -1,0 +1,93 @@
+# Settings catalogue
+
+All options, stored in `user://settings.cfg` (`ConfigFile`, sections `display`, `graphics`,
+`audio`, `controls`, `network`). The "UI label" column shows the in-game (German) label.
+
+## Tab "Anzeige" (`display`), applied by `DisplayApplier`
+
+| Key | UI label | Type / values | Default | Effect |
+|---|---|---|---|---|
+| `window_mode` | Fenstermodus | `WINDOWED`, `BORDERLESS`, `FULLSCREEN`, `EXCLUSIVE` | `WINDOWED` | `DisplayServer.window_set_mode()` + flag `WINDOW_FLAG_BORDERLESS` |
+| `screen` | Bildschirm | `-1` = current, otherwise index `0..screen_count-1` (listed with name, resolution and refresh rate) | `-1` | `DisplayServer.window_set_current_screen()` |
+| `resolution` | Auflösung | `Vector2i` from `RESOLUTIONS` = 1280×720, 1600×900, 1920×1080, 2560×1440, 3840×2160; filtered to ≤ screen size | 1280×720 | Window size, then centered. Disabled in fullscreen (uses the native resolution) |
+| `vsync` | V-Sync | `DISABLED`, `ENABLED`, `ADAPTIVE`, `MAILBOX` | `ENABLED` | `DisplayServer.window_set_vsync_mode()` |
+| `max_fps` | Bildrate begrenzen | `-1` = monitor refresh rate, `30`, `60`, `90`, `120`, `144`, `165`, `240`, `0` = unlimited | `-1` | `Engine.max_fps`. With `-1`: `roundi(DisplayServer.screen_get_refresh_rate())`, fallback 60 |
+| `show_fps` | FPS anzeigen | bool | `false` | Small overlay in the top right (`FpsOverlay`) |
+| `brightness` | Helligkeit | float 0.5–1.5, step 0.05 | `1.0` | `Environment.adjustment_brightness` |
+| `contrast` | Kontrast | float 0.5–1.5 | `1.0` | `Environment.adjustment_contrast` |
+| `saturation` | Sättigung | float 0.0–2.0 | `1.0` | `Environment.adjustment_saturation` |
+
+**Safety prompt:** when `window_mode`, `screen` or `resolution` change, `ConfirmDisplayDialog`
+asks whether to keep the new display settings. Without confirmation the old values come back after
+10 seconds.
+
+## Tab "Grafik" (`graphics`), applied by `NightEnvironment`, `PixelViewport` and `LightBudget`
+
+| Key | UI label | Type / values | Default | Effect |
+|---|---|---|---|---|
+| `preset` | Voreinstellung | `LOW`, `MEDIUM`, `HIGH`, `ULTRA`, `CUSTOM` | `HIGH` | Applies the preset values (table below). Switches to `CUSTOM` as soon as a preset option differs (`GraphicsPresets.detect()`) |
+| `render_height` | Pixelgröße | 180, 270, 360, 540, 720; width = height × window aspect ratio | 360 | Size of the world's `SubViewport` |
+| `glow` | Neon-Glow | float 0.0–2.0 | `1.0` | `Environment.glow_intensity` (× base value) |
+| `fog` | Nebel | float 0.0–1.0 (UI in %) | `0.4` | Depth fog up to `Camera3D.far`: `Environment.fog_density = min(1, fog × FOG_AMOUNT_PER_SETTING)` |
+| `volumetric_fog` | Volumetrischer Nebel | bool | `false` | `Environment.volumetric_fog_enabled` (light cones in the haze) |
+| `light_quality` | Beleuchtung | `LOW` (8), `MEDIUM` (16), `HIGH` (24), `ULTRA` (40) = max. real lights at once | `HIGH` | `LightBudget` only enables the N lights closest to the camera, the rest use emission only |
+| `shadows` | Schatten | `OFF`, `LOW`, `HIGH` | `LOW` | Moonlight shadows (LOW), plus shadows of the 4 nearest street lamps (HIGH); shadow atlas size |
+| `ssao` | Umgebungsverdeckung | bool | `true` | `Environment.ssao_enabled` |
+| `ssr` | Spiegelungen | bool | `false` | `Environment.ssr_enabled` (wet streets) |
+| `view_distance` | Sichtweite | `NEAR`, `MEDIUM`, `FAR` | `FAR` | `Camera3D.far` and LOD distances |
+| `citizen_density` | Bevölkerung | float 0.25–1.0 (UI in %) | `1.0` | Active pedestrians = `roundi(CityConfig.max_citizens × value)` |
+| `traffic_density` | Verkehr | float 0.25–1.0 | `1.0` | Active AI cars |
+| `fov` | Sichtfeld | int 60–100 (degrees) | `75` | `Camera3D.fov` |
+| `scanlines` | Scanlines | bool | `false` | Full-screen shader overlay on the world |
+
+### Presets (`GraphicsPresets`)
+
+Presets only set these columns. Glow, fog, brightness, field of view and scanlines are a matter of
+taste and stay as they are.
+
+| | render_height | light_quality | shadows | ssao | ssr | volumetric_fog | view_distance | citizen_density | traffic_density |
+|---|---|---|---|---|---|---|---|---|---|
+| `LOW` | 270 | LOW | OFF | false | false | false | NEAR | 0.4 | 0.4 |
+| `MEDIUM` | 360 | MEDIUM | LOW | false | false | false | MEDIUM | 0.7 | 0.7 |
+| `HIGH` | 360 | HIGH | LOW | true | false | false | FAR | 1.0 | 1.0 |
+| `ULTRA` | 540 | ULTRA | HIGH | true | true | true | FAR | 1.0 | 1.0 |
+
+## Tab "Audio" (`audio`), applied by `AudioApplier`
+
+| Key | UI label | Bus | Default |
+|---|---|---|---|
+| `master` | Gesamtlautstärke | `Master` | 0.8 |
+| `music` | Musik | `Music` | 0.0 |
+| `sfx` | Effekte | `SFX` | 0.8 |
+| `ambience` | Stadtgeräusche | `Ambience` | 0.6 |
+| `mute_unfocused` | Stumm im Hintergrund | – (bool) | `true` |
+
+All volumes are floats 0.0–1.0, shown in %, converted with `linear_to_db()`. At 0 the bus is muted
+(`set_bus_mute`).
+
+## Tab "Steuerung" (`controls`), read by `AvatarController`
+
+| Key | UI label | Type / values | Default | Effect |
+|---|---|---|---|---|
+| `look_sensitivity` | Kamera-Empfindlichkeit | float 0.25–3.0, step 0.05 (UI in %) | `1.0` | Camera turn speed on foot (mouse and right stick) |
+| `invert_y` | Y-Achse umkehren | bool | `false` | Inverts up/down when looking around |
+
+## Menu behavior
+
+- Switch tabs with the mouse, **Q / E**, or gamepad **LB / RB** (actions `ui_tab_previous` /
+  `ui_tab_next` in `project.godot`).
+- Every change applies **immediately** (live preview). Settings are saved when the menu closes.
+- Footer: **"Standard"** resets the current tab to its defaults, **"Zurück"** (`ui_cancel`) closes.
+- Disabled options explain why in a tooltip (e.g. not available in fullscreen).
+
+## Section `network`, used in the main menu under "Mehrspieler"
+
+No tab of its own in the settings menu.
+
+| Key | UI label | Type / values | Default | Effect |
+|---|---|---|---|---|
+| `player_name` | Name | text, 3–16 characters (`PlayerName`) | `Gast` | Name in the session |
+| `address` | Adresse | text, at most 255 characters | `127.0.0.1` | Target when joining |
+| `port` | Port | int 1024–65535 | `24560` | Port for hosting and joining |
+| `directory_url` | Serverliste | text, `http://` or `https://`, at most 255 characters, empty = none | `https://nivo-game.de` | Address of the public server list for "Server suchen" |
+| `relay_only` | – (only in the file) | bool | `false` | Remote access never connects directly, so the server does not see your IP address |

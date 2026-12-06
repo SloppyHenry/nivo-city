@@ -1,0 +1,144 @@
+# Enterable interiors
+
+Shops, restaurants, the police station, apartment towers and your own apartment can be entered.
+Game idea: [GAME_CONCEPT.md](GAME_CONCEPT.md) (apartment as a hub, shops, police station, court
+and prison as places).
+
+## 1. Assets
+
+The interior packages (gastro, justice, living, furniture) live under
+`assets/models/innen/<package>/`, not directly under `assets/models/`, so the build mode's building
+catalogue (which scans one folder level) does not list furniture and apartments as buildings.
+
+Enterable buildings come from Blender with separate meshes `<name>_aussen`, `<name>_innen` and
+`<name>_fern` (root extra `aufteilung="aussen_innen"`). The city drops `_innen` when loading
+(`BuildingAssets.SKIP`, `CityBuildings._instance`).
+
+Measured on the GLBs (Godot import, near triangles):
+
+| Model | Footprint | Floors | outside | inside | Lights | Doors |
+|---|---|---|---|---|---|---|
+| `innen/gastro/pommesbude` | 11 × 9 m | 1 | 1,462 | 906 | 3 omni | `tuer_bude`, hatch |
+| `innen/justiz/polizeiwache` | 19 × 16 m | 1 | 1,972 | 3,672 | omni per room | `tuer_eingang_l/_r`, 4 cells, roller door |
+| `innen/justiz/zellenblock` | – | 3 levels | – | ≈ 11,500 | – | 72 barred doors |
+| `hochhaeuser/mt_wohn` | 14 × 18 m | 29 | 28,822 | **54,774** | 1 per hallway and floor | entrance l/r, apartment doors, 2 elevators with `halte_z_m` |
+| `innen/wohnen/einzimmer` | 5 × 7 m | – | – | 532 (inside only) | slots | opening `tueren_json` |
+
+- All floors of a tower are in **one** `_innen` mesh (floor height `etagenhoehe_m` = 3 m, floor of
+  each level at `n · 3 + 0.25`).
+- Root extras provide `etagen`, `aufzuege` (cabin, position, stop heights), `raeume` (`etage`,
+  `typ`, rectangle, `boden_z`), `eingang` (`vorn`), `nutzung`, `dienst`.
+- Door leaves have no translation in the GLB (their hinge sits at the origin), so door positions
+  cannot be read from the door nodes. Instead, openings are detected in the outer shell (section 4)
+  and stored as data.
+- Apartments are pure interiors without a facade, on a 1 m grid, with slots for lights and walls.
+
+## 2. Approach: a mix
+
+| Place | Kind | How it works |
+|---|---|---|
+| **Ground floor** (shops, restaurants, police station, lobbies) | **seamless** | When the figure gets close to a door (≤ 25 m, roughly facing it), a background thread loads the GLB and floor 0 (`ResourceLoader.load_threaded_request`, then slicing and collision in the `WorkerThreadPool`). Once ready, `_innen` appears in place; the city's outer shell stays, and you walk in without a loading screen. Inside: interior lights on, the camera's spring arm moves in close to walls. More than 35 m away: released after 5 s. |
+| **Upper floors** of towers | **elevator** | Interacting in the cabin closes the doors (floor selection). The target floor is built in the background; the doors open on the new floor after at least 1 s of travel and only once it is ready. Never more than one floor in the tree. |
+| **Special places**: prison, courtroom, own apartment | **instance with a fade** | Door → fade (0.3 s, loading in the background) → separate place below the map (`y = −400 m`, one spot per instance) with its outer shell → fade in. The city is hidden and throttled meanwhile. |
+
+Common to all: floor data (partial meshes, trimesh shapes, light list) is **always** built on a
+background thread; the main thread only attaches finished resources to nodes. A small LRU cache
+keeps the last 4 floors (models included). From outside only the existing window glow of the shell
+is visible; a loaded ground floor can be seen through doors and shop windows.
+
+**Goal:** no stutter when entering: no frame over 33 ms when approaching, walking in, riding the
+elevator or at a fade. Two seamless ground floors at most are loaded at once (snack bar 906,
+police station 3,672 triangles inside), never a whole tower (55k).
+
+## 3. Floors
+
+- The `_innen` mesh (and for collision the outer shell) is sliced into floors: a triangle belongs to
+  a floor if it touches the height band `[n · floor height, (n+1) · floor height]` (so continuous
+  shaft walls belong to every floor). About 3,000 triangles per floor of an `mt_wohn`.
+- **Elevator = floor selection** (position from `aufzuege`). The cabin floor is a collision plate,
+  otherwise the shaft would be a hole.
+- **Stairwells** between floors are not walkable. Buildings with inner stairs (restaurant, cell
+  block) count as one floor (`ganz: true`).
+- Inside, the outer shell is only drawn in instances; for seamless rooms and elevators it already
+  stands as a city building and only serves as collision.
+
+## 4. Which buildings can be entered: data
+
+File `resources/interiors/innenraeume.json`, one entry per model (`group/model`):
+
+```json
+{"innen/gastro/pommesbude": {"art": "laden", "ganz": true,
+  "tueren": [{"name": "bude", "x": 3.3, "z": 4.6, "richtung": [0, 1]}]}}
+```
+
+- Only listed models can be entered. Without an entry a building stays closed (even with `_innen`).
+- `art`: `laden` (shop), `lokal` (restaurant), `dienst` (police station, court, bank), `wohnhaus`
+  (apartment building), `wohnung` (apartment), `gefaengnis` (prison). Jobs and shops attach here.
+- `tueren`: position in the model (Godot local, center of the opening at floor level), `richtung`
+  pointing outwards (xz). Generated by `tools/dev/innenraum/innenraum_tueren.gd`, which looks for
+  openings in the outer shell at 1 m height (gap ≥ 0.9 m without geometry); can be checked and
+  corrected by hand.
+- `stock_start`: floor on entering (default 0). `ganz`: do not slice into floors.
+
+## 5. Collision inside
+
+A `ConcavePolygonShape3D` in a `StaticBody3D` (layer 1, like the world) built from the voxel meshes
+of the current floor, inside **and** outer shell, so outer walls and windows hold. Door leaves are
+treated as open. Elevator shafts get a floor plate on the current floor. Budget: at most 20 ms to
+build per floor.
+
+## 6. Light inside (always night)
+
+- The `OmniLight3D` from the GLB, but only those of the current floor (by height); shadows off, at
+  most 8. They come in Blender watts (energy ≈ 3,000, range 4,096 m) and are normalized to energy
+  0.8 and range 6 m (color kept).
+- Base light: one faint warm fill omni per room from `raeume` (`NeonPalette.LAMP_WARM`, energy
+  0.4), so unlit corners are not black. Glowing materials (`vx_neon_*`, `vx_glaslicht_*`) stay
+  emissive; the city's glow still applies.
+- Apartments: light via `licht_slots_json` (center of the ceiling).
+
+## 7. Multiplayer
+
+- Per player the server only knows `ort = {"gebaeude": "<place id>", "stock": n}`, or empty
+  (outside). In seamless rooms the client reports the change when walking through the door.
+  `<place id>` identifies the building on the map (model + position); apartments use
+  `wohnung:<player id>`.
+- Requests `betreten` / `verlassen` / `stock_waehlen`; the server checks the distance to the door
+  (≤ 3 m) and that the model can be entered, and answers with the new place.
+- `mitspieler` only contains players at the **same place** (from outside you do not see anyone
+  inside, and vice versa). Positions inside are world coordinates; on a change the server resets
+  the movement budget (jumping to the door is intended).
+
+## 8. Your apartment
+
+A special place with a fade, from `innen/wohnen/<type>` with a furniture grid from `raster_m` and
+`zellen_json`. Furniture is stored in the save as a list `{teil, zelle, drehung}`. A furniture
+editor will follow (same idea as the build mode).
+
+## 9. Code
+
+`src/world/interiors/`:
+
+| File | Job |
+|---|---|
+| `interior_catalog.gd` | Reads `innenraeume.json`, returns entries, validates fields |
+| `interior_mesh.gd` | Takes `_innen`/`_aussen` from the GLB, slices floors (thread-safe) |
+| `interior_model.gd` | Metadata of a model, builds floor data (meshes, shapes, lights), thread-safe |
+| `interior_loader.gd` | Node: background loading (ResourceLoader thread + WorkerThreadPool), LRU cache |
+| `interior_room.gd` | Node: attaches finished floor data (main thread work only), arrival, elevators |
+| `door_finder.gd` | Finds door openings in the outer shell (tool, tests) |
+| `interior_collision.gd` | Floor collision, door passage cut free, ramp onto the inner floor (thread-safe) |
+| `interior_look.gd` | Interior materials (neon dimmed, windows clear), main thread only |
+| `interior_lift.gd` | Visible cabin with sliding doors |
+| `interior_streamer.gd` | The mix: preloading, releasing, `ride_lift`, `open_instance` |
+| `interior_lift_panel.gd` | Button panel in the cabin, close-up view, key W (apartment) |
+| `interior_game.gd` | Integration into the game (buildings from the city batches, figure, interaction, place) |
+| `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
+| `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
+| `interior_home.gd` | Own apartment with a fade (data in `wohnungen.json`) |
+| `src/game/server/server_place.gd` | Checks the place per player, same place, own apartment |
+
+Rule: never create or change materials on a thread (deadlocks with the main thread).
+
+Still open: a coarser city while inside (activity level), restaurants and justice buildings placed
+in the city.

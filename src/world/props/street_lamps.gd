@@ -1,0 +1,205 @@
+class_name StreetLamps
+extends Node3D
+## All street lamps of the city as quarter batches plus a light budget.
+##
+## The poles are GLB MultiMeshes per lamp type (StreetLampAssets:
+## strassenlaterne/doppellaterne/laterne_alt), the arm faces the
+## roadway. Lamp heads and ground light spot stay glow batches; the
+## light points sit at the GLB extras (lichthoehe_m/ausleger_m), the
+## real lights are handled by a [LightBudget] child with its own height per source.
+
+## Up to here (m) the pole shows its GLB model, beyond that a rod.
+const POLE_DETAIL_END := 140.0
+## Edge length of the far rod (m).
+const POLE_STICK_WIDTH := 0.2
+## Glow shader for the lamp heads (instance color x energy).
+const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
+## Additive shader for the light spot on the ground.
+const GROUND_SHADER: Shader = preload("res://assets/shaders/ground_glow.gdshader")
+## Dimensions of the lamp head.
+const HEAD_SIZE := Vector3(0.45, 0.18, 0.45)
+## Glow of the lamp head: the look reference glows × 3.2, but its values
+## clip to white. Godot's tonemap pushes them down; 7.5 appears white as in the
+## reference and its glow also reaches 260 m as a light point.
+const HEAD_ENERGY: float = 7.5
+## Radius of the light spot on the ground as in the look reference: r = 3.
+const GROUND_RADIUS: float = 3.0
+## Position of the ground spot: just above the sidewalk (curb height 0.18).
+const GROUND_Y: float = 0.2
+## Opacity of the additive ground spot: the look reference uses 0.42; several spots
+## overlap near the camera, hence 0.22 instead of 0.6.
+const GROUND_OPACITY: float = 0.22
+## Diameter multiple of the ground spot relative to the radius.
+const DIAMETER_FACTOR: float = 2.0
+## Lamp heads never blink: cycle and on-share stay at zero.
+const HEAD_CYCLE: float = 0.0
+## On-share for non-blinking lamp heads.
+const HEAD_ON_TIME: float = 0.0
+## Empty color list for parts without instance colors.
+const EMPTY_COLORS: Array[Color] = []
+
+## The lamps' light budget; the zone props register their own sources.
+var budget: LightBudget = null
+## The lamp layout of the last build (distance of the furniture to lamps).
+var layout: LampLayout = null
+## The map's block spacing for the quarter rectangles.
+var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
+
+
+## Builds poles, heads, ground spot and light budget from a finished layout
+## (city: [GraphLampLayout]); [spacing] = edge length of the quarter batches.
+func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING) -> void:
+	_spacing = spacing
+	for child: Node in get_children():
+		child.queue_free()
+	self.layout = layout
+	add_child(_build_poles(layout))
+	add_child(_build_heads(layout))
+	add_child(_build_ground(layout))
+	budget = LightBudget.new()
+	budget.name = "LightBudget"
+	add_child(budget)
+	var sources: Dictionary = _light_sources(layout)
+	budget.setup(sources.points, sources.colors, sources.heights)
+
+
+## Glow ShaderMaterial for the lamp heads; without blinking.
+func _head_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW_SHADER
+	mat.set_shader_parameter(&"energy", HEAD_ENERGY)
+	mat.set_shader_parameter(&"cycle", HEAD_CYCLE)
+	mat.set_shader_parameter(&"on_time", HEAD_ON_TIME)
+	return mat
+
+
+## ShaderMaterial for the additive light spot on the ground.
+func _ground_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = GROUND_SHADER
+	mat.set_shader_parameter(&"opacity", GROUND_OPACITY)
+	return mat
+
+
+## Plain rod at pole height for the distance: the GLB pole has hundreds of triangles,
+## beyond [constant POLE_DETAIL_END] only one or two pixels of them are visible.
+static func _pole_stick(mesh: Mesh) -> Mesh:
+	var top := mesh.get_aabb().end.y
+	var box := BoxMesh.new()
+	box.size = Vector3(POLE_STICK_WIDTH, top, POLE_STICK_WIDTH)
+	var st := SurfaceTool.new()
+	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, top * 0.5, 0.0)))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.METAL_DARK
+	st.set_material(mat)
+	return st.commit()
+
+
+## GLB poles: one quarter batch per lamp type with the GLB pole mesh.
+func _build_poles(layout: LampLayout) -> Node3D:
+	var parent := Node3D.new()
+	parent.name = "Poles"
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		var mesh := StreetLampAssets.housing_mesh(kind)
+		var transforms: Array[Transform3D] = []
+		for i: int in layout.count():
+			if layout.kinds[i] == kind:
+				transforms.append(
+					StreetLampAssets.glb_placement(layout.positions[i], layout.facings[i])
+				)
+		if transforms.is_empty():
+			continue
+		parent.add_child(
+			QuarterBatchNode.build(
+				"Poles%d" % kind,
+				mesh,
+				transforms,
+				EMPTY_COLORS,
+				QuarterBatchNode.EMPTY_CUSTOMS,
+				null,
+				_spacing,
+				QuarterBatchNode.ROLE_NEAR
+			)
+		)
+		var near := parent.get_child(-1) as QuarterBatchNode
+		near.end_override = POLE_DETAIL_END
+		var stick := _pole_stick(mesh)
+		parent.add_child(
+			FarBatchNode.build(
+				"PoleSticks%d" % kind,
+				stick,
+				transforms,
+				_spacing,
+				POLE_DETAIL_END,
+				QuarterBatchNode.ROLE_NEAR
+			)
+		)
+	return parent
+
+
+## Lamp heads: one instance per light point (GLB extras per lamp type).
+func _build_heads(layout: LampLayout) -> QuarterBatchNode:
+	var box := BoxMesh.new()
+	box.size = HEAD_SIZE
+	var sources: Dictionary = _light_sources(layout)
+	var points: Array[Vector3] = []
+	for i: int in sources.points.size():
+		points.append(sources.points[i] + Vector3.UP * sources.heights[i])
+	return _quarter(
+		"Heads", box, points, sources.colors, _head_material(), QuarterBatchNode.ROLE_GLOW
+	)
+
+
+## Light spot on the ground: one instance per lamp, casts no shadow.
+func _build_ground(layout: LampLayout) -> QuarterBatchNode:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * GROUND_RADIUS * DIAMETER_FACTOR
+	var points: Array[Vector3] = []
+	for p: Vector3 in layout.positions:
+		points.append(p + Vector3.UP * GROUND_Y)
+	var node := _quarter(
+		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.ROLE_GLOW
+	)
+	node.disable_shadows()
+	return node
+
+
+## Light points of all lamps: world position (y = 0), color and height per
+## point — the height comes from the GLB extras of the lamp type.
+func _light_sources(layout: LampLayout) -> Dictionary:
+	var points: Array[Vector3] = []
+	var colors: Array[Color] = []
+	var heights: Array[float] = []
+	for i: int in layout.count():
+		var placement := StreetLampAssets.glb_placement(layout.positions[i], layout.facings[i])
+		for offset: Vector3 in StreetLampAssets.light_offsets(layout.kinds[i]):
+			var w: Vector3 = placement * offset
+			points.append(Vector3(w.x, 0.0, w.z))
+			heights.append(w.y)
+			colors.append(layout.colors[i])
+	return {"points": points, "colors": colors, "heights": heights}
+
+
+## A quarter batch of identical meshes: one instance per point.
+## [colors] empty = no instance colors, otherwise same index as [points].
+func _quarter(
+	node_name: String,
+	mesh: Mesh,
+	points: Array[Vector3],
+	colors: Array[Color],
+	material: Material,
+	margin: float
+) -> QuarterBatchNode:
+	var transforms: Array[Transform3D] = []
+	for p: Vector3 in points:
+		transforms.append(Transform3D(Basis.IDENTITY, p))
+	return QuarterBatchNode.build(
+		node_name,
+		mesh,
+		transforms,
+		colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		material,
+		_spacing,
+		margin
+	)

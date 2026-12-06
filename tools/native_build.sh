@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Builds the Rust extension (native/rust) and puts the library into native/bin.
+# Without cargo nothing is built; the game then uses the GDScript versions.
+#   tools/native_build.sh           release for this machine
+#   tools/native_build.sh --check   additionally rustfmt, clippy and Rust tests
+set -euo pipefail
+cd "$(dirname "$0")/../native/rust"
+if ! command -v cargo >/dev/null; then
+  echo "    übersprungen (cargo nicht installiert)"
+  exit 0
+fi
+if [ "${1:-}" = "--check" ]; then
+  cargo fmt --check
+  cargo clippy --release --quiet --all-targets -- -D warnings
+  cargo test --release --quiet
+fi
+cargo build --release --quiet
+mkdir -p ../bin
+case "$(uname -s)" in
+  Darwin) cp target/release/libnivo_city_native.dylib ../bin/ ;;
+  Linux) cp target/release/libnivo_city_native.so "../bin/libnivo_city_native.$(uname -m | sed 's/aarch64/arm64/').so" ;;
+  MINGW* | MSYS*) cp target/release/nivo_city_native.dll ../bin/ ;;
+esac
+echo "    ok"

@@ -1,0 +1,34 @@
+{
+ "spalten": 6,
+ "zeilen": 4,
+ "pixel": [
+  16,
+  12
+ ],
+ "ausdruecke": [
+  "neutral",
+  "froh",
+  "lachen",
+  "muede",
+  "wuetend",
+  "traurig",
+  "verliebt",
+  "ueberrascht",
+  "zwinkern",
+  "augen_zu",
+  "sprechen_1",
+  "sprechen_2",
+  "cool",
+  "schlafen",
+  "verwirrt",
+  "sterne",
+  "fehler",
+  "musik",
+  "herz",
+  "ausrufe",
+  "frage",
+  "haken",
+  "laden",
+  "rauschen"
+ ]
+}

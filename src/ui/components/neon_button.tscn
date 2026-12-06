@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/components/neon_button.gd" id="1_script"]
+
+[node name="NeonButton" type="Button"]
+custom_minimum_size = Vector2(160, 24)
+focus_mode = 2
+text = "Knopf"
+script = ExtResource("1_script")

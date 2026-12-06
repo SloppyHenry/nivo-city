@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrafficTiming" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/world/traffic/traffic_timing.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+green = 12.0
+yellow = 2.5
+all_red = 2.0
+pedestrian_flash = 4.0
+flash_rate = 3.0

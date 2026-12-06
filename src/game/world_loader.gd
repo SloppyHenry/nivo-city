@@ -1,0 +1,171 @@
+class_name WorldLoader
+extends Node
+## Runs the loading screen until the playable frame: waits until the world is complete
+## (furniture, signs, lane network, cars, citizens, street tiles, terrain), warms up the
+## shaders and only releases after [constant STABLE_FRAMES] calm frames.
+
+## Frame time (ms) below which a frame counts as calm.
+const STABLE_MS := 20.0
+const STABLE_FRAMES := 40
+## Released anyway after this many ms at the latest.
+const SETTLE_LIMIT_MS := 8000
+const BUILD_LIMIT_MS := 60000
+## Work time per frame behind the loading screen (ms).
+const BUDGET_MS := 50
+
+var screen: WorldLoadScreen
+
+
+## Build → play behind the loading screen; immediately without a window.
+static func play(build: BuildMode) -> void:
+	if (
+		DisplayServer.get_name() == "headless"
+		or build.mode == BuildSwitch.Mode.SPIELEN
+		or WorldLoadScreen.is_active()
+	):
+		build.enter_play()
+		return
+	var on_screen := WorldLoadScreen.open(build.get_tree().root)
+	var loader := WorldLoader.new()
+	loader.screen = on_screen
+	on_screen.add_child(loader)
+	loader._switch_to_play(build)
+
+
+## Attaches a run to [param on_screen]; ends with [method WorldLoadScreen.finish].
+static func run(on_screen: WorldLoadScreen) -> void:
+	var loader := WorldLoader.new()
+	loader.screen = on_screen
+	on_screen.add_child(loader)
+	loader._run()
+
+
+func _run() -> void:
+	var build := await _wait_for_build()
+	if build != null:
+		await _finish_world(build)
+		screen.world_ready = true
+		await _enter_game(build)
+		await _warm_up(build)
+		await _settle()
+	screen.finish()
+
+
+func _switch_to_play(build: BuildMode) -> void:
+	screen.report("Spurnetz und Verkehr", 0.2)
+	await get_tree().process_frame
+	build.enter_play()
+	await _finish_world(build)
+	await _settle()
+	screen.finish()
+
+
+## Waits for the new scene and the end of the build mode setup.
+func _wait_for_build() -> BuildMode:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < BUILD_LIMIT_MS:
+		var scene := get_tree().current_scene
+		var build := (null if scene == null else scene.get_node_or_null("BuildMode")) as BuildMode
+		if build != null and build.game != null:
+			return build
+		await get_tree().process_frame
+	push_error("WorldLoader: Welt wurde nicht fertig")
+	return null
+
+
+## Works off everything that would otherwise follow after the first frame. The 3D image rests
+## meanwhile (saves half the time); per frame many steps run up to [constant BUDGET_MS].
+func _finish_world(build: BuildMode) -> void:
+	var life := _life(build)
+	var view := life.get_viewport() as SubViewport
+	var mode := view.render_target_update_mode
+	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	var total := maxi(life.pending_units(), 1)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < BUILD_LIMIT_MS:
+		if _work(build, life):
+			break
+		var left := life.pending_units()
+		if left > 0:
+			var part := 1.0 - float(left) / maxi(total, left)
+			screen.set_step(life.step_name(), lerpf(0.65, 0.84, part))
+		else:
+			screen.set_step("Straßen ans Gelände anpassen", 0.85)
+		await get_tree().process_frame
+	view.render_target_update_mode = mode
+	build.roads.editor.save_cache_if_wanted()
+	# Cars and citizens created late rest while building like all others.
+	BuildPlayer.set_processing(build.mode == BuildSwitch.Mode.SPIELEN, life, [])
+
+
+## Works for one frame; true if nothing is left.
+static func _work(build: BuildMode, life: CityLife) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < BUDGET_MS:
+		# Terrain first: its street network replaces traffic lights and traffic, once instead of twice.
+		if not _settle_build(build):
+			OS.delay_msec(1)
+			continue
+		build.roads.rebuild_life()
+		if life.pending_units() > 0:
+			life.finish_step()
+		else:
+			return true
+	return false
+
+
+## New game / load game: the session switches to playing once everything is ready.
+func _enter_game(build: BuildMode) -> void:
+	if not GameContext.play_only:
+		return
+	screen.set_step("Spielstart", 0.86)
+	var t0 := Time.get_ticks_msec()
+	while build.game.is_booting() and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
+		await get_tree().process_frame
+	# Switching to play can redistribute traffic.
+	await _finish_world(build)
+
+
+func _warm_up(build: BuildMode) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var warm := ShaderWarmup.new()
+	add_child(warm)
+	var scene := _life(build).get_parent() as Node3D
+	warm.start(scene, _focus_point(build))
+	while warm.is_processing():
+		screen.set_step("Shader werden vorbereitet", lerpf(0.87, 0.96, warm.progress))
+		await get_tree().process_frame
+
+
+## Releases only once frames run smoothly.
+func _settle() -> void:
+	var t0 := Time.get_ticks_msec()
+	var last := Time.get_ticks_usec()
+	var calm := 0
+	while calm < STABLE_FRAMES and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if float(now - last) / 1000.0 < STABLE_MS else 0
+		last = now
+		screen.set_step("Bildrate wird geprüft", lerpf(0.96, 0.99, float(calm) / STABLE_FRAMES))
+
+
+static func _life(build: BuildMode) -> CityLife:
+	return build.get_parent().get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
+
+
+## Drives the build mode background tasks; true once everything is ready.
+static func _settle_build(build: BuildMode) -> bool:
+	build.roads.process()
+	build.terrain.process()
+	return build.roads.is_settled() and not build.terrain.is_busy()
+
+
+## Center of the warm-up circles: player car, otherwise the camera target.
+static func _focus_point(build: BuildMode) -> Vector3:
+	var drive := build.get_parent().get_node("DriveController") as DriveController
+	if build.mode == BuildSwitch.Mode.SPIELEN and drive.car != null:
+		return drive.car.global_position
+	var at := build.cam.target
+	return Vector3(at.x, 0.0, at.y)
