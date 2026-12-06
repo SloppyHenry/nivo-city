@@ -2,6 +2,7 @@
 name = "nivo_city_native"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 rust-version = "1.94"
 description = "Compute kernels of Nivo City as a Godot GDExtension"
 publish = false

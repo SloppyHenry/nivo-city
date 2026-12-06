@@ -56,3 +56,7 @@ Before committing, `./tools/check.sh` has to print `ALL GREEN`.
 | `tools/` | `check.sh`, build scripts, server export, release packaging, dev tools |
 | `deploy/` | Docker image of the dedicated game server |
 | `docs/` | [Architecture](docs/tech/ARCHITECTURE.md), [coding standards](docs/tech/CODING_STANDARDS.md), concepts, multiplayer |
+
+## License
+
+[MIT](LICENSE). The bundled fonts keep their own licenses (SIL OFL, see `assets/fonts/`).

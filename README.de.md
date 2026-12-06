@@ -57,3 +57,7 @@ Vor jedem Commit muss `./tools/check.sh` mit `ALL GREEN` durchlaufen.
 | `tools/` | `check.sh`, Build-Skripte, Server-Export, Release-Pakete, Entwicklerwerkzeuge |
 | `deploy/` | Docker-Image des dedizierten Spielservers |
 | `docs/` | Doku auf Englisch: [Architektur](docs/tech/ARCHITECTURE.md), [Coding-Standards](docs/tech/CODING_STANDARDS.md), Konzepte, Mehrspieler |
+
+## Lizenz
+
+[MIT](LICENSE). Die mitgelieferten Schriften behalten ihre eigenen Lizenzen (SIL OFL, siehe `assets/fonts/`).
