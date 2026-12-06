@@ -404,6 +404,14 @@ impl CrowdSimNative {
         self.crowd.as_mut().unwrap().add(id, speed, start);
     }
 
+    /// Puts person `i` anew at node `start`; false for companions and people crossing.
+    #[func]
+    fn relocate(&mut self, i: i64, start: i32) -> bool {
+        self.crowd
+            .as_mut()
+            .is_some_and(|c| c.relocate(i as usize, start))
+    }
+
     #[func]
     fn follow(&mut self, i: i64, leader: i64, offset: Vector2) {
         let c = self.crowd.as_mut().unwrap();

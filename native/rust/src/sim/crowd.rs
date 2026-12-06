@@ -308,6 +308,28 @@ impl Crowd {
 
     /// New person at `start` (`CitizenBrain.setup`); rolls the first leg.
     pub fn add(&mut self, id: i64, speed: f64, start: i32) {
+        let w = self.fresh(id, speed, start);
+        self.walkers.push(w);
+    }
+
+    /// Puts person `i` anew at node `start` (recycling far sleepers near the player).
+    /// Companions and people on a crossing stay; false then.
+    pub fn relocate(&mut self, i: usize, start: i32) -> bool {
+        let Some(old) = self.walkers.get(i) else {
+            return false;
+        };
+        if old.follow.is_some() || matches!(old.state, State::Cross | State::Wait) || start < 0 {
+            return false;
+        }
+        if start as usize >= self.graph.nodes.len() {
+            return false;
+        }
+        let (id, speed) = (old.id, old.speed);
+        self.walkers[i] = self.fresh(id, speed, start);
+        true
+    }
+
+    fn fresh(&mut self, id: i64, speed: f64, start: i32) -> Walker {
         let mut w = Walker {
             id,
             pos: self.graph.nodes[start as usize],
@@ -337,7 +359,7 @@ impl Crowd {
         w.state = first;
         w.enter(first, &mut c);
         w.yaw = (w.heading[0] as f64).atan2(w.heading[1] as f64) as f32;
-        self.walkers.push(w);
+        w
     }
 
     /// Person `i` follows `leader` with offset `off` (`Citizen.follow` + `advance(0)`).

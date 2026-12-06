@@ -45,7 +45,7 @@ var walls: FootprintGrid = null
 ## Half the edge length of the map.
 var half_extent: float = 100.0
 ## Centers of the other cars (xz) as obstacles for the player car.
-var car_centers: Array[Vector2] = []
+var car_poses: Array[Vector3] = []
 ## Centers of the citizens and dogs (xz) as obstacles for the player car.
 var ped_centers: Array[Vector2] = []
 
@@ -146,7 +146,7 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		physics.collide_walls(walls, half_extent)
 	else:
 		physics.collide(lots, half_extent)
-	physics.collide_cars(car_centers)
+	physics.collide_cars(car_poses)
 	physics.collide_pedestrians(ped_centers)
 	apply_pose()
 

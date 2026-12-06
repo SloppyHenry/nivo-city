@@ -59,12 +59,12 @@ func test_pick_index() -> void:
 func test_drive_stops_before_car() -> void:
 	var car: PlayerCar = _car()
 	car.place(Vector2.ZERO, 0.0)
-	car.car_centers = [Vector2(0.0, BLOCK_CAR_Z)]
+	car.car_poses = [Vector3(0.0, BLOCK_CAR_Z, 0.0)]
 	for _i: int in BLOCK_STEPS:
 		car.drive(DT, 1.0, 0.0, false)
 	assert_true(car.position.z > 0.0, "fährt los")
 	assert_true(
-		car.position.z <= BLOCK_CAR_Z - CarPhysics.CAR_HIT_DISTANCE + STOP_TOL,
+		car.position.z <= BLOCK_CAR_Z - CarBoxHit.HALF.y * 2.0 + STOP_TOL,
 		"bleibt vor dem Auto stehen"
 	)
 	car.free()
