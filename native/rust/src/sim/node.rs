@@ -275,6 +275,41 @@ impl TrafficSimNative {
         PackedFloat32Array::from(out)
     }
 
+    /// Autos für `TrafficFeed` im Format von `TrafficCodec.pack` (Anzahl u16, je Auto
+    /// 9 Byte): alle im Umkreis `radius` um `at` (xz), mit `all` alle.
+    #[func]
+    fn pack_near(&self, at: Vector2, radius: f32, all: bool) -> PackedByteArray {
+        let Some(sim) = &self.sim else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let net = &sim.net;
+        let mut body = Vec::new();
+        let mut n: u16 = 0;
+        for d in &sim.drivers {
+            let p = d.position(net);
+            if !all && !near(at, p[0], p[1], radius) {
+                continue;
+            }
+            let h = d.heading(net);
+            let yaw = (h[0] as f64).atan2(h[1] as f64) as f32;
+            let lane = d.height(net) as f64;
+            let y = if sim.road.is_empty() {
+                lane
+            } else {
+                sim.road.pose(p, yaw as f64, lane, lane + sim.road_offset)[0]
+            } as f32;
+            body.extend_from_slice(&(d.id as u16).to_le_bytes());
+            for v in [q(p[0]), q(p[1]), q(y)] {
+                body.extend_from_slice(&v.to_le_bytes());
+            }
+            body.push(q_yaw(yaw));
+            n += 1;
+        }
+        let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
     /// Prüfhilfe: je Auto Stück, Weg und Tempo (f64).
     #[func]
     fn lane_state(&self) -> PackedFloat64Array {
@@ -395,6 +430,33 @@ impl CrowdSimNative {
         c.advance(i as usize, delta);
     }
 
+    /// Leute für `TrafficFeed` im Format von `TrafficCodec.pack` (Anzahl u16, je Person
+    /// 8 Byte): alle im Umkreis `radius` um `at`; Flags wie `Citizen.mirror_flags`.
+    #[func]
+    fn pack_near(&self, at: Vector2, radius: f32) -> PackedByteArray {
+        let Some(c) = &self.crowd else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let mut body = Vec::new();
+        let mut n: u16 = 0;
+        for (i, w) in c.walkers.iter().enumerate() {
+            if !near(at, w.pos[0], w.pos[1], radius) {
+                continue;
+            }
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            let flags = lead.moving as u8 | (((lead.state == CrowdState::Cross) as u8) << 1);
+            body.extend_from_slice(&(i as u16).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[0]).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[1]).to_le_bytes());
+            body.push(q_yaw(w.yaw));
+            body.push(flags);
+            n += 1;
+        }
+        let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
     /// Je Überweg 1, wenn jemand darauf ist.
     #[func]
     fn occupied(&self) -> PackedByteArray {
@@ -425,4 +487,21 @@ impl CrowdSimNative {
         }
         PackedFloat32Array::from(out)
     }
+}
+
+/// `TrafficCodec._q`: Lage im 2-cm-Raster als i16.
+fn q(v: f32) -> i16 {
+    ((v as f64) / 0.02).round().clamp(-32768.0, 32767.0) as i16
+}
+
+/// `TrafficCodec._yaw`: Blick in 256 Stufen.
+fn q_yaw(yaw: f32) -> u8 {
+    ((yaw as f64) / std::f64::consts::TAU * 256.0)
+        .round()
+        .rem_euclid(256.0) as u8
+}
+
+fn near(a: Vector2, x: f32, z: f32, radius: f32) -> bool {
+    let (dx, dz) = (x - a.x, z - a.y);
+    (dx * dx + dz * dz).sqrt() <= radius
 }

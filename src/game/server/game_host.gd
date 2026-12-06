@@ -60,7 +60,10 @@ func _process(delta: float) -> void:
 	ServerProfil.end("netz")
 	ServerProfil.begin("feed")
 	if _traffic != null:
-		_hub.deliver(_traffic.tick(delta, _core.records()))
+		var msgs := _traffic.tick(delta, _core.records())
+		ServerProfil.begin("f.senden")
+		_hub.deliver(msgs)
+		ServerProfil.end("f.senden")
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)

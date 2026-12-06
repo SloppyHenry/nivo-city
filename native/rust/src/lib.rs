@@ -14,6 +14,7 @@ mod fern;
 mod interior_slice;
 mod iroh_link;
 mod iroh_server;
+mod json_check;
 mod junction_gate;
 mod sim;
 mod street_clip;

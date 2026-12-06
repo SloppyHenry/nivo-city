@@ -2,6 +2,12 @@ class_name JsonKinds
 extends RefCounted
 ## Prüft Werte gegen die Feldarten von [GameMessage].
 
+const NATIVE := &"JsonCheckNative"
+
+## Zum Vergleichen in Tests abschaltbar.
+static var native := true
+static var _available := ClassDB.class_exists(NATIVE)
+
 
 static func fits(value: Variant, kind: GameMessage.Kind) -> bool:
 	match kind:
@@ -16,9 +22,16 @@ static func fits(value: Variant, kind: GameMessage.Kind) -> bool:
 		GameMessage.Kind.NUMBER:
 			return _is_number(value)
 		GameMessage.Kind.LIST:
-			return value is Array and _is_json(value, 0)
+			return value is Array and _check(value)
 		_:
-			return value is Dictionary and _is_json(value, 0)
+			return value is Dictionary and _check(value)
+
+
+## [method _is_json] in Rust ([code]JsonCheckNative[/code]), sonst in GDScript.
+static func _check(value: Variant) -> bool:
+	if native and _available:
+		return ClassDB.class_call_static(NATIVE, &"is_json", value, GameMessage.MAX_DEPTH)
+	return _is_json(value, 0)
 
 
 static func _is_number(value: Variant) -> bool:
@@ -39,13 +52,16 @@ static func _is_json(value: Variant, depth: int) -> bool:
 		TYPE_FLOAT:
 			return is_finite(value)
 		TYPE_ARRAY:
-			return (value as Array).all(
-				func(item: Variant) -> bool: return _is_json(item, depth + 1)
-			)
+			# Schleifen statt all() mit Lambda: der Server prüft jede Rundsendung.
+			for item: Variant in value as Array:
+				if not _is_json(item, depth + 1):
+					return false
+			return true
 		TYPE_DICTIONARY:
 			var map: Dictionary = value
-			return map.keys().all(
-				func(k: Variant) -> bool: return k is String and _is_json(map[k], depth + 1)
-			)
+			for k: Variant in map:
+				if not k is String or not _is_json(map[k], depth + 1):
+					return false
+			return true
 		_:
 			return false
