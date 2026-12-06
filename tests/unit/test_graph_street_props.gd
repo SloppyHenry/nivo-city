@@ -58,3 +58,41 @@ func test_signs_on_buildings() -> void:
 	assert_true(specs.size() > 100, "Zu wenige Schilder: %d" % specs.size())
 	for s: SignSpec in specs:
 		assert_true(absf(s.normal.length() - 1.0) < 0.01 and absf(s.normal.y) < 0.01)
+
+
+## No two lamps of the real city stand closer than [constant GraphLampLayout.MIN_SPACING]
+## (formerly two lamps right behind each other where spans met).
+func test_lamps_keep_min_spacing() -> void:
+	var layout := GraphLampLayout.build(TestRealCity.graph())
+	var cells := {}
+	var lim := GraphLampLayout.MIN_SPACING - 0.01
+	for k: int in layout.count():
+		var p := layout.positions[k]
+		var c := Vector2i(floori(p.x / lim), floori(p.z / lim))
+		for dx: int in [-1, 0, 1]:
+			for dz: int in [-1, 0, 1]:
+				for q: Vector3 in cells.get(c + Vector2i(dx, dz), []):
+					var d := Vector2(p.x - q.x, p.z - q.z).length()
+					assert_true(d >= lim, "Laternen %.1f m auseinander bei %s" % [d, p])
+		if not cells.has(c):
+			cells[c] = []
+		(cells[c] as Array).append(p)
+
+
+## The lamp pole mesh holds only the near model, not the shifted far copy.
+func test_lamp_pole_without_far_part() -> void:
+	var box := StreetLampAssets.housing_mesh(LampLayout.Kind.STANDARD).get_aabb()
+	assert_true(box.position.z > -0.9, "Fernteil im Mast: %s" % box)
+
+
+## The far rod of every lamp type stands inside the GLB shaft, not beside it.
+func test_far_rod_inside_pole() -> void:
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		var mesh := StreetLampAssets.housing_mesh(kind)
+		var foot := StreetLampAssets.pole_foot(kind)
+		var rod := StreetLamps._pole_stick(mesh, kind).get_aabb()
+		var rect := Rect2(rod.position.x, rod.position.z, rod.size.x, rod.size.z)
+		assert_true(
+			foot.has_area() and foot.encloses(rect),
+			"Stab %d neben dem Mast: %s / %s" % [kind, rect, foot]
+		)

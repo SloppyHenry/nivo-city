@@ -109,6 +109,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	if hit != null:
 		return hit
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
+	if key.begins_with("strasse/"):
+		FurnitureMeshFix.apply(root, key.get_file())
 	var out := BuildingMeshCache.new()
 	out.near = GlbFlattener.flatten(root, SKIP, true)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)

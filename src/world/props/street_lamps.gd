@@ -10,8 +10,10 @@ extends Node3D
 
 ## Up to here (m) the pole shows its GLB model, beyond that a rod.
 const POLE_DETAIL_END := 140.0
-## Edge length of the far rod (m).
+## Edge length of the far rod (m), at most the shaft minus [constant STICK_INSET].
 const POLE_STICK_WIDTH := 0.2
+## The far rod stays this much thinner than the shaft (m).
+const STICK_INSET := 0.02
 ## Glow shader for the lamp heads (instance color x energy).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
 ## Additive shader for the light spot on the ground.
@@ -83,12 +85,18 @@ func _ground_material() -> ShaderMaterial:
 
 ## Plain rod at pole height for the distance: the GLB pole has hundreds of triangles,
 ## beyond [constant POLE_DETAIL_END] only one or two pixels of them are visible.
-static func _pole_stick(mesh: Mesh) -> Mesh:
+## Far rod of lamp type [kind]: inside the GLB shaft ([method StreetLampAssets.pole_foot]),
+## which does not stand at the lamp origin; so rod and pole never show as two poles
+## where near and far stage overlap.
+static func _pole_stick(mesh: Mesh, kind: int) -> Mesh:
 	var top := mesh.get_aabb().end.y
+	var foot := StreetLampAssets.pole_foot(kind)
+	var width := minf(POLE_STICK_WIDTH, minf(foot.size.x, foot.size.y) - STICK_INSET)
 	var box := BoxMesh.new()
-	box.size = Vector3(POLE_STICK_WIDTH, top, POLE_STICK_WIDTH)
+	box.size = Vector3(width, top, width)
 	var st := SurfaceTool.new()
-	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, top * 0.5, 0.0)))
+	var center := foot.get_center()
+	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(center.x, top * 0.5, center.y)))
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.METAL_DARK
 	st.set_material(mat)
@@ -123,7 +131,7 @@ func _build_poles(layout: LampLayout) -> Node3D:
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
 		near.end_override = POLE_DETAIL_END
-		var stick := _pole_stick(mesh)
+		var stick := _pole_stick(mesh, kind)
 		parent.add_child(
 			FarBatchNode.build(
 				"PoleSticks%d" % kind,

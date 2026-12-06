@@ -15,6 +15,9 @@ const SPACING := {
 }
 ## Distance of the first/last lamp from the edge of the junction area.
 const END_CLEAR := 5.0
+## No two lamps closer than this (m): where spans, junction arms or parallel
+## carriageways meet, the later lamp is dropped instead of standing right behind another.
+const MIN_SPACING := 8.0
 ## Distance of the pole from the curb (on the sidewalk).
 const CURB_INSET := 0.7
 
@@ -43,7 +46,8 @@ static func _add_edge(layout: LampLayout, e: StreetGraph.Edge, s0: float, s1: fl
 		for k: int in n:
 			var f: Array = StreetSpans.frame_at(e, s0 + (float(k) + phase) * seg, side * off)
 			var left: Vector3 = f[2]
-			layout.add(f[0], -left * side, kind_for(e.cls))
+			if not layout.has_near(f[0], MIN_SPACING):
+				layout.add(f[0], -left * side, kind_for(e.cls))
 
 
 ## Lamp type per street class.
