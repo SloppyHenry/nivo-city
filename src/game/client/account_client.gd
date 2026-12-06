@@ -2,14 +2,14 @@ class_name AccountClient
 extends Node
 ## Schickt eine Konten-Anfrage ([AccountMessage]) an einen Server und meldet das Ergebnis:
 ## {konto, nick, sitzung, ablauf} bei Erfolg, {feld, text} bei Ablehnung. Fern über
-## [NetLink] (Passwörter nur über wss, Server-Code oder im Heimnetz) oder an den eingebauten Server.
+## [NetLink] (Passwörter nur über wss oder localhost) oder an den eingebauten Server.
 
 signal finished(result: Dictionary)
 
 const WAIT_SECONDS := 15.0
 const INSECURE_TEXT := (
 	"Passwörter gehen nur über eine gesicherte Verbindung (wss:// oder Server-Code) "
-	+ "oder im Heimnetz."
+	+ "oder an diesen Rechner."
 )
 const SILENT_TEXT := "Der Server antwortet nicht."
 
@@ -24,7 +24,7 @@ var _frame: int = 0
 
 ## Warum über [param to] kein Passwort gehen darf; "" = es darf.
 static func insecure(to: ServerAddress) -> String:
-	return "" if to.tls or to.is_home() else INSECURE_TEXT
+	return "" if to.tls or to.is_loopback() else INSECURE_TEXT
 
 
 ## Fern: "" oder der Grund, warum es nicht geht.

@@ -40,8 +40,10 @@ static func dial(text: String, password: String = "", relay_only: bool = false) 
 		return null
 	var target := FernStore.target(text)
 	var token := FernStore.token(target)
+	# Im Heimnetz gefunden: ohne Koordinator, die Adressen kommen über mDNS.
+	var coordinator := "aus" if LanScan.is_lan(target) else ""
 	var native: Object = ClassDB.class_call_static(
-		FernAddress.NATIVE, &"dial", target, "", "", password, token, relay_only
+		FernAddress.NATIVE, &"dial", target, coordinator, "", password, token, relay_only
 	)
 	var link := IrohGameLink.new()
 	link._native = native

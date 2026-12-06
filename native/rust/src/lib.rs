@@ -12,6 +12,7 @@ use godot::prelude::*;
 mod car_gaps;
 mod fern;
 mod interior_slice;
+mod iroh_lan;
 mod iroh_link;
 mod iroh_server;
 mod json_check;

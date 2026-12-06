@@ -13,6 +13,9 @@ crate-type = ["cdylib"]
 godot = { version = "0.5", features = ["api-4-7", "experimental-threads"] }
 # Fernzugang ohne Portfreigabe (docs/server/RELAY.md): IrohLink, IrohServer.
 iroh = "1.6"
+# Server im Heimnetz ohne Internet finden (mDNS).
+iroh-mdns-address-lookup = "0.6"
+n0-future = "0.3"
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "io-util"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }

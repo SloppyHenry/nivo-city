@@ -175,7 +175,9 @@ async fn gast(
         .filter(|r| !r.is_empty())
         .unwrap_or(&w.relay)
         .to_string();
-    let mut b = Endpoint::builder(presets::Minimal).relay_mode(super::relay_modus(&relay));
+    let mut b = Endpoint::builder(presets::Minimal)
+        .relay_mode(super::relay_modus(&relay))
+        .address_lookup(super::lan::lauschen());
     if w.nur_relay {
         b = b.clear_ip_transports();
     }

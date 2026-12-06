@@ -57,40 +57,6 @@ func is_loopback() -> bool:
 	return LOOPBACK.has(host.to_lower())
 
 
-## Dieser Rechner oder das eigene Heimnetz ([method is_home_host]).
-func is_home() -> bool:
-	return is_home_host(host)
-
-
-## true für diesen Rechner und private Netze: 10/8, 172.16/12, 192.168/16, 169.254/16,
-## 100.64/10 (CGNAT, Tailscale), IPv6 fc00::/7 und fe80::/10, Namen ohne Punkt und auf
-## `.local`, `.lan`, `.home.arpa`, `.fritz.box`. Dort dürfen Passwörter ohne TLS gehen.
-static func is_home_host(name: String) -> bool:
-	var h := name.to_lower().trim_prefix("[").trim_suffix("]")
-	if h in LOOPBACK or h.is_empty():
-		return not h.is_empty()
-	if h.contains(":"):
-		return h.begins_with("fc") or h.begins_with("fd") or h.begins_with("fe80:")
-	var parts := h.split(".")
-	if parts.size() == 4 and Array(parts).all(func(p: String) -> bool: return p.is_valid_int()):
-		var a := parts[0].to_int()
-		var b := parts[1].to_int()
-		return (
-			a == 10
-			or a == 127
-			or (a == 172 and b >= 16 and b <= 31)
-			or (a == 192 and b == 168)
-			or (a == 169 and b == 254)
-			or (a == 100 and b >= 64 and b <= 127)
-		)
-	if not h.contains("."):
-		return true
-	for suffix: String in [".local", ".lan", ".home.arpa", ".fritz.box"]:
-		if h.ends_with(suffix):
-			return true
-	return false
-
-
 ## Zerlegt `host`, `host:port`, `[v6]:port` oder eine nackte IPv6-Adresse.
 func _split(text: String) -> bool:
 	var number := ""

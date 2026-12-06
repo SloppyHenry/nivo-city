@@ -2,6 +2,7 @@ class_name ServerBrowser
 extends MenuScreen
 ## „Server suchen“: holt die öffentliche Serverliste (Einstellung `network.directory_url`),
 ## zeigt Name, Spieler/Max, Karte, Passwort und Ping; Auswahl übernimmt die Adresse.
+## Darunter Server im Heimnetz ([LanScan], mDNS), auch ohne Internet.
 
 ## Der Spieler hat [param address] gewählt.
 signal chosen(address: String)
@@ -16,6 +17,10 @@ var entries: Array[Dictionary] = []
 
 var _http := HTTPRequest.new()
 var _rows := VBoxContainer.new()
+var _lan := LanScan.new()
+var _lan_rows := VBoxContainer.new()
+var _lan_ids: Array[String] = []
+var _lan_timer := Timer.new()
 
 
 func _init() -> void:
@@ -40,6 +45,11 @@ func _ready() -> void:
 	_http.timeout = 10.0
 	_http.request_completed.connect(_on_completed)
 	add_child(_http)
+	var lan_title := Label.new()
+	lan_title.text = "IM HEIMNETZ"
+	list.add_child(lan_title)
+	list.add_child(_lan_rows)
+	_start_lan()
 	refresh()
 
 
@@ -93,3 +103,39 @@ func _ping(entry: Dictionary, b: Button) -> void:
 	p.measured.connect(func(_ms: int) -> void: p.queue_free())
 	p.failed.connect(p.queue_free)
 	p.ping(str(entry["adresse"]))
+
+
+func _start_lan() -> void:
+	var problem := _lan.start()
+	if not problem.is_empty():
+		var l := Label.new()
+		l.text = problem
+		_lan_rows.add_child(l)
+		return
+	_lan_timer.wait_time = 1.0
+	_lan_timer.timeout.connect(show_lan)
+	add_child(_lan_timer)
+	_lan_timer.start()
+
+
+## Heimnetz-Liste neu zeichnen, wenn sich die gefundenen Server geändert haben.
+func show_lan() -> void:
+	var found := _lan.servers()
+	var ids: Array[String] = []
+	for entry: Dictionary in found:
+		ids.append(str(entry["adresse"]))
+	if ids == _lan_ids:
+		return
+	_lan_ids = ids
+	for c: Node in _lan_rows.get_children():
+		c.queue_free()
+	for entry: Dictionary in found:
+		var b := Button.new()
+		b.text = LanScan.line(entry)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func() -> void: chosen.emit(str(entry["adresse"])))
+		_lan_rows.add_child(b)
+
+
+func _exit_tree() -> void:
+	_lan.stop()

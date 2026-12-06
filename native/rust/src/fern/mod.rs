@@ -3,6 +3,7 @@
 //! des Listen-Servers. Die Godot-Klassen liegen in `iroh_link.rs` und `iroh_server.rs`.
 pub mod aufloesen;
 pub mod gastgeber;
+pub mod lan;
 pub mod leitung;
 pub mod melden;
 pub mod rahmen;

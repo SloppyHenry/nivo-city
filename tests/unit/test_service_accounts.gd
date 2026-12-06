@@ -6,8 +6,7 @@ func test_passwords_only_over_https_or_this_machine() -> void:
 	assert_eq(ServiceAccountClient.insecure("https://spiel.example.org/konto"), "")
 	assert_eq(ServiceAccountClient.insecure("http://127.0.0.1:24561/api/spiel"), "")
 	assert_eq(ServiceAccountClient.insecure("http://localhost/api/spiel"), "")
-	assert_eq(ServiceAccountClient.insecure("http://192.168.1.5:24561"), "", "Heimnetz")
-	assert_false(ServiceAccountClient.insecure("http://8.8.8.8:24561").is_empty())
+	assert_false(ServiceAccountClient.insecure("http://192.168.1.5:24561").is_empty())
 	assert_false(ServiceAccountClient.insecure("http://127.0.0.1.evil.org").is_empty())
 
 

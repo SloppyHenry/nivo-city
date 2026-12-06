@@ -10,7 +10,7 @@ extends Node
 signal finished(result: Dictionary)
 
 const WAIT_SECONDS := 15.0
-const INSECURE_TEXT := "Passwörter gehen nur über HTTPS oder im Heimnetz."
+const INSECURE_TEXT := "Passwörter gehen nur über HTTPS oder an diesen Rechner."
 const SILENT_TEXT := "Die Server-Verwaltung antwortet nicht."
 const LOOPBACK: Array[String] = ["127.0.0.1", "localhost", "[::1]"]
 const PATHS: Array[String] = [
@@ -26,14 +26,14 @@ var _http := HTTPRequest.new()
 var _base: String = ""
 
 
-## "" wenn [param url] Passwörter tragen darf (HTTPS oder Heimnetz), sonst der Grund.
+## "" wenn [param url] Passwörter tragen darf (HTTPS oder dieser Rechner), sonst der Grund.
 static func insecure(url: String) -> String:
 	if url.begins_with("https://"):
 		return ""
 	if url.begins_with("http://"):
 		var host := url.trim_prefix("http://").get_slice("/", 0)
 		host = host.get_slice(":", 0) if not host.begins_with("[") else host.get_slice("]", 0) + "]"
-		if host in LOOPBACK or ServerAddress.is_home_host(host):
+		if host in LOOPBACK:
 			return ""
 	return INSECURE_TEXT
 

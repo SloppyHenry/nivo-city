@@ -215,3 +215,55 @@ fn echt_ueber_relay() {
         g.beenden().await;
     });
 }
+
+/// Heimnetz ohne Internet: Server ohne Koordinator und Relay kündigt sich per mDNS an,
+/// die Suche findet ihn, der Gast wählt die volle ID und kommt nur mit Passwort hinein.
+#[test]
+fn heimnetz_ueber_mdns() {
+    super::laufzeit().block_on(async {
+        let mut z = super::zugang::Zugang::neu(Default::default());
+        z.test = true;
+        z.setzen("geheim");
+        let g = Gastgeber::starten(
+            SecretKey::generate(),
+            z.daten.clone(),
+            String::new(),
+            "aus".into(),
+            json!({"name": "Wohnzimmer"}),
+        )
+        .await
+        .unwrap();
+        let suche = super::lan::Suche::starten().await.unwrap();
+        let mut eintrag = None;
+        for _ in 0..200 {
+            eintrag = suche.liste().into_iter().find(|s| s["id"] == g.id.as_str());
+            if eintrag.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        let e = eintrag.expect("mDNS findet den Server");
+        assert_eq!(
+            (e["name"].as_str(), e["passwort"].as_bool()),
+            (Some("Wohnzimmer"), Some(true))
+        );
+        let wahl = |pw: &str| Wahl {
+            eingabe: g.id.clone(),
+            koordinator: "aus".into(),
+            relay: "aus".into(),
+            passwort: pw.into(),
+            ..Default::default()
+        };
+        let falsch = Leitung::waehlen(wahl("x"));
+        warten(&falsch, Phase::Zu).await;
+        assert_eq!(falsch.zustand.lock().unwrap().zugang["grund"], "falsch");
+        let gast = Leitung::waehlen(wahl("geheim"));
+        warten(&gast, Phase::Offen).await;
+        assert!(
+            gast.zustand.lock().unwrap().info.is_null(),
+            "kein Koordinator gefragt"
+        );
+        gast.schliessen("tschüss");
+        g.beenden().await;
+    });
+}
