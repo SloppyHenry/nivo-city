@@ -96,6 +96,7 @@ impl IrohServer {
             serde_json::from_str::<Value>(&angaben_json.to_string()),
         ) {
             *sperre(&g.angaben) = v;
+            g.ankuendigen();
         }
     }
 
@@ -105,9 +106,13 @@ impl IrohServer {
         let Some(g) = &self.gastgeber else {
             return GString::new();
         };
-        let mut z = sperre(&g.zugang);
-        z.setzen(&passwort.to_string());
-        gs(serde_json::to_string(&z.daten).unwrap_or_default())
+        let daten = {
+            let mut z = sperre(&g.zugang);
+            z.setzen(&passwort.to_string());
+            serde_json::to_string(&z.daten).unwrap_or_default()
+        };
+        g.ankuendigen();
+        gs(daten)
     }
 
     /// Zugang zum Speichern in `welt.json` (Hash und Token-Hashes, nie das Passwort).

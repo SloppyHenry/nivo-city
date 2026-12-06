@@ -7,7 +7,10 @@ extends Node
 signal finished(result: Dictionary)
 
 const WAIT_SECONDS := 15.0
-const INSECURE_TEXT := "Passwörter gehen nur über eine gesicherte Verbindung (wss://) oder an diesen Rechner."
+const INSECURE_TEXT := (
+	"Passwörter gehen nur über eine gesicherte Verbindung (wss:// oder Server-Code) "
+	+ "oder an diesen Rechner."
+)
 const SILENT_TEXT := "Der Server antwortet nicht."
 
 var _link: GameLink

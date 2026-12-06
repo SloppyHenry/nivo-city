@@ -24,10 +24,16 @@ static var _meshes: Dictionary = {}
 
 
 ## Speichert Fahrer und Farbe, baut den Körper als Kind und setzt die Pose.
-func setup(p_driver: VehicleDriver, p_color: Color, p_road: RoadHeight = null) -> void:
+## [param with_body] false: nur Lage, kein Körper (Server ohne Bild).
+func setup(
+	p_driver: VehicleDriver, p_color: Color, p_road: RoadHeight = null, with_body: bool = true
+) -> void:
 	driver = p_driver
 	road = p_road
 	color = p_color
+	if not with_body:
+		apply_pose()
+		return
 	body = MeshInstance3D.new()
 	body.mesh = _mesh_for(p_color)
 	VisibilityFade.apply(body, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)

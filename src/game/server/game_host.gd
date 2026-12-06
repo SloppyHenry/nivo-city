@@ -49,14 +49,22 @@ func setup(link: GameLink) -> void:
 ## Erst die Uhr, dann die Post; neue Verbindungen und Speichern im Mehrspieler.
 func _process(delta: float) -> void:
 	var start := Time.get_ticks_usec()
+	ServerProfil.frame(delta)
+	ServerProfil.begin("netz")
 	if _server != null:
 		_server.poll()
 	if fern != null:
 		for link: IrohGameLink in fern.poll(delta, _hub.players().size()):
 			_hub.add_guest(link)
 	_hub.tick(delta)
+	ServerProfil.end("netz")
+	ServerProfil.begin("feed")
 	if _traffic != null:
-		_hub.deliver(_traffic.tick(delta, _core.records()))
+		var msgs := _traffic.tick(delta, _core.records())
+		ServerProfil.begin("f.senden")
+		_hub.deliver(msgs)
+		ServerProfil.end("f.senden")
+	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
 	_since_save += delta

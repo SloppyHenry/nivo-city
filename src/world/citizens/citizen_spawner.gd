@@ -24,6 +24,17 @@ var extra_origins: Array[Vector3] = []
 var mirrored: bool = false
 ## true: ohne Kamera (Server); nur [member extra_origins] halten Figuren wach.
 var headless: bool = false
+## Ohne Kamera: Stufen nur alle so viele Sekunden neu (0 = jeden Frame). Gäste gehen
+## langsam gegenüber den Stufengrenzen; der Server spart so die meiste Arbeit.
+var headless_activity_every: float = 0.0
+var _activity_wait: float = 0.0
+## true: Personen ohne Körper und Hund (Server ohne Bild), siehe [member
+## VehicleTraffic.bodiless]. Nur mit den Gehirnen in Rust.
+var bodiless := false
+## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
+var crowd: RefCounted = null
+## Ampeln für die Gehirne in Rust (Zykluszeiten).
+var lights_controller: TrafficLightController = null
 
 
 ## Erzeugt [count] Bürger:innen auf zufälligen Startknoten des Graphen.
@@ -46,6 +57,9 @@ func spawn_spread(
 	if graph.nodes.is_empty():
 		return
 	_pending = {"count": count, "graph": graph, "traffic": traffic, "rng": rng}
+	if crowd == null and citizens.is_empty():
+		crowd = NativeCrowd.create(graph, traffic, rng)
+		lights_controller = traffic
 	if per_frame > 0:
 		_pending_step(per_frame)
 
@@ -75,6 +89,9 @@ func _pending_step(n: int) -> void:
 	var rng: RandomNumberGenerator = _pending["rng"]
 	var stop := mini(citizens.size() + n, count)
 	for i: int in range(citizens.size(), stop):
+		if crowd != null:
+			citizens.append(NativeCrowd.spawn_one(self, i, graph, rng))
+			continue
 		var citizen := Citizen.new()
 		citizen.name = "Citizen%d" % i
 		var profile: CitizenProfile = CitizenProfileGenerator.generate(rng)
@@ -88,6 +105,9 @@ func _pending_step(n: int) -> void:
 
 
 func _group(count: int, rng: RandomNumberGenerator) -> void:
+	if crowd != null:
+		NativeCrowd.group(self, count, rng)
+		return
 	var plan: Array[int] = GroupPlanner.plan(count, rng)
 	var slots: Array[int] = []
 	slots.resize(count)
@@ -132,6 +152,12 @@ func _apply_activity(origin: Vector3) -> void:
 ## Nach der Aktivitätsstufe: volle Bürger:innen laufen in ihrer eigenen Framezeit,
 ## grobe nur jeder 4. Frame mit der vierfachen Zeit, schlafende gar nicht.
 func _process(delta: float) -> void:
+	ServerProfil.begin("leute")
+	_process_people(delta)
+	ServerProfil.end("leute")
+
+
+func _process_people(delta: float) -> void:
 	if not _pending.is_empty():
 		_pending_step(SPREAD_PER_FRAME)
 	if mirrored:
@@ -141,10 +167,26 @@ func _process(delta: float) -> void:
 	if cam != null:
 		_apply_activity(cam.global_position)
 	elif headless:
-		_apply_activity(Vector3.INF)
-	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
-	for i: int in citizens.size():
-		if _levels[i] == ActivityLevel.FULL or not tick:
-			continue
-		citizens[i].advance(ActivityLevel.scaled_delta(_levels[i], delta))
+		_activity_wait -= delta
+		if _activity_wait <= 0.0 or _levels.size() != citizens.size():
+			_activity_wait = headless_activity_every
+			_apply_activity(Vector3.INF)
+	if crowd != null:
+		NativeCrowd.step(self, _levels, delta)
+		_frame += 1
+		return
+	if _frame % ActivityLevel.COARSE_EVERY == 0:
+		for i: int in citizens.size():
+			if _levels[i] == ActivityLevel.COARSE:
+				citizens[i].advance(ActivityLevel.scaled_delta(_levels[i], delta))
 	_frame += 1
+
+
+## Ein Schritt aller Personen mit voller Stufe (Tests, Referenzlauf).
+func step(delta: float) -> void:
+	_levels.resize(citizens.size())
+	if crowd != null:
+		NativeCrowd.step(self, _levels, delta)
+		return
+	for c: Citizen in citizens:
+		c.advance(delta)

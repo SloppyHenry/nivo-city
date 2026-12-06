@@ -64,6 +64,7 @@ impl Gastgeber {
             .secret_key(schluessel.clone())
             .alpns(vec![ALPN.to_vec()])
             .relay_mode(super::relay_modus(&relay))
+            .address_lookup(super::lan::ankuendigen())
             .bind()
             .await
             .map_err(|e| format!("Netz: {e}"))?;
@@ -80,9 +81,17 @@ impl Gastgeber {
             koordinator,
             relay,
         });
+        g.ankuendigen();
         tokio::spawn(annahme(g.clone()));
         tokio::spawn(anmelden(g.clone()));
         Ok(g)
+    }
+
+    /// Name und Passwortpflicht im Heimnetz (mDNS) neu ankündigen.
+    pub fn ankuendigen(&self) {
+        let passwort = sperre(&self.zugang).noetig();
+        let text = super::lan::ankuendigung(&sperre(&self.angaben), passwort);
+        self.endpoint.set_user_data_for_address_lookup(text);
     }
 
     /// (direkt, über Relay) der offenen Leitungen.

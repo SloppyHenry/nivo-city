@@ -229,17 +229,23 @@ static func optional_of(type: String) -> Dictionary:
 ## "" wenn [param msg] gültig ist, sonst der Grund.
 static func problem(msg: Dictionary) -> String:
 	var type: Variant = msg.get("typ")
-	if not type is String or required_of(type).is_empty():
+	if not type is String:
 		return "unbekannter oder fehlender Typ"
 	var required: Dictionary = required_of(type)
-	var optional: Dictionary = optional_of(type)
+	if required.is_empty():
+		return "unbekannter oder fehlender Typ"
 	for key: String in required:
 		if not msg.has(key):
 			return "Feld fehlt: %s" % key
+	var optional: Dictionary = {}
 	for key: Variant in msg:
 		if key is String and key == "typ":
 			continue
-		var kind: Variant = required.get(key, optional.get(key))
+		var kind: Variant = required.get(key)
+		if kind == null:
+			if optional.is_empty():
+				optional = optional_of(type)
+			kind = optional.get(key)
 		if kind == null:
 			return "unbekanntes Feld: %s" % str(key)
 		if not JsonKinds.fits(msg[key], kind):

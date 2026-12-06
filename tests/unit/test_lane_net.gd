@@ -65,7 +65,9 @@ func test_turn_angle_sign() -> void:
 
 
 ## Kurzer Dauerlauf: 30 Autos, 40 s, kein Notsprung, alle kommen voran.
+## Prüft die GDScript-Fahrer ([LaneDriver]); Rust rechnet sie im Referenzlauf nach.
 func test_short_soak() -> void:
+	LaneSim.enabled = false
 	var net := _lanes()
 	var controller := TrafficLightController.new()
 	controller.setup_layout(GraphTrafficLayout.build(TestRealCity.graph(), TestRealCity.plan()))
@@ -85,3 +87,4 @@ func test_short_soak() -> void:
 	assert_true(done > 30 * 3, "Zu wenig Fortschritt: %d" % done)
 	traffic.free()
 	controller.free()
+	LaneSim.enabled = true

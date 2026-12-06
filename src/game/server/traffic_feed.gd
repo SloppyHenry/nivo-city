@@ -33,9 +33,24 @@ func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
 	var far := _beat % FAR_EVERY == 0
 	_beat += 1
 	for p: PlayerRecord in guests:
-		var data := TrafficCodec.pack(cars_near(p.position, far), people_near(p.position))
+		ServerProfil.begin("f.packen")
+		var data := pack_for(p.position, far)
 		out.append(GameMessage.traffic(p.id, TrafficCodec.to_text(data)))
+		ServerProfil.end("f.packen")
 	return out
+
+
+## Lage um [param at] im Format von [TrafficCodec]; [param all] = alle Autos. Rechnen
+## Autos und Leute in Rust, packt Rust sie direkt aus seinem Stand.
+func pack_for(at: Vector2, all: bool) -> PackedByteArray:
+	var sim: RefCounted = null if life.vehicles == null else life.vehicles.sim
+	var crowd: RefCounted = null if life.citizens == null else life.citizens.crowd
+	if sim == null or crowd == null:
+		return TrafficCodec.pack(cars_near(at, all), people_near(at))
+	var data := PackedByteArray([TrafficCodec.VERSION])
+	data.append_array(sim.call(&"pack_near", at, CAR_NEAR_M, all))
+	data.append_array(crowd.call(&"pack_near", at, PERSON_NEAR_M))
+	return data
 
 
 ## Autos um [param at]; [param all] = alle.

@@ -215,3 +215,150 @@ fn echt_ueber_relay() {
         g.beenden().await;
     });
 }
+
+/// Heimnetz ohne Internet: Server ohne Koordinator und Relay kündigt sich per mDNS an,
+/// die Suche findet ihn, der Gast wählt die volle ID und kommt nur mit Passwort hinein.
+#[test]
+fn heimnetz_ueber_mdns() {
+    super::laufzeit().block_on(async {
+        let mut z = super::zugang::Zugang::neu(Default::default());
+        z.test = true;
+        z.setzen("geheim");
+        let g = Gastgeber::starten(
+            SecretKey::generate(),
+            z.daten.clone(),
+            String::new(),
+            "aus".into(),
+            json!({"name": "Wohnzimmer"}),
+        )
+        .await
+        .unwrap();
+        let suche = super::lan::Suche::starten().await.unwrap();
+        let mut eintrag = None;
+        for _ in 0..200 {
+            eintrag = suche.liste().into_iter().find(|s| s["id"] == g.id.as_str());
+            if eintrag.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        let e = eintrag.expect("mDNS findet den Server");
+        assert_eq!(
+            (e["name"].as_str(), e["passwort"].as_bool()),
+            (Some("Wohnzimmer"), Some(true))
+        );
+        let wahl = |pw: &str| Wahl {
+            eingabe: g.id.clone(),
+            koordinator: "aus".into(),
+            relay: "aus".into(),
+            passwort: pw.into(),
+            ..Default::default()
+        };
+        let falsch = Leitung::waehlen(wahl("x"));
+        warten(&falsch, Phase::Zu).await;
+        assert_eq!(falsch.zustand.lock().unwrap().zugang["grund"], "falsch");
+        let gast = Leitung::waehlen(wahl("geheim"));
+        warten(&gast, Phase::Offen).await;
+        assert!(
+            gast.zustand.lock().unwrap().info.is_null(),
+            "kein Koordinator gefragt"
+        );
+        gast.schliessen("tschüss");
+        g.beenden().await;
+    });
+}
+
+/// Zwei-Rechner-Probe, Host-Seite: kündigt „LanProbe“ mit Passwort „geheim“ im Heimnetz
+/// an (ohne Koordinator und Relay) und antwortet jedem Gast. `NIVO_PROBE_SEKUNDEN`.
+#[test]
+#[ignore = "Handprobe zwischen zwei Rechnern"]
+fn lan_probe_host() {
+    let sek: u64 = std::env::var("NIVO_PROBE_SEKUNDEN")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(60);
+    super::laufzeit().block_on(async {
+        let mut z = super::zugang::Zugang::neu(Default::default());
+        z.setzen("geheim");
+        let g = Gastgeber::starten(
+            SecretKey::generate(),
+            z.daten.clone(),
+            String::new(),
+            "aus".into(),
+            json!({"name": "LanProbe"}),
+        )
+        .await
+        .unwrap();
+        println!("HOST id={}", g.id);
+        let mut gaeste = Vec::new();
+        for _ in 0..sek * 10 {
+            for l in g.neue.lock().unwrap().drain(..) {
+                println!("HOST gast verbunden");
+                l.senden("{\"typ\":\"willkommen\"}".into());
+                gaeste.push(l);
+            }
+            for l in &gaeste {
+                for m in l.abholen(10) {
+                    println!("HOST empfangen {m}");
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        g.beenden().await;
+    });
+}
+
+/// Zwei-Rechner-Probe, Gast-Seite: sucht „LanProbe“ per mDNS, prüft falsches und
+/// richtiges Passwort und tauscht eine Nachricht aus.
+#[test]
+#[ignore = "Handprobe zwischen zwei Rechnern"]
+fn lan_probe_gast() {
+    super::laufzeit().block_on(async {
+        let t0 = std::time::Instant::now();
+        let suche = super::lan::Suche::starten().await.unwrap();
+        let mut e = None;
+        for _ in 0..600 {
+            e = suche.liste().into_iter().find(|s| s["name"] == "LanProbe");
+            if e.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let e = e.expect("LanProbe im Heimnetz gefunden");
+        println!("GAST gefunden nach {:?}: {e}", t0.elapsed());
+        let wahl = |pw: &str| Wahl {
+            eingabe: e["id"].as_str().unwrap().into(),
+            koordinator: "aus".into(),
+            relay: "aus".into(),
+            passwort: pw.into(),
+            ..Default::default()
+        };
+        let falsch = Leitung::waehlen(wahl("falsch"));
+        warten(&falsch, Phase::Zu).await;
+        println!("GAST falsch: {}", falsch.zustand.lock().unwrap().zugang);
+        assert_eq!(falsch.zustand.lock().unwrap().zugang["grund"], "falsch");
+        let gast = Leitung::waehlen(wahl("geheim"));
+        warten(&gast, Phase::Offen).await;
+        println!("GAST offen nach {:?}", t0.elapsed());
+        gast.senden("{\"typ\":\"hallo\"}".into());
+        let mut b = Vec::new();
+        for _ in 0..100 {
+            b.extend(gast.abholen(10));
+            if !b.is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        let (direkt, rtt, gegen) = {
+            let z = gast.zustand.lock().unwrap();
+            (z.direkt, z.rtt_ms, z.gegenstelle.clone())
+        };
+        println!("GAST empfangen {b:?} direkt={direkt} rtt={rtt}ms gegenstelle={gegen}");
+        assert_eq!(
+            b.first().map(String::as_str),
+            Some("{\"typ\":\"willkommen\"}")
+        );
+        gast.schliessen("fertig");
+    });
+}

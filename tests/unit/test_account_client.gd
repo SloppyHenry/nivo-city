@@ -42,6 +42,13 @@ func test_password_only_secure_or_local() -> void:
 	assert_eq(AccountClient.insecure(ServerAddress.parse("wss://beispiel.de", 1)), "")
 	assert_eq(AccountClient.insecure(ServerAddress.parse("localhost", 1)), "")
 	assert_eq(AccountClient.insecure(ServerAddress.parse("127.0.0.1", 1)), "")
+	# Heimnetz ohne TLS: kein Passwort im Klartext; dort führt der Weg über iroh (Server-ID).
+	for home: String in ["192.168.178.21", "10.0.0.2", "raspberrypi", "pi.local"]:
+		assert_eq(
+			AccountClient.insecure(ServerAddress.parse(home, 1)), AccountClient.INSECURE_TEXT, home
+		)
+	var id := "a".repeat(FernAddress.ID_LENGTH)
+	assert_eq(AccountClient.insecure(ServerAddress.parse(id, 1)), "", "Server-ID über iroh")
 	var client := AccountClient.new()
 	assert_eq(client.open_remote("beispiel.de", 24560), AccountClient.INSECURE_TEXT)
 	client.free()

@@ -67,6 +67,10 @@ pub async fn fragen(koordinator: &str, ziel: &Ziel) -> Result<(PublicKey, Value)
         "{}/v1/aufloesen/{schluessel}",
         koordinator.trim_end_matches('/')
     );
+    // Heimnetz ohne Koordinator: volle ID genügt, die Adressen liefert mDNS.
+    if let (Ziel::Id(k), "" | "aus") = (ziel, koordinator) {
+        return Ok((*k, Value::Null));
+    }
     let antwort = async {
         let c = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(8))

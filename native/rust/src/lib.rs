@@ -12,9 +12,12 @@ use godot::prelude::*;
 mod car_gaps;
 mod fern;
 mod interior_slice;
+mod iroh_lan;
 mod iroh_link;
 mod iroh_server;
+mod json_check;
 mod junction_gate;
+mod sim;
 mod street_clip;
 mod street_height;
 

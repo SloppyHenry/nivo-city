@@ -93,11 +93,15 @@ func tick(delta: float) -> void:
 
 ## Rundsendungen an die angemeldeten Empfänger (`spieler_id`) verteilen.
 func deliver(messages: Array[Dictionary]) -> void:
+	if messages.is_empty():
+		return
+	var by_id: Dictionary[String, Array] = {}
+	for peer: ServerPeer in _peers:
+		(by_id.get_or_add(peer.player_id, []) as Array).append(peer)
 	for msg: Dictionary in messages:
-		for peer: ServerPeer in _peers:
-			if peer.player_id == str(msg.get("spieler_id", "")):
-				peer.link.send_request(msg)
-				message_count += 1
+		for peer: ServerPeer in by_id.get(str(msg.get("spieler_id", "")), []):
+			peer.link.send_request(msg)
+			message_count += 1
 
 
 ## Alle Gäste trennen (Server endet).

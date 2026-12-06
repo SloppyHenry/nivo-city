@@ -26,6 +26,8 @@ var layout: TrafficLayout
 var clock: Callable
 ## Überwege der Stadt ([GraphSidewalks]).
 var crosswalks: Array[Crosswalk] = []
+## Bürger:innen in Rust ([NativeCrowd]): belegen die Überwege dort statt in [Crosswalk].
+var crowd: RefCounted = null
 ## Ein Phasenmodell je Kreuzung.
 var _models: Array[TrafficPhaseModel] = []
 
@@ -58,6 +60,26 @@ func tick(delta: float) -> void:
 		var offset := float(i) * WAVE_OFFSET
 		if model_i.sync_to(now + offset) if shared else model_i.advance(delta):
 			phase_changed.emit(i)
+
+
+## Zykluszeit je Kreuzung (für den Rust-Verkehr, [method LaneSim.create_traffic]).
+func cycle_times() -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	out.resize(_models.size())
+	for i: int in _models.size():
+		out[i] = _models[i].time
+	return out
+
+
+## Je Überweg 1, wenn jemand darauf ist (für den Rust-Verkehr).
+func occupied_crosswalks() -> PackedByteArray:
+	if crowd != null:
+		return crowd.call(&"occupied")
+	var out := PackedByteArray()
+	out.resize(crosswalks.size())
+	for i: int in crosswalks.size():
+		out[i] = int(crosswalks[i].is_occupied())
+	return out
 
 
 ## Das Phasenmodell einer Kreuzung.

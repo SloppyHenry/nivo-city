@@ -1,0 +1,507 @@
+//! Godot-Anbindung der Simulation: `LaneSimNative` hält Spurnetz und Router in Rust.
+//! GDScript übergibt das fertig gebaute `LaneNet` einmal ([`LaneSimNative::load_net`]).
+
+use std::sync::Arc;
+
+use godot::prelude::*;
+
+use super::crowd::{Crowd, Graph, State as CrowdState};
+use super::gate::Gate;
+use super::lanes::{Kind, LaneNet, Piece};
+use super::lights::Timing;
+use super::rng::GodotRng;
+use super::road::RoadGrid;
+use super::router::LaneRouter;
+use super::traffic::TrafficSim;
+
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct LaneSimNative {
+    net: Arc<LaneNet>,
+    router: Option<LaneRouter>,
+}
+
+#[godot_api]
+impl LaneSimNative {
+    /// Übernimmt die Stücke: je Stück Punkte, Art (0 Spur, 1 Abbiegeweg), Tempo, Nachfolger
+    /// und `[light, cw_in, cw_out, side, src]`.
+    #[func]
+    fn load_net(
+        &mut self,
+        points: Array<PackedVector3Array>,
+        kinds: PackedInt32Array,
+        speeds: PackedFloat64Array,
+        next: Array<PackedInt32Array>,
+        attrs: PackedInt32Array,
+    ) {
+        self.net = Arc::new(net_from(points, kinds, speeds, next, attrs));
+        self.router = None;
+    }
+
+    /// Router mit den Zielen aus GDScript (`LaneRouter.goals`).
+    #[func]
+    fn set_goals(&mut self, goals: PackedInt32Array) {
+        self.router = Some(LaneRouter::with_goals(self.net.clone(), goals.to_vec()));
+    }
+
+    #[func]
+    fn piece_count(&self) -> i64 {
+        self.net.pieces.len() as i64
+    }
+
+    #[func]
+    fn piece_length(&self, i: i64) -> f32 {
+        self.net.pieces[i as usize].length
+    }
+
+    #[func]
+    fn point_at(&self, i: i64, s: f64) -> Vector3 {
+        let p = self.net.point_at(i as usize, s);
+        Vector3::new(p[0], p[1], p[2])
+    }
+
+    #[func]
+    fn heading_at(&self, i: i64, s: f64) -> Vector2 {
+        let h = self.net.heading_at(i as usize, s);
+        Vector2::new(h[0], h[1])
+    }
+
+    /// Restwege zum Ziel `goal` (erst nach [`Self::set_goals`]).
+    #[func]
+    fn distances(&self, goal: i32) -> PackedFloat32Array {
+        match &self.router {
+            Some(r) => PackedFloat32Array::from(r.distances(goal).as_slice()),
+            None => PackedFloat32Array::new(),
+        }
+    }
+
+    /// Prüfhilfe: `n` Dreiergruppen (randf, randi_range(0, 9), randf_range(0.85, 1.0)) ab `seed`.
+    #[func]
+    fn rng_probe(seed: i64, n: i64) -> PackedFloat64Array {
+        let mut rng = GodotRng::new(seed as u64);
+        let mut out = PackedFloat64Array::new();
+        for _ in 0..n {
+            out.push(rng.randf());
+            out.push(rng.randi_range(0, 9) as f64);
+            out.push(rng.randf_range(0.85, 1.0));
+        }
+        out
+    }
+}
+
+/// Spurnetz aus den Arrays von `LaneSim.create` / `TrafficSim.create`.
+fn net_from(
+    points: Array<PackedVector3Array>,
+    kinds: PackedInt32Array,
+    speeds: PackedFloat64Array,
+    next: Array<PackedInt32Array>,
+    attrs: PackedInt32Array,
+) -> LaneNet {
+    let mut pieces = Vec::with_capacity(kinds.len());
+    for (i, pts) in points.iter_shared().enumerate() {
+        let kind = if kinds[i] == 0 {
+            Kind::Lane
+        } else {
+            Kind::Link
+        };
+        let pts: Vec<[f32; 3]> = pts.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect();
+        let mut p = Piece::new(kind, pts, speeds[i]);
+        p.next = next.at(i).as_slice().to_vec();
+        let a = &attrs.as_slice()[i * 5..i * 5 + 5];
+        (p.light, p.cw_in, p.cw_out, p.side, p.src) = (a[0], a[1], a[2], a[3], a[4]);
+        pieces.push(p);
+    }
+    LaneNet { pieces }
+}
+
+/// Alle KI-Autos in Rust (`VehicleTraffic` mit [code]TrafficSim[/code]).
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct TrafficSimNative {
+    sim: Option<TrafficSim>,
+}
+
+/// Werte je Auto in [`TrafficSimNative::state`].
+const STRIDE: usize = 13;
+
+#[godot_api]
+impl TrafficSimNative {
+    #[constant]
+    const STRIDE: i32 = STRIDE as i32;
+
+    /// Netz (wie `LaneSimNative.load_net`), Router-Ziele und Zustand des gemeinsamen Zufalls.
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn setup(
+        &mut self,
+        points: Array<PackedVector3Array>,
+        kinds: PackedInt32Array,
+        speeds: PackedFloat64Array,
+        next: Array<PackedInt32Array>,
+        attrs: PackedInt32Array,
+        goals: PackedInt32Array,
+        rng_state: i64,
+    ) {
+        let net = Arc::new(net_from(points, kinds, speeds, next, attrs));
+        let router = LaneRouter::with_goals(net.clone(), goals.to_vec());
+        self.sim = Some(TrafficSim::new(
+            net,
+            router,
+            GodotRng::with_state(rng_state as u64),
+        ));
+    }
+
+    /// Ampeln: je Fahrzeugampel Kreuzung und Achse, dazu die Zeiten.
+    #[func]
+    fn set_lights(
+        &mut self,
+        inter: PackedInt32Array,
+        axes: PackedInt32Array,
+        timing: PackedFloat64Array,
+    ) {
+        let sim = self.sim.as_mut().unwrap();
+        sim.lights.approach_intersection = inter.to_vec();
+        sim.lights.approach_axis = axes.to_vec();
+        let t = timing.as_slice();
+        sim.lights.timing = Timing {
+            green: t[0],
+            yellow: t[1],
+            all_red: t[2],
+        };
+    }
+
+    /// Konflikte der Knoten ohne Ampel (`JunctionGate.conflicts`).
+    #[func]
+    fn set_gate(&mut self, links: PackedInt32Array, hits: Array<PackedInt32Array>) {
+        let sim = self.sim.as_mut().unwrap();
+        sim.gate = Gate::default();
+        for (k, h) in hits.iter_shared().enumerate() {
+            sim.gate.conflicts.insert(links[k], h.to_vec());
+        }
+    }
+
+    /// Bis zu `count` Autos; Rückgabe: Farbindex je neuem Auto.
+    #[func]
+    fn spawn(&mut self, count: i64, colors: i32) -> PackedInt32Array {
+        PackedInt32Array::from(
+            self.sim
+                .as_mut()
+                .unwrap()
+                .spawn(count.max(0) as usize, colors),
+        )
+    }
+
+    #[func]
+    fn remove(&mut self, i: i64) {
+        self.sim.as_mut().unwrap().remove(i as usize);
+    }
+
+    #[func]
+    fn count(&self) -> i64 {
+        self.sim.as_ref().map_or(0, |s| s.drivers.len() as i64)
+    }
+
+    /// Autos im Kamerabild springen nicht (`LaneDriver.watched`).
+    #[func]
+    fn set_watched(&mut self, watched: PackedByteArray) {
+        let sim = self.sim.as_mut().unwrap();
+        for (d, &w) in sim.drivers.iter_mut().zip(watched.as_slice()) {
+            d.watched = w != 0;
+        }
+    }
+
+    /// Ein Schritt: Zykluszeit je Kreuzung, belegte Überwege, Stufe je Auto, Hindernisse.
+    #[func]
+    fn step(
+        &mut self,
+        delta: f64,
+        light_times: PackedFloat64Array,
+        crosswalks: PackedByteArray,
+        levels: PackedByteArray,
+        extra: PackedVector2Array,
+        now_ms: i64,
+    ) {
+        let sim = self.sim.as_mut().unwrap();
+        sim.lights.times = light_times.to_vec();
+        sim.crosswalks = crosswalks.as_slice().iter().map(|&b| b != 0).collect();
+        let extra: Vec<[f32; 2]> = extra.as_slice().iter().map(|v| [v.x, v.y]).collect();
+        sim.step(delta, levels.as_slice(), &extra, now_ms);
+    }
+
+    /// Fahrbahn aus allen befahrbaren Flächen (Ecken, Indizes); `offset` = `StreetMesher.Y_OFFSET`.
+    #[func]
+    fn set_road(&mut self, verts: PackedVector3Array, indices: PackedInt32Array, offset: f64) {
+        let sim = self.sim.as_mut().unwrap();
+        let v: Vec<[f32; 3]> = verts.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
+        sim.road = RoadGrid::new(&v, indices.as_slice());
+        sim.road_offset = offset;
+    }
+
+    /// Je Auto [`STRIDE`] Werte: x, Spurhöhe, z, Blick x, Blick z, Tempo, Bremse, gerechnet,
+    /// Geist, Blickwinkel, dann mit Fahrbahn Höhe, rotation.x, rotation.z (sonst NAN).
+    #[func]
+    fn state(&self) -> PackedFloat32Array {
+        let Some(sim) = &self.sim else {
+            return PackedFloat32Array::new();
+        };
+        let net = &sim.net;
+        let mut out = Vec::with_capacity(sim.drivers.len() * STRIDE);
+        for (d, &moved) in sim.drivers.iter().zip(&sim.moved) {
+            let p = d.position(net);
+            let h = d.heading(net);
+            let yaw = (h[0] as f64).atan2(h[1] as f64);
+            let lane = d.height(net) as f64;
+            let pose = if sim.road.is_empty() {
+                [f64::NAN; 3]
+            } else {
+                sim.road.pose(p, yaw, lane, lane + sim.road_offset)
+            };
+            out.extend_from_slice(&[
+                p[0],
+                d.height(net),
+                p[1],
+                h[0],
+                h[1],
+                d.speed as f32,
+                d.braking as u8 as f32,
+                moved as u8 as f32,
+                d.ghost as u8 as f32,
+                yaw as f32,
+                pose[0] as f32,
+                pose[1] as f32,
+                pose[2] as f32,
+            ]);
+        }
+        PackedFloat32Array::from(out)
+    }
+
+    /// Autos für `TrafficFeed` im Format von `TrafficCodec.pack` (Anzahl u16, je Auto
+    /// 9 Byte): alle im Umkreis `radius` um `at` (xz), mit `all` alle.
+    #[func]
+    fn pack_near(&self, at: Vector2, radius: f32, all: bool) -> PackedByteArray {
+        let Some(sim) = &self.sim else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let net = &sim.net;
+        let mut body = Vec::new();
+        let mut n: u16 = 0;
+        for d in &sim.drivers {
+            let p = d.position(net);
+            if !all && !near(at, p[0], p[1], radius) {
+                continue;
+            }
+            let h = d.heading(net);
+            let yaw = (h[0] as f64).atan2(h[1] as f64) as f32;
+            let lane = d.height(net) as f64;
+            let y = if sim.road.is_empty() {
+                lane
+            } else {
+                sim.road.pose(p, yaw as f64, lane, lane + sim.road_offset)[0]
+            } as f32;
+            body.extend_from_slice(&(d.id as u16).to_le_bytes());
+            for v in [q(p[0]), q(p[1]), q(y)] {
+                body.extend_from_slice(&v.to_le_bytes());
+            }
+            body.push(q_yaw(yaw));
+            n += 1;
+        }
+        let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
+    /// Prüfhilfe: je Auto Stück, Weg und Tempo (f64).
+    #[func]
+    fn lane_state(&self) -> PackedFloat64Array {
+        let Some(sim) = &self.sim else {
+            return PackedFloat64Array::new();
+        };
+        let v: Vec<f64> = sim
+            .drivers
+            .iter()
+            .flat_map(|d| [d.piece as f64, d.s, d.speed])
+            .collect();
+        PackedFloat64Array::from(v)
+    }
+
+    /// Begonnene Spurwechsel seit dem Start (`LaneShift.total`).
+    #[func]
+    fn shifts(&self) -> i64 {
+        self.sim.as_ref().map_or(0, |s| s.shifts)
+    }
+}
+
+/// Alle Bürger:innen in Rust (`CitizenSpawner` mit [code]CrowdSimNative[/code]).
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct CrowdSimNative {
+    crowd: Option<Crowd>,
+}
+
+/// Werte je Person in [`CrowdSimNative::state`].
+const CROWD_STRIDE: usize = 10;
+
+#[godot_api]
+impl CrowdSimNative {
+    #[constant]
+    const STRIDE: i32 = CROWD_STRIDE as i32;
+
+    /// Gehweg-Graph: Knoten, Nachbarn, Überweg-Kanten (je a, b, Überweg), Bordsteinhöhe.
+    #[func]
+    fn setup(
+        &mut self,
+        nodes: PackedVector2Array,
+        neighbors: Array<PackedInt32Array>,
+        crossings: PackedInt32Array,
+        sidewalk_y: f64,
+    ) {
+        let mut g = Graph {
+            nodes: nodes.as_slice().iter().map(|v| [v.x, v.y]).collect(),
+            neighbors: neighbors.iter_shared().map(|n| n.to_vec()).collect(),
+            crossings: Default::default(),
+            sidewalk_y,
+        };
+        for t in crossings.as_slice().as_chunks::<3>().0 {
+            g.crossings.insert((t[0].min(t[1]), t[0].max(t[1])), t[2]);
+        }
+        self.crowd = Some(Crowd::new(g, GodotRng::new(0)));
+    }
+
+    /// Überwege (Kreuzung, Achse der Straße) und Ampelzeiten samt Blinkzeit.
+    #[func]
+    fn set_crosswalks(
+        &mut self,
+        inter: PackedInt32Array,
+        axes: PackedInt32Array,
+        timing: PackedFloat64Array,
+    ) {
+        let c = self.crowd.as_mut().unwrap();
+        c.cw.intersection = inter.to_vec();
+        c.cw.road_axis = axes.to_vec();
+        c.cw.occupants = vec![Default::default(); inter.len()];
+        let t = timing.as_slice();
+        c.lights.timing = Timing {
+            green: t[0],
+            yellow: t[1],
+            all_red: t[2],
+        };
+        c.lights.flash = t[3];
+    }
+
+    /// Stand des gemeinsamen Zufalls (GDScript würfelt die Profile dazwischen).
+    #[func]
+    fn rng_state(&self) -> i64 {
+        self.crowd.as_ref().unwrap().rng.state() as i64
+    }
+
+    #[func]
+    fn set_rng_state(&mut self, state: i64) {
+        self.crowd.as_mut().unwrap().rng = GodotRng::with_state(state as u64);
+    }
+
+    #[func]
+    fn add(&mut self, id: i64, speed: f64, start: i32) {
+        self.crowd.as_mut().unwrap().add(id, speed, start);
+    }
+
+    #[func]
+    fn follow(&mut self, i: i64, leader: i64, offset: Vector2) {
+        let c = self.crowd.as_mut().unwrap();
+        c.follow(i as usize, leader as usize, [offset.x, offset.y]);
+    }
+
+    #[func]
+    fn count(&self) -> i64 {
+        self.crowd.as_ref().map_or(0, |c| c.walkers.len() as i64)
+    }
+
+    #[func]
+    fn step(&mut self, delta: f64, light_times: PackedFloat64Array, levels: PackedByteArray) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.step(delta, levels.as_slice());
+    }
+
+    /// Nur Person `i` einen Schritt (`Citizen.advance` von außen, Tests).
+    #[func]
+    fn advance_one(&mut self, i: i64, delta: f64, light_times: PackedFloat64Array) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.advance(i as usize, delta);
+    }
+
+    /// Leute für `TrafficFeed` im Format von `TrafficCodec.pack` (Anzahl u16, je Person
+    /// 8 Byte): alle im Umkreis `radius` um `at`; Flags wie `Citizen.mirror_flags`.
+    #[func]
+    fn pack_near(&self, at: Vector2, radius: f32) -> PackedByteArray {
+        let Some(c) = &self.crowd else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let mut body = Vec::new();
+        let mut n: u16 = 0;
+        for (i, w) in c.walkers.iter().enumerate() {
+            if !near(at, w.pos[0], w.pos[1], radius) {
+                continue;
+            }
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            let flags = lead.moving as u8 | (((lead.state == CrowdState::Cross) as u8) << 1);
+            body.extend_from_slice(&(i as u16).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[0]).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[1]).to_le_bytes());
+            body.push(q_yaw(w.yaw));
+            body.push(flags);
+            n += 1;
+        }
+        let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
+    /// Je Überweg 1, wenn jemand darauf ist.
+    #[func]
+    fn occupied(&self) -> PackedByteArray {
+        PackedByteArray::from(self.crowd.as_ref().map_or(Vec::new(), |c| c.occupied()))
+    }
+
+    /// Je Person: x, z, Bodenhöhe, Drehung, Blick x, Blick z, geht, quert, Weg, gerechnet.
+    #[func]
+    fn state(&self) -> PackedFloat32Array {
+        let Some(c) = &self.crowd else {
+            return PackedFloat32Array::new();
+        };
+        let mut out = Vec::with_capacity(c.walkers.len() * CROWD_STRIDE);
+        for w in &c.walkers {
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            out.extend_from_slice(&[
+                w.pos[0],
+                w.pos[1],
+                w.ground_y as f32,
+                w.yaw,
+                w.heading[0],
+                w.heading[1],
+                w.moving as u8 as f32,
+                (lead.state == CrowdState::Cross) as u8 as f32,
+                w.moved,
+                w.updated as u8 as f32,
+            ]);
+        }
+        PackedFloat32Array::from(out)
+    }
+}
+
+/// `TrafficCodec._q`: Lage im 2-cm-Raster als i16.
+fn q(v: f32) -> i16 {
+    ((v as f64) / 0.02).round().clamp(-32768.0, 32767.0) as i16
+}
+
+/// `TrafficCodec._yaw`: Blick in 256 Stufen.
+fn q_yaw(yaw: f32) -> u8 {
+    ((yaw as f64) / std::f64::consts::TAU * 256.0)
+        .round()
+        .rem_euclid(256.0) as u8
+}
+
+fn near(a: Vector2, x: f32, z: f32, radius: f32) -> bool {
+    let (dx, dz) = (x - a.x, z - a.y);
+    (dx * dx + dz * dz).sqrt() <= radius
+}
