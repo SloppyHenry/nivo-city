@@ -8,7 +8,7 @@ if [ "$#" -eq 0 ]; then
   [ -z "${NPC_WORLD:-}" ] || set -- "$@" --welt "$NPC_WORLD"
   # G1e: Kopplung an den Verwaltungsdienst (Geheimnis kommt aus NPC_DIENST_GEHEIMNIS).
   [ -z "${NPC_DIENST:-}" ] || set -- "$@" --dienst "$NPC_DIENST"
-  # NPC_FPS: Bildrate der Serverschleife (Standard 60; 30 oder 20 für den Raspberry Pi 3).
+  # NPC_FPS: Bildrate der Serverschleife (Standard 30; 20 für den Raspberry Pi 3).
   # Die Simulation rechnet mit der Framezeit, bleibt also gleich schnell.
   [ -z "${NPC_FPS:-}" ] || set -- "$@" --fps "$NPC_FPS"
 fi

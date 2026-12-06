@@ -34,6 +34,9 @@ var road := RoadHeight.new()
 var defer_traffic := false
 ## Mesh-Aufbau nach dem ersten Bild (Möbel, Schilder): einer je Frame.
 var _deferred: Array[Callable] = []
+## true: dedizierter Server ohne Bild; Laternen-, Ampel- und Schildermodelle sowie
+## Straßenmöbel entfallen, Positionen und Ampelsteuerung bleiben.
+var server := false
 
 
 ## Baut alle Systeme aus Graph, Plan und Gebäuden.
@@ -56,20 +59,15 @@ func build(
 	lamps.name = "StreetLamps"
 	add_child(lamps)
 	var layout := lamp_layout if lamp_layout != null else GraphLampLayout.build(graph)
-	lamps.build_layout(layout, BATCH_CELL)
+	if server:
+		lamps.layout = layout  # nur die Positionen; Masten, Köpfe und Licht fürs Bild
+	else:
+		lamps.build_layout(layout, BATCH_CELL)
 	_build_traffic_lights(graph, plan)
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	var furniture := StreetFurniture.new()
-	furniture.name = "StreetFurniture"
-	add_child(furniture)
-	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
-	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
-	var signs := NeonSigns.new()
-	signs.name = "NeonSigns"
-	add_child(signs)
-	_deferred.append(signs.build.bind(GraphSignPlanner.plan(graph, buildings, rng), BATCH_CELL))
+	_build_decor(graph, buildings, blocked, rng)
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # Erststart: Autos, Ampelmodelle und Leute in den ersten Frames
@@ -82,6 +80,28 @@ func build(
 	_deferred.append(_build_citizens.bind(people))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
+
+
+## Straßenmöbel und Neonschilder: nur fürs Bild, nach dem ersten Frame. Der Server plant
+## sie trotzdem, damit [param rng] danach denselben Stand hat wie im Spiel.
+func _build_decor(
+	graph: StreetGraph,
+	buildings: Array[GlbPlacement],
+	blocked: Array[Vector3],
+	rng: RandomNumberGenerator
+) -> void:
+	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
+	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng)
+	if server:
+		return
+	var furniture := StreetFurniture.new()
+	furniture.name = "StreetFurniture"
+	add_child(furniture)
+	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
+	var signs := NeonSigns.new()
+	signs.name = "NeonSigns"
+	add_child(signs)
+	_deferred.append(signs.build.bind(sign_plan, BATCH_CELL))
 
 
 ## Nur Ampeln, Spurnetz und Autos neu (Bau-Modus nach Straßenänderungen). Laternen, Möbel,
@@ -195,6 +215,8 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 	controller.name = "TrafficLightController"
 	add_child(controller)
 	controller.setup_layout(traffic_layout)
+	if server:
+		return  # Ampelmodelle nur fürs Bild; die Steuerung reicht
 	var lights := TrafficLights.new()
 	lights.name = "TrafficLights"
 	add_child(lights)
