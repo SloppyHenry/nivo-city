@@ -64,6 +64,16 @@ static func center_of(xfs: Array[Transform3D]) -> Vector3:
 	return sum / maxi(xfs.size(), 1)
 
 
+## Largest distance of the placements [param xfs] from [param center] (ground plane).
+## A shared stack switches by its center, so its limit must grow by this radius,
+## otherwise instances at the cell edge stay coarse right in front of the camera.
+static func radius_of(xfs: Array[Transform3D], center: Vector3) -> float:
+	var r := 0.0
+	for x: Transform3D in xfs:
+		r = maxf(r, Vector2(x.origin.x - center.x, x.origin.z - center.z).length())
+	return r
+
+
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:

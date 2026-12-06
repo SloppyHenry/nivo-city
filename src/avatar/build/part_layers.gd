@@ -42,6 +42,9 @@ static func order(parts: Dictionary, keys: Array) -> Array:
 ## Applies [method order] to [param meshes] (key → ArrayMesh) and returns new meshes.
 static func resolve(parts: Dictionary, meshes: Dictionary) -> Dictionary:
 	var out: Dictionary = meshes.duplicate()
+	var hat := str(parts.get("kopfbedeckung", "keine"))
+	if AvatarCatalog.COVERING.has(hat) and out.has("kopfteil_0") and out.has("kopfteil_1"):
+		out["kopfteil_1"] = under_hat(out["kopfteil_1"], out["kopfteil_0"])
 	for pair: Array in order(parts, meshes.keys()):
 		if out.has(pair[0]) and out.has(pair[1]):
 			out[pair[1]] = without(out[pair[1]], cells(out[pair[0]]))
@@ -96,6 +99,45 @@ static func _push(
 		if n.length_squared() > 1e-8:
 			out[i] = pos[i] + n.normalized() * amount
 	return out
+
+
+## Column edge (m) for [method under_hat]: two voxels.
+const COLUMN := 0.05
+
+
+## Copy of the hair [param hair] without the triangles that lie in a column (± one column) of
+## the covering headwear [param hat] above its lowest point there. The Blender `_unter_hut`
+## hair partly pokes through the headwear (ponytail or braid roots over a bandana);
+## this way it only emerges below the rim.
+static func under_hat(hair: ArrayMesh, hat: ArrayMesh) -> ArrayMesh:
+	var floor_of := {}
+	for s: int in hat.get_surface_count():
+		for v: Vector3 in hat.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			var k := _column(v)
+			floor_of[k] = minf(float(floor_of.get(k, INF)), v.y)
+	var taken := {}
+	for s: int in hair.get_surface_count():
+		var arrays: Array = hair.surface_get_arrays(s)
+		var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for t: int in range(0, idx.size(), 3):
+			var c: Vector3 = (pos[idx[t]] + pos[idx[t + 1]] + pos[idx[t + 2]]) / 3.0
+			if c.y > _floor_near(floor_of, _column(c)):
+				taken[_cell(pos, idx, t)] = true
+	return without(hair, taken)
+
+
+static func _column(v: Vector3) -> Vector2i:
+	return Vector2i(roundi(v.x / COLUMN), roundi(v.z / COLUMN))
+
+
+## Lowest headwear point in column [param k] and its eight neighbors.
+static func _floor_near(floor_of: Dictionary, k: Vector2i) -> float:
+	var low := INF
+	for dx: int in [-1, 0, 1]:
+		for dz: int in [-1, 0, 1]:
+			low = minf(low, float(floor_of.get(k + Vector2i(dx, dz), INF)))
+	return low
 
 
 ## Face centroids in the grid.
