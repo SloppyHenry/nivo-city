@@ -1,0 +1,18 @@
+[
+	{
+		"id": "pommesbude",
+		"name": "Pommesbude",
+		"dauer": 480,
+		"lohn": 48,
+		"ruf_ansehen": 1,
+		"kontakt": "npc:imbiss_chefin"
+	},
+	{
+		"id": "strasse_kehren",
+		"name": "Straße kehren",
+		"dauer": 360,
+		"lohn": 30,
+		"ruf_ansehen": 2,
+		"kontakt": "npc:bauhof_leiter"
+	}
+]
