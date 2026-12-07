@@ -17,8 +17,14 @@ const SWAY_RATE: float = 0.35
 ## Ferne Clipping-Ebene.
 const FAR_PLANE: float = 500.0
 ## Minimum distance to building walls in m and how quickly the avoidance follows (1/s).
-const WALL_GAP: float = 2.5
+const WALL_GAP: float = 5.0
 const DODGE_RATE: float = 3.0
+## Shift from the right lane toward the street center in m (away from the facades).
+const CENTER_SHIFT: float = 2.0
+## Search for the start spot: step along the track, room steps and the room that suffices (m).
+const START_SCAN_STEP: float = 4.0
+const START_ROOM_STEP: float = 1.0
+const START_ROOM_MAX: float = 14.0
 
 ## Building footprints (world xz) the camera stays out of; null = none.
 var avoid: FootprintGrid
@@ -42,7 +48,28 @@ func follow_points(points: Array[Vector2]) -> void:
 	if points.size() < 3:
 		return
 	path = CinematicPath.from_points(points)
+	travelled = open_start(path, avoid)
 	_apply()
+
+
+## Start distance on [param track] with the most room to the buildings on both sides,
+## so the ride does not begin pressed against a facade; 0 without buildings.
+static func open_start(track: CinematicPath, grid: FootprintGrid) -> float:
+	if grid == null:
+		return 0.0
+	var best := 0.0
+	var best_room := -1.0
+	var d := 0.0
+	while d < track.total:
+		var p := track.sample(d)
+		var room := 0.0
+		while room < START_ROOM_MAX and grid.push_out(p, room + START_ROOM_STEP) == p:
+			room += START_ROOM_STEP
+		if room > best_room:
+			best_room = room
+			best = d
+		d += START_SCAN_STEP
+	return best
 
 
 ## Keeps flying.
@@ -58,7 +85,8 @@ func _process(delta: float) -> void:
 func _apply(delta: float = 1.0) -> void:
 	var p: Vector2 = path.sample(travelled)
 	var dir: Vector2 = path.direction(travelled)
-	p += Vector2(-dir.y, dir.x) * sin(_time * SWAY_RATE) * SWAY
+	var right := Vector2(-dir.y, dir.x)
+	p += right * (sin(_time * SWAY_RATE) * SWAY - CENTER_SHIFT)
 	if avoid != null:
 		var need := avoid.push_out(p, WALL_GAP) - p
 		_dodge = _dodge.lerp(need, minf(1.0, delta * DODGE_RATE))
