@@ -12,11 +12,13 @@ var cash: int = 0
 var bank: int = 0
 ## Game seconds of the server clock.
 var clock_seconds: float = 0.0
+## Section `leben` as the server sent it ([LifeMessage]); {} until then.
+var life: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
 var spot: Dictionary = {}
 
 
-## Takes over `willkommen`, `zustand` or `geld_geaendert`; true if something may have
+## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
 ## changed. Messages for other players are skipped.
 func apply(msg: Dictionary) -> bool:
 	if str(msg.get("spieler_id", "")) != player_id:
@@ -24,6 +26,7 @@ func apply(msg: Dictionary) -> bool:
 	match str(msg.get("typ", "")):
 		GameMessage.WILLKOMMEN:
 			welcomed = true
+			life = {}
 			spot = ServerSections.spot((msg["zustand"] as Dictionary).get("lage"))
 			_apply_snapshot(msg["zustand"])
 		GameMessage.ZUSTAND:
@@ -31,6 +34,8 @@ func apply(msg: Dictionary) -> bool:
 		GameMessage.GELD_GEAENDERT:
 			cash = int(msg["bar"])
 			bank = int(msg["konto"])
+		LifeMessage.LEBEN_GEAENDERT:
+			life = msg["leben"]
 		_:
 			return false
 	return true
@@ -43,3 +48,6 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	cash = int(sections["geld"]["bar"])
 	bank = int(sections["geld"]["konto"])
 	clock_seconds = float(sections["uhr"]["sekunden"])
+	# Not from the sanitized sections: that would drop the contact names.
+	if snapshot.get("leben") is Dictionary:
+		life = snapshot["leben"]

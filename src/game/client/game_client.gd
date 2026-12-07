@@ -29,6 +29,9 @@ signal traffic_received(data: String)
 
 ## Developer key (debug builds only): test booking of +10 CR.
 const TEST_BOOKING_KEY := KEY_F7
+## Developer key (debug builds only): start or end a shift at the fries stand.
+const TEST_SHIFT_KEY := KEY_F10
+const TEST_JOB := "pommesbude"
 const PING_SECONDS := 2.0
 ## How long the server may stay silent.
 const SILENCE_SECONDS := 10.0
@@ -133,6 +136,16 @@ func request_test_booking() -> void:
 		_link.send_request(GameMessage.test_booking(_request_id(), state.player_id))
 
 
+## Starts a shift at [param job], or ends the running one.
+func request_shift(job: String) -> void:
+	if not state.welcomed or _lost:
+		return
+	if state.life.has("schicht"):
+		_link.send_request(LifeMessage.end_shift(_request_id(), state.player_id))
+	else:
+		_link.send_request(LifeMessage.start_shift(_request_id(), state.player_id, job))
+
+
 ## Asks the server for a new figure; it only applies with its response.
 func request_avatar(avatar: Dictionary) -> void:
 	if state.welcomed and not _lost:
@@ -161,6 +174,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key.physical_keycode == TEST_BOOKING_KEY:
 		get_viewport().set_input_as_handled()
 		request_test_booking()
+	elif key.physical_keycode == TEST_SHIFT_KEY:
+		get_viewport().set_input_as_handled()
+		request_shift(TEST_JOB)
 
 
 func _keep_alive(delta: float) -> void:
