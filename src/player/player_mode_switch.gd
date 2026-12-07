@@ -127,6 +127,8 @@ func put(pos: Vector2, yaw: float, wanted: Mode) -> void:
 		_enter(Mode.FUSS)
 	if mode == Mode.FUSS and avatar != null:
 		avatar.place(pos, yaw)
+	if _city.citizens != null:
+		_city.citizens.bumper = avatar
 
 
 ## Translates keys into wishes and switches the mode.

@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::crowd_social::{self, Social};
 use super::lights::{Light, Timing, vehicle_light};
 use super::rng::GodotRng;
 
@@ -115,6 +116,8 @@ pub struct Walker {
     /// Distance walked in the last step (for the walk animation).
     pub moved: f32,
     pub updated: bool,
+    /// Making room, greeting, stumbling ([`crowd_social`]).
+    pub soc: Social,
 }
 
 fn norm(v: [f32; 2]) -> [f32; 2] {
@@ -153,6 +156,8 @@ pub struct Crowd {
     pub lights: PedLights,
     pub rng: GodotRng,
     pub walkers: Vec<Walker>,
+    /// Players on foot (position, velocity xz) who bump people aside.
+    pub bumpers: Vec<([f32; 2], [f32; 2])>,
     frame: u64,
 }
 
@@ -188,7 +193,7 @@ impl Walker {
         if dist > ARRIVE_EPSILON {
             self.heading = norm(dir);
         }
-        let travel = self.speed * delta;
+        let travel = self.speed * self.soc.pace * delta;
         if dist <= travel {
             self.pos = dest;
             return true;
@@ -302,6 +307,7 @@ impl Crowd {
             lights: PedLights::default(),
             rng,
             walkers: Vec::new(),
+            bumpers: Vec::new(),
             frame: 0,
         }
     }
@@ -348,6 +354,7 @@ impl Crowd {
             yaw: 0.0,
             moved: 0.0,
             updated: true,
+            soc: Social::default(),
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -403,9 +410,18 @@ impl Crowd {
     /// One step of all people according to their level (if one is missing: full level).
     pub fn step(&mut self, delta: f64, levels: &[u8]) {
         let tick = self.frame.is_multiple_of(COARSE_EVERY);
+        let run: Vec<bool> = (0..self.walkers.len())
+            .map(|i| {
+                let lvl = levels.get(i).copied().unwrap_or(0);
+                !(lvl == SLEEP || (lvl == COARSE && !tick))
+            })
+            .collect();
+        let bumpers = std::mem::take(&mut self.bumpers);
+        crowd_social::step(self, delta, &run, &bumpers);
+        self.bumpers = bumpers;
         for i in 0..self.walkers.len() {
             let lvl = levels.get(i).copied().unwrap_or(0);
-            let run = !(lvl == SLEEP || (lvl == COARSE && !tick));
+            let run = run[i];
             self.walkers[i].updated = run;
             if run {
                 let dt = if lvl == COARSE {

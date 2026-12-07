@@ -102,6 +102,7 @@ func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -
 	if not animate or body == null:
 		return
 	body.animate(delta, st[k + 8], brain.moving)
+	body.gesture(delta, st[k + 10], st[k + 11] - rotation.y, st[k + 12], st[k + 13] - rotation.y)
 	if dog != null:
 		var speed: float = profile.walk_speed if brain.moving else 0.0
 		dog.advance(delta, brain.position, brain.heading, speed, _ground_y, hand_world())
@@ -184,6 +185,9 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 	position = Vector3(pos.x, _ground_y, pos.y)
 	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, TURN_SPEED * delta))
 	body.animate(delta, moved, moving)
+	var greet := CitizenBody.GREET_TIME * 0.5 if flags & TrafficCodec.GREET != 0 else 0.0
+	var stumble := CitizenBody.STUMBLE_TIME * 0.5 if flags & TrafficCodec.STUMBLE != 0 else 0.0
+	body.gesture(delta, greet, 0.0, stumble, PI)
 	if dog != null:
 		var heading := Vector2(sin(yaw), cos(yaw))
 		var speed: float = profile.walk_speed if moving else 0.0

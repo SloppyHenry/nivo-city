@@ -87,8 +87,22 @@ static func step(s: CitizenSpawner, levels: Array[int], delta: float) -> void:
 	var times := PackedFloat64Array()
 	if s.lights_controller != null:
 		times = s.lights_controller.cycle_times()
+	_send_bumpers(s, delta)
 	s.crowd.call(&"step", delta, times, lv)
 	apply(s, delta, false, levels)
+
+
+## The player on foot ([member CitizenSpawner.bumper]) with the velocity since the last step.
+static func _send_bumpers(s: CitizenSpawner, delta: float) -> void:
+	var pos := PackedVector2Array()
+	var vel := PackedVector2Array()
+	if s.bumper != null and is_instance_valid(s.bumper) and delta > 0.0:
+		var at := Vector2(s.bumper.global_position.x, s.bumper.global_position.z)
+		var last: Vector2 = s.bumper.get_meta(&"crowd_last", at)
+		s.bumper.set_meta(&"crowd_last", at)
+		pos.append(at)
+		vel.append((at - last) / delta)
+	s.crowd.call(&"set_bumpers", pos, vel)
 
 
 ## Transfers the state of all computed people ([param all]: all) to the nodes.

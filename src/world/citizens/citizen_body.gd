@@ -19,6 +19,13 @@ const EASE_SPEED: float = 10.0
 const TAU_FULL: float = TAU
 ## Head height above the torso for the total height.
 const HEAD_HEIGHT: float = 0.4
+## Greeting: duration (s, as in the simulation), wave speed (rad/s), head turn (rad).
+const GREET_TIME: float = 1.6
+const WAVE_RATE: float = 12.0
+const HEAD_TURN: float = 0.7
+## Stumbling: duration (s, as in the simulation) and lean of the whole body (rad).
+const STUMBLE_TIME: float = 0.9
+const STUMBLE_LEAN: float = 0.45
 
 ## The profile the body was built from.
 var profile: CitizenProfile
@@ -93,6 +100,30 @@ func animate(delta: float, moved: float, walking: bool) -> void:
 	arm_right.rotation.x = s * ARM_SWING_FACTOR
 	var bob: float = absf(sin(phase)) * BOB_HEIGHT * _amount
 	upper.position.y = CitizenParts.LEG_HEIGHT + bob
+
+
+## Greeting and stumbling on top of the walk ([method animate] first). [param greet] and
+## [param stumble] are the seconds left; the angles are relative to the facing (rad).
+func gesture(delta: float, greet: float, greet_turn: float, stumble: float, push: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	if greet > 0.0:
+		var up := clampf(greet / 0.3, 0.0, 1.0) * clampf((GREET_TIME - greet) / 0.3, 0.0, 1.0)
+		arm_right.rotation.x = lerpf(arm_right.rotation.x, -2.6, up)
+		arm_right.rotation.z = up * (0.35 + sin(t * WAVE_RATE) * 0.3)
+	else:
+		arm_right.rotation.z = move_toward(arm_right.rotation.z, 0.0, EASE_SPEED * delta)
+	var turn := clampf(wrapf(greet_turn, -PI, PI), -HEAD_TURN, HEAD_TURN) if greet > 0.0 else 0.0
+	upper.rotation.y = move_toward(upper.rotation.y, turn, EASE_SPEED * 0.4 * delta)
+	var lean := Vector2.ZERO
+	if stumble > 0.0:
+		var k := sin(clampf(stumble / STUMBLE_TIME, 0.0, 1.0) * PI) * STUMBLE_LEAN
+		lean = Vector2(cos(push), sin(push)) * k
+		arm_left.rotation.z = -k * 2.5 + sin(t * 17.0) * k
+		arm_right.rotation.z = k * 2.5 - sin(t * 15.0) * k
+	elif greet <= 0.0:
+		arm_left.rotation.z = move_toward(arm_left.rotation.z, 0.0, EASE_SPEED * delta)
+	rotation.x = move_toward(rotation.x, lean.x, EASE_SPEED * delta)
+	rotation.z = move_toward(rotation.z, -lean.y, EASE_SPEED * delta)
 
 
 ## Total height of the person in meters, from sole to crown.

@@ -31,6 +31,8 @@ var _activity_wait: float = 0.0
 ## true: people without body and dog (server without visuals), see [member
 ## VehicleTraffic.bodiless]. Only with the brains in Rust.
 var bodiless := false
+## The player on foot: people make room for them and stumble aside when bumped (Rust only).
+var bumper: Node3D = null
 ## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
 var crowd: RefCounted = null
 ## Lights for the brains in Rust (cycle times).

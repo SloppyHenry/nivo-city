@@ -6,6 +6,7 @@ use std::sync::Arc;
 use godot::prelude::*;
 
 use super::crowd::{Crowd, Graph, State as CrowdState};
+use super::crowd_social;
 use super::gate::Gate;
 use super::lanes::{Kind, LaneNet, Piece};
 use super::lights::Timing;
@@ -339,7 +340,7 @@ pub struct CrowdSimNative {
 }
 
 /// Werte je Person in [`CrowdSimNative::state`].
-const CROWD_STRIDE: usize = 10;
+const CROWD_STRIDE: usize = 14;
 
 #[godot_api]
 impl CrowdSimNative {
@@ -452,10 +453,14 @@ impl CrowdSimNative {
                 continue;
             }
             let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
-            let flags = lead.moving as u8 | (((lead.state == CrowdState::Cross) as u8) << 1);
+            let flags = lead.moving as u8
+                | (((lead.state == CrowdState::Cross) as u8) << 1)
+                | (((w.soc.greet_left > 0.0) as u8) << 2)
+                | (((w.soc.stumble_left > 0.0) as u8) << 3);
+            let o = crowd_social::offset(c, i);
             body.extend_from_slice(&(i as u16).to_le_bytes());
-            body.extend_from_slice(&q(w.pos[0]).to_le_bytes());
-            body.extend_from_slice(&q(w.pos[1]).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[0] + o[0]).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[1] + o[1]).to_le_bytes());
             body.push(q_yaw(w.yaw));
             body.push(flags);
             n += 1;
@@ -471,18 +476,34 @@ impl CrowdSimNative {
         PackedByteArray::from(self.crowd.as_ref().map_or(Vec::new(), |c| c.occupied()))
     }
 
-    /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing, distance, computed.
+    /// Players on foot who bump people aside: positions and velocities (xz).
+    #[func]
+    fn set_bumpers(&mut self, pos: PackedVector2Array, vel: PackedVector2Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.bumpers = pos
+                .as_slice()
+                .iter()
+                .zip(vel.as_slice())
+                .map(|(p, v)| ([p.x, p.y], [v.x, v.y]))
+                .collect();
+        }
+    }
+
+    /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
+    /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw.
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(c) = &self.crowd else {
             return PackedFloat32Array::new();
         };
         let mut out = Vec::with_capacity(c.walkers.len() * CROWD_STRIDE);
-        for w in &c.walkers {
+        for (i, w) in c.walkers.iter().enumerate() {
             let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            let o = crowd_social::offset(c, i);
+            let s = &w.soc;
             out.extend_from_slice(&[
-                w.pos[0],
-                w.pos[1],
+                w.pos[0] + o[0],
+                w.pos[1] + o[1],
                 w.ground_y as f32,
                 w.yaw,
                 w.heading[0],
@@ -491,6 +512,10 @@ impl CrowdSimNative {
                 (lead.state == CrowdState::Cross) as u8 as f32,
                 w.moved,
                 w.updated as u8 as f32,
+                s.greet_left,
+                s.greet_dir[0].atan2(s.greet_dir[1]),
+                s.stumble_left,
+                s.stumble_vel[0].atan2(s.stumble_vel[1]),
             ]);
         }
         PackedFloat32Array::from(out)

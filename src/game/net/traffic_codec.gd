@@ -11,6 +11,8 @@ const PERSON_BYTES := 8
 ## Flags je Person.
 const MOVING := 1
 const CROSSING := 2
+const GREET := 4
+const STUMBLE := 8
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]
