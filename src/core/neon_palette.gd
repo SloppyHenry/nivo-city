@@ -20,6 +20,7 @@ const HORIZON_GLOW := Color("2e1a5c")
 const ASPHALT := Color("15131d")
 const SIDEWALK := Color("2a2536")
 const CURB := Color("3a3448")
+const SIDEWALK_JOINT := Color("5a4a86")
 const MARKING_WHITE := Color("bbbbcc")
 const MARKING_YELLOW := Color("e0b830")
 

@@ -8,11 +8,15 @@ const ASPHALT_SIZE: int = 32
 const ASPHALT_SPECKLE: float = 0.18
 const ASPHALT_LIGHT: float = 0.08
 const ASPHALT_DARK: float = 0.15
-const TILE_SIZE: int = 8
-const GROUT_DARK: float = 0.25
+const TILE_SIZE: int = 32
+const TILE_SEED: int = 4711
+const TILE_SPECKLE: float = 0.18
+const TILE_LIGHT: float = 0.06
+const TILE_DARK: float = 0.08
+const JOINT_MIX: float = 0.35
 ## Eine Textur-Kachel in Metern.
 const ASPHALT_METERS: float = 2.3
-const TILE_METERS: float = 1.5
+const TILE_METERS: float = 4.0
 const ROUGHNESS: float = 0.95
 
 
@@ -32,14 +36,24 @@ static func asphalt_texture(rng: RandomNumberGenerator) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## Sidewalk slabs with dark joints at the tile edges.
+## Sidewalk concrete with a soft speckle and faint violet joints at the edges.
 static func tile_texture() -> ImageTexture:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TILE_SEED
+	var base: Color = NeonPalette.SIDEWALK
+	var joint: Color = base.lerp(NeonPalette.SIDEWALK_JOINT, JOINT_MIX)
 	var img := Image.create(TILE_SIZE, TILE_SIZE, false, Image.FORMAT_RGBA8)
-	img.fill(NeonPalette.SIDEWALK)
 	for y in TILE_SIZE:
 		for x in TILE_SIZE:
+			var roll: float = rng.randf()
+			var farbe: Color = base
+			if roll < TILE_SPECKLE * 0.55:
+				farbe = base.lightened(TILE_LIGHT)
+			elif roll < TILE_SPECKLE:
+				farbe = base.darkened(TILE_DARK)
 			if x == 0 or y == 0:
-				img.set_pixel(x, y, NeonPalette.SIDEWALK.darkened(GROUT_DARK))
+				farbe = joint
+			img.set_pixel(x, y, farbe)
 	return ImageTexture.create_from_image(img)
 
 
