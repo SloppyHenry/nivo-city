@@ -1,12 +1,22 @@
 class_name Vehicle
 extends Node3D
 ## An AI car: connects the driving logic ([VehicleDriver], RefCounted)
-## with the voxel body as a child.
+## with the body from the Blender GLB ([VehicleModels]) as children: a near and a
+## far LOD mesh. Wheels are drawn by [VehicleWheels]; [member wheel_spin] rolls them.
 
 ## The driver of this car (logic, not a node).
 var driver: VehicleDriver
-## The visible voxel body as a child.
+## The visible body as children: [member body] is the far LOD that fades out at
+## [constant VisibilityFade.CAR_END], [member body_near] the detailed near LOD.
 var body: MeshInstance3D
+var body_near: MeshInstance3D
+## Car type and its model data (null on the server without visuals).
+var typ: StringName = &""
+var model: VehicleModels.Model = null
+## Wheel roll angle in radians (advanced by the distance driven).
+var wheel_spin: float = 0.0
+## Position at the last roll step (xz).
+var _rolled_from := Vector2.INF
 ## Die Karosseriefarbe dieses Autos.
 var color: Color
 
@@ -19,38 +29,66 @@ var _road_stamp := -1
 ## Only after this much travel (m or rad) is it posed anew.
 const REPOSE := 0.12
 
-## One mesh per body colour: building the voxels costs about 25 ms.
-static var _meshes: Dictionary = {}
-
 
 ## Stores driver and colour, builds the body as a child and sets the pose.
 ## [param with_body] false: position only, no body (server without visuals).
 func setup(
-	p_driver: VehicleDriver, p_color: Color, p_road: RoadHeight = null, with_body: bool = true
+	p_driver: VehicleDriver,
+	p_color: Color,
+	p_road: RoadHeight = null,
+	with_body: bool = true,
+	p_typ: StringName = VehicleModels.AI_TYPES[0],
 ) -> void:
 	driver = p_driver
 	road = p_road
 	color = p_color
+	typ = p_typ
 	if not with_body:
 		apply_pose()
 		return
-	body = MeshInstance3D.new()
-	body.mesh = _mesh_for(p_color)
+	model = VehicleModels.model(typ)
+	var paint := VehicleParts.paint_of(p_color)
+	body_near = _part(model.body_near, paint)
+	body_near.name = "BodyNear"
+	body_near.visibility_range_end = model.far_from_m
+	body = _part(model.body_far, paint)
+	body.name = "Body"
 	VisibilityFade.apply(body, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
-	add_child(body)
+	body.visibility_range_begin = model.far_from_m
 	apply_pose()
 
 
-static func _mesh_for(body_color: Color) -> ArrayMesh:
-	if not _meshes.has(body_color):
-		_meshes[body_color] = VoxelMeshBuilder.build(VehicleParts.build(body_color))
-	return _meshes[body_color]
+## One LOD mesh with the paint as instance colour.
+func _part(mesh: ArrayMesh, paint: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.set_instance_shader_parameter(&"lack_farbe", paint)
+	add_child(mi)
+	return mi
+
+
+## Half the car length in m (4 m car without a model).
+func half_length() -> float:
+	return 0.5 * (model.laenge_m if model != null else 2.0 * VehicleLights.HALF_CAR_LENGTH)
 
 
 ## Progress: driving logic with the frame time, then take over the pose.
 func advance(delta: float, lead_gap: float) -> void:
 	driver.update(delta, lead_gap)
 	apply_pose()
+	_roll()
+
+
+## Wheel roll from the distance driven since the last frame.
+func _roll() -> void:
+	if model == null:
+		return
+	var p: Vector2 = driver.position()
+	if _rolled_from.x != INF:
+		var moved := p.distance_to(_rolled_from)
+		var direction := signf(driver.speed) if driver.speed != 0.0 else 1.0
+		wheel_spin = fmod(wheel_spin + direction * moved / model.radius(), TAU)
+	_rolled_from = p
 
 
 ## Transfers driver position and heading to the node and poses the car on the road surface.

@@ -1,0 +1,267 @@
+class_name VehicleModels
+extends RefCounted
+## Car models from the Blender package `neonpixel-fahrzeuge` (GLBs in
+## `assets/models/fahrzeuge/`).
+##
+## For AI cars every type is flattened once into two meshes (near and far LOD)
+## with two surfaces each: a plain surface (vertex colours, the `lack` role is
+## marked and gets the per-car paint as an instance shader parameter) and a glow
+## surface (vertex colour as emission). Wheels stay out of the body and are
+## drawn by [VehicleWheels] as one MultiMesh per type, so they can roll.
+## The GLB front is −Z; the game's cars face +Z, so every model position here
+## is already turned by 180° around y ([method to_car]).
+
+const PATH := "res://assets/models/fahrzeuge/%s.glb"
+const BODY_SHADER: Shader = preload("res://assets/shaders/vehicle_body.gdshader")
+
+## AI traffic types (A3.1); bus, garbage truck and lorry wait for phase 12.
+const AI_TYPES: Array[StringName] = [
+	&"kleinwagen", &"limousine", &"kombi", &"suv", &"pickup", &"transporter", &"bully"
+]
+## The player's car (A3.2).
+const PLAYER_TYPE: StringName = &"getunt"
+
+## Parts that never go into the AI body: interior, moving lights, far LOD.
+const AI_SKIP: PackedStringArray = [
+	"_fern",
+	"_armaturen",
+	"_lenkrad",
+	"_radio_display",
+	"_radio_knopf_l",
+	"_radio_knopf_r",
+	"_funk_display",
+	"_funk_mikro",
+	"_zeiger_tacho",
+	"_zeiger_drehzahl",
+	"_blinker_l",
+	"_blinker_r",
+	"_bremslicht",
+]
+## Marker in the part name of a wheel (`<type>_rad_vl` …).
+const WHEEL_MARK := "_rad_"
+## Fallback far-LOD distance when the GLB has none.
+const FAR_DEFAULT: float = 55.0
+## Phone holder relative to the steering wheel (car frame, +x = driver side):
+## toward the middle, a little up and toward the windscreen (vent).
+const PHONE_FROM_WHEEL := Vector3(-0.32, 0.12, 0.12)
+## Brake light size when a model has no `bremslicht` part (getunt).
+const BRAKE_FALLBACK_SIZE := Vector3(1.2, 0.08, 0.05)
+
+## Type -> Model (loaded on first use).
+static var _cache: Dictionary = {}
+
+
+## One car type: measurements and the meshes built from the GLB.
+class Model:
+	extends RefCounted
+	var typ: StringName
+	var laenge_m: float = 4.0
+	var breite_m: float = 1.8
+	var hoehe_m: float = 1.4
+	var radstand_m: float = 2.6
+	var far_from_m: float = FAR_DEFAULT
+	## Headlights in the car frame (+z front).
+	var scheinwerfer_m: Array[Vector3] = []
+	## Centre of the brake light in the car frame.
+	var bremslicht_m: Vector3 = Vector3.ZERO
+	## Phone holder at the vent in the car frame.
+	var handy_anker: Vector3 = Vector3.ZERO
+	## Wheels: position in the car frame, radius, right side (mirrored).
+	var rad_pos: Array[Vector3] = []
+	var rad_radius: Array[float] = []
+	var rad_rechts: Array[bool] = []
+	var body_near: ArrayMesh = null
+	var body_far: ArrayMesh = null
+	var wheel: ArrayMesh = null
+
+	## Mean wheel radius (for rolling).
+	func radius() -> float:
+		var sum := 0.0
+		for r: float in rad_radius:
+			sum += r
+		return sum / maxf(1.0, float(rad_radius.size()))
+
+
+## GLB position (front −Z) to the car frame (front +Z): 180° around y.
+static func to_car(v: Vector3) -> Vector3:
+	return Vector3(-v.x, v.y, -v.z)
+
+
+## The model of [param typ]; loads and flattens the GLB on first use.
+## null if the GLB is missing.
+static func model(typ: StringName) -> Model:
+	if _cache.has(typ):
+		return _cache[typ]
+	var scene := load(PATH % typ) as PackedScene
+	if scene == null:
+		push_error("VehicleModels: missing GLB %s" % typ)
+		return null
+	var root := scene.instantiate() as Node3D
+	var m := _read(typ, root)
+	root.free()
+	_cache[typ] = m
+	return m
+
+
+## Deterministic AI type for the [param n]-th car (same on server and guests).
+static func ai_type_for(n: int) -> StringName:
+	var h: int = absi(hash(n * 7919 + 17))
+	return AI_TYPES[h % AI_TYPES.size()]
+
+
+## The GLB scene of [param typ] as a fresh instance (player car, previews).
+static func instantiate(typ: StringName) -> Node3D:
+	var scene := load(PATH % typ) as PackedScene
+	return scene.instantiate() as Node3D if scene != null else null
+
+
+## Material resource name -> role (`lack`, `lack2`, `neon_akzent`, …).
+static func light_roles(root: Node) -> Dictionary:
+	var roles: Variant = GlbMeta.json_extra(root, &"lichtrollen")
+	return roles as Dictionary if roles is Dictionary else {}
+
+
+## Reads measurements and builds the meshes.
+static func _read(typ: StringName, root: Node3D) -> Model:
+	var m := Model.new()
+	m.typ = typ
+	var e := GlbMeta.extras(root)
+	m.laenge_m = float(e.get("laenge_m", m.laenge_m))
+	m.breite_m = float(e.get("breite_m", m.breite_m))
+	m.hoehe_m = float(e.get("hoehe_m", m.hoehe_m))
+	m.radstand_m = float(e.get("radstand_m", m.radstand_m))
+	m.far_from_m = float(GlbMeta.lod(root).get("fern_ab_m", FAR_DEFAULT))
+	var lights: Variant = GlbMeta.json_extra(root, &"scheinwerfer_m")
+	if lights is Array:
+		for p: Variant in lights:
+			m.scheinwerfer_m.append(to_car(GlbMeta.to_godot(p as Array)))
+	var roles := light_roles(root)
+	var lack := _role_names(roles, "lack")
+	m.body_near = _flatten(root, lack, false)
+	m.body_far = _flatten(root, lack, true)
+	_read_wheels(m, root, lack)
+	m.bremslicht_m = _brake_centre(m, root)
+	m.handy_anker = _phone_anchor(root)
+	return m
+
+
+## Material names that have [param role].
+static func _role_names(roles: Dictionary, role: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: Variant in roles:
+		if str(roles[k]) == role:
+			out.append(str(k))
+	return out
+
+
+## Wheel positions/radii and one shared wheel mesh (from the first wheel).
+static func _read_wheels(m: Model, root: Node3D, lack: PackedStringArray) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if not _is_wheel(mi.name):
+			continue
+		var rel := GlbFlattener._relative(mi, root)
+		m.rad_pos.append(to_car(rel.origin))
+		m.rad_radius.append(float(GlbMeta.extras(mi).get("radius_m", 0.3)))
+		m.rad_rechts.append(rel.origin.x > 0.0)
+		if m.wheel == null:
+			var b := _buckets()
+			_add_mesh(b, mi.mesh, Transform3D.IDENTITY, lack)
+			m.wheel = _to_mesh(b)
+
+
+static func _is_wheel(n: String) -> bool:
+	return n.contains(WHEEL_MARK)
+
+
+## Centre of the brake light part (car frame); fallback at the rear.
+static func _brake_centre(m: Model, root: Node3D) -> Vector3:
+	var part := GlbMeta.find_part(root, "_bremslicht") as MeshInstance3D
+	if part == null:
+		return Vector3(0.0, m.hoehe_m * 0.55, -m.laenge_m * 0.5)
+	var rel := GlbFlattener._relative(part, root)
+	return to_car(rel * part.mesh.get_aabb().get_center())
+
+
+## Phone holder: next to the steering wheel toward the middle (vent).
+static func _phone_anchor(root: Node3D) -> Vector3:
+	var wheel := GlbMeta.find_part(root, "_lenkrad") as MeshInstance3D
+	if wheel == null:
+		return VehicleParts.PHONE_MOUNT
+	var rel := GlbFlattener._relative(wheel, root)
+	var centre := to_car(rel * wheel.mesh.get_aabb().get_center())
+	return centre + PHONE_FROM_WHEEL
+
+
+## Flattens the body: near = everything but wheels/interior/far mesh,
+## far = only the `_fern` part (which already contains the wheels).
+static func _flatten(root: Node3D, lack: PackedStringArray, far: bool) -> ArrayMesh:
+	var b := _buckets()
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var is_far := GlbFlattener._has_suffix(mi, root, "_fern")
+		if far != is_far:
+			continue
+		if not far and (_is_wheel(mi.name) or GlbFlattener._skipped(mi, root, AI_SKIP)):
+			continue
+		var rel := GlbFlattener._relative(mi, root)
+		_add_mesh(b, mi.mesh, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * rel, lack)
+	return _to_mesh(b)
+
+
+## Empty plain and glow buckets.
+static func _buckets() -> Dictionary:
+	return {
+		"plain": {"arrays": GlbFlattener._empty_arrays()},
+		"glow": {"arrays": GlbFlattener._empty_arrays()},
+	}
+
+
+## Sorts the surfaces of [param mesh] into the buckets. Vertex colour: sRGB
+## colour; plain alpha 0 = paint (`lack`); UV.x = emission energy (glow),
+## UV.y = 1 for glass (glossier).
+static func _add_mesh(b: Dictionary, mesh: Mesh, rel: Transform3D, lack: PackedStringArray) -> void:
+	for s: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as StandardMaterial3D
+		var arrays := mesh.surface_get_arrays(s)
+		var name := mat.resource_name if mat != null else ""
+		var glow := mat != null and mat.emission_enabled
+		var colour := Color.WHITE
+		var uv := Vector2.ZERO
+		if mat != null:
+			colour = mat.emission if glow else mat.albedo_color
+		if glow:
+			uv.x = mat.emission_energy_multiplier
+		else:
+			colour.a = 0.0 if lack.has(name) else 1.0
+			uv.y = 1.0 if name.begins_with("vx_glas") else 0.0
+		var bucket: Dictionary = b["glow" if glow else "plain"]
+		var count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var uvs := PackedVector2Array()
+		uvs.resize(count)
+		uvs.fill(uv)
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		GlbFlattener._append_surface(bucket, arrays, rel, colour)
+
+
+## Builds the ArrayMesh with one shared material per bucket.
+static func _to_mesh(b: Dictionary) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for key: String in ["plain", "glow"]:
+		var arrays: Array = b[key]["arrays"]
+		if (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			continue
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material(key == "glow"))
+	return mesh
+
+
+static var _materials: Dictionary = {}
+
+
+## The shared body material (plain or glow).
+static func material(glow: bool) -> ShaderMaterial:
+	if not _materials.has(glow):
+		var mat := ShaderMaterial.new()
+		mat.shader = BODY_SHADER
+		mat.set_shader_parameter(&"leuchtend", glow)
+		_materials[glow] = mat
+	return _materials[glow]

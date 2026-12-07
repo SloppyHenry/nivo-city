@@ -1,6 +1,8 @@
 class_name PlayerCar
 extends Node3D
-## The drivable player car: voxel body, driving physics and follow camera.
+## The drivable player car: Blender GLB scene ([VehicleModels.PLAYER_TYPE]),
+## driving physics and follow camera. Wheels roll and steer, the steering wheel
+## and speedometer follow, brake light and indicators switch.
 ##
 ## The driving physics live in [CarPhysics] (RefCounted). Only input,
 ## display and the camera that smoothly follows the car run here.
@@ -48,6 +50,10 @@ var half_extent: float = 100.0
 var car_poses: Array[Vector3] = []
 ## Centers of the citizens and dogs (xz) as obstacles for the player car.
 var ped_centers: Array[Vector2] = []
+## The GLB scene and its moving parts.
+var parts: PlayerCarModel = null
+## Model data of the car type.
+var model: VehicleModels.Model = null
 
 
 ## Gets the roadway from the city and registers the car with [PlantMotion].
@@ -75,12 +81,12 @@ func _exit_tree() -> void:
 func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	lots = p_lots
 	half_extent = p_half_extent
-	var body := MeshInstance3D.new()
-	body.mesh = CharacterMesh.build(VehicleParts.build(color))
-	add_child(body)
+	parts = PlayerCarModel.new()
+	parts.build(self, color)
+	model = parts.model
 	var light := SpotLight3D.new()
 	light.name = "Scheinwerfer"
-	light.position = LIGHT_POS
+	light.position = parts.light_pos(LIGHT_POS)
 	light.spot_range = LIGHT_RANGE
 	light.spot_angle = LIGHT_ANGLE
 	light.light_energy = LIGHT_ENERGY
@@ -141,7 +147,12 @@ func _physics_process(delta: float) -> void:
 
 ## One driving step with given controls (also for tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
+	var before := physics.speed
 	physics.step(delta, throttle, steer, brake)
+	if parts != null:
+		parts.braking = PlayerCarModel.is_braking(brake, throttle, before)
+		parts.steer_input = steer
+		parts.animate(physics, delta)
 	if walls != null:
 		physics.collide_walls(walls, half_extent)
 	else:

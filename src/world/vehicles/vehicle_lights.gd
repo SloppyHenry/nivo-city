@@ -74,6 +74,10 @@ func setup(p_traffic: VehicleTraffic) -> void:
 	var beams := _build_beams()
 	_beams = beams
 	add_child(beams)
+	var wheels := VehicleWheels.new()
+	wheels.name = "VehicleWheels"
+	add_child(wheels)
+	wheels.setup(p_traffic)
 	_rebuild_spots()
 
 
@@ -83,20 +87,24 @@ static func spot_budget_for(quality: int) -> int:
 
 
 ## The cone of one level at [pos] toward [heading]: at the front of the car, 12 m long.
-static func cone_transform(pos: Vector3, heading: Vector2) -> Transform3D:
+static func cone_transform(
+	pos: Vector3, heading: Vector2, half_length: float = HALF_CAR_LENGTH
+) -> Transform3D:
 	var yaw: float = atan2(heading.x, heading.y)
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(CONE_FAR_WIDTH, 1.0, CONE_LENGTH))
 	var forward := Vector3(heading.x, 0.0, heading.y)
-	var center := pos + forward * (HALF_CAR_LENGTH + CONE_LENGTH * HALF) + UP * BEAM_Y
+	var center := pos + forward * (half_length + CONE_LENGTH * HALF) + UP * BEAM_Y
 	return Transform3D(basis, center)
 
 
 ## The tail light spot behind the car at [pos] toward [heading].
-static func rear_transform(pos: Vector3, heading: Vector2) -> Transform3D:
+static func rear_transform(
+	pos: Vector3, heading: Vector2, half_length: float = HALF_CAR_LENGTH
+) -> Transform3D:
 	var yaw: float = atan2(heading.x, heading.y)
 	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(REAR_WIDTH, 1.0, REAR_LENGTH))
 	var forward := Vector3(heading.x, 0.0, heading.y)
-	var center := pos - forward * (HALF_CAR_LENGTH + REAR_LENGTH * HALF) + UP * BEAM_Y
+	var center := pos - forward * (half_length + REAR_LENGTH * HALF) + UP * BEAM_Y
 	return Transform3D(basis, center)
 
 
@@ -111,12 +119,23 @@ static func beam_data(energy: float, mode: float, opacity: float) -> Color:
 
 
 ## A car's headlight: at the front in roadway direction, low as in the player car.
-static func spot_transform(pos: Vector3, heading: Vector2) -> Transform3D:
-	var yaw: float = atan2(heading.x, heading.y) + SPOT_SPIN
-	var basis := Basis(Vector3.UP, yaw)
-	var forward := Vector3(heading.x, 0.0, heading.y)
-	var center := pos + forward * SPOT_OFFSET + UP * SPOT_HEIGHT
+static func spot_transform(
+	pos: Vector3, heading: Vector2, local := Vector3(0.0, SPOT_HEIGHT, SPOT_OFFSET)
+) -> Transform3D:
+	var yaw: float = atan2(heading.x, heading.y)
+	var basis := Basis(Vector3.UP, yaw + SPOT_SPIN)
+	var center := pos + Basis(Vector3.UP, yaw) * local
 	return Transform3D(basis, center)
+
+
+## The headlight in the car frame: middle of the model's `scheinwerfer_m`.
+static func spot_local(car: Vehicle) -> Vector3:
+	if car.model == null or car.model.scheinwerfer_m.is_empty():
+		return Vector3(0.0, SPOT_HEIGHT, SPOT_OFFSET)
+	var sum := Vector3.ZERO
+	for p: Vector3 in car.model.scheinwerfer_m:
+		sum += p
+	return sum / float(car.model.scheinwerfer_m.size())
 
 
 ## The direction a headlight shines from; for tests and image tracking.
@@ -196,8 +215,9 @@ func _update_beams() -> void:
 		var car := cars[i]
 		var heading := car.driver.heading()
 		var pos := car.global_position
-		mm.set_instance_transform(2 * i, cone_transform(pos, heading))
-		mm.set_instance_transform(2 * i + 1, rear_transform(pos, heading))
+		var half := car.half_length()
+		mm.set_instance_transform(2 * i, cone_transform(pos, heading, half))
+		mm.set_instance_transform(2 * i + 1, rear_transform(pos, heading, half))
 		mm.set_instance_color(2 * i, NeonPalette.HEADLIGHT)
 		mm.set_instance_color(2 * i + 1, NeonPalette.TAILLIGHT)
 		mm.set_instance_custom_data(2 * i, beam_data(PLAIN_ENERGY, MODE_CONE, CONE_OPACITY))
@@ -269,4 +289,4 @@ func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 		_next[i] = null
 	spot.visible = live
 	if live:
-		spot.transform = spot_transform(car.global_position, car.driver.heading())
+		spot.transform = spot_transform(car.global_position, car.driver.heading(), spot_local(car))
