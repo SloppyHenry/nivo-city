@@ -143,28 +143,56 @@ func test_bounds() -> void:
 	assert_eq(car.position.y, 0.0, "y unverändert")
 
 
-## Car collision: separates the car to CAR_HIT_DISTANCE and damps the speed.
+## Car collision: rear-end hit stops the car at the body length and damps the speed.
 func test_car_hit_pushes_out() -> void:
 	var car := CarPhysics.new()
 	car.place(Vector2.ZERO, 0.0)
 	car.speed = SPEED_20
-	var blocker := Vector2(0.0, 3.0)
+	var blocker := Vector3(0.0, 3.0, 0.0)
 	car.collide_cars([blocker])
-	assert_true(
-		(car.position - blocker).length() >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "Abstand"
-	)
-	assert_true(car.position.y <= HIT_TOL, "bleibt vor dem Hindernis stehen")
+	assert_true(car.position.y <= 3.0 - CarBoxHit.HALF.y * 2.0 + HIT_TOL, "hinter dem Auto")
+	assert_false(CarBoxHit.overlaps(Vector3(car.position.x, car.position.y, 0.0), blocker))
 	assert_almost_eq(car.speed, SPEED_20 * CarPhysics.HIT_SPEED_KEEP, HIT_TOL)
 
 
-## Obstacle exactly on the car: it is pushed out backward (yaw 0 = +z).
+## Obstacle exactly on the car: it is pushed out (shortest way, sideways).
 func test_car_hit_on_same_point() -> void:
 	var car := CarPhysics.new()
 	car.place(Vector2.ZERO, 0.0)
-	car.collide_cars([Vector2.ZERO])
-	assert_true(
-		car.position.y <= -CarPhysics.CAR_HIT_DISTANCE + HIT_TOL, "rückwärts herausgeschoben"
-	)
+	car.collide_cars([Vector3.ZERO])
+	assert_false(CarBoxHit.overlaps(Vector3(car.position.x, car.position.y, 0.0), Vector3.ZERO))
+
+
+## Passing: a parked car in the neighbouring lane (2.5 m to the side) is no obstacle.
+func test_car_passes_beside_parked_car() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2(2.5, -10.0), 0.0)
+	var parked: Array[Vector3] = [Vector3(0.0, 0.0, 0.0)]
+	for _i: int in 40:
+		car.step(0.05, 1.0, 0.0, false)
+		car.collide_cars(parked)
+	assert_true(car.position.y > 5.0, "vorbeigefahren: %.1f" % car.position.y)
+	assert_almost_eq(car.position.x, 2.5, HIT_TOL, "nicht abgedrängt")
+
+
+## Passing: a moving oncoming car in the other lane doesn't stop the player car.
+func test_car_passes_moving_car() -> void:
+	var car := CarPhysics.new()
+	car.place(Vector2(1.5, -20.0), 0.0)
+	var other := Vector3(-1.5, 20.0, PI)
+	for _i: int in 60:
+		car.step(0.05, 1.0, 0.0, false)
+		other.y -= 10.0 * 0.05
+		car.collide_cars([other])
+	assert_true(car.position.y > 0.0, "aneinander vorbei: %.1f" % car.position.y)
+	assert_almost_eq(car.position.x, 1.5, HIT_TOL, "Spur gehalten")
+
+
+## Oncoming car in the other lane, slightly turned: no hit.
+func test_oncoming_car_in_other_lane() -> void:
+	assert_false(CarBoxHit.overlaps(Vector3(0, 0, 0.1), Vector3(2.3, 1.0, PI)))
+	assert_true(CarBoxHit.overlaps(Vector3(0, 0, 0.0), Vector3(1.5, 1.0, PI)))
+	assert_true(CarBoxHit.overlaps(Vector3(0, 0, 0.0), Vector3(1.0, 2.5, PI * 0.5)))
 
 
 ## Person collision: smaller distance, stronger damping.
@@ -186,18 +214,18 @@ func test_hits_ignore_far() -> void:
 	var car := CarPhysics.new()
 	car.place(Vector2.ZERO, 0.0)
 	car.speed = SPEED_20
-	car.collide_cars([Vector2(0.0, 10.0)])
+	car.collide_cars([Vector3(0.0, 10.0, 0.0)])
 	car.collide_pedestrians([Vector2(2.0, 10.0)])
 	assert_eq(car.position, Vector2.ZERO, "Position unverändert")
 	assert_eq(car.speed, SPEED_20, "Tempo unverändert")
 
 
-## Side case: a car beside the facing axis is pushed out sideways.
+## Side case: a car overlapping from the side is pushed out sideways.
 func test_side_hit_pushes_out() -> void:
 	var car := CarPhysics.new()
-	car.place(Vector2(3.0, 0.0), 0.0)
-	car.collide_cars([Vector2.ZERO])
-	assert_true(car.position.x >= CarPhysics.CAR_HIT_DISTANCE - HIT_TOL, "seitlich hinaus")
+	car.place(Vector2(1.5, 0.0), 0.0)
+	car.collide_cars([Vector3.ZERO])
+	assert_true(car.position.x >= CarBoxHit.HALF.x * 2.0 - HIT_TOL, "seitlich hinaus")
 	assert_eq(car.position.y, 0.0, "y unverändert")
 
 ## Summary: checked are acceleration and limit, driving along

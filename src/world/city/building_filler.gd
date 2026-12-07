@@ -16,7 +16,8 @@ const INNER_SKIP := 0.2
 const HEIGHT_BIAS := 1.6
 
 
-## Runs on [param opts]: "seed" (int), "info" (key -> {"h": height, "corner": bool, "w": weight}).
+## Runs on [param opts]: "seed" (int), "info" (key -> {"h": height, "corner": bool, "w": weight}),
+## "twins" ([NeighbourIndex] of the existing houses around, for the neighbour rule).
 ## Returns entries {key, x, z, rot}. [param taken] gets the new footprints added.
 static func fill(
 	area: PackedVector2Array,
@@ -40,6 +41,8 @@ static func fill(
 	ctx.out = out
 	ctx.ranks = _height_ranks(keys, info)
 	ctx.info = info
+	if opts.get("twins") is NeighbourIndex:
+		ctx.twins = opts["twins"]
 	ctx.normal = _normal_keys(keys, info)
 	ctx.corner = _corner_keys(keys, info)
 	ctx.half = _half_range(bands)
@@ -148,8 +151,10 @@ static func _place(ctx: BuildingFillContext, key: String, pos: Vector2, rot: flo
 		not Geometry2D.is_point_in_polygon(pos, ctx.area)
 		or BuildingSnap.collides(poly, ctx.bands)
 		or ctx.grid.overlaps(poly)
+		or ctx.twins.clashes(key, poly)
 	):
 		return false
+	ctx.twins.add(key, poly)
 	ctx.taken.append(poly)
 	ctx.grid.add(poly)
 	ctx.out.append({"key": key, "x": pos.x, "z": pos.y, "rot": rot})
@@ -162,14 +167,19 @@ static func _fill_side(ctx: BuildingFillContext, band: BuildingSnap.Band, side: 
 	var pool: Array[String] = ctx.normal
 	var key := pick(ctx, pool, imp, "")
 	var t := 0.0
+	var tries := 0
 	while t < length:
 		var rect: Rect2 = ctx.rects[key]
 		var at := BuildingSnap.front_at(band, t + rect.size.x * 0.5, side, rect)
 		if _place(ctx, key, at["pos"], float(at["rot"])):
 			t += rect.size.x + BuildingSnap.FILL_GAP
-			key = pick(ctx, pool, imp, key)
+			tries = 0
+		elif tries < pool.size():
+			tries += 1  # maybe only the neighbour rule: another model on the same spot
 		else:
 			t += BuildingSnap.GRID * 2.0
+			tries = 0
+		key = pick(ctx, pool, imp, key)
 
 
 ## Junctions: a corner building in every quadrant around the junction, if one fits.
@@ -256,14 +266,12 @@ static func _fill_inner(ctx: BuildingFillContext, box: Rect2) -> void:
 			if float(n["dist"]) - bands[int(n["index"])].half < INNER_MARGIN:
 				continue
 			var away := (p - Vector2(n["foot"])).normalized()
+			var rot := snappedf(rad_to_deg(atan2(away.x, away.y)), 0.1)
 			var key := pick(ctx, pool, 0.0, last)
-			if _place(
-				ctx,
-				key,
-				BuildingSnap.snap_to_grid(p),
-				snappedf(rad_to_deg(atan2(away.x, away.y)), 0.1)
-			):
+			if _place(ctx, key, BuildingSnap.snap_to_grid(p), rot):
 				last = key
+			elif _place(ctx, pick(ctx, pool, 0.0, key), BuildingSnap.snap_to_grid(p), rot):
+				last = str(ctx.out[-1]["key"])
 		z += INNER_STEP
 
 

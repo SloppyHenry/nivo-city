@@ -188,6 +188,7 @@ func _refill(b: BlockFinder.Block, keys: Array[String], seed: int) -> void:
 	for p: GlbPlacement in old:
 		taken.erase(p.footprint)
 	var opts := {"seed": seed, "info": BuildingFiller.info_for(keys)}
+	opts["twins"] = NeighbourIndex.around(cells, b.polygon, _reach(b), old)
 	var near := bands_near(BuildingOverrides.centroid_of(b.polygon), _reach(b) + 40.0, true)
 	var made := BuildingFiller.fill(b.polygon, keys, HouseCatalog.rects_of(keys), near, taken, opts)
 	for e: Dictionary in made:
@@ -252,6 +253,7 @@ func _pump() -> void:
 	var near := bands_near(BuildingOverrides.centroid_of(b.polygon), _reach(b) + 40.0, true)
 	var rects := HouseCatalog.rects_of(keys)
 	var opts := {"seed": int(job["seed"]), "info": BuildingFiller.info_for(keys)}
+	opts["twins"] = NeighbourIndex.around(cells, b.polygon, _reach(b), old)
 	var poly := b.polygon
 	_cur = job
 	_task = WorkerThreadPool.add_task(

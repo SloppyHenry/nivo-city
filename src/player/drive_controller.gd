@@ -51,17 +51,17 @@ static func pick_index(points: Array[Vector2], mouse: Vector2, radius: float) ->
 func _process(_delta: float) -> void:
 	if car == null:
 		return
-	car.car_centers = _car_centers()
+	car.car_poses = _car_poses()
 	car.ped_centers = _ped_centers()
 
 
-## Centers of all AI cars in the xz plane; empty without a city.
-func _car_centers() -> Array[Vector2]:
-	var out: Array[Vector2] = []
+## Poses Vector3(x, z, yaw) of all AI cars; empty without a city.
+func _car_poses() -> Array[Vector3]:
+	var out: Array[Vector3] = []
 	if _city == null or _city.vehicles == null:
 		return out
 	for v: Vehicle in _city.vehicles.vehicles:
-		out.append(Vector2(v.position.x, v.position.z))
+		out.append(Vector3(v.position.x, v.position.z, v.rotation.y))
 	return out
 
 

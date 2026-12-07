@@ -30,8 +30,6 @@ const SPEED_STEER_LOSS: float = 0.6
 const HIT_RADIUS: float = 1.3
 const HIT_SPEED_KEEP: float = 0.4
 const STAND_SPEED: float = 0.5
-## Minimum center-to-center distance of two cars (m).
-const CAR_HIT_DISTANCE: float = 3.4
 ## Minimum distance from car to person or dog (m).
 const PED_HIT_DISTANCE: float = 1.6
 ## Speed damping after a collision with a person (0..1).
@@ -133,9 +131,13 @@ func collide_circles(centers: Array[Vector2], min_distance: float, keep: float) 
 		speed *= keep
 
 
-## Circle collision with other cars (see [constant CAR_HIT_DISTANCE]).
-func collide_cars(centers: Array[Vector2]) -> void:
-	collide_circles(centers, CAR_HIT_DISTANCE, HIT_SPEED_KEEP)
+## Box collision with other cars ([CarBoxHit]); [param poses]: Vector3(x, z, yaw) each.
+func collide_cars(poses: Array[Vector3]) -> void:
+	for other: Vector3 in poses:
+		var out := CarBoxHit.push(Vector3(position.x, position.y, yaw), other)
+		if out != Vector2.ZERO:
+			position += out
+			speed *= HIT_SPEED_KEEP
 
 
 ## Circle collision with citizens and dogs (see [constant PED_HIT_DISTANCE]).

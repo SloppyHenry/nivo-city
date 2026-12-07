@@ -35,6 +35,10 @@ var bodiless := false
 var crowd: RefCounted = null
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
+## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
+var recycle := true
+var _recycler := CitizenRecycler.new()
+var _graph: SidewalkGraph = null
 
 
 ## Spawns [count] citizens on random start nodes of the graph.
@@ -56,6 +60,7 @@ func spawn_spread(
 ) -> void:
 	if graph.nodes.is_empty():
 		return
+	_graph = graph
 	_pending = {"count": count, "graph": graph, "traffic": traffic, "rng": rng}
 	if crowd == null and citizens.is_empty():
 		crowd = NativeCrowd.create(graph, traffic, rng)
@@ -165,6 +170,8 @@ func _process_people(delta: float) -> void:
 	_levels.resize(citizens.size())
 	var cam: Camera3D = _camera()
 	if cam != null:
+		if recycle and _pending.is_empty():
+			_recycler.process(self, _graph, cam.global_position, delta)
 		_apply_activity(cam.global_position)
 	elif headless:
 		_activity_wait -= delta

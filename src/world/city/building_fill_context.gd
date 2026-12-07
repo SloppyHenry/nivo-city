@@ -27,3 +27,5 @@ var normal: Array[String]
 var corner: Array[String]
 ## Smallest and largest band half width (x, y).
 var half: Vector2
+## Placed models for the neighbour rule (same model never next to itself).
+var twins := NeighbourIndex.new()

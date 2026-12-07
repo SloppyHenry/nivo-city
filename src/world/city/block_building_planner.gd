@@ -33,6 +33,8 @@ class Ctx:
 	var anchors_used: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
 	var out: Array[GlbPlacement] = []
+	## Same model never next to itself ([NeighbourIndex]).
+	var twins := NeighbourIndex.new()
 
 
 ## [rects]: "group/model" -> Rect2 of the footprint in Godot local xz
@@ -49,6 +51,7 @@ static func plan(
 	ctx.taken.add_all(avoid)
 	for p: GlbPlacement in ctx.out:
 		ctx.taken.add(p.footprint)
+		ctx.twins.add(p.group + "/" + p.model, p.footprint)
 	for i: int in usable.size():
 		ctx.rng.seed = seed + i * 7919
 		var b := usable[i]
@@ -88,6 +91,7 @@ static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void
 		if p != null:
 			ctx.out.append(p)
 			ctx.taken.add(p.footprint)
+			ctx.twins.add(key, p.footprint)
 			ctx.anchors_used[key] = int(ctx.anchors_used.get(key, 0)) + 1
 			return
 
@@ -204,13 +208,14 @@ static func _fill_block(
 			if s == 0.0 and not corners.is_empty():
 				order = corners.filter(func(k: String) -> bool: return k != last) + order
 			var back := ctx.rng.randf() * float(CityModelLists.SETBACK.get(b.area_name, 0.0))
-			var p := _try_models(b, order, ctx.rects, edge, s, ctx.taken, back if street else 0.0)
+			var p := _try_models(b, order, ctx, edge, s, back if street else 0.0)
 			if p == null:
 				s += STEP
 				continue
 			ctx.out.append(p)
 			ctx.taken.add(p.footprint)
 			last = p.group + "/" + p.model
+			ctx.twins.add(last, p.footprint)
 			used[last] = int(used.get(last, 0)) + 1
 			s += (ctx.rects[last] as Rect2).size.x + GAP + back
 
@@ -225,18 +230,13 @@ static func _faces_open(edge: Array, avoid: Array[PackedVector2Array]) -> bool:
 	return false
 
 
+## First model of [order] that fits at [s] and has no twin next to it.
 static func _try_models(
-	b: BlockFinder.Block,
-	order: Array,
-	rects: Dictionary,
-	edge: Array,
-	s: float,
-	taken: FootprintGrid,
-	back := 0.0
+	b: BlockFinder.Block, order: Array, ctx: Ctx, edge: Array, s: float, back := 0.0
 ) -> GlbPlacement:
 	for key: String in order:
-		var p := _try(b, key, rects[key], edge, s, taken, back)
-		if p != null:
+		var p := _try(b, key, ctx.rects[key], edge, s, ctx.taken, back)
+		if p != null and not ctx.twins.clashes(key, p.footprint):
 			return p
 	return null
 
