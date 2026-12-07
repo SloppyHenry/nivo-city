@@ -14,6 +14,11 @@ const CROSSING := 2
 const GREET := 4
 const STUMBLE := 8
 const BARK := 16
+## Pose at a place (two bits): 32 inside, 64 seated, 96 bent down.
+const POSE_MASK := 96
+const INSIDE := 32
+const SIT := 64
+const BEND := 96
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]

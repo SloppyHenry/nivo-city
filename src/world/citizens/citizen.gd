@@ -103,6 +103,9 @@ func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -
 		return
 	body.animate(delta, st[k + 8], brain.moving)
 	body.gesture(delta, st[k + 10], st[k + 11] - rotation.y, st[k + 12], st[k + 13] - rotation.y)
+	var pose := int(st[k + 18])
+	visible = pose != CitizenBody.INSIDE
+	body.pose_at(delta, pose)
 	if dog != null:
 		dog.act(int(st[k + 14]), Vector2(st[k + 15], st[k + 16]), st[k + 17])
 		var speed: float = profile.walk_speed if brain.moving else 0.0
@@ -189,6 +192,14 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 	var greet := CitizenBody.GREET_TIME * 0.5 if flags & TrafficCodec.GREET != 0 else 0.0
 	var stumble := CitizenBody.STUMBLE_TIME * 0.5 if flags & TrafficCodec.STUMBLE != 0 else 0.0
 	body.gesture(delta, greet, 0.0, stumble, PI)
+	var pose_bits := flags & TrafficCodec.POSE_MASK
+	visible = pose_bits != TrafficCodec.INSIDE
+	var pose := 0
+	if pose_bits == TrafficCodec.SIT:
+		pose = CitizenBody.SIT
+	elif pose_bits == TrafficCodec.BEND:
+		pose = CitizenBody.BEND
+	body.pose_at(delta, pose)
 	if dog != null:
 		var heading := Vector2(sin(yaw), cos(yaw))
 		var bark := CitizenBody.GREET_TIME if flags & TrafficCodec.BARK != 0 else 0.0

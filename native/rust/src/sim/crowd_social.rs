@@ -11,6 +11,7 @@ use super::crowd::Crowd;
 use super::crowd_dogs;
 use super::crowd_moves::{greet, spread, stumble};
 use super::crowd_steer::steer;
+use super::crowd_visits;
 
 /// Look-ahead (m) for avoiding, and the lateral corridor (m) for meeting someone head-on.
 pub const LOOK: f32 = 4.0;
@@ -184,7 +185,7 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         }
         stumble(c, i, delta as f32, &seen[i], bumpers);
         let near = neighbours(&grid, seen[i].at);
-        if crowd_dogs::busy(c, i) {
+        if crowd_dogs::busy(c, i) || crowd_visits::staying(c, i) {
             continue;
         }
         spread(c, i, delta as f32, &seen, &near);

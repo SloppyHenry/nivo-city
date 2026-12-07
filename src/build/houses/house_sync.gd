@@ -1,5 +1,8 @@
 class_name HouseSync
 extends RefCounted
+
+## Houses or greenery changed (the places people visit may differ now).
+signal changed
 ## Syncs the scene ([HouseCells]) with a change of the map data: from two states
 ## ([MapState]) it tells placed from removed houses and plants and only adds those
 ## to or takes them out of the cells. Works the same for building, undo and
@@ -54,6 +57,7 @@ static func make_green(o: Dictionary) -> GlbPlacement:
 
 ## Applies the difference between states [before] and [after] to the scene.
 func apply(before: Dictionary, after: Dictionary) -> void:
+	changed.emit()
 	_diff_placed(before["buildings_placed"], after["buildings_placed"])
 	_diff_removed(before["buildings_removed"], after["buildings_removed"])
 	_diff_green(before["greenery_objects"], after["greenery_objects"])

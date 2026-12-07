@@ -39,11 +39,15 @@ pub(super) struct Ctx<'a> {
     pub(super) cw: &'a mut Crosswalks,
     pub(super) lights: &'a PedLights,
     pub(super) rng: &'a mut GodotRng,
+    /// Pull per node toward busy places ([`super::crowd_places`]).
+    pub(super) pull: &'a [f32],
 }
 
 impl Walker {
     pub(super) fn choose_next(&mut self, c: &mut Ctx) {
-        let next = c.graph.pick_next(self.current, self.previous, c.rng);
+        let next = c
+            .graph
+            .pick_next(self.current, self.previous, c.rng, c.pull);
         self.target = next;
         self.pending = c.graph.crossing_between(self.current, next);
     }

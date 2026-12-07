@@ -19,6 +19,8 @@ var lanes: LaneNet = null
 var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
 ## Citizens; null as long as there are none.
+## Street furniture as planned (benches, stops …), for the places people visit.
+var _furniture: Array[StreetFurniturePlanner.FurnitureSpec] = []
 var citizens: CitizenSpawner = null
 ## Building footprints (also rotated ones) for the collision of player car and figure.
 var walls := FootprintGrid.new()
@@ -67,7 +69,9 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	_build_decor(graph, buildings, blocked, rng)
+	var furniture := _build_decor(graph, buildings, blocked, rng)
+	_furniture = furniture
+	var places := CityPlaces.collect(_with_kit(buildings), furniture)
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
@@ -77,23 +81,24 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	_deferred.append(_build_citizens.bind(people, _dog_posts(graph)))
+	_deferred.append(_build_citizens.bind(people, _dog_posts(graph), places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
 
 ## Street furniture and neon signs: for the image only, after the first frame. The server plans
-## them anyway so that [param rng] has the same state afterwards as in the game.
+## them anyway so that [param rng] has the same state afterwards as in the game. Returns
+## the furniture plan (people stop by benches, stops …).
 func _build_decor(
 	graph: StreetGraph,
 	buildings: Array[GlbPlacement],
 	blocked: Array[Vector3],
 	rng: RandomNumberGenerator
-) -> void:
+) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
 	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng)
 	if server:
-		return
+		return specs
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
@@ -102,6 +107,7 @@ func _build_decor(
 	signs.name = "NeonSigns"
 	add_child(signs)
 	_deferred.append(signs.build.bind(sign_plan, BATCH_CELL))
+	return specs
 
 
 ## Only lights, lane network and cars anew (build mode after street changes). Lamps, furniture,
@@ -228,9 +234,11 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Citizens on the sidewalk graph; number by population density.
-func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array) -> void:
+func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array, places: Array) -> void:
 	citizens = CitizenSpawner.new()
 	citizens.posts = posts
+	citizens.place_models = places[0]
+	citizens.place_data = places[1]
 	citizens.bodiless = server
 	citizens.name = "Citizens"
 	add_child(citizens)
@@ -238,6 +246,25 @@ func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array) -> v
 		_config().max_citizens, Settings.data.graphics.citizen_density
 	)
 	citizens.spawn_spread(count, walks.graph, controller, rng)
+
+
+## Buildings plus the small stuff of the city (park tables, playgrounds …).
+func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
+	var city := get_parent().get_node_or_null("Buildings") as CityBuildings
+	if city == null:
+		return buildings
+	return buildings + city.kit
+
+
+## The city changed in build mode: people learn the places anew ([CityPlaces]).
+func refresh_places(placed: Array[GlbPlacement]) -> void:
+	if citizens == null:
+		return
+	var places := CityPlaces.collect(placed, _furniture)
+	citizens.place_models = places[0]
+	citizens.place_data = places[1]
+	if citizens.crowd != null:
+		citizens.crowd.call(&"set_places", places[0], places[1])
 
 
 ## Lamps and street trees (xz) the dogs can mark.

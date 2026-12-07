@@ -125,3 +125,14 @@ static func advance_one(s: CitizenSpawner, i: int, delta: float) -> void:
 	var st: PackedFloat32Array = s.crowd.call(&"state")
 	var n: int = ClassDB.class_get_integer_constant(NATIVE, &"STRIDE")
 	s.citizens[i].apply_native(st, i * n, delta, not s.headless)
+
+
+## Time of day for the crowd sim (shops by day, pubs at night), from the light clock;
+## without a clock (menu, tests) the start time of a game.
+static func send_hours(s: CitizenSpawner) -> void:
+	if s.crowd == null:
+		return
+	var seconds := 0.0
+	if s.lights_controller != null and s.lights_controller.clock.is_valid():
+		seconds = s.lights_controller.clock.call()
+	s.crowd.call(&"set_hours", SaveGame.clock_hours(seconds))

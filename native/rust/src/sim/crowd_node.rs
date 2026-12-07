@@ -5,7 +5,9 @@ use godot::prelude::*;
 use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::crowd_dogs;
 use super::crowd_groups;
+use super::crowd_places;
 use super::crowd_social;
+use super::crowd_visits;
 
 use super::lights::Timing;
 use super::rng::GodotRng;
@@ -19,7 +21,7 @@ pub struct CrowdSimNative {
 }
 
 /// Werte je Person in [`CrowdSimNative::state`].
-const CROWD_STRIDE: usize = 18;
+const CROWD_STRIDE: usize = 20;
 
 #[godot_api]
 impl CrowdSimNative {
@@ -98,6 +100,84 @@ impl CrowdSimNative {
         c.follow(i as usize, leader as usize, [offset.x, offset.y]);
     }
 
+    /// Places people stop by: model names and `x, z, facing x, facing z` per model
+    /// (buildings, street furniture, park pieces); unknown models are skipped.
+    #[func]
+    fn set_places(&mut self, models: PackedStringArray, data: PackedFloat32Array) {
+        let Some(c) = self.crowd.as_mut() else {
+            return;
+        };
+        for i in 0..c.walkers.len() {
+            crowd_visits::cancel(c, i);
+        }
+        let names: Vec<String> = models.as_slice().iter().map(|m| m.to_string()).collect();
+        let list = crowd_visits::places(&names, data.as_slice(), &c.graph);
+        c.places = crowd_places::Places::new(list, &c.graph, c.places.hours);
+    }
+
+    /// Time of day in hours: shops by day, pubs at night.
+    #[func]
+    fn set_hours(&mut self, hours: f32) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.places.set_hours(hours, &c.graph);
+        }
+    }
+
+    /// Number of known places (for tests and measurements).
+    #[func]
+    fn place_count(&self) -> i64 {
+        self.crowd
+            .as_ref()
+            .map_or(0, |c| c.places.list.len() as i64)
+    }
+
+    /// Per place kind (order of `Kind`): number of places, then people at them now.
+    #[func]
+    fn place_stats(&self) -> PackedInt32Array {
+        let mut out = vec![0; 20];
+        if let Some(c) = self.crowd.as_ref() {
+            for p in &c.places.list {
+                out[p.kind as usize] += 1;
+                out[10 + p.kind as usize] += p.users as i32;
+            }
+        }
+        PackedInt32Array::from(out)
+    }
+
+    /// Every place as kind, spot x, spot z (for measurements).
+    #[func]
+    fn place_spots(&self) -> PackedFloat32Array {
+        let mut out = Vec::new();
+        if let Some(c) = self.crowd.as_ref() {
+            for p in &c.places.list {
+                out.extend_from_slice(&[p.kind as u8 as f32, p.spot[0], p.spot[1]]);
+            }
+        }
+        PackedFloat32Array::from(out)
+    }
+
+    /// One of `spots` (sidewalk nodes), busy ones more likely: where people reappear.
+    #[func]
+    fn pick_spot(&mut self, spots: PackedInt32Array) -> i32 {
+        let Some(c) = self.crowd.as_mut() else {
+            return -1;
+        };
+        let s = spots.as_slice();
+        if s.is_empty() {
+            return -1;
+        }
+        let weight = |n: i32| 1.0 + c.places.pull.get(n as usize).copied().unwrap_or(0.0);
+        let total: f32 = s.iter().map(|&n| weight(n)).sum();
+        let mut pick = c.rng.randf() as f32 * total;
+        for &n in s {
+            pick -= weight(n);
+            if pick <= 0.0 {
+                return n;
+            }
+        }
+        s[s.len() - 1]
+    }
+
     /// Plans the groups in Rust and lets companions follow; leader index per person
     /// (-1 = leads themselves).
     #[func]
@@ -144,7 +224,8 @@ impl CrowdSimNative {
                 | (((lead.state == CrowdState::Cross) as u8) << 1)
                 | (((w.soc.greet_left > 0.0) as u8) << 2)
                 | (((w.soc.stumble_left > 0.0) as u8) << 3)
-                | ((w.dog.as_ref().is_some_and(|d| d.bark_left > 0.0) as u8) << 4);
+                | ((w.dog.as_ref().is_some_and(|d| d.bark_left > 0.0) as u8) << 4)
+                | pose_flags(crowd_visits::pose(c, i).0);
             let o = crowd_social::offset(c, i);
             body.extend_from_slice(&(i as u16).to_le_bytes());
             body.extend_from_slice(&q(w.pos[0] + o[0]).to_le_bytes());
@@ -200,7 +281,8 @@ impl CrowdSimNative {
 
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
     /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
-    /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left.
+    /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left,
+    /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend), facing yaw there.
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(c) = &self.crowd else {
@@ -229,7 +311,19 @@ impl CrowdSimNative {
             ]);
             let d = w.dog.clone().unwrap_or_default();
             out.extend_from_slice(&[d.act as u8 as f32, d.pos[0], d.pos[1], d.bark_left]);
+            let (pose, face) = crowd_visits::pose(c, i);
+            out.extend_from_slice(&[pose as u8 as f32, face[0].atan2(face[1])]);
         }
         PackedFloat32Array::from(out)
+    }
+}
+
+/// Pose at a place for guests: 32 inside, 64 seated, 96 bent down.
+fn pose_flags(p: crowd_places::Pose) -> u8 {
+    match p {
+        crowd_places::Pose::Inside => 32,
+        crowd_places::Pose::Sit => 64,
+        crowd_places::Pose::Bend => 96,
+        _ => 0,
     }
 }

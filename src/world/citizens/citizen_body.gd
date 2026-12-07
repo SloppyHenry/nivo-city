@@ -26,6 +26,16 @@ const HEAD_TURN: float = 0.7
 ## Stumbling: duration (s, as in the simulation) and lean of the whole body (rad).
 const STUMBLE_TIME: float = 0.9
 const STUMBLE_LEAN: float = 0.45
+## Poses at a place (codes as the crowd sim sends them) and their shape.
+const STAND := 1
+const SIT := 2
+const INSIDE := 3
+const BEND := 4
+const POSE_SPEED: float = 3.0
+const SIT_DROP: float = 0.45
+const SIT_LEGS: float = -1.4
+const BEND_LEAN: float = 0.5
+const BEND_ARM: float = -0.9
 
 ## The profile the body was built from.
 var profile: CitizenProfile
@@ -43,6 +53,9 @@ var arm_right: Node3D
 var upper: MeshInstance3D
 ## current stride strength 0..1
 var _amount: float = 0.0
+## Blend of the seated and bent pose (0 to 1).
+var _sit: float = 0.0
+var _bend: float = 0.0
 
 
 ## Builds the body from the profile: upper body and two leg and two arm joints each.
@@ -124,6 +137,21 @@ func gesture(delta: float, greet: float, greet_turn: float, stumble: float, push
 		arm_left.rotation.z = move_toward(arm_left.rotation.z, 0.0, EASE_SPEED * delta)
 	rotation.x = move_toward(rotation.x, lean.x, EASE_SPEED * delta)
 	rotation.z = move_toward(rotation.z, -lean.y, EASE_SPEED * delta)
+
+
+## Pose at a place on top of walk and gestures: seated (lowered, legs forward) or bent
+## down; [param pose] like [constant CitizenBody.SIT].
+func pose_at(delta: float, pose: int) -> void:
+	_sit = move_toward(_sit, 1.0 if pose == SIT else 0.0, POSE_SPEED * delta)
+	_bend = move_toward(_bend, 1.0 if pose == BEND else 0.0, POSE_SPEED * delta)
+	upper.rotation.x = BEND_LEAN * _bend
+	if _sit <= 0.0 and _bend <= 0.0:
+		position.y = 0.0
+		return
+	position.y = -CitizenParts.LEG_HEIGHT * SIT_DROP * _sit
+	leg_left.rotation.x = lerpf(leg_left.rotation.x, SIT_LEGS, _sit)
+	leg_right.rotation.x = lerpf(leg_right.rotation.x, SIT_LEGS, _sit)
+	arm_right.rotation.x = lerpf(arm_right.rotation.x, BEND_ARM, _bend)
 
 
 ## Total height of the person in meters, from sole to crown.

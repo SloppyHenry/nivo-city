@@ -11,11 +11,14 @@
 pub mod crowd;
 pub mod crowd_dog_walk;
 pub mod crowd_dogs;
+pub mod crowd_graph;
 pub mod crowd_groups;
 pub mod crowd_moves;
 pub mod crowd_node;
+pub mod crowd_places;
 pub mod crowd_social;
 pub mod crowd_steer;
+pub mod crowd_visits;
 pub mod crowd_walker;
 pub mod driver;
 pub mod gate;

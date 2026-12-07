@@ -77,7 +77,7 @@ func _move(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3) -> int:
 		if moved >= BATCH:
 			break
 		var i := int(e.y)
-		var start := spots[(i * 7919 + moved * 104729) % spots.size()]
+		var start: int = s.crowd.call(&"pick_spot", spots)
 		if bool(s.crowd.call(&"relocate", i, start)):
 			_snap(s, i)
 			moved += 1

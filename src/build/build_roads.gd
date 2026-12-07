@@ -25,6 +25,9 @@ var _life: CityLife
 var _far: FarStreets
 var plans: Array[BuildPlan] = []
 var _life_edits := 0
+## Houses changed and the places are not yet sent anew (null = up to date).
+var _places_cells: HouseCells = null
+var _places_ms := 0
 var _graph: StreetGraph
 var _graph_task := -1
 var _graph_edits := -1
@@ -100,9 +103,27 @@ func process() -> void:
 	_prepare_life_when_idle()
 
 
+## Houses changed: the places people visit are sent anew once building pauses.
+func places_changed(cells: HouseCells) -> void:
+	_places_cells = cells
+	_places_ms = Time.get_ticks_msec()
+
+
+func _refresh_places_when_idle() -> void:
+	if _places_cells == null or _life == null:
+		return
+	if Time.get_ticks_msec() - _places_ms < LIFE_IDLE_MS:
+		return
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	_life.refresh_places(_places_cells.all_placed())
+	_places_cells = null
+
+
 ## Prepares the lane network while idle: 2 s after the last change, graph finished, no key
 ## pressed. Then switching to play takes hardly any time.
 func _prepare_life_when_idle() -> void:
+	_refresh_places_when_idle()
 	var stamp := editor.life_stamp()
 	if stamp != _seen_stamp:
 		_seen_stamp = stamp
