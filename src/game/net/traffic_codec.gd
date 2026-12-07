@@ -13,6 +13,7 @@ const MOVING := 1
 const CROSSING := 2
 const GREET := 4
 const STUMBLE := 8
+const BARK := 16
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]

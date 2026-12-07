@@ -77,7 +77,7 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	_deferred.append(_build_citizens.bind(people))
+	_deferred.append(_build_citizens.bind(people, _dog_posts(graph)))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
@@ -228,8 +228,9 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Citizens on the sidewalk graph; number by population density.
-func _build_citizens(rng: RandomNumberGenerator) -> void:
+func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array) -> void:
 	citizens = CitizenSpawner.new()
+	citizens.posts = posts
 	citizens.bodiless = server
 	citizens.name = "Citizens"
 	add_child(citizens)
@@ -237,6 +238,16 @@ func _build_citizens(rng: RandomNumberGenerator) -> void:
 		_config().max_citizens, Settings.data.graphics.citizen_density
 	)
 	citizens.spawn_spread(count, walks.graph, controller, rng)
+
+
+## Lamps and street trees (xz) the dogs can mark.
+func _dog_posts(graph: StreetGraph) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in lamps.layout.positions:
+		out.append(Vector2(p.x, p.z))
+	for t: GlbPlacement in StreetTreePlanner.plan(graph):
+		out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
+	return out
 
 
 ## City settings (number of cars and citizens; perf_driver sets them).

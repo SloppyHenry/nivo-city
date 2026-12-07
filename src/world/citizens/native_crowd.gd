@@ -54,6 +54,7 @@ static func spawn_one(
 	citizen.setup_native(profile, graph, i, start_node, not s.bodiless)
 	citizen.native_spawner = s
 	s.crowd.call(&"add", i, profile.walk_speed, start_node)
+	s.crowd.call(&"set_dog", i, profile.has_dog)
 	return citizen
 
 

@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::crowd_dogs::{self, Dog, Posts};
 use super::crowd_social::{self, Social};
 use super::lights::{Light, Timing, vehicle_light};
 use super::rng::GodotRng;
@@ -118,6 +119,8 @@ pub struct Walker {
     pub updated: bool,
     /// Making room, greeting, stumbling ([`crowd_social`]).
     pub soc: Social,
+    /// The dog on the leash, if any ([`crowd_dogs`]).
+    pub dog: Option<Dog>,
 }
 
 fn norm(v: [f32; 2]) -> [f32; 2] {
@@ -158,6 +161,8 @@ pub struct Crowd {
     pub walkers: Vec<Walker>,
     /// Players on foot (position, velocity xz) who bump people aside.
     pub bumpers: Vec<([f32; 2], [f32; 2])>,
+    /// Trees and lamps the dogs mark.
+    pub posts: Posts,
     frame: u64,
 }
 
@@ -308,6 +313,7 @@ impl Crowd {
             rng,
             walkers: Vec::new(),
             bumpers: Vec::new(),
+            posts: Posts::default(),
             frame: 0,
         }
     }
@@ -330,8 +336,9 @@ impl Crowd {
         if start as usize >= self.graph.nodes.len() {
             return false;
         }
-        let (id, speed) = (old.id, old.speed);
+        let (id, speed, dog) = (old.id, old.speed, old.dog.is_some());
         self.walkers[i] = self.fresh(id, speed, start);
+        self.walkers[i].dog = dog.then(Dog::new);
         true
     }
 
@@ -355,6 +362,7 @@ impl Crowd {
             moved: 0.0,
             updated: true,
             soc: Social::default(),
+            dog: None,
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -373,6 +381,9 @@ impl Crowd {
     pub fn follow(&mut self, i: usize, leader: usize, off: [f32; 2]) {
         self.walkers[i].follow = Some((leader, off));
         self.walkers[i].speed = self.walkers[leader].speed;
+        if self.walkers[i].dog.is_some() {
+            self.walkers[i].dog = Some(Dog::new());
+        }
         self.advance(i, 0.0);
     }
 
@@ -418,6 +429,7 @@ impl Crowd {
             .collect();
         let bumpers = std::mem::take(&mut self.bumpers);
         crowd_social::step(self, delta, &run, &bumpers);
+        crowd_dogs::step(self, delta, &run);
         self.bumpers = bumpers;
         for i in 0..self.walkers.len() {
             let lvl = levels.get(i).copied().unwrap_or(0);

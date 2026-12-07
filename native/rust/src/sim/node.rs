@@ -6,6 +6,7 @@ use std::sync::Arc;
 use godot::prelude::*;
 
 use super::crowd::{Crowd, Graph, State as CrowdState};
+use super::crowd_dogs;
 use super::crowd_social;
 use super::gate::Gate;
 use super::lanes::{Kind, LaneNet, Piece};
@@ -340,7 +341,7 @@ pub struct CrowdSimNative {
 }
 
 /// Werte je Person in [`CrowdSimNative::state`].
-const CROWD_STRIDE: usize = 14;
+const CROWD_STRIDE: usize = 18;
 
 #[godot_api]
 impl CrowdSimNative {
@@ -456,7 +457,8 @@ impl CrowdSimNative {
             let flags = lead.moving as u8
                 | (((lead.state == CrowdState::Cross) as u8) << 1)
                 | (((w.soc.greet_left > 0.0) as u8) << 2)
-                | (((w.soc.stumble_left > 0.0) as u8) << 3);
+                | (((w.soc.stumble_left > 0.0) as u8) << 3)
+                | ((w.dog.as_ref().is_some_and(|d| d.bark_left > 0.0) as u8) << 4);
             let o = crowd_social::offset(c, i);
             body.extend_from_slice(&(i as u16).to_le_bytes());
             body.extend_from_slice(&q(w.pos[0] + o[0]).to_le_bytes());
@@ -476,6 +478,27 @@ impl CrowdSimNative {
         PackedByteArray::from(self.crowd.as_ref().map_or(Vec::new(), |c| c.occupied()))
     }
 
+    /// Person `i` walks a dog (or not).
+    #[func]
+    fn set_dog(&mut self, i: i64, on: bool) {
+        if let Some(w) = self
+            .crowd
+            .as_mut()
+            .and_then(|c| c.walkers.get_mut(i as usize))
+        {
+            w.dog = on.then(crowd_dogs::Dog::new);
+        }
+    }
+
+    /// Trees and lamps (xz) the dogs can mark.
+    #[func]
+    fn set_posts(&mut self, points: PackedVector2Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.posts =
+                crowd_dogs::Posts::new(points.as_slice().iter().map(|v| [v.x, v.y]).collect());
+        }
+    }
+
     /// Players on foot who bump people aside: positions and velocities (xz).
     #[func]
     fn set_bumpers(&mut self, pos: PackedVector2Array, vel: PackedVector2Array) {
@@ -490,7 +513,8 @@ impl CrowdSimNative {
     }
 
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
-    /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw.
+    /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
+    /// dog act (0 walk, 1 sniff, 2 mark), dog target x, z, bark time left.
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(c) = &self.crowd else {
@@ -517,6 +541,8 @@ impl CrowdSimNative {
                 s.stumble_left,
                 s.stumble_vel[0].atan2(s.stumble_vel[1]),
             ]);
+            let d = w.dog.clone().unwrap_or_default();
+            out.extend_from_slice(&[d.act as u8 as f32, d.target[0], d.target[1], d.bark_left]);
         }
         PackedFloat32Array::from(out)
     }

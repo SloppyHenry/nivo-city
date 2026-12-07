@@ -226,7 +226,24 @@ def horn() -> None:
     save(ROOT / "sfx" / "horn.wav", lowpass(out, 0.5))
 
 
+def dog_bark() -> None:
+    """Two short barks: falling pitch with a breathy edge."""
+    rng = random.Random(7)
+    out = [0.0] * int(0.45 * RATE)
+    for start, f0 in ((0.0, 620.0), (0.22, 560.0)):
+        n = int(0.14 * RATE)
+        phase = 0.0
+        for i in range(n):
+            t = i / RATE
+            phase += (f0 - 1900.0 * t) / RATE
+            env = min(1.0, t / 0.008) * math.exp(-t * 22)
+            v = 0.7 * saw(phase) + 0.3 * (rng.random() * 2.0 - 1.0)
+            out[int(start * RATE) + i] += v * env * 0.5
+    save(ROOT / "sfx" / "dog_bark.wav", lowpass(out, 0.35))
+
+
 if __name__ == "__main__":
+    dog_bark()
     ui_click()
     ui_hover()
     engine_loop()

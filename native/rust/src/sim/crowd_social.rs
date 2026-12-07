@@ -8,6 +8,7 @@
 use std::collections::HashMap;
 
 use super::crowd::{Crowd, State};
+use super::crowd_dogs;
 use super::crowd_moves::{greet, spread, stumble};
 
 /// Look-ahead in m and lateral corridor in which someone counts as in the way.
@@ -164,6 +165,9 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         }
         stumble(c, i, delta as f32, &seen[i], bumpers);
         let near = neighbours(&grid, seen[i].at);
+        if crowd_dogs::busy(c, i) {
+            continue;
+        }
         spread(c, i, delta as f32, &seen, &near);
         if !seen[i].leader {
             continue;

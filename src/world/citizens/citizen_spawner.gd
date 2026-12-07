@@ -35,6 +35,8 @@ var bodiless := false
 var bumper: Node3D = null
 ## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
 var crowd: RefCounted = null
+## Lamps and trees (xz) the dogs can mark; handed to the crowd sim.
+var posts := PackedVector2Array()
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
 ## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
@@ -66,6 +68,7 @@ func spawn_spread(
 	_pending = {"count": count, "graph": graph, "traffic": traffic, "rng": rng}
 	if crowd == null and citizens.is_empty():
 		crowd = NativeCrowd.create(graph, traffic, rng)
+		crowd.call(&"set_posts", posts)
 		lights_controller = traffic
 	if per_frame > 0:
 		_pending_step(per_frame)
