@@ -1,0 +1,55 @@
+class_name BuildHelp
+extends RefCounted
+## Short instructions per build tool for the side panel: what it does and when it works.
+
+const TEXTS := {
+	&"select":
+	[
+		"Klicke ein Haus oder eine Straße an: Werkzeug und Element werden unten gewählt.",
+	],
+	&"start":
+	[
+		"Klicke auf eine befahrbare Straße. Dort startet das Spiel.",
+	],
+	&"street":
+	[
+		"Art und Typ unten wählen (Tasten 1–6). Klicken setzt Punkte, ",
+		"Rechtsklick beendet. Häuser entstehen nur in ganz umschlossenen Blöcken.",
+	],
+	&"district":
+	[
+		"Nur in Blöcken, die ganz von Straßen umschlossen sind. Viertel unten ",
+		"wählen, dann klicken oder ziehen. N würfelt neu.",
+	],
+	&"house":
+	[
+		"Modell unten wählen. Klicken setzt es an die nächste Straße. ",
+		"R dreht, Alt setzt frei.",
+	],
+	&"green":
+	[
+		"1 Einzeln, 2 Pinsel, 3 Entfernen. Vorlage oder einzelnes Objekt unten wählen.",
+	],
+	&"terrain":
+	[
+		"Pinsel unten wählen und mit gedrückter Maus malen. ",
+		"„Erzeugen“ baut eine ganze Landschaft.",
+	],
+	&"demolish":
+	[
+		"Haus anklicken entfernt es, freie Stelle im Block leert den Block. ",
+		"Straßen: Werkzeug Straße → „Abriss“.",
+	],
+}
+
+
+static func text_of(id: StringName) -> String:
+	return "".join(PackedStringArray(TEXTS.get(id, []) as Array))
+
+
+## Preview image of a building model ("group/model"); null without an image.
+static func thumb_of(key: String) -> Texture2D:
+	if key.is_empty():
+		return null
+	var path := "res://assets/textures/building_thumbs/%s.png" % key.replace("/", "__")
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null

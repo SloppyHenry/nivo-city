@@ -9,6 +9,8 @@ var roads: BuildRoads
 var houses: BuildHouses
 var terrain: BuildTerrain
 var overlay: GroundOverlay
+## Last ground point under the mouse (Vector2) or null.
+var last_hit: Variant = null
 
 
 func setup(
@@ -34,6 +36,7 @@ func handle(event: InputEvent) -> void:
 		return
 	var k := Vector2(sv.size) / sv.get_tree().root.get_visible_rect().size
 	var hit: Variant = cam.ground_point(mm.position * k)
+	last_hit = hit
 	if hit != null:
 		roads.motion(hit, mm.shift_pressed, cam.height, mm.position)
 		houses.motion(hit, mm.alt_pressed, mm.position)

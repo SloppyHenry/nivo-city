@@ -19,6 +19,8 @@ var plan: Callable
 var areas: Callable
 var overlay: Callable
 var overlay_on: bool = true
+## Select tool: click picks a house or street ([BuildPick]); true if picked.
+var pick: Callable
 
 
 ## Incoming event; true if the build mode consumed it.
@@ -86,10 +88,16 @@ func _mouse(event: InputEvent) -> bool:
 	if (event as InputEvent).has_meta(&"b6_pad"):
 		return false
 	pointer.handle(event)
-	if b6.handle_input(event) or roads.input(event) or houses.input(event) or terrain.input(event):
+	if _tools(event) or (pick.is_valid() and pick.call(event)):
 		return true
 	cam.handle_input(event)
 	return false
+
+
+func _tools(event: InputEvent) -> bool:
+	return (
+		b6.handle_input(event) or roads.input(event) or houses.input(event) or terrain.input(event)
+	)
 
 
 ## Tab, G, V, Ctrl+Z/Y; true if handled.

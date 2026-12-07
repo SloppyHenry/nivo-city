@@ -2,8 +2,9 @@ class_name LoadingScreen
 extends Control
 ## Loading screen at game start.
 ##
-## Requests the main menu in the background, shows the progress and switches
-## to the loaded menu after the minimum display time.
+## Requests the main menu in the background, then builds it (with its city) behind
+## this screen and only steps aside once frames run smoothly. Before, the bar
+## ended at "file loaded" and the menu froze for seconds while its city was built.
 
 const MIN_SHOW_TIME: float = 0.6
 const PERCENT_FACTOR: int = 100
@@ -11,6 +12,13 @@ const BAR_BORDER_WIDTH: int = 1
 const PULSE_MIN_ALPHA: float = 0.72
 const PULSE_MAX_ALPHA: float = 1.0
 const PULSE_DURATION: float = 0.9
+## Share of the bar for reading the files; the rest is building and warming up.
+const FILE_SHARE: float = 0.5
+const BUILD_SHARE: float = 0.6
+## Frame time (ms) below which a frame counts as calm, and how many in a row release.
+const CALM_MS: float = 25.0
+const CALM_FRAMES: int = 20
+const SETTLE_LIMIT_MS: int = 10000
 
 enum LoadState { LOADING, READY, FAILED, SWITCHING }
 
@@ -95,11 +103,11 @@ func _poll_loading() -> void:
 		SceneRouter.MAIN_MENU, _progress_values
 	)
 	var fraction: float = _progress_values[0] if not _progress_values.is_empty() else 0.0
-	_set_progress(fraction)
+	_set_progress(fraction * FILE_SHARE)
 	match status:
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_state = LoadState.READY
-			_set_progress(1.0)
+			_set_progress(FILE_SHARE)
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_fail(
 				"Threadladen von %s fehlgeschlagen (Status %d)." % [SceneRouter.MAIN_MENU, status]
@@ -133,10 +141,31 @@ func _switch_to_loaded_scene() -> void:
 		_switch_to_fallback()
 		return
 	_state = LoadState.SWITCHING
-	var error: Error = get_tree().change_scene_to_packed(packed)
-	if error != OK:
-		push_error("LoadingScreen: Szenenwechsel fehlgeschlagen: %s" % error_string(error))
-		_switch_to_fallback()
+	_build_behind(packed)
+
+
+## Builds the menu behind this screen, waits for calm frames, then hands over.
+func _build_behind(packed: PackedScene) -> void:
+	_set_progress(FILE_SHARE)
+	await get_tree().process_frame
+	var menu: Node = packed.instantiate()
+	var root := get_tree().root
+	root.add_child(menu)
+	root.move_child(self, -1)  # stays drawn on top
+	_set_progress(BUILD_SHARE)
+	var t0 := Time.get_ticks_msec()
+	var last := Time.get_ticks_usec()
+	var calm := 0
+	while calm < CALM_FRAMES and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if float(now - last) / 1000.0 < CALM_MS else 0
+		last = now
+		var by_time := float(Time.get_ticks_msec() - t0) / SETTLE_LIMIT_MS
+		_set_progress(lerpf(BUILD_SHARE, 1.0, maxf(float(calm) / CALM_FRAMES, by_time)))
+	_set_progress(1.0)
+	get_tree().current_scene = menu
+	queue_free()
 
 
 ## Switches to the main menu by file path.
