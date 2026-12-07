@@ -9,6 +9,8 @@ const ALLOWED := [
 	LifeMessage.SCHICHT_BEENDEN,
 	LifeMessage.KONTAKT_AENDERN,
 	LifeMessage.HANDY_AENDERN,
+	LifeMessage.GERAET_AENDERN,
+	LifeMessage.HANDY_STATUS,
 ]
 const EVENTS := [
 	LifeMessage.LEBEN_GEAENDERT, LifeMessage.HANDY_GEAENDERT, GameMessage.GELD_GEAENDERT
@@ -44,6 +46,7 @@ func take(msg: Dictionary) -> bool:
 				_request(account, connection, request)
 		"companion_ab":
 			_watched.erase(account)
+			_hub.core.phones.close(account)
 		_:
 			return false
 	return true
@@ -91,6 +94,9 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 		_to(account, connection, GameMessage.error(ServerCore.ERR_MESSAGE, "Anfrage unbrauchbar"))
 		return
 	var core := _hub.core
+	if msg["typ"] == LifeMessage.HANDY_STATUS:
+		core.phones.report(account, connection, int(msg["offen"]) == 1)
+		return
 	for reply: Dictionary in LifeDesk.answer(core, msg, core.record(account)):
 		if reply["typ"] == GameMessage.FEHLER:
 			_to(account, connection, reply)

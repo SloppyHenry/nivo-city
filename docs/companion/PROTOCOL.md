@@ -43,6 +43,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `schicht_beenden` | – |
 | `kontakt_aendern` | `kontakt`, `merken` (1 add, 0 remove) |
 | `handy_aendern` | `aenderung`: object with the keys to set |
+| `geraet_aendern` | `aktion` (`waehlen`, `huelle`), `geraet`, `huelle` (case id, `""` = none) |
+| `handy_status` | `offen` (1 in the foreground, 0 not); no answer |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
@@ -69,3 +71,20 @@ Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections pe
 
 An app id is 1–32 characters of `a-z 0-9 _ . -`. One invalid value refuses the whole change.
 The privacy options are stored only; nothing enforces them yet.
+
+## The phone in the game (`handy_status`)
+
+While in the foreground the app sends `handy_status` with `offen: 1` right away and then every
+10 s; when it is hidden, locked or closed it sends `offen: 0`. The server counts it as closed
+after 30 s of silence or when the connection ends. The state is never stored. The server tells
+every connected game client (the own PC too) with `handy_zeigen` `{id, offen, handy: {modell,
+farbe, huelle?: {farbe, muster}}}`; apps do not receive it. The character takes the phone out,
+glances at it and holds it; in a car it sits in a holder at the windshield.
+
+## Devices (looks only)
+
+Part of `leben`: `handys` `[{id, modell, farbe, huelle}]`, loose cases `huellen`
+`[{id, farbe, muster}]` and `aktives_handy`. Models `tasten`, `smartphone`, `falt`; patterns
+`einfarbig`, `streifen`, `karo`, `punkte` (`native/rust/src/leben/handys.json`). Everyone
+starts with a key phone. Model and case change nothing about what the app can do. Shops that
+hand out devices and cases do not exist yet.

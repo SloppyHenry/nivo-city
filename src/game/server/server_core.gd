@@ -48,6 +48,7 @@ var _time: float = 0.0
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
+var phones := PhonePresence.new()
 
 
 ## Requests a connection may make before logging in.
@@ -118,6 +119,7 @@ func tick(delta: float) -> Array[Dictionary]:
 	# Figures first, then positions: this way the figure is in place when it first appears.
 	var out: Array[Dictionary] = _profiles.take()
 	out.append_array(_broadcast.tick(maxf(delta, 0.0), online))
+	out.append_array(phones.tick(self, online))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
@@ -227,6 +229,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	dirty = true
 	LifeDesk.settle(self, player)  # shifts that ended while away
 	_profiles.joined(player, _online())
+	_profiles.add(phones.joined(player_id))
 	var state := state_of(player_id)
 	if player.has_spot:
 		state["lage"] = player.spot_dict()

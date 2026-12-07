@@ -27,6 +27,10 @@ func _run() -> void:
 		func(code: String, text: String) -> void: print("PC abgelehnt %s %s" % [code, text])
 	)
 	client.disconnected.connect(func(reason: String) -> void: print("PC getrennt %s" % reason))
+	client.phone_shown.connect(
+		func(id: String, look: Dictionary) -> void:
+			print("PC Handy %s: %s" % [id, look.get("modell", "weg")])
+	)
 	root.add_child(client)
 	_client = client
 	if not await _until(func() -> bool: return client.state.welcomed, 240.0):

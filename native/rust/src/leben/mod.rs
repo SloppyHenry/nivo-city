@@ -7,16 +7,21 @@
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
+// Handing out devices and cases is only used by tests until shops exist.
+#[allow(dead_code)]
+pub mod geraet;
 pub mod handy;
 pub mod jobs;
 pub mod kontakte;
 mod lesen;
 mod node;
+mod praesenz;
 pub mod ruf;
 
 use serde::Serialize;
 
 use besitz::{Fahrzeug, Immobilie};
+use geraet::{Geraet, Huelle};
 use jobs::Schicht;
 use kontakte::Kontakt;
 use ruf::Ruf;
@@ -30,6 +35,11 @@ pub struct Leben {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schicht: Option<Schicht>,
     pub kontakte: Vec<Kontakt>,
+    /// Owned phones; never empty.
+    pub handys: Vec<Geraet>,
+    /// Owned cases that are on no phone.
+    pub huellen: Vec<Huelle>,
+    pub aktives_handy: String,
 }
 
 impl Leben {
@@ -41,6 +51,9 @@ impl Leben {
             fahrzeuge: Vec::new(),
             schicht: None,
             kontakte: kontakte::start_kontakte(jetzt),
+            handys: vec![geraet::KATALOG.start.clone()],
+            huellen: Vec::new(),
+            aktives_handy: geraet::KATALOG.start.id.clone(),
         }
     }
 }

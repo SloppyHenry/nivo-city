@@ -43,6 +43,13 @@ static func attach(world: Node) -> void:
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
 	client.players_changed.connect(others.show_players)
 	client.profile_received.connect(others.set_profile)
+	client.phone_shown.connect(
+		func(id: String, look: Dictionary) -> void:
+			if id == client.state.player_id:
+				modes.phone = look
+			else:
+				others.set_phone(id, look)
+	)
 	var interiors := InteriorGame.new()
 	interiors.name = "InteriorGame"
 	world.add_child(interiors)

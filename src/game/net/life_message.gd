@@ -10,6 +10,10 @@ const KONTAKT_AENDERN := "kontakt_aendern"
 const LEBEN_GEAENDERT := "leben_geaendert"
 const HANDY_AENDERN := "handy_aendern"
 const HANDY_GEAENDERT := "handy_geaendert"
+const GERAET_AENDERN := "geraet_aendern"
+## From a companion app only: whether it is in the foreground.
+const HANDY_STATUS := "handy_status"
+const HANDY_ZEIGEN := "handy_zeigen"
 
 const W := GameMessage.Kind.WHOLE
 const T := GameMessage.Kind.TEXT
@@ -22,6 +26,9 @@ const FIELDS: Dictionary = {
 	LEBEN_GEAENDERT: {"spieler_id": T, "leben": M},
 	HANDY_AENDERN: {"anfrage_id": W, "spieler_id": T, "aenderung": M},
 	HANDY_GEAENDERT: {"spieler_id": T, "handy": M},
+	GERAET_AENDERN: {"anfrage_id": W, "spieler_id": T, "aktion": T, "geraet": T, "huelle": T},
+	HANDY_STATUS: {"anfrage_id": W, "spieler_id": T, "offen": W},
+	HANDY_ZEIGEN: {"spieler_id": T, "id": T, "offen": W, "handy": M},
 }
 const OPTIONAL: Dictionary = {
 	LEBEN_GEAENDERT: {"anfrage_id": W}, HANDY_GEAENDERT: {"anfrage_id": W}
@@ -61,3 +68,35 @@ static func phone(request_id: int, player_id: String, change: Dictionary) -> Dic
 
 static func phone_changed(player_id: String, settings: Dictionary) -> Dictionary:
 	return {"typ": HANDY_GEAENDERT, "spieler_id": player_id, "handy": settings}
+
+
+## [param action] "waehlen" uses the phone [param device]; "huelle" puts [param case] on it
+## ("" takes the case off).
+static func device(
+	request_id: int, player_id: String, action: String, device_id: String, case: String = ""
+) -> Dictionary:
+	return {
+		"typ": GERAET_AENDERN,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"aktion": action,
+		"geraet": device_id,
+		"huelle": case,
+	}
+
+
+static func phone_status(request_id: int, player_id: String, open: bool) -> Dictionary:
+	return {
+		"typ": HANDY_STATUS, "anfrage_id": request_id, "spieler_id": player_id, "offen": int(open)
+	}
+
+
+## Tells [param to] whether player [param other] has the phone out and how it looks.
+static func phone_shown(to: String, other: String, open: bool, look: Dictionary) -> Dictionary:
+	return {
+		"typ": HANDY_ZEIGEN,
+		"spieler_id": to,
+		"id": other,
+		"offen": int(open),
+		"handy": look.duplicate(true),
+	}

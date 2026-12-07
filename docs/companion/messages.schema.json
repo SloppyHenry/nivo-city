@@ -6,6 +6,8 @@
     {"$ref": "#/$defs/schicht_beenden"},
     {"$ref": "#/$defs/kontakt_aendern"},
     {"$ref": "#/$defs/handy_aendern"},
+    {"$ref": "#/$defs/geraet_aendern"},
+    {"$ref": "#/$defs/handy_status"},
     {"$ref": "#/$defs/ping"},
     {"$ref": "#/$defs/pong"},
     {"$ref": "#/$defs/zustand"},
@@ -43,6 +45,30 @@
         "spieler_id": {"type": "string"},
         "aenderung": {"$ref": "#/$defs/handy", "minProperties": 1}},
       "additionalProperties": false
+    },
+    "geraet_aendern": {
+      "type": "object", "required": ["typ", "anfrage_id", "aktion", "geraet", "huelle"],
+      "properties": {"typ": {"const": "geraet_aendern"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}, "aktion": {"enum": ["waehlen", "huelle"]},
+        "geraet": {"type": "string", "maxLength": 40}, "huelle": {"type": "string", "maxLength": 40}},
+      "additionalProperties": false
+    },
+    "handy_status": {
+      "type": "object", "required": ["typ", "anfrage_id", "offen"],
+      "properties": {"typ": {"const": "handy_status"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}, "offen": {"enum": [0, 1]}},
+      "additionalProperties": false
+    },
+    "huelle": {
+      "type": "object", "required": ["id", "farbe", "muster"],
+      "properties": {"id": {"type": "string"}, "farbe": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "muster": {"enum": ["einfarbig", "streifen", "karo", "punkte"]}}
+    },
+    "geraet": {
+      "type": "object", "required": ["id", "modell", "farbe"],
+      "properties": {"id": {"type": "string"}, "modell": {"enum": ["tasten", "smartphone", "falt"]},
+        "farbe": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "huelle": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/huelle"}]}}
     },
     "ping": {
       "type": "object", "required": ["typ", "anfrage_id"],
@@ -86,7 +112,7 @@
     },
     "leben": {
       "description": "Numbers may arrive with a decimal point (1800000000.0).",
-      "type": "object", "required": ["ruf", "immobilien", "fahrzeuge", "kontakte"],
+      "type": "object", "required": ["ruf", "immobilien", "fahrzeuge", "kontakte", "handys", "huellen", "aktives_handy"],
       "properties": {
         "ruf": {"type": "object", "properties": {"ansehen": {"type": "number", "minimum": 0, "maximum": 100},
           "strassenruf": {"type": "number", "minimum": 0, "maximum": 100}}},
@@ -96,7 +122,10 @@
           "properties": {"job": {"type": "string"}, "name": {"type": "string"}, "start": {"type": "number"}, "ende": {"type": "number"}}},
         "kontakte": {"type": "array", "items": {"type": "object", "required": ["id", "art", "seit"],
           "properties": {"id": {"type": "string"}, "art": {"enum": ["npc", "spieler"]}, "seit": {"type": "number"},
-            "name": {"type": "string"}, "rolle": {"type": "string"}}}}}
+            "name": {"type": "string"}, "rolle": {"type": "string"}}}},
+        "handys": {"type": "array", "items": {"$ref": "#/$defs/geraet"}, "minItems": 1},
+        "huellen": {"type": "array", "items": {"$ref": "#/$defs/huelle"}},
+        "aktives_handy": {"type": "string"}}
     },
     "handy": {
       "type": "object",

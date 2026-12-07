@@ -94,6 +94,20 @@ func test_game_requests_and_detached_accounts_are_ignored() -> void:
 	assert_false(_desk.take({"typ": "stumm"}))
 
 
+func test_the_app_status_reaches_the_world_and_ends_with_the_app() -> void:
+	if not LifeRules.available():
+		return
+	_attach()
+	_out.clear()
+	_ask(LifeMessage.phone_status(2, "x", true))
+	assert_true(_out.is_empty())
+	_core.tick(0.1)
+	assert_true(_core.phones.joined("k9").size() == 1)
+	_from_service({"typ": "companion_ab", "konto": "anna"})
+	_core.tick(0.1)
+	assert_true(_core.phones.joined("k9").is_empty())
+
+
 ## Coordinator accounts are named `k<number>` and join with their nick.
 func test_central_account_ids_join_under_their_nick() -> void:
 	var joined := _core.handle(GameMessage.hello(1, "k7", "Anna"))[0]

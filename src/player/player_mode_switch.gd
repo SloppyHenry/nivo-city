@@ -25,6 +25,8 @@ var mode: Mode = Mode.VOGEL
 ## false in multiplayer: no switch to bird view (Esc stays with the pause menu).
 var bird_allowed: bool = true
 var avatar: AvatarController = null
+## The own phone while the app is open ([PhonePresence]); {} = put away.
+var phone: Dictionary = {}
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -110,6 +112,19 @@ func report_pose() -> void:
 
 func _physics_process(_delta: float) -> void:
 	report_pose()
+	_show_phone()
+
+
+## In the hand on foot, in the dashboard holder while driving.
+func _show_phone() -> void:
+	if avatar != null and avatar.body != null:
+		avatar.body.phone.show_phone(phone)
+	if _drive == null:
+		return
+	if _drive.car != null:
+		PhoneProp.mount(_drive.car, phone)
+	if _drive.parked != null:
+		PhoneProp.mount(_drive.parked, {})
 
 
 ## Puts the player at [param pos] facing [param yaw] in mode [param wanted]. Nobody is

@@ -62,6 +62,21 @@ static func change_contact(
 	)
 
 
+static func choose_device(life: Dictionary, device: String, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"choose_device", text, device, now))
+
+
+## [param case] "" takes the case off.
+static func set_case(life: Dictionary, device: String, case: String, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"set_case", text, device, case, now))
+
+
 ## The validated phone settings; {} gives the defaults.
 static func sanitize_phone(raw: Dictionary) -> Dictionary:
 	if not available():

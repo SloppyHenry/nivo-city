@@ -11,7 +11,8 @@ const MAX_ID := 40
 const FULL_TEXT := "Lohn nicht auszahlbar: Bargeld und Konto sind voll"
 
 
-## Handles `schicht_starten`, `schicht_beenden`, `kontakt_aendern` and `handy_aendern`.
+## Handles `schicht_starten`, `schicht_beenden`, `kontakt_aendern`, `geraet_aendern` and
+## `handy_aendern`.
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var type := str(msg["typ"])
 	if type == LifeMessage.HANDY_AENDERN:
@@ -33,6 +34,16 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		var other := core.record(id)
 		var known := other != null and other != player
 		result = LifeRules.change_contact(player.leben, id, wish == 1, known, now)
+	elif type == LifeMessage.GERAET_AENDERN:
+		var action := str(msg["aktion"])
+		var device := str(msg["geraet"])
+		var case := str(msg["huelle"])
+		if not action in ["waehlen", "huelle"] or maxi(device.length(), case.length()) > MAX_ID:
+			return _refused(msg, ERR_LIFE, "Gerät unbrauchbar")
+		if action == "waehlen":
+			result = LifeRules.choose_device(player.leben, device, now)
+		else:
+			result = LifeRules.set_case(player.leben, device, case, now)
 	else:
 		return _refused(msg, ServerCore.ERR_MESSAGE, "Keine Anfrage: %s" % type)
 	if result.is_empty():

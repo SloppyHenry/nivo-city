@@ -1,0 +1,9 @@
+{
+  "modelle": [
+    {"id": "tasten", "name": "Tastenhandy"},
+    {"id": "smartphone", "name": "Smartphone"},
+    {"id": "falt", "name": "Falt-Smartphone"}
+  ],
+  "muster": ["einfarbig", "streifen", "karo", "punkte"],
+  "start": {"id": "start", "modell": "tasten", "farbe": "#3a3f4b"}
+}

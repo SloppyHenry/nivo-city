@@ -14,6 +14,8 @@ var tag := Label3D.new()
 var mode: int = PlayerModeSwitch.Mode.FUSS
 ## Only built on the first time getting in.
 var car: MeshInstance3D
+## Their phone while out; {} = put away.
+var phone: Dictionary = {}
 
 var _profile: Dictionary = {}
 var _color: Color
@@ -60,6 +62,9 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	# After getting in or appearing there is no reference height: topmost surface.
 	var near := position.y if visible and car != null and car.visible else INF
 	_show_car(driving)
+	body.phone.show_phone({} if driving else phone)
+	if car != null:
+		PhoneProp.mount(car, phone if driving else {})
 	var at: Vector2 = pose["pos"]
 	var yaw := float(pose["yaw"])
 	var before := position
