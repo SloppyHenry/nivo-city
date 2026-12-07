@@ -1,12 +1,21 @@
 //! What people do to each other besides making room ([`super::crowd_social`]): personal
 //! space while standing, stumbling when the player bumps into them, greeting in passing.
 
-use super::crowd::Crowd;
+use super::crowd::{Crowd, State};
 use super::crowd_social::{
-    BUMP_RANGE, BUMP_SPEED, GREET_CHANCE, GREET_PAUSE, GREET_TIME, PERSONAL, RETURN_RATE,
-    SPREAD_MAX, SPREAD_RATE, STUMBLE_DAMP, STUMBLE_PUSH, STUMBLE_TIME, Seen, dot, move_toward,
-    norm, right, sub,
+    BUMP_RANGE, BUMP_SPEED, GREET_CHANCE, GREET_PAUSE, GREET_TIME, RETURN_RATE, SPREAD_MAX,
+    SPREAD_RATE, STUMBLE_DAMP, STUMBLE_PUSH, STUMBLE_TIME, Seen, dot, move_toward, norm, right,
+    sub,
 };
+
+/// Personal space on an open sidewalk and where it is busy (m).
+pub const ROOM_OPEN: f32 = 0.85;
+pub const ROOM_TIGHT: f32 = 0.5;
+/// Others within this radius (m) count towards how busy it is: from `BUSY_FROM`
+/// on the space shrinks, at `BUSY_FULL` it is tight.
+const BUSY_RADIUS: f32 = 3.0;
+const BUSY_FROM: f32 = 2.0;
+const BUSY_FULL: f32 = 7.0;
 
 /// Greeting between `i` and `j`, rolled once per encounter.
 pub(crate) fn greet(c: &mut Crowd, i: usize, j: usize, seen: &[Seen]) {
@@ -35,13 +44,32 @@ pub(crate) fn greet(c: &mut Crowd, i: usize, j: usize, seen: &[Seen]) {
     v.greet_pause = GREET_PAUSE;
 }
 
+/// Personal space of `i`: wide on an open sidewalk, tight where many people are
+/// (corners, busy streets) and while waiting at or crossing at a light.
+pub(crate) fn room(c: &Crowd, i: usize, seen: &[Seen], near: &[usize]) -> f32 {
+    if matches!(c.walkers[i].state, State::Wait | State::Cross) {
+        return ROOM_TIGHT;
+    }
+    let me = seen[i].at;
+    let around = near
+        .iter()
+        .filter(|&&j| {
+            let d = sub(me, seen[j].at);
+            j != i && dot(d, d) < BUSY_RADIUS * BUSY_RADIUS
+        })
+        .count() as f32;
+    let busy = ((around - BUSY_FROM) / (BUSY_FULL - BUSY_FROM)).clamp(0.0, 1.0);
+    ROOM_OPEN + (ROOM_TIGHT - ROOM_OPEN) * busy
+}
+
 /// Standing people and companions keep their personal space (the one ranked lower moves
 /// when two stand on the same spot); walking on, the offset goes back to the path.
 pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[usize]) {
     let me = seen[i];
+    let personal = room(c, i, seen, near);
     let crowded = near.iter().any(|&j| {
         let d = sub(me.at, seen[j].at);
-        j != i && dot(d, d) < PERSONAL * PERSONAL
+        j != i && dot(d, d) < personal * personal
     });
     let s = &mut c.walkers[i].soc;
     if me.moving && (me.leader || !crowded) {
@@ -61,7 +89,7 @@ pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[us
         }
         let rel = sub(me.at, seen[j].at);
         let d = dot(rel, rel).sqrt();
-        if d >= PERSONAL {
+        if d >= personal {
             continue;
         }
         let dir = if d > 1e-3 {
@@ -71,7 +99,7 @@ pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[us
         } else {
             continue;
         };
-        let k = (PERSONAL - d) / PERSONAL;
+        let k = (personal - d) / personal;
         push = [push[0] + dir[0] * k, push[1] + dir[1] * k];
     }
     let step = norm(push);
@@ -160,7 +188,7 @@ mod tests {
             closest = closest.min(dot(d, d).sqrt());
             waited += (c.walkers[0].soc.pace == 0.0) as i32 + (c.walkers[1].soc.pace == 0.0) as i32;
         }
-        assert!(closest > PERSONAL * 0.8, "closest {closest}");
+        assert!(closest > ROOM_TIGHT * 0.8, "closest {closest}");
         assert!(waited < 60, "waited {waited} steps");
     }
 
