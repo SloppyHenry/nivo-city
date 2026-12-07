@@ -51,6 +51,9 @@ pub struct Dog {
     /// Last owner met and last post passed (rolled once each).
     pub met: i64,
     pub post: i32,
+    /// Where the dog is (xz) and whether it was placed yet.
+    pub pos: [f32; 2],
+    pub placed: bool,
 }
 
 impl Dog {

@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::crowd_dog_walk;
 use super::crowd_dogs::{self, Dog, Posts};
 use super::crowd_social::{self, Social};
 use super::crowd_walker::Ctx;
@@ -263,6 +264,7 @@ impl Crowd {
         let bumpers = std::mem::take(&mut self.bumpers);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
+        crowd_dog_walk::walk(self, delta as f32, &run);
         self.bumpers = bumpers;
         for i in 0..self.walkers.len() {
             let lvl = levels.get(i).copied().unwrap_or(0);

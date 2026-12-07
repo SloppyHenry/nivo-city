@@ -65,8 +65,8 @@ func test_meshes_build() -> void:
 ## The target lies ahead and to the right of the owner.
 func test_goal_is_ahead_and_beside() -> void:
 	var target: Vector2 = DogMotion.goal(Vector2(0.0, 0.0), Vector2(0.0, 1.0))
-	assert_almost_eq(target.y, 0.5, 0.001, "Ziel voraus.")
-	assert_almost_eq(target.x, 0.55, 0.001, "Ziel rechts.")
+	assert_almost_eq(target.y, DogMotion.AHEAD, 0.001, "Ziel voraus.")
+	assert_almost_eq(target.x, DogMotion.SIDE, 0.001, "Ziel rechts.")
 
 
 ## The dog moves at most speed × factor × delta.

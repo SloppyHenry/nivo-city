@@ -191,7 +191,7 @@ impl CrowdSimNative {
 
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
     /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
-    /// dog act (0 walk, 1 sniff, 2 mark), dog target x, z, bark time left.
+    /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left.
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(c) = &self.crowd else {
@@ -219,7 +219,7 @@ impl CrowdSimNative {
                 s.stumble_vel[0].atan2(s.stumble_vel[1]),
             ]);
             let d = w.dog.clone().unwrap_or_default();
-            out.extend_from_slice(&[d.act as u8 as f32, d.target[0], d.target[1], d.bark_left]);
+            out.extend_from_slice(&[d.act as u8 as f32, d.pos[0], d.pos[1], d.bark_left]);
         }
         PackedFloat32Array::from(out)
     }

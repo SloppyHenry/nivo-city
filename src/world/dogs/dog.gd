@@ -56,7 +56,9 @@ var phase: float = 0.0
 var yaw_target: float = 0.0
 ## Last hand position of the person, for [method leash_length].
 var last_hand: Vector3 = Vector3.ZERO
-## Current action from the sim, its spot and the bark time left.
+## Whether the position comes from the crowd sim (Rust) instead of [DogMotion].
+var from_sim: bool = false
+## Current action from the sim, the dog's position there and the bark time left.
 var action: int = Act.WALK
 var spot: Vector2 = Vector2.ZERO
 var bark_left: float = 0.0
@@ -124,11 +126,12 @@ func advance(
 	ground_y: float,
 	hand: Vector3
 ) -> void:
-	var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
-	if action != Act.WALK:
-		goal_pos = spot
 	var before: Vector2 = pos
-	pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
+	if from_sim:
+		pos = spot
+	else:
+		var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
+		pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
 	var moved: float = before.distance_to(pos)
 	position = Vector3(pos.x, ground_y, pos.y)
 	if moved > MOVING_MIN:
@@ -139,12 +142,18 @@ func advance(
 	_update_leash(hand)
 
 
-## Sets the action from the sim; a new bark plays the sound once.
+## Sets action and position from the sim (Rust).
 func act(p_action: int, p_spot: Vector2, p_bark: float) -> void:
-	if p_bark > bark_left + ALIGN_MIN:
-		_bark()
 	action = p_action
 	spot = p_spot
+	from_sim = true
+	set_bark(p_bark)
+
+
+## Bark time left; a new bark plays the sound once.
+func set_bark(p_bark: float) -> void:
+	if p_bark > bark_left + ALIGN_MIN:
+		_bark()
 	bark_left = p_bark
 
 

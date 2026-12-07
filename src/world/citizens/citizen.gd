@@ -192,7 +192,7 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 	if dog != null:
 		var heading := Vector2(sin(yaw), cos(yaw))
 		var bark := CitizenBody.GREET_TIME if flags & TrafficCodec.BARK != 0 else 0.0
-		dog.act(Dog.Act.WALK, pos, bark)
+		dog.set_bark(bark)
 		var speed: float = profile.walk_speed if moving else 0.0
 		dog.advance(delta, pos, heading, speed, _ground_y, hand_world())
 
