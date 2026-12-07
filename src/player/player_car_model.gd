@@ -11,6 +11,9 @@ const BLINK_S: float = 0.7
 const BLINK_STEER: float = 0.5
 ## Speed (m/s) to km/h for the speedometer needle.
 const KMH: float = 3.6
+## Imported GLB lights (underglow): Blender watts are far too bright in Godot.
+const GLB_LIGHT_ENERGY: float = 1.5
+const GLB_LIGHT_RANGE: float = 3.0
 
 ## Model data and the GLB scene (turned so its front faces +z).
 var model: VehicleModels.Model = null
@@ -48,6 +51,7 @@ func build(car: Node3D, color: Color) -> void:
 	scene.rotation.y = PI
 	car.add_child(scene)
 	_paint(VehicleModels.light_roles(scene), VehicleParts.paint_of(color))
+	_tame_lights()
 	var far := GlbMeta.find_part(scene, "_fern")
 	if far != null:
 		far.visible = false
@@ -64,6 +68,17 @@ func build(car: Node3D, color: Color) -> void:
 		_needle_meta = GlbMeta.extras(_needle)
 	car.set_meta(&"handy_anker", model.handy_anker)
 	_show_lights()
+
+
+## Caps the GLB's own lights to a soft glow without shadows.
+func _tame_lights() -> void:
+	for light: Light3D in scene.find_children("*", "Light3D", true, false):
+		light.light_energy = minf(light.light_energy, GLB_LIGHT_ENERGY)
+		light.shadow_enabled = false
+		if light is OmniLight3D:
+			(light as OmniLight3D).omni_range = minf(
+				(light as OmniLight3D).omni_range, GLB_LIGHT_RANGE
+			)
 
 
 ## Duplicates every `lack` material and sets the paint colour.
