@@ -6,6 +6,8 @@ extends RefCounted
 
 signal player_joined(player_id: String)
 signal player_left(player_id: String, reason: String)
+## Every message for a player, also if no connection of theirs is here ([CompanionDesk]).
+signal sent(msg: Dictionary)
 
 ## A guest must have sent `hallo` by then.
 const HELLO_SECONDS := 5.0
@@ -99,6 +101,7 @@ func deliver(messages: Array[Dictionary]) -> void:
 	for peer: ServerPeer in _peers:
 		(by_id.get_or_add(peer.player_id, []) as Array).append(peer)
 	for msg: Dictionary in messages:
+		sent.emit(msg)
 		for peer: ServerPeer in by_id.get(str(msg.get("spieler_id", "")), []):
 			peer.link.send_request(msg)
 			message_count += 1
@@ -203,10 +206,11 @@ func _handle(msg: Dictionary, peer: ServerPeer) -> void:
 		return
 	for reply: Dictionary in replies:
 		if reply["typ"] == GameMessage.KARTE_STUECK:
-			_count_part(peer)
+			peer.count_map_part(core.map_share.parts())
 		elif reply["typ"] == GameMessage.AUSKUNFT_ANTWORT:
 			reply.merge(info_extra)
 		peer.link.send_request(reply)
+		sent.emit(reply)
 
 
 ## Failed attempt of a connection: pause, disconnect after [constant MAX_LOGIN_FAILS].
@@ -217,17 +221,11 @@ func _login_failed(peer: ServerPeer) -> void:
 		_remove(peer, LOGIN_ABUSE_TEXT)
 
 
-## Whoever loads the map may take their time, but only for at most two rounds.
-func _count_part(peer: ServerPeer) -> void:
-	peer.map_parts += 1
-	if peer.player_id.is_empty() and peer.map_parts <= core.map_share.parts() * 2:
-		peer.age = 0.0
-
-
 ## Response to a `hallo`: bind or disconnect with a reason.
 func _bind(player_id: String, replies: Array[Dictionary], peer: ServerPeer) -> void:
 	for reply: Dictionary in replies:
 		peer.link.send_request(reply)
+		sent.emit(reply)
 	if replies.is_empty() or replies[0]["typ"] != GameMessage.WILLKOMMEN:
 		if not peer.local:
 			_remove(peer, str(replies[0].get("text", "")) if not replies.is_empty() else "")

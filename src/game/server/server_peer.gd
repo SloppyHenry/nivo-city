@@ -23,3 +23,10 @@ var counted_drops: int = 0
 func _init(p_link: GameLink, p_local: bool = false) -> void:
 	link = p_link
 	local = p_local
+
+
+## Whoever loads the map may take their time, but only for at most two rounds.
+func count_map_part(parts: int) -> void:
+	map_parts += 1
+	if player_id.is_empty() and map_parts <= parts * 2:
+		age = 0.0

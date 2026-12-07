@@ -1,7 +1,8 @@
 class_name LifeMessage
 extends RefCounted
 ## Messages about the player sections `leben` (docs/concepts/PHASE0_SYSTEMS.md) and `handy`
-## (docs/companion/PROTOCOL.md): shifts, contacts and phone settings. Field kinds are checked by [method GameMessage.problem].
+## (docs/companion/PROTOCOL.md): shifts, contacts and phone settings. Field kinds are checked by
+## [method GameMessage.problem].
 
 const SCHICHT_STARTEN := "schicht_starten"
 const SCHICHT_BEENDEN := "schicht_beenden"
