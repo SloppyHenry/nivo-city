@@ -1,6 +1,6 @@
 class_name ServerSections
 extends RefCounted
-## The sections `profil`, `geld`, `uhr` and `lage` that only the server writes:
+## The sections `profil`, `geld`, `uhr`, `lage` and `leben` that only the server writes:
 ## defaults and validation. Broken values give defaults, never an error.
 
 const DEFAULT_NAME := "Gast"
@@ -21,14 +21,18 @@ static func defaults(play_seconds: float = 0.0) -> Dictionary:
 	}
 
 
-## Sanitized sections from [param raw] (dictionary with `profil`, `geld`, `uhr`).
+## Sanitized sections from [param raw] (dictionary with `profil`, `geld`, `uhr`);
+## `leben` only if [param raw] has it.
 static func sanitize(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw if raw is Dictionary else {}
-	return {
+	var out := {
 		"profil": profile(d.get("profil")),
 		"geld": money(d.get("geld")),
 		"uhr": clock(d.get("uhr")),
 	}
+	if d.get("leben") is Dictionary:
+		out["leben"] = LifeRules.sanitize(d["leben"])
+	return out
 
 
 static func profile(raw: Variant) -> Dictionary:

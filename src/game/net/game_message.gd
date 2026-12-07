@@ -214,15 +214,21 @@ static func error(code: String, text: String, request: Dictionary = {}) -> Dicti
 	return out
 
 
-## Required fields of [param type], including account and chat messages.
+## Required fields of [param type], including account, chat and life messages.
 static func required_of(type: String) -> Dictionary:
-	return FIELDS.get(type, AccountMessage.FIELDS.get(type, ChatMessage.FIELDS.get(type, {})))
+	var own: Dictionary = FIELDS.get(type, AccountMessage.FIELDS.get(type, {}))
+	return own if not own.is_empty() else _extra_of(type)
+
+
+static func _extra_of(type: String) -> Dictionary:
+	return ChatMessage.FIELDS.get(type, LifeMessage.FIELDS.get(type, {}))
 
 
 ## Optional fields of [param type] from all message classes.
 static func optional_of(type: String) -> Dictionary:
 	var out: Dictionary = OPTIONAL.get(type, AccountMessage.OPTIONAL.get(type, {})).duplicate()
 	out.merge(ChatMessage.OPTIONAL.get(type, {}))
+	out.merge(LifeMessage.OPTIONAL.get(type, {}))
 	return out
 
 
