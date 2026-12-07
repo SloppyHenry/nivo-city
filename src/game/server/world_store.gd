@@ -25,7 +25,7 @@ static func path(world: String) -> String:
 static func capture(core: ServerCore) -> Dictionary:
 	var players := {}
 	for record: PlayerRecord in core.records():
-		var entry := record.to_dict()
+		var entry := record.to_dict(true)
 		if record.has_spot:
 			entry["lage"] = record.spot_dict()
 		if not record.token_hash.is_empty():

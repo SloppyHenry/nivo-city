@@ -29,6 +29,14 @@ const FIELDS: Dictionary = {
 	GERAET_AENDERN: {"anfrage_id": W, "spieler_id": T, "aktion": T, "geraet": T, "huelle": T},
 	HANDY_STATUS: {"anfrage_id": W, "spieler_id": T, "offen": W},
 	HANDY_ZEIGEN: {"spieler_id": T, "id": T, "offen": W, "handy": M},
+	PhoneMessage.APP_AENDERN: {"anfrage_id": W, "spieler_id": T, "app": T, "installieren": W},
+	PhoneMessage.NACHRICHT_SENDEN: {"anfrage_id": W, "spieler_id": T, "an": T, "text": T},
+	PhoneMessage.POST_GELESEN: {"anfrage_id": W, "spieler_id": T, "mit": T},
+	PhoneMessage.SPIELER_LISTE: {"anfrage_id": W, "spieler_id": T},
+	PhoneMessage.NACHRICHT_NEU: {"spieler_id": T, "nachricht": M},
+	PhoneMessage.POST_STAND: {"spieler_id": T, "post": M},
+	PhoneMessage.ANGEBOT: {"spieler_id": T, "apps": GameMessage.Kind.LIST},
+	PhoneMessage.SPIELER: {"spieler_id": T, "anfrage_id": W, "liste": GameMessage.Kind.LIST},
 }
 const OPTIONAL: Dictionary = {
 	LEBEN_GEAENDERT: {"anfrage_id": W}, HANDY_GEAENDERT: {"anfrage_id": W}

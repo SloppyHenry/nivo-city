@@ -77,8 +77,21 @@ static func view(core: ServerCore, player: PlayerRecord) -> Dictionary:
 	for entry: Variant in player.leben.get("kontakte", []):
 		var other := core.record(str((entry as Dictionary).get("id", "")))
 		if other != null:
-			names[other.id] = other.name
+			var shown := {"name": other.name}
+			shown.merge(shown_to_others(other))
+			names[other.id] = shown
 	return LifeRules.view(player.leben, names, core.wall_clock.call())
+
+
+## What the privacy settings of [param player] let others see: {online?, ansehen?}.
+static func shown_to_others(player: PlayerRecord) -> Dictionary:
+	var privacy: Dictionary = player.handy.get("datenschutz", {})
+	var out := {}
+	if privacy.get("online_sichtbar", true) == true:
+		out["online"] = player.connected
+	if privacy.get("ruf_sichtbar", false) == true:
+		out["ansehen"] = int(player.leben.get("ruf", {}).get("ansehen", 0))
+	return out
 
 
 ## Test booking of the local player (developer builds).
@@ -114,6 +127,7 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 		if pay > 0 and player.wallet.pay_out(pay, reason, core.clock.seconds):
 			var money := player.wallet.to_dict()
 			out.append(GameMessage.money_changed(player.id, money, pay, reason))
+			out.append_array(PhoneDesk.pay_note(core, player, str(settlement["job"]), pay))
 	return out
 
 

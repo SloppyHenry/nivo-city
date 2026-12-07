@@ -1,0 +1,12 @@
+[
+  {"id": "einstellungen", "name": "Einstellungen", "system": true},
+  {"id": "status", "name": "Status", "system": true},
+  {"id": "kontakte", "name": "Kontakte", "system": true},
+  {"id": "nachrichten", "name": "Nachrichten", "system": true},
+  {"id": "store", "name": "Store", "system": true},
+  {"id": "kamera", "name": "Kamera", "system": true},
+  {"id": "jobs", "name": "Jobs"},
+  {"id": "rechner", "name": "Rechner"},
+  {"id": "wuerfel", "name": "Würfel", "preis": 20},
+  {"id": "neonlicht", "name": "Neonlicht", "preis": 35, "min_ansehen": 10}
+]

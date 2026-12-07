@@ -45,6 +45,10 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `handy_aendern` | `aenderung`: object with the keys to set |
 | `geraet_aendern` | `aktion` (`waehlen`, `huelle`), `geraet`, `huelle` (case id, `""` = none) |
 | `handy_status` | `offen` (1 in the foreground, 0 not); no answer |
+| `app_aendern` | `app`, `installieren` (1 install, 0 remove) |
+| `nachricht_senden` | `an` (player id), `text` (at most 300 characters) |
+| `post_gelesen` | `mit` |
+| `spieler_liste` | – |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
@@ -67,7 +71,8 @@ Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections pe
 | `benachrichtigungen` | app id → bool (replaced as a whole) | `{}` |
 | `ruhezeiten` | `{an, von, bis}`, minutes after midnight (partial) | off, 1320, 420 |
 | `datenschutz` | `{online_sichtbar, ruf_sichtbar}` (partial) | true, false |
-| `installiert` | up to 64 app ids | status, jobs, kontakte, einstellungen |
+| `installiert` | read-only here; changed by `app_aendern` | system apps and jobs |
+| `profilbild` | face expression id | `froh` |
 
 An app id is 1–32 characters of `a-z 0-9 _ . -`. One invalid value refuses the whole change.
 The privacy options are stored only; nothing enforces them yet.
@@ -88,3 +93,16 @@ Part of `leben`: `handys` `[{id, modell, farbe, huelle}]`, loose cases `huellen`
 `einfarbig`, `streifen`, `karo`, `punkte` (`native/rust/src/leben/handys.json`). Everyone
 starts with a key phone. Model and case change nothing about what the app can do. Shops that
 hand out devices and cases do not exist yet.
+
+## Apps, messages and directory
+
+After `zustand` the server sends `angebot` `{apps: [{id, name, preis, system, min_ansehen}],
+jobs: [...]}` and `post_stand` `{post: {nachrichten: [{id, mit, von, text, zeit}], gelesen:
+{mit: id}, namen}}`. A new message arrives as `nachricht_neu` `{nachricht}` (with `name`) at
+both sides; `spieler` `{liste: [{id, name, online?, ansehen?}]}` answers `spieler_liste`.
+
+- Prices are booked from cash; a bought app stays owned (`leben.apps_gekauft`).
+- Each side keeps at most 100 messages; 10 messages per minute. A server mute or a switched-off
+  chat also blocks private messages. They are not written to the admin chat log.
+- `online` and `ansehen` of others (directory and `leben.kontakte`) follow their `datenschutz`.
+- After a paid shift an NPC sends a note.

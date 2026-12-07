@@ -11,12 +11,22 @@ const ALLOWED := [
 	LifeMessage.HANDY_AENDERN,
 	LifeMessage.GERAET_AENDERN,
 	LifeMessage.HANDY_STATUS,
+	PhoneMessage.APP_AENDERN,
+	PhoneMessage.NACHRICHT_SENDEN,
+	PhoneMessage.POST_GELESEN,
+	PhoneMessage.SPIELER_LISTE,
 ]
 const EVENTS := [
-	LifeMessage.LEBEN_GEAENDERT, LifeMessage.HANDY_GEAENDERT, GameMessage.GELD_GEAENDERT
+	LifeMessage.LEBEN_GEAENDERT,
+	LifeMessage.HANDY_GEAENDERT,
+	GameMessage.GELD_GEAENDERT,
+	PhoneMessage.NACHRICHT_NEU,
+	PhoneMessage.POST_STAND,
+	PhoneMessage.SPIELER,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
 const SETTLE_SECONDS := 1.0
+const MUTED_TEXT := "Schreiben ist für dich gerade gesperrt"
 const FULL_TEXT := "Dieser Server kennt schon zu viele Spieler"
 
 var _hub: ServerHub
@@ -84,6 +94,8 @@ func _attach(account: String, nick: String, connection: int) -> void:
 	_watched[account] = true
 	_hub.deliver(LifeDesk.settle(core, player))
 	_to(account, connection, GameMessage.state(account, core.state_of(account)))
+	for msg: Dictionary in PhoneDesk.welcome(core, player):
+		_to(account, connection, msg)
 
 
 func _request(account: String, connection: int, raw: Dictionary) -> void:
@@ -97,12 +109,27 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	if msg["typ"] == LifeMessage.HANDY_STATUS:
 		core.phones.report(account, connection, int(msg["offen"]) == 1)
 		return
-	for reply: Dictionary in LifeDesk.answer(core, msg, core.record(account)):
+	var player := core.record(account)
+	var replies: Array[Dictionary] = []
+	var type := str(msg["typ"])
+	if type == PhoneMessage.NACHRICHT_SENDEN and not _may_write(account):
+		replies = [GameMessage.error(ChatRelay.ERR_CHAT, MUTED_TEXT, msg)]
+	elif type in PhoneMessage.REQUESTS:
+		replies = PhoneDesk.answer(core, msg, player)
+	else:
+		replies = LifeDesk.answer(core, msg, player)
+	for reply: Dictionary in replies:
 		if reply["typ"] == GameMessage.FEHLER:
 			_to(account, connection, reply)
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.
 			_hub.deliver([reply])
+
+
+## Mutes and a switched-off chat of the server apply to private messages too.
+func _may_write(account: String) -> bool:
+	var chat := _hub.chat
+	return chat.enabled and float(chat.muted.get(account, 0.0)) <= float(chat.now.call())
 
 
 func _mirror(msg: Dictionary) -> void:

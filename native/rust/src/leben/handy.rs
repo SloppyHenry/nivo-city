@@ -42,7 +42,10 @@ pub struct Handy {
     pub benachrichtigungen: BTreeMap<String, bool>,
     pub ruhezeiten: Ruhezeiten,
     pub datenschutz: Datenschutz,
+    /// Managed by the store, not by `handy_aendern`.
     pub installiert: Vec<String>,
+    /// Face expression of the avatar portrait used as profile picture.
+    pub profilbild: String,
 }
 
 impl Default for Handy {
@@ -66,9 +69,12 @@ impl Default for Handy {
                 online_sichtbar: true,
                 ruf_sichtbar: false,
             },
-            installiert: ["status", "jobs", "kontakte", "einstellungen"]
-                .map(String::from)
-                .to_vec(),
+            installiert: {
+                let mut apps = vec!["jobs".to_string()];
+                super::laden::system_ergaenzen(&mut apps);
+                apps
+            },
+            profilbild: "froh".into(),
         }
     }
 }
@@ -137,6 +143,7 @@ fn setzen(h: &mut Handy, key: &str, v: &Value) -> Ergebnis<()> {
         "zeitformat" => h.zeitformat = eines(v, &["24h", "12h"])?,
         "einheiten" => h.einheiten = eines(v, &["metrisch", "imperial"])?,
         "installiert" => h.installiert = apps(v)?,
+        "profilbild" => h.profilbild = app_id(v)?,
         "benachrichtigungen" => {
             let map = ok(v.as_object().filter(|m| m.len() <= MAX_APPS))?;
             let mut out = BTreeMap::new();
@@ -181,6 +188,7 @@ pub fn lesen(v: &Value) -> Handy {
             out = next;
         }
     }
+    super::laden::system_ergaenzen(&mut out.installiert);
     out
 }
 
@@ -188,6 +196,10 @@ pub fn lesen(v: &Value) -> Handy {
 pub fn aendern(handy: &mut Handy, aenderung: &Value) -> Ergebnis<()> {
     let map = ok(aenderung.as_object().filter(|m| !m.is_empty()))?;
     let mut next = handy.clone();
+    // Installing goes through the store, which also takes the money.
+    if map.contains_key("installiert") {
+        return Err(FEHLER_UNGUELTIG);
+    }
     for (key, value) in map {
         setzen(&mut next, key, value)?;
     }

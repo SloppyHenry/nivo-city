@@ -151,6 +151,11 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
         }
     }
     geraete(v, &mut out);
+    for id in liste(v, "apps_gekauft").iter().filter_map(Value::as_str) {
+        if super::laden::app(id).is_some() && !out.apps_gekauft.iter().any(|a| a == id) {
+            out.apps_gekauft.push(id.to_string());
+        }
+    }
     out
 }
 

@@ -64,6 +64,8 @@ func close() -> void:
 func _dial() -> void:
 	_ws = WebSocketPeer.new()
 	_ws.inbound_buffer_size = MAX_BYTES
+	# A mailbox for an app is larger than the default of 64 KiB.
+	_ws.outbound_buffer_size = MAX_BYTES
 	if _ws.connect_to_url(url) != OK:
 		_drop()
 
