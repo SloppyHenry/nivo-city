@@ -67,6 +67,7 @@ pub(crate) fn room(c: &Crowd, i: usize, seen: &[Seen], near: &[usize]) -> f32 {
 pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[usize]) {
     let me = seen[i];
     let personal = room(c, i, seen, near);
+    c.walkers[i].soc.busy = (ROOM_OPEN - personal) / (ROOM_OPEN - ROOM_TIGHT);
     let crowded = near.iter().any(|&j| {
         let d = sub(me.at, seen[j].at);
         j != i && dot(d, d) < personal * personal

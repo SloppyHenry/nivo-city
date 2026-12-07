@@ -7,22 +7,20 @@
 
 use std::collections::HashMap;
 
-use super::crowd::{Crowd, State};
+use super::crowd::Crowd;
 use super::crowd_dogs;
 use super::crowd_moves::{greet, spread, stumble};
+use super::crowd_steer::steer;
 
-/// Look-ahead in m and lateral corridor in which someone counts as in the way.
+/// Look-ahead (m) for avoiding, and the lateral corridor (m) for meeting someone head-on.
 pub const LOOK: f32 = 4.0;
 pub const CORRIDOR: f32 = 1.1;
-/// Shift to the right when meeting someone, and the most room the sidewalk gives.
-pub const KEEP_RIGHT: f32 = 0.55;
+/// The most room the sidewalk gives sideways (m).
 pub const MAX_SIDE: f32 = 0.9;
 /// Speed of the sideways shift in m/s.
 pub const SIDE_RATE: f32 = 1.0;
 /// Closer than this (m) two people would touch.
 pub const PERSONAL: f32 = 0.6;
-/// Waiting for someone to pass ends after this time at the latest (s).
-pub const YIELD_MAX: f64 = 2.5;
 /// Chance that two people meeting closely greet each other, and how long it lasts (s).
 pub const GREET_CHANCE: f64 = 0.025;
 /// A person greets at most once in this time (s).
@@ -41,6 +39,8 @@ pub const STUMBLE_PUSH: f32 = 1.4;
 pub const STUMBLE_DAMP: f32 = 4.0;
 pub const RETURN_RATE: f32 = 0.6;
 const CELL: f32 = 4.0;
+/// Share of the leader's stumble that his companions follow.
+const SWAY: f32 = 0.8;
 
 /// Social state of one person (display only; the brain walks the graph as before).
 #[derive(Clone, Debug)]
@@ -49,7 +49,8 @@ pub struct Social {
     pub side: f32,
     /// Speed factor for the walk (0 = waits for someone).
     pub pace: f64,
-    pub yield_left: f64,
+    /// Velocity chosen in the last step (xz, m/s), see [`super::crowd_steer`].
+    pub vel: [f32; 2],
     pub greet_left: f32,
     pub greet_dir: [f32; 2],
     pub stumble_left: f32,
@@ -60,6 +61,10 @@ pub struct Social {
     pub greet_pause: f32,
     /// Last person met (greeting is rolled once per encounter).
     pub last_met: i64,
+    /// How busy it is around (0 open sidewalk, 1 crowded), see [`super::crowd_moves::room`].
+    pub busy: f32,
+    /// Place in the group (0 leader, 1 and 2 companions).
+    pub slot: u8,
 }
 
 impl Default for Social {
@@ -67,7 +72,7 @@ impl Default for Social {
         Self {
             side: 0.0,
             pace: 1.0,
-            yield_left: 0.0,
+            vel: [0.0, 0.0],
             greet_left: 0.0,
             greet_dir: [0.0, 1.0],
             stumble_left: 0.0,
@@ -76,6 +81,8 @@ impl Default for Social {
             spread: [0.0, 0.0],
             greet_pause: 0.0,
             last_met: -1,
+            busy: 0.0,
+            slot: 0,
         }
     }
 }
@@ -118,6 +125,8 @@ pub(crate) struct Seen {
     pub(crate) moving: bool,
     pub(crate) rank: (usize, i64),
     pub(crate) leader: bool,
+    /// Current walking velocity (xz, m/s); zero while standing.
+    pub(crate) vel: [f32; 2],
 }
 
 /// Display offset of person `i` (lateral shift of the group leader plus own stumble).
@@ -127,7 +136,12 @@ pub fn offset(c: &Crowd, i: usize) -> [f32; 2] {
     let l = &c.walkers[lead];
     let r = right(l.heading);
     let s = l.soc.side;
-    let (o, p) = (w.soc.stumble_off, w.soc.spread);
+    let (mut o, p) = (w.soc.stumble_off, w.soc.spread);
+    if lead != i {
+        // Companions sway along when their leader is bumped, so he doesn't slide into them.
+        let lo = l.soc.stumble_off;
+        o = [o[0] + lo[0] * SWAY, o[1] + lo[1] * SWAY];
+    }
     [r[0] * s + o[0] + p[0], r[1] * s + o[1] + p[1]]
 }
 
@@ -151,6 +165,11 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
                 moving: w.moving,
                 rank: (group[lead], -(c.walkers[lead].id)),
                 leader: w.follow.is_none(),
+                vel: if w.moving {
+                    c.walkers[lead].soc.vel
+                } else {
+                    [0.0, 0.0]
+                },
             }
         })
         .collect();
@@ -196,100 +215,4 @@ fn neighbours(grid: &HashMap<(i32, i32), Vec<usize>>, p: [f32; 2]) -> Vec<usize>
         }
     }
     out
-}
-
-/// Shift and pace of leader `i`; returns someone met closely head-on (for a greeting).
-fn steer(
-    c: &mut Crowd,
-    i: usize,
-    delta: f64,
-    seen: &[Seen],
-    near: &[usize],
-    bumpers: &[([f32; 2], [f32; 2])],
-) -> Option<usize> {
-    let me = seen[i];
-    let walking = matches!(c.walkers[i].state, State::Walk | State::Cross) && me.moving;
-    let r = right(me.head);
-    let mut want: f32 = 0.0;
-    let mut pace: f64 = 1.0;
-    let mut wait = false;
-    let mut met = None;
-    let others = near
-        .iter()
-        .filter(|&&j| j != i && c.walkers[j].follow.is_none_or(|(l, _)| l != i))
-        .map(|&j| (Some(j), seen[j]));
-    let players = bumpers.iter().map(|&(at, v)| {
-        let head = norm(v);
-        (
-            None,
-            Seen {
-                at,
-                head,
-                moving: dot(v, v) > 0.01,
-                rank: (usize::MAX, 0),
-                leader: true,
-            },
-        )
-    });
-    let mut close = false;
-    for (j, o) in others.chain(players) {
-        let rel = sub(o.at, me.at);
-        let ahead = dot(rel, me.head);
-        let lat = dot(rel, r);
-        if ahead > -0.2 && dot(rel, rel) < (PERSONAL + 0.1) * (PERSONAL + 0.1) && o.rank > me.rank {
-            // Nearly touching: the lower-ranked steps aside fully and slows down.
-            close = true;
-            want = if lat > 0.0 { -MAX_SIDE } else { MAX_SIDE };
-            pace = pace.min(0.3);
-            continue;
-        }
-        if close || ahead <= 0.0 || ahead > LOOK || lat.abs() > CORRIDOR {
-            continue;
-        }
-        let along = dot(me.head, o.head);
-        if o.moving && along < -0.3 {
-            // Head-on: both keep right (the agreement), nobody has to stop.
-            want = want.max(KEEP_RIGHT);
-            let room = lat - (c.walkers[i].soc.side - KEEP_RIGHT);
-            if ahead < 1.5 && room.abs() < PERSONAL && o.rank > me.rank {
-                wait = true;
-                want = MAX_SIDE;
-            }
-            if ahead < GREET_RANGE && j.is_some() {
-                met = j;
-            }
-        } else if o.moving && along > 0.3 {
-            // Same way: overtake on the left, slow down if there is no room.
-            if ahead < 2.0 && lat.abs() < PERSONAL {
-                want = want.min(-KEEP_RIGHT);
-                if ahead < 1.0 {
-                    pace = pace.min(0.5);
-                }
-            }
-        } else if ahead < 2.0 {
-            // Standing or crossing: step around on the side away from them.
-            let away = if lat > 0.0 { -1.0 } else { 1.0 };
-            want = if want == 0.0 { away * KEEP_RIGHT } else { want };
-            if ahead < PERSONAL && lat.abs() < PERSONAL * 0.5 {
-                pace = pace.min(0.2);
-            }
-        }
-    }
-    let s = &mut c.walkers[i].soc;
-    if wait && walking && s.yield_left < YIELD_MAX {
-        s.yield_left += delta;
-        pace = 0.0;
-    } else if !wait {
-        s.yield_left = 0.0;
-    }
-    if s.stumble_left > 0.0 {
-        pace = 0.0;
-    }
-    s.pace = pace;
-    s.side = move_toward(
-        s.side,
-        want.clamp(-MAX_SIDE, MAX_SIDE),
-        SIDE_RATE * delta as f32,
-    );
-    met
 }

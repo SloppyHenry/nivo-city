@@ -58,24 +58,22 @@ static func spawn_one(
 	return citizen
 
 
-## Groups like [method CitizenSpawner._group], with the random generator at Rust's state.
-static func group(s: CitizenSpawner, count: int, rng: RandomNumberGenerator) -> void:
-	rng.state = s.crowd.call(&"rng_state")
-	var plan: Array[int] = GroupPlanner.plan(count, rng)
-	s.crowd.call(&"set_rng_state", rng.state)
+## Groups are planned in Rust ([code]form_groups[/code]); here only the display learns
+## who walks with whom.
+static func group(s: CitizenSpawner, count: int, _rng: RandomNumberGenerator) -> void:
+	var plan: PackedInt32Array = s.crowd.call(&"form_groups", count)
 	var slots: Array[int] = []
-	slots.resize(count)
+	slots.resize(plan.size())
 	slots.fill(0)
-	for i: int in s.citizens.size():
+	for i: int in mini(plan.size(), s.citizens.size()):
 		var leader_idx: int = plan[i]
 		if leader_idx < 0:
 			continue
-		slots[i] = slots[leader_idx] + 1
-		slots[leader_idx] = slots[i]
+		slots[leader_idx] += 1
+		slots[i] = slots[leader_idx]
 		s.citizens[i].leader = s.citizens[leader_idx]
 		s.citizens[i].slot = slots[i]
 		s.citizens[i].profile.walk_speed = s.citizens[leader_idx].profile.walk_speed
-		s.crowd.call(&"follow", i, leader_idx, GroupPlanner.offset(slots[i]))
 	apply(s, 0.0, true)
 
 

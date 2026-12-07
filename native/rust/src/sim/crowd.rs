@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::crowd_dog_walk;
 use super::crowd_dogs::{self, Dog, Posts};
+use super::crowd_groups;
 use super::crowd_social::{self, Social};
 use super::crowd_walker::Ctx;
 use super::lights::{Light, Timing, vehicle_light};
@@ -264,6 +265,7 @@ impl Crowd {
         let bumpers = std::mem::take(&mut self.bumpers);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
+        crowd_groups::shape(self, delta as f32, &run);
         crowd_dog_walk::walk(self, delta as f32, &run);
         self.bumpers = bumpers;
         for i in 0..self.walkers.len() {

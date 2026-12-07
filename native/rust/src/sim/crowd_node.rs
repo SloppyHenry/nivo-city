@@ -4,6 +4,7 @@ use godot::prelude::*;
 
 use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::crowd_dogs;
+use super::crowd_groups;
 use super::crowd_social;
 
 use super::lights::Timing;
@@ -95,6 +96,14 @@ impl CrowdSimNative {
     fn follow(&mut self, i: i64, leader: i64, offset: Vector2) {
         let c = self.crowd.as_mut().unwrap();
         c.follow(i as usize, leader as usize, [offset.x, offset.y]);
+    }
+
+    /// Plans the groups in Rust and lets companions follow; leader index per person
+    /// (-1 = leads themselves).
+    #[func]
+    fn form_groups(&mut self, count: i64) -> PackedInt32Array {
+        let c = self.crowd.as_mut().unwrap();
+        PackedInt32Array::from(crowd_groups::form(c, count as usize))
     }
 
     #[func]
