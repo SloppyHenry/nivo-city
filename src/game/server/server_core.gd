@@ -166,13 +166,15 @@ func record(player_id: String) -> PlayerRecord:
 	return _players.get(player_id)
 
 
-## Sections `profil`, `geld`, `uhr` and, unless [param with_life] is false, `leben`.
+## Sections `profil`, `geld`, `uhr` and, unless [param with_life] is false, `leben`, `handy`.
 func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	var player := record(player_id)
 	if player == null:
 		return ServerSections.defaults(clock.seconds)
 	var out := player.to_dict()
 	out.erase("leben")
+	if not with_life:
+		out.erase("handy")
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
@@ -198,6 +200,7 @@ func ensure(player_id: String) -> PlayerRecord:
 			player.avatar = AvatarProfile.fallback(player_id)
 		player.wallet = Wallet.opening(clock.seconds)
 		player.leben = LifeRules.sanitize({}, wall_clock.call())
+		player.handy = LifeRules.sanitize_phone({})
 		_players[player_id] = player
 	return _players[player_id]
 

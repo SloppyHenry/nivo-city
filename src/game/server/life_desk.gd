@@ -1,6 +1,6 @@
 class_name LifeDesk
 extends RefCounted
-## The server's counter for shifts, contacts and money: asks [LifeRules], books pay into the
+## The server's counter for shifts, contacts, phone settings and money: asks [LifeRules], books pay into the
 ## wallet and answers. Called only by [ServerCore].
 
 const ERR_LIFE := "leben"
@@ -8,10 +8,14 @@ const UNAVAILABLE_TEXT := "Auf diesem Server nicht verfügbar"
 ## Longest job or contact id accepted from a client.
 const MAX_ID := 40
 
+const FULL_TEXT := "Lohn nicht auszahlbar: Bargeld und Konto sind voll"
 
-## Handles `schicht_starten`, `schicht_beenden` and `kontakt_aendern`.
+
+## Handles `schicht_starten`, `schicht_beenden`, `kontakt_aendern` and `handy_aendern`.
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var type := str(msg["typ"])
+	if type == LifeMessage.HANDY_AENDERN:
+		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()
 	var result := {}
 	if type == LifeMessage.SCHICHT_STARTEN:
@@ -27,14 +31,18 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		if id.is_empty() or id.length() > MAX_ID or wish < 0 or wish > 1:
 			return _refused(msg, ERR_LIFE, "Kontakt unbrauchbar")
 		var other := core.record(id)
-		var known := other != null and other != player and other.connected
+		var known := other != null and other != player
 		result = LifeRules.change_contact(player.leben, id, wish == 1, known, now)
 	else:
 		return _refused(msg, ServerCore.ERR_MESSAGE, "Keine Anfrage: %s" % type)
 	if result.is_empty():
 		return _refused(msg, ERR_LIFE, UNAVAILABLE_TEXT)
-	var out := _take(core, player, result)
+	var out: Array[Dictionary] = []
 	var error := str(result.get("fehler", ""))
+	if _payable(player, result):
+		out = _take(core, player, result)
+	else:
+		error = FULL_TEXT
 	if not error.is_empty():
 		out.append(GameMessage.error(ERR_LIFE, error, msg))
 	elif not out.is_empty():
@@ -47,7 +55,7 @@ static func settle(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	if not player.leben.has("schicht"):
 		return []
 	var result := LifeRules.settle(player.leben, core.wall_clock.call())
-	if result.is_empty():
+	if result.is_empty() or not _payable(player, result):
 		return []
 	return _take(core, player, result)
 
@@ -92,10 +100,33 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 	if settlement is Dictionary:
 		var pay := int(settlement["lohn"])
 		var reason := "lohn:%s" % settlement["job"]
-		if player.wallet.book(pay, reason, core.clock.seconds):
+		if pay > 0 and player.wallet.pay_out(pay, reason, core.clock.seconds):
 			var money := player.wallet.to_dict()
 			out.append(GameMessage.money_changed(player.id, money, pay, reason))
 	return out
+
+
+## false if the result carries pay that fits neither cash nor account. Then nothing is taken
+## over: the shift stays and is paid once there is room again.
+static func _payable(player: PlayerRecord, result: Dictionary) -> bool:
+	var settlement: Variant = result.get("abrechnung")
+	return not settlement is Dictionary or player.wallet.has_room(int(settlement["lohn"]))
+
+
+static func _change_phone(
+	core: ServerCore, msg: Dictionary, player: PlayerRecord
+) -> Array[Dictionary]:
+	var result := LifeRules.change_phone(player.handy, msg["aenderung"])
+	if result.is_empty():
+		return _refused(msg, ERR_LIFE, UNAVAILABLE_TEXT)
+	var error := str(result["fehler"])
+	if not error.is_empty():
+		return _refused(msg, ERR_LIFE, error)
+	player.handy = result["handy"]
+	core.dirty = true
+	var out := LifeMessage.phone_changed(player.id, player.handy)
+	out["anfrage_id"] = int(msg["anfrage_id"])
+	return [out]
 
 
 static func _refused(msg: Dictionary, code: String, text: String) -> Array[Dictionary]:

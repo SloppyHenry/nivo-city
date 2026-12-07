@@ -7,6 +7,7 @@
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
+pub mod handy;
 pub mod jobs;
 pub mod kontakte;
 mod lesen;

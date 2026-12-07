@@ -8,11 +8,14 @@ use serde_json::{Value, json};
 
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
-use super::{Fehler, Leben, kontakte};
+use super::{Fehler, Leben, handy, kontakte};
+
+fn value(raw: &GString) -> Value {
+    serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
+}
 
 fn parse(raw: &GString, now: i64) -> Leben {
-    let value: Value = serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null);
-    lesen(&value, now)
+    lesen(&value(raw), now)
 }
 
 fn encode(value: &Value) -> GString {
@@ -49,10 +52,26 @@ impl LifeNative {
     /// `names` maps player ids to display names.
     #[func]
     fn view(raw: GString, names: GString, now: i64) -> GString {
-        let names: Value = serde_json::from_str(&names.to_string()).unwrap_or(Value::Null);
+        let names = value(&names);
         let mut out = json!(parse(&raw, now));
         kontakte::beschriften(&mut out, &names);
         encode(&out)
+    }
+
+    /// The validated phone settings; "" gives the defaults.
+    #[func]
+    fn sanitize_phone(raw: GString) -> GString {
+        encode(&json!(handy::lesen(&value(&raw))))
+    }
+
+    /// `{"handy": …, "fehler": ""}`; an invalid change leaves everything as it was.
+    #[func]
+    fn change_phone(raw: GString, change: GString) -> GString {
+        let mut phone = handy::lesen(&value(&raw));
+        let error = handy::aendern(&mut phone, &value(&change))
+            .err()
+            .unwrap_or("");
+        encode(&json!({"handy": phone, "fehler": error}))
     }
 
     #[func]
