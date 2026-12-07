@@ -33,6 +33,9 @@ const NEAR_PLANE: float = 0.5
 const MIN_GROUND_CLEARANCE: float = 2.0
 ## Step size (m) of the wall search between target and camera.
 const WALL_STEP: float = 1.5
+## Pitch step (rad) of the search over buildings and how quickly the lift follows.
+const LIFT_STEP: float = 0.05
+const LIFT_RATE: float = 3.0
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
@@ -44,6 +47,8 @@ var _cur_pitch: float = START_PITCH
 var _cur_distance: float = START_DISTANCE
 var _idle: float = IDLE_DELAY
 var _dragging: bool = false
+## Extra pitch (rad) that lifts the view over buildings in the way; damped.
+var _lift: float = 0.0
 ## Buildings the camera moves in front of instead of looking into them; null = none.
 var walls: FootprintGrid = null
 
@@ -55,6 +60,14 @@ func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
 	apply_settings()
 	_update_transform()
+
+
+## Moves the look-at target to [param at] without the damped flight.
+func jump_to(at: Vector3) -> void:
+	target = at
+	_cur_target = at
+	if is_inside_tree():
+		_update_transform()
 
 
 ## Take field of view and far clipping plane from the graphics options.
@@ -115,7 +128,7 @@ func _process(delta: float) -> void:
 	_cur_yaw = lerpf(_cur_yaw, yaw, t)
 	_cur_pitch = lerpf(_cur_pitch, pitch, t)
 	_cur_distance = lerpf(_cur_distance, distance, t)
-	_update_transform()
+	_update_transform(delta)
 
 
 ## Apply keyboard, wheel and gamepad axes to target, angles and distance.
@@ -149,16 +162,36 @@ func _clamp() -> void:
 
 
 ## Put the camera at the computed orbit position and look at the target.
-func _update_transform() -> void:
-	global_position = _camera_position()
+func _update_transform(delta: float = 0.0) -> void:
+	global_position = _camera_position(delta)
 	look_at(_cur_target, Vector3.UP)
 
 
-## The orbit position, at least MIN_GROUND_CLEARANCE above the ground.
-func _camera_position() -> Vector3:
-	var reach := free_distance(walls, _cur_target, _cur_yaw, _cur_pitch, _cur_distance)
-	var pos := orbit_position(_cur_target, _cur_yaw, _cur_pitch, reach)
+## The orbit position, at least MIN_GROUND_CLEARANCE above the ground. A building in
+## the way first lifts the view (glides over the roofs), only then the distance shrinks.
+func _camera_position(delta: float = 0.0) -> Vector3:
+	var wanted := free_pitch(walls, _cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	if delta <= 0.0:
+		_lift = wanted - _cur_pitch
+	else:
+		_lift = lerpf(_lift, wanted - _cur_pitch, 1.0 - exp(-LIFT_RATE * delta))
+	var p := _cur_pitch + _lift
+	var reach := free_distance(walls, _cur_target, _cur_yaw, p, _cur_distance)
+	var pos := orbit_position(_cur_target, _cur_yaw, p, reach)
 	return clamp_above_ground(pos, MIN_GROUND_CLEARANCE)
+
+
+## Smallest pitch from [param pitch_angle] up to MAX_PITCH with a free view to the full
+## distance; MAX_PITCH if none is free.
+static func free_pitch(
+	grid: FootprintGrid, center: Vector3, yaw_angle: float, pitch_angle: float, radius: float
+) -> float:
+	var p := pitch_angle
+	while p < MAX_PITCH:
+		if free_distance(grid, center, yaw_angle, p, radius) >= radius:
+			return p
+		p += LIFT_STEP
+	return MAX_PITCH
 
 
 ## Distance up to just before the first building on the way from target to camera

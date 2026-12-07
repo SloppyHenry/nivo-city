@@ -120,7 +120,7 @@ func put(pos: Vector2, yaw: float, wanted: Mode) -> void:
 	if _drive.car != null:
 		_drive.car.place(pos, yaw)
 	# Whoever walks appears at the free camera's look-at target.
-	_camera.target = Vector3(pos.x, 0.0, pos.y)
+	_camera.jump_to(Vector3(pos.x, 0.0, pos.y))
 	if wanted != Mode.AUTO and mode != wanted:
 		_enter(wanted)
 	if mode == Mode.VOGEL and not bird_allowed:
