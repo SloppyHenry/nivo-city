@@ -7,6 +7,9 @@ extends RefCounted
 ## Laternenart (A1.2): Standard, Doppellaterne, alte Laterne.
 enum Kind { STANDARD, DOUBLE, OLD }
 
+## Cell size of the neighbour grid (m); must be at least the largest checked distance.
+const CELL := 8.0
+
 ## Base points of the poles.
 var positions: Array[Vector3] = []
 ## true = warm lamp, false = cool; alternates in creation order.
@@ -18,6 +21,8 @@ var colors: Array[Color] = []
 var kinds: Array[Kind] = []
 ## Direction per lamp the arm points to (toward the roadway center).
 var facings: Array[Vector3] = []
+## Lamp indices per grid cell of [constant CELL] m (for [method has_near]).
+var _cells: Dictionary = {}
 
 
 ## Append a lamp; the color alternates warm/cool.
@@ -28,6 +33,28 @@ func add(point: Vector3, facing: Vector3, kind: Kind) -> void:
 	colors.append(NeonPalette.LAMP_WARM if is_warm else NeonPalette.LAMP_COOL)
 	kinds.append(kind)
 	facings.append(facing)
+	var c := _cell(point)
+	if not _cells.has(c):
+		_cells[c] = PackedInt32Array()
+	var ids: PackedInt32Array = _cells[c]
+	ids.append(positions.size() - 1)
+	_cells[c] = ids
+
+
+## Whether a lamp already stands closer than [dist] (xz, at most [constant CELL]) to [point].
+func has_near(point: Vector3, dist: float) -> bool:
+	var c := _cell(point)
+	for dx: int in [-1, 0, 1]:
+		for dz: int in [-1, 0, 1]:
+			for i: int in _cells.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				var q := positions[i]
+				if Vector2(q.x - point.x, q.z - point.z).length_squared() < dist * dist:
+					return true
+	return false
+
+
+func _cell(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 
 
 ## Anzahl aller Laternen.
