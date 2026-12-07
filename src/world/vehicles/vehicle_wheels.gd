@@ -6,6 +6,9 @@ extends Node3D
 
 ## The cars' city; [member traffic] provides the cars every frame.
 var traffic: VehicleTraffic = null
+## Floats per instance in the MultiMesh buffer (3×4 transform).
+const FLOATS: int = 12
+
 ## Type -> MultiMeshInstance3D.
 var _batches: Dictionary = {}
 
@@ -28,35 +31,59 @@ func _process(_delta: float) -> void:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.INF
-	var per_type: Dictionary = {}
+	var bufs: Dictionary = {}
 	for car: Vehicle in traffic.vehicles:
-		if car.model == null or not car.visible:
+		var m := car.model
+		if m == null or not car.visible:
 			continue
-		if eye.x != INF and eye.distance_to(car.global_position) > car.model.far_from_m:
+		var at := car.global_position
+		if eye.x != INF and eye.distance_squared_to(at) > m.far_from_m * m.far_from_m:
 			continue
-		if not per_type.has(car.typ):
-			per_type[car.typ] = []
-		(per_type[car.typ] as Array).append(car)
-	for typ: StringName in _batches:
-		if not per_type.has(typ):
-			(_batches[typ] as MultiMeshInstance3D).multimesh.instance_count = 0
-	for typ: StringName in per_type:
-		_fill(_batch(typ), per_type[typ] as Array)
-
-
-## Writes all wheels of [param cars] into the type's batch.
-func _fill(node: MultiMeshInstance3D, cars: Array) -> void:
-	var mm := node.multimesh
-	var first: Vehicle = cars[0]
-	var n: int = first.model.rad_pos.size()
-	if mm.instance_count != n * cars.size():
-		mm.instance_count = n * cars.size()
-	var k := 0
-	for car: Vehicle in cars:
+		var buf: PackedFloat32Array = bufs.get(car.typ, PackedFloat32Array())
 		var xf := car.global_transform
-		for i: int in n:
-			mm.set_instance_transform(k, xf * wheel_transform(car.model, i, car.wheel_spin))
-			k += 1
+		for i: int in m.rad_pos.size():
+			_append(buf, xf * wheel_transform(m, i, car.wheel_spin))
+		bufs[car.typ] = buf
+	for typ: StringName in _batches:
+		if not bufs.has(typ):
+			(_batches[typ] as MultiMeshInstance3D).multimesh.visible_instance_count = 0
+	for typ: StringName in bufs:
+		_upload(_batch(typ).multimesh, bufs[typ])
+
+
+## Twelve floats per instance (3×4 rows) as the MultiMesh buffer expects.
+static func _append(buf: PackedFloat32Array, t: Transform3D) -> void:
+	var b := t.basis
+	(
+		buf
+		. append_array(
+			[
+				b.x.x,
+				b.y.x,
+				b.z.x,
+				t.origin.x,
+				b.x.y,
+				b.y.y,
+				b.z.y,
+				t.origin.y,
+				b.x.z,
+				b.y.z,
+				b.z.z,
+				t.origin.z,
+			]
+		)
+	)
+
+
+## One buffer upload; capacity only grows, the rest is hidden.
+static func _upload(mm: MultiMesh, buf: PackedFloat32Array) -> void:
+	var n := buf.size() / FLOATS
+	if mm.instance_count < n:
+		mm.instance_count = maxi(n, mm.instance_count * 2)
+	if buf.size() < mm.instance_count * FLOATS:
+		buf.resize(mm.instance_count * FLOATS)
+	mm.buffer = buf
+	mm.visible_instance_count = n
 
 
 ## The batch of [param typ]; created on first use.
