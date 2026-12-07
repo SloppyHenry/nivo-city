@@ -12,6 +12,7 @@ pub mod crowd;
 pub mod driver;
 pub mod gate;
 pub mod heap;
+pub mod lane_gaps;
 pub mod lanes;
 pub mod lights;
 pub mod node;

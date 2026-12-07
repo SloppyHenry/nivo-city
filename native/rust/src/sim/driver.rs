@@ -16,6 +16,8 @@ pub const LEAD_RANGE: f64 = 18.0;
 pub const LEAD_WIDTH: f64 = 1.7;
 pub const STUCK_TIME: f64 = 5.0;
 pub const STUCK_SPEED: f64 = 0.1;
+/// Standing this close behind the car ahead is a queue, not stuck (no ghosting through it).
+pub const QUEUE_GAP: f64 = 2.0 * MIN_GAP;
 pub const STOP_EPSILON: f64 = 0.05;
 pub const YELLOW_SAFETY: f64 = 1.0;
 
@@ -241,7 +243,7 @@ impl Driver {
             return false;
         }
         let p = &w.net.pieces[self.piece as usize];
-        if p.kind != Kind::Lane || p.light >= 0 || !w.gate.is_gated(self.next_piece) {
+        if p.kind != Kind::Lane || !w.gate.is_gated(self.next_piece) {
             return false;
         }
         if self.distance_to_stop(w.net) > self.speed * self.speed / (2.0 * DECEL) + GATE_MARGIN {
@@ -288,14 +290,16 @@ impl Driver {
             gate: w.gate,
             rng: w.rng,
         };
-        self.count_stuck(delta, stop, &mut r, net);
+        self.count_stuck(delta, stop, lead_gap < QUEUE_GAP, &mut r, net);
         self.advance(stop, &mut r, net);
     }
 
-    fn count_stuck(&mut self, delta: f64, stop: bool, r: &mut Route, net: &LaneNet) {
+    /// Standing still without a reason to stop: first ghost (ignores the car ahead, but
+    /// never when `queued` right behind it), then jump to another lane when unseen.
+    fn count_stuck(&mut self, delta: f64, stop: bool, queued: bool, r: &mut Route, net: &LaneNet) {
         if self.speed < STUCK_SPEED && !stop {
             self.stuck += delta;
-            self.ghost = self.stuck > STUCK_TIME;
+            self.ghost = self.stuck > STUCK_TIME && !queued;
             if self.stuck > RESPAWN_TIME && !self.watched {
                 self.stuck = 0.0;
                 self.respawns += 1;

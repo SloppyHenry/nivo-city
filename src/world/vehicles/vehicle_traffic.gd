@@ -140,7 +140,7 @@ func _gap_with(index: int, pos: Array[Vector2], head: Array[Vector2]) -> float:
 	for other: int in vehicles.size():
 		if other == index:
 			continue
-		var gap: float = VehicleDriver.gap_to(pos[index], head[index], pos[other])
+		var gap: float = VehicleDriver.pair_gap(index, other, pos[index], head[index], pos[other])
 		if gap < best:
 			best = gap
 	if obstacle != null:
@@ -219,11 +219,13 @@ func step(delta: float) -> void:
 	if _frame % LaneShift.EVERY == 0:
 		LaneShift.run(_lane_drivers())
 	var gaps := _native_gaps(pos, head)
+	var queue := LaneGaps.of(vehicles)
 	for i: int in vehicles.size():
 		var lvl: int = _levels[i]
 		if lvl == ActivityLevel.SLEEP or (lvl == ActivityLevel.COARSE and not tick):
 			continue
 		var gap := gaps[i] if not gaps.is_empty() else _gap_with(i, pos, head)
+		gap = minf(gap, queue[i])
 		vehicles[i].advance(ActivityLevel.scaled_delta(lvl, delta), gap)
 	_frame += 1
 

@@ -164,17 +164,18 @@ func update(delta: float, lead_gap: float) -> void:
 	braking = target < speed - STOP_EPSILON
 	speed = move_toward(speed, target, (ACCEL if target > speed else DECEL) * delta)
 	s += speed * delta
-	_count_stuck(delta, stop)
+	_count_stuck(delta, stop, lead_gap < QUEUE_GAP)
 	_advance(stop)
 
 
-## Node without traffic lights: reserve the turn path shortly before the stop line; true = wait.
+## Node with an approach without traffic lights: reserve the turn path shortly before the
+## stop line; true = wait.
 func _wait_at_junction() -> bool:
 	var gate := net.gate
 	if gate == null or next_piece < 0 or held == next_piece:
 		return false
 	var p := net.pieces[piece]
-	if p.kind != LaneNet.Kind.LANE or p.light >= 0 or not gate.is_gated(next_piece):
+	if p.kind != LaneNet.Kind.LANE or not gate.is_gated(next_piece):
 		return false
 	if distance_to_stop() > speed * speed / (2.0 * DECEL) + GATE_MARGIN:
 		return false
@@ -191,11 +192,12 @@ func release_gate() -> void:
 	held = -1
 
 
-## Standing still without a reason to stop: first ghost (ignores the car ahead), then jump.
-func _count_stuck(delta: float, stop: bool) -> void:
+## Standing still without a reason to stop: first ghost (ignores the car ahead, but never
+## when [param queued] right behind it), then jump to another lane when unseen.
+func _count_stuck(delta: float, stop: bool, queued: bool) -> void:
 	if speed < STUCK_SPEED and not stop:
 		stuck += delta
-		ghost = stuck > STUCK_TIME
+		ghost = stuck > STUCK_TIME and not queued
 		if stuck > RESPAWN_TIME and not watched:
 			stuck = 0.0
 			respawns += 1

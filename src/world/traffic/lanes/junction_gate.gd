@@ -8,7 +8,7 @@ extends RefCounted
 ## A reservation expires after this time (ms) in case a car never releases it.
 const HOLD_MAX_MS := 15000
 
-## Turn path -> crossing turn paths (only nodes without traffic lights).
+## Turn path -> crossing turn paths (only nodes with an approach without traffic lights).
 var conflicts: Dictionary = {}
 ## Turn path -> {car id: time of the reservation in ms}.
 var _holders: Dictionary = {}
@@ -16,13 +16,7 @@ var _holders: Dictionary = {}
 
 static func build(net: LaneNet) -> JunctionGate:
 	var gate := JunctionGate.new()
-	var by_group := {}
-	for i: int in net.pieces.size():
-		var p := net.pieces[i]
-		if p.kind == LaneNet.Kind.LINK and p.src >= 0 and net.pieces[p.src].light < 0:
-			var list: PackedInt32Array = by_group.get(p.group, PackedInt32Array())
-			list.append(i)  # value type: append and write back
-			by_group[p.group] = list
+	var by_group := gated_groups(net)
 	if JunctionGateRust.active():
 		gate.conflicts = _native(net, by_group)
 		return gate
@@ -35,6 +29,26 @@ static func build(net: LaneNet) -> JunctionGate:
 					hits.append(b)
 			gate.conflicts[a] = hits
 	return gate
+
+
+## Turn paths per node that has at least one approach without a traffic light. At mixed
+## nodes the paths from approaches with lights take part too, otherwise they would cross
+## the unregulated ones unprotected.
+static func gated_groups(net: LaneNet) -> Dictionary:
+	var all := {}
+	var unlit := {}
+	for i: int in net.pieces.size():
+		var p := net.pieces[i]
+		if p.kind == LaneNet.Kind.LINK and p.src >= 0:
+			var list: PackedInt32Array = all.get(p.group, PackedInt32Array())
+			list.append(i)  # value type: append and write back
+			all[p.group] = list
+			if net.pieces[p.src].light < 0:
+				unlit[p.group] = true
+	var out := {}
+	for group: Variant in unlit:
+		out[group] = all[group]
+	return out
 
 
 ## Rust version of the loop in [method build] (same hits, same order).

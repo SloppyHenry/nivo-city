@@ -12,7 +12,7 @@ use super::lights::Lights;
 use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
-use crate::car_gaps::gap;
+use crate::car_gaps::{gap, pair_gap};
 
 pub const MIN_SPAWN_DISTANCE: f32 = 8.0;
 pub const SPAWN_TRIES: usize = 40;
@@ -130,7 +130,8 @@ impl TrafficSim {
         if self.frame.is_multiple_of(SHIFT_EVERY) {
             self.shifts += self.lane_shift(&net);
         }
-        let gaps = gaps(&pos, &head, extra);
+        let mut gaps = gaps(&pos, &head, extra);
+        super::lane_gaps::apply(&self.drivers, &net, &mut gaps);
         let mut w = World {
             net: &net,
             router: &self.router,
@@ -201,14 +202,15 @@ pub fn gaps(pos: &[[f32; 2]], head: &[[f32; 2]], extra: &[[f32; 2]]) -> Vec<f32>
     let (range, width, length) = (LEAD_RANGE as f32, LEAD_WIDTH as f32, CAR_LENGTH as f32);
     (0..pos.len())
         .map(|i| {
-            let others = pos
+            let cars = pos
                 .iter()
                 .enumerate()
                 .filter(|(j, _)| *j != i)
-                .map(|(_, p)| p);
-            others
-                .chain(extra.iter())
+                .map(|(j, o)| pair_gap(i, j, v(pos[i]), v(head[i]), v(*o), range, width, length));
+            extra
+                .iter()
                 .map(|o| gap(v(pos[i]), v(head[i]), v(*o), range, width, length))
+                .chain(cars)
                 .fold(f32::INFINITY, f32::min)
         })
         .collect()
