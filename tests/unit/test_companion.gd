@@ -92,3 +92,11 @@ func test_game_requests_and_detached_accounts_are_ignored() -> void:
 	_ask(LifeMessage.end_shift(3, "anna"))
 	assert_true(_out.is_empty())
 	assert_false(_desk.take({"typ": "stumm"}))
+
+
+## Coordinator accounts are named `k<number>` and join with their nick.
+func test_central_account_ids_join_under_their_nick() -> void:
+	var joined := _core.handle(GameMessage.hello(1, "k7", "Anna"))[0]
+	assert_eq(str(joined["typ"]), GameMessage.WILLKOMMEN)
+	var other := _core.handle(GameMessage.hello(2, "kai", "Anna"))[0]
+	assert_eq(str(other["typ"]), GameMessage.FEHLER)

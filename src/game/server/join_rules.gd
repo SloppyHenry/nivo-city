@@ -20,7 +20,7 @@ static func refusal(
 	if player_id == GameMessage.LOCAL_PLAYER:
 		return {}
 	# Account nicks are already validated at registration.
-	var by_name := not AccountStore.is_account_id(player_id)
+	var by_name := not (AccountStore.is_account_id(player_id) or is_central_id(player_id))
 	var problem := PlayerName.problem(name) if by_name else ""
 	if problem.is_empty() and by_name and PlayerName.id_of(name) != player_id:
 		problem = "Name und Spieler-ID passen nicht zusammen"
@@ -40,6 +40,11 @@ static func refusal(
 	if guests.size() >= max_guests or known_full:
 		return {"code": ServerCore.ERR_FULL, "text": "Der Server ist voll"}
 	return {}
+
+
+## Account of the coordinator, as the admin service names it: `k<number>`.
+static func is_central_id(id: String) -> bool:
+	return id.begins_with("k") and id.substr(1).is_valid_int() and not id.substr(1, 1) in ["+", "-"]
 
 
 ## true if connected player [param id] has the ID or name [param wanted].
