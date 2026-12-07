@@ -145,3 +145,9 @@ static func node_type(dirs: Array[Vector2], cul: bool) -> NodeType:
 ## motorway (HIGHWAY is at the end of the enum, but belongs to the large ones).
 static func is_major(cls: int) -> bool:
 	return cls <= HUB_MAJOR_CLASS or cls == StreetGraph.Class.HIGHWAY
+
+
+## Curb width of a class: only classes with a sidewalk have a curb.
+static func curb_width(cls: int) -> float:
+	var c := clampi(cls, 0, StreetGraph.SIDEWALK_WIDTH.size() - 1)
+	return CURB_WIDTH if StreetGraph.SIDEWALK_WIDTH[c] > 0.0 else 0.0

@@ -73,7 +73,8 @@ class MeshSet:
 ## cutback lines of the junction models ([StreetJunction]); absorbed edges
 ## have no ribbon (their strip is in the junction area). Junction
 ## areas, sidewalk corners and curb rings come from the clusters.
-static func build(graph: StreetGraph, _plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
+static func build(graph: StreetGraph, plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
+	StreetTurnRoom.apply(graph, plan)
 	var meshes := MeshSet.new()
 	var ribbons: Array[MeshSet] = []
 	var jd := StreetJunction.junction_data(graph)
