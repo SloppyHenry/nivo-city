@@ -62,6 +62,36 @@ static func change_contact(
 	)
 
 
+static func choose_device(life: Dictionary, device: String, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"choose_device", text, device, now))
+
+
+## [param case] "" takes the case off.
+static func set_case(life: Dictionary, device: String, case: String, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"set_case", text, device, case, now))
+
+
+## The validated phone settings; {} gives the defaults.
+static func sanitize_phone(raw: Dictionary) -> Dictionary:
+	if not available():
+		return raw.duplicate(true)
+	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize_phone", JSON.stringify(raw)))
+
+
+## {handy, fehler}; {} without the library.
+static func change_phone(phone: Dictionary, change: Dictionary) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(phone)
+	return _parse(ClassDB.class_call_static(NATIVE, &"change_phone", text, JSON.stringify(change)))
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}

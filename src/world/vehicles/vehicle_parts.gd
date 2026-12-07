@@ -61,6 +61,11 @@ const TAILLIGHT_RIGHT := Vector3i(7, 3, 0)
 const UNDERGLOW_FROM := Vector3i(1, 1, 6)
 const UNDERGLOW_TO := Vector3i(7, 1, 13)
 
+## Phone holder at the dashboard vent, in meters from the car's origin. The body has no
+## interior yet, so it sits right at the lower edge of the windshield on the driver's side.
+## Each car model gets its own anchor later.
+const PHONE_MOUNT := Vector3(0.34, 0.82, 0.83)
+
 
 ## Complete car in one body color (front toward +z).
 static func build(body_color: Color) -> VoxelModel:

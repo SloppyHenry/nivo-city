@@ -65,7 +65,8 @@ A job may also name `ruf_strasse` (street cred gain) and `min_ansehen` (requirem
   connected. Offline time therefore counts. A shift is paid exactly once.
 - **Ending early:** pays `lohn × worked / duration`, rounded down, without reputation or contact.
 - **Full shift:** full pay, reputation, and the employer becomes a contact.
-- Pay is booked into the cash through `Wallet.book` with the reason `lohn:<job>`.
+- Pay goes to the cash with the reason `lohn:<job>`, or to the account if the cash is full. If
+  neither has room, the shift is kept and paid later.
 - A clock that jumps backwards counts as zero time worked.
 
 ## 5. Contacts
@@ -74,7 +75,8 @@ A job may also name `ruf_strasse` (street cred gain) and `min_ansehen` (requirem
   `auftraggeber`).
 - Players are contacts with `art: "spieler"`.
 - New players know the vet and the dealer. Employers are added by a full shift.
-- A player may remember a player who is currently connected, and forget any contact. NPC contacts
+- A player may remember any player the server knows (online or not), without consent, and forget
+  any contact. NPC contacts
   cannot be added by request.
 - At most 100. In outgoing messages every entry also carries `name` and, for NPCs, `rolle`.
 
@@ -116,5 +118,5 @@ Assumptions made for phase 0, to be confirmed:
 4. Ending early pays pro rata but gives no reputation.
 5. No limit on shifts per day.
 6. Should `ruf` of other players ever be visible? Currently only your own.
-7. Should player contacts need the other side's consent?
+7. Decided: player contacts need no consent.
 8. Property of an offline player can be transferred by the server only; trade rules are open.

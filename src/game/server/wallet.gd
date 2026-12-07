@@ -40,6 +40,25 @@ func book(amount: int, reason: String, game_seconds: float) -> bool:
 	return true
 
 
+## true if [param amount] of pay fits into cash or account.
+func has_room(amount: int) -> bool:
+	return amount <= 0 or cash + amount <= MAX_AMOUNT or bank + amount <= MAX_AMOUNT
+
+
+## Pays [param amount] in cash, or onto the account if the cash is full; false only if
+## neither has room.
+func pay_out(amount: int, reason: String, game_seconds: float) -> bool:
+	if book(amount, reason, game_seconds):
+		return true
+	if amount <= 0 or reason.is_empty() or bank + amount > MAX_AMOUNT:
+		return false
+	bank += amount
+	entries.append({"betrag": amount, "grund": reason, "bar": cash, "zeit": game_seconds})
+	if entries.size() > MAX_ENTRIES:
+		entries.pop_front()
+	return true
+
+
 ## Section `geld` in the state and save game.
 func to_dict() -> Dictionary:
 	return {"bar": cash, "konto": bank}

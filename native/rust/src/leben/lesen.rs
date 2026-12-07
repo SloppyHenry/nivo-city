@@ -4,6 +4,7 @@
 use serde_json::Value;
 
 use super::besitz::{self, Fahrzeug, Immobilie, MODELL_PLATZHALTER};
+use super::geraet::{self, Geraet, Huelle};
 use super::jobs::Schicht;
 use super::kontakte::{self, Art};
 use super::ruf::Ruf;
@@ -72,6 +73,50 @@ fn schicht(v: &Value) -> Option<Schicht> {
     })
 }
 
+fn huelle(v: &Value) -> Option<Huelle> {
+    let h = Huelle {
+        id: text(v, "id")?,
+        farbe: text(v, "farbe")?,
+        muster: text(v, "muster")?,
+    };
+    h.gueltig().then_some(h)
+}
+
+fn handy(v: &Value) -> Option<Geraet> {
+    let g = Geraet {
+        id: text(v, "id")?,
+        modell: text(v, "modell")?,
+        farbe: text(v, "farbe")?,
+        huelle: v.get("huelle").and_then(huelle),
+    };
+    g.gueltig().then_some(g)
+}
+
+/// Phones and cases; a save without a usable phone keeps the starting one.
+fn geraete(v: &Value, out: &mut Leben) {
+    let gelesen: Vec<Geraet> = liste(v, "handys").iter().filter_map(handy).collect();
+    if !gelesen.is_empty() {
+        out.handys.clear();
+        for g in gelesen {
+            let huelle = g.huelle.clone();
+            let id = g.id.clone();
+            if geraet::erhalten(out, g).is_ok()
+                && let Some(h) = huelle
+                && geraet::huelle_erhalten(out, h.clone()).is_ok()
+            {
+                let _ = geraet::huelle_setzen(out, &id, &h.id);
+            }
+        }
+        out.aktives_handy = out.handys[0].id.clone();
+    }
+    for h in liste(v, "huellen").iter().filter_map(huelle) {
+        let _ = geraet::huelle_erhalten(out, h);
+    }
+    if let Some(id) = text(v, "aktives_handy") {
+        let _ = geraet::waehlen(out, &id);
+    }
+}
+
 /// The section from `v`; a missing or broken one gives the life of a new player.
 pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     let mut out = Leben::neu(jetzt);
@@ -105,6 +150,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
             let _ = kontakte::hinzufuegen(&mut out, &id, art, seit);
         }
     }
+    geraete(v, &mut out);
     out
 }
 
@@ -136,6 +182,33 @@ mod tests {
         assert!(first.kontakte.is_empty());
         let again = lesen(&serde_json::to_value(&first).unwrap(), 99);
         assert_eq!(first, again);
+    }
+
+    #[test]
+    fn an_old_save_gets_the_key_phone() {
+        let out = lesen(&json!({"ruf": {}, "kontakte": []}), 0);
+        assert_eq!(out.handys.len(), 1);
+        assert_eq!(out.handys[0].modell, "tasten");
+        assert_eq!(out.aktives_handy, out.handys[0].id);
+    }
+
+    #[test]
+    fn phones_and_cases_survive_a_round_trip() {
+        let raw = json!({
+            "handys": [
+                {"id": "a", "modell": "falt", "farbe": "#112233",
+                 "huelle": {"id": "h1", "farbe": "#ff0000", "muster": "karo"}},
+                {"id": "b", "modell": "klapp", "farbe": "#112233"},
+            ],
+            "huellen": [{"id": "h2", "farbe": "#00ff00", "muster": "punkte"},
+                {"id": "h1", "farbe": "#00ff00", "muster": "punkte"}],
+            "aktives_handy": "weg",
+        });
+        let first = lesen(&raw, 0);
+        assert_eq!((first.handys.len(), first.huellen.len()), (1, 1));
+        assert_eq!(first.aktives_handy, "a");
+        assert_eq!(first.handys[0].huelle.as_ref().unwrap().id, "h1");
+        assert_eq!(lesen(&serde_json::to_value(&first).unwrap(), 0), first);
     }
 
     #[test]

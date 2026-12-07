@@ -14,6 +14,8 @@ var ground_y := 0.0
 var _figures: Dictionary[String, RemotePlayer] = {}
 ## Profile per ID, even before the figure is visible.
 var _profiles: Dictionary[String, Dictionary] = {}
+## Phone per ID while it is out.
+var _phones: Dictionary[String, Dictionary] = {}
 
 
 ## Takes over the list: entries {id, name, x, z, yaw, modus}. Missing ones disappear.
@@ -29,6 +31,7 @@ func show_players(list: Array) -> void:
 		if not _figures.has(id):
 			var figure := RemotePlayer.new()
 			figure.setup(id, entry["name"], _profiles.get(id, {}))
+			figure.phone = _phones.get(id, {})
 			_figures[id] = figure
 			add_child(figure)
 		_figures[id].mode = entry["mode"]
@@ -49,6 +52,16 @@ func set_profile(player_id: String, _name: String, avatar: Dictionary) -> void:
 	_profiles[player_id] = data
 	if _figures.has(player_id):
 		_figures[player_id].show_profile(data)
+
+
+## Remembers whether another player has the phone out ({} = put away).
+func set_phone(player_id: String, look: Dictionary) -> void:
+	if look.is_empty():
+		_phones.erase(player_id)
+	elif _phones.has(player_id) or _phones.size() < MAX_PROFILES:
+		_phones[player_id] = look
+	if _figures.has(player_id):
+		_figures[player_id].phone = look
 
 
 ## Known profile for [param player_id]; {} if none.

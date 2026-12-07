@@ -16,6 +16,8 @@ signal players_changed(list: Array)
 signal ping_measured(ms: float)
 ## Name and figure of another player.
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
+## Who has the phone out; [param look] is {} when it is put away.
+signal phone_shown(player_id: String, look: Dictionary)
 ## The server rejected a movement; the figure belongs here ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
 ## Chat line from the server; empty [param from_name] = message from the server.
@@ -225,6 +227,9 @@ func _on_message(msg: Dictionary) -> void:
 		GameMessage.PROFIL:
 			if str(msg["spieler_id"]) == state.player_id:
 				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
+		LifeMessage.HANDY_ZEIGEN:
+			if str(msg["spieler_id"]) == state.player_id:
+				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
 		_:
 			_apply(msg)
 

@@ -21,6 +21,11 @@ func changed(player: PlayerRecord, online: Array[PlayerRecord]) -> void:
 			_outbox.append(_about(other.id, player))
 
 
+## Further mail for the next [method take].
+func add(messages: Array[Dictionary]) -> void:
+	_outbox.append_array(messages)
+
+
 ## Discards mail to a player who left.
 func forget(player_id: String) -> void:
 	_outbox = _outbox.filter(func(m: Dictionary) -> bool: return m["spieler_id"] != player_id)
