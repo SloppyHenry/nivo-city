@@ -1,0 +1,226 @@
+//! Godot binding of the crowd simulation.
+
+use godot::prelude::*;
+
+use super::crowd::{Crowd, Graph, State as CrowdState};
+use super::crowd_dogs;
+use super::crowd_social;
+
+use super::lights::Timing;
+use super::rng::GodotRng;
+
+use super::node::{near, q, q_yaw};
+/// All citizens in Rust (`CitizenSpawner` with [code]CrowdSimNative[/code]).
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct CrowdSimNative {
+    crowd: Option<Crowd>,
+}
+
+/// Werte je Person in [`CrowdSimNative::state`].
+const CROWD_STRIDE: usize = 18;
+
+#[godot_api]
+impl CrowdSimNative {
+    #[constant]
+    const STRIDE: i32 = CROWD_STRIDE as i32;
+
+    /// Sidewalk graph: nodes, neighbours, crossing edges (a, b, crossing each), kerb height.
+    #[func]
+    fn setup(
+        &mut self,
+        nodes: PackedVector2Array,
+        neighbors: Array<PackedInt32Array>,
+        crossings: PackedInt32Array,
+        sidewalk_y: f64,
+    ) {
+        let mut g = Graph {
+            nodes: nodes.as_slice().iter().map(|v| [v.x, v.y]).collect(),
+            neighbors: neighbors.iter_shared().map(|n| n.to_vec()).collect(),
+            crossings: Default::default(),
+            sidewalk_y,
+        };
+        for t in crossings.as_slice().as_chunks::<3>().0 {
+            g.crossings.insert((t[0].min(t[1]), t[0].max(t[1])), t[2]);
+        }
+        self.crowd = Some(Crowd::new(g, GodotRng::new(0)));
+    }
+
+    /// Crossings (junction, street axis) and light times including blink time.
+    #[func]
+    fn set_crosswalks(
+        &mut self,
+        inter: PackedInt32Array,
+        axes: PackedInt32Array,
+        timing: PackedFloat64Array,
+    ) {
+        let c = self.crowd.as_mut().unwrap();
+        c.cw.intersection = inter.to_vec();
+        c.cw.road_axis = axes.to_vec();
+        c.cw.occupants = vec![Default::default(); inter.len()];
+        let t = timing.as_slice();
+        c.lights.timing = Timing {
+            green: t[0],
+            yellow: t[1],
+            all_red: t[2],
+        };
+        c.lights.flash = t[3];
+    }
+
+    /// State of the shared random generator (GDScript rolls the profiles in between).
+    #[func]
+    fn rng_state(&self) -> i64 {
+        self.crowd.as_ref().unwrap().rng.state() as i64
+    }
+
+    #[func]
+    fn set_rng_state(&mut self, state: i64) {
+        self.crowd.as_mut().unwrap().rng = GodotRng::with_state(state as u64);
+    }
+
+    #[func]
+    fn add(&mut self, id: i64, speed: f64, start: i32) {
+        self.crowd.as_mut().unwrap().add(id, speed, start);
+    }
+
+    /// Puts person `i` anew at node `start`; false for companions and people crossing.
+    #[func]
+    fn relocate(&mut self, i: i64, start: i32) -> bool {
+        self.crowd
+            .as_mut()
+            .is_some_and(|c| c.relocate(i as usize, start))
+    }
+
+    #[func]
+    fn follow(&mut self, i: i64, leader: i64, offset: Vector2) {
+        let c = self.crowd.as_mut().unwrap();
+        c.follow(i as usize, leader as usize, [offset.x, offset.y]);
+    }
+
+    #[func]
+    fn count(&self) -> i64 {
+        self.crowd.as_ref().map_or(0, |c| c.walkers.len() as i64)
+    }
+
+    #[func]
+    fn step(&mut self, delta: f64, light_times: PackedFloat64Array, levels: PackedByteArray) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.step(delta, levels.as_slice());
+    }
+
+    /// Only person `i` takes a step (`Citizen.advance` from outside, tests).
+    #[func]
+    fn advance_one(&mut self, i: i64, delta: f64, light_times: PackedFloat64Array) {
+        let c = self.crowd.as_mut().unwrap();
+        c.lights.times = light_times.to_vec();
+        c.advance(i as usize, delta);
+    }
+
+    /// People for `TrafficFeed` in the format of `TrafficCodec.pack` (count u16, 8 bytes
+    /// per person): all within `radius` of `at`; flags like `Citizen.mirror_flags`.
+    #[func]
+    fn pack_near(&self, at: Vector2, radius: f32) -> PackedByteArray {
+        let Some(c) = &self.crowd else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let mut body = Vec::new();
+        let mut n: u16 = 0;
+        for (i, w) in c.walkers.iter().enumerate() {
+            if !near(at, w.pos[0], w.pos[1], radius) {
+                continue;
+            }
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            let flags = lead.moving as u8
+                | (((lead.state == CrowdState::Cross) as u8) << 1)
+                | (((w.soc.greet_left > 0.0) as u8) << 2)
+                | (((w.soc.stumble_left > 0.0) as u8) << 3)
+                | ((w.dog.as_ref().is_some_and(|d| d.bark_left > 0.0) as u8) << 4);
+            let o = crowd_social::offset(c, i);
+            body.extend_from_slice(&(i as u16).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[0] + o[0]).to_le_bytes());
+            body.extend_from_slice(&q(w.pos[1] + o[1]).to_le_bytes());
+            body.push(q_yaw(w.yaw));
+            body.push(flags);
+            n += 1;
+        }
+        let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
+    /// Per crossing 1 if someone is on it.
+    #[func]
+    fn occupied(&self) -> PackedByteArray {
+        PackedByteArray::from(self.crowd.as_ref().map_or(Vec::new(), |c| c.occupied()))
+    }
+
+    /// Person `i` walks a dog (or not).
+    #[func]
+    fn set_dog(&mut self, i: i64, on: bool) {
+        if let Some(w) = self
+            .crowd
+            .as_mut()
+            .and_then(|c| c.walkers.get_mut(i as usize))
+        {
+            w.dog = on.then(crowd_dogs::Dog::new);
+        }
+    }
+
+    /// Trees and lamps (xz) the dogs can mark.
+    #[func]
+    fn set_posts(&mut self, points: PackedVector2Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.posts =
+                crowd_dogs::Posts::new(points.as_slice().iter().map(|v| [v.x, v.y]).collect());
+        }
+    }
+
+    /// Players on foot who bump people aside: positions and velocities (xz).
+    #[func]
+    fn set_bumpers(&mut self, pos: PackedVector2Array, vel: PackedVector2Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.bumpers = pos
+                .as_slice()
+                .iter()
+                .zip(vel.as_slice())
+                .map(|(p, v)| ([p.x, p.y], [v.x, v.y]))
+                .collect();
+        }
+    }
+
+    /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
+    /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
+    /// dog act (0 walk, 1 sniff, 2 mark), dog target x, z, bark time left.
+    #[func]
+    fn state(&self) -> PackedFloat32Array {
+        let Some(c) = &self.crowd else {
+            return PackedFloat32Array::new();
+        };
+        let mut out = Vec::with_capacity(c.walkers.len() * CROWD_STRIDE);
+        for (i, w) in c.walkers.iter().enumerate() {
+            let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
+            let o = crowd_social::offset(c, i);
+            let s = &w.soc;
+            out.extend_from_slice(&[
+                w.pos[0] + o[0],
+                w.pos[1] + o[1],
+                w.ground_y as f32,
+                w.yaw,
+                w.heading[0],
+                w.heading[1],
+                w.moving as u8 as f32,
+                (lead.state == CrowdState::Cross) as u8 as f32,
+                w.moved,
+                w.updated as u8 as f32,
+                s.greet_left,
+                s.greet_dir[0].atan2(s.greet_dir[1]),
+                s.stumble_left,
+                s.stumble_vel[0].atan2(s.stumble_vel[1]),
+            ]);
+            let d = w.dog.clone().unwrap_or_default();
+            out.extend_from_slice(&[d.act as u8 as f32, d.target[0], d.target[1], d.bark_left]);
+        }
+        PackedFloat32Array::from(out)
+    }
+}

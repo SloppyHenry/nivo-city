@@ -11,7 +11,9 @@
 pub mod crowd;
 pub mod crowd_dogs;
 pub mod crowd_moves;
+pub mod crowd_node;
 pub mod crowd_social;
+pub mod crowd_walker;
 pub mod driver;
 pub mod gate;
 pub mod heap;
@@ -23,3 +25,4 @@ pub mod rng;
 pub mod road;
 pub mod router;
 pub mod traffic;
+pub mod traffic_node;
