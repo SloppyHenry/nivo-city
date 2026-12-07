@@ -22,6 +22,16 @@ const STUCK_TIME: float = 5.0
 const STUCK_SPEED: float = 0.1
 ## Standing this close behind the car ahead is a queue, not stuck (no ghosting through it).
 const QUEUE_GAP: float = 2.0 * MIN_GAP
+## Stop line before the lane end at lights and zebras: zebra gap, zebra and stop line
+## ([StreetMarkings]).
+const STOP_LINE_BACK: float = (
+	StreetMarkings.STOP_GAP
+	+ StreetMarkings.ZEBRA_LEN
+	+ StreetMarkings.STOP_BACK
+	+ StreetMarkings.STOP_DEPTH
+)
+## A front this far beyond the stop line counts as past it (clears the junction).
+const PAST_LINE: float = 0.5
 ## Two cars closer than this (m) count as stacked on each other.
 const TWIN_RADIUS: float = 0.5
 ## Threshold for "practically still".
