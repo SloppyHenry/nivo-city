@@ -6,7 +6,7 @@ use super::lights::{Light, Timing, vehicle_light};
 use super::rng::GodotRng;
 
 /// How strongly people turn toward pull (busy places) at a junction.
-const PULL_LEAN: f32 = 0.4;
+const PULL_LEAN: f32 = 1.0;
 
 /// Gehweg-Graph (`SidewalkGraph`).
 #[derive(Default)]

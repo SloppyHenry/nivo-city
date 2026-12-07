@@ -134,11 +134,11 @@ impl CrowdSimNative {
     /// Per place kind (order of `Kind`): number of places, then people at them now.
     #[func]
     fn place_stats(&self) -> PackedInt32Array {
-        let mut out = vec![0; 20];
+        let mut out = vec![0; 24];
         if let Some(c) = self.crowd.as_ref() {
             for p in &c.places.list {
                 out[p.kind as usize] += 1;
-                out[10 + p.kind as usize] += p.users as i32;
+                out[12 + p.kind as usize] += p.users as i32;
             }
         }
         PackedInt32Array::from(out)

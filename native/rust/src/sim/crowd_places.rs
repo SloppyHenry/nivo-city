@@ -20,6 +20,10 @@ pub enum Kind {
     Bin,
     Fountain,
     Play,
+    /// Market stalls and kiosks people browse at.
+    Stall,
+    /// Monuments, plaza fountains, clock columns people meet or look at.
+    Sight,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -61,6 +65,8 @@ pub fn rule(k: Kind) -> Rule {
         Kind::Bin => r(0.3, [1.0, 1.0, 1.0, 1.0], 1, (1.5, 3.0), Pose::Bend),
         Kind::Fountain => r(0.5, [0.1, 0.8, 1.2, 0.6], 1, (3.0, 6.0), Pose::Bend),
         Kind::Play => r(0.8, [0.0, 0.6, 1.0, 0.3], 4, (15.0, 50.0), Pose::Stand),
+        Kind::Stall => r(2.0, [0.0, 1.0, 1.0, 0.6], 4, (10.0, 40.0), Pose::Stand),
+        Kind::Sight => r(1.2, [0.3, 0.8, 1.0, 1.0], 6, (8.0, 30.0), Pose::Stand),
     }
 }
 
@@ -87,6 +93,10 @@ pub fn classify(model: &str) -> Option<Kind> {
             Kind::Bin
         } else if has(&["trinkbrunnen"]) {
             Kind::Fountain
+        } else if has(&["marktstand", "kiosk"]) {
+            Kind::Stall
+        } else if has(&["brunnen", "denkmal", "uhrensaeule"]) {
+            Kind::Sight
         } else if has(&[
             "rutsche",
             "schaukel",
@@ -216,6 +226,9 @@ mod tests {
         assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
         assert_eq!(classify("parkbank"), Some(Kind::Bench));
         assert_eq!(classify("haeuser/wohnhaus"), None);
+        assert_eq!(classify("plaetze/zeitungskiosk"), Some(Kind::Stall));
+        assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
+        assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
     }
 
     #[test]
