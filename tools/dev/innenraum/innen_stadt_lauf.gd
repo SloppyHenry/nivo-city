@@ -23,7 +23,7 @@ func start(args: PackedStringArray) -> void:
 		return
 	_catalog = _game.streamer.loader.catalog
 	if args.has("--ohne-innen"):
-		_game.streamer.loader.catalog = null  # baseline: the same walks, nothing is loaded
+		_game.streamer.loader.catalog = InteriorCatalog.new()  # baseline: nothing is loaded
 	var first := {}
 	for i: int in _game.site_count():
 		var key := _game.streamer.site_key(i)
