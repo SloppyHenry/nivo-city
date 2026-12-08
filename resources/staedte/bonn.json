@@ -1,7 +1,7 @@
 {
 	"name": "Bonn",
 	"tabs": {
-		"Wahrzeichen": ["bonn_wahrzeichen"],
+		"Wahrzeichen": ["bonn_wahrzeichen", "bonn_wahrzeichen2", "bonn_wahrzeichen_p2"],
 		"Kirchen": ["bonn_kirchen"],
 		"Villen": ["bonn_villen"],
 		"Kleinbauten": ["bonn_kleinbau"]

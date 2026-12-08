@@ -68,6 +68,25 @@ PACKAGE_GROUPS = {
     "bonn-kirchen": "bonn_kirchen",
     "bonn-villa": "bonn_villen",
     "bonn-kleinbau": "bonn_kleinbau",
+    "bonn-wahrzeichen2": "bonn_wahrzeichen2",
+    "bonn-wahrzeichen-p2": "bonn_wahrzeichen_p2",
+    # Cologne: churches go to koeln_kirchen with --group, the rest here.
+    "cologne-wahrzeichen": "koeln_wahrzeichen",
+    "neonpixel-villen": "villen",
+    "neonpixel-chinatown": "chinatown",
+    "neonpixel-koreatown": "koreatown",
+    "neonpixel-little-italy": "little_italy",
+    "neonpixel-laeden": "laeden",
+    "neonpixel-aemter": "aemter",
+    "neonpixel-campus": "campus",
+    "neonpixel-vergnuegen": "vergnuegen",
+    "neonpixel-unterwelt": "unterwelt",
+    "neonpixel-freizeit": "freizeit",
+    "neonpixel-bowlingcenter": "freizeit",
+    "neonpixel-arbeit": "arbeit",
+    "neonpixel-weltwahrzeichen": "weltwahrzeichen",
+    "neonpixel-hafen": "hafen",
+    "neonpixel-bruecke": "bruecke",
 }
 
 
