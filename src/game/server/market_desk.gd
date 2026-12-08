@@ -39,6 +39,7 @@ static func settle(core: ServerCore) -> Array[Dictionary]:
 		return []
 	core.market = result["markt"]
 	core.dirty = true
+	core.urgent = true
 	return _carry_out(core, result["folgen"])
 
 
@@ -70,6 +71,7 @@ static func _post(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Ar
 		return _refused(msg, "Für den Lohn reicht dein Bargeld nicht")
 	core.market = result["markt"]
 	core.dirty = true
+	core.urgent = true
 	var money := GameMessage.money_changed(player.id, player.wallet.to_dict(), -pay, reason)
 	return [money, board(core, player.id, msg)]
 
@@ -85,6 +87,7 @@ static func _act(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Arr
 		return _refused(msg, str(result.get("fehler", UNAVAILABLE_TEXT)))
 	core.market = result["markt"]
 	core.dirty = true
+	core.urgent = true
 	var out := _carry_out(core, result["folgen"])
 	out.append(board(core, player.id, msg))
 	return out
@@ -113,6 +116,7 @@ static func _carry_out(core: ServerCore, effects: Array) -> Array[Dictionary]:
 		if not who.id in told:
 			told.append(who.id)
 	core.dirty = true
+	core.urgent = true
 	for id: String in told:
 		out.append(board(core, id))
 	return out

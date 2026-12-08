@@ -67,12 +67,17 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 			record.token_hash = hash
 
 
-## Writes the state in one transaction; only changed rows hit the disk.
-static func write(world: String, data: Dictionary) -> bool:
+## Writes the state in one transaction; only changed rows hit the disk. With [param wait]
+## false a Rust thread writes it ([method WorldStoreNative.take_failed] reports failures).
+static func write(world: String, data: Dictionary, wait: bool = true) -> bool:
 	var target := path(world)
 	if target.is_empty() or DirAccess.make_dir_recursive_absolute(target.get_base_dir()) != OK:
 		return false
-	return WorldStoreNative.write(ProjectSettings.globalize_path(target), JSON.stringify(data))
+	var file := ProjectSettings.globalize_path(target)
+	if not wait:
+		WorldStoreNative.write_later(file, JSON.stringify(data))
+		return true
+	return WorldStoreNative.write(file, JSON.stringify(data))
 
 
 ## The world state; {} if there is none. Takes over an old `welt.json` once.

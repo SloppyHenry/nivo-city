@@ -25,8 +25,7 @@ const MAX_KNOWN := 1000  # players a world remembers at most (names are free)
 var clock := GameClock.new()
 ## Unix seconds for shifts; tests set their own.
 var wall_clock: Callable = LifeRules.unix_now
-## Accepts test bookings from the local player (developer builds).
-var allow_test_booking: bool = false
+var allow_test_booking: bool = false  # test bookings by the local player (developer builds)
 ## May the local player use the bird view? In multiplayer only in developer builds. Guests never.
 var local_may_fly: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
@@ -38,8 +37,9 @@ var map_share: MapShare
 var max_guests: int = MAX_GUESTS
 ## The server's accounts; null = guests join by name only (tests, old worlds).
 var accounts: AccountService
-## true once something worth saving changed ([WorldStore] resets it).
+## true once something worth saving changed; [member urgent] saves without waiting (escrow).
 var dirty: bool = false
+var urgent: bool = false
 
 var _players: Dictionary[String, PlayerRecord] = {}
 ## Server uptime in seconds, the measure for the movement check.
