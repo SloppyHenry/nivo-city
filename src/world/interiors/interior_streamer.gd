@@ -7,14 +7,12 @@ extends Node3D
 ## streamer only shows the interior. No building on the main thread.
 
 signal floor_shown(model_key: String, floor_index: int)
-## Elevator arrived, doors are open again.
 signal lift_arrived(site: int, floor_index: int)
 
 ## Seamless interiors loaded or loading at once (dense streets have many doors).
 const MAX_ROOMS := 2
 ## Preload from this distance to the door (m) if the view roughly faces the door.
 const PREFETCH_DIST := 25.0
-const FACING_DOT := 0.2
 ## Beyond this distance and after this time an interior is released.
 const RELEASE_DIST := 35.0
 const RELEASE_AFTER := 5.0
@@ -68,6 +66,10 @@ func site_key(site: int) -> String:
 	return _sites[site]["key"]
 
 
+func site_transform(site: int) -> Transform3D:
+	return _sites[site]["xf"]
+
+
 func room_of(site: int) -> InteriorRoom:
 	return _sites[site]["room"]
 
@@ -76,19 +78,11 @@ func room_of(site: int) -> InteriorRoom:
 func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
 	for i: int in _loaded.duplicate():
 		_keep_or_release(i, pos, now_s)
-	var budget := MAX_ROOMS
-	for i: int in _index.near(pos, PREFETCH_DIST):
-		var s := _sites[i]
-		var to_door := _door_world(s) - pos
-		var facing := Vector2(forward.x, forward.z).dot(Vector2(to_door.x, to_door.z).normalized())
-		if facing < FACING_DOT and _index.distance(i, pos) >= 6.0:
-			continue
-		if s["room"] == null:
+	var keep := _index.pick(pos, forward, PREFETCH_DIST, MAX_ROOMS)
+	for i: int in keep:
+		if _sites[i]["room"] == null and not loader.is_busy():  # one at a time
 			_want(i, 0, false)
-		budget -= 1
-		if budget == 0:
-			break
-	while _loaded.size() > MAX_ROOMS and _release_farthest(pos):
+	while _loaded.size() > MAX_ROOMS and _release_farthest(pos, keep):
 		pass
 
 
@@ -115,13 +109,13 @@ func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
 		_release(i)
 
 
-## Releases the farthest room the figure is not in; false if there is none.
-func _release_farthest(pos: Vector3) -> bool:
+## Releases the farthest room that is neither wanted nor around the figure.
+func _release_farthest(pos: Vector3, keep: PackedInt32Array) -> bool:
 	var far := -1
 	var far_d := 0.0
 	for i: int in _loaded:
 		var s := _sites[i]
-		if bool(s.get("instanz", false)) or bool(s.get("drin", false)):
+		if bool(s.get("instanz", false)) or bool(s.get("drin", false)) or keep.has(i):
 			continue
 		var d := _index.distance(i, pos)
 		if d > far_d:
@@ -191,12 +185,10 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 	lift_arrived.emit(site, target)
 
 
-## Load and show floor [floor_index] of [site] (saved location).
 func request_floor(site: int, floor_index: int) -> void:
 	_want(site, floor_index, false)
 
 
-## Target floor of the running ride, otherwise -1.
 func ride_target() -> int:
 	return int(_ride.get("ziel", -1))
 
@@ -213,7 +205,6 @@ func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
 	return site
 
 
-## Releases special location or interior [site].
 func close(site: int) -> void:
 	_release(site)
 

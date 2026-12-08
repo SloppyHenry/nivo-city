@@ -4,6 +4,9 @@ extends RefCounted
 ## ([code]InteriorGridNative[/code]); without the library all are searched.
 
 const NATIVE := &"InteriorGridNative"
+## A door counts when the view roughly faces it, or when it is this close (m).
+const FACING_DOT := 0.2
+const CLOSE := 6.0
 
 var _grid: RefCounted = null
 ## Door points (world) per site; empty for special places.
@@ -41,6 +44,19 @@ func near(pos: Vector3, radius: float) -> PackedInt32Array:
 	for i: int in found:
 		if not out.has(i):
 			out.append(i)
+	return out
+
+
+## Up to [count] sites to have loaded: nearest first, only those ahead or close.
+func pick(pos: Vector3, forward: Vector3, radius: float, count: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i: int in near(pos, radius):
+		var to_door := _doors[i][0] - pos
+		var facing := Vector2(forward.x, forward.z).dot(Vector2(to_door.x, to_door.z).normalized())
+		if facing >= FACING_DOT or distance(i, pos) < CLOSE:
+			out.append(i)
+		if out.size() >= count:
+			break
 	return out
 
 
