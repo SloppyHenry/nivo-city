@@ -88,7 +88,10 @@ static func _normalized(e: Dictionary) -> Dictionary:
 		var r: Array = d["richtung"]
 		var dir := Vector3(float(r[0]), 0.0, float(r[1])).normalized()
 		var pos := Vector3(float(d["x"]), 0.0, float(d["z"]))
-		doors.append({"name": str(d.get("name", "tuer")), "pos": pos, "richtung": dir})
+		var deep := float(d.get("tiefe", 0.0))
+		doors.append(
+			{"name": str(d.get("name", "tuer")), "pos": pos, "richtung": dir, "tiefe": deep}
+		)
 	var r4: Array = e.get("rect", [0.0, 0.0, 0.0, 0.0])
 	var rect := Rect2(float(r4[0]), float(r4[1]), 0.0, 0.0)
 	rect.end = Vector2(float(r4[2]), float(r4[3]))

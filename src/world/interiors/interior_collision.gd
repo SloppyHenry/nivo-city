@@ -57,7 +57,10 @@ static func in_passage(p: Vector3, doors: Array) -> bool:
 		var rel := p - (door["pos"] as Vector3)
 		var dir: Vector3 = door["richtung"]
 		var side := Vector3(-dir.z, 0.0, dir.x)
-		if absf(rel.dot(side)) <= PASS_HALF_WIDTH and absf(rel.dot(dir)) <= PASS_HALF_DEPTH:
+		# `tiefe`: columns or steps in front of the door, cut free that far out.
+		var along := rel.dot(dir)
+		var out := maxf(float(door.get("tiefe", 0.0)), PASS_HALF_DEPTH)
+		if absf(rel.dot(side)) <= PASS_HALF_WIDTH and along >= -PASS_HALF_DEPTH and along <= out:
 			return true
 	return false
 

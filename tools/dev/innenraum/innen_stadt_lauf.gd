@@ -85,6 +85,16 @@ func _visit(key: String, site: int) -> Dictionary:
 	await _go(door - out * 1.4)
 	await _wait(0.4)
 	var inside := str(_game.place.get("gebaeude", "")) == InteriorGame.site_id(key, _xf(site))
+	# Really through the door, not only within the outline of the building.
+	var past := INF
+	if s.room_of(site) != null:
+		var local := s.room_of(site).to_local(_modes.avatar.position)
+		for d: Dictionary in entry["tueren"]:
+			past = (local - (d["pos"] as Vector3)).dot(d["richtung"])
+			break
+	if past > -0.5:
+		print("DAVOR %s %.2f m vor der Tür" % [key, past])
+	inside = inside and past <= -0.5
 	await _shot(key, "innen")
 	var room := s.room_of(site)
 	if not inside and room != null:

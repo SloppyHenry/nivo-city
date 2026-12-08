@@ -11,11 +11,14 @@ const INSET := 0.15
 const MIN_WIDTH := 3.0
 ## Doors the search cannot see (door parts or signs in the opening): [x, z].
 const FIXED_DOORS := {
-	"haeuser/stadthaus_laden": [[1.5, -4.25], [-1.75, -4.25]],
-	"haeuser/stadthaus_wohnen": [[-1.5, -4.25]],
+	"haeuser/stadthaus_laden": [[-1.25, -4.25], [2.0, -4.25]],
+	"haeuser/stadthaus_wohnen": [[0.75, -4.25]],
 	"bahnhofsviertel/pfandhaus": [[2.0, -4.1]],
 	"stadtbauten/parkhaus": [[2.0, -8.9]],
+	"wahrzeichen/museum": [[-1.37, -23.88]],
 }
+## Columns in front of a door: cut free this far out (m).
+const PORCHES := {"wahrzeichen/oper": 4.5}
 ## Shop floors without furniture in the model.
 const FURNISH := {
 	"haeuser/stadthaus_laden": "laden",
@@ -55,6 +58,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	if rooms.length() > 2:
 		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
 		out["tueren"] = _doors(key, shell)
+		if PORCHES.has(key):
+			out["tueren"][0]["tiefe"] = PORCHES[key]
 		return out
 	var rect := _inner_rect(shell)
 	var floors := maxi(floori(shell.get_aabb().end.y / HEIGHT), 1)
