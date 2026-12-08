@@ -1,12 +1,17 @@
 class_name WorldStore
 extends RefCounted
-## World state of a multiplayer server under `<root>/<welt>/welt.json`: map, clock and per
-## `spieler_id` profile, money and last position. Only the server reads and writes it.
+## World state of a multiplayer server under `<root>/<welt>/welt.sqlite` (rows per player,
+## written by Rust `WorldStoreNative`): map, clock, market and per `spieler_id` profile, money
+## and last position. An old `welt.json` is taken over once and kept as `welt.json.alt`.
+## Only the server reads and writes it.
 
 const ROOT := "user://server"
-const FILE := "welt.json"
+const FILE := "welt.sqlite"
+## Former whole-file format, migrated on first read.
+const LEGACY := "welt.json"
+const LEGACY_DONE := "welt.json.alt"
 ## An unreadable file is renamed to this so it doesn't get overwritten.
-const BROKEN := "welt.json.defekt"
+const BROKEN := "welt.sqlite.defekt"
 const VERSION := 1
 const MAX_BYTES := 8 * 1024 * 1024
 
@@ -62,30 +67,42 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 			record.token_hash = hash
 
 
-## Writes the state atomically via a temp file.
+## Writes the state in one transaction; only changed rows hit the disk.
 static func write(world: String, data: Dictionary) -> bool:
 	var target := path(world)
 	if target.is_empty() or DirAccess.make_dir_recursive_absolute(target.get_base_dir()) != OK:
 		return false
-	var tmp := target + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return false
-	var stored := f.store_string(JSON.stringify(data, "\t"))
-	f.close()
-	return stored and DirAccess.rename_absolute(tmp, target) == OK
+	return WorldStoreNative.write(ProjectSettings.globalize_path(target), JSON.stringify(data))
 
 
-## The world state; {} if there is none. An unreadable file is set aside.
+## The world state; {} if there is none. Takes over an old `welt.json` once.
 static func read(world: String) -> Dictionary:
 	var target := path(world)
-	if target.is_empty() or not FileAccess.file_exists(target):
+	if target.is_empty():
 		return {}
-	var f := FileAccess.open(target, FileAccess.READ)
-	var json := JSON.new()
-	if f != null and f.get_length() <= MAX_BYTES and json.parse(f.get_as_text()) == OK:
-		if json.data is Dictionary and int(str(json.data.get("version", 0))) == VERSION:
-			return json.data
+	var raw := WorldStoreNative.read(ProjectSettings.globalize_path(target))
+	if raw.is_empty() and not FileAccess.file_exists(target):
+		return _migrate(world)
+	var data: Variant = JSON.parse_string(raw)
+	if data is Dictionary and int(str(data.get("version", 0))) == VERSION:
+		return data
 	push_warning("Weltstand unlesbar, beiseitegelegt: %s" % target)
 	DirAccess.rename_absolute(target, target.get_base_dir().path_join(BROKEN))
 	return {}
+
+
+## Reads a legacy `welt.json`, stores it as SQLite and renames the file; {} if none.
+static func _migrate(world: String) -> Dictionary:
+	var legacy := path(world).get_base_dir().path_join(LEGACY)
+	if not FileAccess.file_exists(legacy):
+		return {}
+	var f := FileAccess.open(legacy, FileAccess.READ)
+	var json := JSON.new()
+	if f == null or f.get_length() > MAX_BYTES or json.parse(f.get_as_text()) != OK:
+		return {}
+	f.close()
+	if not json.data is Dictionary or int(str(json.data.get("version", 0))) != VERSION:
+		return {}
+	if write(world, json.data):
+		DirAccess.rename_absolute(legacy, legacy.get_base_dir().path_join(LEGACY_DONE))
+	return json.data

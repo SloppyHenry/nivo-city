@@ -22,6 +22,7 @@ pub mod post;
 mod post_node;
 mod praesenz;
 pub mod ruf;
+pub mod weltspeicher;
 
 use serde::Serialize;
 

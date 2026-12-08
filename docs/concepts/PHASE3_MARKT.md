@@ -22,7 +22,7 @@ pays pro rata without reputation. The character has no place in the world while 
 
 ## Order market
 
-One market per world, saved as `markt` in `welt.json` (dedicated servers; listen servers have no
+One market per world, saved as `markt` in `welt.sqlite` (dedicated servers; listen servers have no
 companion and no market).
 
 - **Posting** (`auftrag_einstellen` `{titel ≤ 60, text ≤ 300, art, lohn, tage}`): `art` is

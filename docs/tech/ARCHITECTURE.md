@@ -87,7 +87,7 @@ Client and server only talk through messages (`GameLink`). Three ways to start, 
 | Listen server (Multiplayer → Host) | `GameHost` in the world, listens once it is ready | `LocalLink` | `NetLink`, `IrohGameLink` |
 | Dedicated (`-- --server`) | `dedicated_server.tscn`, no rendered world | – | `NetLink` |
 
-In multiplayer only the server saves (`user://server/<world>/welt.json`).
+In multiplayer only the server saves (`user://server/<world>/welt.sqlite`, SQLite via Rust `WorldStoreNative`: one row per player and per top-level part, only changed rows are written; an old `welt.json` is migrated once and kept as `welt.json.alt`).
 
 ### Avatar profile
 
