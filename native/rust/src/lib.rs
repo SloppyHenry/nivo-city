@@ -11,6 +11,7 @@ use godot::prelude::*;
 
 mod car_gaps;
 mod fern;
+mod interior;
 mod interior_slice;
 mod iroh_lan;
 mod iroh_link;
