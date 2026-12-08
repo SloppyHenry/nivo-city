@@ -39,6 +39,9 @@ func request(model_key: String, floor_index: int, with_shell := false) -> void:
 	if _models.has(model_key):
 		_start(job, model_key, null, floor_index, with_shell)
 		return
+	if bool(catalog.entry(model_key).get("erzeugt", false)):
+		_start(job, model_key, null, floor_index, with_shell)
+		return
 	var want := Vector2i(floor_index, int(with_shell))
 	if _waiting.has(model_key):
 		if not (_waiting[model_key] as Array).has(want):
@@ -120,7 +123,9 @@ func _start(job: String, key: String, scene: PackedScene, floor_index: int, shel
 ## Runs in the thread: model (if new) and floor data.
 ## [want]: {key, entry, etage, huelle}.
 func _build(job: String, scene: PackedScene, m: InteriorModel, want: Dictionary) -> void:
-	if m == null:
+	if m == null and bool(want["entry"].get("erzeugt", false)):
+		m = InteriorGeneratedModel.from_entry(want["key"], want["entry"])
+	elif m == null:
 		m = InteriorModel.from_scene(want["key"], scene, want["entry"])
 	var data := m.floor_data(want["etage"], want["huelle"]) if m != null else {}
 	_mutex.lock()

@@ -56,6 +56,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		cs.shape = shape
 		body.add_child(cs)
 	_add_lift_floors(body)
+	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
 		_floor_node.add_child(_light(l))
 	add_child(_floor_node)
@@ -76,6 +77,14 @@ func floors() -> int:
 
 func floor_y(index: int) -> float:
 	return model.floor_y(index)
+
+
+## Floor of a figure at [world_pos]; in stair houses taken from its height.
+func floor_of(world_pos: Vector3) -> int:
+	var levels := model.stair_levels() if model != null else 0
+	if levels == 0:
+		return current_floor
+	return InteriorMesh.floor_of(to_local(world_pos).y, model.floor_height, levels)
 
 
 ## Arrival point inside behind door [door] on the current floor.

@@ -9,7 +9,7 @@ func test_catalog_reads_game_file() -> void:
 	var cat := InteriorCatalog.load_file()
 	assert_true(cat.has(BUDE), "Pommesbude ist betretbar.")
 	assert_true(cat.has(WOHN), "mt_wohn ist betretbar.")
-	assert_false(cat.has("hochhaeuser/artdeco"), "Nicht gelistet = zu.")
+	assert_false(cat.has("industrie/tanklager"), "Kein Haus = zu.")
 	var door: Dictionary = (cat.entry(BUDE)["tueren"] as Array)[0]
 	assert_almost_eq((door["richtung"] as Vector3).z, -1.0, 0.001)
 

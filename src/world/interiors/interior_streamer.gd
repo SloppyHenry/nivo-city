@@ -10,6 +10,8 @@ signal floor_shown(model_key: String, floor_index: int)
 ## Elevator arrived, doors are open again.
 signal lift_arrived(site: int, floor_index: int)
 
+## Seamless interiors loaded or loading at once (dense streets have many doors).
+const MAX_ROOMS := 2
 ## Preload from this distance to the door (m) if the view roughly faces the door.
 const PREFETCH_DIST := 25.0
 const FACING_DOT := 0.2
@@ -26,6 +28,9 @@ const SETTLE_MS := 300
 var loader := InteriorLoader.new()
 ## Building: {key, xf: Transform3D, shell: Node|null, room: InteriorRoom|null, fern_seit: float}.
 var _sites: Array[Dictionary] = []
+var _index := InteriorIndex.new()
+## Sites with a room.
+var _loaded: PackedInt32Array = []
 ## Running ride: {site, body: Node3D}; empty = none.
 var _ride: Dictionary = {}
 ## Waiting requests: {site, etage, hülle}.
@@ -33,6 +38,8 @@ var _wanted: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	InteriorGeneratedModel.prepare()
+	InteriorFurniture.preload_models()
 	loader.name = "Lader"
 	add_child(loader)
 	loader.floor_ready.connect(_on_floor_ready)
@@ -43,6 +50,8 @@ func _ready() -> void:
 ## A node is hidden, an [InteriorCityShell] is switched off.
 func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 	_sites.append({"key": model_key, "xf": xf, "shell": shell, "room": null, "fern_seit": 0.0})
+	var entry := loader.catalog.entry(model_key) if loader.catalog != null else {}
+	_index.add(xf, entry, bool(entry.get("instanz", false)))
 	return _sites.size() - 1
 
 
@@ -65,23 +74,62 @@ func room_of(site: int) -> InteriorRoom:
 
 ## Call every frame with position and facing (xz) of the figure.
 func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
-	for i: int in _sites.size():
+	for i: int in _loaded.duplicate():
+		_keep_or_release(i, pos, now_s)
+	var budget := MAX_ROOMS
+	for i: int in _index.near(pos, PREFETCH_DIST):
 		var s := _sites[i]
-		if bool(s.get("instanz", false)):
-			continue
-		var d := _door_distance(s, pos)
 		var to_door := _door_world(s) - pos
 		var facing := Vector2(forward.x, forward.z).dot(Vector2(to_door.x, to_door.z).normalized())
-		_set_inside(s, s["room"] != null and (s["room"] as InteriorRoom).contains(pos))
-		if d <= PREFETCH_DIST and (facing >= FACING_DOT or d < 6.0) and s["room"] == null:
+		if facing < FACING_DOT and _index.distance(i, pos) >= 6.0:
+			continue
+		if s["room"] == null:
 			_want(i, 0, false)
-		if d > RELEASE_DIST and s["room"] != null:
-			if float(s["fern_seit"]) == 0.0:
-				s["fern_seit"] = now_s
-			elif now_s - float(s["fern_seit"]) >= RELEASE_AFTER:
-				_release(i)
-		else:
-			s["fern_seit"] = 0.0
+		budget -= 1
+		if budget == 0:
+			break
+	while _loaded.size() > MAX_ROOMS and _release_farthest(pos):
+		pass
+
+
+func loaded() -> PackedInt32Array:  ## Sites with a room.
+	return _loaded
+
+
+## Flat distance to the closest door of [site].
+func door_distance(site: int, pos: Vector3) -> float:
+	return _index.distance(site, pos)
+
+
+func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
+	var s := _sites[i]
+	if bool(s.get("instanz", false)):
+		return
+	var inside := (s["room"] as InteriorRoom).contains(pos)
+	_set_inside(s, inside)
+	if inside or _index.distance(i, pos) <= RELEASE_DIST:
+		s["fern_seit"] = 0.0
+	elif float(s["fern_seit"]) == 0.0:
+		s["fern_seit"] = now_s
+	elif now_s - float(s["fern_seit"]) >= RELEASE_AFTER:
+		_release(i)
+
+
+## Releases the farthest room the figure is not in; false if there is none.
+func _release_farthest(pos: Vector3) -> bool:
+	var far := -1
+	var far_d := 0.0
+	for i: int in _loaded:
+		var s := _sites[i]
+		if bool(s.get("instanz", false)) or bool(s.get("drin", false)):
+			continue
+		var d := _index.distance(i, pos)
+		if d > far_d:
+			far = i
+			far_d = d
+	if far >= 0:
+		_release(far)
+	return far >= 0
 
 
 ## If the figure is inside the building, its city shell is off and the room shows
@@ -194,6 +242,8 @@ func _on_floor_ready(model_key: String, floor_index: int) -> void:
 			continue
 		_wanted.erase(w)
 		_show(s, data)
+		if not _loaded.has(int(w["site"])):
+			_loaded.append(int(w["site"]))
 		floor_shown.emit(model_key, floor_index)
 
 
@@ -218,8 +268,12 @@ func _release(site: int) -> void:
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).queue_free()
 		s["room"] = null
+	_loaded.erase(site)
 	_set_inside(s, false)
 	s["fern_seit"] = 0.0
+	for other: int in _loaded:
+		if _sites[other]["key"] == s["key"]:
+			return
 	loader.release(s["key"])
 
 
@@ -244,8 +298,3 @@ func _first_door(s: Dictionary) -> Dictionary:
 func _door_world(s: Dictionary) -> Vector3:
 	var local: Vector3 = _first_door(s).get("pos", Vector3.ZERO)
 	return (s["xf"] as Transform3D) * local
-
-
-func _door_distance(s: Dictionary, pos: Vector3) -> float:
-	var door := _door_world(s)
-	return Vector2(door.x - pos.x, door.z - pos.z).length()

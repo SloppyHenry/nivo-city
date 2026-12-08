@@ -11,7 +11,8 @@ signal closed
 ## Key W: to your own apartment ([method build] with [param home]).
 signal home_chosen
 
-const COLUMNS := 4
+## Columns of keys; high towers get a wider pad so it stays inside the cabin.
+const MIN_COLUMNS := 4
 const KEY := 0.058
 const GAP := 0.014
 const MARGIN := 0.04
@@ -20,6 +21,7 @@ const DISPLAY := 0.07
 const CAM_DIST := 0.62
 
 var floors := 1
+var columns := MIN_COLUMNS
 var selected := 0
 var is_open := false
 var _keys: Array[MeshInstance3D] = []
@@ -33,16 +35,17 @@ var _target := -1
 func build(floor_count: int, home := false) -> void:
 	floors = maxi(floor_count, 1)
 	var keys := floors + int(home)
-	var rows := ceili(float(keys) / COLUMNS)
+	columns = maxi(MIN_COLUMNS, ceili(sqrt(float(keys))))
+	var rows := ceili(float(keys) / columns)
 	var size := Vector2(
-		COLUMNS * (KEY + GAP) - GAP + 2 * MARGIN, rows * (KEY + GAP) - GAP + 2 * MARGIN + DISPLAY
+		columns * (KEY + GAP) - GAP + 2 * MARGIN, rows * (KEY + GAP) - GAP + 2 * MARGIN + DISPLAY
 	)
 	add_child(
 		_box(Vector3(size.x, size.y, 0.02), Vector3(0, 0, -0.01), NeonPalette.METAL_DARK, 0.0)
 	)
 	for i: int in keys:
-		var col := i % COLUMNS
-		var row := i / COLUMNS
+		var col := i % columns
+		var row := i / columns
 		var p := Vector3(
 			-size.x / 2 + MARGIN + KEY / 2 + col * (KEY + GAP),
 			-size.y / 2 + MARGIN + KEY / 2 + row * (KEY + GAP),
@@ -100,7 +103,7 @@ func close() -> void:
 
 ## Auswahl verschieben (Spalten/Reihen, Reihe 0 unten).
 func move(dx: int, dy: int) -> void:
-	selected = clampi(selected + dx + dy * COLUMNS, 0, _keys.size() - 1)
+	selected = clampi(selected + dx + dy * columns, 0, _keys.size() - 1)
 	_refresh()
 
 

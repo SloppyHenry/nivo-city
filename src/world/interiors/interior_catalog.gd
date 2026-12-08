@@ -1,24 +1,34 @@
 class_name InteriorCatalog
 extends RefCounted
-## Which buildings can be entered: reads `innenraeume.json`. Only listed
-## models have interiors; broken entries are skipped with a warning.
+## Which buildings can be entered: reads `gebaeude.json` (generated, every house
+## of the city) and `innenraeume.json` (by hand, wins). Broken entries are skipped
+## with a warning.
 
 const PATH := "res://resources/interiors/innenraeume.json"
+const CITY := "res://resources/interiors/gebaeude.json"
 const ARTS: PackedStringArray = ["laden", "lokal", "dienst", "wohnhaus", "wohnung", "gefaengnis"]
 
 var _entries: Dictionary = {}
 
 
-## Catalog from [path] (default: game file).
-static func load_file(path := PATH) -> InteriorCatalog:
+## Catalog from [path]; without it both game files.
+static func load_file(path := "") -> InteriorCatalog:
 	var cat := InteriorCatalog.new()
+	if path.is_empty():
+		cat._read_path(CITY)
+		cat._read_path(PATH)
+	else:
+		cat._read_path(path)
+	return cat
+
+
+func _read_path(path: String) -> void:
 	var text := FileAccess.get_file_as_string(path)
 	var data: Variant = JSON.parse_string(text)
 	if data is Dictionary:
-		cat.read(data as Dictionary)
+		read(data as Dictionary)
 	else:
 		push_warning("Innenräume: %s nicht lesbar" % path)
-	return cat
 
 
 ## Takes all valid entries from [data] (keys with "_" are notes).
@@ -43,7 +53,8 @@ func keys() -> PackedStringArray:
 
 
 ## Entry {art, ganz, instanz (special location with fade), stock_start,
-## tueren: [{name, pos: Vector3, richtung: Vector3}]}.
+## tueren: [{name, pos: Vector3, richtung: Vector3}], moebel ("", "laden", "lokal"),
+## erzeugt (interior generated from rect: Rect2 and etagen)}.
 func entry(key: String) -> Dictionary:
 	return _entries.get(key, {})
 
@@ -78,7 +89,14 @@ static func _normalized(e: Dictionary) -> Dictionary:
 		var dir := Vector3(float(r[0]), 0.0, float(r[1])).normalized()
 		var pos := Vector3(float(d["x"]), 0.0, float(d["z"]))
 		doors.append({"name": str(d.get("name", "tuer")), "pos": pos, "richtung": dir})
+	var r4: Array = e.get("rect", [0.0, 0.0, 0.0, 0.0])
+	var rect := Rect2(float(r4[0]), float(r4[1]), 0.0, 0.0)
+	rect.end = Vector2(float(r4[2]), float(r4[3]))
 	return {
+		"moebel": str(e.get("moebel", "")),
+		"erzeugt": bool(e.get("erzeugt", false)),
+		"rect": rect,
+		"etagen": int(e.get("etagen", 1)),
 		"art": str(e["art"]),
 		"ganz": bool(e.get("ganz", false)),
 		"instanz": bool(e.get("instanz", false)),
