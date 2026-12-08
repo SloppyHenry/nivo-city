@@ -14,6 +14,7 @@ const FIXED_DOORS := {
 	"haeuser/stadthaus_laden": [[1.5, -4.25], [-1.75, -4.25]],
 	"haeuser/stadthaus_wohnen": [[-1.5, -4.25]],
 	"bahnhofsviertel/pfandhaus": [[2.0, -4.1]],
+	"stadtbauten/parkhaus": [[2.0, -8.9]],
 }
 ## Shop floors without furniture in the model.
 const FURNISH := {

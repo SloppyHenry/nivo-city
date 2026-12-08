@@ -155,7 +155,7 @@ func _trim() -> void:
 	while _floor_order.size() > MAX_FLOORS:
 		_floors.erase(_floor_order.pop_front())
 	while _model_order.size() > MAX_MODELS:
-		_models.erase(_model_order.pop_front())
+		drop_model(_model_order[0])  # floors without their model would be unusable
 
 
 static func _touch(order: Array[String], item: String) -> void:

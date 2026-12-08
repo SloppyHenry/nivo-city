@@ -159,12 +159,20 @@ func _parts(with_shell: bool) -> Array[Array]:
 	return out
 
 
-## Height of the inner floor at the doors (top floor value of the rooms, floor 0).
+## Height of the inner floor at the first door: that of the closest ground floor
+## room (raised stages deeper inside must not lift the door ramp).
 func _door_floor() -> float:
+	var doors: Array = entry.get("tueren", [])
+	var at: Vector3 = doors[0]["pos"] if not doors.is_empty() else Vector3.ZERO
 	var top := 0.0
+	var best := INF
 	for r: Variant in _rooms:
-		if int((r as Dictionary).get("etage", 0)) == 0:
-			top = maxf(top, float((r as Dictionary).get("boden_z", 0.0)))
+		var room := r as Dictionary
+		var c := _room_center(room)
+		var d := Vector2(c.x - at.x, c.z - at.z).length()
+		if int(room.get("etage", 0)) == 0 and d < best:
+			best = d
+			top = float(room.get("boden_z", 0.0))
 	return top
 
 

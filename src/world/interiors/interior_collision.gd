@@ -75,9 +75,23 @@ static func _add_surface(arrays: Array, doors: Array, out: PackedVector3Array) -
 		var flat := absf((b - a).cross(c - a).normalized().y) > 0.95
 		if not doors.is_empty() and (not flat or mid.y > FLAT_LOW) and in_passage(mid, doors):
 			continue
+		# Wide ledges reach into the opening although their middle lies outside.
+		if flat and mid.y > FLAT_LOW and _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
+			continue
 		out.append(a)
 		out.append(b)
 		out.append(c)
+
+
+static func _reaches_passage(box: AABB, b: Vector3, c: Vector3, doors: Array) -> bool:
+	box = box.expand(b).expand(c)
+	for d: Variant in doors:
+		var door := d as Dictionary
+		var pos: Vector3 = door["pos"]
+		var near := pos.clamp(box.position, box.end)
+		if in_passage(Vector3(near.x, box.position.y, near.z), doors):
+			return true
+	return false
 
 
 static func _add_ramp(door: Dictionary, floor_top: float, out: PackedVector3Array) -> void:

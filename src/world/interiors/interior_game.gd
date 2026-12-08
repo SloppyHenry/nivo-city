@@ -191,7 +191,8 @@ func _near_room(p: Vector3) -> int:
 	for i: int in streamer.loaded():
 		if i >= _ids.size() or _ids[i].is_empty():
 			continue
-		if streamer.room_of(i).contains(p) or streamer.door_distance(i, p) <= NEAR_DOOR:
+		var room := streamer.room_of(i)
+		if room.contains(p) or streamer.door_distance(i, p) <= NEAR_DOOR or room.at_entrance(p):
 			return i
 	return -1
 

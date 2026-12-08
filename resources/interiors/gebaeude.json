@@ -88,7 +88,7 @@
 	"stadtbauten/kaufhaus": {"art":"laden","ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":8.5,"z":-7.75}]},
 	"stadtbauten/kino": {"art":"dienst","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":6.5,"z":-8.87}]},
 	"stadtbauten/lagerhalle": {"art":"dienst","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-6.5,"z":-8.5}]},
-	"stadtbauten/parkhaus": {"art":"dienst","ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-8.86}]},
+	"stadtbauten/parkhaus": {"art":"dienst","ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":2.0,"z":-8.9}]},
 	"stadtbauten/supermarkt": {"art":"laden","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":10.5,"z":-7.62}]},
 	"wahrzeichen/bibliothek": {"art":"dienst","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-21.75}]},
 	"wahrzeichen/hauptbahnhof": {"art":"dienst","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-0.5,"z":-26.12}]},

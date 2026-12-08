@@ -23,8 +23,8 @@ func start(args: PackedStringArray) -> void:
 	var first := {}
 	for i: int in _game.site_count():
 		var key := _game.streamer.site_key(i)
-		if not first.has(key):
-			first[key] = i
+		var list: Array = first.get_or_add(key, [])
+		list.append(i)
 	print("Gebäude in der Stadt: %d, Modelle: %d" % [_game.site_count(), first.size()])
 	var keys := first.keys()
 	keys.sort()
@@ -36,7 +36,13 @@ func start(args: PackedStringArray) -> void:
 		if not only.is_empty() and not only.has(key.get_file()):
 			continue
 		total += 1
-		var r := await _visit(key, first[key])
+		# A single copy can be blocked from outside (neighbour, furniture): try three.
+		var r := {}
+		for n: int in mini((first[key] as Array).size(), 3):
+			r = await _visit(key, first[key][n])
+			if r["ok"]:
+				break
+			print("Versuch %d bei %s ging nicht" % [n + 1, key])
 		ok += int(r["ok"])
 		worst = maxf(worst, r["ms"])
 		print("STADT | %s | %s" % [key, r["text"]])
@@ -62,7 +68,12 @@ func _visit(key: String, site: int) -> Dictionary:
 	var s := _game.streamer
 	var door := s.door_world(site)
 	var out := s.door_outward(site)
-	_modes.put(Vector2(door.x + out.x * 9.0, door.z + out.z * 9.0), atan2(-out.x, -out.z), 1)
+	# Behind the front of the building, so recessed doors are approached from outside.
+	var entry := s.loader.catalog.entry(key)
+	var box := BuildingAssets.rect(key)
+	var deep := maxf((entry["tueren"][0]["pos"] as Vector3).z - box.position.y, 0.0)
+	var from := door + out * (deep + 5.0)
+	_modes.put(Vector2(from.x, from.z), atan2(-out.x, -out.z), 1)
 	s.loader.drop_model(key)
 	await _wait(1.2)
 	_frames = PackedFloat32Array()
@@ -76,6 +87,15 @@ func _visit(key: String, site: int) -> Dictionary:
 	var inside := str(_game.place.get("gebaeude", "")) == InteriorGame.site_id(key, _xf(site))
 	await _shot(key, "innen")
 	var room := s.room_of(site)
+	if not inside and room != null:
+		var local := room.to_local(_modes.avatar.position)
+		var doors: Array = s.loader.catalog.entry(key)["tueren"]
+		print(
+			(
+				"HÄNGT %s lokal %s Tür %s Kasten %s"
+				% [key, local.snapped(Vector3.ONE * 0.01), doors[0]["pos"], room.model.bounds]
+			)
+		)
 	var info := "kein Raum"
 	var floors := ""
 	if room != null:
@@ -88,9 +108,12 @@ func _visit(key: String, site: int) -> Dictionary:
 			floors += await _ride(key, site, room)
 	_phase = key.get_file() + " verlassen"
 	await _go(door - out * 1.2)
-	await _go(door + out * 4.0)
+	await _go(door + out * (deep + 3.0))
 	await _wait(0.3)
 	var left := _game.place.is_empty()
+	if inside and not left:
+		var at := s.room_of(site).to_local(_modes.avatar.position)
+		print("BLEIBT %s lokal %s Ort %s" % [key, at.snapped(Vector3.ONE * 0.01), _game.place])
 	var ms := 0.0
 	var slow := 0
 	for f: float in _frames:
