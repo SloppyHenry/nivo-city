@@ -1,7 +1,7 @@
 extends SceneTree
 ## Walks into one building of every house model in the real game and out again.
 ##   godot --always-on-top --path . --resolution 1280x720 --script tools/dev/innenraum/innen_stadt.gd \
-##     -- [--bilder] [--nur=name,name]
+##     -- [--bilder] [--nur=name,name] [--ohne-innen]
 ## Images: user://innen_stadt/*.png. End: one line per model, "INNEN STADT ERGEBNIS".
 
 

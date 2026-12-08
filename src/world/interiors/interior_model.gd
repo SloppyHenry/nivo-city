@@ -53,7 +53,7 @@ var _lights: Array[Dictionary] = []
 
 ## Model from the loaded scene; null without a scene.
 static func from_scene(
-	model_key: String, scene: PackedScene, catalog_entry: Dictionary
+	model_key: String, scene: PackedScene, catalog_entry: Dictionary, read := {}
 ) -> InteriorModel:
 	if scene == null:
 		return null
@@ -73,15 +73,15 @@ static func from_scene(
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	if m._inner == null and m._shell == null and not m.is_instance():
 		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
-		m._extra = [GlbFlattener.flatten(root, ["_fern"])]
-		m.bounds = m._extra[0].get_aabb()
+		m._extra_s = [GlbFlattener.surfaces_of(root, ["_fern"], read)]
+		m.bounds = InteriorMesh.bounds_of(m._extra_s[0])
 		m._unsplit = true
 	elif m._inner == null:  # Nur-Innen-Modell (Wohnung)
 		m._extra = InteriorMesh.all_meshes(root)
-	m._inner_s = InteriorMesh.surfaces(m._inner)
-	m._shell_s = InteriorMesh.surfaces(m._shell)
+	m._inner_s = InteriorMesh.surfaces(m._inner, read)
+	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	for mesh: ArrayMesh in m._extra:
-		m._extra_s.append(InteriorMesh.surfaces(mesh))
+		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
 	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
 	m._face_lifts()

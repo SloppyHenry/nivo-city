@@ -32,6 +32,21 @@ static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := 
 	return mesh
 
 
+## Like [method flatten], but as [[arrays, material], …] without building a mesh;
+## [read] holds mesh data copied earlier (mesh -> same layout).
+static func surfaces_of(root: Node3D, skip_parts: PackedStringArray, read: Dictionary) -> Array:
+	var buckets := {}
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if not _skipped(mi, root, skip_parts):
+			_merge_mesh(buckets, mi, _relative(mi, root), false, read)
+	var out := []
+	for key: Variant in buckets.keys():
+		var arrays: Array = buckets[key]["arrays"]
+		_trim_empty(arrays)
+		out.append([arrays, key as Material if key is Material else null])
+	return out
+
+
 ## Like [method flatten], but only parts whose name (or an ancestor's)
 ## ends with [suffix] – e.g. the coarse `_fern` mesh of the far stage.
 static func flatten_suffix(root: Node3D, suffix: String, merge_plain := false) -> ArrayMesh:
@@ -170,12 +185,12 @@ static func _relative(node: Node3D, root: Node3D) -> Transform3D:
 
 ## Sorts a mesh with all its surfaces into the material buckets.
 static func _merge_mesh(
-	buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D, merge_plain: bool
+	buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D, merge_plain: bool, read := {}
 ) -> void:
 	var mesh := mi.mesh
 	var count := mesh.get_surface_count()
 	for s: int in count:
-		var arrays := mesh.surface_get_arrays(s)
+		var arrays: Array = read[mesh][s][0] if read.has(mesh) else mesh.surface_get_arrays(s)
 		var material: Material = mesh.surface_get_material(s)
 		if material == null:
 			material = mi.material_override

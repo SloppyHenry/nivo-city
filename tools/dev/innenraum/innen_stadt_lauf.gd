@@ -9,6 +9,7 @@ var _modes: PlayerModeSwitch = null
 var _game: InteriorGame = null
 var _pictures := false
 var _phase := ""
+var _catalog: InteriorCatalog = null
 
 
 func start(args: PackedStringArray) -> void:
@@ -20,6 +21,9 @@ func start(args: PackedStringArray) -> void:
 	if not await _boot():
 		print("INNEN STADT ERGEBNIS FEHLER: Welt nicht bereit")
 		return
+	_catalog = _game.streamer.loader.catalog
+	if args.has("--ohne-innen"):
+		_game.streamer.loader.catalog = null  # baseline: the same walks, nothing is loaded
 	var first := {}
 	for i: int in _game.site_count():
 		var key := _game.streamer.site_key(i)
@@ -69,7 +73,7 @@ func _visit(key: String, site: int) -> Dictionary:
 	var door := s.door_world(site)
 	var out := s.door_outward(site)
 	# Behind the front of the building, so recessed doors are approached from outside.
-	var entry := s.loader.catalog.entry(key)
+	var entry := _catalog.entry(key)
 	var box := BuildingAssets.rect(key)
 	var deep := maxf((entry["tueren"][0]["pos"] as Vector3).z - box.position.y, 0.0)
 	var from := door + out * (deep + 5.0)
@@ -99,7 +103,7 @@ func _visit(key: String, site: int) -> Dictionary:
 	var room := s.room_of(site)
 	if not inside and room != null:
 		var local := room.to_local(_modes.avatar.position)
-		var doors: Array = s.loader.catalog.entry(key)["tueren"]
+		var doors: Array = _catalog.entry(key)["tueren"]
 		print(
 			(
 				"HÄNGT %s lokal %s Tür %s Kasten %s"
