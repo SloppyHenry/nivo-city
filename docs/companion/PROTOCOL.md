@@ -64,7 +64,7 @@ Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections pe
 | `modus` | `hell`, `dunkel`, `system` | `dunkel` |
 | `akzent` | `#rrggbb` | `#7b5cff` |
 | `schrift` | `klein`, `normal`, `gross` | `normal` |
-| `anordnung` | up to 64 app ids, no duplicates | `[]` |
+| `anordnung` | up to 64 ids, no duplicates (home screen layout, see below) | `[]` |
 | `sprache` | `de`, `en` | `de` |
 | `zeitformat` | `24h`, `12h` | `24h` |
 | `einheiten` | `metrisch`, `imperial` | `metrisch` |
@@ -74,7 +74,9 @@ Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections pe
 | `installiert` | read-only here; changed by `app_aendern` | system apps and jobs |
 | `profilbild` | face expression id | `froh` |
 
-An app id is 1–32 characters of `a-z 0-9 _ . -`. One invalid value refuses the whole change.
+`anordnung` is the app's home screen: grid entries, the marker `_dock`, then the dock apps;
+`w.<kind>` entries are widgets. The server only checks the ids. An app id is 1–32 characters of
+`a-z 0-9 _ . -`. One invalid value refuses the whole change.
 The privacy options are stored only; nothing enforces them yet.
 
 ## The phone in the game (`handy_status`)
