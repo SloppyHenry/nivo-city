@@ -14,5 +14,49 @@
 		"lohn": 30,
 		"ruf_ansehen": 2,
 		"kontakt": "npc:bauhof_leiter"
+	},
+	{
+		"id": "hunde_ausfuehren",
+		"name": "Hunde ausführen",
+		"dauer": 1200,
+		"lohn": 110,
+		"ruf_ansehen": 1,
+		"kontakt": "npc:hundesitter"
+	},
+	{
+		"id": "pakete_ausfahren",
+		"name": "Pakete ausfahren",
+		"dauer": 1800,
+		"lohn": 180,
+		"ruf_ansehen": 1,
+		"min_ansehen": 22,
+		"kontakt": "npc:paketdienst"
+	},
+	{
+		"id": "kurierfahrt",
+		"name": "Kurierfahrt ohne Fragen",
+		"dauer": 2700,
+		"lohn": 320,
+		"ruf_ansehen": -1,
+		"ruf_strasse": 3,
+		"kontakt": "npc:der_mann"
+	},
+	{
+		"id": "nachtschicht_lager",
+		"name": "Nachtschicht im Lager",
+		"dauer": 3600,
+		"lohn": 400,
+		"ruf_ansehen": 2,
+		"min_ansehen": 25,
+		"kontakt": "npc:lager_chef"
+	},
+	{
+		"id": "baustelle",
+		"name": "Baustelle (Tagschicht)",
+		"dauer": 14400,
+		"lohn": 1500,
+		"ruf_ansehen": 3,
+		"min_ansehen": 30,
+		"kontakt": "npc:bauhof_leiter"
 	}
 ]

@@ -36,12 +36,15 @@ static func capture(core: ServerCore) -> Dictionary:
 		"karte": core.map_info,
 		"uhr": core.clock.to_dict(),
 		"spieler": players,
+		"markt": core.market,
 	}
 
 
 ## Takes a read state into [param core]; broken parts give defaults.
 static func apply(core: ServerCore, data: Dictionary) -> void:
 	core.restore_clock(ServerSections.clock(data.get("uhr")))
+	var market: Variant = data.get("markt")
+	core.market = MarketRules.sanitize(market if market is Dictionary else {})
 	var players: Variant = data.get("spieler")
 	if not players is Dictionary:
 		return

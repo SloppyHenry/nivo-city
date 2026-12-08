@@ -2,5 +2,9 @@
 	{"id": "npc:haendler", "name": "Händler Kalle", "rolle": "haendler", "start": true},
 	{"id": "npc:tierarzt", "name": "Tierärztin Dr. Wolke", "rolle": "tierarzt", "start": true},
 	{"id": "npc:imbiss_chefin", "name": "Imbiss-Chefin Rosi", "rolle": "auftraggeber"},
-	{"id": "npc:bauhof_leiter", "name": "Bauhof-Leiter Mertens", "rolle": "auftraggeber"}
+	{"id": "npc:bauhof_leiter", "name": "Bauhof-Leiter Mertens", "rolle": "auftraggeber"},
+	{"id": "npc:paketdienst", "name": "Disponentin Yildiz", "rolle": "auftraggeber"},
+	{"id": "npc:lager_chef", "name": "Lagerchef Brandt", "rolle": "auftraggeber"},
+	{"id": "npc:hundesitter", "name": "Frau Paulsen", "rolle": "auftraggeber"},
+	{"id": "npc:der_mann", "name": "Der Mann im Hinterhof", "rolle": "auftraggeber"}
 ]

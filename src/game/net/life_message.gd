@@ -37,9 +37,16 @@ const FIELDS: Dictionary = {
 	PhoneMessage.POST_STAND: {"spieler_id": T, "post": M},
 	PhoneMessage.ANGEBOT: {"spieler_id": T, "apps": GameMessage.Kind.LIST},
 	PhoneMessage.SPIELER: {"spieler_id": T, "anfrage_id": W, "liste": GameMessage.Kind.LIST},
+	MarketMessage.MARKT_HOLEN: {"anfrage_id": W, "spieler_id": T},
+	MarketMessage.AUFTRAG_EINSTELLEN:
+	{"anfrage_id": W, "spieler_id": T, "titel": T, "text": T, "art": T, "lohn": W, "tage": W},
+	MarketMessage.AUFTRAG_AENDERN: {"anfrage_id": W, "spieler_id": T, "auftrag": T, "aktion": T},
+	MarketMessage.MARKT_STAND: {"spieler_id": T, "auftraege": GameMessage.Kind.LIST},
 }
 const OPTIONAL: Dictionary = {
-	LEBEN_GEAENDERT: {"anfrage_id": W}, HANDY_GEAENDERT: {"anfrage_id": W}
+	LEBEN_GEAENDERT: {"anfrage_id": W},
+	HANDY_GEAENDERT: {"anfrage_id": W},
+	MarketMessage.MARKT_STAND: {"anfrage_id": W},
 }
 
 

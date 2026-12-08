@@ -15,6 +15,8 @@ pub mod jobs;
 pub mod kontakte;
 pub mod laden;
 mod lesen;
+pub mod markt;
+mod markt_node;
 mod node;
 pub mod post;
 mod post_node;

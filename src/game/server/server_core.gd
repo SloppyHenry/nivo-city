@@ -20,8 +20,7 @@ const ERR_AVATAR := "avatar"
 const ERR_TOKEN := "token"
 ## Maximum number of guests (the local player doesn't count).
 const MAX_GUESTS := 16
-## A world remembers at most this many players (names are freely chosen).
-const MAX_KNOWN := 1000
+const MAX_KNOWN := 1000  # players a world remembers at most (names are free)
 
 var clock := GameClock.new()
 ## Unix seconds for shifts; tests set their own.
@@ -49,6 +48,7 @@ var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
+var market: Dictionary = {}  # the order market, section `markt` of the world ([MarketDesk])
 
 
 ## Requests a connection may make before logging in.

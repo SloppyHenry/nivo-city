@@ -15,6 +15,9 @@ const ALLOWED := [
 	PhoneMessage.NACHRICHT_SENDEN,
 	PhoneMessage.POST_GELESEN,
 	PhoneMessage.SPIELER_LISTE,
+	MarketMessage.MARKT_HOLEN,
+	MarketMessage.AUFTRAG_EINSTELLEN,
+	MarketMessage.AUFTRAG_AENDERN,
 ]
 const EVENTS := [
 	LifeMessage.LEBEN_GEAENDERT,
@@ -23,9 +26,12 @@ const EVENTS := [
 	PhoneMessage.NACHRICHT_NEU,
 	PhoneMessage.POST_STAND,
 	PhoneMessage.SPIELER,
+	MarketMessage.MARKT_STAND,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
 const SETTLE_SECONDS := 1.0
+## Deadlines of the order market are settled this often (s).
+const MARKET_SECONDS := 30.0
 const MUTED_TEXT := "Schreiben ist für dich gerade gesperrt"
 const FULL_TEXT := "Dieser Server kennt schon zu viele Spieler"
 
@@ -35,6 +41,7 @@ var _send: Callable
 ## Accounts with at least one app connected.
 var _watched: Dictionary[String, bool] = {}
 var _since: float = 0.0
+var _market_since: float = 0.0
 
 
 func _init(hub: ServerHub, send: Callable) -> void:
@@ -69,6 +76,10 @@ func clear() -> void:
 
 func tick(delta: float) -> void:
 	_since += delta
+	_market_since += delta
+	if _market_since >= MARKET_SECONDS:
+		_market_since = 0.0
+		_hub.deliver(MarketDesk.settle(_hub.core))
 	if _since < SETTLE_SECONDS:
 		return
 	_since = 0.0
@@ -114,6 +125,8 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	var type := str(msg["typ"])
 	if type == PhoneMessage.NACHRICHT_SENDEN and not _may_write(account):
 		replies = [GameMessage.error(ChatRelay.ERR_CHAT, MUTED_TEXT, msg)]
+	elif type in MarketMessage.REQUESTS:
+		replies = MarketDesk.answer(core, msg, player)
 	elif type in PhoneMessage.REQUESTS:
 		replies = PhoneDesk.answer(core, msg, player)
 	else:

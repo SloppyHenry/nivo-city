@@ -49,10 +49,13 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `nachricht_senden` | `an` (player id), `text` (at most 300 characters) |
 | `post_gelesen` | `mit` |
 | `spieler_liste` | – |
+| `markt_holen` | – (answered with `markt_stand`) |
+| `auftrag_einstellen` | `titel`, `text`, `art`, `lohn`, `tage` (docs/concepts/PHASE3_MARKT.md) |
+| `auftrag_aendern` | `auftrag` (id), `aktion` |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
-`zu_viele`, `leben`, `voll`.
+`zu_viele`, `leben`, `voll`, `markt`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
 

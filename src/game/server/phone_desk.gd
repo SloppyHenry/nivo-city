@@ -144,6 +144,8 @@ static func _name(core: ServerCore, id: String) -> String:
 	for entry: Variant in npc.get("kontakte", []):
 		if str(entry["id"]) == id:
 			return str(entry["name"])
+	if id == MarketDesk.SENDER:
+		return MarketDesk.SENDER_NAME
 	return "NivOS" if id == "system" else id
 
 
