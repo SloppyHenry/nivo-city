@@ -157,6 +157,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
         }
     }
     super::inventar::lesen(v, &mut out);
+    out.npc_auftrag = super::npc_auftrag::lesen(v);
     out
 }
 

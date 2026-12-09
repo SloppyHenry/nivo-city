@@ -100,6 +100,14 @@ static func gain_standing(life: Dictionary, amount: int, now: int) -> Dictionary
 	return _parse(ClassDB.class_call_static(NATIVE, &"gain_standing", text, amount, now))
 
 
+## {leben, abrechnung, fehler} after [param action] on an NPC order.
+static func npc_order(life: Dictionary, action: String, order: String, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"npc_order", text, action, order, now))
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}

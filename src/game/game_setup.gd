@@ -29,12 +29,7 @@ static func attach(world: Node) -> void:
 	client.holding = net != GameContext.Net.NONE
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
-	var status := StatusLine.new()
-	world.get_node("Hud").add_child(status)
-	client.state_changed.connect(status.show_state)
-	var inventory := InventoryPanel.new()
-	world.get_node("Hud").add_child(inventory)
-	client.state_changed.connect(inventory.show_state)
+	_add_hud(world.get_node("Hud"), client)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()
 		world.get_node("Hud").add_child(chat)
@@ -60,6 +55,21 @@ static func attach(world: Node) -> void:
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+
+
+## Status line, inventory and order cards, fed from the client's snapshot.
+static func _add_hud(hud: Node, client: GameClient) -> void:
+	var status := StatusLine.new()
+	hud.add_child(status)
+	client.state_changed.connect(status.show_state)
+	var inventory := InventoryPanel.new()
+	hud.add_child(inventory)
+	client.state_changed.connect(inventory.show_state)
+	var orders := OrderPanel.new()
+	hud.add_child(orders)
+	client.state_changed.connect(orders.show_state)
+	client.rejected.connect(orders.show_refusal)
+	orders.requested.connect(client.request)
 
 
 static func _host(link: GameLink) -> GameHost:

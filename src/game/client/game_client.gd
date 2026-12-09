@@ -148,6 +148,12 @@ func request_shift(job: String) -> void:
 		_link.send_request(LifeMessage.start_shift(_request_id(), state.player_id, job))
 
 
+## Sends a request built by [param build] (request id, player id) -> message.
+func request(build: Callable) -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(build.call(_request_id(), state.player_id))
+
+
 ## Asks the server for a new figure; it only applies with its response.
 func request_avatar(avatar: Dictionary) -> void:
 	if state.welcomed and not _lost:

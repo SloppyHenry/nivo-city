@@ -120,9 +120,9 @@ pub fn lesen(v: &Value, leben: &mut Leben) {
     }
 }
 
-/// Adds `name` to every stack of an outgoing inventory.
-pub fn beschriften(out: &mut Value) {
-    let Some(liste) = out.get_mut("inventar").and_then(Value::as_array_mut) else {
+/// Adds `name` to every stack in the list `out[key]`, e.g. of an outgoing inventory.
+pub fn beschriften(out: &mut Value, key: &str) {
+    let Some(liste) = out.get_mut(key).and_then(Value::as_array_mut) else {
         return;
     };
     for item in liste {
@@ -217,7 +217,7 @@ mod tests {
         lesen(&raw, &mut leben);
         assert_eq!(leben.inventar, vec![p("pommes", 10)]);
         let mut out = json!({"inventar": [{"id": "pommes", "anzahl": 10}]});
-        beschriften(&mut out);
+        beschriften(&mut out, "inventar");
         assert_eq!(out["inventar"][0]["name"], "Pommes-Tüte");
     }
 }

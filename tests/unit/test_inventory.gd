@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## The inventory in the section `leben`: kept through the world file and shown in the HUD.
+## Inventory and NPC orders in the section `leben`: kept through the world file, shown in the HUD.
 ## The rules themselves are tested in Rust (`cargo test`).
 
 var _core: ServerCore
@@ -38,3 +38,47 @@ func test_the_panel_lists_items() -> void:
 	var life := {"inventar": [{"id": "leine", "name": "Hundeleine", "anzahl": 1}]}
 	assert_true(InventoryPanel.text_for(life).contains(" 1 × Hundeleine"))
 	assert_true(InventoryPanel.text_for({}).contains(InventoryPanel.EMPTY))
+
+
+func test_an_npc_order_hands_items_over_and_pays() -> void:
+	if not LifeRules.available():
+		return
+	var taken := _core.handle(LifeMessage.npc_order(2, "anna", "annehmen", "pakete_kalle"))
+	assert_eq(str(taken[0]["typ"]), LifeMessage.LEBEN_GEAENDERT)
+	var life: Dictionary = taken[0]["leben"]
+	assert_eq(str(life["npc_auftrag"]["id"]), "pakete_kalle")
+	assert_eq(int(life["inventar"][0]["anzahl"]), 3)
+	var cash := _core.record("anna").wallet.cash
+	var done := _core.handle(LifeMessage.npc_order(3, "anna", "abgeben"))
+	assert_true(
+		done.any(func(m: Dictionary) -> bool: return m["typ"] == GameMessage.GELD_GEAENDERT)
+	)
+	assert_eq(_core.record("anna").wallet.cash, cash + 35)
+	assert_false(_core.record("anna").leben.has("npc_auftrag"))
+
+
+func test_npc_orders_refuse_nonsense() -> void:
+	if not LifeRules.available():
+		return
+	var bad := _core.handle(LifeMessage.npc_order(2, "anna", "stehlen", "pakete_kalle"))
+	assert_eq(str(bad[0]["code"]), LifeDesk.ERR_LIFE)
+	var none := _core.handle(LifeMessage.npc_order(3, "anna", "abgeben"))
+	assert_eq(str(none[0]["code"]), LifeDesk.ERR_LIFE)
+	var stranger := _core.handle(LifeMessage.npc_order(4, "anna", "annehmen", "pommes_bauhof"))
+	assert_eq(str(stranger[0]["code"]), LifeDesk.ERR_LIFE)
+
+
+func test_the_order_card_maps_keys_to_requests() -> void:
+	var life := {"npc_angebot": [{"id": "a", "titel": "A", "lohn": 5}]}
+	assert_eq(OrderPanel.action_for(_key(KEY_1), life), ["annehmen", "a"])
+	assert_eq(OrderPanel.action_for(_key(KEY_2), life), [])
+	life["npc_auftrag"] = {"id": "a", "titel": "A"}
+	assert_eq(OrderPanel.action_for(_key(KEY_ENTER), life), ["abgeben", ""])
+	assert_true(OrderPanel.text_for(life, "Nein").contains("! Nein"))
+
+
+func _key(code: Key) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.pressed = true
+	return key

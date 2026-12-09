@@ -11,8 +11,6 @@ pub mod besitz;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod handy;
-// Removing items is only used by tests until NPC orders exist.
-#[allow(dead_code)]
 pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
@@ -21,6 +19,7 @@ mod lesen;
 pub mod markt;
 mod markt_node;
 mod node;
+pub mod npc_auftrag;
 pub mod post;
 mod post_node;
 mod praesenz;
@@ -34,6 +33,7 @@ use geraet::{Geraet, Huelle};
 use inventar::Posten;
 use jobs::Schicht;
 use kontakte::Kontakt;
+use npc_auftrag::NpcAuftrag;
 use ruf::Ruf;
 
 /// The player section `leben`.
@@ -54,6 +54,9 @@ pub struct Leben {
     pub apps_gekauft: Vec<String>,
     /// Carried items (`inventar.rs`).
     pub inventar: Vec<Posten>,
+    /// The taken NPC order (`npc_auftrag.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub npc_auftrag: Option<NpcAuftrag>,
 }
 
 impl Leben {
@@ -70,6 +73,7 @@ impl Leben {
             aktives_handy: geraet::KATALOG.start.id.clone(),
             apps_gekauft: Vec::new(),
             inventar: Vec::new(),
+            npc_auftrag: None,
         }
     }
 }
@@ -90,9 +94,11 @@ pub enum Fehler {
     KontaktUnbekannt,
     KontaktNurSpieler,
     InventarVoll,
-    #[allow(dead_code)]
     GegenstandFehlt,
     GegenstandUnbekannt,
+    AuftragLaeuft,
+    KeinAuftrag,
+    AuftragUnbekannt,
 }
 
 impl Fehler {
@@ -112,6 +118,9 @@ impl Fehler {
             Fehler::InventarVoll => "Dafür ist in deinem Inventar kein Platz",
             Fehler::GegenstandFehlt => "Das hast du nicht dabei",
             Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
+            Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
+            Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
+            Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",
         }
     }
 }

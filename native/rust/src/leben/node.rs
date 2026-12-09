@@ -10,7 +10,7 @@ use super::geraet;
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
-use super::{Fehler, Leben, handy, inventar, kontakte};
+use super::{Fehler, Leben, handy, inventar, kontakte, npc_auftrag};
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -35,7 +35,15 @@ fn change(
         Ok(done) => (done, ""),
         Err(error) => (None, error.text()),
     };
-    encode(&json!({"leben": leben, "abrechnung": settled.or(done), "fehler": error}))
+    // A shift that ends at the same moment is paid together with the request's pay.
+    let paid = match (settled, done) {
+        (Some(shift), Some(mut own)) => {
+            own.lohn += shift.lohn;
+            Some(own)
+        }
+        (shift, own) => own.or(shift),
+    };
+    encode(&json!({"leben": leben, "abrechnung": paid, "fehler": error}))
 }
 
 #[derive(GodotClass)]
@@ -57,7 +65,14 @@ impl LifeNative {
         let names = value(&names);
         let mut out = json!(parse(&raw, now));
         kontakte::beschriften(&mut out, &names);
-        inventar::beschriften(&mut out);
+        inventar::beschriften(&mut out, "inventar");
+        let mut offer = json!(npc_auftrag::angebot(&parse(&raw, now)));
+        for def in offer.as_array_mut().into_iter().flatten() {
+            for key in ["mitgeben", "braucht", "belohnung"] {
+                inventar::beschriften(def, key);
+            }
+        }
+        out["npc_angebot"] = offer;
         encode(&out)
     }
 
@@ -122,6 +137,17 @@ impl LifeNative {
         change(&raw, now, |leben| {
             leben.ruf.aendern(amount, 0);
             Ok(None)
+        })
+    }
+
+    /// `action`: "annehmen" takes order `id`, "abgeben" hands the taken one in, anything else
+    /// gives it up.
+    #[func]
+    fn npc_order(raw: GString, action: GString, id: GString, now: i64) -> GString {
+        change(&raw, now, |leben| match action.to_string().as_str() {
+            "annehmen" => npc_auftrag::annehmen(leben, &id.to_string(), now).map(|()| None),
+            "abgeben" => npc_auftrag::abgeben(leben).map(Some),
+            _ => npc_auftrag::abbrechen(leben).map(|()| None),
         })
     }
 
