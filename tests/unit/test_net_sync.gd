@@ -16,6 +16,8 @@ func test_driver_is_shown_as_a_car() -> void:
 	assert_true(figure.car.visible)
 	assert_false(figure.body.visible)
 	assert_almost_eq(figure.rotation.y, 0.5)
+	assert_true(figure.car.get_node_or_null("Modell") != null, "Blender GLB car, not voxels")
+	assert_false(figure.car_model.wheels.is_empty())
 	view.show_players([_entry(M.FUSS)])
 	figure.advance(1.0e12, 0.016)
 	assert_false(figure.car.visible)
