@@ -156,6 +156,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
             out.apps_gekauft.push(id.to_string());
         }
     }
+    super::inventar::lesen(v, &mut out);
     out
 }
 

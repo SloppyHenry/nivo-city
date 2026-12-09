@@ -32,6 +32,9 @@ static func attach(world: Node) -> void:
 	var status := StatusLine.new()
 	world.get_node("Hud").add_child(status)
 	client.state_changed.connect(status.show_state)
+	var inventory := InventoryPanel.new()
+	world.get_node("Hud").add_child(inventory)
+	client.state_changed.connect(inventory.show_state)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()
 		world.get_node("Hud").add_child(chat)

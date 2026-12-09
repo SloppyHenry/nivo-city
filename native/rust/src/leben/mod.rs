@@ -1,4 +1,4 @@
-//! A player's life: reputation, property, jobs and contacts (docs/concepts/PHASE0_SYSTEMS.md).
+//! A player's life: reputation, property, jobs, contacts and inventory (docs/concepts/PHASE0_SYSTEMS.md).
 //!
 //! Pure logic without Godot types, checked with `cargo test`. Times are Unix seconds handed in
 //! by the caller, so nothing ticks: progress is settled when someone looks. The Godot binding
@@ -11,6 +11,9 @@ pub mod besitz;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod handy;
+// Removing items is only used by tests until NPC orders exist.
+#[allow(dead_code)]
+pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
 pub mod laden;
@@ -28,6 +31,7 @@ use serde::Serialize;
 
 use besitz::{Fahrzeug, Immobilie};
 use geraet::{Geraet, Huelle};
+use inventar::Posten;
 use jobs::Schicht;
 use kontakte::Kontakt;
 use ruf::Ruf;
@@ -48,6 +52,8 @@ pub struct Leben {
     pub aktives_handy: String,
     /// Paid apps; they can be installed again for free.
     pub apps_gekauft: Vec<String>,
+    /// Carried items (`inventar.rs`).
+    pub inventar: Vec<Posten>,
 }
 
 impl Leben {
@@ -63,6 +69,7 @@ impl Leben {
             huellen: Vec::new(),
             aktives_handy: geraet::KATALOG.start.id.clone(),
             apps_gekauft: Vec::new(),
+            inventar: Vec::new(),
         }
     }
 }
@@ -82,6 +89,10 @@ pub enum Fehler {
     KontaktDoppelt,
     KontaktUnbekannt,
     KontaktNurSpieler,
+    InventarVoll,
+    #[allow(dead_code)]
+    GegenstandFehlt,
+    GegenstandUnbekannt,
 }
 
 impl Fehler {
@@ -98,6 +109,9 @@ impl Fehler {
             Fehler::KontaktDoppelt => "Den Kontakt hast du schon",
             Fehler::KontaktUnbekannt => "Diesen Kontakt gibt es nicht",
             Fehler::KontaktNurSpieler => "Nur Mitspieler kann man selbst speichern",
+            Fehler::InventarVoll => "Dafür ist in deinem Inventar kein Platz",
+            Fehler::GegenstandFehlt => "Das hast du nicht dabei",
+            Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
         }
     }
 }

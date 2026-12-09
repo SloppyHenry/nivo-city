@@ -10,7 +10,7 @@ use super::geraet;
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
-use super::{Fehler, Leben, handy, kontakte};
+use super::{Fehler, Leben, handy, inventar, kontakte};
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -57,6 +57,7 @@ impl LifeNative {
         let names = value(&names);
         let mut out = json!(parse(&raw, now));
         kontakte::beschriften(&mut out, &names);
+        inventar::beschriften(&mut out);
         encode(&out)
     }
 

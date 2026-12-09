@@ -1,0 +1,9 @@
+[
+	{"id": "pommes", "name": "Pommes-Tüte", "stapel": 10},
+	{"id": "currywurst", "name": "Currywurst", "stapel": 10},
+	{"id": "pfandflasche", "name": "Pfandflasche", "stapel": 20},
+	{"id": "leine", "name": "Hundeleine", "stapel": 1},
+	{"id": "paket", "name": "Paket", "stapel": 5},
+	{"id": "werkzeug", "name": "Werkzeugkasten", "stapel": 1},
+	{"id": "gutschein", "name": "Imbiss-Gutschein", "stapel": 5}
+]
