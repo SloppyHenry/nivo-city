@@ -1,6 +1,6 @@
 # Remaining Blender assets: import report
 
-Branch `claude/restliche-assets-29cc67`. Source: `/Users/henryroth/Projekte/Blender/assets/*/export/einzeln/`.
+Branch `claude/restliche-assets-29cc67`. Source: the Blender asset exports (`<assets>/*/export/einzeln/`).
 All GLBs were copied with `tools/dev/sync_assets.py --add` (manifest + sha256, Git LFS);
 no GLB was edited.
 
