@@ -81,6 +81,12 @@ static func _add_surface(arrays: Array, doors: Array, out: PackedVector3Array) -
 		# Wide ledges reach into the opening although their middle lies outside.
 		if flat and mid.y > FLAT_LOW and _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
 			continue
+		# Floating parts (barrier arms) reaching into the opening.
+		var low := minf(a.y, minf(b.y, c.y))
+		var top := maxf(a.y, maxf(b.y, c.y))
+		if not flat and low > FLAT_LOW and top <= PASS_HIGH:
+			if _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
+				continue
 		out.append(a)
 		out.append(b)
 		out.append(c)

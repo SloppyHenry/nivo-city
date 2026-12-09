@@ -201,21 +201,27 @@ func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
 
 ## Location index whose loaded room (or door) [p] is in, otherwise -1.
 func _near_room(p: Vector3) -> int:
-	for i: int in streamer.loaded():
-		if i >= _ids.size() or _ids[i].is_empty():
-			continue
-		var room := streamer.room_of(i)
-		if room.contains(p) or streamer.door_distance(i, p) <= NEAR_DOOR or room.at_entrance(p):
-			return i
-	return -1
+	return _closest(p, true)
 
 
 ## (location, 0) if [p] is indoors, otherwise (-1, 0).
 func _where(p: Vector3) -> Vector2i:
+	return Vector2i(_closest(p, false), 0)
+
+
+## Of overlapping buildings the one whose door is closest wins; [near]: door and entrance count.
+func _closest(p: Vector3, near: bool) -> int:
+	var best := -1
+	var best_d := INF
 	for i: int in streamer.loaded():
-		if i < _ids.size() and not _ids[i].is_empty() and streamer.room_of(i).contains(p):
-			return Vector2i(i, 0)
-	return Vector2i(-1, 0)
+		if i >= _ids.size() or _ids[i].is_empty():
+			continue
+		var room := streamer.room_of(i)
+		var d := streamer.door_distance(i, p)
+		if (room.contains(p) or (near and (d <= NEAR_DOOR or room.at_entrance(p)))) and d < best_d:
+			best = i
+			best_d = d
+	return best
 
 
 func _lift_of(site: int) -> int:
