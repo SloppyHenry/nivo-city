@@ -17,7 +17,7 @@ fi
 cargo build --release --quiet
 mkdir -p ../bin
 case "$(uname -s)" in
-  Darwin) cp target/release/libnivo_city_native.dylib ../bin/ ;;
+  Darwin) cp target/release/libnivo_city_native.dylib ../bin/ && codesign -f -s - ../bin/libnivo_city_native.dylib ;;
   Linux) cp target/release/libnivo_city_native.so "../bin/libnivo_city_native.$(uname -m | sed 's/aarch64/arm64/').so" ;;
   MINGW* | MSYS*) cp target/release/nivo_city_native.dll ../bin/ ;;
 esac

@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Semi-transparent settings overlay with four tabs; saves on close.
+## Semi-transparent settings overlay with five tabs; saves on close.
 ##
 ## Tabs switch via `ui_tab_previous`/`ui_tab_next`; the focus then
 ## moves to the first control of the current tab.
