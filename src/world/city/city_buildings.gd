@@ -24,6 +24,8 @@ var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 ## After [method build]: number of swapped screen/ticker surfaces.
 var screen_surfaces: int = 0
+## After [method build]: scene roots of the islands ([InteriorCityShell] hides them).
+var islands: Array[Node3D] = []
 ## Near/far switching of all stacks and islands (internal, not counted in [method get_children]).
 var _lod := LodSwitch.new()
 
@@ -52,12 +54,8 @@ func build() -> void:
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(result.fences, GroundHeight.new())
 	add_child(fence_node)
-	print(
-		(
-			"CityBuildings: Planung %d ms (%s)"
-			% [Time.get_ticks_msec() - t0, "Cache" if result.from_cache else "neu"]
-		)
-	)
+	var source := "Cache" if result.from_cache else "neu"
+	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, source])
 	var near := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
@@ -245,6 +243,7 @@ func _add_island(p: GlbPlacement) -> void:
 	var inst := _instance(p.group + "/" + p.model, p.transform.origin)
 	inst.transform = p.transform
 	add_child(inst)
+	islands.append(inst)
 	if not p.addon.is_empty():
 		var ab := BuildingAssets.fern_ab(p.group + "/" + p.model)
 		var top := _instance(p.group + "/" + p.addon, p.transform.origin, ab)
@@ -291,6 +290,7 @@ func _add_multimesh(label: String, mesh: Mesh, xfs: Array[Transform3D]) -> Multi
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
 	mm.instance_count = xfs.size()
+	mm.set_meta(InteriorCityShell.META_XFS, xfs)  # read back from the GPU costs up to 19 ms
 	for i: int in xfs.size():
 		mm.set_instance_transform(i, xfs[i])
 	var inst := MultiMeshInstance3D.new()
