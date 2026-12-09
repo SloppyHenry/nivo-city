@@ -90,7 +90,18 @@ pub fn beschriften(leben: &mut serde_json::Value, namen: &serde_json::Value) {
             entry["name"] = def.name.clone().into();
             entry["rolle"] = def.rolle.clone().into();
         } else {
-            entry["name"] = namen[&id].as_str().unwrap_or(&id).into();
+            let other = &namen[&id];
+            entry["name"] = other
+                .as_str()
+                .or_else(|| other["name"].as_str())
+                .unwrap_or(&id)
+                .into();
+            // Only what that player's privacy settings let others see.
+            for key in ["online", "ansehen"] {
+                if let Some(shown) = other.get(key) {
+                    entry[key] = shown.clone();
+                }
+            }
         }
     }
 }

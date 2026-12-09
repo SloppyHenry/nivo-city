@@ -11,6 +11,8 @@ var wallet := Wallet.new()
 var leben: Dictionary = {}
 ## Phone settings ([LifeRules]).
 var handy: Dictionary = {}
+## Messages ([PhoneRules]); saved with the world, never part of the game state.
+var post: Dictionary = {}
 ## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
 var token_hash: String = ""
 ## true once the player has said `hallo`.
@@ -67,7 +69,7 @@ func restore_spot(spot: Dictionary) -> void:
 
 
 ## Sections `profil`, `geld`, `leben` and `handy` (see [ServerSections]).
-func to_dict() -> Dictionary:
+func to_dict(with_post: bool = false) -> Dictionary:
 	var out := {
 		"profil": {"name": name, "avatar": avatar.duplicate(true)},
 		"geld": wallet.to_dict(),
@@ -76,6 +78,8 @@ func to_dict() -> Dictionary:
 		out["leben"] = leben.duplicate(true)
 	if not handy.is_empty():
 		out["handy"] = handy.duplicate(true)
+	if with_post and not post.is_empty():
+		out["post"] = post.duplicate(true)
 	return out
 
 
@@ -88,5 +92,6 @@ func restore(sections: Dictionary) -> void:
 	# Worlds and saves from before `leben` start with a new life.
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})
 	handy = sections["handy"] if sections.has("handy") else LifeRules.sanitize_phone({})
+	post = sections.get("post", {})
 	has_position = false
 	has_spot = false

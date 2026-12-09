@@ -13,10 +13,16 @@ pub mod geraet;
 pub mod handy;
 pub mod jobs;
 pub mod kontakte;
+pub mod laden;
 mod lesen;
+pub mod markt;
+mod markt_node;
 mod node;
+pub mod post;
+mod post_node;
 mod praesenz;
 pub mod ruf;
+pub mod weltspeicher;
 
 use serde::Serialize;
 
@@ -40,6 +46,8 @@ pub struct Leben {
     /// Owned cases that are on no phone.
     pub huellen: Vec<Huelle>,
     pub aktives_handy: String,
+    /// Paid apps; they can be installed again for free.
+    pub apps_gekauft: Vec<String>,
 }
 
 impl Leben {
@@ -54,6 +62,7 @@ impl Leben {
             handys: vec![geraet::KATALOG.start.clone()],
             huellen: Vec::new(),
             aktives_handy: geraet::KATALOG.start.id.clone(),
+            apps_gekauft: Vec::new(),
         }
     }
 }

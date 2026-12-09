@@ -45,7 +45,7 @@ func _types() -> Array:
 
 func test_attaching_gives_a_snapshot_without_joining() -> void:
 	_attach(7)
-	assert_eq(_types(), [GameMessage.ZUSTAND])
+	assert_eq(_types()[0], GameMessage.ZUSTAND)
 	assert_eq(int(_out[0]["verbindung"]), 7)
 	assert_false(_core.record("anna").connected)
 	assert_eq(_core.record("anna").name, "Anna")

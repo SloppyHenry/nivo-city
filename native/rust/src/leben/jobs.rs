@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::kontakte::{self, Art};
 use super::{Fehler, Leben};
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct JobDef {
     pub id: String,
     pub name: String,

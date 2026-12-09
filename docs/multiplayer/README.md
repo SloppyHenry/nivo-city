@@ -15,3 +15,10 @@ their own repositories:
 
 The game server is the game itself, exported headless: `tools/server/` (export, Docker runs) and
 `deploy/` (image).
+
+## Release checklist: native library
+
+Server logic for life, phones, apps and messages lives in `native/rust`. Before every server
+release or deploy: run `tools/native_build.sh --check`, export with `tools/server/export.sh` so
+the new library is inside, and update the admin service from the matching version. A stale
+library starts fine but refuses the new requests.

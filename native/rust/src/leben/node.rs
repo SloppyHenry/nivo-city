@@ -115,6 +115,15 @@ impl LifeNative {
         })
     }
 
+    /// Raises (or lowers) the standing, e.g. for a confirmed order of the market.
+    #[func]
+    fn gain_standing(raw: GString, amount: i64, now: i64) -> GString {
+        change(&raw, now, |leben| {
+            leben.ruf.aendern(amount, 0);
+            Ok(None)
+        })
+    }
+
     #[func]
     fn change_contact(raw: GString, id: GString, add: bool, known: bool, now: i64) -> GString {
         change(&raw, now, |leben| {

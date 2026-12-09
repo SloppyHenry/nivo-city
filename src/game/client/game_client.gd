@@ -2,7 +2,7 @@ class_name GameClient
 extends Node
 ## The client part in the game world: owns the client end of the connection, holds the last
 ## snapshot ([ClientState]), sends requests and reports changes upward via signals.
-## Over the network ([NetLink]) it also sends `ping` and reports the end of the connection.
+## Over the network ([NetLink], [IrohGameLink]) it also sends `ping` and reports the end of the connection.
 
 ## The snapshot changed (also on `willkommen`).
 signal state_changed(state: ClientState)
@@ -77,7 +77,7 @@ func setup(
 ) -> void:
 	_link = link
 	_name = player_name
-	_remote = link is NetLink
+	_remote = link is NetLink or link is IrohGameLink
 	state.player_id = player_id
 	_link.message_received.connect(_on_message)
 	_link.closed.connect(_on_closed)

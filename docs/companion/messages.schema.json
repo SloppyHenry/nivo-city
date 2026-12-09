@@ -8,6 +8,18 @@
     {"$ref": "#/$defs/handy_aendern"},
     {"$ref": "#/$defs/geraet_aendern"},
     {"$ref": "#/$defs/handy_status"},
+    {"$ref": "#/$defs/app_aendern"},
+    {"$ref": "#/$defs/nachricht_senden"},
+    {"$ref": "#/$defs/post_gelesen"},
+    {"$ref": "#/$defs/spieler_liste"},
+    {"$ref": "#/$defs/markt_holen"},
+    {"$ref": "#/$defs/auftrag_einstellen"},
+    {"$ref": "#/$defs/auftrag_aendern"},
+    {"$ref": "#/$defs/markt_stand"},
+    {"$ref": "#/$defs/angebot"},
+    {"$ref": "#/$defs/post_stand"},
+    {"$ref": "#/$defs/nachricht_neu"},
+    {"$ref": "#/$defs/spieler"},
     {"$ref": "#/$defs/ping"},
     {"$ref": "#/$defs/pong"},
     {"$ref": "#/$defs/zustand"},
@@ -70,6 +82,18 @@
         "farbe": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
         "huelle": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/huelle"}]}}
     },
+    "app_aendern": {"type": "object", "required": ["typ", "app", "installieren"], "properties": {"typ": {"const": "app_aendern"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "app": {"type": "string"}, "installieren": {"enum": [0, 1]}}},
+    "nachricht_senden": {"type": "object", "required": ["typ", "an", "text"], "properties": {"typ": {"const": "nachricht_senden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "an": {"type": "string"}, "text": {"type": "string", "maxLength": 300}}},
+    "post_gelesen": {"type": "object", "required": ["typ", "mit"], "properties": {"typ": {"const": "post_gelesen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "mit": {"type": "string"}}},
+    "spieler_liste": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "spieler_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "markt_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "markt_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "auftrag_einstellen": {"type": "object", "required": ["typ", "titel", "text", "art", "lohn", "tage"], "properties": {"typ": {"const": "auftrag_einstellen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "titel": {"type": "string", "maxLength": 60}, "text": {"type": "string", "maxLength": 300}, "art": {"enum": ["bauen", "besorgen", "liefern", "sonstiges"]}, "lohn": {"type": "integer", "minimum": 1, "maximum": 100000}, "tage": {"type": "integer", "minimum": 1, "maximum": 14}}},
+    "auftrag_aendern": {"type": "object", "required": ["typ", "auftrag", "aktion"], "properties": {"typ": {"const": "auftrag_aendern"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "auftrag": {"type": "string"}, "aktion": {"enum": ["annehmen", "zurueckgeben", "melden", "bestaetigen", "ablehnen", "zurueckziehen"]}}},
+    "markt_stand": {"type": "object", "required": ["typ", "auftraege"], "properties": {"typ": {"const": "markt_stand"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "auftraege": {"type": "array"}}},
+    "angebot": {"type": "object", "required": ["typ", "apps", "jobs"], "properties": {"typ": {"const": "angebot"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "apps": {"type": "array"}, "jobs": {"type": "array"}}},
+    "post_stand": {"type": "object", "required": ["typ", "post"], "properties": {"typ": {"const": "post_stand"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "post": {"type": "object"}}},
+    "nachricht_neu": {"type": "object", "required": ["typ", "nachricht"], "properties": {"typ": {"const": "nachricht_neu"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "nachricht": {"type": "object", "required": ["id", "mit", "von", "text", "zeit"]}}},
+    "spieler": {"type": "object", "required": ["typ", "liste"], "properties": {"typ": {"const": "spieler"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "liste": {"type": "array"}}},
     "ping": {
       "type": "object", "required": ["typ", "anfrage_id"],
       "properties": {"typ": {"const": "ping"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"}}
@@ -144,7 +168,8 @@
           "von": {"type": "number", "minimum": 0, "maximum": 1439}, "bis": {"type": "number", "minimum": 0, "maximum": 1439}}},
         "datenschutz": {"type": "object", "additionalProperties": false,
           "properties": {"online_sichtbar": {"type": "boolean"}, "ruf_sichtbar": {"type": "boolean"}}},
-        "installiert": {"$ref": "#/$defs/apps"}
+        "installiert": {"$ref": "#/$defs/apps"},
+        "profilbild": {"$ref": "#/$defs/app"}
       },
       "additionalProperties": false
     }

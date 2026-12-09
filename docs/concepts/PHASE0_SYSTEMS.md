@@ -6,7 +6,7 @@ only stores, transports and shows the data. The server decides everything.
 
 ## 1. The player section `leben`
 
-One JSON object per player, next to `profil` and `geld`. It is part of `welt.json`, of single
+One JSON object per player, next to `profil` and `geld`. It is part of `welt.sqlite`, of single
 player saves and of the snapshot in `willkommen`.
 
 ```json
