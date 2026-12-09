@@ -20,6 +20,15 @@ func test_city_groups_not_in_home() -> void:
 	for tab: String in tabs:
 		for key: String in tabs[tab]:
 			assert_false(key.begins_with("bonn_"), key)
+			assert_false(key.begins_with("koeln_"), key)
+
+
+func test_koeln_tabs() -> void:
+	assert_true(CityCatalog.cities().has("Köln"))
+	var tabs := CityCatalog.tabs_of("Köln")
+	assert_true((tabs["Kirchen"] as Array).has("koeln_kirchen/koelner_dom"))
+	assert_true((tabs["Wahrzeichen"] as Array).has("koeln_wahrzeichen/kranhaus_mitte"))
+	assert_true((CityCatalog.tabs_of("Bonn")["Wahrzeichen"] as Array).size() > 23)
 
 
 func test_tabs_from_skips_empty() -> void:

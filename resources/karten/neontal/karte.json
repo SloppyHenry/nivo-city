@@ -1682,6 +1682,30 @@
 			"x": 1935.59997558594,
 			"z": 49.5200004577637,
 			"y": 0.0
+		},
+		{
+			"id": 301.0,
+			"x": 308.0,
+			"z": 465.0,
+			"y": 0.0
+		},
+		{
+			"id": 302.0,
+			"x": 200.0,
+			"z": 465.0,
+			"y": 0.0
+		},
+		{
+			"id": 303.0,
+			"x": 200.0,
+			"z": 545.0,
+			"y": 0.0
+		},
+		{
+			"id": 304.0,
+			"x": 308.0,
+			"z": 545.0,
+			"y": 0.0
 		}
 	],
 	"segmente": [
@@ -11007,6 +11031,33 @@
 			"kind": "bruecke",
 			"name": "Broadway-Brücke",
 			"points": []
+		},
+		{
+			"id": 202.0,
+			"a": 301.0,
+			"b": 302.0,
+			"class": "GRID",
+			"kind": "strasse",
+			"name": "Domgasse Nord",
+			"points": []
+		},
+		{
+			"id": 203.0,
+			"a": 302.0,
+			"b": 303.0,
+			"class": "GRID",
+			"kind": "strasse",
+			"name": "Am Dom",
+			"points": []
+		},
+		{
+			"id": 204.0,
+			"a": 303.0,
+			"b": 304.0,
+			"class": "GRID",
+			"kind": "strasse",
+			"name": "Domgasse Süd",
+			"points": []
 		}
 	],
 	"gebiete": [
@@ -12254,6 +12305,16 @@
 			"rx": 44.0,
 			"ry": 19.0,
 			"angle_deg": 116.565
+		},
+		{
+			"name": "Domplatte",
+			"x": 254.0,
+			"z": 505.0,
+			"kind": "rund",
+			"radius": 40.0,
+			"rx": 0.0,
+			"ry": 0.0,
+			"angle_deg": 0.0
 		}
 	],
 	"tore": [
@@ -12507,6 +12568,12 @@
 				"x": 62.74,
 				"z": -153.46,
 				"rot": 63.43
+			},
+			{
+				"key": "koeln_kirchen/koelner_dom",
+				"x": 114.0,
+				"z": 505.0,
+				"rot": 180.0
 			}
 		],
 		"entfernt": [
