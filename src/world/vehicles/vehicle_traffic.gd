@@ -89,7 +89,7 @@ func add_driver(driver: VehicleDriver, color: Color) -> Vehicle:
 	var vehicle := Vehicle.new()
 	vehicle.name = "Vehicle%d" % _next_id
 	add_child(vehicle)
-	vehicle.setup(driver, color, road, not bodiless)
+	vehicle.setup(driver, color, road, not bodiless, VehicleModels.ai_type_for(_next_id))
 	vehicles.append(vehicle)
 	_next_id += 1
 	return vehicle

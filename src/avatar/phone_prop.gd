@@ -81,7 +81,7 @@ static func mount(car: Node3D, look: Dictionary) -> void:
 	if holder == null:
 		holder = MeshInstance3D.new()
 		holder.name = "Handy"
-		holder.position = VehicleParts.PHONE_MOUNT
+		holder.position = car.get_meta(&"handy_anker", VehicleParts.PHONE_MOUNT)
 		car.add_child(holder)
 	if holder.get_meta("look", {}) != look:
 		holder.set_meta("look", look.duplicate(true))

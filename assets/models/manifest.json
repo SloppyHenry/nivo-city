@@ -1476,6 +1476,54 @@
       "sha256": "462554e056c7c0ef3b2833c547bcc7147fe50534b5a24865f317b54b91db093e",
       "source_package": "neonpixel-dachbausatz"
     },
+    "fahrzeuge/bully.glb": {
+      "file": "bully.glb",
+      "group": "fahrzeuge",
+      "sha256": "11c92ae3e5b00597e46b354c7ffc63a079017948f05aa5ebeb86546e1a830008",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/getunt.glb": {
+      "file": "getunt.glb",
+      "group": "fahrzeuge",
+      "sha256": "6f7ced97670caba8a79e6f6dbd9c8d9990cc6aa0d3d2e872caac2828eed08019",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/kleinwagen.glb": {
+      "file": "kleinwagen.glb",
+      "group": "fahrzeuge",
+      "sha256": "a8206969675dd54e53b66b44530478c903785fa0118bdc5b75ac77b3c11c7b04",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/kombi.glb": {
+      "file": "kombi.glb",
+      "group": "fahrzeuge",
+      "sha256": "f2c8f30c0d7c390c044998214118e2911bb7c5b61e1f36de67d7c982e007a7ed",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/limousine.glb": {
+      "file": "limousine.glb",
+      "group": "fahrzeuge",
+      "sha256": "cc8cb45c184c072655a9191ab2f92d0275749639e3cb2d10ebc17eb4bdf2289a",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/pickup.glb": {
+      "file": "pickup.glb",
+      "group": "fahrzeuge",
+      "sha256": "a203f94cd3119591971d0976bf4714167e6fad24280e7a30f28fad4672a42017",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/suv.glb": {
+      "file": "suv.glb",
+      "group": "fahrzeuge",
+      "sha256": "d8ca0fa9c8adb474cac8b9a8e228579c5fa97be925be2fccec7a559508012a59",
+      "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/transporter.glb": {
+      "file": "transporter.glb",
+      "group": "fahrzeuge",
+      "sha256": "c26cf60fd543b017404573d5ac2823181f794275d659594500ef1c58aa62e756",
+      "source_package": "neonpixel-fahrzeuge"
+    },
     "freizeit/bowlingcenter.glb": {
       "file": "bowlingcenter.glb",
       "group": "freizeit",
