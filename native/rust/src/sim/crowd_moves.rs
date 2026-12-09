@@ -144,7 +144,7 @@ pub(crate) fn stumble(
         s.stumble_left = (s.stumble_left - dt).max(0.0);
         s.stumble_off[0] += s.stumble_vel[0] * dt;
         s.stumble_off[1] += s.stumble_vel[1] * dt;
-        let damp = (-STUMBLE_DAMP * dt).exp();
+        let damp = libm::expf(-STUMBLE_DAMP * dt);
         s.stumble_vel = [s.stumble_vel[0] * damp, s.stumble_vel[1] * damp];
     } else {
         let l = dot(s.stumble_off, s.stumble_off).sqrt();

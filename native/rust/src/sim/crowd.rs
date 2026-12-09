@@ -151,7 +151,7 @@ impl Crowd {
         let first = w.begin_leg(&mut c);
         w.state = first;
         w.enter(first, &mut c);
-        w.yaw = (w.heading[0] as f64).atan2(w.heading[1] as f64) as f32;
+        w.yaw = libm::atan2(w.heading[0] as f64, w.heading[1] as f64) as f32;
         w
     }
 

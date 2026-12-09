@@ -125,7 +125,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
             .filter(|&(_, wt)| wt > 0.0)
             .collect();
         let total: f32 = options.iter().map(|o| o.1).sum();
-        if total <= 0.0 || c.rng.randf() as f32 >= 1.0 - (-total * CHANCE).exp() {
+        if total <= 0.0 || c.rng.randf() as f32 >= 1.0 - libm::expf(-total * CHANCE) {
             continue;
         }
         let mut pick = c.rng.randf() as f32 * total;

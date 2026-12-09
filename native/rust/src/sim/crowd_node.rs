@@ -305,14 +305,14 @@ impl CrowdSimNative {
                 w.moved,
                 w.updated as u8 as f32,
                 s.greet_left,
-                s.greet_dir[0].atan2(s.greet_dir[1]),
+                libm::atan2f(s.greet_dir[0], s.greet_dir[1]),
                 s.stumble_left,
-                s.stumble_vel[0].atan2(s.stumble_vel[1]),
+                libm::atan2f(s.stumble_vel[0], s.stumble_vel[1]),
             ]);
             let d = w.dog.clone().unwrap_or_default();
             out.extend_from_slice(&[d.act as u8 as f32, d.pos[0], d.pos[1], d.bark_left]);
             let (pose, face) = crowd_visits::pose(c, i);
-            out.extend_from_slice(&[pose as u8 as f32, face[0].atan2(face[1])]);
+            out.extend_from_slice(&[pose as u8 as f32, libm::atan2f(face[0], face[1])]);
         }
         PackedFloat32Array::from(out)
     }

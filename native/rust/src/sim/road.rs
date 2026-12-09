@@ -77,8 +77,8 @@ impl RoadGrid {
     /// `CarPose.solve`: (height of the car's centre, rotation.x, rotation.z); wheels without a surface
     /// stand on `rest`.
     pub fn pose(&self, at: [f32; 2], yaw: f64, near: f64, rest: f64) -> [f64; 3] {
-        let f = [yaw.sin() * HALF_BASE, yaw.cos() * HALF_BASE];
-        let s = [yaw.cos() * HALF_TRACK, -yaw.sin() * HALF_TRACK];
+        let f = [libm::sin(yaw) * HALF_BASE, libm::cos(yaw) * HALF_BASE];
+        let s = [libm::cos(yaw) * HALF_TRACK, -libm::sin(yaw) * HALF_TRACK];
         let (ax, az) = (at[0] as f64, at[1] as f64);
         let mut h = [0f64; 4];
         let wheels = [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)];
@@ -96,8 +96,8 @@ impl RoadGrid {
         let mid = (h[0] + h[1] + h[2] + h[3]) * 0.25 + lift;
         [
             mid,
-            -rise.atan2(HALF_BASE * 2.0),
-            lean.atan2(HALF_TRACK * 2.0),
+            -libm::atan2(rise, HALF_BASE * 2.0),
+            libm::atan2(lean, HALF_TRACK * 2.0),
         ]
     }
 }

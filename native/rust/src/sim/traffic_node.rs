@@ -148,7 +148,7 @@ impl TrafficSimNative {
         for (d, &moved) in sim.drivers.iter().zip(&sim.moved) {
             let p = d.position(net);
             let h = d.heading(net);
-            let yaw = (h[0] as f64).atan2(h[1] as f64);
+            let yaw = libm::atan2(h[0] as f64, h[1] as f64);
             let lane = d.height(net) as f64;
             let pose = if sim.road.is_empty() {
                 [f64::NAN; 3]
@@ -190,7 +190,7 @@ impl TrafficSimNative {
                 continue;
             }
             let h = d.heading(net);
-            let yaw = (h[0] as f64).atan2(h[1] as f64) as f32;
+            let yaw = libm::atan2(h[0] as f64, h[1] as f64) as f32;
             let lane = d.height(net) as f64;
             let y = if sim.road.is_empty() {
                 lane

@@ -170,7 +170,7 @@ impl Walker {
             sidewalk_y
         };
         self.ground_y = move_toward(self.ground_y, ziel, LIFT_SPEED * delta);
-        let to = (self.heading[0] as f64).atan2(self.heading[1] as f64);
+        let to = libm::atan2(self.heading[0] as f64, self.heading[1] as f64);
         self.yaw = lerp_angle(self.yaw as f64, to, (TURN_SPEED * delta).min(1.0));
     }
 }
