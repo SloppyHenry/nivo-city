@@ -82,3 +82,20 @@ func _key(code: Key) -> InputEventKey:
 	key.physical_keycode = code
 	key.pressed = true
 	return key
+
+
+func test_the_tabs_show_property_money_and_reputation() -> void:
+	var life := {
+		"ruf": {"ansehen": 22.0, "strassenruf": 3.0},
+		"immobilien": [{"id": "wg", "typ": "wg_zimmer", "x": 12.0, "z": -4.0}],
+		"fahrzeuge":
+		[{"id": "rad", "typ": "e_roller", "modell": "platzhalter", "akku": 80, "akku_max": 300}],
+	}
+	var estates := InventoryPanel.text_for(life, 1)
+	assert_true(estates.contains("1 Immobilie(n)"))
+	assert_true(estates.contains("Wg Zimmer  (x 12 · z -4)"))
+	assert_true(InventoryPanel.text_for(life, 2).contains("E Roller · platzhalter · Akku 80 %"))
+	var money := InventoryPanel.text_for(life, 3, 150, 900)
+	assert_true(money.contains("Bargeld 150 CR") and money.contains("Konto   900 CR"))
+	assert_true(money.contains("Ansehen 22 · Straße 3"))
+	assert_true(InventoryPanel.text_for({}, 1).contains(InventoryPanel.EMPTY))

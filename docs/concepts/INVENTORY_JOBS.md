@@ -17,7 +17,9 @@ player section `leben`, so it is saved in `welt.sqlite`, in single player saves 
 - No client message adds or removes items; orders and mini-games do.
 - Loading drops unknown items and clamps counts to the stack size. `name` is added for the client
   only.
-- Client: **I** shows the inventory in the top left.
+- Client: **I** shows the inventory card in the top left. **Tab** switches its tabs: items,
+  real estate (count, type, place), vehicles (type, model, battery), money and reputation. All
+  of it comes from the server's snapshot; the card only shows it.
 
 ## 2. NPC orders (`npc_auftrag`)
 

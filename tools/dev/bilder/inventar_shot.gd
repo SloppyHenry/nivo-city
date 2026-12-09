@@ -38,6 +38,9 @@ func _run() -> void:
 	await _keys([KEY_I])
 	await _wait(0.5)
 	await _shot("4_inventar")
+	await _keys([KEY_TAB, KEY_TAB, KEY_TAB])
+	await _wait(0.3)
+	await _shot("5_inventar_geld_ruf")
 	print("INVENTAR SHOT fertig: ", JSON.stringify(_client.state.life.get("inventar", [])))
 	quit()
 
