@@ -31,3 +31,11 @@ static func add(
 			var c: int = q[i]
 			verts.append(lo + size * Vector3(c & 1, (c >> 1) & 1, (c >> 2) & 1))
 			normals.append(NORMALS[f])
+
+
+## Thin slab at height [param y] over the footprint of [param bounds].
+static func lid(bounds: AABB, y: float) -> PackedVector3Array:
+	return faces(
+		Vector3(bounds.position.x, y, bounds.position.z),
+		Vector3(bounds.end.x, y + 0.2, bounds.end.z)
+	)

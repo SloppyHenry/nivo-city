@@ -118,7 +118,7 @@ func _poll_scenes() -> void:
 		):
 			continue
 		var scene := ResourceLoader.load_threaded_get(path) as PackedScene
-		_reading[key] = {"scene": scene, "reader": InteriorReader.new(scene)}
+		_reading[key] = {"scene": scene, "reader": InteriorReader.new(scene, key)}
 
 
 ## One model at a time; its floors start once everything is copied.

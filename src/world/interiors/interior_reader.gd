@@ -12,21 +12,13 @@ var _next := 0
 var _surfaces: Array = []
 
 
-func _init(scene: PackedScene) -> void:
-	if scene == null:
-		return
+func _init(scene: PackedScene, model_key := "") -> void:
+	if scene == null or InteriorBake.exists(model_key):
+		return  # baked: the thread reads the file, nothing to copy here
 	var root := scene.instantiate()
-	var inner := InteriorMesh.part(root, InteriorMesh.INNEN)
-	var shell := InteriorMesh.part(root, InteriorMesh.AUSSEN)
-	for mesh: ArrayMesh in [inner, shell]:
-		if mesh != null:
-			_todo.append(mesh)
-	if inner == null:
-		for node: Node in root.find_children("*_fern", "MeshInstance3D", true, false):
-			node.free()
-		for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
-			if not _todo.has(mesh):
-				_todo.append(mesh)
+	for pair: Array in InteriorBake.needed(root):
+		if not _todo.has(pair[1]):
+			_todo.append(pair[1])
 	root.free()
 
 

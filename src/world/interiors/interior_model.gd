@@ -61,6 +61,8 @@ static func from_scene(
 	m.key = model_key
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
+	if read.is_empty():
+		read = InteriorBake.read_for(root, model_key)
 	m._read_meta(GlbMeta.extras(root))
 	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
 		if not String(mesh.resource_name).ends_with("_fern"):
@@ -118,14 +120,8 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
 	var furniture := _furniture if index == 0 else []
 	faces.append_array(InteriorFurniture.faces(furniture))
-	if stair_levels() > 0:  # lid over the top level: the stairs must not lead onto the roof
-		var lid := (_levels - 1) * floor_height + 2.4
-		faces.append_array(
-			InteriorBoxes.faces(
-				Vector3(bounds.position.x, lid, bounds.position.z),
-				Vector3(bounds.end.x, lid + 0.2, bounds.end.z)
-			)
-		)
+	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
+		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
 	# is off then). Not in instances, there it is already in [visual].
 	var shell_parts: Array[ArrayMesh] = []
