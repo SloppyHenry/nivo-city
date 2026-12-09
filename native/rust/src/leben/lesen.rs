@@ -70,6 +70,7 @@ fn schicht(v: &Value) -> Option<Schicht> {
         name: def.name.clone(),
         start,
         ende,
+        runden: ganz(v, "runden").unwrap_or(0).max(0),
     })
 }
 
@@ -158,6 +159,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     }
     super::inventar::lesen(v, &mut out);
     out.npc_auftrag = super::npc_auftrag::lesen(v);
+    out.minispiel = super::minispiel::lesen(v);
     out
 }
 

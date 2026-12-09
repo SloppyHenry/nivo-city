@@ -10,7 +10,7 @@ use super::geraet;
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
-use super::{Fehler, Leben, handy, inventar, kontakte, npc_auftrag};
+use super::{Fehler, Leben, handy, inventar, kontakte, minispiel, npc_auftrag};
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -73,6 +73,9 @@ impl LifeNative {
             }
         }
         out["npc_angebot"] = offer;
+        if let Some(result) = out.pointer_mut("/minispiel/ergebnis") {
+            inventar::beschriften(result, "gegenstaende");
+        }
         encode(&out)
     }
 
@@ -148,6 +151,25 @@ impl LifeNative {
             "annehmen" => npc_auftrag::annehmen(leben, &id.to_string(), now).map(|()| None),
             "abgeben" => npc_auftrag::abgeben(leben).map(Some),
             _ => npc_auftrag::abbrechen(leben).map(|()| None),
+        })
+    }
+
+    /// `action` "starten" begins a round of `game`, anything else ends the running one with
+    /// the served orders `answers` (JSON list of lists).
+    #[func]
+    fn minigame(
+        raw: GString,
+        action: GString,
+        game: GString,
+        answers: GString,
+        now: i64,
+    ) -> GString {
+        change(&raw, now, |leben| {
+            if action == "starten" {
+                minispiel::starten(leben, &game.to_string(), now).map(|()| None)
+            } else {
+                minispiel::beenden(leben, &value(&answers), now).map(Some)
+            }
         })
     }
 

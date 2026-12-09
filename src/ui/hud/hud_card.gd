@@ -9,14 +9,20 @@ const PAD := 10
 var label := Label.new()
 
 
-func _init(card_name: String, width: float, top: float) -> void:
+## [param right]: in the top right corner instead of the top left.
+func _init(card_name: String, width: float, top: float, right := false) -> void:
 	name = card_name
 	theme = UiTheme.build()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	offset_left = MARGIN
-	offset_right = MARGIN + width
+	set_anchors_preset(Control.PRESET_TOP_RIGHT if right else Control.PRESET_TOP_LEFT)
+	if right:
+		grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		offset_left = -MARGIN - width
+		offset_right = -MARGIN
+	else:
+		offset_left = MARGIN
+		offset_right = MARGIN + width
 	offset_top = top
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.85)

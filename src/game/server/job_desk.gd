@@ -4,17 +4,33 @@ extends RefCounted
 ## [LifeRules], books pay through [LifeDesk]. Called only by [LifeDesk].
 
 const ORDER_ACTIONS := ["annehmen", "abgeben", "abbrechen"]
+const GAME_ACTIONS := ["starten", "beenden"]
+## Most served orders accepted from a client.
+const MAX_SERVED := 8
 
 
 static func handles(type: String) -> bool:
-	return type == LifeMessage.NPC_AUFTRAG
+	return type in [LifeMessage.NPC_AUFTRAG, LifeMessage.MINISPIEL]
 
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	if str(msg["typ"]) == LifeMessage.MINISPIEL:
+		return _play(core, msg, player)
 	var now: int = core.wall_clock.call()
 	var action := str(msg["aktion"])
 	var order := str(msg["auftrag"])
 	if not action in ORDER_ACTIONS or order.length() > LifeDesk.MAX_ID:
 		return [GameMessage.error(LifeDesk.ERR_LIFE, "Auftrag unbrauchbar", msg)]
 	var result := LifeRules.npc_order(player.leben, action, order, now)
+	return LifeDesk.take_result(core, msg, player, result)
+
+
+static func _play(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	var action := str(msg["aktion"])
+	var game := str(msg["spiel"])
+	var served: Array = msg["antworten"]
+	if not action in GAME_ACTIONS or game.length() > LifeDesk.MAX_ID or served.size() > MAX_SERVED:
+		return [GameMessage.error(LifeDesk.ERR_LIFE, "Minispiel unbrauchbar", msg)]
+	var now: int = core.wall_clock.call()
+	var result := LifeRules.minigame(player.leben, action, game, served, now)
 	return LifeDesk.take_result(core, msg, player, result)

@@ -18,6 +18,7 @@ pub mod laden;
 mod lesen;
 pub mod markt;
 mod markt_node;
+pub mod minispiel;
 mod node;
 pub mod npc_auftrag;
 pub mod post;
@@ -33,6 +34,7 @@ use geraet::{Geraet, Huelle};
 use inventar::Posten;
 use jobs::Schicht;
 use kontakte::Kontakt;
+use minispiel::Minispiel;
 use npc_auftrag::NpcAuftrag;
 use ruf::Ruf;
 
@@ -57,6 +59,9 @@ pub struct Leben {
     /// The taken NPC order (`npc_auftrag.rs`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub npc_auftrag: Option<NpcAuftrag>,
+    /// The current or last mini-game round (`minispiel.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minispiel: Option<Minispiel>,
 }
 
 impl Leben {
@@ -74,6 +79,7 @@ impl Leben {
             apps_gekauft: Vec::new(),
             inventar: Vec::new(),
             npc_auftrag: None,
+            minispiel: None,
         }
     }
 }
@@ -99,6 +105,9 @@ pub enum Fehler {
     AuftragLaeuft,
     KeinAuftrag,
     AuftragUnbekannt,
+    MinispielFalsch,
+    RundenVorbei,
+    KeinMinispiel,
 }
 
 impl Fehler {
@@ -121,6 +130,9 @@ impl Fehler {
             Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
             Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
             Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",
+            Fehler::MinispielFalsch => "Das gibt es bei dieser Arbeit nicht",
+            Fehler::RundenVorbei => "Für diese Schicht ist genug gespielt",
+            Fehler::KeinMinispiel => "Gerade läuft keine Runde",
         }
     }
 }

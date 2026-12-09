@@ -94,30 +94,38 @@ pub fn abgeben(leben: &mut Leben, posten: &[Posten]) -> Result<(), Fehler> {
 
 /// Reads a stored inventory; unknown items and broken stacks are dropped, counts are clamped.
 pub fn lesen(v: &Value, leben: &mut Leben) {
-    let Some(liste) = v.get("inventar").and_then(Value::as_array) else {
-        return;
-    };
-    for item in liste {
-        let Some(id) = item.get("id").and_then(Value::as_str) else {
-            continue;
-        };
-        let Some(def) = gegenstand(id) else { continue };
-        let n = item.get("anzahl").and_then(Value::as_f64).unwrap_or(0.0);
-        if !n.is_finite() || n < 1.0 {
-            continue;
-        }
-        let rest = def.stapel - anzahl(leben, id);
-        let n = (n as i64).min(rest);
+    for p in posten(v.get("inventar").unwrap_or(&Value::Null)) {
+        let rest = gegenstand(&p.id).map_or(0, |d| d.stapel) - anzahl(leben, &p.id);
+        let n = p.anzahl.min(rest);
         if n > 0 {
             let _ = erhalten(
                 leben,
                 &[Posten {
-                    id: id.into(),
+                    id: p.id,
                     anzahl: n,
                 }],
             );
         }
     }
+}
+
+/// Stacks from a JSON list as Godot writes it (counts as floats); broken entries are dropped.
+pub fn posten(v: &Value) -> Vec<Posten> {
+    let liste = v.as_array().map_or(&[][..], Vec::as_slice);
+    liste
+        .iter()
+        .filter_map(|item| {
+            let id = item.get("id")?.as_str()?;
+            let n = item
+                .get("anzahl")?
+                .as_f64()
+                .filter(|f| f.is_finite() && *f >= 1.0)?;
+            gegenstand(id).map(|def| Posten {
+                id: def.id.clone(),
+                anzahl: (n as i64).min(def.stapel),
+            })
+        })
+        .collect()
 }
 
 /// Adds `name` to every stack in the list `out[key]`, e.g. of an outgoing inventory.
