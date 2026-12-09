@@ -75,6 +75,16 @@ godot --path .                                             # run the game
 godot --path . --editor                                    # open the editor
 ```
 
+Dev tools that name game classes (`BuildingAssets`, `VehicleModels`, …) print
+"Identifier not found: Settings" and "Failed to compile depended scripts" when
+started directly with `--script`: Godot compiles the main script before the
+autoloads are registered. Start them through `tools/dev/start.gd`, which loads the
+tool after the first frame:
+
+```bash
+godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/perf_driver.gd raw
+```
+
 ## Static typing (required here)
 
 ```gdscript
