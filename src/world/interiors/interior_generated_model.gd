@@ -6,7 +6,7 @@ extends InteriorModel
 ## ([method prepare]), floors are built on a worker thread.
 
 const NATIVE := &"InteriorPlanNative"
-const HEIGHT := 3.2
+const HEIGHT := 3.0
 const FILL := 0.9
 const REACH := 9.0
 ## Box roles as in `interior/layout.rs`.

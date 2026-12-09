@@ -5,7 +5,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/dev/innenraum/gebaeude_katalog.gd
 
 const OUT := "res://resources/interiors/gebaeude.json"
-const HEIGHT := 3.2
+const HEIGHT := 3.0
 const SILL_PROBE := 0.625
 const INSET := 0.15
 const MIN_WIDTH := 3.0

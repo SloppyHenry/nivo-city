@@ -183,7 +183,20 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	if not home.is_inside() and _near_room(pivot) < 0:
 		return at
-	return InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
+	var site := _near_room(pivot)
+	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
+	return cam if site < 0 else _keep_inside(site, pivot, cam)
+
+
+## Inside, the camera stays behind the door plane (not out in the street with a neon sign).
+func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
+	var door := streamer.door_world(site)
+	var out := streamer.door_outward(site)
+	var depth_pivot := (pivot - door).dot(out)
+	var depth_cam := (cam - door).dot(out)
+	if depth_pivot >= -0.3 or depth_cam <= -0.3:
+		return cam
+	return pivot.lerp(cam, (-0.3 - depth_pivot) / (depth_cam - depth_pivot))
 
 
 ## Location index whose loaded room (or door) [p] is in, otherwise -1.
