@@ -24,6 +24,9 @@ const TAG: i64 = 86_400;
 /// A reported order the client neither confirms nor rejects is paid after this many seconds.
 pub const BESTAETIGEN_FRIST: i64 = 3 * TAG;
 pub const ARTEN: [&str; 4] = ["bauen", "besorgen", "liefern", "sonstiges"];
+/// The rejection that settles a reported order instead of sending it back again: the escrow is
+/// split, the contractor gets the larger half (no standing), the client the rest.
+pub const MAX_ABLEHNUNGEN: u32 = 2;
 /// Standing the contractor gains with a confirmed order.
 pub const ANSEHEN_JE_AUFTRAG: i64 = 1;
 
@@ -54,6 +57,13 @@ pub struct Auftrag {
     /// When the contractor reported it done; 0 if not.
     #[serde(default)]
     pub gemeldet: i64,
+    /// How often the client rejected a report of the current contractor.
+    #[serde(default, skip_serializing_if = "ist_null")]
+    pub ablehnungen: u32,
+}
+
+fn ist_null(n: &u32) -> bool {
+    *n == 0
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -95,9 +105,13 @@ impl Folge {
     }
 
     fn zahlung(an: &str, a: &Auftrag, grund: &str, ansehen: i64, text: String) -> Folge {
+        Folge::teil(an, a, a.lohn, grund, ansehen, text)
+    }
+
+    fn teil(an: &str, a: &Auftrag, betrag: i64, grund: &str, ansehen: i64, text: String) -> Folge {
         Folge {
             an: an.into(),
-            betrag: a.lohn,
+            betrag,
             grund: format!("{grund}:{}", a.id),
             ansehen,
             text,
@@ -154,6 +168,7 @@ fn gueltig(a: &Auftrag) -> bool {
         && genommen == !a.nehmer.is_empty()
         && a.nehmer != a.von
         && (a.status == Status::Gemeldet) == (a.gemeldet > 0)
+        && a.ablehnungen < MAX_ABLEHNUNGEN
 }
 
 /// Posts an order of `von`, who has `bargeld` in cash. The caller then takes `lohn` into escrow.
@@ -207,6 +222,7 @@ pub fn einstellen(
         erstellt: jetzt,
         bis: jetzt.saturating_add(tage * TAG),
         gemeldet: 0,
+        ablehnungen: 0,
     };
     m.naechste += 1;
     m.auftraege.push(a.clone());
@@ -267,6 +283,7 @@ fn zurueckgeben(m: &mut Markt, id: &str, wer: &str) -> Result<Vec<Folge>, &'stat
     a.status = Status::Offen;
     a.nehmer.clear();
     a.gemeldet = 0;
+    a.ablehnungen = 0;
     Ok(vec![Folge::notiz(
         &a.von,
         format!("„{}“ wurde zurückgegeben und ist wieder offen.", a.titel),
@@ -310,15 +327,48 @@ fn ablehnen(m: &mut Markt, id: &str, wer: &str) -> Result<Vec<Folge>, &'static s
     if a.von != wer || a.status != Status::Gemeldet {
         return Err("Dieser Auftrag wartet nicht auf deine Bestätigung");
     }
+    a.ablehnungen += 1;
+    if a.ablehnungen >= MAX_ABLEHNUNGEN {
+        let a = a.clone();
+        m.auftraege.retain(|b| b.id != a.id);
+        return Ok(teilen(&a));
+    }
     a.status = Status::Angenommen;
     a.gemeldet = 0;
     Ok(vec![Folge::notiz(
         &a.nehmer,
         format!(
-            "„{}“ ist noch nicht erledigt, sagt der Auftraggeber.",
+            "„{}“ ist noch nicht erledigt, sagt der Auftraggeber. Beim nächsten Ablehnen wird der Lohn geteilt.",
             a.titel
         ),
     )])
+}
+
+/// Splits the escrow of a twice rejected order: the contractor gets the larger half.
+fn teilen(a: &Auftrag) -> Vec<Folge> {
+    let nehmer = a.lohn - a.lohn / 2;
+    let mut out = vec![Folge::teil(
+        &a.nehmer,
+        a,
+        nehmer,
+        "auftrag_geteilt",
+        0,
+        format!(
+            "„{}“ wurde zweimal abgelehnt: der Lohn wird geteilt, {nehmer} CR für dich.",
+            a.titel
+        ),
+    )];
+    let zurueck = a.lohn / 2;
+    let text = format!(
+        "„{}“ ist nach der zweiten Ablehnung geschlossen: {zurueck} CR sind wieder bei dir.",
+        a.titel
+    );
+    out.push(if zurueck > 0 {
+        Folge::teil(&a.von, a, zurueck, "treuhand_teil", 0, text)
+    } else {
+        Folge::notiz(&a.von, text)
+    });
+    out
 }
 
 fn zurueckziehen(
@@ -473,6 +523,46 @@ mod tests {
         assert_eq!(f[0].grund, format!("auftrag:{id}"));
         assert!(m.auftraege.is_empty());
         assert!(aendern(&mut m, &id, "bestaetigen", "anna", 9).is_err());
+    }
+
+    #[test]
+    fn the_second_rejection_splits_the_escrow() {
+        let (mut m, id) = markt_mit(81);
+        aendern(&mut m, &id, "annehmen", "ben", 1).unwrap();
+        aendern(&mut m, &id, "melden", "ben", 2).unwrap();
+        aendern(&mut m, &id, "ablehnen", "anna", 3).unwrap();
+        assert_eq!(m.auftraege[0].ablehnungen, 1);
+        aendern(&mut m, &id, "melden", "ben", 4).unwrap();
+        let f = aendern(&mut m, &id, "ablehnen", "anna", 5).unwrap();
+        assert!(m.auftraege.is_empty());
+        assert_eq!(
+            (f[0].an.as_str(), f[0].betrag, f[0].ansehen),
+            ("ben", 41, 0)
+        );
+        assert_eq!(f[0].grund, format!("auftrag_geteilt:{id}"));
+        assert_eq!((f[1].an.as_str(), f[1].betrag), ("anna", 40));
+        assert_eq!(f[1].grund, format!("treuhand_teil:{id}"));
+        assert_eq!(f[0].betrag + f[1].betrag, 81);
+        // One credit: all to the contractor, the client only gets a note.
+        let (mut m, id) = markt_mit(1);
+        aendern(&mut m, &id, "annehmen", "ben", 1).unwrap();
+        for t in 0..MAX_ABLEHNUNGEN as i64 {
+            aendern(&mut m, &id, "melden", "ben", 2 + t).unwrap();
+            aendern(&mut m, &id, "ablehnen", "anna", 2 + t).unwrap();
+        }
+        assert!(m.auftraege.is_empty());
+    }
+
+    #[test]
+    fn a_new_contractor_starts_without_rejections() {
+        let (mut m, id) = markt_mit(10);
+        aendern(&mut m, &id, "annehmen", "ben", 1).unwrap();
+        aendern(&mut m, &id, "melden", "ben", 2).unwrap();
+        aendern(&mut m, &id, "ablehnen", "anna", 3).unwrap();
+        aendern(&mut m, &id, "zurueckgeben", "ben", 4).unwrap();
+        assert_eq!(m.auftraege[0].ablehnungen, 0);
+        let v = serde_json::to_value(&m).unwrap();
+        assert!(v["auftraege"][0].get("ablehnungen").is_none());
     }
 
     #[test]
