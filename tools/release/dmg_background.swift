@@ -5,7 +5,7 @@ import AppKit
 let args = CommandLine.arguments
 let out = args[1]
 let s = CGFloat(Double(args[2]) ?? 1)
-let W: CGFloat = 640, H: CGFloat = 400
+let W: CGFloat = 900, H: CGFloat = 460
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
@@ -26,7 +26,7 @@ NSGradient(colors: [rgb(0x07040f), rgb(0x1a0b33), rgb(0x2e1a5c)])!
 // Sterne
 var seed: UInt64 = 7
 func rnd() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1; return CGFloat(seed >> 33) / CGFloat(1 << 31) }
-for _ in 0..<70 {
+for _ in 0..<110 {
     rgb(0xe8e2ff, 0.25 + rnd() * 0.5).setFill()
     let d = rnd() < 0.85 ? 1.0 : 2.0
     NSRect(x: rnd() * W, y: 150 + rnd() * (H - 150), width: d, height: d).fill()
@@ -70,12 +70,12 @@ text("NIVO CITY", size: 46, weight: .heavy, color: rgb(0xffffff), y: H - 86,
 text("Zum Installieren in den Programme-Ordner ziehen", size: 13, weight: .medium,
      color: rgb(0x3df5ff, 0.9), y: H - 116)
 
-// Arrow between app (x 160) and Applications (x 480), icon center y 200 from the top
-let ay = H - 200
+// Arrow between app (x 290) and Applications (x 610), icon center y 220 from the top
+let ay = H - 220
 let arrow = NSBezierPath()
-arrow.move(to: NSPoint(x: 250, y: ay)); arrow.line(to: NSPoint(x: 380, y: ay))
-arrow.move(to: NSPoint(x: 366, y: ay + 12)); arrow.line(to: NSPoint(x: 384, y: ay))
-arrow.line(to: NSPoint(x: 366, y: ay - 12))
+arrow.move(to: NSPoint(x: 380, y: ay)); arrow.line(to: NSPoint(x: 510, y: ay))
+arrow.move(to: NSPoint(x: 496, y: ay + 12)); arrow.line(to: NSPoint(x: 514, y: ay))
+arrow.line(to: NSPoint(x: 496, y: ay - 12))
 arrow.lineWidth = 4; arrow.lineCapStyle = .round; arrow.lineJoinStyle = .round
 let glow = NSShadow(); glow.shadowColor = rgb(0x3df5ff); glow.shadowBlurRadius = 10; glow.set()
 rgb(0x3df5ff).setStroke(); arrow.stroke()

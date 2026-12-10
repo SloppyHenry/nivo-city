@@ -91,6 +91,17 @@ func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
 
 
+## Charging stations and routes on [param graph] (dedicated servers).
+func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
+	var buildings := CityPlan.load_or_plan(CityBuildings.PLAN).placements
+	_core.mobil = MobilNet.of(graph, buildings, plan)
+
+
+## Like [method share_streets] with a network that is already built.
+func share_mobil(net: MobilNet) -> void:
+	_core.mobil = net
+
+
 ## Pass the map from [param dir] on to guests who lack it.
 func share_map(dir: String) -> void:
 	_core.map_share = MapShare.load_dir(dir)
@@ -189,7 +200,9 @@ func _exit_tree() -> void:
 
 ## Sections `profil`, `geld`, `uhr` of the local player for the save.
 func snapshot() -> Dictionary:
-	return _core.state_of(GameMessage.LOCAL_PLAYER)
+	var out := _core.state_of(GameMessage.LOCAL_PLAYER)
+	out.erase("navi")  # the route is not saved
+	return out
 
 
 ## Take over the server part of a save; the client learns of it by message.

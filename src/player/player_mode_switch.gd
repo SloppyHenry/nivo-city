@@ -27,6 +27,8 @@ var bird_allowed: bool = true
 var avatar: AvatarController = null
 ## The own phone while the app is open ([PhonePresence]); {} = put away.
 var phone: Dictionary = {}
+## Top speed of the driven car (m/s), lower with an empty battery.
+var car_limit: float = CarPhysics.MAX_SPEED
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -111,6 +113,8 @@ func report_pose() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _drive != null and _drive.car != null:
+		_drive.car.physics.limit = car_limit
 	report_pose()
 	_show_phone()
 

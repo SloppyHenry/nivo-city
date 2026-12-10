@@ -81,6 +81,7 @@ func _build_city(dir: String) -> void:
 	add_child(city)
 	city.build(dir, host.clock_seconds)
 	host.share_traffic(city.life)
+	host.share_streets(city.streets.graph, city.streets.plan)
 
 
 func _log_players() -> void:

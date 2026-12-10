@@ -221,7 +221,8 @@ static func required_of(type: String) -> Dictionary:
 
 
 static func _extra_of(type: String) -> Dictionary:
-	return ChatMessage.FIELDS.get(type, LifeMessage.FIELDS.get(type, {}))
+	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, {}))
+	return ChatMessage.FIELDS.get(type, life)
 
 
 ## Optional fields of [param type] from all message classes.
@@ -229,6 +230,7 @@ static func optional_of(type: String) -> Dictionary:
 	var out: Dictionary = OPTIONAL.get(type, AccountMessage.OPTIONAL.get(type, {})).duplicate()
 	out.merge(ChatMessage.OPTIONAL.get(type, {}))
 	out.merge(LifeMessage.OPTIONAL.get(type, {}))
+	out.merge(MobilMessage.OPTIONAL.get(type, {}))
 	return out
 
 
