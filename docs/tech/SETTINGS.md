@@ -13,6 +13,7 @@ All options, stored in `user://settings.cfg` (`ConfigFile`, sections `display`, 
 | `vsync` | V-Sync | `DISABLED`, `ENABLED`, `ADAPTIVE`, `MAILBOX` | `ENABLED` | `DisplayServer.window_set_vsync_mode()` |
 | `max_fps` | Bildrate begrenzen | `-1` = monitor refresh rate, `30`, `60`, `90`, `120`, `144`, `165`, `240`, `0` = unlimited | `-1` | `Engine.max_fps`. With `-1`: `roundi(DisplayServer.screen_get_refresh_rate())`, fallback 60 |
 | `show_fps` | FPS anzeigen | bool | `false` | Small overlay in the top right (`FpsOverlay`) |
+| `hud_style` | HUD-Stil | `NEON`, `GEDAEMPFT`, `SCHLICHT` | `GEDAEMPFT` | Look of the in-game HUD (`HudView`), see `docs/concepts/HUD.md` |
 | `brightness` | Helligkeit | float 0.5–1.5, step 0.05 | `1.0` | `Environment.adjustment_brightness` |
 | `contrast` | Kontrast | float 0.5–1.5 | `1.0` | `Environment.adjustment_contrast` |
 | `saturation` | Sättigung | float 0.0–2.0 | `1.0` | `Environment.adjustment_saturation` |

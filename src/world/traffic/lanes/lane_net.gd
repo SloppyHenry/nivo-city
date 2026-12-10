@@ -190,7 +190,24 @@ func point_at(i: int, s: float) -> Vector3:
 ## Driving direction (xz, normalized) at arc length [s] on piece [i].
 func heading_at(i: int, s: float) -> Vector2:
 	var p := pieces[i]
+	return _seg_dir(p, clampi(p.cum.bsearch(s) - 1, 0, p.points.size() - 2))
+
+
+## Display direction: blends between neighboring segment directions (segment middle =
+## own direction, corner = mean), so cars turn smoothly. Not used by the simulation.
+func smooth_heading_at(i: int, s: float) -> Vector2:
+	var p := pieces[i]
 	var j := clampi(p.cum.bsearch(s) - 1, 0, p.points.size() - 2)
+	var seg := p.cum[j + 1] - p.cum[j]
+	var t := 0.5 if seg < 1e-6 else clampf((s - p.cum[j]) / seg, 0.0, 1.0)
+	var d := _seg_dir(p, j)
+	var k := j - 1 if t < 0.5 else j + 1
+	if k >= 0 and k < p.points.size() - 1:
+		d = d.lerp(_seg_dir(p, k), absf(t - 0.5))
+	return d.normalized() if d.length_squared() > 1e-8 else _seg_dir(p, j)
+
+
+func _seg_dir(p: Piece, j: int) -> Vector2:
 	var d := p.points[j + 1] - p.points[j]
 	var v := Vector2(d.x, d.z)
 	return v.normalized() if v.length_squared() > 1e-8 else Vector2(0, 1)

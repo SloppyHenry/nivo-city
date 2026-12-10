@@ -131,5 +131,7 @@ func test_hud_lines() -> void:
 		"ruf": {"ansehen": 21.0, "strassenruf": 0.0},
 		"schicht": {"name": "Pommesbude", "ende": 100.0},
 	}
-	assert_eq(StatusLine.life_text(life, 35), "Ansehen 21 · Straße 0\nPommesbude noch 1:05")
-	assert_eq(StatusLine.life_text({}, 0), "")
+	var info := HudInfo.shift(life, 35)
+	assert_eq(info["shift"], "Pommesbude")
+	assert_eq(info["shift_left"], "1:05")
+	assert_eq(HudInfo.shift({}, 0)["shift"], "")

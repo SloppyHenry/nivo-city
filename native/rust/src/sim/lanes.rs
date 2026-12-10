@@ -88,7 +88,43 @@ impl LaneNet {
     /// Heading (xz, normalised) at arc length `s` (`LaneNet.heading_at`).
     pub fn heading_at(&self, i: usize, s: f64) -> [f32; 2] {
         let p = &self.pieces[i];
+        Self::seg_dir(p, Self::segment(p, s))
+    }
+
+    /// Display heading (`LaneNet.smooth_heading_at`): blends between the directions of
+    /// neighbouring segments (segment middle = own direction, corner = mean), so cars
+    /// turn smoothly instead of in steps. Not used by the simulation.
+    pub fn smooth_heading_at(&self, i: usize, s: f64) -> [f32; 2] {
+        let p = &self.pieces[i];
         let j = Self::segment(p, s);
+        let seg = p.cum[j + 1] as f64 - p.cum[j] as f64;
+        let t = if seg < 1e-6 {
+            0.5
+        } else {
+            ((s - p.cum[j] as f64) / seg).clamp(0.0, 1.0)
+        } as f32;
+        let n = p.points.len() - 1;
+        let mut d = Self::seg_dir(p, j);
+        let (k, w) = if t < 0.5 {
+            (j.checked_sub(1), 0.5 - t)
+        } else {
+            (Some(j + 1).filter(|&k| k < n), t - 0.5)
+        };
+        if let Some(k) = k {
+            let e = Self::seg_dir(p, k);
+            d = [d[0] + (e[0] - d[0]) * w, d[1] + (e[1] - d[1]) * w];
+        }
+        let l2 = d[0] * d[0] + d[1] * d[1];
+        if l2 > 1e-8 {
+            let l = l2.sqrt();
+            [d[0] / l, d[1] / l]
+        } else {
+            Self::seg_dir(p, j)
+        }
+    }
+
+    /// Normalised xz direction of segment `j` ([0, 1] if degenerate).
+    fn seg_dir(p: &Piece, j: usize) -> [f32; 2] {
         let (a, b) = (p.points[j], p.points[j + 1]);
         let v = [b[0] - a[0], b[2] - a[2]];
         let l2 = v[0] * v[0] + v[1] * v[1];
@@ -140,5 +176,12 @@ mod tests {
         assert_eq!(net.point_at(0, 99.0), [3.0, 0.0, 8.0]);
         assert_eq!(net.heading_at(0, 1.0), [0.0, 1.0]);
         assert_eq!(net.heading_at(0, 5.0), [0.6, 0.8]);
+        assert_eq!(net.smooth_heading_at(0, 6.5), [0.6, 0.8]);
+        // Corner: mean of both segment directions.
+        let h = net.smooth_heading_at(0, 4.0);
+        assert!(
+            (h[0] - 0.316).abs() < 0.01 && (h[1] - 0.949).abs() < 0.01,
+            "{h:?}"
+        );
     }
 }

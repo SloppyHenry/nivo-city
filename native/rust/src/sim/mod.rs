@@ -21,6 +21,7 @@ pub mod crowd_steer;
 pub mod crowd_visits;
 pub mod crowd_walker;
 pub mod driver;
+pub mod follow;
 pub mod gate;
 pub mod heap;
 pub mod lane_gaps;

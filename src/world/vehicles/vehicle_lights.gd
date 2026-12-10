@@ -213,7 +213,7 @@ func _update_beams() -> void:
 	mm.instance_count = 2 * cars.size()
 	for i: int in cars.size():
 		var car := cars[i]
-		var heading := car.driver.heading()
+		var heading := car.driver.display_heading()
 		var pos := car.global_position
 		var half := car.half_length()
 		mm.set_instance_transform(2 * i, cone_transform(pos, heading, half))
@@ -289,4 +289,4 @@ func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 		_next[i] = null
 	spot.visible = live
 	if live:
-		spot.transform = spot_transform(car.global_position, car.driver.heading(), spot_local(car))
+		spot.transform = spot_transform(car.global_position, car.driver.display_heading(), spot_local(car))

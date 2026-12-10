@@ -57,11 +57,11 @@ static func attach(world: Node) -> void:
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
 
 
-## Status line, inventory, order and counter cards, fed from the client's snapshot.
+## HUD view, inventory, order and counter cards, fed from the client's snapshot.
 static func _add_hud(hud: Node, client: GameClient) -> void:
-	var status := StatusLine.new()
-	hud.add_child(status)
-	client.state_changed.connect(status.show_state)
+	var view := HudView.new()
+	hud.add_child(view)
+	client.state_changed.connect(view.show_state)
 	var inventory := InventoryPanel.new()
 	hud.add_child(inventory)
 	client.state_changed.connect(inventory.show_state)

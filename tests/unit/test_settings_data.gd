@@ -10,6 +10,7 @@ func test_display_defaults() -> void:
 	assert_eq(data.display.vsync, SettingsOptions.VSync.ENABLED)
 	assert_eq(data.display.max_fps, -1)
 	assert_eq(data.display.show_fps, false)
+	assert_eq(data.display.hud_style, SettingsOptions.HudStyle.GEDAEMPFT)
 	assert_almost_eq(data.display.brightness, 1.0)
 	assert_almost_eq(data.display.contrast, 1.0)
 	assert_almost_eq(data.display.saturation, 1.0)
@@ -127,6 +128,7 @@ func test_round_trip_display_and_graphics() -> void:
 	data.display.vsync = SettingsOptions.VSync.ADAPTIVE
 	data.display.max_fps = 120
 	data.display.show_fps = true
+	data.display.hud_style = SettingsOptions.HudStyle.SCHLICHT
 	data.display.brightness = 1.2
 	data.graphics.preset = SettingsOptions.Preset.ULTRA
 	data.graphics.render_height = 540
@@ -143,6 +145,7 @@ func test_round_trip_display_and_graphics() -> void:
 	assert_eq(reloaded.display.vsync, SettingsOptions.VSync.ADAPTIVE)
 	assert_eq(reloaded.display.max_fps, 120)
 	assert_eq(reloaded.display.show_fps, true)
+	assert_eq(reloaded.display.hud_style, SettingsOptions.HudStyle.SCHLICHT)
 	assert_almost_eq(reloaded.display.brightness, 1.2)
 	assert_eq(reloaded.graphics.preset, SettingsOptions.Preset.ULTRA)
 	assert_eq(reloaded.graphics.render_height, 540)
@@ -203,3 +206,9 @@ func test_duplicate_settings_is_independent() -> void:
 	graphics_copy.ssao = false
 	assert_eq(data.graphics.fov, 75)
 	assert_eq(data.graphics.ssao, true)
+
+
+func test_hud_style_rejects_unknown_value() -> void:
+	var data := SettingsData.new()
+	data.display.hud_style = 99
+	assert_eq(data.display.hud_style, SettingsOptions.HudStyle.GEDAEMPFT)
