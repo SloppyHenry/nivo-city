@@ -51,7 +51,7 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `spieler_liste` | – |
 | `markt_holen` | – (answered with `markt_stand`) |
 | `auftrag_einstellen` | `titel`, `text`, `art`, `lohn`, `tage` (docs/concepts/PHASE3_MARKT.md) |
-| `auftrag_aendern` | `auftrag` (id), `aktion` |
+| `auftrag_aendern` | `auftrag` (id), `aktion`; the second `ablehnen` splits the escrow (docs/concepts/PHASE3_MARKT.md) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,

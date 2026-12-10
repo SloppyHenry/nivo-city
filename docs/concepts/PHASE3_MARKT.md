@@ -32,7 +32,10 @@ companion and no market).
   taken orders per player.
 - **Reporting** (`melden`, contractor): the client is asked to confirm. `zurueckgeben` reopens it.
 - **Confirming** (`bestaetigen`, client): escrow goes to the contractor (`auftrag:<id>`) with
-  +1 standing. `ablehnen` sends it back to the contractor.
+  +1 standing. `ablehnen` sends it back to the contractor. The second rejection of the same
+  contractor ends the order instead: the escrow is split, the contractor gets the larger half
+  (`auftrag_geteilt:<id>`, no standing), the client the rest (`treuhand_teil:<id>`). The order
+  carries `ablehnungen` (left out while 0); giving it back resets the count.
 - **Withdrawing** (`zurueckziehen`, client): open orders any time, taken ones only after the
   deadline; the escrow comes back (`treuhand_zurueck:<id>`).
 - **Deadlines** (settled every 30 s and before each market request): an open order past its
@@ -46,7 +49,6 @@ inventory (phase 6, online shop).
 
 ## Open questions
 
-1. Rejecting a report has no limit: a client can keep the contractor waiting until the deadline.
-   An arbiter (admin) or a limit of rejections may be needed.
+1. Rejecting is limited to one round (see above); an arbiter (admin) is still open.
 2. Should the PC client show the market too (e.g. a board in the city)?
 3. No fee for the market; one could take a few percent as a money sink.
