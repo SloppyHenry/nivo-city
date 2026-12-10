@@ -65,6 +65,18 @@ func _pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 
 
 func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
+	if _switch_key(key, mode):
+		return true
+	if mode != BuildSwitch.Mode.BAUEN:
+		return false
+	if key.physical_keycode == KEY_P:
+		check.call()
+		return true
+	return _build_key(key)
+
+
+## M (maps), F5 (preview), Esc out of the preview, B (build/play); true if handled.
+func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	if key.physical_keycode == KEY_M and mode == BuildSwitch.Mode.BAUEN:
 		if maps.handle_key(key):
 			return true
@@ -87,12 +99,7 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 		else:
 			to_build.call()
 		return true
-	if mode != BuildSwitch.Mode.BAUEN:
-		return false
-	if key.physical_keycode == KEY_P:
-		check.call()
-		return true
-	return _build_key(key)
+	return false
 
 
 func _mouse(event: InputEvent) -> bool:

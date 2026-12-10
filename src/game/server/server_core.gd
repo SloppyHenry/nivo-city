@@ -29,8 +29,7 @@ var allow_test_booking: bool = false  # test bookings by the local player (devel
 var local_may_fly: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
 var spawn: Dictionary = {}
-## Residential buildings with door points ([ServerHomes]); empty = everyone at [member spawn].
-var homes: Array[Dictionary] = []
+var homes: Array[Dictionary] = []  # apartments with doors ([ServerHomes]); empty: [member spawn]
 ## Map of the session {art, id, name, pruefsumme}; sent to the guests with `willkommen`.
 var map_info: Dictionary = {}
 ## The same map for download; null = not shared.
@@ -41,7 +40,6 @@ var accounts: AccountService
 ## true once something worth saving changed; [member urgent] saves without waiting (escrow).
 var dirty: bool = false
 var urgent: bool = false
-
 var _players: Dictionary[String, PlayerRecord] = {}
 ## Server uptime in seconds, the measure for the movement check.
 var _time: float = 0.0
@@ -209,22 +207,6 @@ func ensure(player_id: String) -> PlayerRecord:
 	return _players[player_id]
 
 
-## New player: gets a primary apartment and starts at its door; without homes at [member spawn].
-func _home_spot(player: PlayerRecord) -> Dictionary:
-	if homes.is_empty():
-		return spawn
-	var taken: Array = []
-	for other: PlayerRecord in _players.values():
-		if other != player:
-			var id := ServerHomes.home_id(other.leben)
-			if not id.is_empty():
-				taken.append(id)
-	var near := Vector2(float(spawn.get("x", 0.0)), float(spawn.get("z", 0.0)))
-	player.leben = LifeRules.assign_home(player.leben, homes, taken, near)
-	var at := ServerHomes.spot_of(player.leben, homes, player.id)
-	return spawn if at.is_empty() else at
-
-
 func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var name := str(msg.get("name", player_id)).strip_edges()
 	if not JoinRules.signed_in(accounts, player_id, str(msg.get("token", ""))):
@@ -237,7 +219,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var player := ensure(player_id)
 	player.connected = true
 	if not player.has_spot:
-		player.restore_spot(_home_spot(player))
+		player.restore_spot(ServerHomes.start_spot(_players.values(), player, homes, spawn))
 	MovementCheck.join(player, _time)
 	if msg.has("name") and PlayerName.is_valid(name) or player_id != GameMessage.LOCAL_PLAYER:
 		player.name = name

@@ -75,6 +75,16 @@ static func spot_of(
 	return {}
 
 
+## [method solo_start] for the world [param world]: its buildings and [param map]; {} without.
+static func solo_start_of(world: Node, map: MapData) -> Dictionary:
+	var path := "PixelViewport/SubViewport/Scene3D/Buildings"
+	var buildings := world.get_node_or_null(path) as CityBuildings
+	if buildings == null or map == null:
+		return {}
+	var near := BuildPlayer.start_point(map, Vector2(map.bounds.get_center()))
+	return solo_start(buildings.placements, map, near, GameMessage.LOCAL_PLAYER)
+
+
 ## Single player: start in an apartment of the house nearest to [near] (same rule
 ## as in multiplayer, without other players). {} if the map has no homes.
 static func solo_start(
@@ -103,3 +113,22 @@ static func home_id(life: Dictionary) -> String:
 		if i is Dictionary and str((i as Dictionary).get("typ", "")) == "wohnung":
 			return str((i as Dictionary).get("id", "")).trim_prefix("wohnung@")
 	return ""
+
+
+## Start spot of a new [param player]: gets a primary apartment among [param homes] (not one of
+## the other [param players]') and starts at its door; without homes at [param spawn].
+static func start_spot(
+	players: Array, player: PlayerRecord, homes: Array[Dictionary], spawn: Dictionary
+) -> Dictionary:
+	if homes.is_empty():
+		return spawn
+	var taken: Array = []
+	for other: PlayerRecord in players:
+		if other != player:
+			var id := home_id(other.leben)
+			if not id.is_empty():
+				taken.append(id)
+	var near := Vector2(float(spawn.get("x", 0.0)), float(spawn.get("z", 0.0)))
+	player.leben = LifeRules.assign_home(player.leben, homes, taken, near)
+	var at := spot_of(player.leben, homes, player.id)
+	return spawn if at.is_empty() else at

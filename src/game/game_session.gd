@@ -95,7 +95,10 @@ func _boot_step() -> void:
 		apply(GameContext.pending_save)
 		GameContext.pending_save = {}
 	elif net == null:
-		_start_at_home()
+		# New single-player game: start inside an apartment instead of in a car on the street.
+		var home := ServerHomes.solo_start_of(get_parent(), _build.map)
+		if not home.is_empty():
+			place(home)
 	show_notice(GameContext.notice)
 	GameContext.notice = ""
 
@@ -223,22 +226,6 @@ func place(s: Dictionary) -> void:
 	var interiors := get_parent().get_node_or_null("InteriorGame") as InteriorGame
 	if interiors != null and not inside.is_empty():
 		interiors.enter_saved(inside)
-
-
-## New single-player game: start inside an apartment instead of in a car on the street.
-func _start_at_home() -> void:
-	var buildings := (
-		get_parent().get_node_or_null("PixelViewport/SubViewport/Scene3D/Buildings")
-		as CityBuildings
-	)
-	if buildings == null:
-		return
-	var near := BuildPlayer.start_point(_build.map, Vector2(_build.map.bounds.get_center()))
-	var spot := ServerHomes.solo_start(
-		buildings.placements, _build.map, near, GameMessage.LOCAL_PLAYER
-	)
-	if not spot.is_empty():
-		place(spot)
 
 
 func _off_street(pos: Vector2) -> bool:
