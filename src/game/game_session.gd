@@ -227,9 +227,10 @@ func place(s: Dictionary) -> void:
 
 ## New single-player game: start inside an apartment instead of in a car on the street.
 func _start_at_home() -> void:
-	var buildings := get_parent().get_node_or_null(
-		"PixelViewport/SubViewport/Scene3D/Buildings"
-	) as CityBuildings
+	var buildings := (
+		get_parent().get_node_or_null("PixelViewport/SubViewport/Scene3D/Buildings")
+		as CityBuildings
+	)
 	if buildings == null:
 		return
 	var near := BuildPlayer.start_point(_build.map, Vector2(_build.map.bounds.get_center()))

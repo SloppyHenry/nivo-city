@@ -4,8 +4,28 @@ extends "res://tests/test_case.gd"
 
 func _homes() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.append({"id": "haeuser/a@0,0", "x": 0.0, "z": 0.0, "plaetze": 1, "tuer_x": 0.0, "tuer_z": 6.5, "yaw": 0.0})
-	out.append({"id": "haeuser/b@50,0", "x": 50.0, "z": 0.0, "plaetze": 1, "tuer_x": 50.0, "tuer_z": 6.5, "yaw": 0.0})
+	out.append(
+		{
+			"id": "haeuser/a@0,0",
+			"x": 0.0,
+			"z": 0.0,
+			"plaetze": 1,
+			"tuer_x": 0.0,
+			"tuer_z": 6.5,
+			"yaw": 0.0
+		}
+	)
+	out.append(
+		{
+			"id": "haeuser/b@50,0",
+			"x": 50.0,
+			"z": 0.0,
+			"plaetze": 1,
+			"tuer_x": 50.0,
+			"tuer_z": 6.5,
+			"yaw": 0.0
+		}
+	)
 	return out
 
 

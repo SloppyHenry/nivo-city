@@ -156,9 +156,7 @@ func _build_tools() -> void:
 	add_child(tools)
 	_tool_buttons = tools.buttons
 	tools.tool_pressed.connect(_on_tool_pressed)
-	tools.collapsed_changed.connect(
-		func(w: float) -> void: _col.offset_left = w + 12.0
-	)
+	tools.collapsed_changed.connect(func(w: float) -> void: _col.offset_left = w + 12.0)
 	_current_tool = &"select"
 	(_tool_buttons[&"select"] as Button).button_pressed = true
 	tools.show_help(&"select", tool_name(&"select"))

@@ -23,7 +23,8 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"has_rep": not rep.is_empty(),
 		"standing": int(rep.get("ansehen", 0)),
 		"street": int(rep.get("strassenruf", 0)),
-		"goal": "\n".join(
+		"goal":
+		"\n".join(
 			[goal(state.life), car_text(state), navi_text(state.navi)].filter(
 				func(l: String) -> bool: return not l.is_empty()
 			)
