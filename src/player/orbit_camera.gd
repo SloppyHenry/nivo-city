@@ -27,6 +27,8 @@ var pitch: float = PITCH_START
 ## Desired distance (mouse wheel).
 var distance: float = DIST_START
 var _current: float = DIST_START
+## Real building footprints; when set they are checked in addition to the lots.
+var walls: FootprintGrid = null
 
 
 ## Turns by [param turn] (right positive) and raises the view by [param up].
@@ -55,6 +57,9 @@ func view_direction() -> Vector3:
 func follow(pivot: Vector3, lots: Array[Rect2], delta: float) -> void:
 	var back := -view_direction()
 	var free := free_distance(pivot, back, distance, lots)
+	free = minf(
+		free, maxf(distance * grid_share(walls, pivot, pivot + back * distance), MIN_CLIPPED)
+	)
 	if delta <= 0.0 or free < _current:
 		_current = free
 	else:
@@ -101,3 +106,19 @@ static func entry_share(from: Vector2, to: Vector2, box: Rect2) -> float:
 		near = maxf(near, minf(a, b))
 		far = minf(far, maxf(a, b))
 	return near if near <= far else 1.0
+
+
+## Fraction of the way from [param from] to [param to] that stays outside the buildings
+## of [param grid] (with [constant WALL_GAP] before the wall); 1 if the way is free.
+static func grid_share(grid: FootprintGrid, from: Vector3, to: Vector3) -> float:
+	if grid == null:
+		return 1.0
+	var length := from.distance_to(to)
+	if length < 1e-4:
+		return 1.0
+	var steps := ceili(length / 0.2)
+	for i: int in range(1, steps + 1):
+		var t := float(i) / float(steps)
+		if grid.blocks(from.lerp(to, t)):
+			return maxf(t - WALL_GAP / length, 0.0)
+	return 1.0
