@@ -70,7 +70,7 @@ static func spot_of(
 				"z": float(h["tuer_z"]),
 				"yaw": float(h["yaw"]),
 				"modus": PlayerModeSwitch.Mode.FUSS,
-				"ort": ServerPlace.home_of(player_id),
+				"ort": ServerPlace.home_of(player_id).merged({"haus": id}),
 			}
 	return {}
 

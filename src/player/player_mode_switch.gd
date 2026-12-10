@@ -220,10 +220,17 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.name = "Avatar"
 	avatar.setup(_city.lots, _profile)
 	avatar.walls = _city.walls
+	avatar.ground = _ground_at
 	_city.get_parent().add_child(avatar)
 	avatar.place(pos, yaw)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	avatar.camera.make_current()
+
+
+## Street surface under the figure (bridges near [param near]), else the terrain.
+func _ground_at(x: float, z: float, near: float) -> float:
+	var h := _city.road.height_at(x, z, near)
+	return _city.road.ground_at(x, z) if is_nan(h) else h
 
 
 ## Figur entfernen.
