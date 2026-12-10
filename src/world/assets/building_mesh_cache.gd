@@ -16,6 +16,7 @@ const SEP := "~"
 @export var lod: Dictionary = {}
 @export var foot: PackedVector2Array = PackedVector2Array()
 @export var anchor: Variant = null
+@export var entrances: Array[Dictionary] = []
 
 
 ## Stored entry for [glb] or null (missing, outdated, broken).

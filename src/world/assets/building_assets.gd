@@ -47,10 +47,16 @@ static func path(key: String) -> String:
 	return MODELS_DIR + key + ".glb"
 
 
-## Footprint rectangle in Godot local xz (from the AABB of the near mesh).
+## Footprint rectangle in Godot local xz: the AABB of the near mesh, cut back to
+## the facade where entrances stick out (canopy, step).
 static func rect(key: String) -> Rect2:
-	var box: AABB = _entry(key)["aabb"]
-	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+	var e := _entry(key)
+	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+
+
+## Entrances of [key] (see [BuildingEntrances.read]).
+static func entrances(key: String) -> Array[Dictionary]:
+	return _entry(key)["entrances"]
 
 
 ## Footprint from `grundriss_json` (Blender xy); empty if the GLB has none.
@@ -129,6 +135,7 @@ static func _load(key: String) -> Dictionary:
 		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
 		"foot": raw.foot,
 		"anchor": raw.anchor,
+		"entrances": raw.entrances,
 	}
 
 
@@ -141,7 +148,9 @@ static func _raw(key: String) -> BuildingMeshCache:
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
 	var out := BuildingMeshCache.new()
-	out.near = GlbFlattener.flatten(root, SKIP + LEAVES, true)
+	out.entrances = BuildingEntrances.read(root)
+	var doors := BuildingEntrances.door_suffixes(out.entrances)
+	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near)
 	out.near = SurfaceMerger.merge(out.near)
