@@ -29,8 +29,8 @@ impl MarketNative {
         encode(&json!(parse(&raw)))
     }
 
-    /// `{"markt", "auftrag", "fehler"}`. On success take `lohn` from the cash into escrow
-    /// before keeping the market.
+    /// `{"markt", "auftrag", "gebuehr", "fehler"}`. On success take `lohn` from the cash into
+    /// escrow and `gebuehr` as fee before keeping the market.
     #[func]
     #[allow(clippy::too_many_arguments)]
     fn post(
@@ -57,7 +57,12 @@ impl MarketNative {
             now,
         );
         match result {
-            Ok(order) => encode(&json!({"markt": m, "auftrag": order, "fehler": ""})),
+            Ok(order) => encode(&json!({
+                "markt": m,
+                "auftrag": order,
+                "gebuehr": markt::EINSTELL_GEBUEHR,
+                "fehler": ""
+            })),
             Err(error) => encode(&json!({"markt": m, "auftrag": null, "fehler": error})),
         }
     }
