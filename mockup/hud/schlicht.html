@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nivo City – HUD „Schlicht“</title>
+<style>
+@font-face { font-family: Mono; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); }
+@font-face { font-family: Silk; src: url(../../assets/fonts/Silkscreen-Regular.ttf); }
+:root { --text:#e6e0ff; --dim:#8a80b0; --pink:#ff2fd0; --cyan:#22e7ff; --yellow:#ffe14a; --green:#7cff4f; --orange:#ff6a2a; --s:2; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#000; color:var(--text); font-family:Mono, monospace; display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px; }
+.bar { display:flex; gap:6px; font-family:Silk, monospace; flex-wrap:wrap; justify-content:center; }
+.bar button, .bar a { background:#140c28; color:var(--cyan); border:1px solid var(--cyan); padding:5px 10px; font:inherit; cursor:pointer; text-decoration:none; }
+.bar .on { background:var(--cyan); color:#07040f; }
+.bar .sep { width:14px; }
+
+#screen { position:relative; width:calc(640px*var(--s)); height:calc(360px*var(--s)); overflow:hidden; font-size:calc(7px*var(--s));
+  background: linear-gradient(#07040f 0%, #1a0b33 55%, #2e1a5c 62%, #15131d 63%, #15131d 100%); }
+.bld { position:absolute; bottom:37%; background:#120e20; }
+.bld::after { content:""; position:absolute; inset:8px; background:
+  repeating-linear-gradient(90deg, transparent 0 6px, #07040f 6px 10px),
+  repeating-linear-gradient(0deg, rgba(255,211,138,.55) 0 5px, transparent 5px 12px); opacity:.6; }
+.sign { position:absolute; font-family:Silk,monospace; color:var(--pink); text-shadow:0 0 8px var(--pink),0 0 18px var(--pink); }
+.road { position:absolute; left:0; right:0; bottom:18%; height:3px; background:repeating-linear-gradient(90deg,#e0b830 0 30px,transparent 30px 60px); opacity:.6; }
+.me { position:absolute; left:48%; bottom:16%; width:22px; height:52px; background:#2a2536; border-top:14px solid #22e7ff; box-shadow:0 0 12px #22e7ff; }
+.car { position:absolute; left:43%; bottom:12%; width:130px; height:44px; background:#2b2140; border-radius:10px 26px 6px 6px; display:none; }
+
+/* Schlicht: kein Rahmen, nur Text mit dunkler Kontur, wenig Farbe */
+.h { position:absolute; text-shadow:0 0 2px #000,0 0 2px #000,0 0 4px #000; opacity:.9; }
+.dim { color:var(--dim); }
+.small { font-size:calc(6px*var(--s)); }
+
+#top { right:calc(10px*var(--s)); top:calc(8px*var(--s)); text-align:right; line-height:1.4; }
+#top .cash { color:var(--yellow); }
+.pips { display:inline-flex; gap:3px; vertical-align:middle; margin-left:6px; }
+.pips i { width:calc(3px*var(--s)); height:calc(3px*var(--s)); border-radius:50%; background:#3a3050; }
+.pips i.on { background:var(--orange); box-shadow:0 0 4px var(--orange); animation:blink .6s steps(2) infinite; }
+.rep { margin-top:2px; display:flex; gap:8px; justify-content:flex-end; }
+.rep span::before { content:""; display:inline-block; width:calc(3px*var(--s)); height:calc(3px*var(--s)); margin-right:4px; vertical-align:middle; }
+.rep .a::before { background:var(--green); } .rep .b::before { background:var(--pink); }
+
+#goal { left:calc(10px*var(--s)); top:calc(8px*var(--s)); line-height:1.4; }
+#goal .line { border-left:1px solid var(--cyan); padding-left:6px; }
+
+#shift { left:50%; top:calc(8px*var(--s)); transform:translateX(-50%); text-align:center; width:calc(120px*var(--s)); display:none; }
+#shift .t { height:1px; background:#3a3050; margin-top:4px; position:relative; }
+#shift .t b { position:absolute; inset:0 38% 0 0; background:var(--green); }
+
+#compass { left:50%; bottom:calc(8px*var(--s)); transform:translateX(-50%); letter-spacing:calc(5px*var(--s)); }
+#compass b { color:var(--cyan); font-weight:normal; }
+#compass .dist { letter-spacing:0; margin-left:8px; }
+
+#prompt { left:50%; bottom:calc(46px*var(--s)); transform:translateX(-50%); }
+#prompt .k { border:1px solid var(--text); padding:0 4px; margin-right:6px; }
+
+#chat { left:calc(10px*var(--s)); bottom:calc(8px*var(--s)); line-height:1.4; width:calc(170px*var(--s)); }
+#chat p:nth-child(1){ opacity:.4 } #chat p:nth-child(2){ opacity:.65 }
+
+#toast { right:calc(10px*var(--s)); top:calc(46px*var(--s)); text-align:right; animation:fade 6s ease-in-out infinite; }
+
+#speed { right:calc(10px*var(--s)); bottom:calc(8px*var(--s)); text-align:right; display:none; line-height:1.1; }
+#speed .n { font-size:calc(16px*var(--s)); }
+
+#mini { left:50%; top:calc(110px*var(--s)); transform:translateX(-50%); text-align:center; display:none; line-height:1.6; }
+#mini .ok { color:var(--green); } #mini .nx { color:var(--yellow); text-decoration:underline; }
+
+.driving .car, .driving #speed { display:block; } .driving .me, .driving #prompt { display:none; }
+.shift #shift, .shift #mini { display:block; } .shift #prompt { display:none; }
+body:not(.chase) .pips { display:none; }
+.chase #screen { box-shadow:inset 0 0 40px rgba(255,80,40,.2); }
+
+@keyframes blink { 50% { opacity:.3; } }
+@keyframes fade { 0%,100% { opacity:0 } 10%,80% { opacity:.9 } }
+.note { max-width:1280px; color:var(--dim); font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body class="calm">
+<div class="bar">
+  <a href="index.html">HUD: Neon</a><a href="gedaempft.html">HUD: Gedämpft</a><a class="on" href="schlicht.html">HUD: Schlicht</a><span class="sep"></span>
+  <button data-m="calm" class="on">Zu Fuß</button>
+  <button data-m="shift">Schicht + Minispiel</button>
+  <button data-m="driving">Im Auto</button>
+  <button data-m="chase">Fahndung</button>
+</div>
+
+<div id="screen">
+  <div class="bld" style="left:4%;width:12%;height:46%"></div>
+  <div class="bld" style="left:19%;width:9%;height:34%"></div>
+  <div class="bld" style="left:62%;width:14%;height:52%"></div>
+  <div class="bld" style="left:80%;width:10%;height:40%"></div>
+  <div class="sign" style="left:21%;top:36%;font-size:26px">RAMEN</div>
+  <div class="sign" style="left:64%;top:24%;font-size:22px;color:var(--cyan);text-shadow:0 0 10px var(--cyan)">NIVO</div>
+  <div class="road"></div><div class="me"></div><div class="car"></div>
+
+  <div id="goal" class="h small"><div class="line">352 CR bis zum Moped</div></div>
+
+  <div id="top" class="h">
+    <div>21:30 <span class="dim">·</span> <span class="cash">248 CR</span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+    <div class="rep small dim"><span class="a">34</span><span class="b">12</span></div>
+  </div>
+
+  <div id="toast" class="h small"><span class="dim">Rico:</span> Hinterhof, 22 Uhr.</div>
+
+  <div id="shift" class="h small">Pommesbude <span class="dim">· 03:12</span><div class="t"><b></b></div></div>
+  <div id="mini" class="h small"><span class="ok">Pommes</span> · <span class="ok">Mayo</span> · <span class="nx">Cola</span> · <span class="dim">?</span><br><span class="dim">1 Pommes  2 Wurst  3 Cola  4 Mayo  ↵ servieren · 0:41</span></div>
+
+  <div id="prompt" class="h small"><span class="k">E</span>Pommesbude</div>
+
+  <div id="chat" class="h small">
+    <p><span class="dim">Mo:</span> wer hat bock auf straßenrennen</p>
+    <p><span class="dim">Juna:</span> bin dabei, treffpunkt broadway</p>
+    <p><span class="dim">Kira:</span> nach der schicht</p>
+  </div>
+
+  <div id="compass" class="h small dim">W · <b>N</b> · O <span class="dist" style="color:var(--cyan)">◆ 340 m</span></div>
+
+  <div id="speed" class="h"><span class="n">47</span> <span class="small dim">km/h</span><br><span class="small dim">Akku 71 %</span></div>
+</div>
+
+<p class="note">„Schlicht“: keine Rahmen, keine Balken, nur Text mit dunkler Kontur. Farbe nur als kleiner Akzent (Geld gelb, Ziel cyan).
+Ansehen/Street Cred als zwei Zahlen, Heat-Punkte nur während einer Fahndung, Kompass statt Minimap, Meldungen blenden sich aus.</p>
+
+<script>
+const fit = () => document.documentElement.style.setProperty("--s", Math.min(2, (innerWidth - 20) / 640));
+fit(); addEventListener("resize", fit);
+document.querySelectorAll('.bar button').forEach(b => b.onclick = () => {
+  document.body.className = b.dataset.m;
+  document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
+});
+</script>
+</body>
+</html>

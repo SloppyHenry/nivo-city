@@ -18,6 +18,7 @@ var _resolution_row: OptionRow
 var _vsync_row: OptionRow
 var _fps_row: OptionRow
 var _show_fps_row: ToggleRow
+var _hud_style_row: OptionRow
 var _brightness_row: SliderRow
 var _contrast_row: SliderRow
 var _saturation_row: SliderRow
@@ -48,6 +49,8 @@ func _build_rows() -> void:
 	_fps_row.value_changed.connect(_on_fps)
 	_show_fps_row = _add_toggle("FPS anzeigen")
 	_show_fps_row.toggled.connect(_on_show_fps)
+	_hud_style_row = _add_option("HUD-Stil")
+	_hud_style_row.value_changed.connect(_on_hud_style)
 	_brightness_row = _add_slider("Helligkeit")
 	_brightness_row.value_changed.connect(_on_slider.bind(&"brightness"))
 	_contrast_row = _add_slider("Kontrast")
@@ -116,6 +119,7 @@ func _refresh_options() -> void:
 		fps_labels.append(SettingsOptions.fps_limit_label(limit, hz))
 	_fps_row.set_items(fps_labels, SettingsOptions.FPS_LIMITS.find(d.max_fps))
 	_show_fps_row.set_pressed_silently(d.show_fps)
+	_hud_style_row.set_items(SettingsOptions.HUD_STYLE_LABELS, d.hud_style)
 
 
 ## Fills the sliders for brightness, contrast and saturation.
@@ -182,6 +186,12 @@ func _on_fps(index: int) -> void:
 ## "Show FPS" is safe: only the on-screen display.
 func _on_show_fps(value: bool) -> void:
 	Settings.data.display.show_fps = value
+	Settings.commit(&"display")
+
+
+## HUD style is safe: the HUD rebuilds itself on the signal.
+func _on_hud_style(index: int) -> void:
+	Settings.data.display.hud_style = index
 	Settings.commit(&"display")
 
 

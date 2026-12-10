@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nivo City – HUD „Gedämpft“</title>
+<style>
+@font-face { font-family: Silk; src: url(../../assets/fonts/Silkscreen-Regular.ttf); }
+@font-face { font-family: SilkB; src: url(../../assets/fonts/Silkscreen-Bold.ttf); }
+@font-face { font-family: Mono; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); }
+:root {
+  --sky:#07040f; --panel:rgba(16,10,30,.85); --text:#e6e0ff; --dim:#8a80b0;
+  --pink:#ff2fd0; --cyan:#22e7ff; --yellow:#ffe14a; --green:#7cff4f; --orange:#ff6a2a; --violet:#a05cff;
+  --s:2; /* UI-Pixel → Bildschirm (640×360 × 2) */
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#000; color:var(--text); font-family:Mono, monospace; display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px; }
+.bar { display:flex; gap:6px; font-family:Silk, monospace; }
+.bar button { background:#140c28; color:var(--cyan); border:1px solid var(--cyan); padding:5px 10px; font:inherit; cursor:pointer; }
+.bar button.on, .bar a.on { background:var(--cyan); color:#07040f; }
+.bar a { background:#140c28; color:var(--cyan); border:1px solid var(--cyan); padding:5px 10px; text-decoration:none; }
+
+#screen { position:relative; width:calc(640px*var(--s)); height:calc(360px*var(--s)); overflow:hidden; font-size:calc(7px*var(--s));
+  background: linear-gradient(#07040f 0%, #1a0b33 55%, #2e1a5c 62%, #15131d 63%, #15131d 100%); }
+/* Platzhalter-Stadt */
+.bld { position:absolute; bottom:37%; background:#120e20; }
+.bld::after { content:""; position:absolute; inset:8px; background:
+  repeating-linear-gradient(90deg, transparent 0 6px, #07040f 6px 10px),
+  repeating-linear-gradient(0deg, rgba(255,211,138,.55) 0 5px, transparent 5px 12px); opacity:.6; }
+.sign { position:absolute; font-family:SilkB,monospace; color:var(--pink); text-shadow:0 0 8px var(--pink),0 0 18px var(--pink); }
+.road { position:absolute; left:0; right:0; bottom:18%; height:3px; background:repeating-linear-gradient(90deg,#e0b830 0 30px,transparent 30px 60px); opacity:.6; }
+.me { position:absolute; left:48%; bottom:16%; width:22px; height:52px; background:#2a2536; border-top:14px solid #22e7ff; box-shadow:0 0 12px #22e7ff; }
+.car { position:absolute; left:43%; bottom:12%; width:130px; height:44px; background:#2b2140; border-radius:10px 26px 6px 6px; box-shadow:0 6px 0 #000, 0 0 18px var(--violet); display:none; }
+
+/* HUD-Rahmen */
+.f { position:absolute; background:var(--panel); border:calc(1px*var(--s)) solid var(--c,var(--cyan));
+  clip-path:polygon(calc(5px*var(--s)) 0,100% 0,100% 100%,0 100%,0 calc(5px*var(--s)));
+  padding:calc(4px*var(--s)) calc(6px*var(--s)); box-shadow:0 0 calc(6px*var(--s)) color-mix(in srgb,var(--c,var(--cyan)) 35%,transparent); }
+.lbl { font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--dim); letter-spacing:1px; text-transform:uppercase; }
+.glow { text-shadow:0 0 6px currentColor; }
+.m { position:absolute; } /* margin helper */
+
+/* Profil oben links */
+#profile { left:16px; top:16px; width:calc(118px*var(--s)); --c:var(--violet); display:grid; grid-template-columns:auto 1fr; gap:4px 10px; }
+.face { width:calc(26px*var(--s)); height:calc(26px*var(--s)); grid-row:span 2; background:#0d0c16; border:2px solid var(--cyan); position:relative; }
+.face::before,.face::after { content:""; position:absolute; top:35%; width:18%; height:22%; background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+.face::before { left:22%; } .face::after { right:22%; }
+.face i { position:absolute; left:30%; right:30%; bottom:20%; height:8%; background:var(--cyan); }
+.name { font-family:SilkB,monospace; font-size:calc(8px*var(--s)); }
+.title { font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--violet); }
+.meter { grid-column:span 2; display:grid; grid-template-columns:calc(34px*var(--s)) 1fr calc(16px*var(--s)); align-items:center; gap:6px; }
+.track { height:calc(3px*var(--s)); background:#241a3c; position:relative; }
+.track b { position:absolute; inset:0 auto 0 0; background:var(--c2); box-shadow:0 0 6px var(--c2); }
+.meter span:last-child { text-align:right; color:var(--c2); }
+.needs { grid-column:span 2; display:flex; gap:10px; margin-top:2px; }
+.need { display:flex; align-items:center; gap:4px; font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--dim); }
+.need.low { color:var(--orange); animation:blink 1s steps(2) infinite; }
+.need em { font-style:normal; width:calc(7px*var(--s)); height:calc(7px*var(--s)); border:1px solid currentColor; display:grid; place-items:center; font-size:calc(5px*var(--s)); }
+
+/* Uhr + Geld oben rechts */
+#wallet { right:16px; top:16px; --c:var(--yellow); text-align:right; min-width:calc(96px*var(--s)); }
+.clock { font-size:calc(11px*var(--s)); color:var(--text); }
+.clock small { font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--dim); margin-left:6px; }
+.cash { font-size:calc(11px*var(--s)); color:var(--yellow); }
+.sub { font-size:calc(6px*var(--s)); color:var(--dim); }
+.sub .dirty { color:var(--pink); }
+.float { position:absolute; right:calc(24px + 100px*var(--s)); top:calc(16px + 22px*var(--s)); color:var(--yellow); font-size:calc(9px*var(--s)); animation:up 2.2s ease-out infinite; text-shadow:0 0 8px var(--yellow); }
+#heat { right:16px; top:calc(16px + 52px*var(--s)); display:flex; gap:5px; }
+.siren { width:calc(9px*var(--s)); height:calc(6px*var(--s)); border-radius:6px 6px 1px 1px; background:#2a1a24; }
+.siren.on { background:var(--orange); box-shadow:0 0 10px var(--orange); animation:siren .6s steps(2) infinite; }
+.siren.on:nth-child(even){ background:#3a6bff; box-shadow:0 0 10px #3a6bff; animation-delay:.3s; }
+#net { right:calc(16px + 104px*var(--s)); top:16px; --c:var(--violet); font-family:Silk,monospace; font-size:calc(6px*var(--s)); padding:3px 8px; }
+
+/* Schichtleiste oben Mitte */
+#shift { left:50%; transform:translateX(-50%); top:16px; width:calc(170px*var(--s)); --c:var(--green); }
+#shift .row { display:flex; justify-content:space-between; align-items:baseline; }
+#shift .job { font-family:SilkB,monospace; color:var(--green); }
+#shift .track { margin-top:5px; --c2:var(--green); }
+
+/* Ziele rechts */
+#goals { right:16px; top:calc(16px + 66px*var(--s)); width:calc(128px*var(--s)); --c:var(--cyan); }
+.goal { display:flex; gap:7px; margin-top:4px; line-height:1.25; }
+.goal .dot { flex:none; width:calc(4px*var(--s)); height:calc(4px*var(--s)); margin-top:5px; background:var(--c3,var(--cyan)); box-shadow:0 0 6px var(--c3,var(--cyan)); transform:rotate(45deg); }
+.goal small { display:block; color:var(--dim); font-size:calc(6px*var(--s)); }
+
+/* Toasts */
+#toasts { right:16px; top:calc(24px + 150px*var(--s)); display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.toast { position:relative; --c:var(--violet); display:flex; gap:8px; align-items:center; animation:slide .5s ease-out; }
+.toast .app { width:calc(10px*var(--s)); height:calc(10px*var(--s)); border-radius:3px; background:var(--violet); color:#07040f; display:grid; place-items:center; font-family:SilkB,monospace; font-size:calc(6px*var(--s)); }
+
+/* Chat unten links */
+#chat { left:16px; bottom:16px; width:calc(190px*var(--s)); line-height:1.35; text-shadow:0 0 3px #000, 0 0 3px #000; }
+#chat p:nth-child(1){ opacity:.45 } #chat p:nth-child(2){ opacity:.7 }
+#chat .input { margin-top:6px; position:relative; --c:var(--violet); }
+
+/* Interaktion unten Mitte */
+#prompt { left:50%; bottom:calc(46px*var(--s)); transform:translateX(-50%); --c:var(--yellow); display:flex; align-items:center; gap:10px; }
+.key { font-family:SilkB,monospace; color:#07040f; background:var(--yellow); padding:2px 7px; box-shadow:0 3px 0 #8a6a10; }
+#prompt .hold { width:calc(40px*var(--s)); --c2:var(--yellow); }
+
+/* Minimap + Fahrzeug unten rechts */
+#map { right:16px; bottom:16px; width:calc(78px*var(--s)); height:calc(78px*var(--s)); border-radius:50%; clip-path:none; padding:0; overflow:hidden; --c:var(--cyan);
+  background:
+    linear-gradient(90deg, transparent 46%, #3a3448 46% 54%, transparent 54%),
+    linear-gradient(0deg, transparent 30%, #3a3448 30% 36%, transparent 36% 70%, #3a3448 70% 76%, transparent 76%),
+    linear-gradient(90deg, transparent 12%, #3a3448 12% 17%, transparent 17% 82%, #3a3448 82% 87%, transparent 87%),
+    #120e20; }
+#map .route { position:absolute; left:50%; top:33%; width:3px; height:17%; background:var(--cyan); box-shadow:0 0 6px var(--cyan); transform:translateX(-50%); }
+#map .route2 { position:absolute; left:50%; top:31%; width:35%; height:3px; background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+#map .you { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:0; height:0; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:14px solid var(--yellow); filter:drop-shadow(0 0 4px var(--yellow)); }
+#map .pin { position:absolute; left:83%; top:27%; width:10px; height:10px; background:var(--green); transform:rotate(45deg); box-shadow:0 0 8px var(--green); }
+#map .ppl { position:absolute; width:4px; height:4px; background:var(--pink); border-radius:50%; }
+#mapinfo { right:16px; bottom:calc(16px + 80px*var(--s)); width:calc(78px*var(--s)); text-align:center; font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--cyan); text-shadow:0 0 4px #000; }
+#vehicle { right:calc(16px + 84px*var(--s)); bottom:16px; --c:var(--violet); display:none; width:calc(92px*var(--s)); }
+.speed { font-size:calc(22px*var(--s)); line-height:1; color:var(--text); }
+.speed small { font-family:Silk,monospace; font-size:calc(6px*var(--s)); color:var(--dim); }
+.ind { display:flex; justify-content:space-between; font-family:SilkB,monospace; margin:4px 0; }
+.ind .l { color:var(--green); animation:blink .7s steps(2) infinite; } .ind .r { color:#2a2536; }
+#vehicle .track { --c2:var(--green); }
+
+/* Minispiel */
+#mini { right:calc(16px + 140px*var(--s)); top:calc(16px + 66px*var(--s)); width:calc(150px*var(--s)); --c:var(--yellow); display:none; }
+.slots { display:flex; gap:5px; margin:6px 0; }
+.slot { flex:1; border:1px solid var(--dim); padding:4px 0; text-align:center; font-size:calc(6px*var(--s)); }
+.slot.ok { border-color:var(--green); color:var(--green); }
+.slot.next { border-color:var(--yellow); color:var(--yellow); animation:blink 1s steps(2) infinite; }
+.keys { display:flex; gap:4px; font-size:calc(6px*var(--s)); color:var(--dim); flex-wrap:wrap; }
+.keys b { color:var(--yellow); font-family:SilkB,monospace; }
+
+/* Zeuge */
+#witness { left:calc(16px); top:50%; transform:translateY(-50%); color:var(--orange); font-family:SilkB,monospace; display:none; animation:blink .8s steps(2) infinite; }
+
+/* Situationen */
+.driving .car { display:block; } .driving .me { display:none; } .driving #vehicle { display:block; } .driving #prompt, .driving #mini { display:none; }
+.shift #mini { display:block; } .shift #prompt { display:none; }
+.calm #heat, .calm #shift, .calm #mini { display:none; }
+.calm #goals .g2 { display:none; }
+.chase #witness { display:block; } .chase #prompt { display:none; }
+body:not(.chase) #heat .siren { } .driving #shift { display:none; } .chase #shift, .driving #mini { display:none; }
+.shift #heat { display:none; } .driving #heat { display:none; }
+.chase #screen { box-shadow:inset 0 0 60px rgba(255,80,40,.35); }
+
+@keyframes blink { 50% { opacity:.35; } }
+@keyframes siren { 50% { opacity:.25; } }
+@keyframes up { 0%{ transform:translateY(0); opacity:0 } 15%{opacity:1} 100%{ transform:translateY(-40px); opacity:0 } }
+@keyframes slide { from { transform:translateX(40px); opacity:0 } }
+.note { max-width:1280px; color:var(--dim); font-size:13px; line-height:1.5; }
+
+/* ===== Gedämpft: Neon-Aufbau, aber eine Grundfarbe und kaum Glow ===== */
+:root { --frame:#4b5a86; --acc:#9fe9f5; }
+.f { --c:var(--frame) !important; box-shadow:none; background:rgba(10,8,20,.72); }
+.glow { text-shadow:none; }
+#profile .title, .lbl { color:var(--dim) !important; }
+.face { border-color:var(--frame); } .face::before,.face::after,.face i { background:var(--acc); box-shadow:none; }
+.meter, #shift .track, #vehicle .track, #prompt .hold { --c2:var(--acc) !important; }
+.track b { box-shadow:none; }
+.meter span:last-child { color:var(--text) !important; }
+#shift .job { color:var(--text); }
+.cash { color:var(--yellow); }
+.float { text-shadow:none; }
+.goal .dot { --c3:var(--acc) !important; box-shadow:none; }
+.goal:first-of-type .dot { --c3:var(--yellow) !important; }
+.toast .app { background:var(--frame); color:var(--text); }
+.toast .lbl { color:var(--dim) !important; }
+#chat span[style] { color:var(--dim) !important; }
+.key { background:var(--text); box-shadow:0 2px 0 #555; }
+#prompt { --c:var(--frame) !important; }
+#map { --c:var(--frame) !important; } #map .route,#map .route2 { background:var(--acc); box-shadow:none; }
+#map .you { border-bottom-color:var(--text); filter:none; } #map .pin { background:var(--yellow); box-shadow:none; } #map .ppl { background:var(--dim); }
+#mapinfo { color:var(--dim); }
+.slot.ok { border-color:var(--acc); color:var(--acc); } .slot.next { border-color:var(--text); color:var(--text); }
+.keys b { color:var(--text); }
+.ind .l { color:var(--acc); }
+#net { color:var(--dim); }
+#wallet.f { --c:var(--frame) !important; } .sub .dirty { color:var(--dim); }
+/* Farbe nur bei Bedeutung: Gefahr und Mangel bleiben orange */
+.need.low, #witness { color:var(--orange); }
+</style>
+</head>
+<body class="calm">
+<div class="bar">
+  <a href="index.html">HUD: Neon</a><a class="on" href="gedaempft.html">HUD: Gedämpft</a><a href="schlicht.html">HUD: Schlicht</a><span style="width:14px"></span>
+  <button data-m="calm" class="on">Zu Fuß</button>
+  <button data-m="shift">Schicht + Minispiel</button>
+  <button data-m="driving">Im Auto (Navi)</button>
+  <button data-m="chase">Fahndung</button>
+</div>
+
+<div id="screen">
+  <div class="bld" style="left:4%;width:12%;height:46%"></div>
+  <div class="bld" style="left:19%;width:9%;height:34%"></div>
+  <div class="bld" style="left:62%;width:14%;height:52%"></div>
+  <div class="bld" style="left:80%;width:10%;height:40%"></div>
+  <div class="sign" style="left:21%;top:36%;font-size:26px">RAMEN</div>
+  <div class="sign" style="left:64%;top:24%;font-size:22px;color:var(--cyan);text-shadow:0 0 10px var(--cyan)">NIVO</div>
+  <div class="road"></div><div class="me"></div><div class="car"></div>
+
+  <!-- PROFIL -->
+  <div id="profile" class="f">
+    <div class="face"><i></i></div>
+    <div class="name">KIRA VOSS</div>
+    <div class="title">STRASSENMUSIKERIN</div>
+    <div class="meter" style="--c2:var(--green)"><span class="lbl">Ansehen</span><div class="track"><b style="width:34%"></b></div><span>34</span></div>
+    <div class="meter" style="--c2:var(--pink)"><span class="lbl">Street</span><div class="track"><b style="width:12%"></b></div><span>12</span></div>
+    <div class="needs">
+      <span class="need low"><em>H</em>Hunger</span>
+      <span class="need"><em>E</em></span>
+      <span class="need"><em>☺</em></span>
+    </div>
+  </div>
+
+  <!-- NETZ -->
+  <div id="net" class="f">◉ HOST · 2 GÄSTE</div>
+
+  <!-- UHR + GELD -->
+  <div id="wallet" class="f">
+    <div class="clock">21:30<small>DI</small></div>
+    <div class="cash glow">248 CR</div>
+    <div class="sub">BANK 1.120 · <span class="dirty">SCHMUTZIG 90</span></div>
+  </div>
+  <div class="float">+12 CR</div>
+  <div id="heat" class="m"><span class="siren on"></span><span class="siren on"></span><span class="siren on"></span><span class="siren"></span><span class="siren"></span></div>
+
+  <!-- SCHICHT -->
+  <div id="shift" class="f">
+    <div class="row"><span class="job">SCHICHT · POMMESBUDE</span><span>03:12</span></div>
+    <div class="track"><b style="width:62%"></b></div>
+    <div class="row sub" style="margin-top:3px"><span>LOHN 48 CR · TRINKGELD +6</span><span>★★☆</span></div>
+  </div>
+
+  <!-- MINISPIEL -->
+  <div id="mini" class="f">
+    <div class="row" style="display:flex;justify-content:space-between"><span class="lbl" style="color:var(--yellow)">Theke · Bestellung 4</span><span>0:41</span></div>
+    <div class="slots"><span class="slot ok">POMMES</span><span class="slot ok">MAYO</span><span class="slot next">COLA</span><span class="slot">—</span></div>
+    <div class="keys"><span><b>1</b> Pommes</span><span><b>2</b> Wurst</span><span><b>3</b> Cola</span><span><b>4</b> Mayo</span><span><b>↵</b> Servieren</span></div>
+  </div>
+
+  <!-- ZIELE -->
+  <div id="goals" class="f">
+    <div class="lbl">Ziele</div>
+    <div class="goal"><span class="dot" style="--c3:var(--yellow)"></span><div>352 CR bis zum Moped<small>Nächstes Ziel</small></div></div>
+    <div class="goal g2"><span class="dot" style="--c3:var(--pink)"></span><div>Paket zum Hafen<small>Auftrag von Rico · 340 m</small></div></div>
+    <div class="goal"><span class="dot" style="--c3:var(--green)"></span><div>Miete fällig: Fr<small>120 CR · WG-Zimmer</small></div></div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toasts" class="m">
+    <div class="toast f"><span class="app">N</span><div><span class="lbl" style="color:var(--violet)">NivOS · Rico</span><br>Hab was für dich. Hinterhof, 22 Uhr.</div></div>
+  </div>
+
+  <!-- ZEUGE -->
+  <div id="witness" class="m">◀ 👁 ZEUGE</div>
+
+  <!-- CHAT -->
+  <div id="chat" class="m">
+    <p><span style="color:var(--cyan)">Mo:</span> wer hat bock auf straßenrennen</p>
+    <p><span style="color:var(--green)">Juna:</span> bin dabei, treffpunkt broadway</p>
+    <p><span style="color:var(--pink)">Kira:</span> nach der schicht 🍟</p>
+    <div class="input f"><span class="lbl">T</span> Nachricht …</div>
+  </div>
+
+  <!-- INTERAKTION -->
+  <div id="prompt" class="f"><span class="key">E</span><span>Schicht beginnen · Pommesbude</span><div class="track hold" style="--c2:var(--yellow)"><b style="width:40%"></b></div></div>
+
+  <!-- NAVI -->
+  <div id="mapinfo" class="m">BROADWAY · N</div>
+  <div id="map" class="f"><span class="route"></span><span class="route2"></span><span class="pin"></span><span class="ppl" style="left:30%;top:62%"></span><span class="ppl" style="left:64%;top:72%"></span><span class="you"></span></div>
+
+  <!-- FAHRZEUG -->
+  <div id="vehicle" class="f">
+    <div class="ind"><span class="l">◀</span><span class="lbl">E-AUTO · D</span><span class="r">▶</span></div>
+    <div class="speed">47<small> KM/H</small></div>
+    <div class="meter" style="--c2:var(--green);grid-template-columns:auto 1fr auto;display:grid;margin-top:5px"><span class="lbl">Akku</span><div class="track"><b style="width:71%"></b></div><span style="color:var(--green)">71%</span></div>
+  </div>
+</div>
+
+<p class="note">„Gedämpft“: gleicher Aufbau wie Neon, aber eine ruhige Grundfarbe für alle Rahmen, kein Glow, Text weiß/grau. Farbe nur, wo sie etwas bedeutet: Geld gelb, Gefahr und Mangel orange.</p>
+
+<script>
+const fit = () => document.documentElement.style.setProperty("--s", Math.min(2, (innerWidth - 20) / 640));
+fit(); addEventListener("resize", fit);
+
+document.querySelectorAll('.bar button').forEach(b => b.onclick = () => {
+  document.body.className = b.dataset.m;
+  document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
+});
+</script>
+</body>
+</html>
