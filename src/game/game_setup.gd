@@ -29,6 +29,8 @@ static func attach(world: Node) -> void:
 	client.holding = net != GameContext.Net.NONE
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
+	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
+	_add_mobil(world, client)
 	_add_hud(world.get_node("Hud"), client)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()
@@ -55,6 +57,39 @@ static func attach(world: Node) -> void:
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+
+
+## Charging stations and the route in the world; a local server gets the same streets.
+static func _add_mobil(world: Node, client: GameClient) -> void:
+	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
+	var streets := scene.get_node_or_null("Streets") as StreetBuilder
+	if streets == null or streets.graph == null:
+		return
+	var view := MobilView.new()
+	view.name = "MobilView"
+	scene.add_child(view)
+	var city := scene.get_node_or_null("Buildings") as CityBuildings
+	var buildings: Array[GlbPlacement] = []
+	if city != null:
+		buildings = city.placements
+	view.build(streets.graph, buildings, streets.plan)
+	client.state_changed.connect(view.show_state)
+	if view.net != null:
+		var minimap := Minimap.new()
+		world.get_node("Hud").add_child(minimap)
+		minimap.set_plan(view.net.plan())
+		client.state_changed.connect(minimap.show_state)
+		var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
+		modes.pose_changed.connect(minimap.show_pose)
+		var big := NaviMap.new(minimap)
+		big.stations = view.stations
+		world.get_node("Hud").add_child(big)
+		client.state_changed.connect(big.show_state)
+		client.rejected.connect(big.show_refusal)
+		big.requested.connect(client.request)
+	var host := world.get_node_or_null("GameHost") as GameHost
+	if host != null:
+		host.share_mobil(view.net)
 
 
 ## Status line, inventory, order and counter cards, fed from the client's snapshot.

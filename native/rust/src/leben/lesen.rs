@@ -4,6 +4,7 @@
 use serde_json::Value;
 
 use super::besitz::{self, Fahrzeug, Immobilie, MODELL_PLATZHALTER};
+use super::eauto::{self, Ladung};
 use super::geraet::{self, Geraet, Huelle};
 use super::jobs::Schicht;
 use super::kontakte::{self, Art};
@@ -50,6 +51,11 @@ fn immobilie(v: &Value) -> Option<Immobilie> {
 
 fn fahrzeug(v: &Value) -> Option<Fahrzeug> {
     let (x, z) = ort(v)?;
+    let akku = ganz(v, "akku").unwrap_or(100).clamp(0, 100);
+    let akku_max = ganz(v, "akku_max").unwrap_or(0).max(0);
+    let wh = ganz(v, "wh")
+        .unwrap_or(akku * akku_max / 100)
+        .clamp(0, akku_max);
     Some(Fahrzeug {
         id: text(v, "id")?,
         typ: text(v, "typ")?,
@@ -57,8 +63,17 @@ fn fahrzeug(v: &Value) -> Option<Fahrzeug> {
         x,
         z,
         seit: ganz(v, "seit").unwrap_or(0),
-        akku: ganz(v, "akku").unwrap_or(100).clamp(0, 100),
-        akku_max: ganz(v, "akku_max").unwrap_or(0).max(0),
+        akku: if akku_max > 0 {
+            wh * 100 / akku_max
+        } else {
+            akku
+        },
+        akku_max,
+        wh,
+        abgestellt: v
+            .get("abgestellt")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
     })
 }
 
@@ -122,6 +137,7 @@ fn geraete(v: &Value, out: &mut Leben) {
 pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     let mut out = Leben::neu(jetzt);
     if !v.is_object() {
+        eauto::sichern(&mut out, jetzt);
         return out;
     }
     if let Some(r) = v.get("ruf") {
@@ -136,6 +152,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     for item in liste(v, "fahrzeuge").iter().filter_map(fahrzeug) {
         let _ = besitz::erhalten(&mut out, item);
     }
+    eauto::sichern(&mut out, jetzt);
     out.schicht = v.get("schicht").and_then(schicht);
     // A stored list replaces the starting contacts, even when empty.
     if v.get("kontakte").is_some_and(Value::is_array) {
@@ -160,7 +177,20 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     super::inventar::lesen(v, &mut out);
     out.npc_auftrag = super::npc_auftrag::lesen(v);
     out.minispiel = super::minispiel::lesen(v);
+    out.ladung = v.get("ladung").and_then(ladung);
     out
+}
+
+fn ladung(v: &Value) -> Option<Ladung> {
+    let wh_start = ganz(v, "wh_start")?.max(0);
+    let wh_ziel = ganz(v, "wh_ziel")?;
+    (wh_ziel > wh_start).then(|| Ladung {
+        saeule: text(v, "saeule").unwrap_or_default(),
+        start: ganz(v, "start").unwrap_or(0),
+        wh_start,
+        wh_ziel,
+        bezahlt: ganz(v, "bezahlt").unwrap_or(0).max(0),
+    })
 }
 
 #[cfg(test)]
@@ -171,8 +201,10 @@ mod tests {
 
     #[test]
     fn a_missing_section_gives_a_new_life() {
-        assert_eq!(lesen(&Value::Null, 7), Leben::neu(7));
-        assert_eq!(lesen(&json!({}), 7), Leben::neu(7));
+        let mut neu = Leben::neu(7);
+        eauto::sichern(&mut neu, 7);
+        assert_eq!(lesen(&Value::Null, 7), neu);
+        assert_eq!(lesen(&json!({}), 7), neu);
     }
 
     #[test]
@@ -186,7 +218,8 @@ mod tests {
         });
         let first = lesen(&raw, 0);
         assert_eq!(first.ruf, Ruf::neu(55, 3));
-        assert_eq!(first.fahrzeuge[0].modell, MODELL_PLATZHALTER);
+        assert_eq!(first.fahrzeuge[1].modell, MODELL_PLATZHALTER);
+        assert_eq!(first.fahrzeuge[0].typ, eauto::TYP);
         assert_eq!(first.schicht.as_ref().unwrap().ende, 1_800_000_480);
         assert!(first.kontakte.is_empty());
         let again = lesen(&serde_json::to_value(&first).unwrap(), 99);
@@ -232,7 +265,7 @@ mod tests {
         let out = lesen(&raw, 0);
         assert_eq!(out.ruf, Ruf::neu(100, 0));
         assert_eq!(out.immobilien.len(), 1);
-        assert!(out.fahrzeuge.is_empty() && out.schicht.is_none());
+        assert!(out.fahrzeuge.len() == 1 && out.schicht.is_none());
         assert_eq!(out.kontakte.len(), 1);
     }
 }

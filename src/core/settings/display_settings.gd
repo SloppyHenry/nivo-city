@@ -10,6 +10,7 @@ const DEFAULT_RESOLUTION: Vector2i = Vector2i(1280, 720)
 const DEFAULT_VSYNC: int = SettingsOptions.VSync.ENABLED
 const DEFAULT_MAX_FPS: int = -1
 const DEFAULT_SHOW_FPS: bool = false
+const DEFAULT_SHOW_ROUTE_BAND: bool = true
 const DEFAULT_BRIGHTNESS: float = 1.0
 const DEFAULT_CONTRAST: float = 1.0
 const DEFAULT_SATURATION: float = 1.0
@@ -20,6 +21,7 @@ var _resolution: Vector2i = DEFAULT_RESOLUTION
 var _vsync: int = DEFAULT_VSYNC
 var _max_fps: int = DEFAULT_MAX_FPS
 var _show_fps: bool = DEFAULT_SHOW_FPS
+var _show_route_band: bool = DEFAULT_SHOW_ROUTE_BAND
 var _brightness: float = DEFAULT_BRIGHTNESS
 var _contrast: float = DEFAULT_CONTRAST
 var _saturation: float = DEFAULT_SATURATION
@@ -72,6 +74,13 @@ var show_fps: bool:
 	set(value):
 		_show_fps = value
 
+## Navigation route as a glowing line on the road ([MobilView]); minimap and map show it anyway.
+var show_route_band: bool:
+	get:
+		return _show_route_band
+	set(value):
+		_show_route_band = value
+
 ## Brightness in the range 0.5 to 1.5.
 var brightness: float:
 	get:
@@ -102,6 +111,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "max_fps", max_fps)
 	cfg.set_value(SECTION, "show_fps", show_fps)
+	cfg.set_value(SECTION, "show_route_band", show_route_band)
 	cfg.set_value(SECTION, "brightness", brightness)
 	cfg.set_value(SECTION, "contrast", contrast)
 	cfg.set_value(SECTION, "saturation", saturation)
@@ -123,6 +133,9 @@ func read_from(cfg: ConfigFile) -> void:
 		cfg, SECTION, "max_fps", DEFAULT_MAX_FPS, SettingsOptions.FPS_LIMITS
 	)
 	show_fps = ConfigReader.read_bool(cfg, SECTION, "show_fps", DEFAULT_SHOW_FPS)
+	show_route_band = ConfigReader.read_bool(
+		cfg, SECTION, "show_route_band", DEFAULT_SHOW_ROUTE_BAND
+	)
 	brightness = ConfigReader.read_float(cfg, SECTION, "brightness", DEFAULT_BRIGHTNESS)
 	contrast = ConfigReader.read_float(cfg, SECTION, "contrast", DEFAULT_CONTRAST)
 	saturation = ConfigReader.read_float(cfg, SECTION, "saturation", DEFAULT_SATURATION)
@@ -136,6 +149,7 @@ func reset() -> void:
 	vsync = DEFAULT_VSYNC
 	max_fps = DEFAULT_MAX_FPS
 	show_fps = DEFAULT_SHOW_FPS
+	show_route_band = DEFAULT_SHOW_ROUTE_BAND
 	brightness = DEFAULT_BRIGHTNESS
 	contrast = DEFAULT_CONTRAST
 	saturation = DEFAULT_SATURATION
@@ -150,6 +164,7 @@ func duplicate_settings() -> DisplaySettings:
 	copy.vsync = vsync
 	copy.max_fps = max_fps
 	copy.show_fps = show_fps
+	copy.show_route_band = show_route_band
 	copy.brightness = brightness
 	copy.contrast = contrast
 	copy.saturation = saturation

@@ -6,11 +6,11 @@
 use godot::prelude::*;
 use serde_json::{Value, json};
 
-use super::geraet;
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
 use super::{Fehler, Leben, handy, inventar, kontakte, minispiel, npc_auftrag};
+use super::{eauto, geraet};
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -29,11 +29,31 @@ fn change(
     now: i64,
     op: impl FnOnce(&mut Leben) -> Result<Option<Abrechnung>, Fehler>,
 ) -> GString {
+    change_with(raw, now, |leben, _| op(leben))
+}
+
+/// Like [`change`]; the operation may also charge `kosten` (CR to book from cash now) or give
+/// back an `erstattung` of a finished charge (`eauto.rs`).
+fn change_with(
+    raw: &GString,
+    now: i64,
+    op: impl FnOnce(&mut Leben, &mut Extra) -> Result<Option<Abrechnung>, Fehler>,
+) -> GString {
     let mut leben = parse(raw, now);
     let settled = jobs::abrechnen(&mut leben, now);
-    let (done, error) = match op(&mut leben) {
+    let mut extra = Extra {
+        erstattung: eauto::abrechnen(&mut leben, now, false),
+        kosten: 0,
+    };
+    let before = leben.clone();
+    let (done, error) = match op(&mut leben, &mut extra) {
         Ok(done) => (done, ""),
-        Err(error) => (None, error.text()),
+        Err(error) => {
+            // A refused request changes nothing (the settling above stays).
+            leben = before;
+            extra.kosten = 0;
+            (None, error.text())
+        }
     };
     // A shift that ends at the same moment is paid together with the request's pay.
     let paid = match (settled, done) {
@@ -43,7 +63,31 @@ fn change(
         }
         (shift, own) => own.or(shift),
     };
-    encode(&json!({"leben": leben, "abrechnung": paid, "fehler": error}))
+    encode(&json!({
+        "leben": leben,
+        "abrechnung": paid,
+        "fehler": error,
+        "kosten": extra.kosten,
+        "erstattung": extra.erstattung,
+    }))
+}
+
+struct Extra {
+    erstattung: Option<eauto::Erstattung>,
+    kosten: i64,
+}
+
+/// Several refunds in one call (settled and stopped) add up.
+fn erstatten(extra: &mut Extra, neu: Option<eauto::Erstattung>) {
+    extra.erstattung = match (extra.erstattung.take(), neu) {
+        (Some(mut a), Some(b)) => {
+            a.betrag += b.betrag;
+            a.wh += b.wh;
+            a.kosten += b.kosten;
+            Some(a)
+        }
+        (a, b) => a.or(b),
+    };
 }
 
 #[derive(GodotClass)]
@@ -73,6 +117,13 @@ impl LifeNative {
             }
         }
         out["npc_angebot"] = offer;
+        if let Some(f) = eauto::auto(&parse(&raw, now))
+            && let Some(list) = out["fahrzeuge"].as_array_mut()
+        {
+            for entry in list.iter_mut().filter(|e| e["typ"] == eauto::TYP) {
+                entry["reichweite_m"] = json!(eauto::reichweite(f));
+            }
+        }
         if let Some(result) = out.pointer_mut("/minispiel/ergebnis") {
             inventar::beschriften(result, "gegenstaende");
         }
@@ -170,6 +221,60 @@ impl LifeNative {
             } else {
                 minispiel::beenden(leben, &value(&answers), now).map(Some)
             }
+        })
+    }
+
+    /// Battery and charging numbers for the apps.
+    #[func]
+    fn car_rates() -> GString {
+        encode(&json!({
+            "preis_zehntel_kwh": eauto::PREIS_ZEHNTEL_KWH,
+            "leistung_wh_s": eauto::LEISTUNG_WH_S,
+            "verbrauch_wh_m": eauto::VERBRAUCH_WH_M,
+            "akku_wh": eauto::AKKU_WH,
+            "lade_abstand_m": eauto::LADE_ABSTAND,
+        }))
+    }
+
+    /// The car drove `meters` and is now at (x, z).
+    #[func]
+    fn drive(raw: GString, meters: f64, x: f64, z: f64, now: i64) -> GString {
+        change_with(&raw, now, |leben, extra| {
+            erstatten(extra, eauto::fahren(leben, meters, x, z, now));
+            Ok(None)
+        })
+    }
+
+    /// The player got out: the car stays at (x, z).
+    #[func]
+    fn park(raw: GString, x: f64, z: f64, now: i64) -> GString {
+        change(&raw, now, |leben| {
+            eauto::abstellen(leben, x, z);
+            Ok(None)
+        })
+    }
+
+    /// Starts charging at station `id` at (x, z), "" = unknown station; `cash` is what may be
+    /// paid. `kosten` in the answer is the price to book now.
+    #[func]
+    fn start_charge(raw: GString, id: GString, x: f64, z: f64, cash: i64, now: i64) -> GString {
+        change_with(&raw, now, |leben, extra| {
+            if id.is_empty() {
+                return Err(Fehler::SaeuleUnbekannt);
+            }
+            let id = id.to_string();
+            let ort = eauto::Ort { id: &id, x, z };
+            extra.kosten = eauto::laden_starten(leben, &ort, cash, now)?;
+            Ok(None)
+        })
+    }
+
+    #[func]
+    fn end_charge(raw: GString, now: i64) -> GString {
+        change_with(&raw, now, |leben, extra| {
+            let back = eauto::laden_beenden(leben, now)?;
+            erstatten(extra, Some(back));
+            Ok(None)
         })
     }
 

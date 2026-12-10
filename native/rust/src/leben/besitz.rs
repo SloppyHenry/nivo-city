@@ -26,10 +26,14 @@ pub struct Fahrzeug {
     pub x: f64,
     pub z: f64,
     pub seit: i64,
-    /// Charge in percent. Stored only; no battery logic yet.
+    /// Charge in percent, follows `wh` (`eauto.rs`).
     pub akku: i64,
     /// Capacity in Wh, 0 = no battery.
     pub akku_max: i64,
+    /// Energy left in Wh.
+    pub wh: i64,
+    /// Left at `x`, `z`; false while driven or never parked.
+    pub abgestellt: bool,
 }
 
 /// Something a player can own.
@@ -117,6 +121,8 @@ mod tests {
             seit: 10,
             akku: 100,
             akku_max: 0,
+            wh: 0,
+            abgestellt: false,
         }
     }
 

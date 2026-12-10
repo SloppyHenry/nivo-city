@@ -7,6 +7,9 @@
   {"id": "kamera", "name": "Kamera", "system": true},
   {"id": "jobs", "name": "Jobs"},
   {"id": "auftraege", "name": "Aufträge"},
+  {"id": "eauto", "name": "E-Auto"},
+  {"id": "laden", "name": "Laden"},
+  {"id": "navi", "name": "Navi"},
   {"id": "rechner", "name": "Rechner"},
   {"id": "wuerfel", "name": "Würfel", "preis": 20},
   {"id": "neonlicht", "name": "Neonlicht", "preis": 35, "min_ansehen": 10}

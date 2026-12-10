@@ -31,6 +31,15 @@ var seen_at: float = 0.0
 ## Distance budget in m and time of the last vehicle-change allowance ([MovementCheck]).
 var budget: float = 0.0
 var switched_at: float = 0.0
+## Metres driven since the last booking ([MobilDesk]).
+var drive_m: float = 0.0
+## Mode (-1 without a position) and position before the last accepted report.
+var last_mode: int = -1
+var last_position := Vector2.ZERO
+## The route {ziel, punkte, meter}, {} without a goal; not saved.
+var navi: Dictionary = {}
+var navi_checked: float = -INF
+var navi_routed: float = -INF
 
 
 func _init(player_id: String = "") -> void:
@@ -39,6 +48,8 @@ func _init(player_id: String = "") -> void:
 
 ## Takes over an accepted position.
 func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
+	last_mode = mode if has_position else -1
+	last_position = position
 	position = pos
 	yaw = heading
 	mode = new_mode

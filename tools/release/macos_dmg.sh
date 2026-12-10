@@ -35,14 +35,14 @@ tell application "Finder"
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {200, 120, 840, 520}
+    set the bounds of container window to {200, 120, 1100, 580}
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
     set icon size of opts to 112
     set text size of opts to 13
     set background picture of opts to file ".background:bg.tiff"
-    set position of item "$APP" of container window to {160, 200}
-    set position of item "Programme" of container window to {480, 200}
+    set position of item "$APP" of container window to {290, 220}
+    set position of item "Programme" of container window to {610, 220}
     close
     open
     update without registering applications

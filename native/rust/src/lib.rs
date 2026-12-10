@@ -19,6 +19,7 @@ mod iroh_server;
 mod json_check;
 mod junction_gate;
 mod leben;
+mod mobil;
 mod qr_code;
 mod sim;
 mod street_clip;

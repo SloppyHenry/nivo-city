@@ -42,7 +42,36 @@ static func line(state: ClientState) -> String:
 	var clock := SaveGame.clock_text(SaveGame.clock_hours(state.clock_seconds))
 	var out := "%s · %d CR" % [clock, state.cash]
 	var life := life_text(state.life, LifeRules.unix_now())
-	return out if life.is_empty() else out + "\n" + life
+	out = out if life.is_empty() else out + "\n" + life
+	var car := car_text(state)
+	out = out if car.is_empty() else out + "\n" + car
+	var navi := navi_text(state.navi)
+	return out if navi.is_empty() else out + "\n" + navi
+
+
+## Battery and range of the electric car, "" without one.
+static func car_text(state: ClientState) -> String:
+	var car := state.car()
+	if car.is_empty():
+		return ""
+	var out := (
+		"Akku %d %% · %.1f km" % [car.get("akku", 0), float(car.get("reichweite_m", 0)) / 1000.0]
+	)
+	if state.life.has("ladung"):
+		out += " · lädt"
+	return out
+
+
+## Distance to the navigation goal, "" without one.
+static func navi_text(navi: Dictionary) -> String:
+	if not navi.has("punkte"):
+		return ""
+	var goal: Dictionary = navi.get("ziel", {})
+	var name := str(goal.get("name", "Ziel"))
+	var out := "→ %s %.1f km" % [name, float(navi.get("meter", 0)) / 1000.0]
+	if navi.has("sekunden"):
+		out += " · %d min" % maxi(1, int(ceil(float(navi["sekunden"]) / 60.0)))
+	return out
 
 
 ## Reputation and shift; the remaining time uses the client's clock (display only).

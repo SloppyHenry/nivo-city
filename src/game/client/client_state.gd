@@ -14,6 +14,8 @@ var bank: int = 0
 var clock_seconds: float = 0.0
 ## Section `leben` as the server sent it ([LifeMessage]); {} until then.
 var life: Dictionary = {}
+## The route {ziel, punkte, meter} from `navi_route`; {} without a goal.
+var navi: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
 var spot: Dictionary = {}
 
@@ -36,9 +38,27 @@ func apply(msg: Dictionary) -> bool:
 			bank = int(msg["konto"])
 		LifeMessage.LEBEN_GEAENDERT:
 			life = msg["leben"]
+		MobilMessage.NAVI_ROUTE:
+			navi = msg["navi"] if msg["navi"].has("punkte") else {}
 		_:
 			return false
 	return true
+
+
+## The electric car of [member life]; {} without one.
+func car() -> Dictionary:
+	for f: Variant in life.get("fahrzeuge", []):
+		if f is Dictionary and str(f.get("typ", "")) == "eauto":
+			return f
+	return {}
+
+
+## Top speed of the player's car: the reserve once the battery is empty.
+func car_limit() -> float:
+	var own := car()
+	if own.is_empty() or int(own.get("wh", 1)) > 0:
+		return CarPhysics.MAX_SPEED
+	return CarPhysics.RESERVE_SPEED
 
 
 func _apply_snapshot(snapshot: Dictionary) -> void:
@@ -51,3 +71,5 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:
 		life = snapshot["leben"]
+	if snapshot.get("navi") is Dictionary:
+		navi = snapshot["navi"] if snapshot["navi"].has("punkte") else {}

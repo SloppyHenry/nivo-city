@@ -70,7 +70,13 @@ impl Default for Handy {
                 ruf_sichtbar: false,
             },
             installiert: {
-                let mut apps = vec!["jobs".to_string(), "auftraege".to_string()];
+                let mut apps = vec![
+                    "jobs".to_string(),
+                    "auftraege".to_string(),
+                    "eauto".to_string(),
+                    "laden".to_string(),
+                    "navi".to_string(),
+                ];
                 super::laden::system_ergaenzen(&mut apps);
                 apps
             },

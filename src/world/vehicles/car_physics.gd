@@ -12,6 +12,8 @@ extends RefCounted
 ## Top speed forward and backward (m/s).
 const MAX_SPEED: float = 24.0
 const MAX_REVERSE: float = 7.0
+## Top speed with an empty battery (m/s): enough to crawl to a charging station.
+const RESERVE_SPEED: float = 4.0
 ## Acceleration and braking deceleration (m/s²).
 const ACCEL: float = 10.0
 const BRAKE: float = 16.0
@@ -38,6 +40,8 @@ const PED_SPEED_KEEP: float = 0.2
 const HIT_EPSILON: float = 0.0001
 
 ## Position of the car in the xz plane.
+## Current top speed forward (m/s); lower with an empty battery.
+var limit: float = MAX_SPEED
 var position: Vector2 = Vector2.ZERO
 ## Facing (rad): 0 = +z, increasing turns left.
 var yaw: float = 0.0
@@ -70,7 +74,9 @@ func _update_speed(delta: float, throttle: float, brake: bool) -> void:
 		if speed < -STAND_SPEED:
 			speed = move_toward(speed, 0.0, BRAKE * delta)
 		else:
-			speed = minf(MAX_SPEED, speed + ACCEL * throttle * delta)
+			speed = minf(limit, speed + ACCEL * throttle * delta)
+	elif speed > limit:
+		speed = move_toward(speed, limit, BRAKE * delta)
 	elif throttle < 0.0:
 		if speed > STAND_SPEED:
 			speed = move_toward(speed, 0.0, BRAKE * delta)
