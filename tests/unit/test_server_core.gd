@@ -196,3 +196,14 @@ func test_server_sections_repair_garbage() -> void:
 	assert_eq(str(long["profil"]["name"]).length(), ServerSections.NAME_LENGTH)
 	var huge := {"profil": {"avatar": {"a": "x".repeat(5000)}}}
 	assert_eq(ServerSections.sanitize(huge), ServerSections.defaults())
+
+
+func test_remove_player_drops_record_for_good() -> void:
+	var core := _greeted()
+	core.ensure("k7").wallet.book(-20, "test", 0.0)
+	core.dirty = false
+	assert_true(PlayerRemoval.run(core, "k7"))
+	assert_true(core.dirty)
+	assert_true(core.record("k7") == null)
+	assert_false(PlayerRemoval.run(core, "k7"))
+	assert_eq(int(core.ensure("k7").wallet.to_dict()["bar"]), 200)

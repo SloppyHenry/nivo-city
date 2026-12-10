@@ -103,6 +103,11 @@ func _on_message(msg: Dictionary) -> void:
 		"trennen":
 			gate.forget(str(msg["konto"]))
 			hub.kick(str(msg["konto"]), str(msg.get("grund", "")))
+		"konto_loeschen":
+			var account := str(msg.get("konto", ""))
+			gate.forget(account)
+			hub.kick(account, "Konto gelöscht")
+			PlayerRemoval.run(hub.core, account)
 		"stumm":
 			hub.chat.muted[str(msg["konto"])] = float(msg.get("bis", 0))
 		"chat_id":
