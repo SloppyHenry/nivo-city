@@ -74,6 +74,11 @@ func heading() -> Vector2:
 	return Vector2(0.0, 1.0)
 
 
+## Heading for the car's pose (display only); may be smoothed, see [LaneDriver].
+func display_heading() -> Vector2:
+	return heading()
+
+
 ## One step with the free distance [lead_gap] to the car ahead (INF = free).
 func update(_delta: float, _lead_gap: float) -> void:
 	pass

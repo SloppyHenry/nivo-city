@@ -13,6 +13,8 @@ signal redo_pressed
 signal play_pressed
 signal map_menu_pressed
 signal check_pressed
+signal save_pressed
+signal preview_pressed
 
 ## (ID, label, from which step usable; "" = now).
 const TOOLS: Array = [
@@ -36,6 +38,8 @@ var _tool_buttons := {}
 var _current_tool: StringName = &"select"
 var _sub: PanelContainer
 var _sub_row: HBoxContainer
+var _save: IconButton
+var _col: VBoxContainer
 var _corner_row: HBoxContainer
 
 
@@ -71,6 +75,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 2)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(col)
+	_col = col
 	_sub = PanelContainer.new()
 	_sub.name = "Unterwerkzeuge"
 	_sub.visible = false
@@ -79,10 +84,12 @@ func _ready() -> void:
 		"panel",
 		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.62), Color(NeonPalette.UI_ACCENT, 0.55), 1.0)
 	)
+	# Full width so the tool bars (flow containers) wrap into a second line
+	# instead of running off the screen.
 	_sub_row = HBoxContainer.new()
 	_sub_row.add_theme_constant_override("separation", 3)
 	_sub.add_child(_sub_row)
-	_sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_sub.size_flags_horizontal = Control.SIZE_FILL
 	col.add_child(_sub)
 	var bar := PanelContainer.new()
 	bar.name = "Leiste"
@@ -98,6 +105,7 @@ func _ready() -> void:
 	_build_tools()
 	_undo = _icon(row, &"undo", "Rückgängig (Strg+Z)", undo_pressed.emit)
 	_redo = _icon(row, &"redo", "Wiederholen (Strg+Y)", redo_pressed.emit)
+	_save = _icon(row, &"save", "Karte speichern (Strg/Cmd+S)", save_pressed.emit)
 	row.add_child(VSeparator.new())
 	var grid := _icon(row, &"grid", "Boden-Überlagerung ein/aus (G)", Callable())
 	grid.toggle_mode = true
@@ -108,6 +116,7 @@ func _ready() -> void:
 	_icon(row, &"map", "Kartenmenü (M)", map_menu_pressed.emit)
 	_icon(row, &"check", "Spielbereit prüfen (P)", check_pressed.emit)
 	row.add_child(VSeparator.new())
+	_icon(row, &"preview", "Vorschau der Stadt (F5)", preview_pressed.emit)
 	_icon(row, &"play", "Zum Spielen wechseln (B)", play_pressed.emit)
 	set_history(false, false)
 
@@ -147,6 +156,9 @@ func _build_tools() -> void:
 	add_child(tools)
 	_tool_buttons = tools.buttons
 	tools.tool_pressed.connect(_on_tool_pressed)
+	tools.collapsed_changed.connect(
+		func(w: float) -> void: _col.offset_left = w + 12.0
+	)
 	_current_tool = &"select"
 	(_tool_buttons[&"select"] as Button).button_pressed = true
 	tools.show_help(&"select", tool_name(&"select"))
@@ -197,6 +209,18 @@ func tool_name(id: StringName) -> String:
 
 
 ## Enables or grays out undo/redo.
+## Marks the save button while there are unsaved changes.
+func set_dirty(dirty: bool) -> void:
+	if _save == null:
+		return
+	_save.modulate = NeonPalette.UI_ACCENT.lightened(0.3) if dirty else Color.WHITE
+	_save.tooltip_text = (
+		"Karte speichern (Strg/Cmd+S) – ungespeicherte Änderungen"
+		if dirty
+		else "Karte speichern (Strg/Cmd+S) – alles gespeichert"
+	)
+
+
 func set_history(can_undo: bool, can_redo: bool) -> void:
 	_undo.disabled = not can_undo
 	_redo.disabled = not can_redo
@@ -208,6 +232,10 @@ func add_extra(node: Control) -> void:
 	if node is BudgetBar:
 		_corner_row.add_child(node)
 		return
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if node is FlowContainer:
+		(node as FlowContainer).alignment = FlowContainer.ALIGNMENT_CENTER
+		node.add_theme_constant_override("v_separation", 2)
 	_sub_row.add_child(node)
 
 

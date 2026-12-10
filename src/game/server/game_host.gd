@@ -89,6 +89,13 @@ func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> 
 ## The server computes traffic and people from [param life] for all guests.
 func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
+	share_homes()
+
+
+## Homes of the active map ([ServerHomes]) for the start of new players.
+func share_homes() -> void:
+	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+	_core.homes = ServerHomes.of(CityBuildings.plan_all(MapSource.LEGACY_PLAN), map)
 
 
 ## Pass the map from [param dir] on to guests who lack it.

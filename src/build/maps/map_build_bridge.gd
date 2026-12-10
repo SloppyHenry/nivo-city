@@ -9,6 +9,7 @@ signal status_changed
 var session: MapSession
 var autosave: MapAutosave
 var menu: MapMenu
+var start: MapStartDialog
 
 var _dock: BuildDock
 
@@ -20,6 +21,7 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	_dock = dock
 	session = MapSession.new(active_map)
 	session.changed.connect(_emit_status)
+	session.changed.connect(func() -> void: dock.set_dirty(session.dirty))
 	if not history.changed.is_connected(session.mark_dirty):
 		history.changed.connect(session.mark_dirty)
 	autosave = MapAutosave.new()
@@ -33,6 +35,10 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	menu.autosave_requested.connect(_on_autosave_load)
 	menu.autosave_now.connect(save_now)
 	menu.closed.connect(close)
+	start = MapStartDialog.new()
+	layer.add_child(start)
+	start.open_pressed.connect(open)
+	start.new_pressed.connect(open_new)
 	if not dock.map_menu_pressed.is_connected(open):
 		dock.map_menu_pressed.connect(open)
 
@@ -49,13 +55,27 @@ func open() -> void:
 		menu.open()
 
 
+## Start screen: open an existing map or create a new one.
+func ask_start() -> void:
+	if start != null and session != null:
+		start.open(session.display_name())
+
+
+## Opens the map menu straight at the "New map" dialog.
+func open_new() -> void:
+	if menu == null:
+		return
+	menu.open()
+	menu.call(&"_on_new")
+
+
 func close() -> void:
 	if menu != null:
 		menu.visible = false
 
 
 func blocking() -> bool:
-	return menu != null and menu.visible
+	return (menu != null and menu.visible) or (start != null and start.visible)
 
 
 ## Opens the save-as dialog from the street bar.
@@ -71,6 +91,10 @@ func handle_key(event: InputEvent) -> bool:
 		return false
 	if menu == null:
 		return false
+	if start != null and start.visible:
+		if key.physical_keycode == KEY_ESCAPE:
+			start.visible = false
+		return true
 	if menu.visible:
 		if key.physical_keycode == KEY_M or key.physical_keycode == KEY_ESCAPE:
 			close()

@@ -1,5 +1,5 @@
 class_name TerrainBar
-extends HBoxContainer
+extends HFlowContainer
 ## Dock bar for "Terrain": brush type, radius, strength, ground type, generator (seed, hills,
 ## mountains, valleys, generate with progress), warning about steep streets, and save.
 

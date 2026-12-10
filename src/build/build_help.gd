@@ -18,8 +18,9 @@ const TEXTS := {
 	],
 	&"district":
 	[
-		"Nur in Blöcken, die ganz von Straßen umschlossen sind. Viertel unten ",
-		"wählen, dann klicken oder ziehen. N würfelt neu.",
+		"Füllt Blöcke, die ganz von Straßen umschlossen sind, oder einen ",
+		"Streifen entlang einer Straße. Viertel unten wählen, dann klicken ",
+		"oder an der Straße entlang ziehen. N würfelt neu.",
 	],
 	&"house":
 	[

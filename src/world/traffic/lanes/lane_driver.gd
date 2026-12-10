@@ -118,6 +118,10 @@ func heading() -> Vector2:
 	return net.heading_at(piece, s)
 
 
+func display_heading() -> Vector2:
+	return net.smooth_heading_at(piece, s)
+
+
 ## Distance of the vehicle front to the stop line (0 in the turn path). With a traffic
 ## light or zebra the line lies [constant STOP_LINE_BACK] before the lane end.
 func distance_to_stop() -> float:

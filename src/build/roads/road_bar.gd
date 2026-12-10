@@ -1,5 +1,5 @@
 class_name RoadBar
-extends HBoxContainer
+extends HFlowContainer
 ## "Streets" dock bar: tool (straight, curve, grid, rebuild, demolish, move), street type,
 ## grid spacing, save. Appears when the "Street" tool is selected.
 

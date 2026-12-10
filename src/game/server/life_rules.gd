@@ -120,6 +120,27 @@ static func minigame(
 	return _parse(ClassDB.class_call_static(NATIVE, &"minigame", text, action, game, answers, now))
 
 
+## Gives [life] a primary apartment in one of [homes] if it has none (Rust `wohnen.rs`).
+## [taken]: house ids of the other players' apartments; [near]: the map's player start.
+static func assign_home(
+	life: Dictionary, homes: Array, taken: Array, near: Vector2, now: int = unix_now()
+) -> Dictionary:
+	if not available():
+		return life
+	var text: String = ClassDB.class_call_static(
+		NATIVE,
+		&"assign_home",
+		JSON.stringify(life),
+		JSON.stringify(homes),
+		JSON.stringify(taken),
+		near.x,
+		near.y,
+		now
+	)
+	var out := _parse(text)
+	return out.get("leben", life) if out.get("leben") is Dictionary else life
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}

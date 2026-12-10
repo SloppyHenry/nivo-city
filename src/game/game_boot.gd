@@ -22,6 +22,9 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 		GameContext.open_new_map = false
 		build.maps.open()
 		build.maps.menu.call(&"_on_new")
+	elif GameContext.ask_map_start and not GameContext.play_only:
+		GameContext.ask_map_start = false
+		build.maps.ask_start()
 	if not GameContext.play_only:
 		return game
 	build.dock.visible = false

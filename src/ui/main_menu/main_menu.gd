@@ -247,6 +247,7 @@ func _on_build_pressed() -> void:
 		return
 	_set_buttons_disabled(true)
 	EventBus.game_started.emit()
+	GameContext.ask_map_start = true
 	SceneRouter.go_to(SceneRouter.BUILD_WORLD)
 
 
