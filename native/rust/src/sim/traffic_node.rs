@@ -9,7 +9,6 @@ use super::lights::Timing;
 use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
-use super::steer::steer_angle;
 use super::traffic::TrafficSim;
 
 use super::node::{near, net_from, q, q_yaw};
@@ -139,7 +138,7 @@ impl TrafficSimNative {
 
     /// [`STRIDE`] values per car: x, lane height, z, heading x, heading z, speed, brake, computed,
     /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN),
-    /// front wheel steering angle (`steer::steer_angle`).
+    /// front wheel steering angle (`follow::Follow`).
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(sim) = &self.sim else {
@@ -147,9 +146,9 @@ impl TrafficSimNative {
         };
         let net = &sim.net;
         let mut out = Vec::with_capacity(sim.drivers.len() * STRIDE);
-        for (d, &moved) in sim.drivers.iter().zip(&sim.moved) {
-            let p = d.position(net);
-            let h = d.heading(net);
+        for ((d, &moved), f) in sim.drivers.iter().zip(&sim.moved).zip(&sim.follow) {
+            let p = f.center();
+            let h = f.heading();
             let yaw = libm::atan2(h[0] as f64, h[1] as f64);
             let lane = d.height(net) as f64;
             let pose = if sim.road.is_empty() {
@@ -171,7 +170,7 @@ impl TrafficSimNative {
                 pose[0] as f32,
                 pose[1] as f32,
                 pose[2] as f32,
-                steer_angle(net, d.piece, d.next_piece, d.s),
+                f.steer,
             ]);
         }
         PackedFloat32Array::from(out)
@@ -187,12 +186,12 @@ impl TrafficSimNative {
         let net = &sim.net;
         let mut body = Vec::new();
         let mut n: u16 = 0;
-        for d in &sim.drivers {
-            let p = d.position(net);
+        for (d, f) in sim.drivers.iter().zip(&sim.follow) {
+            let p = f.center();
             if !all && !near(at, p[0], p[1], radius) {
                 continue;
             }
-            let h = d.heading(net);
+            let h = f.heading();
             let yaw = libm::atan2(h[0] as f64, h[1] as f64) as f32;
             let lane = d.height(net) as f64;
             let y = if sim.road.is_empty() {

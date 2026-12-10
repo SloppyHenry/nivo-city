@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::driver::{CAR_LENGTH, Driver, LEAD_RANGE, LEAD_WIDTH, Route, World};
+use super::follow::Follow;
 use super::gate::Gate;
 use super::lanes::LaneNet;
 use super::lights::Lights;
@@ -40,6 +41,8 @@ pub struct TrafficSim {
     pub road_offset: f64,
     /// Whether the car was computed in the last step (set the pose again).
     pub moved: Vec<bool>,
+    /// Display pose per car ([`Follow`], display only).
+    pub follow: Vec<Follow>,
     next_id: i64,
     frame: u64,
     pub shifts: i64,
@@ -58,6 +61,7 @@ impl TrafficSim {
             road: RoadGrid::default(),
             road_offset: 0.0,
             moved: Vec::new(),
+            follow: Vec::new(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -95,6 +99,9 @@ impl TrafficSim {
                 }
             }
             if let Some((d, true)) = fits {
+                let mut f = Follow::default();
+                f.update(&net, d.position(&net), d.piece, d.next_piece, d.s);
+                self.follow.push(f);
                 self.drivers.push(d);
                 self.moved.push(true);
                 out.push(self.rng.randi_range(0, colors - 1));
@@ -118,6 +125,7 @@ impl TrafficSim {
         let mut d = self.drivers.remove(i);
         d.release_gate(&mut self.gate);
         self.moved.remove(i);
+        self.follow.remove(i);
     }
 
     /// `VehicleTraffic.step`. `levels` per car (if one is missing: full level), `extra` further
@@ -152,6 +160,7 @@ impl TrafficSim {
                     delta
                 };
                 d.update(dt, gaps[i] as f64, &mut w);
+                self.follow[i].update(&net, d.position(&net), d.piece, d.next_piece, d.s);
             }
         }
         self.frame += 1;

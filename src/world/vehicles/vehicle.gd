@@ -95,7 +95,7 @@ func _roll() -> void:
 
 ## Transfers driver position and heading to the node and poses the car on the road surface.
 func apply_pose() -> void:
-	var h: Vector2 = driver.heading()
+	var h: Vector2 = driver.display_heading()
 	place(driver.position(), atan2(h.x, h.y), driver.height())
 
 
