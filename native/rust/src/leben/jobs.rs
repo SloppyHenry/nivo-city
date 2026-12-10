@@ -26,6 +26,9 @@ pub struct JobDef {
     /// Employer who becomes a contact after a full shift.
     #[serde(default)]
     pub kontakt: String,
+    /// Mini-game that can be played during the shift (`minispiel.rs`), "" for none.
+    #[serde(default)]
+    pub minispiel: String,
 }
 
 /// The running shift.
@@ -35,6 +38,8 @@ pub struct Schicht {
     pub name: String,
     pub start: i64,
     pub ende: i64,
+    /// Mini-game rounds played in this shift.
+    pub runden: i64,
 }
 
 /// A settled shift; the caller books `lohn` into the wallet.
@@ -67,6 +72,7 @@ pub fn schicht_starten(leben: &mut Leben, id: &str, jetzt: i64) -> Result<(), Fe
         name: def.name.clone(),
         start: jetzt,
         ende: jetzt.saturating_add(def.dauer),
+        runden: 0,
     });
     Ok(())
 }

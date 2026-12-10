@@ -14,6 +14,9 @@ const GERAET_AENDERN := "geraet_aendern"
 ## From a companion app only: whether it is in the foreground.
 const HANDY_STATUS := "handy_status"
 const HANDY_ZEIGEN := "handy_zeigen"
+## NPC orders and mini-games (docs/concepts/INVENTORY_JOBS.md).
+const NPC_AUFTRAG := "npc_auftrag"
+const MINISPIEL := "minispiel"
 
 const W := GameMessage.Kind.WHOLE
 const T := GameMessage.Kind.TEXT
@@ -29,6 +32,15 @@ const FIELDS: Dictionary = {
 	GERAET_AENDERN: {"anfrage_id": W, "spieler_id": T, "aktion": T, "geraet": T, "huelle": T},
 	HANDY_STATUS: {"anfrage_id": W, "spieler_id": T, "offen": W},
 	HANDY_ZEIGEN: {"spieler_id": T, "id": T, "offen": W, "handy": M},
+	NPC_AUFTRAG: {"anfrage_id": W, "spieler_id": T, "aktion": T, "auftrag": T},
+	MINISPIEL:
+	{
+		"anfrage_id": W,
+		"spieler_id": T,
+		"aktion": T,
+		"spiel": T,
+		"antworten": GameMessage.Kind.LIST,
+	},
 	PhoneMessage.APP_AENDERN: {"anfrage_id": W, "spieler_id": T, "app": T, "installieren": W},
 	PhoneMessage.NACHRICHT_SENDEN: {"anfrage_id": W, "spieler_id": T, "an": T, "text": T},
 	PhoneMessage.POST_GELESEN: {"anfrage_id": W, "spieler_id": T, "mit": T},
@@ -52,6 +64,33 @@ const OPTIONAL: Dictionary = {
 
 static func start_shift(request_id: int, player_id: String, job: String) -> Dictionary:
 	return {"typ": SCHICHT_STARTEN, "anfrage_id": request_id, "spieler_id": player_id, "job": job}
+
+
+## [param action] "annehmen" (with [param order]), "abgeben" or "abbrechen".
+static func npc_order(
+	request_id: int, player_id: String, action: String, order: String = ""
+) -> Dictionary:
+	return {
+		"typ": NPC_AUFTRAG,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"aktion": action,
+		"auftrag": order,
+	}
+
+
+## [param action] "starten" or "beenden" with the served orders [param served].
+static func minigame(
+	request_id: int, player_id: String, action: String, game: String, served: Array = []
+) -> Dictionary:
+	return {
+		"typ": MINISPIEL,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"aktion": action,
+		"spiel": game,
+		"antworten": served,
+	}
 
 
 static func end_shift(request_id: int, player_id: String) -> Dictionary:

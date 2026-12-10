@@ -1,0 +1,57 @@
+class_name BuildingBatch
+extends RefCounted
+## One stack of city buildings (model and cell) as MultiMeshes: near or far half,
+## for the near half a shadow-only copy of the far mesh and, if the model has one,
+## its hand-built mid stage ([method BuildingAssets.mid_mesh]) between near and far.
+
+const FERN := "_fern"
+const MITTE := "_mitte"
+const SCHATTEN := "_schatten"
+
+
+## Node names of all parts of a stack labelled [param label] (build mode removes them).
+static func names(label: String) -> PackedStringArray:
+	return [label, label + FERN, label + SCHATTEN, label + MITTE]
+
+
+## Adds the near ([param far] false) or far half of [param batch] ("group/model@zx,zz")
+## under [param city] and registers it with [param lod].
+static func add(
+	city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Transform3D], far: bool
+) -> void:
+	var key := batch.get_slice("@", 0)
+	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
+	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
+	var spread := LodSwitch.radius_of(xfs, c)
+	var limit := BuildingAssets.fern_ab(key) + spread
+	if far:
+		lod.add(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), c, limit, true)
+		return
+	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs)
+	# The coarse far stage casts the shadows, without near/far switching
+	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var mid := BuildingAssets.mid_mesh(key)
+	var inner := BuildingAssets.mitte_ab(key) + spread
+	if mid != null and inner < limit:
+		lod.add_band(_add(city, label + MITTE, mid, xfs), c, inner, limit)
+		limit = inner
+	lod.add(inst, c, limit, false)
+
+
+static func _add(
+	city: Node3D, label: String, mesh: Mesh, xfs: Array[Transform3D]
+) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	mm.set_meta(InteriorCityShell.META_XFS, xfs)  # read back from the GPU costs up to 19 ms
+	for i: int in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var inst := MultiMeshInstance3D.new()
+	inst.name = label
+	inst.multimesh = mm
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	city.add_child(inst)
+	return inst

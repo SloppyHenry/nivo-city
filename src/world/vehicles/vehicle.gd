@@ -15,6 +15,8 @@ var typ: StringName = &""
 var model: VehicleModels.Model = null
 ## Wheel roll angle in radians (advanced by the distance driven).
 var wheel_spin: float = 0.0
+## Front wheel turn in radians, yaw sign (from the Rust sim, [code]steer::steer_angle[/code]).
+var steer_angle: float = 0.0
 ## Position at the last roll step (xz).
 var _rolled_from := Vector2.INF
 ## Die Karosseriefarbe dieses Autos.

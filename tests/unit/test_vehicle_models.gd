@@ -51,6 +51,19 @@ func test_wheel_transform_rolls() -> void:
 	assert_true(not a.basis.is_equal_approx(b.basis))
 
 
+## Only the front wheels (+z) follow the steering angle from the sim.
+func test_front_wheels_steer() -> void:
+	var m := VehicleModels.model(&"kleinwagen")
+	var steered := 0
+	for i: int in m.rad_pos.size():
+		var a := VehicleWheels.wheel_transform(m, i, 0.0)
+		var b := VehicleWheels.wheel_transform(m, i, 0.0, 0.4)
+		var front := m.rad_pos[i].z > 0.0
+		assert_eq(not a.basis.is_equal_approx(b.basis), front)
+		steered += int(front)
+	assert_eq(steered, 2)
+
+
 ## Player car: GLB scene, brake light only while braking, phone anchor per model.
 func test_player_car_brake_light_and_anchor() -> void:
 	var car := PlayerCar.new()

@@ -12,9 +12,11 @@ const FULL_TEXT := "Lohn nicht auszahlbar: Bargeld und Konto sind voll"
 
 
 ## Handles `schicht_starten`, `schicht_beenden`, `kontakt_aendern`, `geraet_aendern` and
-## `handy_aendern`.
+## `handy_aendern`; NPC orders and mini-games go to [JobDesk].
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var type := str(msg["typ"])
+	if JobDesk.handles(type):
+		return JobDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:
 		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()
@@ -46,6 +48,13 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			result = LifeRules.set_case(player.leben, device, case, now)
 	else:
 		return _refused(msg, ServerCore.ERR_MESSAGE, "Keine Anfrage: %s" % type)
+	return take_result(core, msg, player, result)
+
+
+## Answers [param msg] with a result of [LifeRules]: takes it over, books the pay, or refuses.
+static func take_result(
+	core: ServerCore, msg: Dictionary, player: PlayerRecord, result: Dictionary
+) -> Array[Dictionary]:
 	if result.is_empty():
 		return _refused(msg, ERR_LIFE, UNAVAILABLE_TEXT)
 	var out: Array[Dictionary] = []

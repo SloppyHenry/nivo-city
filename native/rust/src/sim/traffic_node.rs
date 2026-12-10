@@ -9,6 +9,7 @@ use super::lights::Timing;
 use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
+use super::steer::steer_angle;
 use super::traffic::TrafficSim;
 
 use super::node::{near, net_from, q, q_yaw};
@@ -21,7 +22,7 @@ pub struct TrafficSimNative {
 }
 
 /// Werte je Auto in [`TrafficSimNative::state`].
-const STRIDE: usize = 13;
+const STRIDE: usize = 14;
 
 #[godot_api]
 impl TrafficSimNative {
@@ -137,7 +138,8 @@ impl TrafficSimNative {
     }
 
     /// [`STRIDE`] values per car: x, lane height, z, heading x, heading z, speed, brake, computed,
-    /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN).
+    /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN),
+    /// front wheel steering angle (`steer::steer_angle`).
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(sim) = &self.sim else {
@@ -169,6 +171,7 @@ impl TrafficSimNative {
                 pose[0] as f32,
                 pose[1] as f32,
                 pose[2] as f32,
+                steer_angle(net, d.piece, d.next_piece, d.s),
             ]);
         }
         PackedFloat32Array::from(out)

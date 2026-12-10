@@ -31,5 +31,6 @@ pub mod orca;
 pub mod rng;
 pub mod road;
 pub mod router;
+pub mod steer;
 pub mod traffic;
 pub mod traffic_node;

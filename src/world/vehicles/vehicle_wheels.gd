@@ -17,12 +17,16 @@ func setup(p_traffic: VehicleTraffic) -> void:
 	traffic = p_traffic
 
 
-## Transform of wheel [param i] of [param car] in the car frame, rolled by [param spin].
-static func wheel_transform(model: VehicleModels.Model, i: int, spin: float) -> Transform3D:
+## Transform of wheel [param i] of [param car] in the car frame, rolled by [param spin];
+## front wheels (+z) are turned by [param steer] (yaw sign).
+static func wheel_transform(
+	model: VehicleModels.Model, i: int, spin: float, steer: float = 0.0
+) -> Transform3D:
 	# Wheel mesh is in GLB orientation (axle on x, front −Z): turn it into the car
 	# frame; the right side is turned once more so the hub faces outwards.
 	var turn := PI if not model.rad_rechts[i] else 0.0
-	var basis := Basis(Vector3.RIGHT, spin) * Basis(Vector3.UP, turn)
+	var yaw := steer if model.rad_pos[i].z > 0.0 else 0.0
+	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, spin) * Basis(Vector3.UP, turn)
 	return Transform3D(basis, model.rad_pos[i])
 
 
@@ -42,7 +46,7 @@ func _process(_delta: float) -> void:
 		var buf: PackedFloat32Array = bufs.get(car.typ, PackedFloat32Array())
 		var xf := car.global_transform
 		for i: int in m.rad_pos.size():
-			_append(buf, xf * wheel_transform(m, i, car.wheel_spin))
+			_append(buf, xf * wheel_transform(m, i, car.wheel_spin, car.steer_angle))
 		bufs[car.typ] = buf
 	for typ: StringName in _batches:
 		if not bufs.has(typ):
