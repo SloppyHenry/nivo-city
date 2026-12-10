@@ -11,7 +11,7 @@ const FORMAT := 1
 const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Bump on every change to planners, street mesher, graph or lamp layout.
-const CACHE_VERSION := 39
+const CACHE_VERSION := 40
 const MODELS := "res://assets/models"
 
 static var _models := ""
