@@ -18,7 +18,11 @@ const SWAY_RATE: float = 0.35
 const FAR_PLANE: float = 500.0
 ## Minimum distance to building walls in m and how quickly the avoidance follows (1/s).
 const WALL_GAP: float = 5.0
-const DODGE_RATE: float = 3.0
+const DODGE_RATE: float = 1.2
+## Look-ahead for the avoidance: number of samples and their spacing along the path (m),
+## so the camera drifts away from a facade early instead of bouncing off it.
+const DODGE_SAMPLES: int = 6
+const DODGE_STEP: float = 4.0
 ## Shift from the right lane toward the street center in m (away from the facades).
 const CENTER_SHIFT: float = 2.0
 ## Search for the start spot: step along the track, room steps and the room that suffices (m).
@@ -83,15 +87,37 @@ func _process(delta: float) -> void:
 
 ## Sets position and view from the path.
 func _apply(delta: float = 1.0) -> void:
-	var p: Vector2 = path.sample(travelled)
-	var dir: Vector2 = path.direction(travelled)
-	var right := Vector2(-dir.y, dir.x)
-	p += right * (sin(_time * SWAY_RATE) * SWAY - CENTER_SHIFT)
+	var p := _point_at(travelled, _time)
 	if avoid != null:
-		var need := avoid.push_out(p, WALL_GAP) - p
-		_dodge = _dodge.lerp(need, minf(1.0, delta * DODGE_RATE))
+		_dodge = _dodge.lerp(_dodge_target(), minf(1.0, delta * DODGE_RATE))
 		p += _dodge
 	var here := Vector3(p.x, HEIGHT, p.y)
 	var t: Vector2 = path.look_target(travelled, LOOK_AHEAD)
 	position = here
 	look_at(Vector3(t.x, LOOK_HEIGHT, t.y), Vector3.UP)
+
+
+## Point on the path at distance [param d] including sway and center shift.
+func _point_at(d: float, time: float) -> Vector2:
+	var dir: Vector2 = path.direction(d)
+	var right := Vector2(-dir.y, dir.x)
+	return path.sample(d) + right * (sin(time * SWAY_RATE) * SWAY - CENTER_SHIFT)
+
+
+## Avoidance offset the camera steers toward: the weighted mean of the offsets needed
+## along the path ahead, but at least what the current spot needs.
+func _dodge_target() -> Vector2:
+	var sum := Vector2.ZERO
+	var weights := 0.0
+	var now := Vector2.ZERO
+	for i: int in DODGE_SAMPLES:
+		var d := travelled + i * DODGE_STEP
+		var q := _point_at(d, _time + i * DODGE_STEP / SPEED)
+		var need := avoid.push_out(q, WALL_GAP) - q
+		if i == 0:
+			now = need
+		var w := 1.0 - float(i) / float(DODGE_SAMPLES)
+		sum += need * w
+		weights += w
+	var ahead := sum / weights
+	return now if now.length() > ahead.length() else ahead

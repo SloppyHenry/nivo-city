@@ -34,6 +34,9 @@ const TOUCH_RADIUS: float = 1.2
 var physics: CarPhysics = CarPhysics.new()
 ## The follow camera (not attached to the car's rotation).
 var camera: Camera3D
+## Camera position without obstacles (smoothed) and the free fraction of the way to it.
+var _cam_free := Vector3.ZERO
+var _cam_share: float = 1.0
 ## Engine sound (loop, pitch follows speed).
 var engine: LoopPlayer
 ## Hupe.
@@ -177,15 +180,41 @@ func apply_pose(near: float = NAN) -> void:
 
 ## The camera jumps behind the car immediately.
 func _snap_camera() -> void:
-	camera.position = _cam_target()
+	_cam_free = _cam_target()
+	camera.position = _cam_free
+	_cam_share = _free_share()
+	camera.position = _cam_pivot().lerp(camera.position, _cam_share)
 	_aim_camera()
 
 
-## Smooth camera follow.
+## Smooth camera follow; in front of buildings the camera moves closer to the car
+## at once and only drifts back slowly.
 func _follow(delta: float) -> void:
 	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
-	camera.position = camera.position.lerp(_cam_target(), t)
+	_cam_free = _cam_free.lerp(_cam_target(), t)
+	var share := _free_share()
+	if share < _cam_share:
+		_cam_share = share
+	else:
+		_cam_share = lerpf(_cam_share, share, 1.0 - exp(-OrbitCamera.GROW_RATE * 0.5 * delta))
+	camera.position = _cam_pivot().lerp(_cam_free, _cam_share)
 	_aim_camera()
+
+
+## Point above the car from which the camera's line of sight is checked.
+func _cam_pivot() -> Vector3:
+	return position + Vector3(0.0, LOOK_HEIGHT + 0.6, 0.0)
+
+
+## Free fraction of the way from the pivot to the unobstructed camera position.
+func _free_share() -> float:
+	var share := OrbitCamera.grid_share(walls, _cam_pivot(), _cam_free)
+	if walls == null and not lots.is_empty():
+		var from := Vector2(position.x, position.z)
+		var to := Vector2(_cam_free.x, _cam_free.z)
+		for lot: Rect2 in lots:
+			share = minf(share, OrbitCamera.entry_share(from, to, lot.grow(OrbitCamera.WALL_GAP)))
+	return maxf(share, 0.15)
 
 
 ## Target camera position behind the car (above the terrain height).
