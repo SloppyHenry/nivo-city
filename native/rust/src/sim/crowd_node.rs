@@ -6,8 +6,8 @@ use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::crowd_dogs;
 use super::crowd_groups;
 use super::crowd_places;
-use super::crowd_social;
 use super::crowd_routine;
+use super::crowd_social;
 use super::crowd_visits;
 
 use super::lights::Timing;

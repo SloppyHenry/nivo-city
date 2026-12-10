@@ -346,13 +346,21 @@ mod tests {
         let graph = Graph {
             nodes: (0..6).map(|k| [0.0, k as f32 * 20.0]).collect(),
             neighbors: (0..6)
-                .map(|k: i32| [k - 1, k + 1].into_iter().filter(|n| (0..6).contains(n)).collect())
+                .map(|k: i32| {
+                    [k - 1, k + 1]
+                        .into_iter()
+                        .filter(|n| (0..6).contains(n))
+                        .collect()
+                })
                 .collect(),
             crossings: Default::default(),
             sidewalk_y: 0.0,
         };
         let list = places(
-            &["irgendwo/kleines_wohnhaus".into(), "irgendwo/eckladen".into()],
+            &[
+                "irgendwo/kleines_wohnhaus".into(),
+                "irgendwo/eckladen".into(),
+            ],
             &[5.0, 0.0, 0.0, 0.0, 5.0, 100.0, 0.0, 0.0],
             &graph,
         );

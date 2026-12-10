@@ -3,8 +3,8 @@
 
 use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_dogs;
-use super::crowd_routine;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
+use super::crowd_routine;
 
 /// How far away (m) a place catches the eye (a shop or pub from further), and how often
 /// (s) people look around.

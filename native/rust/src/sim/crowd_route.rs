@@ -135,7 +135,13 @@ mod tests {
     /// 3 ----- 4    (1-2 is a crossing)
     fn grid() -> Graph {
         Graph {
-            nodes: vec![[0.0, 0.0], [10.0, 0.0], [20.0, 0.0], [0.0, 10.0], [20.0, 10.0]],
+            nodes: vec![
+                [0.0, 0.0],
+                [10.0, 0.0],
+                [20.0, 0.0],
+                [0.0, 10.0],
+                [20.0, 10.0],
+            ],
             neighbors: vec![vec![1, 3], vec![0, 2], vec![1, 4], vec![0, 4], vec![2, 3]],
             crossings: HashMap::from([((1, 2), 0)]),
             sidewalk_y: 0.0,

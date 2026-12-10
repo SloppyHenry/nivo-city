@@ -51,7 +51,8 @@ pub fn wohnung(leben: &Leben) -> Option<&Immobilie> {
     leben.immobilien.iter().find(|i| i.typ == TYP)
 }
 
-/// House id of an apartment entry.
+/// House id of an apartment entry (only the tests read it back so far).
+#[cfg(test)]
 pub fn haus_von(i: &Immobilie) -> &str {
     i.id.strip_prefix(PREFIX).unwrap_or(&i.id)
 }

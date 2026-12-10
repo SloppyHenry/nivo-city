@@ -5,6 +5,8 @@ extends RefCounted
 ## random generator; its state travels between GDScript and Rust for that.
 
 const NATIVE := &"CrowdSimNative"
+## Share of the people living a daily routine; the rest are passers-by.
+const RESIDENT_SHARE: float = 0.35
 
 
 ## Rust counterpart for [param graph] with the crossings of [param traffic]; takes over the
@@ -58,9 +60,6 @@ static func spawn_one(
 	return citizen
 
 
-## Share of the people living a daily routine; the rest are passers-by.
-const RESIDENT_SHARE: float = 0.35
-
 ## Groups are planned in Rust ([code]form_groups[/code]); here only the display learns
 ## who walks with whom.
 static func group(s: CitizenSpawner, count: int, _rng: RandomNumberGenerator) -> void:
@@ -76,10 +75,10 @@ static func group(s: CitizenSpawner, count: int, _rng: RandomNumberGenerator) ->
 		slots[i] = slots[leader_idx]
 		s.citizens[i].leader = s.citizens[leader_idx]
 		s.citizens[i].slot = slots[i]
+		s.citizens[i].profile.walk_speed = s.citizens[leader_idx].profile.walk_speed
 	# Part of the people get a home, a job and a day plan (Rust, crowd_routine).
 	if s.crowd.has_method(&"make_residents"):
 		s.crowd.call(&"make_residents", RESIDENT_SHARE)
-		s.citizens[i].profile.walk_speed = s.citizens[leader_idx].profile.walk_speed
 	apply(s, 0.0, true)
 
 

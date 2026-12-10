@@ -110,8 +110,16 @@ pub fn classify(model: &str) -> Option<Kind> {
         ]) {
             Kind::Play
         } else if has(&[
-            "wohn", "reihenhaus", "landhaus", "holzhaus", "bungalow", "villa", "veranda",
-            "vorstadt_", "mietshaus", "altbau",
+            "wohn",
+            "reihenhaus",
+            "landhaus",
+            "holzhaus",
+            "bungalow",
+            "villa",
+            "veranda",
+            "vorstadt_",
+            "mietshaus",
+            "altbau",
         ]) {
             Kind::Home
         } else {
