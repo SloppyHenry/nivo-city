@@ -65,7 +65,7 @@ Spiel starten:
 godot --path .
 ```
 
-„Neues Spiel“ → Karte Neontal. Weg zum Dom: vom Start zum Hauptbahnhof (großes Bahnhofsgebäude
+„Neues Spiel“ → Karte Nivo. Weg zum Dom: vom Start zum Hauptbahnhof (großes Bahnhofsgebäude
 im Bahnhofsviertel, südlich der Mitte), dann östlich an den Gleisen vorbei bis zur
 Gartenallee; die Domgasse zweigt nach Westen ab. Der Dom ist mit 157 m von weitem zu sehen.
 

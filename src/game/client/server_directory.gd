@@ -51,11 +51,12 @@ static func _entry(raw: Variant) -> Dictionary:
 	}
 
 
-## Short line for the list, e.g. "Nachtstadt  3/16 · neontal · Passwort · 42 ms".
+## Short line for the list, e.g. "Nachtstadt  3/16 · Nivo · Passwort · 42 ms".
 static func line(entry: Dictionary, ping_ms: int) -> String:
 	var parts: Array[String] = ["%d/%d" % [entry["spieler"], entry["max"]]]
 	if not str(entry["karte"]).is_empty():
-		parts.append(str(entry["karte"]))
+		var karte := str(entry["karte"])
+		parts.append(MapSource.DISPLAY_NAME if karte == ServerArgs.NEONTAL else karte)
 	if bool(entry["passwort"]):
 		parts.append("Passwort")
 	parts.append("%d ms" % ping_ms if ping_ms >= 0 else "… ms")

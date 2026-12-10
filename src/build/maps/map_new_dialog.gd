@@ -9,7 +9,7 @@ signal closed
 const KINDS: Array = [
 	[MapTemplates.KIND_EMPTY, "Leer"],
 	[MapTemplates.KIND_CROSS, "Hauptachsen"],
-	[MapTemplates.KIND_NEONTAL, "Neontal heute"],
+	[MapTemplates.KIND_NEONTAL, "Nivo heute"],
 	[MapTemplates.KIND_GENERATED, "Generiert"],
 ]
 const SIZES: Array = [1, 2, 3]

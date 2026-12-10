@@ -4,7 +4,7 @@ extends PanelContainer
 ## The actions live in [MapMenu]; this panel only knows the presentation.
 
 const FONT_SIZE := 8
-const BUILTIN_NAME := "Neontal (mitgeliefert)"
+const BUILTIN_NAME := "Nivo (mitgeliefert)"
 const HINT_READY := "Karte wählen. M oder Esc schließt das Menü."
 
 var session: MapSession

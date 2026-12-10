@@ -18,6 +18,16 @@ static var active_dir: String = ""
 static var last_error: String = ""
 static var _cache: Dictionary = {}
 
+## Name players see for the bundled city. Stored data (map files, saves, servers)
+## keeps the old name "Neontal" so nothing breaks; it is mapped here for display.
+const DISPLAY_NAME := "Nivo"
+const LEGACY_NAME := "Neontal"
+
+
+## Map name for display: the old stored name "Neontal" becomes "Nivo".
+static func display_name(stored: String) -> String:
+	return DISPLAY_NAME if stored == LEGACY_NAME else stored
+
 
 ## The map for [plan_path]; null = old path applies (other plan, switched off, error).
 static func map_for(plan_path: String) -> MapData:

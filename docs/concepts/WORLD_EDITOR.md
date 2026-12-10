@@ -47,8 +47,8 @@ topic.
 ## 3. Maps as game content
 
 - **Main menu:** play (pick a map) · build (pick a map or create one) · settings.
-- **New map:** name, size (1 / 2 / 3 km; 3 km is about Neontal), terrain template with preview,
-  seed, start with "empty land", "main axes" or "Neontal as a template".
+- **New map:** name, size (1 / 2 / 3 km; 3 km is about Nivo), terrain template with preview,
+  seed, start with "empty land", "main axes" or "Nivo as a template".
 - **Storage:** `user://karten/<name>/` with `karte.json` (network, buildings, plants, places,
   settings) and optional images. **Data only, no code**, so maps from others can be loaded safely.
   The format is versioned ([MAP_FORMAT.md](../tech/MAP_FORMAT.md)).
@@ -108,9 +108,9 @@ own is enough and knows about the city:
 The height map is the source: a `GroundHeight` subclass reads it, and everything else keeps asking
 `height_at()` only.
 
-## 7. The default map: Neontal
+## 7. The default map: Nivo (folder `neontal`)
 
-The bundled map is Neontal, about 2.9 × 1.9 km including its outer areas:
+The bundled map is Nivo, about 2.9 × 1.9 km including its outer areas:
 
 - **Core** 904 × 904 m with eight districts and a canal on the northern edge.
 - **Outside:** five areas with organic outlines (Velahafen, Industrie Ost, Blechviertel,
@@ -118,8 +118,8 @@ The bundled map is Neontal, about 2.9 × 1.9 km including its outer areas:
 - About 300 nodes, 445 edges, 55 km of streets, 12 rail lines, 11 plazas.
 - Terrain: flat core, gentle hills towards the outer areas, canal and river as real water.
 
-**Map sizes for new maps:** 1 km, 2 km (default), 3 km (like Neontal). Budgets per size are
-calibrated on Neontal; 3 km is the upper limit.
+**Map sizes for new maps:** 1 km, 2 km (default), 3 km (like Nivo). Budgets per size are
+calibrated on Nivo; 3 km is the upper limit.
 
 ## 8. Performance target
 

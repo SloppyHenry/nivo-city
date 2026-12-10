@@ -26,7 +26,7 @@ func test_parse_keeps_valid_entries() -> void:
 	var list := ServerDirectory.parse(body)
 	assert_eq(list.size(), 1)
 	assert_eq(list[0]["name"], "Nachtstadt")
-	assert_eq(ServerDirectory.line(list[0], 42), "Nachtstadt  3/16 · neontal · Passwort · 42 ms")
+	assert_eq(ServerDirectory.line(list[0], 42), "Nachtstadt  3/16 · Nivo · Passwort · 42 ms")
 
 
 func test_parse_rejects_garbage() -> void:
