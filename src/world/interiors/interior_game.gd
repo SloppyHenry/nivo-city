@@ -11,12 +11,12 @@ signal place_changed(place: Dictionary)
 ## This close to a door or footprint the floor collision applies instead of the lots.
 const NEAR_DOOR := 2.5
 const SCAN_MS := 3000
-const HINT_KEYS := "F: Tastenfeld"
-const HINT_PAD := "X: Tastenfeld"
-const PANEL_KEYS := "Pfeile/WASD: wählen · Eingabe/Klick: fahren · F/Esc: zurück"
-const PANEL_PAD := "Steuerkreuz: wählen · A: fahren · B/X: zurück"
-const DOOR_KEYS := "F: Wohnung verlassen"
-const DOOR_PAD := "X: Wohnung verlassen"
+const HINT_LIFT: Array[String] = ["F: Tastenfeld", "X: Tastenfeld"]
+const HINT_PANEL: Array[String] = [
+	"Pfeile/WASD: wählen · Eingabe/Klick: fahren · F/Esc: zurück",
+	"Steuerkreuz: wählen · A: fahren · B/X: zurück",
+]
+const HINT_DOOR: Array[String] = ["F: Wohnung verlassen", "X: Wohnung verlassen"]
 
 var streamer := InteriorStreamer.new()
 var home := InteriorHome.new()
@@ -44,7 +44,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	streamer.name = "Innenraeume"
 	streamer.loader.catalog = InteriorCatalog.load_file()
 	scene.add_child(streamer)
-	streamer.lift_arrived.connect(_on_lift_arrived)
+	streamer.lift_arrived.connect(func(_s: int, _f: int) -> void: _close_panel())
 	home.name = "Wohnung"
 	add_child(home)
 	home.setup(streamer, hud)
@@ -125,28 +125,28 @@ func _physics_process(_delta: float) -> void:
 		_settle_pending()
 	var fwd := Vector3(sin(_avatar.yaw), 0.0, cos(_avatar.yaw))
 	streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
-	var at := _where(_avatar.position)
+	var at := _closest(_avatar.position, false)
 	if others != null:
-		others.ground_y = _avatar.position.y if at.x >= 0 or home.is_inside() else 0.0
-	_show_hint(at.x)
+		others.ground_y = _avatar.position.y if at >= 0 or home.is_inside() else 0.0
+	_show_hint(at)
 	if home.is_inside():
 		_set_place(InteriorHome.PLACE.duplicate())
-	elif at.x < 0:
+	elif at < 0:
 		_set_place({})
 	else:
-		var room := streamer.room_of(at.x)
-		_set_place({"gebaeude": _ids[at.x], "stock": room.floor_of(_avatar.position)})
+		var room := streamer.room_of(at)
+		_set_place({"gebaeude": _ids[at], "stock": room.floor_of(_avatar.position)})
 
 
 ## Hint: keypad open, in the cabin or at the apartment door.
 func _show_hint(site: int) -> void:
 	var texts: Array[String] = []
 	if _panel != null:
-		texts = [PANEL_KEYS, PANEL_PAD]
+		texts = HINT_PANEL
 	elif home.is_inside() and home.at_door(_avatar.position):
-		texts = [DOOR_KEYS, DOOR_PAD]
+		texts = HINT_DOOR
 	elif site >= 0 and _lift_of(site) >= 0:
-		texts = [HINT_KEYS, HINT_PAD]
+		texts = HINT_LIFT
 	_hint.visible = not texts.is_empty() and not home.busy
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
@@ -158,9 +158,8 @@ func enter_saved(p: Dictionary) -> void:
 	scan_city()
 	if ServerPlace.is_home(p) and _modes.avatar != null:
 		var house := str(p.get("haus", ""))
-		if house.is_empty():
-			house = _nearest_id(_modes.avatar.global_position)
-		home.go_home(_modes.avatar, {}, house)
+		var id := _nearest_id(_modes.avatar.global_position) if house.is_empty() else house
+		home.go_home(_modes.avatar, {}, id)
 		return
 	var site: int = _by_id.get(str(p.get("gebaeude", "")), -1)
 	if site < 0:
@@ -193,7 +192,7 @@ func _attach(avatar: AvatarController) -> void:
 func _block(from: Vector3, to: Vector3) -> Variant:
 	if not _pending.is_empty() or home.busy:
 		return from
-	if not home.is_inside() and _near_room(to) < 0 and _near_room(from) < 0:
+	if not home.is_inside() and _closest(to, true) < 0 and _closest(from, true) < 0:
 		return null
 	if streamer.is_riding() or _panel != null:
 		return from
@@ -201,9 +200,9 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 
 
 func _clip(pivot: Vector3, at: Vector3) -> Vector3:
-	if not home.is_inside() and _near_room(pivot) < 0:
+	var site := _closest(pivot, true)
+	if not home.is_inside() and site < 0:
 		return at
-	var site := _near_room(pivot)
 	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
 	return cam if site < 0 else _keep_inside(site, pivot, cam)
 
@@ -217,16 +216,6 @@ func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
 	if depth_pivot >= -0.3 or depth_cam <= -0.3:
 		return cam
 	return pivot.lerp(cam, (-0.3 - depth_pivot) / (depth_cam - depth_pivot))
-
-
-## Location index whose loaded room (or door) [p] is in, otherwise -1.
-func _near_room(p: Vector3) -> int:
-	return _closest(p, true)
-
-
-## (location, 0) if [p] is indoors, otherwise (-1, 0).
-func _where(p: Vector3) -> Vector2i:
-	return Vector2i(_closest(p, false), 0)
 
 
 ## Of overlapping buildings the one whose door is closest wins; [near]: door and entrance count.
@@ -268,7 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			home.leave(_avatar, home.entrance_door(_avatar.global_position))
 		return
-	var site := _where(_avatar.position).x
+	var site := _closest(_avatar.position, false)
 	if site < 0 or _lift_of(site) < 0:
 		return
 	get_viewport().set_input_as_handled()
@@ -277,7 +266,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _open_panel(site: int, lift: int) -> void:
 	_panel = streamer.room_of(site).lifts[lift].panel
-	_panel.floor_chosen.connect(_on_floor_chosen.bind(site, lift))
+	_panel.floor_chosen.connect(func(f: int) -> void: streamer.ride_lift(site, lift, f, _avatar))
 	if not _panel.home_chosen.is_connected(_on_home):
 		_panel.home_chosen.connect(_on_home.bind(site, lift))
 	_panel.closed.connect(_on_panel_closed, CONNECT_ONE_SHOT)
@@ -285,17 +274,9 @@ func _open_panel(site: int, lift: int) -> void:
 	_avatar.body.visible = false  # stands right in front of the keypad, otherwise in view
 
 
-func _on_floor_chosen(floor_index: int, site: int, lift: int) -> void:
-	streamer.ride_lift(site, lift, floor_index, _avatar)
-
-
 func _on_home(site: int, lift: int) -> void:
 	_close_panel()
 	home.go_home(_avatar, {"site": site, "lift": lift}, _ids[site])
-
-
-func _on_lift_arrived(_site: int, _floor: int) -> void:
-	_close_panel()
 
 
 func _close_panel() -> void:

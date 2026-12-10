@@ -58,7 +58,15 @@ func test_start_spot_is_inside_own_apartment() -> void:
 
 func test_spot_names_the_house() -> void:
 	var homes: Array[Dictionary] = [
-		{"id": "wolkenkratzer/a@1,2", "x": 1.0, "z": 2.0, "plaetze": 30, "tuer_x": 1.0, "tuer_z": 5.0, "yaw": 0.0}
+		{
+			"id": "wolkenkratzer/a@1,2",
+			"x": 1.0,
+			"z": 2.0,
+			"plaetze": 30,
+			"tuer_x": 1.0,
+			"tuer_z": 5.0,
+			"yaw": 0.0
+		}
 	]
 	var life := {"immobilien": [{"id": "wohnung@wolkenkratzer/a@1,2", "typ": "wohnung"}]}
 	var spot := ServerHomes.spot_of(life, homes, "p1")
