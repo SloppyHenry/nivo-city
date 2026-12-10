@@ -4,6 +4,8 @@ extends Node
 const FLOOD := preload("res://tools/dev/innenraum/innen_flut.gd")
 
 var _frames := PackedFloat32Array()
+## Frame times (ms) per phase name, for the mean and the 95th percentile.
+var _by_phase := {}
 var _frame_t := 0
 var _modes: PlayerModeSwitch = null
 var _game: InteriorGame = null
@@ -133,12 +135,32 @@ func _visit(key: String, site: int) -> Dictionary:
 	for f: float in _frames:
 		ms = maxf(ms, f)
 		slow += int(f > 33.0)
+	_print_phases(key)
 	var good := inside and left
 	var text := (
 		"%s | rein %s raus %s | %s | %s | max %.1f ms, %d > 33"
 		% ["ok" if good else "FEHLER", inside, left, info, floors, ms, slow]
 	)
 	return {"ok": good, "ms": ms, "text": text}
+
+
+## One line per phase of [param key]: frames, mean, 95th percentile and max (ms).
+func _print_phases(key: String) -> void:
+	for phase: String in _by_phase:
+		var f: Array = _by_phase[phase]
+		if not phase.begins_with(key.get_file()) or f.is_empty():
+			continue
+		f.sort()
+		var sum := 0.0
+		for v: float in f:
+			sum += v
+		print(
+			(
+				"PHASE %s | %d Bilder | Mittel %.1f ms | p95 %.1f ms | max %.1f ms"
+				% [phase, f.size(), sum / f.size(), f[int(f.size() * 0.95)], f[-1]]
+			)
+		)
+	_by_phase.clear()
 
 
 ## Rides to the top floor and back (from the cabin).
@@ -195,6 +217,7 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if _frame_t > 0:
 		_frames.append((now - _frame_t) / 1000.0)
+		(_by_phase.get_or_add(_phase, []) as Array).append((now - _frame_t) / 1000.0)
 		if now - _frame_t > 33000 and _game != null:
 			var s := _game.streamer
 			print(

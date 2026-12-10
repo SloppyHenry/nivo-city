@@ -6,6 +6,9 @@ extends RefCounted
 ## its own floor shell. A material swap on the shell cost up to
 ## 230 ms per frame, moving an instance costs nothing.
 
+## Placements of a city MultiMesh ([CityBuildings]), so finding an instance needs no
+## [method MultiMesh.get_instance_transform] (a read back from the GPU).
+const META_XFS := &"platzierungen"
 ## A hidden instance moves this far away (below the map).
 const AWAY := Vector3(0.0, -2000.0, 0.0)
 
@@ -40,13 +43,13 @@ func _find() -> void:
 	if _buildings == null or not is_instance_valid(_buildings):
 		return
 	var prefix := _key.replace("/", "_") + "_"
-	for child: Node in _buildings.get_children():
-		var mmi := child as MultiMeshInstance3D
-		if mmi != null and String(mmi.name).begins_with(prefix):
-			_scan(mmi.multimesh, _xf)
-		var n3 := child as Node3D
-		if mmi == null and n3 != null and n3.transform.origin.distance_to(_xf.origin) < 0.05:
-			_nodes.append(n3)
+	# Name matching in the engine: a script loop over all stacks cost about 7 ms.
+	for child: Node in _buildings.find_children(prefix + "*", "MultiMeshInstance3D", false, false):
+		_scan((child as MultiMeshInstance3D).multimesh, _xf)
+	var islands: Array = _buildings.get(&"islands") if &"islands" in _buildings else []
+	for n: Variant in islands:
+		if is_instance_valid(n) and (n as Node3D).transform.origin.distance_to(_xf.origin) < 0.05:
+			_nodes.append(n as Node3D)
 
 
 func found() -> bool:
@@ -67,7 +70,9 @@ func set_shown(on: bool) -> void:
 
 
 func _scan(mm: MultiMesh, xf: Transform3D) -> void:
+	var known: Array = mm.get_meta(META_XFS, [])
+	var fast := known.size() == mm.instance_count
 	for i: int in mm.instance_count:
-		var t := mm.get_instance_transform(i)
+		var t: Transform3D = known[i] if fast else mm.get_instance_transform(i)
 		if t.origin.distance_to(xf.origin) < 0.05:
 			_hits.append([mm, i, t])
