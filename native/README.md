@@ -15,6 +15,7 @@ Reasoning and selection rules: `docs/tech/ADR_RUST_GDEXTENSION.md`.
 | `rust/src/junction_gate.rs` | Crossing turn paths in the lane network (counterpart: `JunctionGate.build`) |
 | `rust/src/interior_slice.rs` | Floor slicing of interiors (counterpart: `InteriorMesh.slice_surfaces`) |
 | `rust/src/iroh_link.rs`, `iroh_server.rs`, `fern/` | Remote access via iroh (`docs/multiplayer/REMOTE_ACCESS.md`) |
+| `rust/src/leben/` | Game rules: reputation, property, jobs, contacts (`docs/concepts/PHASE0_SYSTEMS.md`); Rust only, no GDScript version |
 | `bin/` | Built libraries (not in the repository) |
 
 ## Rules

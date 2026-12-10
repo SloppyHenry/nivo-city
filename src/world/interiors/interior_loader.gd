@@ -8,6 +8,8 @@ signal floor_ready(model_key: String, floor_index: int)
 
 const MAX_FLOORS := 4
 const MAX_MODELS := 3
+## Main thread time per frame for copying mesh data ([InteriorReader].step).
+const READ_BUDGET_USEC := 3000
 
 var catalog: InteriorCatalog = null
 ## Off: everything right away on the main thread (tests). The tasks read mesh data via
@@ -21,6 +23,8 @@ var _floors: Dictionary = {}
 var _floor_order: Array[String] = []
 ## Waiting floors per model until the GLB is loaded: key -> Array[Vector2i(floor, shell)].
 var _waiting: Dictionary = {}
+## Loaded GLBs whose mesh data is still being copied: key -> {scene, reader}.
+var _reading: Dictionary = {}
 ## Laufende Aufgaben: job -> task_id; Ergebnisse unter [_mutex].
 var _jobs: Dictionary = {}
 var _done: Dictionary = {}
@@ -37,6 +41,9 @@ func request(model_key: String, floor_index: int, with_shell := false) -> void:
 	if _floors.has(job) or _jobs.has(job) or catalog == null or not catalog.has(model_key):
 		return
 	if _models.has(model_key):
+		_start(job, model_key, null, floor_index, with_shell)
+		return
+	if bool(catalog.entry(model_key).get("erzeugt", false)):
 		_start(job, model_key, null, floor_index, with_shell)
 		return
 	var want := Vector2i(floor_index, int(with_shell))
@@ -89,15 +96,8 @@ func _process(_delta: float) -> void:
 
 
 func _poll() -> void:
-	for key: String in _waiting.keys():
-		var path := BuildingAssets.path(key)
-		var status := ResourceLoader.load_threaded_get_status(path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			continue
-		var scene := ResourceLoader.load_threaded_get(path) as PackedScene
-		for want: Vector2i in _waiting[key]:
-			_start(job_of(key, want.x, want.y == 1), key, scene, want.x, want.y == 1)
-		_waiting.erase(key)
+	_poll_scenes()
+	_poll_reading()
 	for job: String in _jobs.keys():
 		if WorkerThreadPool.is_task_completed(_jobs[job]):
 			WorkerThreadPool.wait_for_task_completion(_jobs[job])
@@ -105,23 +105,59 @@ func _poll() -> void:
 			_finish(job)
 
 
-func _start(job: String, key: String, scene: PackedScene, floor_index: int, shell: bool) -> void:
+## Loaded GLBs move on to copying their mesh data.
+func _poll_scenes() -> void:
+	for key: String in _waiting.keys():
+		var path := BuildingAssets.path(key)
+		if (
+			_reading.has(key)
+			or (
+				ResourceLoader.load_threaded_get_status(path)
+				== ResourceLoader.THREAD_LOAD_IN_PROGRESS
+			)
+		):
+			continue
+		var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+		_reading[key] = {"scene": scene, "reader": InteriorReader.new(scene, key)}
+
+
+## One model at a time; its floors start once everything is copied.
+func _poll_reading() -> void:
+	if _reading.is_empty():
+		return
+	var key: String = _reading.keys()[0]
+	var reader: InteriorReader = _reading[key]["reader"]
+	if not reader.step(READ_BUDGET_USEC):
+		return
+	var scene: PackedScene = _reading[key]["scene"]
+	for want: Vector2i in _waiting[key]:
+		var job := job_of(key, want.x, want.y == 1)
+		_start(job, key, scene, want.x, want.y == 1, reader.read)
+	_waiting.erase(key)
+	_reading.erase(key)
+
+
+func _start(
+	job: String, key: String, scene: PackedScene, floor_index: int, shell: bool, read := {}
+) -> void:
 	var m: InteriorModel = _models.get(key)
-	var entry := catalog.entry(key)
+	var want := {"key": key, "entry": catalog.entry(key), "etage": floor_index, "huelle": shell}
+	want["read"] = read
 	if not use_threads:
-		_build(job, scene, m, {"key": key, "entry": entry, "etage": floor_index, "huelle": shell})
+		_build(job, scene, m, want)
 		_finish(job)
 		return
-	var task := func() -> void:
-		_build(job, scene, m, {"key": key, "entry": entry, "etage": floor_index, "huelle": shell})
+	var task := func() -> void: _build(job, scene, m, want)
 	_jobs[job] = WorkerThreadPool.add_task(task, false, "Innenraum " + job)
 
 
 ## Runs in the thread: model (if new) and floor data.
-## [want]: {key, entry, etage, huelle}.
+## [want]: {key, entry, etage, huelle, read}.
 func _build(job: String, scene: PackedScene, m: InteriorModel, want: Dictionary) -> void:
-	if m == null:
-		m = InteriorModel.from_scene(want["key"], scene, want["entry"])
+	if m == null and bool(want["entry"].get("erzeugt", false)):
+		m = InteriorGeneratedModel.from_entry(want["key"], want["entry"])
+	elif m == null:
+		m = InteriorModel.from_scene(want["key"], scene, want["entry"], want["read"])
 	var data := m.floor_data(want["etage"], want["huelle"]) if m != null else {}
 	_mutex.lock()
 	_done[job] = {"model": m, "data": data}
@@ -150,7 +186,7 @@ func _trim() -> void:
 	while _floor_order.size() > MAX_FLOORS:
 		_floors.erase(_floor_order.pop_front())
 	while _model_order.size() > MAX_MODELS:
-		_models.erase(_model_order.pop_front())
+		drop_model(_model_order[0])  # floors without their model would be unusable
 
 
 static func _touch(order: Array[String], item: String) -> void:

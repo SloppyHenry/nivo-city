@@ -12,6 +12,8 @@ extends RefCounted
 const TURN_SPEED := 5.0
 ## Up to this angle a path counts as straight ahead (rad).
 const STRAIGHT := deg_to_rad(30.0)
+## Tangent handle of the cubic fallback as a share of the chord.
+const HANDLE := 0.4
 ## Points per Bézier.
 const SAMPLES := 10
 ## Ring radius as a share of the square's half axes.
@@ -124,7 +126,9 @@ static func link(net: LaneNet, i: int, o: int, pts: PackedVector3Array) -> void:
 	net.pieces[i].next = nxt
 
 
-## Quadratic Bézier over the intersection of the lane directions.
+## Quadratic Bézier over the intersection of the lane directions; if that
+## point lies behind or far away (skewed arms), a cubic Bézier with short
+## tangent handles instead (no loops, no cut corners).
 static func _bezier(net: LaneNet, i: int, o: int) -> PackedVector3Array:
 	var p0 := net.pieces[i].points[net.pieces[i].points.size() - 1]
 	var p2 := net.pieces[o].points[0]
@@ -132,13 +136,23 @@ static func _bezier(net: LaneNet, i: int, o: int) -> PackedVector3Array:
 	var d2 := net.heading_at(o, 0.0)
 	var a := Vector2(p0.x, p0.z)
 	var b := Vector2(p2.x, p2.z)
-	var c := (a + b) * 0.5
+	var chord := a.distance_to(b)
 	var cross := d0.cross(d2)
 	if absf(cross) > 0.05:
 		var t := (b - a).cross(d2) / cross
-		if t > 0.0 and t < a.distance_to(b) * 2.0:
-			c = a + d0 * t
-	return _sample(p0, Vector3(c.x, (p0.y + p2.y) * 0.5, c.y), p2)
+		var c := a + d0 * t
+		var back := (b - c).dot(d2)
+		if t > 0.0 and t < chord * 2.0 and back > 0.0 and back < chord * 2.0:
+			return _sample(p0, Vector3(c.x, (p0.y + p2.y) * 0.5, c.y), p2)
+	var h := chord * HANDLE
+	var c1 := p0 + Vector3(d0.x, 0.0, d0.y) * h
+	var c2 := p2 - Vector3(d2.x, 0.0, d2.y) * h
+	var out := PackedVector3Array()
+	for j: int in SAMPLES + 1:
+		var q := float(j) / float(SAMPLES)
+		var u := 1.0 - q
+		out.append(p0 * u * u * u + c1 * 3.0 * u * u * q + c2 * 3.0 * u * q * q + p2 * q * q * q)
+	return out
 
 
 ## U-turn: arc before the lane end onto the opposite lane.

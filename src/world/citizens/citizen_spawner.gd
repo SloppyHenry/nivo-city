@@ -11,6 +11,9 @@ static func target_count(max_citizens: int, density: float) -> int:
 	return roundi(max_citizens * clampf(density, 0.0, 1.0))
 
 
+## Every this many frames the crowd sim learns the time of day.
+const HOURS_EVERY := 60
+
 ## Citizens per frame when spawning spread out.
 const SPREAD_PER_FRAME := 12
 
@@ -31,10 +34,22 @@ var _activity_wait: float = 0.0
 ## true: people without body and dog (server without visuals), see [member
 ## VehicleTraffic.bodiless]. Only with the brains in Rust.
 var bodiless := false
+## The player on foot: people make room for them and stumble aside when bumped (Rust only).
+var bumper: Node3D = null
 ## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
 var crowd: RefCounted = null
+## Places people stop by ([method CityPlaces.collect]): model names and
+## `x, z, facing x, facing z` per model; handed to the crowd sim.
+var place_models := PackedStringArray()
+var place_data := PackedFloat32Array()
+## Lamps and trees (xz) the dogs can mark; handed to the crowd sim.
+var posts := PackedVector2Array()
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
+## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
+var recycle := true
+var _recycler := CitizenRecycler.new()
+var _graph: SidewalkGraph = null
 
 
 ## Spawns [count] citizens on random start nodes of the graph.
@@ -56,9 +71,13 @@ func spawn_spread(
 ) -> void:
 	if graph.nodes.is_empty():
 		return
+	_graph = graph
 	_pending = {"count": count, "graph": graph, "traffic": traffic, "rng": rng}
 	if crowd == null and citizens.is_empty():
 		crowd = NativeCrowd.create(graph, traffic, rng)
+		crowd.call(&"set_posts", posts)
+		NativeCrowd.send_hours(self)
+		crowd.call(&"set_places", place_models, place_data)
 		lights_controller = traffic
 	if per_frame > 0:
 		_pending_step(per_frame)
@@ -165,6 +184,8 @@ func _process_people(delta: float) -> void:
 	_levels.resize(citizens.size())
 	var cam: Camera3D = _camera()
 	if cam != null:
+		if recycle and _pending.is_empty():
+			_recycler.process(self, _graph, cam.global_position, delta)
 		_apply_activity(cam.global_position)
 	elif headless:
 		_activity_wait -= delta
@@ -172,6 +193,8 @@ func _process_people(delta: float) -> void:
 			_activity_wait = headless_activity_every
 			_apply_activity(Vector3.INF)
 	if crowd != null:
+		if _frame % HOURS_EVERY == 0:
+			NativeCrowd.send_hours(self)
 		NativeCrowd.step(self, _levels, delta)
 		_frame += 1
 		return

@@ -1,0 +1,84 @@
+extends "res://tests/test_case.gd"
+## Tests for the Blender car models (VehicleModels, Vehicle, PlayerCar).
+
+## Surfaces per body mesh (plain + glow): draw calls per car.
+const MAX_SURFACES: int = 2
+
+
+## Every AI type has measurements, headlights, wheels and two-surface LODs.
+func test_every_ai_type_has_length_and_headlights() -> void:
+	for typ: StringName in VehicleModels.AI_TYPES:
+		var m := VehicleModels.model(typ)
+		assert_true(m != null, "model %s" % typ)
+		assert_true(m.laenge_m > 3.0, "laenge_m %s" % typ)
+		assert_true(m.scheinwerfer_m.size() >= 2, "scheinwerfer_m %s" % typ)
+		assert_true(m.scheinwerfer_m[0].z > 0.0, "headlights at the front %s" % typ)
+		assert_eq(m.rad_pos.size(), 4, "wheels %s" % typ)
+		assert_true(m.wheel != null and m.wheel.get_surface_count() > 0, "wheel mesh %s" % typ)
+		assert_true(m.body_near.get_surface_count() <= MAX_SURFACES, "near surfaces %s" % typ)
+		assert_true(m.body_far.get_surface_count() <= MAX_SURFACES, "far surfaces %s" % typ)
+		assert_true(m.bremslicht_m.z < 0.0, "brake light at the rear %s" % typ)
+
+
+## The type choice is deterministic and uses several types.
+func test_ai_type_is_deterministic() -> void:
+	var seen := {}
+	for n: int in 40:
+		assert_eq(VehicleModels.ai_type_for(n), VehicleModels.ai_type_for(n))
+		seen[VehicleModels.ai_type_for(n)] = true
+	assert_true(seen.size() >= 4, "several types")
+
+
+## An AI car gets both LODs with the paint as instance colour.
+func test_vehicle_body_is_painted() -> void:
+	var car := Vehicle.new()
+	var driver := VehicleDriver.new()
+	car.setup(driver, NeonPalette.NEON_CYAN, null, true, &"kombi")
+	assert_eq(car.typ, &"kombi")
+	var paint: Variant = car.body.get_instance_shader_parameter(&"lack_farbe")
+	assert_eq(paint, VehicleParts.paint_of(NeonPalette.NEON_CYAN))
+	assert_true(car.body_near != null)
+	assert_almost_eq(car.half_length(), car.model.laenge_m * 0.5, 0.001)
+	car.free()
+
+
+## Wheels of a rolling car turn around their axle and stay in place.
+func test_wheel_transform_rolls() -> void:
+	var m := VehicleModels.model(&"kleinwagen")
+	var a := VehicleWheels.wheel_transform(m, 0, 0.0)
+	var b := VehicleWheels.wheel_transform(m, 0, 1.0)
+	assert_eq(a.origin, b.origin)
+	assert_true(not a.basis.is_equal_approx(b.basis))
+
+
+## Player car: GLB scene, brake light only while braking, phone anchor per model.
+func test_player_car_brake_light_and_anchor() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	assert_true(car.parts.scene != null, "GLB scene")
+	for _i: int in 5:
+		car.drive(0.1, 1.0, 0.0, false)
+	assert_false(car.parts.brake_light.visible, "no brake light while accelerating")
+	car.drive(0.1, 0.0, 0.0, true)
+	assert_true(car.parts.brake_light.visible, "brake light while braking")
+	assert_eq(car.get_meta(&"handy_anker"), car.model.handy_anker)
+	PhoneProp.mount(car, {"modell": "smartphone", "farbe": "#223344"})
+	assert_eq((car.get_node("Handy") as Node3D).position, car.model.handy_anker)
+	car.free()
+
+
+## Steering left turns the front wheels and the steering wheel.
+func test_player_car_steers_wheels() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	for _i: int in 5:
+		car.drive(0.1, 1.0, -1.0, false)
+	assert_true(car.parts.steering.rotation.z > 0.0, "steering wheel turns left")
+	var front := 0
+	for w: Node3D in car.parts.wheels:
+		if absf(w.rotation.y) > 0.01:
+			front += 1
+	assert_eq(front, 2, "two front wheels steer")
+	car.free()

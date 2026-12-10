@@ -29,7 +29,9 @@ func _square_block(size: float) -> BlockFinder.Block:
 
 func test_block_planner_keeps_buildings_inside_and_apart() -> void:
 	var blocks: Array[BlockFinder.Block] = [_square_block(40.0)]
-	var rects := {"hochhaeuser/schlank": Rect2(-6, -6, 12, 12)}
+	var rects := {
+		"hochhaeuser/schlank": Rect2(-6, -6, 12, 12), "hochhaeuser/klein": Rect2(-5, -5, 10, 10)
+	}
 	var out := BlockBuildingPlanner.plan(blocks, rects, [] as Array[PackedVector2Array], 1)
 	assert_true(out.size() >= 4, "mehrere Gebäude: %d" % out.size())
 	var seen: Array[PackedVector2Array] = []

@@ -17,10 +17,13 @@ const FILL_RANGE := 7.0
 ## Apartment slots: small rooms, so weaker and shorter.
 const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
+## Fill lights of a whole house with stairs.
+const MAX_FILL := 20
 
 var key := ""
 var entry: Dictionary = {}
 var floors := 1
+var _levels := 1
 ## Footprint box of the interior (model local).
 var bounds := AABB()
 var floor_height := 3.0
@@ -34,19 +37,23 @@ var lift_facing: Array[Vector3] = []
 var _inner: ArrayMesh = null
 var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
+## One mesh for facade and rooms: drawn only while the figure is inside.
+var _unsplit := false
 ## Surfaces of _inner/_shell/_extra kept in memory once ([method InteriorMesh.surfaces]):
 ## floor building only reads these copies, never the RenderingServer.
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
 var _rooms: Array = []
+## Furniture of the shop floor ([InteriorFurniture] pieces, ground floor).
+var _furniture: Array = []
 ## Lights as {"pos": Vector3, "farbe": Color}.
 var _lights: Array[Dictionary] = []
 
 
 ## Model from the loaded scene; null without a scene.
 static func from_scene(
-	model_key: String, scene: PackedScene, catalog_entry: Dictionary
+	model_key: String, scene: PackedScene, catalog_entry: Dictionary, read := {}
 ) -> InteriorModel:
 	if scene == null:
 		return null
@@ -54,6 +61,8 @@ static func from_scene(
 	m.key = model_key
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
+	if read.is_empty():
+		read = InteriorBake.read_for(root, model_key)
 	m._read_meta(GlbMeta.extras(root))
 	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
 		if not String(mesh.resource_name).ends_with("_fern"):
@@ -64,12 +73,21 @@ static func from_scene(
 			)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
-	if m._inner == null:  # Nur-Innen-Modell (Wohnung)
+	if m._inner == null and m._shell == null and not m.is_instance():
+		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
+		m._extra_s = [
+			GlbFlattener.surfaces_of(
+				root, PackedStringArray(["_fern"]) + BuildingAssets.LEAVES, read
+			)
+		]
+		m.bounds = InteriorMesh.bounds_of(m._extra_s[0])
+		m._unsplit = true
+	elif m._inner == null:  # Nur-Innen-Modell (Wohnung)
 		m._extra = InteriorMesh.all_meshes(root)
-	m._inner_s = InteriorMesh.surfaces(m._inner)
-	m._shell_s = InteriorMesh.surfaces(m._shell)
+	m._inner_s = InteriorMesh.surfaces(m._inner, read)
+	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	for mesh: ArrayMesh in m._extra:
-		m._extra_s.append(InteriorMesh.surfaces(mesh))
+		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
 	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
 	m._face_lifts()
@@ -77,6 +95,7 @@ static func from_scene(
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
 	root.free()
+	m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
 
@@ -85,7 +104,7 @@ func is_instance() -> bool:
 	return bool(entry.get("instanz", false))
 
 
-## Floor data {etage, meshes, formen, lichter, dreiecke, ms}. [with_shell]:
+## Floor data {etage, meshes, huelle, formen, lichter, moebel, dreiecke, ms}. [with_shell]:
 ## also draw the outer shell (instance); otherwise only as collision.
 func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
@@ -103,17 +122,25 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
+	var furniture := _furniture if index == 0 else []
+	faces.append_array(InteriorFurniture.faces(furniture))
+	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
+		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
 	# is off then). Not in instances, there it is already in [visual].
 	var shell_parts: Array[ArrayMesh] = []
 	if _shell != null and not with_shell:
 		shell_parts.append(InteriorMesh.to_mesh(solid[1 if _inner != null else 0]))
+	if _unsplit:
+		shell_parts = visual
+		visual = []
 	return {
 		"etage": index,
 		"meshes": visual,
 		"huelle": shell_parts,
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
+		"moebel": furniture,
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
@@ -121,6 +148,11 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 
 func floor_y(index: int) -> float:
 	return index * floor_height + 0.3
+
+
+## Floors of a whole house with stairs (one slice, but several levels), else 0.
+func stair_levels() -> int:
+	return _levels if floors == 1 else 0
 
 
 ## Pairs [draw?, surfaces]: inner both, shell visible only in instances.
@@ -135,12 +167,20 @@ func _parts(with_shell: bool) -> Array[Array]:
 	return out
 
 
-## Height of the inner floor at the doors (top floor value of the rooms, floor 0).
+## Height of the inner floor at the first door: that of the closest ground floor
+## room (raised stages deeper inside must not lift the door ramp).
 func _door_floor() -> float:
+	var doors: Array = entry.get("tueren", [])
+	var at: Vector3 = doors[0]["pos"] if not doors.is_empty() else Vector3.ZERO
 	var top := 0.0
+	var best := INF
 	for r: Variant in _rooms:
-		if int((r as Dictionary).get("etage", 0)) == 0:
-			top = maxf(top, float((r as Dictionary).get("boden_z", 0.0)))
+		var room := r as Dictionary
+		var c := _room_center(room)
+		var d := Vector2(c.x - at.x, c.z - at.z).length()
+		if int(room.get("etage", 0)) == 0 and d < best:
+			best = d
+			top = float(room.get("boden_z", 0.0))
 	return top
 
 
@@ -186,10 +226,12 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 					}
 				)
 			)
-	for r: Variant in _rooms:
+	var filled := 0
+	for r: Variant in _fill_order():
 		var room := r as Dictionary
-		if floors > 1 and int(room.get("etage", 0)) != index:
+		if (floors > 1 and int(room.get("etage", 0)) != index) or filled >= MAX_FILL:
 			continue
+		filled += 1
 		var p := _room_center(room) + Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
 		out.append(
 			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE}
@@ -197,9 +239,17 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 	return out
 
 
+## Rooms for fill lights: halls first, so every level of a stair house gets one.
+func _fill_order() -> Array:
+	var halls := _rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") == "flur")
+	var rest := _rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") != "flur")
+	return halls + rest
+
+
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
-	floors = 1 if bool(entry.get("ganz", false)) else maxi(int(ex.get("etagen", 1)), 1)
+	_levels = maxi(int(ex.get("etagen", 1)), 1)
+	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	var rooms: Variant = _json(ex, "raeume")
 	_rooms = rooms as Array if rooms is Array else []
 	if _rooms.is_empty():  # apartments: one room over the whole model

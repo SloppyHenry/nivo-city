@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/ui/settings_menu/audio_tab.gd" id="4_audio"]
 [ext_resource type="PackedScene" path="res://src/ui/components/neon_button.tscn" id="5_button"]
 [ext_resource type="Script" path="res://src/ui/settings_menu/controls_tab.gd" id="6_controls"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/app_tab.gd" id="7_app"]
 
 [node name="SettingsMenu" type="Control"]
 layout_mode = 3
@@ -102,6 +103,17 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("6_controls")
+
+[node name="Handy-App" type="ScrollContainer" parent="Panel/Layout/Tabs"]
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 4
+
+[node name="AppTab" type="VBoxContainer" parent="Panel/Layout/Tabs/Handy-App"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("7_app")
 
 [node name="Footer" type="HBoxContainer" parent="Panel/Layout"]
 layout_mode = 2

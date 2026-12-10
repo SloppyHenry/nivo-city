@@ -43,6 +43,7 @@ func setup(
 	cells.hider = hider
 	cells.setup(city, far)
 	sync.setup(cells, map, city)
+	sync.changed.connect(roads.places_changed.bind(cells))
 	actions.setup(map, history, cells, sync, editor)
 	preview.name = "HousePreview"
 	scene.add_child(preview)

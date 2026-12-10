@@ -1,0 +1,46 @@
+class_name CarBoxHit
+extends RefCounted
+## Car-to-car collision with rotated rectangles that match the voxel body
+## ([VehicleParts]: 1.8 m wide, 4.0 m long, pivot in the center). Separating axis test
+## in the xz plane: two cars side by side in neighbouring lanes do not touch.
+## Poses are [code]Vector3(x, z, yaw)[/code] with the yaw convention of [CarPhysics].
+
+## Half width and half length of a car body (m) plus a small safety margin.
+const HALF := Vector2(0.9 + 0.05, 2.0 + 0.05)
+
+
+## Corner-free description of a box: center and its two unit axes (side, forward).
+static func _axes(yaw: float) -> Array[Vector2]:
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	return [Vector2(fwd.y, -fwd.x), fwd]
+
+
+## Projected half size of a box with [param axes] onto axis [param n].
+static func _radius(axes: Array[Vector2], n: Vector2) -> float:
+	return HALF.x * absf(axes[0].dot(n)) + HALF.y * absf(axes[1].dot(n))
+
+
+## Push vector that moves box [param a] out of box [param b]; ZERO if they don't overlap.
+static func push(a: Vector3, b: Vector3) -> Vector2:
+	var ca := Vector2(a.x, a.y)
+	var cb := Vector2(b.x, b.y)
+	var d := ca - cb
+	if d.length() > (HALF.length() * 2.0):
+		return Vector2.ZERO
+	var aa := _axes(a.z)
+	var ab := _axes(b.z)
+	var best := INF
+	var best_n := Vector2.ZERO
+	for n: Vector2 in [aa[0], aa[1], ab[0], ab[1]]:
+		var overlap := _radius(aa, n) + _radius(ab, n) - absf(d.dot(n))
+		if overlap <= 0.0:
+			return Vector2.ZERO
+		if overlap < best:
+			best = overlap
+			best_n = n if d.dot(n) >= 0.0 else -n
+	return best_n * best
+
+
+## True if the two car bodies overlap.
+static func overlaps(a: Vector3, b: Vector3) -> bool:
+	return push(a, b) != Vector2.ZERO

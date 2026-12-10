@@ -56,6 +56,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		cs.shape = shape
 		body.add_child(cs)
 	_add_lift_floors(body)
+	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
 		_floor_node.add_child(_light(l))
 	add_child(_floor_node)
@@ -76,6 +77,35 @@ func floors() -> int:
 
 func floor_y(index: int) -> float:
 	return model.floor_y(index)
+
+
+## Is [world_pos] on the way to a door? Some doors sit far behind the front of
+## the building (porches, forecourts); the way from the front counts as well.
+func at_entrance(world_pos: Vector3) -> bool:
+	if model == null:
+		return false
+	var p := to_local(world_pos)
+	var b := model.bounds
+	for d: Dictionary in model.entry.get("tueren", []):
+		var door: Vector3 = d["pos"]
+		var out: Vector3 = d["richtung"]
+		var edge := Vector3(
+			b.end.x if out.x > 0.0 else b.position.x, 0.0, b.end.z if out.z > 0.0 else b.position.z
+		)
+		var reach := maxf((edge - door).dot(out), 0.0) + 1.2
+		var rel := Vector3(p.x - door.x, 0.0, p.z - door.z)
+		var along := rel.dot(out)
+		if along >= 0.0 and along <= reach and (rel - out * along).length() <= 1.2:
+			return true
+	return false
+
+
+## Floor of a figure at [world_pos]; in stair houses taken from its height.
+func floor_of(world_pos: Vector3) -> int:
+	var levels := model.stair_levels() if model != null else 0
+	if levels == 0:
+		return current_floor
+	return InteriorMesh.floor_of(to_local(world_pos).y, model.floor_height, levels)
 
 
 ## Arrival point inside behind door [door] on the current floor.

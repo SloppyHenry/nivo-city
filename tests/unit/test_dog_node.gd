@@ -11,7 +11,7 @@ const LEASH_TOL: float = 0.01
 ## Tolerance for the leash scaling.
 const SCALE_TOL: float = 0.001
 ## Upper limit for the measured leash length in meters.
-const LEASH_MAX_LEN: float = 2.5
+const LEASH_MAX_LEN: float = 3.0
 ## Minimum distance of the owner to check the following test.
 const OWNER_MOVE_MIN: float = 1.0
 ## Minimum deviation of the dog from the start point.

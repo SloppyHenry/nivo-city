@@ -7,6 +7,12 @@ var name: String = ServerSections.DEFAULT_NAME
 ## Appearance: [method AvatarConfig.to_dict] or `{"seed": n}` (see [AvatarCheck]).
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 var wallet := Wallet.new()
+## Reputation, property, shift and contacts ([LifeRules]).
+var leben: Dictionary = {}
+## Phone settings ([LifeRules]).
+var handy: Dictionary = {}
+## Messages ([PhoneRules]); saved with the world, never part of the game state.
+var post: Dictionary = {}
 ## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
 var token_hash: String = ""
 ## true once the player has said `hallo`.
@@ -62,12 +68,19 @@ func restore_spot(spot: Dictionary) -> void:
 	has_spot = true
 
 
-## Sections `profil` and `geld` (see [ServerSections]).
-func to_dict() -> Dictionary:
-	return {
+## Sections `profil`, `geld`, `leben` and `handy` (see [ServerSections]).
+func to_dict(with_post: bool = false) -> Dictionary:
+	var out := {
 		"profil": {"name": name, "avatar": avatar.duplicate(true)},
 		"geld": wallet.to_dict(),
 	}
+	if not leben.is_empty():
+		out["leben"] = leben.duplicate(true)
+	if not handy.is_empty():
+		out["handy"] = handy.duplicate(true)
+	if with_post and not post.is_empty():
+		out["post"] = post.duplicate(true)
+	return out
 
 
 ## Takes over validated sections; the next reported position is then accepted unchecked.
@@ -76,5 +89,9 @@ func restore(sections: Dictionary) -> void:
 	name = str(profile["name"])
 	avatar = (profile["avatar"] as Dictionary).duplicate(true)
 	wallet.restore(sections["geld"])
+	# Worlds and saves from before `leben` start with a new life.
+	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})
+	handy = sections["handy"] if sections.has("handy") else LifeRules.sanitize_phone({})
+	post = sections.get("post", {})
 	has_position = false
 	has_spot = false

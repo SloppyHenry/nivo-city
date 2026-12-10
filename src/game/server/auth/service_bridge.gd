@@ -12,6 +12,7 @@ const SERVER_NAME := "Server"
 
 var link: ServiceLink
 var gate: JoinGate
+var companions: CompanionDesk
 var stats := ServerStats.new()
 var map_id: String = ""
 ## Message for the next connection (e.g. the last run didn't exit cleanly).
@@ -32,6 +33,7 @@ func _init(host: GameHost, url: String, secret: String) -> void:
 	link.connected.connect(_on_connected)
 	var hub := host.server_hub()
 	hub.gate = gate
+	companions = CompanionDesk.new(hub, link.send)
 	host.server_core().accounts = RemoteAccounts.new(gate)
 	hub.chat.said.connect(_on_said)
 	host.player_joined.connect(_on_joined)
@@ -45,6 +47,7 @@ func _init(host: GameHost, url: String, secret: String) -> void:
 func tick(delta: float, tick_ms: float) -> void:
 	link.poll(delta)
 	gate.tick(delta)
+	companions.tick(delta)
 	stats.tick_took(tick_ms)
 	_since_stats += delta
 	if _since_stats >= STATS_SECONDS:
@@ -57,6 +60,7 @@ func tick(delta: float, tick_ms: float) -> void:
 
 
 func _on_connected() -> void:
+	companions.clear()
 	event("start", "Spielserver verbunden (Karte %s)" % map_id, "")
 	if not startup_note.is_empty():
 		event("ausfall", startup_note, "")
@@ -89,6 +93,8 @@ func _on_said(id: int, player_id: String, name: String, text: String) -> void:
 
 
 func _on_message(msg: Dictionary) -> void:
+	if companions.take(msg):
+		return
 	var hub := _host.server_hub()
 	match str(msg.get("typ", "")):
 		"einstellungen":

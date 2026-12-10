@@ -67,7 +67,7 @@ func _junction() -> void:
 	var w_b: Array[float] = []
 	for arm: Dictionary in arms:
 		w_a.append(arm["half"])
-		w_c.append(float(arm["half"]) + StreetRules.CURB_WIDTH)
+		w_c.append(float(arm["half"]) + StreetRules.curb_width(arm["cls"]))
 		w_b.append(arm["band"])
 	var none: Array[float] = []
 	_set_cuts([_gaps(w_a, none, 0), _gaps(w_c, none, 1)])
@@ -89,7 +89,7 @@ func _gaps(widths: Array[float], cap: Array[float], mode: int) -> Array:
 		var r := StreetRules.corner_radius(arms[k]["cls"], arms[m]["cls"])
 		match mode:
 			1:
-				r = r - StreetRules.CURB_WIDTH
+				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
 			2:
 				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
 		r = maxf(StreetRules.MIN_CORNER_RADIUS, r)
@@ -171,7 +171,8 @@ func _cul_disc() -> void:
 	cuts[0] = minf(sqrt(maxf(r * r - half * half, 0.0)), float(arm["len"]))
 	cuts_sw[0] = cuts[0]
 	asphalt = _disc_cut(r, half)
-	curb = _disc_cut(r + StreetRules.CURB_WIDTH, half + StreetRules.CURB_WIDTH)
+	var cw := StreetRules.curb_width(arm["cls"])
+	curb = _disc_cut(r + cw, half + cw)
 	band = _disc_cut(r + sw, half + sw)
 
 

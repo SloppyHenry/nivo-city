@@ -16,6 +16,12 @@ pub const LEAD_RANGE: f64 = 18.0;
 pub const LEAD_WIDTH: f64 = 1.7;
 pub const STUCK_TIME: f64 = 5.0;
 pub const STUCK_SPEED: f64 = 0.1;
+/// Stop line before the lane end at lights and zebras (`VehicleDriver.STOP_LINE_BACK`).
+/// A front this far beyond the stop line counts as past it (`VehicleDriver.PAST_LINE`).
+pub const PAST_LINE: f64 = 0.5;
+pub const STOP_LINE_BACK: f64 = 1.0 + 3.0 + 0.8 + 0.5;
+/// Standing this close behind the car ahead is a queue, not stuck (no ghosting through it).
+pub const QUEUE_GAP: f64 = 2.0 * MIN_GAP;
 pub const STOP_EPSILON: f64 = 0.05;
 pub const YELLOW_SAFETY: f64 = 1.0;
 
@@ -204,7 +210,18 @@ impl Driver {
         if p.kind != Kind::Lane {
             return 0.0;
         }
-        (p.length as f64 - self.s - CAR_HALF_LENGTH).max(0.0)
+        self.to_line(net).max(0.0)
+    }
+
+    /// Signed distance of the front to the stop line; negative = past it.
+    fn to_line(&self, net: &LaneNet) -> f64 {
+        let p = &net.pieces[self.piece as usize];
+        let back = if p.light >= 0 || p.cw_in >= 0 {
+            STOP_LINE_BACK
+        } else {
+            0.0
+        };
+        p.length as f64 - back - self.s - CAR_HALF_LENGTH
     }
 
     fn occupied(w: &World, cw: i32) -> bool {
@@ -214,7 +231,7 @@ impl Driver {
     fn must_stop(&self, w: &World) -> bool {
         let net = w.net;
         let p = &net.pieces[self.piece as usize];
-        if p.kind != Kind::Lane || p.light < 0 {
+        if p.kind != Kind::Lane || p.light < 0 || self.to_line(net) < -PAST_LINE {
             return false;
         }
         let light = w.lights.vehicle(p.light);
@@ -241,7 +258,7 @@ impl Driver {
             return false;
         }
         let p = &w.net.pieces[self.piece as usize];
-        if p.kind != Kind::Lane || p.light >= 0 || !w.gate.is_gated(self.next_piece) {
+        if p.kind != Kind::Lane || !w.gate.is_gated(self.next_piece) {
             return false;
         }
         if self.distance_to_stop(w.net) > self.speed * self.speed / (2.0 * DECEL) + GATE_MARGIN {
@@ -276,26 +293,44 @@ impl Driver {
         if stop {
             target = target.min((2.0 * DECEL * self.distance_to_stop(net)).sqrt());
         }
+        if lead_gap < QUEUE_GAP {
+            self.ghost = false;
+        }
         if lead_gap < f64::INFINITY && !self.ghost {
             target = target.min(Self::brake_target(lead_gap));
         }
         self.braking = target < self.speed - STOP_EPSILON;
         let rate = if target > self.speed { ACCEL } else { DECEL };
         self.speed = move_toward(self.speed, target, rate * delta);
-        self.s += self.speed * delta;
+        // Coarse steps would otherwise overshoot the minimum gap or the stop line.
+        let mut room = f64::INFINITY;
+        if lead_gap < f64::INFINITY && !self.ghost {
+            room = (lead_gap - MIN_GAP).max(0.0);
+        }
+        if stop && p.kind == Kind::Lane {
+            room = room.min(self.distance_to_stop(net));
+        }
+        let mut step = self.speed * delta;
+        if step > room {
+            step = room;
+            self.speed = room / delta.max(1e-6);
+        }
+        self.s += step;
         let mut r = Route {
             router: w.router,
             gate: w.gate,
             rng: w.rng,
         };
-        self.count_stuck(delta, stop, &mut r, net);
+        self.count_stuck(delta, stop, lead_gap < QUEUE_GAP, &mut r, net);
         self.advance(stop, &mut r, net);
     }
 
-    fn count_stuck(&mut self, delta: f64, stop: bool, r: &mut Route, net: &LaneNet) {
+    /// Standing still without a reason to stop: first ghost (ignores the car ahead, but
+    /// never when `queued` right behind it), then jump to another lane when unseen.
+    fn count_stuck(&mut self, delta: f64, stop: bool, queued: bool, r: &mut Route, net: &LaneNet) {
         if self.speed < STUCK_SPEED && !stop {
             self.stuck += delta;
-            self.ghost = self.stuck > STUCK_TIME;
+            self.ghost = self.stuck > STUCK_TIME && !queued;
             if self.stuck > RESPAWN_TIME && !self.watched {
                 self.stuck = 0.0;
                 self.respawns += 1;

@@ -28,6 +28,8 @@ var _modes: PlayerModeSwitch = null
 var _avatar: AvatarController = null
 ## Id per streamer index; "" for special locations.
 var _ids: Array[String] = []
+var _by_id: Dictionary = {}
+var _scan := InteriorCityScan.new()
 var _buildings: Node = null
 var _next_scan := 0
 var _hint := Label.new()
@@ -62,37 +64,25 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	if not cat.has(model_key) or bool(cat.entry(model_key).get("instanz", false)):
 		return -1
 	var id := site_id(model_key, xf)
-	if _ids.has(id):
-		return _ids.find(id)
+	if _by_id.has(id):
+		return _by_id[id]
 	var shell: InteriorCityShell = null
 	if buildings != null:
 		shell = InteriorCityShell.lazy(buildings, model_key, xf)
 	while _ids.size() < streamer.site_count():
 		_ids.append("")  # special locations (apartment) count with the streamer
 	_ids.append(id)
+	_by_id[id] = _ids.size() - 1
 	var site := streamer.add_site(model_key, xf, shell)
 	streamer.set_home_key(site, home.is_entrance(model_key))
 	return site
 
 
-## Searches the city stacks for enterable models (the city rebuilds after loading
-## the map and in build mode, hence regularly).
+## Registers the enterable buildings that are new in the city (it rebuilds after
+## loading the map and in build mode, hence regularly).
 func scan_city() -> void:
-	if _buildings == null or not is_instance_valid(_buildings):
-		return
-	var cat := streamer.loader.catalog
-	for key: String in cat.keys():
-		var prefix := key.replace("/", "_") + "_"
-		for child: Node in _buildings.get_children():
-			var mmi := child as MultiMeshInstance3D
-			if mmi == null or not String(mmi.name).begins_with(prefix):
-				continue
-			if String(mmi.name).ends_with(CityBuildings.FERN):
-				continue
-			for i: int in mmi.multimesh.instance_count:
-				var xf := mmi.multimesh.get_instance_transform(i)
-				if xf.origin.y > InteriorCityShell.AWAY.y + 1.0:
-					add_building(key, xf, _buildings)
+	if _buildings != null and is_instance_valid(_buildings):
+		_scan.run(_buildings, streamer.loader.catalog, add_building)
 
 
 ## Id of a building on the map (model + position), also for the server.
@@ -127,7 +117,8 @@ func _physics_process(_delta: float) -> void:
 	elif at.x < 0:
 		_set_place({})
 	else:
-		_set_place({"gebaeude": _ids[at.x], "stock": streamer.room_of(at.x).current_floor})
+		var room := streamer.room_of(at.x)
+		_set_place({"gebaeude": _ids[at.x], "stock": room.floor_of(_avatar.position)})
 
 
 ## Hint: keypad open, in the cabin or at the apartment door.
@@ -151,7 +142,7 @@ func enter_saved(p: Dictionary) -> void:
 	if ServerPlace.is_home(p) and _modes.avatar != null:
 		home.go_home(_modes.avatar, {})
 		return
-	var site := _ids.find(str(p.get("gebaeude", "")))
+	var site: int = _by_id.get(str(p.get("gebaeude", "")), -1)
 	if site < 0:
 		return
 	_pending = {"site": site, "stock": int(p.get("stock", 0))}
@@ -161,9 +152,12 @@ func enter_saved(p: Dictionary) -> void:
 ## Once the saved floor is ready, the figure stands on its floor.
 func _settle_pending() -> void:
 	var room := streamer.room_of(int(_pending["site"]))
-	if room == null or room.current_floor != int(_pending["stock"]) or _avatar == null:
+	if room == null or _avatar == null:
 		return
-	_avatar.position.y = room.to_global(Vector3(0, room.floor_y(room.current_floor), 0)).y
+	var stock := int(_pending["stock"])
+	if room.model.stair_levels() == 0 and room.current_floor != stock:
+		return
+	_avatar.position.y = room.to_global(Vector3(0, room.floor_y(stock), 0)).y
 	_pending = {}
 
 
@@ -189,27 +183,45 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	if not home.is_inside() and _near_room(pivot) < 0:
 		return at
-	return InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
+	var site := _near_room(pivot)
+	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
+	return cam if site < 0 else _keep_inside(site, pivot, cam)
+
+
+## Inside, the camera stays behind the door plane (not out in the street with a neon sign).
+func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
+	var door := streamer.door_world(site)
+	var out := streamer.door_outward(site)
+	var depth_pivot := (pivot - door).dot(out)
+	var depth_cam := (cam - door).dot(out)
+	if depth_pivot >= -0.3 or depth_cam <= -0.3:
+		return cam
+	return pivot.lerp(cam, (-0.3 - depth_pivot) / (depth_cam - depth_pivot))
 
 
 ## Location index whose loaded room (or door) [p] is in, otherwise -1.
 func _near_room(p: Vector3) -> int:
-	for i: int in _ids.size():
-		var room := streamer.room_of(i)
-		if room == null or _ids[i].is_empty():
-			continue
-		if room.contains(p) or _flat(streamer.door_world(i) - p) <= NEAR_DOOR:
-			return i
-	return -1
+	return _closest(p, true)
 
 
 ## (location, 0) if [p] is indoors, otherwise (-1, 0).
 func _where(p: Vector3) -> Vector2i:
-	for i: int in _ids.size():
+	return Vector2i(_closest(p, false), 0)
+
+
+## Of overlapping buildings the one whose door is closest wins; [near]: door and entrance count.
+func _closest(p: Vector3, near: bool) -> int:
+	var best := -1
+	var best_d := INF
+	for i: int in streamer.loaded():
+		if i >= _ids.size() or _ids[i].is_empty():
+			continue
 		var room := streamer.room_of(i)
-		if room != null and not _ids[i].is_empty() and room.contains(p):
-			return Vector2i(i, 0)
-	return Vector2i(-1, 0)
+		var d := streamer.door_distance(i, p)
+		if (room.contains(p) or (near and (d <= NEAR_DOOR or room.at_entrance(p)))) and d < best_d:
+			best = i
+			best_d = d
+	return best
 
 
 func _lift_of(site: int) -> int:
@@ -282,7 +294,3 @@ func _on_panel_closed() -> void:
 	if _avatar != null:
 		_avatar.body.visible = true
 		_avatar.camera.make_current()
-
-
-static func _flat(v: Vector3) -> float:
-	return Vector2(v.x, v.z).length()

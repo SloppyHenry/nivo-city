@@ -1,0 +1,157 @@
+class_name PlayerCarModel
+extends RefCounted
+## The player car's GLB scene ([constant VehicleModels.PLAYER_TYPE]) and its
+## moving parts: wheels roll and steer, steering wheel and speedometer follow,
+## brake light and indicators switch. Display only; the driving is [CarPhysics].
+
+## Steering wheel turn at full lock (README: 450°).
+const WHEEL_MAX_DEG: float = 450.0
+## Indicator rhythm in s and the steering input from which it blinks.
+const BLINK_S: float = 0.7
+const BLINK_STEER: float = 0.5
+## Speed (m/s) to km/h for the speedometer needle.
+const KMH: float = 3.6
+## Imported GLB lights (underglow): Blender watts are far too bright in Godot.
+const GLB_LIGHT_ENERGY: float = 1.5
+const GLB_LIGHT_RANGE: float = 3.0
+
+## Model data and the GLB scene (turned so its front faces +z).
+var model: VehicleModels.Model = null
+var scene: Node3D = null
+## Last controls (for brake light and indicators).
+var braking: bool = false
+var steer_input: float = 0.0
+## Moving parts of the GLB (null if the model lacks one).
+var wheels: Array[Node3D] = []
+var steering: Node3D = null
+var brake_light: Node3D = null
+var _blink_l: Node3D = null
+var _blink_r: Node3D = null
+var _needle: Node3D = null
+var _needle_meta: Dictionary = {}
+## Wheel roll angle and indicator clock.
+var _spin: float = 0.0
+var _blink_t: float = 0.0
+
+
+## Brake light: brake key, or throttle against the direction of travel.
+static func is_braking(brake: bool, throttle: float, speed_before: float) -> bool:
+	return (
+		brake
+		or (throttle != 0.0 and speed_before != 0.0 and signf(throttle) != signf(speed_before))
+	)
+
+
+## Loads the GLB scene under [param car], paints the `lack` role and finds the
+## moving parts. Sets the phone anchor meta `handy_anker` on [param car].
+func build(car: Node3D, color: Color) -> void:
+	model = VehicleModels.model(VehicleModels.PLAYER_TYPE)
+	scene = VehicleModels.instantiate(VehicleModels.PLAYER_TYPE)
+	scene.name = "Modell"
+	scene.rotation.y = PI
+	car.add_child(scene)
+	_paint(VehicleModels.light_roles(scene), VehicleParts.paint_of(color))
+	_tame_lights()
+	var far := GlbMeta.find_part(scene, "_fern")
+	if far != null:
+		far.visible = false
+	for part: Node in scene.find_children("*" + VehicleModels.WHEEL_MARK + "*", "Node3D"):
+		wheels.append(part as Node3D)
+	steering = GlbMeta.find_part(scene, "_lenkrad")
+	brake_light = GlbMeta.find_part(scene, "_bremslicht")
+	if brake_light == null:
+		brake_light = _fallback_brake(car)
+	_blink_l = GlbMeta.find_part(scene, "_blinker_l")
+	_blink_r = GlbMeta.find_part(scene, "_blinker_r")
+	_needle = GlbMeta.find_part(scene, "_zeiger_tacho")
+	if _needle != null:
+		_needle_meta = GlbMeta.extras(_needle)
+	car.set_meta(&"handy_anker", model.handy_anker)
+	_show_lights()
+
+
+## Caps the GLB's own lights to a soft glow without shadows.
+func _tame_lights() -> void:
+	for light: Light3D in scene.find_children("*", "Light3D", true, false):
+		light.light_energy = minf(light.light_energy, GLB_LIGHT_ENERGY)
+		light.shadow_enabled = false
+		if light is OmniLight3D:
+			(light as OmniLight3D).omni_range = minf(
+				(light as OmniLight3D).omni_range, GLB_LIGHT_RANGE
+			)
+
+
+## Duplicates every `lack` material and sets the paint colour.
+func _paint(roles: Dictionary, paint: Color) -> void:
+	var done: Dictionary = {}
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for s: int in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
+			if mat == null or str(roles.get(mat.resource_name, "")) != "lack":
+				continue
+			if not done.has(mat):
+				var copy := mat.duplicate() as StandardMaterial3D
+				copy.albedo_color = paint
+				done[mat] = copy
+			mi.set_surface_override_material(s, done[mat])
+
+
+## A brake light bar at the rear for models without a `bremslicht` part.
+func _fallback_brake(car: Node3D) -> Node3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Bremslicht"
+	var box := BoxMesh.new()
+	box.size = VehicleModels.BRAKE_FALLBACK_SIZE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.TAILLIGHT
+	mat.emission_enabled = true
+	mat.emission = NeonPalette.TAILLIGHT
+	mat.emission_energy_multiplier = VehicleParts.TAILLIGHT_ENERGY * 2.0
+	box.material = mat
+	mi.mesh = box
+	mi.position = model.bremslicht_m
+	car.add_child(mi)
+	return mi
+
+
+## Headlight position: middle of the model's headlights, else [param fallback].
+func light_pos(fallback: Vector3) -> Vector3:
+	if model == null or model.scheinwerfer_m.is_empty():
+		return fallback
+	var sum := Vector3.ZERO
+	for p: Vector3 in model.scheinwerfer_m:
+		sum += p
+	return sum / float(model.scheinwerfer_m.size())
+
+
+## Wheels, steering wheel, needle, brake light and indicators for this frame.
+func animate(physics: CarPhysics, delta: float) -> void:
+	_spin = fmod(_spin - physics.speed * delta / maxf(0.1, model.radius()), TAU)
+	for w: Node3D in wheels:
+		var steer := 0.0
+		if w.name.contains(VehicleModels.WHEEL_MARK + "v"):
+			steer = -physics.steer_angle
+		w.rotation = Vector3(_spin, steer, 0.0)
+	if steering != null:
+		# Left lock (negative angle) turns the wheel counter-clockwise for the driver.
+		var norm := -physics.steer_angle / CarPhysics.MAX_STEER
+		steering.rotation.z = norm * deg_to_rad(WHEEL_MAX_DEG)
+	if _needle != null:
+		var top := float(_needle_meta.get("max_wert", 160.0))
+		var lo := float(_needle_meta.get("winkel_min_grad", 120.0))
+		var hi := float(_needle_meta.get("winkel_max_grad", -120.0))
+		var kmh := absf(physics.speed) * KMH
+		_needle.rotation.z = deg_to_rad(lerpf(lo, hi, clampf(kmh / top, 0.0, 1.0)))
+	_blink_t = fmod(_blink_t + delta, BLINK_S)
+	_show_lights()
+
+
+## Brake light while braking; indicator on the steering side blinks.
+func _show_lights() -> void:
+	if brake_light != null:
+		brake_light.visible = braking
+	var on := _blink_t < BLINK_S * 0.5
+	if _blink_l != null:
+		_blink_l.visible = steer_input < -BLINK_STEER and on
+	if _blink_r != null:
+		_blink_r.visible = steer_input > BLINK_STEER and on

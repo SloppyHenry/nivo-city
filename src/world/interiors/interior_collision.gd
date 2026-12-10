@@ -57,7 +57,10 @@ static func in_passage(p: Vector3, doors: Array) -> bool:
 		var rel := p - (door["pos"] as Vector3)
 		var dir: Vector3 = door["richtung"]
 		var side := Vector3(-dir.z, 0.0, dir.x)
-		if absf(rel.dot(side)) <= PASS_HALF_WIDTH and absf(rel.dot(dir)) <= PASS_HALF_DEPTH:
+		# `tiefe`: columns or steps in front of the door, cut free that far out.
+		var along := rel.dot(dir)
+		var out := maxf(float(door.get("tiefe", 0.0)), PASS_HALF_DEPTH)
+		if absf(rel.dot(side)) <= PASS_HALF_WIDTH and along >= -PASS_HALF_DEPTH and along <= out:
 			return true
 	return false
 
@@ -75,9 +78,29 @@ static func _add_surface(arrays: Array, doors: Array, out: PackedVector3Array) -
 		var flat := absf((b - a).cross(c - a).normalized().y) > 0.95
 		if not doors.is_empty() and (not flat or mid.y > FLAT_LOW) and in_passage(mid, doors):
 			continue
+		# Wide ledges reach into the opening although their middle lies outside.
+		if flat and mid.y > FLAT_LOW and _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
+			continue
+		# Floating parts (barrier arms) reaching into the opening.
+		var low := minf(a.y, minf(b.y, c.y))
+		var top := maxf(a.y, maxf(b.y, c.y))
+		if not flat and low > FLAT_LOW and top <= PASS_HIGH:
+			if _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
+				continue
 		out.append(a)
 		out.append(b)
 		out.append(c)
+
+
+static func _reaches_passage(box: AABB, b: Vector3, c: Vector3, doors: Array) -> bool:
+	box = box.expand(b).expand(c)
+	for d: Variant in doors:
+		var door := d as Dictionary
+		var pos: Vector3 = door["pos"]
+		var near := pos.clamp(box.position, box.end)
+		if in_passage(Vector3(near.x, box.position.y, near.z), doors):
+			return true
+	return false
 
 
 static func _add_ramp(door: Dictionary, floor_top: float, out: PackedVector3Array) -> void:

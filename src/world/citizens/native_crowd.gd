@@ -54,27 +54,26 @@ static func spawn_one(
 	citizen.setup_native(profile, graph, i, start_node, not s.bodiless)
 	citizen.native_spawner = s
 	s.crowd.call(&"add", i, profile.walk_speed, start_node)
+	s.crowd.call(&"set_dog", i, profile.has_dog)
 	return citizen
 
 
-## Groups like [method CitizenSpawner._group], with the random generator at Rust's state.
-static func group(s: CitizenSpawner, count: int, rng: RandomNumberGenerator) -> void:
-	rng.state = s.crowd.call(&"rng_state")
-	var plan: Array[int] = GroupPlanner.plan(count, rng)
-	s.crowd.call(&"set_rng_state", rng.state)
+## Groups are planned in Rust ([code]form_groups[/code]); here only the display learns
+## who walks with whom.
+static func group(s: CitizenSpawner, count: int, _rng: RandomNumberGenerator) -> void:
+	var plan: PackedInt32Array = s.crowd.call(&"form_groups", count)
 	var slots: Array[int] = []
-	slots.resize(count)
+	slots.resize(plan.size())
 	slots.fill(0)
-	for i: int in s.citizens.size():
+	for i: int in mini(plan.size(), s.citizens.size()):
 		var leader_idx: int = plan[i]
 		if leader_idx < 0:
 			continue
-		slots[i] = slots[leader_idx] + 1
-		slots[leader_idx] = slots[i]
+		slots[leader_idx] += 1
+		slots[i] = slots[leader_idx]
 		s.citizens[i].leader = s.citizens[leader_idx]
 		s.citizens[i].slot = slots[i]
 		s.citizens[i].profile.walk_speed = s.citizens[leader_idx].profile.walk_speed
-		s.crowd.call(&"follow", i, leader_idx, GroupPlanner.offset(slots[i]))
 	apply(s, 0.0, true)
 
 
@@ -87,8 +86,22 @@ static func step(s: CitizenSpawner, levels: Array[int], delta: float) -> void:
 	var times := PackedFloat64Array()
 	if s.lights_controller != null:
 		times = s.lights_controller.cycle_times()
+	_send_bumpers(s, delta)
 	s.crowd.call(&"step", delta, times, lv)
 	apply(s, delta, false, levels)
+
+
+## The player on foot ([member CitizenSpawner.bumper]) with the velocity since the last step.
+static func _send_bumpers(s: CitizenSpawner, delta: float) -> void:
+	var pos := PackedVector2Array()
+	var vel := PackedVector2Array()
+	if s.bumper != null and is_instance_valid(s.bumper) and delta > 0.0:
+		var at := Vector2(s.bumper.global_position.x, s.bumper.global_position.z)
+		var last: Vector2 = s.bumper.get_meta(&"crowd_last", at)
+		s.bumper.set_meta(&"crowd_last", at)
+		pos.append(at)
+		vel.append((at - last) / delta)
+	s.crowd.call(&"set_bumpers", pos, vel)
 
 
 ## Transfers the state of all computed people ([param all]: all) to the nodes.
@@ -112,3 +125,14 @@ static func advance_one(s: CitizenSpawner, i: int, delta: float) -> void:
 	var st: PackedFloat32Array = s.crowd.call(&"state")
 	var n: int = ClassDB.class_get_integer_constant(NATIVE, &"STRIDE")
 	s.citizens[i].apply_native(st, i * n, delta, not s.headless)
+
+
+## Time of day for the crowd sim (shops by day, pubs at night), from the light clock;
+## without a clock (menu, tests) the start time of a game.
+static func send_hours(s: CitizenSpawner) -> void:
+	if s.crowd == null:
+		return
+	var seconds := 0.0
+	if s.lights_controller != null and s.lights_controller.clock.is_valid():
+		seconds = s.lights_controller.clock.call()
+	s.crowd.call(&"set_hours", SaveGame.clock_hours(seconds))

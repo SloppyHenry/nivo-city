@@ -7,6 +7,8 @@ extends HBoxContainer
 signal config_changed(cfg: Dictionary)
 signal reroll_pressed
 signal save_pressed
+## Model chosen in the "House" list changed (for the preview image).
+signal model_changed(key: String)
 
 const GREEN_MODES: Array[String] = ["Einzeln (1)", "Pinsel (2)", "Entfernen (3)"]
 const PRESETS: Array[String] = ["park", "wald", "wiese"]
@@ -65,6 +67,23 @@ func set_status(text: String) -> void:
 	_status.text = text
 
 
+## Selects model [param key] ("group/model") from outside, e.g. picked in the world.
+## True if the catalog knows it.
+func select_key(key: String) -> bool:
+	_city.select(0)
+	_fill_tabs()
+	for qi: int in _tabs.size():
+		var keys := HouseCatalog.keys_in(_city_name(), _tabs[qi])
+		var mi := keys.find(key)
+		if mi >= 0:
+			_quarter.select(qi)
+			_fill_models()
+			_model.select(mi)
+			_emit()
+			return true
+	return false
+
+
 ## Selects the greenery mode from outside (keys 1–3).
 func select_green_mode(i: int) -> void:
 	_mode.select(i)
@@ -84,6 +103,8 @@ func _house_row() -> Array:
 	_city.tooltip_text = "Stadt"
 	_quarter = _options(_quarters, func(_i: int) -> void: _fill_models())
 	_model = _options([] as Array[String], func(_i: int) -> void: _emit())
+	_model.add_theme_constant_override("icon_max_width", 12)
+	_model.get_popup().add_theme_constant_override("icon_max_width", 28)
 	_swap = CheckBox.new()
 	_swap.text = "Tauschen"
 	_swap.focus_mode = Control.FOCUS_NONE
@@ -162,7 +183,11 @@ func _fill_models() -> void:
 	)
 	_keys = HouseCatalog.keys_in(_city_name(), tab) if not tab.is_empty() else []
 	for k: String in _keys:
-		_model.add_item(BuildingCatalog.label_of(k))
+		var tex := BuildHelp.thumb_of(k)
+		if tex != null:
+			_model.add_icon_item(tex, BuildingCatalog.label_of(k))
+		else:
+			_model.add_item(BuildingCatalog.label_of(k))
 	_emit()
 
 
@@ -223,6 +248,7 @@ func _emit() -> void:
 	for k: String in _spins:
 		cfg[k] = (_spins[k] as SpinBox).value
 	config_changed.emit(cfg)
+	model_changed.emit(str(cfg["key"]))
 
 
 ## Districts for the build mode; only the home city has districts.

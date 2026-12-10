@@ -97,6 +97,8 @@ const KOPFBEDECKUNGEN: Array[String] = [
 	"helm",
 	"polizeimuetze",
 ]
+## Headwear that covers the hair: the hair comes as its `_unter_hut` variant and emerges below the rim.
+const COVERING: Array[String] = ["cap", "muetze", "hut", "bandana", "helm", "polizeimuetze"]
 const KOPFTEIL_ROLES: Array[String] = [
 	"haar", "haar_ansatz", "kopfbedeckung", "kopfbedeckung_schatten", "kopfhoerer", "neon"
 ]
@@ -189,6 +191,9 @@ func options(slot: String) -> Array[String]:
 	elif _options.has(slot):
 		out.assign((_options[slot] as Dictionary).keys())
 	out.sort()
+	if out.has("keine"):  # "none" first, not buried in the alphabet
+		out.erase("keine")
+		out.push_front("keine")
 	return out
 
 
@@ -214,7 +219,7 @@ func head_specs(gehaeuse: String, frisur: String, hut: String) -> Array[Dictiona
 			if ResourceLoader.exists(DIR + f + ".glb"):
 				out.append(_teil_spec(f))
 		return out
-	var covered: bool = ["cap", "muetze", "hut", "bandana", "helm", "polizeimuetze"].has(hut)
+	var covered: bool = COVERING.has(hut)
 	var with_hair: bool = ["kopfhoerer", "stirnband", "katzenohren", "maske"].has(hut)
 	var hut_file: String = "kt_%s_hut_%s" % [gehaeuse, hut]
 	if ResourceLoader.exists(DIR + hut_file + ".glb"):

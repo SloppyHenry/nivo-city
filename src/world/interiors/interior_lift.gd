@@ -10,6 +10,7 @@ signal doors_moved(open: bool)
 const DOOR_TIME := 0.45
 ## Half door width (one wing) and distance of the door in front of the cabin center (m).
 const LEAF := 0.5
+const LEAF_HEIGHT := 2.25
 const FRONT := 0.72
 ## Display above the door: lit while the cabin is moving.
 const SIGNAL_SIZE := Vector3(0.5, 0.08, 0.04)
@@ -41,6 +42,7 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false)
 		leaf.position = Vector3(side * LEAF * 0.5, 0, -FRONT)
 		var mi := MeshInstance3D.new()
 		mi.mesh = door if door != null else _plain_leaf()
+		mi.position.y = 0.0 if door != null else LEAF_HEIGHT * 0.5
 		leaf.add_child(mi)
 		add_child(leaf)
 		_leaves.append(leaf)
@@ -86,8 +88,7 @@ func _place_leaves(t: float) -> void:
 
 static func _plain_leaf() -> Mesh:
 	var box := BoxMesh.new()
-	box.size = Vector3(LEAF, 2.25, 0.06)
-	box.center_offset = Vector3(0, 1.125, 0)
+	box.size = Vector3(LEAF, LEAF_HEIGHT, 0.06)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.METAL
 	mat.metallic = 0.6

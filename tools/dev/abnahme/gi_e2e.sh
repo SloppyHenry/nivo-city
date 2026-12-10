@@ -3,7 +3,7 @@
 # different room; the world state keeps the indoor location.
 #   tools/dev/abnahme/gi_e2e.sh
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-24611}"
 WORLD="gi_e2e"

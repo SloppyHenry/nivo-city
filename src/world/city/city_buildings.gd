@@ -282,7 +282,8 @@ func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
 	if not far:  # The coarse far stage casts the shadows, without near/far switching
 		var shade := _add_multimesh(label + "_schatten", BuildingAssets.far_mesh(key), xfs)
 		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_lod.add(inst, LodSwitch.center_of(xfs), ab, far)
+	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
+	_lod.add(inst, c, ab + LodSwitch.radius_of(xfs, c), far)
 
 
 func _add_multimesh(label: String, mesh: Mesh, xfs: Array[Transform3D]) -> MultiMeshInstance3D:

@@ -12,17 +12,16 @@ var _args := OS.get_cmdline_user_args()
 
 
 func _initialize() -> void:
-	SaveGame.root = "user://spielstaende_e2e"
-	MapLibrary.root = "user://karten_e2e"
-	AvatarStore.path = "user://avatar_e2e.json"
-	GameContext.play_only = true
-	GameContext.net_mode = GameContext.Net.NONE
-	DirAccess.make_dir_recursive_absolute(SHOTS)
-	change_scene_to_file("res://src/world/world.tscn")
 	_run.call_deferred()
 
 
+## Game classes are only loaded after the first frame: before that the autoloads
+## are missing and the scripts do not compile.
 func _run() -> void:
+	await process_frame
+	var setup: GDScript = load("res://tools/dev/innenraum/innen_start.gd")
+	setup.call(&"isolate", SHOTS)
+	change_scene_to_file("res://src/world/world.tscn")
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 	var lauf: Node = (load("res://tools/dev/innenraum/innen_spiel_lauf.gd") as GDScript).new()

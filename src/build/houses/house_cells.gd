@@ -37,6 +37,15 @@ func setup(city: CityBuildings, far: FarTiles) -> void:
 		_built[c] = _batches(c)
 
 
+## Everything standing now (houses and small stuff), e.g. for the places people visit.
+func all_placed() -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for dict: Dictionary in [_houses, _kit]:
+		for list: Array[GlbPlacement] in dict.values():
+			out.append_array(list)
+	return out
+
+
 func add_house(p: GlbPlacement) -> void:
 	_lift(p, true)
 	_city.placements.append(p)

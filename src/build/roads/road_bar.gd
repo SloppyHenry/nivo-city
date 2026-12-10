@@ -79,3 +79,12 @@ func select_mode(mode: int) -> void:
 
 func set_status(text: String) -> void:
 	_status.text = text
+
+
+## Selects street type [param cls] from outside (picked in the world).
+func select_class(cls: String) -> void:
+	for i: int in RoadRules.TYPES.size():
+		if str(RoadRules.TYPES[i][0]) == cls:
+			_types.select(i)
+			class_selected.emit(cls)
+			return

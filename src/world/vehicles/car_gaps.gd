@@ -30,7 +30,7 @@ static func all(
 		var best := INF
 		for j: int in pos.size():
 			if j != i:
-				best = minf(best, VehicleDriver.gap_to(pos[i], head[i], pos[j]))
+				best = minf(best, VehicleDriver.pair_gap(i, j, pos[i], head[i], pos[j]))
 		for o: Vector2 in extra:
 			best = minf(best, VehicleDriver.gap_to(pos[i], head[i], o))
 		out[i] = best

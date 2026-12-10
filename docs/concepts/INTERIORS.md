@@ -1,6 +1,7 @@
 # Enterable interiors
 
-Shops, restaurants, the police station, apartment towers and your own apartment can be entered.
+Every house in the city can be entered, as can your own apartment. Industrial structures
+(tanks, cranes, chimneys, yards, platforms; `InteriorSites.NOT_HOUSES`) are not houses.
 Game idea: [GAME_CONCEPT.md](GAME_CONCEPT.md) (apartment as a hub, shops, police station, court
 and prison as places).
 
@@ -47,8 +48,11 @@ keeps the last 4 floors (models included). From outside only the existing window
 is visible; a loaded ground floor can be seen through doors and shop windows.
 
 **Goal:** no stutter when entering: no frame over 33 ms when approaching, walking in, riding the
-elevator or at a fade. Two seamless ground floors at most are loaded at once (snack bar 906,
-police station 3,672 triangles inside), never a whole tower (55k).
+elevator or at a fade. Two seamless ground floors at most are loaded at once, one after the
+other, never a whole tower (55k). Buildings are found through a 40 m grid.
+
+Mesh data only exists in graphics memory. `InteriorReader` copies it back on the main thread with
+a budget of 3 ms per frame; reading it from the worker thread piles up in single frames.
 
 ## 3. Floors
 
@@ -64,14 +68,23 @@ police station 3,672 triangles inside), never a whole tower (55k).
 
 ## 4. Which buildings can be entered: data
 
-File `resources/interiors/innenraeume.json`, one entry per model (`group/model`):
+Two files, one entry per model (`group/model`): `resources/interiors/gebaeude.json` is generated
+for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), and the hand-written
+`resources/interiors/innenraeume.json` overrides it:
 
 ```json
 {"innen/gastro/pommesbude": {"art": "laden", "ganz": true,
   "tueren": [{"name": "bude", "x": 3.3, "z": 4.6, "richtung": [0, 1]}]}}
 ```
 
-- Only listed models can be entered. Without an entry a building stays closed (even with `_innen`).
+- Only listed models can be entered.
+- Models without a usable interior of their own have `erzeugt`: floors are generated from the
+  footprint (`rect`, `etagen`, 3.2 m each) with an entrance room, corridor, rooms and a lift. The
+  layout and furniture placement are computed in Rust (`native/rust/src/interior/`).
+- `moebel`: shops and restaurants without furniture of their own get counters, tables and shelves.
+- Doors recessed behind the facade have a `tiefe` (depth) that is kept clear.
+- The generator holds manual corrections (`FIXED_DOORS`, `PORCHES`, `FURNISH`); run it again after
+  changing models.
 - `art`: `laden` (shop), `lokal` (restaurant), `dienst` (police station, court, bank), `wohnhaus`
   (apartment building), `wohnung` (apartment), `gefaengnis` (prison). Jobs and shops attach here.
 - `tueren`: position in the model (Godot local, center of the opening at floor level), `richtung`
@@ -121,7 +134,11 @@ editor will follow (same idea as the build mode).
 
 | File | Job |
 |---|---|
-| `interior_catalog.gd` | Reads `innenraeume.json`, returns entries, validates fields |
+| `interior_catalog.gd` | Reads both catalog files, returns entries, validates fields |
+| `interior_sites.gd`, `interior_city_scan.gd`, `interior_index.gd` | Which city buildings are houses, collects them, grid lookup |
+| `interior_generated_model.gd`, `interior_boxes.gd` | Generated floors from the Rust layout |
+| `interior_furniture.gd` | Furniture of shop floors |
+| `interior_reader.gd` | Copies mesh data back within a frame budget |
 | `interior_mesh.gd` | Takes `_innen`/`_aussen` from the GLB, slices floors (thread-safe) |
 | `interior_model.gd` | Metadata of a model, builds floor data (meshes, shapes, lights), thread-safe |
 | `interior_loader.gd` | Node: background loading (ResourceLoader thread + WorkerThreadPool), LRU cache |
@@ -140,5 +157,7 @@ editor will follow (same idea as the build mode).
 
 Rule: never create or change materials on a thread (deadlocks with the main thread).
 
-Still open: a coarser city while inside (activity level), restaurants and justice buildings placed
-in the city.
+Test: `tools/dev/innenraum/innen_stadt.gd` walks into one building of every house model in the
+real game (`--ohne-innen` for the baseline).
+
+Still open: a coarser city while inside (activity level); closed door leaves are walked through.

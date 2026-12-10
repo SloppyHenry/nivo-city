@@ -44,6 +44,7 @@ class MarkingSet:
 
 
 static func build(graph: StreetGraph, plan: StreetPlanData) -> MarkingSet:
+	StreetTurnRoom.apply(graph, plan)
 	var out := MarkingSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	var signalled := signalled_nodes(graph, plan)

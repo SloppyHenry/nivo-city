@@ -20,12 +20,12 @@ const ERR_AVATAR := "avatar"
 const ERR_TOKEN := "token"
 ## Maximum number of guests (the local player doesn't count).
 const MAX_GUESTS := 16
-## A world remembers at most this many players (names are freely chosen).
-const MAX_KNOWN := 1000
+const MAX_KNOWN := 1000  # players a world remembers at most (names are free)
 
 var clock := GameClock.new()
-## Accepts test bookings from the local player (developer builds).
-var allow_test_booking: bool = false
+## Unix seconds for shifts; tests set their own.
+var wall_clock: Callable = LifeRules.unix_now
+var allow_test_booking: bool = false  # test bookings by the local player (developer builds)
 ## May the local player use the bird view? In multiplayer only in developer builds. Guests never.
 var local_may_fly: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
@@ -37,8 +37,9 @@ var map_share: MapShare
 var max_guests: int = MAX_GUESTS
 ## The server's accounts; null = guests join by name only (tests, old worlds).
 var accounts: AccountService
-## true once something worth saving changed ([WorldStore] resets it).
+## true once something worth saving changed; [member urgent] saves without waiting (escrow).
 var dirty: bool = false
+var urgent: bool = false
 
 var _players: Dictionary[String, PlayerRecord] = {}
 ## Server uptime in seconds, the measure for the movement check.
@@ -46,6 +47,8 @@ var _time: float = 0.0
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
+var phones := PhonePresence.new()
+var market: Dictionary = {}  # the order market, section `markt` of the world ([MarketDesk])
 
 
 ## Requests a connection may make before logging in.
@@ -88,9 +91,8 @@ func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 
 func _map_part(msg: Dictionary) -> Array[Dictionary]:
 	var part := {} if map_share == null else map_share.reply(msg)
-	if part.is_empty():
-		return [GameMessage.error(ERR_MESSAGE, "Dieses Kartenstück gibt es nicht", msg)]
-	return [part]
+	var missing := GameMessage.error(ERR_MESSAGE, "Dieses Kartenstück gibt es nicht", msg)
+	return [missing if part.is_empty() else part]
 
 
 ## Requests of a logged-in player.
@@ -99,13 +101,13 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 		GameMessage.BEWEGUNG:
 			return _move(msg, player)
 		GameMessage.TESTBUCHUNG:
-			return _test_booking(msg, player)
+			return LifeDesk.test_booking(self, msg, player)
 		GameMessage.AVATAR_AENDERN:
 			return _change_avatar(msg, player)
 		GameMessage.PING:
 			return [GameMessage.pong(msg)]
 		_:
-			return [GameMessage.error(ERR_MESSAGE, "Keine Anfrage: %s" % msg["typ"], msg)]
+			return LifeDesk.answer(self, msg, player)
 
 
 ## Advances time; on every new game minute the state goes to all connected players,
@@ -117,11 +119,13 @@ func tick(delta: float) -> Array[Dictionary]:
 	# Figures first, then positions: this way the figure is in place when it first appears.
 	var out: Array[Dictionary] = _profiles.take()
 	out.append_array(_broadcast.tick(maxf(delta, 0.0), online))
+	out.append_array(phones.tick(self, online))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
 	for player: PlayerRecord in online:
-		out.append(GameMessage.state(player.id, state_of(player.id)))
+		out.append(GameMessage.state(player.id, state_of(player.id, false)))
+		out.append_array(LifeDesk.settle(self, player))
 	return out
 
 
@@ -164,12 +168,17 @@ func record(player_id: String) -> PlayerRecord:
 	return _players.get(player_id)
 
 
-## Sections `profil`, `geld`, `uhr` for client and save game.
-func state_of(player_id: String) -> Dictionary:
+## Sections `profil`, `geld`, `uhr` and, unless [param with_life] is false, `leben`, `handy`.
+func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	var player := record(player_id)
 	if player == null:
 		return ServerSections.defaults(clock.seconds)
 	var out := player.to_dict()
+	out.erase("leben")
+	if not with_life:
+		out.erase("handy")
+	if with_life and not player.leben.is_empty():
+		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
 	return out
 
@@ -192,6 +201,8 @@ func ensure(player_id: String) -> PlayerRecord:
 		if player_id != GameMessage.LOCAL_PLAYER:
 			player.avatar = AvatarProfile.fallback(player_id)
 		player.wallet = Wallet.opening(clock.seconds)
+		player.leben = LifeRules.sanitize({}, wall_clock.call())
+		player.handy = LifeRules.sanitize_phone({})
 		_players[player_id] = player
 	return _players[player_id]
 
@@ -216,7 +227,9 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	if not wish.is_empty():
 		player.avatar = wish
 	dirty = true
+	LifeDesk.settle(self, player)  # shifts that ended while away
 	_profiles.joined(player, _online())
+	_profiles.add(phones.joined(player_id))
 	var state := state_of(player_id)
 	if player.has_spot:
 		state["lage"] = player.spot_dict()
@@ -284,17 +297,4 @@ func _reject(msg: Dictionary, player: PlayerRecord, text: String) -> Array[Dicti
 	var out := GameMessage.error(ERR_MOVEMENT, text, msg)
 	if player.has_spot:
 		out["lage"] = player.spot_dict()
-	return [out]
-
-
-func _test_booking(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
-	if not allow_test_booking or player.id != GameMessage.LOCAL_PLAYER:
-		return [GameMessage.error(ERR_FORBIDDEN, "Testbuchungen sind abgeschaltet", msg)]
-	if not player.wallet.book(TEST_AMOUNT, Wallet.REASON_TEST, clock.seconds):
-		return [GameMessage.error(ERR_FORBIDDEN, "Buchung nicht möglich", msg)]
-	dirty = true
-	var out := GameMessage.money_changed(
-		player.id, player.wallet.to_dict(), TEST_AMOUNT, Wallet.REASON_TEST
-	)
-	out["anfrage_id"] = int(msg["anfrage_id"])
 	return [out]

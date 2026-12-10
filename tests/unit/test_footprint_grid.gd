@@ -83,3 +83,14 @@ func test_camera_stops_before_wall() -> void:
 	var d := DebugCamera.free_distance(g, Vector3(0, 2, 0), 0.0, 0.1, 80.0)
 	assert_true(d < 20.0 and d > 15.0, "vor der Wand: %f" % d)
 	assert_eq(DebugCamera.free_distance(g, Vector3(0, 2, 0), PI, 0.1, 80.0), 80.0, "freie Seite")
+
+
+func test_camera_lifts_over_building() -> void:
+	var g := FootprintGrid.new()
+	g.add(
+		PackedVector2Array([Vector2(-5, 20), Vector2(5, 20), Vector2(5, 30), Vector2(-5, 30)]), 30.0
+	)
+	var p := DebugCamera.free_pitch(g, Vector3(0, 2, 0), 0.0, 0.1, 80.0)
+	assert_true(p > 0.1 and p < DebugCamera.MAX_PITCH, "über das Dach: %f" % p)
+	assert_eq(DebugCamera.free_distance(g, Vector3(0, 2, 0), 0.0, p, 80.0), 80.0, "Blick frei")
+	assert_eq(DebugCamera.free_pitch(g, Vector3(0, 2, 0), PI, 0.1, 80.0), 0.1, "freie Seite")

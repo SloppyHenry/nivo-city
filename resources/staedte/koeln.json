@@ -1,0 +1,7 @@
+{
+	"name": "Köln",
+	"tabs": {
+		"Wahrzeichen": ["koeln_wahrzeichen"],
+		"Kirchen": ["koeln_kirchen"]
+	}
+}

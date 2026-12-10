@@ -1,7 +1,8 @@
 class_name BuildDock
 extends Control
-## Build mode dock: narrow toolbar at the bottom, sub-tools as a small row above it,
-## status and budget compact in the top right.
+## Build mode dock: tool list with help on the left (main menu style), narrow bar for
+## undo, views and play at the bottom, sub-tools as a small row above it, logo, status
+## and budget compact in the top right.
 
 signal tool_selected(tool_id: StringName)
 signal overlay_toggled(on: bool)
@@ -16,15 +17,18 @@ signal check_pressed
 ## (ID, label, from which step usable; "" = now).
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
-	[&"start", "Start", ""],
-	[&"street", "Straße", ""],
-	[&"district", "Viertel", ""],
-	[&"house", "Haus", ""],
-	[&"green", "Grün", ""],
+	[&"start", "Spielerstart", ""],
+	[&"street", "Straßen bauen", ""],
+	[&"district", "Viertel füllen", ""],
+	[&"house", "Einzelnes Haus", ""],
+	[&"green", "Grün und Deko", ""],
 	[&"terrain", "Gelände", ""],
-	[&"demolish", "Abriss", ""],
+	[&"demolish", "Abreißen", ""],
 ]
 
+const LOGO := "res://assets/logo/nivo_logo_660.png"
+
+var tools: BuildToolList
 var _status: Label
 var _undo: IconButton
 var _redo: IconButton
@@ -58,8 +62,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_corner()
 	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# Centered in the space right of the tool list, so wide bars never run under it.
+	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	col.offset_left = BuildToolList.WIDTH + 12.0
+	col.offset_right = -4.0
 	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	col.offset_bottom = -3.0
 	col.add_theme_constant_override("separation", 2)
@@ -76,6 +82,7 @@ func _ready() -> void:
 	_sub_row = HBoxContainer.new()
 	_sub_row.add_theme_constant_override("separation", 3)
 	_sub.add_child(_sub_row)
+	_sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(_sub)
 	var bar := PanelContainer.new()
 	bar.name = "Leiste"
@@ -83,12 +90,12 @@ func _ready() -> void:
 		"panel",
 		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.62), Color(NeonPalette.UI_ACCENT, 0.55), 2.0)
 	)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(bar)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 1)
 	bar.add_child(row)
-	_build_tools(row)
-	row.add_child(VSeparator.new())
+	_build_tools()
 	_undo = _icon(row, &"undo", "Rückgängig (Strg+Z)", undo_pressed.emit)
 	_redo = _icon(row, &"redo", "Wiederholen (Strg+Y)", redo_pressed.emit)
 	row.add_child(VSeparator.new())
@@ -121,6 +128,12 @@ func _build_corner() -> void:
 	_corner_row = HBoxContainer.new()
 	_corner_row.add_theme_constant_override("separation", 6)
 	corner.add_child(_corner_row)
+	var logo := TextureRect.new()
+	logo.texture = load(LOGO) as Texture2D
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(36.0, 14.0)
+	_corner_row.add_child(logo)
 	_status = Label.new()
 	_status.name = "Status"
 	_status.add_theme_font_override("font", UiFonts.mono())
@@ -129,24 +142,21 @@ func _build_corner() -> void:
 	_corner_row.add_child(_status)
 
 
-func _build_tools(row: HBoxContainer) -> void:
-	var group := ButtonGroup.new()
-	for t: Array in TOOLS:
-		var id: StringName = t[0]
-		var b := _icon(row, id, str(t[1]), Callable())
-		b.toggle_mode = true
-		b.button_group = group
-		if str(t[2]) != "":
-			b.disabled = true
-			b.tooltip_text = "kommt mit %s" % t[2]
-		b.pressed.connect(_on_tool_pressed.bind(id))
-		_tool_buttons[id] = b
+func _build_tools() -> void:
+	tools = BuildToolList.new(TOOLS)
+	add_child(tools)
+	_tool_buttons = tools.buttons
+	tools.tool_pressed.connect(_on_tool_pressed)
 	_current_tool = &"select"
 	(_tool_buttons[&"select"] as Button).button_pressed = true
+	tools.show_help(&"select", tool_name(&"select"))
 
 
 func _on_tool_pressed(id: StringName) -> void:
 	_current_tool = id
+	tools.show_help(id, tool_name(id))
+	if id != &"house":
+		tools.show_thumb(null)
 	tool_selected.emit(id)
 
 
@@ -172,6 +182,7 @@ func set_tool(id: StringName) -> void:
 	var b := get_tool_button(id)
 	if b != null:
 		b.button_pressed = true
+	tools.show_help(id, tool_name(id))
 
 
 func get_tool_button(id: StringName) -> Button:

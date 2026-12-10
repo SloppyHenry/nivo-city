@@ -195,7 +195,11 @@ func _on_option(slot: String, id: String) -> void:
 			config.accessories.erase(id)
 		else:
 			config.accessories.append(id)
-	elif slot == "frisur" or slot == "kopfbedeckung":
+	elif slot == "kopfbedeckung":
+		# Choosing the worn headwear again takes it off (like accessories).
+		config.parts[slot] = "keine" if config.parts.get(slot) == id else id
+		reaction = "haare"
+	elif slot == "frisur":
 		config.parts[slot] = id
 		reaction = "haare"
 	else:

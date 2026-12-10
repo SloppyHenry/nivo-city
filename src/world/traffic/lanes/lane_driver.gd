@@ -118,18 +118,27 @@ func heading() -> Vector2:
 	return net.heading_at(piece, s)
 
 
-## Distance of the vehicle front to the stop line at the lane end (0 in the turn path).
+## Distance of the vehicle front to the stop line (0 in the turn path). With a traffic
+## light or zebra the line lies [constant STOP_LINE_BACK] before the lane end.
 func distance_to_stop() -> float:
-	if net.pieces[piece].kind != LaneNet.Kind.LANE:
+	var p := net.pieces[piece]
+	if p.kind != LaneNet.Kind.LANE:
 		return 0.0
-	return maxf(0.0, net.pieces[piece].length - s - CAR_HALF_LENGTH)
+	return maxf(0.0, _to_line(p))
+
+
+## Signed distance of the front to the stop line of lane [param p]; negative = past it.
+func _to_line(p: LaneNet.Piece) -> float:
+	var back := STOP_LINE_BACK if p.light >= 0 or p.cw_in >= 0 else 0.0
+	return p.length - back - s - CAR_HALF_LENGTH
 
 
 ## Red stops, yellow stops if the braking distance allows; an occupied crossing ahead
 ## of me or behind the turn path stops even on green. Never without a traffic light.
+## Past the stop line the car clears the junction instead of stopping on the zebra.
 func must_stop() -> bool:
 	var p := net.pieces[piece]
-	if p.kind != LaneNet.Kind.LANE or p.light < 0 or traffic == null:
+	if p.kind != LaneNet.Kind.LANE or p.light < 0 or traffic == null or _to_line(p) < -PAST_LINE:
 		return false
 	var light := traffic.get_vehicle_signal(p.light)
 	if light == TrafficPhaseModel.Light.RED:
@@ -159,22 +168,35 @@ func update(delta: float, lead_gap: float) -> void:
 	var stop := must_stop() or _wait_at_junction()
 	if stop:
 		target = minf(target, sqrt(2.0 * DECEL * distance_to_stop()))
+	if lead_gap < QUEUE_GAP:
+		ghost = false
 	if lead_gap < INF and not ghost:
 		target = minf(target, _brake_target(lead_gap))
 	braking = target < speed - STOP_EPSILON
 	speed = move_toward(speed, target, (ACCEL if target > speed else DECEL) * delta)
-	s += speed * delta
-	_count_stuck(delta, stop)
+	# Coarse steps would otherwise overshoot the minimum gap or the stop line.
+	var room := INF
+	if lead_gap < INF and not ghost:
+		room = maxf(0.0, lead_gap - MIN_GAP)
+	if stop and p.kind == LaneNet.Kind.LANE:
+		room = minf(room, distance_to_stop())
+	var step := speed * delta
+	if step > room:
+		step = room
+		speed = room / maxf(delta, 1e-6)
+	s += step
+	_count_stuck(delta, stop, lead_gap < QUEUE_GAP)
 	_advance(stop)
 
 
-## Node without traffic lights: reserve the turn path shortly before the stop line; true = wait.
+## Node with an approach without traffic lights: reserve the turn path shortly before the
+## stop line; true = wait.
 func _wait_at_junction() -> bool:
 	var gate := net.gate
 	if gate == null or next_piece < 0 or held == next_piece:
 		return false
 	var p := net.pieces[piece]
-	if p.kind != LaneNet.Kind.LANE or p.light >= 0 or not gate.is_gated(next_piece):
+	if p.kind != LaneNet.Kind.LANE or not gate.is_gated(next_piece):
 		return false
 	if distance_to_stop() > speed * speed / (2.0 * DECEL) + GATE_MARGIN:
 		return false
@@ -191,11 +213,12 @@ func release_gate() -> void:
 	held = -1
 
 
-## Standing still without a reason to stop: first ghost (ignores the car ahead), then jump.
-func _count_stuck(delta: float, stop: bool) -> void:
+## Standing still without a reason to stop: first ghost (ignores the car ahead, but never
+## when [param queued] right behind it), then jump to another lane when unseen.
+func _count_stuck(delta: float, stop: bool, queued: bool) -> void:
 	if speed < STUCK_SPEED and not stop:
 		stuck += delta
-		ghost = stuck > STUCK_TIME
+		ghost = stuck > STUCK_TIME and not queued
 		if stuck > RESPAWN_TIME and not watched:
 			stuck = 0.0
 			respawns += 1

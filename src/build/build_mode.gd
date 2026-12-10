@@ -120,6 +120,7 @@ func _build_nodes() -> void:
 	dock.add_extra(roads.bar)
 	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
 	dock.add_extra(houses.bar)
+	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
@@ -131,6 +132,12 @@ func _build_nodes() -> void:
 ## Creates the game session (pause, save games); in play mode switches straight into the game.
 func _attach_game() -> void:
 	game = GameBoot.attach(self, _world, [_drive, _modes, _bird, _sv])
+
+
+## Preview image of the chosen house model in the help box.
+func _on_house_model(key: String) -> void:
+	if dock.current_tool() == &"house":
+		dock.tools.show_thumb(BuildHelp.thumb_of(key))
 
 
 func _toggle_areas() -> void:
@@ -286,3 +293,5 @@ func _setup_input() -> void:
 	input_handler.areas = _toggle_areas
 	input_handler.overlay = visuals.set_visible
 	input_handler.overlay_on = visuals.overlay.visible
+	input_handler.pick = func(e: InputEvent) -> bool:
+		return BuildPick.try(e, dock, pointer, houses, roads)

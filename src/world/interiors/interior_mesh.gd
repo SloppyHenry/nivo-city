@@ -60,7 +60,10 @@ static func slice(mesh: Mesh, y0: float, y1: float) -> ArrayMesh:
 ## Surfaces of [mesh] as an in-memory copy: [[arrays, material], …]. Read once per
 ## model: `surface_get_arrays` waits for the RenderingServer, which stalled
 ## the main thread while building floors in the thread (stutter during the elevator ride).
-static func surfaces(mesh: Mesh) -> Array:
+## [read]: copies already made by [InteriorReader].
+static func surfaces(mesh: Mesh, read := {}) -> Array:
+	if read.has(mesh):
+		return read[mesh]
 	var out := []
 	if mesh == null:
 		return out
@@ -82,6 +85,17 @@ static func slice_surfaces(surfs: Array, y0: float, y1: float) -> Array:
 		var keep := _band_indices(surf[0], y0 - EPS, y1 + EPS)
 		if not keep.is_empty():
 			out.append([_compact(surf[0], keep), surf[1]])
+	return out
+
+
+## Box around all vertices of [surfs].
+static func bounds_of(surfs: Array) -> AABB:
+	var out := AABB()
+	var first := true
+	for surf: Array in surfs:
+		for v: Vector3 in (surf[0] as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			out = AABB(v, Vector3.ZERO) if first else out.expand(v)
+			first = false
 	return out
 
 

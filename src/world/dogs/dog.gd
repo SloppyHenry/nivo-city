@@ -20,6 +20,23 @@ const MOVING_MIN: float = 0.0001
 const REST_SPEED: float = 6.0
 ## Minimum length for the leash to be aligned.
 const ALIGN_MIN: float = 0.001
+## Actions from the crowd sim (Rust): walking, sniffing another dog, marking a post.
+enum Act { WALK, SNIFF, MARK }
+## Nose dip while sniffing, in rad, and the wiggle of the sniffing body.
+const SNIFF_DIP: float = 0.35
+const SNIFF_WAG: float = 0.12
+const WAG_SPEED: float = 14.0
+## Body roll and lifted back legs while marking, in rad.
+const MARK_ROLL: float = 0.12
+const MARK_LEG: float = 0.9
+## Head bob while barking, in rad, and its speed.
+const BARK_BOB: float = 0.25
+const BARK_SPEED: float = 30.0
+## How quickly a pose blends in and out, per second.
+const POSE_SPEED: float = 5.0
+## Bark volume in dB and audible range in meters.
+const BARK_DB: float = -4.0
+const BARK_RANGE: float = 30.0
 
 ## Profile of the person walking the dog.
 var profile: CitizenProfile
@@ -39,6 +56,17 @@ var phase: float = 0.0
 var yaw_target: float = 0.0
 ## Last hand position of the person, for [method leash_length].
 var last_hand: Vector3 = Vector3.ZERO
+## Whether the position comes from the crowd sim (Rust) instead of [DogMotion].
+var from_sim: bool = false
+## Current action from the sim, the dog's position there and the bark time left.
+var action: int = Act.WALK
+var spot: Vector2 = Vector2.ZERO
+var bark_left: float = 0.0
+## Blend of the current pose (0 none, 1 full) and the pose clock.
+var pose: float = 0.0
+var clock: float = 0.0
+## Bark sound, created on the first bark.
+var barker: AudioStreamPlayer3D = null
 
 
 ## Builds body, leg joints and leash and puts the dog behind the person.
@@ -98,16 +126,65 @@ func advance(
 	ground_y: float,
 	hand: Vector3
 ) -> void:
-	var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
 	var before: Vector2 = pos
-	pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
+	if from_sim:
+		pos = spot
+	else:
+		var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
+		pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
 	var moved: float = before.distance_to(pos)
 	position = Vector3(pos.x, ground_y, pos.y)
 	if moved > MOVING_MIN:
 		yaw_target = atan2(pos.x - before.x, pos.y - before.y)
 	rotation.y = lerp_angle(rotation.y, yaw_target, minf(1.0, TURN_SPEED * delta))
 	_animate_legs(delta, moved)
+	_animate_pose(delta)
 	_update_leash(hand)
+
+
+## Sets action and position from the sim (Rust).
+func act(p_action: int, p_spot: Vector2, p_bark: float) -> void:
+	action = p_action
+	spot = p_spot
+	from_sim = true
+	set_bark(p_bark)
+
+
+## Bark time left; a new bark plays the sound once.
+func set_bark(p_bark: float) -> void:
+	if p_bark > bark_left + ALIGN_MIN:
+		_bark()
+	bark_left = p_bark
+
+
+## Plays the bark at the dog.
+func _bark() -> void:
+	if barker == null:
+		barker = AudioStreamPlayer3D.new()
+		barker.stream = load(SoundPaths.DOG_BARK) as AudioStream
+		barker.volume_db = BARK_DB
+		barker.max_distance = BARK_RANGE
+		barker.bus = &"SFX"
+		add_child(barker)
+	barker.play()
+
+
+## Sniffing dips the nose and wiggles, marking rolls the body and lifts
+## the back legs, barking bobs the head.
+func _animate_pose(delta: float) -> void:
+	clock += delta
+	var want: float = 0.0 if action == Act.WALK else 1.0
+	pose = move_toward(pose, want, POSE_SPEED * delta)
+	var sniff: float = pose if action == Act.SNIFF else 0.0
+	var mark: float = pose if action == Act.MARK else 0.0
+	var bob: float = sin(clock * BARK_SPEED) * BARK_BOB if bark_left > 0.0 else 0.0
+	body.rotation.x = sniff * SNIFF_DIP - absf(bob)
+	body.rotation.y = sniff * sin(clock * WAG_SPEED) * SNIFF_WAG
+	body.rotation.z = mark * MARK_ROLL
+	if mark > 0.0:
+		back_legs.rotation.z = mark * MARK_LEG
+	else:
+		back_legs.rotation.z = 0.0
 
 
 ## Walking: advance the phase; standing: legs back to the rest pose.

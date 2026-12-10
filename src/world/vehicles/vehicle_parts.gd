@@ -61,6 +61,11 @@ const TAILLIGHT_RIGHT := Vector3i(7, 3, 0)
 const UNDERGLOW_FROM := Vector3i(1, 1, 6)
 const UNDERGLOW_TO := Vector3i(7, 1, 13)
 
+## Phone holder of the old voxel car (no interior): lower edge of the windshield on the
+## driver's side. GLB cars carry their own anchor as meta `handy_anker`
+## ([member VehicleModels.Model.handy_anker]); this is the fallback.
+const PHONE_MOUNT := Vector3(0.34, 0.82, 0.83)
+
 
 ## Complete car in one body color (front toward +z).
 static func build(body_color: Color) -> VoxelModel:
@@ -100,6 +105,11 @@ static func _fill_windows(model: VoxelModel, glass: int) -> void:
 ## Random body color from the neon palette.
 static func random_color(rng: RandomNumberGenerator) -> Color:
 	return BODY_COLORS[rng.randi_range(0, BODY_COLORS.size() - 1)]
+
+
+## Paint of a body colour (darkened like the voxel body).
+static func paint_of(body_color: Color) -> Color:
+	return body_color.darkened(BODY_DARKEN)
 
 
 ## Total height of the car in meters.

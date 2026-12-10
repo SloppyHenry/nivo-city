@@ -11,6 +11,19 @@ const MODELS_DIR := "res://assets/models/"
 const FIGURE_GROUP := "menschen"
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
+## Entrance door leaves: the doorway is open, as the interior collision already treats it.
+const LEAVES: PackedStringArray = [
+	"_tuer_eingang_l",
+	"_tuer_eingang_r",
+	"_tuer_laden",
+	"_tuer_e0_laden",
+	"_tuer_laden0_0",
+	"_tuer_e0_laden0_0",
+	"_tuer_halle",
+	"_tuer_haus_l",
+	"_tuer_haus_r",
+	"_tuer_cafe",
+]
 const SKIP: PackedStringArray = ["_innen", "_fern"]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
@@ -109,8 +122,10 @@ static func _raw(key: String) -> BuildingMeshCache:
 	if hit != null:
 		return hit
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
+	if key.begins_with("strasse/"):
+		FurnitureMeshFix.apply(root, key.get_file())
 	var out := BuildingMeshCache.new()
-	out.near = GlbFlattener.flatten(root, SKIP, true)
+	out.near = GlbFlattener.flatten(root, SKIP + LEAVES, true)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near)
 	out.near = SurfaceMerger.merge(out.near)

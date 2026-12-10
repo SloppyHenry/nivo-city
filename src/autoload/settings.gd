@@ -27,6 +27,10 @@ func load_settings() -> void:
 		data = SettingsData.from_config(cfg)
 	elif err == ERR_FILE_NOT_FOUND:
 		data = SettingsData.new()
+		# First start: graphics to match the hardware, saved right away.
+		HardwareProbe.apply_first_start(data.graphics)
+		if DisplayServer.get_name() != "headless":
+			save()
 	else:
 		push_warning("Einstellungen unlesbar (%s), nutze Standardwerte" % error_string(err))
 		data = SettingsData.new()

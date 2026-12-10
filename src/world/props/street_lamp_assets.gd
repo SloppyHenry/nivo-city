@@ -17,11 +17,17 @@ const GLB_PATHS: Array[String] = [
 const GLB_YAW := PI
 ## Name part of the switchable light parts in the GLB.
 const LAMP_PART: String = "lampe"
+## Suffix of the coarse far part: it overlaps the pole and would show a second,
+## slightly shifted lamp, so it never goes into the pole mesh.
+const FERN_SUFFIX: String = "_fern"
+## Height band (m) the shaft surface spans; its vertices below the band give the footprint.
+const SHAFT_BAND := Vector2(0.5, 1.4)
 ## Name part of the bulb parts (bulb positions).
 const BULB_PART: String = "licht_lampe"
 
 static var _housing: Array[ArrayMesh] = []
 static var _light_offsets: Array[Array] = []
+static var _feet: Array[Rect2] = []
 static var _loaded := false
 
 
@@ -37,6 +43,13 @@ static func housing_mesh(kind: int) -> ArrayMesh:
 static func light_offsets(kind: int) -> Array[Vector3]:
 	_load()
 	return _light_offsets[kind]
+
+
+## Footprint (xz, GLB root space) of the shaft of type [kind]: the pole does not
+## stand at the GLB origin.
+static func pole_foot(kind: int) -> Rect2:
+	_load()
+	return _feet[kind]
 
 
 ## Placement of a GLB pole: the arm (local -Z) points to [facing]
@@ -58,11 +71,12 @@ static func _load() -> void:
 ## Cache one type: pole without lampe parts, light points from the extras.
 static func _cache(_kind: int, glb: String) -> void:
 	var inst: Node3D = load(glb).instantiate()
-	var skip := PackedStringArray()
+	var skip := PackedStringArray([FERN_SUFFIX])
 	for part: Node in inst.find_children("*", "", true, false):
 		if LAMP_PART in part.name:
 			skip.append(part.name)
 	_housing.append(GlbFlattener.flatten(inst, skip, true))
+	_feet.append(_shaft(inst, skip))
 	var extra := GlbMeta.extras(inst)
 	var height: float = float(extra.get("lichthoehe_m", 0.0))
 	var offsets: Array[Vector3] = []
@@ -79,3 +93,31 @@ static func _cache(_kind: int, glb: String) -> void:
 		offsets.append(Vector3(0.0, height, -arm))
 	_light_offsets.append(offsets)
 	inst.free()
+
+
+## Shaft footprint: bottom vertices (below [constant SHAFT_BAND].x) of the kept
+## surface that spans the whole band (voxel faces have no vertices in between).
+static func _shaft(inst: Node3D, skip: PackedStringArray) -> Rect2:
+	var out := Rect2()
+	var first := true
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		if GlbFlattener._skipped(mi, inst, skip) or mi.mesh == null:
+			continue
+		var rel := GlbFlattener._relative(mi, inst)
+		for s: int in mi.mesh.get_surface_count():
+			var verts := PackedVector3Array()
+			var low := INF
+			var high := -INF
+			for local: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var v := rel * local
+				verts.append(v)
+				low = minf(low, v.y)
+				high = maxf(high, v.y)
+			if low > SHAFT_BAND.x or high < SHAFT_BAND.y:
+				continue
+			for v: Vector3 in verts:
+				if v.y < SHAFT_BAND.x:
+					var q := Vector2(v.x, v.z)
+					out = Rect2(q, Vector2.ZERO) if first else out.expand(q)
+					first = false
+	return out

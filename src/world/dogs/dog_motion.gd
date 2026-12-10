@@ -5,11 +5,11 @@ extends RefCounted
 ## All positions are in the xz plane as [Vector2] (x, y = z direction).
 
 ## Maximum leash length in meters.
-const LEASH_MAX: float = 1.6
+const LEASH_MAX: float = 2.3
 
 ## Target offset of the dog: ahead of and beside the owner.
-const AHEAD: float = 0.5
-const SIDE: float = 0.55
+const AHEAD: float = 0.7
+const SIDE: float = 0.85
 
 ## Factor for the allowed dog speed relative to the owner.
 const SPEED_FACTOR: float = 1.4

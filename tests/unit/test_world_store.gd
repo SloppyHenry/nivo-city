@@ -103,3 +103,15 @@ func test_map_match_by_checksum() -> void:
 	assert_eq(MapMatch.find(ref), "")
 	assert_eq(MapMatch.find({}), "")
 	assert_true(MapMatch.mismatch_text(ref).contains(map.map_name))
+
+
+func test_legacy_json_is_migrated() -> void:
+	var dir := WorldStore.root.path_join("alt")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir.path_join(WorldStore.LEGACY), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": WorldStore.VERSION, "spieler": {"p1": {"geld": 7}}}))
+	f.close()
+	var data := WorldStore.read("alt")
+	assert_eq(int(data["spieler"]["p1"]["geld"]), 7)
+	assert_true(FileAccess.file_exists(dir.path_join(WorldStore.LEGACY_DONE)))
+	assert_eq(int(WorldStore.read("alt")["spieler"]["p1"]["geld"]), 7)

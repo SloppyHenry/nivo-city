@@ -74,3 +74,26 @@ func test_editor_data_from_map() -> void:
 	assert_eq((green["objects"] as Array).size(), m.greenery_objects.size())
 	assert_eq((green["areas"] as Array).size(), m.greenery_areas.size())
 	assert_eq(m.building_seed, CityBuildings.SEED)
+
+
+## Kölner Dom at the head of the U street next to the main station: the U is in the
+## graph and joined to the Gartenallee at both legs, the Dom is a placed building.
+func test_dom_u_street() -> void:
+	var graph := StreetGraph.build(_plan())
+	var corners: Array[Vector2] = [
+		Vector2(308, 465), Vector2(200, 465), Vector2(200, 545), Vector2(308, 545)
+	]
+	var degrees: Array[int] = []
+	for c: Vector2 in corners:
+		var best := -1
+		for n: int in graph.nodes.size():
+			var p := Vector2(graph.nodes[n].x, graph.nodes[n].z)
+			if p.distance_to(c) < 3.0:
+				best = n
+		assert_true(best >= 0, "kein Knoten bei %s" % c)
+		degrees.append(graph.degree_of(best) if best >= 0 else 0)
+	assert_eq(degrees, [3, 2, 2, 3] as Array[int])
+	var dom := MapSource.placed_buildings(PLAN).filter(
+		func(e: Dictionary) -> bool: return e["key"] == "koeln_kirchen/koelner_dom"
+	)
+	assert_eq(dom.size(), 1)

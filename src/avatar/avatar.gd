@@ -23,6 +23,7 @@ var skeleton: Skeleton3D
 var player: AnimationPlayer
 var face: MonitorFace
 var motion: AvatarMotion
+var phone: AvatarPhone
 var _rig: Node3D
 var _look: LookModifier
 var _meshes: Dictionary = {}
@@ -60,6 +61,10 @@ func _init() -> void:
 	motion.name = "Motion"
 	add_child(motion)
 	_look = look
+	phone = AvatarPhone.new()
+	phone.name = "Phone"
+	add_child(phone)
+	phone.setup(self, skeleton)
 
 
 func _ready() -> void:

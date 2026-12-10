@@ -157,13 +157,22 @@ func _show_block(text: String = "") -> void:
 	var b := blocks.block_at(_pos)
 	if b == null:
 		preview.clear()
-		if label != null:
+		if tool == Tool.DISTRICT:
+			# Say why nothing happens here instead of staying silent.
+			if not blocks.is_ready():
+				_say("Blöcke werden berechnet …", false)
+			else:
+				_say("Kein Block: Fläche erst ganz mit Straßen umschließen", false)
+		elif label != null:
 			label.visible = false
 		return
 	preview.show_outline(b.polygon)
 	if text.is_empty():
 		text = HouseBlocks.quarter_of(b, actions.map.districts)
-		text = BuildingCatalog.area_label(quarter if not quarter.is_empty() else text)
+		text = (
+			"Klicken: mit %s füllen"
+			% BuildingCatalog.area_label(quarter if not quarter.is_empty() else text)
+		)
 	_say(text, true)
 
 

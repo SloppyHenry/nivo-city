@@ -6,7 +6,7 @@ extends RefCounted
 
 const MODELS_DIR := "res://assets/models/"
 const DECOR_GROUPS: Array[String] = [
-	"baeume", "blumen", "buesche", "gras", "park", "plaetze", "strasse", "dachbausatz"
+	"baeume", "blumen", "buesche", "gras", "park", "plaetze", "strasse", "dachbausatz", "fahrzeuge"
 ]
 const OTHER := "WEITERE"
 
@@ -110,6 +110,24 @@ const CATEGORY_OF_GROUP := {
 	"bonn_kirchen": "Öffentlich",
 	"bonn_villen": "Wohnen",
 	"bonn_kleinbau": "Sonstiges",
+	"bonn_wahrzeichen2": "Wahrzeichen",
+	"bonn_wahrzeichen_p2": "Wahrzeichen",
+	"koeln_wahrzeichen": "Wahrzeichen",
+	"koeln_kirchen": "Öffentlich",
+	"villen": "Wohnen",
+	"chinatown": "Gewerbe",
+	"koreatown": "Gewerbe",
+	"little_italy": "Gewerbe",
+	"laeden": "Gewerbe",
+	"vergnuegen": "Gewerbe",
+	"unterwelt": "Gewerbe",
+	"freizeit": "Öffentlich",
+	"aemter": "Öffentlich",
+	"campus": "Öffentlich",
+	"arbeit": "Industrie",
+	"hafen": "Industrie",
+	"weltwahrzeichen": "Wahrzeichen",
+	"bruecke": "Wahrzeichen",
 }
 const CATEGORY_OF_KEY := {
 	"haeuser/stadthaus_laden": "Gewerbe",

@@ -68,8 +68,11 @@ func _process(delta: float) -> void:
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
 	_since_save += delta
-	if _core.dirty and _since_save >= SAVE_SECONDS:
-		save_world()
+	if WorldStoreNative.take_failed():
+		_core.dirty = true
+		push_warning("Weltstand „%s“ nicht gespeichert" % _world)
+	if _core.dirty and (_core.urgent or _since_save >= SAVE_SECONDS):
+		save_world(false)
 
 
 ## Multiplayer: load the world state [param world] and keep it for the map [param map_info];
@@ -147,12 +150,15 @@ func port() -> int:
 	return 0 if _server == null else _server.port()
 
 
-func save_world() -> bool:
+## Saves the world; [param wait] blocks until it is on disk, otherwise a Rust thread writes
+## it and a failure marks the world dirty again on the next frame.
+func save_world(wait: bool = true) -> bool:
 	if _world.is_empty():
 		return false
 	_since_save = 0.0
 	_core.dirty = false
-	var ok := WorldStore.write(_world, WorldStore.capture(_core))
+	_core.urgent = false
+	var ok := WorldStore.write(_world, WorldStore.capture(_core), wait)
 	if not ok:
 		_core.dirty = true
 		push_warning("Weltstand „%s“ nicht gespeichert" % _world)
