@@ -7,11 +7,12 @@ extends RefCounted
 const FERN := "_fern"
 const MITTE := "_mitte"
 const SCHATTEN := "_schatten"
+const DREHTUER := "_drehtuer"
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
 static func names(label: String) -> PackedStringArray:
-	return [label, label + FERN, label + SCHATTEN, label + MITTE]
+	return [label, label + FERN, label + SCHATTEN, label + MITTE, label + DREHTUER]
 
 
 ## Adds the near ([param far] false) or far half of [param batch] ("group/model@zx,zz")
@@ -37,6 +38,17 @@ static func add(
 		lod.add_band(_add(city, label + MITTE, mid, xfs), c, inner, limit)
 		limit = inner
 	lod.add(inst, c, limit, false)
+	_add_doors(city, label + DREHTUER, key, xfs)
+
+
+## Revolving door wings of the stack (only for models that have one).
+static func _add_doors(city: Node3D, name: String, key: String, xfs: Array[Transform3D]) -> void:
+	if RevolvingDoors.parts(key) == null:
+		return
+	var doors := RevolvingDoors.new()
+	doors.name = name
+	city.add_child(doors)
+	doors.add_for(key, xfs)
 
 
 static func _add(

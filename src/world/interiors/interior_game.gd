@@ -102,8 +102,10 @@ func _physics_process(_delta: float) -> void:
 	if avatar != _avatar:
 		_attach(avatar)
 	if _avatar == null:
+		RevolvingDoors.focus = Vector3(INF, INF, INF)
 		_set_place({})
 		return
+	RevolvingDoors.focus = _avatar.global_position
 	if not _pending.is_empty():
 		_settle_pending()
 	var fwd := Vector3(sin(_avatar.yaw), 0.0, cos(_avatar.yaw))
