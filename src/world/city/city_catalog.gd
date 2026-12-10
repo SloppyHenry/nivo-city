@@ -6,7 +6,7 @@ extends RefCounted
 ## A new city only needs its JSON file and its groups under `assets/models/`.
 
 const DIR := "res://resources/staedte/"
-const HOME := "Neontal"
+const HOME := "Nivo"
 
 static var _defs := {}
 static var _tabs := {}

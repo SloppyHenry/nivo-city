@@ -39,7 +39,7 @@ static func _entry(id: String) -> Dictionary:
 		entry["error"] = "; ".join(MapStore.last_errors)
 		return entry
 	if not map.map_name.is_empty():
-		entry["name"] = map.map_name
+		entry["name"] = MapSource.display_name(map.map_name)
 	if FileAccess.file_exists(dir.path_join(MapDownload.MARKER)):
 		entry["name"] = "%s (vom Server)" % entry["name"]
 	entry["info"] = info_for(map)

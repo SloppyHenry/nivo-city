@@ -12,9 +12,15 @@ static func start(data: Dictionary) -> void:
 	var notice := ""
 	if state == SaveGame.MapCheck.MISSING:
 		dir = MapSource.NEONTAL_DIR
-		notice = "Die Karte „%s“ gibt es nicht mehr – es gilt Neontal." % str(karte["name"])
+		notice = (
+			"Die Karte „%s“ gibt es nicht mehr – es gilt Nivo."
+			% MapSource.display_name(str(karte["name"]))
+		)
 	elif state == SaveGame.MapCheck.CHANGED:
-		notice = "Die Karte „%s“ wurde seit dem Speichern geändert." % str(karte["name"])
+		notice = (
+			"Die Karte „%s“ wurde seit dem Speichern geändert."
+			% MapSource.display_name(str(karte["name"]))
+		)
 	GameContext.reset()
 	GameContext.play_only = true
 	GameContext.pending_save = data

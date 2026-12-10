@@ -1,4 +1,4 @@
-# Game concept: a life in Neontal
+# Game concept: a life in Nivo
 
 Build mode: [WORLD_EDITOR.md](WORLD_EDITOR.md). Much of this is still a plan; the roadmap at the
 end shows the order.

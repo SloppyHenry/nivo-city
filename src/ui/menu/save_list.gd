@@ -53,7 +53,7 @@ static func _describe(d: Dictionary) -> String:
 	return (
 		"%s · %s · %s · %s"
 		% [
-			str(karte["name"]),
+			MapSource.display_name(str(karte["name"])),
 			SaveGame.clock_text(SaveGame.clock_hours(seconds)),
 			SaveGame.duration_text(seconds),
 			when,

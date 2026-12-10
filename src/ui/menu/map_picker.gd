@@ -28,7 +28,7 @@ func _fill() -> void:
 	var neontal := MapStore.load_map(MapSource.NEONTAL_DIR)
 	var base := _info_text(MapLibrary.info_for(neontal), false) if neontal != null else ""
 	add_card(
-		"Neontal  ·  mitgeliefert",
+		"Nivo  ·  mitgeliefert",
 		"Hügel, Verkehr, Bürger:innen",
 		NEONTAL_PREVIEW,
 		map_chosen.emit.bind(""),
@@ -57,13 +57,18 @@ func _add_user(e: Dictionary) -> void:
 	if id.begins_with("_"):
 		return  # interne Ordner (Autosaves, Testkarten)
 	if not bool(e.get("ok", false)):
-		var bad := add_card(str(e["name"]), "beschädigt – nicht spielbar", "", func() -> void: pass)
+		var bad := add_card(
+			MapSource.display_name(str(e["name"])),
+			"beschädigt – nicht spielbar",
+			"",
+			func() -> void: pass
+		)
 		bad.disabled = true
 		return
 	var dir := MapLibrary.user_dir(id)
 	var when := Time.get_datetime_string_from_unix_time(int(e["modified"]), true).left(10)
 	add_card(
-		str(e["name"]),
+		MapSource.display_name(str(e["name"])),
 		"Eigene Karte · geändert %s" % when,
 		dir.path_join(MapLibrary.PREVIEW),
 		map_chosen.emit.bind(dir),

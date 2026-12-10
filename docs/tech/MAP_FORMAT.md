@@ -15,7 +15,7 @@ always used.
 | Location | Purpose |
 |---|---|
 | `user://karten/<name>/` | Player maps. `<name>`: `[a-zA-Z0-9_-]`, 1–40 characters; `../` is rejected (`MapStore.user_dir`). The file lives directly in the folder: `user://karten/<name>/karte.json`. |
-| `res://resources/karten/neontal/` | Bundled map "Neontal" (the game's default). |
+| `res://resources/karten/neontal/` | Bundled map of the city Nivo (stored name "Neontal", shown as "Nivo"; the game's default). |
 
 Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (painted districts) and
 `vorschau.png` (preview image). They are reserved but not read yet (`MapData.EXTRA_FILES`).
