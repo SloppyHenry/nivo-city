@@ -2,7 +2,8 @@ extends "res://tests/test_case.gd"
 ## Repairs of the street furniture GLBs ([FurnitureMeshFix]).
 
 
-## Stop sign: the pole stays behind the plate front and the plate gap is closed.
+## Stop sign: the pole stays behind the plate front; the rebuilt plate (B106) has
+## no gap, so the fix adds no gap quad.
 func test_sign_pole_behind_plate() -> void:
 	var root: Node3D = load("res://assets/models/strasse/schild_stop.glb").instantiate()
 	var mi := root.find_child("schild_stop", true, false) as MeshInstance3D
@@ -21,7 +22,7 @@ func test_sign_pole_behind_plate() -> void:
 	assert_true(pole_front > plate_front, "Mast vor der Tafel: %.3f" % pole_front)
 	var before: int = raw.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
 	var after: int = fixed.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
-	assert_true(after > before, "Lücke in der Tafel nicht geschlossen.")
+	assert_eq(after, before, "Geschlossene Tafel wurde verändert.")
 	root.free()
 
 
