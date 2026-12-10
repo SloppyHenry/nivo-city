@@ -9,7 +9,7 @@ func _process(_delta: float) -> bool:
 	# Erst zur Laufzeit laden (wie tests/test_runner.gd), sonst fehlen die Autoloads.
 	var trace: GDScript = load("res://tests/helpers/sim_trace.gd")
 	var data: Array = trace.call("record", root)
-	var f := FileAccess.open(trace.get("PATH"), FileAccess.WRITE)
+	var f := FileAccess.open(trace.call("path"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
 	f.close()
 	print("SIMREF Stichproben=%d ms=%d" % [data.size(), Time.get_ticks_msec() - t0])

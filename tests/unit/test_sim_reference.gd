@@ -7,7 +7,7 @@ const TOL := 0.05
 
 
 func test_simulation_matches_reference() -> void:
-	var text := FileAccess.get_file_as_string(TestSimTrace.PATH)
+	var text := FileAccess.get_file_as_string(TestSimTrace.path())
 	assert_true(not text.is_empty(), "Referenz fehlt: tools/dev/messung/sim_reference.gd")
 	var want: Array = JSON.parse_string(text)
 	var root := (Engine.get_main_loop() as SceneTree).root

@@ -10,10 +10,18 @@ const DT := 0.1
 const EVERY := 50
 ## Reference file, produced with tools/dev/messung/sim_reference.gd.
 const PATH := "res://tests/data/sim_reference.json"
+## Linux reference: the engine's own float math (vectors, lerp) is fused into FMA on
+## arm64 builds and not on x86_64, so the run drifts apart by the last bit. CI runs Linux.
+const PATH_LINUX := "res://tests/data/sim_reference.linux.json"
 const MAX_BUILD := 400
 
 ## Whether the last [method record] used the Rust traffic.
 static var used_native := false
+
+
+## Reference file for this platform.
+static func path() -> String:
+	return PATH_LINUX if OS.get_name() == "Linux" else PATH
 
 
 ## Builds the city under [param root]; the caller frees it with [code]free()[/code].
