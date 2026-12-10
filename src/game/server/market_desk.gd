@@ -67,13 +67,19 @@ static func _post(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Ar
 	var order: Dictionary = result["auftrag"]
 	var pay := int(order["lohn"])
 	var reason := "treuhand:%s" % order["id"]
-	if not player.wallet.book(-pay, reason, core.clock.seconds):
-		return _refused(msg, "Für den Lohn reicht dein Bargeld nicht")
+	var fee := int(result.get("gebuehr", 0))
+	if player.wallet.cash < pay + fee or not player.wallet.book(-pay, reason, core.clock.seconds):
+		return _refused(msg, "Für Lohn und Gebühr reicht dein Bargeld nicht")
+	var out: Array[Dictionary] = []
+	out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -pay, reason))
+	var fee_reason := "marktgebuehr:%s" % order["id"]
+	if fee > 0 and player.wallet.book(-fee, fee_reason, core.clock.seconds):
+		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -fee, fee_reason))
 	core.market = result["markt"]
 	core.dirty = true
 	core.urgent = true
-	var money := GameMessage.money_changed(player.id, player.wallet.to_dict(), -pay, reason)
-	return [money, board(core, player.id, msg)]
+	out.append(board(core, player.id, msg))
+	return out
 
 
 static func _act(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:

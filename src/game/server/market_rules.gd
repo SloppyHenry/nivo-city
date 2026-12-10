@@ -17,7 +17,7 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", JSON.stringify(raw)))
 
 
-## {markt, auftrag, fehler}; take the escrow before keeping `markt`.
+## {markt, auftrag, gebuehr, fehler}; take escrow and fee before keeping `markt`.
 static func post(
 	market: Dictionary, from: String, order: Dictionary, cash: int, now: int
 ) -> Dictionary:
