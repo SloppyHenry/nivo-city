@@ -13,7 +13,9 @@ var tag := Label3D.new()
 ## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
 var mode: int = PlayerModeSwitch.Mode.FUSS
 ## Only built on the first time getting in.
-var car: MeshInstance3D
+var car: Node3D
+## The Blender GLB car (same scene as the own [PlayerCar]).
+var car_model: PlayerCarModel
 ## Their phone while out; {} = put away.
 var phone: Dictionary = {}
 
@@ -82,10 +84,12 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 
 func _show_car(driving: bool) -> void:
 	if driving and car == null:
-		car = MeshInstance3D.new()
-		car.mesh = CharacterMesh.build(VehicleParts.build(_color))
+		car = Node3D.new()
+		car.name = "Auto"
 		car.visible = false
 		add_child(car)
+		car_model = PlayerCarModel.new()
+		car_model.build(car, _color)
 	body.visible = not driving
 	if car != null:
 		car.visible = driving

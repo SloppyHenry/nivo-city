@@ -70,7 +70,7 @@ func _spawn() -> void:
 	if vehicles.is_empty():
 		print("DRIVE FEHLER: keine KI-Autos in der Stadt.")
 		return
-	_plan_route(city, vehicles[0].driver)
+	_plan_route(city, 0)
 	drive.start(vehicles[0])
 	_car = drive.car
 	print("DRIVE START pos=", _car.physics.position, " y=", _car.position.y)
@@ -120,30 +120,11 @@ func _take_shots() -> void:
 				print("SHOT ", name, " pos=", _car.physics.position, " y=", _car.position.y)
 
 
-## Waypoints from the lanes the router chooses starting at the car.
-func _plan_route(city: Node, driver: Object) -> void:
-	var net: Object = city.get("lanes")
-	var router: Object = city.get("router")
-	var goal: int = router.get("goals")[0]
-	var dist: PackedFloat32Array = router.call("distances", goal)
-	var piece: int = driver.get("piece")
-	var total := 0.0
-	var pieces: Array = net.get("pieces")
-	while total < ROUTE_M:
-		var pts: PackedVector3Array = pieces[piece].get("points")
-		for q: Vector3 in pts:
-			var v := Vector2(q.x, q.z)
-			if _waypoints.is_empty() or _waypoints[-1].distance_to(v) >= 10.0:
-				_waypoints.append(v)
-		total += float(pieces[piece].get("length"))
-		var nxt: PackedInt32Array = pieces[piece].get("next")
-		if nxt.is_empty():
-			break
-		var best: int = nxt[0]
-		for o: int in nxt:
-			if dist[o] < dist[best]:
-				best = o
-		piece = best
+## Waypoints from the lanes the router chooses starting at the car ([DriveRoute], loaded
+## dynamically like everything typed here).
+func _plan_route(city: Node, index: int) -> void:
+	var route: GDScript = load("res://tools/dev/messung/drive_route.gd")
+	_waypoints = route.call("plan", city, index, ROUTE_M)
 	var n := _waypoints.size()
 	_shot_points = {
 		"e4_fahren_start": _waypoints[mini(3, n - 1)],
@@ -151,4 +132,4 @@ func _plan_route(city: Node, driver: Object) -> void:
 		"e4_fahren_2": _waypoints[2 * n / 3],
 		"e4_fahren_ende": _waypoints[n - 1],
 	}
-	print("DRIVE ROUTE punkte=", n, " m=", total)
+	print("DRIVE ROUTE punkte=", n)
