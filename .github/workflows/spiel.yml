@@ -22,8 +22,8 @@ jobs:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, out: libnivo_city_native.x86_64.so, lib: libnivo_city_native.so }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, out: libnivo_city_native.arm64.so, lib: libnivo_city_native.so }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, out: nivo_city_native.dll, lib: nivo_city_native.dll }
-          - { os: macos-latest, target: aarch64-apple-darwin, out: arm64.dylib, lib: libnivo_city_native.dylib }
-          - { os: macos-latest, target: x86_64-apple-darwin, out: x86_64.dylib, lib: libnivo_city_native.dylib }
+          # Both macOS targets on one runner: arm64 runners are often short, one job waits once.
+          - { os: macos-latest, target: aarch64-apple-darwin x86_64-apple-darwin, out: arm64.dylib x86_64.dylib, lib: libnivo_city_native.dylib, name: apple-darwin }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
@@ -31,11 +31,17 @@ jobs:
         with: { sparse-checkout: native }
       - run: rustup target add ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: native/rust, key: "${{ matrix.target }}" }
-      - run: cargo build --release --locked --target ${{ matrix.target }}
-      - run: mkdir -p out && cp "target/${{ matrix.target }}/release/${{ matrix.lib }}" "out/${{ matrix.out }}"
+        with: { workspaces: native/rust, key: "${{ matrix.name || matrix.target }}" }
+      - name: Build
+        env: { TARGETS: "${{ matrix.target }}", OUTS: "${{ matrix.out }}", LIB: "${{ matrix.lib }}" }
+        run: |
+          read -ra t <<< "$TARGETS"; read -ra o <<< "$OUTS"; mkdir -p out
+          for i in "${!t[@]}"; do
+            cargo build --release --locked --target "${t[$i]}"
+            cp "target/${t[$i]}/release/$LIB" "out/${o[$i]}"
+          done
       - uses: actions/upload-artifact@v4
-        with: { name: "native-${{ matrix.target }}", path: native/rust/out/* }
+        with: { name: "native-${{ matrix.name || matrix.target }}", path: native/rust/out/* }
 
   # macOS needs a universal library (arm64 + x86_64) under one name.
   native-bin:
