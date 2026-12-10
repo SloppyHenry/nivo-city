@@ -76,9 +76,7 @@ static func from_scene(
 	if m._inner == null and m._shell == null and not m.is_instance():
 		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
 		m._extra_s = [
-			GlbFlattener.surfaces_of(
-				root, PackedStringArray(["_fern"]) + BuildingAssets.LEAVES, read
-			)
+			GlbFlattener.surfaces_of(root, BuildingAssets.FAR_AND_MID + BuildingAssets.LEAVES, read)
 		]
 		m.bounds = InteriorMesh.bounds_of(m._extra_s[0])
 		m._unsplit = true
