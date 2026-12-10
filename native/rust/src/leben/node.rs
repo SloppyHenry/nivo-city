@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
-use super::{Fehler, Leben, handy, inventar, kontakte, minispiel, npc_auftrag};
+use super::{Fehler, Leben, handy, inventar, kontakte, minispiel, npc_auftrag, wohnen};
 use super::{eauto, geraet};
 
 fn value(raw: &GString) -> Value {
@@ -131,6 +131,32 @@ impl LifeNative {
     }
 
     /// The validated phone settings; "" gives the defaults.
+    /// Gives the player a primary apartment if they have none (`wohnen.rs`).
+    /// `houses`: `[{"id", "x", "z", "plaetze"}]`, `taken`: house ids of all other
+    /// players' apartments. Returns `{"leben": …, "neu": bool}`.
+    #[func]
+    fn assign_home(
+        raw: GString,
+        houses: GString,
+        taken: GString,
+        near_x: f64,
+        near_z: f64,
+        now: i64,
+    ) -> GString {
+        let mut leben = parse(&raw, now);
+        let haeuser = wohnen::haeuser(&value(&houses));
+        let belegt: Vec<String> = value(&taken)
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let neu = wohnen::zuteilen(&mut leben, &haeuser, &belegt, (near_x, near_z), now);
+        encode(&json!({"leben": leben, "neu": neu}))
+    }
+
     #[func]
     fn sanitize_phone(raw: GString) -> GString {
         encode(&json!(handy::lesen(&value(&raw))))

@@ -39,7 +39,7 @@ the code in `src/ui/hud/`.
 | FPS | built | `FpsOverlay` | unchanged (debug, settings) |
 | Speedometer, indicators | built (car) | in the car model | vehicle cluster bottom right |
 | Battery / fuel | planned (NivOS 4: e-car) | – | ring in the vehicle cluster |
-| Navigation / minimap | planned (NivOS 4: Navi) | – | round minimap bottom right, route in cyan |
+| Navigation / minimap | built | `Minimap`, `NaviMap` (M) | round minimap bottom right, route in cyan |
 | Heat 0–5 sirens | planned | – | row of sirens under the wallet, blinks during a chase |
 | Needs: hunger, energy, mood | planned | – | three mini icons in the profile block, only loud when low |
 | Life path title | planned | – | under the name in the profile block |

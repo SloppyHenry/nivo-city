@@ -24,6 +24,8 @@ pub enum Kind {
     Stall,
     /// Monuments, plaza fountains, clock columns people meet or look at.
     Sight,
+    /// Homes residents live in ([`super::crowd_routine`]); nobody drops in on a whim.
+    Home,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -67,6 +69,7 @@ pub fn rule(k: Kind) -> Rule {
         Kind::Play => r(0.8, [0.0, 0.6, 1.0, 0.3], 4, (15.0, 50.0), Pose::Stand),
         Kind::Stall => r(2.0, [0.0, 1.0, 1.0, 0.6], 4, (10.0, 40.0), Pose::Stand),
         Kind::Sight => r(1.2, [0.3, 0.8, 1.0, 1.0], 6, (8.0, 30.0), Pose::Stand),
+        Kind::Home => r(0.0, [0.0; 4], 255, (1.0, 1.0), Pose::Inside),
     }
 }
 
@@ -106,6 +109,11 @@ pub fn classify(model: &str) -> Option<Kind> {
             "pavillon",
         ]) {
             Kind::Play
+        } else if has(&[
+            "wohn", "reihenhaus", "landhaus", "holzhaus", "bungalow", "villa", "veranda",
+            "vorstadt_", "mietshaus", "altbau",
+        ]) {
+            Kind::Home
         } else {
             return None;
         },
@@ -129,6 +137,8 @@ pub struct Place {
     pub spot: [f32; 2],
     pub face: [f32; 2],
     pub users: u8,
+    /// Nearest sidewalk node (where people step off toward the place).
+    pub node: i32,
 }
 
 /// Pull of the places reaches this far (m).
@@ -225,7 +235,9 @@ mod tests {
         assert_eq!(classify("altstadt/haus_bar"), Some(Kind::Bar));
         assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
         assert_eq!(classify("parkbank"), Some(Kind::Bench));
-        assert_eq!(classify("haeuser/wohnhaus"), None);
+        assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
+        assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
+        assert_eq!(classify("baeume/eiche"), None);
         assert_eq!(classify("plaetze/zeitungskiosk"), Some(Kind::Stall));
         assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
         assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));

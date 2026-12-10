@@ -1,5 +1,5 @@
 class_name HouseBar
-extends HBoxContainer
+extends HFlowContainer
 ## Dock bar for "House", "District", "Greenery" and "Demolish": district and model, swap,
 ## reroll, greenery mode, mix, density, variety, radius, save. Reports every
 ## change as [signal config_changed] (dictionary) to [BuildHouses].
@@ -28,6 +28,8 @@ var _objects: Array[String] = [""]
 var _spins := {}
 var _status: Label
 var _quarters: Array[String] = []
+## Thumbnail window on the right; the build mode adds it to the dock.
+var browser := HouseBrowser.new()
 var _keys: Array[String] = []
 ## Tabs of the chosen city in [member _quarter] (home city: [member _quarters]).
 var _tabs: Array[String] = []
@@ -50,13 +52,29 @@ func _ready() -> void:
 	_status.add_theme_font_size_override("font_size", 8)
 	add_child(_status)
 	show_section("")
-	_fill_models()
+	browser.city_selected.connect(
+		func(i: int) -> void:
+			_city.select(i)
+			_fill_tabs()
+	)
+	browser.tab_selected.connect(
+		func(i: int) -> void:
+			_quarter.select(i)
+			_fill_models()
+	)
+	browser.model_selected.connect(
+		func(i: int) -> void:
+			_model.select(i)
+			_emit()
+	)
+	_fill_tabs()
 
 
 func show_section(id: String) -> void:
 	for k: String in _sections:
 		(_sections[k] as Control).visible = k == id
 	visible = not id.is_empty()
+	browser.visible = id == "house"
 	if id == "district":
 		_emit_quarter(_dq.selected)
 	elif not id.is_empty():
@@ -77,8 +95,10 @@ func select_key(key: String) -> bool:
 		var mi := keys.find(key)
 		if mi >= 0:
 			_quarter.select(qi)
+			browser.mark_tab(qi)
 			_fill_models()
 			_model.select(mi)
+			browser.mark(mi)
 			_emit()
 			return true
 	return false
@@ -109,7 +129,11 @@ func _house_row() -> Array:
 	_swap.text = "Tauschen"
 	_swap.focus_mode = Control.FOCUS_NONE
 	_swap.toggled.connect(func(_on: bool) -> void: _emit())
-	return [_city, _quarter, _model, _swap, _hint("R dreht · Alt frei")]
+	# The choice lives in the window on the right ([HouseBrowser]); the lists stay
+	# hidden as the selection state.
+	for o: OptionButton in [_city, _quarter, _model]:
+		o.visible = false
+	return [_city, _quarter, _model, _swap, _hint("Haus rechts wählen · R dreht · Alt frei")]
 
 
 func _district_row() -> Array:
@@ -188,6 +212,9 @@ func _fill_models() -> void:
 			_model.add_icon_item(tex, BuildingCatalog.label_of(k))
 		else:
 			_model.add_item(BuildingCatalog.label_of(k))
+	if not _keys.is_empty():
+		_model.select(0)
+	browser.set_models(_keys, _model.selected)
 	_emit()
 
 
@@ -196,8 +223,18 @@ func _fill_tabs() -> void:
 	var home := _city_name() == CityCatalog.HOME
 	_tabs = _quarters if home else HouseCatalog.tabs_in(_city_name())
 	_quarter.clear()
+	var labels: Array = []
 	for t: String in _tabs:
-		_quarter.add_item(BuildingCatalog.area_label(t) if home else t)
+		var label := BuildingCatalog.area_label(t) if home else t
+		_quarter.add_item(label)
+		labels.append(label)
+	if not _tabs.is_empty():
+		_quarter.select(0)
+	var cities: Array = []
+	for i: int in _city.item_count:
+		cities.append(_city.get_item_text(i))
+	browser.set_cities(cities, _city.selected)
+	browser.set_tabs(labels, _quarter.selected)
 	_fill_models()
 
 

@@ -65,6 +65,9 @@ func go_home(body: Node3D, back: Dictionary) -> void:
 		return
 	busy = true
 	_back = back
+	if back.is_empty():
+		# Started at home (or came in from the street): leave through this house door.
+		_back = {"door": body.global_position}
 	await _fade_to(1.0)
 	site = _streamer.open_instance(start_key, 0, body.global_position)
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
@@ -87,9 +90,11 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	busy = true
 	await _fade_to(1.0)
 	var back_room: InteriorRoom = null
-	if not _back.is_empty():
+	if _back.has("site"):
 		back_room = _streamer.room_of(int(_back["site"]))
-	if back_room != null:
+	if _back.has("door"):
+		body.global_position = _back["door"]
+	elif back_room != null:
 		body.global_position = back_room.to_global(back_room.lift_point(int(_back["lift"])))
 	else:
 		body.global_position = fallback

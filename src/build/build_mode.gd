@@ -120,8 +120,11 @@ func _build_nodes() -> void:
 	dock.add_extra(roads.bar)
 	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
 	dock.add_extra(houses.bar)
+	dock.add_child(houses.bar.browser)
 	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
+	dock.save_pressed.connect(roads.save)
+	dock.preview_pressed.connect(enter_preview)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam)
@@ -178,6 +181,7 @@ func enter_build(first: bool = false) -> void:
 		spot = Vector2(_bird.target.x, _bird.target.z)
 		height = cam.height
 	mode = BuildSwitch.Mode.BAUEN
+	preview = false
 	_set_play_processing(false)
 	_env.fog_depth_end = FOG_END
 	cam.active = true
@@ -191,6 +195,45 @@ func enter_build(first: bool = false) -> void:
 	_sync_plans()
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
+
+
+## Preview from the editor: bird's-eye view over the city without a player car.
+## A left click puts a figure there; Esc goes back to the bird, B/Esc back to the editor.
+var preview := false
+
+
+func enter_preview() -> void:
+	if mode == BuildSwitch.Mode.SPIELEN or maps.blocking():
+		return
+	preview = true
+	enter_play()
+
+
+## Left click in the preview's bird view: a figure appears at the clicked point.
+func preview_click(screen: Vector2) -> bool:
+	if not preview or mode != BuildSwitch.Mode.SPIELEN:
+		return false
+	if _modes.mode != PlayerModeSwitch.Mode.VOGEL:
+		return false
+	var from := _bird.project_ray_origin(screen)
+	var dir := _bird.project_ray_normal(screen)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 5000.0)
+	var res := _bird.get_world_3d().direct_space_state.intersect_ray(q)
+	var hit := Vector2.ZERO
+	if not res.is_empty():
+		var p: Vector3 = res["position"]
+		hit = Vector2(p.x, p.z)
+	else:
+		# No collider (e.g. flat ground without a body): ground plane y = 0.
+		if absf(dir.y) < 0.0001:
+			return false
+		var t := -from.y / dir.y
+		if t < 0.0:
+			return false
+		var p := from + dir * t
+		hit = Vector2(p.x, p.z)
+	_modes.put(hit, _bird.yaw + PI, PlayerModeSwitch.Mode.FUSS)
+	return true
 
 
 func enter_play() -> void:
@@ -212,7 +255,11 @@ func enter_play() -> void:
 	_set_play_processing(true)
 	_bird.target = Vector3(spot.x, 0.0, spot.y)
 	_bird.make_current()
-	BuildPlayer.put_car(map, _life, _drive, _modes, spot)
+	if preview:
+		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.VOGEL)
+		_hint.text = "VORSCHAU · Klick: Figur absetzen · Esc: zurück zum Vogel · B: zurück zum Editor"
+	else:
+		BuildPlayer.put_car(map, _life, _drive, _modes, spot)
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
 
@@ -271,6 +318,25 @@ func _process(delta: float) -> void:
 		)
 
 
+## Ctrl/Cmd+Z, +Y, +S before the GUI: a focused number field (radius, strength)
+## would otherwise swallow them. Free text fields (map name) keep their own undo.
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or mode != BuildSwitch.Mode.BAUEN:
+		return
+	if not (key.ctrl_pressed or key.meta_pressed):
+		return
+	if key.physical_keycode not in [KEY_Z, KEY_Y, KEY_S]:
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is TextEdit or (focus is LineEdit and not (focus.get_parent() is SpinBox)):
+		return
+	if focus != null:
+		focus.release_focus()
+	if input_handler.handle(event, mode):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if input_handler.handle(event, mode):
 		get_viewport().set_input_as_handled()
@@ -292,6 +358,12 @@ func _setup_input() -> void:
 	input_handler.plan = toggle_plan
 	input_handler.areas = _toggle_areas
 	input_handler.overlay = visuals.set_visible
+	input_handler.save = roads.save
+	input_handler.fold = dock.tools.toggle_collapsed
+	input_handler.preview = enter_preview
+	input_handler.preview_click = preview_click
+	input_handler.in_preview = func() -> bool: return preview
+	input_handler.bird_view = func() -> bool: return _modes.mode == PlayerModeSwitch.Mode.VOGEL
 	input_handler.overlay_on = visuals.overlay.visible
 	input_handler.pick = func(e: InputEvent) -> bool:
 		return BuildPick.try(e, dock, pointer, houses, roads)

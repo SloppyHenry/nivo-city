@@ -18,6 +18,15 @@ var redo: Callable
 var plan: Callable
 var areas: Callable
 var overlay: Callable
+var save: Callable
+var fold: Callable
+var preview: Callable
+## In the preview: left click (screen position) puts a figure; true if handled.
+var preview_click: Callable
+## True while the editor preview runs.
+var in_preview: Callable
+## True while the player is in bird view (Esc there leaves the preview).
+var bird_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
@@ -45,6 +54,9 @@ func _dispatch(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 		return true
 	if mode == BuildSwitch.Mode.BAUEN:
 		return _mouse(event)
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		return preview_click.is_valid() and preview_click.call(mb.position)
 	return false
 
 
@@ -56,6 +68,19 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	if key.physical_keycode == KEY_M and mode == BuildSwitch.Mode.BAUEN:
 		if maps.handle_key(key):
 			return true
+	if key.physical_keycode == KEY_F5 and mode == BuildSwitch.Mode.BAUEN:
+		preview.call()
+		return true
+	if (
+		key.physical_keycode == KEY_ESCAPE
+		and mode != BuildSwitch.Mode.BAUEN
+		and in_preview.is_valid()
+		and in_preview.call()
+		and bird_view.is_valid()
+		and bird_view.call()
+	):
+		to_build.call()
+		return true
 	if key.physical_keycode == KEY_B:
 		if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:
 			play.call()
@@ -111,6 +136,10 @@ func _build_key(key: InputEventKey) -> bool:
 			overlay.call(overlay_on)
 		KEY_V:
 			areas.call()
+		KEY_H:
+			if ctrl:
+				return false
+			fold.call()
 		KEY_Z:
 			if not ctrl:
 				return false
@@ -122,6 +151,10 @@ func _build_key(key: InputEventKey) -> bool:
 			if not ctrl:
 				return false
 			redo.call()
+		KEY_S:
+			if not ctrl or not save.is_valid():
+				return false
+			save.call()
 		_:
 			return false
 	return true

@@ -66,8 +66,7 @@ func zoom_by(delta: float) -> void:
 
 ## Change view angle (D-pad).
 func turn_by(delta: float) -> void:
-	yaw += delta
-	_apply()
+	turn(delta)
 
 
 ## Right-drag pans, otherwise like [EditorCamera].
@@ -76,7 +75,7 @@ func handle_input(event: InputEvent) -> void:
 		return
 	var mm := event as InputEventMouseMotion
 	if mm != null and mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-		target -= mm.relative.rotated(-deg_to_rad(yaw)) * (height / 400.0)
+		target -= view_dir(mm.relative) * (height / 400.0)
 		_fly_to = null
 		_apply()
 		return

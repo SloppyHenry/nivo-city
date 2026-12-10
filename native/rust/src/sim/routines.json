@@ -1,0 +1,60 @@
+{
+  "_doc": "Daily routines of residents. 'do' is home, work, walk or a list of place kinds (Shop, Food, Bar, Bench, Table, Stop, Poster, Bin, Fountain, Play, Stall, Sight). Kinds missing on a map mean walking around instead, so every routine works on every map.",
+  "routines": [
+    {
+      "id": "worker",
+      "weight": 5,
+      "day": [
+        { "from": 6.5, "do": "home" },
+        { "from": 7.5, "do": ["Food", "Stall"] },
+        { "from": 8.0, "do": "work" },
+        { "from": 12.5, "do": ["Food", "Bench", "Table"] },
+        { "from": 13.25, "do": "work" },
+        { "from": 17.0, "do": ["Shop", "Stall"] },
+        { "from": 18.0, "do": ["Bar", "Food", "Sight", "Bench"] },
+        { "from": 20.0, "do": "walk" },
+        { "from": 21.0, "do": "home" }
+      ]
+    },
+    {
+      "id": "night_owl",
+      "weight": 2,
+      "day": [
+        { "from": 3.0, "do": "home" },
+        { "from": 12.0, "do": ["Food"] },
+        { "from": 13.0, "do": "walk" },
+        { "from": 15.0, "do": "work" },
+        { "from": 20.0, "do": ["Bar"] },
+        { "from": 23.5, "do": ["Bar", "Food", "Sight"] }
+      ]
+    },
+    {
+      "id": "retiree",
+      "weight": 2,
+      "day": [
+        { "from": 8.5, "do": ["Stall", "Shop"] },
+        { "from": 10.0, "do": ["Bench", "Fountain", "Sight"] },
+        { "from": 11.5, "do": "walk" },
+        { "from": 12.0, "do": ["Food"] },
+        { "from": 13.0, "do": "home" },
+        { "from": 15.0, "do": ["Bench", "Table", "Play", "Sight"] },
+        { "from": 17.0, "do": "walk" },
+        { "from": 18.0, "do": "home" }
+      ]
+    },
+    {
+      "id": "student",
+      "weight": 3,
+      "day": [
+        { "from": 7.5, "do": ["Stop", "Food"] },
+        { "from": 8.0, "do": "work" },
+        { "from": 13.0, "do": ["Food", "Play", "Table"] },
+        { "from": 14.0, "do": "walk" },
+        { "from": 15.0, "do": ["Play", "Bench", "Sight", "Shop"] },
+        { "from": 18.0, "do": "home" },
+        { "from": 20.0, "do": ["Bar", "Food"] },
+        { "from": 23.0, "do": "home" }
+      ]
+    }
+  ]
+}

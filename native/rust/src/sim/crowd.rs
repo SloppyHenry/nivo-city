@@ -8,6 +8,7 @@ use super::crowd_dogs::{self, Dog, Posts};
 pub use super::crowd_graph::{Crosswalks, Graph, PedLights};
 use super::crowd_groups;
 use super::crowd_places::Places;
+use super::crowd_routine::{self, Resident};
 use super::crowd_social::{self, Social};
 use super::crowd_visits::{self, Visit};
 use super::crowd_walker::Ctx;
@@ -60,6 +61,12 @@ pub struct Walker {
     /// Stopping by a place ([`crowd_visits`]) and the time until looking around again.
     pub visit: Option<Visit>,
     pub visit_rest: f32,
+    /// Nodes still to walk to the destination, last one next ([`super::crowd_route`]).
+    pub route: Vec<i32>,
+    /// Node the person is heading for (-1 = picks one freely).
+    pub goal: i32,
+    /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
+    pub resident: Option<Resident>,
 }
 
 pub struct Crowd {
@@ -104,6 +111,15 @@ impl Crowd {
         let Some(old) = self.walkers.get(i) else {
             return false;
         };
+        if old.resident.is_some() {
+            return false; // residents live their day; they are not recycled
+        }
+        self.reset(i, start)
+    }
+
+    /// Puts person `i` at node `start`, keeping dog and resident (not on a crossing).
+    pub(super) fn reset(&mut self, i: usize, start: i32) -> bool {
+        let old = &self.walkers[i];
         if old.follow.is_some() || matches!(old.state, State::Cross | State::Wait) || start < 0 {
             return false;
         }
@@ -111,9 +127,11 @@ impl Crowd {
             return false;
         }
         let (id, speed, dog) = (old.id, old.speed, old.dog.is_some());
+        let resident = old.resident.clone();
         crowd_visits::cancel(self, i);
         self.walkers[i] = self.fresh(id, speed, start);
         self.walkers[i].dog = dog.then(Dog::new);
+        self.walkers[i].resident = resident;
         true
     }
 
@@ -140,6 +158,9 @@ impl Crowd {
             dog: None,
             visit: None,
             visit_rest: 0.0,
+            route: Vec::new(),
+            goal: -1,
+            resident: None,
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -218,6 +239,7 @@ impl Crowd {
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
         crowd_groups::shape(self, delta as f32, &run);
+        crowd_routine::step(self, delta as f32, &run);
         crowd_visits::decide(self, delta as f32, &run);
         crowd_dog_walk::walk(self, delta as f32, &run);
         self.bumpers = bumpers;

@@ -23,6 +23,8 @@ var _free := false
 var _screen := Vector2.ZERO
 var _painting := false
 var _stroke := {}
+## Centers of the street strips filled in the current stroke.
+var _strips: Array[Vector2] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -84,6 +86,7 @@ func release() -> void:
 	if _painting:
 		_painting = false
 		_stroke.clear()
+		_strips.clear()
 		actions.end_group("Viertel malen")
 
 
@@ -107,12 +110,41 @@ func _press_demolish() -> bool:
 
 func _paint_here() -> bool:
 	var b := blocks.block_at(_pos)
-	if b == null or _stroke.has(b):
+	if b == null:
+		return _paint_strip()
+	if _stroke.has(b):
 		return false
 	_stroke[b] = true
 	var q := quarter if not quarter.is_empty() else b.area_name
 	actions.fill_block_async(b, HouseCatalog.keys_of(q), _rng.randi(), q)
 	return true
+
+
+## No enclosed block: fills a lot strip along the nearest street instead.
+func _paint_strip() -> bool:
+	var s := _strip()
+	if s == null:
+		return false
+	var c := HouseStrip.center(s)
+	for done: Vector2 in _strips:
+		if done.distance_to(c) < HouseStrip.LENGTH * 0.9:
+			return false
+	_strips.append(c)
+	var q := quarter if not quarter.is_empty() else _quarter_or_default(s)
+	actions.fill_block_async(s, HouseCatalog.keys_of(q), _rng.randi())
+	return true
+
+
+func _strip() -> BlockFinder.Block:
+	return HouseStrip.at(_pos, actions.bands_near(_pos, HouseStrip.REACH + 30.0))
+
+
+func _quarter_or_default(s: BlockFinder.Block) -> String:
+	var q := HouseBlocks.quarter_of(s, actions.map.districts)
+	if q.is_empty():
+		var all := HouseCatalog.quarters()
+		q = all[0] if not all.is_empty() else ""
+	return q
 
 
 func _keys_for(b: BlockFinder.Block) -> Array[String]:
@@ -158,11 +190,17 @@ func _show_block(text: String = "") -> void:
 	if b == null:
 		preview.clear()
 		if tool == Tool.DISTRICT:
+			# Along a street a lot strip stands in for the missing block.
+			var s := _strip() if blocks.is_ready() else null
+			if s != null:
+				preview.show_outline(s.polygon)
+				_say("Klicken/Ziehen: entlang der Straße bebauen", true)
+				return
 			# Say why nothing happens here instead of staying silent.
 			if not blocks.is_ready():
 				_say("Blöcke werden berechnet …", false)
 			else:
-				_say("Kein Block: Fläche erst ganz mit Straßen umschließen", false)
+				_say("Hier geht es nicht: näher an eine Straße oder Block umschließen", false)
 		elif label != null:
 			label.visible = false
 		return

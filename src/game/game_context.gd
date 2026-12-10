@@ -8,6 +8,8 @@ enum Net { NONE, HOST, JOIN }
 static var play_only: bool = false
 ## Opens the "New map" dialog right when the build mode starts.
 static var open_new_map: bool = false
+## Asks "open existing / new map" when the build mode starts (from the main menu).
+static var ask_map_start: bool = false
 ## Save game (already validated) that is applied after the world has loaded.
 static var pending_save: Dictionary = {}
 ## Profile {name, avatar} from the editor that the client sends to the server with `hallo`.
@@ -37,6 +39,7 @@ static var menu_notice: String = ""
 static func reset() -> void:
 	play_only = false
 	open_new_map = false
+	ask_map_start = false
 	pending_save = {}
 	notice = ""
 	pending_profile = {}

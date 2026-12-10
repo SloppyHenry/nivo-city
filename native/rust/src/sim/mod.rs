@@ -16,6 +16,8 @@ pub mod crowd_groups;
 pub mod crowd_moves;
 pub mod crowd_node;
 pub mod crowd_places;
+pub mod crowd_route;
+pub mod crowd_routine;
 pub mod crowd_social;
 pub mod crowd_steer;
 pub mod crowd_visits;
