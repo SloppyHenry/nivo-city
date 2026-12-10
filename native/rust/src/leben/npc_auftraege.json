@@ -1,0 +1,41 @@
+[
+	{
+		"id": "leine_paulsen",
+		"npc": "npc:tierarzt",
+		"titel": "Leine zu Frau Paulsen",
+		"text": "Dr. Wolke gibt dir eine Hundeleine mit. Bring sie Frau Paulsen.",
+		"mitgeben": [{"id": "leine", "anzahl": 1}],
+		"braucht": [{"id": "leine", "anzahl": 1}],
+		"lohn": 20,
+		"ruf_ansehen": 1
+	},
+	{
+		"id": "pakete_kalle",
+		"npc": "npc:haendler",
+		"titel": "Pakete für Kalle",
+		"text": "Kalle hat drei Pakete, die zu seinem Lager müssen. Keine Fragen.",
+		"mitgeben": [{"id": "paket", "anzahl": 3}],
+		"braucht": [{"id": "paket", "anzahl": 3}],
+		"lohn": 35,
+		"ruf_strasse": 1
+	},
+	{
+		"id": "pommes_bauhof",
+		"npc": "npc:imbiss_chefin",
+		"titel": "Pommes für den Bauhof",
+		"text": "Rosi braucht drei Tüten Pommes für die Leute vom Bauhof.",
+		"braucht": [{"id": "pommes", "anzahl": 3}],
+		"lohn": 30,
+		"ruf_ansehen": 1,
+		"belohnung": [{"id": "gutschein", "anzahl": 1}]
+	},
+	{
+		"id": "wurst_paulsen",
+		"npc": "npc:hundesitter",
+		"titel": "Currywurst für Frau Paulsen",
+		"text": "Frau Paulsen hat keine Zeit zum Kochen. Zwei Currywurst, bitte.",
+		"braucht": [{"id": "currywurst", "anzahl": 2}],
+		"lohn": 25,
+		"ruf_ansehen": 1
+	}
+]

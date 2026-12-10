@@ -1,4 +1,4 @@
-//! A player's life: reputation, property, jobs and contacts (docs/concepts/PHASE0_SYSTEMS.md).
+//! A player's life: reputation, property, jobs, contacts and inventory (docs/concepts/PHASE0_SYSTEMS.md).
 //!
 //! Pure logic without Godot types, checked with `cargo test`. Times are Unix seconds handed in
 //! by the caller, so nothing ticks: progress is settled when someone looks. The Godot binding
@@ -11,13 +11,16 @@ pub mod besitz;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod handy;
+pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
 pub mod laden;
 mod lesen;
 pub mod markt;
 mod markt_node;
+pub mod minispiel;
 mod node;
+pub mod npc_auftrag;
 pub mod post;
 mod post_node;
 mod praesenz;
@@ -28,8 +31,11 @@ use serde::Serialize;
 
 use besitz::{Fahrzeug, Immobilie};
 use geraet::{Geraet, Huelle};
+use inventar::Posten;
 use jobs::Schicht;
 use kontakte::Kontakt;
+use minispiel::Minispiel;
+use npc_auftrag::NpcAuftrag;
 use ruf::Ruf;
 
 /// The player section `leben`.
@@ -48,6 +54,14 @@ pub struct Leben {
     pub aktives_handy: String,
     /// Paid apps; they can be installed again for free.
     pub apps_gekauft: Vec<String>,
+    /// Carried items (`inventar.rs`).
+    pub inventar: Vec<Posten>,
+    /// The taken NPC order (`npc_auftrag.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub npc_auftrag: Option<NpcAuftrag>,
+    /// The current or last mini-game round (`minispiel.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minispiel: Option<Minispiel>,
 }
 
 impl Leben {
@@ -63,6 +77,9 @@ impl Leben {
             huellen: Vec::new(),
             aktives_handy: geraet::KATALOG.start.id.clone(),
             apps_gekauft: Vec::new(),
+            inventar: Vec::new(),
+            npc_auftrag: None,
+            minispiel: None,
         }
     }
 }
@@ -82,6 +99,15 @@ pub enum Fehler {
     KontaktDoppelt,
     KontaktUnbekannt,
     KontaktNurSpieler,
+    InventarVoll,
+    GegenstandFehlt,
+    GegenstandUnbekannt,
+    AuftragLaeuft,
+    KeinAuftrag,
+    AuftragUnbekannt,
+    MinispielFalsch,
+    RundenVorbei,
+    KeinMinispiel,
 }
 
 impl Fehler {
@@ -98,6 +124,15 @@ impl Fehler {
             Fehler::KontaktDoppelt => "Den Kontakt hast du schon",
             Fehler::KontaktUnbekannt => "Diesen Kontakt gibt es nicht",
             Fehler::KontaktNurSpieler => "Nur Mitspieler kann man selbst speichern",
+            Fehler::InventarVoll => "Dafür ist in deinem Inventar kein Platz",
+            Fehler::GegenstandFehlt => "Das hast du nicht dabei",
+            Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
+            Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
+            Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
+            Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",
+            Fehler::MinispielFalsch => "Das gibt es bei dieser Arbeit nicht",
+            Fehler::RundenVorbei => "Für diese Schicht ist genug gespielt",
+            Fehler::KeinMinispiel => "Gerade läuft keine Runde",
         }
     }
 }

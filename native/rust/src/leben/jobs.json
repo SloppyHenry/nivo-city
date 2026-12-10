@@ -5,7 +5,8 @@
 		"dauer": 480,
 		"lohn": 48,
 		"ruf_ansehen": 1,
-		"kontakt": "npc:imbiss_chefin"
+		"kontakt": "npc:imbiss_chefin",
+		"minispiel": "theke"
 	},
 	{
 		"id": "strasse_kehren",
