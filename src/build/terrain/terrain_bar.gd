@@ -7,7 +7,7 @@ signal brush_changed(mode: int, radius: float, strength: float, soil: int)
 signal generate_pressed(params: Dictionary)
 signal save_pressed
 
-const MODES: Array[String] = ["Heben", "Senken", "Glätten", "Ebnen", "Wasser", "Land", "Boden"]
+const MODES: Array[String] = TerrainBrush.NAMES
 
 var _mode: OptionButton
 var _soil: OptionButton
@@ -21,6 +21,10 @@ func _ready() -> void:
 	_mode = OptionButton.new()
 	for m: String in MODES:
 		_mode.add_item(m)
+	_mode.set_item_tooltip(
+		TerrainBrush.Mode.ANGLEICHEN,
+		"Startpunkt anklicken und ziehen: die Höhe des Startpunkts wird übernommen"
+	)
 	_mode.item_selected.connect(func(_i: int) -> void: _emit())
 	add_child(_mode)
 	_soil = OptionButton.new()

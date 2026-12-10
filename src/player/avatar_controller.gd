@@ -30,6 +30,8 @@ var body: Avatar
 ## Interiors: `func(from: Vector3, to: Vector3) -> Variant`; a Vector3 replaces
 ## the lot collision (walls, floor height), null means outdoors.
 var blocker: Callable = Callable()
+## Outdoor ground height (x, z) -> y; empty: flat at 0.
+var ground: Callable = Callable()
 ## Interiors: `func(pivot: Vector3, at: Vector3) -> Vector3`, moves the camera in front of walls.
 var camera_clip: Callable = Callable()
 ## Profile the figure is built from.
@@ -154,7 +156,7 @@ func _collide(p: Vector3) -> Vector3:
 	var q := Vector2(p.x, p.z)
 	if walls != null:
 		q = walls.push_out(q, RADIUS)
-		return Vector3(q.x, 0.0, q.y)
+		return Vector3(q.x, _ground_y(q, p.y), q.y)
 	for r: Rect2 in lots:
 		var grown: Rect2 = r.grow(RADIUS)
 		if not grown.has_point(q):
@@ -172,4 +174,10 @@ func _collide(p: Vector3) -> Vector3:
 			q.y = grown.position.y
 		else:
 			q.y = grown.end.y
-	return Vector3(q.x, 0.0, q.y)
+	return Vector3(q.x, _ground_y(q, p.y), q.y)
+
+
+func _ground_y(q: Vector2, near: float) -> float:
+	if not ground.is_valid():
+		return 0.0
+	return float(ground.call(q.x, q.y, near))

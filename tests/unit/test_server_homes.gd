@@ -34,3 +34,21 @@ func test_start_spot_is_inside_own_apartment() -> void:
 	var spot := ServerHomes.spot_of(life, _homes(), "p1")
 	assert_true(ServerPlace.is_home(spot.get("ort", {})), "Start in der Wohnung")
 	assert_eq(str(spot["ort"]["gebaeude"]), "wohnung:p1")
+
+
+func test_spot_names_the_house() -> void:
+	var homes: Array[Dictionary] = [
+		{"id": "wolkenkratzer/a@1,2", "x": 1.0, "z": 2.0, "plaetze": 30, "tuer_x": 1.0, "tuer_z": 5.0, "yaw": 0.0}
+	]
+	var life := {"immobilien": [{"id": "wohnung@wolkenkratzer/a@1,2", "typ": "wohnung"}]}
+	var spot := ServerHomes.spot_of(life, homes, "p1")
+	assert_eq(str(spot["ort"]["haus"]), "wolkenkratzer/a@1,2")
+
+
+func test_apartment_kind_by_group() -> void:
+	var h := InteriorHome.new()
+	h.start_key = "innen/wohnen/einzimmer"
+	h.kinds = {"wolkenkratzer": "innen/wohnen/penthouse"}
+	assert_eq(h.kind_for("wolkenkratzer/a@1,2"), "innen/wohnen/penthouse")
+	assert_eq(h.kind_for("unbekannt/x@0,0"), "innen/wohnen/einzimmer")
+	h.free()

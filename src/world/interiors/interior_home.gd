@@ -17,6 +17,8 @@ const PLACE := {"gebaeude": "wohnung:", "stock": 0}
 ## Index of the open apartment in the streamer, -1 if none.
 var site := -1
 var start_key := ""
+## Building group -> apartment model (e.g. "wolkenkratzer" -> penthouse).
+var kinds: Dictionary = {}
 var entrances: PackedStringArray = []
 var busy := false
 var _streamer: InteriorStreamer = null
@@ -31,6 +33,7 @@ func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
 	if data is Dictionary:
 		start_key = str((data as Dictionary).get("start_wohnung", ""))
 		entrances = PackedStringArray((data as Dictionary).get("eingang", []))
+		kinds = (data as Dictionary).get("arten", {})
 	_fade.color = NeonPalette.NIGHT_SKY
 	_fade.modulate.a = 0.0
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,8 +62,15 @@ func at_door(p: Vector3) -> bool:
 	return Vector2(door.x - p.x, door.z - p.z).length() <= DOOR_REACH
 
 
-## Fade out, load the apartment, put [body] in, fade in. [back]: way back.
-func go_home(body: Node3D, back: Dictionary) -> void:
+## Apartment model for the house [param house_id] ("group/model@x,z"); start
+## apartment for unknown groups.
+func kind_for(house_id: String) -> String:
+	return str(kinds.get(house_id.get_slice("/", 0), start_key))
+
+
+## Fade out, load the apartment of house [param house_id], put [body] in, fade in.
+## [back]: way back.
+func go_home(body: Node3D, back: Dictionary, house_id: String = "") -> void:
 	if busy or start_key.is_empty() or site >= 0:
 		return
 	busy = true
@@ -69,7 +79,7 @@ func go_home(body: Node3D, back: Dictionary) -> void:
 		# Started at home (or came in from the street): leave through this house door.
 		_back = {"door": body.global_position}
 	await _fade_to(1.0)
-	site = _streamer.open_instance(start_key, 0, body.global_position)
+	site = _streamer.open_instance(kind_for(house_id), 0, body.global_position)
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
 	while room() == null and Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame

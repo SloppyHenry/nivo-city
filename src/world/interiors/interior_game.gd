@@ -90,6 +90,21 @@ static func site_id(model_key: String, xf: Transform3D) -> String:
 	return "%s@%d,%d" % [model_key, roundi(xf.origin.x), roundi(xf.origin.z)]
 
 
+## Id of the building nearest to [param p] ("" without buildings).
+func _nearest_id(p: Vector3) -> String:
+	var best := ""
+	var best_d := INF
+	for id: String in _ids:
+		var at := id.get_slice("@", 1).split(",")
+		if at.size() != 2:
+			continue
+		var d := Vector2(float(at[0]) - p.x, float(at[1]) - p.z).length_squared()
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
+
+
 func site_count() -> int:
 	return _ids.size()
 
@@ -140,7 +155,10 @@ func _show_hint(site: int) -> void:
 func enter_saved(p: Dictionary) -> void:
 	scan_city()
 	if ServerPlace.is_home(p) and _modes.avatar != null:
-		home.go_home(_modes.avatar, {})
+		var house := str(p.get("haus", ""))
+		if house.is_empty():
+			house = _nearest_id(_modes.avatar.global_position)
+		home.go_home(_modes.avatar, {}, house)
 		return
 	var site: int = _by_id.get(str(p.get("gebaeude", "")), -1)
 	if site < 0:
@@ -271,7 +289,7 @@ func _on_floor_chosen(floor_index: int, site: int, lift: int) -> void:
 
 func _on_home(site: int, lift: int) -> void:
 	_close_panel()
-	home.go_home(_avatar, {"site": site, "lift": lift})
+	home.go_home(_avatar, {"site": site, "lift": lift}, _ids[site])
 
 
 func _on_lift_arrived(_site: int, _floor: int) -> void:
