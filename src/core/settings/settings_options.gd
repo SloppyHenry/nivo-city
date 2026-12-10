@@ -10,6 +10,7 @@ enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 enum Shadows { OFF, LOW, HIGH }
 enum ViewDistance { NEAR, MEDIUM, FAR }
 enum Preset { LOW, MEDIUM, HIGH, ULTRA, CUSTOM }
+enum HudStyle { NEON, GEDAEMPFT, SCHLICHT }
 
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720),
@@ -47,6 +48,8 @@ const PRESET_VALUES: Array[int] = [
 	Preset.LOW, Preset.MEDIUM, Preset.HIGH, Preset.ULTRA, Preset.CUSTOM
 ]
 
+const HUD_STYLE_VALUES: Array[int] = [HudStyle.NEON, HudStyle.GEDAEMPFT, HudStyle.SCHLICHT]
+
 const WINDOW_MODE_LABELS: PackedStringArray = [
 	"Fenster",
 	"Rahmenloses Fenster",
@@ -64,6 +67,7 @@ const PRESET_LABELS: PackedStringArray = [
 	"Ultra",
 	"Benutzerdefiniert",
 ]
+const HUD_STYLE_LABELS: PackedStringArray = ["Neon", "Gedämpft", "Schlicht"]
 const RENDER_HEIGHT_NAMES: PackedStringArray = [
 	"Sehr grob",
 	"Grob",
@@ -104,6 +108,11 @@ static func shadows_label(value: Shadows) -> String:
 ## German label for the view distance.
 static func view_distance_label(value: ViewDistance) -> String:
 	return _label(VIEW_DISTANCE_LABELS, value)
+
+
+## German label for the HUD style.
+static func hud_style_label(value: HudStyle) -> String:
+	return _label(HUD_STYLE_LABELS, value)
 
 
 ## German label for the graphics preset.

@@ -17,7 +17,7 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 		game.net.name = "NetSession"
 		game.net.setup(game, game.host, world.get_node("GameClient") as GameClient)
 		game.add_child(game.net)
-	_show_status_in_play(build, world.get_node("Hud/StatusLine") as StatusLine)
+	_show_status_in_play(build, world.get_node("Hud/HudView") as HudView)
 	if GameContext.open_new_map:
 		GameContext.open_new_map = false
 		build.maps.open()
@@ -29,8 +29,8 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	return game
 
 
-## The HUD line belongs to playing; it is hidden while building.
-static func _show_status_in_play(build: BuildMode, status: StatusLine) -> void:
+## The HUD belongs to playing; it is hidden while building.
+static func _show_status_in_play(build: BuildMode, status: HudView) -> void:
 	var follow := func(mode: BuildSwitch.Mode) -> void:
 		status.visible = mode == BuildSwitch.Mode.SPIELEN
 	build.mode_changed.connect(follow)
