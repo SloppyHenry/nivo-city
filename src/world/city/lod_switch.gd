@@ -14,6 +14,8 @@ const META_FAR := &"lod_far"
 var _nodes: Array[Node3D] = []
 var _centers: PackedVector3Array = []
 var _limits: PackedFloat32Array = []
+## Inner limit of a band node ([method add_band]), -1 for near and far halves.
+var _inner: PackedFloat32Array = []
 var _fresh: Array[int] = []
 var _last := Vector3.INF
 
@@ -25,6 +27,14 @@ func add(node: Node3D, center: Vector3, limit: float, far: bool) -> void:
 	_nodes.append(node)
 	_centers.append(center)
 	_limits.append(limit)
+	_inner.append(-1.0)
+
+
+## Registers a mid stage [param node]: shown between [param inner] and [param outer]
+## around [param center], with the same hysteresis as near and far halves.
+func add_band(node: Node3D, center: Vector3, inner: float, outer: float) -> void:
+	add(node, center, outer, false)
+	_inner[-1] = inner
 
 
 ## Hangs [param mesh] as far half under [param root] (islands) and registers it.
@@ -49,9 +59,9 @@ static func wants_far(distance: float, limit: float, was_far: bool) -> bool:
 ## Shows the far ([param far]) or near half everywhere, until the next [method update]
 ## after a camera move (image comparison).
 func force(far: bool) -> void:
-	for node: Node3D in _nodes:
-		if is_instance_valid(node):
-			node.visible = node.get_meta(META_FAR) == far
+	for i: int in _nodes.size():
+		if is_instance_valid(_nodes[i]):
+			_nodes[i].visible = _inner[i] < 0.0 and _nodes[i].get_meta(META_FAR) == far
 	_fresh.clear()
 	_last = Vector3.INF
 
@@ -109,6 +119,12 @@ func _apply(i: int, eye: Vector3, initial: bool) -> void:
 		now_far = wants_far(d, _limits[i], node.get_meta(&"lod_is_far", now_far))
 	node.set_meta(&"lod_is_far", now_far)
 	node.visible = now_far == far
+	if _inner[i] >= 0.0:
+		var past := d > _inner[i]
+		if not initial:
+			past = wants_far(d, _inner[i], node.get_meta(&"lod_past_inner", past))
+		node.set_meta(&"lod_past_inner", past)
+		node.visible = node.visible and past
 
 
 func _compact() -> void:
@@ -119,7 +135,9 @@ func _compact() -> void:
 		_nodes[keep] = _nodes[i]
 		_centers[keep] = _centers[i]
 		_limits[keep] = _limits[i]
+		_inner[keep] = _inner[i]
 		keep += 1
 	_nodes.resize(keep)
 	_centers.resize(keep)
 	_limits.resize(keep)
+	_inner.resize(keep)

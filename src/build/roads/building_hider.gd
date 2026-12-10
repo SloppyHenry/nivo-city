@@ -50,7 +50,7 @@ func show(p: GlbPlacement) -> void:
 	_hidden.erase(p)
 
 
-## The MultiMeshes (near, far) of the stack that contains [p].
+## The MultiMeshes (all stages and the shadow copy) of the stack that contains [p].
 func _multimeshes(p: GlbPlacement) -> Array[MultiMesh]:
 	var out: Array[MultiMesh] = []
 	var c := Vector2i(
@@ -59,7 +59,7 @@ func _multimeshes(p: GlbPlacement) -> Array[MultiMesh]:
 	)
 	var batch := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
-	for name: String in [label, label + CityBuildings.FERN]:
+	for name: String in BuildingBatch.names(label):
 		var inst := _city.get_node_or_null(name) as MultiMeshInstance3D
 		if inst != null:
 			out.append(inst.multimesh)

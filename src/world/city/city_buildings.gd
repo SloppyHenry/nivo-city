@@ -260,7 +260,7 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := node as GeometryInstance3D
 		var n := String(gi.name)
-		if n.ends_with(INNEN) or n.ends_with(FERN):
+		if n.ends_with(INNEN) or n.ends_with(FERN) or n.ends_with(BuildingAssets.MITTE):
 			gi.queue_free()
 		else:
 			_lod.add(gi, center, ab, false)
@@ -272,29 +272,4 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 
 ## [batch]: "group/model@zx,zz" (model and cell). Also used by the build mode ([HouseCells]).
 func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
-	var key := batch.get_slice("@", 0)
-	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
-	var ab := BuildingAssets.fern_ab(key)
-	var mesh := BuildingAssets.far_mesh(key) if far else BuildingAssets.near_mesh(key)
-	var inst := _add_multimesh(label + (FERN if far else ""), mesh, xfs)
-	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if not far:  # The coarse far stage casts the shadows, without near/far switching
-		var shade := _add_multimesh(label + "_schatten", BuildingAssets.far_mesh(key), xfs)
-		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
-	_lod.add(inst, c, ab + LodSwitch.radius_of(xfs, c), far)
-
-
-func _add_multimesh(label: String, mesh: Mesh, xfs: Array[Transform3D]) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = xfs.size()
-	mm.set_meta(InteriorCityShell.META_XFS, xfs)  # read back from the GPU costs up to 19 ms
-	for i: int in xfs.size():
-		mm.set_instance_transform(i, xfs[i])
-	var inst := MultiMeshInstance3D.new()
-	inst.name = label
-	inst.multimesh = mm
-	add_child(inst)
-	return inst
+	BuildingBatch.add(self, _lod, batch, xfs, far)

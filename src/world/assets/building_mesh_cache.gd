@@ -11,6 +11,8 @@ const SEP := "~"
 
 @export var near: ArrayMesh = null
 @export var far: Mesh = null
+## Hand-built mid stage (`_mitte` nodes), else null.
+@export var mid: ArrayMesh = null
 @export var lod: Dictionary = {}
 @export var foot: PackedVector2Array = PackedVector2Array()
 @export var anchor: Variant = null

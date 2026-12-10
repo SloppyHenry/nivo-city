@@ -24,11 +24,15 @@ const LEAVES: PackedStringArray = [
 	"_tuer_haus_r",
 	"_tuer_cafe",
 ]
-const SKIP: PackedStringArray = ["_innen", "_fern"]
+const SKIP: PackedStringArray = ["_innen", "_fern", MITTE]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
 ## Emission strength of the far facade texture (`vx_fern_*`), otherwise overexposed.
+## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
+const MITTE := "_mitte"
+## Far and mid stage suffixes (not part of the near stage or a house shell).
+const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
 const FERN_FACADE := "vx_fern_"
 const FERN_ENERGY := 0.6
 
@@ -65,6 +69,16 @@ static func near_mesh(key: String) -> ArrayMesh:
 
 static func far_mesh(key: String) -> Mesh:
 	return _entry(key)["far"]
+
+
+## Hand-built mid stage or null.
+static func mid_mesh(key: String) -> ArrayMesh:
+	return _entry(key)["mid"]
+
+
+## Mid stage from this distance to the model center (m); only with [method mid_mesh].
+static func mitte_ab(key: String) -> float:
+	return _entry(key)["mitte_ab"]
 
 
 static func fern_ab(key: String) -> float:
@@ -110,6 +124,8 @@ static func _load(key: String) -> Dictionary:
 		"aabb": raw.near.get_aabb(),
 		"near": raw.near,
 		"far": raw.far,
+		"mid": raw.mid,
+		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
 		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
 		"foot": raw.foot,
 		"anchor": raw.anchor,
@@ -129,6 +145,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near)
 	out.near = SurfaceMerger.merge(out.near)
+	out.mid = _mid(root)
 	if far.get_surface_count() == 0:
 		out.far = box_mesh(out.near.get_aabb())
 	else:
@@ -141,6 +158,15 @@ static func _raw(key: String) -> BuildingMeshCache:
 	root.free()
 	BuildingMeshCache.write(path(key), out)
 	return out
+
+
+## The `_mitte` nodes merged like the near stage, or null without them.
+static func _mid(root: Node3D) -> ArrayMesh:
+	var mid := GlbFlattener.flatten_suffix(root, MITTE, true)
+	if mid.get_surface_count() == 0:
+		return null
+	brighten_windows(mid)
+	return SurfaceMerger.merge(mid)
 
 
 static func _footprint(root: Node) -> PackedVector2Array:

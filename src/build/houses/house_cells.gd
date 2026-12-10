@@ -227,7 +227,7 @@ func _batches(c: Vector2i) -> Array[String]:
 func _rebuild_cell(c: Vector2i) -> void:
 	for b: String in _built.get(c, [] as Array[String]):
 		var label := label_of(b)
-		for n: String in [label, label + CityBuildings.FERN]:
+		for n: String in BuildingBatch.names(label):
 			var node := _city.get_node_or_null(n)
 			if node != null:
 				_city.remove_child(node)
