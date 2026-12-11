@@ -74,7 +74,7 @@ static func _add(d: Dictionary, area: String, key: String) -> void:
 static func scan_keys(dir: String = MODELS_DIR) -> Array[String]:
 	var out: Array[String] = []
 	for group: String in DirAccess.get_directories_at(dir):
-		if group == BuildingAssets.FIGURE_GROUP:
+		if BuildingAssets.is_figure_group(group):
 			continue
 		for file: String in DirAccess.get_files_at(dir + group):
 			var name := file.trim_suffix(".import")

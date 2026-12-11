@@ -127,13 +127,18 @@ static func _inputs(theme: Theme, pad: float) -> void:
 
 
 static func _slider(theme: Theme) -> void:
-	var track := box(NeonPalette.AMBIENT, NeonPalette.AMBIENT, 1.0)
+	var track := box(NeonPalette.FOG, Color(NeonPalette.UI_ACCENT, 0.55), 3.0)
+	track.content_margin_top = 3.0
+	track.content_margin_bottom = 3.0
 	theme.set_stylebox("slider", "HSlider", track)
-	var fill := box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT, 1.0)
+	var fill := box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT, 3.0)
+	fill.content_margin_top = 3.0
+	fill.content_margin_bottom = 3.0
 	theme.set_stylebox("grabber_area", "HSlider", fill)
-	theme.set_stylebox(
-		"grabber_area_highlight", "HSlider", box(NeonPalette.UI_FOCUS, NeonPalette.UI_FOCUS, 1.0)
-	)
+	var hi := box(NeonPalette.UI_FOCUS, NeonPalette.UI_FOCUS, 3.0)
+	hi.content_margin_top = 3.0
+	hi.content_margin_bottom = 3.0
+	theme.set_stylebox("grabber_area_highlight", "HSlider", hi)
 
 
 static func _tabs(theme: Theme) -> void:

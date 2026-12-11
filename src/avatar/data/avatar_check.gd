@@ -10,6 +10,7 @@ const MAX_SEED := 4294967295
 const KEYS: Array[String] = [
 	"version", "teile", "accessoires", "farben", "ausdruck", "groesse", "seed"
 ]
+const OPTIONAL_KEYS: Array[String] = ["outfit", "form"]
 const MIN_HEIGHT := 0.85
 const MAX_HEIGHT := 1.15
 
@@ -21,15 +22,16 @@ static func problem(raw: Variant) -> String:
 	if not raw is Dictionary:
 		return "Kein Profil"
 	var d: Dictionary = raw
-	if d.size() > KEYS.size() or JSON.stringify(d).length() > MAX_LENGTH:
+	if d.size() > KEYS.size() + OPTIONAL_KEYS.size() or JSON.stringify(d).length() > MAX_LENGTH:
 		return "Profil zu groß"
 	if d.keys() == ["seed"]:
 		return "" if _is_whole(d["seed"], 0, MAX_SEED) else "Ungültiger Startwert"
 	for key: String in KEYS:
 		if not d.has(key):
 			return "Angabe fehlt: %s" % key
-	if d.size() != KEYS.size():
-		return "Unbekannte Angabe"
+	for key: Variant in d:
+		if not (key is String and (KEYS.has(key) or OPTIONAL_KEYS.has(key))):
+			return "Unbekannte Angabe"
 	if not _is_whole(d["version"], AvatarConfig.VERSION, AvatarConfig.VERSION):
 		return "Unbekannte Version"
 	var parts := _parts_problem(d["teile"])
@@ -63,9 +65,15 @@ static func _parts_problem(raw: Variant) -> String:
 		return "Teile unvollständig"
 	for slot: String in expected:
 		var id: Variant = (raw as Dictionary).get(slot)
-		if not id is String or not catalog().options(slot).has(id):
+		if not id is String or not _known_part(slot, id as String):
 			return "Unbekanntes Teil: %s" % slot
 	return ""
+
+
+static func _known_part(slot: String, id: String) -> bool:
+	if catalog().options(slot).has(id):
+		return true
+	return V2Mapping.options(slot).has(id)
 
 
 static func _colors_problem(raw: Variant) -> String:
@@ -87,9 +95,15 @@ static func _rest_problem(d: Dictionary) -> String:
 		return "Zubehör fehlt"
 	var seen := {}
 	for id: Variant in worn:
-		if not id is String or not catalog().options("accessoires").has(id) or seen.has(id):
+		if not id is String or not _known_part("accessoires", id as String) or seen.has(id):
 			return "Unbekanntes Zubehör"
 		seen[id] = true
+	if d.has("outfit"):
+		if not d["outfit"] is String or not V2Mapping.OUTFITS.has(d["outfit"]):
+			return "Unbekanntes Outfit"
+	if d.has("form"):
+		if not d["form"] is String or not V2Mapping.FORMS.has(d["form"]):
+			return "Unbekannte Körperform"
 	if not d["ausdruck"] is String or not AvatarCatalog.EXPRESSIONS.has(d["ausdruck"]):
 		return "Unbekannter Ausdruck"
 	var height: Variant = d["groesse"]

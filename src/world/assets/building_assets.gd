@@ -7,8 +7,9 @@ extends RefCounted
 ## model AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
-## Folder with figure parts: not buildings, so no catalog, no far stage and no plan.
+## Folders with figure parts: not buildings, so no catalog, no far stage and no plan.
 const FIGURE_GROUP := "menschen"
+const FIGURE_GROUPS: Array[String] = ["menschen", "nivopixelv2"]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
 ## Entrance door leaves: the doorway is open, as the interior collision already treats it.
@@ -40,6 +41,11 @@ static var _bright: Dictionary = {}
 
 static var _cache: Dictionary = {}
 static var _tints: Dictionary = {}
+
+
+## True for folders that hold character models rather than city buildings.
+static func is_figure_group(group: String) -> bool:
+	return FIGURE_GROUPS.has(group)
 
 
 ## Path of the GLB for [key] ("group/model").

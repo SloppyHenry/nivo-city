@@ -18,6 +18,7 @@ const DEFAULT_CITIZEN_DENSITY: float = 1.0
 const DEFAULT_TRAFFIC_DENSITY: float = 1.0
 const DEFAULT_FOV: int = 75
 const DEFAULT_SCANLINES: bool = false
+const DEFAULT_FIGURE_STYLE: int = SettingsOptions.FigureStyle.VOXEL
 
 var _preset: int = DEFAULT_PRESET
 var _render_height: int = DEFAULT_RENDER_HEIGHT
@@ -33,6 +34,7 @@ var _citizen_density: float = DEFAULT_CITIZEN_DENSITY
 var _traffic_density: float = DEFAULT_TRAFFIC_DENSITY
 var _fov: int = DEFAULT_FOV
 var _scanlines: bool = DEFAULT_SCANLINES
+var _figure_style: int = DEFAULT_FIGURE_STYLE
 
 ## Graphics preset; CUSTOM is kept, other values are clamped.
 var preset: SettingsOptions.Preset:
@@ -146,6 +148,16 @@ var scanlines: bool:
 	set(value):
 		_scanlines = value
 
+## Character style: classic voxel figures or smooth 3D figures (NivopixelV2).
+var figure_style: SettingsOptions.FigureStyle:
+	get:
+		return _figure_style
+	set(value):
+		if SettingsOptions.FIGURE_STYLE_VALUES.has(value):
+			_figure_style = value
+		else:
+			_figure_style = DEFAULT_FIGURE_STYLE
+
 
 ## Writes all values of this section to the ConfigFile.
 func write_to(cfg: ConfigFile) -> void:
@@ -163,6 +175,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value(SECTION, "traffic_density", traffic_density)
 	cfg.set_value(SECTION, "fov", fov)
 	cfg.set_value(SECTION, "scanlines", scanlines)
+	cfg.set_value(SECTION, "figure_style", figure_style)
 
 
 ## Reads the values. Missing or wrongly typed values give the default.
@@ -195,6 +208,9 @@ func read_from(cfg: ConfigFile) -> void:
 	)
 	fov = ConfigReader.read_int(cfg, SECTION, "fov", DEFAULT_FOV)
 	scanlines = ConfigReader.read_bool(cfg, SECTION, "scanlines", DEFAULT_SCANLINES)
+	figure_style = ConfigReader.read_enum(
+		cfg, SECTION, "figure_style", DEFAULT_FIGURE_STYLE, SettingsOptions.FIGURE_STYLE_VALUES
+	)
 
 
 ## Resets all values to default.
@@ -213,6 +229,7 @@ func reset() -> void:
 	traffic_density = DEFAULT_TRAFFIC_DENSITY
 	fov = DEFAULT_FOV
 	scanlines = DEFAULT_SCANLINES
+	figure_style = DEFAULT_FIGURE_STYLE
 
 
 ## Returns an independent copy.
@@ -232,4 +249,5 @@ func duplicate_settings() -> GraphicsSettings:
 	copy.traffic_density = traffic_density
 	copy.fov = fov
 	copy.scanlines = scanlines
+	copy.figure_style = figure_style
 	return copy
