@@ -250,6 +250,16 @@ impl LifeNative {
         })
     }
 
+    /// `action`: "wegwerfen" drops `count` pieces of `item`, "verkaufen" sells them for CR.
+    #[func]
+    fn item_action(raw: GString, action: GString, item: GString, count: i64, now: i64) -> GString {
+        change(&raw, now, |leben| match action.to_string().as_str() {
+            "wegwerfen" => inventar::wegwerfen(leben, &item.to_string(), count).map(|()| None),
+            "verkaufen" => inventar::verkaufen(leben, &item.to_string(), count).map(Some),
+            _ => Err(Fehler::GegenstandUnbekannt),
+        })
+    }
+
     /// Battery and charging numbers for the apps.
     #[func]
     fn car_rates() -> GString {

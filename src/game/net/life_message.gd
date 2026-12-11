@@ -14,9 +14,10 @@ const GERAET_AENDERN := "geraet_aendern"
 ## From a companion app only: whether it is in the foreground.
 const HANDY_STATUS := "handy_status"
 const HANDY_ZEIGEN := "handy_zeigen"
-## NPC orders and mini-games (docs/concepts/INVENTORY_JOBS.md).
+## NPC orders, item actions and mini-games (docs/concepts/INVENTORY_JOBS.md).
 const NPC_AUFTRAG := "npc_auftrag"
 const MINISPIEL := "minispiel"
+const GEGENSTAND_AKTION := "gegenstand_aktion"
 
 const W := GameMessage.Kind.WHOLE
 const T := GameMessage.Kind.TEXT
@@ -33,6 +34,8 @@ const FIELDS: Dictionary = {
 	HANDY_STATUS: {"anfrage_id": W, "spieler_id": T, "offen": W},
 	HANDY_ZEIGEN: {"spieler_id": T, "id": T, "offen": W, "handy": M},
 	NPC_AUFTRAG: {"anfrage_id": W, "spieler_id": T, "aktion": T, "auftrag": T},
+	GEGENSTAND_AKTION:
+	{"anfrage_id": W, "spieler_id": T, "aktion": T, "gegenstand": T, "anzahl": W},
 	MINISPIEL:
 	{
 		"anfrage_id": W,
@@ -76,6 +79,20 @@ static func npc_order(
 		"spieler_id": player_id,
 		"aktion": action,
 		"auftrag": order,
+	}
+
+
+## [param action] "wegwerfen" or "verkaufen" for [param count] pieces of [param item].
+static func item_action(
+	request_id: int, player_id: String, action: String, item: String, count: int = 1
+) -> Dictionary:
+	return {
+		"typ": GEGENSTAND_AKTION,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"aktion": action,
+		"gegenstand": item,
+		"anzahl": count,
 	}
 
 

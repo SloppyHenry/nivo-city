@@ -57,6 +57,17 @@ static func attach(world: Node) -> void:
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+	var sweep := SweepGame3D.new()
+	sweep.name = "SweepGame3D"
+	world.add_child(sweep)
+	sweep.setup(scene, modes, world.get_node("Hud"))
+	client.state_changed.connect(sweep.show_state)
+	sweep.requested.connect(client.request)
+	var fries := FriesGame3D.new()
+	fries.name = "FriesGame3D"
+	world.add_child(fries)
+	fries.setup(scene, modes, world.get_node("Hud"))
+	client.state_changed.connect(fries.show_state)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.
@@ -100,6 +111,8 @@ static func _add_hud(hud: Node, client: GameClient) -> void:
 	var inventory := InventoryPanel.new()
 	hud.add_child(inventory)
 	client.state_changed.connect(inventory.show_state)
+	client.rejected.connect(inventory.show_refusal)
+	inventory.requested.connect(client.request)
 	var orders := OrderPanel.new()
 	hud.add_child(orders)
 	client.state_changed.connect(orders.show_state)

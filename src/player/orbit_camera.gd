@@ -10,6 +10,7 @@ const PITCH_START := -0.22
 const DIST_MIN := 2.0
 const DIST_MAX := 8.0
 const DIST_START := 4.5
+const INDOOR_DIST_MAX := 2.5
 const ZOOM_STEP := 0.5
 ## Look-at point above the figure's feet.
 const PIVOT_HEIGHT := 1.4
@@ -54,12 +55,19 @@ func view_direction() -> Vector3:
 
 
 ## Positions the camera around [param pivot]; [param delta] 0 sets it immediately.
-func follow(pivot: Vector3, lots: Array[Rect2], delta: float) -> void:
+## Optional [param clip] (`func(pivot: Vector3, at: Vector3) -> Vector3`) pulls in smoothly indoors.
+func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = Callable()) -> void:
 	var back := -view_direction()
-	var free := free_distance(pivot, back, distance, lots)
-	free = minf(
-		free, maxf(distance * grid_share(walls, pivot, pivot + back * distance), MIN_CLIPPED)
-	)
+	var indoors := walls != null and walls.blocks(pivot)
+	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
+	var free := wanted if indoors else free_distance(pivot, back, wanted, lots)
+	if not indoors:
+		free = minf(
+			free, maxf(wanted * grid_share(walls, pivot, pivot + back * wanted), MIN_CLIPPED)
+		)
+	if clip.is_valid() and is_inside_tree():
+		var clipped: Vector3 = clip.call(pivot, pivot + back * free)
+		free = minf(free, maxf(pivot.distance_to(clipped), MIN_CLIPPED))
 	if delta <= 0.0 or free < _current:
 		_current = free
 	else:
@@ -111,7 +119,7 @@ static func entry_share(from: Vector2, to: Vector2, box: Rect2) -> float:
 ## Fraction of the way from [param from] to [param to] that stays outside the buildings
 ## of [param grid] (with [constant WALL_GAP] before the wall); 1 if the way is free.
 static func grid_share(grid: FootprintGrid, from: Vector3, to: Vector3) -> float:
-	if grid == null:
+	if grid == null or grid.blocks(from):
 		return 1.0
 	var length := from.distance_to(to)
 	if length < 1e-4:

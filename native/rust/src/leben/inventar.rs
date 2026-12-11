@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::jobs::Abrechnung;
 use super::{Fehler, Leben};
 
 /// Most different stacks a player can carry.
@@ -19,6 +20,9 @@ pub struct GegenstandDef {
     pub name: String,
     /// Most pieces in one stack.
     pub stapel: i64,
+    /// Sell price in CR per piece (0 = cannot be sold).
+    #[serde(default)]
+    pub preis: i64,
 }
 
 /// One stack in the inventory; `name` is filled from the data.
@@ -128,7 +132,39 @@ pub fn posten(v: &Value) -> Vec<Posten> {
         .collect()
 }
 
-/// Adds `name` to every stack in the list `out[key]`, e.g. of an outgoing inventory.
+/// Drops `anzahl` pieces of `id` from the inventory.
+pub fn wegwerfen(leben: &mut Leben, id: &str, anzahl: i64) -> Result<(), Fehler> {
+    let def = gegenstand(id).ok_or(Fehler::GegenstandUnbekannt)?;
+    abgeben(
+        leben,
+        &[Posten {
+            id: def.id.clone(),
+            anzahl,
+        }],
+    )
+}
+
+/// Sells `anzahl` pieces of `id` for `def.preis * anzahl` CR.
+pub fn verkaufen(leben: &mut Leben, id: &str, anzahl: i64) -> Result<Abrechnung, Fehler> {
+    let def = gegenstand(id).ok_or(Fehler::GegenstandUnbekannt)?;
+    if def.preis <= 0 {
+        return Err(Fehler::GegenstandNichtVerkaeuflich);
+    }
+    abgeben(
+        leben,
+        &[Posten {
+            id: def.id.clone(),
+            anzahl,
+        }],
+    )?;
+    Ok(Abrechnung {
+        job: format!("verkauf:{}", def.id),
+        lohn: def.preis * anzahl,
+        voll: true,
+    })
+}
+
+/// Adds `name` and `preis` to every stack in the list `out[key]`, e.g. of an outgoing inventory.
 pub fn beschriften(out: &mut Value, key: &str) {
     let Some(liste) = out.get_mut(key).and_then(Value::as_array_mut) else {
         return;
@@ -137,6 +173,7 @@ pub fn beschriften(out: &mut Value, key: &str) {
         let id = item.get("id").and_then(Value::as_str).unwrap_or("");
         if let Some(def) = gegenstand(id) {
             item["name"] = Value::from(def.name.as_str());
+            item["preis"] = Value::from(def.preis);
         }
     }
 }
@@ -227,5 +264,30 @@ mod tests {
         let mut out = json!({"inventar": [{"id": "pommes", "anzahl": 10}]});
         beschriften(&mut out, "inventar");
         assert_eq!(out["inventar"][0]["name"], "Pommes-Tüte");
+        assert_eq!(out["inventar"][0]["preis"], 4);
+    }
+
+    #[test]
+    fn drop_and_sell_items() {
+        let mut leben = Leben::neu(0);
+        erhalten(&mut leben, &[p("pommes", 3), p("paket", 1)]).unwrap();
+        wegwerfen(&mut leben, "pommes", 1).unwrap();
+        assert_eq!(anzahl(&leben, "pommes"), 2);
+        let sold = verkaufen(&mut leben, "pommes", 2).unwrap();
+        assert_eq!(sold.lohn, 8);
+        assert_eq!(sold.job, "verkauf:pommes");
+        assert_eq!(anzahl(&leben, "pommes"), 0);
+        assert_eq!(
+            verkaufen(&mut leben, "paket", 1),
+            Err(Fehler::GegenstandNichtVerkaeuflich)
+        );
+        assert_eq!(
+            wegwerfen(&mut leben, "pommes", 1),
+            Err(Fehler::GegenstandFehlt)
+        );
+        assert_eq!(
+            verkaufen(&mut leben, "raumschiff", 1),
+            Err(Fehler::GegenstandUnbekannt)
+        );
     }
 }
