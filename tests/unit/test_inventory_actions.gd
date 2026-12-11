@@ -39,3 +39,17 @@ func test_inventory_panel_shows_prices_and_controls() -> void:
 	assert_true(text.contains("▸  2 × Pommes-Tüte · 4 CR"), "selected item shows cursor and price")
 	assert_true(text.contains("   1 × Paket"), "unsellable item omits price")
 	assert_true(text.contains("[V] verkaufen"), "items tab shows sell hint")
+
+
+func test_sweep_minigame_panel_text() -> void:
+	assert_eq(CounterPanel.game_for_job("strasse_kehren"), "kehren")
+	assert_eq(CounterPanel.game_for_job("pommesbude"), "theke")
+	var game := {
+		"spiel": "kehren",
+		"start": 1000,
+		"bestellungen": [[0, 2]],
+	}
+	var text := CounterPanel.text_for(game, [], [0], 1010)
+	assert_true(text.contains("KEHREN  [K]"), "sweep title shown")
+	assert_true(text.contains("Auf dem Gehweg: Laub + Dosen"), "sweep items shown")
+	assert_true(text.contains("Eingesammelt: Laub"), "collected sweep items shown")

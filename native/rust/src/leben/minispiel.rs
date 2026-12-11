@@ -10,6 +10,7 @@ use super::jobs::{self, Abrechnung};
 use super::{Fehler, Leben};
 
 pub const THEKE: &str = "theke";
+pub const KEHREN: &str = "kehren";
 /// What the counter sells, by key 1 to 4.
 pub const MENUE: [&str; 4] = ["pommes", "currywurst", "cola", "mayo"];
 pub const BESTELLUNGEN: usize = 4;
@@ -109,9 +110,23 @@ fn antworten(v: &Value) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/// Food for a good round: from 3 hits a bag of fries, with all hits a currywurst too.
-fn beute(treffer: i64) -> Vec<Posten> {
+/// Loot for a good round: food at the counter, deposit bottles when sweeping.
+fn beute(spiel: &str, treffer: i64) -> Vec<Posten> {
     let mut out = Vec::new();
+    if spiel == KEHREN {
+        if treffer >= BESTELLUNGEN as i64 {
+            out.push(Posten {
+                id: "pfandflasche".into(),
+                anzahl: 2,
+            });
+        } else if treffer >= 2 {
+            out.push(Posten {
+                id: "pfandflasche".into(),
+                anzahl: 1,
+            });
+        }
+        return out;
+    }
     if treffer >= 3 {
         out.push(Posten {
             id: "pommes".into(),
@@ -146,7 +161,7 @@ pub fn beenden(leben: &mut Leben, served: &Value, jetzt: i64) -> Result<Abrechnu
     } else {
         0
     };
-    let mut gegenstaende = beute(treffer);
+    let mut gegenstaende = beute(&spiel.spiel, treffer);
     if inventar::erhalten(leben, &gegenstaende).is_err() {
         gegenstaende.clear();
     }
@@ -171,7 +186,7 @@ pub fn beenden(leben: &mut Leben, served: &Value, jetzt: i64) -> Result<Abrechnu
 pub fn lesen(v: &Value) -> Option<Minispiel> {
     let m = v.get("minispiel")?;
     let spiel = m.get("spiel")?.as_str()?;
-    if spiel != THEKE {
+    if spiel != THEKE && spiel != KEHREN {
         return None;
     }
     let seed = m.get("seed")?.as_f64().filter(|f| *f >= 0.0)? as u64 & SEED_MASKE;
@@ -267,6 +282,17 @@ mod tests {
             beenden(&mut leben, &json!([]), 1000 + t).unwrap();
         }
         assert_eq!(starten(&mut leben, THEKE, 2000), Err(Fehler::RundenVorbei));
+    }
+
+    #[test]
+    fn sweeping_round_pays_tips_and_bottles() {
+        let mut leben = Leben::neu(0);
+        jobs::schicht_starten(&mut leben, "strasse_kehren", 1000).unwrap();
+        starten(&mut leben, KEHREN, 1010).unwrap();
+        let antwort = served(leben.minispiel.as_ref().unwrap());
+        let done = beenden(&mut leben, &antwort, 1025).unwrap();
+        assert_eq!((done.lohn, done.job.as_str()), (16, "strasse_kehren"));
+        assert_eq!(inventar::anzahl(&leben, "pfandflasche"), 2);
     }
 
     #[test]

@@ -14,7 +14,8 @@
 		"dauer": 360,
 		"lohn": 30,
 		"ruf_ansehen": 2,
-		"kontakt": "npc:bauhof_leiter"
+		"kontakt": "npc:bauhof_leiter",
+		"minispiel": "kehren"
 	},
 	{
 		"id": "hunde_ausfuehren",
