@@ -15,11 +15,14 @@ static func for_job(base: AvatarConfig, job: String) -> AvatarConfig:
 	var cfg := AvatarConfig.from_dict(base.to_dict())
 	if job == SWEEP_JOB:
 		cfg.parts["jacke"] = "warnweste"
+		cfg.colors["jacke"] = 9
 		if not cfg.accessories.has("besen"):
 			cfg.accessories.append("besen")
 	elif job == FRIES_JOB:
 		cfg.parts["kopfbedeckung"] = "kochmuetze"
 		cfg.parts["jacke"] = "schuerze"
+		cfg.colors["kopfbedeckung"] = 7
+		cfg.colors["jacke"] = 7
 		if not cfg.accessories.has("pfannenwender"):
 			cfg.accessories.append("pfannenwender")
 	return cfg
