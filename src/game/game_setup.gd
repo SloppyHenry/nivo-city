@@ -57,6 +57,12 @@ static func attach(world: Node) -> void:
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+	var sweep := SweepGame3D.new()
+	sweep.name = "SweepGame3D"
+	world.add_child(sweep)
+	sweep.setup(scene, modes, world.get_node("Hud"))
+	client.state_changed.connect(sweep.show_state)
+	sweep.requested.connect(client.request)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

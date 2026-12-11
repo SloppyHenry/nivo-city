@@ -24,6 +24,7 @@ var player: AnimationPlayer
 var face: MonitorFace
 var motion: AvatarMotion
 var phone: AvatarPhone
+var gear: JobGear
 var _rig: Node3D
 var _look: LookModifier
 var _meshes: Dictionary = {}
@@ -65,6 +66,10 @@ func _init() -> void:
 	phone.name = "Phone"
 	add_child(phone)
 	phone.setup(self, skeleton)
+	gear = JobGear.new()
+	gear.name = "JobGear"
+	add_child(gear)
+	gear.setup(self, skeleton)
 
 
 func _ready() -> void:
