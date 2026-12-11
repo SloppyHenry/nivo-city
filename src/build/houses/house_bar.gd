@@ -10,7 +10,7 @@ signal save_pressed
 ## Model chosen in the "House" list changed (for the preview image).
 signal model_changed(key: String)
 
-const GREEN_MODES: Array[String] = ["Einzeln (1)", "Pinsel (2)", "Entfernen (3)"]
+const GREEN_MODES: Array[String] = ["Einzeln (1)", "Pinsel (2)", "Entfernen (3)", "Linie (4)"]
 const PRESETS: Array[String] = ["park", "wald", "wiese"]
 const PRESET_LABELS: Array[String] = ["Park", "Wald", "Wiese"]
 

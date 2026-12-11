@@ -30,6 +30,9 @@ var bird_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
+## Screen position of the last left-button press in preview (to separate click from drag).
+var _preview_press_pos := Vector2(-1.0, -1.0)
+const PREVIEW_CLICK_SLOP := 6.0
 
 
 ## Incoming event; true if the build mode consumed it.
@@ -55,8 +58,17 @@ func _dispatch(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 	if mode == BuildSwitch.Mode.BAUEN:
 		return _mouse(event)
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-		return preview_click.is_valid() and preview_click.call(mb.position)
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed:
+			_preview_press_pos = mb.position
+			return false
+		if (
+			_preview_press_pos.x >= 0.0
+			and _preview_press_pos.distance_to(mb.position) <= PREVIEW_CLICK_SLOP
+		):
+			_preview_press_pos = Vector2(-1.0, -1.0)
+			return preview_click.is_valid() and preview_click.call(mb.position)
+		_preview_press_pos = Vector2(-1.0, -1.0)
 	return false
 
 
@@ -140,6 +152,14 @@ func _build_key(key: InputEventKey) -> bool:
 			if ctrl:
 				return false
 			fold.call()
+		KEY_I:
+			if ctrl or not pick.is_valid():
+				return false
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = cam.get_viewport().get_mouse_position()
+			pick.call(ev)
 		KEY_Z:
 			if not ctrl:
 				return false

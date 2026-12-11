@@ -188,10 +188,12 @@ func _segment_lines(pos: Vector2) -> Array:
 
 func _refresh() -> void:
 	var t0 := Time.get_ticks_usec()
+	var guides := _guide_segments()
 	var lines := _candidate_lines()
 	if lines.is_empty():
 		current = {}
 		preview.clear()
+		preview.show_guides(guides)
 		label.visible = false
 		return
 	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip())
@@ -199,9 +201,25 @@ func _refresh() -> void:
 	preview.show_lines(
 		current["lines"], current["valid"] and not demolish, editor.ground, current["found"]
 	)
-	label.show_at(_screen, RoadLabel.describe(current["info"]), current["valid"])
+	preview.show_guides(guides)
+	var info: Dictionary = current["info"]
+	if _anchor != null and _snap.has("pos"):
+		var v: Vector2 = (_snap["pos"] as Vector2) - (_anchor as Vector2)
+		if v.length() >= 0.5:
+			info["angle_deg"] = fposmod(rad_to_deg(v.angle()), 360.0)
+	label.show_at(_screen, RoadLabel.describe(info), current["valid"])
 	last_preview_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	previewed.emit(last_preview_ms)
+
+
+func _guide_segments() -> Array:
+	var out: Array = []
+	if _snap.has("guide_from") and _snap.has("pos"):
+		out.append([_snap["guide_from"], _snap["pos"]])
+	if mode == Mode.CURVE and _anchor != null and _control != null and _snap.has("pos"):
+		out.append([_anchor, _control])
+		out.append([_control, _snap["pos"]])
+	return out
 
 
 ## Houses and things already hidden (no longer obstacles).

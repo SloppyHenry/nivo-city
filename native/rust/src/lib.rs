@@ -10,6 +10,7 @@
 use godot::prelude::*;
 
 mod car_gaps;
+mod editor_fast;
 mod fern;
 mod interior;
 mod interior_slice;
@@ -23,6 +24,7 @@ mod qr_code;
 mod sim;
 mod street_clip;
 mod street_height;
+mod world_fast;
 
 /// Entry point of the extension (symbol `gdext_rust_init`).
 struct NivoCityNative;

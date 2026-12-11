@@ -52,6 +52,7 @@ pub fn wohnung(leben: &Leben) -> Option<&Immobilie> {
 }
 
 /// House id of an apartment entry.
+#[allow(dead_code)]
 pub fn haus_von(i: &Immobilie) -> &str {
     i.id.strip_prefix(PREFIX).unwrap_or(&i.id)
 }

@@ -6,14 +6,16 @@ extends Button
 const SIDE := 15.0
 
 var glyph_id: StringName = &""
+var stroke_width: float = 1.0
 
 var _glyph: Control
 
 
-func _init(id: StringName = &"", tip: String = "") -> void:
+func _init(id: StringName = &"", tip: String = "", side: float = SIDE) -> void:
 	glyph_id = id
 	tooltip_text = tip
-	custom_minimum_size = Vector2(SIDE, SIDE)
+	stroke_width = 1.5 if side >= 20.0 else 1.0
+	custom_minimum_size = Vector2(side, side)
 	focus_mode = Control.FOCUS_NONE
 	_glyph = Control.new()
 	_glyph.name = "Glyph"
@@ -50,4 +52,4 @@ func _draw_glyph() -> void:
 		var pts := PackedVector2Array()
 		for p: Vector2 in line:
 			pts.append(origin + p * scale)
-		_glyph.draw_polyline(pts, color, 1.0, true)
+		_glyph.draw_polyline(pts, color, stroke_width, true)

@@ -5,9 +5,9 @@ extends Control
 
 const IDLE_INTERVAL := 2.0
 const SLOW_INTERVAL := 10.0
-const FONT_SIZE := 8
-const WIDTH := 92.0
-const HEIGHT := 16.0
+const FONT_SIZE := 6
+const WIDTH := 66.0
+const HEIGHT := 13.0
 
 var percent := 0.0
 var last_measure_ms := 0.0
@@ -38,8 +38,11 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.name = "BudgetText"
 	_label.text = "Budget –"
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override(&"font_size", FONT_SIZE)
 	_label.add_theme_font_override(&"font", UiFonts.mono())
+	_label.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT)
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_label)
 
@@ -79,7 +82,7 @@ func show_values(pct: float, tip: String) -> void:
 		color = NeonPalette.SIGNAL_RED
 	elif pct >= MapBudget.WARN_PERCENT:
 		color = NeonPalette.SIGNAL_YELLOW
-	_fill.color = color
+	_fill.color = Color(color, 0.35)
 	var w := clampf(pct / 100.0, 0.0, 1.0) * size.x
 	_fill.size = Vector2(w, size.y)
 	_label.text = "Budget %d %%" % roundi(pct)

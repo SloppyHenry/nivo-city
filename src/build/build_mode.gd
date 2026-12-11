@@ -119,12 +119,20 @@ func _build_nodes() -> void:
 	roads.setup(map, _scene3d, _life, history, visuals.far_streets)
 	dock.add_extra(roads.bar)
 	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
+	var juice := BuildJuice.new()
+	_scene3d.add_child(juice)
+	houses.house.juice = juice
+	houses.green.juice = juice
+	roads.tool.committed.connect(
+		func(_r: Dictionary) -> void: juice.pulse(cam.target, NeonPalette.NEON_CYAN, 10.0)
+	)
 	dock.add_extra(houses.bar)
 	dock.add_child(houses.bar.browser)
 	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
 	dock.save_pressed.connect(roads.save)
 	dock.preview_pressed.connect(enter_preview)
+	dock.catalog_item_chosen.connect(_on_catalog_item)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam)
@@ -159,6 +167,22 @@ func _on_tool(id: StringName) -> void:
 	houses.set_tool(id)
 	terrain.set_active(id == &"terrain")
 	b6.set_tool(id)
+
+
+func _on_catalog_item(tool_id: StringName, key: String) -> void:
+	match tool_id:
+		&"street":
+			roads.bar.select_class(key)
+		&"house":
+			houses.house.key = key
+			dock.tools.show_thumb(BuildHelp.thumb_of(key))
+		&"district":
+			houses.house.quarter = key
+		&"green":
+			houses.green.species = [key]
+			houses.green.mode = GreenTool.Mode.SINGLE
+		&"terrain":
+			terrain.bar.select_mode(int(key))
 
 
 func _request_play() -> void:
@@ -253,7 +277,8 @@ func enter_play() -> void:
 	_layer.visible = false
 	_hint.visible = true
 	_set_play_processing(true)
-	_bird.target = Vector3(spot.x, 0.0, spot.y)
+	_bird.auto_rotate = not preview
+	_bird.jump_to(Vector3(spot.x, 0.0, spot.y))
 	_bird.make_current()
 	if preview:
 		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.VOGEL)

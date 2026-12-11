@@ -11,6 +11,12 @@ var _boxes: Array[Rect2] = []
 ## Oberkante (y) je Grundriss; INF = unbegrenzt hoch.
 var _tops := PackedFloat32Array()
 var _cells: Dictionary = {}
+var _native: RefCounted = null
+
+
+func _init() -> void:
+	if ClassDB.class_exists(&"FootprintGridNative"):
+		_native = ClassDB.instantiate(&"FootprintGridNative") as RefCounted
 
 
 ## Grid from [param polys] and the footprints of [param placed].
@@ -39,6 +45,8 @@ static func _top_of(p: GlbPlacement) -> float:
 func add(poly: PackedVector2Array, top: float = INF) -> void:
 	if poly.size() < 3:
 		return  # nothing to check without a footprint (e.g. roof parts)
+	if _native != null:
+		_native.call(&"add", poly, top)
 	var box := GlbPlacement.bounds(poly)
 	var id := _polys.size()
 	_polys.append(poly)
@@ -74,6 +82,8 @@ func overlaps(poly: PackedVector2Array) -> bool:
 
 ## true if [param p] lies inside a building (in the footprint and below its top edge).
 func blocks(p: Vector3) -> bool:
+	if _native != null:
+		return bool(_native.call(&"blocks", p))
 	var q := Vector2(p.x, p.z)
 	var c := Vector2i(floori(q.x / CELL), floori(q.y / CELL))
 	for id: int in _cells.get(c, PackedInt32Array()) as PackedInt32Array:

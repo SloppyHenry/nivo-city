@@ -5,11 +5,12 @@ extends RefCounted
 ## 100 = all chosen species equally often, size ±35 %. Plants live in
 ## [member MapData.greenery_objects]. Street furniture snaps to the sidewalk via [StreetFurnitureSnap].
 
-enum Mode { SINGLE, BRUSH, ERASE }
+enum Mode { SINGLE, BRUSH, ERASE, LINE }
 
 ## Size spread at variety 100.
 const SCALE_SPREAD := 0.35
 const MARGIN := 1.5
+const LINE_GAP := 10.0
 
 var mode := Mode.BRUSH
 var density := 2.0
@@ -21,11 +22,13 @@ var actions: HouseActions
 var cells: HouseCells
 var preview: HousePreview
 var label: RoadLabel
+var juice: BuildJuice
 ## New plants of the last stroke and duration of the last stamping in ms.
 var last_added := 0
 var last_ms := 0.0
 
 var _pos := Vector2.ZERO
+var _line_start: Variant = null
 var _screen := Vector2.ZERO
 var _down := false
 ## Alt held: don't snap furniture.
@@ -45,6 +48,7 @@ func set_preset(name: String) -> void:
 
 func cancel() -> void:
 	_down = false
+	_line_start = null
 	if preview != null:
 		preview.clear()
 	if label != null:
@@ -55,7 +59,7 @@ func motion(world: Vector2, screen: Vector2, alt: bool = false) -> void:
 	_pos = world
 	_free_place = alt
 	_screen = screen
-	if _down and mode != Mode.SINGLE:
+	if _down and (mode == Mode.BRUSH or mode == Mode.ERASE):
 		stamp()
 	_show()
 
@@ -64,10 +68,34 @@ func press() -> bool:
 	if species.is_empty():
 		return false
 	if mode == Mode.SINGLE:
-		return actions.commit("Pflanze setzen", _place_one)
+		var ok := actions.commit("Pflanze setzen", _place_one)
+		if ok and juice != null:
+			juice.pulse(_pos, NeonPalette.NEON_GREEN, 5.0)
+		return ok
+	if mode == Mode.LINE:
+		if _line_start == null:
+			_line_start = _pos
+			return true
+		var a: Vector2 = _line_start
+		_line_start = null
+		var ok := actions.commit("Grün-Reihe", func() -> void: _place_line(a, _pos))
+		if ok and juice != null:
+			juice.pulse(_pos, NeonPalette.NEON_GREEN, 8.0)
+		return ok
 	_down = true
 	actions.begin_group()
 	return stamp() > 0
+
+
+func _place_line(a: Vector2, b: Vector2) -> void:
+	var dist := a.distance_to(b)
+	var step := maxf(3.0, LINE_GAP / maxf(0.5, density * 0.5))
+	var count := maxi(2, roundi(dist / step) + 1)
+	var saved := _pos
+	for i: int in count:
+		_pos = a.lerp(b, float(i) / float(count - 1))
+		_place_one()
+	_pos = saved
 
 
 func release() -> void:

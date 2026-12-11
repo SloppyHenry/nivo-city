@@ -55,17 +55,17 @@ static func snap(
 	if not hit.is_empty():
 		var seg: Dictionary = hit["seg"]
 		return {"pos": hit["pos"], "kind": "street", "node": -1, "seg": int(seg["id"])}
-	var g: Variant = _guide(index, raw, radius * 0.7)
-	if g != null:
-		return {"pos": g, "kind": "guide", "node": -1, "seg": -1}
+	var g: Dictionary = _guide(index, raw, radius * 0.7)
+	if not g.is_empty():
+		return {"pos": g["pos"], "guide_from": g["from"], "kind": "guide", "node": -1, "seg": -1}
 	if anchor != null:
 		return _from_anchor(anchor as Vector2, raw, shift)
 	return {"pos": raw, "kind": "free", "node": -1, "seg": -1}
 
 
-## Nearest point on a guide line (extension/perpendicular) within [tol]; null without a hit.
-static func _guide(index: Array, raw: Vector2, tol: float) -> Variant:
-	var best: Variant = null
+## Nearest point on a guide line (extension/perpendicular) within [tol]; {} without a hit.
+static func _guide(index: Array, raw: Vector2, tol: float) -> Dictionary:
+	var best: Dictionary = {}
 	var best_d := tol
 	for e: Dictionary in index:
 		var pos: Vector2 = e["pos"]
@@ -80,7 +80,7 @@ static func _guide(index: Array, raw: Vector2, tol: float) -> Variant:
 				var dist := q.distance_to(raw)
 				if dist < best_d:
 					best_d = dist
-					best = q
+					best = {"pos": q, "from": pos}
 	return best
 
 
