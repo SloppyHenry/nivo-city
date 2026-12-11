@@ -8,6 +8,7 @@ const FIDGETS: Array[String] = ["umschauen", "warten", "strecken"]
 const FADE := 0.25
 const WALK := "gehen"
 const RUN := "rennen"
+const SIT := "sitzen"
 ## Below this speed (m/s) the figure stands; above [constant RUN_FROM] it runs.
 const STILL := 0.15
 const RUN_FROM := 3.0
@@ -42,6 +43,7 @@ var _face: MonitorFace
 var _tween: Tween
 var _idle_timer: float = 6.0
 var _moving: bool = false
+var _sitting: bool = false
 
 
 func setup(player: AnimationPlayer, look: LookModifier, face: MonitorFace) -> void:
@@ -52,9 +54,23 @@ func setup(player: AnimationPlayer, look: LookModifier, face: MonitorFace) -> vo
 	_player.play(IDLE)
 
 
+## Switches between sitting (e.g. bar stool) and standing.
+func set_sitting(sit: bool) -> void:
+	if _sitting == sit or _player == null:
+		return
+	_sitting = sit
+	_moving = false
+	_player.speed_scale = 1.0
+	if _sitting:
+		var clip := SIT if _player.has_animation(SIT) else IDLE
+		_player.play(clip, FADE)
+	else:
+		_player.play(IDLE, FADE)
+
+
 ## Moves at [param speed] m/s (negative = backwards); 0 makes the figure stand again.
 func move(speed: float) -> void:
-	if _player == null:
+	if _player == null or _sitting:
 		return
 	if absf(speed) < STILL:
 		if _moving:

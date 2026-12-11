@@ -66,7 +66,7 @@ static func attach(world: Node) -> void:
 	var fries := FriesGame3D.new()
 	fries.name = "FriesGame3D"
 	world.add_child(fries)
-	fries.setup(scene, modes)
+	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
 
 
