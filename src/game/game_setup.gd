@@ -100,6 +100,8 @@ static func _add_hud(hud: Node, client: GameClient) -> void:
 	var inventory := InventoryPanel.new()
 	hud.add_child(inventory)
 	client.state_changed.connect(inventory.show_state)
+	client.rejected.connect(inventory.show_refusal)
+	inventory.requested.connect(client.request)
 	var orders := OrderPanel.new()
 	hud.add_child(orders)
 	client.state_changed.connect(orders.show_state)

@@ -108,6 +108,18 @@ static func npc_order(life: Dictionary, action: String, order: String, now: int)
 	return _parse(ClassDB.class_call_static(NATIVE, &"npc_order", text, action, order, now))
 
 
+## {leben, abrechnung, fehler} after [param action] ("wegwerfen" / "verkaufen") on [param item].
+static func item_action(
+	life: Dictionary, action: String, item: String, count: int, now: int
+) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"item_action", text, action, item, count, now)
+	)
+
+
 ## {leben, abrechnung, fehler} after [param action] ("starten" / "beenden") of mini-game
 ## [param game]; [param served] are the served orders.
 static func minigame(
