@@ -68,7 +68,11 @@ func _process(delta: float) -> void:
 		_sweep_time = maxf(0.0, _sweep_time - delta)
 	if _broom.visible and _hand_bone >= 0:
 		var hand_xf := _skeleton.global_transform * _skeleton.get_bone_global_pose(_hand_bone)
-		var swing := sin((1.0 - _sweep_time / SWEEP_DURATION) * TAU * 2.0) * 0.55 if _sweep_time > 0.0 else 0.0
+		var swing := (
+			sin((1.0 - _sweep_time / SWEEP_DURATION) * TAU * 2.0) * 0.55
+			if _sweep_time > 0.0
+			else 0.0
+		)
 		_broom.global_transform = Transform3D(
 			_avatar.global_basis.orthonormalized() * Basis.from_euler(Vector3(0.35, swing, 0.15)),
 			hand_xf.origin
@@ -76,13 +80,14 @@ func _process(delta: float) -> void:
 	if _chef_hat.visible and _head_bone >= 0:
 		var head_xf := _skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone)
 		_chef_hat.global_transform = Transform3D(
-			_avatar.global_basis.orthonormalized(),
-			head_xf.origin + Vector3(0.0, 0.34, 0.0)
+			_avatar.global_basis.orthonormalized(), head_xf.origin + Vector3(0.0, 0.34, 0.0)
 		)
 	if _apron.visible and _chest_bone >= 0:
 		var chest_xf := _skeleton.global_transform * _skeleton.get_bone_global_pose(_chest_bone)
 		var b := _avatar.global_basis.orthonormalized()
-		_apron.global_transform = Transform3D(b, chest_xf.origin + b.z * 0.14 - Vector3(0.0, 0.24, 0.0))
+		_apron.global_transform = Transform3D(
+			b, chest_xf.origin + b.z * 0.14 - Vector3(0.0, 0.24, 0.0)
+		)
 
 
 static func _box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
@@ -101,9 +106,15 @@ static func _box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 static func _build_broom() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Broom"
-	root.add_child(_box(Vector3(0.035, 1.35, 0.035), Vector3(0.0, -0.25, 0.0), Color(0.62, 0.42, 0.22)))
-	root.add_child(_box(Vector3(0.34, 0.07, 0.08), Vector3(0.0, -0.92, 0.0), Color(0.85, 0.38, 0.08)))
-	root.add_child(_box(Vector3(0.36, 0.12, 0.09), Vector3(0.0, -1.0, 0.0), Color(0.95, 0.78, 0.28)))
+	root.add_child(
+		_box(Vector3(0.035, 1.35, 0.035), Vector3(0.0, -0.25, 0.0), Color(0.62, 0.42, 0.22))
+	)
+	root.add_child(
+		_box(Vector3(0.34, 0.07, 0.08), Vector3(0.0, -0.92, 0.0), Color(0.85, 0.38, 0.08))
+	)
+	root.add_child(
+		_box(Vector3(0.36, 0.12, 0.09), Vector3(0.0, -1.0, 0.0), Color(0.95, 0.78, 0.28))
+	)
 	return root
 
 
@@ -121,5 +132,7 @@ static func _build_apron() -> Node3D:
 	root.name = "Apron"
 	var white := Color(0.94, 0.95, 0.98)
 	root.add_child(_box(Vector3(0.32, 0.52, 0.03), Vector3.ZERO, white))
-	root.add_child(_box(Vector3(0.18, 0.08, 0.04), Vector3(0.0, -0.05, 0.015), NeonPalette.NEON_PINK))
+	root.add_child(
+		_box(Vector3(0.18, 0.08, 0.04), Vector3(0.0, -0.05, 0.015), NeonPalette.NEON_PINK)
+	)
 	return root

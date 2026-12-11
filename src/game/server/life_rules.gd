@@ -115,9 +115,7 @@ static func item_action(
 	if not available():
 		return {}
 	var text := JSON.stringify(life)
-	return _parse(
-		ClassDB.class_call_static(NATIVE, &"item_action", text, action, item, count, now)
-	)
+	return _parse(ClassDB.class_call_static(NATIVE, &"item_action", text, action, item, count, now))
 
 
 ## {leben, abrechnung, fehler} after [param action] ("starten" / "beenden") of mini-game

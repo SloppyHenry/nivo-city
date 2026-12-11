@@ -40,7 +40,11 @@ func _ready() -> void:
 		var angle := rng.randf() * TAU
 		var r := rng.randf_range(0.15, 0.55)
 		var origin := Vector3(cos(angle) * r, rng.randf_range(0.25, 1.55), sin(angle) * r)
-		var vel := Vector3(cos(angle) * rng.randf_range(0.4, 1.1), rng.randf_range(0.3, 0.9), sin(angle) * rng.randf_range(0.4, 1.1))
+		var vel := Vector3(
+			cos(angle) * rng.randf_range(0.4, 1.1),
+			rng.randf_range(0.3, 0.9),
+			sin(angle) * rng.randf_range(0.4, 1.1)
+		)
 		var max_s := rng.randf_range(0.32, 0.58)
 		m.position = origin
 		m.scale = Vector3.ONE * 0.05
@@ -62,7 +66,11 @@ func _ready() -> void:
 		var angle := rng.randf() * TAU
 		var r := rng.randf_range(0.2, 0.75)
 		var origin := Vector3(cos(angle) * r, rng.randf_range(0.3, 1.65), sin(angle) * r)
-		var vel := Vector3(cos(angle) * rng.randf_range(0.8, 1.9), rng.randf_range(0.5, 1.6), sin(angle) * rng.randf_range(0.8, 1.9))
+		var vel := Vector3(
+			cos(angle) * rng.randf_range(0.8, 1.9),
+			rng.randf_range(0.5, 1.6),
+			sin(angle) * rng.randf_range(0.8, 1.9)
+		)
 		m.position = origin
 		add_child(m)
 		_glitter.append({"node": m, "origin": origin, "vel": vel, "phase": rng.randf() * TAU})

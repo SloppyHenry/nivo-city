@@ -36,7 +36,11 @@ func show_state(state: ClientState) -> void:
 	var shift: Variant = state.life.get("schicht")
 	var new_job := str((shift as Dictionary).get("job", "")) if shift is Dictionary else ""
 	var game: Variant = state.life.get("minispiel")
-	if game is Dictionary and str(game.get("spiel", "")) == CounterPanel.SWEEP and not game.has("ergebnis"):
+	if (
+		game is Dictionary
+		and str(game.get("spiel", "")) == CounterPanel.SWEEP
+		and not game.has("ergebnis")
+	):
 		_round_orders = (game.get("bestellungen", []) as Array).duplicate(true)
 	else:
 		_round_orders = []
@@ -118,7 +122,12 @@ func _spawn_piles() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var colors := [Color(0.55, 0.36, 0.14), Color(0.85, 0.82, 0.72), NeonPalette.NEON_CYAN, NeonPalette.NEON_YELLOW]
+	var colors := [
+		Color(0.55, 0.36, 0.14),
+		Color(0.85, 0.82, 0.72),
+		NeonPalette.NEON_CYAN,
+		NeonPalette.NEON_YELLOW
+	]
 	for i: int in PILE_COUNT:
 		var angle := float(i) * (TAU / PILE_COUNT) + rng.randf_range(-0.35, 0.35)
 		var dist := rng.randf_range(4.0, 9.5)

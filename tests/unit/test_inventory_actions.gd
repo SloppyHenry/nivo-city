@@ -6,7 +6,9 @@ func test_sell_and_drop_items_via_server() -> void:
 	if not LifeRules.available():
 		return
 	var core := ServerCore.new()
-	var player := core.record(GameMessage.LOCAL_PLAYER)
+	core.wall_clock = func() -> int: return 1_800_000_000
+	core.handle(GameMessage.hello(1, "anna", "Anna"))
+	var player := core.record("anna")
 	# Give the player 2 pommes and 1 paket by taking an order or seeding life directly.
 	player.leben["inventar"] = [
 		{"id": "pommes", "anzahl": 2},
@@ -30,7 +32,8 @@ func test_sell_and_drop_items_via_server() -> void:
 
 func test_inventory_panel_shows_prices_and_controls() -> void:
 	var life := {
-		"inventar": [
+		"inventar":
+		[
 			{"id": "pommes", "name": "Pommes-Tüte", "anzahl": 2, "preis": 4},
 			{"id": "paket", "name": "Paket", "anzahl": 1, "preis": 0},
 		]
