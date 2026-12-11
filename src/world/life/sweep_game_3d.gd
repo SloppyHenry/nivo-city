@@ -8,6 +8,11 @@ signal requested(build: Callable)
 
 const PILE_COUNT := 4
 const SWEEP_DIST := 2.4
+const PILE_MODELS: Array[String] = [
+	"res://assets/models/strassenkehren/laubhaufen.glb",
+	"res://assets/models/strassenkehren/muellhaufen.glb",
+	"res://assets/models/strassenkehren/muellhaufen_klein.glb",
+]
 
 var _scene: Node3D
 var _modes: PlayerModeSwitch
@@ -122,17 +127,11 @@ func _spawn_piles() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var colors := [
-		Color(0.55, 0.36, 0.14),
-		Color(0.85, 0.82, 0.72),
-		NeonPalette.NEON_CYAN,
-		NeonPalette.NEON_YELLOW
-	]
 	for i: int in PILE_COUNT:
 		var angle := float(i) * (TAU / PILE_COUNT) + rng.randf_range(-0.35, 0.35)
 		var dist := rng.randf_range(4.0, 9.5)
 		var pos := _avatar.global_position + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
-		var pile := _make_pile(colors[i % colors.size()])
+		var pile := _make_pile(PILE_MODELS[i % PILE_MODELS.size()], rng.randf_range(0.0, TAU))
 		pile.position = pos
 		_scene.add_child(pile)
 		_piles.append(pile)
@@ -145,22 +144,13 @@ func _clear_piles() -> void:
 	_piles.clear()
 
 
-static func _make_pile(accent: Color) -> Node3D:
+static func _make_pile(model_path: String, yaw: float) -> Node3D:
 	var root := Node3D.new()
 	root.name = "LitterPile"
-	var offsets := [Vector3(0, 0.04, 0), Vector3(0.14, 0.03, 0.08), Vector3(-0.12, 0.03, -0.07)]
-	for i: int in offsets.size():
-		var m := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.22, 0.07, 0.18) if i == 0 else Vector3(0.12, 0.05, 0.12)
-		m.mesh = box
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = accent if i == 0 else accent.darkened(0.25)
-		mat.emission_enabled = i == 0
-		mat.emission = accent
-		mat.emission_energy_multiplier = 0.5
-		m.material_override = mat
-		m.position = offsets[i]
-		m.rotation.y = float(i) * 0.9
-		root.add_child(m)
+	root.rotation.y = yaw
+	var packed := load(model_path) as PackedScene
+	if packed != null:
+		var inst := packed.instantiate()
+		if inst is Node3D:
+			root.add_child(inst)
 	return root

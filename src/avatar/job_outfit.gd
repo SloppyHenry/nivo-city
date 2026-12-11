@@ -1,6 +1,8 @@
 class_name JobOutfit
 extends RefCounted
-## Builds a job-equipped copy of an [AvatarConfig] (orange street-sweeper vest, chef outfit, etc.).
+## Builds a job-equipped copy of an [AvatarConfig] using the real Blender job parts:
+## - `strasse_kehren`: hi-vis vest (`warnweste`) + broom (`besen`)
+## - `pommesbude`: chef hat (`kochmuetze`) + apron (`schuerze`) + spatula (`pfannenwender`)
 
 const SWEEP_JOB := "strasse_kehren"
 const FRIES_JOB := "pommesbude"
@@ -12,8 +14,12 @@ static func for_job(base: AvatarConfig, job: String) -> AvatarConfig:
 		return base
 	var cfg := AvatarConfig.from_dict(base.to_dict())
 	if job == SWEEP_JOB:
-		cfg.parts["jacke"] = "kleid_20_warnweste"
-		cfg.colors["jacke"] = NeonPalette.NEON_ORANGE
+		cfg.parts["jacke"] = "warnweste"
+		if not cfg.accessories.has("besen"):
+			cfg.accessories.append("besen")
 	elif job == FRIES_JOB:
-		cfg.colors["oberteil"] = Color(0.95, 0.95, 0.98)
+		cfg.parts["kopfbedeckung"] = "kochmuetze"
+		cfg.parts["jacke"] = "schuerze"
+		if not cfg.accessories.has("pfannenwender"):
+			cfg.accessories.append("pfannenwender")
 	return cfg

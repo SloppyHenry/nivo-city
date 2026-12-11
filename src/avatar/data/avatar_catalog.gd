@@ -96,9 +96,12 @@ const KOPFBEDECKUNGEN: Array[String] = [
 	"maske",
 	"helm",
 	"polizeimuetze",
+	"kochmuetze",
 ]
 ## Headwear that covers the hair: the hair comes as its `_unter_hut` variant and emerges below the rim.
-const COVERING: Array[String] = ["cap", "muetze", "hut", "bandana", "helm", "polizeimuetze"]
+const COVERING: Array[String] = [
+	"cap", "muetze", "hut", "bandana", "helm", "polizeimuetze", "kochmuetze"
+]
 const KOPFTEIL_ROLES: Array[String] = [
 	"haar", "haar_ansatz", "kopfbedeckung", "kopfbedeckung_schatten", "kopfhoerer", "neon"
 ]
@@ -127,12 +130,12 @@ const BOTTOMS: Array[String] = [
 ]
 ## Work clothes: selectable in the editor, never picked at random.
 const WORK: Dictionary = {
-	"jacke": ["warnweste", "uniformjacke", "sakko", "robe", "feuerwehrjacke"],
+	"jacke": ["warnweste", "uniformjacke", "sakko", "robe", "feuerwehrjacke", "schuerze"],
 	"hose": ["overall"],
-	"accessoires": ["handschuhe", "kuriertasche"],
+	"accessoires": ["handschuhe", "kuriertasche", "besen", "tablett", "pfannenwender"],
 }
 ## Work headwear (never picked at random).
-const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske"]
+const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske", "kochmuetze"]
 ## Accessory test sheet: every four figures share the same body (Blender `zubehoer_test`); the
 ## comparison figure for the difference is the one four places further. Matched by name.
 ## Wheelchair: the avatar swaps its clips for it ([constant Avatar.WHEELCHAIR_FILE]).
