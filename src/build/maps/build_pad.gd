@@ -239,7 +239,7 @@ func _pan(delta: float) -> void:
 	)
 	if move == Vector2.ZERO:
 		return
-	var step := move.rotated(deg_to_rad(-cam.yaw)) * cam.height * PAN_RATE * delta
+	var step := cam.view_dir(move) * cam.height * PAN_RATE * delta
 	cam.pan_by(step)
 
 

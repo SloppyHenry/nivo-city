@@ -7,6 +7,7 @@
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
+pub mod eauto;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
@@ -26,6 +27,7 @@ mod post_node;
 mod praesenz;
 pub mod ruf;
 pub mod weltspeicher;
+pub mod wohnen;
 
 use serde::Serialize;
 
@@ -62,6 +64,9 @@ pub struct Leben {
     /// The current or last mini-game round (`minispiel.rs`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub minispiel: Option<Minispiel>,
+    /// The running charge of the electric car (`eauto.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ladung: Option<eauto::Ladung>,
 }
 
 impl Leben {
@@ -80,6 +85,7 @@ impl Leben {
             inventar: Vec::new(),
             npc_auftrag: None,
             minispiel: None,
+            ladung: None,
         }
     }
 }
@@ -108,6 +114,13 @@ pub enum Fehler {
     MinispielFalsch,
     RundenVorbei,
     KeinMinispiel,
+    KeinAuto,
+    AutoNichtDa,
+    AkkuVoll,
+    LaedtSchon,
+    LaedtNicht,
+    ZuWenigGeld,
+    SaeuleUnbekannt,
 }
 
 impl Fehler {
@@ -133,6 +146,13 @@ impl Fehler {
             Fehler::MinispielFalsch => "Das gibt es bei dieser Arbeit nicht",
             Fehler::RundenVorbei => "Für diese Schicht ist genug gespielt",
             Fehler::KeinMinispiel => "Gerade läuft keine Runde",
+            Fehler::KeinAuto => "Du hast kein E-Auto",
+            Fehler::AutoNichtDa => "Dein Auto steht nicht an dieser Säule",
+            Fehler::AkkuVoll => "Der Akku ist schon voll",
+            Fehler::LaedtSchon => "Dein Auto lädt schon",
+            Fehler::LaedtNicht => "Dein Auto lädt gerade nicht",
+            Fehler::ZuWenigGeld => "Dafür reicht dein Bargeld nicht",
+            Fehler::SaeuleUnbekannt => "Diese Ladesäule gibt es nicht",
         }
     }
 }

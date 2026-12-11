@@ -4,6 +4,7 @@
 use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_dogs;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
+use super::crowd_routine;
 
 /// How far away (m) a place catches the eye (a shop or pub from further), and how often
 /// (s) people look around.
@@ -44,9 +45,10 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
             continue;
         };
         let pos = [d[0], d[1]];
-        let Some(node) = nearest(graph, pos) else {
+        let Some(ni) = nearest(graph, pos) else {
             continue;
         };
+        let node = graph.nodes[ni];
         let rel = [node[0] - pos[0], node[1] - pos[1]];
         let dist = (rel[0] * rel[0] + rel[1] * rel[1]).sqrt().max(1e-3);
         let to_walk = [rel[0] / dist, rel[1] / dist];
@@ -77,17 +79,15 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
             spot,
             face,
             users: 0,
+            node: ni as i32,
         });
     }
     out
 }
 
-fn nearest(graph: &Graph, p: [f32; 2]) -> Option<[f32; 2]> {
-    graph.nodes.iter().copied().min_by(|a, b| {
-        let da = (a[0] - p[0]).powi(2) + (a[1] - p[1]).powi(2);
-        let db = (b[0] - p[0]).powi(2) + (b[1] - p[1]).powi(2);
-        da.total_cmp(&db)
-    })
+fn nearest(graph: &Graph, p: [f32; 2]) -> Option<usize> {
+    let d = |a: &[f32; 2]| (a[0] - p[0]).powi(2) + (a[1] - p[1]).powi(2);
+    (0..graph.nodes.len()).min_by(|&a, &b| d(&graph.nodes[a]).total_cmp(&d(&graph.nodes[b])))
 }
 
 /// Walking people who are free now and then look around and may stop by a place.
@@ -97,7 +97,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
         if !go || w.follow.is_some() || w.visit.is_some() || w.state != State::Walk || !w.moving {
             continue;
         }
-        if crowd_dogs::busy(c, i) {
+        if crowd_dogs::busy(c, i) || crowd_routine::on_plan(c, i) {
             continue;
         }
         let w = &mut c.walkers[i];
@@ -140,7 +140,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
     }
 }
 
-fn book(c: &mut Crowd, i: usize, k: usize) {
+pub(super) fn book(c: &mut Crowd, i: usize, k: usize) {
     let r = rule(c.places.list[k].kind);
     let left = c.rng.randf_range(r.stay.0 as f64, r.stay.1 as f64) as f32;
     let rest_after = c.rng.randf_range(REST.0 as f64, REST.1 as f64) as f32;

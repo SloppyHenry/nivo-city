@@ -4,7 +4,8 @@ extends RefCounted
 ## every HUD style ([HudFramed], [HudPlain]) draws the same dictionary.
 ##
 ## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street`
-## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`.
+## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`
+## (next goal, then battery and navigation, one per line).
 
 
 ## The display values for [param state]; [param now] is the client's Unix time (display only).
@@ -22,7 +23,12 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"has_rep": not rep.is_empty(),
 		"standing": int(rep.get("ansehen", 0)),
 		"street": int(rep.get("strassenruf", 0)),
-		"goal": goal(state.life),
+		"goal":
+		"\n".join(
+			[goal(state.life), car_text(state), navi_text(state.navi)].filter(
+				func(l: String) -> bool: return not l.is_empty()
+			)
+		),
 	}
 	info.merge(shift(state.life, now))
 	return info
@@ -60,6 +66,30 @@ static func goal(life: Dictionary) -> String:
 	if offers.is_empty():
 		return ""
 	return "%d %s [J]" % [offers.size(), "Angebot" if offers.size() == 1 else "Angebote"]
+
+
+## Battery and range of the electric car, "" without one.
+static func car_text(state: ClientState) -> String:
+	var car := state.car()
+	if car.is_empty():
+		return ""
+	var km := float(car.get("reichweite_m", 0)) / 1000.0
+	var out := "Akku %d %% · %.1f km" % [car.get("akku", 0), km]
+	if state.life.has("ladung"):
+		out += " · lädt"
+	return out
+
+
+## Distance and arrival time to the navigation goal, "" without one.
+static func navi_text(navi: Dictionary) -> String:
+	if not navi.has("punkte"):
+		return ""
+	var target: Dictionary = navi.get("ziel", {})
+	var name := str(target.get("name", "Ziel"))
+	var out := "→ %s %.1f km" % [name, float(navi.get("meter", 0)) / 1000.0]
+	if navi.has("sekunden"):
+		out += " · %d min" % maxi(1, int(ceil(float(navi["sekunden"]) / 60.0)))
+	return out
 
 
 ## Credits with a thousands dot: 1120 -> "1.120 CR".

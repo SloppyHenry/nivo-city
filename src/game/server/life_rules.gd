@@ -120,6 +120,67 @@ static func minigame(
 	return _parse(ClassDB.class_call_static(NATIVE, &"minigame", text, action, game, answers, now))
 
 
+## The car drove [param meters] and is now at [param at]. Result also has `erstattung`.
+static func drive(life: Dictionary, meters: float, at: Vector2, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"drive", text, meters, at.x, at.y, now))
+
+
+## The player got out; the car stays at [param at].
+static func park(life: Dictionary, at: Vector2, now: int) -> Dictionary:
+	if not available():
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"park", JSON.stringify(life), at.x, at.y, now))
+
+
+## Charging at [param station] {id, x, z}; `kosten` in the result is booked from [param cash].
+static func start_charge(life: Dictionary, station: Dictionary, cash: int, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	var id := str(station.get("id", ""))
+	var x := float(station.get("x", 0.0))
+	var z := float(station.get("z", 0.0))
+	return _parse(ClassDB.class_call_static(NATIVE, &"start_charge", text, id, x, z, cash, now))
+
+
+static func end_charge(life: Dictionary, now: int) -> Dictionary:
+	if not available():
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"end_charge", JSON.stringify(life), now))
+
+
+## {preis_zehntel_kwh, leistung_wh_s, verbrauch_wh_m, akku_wh, lade_abstand_m}; {} without the
+## library.
+static func car_rates() -> Dictionary:
+	if not available():
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"car_rates"))
+
+
+## Gives [life] a primary apartment in one of [homes] if it has none (Rust `wohnen.rs`).
+## [taken]: house ids of the other players' apartments; [near]: the map's player start.
+static func assign_home(
+	life: Dictionary, homes: Array, taken: Array, near: Vector2, now: int = unix_now()
+) -> Dictionary:
+	if not available():
+		return life
+	var text: String = ClassDB.class_call_static(
+		NATIVE,
+		&"assign_home",
+		JSON.stringify(life),
+		JSON.stringify(homes),
+		JSON.stringify(taken),
+		near.x,
+		near.y,
+		now
+	)
+	var out := _parse(text)
+	return out.get("leben", life) if out.get("leben") is Dictionary else life
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}

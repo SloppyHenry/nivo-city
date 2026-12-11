@@ -26,6 +26,8 @@ var input_handler := BuildInput.new()
 var generated_count := 0
 var game: GameSession
 var last_switch_ms := 0.0
+## Editor preview: bird's view without a car; a click puts a figure there, B/Esc goes back.
+var preview := false
 
 var _world: World
 var _sv: SubViewport
@@ -86,15 +88,15 @@ func _build_nodes() -> void:
 	_layer.add_child(dock)
 	dock.connect_all(
 		[
-			_request_play,
+			b6.request_play,
 			undo,
 			redo,
 			toggle_plan,
-			_toggle_areas,
+			visuals.toggle_areas,
 			visuals.set_visible,
 			_on_tool,
 			maps.open,
-			_request_check
+			b6.request_check
 		]
 	)
 	var ctx := BuildB6Context.new()
@@ -120,8 +122,11 @@ func _build_nodes() -> void:
 	dock.add_extra(roads.bar)
 	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
 	dock.add_extra(houses.bar)
+	dock.add_child(houses.bar.browser)
 	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
+	dock.save_pressed.connect(roads.save)
+	dock.preview_pressed.connect(enter_preview)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam)
@@ -140,10 +145,6 @@ func _on_house_model(key: String) -> void:
 		dock.tools.show_thumb(BuildHelp.thumb_of(key))
 
 
-func _toggle_areas() -> void:
-	visuals.toggle_areas()
-
-
 ## B: cancels the running tool (like Esc); BuildB6Wiring closes panels first.
 func _cancel_tool() -> void:
 	roads.set_active(false)
@@ -158,14 +159,6 @@ func _on_tool(id: StringName) -> void:
 	b6.set_tool(id)
 
 
-func _request_play() -> void:
-	b6.request_play()
-
-
-func _request_check() -> void:
-	b6.request_check()
-
-
 func enter_build(first: bool = false) -> void:
 	if GameContext.play_only and not first:
 		return
@@ -178,6 +171,7 @@ func enter_build(first: bool = false) -> void:
 		spot = Vector2(_bird.target.x, _bird.target.z)
 		height = cam.height
 	mode = BuildSwitch.Mode.BAUEN
+	preview = false
 	_set_play_processing(false)
 	_env.fog_depth_end = FOG_END
 	cam.active = true
@@ -191,6 +185,24 @@ func enter_build(first: bool = false) -> void:
 	_sync_plans()
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
+
+
+func enter_preview() -> void:
+	if mode == BuildSwitch.Mode.SPIELEN or maps.blocking():
+		return
+	preview = true
+	enter_play()
+
+
+## Left click in the preview's bird view: a figure appears at the clicked point.
+func preview_click(screen: Vector2) -> bool:
+	var bird := _modes.mode == PlayerModeSwitch.Mode.VOGEL
+	if not preview or mode != BuildSwitch.Mode.SPIELEN or not bird:
+		return false
+	var hit := BuildWiring.ground_hit(_bird, screen)
+	if hit != Vector2.INF:
+		_modes.put(hit, _bird.yaw + PI, PlayerModeSwitch.Mode.FUSS)
+	return hit != Vector2.INF
 
 
 func enter_play() -> void:
@@ -212,7 +224,11 @@ func enter_play() -> void:
 	_set_play_processing(true)
 	_bird.target = Vector3(spot.x, 0.0, spot.y)
 	_bird.make_current()
-	BuildPlayer.put_car(map, _life, _drive, _modes, spot)
+	if preview:
+		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.VOGEL)
+		_hint.text = BuildWiring.PREVIEW_HINT
+	else:
+		BuildPlayer.put_car(map, _life, _drive, _modes, spot)
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	mode_changed.emit(mode)
 
@@ -227,20 +243,17 @@ func toggle_plan() -> void:
 
 
 func undo() -> void:
-	var state := history.undo()
-	if not state.is_empty():
-		b6.restore(state)
-		_apply_state(state)
+	_apply_state(history.undo())
 
 
 func redo() -> void:
-	var state := history.redo()
-	if not state.is_empty():
-		b6.restore(state)
-		_apply_state(state)
+	_apply_state(history.redo())
 
 
 func _apply_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	b6.restore(state)
 	if not houses.actions.is_busy() and not terrain.is_busy():
 		houses.restore(roads, state)
 		terrain.restore()
@@ -271,27 +284,17 @@ func _process(delta: float) -> void:
 		)
 
 
+## Ctrl/Cmd+Z/Y/S before a focused number field ([method BuildWiring.early_shortcut]).
+func _input(event: InputEvent) -> void:
+	if mode == BuildSwitch.Mode.BAUEN and BuildWiring.early_shortcut(event, get_viewport()):
+		if input_handler.handle(event, mode):
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if input_handler.handle(event, mode):
 		get_viewport().set_input_as_handled()
 
 
 func _setup_input() -> void:
-	input_handler.maps = maps
-	input_handler.b6 = b6
-	input_handler.pointer = pointer
-	input_handler.roads = roads
-	input_handler.houses = houses
-	input_handler.terrain = terrain
-	input_handler.cam = cam
-	input_handler.play = _request_play
-	input_handler.to_build = enter_build
-	input_handler.check = _request_check
-	input_handler.undo = undo
-	input_handler.redo = redo
-	input_handler.plan = toggle_plan
-	input_handler.areas = _toggle_areas
-	input_handler.overlay = visuals.set_visible
-	input_handler.overlay_on = visuals.overlay.visible
-	input_handler.pick = func(e: InputEvent) -> bool:
-		return BuildPick.try(e, dock, pointer, houses, roads)
+	BuildWiring.input(self, _modes)

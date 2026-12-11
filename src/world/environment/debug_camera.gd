@@ -36,6 +36,14 @@ const WALL_STEP: float = 1.5
 ## Pitch step (rad) of the search over buildings and how quickly the lift follows.
 const LIFT_STEP: float = 0.05
 const LIFT_RATE: float = 3.0
+## The lift sinks back more slowly than it rises, so the view does not bob.
+const SINK_RATE: float = 0.8
+## Look-ahead in the turning direction (rad, samples) so the lift starts before a
+## building turns up between target and camera.
+const LOOK_AHEAD_YAW: float = 0.35
+const LOOK_AHEAD_SAMPLES: int = 3
+## How quickly a shortened distance grows back (1/s).
+const REACH_RATE: float = 1.5
 
 var target: Vector3 = START_TARGET
 var yaw: float = START_YAW
@@ -49,6 +57,8 @@ var _idle: float = IDLE_DELAY
 var _dragging: bool = false
 ## Extra pitch (rad) that lifts the view over buildings in the way; damped.
 var _lift: float = 0.0
+## Current fraction of the distance left free by buildings; damped when growing.
+var _reach_share: float = 1.0
 ## Buildings the camera moves in front of instead of looking into them; null = none.
 var walls: FootprintGrid = null
 
@@ -170,14 +180,24 @@ func _update_transform(delta: float = 0.0) -> void:
 ## The orbit position, at least MIN_GROUND_CLEARANCE above the ground. A building in
 ## the way first lifts the view (glides over the roofs), only then the distance shrinks.
 func _camera_position(delta: float = 0.0) -> Vector3:
-	var wanted := free_pitch(walls, _cur_target, _cur_yaw, _cur_pitch, _cur_distance)
+	var wanted := _cur_pitch
+	for i: int in LOOK_AHEAD_SAMPLES + 1:
+		var y := _cur_yaw + LOOK_AHEAD_YAW * float(i) / float(LOOK_AHEAD_SAMPLES)
+		wanted = maxf(wanted, free_pitch(walls, _cur_target, y, _cur_pitch, _cur_distance))
+	var lift := wanted - _cur_pitch
 	if delta <= 0.0:
-		_lift = wanted - _cur_pitch
+		_lift = lift
 	else:
-		_lift = lerpf(_lift, wanted - _cur_pitch, 1.0 - exp(-LIFT_RATE * delta))
+		var rate: float = LIFT_RATE if lift > _lift else SINK_RATE
+		_lift = lerpf(_lift, lift, 1.0 - exp(-rate * delta))
 	var p := _cur_pitch + _lift
 	var reach := free_distance(walls, _cur_target, _cur_yaw, p, _cur_distance)
-	var pos := orbit_position(_cur_target, _cur_yaw, p, reach)
+	var share := reach / _cur_distance if _cur_distance > 0.0 else 1.0
+	if delta <= 0.0 or share < _reach_share:
+		_reach_share = share
+	else:
+		_reach_share = lerpf(_reach_share, share, 1.0 - exp(-REACH_RATE * delta))
+	var pos := orbit_position(_cur_target, _cur_yaw, p, _cur_distance * _reach_share)
 	return clamp_above_ground(pos, MIN_GROUND_CLEARANCE)
 
 

@@ -6,6 +6,7 @@ use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::crowd_dogs;
 use super::crowd_groups;
 use super::crowd_places;
+use super::crowd_routine;
 use super::crowd_social;
 use super::crowd_visits;
 
@@ -113,6 +114,32 @@ impl CrowdSimNative {
         let names: Vec<String> = models.as_slice().iter().map(|m| m.to_string()).collect();
         let list = crowd_visits::places(&names, data.as_slice(), &c.graph);
         c.places = crowd_places::Places::new(list, &c.graph, c.places.hours);
+        // New map or city changed: homes and jobs anew from what stands there now.
+        for i in 0..c.walkers.len() {
+            crowd_routine::assign(c, i);
+        }
+    }
+
+    /// Gives about `share` (0..1) of the people a home, a job and a day plan; returns how many.
+    #[func]
+    fn make_residents(&mut self, share: f32) -> i64 {
+        self.crowd
+            .as_mut()
+            .map_or(0, |c| crowd_routine::make_residents(c, share) as i64)
+    }
+
+    /// Per person: routine index (-1 = passer-by), current place (-1 = walking around).
+    #[func]
+    fn resident_info(&self) -> PackedInt32Array {
+        let mut out = Vec::new();
+        if let Some(c) = self.crowd.as_ref() {
+            for w in &c.walkers {
+                let r = w.resident.as_ref();
+                out.push(r.map_or(-1, |r| r.routine as i32));
+                out.push(r.map_or(-1, |r| r.place));
+            }
+        }
+        PackedInt32Array::from(out)
     }
 
     /// Time of day in hours: shops by day, pubs at night.
@@ -134,11 +161,12 @@ impl CrowdSimNative {
     /// Per place kind (order of `Kind`): number of places, then people at them now.
     #[func]
     fn place_stats(&self) -> PackedInt32Array {
-        let mut out = vec![0; 24];
+        const KINDS: usize = crowd_places::Kind::Home as usize + 1;
+        let mut out = vec![0; KINDS * 2];
         if let Some(c) = self.crowd.as_ref() {
             for p in &c.places.list {
                 out[p.kind as usize] += 1;
-                out[12 + p.kind as usize] += p.users as i32;
+                out[KINDS + p.kind as usize] += p.users as i32;
             }
         }
         PackedInt32Array::from(out)

@@ -27,6 +27,8 @@ var bird_allowed: bool = true
 var avatar: AvatarController = null
 ## The own phone while the app is open ([PhonePresence]); {} = put away.
 var phone: Dictionary = {}
+## Top speed of the driven car (m/s), lower with an empty battery.
+var car_limit: float = CarPhysics.MAX_SPEED
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -111,6 +113,8 @@ func report_pose() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _drive != null and _drive.car != null:
+		_drive.car.physics.limit = car_limit
 	report_pose()
 	_show_phone()
 
@@ -216,10 +220,17 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.name = "Avatar"
 	avatar.setup(_city.lots, _profile)
 	avatar.walls = _city.walls
+	avatar.ground = _ground_at
 	_city.get_parent().add_child(avatar)
 	avatar.place(pos, yaw)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	avatar.camera.make_current()
+
+
+## Street surface under the figure (bridges near [param near]), else the terrain.
+func _ground_at(x: float, z: float, near: float) -> float:
+	var h := _city.road.height_at(x, z, near)
+	return _city.road.ground_at(x, z) if is_nan(h) else h
 
 
 ## Figur entfernen.

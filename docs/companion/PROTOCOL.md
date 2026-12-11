@@ -52,6 +52,12 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `markt_holen` | – (answered with `markt_stand`) |
 | `auftrag_einstellen` | `titel`, `text`, `art`, `lohn`, `tage` (docs/concepts/PHASE3_MARKT.md); costs `lohn` + 2 CR fee, the contractor gets `lohn` less 2 % |
 | `auftrag_aendern` | `auftrag` (id), `aktion`; the second `ablehnen` splits the escrow (docs/concepts/PHASE3_MARKT.md) |
+| `laden_starten` | `saeule` (station id); pays in advance (docs/concepts/PHASE4_MOBIL.md) |
+| `laden_beenden` | – |
+| `stadtplan_holen` | – (answered with `stadtplan` `{plan: {strassen, grenzen, saeulen, tarif}}`, only to this app) |
+| `gebaeude_holen` | `teil` (answered with `gebaeude` `{teil: {teil, teile, gebaeude: [{h, p}]}}`, only to this app) |
+| `ort_holen` | – (answered with `ort` `{ort: {x, z, yaw, modus}}`, `{}` if unknown) |
+| `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,

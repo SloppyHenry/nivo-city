@@ -17,6 +17,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var type := str(msg["typ"])
 	if JobDesk.handles(type):
 		return JobDesk.answer(core, msg, player)
+	if type in MobilMessage.REQUESTS:
+		return MobilDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:
 		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()
@@ -70,9 +72,17 @@ static func take_result(
 	return out
 
 
+## Takes over a result without a request (driving, parking); errors are dropped.
+static func take(core: ServerCore, player: PlayerRecord, result: Dictionary) -> Array[Dictionary]:
+	if result.is_empty() or not _payable(player, result):
+		return []
+	var out := _take(core, player, result)
+	return out.filter(func(m: Dictionary) -> bool: return m["typ"] != GameMessage.FEHLER)
+
+
 ## Pays a finished shift. Cheap without one, so it may run every game minute.
 static func settle(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
-	if not player.leben.has("schicht"):
+	if not player.leben.has("schicht") and not player.leben.has("ladung"):
 		return []
 	var result := LifeRules.settle(player.leben, core.wall_clock.call())
 	if result.is_empty() or not _payable(player, result):
@@ -125,11 +135,23 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 	var out: Array[Dictionary] = []
 	var life: Dictionary = result["leben"]
 	var settlement: Variant = result.get("abrechnung")
-	if life == player.leben and not settlement is Dictionary:
+	var refund: Variant = result.get("erstattung")
+	var cost := int(result.get("kosten", 0))
+	if life == player.leben and not settlement is Dictionary and not refund is Dictionary:
 		return out
+	if cost > 0 and not player.wallet.book(-cost, "laden", core.clock.seconds):
+		return [GameMessage.error(ERR_LIFE, "Dafür reicht dein Bargeld nicht")]
 	player.leben = life
 	core.dirty = true
 	out.append(LifeMessage.changed(player.id, view(core, player)))
+	if cost > 0:
+		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, "laden"))
+	if refund is Dictionary and int(refund["betrag"]) > 0:
+		var back := int(refund["betrag"])
+		if player.wallet.pay_out(back, "laden_rest", core.clock.seconds):
+			out.append(
+				GameMessage.money_changed(player.id, player.wallet.to_dict(), back, "laden_rest")
+			)
 	if settlement is Dictionary:
 		var pay := int(settlement["lohn"])
 		var reason := "lohn:%s" % settlement["job"]

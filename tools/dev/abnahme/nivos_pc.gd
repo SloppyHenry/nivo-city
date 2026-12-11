@@ -38,6 +38,20 @@ func _run() -> void:
 		quit(1)
 		return
 	print("PC beigetreten, Geld %d" % client.state.cash)
+	# The route the app sets must arrive here too (same route in game and NivOS).
+	var last_navi := [-1]
+	client.state_changed.connect(
+		func(s: ClientState) -> void:
+			var m := int(s.navi.get("meter", 0)) if s.navi.has("punkte") else 0
+			if m != last_navi[0]:
+				last_navi[0] = m
+				var goal: Dictionary = s.navi.get("ziel", {})
+				var steps: Array = s.navi.get("schritte", [])
+				if m == 0:
+					print("PC Navi leer")
+				else:
+					print("PC Navi %s %d m, %d Schritte" % [goal.get("name", "?"), m, steps.size()])
+	)
 	for step: String in ["start", "ende"]:
 		if not await _until(
 			func() -> bool: return FileAccess.file_exists(dir.path_join(step)), 600.0

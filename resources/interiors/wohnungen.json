@@ -1,5 +1,15 @@
 {
-	"_hinweis": "Wohnungen (GI Phase B): Jedes Konto hat vorerst dieselbe Startwohnung. 'eingang': Gebäude, deren Aufzug eine Taste W (Wohnung) hat.",
+	"_hinweis": "Wohnungen: Die Art hängt von der Gebäudegruppe des Hauses ab ('arten'); sonst 'start_wohnung'. 'eingang': Gebäude, deren Aufzug eine Taste W (Wohnung) hat.",
 	"start_wohnung": "innen/wohnen/einzimmer",
-	"eingang": ["hochhaeuser/mt_wohn"]
+	"eingang": [
+		"hochhaeuser/mt_wohn"
+	],
+	"arten": {
+		"haeuser": "innen/wohnen/loft",
+		"altstadt": "innen/wohnen/wg_zimmer",
+		"hinterhoefe": "innen/wohnen/wg_zimmer",
+		"slums": "innen/wohnen/einzimmer",
+		"hochhaeuser": "innen/wohnen/einzimmer",
+		"wolkenkratzer": "innen/wohnen/penthouse"
+	}
 }

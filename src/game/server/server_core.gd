@@ -1,8 +1,7 @@
 class_name ServerCore
 extends RefCounted
 ## The server part of the game as pure logic: holds players, money and clock and decides.
-## [method handle] takes a request and returns the responses, [method tick] drives
-## time. Only [GameHost] calls this class; the client sends messages.
+## [method handle] answers requests, [method tick] drives time. Only [GameHost] calls it.
 
 ## Room for UUID account IDs (36 characters) from the admin service or coordinator.
 const MAX_ID_LENGTH := 40
@@ -30,6 +29,7 @@ var allow_test_booking: bool = false  # test bookings by the local player (devel
 var local_may_fly: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
 var spawn: Dictionary = {}
+var homes: Array[Dictionary] = []  # apartments with doors ([ServerHomes]); empty: [member spawn]
 ## Map of the session {art, id, name, pruefsumme}; sent to the guests with `willkommen`.
 var map_info: Dictionary = {}
 ## The same map for download; null = not shared.
@@ -40,7 +40,6 @@ var accounts: AccountService
 ## true once something worth saving changed; [member urgent] saves without waiting (escrow).
 var dirty: bool = false
 var urgent: bool = false
-
 var _players: Dictionary[String, PlayerRecord] = {}
 ## Server uptime in seconds, the measure for the movement check.
 var _time: float = 0.0
@@ -48,6 +47,7 @@ var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
+var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
 var market: Dictionary = {}  # the order market, section `markt` of the world ([MarketDesk])
 
 
@@ -168,7 +168,7 @@ func record(player_id: String) -> PlayerRecord:
 	return _players.get(player_id)
 
 
-## Sections `profil`, `geld`, `uhr` and, unless [param with_life] is false, `leben`, `handy`.
+## Sections `profil`, `geld`, `uhr` and, unless [param with_life] is false, `leben`, `handy`, `navi`.
 func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	var player := record(player_id)
 	if player == null:
@@ -180,7 +180,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	return out
+	return MobilDesk.with_route(out, player) if with_life else out
 
 
 ## Takes over the server part of a save game (allowed unchecked) for [param player_id].
@@ -219,7 +219,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	var player := ensure(player_id)
 	player.connected = true
 	if not player.has_spot:
-		player.restore_spot(spawn)
+		player.restore_spot(ServerHomes.start_spot(_players.values(), player, homes, spawn))
 	MovementCheck.join(player, _time)
 	if msg.has("name") and PlayerName.is_valid(name) or player_id != GameMessage.LOCAL_PLAYER:
 		player.name = name
@@ -289,7 +289,7 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	player.move_to(pos, float(msg["yaw"]), mode, _time)
 	player.place = ServerPlace.of_player(msg.get("ort"), player.id)
 	dirty = true
-	return []
+	return MobilDesk.moved(self, player, _time)
 
 
 ## Rejection including the valid position so the client jumps back.

@@ -5,6 +5,8 @@ extends VBoxContainer
 ## for houses with a preview image of the chosen model.
 
 signal tool_pressed(id: StringName)
+## The list was folded in or out; [width] is the space it takes now.
+signal collapsed_changed(width: float)
 
 const WIDTH := 140.0
 ## Below the minimap (top left).
@@ -12,11 +14,13 @@ const TOP := 112.0
 const ENTRY_HEIGHT := 13.0
 
 var buttons := {}
+var collapsed := false
 
 var _title := Label.new()
 var _text := Label.new()
 var _thumb := TextureRect.new()
 var _help := PanelContainer.new()
+var _fold := Button.new()
 
 
 func _init(tools: Array) -> void:
@@ -27,6 +31,15 @@ func _init(tools: Array) -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", 1)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fold.name = "Einklappen"
+	_fold.text = "◀ Werkzeuge"
+	_fold.tooltip_text = "Werkzeugliste ein-/ausklappen (H)"
+	_fold.focus_mode = Control.FOCUS_NONE
+	_fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_fold.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_fold.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL)
+	_fold.pressed.connect(toggle_collapsed)
+	add_child(_fold)
 	var group := ButtonGroup.new()
 	for t: Array in tools:
 		var id: StringName = t[0]
@@ -84,6 +97,21 @@ func _build_help() -> void:
 	_text.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	_text.add_theme_constant_override("line_spacing", -2)
 	col.add_child(_text)
+
+
+## Folds the list in (only the small button stays) or out again.
+func toggle_collapsed() -> void:
+	collapsed = not collapsed
+	for c: Node in get_children():
+		if c != _fold and c is Control:
+			(c as Control).visible = not collapsed
+	if not collapsed:
+		_help.visible = not _text.text.is_empty() and not collapsed
+		_thumb.visible = _thumb.texture != null
+	_fold.text = "▶" if collapsed else "◀ Werkzeuge"
+	custom_minimum_size.x = 0.0 if collapsed else WIDTH
+	size.x = 0.0
+	collapsed_changed.emit(_fold.get_combined_minimum_size().x if collapsed else WIDTH)
 
 
 ## Shows title and help of a tool.

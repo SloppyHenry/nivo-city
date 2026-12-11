@@ -1,6 +1,7 @@
 //! One person's walk: route choice, crossing at lights, turning and ground lift.
 
 use super::crowd::*;
+use super::crowd_route;
 use super::rng::GodotRng;
 
 pub(super) fn norm(v: [f32; 2]) -> [f32; 2] {
@@ -45,11 +46,35 @@ pub(super) struct Ctx<'a> {
 
 impl Walker {
     pub(super) fn choose_next(&mut self, c: &mut Ctx) {
-        let next = c
-            .graph
-            .pick_next(self.current, self.previous, c.rng, c.pull);
+        let next = self.next_on_route(c).unwrap_or_else(|| {
+            c.graph
+                .pick_next(self.current, self.previous, c.rng, c.pull)
+        });
         self.target = next;
         self.pending = c.graph.crossing_between(self.current, next);
+    }
+
+    /// Next node on the way to the destination; plans a new one when arrived.
+    fn next_on_route(&mut self, c: &mut Ctx) -> Option<i32> {
+        if self.route.is_empty() {
+            let goal = if self.goal >= 0 && self.goal != self.current {
+                self.goal
+            } else if self.goal == self.current {
+                return None; // there: wait for the plan, look around meanwhile
+            } else {
+                crowd_route::pick_goal(c.graph, self.current, c.rng, c.pull)
+            };
+            let mut path = crowd_route::find(c.graph, self.current, goal)?;
+            path.reverse();
+            self.route = path;
+        }
+        let next = self.route.pop()?;
+        if c.graph.neighbors[self.current as usize].contains(&next) {
+            Some(next)
+        } else {
+            self.route.clear(); // knocked off the way: plan anew next time
+            None
+        }
     }
 
     pub(super) fn begin_leg(&mut self, c: &mut Ctx) -> State {

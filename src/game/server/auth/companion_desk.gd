@@ -18,6 +18,12 @@ const ALLOWED := [
 	MarketMessage.MARKT_HOLEN,
 	MarketMessage.AUFTRAG_EINSTELLEN,
 	MarketMessage.AUFTRAG_AENDERN,
+	MobilMessage.LADEN_STARTEN,
+	MobilMessage.LADEN_BEENDEN,
+	MobilMessage.STADTPLAN_HOLEN,
+	MobilMessage.GEBAEUDE_HOLEN,
+	MobilMessage.ORT_HOLEN,
+	MobilMessage.NAVI_ZIEL,
 ]
 const EVENTS := [
 	LifeMessage.LEBEN_GEAENDERT,
@@ -27,6 +33,7 @@ const EVENTS := [
 	PhoneMessage.POST_STAND,
 	PhoneMessage.SPIELER,
 	MarketMessage.MARKT_STAND,
+	MobilMessage.NAVI_ROUTE,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
 const SETTLE_SECONDS := 1.0
@@ -132,7 +139,7 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	else:
 		replies = LifeDesk.answer(core, msg, player)
 	for reply: Dictionary in replies:
-		if reply["typ"] == GameMessage.FEHLER:
+		if reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE:
 			_to(account, connection, reply)
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.

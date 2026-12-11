@@ -289,4 +289,6 @@ func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 		_next[i] = null
 	spot.visible = live
 	if live:
-		spot.transform = spot_transform(car.global_position, car.driver.display_heading(), spot_local(car))
+		spot.transform = spot_transform(
+			car.global_position, car.driver.display_heading(), spot_local(car)
+		)

@@ -103,6 +103,7 @@ func press() -> bool:
 	view.hold = true
 	_has_touch = false
 	brush.target = field.height_at(_pos.x, _pos.y)
+	brush.locked = TerrainBrush.road_mask(field, _roads.editor.plan)
 	_last = _pos
 	_stamp(_pos)
 	return true
