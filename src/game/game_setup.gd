@@ -63,6 +63,11 @@ static func attach(world: Node) -> void:
 	sweep.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(sweep.show_state)
 	sweep.requested.connect(client.request)
+	var fries := FriesGame3D.new()
+	fries.name = "FriesGame3D"
+	world.add_child(fries)
+	fries.setup(scene, modes)
+	client.state_changed.connect(fries.show_state)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.
