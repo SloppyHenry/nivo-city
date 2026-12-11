@@ -1,0 +1,23 @@
+# Records tests/data/sim_reference.linux.json on Linux x86_64 and uploads it as an artifact.
+name: Sim Reference (Linux)
+
+on:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: ./.github/actions/godot
+      - run: ./tools/native_build.sh
+      - run: godot --headless --path . --import
+      - run: godot --headless --path . -s res://tools/dev/messung/sim_reference.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-reference-linux
+          path: tests/data/sim_reference.linux.json
