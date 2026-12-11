@@ -7,9 +7,9 @@ extends RefCounted
 ## model AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
-## Folders with figure parts: not buildings, so no catalog, no far stage and no plan.
+## Folders with non-building models (figures, job props): no catalog, no far stage and no plan.
 const FIGURE_GROUP := "menschen"
-const FIGURE_GROUPS: Array[String] = ["menschen", "nivopixelv2"]
+const FIGURE_GROUPS: Array[String] = ["menschen", "nivopixelv2", "pommesbude", "strassenkehren"]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
 ## Entrance door leaves: the doorway is open, as the interior collision already treats it.

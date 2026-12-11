@@ -45,7 +45,16 @@ func _initialize() -> void:
 static func _all_keys() -> PackedStringArray:
 	var out: PackedStringArray = []
 	var skip := [
-		"baeume", "buesche", "gras", "blumen", "strasse", "dachbausatz", "menschen", "nivopixelv2"
+		"baeume",
+		"buesche",
+		"gras",
+		"blumen",
+		"strasse",
+		"dachbausatz",
+		"menschen",
+		"nivopixelv2",
+		"pommesbude",
+		"strassenkehren",
 	]
 	for dir: String in DirAccess.get_directories_at(BuildingAssets.MODELS_DIR):
 		if dir in skip:
