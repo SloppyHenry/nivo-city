@@ -140,6 +140,8 @@ func _follow(delta: float) -> void:
 	camera.follow(pivot, lots, delta)
 	if camera_clip.is_valid() and camera.is_inside_tree():
 		camera.global_position = camera_clip.call(pivot, camera.global_position)
+	if body != null and camera.is_inside_tree():
+		body.visible = camera.global_position.distance_to(pivot) >= 0.65
 
 
 ## Indoors [member blocker] decides the position, outdoors the lots.
