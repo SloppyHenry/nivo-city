@@ -50,7 +50,13 @@ func attach(mesh: MeshInstance3D, color: Color) -> void:
 		_material.shader = SHADER
 		_material.set_shader_parameter("atlas", ATLAS)
 	for i: int in mesh.mesh.get_surface_count():
-		if mesh.mesh.surface_get_name(i) == "bildschirm":
+		var sname: String = (
+			(mesh.mesh as ArrayMesh).surface_get_name(i) if mesh.mesh is ArrayMesh else ""
+		)
+		if sname.is_empty():
+			var mat := mesh.mesh.surface_get_material(i)
+			sname = mat.resource_name if mat != null else ""
+		if sname == "bildschirm":
 			mesh.set_surface_override_material(i, _material)
 	mesh.set_instance_shader_parameter("farbe", color)
 	mesh.set_instance_shader_parameter("akzent", NeonPalette.NEON_PINK)
@@ -59,6 +65,7 @@ func attach(mesh: MeshInstance3D, color: Color) -> void:
 
 func set_expression(cell: String) -> void:
 	expression = cell
+	_show(expression)
 
 
 ## Shows [param cell] for [param seconds], then returns to the expression.

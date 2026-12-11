@@ -27,7 +27,7 @@ const SHELL: PackedStringArray = [
 	"broadway/insel_flach_s_l",
 ]
 const SKIP_DIRS: PackedStringArray = [
-	"baeume", "buesche", "gras", "blumen", "strasse", "dachbausatz", "menschen"
+	"baeume", "buesche", "gras", "blumen", "strasse", "dachbausatz", "menschen", "nivopixelv2"
 ]
 
 

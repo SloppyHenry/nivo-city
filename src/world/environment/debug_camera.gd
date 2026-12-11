@@ -55,6 +55,8 @@ var _cur_pitch: float = START_PITCH
 var _cur_distance: float = START_DISTANCE
 var _idle: float = IDLE_DELAY
 var _dragging: bool = false
+## When false (e.g. editor preview), the camera never starts circling by itself.
+var auto_rotate: bool = true
 ## Extra pitch (rad) that lifts the view over buildings in the way; damped.
 var _lift: float = 0.0
 ## Current fraction of the distance left free by buildings; damped when growing.
@@ -76,6 +78,11 @@ func _ready() -> void:
 func jump_to(at: Vector3) -> void:
 	target = at
 	_cur_target = at
+	_cur_yaw = yaw
+	_cur_pitch = pitch
+	_cur_distance = distance
+	_dragging = false
+	_idle = 0.0
 	if is_inside_tree():
 		_update_transform()
 
@@ -129,7 +136,7 @@ func _zoom_gesture(event: InputEvent) -> void:
 ## Read input, run the auto-rotation and apply it damped.
 func _process(delta: float) -> void:
 	_read_actions(delta)
-	if _idle >= IDLE_DELAY:
+	if auto_rotate and _idle >= IDLE_DELAY:
 		yaw += AUTO_ROTATE_SPEED * delta
 	_idle += delta
 	_clamp()

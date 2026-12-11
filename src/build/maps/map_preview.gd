@@ -7,34 +7,95 @@ const MAX_IMAGE_BYTES := 4 * 1024 * 1024
 
 
 ## Image of [map] at [size] pixels; background, streets, water, buildings, start.
+## Uses the native Rust rasterizer (`MapPreviewNative`) when loaded, otherwise GDScript.
 static func render(map: MapData, size: Vector2i = Vector2i(256, 160)) -> Image:
-	var img := Image.create(maxi(1, size.x), maxi(1, size.y), false, Image.FORMAT_RGBA8)
-	img.fill(NeonPalette.NIGHT_SKY)
+	var w := maxi(1, size.x)
+	var h := maxi(1, size.y)
 	if map == null:
-		return img
+		var empty := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		empty.fill(NeonPalette.NIGHT_SKY)
+		return empty
 	var box := _box(map)
 	var index := MapGeometry.node_index(map)
-	var scale := Vector2(
-		float(img.get_width()) / maxf(1.0, box.size.x),
-		float(img.get_height()) / maxf(1.0, box.size.y)
-	)
+	var px_scale := maxi(1, roundi(float(w) / 256.0))
+	var scale := Vector2(float(w) / maxf(1.0, box.size.x), float(h) / maxf(1.0, box.size.y))
+	if ClassDB.class_exists(&"MapPreviewNative"):
+		var native_img := _render_native(map, w, h, box, index, scale, px_scale)
+		if native_img != null:
+			return native_img
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(NeonPalette.NIGHT_SKY)
 	_draw_canal(img, map, box, scale)
 	for seg: Dictionary in map.segments:
 		var line := MapGeometry.polyline(seg, index)
 		if line.size() < 2:
 			continue
 		var color := _color_for(seg)
-		var width := 2 if str(seg.get("kind", "")) == "strasse" else 1
+		var width := (2 if str(seg.get("kind", "")) == "strasse" else 1) * px_scale
 		for i: int in line.size() - 1:
 			_line(img, _to_px(line[i], box, scale), _to_px(line[i + 1], box, scale), color, width)
 	for b: Dictionary in map.buildings_placed:
 		var p := _to_px(Vector2(float(b.get("x", 0.0)), float(b.get("z", 0.0))), box, scale)
-		_dot(img, p, NeonPalette.WINDOW_WARM, 1)
+		_dot(img, p, NeonPalette.WINDOW_WARM, px_scale)
 	var start := Vector2(
 		float(map.player_start.get("x", 0.0)), float(map.player_start.get("z", 0.0))
 	)
-	_dot(img, _to_px(start, box, scale), NeonPalette.NEON_PINK, 3)
+	_dot(img, _to_px(start, box, scale), NeonPalette.NEON_PINK, 3 * px_scale)
 	return img
+
+
+static func _render_native(
+	map: MapData, w: int, h: int, box: Rect2, index: Dictionary, scale: Vector2, px_scale: int
+) -> Image:
+	var canal := PackedInt32Array()
+	if map.canal.size() == 4:
+		var c0 := _to_px(Vector2(map.canal[0], map.canal[1]), box, scale)
+		var c1 := _to_px(Vector2(map.canal[2], map.canal[3]), box, scale)
+		canal = PackedInt32Array([c0.x, c0.y, c1.x, c1.y])
+	var seg_pts := PackedInt32Array()
+	var seg_cols := PackedColorArray()
+	var seg_widths := PackedInt32Array()
+	for seg: Dictionary in map.segments:
+		var line := MapGeometry.polyline(seg, index)
+		if line.size() < 2:
+			continue
+		var color := _color_for(seg)
+		var width := (2 if str(seg.get("kind", "")) == "strasse" else 1) * px_scale
+		for i: int in line.size() - 1:
+			var a := _to_px(line[i], box, scale)
+			var b := _to_px(line[i + 1], box, scale)
+			seg_pts.append_array([a.x, a.y, b.x, b.y])
+			seg_cols.append(color)
+			seg_widths.append(width)
+	var b_pts := PackedInt32Array()
+	for b: Dictionary in map.buildings_placed:
+		var p := _to_px(Vector2(float(b.get("x", 0.0)), float(b.get("z", 0.0))), box, scale)
+		b_pts.append_array([p.x, p.y])
+	var st := _to_px(
+		Vector2(float(map.player_start.get("x", 0.0)), float(map.player_start.get("z", 0.0))),
+		box,
+		scale
+	)
+	var bytes: PackedByteArray = ClassDB.class_call_static(
+		&"MapPreviewNative",
+		&"render_rgba",
+		Vector2i(w, h),
+		NeonPalette.NIGHT_SKY,
+		canal,
+		NeonPalette.WATER,
+		seg_pts,
+		seg_cols,
+		seg_widths,
+		b_pts,
+		NeonPalette.WINDOW_WARM,
+		px_scale,
+		st,
+		NeonPalette.NEON_PINK,
+		3 * px_scale
+	)
+	if bytes.size() != w * h * 4:
+		return null
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, bytes)
 
 
 static func _box(map: MapData) -> Rect2:
@@ -126,7 +187,7 @@ static func save(map: MapData, dir: String) -> bool:
 		return false
 	if DirAccess.make_dir_recursive_absolute(dir) != OK:
 		return false
-	var img := render(map)
+	var img := render(map, Vector2i(768, 480))
 	var err := img.save_png(dir.path_join("vorschau.png"))
 	return err == OK
 

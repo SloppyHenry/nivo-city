@@ -58,4 +58,5 @@ func _update() -> void:
 	var dist: float = maxf(focus_distance, lerpf(focus_distance, FULL_DISTANCE, _zoom))
 	position = focus_target.lerp(FULL_TARGET, _zoom if focus_distance < FULL_DISTANCE else 0.0)
 	camera.position = Vector3(0.0, dist * 0.12, dist)
-	camera.look_at(global_position)
+	if camera.is_inside_tree():
+		camera.look_at(global_position)

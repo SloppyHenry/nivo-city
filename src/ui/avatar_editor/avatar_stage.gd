@@ -9,6 +9,7 @@ const REGIONS: Dictionary = {
 	"kopf": ["Head", 2.8, 0.22],
 	"gesicht": ["Head", 2.2, 0.22],
 	"haare": ["Head", 3.2, 0.3],
+	"outfit": ["Chest", 4.8, -0.18],
 	"oberteil": ["Chest", 2.8, -0.25],
 	"jacke": ["Chest", 3.4, -0.25],
 	"hose": ["LeftUpperLeg", 3.0, -0.28],
@@ -19,10 +20,52 @@ const SPIN_DAMP := 4.0
 
 var avatar: Avatar
 var cam: AvatarCamera
+## Optional pinned figure style (`SettingsOptions.FigureStyle`); -1 follows Settings.
+var style_override: int = -1
+## Gentle continuous rotation in rad/s (used in style picker previews).
+var auto_spin: float = 0.0
 var _spin: float = 0.0
 
 
+## Builds a SubViewportContainer hosting [param stage] with nearest filtering and drag cursor.
+static func preview_box(stage: AvatarStage, on_input: Callable = Callable()) -> SubViewportContainer:
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	box.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	box.gui_input.connect(on_input if on_input.is_valid() else stage.handle_input)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	box.add_child(vp)
+	vp.add_child(stage)
+	stage.ensure_built()
+	return box
+
+
+## Handles left-drag rotation and mouse-wheel zoom on a preview viewport.
+func handle_input(event: InputEvent) -> void:
+	var wheel := event as InputEventMouseButton
+	if wheel and wheel.pressed:
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom(1.0)
+		elif wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom(-1.0)
+	var motion := event as InputEventMouseMotion
+	if motion and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		drag(motion.relative.x)
+
+
 func _ready() -> void:
+	ensure_built()
+
+
+## Creates stage lights, floor, avatar and camera once (idempotent for headless tests).
+func ensure_built() -> void:
+	if avatar != null:
+		return
 	_build_environment()
 	var floor_mesh := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
@@ -39,6 +82,7 @@ func _ready() -> void:
 	floor_mesh.material_override = mat
 	add_child(floor_mesh)
 	avatar = Avatar.new()
+	avatar.style_override = style_override
 	add_child(avatar)
 	cam = AvatarCamera.new()
 	add_child(cam)
@@ -69,6 +113,8 @@ func _process(delta: float) -> void:
 	if absf(_spin) > 0.001:
 		avatar.rotation.y += _spin * delta
 		_spin = move_toward(_spin, 0.0, absf(_spin) * SPIN_DAMP * delta + 0.01)
+	elif absf(auto_spin) > 0.001:
+		avatar.rotation.y += auto_spin * delta
 
 
 func _build_environment() -> void:

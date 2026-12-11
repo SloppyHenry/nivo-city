@@ -42,6 +42,33 @@ func stamp(p: Vector2) -> Rect2i:
 	box = box.intersection(Rect2i(0, 0, field.cols, field.rows))
 	if box.size.x <= 0 or box.size.y <= 0:
 		return Rect2i()
+	if (
+		ClassDB.class_exists(&"TerrainBrushNative")
+		and (
+			mode == Mode.HEBEN
+			or mode == Mode.SENKEN
+			or mode == Mode.GLAETTEN
+			or mode == Mode.EBNEN
+			or mode == Mode.ANGLEICHEN
+		)
+	):
+		field.heights = ClassDB.class_call_static(
+			&"TerrainBrushNative",
+			&"stamp_heights",
+			field.heights,
+			Vector2i(field.cols, field.rows),
+			field.origin,
+			field.cell,
+			p,
+			radius,
+			int(mode),
+			strength,
+			target,
+			Vector2(HeightField.MIN_HEIGHT, HeightField.MAX_HEIGHT),
+			locked
+		)
+		field.mark_range(box)
+		return box
 	var src := field.heights.duplicate() if mode == Mode.GLAETTEN else PackedFloat32Array()
 	for iz: int in range(box.position.y, box.end.y):
 		for ix: int in range(box.position.x, box.end.x):

@@ -11,6 +11,7 @@ enum Shadows { OFF, LOW, HIGH }
 enum ViewDistance { NEAR, MEDIUM, FAR }
 enum Preset { LOW, MEDIUM, HIGH, ULTRA, CUSTOM }
 enum HudStyle { NEON, GEDAEMPFT, SCHLICHT }
+enum FigureStyle { VOXEL, SMOOTH }
 
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720),
@@ -47,6 +48,7 @@ const VIEW_DISTANCE_VALUES: Array[int] = [ViewDistance.NEAR, ViewDistance.MEDIUM
 const PRESET_VALUES: Array[int] = [
 	Preset.LOW, Preset.MEDIUM, Preset.HIGH, Preset.ULTRA, Preset.CUSTOM
 ]
+const FIGURE_STYLE_VALUES: Array[int] = [FigureStyle.VOXEL, FigureStyle.SMOOTH]
 
 const HUD_STYLE_VALUES: Array[int] = [HudStyle.NEON, HudStyle.GEDAEMPFT, HudStyle.SCHLICHT]
 
@@ -74,6 +76,10 @@ const RENDER_HEIGHT_NAMES: PackedStringArray = [
 	"Standard",
 	"Fein",
 	"Sehr fein",
+]
+const FIGURE_STYLE_LABELS: PackedStringArray = [
+	"Pixel-Figuren (Voxel)",
+	"3D-Figuren",
 ]
 
 
@@ -118,6 +124,11 @@ static func hud_style_label(value: HudStyle) -> String:
 ## German label for the graphics preset.
 static func preset_label(value: Preset) -> String:
 	return _label(PRESET_LABELS, value)
+
+
+## German label for the character figure style.
+static func figure_style_label(value: FigureStyle) -> String:
+	return _label(FIGURE_STYLE_LABELS, value)
 
 
 ## German label of the internal render height, e.g. "Standard (360p)".

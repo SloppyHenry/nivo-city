@@ -16,6 +16,8 @@ const FIST := 0.09
 var raise: float = 0.0
 ## 0 = held loosely, 1 = looking at it.
 var glance: float = 0.0
+## Root node of the avatar (used to convert wrist coordinates into avatar space).
+var avatar_root: Node3D
 ## Where the right hand ends up, relative to the figure. Bone poses read outside this modifier
 ## are the animated ones without it.
 var hand := Vector3.ZERO
@@ -29,8 +31,8 @@ func _process_modification() -> void:
 	var lower := HOLD[1].lerp(LOOK[1], glance).normalized()
 	_aim(sk, "RightUpperArm", "RightLowerArm", upper)
 	_aim(sk, "RightLowerArm", "RightHand", lower)
-	var figure := get_parent().get_parent().get_parent() as Node3D
-	var wrist := sk.find_bone("RightHand")
+	var figure := _figure()
+	var wrist := _find_bone(sk, "RightHand")
 	if figure != null and wrist >= 0:
 		var at := sk.global_transform * sk.get_bone_global_pose(wrist).origin
 		hand = figure.global_transform.affine_inverse() * at + lower * FIST
@@ -41,9 +43,9 @@ func _process_modification() -> void:
 ## Turns [param bone] so that it points to [param child] in direction [param direction] of the
 ## figure.
 func _aim(sk: Skeleton3D, bone: String, child: String, direction: Vector3) -> void:
-	var i := sk.find_bone(bone)
-	var c := sk.find_bone(child)
-	var figure := get_parent().get_parent().get_parent() as Node3D
+	var i := _find_bone(sk, bone)
+	var c := _find_bone(sk, child)
+	var figure := _figure()
 	if i < 0 or c < 0 or figure == null:
 		return
 	var to_skeleton := sk.global_basis.orthonormalized().inverse() * figure.global_basis
@@ -57,3 +59,17 @@ func _aim(sk: Skeleton3D, bone: String, child: String, direction: Vector3) -> vo
 		base = sk.get_bone_global_pose(parent).basis.get_rotation_quaternion()
 	var local := (base.inverse() * turned).normalized()
 	sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i).slerp(local, raise))
+
+
+func _figure() -> Node3D:
+	if avatar_root != null:
+		return avatar_root
+	var p := get_parent()
+	if p == null or p.get_parent() == null:
+		return null
+	return p.get_parent().get_parent() as Node3D
+
+
+static func _find_bone(sk: Skeleton3D, bone: String) -> int:
+	var i := sk.find_bone(bone)
+	return i if i >= 0 else sk.find_bone(V2Mapping.bone_name(bone))

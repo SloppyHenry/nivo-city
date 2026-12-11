@@ -25,6 +25,14 @@ const REACTIONS: Dictionary = {
 		"then": "froh",
 		"clip": "nicken"
 	},
+	"outfit":
+	{
+		"look": [0.25, 0.25, 0.45],
+		"hold": 1.0,
+		"face": "ueberrascht",
+		"then": "froh",
+		"clip": "jubeln"
+	},
 	"jacke": {"look": [0.2, 0.25, 0.4], "hold": 0.9, "face": "cool", "then": "cool", "clip": ""},
 	"hose":
 	{"look": [0.35, 0.3, 0.5], "hold": 1.0, "face": "ueberrascht", "then": "froh", "clip": ""},
@@ -47,11 +55,17 @@ var _sitting: bool = false
 
 
 func setup(player: AnimationPlayer, look: LookModifier, face: MonitorFace) -> void:
+	if _player != null and is_instance_valid(_player):
+		if _player.animation_finished.is_connected(_on_finished):
+			_player.animation_finished.disconnect(_on_finished)
 	_player = player
 	_look = look
 	_face = face
-	_player.animation_finished.connect(_on_finished)
-	_player.play(IDLE)
+	if _player != null:
+		if not _player.animation_finished.is_connected(_on_finished):
+			_player.animation_finished.connect(_on_finished)
+		if _player.has_animation(IDLE):
+			_player.play(IDLE)
 
 
 ## Switches between sitting (e.g. bar stool) and standing.
@@ -148,6 +162,8 @@ func _new_tween() -> void:
 
 
 func _tween_look(chest: float, neck: float, head: float, roll: float, yaw: float, t: float) -> void:
+	if _look == null:
+		return
 	_tween.set_parallel(true)
 	_tween.tween_property(_look, "chest_pitch", chest, t)
 	_tween.tween_property(_look, "neck_pitch", neck, t)

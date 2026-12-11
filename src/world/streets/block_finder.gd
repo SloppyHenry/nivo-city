@@ -67,6 +67,17 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 ## All faces of the graph as {"nodes": Array[int], "edges": Array[int],
 ## "signed": float} (node sequence of the walk, signed = shoelace of the area).
 static func _faces(graph: StreetGraph) -> Array:
+	if ClassDB.class_exists(&"BlockFinderNative"):
+		var n_xz := PackedVector2Array()
+		n_xz.resize(graph.nodes.size())
+		for i: int in graph.nodes.size():
+			n_xz[i] = Vector2(graph.nodes[i].x, graph.nodes[i].z)
+		var e_ab := PackedInt32Array()
+		e_ab.resize(graph.edges.size() * 2)
+		for i: int in graph.edges.size():
+			e_ab[i * 2] = graph.edges[i].a
+			e_ab[i * 2 + 1] = graph.edges[i].b
+		return ClassDB.class_call_static(&"BlockFinderNative", &"extract_faces", n_xz, e_ab)
 	var he_count := graph.edges.size() * 2
 	var he_from: Array[int] = []
 	var he_edge: Array[int] = []

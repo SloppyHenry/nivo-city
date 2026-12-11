@@ -27,18 +27,20 @@ func _ready() -> void:
 	name = "MapMenu"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(620.0, 340.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = NeonPalette.NIGHT_SKY
-	sb.border_color = NeonPalette.UI_ACCENT
-	sb.set_border_width_all(1)
+	custom_minimum_size = Vector2(520.0, 290.0)
+	var sb := UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.98), NeonPalette.UI_ACCENT, 6.0)
+	sb.set_corner_radius_all(5)
 	add_theme_stylebox_override(&"panel", sb)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_placeholder = ImageTexture.create_from_image(_placeholder_image())
 	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
 	add_child(box)
-	_label(box, "Titel", "KARTEN (M)")
+	var title := _label(box, "Titel", "KARTEN VERWALTEN (M)")
+	title.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
 	var main := HBoxContainer.new()
+	main.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_theme_constant_override("separation", 10)
 	box.add_child(main)
 	_build_left(main)
 	_build_right(main)
@@ -46,39 +48,60 @@ func _ready() -> void:
 
 func _build_left(parent: Node) -> void:
 	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 165.0
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 4)
 	parent.add_child(col)
 	_list = ItemList.new()
 	_list.name = "ListeKarten"
-	_list.custom_minimum_size = Vector2(210.0, 210.0)
+	_list.custom_minimum_size = Vector2(165.0, 210.0)
+	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list.fixed_icon_size = Vector2i(32, 20)
 	_list.add_theme_font_size_override(&"font_size", FONT_SIZE)
 	_list.item_selected.connect(_on_selected)
 	col.add_child(_list)
 	_hint = _label(col, "Hinweis", HINT_READY)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(210.0, 44.0)
+	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_hint.custom_minimum_size = Vector2(165.0, 24.0)
 
 
 func _build_right(parent: Node) -> void:
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 4)
 	parent.add_child(col)
+	var frame := PanelContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.add_theme_stylebox_override(
+		"panel", UiTheme.box(NeonPalette.SIGN_PANEL, Color(NeonPalette.UI_ACCENT, 0.5), 2.0)
+	)
+	col.add_child(frame)
 	_preview = TextureRect.new()
 	_preview.name = "Vorschau"
-	_preview.custom_minimum_size = Vector2(240.0, 150.0)
+	_preview.custom_minimum_size = Vector2(320.0, 175.0)
+	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	col.add_child(_preview)
+	frame.add_child(_preview)
 	_info = _label(col, "Info", "")
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_input = _line(col, "EingabeName")
 	_input.visible = false
 	var confirm := HBoxContainer.new()
+	confirm.add_theme_constant_override("separation", 4)
 	col.add_child(confirm)
 	_yes = _button(confirm, "BtnJa", "Ja", Callable())
 	_no = _button(confirm, "BtnNein", "Nein", Callable())
 	_confirm_visible(false)
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
 	col.add_child(row)
 	var more := HBoxContainer.new()
+	more.add_theme_constant_override("separation", 4)
 	col.add_child(more)
 	_button(row, "BtnLaden", "Laden", Callable())
 	_button(row, "BtnNeu", "Neu …", Callable())
@@ -182,7 +205,9 @@ func _icon(entry: Dictionary) -> Texture2D:
 		if _builtin_icon == null:
 			var map := MapStore.load_map(MapSource.NEONTAL_DIR)
 			if map != null:
-				_builtin_icon = ImageTexture.create_from_image(MapPreview.render(map))
+				_builtin_icon = ImageTexture.create_from_image(
+					MapPreview.render(map, Vector2i(768, 480))
+				)
 		return _builtin_icon if _builtin_icon != null else _placeholder
 	var img := MapPreview.load_image(MapLibrary.user_dir(str(entry["id"])))
 	return ImageTexture.create_from_image(img) if img != null else _placeholder
@@ -235,7 +260,7 @@ func _on_selected(_index: int) -> void:
 			lines.append("mitgeliefert")
 	else:
 		lines.append("FEHLER: %s" % str(e["error"]))
-	_info.text = "\n".join(lines)
+	_info.text = "  ·  ".join(lines)
 	_set_enabled(&"BtnLaden", bool(e["ok"]))
 	_set_enabled(&"BtnAutosave", _autosave_newer(dir))
 	var own := str(e["id"]) != ""

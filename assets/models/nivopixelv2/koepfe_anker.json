@@ -1,0 +1,29 @@
+{
+  "beschreibung": "Anker-Daten pro Monitor-Kopf für Godot (Meter-Skala 0.58, Ursprung am Hals-Pivot). Jede Frisur existiert maßgeschneidert je Kopfform als kopfbedeckung/export/einzeln/haar_<kopf>_<frisur>.glb (mit Scale 1,1,1 auf top_z). Hüte nutzen uniforme hat_scale.",
+  "haar_pfad_muster": "kopfbedeckung/export/einzeln/haar_{kopf}_{frisur}.glb",
+  "haar_unter_hut_muster": "kopfbedeckung/export/einzeln/haar_{kopf}_{frisur}_unter_hut.glb",
+  "haar_hut_regel": {
+    "versteckt_top_haare": [
+      "hut_kochmuetze", "hut_cap", "hut_muetze", "hut_zylinder",
+      "hut_bauhelm", "hut_krone", "hut_polizeimuetze", "hut_kopftuch",
+      "hut_turban", "hut_sturmhaube"
+    ],
+    "laesst_haare_sichtbar": [
+      "hut_kopfhoerer", "hut_katzenohren", "hut_stirnband", "hut_maske"
+    ],
+    "frisuren_mit_unter_hut_variante": [
+      "lang", "bob", "zopf", "locs"
+    ]
+  },
+  "koepfe": {
+    "crt":      {"top_z": 0.454, "hat_scale": 1.02},
+    "tv":       {"top_z": 0.418, "hat_scale": 0.98},
+    "terminal": {"top_z": 0.460, "hat_scale": 1.02},
+    "rund":     {"top_z": 0.405, "hat_scale": 0.98},
+    "handy":    {"top_z": 0.548, "hat_scale": 0.76},
+    "tablet":   {"top_z": 0.484, "hat_scale": 0.82},
+    "laptop":   {"top_z": 0.386, "hat_scale": 0.86},
+    "konsole":  {"top_z": 0.518, "hat_scale": 0.82},
+    "uhr":      {"top_z": 0.462, "hat_scale": 0.86}
+  }
+}

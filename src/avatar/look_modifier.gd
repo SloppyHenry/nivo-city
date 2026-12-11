@@ -24,5 +24,7 @@ func _process_modification() -> void:
 
 static func _add(sk: Skeleton3D, bone: String, q: Quaternion) -> void:
 	var i: int = sk.find_bone(bone)
+	if i < 0:
+		i = sk.find_bone(V2Mapping.bone_name(bone))
 	if i >= 0:
 		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * q)

@@ -104,6 +104,26 @@ func _band(band: int) -> void:
 	var f := _field
 	var z0 := band * BAND
 	var z1 := mini(z0 + BAND, f.rows)
+	if ClassDB.class_exists(&"TerrainGenNative"):
+		var res: Dictionary = ClassDB.class_call_static(
+			&"TerrainGenNative",
+			&"generate_band",
+			f.cols,
+			z0,
+			z1,
+			f.origin,
+			f.cell,
+			seed_value,
+			Vector3(hills, mountains, valleys),
+			Vector2(HeightField.MIN_HEIGHT, HeightField.MAX_HEIGHT)
+		)
+		_heights[band] = res["heights"]
+		_water[band] = res["water"]
+		_soil[band] = res["soil"]
+		_mutex.lock()
+		_done += 1
+		_mutex.unlock()
+		return
 	var hill := _noise(1, 1.0 / 350.0, 4)
 	var peaks := _noise(2, 1.0 / 900.0, 5)
 	var valley := _noise(3, 1.0 / 1100.0, 3)

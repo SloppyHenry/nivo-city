@@ -15,13 +15,15 @@ var cells: HouseCells
 var blocks: HouseBlocks
 var preview: HousePreview
 var label: RoadLabel
-## Base rotation of the house in degrees (R rotates by 90°).
+var juice: BuildJuice
+## Base rotation of the house in degrees (R rotates 45°, Shift+R rotates 15°).
 var turn := 0.0
 
 var _pos := Vector2.ZERO
 var _free := false
 var _screen := Vector2.ZERO
 var _painting := false
+var _bulldozing := false
 var _stroke := {}
 ## Centers of the street strips filled in the current stroke.
 var _strips: Array[Vector2] = []
@@ -39,6 +41,7 @@ func set_tool(t: Tool) -> void:
 
 func cancel() -> void:
 	_painting = false
+	_bulldozing = false
 	_stroke.clear()
 	if preview != null:
 		preview.clear()
@@ -46,8 +49,8 @@ func cancel() -> void:
 		label.visible = false
 
 
-func rotate_step() -> void:
-	turn = fposmod(turn + 90.0, 360.0)
+func rotate_step(fine: bool = false) -> void:
+	turn = fposmod(turn + (15.0 if fine else 45.0), 360.0)
 	_refresh()
 
 
@@ -67,6 +70,8 @@ func motion(world: Vector2, alt: bool, screen: Vector2) -> void:
 	_screen = screen
 	if _painting and tool == Tool.DISTRICT:
 		_paint_here()
+	elif _bulldozing and tool == Tool.DEMOLISH:
+		_press_demolish()
 	_refresh()
 
 
@@ -75,6 +80,8 @@ func press() -> bool:
 		Tool.HOUSE:
 			return _press_house()
 		Tool.DEMOLISH:
+			_bulldozing = true
+			actions.begin_group()
 			return _press_demolish()
 		_:
 			_painting = true
@@ -88,14 +95,22 @@ func release() -> void:
 		_stroke.clear()
 		_strips.clear()
 		actions.end_group("Viertel malen")
+	if _bulldozing:
+		_bulldozing = false
+		actions.end_group("Abreißen")
 
 
 func _press_house() -> bool:
 	if key.is_empty():
 		return false
 	if swap_mode:
-		return actions.swap(cells.house_at(_pos), key)
+		var swapped := actions.swap(cells.house_at(_pos), key)
+		if swapped and juice != null:
+			juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
+		return swapped
 	var ok := actions.place(key, _pos, turn, _free)
+	if ok and juice != null:
+		juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
 	_refresh()
 	return ok
 
@@ -104,8 +119,14 @@ func _press_demolish() -> bool:
 	var b := blocks.block_at(_pos)
 	var p := cells.house_at(_pos)
 	if p != null:
-		return actions.remove(p)
-	return b != null and actions.clear_block(b)
+		var ok := actions.remove(p)
+		if ok and juice != null:
+			juice.pulse(_pos, NeonPalette.NEON_PINK, 9.0, true)
+		return ok
+	var cleared := b != null and actions.clear_block(b)
+	if cleared and juice != null:
+		juice.pulse(_pos, NeonPalette.NEON_PINK, 14.0, true)
+	return cleared
 
 
 func _paint_here() -> bool:

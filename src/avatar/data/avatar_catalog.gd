@@ -215,6 +215,8 @@ func spec(slot: String, id: String) -> Dictionary:
 
 ## Head parts (`kt_*`) for housing, hairstyle and headwear according to the Blender rules.
 func head_specs(gehaeuse: String, frisur: String, hut: String) -> Array[Dictionary]:
+	frisur = V2Mapping.to_voxel_hair(frisur)
+	hut = V2Mapping.to_voxel_hat(hut)
 	var out: Array[Dictionary] = []
 	if hut == "keine":
 		if frisur != "glatze":

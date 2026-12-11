@@ -25,6 +25,8 @@ func show_at(screen: Vector2, text_value: String, valid: bool) -> void:
 ## Label text from the measurements.
 static func describe(info: Dictionary) -> String:
 	var parts: Array[String] = ["%d m" % roundi(info["length"])]
+	if info.has("angle_deg") and is_finite(float(info["angle_deg"])):
+		parts.append("%d°" % roundi(float(info["angle_deg"])))
 	if is_finite(info["radius"]):
 		parts.append("Radius %d m" % roundi(info["radius"]))
 	parts.append("Steigung %d %%" % roundi(info["grade"] * 100.0))

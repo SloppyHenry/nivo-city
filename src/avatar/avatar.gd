@@ -25,9 +25,15 @@ var face: MonitorFace
 var motion: AvatarMotion
 var phone: AvatarPhone
 var gear: JobGear
+## Optional fixed style (`SettingsOptions.FigureStyle`); -1 follows Settings.data.graphics.figure_style.
+var style_override: int = -1
 var _rig: Node3D
+var _voxel_skeleton: Skeleton3D
+var _voxel_player: AnimationPlayer
 var _look: LookModifier
 var _meshes: Dictionary = {}
+var _v2_rig: V2Rig
+var _applied_style: int = SettingsOptions.FigureStyle.VOXEL
 
 
 static func ensure_shared() -> void:
@@ -47,11 +53,13 @@ func _init() -> void:
 	skeleton = PartExtractor.new_skeleton(BASE_FILE)
 	skeleton.name = "Skeleton3D"
 	_rig.add_child(skeleton)
+	_voxel_skeleton = skeleton
 	player = AnimationPlayer.new()
 	player.name = "AnimationPlayer"
 	add_child(player)
 	player.root_node = player.get_path_to(_rig)
 	player.add_animation_library("", _animations())
+	_voxel_player = player
 	face = MonitorFace.new()
 	face.name = "Face"
 	add_child(face)
@@ -73,28 +81,70 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	motion.setup(player, _look, face)
+	motion.setup(player, _active_look(), face)
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
+
+
+## Currently effective figure style (override or Settings).
+func active_style() -> SettingsOptions.FigureStyle:
+	if style_override >= 0:
+		return style_override as SettingsOptions.FigureStyle
+	return Settings.data.graphics.figure_style
 
 
 ## Builds (or rebuilds) the avatar from [param cfg].
 func apply(cfg: AvatarConfig) -> void:
 	config = cfg
+	var style := active_style()
+	if style == SettingsOptions.FigureStyle.SMOOTH:
+		_apply_smooth(cfg)
+		return
+	_apply_voxel(cfg)
+
+
+func _apply_smooth(cfg: AvatarConfig) -> void:
+	var switched := _applied_style != SettingsOptions.FigureStyle.SMOOTH
+	_applied_style = SettingsOptions.FigureStyle.SMOOTH
+	_rig.visible = false
+	if _v2_rig == null:
+		_v2_rig = V2Rig.new()
+		_v2_rig.name = "V2Rig"
+		add_child(_v2_rig)
+	_v2_rig.visible = true
+	var body_rebuilt := _v2_rig.apply(cfg)
+	skeleton = _v2_rig.skeleton
+	player = _v2_rig.player
+	if switched or body_rebuilt:
+		phone.rebind(skeleton)
+		motion.setup(player, _v2_rig.look, face)
+	if _v2_rig.head_mesh != null:
+		face.attach(
+			_v2_rig.head_mesh,
+			AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
+		)
+	face.set_expression(cfg.expression)
+	rebuilt.emit()
+
+
+func _apply_voxel(cfg: AvatarConfig) -> void:
+	var switched := _applied_style != SettingsOptions.FigureStyle.VOXEL
+	_applied_style = SettingsOptions.FigureStyle.VOXEL
+	if _v2_rig != null:
+		_v2_rig.visible = false
+	_rig.visible = true
+	if switched:
+		skeleton = _voxel_skeleton
+		player = _voxel_player
+		phone.rebind(skeleton)
+		motion.setup(player, _look, face)
 	var base: Dictionary = extractor.donor(BASE_FILE)
-	var wanted: Dictionary = {}
-	for slot: String in AvatarCatalog.PART_SLOTS:
-		wanted[slot] = catalog.spec(slot, str(cfg.parts.get(slot, "")))
-	var head_specs: Array[Dictionary] = catalog.head_specs(
-		str(cfg.parts.get("kopf", "")),
-		str(cfg.parts.get("frisur", "glatze")),
-		str(cfg.parts.get("kopfbedeckung", "keine"))
-	)
-	var fit: Array = _head_box(wanted["kopf"], base)
-	for i: int in head_specs.size():
-		if not fit.is_empty():
-			head_specs[i]["fit"] = fit
-		wanted["kopfteil_%d" % i] = head_specs[i]
-	for acc: String in cfg.accessories:
-		wanted["acc_" + acc] = catalog.spec("accessoires", acc)
+	var wanted: Dictionary = _wanted_voxel_parts(cfg, base)
 	for key: String in _meshes.keys():
 		if not wanted.has(key):
 			(_meshes[key] as Node).queue_free()
@@ -117,6 +167,38 @@ func apply(cfg: AvatarConfig) -> void:
 	rebuilt.emit()
 
 
+func _wanted_voxel_parts(cfg: AvatarConfig, base: Dictionary) -> Dictionary:
+	var wanted: Dictionary = {}
+	for slot: String in AvatarCatalog.PART_SLOTS:
+		wanted[slot] = catalog.spec(slot, str(cfg.parts.get(slot, "")))
+	var head_specs: Array[Dictionary] = catalog.head_specs(
+		str(cfg.parts.get("kopf", "")),
+		str(cfg.parts.get("frisur", "glatze")),
+		str(cfg.parts.get("kopfbedeckung", "keine"))
+	)
+	var fit: Array = _head_box(wanted["kopf"], base)
+	for i: int in head_specs.size():
+		if not fit.is_empty():
+			head_specs[i]["fit"] = fit
+		wanted["kopfteil_%d" % i] = head_specs[i]
+	for acc: String in cfg.accessories:
+		wanted["acc_" + acc] = catalog.spec("accessoires", acc)
+	return wanted
+
+
+func _active_look() -> LookModifier:
+	if _applied_style == SettingsOptions.FigureStyle.SMOOTH and _v2_rig != null:
+		return _v2_rig.look
+	return _look
+
+
+func _on_settings_changed(section: StringName) -> void:
+	if section != &"graphics" or style_override >= 0 or config == null:
+		return
+	if active_style() != _applied_style:
+		apply(config)
+
+
 ## Head size of the monitor donor as [height, width] (empty without a head), for the head parts.
 static func _head_box(spec: Dictionary, _base: Dictionary) -> Array:
 	if spec.is_empty() or str(spec["file"]) == "":
@@ -132,8 +214,11 @@ func react(slot: String) -> void:
 
 ## Height of a bone in world coordinates (for camera and reactions).
 func bone_position(bone: String) -> Vector3:
+	if _applied_style == SettingsOptions.FigureStyle.SMOOTH and _v2_rig != null:
+		return _v2_rig.bone_position(bone)
 	var i: int = skeleton.find_bone(bone)
-	return skeleton.global_transform * skeleton.get_bone_global_pose(i).origin
+	var origin: Vector3 = skeleton.get_bone_global_pose(i).origin
+	return skeleton.global_transform * origin if skeleton.is_inside_tree() else origin * _rig.scale
 
 
 func _set_part(key: String, mesh: ArrayMesh, skin: Skin) -> void:

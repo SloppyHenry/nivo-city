@@ -35,6 +35,23 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
 
+## Applies a selection from the build catalog or quick strip to the active tool.
+static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void:
+	match tool_id:
+		&"street":
+			m.roads.bar.select_class(key)
+		&"house":
+			m.houses.house.key = key
+			m.dock.tools.show_thumb(BuildHelp.thumb_of(key))
+		&"district":
+			m.houses.house.quarter = key
+		&"green":
+			m.houses.green.species = [key]
+			m.houses.green.mode = GreenTool.Mode.SINGLE
+		&"terrain":
+			m.terrain.bar.select_mode(int(key))
+
+
 ## Ground point (xz) under [param screen] seen by [param cam]: the first collider, otherwise
 ## the plane y = 0 (flat ground without a body). [constant Vector2.INF] if there is none.
 static func ground_hit(cam: Camera3D, screen: Vector2) -> Vector2:

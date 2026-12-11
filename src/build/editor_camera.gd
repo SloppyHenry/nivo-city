@@ -15,20 +15,31 @@ var yaw := 0.0
 var yaw_goal := 0.0
 
 const TURN_RATE := 9.0
+const ZOOM_RATE := 14.0
+const SHIFT_BOOST := 2.0
+
+var _vis_height := 220.0
 
 
 func _ready() -> void:
 	far = 4000.0
 	fov = 50.0
+	_vis_height = height
 	_apply()
 
 
 func _process(delta: float) -> void:
+	var dirty := false
 	if not is_equal_approx(yaw, yaw_goal):
 		yaw = lerpf(yaw, yaw_goal, 1.0 - exp(-TURN_RATE * delta))
 		if absf(yaw - yaw_goal) < 0.05:
 			yaw = yaw_goal
-		_apply()
+		dirty = true
+	if not is_equal_approx(_vis_height, height):
+		_vis_height = lerpf(_vis_height, height, 1.0 - exp(-ZOOM_RATE * delta))
+		if absf(_vis_height - height) < 0.1:
+			_vis_height = height
+		dirty = true
 	var move := Vector2(
 		Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_up", &"ui_down")
 	)
@@ -41,7 +52,10 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_S):
 		move.y += 1.0
 	if move != Vector2.ZERO:
-		target += view_dir(move) * height * PAN_SPEED * delta
+		var boost := SHIFT_BOOST if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0
+		target += view_dir(move.normalized()) * height * PAN_SPEED * boost * delta
+		dirty = true
+	if dirty:
 		_apply()
 
 
@@ -54,10 +68,9 @@ func handle_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed:
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			height = maxf(height / 1.15, MIN_HEIGHT)
+			_zoom_to_cursor(mb.position, 1.0 / 1.15)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			height = minf(height * 1.15, MAX_HEIGHT)
-		_apply()
+			_zoom_to_cursor(mb.position, 1.15)
 	var mm := event as InputEventMouseMotion
 	if mm != null and mm.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 		var scale := height / 400.0
@@ -69,6 +82,24 @@ func handle_input(event: InputEvent) -> void:
 			turn(-45.0)
 		elif key.physical_keycode == KEY_E:
 			turn(45.0)
+
+
+## Zooms toward the world point under [screen] (like Cities: Skylines / Blender).
+func _zoom_to_cursor(screen: Vector2, factor: float) -> void:
+	var before: Variant = ground_point(screen) if is_inside_tree() else null
+	var next_h := clampf(height * factor, MIN_HEIGHT, MAX_HEIGHT)
+	if is_equal_approx(next_h, height):
+		return
+	height = next_h
+	if before != null:
+		var old_vis := _vis_height
+		_vis_height = height
+		_apply()
+		var after: Variant = ground_point(screen)
+		if after != null:
+			target += (before as Vector2) - (after as Vector2)
+		_vis_height = old_vis
+	_apply()
 
 
 ## Starts a smooth turn by [delta] degrees (adds up when pressed repeatedly).
@@ -84,9 +115,10 @@ func view_dir(v: Vector2) -> Vector2:
 ## Sets the camera from target, height and view angle.
 func _apply() -> void:
 	rotation_degrees = Vector3(PITCH, -yaw, 0.0)
-	var back := height / tan(deg_to_rad(-PITCH))
+	var h := _vis_height if _vis_height > 0.0 else height
+	var back := h / tan(deg_to_rad(-PITCH))
 	var offset := view_dir(Vector2(0.0, back))
-	position = Vector3(target.x + offset.x, height, target.y + offset.y)
+	position = Vector3(target.x + offset.x, h, target.y + offset.y)
 
 
 ## Intersection of the mouse ray with the ground (y = 0); null if there is none.

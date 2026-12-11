@@ -25,6 +25,7 @@ var _citizen_row: SliderRow
 var _traffic_row: SliderRow
 var _fov_row: SliderRow
 var _scanlines_row: ToggleRow
+var _figure_style_row: OptionRow
 
 
 ## Creates rows, connects signals and refreshes values.
@@ -68,6 +69,10 @@ func _build_rows_b() -> void:
 	_fov_row.value_changed.connect(_on_fov)
 	_scanlines_row = _add_toggle("Scanlines (Retro)")
 	_scanlines_row.toggled.connect(_on_toggle.bind(&"scanlines"))
+	_figure_style_row = _add_option(
+		"Figuren-Stil", "Wechselt zwischen Pixel-Figuren (Voxel) und 3D-Figuren"
+	)
+	_figure_style_row.value_changed.connect(_on_enum.bind(&"figure_style"))
 
 
 ## Attaches an option row and labels it with a tooltip.
@@ -119,6 +124,7 @@ func _refresh_options() -> void:
 	_light_row.set_items(quality_labels, g.light_quality)
 	_shadows_row.set_items(SettingsOptions.SHADOWS_LABELS, g.shadows)
 	_view_row.set_items(SettingsOptions.VIEW_DISTANCE_LABELS, g.view_distance)
+	_figure_style_row.set_items(SettingsOptions.FIGURE_STYLE_LABELS, g.figure_style)
 
 
 ## Fills sliders and toggle rows with the section's values.

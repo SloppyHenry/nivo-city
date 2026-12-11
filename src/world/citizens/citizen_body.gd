@@ -56,6 +56,19 @@ var _amount: float = 0.0
 ## Blend of the seated and bent pose (0 to 1).
 var _sit: float = 0.0
 var _bend: float = 0.0
+## Smooth 3D body created lazily when figure_style == SMOOTH.
+var _v2: V2CitizenBody = null
+
+
+func _ready() -> void:
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+	_apply_style()
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
 
 
 ## Builds the body from the profile: upper body and two leg and two arm joints each.
@@ -78,6 +91,7 @@ func setup(p_profile: CitizenProfile) -> void:
 	scale = Vector3(
 		profile.height_scale * profile.build, profile.height_scale, profile.height_scale
 	)
+	_apply_style()
 
 
 ## Joint node with a hanging mesh; drop is the mesh height.
@@ -113,6 +127,8 @@ func animate(delta: float, moved: float, walking: bool) -> void:
 	arm_right.rotation.x = s * ARM_SWING_FACTOR
 	var bob: float = absf(sin(phase)) * BOB_HEIGHT * _amount
 	upper.position.y = CitizenParts.LEG_HEIGHT + bob
+	if _v2 != null and _v2.visible:
+		_v2.animate(delta, moved, walking)
 
 
 ## Greeting and stumbling on top of the walk ([method animate] first). [param greet] and
@@ -142,6 +158,8 @@ func gesture(delta: float, greet: float, greet_turn: float, stumble: float, push
 ## Pose at a place on top of walk and gestures: seated (lowered, legs forward) or bent
 ## down; [param pose] like [constant CitizenBody.SIT].
 func pose_at(delta: float, pose: int) -> void:
+	if _v2 != null and _v2.visible:
+		_v2.pose_at(pose)
 	_sit = move_toward(_sit, 1.0 if pose == SIT else 0.0, POSE_SPEED * delta)
 	_bend = move_toward(_bend, 1.0 if pose == BEND else 0.0, POSE_SPEED * delta)
 	upper.rotation.x = BEND_LEAN * _bend
@@ -159,3 +177,28 @@ func total_height() -> float:
 	return (
 		(CitizenParts.LEG_HEIGHT + CitizenParts.TORSO_HEIGHT + HEAD_HEIGHT) * profile.height_scale
 	)
+
+
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"graphics":
+		_apply_style()
+
+
+func _apply_style() -> void:
+	if profile == null or upper == null:
+		return
+	var smooth := Settings.data.graphics.figure_style == SettingsOptions.FigureStyle.SMOOTH
+	upper.visible = not smooth
+	leg_left.visible = not smooth
+	leg_right.visible = not smooth
+	arm_left.visible = not smooth
+	arm_right.visible = not smooth
+	if smooth:
+		if _v2 == null:
+			_v2 = V2CitizenBody.new()
+			_v2.name = "V2Body"
+			add_child(_v2)
+			_v2.setup(profile)
+		_v2.visible = true
+	elif _v2 != null:
+		_v2.visible = false
