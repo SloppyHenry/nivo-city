@@ -19,9 +19,9 @@ const SEP := "~"
 @export var entrances: Array[Dictionary] = []
 
 
-## Stored entry for [glb] or null (missing, outdated, broken).
-static func read(glb: String) -> BuildingMeshCache:
-	var p := _path(glb)
+## Stored entry for [glb] and [language] or null (missing, outdated, broken).
+static func read(glb: String, language: String = "") -> BuildingMeshCache:
+	var p := _path(glb, language)
 	if not FileAccess.file_exists(p):
 		return null
 	var res := ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE) as BuildingMeshCache
@@ -32,23 +32,24 @@ static func read(glb: String) -> BuildingMeshCache:
 
 
 ## Stores [entry] atomically (.tmp.res first, then rename); false on error.
-static func write(glb: String, entry: BuildingMeshCache) -> bool:
+static func write(glb: String, entry: BuildingMeshCache, language: String = "") -> bool:
 	DirAccess.make_dir_recursive_absolute(DIR)
-	var p := _path(glb)
+	var p := _path(glb, language)
 	var tmp := p.get_basename() + ".tmp.res"
 	if ResourceSaver.save(entry, tmp) != OK:
 		return false
 	return DirAccess.rename_absolute(tmp, p) == OK
 
 
-static func _path(glb: String) -> String:
+static func _path(glb: String, language: String = "") -> String:
 	var f := FileAccess.open(glb, FileAccess.READ)
 	var size := 0 if f == null else f.get_length()
 	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
 	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
 	var far := FileAccess.get_md5(FarMatch.generated(key))
 	var leaves := ",".join(BuildingAssets.LEAVES)
-	var id := "%d|%s|%d|%s|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far, leaves]
+	var lang: String = language if not language.is_empty() else AssetLanguage.active()
+	var id := "%d|%s|%d|%s|%s|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far, leaves, lang]
 	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
 
 

@@ -81,6 +81,9 @@ const FIGURE_STYLE_LABELS: PackedStringArray = [
 	"Pixel-Figuren (Voxel)",
 	"3D-Figuren",
 ]
+const LANGUAGES: PackedStringArray = ["de", "en"]
+const LANGUAGE_LABELS: PackedStringArray = ["Deutsch", "English"]
+const DEFAULT_LANGUAGE: String = "de"
 
 
 static func _label(labels: PackedStringArray, index: int) -> String:
@@ -129,6 +132,11 @@ static func preset_label(value: Preset) -> String:
 ## German label for the character figure style.
 static func figure_style_label(value: FigureStyle) -> String:
 	return _label(FIGURE_STYLE_LABELS, value)
+
+
+## Display label for a language code (e.g. "de" -> "Deutsch").
+static func language_label(code: String) -> String:
+	return _label(LANGUAGE_LABELS, LANGUAGES.find(code))
 
 
 ## German label of the internal render height, e.g. "Standard (360p)".

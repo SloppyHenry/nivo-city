@@ -6,7 +6,7 @@ extends RefCounted
 ## [constant VERTICAL_CHANCE]. Dimensions and texts
 ## as in the old SignPlanner. Deterministic via [rng].
 
-## Texts for vertical signs.
+## Texts for vertical signs (default: German).
 const VERTICAL_TEXTS: PackedStringArray = [
 	"RAMEN",
 	"HOTEL",
@@ -18,22 +18,60 @@ const VERTICAL_TEXTS: PackedStringArray = [
 	"PIXEL",
 	"DISCO",
 	"KEBAB",
-	"BYTE",
+	"KINO",
 	"NUDEL",
 ]
-## Texts for shop signs.
+## English texts for vertical signs (same count as [constant VERTICAL_TEXTS]).
+const VERTICAL_TEXTS_EN: PackedStringArray = [
+	"RAMEN",
+	"HOTEL",
+	"BAR",
+	"SUSHI",
+	"TAXI",
+	"CLUB",
+	"NEON",
+	"PIXEL",
+	"DISCO",
+	"DINER",
+	"CINEMA",
+	"NOODLE",
+]
+## Texts for vertical signs per language (same count per language for deterministic RNG).
+const VERTICAL_TEXTS_BY_LANG: Dictionary = {
+	"de": VERTICAL_TEXTS,
+	"en": VERTICAL_TEXTS_EN,
+}
+## Texts for shop signs (default: German).
 const SHOP_TEXTS: PackedStringArray = [
+	"24/7",
+	"SPIELHALLE",
+	"KARAOKE",
+	"CAFE",
+	"VOXEL BAR",
+	"IMBISS",
+	"KIOSK",
+	"TATTOO",
+	"PIZZA",
+	"LIVE",
+]
+## English texts for shop signs (same count as [constant SHOP_TEXTS]).
+const SHOP_TEXTS_EN: PackedStringArray = [
 	"24/7",
 	"ARCADE",
 	"KARAOKE",
 	"CAFE",
 	"VOXEL BAR",
 	"NOODLES",
-	"KIOSK",
+	"NEWSSTAND",
 	"TATTOO",
 	"PIZZA",
 	"LIVE",
 ]
+## Texts for shop signs per language (same count per language for deterministic RNG).
+const SHOP_TEXTS_BY_LANG: Dictionary = {
+	"de": SHOP_TEXTS,
+	"en": SHOP_TEXTS_EN,
+}
 ## Height of a single letter.
 const LETTER_HEIGHT: float = 0.9
 ## Gap above and below the letters.
@@ -74,10 +112,24 @@ const CELL := 8.0
 const VERTICAL_BASE := Vector2(5.0, 9.0)
 
 
-## All signs for [buildings].
+## Vertical sign texts for [param language], falling back to the default list.
+static func vertical_texts(language: String) -> PackedStringArray:
+	return VERTICAL_TEXTS_BY_LANG.get(language, VERTICAL_TEXTS) as PackedStringArray
+
+
+## Shop sign texts for [param language], falling back to the default list.
+static func shop_texts(language: String) -> PackedStringArray:
+	return SHOP_TEXTS_BY_LANG.get(language, SHOP_TEXTS) as PackedStringArray
+
+
+## All signs for [buildings] in [param language] (empty = active setting).
 static func plan(
-	graph: StreetGraph, buildings: Array[GlbPlacement], rng: RandomNumberGenerator
+	graph: StreetGraph,
+	buildings: Array[GlbPlacement],
+	rng: RandomNumberGenerator,
+	language: String = ""
 ) -> Array[SignSpec]:
+	var lang: String = language if not language.is_empty() else AssetLanguage.active()
 	var grid := _street_grid(graph)
 	var out: Array[SignSpec] = []
 	for b: GlbPlacement in buildings:
@@ -88,9 +140,9 @@ static func plan(
 			continue
 		var y := b.transform.origin.y
 		if rng.randf() < SHOP_CHANCE:
-			out.append(_shop(face, y, rng))
+			out.append(_shop(face, y, rng, lang))
 		if TALL.has(b.group) and rng.randf() < VERTICAL_CHANCE:
-			out.append(_vertical(face, y, rng))
+			out.append(_vertical(face, y, rng, lang))
 	return out
 
 
@@ -144,8 +196,10 @@ static func _nearest(grid: Dictionary, p: Vector2) -> float:
 	return best
 
 
-static func _shop(face: Dictionary, y: float, rng: RandomNumberGenerator) -> SignSpec:
-	var texts := SHOP_TEXTS
+static func _shop(
+	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String
+) -> SignSpec:
+	var texts := shop_texts(language)
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
 	var length: float = face["length"]
 	var w := minf(length * SHOP_WIDTH_FACTOR, float(text.length()) * LETTER_WIDTH + SHOP_PAD)
@@ -162,8 +216,10 @@ static func _shop(face: Dictionary, y: float, rng: RandomNumberGenerator) -> Sig
 	return spec
 
 
-static func _vertical(face: Dictionary, y: float, rng: RandomNumberGenerator) -> SignSpec:
-	var texts := VERTICAL_TEXTS
+static func _vertical(
+	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String
+) -> SignSpec:
+	var texts := vertical_texts(language)
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
 	var h := float(text.length()) * LETTER_HEIGHT + VERTICAL_PAD
 	var base := rng.randf_range(VERTICAL_BASE.x, VERTICAL_BASE.y)

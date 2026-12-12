@@ -145,9 +145,16 @@ static func _load(key: String) -> Dictionary:
 	}
 
 
+## Clears the in-memory model and tint caches.
+static func clear_cache() -> void:
+	_cache.clear()
+	_tints.clear()
+
+
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
 static func _raw(key: String) -> BuildingMeshCache:
-	var hit := BuildingMeshCache.read(path(key))
+	var lang: String = AssetLanguage.active()
+	var hit := BuildingMeshCache.read(path(key), lang)
 	if hit != null:
 		return hit
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
@@ -156,7 +163,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := BuildingEntrances.door_suffixes(out.entrances)
-	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true)
+	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near)
 	out.near = SurfaceMerger.merge(out.near)
@@ -171,7 +178,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.foot = _footprint(root)
 	out.anchor = _anchor(root)
 	root.free()
-	BuildingMeshCache.write(path(key), out)
+	BuildingMeshCache.write(path(key), out, lang)
 	return out
 
 

@@ -96,7 +96,7 @@ func _build_decor(
 	rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
-	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng)
+	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng, Settings.data.display.language)
 	if server:
 		return specs
 	var furniture := StreetFurniture.new()

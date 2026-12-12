@@ -72,3 +72,9 @@ func test_render_height_and_resolution_labels() -> void:
 	assert_eq(SettingsOptions.render_height_label(540), "Fein (540p)")
 	assert_eq(SettingsOptions.render_height_label(720), "Sehr fein (720p)")
 	assert_eq(SettingsOptions.resolution_label(Vector2i(1920, 1080)), "1920 × 1080")
+
+
+func test_language_labels() -> void:
+	assert_eq(SettingsOptions.language_label("de"), "Deutsch")
+	assert_eq(SettingsOptions.language_label("en"), "English")
+	assert_eq(SettingsOptions.language_label("xx"), "")

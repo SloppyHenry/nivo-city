@@ -45,3 +45,19 @@ static func read_vector2i(
 	if typeof(value) == TYPE_VECTOR2I and allowed.has(value):
 		return value
 	return fallback
+
+
+## Reads a string; if [param allowed] is non-empty, the value must be in it.
+static func read_string(
+	cfg: ConfigFile,
+	section: String,
+	key: String,
+	fallback: String,
+	allowed: PackedStringArray = PackedStringArray()
+) -> String:
+	var value: Variant = cfg.get_value(section, key, fallback)
+	if typeof(value) == TYPE_STRING:
+		var text: String = value
+		if allowed.is_empty() or allowed.has(text):
+			return text
+	return fallback

@@ -12,10 +12,14 @@ extends RefCounted
 ## With [merge_plain] all non-emissive materials end up in one
 ## shared surface with vertex colors (fewer draw calls);
 ## emissive materials keep their own surface.
-static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := false) -> ArrayMesh:
+## Language-tagged lettering meshes (`extras.teil == "schrift"`) are filtered to [param language].
+static func flatten(
+	root: Node3D, skip_parts: PackedStringArray, merge_plain := false, language: String = ""
+) -> ArrayMesh:
+	var lang: String = AssetLanguage.resolve(root, language)
 	var buckets := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if _skipped(mi, root, skip_parts):
+		if _skipped(mi, root, skip_parts) or AssetLanguage.is_other_language(mi, root, lang):
 			continue
 		var rel := _relative(mi, root)
 		_merge_mesh(buckets, mi, rel, merge_plain)
@@ -34,10 +38,16 @@ static func flatten(root: Node3D, skip_parts: PackedStringArray, merge_plain := 
 
 ## Like [method flatten], but as [[arrays, material], …] without building a mesh;
 ## [read] holds mesh data copied earlier (mesh -> same layout).
-static func surfaces_of(root: Node3D, skip_parts: PackedStringArray, read: Dictionary) -> Array:
+static func surfaces_of(
+	root: Node3D, skip_parts: PackedStringArray, read: Dictionary, language: String = ""
+) -> Array:
+	var lang: String = AssetLanguage.resolve(root, language)
 	var buckets := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if not _skipped(mi, root, skip_parts):
+		if (
+			not _skipped(mi, root, skip_parts)
+			and not AssetLanguage.is_other_language(mi, root, lang)
+		):
 			_merge_mesh(buckets, mi, _relative(mi, root), false, read)
 	var out := []
 	for key: Variant in buckets.keys():
