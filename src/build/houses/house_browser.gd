@@ -65,6 +65,8 @@ func set_tabs(labels: Array, selected: int) -> void:
 
 ## Shows the models [keys] as thumbnails; [selected] is marked.
 func set_models(keys: Array[String], selected: int) -> void:
+	if _grid == null:
+		return
 	for t: Button in _tiles:
 		t.queue_free()
 	_tiles.clear()
@@ -76,7 +78,7 @@ func set_models(keys: Array[String], selected: int) -> void:
 
 ## Marks sub category [index] without emitting.
 func mark_tab(index: int) -> void:
-	if index >= 0 and index < _tab.item_count:
+	if _tab != null and index >= 0 and index < _tab.item_count:
 		_tab.select(index)
 
 
@@ -84,7 +86,7 @@ func mark_tab(index: int) -> void:
 func mark(index: int) -> void:
 	for i: int in _tiles.size():
 		_tiles[i].set_pressed_no_signal(i == index)
-	if index >= 0 and index < _tiles.size():
+	if _scroll != null and index >= 0 and index < _tiles.size():
 		_scroll.ensure_control_visible.call_deferred(_tiles[index])
 
 
@@ -131,6 +133,8 @@ func _options(parent: Node, tip: String, sig: Signal) -> OptionButton:
 
 
 func _fill(o: OptionButton, labels: Array, selected: int) -> void:
+	if o == null:
+		return
 	o.clear()
 	for t: String in labels:
 		o.add_item(t)

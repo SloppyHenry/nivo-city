@@ -143,3 +143,24 @@ func test_brush_never_denser_than_density() -> void:
 	assert_eq(g.stamp(), first, "Entfernen räumt den Kreis")
 	assert_eq(m.greenery_objects.size(), 0)
 	actions.band_cache.get_bands(true)
+
+
+func test_house_browser_init_and_unready_guards() -> void:
+	var bar := HouseBar.new()
+	bar.browser.set_cities(["Nivo"], 0)
+	bar.browser.set_tabs(["Altstadt"], 0)
+	bar.browser.set_models([KEY], 0)
+	bar.browser.mark_tab(0)
+	bar.browser.mark(0)
+	var host := Control.new()
+	var root := (Engine.get_main_loop() as SceneTree).root
+	root.add_child(host)
+	host.add_child(bar.browser)
+	host.add_child(bar)
+	bar.browser._ready()
+	bar._ready()
+	assert_true(bar.browser._city != null, "HouseBrowser baut Stadtauswahl")
+	assert_true(bar.browser._city.item_count > 0, "HouseBrowser erhält Städte beim Start")
+	assert_true(bar.browser._tab.item_count > 0, "HouseBrowser erhält Tabs beim Start")
+	root.remove_child(host)
+	host.free()
