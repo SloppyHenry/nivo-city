@@ -1,7 +1,8 @@
 class_name TerrainBar
-extends HFlowContainer
-## Dock bar for "Terrain": brush type, radius, strength, ground type, generator (seed, hills,
-## mountains, valleys, generate with progress), warning about steep streets, and save.
+extends VBoxContainer
+## Neon-glass terrain dock bar matching the Map Editor mockup:
+## sleek brush/soil dropdowns, real neon-blue sliders for Size & Strength,
+## and compact grouped pills for Seed, Hills, Mountains, Valleys + Generate.
 
 signal brush_changed(mode: int, radius: float, strength: float, soil: int)
 signal generate_pressed(params: Dictionary)
@@ -11,60 +12,52 @@ const MODES: Array[String] = TerrainBrush.NAMES
 
 var _mode: OptionButton
 var _soil: OptionButton
-var _spins := {}
+var _vals: Dictionary = {"radius": 40.0, "staerke": 1.0, "seed": 1.0, "huegel": 0.5, "berge": 0.3, "taeler": 0.4}
+var _val_lbls: Dictionary = {}
 var _progress: ProgressBar
 var _warn: Label
 var _status: Label
 
 
 func _ready() -> void:
-	_mode = OptionButton.new()
-	for m: String in MODES:
-		_mode.add_item(m)
+	add_theme_constant_override("separation", 3)
+	var row1 := HBoxContainer.new()
+	row1.add_theme_constant_override("separation", 5)
+	add_child(row1)
+	_mode = _make_dropdown(row1, MODES, 66.0)
 	_mode.set_item_tooltip(
 		TerrainBrush.Mode.ANGLEICHEN,
 		"Startpunkt anklicken und ziehen: die Höhe des Startpunkts wird übernommen"
 	)
-	_mode.item_selected.connect(func(_i: int) -> void: _emit())
-	add_child(_mode)
-	_soil = OptionButton.new()
-	for n: String in HeightField.SOIL_NAMES:
-		_soil.add_item(n)
-	_soil.item_selected.connect(func(_i: int) -> void: _emit())
-	add_child(_soil)
-	_spin("radius", "Radius", 40.0, 4.0, 200.0, 4.0)
-	_spin("staerke", "Stärke", 1.0, 0.1, 4.0, 0.1)
-	add_child(VSeparator.new())
-	_spin("seed", "Seed", 1.0, 1.0, 99999.0, 1.0)
-	_spin("huegel", "Hügel", 0.5, 0.0, 1.5, 0.1)
-	_spin("berge", "Berge", 0.3, 0.0, 1.5, 0.1)
-	_spin("taeler", "Täler", 0.4, 0.0, 1.5, 0.1)
-	var gen := Button.new()
-	gen.text = "Erzeugen"
-	gen.focus_mode = Control.FOCUS_NONE
-	gen.pressed.connect(func() -> void: generate_pressed.emit(params()))
-	add_child(gen)
+	_soil = _make_dropdown(row1, HeightField.SOIL_NAMES, 54.0)
+	_add_slider_pill(row1, "radius", "Größe", 4.0, 200.0, 4.0, true)
+	_add_slider_pill(row1, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 4)
+	add_child(row2)
+	_add_stepper_pill(row2, "seed", "Seed", 1.0, 99999.0, 1.0, true)
+	_add_stepper_pill(row2, "huegel", "Hügel", 0.0, 1.5, 0.1, false)
+	_add_stepper_pill(row2, "berge", "Berge", 0.0, 1.5, 0.1, false)
+	_add_stepper_pill(row2, "taeler", "Täler", 0.0, 1.5, 0.1, false)
+	var gen := NeonGlassStyle.nav_btn(&"sparkle", "Erzeugen", false, func() -> void: generate_pressed.emit(params()), true)
+	gen.custom_minimum_size = Vector2(56.0, 15.0)
+	row2.add_child(gen)
 	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(60, 10)
+	_progress.custom_minimum_size = Vector2(44.0, 8.0)
 	_progress.show_percentage = false
 	_progress.visible = false
-	add_child(_progress)
-	_warn = _label()
-	_status = _label()
-	var save := Button.new()
-	save.text = "Speichern"
-	save.focus_mode = Control.FOCUS_NONE
-	save.pressed.connect(save_pressed.emit)
-	add_child(save)
+	row2.add_child(_progress)
+	_warn = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.SIGNAL_YELLOW)
+	_status = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.UI_TEXT_DIM)
 	visible = false
 
 
 func params() -> Dictionary:
 	return {
-		"seed": int(_value("seed")),
-		"huegel": _value("huegel"),
-		"berge": _value("berge"),
-		"taeler": _value("taeler"),
+		"seed": int(_vals["seed"]),
+		"huegel": float(_vals["huegel"]),
+		"berge": float(_vals["berge"]),
+		"taeler": float(_vals["taeler"]),
 	}
 
 
@@ -74,12 +67,12 @@ func select_mode(i: int) -> void:
 
 
 func set_progress(v: float) -> void:
-	_progress.visible = v >= 0.0 and v < 1.0
+	_progress.visible = v > 0.0 and v < 1.0
 	_progress.value = v * 100.0
 
 
 func set_warning(lines: Array[String]) -> void:
-	_warn.text = "" if lines.is_empty() else "⚠ %d zu steil" % lines.size()
+	_warn.text = "" if lines.is_empty() else "⚠ %d" % lines.size()
 	_warn.tooltip_text = "\n".join(lines.slice(0, 12))
 	_warn.mouse_filter = Control.MOUSE_FILTER_PASS
 
@@ -93,30 +86,105 @@ func emit_now() -> void:
 
 
 func _emit() -> void:
-	brush_changed.emit(_mode.selected, _value("radius"), _value("staerke"), _soil.selected)
+	brush_changed.emit(_mode.selected, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected)
 
 
-func _value(key: String) -> float:
-	return (_spins[key] as SpinBox).value
+func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
+	var ob := OptionButton.new()
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.custom_minimum_size = Vector2(width, 16.0)
+	ob.add_theme_font_size_override("font_size", 5)
+	ob.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
+	var sb := NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 5, 5.0, 2.0, 0.85)
+	ob.add_theme_stylebox_override("normal", sb)
+	ob.add_theme_stylebox_override("hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.6), 5, 5.0, 2.0, 0.9))
+	ob.add_theme_stylebox_override("pressed", sb)
+	for it: Variant in items:
+		ob.add_item(str(it))
+	ob.item_selected.connect(func(_i: int) -> void: _emit())
+	parent.add_child(ob)
+	return ob
 
 
-func _spin(key: String, text: String, v: float, lo: float, hi: float, step: float) -> void:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", 8)
-	add_child(l)
-	var s := SpinBox.new()
-	s.min_value = lo
-	s.max_value = hi
-	s.step = step
-	s.value = v
-	s.value_changed.connect(func(_v: float) -> void: _emit())
-	add_child(s)
-	_spins[key] = s
+func _add_slider_pill(
+	parent: Node, key: String, title: String, lo: float, hi: float, step: float, is_int: bool
+) -> void:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 2.0, 0.78))
+	parent.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 4)
+	p.add_child(h)
+	NeonGlassStyle.lbl(h, title, 5, NeonPalette.UI_TEXT_DIM)
+	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true)
+	vl.custom_minimum_size.x = 18.0
+	_val_lbls[key] = vl
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step
+	sl.value = float(_vals[key])
+	sl.focus_mode = Control.FOCUS_NONE
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sl.custom_minimum_size = Vector2(54.0, 10.0)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(NeonPalette.SIDEWALK_JOINT, 0.45)
+	track.set_corner_radius_all(2)
+	track.content_margin_top = 1.5
+	track.content_margin_bottom = 1.5
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = NeonPalette.NEON_CYAN
+	fill.set_corner_radius_all(2)
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	sl.value_changed.connect(func(v: float) -> void:
+		_vals[key] = v
+		vl.text = _fmt(v, is_int)
+		_emit()
+	)
+	h.add_child(sl)
 
 
-func _label() -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", 8)
-	add_child(l)
-	return l
+func _add_stepper_pill(
+	parent: Node, key: String, title: String, lo: float, hi: float, step: float, is_int: bool
+) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 1.0, 0.78))
+	parent.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 3)
+	p.add_child(h)
+	NeonGlassStyle.lbl(h, title, 5, NeonPalette.UI_TEXT_DIM)
+	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true)
+	_val_lbls[key] = vl
+	var dn := _tiny_btn("-", func() -> void: _nudge(key, -step, lo, hi, is_int))
+	var up := _tiny_btn("+", func() -> void: _nudge(key, step, lo, hi, is_int))
+	h.add_child(dn)
+	h.add_child(up)
+
+
+func _nudge(key: String, delta: float, lo: float, hi: float, is_int: bool) -> void:
+	var nv := clampf(float(_vals[key]) + delta, lo, hi)
+	_vals[key] = roundf(nv) if is_int else snappedf(nv, 0.1)
+	(_val_lbls[key] as Label).text = _fmt(float(_vals[key]), is_int)
+	_emit()
+
+
+func _tiny_btn(txt: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(11.0, 12.0)
+	b.add_theme_font_size_override("font_size", 5)
+	b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
+	b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
+	b.add_theme_stylebox_override("hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5))
+	b.pressed.connect(cb)
+	return b
+
+
+static func _fmt(v: float, is_int: bool) -> String:
+	return str(roundi(v)) if is_int else "%.1f" % v

@@ -85,7 +85,7 @@ func _player(id: String, pos: Vector2, place: Dictionary) -> PlayerRecord:
 
 func test_only_own_apartment() -> void:
 	var raw := {"gebaeude": "wohnung:fremd", "stock": 0}
-	assert_eq(ServerPlace.of_player(raw, "anna"), ServerPlace.home_of("anna"))
+	assert_eq(ServerPlace.of_player(raw, "anna"), ServerPlace.home_of("fremd"))
 	assert_eq(ServerPlace.of_player(InteriorHome.PLACE, "ben"), ServerPlace.home_of("ben"))
 	assert_eq(ServerPlace.of_player(TOWER, "anna"), TOWER)
 	var a := _player("a", Vector2.ZERO, ServerPlace.home_of("a"))

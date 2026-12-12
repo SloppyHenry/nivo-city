@@ -37,18 +37,17 @@ var lift_facing: Array[Vector3] = []
 var _inner: ArrayMesh = null
 var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
-## One mesh for facade and rooms: drawn only while the figure is inside.
+var _ceiling: ArrayMesh = null
 var _unsplit := false
-## Surfaces of _inner/_shell/_extra kept in memory once ([method InteriorMesh.surfaces]):
-## floor building only reads these copies, never the RenderingServer.
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
+var _ceiling_s: Array = []
 var _rooms: Array = []
-## Furniture of the shop floor ([InteriorFurniture] pieces, ground floor).
 var _furniture: Array = []
-## Lights as {"pos": Vector3, "farbe": Color}.
 var _lights: Array[Dictionary] = []
+## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
+var room_meta: Dictionary = {}
 
 
 ## Model from the loaded scene; null without a scene.
@@ -81,9 +80,14 @@ static func from_scene(
 		m.bounds = InteriorMesh.bounds_of(m._extra_s[0])
 		m._unsplit = true
 	elif m._inner == null:  # Nur-Innen-Modell (Wohnung)
-		m._extra = InteriorMesh.all_meshes(root)
+		for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
+			if String(mesh.resource_name).ends_with("_decke"):
+				m._ceiling = mesh
+			else:
+				m._extra.append(mesh)
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
+	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
@@ -132,10 +136,14 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	if _unsplit:
 		shell_parts = visual
 		visual = []
+	var ceiling_parts: Array[ArrayMesh] = []
+	if not _ceiling_s.is_empty():
+		ceiling_parts.append(InteriorMesh.to_mesh(_ceiling_s))
 	return {
 		"etage": index,
 		"meshes": visual,
 		"huelle": shell_parts,
+		"decke": ceiling_parts,
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"moebel": furniture,
@@ -213,17 +221,10 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 	for l: Dictionary in _lights:
 		var y := (l["pos"] as Vector3).y
 		if y >= y0 and y <= y1 and out.size() < MAX_LIGHTS:
-			(
-				out
-				. append(
-					{
-						"pos": l["pos"],
-						"farbe": l["farbe"],
-						"energie": l.get("energie", LIGHT_ENERGY),
-						"weite": l.get("weite", LIGHT_RANGE),
-					}
-				)
-			)
+			out.append({
+				"pos": l["pos"], "farbe": l["farbe"],
+				"energie": l.get("energie", LIGHT_ENERGY), "weite": l.get("weite", LIGHT_RANGE),
+			})
 	var filled := 0
 	for r: Variant in _fill_order():
 		var room := r as Dictionary
@@ -231,9 +232,7 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 			continue
 		filled += 1
 		var p := _room_center(room) + Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
-		out.append(
-			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE}
-		)
+		out.append({"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE})
 	return out
 
 
@@ -248,6 +247,15 @@ func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
+	room_meta = {
+		"zellen": _json(ex, "zellen_json"),
+		"breite_m": float(ex.get("breite_m", 0.0)),
+		"tiefe_m": float(ex.get("tiefe_m", 0.0)),
+		"hoehe_raum_m": float(ex.get("hoehe_raum_m", 2.6)),
+		"boden_hoehe_m": float(ex.get("boden_hoehe_m", 0.05)),
+		"wand_slots": _json(ex, "wand_slots_json"),
+		"lichtrollen": _json(ex, "lichtrollen"),
+	}
 	var rooms: Variant = _json(ex, "raeume")
 	_rooms = rooms as Array if rooms is Array else []
 	if _rooms.is_empty():  # apartments: one room over the whole model
@@ -271,14 +279,7 @@ func _read_slots(slots: Variant, ceiling: float) -> void:
 		var z: Variant = d.get("z_m")
 		var y := float(z) if z != null else ceiling - 0.35
 		var pos := Vector3(float(d.get("x_m", 0.0)), y, -float(d.get("y_m", 0.0)))
-		_lights.append(
-			{
-				"pos": pos,
-				"farbe": NeonPalette.LAMP_WARM,
-				"energie": SLOT_ENERGY,
-				"weite": SLOT_RANGE
-			}
-		)
+		_lights.append({"pos": pos, "farbe": NeonPalette.LAMP_WARM, "energie": SLOT_ENERGY, "weite": SLOT_RANGE})
 
 
 static func _json(ex: Dictionary, field: String) -> Variant:

@@ -28,6 +28,8 @@ signal chat_removed(id: int)
 signal disconnected(reason: String)
 ## Traffic state from the server ([TrafficCodec], Base64).
 signal traffic_received(data: String)
+## Furnished apartment state from the server ([HomeMessage]).
+signal home_received(owner_id: String, state: Dictionary)
 
 ## Developer key (debug builds only): test booking of +10 CR.
 const TEST_BOOKING_KEY := KEY_F7
@@ -160,6 +162,19 @@ func request_avatar(avatar: Dictionary) -> void:
 		_link.send_request(GameMessage.avatar_change(_request_id(), state.player_id, avatar))
 
 
+## Requests the furnished apartment state of [param owner_id] ("" = own apartment).
+func request_home(owner_id: String = "", model_key: String = "") -> void:
+	if state.welcomed and not _lost:
+		var owner := state.player_id if owner_id.is_empty() else owner_id
+		_link.send_request(HomeMessage.fetch(_request_id(), state.player_id, owner, model_key))
+
+
+## Sends an apartment furnishing action (`setzen`, `bewegen`, `entfernen`, `oberflaeche`).
+func request_home_action(action: Dictionary, model_key: String = "") -> void:
+	if state.welcomed and not _lost:
+		_link.send_request(HomeMessage.change(_request_id(), state.player_id, action, model_key))
+
+
 ## Ends the connection on our side (without [signal disconnected]).
 func leave() -> void:
 	if _link == null or _lost:
@@ -236,6 +251,9 @@ func _on_message(msg: Dictionary) -> void:
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
+		HomeMessage.WOHNUNG_STAND:
+			if str(msg["spieler_id"]) == state.player_id:
+				home_received.emit(str(msg["besitzer"]), msg["stand"])
 		_:
 			_apply(msg)
 

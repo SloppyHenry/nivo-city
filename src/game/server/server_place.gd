@@ -27,11 +27,14 @@ static func of(raw: Variant) -> Dictionary:
 	return {"gebaeude": text, "stock": clampi(int(stock), 0, MAX_FLOOR)}
 
 
-## Place from a report by [player_id]: you can only enter your own
-## apartment (for now every account has exactly one).
+## Place from a report by [player_id]: `wohnung:` without an owner id defaults to
+## [player_id]'s own apartment; `wohnung:<owner>` allows visiting another player's home.
 static func of_player(raw: Variant, player_id: String) -> Dictionary:
 	var place := of(raw)
-	return home_of(player_id) if is_home(place) else place
+	if not is_home(place):
+		return place
+	var owner := String(place["gebaeude"]).trim_prefix(HOME).strip_edges()
+	return home_of(player_id if owner.is_empty() else owner)
 
 
 ## Same place (outdoors = outdoors)?

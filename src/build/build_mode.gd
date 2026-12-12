@@ -128,13 +128,15 @@ func _build_nodes() -> void:
 	roads.tool.committed.connect(
 		func(_r: Dictionary) -> void: juice.pulse(cam.target, NeonPalette.NEON_CYAN, 10.0)
 	)
-	dock.add_extra(houses.bar)
 	dock.add_child(houses.bar.browser)
+	dock.add_extra(houses.bar)
 	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
 	dock.save_pressed.connect(roads.save)
 	dock.preview_pressed.connect(enter_preview)
 	dock.catalog_item_chosen.connect(_on_catalog_item)
+	dock.camera_turn_pressed.connect(cam.turn)
+	dock.camera_zoom_pressed.connect(cam.zoom_by)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam)
@@ -191,6 +193,7 @@ func enter_build(first: bool = false) -> void:
 	visuals.overlay.visible = true
 	_layer.visible = true
 	_hint.visible = false
+	_set_play_hud(false)
 	visuals.update(cam.height)
 	_sync_plans()
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -231,6 +234,7 @@ func enter_play() -> void:
 	visuals.overlay.visible = false
 	_layer.visible = false
 	_hint.visible = true
+	_set_play_hud(true)
 	_set_play_processing(true)
 	_bird.auto_rotate = not preview
 	_bird.jump_to(Vector3(spot.x, 0.0, spot.y))
@@ -246,6 +250,14 @@ func enter_play() -> void:
 
 func _set_play_processing(on: bool) -> void:
 	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
+
+
+func _set_play_hud(on: bool) -> void:
+	if _world == null:
+		return
+	var mm := _world.find_child("Minimap", true, false) as CanvasItem
+	if mm != null:
+		mm.visible = on
 
 
 func toggle_plan() -> void:

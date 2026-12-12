@@ -5,8 +5,7 @@ extends RefCounted
 
 ## Room for UUID account IDs (36 characters) from the admin service or coordinator.
 const MAX_ID_LENGTH := 40
-## Amount of the test booking (only if [member allow_test_booking]).
-const TEST_AMOUNT := 10
+const TEST_AMOUNT := 10  # test booking (only if allow_test_booking)
 const ERR_MESSAGE := "ungueltig"
 const ERR_UNKNOWN_PLAYER := "unbekannt"
 const ERR_FORBIDDEN := "verboten"
@@ -48,7 +47,8 @@ var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
-var market: Dictionary = {}  # the order market, section `markt` of the world ([MarketDesk])
+var market: Dictionary = {}  # order market, section `markt` ([MarketDesk])
+var homes_state: Dictionary = {}  # furnished apartments, section `wohnungen` ([HomeDesk])
 
 
 ## Requests a connection may make before logging in.

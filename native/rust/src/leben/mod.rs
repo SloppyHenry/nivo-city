@@ -8,6 +8,8 @@
 #[allow(dead_code)]
 pub mod besitz;
 pub mod eauto;
+pub mod einrichtung;
+mod einrichtung_node;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
@@ -20,6 +22,7 @@ mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
+pub mod moebel_katalog;
 mod node;
 pub mod npc_auftrag;
 pub mod post;

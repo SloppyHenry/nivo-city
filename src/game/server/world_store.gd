@@ -42,6 +42,7 @@ static func capture(core: ServerCore) -> Dictionary:
 		"uhr": core.clock.to_dict(),
 		"spieler": players,
 		"markt": core.market,
+		"wohnungen": core.homes_state,
 	}
 
 
@@ -50,6 +51,8 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 	core.restore_clock(ServerSections.clock(data.get("uhr")))
 	var market: Variant = data.get("markt")
 	core.market = MarketRules.sanitize(market if market is Dictionary else {})
+	var homes: Variant = data.get("wohnungen")
+	core.homes_state = HomeRules.sanitize(homes if homes is Dictionary else {})
 	var players: Variant = data.get("spieler")
 	if not players is Dictionary:
 		return

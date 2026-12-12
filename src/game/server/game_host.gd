@@ -209,11 +209,16 @@ func _exit_tree() -> void:
 func snapshot() -> Dictionary:
 	var out := _core.state_of(GameMessage.LOCAL_PLAYER)
 	out.erase("navi")  # the route is not saved
+	if not _core.homes_state.is_empty():
+		out["wohnungen"] = _core.homes_state.duplicate(true)
 	return out
 
 
 ## Take over the server part of a save; the client learns of it by message.
 func restore(data: Dictionary) -> void:
+	var homes: Variant = data.get("wohnungen")
+	if homes is Dictionary:
+		_core.homes_state = HomeRules.sanitize(homes)
 	_hub.deliver(_core.restore(GameMessage.LOCAL_PLAYER, data))
 
 

@@ -17,16 +17,17 @@ const HINT_PANEL: Array[String] = [
 	"Steuerkreuz: wählen · A: fahren · B/X: zurück",
 ]
 const HINT_DOOR: Array[String] = ["F: Wohnung verlassen", "X: Wohnung verlassen"]
+const HINT_EDITOR: Array[String] = ["F / E: Wohnung einrichten", "X: Wohnung einrichten"]
 
 var streamer := InteriorStreamer.new()
 var home := InteriorHome.new()
-## Other players display: gets the floor height indoors.
+var editor := HomeEditor.new()
+var cash_source: Callable = func() -> int: return 0
 var others: RemotePlayers = null
-## Location of the figure, as last reported.
 var place: Dictionary = {}
 var _modes: PlayerModeSwitch = null
 var _avatar: AvatarController = null
-## Id per streamer index; "" for special locations.
+var _hud: CanvasLayer = null
 var _ids: Array[String] = []
 var _by_id: Dictionary = {}
 var _scan := InteriorCityScan.new()
@@ -34,7 +35,6 @@ var _buildings: Node = null
 var _next_scan := 0
 var _hint := Label.new()
 var _panel: InteriorLiftPanel = null
-## Saved location whose floor is still loading: {site, stock}; the figure waits.
 var _pending: Dictionary = {}
 
 
@@ -48,6 +48,9 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	home.name = "Wohnung"
 	add_child(home)
 	home.setup(streamer, hud)
+	editor.name = "WohnungsEditor"
+	add_child(editor)
+	_hud = hud
 	_buildings = buildings
 	_hint.visible = false
 	_hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
@@ -143,17 +146,18 @@ func _show_hint(site: int) -> void:
 	var texts: Array[String] = []
 	if _panel != null:
 		texts = HINT_PANEL
-	elif home.is_inside() and home.at_door(_avatar.position):
+	elif home.is_inside() and not editor.active and home.at_door(_avatar.position):
 		texts = HINT_DOOR
+	elif home.is_inside() and not editor.active and home.at_editor_trigger(_avatar.position, _avatar.yaw):
+		texts = HINT_EDITOR
 	elif site >= 0 and _lift_of(site) >= 0:
 		texts = HINT_LIFT
-	_hint.visible = not texts.is_empty() and not home.busy
+	_hint.visible = not texts.is_empty() and not home.busy and not editor.active
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
 		InputHint.attach(_hint, texts[0], texts[1])
 
 
-## Puts the figure at a saved location (after [method PlayerModeSwitch.put]).
 func enter_saved(p: Dictionary) -> void:
 	scan_city()
 	if ServerPlace.is_home(p) and _modes.avatar != null:
@@ -168,7 +172,6 @@ func enter_saved(p: Dictionary) -> void:
 	streamer.request_floor(site, _pending["stock"])
 
 
-## Once the saved floor is ready, the figure stands on its floor.
 func _settle_pending() -> void:
 	var room := streamer.room_of(int(_pending["site"]))
 	if room == null or _avatar == null:
@@ -188,13 +191,12 @@ func _attach(avatar: AvatarController) -> void:
 		avatar.camera_clip = _clip
 
 
-## For [AvatarController.blocker]: indoors and at the door the floor collision applies.
 func _block(from: Vector3, to: Vector3) -> Variant:
 	if not _pending.is_empty() or home.busy:
 		return from
 	if not home.is_inside() and _closest(to, true) < 0 and _closest(from, true) < 0:
 		return null
-	if streamer.is_riding() or _panel != null:
+	if streamer.is_riding() or _panel != null or editor.active:
 		return from
 	return InteriorBody.move(_avatar.get_world_3d().direct_space_state, from, to)
 
@@ -207,18 +209,14 @@ func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	return cam if site < 0 else _keep_inside(site, pivot, cam)
 
 
-## Inside, the camera stays behind the door plane (not out in the street with a neon sign).
 func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
 	var door := streamer.door_world(site)
 	var out := streamer.door_outward(site)
-	var depth_pivot := (pivot - door).dot(out)
-	var depth_cam := (cam - door).dot(out)
-	if depth_pivot >= -0.3 or depth_cam <= -0.3:
-		return cam
-	return pivot.lerp(cam, (-0.3 - depth_pivot) / (depth_cam - depth_pivot))
+	var dp := (pivot - door).dot(out)
+	var dc := (cam - door).dot(out)
+	return cam if dp >= -0.3 or dc <= -0.3 else pivot.lerp(cam, (-0.3 - dp) / (dc - dp))
 
 
-## Of overlapping buildings the one whose door is closest wins; [near]: door and entrance count.
 func _closest(p: Vector3, near: bool) -> int:
 	var best := -1
 	var best_d := INF
@@ -250,18 +248,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _panel.handle_input(event, InteriorLiftPanel.view_point(view, event)):
 			get_viewport().set_input_as_handled()
 		return
-	if _avatar == null or not event.is_action_pressed("interact"):
+	if editor.active or _avatar == null:
+		return
+	var k := event as InputEventKey
+	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
+	if not event.is_action_pressed("interact") and not e_key:
 		return
 	if home.is_inside():
-		if home.at_door(_avatar.position):
+		if event.is_action_pressed("interact") and home.at_door(_avatar.position):
 			get_viewport().set_input_as_handled()
 			home.leave(_avatar, home.entrance_door(_avatar.global_position))
+		elif home.at_editor_trigger(_avatar.position, _avatar.yaw):
+			get_viewport().set_input_as_handled()
+			editor.open(home.room(), _avatar, _hud, home.furnishing.state(), int(cash_source.call()))
+		return
+	if not event.is_action_pressed("interact"):
 		return
 	var site := _closest(_avatar.position, false)
-	if site < 0 or _lift_of(site) < 0:
-		return
-	get_viewport().set_input_as_handled()
-	_open_panel(site, _lift_of(site))
+	if site >= 0 and _lift_of(site) >= 0:
+		get_viewport().set_input_as_handled()
+		_open_panel(site, _lift_of(site))
 
 
 func _open_panel(site: int, lift: int) -> void:

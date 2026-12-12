@@ -21,6 +21,7 @@ var home_key := false
 ## Show the floor shell (figure is inside, city shell off).
 var shell_shown := false
 var _shell_node: Node3D = null
+var _ceiling_node: Node3D = null
 var _floor_node: Node3D = null
 
 
@@ -51,6 +52,15 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		InteriorLook.apply(hull)
 		_shell_node.add_child(hull)
 	_floor_node.add_child(_shell_node)
+	_ceiling_node = Node3D.new()
+	_ceiling_node.name = "Decke"
+	for mesh: ArrayMesh in data.get("decke", []):
+		var ceil_mi := MeshInstance3D.new()
+		ceil_mi.mesh = mesh
+		ceil_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		InteriorLook.apply(ceil_mi)
+		_ceiling_node.add_child(ceil_mi)
+	_floor_node.add_child(_ceiling_node)
 	for shape: Shape3D in data["formen"]:
 		var cs := CollisionShape3D.new()
 		cs.shape = shape
@@ -125,6 +135,16 @@ func show_shell(on: bool) -> void:
 	shell_shown = on
 	if _shell_node != null:
 		_shell_node.visible = on
+
+
+## Shows or hides the apartment ceiling (off in the Sims-style furnishing editor).
+func set_ceiling_visible(on: bool) -> void:
+	if _ceiling_node != null:
+		_ceiling_node.visible = on
+
+
+func floor_node() -> Node3D:
+	return _floor_node
 
 
 ## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)?

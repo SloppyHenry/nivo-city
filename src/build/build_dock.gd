@@ -1,8 +1,9 @@
 class_name BuildDock
 extends Control
-## Neon-Voxel build mode HUD matching neonpixel-hud.py:
-## top color-coded status pills + utility buttons, central 2-panel BuildCatalog,
-## and a full-width bottom bar with a raised Neon-Pink tool dock.
+## Neon-Glassmorphism Map Editor HUD matching the 1:1 Map Editor reference layout:
+## top 7-tab category bar, top-left Minimap frame + center quick-tool & undo/redo pills,
+## left 8-tool vertical list with glowing selection, lower wide tool-detail/parameter/catalog bar,
+## and bottom view buttons + glowing CTA.
 
 signal tool_selected(tool_id: StringName)
 signal catalog_item_chosen(tool_id: StringName, item_key: String)
@@ -16,8 +17,10 @@ signal map_menu_pressed
 signal check_pressed
 signal save_pressed
 signal preview_pressed
+signal camera_turn_pressed(delta_deg: float)
+signal camera_zoom_pressed(delta_h: float)
 
-## (ID, label, from which step usable; "" = now).
+## (ID, label, from which step usable; "" = now). Kept public for [PadMath].
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
 	[&"start", "Spielerstart", ""],
@@ -28,33 +31,66 @@ const TOOLS: Array = [
 	[&"terrain", "Gelände", ""],
 	[&"demolish", "Abreißen", ""],
 ]
-
+const TOP_TABS: Array = [
+	[&"map", &"map", "Karte"],
+	[&"terrain", &"terrain", "Terrain"],
+	[&"house", &"home", "Gebäude"],
+	[&"district", &"district", "Viertel"],
+	[&"street", &"road", "Straßen"],
+	[&"green", &"leaf", "Grün & Deko"],
+	[&"check", &"gear", "Prüfen"],
+]
+const SIDEBAR_SPECS: Array = [
+	[&"select", &"cursor", "Auswählen", "Objekte in der Welt prüfen und auswählen."],
+	[&"start", &"flag", "Spielerstart", "Startpunkt für den Spielmodus festlegen."],
+	[&"street", &"road", "Straßen bauen", "Straßennetz mit Kurven und Kreuzungen ziehen."],
+	[&"district", &"district", "Viertel füllen", "Blöcke automatisch im Viertel-Stil bebauen."],
+	[&"house", &"home", "Einzelnes Haus", "Einzelne Gebäude gezielt platzieren."],
+	[&"green", &"leaf", "Grün und Deko", "Bäume, Parks und Stadtmöbel setzen."],
+	[&"terrain", &"terrain", "Gelände", "Pinsel zum Bearbeiten des Geländes."],
+	[&"demolish", &"trash", "Abreißen", "Gebäude, Straßen oder Blöcke entfernen."],
+]
+const QUICK_TOOLS: Array = [
+	[&"select", &"cursor", "Auswählen"],
+	[&"terrain", &"terrain", "Gelände-Pinsel"],
+	[&"street", &"road", "Straßen bauen"],
+	[&"district", &"district", "Viertel füllen"],
+	[&"house", &"home", "Einzelnes Haus"],
+	[&"green", &"leaf", "Grün und Deko"],
+	[&"demolish", &"trash", "Abreißen"],
+]
 const CATALOG_TOOLS: Array = [
 	[&"house", "Gebäude", ""],
 	[&"district", "Viertel", ""],
 	[&"green", "Grün & Deko", ""],
 ]
-const CATALOG_IDS: Array[StringName] = [&"house", &"district", &"green"]
-
-const DOCK_BTN := 16.0
-const SMALL_BTN := 13.0
 
 var tools: BuildToolList
 var catalog: BuildCatalog
-var _status: Label
-var _active_lbl: Label
+var _tool_buttons := {}
+var _current_tool: StringName = &"select"
+var _active_top: StringName = &"map"
+var _active_key := ""
+var _items_cache: Dictionary = {}
+var _grid_on := true
+var _can_undo := false
+var _can_redo := false
+var _dirty := false
+
+var _top_row: HBoxContainer
+var _quick_row: HBoxContainer
 var _undo: Button
 var _redo: Button
 var _save: Button
-var _tool_buttons := {}
-var _dock_buttons := {}
-var _current_tool: StringName = &"select"
-var _sub: PanelContainer
+var _sidebar_col: VBoxContainer
+var _detail_title: Label
+var _detail_desc: Label
+var _detail_thumb: TextureRect
 var _sub_row: HBoxContainer
-var _quick_strip: PanelContainer
-var _quick_row: HBoxContainer
-var _quick_key: String = ""
-var _col: VBoxContainer
+var _cards_wrap: HBoxContainer
+var _card_row: HBoxContainer
+var _view_row: HBoxContainer
+var _status_lbl: Label
 
 
 func connect_all(callbacks: Array) -> void:
@@ -67,7 +103,7 @@ func connect_all(callbacks: Array) -> void:
 		overlay_toggled,
 		tool_selected,
 		map_menu_pressed,
-		check_pressed
+		check_pressed,
 	]
 	for i: int in mini(callbacks.size(), signals.size()):
 		signals[i].connect(callbacks[i])
@@ -77,320 +113,338 @@ func _ready() -> void:
 	theme = UiTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_build_top_bar()
-	_build_bottom_bar()
-	_build_catalog()
-	_build_tools()
+	_build_top_tabs()
+	_build_minimap_frame()
+	_build_center_tools()
+	_build_left_tool_list()
+	_build_lower_bar()
+	_build_bottom_strip()
+	_build_compat_nodes()
+	_rebuild_top_tabs()
+	_rebuild_quick_tools()
+	_rebuild_sidebar()
+	_rebuild_view_btns()
 	set_history(false, false)
+	_sync_detail()
 
 
-func _build_catalog() -> void:
+func _build_top_tabs() -> void:
+	_top_row = HBoxContainer.new()
+	_top_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_top_row.offset_left = 8.0
+	_top_row.offset_top = 6.0
+	_top_row.add_theme_constant_override("separation", 5)
+	_top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_top_row)
+
+
+func _build_minimap_frame() -> void:
+	var frame := PanelContainer.new()
+	frame.name = "MinimapFrame"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	frame.offset_left = 8.0
+	frame.offset_top = 31.0
+	frame.custom_minimum_size = Vector2(118.0, 68.0)
+	frame.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.72), 8, 2.0, 2.0, 0.45, 0.35)
+	)
+	add_child(frame)
+	var compass := NeonGlassStyle.lbl(frame, "N", 6, NeonPalette.UI_TEXT, true)
+	compass.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	compass.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _build_center_tools() -> void:
+	# Center quick-tool pill + undo/redo pill
+	var mid := HBoxContainer.new()
+	mid.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	mid.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	mid.offset_top = 31.0
+	mid.add_theme_constant_override("separation", 6)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mid)
+	var qp := PanelContainer.new()
+	qp.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 8, 4.0, 2.0, 0.84, 0.25)
+	)
+	mid.add_child(qp)
+	_quick_row = HBoxContainer.new()
+	_quick_row.add_theme_constant_override("separation", 3)
+	qp.add_child(_quick_row)
+	var ur_p := PanelContainer.new()
+	ur_p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 8, 4.0, 2.0, 0.84, 0.20)
+	)
+	mid.add_child(ur_p)
+	var ur_row := HBoxContainer.new()
+	ur_row.add_theme_constant_override("separation", 3)
+	ur_p.add_child(ur_row)
+	_undo = NeonGlassStyle.icon_tool_btn(&"undo", "Rückgängig (Strg+Z)", false, NeonPalette.UI_TEXT, undo_pressed.emit, Vector2(18.0, 17.0))
+	_redo = NeonGlassStyle.icon_tool_btn(&"redo", "Wiederholen (Strg+Y)", false, NeonPalette.UI_TEXT, redo_pressed.emit, Vector2(18.0, 17.0))
+	ur_row.add_child(_undo)
+	ur_row.add_child(_redo)
+
+
+func _build_left_tool_list() -> void:
+	var p := PanelContainer.new()
+	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	p.offset_left = 8.0
+	p.offset_top = 104.0
+	p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.45), 8, 4.0, 5.0, 0.84, 0.25)
+	)
+	add_child(p)
+	_sidebar_col = VBoxContainer.new()
+	_sidebar_col.add_theme_constant_override("separation", 2)
+	p.add_child(_sidebar_col)
+
+
+func _build_lower_bar() -> void:
+	var p := PanelContainer.new()
+	p.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	p.offset_left = 8.0
+	p.offset_right = -8.0
+	p.offset_bottom = -31.0
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.48), 9, 7.0, 5.0, 0.86, 0.30)
+	)
+	add_child(p)
+	var main := HBoxContainer.new()
+	main.add_theme_constant_override("separation", 8)
+	p.add_child(main)
+	# Left info + 3D voxel thumbnail (like the Terrain block in the screenshot)
+	var info_box := HBoxContainer.new()
+	info_box.custom_minimum_size = Vector2(146.0, 46.0)
+	info_box.add_theme_constant_override("separation", 6)
+	main.add_child(info_box)
+	var tc := VBoxContainer.new()
+	tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tc.add_theme_constant_override("separation", 2)
+	info_box.add_child(tc)
+	_detail_title = NeonGlassStyle.lbl(tc, "Auswählen", 7, NeonPalette.UI_TEXT, true)
+	_detail_desc = NeonGlassStyle.lbl(tc, "Objekte prüfen und auswählen.", 5, NeonPalette.UI_TEXT_DIM)
+	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var thumb_p := PanelContainer.new()
+	thumb_p.custom_minimum_size = Vector2(44.0, 44.0)
+	thumb_p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.55), 6, 2.0, 2.0, 0.72, 0.22)
+	)
+	info_box.add_child(thumb_p)
+	_detail_thumb = TextureRect.new()
+	_detail_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thumb_p.add_child(_detail_thumb)
+	# Right side: tool parameter bar (TerrainBar / RoadBar / HouseBar) + quick card strip
+	var right_col := VBoxContainer.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.add_theme_constant_override("separation", 3)
+	main.add_child(right_col)
+	_sub_row = HBoxContainer.new()
+	_sub_row.theme = UiTheme.build(true)
+	_sub_row.add_theme_constant_override("separation", 4)
+	right_col.add_child(_sub_row)
+	_cards_wrap = HBoxContainer.new()
+	_cards_wrap.visible = false
+	_cards_wrap.add_theme_constant_override("separation", 3)
+	right_col.add_child(_cards_wrap)
+	var cscroll := ScrollContainer.new()
+	cscroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cscroll.custom_minimum_size.y = 48.0
+	cscroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_cards_wrap.add_child(NeonGlassStyle.icon_tool_btn(&"chevron_l", "Links", false, NeonPalette.UI_TEXT_DIM, func() -> void: cscroll.scroll_horizontal = maxi(0, cscroll.scroll_horizontal - 140), Vector2(12.0, 46.0)))
+	_cards_wrap.add_child(cscroll)
+	_card_row = HBoxContainer.new()
+	_card_row.add_theme_constant_override("separation", 4)
+	cscroll.add_child(_card_row)
+	_cards_wrap.add_child(NeonGlassStyle.icon_tool_btn(&"chevron_r", "Rechts", false, NeonPalette.UI_TEXT_DIM, func() -> void: cscroll.scroll_horizontal += 140, Vector2(12.0, 46.0)))
+
+
+func _build_bottom_strip() -> void:
+	var bar := HBoxContainer.new()
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 8.0
+	bar.offset_right = -8.0
+	bar.offset_bottom = -5.0
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bar.add_theme_constant_override("separation", 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bar)
+	var vp := PanelContainer.new()
+	vp.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.45), 8, 4.0, 2.0, 0.84, 0.22)
+	)
+	bar.add_child(vp)
+	_view_row = HBoxContainer.new()
+	_view_row.add_theme_constant_override("separation", 3)
+	vp.add_child(_view_row)
+	var mid := CenterContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(mid)
+	var sp := PanelContainer.new()
+	sp.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.30), 6, 7.0, 2.0, 0.78))
+	mid.add_child(sp)
+	_status_lbl = NeonGlassStyle.lbl(sp, "", 5, NeonPalette.UI_TEXT_DIM, false, true)
+	var cta := NeonGlassStyle.nav_btn(&"play", "Vorschau starten", true, preview_pressed.emit, true)
+	cta.custom_minimum_size = Vector2(96.0, 21.0)
+	bar.add_child(cta)
+	var play_b := NeonGlassStyle.nav_btn(&"home", "Spielen (B)", false, play_pressed.emit, true)
+	play_b.custom_minimum_size = Vector2(66.0, 21.0)
+	bar.add_child(play_b)
+
+
+func _build_compat_nodes() -> void:
 	catalog = BuildCatalog.new(CATALOG_TOOLS)
 	catalog.tool_chosen.connect(_on_tool_pressed)
 	catalog.item_chosen.connect(catalog_item_chosen.emit)
 	add_child(catalog)
-
-
-func _build_top_bar() -> void:
-	var left := HBoxContainer.new()
-	left.name = "TopLeft"
-	left.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	left.offset_left = 6.0
-	left.offset_top = 4.0
-	left.add_theme_constant_override("separation", 5)
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(left)
-	_build_city_pill(left)
-	_build_tool_pill(left)
-	var right := HBoxContainer.new()
-	right.name = "Ecke"
-	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	right.offset_top = 4.0
-	right.offset_right = -36.0
-	right.add_theme_constant_override("separation", 3)
-	add_child(right)
-	_util_btn(right, &"help", NeonPalette.NEON_CYAN, "Baukatalog öffnen", _toggle_catalog)
-	_util_btn(right, &"map", NeonPalette.NEON_VIOLET, "Kartenmenü (M)", map_menu_pressed.emit)
-	_util_btn(right, &"check", NeonPalette.NEON_PINK, "Spielbereit prüfen (P)", check_pressed.emit)
-	_util_btn(right, &"preview", NeonPalette.NEON_YELLOW, "Vorschau (F5)", preview_pressed.emit)
-	_util_btn(right, &"play", NeonPalette.NEON_GREEN, "Spielen (B)", play_pressed.emit)
-
-
-func _build_city_pill(parent: HBoxContainer) -> void:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.ASPHALT, NeonPalette.NEON_PINK, 3.0)
-	)
-	parent.add_child(p)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	p.add_child(row)
-	row.add_child(PixelIcon.new(&"skyline", NeonPalette.NEON_PINK, 10.0))
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 1)
-	row.add_child(col)
-	var name_lbl := Label.new()
-	name_lbl.text = "NIVO CITY"
-	name_lbl.add_theme_font_size_override("font_size", 6)
-	name_lbl.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	col.add_child(name_lbl)
-	var bar := ColorRect.new()
-	bar.color = NeonPalette.NEON_VIOLET
-	bar.custom_minimum_size = Vector2(44.0, 2.0)
-	col.add_child(bar)
-
-
-func _build_tool_pill(parent: HBoxContainer) -> void:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.ASPHALT, NeonPalette.NEON_CYAN, 3.0)
-	)
-	parent.add_child(p)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	p.add_child(row)
-	row.add_child(PixelIcon.new(&"hammer", NeonPalette.NEON_CYAN, 10.0))
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	row.add_child(col)
-	_active_lbl = Label.new()
-	_active_lbl.text = "AUSWÄHLEN"
-	_active_lbl.add_theme_font_size_override("font_size", 5)
-	_active_lbl.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	col.add_child(_active_lbl)
-	var sub := Label.new()
-	sub.text = "KARTENEDITOR"
-	sub.add_theme_font_size_override("font_size", 4)
-	sub.add_theme_color_override("font_color", NeonPalette.NEON_GREEN)
-	col.add_child(sub)
-
-
-func _util_btn(parent: Node, id: StringName, col: Color, tip: String, cb: Callable) -> void:
-	var b := NeonHudStyle.pixel_btn(
-		id, col, tip, 16.0, NeonPalette.SIDEWALK, NeonPalette.NEON_VIOLET, col
-	)
-	b.pressed.connect(cb)
-	parent.add_child(b)
-
-
-func _build_bottom_bar() -> void:
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	col.add_theme_constant_override("separation", 2)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(col)
-	_col = col
-	_sub = PanelContainer.new()
-	_sub.name = "Unterwerkzeuge"
-	_sub.visible = false
-	_sub.theme = UiTheme.build(true)
-	_sub.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.NIGHT_SKY, NeonPalette.NEON_CYAN, 3.0)
-	)
-	_sub_row = HBoxContainer.new()
-	_sub_row.add_theme_constant_override("separation", 2)
-	_sub.add_child(_sub_row)
-	_sub.custom_minimum_size.x = 360.0
-	_sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(_sub)
-	_quick_strip = PanelContainer.new()
-	_quick_strip.name = "QuickStrip"
-	_quick_strip.visible = false
-	_quick_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_quick_strip.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.NIGHT_SKY, NeonPalette.NEON_PINK, 3.0)
-	)
-	_quick_row = HBoxContainer.new()
-	_quick_row.add_theme_constant_override("separation", 3)
-	_quick_strip.add_child(_quick_row)
-	col.add_child(_quick_strip)
-	var strip := PanelContainer.new()
-	strip.name = "Leiste"
-	var ssb := NeonHudStyle.panel(NeonPalette.NIGHT_SKY, NeonPalette.NEON_VIOLET, 2.0)
-	ssb.border_width_left = 0
-	ssb.border_width_right = 0
-	ssb.border_width_bottom = 0
-	strip.add_theme_stylebox_override("panel", ssb)
-	col.add_child(strip)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	strip.add_child(row)
-	_build_bottom_left(row)
-	_build_center_dock(row)
-	_build_bottom_right(row)
-
-
-func _build_bottom_left(row: HBoxContainer) -> void:
-	var cap := PanelContainer.new()
-	cap.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 1.0)
-	)
-	row.add_child(cap)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 1)
-	cap.add_child(h)
-	_undo = _small_btn(h, &"undo", NeonPalette.UI_TEXT, "Rückgängig (Strg+Z)", undo_pressed.emit)
-	_redo = _small_btn(h, &"redo", NeonPalette.NEON_PINK, "Wiederholen (Strg+Y)", redo_pressed.emit)
-	_save = _small_btn(h, &"save", NeonPalette.NEON_CYAN, "Speichern (Strg+S)", save_pressed.emit)
-	var grid := _small_btn(row, &"grid", NeonPalette.NEON_CYAN, "Raster (G)", Callable())
-	grid.toggle_mode = true
-	grid.button_pressed = true
-	grid.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(on))
-	_small_btn(row, &"areas", NeonPalette.NEON_YELLOW, "Viertel-Ansicht (V)", areas_toggled.emit)
-	_small_btn(row, &"plan", NeonPalette.NEON_VIOLET, "2D-Plan (Tab)", plan_toggled.emit)
-
-
-func _build_center_dock(row: HBoxContainer) -> void:
-	var wrap := CenterContainer.new()
-	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(wrap)
-	var dock := PanelContainer.new()
-	dock.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.ASPHALT, NeonPalette.NEON_PINK, 2.0)
-	)
-	wrap.add_child(dock)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 2)
-	dock.add_child(h)
-	var group := ButtonGroup.new()
-	for t: Array in TOOLS:
-		var id: StringName = t[0]
-		var col: Color = NeonHudStyle.TOOL_COLORS.get(id, NeonPalette.NEON_CYAN)
-		var b := NeonHudStyle.pixel_btn(
-			id, col, str(t[1]), DOCK_BTN, NeonPalette.NIGHT_SKY, NeonPalette.SIDEWALK_JOINT, col
-		)
-		b.toggle_mode = true
-		b.button_group = group
-		b.pressed.connect(func() -> void: _on_dock_clicked(id))
-		h.add_child(b)
-		_dock_buttons[id] = b
-
-
-func _build_bottom_right(row: HBoxContainer) -> void:
-	var pill := PanelContainer.new()
-	pill.add_theme_stylebox_override(
-		"panel", NeonHudStyle.panel(NeonPalette.ASPHALT, NeonPalette.NEON_CYAN, 2.0)
-	)
-	row.add_child(pill)
-	_status = Label.new()
-	_status.name = "Status"
-	_status.add_theme_font_override("font", UiFonts.mono())
-	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	_status.add_theme_font_size_override("font_size", 5)
-	pill.add_child(_status)
-	var cat_btn := NeonHudStyle.pixel_btn(
-		&"chart",
-		NeonPalette.NEON_PINK,
-		"Baukatalog ein/aus",
-		15.0,
-		NeonPalette.SIDEWALK,
-		NeonPalette.NEON_PINK,
-		NeonPalette.NEON_CYAN
-	)
-	cat_btn.pressed.connect(_toggle_catalog)
-	row.add_child(cat_btn)
-
-
-func _small_btn(parent: Node, id: StringName, col: Color, tip: String, cb: Callable) -> Button:
-	var b := NeonHudStyle.pixel_btn(
-		id, col, tip, SMALL_BTN, NeonPalette.NIGHT_SKY, NeonPalette.CURB, NeonPalette.NEON_CYAN
-	)
-	if cb.is_valid():
-		b.pressed.connect(cb)
-	parent.add_child(b)
-	return b
-
-
-func _toggle_catalog() -> void:
-	if catalog.visible:
-		catalog.hide_catalog()
-	else:
-		var cat_id := _current_tool if CATALOG_IDS.has(_current_tool) else &"house"
-		catalog.open_for(cat_id)
-
-
-func _on_dock_clicked(id: StringName) -> void:
-	if CATALOG_IDS.has(id):
-		if id == _current_tool and catalog.visible:
-			catalog.hide_catalog()
-		else:
-			_on_tool_pressed(id)
-			catalog.open_for(id)
-	else:
-		catalog.hide_catalog()
-		_on_tool_pressed(id)
-
-
-func _refresh_quick_strip(id: StringName) -> void:
-	if _quick_strip == null:
-		return
-	for c: Node in _quick_row.get_children():
-		c.queue_free()
-	var entries: Array = []
-	if id == &"street":
-		for t: Array in RoadRules.TYPES:
-			entries.append([str(t[0]), str(t[1]), CatalogThumbs.road(str(t[0]))])
-	elif id == &"terrain":
-		for i: int in TerrainBrush.NAMES.size():
-			entries.append([str(i), TerrainBrush.NAMES[i], CatalogThumbs.terrain(i)])
-	_quick_strip.visible = not entries.is_empty()
-	if entries.is_empty():
-		return
-	if _quick_key.is_empty():
-		_quick_key = str(entries[0][0])
-	for e: Array in entries:
-		var key := str(e[0])
-		var active := key == _quick_key
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = str(e[1])
-		b.custom_minimum_size = Vector2(36.0, 38.0)
-		b.add_theme_stylebox_override(
-			"normal",
-			NeonHudStyle.panel(
-				NeonPalette.SIDEWALK if active else NeonPalette.ASPHALT,
-				NeonPalette.NEON_CYAN if active else NeonPalette.SIDEWALK_JOINT,
-				2.0
-			)
-		)
-		var col := VBoxContainer.new()
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		col.add_theme_constant_override("separation", 1)
-		b.add_child(col)
-		var tr := TextureRect.new()
-		tr.texture = e[2] as Texture2D
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(tr)
-		var l := Label.new()
-		l.text = str(e[1]).get_slice(" ", 0)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 4)
-		l.add_theme_color_override(
-			"font_color", NeonPalette.NEON_CYAN if active else NeonPalette.UI_TEXT_DIM
-		)
-		col.add_child(l)
-		b.pressed.connect(
-			func() -> void:
-				_quick_key = key
-				_refresh_quick_strip(id)
-				catalog_item_chosen.emit(id, key)
-		)
-		_quick_row.add_child(b)
-
-
-func _build_tools() -> void:
 	tools = BuildToolList.new(TOOLS)
 	tools.visible = false
 	add_child(tools)
 	_tool_buttons = tools.buttons
 	tools.tool_pressed.connect(_on_tool_pressed)
 	set_tool(&"select")
+
+
+func _rebuild_top_tabs() -> void:
+	for c: Node in _top_row.get_children():
+		c.queue_free()
+	for t: Array in TOP_TABS:
+		var tid: StringName = t[0]
+		_top_row.add_child(
+			NeonGlassStyle.nav_btn(t[1] as StringName, str(t[2]), _active_top == tid, func() -> void: _on_top_tab(tid), true)
+		)
+
+
+func _on_top_tab(tid: StringName) -> void:
+	_active_top = tid
+	_rebuild_top_tabs()
+	if tid == &"map":
+		map_menu_pressed.emit()
+	elif tid == &"check":
+		check_pressed.emit()
+	else:
+		_on_tool_pressed(tid)
+
+
+func _rebuild_quick_tools() -> void:
+	for c: Node in _quick_row.get_children():
+		c.queue_free()
+	for qt: Array in QUICK_TOOLS:
+		var tid: StringName = qt[0]
+		_quick_row.add_child(
+			NeonGlassStyle.icon_tool_btn(qt[1] as StringName, str(qt[2]), _current_tool == tid, NeonPalette.UI_TEXT, func() -> void: _on_tool_pressed(tid), Vector2(20.0, 17.0))
+		)
+
+
+func _rebuild_sidebar() -> void:
+	for c: Node in _sidebar_col.get_children():
+		c.queue_free()
+	for s: Array in SIDEBAR_SPECS:
+		var tid: StringName = s[0]
+		_sidebar_col.add_child(
+			NeonGlassStyle.sidebar_btn(s[1] as StringName, str(s[2]), _current_tool == tid, func() -> void: _on_tool_pressed(tid), 110.0)
+		)
+
+
+func _rebuild_view_btns() -> void:
+	for c: Node in _view_row.get_children():
+		c.queue_free()
+	_view_row.add_child(NeonGlassStyle.icon_tool_btn(&"grid_all", "Raster an/aus (G)", false, NeonPalette.NEON_CYAN if _grid_on else NeonPalette.UI_TEXT_DIM, _toggle_grid, Vector2(18.0, 17.0)))
+	_view_row.add_child(NeonGlassStyle.icon_tool_btn(&"rotate", "Kamera 45° drehen (Q/E)", false, NeonPalette.UI_TEXT, func() -> void: camera_turn_pressed.emit(45.0), Vector2(18.0, 17.0)))
+	_view_row.add_child(NeonGlassStyle.icon_tool_btn(&"layers", "Viertel-Ansicht (V)", false, NeonPalette.NEON_CYAN, areas_toggled.emit, Vector2(18.0, 17.0)))
+	_view_row.add_child(NeonGlassStyle.icon_tool_btn(&"map", "2D-Stadtplan (Tab)", false, NeonPalette.UI_TEXT, plan_toggled.emit, Vector2(18.0, 17.0)))
+	_save = NeonGlassStyle.icon_tool_btn(&"save", "Karte speichern (Strg+S)", false, NeonPalette.NEON_PINK if _dirty else NeonPalette.NEON_CYAN, save_pressed.emit, Vector2(18.0, 17.0))
+	_view_row.add_child(_save)
+
+
+func _toggle_grid() -> void:
+	_grid_on = not _grid_on
+	overlay_toggled.emit(_grid_on)
+	_rebuild_view_btns()
+
+
+func _sync_detail() -> void:
+	if _detail_title == null:
+		return
+	for s: Array in SIDEBAR_SPECS:
+		if s[0] == _current_tool:
+			_detail_title.text = str(s[2])
+			_detail_desc.text = str(s[3])
+			break
+	_detail_thumb.texture = _thumb_for_tool(_current_tool)
+	_render_tool_cards()
+
+
+func _thumb_for_tool(id: StringName) -> Texture2D:
+	match id:
+		&"terrain":
+			return CatalogThumbs.terrain(0)
+		&"street":
+			return CatalogThumbs.road("stadt")
+		&"district":
+			return CatalogThumbs.district("mitte")
+		&"house":
+			var b := CatalogThumbs.all_buildings()
+			return load(str(b[0][3])) as Texture2D if not b.is_empty() and ResourceLoader.exists(str(b[0][3])) else null
+		&"green":
+			var g := CatalogThumbs.all_greenery()
+			return load(str(g[0][3])) as Texture2D if not g.is_empty() and ResourceLoader.exists(str(g[0][3])) else null
+		_:
+			return CatalogThumbs.utility(String(id))
+
+
+func _render_tool_cards() -> void:
+	if _card_row == null:
+		return
+	for c: Node in _card_row.get_children():
+		c.queue_free()
+	var items := _items_for(_current_tool)
+	_cards_wrap.visible = _current_tool in [&"house", &"green", &"street", &"district"]
+	if not _cards_wrap.visible:
+		return
+	for raw: Variant in items.slice(0, 36):
+		var it := raw as Dictionary
+		var key := str(it["key"])
+		var title := str(it["name"])
+		var tex: Texture2D = it["tex"] as Texture2D if it.has("tex") else (load(str(it["tex_path"])) as Texture2D if it.has("tex_path") and ResourceLoader.exists(str(it["tex_path"])) else null)
+		var card := NeonGlassStyle.item_card(
+			title, "", tex, null, _active_key == key, false,
+			func() -> void:
+				_active_key = key
+				_detail_thumb.texture = tex
+				catalog_item_chosen.emit(_current_tool, key)
+				_render_tool_cards(),
+			Callable()
+		)
+		card.custom_minimum_size = Vector2(54.0, 44.0)
+		_card_row.add_child(card)
+
+
+func _items_for(cid: StringName) -> Array:
+	if _items_cache.has(cid):
+		return _items_cache[cid] as Array
+	var out: Array = []
+	match cid:
+		&"house":
+			for e: Array in CatalogThumbs.all_buildings():
+				out.append({"name": str(e[0]), "key": str(e[2]), "tex_path": str(e[3])})
+		&"green":
+			for e: Array in CatalogThumbs.all_greenery():
+				out.append({"name": str(e[0]), "key": str(e[2]), "tex_path": str(e[3])})
+		&"street":
+			for t: Array in RoadRules.TYPES:
+				var cls := str(t[0])
+				out.append({"name": str(t[1]), "key": cls, "tex": CatalogThumbs.road(cls)})
+		&"district":
+			for q: String in HouseCatalog.quarters():
+				out.append({"name": q.capitalize(), "key": q, "tex": CatalogThumbs.district(q)})
+	_items_cache[cid] = out
+	return out
 
 
 func _on_tool_pressed(id: StringName) -> void:
@@ -401,7 +455,8 @@ func _on_tool_pressed(id: StringName) -> void:
 
 
 func set_status(text: String) -> void:
-	_status.text = text
+	if _status_lbl != null:
+		_status_lbl.text = text
 
 
 func current_tool() -> StringName:
@@ -410,15 +465,17 @@ func current_tool() -> StringName:
 
 func set_tool(id: StringName) -> void:
 	_current_tool = id
+	if id in [&"terrain", &"house", &"district", &"street", &"green"]:
+		_active_top = id
+	else:
+		_active_top = &"map"
 	var b := get_tool_button(id)
 	if b != null:
 		b.button_pressed = true
-	if _dock_buttons.has(id):
-		(_dock_buttons[id] as Button).button_pressed = true
-	if _active_lbl != null:
-		_active_lbl.text = tool_name(id).to_upper()
-	_quick_key = ""
-	_refresh_quick_strip(id)
+	_rebuild_top_tabs()
+	_rebuild_quick_tools()
+	_rebuild_sidebar()
+	_sync_detail()
 	tools.show_help(id, tool_name(id))
 
 
@@ -434,19 +491,18 @@ func tool_name(id: StringName) -> String:
 
 
 func set_dirty(dirty: bool) -> void:
-	if _save == null:
-		return
-	_save.modulate = NeonPalette.NEON_PINK if dirty else Color.WHITE
-	_save.tooltip_text = (
-		"Karte speichern (Strg/Cmd+S) – ungespeicherte Änderungen"
-		if dirty
-		else "Karte speichern (Strg/Cmd+S) – alles gespeichert"
-	)
+	_dirty = dirty
+	if _save != null:
+		_save.modulate = NeonPalette.NEON_PINK if dirty else Color.WHITE
 
 
 func set_history(can_undo: bool, can_redo: bool) -> void:
-	_undo.disabled = not can_undo
-	_redo.disabled = not can_redo
+	_can_undo = can_undo
+	_can_redo = can_redo
+	if _undo != null:
+		_undo.disabled = not can_undo
+	if _redo != null:
+		_redo.disabled = not can_redo
 
 
 func add_extra(node: Control) -> void:
@@ -456,16 +512,6 @@ func add_extra(node: Control) -> void:
 		return
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if node is FlowContainer:
-		(node as FlowContainer).alignment = FlowContainer.ALIGNMENT_CENTER
+		(node as FlowContainer).alignment = FlowContainer.ALIGNMENT_BEGIN
 		node.add_theme_constant_override("v_separation", 2)
 	_sub_row.add_child(node)
-
-
-func _process(_delta: float) -> void:
-	var any := false
-	for c: Node in _sub_row.get_children():
-		if c is Control and (c as Control).visible:
-			any = true
-			break
-	if _sub.visible != any:
-		_sub.visible = any
