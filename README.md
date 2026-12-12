@@ -33,7 +33,7 @@ accounts live in [nivo-city-coordinator](https://github.com/SloppyHenry/nivo-cit
 
 ## Running it from source
 
-You need [Godot 4.7](https://godotengine.org), Git LFS (for the models) and optionally Rust (for the
+You need [Godot 4.8](https://godotengine.org), Git LFS (for the models) and optionally Rust (for the
 native parts; without it the game falls back to GDScript, but remote access won't work).
 
 ```bash

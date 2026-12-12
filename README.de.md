@@ -34,7 +34,7 @@ liegen in [nivo-city-coordinator](https://github.com/SloppyHenry/nivo-city-coord
 
 ## Aus dem Quellcode starten
 
-Du brauchst [Godot 4.7](https://godotengine.org), Git LFS (für die Modelle) und optional Rust (für
+Du brauchst [Godot 4.8](https://godotengine.org), Git LFS (für die Modelle) und optional Rust (für
 die nativen Teile; ohne läuft das Spiel mit GDScript weiter, nur der Fernzugang geht dann nicht).
 
 ```bash

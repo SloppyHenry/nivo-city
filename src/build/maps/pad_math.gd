@@ -14,8 +14,10 @@ static func axis_value(raw: float) -> float:
 	return signf(raw) * (absf(raw) - DEADZONE) / (1.0 - DEADZONE)
 
 
-## Window coordinate from a viewport coordinate; headless reports window size 0.
+## Window coordinate from a viewport coordinate; headless has no real window.
 static func to_window(p: Vector2, visible_size: Vector2) -> Vector2:
+	if DisplayServer.get_name() == "headless":
+		return p
 	var window := Vector2(DisplayServer.window_get_size())
 	if window.x <= 0.0 or window.y <= 0.0 or visible_size.x <= 0.0 or visible_size.y <= 0.0:
 		return p

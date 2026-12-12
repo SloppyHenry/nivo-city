@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exports the game client to build/client/<platform>/ and builds the packages.
-# Needs Godot 4.7 with export templates.
+# Needs Godot 4.8 with export templates.
 #   tools/release/build_client.sh [linux|windows|macos …]   (without argument: all)
 # Packages end up in build/dist/:
 #   linux   → NivoCity-<v>-x86_64.AppImage, NivoCity-<v>-linux-x86_64.tar.gz

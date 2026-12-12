@@ -1,4 +1,4 @@
-# Dedicated Nivo City server (Godot 4.7, headless), amd64 and arm64.
+# Dedicated Nivo City server (Godot 4.8, headless), amd64 and arm64.
 # Build first: tools/server/export.sh   Build from the project folder:
 #   docker build -f deploy/Dockerfile -t nivo-city-server .
 FROM debian:bookworm-slim

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the dedicated Linux server into build/server/<amd64|arm64>/.
-# Needs Godot 4.7 with export templates.
+# Needs Godot 4.8 with export templates.
 #   tools/server/export.sh [amd64|arm64 …]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
