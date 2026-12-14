@@ -192,10 +192,14 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 	var greet := CitizenBody.GREET_TIME * 0.5 if flags & TrafficCodec.GREET != 0 else 0.0
 	var stumble := CitizenBody.STUMBLE_TIME * 0.5 if flags & TrafficCodec.STUMBLE != 0 else 0.0
 	body.gesture(delta, greet, 0.0, stumble, PI)
-	var pose_bits := flags & TrafficCodec.POSE_MASK
+	var pose_bits := flags & (TrafficCodec.POSE_MASK | TrafficCodec.GESTURE)
 	visible = pose_bits != TrafficCodec.INSIDE
 	var pose := 0
-	if pose_bits == TrafficCodec.SIT:
+	if pose_bits == TrafficCodec.TALK:
+		pose = CitizenBody.TALK
+	elif pose_bits == TrafficCodec.EAT:
+		pose = CitizenBody.EAT
+	elif pose_bits == TrafficCodec.SIT:
 		pose = CitizenBody.SIT
 	elif pose_bits == TrafficCodec.BEND:
 		pose = CitizenBody.BEND

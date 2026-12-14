@@ -48,8 +48,11 @@ static func spawn_one(
 ) -> Citizen:
 	rng.state = s.crowd.call(&"rng_state")
 	var profile: CitizenProfile = CitizenProfileGenerator.generate(rng)
-	var start_node: int = rng.randi_range(0, graph.nodes.size() - 1)
 	s.crowd.call(&"set_rng_state", rng.state)
+	# Busy sidewalks (buildings, shops, places) much more likely than bare road.
+	var start_node: int = s.crowd.call(&"spawn_node")
+	if start_node < 0:
+		start_node = rng.randi_range(0, graph.nodes.size() - 1)
 	var citizen := Citizen.new()
 	citizen.name = "Citizen%d" % i
 	s.add_child(citizen)

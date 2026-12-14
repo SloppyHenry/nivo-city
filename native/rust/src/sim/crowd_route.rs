@@ -12,6 +12,9 @@ use super::rng::GodotRng;
 const CROSSING_COST: f32 = 12.0;
 /// Destinations closer than this (straight line, m) are not worth a trip.
 const MIN_TRIP: f32 = 25.0;
+/// Weight of a node without anything around it: such places are rarely a destination;
+/// people head where buildings and places are.
+pub(super) const GOAL_BASE: f32 = 0.03;
 /// Tries to find a destination far enough away before taking any.
 const PICK_TRIES: usize = 8;
 
@@ -100,7 +103,7 @@ pub(super) fn pick_goal(g: &Graph, from: i32, rng: &mut GodotRng, pull: &[f32]) 
     if n < 2 {
         return from;
     }
-    let weight = |i: usize| 0.2 + pull.get(i).copied().unwrap_or(0.0).max(0.0);
+    let weight = |i: usize| GOAL_BASE + pull.get(i).copied().unwrap_or(0.0).max(0.0);
     let total: f32 = (0..n).map(weight).sum();
     let mut best = from;
     for _ in 0..PICK_TRIES {

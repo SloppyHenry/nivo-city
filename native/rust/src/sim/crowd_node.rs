@@ -184,26 +184,23 @@ impl CrowdSimNative {
         PackedFloat32Array::from(out)
     }
 
-    /// One of `spots` (sidewalk nodes), busy ones more likely: where people reappear.
+    /// One of `spots` (sidewalk nodes), busy ones much more likely: where people reappear.
     #[func]
     fn pick_spot(&mut self, spots: PackedInt32Array) -> i32 {
         let Some(c) = self.crowd.as_mut() else {
             return -1;
         };
-        let s = spots.as_slice();
-        if s.is_empty() {
+        c.pick_busy(spots.as_slice())
+    }
+
+    /// A start node for a new person: anywhere, busy ones much more likely.
+    #[func]
+    fn spawn_node(&mut self) -> i32 {
+        let Some(c) = self.crowd.as_mut() else {
             return -1;
-        }
-        let weight = |n: i32| 1.0 + c.places.pull.get(n as usize).copied().unwrap_or(0.0);
-        let total: f32 = s.iter().map(|&n| weight(n)).sum();
-        let mut pick = c.rng.randf() as f32 * total;
-        for &n in s {
-            pick -= weight(n);
-            if pick <= 0.0 {
-                return n;
-            }
-        }
-        s[s.len() - 1]
+        };
+        let all: Vec<i32> = (0..c.graph.nodes.len() as i32).collect();
+        c.pick_busy(&all)
     }
 
     /// Plans the groups in Rust and lets companions follow; leader index per person
@@ -346,12 +343,15 @@ impl CrowdSimNative {
     }
 }
 
-/// Pose at a place for guests: 32 inside, 64 seated, 96 bent down.
+/// Pose at a place for guests: 32 inside, 64 seated, 96 bent down; with 128 set:
+/// 0 talking, 32 eating.
 fn pose_flags(p: crowd_places::Pose) -> u8 {
     match p {
         crowd_places::Pose::Inside => 32,
         crowd_places::Pose::Sit => 64,
         crowd_places::Pose::Bend => 96,
+        crowd_places::Pose::Talk => 128,
+        crowd_places::Pose::Eat => 160,
         _ => 0,
     }
 }

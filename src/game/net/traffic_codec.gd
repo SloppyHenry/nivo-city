@@ -19,6 +19,10 @@ const POSE_MASK := 96
 const INSIDE := 32
 const SIT := 64
 const BEND := 96
+## With this bit the pose bits mean a gesture standing: 0 talking, 32 eating.
+const GESTURE := 128
+const TALK := 128
+const EAT := 160
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]

@@ -81,6 +81,11 @@ impl PedLights {
         self.timing.green - t
     }
 
+    /// Longest walk time a crossing can demand: the green before it starts to blink.
+    pub(super) fn start_window(&self) -> f64 {
+        (self.timing.green - self.flash - 0.5).max(1.0)
+    }
+
     pub(super) fn can_start(&self, cw: &Crosswalks, k: i32, needed: f64) -> bool {
         let k = k as usize;
         let Some(&time) = self.times.get(cw.intersection[k] as usize) else {

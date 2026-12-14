@@ -21,6 +21,8 @@ var vehicles: VehicleTraffic = null
 ## Citizens; null as long as there are none.
 ## Street furniture as planned (benches, stops …), for the places people visit.
 var _furniture: Array[StreetFurniturePlanner.FurnitureSpec] = []
+## Kept-free zones in front of entrances (trees and furniture stay out).
+var _doors: DoorClearance = DoorClearance.new()
 var citizens: CitizenSpawner = null
 ## Building footprints (also rotated ones) for the collision of player car and figure.
 var walls := FootprintGrid.new()
@@ -53,6 +55,7 @@ func build(
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	lots = building_rects(buildings)
+	_doors = DoorClearance.build(buildings)
 	walls.add_placed(buildings)  # fill instead of replace: camera and car hold the grid
 	var streets := get_parent().get_node_or_null("Streets") as StreetBuilder
 	if streets != null:
@@ -95,7 +98,7 @@ func _build_decor(
 	blocked: Array[Vector3],
 	rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
-	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
+	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng, Settings.data.display.language)
 	if server:
 		return specs
@@ -272,7 +275,7 @@ func _dog_posts(graph: StreetGraph) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Vector3 in lamps.layout.positions:
 		out.append(Vector2(p.x, p.z))
-	for t: GlbPlacement in StreetTreePlanner.plan(graph):
+	for t: GlbPlacement in StreetTreePlanner.plan(graph, _doors):
 		out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
 	return out
 

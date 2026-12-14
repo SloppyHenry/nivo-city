@@ -10,6 +10,8 @@ use super::soup::TriSoup;
 /// Largest height difference (m) at which a cutter still clips
 /// (`GraphGeometry.LEVEL_GAP`; a bridge over a street stays whole).
 const LEVEL_GAP: f64 = 2.5;
+/// Shrink (m) for pieces the triangulation rejects (`StreetClip.SHRINK`).
+const SHRINK: f64 = 0.002;
 
 /// Set of cutters with heights and a spatial hash.
 pub struct Clipper {
@@ -103,6 +105,10 @@ fn emit(
         }
         let p = poly.as_slice();
         let idx = geo.triangulate_polygon(poly);
+        if idx.is_empty() {
+            emit_shrunk(geo, out, poly, [a, b, c]);
+            continue;
+        }
         for t in idx.as_slice().as_chunks::<3>().0 {
             let (u, v, w) = (p[t[0] as usize], p[t[1] as usize], p[t[2] as usize]);
             if area2(u, v, w) < MIN_AREA2 {
@@ -111,4 +117,25 @@ fn emit(
             out.add_tri(lift(u, a, b, c), lift(v, a, b, c), lift(w, a, b, c));
         }
     }
+}
+
+/// Fallback for a self-touching piece (after clipping against slivers): shrink
+/// so touching vertices separate, then emit the parts (as `_emit_shrunk`).
+fn emit_shrunk(
+    geo: &mut Gd<Geometry2D>,
+    out: &mut TriSoup,
+    poly: &PackedVector2Array,
+    abc: [Vector3; 3],
+) {
+    let shrunk = geo
+        .offset_polygon_ex(poly, -SHRINK as f32)
+        .join_type(godot::classes::geometry_2d::PolyJoinType::MITER)
+        .done();
+    let parts: Vec<PackedVector2Array> = shrunk
+        .iter_shared()
+        .filter(|q| {
+            q.len() >= 3 && !geo.is_polygon_clockwise(q) && !geo.triangulate_polygon(q).is_empty()
+        })
+        .collect();
+    emit(geo, out, &parts, abc);
 }

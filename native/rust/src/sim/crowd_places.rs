@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 
 use super::crowd::Graph;
+pub use super::crowd_classify::classify;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -24,8 +25,14 @@ pub enum Kind {
     Stall,
     /// Monuments, plaza fountains, clock columns people meet or look at.
     Sight,
+    /// Snack bars and kiosks served over a counter: people queue, then eat standing in
+    /// little groups or on a bench nearby ([`super::crowd_visits`]).
+    Snack,
     /// Homes residents live in ([`super::crowd_routine`]); nobody drops in on a whim.
     Home,
+    /// Any other building (offices, town halls, churches …): nobody drops in, but people
+    /// come and go there, so the street in front is livelier than an empty one.
+    Building,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -36,21 +43,32 @@ pub enum Pose {
     Sit = 2,
     Inside = 3,
     Bend = 4,
+    /// Standing and talking (hands move).
+    Talk = 5,
+    /// Standing and eating (hand to mouth now and then).
+    Eat = 6,
 }
 
-/// Behaviour of a kind: pull, pull per time of day (night, morning, day, evening),
-/// people at once, stay (s) and pose.
+/// Behaviour of a kind: pull (people stop by), presence (people walk past and linger
+/// nearby without stopping in), both scaled per time of day (night, morning, day,
+/// evening), people at once, stay (s) and pose.
 pub struct Rule {
     pub pull: f32,
+    pub presence: f32,
     pub day: [f32; 4],
     pub cap: u8,
     pub stay: (f32, f32),
     pub pose: Pose,
 }
 
+/// How much an ordinary building or a home livens up the sidewalk in front of it.
+const BUILDING_PRESENCE: f32 = 0.6;
+const HOME_PRESENCE: f32 = 0.4;
+
 pub fn rule(k: Kind) -> Rule {
     let r = |pull, day, cap, stay, pose| Rule {
         pull,
+        presence: 0.0,
         day,
         cap,
         stay,
@@ -69,63 +87,16 @@ pub fn rule(k: Kind) -> Rule {
         Kind::Play => r(0.8, [0.0, 0.6, 1.0, 0.3], 4, (15.0, 50.0), Pose::Stand),
         Kind::Stall => r(2.0, [0.0, 1.0, 1.0, 0.6], 4, (10.0, 40.0), Pose::Stand),
         Kind::Sight => r(1.2, [0.3, 0.8, 1.0, 1.0], 6, (8.0, 30.0), Pose::Stand),
-        Kind::Home => r(0.0, [0.0; 4], 255, (1.0, 1.0), Pose::Inside),
-    }
-}
-
-/// Kind of a model ("group/name" or just the name); `None` for everything else.
-pub fn classify(model: &str) -> Option<Kind> {
-    let name = model.rsplit('/').next().unwrap_or(model);
-    let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
-    Some(
-        if has(&["laden", "baecker", "buch", "galerie", "pfandhaus"]) {
-            Kind::Shop
-        } else if has(&["cafe", "diner", "imbiss"]) {
-            Kind::Food
-        } else if name.ends_with("_bar") || name == "bar" {
-            Kind::Bar
-        } else if has(&["parkbank"]) {
-            Kind::Bench
-        } else if has(&["picknicktisch"]) {
-            Kind::Table
-        } else if has(&["bushaltestelle"]) {
-            Kind::Stop
-        } else if has(&["litfass"]) {
-            Kind::Poster
-        } else if has(&["muelleimer"]) {
-            Kind::Bin
-        } else if has(&["trinkbrunnen"]) {
-            Kind::Fountain
-        } else if has(&["marktstand", "kiosk"]) {
-            Kind::Stall
-        } else if has(&["brunnen", "denkmal", "uhrensaeule"]) {
-            Kind::Sight
-        } else if has(&[
-            "rutsche",
-            "schaukel",
-            "wippe",
-            "sandkasten",
-            "tischtennis",
-            "pavillon",
-        ]) {
-            Kind::Play
-        } else if has(&[
-            "wohn",
-            "reihenhaus",
-            "landhaus",
-            "holzhaus",
-            "bungalow",
-            "villa",
-            "veranda",
-            "vorstadt_",
-            "mietshaus",
-            "altbau",
-        ]) {
-            Kind::Home
-        } else {
-            return None;
+        Kind::Snack => r(2.5, [0.5, 0.6, 1.0, 1.3], 10, (30.0, 90.0), Pose::Stand),
+        Kind::Home => Rule {
+            presence: HOME_PRESENCE,
+            ..r(0.0, [0.3, 0.8, 0.6, 1.0], 255, (1.0, 1.0), Pose::Inside)
         },
-    )
+        Kind::Building => Rule {
+            presence: BUILDING_PRESENCE,
+            ..r(0.0, [0.15, 0.9, 1.0, 0.7], 0, (1.0, 1.0), Pose::None)
+        },
+    }
 }
 
 /// Time of day (hours) as index into [`Rule::day`].
@@ -147,6 +118,17 @@ pub struct Place {
     pub users: u8,
     /// Nearest sidewalk node (where people step off toward the place).
     pub node: i32,
+    /// People queueing at a counter (walker indices, front first).
+    pub line: Vec<usize>,
+    /// Taken spots: seats of a bench, standing spots around a counter (bit per spot).
+    pub hang: u16,
+}
+
+impl Place {
+    /// Served over a counter (queue, then eat nearby).
+    pub fn counter(&self) -> bool {
+        matches!(self.kind, Kind::Snack | Kind::Stall)
+    }
 }
 
 /// Pull of the places reaches this far (m).
@@ -211,6 +193,13 @@ impl Places {
         r.pull * r.day[self.part]
     }
 
+    /// How much place `k` livens up the sidewalk around it right now (stopping by or
+    /// just coming and going).
+    fn density(&self, k: usize) -> f32 {
+        let r = rule(self.list[k].kind);
+        (r.pull + r.presence) * r.day[self.part]
+    }
+
     fn update_pull(&mut self, graph: &Graph) {
         let pull: Vec<f32> = graph
             .nodes
@@ -220,7 +209,7 @@ impl Places {
                     .map(|k| {
                         let s = self.list[k].spot;
                         let d = ((s[0] - n[0]).powi(2) + (s[1] - n[1]).powi(2)).sqrt();
-                        self.weight(k) * (1.0 - d / PULL_RANGE)
+                        self.density(k) * (1.0 - d / PULL_RANGE)
                     })
                     .sum()
             })
@@ -238,17 +227,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn models_are_sorted_into_kinds() {
-        assert_eq!(classify("haeuser/stadthaus_laden"), Some(Kind::Shop));
-        assert_eq!(classify("altstadt/haus_bar"), Some(Kind::Bar));
-        assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
-        assert_eq!(classify("parkbank"), Some(Kind::Bench));
-        assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
-        assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
-        assert_eq!(classify("baeume/eiche"), None);
-        assert_eq!(classify("plaetze/zeitungskiosk"), Some(Kind::Stall));
-        assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
-        assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
+    fn buildings_liven_up_but_draw_nobody_in() {
+        let r = rule(Kind::Building);
+        assert_eq!(r.pull, 0.0);
+        assert_eq!(r.cap, 0);
+        assert!(r.presence > 0.0);
     }
 
     #[test]

@@ -65,10 +65,37 @@ static func apply_head_colors(root: Node, colors: Dictionary) -> void:
 				mi.set_surface_override_material(i, _mat(case_col, 0.42, 0.0))
 			elif slot == "gehaeuse_akzent":
 				mi.set_surface_override_material(i, _mat(case_col.darkened(0.35), 0.48, 0.0))
+			elif slot == "bildschirm":
+				mi.set_surface_override_material(i, _screen_mat(i, mi))
 			elif slot == "neon":
-				mi.set_surface_override_material(
-					i, _mat(face_col, 0.2, NeonPalette.GLOW_ENERGY_DEFAULT * 1.4)
-				)
+				mi.set_surface_override_material(i, _face_mat(face_col))
+
+
+## The face pixels are thin slabs that partly sink into the curved glass, so both are
+## drawn in the transparent pass (no depth write) with the face on top: no z-fighting.
+static func _screen_mat(index: int, mi: MeshInstance3D) -> StandardMaterial3D:
+	if _cache.has("__screen"):
+		return _cache["__screen"] as StandardMaterial3D
+	var src := mi.mesh.surface_get_material(index) as BaseMaterial3D
+	var m := StandardMaterial3D.new()
+	m.albedo_color = src.albedo_color if src != null else Color(0.01, 0.01, 0.015)
+	m.albedo_color.a = 0.98
+	m.roughness = 0.1
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.render_priority = 0
+	_cache["__screen"] = m
+	return m
+
+
+static func _face_mat(col: Color) -> StandardMaterial3D:
+	var key := "__face_" + col.to_html()
+	if _cache.has(key):
+		return _cache[key] as StandardMaterial3D
+	var m := _mat(col, 0.2, NeonPalette.GLOW_ENERGY_DEFAULT * 1.4).duplicate() as StandardMaterial3D
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.render_priority = 1
+	_cache[key] = m
+	return m
 
 
 ## Recolors hair or headwear (`haar_*.glb`, `hut_*.glb`).

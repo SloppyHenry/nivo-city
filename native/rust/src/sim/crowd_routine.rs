@@ -79,18 +79,29 @@ fn kind_by_name(s: &str) -> Option<Kind> {
         "Fountain" => Kind::Fountain,
         "Play" => Kind::Play,
         "Stall" => Kind::Stall,
+        "Snack" => Kind::Snack,
         "Sight" => Kind::Sight,
         "Home" => Kind::Home,
         _ => return None,
     })
 }
 
+/// Who goes out to eat may also pick a snack bar.
+fn with_snacks(mut v: Vec<Kind>) -> Vec<Kind> {
+    if v.contains(&Kind::Food) && !v.contains(&Kind::Snack) {
+        v.push(Kind::Snack);
+    }
+    v
+}
+
 fn act(d: &DoDef) -> Act {
     match d {
         DoDef::One(s) if s == "home" => Act::Home,
         DoDef::One(s) if s == "work" => Act::Work,
-        DoDef::One(s) => kind_by_name(s).map_or(Act::Walk, |k| Act::Kinds(vec![k])),
-        DoDef::Kinds(v) => Act::Kinds(v.iter().filter_map(|s| kind_by_name(s)).collect()),
+        DoDef::One(s) => kind_by_name(s).map_or(Act::Walk, |k| Act::Kinds(with_snacks(vec![k]))),
+        DoDef::Kinds(v) => Act::Kinds(with_snacks(
+            v.iter().filter_map(|s| kind_by_name(s)).collect(),
+        )),
     }
 }
 
@@ -225,11 +236,12 @@ fn place_for(c: &mut Crowd, i: usize, what: &Act) -> i32 {
 
 /// Who is on a visit to some other place than the plan says leaves it now.
 fn leave_other(c: &mut Crowd, i: usize, place: i32) {
-    if let Some(v) = c.walkers[i].visit.as_mut()
-        && v.place as i32 != place
-        && v.phase != Phase::Back
+    if c.walkers[i]
+        .visit
+        .as_ref()
+        .is_some_and(|v| v.place as i32 != place && v.phase != Phase::Back)
     {
-        v.phase = Phase::Back;
+        crowd_visits::leave(c, i);
     }
 }
 
@@ -237,6 +249,9 @@ fn leave_other(c: &mut Crowd, i: usize, place: i32) {
 fn enter(c: &mut Crowd, i: usize, k: usize, settle: bool) {
     crowd_visits::cancel(c, i);
     crowd_visits::book(c, i, k);
+    if settle {
+        crowd_visits::leave_line(c, i);
+    }
     let w = &mut c.walkers[i];
     if let Some(v) = w.visit.as_mut() {
         v.left = f32::INFINITY;

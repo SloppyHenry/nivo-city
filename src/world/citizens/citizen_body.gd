@@ -31,6 +31,8 @@ const STAND := 1
 const SIT := 2
 const INSIDE := 3
 const BEND := 4
+const TALK := 5
+const EAT := 6
 const POSE_SPEED: float = 3.0
 const SIT_DROP: float = 0.45
 const SIT_LEGS: float = -1.4
@@ -163,7 +165,19 @@ func pose_at(delta: float, pose: int) -> void:
 	_sit = move_toward(_sit, 1.0 if pose == SIT else 0.0, POSE_SPEED * delta)
 	_bend = move_toward(_bend, 1.0 if pose == BEND else 0.0, POSE_SPEED * delta)
 	upper.rotation.x = BEND_LEAN * _bend
-	if _sit <= 0.0 and _bend <= 0.0:
+	var t := Time.get_ticks_msec() * 0.001 + float(get_instance_id() % 97)
+	if pose == TALK:
+		# Hands move while talking, the head nods a little.
+		arm_right.rotation.x = -0.5 + sin(t * 3.1) * 0.35
+		arm_left.rotation.x = -0.2 + sin(t * 2.3 + 1.0) * 0.2
+		upper.rotation.x = sin(t * 1.7) * 0.05
+	elif pose == EAT:
+		# Food in the left hand, the right goes to the mouth every few seconds.
+		arm_left.rotation.x = -0.9
+		var bite := clampf(sin(t * 1.3) * 2.0 - 1.0, 0.0, 1.0)
+		arm_right.rotation.x = lerpf(-0.6, -2.3, bite)
+	if (_sit <= 0.0 and _bend <= 0.0) or (_v2 != null and _v2.visible):
+		# The V2 SitDown clip lowers the body itself; dropping here as well sinks it.
 		position.y = 0.0
 		return
 	position.y = -CitizenParts.LEG_HEIGHT * SIT_DROP * _sit

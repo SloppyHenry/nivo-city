@@ -152,6 +152,9 @@ func _play_clip(clip: String) -> void:
 
 
 func _on_finished(_name: StringName) -> void:
+	# Sitting clips play once and must hold their last (seated) frame.
+	if _sitting:
+		return
 	_player.play(IDLE, FADE)
 
 

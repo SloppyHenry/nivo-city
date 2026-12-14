@@ -4,6 +4,9 @@ use super::crowd::*;
 use super::crowd_route;
 use super::rng::GodotRng;
 
+/// At most this much faster than usual over a wide street.
+const MAX_HURRY: f64 = 1.6;
+
 pub(super) fn norm(v: [f32; 2]) -> [f32; 2] {
     let l2 = v[0] * v[0] + v[1] * v[1];
     if l2 != 0.0 {
@@ -94,7 +97,7 @@ impl Walker {
         if dist > ARRIVE_EPSILON {
             self.heading = norm(dir);
         }
-        let travel = self.speed * self.soc.pace * delta;
+        let travel = self.speed * self.soc.pace * self.hurry * delta;
         if dist <= travel {
             self.pos = dest;
             return true;
@@ -170,7 +173,11 @@ impl Walker {
             }
             State::Wait => {
                 let needed = c.graph.edge_length(self.current, self.target) / self.speed;
-                if c.lights.can_start(c.cw, self.pending, needed) {
+                // A wide street takes longer than any green: start right at the fresh green
+                // and hurry, instead of waiting at the kerb forever.
+                let window = c.lights.start_window();
+                if c.lights.can_start(c.cw, self.pending, needed.min(window)) {
+                    self.hurry = (needed / window.max(1.0)).clamp(1.0, MAX_HURRY);
                     self.transition(State::Cross, c);
                 }
             }
@@ -179,6 +186,7 @@ impl Walker {
                     return;
                 }
                 c.cw.occupants[self.pending as usize].remove(&self.id);
+                self.hurry = 1.0;
                 self.arrive();
                 let next = self.begin_leg(c);
                 self.transition(next, c);
@@ -197,5 +205,49 @@ impl Walker {
         self.ground_y = move_toward(self.ground_y, ziel, LIFT_SPEED * delta);
         let to = libm::atan2(self.heading[0] as f64, self.heading[1] as f64);
         self.yaw = lerp_angle(self.yaw as f64, to, (TURN_SPEED * delta).min(1.0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::crowd::Crowd;
+    use super::*;
+    use std::collections::{HashMap, HashSet};
+
+    /// A street 22 m wide: too wide for the 12 s green at normal pace.
+    #[test]
+    fn wide_street_is_crossed_not_waited_at_forever() {
+        let graph = Graph {
+            nodes: vec![[0.0, 0.0], [22.0, 0.0]],
+            neighbors: vec![vec![1], vec![0]],
+            crossings: HashMap::from([((0, 1), 0)]),
+            sidewalk_y: 0.15,
+        };
+        let mut crowd = Crowd::new(graph, GodotRng::new(7));
+        crowd.cw = Crosswalks {
+            intersection: vec![0],
+            road_axis: vec![0],
+            occupants: vec![HashSet::new()],
+        };
+        crowd.lights = PedLights {
+            flash: 4.0,
+            times: vec![0.0],
+            ..Default::default()
+        };
+        crowd.add(0, 1.3, 0);
+        assert_eq!(crowd.walkers[0].state, State::Wait);
+        let t = crowd.lights.timing;
+        let cycle = 2.0 * (t.green + t.yellow + t.all_red);
+        let dt = 0.05;
+        let mut time = 0.0;
+        while time < 2.0 * cycle && crowd.walkers[0].current != 1 {
+            crowd.lights.times[0] = time % cycle;
+            crowd.step(dt, &[]);
+            time += dt;
+        }
+        assert_eq!(
+            crowd.walkers[0].current, 1,
+            "still at the kerb after two cycles"
+        );
     }
 }

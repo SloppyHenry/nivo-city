@@ -12,6 +12,7 @@ const WALK_PACE: float = 1.45
 
 var _player: AnimationPlayer
 var _current_clip: String = ""
+var _gesture: V2GestureModifier
 
 
 ## Builds the 3D citizen mesh, head, hair/hat and optional accessory from [param profile].
@@ -31,6 +32,8 @@ func setup(profile: CitizenProfile) -> void:
 		_install_anims(body_path)
 		_play("Idle")
 	if sk != null:
+		_gesture = V2GestureModifier.new()
+		sk.add_child(_gesture)
 		var arm_scale: float = _arm_scale(sk)
 		_attach_head(sk, arm_scale, profile, colors, h)
 		_attach_accessory(sk, arm_scale, profile, colors)
@@ -56,6 +59,8 @@ func animate(delta: float, moved: float, walking: bool) -> void:
 func pose_at(pose: int) -> void:
 	if _player == null:
 		return
+	if _gesture != null:
+		_gesture.gesture = pose if pose == CitizenBody.TALK or pose == CitizenBody.EAT else 0
 	if pose == CitizenBody.SIT:
 		_play("SitDown")
 		_player.speed_scale = 1.0
@@ -187,9 +192,18 @@ static func _hat_id(profile: CitizenProfile) -> String:
 
 static func _profile_hash(p: CitizenProfile) -> int:
 	return (
-		"%s_%s_%s_%d_%d"
-		% [p.skin_tone.to_html(), p.top_color.to_html(), p.bottom_color.to_html(), p.hair_style, p.presentation]
-	).hash()
+		(
+			"%s_%s_%s_%d_%d"
+			% [
+				p.skin_tone.to_html(),
+				p.top_color.to_html(),
+				p.bottom_color.to_html(),
+				p.hair_style,
+				p.presentation
+			]
+		)
+		. hash()
+	)
 
 
 static func _arm_scale(sk: Skeleton3D) -> float:

@@ -1,0 +1,106 @@
+//! Sorts the models standing in the city into the [`Kind`]s of places people use.
+
+use super::crowd_places::Kind;
+
+/// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
+const NOT_BUILDINGS: [&str; 14] = [
+    "baeume",
+    "blumen",
+    "buesche",
+    "gras",
+    "fahrzeuge",
+    "menschen",
+    "strasse",
+    "strassenkehren",
+    "bruecke",
+    "dachbausatz",
+    "innen",
+    "unterwelt",
+    "park",
+    "plaetze",
+];
+
+/// Kind of a model ("group/name" or just the name); `None` for everything else.
+pub fn classify(model: &str) -> Option<Kind> {
+    let name = model.rsplit('/').next().unwrap_or(model);
+    let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
+    Some(
+        if has(&["laden", "baecker", "buch", "galerie", "pfandhaus"]) {
+            Kind::Shop
+        } else if has(&["imbiss", "pommes", "budenzeile", "currywurst"]) {
+            Kind::Snack
+        } else if has(&["cafe", "diner"]) {
+            Kind::Food
+        } else if name.ends_with("_bar") || name == "bar" {
+            Kind::Bar
+        } else if has(&["parkbank"]) {
+            Kind::Bench
+        } else if has(&["picknicktisch"]) {
+            Kind::Table
+        } else if has(&["bushaltestelle"]) {
+            Kind::Stop
+        } else if has(&["litfass"]) {
+            Kind::Poster
+        } else if has(&["muelleimer"]) {
+            Kind::Bin
+        } else if has(&["trinkbrunnen"]) {
+            Kind::Fountain
+        } else if has(&["marktstand", "kiosk"]) {
+            Kind::Stall
+        } else if has(&["brunnen", "denkmal", "uhrensaeule"]) {
+            Kind::Sight
+        } else if has(&[
+            "rutsche",
+            "schaukel",
+            "wippe",
+            "sandkasten",
+            "tischtennis",
+            "pavillon",
+        ]) {
+            Kind::Play
+        } else if has(&[
+            "wohn",
+            "reihenhaus",
+            "landhaus",
+            "holzhaus",
+            "bungalow",
+            "villa",
+            "veranda",
+            "vorstadt_",
+            "mietshaus",
+            "altbau",
+        ]) {
+            Kind::Home
+        } else {
+            // Buildings come as "group/name", street furniture as a bare name.
+            match model.split_once('/') {
+                Some((group, _)) if !NOT_BUILDINGS.contains(&group) => Kind::Building,
+                _ => return None,
+            }
+        },
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn models_are_sorted_into_kinds() {
+        assert_eq!(classify("haeuser/stadthaus_laden"), Some(Kind::Shop));
+        assert_eq!(classify("altstadt/haus_bar"), Some(Kind::Bar));
+        assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
+        assert_eq!(classify("pommesbude/pommesbude_aussen"), Some(Kind::Snack));
+        assert_eq!(classify("bahnhofsviertel/imbiss_zeile"), Some(Kind::Snack));
+        assert_eq!(classify("parkbank"), Some(Kind::Bench));
+        assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
+        assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
+        assert_eq!(classify("baeume/eiche"), None);
+        assert_eq!(classify("strassenlaterne"), None);
+        assert_eq!(classify("aemter/rathaus"), Some(Kind::Building));
+        assert_eq!(classify("hochhaeuser/turm_3"), Some(Kind::Building));
+        assert_eq!(classify("plaetze/zeitungskiosk"), Some(Kind::Stall));
+        assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
+        assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
+    }
+}

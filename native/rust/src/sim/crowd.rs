@@ -19,10 +19,11 @@ pub const PAUSE_CHANCE: f64 = 0.12;
 pub const PAUSE_TIME: (f64, f64) = (1.0, 3.5);
 pub const TURN_SPEED: f64 = 10.0;
 pub const LIFT_SPEED: f64 = 4.0;
-/// How strongly people turn toward pull (busy places) at a junction.
 const COARSE: u8 = 1;
 const SLEEP: u8 = 2;
 const COARSE_EVERY: u64 = 4;
+/// Weight of a spot with nothing around it when people appear (see [`Crowd::pick_busy`]).
+const SPOT_BASE: f32 = 0.05;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum State {
@@ -45,6 +46,8 @@ pub struct Walker {
     pub previous: i32,
     pub pending: i32,
     pub pause_left: f64,
+    /// Walking faster over a crossing too wide for the green (1 = normal).
+    pub hurry: f64,
     pub cw_id: i32,
     /// Companion: leader and offset (sideways, forward).
     pub follow: Option<(usize, [f32; 2])>,
@@ -117,10 +120,10 @@ impl Crowd {
         self.reset(i, start)
     }
 
-    /// Puts person `i` at node `start`, keeping dog and resident (not on a crossing).
+    /// Puts person `i` at node `start`, keeping dog and resident (not while crossing).
     pub(super) fn reset(&mut self, i: usize, start: i32) -> bool {
         let old = &self.walkers[i];
-        if old.follow.is_some() || matches!(old.state, State::Cross | State::Wait) || start < 0 {
+        if old.follow.is_some() || old.state == State::Cross || start < 0 {
             return false;
         }
         if start as usize >= self.graph.nodes.len() {
@@ -148,6 +151,7 @@ impl Crowd {
             previous: -1,
             pending: -1,
             pause_left: 0.0,
+            hurry: 1.0,
             cw_id: -1,
             follow: None,
             ground_y: self.graph.sidewalk_y,
@@ -257,6 +261,25 @@ impl Crowd {
             }
         }
         self.frame += 1;
+    }
+
+    /// One of `nodes`, weighted by pull: people are where buildings and places are,
+    /// hardly on a bare stretch of road. -1 if `nodes` is empty.
+    pub fn pick_busy(&mut self, nodes: &[i32]) -> i32 {
+        let Some(&last) = nodes.last() else {
+            return -1;
+        };
+        let pull = &self.places.pull;
+        let weight = |n: i32| SPOT_BASE + pull.get(n as usize).copied().unwrap_or(0.0).max(0.0);
+        let total: f32 = nodes.iter().map(|&n| weight(n)).sum();
+        let mut pick = self.rng.randf() as f32 * total;
+        for &n in nodes {
+            pick -= weight(n);
+            if pick <= 0.0 {
+                return n;
+            }
+        }
+        last
     }
 
     /// Per crossing: occupied?
