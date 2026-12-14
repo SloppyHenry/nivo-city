@@ -49,7 +49,9 @@ static func _path(glb: String, language: String = "") -> String:
 	var far := FileAccess.get_md5(FarMatch.generated(key))
 	var leaves := ",".join(BuildingAssets.LEAVES)
 	var lang: String = language if not language.is_empty() else AssetLanguage.active()
-	var id := "%d|%s|%d|%s|%s|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far, leaves, lang]
+	var id := (
+		"%d|%s|%d|%s|%s|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far, leaves, lang]
+	)
 	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
 
 

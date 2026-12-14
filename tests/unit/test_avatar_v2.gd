@@ -80,16 +80,8 @@ func test_avatar_switches_between_voxel_and_smooth() -> void:
 	assert_false(fig._rig.visible, "Voxel-Rig versteckt")
 	for clip: String in ["stehen", "gehen", "rennen", "jubeln", "nicken", "springen"]:
 		assert_true(fig.player.has_animation(clip), "V2 Clip " + clip)
-	assert_eq(
-		fig.player.get_animation("gehen").loop_mode,
-		Animation.LOOP_LINEAR,
-		"Walk loopt"
-	)
-	assert_eq(
-		fig.player.get_animation("stehen").loop_mode,
-		Animation.LOOP_LINEAR,
-		"Idle loopt"
-	)
+	assert_eq(fig.player.get_animation("gehen").loop_mode, Animation.LOOP_LINEAR, "Walk loopt")
+	assert_eq(fig.player.get_animation("stehen").loop_mode, Animation.LOOP_LINEAR, "Idle loopt")
 	var head_holder: Node = fig._v2_rig._head_holder
 	assert_true(head_holder.get_node_or_null("HeadMesh") != null, "Kopf montiert")
 	assert_true(head_holder.get_node_or_null("Hair") != null, "Haare sichtbar unter Kopfhörern")
@@ -143,9 +135,7 @@ func test_figure_style_setting_persists() -> void:
 	assert_eq(copy.figure_style, SettingsOptions.FigureStyle.SMOOTH)
 	loaded.reset()
 	assert_eq(loaded.figure_style, SettingsOptions.FigureStyle.VOXEL)
-	assert_eq(
-		SettingsOptions.figure_style_label(SettingsOptions.FigureStyle.SMOOTH), "3D-Figuren"
-	)
+	assert_eq(SettingsOptions.figure_style_label(SettingsOptions.FigureStyle.SMOOTH), "3D-Figuren")
 
 
 func test_citizen_body_switches_to_smooth() -> void:

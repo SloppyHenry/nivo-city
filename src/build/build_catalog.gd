@@ -247,28 +247,92 @@ func _build_items(id: StringName) -> Array:
 	match id:
 		&"house":
 			for e: Array in CatalogThumbs.all_buildings():
-				out.append({"name": e[0], "group": e[1], "key": e[2], "tex_path": e[3], "desc": "Viertel: %s" % e[1]})
+				out.append(
+					{
+						"name": e[0],
+						"group": e[1],
+						"key": e[2],
+						"tex_path": e[3],
+						"desc": "Viertel: %s" % e[1]
+					}
+				)
 		&"green":
 			for e: Array in CatalogThumbs.all_greenery():
-				out.append({"name": e[0], "group": e[1], "key": e[2], "tex_path": e[3], "desc": "Kategorie: %s" % e[1]})
+				out.append(
+					{
+						"name": e[0],
+						"group": e[1],
+						"key": e[2],
+						"tex_path": e[3],
+						"desc": "Kategorie: %s" % e[1]
+					}
+				)
 		&"street":
 			for t: Array in RoadRules.TYPES:
 				var cls := str(t[0])
-				out.append({"name": str(t[1]), "group": "Straßen", "key": cls, "tex": CatalogThumbs.road(cls), "desc": "Straßentyp: %s" % cls})
+				out.append(
+					{
+						"name": str(t[1]),
+						"group": "Straßen",
+						"key": cls,
+						"tex": CatalogThumbs.road(cls),
+						"desc": "Straßentyp: %s" % cls
+					}
+				)
 		&"district":
 			for q: String in HouseCatalog.quarters():
 				var cap := q.capitalize()
-				out.append({"name": cap, "group": "Viertel", "key": q, "tex": CatalogThumbs.district(q), "desc": "Füllt Blöcke im Stil %s" % cap})
+				out.append(
+					{
+						"name": cap,
+						"group": "Viertel",
+						"key": q,
+						"tex": CatalogThumbs.district(q),
+						"desc": "Füllt Blöcke im Stil %s" % cap
+					}
+				)
 		&"terrain":
 			for i: int in TerrainBrush.NAMES.size():
 				var n := TerrainBrush.NAMES[i]
-				out.append({"name": n, "group": "Pinsel", "key": str(i), "tex": CatalogThumbs.terrain(i), "desc": "Gelände-Werkzeug: %s" % n})
+				out.append(
+					{
+						"name": n,
+						"group": "Pinsel",
+						"key": str(i),
+						"tex": CatalogThumbs.terrain(i),
+						"desc": "Gelände-Werkzeug: %s" % n
+					}
+				)
 		&"start":
-			out.append({"name": "Auto-Start", "group": "Start", "key": "start", "tex": CatalogThumbs.utility("start"), "desc": "Startpunkt im Spielmodus (B)"})
+			out.append(
+				{
+					"name": "Auto-Start",
+					"group": "Start",
+					"key": "start",
+					"tex": CatalogThumbs.utility("start"),
+					"desc": "Startpunkt im Spielmodus (B)"
+				}
+			)
 		&"demolish":
-			out.append({"name": "Abreißen", "group": "Abriss", "key": "demolish", "tex": CatalogThumbs.utility("demolish"), "desc": "Gebäude oder Block entfernen"})
+			out.append(
+				{
+					"name": "Abreißen",
+					"group": "Abriss",
+					"key": "demolish",
+					"tex": CatalogThumbs.utility("demolish"),
+					"desc": "Gebäude oder Block entfernen"
+				}
+			)
 		_:
-			out.append({"name": "Auswählen", "group": "Auswahl", "key": "select", "tex": CatalogThumbs.utility("select"), "desc": "Objekt in der Welt prüfen"})
+			out.append(
+				{
+					"name": "Auswählen",
+					"group": "Auswahl",
+					"key": "select",
+					"tex": CatalogThumbs.utility("select"),
+					"desc": "Objekt in der Welt prüfen"
+				}
+			)
 	return out
 
 
@@ -287,10 +351,16 @@ func _render_filters() -> void:
 		b.text = g
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 5)
-		b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN if on else NeonPalette.UI_TEXT_DIM)
+		b.add_theme_color_override(
+			"font_color", NeonPalette.NEON_CYAN if on else NeonPalette.UI_TEXT_DIM
+		)
 		b.add_theme_stylebox_override(
 			"normal",
-			NeonHudStyle.panel(NeonPalette.SIDEWALK if on else NeonPalette.ASPHALT, NeonPalette.NEON_CYAN if on else NeonPalette.CURB, 2.0)
+			NeonHudStyle.panel(
+				NeonPalette.SIDEWALK if on else NeonPalette.ASPHALT,
+				NeonPalette.NEON_CYAN if on else NeonPalette.CURB,
+				2.0
+			)
 		)
 		b.pressed.connect(func() -> void: _apply_filter(g))
 		_filter_row.add_child(b)
@@ -337,9 +407,15 @@ func _make_card(idx: int, item: Dictionary) -> Button:
 	b.custom_minimum_size = Vector2(58.0, 70.0)
 	b.add_theme_stylebox_override(
 		"normal",
-		NeonHudStyle.panel(NeonPalette.SIDEWALK if active else NeonPalette.ASPHALT, NeonPalette.NEON_CYAN if active else NeonPalette.SIDEWALK_JOINT, 2.0)
+		NeonHudStyle.panel(
+			NeonPalette.SIDEWALK if active else NeonPalette.ASPHALT,
+			NeonPalette.NEON_CYAN if active else NeonPalette.SIDEWALK_JOINT,
+			2.0
+		)
 	)
-	b.add_theme_stylebox_override("hover", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 2.0))
+	b.add_theme_stylebox_override(
+		"hover", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 2.0)
+	)
 	var m := _margin(b, 3, 3, 3, 2)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -354,7 +430,9 @@ func _make_card(idx: int, item: Dictionary) -> Button:
 	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(tr)
-	var lbl := _lbl(col, str(item["name"]), 5, NeonPalette.NEON_CYAN if active else NeonPalette.UI_TEXT_DIM)
+	var lbl := _lbl(
+		col, str(item["name"]), 5, NeonPalette.NEON_CYAN if active else NeonPalette.UI_TEXT_DIM
+	)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.pressed.connect(func() -> void: _pick(idx))

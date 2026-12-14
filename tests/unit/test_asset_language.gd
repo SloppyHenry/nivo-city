@@ -13,17 +13,19 @@ func _make_multilingual_root() -> Node3D:
 	gltf_root.add_child(_box_node("buergeramt_koerper", 1.0, {}, Vector3.ZERO))
 	gltf_root.add_child(_box_node("buergeramt_schrift", 0.2, {}, Vector3.ZERO))
 	gltf_root.add_child(
-		_box_node("buergeramt_schrift_de", 0.3, {"teil": "schrift", "sprache": "de"}, Vector3(10, 0, 0))
+		_box_node(
+			"buergeramt_schrift_de", 0.3, {"teil": "schrift", "sprache": "de"}, Vector3(10, 0, 0)
+		)
 	)
 	gltf_root.add_child(
-		_box_node("buergeramt_schrift_en", 0.4, {"teil": "schrift", "sprache": "en"}, Vector3(-10, 0, 0))
+		_box_node(
+			"buergeramt_schrift_en", 0.4, {"teil": "schrift", "sprache": "en"}, Vector3(-10, 0, 0)
+		)
 	)
 	return root
 
 
-func _box_node(
-	node_name: String, size: float, extras: Dictionary, pos: Vector3
-) -> MeshInstance3D:
+func _box_node(node_name: String, size: float, extras: Dictionary, pos: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
 	mi.position = pos

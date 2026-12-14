@@ -9,7 +9,10 @@ var stroke: float = 1.25
 
 
 func _init(
-	id: StringName = &"home", col: Color = NeonPalette.NEON_CYAN, side: float = 12.0, width: float = 1.2
+	id: StringName = &"home",
+	col: Color = NeonPalette.NEON_CYAN,
+	side: float = 12.0,
+	width: float = 1.2
 ) -> void:
 	icon_id = id
 	tint = col
@@ -53,16 +56,34 @@ func _draw() -> void:
 			draw_rect(Rect2(o + Vector2(s * 0.58, s * 0.18), Vector2(s * 0.18, s * 0.64)), c)
 		&"play":
 			draw_colored_polygon(
-				PackedVector2Array([o + Vector2(s * 0.26, s * 0.18), o + Vector2(s * 0.82, s * 0.50), o + Vector2(s * 0.26, s * 0.82)]),
+				PackedVector2Array(
+					[
+						o + Vector2(s * 0.26, s * 0.18),
+						o + Vector2(s * 0.82, s * 0.50),
+						o + Vector2(s * 0.26, s * 0.82)
+					]
+				),
 				c
 			)
 		&"ffwd":
 			draw_colored_polygon(
-				PackedVector2Array([o + Vector2(s * 0.12, s * 0.22), o + Vector2(s * 0.50, s * 0.50), o + Vector2(s * 0.12, s * 0.78)]),
+				PackedVector2Array(
+					[
+						o + Vector2(s * 0.12, s * 0.22),
+						o + Vector2(s * 0.50, s * 0.50),
+						o + Vector2(s * 0.12, s * 0.78)
+					]
+				),
 				c
 			)
 			draw_colored_polygon(
-				PackedVector2Array([o + Vector2(s * 0.50, s * 0.22), o + Vector2(s * 0.88, s * 0.50), o + Vector2(s * 0.50, s * 0.78)]),
+				PackedVector2Array(
+					[
+						o + Vector2(s * 0.50, s * 0.22),
+						o + Vector2(s * 0.88, s * 0.50),
+						o + Vector2(s * 0.50, s * 0.78)
+					]
+				),
 				c
 			)
 		&"cube":
@@ -122,14 +143,26 @@ func _draw() -> void:
 		&"save":
 			_draw_save(o, s, c, w)
 		&"check":
-			draw_line(o + Vector2(s * 0.16, s * 0.54), o + Vector2(s * 0.42, s * 0.78), c, w * 1.2, true)
-			draw_line(o + Vector2(s * 0.42, s * 0.78), o + Vector2(s * 0.84, s * 0.24), c, w * 1.2, true)
+			draw_line(
+				o + Vector2(s * 0.16, s * 0.54), o + Vector2(s * 0.42, s * 0.78), c, w * 1.2, true
+			)
+			draw_line(
+				o + Vector2(s * 0.42, s * 0.78), o + Vector2(s * 0.84, s * 0.24), c, w * 1.2, true
+			)
 		&"chevron_l":
-			draw_line(o + Vector2(s * 0.66, s * 0.20), o + Vector2(s * 0.34, s * 0.50), c, w * 1.2, true)
-			draw_line(o + Vector2(s * 0.34, s * 0.50), o + Vector2(s * 0.66, s * 0.80), c, w * 1.2, true)
+			draw_line(
+				o + Vector2(s * 0.66, s * 0.20), o + Vector2(s * 0.34, s * 0.50), c, w * 1.2, true
+			)
+			draw_line(
+				o + Vector2(s * 0.34, s * 0.50), o + Vector2(s * 0.66, s * 0.80), c, w * 1.2, true
+			)
 		&"chevron_r":
-			draw_line(o + Vector2(s * 0.34, s * 0.20), o + Vector2(s * 0.66, s * 0.50), c, w * 1.2, true)
-			draw_line(o + Vector2(s * 0.66, s * 0.50), o + Vector2(s * 0.34, s * 0.80), c, w * 1.2, true)
+			draw_line(
+				o + Vector2(s * 0.34, s * 0.20), o + Vector2(s * 0.66, s * 0.50), c, w * 1.2, true
+			)
+			draw_line(
+				o + Vector2(s * 0.66, s * 0.50), o + Vector2(s * 0.34, s * 0.80), c, w * 1.2, true
+			)
 		_:
 			_draw_cube(o, s, c, w)
 
@@ -162,12 +195,18 @@ func _draw_home(o: Vector2, s: float, c: Color, w: float) -> void:
 
 
 func _draw_map(o: Vector2, s: float, c: Color, w: float) -> void:
-	var pts := PackedVector2Array([
-		o + Vector2(s * 0.12, s * 0.24), o + Vector2(s * 0.38, s * 0.16),
-		o + Vector2(s * 0.62, s * 0.24), o + Vector2(s * 0.88, s * 0.16),
-		o + Vector2(s * 0.88, s * 0.76), o + Vector2(s * 0.62, s * 0.84),
-		o + Vector2(s * 0.38, s * 0.76), o + Vector2(s * 0.12, s * 0.84),
-	])
+	var pts := PackedVector2Array(
+		[
+			o + Vector2(s * 0.12, s * 0.24),
+			o + Vector2(s * 0.38, s * 0.16),
+			o + Vector2(s * 0.62, s * 0.24),
+			o + Vector2(s * 0.88, s * 0.16),
+			o + Vector2(s * 0.88, s * 0.76),
+			o + Vector2(s * 0.62, s * 0.84),
+			o + Vector2(s * 0.38, s * 0.76),
+			o + Vector2(s * 0.12, s * 0.84),
+		]
+	)
 	draw_polyline(pts, c, w, true)
 	draw_line(pts[7], pts[0], c, w, true)
 	draw_line(pts[1], pts[6], c, w * 0.8, true)
@@ -250,8 +289,16 @@ func _draw_picture(o: Vector2, s: float, c: Color, w: float) -> void:
 	draw_rect(Rect2(o + Vector2(s * 0.14, s * 0.20), Vector2(s * 0.72, s * 0.60)), c, false, w)
 	draw_circle(o + Vector2(s * 0.34, s * 0.38), s * 0.07, c)
 	draw_polyline(
-		PackedVector2Array([o + Vector2(s * 0.20, s * 0.72), o + Vector2(s * 0.48, s * 0.48), o + Vector2(s * 0.80, s * 0.72)]),
-		c, w, true
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.20, s * 0.72),
+				o + Vector2(s * 0.48, s * 0.48),
+				o + Vector2(s * 0.80, s * 0.72)
+			]
+		),
+		c,
+		w,
+		true
 	)
 
 
@@ -287,10 +334,15 @@ func _draw_half_wall(o: Vector2, s: float, c: Color, w: float) -> void:
 
 
 func _draw_floor(o: Vector2, s: float, c: Color, w: float) -> void:
-	var pts := PackedVector2Array([
-		o + Vector2(s * 0.50, s * 0.16), o + Vector2(s * 0.86, s * 0.50),
-		o + Vector2(s * 0.50, s * 0.84), o + Vector2(s * 0.14, s * 0.50), o + Vector2(s * 0.50, s * 0.16),
-	])
+	var pts := PackedVector2Array(
+		[
+			o + Vector2(s * 0.50, s * 0.16),
+			o + Vector2(s * 0.86, s * 0.50),
+			o + Vector2(s * 0.50, s * 0.84),
+			o + Vector2(s * 0.14, s * 0.50),
+			o + Vector2(s * 0.50, s * 0.16),
+		]
+	)
 	draw_polyline(pts, c, w, true)
 	draw_line(o + Vector2(s * 0.32, s * 0.33), o + Vector2(s * 0.68, s * 0.67), c, w * 0.8, true)
 	draw_line(o + Vector2(s * 0.68, s * 0.33), o + Vector2(s * 0.32, s * 0.67), c, w * 0.8, true)
@@ -312,29 +364,48 @@ func _draw_road(o: Vector2, s: float, c: Color, w: float) -> void:
 
 func _draw_terrain(o: Vector2, s: float, c: Color, w: float) -> void:
 	draw_polyline(
-		PackedVector2Array([
-			o + Vector2(s * 0.12, s * 0.78), o + Vector2(s * 0.40, s * 0.30),
-			o + Vector2(s * 0.58, s * 0.58), o + Vector2(s * 0.72, s * 0.42), o + Vector2(s * 0.88, s * 0.78),
-		]),
-		c, w, true
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.12, s * 0.78),
+				o + Vector2(s * 0.40, s * 0.30),
+				o + Vector2(s * 0.58, s * 0.58),
+				o + Vector2(s * 0.72, s * 0.42),
+				o + Vector2(s * 0.88, s * 0.78),
+			]
+		),
+		c,
+		w,
+		true
 	)
 
 
 func _draw_flag(o: Vector2, s: float, c: Color, w: float) -> void:
 	draw_line(o + Vector2(s * 0.28, s * 0.16), o + Vector2(s * 0.28, s * 0.86), c, w, true)
 	draw_colored_polygon(
-		PackedVector2Array([o + Vector2(s * 0.28, s * 0.18), o + Vector2(s * 0.80, s * 0.34), o + Vector2(s * 0.28, s * 0.52)]),
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.28, s * 0.18),
+				o + Vector2(s * 0.80, s * 0.34),
+				o + Vector2(s * 0.28, s * 0.52)
+			]
+		),
 		c
 	)
 
 
 func _draw_cursor(o: Vector2, s: float, c: Color) -> void:
 	draw_colored_polygon(
-		PackedVector2Array([
-			o + Vector2(s * 0.26, s * 0.14), o + Vector2(s * 0.26, s * 0.80),
-			o + Vector2(s * 0.46, s * 0.62), o + Vector2(s * 0.62, s * 0.86),
-			o + Vector2(s * 0.72, s * 0.80), o + Vector2(s * 0.56, s * 0.56), o + Vector2(s * 0.78, s * 0.54),
-		]),
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.26, s * 0.14),
+				o + Vector2(s * 0.26, s * 0.80),
+				o + Vector2(s * 0.46, s * 0.62),
+				o + Vector2(s * 0.62, s * 0.86),
+				o + Vector2(s * 0.72, s * 0.80),
+				o + Vector2(s * 0.56, s * 0.56),
+				o + Vector2(s * 0.78, s * 0.54),
+			]
+		),
 		c
 	)
 
@@ -349,19 +420,42 @@ func _draw_trash(o: Vector2, s: float, c: Color, w: float) -> void:
 
 func _draw_layers(o: Vector2, s: float, c: Color, w: float) -> void:
 	draw_polyline(
-		PackedVector2Array([
-			o + Vector2(s * 0.50, s * 0.16), o + Vector2(s * 0.84, s * 0.36),
-			o + Vector2(s * 0.50, s * 0.56), o + Vector2(s * 0.16, s * 0.36), o + Vector2(s * 0.50, s * 0.16),
-		]),
-		c, w, true
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.50, s * 0.16),
+				o + Vector2(s * 0.84, s * 0.36),
+				o + Vector2(s * 0.50, s * 0.56),
+				o + Vector2(s * 0.16, s * 0.36),
+				o + Vector2(s * 0.50, s * 0.16),
+			]
+		),
+		c,
+		w,
+		true
 	)
 	draw_polyline(
-		PackedVector2Array([o + Vector2(s * 0.18, s * 0.56), o + Vector2(s * 0.50, s * 0.74), o + Vector2(s * 0.82, s * 0.56)]),
-		c, w, true
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.18, s * 0.56),
+				o + Vector2(s * 0.50, s * 0.74),
+				o + Vector2(s * 0.82, s * 0.56)
+			]
+		),
+		c,
+		w,
+		true
 	)
 	draw_polyline(
-		PackedVector2Array([o + Vector2(s * 0.18, s * 0.72), o + Vector2(s * 0.50, s * 0.88), o + Vector2(s * 0.82, s * 0.72)]),
-		c, w, true
+		PackedVector2Array(
+			[
+				o + Vector2(s * 0.18, s * 0.72),
+				o + Vector2(s * 0.50, s * 0.88),
+				o + Vector2(s * 0.82, s * 0.72)
+			]
+		),
+		c,
+		w,
+		true
 	)
 
 
@@ -373,12 +467,19 @@ func _draw_grid_all(o: Vector2, s: float, c: Color, w: float) -> void:
 
 
 func _draw_heart(o: Vector2, s: float, c: Color, w: float, filled: bool) -> void:
-	var pts := PackedVector2Array([
-		o + Vector2(s * 0.50, s * 0.82), o + Vector2(s * 0.16, s * 0.46),
-		o + Vector2(s * 0.18, s * 0.26), o + Vector2(s * 0.36, s * 0.20),
-		o + Vector2(s * 0.50, s * 0.34), o + Vector2(s * 0.64, s * 0.20),
-		o + Vector2(s * 0.82, s * 0.26), o + Vector2(s * 0.84, s * 0.46), o + Vector2(s * 0.50, s * 0.82),
-	])
+	var pts := PackedVector2Array(
+		[
+			o + Vector2(s * 0.50, s * 0.82),
+			o + Vector2(s * 0.16, s * 0.46),
+			o + Vector2(s * 0.18, s * 0.26),
+			o + Vector2(s * 0.36, s * 0.20),
+			o + Vector2(s * 0.50, s * 0.34),
+			o + Vector2(s * 0.64, s * 0.20),
+			o + Vector2(s * 0.82, s * 0.26),
+			o + Vector2(s * 0.84, s * 0.46),
+			o + Vector2(s * 0.50, s * 0.82),
+		]
+	)
 	if filled:
 		draw_colored_polygon(pts, c)
 	else:
@@ -399,5 +500,9 @@ func _draw_undo(o: Vector2, s: float, c: Color, w: float, mirror: bool) -> void:
 
 func _draw_save(o: Vector2, s: float, c: Color, w: float) -> void:
 	draw_rect(Rect2(o + Vector2(s * 0.18, s * 0.16), Vector2(s * 0.64, s * 0.68)), c, false, w)
-	draw_rect(Rect2(o + Vector2(s * 0.32, s * 0.16), Vector2(s * 0.36, s * 0.24)), c, false, w * 0.8)
-	draw_rect(Rect2(o + Vector2(s * 0.30, s * 0.54), Vector2(s * 0.40, s * 0.30)), c, false, w * 0.8)
+	draw_rect(
+		Rect2(o + Vector2(s * 0.32, s * 0.16), Vector2(s * 0.36, s * 0.24)), c, false, w * 0.8
+	)
+	draw_rect(
+		Rect2(o + Vector2(s * 0.30, s * 0.54), Vector2(s * 0.40, s * 0.30)), c, false, w * 0.8
+	)

@@ -61,7 +61,9 @@ func _sync() -> void:
 		_mat.set_shader_parameter("box_size", sz)
 
 
-func set_colors(fill_l: Color, fill_r: Color, border: Color, glow: Color, sheen: float = 0.08) -> void:
+func set_colors(
+	fill_l: Color, fill_r: Color, border: Color, glow: Color, sheen: float = 0.08
+) -> void:
 	if _mat == null:
 		return
 	_mat.set_shader_parameter("fill_left", fill_l)

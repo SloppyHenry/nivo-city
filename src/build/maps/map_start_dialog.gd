@@ -62,9 +62,7 @@ func open(current_name: String) -> void:
 	_first.grab_focus.call_deferred()
 
 
-func _button(
-	parent: Node, node_name: String, text: String, sig: Signal, primary: bool
-) -> Button:
+func _button(parent: Node, node_name: String, text: String, sig: Signal, primary: bool) -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = text
@@ -73,8 +71,12 @@ func _button(
 	var fill := NeonHudStyle.cta_magenta() if primary else NeonPalette.ASPHALT
 	var border := NeonPalette.NEON_PINK if primary else NeonPalette.SIDEWALK_JOINT
 	b.add_theme_stylebox_override(&"normal", NeonHudStyle.panel(fill, border, 3.0))
-	b.add_theme_stylebox_override(&"hover", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 3.0))
-	b.add_theme_stylebox_override(&"focus", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 3.0))
+	b.add_theme_stylebox_override(
+		&"hover", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 3.0)
+	)
+	b.add_theme_stylebox_override(
+		&"focus", NeonHudStyle.panel(NeonPalette.SIDEWALK, NeonPalette.NEON_CYAN, 3.0)
+	)
 	b.pressed.connect(
 		func() -> void:
 			visible = false

@@ -201,9 +201,7 @@ func _option_grid(slot: String, ids: Array[String], selected: Array) -> void:
 		labels.append(text)
 		max_len = maxi(max_len, text.length())
 	var grid := GridContainer.new()
-	var single_col := (
-		max_len > 9 or slot in ["haare", "frisur", "kopfbedeckung", "outfit", "form"]
-	)
+	var single_col := max_len > 9 or slot in ["haare", "frisur", "kopfbedeckung", "outfit", "form"]
 	grid.columns = 1 if single_col else 2
 	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 3)

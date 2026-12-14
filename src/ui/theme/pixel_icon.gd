@@ -32,7 +32,9 @@ var icon_id: StringName = &"house"
 var tint: Color = NeonPalette.NEON_CYAN
 
 
-func _init(id: StringName = &"house", col: Color = NeonPalette.NEON_CYAN, side: float = 10.0) -> void:
+func _init(
+	id: StringName = &"house", col: Color = NeonPalette.NEON_CYAN, side: float = 10.0
+) -> void:
 	icon_id = id
 	tint = col
 	custom_minimum_size = Vector2(side, side)

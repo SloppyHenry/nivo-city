@@ -28,7 +28,9 @@ var _spin: float = 0.0
 
 
 ## Builds a SubViewportContainer hosting [param stage] with nearest filtering and drag cursor.
-static func preview_box(stage: AvatarStage, on_input: Callable = Callable()) -> SubViewportContainer:
+static func preview_box(
+	stage: AvatarStage, on_input: Callable = Callable()
+) -> SubViewportContainer:
 	var box := SubViewportContainer.new()
 	box.stretch = true
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL

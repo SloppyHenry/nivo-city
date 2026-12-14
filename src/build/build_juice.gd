@@ -23,7 +23,9 @@ func _ready() -> void:
 
 
 ## Triggers a Neon ring pulse and crisp sound at world xz [pos].
-func pulse(pos: Vector2, color: Color = NeonPalette.NEON_CYAN, radius: float = 7.0, demolish: bool = false) -> void:
+func pulse(
+	pos: Vector2, color: Color = NeonPalette.NEON_CYAN, radius: float = 7.0, demolish: bool = false
+) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _ring_mesh(1.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

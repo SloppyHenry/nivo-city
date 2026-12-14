@@ -125,8 +125,7 @@ func _apply_smooth(cfg: AvatarConfig) -> void:
 		motion.setup(player, _v2_rig.look, face)
 	if _v2_rig.head_mesh != null:
 		face.attach(
-			_v2_rig.head_mesh,
-			AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
+			_v2_rig.head_mesh, AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
 		)
 	face.set_expression(cfg.expression)
 	rebuilt.emit()

@@ -12,7 +12,9 @@ const MODES: Array[String] = TerrainBrush.NAMES
 
 var _mode: OptionButton
 var _soil: OptionButton
-var _vals: Dictionary = {"radius": 40.0, "staerke": 1.0, "seed": 1.0, "huegel": 0.5, "berge": 0.3, "taeler": 0.4}
+var _vals: Dictionary = {
+	"radius": 40.0, "staerke": 1.0, "seed": 1.0, "huegel": 0.5, "berge": 0.3, "taeler": 0.4
+}
 var _val_lbls: Dictionary = {}
 var _progress: ProgressBar
 var _warn: Label
@@ -39,7 +41,9 @@ func _ready() -> void:
 	_add_stepper_pill(row2, "huegel", "Hügel", 0.0, 1.5, 0.1, false)
 	_add_stepper_pill(row2, "berge", "Berge", 0.0, 1.5, 0.1, false)
 	_add_stepper_pill(row2, "taeler", "Täler", 0.0, 1.5, 0.1, false)
-	var gen := NeonGlassStyle.nav_btn(&"sparkle", "Erzeugen", false, func() -> void: generate_pressed.emit(params()), true)
+	var gen := NeonGlassStyle.nav_btn(
+		&"sparkle", "Erzeugen", false, func() -> void: generate_pressed.emit(params()), true
+	)
 	gen.custom_minimum_size = Vector2(56.0, 15.0)
 	row2.add_child(gen)
 	_progress = ProgressBar.new()
@@ -86,7 +90,9 @@ func emit_now() -> void:
 
 
 func _emit() -> void:
-	brush_changed.emit(_mode.selected, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected)
+	brush_changed.emit(
+		_mode.selected, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected
+	)
 
 
 func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
@@ -97,7 +103,9 @@ func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
 	ob.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	var sb := NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 5, 5.0, 2.0, 0.85)
 	ob.add_theme_stylebox_override("normal", sb)
-	ob.add_theme_stylebox_override("hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.6), 5, 5.0, 2.0, 0.9))
+	ob.add_theme_stylebox_override(
+		"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.6), 5, 5.0, 2.0, 0.9)
+	)
 	ob.add_theme_stylebox_override("pressed", sb)
 	for it: Variant in items:
 		ob.add_item(str(it))
@@ -111,13 +119,17 @@ func _add_slider_pill(
 ) -> void:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 2.0, 0.78))
+	p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 2.0, 0.78)
+	)
 	parent.add_child(p)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	p.add_child(h)
 	NeonGlassStyle.lbl(h, title, 5, NeonPalette.UI_TEXT_DIM)
-	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true)
+	var vl := NeonGlassStyle.lbl(
+		h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true
+	)
 	vl.custom_minimum_size.x = 18.0
 	_val_lbls[key] = vl
 	var sl := HSlider.new()
@@ -140,10 +152,11 @@ func _add_slider_pill(
 	sl.add_theme_stylebox_override("slider", track)
 	sl.add_theme_stylebox_override("grabber_area", fill)
 	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
-	sl.value_changed.connect(func(v: float) -> void:
-		_vals[key] = v
-		vl.text = _fmt(v, is_int)
-		_emit()
+	sl.value_changed.connect(
+		func(v: float) -> void:
+			_vals[key] = v
+			vl.text = _fmt(v, is_int)
+			_emit()
 	)
 	h.add_child(sl)
 
@@ -152,13 +165,17 @@ func _add_stepper_pill(
 	parent: Node, key: String, title: String, lo: float, hi: float, step: float, is_int: bool
 ) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 1.0, 0.78))
+	p.add_theme_stylebox_override(
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 1.0, 0.78)
+	)
 	parent.add_child(p)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 3)
 	p.add_child(h)
 	NeonGlassStyle.lbl(h, title, 5, NeonPalette.UI_TEXT_DIM)
-	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true)
+	var vl := NeonGlassStyle.lbl(
+		h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true
+	)
 	_val_lbls[key] = vl
 	var dn := _tiny_btn("-", func() -> void: _nudge(key, -step, lo, hi, is_int))
 	var up := _tiny_btn("+", func() -> void: _nudge(key, step, lo, hi, is_int))
@@ -181,7 +198,9 @@ func _tiny_btn(txt: String, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 5)
 	b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
 	b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
-	b.add_theme_stylebox_override("hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5))
+	b.add_theme_stylebox_override(
+		"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5)
+	)
 	b.pressed.connect(cb)
 	return b
 
