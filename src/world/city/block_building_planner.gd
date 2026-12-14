@@ -17,7 +17,6 @@ const GAP := 1.0
 const STEP := 2.0
 ## Shorter block edges get no buildings.
 const MIN_EDGE := 6.0
-const TOL_AREA := 0.5
 ## Inner rings from this block area (m²), offset per ring (m), number of rings.
 const INNER_MIN_AREA := 4000.0
 const INNER_STEP := 22.0
@@ -253,6 +252,7 @@ static func _edge(poly: PackedVector2Array, i: int) -> Array:
 
 
 ## Building [key] with its left edge at [s] on the edge; front facing the street.
+## If it would stand on the sidewalk, it moves back ([BuildingApron.fit]).
 static func _try(
 	b: BlockFinder.Block,
 	key: String,
@@ -270,20 +270,22 @@ static func _try(
 	var along: Vector2 = edge[0] + (edge[1] as Vector2) * s
 	if right.dot(edge[1]) < 0.0:
 		along += (edge[1] as Vector2) * rect.size.x
-	var origin := along - right * rect.position.x - n * rect.position.y + n * back
-	var xf := GlbPlacement.frame(origin, right, forward, b.base_height)
-	var world := GlbPlacement.polygon_to_world(xf, rect_to_blender(rect))
-	if GlbPlacement.outside_area(world, b.polygon) > TOL_AREA:
+	var fit := BuildingApron.fit(
+		b, along - right * rect.position.x - n * rect.position.y, n, rect, back
+	)
+	if fit.is_empty():
 		return null
-	if taken.overlaps(world):
+	if taken.overlaps(fit["world"]):
 		return null
 	var p := GlbPlacement.new()
 	p.group = key.get_slice("/", 0)
 	p.model = key.get_slice("/", 1)
-	p.transform = xf
-	p.footprint = world
+	p.transform = fit["xf"]
+	p.footprint = fit["world"]
 	p.area_name = b.area_name
-	p.setback = back
+	p.setback = back + float(fit["push"])
+	if float(fit["push"]) > 0.0:
+		p.pave = BuildingApron.strip(p.footprint, forward, p.setback)
 	return p
 
 

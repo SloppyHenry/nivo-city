@@ -8,11 +8,12 @@ const FERN := "_fern"
 const MITTE := "_mitte"
 const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
+const TUEREN := "_tueren"
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
 static func names(label: String) -> PackedStringArray:
-	return [label, label + FERN, label + SCHATTEN, label + MITTE, label + DREHTUER]
+	return [label, label + FERN, label + SCHATTEN, label + MITTE, label + DREHTUER, label + TUEREN]
 
 
 ## Adds the near ([param far] false) or far half of [param batch] ("group/model@zx,zz")
@@ -39,6 +40,17 @@ static func add(
 		limit = inner
 	lod.add(inst, c, limit, false)
 	_add_doors(city, label + DREHTUER, key, xfs)
+	_add_leaves(city, label + TUEREN, key, xfs)
+
+
+## Sliding entrance door leaves of the stack (only for models that have them).
+static func _add_leaves(city: Node3D, name: String, key: String, xfs: Array[Transform3D]) -> void:
+	if EntranceDoors.parts(key).is_empty():
+		return
+	var leaves := EntranceDoors.new()
+	leaves.name = name
+	city.add_child(leaves)
+	leaves.add_for(key, xfs)
 
 
 ## Revolving door wings of the stack (only for models that have one).

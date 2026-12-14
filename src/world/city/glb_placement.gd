@@ -19,6 +19,9 @@ var addon: String = ""
 var addon_offset: Vector3 = Vector3.ZERO
 ## Setback from the block edge (m); the space in front is room for a front yard.
 var setback: float = 0.0
+## Pavement between sidewalk and facade when the building had to move back
+## from the street (world xz, empty = none).
+var pave: PackedVector2Array = PackedVector2Array()
 
 
 ## Path to the GLB.

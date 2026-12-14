@@ -50,3 +50,18 @@ func test_placement_points_arm_at_facing() -> void:
 	var world: Vector3 = placement * offset
 	assert_almost_eq(world.x, -offset.z, EPS, "Ausleger zeigt auf +X (facing)")
 	assert_almost_eq(world.z, offset.x, EPS, "kein Seitenversatz")
+
+
+## Box lantern of the look reference: one light point in the cube head, no arm.
+func test_box_lantern_has_head_light_without_arm() -> void:
+	var box: Array[Vector3] = StreetLampAssets.light_offsets(LampLayout.Kind.BOX)
+	assert_eq(box.size(), 1, "Kastenlaterne: ein Lichtpunkt")
+	assert_almost_eq(box[0].z, 0.0, EPS, "Kastenlaterne ohne Ausleger")
+	assert_almost_eq(box[0].y, 4.2, EPS, "Kastenlaterne lichthoehe_m 4.2")
+
+
+## Grid streets get the box lantern, the larger roads keep their arm lamps.
+func test_grid_streets_use_box_lantern() -> void:
+	assert_eq(GraphLampLayout.kind_for(StreetGraph.Class.GRID), LampLayout.Kind.BOX)
+	assert_eq(GraphLampLayout.kind_for(StreetGraph.Class.COLLECTOR), LampLayout.Kind.STANDARD)
+	assert_eq(GraphLampLayout.kind_for(StreetGraph.Class.MAIN), LampLayout.Kind.DOUBLE)

@@ -5,14 +5,14 @@ extends RefCounted
 ## heads, ground spots and the light budget from them.
 
 ## Laternenart (A1.2): Standard, Doppellaterne, alte Laterne.
-enum Kind { STANDARD, DOUBLE, OLD }
+enum Kind { STANDARD, DOUBLE, OLD, BOX }
 
 ## Cell size of the neighbour grid (m); must be at least the largest checked distance.
 const CELL := 8.0
 
 ## Base points of the poles.
 var positions: Array[Vector3] = []
-## true = warm lamp, false = cool; alternates in creation order.
+## true = warm lamp, false = cool; every fourth lamp (1, 5, 9 …) is cool.
 var warm: Array[bool] = []
 ## Color per lamp: [constant NeonPalette.LAMP_WARM] or
 ## [constant NeonPalette.LAMP_COOL], same index as [member positions].
@@ -25,9 +25,9 @@ var facings: Array[Vector3] = []
 var _cells: Dictionary = {}
 
 
-## Append a lamp; the color alternates warm/cool.
+## Append a lamp; three of four are warm, the fourth cool.
 func add(point: Vector3, facing: Vector3, kind: Kind) -> void:
-	var is_warm: bool = positions.size() % 2 == 0
+	var is_warm: bool = positions.size() % 4 != 1
 	positions.append(point)
 	warm.append(is_warm)
 	colors.append(NeonPalette.LAMP_WARM if is_warm else NeonPalette.LAMP_COOL)

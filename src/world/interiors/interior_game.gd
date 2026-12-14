@@ -13,10 +13,12 @@ const NEAR_DOOR := 2.5
 const SCAN_MS := 3000
 const HINT_LIFT: Array[String] = ["F: Tastenfeld", "X: Tastenfeld"]
 const HINT_PANEL: Array[String] = [
-	"Pfeile/WASD: wählen · Eingabe/Klick: fahren · F/Esc: zurück",
+	"Klick/Zahl: fahren · Pfeile: wählen · F/Esc: zurück",
 	"Steuerkreuz: wählen · A: fahren · B/X: zurück",
 ]
 const HINT_DOOR: Array[String] = ["F: Wohnung verlassen", "X: Wohnung verlassen"]
+const HINT_DOWN: Array[String] = ["F: Mit dem Aufzug nach unten", "X: Mit dem Aufzug nach unten"]
+const HINT_FLAT: Array[String] = ["F: Wohnung betreten", "X: Wohnung betreten"]
 const HINT_EDITOR: Array[String] = ["F / E: Wohnung einrichten", "X: Wohnung einrichten"]
 
 var streamer := InteriorStreamer.new()
@@ -35,6 +37,8 @@ var _buildings: Node = null
 var _next_scan := 0
 var _hint := Label.new()
 var _panel: InteriorLiftPanel = null
+## Visible while the keypad is open: as a menu overlay it frees the mouse and stops the figure.
+var _panel_lock := Control.new()
 var _pending: Dictionary = {}
 
 
@@ -48,9 +52,15 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	home.name = "Wohnung"
 	add_child(home)
 	home.setup(streamer, hud)
+	home.house_ids = func(i: int) -> String: return _ids[i] if i >= 0 and i < _ids.size() else ""
 	editor.name = "WohnungsEditor"
 	add_child(editor)
 	_hud = hud
+	_panel_lock.name = "TastenfeldSperre"
+	_panel_lock.visible = false
+	_panel_lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel_lock.add_to_group(MouseCapture.OVERLAY_GROUP)
+	hud.add_child(_panel_lock)
 	_buildings = buildings
 	_hint.visible = false
 	_hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
@@ -147,11 +157,17 @@ func _show_hint(site: int) -> void:
 	if _panel != null:
 		texts = HINT_PANEL
 	elif home.is_inside() and not editor.active and home.at_door(_avatar.position):
-		texts = HINT_DOOR
-	elif home.is_inside() and not editor.active and home.at_editor_trigger(_avatar.position, _avatar.yaw):
+		texts = HINT_DOWN if home.has_lift() else HINT_DOOR
+	elif (
+		home.is_inside()
+		and not editor.active
+		and home.at_editor_trigger(_avatar.position, _avatar.yaw)
+	):
 		texts = HINT_EDITOR
 	elif site >= 0 and _lift_of(site) >= 0:
 		texts = HINT_LIFT
+	elif site >= 0 and home.at_flat_door(site, _ids[site], _avatar.position):
+		texts = HINT_FLAT
 	_hint.visible = not texts.is_empty() and not home.busy and not editor.active
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
@@ -260,7 +276,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			home.leave(_avatar, home.entrance_door(_avatar.global_position))
 		elif home.at_editor_trigger(_avatar.position, _avatar.yaw):
 			get_viewport().set_input_as_handled()
-			editor.open(home.room(), _avatar, _hud, home.furnishing.state(), int(cash_source.call()))
+			editor.open(
+				home.room(), _avatar, _hud, home.furnishing.state(), int(cash_source.call())
+			)
 		return
 	if not event.is_action_pressed("interact"):
 		return
@@ -268,6 +286,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if site >= 0 and _lift_of(site) >= 0:
 		get_viewport().set_input_as_handled()
 		_open_panel(site, _lift_of(site))
+	elif site >= 0 and home.at_flat_door(site, _ids[site], _avatar.position):
+		get_viewport().set_input_as_handled()
+		home.go_home(_avatar, {"site": site}, _ids[site])
 
 
 func _open_panel(site: int, lift: int) -> void:
@@ -277,12 +298,14 @@ func _open_panel(site: int, lift: int) -> void:
 		_panel.home_chosen.connect(_on_home.bind(site, lift))
 	_panel.closed.connect(_on_panel_closed, CONNECT_ONE_SHOT)
 	_panel.open(_avatar.camera.get_viewport())
+	_panel_lock.visible = true
 	_avatar.body.visible = false  # stands right in front of the keypad, otherwise in view
 
 
+## Key W: ride to the own floor or straight into the apartment ([method HomeDoors.home_key]).
 func _on_home(site: int, lift: int) -> void:
-	_close_panel()
-	home.go_home(_avatar, {"site": site, "lift": lift}, _ids[site])
+	if HomeDoors.home_key(home, streamer, site, lift, _avatar, _ids[site]):
+		_close_panel()
 
 
 func _close_panel() -> void:
@@ -298,6 +321,7 @@ func _on_panel_closed() -> void:
 		if _panel.closed.is_connected(_on_panel_closed):
 			_panel.closed.disconnect(_on_panel_closed)
 	_panel = null
+	_panel_lock.visible = false
 	if _avatar != null:
 		_avatar.body.visible = true
 		_avatar.camera.make_current()

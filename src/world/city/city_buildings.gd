@@ -54,6 +54,13 @@ func build() -> void:
 	fence_node.name = "Industriezaun"
 	fence_node.mesh = IndustryFenceMesh.build(result.fences, GroundHeight.new())
 	add_child(fence_node)
+	var apron := BuildingApron.mesh(placements)
+	if apron != null:
+		var apron_node := MeshInstance3D.new()
+		apron_node.name = "Vorplatz"
+		apron_node.mesh = apron
+		apron_node.material_override = RoadTextures.wet_slabs()
+		add_child(apron_node)
 	var source := "Cache" if result.from_cache else "neu"
 	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, source])
 	var near := {}
@@ -213,7 +220,8 @@ static func plan_fences(
 	for p: GlbPlacement in buildings:
 		if p.group + "/" + p.model == IndustryFence.GATE:
 			gates.append(p)
-	return IndustryFence.lines(_lots(blocks), gates, _gate_rect())
+	var doors := DoorClearance.build(buildings)
+	return IndustryFence.lines(_lots(blocks), gates, _gate_rect(), doors)
 
 
 ## Front yards in front of set-back buildings ([FrontYardPlanner]).

@@ -60,6 +60,13 @@ func test_signs_on_buildings() -> void:
 		assert_true(absf(s.normal.length() - 1.0) < 0.01 and absf(s.normal.y) < 0.01)
 
 
+## Models with their own lettering ("_schrift" node) get no extra shop sign,
+## otherwise two signs hang inside each other.
+func test_no_shop_sign_over_own_lettering() -> void:
+	assert_true(GraphSignPlanner.has_lettering("bahnhofsviertel/imbiss_zeile"))
+	assert_false(GraphSignPlanner.has_lettering("hochhaeuser/mt_wohn"))
+
+
 ## No two lamps of the real city stand closer than [constant GraphLampLayout.MIN_SPACING]
 ## (formerly two lamps right behind each other where spans met).
 func test_lamps_keep_min_spacing() -> void:

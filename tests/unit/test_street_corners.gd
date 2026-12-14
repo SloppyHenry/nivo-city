@@ -61,6 +61,30 @@ func test_acute_crossing_no_gaps_or_overlaps() -> void:
 	assert_true(curb_area > 1.0, "Kantstein an den Ecken: %.1f m²" % curb_area)
 
 
+## Oblique crossing (MAIN x GRID at 70°): the roadway of every arm is
+## covered right behind the cutback line (turn sweeps used to poke over it and
+## a whole ribbon triangle vanished in the clipping).
+func test_oblique_crossing_ribbons_complete() -> void:
+	var d := Vector3(cos(deg_to_rad(70.0)), 0.0, sin(deg_to_rad(70.0))) * 70.0
+	var graph := (
+		StreetGraph
+		. build_from_polys(
+			[
+				_poly(StreetGraph.Class.MAIN, Vector3(-70, 0, 0), Vector3(70, 0, 0)),
+				_poly(StreetGraph.Class.GRID, -d, d),
+			]
+		)
+	)
+	var meshes := StreetMesher.build(graph, StreetPlanData.new())
+	var dir := Vector2(d.x, d.z).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	for s: float in [18.0, 20.0, 22.0, 26.0]:
+		for lat: float in [-3.1, -1.7, 1.7, 3.1]:
+			for sign: float in [1.0, -1.0]:
+				var p := (dir * s + side * lat) * sign
+				assert_true(_count_strict(meshes.asphalt, p) >= 1, "Asphalt bei %s" % str(p))
+
+
 func _center_node(graph: StreetGraph) -> int:
 	for n: int in graph.nodes.size():
 		if Vector2(graph.nodes[n].x, graph.nodes[n].z).length() < 0.5:

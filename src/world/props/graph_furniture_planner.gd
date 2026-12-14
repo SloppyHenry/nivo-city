@@ -3,7 +3,8 @@ extends RefCounted
 ## Street furniture on the [StreetGraph]: on both sidewalks of every
 ## street with a sidewalk, 0.5 m from the curb, display side toward the roadway. Kept free:
 ## junction areas including the zebra zone, and 3 m around lamps and traffic lights. Density per
-## class: main streets like the old core, otherwise like the old suburb.
+## class: main streets like the old core, otherwise like the old suburb. Entrances stay free
+## ([DoorClearance]): a piece moves along the sidewalk or is dropped.
 ## Deterministic via the passed random generator.
 
 ## Distance to the edge of the node area (zebra + stop line kept free).
@@ -14,12 +15,23 @@ const CURB_OFFSET := 0.5
 const CELL := 4.0
 ## Classes with core density.
 const DENSE: Array[int] = [StreetGraph.Class.MAIN, StreetGraph.Class.BOULEVARD]
+## Size of a piece kept out of door zones (m).
+const DOOR_RADIUS := 0.6
+## Chance of a traffic sign before a junction, per approach.
+const JUNCTION_SIGN_CHANCE := 0.7
+## Chance of a street name sign at a junction corner, per span end.
+const STREET_NAME_CHANCE := 0.5
 
 
 ## All furniture; [blocked] = lamp and traffic light bases.
 static func plan(
-	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
+	graph: StreetGraph,
+	blocked: Array[Vector3],
+	rng: RandomNumberGenerator,
+	doors: DoorClearance = null
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
+	if doors == null:
+		doors = DoorClearance.new()
 	var grid := _grid(blocked)
 	var tables := StreetFurniturePlanner.density_props()
 	var out: Array[StreetFurniturePlanner.FurnitureSpec] = []
@@ -34,8 +46,55 @@ static func plan(
 		)
 		var table: Dictionary = tables[density]
 		for side: float in [-1.0, 1.0]:
-			_walk(e, sp, side, table, grid, rng, out)
+			_walk(e, sp, side, table, grid, doors, rng, out)
+		var sign_rng := RandomNumberGenerator.new()
+		sign_rng.seed = hash([rng.seed, sp.edge])
+		_junction_signs(graph, e, sp, grid, doors, sign_rng, out)
 	return out
+
+
+## Traffic signs only before real junctions (3+ streets): on the right-hand side of the
+## approaching traffic, just before the junction area, the display side facing that traffic.
+## Main streets get right of way, the others a stop sign.
+static func _junction_signs(
+	graph: StreetGraph,
+	e: StreetGraph.Edge,
+	sp: StreetSpans.Span,
+	grid: Dictionary,
+	doors: DoorClearance,
+	rng: RandomNumberGenerator,
+	out: Array[StreetFurniturePlanner.FurnitureSpec]
+) -> void:
+	if sp.s1 - sp.s0 < 2.0 * END_CLEAR:
+		return
+	var lift := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
+	var lat := StreetGraph.road_half(e.cls) + StreetRules.CURB_WIDTH + CURB_OFFSET
+	# [node, s, side right of the approaching traffic, travel sign]
+	for end: Array in [[e.b, sp.s1 - END_CLEAR, -1.0, 1.0], [e.a, sp.s0 + END_CLEAR, 1.0, -1.0]]:
+		if graph.degree_of(end[0]) < 3:
+			continue
+		# Street name sign at the far corner (left of the approaching traffic), close to the
+		# junction area, plate along the street.
+		if rng.randf() < STREET_NAME_CHANCE:
+			var c: Array = StreetSpans.frame_at(e, end[1], -(end[2] as float) * lat)
+			var cp: Vector3 = c[0]
+			if not _blocked(grid, cp) and not doors.blocks(cp, DOOR_RADIUS):
+				var name_spec := StreetFurniturePlanner.FurnitureSpec.new()
+				name_spec.prop = "strassenschild"
+				name_spec.position = cp + Vector3.UP * lift
+				name_spec.facing = c[2] as Vector3
+				out.append(name_spec)
+		if rng.randf() > JUNCTION_SIGN_CHANCE:
+			continue
+		var f: Array = StreetSpans.frame_at(e, end[1], (end[2] as float) * lat)
+		var p: Vector3 = f[0]
+		if _blocked(grid, p) or doors.blocks(p, DOOR_RADIUS):
+			continue
+		var spec := StreetFurniturePlanner.FurnitureSpec.new()
+		spec.prop = "schild_vorfahrt" if DENSE.has(e.cls) else "schild_stop"
+		spec.position = p + Vector3.UP * lift
+		spec.facing = -(f[1] as Vector3) * (end[3] as float)
+		out.append(spec)
 
 
 ## Eine Gehwegseite ablaufen.
@@ -45,6 +104,7 @@ static func _walk(
 	side: float,
 	table: Dictionary,
 	grid: Dictionary,
+	doors: DoorClearance,
 	rng: RandomNumberGenerator,
 	out: Array[StreetFurniturePlanner.FurnitureSpec]
 ) -> void:
@@ -53,14 +113,25 @@ static func _walk(
 	var s := sp.s0 + END_CLEAR + rng.randf() * StreetFurniturePlanner.PROP_STEP * 0.5
 	while s < sp.s1 - END_CLEAR:
 		var prop := _pick(table, rng)
-		var f: Array = StreetSpans.frame_at(e, s, lateral)
+		if prop == "schild":
+			# Traffic signs only before junctions ([method _junction_signs]); the draw of
+			# the old variant stays so that [param rng] keeps its sequence (sim reference).
+			rng.randi_range(0, StreetFurniturePlanner.SIGN_VARIANTS.size() - 1)
+			prop = ""
+		elif prop == "strassenschild":
+			prop = ""  # street name signs at the junction corners, see [method _junction_signs]
+		var lo := sp.s0 + END_CLEAR
+		var hi := sp.s1 - END_CLEAR
+		var at_s := func(ds: float) -> Vector3:
+			return StreetSpans.frame_at(e, clampf(s + ds, lo, hi), lateral)[0]
+		var ds := doors.shifted(at_s, DOOR_RADIUS) if prop != "" else 0.0
+		var f: Array = StreetSpans.frame_at(
+			e, clampf(s + (0.0 if is_nan(ds) else ds), lo, hi), lateral
+		)
 		var p: Vector3 = f[0]
-		if prop != "" and not _blocked(grid, p):
+		if prop != "" and not is_nan(ds) and not _blocked(grid, p):
 			var spec := StreetFurniturePlanner.FurnitureSpec.new()
-			var variants := StreetFurniturePlanner.SIGN_VARIANTS
-			spec.prop = (
-				variants[rng.randi_range(0, variants.size() - 1)] if prop == "schild" else prop
-			)
+			spec.prop = prop
 			spec.position = p + Vector3.UP * lift
 			spec.facing = -(f[2] as Vector3) * side
 			out.append(spec)

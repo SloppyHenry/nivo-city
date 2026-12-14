@@ -92,7 +92,8 @@ func _ready() -> void:
 	(_cat_shell["search"] as LineEdit).text_changed.connect(_on_search)
 	_build_color_pill()
 	_bottom = NeonGlassStyle.build_bottom_chrome(
-		self, "Baukosten",
+		self,
+		"Baukosten",
 		[["Klick", "Platzieren"], ["R", "Drehen"], ["Entf", "Entfernen"], ["ESC", "Abbrechen"]]
 	)
 	_build_toast()
@@ -102,10 +103,22 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_show_clock()
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0 and _toast_panel != null:
 			_toast_panel.visible = false
+
+
+## Game time and date as in the HUD ([HudView]).
+func _show_clock() -> void:
+	if _top.is_empty():
+		return
+	var info := HudView.current_info(get_tree())
+	if not info.get("shown", false):
+		return
+	(_top["time_lbl"] as Label).text = str(info["clock"])
+	(_top["date_lbl"] as Label).text = str(info["date"])
 
 
 func set_status(cash: int, room_name: String, count: int) -> void:
@@ -162,13 +175,21 @@ func _build_top() -> void:
 
 
 func _build_camera_pill() -> void:
-	NeonGlassStyle.build_camera_pill(self, [
-		[&"cube", "Wand-Ansicht 100% / 50% / 10% (V)", true, wall_view_cycled.emit],
-		[&"rotate", "Kamera 90° drehen (Q / E)", false, func() -> void: camera_turn_pressed.emit(90.0)],
-		[&"move", "Kamera zentrieren", false, camera_reset_pressed.emit],
-		[&"zoom_in", "Reinzoomen (+ / Mausrad)", false, func() -> void: zoom_stepped.emit(-1)],
-		[&"zoom_out", "Rauszoomen (- / Mausrad)", false, func() -> void: zoom_stepped.emit(1)],
-	])
+	NeonGlassStyle.build_camera_pill(
+		self,
+		[
+			[&"cube", "Wand-Ansicht 100% / 50% / 10% (V)", true, wall_view_cycled.emit],
+			[
+				&"rotate",
+				"Kamera 90° drehen (Q / E)",
+				false,
+				func() -> void: camera_turn_pressed.emit(90.0)
+			],
+			[&"move", "Kamera zentrieren", false, camera_reset_pressed.emit],
+			[&"zoom_in", "Reinzoomen (+ / Mausrad)", false, func() -> void: zoom_stepped.emit(-1)],
+			[&"zoom_out", "Rauszoomen (- / Mausrad)", false, func() -> void: zoom_stepped.emit(1)],
+		]
+	)
 
 
 func _build_color_pill() -> void:
@@ -180,13 +201,15 @@ func _build_color_pill() -> void:
 	_color_strip.offset_right = -10.0
 	_color_strip.offset_bottom = -146.0
 	_color_strip.add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.45), 7, 5.0, 3.0, 0.88, 0.2)
+		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 8, 6.0, 3.0, 0.86, 0.2)
 	)
 	add_child(_color_strip)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	_color_strip.add_child(h)
-	NeonGlassStyle.lbl(h, "FARBE", 5, NeonPalette.UI_TEXT_DIM, true)
+	NeonGlassStyle.lbl(h, "Farbe", 5, NeonPalette.UI_TEXT, true).size_flags_vertical = (
+		Control.SIZE_SHRINK_CENTER
+	)
 	_color_row = HBoxContainer.new()
 	_color_row.add_theme_constant_override("separation", 3)
 	h.add_child(_color_row)
@@ -211,7 +234,9 @@ func _rebuild_sidebar() -> void:
 	for cat: Array in SIDEBAR_CATS:
 		var cid := str(cat[0])
 		_sidebar_col.add_child(
-			NeonGlassStyle.sidebar_btn(cat[1] as StringName, str(cat[2]), _tab == cid, func() -> void: _select_tab(cid))
+			NeonGlassStyle.sidebar_btn(
+				cat[1] as StringName, str(cat[2]), _tab == cid, func() -> void: _select_tab(cid)
+			)
 		)
 
 
@@ -220,12 +245,42 @@ func _rebuild_tools() -> void:
 	for c: Node in row.get_children():
 		c.queue_free()
 	var is_select := _wall_mode.is_empty() and _active_item.is_empty()
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"cursor", "Auswählen / Bewegen", is_select, NeonPalette.UI_TEXT, func() -> void: _pick_tool("select")))
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"wall", "Hohe Wand ziehen (25 CR/m)", _wall_mode == "voll", NeonPalette.NEON_CYAN, func() -> void: _pick_tool("voll")))
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"half_wall", "Halbhohe Wand ziehen (15 CR/m)", _wall_mode == "halb", NeonPalette.NEON_YELLOW, func() -> void: _pick_tool("halb")))
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"rotate", "Objekt drehen (R)", false, NeonPalette.UI_TEXT, rotate_pressed.emit))
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"trash", "Wand abreißen / Ausgewähltes entfernen (Entf)", _wall_mode == "abriss", NeonPalette.SIGNAL_RED if _wall_mode == "abriss" or _has_piece else NeonPalette.UI_TEXT, _on_trash_tool))
-	row.add_child(NeonGlassStyle.icon_tool_btn(&"layers", "Raster an/aus (G)", false, NeonPalette.NEON_CYAN if _grid_on else NeonPalette.UI_TEXT_DIM, _toggle_grid))
+	var tools: Array = [
+		[&"cursor", "Auswählen / Bewegen", is_select, func() -> void: _pick_tool("select")],
+		[
+			&"wall",
+			"Hohe Wand ziehen (25 CR/m)",
+			_wall_mode == "voll",
+			func() -> void: _pick_tool("voll")
+		],
+		[
+			&"half_wall",
+			"Halbhohe Wand ziehen (15 CR/m)",
+			_wall_mode == "halb",
+			func() -> void: _pick_tool("halb")
+		],
+		[&"rotate", "Objekt drehen (R)", false, rotate_pressed.emit],
+		[
+			&"trash",
+			"Wand abreißen / Ausgewähltes entfernen (Entf)",
+			_wall_mode == "abriss",
+			_on_trash_tool
+		],
+		[&"layers", "Raster an/aus (G)", _grid_on, _toggle_grid],
+	]
+	for t: Array in tools:
+		row.add_child(
+			NeonGlassStyle.icon_tool_btn(
+				t[0] as StringName,
+				str(t[1]),
+				bool(t[2]),
+				NeonPalette.UI_TEXT,
+				t[3] as Callable,
+				Vector2(24.0, 21.0),
+				NeonPalette.NEON_VIOLET,
+				true
+			)
+		)
 
 
 func _on_trash_tool() -> void:
@@ -313,14 +368,36 @@ func _refresh_sub_tabs() -> void:
 		total += 1
 		if _favs.has(str(m.get("id", ""))):
 			fav_n += 1
-	row.add_child(NeonGlassStyle.sub_tab(&"grid_all", "Alle (%d)" % total, _sub == "", func() -> void: _pick_sub("")))
+	row.add_child(
+		NeonGlassStyle.sub_tab(
+			&"grid_all", "Alle (%d)" % total, _sub == "", func() -> void: _pick_sub("")
+		)
+	)
 	if fav_n > 0:
-		row.add_child(NeonGlassStyle.sub_tab(&"heart_fill", "Favoriten (%d)" % fav_n, _sub == "fav", func() -> void: _pick_sub("fav")))
+		row.add_child(
+			NeonGlassStyle.sub_tab(
+				&"heart_fill",
+				"Favoriten (%d)" % fav_n,
+				_sub == "fav",
+				func() -> void: _pick_sub("fav")
+			)
+		)
 	var keys: Array = counts.keys()
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(counts[a]) > int(counts[b]))
 	for sg: String in keys:
-		var lbl := "Tapeten" if (sg == "oberflaechen" and _tab == "wand") else ("Böden" if sg == "oberflaechen" else str(SUB_LABELS.get(sg, sg.capitalize())))
-		row.add_child(NeonGlassStyle.sub_tab(_sub_icon(sg), "%s (%d)" % [lbl, int(counts[sg])], _sub == sg, func() -> void: _pick_sub(sg)))
+		var lbl := (
+			"Tapeten"
+			if (sg == "oberflaechen" and _tab == "wand")
+			else ("Böden" if sg == "oberflaechen" else str(SUB_LABELS.get(sg, sg.capitalize())))
+		)
+		row.add_child(
+			NeonGlassStyle.sub_tab(
+				_sub_icon(sg),
+				"%s (%d)" % [lbl, int(counts[sg])],
+				_sub == sg,
+				func() -> void: _pick_sub(sg)
+			)
+		)
 
 
 func _pick_sub(sg: String) -> void:
@@ -362,7 +439,18 @@ func _render_cards() -> void:
 			var col: Color = (HomeFurnishing.SURFACES.get(sid, [NeonPalette.STONE, 0.8]) as Array)[0]
 			var price := int(s["preis"])
 			var ptxt := "Frei" if price == 0 else "%d CR" % price
-			row.add_child(NeonGlassStyle.item_card(str(s["name"]), ptxt, null, col, false, false, func() -> void: _pick_surface(sid, ptxt), Callable()))
+			row.add_child(
+				NeonGlassStyle.item_card(
+					str(s["name"]),
+					ptxt,
+					null,
+					col,
+					false,
+					false,
+					func() -> void: _pick_surface(sid, ptxt),
+					Callable()
+				)
+			)
 	if _sub == "oberflaechen":
 		return
 	for item: Variant in _catalog.get("moebel", []):
@@ -377,12 +465,36 @@ func _render_cards() -> void:
 			continue
 		if not _matches_query(str(m["name"]), id):
 			continue
-		var tex: Texture2D = load(THUMB_DIR % id) as Texture2D if ResourceLoader.exists(THUMB_DIR % id) else null
+		var tex: Texture2D = (
+			load(THUMB_DIR % id) as Texture2D if ResourceLoader.exists(THUMB_DIR % id) else null
+		)
 		var is_open := id.begins_with("tuer_") or id.begins_with("fenster_")
-		var active := (_wall_door == id) if is_open else (_active_item == id and _wall_mode.is_empty())
-		var ptxt := ("45 CR/m" if id.begins_with("tuer_") else "40 CR/m") if is_open else "%d CR" % int(m["preis"])
-		var pick := (func() -> void: _pick_opening("tuer" if id.begins_with("tuer_") else "fenster", id, ptxt)) if is_open else (func() -> void: _pick_item(id, ptxt))
-		row.add_child(NeonGlassStyle.item_card(str(m["name"]), ptxt, tex, null, active, _favs.has(id), pick, func() -> void: _toggle_fav(id)))
+		var active := (
+			(_wall_door == id) if is_open else (_active_item == id and _wall_mode.is_empty())
+		)
+		var ptxt := (
+			("45 CR/m" if id.begins_with("tuer_") else "40 CR/m")
+			if is_open
+			else "%d CR" % int(m["preis"])
+		)
+		var pick := (
+			(func() -> void:
+				_pick_opening("tuer" if id.begins_with("tuer_") else "fenster", id, ptxt))
+			if is_open
+			else (func() -> void: _pick_item(id, ptxt))
+		)
+		row.add_child(
+			NeonGlassStyle.item_card(
+				str(m["name"]),
+				ptxt,
+				tex,
+				null,
+				active,
+				_favs.has(id),
+				pick,
+				func() -> void: _toggle_fav(id)
+			)
+		)
 
 
 func _matches_query(title: String, id: String) -> bool:
@@ -443,30 +555,48 @@ func _refresh_colors() -> void:
 	if zones.is_empty():
 		for raw: Variant in _catalog.get("farben", ["standard"]):
 			var cname := str(raw)
-			_add_swatch(cname, HomeFurnishing.TINTS.get(cname, NeonPalette.UI_TEXT_DIM) as Color, cname == _active_color, func() -> void: _pick_color(cname))
+			_add_swatch(
+				cname,
+				HomeFurnishing.TINTS.get(cname, NeonPalette.UI_TEXT_DIM) as Color,
+				cname == _active_color,
+				func() -> void: _pick_color(cname)
+			)
 		return
 	var parts := _active_color.split("|")
 	var cur_a := parts[0] if parts.size() >= 1 else ""
 	var cur_n := parts[1] if parts.size() >= 2 else ""
 	for hex: String in _zone_swatches(zones, "albedo"):
-		_add_swatch(hex, Color.from_string(hex, NeonPalette.UI_TEXT), hex == cur_a, func() -> void: _pick_color("%s|%s" % [hex, cur_n]))
+		_add_swatch(
+			hex,
+			Color.from_string(hex, NeonPalette.UI_TEXT),
+			hex == cur_a,
+			func() -> void: _pick_color("%s|%s" % [hex, cur_n])
+		)
 	var neo_list := _zone_swatches(zones, "emission")
 	if not neo_list.is_empty():
 		NeonGlassStyle.lbl(_color_row, "NEON", 4, NeonPalette.NEON_CYAN, true)
 		for hex: String in neo_list:
-			_add_swatch(hex, Color.from_string(hex, NeonPalette.NEON_CYAN), hex == cur_n, func() -> void: _pick_color("%s|%s" % [cur_a, hex]))
+			_add_swatch(
+				hex,
+				Color.from_string(hex, NeonPalette.NEON_CYAN),
+				hex == cur_n,
+				func() -> void: _pick_color("%s|%s" % [cur_a, hex])
+			)
 
 
 func _add_swatch(tip: String, col: Color, active: bool, cb: Callable) -> void:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = tip
-	b.custom_minimum_size = Vector2(13.0, 13.0)
+	b.custom_minimum_size = Vector2(12.0, 12.0)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
-	sb.border_color = NeonPalette.NEON_CYAN if active else Color(NeonPalette.SIDEWALK_JOINT, 0.7)
+	sb.border_color = NeonPalette.UI_TEXT if active else Color(NeonPalette.NEON_VIOLET, 0.45)
 	sb.set_border_width_all(2 if active else 1)
-	sb.set_corner_radius_all(4)
+	sb.set_corner_radius_all(6)
+	sb.anti_aliasing = true
+	sb.shadow_color = Color(col, 0.55) if active else Color(0.0, 0.0, 0.0, 0.0)
+	sb.shadow_size = 3 if active else 0
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sb)
 	b.pressed.connect(cb)

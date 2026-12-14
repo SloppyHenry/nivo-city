@@ -38,7 +38,7 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 		+ CityBuildings.plan_yards(b)
 	)
 	out.kit += CityBuildings.plan_parks(plan_path, b)
-	out.kit += StreetTreePlanner.plan(PlanBasis.of(plan_path).graph)
+	out.kit += StreetTreePlanner.plan(PlanBasis.of(plan_path).graph, DoorClearance.build(b))
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
@@ -62,7 +62,8 @@ static func _pack(list: Array[GlbPlacement]) -> Array:
 				p.area_name,
 				p.addon,
 				p.addon_offset,
-				p.setback
+				p.setback,
+				p.pave
 			]
 		)
 	return out
@@ -85,7 +86,7 @@ static func _decode(data: Dictionary) -> CityPlan:
 
 static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 	for r: Variant in rows:
-		if not (r is Array and r.size() == 8):
+		if not (r is Array and r.size() == 9):
 			return false
 		var ok: bool = (
 			r[0] is String
@@ -96,6 +97,7 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 			and r[5] is String
 			and r[6] is Vector3
 			and (r[7] is float)
+			and r[8] is PackedVector2Array
 		)
 		if not ok:
 			return false
@@ -108,5 +110,6 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 		p.addon = r[5]
 		p.addon_offset = r[6]
 		p.setback = r[7]
+		p.pave = r[8]
 		into.append(p)
 	return true

@@ -9,8 +9,17 @@ const RADIUS := 0.3
 ## Sphere center above the feet: edges below 0.25 m (threshold, ramp) don't block.
 const HIP := 0.55
 ## The ray searches for the floor from this far above the feet (step height).
-const STEP := 0.5
+## Higher than a stair riser, low enough not to climb onto stair flights from below.
+const STEP := 0.35
 const DROP := 2.0
+## Without a floor within [const DROP], the figure falls up to this far.
+const FALL := 60.0
+## Deepest the feet can be stuck in a floor and still get lifted out.
+const SINK := 1.0
+## Free height needed above a floor the figure steps up onto.
+const HEADROOM := 1.2
+## Steeper surfaces (normal.y below this, about 50°) can't be walked up.
+const MAX_SLOPE_Y := 0.64
 ## Camera distance in front of a wall.
 const CAMERA_GAP := 0.2
 
@@ -23,17 +32,70 @@ static func move(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -
 	var at := from
 	if step.length() > 0.0001:
 		at = _slide(space, from, step)
-	var y: Variant = floor_at(space, at, from.y)
-	at.y = from.y if y == null else float(y)
+	var sunk: Variant = _sunk_floor(space, at)
+	if sunk != null:  # feet inside a floor slab (teleport to an estimated height): lift out
+		at.y = sunk
+		return at
+	var hit := _floor_hit(space, at, from.y)
+	if hit.is_empty():  # over a stairwell or gap: fall instead of floating
+		hit = _floor_hit(space, at, from.y, FALL)
+	if hit.is_empty():
+		return at
+	var y := (hit["position"] as Vector3).y
+	if y > from.y + 0.05 and (hit["normal"] as Vector3).abs().y < MAX_SLOPE_Y:
+		return from  # wall or steep roof: no climbing
+	at.y = y
 	return at
 
 
 ## Floor height below [p], searched from [ref_y] + [const STEP]; null without floor.
 static func floor_at(space: PhysicsDirectSpaceState3D, p: Vector3, ref_y: float) -> Variant:
-	var top := Vector3(p.x, ref_y + STEP, p.z)
-	var q := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * (STEP + DROP))
-	var hit := space.intersect_ray(q)
+	var hit := _floor_hit(space, p, ref_y)
 	return null if hit.is_empty() else (hit["position"] as Vector3).y
+
+
+static func _floor_hit(
+	space: PhysicsDirectSpaceState3D, p: Vector3, ref_y: float, drop := DROP
+) -> Dictionary:
+	var top := Vector3(p.x, ref_y + STEP, p.z)
+	var bottom := top + Vector3.DOWN * (STEP + drop)
+	for i: int in 4:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, bottom))
+		if hit.is_empty():
+			return hit
+		var at: Vector3 = hit["position"]
+		# A surface above the feet with something right on top of it is the
+		# underside of a stair flight, not a floor: keep searching below it.
+		if at.y <= ref_y + 0.05 or not _covered(space, at):
+			return hit
+		top = at + Vector3.DOWN * 0.01
+	return {}
+
+
+## Floor top above the feet when they are stuck inside a floor slab, else null.
+## Inside a slab, a ray up from the feet and a ray down from above hit the same
+## surface (its top). Under a table they hit two (underside and top).
+static func _sunk_floor(space: PhysicsDirectSpaceState3D, p: Vector3) -> Variant:
+	var feet := p + Vector3.UP * 0.02
+	var up := space.intersect_ray(
+		PhysicsRayQueryParameters3D.create(feet, feet + Vector3.UP * SINK)
+	)
+	if up.is_empty():
+		return null
+	var y_up := (up["position"] as Vector3).y
+	var top := Vector3(p.x, y_up + 0.3, p.z)
+	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, feet))
+	if down.is_empty() or absf((down["position"] as Vector3).y - y_up) > 0.003:
+		return null
+	if (down["normal"] as Vector3).y < MAX_SLOPE_Y or _covered(space, down["position"]):
+		return null
+	return y_up
+
+
+static func _covered(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
+	var from := at + Vector3.UP * 0.02
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * HEADROOM)
+	return not space.intersect_ray(q).is_empty()
 
 
 ## Camera from [pivot] toward [at]: stop in front of the first wall.

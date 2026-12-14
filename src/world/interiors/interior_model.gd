@@ -221,10 +221,17 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 	for l: Dictionary in _lights:
 		var y := (l["pos"] as Vector3).y
 		if y >= y0 and y <= y1 and out.size() < MAX_LIGHTS:
-			out.append({
-				"pos": l["pos"], "farbe": l["farbe"],
-				"energie": l.get("energie", LIGHT_ENERGY), "weite": l.get("weite", LIGHT_RANGE),
-			})
+			(
+				out
+				. append(
+					{
+						"pos": l["pos"],
+						"farbe": l["farbe"],
+						"energie": l.get("energie", LIGHT_ENERGY),
+						"weite": l.get("weite", LIGHT_RANGE),
+					}
+				)
+			)
 	var filled := 0
 	for r: Variant in _fill_order():
 		var room := r as Dictionary
@@ -232,7 +239,9 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 			continue
 		filled += 1
 		var p := _room_center(room) + Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
-		out.append({"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE})
+		out.append(
+			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE}
+		)
 	return out
 
 
@@ -279,7 +288,14 @@ func _read_slots(slots: Variant, ceiling: float) -> void:
 		var z: Variant = d.get("z_m")
 		var y := float(z) if z != null else ceiling - 0.35
 		var pos := Vector3(float(d.get("x_m", 0.0)), y, -float(d.get("y_m", 0.0)))
-		_lights.append({"pos": pos, "farbe": NeonPalette.LAMP_WARM, "energie": SLOT_ENERGY, "weite": SLOT_RANGE})
+		_lights.append(
+			{
+				"pos": pos,
+				"farbe": NeonPalette.LAMP_WARM,
+				"energie": SLOT_ENERGY,
+				"weite": SLOT_RANGE
+			}
+		)
 
 
 static func _json(ex: Dictionary, field: String) -> Variant:

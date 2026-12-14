@@ -92,7 +92,9 @@ func show_wall_preview(a: Vector2, b: Vector2, room_h: float, ratio: float = 1.0
 	var box := BoxMesh.new()
 	box.size = Vector3(maxf(absf(b.x - a.x), 0.16), h, maxf(absf(b.y - a.y), 0.16))
 	_wall_preview.mesh = box
-	_wall_preview.position = Vector3((a.x + b.x) * 0.5, HomeEditorSnap.FLOOR_Y + h * 0.5, (a.y + b.y) * 0.5)
+	_wall_preview.position = Vector3(
+		(a.x + b.x) * 0.5, HomeEditorSnap.FLOOR_Y + h * 0.5, (a.y + b.y) * 0.5
+	)
 	_wall_preview.visible = true
 
 

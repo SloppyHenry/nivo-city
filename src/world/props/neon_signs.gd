@@ -37,14 +37,14 @@ const TEXT_WHITE_MIX: float = 0.15
 const OUTLINE_SIZE: int = 4
 ## Distance of the lettering from the front of the sign body.
 const TEXT_OFFSET: float = 0.01
-## Height of the light strips above ground.
-const STRIP_Y: float = 2.6
+## Distance of the light strip below the sign center (m).
+const STRIP_BELOW: float = 0.6
 ## Height of a light strip.
 const STRIP_HEIGHT: float = 0.08
 ## Depth of a light strip.
 const STRIP_DEPTH: float = 0.06
-## Share of the facade length the strip covers.
-const STRIP_FACTOR: float = 0.9
+## Strip width relative to its sign: only under the sign, never across an entrance.
+const STRIP_FACTOR: float = 1.0
 ## Glow of the strips: 3.0, so they glow in the overview.
 const STRIP_ENERGY: float = 3.0
 ## Blinking: cycle length in seconds.
@@ -158,9 +158,9 @@ func _build_strips(specs: Array[SignSpec]) -> QuarterBatchNode:
 	for s: SignSpec in specs:
 		if s.kind != SignSpec.Kind.SHOP:
 			continue
-		var scale := Vector3(s.facade_width * STRIP_FACTOR, STRIP_HEIGHT, STRIP_DEPTH)
+		var scale := Vector3(s.size.x * STRIP_FACTOR, STRIP_HEIGHT, STRIP_DEPTH)
 		var basis: Basis = sign_basis(s.normal).scaled_local(scale)
-		var pos := Vector3(s.center.x, STRIP_Y, s.center.z)
+		var pos := s.center - Vector3(0.0, STRIP_BELOW, 0.0)
 		transforms.append(Transform3D(basis, pos))
 		colors.append(s.color)
 	var mat := ShaderMaterial.new()

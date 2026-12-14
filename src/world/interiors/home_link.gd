@@ -6,8 +6,7 @@ extends RefCounted
 
 static func wire(interiors: InteriorGame, client: GameClient) -> void:
 	interiors.home.entered.connect(
-		func(owner: String, model_key: String) -> void:
-			client.request_home(owner, model_key)
+		func(owner: String, model_key: String) -> void: client.request_home(owner, model_key)
 	)
 	interiors.home.left.connect(interiors.editor.close)
 	client.home_received.connect(

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
 	_hint.add_theme_constant_override("outline_size", 4)
+	HudHint.attach(_hint)
 	_build_life()
 	_setup_driving()
 	GameSetup.attach(self)

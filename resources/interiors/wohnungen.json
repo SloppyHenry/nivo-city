@@ -1,8 +1,17 @@
 {
-	"_hinweis": "Wohnungen: Die Art hängt von der Gebäudegruppe des Hauses ab ('arten'); sonst 'start_wohnung'. 'eingang': Gebäude, deren Aufzug eine Taste W (Wohnung) hat.",
+	"_hinweis": "Wohnungen: Die Art hängt von der Gebäudegruppe des Hauses ab ('arten'); sonst 'start_wohnung'. 'eingang': Gebäude, deren Aufzug eine Taste W (Wohnung) hat. 'direkter_aufzug': Wohnungen, deren Tür ein Aufzug ist (W fährt direkt hinein, raus geht es mit dem Aufzug in die Lobby); sonst fährt W auf die Etage der eigenen Wohnungstür.",
 	"start_wohnung": "innen/wohnen/einzimmer",
 	"eingang": [
-		"hochhaeuser/mt_wohn"
+		"hochhaeuser/mt_wohn",
+		"wolkenkratzer/wk_antenne",
+		"wolkenkratzer/wk_glas",
+		"wolkenkratzer/wk_nadel",
+		"wolkenkratzer/wk_schlank",
+		"wolkenkratzer/wk_staffel",
+		"wolkenkratzer/wk_zwilling"
+	],
+	"direkter_aufzug": [
+		"innen/wohnen/penthouse"
 	],
 	"arten": {
 		"haeuser": "innen/wohnen/loft",

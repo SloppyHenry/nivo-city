@@ -34,9 +34,13 @@ static func plan_gates(
 	return out
 
 
-## Fence lines around [lots], open at the [gates] (width from [gate]).
+## Fence lines around [lots], open at the [gates] (width from [gate]) and in front of
+## building entrances ([param doors], optional).
 static func lines(
-	lots: Array[PackedVector2Array], gates: Array[GlbPlacement], gate: Rect2
+	lots: Array[PackedVector2Array],
+	gates: Array[GlbPlacement],
+	gate: Rect2,
+	doors: DoorClearance = null
 ) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for poly: PackedVector2Array in lots:
@@ -49,8 +53,13 @@ static func lines(
 			if Geometry2D.is_point_in_polygon(c, ring):
 				var cut: Array[PackedVector2Array] = []
 				for part: PackedVector2Array in parts:
-					cut.append_array(_cut(part, c, gate.size.x * 0.5))
+					cut.append_array(_cut(part, _near.bind(c, gate.size.x * 0.5 + 1.0)))
 				parts = cut
+		if doors != null and doors.count() > 0:
+			var free: Array[PackedVector2Array] = []
+			for part: PackedVector2Array in parts:
+				free.append_array(_cut(part, _in_door.bind(doors)))
+			parts = free
 		out.append_array(parts)
 	return out
 
@@ -119,17 +128,25 @@ static func _len(ring: PackedVector2Array, i: int) -> float:
 	return ring[i].distance_to(ring[(i + 1) % ring.size()])
 
 
-## Cuts everything closer than [half] to [c] out of the line (gap for the gate).
-static func _cut(line: PackedVector2Array, c: Vector2, half: float) -> Array[PackedVector2Array]:
+static func _near(v: Vector2, c: Vector2, r: float) -> bool:
+	return v.distance_to(c) < r
+
+
+static func _in_door(v: Vector2, doors: DoorClearance) -> bool:
+	return doors.blocks(Vector3(v.x, 0.0, v.y), 0.3)
+
+
+## Cuts every point for which [param blocked] (Vector2 -> bool) holds out of the line.
+static func _cut(line: PackedVector2Array, blocked: Callable) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	var cur := PackedVector2Array()
 	for i: int in line.size() - 1:
 		var a := line[i]
 		var b := line[i + 1]
-		var steps := maxi(1, ceili(a.distance_to(b) / 1.0))
+		var steps := maxi(1, ceili(a.distance_to(b) / 0.5))
 		for k: int in steps + 1:
 			var v := a.lerp(b, float(k) / steps)
-			if v.distance_to(c) < half + 1.0:
+			if blocked.call(v):
 				if cur.size() >= 2:
 					out.append(cur)
 				cur = PackedVector2Array()

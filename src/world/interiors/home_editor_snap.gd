@@ -80,13 +80,24 @@ static func snap_wall(
 		var y := clampf(raw_y, WALL_MIN_Y, maxf(WALL_MIN_Y, room_h - h - 0.05))
 		if grid_on:
 			y = snappedf(y, 0.1)
-		best = {"pos": _wall_pos(tag, coord, hit, rx, rz, w, gap, y, grid_on), "rot": int(spec[3]), "wand": tag}
+		best = {
+			"pos": _wall_pos(tag, coord, hit, rx, rz, w, gap, y, grid_on),
+			"rot": int(spec[3]),
+			"wand": tag
+		}
 	return best
 
 
 static func _wall_pos(
-	tag: String, coord: float, hit: Vector3, rx: float, rz: float,
-	hw: float, gap: float, y: float, grid_on: bool
+	tag: String,
+	coord: float,
+	hit: Vector3,
+	rx: float,
+	rz: float,
+	hw: float,
+	gap: float,
+	y: float,
+	grid_on: bool
 ) -> Vector3:
 	var step := 0.25 if grid_on else 0.05
 	if tag.ends_with("x"):
@@ -99,9 +110,7 @@ static func _wall_pos(
 
 
 ## Picks the closest existing furniture piece intersected by the local ray; returns `uid` or `""`.
-static func pick_piece(
-	ray_o: Vector3, ray_d: Vector3, pieces: Array, defs: Dictionary
-) -> String:
+static func pick_piece(ray_o: Vector3, ray_d: Vector3, pieces: Array, defs: Dictionary) -> String:
 	var best_uid := ""
 	var best_d := INF
 	for raw: Variant in pieces:

@@ -25,14 +25,14 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	offset_left = -WIDTH - 6.0
-	offset_right = -6.0
-	offset_top = 40.0
-	offset_bottom = -70.0
-	add_theme_stylebox_override(
-		"panel",
-		UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.85), Color(NeonPalette.UI_ACCENT, 0.55), 4.0)
+	# Left of the properties panel, which keeps the house parameters.
+	offset_right = -(BuildDockLayout.MARGIN + BuildDockLayout.RIGHT_W + 5.0)
+	offset_left = offset_right - WIDTH
+	offset_top = BuildDockLayout.SIDE_TOP
+	offset_bottom = -(
+		BuildDockLayout.MARGIN + BuildDockLayout.STATUS_H + BuildDockLayout.CATALOG_H + 9.0
 	)
+	add_theme_stylebox_override("panel", NeonMenuStyle.panel(5.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	add_child(col)

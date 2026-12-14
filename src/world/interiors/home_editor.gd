@@ -236,7 +236,11 @@ func _on_escape() -> void:
 		_wall_start = null
 		_visuals.hide_ghost()
 		return
-	if not _placing_teil.is_empty() or not _selected_uid.is_empty() or not _selected_wall_uid.is_empty():
+	if (
+		not _placing_teil.is_empty()
+		or not _selected_uid.is_empty()
+		or not _selected_wall_uid.is_empty()
+	):
 		var node := _selected_node()
 		if node != null:
 			node.position = _orig_pos
@@ -290,7 +294,9 @@ func _click_wall_draw(screen: Vector2) -> void:
 	if _wall_start == null:
 		_wall_start = pt as Vector2
 		_wall_end = _wall_start
-		_visuals.show_wall_preview(_wall_start, _wall_end, _preview_wall_h(), WALL_VIEWS[_wall_view_idx])
+		_visuals.show_wall_preview(
+			_wall_start, _wall_end, _preview_wall_h(), WALL_VIEWS[_wall_view_idx]
+		)
 		return
 	var a: Vector2 = _wall_start
 	var b := _axis_lock(a, pt as Vector2)
@@ -300,10 +306,20 @@ func _click_wall_draw(screen: Vector2) -> void:
 		action_requested.emit({"art": "wand_abreissen", "x0": a.x, "z0": a.y, "x1": b.x, "z1": b.y})
 		_visuals.pulse(Vector3((a.x + b.x) * 0.5, HomeEditorSnap.FLOOR_Y, (a.y + b.y) * 0.5), true)
 	elif a.distance_to(b) >= 0.45:
-		action_requested.emit({
-			"art": "wand_bauen", "wand_art": _wall_mode, "tuer": _wall_door,
-			"x0": a.x, "z0": a.y, "x1": b.x, "z1": b.y,
-		})
+		(
+			action_requested
+			. emit(
+				{
+					"art": "wand_bauen",
+					"wand_art": _wall_mode,
+					"tuer": _wall_door,
+					"x0": a.x,
+					"z0": a.y,
+					"x1": b.x,
+					"z1": b.y,
+				}
+			)
+		)
 		_visuals.pulse(Vector3((a.x + b.x) * 0.5, HomeEditorSnap.FLOOR_Y, (a.y + b.y) * 0.5), false)
 
 
@@ -320,10 +336,20 @@ func _place_opening(center: Vector2) -> void:
 	var x1 := cx + half if horiz else cx
 	var z0 := cz if horiz else cz - half
 	var z1 := cz if horiz else cz + half
-	action_requested.emit({
-		"art": "wand_bauen", "wand_art": _wall_mode, "tuer": _wall_door,
-		"x0": x0, "z0": z0, "x1": x1, "z1": z1,
-	})
+	(
+		action_requested
+		. emit(
+			{
+				"art": "wand_bauen",
+				"wand_art": _wall_mode,
+				"tuer": _wall_door,
+				"x0": x0,
+				"z0": z0,
+				"x1": x1,
+				"z1": z1,
+			}
+		)
+	)
 	_visuals.pulse(Vector3(cx, HomeEditorSnap.FLOOR_Y, cz), false)
 
 
@@ -361,7 +387,9 @@ func _update_preview(screen: Vector2, show_visual: bool = true) -> void:
 			var pt: Variant = _wall_grid_point(screen)
 			if pt != null:
 				_wall_end = _axis_lock(_wall_start as Vector2, pt as Vector2)
-				_visuals.show_wall_preview(_wall_start as Vector2, _wall_end, _preview_wall_h(), WALL_VIEWS[_wall_view_idx])
+				_visuals.show_wall_preview(
+					_wall_start as Vector2, _wall_end, _preview_wall_h(), WALL_VIEWS[_wall_view_idx]
+				)
 		return
 	var teil := _active_teil()
 	if teil.is_empty():
@@ -371,7 +399,9 @@ func _update_preview(screen: Vector2, show_visual: bool = true) -> void:
 	if str(def.get("montage", "boden")) == "wand":
 		var ray_o := _room.to_local(_cam.project_ray_origin(screen))
 		var ray_d := (_room.global_basis.inverse() * _cam.project_ray_normal(screen)).normalized()
-		var hit := HomeEditorSnap.snap_wall(ray_o, ray_d, def, _room_size, _room_h, _wall_y, _grid_on)
+		var hit := HomeEditorSnap.snap_wall(
+			ray_o, ray_d, def, _room_size, _room_h, _wall_y, _grid_on
+		)
 		_last_valid = not hit.is_empty()
 		if _last_valid:
 			_last_pos = hit["pos"]
@@ -382,10 +412,14 @@ func _update_preview(screen: Vector2, show_visual: bool = true) -> void:
 		elif draw_ghost:
 			_visuals.hide_ghost()
 		return
-	var world_hit: Variant = _cam.plane_hit(screen, _room.global_position.y + HomeEditorSnap.FLOOR_Y)
+	var world_hit: Variant = _cam.plane_hit(
+		screen, _room.global_position.y + HomeEditorSnap.FLOOR_Y
+	)
 	_last_valid = world_hit is Vector3
 	if _last_valid:
-		_last_pos = HomeEditorSnap.snap_floor(_room.to_local(world_hit as Vector3), def, _rot, _room_size, _grid_on)
+		_last_pos = HomeEditorSnap.snap_floor(
+			_room.to_local(world_hit as Vector3), def, _rot, _room_size, _grid_on
+		)
 		_last_wand = ""
 		_sync_active_visual(teil, def, draw_ghost)
 	elif draw_ghost:
@@ -437,20 +471,40 @@ func _pick_at(screen: Vector2) -> void:
 
 
 func _commit_place() -> void:
-	action_requested.emit({
-		"art": "setzen", "teil": _placing_teil,
-		"x": _last_pos.x, "y": _last_pos.y, "z": _last_pos.z,
-		"rot": _rot, "farbe": _color, "wand": _last_wand,
-	})
+	(
+		action_requested
+		. emit(
+			{
+				"art": "setzen",
+				"teil": _placing_teil,
+				"x": _last_pos.x,
+				"y": _last_pos.y,
+				"z": _last_pos.z,
+				"rot": _rot,
+				"farbe": _color,
+				"wand": _last_wand,
+			}
+		)
+	)
 	_visuals.pulse(_last_pos, false)
 
 
 func _commit_move() -> void:
-	action_requested.emit({
-		"art": "bewegen", "uid": _selected_uid,
-		"x": _last_pos.x, "y": _last_pos.y, "z": _last_pos.z,
-		"rot": _rot, "farbe": _color, "wand": _last_wand,
-	})
+	(
+		action_requested
+		. emit(
+			{
+				"art": "bewegen",
+				"uid": _selected_uid,
+				"x": _last_pos.x,
+				"y": _last_pos.y,
+				"z": _last_pos.z,
+				"rot": _rot,
+				"farbe": _color,
+				"wand": _last_wand,
+			}
+		)
+	)
 	_visuals.pulse(_last_pos, false)
 
 
@@ -490,8 +544,16 @@ func _pick_custom_wall(ray_o: Vector3, ray_d: Vector3) -> String:
 		if not raw is Dictionary:
 			continue
 		var w := raw as Dictionary
-		var lo := Vector3(minf(float(w["x0"]), float(w["x1"])) - 0.12, HomeEditorSnap.FLOOR_Y, minf(float(w["z0"]), float(w["z1"])) - 0.12)
-		var hi := Vector3(maxf(float(w["x0"]), float(w["x1"])) + 0.12, HomeEditorSnap.FLOOR_Y + h, maxf(float(w["z0"]), float(w["z1"])) + 0.12)
+		var lo := Vector3(
+			minf(float(w["x0"]), float(w["x1"])) - 0.12,
+			HomeEditorSnap.FLOOR_Y,
+			minf(float(w["z0"]), float(w["z1"])) - 0.12
+		)
+		var hi := Vector3(
+			maxf(float(w["x0"]), float(w["x1"])) + 0.12,
+			HomeEditorSnap.FLOOR_Y + h,
+			maxf(float(w["z0"]), float(w["z1"])) + 0.12
+		)
 		var hit: Variant = AABB(lo, hi - lo).intersects_ray(ray_o, ray_d)
 		if hit is Vector3 and ray_o.distance_squared_to(hit as Vector3) < best_d:
 			best_d = ray_o.distance_squared_to(hit as Vector3)
@@ -516,11 +578,21 @@ func _on_color_selected(farbe: String) -> void:
 	if not _selected_uid.is_empty():
 		var p := _piece_by_uid(_selected_uid)
 		if not p.is_empty():
-			action_requested.emit({
-				"art": "bewegen", "uid": _selected_uid,
-				"x": float(p["x"]), "y": float(p["y"]), "z": float(p["z"]),
-				"rot": int(p.get("rot", 0)), "farbe": farbe, "wand": str(p.get("wand", "")),
-			})
+			(
+				action_requested
+				. emit(
+					{
+						"art": "bewegen",
+						"uid": _selected_uid,
+						"x": float(p["x"]),
+						"y": float(p["y"]),
+						"z": float(p["z"]),
+						"rot": int(p.get("rot", 0)),
+						"farbe": farbe,
+						"wand": str(p.get("wand", "")),
+					}
+				)
+			)
 
 
 func _apply_live_move_or_preview() -> void:
@@ -560,7 +632,9 @@ func _refresh_ui() -> void:
 	var typ := str(_state.get("typ", HomeRules.DEFAULT_TYPE))
 	var label := str(ROOM_LABELS.get(typ, "Wohnung"))
 	_ui.set_status(_cash, label, (_state.get("moebel", []) as Array).size())
-	_ui.set_selection(not _selected_uid.is_empty() or not _selected_wall_uid.is_empty(), _color, _active_teil())
+	_ui.set_selection(
+		not _selected_uid.is_empty() or not _selected_wall_uid.is_empty(), _color, _active_teil()
+	)
 
 
 func _read_room_dims() -> void:

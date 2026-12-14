@@ -271,3 +271,20 @@ func test_real_plan_blocks_free_of_plazas() -> void:
 			for o: PackedVector2Array in Geometry2D.intersect_polygons(b.polygon, outline):
 				a += absf(BlockPlazaCut._area(o))
 			assert_true(a < 1.0, "%s: Block überdeckt %.1f m²" % [p.name, a])
+
+
+## The buildable area rounds the corners like the sidewalk back edge:
+## the block corner itself is not buildable, the edge middle is.
+func test_clear_area_rounds_corners() -> void:
+	var pair: Array = _square_graph(100.0)
+	var blocks := BlockFinder.find(pair[0], pair[1], GroundHeight.new())
+	for b: BlockFinder.Block in blocks:
+		if b.outer:
+			continue
+		assert_true(b.clear.size() > 4, "rounded corners add points")
+		assert_true(absf(BlockFinder._shoelace(b.clear)) < b.area, "smaller than the block")
+		var corner := b.polygon[0]
+		var mid := (b.polygon[0] + b.polygon[1]) * 0.5
+		var inward := (b.polygon[2] - b.polygon[0]).normalized()
+		assert_false(Geometry2D.is_point_in_polygon(corner + inward * 0.5, b.clear), "corner cut")
+		assert_true(Geometry2D.is_point_in_polygon(mid + inward * 1.0, b.clear), "edge buildable")

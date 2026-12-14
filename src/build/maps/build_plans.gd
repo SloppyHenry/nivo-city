@@ -1,9 +1,11 @@
 class_name BuildPlans
 extends RefCounted
 ## Build mode 2D plans (large and mini), split out of [BuildMode].
-## The large plan opens with Tab, the small one sits in the top left.
+## The large plan opens with Tab, the small one sits in the map card of [BuildDockLayout].
 
-const MINI_SIZE := Vector2(110.0, 60.0)
+const MINI_SIZE := Vector2(
+	BuildDockLayout.MAP_RECT.size.x - 8.0, BuildDockLayout.MAP_RECT.size.y - 15.0
+)
 
 var big: BuildPlan
 var mini: BuildPlan
@@ -16,10 +18,11 @@ func setup(map: MapData, layer: CanvasLayer, cam: BuildCamera) -> void:
 	mini = _make(map, layer, cam, true)
 	mini.custom_minimum_size = MINI_SIZE
 	mini.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	mini.offset_left = 12.0
-	mini.offset_top = 35.0
-	mini.offset_right = 12.0 + MINI_SIZE.x
-	mini.offset_bottom = 35.0 + MINI_SIZE.y
+	var at := BuildDockLayout.MAP_RECT.position + Vector2(4.0, 4.0)
+	mini.offset_left = at.x
+	mini.offset_top = at.y
+	mini.offset_right = at.x + MINI_SIZE.x
+	mini.offset_bottom = at.y + MINI_SIZE.y
 	sync(cam)
 
 

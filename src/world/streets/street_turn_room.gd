@@ -21,7 +21,7 @@ static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var sweeps := sweeps_by_cluster(graph, plan)
 	var list := StreetJunction.clusters(graph)
 	for idx: int in sweeps:
-		widen(list[idx], sweeps[idx])
+		widen(list[idx], trim(graph, list[idx], sweeps[idx]))
 
 
 ## Cluster index -> swept polygons of its turn paths.
@@ -41,6 +41,33 @@ static func sweeps_by_cluster(graph: StreetGraph, plan: StreetPlanData) -> Dicti
 		)
 		out[p.group - base] = polys
 	return out
+
+
+## Cuts the swept strips off at the arms' cutback lines: beyond them lie the
+## edge ribbons, and a butt end poking a few cm over the line would leave
+## jagged slivers that break the clipping of the ribbons.
+static func trim(graph: StreetGraph, cl: StreetJunction.Cluster, sweeps: Array) -> Array:
+	var jd := StreetJunction.junction_data(graph)
+	var gone := StreetJunction.absorbed(graph)
+	var beyond: Array = []
+	for n: int in cl.nodes:
+		var shape: StreetNodeShape = jd[n]["shape"]
+		for k: int in shape.arms.size():
+			var arm: Dictionary = shape.arms[k]
+			if not gone.has(arm["i"]):
+				var c: float = shape.cuts[k]
+				var e := graph.edges[arm["i"]]
+				var other: int = e.b if e.a == n else e.a
+				var end: float = (
+					float(arm["len"]) - float(jd.get(other, {}).get("pull", {}).get(arm["i"], 0.0))
+				)
+				var w := float(arm["band"]) + StreetRules.CURB_WIDTH
+				beyond.append(
+					StreetJunction.rect(shape.center, arm["dir"], c, maxf(c + 0.1, end), w)
+				)
+	if beyond.is_empty():
+		return sweeps
+	return StreetPolygons.subtract(StreetPolygons.union(sweeps), beyond)
 
 
 ## Adds [sweeps] to the asphalt of [cl] and moves sidewalk and curb back.

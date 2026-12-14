@@ -50,11 +50,14 @@ static func _add_edge(layout: LampLayout, e: StreetGraph.Edge, s0: float, s1: fl
 				layout.add(f[0], -left * side, kind_for(e.cls))
 
 
-## Lamp type per street class.
+## Lamp type per street class: the box lantern of the look reference lines the
+## ordinary grid streets, the arm lamps stay on the larger roads.
 static func kind_for(cls: int) -> LampLayout.Kind:
 	match cls:
 		StreetGraph.Class.MAIN, StreetGraph.Class.BOULEVARD:
 			return LampLayout.Kind.DOUBLE
-		StreetGraph.Class.COLLECTOR, StreetGraph.Class.GRID:
+		StreetGraph.Class.COLLECTOR:
 			return LampLayout.Kind.STANDARD
+		StreetGraph.Class.GRID:
+			return LampLayout.Kind.BOX
 	return LampLayout.Kind.OLD

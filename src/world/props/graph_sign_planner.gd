@@ -84,6 +84,10 @@ const VERTICAL_DEPTH: float = 1.15
 const VERTICAL_OUT: float = 0.7
 ## Height of the shop sign center above ground.
 const SHOP_Y: float = 3.3
+## Highest sign center when lifting it above a door portal.
+const SHOP_Y_MAX: float = 6.0
+## Extra protrusion over the plain facade that counts as a portal (m).
+const PORTAL_TOLERANCE: float = 0.25
 ## Height of the shop sign.
 const SHOP_HEIGHT: float = 0.85
 ## Projection of the shop sign from the facade.
@@ -139,11 +143,39 @@ static func plan(
 		if face.is_empty():
 			continue
 		var y := b.transform.origin.y
-		if rng.randf() < SHOP_CHANCE:
-			out.append(_shop(face, y, rng, lang))
+		# Roll always, so the RNG sequence stays the same per building.
+		var wants_shop := rng.randf() < SHOP_CHANCE
+		if wants_shop and not has_lettering(b.group + "/" + b.model):
+			out.append(_shop(face, y, rng, lang, b))
 		if TALL.has(b.group) and rng.randf() < VERTICAL_CHANCE:
-			out.append(_vertical(face, y, rng, lang))
+			out.append(_vertical(face, y, rng, lang, b))
 	return out
+
+
+## Cache: model key -> whether the GLB carries its own lettering.
+static var _lettering := {}
+
+
+## True if the model brings its own shop lettering (a node ending in
+## "_schrift"); such buildings get no extra shop sign. Reads only the
+## glTF JSON chunk of the GLB.
+static func has_lettering(key: String) -> bool:
+	if _lettering.has(key):
+		return _lettering[key]
+	var found := false
+	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
+	if f != null and f.get_length() > 20:
+		f.seek(12)
+		var n := f.get_32()
+		f.seek(20)
+		var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
+		if parsed is Dictionary:
+			for node: Variant in (parsed as Dictionary).get("nodes", []):
+				if str((node as Dictionary).get("name", "")).ends_with("_schrift"):
+					found = true
+					break
+	_lettering[key] = found
+	return found
 
 
 ## Sample points of all edges every [constant CELL] m in grid cells.
@@ -197,7 +229,7 @@ static func _nearest(grid: Dictionary, p: Vector2) -> float:
 
 
 static func _shop(
-	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String
+	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String, b: GlbPlacement = null
 ) -> SignSpec:
 	var texts := shop_texts(language)
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
@@ -208,7 +240,10 @@ static func _shop(
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.SHOP
 	spec.text = text
-	spec.center = (Vector3(mid.x, y + SHOP_Y, mid.y) + n * (SHOP_DEPTH * 0.5))
+	var sy := _shop_y(b, Vector3(mid.x, y, mid.y), n, y)
+	var c := Vector3(mid.x, sy, mid.y)
+	var out := _overhang(b, c, n, sy - SHOP_HEIGHT * 0.5, sy + SHOP_HEIGHT * 0.5)
+	spec.center = c + n * (out + SHOP_DEPTH * 0.5)
 	spec.normal = n
 	spec.size = Vector3(w, SHOP_HEIGHT, SHOP_DEPTH)
 	spec.facade_width = length
@@ -217,7 +252,7 @@ static func _shop(
 
 
 static func _vertical(
-	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String
+	face: Dictionary, y: float, rng: RandomNumberGenerator, language: String, b: GlbPlacement = null
 ) -> SignSpec:
 	var texts := vertical_texts(language)
 	var text: String = texts[rng.randi_range(0, texts.size() - 1)]
@@ -230,12 +265,33 @@ static func _vertical(
 	var spec := SignSpec.new()
 	spec.kind = SignSpec.Kind.VERTICAL
 	spec.text = text
-	spec.center = (Vector3(mid.x, y + base + h * 0.5, mid.y) + n * VERTICAL_OUT + along * shift)
+	var c := Vector3(mid.x, y + base + h * 0.5, mid.y) + along * shift
+	var out := _overhang(b, c, n, y + base, y + base + h)
+	spec.center = c + n * (out + VERTICAL_OUT)
 	spec.normal = along
 	spec.size = Vector3(VERTICAL_DEPTH, h, VERTICAL_THICK)
 	spec.facade_width = face["length"]
 	_finish(spec, rng)
 	return spec
+
+
+## Sign center height: [constant SHOP_Y], or above a protruding entrance
+## (door portal, canopy) so the sign does not hang inside the doorway.
+static func _shop_y(b: GlbPlacement, base: Vector3, n: Vector3, y: float) -> float:
+	var h := SHOP_HEIGHT * 0.5
+	var flat := _overhang(b, base, n, y + SHOP_Y_MAX + h, y + SHOP_Y_MAX + h + 1.0)
+	var sy := SHOP_Y
+	while sy <= SHOP_Y_MAX:
+		var o := _overhang(b, base, n, y + sy - h, y + sy + h)
+		if o <= flat + PORTAL_TOLERANCE:
+			return y + sy
+		sy += FacadeProfile.SLICE
+	return y + SHOP_Y
+
+
+## Overhang of the real facade past the footprint edge (balconies, ledges).
+static func _overhang(b: GlbPlacement, c: Vector3, n: Vector3, y0: float, y1: float) -> float:
+	return 0.0 if b == null else FacadeProfile.overhang(b, c, n, y0, y1)
 
 
 static func _finish(spec: SignSpec, rng: RandomNumberGenerator) -> void:

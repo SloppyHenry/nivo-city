@@ -11,6 +11,7 @@ const GLB_PATHS: Array[String] = [
 	"res://assets/models/strasse/strassenlaterne.glb",
 	"res://assets/models/strasse/doppellaterne.glb",
 	"res://assets/models/strasse/laterne_alt.glb",
+	"res://assets/models/strasse/laterne_kasten.glb",
 ]
 ## Extra yaw for GLB poles: the arm points to local -Z (Blender +Y),
 ## our lamps point the arm at the roadway — hence 180° per renderer.

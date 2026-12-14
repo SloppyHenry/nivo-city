@@ -31,6 +31,9 @@ class Block:
 	## Islands: sharpest corner (anchor point of the model) and its angle (degrees).
 	var tip: Vector2 = Vector2.ZERO
 	var tip_angle: float = 180.0
+	## Buildable area: [member polygon] minus the real sidewalk (rounded
+	## junction corners, curved streets). Empty = same as [member polygon].
+	var clear: PackedVector2Array = PackedVector2Array()
 
 
 ## Largest distance of a block to an area rectangle (m).
@@ -50,7 +53,9 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 		if block == null:
 			continue
 		if outer:
-			block.polygon = _clip_rect(block.polygon, Rect2(-half, -half, half * 2.0, half * 2.0))
+			block.polygon = BlockClearArea.clip_rect(
+				block.polygon, Rect2(-half, -half, half * 2.0, half * 2.0)
+			)
 			block.area = absf(_shoelace(block.polygon))
 			block.outer = true
 		if block.area < 1e-6:
@@ -167,6 +172,8 @@ static func _shrink_face(graph: StreetGraph, face: Dictionary, flip: bool = fals
 	block.area = absf(_shoelace(out))
 	if block.area < 1e-6:
 		return null
+	if not flip:
+		block.clear = BlockClearArea.of(graph, out, edges)
 	return block
 
 
@@ -235,34 +242,6 @@ static func _min_gap(p: Vector2, graph: StreetGraph) -> float:
 		var at := StreetGraph.closest_point_on_polyline(p, e.points)
 		worst = minf(worst, p.distance_to(at[0]) - b)
 	return worst
-
-
-## Clips the polygon to [rect] via Sutherland-Hodgman.
-static func _clip_rect(poly: PackedVector2Array, rect: Rect2) -> PackedVector2Array:
-	var out := poly
-	out = _clip_halfplane(out, Vector2(1, 0), rect.position.x)
-	out = _clip_halfplane(out, Vector2(-1, 0), -rect.end.x)
-	out = _clip_halfplane(out, Vector2(0, 1), rect.position.y)
-	out = _clip_halfplane(out, Vector2(0, -1), -rect.end.y)
-	return out
-
-
-## Clips to the half plane dot(p, n) >= [d].
-static func _clip_halfplane(poly: PackedVector2Array, n: Vector2, d: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var m := poly.size()
-	if m == 0:
-		return out
-	for i in m:
-		var a := poly[i]
-		var b := poly[(i + 1) % m]
-		var da := a.dot(n) - d
-		var db := b.dot(n) - d
-		if da >= 0.0:
-			out.append(a)
-		if (da >= 0.0) != (db >= 0.0):
-			out.append(a.lerp(b, da / (da - db)))
-	return out
 
 
 ## Signed area (shoelace), positive = CCW.

@@ -1,0 +1,109 @@
+class_name EntranceDoors
+extends Node3D
+## Entrance door leaves of the city buildings ([constant BuildingAssets.LEAVES]).
+## They are not part of the merged near mesh; every building instance gets its own
+## leaves here. A leaf slides sideways (away from the entrance center) while the
+## figure is within [constant RADIUS_M] and closes again afterwards, so the
+## doorway is shut from afar and open when walking in.
+
+## Leaves are only shown this close (m).
+const SHOW_M := 160.0
+## Opens while the figure is this close to the leaf (m).
+const RADIUS_M := 3.0
+## Opening speed (share of the full slide per second).
+const SPEED := 2.5
+## Leaves slide this share of their width.
+const SLIDE_SHARE := 0.95
+
+static var _parts: Dictionary = {}
+
+var _leaves: Array[Dictionary] = []
+
+
+## Adds the leaves of model [key] once per transform in [xfs].
+func add_for(key: String, xfs: Array[Transform3D]) -> void:
+	var list: Array = parts(key)
+	for xf: Transform3D in xfs:
+		for part: Dictionary in list:
+			var mi := MeshInstance3D.new()
+			mi.mesh = part["mesh"]
+			mi.visibility_range_end = SHOW_M
+			mi.transform = xf * (part["xf"] as Transform3D)
+			add_child(mi)
+			var center: Vector3 = xf * (part["center"] as Vector3)
+			var slide: Vector3 = xf.basis * (part["slide"] as Vector3)
+			_leaves.append(
+				{"node": mi, "base": mi.transform, "center": center, "slide": slide, "open": 0.0}
+			)
+
+
+func _process(delta: float) -> void:
+	var focus := RevolvingDoors.focus
+	for l: Dictionary in _leaves:
+		var c: Vector3 = l["center"]
+		var near := Vector2(focus.x - c.x, focus.z - c.z).length() <= RADIUS_M
+		var open: float = l["open"]
+		var target := 1.0 if near else 0.0
+		if is_equal_approx(open, target):
+			continue
+		open = move_toward(open, target, SPEED * delta)
+		l["open"] = open
+		var mi: MeshInstance3D = l["node"]
+		var base: Transform3D = l["base"]
+		mi.transform = Transform3D(base.basis, base.origin + (l["slide"] as Vector3) * _ease(open))
+
+
+static func _ease(t: float) -> float:
+	return t * t * (3.0 - 2.0 * t)
+
+
+## Leaves of model [key]: [{mesh, xf, center, slide}] in model space; empty without leaves.
+static func parts(key: String) -> Array:
+	if not _parts.has(key):
+		_parts[key] = _load(key)
+	return _parts[key]
+
+
+static func _load(key: String) -> Array:
+	var out: Array = []
+	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+	var entrances := BuildingAssets.entrances(key)
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if not _is_leaf(mi.name) or mi.mesh == null:
+			continue
+		var xf := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != root:
+			xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		var box: AABB = xf * mi.mesh.get_aabb()
+		var center := box.get_center()
+		out.append({"mesh": mi.mesh, "xf": xf, "center": center, "slide": _slide(box, entrances)})
+	root.free()
+	return out
+
+
+static func _is_leaf(node_name: String) -> bool:
+	for suffix: String in BuildingAssets.LEAVES:
+		if node_name.ends_with(suffix):
+			return true
+	return false
+
+
+## Slide offset: along the leaf's wide horizontal axis, away from the nearest entrance center.
+static func _slide(box: AABB, entrances: Array[Dictionary]) -> Vector3:
+	var along_x := box.size.x >= box.size.z
+	var axis := Vector3.RIGHT if along_x else Vector3.BACK
+	var width := box.size.x if along_x else box.size.z
+	var center := box.get_center()
+	var away := 1.0
+	var best := INF
+	for e: Dictionary in entrances:
+		var p: Vector3 = e["pos"]
+		var d := center.distance_to(p)
+		if d < best:
+			best = d
+			var side := (center - p).dot(axis)
+			away = -1.0 if side < -0.01 else 1.0
+	return axis * away * width * SLIDE_SHARE

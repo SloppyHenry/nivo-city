@@ -48,9 +48,7 @@ func test_world_store_round_trip_preserves_homes() -> void:
 		return
 	var core := ServerCore.new()
 	core.handle(GameMessage.hello(1, "anna", "Anna"))
-	core.handle(
-		HomeMessage.change(2, "anna", {"art": "oberflaeche", "oberflaeche": "wand_beton"})
-	)
+	core.handle(HomeMessage.change(2, "anna", {"art": "oberflaeche", "oberflaeche": "wand_beton"}))
 	var captured := WorldStore.capture(core)
 	var restored := ServerCore.new()
 	WorldStore.apply(restored, captured)
@@ -60,11 +58,15 @@ func test_world_store_round_trip_preserves_homes() -> void:
 
 func test_editor_floor_and_wall_snapping() -> void:
 	var sofa := {"breite": 1.4, "tiefe": 0.85, "hoehe": 0.8, "montage": "boden"}
-	var wall_flush := HomeEditorSnap.snap_floor(Vector3(-2.0, 0.05, 0.0), sofa, 0, Vector2(5, 7), true)
+	var wall_flush := HomeEditorSnap.snap_floor(
+		Vector3(-2.0, 0.05, 0.0), sofa, 0, Vector2(5, 7), true
+	)
 	assert_true(is_equal_approx(wall_flush.x, -1.8), "sofa edge snaps flush to -2.5m wall")
 	var mid := HomeEditorSnap.snap_floor(Vector3(0.32, 0.05, -0.74), sofa, 0, Vector2(5, 7), true)
 	var left_edge := (mid.x - 0.7) + 2.5
-	assert_true(is_equal_approx(left_edge, snappedf(left_edge, 0.25)), "edge aligned to 0.25m room grid")
+	assert_true(
+		is_equal_approx(left_edge, snappedf(left_edge, 0.25)), "edge aligned to 0.25m room grid"
+	)
 	var pic := {"breite": 0.8, "tiefe": 0.05, "hoehe": 0.6, "montage": "wand"}
 	var hit := HomeEditorSnap.snap_wall(
 		Vector3(0.0, 1.8, 0.0), Vector3(-1.0, 0.0, 0.0), pic, Vector2(5, 7), 2.6, 1.5, true

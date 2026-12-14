@@ -191,7 +191,12 @@ func _place_lifts() -> void:
 			var lift := InteriorLift.new()
 			lift.name = "Aufzug%d" % (i + 1)
 			lift.build(
-				model.lift_cab, model.lift_door, model.lift_facing[i], model.floors, home_key
+				model.lift_cab,
+				model.lift_door,
+				model.lift_facing[i],
+				model.floors,
+				home_key,
+				str(model.entry.get("art", ""))
 			)
 			add_child(lift)
 			lifts.append(lift)

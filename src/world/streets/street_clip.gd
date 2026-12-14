@@ -15,6 +15,8 @@ extends RefCounted
 const CELL := 8.0
 ## Minimum penetration depth (m) from which two triangles count as overlapping.
 const EPS := 0.01
+## Shrink (m) for pieces that don't triangulate ([method _emit_shrunk]).
+const SHRINK := 0.002
 
 
 ## New surface: [surf] minus all triangles (PackedVector2Array(3)) from [tris].
@@ -160,6 +162,9 @@ static func emit_parts(
 		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
 			continue
 		var idx := Geometry2D.triangulate_polygon(poly)
+		if idx.is_empty():
+			_emit_shrunk(out, poly, a, b, c)
+			continue
 		for t: int in range(0, idx.size(), 3):
 			if (
 				absf((poly[idx[t + 1]] - poly[idx[t]]).cross(poly[idx[t + 2]] - poly[idx[t]]))
@@ -171,6 +176,21 @@ static func emit_parts(
 				_lift(poly[idx[t + 1]], a, b, c),
 				_lift(poly[idx[t + 2]], a, b, c)
 			)
+
+
+## Fallback for a piece the triangulation rejects (self-touching outline
+## after clipping against slivers): shrink by [constant SHRINK] so touching
+## vertices separate, then emit the parts. Prevents whole ribbon pieces from
+## vanishing.
+static func _emit_shrunk(
+	out: StreetMesher.Surface, poly: PackedVector2Array, a: Vector3, b: Vector3, c: Vector3
+) -> void:
+	var parts: Array = []
+	for q: PackedVector2Array in Geometry2D.offset_polygon(poly, -SHRINK, Geometry2D.JOIN_MITER):
+		if q.size() >= 3 and not Geometry2D.is_polygon_clockwise(q):
+			if not Geometry2D.triangulate_polygon(q).is_empty():
+				parts.append(q)
+	emit_parts(out, parts, a, b, c)
 
 
 ## Lift point [p] onto the plane of triangle a-b-c (barycentric).

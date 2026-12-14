@@ -24,11 +24,13 @@ var is_open := true
 var _leaves: Array[Node3D] = []
 var _signal: MeshInstance3D = null
 var _tween: Tween = null
+## Cabin walls as collision (the GLB cabin is visual only); the door shape blocks when closed.
+var _door_shape: CollisionShape3D = null
 
 
 ## Builds cabin and doors. [cab]/[door] may be missing (then stand-in bodies).
-## [home]: keypad with key W (your own apartment).
-func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false) -> void:
+## [home]: keypad with key W (your own apartment); [art]: building kind, picks the keypad style.
+func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false, art := "") -> void:
 	facing = dir
 	basis = Basis.looking_at(dir, Vector3.UP)
 	if cab != null:
@@ -37,6 +39,8 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false)
 		InteriorLook.apply(mi)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+	else:
+		_add_plain_cab()
 	for side: float in [-1.0, 1.0]:
 		var leaf := Node3D.new()
 		leaf.position = Vector3(side * LEAF * 0.5, 0, -FRONT)
@@ -54,12 +58,13 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false)
 	_signal.material_override = _signal_material(false)
 	add_child(_signal)
 	_place_leaves(1.0)
+	_add_walls()
 	panel = InteriorLiftPanel.new()
 	panel.name = "Tastenfeld"
 	panel.position = PANEL_POS
 	panel.rotation.y = -PI / 2  # front faces into the cabin (-X)
 	add_child(panel)
-	panel.build(floor_count, home)
+	panel.build(floor_count, home, art)
 
 
 ## Doors open ([open] = true) or closed; [signal doors_moved] after the movement.
@@ -67,10 +72,17 @@ func move_doors(open: bool) -> void:
 	if _tween != null:
 		_tween.kill()
 	is_open = open
+	if not open and _door_shape != null:
+		_door_shape.disabled = false
 	_signal.material_override = _signal_material(not open)
 	_tween = create_tween()
 	_tween.tween_method(_place_leaves, 0.0 if open else 1.0, 1.0 if open else 0.0, DOOR_TIME)
-	_tween.tween_callback(func() -> void: doors_moved.emit(open))
+	_tween.tween_callback(
+		func() -> void:
+			if open and _door_shape != null:
+				_door_shape.disabled = true
+			doors_moved.emit(open)
+	)
 
 
 ## Is [local_pos] (room local) inside the cabin?
@@ -84,6 +96,67 @@ func _place_leaves(t: float) -> void:
 	for i: int in _leaves.size():
 		var side := -1.0 if i == 0 else 1.0
 		_leaves[i].position.x = side * (LEAF * 0.5 + t * LEAF * 0.9)
+
+
+## Collision: back, sides, the jambs beside the door and the door itself (off while open).
+func _add_walls() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Kabinenwand"
+	add_child(body)
+	var h := LEAF_HEIGHT + 0.3
+	var w := FRONT * 2.0 + 0.1
+	var jamb := (w - LEAF * 2.0) * 0.5
+	var parts: Array[Array] = [
+		[Vector3(w, h, 0.1), Vector3(0, h * 0.5, FRONT + 0.05)],
+		[Vector3(0.1, h, w), Vector3(-FRONT - 0.05, h * 0.5, 0)],
+		[Vector3(0.1, h, w), Vector3(FRONT + 0.05, h * 0.5, 0)],
+		[Vector3(jamb, h, 0.1), Vector3(-(LEAF + jamb * 0.5), h * 0.5, -FRONT)],
+		[Vector3(jamb, h, 0.1), Vector3(LEAF + jamb * 0.5, h * 0.5, -FRONT)],
+		[Vector3(LEAF * 2.0, h, 0.1), Vector3(0, h * 0.5, -FRONT)],
+	]
+	for part: Array in parts:
+		var box := BoxShape3D.new()
+		box.size = part[0]
+		var cs := CollisionShape3D.new()
+		cs.shape = box
+		cs.position = part[1]
+		body.add_child(cs)
+		_door_shape = cs
+	_door_shape.disabled = is_open
+
+
+## Stand-in cabin without a GLB cabin: back, side walls, ceiling and a door frame.
+func _add_plain_cab() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.METAL
+	mat.metallic = 0.5
+	mat.roughness = 0.4
+	var h := LEAF_HEIGHT + 0.3
+	var w := FRONT * 2.0
+	var parts: Array[Array] = [
+		[Vector3(w, h, 0.06), Vector3(0, h * 0.5, FRONT)],
+		[Vector3(0.06, h, w), Vector3(-FRONT, h * 0.5, 0)],
+		[Vector3(0.06, h, w), Vector3(FRONT, h * 0.5, 0)],
+		[Vector3(w, 0.06, w), Vector3(0, h, 0)],
+		[Vector3(w, 0.3, 0.08), Vector3(0, h - 0.15, -FRONT)],
+		[
+			Vector3((w - LEAF * 2.0) * 0.5, h, 0.08),
+			Vector3(-(LEAF + (w - LEAF * 2.0) * 0.25), h * 0.5, -FRONT)
+		],
+		[
+			Vector3((w - LEAF * 2.0) * 0.5, h, 0.08),
+			Vector3(LEAF + (w - LEAF * 2.0) * 0.25, h * 0.5, -FRONT)
+		],
+	]
+	for part: Array in parts:
+		var box := BoxMesh.new()
+		box.size = part[0]
+		box.material = mat
+		var mi := MeshInstance3D.new()
+		mi.mesh = box
+		mi.position = part[1]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 
 static func _plain_leaf() -> Mesh:

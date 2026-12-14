@@ -7357,6 +7357,12 @@
       "sha256": "46905dae9929148facd84cdd23769de9968a2435fc1dbd01c82c79d5b8482c6b",
       "source_package": "neonpixel-strassenmoebel"
     },
+    "strasse/laterne_kasten.glb": {
+      "file": "laterne_kasten.glb",
+      "group": "strasse",
+      "sha256": "3e80e89e9aceaade09ae22bcf007adfc79fee51b7dcc6abc46487acddea1253d",
+      "source_package": "neonpixel-strassenmoebel"
+    },
     "strasse/litfasssaeule.glb": {
       "file": "litfasssaeule.glb",
       "group": "strasse",

@@ -69,7 +69,9 @@ func apply(room: InteriorRoom, state: Dictionary) -> void:
 	for entry: Variant in state.get("moebel", []):
 		if entry is Dictionary:
 			_spawn_piece(entry as Dictionary, body)
-	var room_h := float(room.model.room_meta.get("hoehe_raum_m", 2.6)) if room.model != null else 2.6
+	var room_h := (
+		float(room.model.room_meta.get("hoehe_raum_m", 2.6)) if room.model != null else 2.6
+	)
 	var wall_id := str(state.get("wand", "wand_spilunke"))
 	for raw_w: Variant in state.get("waende", []):
 		if raw_w is Dictionary:
@@ -91,14 +93,19 @@ func state() -> Dictionary:
 ## Local position of the editor trigger (first wall picture, else wand_slot_0, else west wall).
 func trigger_local_pos(room: InteriorRoom) -> Vector3:
 	for entry: Variant in _state.get("moebel", []):
-		if entry is Dictionary and str((entry as Dictionary).get("teil", "")).begins_with("wandbild"):
+		if (
+			entry is Dictionary
+			and str((entry as Dictionary).get("teil", "")).begins_with("wandbild")
+		):
 			var d := entry as Dictionary
 			return Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
 	if room != null and room.model != null:
 		var slots: Variant = room.model.room_meta.get("wand_slots")
 		if slots is Array and not (slots as Array).is_empty():
 			var s := (slots as Array)[0] as Dictionary
-			return Vector3(float(s.get("x_m", -2.4)), float(s.get("z_m", 1.5)), -float(s.get("y_m", 0.0)))
+			return Vector3(
+				float(s.get("x_m", -2.4)), float(s.get("z_m", 1.5)), -float(s.get("y_m", 0.0))
+			)
 	return Vector3(-2.4, 1.5, 0.0)
 
 
@@ -271,7 +278,14 @@ func _spawn_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody
 	var h := 1.15 if art == "halb" else room_h
 	var sx := maxf(absf(x1 - x0), CUSTOM_WALL_THICK)
 	var sz := maxf(absf(z1 - z0), CUSTOM_WALL_THICK)
-	_add_wall_box("Wand_%s" % uid, Vector3((x0 + x1) * 0.5, HomeEditorSnap.FLOOR_Y + h * 0.5, (z0 + z1) * 0.5), Vector3(sx, h, sz), wall_id, uid, body)
+	_add_wall_box(
+		"Wand_%s" % uid,
+		Vector3((x0 + x1) * 0.5, HomeEditorSnap.FLOOR_Y + h * 0.5, (z0 + z1) * 0.5),
+		Vector3(sx, h, sz),
+		wall_id,
+		uid,
+		body
+	)
 
 
 func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody3D) -> void:
@@ -291,15 +305,38 @@ func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: Stati
 	if side > 0.04:
 		var lo := minf(x0, x1) if horiz else minf(z0, z1)
 		var hi := maxf(x0, x1) if horiz else maxf(z0, z1)
-		var sz_l := Vector3(side, room_h, CUSTOM_WALL_THICK) if horiz else Vector3(CUSTOM_WALL_THICK, room_h, side)
-		var p_a := Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz) if horiz else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
-		var p_b := Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz) if horiz else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
+		var sz_l := (
+			Vector3(side, room_h, CUSTOM_WALL_THICK)
+			if horiz
+			else Vector3(CUSTOM_WALL_THICK, room_h, side)
+		)
+		var p_a := (
+			Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
+			if horiz
+			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
+		)
+		var p_b := (
+			Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
+			if horiz
+			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
+		)
 		_add_wall_box("Wand_%s_a" % uid, p_a, sz_l, wall_id, uid, body)
 		_add_wall_box("Wand_%s_b" % uid, p_b, sz_l, wall_id, uid, body)
 	var top_h := room_h - door_h
 	if top_h > 0.05:
-		var sz_t := Vector3(door_w, top_h, CUSTOM_WALL_THICK) if horiz else Vector3(CUSTOM_WALL_THICK, top_h, door_w)
-		_add_wall_box("Wand_%s_t" % uid, Vector3(cx, HomeEditorSnap.FLOOR_Y + door_h + top_h * 0.5, cz), sz_t, wall_id, uid, null)
+		var sz_t := (
+			Vector3(door_w, top_h, CUSTOM_WALL_THICK)
+			if horiz
+			else Vector3(CUSTOM_WALL_THICK, top_h, door_w)
+		)
+		_add_wall_box(
+			"Wand_%s_t" % uid,
+			Vector3(cx, HomeEditorSnap.FLOOR_Y + door_h + top_h * 0.5, cz),
+			sz_t,
+			wall_id,
+			uid,
+			null
+		)
 	var door_node := instantiate_piece(tuer_id)
 	if door_node != null:
 		door_node.name = "Tuer_%s" % uid
@@ -327,18 +364,52 @@ func _spawn_window_wall(w: Dictionary, wall_id: String, room_h: float, body: Sta
 	if side > 0.04:
 		var lo := minf(x0, x1) if horiz else minf(z0, z1)
 		var hi := maxf(x0, x1) if horiz else maxf(z0, z1)
-		var sz_l := Vector3(side, room_h, CUSTOM_WALL_THICK) if horiz else Vector3(CUSTOM_WALL_THICK, room_h, side)
-		var p_a := Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz) if horiz else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
-		var p_b := Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz) if horiz else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
+		var sz_l := (
+			Vector3(side, room_h, CUSTOM_WALL_THICK)
+			if horiz
+			else Vector3(CUSTOM_WALL_THICK, room_h, side)
+		)
+		var p_a := (
+			Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
+			if horiz
+			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
+		)
+		var p_b := (
+			Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
+			if horiz
+			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
+		)
 		_add_wall_box("Wand_%s_a" % uid, p_a, sz_l, wall_id, uid, body)
 		_add_wall_box("Wand_%s_b" % uid, p_b, sz_l, wall_id, uid, body)
-	var sz_bot := Vector3(win_w, sill_h, CUSTOM_WALL_THICK) if horiz else Vector3(CUSTOM_WALL_THICK, sill_h, win_w)
-	_add_wall_box("Wand_%s_bot" % uid, Vector3(cx, HomeEditorSnap.FLOOR_Y + sill_h * 0.5, cz), sz_bot, wall_id, uid, body)
+	var sz_bot := (
+		Vector3(win_w, sill_h, CUSTOM_WALL_THICK)
+		if horiz
+		else Vector3(CUSTOM_WALL_THICK, sill_h, win_w)
+	)
+	_add_wall_box(
+		"Wand_%s_bot" % uid,
+		Vector3(cx, HomeEditorSnap.FLOOR_Y + sill_h * 0.5, cz),
+		sz_bot,
+		wall_id,
+		uid,
+		body
+	)
 	var top_y := sill_h + win_h
 	var top_h := room_h - top_y
 	if top_h > 0.05:
-		var sz_t := Vector3(win_w, top_h, CUSTOM_WALL_THICK) if horiz else Vector3(CUSTOM_WALL_THICK, top_h, win_w)
-		_add_wall_box("Wand_%s_t" % uid, Vector3(cx, HomeEditorSnap.FLOOR_Y + top_y + top_h * 0.5, cz), sz_t, wall_id, uid, null)
+		var sz_t := (
+			Vector3(win_w, top_h, CUSTOM_WALL_THICK)
+			if horiz
+			else Vector3(CUSTOM_WALL_THICK, top_h, win_w)
+		)
+		_add_wall_box(
+			"Wand_%s_t" % uid,
+			Vector3(cx, HomeEditorSnap.FLOOR_Y + top_y + top_h * 0.5, cz),
+			sz_t,
+			wall_id,
+			uid,
+			null
+		)
 	var win_node := instantiate_piece(win_id)
 	if win_node != null:
 		win_node.name = "Fenster_%s" % uid
@@ -347,7 +418,9 @@ func _spawn_window_wall(w: Dictionary, wall_id: String, room_h: float, body: Sta
 		_holder.add_child(win_node)
 
 
-func _add_wall_box(nm: String, pos: Vector3, sz: Vector3, wall_id: String, uid: String, body: StaticBody3D) -> void:
+func _add_wall_box(
+	nm: String, pos: Vector3, sz: Vector3, wall_id: String, uid: String, body: StaticBody3D
+) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	var box := BoxMesh.new()
@@ -420,7 +493,11 @@ static func _tune_pbr(root: Node) -> void:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
-			if mat != null and mat.emission_enabled and mat.emission_energy_multiplier > MAX_NEON_ENERGY:
+			if (
+				mat != null
+				and mat.emission_enabled
+				and mat.emission_energy_multiplier > MAX_NEON_ENERGY
+			):
 				var copy := mat.duplicate() as StandardMaterial3D
 				copy.emission_energy_multiplier = MAX_NEON_ENERGY
 				mi.set_surface_override_material(s, copy)
