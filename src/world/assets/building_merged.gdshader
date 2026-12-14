@@ -3,6 +3,15 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform float energy_scale = 4.0;
+// Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
+// under the pink-violet city light turns grey, so it takes less of that light
+// and glows faintly in its own color, like the dark green crowns of the look
+// references.
+uniform float foliage_lit_share = 0.3;
+uniform float foliage_self_light = 0.16;
+// Brightest emission channel: above it the tonemapper turns warm windows and
+// shop fronts pure white. Scaling the whole color down keeps its hue.
+uniform float emission_peak = 1.1;
 
 varying float v_energy;
 
@@ -11,8 +20,12 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
-	EMISSION = COLOR.rgb * v_energy;
+	float green = COLOR.g - max(COLOR.r, COLOR.b);
+	float foliage = clamp(green * 6.0, 0.0, 1.0) * step(v_energy, 0.05);
+	ALBEDO = COLOR.rgb * mix(1.0, foliage_lit_share, foliage);
+	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
+	float peak = max(glow.r, max(glow.g, glow.b));
+	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
 	bool window = v_energy > 0.1 && v_energy < 1.5;
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

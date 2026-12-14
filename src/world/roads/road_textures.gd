@@ -3,6 +3,10 @@ extends RefCounted
 ## Generates small pixel textures in code (filter "nearest"), so no
 ## third-party assets are needed. Materials use world-space triplanar UV, so
 ## the tiles repeat seamlessly across mesh boundaries.
+##
+## Wet look (look reference 3_ingame_look): asphalt, sidewalk and plaza use
+## [constant WET_SHADER] with puddles; the slabs are long stones in a running
+## bond with dark joints, each stone slightly different in brightness.
 
 const ASPHALT_SIZE: int = 32
 const ASPHALT_SPECKLE: float = 0.18
@@ -18,6 +22,24 @@ const JOINT_MIX: float = 0.35
 const ASPHALT_METERS: float = 2.3
 const TILE_METERS: float = 4.0
 const ROUGHNESS: float = 0.95
+const WET_SHADER: Shader = preload("res://assets/shaders/wet_ground.gdshader")
+## Sidewalk slabs: texture px per meter, stone size in px (1.0 x 0.5 m),
+## brightness spread per stone and joint width in px.
+const SLAB_TEXTURE: int = 64
+const SLAB_W: int = 16
+const SLAB_H: int = 8
+const SLAB_SPREAD: float = 0.09
+const SLAB_SPECKLE: float = 0.12
+const SLAB_METERS: float = 4.0
+const SLAB_SEED: int = 4711
+## Puddle noise: texture size, noise frequency and seed.
+const PUDDLE_SIZE: int = 128
+const PUDDLE_FREQUENCY: float = 0.035
+const PUDDLE_SEED: int = 99
+## Gloss per surface: asphalt is wetter than the slightly porous slabs.
+const CURB_ROUGHNESS: float = 0.38
+const SLAB_ROUGHNESS: float = 0.36
+const SLAB_PUDDLE_FROM: float = 0.66
 
 
 ## Asphalt with a soft speckle (light and dark pixels).
@@ -86,4 +108,77 @@ static func flat_material(color: Color, unshaded: bool) -> StandardMaterial3D:
 	mat.roughness = ROUGHNESS
 	if unshaded:
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return mat
+
+
+## Sidewalk slabs in a running bond: every stone has its own brightness,
+## joints are dark (left and top edge of each stone).
+static func slab_texture() -> ImageTexture:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SLAB_SEED
+	var img := Image.create(SLAB_TEXTURE, SLAB_TEXTURE, false, Image.FORMAT_RGBA8)
+	var rows: int = SLAB_TEXTURE / SLAB_H
+	var cols: int = SLAB_TEXTURE / SLAB_W
+	for row: int in rows:
+		var shift: int = (row % 2) * (SLAB_W / 2)
+		for col: int in cols:
+			var tone: Color = NeonPalette.SIDEWALK.lightened(rng.randf_range(0.0, SLAB_SPREAD))
+			tone = tone.darkened(rng.randf_range(0.0, SLAB_SPREAD))
+			_paint_slab(img, rng, Vector2i(col * SLAB_W + shift, row * SLAB_H), tone)
+	return ImageTexture.create_from_image(img)
+
+
+static func _paint_slab(img: Image, rng: RandomNumberGenerator, at: Vector2i, tone: Color) -> void:
+	for dy: int in SLAB_H:
+		for dx: int in SLAB_W:
+			var farbe: Color = tone
+			if dx == 0 or dy == 0:
+				farbe = NeonPalette.SLAB_JOINT
+			elif rng.randf() < SLAB_SPECKLE:
+				farbe = (
+					tone.lightened(TILE_LIGHT) if rng.randf() < 0.5 else tone.darkened(TILE_DARK)
+				)
+			img.set_pixel((at.x + dx) % SLAB_TEXTURE, at.y + dy, farbe)
+
+
+## Soft seamless noise for the puddles (red channel 0..1).
+static func puddle_texture() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.seed = PUDDLE_SEED
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = PUDDLE_FREQUENCY
+	noise.fractal_octaves = 2
+	var img: Image = noise.get_seamless_image(PUDDLE_SIZE, PUDDLE_SIZE)
+	return ImageTexture.create_from_image(img)
+
+
+## Wet ground material ([constant WET_SHADER]); [meters] is the size of one
+## albedo tile.
+static func wet_material(texture: Texture2D, meters: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = WET_SHADER
+	mat.set_shader_parameter("albedo_tex", texture)
+	mat.set_shader_parameter("puddle_tex", puddle_texture())
+	mat.set_shader_parameter("tile_meters", meters)
+	return mat
+
+
+## Wet asphalt with speckle and puddles.
+static func wet_asphalt(rng: RandomNumberGenerator) -> ShaderMaterial:
+	return wet_material(asphalt_texture(rng), ASPHALT_METERS)
+
+
+## Wet sidewalk and plaza slabs: a bit rougher, fewer puddles.
+static func wet_slabs() -> ShaderMaterial:
+	var mat := wet_material(slab_texture(), SLAB_METERS)
+	mat.set_shader_parameter("wet_roughness", SLAB_ROUGHNESS)
+	mat.set_shader_parameter("puddle_from", SLAB_PUDDLE_FROM)
+	return mat
+
+
+## Curb: light stone with a wet sheen.
+static func wet_curb() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.CURB
+	mat.roughness = CURB_ROUGHNESS
 	return mat

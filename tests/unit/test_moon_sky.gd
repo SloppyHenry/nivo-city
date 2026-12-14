@@ -9,7 +9,7 @@ const EPS: float = 0.01
 func test_moon_size_and_halo() -> void:
 	var mat := NightEnvironment.make_sky_material()
 	assert_eq(mat.get_shader_parameter("moon_size"), NightEnvironment.MOON_SIZE)
-	assert_true(mat.get_shader_parameter("moon_size") >= 0.05, "Scheibe groer als 0,05")
+	assert_true(mat.get_shader_parameter("moon_size") >= 0.03, "Scheibe mindestens 0,03")
 	assert_eq(mat.get_shader_parameter("moon_halo"), NightEnvironment.MOON_HALO)
 
 

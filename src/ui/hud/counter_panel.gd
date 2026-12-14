@@ -69,6 +69,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_refresh()
 
 
+## true while this card's round runs ([PadHud] closes it only then).
+func is_running() -> bool:
+	return running(_round)
+
+
 ## true while a round runs (no result yet).
 static func running(game: Dictionary) -> bool:
 	return not game.is_empty() and not game.has("ergebnis")

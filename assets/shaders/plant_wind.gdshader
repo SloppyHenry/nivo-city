@@ -15,6 +15,11 @@ uniform float roughness = 0.9;
 uniform float bend_height = 0.3;      // m, from the extra `biege_hoehe_m`
 uniform float stiffness = 1.0;        // from the extra `steifheit` (larger = stiffer)
 uniform float wind_factor = 1.0;      // damping per plant species (tree crowns ~0.3)
+// Night look: green under the violet/magenta city light turns grey (complementary
+// colors). Plants therefore take less of that light and glow faintly in their
+// own color, like the dark green crowns of the look reference.
+uniform float lit_share = 0.55;
+uniform float self_light = 0.2;
 
 // Global parameters, set by PlantMotion at runtime.
 global uniform vec4 plant_wind;       // xy = direction (world XZ), z = strength 0..1, w = gust speed
@@ -59,7 +64,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = albedo.rgb;
+	ALBEDO = albedo.rgb * lit_share;
 	ROUGHNESS = roughness;
-	EMISSION = emission * emission_energy;
+	EMISSION = emission * emission_energy + albedo.rgb * self_light;
 }

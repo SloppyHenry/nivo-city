@@ -282,12 +282,10 @@ func _on_settings_closed() -> void:
 
 ## Keeps [param b] lit up while its overlay is open (it is disabled meanwhile).
 func _show_active(b: NeonButton, on: bool) -> void:
+	NeonMenuStyle.set_lit(b, on)
 	if on:
-		b.set_meta(&"idle_disabled", b.get_theme_stylebox("disabled"))
-		b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("focus"))
 		b.add_theme_color_override("font_disabled_color", NeonPalette.MOON)
-	elif b.has_meta(&"idle_disabled"):
-		b.add_theme_stylebox_override("disabled", b.get_meta(&"idle_disabled") as StyleBox)
+	else:
 		b.remove_theme_color_override("font_disabled_color")
 
 

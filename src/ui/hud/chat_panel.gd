@@ -29,7 +29,8 @@ func _init() -> void:
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_left = MARGIN
 	offset_right = MARGIN + WIDTH
-	offset_bottom = -MARGIN * 6
+	# Above the minimap in the bottom left.
+	offset_bottom = -Minimap.TOP_FROM_BOTTOM - MARGIN
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_lines)
 	_edit.max_length = ChatMessage.MAX_TEXT

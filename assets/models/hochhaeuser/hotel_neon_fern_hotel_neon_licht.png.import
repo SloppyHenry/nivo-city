@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c3f262c4c15f329b57a85c4145d94ce9"
+"md5": "f9e18c1f476071ec37297db08931d791"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/hotel_neon_fern_hotel_neon_licht.png-9c1eb486
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

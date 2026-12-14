@@ -8,20 +8,23 @@ extends WorldEnvironment
 ## Godot's glow is weaker than the reference bloom: the same impression
 ## needs 1.0 instead of the reference strength 0.8.
 const BASE_GLOW_INTENSITY: float = 1.0
-## Threshold before the glow: the reference glowed from 0.72; Godot kicks in earlier
-## because its glow share per pixel is smaller. 0.5: so the lamp head
-## glows in the overview too.
-const GLOW_THRESHOLD: float = 0.5
+## Threshold before the glow: only light sources scatter (lamp heads, neon,
+## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
+## streets glow as well and doubled the brightness of the whole picture.
+const GLOW_THRESHOLD: float = 0.9
 ## Glow spread: the reference blur (radius 0.35) reaches several levels.
 ## Index 0 corresponds to level 1 of [Environment.glow_levels].
 ## Spread: the first levels are stronger than the later ones, because the
 ## reference puts its blur tightly around the bright cores. Level 1 lowered from 1.0 to 0.9
-## against the street blowing out.
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.7, 0.45, 0.3, 0.2]
-## Wide base haze like the reference's UnrealBloom pass. Godot puts the
-## haze over the whole image – too wide; 0.35 brightened the street along the corridor,
-## hence 0.24.
-const GLOW_BLOOM: float = 0.24
+## against the street blowing out; the wide levels 4–6 kept low so a lamp's halo
+## stays close to the lamp instead of fraying far into the sky.
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.6, 0.3, 0.15, 0.08]
+## Base haze: Godot mixes the whole image into the glow regardless of the
+## threshold. 0.24 laid a milky white veil over narrow streets; with
+## the warm glow map 0.16 gives a soft beige haze instead.
+const GLOW_BLOOM: float = 0.16
+## How strongly the glow is tinted with [constant NeonPalette.CITY_GLOW_TINT].
+const GLOW_TINT_STRENGTH: float = 0.85
 ## The reference blends its bloom after the tonemap (UnrealBloomPass).
 ## Godot's glow is a multi-level blur and blends the result as "Mix" by default
 ## – that darkens the bright cores. Additive as in the reference.
@@ -47,21 +50,33 @@ const VOLUMETRIC_DENSITY: float = 0.02
 ## the same values below 1.0. The cores in "street_lamps" and "neon_signs" are
 ## therefore brighter than in the reference – only then does the glow share reach its value.
 const TONEMODE := Environment.TONE_MAPPER_ACES
-const EXPOSURE: float = 0.9
+const EXPOSURE: float = 1.0
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
 const MOON_ENERGY: float = 0.45
+## Specular share of the moonlight: on the wet ground a full share mirrors the
+## moon as a wide white glare over sidewalk and road.
+const MOON_SPECULAR: float = 0.08
 const SHADOW_DISTANCE_LOW: float = 60.0
 const SHADOW_DISTANCE_HIGH: float = 140.0
 const SKY_SHADER: Shader = preload("res://assets/shaders/night_sky.gdshader")
-const MOON_SIZE: float = 0.05
-const MOON_GLOW: float = 1.4
+## Moon disc: a little smaller, and its brightness just below the glow
+## threshold, so it stays a clean disc instead of a blown-out glow ball.
+const MOON_SIZE: float = 0.035
+const MOON_GLOW: float = 0.85
 ## The halo around the disc: angle until it reaches zero, and its strength.
-const MOON_HALO: float = 0.22
-const MOON_HALO_ENERGY: float = 0.35
+## Narrow and faint, a soft rim of light rather than a white patch.
+const MOON_HALO: float = 0.12
+const MOON_HALO_ENERGY: float = 0.12
 ## Bright band above the horizon (direction height 0..1) against which
 ## mountain ridges stand out as a silhouette.
 const HORIZON_WIDTH: float = 0.12
+## Screen space reflections (option "ssr") for the wet streets: enough steps
+## for the long reflections of the neon signs, soft fade at the edges.
+const SSR_STEPS: int = 64
+const SSR_FADE_IN: float = 0.1
+const SSR_FADE_OUT: float = 1.5
+const SSR_DEPTH_TOLERANCE: float = 0.3
 
 var _moon: DirectionalLight3D
 
@@ -83,8 +98,8 @@ func _create_environment() -> Environment:
 	env.background_color = NeonPalette.NIGHT_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = (
-		NeonPalette.hdr(NeonPalette.AMBIENT_SKY, AMBIENT_SKY_ENERGY)
-		+ NeonPalette.hdr(NeonPalette.AMBIENT, AMBIENT_FILL_ENERGY)
+		NeonPalette.hdr(NeonPalette.CITY_AMBIENT_SKY, AMBIENT_SKY_ENERGY)
+		+ NeonPalette.hdr(NeonPalette.CITY_AMBIENT, AMBIENT_FILL_ENERGY)
 	)
 	env.ambient_light_energy = AMBIENT_ENERGY
 	env.tonemap_mode = TONEMODE
@@ -95,23 +110,33 @@ func _create_environment() -> Environment:
 	for i: int in GLOW_LEVELS.size():
 		env.set_glow_level(i + 1, GLOW_LEVELS[i])
 	env.glow_bloom = GLOW_BLOOM
+	env.glow_map = WarmGrade.glow_tint()
+	env.glow_map_strength = GLOW_TINT_STRENGTH
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 0.0
 	env.fog_depth_curve = FOG_DEPTH_CURVE
-	env.fog_light_color = NeonPalette.FOG
+	env.fog_light_color = NeonPalette.CITY_FOG
 	env.fog_sky_affect = 0.0
-	env.volumetric_fog_albedo = NeonPalette.FOG
+	env.volumetric_fog_albedo = NeonPalette.CITY_FOG
 	env.volumetric_fog_density = VOLUMETRIC_DENSITY
+	env.ssr_max_steps = SSR_STEPS
+	env.ssr_fade_in = SSR_FADE_IN
+	env.ssr_fade_out = SSR_FADE_OUT
+	env.ssr_depth_tolerance = SSR_DEPTH_TOLERANCE
 	env.adjustment_enabled = true
+	env.adjustment_color_correction = WarmGrade.correction_curve()
 	return env
 
 
-## Sky texture from the shader: gradient, stars and moon disc.
+## Sky texture from the shader: gradient, voxel clouds, stars and moon disc.
 func _create_sky() -> Sky:
 	var sky := Sky.new()
 	sky.sky_material = make_sky_material()
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	# The drifting clouds use TIME: AUTOMATIC would switch to REALTIME, which
+	# needs a 256 px radiance map. QUALITY re-renders the 32 px map instead.
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	return sky
 
 
@@ -122,6 +147,8 @@ static func make_sky_material() -> ShaderMaterial:
 	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
 	mat.set_shader_parameter("horizon_color", NeonPalette.HORIZON_GLOW)
 	mat.set_shader_parameter("horizon_width", HORIZON_WIDTH)
+	mat.set_shader_parameter("cloud_color", NeonPalette.CLOUD)
+	mat.set_shader_parameter("cloud_rim_color", NeonPalette.CLOUD_RIM)
 	mat.set_shader_parameter("star_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
 	mat.set_shader_parameter("moon_direction", MOON_DIRECTION.normalized())
@@ -138,6 +165,7 @@ func _create_moon() -> DirectionalLight3D:
 	light.name = "MoonLight"
 	light.light_color = NeonPalette.MOON
 	light.light_energy = MOON_ENERGY
+	light.light_specular = MOON_SPECULAR
 	# Two shadow cascades instead of four: enough for 60 m, and every cascade
 	# draws the building cells completely.
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

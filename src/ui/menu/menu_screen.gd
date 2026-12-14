@@ -33,6 +33,7 @@ func _init(
 	panel.name = "Panel"
 	panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
 	center.add_child(panel)
+	NeonMenuStyle.glass_panel(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	panel.add_child(col)
@@ -85,6 +86,7 @@ func add_button(label: String, cb: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(cb)
 	list.add_child(b)
+	NeonMenuStyle.glassify.call_deferred(b)
 	return b
 
 

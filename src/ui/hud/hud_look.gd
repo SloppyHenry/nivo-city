@@ -15,6 +15,14 @@ var shift := NeonPalette.NEON_GREEN
 var standing := NeonPalette.NEON_GREEN
 var street := NeonPalette.NEON_PINK
 var money := NeonPalette.NEON_YELLOW
+var people := NeonPalette.NEON_CYAN
+var place := NeonPalette.NEON_PINK
+var sun := NeonPalette.NEON_YELLOW
+var mission := NeonPalette.NEON_CYAN
+## Edge of the active hotbar slot and the first menu button.
+var active := NeonPalette.NEON_VIOLET
+## Edge of idle tiles (hotbar slots, menu buttons, minimap buttons).
+var tile := Color(NeonPalette.NEON_VIOLET, 0.45)
 var text := NeonPalette.UI_TEXT
 var dim := NeonPalette.UI_TEXT_DIM
 
@@ -36,4 +44,7 @@ static func of(style: int) -> HudLook:
 			look.shift = calm
 			look.standing = NeonPalette.WATER_SPARK
 			look.street = NeonPalette.WATER_SPARK
+			look.mission = calm
+			look.active = NeonPalette.WATER_SPARK
+			look.tile = Color(calm, 0.6)
 	return look

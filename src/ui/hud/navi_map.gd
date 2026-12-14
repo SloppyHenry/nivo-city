@@ -11,6 +11,7 @@ signal requested(build: Callable)
 const KEY := KEY_M
 const TITLE := "NAVI  [M]"
 const HELP := "Klick: Ziel · A: Auto · L: Ladesäule\nEntf: löschen · Z: zu mir · Rad: Zoom"
+const PAD_HELP := "A: zum Auto · Y: Ladesäule · X: löschen\nRB: zu mir · B: schließen"
 const FONT_SIZE := 8
 ## North up: forward is -z.
 const NORTH := PI
@@ -46,11 +47,12 @@ func _init(source: Minimap) -> void:
 	add_to_group(MouseCapture.OVERLAY_GROUP)
 	set_anchors_preset(Control.PRESET_CENTER)
 	_fit(Vector2(SIDE_PX, SIDE_PX))
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.92)
-	box.border_color = NeonPalette.NEON_CYAN
-	box.set_border_width_all(1)
+	var look := HudLook.of(SettingsOptions.HudStyle.NEON)
+	var box := HudParts.glass_box(look, look.profile, 8, Vector2.ZERO)
+	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.94)
+	box.shadow_size = 0
 	add_theme_stylebox_override("panel", box)
+	HudSheen.attach(self, look.profile, 8)
 	clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_paint)
@@ -213,7 +215,8 @@ func _paint() -> void:
 
 
 func _update_text() -> void:
-	var lines := [TITLE, HudInfo.navi_text(minimap.navi()), HELP]
+	var help := PadMode.text(PAD_HELP) if PadMode.active() else HELP
+	var lines := [TITLE, HudInfo.navi_text(minimap.navi()), help]
 	if not _note.is_empty():
 		lines.append(_note)
 	_text.clear()
@@ -225,6 +228,7 @@ func _update_text() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible and is_inside_tree():
+		_update_text()
 		_fit(get_viewport_rect().size)
 		_drawn = []
 	if what == NOTIFICATION_RESIZED:

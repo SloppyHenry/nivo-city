@@ -44,7 +44,22 @@ func test_every_style_draws_the_info() -> void:
 		body.show_info({"shown": false})
 		assert_false(body.visible, "Stil %d versteckt" % style)
 		body.free()
-	assert_true(HudView.body_for(SettingsOptions.HudStyle.SCHLICHT) is HudPlain)
+	var plain := HudView.body_for(SettingsOptions.HudStyle.SCHLICHT)
+	assert_true(plain is HudFramed)
+	plain.free()
+
+
+func test_date_place_and_slots() -> void:
+	assert_eq(HudInfo.date_text(0.0), "Di, 10. Dez. 2030")
+	assert_eq(HudInfo.date_text(180.0), "Mi, 11. Dez. 2030", "ab Mitternacht der nächste Tag")
+	assert_eq(HudInfo.place({}), HudInfo.CITY)
+	var items := []
+	for i: int in 10:
+		items.append({"id": "x%d" % i, "anzahl": i + 1})
+	var slots := HudInfo.slots(items)
+	assert_eq(slots.size(), HudInfo.SLOTS)
+	assert_eq(slots[2], {"name": "x2", "count": 3})
+	assert_eq(HudFramed.coords_text(Vector2(124.5, 78.25)), "X: 124.5  Y: 78.2")
 
 
 func test_test_booking_appears_later_not_at_once() -> void:
@@ -73,3 +88,9 @@ func test_test_booking_appears_later_not_at_once() -> void:
 	view.free()
 	host.free()
 	client.free()
+
+
+func test_card_title_split() -> void:
+	assert_eq(HudCard.split("INVENTAR  [I]\n(leer)"), ["Inventar", "I", "(leer)"])
+	assert_eq(HudCard.split("AUFTRÄGE  [J]"), ["Aufträge", "J", ""])
+	assert_eq(HudCard.split("Ohne Taste\na\nb"), ["Ohne taste", "", "a\nb"])

@@ -136,7 +136,9 @@ static func _inputs(theme: Theme, pad: float) -> void:
 
 
 static func _slider(theme: Theme) -> void:
-	var track := NeonMenuStyle.box(NeonPalette.FOG, Color(NeonPalette.NEON_VIOLET, 0.45), 2, 0.0, 3.0)
+	var track := NeonMenuStyle.box(
+		NeonPalette.FOG, Color(NeonPalette.NEON_VIOLET, 0.45), 2, 0.0, 3.0
+	)
 	track.content_margin_top = 3.0
 	track.content_margin_bottom = 3.0
 	theme.set_stylebox("slider", "HSlider", track)
@@ -171,11 +173,13 @@ static func _menu_entries(theme: Theme) -> void:
 	theme.set_stylebox("focus", MENU_ENTRY, _entry(NeonMenuStyle.entry_active()))
 	theme.set_stylebox("pressed", MENU_ENTRY, _entry(NeonMenuStyle.entry_active()))
 	theme.set_stylebox("disabled", MENU_ENTRY, _entry(NeonMenuStyle.entry_idle()))
-	theme.set_color("font_color", MENU_ENTRY, NeonPalette.UI_TEXT)
+	theme.set_color("font_color", MENU_ENTRY, NeonPalette.MOON)
 	theme.set_color("font_hover_color", MENU_ENTRY, NeonPalette.UI_TEXT)
 	theme.set_color("font_focus_color", MENU_ENTRY, NeonPalette.MOON)
 	theme.set_color("font_pressed_color", MENU_ENTRY, NeonPalette.MOON)
-	theme.set_color("font_disabled_color", MENU_ENTRY, NeonPalette.UI_TEXT.lerp(NeonPalette.UI_TEXT_DIM, 0.4))
+	theme.set_color(
+		"font_disabled_color", MENU_ENTRY, NeonPalette.UI_TEXT.lerp(NeonPalette.UI_TEXT_DIM, 0.15)
+	)
 	var medium := UiFonts.sans_medium()
 	if medium != null:
 		theme.set_font("font", MENU_ENTRY, medium)

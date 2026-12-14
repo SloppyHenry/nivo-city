@@ -14,7 +14,7 @@ const TAB_INFO: PackedStringArray = [
 	"Bestimmt die allgemeine Grafikqualität des Spiels.",
 	"Fenster, Auflösung, Bildrate und Bildanpassung.",
 	"Lautstärken von Musik, Effekten und Stadt.",
-	"Maus, Kamera und Tastenbelegung.",
+	"Maus, Controller und Steam Deck: Kamera, Gyro, Vibration, Belegung.",
 	"Verbindet die Begleit-App auf dem Handy.",
 ]
 
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.35)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
+	NeonMenuStyle.glass_panel(_panel)
 	_build_frame()
 	_tabs.tab_changed.connect(_on_tab_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -76,7 +77,7 @@ func dock_beside_menu() -> void:
 	_panel.offset_top = 28.0
 	_panel.offset_right = -20.0
 	_panel.offset_bottom = -24.0
-	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.15)
+	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.0)
 
 
 ## Picture of the scene behind the dialog, for the preview frame.

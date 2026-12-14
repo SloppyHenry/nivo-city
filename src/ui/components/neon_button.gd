@@ -30,9 +30,16 @@ func _ready() -> void:
 	pressed.connect(_on_pressed_sound)
 	_hover_sound = _make_player(SoundPaths.UI_HOVER)
 	_click_sound = _make_player(SoundPaths.UI_CLICK)
+	# Deferred: the menu sets its theme only after the children's _ready.
+	_dress.call_deferred()
+
+
+## Icon (if any), then the violet-to-blue glass instead of the theme boxes.
+func _dress() -> void:
 	if icon_id != &"":
-		# Deferred: the menu sets its theme only after the children's _ready.
-		_add_icon.call_deferred()
+		_add_icon()
+	NeonMenuStyle.glassify(self)
+	_normal_box = get_theme_stylebox("normal")
 
 
 ## Icon on the left and the text moved to make room for it.
@@ -41,7 +48,6 @@ func _add_icon() -> void:
 		var sb := get_theme_stylebox(state).duplicate() as StyleBox
 		sb.content_margin_left = ICON_INDENT
 		add_theme_stylebox_override(state, sb)
-	_normal_box = get_theme_stylebox("normal")
 	var ic := NeonMenuIcon.new(icon_id, NeonPalette.UI_TEXT, 11.0, 1.2)
 	ic.anchor_top = 0.5
 	ic.anchor_bottom = 0.5

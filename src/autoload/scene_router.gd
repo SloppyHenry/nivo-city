@@ -29,6 +29,14 @@ func _ready() -> void:
 	_build_overlay()
 	_add_fps_overlay()
 	_add_music()
+	_add_reference_overlay()
+
+
+## Development only: reference pictures over the game (tools/dev/ui/reference_overlay.gd).
+func _add_reference_overlay() -> void:
+	const PATH := "res://tools/dev/ui/reference_overlay.gd"
+	if OS.is_debug_build() and ResourceLoader.exists(PATH):
+		add_child((load(PATH) as GDScript).new() as Node)
 
 
 ## Sets the game logo as the app icon at runtime. Needed so the macOS dock shows the logo instead

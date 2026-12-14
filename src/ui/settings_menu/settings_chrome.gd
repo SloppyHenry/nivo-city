@@ -96,6 +96,7 @@ static func side_column(parent: Control, preview: Texture2D) -> Dictionary:
 	var info := PanelContainer.new()
 	info.add_theme_stylebox_override("panel", NeonMenuStyle.card(6.0))
 	info.custom_minimum_size.y = 44.0
+	NeonMenuStyle.glass_panel(info, NeonMenuBg.Kind.CARD, 5.0)
 	col.add_child(info)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)

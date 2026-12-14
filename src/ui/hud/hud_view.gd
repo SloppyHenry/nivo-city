@@ -6,6 +6,10 @@ extends Control
 
 ## Seconds between refreshes for the shift countdown.
 const REFRESH := 1.0
+## Group of the HUD view, so other UIs (furnishing mode) show the same clock and date.
+const GROUP := &"hud_view"
+## Node name of the body's mouse menu buttons; pad mode swaps them for the [PadDock].
+const MENU_BUTTONS := &"MenuButtons"
 
 ## The values shown last (see [method HudInfo.of]).
 var info: Dictionary = {"shown": false}
@@ -13,11 +17,16 @@ var info: Dictionary = {"shown": false}
 var _state: ClientState = null
 var _style := -1
 var _body: HudBody = null
+var _dock: PadDock = null
+## Pad mode shown last (-1 = not yet), see [PadMode].
+var _pad := -1
 var _left := 0.0
+var _pos := Vector2.INF
 
 
 func _init() -> void:
 	name = "HudView"
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -25,6 +34,12 @@ func _init() -> void:
 func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
 	use_style(Settings.data.display.hud_style)
+
+
+## The values shown by the HUD in [param tree] ({"shown": false} without one).
+static func current_info(tree: SceneTree) -> Dictionary:
+	var view := tree.get_first_node_in_group(GROUP) as HudView
+	return {"shown": false} if view == null else view.info
 
 
 ## Shows snapshot [param state].
@@ -42,22 +57,53 @@ func use_style(style: int) -> void:
 		_body.queue_free()
 	_body = body_for(style)
 	add_child(_body)
+	if _dock != null:
+		_dock.queue_free()
+	_dock = PadDock.new(HudLook.of(style), GameContext.net_mode != GameContext.Net.NONE)
+	add_child(_dock)
+	_pad = -1
 	_body.show_info(info)
+	if _pos != Vector2.INF:
+		_body.show_pose(_pos)
+
+
+## Player position ([signal PlayerModeSwitch.pose_changed]); the coordinates in the HUD.
+func show_pose(pos: Vector2, _heading: float, _mode: int) -> void:
+	if pos.distance_to(_pos) < 0.05:
+		return
+	_pos = pos
+	if _body != null:
+		_body.show_pose(pos)
 
 
 ## A new body for [param style].
 static func body_for(style: int) -> HudBody:
-	if style == SettingsOptions.HudStyle.SCHLICHT:
-		return HudPlain.new()
 	return HudFramed.new(HudLook.of(style))
 
 
 func _process(delta: float) -> void:
+	_show_pad_mode()
 	_left -= delta
 	if _left <= 0.0:
 		_left = REFRESH
 		if not str(info.get("shift", "")).is_empty():
 			_refresh()
+
+
+## Pad mode: the [PadDock] replaces the mouse menu buttons (only while the HUD is shown).
+func _show_pad_mode() -> void:
+	var pad := int(PadMode.active())
+	if pad == _pad or _body == null:
+		return
+	_pad = pad
+	if _state != null:
+		_refresh()
+	_dock.visible = pad == 1 and _body.visible
+	var buttons := _body.get_node_or_null(NodePath(MENU_BUTTONS)) as Control
+	if buttons != null:
+		buttons.visible = pad == 0
+	if not _body.visible:
+		_pad = -1
 
 
 func _on_settings_changed(section: StringName) -> void:
@@ -67,5 +113,7 @@ func _on_settings_changed(section: StringName) -> void:
 
 func _refresh() -> void:
 	info = HudInfo.of(_state, LifeRules.unix_now())
+	if PadMode.active() and info.has("goal"):
+		info["goal"] = str(info["goal"]).replace("[J]", "[←]")
 	if _body != null:
 		_body.show_info(info)

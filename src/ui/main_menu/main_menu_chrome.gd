@@ -36,6 +36,7 @@ static func add_player_card(root: Control) -> PanelContainer:
 	card.offset_top = -60.0
 	card.offset_bottom = -30.0
 	root.add_child(card)
+	NeonMenuStyle.glass_panel(card, NeonMenuBg.Kind.CARD, 5.0)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	card.add_child(row)

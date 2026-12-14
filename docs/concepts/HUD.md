@@ -13,9 +13,15 @@ same `ClientState` and differ only in how they draw it.
 
 In the game (`src/ui/hud/`): `HudView` reads `display.hud_style` (default Gedämpft) and swaps its
 body when the setting changes; `HudInfo` turns the snapshot into display values; `HudFramed` draws
-Neon and Gedämpft (colours from `HudLook`), `HudPlain` draws Schlicht. Built so far: profile with
-name, standing and street cred; clock, cash and bank; the next goal (taken order or open offers);
-the running shift with progress. Everything else in the table below follows with its system. Base resolution 640×360 like the rest of the UI, every size below is
+all three styles in one layout (colours and panels from `HudLook`; Schlicht draws no panels and
+outlines the text). Layout since 2026-12 (reference screenshot): profile card top left (avatar,
+name, "Ansehen · Street", bar) with cash and bank chips beside it; top right clock with game date,
+place with coordinates and the "Aktive Mission" card (goal, shift with time and bar); minimap
+bottom left as a rounded square with "N" and +/− zoom, chat above it; hotbar with the first 8
+item stacks bottom centre; menu buttons bottom right (J orders, I inventory, O settings, ESC).
+The I/J/K cards (`HudCard`) and the big map use the same glass panels; the key hint is a glass
+pill top centre that fades out after 6 s (`HudHint`). The furnishing mode reads clock and date
+from the HUD (`HudView.current_info`), so both show the same game time. Everything else in the table below follows with its system. Base resolution 640×360 like the rest of the UI, every size below is
 in UI pixels.
 
 ## 1. What the HUD has to show
@@ -73,8 +79,8 @@ Rules:
 3. **One colour per meaning** (from `NeonPalette`): cyan = navigation/system, yellow = money,
    green = standing/legal, pink = street cred/shady, orange/red = heat and danger, violet = social
    (chat, contacts, NivOS).
-4. **One frame style:** dark panel `SIGN_PANEL` at 85 %, 1 px neon border, a 2 px cut corner top
-   left like a neon sign. Fonts: Silkscreen for labels and headings, IBM Plex Mono for numbers.
+4. **One frame style:** rounded glass panel (`HudParts.glass`), 1 px violet border, glow only in
+   Neon. Fonts as in the menus: IBM Plex Sans for words, IBM Plex Mono for numbers.
 5. **Situational blocks:** vehicle cluster only in the car, shift bar only during a shift, heat only
    above 0, network badge only when hosting or connected.
 6. **Display only.** Every block reads from `ClientState`, no logic in GDScript beyond formatting
@@ -91,3 +97,11 @@ Rules:
 5. `VehicleCluster` (speed, indicators, battery) and `Minimap` (top view render or road graph).
 6. `ToastStack` for notifications, `HeatMeter` once heat exists.
 7. Windows (I/J/K) moved onto `HudFrame` with tabs and gamepad navigation.
+
+## 4. Controller mode
+
+With a pad (or always, setting `controls.pad_hud`) the HUD switches to its pad layout, see
+[CONTROLLER.md](CONTROLLER.md): `PadDock` (a D-pad cross with ← orders, → inventory, ↓ map,
+↑ chat and Start) replaces the mouse menu buttons bottom right, the I/J/K cards show the pad
+button in their title chip and pad buttons in their hints, the navi map shows its pad help, and
+`PadHud` turns pad presses into the keys of the open window.

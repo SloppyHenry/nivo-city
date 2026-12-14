@@ -1,11 +1,23 @@
 class_name HudInfo
 extends RefCounted
 ## What the HUD shows, computed from a [ClientState] snapshot. Pure formatting, no nodes:
-## every HUD style ([HudFramed], [HudPlain]) draws the same dictionary.
+## every HUD style ([HudFramed]) draws the same dictionary.
 ##
 ## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street`
 ## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`
-## (next goal, then battery and navigation, one per line).
+## (next goal, then battery and navigation, one per line), `date` ("Di, 10. Dez. 2030"),
+## `day` (true by day), `place` (where the player is), `slots` (first [constant SLOTS] item
+## stacks {name, count}).
+
+## Item slots in the hotbar.
+const SLOTS := 8
+## The game calendar starts on this day (Unix time, noon) and moves one day per 24 game hours.
+const FIRST_DAY := 1923134400
+const WEEKDAYS := ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+const MONTHS := [
+	"Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."
+]
+const CITY := "Neontal"
 
 
 ## The display values for [param state]; [param now] is the client's Unix time (display only).
@@ -14,9 +26,14 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		return {"shown": false}
 	var ruf: Variant = state.life.get("ruf")
 	var rep: Dictionary = ruf if ruf is Dictionary else {}
+	var hours := SaveGame.clock_hours(state.clock_seconds)
 	var info := {
 		"shown": true,
-		"clock": SaveGame.clock_text(SaveGame.clock_hours(state.clock_seconds)),
+		"clock": SaveGame.clock_text(hours),
+		"date": date_text(state.clock_seconds),
+		"day": hours >= 6.0 and hours < 20.0,
+		"place": place(state.spot),
+		"slots": slots(state.life.get("inventar", [])),
 		"cash": cr(state.cash),
 		"bank": cr(state.bank) if state.bank != 0 else "",
 		"name": state.name,
@@ -32,6 +49,36 @@ static func of(state: ClientState, now: int) -> Dictionary:
 	}
 	info.merge(shift(state.life, now))
 	return info
+
+
+## "Di, 10. Dez. 2030" for the game day of [param play_seconds] (the clock starts at 21:00).
+static func date_text(play_seconds: float) -> String:
+	var day := int(floor((21.0 + play_seconds / 60.0) / 24.0))
+	var d := Time.get_datetime_dict_from_unix_time(FIRST_DAY + day * 86400)
+	return "%s, %d. %s %d" % [WEEKDAYS[d["weekday"]], d["day"], MONTHS[d["month"] - 1], d["year"]]
+
+
+## Where the player is: inside a home or building, otherwise the city.
+static func place(spot: Dictionary) -> String:
+	var where: Variant = spot.get("ort")
+	if not where is Dictionary:
+		return CITY
+	if ServerPlace.is_home(where):
+		return "Zuhause"
+	var stock := int((where as Dictionary).get("stock", 0))
+	return "Gebäude · %d. OG" % stock if stock > 0 else "Gebäude"
+
+
+## The first [constant SLOTS] stacks of [param items] as {name, count}.
+static func slots(items: Variant) -> Array:
+	var out := []
+	if not items is Array:
+		return out
+	for entry: Variant in (items as Array).slice(0, SLOTS):
+		if entry is Dictionary:
+			var name := str(entry.get("name", entry.get("id", "?")))
+			out.append({"name": name, "count": int(entry.get("anzahl", 1))})
+	return out
 
 
 ## "21:30 · 200 CR" for [param info].

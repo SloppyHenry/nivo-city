@@ -13,14 +13,32 @@ const AMBIENT := Color("2a2150")
 ## Sky share of the ambient light as in the look reference (hemisphere light from above).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
+## The 3D city's night light: the colors above shifted a little from blue toward
+## rose, so the streets feel warm and inviting. Menus keep the colors above.
+const CITY_AMBIENT := Color("42224f")
+const CITY_AMBIENT_SKY := Color("663c8c")
+const CITY_FOG := Color("2c0e32")
+## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
+## neon stays pink instead of turning salmon red), and where the color curve
+## maps mid gray (0.6) and white: midtones only a touch warmer (taking blue out
+## of the mids turned violet walls reddish), highlights cream instead of white.
+const CITY_GLOW_TINT := Color("ffeedd")
+const CITY_GRADE_MID := Color("a09a92")
+const CITY_GRADE_HIGH := Color("fff2db")
 ## Bright strip at the horizon; mountain ridges stand out against it as silhouettes.
 const HORIZON_GLOW := Color("2e1a5c")
+
+## Voxel clouds in the night sky: just above the sky color, rim in the horizon tone.
+const CLOUD := Color("140a26")
+const CLOUD_RIM := Color("2e1a5c")
 
 # --- Ground & street ------------------------------------------------------
 const ASPHALT := Color("15131d")
 const SIDEWALK := Color("2a2536")
 const CURB := Color("3a3448")
 const SIDEWALK_JOINT := Color("5a4a86")
+## Dark joints between the sidewalk slabs (wet look).
+const SLAB_JOINT := Color("15121e")
 const MARKING_WHITE := Color("bbbbcc")
 const MARKING_YELLOW := Color("e0b830")
 

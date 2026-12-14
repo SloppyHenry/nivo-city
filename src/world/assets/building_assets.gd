@@ -12,7 +12,8 @@ const FIGURE_GROUP := "menschen"
 const FIGURE_GROUPS: Array[String] = ["menschen", "nivopixelv2", "pommesbude", "strassenkehren"]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
-## Entrance door leaves: the doorway is open, as the interior collision already treats it.
+## Entrance door leaves: not merged into the near mesh; [EntranceDoors] shows them
+## separately and slides them open when the figure comes close.
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",

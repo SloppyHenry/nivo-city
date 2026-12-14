@@ -6,11 +6,18 @@ const SIZE := UiFonts.SIZE
 const SIZE_SMALL := 8
 
 
-## A label in the mono font; [param outline] gives a dark edge for frameless styles.
-static func label(color: Color, size := SIZE, outline := false, medium := false) -> Label:
+## A label; mono for numbers, [param sans] for words like the menus (IBM Plex Sans).
+## [param outline] gives a dark edge for frameless styles.
+static func label(
+	color: Color, size := SIZE, outline := false, medium := false, sans := false
+) -> Label:
 	var out := Label.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font := UiFonts.mono_medium() if medium else UiFonts.mono()
+	var font: Font
+	if sans:
+		font = UiFonts.sans_medium() if medium else UiFonts.sans()
+	else:
+		font = UiFonts.mono_medium() if medium else UiFonts.mono()
 	if font != null:
 		out.add_theme_font_override("font", font)
 	out.add_theme_font_size_override("font_size", size)
@@ -58,6 +65,47 @@ static func frame(look: HudLook, edge: Color) -> PanelContainer:
 		box.shadow_color = Color(edge, 0.35)
 		box.shadow_size = look.glow
 	out.add_theme_stylebox_override("panel", box)
+	return out
+
+
+## A rounded glass panel (the look of the reference HUD): dark violet fill, 1 px edge in
+## [param edge], a soft glow in NEON; nothing visible in SCHLICHT (only the padding). [param radius] and [param pad] in UI pixels.
+static func glass(look: HudLook, edge: Color, radius := 5, pad := Vector2(5, 3)) -> PanelContainer:
+	var out := PanelContainer.new()
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.add_theme_stylebox_override("panel", glass_box(look, edge, radius, pad))
+	HudSheen.attach(out, edge, radius, look.glow > 0)
+	return out
+
+
+## The style box of [method glass].
+static func glass_box(
+	look: HudLook, edge: Color, radius := 5, pad := Vector2(5, 3)
+) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.22), look.panel_alpha)
+	box.border_color = edge
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(radius)
+	box.anti_aliasing = true
+	box.anti_aliasing_size = 0.6
+	box.content_margin_left = pad.x
+	box.content_margin_right = pad.x
+	box.content_margin_top = pad.y
+	box.content_margin_bottom = pad.y
+	if not look.framed:
+		box.bg_color = Color(0, 0, 0, 0)
+		box.set_border_width_all(0)
+	elif look.glow > 0:
+		box.shadow_color = Color(edge, 0.35)
+		box.shadow_size = look.glow
+	return box
+
+
+## A vector icon ([HudIcon]) of [param side] pixels.
+static func icon(id: StringName, color: Color, side := 10.0) -> NeonVectorIcon:
+	var out := HudIcon.new(id, color, side, 1.2)
+	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return out
 
 

@@ -17,7 +17,7 @@ static var accent: Color = NeonPalette.NEON_VIOLET.lerp(NeonPalette.NEON_PINK, 0
 ## Light rim of selected surfaces.
 static var rim: Color = NeonPalette.NEON_VIOLET.lerp(NeonPalette.MOON, 0.45)
 ## Color of section headings.
-static var heading_color: Color = NeonPalette.SCHEME_VIOLET_COOL.lerp(NeonPalette.NEON_CYAN, 0.25)
+static var heading_color: Color = NeonPalette.SCHEME_VIOLET_COOL.lerp(NeonPalette.NEON_CYAN, 0.4)
 
 
 ## Rounded box; [param glow] > 0 adds a neon halo in [param edge].
@@ -117,7 +117,7 @@ static func style_button(b: Button, primary: bool = false) -> void:
 	b.add_theme_stylebox_override("pressed", entry_active())
 	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), rim, RADIUS, 4.0, 6.0, 3.0, 2))
 	b.add_theme_stylebox_override("disabled", entry_disabled())
-	b.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
+	b.add_theme_color_override("font_color", NeonPalette.MOON)
 	b.add_theme_color_override("font_hover_color", NeonPalette.MOON)
 	b.add_theme_color_override("font_focus_color", NeonPalette.MOON)
 	b.add_theme_color_override("font_pressed_color", NeonPalette.MOON)
@@ -125,6 +125,61 @@ static func style_button(b: Button, primary: bool = false) -> void:
 	var medium := UiFonts.sans_medium()
 	if medium != null:
 		b.add_theme_font_override("font", medium)
+	glassify(b, primary)
+
+
+## Replaces the button's boxes by invisible ones (same spacing) and draws the
+## violet-to-blue glass behind it instead; it follows hover, focus and disabled.
+static func glassify(b: Button, primary: bool = false) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var src := b.get_theme_stylebox(state)
+		var sb := StyleBoxFlat.new()
+		if src != null:
+			for side: int in 4:
+				sb.set_content_margin(side as Side, src.get_content_margin(side as Side))
+		sb.bg_color = Color(0, 0, 0, 0)
+		b.add_theme_stylebox_override(state, sb)
+	b.set_meta(&"glass_primary", primary)
+	var bg := b.get_node_or_null("NeonMenuBg") as NeonMenuBg
+	if bg == null:
+		bg = NeonMenuBg.new(NeonMenuBg.Kind.IDLE, RADIUS)
+		b.add_child(bg)
+		b.draw.connect(_refresh_glass.bind(b, bg))
+	b.queue_redraw()
+
+
+## Keeps a button lit (e.g. the menu entry whose overlay is open).
+static func set_lit(b: Button, on: bool) -> void:
+	b.set_meta(&"glass_lit", on)
+	b.queue_redraw()
+
+
+static func _refresh_glass(b: Button, bg: NeonMenuBg) -> void:
+	var lit := bool(b.get_meta(&"glass_lit", false)) or bool(b.get_meta(&"glass_primary", false))
+	var kind := NeonMenuBg.Kind.IDLE
+	if lit or (b.focus_mode != Control.FOCUS_NONE and b.has_focus()) or b.button_pressed:
+		kind = NeonMenuBg.Kind.ACTIVE
+	elif b.disabled:
+		kind = NeonMenuBg.Kind.DISABLED
+	elif b.is_hovered():
+		kind = NeonMenuBg.Kind.HOVER
+	if bg.kind != kind:
+		bg.kind = kind
+
+
+## Glass panel behind [param c] (keeps the spacing of its current panel box).
+static func glass_panel(
+	c: Control, kind: NeonMenuBg.Kind = NeonMenuBg.Kind.PANEL, r: float = 7.0
+) -> void:
+	var src := c.get_theme_stylebox("panel")
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	if src != null:
+		for side: int in 4:
+			sb.set_content_margin(side as Side, src.get_content_margin(side as Side))
+	c.add_theme_stylebox_override("panel", sb)
+	if c.get_node_or_null("NeonMenuBg") == null:
+		c.add_child(NeonMenuBg.new(kind, r))
 
 
 ## Button with a vector icon on the left and text, e.g. "✓ Übernehmen".

@@ -1,16 +1,24 @@
 class_name Minimap
 extends PanelContainer
-## Round minimap bottom right (docs/concepts/HUD.md), always on for orientation: every street
+## Minimap bottom left (docs/concepts/HUD.md): a rounded square in a glass frame with "N"
+## above it and zoom buttons (+/−) beside it, always on for orientation: every street
 ## and path around the player, heading up; with a route also
 ## the navigation route in cyan, the goal as a dot at the edge when it is far away, and the
 ## next turn-by-turn step ([method MobilNet.next_step]) as an arrow with metres at the top.
 ## Display only: roads come from [method MobilNet.plan], the route from [member ClientState.navi].
 
-## In pixels of the 640×360 base viewport (the window shows it scaled).
-const SIZE := 96.0
-const MARGIN := 6.0
+## In pixels of the 640×360 base viewport (the window shows it scaled): the map itself.
+const SIZE := Vector2(88.0, 78.0)
+const MARGIN := 10.0
+const ZOOM_BUTTON := 13.0
+## Room above the map for "N".
+const NORTH_ROOM := 8.0
+## Height of the whole block from the bottom screen edge (the chat sits above).
+const TOP_FROM_BOTTOM := MARGIN + SIZE.y + NORTH_ROOM + 8.0
+const MIN_RANGE_M := 90.0
+const MAX_RANGE_M := 880.0
 const FONT_SIZE := 8
-## Metres from the centre to the edge of the map.
+## Metres from the centre to the edge of the map at the start.
 const RANGE_M := 220.0
 const ROUTE_COLOR := NeonPalette.NEON_CYAN
 const ROAD_COLOR := NeonPalette.UI_TEXT_DIM
@@ -45,33 +53,100 @@ var yaw := 0.0
 var step: Dictionary = {}
 var _navi: Dictionary = {}
 var _step_at := -1000000
+## Metres from the centre to the edge of the map (+/− change it).
+var range_m := RANGE_M
 var _canvas := Control.new()
+var _map := PanelContainer.new()
 var _step_text := ""
+var _style := -1
 
 
 func _init() -> void:
 	name = "Minimap"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_left = -MARGIN - SIZE
-	offset_right = -MARGIN
-	offset_top = -MARGIN - SIZE
+	offset_left = MARGIN
+	offset_right = MARGIN
+	offset_top = -MARGIN
 	offset_bottom = -MARGIN
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.85)
-	box.border_color = NeonPalette.NEON_CYAN
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(int(SIZE * 0.5))
-	box.anti_aliasing = true
-	add_theme_stylebox_override("panel", box)
-	# The round panel masks the drawing.
-	clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 3)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 0)
+	var north := HudParts.label(NeonPalette.UI_TEXT, FONT_SIZE, true, true)
+	north.text = "N"
+	north.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	north.custom_minimum_size.y = NORTH_ROOM
+	column.add_child(north)
+	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map.custom_minimum_size = SIZE
+	# The rounded panel masks the drawing.
+	_map.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_paint)
-	add_child(_canvas)
+	_map.add_child(_canvas)
+	column.add_child(_map)
+	row.add_child(column)
+	var zoom := VBoxContainer.new()
+	zoom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zoom.alignment = BoxContainer.ALIGNMENT_END
+	zoom.add_theme_constant_override("separation", 3)
+	for step_by: float in [1.0 / 1.5, 1.5]:
+		var b := Button.new()
+		b.name = "ZoomIn" if step_by < 1.0 else "ZoomOut"
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(ZOOM_BUTTON, ZOOM_BUTTON)
+		b.pressed.connect(zoom_by.bind(step_by))
+		zoom.add_child(b)
+	row.add_child(zoom)
+	add_child(row)
 	visible = false
+
+
+func _ready() -> void:
+	Settings.changed.connect(_on_settings_changed)
+	use_style(Settings.data.display.hud_style)
+
+
+## Draws the frames in [param style] ([enum SettingsOptions.HudStyle]).
+func use_style(style: int) -> void:
+	if style == _style:
+		return
+	_style = style
+	var look := HudLook.of(style)
+	var plain := not look.framed
+	add_theme_stylebox_override(
+		"panel",
+		StyleBoxEmpty.new() if plain else HudParts.glass_box(look, look.profile, 7, Vector2(5, 3))
+	)
+	HudSheen.attach(self, look.profile, 7, look.glow > 0)
+	var inner := HudParts.glass_box(look, Color(look.goals, 0.5), 5, Vector2.ZERO)
+	inner.bg_color = Color(NeonPalette.SIGN_PANEL, 0.6 if plain else 0.9)
+	inner.shadow_size = 0
+	_map.add_theme_stylebox_override("panel", inner)
+	for b: Button in find_children("Zoom*", "Button", true, false):
+		var box := HudParts.glass_box(look, look.tile, 4, Vector2.ZERO)
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(state, box)
+		for old: Node in b.get_children():
+			old.free()
+		var icon := HudParts.icon(&"plus" if b.name == "ZoomIn" else &"minus", look.text, 7.0)
+		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		b.add_child(icon)
+
+
+## Zooms in (factor < 1) or out; the range stays within [MIN_RANGE_M, MAX_RANGE_M].
+func zoom_by(factor: float) -> void:
+	range_m = clampf(range_m * factor, MIN_RANGE_M, MAX_RANGE_M)
+	_canvas.queue_redraw()
+
+
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"display":
+		use_style(Settings.data.display.hud_style)
 
 
 ## Reads the roads of [param plan] ({strassen: [{k, p: [[x, z], …]}]}).
@@ -169,10 +244,11 @@ static func on_edge(at: Vector2, radius: float) -> Vector2:
 
 
 func _paint() -> void:
-	var r := SIZE * 0.5
-	draw_map(_canvas, Vector2(r, r), r / RANGE_M, center, yaw, r - 7.0)
+	var mid := SIZE * 0.5
+	var r := minf(mid.x, mid.y)
+	draw_map(_canvas, mid, r / range_m, center, yaw, r - 5.0)
 	# The next step at the top, above the player arrow.
-	text_at(_canvas, _step_text, Vector2(0, 14), SIZE, ROUTE_COLOR)
+	text_at(_canvas, _step_text, Vector2(0, 11), SIZE.x, ROUTE_COLOR)
 
 
 ## [param text] centred in [param width] at [param at] (baseline) in the HUD font.
@@ -247,4 +323,4 @@ static func from_map(px: Vector2, from: Vector2, heading: float, scale: float) -
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		_canvas.size = size
+		_canvas.size = SIZE
