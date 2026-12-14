@@ -73,17 +73,17 @@ static func _labels(theme: Theme) -> void:
 
 
 static func _buttons(theme: Theme, pad: float) -> void:
-	var normal := box(Color(NeonPalette.FOG, 0.92), Color(NeonPalette.UI_ACCENT, 0.75), pad)
-	var hover := _strong(NeonPalette.AMBIENT, NeonPalette.UI_ACCENT, pad)
-	var focus := _strong(Color(NeonPalette.UI_FOCUS, 0.3), NeonPalette.UI_FOCUS, pad)
-	var pressed := _strong(Color(NeonPalette.UI_ACCENT, 0.3), NeonPalette.UI_ACCENT, pad)
-	var disabled := box(Color(NeonPalette.NIGHT_SKY, 0.8), NeonPalette.AMBIENT, pad)
+	var normal := _padded(NeonMenuStyle.entry_idle(), pad)
+	var hover := _padded(NeonMenuStyle.entry_hover(), pad)
+	var focus := _padded(NeonMenuStyle.entry_active(), pad)
+	var pressed := _padded(NeonMenuStyle.entry_active(), pad)
+	var disabled := _padded(NeonMenuStyle.entry_disabled(), pad)
 	for kind: String in ["Button", "CheckButton", "CheckBox", "OptionButton"]:
 		theme.set_color("font_color", kind, NeonPalette.UI_TEXT)
 		theme.set_color("font_hover_color", kind, NeonPalette.UI_TEXT)
 		theme.set_color("font_focus_color", kind, NeonPalette.UI_TEXT)
-		theme.set_color("font_pressed_color", kind, NeonPalette.UI_ACCENT)
-		theme.set_color("font_hover_pressed_color", kind, NeonPalette.UI_ACCENT)
+		theme.set_color("font_pressed_color", kind, NeonPalette.MOON)
+		theme.set_color("font_hover_pressed_color", kind, NeonPalette.MOON)
 		theme.set_color("font_disabled_color", kind, NeonPalette.UI_TEXT_DIM)
 		theme.set_stylebox("normal", kind, normal)
 		theme.set_stylebox("hover", kind, hover)
@@ -92,6 +92,15 @@ static func _buttons(theme: Theme, pad: float) -> void:
 		theme.set_stylebox("disabled", kind, disabled)
 		theme.set_font_size("font_size", kind, theme.default_font_size)
 		theme.set_constant("icon_max_width", kind, theme.default_font_size)
+
+
+## Sets the inner spacing of a menu style box to the theme's padding.
+static func _padded(b: StyleBoxFlat, pad: float) -> StyleBoxFlat:
+	b.content_margin_left = pad + 3.0
+	b.content_margin_right = pad + 3.0
+	b.content_margin_top = pad - 1.0
+	b.content_margin_bottom = pad - 1.0
+	return b
 
 
 ## Like [method box], but with a wide edge.
@@ -111,7 +120,7 @@ static func sign_box(edge: Color, pad: float = 5.0) -> StyleBoxFlat:
 
 
 static func _panels(theme: Theme) -> void:
-	var p := sign_box(NeonPalette.UI_ACCENT)
+	var p := NeonMenuStyle.panel(7.0)
 	theme.set_stylebox("panel", "Panel", p)
 	theme.set_stylebox("panel", "PanelContainer", p)
 
@@ -127,15 +136,15 @@ static func _inputs(theme: Theme, pad: float) -> void:
 
 
 static func _slider(theme: Theme) -> void:
-	var track := box(NeonPalette.FOG, Color(NeonPalette.UI_ACCENT, 0.55), 3.0)
+	var track := NeonMenuStyle.box(NeonPalette.FOG, Color(NeonPalette.NEON_VIOLET, 0.45), 2, 0.0, 3.0)
 	track.content_margin_top = 3.0
 	track.content_margin_bottom = 3.0
 	theme.set_stylebox("slider", "HSlider", track)
-	var fill := box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT, 3.0)
+	var fill := NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 2, 0.0, 3.0)
 	fill.content_margin_top = 3.0
 	fill.content_margin_bottom = 3.0
 	theme.set_stylebox("grabber_area", "HSlider", fill)
-	var hi := box(NeonPalette.UI_FOCUS, NeonPalette.UI_FOCUS, 3.0)
+	var hi := NeonMenuStyle.box(NeonMenuStyle.rim, NeonPalette.MOON, 2, 3.0, 3.0)
 	hi.content_margin_top = 3.0
 	hi.content_margin_bottom = 3.0
 	theme.set_stylebox("grabber_area_highlight", "HSlider", hi)
@@ -157,41 +166,34 @@ static func _tabs(theme: Theme) -> void:
 ## Focus = wide pink bar on a tinted panel, hover = cyan.
 static func _menu_entries(theme: Theme) -> void:
 	theme.set_type_variation(MENU_ENTRY, "Button")
-	theme.set_stylebox(
-		"normal",
-		MENU_ENTRY,
-		_bar(Color(NeonPalette.NIGHT_SKY, 0.55), Color(NeonPalette.UI_TEXT_DIM, 0.5), BAR)
-	)
-	theme.set_stylebox(
-		"hover", MENU_ENTRY, _bar(Color(NeonPalette.FOG, 0.9), NeonPalette.UI_ACCENT, BAR_STRONG)
-	)
-	theme.set_stylebox(
-		"focus",
-		MENU_ENTRY,
-		_bar(Color(NeonPalette.UI_FOCUS, 0.22), NeonPalette.UI_FOCUS, BAR_STRONG)
-	)
-	theme.set_stylebox(
-		"pressed",
-		MENU_ENTRY,
-		_bar(Color(NeonPalette.UI_FOCUS, 0.35), NeonPalette.UI_FOCUS, BAR_STRONG)
-	)
-	theme.set_stylebox(
-		"disabled", MENU_ENTRY, _bar(Color(NeonPalette.NIGHT_SKY, 0.4), NeonPalette.AMBIENT, BAR)
-	)
+	theme.set_stylebox("normal", MENU_ENTRY, _entry(NeonMenuStyle.entry_idle()))
+	theme.set_stylebox("hover", MENU_ENTRY, _entry(NeonMenuStyle.entry_hover()))
+	theme.set_stylebox("focus", MENU_ENTRY, _entry(NeonMenuStyle.entry_active()))
+	theme.set_stylebox("pressed", MENU_ENTRY, _entry(NeonMenuStyle.entry_active()))
+	theme.set_stylebox("disabled", MENU_ENTRY, _entry(NeonMenuStyle.entry_idle()))
 	theme.set_color("font_color", MENU_ENTRY, NeonPalette.UI_TEXT)
 	theme.set_color("font_hover_color", MENU_ENTRY, NeonPalette.UI_TEXT)
 	theme.set_color("font_focus_color", MENU_ENTRY, NeonPalette.MOON)
-	theme.set_color("font_pressed_color", MENU_ENTRY, NeonPalette.UI_FOCUS)
-	theme.set_color("font_disabled_color", MENU_ENTRY, NeonPalette.UI_TEXT_DIM)
+	theme.set_color("font_pressed_color", MENU_ENTRY, NeonPalette.MOON)
+	theme.set_color("font_disabled_color", MENU_ENTRY, NeonPalette.UI_TEXT.lerp(NeonPalette.UI_TEXT_DIM, 0.4))
 	var medium := UiFonts.sans_medium()
 	if medium != null:
 		theme.set_font("font", MENU_ENTRY, medium)
-	theme.set_font_size("font_size", MENU_ENTRY, UiFonts.SIZE + 1)
+	theme.set_font_size("font_size", MENU_ENTRY, NeonMenuStyle.SIZE_ENTRY + 1)
 	theme.set_type_variation(MENU_TITLE, "Label")
 	if medium != null:
 		theme.set_font("font", MENU_TITLE, medium)
 	theme.set_font_size("font_size", MENU_TITLE, UiFonts.SIZE + 1)
-	theme.set_color("font_color", MENU_TITLE, NeonPalette.UI_ACCENT)
+	theme.set_color("font_color", MENU_TITLE, NeonMenuStyle.heading_color)
+
+
+## Menu entry box: rounded glass, text indented for the icon slot.
+static func _entry(b: StyleBoxFlat) -> StyleBoxFlat:
+	b.content_margin_left = 10.0
+	b.content_margin_right = 10.0
+	b.content_margin_top = 4.0
+	b.content_margin_bottom = 4.0
+	return b
 
 
 ## Panel with a colored bar on the left, otherwise without an edge.

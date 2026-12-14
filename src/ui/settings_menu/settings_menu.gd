@@ -1,34 +1,95 @@
 class_name SettingsMenu
 extends Control
-## Semi-transparent settings overlay with five tabs; saves on close.
+## Settings dialog in the violet glass look: header with "×", pill tabs, preview
+## picture with an info box on the left, rows on the right, footer with reset,
+## cancel and apply. Changes apply live; cancel restores the state at opening.
 ##
 ## Tabs switch via `ui_tab_previous`/`ui_tab_next`; the focus then
 ## moves to the first control of the current tab.
 
 signal closed
 
+const INFO_DEFAULT := "Mit ← → oder einem Klick auf ‹ › ändern."
+const TAB_INFO: PackedStringArray = [
+	"Bestimmt die allgemeine Grafikqualität des Spiels.",
+	"Fenster, Auflösung, Bildrate und Bildanpassung.",
+	"Lautstärken von Musik, Effekten und Stadt.",
+	"Maus, Kamera und Tastenbelegung.",
+	"Verbindet die Begleit-App auf dem Handy.",
+]
+
+var _pills: Array[Button] = []
+var _info_title: Label
+var _info_text: Label
+var _snapshot: ConfigFile
+var _shown_row: Control = null
+
 @onready var _dim: ColorRect = %Dim
+@onready var _panel: PanelContainer = %Panel
+@onready var _layout: VBoxContainer = %Layout
+@onready var _body: HBoxContainer = %Body
 @onready var _tabs: TabContainer = %Tabs
 @onready var _display_tab: DisplayTab = %DisplayTab
-@onready var _graphics_tab: GraphicsTab = %GraphicsTab
-@onready var _audio_tab: AudioTab = %AudioTab
-@onready var _controls_tab: ControlsTab = %ControlsTab
-@onready var _defaults: NeonButton = %DefaultsButton
-@onready var _back: NeonButton = %BackButton
 
 
-## Creates the theme, sets the dimming, connects signals, grabs the focus.
+## Builds the frame, connects signals, grabs the focus.
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
 	add_to_group(MouseCapture.OVERLAY_GROUP)
-	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.7)
+	_snapshot = Settings.data.to_config()
+	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.35)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_defaults.pressed.connect(_on_defaults_pressed)
-	_back.pressed.connect(close)
-	_defaults.focus_neighbor_right = _defaults.get_path_to(_back)
-	_back.focus_neighbor_left = _back.get_path_to(_defaults)
+	_panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
+	_build_frame()
 	_tabs.tab_changed.connect(_on_tab_changed)
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
+	SettingsChrome.mark_tabs(_pills, _tabs.current_tab)
+	_show_info(null)
 	_focus_current_tab.call_deferred()
+
+
+## Header, tab row, side column and footer around the TabContainer.
+func _build_frame() -> void:
+	var x_button := SettingsChrome.header(_layout, "Einstellungen")
+	x_button.pressed.connect(close)
+	var names := PackedStringArray()
+	for i: int in _tabs.get_tab_count():
+		names.append(_tabs.get_tab_title(i))
+	_pills = SettingsChrome.tab_row(_layout, names, _select_tab)
+	# Header and tabs above the body, side column left of the tabs.
+	for i: int in 4:
+		_layout.move_child(_layout.get_child(_layout.get_child_count() - 1), 0)
+	var info := SettingsChrome.side_column(_body, _capture_preview())
+	_body.move_child(_body.get_child(_body.get_child_count() - 1), 0)
+	_info_title = info["title"] as Label
+	_info_text = info["text"] as Label
+	var foot := SettingsChrome.footer(_layout)
+	(foot["reset"] as Button).pressed.connect(_on_defaults_pressed)
+	(foot["cancel"] as Button).pressed.connect(cancel)
+	(foot["apply"] as Button).pressed.connect(close)
+
+
+## Next to the main menu buttons instead of centered (main menu only).
+func dock_beside_menu() -> void:
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.offset_left = 150.0
+	_panel.offset_top = 28.0
+	_panel.offset_right = -20.0
+	_panel.offset_bottom = -24.0
+	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.15)
+
+
+## Picture of the scene behind the dialog, for the preview frame.
+func _capture_preview() -> Texture2D:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var img := get_viewport().get_texture().get_image()
+	if img == null:
+		return null
+	# Right part only: the city, without the menu column on the left.
+	var w := img.get_width()
+	img = img.get_region(Rect2i(int(w * 0.3), 0, w - int(w * 0.3), img.get_height()))
+	return ImageTexture.create_from_image(img)
 
 
 ## Switch tabs and Esc: the dialog first, otherwise close the overlay.
@@ -49,60 +110,93 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 
 
+## Hovering a row shows its description in the info box.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var hovered := get_viewport().gui_get_hovered_control()
+		var row := _row_of(hovered)
+		if row != null and row != _shown_row:
+			_show_info(row)
+
+
 ## Switches the tab in a direction; it wraps around at the edge.
 func _switch_tab(direction: int) -> void:
-	var count: int = _tabs.get_tab_count()
-	_tabs.current_tab = posmod(_tabs.current_tab + direction, count)
+	_tabs.current_tab = posmod(_tabs.current_tab + direction, _tabs.get_tab_count())
 
 
-## Sets the focus on the first row after a tab switch.
+func _select_tab(index: int) -> void:
+	_tabs.current_tab = index
+
+
+## Lights up the pill, resets the info box, focuses the first row.
 func _on_tab_changed(_index: int) -> void:
+	SettingsChrome.mark_tabs(_pills, _tabs.current_tab)
+	_show_info(null)
 	_focus_current_tab()
 
 
-## Focus on the first control of the current tab, otherwise on "Back".
+func _current_tab() -> Node:
+	var page := _tabs.get_current_tab_control()
+	return page.get_child(0) if page != null and page.get_child_count() > 0 else null
+
+
+## Focus on the first control of the current tab.
 func _focus_current_tab() -> void:
-	var target: Control = _current_first_focus()
-	if target != null:
-		target.grab_focus()
-	else:
-		_back.grab_focus()
+	var tab := _current_tab()
+	if tab != null and tab.has_method("first_focus"):
+		var target := tab.call("first_focus") as Control
+		if target != null:
+			target.grab_focus()
 
 
-## First control of the current tab; empty if the tab has none.
-func _current_first_focus() -> Control:
-	match _tabs.current_tab:
-		0:
-			return _display_tab.first_focus()
-		1:
-			return _graphics_tab.first_focus()
-		2:
-			return _audio_tab.first_focus()
-		3:
-			return _controls_tab.first_focus()
-		_:
-			return null
+func _on_focus_changed(c: Control) -> void:
+	var row := _row_of(c)
+	if row != null:
+		_show_info(row)
+
+
+## Settings row (direct child of a tab) that contains [param c]; null if none.
+func _row_of(c: Control) -> Control:
+	var tab := _current_tab()
+	var n: Node = c
+	while n != null and n != self:
+		if n.get_parent() == tab:
+			return n as Control
+		n = n.get_parent()
+	return null
+
+
+## Title and text of the info box from the row's label and tooltip.
+func _show_info(row: Control) -> void:
+	_shown_row = row
+	var label := row.get_node_or_null("%Label") as Label if row != null else null
+	if label == null:
+		_info_title.text = _tabs.get_tab_title(_tabs.current_tab)
+		_info_text.text = TAB_INFO[_tabs.current_tab] if _tabs.current_tab < TAB_INFO.size() else ""
+		return
+	_info_title.text = label.text
+	_info_text.text = row.tooltip_text if not row.tooltip_text.is_empty() else INFO_DEFAULT
 
 
 ## Resets only the current tab's section to defaults.
 func _on_defaults_pressed() -> void:
-	match _tabs.current_tab:
-		0:
-			Settings.data.display.reset()
-			Settings.commit(&"display")
-			_display_tab.refresh()
-		1:
-			Settings.data.graphics.reset()
-			Settings.commit(&"graphics")
-			_graphics_tab.refresh()
-		2:
-			Settings.data.audio.reset()
-			Settings.commit(&"audio")
-			_audio_tab.refresh()
-		3:
-			Settings.data.controls.reset()
-			Settings.commit(&"controls")
-			_controls_tab.refresh()
+	var tab := _current_tab()
+	if tab == null or not tab.has_method("section_name"):
+		return
+	var section: StringName = tab.call("section_name")
+	var part: Variant = Settings.data.get(section)
+	if part is Object and (part as Object).has_method("reset"):
+		(part as Object).call("reset")
+		Settings.commit(section)
+		tab.call("refresh")
+
+
+## Restores every section as it was when the dialog opened, then closes.
+func cancel() -> void:
+	Settings.data = SettingsData.from_config(_snapshot)
+	for section: StringName in [&"display", &"audio", &"graphics", &"controls"]:
+		Settings.commit(section)
+	close()
 
 
 ## Saves, emits the "closed" signal and removes the overlay.

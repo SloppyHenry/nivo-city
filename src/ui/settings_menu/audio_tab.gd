@@ -22,6 +22,7 @@ var _mute_row: ToggleRow
 
 ## Creates the rows: attach, label, connect signals, refresh values.
 func _ready() -> void:
+	add_child(NeonMenuStyle.heading("Lautstärke"))
 	for i: int in VOLUME_FIELDS.size():
 		var row: SliderRow = SLIDER_ROW.instantiate() as SliderRow
 		add_child(row)

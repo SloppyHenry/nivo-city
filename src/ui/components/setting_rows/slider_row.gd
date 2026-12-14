@@ -19,6 +19,8 @@ var _silent: bool = false
 ## Slider-Signal verbinden.
 func _ready() -> void:
 	_slider.value_changed.connect(_on_slider_changed)
+	_label.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
+	_value.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
 
 
 ## Sets the label and remembers the tooltip for row, label and control.

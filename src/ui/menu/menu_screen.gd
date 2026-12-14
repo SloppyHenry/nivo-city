@@ -31,7 +31,7 @@ func _init(
 	add_child(center)
 	panel = PanelContainer.new()
 	panel.name = "Panel"
-	panel.add_theme_stylebox_override("panel", UiTheme.sign_box(NeonPalette.UI_FOCUS, 7.0))
+	panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
 	center.add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)

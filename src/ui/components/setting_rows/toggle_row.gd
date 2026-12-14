@@ -3,7 +3,7 @@ extends HBoxContainer
 ## Settings row with a label and an on/off button (CheckButton).
 ##
 ## The state is set without a signal so the menu doesn't cause a feedback
-## loop; the button text shows "An" or "Aus".
+## loop; the button is drawn as a neon switch ([NeonSwitch]).
 
 signal toggled(value: bool)
 
@@ -16,7 +16,9 @@ var _tooltip: String = ""
 ## Connects the CheckButton's signal and sets the initial text.
 func _ready() -> void:
 	_toggle.toggled.connect(_on_toggled)
-	_toggle.text = "Aus"
+	_toggle.text = ""
+	_label.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
+	NeonSwitch.dress(_toggle)
 
 
 ## Sets the label and remembers the tooltip for row, label and control.
@@ -55,8 +57,8 @@ func set_pressed_silently(value: bool) -> void:
 
 
 ## Adjusts the button text to the state.
-func _update_text(value: bool) -> void:
-	_toggle.text = "An" if value else "Aus"
+func _update_text(_value: bool) -> void:
+	_toggle.queue_redraw()
 
 
 ## Button click: adjusts the text and forwards it.

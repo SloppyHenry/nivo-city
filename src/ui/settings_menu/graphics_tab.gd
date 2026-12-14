@@ -37,7 +37,11 @@ func _ready() -> void:
 
 ## Rows 1–7: preset, pixel size, glow, fog, fog mode, light, shadow.
 func _build_rows_a() -> void:
-	_preset_row = _add_option("Voreinstellung")
+	add_child(NeonMenuStyle.heading("Grafikqualität"))
+	_preset_row = _add_option(
+		"Qualitätsprofil", "Bestimmt die allgemeine Grafikqualität des Spiels."
+	)
+	_preset_row.set_segmented(SettingsOptions.Preset.CUSTOM)
 	_preset_row.value_changed.connect(_on_preset)
 	_render_row = _add_option("Pixelgröße")
 	_render_row.value_changed.connect(_on_render_height)
@@ -55,10 +59,12 @@ func _build_rows_a() -> void:
 
 ## Rows 8–14: SSAO, SSR, view distance, population, traffic, field of view, scanlines.
 func _build_rows_b() -> void:
+	add_child(NeonMenuStyle.heading("Anzeigeoptionen"))
 	_ssao_row = _add_toggle("Umgebungsverdeckung")
 	_ssao_row.toggled.connect(_on_toggle.bind(&"ssao"))
 	_ssr_row = _add_toggle("Spiegelungen (nasse Straße)", LATER)
 	_ssr_row.toggled.connect(_on_toggle.bind(&"ssr"))
+	add_child(NeonMenuStyle.heading("Stadt & Kamera"))
 	_view_row = _add_option("Sichtweite", LATER)
 	_view_row.value_changed.connect(_on_enum.bind(&"view_distance"))
 	_citizen_row = _add_slider("Bevölkerung", LATER)

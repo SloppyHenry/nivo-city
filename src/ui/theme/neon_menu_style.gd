@@ -1,0 +1,175 @@
+class_name NeonMenuStyle
+extends RefCounted
+## Violet glass look of all menus: rounded dark panels with a soft neon glow,
+## menu entries that light up violet when selected, pill tabs, steppers and
+## switches. Colors only from [NeonPalette].
+
+## Font sizes in pixels of the 640×360 reference image.
+const SIZE_ENTRY := 8
+const SIZE_ROW := 7
+const SIZE_TITLE := 10
+const SIZE_HEADING := 8
+const SIZE_SMALL := 6
+const RADIUS := 5
+
+## Accent of the selection (violet that leans a little to pink).
+static var accent: Color = NeonPalette.NEON_VIOLET.lerp(NeonPalette.NEON_PINK, 0.18)
+## Light rim of selected surfaces.
+static var rim: Color = NeonPalette.NEON_VIOLET.lerp(NeonPalette.MOON, 0.45)
+## Color of section headings.
+static var heading_color: Color = NeonPalette.SCHEME_VIOLET_COOL.lerp(NeonPalette.NEON_CYAN, 0.25)
+
+
+## Rounded box; [param glow] > 0 adds a neon halo in [param edge].
+static func box(
+	bg: Color,
+	edge: Color,
+	radius: int = RADIUS,
+	glow: float = 0.0,
+	pad_x: float = 6.0,
+	pad_y: float = 3.0,
+	border: int = 1
+) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = bg
+	b.border_color = edge
+	b.set_border_width_all(border)
+	b.set_corner_radius_all(radius)
+	b.anti_aliasing = true
+	b.anti_aliasing_size = 0.6
+	b.content_margin_left = pad_x
+	b.content_margin_right = pad_x
+	b.content_margin_top = pad_y
+	b.content_margin_bottom = pad_y
+	if glow > 0.0:
+		b.shadow_color = Color(edge, 0.55)
+		b.shadow_size = int(glow)
+	return b
+
+
+## Large dialog panel: dark violet glass with a glowing violet rim.
+static func panel(pad: float = 8.0) -> StyleBoxFlat:
+	var b := box(
+		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.45), 0.9),
+		Color(accent.lerp(NeonPalette.NEON_CYAN, 0.15), 0.85),
+		7,
+		7.0,
+		pad,
+		pad
+	)
+	b.shadow_color = Color(accent, 0.35)
+	return b
+
+
+## Inner card (info box, player card): slightly lighter glass, thin rim.
+static func card(pad: float = 5.0) -> StyleBoxFlat:
+	return box(
+		Color(NeonPalette.FOG, 0.55),
+		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.55),
+		RADIUS,
+		0.0,
+		pad,
+		pad
+	)
+
+
+## Menu entry / button states: idle glass, hover lighter, selected violet with glow.
+static func entry_idle() -> StyleBoxFlat:
+	return box(Color(NeonPalette.FOG, 0.72), Color(NeonPalette.NEON_VIOLET, 0.38))
+
+
+static func entry_hover() -> StyleBoxFlat:
+	return box(
+		Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.22), 0.88),
+		Color(NeonPalette.NEON_VIOLET, 0.8)
+	)
+
+
+static func entry_active() -> StyleBoxFlat:
+	var b := box(Color(accent.darkened(0.25), 0.95), rim, RADIUS, 6.0)
+	b.shadow_color = Color(accent, 0.6)
+	return b
+
+
+static func entry_disabled() -> StyleBoxFlat:
+	return box(Color(NeonPalette.NIGHT_SKY, 0.6), Color(NeonPalette.AMBIENT, 0.6))
+
+
+## Value box of a stepper row ("‹ Hoch ›").
+static func stepper_box(focused: bool) -> StyleBoxFlat:
+	if focused:
+		return box(Color(NeonPalette.FOG.lerp(accent, 0.25), 0.9), rim, 4, 3.0, 14.0, 1.0)
+	return box(
+		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.5), 0.85),
+		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.35),
+		4,
+		0.0,
+		14.0,
+		1.0
+	)
+
+
+## Applies all button states to [param b] (overrides, independent of the theme).
+static func style_button(b: Button, primary: bool = false) -> void:
+	var idle := entry_active() if primary else entry_idle()
+	b.add_theme_stylebox_override("normal", idle)
+	b.add_theme_stylebox_override("hover", entry_active() if primary else entry_hover())
+	b.add_theme_stylebox_override("pressed", entry_active())
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), rim, RADIUS, 4.0, 6.0, 3.0, 2))
+	b.add_theme_stylebox_override("disabled", entry_disabled())
+	b.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
+	b.add_theme_color_override("font_hover_color", NeonPalette.MOON)
+	b.add_theme_color_override("font_focus_color", NeonPalette.MOON)
+	b.add_theme_color_override("font_pressed_color", NeonPalette.MOON)
+	b.add_theme_font_size_override("font_size", SIZE_ENTRY)
+	var medium := UiFonts.sans_medium()
+	if medium != null:
+		b.add_theme_font_override("font", medium)
+
+
+## Button with a vector icon on the left and text, e.g. "✓ Übernehmen".
+static func icon_button(icon: StringName, text: String, primary: bool = false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_ALL
+	style_button(b, primary)
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := b.get_theme_stylebox(state) as StyleBoxFlat
+		if sb != null:
+			sb.content_margin_left = 20.0
+			sb.content_margin_right = 9.0
+	var ic := NeonMenuIcon.new(icon, NeonPalette.MOON, 9.0, 1.1)
+	ic.anchor_top = 0.5
+	ic.anchor_bottom = 0.5
+	ic.offset_left = 7.0
+	ic.offset_right = 16.0
+	ic.offset_top = -4.5
+	ic.offset_bottom = 4.5
+	b.add_child(ic)
+	b.custom_minimum_size.y = 17.0
+	return b
+
+
+## Section heading: bluish violet text with a thin line below.
+static func heading(text: String) -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_color_override("font_color", heading_color)
+	l.add_theme_font_size_override("font_size", SIZE_HEADING)
+	var medium := UiFonts.sans_medium()
+	if medium != null:
+		l.add_theme_font_override("font", medium)
+	col.add_child(l)
+	col.add_child(divider())
+	return col
+
+
+## Thin violet line.
+static func divider() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = Color(NeonPalette.SCHEME_VIOLET_COOL, 0.22)
+	line.custom_minimum_size = Vector2(0.0, 1.0)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line

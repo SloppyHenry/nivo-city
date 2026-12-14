@@ -5,7 +5,13 @@ extends Button
 
 const GLOW_FACTOR: float = 1.6
 const PULSE_TIME: float = 0.12
+## Left inner spacing when an icon is shown.
+const ICON_INDENT: float = 30.0
 
+## Line icon on the left ([NeonMenuIcon] id); empty = text only.
+@export var icon_id: StringName = &""
+
+var _normal_box: StyleBox = null
 var _base_text: String = ""
 var _tween: Tween
 var _hover_sound: AudioStreamPlayer
@@ -24,6 +30,26 @@ func _ready() -> void:
 	pressed.connect(_on_pressed_sound)
 	_hover_sound = _make_player(SoundPaths.UI_HOVER)
 	_click_sound = _make_player(SoundPaths.UI_CLICK)
+	if icon_id != &"":
+		# Deferred: the menu sets its theme only after the children's _ready.
+		_add_icon.call_deferred()
+
+
+## Icon on the left and the text moved to make room for it.
+func _add_icon() -> void:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := get_theme_stylebox(state).duplicate() as StyleBox
+		sb.content_margin_left = ICON_INDENT
+		add_theme_stylebox_override(state, sb)
+	_normal_box = get_theme_stylebox("normal")
+	var ic := NeonMenuIcon.new(icon_id, NeonPalette.UI_TEXT, 11.0, 1.2)
+	ic.anchor_top = 0.5
+	ic.anchor_bottom = 0.5
+	ic.offset_left = 10.0
+	ic.offset_right = 21.0
+	ic.offset_top = -5.5
+	ic.offset_bottom = 5.5
+	add_child(ic)
 
 
 ## Sets the label.
@@ -51,7 +77,10 @@ func _on_focus_entered() -> void:
 
 ## Focus lost: takes the glow back.
 func _on_focus_exited() -> void:
-	remove_theme_stylebox_override("normal")
+	if _normal_box != null:
+		add_theme_stylebox_override("normal", _normal_box)
+	else:
+		remove_theme_stylebox_override("normal")
 	remove_theme_color_override("font_color")
 	if _tween != null and _tween.is_valid():
 		_tween.kill()

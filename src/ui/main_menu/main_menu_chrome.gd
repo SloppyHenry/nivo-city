@@ -1,0 +1,78 @@
+class_name MainMenuChrome
+extends RefCounted
+## Decoration of the main menu beside the buttons: tagline under the logo,
+## player card at the bottom left and the newest save game for "Continue".
+
+
+## "BAU DEINE STADT" in spaced capitals under the logo.
+static func add_tagline(root: Control, below: Control) -> Label:
+	var l := Label.new()
+	l.name = "Tagline"
+	l.text = "BAU DEINE STADT"
+	var spaced := FontVariation.new()
+	spaced.base_font = UiFonts.sans_medium()
+	spaced.spacing_glyph = 2
+	l.add_theme_font_override("font", spaced)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_SMALL)
+	l.add_theme_color_override("font_color", NeonPalette.SCHEME_VIOLET_COOL)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.position = Vector2(below.offset_left, below.offset_bottom + 2.0)
+	l.size = Vector2(below.offset_right - below.offset_left, 10.0)
+	root.add_child(l)
+	return l
+
+
+## Glass card with avatar ring, name and account state; at the bottom left.
+static func add_player_card(root: Control) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "PlayerCard"
+	card.add_theme_stylebox_override("panel", NeonMenuStyle.card(5.0))
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.anchor_top = 1.0
+	card.anchor_bottom = 1.0
+	card.offset_left = 29.0
+	card.offset_right = 133.0
+	card.offset_top = -60.0
+	card.offset_bottom = -30.0
+	root.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	card.add_child(row)
+	var ring := NeonMenuIcon.new(&"user", NeonPalette.MOON, 18.0, 1.2)
+	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(ring)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	var account: Dictionary = LocalAccounts.current
+	var nick := String(account.get("nick", ""))
+	_line(col, nick if not nick.is_empty() else "Spieler", NeonPalette.UI_TEXT, 7)
+	_line(col, "Angemeldet" if not account.is_empty() else "Ohne Konto", NeonPalette.UI_TEXT_DIM, 6)
+	return card
+
+
+static func _line(parent: Control, text: String, col: Color, size: int) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.clip_text = true
+	parent.add_child(l)
+
+
+## Slot of the most recently written save game; "" if there is none.
+static func newest_slot() -> String:
+	var best := ""
+	var best_time := -1
+	for slot: String in SaveGame.slots():
+		var path := SaveGame.slot_dir(slot).path_join(SaveGame.FILE)
+		if not FileAccess.file_exists(path):
+			continue
+		var t := int(FileAccess.get_modified_time(path))
+		if t > best_time:
+			best_time = t
+			best = slot
+	return best

@@ -37,10 +37,10 @@ mouse_filter = 2
 
 [node name="Title" type="TextureRect" parent="."]
 layout_mode = 1
-offset_left = 22.0
-offset_top = 22.0
-offset_right = 182.0
-offset_bottom = 109.0
+offset_left = 30.0
+offset_top = 14.0
+offset_right = 136.0
+offset_bottom = 72.0
 mouse_filter = 2
 texture = ExtResource("3_logo")
 expand_mode = 1
@@ -48,44 +48,59 @@ stretch_mode = 5
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 36.0
-offset_top = -52.0
-offset_right = 216.0
-offset_bottom = 138.0
-grow_vertical = 2
-theme_override_constants/separation = 3
+offset_left = 29.0
+offset_top = 104.0
+offset_right = 133.0
+offset_bottom = 290.0
+theme_override_constants/separation = 4
+
+[node name="ContinueButton" parent="Buttons" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
+layout_mode = 2
+icon_id = &"play"
+text = "Fortsetzen"
 
 [node name="StartButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"new_game"
 text = "Neues Spiel"
 
 [node name="LoadButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"folder"
 text = "Spiel laden"
 
 [node name="MultiplayerButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"globe"
 text = "Mehrspieler"
 
 [node name="BuildButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"cube"
 text = "Bauen"
 
 [node name="SettingsButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"gear"
 text = "Einstellungen"
 
 [node name="QuitButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
+icon_id = &"power"
 text = "Beenden"
 
 [node name="Hint" type="Label" parent="."]
@@ -94,10 +109,10 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -26.0
-offset_right = 400.0
-offset_bottom = -12.0
+offset_left = 150.0
+offset_top = -14.0
+offset_right = 500.0
+offset_bottom = -2.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 9
 text = "↑↓ Auswahl · Enter Bestätigen"

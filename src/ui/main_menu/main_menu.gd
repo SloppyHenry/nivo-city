@@ -9,6 +9,7 @@ const SETTINGS_MENU: String = "res://src/ui/settings_menu/settings_menu.tscn"
 ## Fraction of the screen width over which the darkening on the left fades out.
 const SCRIM_WIDTH := 0.55
 
+@onready var _continue: NeonButton = %ContinueButton
 @onready var _start: NeonButton = %StartButton
 @onready var _load: NeonButton = %LoadButton
 @onready var _multi: NeonButton = %MultiplayerButton
@@ -18,6 +19,9 @@ const SCRIM_WIDTH := 0.55
 @onready var _background: ColorRect = %Background
 @onready var _hint: Label = %Hint
 @onready var _version: Label = %Version
+@onready var _logo: TextureRect = $Title
+
+var _continue_slot := ""
 
 
 ## Creates the theme, fills the background, labels, focus neighbors, signals.
@@ -32,20 +36,25 @@ func _ready() -> void:
 	_setup_background()
 	CacheSweep.start()  # after the background: it writes to the cache itself
 	_setup_labels()
+	_continue_slot = MainMenuChrome.newest_slot()
+	_continue.visible = not _continue_slot.is_empty()
 	_setup_focus()
 	_add_scrim()
+	_continue.pressed.connect(func() -> void: _on_slot_picked(_continue_slot))
 	_start.pressed.connect(_on_start_pressed)
 	_load.pressed.connect(_on_load_pressed)
 	_multi.pressed.connect(_on_multiplayer_pressed)
 	_build.pressed.connect(_on_build_pressed)
 	_settings.pressed.connect(_on_settings_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
-	_start.grab_focus()
+	(_continue if _continue.visible else _start).grab_focus()
 	_show_notice()
 	# Single player needs no account: a remembered local login is taken over
 	# silently (the account's saves), otherwise the storage without an account applies.
 	# Logging in is only required in multiplayer ([MultiplayerScreen]).
 	LocalAccounts.resume()
+	MainMenuChrome.add_tagline(self, _logo)
+	MainMenuChrome.add_player_card(self)
 
 
 ## Shows the hint from the last session (connection lost) once.
@@ -92,9 +101,9 @@ func _setup_labels() -> void:
 ## the city stays bright on the right.
 func _add_scrim() -> void:
 	var grad := Gradient.new()
-	grad.set_color(0, Color(NeonPalette.NIGHT_SKY, 0.92))
+	grad.set_color(0, Color(NeonPalette.NIGHT_SKY, 0.7))
 	grad.set_color(1, Color(NeonPalette.NIGHT_SKY, 0.0))
-	grad.add_point(0.45, Color(NeonPalette.NIGHT_SKY, 0.7))
+	grad.add_point(0.45, Color(NeonPalette.NIGHT_SKY, 0.45))
 	var tex := GradientTexture2D.new()
 	tex.gradient = grad
 	tex.width = 256
@@ -113,6 +122,8 @@ func _add_scrim() -> void:
 ## ↑/↓ wrap around: the first entry is below the last and vice versa.
 func _setup_focus() -> void:
 	var order: Array[NeonButton] = [_start, _load, _multi, _build, _settings, _quit]
+	if _continue.visible:
+		order.push_front(_continue)
 	for i: int in order.size():
 		var up: NeonButton = order[(i + order.size() - 1) % order.size()]
 		var down: NeonButton = order[(i + 1) % order.size()]
@@ -122,12 +133,8 @@ func _setup_focus() -> void:
 
 ## Locks or unlocks all buttons (during a transition or overlay).
 func _set_buttons_disabled(value: bool) -> void:
-	_start.disabled = value
-	_load.disabled = value
-	_multi.disabled = value
-	_build.disabled = value
-	_settings.disabled = value
-	_quit.disabled = value
+	for b: Node in $Buttons.get_children():
+		(b as NeonButton).disabled = value
 
 
 ## New game: the character editor first, then the map selection.
@@ -258,15 +265,30 @@ func _on_settings_pressed() -> void:
 	var scene: PackedScene = load(SETTINGS_MENU) as PackedScene
 	var menu: Node = scene.instantiate()
 	add_child(menu)
+	if menu.has_method("dock_beside_menu"):
+		menu.call("dock_beside_menu")
 	_set_buttons_disabled(true)
+	_show_active(_settings, true)
 	if menu.has_signal("closed"):
 		menu.connect("closed", _on_settings_closed)
 
 
 ## Overlay gone: unlocks the buttons and focuses the settings button.
 func _on_settings_closed() -> void:
+	_show_active(_settings, false)
 	_set_buttons_disabled(false)
 	_settings.grab_focus()
+
+
+## Keeps [param b] lit up while its overlay is open (it is disabled meanwhile).
+func _show_active(b: NeonButton, on: bool) -> void:
+	if on:
+		b.set_meta(&"idle_disabled", b.get_theme_stylebox("disabled"))
+		b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("focus"))
+		b.add_theme_color_override("font_disabled_color", NeonPalette.MOON)
+	elif b.has_meta(&"idle_disabled"):
+		b.add_theme_stylebox_override("disabled", b.get_meta(&"idle_disabled") as StyleBox)
+		b.remove_theme_color_override("font_disabled_color")
 
 
 ## Quit: fade out briefly, then close cleanly.

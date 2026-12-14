@@ -8,12 +8,12 @@ script = ExtResource("1_script")
 
 [node name="Label" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 1
 
 [node name="Toggle" type="CheckButton" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(24, 12)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 4
