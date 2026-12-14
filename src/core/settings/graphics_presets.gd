@@ -31,11 +31,11 @@ const TABLE: Dictionary = {
 	},
 	SettingsOptions.Preset.HIGH:
 	{
-		"render_height": 360,
+		"render_height": 720,
 		"light_quality": SettingsOptions.Quality.HIGH,
 		"shadows": SettingsOptions.Shadows.LOW,
 		"ssao": true,
-		"ssr": false,
+		"ssr": true,
 		"volumetric_fog": false,
 		"view_distance": SettingsOptions.ViewDistance.FAR,
 		"citizen_density": 1.0,
@@ -43,7 +43,7 @@ const TABLE: Dictionary = {
 	},
 	SettingsOptions.Preset.ULTRA:
 	{
-		"render_height": 540,
+		"render_height": 720,
 		"light_quality": SettingsOptions.Quality.ULTRA,
 		"shadows": SettingsOptions.Shadows.HIGH,
 		"ssao": true,

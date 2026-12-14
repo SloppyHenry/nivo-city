@@ -28,14 +28,14 @@ asks whether to keep the new display settings. Without confirmation the old valu
 | Key | UI label | Type / values | Default | Effect |
 |---|---|---|---|---|
 | `preset` | Voreinstellung | `LOW`, `MEDIUM`, `HIGH`, `ULTRA`, `CUSTOM` | `HIGH` | Applies the preset values (table below). Switches to `CUSTOM` as soon as a preset option differs (`GraphicsPresets.detect()`) |
-| `render_height` | Pixelgröße | 180, 270, 360, 540, 720; width = height × window aspect ratio | 360 | Size of the world's `SubViewport` |
+| `render_height` | Pixelgröße | 180, 270, 360, 540, 720; width = height × window aspect ratio | 720 | Size of the world's `SubViewport` |
 | `glow` | Neon-Glow | float 0.0–2.0 | `1.0` | `Environment.glow_intensity` (× base value) |
 | `fog` | Nebel | float 0.0–1.0 (UI in %) | `0.4` | Depth fog up to `Camera3D.far`: `Environment.fog_density = min(1, fog × FOG_AMOUNT_PER_SETTING)` |
 | `volumetric_fog` | Volumetrischer Nebel | bool | `false` | `Environment.volumetric_fog_enabled` (light cones in the haze) |
 | `light_quality` | Beleuchtung | `LOW` (8), `MEDIUM` (16), `HIGH` (24), `ULTRA` (40) = max. real lights at once | `HIGH` | `LightBudget` only enables the N lights closest to the camera, the rest use emission only |
 | `shadows` | Schatten | `OFF`, `LOW`, `HIGH` | `LOW` | Moonlight shadows (LOW), plus shadows of the 4 nearest street lamps (HIGH); shadow atlas size |
 | `ssao` | Umgebungsverdeckung | bool | `true` | `Environment.ssao_enabled` |
-| `ssr` | Spiegelungen | bool | `false` | `Environment.ssr_enabled` (wet streets) |
+| `ssr` | Spiegelungen | bool | `true` | `Environment.ssr_enabled` (neon reflections on the wet streets) |
 | `view_distance` | Sichtweite | `NEAR`, `MEDIUM`, `FAR` | `FAR` | `Camera3D.far` and LOD distances |
 | `citizen_density` | Bevölkerung | float 0.25–1.0 (UI in %) | `1.0` | Active pedestrians = `roundi(CityConfig.max_citizens × value)` |
 | `traffic_density` | Verkehr | float 0.25–1.0 | `1.0` | Active AI cars |
@@ -51,8 +51,8 @@ taste and stay as they are.
 |---|---|---|---|---|---|---|---|---|---|
 | `LOW` | 270 | LOW | OFF | false | false | false | NEAR | 0.4 | 0.4 |
 | `MEDIUM` | 360 | MEDIUM | LOW | false | false | false | MEDIUM | 0.7 | 0.7 |
-| `HIGH` | 360 | HIGH | LOW | true | false | false | FAR | 1.0 | 1.0 |
-| `ULTRA` | 540 | ULTRA | HIGH | true | true | true | FAR | 1.0 | 1.0 |
+| `HIGH` | 720 | HIGH | LOW | true | true | false | FAR | 1.0 | 1.0 |
+| `ULTRA` | 720 | ULTRA | HIGH | true | true | true | FAR | 1.0 | 1.0 |
 
 ## Tab "Audio" (`audio`), applied by `AudioApplier`
 
@@ -67,12 +67,24 @@ taste and stay as they are.
 All volumes are floats 0.0–1.0, shown in %, converted with `linear_to_db()`. At 0 the bus is muted
 (`set_bus_mute`).
 
-## Tab "Steuerung" (`controls`), read by `AvatarController`
+## Tab "Steuerung" (`controls`), applied by `ControlsApplier`, read by `AvatarController`, `GyroLook`, `PadRumble`, `PadMode`
+
+Two sections, "Maus & Tastatur" and "Controller & Steam Deck" (the latter starts with the detected
+pad, e.g. "Erkannt: Steam Deck · Gyro und Trackpads über Steam Input", and ends with the pad layout
+in the names of the pad in use). Concept: `docs/concepts/CONTROLLER.md`.
 
 | Key | UI label | Type / values | Default | Effect |
 |---|---|---|---|---|
-| `look_sensitivity` | Kamera-Empfindlichkeit | float 0.25–3.0, step 0.05 (UI in %) | `1.0` | Camera turn speed on foot (mouse and right stick) |
-| `invert_y` | Y-Achse umkehren | bool | `false` | Inverts up/down when looking around |
+| `look_sensitivity` | Kamera-Empfindlichkeit | float 0.25–3.0, step 0.05 (UI in %) | `1.0` | Camera turn speed on foot with the mouse |
+| `invert_y` | Y-Achse umkehren | bool | `false` | Inverts up/down when looking around with the mouse |
+| `pad_look_sensitivity` | Stick-Empfindlichkeit | float 0.25–3.0, step 0.05 (UI in %) | `1.0` | Camera turn speed on foot with the right stick |
+| `pad_invert_y` | Y-Achse umkehren (Controller) | bool | `false` | Inverts up/down for the right stick and the gyro |
+| `pad_deadzone` | Stick-Totzone | float 0.05–0.4, step 0.01 (UI in %) | `0.2` | `InputMap.action_set_deadzone()` of all stick actions (walk, look, steer, camera) |
+| `gyro` | Gyro-Steuerung (zu Fuß) | bool | `false` (`true` on first start on a Steam Deck) | Look around by tilting pads whose motion sensors Godot reads (DualSense, Switch Pro, Deck without Steam Input). Disabled with a tooltip if the pad reports none |
+| `gyro_sensitivity` | Gyro-Empfindlichkeit | float 0.5–4.0, step 0.1 (UI in %) | `1.5` | Camera turn per pad turn |
+| `vibration` | Vibration | float 0.0–1.0, step 0.05 (UI in %) | `0.7` | Rumble strength (car hits); 0 = off. Changing it gives a test pulse |
+| `prompts` | Tastensymbole | `AUTO`, `XBOX`, `PLAYSTATION`, `NINTENDO`, `DECK` | `AUTO` | Button names in all pad prompts (`PadGlyphs`); AUTO = from the pad in use, Deck on a Steam Deck |
+| `pad_hud` | Controller-HUD | `AUTO`, `ALWAYS`, `NEVER` (Automatisch, Immer, Nie) | `AUTO` (`ALWAYS` on first start on a Steam Deck) | Pad prompts and pad HUD (`PadDock`, window hints) follow the last used device, always or never |
 
 ## Menu behavior
 

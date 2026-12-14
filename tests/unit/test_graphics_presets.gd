@@ -35,11 +35,11 @@ func test_medium_preset_sets_table_values() -> void:
 func test_high_preset_sets_table_values() -> void:
 	var graphics := GraphicsSettings.new()
 	GraphicsPresets.apply(SettingsOptions.Preset.HIGH, graphics)
-	assert_eq(graphics.render_height, 360)
+	assert_eq(graphics.render_height, 720)
 	assert_eq(graphics.light_quality, SettingsOptions.Quality.HIGH)
 	assert_eq(graphics.shadows, SettingsOptions.Shadows.LOW)
 	assert_eq(graphics.ssao, true)
-	assert_eq(graphics.ssr, false)
+	assert_eq(graphics.ssr, true)
 	assert_eq(graphics.volumetric_fog, false)
 	assert_eq(graphics.view_distance, SettingsOptions.ViewDistance.FAR)
 	assert_almost_eq(graphics.citizen_density, 1.0)
@@ -50,7 +50,7 @@ func test_high_preset_sets_table_values() -> void:
 func test_ultra_preset_sets_table_values() -> void:
 	var graphics := GraphicsSettings.new()
 	GraphicsPresets.apply(SettingsOptions.Preset.ULTRA, graphics)
-	assert_eq(graphics.render_height, 540)
+	assert_eq(graphics.render_height, 720)
 	assert_eq(graphics.light_quality, SettingsOptions.Quality.ULTRA)
 	assert_eq(graphics.shadows, SettingsOptions.Shadows.HIGH)
 	assert_eq(graphics.ssao, true)

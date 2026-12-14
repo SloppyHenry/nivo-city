@@ -171,6 +171,8 @@ func _on_tool(id: StringName) -> void:
 
 func _on_catalog_item(tool_id: StringName, key: String) -> void:
 	BuildWiring.catalog_item(self, tool_id, key)
+
+
 func enter_build(first: bool = false) -> void:
 	if GameContext.play_only and not first:
 		return

@@ -5,14 +5,14 @@ extends RefCounted
 const SECTION: String = "graphics"
 
 const DEFAULT_PRESET: int = SettingsOptions.Preset.HIGH
-const DEFAULT_RENDER_HEIGHT: int = 360
+const DEFAULT_RENDER_HEIGHT: int = 720
 const DEFAULT_GLOW: float = 1.0
 const DEFAULT_FOG: float = 0.4
 const DEFAULT_VOLUMETRIC_FOG: bool = false
 const DEFAULT_LIGHT_QUALITY: int = SettingsOptions.Quality.HIGH
 const DEFAULT_SHADOWS: int = SettingsOptions.Shadows.LOW
 const DEFAULT_SSAO: bool = true
-const DEFAULT_SSR: bool = false
+const DEFAULT_SSR: bool = true
 const DEFAULT_VIEW_DISTANCE: int = SettingsOptions.ViewDistance.FAR
 const DEFAULT_CITIZEN_DENSITY: float = 1.0
 const DEFAULT_TRAFFIC_DENSITY: float = 1.0

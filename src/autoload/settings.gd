@@ -17,6 +17,7 @@ func _ready() -> void:
 	load_settings()
 	DisplayApplier.apply(data.display)
 	AudioApplier.apply(data.audio)
+	ControlsApplier.apply(data.controls)
 
 
 ## Loads the settings file; if it is missing, the defaults stay.
@@ -29,6 +30,7 @@ func load_settings() -> void:
 		data = SettingsData.new()
 		# First start: graphics to match the hardware, saved right away.
 		HardwareProbe.apply_first_start(data.graphics)
+		PadDevice.apply_first_start(data.controls)
 		if DisplayServer.get_name() != "headless":
 			save()
 	else:
@@ -43,7 +45,9 @@ func commit(section: StringName) -> void:
 			DisplayApplier.apply(data.display)
 		&"audio":
 			AudioApplier.apply(data.audio)
-		&"graphics", &"network", &"controls":
+		&"controls":
+			ControlsApplier.apply(data.controls)
+		&"graphics", &"network":
 			pass
 		_:
 			push_warning("Unbekannte Einstellungs-Sektion %s" % String(section))

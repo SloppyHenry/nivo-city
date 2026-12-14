@@ -30,14 +30,17 @@ static func attach(world: Node) -> void:
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
+	world.get_node("Hud").add_child(PadHud.new())
 	_add_mobil(world, client)
 	_add_hud(world.get_node("Hud"), client)
+	modes.pose_changed.connect((world.get_node("Hud/HudView") as HudView).show_pose)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()
 		world.get_node("Hud").add_child(chat)
 		client.chat_received.connect(chat.add_line)
 		client.chat_removed.connect(chat.remove_line)
 		chat.submitted.connect(client.send_chat)
+		(world.get_node("Hud/PadHud") as PadHud).set_chat(chat)
 	var others := RemotePlayers.new()
 	others.name = "RemotePlayers"
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
@@ -99,6 +102,15 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		client.state_changed.connect(big.show_state)
 		client.rejected.connect(big.show_refusal)
 		big.requested.connect(client.request)
+		var keys := {
+			JOY_BUTTON_A: KEY_A,
+			JOY_BUTTON_Y: KEY_L,
+			JOY_BUTTON_X: KEY_DELETE,
+			JOY_BUTTON_RIGHT_SHOULDER: KEY_Z,
+		}
+		(world.get_node("Hud/PadHud") as PadHud).add_window(
+			big, NaviMap.KEY, JOY_BUTTON_DPAD_DOWN, keys
+		)
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
 		host.share_mobil(view.net)
@@ -123,6 +135,7 @@ static func _add_hud(hud: Node, client: GameClient) -> void:
 	hud.add_child(counter)
 	client.state_changed.connect(counter.show_state)
 	counter.requested.connect(client.request)
+	PadWindows.register(hud.get_node("PadHud") as PadHud, inventory, orders, counter)
 
 
 static func _host(link: GameLink) -> GameHost:

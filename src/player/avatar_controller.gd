@@ -84,7 +84,9 @@ static func wish_direction(input: Vector2, camera_yaw: float) -> Vector2:
 func _physics_process(delta: float) -> void:
 	# In menus stick and keys belong to the menu (in multiplayer the world keeps running).
 	var input := Vector2.ZERO
-	if not MouseCapture.blocked(get_tree()):
+	if MouseCapture.blocked(get_tree()):
+		GyroLook.rest()
+	else:
 		_look_with_stick(delta)
 		input = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	var dir := wish_direction(input, camera.yaw)
@@ -105,11 +107,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.zoom(1.0)
 
 
-## Rotates the camera by [param amount] (rad; positive y = mouse/stick down).
-func look_by(amount: Vector2) -> void:
+## Rotates the camera by [param amount] (rad; positive y = mouse/stick down) with the mouse
+## settings, or with [param pad] those of the right stick.
+func look_by(amount: Vector2, pad := false) -> void:
 	var controls: ControlsSettings = Settings.data.controls
-	var up := amount.y if controls.invert_y else -amount.y
-	camera.look(amount.x * controls.look_sensitivity, up * controls.look_sensitivity)
+	var speed := controls.pad_look_sensitivity if pad else controls.look_sensitivity
+	_turn(amount * speed, controls.pad_invert_y if pad else controls.invert_y)
+
+
+func _turn(amount: Vector2, invert: bool) -> void:
+	camera.look(amount.x, amount.y if invert else -amount.y)
 
 
 ## One movement step in direction [param dir] (length 0..1 = fraction of the speed).
@@ -131,7 +138,10 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 func _look_with_stick(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO:
-		look_by(stick * STICK_SPEED * delta)
+		look_by(stick * STICK_SPEED * delta, true)
+	var tilt := GyroLook.read(delta)
+	if tilt != Vector2.ZERO:
+		_turn(tilt, Settings.data.controls.pad_invert_y)
 
 
 func _follow(delta: float) -> void:

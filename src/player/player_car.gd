@@ -143,7 +143,9 @@ func is_parked() -> bool:
 func _physics_process(delta: float) -> void:
 	var throttle: float = Input.get_axis("car_back", "car_forward")
 	var steer: float = Input.get_axis("car_left", "car_right")
+	var before := physics.speed
 	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
+	PadRumble.car_step(before, physics.speed)
 	_follow(delta)
 	_update_sound()
 
