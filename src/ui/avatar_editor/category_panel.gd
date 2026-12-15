@@ -159,10 +159,6 @@ func _fill_hair_options(cfg: AvatarConfig) -> void:
 	if smooth_mode:
 		hair_id = str(V2Mapping.HAIR_FALLBACK.get(hair_id, hair_id))
 		hat_id = str(V2Mapping.HAT_FALLBACK.get(hat_id, hat_id))
-		if hat_id == "hut":
-			hat_id = "zylinder"
-		elif hat_id == "helm":
-			hat_id = "bauhelm"
 	else:
 		hair_id = V2Mapping.to_voxel_hair(hair_id)
 		hat_id = V2Mapping.to_voxel_hat(hat_id)

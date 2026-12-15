@@ -102,8 +102,10 @@ func _attach_head(
 	var top_y: float = float(anchor["top_z"])
 	var hair_path := V2Mapping.hair_glb_for(gehaeuse, hair_id, hat_id)
 	_mount_top(holder, hair_path, top_y, Vector3.ONE, colors)
-	var hat_scale: float = float(anchor["hat_scale"])
-	_mount_top(holder, V2Mapping.hat_glb(hat_id), top_y, Vector3.ONE * hat_scale, colors)
+	var hat_path := V2Mapping.hat_glb(hat_id, gehaeuse)
+	var tailored := hat_path.get_file().begins_with("hut_%s_" % V2Mapping.head_key(gehaeuse))
+	var hat_scale: float = 1.0 if tailored else float(anchor["hat_scale"])
+	_mount_top(holder, hat_path, top_y, Vector3.ONE * hat_scale, colors)
 
 
 func _mount_top(
@@ -175,7 +177,7 @@ static func _hair_id(profile: CitizenProfile) -> String:
 		CitizenProfile.HairStyle.LONG:
 			return "lang"
 		CitizenProfile.HairStyle.BUN:
-			return "zoepfe"
+			return "dutt"
 		CitizenProfile.HairStyle.MOHAWK:
 			return "iro"
 		_:

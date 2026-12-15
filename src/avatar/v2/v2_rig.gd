@@ -159,10 +159,10 @@ func _apply_head(cfg: AvatarConfig) -> void:
 	var hair_path := V2Mapping.hair_glb_for(gehaeuse, frisur, hut)
 	_attach_head_part(hair_path, "Hair", top_y, Vector3.ONE, cfg.colors)
 	var recolor_hat := not V2Mapping.FIXED_COLOR_HATS.has(hut)
-	var hat_scale: float = float(anchor["hat_scale"])
-	_attach_head_part(
-		V2Mapping.hat_glb(hut), "Hat", top_y, Vector3.ONE * hat_scale, cfg.colors, recolor_hat
-	)
+	var hat_path := V2Mapping.hat_glb(hut, gehaeuse)
+	var tailored := hat_path.get_file().begins_with("hut_%s_" % V2Mapping.head_key(gehaeuse))
+	var hat_scale: float = 1.0 if tailored else float(anchor["hat_scale"])
+	_attach_head_part(hat_path, "Hat", top_y, Vector3.ONE * hat_scale, cfg.colors, recolor_hat)
 
 
 func _attach_head_part(

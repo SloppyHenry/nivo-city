@@ -27,8 +27,12 @@ func test_stil_mapping_assets_all_exist() -> void:
 					"Frisur unter Hut %s/%s" % [head, key]
 				)
 	for key: String in m["kopfbedeckung"]:
-		if m["kopfbedeckung"][key] != null:
-			assert_true(ResourceLoader.exists(V2Mapping.hat_glb(key)), "Hut " + key)
+		if key == "hinweis" or m["kopfbedeckung"][key] == null:
+			continue
+		assert_true(ResourceLoader.exists(V2Mapping.hat_glb(key)), "Hut " + key)
+		for head: String in V2Mapping.HEADS:
+			var hat := V2Mapping.hat_glb(key, head)
+			assert_true(hat.get_file().begins_with("hut_%s_" % head), "Hut %s/%s" % [head, key])
 	for key: String in m["beruf_outfit"]:
 		var p := V2Mapping.resolve(str(m["beruf_outfit"][key]))
 		assert_true(ResourceLoader.exists(p), "Beruf " + key)
@@ -63,6 +67,12 @@ func test_head_anchors_and_hair_hat_rules() -> void:
 		V2Mapping.hair_glb_for("crt", "kurz", "kopfhoerer").ends_with("haar_crt_kurz.glb"),
 		"Kurzhaar unter Kopfhörern bleibt"
 	)
+	assert_eq(V2Mapping.hair_glb_for("tv", "lang", "kopftuch"), "", "Kopftuch verdeckt alle Haare")
+	for frisur: String in V2Mapping.FRISUREN:
+		if frisur != "glatze":
+			assert_false(V2Mapping.hair_glb(frisur, "uhr").is_empty(), "V2-Frisur " + frisur)
+	assert_true(V2Mapping.hair_glb("dutt", "crt").ends_with("haar_crt_dutt.glb"), "Dutt eigen")
+	assert_true(V2Mapping.hat_glb("hut", "handy").ends_with("hut_handy_filzhut.glb"), "Voxel-Hut")
 
 
 func test_avatar_switches_between_voxel_and_smooth() -> void:

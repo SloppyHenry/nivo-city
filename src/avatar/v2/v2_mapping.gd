@@ -35,12 +35,18 @@ const FRISUREN: Array[String] = [
 	"afro",
 	"locs",
 	"zoepfe",
+	"undercut",
+	"pferdeschwanz",
+	"dutt",
+	"space_buns",
 ]
 const KOPFBEDECKUNGEN: Array[String] = [
 	"keine",
 	"cap",
 	"muetze",
+	"filzhut",
 	"zylinder",
+	"bandana",
 	"kopftuch",
 	"turban",
 	"kopfhoerer",
@@ -119,20 +125,14 @@ const FORMS: Array[String] = [
 	"stilisiert",
 ]
 
-## Voxel hairstyles without an own V2 GLB -> closest V2 key in stil_mapping.json.
-const HAIR_FALLBACK: Dictionary = {
-	"irokese": "iro",
-	"dutt": "zopf",
-	"pferdeschwanz": "zopf",
-	"undercut": "seitenscheitel",
-	"space_buns": "locken",
-}
-## Voxel headwear without an own V2 GLB -> closest V2 key in stil_mapping.json.
-const HAT_FALLBACK: Dictionary = {"bandana": "stirnband"}
+## Voxel hair IDs whose V2 stem has another name in stil_mapping.json.
+const HAIR_FALLBACK: Dictionary = {"irokese": "iro"}
+## Voxel headwear IDs -> V2 editor IDs.
+const HAT_FALLBACK: Dictionary = {"hut": "filzhut", "helm": "bauhelm"}
 ## V2-only IDs -> Voxel equivalents when switching back to Voxel mode.
-const VOXEL_HAIR_ALIAS: Dictionary = {"iro": "irokese", "zopf": "zoepfe", "stacheln": "kurz"}
+const VOXEL_HAIR_ALIAS: Dictionary = {"iro": "irokese", "zopf": "pferdeschwanz", "stacheln": "kurz"}
 const VOXEL_HAT_ALIAS: Dictionary = {
-	"zylinder": "hut", "bauhelm": "helm", "kochmuetze": "hut", "krone": "hut"
+	"zylinder": "hut", "filzhut": "hut", "bauhelm": "helm", "kochmuetze": "hut", "krone": "hut"
 }
 ## Voxel bone name -> Quaternius skeleton bone name.
 const BONE_ALIASES: Dictionary = {
@@ -215,7 +215,7 @@ static func head_anchor(gehaeuse: String) -> Dictionary:
 	}
 
 
-## Canonical V2 hair stem ("zoepfe" -> "zopf", "irokese" -> "iro", "glatze" -> "").
+## Canonical V2 hair stem ("irokese" -> "iro", "glatze" -> "").
 static func hair_stem(frisur: String) -> String:
 	var table: Dictionary = mapping().get("frisur", {})
 	var key: String = str(HAIR_FALLBACK.get(frisur, frisur))
@@ -242,7 +242,7 @@ static func hair_glb(frisur: String, gehaeuse: String = "crt", under_hat: bool =
 	return "" if under_hat else resolve("kopfbedeckung/haar_%s.glb" % stem)
 
 
-## True if [param frisur] has a dedicated `*_unter_hut.glb` variant (lang, bob, zopf, locs).
+## True if [param frisur] has a dedicated `*_unter_hut.glb` variant (see koepfe_anker.json).
 static func has_under_hut(frisur: String) -> bool:
 	var stem := hair_stem(frisur)
 	if stem.is_empty():
@@ -254,17 +254,28 @@ static func has_under_hut(frisur: String) -> bool:
 
 ## Effective hair GLB for head + hairstyle + headwear following koepfe_anker.json rules.
 static func hair_glb_for(gehaeuse: String, frisur: String, hut: String) -> String:
+	var glb := hat_glb(hut)
+	var rules: Dictionary = anker().get("haar_hut_regel", {})
+	var all_hidden: Array = rules.get("versteckt_alle_haare", [])
+	if not glb.is_empty() and all_hidden.has(glb.get_file().get_basename()):
+		return ""
 	if hides_hair(hut):
 		return hair_glb(frisur, gehaeuse, true) if has_under_hut(frisur) else ""
 	return hair_glb(frisur, gehaeuse, false)
 
 
-## GLB path for headwear [param hut]; "" for keine.
-static func hat_glb(hut: String) -> String:
+## GLB path for headwear [param hut]; "" for keine. With [param gehaeuse] the per-head fit
+## `hut_<kopf>_<hut>.glb` (mounted at scale 1) wins over the CRT fallback (scaled by hat_scale).
+static func hat_glb(hut: String, gehaeuse: String = "") -> String:
 	var table: Dictionary = mapping().get("kopfbedeckung", {})
 	var key: String = str(HAT_FALLBACK.get(hut, hut))
 	var rel: Variant = table.get(key)
-	return resolve(str(rel)) if rel is String else ""
+	var fallback := resolve(str(rel)) if rel is String else ""
+	if gehaeuse.is_empty() or fallback.is_empty():
+		return fallback
+	var stem := fallback.get_file().get_basename().trim_prefix("hut_")
+	var tailored := resolve("kopfbedeckung/hut_%s_%s.glb" % [head_key(gehaeuse), stem])
+	return tailored if not tailored.is_empty() else fallback
 
 
 ## True if [param hut] hides top hair according to koepfe_anker.json.

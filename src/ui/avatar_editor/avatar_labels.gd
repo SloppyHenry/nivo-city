@@ -37,6 +37,7 @@ const WORK_NAMES: Dictionary = {
 	"kochmuetze": "Kochmütze",
 	"krone": "Krone",
 	"zylinder": "Zylinder",
+	"filzhut": "Filzhut",
 	"stacheln": "Stacheln",
 	"iro": "Irokese",
 	"zopf": "Zopf",
