@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use super::driver::{CAR_LENGTH, Driver, LEAD_RANGE};
+use super::driver::{Driver, LEAD_RANGE};
 use super::lanes::LaneNet;
 
 /// Lowers `gaps[i]` to the bumper gap to the next car on the same piece, at the start of
@@ -22,27 +22,48 @@ pub fn apply(drivers: &[Driver], net: &LaneNet, gaps: &mut [f32]) {
     }
     for (i, d) in drivers.iter().enumerate() {
         let mut best = f64::INFINITY;
+        let mut keep = |dist: f64, j: usize| best = best.min(dist - half_sum(d, &drivers[j]));
         for &(s, j) in on.get(&d.piece).into_iter().flatten() {
             if j != i && (s > d.s || (s == d.s && j < i)) {
-                best = best.min(s - d.s);
+                keep(s - d.s, j);
             }
         }
         if d.next_piece >= 0 && d.next_piece != d.piece {
             let rest = net.pieces[d.piece as usize].length as f64 - d.s;
-            for &(s, _) in on.get(&d.next_piece).into_iter().flatten() {
-                best = best.min(rest + s);
+            for &(s, j) in on.get(&d.next_piece).into_iter().flatten() {
+                keep(rest + s, j);
             }
             if rest < LEAD_RANGE {
                 for &(r, j) in into.get(&d.next_piece).into_iter().flatten() {
                     let other = drivers[j].piece;
                     if other != d.piece && (r < rest || (r == rest && j < i)) {
-                        best = best.min(rest - r);
+                        keep(rest - r, j);
                     }
                 }
             }
         }
         if best < f64::INFINITY {
-            gaps[i] = gaps[i].min((best - CAR_LENGTH) as f32);
+            gaps[i] = gaps[i].min(best as f32);
         }
+    }
+}
+
+/// Centre distance at which two bodies touch: half of each length.
+pub fn half_sum(a: &Driver, b: &Driver) -> f64 {
+    0.5 * (a.length + b.length)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::traffic::gaps;
+
+    #[test]
+    fn longer_leader_shortens_the_gap() {
+        let pos = [[0.0, 0.0], [0.0, 12.0]];
+        let head = [[0.0, 1.0], [0.0, 1.0]];
+        let cars = gaps(&pos, &head, &[4.0, 4.0], &[]);
+        let bus = gaps(&pos, &head, &[4.0, 13.0], &[]);
+        assert!((cars[0] - 8.0).abs() < 1e-4);
+        assert!((bus[0] - 3.5).abs() < 1e-4);
     }
 }

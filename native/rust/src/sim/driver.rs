@@ -10,7 +10,6 @@ use super::router::{LaneRouter, RouteState};
 pub const ACCEL: f64 = 3.0;
 pub const DECEL: f64 = 4.5;
 pub const CAR_LENGTH: f64 = 4.0;
-pub const CAR_HALF_LENGTH: f64 = 2.0;
 pub const MIN_GAP: f64 = 2.5;
 pub const LEAD_RANGE: f64 = 18.0;
 pub const LEAD_WIDTH: f64 = 1.7;
@@ -71,6 +70,8 @@ pub struct Driver {
     pub shift_from: i32,
     pub shift_t: f64,
     pub last_gap: f64,
+    /// Body length in m (buses are longer than [`CAR_LENGTH`]).
+    pub length: f64,
 }
 
 /// `Math::move_toward`.
@@ -118,6 +119,7 @@ impl Driver {
             shift_from: -1,
             shift_t: 1.0,
             last_gap: f64::INFINITY,
+            length: CAR_LENGTH,
         };
         d.factor = r.rng.randf_range(CRUISE_FACTOR.0, CRUISE_FACTOR.1);
         d.enter(lane, start_s, r, net);
@@ -221,7 +223,7 @@ impl Driver {
         } else {
             0.0
         };
-        p.length as f64 - back - self.s - CAR_HALF_LENGTH
+        p.length as f64 - back - self.s - 0.5 * self.length
     }
 
     fn occupied(w: &World, cw: i32) -> bool {
@@ -286,7 +288,7 @@ impl Driver {
         let mut target = self.cruise;
         if self.next_piece >= 0 {
             let slow = net.pieces[self.next_piece as usize].speed * self.factor;
-            let rest = (p.length as f64 - self.s - CAR_HALF_LENGTH).max(0.0);
+            let rest = (p.length as f64 - self.s - 0.5 * self.length).max(0.0);
             target = target.min((slow * slow + 2.0 * DECEL * rest).sqrt());
         }
         let stop = self.must_stop(w) || self.wait_at_junction(w);

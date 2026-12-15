@@ -95,6 +95,14 @@ impl TrafficSimNative {
         self.sim.as_mut().unwrap().remove(i as usize);
     }
 
+    /// Body length of car `i` in m (buses), for gaps and stop lines.
+    #[func]
+    fn set_length(&mut self, i: i64, length: f64) {
+        if let Some(d) = self.sim.as_mut().and_then(|s| s.drivers.get_mut(i as usize)) {
+            d.length = length.max(1.0);
+        }
+    }
+
     #[func]
     fn count(&self) -> i64 {
         self.sim.as_ref().map_or(0, |s| s.drivers.len() as i64)
