@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d8ca2c1e9c66229a830cc7699ba7cc50"
+"md5": "ff37e5fe2716c14c16051897da78df2f"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/zellenblock_fern_zellenblock_basis.png-d748a1
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

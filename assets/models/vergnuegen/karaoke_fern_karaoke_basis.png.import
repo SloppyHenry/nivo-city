@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "6fd70b3da803734eb03dbe32454e5997"
+"md5": "f5ac207bb062dd0e4ee9ad7f2f1a6167"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/karaoke_fern_karaoke_basis.png-c0409302b137e4
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

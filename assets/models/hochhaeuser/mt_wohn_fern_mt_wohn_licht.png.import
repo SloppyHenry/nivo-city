@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a9d91809f3d6c8d375bc9553096c0335"
+"md5": "6b07d3d91de8d979778058eabde00a2a"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/mt_wohn_fern_mt_wohn_licht.png-300744cc82c5a2
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9f22159fb4b74f6b21e5b26486318eb9"
+"md5": "4590333a7290d729b6e55677f5979035"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/mt_kasten_fern_mt_kasten_licht.png-1323daab0d
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0431c842e9fe90b4acfc8f68044bde67"
+"md5": "4f34b0dd16aea011fc8ec90286c45493"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/polizei_fern_polizei_licht.png-0749bed9efa6e2
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

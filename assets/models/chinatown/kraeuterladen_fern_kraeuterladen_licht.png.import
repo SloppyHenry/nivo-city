@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c89c69782d2b520e489fd5d3498d1517"
+"md5": "7c9177d9c80dcd7b9e08f7bc29f14a32"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/kraeuterladen_fern_kraeuterladen_licht.png-5d
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

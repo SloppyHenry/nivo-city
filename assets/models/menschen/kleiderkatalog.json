@@ -21,7 +21,8 @@
    "uniformjacke",
    "sakko",
    "robe",
-   "feuerwehrjacke"
+   "feuerwehrjacke",
+   "schuerze"
   ],
   "unterteil": [
    "hose",
@@ -54,7 +55,8 @@
    "sturmhaube",
    "maske",
    "helm",
-   "polizeimuetze"
+   "polizeimuetze",
+   "kochmuetze"
   ]
  },
  "stile": {
@@ -409,6 +411,17 @@
    "zubehoer": [],
    "abgetragen": false
   },
+  "koch": {
+   "oberteil": "tshirt",
+   "unterteil": "hose",
+   "jacke": "schuerze",
+   "schuhe": "sneaker",
+   "kopfbedeckung": "kochmuetze",
+   "zubehoer": [
+    "pfannenwender"
+   ],
+   "abgetragen": false
+  },
   "strassenreinigung": {
    "oberteil": "tshirt",
    "unterteil": "hose",
@@ -419,6 +432,18 @@
     "handschuhe"
    ],
    "abgetragen": false
+  },
+  "strassenfeger": {
+   "oberteil": "langarm",
+   "unterteil": "hose",
+   "jacke": "warnweste",
+   "schuhe": "stiefel",
+   "kopfbedeckung": "cap",
+   "zubehoer": [
+    "handschuhe",
+    "besen"
+   ],
+   "abgetragen": true
   },
   "muellabfuhr": {
    "oberteil": "tshirt",

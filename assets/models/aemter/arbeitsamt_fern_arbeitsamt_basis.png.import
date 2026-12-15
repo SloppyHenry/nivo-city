@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9e7dcd543a2621637e000f9c746570ce"
+"md5": "f93e5ba01d5214cc48ad9a12b13c1bfb"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/arbeitsamt_fern_arbeitsamt_basis.png-87164586
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

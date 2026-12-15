@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2cc707c5c6eb043866442af274dad9a1"
+"md5": "6657a8f99ed9f45ffa64bc0ddea7342e"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/bank_fern_bank_basis.png-58afb7560dec102ca141
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

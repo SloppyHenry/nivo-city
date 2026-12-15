@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4def4fad77b6947458505b6cf050c0cf"
+"md5": "ed32788888b6f5dee9d0647ad32be205"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/diner_fern_diner_basis.png-8f6c4b7f000a13cc4a
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

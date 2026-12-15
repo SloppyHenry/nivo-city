@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "28d4427b8d84455ae30f2760c8f3d8ec"
+"md5": "856561f316a2b5f08f902034d1de4094"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/hotel_orbit_fern_hotel_orbit_licht.png-4fcf61
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

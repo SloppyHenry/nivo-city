@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4892cb2ed242323424bac36ad5f02785"
+"md5": "0b812860f416559feadc4be6f1ebcdb6"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/haus_hoch_fern_haus_hoch_licht.png-0a9dfb258c
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
