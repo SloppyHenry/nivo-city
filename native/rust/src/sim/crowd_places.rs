@@ -33,6 +33,8 @@ pub enum Kind {
     /// Any other building (offices, town halls, churches …): nobody drops in, but people
     /// come and go there, so the street in front is livelier than an empty one.
     Building,
+    /// In front of a building or home: people linger and chat ([`super::crowd_doorstep`]).
+    Doorstep,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -92,6 +94,7 @@ pub fn rule(k: Kind) -> Rule {
             presence: HOME_PRESENCE,
             ..r(0.0, [0.3, 0.8, 0.6, 1.0], 255, (1.0, 1.0), Pose::Inside)
         },
+        Kind::Doorstep => r(0.4, [0.1, 0.7, 1.0, 0.9], 2, (12.0, 45.0), Pose::Stand),
         Kind::Building => Rule {
             presence: BUILDING_PRESENCE,
             ..r(0.0, [0.15, 0.9, 1.0, 0.7], 0, (1.0, 1.0), Pose::None)

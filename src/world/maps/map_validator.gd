@@ -51,6 +51,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	_buildings(err, d.get("gebaeude"))
 	_greenery(err, d.get("gruen"))
 	_list(err, d.get("props"), "props", _prop)
+	_list(err, d.get("haltepunkte", []), "haltepunkte", _stop)  # optional, newer maps
 	_list(err, d.get("viertel"), "viertel", _any_dict)
 	_terrain(err, d.get("gelaende"))
 	return err.slice(0, MAX_ERRORS)
@@ -220,6 +221,15 @@ static func _prop(p: Dictionary) -> Array[String]:
 		_num(err, p.get(k), k)
 	if p.has("text"):
 		_text(err, p["text"], "text")
+	return err
+
+
+static func _stop(p: Dictionary) -> Array[String]:
+	var err: Array[String] = []
+	if not str(p.get("art", "")) in StreetStops.KINDS:
+		err.append("art: unbekannt")
+	for k: String in ["x", "z", "rot"]:
+		_num(err, p.get(k), k)
 	return err
 
 

@@ -50,6 +50,8 @@ static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void
 			m.houses.green.mode = GreenTool.Mode.SINGLE
 		&"terrain":
 			m.terrain.bar.select_mode(int(key))
+		&"stop":
+			m.b6.stop_tool.kind = key
 
 
 ## Ground point (xz) under [param screen] seen by [param cam]: the first collider, otherwise

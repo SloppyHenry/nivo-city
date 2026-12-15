@@ -20,7 +20,7 @@ static func max_speed(mode: int) -> float:
 	match mode:
 		PlayerModeSwitch.Mode.FUSS:
 			return AvatarController.RUN_SPEED
-		PlayerModeSwitch.Mode.AUTO:
+		PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI:
 			return CarPhysics.MAX_SPEED
 		_:
 			return INF

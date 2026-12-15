@@ -21,6 +21,8 @@ var _title := Label.new()
 var _key := Label.new()
 var _body := Label.new()
 var _shown := ""
+## [member PadBinds.revision] shown last.
+var _binds := -1
 
 
 ## [param right]: in the top right corner instead of the top left.
@@ -64,7 +66,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if visible and (label.text != _shown or PadMode.active() != _pad):
+	if (
+		visible
+		and (label.text != _shown or PadMode.active() != _pad or _binds != PadBinds.revision)
+	):
 		_sync()
 
 
@@ -86,6 +91,7 @@ static func split(text: String) -> Array:
 func _sync() -> void:
 	_shown = label.text
 	_pad = PadMode.active()
+	_binds = PadBinds.revision
 	var parts := split(_shown)
 	_title.text = parts[0]
 	_key.text = parts[1]

@@ -47,8 +47,9 @@ func _init(look: HudLook, chat: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	if visible and PadMode.family() != _family:
-		_family = PadMode.family()
+	var shown := PadMode.family() * 100000 + PadBinds.revision
+	if visible and shown != _family:
+		_family = shown
 		for key: Label in _keys:
 			key.text = PadMode.text(str(key.get_meta(&"xbox")))
 

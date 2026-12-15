@@ -34,7 +34,7 @@ static func attach(edit: LineEdit, allowed: String = "") -> void:
 
 static func _on_field_input(event: InputEvent, edit: LineEdit, allowed: String) -> void:
 	var button := event as InputEventJoypadButton
-	if button != null and button.button_index == JOY_BUTTON_A:
+	if button != null and PadBinds.logical(button.button_index) == JOY_BUTTON_A:
 		edit.accept_event()
 		if button.pressed and edit.editable:
 			_open(edit, allowed)
@@ -195,9 +195,9 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventJoypadButton
 	if event.is_action_pressed("ui_cancel"):
 		close(false)
-	elif button != null and button.button_index not in _PASS:
+	elif button != null and PadBinds.logical(button.button_index) not in _PASS:
 		if button.pressed:
-			_on_button(button.button_index)
+			_on_button(PadBinds.logical(button.button_index) as JoyButton)
 	else:
 		return
 	view.set_input_as_handled()

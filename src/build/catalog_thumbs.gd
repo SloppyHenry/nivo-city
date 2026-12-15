@@ -225,6 +225,13 @@ static func _draw_utility_thumb(img: Image, kind: String) -> void:
 		_dashes(img, 31, NeonPalette.MARKING_WHITE)
 		_rect(img, 24, 14, 3, 36, NeonPalette.UI_TEXT)
 		_rect(img, 27, 14, 18, 13, NeonPalette.NEON_ORANGE)
+	elif kind == "taxi" or kind == "bus":
+		_rect(img, 0, 0, 64, 64, NeonPalette.SIDEWALK)
+		_rect(img, 0, 0, 26, 64, NeonPalette.ASPHALT)
+		var col := NeonPalette.NEON_YELLOW if kind == "taxi" else NeonPalette.NEON_CYAN
+		_rect(img, 40, 12, 3, 44, NeonPalette.UI_TEXT)
+		_rect(img, 32, 8, 20, 12, col)
+		_rect(img, 4, 22 if kind == "taxi" else 14, 18, 26 if kind == "taxi" else 40, col)
 	elif kind == "demolish":
 		_rect(img, 16, 18, 32, 34, NeonPalette.ASPHALT)
 		_rect(img, 16, 18, 32, 2, NeonPalette.SIDEWALK_JOINT)

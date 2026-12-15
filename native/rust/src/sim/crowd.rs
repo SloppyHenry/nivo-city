@@ -3,6 +3,7 @@
 //! follow their leader. Plus kerb lift and turning as in `Citizen._present`.
 //! Profiles, bodies and dog stay in GDScript.
 
+use super::crowd_crowding::{Crowding, draw};
 use super::crowd_dog_walk;
 use super::crowd_dogs::{self, Dog, Posts};
 pub use super::crowd_graph::{Crosswalks, Graph, PedLights};
@@ -22,8 +23,8 @@ pub const LIFT_SPEED: f64 = 4.0;
 const COARSE: u8 = 1;
 const SLEEP: u8 = 2;
 const COARSE_EVERY: u64 = 4;
-/// Weight of a spot with nothing around it when people appear (see [`Crowd::pick_busy`]).
-const SPOT_BASE: f32 = 0.05;
+/// Every this many frames the people are counted for [`Crowding`].
+const CROWDING_EVERY: u64 = 30;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum State {
@@ -70,6 +71,8 @@ pub struct Walker {
     pub goal: i32,
     /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
     pub resident: Option<Resident>,
+    /// Beyond the budget around the player ([`super::crowd_budget`]): not simulated.
+    pub parked: bool,
 }
 
 pub struct Crowd {
@@ -84,6 +87,8 @@ pub struct Crowd {
     pub posts: Posts,
     /// Shops, pubs, benches … people stop by ([`crowd_places`]).
     pub places: Places,
+    /// People per patch, damping the draw of crowded spots.
+    pub crowding: Crowding,
     frame: u64,
 }
 
@@ -98,6 +103,7 @@ impl Crowd {
             bumpers: Vec::new(),
             posts: Posts::default(),
             places: Places::default(),
+            crowding: Crowding::default(),
             frame: 0,
         }
     }
@@ -165,13 +171,14 @@ impl Crowd {
             route: Vec::new(),
             goal: -1,
             resident: None,
+            parked: false,
         };
         let mut c = Ctx {
             graph: &self.graph,
             cw: &mut self.cw,
             lights: &self.lights,
             rng: &mut self.rng,
-            pull: &self.places.pull,
+            pull: draw(&self.crowding, &self.places, &self.graph),
         };
         let first = w.begin_leg(&mut c);
         w.state = first;
@@ -222,7 +229,7 @@ impl Crowd {
             cw: &mut self.cw,
             lights: &self.lights,
             rng: &mut self.rng,
-            pull: &self.places.pull,
+            pull: draw(&self.crowding, &self.places, &self.graph),
         };
         let w = &mut self.walkers[i];
         let before = w.pos;
@@ -232,11 +239,15 @@ impl Crowd {
 
     /// One step of all people according to their level (if one is missing: full level).
     pub fn step(&mut self, delta: f64, levels: &[u8]) {
+        if self.frame.is_multiple_of(CROWDING_EVERY) {
+            let (walkers, graph, pull) = (&self.walkers, &self.graph, &self.places.pull);
+            self.crowding.refresh(walkers, graph, pull);
+        }
         let tick = self.frame.is_multiple_of(COARSE_EVERY);
         let run: Vec<bool> = (0..self.walkers.len())
             .map(|i| {
                 let lvl = levels.get(i).copied().unwrap_or(0);
-                !(lvl == SLEEP || (lvl == COARSE && !tick))
+                !(lvl == SLEEP || (lvl == COARSE && !tick) || self.walkers[i].parked)
             })
             .collect();
         let bumpers = std::mem::take(&mut self.bumpers);
@@ -263,23 +274,10 @@ impl Crowd {
         self.frame += 1;
     }
 
-    /// One of `nodes`, weighted by pull: people are where buildings and places are,
-    /// hardly on a bare stretch of road. -1 if `nodes` is empty.
+    /// One of `nodes` for someone to appear at ([`Crowding::pick`]); -1 if empty.
     pub fn pick_busy(&mut self, nodes: &[i32]) -> i32 {
-        let Some(&last) = nodes.last() else {
-            return -1;
-        };
-        let pull = &self.places.pull;
-        let weight = |n: i32| SPOT_BASE + pull.get(n as usize).copied().unwrap_or(0.0).max(0.0);
-        let total: f32 = nodes.iter().map(|&n| weight(n)).sum();
-        let mut pick = self.rng.randf() as f32 * total;
-        for &n in nodes {
-            pick -= weight(n);
-            if pick <= 0.0 {
-                return n;
-            }
-        }
-        last
+        let (graph, pull) = (&self.graph, &self.places.pull);
+        self.crowding.pick(nodes, graph, pull, &mut self.rng)
     }
 
     /// Per crossing: occupied?

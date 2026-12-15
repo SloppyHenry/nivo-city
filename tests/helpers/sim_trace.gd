@@ -14,6 +14,8 @@ const PATH := "res://tests/data/sim_reference.json"
 ## arm64 builds and not on x86_64, so the run drifts apart by the last bit. CI runs Linux.
 const PATH_LINUX := "res://tests/data/sim_reference.linux.json"
 const MAX_BUILD := 400
+## The reference was recorded with this many AI cars; the count now follows the lane length.
+const CARS := 150
 
 ## Whether the last [method record] used the Rust traffic.
 static var used_native := false
@@ -28,7 +30,9 @@ static func path() -> String:
 static func build_city(root: Node, time: Array) -> ServerCity:
 	var city := ServerCity.new()
 	root.add_child(city)
+	VehicleTraffic.car_limit = CARS
 	city.build(MapSource.NEONTAL_DIR, func() -> float: return float(time[0]))
+	VehicleTraffic.car_limit = 0
 	for _i: int in MAX_BUILD:
 		if city.life.pending_units() == 0:
 			break

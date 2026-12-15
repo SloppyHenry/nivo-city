@@ -2,15 +2,10 @@ class_name VehicleLights
 extends Node3D
 ## Ground light of all AI cars: light cone in front, red spot behind.
 ##
-## One [MultiMeshInstance3D] holds two instances per car: in front an additive
-## warm white light cone on the roadway (trapezoid 2 → 5 m wide, 12 m long,
-## fading forward), behind a red spot (2 × 1.5 m). The instances are
-## set to the car's position and direction every frame. If a car decelerates,
-## the tail light energy is 2.5 times ([constant BRAKE_FACTOR]).
-## In addition, the cars closest to the camera get real headlights like the
-## player car; their number follows [constant SPOT_COUNTS] per light quality
-## (LOW 0, MEDIUM 2, HIGH 4, ULTRA 6) and is added to the lamps.
-## Assignment changes fade out and in as in the [LightBudget].
+## One [MultiMeshInstance3D], two instances per car: an additive cone in front
+## (2 → 5 m wide, 12 m, bent and shortened in curves by [BeamCurve]) and a red
+## spot behind, 2.5 times brighter when braking. The cars nearest the camera
+## get real headlights ([constant SPOT_COUNTS] per light quality), blended as in [LightBudget].
 
 const BEAM_SHADER: Shader = preload("res://assets/shaders/vehicle_beam.gdshader")
 
@@ -45,11 +40,9 @@ const SPOT_FADE: float = 0.3
 const SHINE_AXIS := Vector3(0.0, 0.0, -1.0)
 ## Rotation around y that brings [constant SHINE_AXIS] onto the driving direction.
 const SPOT_SPIN: float = PI
-## Halving of a dimension and the axes of the light surfaces.
 const HALF: float = 0.5
 const UP := Vector3(0.0, 1.0, 0.0)
-## Mode of the instance data: 0 = cone, 1 = spot.
-const MODE_CONE: float = 0.0
+const MODE_CONE: float = 0.0  # mode of the instance data: 0 = cone, 1 = spot
 const MODE_DOT: float = 1.0
 
 ## The cars' city; [member traffic] provides the cars every frame.
@@ -66,6 +59,8 @@ var _next: Array = []
 var _switching: Array[bool] = []
 ## Wait until the next distribution.
 var _timer: float = SPOT_UPDATE
+## Curvature per car: bends and shortens cone and headlight in curves.
+var _curve := BeamCurve.new()
 
 
 ## The cone batch is created as a child, the headlights stay empty.
@@ -86,15 +81,19 @@ static func spot_budget_for(quality: int) -> int:
 	return int(SPOT_COUNTS[clampi(quality, 0, SPOT_COUNTS.size() - 1)])
 
 
-## The cone of one level at [pos] toward [heading]: at the front of the car, 12 m long.
+## The cone at [pos] toward [heading]: starts at the car front, points along
+## [aim] (default straight ahead) and is [length] long (default 12 m).
 static func cone_transform(
-	pos: Vector3, heading: Vector2, half_length: float = HALF_CAR_LENGTH
+	pos: Vector3,
+	heading: Vector2,
+	half_length: float = HALF_CAR_LENGTH,
+	aim := Vector2.ZERO,
+	length: float = CONE_LENGTH
 ) -> Transform3D:
-	var yaw: float = atan2(heading.x, heading.y)
-	var basis := Basis(Vector3.UP, yaw).scaled(Vector3(CONE_FAR_WIDTH, 1.0, CONE_LENGTH))
-	var forward := Vector3(heading.x, 0.0, heading.y)
-	var center := pos + forward * (half_length + CONE_LENGTH * HALF) + UP * BEAM_Y
-	return Transform3D(basis, center)
+	var dir: Vector2 = heading if aim == Vector2.ZERO else aim
+	var basis := Basis(Vector3.UP, atan2(dir.x, dir.y)).scaled(Vector3(CONE_FAR_WIDTH, 1.0, length))
+	var front := pos + Vector3(heading.x, 0.0, heading.y) * half_length
+	return Transform3D(basis, front + Vector3(dir.x, 0.0, dir.y) * length * HALF + UP * BEAM_Y)
 
 
 ## The tail light spot behind the car at [pos] toward [heading].
@@ -207,8 +206,9 @@ func _visible_cars() -> Array[Vehicle]:
 
 
 ## Cone and spot per visible car; two instances per car, rebuilt every frame.
-func _update_beams() -> void:
+func _update_beams(delta: float) -> void:
 	var cars: Array[Vehicle] = _visible_cars()
+	_curve.prune(traffic.vehicles)
 	var mm: MultiMesh = _beams.multimesh
 	mm.instance_count = 2 * cars.size()
 	for i: int in cars.size():
@@ -216,7 +216,10 @@ func _update_beams() -> void:
 		var heading := car.driver.display_heading()
 		var pos := car.global_position
 		var half := car.half_length()
-		mm.set_instance_transform(2 * i, cone_transform(pos, heading, half))
+		var k := _curve.update(car, heading, Vector2(pos.x, pos.z), delta)
+		var length := CONE_LENGTH * BeamCurve.share(k)
+		var aim := BeamCurve.aim(heading, k, length)
+		mm.set_instance_transform(2 * i, cone_transform(pos, heading, half, aim, length))
 		mm.set_instance_transform(2 * i + 1, rear_transform(pos, heading, half))
 		mm.set_instance_color(2 * i, NeonPalette.HEADLIGHT)
 		mm.set_instance_color(2 * i + 1, NeonPalette.TAILLIGHT)
@@ -254,7 +257,7 @@ func _refresh_spots() -> void:
 
 ## Fades running changes and sets the headlight pose every frame.
 func _process(delta: float) -> void:
-	_update_beams()
+	_update_beams(delta)
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = SPOT_UPDATE
@@ -289,6 +292,9 @@ func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 		_next[i] = null
 	spot.visible = live
 	if live:
-		spot.transform = spot_transform(
-			car.global_position, car.driver.display_heading(), spot_local(car)
-		)
+		var k := _curve.current(car)
+		var h := car.driver.display_heading()
+		spot.spot_range = SPOT_RANGE * BeamCurve.share(k)
+		var t := spot_transform(car.global_position, h, spot_local(car))
+		t.basis = spot_transform(Vector3.ZERO, BeamCurve.aim(h, k, CONE_LENGTH)).basis
+		spot.transform = t

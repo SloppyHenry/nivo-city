@@ -60,7 +60,7 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var pose := buffer.sample(time)
 	if pose.is_empty():
 		return
-	var driving := mode == PlayerModeSwitch.Mode.AUTO
+	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
 	# After getting in or appearing there is no reference height: topmost surface.
 	var near := position.y if visible and car != null and car.visible else INF
 	_show_car(driving)

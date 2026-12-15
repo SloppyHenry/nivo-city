@@ -30,6 +30,8 @@ signal disconnected(reason: String)
 signal traffic_received(data: String)
 ## Furnished apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
+## A taxi price (`taxi_preis`) or the paid ride (`taxi_los`) for this player.
+signal taxi_answered(msg: Dictionary)
 
 ## Developer key (debug builds only): test booking of +10 CR.
 const TEST_BOOKING_KEY := KEY_F7
@@ -251,6 +253,9 @@ func _on_message(msg: Dictionary) -> void:
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
+		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS:
+			if str(msg["spieler_id"]) == state.player_id:
+				taxi_answered.emit(msg)
 		HomeMessage.WOHNUNG_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				home_received.emit(str(msg["besitzer"]), msg["stand"])

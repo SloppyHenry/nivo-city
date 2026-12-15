@@ -49,6 +49,9 @@ var greenery_areas: Array[Dictionary] = []
 var greenery_objects: Array[Dictionary] = []
 ## Props: {typ, x, z, rot, text?}.
 var props: Array[Dictionary] = []
+## Stops marked on streets: {art: "taxi" | "bus", x, z, rot}. (x, z) lies on the roadway
+## line, [code]rot[/code] (degrees, yaw) is the driving direction with the stop on its right.
+var stops: Array[Dictionary] = []
 ## Districts (painted, later); free entries {name, ...}.
 var districts: Array[Dictionary] = []
 ## Player start {x, z, rot}.

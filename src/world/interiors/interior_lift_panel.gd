@@ -402,7 +402,7 @@ func handle_input(event: InputEvent, view_pos := Vector2.ZERO) -> bool:
 		return true
 	var pad := event as InputEventJoypadButton
 	if pad != null and pad.pressed:
-		_pad(pad.button_index)
+		_pad(PadBinds.logical(pad.button_index) as JoyButton)
 		return true
 	if event.is_action_pressed("interact"):
 		close()

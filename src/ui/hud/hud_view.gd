@@ -114,6 +114,6 @@ func _on_settings_changed(section: StringName) -> void:
 func _refresh() -> void:
 	info = HudInfo.of(_state, LifeRules.unix_now())
 	if PadMode.active() and info.has("goal"):
-		info["goal"] = str(info["goal"]).replace("[J]", "[←]")
+		info["goal"] = str(info["goal"]).replace("[J]", PadMode.text("[←]"))
 	if _body != null:
 		_body.show_info(info)

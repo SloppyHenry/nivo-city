@@ -5,6 +5,8 @@ extends RefCounted
 ## came as parameters. Live values also come through the coupling ([method apply_live]).
 
 const FILE := "user://server/einstellungen.json"
+## Upper limit for the admin's AI car count (also in the admin service).
+const MAX_CARS := 1000
 
 
 static func read(path: String = FILE) -> Dictionary:
@@ -20,6 +22,9 @@ static func apply_start(values: Dictionary, args: ServerArgs) -> void:
 	var count := int(values.get("max_spieler", 0))
 	if not args.given.has("--max") and count > 0 and count <= 64:
 		args.max_guests = count
+	var cars := int(values.get("verkehr_max_autos", 0))
+	if cars > 0 and cars <= MAX_CARS:
+		VehicleTraffic.car_limit = cars
 	var map_id := str(values.get("karte", ""))
 	if not args.given.has("--karte") and MapStore.is_valid_name(map_id):
 		args.map_id = map_id
@@ -35,6 +40,7 @@ static func apply_live(values: Dictionary, host: GameHost) -> void:
 		host.server_core().max_guests = count
 	hub.join_password = str(values.get("beitritt_passwort", ""))
 	hub.chat.enabled = bool(values.get("chat", true))
+	host.server_core().taxi.apply(values)
 	hub.info_extra = {
 		"server_name": str(values.get("name", "")).left(40),
 		"konten_url": str(values.get("konten_url", "")).left(200),

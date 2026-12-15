@@ -1,7 +1,8 @@
 class_name PadGlyphs
 extends RefCounted
 ## Button names for the prompts. Every pad prompt is written once in Xbox terms ("A", "LB",
-## "View") and translated in one pass to the family in use (docs/concepts/CONTROLLER.md).
+## "View") for the default layout and translated in one pass to the button that does the job
+## now ([PadBinds]) in the names of the family in use (docs/concepts/CONTROLLER.md).
 ## The UI fonts have no PlayStation symbols, so those names are written out.
 
 const NAMES := {
@@ -40,19 +41,28 @@ static var _token: RegEx = null
 static var _digit: RegEx = null
 
 
-## [param text] with the Xbox button names replaced by those of [param family].
+## [param text] with the Xbox button names replaced by those of the buttons doing their job,
+## named as in [param family].
 static func translate(text: String, family: PadDevice.Family) -> String:
-	var names: Dictionary = NAMES.get(family, {})
-	if names.is_empty():
+	if not NAMES.has(family) and PadBinds.current.is_empty():
 		return text
 	if _token == null:
-		_token = RegEx.create_from_string("(?<![\\w-])(LB|RB|LT|RT|View|Start|A|B|X|Y)(?![\\w-])")
+		_token = RegEx.create_from_string(
+			"(?<![\\w-])(LB|RB|LT|RT|L3|R3|View|Start|A|B|X|Y|←|↑|→|↓)(?![\\w-])"
+		)
 	var out := ""
 	var at := 0
 	for m: RegExMatch in _token.search_all(text):
-		out += text.substr(at, m.get_start() - at) + str(names.get(m.get_string(), m.get_string()))
+		var shown := family_name(PadBinds.shown_name(m.get_string()), family)
+		out += text.substr(at, m.get_start() - at) + shown
 		at = m.get_end()
 	return out + text.substr(at)
+
+
+## Name of Xbox button [param xbox] in [param family], without the layout ("A" -> "Kreuz").
+static func family_name(xbox: String, family: PadDevice.Family) -> String:
+	var names: Dictionary = NAMES.get(family, {})
+	return str(names.get(xbox, xbox))
 
 
 ## Window text for the pad: key tokens ("[Enter]") become pad buttons from [param keys]
@@ -65,17 +75,19 @@ static func card_text(
 	for token: String in keys:
 		out = out.replace(token, translate(str(keys[token]), family))
 	if digits:
-		out = _digits_to_arrows(out)
+		out = _digits_to_arrows(out, family)
 	return out
 
 
-static func _digits_to_arrows(text: String) -> String:
+static func _digits_to_arrows(text: String, family: PadDevice.Family) -> String:
 	if _digit == null:
 		_digit = RegEx.create_from_string("(?m)(^|  )([1-4]) ")
 	var out := ""
 	var at := 0
 	for m: RegExMatch in _digit.search_all(text):
-		var arrow := DIGIT_ARROWS[int(m.get_string(2)) - 1]
+		var arrow := family_name(
+			PadBinds.shown_name(DIGIT_ARROWS[int(m.get_string(2)) - 1]), family
+		)
 		out += text.substr(at, m.get_start() - at) + m.get_string(1) + arrow + " "
 		at = m.get_end()
 	return out + text.substr(at)

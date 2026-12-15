@@ -1,30 +1,49 @@
 class_name CitizenRecycler
 extends RefCounted
-## Keeps the people around the player: the citizens live in a bubble around the camera
-## instead of being spread over the whole city. Every [constant EVERY] seconds the people
-## farthest away (beyond [constant KEEP_M], with their group) are moved onto sidewalk nodes in a
-## ring around the camera, preferably ahead in the direction of travel. So whoever falls behind
-## while walking or driving reappears in front. The ring starts outside the close view, so nobody
-## pops up right in front of the player. Only with the brains in Rust ([NativeCrowd]).
+## Keeps the right number of people around the player, as games do with population
+## density per area and hour. Every [constant EVERY] seconds the crowd sim says how many
+## people belong within [constant KEEP_M] of the camera (its budget from the buildings,
+## places and time of day, see crowd_budget.rs) and how many are there. Too many: people
+## out of sight are parked (invisible, not simulated). Too few: parked people, or people
+## far away, appear on sidewalk nodes in a ring around the camera, preferably ahead in the
+## direction of travel, but only where the camera does not see it (outside the view or
+## behind a building, [SightBlockers]). Only with the brains in Rust ([NativeCrowd]).
 
 ## Check interval (s).
 const EVERY := 0.5
-## People beyond this distance (m, also from guests) get moved.
+## Budget radius; people beyond this distance (m, also from guests) are the reserve.
 const KEEP_M := 140.0
 ## Ring of the new start nodes (m).
 const RING_MIN := 45.0
 const RING_MAX := 110.0
+## The budget of the crowd sim is meant for this many people; fewer (density setting)
+## scale it down.
+const BUDGET_PEOPLE := 320
 ## At most this many leaders per check.
 const BATCH := 8
+## Leeway around the budget (share and people) before anybody is moved.
+const SLACK := 0.15
+const SLACK_MIN := 3
 ## Moving faster than this (m/s): new spots only ahead (cos of the angle to the direction).
 const MOVE_MIN := 1.0
 const AHEAD_COS := 0.3
+## People further than this (m) from the camera are too small to notice popping up.
+const NOTICE_M := 120.0
+## Height (m) of a person's middle, for the view test.
+const BODY_Y := 1.0
+## Spots inside the view tested per check for being hidden behind a building.
+const SIGHT_TESTS := 24
 
+## The camera; null (tests, server): nothing is seen.
+var camera: Camera3D = null
+## Buildings that hide what is behind them; null: none.
+var sight: SightBlockers = null
 var _wait := 0.0
 var _last := Vector3.INF
 
 
-## One frame; [param origin]: camera position. Returns the number of moved leaders.
+## One frame; [param origin]: camera position. Returns the number of leaders brought in
+## (positive) or parked (negative).
 func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: float) -> int:
 	_wait -= delta
 	if _wait > 0.0 or s.crowd == null or graph == null or s.citizens.is_empty():
@@ -37,12 +56,19 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	_last = origin
 	_wait = EVERY
 	var at := Vector2(origin.x, origin.z)
-	var spots := ring_nodes(graph, at, dir)
+	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
+	b.x = roundi(b.x * minf(1.0, s.citizens.size() / float(BUDGET_PEOPLE)))
+	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
+	if b.y > b.x + leeway:
+		return -_park(s, origin, b.y - b.x)
+	if b.y >= b.x - leeway:
+		return 0
+	var spots := _hidden(graph, origin, ring_nodes(graph, at, dir))
 	if spots.is_empty():
-		spots = ring_nodes(graph, at)
+		spots = _hidden(graph, origin, ring_nodes(graph, at))
 	if spots.is_empty():
 		return 0
-	return _move(s, spots, origin)
+	return _bring(s, spots, origin, b.x - b.y)
 
 
 ## Indices of the sidewalk nodes in the ring around [param at]; with [param dir] only ahead.
@@ -61,20 +87,80 @@ static func ring_nodes(
 	return out
 
 
-## The farthest leaders first ([constant BATCH] at most) onto the [param spots].
-func _move(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3) -> int:
-	var far: Array[Vector2] = []  # (distance, index)
+## Does the camera see a person standing at [param at] (xz)?
+func sees(at: Vector2) -> bool:
+	if camera == null or not is_instance_valid(camera) or not camera.is_inside_tree():
+		return false
+	var eye := camera.global_position
+	var head := Vector3(at.x, BODY_Y, at.y)
+	if Vector2(eye.x, eye.z).distance_to(at) > NOTICE_M:
+		return false
+	if not camera.is_position_in_frustum(head):
+		return false
+	return sight == null or not sight.blocked(Vector2(eye.x, eye.z), at)
+
+
+## The [param nodes] the camera does not see: all outside the view, and up to
+## [constant SIGHT_TESTS] inside it that a building hides.
+func _hidden(graph: SidewalkGraph, origin: Vector3, nodes: PackedInt32Array) -> PackedInt32Array:
+	if camera == null:
+		return nodes
+	var out := PackedInt32Array()
+	var tests := 0
+	for n: int in nodes:
+		var p := graph.nodes[n]
+		var head := Vector3(p.x, BODY_Y, p.y)
+		if not camera.is_position_in_frustum(head):
+			out.append(n)
+		elif sight != null and tests < SIGHT_TESTS:
+			tests += 1
+			if sight.blocked(Vector2(origin.x, origin.z), p):
+				out.append(n)
+	return out
+
+
+## Parks up to [param excess] people out of sight, the farthest first.
+func _park(s: CitizenSpawner, origin: Vector3, excess: int) -> int:
+	var near: Array[Vector2] = []  # (distance, index)
+	for i: int in s.citizens.size():
+		var c := s.citizens[i]
+		if c.leader != null or not c.visible:
+			continue
+		var d := origin.distance_to(Vector3(c.position.x, origin.y, c.position.z))
+		if d <= KEEP_M and not _near_guest(s, c.position):
+			near.append(Vector2(d, i))
+	near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
+	var parked := 0
+	for e: Vector2 in near:
+		if parked >= mini(BATCH, excess):
+			break
+		var c := s.citizens[int(e.y)]
+		if sees(Vector2(c.position.x, c.position.z)):
+			continue
+		if bool(s.crowd.call(&"park", int(e.y))):
+			parked += 1
+	return parked
+
+
+## Brings up to [param need] people onto the [param spots]: parked ones first, then the
+## farthest away.
+func _bring(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3, need: int) -> int:
+	var flags: PackedByteArray = s.crowd.call(&"parked")
+	var spare: Array[Vector2] = []  # (rank, index); parked rank above every distance
 	for i: int in s.citizens.size():
 		var c := s.citizens[i]
 		if c.leader != null:
 			continue
+		if i < flags.size() and flags[i] == 1:
+			spare.append(Vector2(INF, i))
+			continue
 		var d := ActivityLevel.nearest(c.position, origin, s.extra_origins)
 		if d > KEEP_M:
-			far.append(Vector2(d, i))
-	far.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
+			spare.append(Vector2(d, i))
+	spare.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
 	var moved := 0
-	for e: Vector2 in far:
-		if moved >= BATCH:
+	for e: Vector2 in spare:
+		if moved >= mini(BATCH, need):
 			break
 		var i := int(e.y)
 		var start: int = s.crowd.call(&"pick_spot", spots)
@@ -82,6 +168,14 @@ func _move(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3) -> int:
 			_snap(s, i)
 			moved += 1
 	return moved
+
+
+## Near a guest (multiplayer): people there stay, the guest sees them.
+static func _near_guest(s: CitizenSpawner, at: Vector3) -> bool:
+	for o: Vector3 in s.extra_origins:
+		if Vector2(o.x - at.x, o.z - at.z).length() <= KEEP_M:
+			return true
+	return false
 
 
 ## Transfers the new place of person [param i] and its companions to the nodes at once.

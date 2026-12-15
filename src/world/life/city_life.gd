@@ -203,8 +203,8 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 	vehicles.name = "Vehicles"
 	vehicles.road = road
 	add_child(vehicles)
-	var count := VehicleTraffic.target_count(
-		_config().max_vehicles, Settings.data.graphics.traffic_density
+	var count := VehicleTraffic.count_for_lanes(
+		lanes.lane_length(), _config().max_vehicles, Settings.data.graphics.traffic_density
 	)
 	var first := count if _spread_rng == null else count / 12
 	if lanes.pieces.is_empty():
@@ -242,6 +242,7 @@ func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array, plac
 	citizens.posts = posts
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
+	citizens.sight = places[2]
 	citizens.bodiless = server
 	citizens.name = "Citizens"
 	add_child(citizens)
@@ -266,6 +267,7 @@ func refresh_places(placed: Array[GlbPlacement]) -> void:
 	var places := CityPlaces.collect(placed, _furniture)
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
+	citizens.sight = places[2]
 	if citizens.crowd != null:
 		citizens.crowd.call(&"set_places", places[0], places[1])
 

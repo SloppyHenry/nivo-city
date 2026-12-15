@@ -42,6 +42,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `gebaeude` | `{gesetzt, entfernt, startwert}`: placed houses `{key, x, z, rot}`, removed generated houses `{x, z}`, seed of the building planner. |
 | `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`). |
 | `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. |
+| `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
 | `viertel` | List of painted districts (free entries). |
 | `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
 

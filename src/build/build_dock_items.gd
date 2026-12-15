@@ -12,6 +12,7 @@ const SIDEBAR_SPECS: Array = [
 	[&"green", &"leaf", "Grün & Deko", "Bäume, Parks und Stadtmöbel setzen."],
 	[&"district", &"district", "Viertel", "Blöcke automatisch im Viertel-Stil bebauen."],
 	[&"start", &"flag", "Start", "Startpunkt für den Spielmodus festlegen."],
+	[&"stop", &"map", "Halte", "Taxistände und Bushaltestellen an Straßen markieren."],
 ]
 ## Catalog tabs: tool id ("" = all), icon, name.
 const CATALOG_TABS: Array = [
@@ -20,6 +21,7 @@ const CATALOG_TABS: Array = [
 	[&"street", &"road", "Straßen"],
 	[&"green", &"leaf", "Grün & Deko"],
 	[&"district", &"district", "Viertel"],
+	[&"stop", &"map", "Haltepunkte"],
 ]
 
 
@@ -37,6 +39,11 @@ static func items_for(cid: StringName) -> Array:
 			for t: Array in RoadRules.TYPES:
 				var cls := str(t[0])
 				out.append({"name": str(t[1]), "key": cls, "tex": CatalogThumbs.road(cls)})
+		&"stop":
+			for k: String in StreetStops.KINDS:
+				out.append(
+					{"name": str(StopTool.NAMES[k]), "key": k, "tex": CatalogThumbs.utility(k)}
+				)
 		&"district":
 			for q: String in HouseCatalog.quarters():
 				out.append({"name": q.capitalize(), "key": q, "tex": CatalogThumbs.district(q)})
@@ -60,6 +67,8 @@ static func thumb(id: StringName, items: Array) -> Texture2D:
 			return CatalogThumbs.terrain(0)
 		&"street":
 			return CatalogThumbs.road("stadt")
+		&"stop":
+			return CatalogThumbs.utility("taxi")
 		&"district":
 			return CatalogThumbs.district("mitte")
 		&"house", &"green":

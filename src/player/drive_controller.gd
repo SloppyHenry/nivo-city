@@ -20,6 +20,8 @@ var car: PlayerCar = null
 var parked: PlayerCar = null
 ## Mouse clicks pick a car (bird view only).
 var picking: bool = true
+## Driver's view from the seat instead of the follow camera; kept for the next car.
+var inside_view: bool = false
 var _camera: DebugCamera
 var _city: CityLife
 var _view: SubViewport
@@ -77,8 +79,14 @@ func _ped_centers() -> Array[Vector2]:
 	return out
 
 
-## A mouse click in bird view picks a car.
+## A mouse click in bird view picks a car; while driving the view key switches
+## between follow camera and driver's view.
 func _unhandled_input(event: InputEvent) -> void:
+	if car != null and event.is_action_pressed("car_view"):
+		get_viewport().set_input_as_handled()
+		inside_view = not inside_view
+		car.set_inside(inside_view)
+		return
 	if not picking:
 		return
 	var mb := event as InputEventMouseButton
@@ -117,18 +125,20 @@ func _take_at(view_pos: Vector2) -> void:
 	start(traffic.vehicles[index])
 
 
-## Replaces the AI car with the player car at the same spot.
+## Replaces the AI car with the player car of the same type and colour at the same spot.
 func start(vehicle: Vehicle) -> void:
 	var pos: Vector2 = vehicle.driver.position()
 	var h: Vector2 = vehicle.driver.heading()
 	var color: Color = vehicle.color
+	var typ: StringName = vehicle.typ
 	_city.vehicles.remove_vehicle(vehicle)
 	car = PlayerCar.new()
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
-	car.setup(color, _city.lots, MAP_HALF)
+	car.setup(color, _city.lots, MAP_HALF, typ)
 	car.walls = _city.walls
 	car.place(pos, atan2(h.x, h.y))
+	car.set_inside(inside_view)
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	car.camera.make_current()
@@ -159,6 +169,7 @@ func resume() -> bool:
 	car = parked
 	parked = null
 	car.unpark()
+	car.set_inside(inside_view)
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	driving_changed.emit(true)

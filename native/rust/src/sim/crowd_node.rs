@@ -92,7 +92,34 @@ impl CrowdSimNative {
     fn relocate(&mut self, i: i64, start: i32) -> bool {
         self.crowd
             .as_mut()
-            .is_some_and(|c| c.relocate(i as usize, start))
+            .is_some_and(|c| c.bring(i as usize, start))
+    }
+
+    /// People wanted within `radius` of `at` now, and people out and about there
+    /// ([`crate::sim::crowd_budget`]).
+    #[func]
+    fn budget(&self, at: Vector2, radius: f32) -> Vector2i {
+        self.crowd.as_ref().map_or(Vector2i::ZERO, |c| {
+            let at = [at.x, at.y];
+            Vector2i::new(
+                c.budget(at, radius) as i32,
+                c.active_near(at, radius) as i32,
+            )
+        })
+    }
+
+    /// Parks person `i` and companions (invisible, not simulated); false if not allowed.
+    #[func]
+    fn park(&mut self, i: i64) -> bool {
+        self.crowd.as_mut().is_some_and(|c| c.park(i as usize))
+    }
+
+    /// Per person: 1 if parked.
+    #[func]
+    fn parked(&self) -> PackedByteArray {
+        self.crowd.as_ref().map_or(PackedByteArray::new(), |c| {
+            PackedByteArray::from_iter(c.walkers.iter().map(|w| w.parked as u8))
+        })
     }
 
     #[func]
@@ -161,7 +188,7 @@ impl CrowdSimNative {
     /// Per place kind (order of `Kind`): number of places, then people at them now.
     #[func]
     fn place_stats(&self) -> PackedInt32Array {
-        const KINDS: usize = crowd_places::Kind::Home as usize + 1;
+        const KINDS: usize = crowd_places::Kind::Doorstep as usize + 1;
         let mut out = vec![0; KINDS * 2];
         if let Some(c) = self.crowd.as_ref() {
             for p in &c.places.list {
@@ -241,7 +268,7 @@ impl CrowdSimNative {
         let mut body = Vec::new();
         let mut n: u16 = 0;
         for (i, w) in c.walkers.iter().enumerate() {
-            if !near(at, w.pos[0], w.pos[1], radius) {
+            if w.parked || !near(at, w.pos[0], w.pos[1], radius) {
                 continue;
             }
             let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
@@ -302,6 +329,31 @@ impl CrowdSimNative {
                 .map(|(p, v)| ([p.x, p.y], [v.x, v.y]))
                 .collect();
         }
+    }
+
+    /// Diagnosis per person: state (0 walk, 1 wait, 2 cross, 3 pause), visiting a place
+    /// (place kind index or -1), resident (0/1), companion (0/1), goal node, current node.
+    #[func]
+    fn brain_info(&self) -> PackedInt32Array {
+        let Some(c) = &self.crowd else {
+            return PackedInt32Array::new();
+        };
+        let mut out = Vec::with_capacity(c.walkers.len() * 6);
+        for w in &c.walkers {
+            let visit = w
+                .visit
+                .as_ref()
+                .map_or(-1, |v| c.places.list[v.place].kind as i32);
+            out.extend_from_slice(&[
+                w.state as i32,
+                visit,
+                w.resident.is_some() as i32,
+                w.follow.is_some() as i32,
+                w.goal,
+                w.current,
+            ]);
+        }
+        PackedInt32Array::from(out)
     }
 
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,

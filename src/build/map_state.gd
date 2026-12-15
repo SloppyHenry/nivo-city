@@ -12,6 +12,7 @@ const KEYS: Array[String] = [
 	"greenery_areas",
 	"greenery_objects",
 	"props",
+	"stops",
 	"districts",
 	"player_start",
 	"terrain",

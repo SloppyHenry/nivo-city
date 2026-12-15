@@ -10,6 +10,10 @@ extends RefCounted
 const HALF_SWEEP := 1.25
 ## Key in [member StreetGraph.junction_cache] marking a widened graph.
 const DONE := "turn_room"
+## Sidewalk width (m) at the outer edge that the sweeps never take.
+const MIN_WALK := 3.0
+## Width (m) of the hull edge strip that tells real sidewalk from islands.
+const EDGE_PROBE := 0.2
 
 
 ## Widens the asphalt of all clusters by the swept turn paths.
@@ -65,9 +69,34 @@ static func trim(graph: StreetGraph, cl: StreetJunction.Cluster, sweeps: Array) 
 				beyond.append(
 					StreetJunction.rect(shape.center, arm["dir"], c, maxf(c + 0.1, end), w)
 				)
-	if beyond.is_empty():
-		return sweeps
+	beyond.append_array(edge_ring(cl.hull, MIN_WALK + StreetRules.CURB_WIDTH))
 	return StreetPolygons.subtract(StreetPolygons.union(sweeps), beyond)
+
+
+## Strip of width [w] along the inside of the outline [hull] (hole-free parts).
+static func edge_ring(hull: Array, w: float) -> Array:
+	var inner: Array = []
+	for poly: PackedVector2Array in hull:
+		inner.append_array(Geometry2D.offset_polygon(poly, -w, Geometry2D.JOIN_MITER))
+	return StreetPolygons.subtract(hull, inner)
+
+
+## Paved leftovers (sidewalk/curb minus [road]) that don't reach the hull
+## edge: islands between the sweeps, they become roadway.
+static func islands(cl: StreetJunction.Cluster, road: Array) -> Array:
+	var edge := edge_ring(cl.hull, EDGE_PROBE)
+	var out: Array = []
+	for part: PackedVector2Array in StreetPolygons.subtract(
+		StreetPolygons.union(cl.sidewalk + cl.curb), road
+	):
+		var touches := false
+		for e: PackedVector2Array in edge:
+			if not Geometry2D.intersect_polygons(part, e).is_empty():
+				touches = true
+				break
+		if not touches:
+			out.append(part)
+	return out
 
 
 ## Adds [sweeps] to the asphalt of [cl] and moves sidewalk and curb back.
@@ -75,6 +104,9 @@ static func widen(cl: StreetJunction.Cluster, sweeps: Array) -> void:
 	var road := StreetPolygons.drop_rests(StreetPolygons.union(cl.asphalt + sweeps))
 	if _area(road) <= _area(cl.asphalt) + StreetPolygons.CLIP_REST:
 		return
+	var holes := islands(cl, road)
+	if not holes.is_empty():
+		road = StreetPolygons.drop_rests(StreetPolygons.union(road + holes))
 	var paved: Array = cl.curb + cl.sidewalk
 	var ring: Array = []
 	for poly: PackedVector2Array in road:

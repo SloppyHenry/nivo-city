@@ -35,6 +35,7 @@ static func plan(
 	var grid := _grid(blocked)
 	var tables := StreetFurniturePlanner.density_props()
 	var out: Array[StreetFurniturePlanner.FurnitureSpec] = []
+	var marked := StreetStops.has_bus(graph)
 	for sp: StreetSpans.Span in StreetSpans.all(graph):
 		var e := graph.edges[sp.edge]
 		if StreetGraph.SIDEWALK_WIDTH[e.cls] <= 0.0:
@@ -46,10 +47,13 @@ static func plan(
 		)
 		var table: Dictionary = tables[density]
 		for side: float in [-1.0, 1.0]:
-			_walk(e, sp, side, table, grid, doors, rng, out)
+			_walk(e, sp, side, [table, marked], grid, doors, rng, out)
 		var sign_rng := RandomNumberGenerator.new()
 		sign_rng.seed = hash([rng.seed, sp.edge])
 		_junction_signs(graph, e, sp, grid, doors, sign_rng, out)
+	if marked:
+		var lift := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
+		out.append_array(StreetStops.bus_specs(graph, StreetRules.CURB_WIDTH + 1.2, lift))
 	return out
 
 
@@ -102,7 +106,7 @@ static func _walk(
 	e: StreetGraph.Edge,
 	sp: StreetSpans.Span,
 	side: float,
-	table: Dictionary,
+	table_marked: Array,
 	grid: Dictionary,
 	doors: DoorClearance,
 	rng: RandomNumberGenerator,
@@ -110,6 +114,7 @@ static func _walk(
 ) -> void:
 	var lateral := side * (StreetGraph.road_half(e.cls) + StreetRules.CURB_WIDTH + CURB_OFFSET)
 	var lift := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
+	var table: Dictionary = table_marked[0]
 	var s := sp.s0 + END_CLEAR + rng.randf() * StreetFurniturePlanner.PROP_STEP * 0.5
 	while s < sp.s1 - END_CLEAR:
 		var prop := _pick(table, rng)
@@ -120,6 +125,8 @@ static func _walk(
 			prop = ""
 		elif prop == "strassenschild":
 			prop = ""  # street name signs at the junction corners, see [method _junction_signs]
+		elif prop == StreetStops.BUS_PROP and table_marked[1]:
+			prop = ""  # the map marks its bus stops ([StreetStops])
 		var lo := sp.s0 + END_CLEAR
 		var hi := sp.s1 - END_CLEAR
 		var at_s := func(ds: float) -> Vector3:

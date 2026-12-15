@@ -94,6 +94,23 @@ Pad mode is on when the last input came from a pad (`Controller-HUD: Automatisch
 See `docs/tech/SETTINGS.md`: detected device, stick sensitivity, stick Y inversion, stick dead
 zone, gyro on/off and sensitivity, vibration strength, button names, controller HUD.
 
+### Button layout (heading "Belegung")
+
+A pixel-art Steam Deck (`DeckArt`, painted once into an image by `DeckRaster` and
+`DeckScreen`) with the job of every button in two lists below it (`DeckPicture`). Other pads
+see the same picture with their own button names and face symbols.
+
+- Pick a button by click or with the D-pad and A, then press or click the button whose job it
+  should take. Two regular buttons swap their jobs, so no job gets lost and no button does two.
+  A back button (L4, L5, R4, R5) copies a job; pressing the back button itself clears it.
+- Sticks, L2/R2 (axes), trackpads and gyro are fixed here; Steam Input owns trackpads and gyro.
+  The game sees the back buttons only when Steam Input does not bind them itself.
+- "Tasten zurücksetzen" restores the default layout.
+- The game code keeps the default ("logical") buttons. `ControlsApplier` rebinds every action
+  from its default pad buttons, `PadBinds.logical` maps raw presses (`PadHud`, the pad
+  keyboard, the lift panel), and `PadGlyphs` shows every prompt with the button that does the
+  job now.
+
 ## 5. Later
 
 - Item hotbar on LB/RB with a pad-selectable slot.

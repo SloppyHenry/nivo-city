@@ -30,6 +30,7 @@ static func to_dict(m: MapData) -> Dictionary:
 		},
 		"gruen": {"flaechen": m.greenery_areas, "objekte": m.greenery_objects},
 		"props": m.props,
+		"haltepunkte": m.stops,
 		"viertel": m.districts,
 	}
 	if not m.terrain.is_empty():
@@ -67,6 +68,7 @@ static func from_dict(d: Dictionary) -> MapData:
 	m.greenery_areas = _dicts(gr.get("flaechen", []))
 	m.greenery_objects = _dicts(gr.get("objekte", []))
 	m.props = _dicts(d.get("props", []))
+	m.stops = _dicts(d.get("haltepunkte", []))
 	m.districts = _dicts(d.get("viertel", []))
 	m.terrain = _dict(d.get("gelaende", {}))
 	return m

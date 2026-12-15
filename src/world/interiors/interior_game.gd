@@ -314,12 +314,14 @@ func _close_panel() -> void:
 	_on_panel_closed()
 
 
+## Only with an open panel: a figure being removed (getting in) must not take the camera.
 func _on_panel_closed() -> void:
-	if _panel != null:
-		for c: Dictionary in _panel.floor_chosen.get_connections():
-			_panel.floor_chosen.disconnect(c["callable"])
-		if _panel.closed.is_connected(_on_panel_closed):
-			_panel.closed.disconnect(_on_panel_closed)
+	if _panel == null:
+		return
+	for c: Dictionary in _panel.floor_chosen.get_connections():
+		_panel.floor_chosen.disconnect(c["callable"])
+	if _panel.closed.is_connected(_on_panel_closed):
+		_panel.closed.disconnect(_on_panel_closed)
 	_panel = null
 	_panel_lock.visible = false
 	if _avatar != null:

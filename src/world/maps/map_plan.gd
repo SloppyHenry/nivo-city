@@ -34,6 +34,7 @@ static func to_plan(map: MapData, ground: GroundHeight) -> StreetPlanData:
 		plan.gates.append(_point(g, ground, 0.0))
 	for c: Dictionary in map.cul_de_sacs:
 		plan.cul_de_sacs.append(_point(c, ground, float(c.get("radius", 0.0))))
+	plan.stops = map.stops.duplicate(true)
 	if map.canal.size() == 4:
 		plan.canal_rect = Rect2(
 			map.canal[0], map.canal[1], map.canal[2] - map.canal[0], map.canal[3] - map.canal[1]

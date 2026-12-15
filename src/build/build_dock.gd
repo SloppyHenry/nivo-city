@@ -24,6 +24,7 @@ signal camera_zoom_pressed(delta_h: float)
 const TOOLS: Array = [
 	[&"select", "Auswählen", ""],
 	[&"start", "Spielerstart", ""],
+	[&"stop", "Haltepunkte", ""],
 	[&"street", "Straßen bauen", ""],
 	[&"district", "Viertel füllen", ""],
 	[&"house", "Einzelnes Haus", ""],

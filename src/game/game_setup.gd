@@ -102,6 +102,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		client.state_changed.connect(big.show_state)
 		client.rejected.connect(big.show_refusal)
 		big.requested.connect(client.request)
+		TaxiService.wire(world, view.net, client, minimap)
 		var keys := {
 			JOY_BUTTON_A: KEY_A,
 			JOY_BUTTON_Y: KEY_L,

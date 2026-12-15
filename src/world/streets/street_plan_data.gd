@@ -78,6 +78,8 @@ var cul_de_sacs: Array[Point] = []
 var canal_rect: Rect2 = Rect2()
 ## Bridges (e.g. the Broadway bridge over the canal).
 var bridges: Array[Poly] = []
+## Stops marked in the map editor ([member MapData.stops]).
+var stops: Array[Dictionary] = []
 
 const CLASS_NAMES: Dictionary = {
 	"MAIN": StreetGraph.Class.MAIN,

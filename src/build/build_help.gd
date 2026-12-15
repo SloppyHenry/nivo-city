@@ -11,6 +11,12 @@ const TEXTS := {
 	[
 		"Klicke auf eine befahrbare Straße. Dort startet das Spiel.",
 	],
+	&"stop":
+	[
+		"Taxistand oder Bushaltestelle unten wählen und neben eine Straße klicken: ",
+		"die Haltestelle kommt an diese Straßenseite. Klick auf eine Markierung entfernt sie. ",
+		"Ohne markierte Taxistände verteilt das Spiel sie selbst.",
+	],
 	&"street":
 	[
 		"Art und Typ unten wählen (Tasten 1–6). Klicken setzt Punkte, ",

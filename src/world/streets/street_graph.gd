@@ -64,6 +64,8 @@ var cul_nodes: Dictionary = {}
 ## Intended ends (node index -> "platz" or "tor"): at square edges or
 ## gates and turnarounds per plan; the check doesn't report them as loose.
 var anchored_ends: Dictionary = {}
+## Stops marked in the map ([member StreetPlanData.stops]).
+var stops: Array[Dictionary] = []
 ## Cache of the junction areas ([StreetJunction]); empty = invalid.
 var junction_cache: Dictionary = {}
 ## Node pairs of the edges (duplicates while building).
@@ -98,6 +100,7 @@ static func build(plan: StreetPlanData) -> StreetGraph:
 	StreetPlazaEnds.mark(graph, rims, plan)
 	StreetNormalizer.apply(graph, plan)
 	StreetPlazaEnds.mark(graph, rims, plan)
+	graph.stops = plan.stops
 	return graph
 
 

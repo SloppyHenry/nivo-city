@@ -5,6 +5,7 @@
 
 use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_dogs;
+use super::crowd_doorstep;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
 use super::crowd_routine;
 
@@ -113,6 +114,9 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
             line: Vec::new(),
             hang: 0,
         });
+        if matches!(kind, Kind::Building | Kind::Home) {
+            out.extend(crowd_doorstep::make(pos, [d[2], d[3]], graph));
+        }
     }
     out
 }
@@ -206,6 +210,9 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize) {
         slot: bit,
         me: i,
     });
+    if let (Kind::Doorstep, Some(b)) = (c.places.list[k].kind, bit) {
+        crowd_doorstep::arrange(c, i, k, b);
+    }
 }
 
 /// Takes person `i` out of the queue at its place (they stand at the plain spot).

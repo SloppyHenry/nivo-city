@@ -112,16 +112,16 @@ static func tool_tile(id: StringName, text: String, active: bool, cb: Callable) 
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = text
-	b.custom_minimum_size = Vector2(38.0, 31.0)
+	b.custom_minimum_size = Vector2(38.0, 25.0)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	NeonMenuStyle.style_button(b, active)
 	var col := VBoxContainer.new()
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 1)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(col)
-	var ic := icon(col, id, 12.0, NeonPalette.MOON)
+	var ic := icon(col, id, 11.0, NeonPalette.MOON)
 	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var l := label(col, text, NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT, active)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

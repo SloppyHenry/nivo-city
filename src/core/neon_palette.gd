@@ -13,11 +13,12 @@ const AMBIENT := Color("2a2150")
 ## Sky share of the ambient light as in the look reference (hemisphere light from above).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
-## The 3D city's night light: the colors above shifted a little from blue toward
-## rose, so the streets feel warm and inviting. Menus keep the colors above.
-const CITY_AMBIENT := Color("42224f")
-const CITY_AMBIENT_SKY := Color("663c8c")
-const CITY_FOG := Color("2c0e32")
+## The 3D city's night light: the colors above, only a hair warmer. The earlier
+## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
+## intense magenta-salmon; the ground stays violet, warmth comes from the lights.
+const CITY_AMBIENT := Color("302250")
+const CITY_AMBIENT_SKY := Color("503c8e")
+const CITY_FOG := Color("1e0c33")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
 ## neon stays pink instead of turning salmon red), and where the color curve
 ## maps mid gray (0.6) and white: midtones only a touch warmer (taking blue out

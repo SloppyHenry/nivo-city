@@ -9,9 +9,12 @@
 #![allow(dead_code)]
 
 pub mod crowd;
+pub mod crowd_budget;
 pub mod crowd_classify;
+pub mod crowd_crowding;
 pub mod crowd_dog_walk;
 pub mod crowd_dogs;
+pub mod crowd_doorstep;
 pub mod crowd_graph;
 pub mod crowd_groups;
 pub mod crowd_moves;

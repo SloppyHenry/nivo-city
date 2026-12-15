@@ -8,6 +8,7 @@ const NATIVE := &"MobilNative"
 
 var _native: RefCounted = null
 var _stations: Array = []
+var _stands: Array = []
 var _plan_text := ""
 
 
@@ -29,6 +30,8 @@ static func of(
 	out._native.call(&"set_net", export(graph, buildings, plan))
 	var data: Variant = JSON.parse_string(str(out._native.call(&"stations")))
 	out._stations = data if data is Array else []
+	var stands: Variant = JSON.parse_string(str(out._native.call(&"taxi_stands")))
+	out._stands = stands if stands is Array else []
 	return out
 
 
@@ -85,7 +88,9 @@ static func export(
 		for p: Vector3 in road.points:
 			points.append([snappedf(p.x, 0.1), snappedf(p.z, 0.1)])
 		paths.append({"klasse": road.cls, "punkte": points})
-	return JSON.stringify({"knoten": nodes, "kanten": edges, "wege": paths, "gebaeude": houses})
+	var out := {"knoten": nodes, "kanten": edges, "wege": paths, "gebaeude": houses}
+	out["haltepunkte"] = graph.stops
+	return JSON.stringify(out)
 
 
 ## [{id, name, x, z, yaw}].
@@ -99,6 +104,51 @@ func station(id: String) -> Dictionary:
 		if s is Dictionary and str(s.get("id", "")) == id:
 			return s
 	return {}
+
+
+## Taxi stands [{id, name, x, z, yaw, plaetze: [{x, z, yaw}]}].
+func taxi_stands() -> Array:
+	return _stands
+
+
+## Can a taxi be hailed at [param at] (close enough to a road)?
+func taxi_kerb(at: Vector2) -> bool:
+	return bool(_native.call(&"taxi_kerb", at.x, at.y))
+
+
+## The paid taxi ride {punkte, spuren, rand, meter} on the roadway; {} without one.
+func taxi_way(from: Vector2, to: Vector2) -> Dictionary:
+	return _route_of(str(_native.call(&"taxi_way", from.x, from.y, to.x, to.y)))
+
+
+## Way {punkte, spuren, rand, meter} of a taxi hailed at [param at]; {} without one.
+func taxi_approach(at: Vector2) -> Dictionary:
+	return _route_of(str(_native.call(&"taxi_approach", at.x, at.y)))
+
+
+## Way {punkte, spuren, rand, meter} of a taxi driving off from [param at] facing [param yaw]; {} without one.
+func taxi_leave(at: Vector2, yaw: float) -> Dictionary:
+	return _route_of(str(_native.call(&"taxi_leave", at.x, at.y, yaw)))
+
+
+## Fare in CR for [param meter] at [param base] CR plus one per started [param per_cr] m.
+static func fare(meter: int, base: int, per_cr: int) -> int:
+	if not available():
+		return base + ceili(maxf(meter, 0) / maxf(per_cr, 1))
+	return int(ClassDB.class_call_static(NATIVE, &"taxi_fare", meter, base, per_cr))
+
+
+## The built-in tariff (base fare, metres per CR).
+static func default_tariff() -> Vector2i:
+	if not available():
+		return Vector2i(5, 250)
+	var t: PackedInt64Array = ClassDB.class_call_static(NATIVE, &"taxi_default_tariff")
+	return Vector2i(t[0], t[1])
+
+
+static func _route_of(text: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(text) if not text.is_empty() else null
+	return data if data is Dictionary else {}
 
 
 ## {strassen, grenzen} for the phone (computed once).

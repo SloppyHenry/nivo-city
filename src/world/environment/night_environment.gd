@@ -10,8 +10,9 @@ extends WorldEnvironment
 const BASE_GLOW_INTENSITY: float = 1.0
 ## Threshold before the glow: only light sources scatter (lamp heads, neon,
 ## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
-## streets glow as well and doubled the brightness of the whole picture.
-const GLOW_THRESHOLD: float = 0.9
+## streets glow as well; 0.9 cut off the window glow of the buildings
+## entirely. 0.7 lets lit windows bloom again while lamp-lit walls stay below.
+const GLOW_THRESHOLD: float = 0.7
 ## Glow spread: the reference blur (radius 0.35) reaches several levels.
 ## Index 0 corresponds to level 1 of [Environment.glow_levels].
 ## Spread: the first levels are stronger than the later ones, because the
@@ -50,7 +51,8 @@ const VOLUMETRIC_DENSITY: float = 0.02
 ## the same values below 1.0. The cores in "street_lamps" and "neon_signs" are
 ## therefore brighter than in the reference – only then does the glow share reach its value.
 const TONEMODE := Environment.TONE_MAPPER_ACES
-const EXPOSURE: float = 1.0
+## 1.0 together with the box lanterns on every grid street blew the streets out.
+const EXPOSURE: float = 0.85
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
 const MOON_ENERGY: float = 0.45

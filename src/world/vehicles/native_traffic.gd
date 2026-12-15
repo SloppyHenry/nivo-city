@@ -34,9 +34,7 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 	if lights != null:
 		times = lights.cycle_times()
 		occupied = lights.occupied_crosswalks()
-	var extra := PackedVector2Array(t.extra_obstacles)
-	if t.obstacle != null:
-		extra.append(Vector2(t.obstacle.position.x, t.obstacle.position.z))
+	var extra := t.obstacle_points()
 	t.sim.call(&"step", delta, times, occupied, lv, extra, Time.get_ticks_msec())
 	t.native_state = t.sim.call(&"state")
 	var st := t.native_state

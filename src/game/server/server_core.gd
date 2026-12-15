@@ -40,13 +40,13 @@ var accounts: AccountService
 var dirty: bool = false
 var urgent: bool = false
 var _players: Dictionary[String, PlayerRecord] = {}
-## Server uptime in seconds, the measure for the movement check.
-var _time: float = 0.0
+var _time: float = 0.0  # server uptime in s, the measure for the movement check
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var _profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
+var taxi := TaxiTariff.new()  # set by the admin ([ServerSettingsFile], [TaxiDesk])
 var market: Dictionary = {}  # order market, section `markt` ([MarketDesk])
 var homes_state: Dictionary = {}  # furnished apartments, section `wohnungen` ([HomeDesk])
 

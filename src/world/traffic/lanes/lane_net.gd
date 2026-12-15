@@ -220,3 +220,12 @@ func lane_indices() -> PackedInt32Array:
 		if pieces[i].kind == Kind.LANE:
 			out.append(i)
 	return out
+
+
+## Total length of all lanes (without junction links) in m.
+func lane_length() -> float:
+	var total := 0.0
+	for p: Piece in pieces:
+		if p.kind == Kind.LANE:
+			total += p.length
+	return total

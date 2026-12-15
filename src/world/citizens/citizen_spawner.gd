@@ -48,6 +48,8 @@ var posts := PackedVector2Array()
 var lights_controller: TrafficLightController = null
 ## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
 var recycle := true
+## Buildings hiding what is behind them, for the recycler ([CityPlaces.collect]).
+var sight: SightBlockers = null
 var _recycler := CitizenRecycler.new()
 var _graph: SidewalkGraph = null
 
@@ -157,9 +159,14 @@ func _camera() -> Camera3D:
 ## stop their own frame time, sleeping ones are invisible.
 func _apply_activity(origin: Vector3) -> void:
 	_levels.resize(citizens.size())
+	var parked := PackedByteArray()
+	if crowd != null:
+		parked = crowd.call(&"parked")
 	for i: int in citizens.size():
 		var at := citizens[i].global_position
 		var lvl: int = ActivityLevel.level(ActivityLevel.nearest(at, origin, extra_origins))
+		if i < parked.size() and parked[i] == 1:
+			lvl = ActivityLevel.SLEEP  # beyond the budget around the player
 		_levels[i] = lvl
 		if lvl == ActivityLevel.FULL:
 			citizens[i].process_mode = PROCESS_MODE_INHERIT
@@ -185,6 +192,8 @@ func _process_people(delta: float) -> void:
 	var cam: Camera3D = _camera()
 	if cam != null:
 		if recycle and _pending.is_empty():
+			_recycler.camera = cam
+			_recycler.sight = sight
 			_recycler.process(self, _graph, cam.global_position, delta)
 		_apply_activity(cam.global_position)
 	elif headless:

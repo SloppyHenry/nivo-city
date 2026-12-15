@@ -6,6 +6,7 @@ extends RefCounted
 var panel: ReadyPanel
 var budget: BudgetBar
 var start_tool: PlayerStartTool
+var stop_tool: StopTool
 var pad: BuildPad
 var pad_cursor: PadCursor
 
@@ -38,6 +39,9 @@ func setup(ctx: BuildB6Context) -> void:
 	start_tool = PlayerStartTool.new()
 	start_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
 	start_tool.message.connect(ctx.dock.set_status)
+	stop_tool = StopTool.new()
+	stop_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
+	stop_tool.message.connect(ctx.dock.set_status)
 	budget.refresh(_map, _generated_count)
 	_setup_pad(ctx)
 
@@ -103,11 +107,13 @@ func close_panel() -> void:
 func set_tool(id: StringName) -> void:
 	if start_tool != null:
 		start_tool.set_active(id == &"start")
+		stop_tool.set_active(id == &"stop")
 
 
 func set_build_visible(on: bool) -> void:
 	if start_tool != null:
 		start_tool.set_build_visible(on)
+		stop_tool.set_build_visible(on)
 
 
 func tick(delta: float, mode: BuildSwitch.Mode) -> void:
@@ -128,6 +134,7 @@ func handle_pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 func restore(state: Dictionary) -> void:
 	if start_tool != null:
 		start_tool.restore(state)
+		stop_tool.restore(state)
 
 
 ## B/pad B: closes open dialogs first, then cancels the running tool.
@@ -140,6 +147,7 @@ func cancel_tool() -> void:
 		return
 	if start_tool != null:
 		start_tool.set_active(false)
+		stop_tool.set_active(false)
 	_run(_cancel_tool)
 
 
@@ -172,11 +180,12 @@ func handle_key(event: InputEvent) -> bool:
 	return false
 
 
-## Passes mouse movement (ghost) and clicks (set start) to the start tool.
+## Passes mouse movement (ghost) and clicks to the start and the stops tool.
 func handle_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		start_tool.motion(event)
-	return start_tool.input(event)
+		stop_tool.motion(event)
+	return start_tool.input(event) or stop_tool.input(event)
 
 
 func _on_play() -> void:

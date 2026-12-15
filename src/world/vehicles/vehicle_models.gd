@@ -66,6 +66,8 @@ class Model:
 	var bremslicht_m: Vector3 = Vector3.ZERO
 	## Phone holder at the vent in the car frame.
 	var handy_anker: Vector3 = Vector3.ZERO
+	## Centre of the steering wheel in the car frame (driver's view); INF without one.
+	var lenkrad_m: Vector3 = Vector3.INF
 	## Wheels: position in the car frame, radius, right side (mirrored).
 	var rad_pos: Array[Vector3] = []
 	var rad_radius: Array[float] = []
@@ -141,7 +143,10 @@ static func _read(typ: StringName, root: Node3D) -> Model:
 	m.body_far = _flatten(root, lack, true)
 	_read_wheels(m, root, lack)
 	m.bremslicht_m = _brake_centre(m, root)
-	m.handy_anker = _phone_anchor(root)
+	m.lenkrad_m = _wheel_centre(root)
+	m.handy_anker = (
+		VehicleParts.PHONE_MOUNT if m.lenkrad_m == Vector3.INF else m.lenkrad_m + PHONE_FROM_WHEEL
+	)
 	return m
 
 
@@ -182,14 +187,13 @@ static func _brake_centre(m: Model, root: Node3D) -> Vector3:
 	return to_car(rel * part.mesh.get_aabb().get_center())
 
 
-## Phone holder: next to the steering wheel toward the middle (vent).
-static func _phone_anchor(root: Node3D) -> Vector3:
+## Centre of the steering wheel in the car frame; INF if the model has none.
+static func _wheel_centre(root: Node3D) -> Vector3:
 	var wheel := GlbMeta.find_part(root, "_lenkrad") as MeshInstance3D
 	if wheel == null:
-		return VehicleParts.PHONE_MOUNT
+		return Vector3.INF
 	var rel := GlbFlattener._relative(wheel, root)
-	var centre := to_car(rel * wheel.mesh.get_aabb().get_center())
-	return centre + PHONE_FROM_WHEEL
+	return to_car(rel * wheel.mesh.get_aabb().get_center())
 
 
 ## Flattens the body: near = everything but wheels/interior/far mesh,

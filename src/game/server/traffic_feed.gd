@@ -101,7 +101,7 @@ func _steer(guests: Array[PlayerRecord]) -> void:
 	var cars: Array[Vector2] = []
 	for p: PlayerRecord in guests:
 		origins.append(Vector3(p.position.x, 0.0, p.position.y))
-		if p.mode == PlayerModeSwitch.Mode.AUTO:
+		if p.mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]:
 			cars.append(p.position)
 	if life.vehicles != null:
 		life.vehicles.extra_origins = origins

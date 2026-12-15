@@ -1,11 +1,18 @@
-//! Navigation and charging stations on the road network (docs/concepts/PHASE4_MOBIL.md).
+//! Navigation, charging stations and taxis on the road network
+//! (docs/concepts/PHASE4_MOBIL.md).
 //!
-//! Pure logic in `netz`, `route`, `saeulen` and `plan`; the Godot binding is `MobilNative`.
+//! Pure logic in `netz`, `route`, `saeulen`, `taxi`, `taxi_fahrt` and `plan`; the Godot
+//! bindings are `MobilNative` and `TaxiRideNative`.
 
 pub mod netz;
 pub mod plan;
 pub mod route;
 pub mod saeulen;
+pub mod taxi;
+pub mod taxi_fahrt;
+pub mod taxi_marken;
+mod taxi_node;
+pub mod taxi_weg;
 
 use godot::prelude::*;
 use serde_json::{Value, json};
@@ -19,6 +26,7 @@ pub struct MobilNative {
     netz: Netz,
     plan: Option<plan::Plan>,
     saeulen: Vec<saeulen::Saeule>,
+    staende: Vec<taxi::Stand>,
 }
 
 #[godot_api]
@@ -29,6 +37,13 @@ impl MobilNative {
         let v: Value = serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null);
         self.netz = Netz::lesen(&v);
         self.saeulen = saeulen::saeulen(&self.netz);
+        // Stands marked in the map editor replace the automatic ones.
+        let marken = taxi_marken::lesen(&v["haltepunkte"]);
+        self.staende = if marken.is_empty() {
+            taxi::staende(&self.netz, &self.saeulen)
+        } else {
+            taxi_marken::staende(&self.netz, &marken)
+        };
         self.plan = None;
         self.netz.kanten.len() as i64
     }
@@ -45,6 +60,42 @@ impl MobilNative {
         GString::from(&json!(self.saeulen).to_string())
     }
 
+    /// Taxi stands `[{id, name, x, z, yaw, plaetze: [{x, z, yaw}]}]`.
+    #[func]
+    fn taxi_stands(&self) -> GString {
+        GString::from(&json!(self.staende).to_string())
+    }
+
+    /// Fare in CR for `meter` at base fare `base` and one CR per started `per_cr` m.
+    #[func]
+    fn taxi_fare(meter: i64, base: i64, per_cr: i64) -> i64 {
+        taxi::fahrpreis(meter, base, per_cr)
+    }
+
+    /// The default tariff `[base fare, metres per CR]`.
+    #[func]
+    fn taxi_default_tariff() -> PackedInt64Array {
+        PackedInt64Array::from(&[taxi::GRUNDPREIS, taxi::METER_JE_CR][..])
+    }
+
+    /// Can a taxi be hailed at (x, z)?
+    #[func]
+    fn taxi_kerb(&self, x: f64, z: f64) -> bool {
+        taxi::am_strassenrand(&self.netz, (x, z))
+    }
+
+    /// The way of a taxi hailed at (x, z) `{punkte, spuren, rand, meter}`, or "" if none.
+    #[func]
+    fn taxi_approach(&self, x: f64, z: f64) -> GString {
+        Self::als_text(taxi::anfahrt(&self.netz, (x, z)))
+    }
+
+    /// The way of a taxi driving off from (x, z) facing `yaw`, or "".
+    #[func]
+    fn taxi_leave(&self, x: f64, z: f64, yaw: f64) -> GString {
+        Self::als_text(taxi::abfahrt(&self.netz, (x, z), yaw))
+    }
+
     /// `{strassen: [{k, p}], grenzen, gebaeude_teile}`.
     #[func]
     fn city_plan(&mut self) -> GString {
@@ -59,6 +110,16 @@ impl MobilNative {
     fn buildings(&mut self, nr: i64) -> GString {
         let p = self.plan.get_or_insert_with(|| plan::plan(&self.netz));
         GString::from(&plan::teil(p, nr.max(0) as usize).to_string())
+    }
+
+    /// The paid ride from (fx, fz) to (tx, tz) `{punkte, spuren, rand, meter}`, or "".
+    #[func]
+    fn taxi_way(&self, from_x: f64, from_z: f64, to_x: f64, to_z: f64) -> GString {
+        Self::als_text(taxi::fahrt(&self.netz, (from_x, from_z), (to_x, to_z)))
+    }
+
+    fn als_text(r: Option<taxi_weg::Weg>) -> GString {
+        r.map_or_else(GString::new, |r| GString::from(&json!(r).to_string()))
     }
 
     /// `{punkte, meter}`, or "" if there is no route.

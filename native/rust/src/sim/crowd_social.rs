@@ -66,6 +66,10 @@ pub struct Social {
     pub busy: f32,
     /// Place in the group (0 leader, 1 and 2 companions).
     pub slot: u8,
+    /// Time (s) walking without getting anywhere, and time left squeezing through
+    /// ([`super::crowd_steer`]).
+    pub stuck: f32,
+    pub squeeze: f32,
 }
 
 impl Default for Social {
@@ -84,6 +88,8 @@ impl Default for Social {
             last_met: -1,
             busy: 0.0,
             slot: 0,
+            stuck: 0.0,
+            squeeze: 0.0,
         }
     }
 }
@@ -176,6 +182,9 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         .collect();
     let mut grid: HashMap<(i32, i32), Vec<usize>> = HashMap::new();
     for (i, s) in seen.iter().enumerate() {
+        if c.walkers[i].parked {
+            continue; // invisible: nobody makes room for them
+        }
         grid.entry(cell(s.at)).or_default().push(i);
     }
     let mut greets: Vec<(usize, usize)> = Vec::new();

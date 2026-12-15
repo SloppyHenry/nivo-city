@@ -3,13 +3,14 @@ extends Node
 ## Switches between bird view (free camera), on foot ([AvatarController]) and car
 ## ([DriveController]). G: bird view ↔ on foot, from the car back to bird view.
 ## C or E: get in and out. Esc in the car or on foot: back to bird view.
+## In a taxi ([TaxiService]) the player only rides along; the taxi decides when to get out.
 
 ## The mode changed.
 signal mode_changed(mode: Mode)
 ## Player position (xz, facing, mode), per physics step and after mode changes.
 signal pose_changed(pos: Vector2, yaw: float, mode: Mode)
 
-enum Mode { VOGEL, FUSS, AUTO }
+enum Mode { VOGEL, FUSS, AUTO, TAXI }
 ## Wish from a key.
 enum Wish { NONE, WALK, CAR, BIRD }
 
@@ -29,6 +30,10 @@ var avatar: AvatarController = null
 var phone: Dictionary = {}
 ## Top speed of the driven car (m/s), lower with an empty battery.
 var car_limit: float = CarPhysics.MAX_SPEED
+## The taxi the player rides in (mode TAXI).
+var taxi_car: Node3D = null
+## On foot without a car in reach, E asks this first; true = taken (a taxi to board).
+var board: Callable = Callable()
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -94,6 +99,8 @@ func spot() -> Vector2:
 		return Vector2(_drive.car.position.x, _drive.car.position.z)
 	if mode == Mode.FUSS and avatar != null:
 		return Vector2(avatar.position.x, avatar.position.z)
+	if mode == Mode.TAXI and taxi_car != null:
+		return Vector2(taxi_car.position.x, taxi_car.position.z)
 	return Vector2(_camera.target.x, _camera.target.z)
 
 
@@ -103,6 +110,8 @@ func heading() -> float:
 		return _drive.car.physics.yaw
 	if mode == Mode.FUSS and avatar != null:
 		return avatar.yaw
+	if mode == Mode.TAXI and taxi_car != null:
+		return taxi_car.rotation.y
 	return _camera.yaw
 
 
@@ -153,10 +162,13 @@ func put(pos: Vector2, yaw: float, wanted: Mode) -> void:
 ## Translates keys into wishes and switches the mode.
 func _unhandled_input(event: InputEvent) -> void:
 	var wish: Wish = _wish(event)
-	if wish == Wish.NONE:
+	if wish == Wish.NONE or mode == Mode.TAXI:
 		return
 	get_viewport().set_input_as_handled()
-	var target: Mode = next(mode, wish, _near_car() != NO_CAR, bird_allowed)
+	var near := _near_car() != NO_CAR
+	if mode == Mode.FUSS and wish == Wish.CAR and not near and board.is_valid() and board.call():
+		return
+	var target: Mode = next(mode, wish, near, bird_allowed)
 	if target != mode:
 		_enter(target)
 
@@ -199,6 +211,23 @@ func _enter(target: Mode) -> void:
 		Mode.AUTO:
 			_enter_car(from)
 	_set_mode(from, target)
+
+
+## On foot into the taxi [param car]: the figure goes, its camera takes over.
+func start_ride(car: Node3D, camera: Camera3D) -> void:
+	_remove_avatar()
+	taxi_car = car
+	camera.make_current()
+	mode = Mode.TAXI
+	mode_changed.emit(mode)
+
+
+## Out of the taxi at [param pos] facing [param yaw], on foot.
+func end_ride(pos: Vector2, yaw: float) -> void:
+	taxi_car = null
+	_spawn_avatar(pos, yaw)
+	mode = Mode.FUSS
+	mode_changed.emit(mode)
 
 
 ## Gets into a car: on foot the nearest one in reach, in bird view the one in the screen center.

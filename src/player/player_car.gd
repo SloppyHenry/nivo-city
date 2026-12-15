@@ -1,8 +1,8 @@
 class_name PlayerCar
 extends Node3D
-## The drivable player car: Blender GLB scene ([VehicleModels.PLAYER_TYPE]),
-## driving physics and follow camera. Wheels roll and steer, the steering wheel
-## and speedometer follow, brake light and indicators switch.
+## The drivable player car: Blender GLB scene (type of the taken-over car),
+## driving physics and a camera behind the car or on the driver's seat. Wheels roll and
+## steer, the steering wheel and speedometer follow, brake light and indicators switch.
 ##
 ## The driving physics live in [CarPhysics] (RefCounted). Only input,
 ## display and the camera that smoothly follows the car run here.
@@ -17,6 +17,15 @@ const LOOK_HEIGHT: float = 1.2
 const LOOK_AHEAD: float = 4.0
 ## Camera follow speed.
 const CAM_FOLLOW: float = 5.0
+## Driver's eye relative to the steering wheel centre (car frame, +z front), and the
+## fallback eye for models without a steering wheel.
+const EYE_FROM_WHEEL := Vector3(0.0, 0.42, -0.42)
+const EYE_FALLBACK := Vector3(0.38, 1.15, 0.0)
+## Near plane in the driver's view (dashboard right in front) and behind the car.
+const NEAR_INSIDE: float = 0.03
+const NEAR_OUTSIDE: float = 0.05
+## Look direction in the driver's view: slightly down, in front of the car.
+const INSIDE_PITCH: float = -0.08
 ## Headlights: range, cone angle and energy.
 const LIGHT_RANGE: float = 30.0
 const LIGHT_ANGLE: float = 38.0
@@ -32,8 +41,13 @@ const TOUCH_RADIUS: float = 1.2
 
 ## The car's driving physics.
 var physics: CarPhysics = CarPhysics.new()
-## The follow camera (not attached to the car's rotation).
+## The camera (top level: follows the car itself).
 var camera: Camera3D
+## true = view from the seat ([member seat], else the driver's), false = camera behind the car.
+var inside: bool = false
+var seat := Vector3.INF
+## Head turn of a passenger (yaw, pitch in rad): turns the seat view and the camera behind.
+var look := Vector2.ZERO
 ## Camera position without obstacles (smoothed) and the free fraction of the way to it.
 var _cam_free := Vector3.ZERO
 var _cam_share: float = 1.0
@@ -80,12 +94,18 @@ func _exit_tree() -> void:
 		motion.call("unregister", self)
 
 
-## Builds body, headlight and camera; [color] is the car's neon color.
-func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
+## Builds body, headlight and camera; [param color] is the car's neon color,
+## [param typ] the car type ([VehicleModels]).
+func setup(
+	color: Color,
+	p_lots: Array[Rect2],
+	p_half_extent: float,
+	typ: StringName = VehicleModels.PLAYER_TYPE
+) -> void:
 	lots = p_lots
 	half_extent = p_half_extent
 	parts = PlayerCarModel.new()
-	parts.build(self, color)
+	parts.build(self, color, typ)
 	model = parts.model
 	var light := SpotLight3D.new()
 	light.name = "Scheinwerfer"
@@ -146,7 +166,7 @@ func _physics_process(delta: float) -> void:
 	var before := physics.speed
 	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
 	PadRumble.car_step(before, physics.speed)
-	_follow(delta)
+	follow_camera(delta)
 	_update_sound()
 
 
@@ -180,8 +200,39 @@ func apply_pose(near: float = NAN) -> void:
 	rotation = Vector3(pose.y, physics.yaw, pose.z)
 
 
-## The camera jumps behind the car immediately.
+## Switches between driver's view ([param on]) and follow camera; the camera jumps at once.
+func set_inside(on: bool) -> void:
+	inside = on
+	camera.near = NEAR_INSIDE if on else NEAR_OUTSIDE
+	_snap_camera()
+
+
+## Driver's eye in the car frame.
+func eye_local() -> Vector3:
+	if seat != Vector3.INF:
+		return seat
+	if model == null or model.lenkrad_m == Vector3.INF:
+		return EYE_FALLBACK
+	return model.lenkrad_m + EYE_FROM_WHEEL
+
+
+## Puts the camera on the driver's seat, looking ahead with the car (pitch and roll too).
+func _seat_camera() -> void:
+	var xf := global_transform if is_inside_tree() else transform
+	camera.transform = (
+		xf
+		* Transform3D(
+			Basis(Vector3.UP, PI + look.x) * Basis(Vector3.RIGHT, INSIDE_PITCH + look.y),
+			eye_local()
+		)
+	)
+
+
+## The camera jumps behind the car (or onto the seat) immediately.
 func _snap_camera() -> void:
+	if inside:
+		_seat_camera()
+		return
 	_cam_free = _cam_target()
 	camera.position = _cam_free
 	_cam_share = _free_share()
@@ -191,7 +242,10 @@ func _snap_camera() -> void:
 
 ## Smooth camera follow; in front of buildings the camera moves closer to the car
 ## at once and only drifts back slowly.
-func _follow(delta: float) -> void:
+func follow_camera(delta: float) -> void:
+	if inside:
+		_seat_camera()
+		return
 	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
 	_cam_free = _cam_free.lerp(_cam_target(), t)
 	var share := _free_share()
@@ -221,7 +275,7 @@ func _free_share() -> float:
 
 ## Target camera position behind the car (above the terrain height).
 func _cam_target() -> Vector3:
-	var f: Vector2 = physics.forward()
+	var f: Vector2 = physics.forward().rotated(-look.x)
 	return Vector3(
 		position.x - f.x * CAM_BACK, position.y + CAM_HEIGHT, position.z - f.y * CAM_BACK
 	)
@@ -229,7 +283,7 @@ func _cam_target() -> Vector3:
 
 ## Points the camera at a spot in front of the car.
 func _aim_camera() -> void:
-	var f: Vector2 = physics.forward()
+	var f: Vector2 = physics.forward().rotated(-look.x)
 	var look := Vector3(
 		position.x + f.x * LOOK_AHEAD, position.y + LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
 	)

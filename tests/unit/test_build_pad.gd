@@ -23,7 +23,7 @@ func test_tool_cycle_uses_dock_order() -> void:
 
 
 func test_tool_cycle_skips_disabled() -> void:
-	var disabled := {&"start": true, &"street": true, &"district": true}
+	var disabled := {&"start": true, &"stop": true, &"street": true, &"district": true}
 	assert_eq(BuildPad.next_tool(&"select", 1, disabled), &"house")
 	assert_eq(BuildPad.next_tool(&"select", -1, disabled), &"demolish")
 

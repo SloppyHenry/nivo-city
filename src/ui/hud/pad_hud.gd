@@ -75,13 +75,14 @@ func _input(event: InputEvent) -> void:
 	if _chat != null and _chat.is_typing():
 		return
 	var open := _open_window()
-	if not open.is_empty() and not _may_close(open, button.button_index):
+	var job := PadBinds.logical(button.button_index) as JoyButton
+	if not open.is_empty() and not _may_close(open, job):
 		get_viewport().set_input_as_handled()
 		return
-	var key := key_for(button.button_index, open, _windows)
+	var key := key_for(job, open, _windows)
 	if key == KEY_NONE:
 		# While a window is open the D-pad and B stay with it (no chat, no world).
-		if not open.is_empty() and _stays_in_window(button.button_index):
+		if not open.is_empty() and _stays_in_window(job):
 			get_viewport().set_input_as_handled()
 		return
 	get_viewport().set_input_as_handled()

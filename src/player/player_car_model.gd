@@ -1,6 +1,7 @@
 class_name PlayerCarModel
 extends RefCounted
-## The player car's GLB scene ([constant VehicleModels.PLAYER_TYPE]) and its
+## The player car's GLB scene (the type of the taken-over car, by default
+## [constant VehicleModels.PLAYER_TYPE]) and its
 ## moving parts: wheels roll and steer, steering wheel and speedometer follow,
 ## brake light and indicators switch. Display only; the driving is [CarPhysics].
 
@@ -42,11 +43,13 @@ static func is_braking(brake: bool, throttle: float, speed_before: float) -> boo
 	)
 
 
-## Loads the GLB scene under [param car], paints the `lack` role and finds the
-## moving parts. Sets the phone anchor meta `handy_anker` on [param car].
-func build(car: Node3D, color: Color) -> void:
-	model = VehicleModels.model(VehicleModels.PLAYER_TYPE)
-	scene = VehicleModels.instantiate(VehicleModels.PLAYER_TYPE)
+## Loads the GLB scene of [param typ] under [param car], paints the `lack` role and finds
+## the moving parts. Sets the phone anchor meta `handy_anker` on [param car].
+func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYPE) -> void:
+	if typ == &"" or VehicleModels.model(typ) == null:
+		typ = VehicleModels.PLAYER_TYPE
+	model = VehicleModels.model(typ)
+	scene = VehicleModels.instantiate(typ)
 	scene.name = "Modell"
 	scene.rotation.y = PI
 	car.add_child(scene)

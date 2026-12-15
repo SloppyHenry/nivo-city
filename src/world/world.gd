@@ -11,11 +11,15 @@ const HINT: String = (
 	+ "Leertaste: schneller · G: zu Fuß · C/Klick: Auto · O: Einstellungen · ESC: Menü"
 )
 const DRIVE_HINT: String = (
-	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · " + "C/E: aussteigen · G/ESC: Vogel"
+	"W/S: Gas · A/D: lenken · Leertaste: Bremse · H: Hupe · V: Innen/Außen · "
+	+ "C/E: aussteigen · G/ESC: Vogel"
 )
-const WALK_HINT: String = "WASD: laufen · Maus: umsehen · Shift: rennen · C/E: einsteigen · G/ESC: Vogel"
+const WALK_HINT: String = "WASD: laufen · Maus: umsehen · Shift: rennen · C/E: einsteigen · X: Taxi rufen · G/ESC: Vogel"
 const PAD_HINT := "L/R-Stick: Kamera · LT/RT: Zoom · View: zu Fuß · Y: Auto · Start: Menü"
-const PAD_DRIVE_HINT := "RT/LT: Gas · L-Stick: lenken · X: Bremse · Y: aussteigen · View: Vogel"
+const PAD_DRIVE_HINT := (
+	"RT/LT: Gas · L-Stick: lenken · L3: Innen/Außen · X: Bremse · " + "Y: aussteigen · View: Vogel"
+)
+const TAXI_HINT := "V: Innen/Außen · E/ESC: aussteigen"
 const PAD_WALK_HINT := "L-Stick: laufen · R-Stick: umsehen · A: rennen · Y: einsteigen · View: Vogel"
 
 @onready var _hint: Label = $Hud/HintLabel
@@ -95,6 +99,8 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 		texts = [WALK_HINT, PAD_WALK_HINT]
 	elif mode == PlayerModeSwitch.Mode.AUTO:
 		texts = [DRIVE_HINT, PAD_DRIVE_HINT]
+	elif mode == PlayerModeSwitch.Mode.TAXI:
+		texts = [TAXI_HINT, TAXI_HINT.replace("V:", "L3:").replace("E/ESC", "Y/B")]
 	if not ($PlayerModeSwitch as PlayerModeSwitch).bird_allowed:
 		texts[0] = texts[0].replace("G/ESC: Vogel", "Esc: Pause")
 		texts[1] = texts[1].replace("View: Vogel", "Start: Pause")

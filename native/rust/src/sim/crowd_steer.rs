@@ -20,6 +20,13 @@ const LEAN: f32 = 0.12;
 const CENTER: f32 = 0.5;
 /// Time (s) in which the sideways shift may reach the edge of the sidewalk.
 const EDGE_TIME: f32 = 0.4;
+/// Below this pace a walking person counts as stuck; after [`STUCK_TIME`] s they squeeze
+/// past the others for [`SQUEEZE_TIME`] s at [`SQUEEZE_PACE`] (ORCA alone can lock a
+/// dense crowd for good: everybody waits for everybody).
+const STUCK_PACE: f64 = 0.15;
+const STUCK_TIME: f32 = 2.0;
+const SQUEEZE_TIME: f32 = 2.5;
+const SQUEEZE_PACE: f64 = 0.55;
 
 /// Pace and sideways shift of leader `i`; returns someone met head-on (for a greeting).
 pub(crate) fn steer(
@@ -75,16 +82,39 @@ pub(crate) fn steer(
         [0.0, 0.0]
     };
     let (fwd, lat) = (dot(v, h), dot(v, r));
+    // Queueing or heading for a place: waiting there is meant, no squeezing.
+    let free = walking && c.walkers[i].visit.is_none();
     let s = &mut c.walkers[i].soc;
     s.pace = if s.stumble_left > 0.0 || speed <= 0.0 {
         0.0
     } else {
         f64::from((fwd / speed).clamp(0.0, 1.0))
     };
+    unstick(s, free, dt);
     s.side = (side + lat * dt).clamp(-MAX_SIDE, MAX_SIDE);
     let along = speed * s.pace as f32;
     s.vel = [h[0] * along + r[0] * lat, h[1] * along + r[1] * lat];
     met
+}
+
+/// Counts how long `s` walks without getting anywhere and lets them squeeze through.
+fn unstick(s: &mut super::crowd_social::Social, walking: bool, dt: f32) {
+    if s.squeeze > 0.0 {
+        s.squeeze -= dt;
+        if s.stumble_left <= 0.0 {
+            s.pace = s.pace.max(SQUEEZE_PACE);
+        }
+        return;
+    }
+    if walking && s.pace < STUCK_PACE {
+        s.stuck += dt;
+        if s.stuck >= STUCK_TIME {
+            s.stuck = 0.0;
+            s.squeeze = SQUEEZE_TIME;
+        }
+    } else {
+        s.stuck = 0.0;
+    }
 }
 
 /// Never walk back, never shift faster than [`SIDE_RATE`] or past the sidewalk.

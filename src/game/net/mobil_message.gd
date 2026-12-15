@@ -15,12 +15,24 @@ const ORT := "ort"
 ## Sets the goal ({x, z, name?}) or clears it (`loeschen` 1).
 const NAVI_ZIEL := "navi_ziel"
 const NAVI_ROUTE := "navi_route"
+## Taxi: the price to a goal ({x, z}) and the paid ride ({x, z, name?}).
+const TAXI_ANGEBOT := "taxi_angebot"
+const TAXI_PREIS := "taxi_preis"
+const TAXI_FAHRT := "taxi_fahrt"
+const TAXI_LOS := "taxi_los"
 
 const REQUESTS := [
-	LADEN_STARTEN, LADEN_BEENDEN, STADTPLAN_HOLEN, GEBAEUDE_HOLEN, ORT_HOLEN, NAVI_ZIEL
+	LADEN_STARTEN,
+	LADEN_BEENDEN,
+	STADTPLAN_HOLEN,
+	GEBAEUDE_HOLEN,
+	ORT_HOLEN,
+	NAVI_ZIEL,
+	TAXI_ANGEBOT,
+	TAXI_FAHRT,
 ]
 ## Answers only for the connection that asked.
-const PRIVATE := [STADTPLAN, GEBAEUDE, ORT]
+const PRIVATE := [STADTPLAN, GEBAEUDE, ORT, TAXI_PREIS, TAXI_LOS]
 
 const W := GameMessage.Kind.WHOLE
 const T := GameMessage.Kind.TEXT
@@ -38,10 +50,15 @@ const FIELDS: Dictionary = {
 	ORT: {"anfrage_id": W, "spieler_id": T, "ort": M},
 	NAVI_ZIEL: {"anfrage_id": W, "spieler_id": T},
 	NAVI_ROUTE: {"spieler_id": T, "navi": M},
+	TAXI_ANGEBOT: {"anfrage_id": W, "spieler_id": T, "x": N, "z": N},
+	TAXI_PREIS: {"anfrage_id": W, "spieler_id": T, "angebot": M},
+	TAXI_FAHRT: {"anfrage_id": W, "spieler_id": T, "x": N, "z": N},
+	TAXI_LOS: {"anfrage_id": W, "spieler_id": T, "fahrt": M},
 }
 const OPTIONAL: Dictionary = {
 	NAVI_ZIEL: {"x": N, "z": N, "name": T, "loeschen": W},
 	NAVI_ROUTE: {"anfrage_id": W},
+	TAXI_FAHRT: {"name": T},
 }
 
 
@@ -75,3 +92,20 @@ static func clear_goal(request_id: int, player_id: String) -> Dictionary:
 ## the goal is reached.
 static func route(player_id: String, navi: Dictionary) -> Dictionary:
 	return {"typ": NAVI_ROUTE, "spieler_id": player_id, "navi": navi}
+
+
+## Asks what a taxi ride to ([param x], [param z]) costs.
+static func taxi_offer(request_id: int, player_id: String, x: float, z: float) -> Dictionary:
+	return {"typ": TAXI_ANGEBOT, "anfrage_id": request_id, "spieler_id": player_id, "x": x, "z": z}
+
+
+## Pays the ride to ([param x], [param z]) named [param name] and starts it.
+static func taxi_ride(
+	request_id: int, player_id: String, x: float, z: float, name := ""
+) -> Dictionary:
+	var out := {
+		"typ": TAXI_FAHRT, "anfrage_id": request_id, "spieler_id": player_id, "x": x, "z": z
+	}
+	if not name.is_empty():
+		out["name"] = name
+	return out

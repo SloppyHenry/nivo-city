@@ -91,6 +91,40 @@ routes ("Dorthin führt keine Straße").
   building GLB and writes `native/rust/src/mobil/hoehen.json` (run it after new models; unknown
   models count as 10 m). The server plans the buildings once at start (`CityPlan`, cached).
 
+## Taxis
+
+Taxi stands come from the road network like the stations (`mobil/taxi.rs`): one per 1.8 km of
+road, at least 3 and at most 12, on edges of at least 70 m, farthest-point first and away from the
+charging stations. Each stand has a lit sign and three taxis waiting in a row at the right-hand
+kerb; the game moves the row along the kerb until no street tree or lamp is in the way and leaves
+out a slot that stays blocked. Ids `t1`, `t2`, … and names like „Taxistand Markt“. A map can mark
+its own stands with the editor's „Halte“ tool (`haltepunkte` in the map format,
+`mobil/taxi_marken.rs`); then only those count, each on the marked kerb.
+
+- On foot, **E** at a waiting taxi opens the taxi map. A click asks `taxi_angebot {x, z}`; the
+  server answers `taxi_preis {angebot: {meter, preis, ziel}}`. A second click (or Enter) sends
+  `taxi_fahrt {x, z, name?}`: the server books the fare (`geld_geaendert`, `grund: "taxi"`) and
+  answers `taxi_los {fahrt: {punkte, meter, preis, ziel}}`. N takes the navigation goal.
+- **X** (pad RB) at the kerb (up to 8 m beyond the roadway) hails a taxi: it drives up from a node
+  about 160 m away, along the road so that it stops on the player's side, and waits 90 s.
+- The ride: mode `TAXI` (3). The way stays on the roadway (`mobil/taxi_weg.rs`: the off-road
+  start and goal of the route are dropped) on the outer right-hand lane of each road class; the
+  taxi joins it from the kerb over 10 m and eases over to the kerb in the last 15 m. Rust
+  (`TaxiRideNative`, `mobil/taxi_fahrt.rs`) sets the speed by bends, the goal and the cars ahead.
+  V (pad L3) switches between the back seat and the view from behind; mouse or right stick turn
+  the head (or the camera around the taxi); E or Esc gets out on the way (no refund). At the goal
+  the player gets out on foot at the kerb and the taxi drives off.
+- Other cars: the taxi brakes for AI cars, the player's (parked) car, guests' cars and waiting
+  taxis; held up within 25 m of the goal for 1.5 s it stops where it is. The AI cars brake for the
+  driving and the waiting taxis (`VehicleTraffic.local_obstacles`). In multiplayer the server's
+  AI only knows the taxi passengers' positions, not the waiting taxis. A saved
+  position in mode `TAXI` comes back on foot.
+- Fare: base fare plus one CR per started 250 m (default 5 CR; 2 km cost 13 CR). The server admin
+  sets base fare, metres per CR and whether taxis run at all (`taxi`, `taxi_grundpreis`,
+  `taxi_meter_je_cr`).
+- Refusals: not on foot, too far from a road, no road to the goal, a goal closer than 40 m, not
+  enough cash.
+
 ## The 3D map (NivOS)
 
 The Navi app draws the city itself in perspective: roads on the ground, buildings as lit prisms
@@ -108,3 +142,4 @@ server have it; without it only `laden_beenden` works.
   spawns no car there yet. Phase 8 (calling the car) builds on it.
 - Stations are glowing placeholder pillars until there is a Blender model.
 - Route on one-way streets and turn restrictions: there are none in the network yet.
+- Taxis do not stop at red lights yet, and the taxi map has no gamepad control apart from N.

@@ -42,6 +42,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			return [_reply(MobilMessage.ORT, msg, "ort", player.spot_dict())]
 		MobilMessage.NAVI_ZIEL:
 			return _set_goal(core, msg, player)
+		MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT:
+			return TaxiDesk.answer(core, msg, player)
 	return _refused(msg, "Keine Anfrage: %s" % type)
 
 

@@ -9,6 +9,11 @@ const MIN_SPAWN_DISTANCE: float = 8.0
 const SPAWN_TRIES: int = 40
 ## Placeholder for "no obstacle ahead of this car".
 const NO_GAP: float = INF
+## Lane metres per AI car at full density (busy, but with room to drive).
+const LANE_M_PER_CAR: float = 45.0
+
+## > 0: upper limit for AI cars set by the server admin, instead of [member CityConfig.max_vehicles].
+static var car_limit: int = 0
 
 ## Alle erzeugten Autos.
 var vehicles: Array[Vehicle] = []
@@ -19,8 +24,9 @@ var obstacle: Node3D = null
 var road: RoadHeight = null
 ## Further centres full of activity (guests in multiplayer, [TrafficFeed]).
 var extra_origins: Array[Vector3] = []
-## Further obstacles in xz (the guests' cars).
+## Further obstacles in xz (the guests' cars), and the game's own (taxis driving and waiting).
 var extra_obstacles: Array[Vector2] = []
+var local_obstacles: Array[Node3D] = []
 ## true: the server computes, [TrafficMirror] places the cars ([method step] rests).
 var mirrored: bool = false
 ## true: without a camera (server); only [member extra_origins] keep figures awake.
@@ -51,6 +57,13 @@ var lights_controller: TrafficLightController = null
 ## Target count from maximum count and density (0..1).
 static func target_count(max_vehicles: int, density: float) -> int:
 	return roundi(max_vehicles * clampf(density, 0.0, 1.0))
+
+
+## Count for [param lane_m] metres of lane: one car per [constant LANE_M_PER_CAR] at full
+## density, at most [param max_vehicles] (or [member car_limit] if set).
+static func count_for_lanes(lane_m: float, max_vehicles: int, density: float) -> int:
+	var cap := car_limit if car_limit > 0 else max_vehicles
+	return mini(cap, target_count(roundi(maxf(lane_m, 0.0) / LANE_M_PER_CAR), density))
 
 
 ## Up to [count] cars on random lanes of the
@@ -143,18 +156,26 @@ func _gap_with(index: int, pos: Array[Vector2], head: Array[Vector2]) -> float:
 		var gap: float = VehicleDriver.pair_gap(index, other, pos[index], head[index], pos[other])
 		if gap < best:
 			best = gap
-	if obstacle != null:
-		var o: Vector2 = Vector2(obstacle.position.x, obstacle.position.z)
-		best = minf(best, VehicleDriver.gap_to(pos[index], head[index], o))
-	for o: Vector2 in extra_obstacles:
+	for o: Vector2 in obstacle_points():
 		best = minf(best, VehicleDriver.gap_to(pos[index], head[index], o))
 	return best
 
 
+## Obstacles that are no AI car (xz): the player's car, the guests' cars, the taxis.
+func obstacle_points() -> PackedVector2Array:
+	var out := PackedVector2Array(extra_obstacles)
+	if is_instance_valid(obstacle):
+		out.append(Vector2(obstacle.position.x, obstacle.position.z))
+	for n: Node3D in local_obstacles:
+		if is_instance_valid(n) and n.visible:
+			var p := n.global_position if n.is_inside_tree() else n.position
+			out.append(Vector2(p.x, p.z))
+	return out
+
+
 ## The viewport's camera or null without a viewport.
 func _camera() -> Camera3D:
-	var vp: Viewport = get_viewport()
-	return null if vp == null else vp.get_camera_3d()
+	return null if get_viewport() == null else get_viewport().get_camera_3d()
 
 
 ## Grades all cars by their distance to [origin]. Cars never sleep: streets can be seen from afar,
@@ -243,10 +264,7 @@ func lane_state(i: int) -> Array:
 func _native_gaps(pos: Array[Vector2], head: Array[Vector2]) -> PackedFloat32Array:
 	if not CarGaps.active():
 		return PackedFloat32Array()
-	var extra := PackedVector2Array(extra_obstacles)
-	if obstacle != null:
-		extra.append(Vector2(obstacle.position.x, obstacle.position.z))
-	return CarGaps.all(PackedVector2Array(pos), PackedVector2Array(head), extra)
+	return CarGaps.all(PackedVector2Array(pos), PackedVector2Array(head), obstacle_points())
 
 
 func _lane_drivers() -> Array[LaneDriver]:

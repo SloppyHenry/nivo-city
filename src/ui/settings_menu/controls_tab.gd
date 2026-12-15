@@ -1,8 +1,8 @@
 class_name ControlsTab
 extends VBoxContainer
 ## "Controls" tab: mouse and keyboard, then "Controller & Steam Deck" with the detected pad,
-## stick, gyro, rumble, button names, controller HUD and the layout overview
-## (docs/concepts/CONTROLLER.md).
+## stick, gyro, rumble, button names, controller HUD, the Deck picture to change the button
+## layout and the layout overview (docs/concepts/CONTROLLER.md).
 
 const SLIDER_ROW: PackedScene = preload("res://src/ui/components/setting_rows/slider_row.tscn")
 const TOGGLE_ROW: PackedScene = preload("res://src/ui/components/setting_rows/toggle_row.tscn")
@@ -12,6 +12,8 @@ const NO_GYRO := "Dieser Controller meldet keinen Gyro an das Spiel (Steam Input
 const LAYOUT := (
 	"Zu Fuß: L-Stick laufen · R-Stick umsehen · A rennen · X benutzen · Y einsteigen\n"
 	+ "Auto: RT Gas · LT Bremse/Rückwärts · L-Stick lenken · X Handbremse · R3 Hupe\n"
+	+ "Auto: L3 Innen-/Außenansicht\n"
+	+ "Zu Fuß: RB Taxi rufen\n"
 	+ "Fenster: ← Aufträge · → Inventar · ↓ Karte · ↑ Chat (Mehrspieler) · RB Schicht-Spiel\n"
 	+ "Im Fenster: Steuerkreuz wählen · A bestätigen · X entfernen · Y Extra · B schließen\n"
 	+ "View: Ansicht wechseln · Start: Pause und Einstellungen"
@@ -32,6 +34,8 @@ var _prompts: OptionRow
 var _pad_hud: OptionRow
 var _device: Label
 var _layout: Label
+var _deck: DeckPicture
+var _deck_status: Label
 
 
 func _ready() -> void:
@@ -51,6 +55,7 @@ func _ready() -> void:
 	_pad_hud = _add_option("Controller-HUD", ControlsSettings.PAD_HUD_LABELS)
 	_pad_hud.value_changed.connect(_on_pad_hud)
 	_add_heading("Belegung")
+	_add_deck()
 	_layout = _info_label(NeonPalette.UI_TEXT_DIM)
 	Input.joy_connection_changed.connect(_on_joy_changed)
 	refresh()
@@ -82,6 +87,8 @@ func first_focus() -> Control:
 func _refresh_device() -> void:
 	_device.text = "Erkannt: " + PadDevice.describe()
 	_layout.text = PadMode.text(LAYOUT)
+	_deck.show_layout(Settings.data.controls.pad_buttons, PadMode.family())
+	_deck_status.text = _deck.status()
 	var gyro_ok := PadDevice.has_gyro() or Input.get_connected_joypads().is_empty()
 	(_toggles["gyro"] as ToggleRow).set_disabled(not gyro_ok, NO_GYRO)
 	(_sliders["gyro_sensitivity"] as SliderRow).set_disabled(not gyro_ok, NO_GYRO)
@@ -120,6 +127,22 @@ func _info_label(color: Color) -> Label:
 	return label
 
 
+## The Deck picture, its status line and the reset button.
+func _add_deck() -> void:
+	_deck = DeckPicture.new()
+	add_child(_deck)
+	_deck.assign.connect(_on_assign)
+	_deck.status_changed.connect(func(text: String) -> void: _deck_status.text = text)
+	_deck_status = _info_label(NeonPalette.UI_TEXT_DIM)
+	_deck_status.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
+	var reset := Button.new()
+	reset.text = "Tasten zurücksetzen"
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	NeonMenuStyle.style_button(reset)
+	reset.pressed.connect(_on_assign.bind(-1, -1))
+	add_child(reset)
+
+
 ## A section heading with some room above it.
 func _add_heading(text: String) -> void:
 	var gap := Control.new()
@@ -149,3 +172,27 @@ func _on_pad_hud(index: int) -> void:
 
 func _on_joy_changed(_device_id: int, _connected: bool) -> void:
 	_refresh_device()
+
+
+## Physical [param target] takes the job of [param source] (-1, -1: default layout).
+func _on_assign(target: int, source: int) -> void:
+	var data: ControlsSettings = Settings.data.controls
+	var before := data.pad_buttons
+	data.pad_buttons = {} if target < 0 else PadBinds.assign(before, target, source)
+	Settings.commit(&"controls")
+	_refresh_device()
+	_deck_status.text = _assign_text(target, source, data.pad_buttons, before)
+
+
+func _assign_text(target: int, source: int, after: Dictionary, before: Dictionary) -> String:
+	if target < 0:
+		return "Alle Tasten haben wieder ihre Standard-Aufgabe."
+	if after == before:
+		return "Nichts geändert."
+	var name := _deck.button_name(target)
+	if target in PadBinds.PADDLES:
+		var job := PadBinds.logical_in(after, target)
+		if job == target:
+			return name + " ist wieder frei."
+		return name + " macht jetzt " + _deck.button_name(job) + " nach."
+	return name + " und " + _deck.button_name(source) + " haben ihre Aufgaben getauscht."

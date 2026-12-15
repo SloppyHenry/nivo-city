@@ -59,6 +59,11 @@ var vibration: float = DEFAULT_VIBRATION:
 		vibration = clampf(value, 0.0, 1.0)
 var prompts: Prompts = Prompts.AUTO
 var pad_hud: HudMode = HudMode.AUTO
+## Button layout: physical button -> the button whose job it does, changed ones only
+## (see [PadBinds]).
+var pad_buttons: Dictionary = {}:
+	set(value):
+		pad_buttons = PadBinds.valid(value)
 
 
 ## Writes all values of this section to the ConfigFile.
@@ -89,6 +94,7 @@ func read_from(cfg: ConfigFile) -> void:
 	pad_hud = (
 		ConfigReader.read_enum(cfg, SECTION, "pad_hud", HudMode.AUTO, PAD_HUD_VALUES) as HudMode
 	)
+	pad_buttons = cfg.get_value(SECTION, "pad_buttons", {})
 
 
 ## Resets all values to default.
@@ -119,4 +125,5 @@ static func _keys() -> PackedStringArray:
 		"vibration",
 		"prompts",
 		"pad_hud",
+		"pad_buttons",
 	]

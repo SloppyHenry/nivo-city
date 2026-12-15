@@ -85,6 +85,7 @@ in the names of the pad in use). Concept: `docs/concepts/CONTROLLER.md`.
 | `vibration` | Vibration | float 0.0–1.0, step 0.05 (UI in %) | `0.7` | Rumble strength (car hits); 0 = off. Changing it gives a test pulse |
 | `prompts` | Tastensymbole | `AUTO`, `XBOX`, `PLAYSTATION`, `NINTENDO`, `DECK` | `AUTO` | Button names in all pad prompts (`PadGlyphs`); AUTO = from the pad in use, Deck on a Steam Deck |
 | `pad_hud` | Controller-HUD | `AUTO`, `ALWAYS`, `NEVER` (Automatisch, Immer, Nie) | `AUTO` (`ALWAYS` on first start on a Steam Deck) | Pad prompts and pad HUD (`PadDock`, window hints) follow the last used device, always or never |
+| `pad_buttons` | Belegung (Deck picture) | Dictionary physical button -> button whose job it does; regular buttons only swap among themselves, back buttons L4/L5/R4/R5 copy one; anything else gives `{}` | `{}` (default layout) | `ControlsApplier` rebinds every action, `PadBinds` maps raw pad presses and the prompts |
 
 ## Menu behavior
 
