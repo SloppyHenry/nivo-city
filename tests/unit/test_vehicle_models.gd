@@ -95,3 +95,22 @@ func test_player_car_steers_wheels() -> void:
 			front += 1
 	assert_eq(front, 2, "two front wheels steer")
 	car.free()
+
+
+## The player model has its own speedometer needle, brake light and indicators.
+func test_player_car_needle_and_indicators() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	var needle := GlbMeta.find_part(car.parts.scene, "_zeiger_tacho") as Node3D
+	var left := GlbMeta.find_part(car.parts.scene, "_blinker_l") as Node3D
+	var right := GlbMeta.find_part(car.parts.scene, "_blinker_r") as Node3D
+	assert_true(needle != null and left != null and right != null, "needle and indicators")
+	assert_true(GlbMeta.find_part(car.parts.scene, "_bremslicht") != null, "own brake light")
+	var rest := needle.rotation.z
+	for _i: int in 3:
+		car.drive(0.1, 1.0, -1.0, false)
+	assert_true(not is_equal_approx(needle.rotation.z, rest), "needle moves with speed")
+	assert_true(left.visible, "left indicator blinks while steering left")
+	assert_false(right.visible, "right indicator stays off")
+	car.free()

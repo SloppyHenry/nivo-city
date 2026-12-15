@@ -18,7 +18,7 @@ const BODY_SHADER: Shader = preload("res://assets/shaders/vehicle_body.gdshader"
 ## [constant BusModels.EVERY] is a bus instead ([constant BusModels.TYPES]).
 const AI_TYPES: Array[StringName] = VehicleTypes.AI_TRAFFIC
 ## The player's car (A3.2).
-const PLAYER_TYPE: StringName = &"getunt"
+const PLAYER_TYPE: StringName = &"car_jdm_coupe"
 
 ## Parts that never go into the AI body: interior, moving lights, far LOD.
 const AI_SKIP: PackedStringArray = [
@@ -43,7 +43,7 @@ const FAR_DEFAULT: float = 55.0
 ## Phone holder relative to the steering wheel (car frame, +x = driver side):
 ## toward the middle, a little up and toward the windscreen (vent).
 const PHONE_FROM_WHEEL := Vector3(-0.32, 0.12, 0.12)
-## Brake light size when a model has no `bremslicht` part (getunt).
+## Brake light size when a model has no `bremslicht` part.
 const BRAKE_FALLBACK_SIZE := Vector3(1.2, 0.08, 0.05)
 
 ## Type -> Model (loaded on first use).
