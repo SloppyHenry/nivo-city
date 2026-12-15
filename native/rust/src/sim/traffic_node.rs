@@ -11,7 +11,7 @@ use super::road::RoadGrid;
 use super::router::LaneRouter;
 use super::traffic::TrafficSim;
 
-use super::node::{near, net_from, q, q_yaw};
+use super::node::{near, net_from, q, q_xz, q_yaw};
 
 /// All AI cars in Rust (`VehicleTraffic` with [code]TrafficSim[/code]).
 #[derive(GodotClass)]
@@ -212,7 +212,7 @@ impl TrafficSimNative {
                 sim.road.pose(p, yaw as f64, lane, lane + sim.road_offset)[0]
             } as f32;
             body.extend_from_slice(&(d.id as u16).to_le_bytes());
-            for v in [q(p[0]), q(p[1]), q(y)] {
+            for v in [q_xz(p[0]), q_xz(p[1]), q(y)] {
                 body.extend_from_slice(&v.to_le_bytes());
             }
             body.push(q_yaw(yaw));

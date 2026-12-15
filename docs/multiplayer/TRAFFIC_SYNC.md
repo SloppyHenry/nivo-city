@@ -73,14 +73,15 @@ changing the principle.
 
 | Part | Bytes |
 |---|---|
-| Version | 1 |
+| Version (2) | 1 |
 | Number of cars | 2 |
-| per car: id u16, x i16, z i16, y i16 (2 cm each), heading u8 | 9 |
+| per car: id u16, x i16, z i16 (10 cm), y i16 (2 cm), heading u8 | 9 |
 | Number of people | 2 |
-| per person: id u16, x i16, z i16, heading u8, flags u8 (walking, crossing) | 8 |
+| per person: id u16, x i16, z i16 (10 cm), heading u8, flags u8 (walking, crossing) | 8 |
 
-Positions use a 2 cm grid and reach ±655 m, which covers the Neontal map (±452 m). Larger maps
-would need a coarser grid or an offset.
+Ground positions use a 10 cm grid and reach ±3276 m, which covers maps of 3 km off centre
+(Neontal reaches past 1 km). Heights keep a 2 cm grid. Version 1 used 2 cm for x and z and cut
+everything beyond ±655 m; a guest drops packets of another version.
 
 ### Client (guest)
 - `GameClient` emits `traffic_received(daten)`.

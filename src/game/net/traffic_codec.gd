@@ -1,11 +1,14 @@
 class_name TrafficCodec
 extends RefCounted
 ## Binary format of the `verkehr` message (docs/multiplayer/TRAFFIC_SYNC.md): cars and people with
-## ID, position on a 2 cm grid and heading in 256 steps.
+## ID, ground position on a 10 cm grid, height on a 2 cm grid and heading in 256 steps.
 
-const VERSION := 1
-## Grid size of the position in m; i16 then reaches ±655 m.
+## 2: ground grid 10 cm (was 2 cm, which cut maps off at ±655 m).
+const VERSION := 2
+## Grid size of the height in m (i16: ±655 m).
 const STEP := 0.02
+## Grid size of x and z in m; i16 then reaches ±3276 m (a 3 km map off centre).
+const STEP_XZ := 0.1
 const CAR_BYTES := 9
 const PERSON_BYTES := 8
 ## Flags je Person.
@@ -34,16 +37,16 @@ static func pack(cars: Array, people: Array) -> PackedByteArray:
 	for c: Array in cars:
 		var p: Vector3 = c[1]
 		buf.put_u16(int(c[0]))
-		buf.put_16(_q(p.x))
-		buf.put_16(_q(p.z))
+		buf.put_16(_q(p.x, STEP_XZ))
+		buf.put_16(_q(p.z, STEP_XZ))
 		buf.put_16(_q(p.y))
 		buf.put_u8(_yaw(float(c[2])))
 	buf.put_u16(people.size())
 	for e: Array in people:
 		var q: Vector2 = e[1]
 		buf.put_u16(int(e[0]))
-		buf.put_16(_q(q.x))
-		buf.put_16(_q(q.y))
+		buf.put_16(_q(q.x, STEP_XZ))
+		buf.put_16(_q(q.y, STEP_XZ))
 		buf.put_u8(_yaw(float(e[2])))
 		buf.put_u8(int(e[3]))
 	return buf.data_array
@@ -62,8 +65,8 @@ static func unpack(data: PackedByteArray) -> Dictionary:
 		return {}
 	for _i: int in n:
 		var id := buf.get_u16()
-		var x := _f(buf.get_16())
-		var z := _f(buf.get_16())
+		var x := _f(buf.get_16(), STEP_XZ)
+		var z := _f(buf.get_16(), STEP_XZ)
 		cars[id] = Vector4(x, _f(buf.get_16()), z, _unyaw(buf.get_u8()))
 	var people := {}
 	var m := buf.get_u16()
@@ -71,8 +74,8 @@ static func unpack(data: PackedByteArray) -> Dictionary:
 		return {}
 	for _i: int in m:
 		var id := buf.get_u16()
-		var x := _f(buf.get_16())
-		var z := _f(buf.get_16())
+		var x := _f(buf.get_16(), STEP_XZ)
+		var z := _f(buf.get_16(), STEP_XZ)
 		var yaw := _unyaw(buf.get_u8())
 		people[id] = Vector4(x, z, yaw, buf.get_u8())
 	return {"autos": cars, "leute": people}
@@ -86,12 +89,12 @@ static func from_text(text: String) -> PackedByteArray:
 	return Marshalls.base64_to_raw(text)
 
 
-static func _q(v: float) -> int:
-	return clampi(roundi(v / STEP), -32768, 32767)
+static func _q(v: float, step := STEP) -> int:
+	return clampi(roundi(v / step), -32768, 32767)
 
 
-static func _f(v: int) -> float:
-	return v * STEP
+static func _f(v: int, step := STEP) -> float:
+	return v * step
 
 
 static func _yaw(yaw: float) -> int:

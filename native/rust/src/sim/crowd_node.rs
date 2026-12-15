@@ -13,7 +13,7 @@ use super::crowd_visits;
 use super::lights::Timing;
 use super::rng::GodotRng;
 
-use super::node::{near, q, q_yaw};
+use super::node::{near, q_xz, q_yaw};
 /// All citizens in Rust (`CitizenSpawner` with [code]CrowdSimNative[/code]).
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -253,8 +253,8 @@ impl CrowdSimNative {
                 | pose_flags(crowd_visits::pose(c, i).0);
             let o = crowd_social::offset(c, i);
             body.extend_from_slice(&(i as u16).to_le_bytes());
-            body.extend_from_slice(&q(w.pos[0] + o[0]).to_le_bytes());
-            body.extend_from_slice(&q(w.pos[1] + o[1]).to_le_bytes());
+            body.extend_from_slice(&q_xz(w.pos[0] + o[0]).to_le_bytes());
+            body.extend_from_slice(&q_xz(w.pos[1] + o[1]).to_le_bytes());
             body.push(q_yaw(w.yaw));
             body.push(flags);
             n += 1;
