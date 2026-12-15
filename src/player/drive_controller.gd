@@ -61,7 +61,7 @@ func _car_poses() -> Array[Vector3]:
 	if _city == null or _city.vehicles == null:
 		return out
 	for v: Vehicle in _city.vehicles.vehicles:
-		out.append(Vector3(v.position.x, v.position.z, v.rotation.y))
+		out.append_array(v.hit_boxes())
 	return out
 
 

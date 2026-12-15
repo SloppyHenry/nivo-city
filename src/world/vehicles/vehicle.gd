@@ -83,6 +83,49 @@ func half_length() -> float:
 	return 0.5 * (model.laenge_m if model != null else 2.0 * VehicleLights.HALF_CAR_LENGTH)
 
 
+## Collision boxes as Vector3(x, z, yaw), each one [constant CarBoxHit.HALF] car: a bus
+## is covered by several along its length, the rear section turned by [member bend].
+func hit_boxes() -> Array[Vector3]:
+	var yaw := rotation.y
+	var at := Vector2(position.x, position.z)
+	var out: Array[Vector3] = []
+	var length := 2.0 * half_length()
+	var n := maxi(1, ceili(length / (2.0 * CarBoxHit.HALF.y)))
+	for k: int in n:
+		var z := (0.5 - (float(k) + 0.5) / float(n)) * length
+		var local := Vector3(0.0, 0.0, z)
+		var turn := yaw
+		if body_rear != null and z < model.gelenk.z:
+			local = BusModels.bent(Transform3D(Basis.IDENTITY, local), model.gelenk, bend).origin
+			turn += bend
+		var p := at + _ground(local, yaw)
+		out.append(Vector3(p.x, p.y, turn))
+	return out
+
+
+## [param local] in the car frame turned by [param yaw] onto the xz plane.
+static func _ground(local: Vector3, yaw: float) -> Vector2:
+	var w := Basis(Vector3.UP, yaw) * local
+	return Vector2(w.x, w.z)
+
+
+## Heading of the rear end (rear section of an articulated bus, else the car).
+func tail_heading() -> Vector2:
+	var h: Vector2 = driver.display_heading()
+	return h.rotated(-bend) if body_rear != null else h
+
+
+## Origin for the tail light: [method tail_heading] times [method half_length] behind it
+## is the rear end, also when the rear section is bent.
+func tail_origin() -> Vector3:
+	var xf := global_transform if is_inside_tree() else transform
+	if body_rear == null:
+		return xf.origin
+	var joint := xf * model.gelenk
+	var h := tail_heading()
+	return joint - Vector3(h.x, 0.0, h.y) * model.gelenk.z
+
+
 ## Progress: driving logic with the frame time, then take over the pose.
 func advance(delta: float, lead_gap: float) -> void:
 	driver.update(delta, lead_gap)

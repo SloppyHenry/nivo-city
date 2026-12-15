@@ -217,7 +217,8 @@ func _update_beams() -> void:
 		var pos := car.global_position
 		var half := car.half_length()
 		mm.set_instance_transform(2 * i, cone_transform(pos, heading, half))
-		mm.set_instance_transform(2 * i + 1, rear_transform(pos, heading, half))
+		var tail := rear_transform(car.tail_origin(), car.tail_heading(), half)
+		mm.set_instance_transform(2 * i + 1, tail)
 		mm.set_instance_color(2 * i, NeonPalette.HEADLIGHT)
 		mm.set_instance_color(2 * i + 1, NeonPalette.TAILLIGHT)
 		mm.set_instance_custom_data(2 * i, beam_data(PLAIN_ENERGY, MODE_CONE, CONE_OPACITY))
