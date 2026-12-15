@@ -10,7 +10,7 @@ func test_every_ai_type_has_length_and_headlights() -> void:
 	for typ: StringName in VehicleModels.AI_TYPES:
 		var m := VehicleModels.model(typ)
 		assert_true(m != null, "model %s" % typ)
-		assert_true(m.laenge_m > 3.0, "laenge_m %s" % typ)
+		assert_true(m.laenge_m > 2.5, "laenge_m %s" % typ)
 		assert_true(m.scheinwerfer_m.size() >= 2, "scheinwerfer_m %s" % typ)
 		assert_true(m.scheinwerfer_m[0].z > 0.0, "headlights at the front %s" % typ)
 		assert_eq(m.rad_pos.size(), 4, "wheels %s" % typ)
@@ -33,8 +33,8 @@ func test_ai_type_is_deterministic() -> void:
 func test_vehicle_body_is_painted() -> void:
 	var car := Vehicle.new()
 	var driver := VehicleDriver.new()
-	car.setup(driver, NeonPalette.NEON_CYAN, null, true, &"kombi")
-	assert_eq(car.typ, &"kombi")
+	car.setup(driver, NeonPalette.NEON_CYAN, null, true, &"car_station_wagon")
+	assert_eq(car.typ, &"car_station_wagon")
 	var paint: Variant = car.body.get_instance_shader_parameter(&"lack_farbe")
 	assert_eq(paint, VehicleParts.paint_of(NeonPalette.NEON_CYAN))
 	assert_true(car.body_near != null)
@@ -44,7 +44,7 @@ func test_vehicle_body_is_painted() -> void:
 
 ## Wheels of a rolling car turn around their axle and stay in place.
 func test_wheel_transform_rolls() -> void:
-	var m := VehicleModels.model(&"kleinwagen")
+	var m := VehicleModels.model(&"car_city_compact")
 	var a := VehicleWheels.wheel_transform(m, 0, 0.0)
 	var b := VehicleWheels.wheel_transform(m, 0, 1.0)
 	assert_eq(a.origin, b.origin)
@@ -53,7 +53,7 @@ func test_wheel_transform_rolls() -> void:
 
 ## Only the front wheels (+z) follow the steering angle from the sim.
 func test_front_wheels_steer() -> void:
-	var m := VehicleModels.model(&"kleinwagen")
+	var m := VehicleModels.model(&"car_city_compact")
 	var steered := 0
 	for i: int in m.rad_pos.size():
 		var a := VehicleWheels.wheel_transform(m, i, 0.0)

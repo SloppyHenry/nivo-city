@@ -14,11 +14,9 @@ extends RefCounted
 const PATH := "res://assets/models/fahrzeuge/%s.glb"
 const BODY_SHADER: Shader = preload("res://assets/shaders/vehicle_body.gdshader")
 
-## AI traffic types (A3.1); one car in [constant BusModels.EVERY] is a bus instead
-## ([constant BusModels.TYPES]); lorry and garbage truck still wait.
-const AI_TYPES: Array[StringName] = [
-	&"kleinwagen", &"limousine", &"kombi", &"suv", &"pickup", &"transporter", &"bully"
-]
+## AI traffic types ([constant VehicleTypes.AI_TRAFFIC]); one car in
+## [constant BusModels.EVERY] is a bus instead ([constant BusModels.TYPES]).
+const AI_TYPES: Array[StringName] = VehicleTypes.AI_TRAFFIC
 ## The player's car (A3.2).
 const PLAYER_TYPE: StringName = &"getunt"
 

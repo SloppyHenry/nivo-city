@@ -102,7 +102,7 @@ func test_hit_boxes_cover_the_bus() -> void:
 		hit = hit or CarBoxHit.overlaps(player, b)
 	assert_true(hit, "player car at the bus rear is pushed out")
 	var car := Vehicle.new()
-	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"kombi")
+	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"car_station_wagon")
 	assert_eq(car.hit_boxes().size(), ceili(car.model.laenge_m / (2.0 * CarBoxHit.HALF.y)))
 	bus.free()
 	car.free()
