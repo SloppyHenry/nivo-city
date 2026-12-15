@@ -10,6 +10,11 @@ var driver: VehicleDriver
 ## [constant VisibilityFade.CAR_END], [member body_near] the detailed near LOD.
 var body: MeshInstance3D
 var body_near: MeshInstance3D
+## Articulated bus: the rear section and its bend in radians (yaw sign), else null.
+var body_rear: MeshInstance3D = null
+var bend: float = 0.0
+var _rear_yaw: float = NAN
+var _bent_from := Vector2.INF
 ## Car type and its model data (null on the server without visuals).
 var typ: StringName = &""
 var model: VehicleModels.Model = null
@@ -57,6 +62,10 @@ func setup(
 	body.name = "Body"
 	VisibilityFade.apply(body, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
 	body.visibility_range_begin = model.far_from_m
+	if model.body_rear != null:
+		body_rear = _part(model.body_rear, paint)
+		body_rear.name = "BodyRear"
+		body_rear.visibility_range_end = model.far_from_m
 	apply_pose()
 
 
@@ -79,6 +88,21 @@ func advance(delta: float, lead_gap: float) -> void:
 	driver.update(delta, lead_gap)
 	apply_pose()
 	_roll()
+	follow_rear()
+
+
+## Articulated bus: drags the rear section behind the front by the distance driven.
+func follow_rear() -> void:
+	if body_rear == null:
+		return
+	var p := Vector2(position.x, position.z)
+	var moved := 0.0 if _bent_from.x == INF else p.distance_to(_bent_from)
+	_bent_from = p
+	if is_nan(_rear_yaw):
+		_rear_yaw = rotation.y
+	_rear_yaw = BusModels.follow(_rear_yaw, rotation.y, moved, model.rear_len)
+	bend = wrapf(_rear_yaw - rotation.y, -PI, PI)
+	body_rear.transform = BusModels.bent(Transform3D.IDENTITY, model.gelenk, bend)
 
 
 ## Wheel roll from the distance driven since the last frame.

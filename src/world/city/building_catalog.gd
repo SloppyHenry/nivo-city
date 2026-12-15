@@ -6,7 +6,16 @@ extends RefCounted
 
 const MODELS_DIR := "res://assets/models/"
 const DECOR_GROUPS: Array[String] = [
-	"baeume", "blumen", "buesche", "gras", "park", "plaetze", "strasse", "dachbausatz", "fahrzeuge"
+	"baeume",
+	"blumen",
+	"buesche",
+	"gras",
+	"park",
+	"plaetze",
+	"strasse",
+	"dachbausatz",
+	"fahrzeuge",
+	"busse"
 ]
 const OTHER := "WEITERE"
 

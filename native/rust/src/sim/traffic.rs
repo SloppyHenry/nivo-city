@@ -214,10 +214,14 @@ pub fn gaps(pos: &[[f32; 2]], head: &[[f32; 2]], lens: &[f32], extra: &[[f32; 2]
     (0..pos.len())
         .map(|i| {
             let me = (v(pos[i]), v(head[i]));
-            let cars = pos.iter().enumerate().filter(|(j, _)| *j != i).map(|(j, o)| {
-                let length = 0.5 * (lens[i] + lens[j]);
-                pair_gap(i, j, me.0, me.1, v(*o), range, width, length)
-            });
+            let cars = pos
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| *j != i)
+                .map(|(j, o)| {
+                    let length = 0.5 * (lens[i] + lens[j]);
+                    pair_gap(i, j, me.0, me.1, v(*o), range, width, length)
+                });
             let obstacle = 0.5 * (lens[i] + car);
             extra
                 .iter()

@@ -14,7 +14,8 @@ extends RefCounted
 const PATH := "res://assets/models/fahrzeuge/%s.glb"
 const BODY_SHADER: Shader = preload("res://assets/shaders/vehicle_body.gdshader")
 
-## AI traffic types (A3.1); bus, garbage truck and lorry wait for phase 12.
+## AI traffic types (A3.1); one car in [constant BusModels.EVERY] is a bus instead
+## ([constant BusModels.TYPES]); lorry and garbage truck still wait.
 const AI_TYPES: Array[StringName] = [
 	&"kleinwagen", &"limousine", &"kombi", &"suv", &"pickup", &"transporter", &"bully"
 ]
@@ -72,6 +73,12 @@ class Model:
 	var rad_rechts: Array[bool] = []
 	var body_near: ArrayMesh = null
 	var body_far: ArrayMesh = null
+	## Articulated bus: rear section (bends at [member gelenk]), else null.
+	var body_rear: ArrayMesh = null
+	var gelenk: Vector3 = Vector3.ZERO
+	## Joint to rear axle in m (how fast the rear section follows).
+	var rear_len: float = 0.0
+	var rad_hinten: Array[bool] = []
 	var wheel: ArrayMesh = null
 
 	## Mean wheel radius (for rolling).
@@ -92,7 +99,7 @@ static func to_car(v: Vector3) -> Vector3:
 static func model(typ: StringName) -> Model:
 	if _cache.has(typ):
 		return _cache[typ]
-	var scene := load(PATH % typ) as PackedScene
+	var scene := load(path_of(typ)) as PackedScene
 	if scene == null:
 		push_error("VehicleModels: missing GLB %s" % typ)
 		return null
@@ -106,12 +113,18 @@ static func model(typ: StringName) -> Model:
 ## Deterministic AI type for the [param n]-th car (same on server and guests).
 static func ai_type_for(n: int) -> StringName:
 	var h: int = absi(hash(n * 7919 + 17))
+	if h % BusModels.EVERY == 0:
+		return BusModels.TYPES[(h / BusModels.EVERY) % BusModels.TYPES.size()]
 	return AI_TYPES[h % AI_TYPES.size()]
+
+
+static func path_of(typ: StringName) -> String:
+	return (BusModels.PATH if BusModels.is_bus(typ) else PATH) % typ
 
 
 ## The GLB scene of [param typ] as a fresh instance (player car, previews).
 static func instantiate(typ: StringName) -> Node3D:
-	var scene := load(PATH % typ) as PackedScene
+	var scene := load(path_of(typ)) as PackedScene
 	return scene.instantiate() as Node3D if scene != null else null
 
 
@@ -132,6 +145,8 @@ static func _read(typ: StringName, root: Node3D) -> Model:
 	m.radstand_m = float(e.get("radstand_m", m.radstand_m))
 	m.far_from_m = float(GlbMeta.lod(root).get("fern_ab_m", FAR_DEFAULT))
 	var lights: Variant = GlbMeta.json_extra(root, &"scheinwerfer_m")
+	if lights == null:
+		lights = GlbMeta.json_extra(root, &"scheinwerfer_json")
 	if lights is Array:
 		for p: Variant in lights:
 			m.scheinwerfer_m.append(to_car(GlbMeta.to_godot(p as Array)))
@@ -140,6 +155,7 @@ static func _read(typ: StringName, root: Node3D) -> Model:
 	m.body_near = _flatten(root, lack, false)
 	m.body_far = _flatten(root, lack, true)
 	_read_wheels(m, root, lack)
+	_read_rear(m, root, lack)
 	m.bremslicht_m = _brake_centre(m, root)
 	m.handy_anker = _phone_anchor(root)
 	return m
@@ -163,10 +179,23 @@ static func _read_wheels(m: Model, root: Node3D, lack: PackedStringArray) -> voi
 		m.rad_pos.append(to_car(rel.origin))
 		m.rad_radius.append(float(GlbMeta.extras(mi).get("radius_m", 0.3)))
 		m.rad_rechts.append(rel.origin.x > 0.0)
+		m.rad_hinten.append(BusModels.on_rear(mi, root))
 		if m.wheel == null:
 			var b := _buckets()
 			_add_mesh(b, mi.mesh, Transform3D.IDENTITY, lack)
 			m.wheel = _to_mesh(b)
+
+
+## Articulated bus: the rear section as its own mesh and its joint.
+static func _read_rear(m: Model, root: Node3D, lack: PackedStringArray) -> void:
+	var joint := BusModels.rear_node(root)
+	if joint == null:
+		return
+	m.gelenk = to_car(GlbFlattener._relative(joint, root).origin)
+	m.body_rear = _flatten(root, lack, false, true)
+	for i: int in m.rad_pos.size():
+		if m.rad_hinten[i]:
+			m.rear_len = maxf(m.rear_len, m.gelenk.z - m.rad_pos[i].z)
 
 
 static func _is_wheel(n: String) -> bool:
@@ -192,15 +221,17 @@ static func _phone_anchor(root: Node3D) -> Vector3:
 	return centre + PHONE_FROM_WHEEL
 
 
-## Flattens the body: near = everything but wheels/interior/far mesh,
-## far = only the `_fern` part (which already contains the wheels).
-static func _flatten(root: Node3D, lack: PackedStringArray, far: bool) -> ArrayMesh:
+## Flattens the body: near = everything but wheels/interior/far mesh (and the rear
+## section, which [param rear] selects alone), far = only the `_fern` part (with wheels).
+static func _flatten(root: Node3D, lack: PackedStringArray, far: bool, rear := false) -> ArrayMesh:
 	var b := _buckets()
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var is_far := GlbFlattener._has_suffix(mi, root, "_fern")
 		if far != is_far:
 			continue
 		if not far and (_is_wheel(mi.name) or GlbFlattener._skipped(mi, root, AI_SKIP)):
+			continue
+		if not far and (BusModels.skipped(mi, root) or BusModels.on_rear(mi, root) != rear):
 			continue
 		var rel := GlbFlattener._relative(mi, root)
 		_add_mesh(b, mi.mesh, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * rel, lack)
