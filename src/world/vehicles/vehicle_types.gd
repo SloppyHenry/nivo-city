@@ -25,3 +25,36 @@ const AI_TRAFFIC: Array[StringName] = [
 	&"car_neon_coupe",
 	&"car_city_taxi",
 ]
+
+## Buses, lorries, emergency, service and special vehicles, two-wheelers and trailers:
+## loadable with [method VehicleModels.model], but no game logic uses them yet.
+const LATER: Array[StringName] = [
+	&"bus_articulated",
+	&"bus_city",
+	&"bus_doubledecker",
+	&"bus_shuttle",
+	&"emg_ambulance",
+	&"emg_fire_truck",
+	&"emg_paramedic_suv",
+	&"emg_police_moto",
+	&"emg_police_patrol",
+	&"emg_swat_van",
+	&"micro_ebike",
+	&"micro_escooter",
+	&"spec_camper",
+	&"spec_cargo_trike",
+	&"spec_excavator_loader",
+	&"spec_food_truck",
+	&"spec_stretch_limo",
+	&"trailer_caravan",
+	&"trailer_flatbed",
+	&"trailer_utility_box",
+	&"truck_box",
+	&"truck_dump",
+	&"truck_semi_tractor",
+	&"truck_tanker",
+	&"util_cherry_picker",
+	&"util_garbage_truck",
+	&"util_street_sweeper",
+	&"util_tow_truck",
+]

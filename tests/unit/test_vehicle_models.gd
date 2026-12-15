@@ -114,3 +114,13 @@ func test_player_car_needle_and_indicators() -> void:
 	assert_true(left.visible, "left indicator blinks while steering left")
 	assert_false(right.visible, "right indicator stays off")
 	car.free()
+
+
+## Vehicles for later phases load with wheels and two-surface LODs.
+func test_later_types_load() -> void:
+	for typ: StringName in VehicleTypes.LATER:
+		var m := VehicleModels.model(typ)
+		assert_true(m != null, "model %s" % typ)
+		assert_true(m.rad_pos.size() >= 2, "wheels %s" % typ)
+		assert_true(m.body_near.get_surface_count() <= MAX_SURFACES, "near surfaces %s" % typ)
+		assert_true(m.body_far.get_surface_count() <= MAX_SURFACES, "far surfaces %s" % typ)
