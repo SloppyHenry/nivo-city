@@ -1308,6 +1308,30 @@
       "sha256": "e0a0eab2ec9a829619ae5c1e2bedcd1af45fd9b503508053b195f74fd0007c25",
       "source_package": "neonpixel-buesche"
     },
+    "busse/doppeldecker.glb": {
+      "file": "doppeldecker.glb",
+      "group": "busse",
+      "sha256": "f5711efdf125f015835cbf85bd5c3174c45825e78aebe2d0d1930271de7e5ba4",
+      "source_package": "neonpixel-busse"
+    },
+    "busse/gelenkbus.glb": {
+      "file": "gelenkbus.glb",
+      "group": "busse",
+      "sha256": "568b1055b1c921e6298e2f290bbedab6956fe142b8e5dc390a19fdc42a1f159c",
+      "source_package": "neonpixel-busse"
+    },
+    "busse/shuttle.glb": {
+      "file": "shuttle.glb",
+      "group": "busse",
+      "sha256": "e0f62cb522884142eeb21dbc7d23ec0cd22879a9aa38c7ab0a64fd1275708c08",
+      "source_package": "neonpixel-busse"
+    },
+    "busse/stadtbus.glb": {
+      "file": "stadtbus.glb",
+      "group": "busse",
+      "sha256": "4b21ff756c9a14aa42aa1ab893298fbc997bb7be26398b863f96132aef20965f",
+      "source_package": "neonpixel-busse"
+    },
     "campus/campus_tor.glb": {
       "file": "campus_tor.glb",
       "group": "campus",

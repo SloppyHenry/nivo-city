@@ -44,6 +44,7 @@ PACKAGE_GROUPS = {
     "neonpixel-blumen": "blumen",
     "neonpixel-broadway-inseln": "broadway",
     "neonpixel-buesche": "buesche",
+    "neonpixel-busse": "busse",
     "neonpixel-fahrzeuge": "fahrzeuge",
     "neonpixel-gastro": "innen/gastro",
     "neonpixel-justiz": "innen/justiz",
