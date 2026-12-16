@@ -31,3 +31,4 @@ vec3 window_life(vec3 light, vec3 room, float time) {
 	}
 	return light;
 }
+

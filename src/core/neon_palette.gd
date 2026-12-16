@@ -69,6 +69,17 @@ const WINDOW_HOME: Array[Color] = [
 	Color("ffe1b4"),
 	Color("ffc679"),
 ]
+## Window mood per building model: each model lights its panes in one of these
+## (honey, cream, cool white, soft violet, mint, amber), so the city has
+## buildings of different light instead of one uniform gold.
+const WINDOW_MOODS: Array[Color] = [
+	Color("ffcc80"),
+	Color("ffeacc"),
+	Color("d4e2ff"),
+	Color("dcc8ff"),
+	Color("c8ffe0"),
+	Color("ffb868"),
+]
 ## Second window tone of the build far stage instead of the cool one.
 const WINDOW_CREAM := Color("ffe1b4")
 const ROOF := Color("0b0910")
@@ -182,8 +193,13 @@ static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
 
 ## Warm window tone for a GLB pane color: stable per original color, so a
 ## building keeps its mix of shades.
-static func home_window(original: Color) -> Color:
-	return WINDOW_HOME[absi(original.to_html(false).hash()) % WINDOW_HOME.size()]
+## [model] picks the building's mood ([constant WINDOW_MOODS]); empty = gold only.
+static func home_window(original: Color, model: String = "") -> Color:
+	var tone := WINDOW_HOME[absi(original.to_html(false).hash()) % WINDOW_HOME.size()]
+	if model.is_empty():
+		return tone
+	var mood := WINDOW_MOODS[absi(model.hash()) % WINDOW_MOODS.size()]
+	return mood.lerp(tone, 0.25)
 
 
 ## Surface as in the look reference: the color is multiplied by [energy] in linear

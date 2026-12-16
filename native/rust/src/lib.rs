@@ -25,6 +25,7 @@ mod qr_code;
 mod sim;
 mod street_clip;
 mod street_height;
+mod wetter;
 mod world_fast;
 
 /// Entry point of the extension (symbol `gdext_rust_init`).
