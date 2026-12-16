@@ -9,10 +9,17 @@ const HEADS: Array[String] = [
 const OUTFITS_M: Array[String] = ["casual_m", "casual2_m", "casual3_m", "classy_m", "worker_m"]
 const OUTFITS_F: Array[String] = ["casual_f", "casual2_f", "casual3_f", "classy_f", "worker_f"]
 const WALK_PACE: float = 1.45
+## Share (%) of citizens without another accessory who carry an umbrella.
+const UMBRELLA_SHARE := 55
+## Rain at which the first and the last umbrellas open.
+const UMBRELLA_RAIN := Vector2(0.08, 0.45)
 
 var _player: AnimationPlayer
 var _current_clip: String = ""
 var _gesture: V2GestureModifier
+## Opened umbrella (only shown in rain) and the rain at which this citizen opens it.
+var _umbrella: UmbrellaProp
+var _opens_at := 2.0
 
 
 ## Builds the 3D citizen mesh, head, hair/hat and optional accessory from [param profile].
@@ -42,6 +49,7 @@ func setup(profile: CitizenProfile) -> void:
 
 ## Drives Walk vs Idle based on whether the citizen is moving.
 func animate(delta: float, moved: float, walking: bool) -> void:
+	_show_umbrella()
 	if _player == null:
 		return
 	if _current_clip == "SitDown":
@@ -123,19 +131,55 @@ func _mount_top(
 func _attach_accessory(
 	sk: Skeleton3D, arm_scale: float, profile: CitizenProfile, _colors: Dictionary
 ) -> void:
-	var acc_id := ""
-	if profile.accessory == CitizenProfile.Accessory.PHONE:
-		acc_id = "handy"
-	elif profile.accessory == CitizenProfile.Accessory.UMBRELLA:
-		acc_id = "regenschirm"
-	if acc_id.is_empty():
-		return
+	var h := _profile_hash(profile)
+	var none := profile.accessory == CitizenProfile.Accessory.NONE
+	if (
+		profile.accessory == CitizenProfile.Accessory.UMBRELLA
+		or (none and h % 100 < UMBRELLA_SHARE)
+	):
+		var hand := BoneAttachment3D.new()
+		hand.bone_name = V2Mapping.bone_name("RightHand")
+		sk.add_child(hand)
+		_umbrella = UmbrellaProp.new(h / 10000)
+		_umbrella.hand = hand
+		_umbrella.visible = false
+		add_child(_umbrella)
+		var t := float((h / 100) % 100) / 99.0
+		_opens_at = lerpf(UMBRELLA_RAIN.x, UMBRELLA_RAIN.y, t)
+	elif profile.accessory == CitizenProfile.Accessory.PHONE:
+		_hold(sk, arm_scale, "handy")
+
+
+## Umbrellas open and close with the rain ([member WeatherView.rain_now]).
+func _show_umbrella() -> void:
+	if _umbrella != null:
+		var rain := WeatherView.rain_now
+		if _umbrella.head_top < 0.0 and is_inside_tree():
+			_umbrella.head_top = _top_of(self)
+		if _umbrella.visible:
+			_umbrella.visible = rain > _opens_at * 0.7
+		else:
+			_umbrella.visible = rain > _opens_at
+
+
+## Highest point of all meshes under [param root] (head, hair, hat) above its origin.
+static func _top_of(root: Node3D) -> float:
+	var top := 0.0
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var box := root.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		top = maxf(top, box.end.y)
+	return top
+
+
+## Puts accessory [param acc_id] in the hand; returns its holder or null.
+func _hold(sk: Skeleton3D, arm_scale: float, acc_id: String) -> Node3D:
 	var entry := V2Mapping.accessory_entry(acc_id)
 	if entry.is_empty():
-		return
+		return null
 	var node := _spawn(str(entry["glb"]))
 	if node == null:
-		return
+		return null
 	var att := BoneAttachment3D.new()
 	att.bone_name = V2Mapping.bone_name(str(entry["bone"]))
 	sk.add_child(att)
@@ -144,6 +188,7 @@ func _attach_accessory(
 	holder.rotation.z = PI
 	holder.add_child(node)
 	att.add_child(holder)
+	return holder
 
 
 static func _colors(profile: CitizenProfile, h: int) -> Dictionary:

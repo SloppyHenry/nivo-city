@@ -171,6 +171,17 @@ const CLOTHING: Array[Color] = [
 ]
 const PHONE_GLOW := Color("9fe6ff")
 const LEASH := NEON_PINK
+## Opened umbrellas in the rain: dark, muted tones with a few bright ones.
+const UMBRELLAS: Array[Color] = [
+	Color("1d1b22"),
+	Color("2b2a3a"),
+	Color("3a2420"),
+	Color("23332e"),
+	Color("6b1f2a"),
+	Color("c9a227"),
+	Color("2e4a7a"),
+]
+const UMBRELLA_POLE := Color("8a8a8e")
 const DOG_FUR: Array[Color] = [
 	Color("3b2616"),
 	Color("1a1410"),

@@ -33,6 +33,8 @@ var settings: Callable
 ## Debug and pictures: forces a situation (e.g. "gewitter"); empty = off.
 ## Tools without autoload access set the Engine meta `weather_forced` instead.
 static var forced: String = ""
+## Current rain 0..1 for citizens (umbrellas) without a reference to this node.
+static var rain_now: float = 0.0
 
 ## Current, smoothed values (keys as in [method WeatherSettings.sample]).
 var now: Dictionary = WeatherSettings.sample(0.0, {})
@@ -115,6 +117,7 @@ func _apply() -> void:
 		_env.fog_density = minf(fog, 1.0)
 		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
 		_env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance) * reach
+	rain_now = float(now["regen"])
 	var wind := float(now["wind"])
 	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
 	_sound.show_weather(float(now["regen"]), wind)
