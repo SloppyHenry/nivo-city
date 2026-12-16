@@ -48,10 +48,19 @@ static func apply_admin(core: ServerCore, values: Dictionary) -> void:
 		return
 	var order: Variant = values.get("wetter_manuell")
 	var manual: Variant = null
-	if order is Dictionary and int((order as Dictionary).get("nr", -1)) != _last_order:
-		_last_order = int(order["nr"])
+	if order is Dictionary and _is_new(core, order):
 		manual = order
 	apply(core, values["wetter"], manual)
+
+
+## Number 0 = never set; the same situation keeps running (e.g. after a restart).
+static func _is_new(core: ServerCore, order: Dictionary) -> bool:
+	var number := int(order.get("nr", 0))
+	if number <= 0 or number == _last_order:
+		return false
+	_last_order = number
+	var running: Dictionary = core.clock.weather.get("manuell", {})
+	return str(running.get("lage", "")) != str(order.get("lage", ""))
 
 
 ## The state (with the clock and its weather) for every connected player.

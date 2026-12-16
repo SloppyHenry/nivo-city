@@ -51,7 +51,7 @@ func test_admin_order_applies_once_per_number() -> void:
 	var core := _core()
 	var values := {
 		"wetter": {"jahreszeit": "winter"},
-		"wetter_manuell": {"lage": "schnee", "stunden": 0.0, "nr": 9001},
+		"wetter_manuell": {"lage": "schnee", "stunden": 0.0, "nr": 9001 + randi() % 1000},
 	}
 	core.clock.seconds = 50.0
 	WeatherDesk.apply_admin(core, values)
@@ -59,3 +59,10 @@ func test_admin_order_applies_once_per_number() -> void:
 	core.clock.seconds = 90.0
 	WeatherDesk.apply_admin(core, values)
 	assert_eq(core.clock.weather["manuell"]["ab"], 50.0, "same order not restarted")
+
+
+func test_admin_order_zero_keeps_host_choice() -> void:
+	var core := _core()
+	core.handle(WeatherMessage.change(2, ID, {}, {"lage": "nebel", "stunden": 0.0}))
+	WeatherDesk.apply_admin(core, {"wetter": {}, "wetter_manuell": {"lage": "", "nr": 0}})
+	assert_eq(core.clock.weather["manuell"]["lage"], "nebel")
