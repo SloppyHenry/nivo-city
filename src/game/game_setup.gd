@@ -62,6 +62,10 @@ static func attach(world: Node) -> void:
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+	var workshop := WorkshopSpot.new()
+	workshop.name = "Werkstatt"
+	world.add_child(workshop)
+	workshop.setup(interiors.home, modes, world.get_node("Hud"), client)
 	HomeLink.wire(interiors, client)
 	var sweep := SweepGame3D.new()
 	sweep.name = "SweepGame3D"

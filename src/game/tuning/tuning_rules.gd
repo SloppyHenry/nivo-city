@@ -63,6 +63,15 @@ static func values(plan: Dictionary) -> Dictionary:
 	return out if not out.is_empty() else FACTORY_VALUES.duplicate()
 
 
+## Parses Rust's answer; whole numbers become ints again (JSON gives floats, and Rust
+## refuses `0.0` for a step index on the next call).
 static func _parse(text: Variant) -> Dictionary:
 	var data: Variant = JSON.parse_string(str(text))
-	return data if data is Dictionary else {}
+	if not data is Dictionary:
+		return {}
+	var out: Dictionary = data
+	for key: Variant in out:
+		var v: Variant = out[key]
+		if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 1e9:
+			out[key] = int(v)
+	return out

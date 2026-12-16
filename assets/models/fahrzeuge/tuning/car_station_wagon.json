@@ -383,6 +383,30 @@
    }
   }
  },
+ "kennzeichen": {
+  "vorn": {
+   "mitte": [
+    0.0,
+    0.355,
+    -2.535
+   ],
+   "groesse": [
+    0.52,
+    0.11
+   ]
+  },
+  "hinten": {
+   "mitte": [
+    0.0,
+    0.668,
+    2.465
+   ],
+   "groesse": [
+    0.52,
+    0.11
+   ]
+  }
+ },
  "teile": {
   "nc_dach_finnen": {
    "socket": "SOCKET_Spoiler",

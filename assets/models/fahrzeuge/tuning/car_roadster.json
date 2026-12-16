@@ -386,6 +386,30 @@
    }
   }
  },
+ "kennzeichen": {
+  "vorn": {
+   "mitte": [
+    0.0,
+    0.315,
+    -2.135
+   ],
+   "groesse": [
+    0.52,
+    0.11
+   ]
+  },
+  "hinten": {
+   "mitte": [
+    0.0,
+    0.555,
+    2.065
+   ],
+   "groesse": [
+    0.52,
+    0.11
+   ]
+  }
+ },
  "teile": {
   "nc_felge_stahl": {
    "socket": "SOCKET_Wheel_FL",

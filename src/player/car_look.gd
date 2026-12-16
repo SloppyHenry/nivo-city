@@ -13,6 +13,8 @@ const TINT: Array[float] = [1.0, 0.55, 0.22]
 ## Licence plate size in metres and its text size.
 const PLATE_SIZE := Vector2(0.52, 0.12)
 const PLATE_FONT := 46
+## Text on the plates while the player has not chosen one.
+const DEFAULT_PLATE := "NIVO"
 ## Underglow light.
 const GLOW_ENERGY := 2.2
 const GLOW_RANGE := 3.0
@@ -44,8 +46,9 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 			_sort(mat, mi.mesh.surface_get_material(s).resource_name, role, mi)
 	for w: Node3D in model.wheels:
 		_wheel_y.append(w.position.y)
-	for side: float in [1.0, -1.0]:
-		_plates.append(_plate(car, side))
+	var spots: Dictionary = CarParts.fit_of(VehicleModels.PLAYER_TYPE).get("kennzeichen", {})
+	for end: String in ["vorn", "hinten"]:
+		_plates.append(_plate(model.scene, end, spots.get(end, {})))
 	_glow = OmniLight3D.new()
 	_glow.name = "Unterboden"
 	_glow.position = Vector3(0.0, 0.15, 0.0)
@@ -78,8 +81,8 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 		_model.wheels[i].scale = Vector3.ONE * scale
 		_model.wheels[i].position.y = _wheel_y[i] - lift - (scale - 1.0) * _model.model.radius()
 	for label: Label3D in _plates:
-		label.text = str(plan.get("kennzeichen", ""))
-		label.visible = not label.text.is_empty()
+		var text := str(plan.get("kennzeichen", ""))
+		label.text = text if not text.is_empty() else DEFAULT_PLATE
 	var glow := str(plan.get("unterboden", ""))
 	_glow.visible = not glow.is_empty()
 	if _glow.visible:
@@ -117,18 +120,24 @@ func _sort(mat: StandardMaterial3D, name: String, role: String, mi: MeshInstance
 			_heads.append(mat)
 
 
-## A plate on the front ([param side] +1, the car faces +z) or rear (-1) end of the body.
-func _plate(car: Node3D, side: float) -> Label3D:
+## A plate over the baked-in one at [param end] of the model ([param spot] from the fit data,
+## glTF space: front at -z), or at the body's end when the car has none measured.
+func _plate(scene: Node3D, end: String, spot: Dictionary) -> Label3D:
+	var front := end == "vorn"
+	var mid: Array = spot.get(
+		"mitte", [0.0, 0.42, _model.model.laenge_m * (-0.5 if front else 0.5)]
+	)
 	var label := Label3D.new()
-	label.name = "Kennzeichen" + ("Vorn" if side > 0.0 else "Hinten")
-	label.font = UiFonts.mono()
+	label.name = "Kennzeichen" + end.capitalize()
+	label.font = UiFonts.mono_medium()
 	label.font_size = PLATE_FONT
-	label.pixel_size = PLATE_SIZE.y / float(PLATE_FONT) * 0.75
+	label.pixel_size = PLATE_SIZE.y / float(PLATE_FONT) * 0.8
 	label.modulate = NeonPalette.NIGHT_SKY
 	label.outline_size = 0
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.position = Vector3(0.0, 0.42, (_model.model.laenge_m * 0.5 + 0.02) * side)
-	label.rotation.y = 0.0 if side > 0.0 else PI
+	var out := -1.0 if front else 1.0
+	label.position = Vector3(float(mid[0]), float(mid[1]), float(mid[2]) + out * 0.012)
+	label.rotation.y = PI if front else 0.0
 	var back := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = PLATE_SIZE
@@ -137,8 +146,7 @@ func _plate(car: Node3D, side: float) -> Label3D:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material = mat
 	back.mesh = quad
-	back.position.z = -0.005
+	back.position.z = -0.004
 	label.add_child(back)
-	label.visible = false
-	car.add_child(label)
+	scene.add_child(label)
 	return label

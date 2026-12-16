@@ -119,3 +119,10 @@ fn json_ohne_felder_ist_werk_aehnlich() {
     let p: Bauplan = serde_json::from_str("{\"zoll\":1,\"hoehe\":4}").unwrap();
     assert_eq!(p, Bauplan::werk());
 }
+
+#[test]
+fn fehlende_felder_sind_werk() {
+    let plan: Bauplan = serde_json::from_str(r#"{"motor":3}"#).unwrap();
+    assert_eq!(plan.zoll, 1);
+    assert_eq!(plan.hoehe, 4);
+}

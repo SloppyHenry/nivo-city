@@ -61,6 +61,7 @@ pub struct Bauplan {
     pub vinyl_farbe: String,
     pub felge: String,
     pub felge_farbe: String,
+    #[serde(default = "werk_zoll")]
     pub zoll: usize,
     pub spoiler: String,
     pub bumper_vorn: String,
@@ -77,12 +78,21 @@ pub struct Bauplan {
     pub reku: usize,
     pub laden: usize,
     pub fahrwerk: usize,
+    #[serde(default = "werk_hoehe")]
     pub hoehe: usize,
     pub bremse: usize,
     pub reifen: usize,
     pub leichtbau: usize,
     pub sound: usize,
     pub hupe: usize,
+}
+
+fn werk_zoll() -> usize {
+    1
+}
+
+fn werk_hoehe() -> usize {
+    4
 }
 
 impl Bauplan {
