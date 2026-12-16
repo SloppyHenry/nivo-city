@@ -21,6 +21,8 @@ var phone: Dictionary = {}
 
 var _profile: Dictionary = {}
 var _color: Color
+## Whether [member car] is built as a taxi.
+var _taxi := false
 
 
 ## Without [param profile], [param player_id] decides the look so everyone sees the same.
@@ -83,13 +85,28 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 
 
 func _show_car(driving: bool) -> void:
+	var taxi := mode == PlayerModeSwitch.Mode.TAXI
+	if driving and car != null and taxi != _taxi:
+		remove_child(car)
+		car.queue_free()
+		car = null
 	if driving and car == null:
-		car = Node3D.new()
-		car.name = "Auto"
-		car.visible = false
-		add_child(car)
-		car_model = PlayerCarModel.new()
-		car_model.build(car, _color)
+		_build_car(taxi)
 	body.visible = not driving
 	if car != null:
 		car.visible = driving
+
+
+## Their own car in their color, or the taxi they ride in.
+func _build_car(taxi: bool) -> void:
+	_taxi = taxi
+	car = Node3D.new()
+	car.name = "Auto"
+	car.visible = false
+	add_child(car)
+	car_model = PlayerCarModel.new()
+	if taxi:
+		car_model.build(car, TaxiLook.COLOR, TaxiLook.TYPE)
+		TaxiLook.dress(car, car_model.model)
+	else:
+		car_model.build(car, _color)

@@ -202,3 +202,19 @@ func test_getting_out_ends_the_paid_ride() -> void:
 	assert_true(_report(core, Vector2(108, 6), M.TAXI), "riding")
 	assert_true(_report(core, Vector2(110, 6), M.FUSS), "got out")
 	assert_false(_report(core, Vector2(112, 6), M.TAXI), "the rest of the ride is gone")
+
+
+func test_other_players_see_a_taxi_rider_in_a_taxi() -> void:
+	var other := RemotePlayer.new()
+	other.setup("ben", "Ben")
+	other.mode = M.TAXI
+	other._show_car(true)
+	assert_eq(other.car_model.model.typ, TaxiLook.TYPE, "the taxi model")
+	assert_true(other.car.get_node_or_null("TaxiSchild") != null, "with the roof sign")
+	other.mode = M.AUTO
+	other._show_car(true)
+	assert_true(other.car.get_node_or_null("TaxiSchild") == null, "their own car again")
+	other.mode = M.FUSS
+	other._show_car(false)
+	assert_false(other.car.visible)
+	other.free()
