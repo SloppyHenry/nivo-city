@@ -2,6 +2,7 @@ shader_type spatial;
 // One material for all surfaces of a building: vertex alpha = emission strength / energy_scale.
 render_mode cull_disabled;
 #include "res://assets/shaders/window_life.gdshaderinc"
+#include "res://assets/shaders/weather_snow.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
@@ -16,10 +17,12 @@ uniform float emission_peak = 1.1;
 
 varying float v_energy;
 varying vec3 v_world;
+varying vec3 v_normal;
 
 void vertex() {
 	v_energy = COLOR.a * energy_scale;
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
@@ -29,6 +32,8 @@ void fragment() {
 	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
 	float peak = max(glow.r, max(glow.g, glow.b));
 	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
+	float snow = snow_amount(v_world, v_normal) * step(v_energy, 0.1);
+	ALBEDO = mix(ALBEDO, SNOW_WHITE, snow);
 	bool window = v_energy > 0.1 && v_energy < 1.5;
 	if (window) {
 		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);

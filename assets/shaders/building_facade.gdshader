@@ -4,6 +4,7 @@
 // r = window seed, g = luminance, b = 1 if all windows are lit.
 shader_type spatial;
 #include "res://assets/shaders/window_life.gdshaderinc"
+#include "res://assets/shaders/weather_snow.gdshaderinc"
 
 uniform vec3 window_warm : source_color;
 uniform vec3 window_cool : source_color;
@@ -44,7 +45,7 @@ void vertex() {
 void fragment() {
 	ROUGHNESS = 0.9;
 	if (world_normal.y > 0.5) {
-		ALBEDO = roof_color;
+		ALBEDO = snow_on(roof_color, world_pos, world_normal);
 	} else {
 		bool side_x = abs(world_normal.x) > 0.5;
 		vec2 coord = (side_x ? world_pos.zy : world_pos.xy) * pixels_per_meter;

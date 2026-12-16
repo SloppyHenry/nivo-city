@@ -32,3 +32,10 @@ var flicker_phase: float = 0.0
 ## zero normal = no facade behind it (no color wash).
 var wall: Vector3 = Vector3.ZERO
 var wall_normal: Vector3 = Vector3.ZERO
+
+
+## Puts the sign [out] meters in front of the masonry point [wall] along [normal].
+func place(wall_point: Vector3, normal: Vector3, out: float) -> void:
+	wall = wall_point
+	wall_normal = normal
+	center = wall_point + normal * out

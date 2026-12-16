@@ -1,0 +1,111 @@
+class_name WeatherView
+extends Node
+## Shows the weather: samples it a few times per second from the game clock and
+## the server's settings ([WeatherSettings], computed in Rust) and drives sky,
+## fog, precipitation and the global shader value `weather`
+## (x = wetness, y = snow cover, z = wind, w = lightning flash).
+
+const SAMPLE_INTERVAL := 0.25
+## Values follow the samples this fast (per second), so steps never show.
+const FOLLOW := 0.8
+## Streets never dry out completely: the wet night look stays (dew, puddles).
+const MIN_WET := 0.35
+## Cloud threshold of the sky shader for no clouds and full cover.
+const CLOUD_CLEAR := 0.72
+const CLOUD_FULL := 0.18
+## Fog: density factor and share of the view distance at no and at full fog.
+const FOG_CLEAR := 0.7
+const FOG_FULL := 1.8
+const FOG_REACH_FULL := 0.22
+## A lightning strike: length (s) and mean gap at full thunderstorm (s).
+const FLASH_SECONDS := 0.18
+const FLASH_GAP := 6.0
+const GROUP := &"weather_view"
+const FORCED_HISTORY := 12.0 * 60.0
+
+## Game seconds of the server clock; unset = 0.
+var clock: Callable
+## The server's weather settings ([WeatherSettings]); unset = preset.
+var settings: Callable
+## Debug and pictures: forces a situation (e.g. "gewitter"); empty = off.
+## Tools without autoload access set the Engine meta `weather_forced` instead.
+static var forced: String = ""
+
+## Current, smoothed values (keys as in [method WeatherSettings.sample]).
+var now: Dictionary = WeatherSettings.sample(0.0, {})
+var _target: Dictionary = now.duplicate()
+var _timer := 0.0
+var _flash := 0.0
+var _rng := RandomNumberGenerator.new()
+var _env: Environment
+var _sky: ShaderMaterial
+var _precip: WeatherPrecipitation
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	if Engine.has_meta(&"weather_forced"):
+		forced = str(Engine.get_meta(&"weather_forced"))
+	var world_env := get_parent() as WorldEnvironment
+	if world_env != null:
+		_env = world_env.environment
+		_sky = _env.sky.sky_material as ShaderMaterial
+	_precip = WeatherPrecipitation.new()
+	add_child(_precip)
+
+
+func _process(delta: float) -> void:
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = SAMPLE_INTERVAL
+		_target = WeatherSettings.sample(_seconds(), _settings())
+	var k := 1.0 - exp(-FOLLOW * delta)
+	for key: String in _target:
+		if _target[key] is float:
+			now[key] = lerpf(float(now.get(key, 0.0)), float(_target[key]), k)
+	now["lage"] = _target["lage"]
+	_update_flash(delta)
+	_apply()
+
+
+func _seconds() -> float:
+	var s := float(clock.call()) if clock.is_valid() else 0.0
+	# A forced situation looks as if it had lasted for hours (wetness, snow cover).
+	return s + FORCED_HISTORY if not forced.is_empty() else s
+
+
+func _settings() -> Dictionary:
+	var s: Dictionary = settings.call() if settings.is_valid() else WeatherSettings.preset()
+	if forced.is_empty():
+		return s
+	var out := s.duplicate()
+	out["manuell"] = {"lage": forced, "ab": 0.0, "bis": -1.0}
+	return out
+
+
+func _update_flash(delta: float) -> void:
+	_flash = maxf(_flash - delta / FLASH_SECONDS, 0.0)
+	var rate := float(now["blitze"]) / FLASH_GAP
+	if rate > 0.0 and _rng.randf() < rate * delta:
+		_flash = 1.0
+
+
+func _apply() -> void:
+	var wet := maxf(float(now["naesse"]), MIN_WET)
+	var flash := _flash * _flash
+	RenderingServer.global_shader_parameter_set(
+		&"weather", Vector4(wet, float(now["schneedecke"]), float(now["wind"]), flash)
+	)
+	var clouds := float(now["wolken"])
+	if _sky != null:
+		_sky.set_shader_parameter(&"cloud_cover", lerpf(CLOUD_CLEAR, CLOUD_FULL, clouds))
+		_sky.set_shader_parameter(&"veil", clouds)
+		_sky.set_shader_parameter(&"flash", flash)
+	if _env != null and _env.fog_enabled:
+		var graphics: GraphicsSettings = Settings.data.graphics
+		var mist := float(now["nebel"])
+		var fog := NightEnvironment.fog_amount(graphics.fog) * lerpf(FOG_CLEAR, FOG_FULL, mist)
+		_env.fog_density = minf(fog, 1.0)
+		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
+		_env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance) * reach
+	_precip.show_weather(float(now["regen"]), float(now["schnee"]), float(now["wind"]))

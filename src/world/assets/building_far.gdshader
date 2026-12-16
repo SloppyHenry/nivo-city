@@ -3,6 +3,7 @@ shader_type spatial;
 // UV2.x = kind (0 vertex color linear, 1 facade texture, 2 material color sRGB).
 render_mode cull_disabled;
 #include "res://assets/shaders/window_life.gdshaderinc"
+#include "res://assets/shaders/weather_snow.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Far never glows brighter than near (otherwise light balls around roof lights on the switch).
@@ -18,6 +19,7 @@ uniform sampler2D emission_tex : source_color, filter_nearest_mipmap, repeat_ena
 
 varying float v_energy;
 varying vec3 v_world;
+varying vec3 v_normal;
 
 vec3 to_linear(vec3 c) {
 	return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
@@ -25,6 +27,7 @@ vec3 to_linear(vec3 c) {
 
 void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_energy = min(COLOR.a * energy_scale, max_energy);
 	if (UV2.x > 1.5) {
 		COLOR.rgb = to_linear(COLOR.rgb);
@@ -45,5 +48,6 @@ void fragment() {
 		ROUGHNESS = 0.9;
 	}
 	ALBEDO *= gain;
+	ALBEDO = mix(ALBEDO, SNOW_WHITE, snow_amount(v_world, v_normal));
 	EMISSION *= min(gain, vec3(1.0));
 }

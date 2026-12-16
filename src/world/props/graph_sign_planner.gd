@@ -242,9 +242,7 @@ static func _shop(
 	var sy := _shop_y(b, Vector3(mid.x, y, mid.y), n, y)
 	var c := Vector3(mid.x, sy, mid.y)
 	var out := _overhang(b, c, n, sy - SHOP_HEIGHT * 0.5, sy + SHOP_HEIGHT * 0.5)
-	spec.center = c + n * (out + SHOP_DEPTH * 0.5)
-	spec.wall = c + n * out
-	spec.wall_normal = n
+	spec.place(c + n * out, n, SHOP_DEPTH * 0.5)
 	spec.normal = n
 	spec.size = Vector3(w, SHOP_HEIGHT, SHOP_DEPTH)
 	spec.facade_width = length
@@ -268,9 +266,7 @@ static func _vertical(
 	spec.text = text
 	var c := Vector3(mid.x, y + base + h * 0.5, mid.y) + along * shift
 	var out := _overhang(b, c, n, y + base, y + base + h)
-	spec.center = c + n * (out + VERTICAL_OUT)
-	spec.wall = c + n * out
-	spec.wall_normal = n
+	spec.place(c + n * out, n, VERTICAL_OUT)
 	spec.normal = along
 	spec.size = Vector3(VERTICAL_DEPTH, h, VERTICAL_THICK)
 	spec.facade_width = face["length"]

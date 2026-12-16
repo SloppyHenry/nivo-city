@@ -12,6 +12,12 @@ uniform float horizon_width = 0.45;
 uniform vec4 city_glow_color : source_color;
 uniform float city_glow_height = 0.14;
 uniform float city_glow_energy = 0.0;
+// Weather (WeatherView): veil = cloud cover 0..1 (hides stars and moon, lets the
+// cloud layer climb toward the zenith, the city lights its underside),
+// flash = lightning 0..1.
+uniform float veil = 0.0;
+uniform float flash = 0.0;
+uniform vec4 flash_color : source_color = vec4(0.85, 0.85, 1.0, 1.0);
 uniform vec4 cloud_color : source_color;
 uniform vec4 cloud_rim_color : source_color;
 // Noise value from which a block counts as cloud (higher = fewer clouds).
@@ -60,8 +66,9 @@ float cloud_density(vec2 cell) {
 	p.y *= 1.7;
 	float n = value_noise(p) * 0.62 + value_noise(p * 2.07 + 5.3) * 0.26
 		+ value_noise(p * 4.3 + 11.1) * 0.12;
+	float top = mix(cloud_high, 2.4, veil * veil);
 	float band = smoothstep(cloud_low, cloud_low + 0.1, ang.y)
-		* (1.0 - smoothstep(cloud_high - 0.2, cloud_high, ang.y));
+		* (1.0 - smoothstep(top - 0.2, top, ang.y));
 	return n * band;
 }
 
@@ -86,21 +93,25 @@ void sky() {
 	vec3 cl = clouds(dir, TIME * cloud_drift);
 	float star = hash(floor(dir * star_cells));
 	if (cl.x < 0.5 && dir.y > star_min_height && star > star_threshold) {
-		col = mix(col, star_color.rgb, (star - star_threshold) / (1.0 - star_threshold));
+		float shine = (star - star_threshold) / (1.0 - star_threshold) * (1.0 - veil);
+		col = mix(col, star_color.rgb, shine);
 	}
 	float moon_d = distance(dir, normalize(moon_direction));
 	if (moon_d < moon_size) {
-		col = moon_color.rgb * moon_energy;
+		col = mix(moon_color.rgb * moon_energy, col, veil * 0.85);
 	} else {
 		// The halo falls from the edge of the disc to zero at the moon_halo direction.
 		float ring = clamp((moon_d - moon_size) / moon_halo, 0.0, 1.0);
-		col += moon_color.rgb * moon_halo_energy * (1.0 - ring) * (1.0 - ring);
+		col += moon_color.rgb * moon_halo_energy * (1.0 - ring) * (1.0 - ring) * (1.0 - veil * 0.7);
 	}
 	// Lit top edge, slightly darker underside, like the voxel puffs of the reference.
 	vec3 cloud = mix(cloud_color.rgb, cloud_rim_color.rgb, cl.y);
 	cloud = mix(cloud, sky_color.rgb, cl.z * 0.35);
 	float low = 1.0 - smoothstep(0.0, city_glow_height * 2.5, dir.y);
 	cloud += city_glow_color.rgb * city_glow_energy * 0.6 * low * cl.z;
+	// Overcast: the cloud underside catches the city light.
+	cloud += city_glow_color.rgb * city_glow_energy * 0.22 * veil * (1.0 - height);
 	col = mix(col, cloud, cl.x);
+	col += flash_color.rgb * flash * (0.35 + 0.65 * cl.x);
 	COLOR = col;
 }

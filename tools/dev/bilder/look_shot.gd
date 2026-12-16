@@ -2,6 +2,7 @@ extends SceneTree
 ## Look comparison against `tools/dev/referenz/3_ingame_look.webp`: street level
 ## images from fixed cameras next to street lamps (wet asphalt, sidewalk, sky,
 ## glow). Writes .tmp/shots/look_<tag>_<view>.png. Tag via `-- tag=<name>`,
+## `-- wetter=<lage>` forces a weather situation (e.g. gewitter, schnee),
 ## `-- ssr=1` forces the reflections on regardless of the saved option,
 ## `-- env.<property>=<number>` overrides an Environment property (e.g.
 ## `env.glow_bloom=0.1`). Prints per image the share of blown-out pixels
@@ -21,6 +22,8 @@ func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("tag="):
 			_tag = arg.trim_prefix("tag=")
+		elif arg.begins_with("wetter="):
+			Engine.set_meta(&"weather_forced", arg.trim_prefix("wetter="))
 		elif arg == "ssr=1":
 			_ssr = true
 		elif arg.begins_with("env.") and arg.contains("="):

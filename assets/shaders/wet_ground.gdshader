@@ -3,6 +3,7 @@
 // from a soft noise in world space, so they continue across mesh borders.
 // Reflections: sky radiance always, SSR when the option "ssr" is on.
 shader_type spatial;
+#include "res://assets/shaders/weather_snow.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
@@ -46,7 +47,13 @@ void fragment() {
 	puddle *= step(0.6, n.y);
 	float grazing = 1.0 - abs(dot(NORMAL, VIEW));
 	puddle *= smoothstep(puddle_view_from, puddle_view_to, grazing);
-	ALBEDO = base * mix(1.0, puddle_darken, puddle);
-	ROUGHNESS = mix(wet_roughness, puddle_roughness, puddle);
+	// Wetness from the weather (x): dry streets lose puddles and shine.
+	float wet = clamp(weather.x, 0.0, 1.0);
+	puddle *= smoothstep(0.25, 0.8, wet);
+	float snow = snow_amount(world_pos, world_normal);
+	puddle *= 1.0 - snow;
+	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), SNOW_WHITE, snow);
+	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);
+	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
 }
