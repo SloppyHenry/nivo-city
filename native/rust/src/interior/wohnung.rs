@@ -191,8 +191,8 @@ pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
         tiefe,
         vorne,
         tuer: w.wahl(&[0.25, 0.5, 0.75, 0.3, 0.7]),
-        bad_links: w.zahl() % 2 == 0,
-        offen: stil == Stil::Glas || w.zahl() % 3 == 0,
+        bad_links: w.zahl().is_multiple_of(2),
+        offen: stil == Stil::Glas || w.zahl().is_multiple_of(3),
         teilung,
     }
 }
@@ -242,7 +242,7 @@ pub fn npc_name(text: &str, runde: u64) -> String {
 /// (name, rented out). Rented apartments keep their tenant after a sale.
 pub fn bewohner(a: &Adresse) -> (String, bool) {
     let mut w = Wurf::aus(&a.text(), 31);
-    (npc_name(&a.text(), 0), w.zahl() % 4 != 0)
+    (npc_name(&a.text(), 0), !w.zahl().is_multiple_of(4))
 }
 
 #[cfg(test)]
