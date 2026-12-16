@@ -75,6 +75,8 @@ const ROOF_PROP := Color("24202e")
 # --- Nature and zones ---------------------------------------------------
 const WATER := Color("0b2233")
 const WATER_SPARK := Color("6cc7d8")
+## Ground mist over the water at night: soft violet-grey with a little beige.
+const CITY_MIST := Color("6e6284")
 const GRASS := Color("131c18")
 ## Countryside (WorldGround): field, meadow, forest, wasteland.
 const FIELD := Color("1c1b11")

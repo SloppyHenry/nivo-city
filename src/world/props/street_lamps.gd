@@ -18,6 +18,11 @@ const STICK_INSET := 0.02
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
 ## Additive shader for the light spot on the ground.
 const GROUND_SHADER: Shader = preload("res://assets/shaders/ground_glow.gdshader")
+## Soft light cone in the air below each lamp head.
+const CONE_SHADER: Shader = preload("res://assets/shaders/light_cone.gdshader")
+## Cone radius at the ground and right below the head (m).
+const CONE_RADIUS := 2.4
+const CONE_TOP := 0.18
 ## Dimensions of the lamp head.
 const HEAD_SIZE := Vector3(0.45, 0.18, 0.45)
 ## Glow of the lamp head: the look reference glows × 3.2, but its values
@@ -58,6 +63,7 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	add_child(_build_poles(layout))
 	add_child(_build_heads(layout))
 	add_child(_build_ground(layout))
+	add_child(_build_cones(layout))
 	budget = LightBudget.new()
 	budget.name = "LightBudget"
 	add_child(budget)
@@ -167,6 +173,32 @@ func _build_ground(layout: LampLayout) -> QuarterBatchNode:
 		points.append(p + Vector3.UP * GROUND_Y)
 	var node := _quarter(
 		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.ROLE_GLOW
+	)
+	node.disable_shadows()
+	return node
+
+
+## Light cones: one open cylinder per light point, from the head to the ground.
+func _build_cones(layout: LampLayout) -> QuarterBatchNode:
+	var cone := CylinderMesh.new()
+	cone.top_radius = CONE_TOP
+	cone.bottom_radius = CONE_RADIUS
+	cone.height = 1.0
+	cone.cap_top = false
+	cone.cap_bottom = false
+	cone.radial_segments = 16
+	cone.rings = 1
+	var mat := ShaderMaterial.new()
+	mat.shader = CONE_SHADER
+	var sources: Dictionary = _light_sources(layout)
+	var transforms: Array[Transform3D] = []
+	for i: int in sources.points.size():
+		var h: float = sources.heights[i]
+		var at: Vector3 = sources.points[i] + Vector3.UP * h * 0.5
+		transforms.append(Transform3D(Basis.from_scale(Vector3(1.0, h, 1.0)), at))
+	var node := QuarterBatchNode.build(
+		"LightCones", cone, transforms, sources.colors, QuarterBatchNode.EMPTY_CUSTOMS,
+		mat, _spacing, QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node

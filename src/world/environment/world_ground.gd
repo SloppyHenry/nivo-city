@@ -54,6 +54,7 @@ func build() -> void:
 		var w := maxf(float(river.get("width", MIN_RIVER)), MIN_RIVER)
 		water.append_array(ribbon_tris(river["points"], w, Y_WATER))
 	_add_tris("Wasser", water, NeonPalette.WATER)
+	add_child(WaterMist.create(water))
 
 
 static func load_map(path: String) -> Dictionary:
