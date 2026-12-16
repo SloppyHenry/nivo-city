@@ -151,7 +151,9 @@ func test_citizen_body_is_v2() -> void:
 	var body := CitizenBody.new()
 	body.setup(p)
 	assert_true(body._v2 != null and body._v2.visible, "V2-Bürger sichtbar")
-	assert_true(body.find_children("*", "MeshInstance3D", false, false).is_empty(), "keine Voxel-Teile")
+	assert_true(
+		body.find_children("*", "MeshInstance3D", false, false).is_empty(), "keine Voxel-Teile"
+	)
 	body.animate(0.1, 0.2, true)
 	body.free()
 

@@ -146,6 +146,7 @@ var scanlines: bool:
 	set(value):
 		_scanlines = value
 
+
 ## Writes all values of this section to the ConfigFile.
 func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value(SECTION, "preset", preset)

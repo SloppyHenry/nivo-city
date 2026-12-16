@@ -112,6 +112,7 @@ impl Driver {
             shift_from: -1,
             shift_t: 1.0,
             last_gap: f64::INFINITY,
+            length: CAR_LENGTH,
         }
     }
 

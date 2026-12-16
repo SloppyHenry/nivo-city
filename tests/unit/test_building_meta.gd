@@ -15,7 +15,7 @@ func test_file_matches_the_models() -> void:
 	for key: String in keys:
 		if not known.has(key):
 			stale.append(key + " fehlt")
-		elif JSON.stringify(run.call(&"record", key)) != JSON.stringify(_stored(key)):
+		elif _roundtrip(run.call(&"record", key)) != JSON.stringify(_stored(key)):
 			stale.append(key + " veraltet")
 	assert_eq(known.size(), keys.size(), "Modelle in der Datei")
 	assert_true(stale.is_empty(), "building_meta.gd ausführen: %s" % ", ".join(stale.slice(0, 8)))
@@ -57,3 +57,8 @@ static func _rows(list: Array[GlbPlacement]) -> Array[String]:
 	for p: GlbPlacement in list:
 		out.append("%s/%s %s %s" % [p.group, p.model, p.transform, p.footprint])
 	return out
+
+
+## The record as it reads back from the file (float digits change in the JSON round trip).
+static func _roundtrip(record: Dictionary) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(record, "", false, true)))

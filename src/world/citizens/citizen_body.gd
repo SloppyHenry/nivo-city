@@ -165,4 +165,3 @@ func total_height() -> float:
 	return (
 		(CitizenParts.LEG_HEIGHT + CitizenParts.TORSO_HEIGHT + HEAD_HEIGHT) * profile.height_scale
 	)
-

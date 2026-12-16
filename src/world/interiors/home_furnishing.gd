@@ -95,7 +95,10 @@ func state() -> Dictionary:
 func trigger_local_pos(room: InteriorRoom) -> Vector3:
 	for prefix: String in ["fernseher_wand", "wandbild"]:
 		for entry: Variant in _state.get("moebel", []):
-			if entry is Dictionary and str((entry as Dictionary).get("teil", "")).begins_with(prefix):
+			if (
+				entry is Dictionary
+				and str((entry as Dictionary).get("teil", "")).begins_with(prefix)
+			):
 				var d := entry as Dictionary
 				return Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
 	if room != null and room.model != null:
