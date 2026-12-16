@@ -1,0 +1,268 @@
+class_name InteriorFlats
+extends Node
+## The apartments behind every door of every upper floor ([FlatDoors]). At a door: who lives
+## there, the price, and the actions (view, buy, own use, rent out, sell). Walking in opens
+## the apartment ([InteriorFlatModel]) at the real door, turned like the unit, so its windows
+## look onto the real street; the building's shell is hidden meanwhile, because the
+## apartment may be bigger than the unit.
+
+signal action_requested(action: String, address: String)
+signal house_wanted(house_id: String)
+
+const REACH := 1.6
+const FADE := 0.3
+const LOAD_TIMEOUT_MS := 15000
+## The plan reaches this far beyond the unit, so the windows sit outside the facade.
+const DEPTH_EXTRA := 1.2
+const PLATE_FREE := NeonPalette.NEON_CYAN
+const PLATE_MINE := NeonPalette.NEON_GREEN
+const PLATE_TAKEN := NeonPalette.NEON_PINK
+
+var my_id := ""
+## House id -> the server's `wohnungen` of that house.
+var houses: Dictionary = {}
+## Open apartment in the streamer, -1 if none.
+var site := -1
+var address := ""
+var busy := false
+var _streamer: InteriorStreamer = null
+var _fade := ColorRect.new()
+var _message := Label.new()
+## Door we came through: {site, stock, pos, rein, haus, adresse}.
+var _from: Dictionary = {}
+
+
+func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
+	_streamer = streamer
+	_fade.color = NeonPalette.NIGHT_SKY
+	_fade.modulate.a = 0.0
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(_fade)
+	_message.add_theme_color_override("font_color", NeonPalette.NEON_PINK)
+	_message.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
+	_message.add_theme_constant_override("outline_size", 4)
+	_message.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message.position.y -= 130
+	hud.add_child(_message)
+
+
+## Shows a refusal of the server for a few seconds.
+func show_message(text: String) -> void:
+	_message.text = text
+	_message.visible = true
+	get_tree().create_timer(3.0).timeout.connect(func() -> void: _message.visible = false)
+
+
+func is_inside() -> bool:
+	return site >= 0
+
+
+## Place to report while inside: the floor of the building.
+func place() -> Dictionary:
+	return {"gebaeude": str(_from.get("haus", "")), "stock": int(_from.get("stock", 0))}
+
+
+## The server's state of [param house_id] arrived: plates get their colours again.
+func take_house(house_id: String, flats: Dictionary) -> void:
+	houses[house_id] = flats
+	for i: int in _streamer.site_count():
+		var r := _streamer.room_of(i)
+		if r != null:
+			for n: Node in r.find_children("Wohnungstueren*", "", false, false):
+				n.queue_free()
+
+
+## Door at world point [p] on the current floor of [b_site], with its address; {} if none.
+func door_at(b_site: int, house_id: String, p: Vector3) -> Dictionary:
+	var r := _streamer.room_of(b_site) if b_site >= 0 else null
+	if r == null or r.model == null or r.current_floor < 1 or house_id.is_empty():
+		return {}
+	var floor_index := r.current_floor
+	var doors := FlatDoors.of(r.model, floor_index)
+	if not houses.has(house_id):
+		houses[house_id] = {}
+		house_wanted.emit(house_id)
+	_decorate(r, house_id, doors)
+	var local := r.to_local(p)
+	if absf(local.y - r.floor_y(floor_index)) > 1.5:
+		return {}
+	var d := FlatDoors.nearest(doors, local, REACH)
+	if d.is_empty():
+		return {}
+	d = d.duplicate()
+	d["site"] = b_site
+	d["stock"] = floor_index
+	d["haus"] = house_id
+	d["adresse"] = FlatDoors.address(house_id, floor_index, int(d["nr"]))
+	return d
+
+
+func info_of(flat_address: String) -> Dictionary:
+	var house := flat_address.get_slice("#", 0)
+	return FlatInfo.of(flat_address, houses.get(house, {}), my_id)
+
+
+## Hint at door [d] (outside) or at the apartment door from inside ([d] = {}).
+func hint(d: Dictionary) -> Array[String]:
+	var addr := address if d.is_empty() else str(d["adresse"])
+	var unit := addr.get_slice("#", 1)
+	return FlatInfo.hint(info_of(addr), unit, d.is_empty(), int(Time.get_unix_time_from_system()))
+
+
+## Hint texts at world point [p]: at a door of [b_site] or at the exit inside.
+func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
+	if is_inside():
+		return hint({}) if at_exit(p) else [] as Array[String]
+	var d := door_at(b_site, house_id, p)
+	return [] as Array[String] if d.is_empty() else hint(d)
+
+
+## Keys F (interact), E and R at a door of [b_site] or at the exit; true if handled.
+func input(event: InputEvent, b_site: int, house_id: String, body: Node3D) -> bool:
+	var k := event as InputEventKey
+	var code := "F" if event.is_action_pressed("interact") else ""
+	if k != null and k.pressed and not k.echo and k.physical_keycode in [KEY_E, KEY_R]:
+		code = "E" if k.physical_keycode == KEY_E else "R"
+	if code.is_empty():
+		return false
+	if is_inside():
+		return at_exit(body.global_position) and key(code, {}, body)
+	var d := door_at(b_site, house_id, body.global_position)
+	return not d.is_empty() and key(code, d, body)
+
+
+## Inside: is [p] at the apartment door?
+func at_exit(p: Vector3) -> bool:
+	var r := _streamer.room_of(site) if site >= 0 else null
+	if r == null or r.model == null:
+		return false
+	var door := r.to_global(r.door_point())
+	return Vector2(door.x - p.x, door.z - p.z).length() <= REACH
+
+
+## Key [code] ("F", "E" or "R") at door [d] ({} = from inside). True if handled.
+func key(code: String, d: Dictionary, body: Node3D) -> bool:
+	if busy:
+		return false
+	var addr := address if d.is_empty() else str(d["adresse"])
+	var info := info_of(addr)
+	match code:
+		"F":
+			if d.is_empty():
+				leave(body)
+				return true
+			if FlatInfo.can_enter(info):
+				enter(d, body)
+				return true
+		"E":
+			var act := FlatInfo.main_action(info)
+			if not act.is_empty():
+				action_requested.emit(str(act["aktion"]), addr)
+				return true
+		"R":
+			if info.get("wer") == FlatInfo.MINE:
+				action_requested.emit("verkaufen", addr)
+				return true
+	return false
+
+
+## Fade out, open the apartment of door [d] at its real place, put [body] in, fade in.
+func enter(d: Dictionary, body: Node3D) -> void:
+	busy = true
+	var r := _streamer.room_of(int(d["site"]))
+	var leaf := _leaf_of(r, int(d["nr"]))
+	if leaf != null:
+		await FlatDoors.swing(leaf, true).finished
+	await _fade_to(1.0)
+	_from = d.duplicate()
+	address = str(d["adresse"])
+	var model_key := "wohnung:" + address
+	var catalog := _streamer.loader.catalog
+	if not catalog.has(model_key):
+		var min_size := Vector2(float(d["breite"]), float(d["tiefe"]) + DEPTH_EXTRA)
+		catalog.put(model_key, InteriorFlatModel.entry_for(address, min_size))
+	var entry := catalog.entry(model_key)
+	var door_local: Vector3 = (entry["tueren"] as Array)[0]["pos"]
+	var at := r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(int(d["stock"])), 0))
+	var rein := (r.global_basis * (d["rein"] as Vector3)).normalized()
+	var basis := Basis(Vector3.UP, atan2(rein.x, rein.z))
+	_from["welt"] = at
+	_from["welt_rein"] = rein
+	var xf := Transform3D(basis, at - basis * (door_local + Vector3(0, 0.3, 0)))
+	_streamer.hide_building(int(d["site"]), true)
+	_streamer.close(int(d["site"]))
+	site = _streamer.open_at(model_key, xf)
+	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
+	while _streamer.room_of(site) == null and Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
+	var flat := _streamer.room_of(site)
+	if flat != null:
+		var inner := FlatDoors.leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK, 1.0, "", PLATE_FREE)
+		flat.add_child(inner)
+		body.global_position = flat.to_global(flat.arrival())
+		InteriorHome._face(body, atan2(rein.x, rein.z))
+	await _fade_to(0.0)
+	busy = false
+
+
+## Back into the hallway in front of the apartment door.
+func leave(body: Node3D) -> void:
+	if site < 0:
+		return
+	busy = true
+	await _fade_to(1.0)
+	_streamer.close(site)
+	site = -1
+	var b_site := int(_from["site"])
+	var stock := int(_from["stock"])
+	_streamer.hide_building(b_site, false)
+	_streamer.request_floor(b_site, stock)
+	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
+	while Time.get_ticks_msec() < t_end:
+		var r := _streamer.room_of(b_site)
+		if r != null and r.current_floor == stock:
+			break
+		await get_tree().process_frame
+	var rein: Vector3 = _from["welt_rein"]
+	body.global_position = (_from["welt"] as Vector3) - rein * 0.9
+	InteriorHome._face(body, atan2(-rein.x, -rein.z))
+	address = ""
+	await _fade_to(0.0)
+	busy = false
+
+
+## Door leaves with number plates on a floor of a generated building (towers have their own).
+func _decorate(r: InteriorRoom, house_id: String, doors: Array[Dictionary]) -> void:
+	var node_name := "Wohnungstueren%d" % r.current_floor
+	if not r.model is InteriorGeneratedModel or r.has_node(node_name):
+		return
+	for n: Node in r.find_children("Wohnungstueren*", "", false, false):
+		n.queue_free()
+	var holder := Node3D.new()
+	holder.name = node_name
+	var flats: Dictionary = houses.get(house_id, {})
+	for d: Dictionary in doors:
+		var addr := FlatDoors.address(house_id, r.current_floor, int(d["nr"]))
+		var plate := PLATE_FREE
+		if flats.has(addr):
+			var mine := str((flats[addr] as Dictionary).get("besitzer_id", "")) == my_id
+			plate = PLATE_MINE if mine else PLATE_TAKEN
+		var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
+		var label := "%d.%d" % [r.current_floor, int(d["nr"])]
+		holder.add_child(FlatDoors.leaf(pos, d["rein"], 1.25, label, plate))
+	r.add_child(holder)
+
+
+func _leaf_of(r: InteriorRoom, nr: int) -> Node3D:
+	var holder := r.get_node_or_null("Wohnungstueren%d" % r.current_floor) if r != null else null
+	if holder == null:
+		return null
+	var label := "%d.%d" % [r.current_floor, nr]
+	return holder.get_node_or_null("Tuer_" + label.replace(".", "_")) as Node3D
+
+
+func _fade_to(alpha: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "modulate:a", alpha, FADE)
+	await tw.finished

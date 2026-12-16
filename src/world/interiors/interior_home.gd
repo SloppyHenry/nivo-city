@@ -41,6 +41,8 @@ var _back: Dictionary = {}
 ## House of the open apartment ("group/model@x,z").
 var _house := ""
 var _pending_state: Dictionary = {}
+## Building whose shell is hidden while the apartment stands in it.
+var _shown_site := -1
 
 
 func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
@@ -134,7 +136,12 @@ func go_home(body: Node3D, back: Dictionary, house_id: String = "", owner: Strin
 	if back.is_empty() and body.global_position.y > InteriorStreamer.INSTANCE_Y * 0.5:
 		_back = {"door": body.global_position}
 	await _fade_to(1.0)
-	site = _streamer.open_instance(model_key, 0, body.global_position)
+	var spot := HomePlace.of(_streamer, back, house_id, model_key, body.global_position)
+	_shown_site = int(spot["site"])
+	if _shown_site >= 0:
+		_streamer.hide_building(_shown_site, true)
+		_streamer.close(_shown_site)  # its hallway walls would stand in the apartment
+	site = _streamer.open_at(model_key, spot["xf"])
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
 	while room() == null and Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame
@@ -197,6 +204,8 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	else:
 		body.global_position = _back["door"]
 	_streamer.close(site)
+	if _shown_site >= 0:
+		_streamer.hide_building(_shown_site, false)
 	site = -1
 	_house = ""
 	owner_id = ""

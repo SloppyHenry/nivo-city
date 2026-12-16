@@ -26,6 +26,33 @@ static func wire(interiors: InteriorGame, client: GameClient) -> void:
 	)
 	interiors.editor.action_requested.connect(
 		func(action: Dictionary) -> void:
-			client.request_home_action(action, interiors.home.model_key)
+			var key := interiors.home.model_key
+			client.request(
+				func(id: int, me: String) -> Dictionary: return HomeMessage.change(id, me, action, key)
+			)
 	)
 	interiors.cash_source = func() -> int: return client.state.cash
+	_wire_flats(interiors.flats, client)
+
+
+## Apartments of all buildings: house states, actions, and their errors.
+static func _wire_flats(flats: InteriorFlats, client: GameClient) -> void:
+	flats.my_id = client.state.player_id
+	client.welcomed.connect(func(s: ClientState) -> void: flats.my_id = s.player_id)
+	client.house_received.connect(flats.take_house)
+	var ask_house := func(house: String) -> void:
+		client.request(func(id: int, me: String) -> Dictionary: return HomeMessage.house(id, me, house))
+	flats.house_wanted.connect(ask_house)
+	flats.action_requested.connect(
+		func(action: String, address: String) -> void:
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.flat_action(id, me, action, address)
+			)
+			ask_house.call(address.get_slice("#", 0))
+	)
+	client.rejected.connect(
+		func(code: String, text: String) -> void:
+			if code == FlatDesk.ERR_FLAT:
+				flats.show_message(text)
+	)

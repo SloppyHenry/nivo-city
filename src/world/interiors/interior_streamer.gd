@@ -133,13 +133,24 @@ func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
 	s["drin"] = inside
-	var shell: Object = s["shell"]
-	if shell is Node3D:
-		(shell as Node3D).visible = not inside
-	elif shell is InteriorCityShell:
-		(shell as InteriorCityShell).set_shown(not inside)
+	_show_city_shell(s, not inside and not bool(s.get("versteckt", false)))
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).show_shell(inside)
+
+
+func _show_city_shell(s: Dictionary, on: bool) -> void:
+	var shell: Object = s["shell"]
+	if shell is Node3D:
+		(shell as Node3D).visible = on
+	elif shell is InteriorCityShell:
+		(shell as InteriorCityShell).set_shown(on)
+
+
+## Hides the city shell of [site] while an apartment larger than its unit stands in it.
+func hide_building(site: int, hidden: bool) -> void:
+	var s := _sites[site]
+	s["versteckt"] = hidden
+	_show_city_shell(s, not hidden and not bool(s.get("drin", false)))
 
 
 func is_riding() -> bool:
@@ -199,6 +210,12 @@ func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
 	var xf := Transform3D(Basis(), Vector3(slot * 100.0, INSTANCE_Y, 0.0))
 	if at != Vector3.INF:
 		xf.origin = Vector3(at.x, INSTANCE_Y, at.z)
+	return open_at(model_key, xf)
+
+
+## Special location [model_key] at [xf] in the city (an apartment at its real door,
+## so its windows look onto the real street).
+func open_at(model_key: String, xf: Transform3D) -> int:
 	var site := add_site(model_key, xf)
 	_sites[site]["instanz"] = true
 	_want(site, 0, true)

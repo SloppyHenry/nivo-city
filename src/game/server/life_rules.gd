@@ -191,6 +191,17 @@ static func assign_home(
 	return out.get("leben", life) if out.get("leben") is Dictionary else life
 
 
+## Apartment action `kaufen`, `eigenbedarf`, `vermieten` or `verkaufen` on [param address]
+## (Rust `eigentum.rs`); `kosten` / `erloes` in the result are booked by the caller.
+static func flat_action(
+	life: Dictionary, action: String, address: String, cash: int, now: int
+) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"flat_action", text, action, address, cash, now))
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}
