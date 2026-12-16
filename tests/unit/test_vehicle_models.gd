@@ -161,6 +161,6 @@ func test_player_car_wears_test_tuning() -> void:
 	for w: Node3D in car.parts.wheels:
 		assert_true((w as MeshInstance3D).mesh == null, "rim instead of wheel %s" % w.name)
 		assert_eq(w.get_child_count(), 1, "rim under %s" % w.name)
-	var factory := GlbMeta.find_part(car.parts.scene, "_spoiler_werk") as Node3D
+	var factory := car.parts.scene.find_child("Spoiler_Rear", true, false) as Node3D
 	assert_false(factory.visible, "factory spoiler hidden")
 	car.free()
