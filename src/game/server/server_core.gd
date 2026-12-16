@@ -274,10 +274,9 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	if mode == PlayerModeSwitch.Mode.VOGEL and not may_fly(player.id):
-		return _reject(msg, player, "Der Vogel ist im Mehrspieler abgeschaltet")
-	if absf(pos.x) >= SaveGame.LIMIT or absf(pos.y) >= SaveGame.LIMIT:
-		return _reject(msg, player, "Außerhalb der Welt")
+	var no := MovementRules.refusal(player, pos, mode, may_fly(player.id))
+	if not no.is_empty():
+		return _reject(msg, player, no)
 	# The first report counts too if the server knows the spot.
 	var known := player.has_position or player.has_spot and not may_fly(player.id)
 	if known and not MovementCheck.allow(player, pos, mode, _time):

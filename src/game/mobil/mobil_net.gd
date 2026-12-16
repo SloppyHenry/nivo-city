@@ -138,6 +138,13 @@ static func fare(meter: int, base: int, per_cr: int) -> int:
 	return int(ClassDB.class_call_static(NATIVE, &"taxi_fare", meter, base, per_cr))
 
 
+## Metres a player may move in taxi mode for a paid ride of [param meter].
+static func taxi_allowance(meter: int) -> float:
+	if not available():
+		return 0.0
+	return float(ClassDB.class_call_static(NATIVE, &"taxi_allowance", meter))
+
+
 ## The built-in tariff (base fare, metres per CR).
 static func default_tariff() -> Vector2i:
 	if not available():

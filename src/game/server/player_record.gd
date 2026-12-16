@@ -31,6 +31,8 @@ var seen_at: float = 0.0
 ## Distance budget in m and time of the last vehicle-change allowance ([MovementCheck]).
 var budget: float = 0.0
 var switched_at: float = 0.0
+## Metres left of the paid taxi ride ([TaxiDesk]); 0 without one. Not saved.
+var taxi_m: float = 0.0
 ## Metres driven since the last booking ([MobilDesk]).
 var drive_m: float = 0.0
 ## Mode (-1 without a position) and position before the last accepted report.
@@ -49,6 +51,10 @@ func _init(player_id: String = "") -> void:
 ## Takes over an accepted position.
 func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
 	last_mode = mode if has_position else -1
+	if new_mode == PlayerModeSwitch.Mode.TAXI:
+		taxi_m -= position.distance_to(pos)
+	elif mode == PlayerModeSwitch.Mode.TAXI:
+		taxi_m = 0.0  # got out: the rest of the ride is gone
 	last_position = position
 	position = pos
 	yaw = heading

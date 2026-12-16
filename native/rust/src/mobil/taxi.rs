@@ -61,6 +61,12 @@ const NAMEN: [&str; 12] = [
     "Hügel", "Kreuz",
 ];
 
+/// Metres a player may move in taxi mode for a paid ride of `meter`: the way itself plus room
+/// for lane changes, the walk into the taxi and the stop at the kerb.
+pub fn freistrecke(meter: i64) -> f64 {
+    meter.max(0) as f64 * 1.25 + 60.0
+}
+
 /// Fare in CR for a ride of `meter` at base fare `grund` and one CR per started `je_cr` m.
 pub fn fahrpreis(meter: i64, grund: i64, je_cr: i64) -> i64 {
     let je = je_cr.max(1);
@@ -254,6 +260,12 @@ mod tests {
     use super::super::netz::tests::gitter;
     use super::super::saeulen::saeulen;
     use super::*;
+
+    #[test]
+    fn allowance_covers_the_ride() {
+        assert_eq!(super::freistrecke(400), 560.0);
+        assert_eq!(super::freistrecke(-5), 60.0);
+    }
 
     #[test]
     fn fare_grows_per_started_step() {

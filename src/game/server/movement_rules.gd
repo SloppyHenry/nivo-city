@@ -15,6 +15,19 @@ static func is_mode(mode: int) -> bool:
 	return PlayerModeSwitch.Mode.values().has(mode)
 
 
+## Why [param player] may not be at [param pos] in [param mode] at all; "" if nothing is against it.
+## How fast they got there is up to [MovementCheck].
+static func refusal(player: PlayerRecord, pos: Vector2, mode: int, may_fly: bool) -> String:
+	if mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
+		return "Der Vogel ist im Mehrspieler abgeschaltet"
+	if absf(pos.x) >= SaveGame.LIMIT or absf(pos.y) >= SaveGame.LIMIT:
+		return "Außerhalb der Welt"
+	if mode == PlayerModeSwitch.Mode.TAXI:
+		if player.taxi_m <= 0.0 or player.taxi_m < player.position.distance_to(pos):
+			return "Keine bezahlte Taxifahrt"
+	return ""
+
+
 ## Maximum speed in m/s; unlimited in the bird view.
 static func max_speed(mode: int) -> float:
 	match mode:

@@ -17,6 +17,7 @@ static func join(player: PlayerRecord, time: float) -> void:
 	player.budget = JOIN_BUDGET
 	player.seen_at = time
 	player.switched_at = -SWITCH_PAUSE
+	player.taxi_m = 0.0
 
 
 ## true if the path to [param pos] in mode [param mode] is plausible; books it then.

@@ -141,3 +141,64 @@ func test_ai_cars_see_taxis_and_the_player_car() -> void:
 	assert_eq(traffic.obstacle_points().size(), 2, "a taxi out on a ride is not at the stand")
 	for n: Node in [traffic, taxi, player]:
 		n.free()
+
+
+func test_taxi_ignores_cars_the_mirror_has_hidden() -> void:
+	var trip := TaxiTrip.new()
+	trip.car = PlayerCar.new()
+	trip.car.physics = CarPhysics.new()
+	var other := Vehicle.new()
+	other.position = Vector3(0, 0, 8)
+	var cars: Array[Vehicle] = [other]
+	assert_true(trip.free_ahead(cars) < 10.0, "a shown car ahead blocks")
+	other.visible = false
+	assert_eq(trip.free_ahead(cars), INF, "a car hidden on a guest does not")
+	other.free()
+	trip.car.free()
+
+
+## Reports [param at] in [param mode] after half a second; true if the server takes it.
+static func _report(core: ServerCore, at: Vector2, mode: int) -> bool:
+	core.tick(0.5)
+	core.handle(GameMessage.movement(9, ID, at, 0.0, mode))
+	var player := core.record(ID)
+	return player.position.is_equal_approx(at) and player.mode == mode
+
+
+func test_taxi_mode_needs_a_paid_ride() -> void:
+	if not TaxiTrip.available():
+		return
+	var core := _core()
+	core.local_may_fly = false
+	_stand(core, Vector2(100, 6))
+	assert_false(_report(core, Vector2(100, 6), M.TAXI), "not even standing still")
+	assert_false(_report(core, Vector2(108, 6), M.TAXI), "nor driving off")
+
+
+func test_taxi_mode_ends_with_the_paid_metres() -> void:
+	if not TaxiTrip.available():
+		return
+	var core := _core()
+	core.local_may_fly = false
+	_stand(core, Vector2(100, 6))
+	var out := core.handle(MobilMessage.taxi_ride(3, ID, 160, 0))
+	var paid := int(_of(out, MobilMessage.TAXI_LOS)[0]["fahrt"]["meter"])
+	var allowed := MobilNet.taxi_allowance(paid)
+	assert_true(allowed > paid, "room for lanes and the kerb")
+	var x := 100.0
+	while x + 8.0 < 100.0 + allowed:
+		x += 8.0
+		assert_true(_report(core, Vector2(x, 6), M.TAXI), "paid up to %.0f" % x)
+	assert_false(_report(core, Vector2(x + 9.0, 6), M.TAXI), "beyond the paid ride")
+
+
+func test_getting_out_ends_the_paid_ride() -> void:
+	if not TaxiTrip.available():
+		return
+	var core := _core()
+	core.local_may_fly = false
+	_stand(core, Vector2(100, 6))
+	core.handle(MobilMessage.taxi_ride(3, ID, 400, 300))
+	assert_true(_report(core, Vector2(108, 6), M.TAXI), "riding")
+	assert_true(_report(core, Vector2(110, 6), M.FUSS), "got out")
+	assert_false(_report(core, Vector2(112, 6), M.TAXI), "the rest of the ride is gone")

@@ -29,6 +29,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if not player.wallet.book(-price, REASON, core.clock.seconds):
 		return [GameMessage.error(LifeDesk.ERR_LIFE, CASH_TEXT % price, msg)]
 	core.dirty = true
+	player.taxi_m = MobilNet.taxi_allowance(int(trip["meter"]))
 	var name := str(msg.get("name", "")).strip_edges().left(MAX_NAME)
 	if not name.is_empty():
 		trip["ziel"]["name"] = name

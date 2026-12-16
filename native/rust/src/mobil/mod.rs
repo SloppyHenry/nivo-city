@@ -72,6 +72,12 @@ impl MobilNative {
         taxi::fahrpreis(meter, base, per_cr)
     }
 
+    /// Metres a player may move in taxi mode for a paid ride of `meter`.
+    #[func]
+    fn taxi_allowance(meter: i64) -> f64 {
+        taxi::freistrecke(meter)
+    }
+
     /// The default tariff `[base fare, metres per CR]`.
     #[func]
     fn taxi_default_tariff() -> PackedInt64Array {
