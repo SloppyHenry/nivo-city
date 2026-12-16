@@ -8,6 +8,8 @@ const MAX_SECONDS := 1.0e9
 
 var seconds: float = 0.0
 var paused: bool = false
+## Weather settings ([WeatherSettings]); travel and save with the clock.
+var weather: Dictionary = WeatherSettings.preset()
 
 
 ## Advances by [param delta] seconds, except while paused.
@@ -26,11 +28,17 @@ func minute() -> int:
 	return int(seconds)
 
 
-## Section `uhr` in the state and save game.
+## Weather values now (see [method WeatherSettings.sample]).
+func weather_now() -> Dictionary:
+	return WeatherSettings.sample(seconds, weather)
+
+
+## Section `uhr` in the state and save game (with the weather settings).
 func to_dict() -> Dictionary:
-	return {"sekunden": seconds}
+	return {"sekunden": seconds, "wetter": weather}
 
 
 ## Takes over the state from a validated `uhr` section.
 func restore(clock: Dictionary) -> void:
 	seconds = clampf(float(clock.get("sekunden", 0.0)), 0.0, MAX_SECONDS)
+	weather = WeatherSettings.sanitize(clock.get("wetter"))

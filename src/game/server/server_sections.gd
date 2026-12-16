@@ -20,7 +20,7 @@ static func defaults(play_seconds: float = 0.0) -> Dictionary:
 	return {
 		"profil": {"name": DEFAULT_NAME, "avatar": {"seed": DEFAULT_AVATAR_SEED}},
 		"geld": {"bar": Wallet.START_CASH, "konto": 0},
-		"uhr": {"sekunden": play_seconds},
+		"uhr": {"sekunden": play_seconds, "wetter": WeatherSettings.preset()},
 	}
 
 
@@ -68,7 +68,10 @@ static func clock(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw if raw is Dictionary else {}
 	var value: Variant = d.get("sekunden")
 	var seconds := float(value) if _is_number(value) else 0.0
-	return {"sekunden": clampf(seconds, 0.0, GameClock.MAX_SECONDS)}
+	return {
+		"sekunden": clampf(seconds, 0.0, GameClock.MAX_SECONDS),
+		"wetter": WeatherSettings.sanitize(d.get("wetter")),
+	}
 
 
 ## Validated `lage` {x, z, yaw, modus}; {} if something is missing or doesn't fit.

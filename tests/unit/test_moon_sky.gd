@@ -26,7 +26,8 @@ func test_moon_direction_follows_constant() -> void:
 
 
 ## The moonlight is cool and brighter than before.
-func test_moon_light_is_cool_and_bright() -> void:
-	assert_eq(NightEnvironment.MOON_ENERGY, 0.45)
+func test_moon_light_is_soft_cream() -> void:
+	assert_eq(NightEnvironment.MOON_ENERGY, 0.22)
+	assert_true(NeonPalette.CITY_MOON.r >= NeonPalette.CITY_MOON.b, "moonlight not cool")
 	var mat := NightEnvironment.make_sky_material()
 	assert_eq(mat.get_shader_parameter("moon_color"), NeonPalette.MOON)
