@@ -12,6 +12,8 @@ var cash: int = 0
 var bank: int = 0
 ## Game seconds of the server clock.
 var clock_seconds: float = 0.0
+## The server's weather settings ([WeatherSettings]); the client computes the weather.
+var weather: Dictionary = WeatherSettings.preset()
 ## Section `leben` as the server sent it ([LifeMessage]); {} until then.
 var life: Dictionary = {}
 ## The route {ziel, punkte, meter} from `navi_route`; {} without a goal.
@@ -68,6 +70,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	cash = int(sections["geld"]["bar"])
 	bank = int(sections["geld"]["konto"])
 	clock_seconds = float(sections["uhr"]["sekunden"])
+	weather = sections["uhr"]["wetter"]
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:
 		life = snapshot["leben"]

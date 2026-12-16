@@ -17,9 +17,9 @@ const MOON := Color("e8e2ff")
 ## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
 ## intense magenta-salmon. Now a neutral grey-violet sky share and a grey-brown
 ## fill, so facades read beige/cream instead of pink; the sky itself stays violet.
-const CITY_AMBIENT := Color("383040")
-const CITY_AMBIENT_SKY := Color("4c3a88")
-const CITY_FOG := Color("21164a")
+const CITY_AMBIENT := Color("3c3026")
+const CITY_AMBIENT_SKY := Color("5c4636")
+const CITY_FOG := Color("2a1a12")
 ## Moonlight in the city: neutral cream instead of the cool UI color MOON.
 const CITY_MOON := Color("f0ebe0")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
@@ -32,7 +32,7 @@ const CITY_GRADE_HIGH := Color("fff2db")
 ## Bright strip at the horizon; mountain ridges stand out against it as silhouettes.
 const HORIZON_GLOW := Color("2e1a5c")
 ## Warm city glow at the horizon: beige light in violet haze, no red.
-const CITY_SKYGLOW := Color("6a5878")
+const CITY_SKYGLOW := Color("7a5236")
 
 ## Voxel clouds in the night sky: just above the sky color, rim in the horizon tone.
 const CLOUD := Color("140a26")
@@ -88,8 +88,11 @@ const ROOF_PROP := Color("24202e")
 # --- Nature and zones ---------------------------------------------------
 const WATER := Color("0b2233")
 const WATER_SPARK := Color("6cc7d8")
+## Rain streaks (lit by the city, a little warm) and voxel snow flakes.
+const RAIN := Color("b8b0a4")
+const SNOW := Color("f2eee8")
 ## Ground mist over the water at night: soft violet-grey with a little beige.
-const CITY_MIST := Color("6e6284")
+const CITY_MIST := Color("7a6a5c")
 const GRASS := Color("131c18")
 ## Countryside (WorldGround): field, meadow, forest, wasteland.
 const FIELD := Color("1c1b11")
@@ -168,6 +171,17 @@ const CLOTHING: Array[Color] = [
 ]
 const PHONE_GLOW := Color("9fe6ff")
 const LEASH := NEON_PINK
+## Opened umbrellas in the rain: dark, muted tones with a few bright ones.
+const UMBRELLAS: Array[Color] = [
+	Color("1d1b22"),
+	Color("2b2a3a"),
+	Color("3a2420"),
+	Color("23332e"),
+	Color("6b1f2a"),
+	Color("c9a227"),
+	Color("2e4a7a"),
+]
+const UMBRELLA_POLE := Color("8a8a8e")
 const DOG_FUR: Array[Color] = [
 	Color("3b2616"),
 	Color("1a1410"),

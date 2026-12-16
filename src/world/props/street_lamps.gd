@@ -197,8 +197,14 @@ func _build_cones(layout: LampLayout) -> QuarterBatchNode:
 		var at: Vector3 = sources.points[i] + Vector3.UP * h * 0.5
 		transforms.append(Transform3D(Basis.from_scale(Vector3(1.0, h, 1.0)), at))
 	var node := QuarterBatchNode.build(
-		"LightCones", cone, transforms, sources.colors, QuarterBatchNode.EMPTY_CUSTOMS,
-		mat, _spacing, QuarterBatchNode.ROLE_GLOW
+		"LightCones",
+		cone,
+		transforms,
+		sources.colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		mat,
+		_spacing,
+		QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node

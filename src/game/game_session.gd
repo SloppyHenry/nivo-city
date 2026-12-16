@@ -111,6 +111,7 @@ func _process(delta: float) -> void:
 	if host != null:
 		var paused := net == null and get_tree().paused
 		host.set_clock_running(is_playing() and not loading and not paused)
+	WeatherLink.share(self)
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast.visible = _toast_left > 0.0

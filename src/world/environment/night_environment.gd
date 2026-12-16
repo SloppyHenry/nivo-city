@@ -92,6 +92,7 @@ func _ready() -> void:
 	environment = _create_environment()
 	_moon = _create_moon()
 	add_child(_moon)
+	add_child(WeatherView.new())
 	Settings.changed.connect(_on_settings_changed)
 	apply_settings()
 

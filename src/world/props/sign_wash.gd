@@ -32,8 +32,14 @@ static func build(specs: Array[SignSpec], spacing: float) -> QuarterBatchNode:
 	mat.shader = SHADER
 	mat.set_shader_parameter(&"opacity", OPACITY)
 	var node := QuarterBatchNode.build(
-		"SignWash", QuadMesh.new(), transforms, colors, QuarterBatchNode.EMPTY_CUSTOMS,
-		mat, spacing, QuarterBatchNode.ROLE_GLOW
+		"SignWash",
+		QuadMesh.new(),
+		transforms,
+		colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		mat,
+		spacing,
+		QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node

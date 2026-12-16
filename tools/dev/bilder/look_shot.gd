@@ -30,7 +30,9 @@ func _initialize() -> void:
 		elif arg == "hud=0":
 			_hide_hud = true
 		elif arg.begins_with("lampen="):
-			_lamp_steps = Array(arg.trim_prefix("lampen=").split(",")).map(func(t: String) -> int: return int(t))
+			_lamp_steps = Array(arg.trim_prefix("lampen=").split(",")).map(
+				func(t: String) -> int: return int(t)
+			)
 		elif arg == "ssr=1":
 			_ssr = true
 		elif arg.begins_with("env.") and arg.contains("="):

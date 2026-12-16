@@ -30,13 +30,12 @@ const SKIP: PackedStringArray = ["_innen", "_fern", MITTE]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
-## Emission strength of the far facade texture (`vx_fern_*`), otherwise overexposed.
 ## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
 const MITTE := "_mitte"
 ## Far and mid stage suffixes (not part of the near stage or a house shell).
 const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
 const FERN_FACADE := "vx_fern_"
-const FERN_ENERGY := 0.6
+const FERN_ENERGY := 0.6  # far facade emission (`vx_fern_*`), otherwise overexposed
 
 static var _bright: Dictionary = {}
 static var _homely: Dictionary = {}
@@ -250,21 +249,21 @@ static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
 	warm_windows(mesh, model)
 
 
-## Window panes in homely golden tones ([method NeonPalette.home_window]) instead
-## of the cyan/pink/green of the GLBs; neon signs and screens keep their color.
+## Window panes in the mood of [model] ([method NeonPalette.home_window]) instead of
+## the GLB cyan/pink/green; neon signs and screens keep their color.
 static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as StandardMaterial3D
 		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
 			continue
-		var cache_key := [mat, model]
-		if not _homely.has(cache_key):
+		var key := [mat, model]
+		if not _homely.has(key):
 			var tone := NeonPalette.home_window(mat.albedo_color, model)
 			var warm := mat.duplicate() as StandardMaterial3D
 			warm.albedo_color = Color(tone, mat.albedo_color.a)
 			warm.emission = tone
-			_homely[cache_key] = warm
-		mesh.surface_set_material(i, _homely[cache_key])
+			_homely[key] = warm
+		mesh.surface_set_material(i, _homely[key])
 
 
 ## Materials with [part] in their name get emission strength [energy]; [opaque] makes them opaque.
