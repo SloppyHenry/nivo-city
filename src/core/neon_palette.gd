@@ -17,9 +17,9 @@ const MOON := Color("e8e2ff")
 ## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
 ## intense magenta-salmon. Now a neutral grey-violet sky share and a grey-brown
 ## fill, so facades read beige/cream instead of pink; the sky itself stays violet.
-const CITY_AMBIENT := Color("3a3028")
-const CITY_AMBIENT_SKY := Color("4a4258")
-const CITY_FOG := Color("1a1424")
+const CITY_AMBIENT := Color("383040")
+const CITY_AMBIENT_SKY := Color("4c3a88")
+const CITY_FOG := Color("21164a")
 ## Moonlight in the city: neutral cream instead of the cool UI color MOON.
 const CITY_MOON := Color("f0ebe0")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
