@@ -149,7 +149,11 @@ cmd_build() {
     echo "log:     $log"
   } >"$REPORT"
   cat "$REPORT"
-  case "$result" in GREEN*) say "test it: tools/integrate.sh play" ;; *) grep -E 'FAIL |ERROR|would reformat|Error:' "$log" | head -25; exit 1 ;; esac
+  case "$result" in GREEN*) say "test it: tools/integrate.sh play" ;; *)
+      if [ "${new_lint:-}${fmt:-}" != "" ]; then printf '%s\n%s\n' "$fmt" "$new_lint" | grep .
+      else grep -E -A2 '  FAIL |^ERROR: [A-Z].*(does not build|reports|tests failed|time limit)' "$log" | head -30; fi
+      exit 1 ;;
+  esac
 }
 
 cmd_play() {
