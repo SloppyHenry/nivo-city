@@ -41,6 +41,25 @@ static func push(a: Vector3, b: Vector3) -> Vector2:
 	return best_n * best
 
 
+## Push that moves a circle at [param p] with [param radius] out of box [param box].
+static func push_circle(p: Vector2, radius: float, box: Vector3) -> Vector2:
+	var ax := _axes(box.z)
+	var d := p - Vector2(box.x, box.y)
+	var local := Vector2(d.dot(ax[0]), d.dot(ax[1]))
+	var near := local.clamp(-HALF, HALF)
+	var off := local - near
+	if off.length_squared() >= radius * radius:
+		return Vector2.ZERO
+	if off == Vector2.ZERO:
+		var room := HALF - local.abs()
+		off = Vector2(signf(local.x) * (room.x + radius), 0.0)
+		if room.y < room.x:
+			off = Vector2(0.0, signf(local.y) * (room.y + radius))
+		return ax[0] * off.x + ax[1] * off.y
+	var out := off.normalized() * (radius - off.length())
+	return ax[0] * out.x + ax[1] * out.y
+
+
 ## True if the two car bodies overlap.
 static func overlaps(a: Vector3, b: Vector3) -> bool:
 	return push(a, b) != Vector2.ZERO

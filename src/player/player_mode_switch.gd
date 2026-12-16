@@ -249,6 +249,7 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.name = "Avatar"
 	avatar.setup(_city.lots, _profile)
 	avatar.walls = _city.walls
+	avatar.cars = _city.vehicles
 	avatar.ground = _ground_at
 	_city.get_parent().add_child(avatar)
 	avatar.place(pos, yaw)

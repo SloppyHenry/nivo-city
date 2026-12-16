@@ -88,6 +88,7 @@ func _show_cars(delta: float) -> void:
 		var from: Vector4 = e["from"]
 		var yaw := lerp_angle(from.w, to.w, minf(1.0, float(e["age"]) / float(e["span"])))
 		v.place(Vector2(s.x, s.z), yaw, s.y)
+		v.follow_rear()
 
 
 func _show_people(delta: float) -> void:

@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # End to end: headless server and two headless clients on localhost.
 # Join, movement, rejected test booking, disconnect, world state, restart; measures latency and bandwidth.
-#   tools/dev/abnahme/g1b_e2e.sh [--tls]
+#   [START_WAIT=120] tools/dev/abnahme/g1b_e2e.sh [--tls]
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 GODOT="${GODOT:-godot}"
 PORT="${PORT:-24599}"
+# Seconds to wait for "SERVER bereit" (a loaded machine needs more than 20 s).
+START_WAIT="${START_WAIT:-120}"
 WORLD="g1b_e2e"
 TLS="${1:-}"
 OUT=".tmp/g1b_e2e"
@@ -32,7 +34,7 @@ start_server() {
   "${run[@]}" --server --port "$PORT" --karte "${KARTE:-neontal}" --welt "$WORLD" --konten "$ACCOUNTS" $TLS \
     >"$OUT/server_$1.log" 2>&1 &
   SERVER_PID=$!
-  for _ in $(seq 1 100); do
+  for _ in $(seq 1 $((START_WAIT * 5))); do
     grep -q "SERVER bereit" "$OUT/server_$1.log" && return 0
     kill -0 "$SERVER_PID" 2>/dev/null || break
     perl -e 'select(undef,undef,undef,0.2)'

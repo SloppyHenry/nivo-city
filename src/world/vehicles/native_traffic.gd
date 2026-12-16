@@ -18,7 +18,10 @@ static func spawn(t: VehicleTraffic, count: int) -> void:
 	var colors: PackedInt32Array = t.sim.call(&"spawn", count, VehicleParts.BODY_COLORS.size())
 	t.native_state = t.sim.call(&"state")
 	for c: int in colors:
-		t.add_driver(NativeDriver.new(t, t.vehicles.size()), VehicleParts.BODY_COLORS[c])
+		var i := t.vehicles.size()
+		var v := t.add_driver(NativeDriver.new(t, i), VehicleParts.BODY_COLORS[c])
+		if BusModels.is_bus(v.typ):
+			t.sim.call(&"set_length", i, BusModels.length_of(v.typ))
 
 
 ## One step with the levels [param levels]; then brake light, speed and pose of the
@@ -54,6 +57,7 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 		else:
 			v.position = Vector3(st[i * n], y, st[i * n + 2])
 			v.rotation = Vector3(st[i * n + 11], st[i * n + 9], st[i * n + 12])
+		v.follow_rear()
 
 
 ## Cars in view do not jump to another lane.

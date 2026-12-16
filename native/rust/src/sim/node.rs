@@ -113,6 +113,11 @@ pub(super) fn q(v: f32) -> i16 {
     ((v as f64) / 0.02).round().clamp(-32768.0, 32767.0) as i16
 }
 
+/// `TrafficCodec._q` with `STEP_XZ`: ground position on a 10 cm grid (±3276 m).
+pub(super) fn q_xz(v: f32) -> i16 {
+    ((v as f64) / 0.1).round().clamp(-32768.0, 32767.0) as i16
+}
+
 /// `TrafficCodec._yaw`: Blick in 256 Stufen.
 pub(super) fn q_yaw(yaw: f32) -> u8 {
     ((yaw as f64) / std::f64::consts::TAU * 256.0)

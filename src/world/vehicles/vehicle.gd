@@ -10,6 +10,11 @@ var driver: VehicleDriver
 ## [constant VisibilityFade.CAR_END], [member body_near] the detailed near LOD.
 var body: MeshInstance3D
 var body_near: MeshInstance3D
+## Articulated bus: the rear section and its bend in radians (yaw sign), else null.
+var body_rear: MeshInstance3D = null
+var bend: float = 0.0
+var _rear_yaw: float = NAN
+var _bent_from := Vector2.INF
 ## Car type and its model data (null on the server without visuals).
 var typ: StringName = &""
 var model: VehicleModels.Model = null
@@ -57,6 +62,10 @@ func setup(
 	body.name = "Body"
 	VisibilityFade.apply(body, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
 	body.visibility_range_begin = model.far_from_m
+	if model.body_rear != null:
+		body_rear = _part(model.body_rear, paint)
+		body_rear.name = "BodyRear"
+		body_rear.visibility_range_end = model.far_from_m
 	apply_pose()
 
 
@@ -74,11 +83,69 @@ func half_length() -> float:
 	return 0.5 * (model.laenge_m if model != null else 2.0 * VehicleLights.HALF_CAR_LENGTH)
 
 
+## Collision boxes as Vector3(x, z, yaw), each one [constant CarBoxHit.HALF] car: a bus
+## is covered by several along its length, the rear section turned by [member bend].
+func hit_boxes() -> Array[Vector3]:
+	var yaw := rotation.y
+	var at := Vector2(position.x, position.z)
+	var out: Array[Vector3] = []
+	var length := 2.0 * half_length()
+	var n := maxi(1, ceili(length / (2.0 * CarBoxHit.HALF.y)))
+	for k: int in n:
+		var z := (0.5 - (float(k) + 0.5) / float(n)) * length
+		var local := Vector3(0.0, 0.0, z)
+		var turn := yaw
+		if body_rear != null and z < model.gelenk.z:
+			local = BusModels.bent(Transform3D(Basis.IDENTITY, local), model.gelenk, bend).origin
+			turn += bend
+		var p := at + _ground(local, yaw)
+		out.append(Vector3(p.x, p.y, turn))
+	return out
+
+
+## [param local] in the car frame turned by [param yaw] onto the xz plane.
+static func _ground(local: Vector3, yaw: float) -> Vector2:
+	var w := Basis(Vector3.UP, yaw) * local
+	return Vector2(w.x, w.z)
+
+
+## Heading of the rear end (rear section of an articulated bus, else the car).
+func tail_heading() -> Vector2:
+	var h: Vector2 = driver.display_heading()
+	return h.rotated(-bend) if body_rear != null else h
+
+
+## Origin for the tail light: [method tail_heading] times [method half_length] behind it
+## is the rear end, also when the rear section is bent.
+func tail_origin() -> Vector3:
+	var xf := global_transform if is_inside_tree() else transform
+	if body_rear == null:
+		return xf.origin
+	var joint := xf * model.gelenk
+	var h := tail_heading()
+	return joint - Vector3(h.x, 0.0, h.y) * model.gelenk.z
+
+
 ## Progress: driving logic with the frame time, then take over the pose.
 func advance(delta: float, lead_gap: float) -> void:
 	driver.update(delta, lead_gap)
 	apply_pose()
 	_roll()
+	follow_rear()
+
+
+## Articulated bus: drags the rear section behind the front by the distance driven.
+func follow_rear() -> void:
+	if body_rear == null:
+		return
+	var p := Vector2(position.x, position.z)
+	var moved := 0.0 if _bent_from.x == INF else p.distance_to(_bent_from)
+	_bent_from = p
+	if is_nan(_rear_yaw):
+		_rear_yaw = rotation.y
+	_rear_yaw = BusModels.follow(_rear_yaw, rotation.y, moved, model.rear_len)
+	bend = wrapf(_rear_yaw - rotation.y, -PI, PI)
+	body_rear.transform = BusModels.bent(Transform3D.IDENTITY, model.gelenk, bend)
 
 
 ## Wheel roll from the distance driven since the last frame.

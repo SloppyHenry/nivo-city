@@ -138,7 +138,8 @@ impl TrafficSim {
         if self.frame.is_multiple_of(SHIFT_EVERY) {
             self.shifts += self.lane_shift(&net);
         }
-        let mut gaps = gaps(&pos, &head, extra);
+        let lens: Vec<f32> = self.drivers.iter().map(|d| d.length as f32).collect();
+        let mut gaps = gaps(&pos, &head, &lens, extra);
         super::lane_gaps::apply(&self.drivers, &net, &mut gaps);
         let mut w = World {
             net: &net,
@@ -204,21 +205,27 @@ impl TrafficSim {
     }
 }
 
-/// Gap per car to the next other car or obstacle ahead (like `CarGapsNative`).
-pub fn gaps(pos: &[[f32; 2]], head: &[[f32; 2]], extra: &[[f32; 2]]) -> Vec<f32> {
+/// Gap per car to the next other car or obstacle ahead (like `CarGapsNative`); `lens` are
+/// the body lengths (an obstacle counts as one [`CAR_LENGTH`] car).
+pub fn gaps(pos: &[[f32; 2]], head: &[[f32; 2]], lens: &[f32], extra: &[[f32; 2]]) -> Vec<f32> {
     use godot::builtin::Vector2;
     let v = |p: [f32; 2]| Vector2::new(p[0], p[1]);
-    let (range, width, length) = (LEAD_RANGE as f32, LEAD_WIDTH as f32, CAR_LENGTH as f32);
+    let (range, width, car) = (LEAD_RANGE as f32, LEAD_WIDTH as f32, CAR_LENGTH as f32);
     (0..pos.len())
         .map(|i| {
+            let me = (v(pos[i]), v(head[i]));
             let cars = pos
                 .iter()
                 .enumerate()
                 .filter(|(j, _)| *j != i)
-                .map(|(j, o)| pair_gap(i, j, v(pos[i]), v(head[i]), v(*o), range, width, length));
+                .map(|(j, o)| {
+                    let length = 0.5 * (lens[i] + lens[j]);
+                    pair_gap(i, j, me.0, me.1, v(*o), range, width, length)
+                });
+            let obstacle = 0.5 * (lens[i] + car);
             extra
                 .iter()
-                .map(|o| gap(v(pos[i]), v(head[i]), v(*o), range, width, length))
+                .map(|o| gap(me.0, me.1, v(*o), range, width, obstacle))
                 .chain(cars)
                 .fold(f32::INFINITY, f32::min)
         })

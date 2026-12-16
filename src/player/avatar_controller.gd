@@ -13,6 +13,8 @@ const RUN_SPEED: float = 5.0
 const TURN_RATE: float = 10.0
 ## Body radius for collision in m.
 const RADIUS: float = 0.4
+## Only cars closer than this (m, centre) are checked for collision; a bus is 15 m long.
+const CAR_NEAR: float = 10.0
 ## Camera: rad per mouse pixel and rad/s at full stick (sensitivity 1).
 const MOUSE_SPEED: float = 0.0035
 const STICK_SPEED: float = 2.8
@@ -23,6 +25,8 @@ var yaw: float = 0.0
 var lots: Array[Rect2] = []
 ## Real building footprints; when set they replace [member lots] while walking.
 var walls: FootprintGrid = null
+## AI traffic the figure bumps into; null without a city.
+var cars: VehicleTraffic = null
 ## The follow camera (doesn't rotate with the figure).
 var camera: OrbitCamera
 ## Die sichtbare Figur.
@@ -161,9 +165,21 @@ func _move(from: Vector3, to: Vector3) -> Vector3:
 	return _collide(to)
 
 
+## Pushes the point out of the AI cars and buses near it ([member cars]).
+func _off_cars(q: Vector2) -> Vector2:
+	if cars == null:
+		return q
+	for v: Vehicle in cars.vehicles:
+		if Vector2(v.position.x, v.position.z).distance_squared_to(q) > CAR_NEAR * CAR_NEAR:
+			continue
+		for box: Vector3 in v.hit_boxes():
+			q += CarBoxHit.push_circle(q, RADIUS, box)
+	return q
+
+
 ## Pushes the point out of all building lots and keeps it on the ground.
 func _collide(p: Vector3) -> Vector3:
-	var q := Vector2(p.x, p.z)
+	var q := _off_cars(Vector2(p.x, p.z))
 	if walls != null:
 		q = walls.push_out(q, RADIUS)
 		return Vector3(q.x, _ground_y(q, p.y), q.y)

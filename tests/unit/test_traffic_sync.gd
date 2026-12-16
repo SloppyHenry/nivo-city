@@ -9,14 +9,29 @@ func test_codec_round_trip() -> void:
 	assert_eq(data.size(), 1 + 2 + TrafficCodec.CAR_BYTES + 2 + TrafficCodec.PERSON_BYTES)
 	var back := TrafficCodec.unpack(data)
 	var car: Vector4 = back["autos"][7]
-	assert_almost_eq(car.x, 123.45, 0.011)
+	assert_almost_eq(car.x, 123.45, 0.051)
 	assert_almost_eq(car.y, 1.2, 0.011)
-	assert_almost_eq(car.z, -400.0, 0.011)
+	assert_almost_eq(car.z, -400.0, 0.051)
 	assert_almost_eq(car.w, PI / 2.0, TAU / 256.0)
 	var person: Vector4 = back["leute"][300]
-	assert_almost_eq(person.x, -12.5, 0.011)
-	assert_almost_eq(person.y, 88.0, 0.011)
+	assert_almost_eq(person.x, -12.5, 0.051)
+	assert_almost_eq(person.y, 88.0, 0.051)
 	assert_eq(int(person.w), TrafficCodec.MOVING)
+
+
+## Far out on a big map (over 1 km) nothing is cut off; heights keep 2 cm.
+func test_codec_reaches_beyond_one_kilometre() -> void:
+	var cars: Array = [[3, Vector3(1826.3, 41.27, -1194.9), 0.0]]
+	var people: Array = [[9, Vector2(-2500.0, 3000.0), 0.0, 0]]
+	var back := TrafficCodec.unpack(TrafficCodec.pack(cars, people))
+	var car: Vector4 = back["autos"][3]
+	assert_almost_eq(car.x, 1826.3, 0.051)
+	assert_almost_eq(car.z, -1194.9, 0.051)
+	assert_almost_eq(car.y, 41.27, 0.011)
+	var person: Vector4 = back["leute"][9]
+	assert_almost_eq(person.x, -2500.0, 0.051)
+	assert_almost_eq(person.y, 3000.0, 0.051)
+	assert_eq(TrafficCodec.VERSION, 2)
 
 
 func test_codec_rejects_broken_data() -> void:
