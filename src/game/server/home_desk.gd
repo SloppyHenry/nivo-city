@@ -29,12 +29,15 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		owner = player.id
 	if owner.length() > ServerCore.MAX_ID_LENGTH:
 		return [GameMessage.error(ERR_HOME, "Ungültige Wohnungs-ID", msg)]
+	if core.record(owner) == null:
+		return [GameMessage.error(ERR_HOME, "Diese Wohnung gibt es nicht", msg)]
 	var typ := _type_for(core, owner, str(msg.get("typ_wunsch", "")))
 	var res := HomeRules.ensure(core.homes_state, owner, typ)
 	var stand: Dictionary = res.get("stand", {})
 	if stand.is_empty():
 		return [GameMessage.error(ERR_HOME, UNAVAILABLE_TEXT, msg)]
-	if res.get("wohnungen", {}) != core.homes_state:
+	# Only the owner creates the apartment; a visitor sees the starter state without storing it.
+	if owner == player.id and res.get("wohnungen", {}) != core.homes_state:
 		core.homes_state = res["wohnungen"]
 		core.dirty = true
 	var reply := HomeMessage.state(player.id, owner, stand)

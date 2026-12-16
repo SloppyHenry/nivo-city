@@ -43,6 +43,32 @@ func test_server_spilunke_edit_and_visitor_broadcast() -> void:
 	assert_true(receivers.has("ben"), "visitor in same apartment receives live broadcast")
 
 
+func test_no_apartment_for_a_player_who_does_not_exist() -> void:
+	if not HomeRules.available():
+		return
+	var core := ServerCore.new()
+	core.handle(GameMessage.hello(1, "anna", "Anna"))
+	var out := core.handle(HomeMessage.fetch(2, "anna", "gibtsnicht"))
+	assert_eq(str(out[0]["typ"]), GameMessage.FEHLER, "refused")
+	assert_true(core.homes_state.is_empty(), "nothing stored")
+
+
+func test_a_visit_stores_nothing() -> void:
+	if not HomeRules.available():
+		return
+	var core := ServerCore.new()
+	core.handle(GameMessage.hello(1, "anna", "Anna"))
+	core.handle(GameMessage.hello(2, "ben", "Ben"))
+	var out := core.handle(HomeMessage.fetch(3, "ben", "anna", "innen/wohnen/penthouse"))
+	assert_eq(str(out[0]["typ"]), HomeMessage.WOHNUNG_STAND, "the visitor sees an apartment")
+	assert_true(core.homes_state.is_empty(), "only the owner creates it")
+	core.handle(HomeMessage.fetch(4, "anna", "anna"))
+	var own := core.homes_state.duplicate(true)
+	assert_false(own.is_empty(), "the owner's own visit creates it")
+	core.handle(HomeMessage.fetch(5, "ben", "anna", "innen/wohnen/penthouse"))
+	assert_eq(core.homes_state, own, "and a guest's wish does not change it")
+
+
 func test_world_store_round_trip_preserves_homes() -> void:
 	if not HomeRules.available():
 		return
