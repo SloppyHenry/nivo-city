@@ -136,3 +136,31 @@ func test_wheelless_types_load() -> void:
 		assert_true(is_finite(m.radius()), "radius %s" % typ)
 		assert_true(m.body_near.get_surface_count() > 0, "body %s" % typ)
 		assert_false(VehicleTypes.AI_TRAFFIC.has(typ), "not in traffic %s" % typ)
+
+
+## Every fit entry of every tunable car mounts without errors.
+func test_every_tuning_part_mounts() -> void:
+	var cars := 0
+	for typ: StringName in VehicleTypes.AI_TRAFFIC + VehicleTypes.LATER + [&"car_jdm_coupe"]:
+		var scene := VehicleModels.instantiate(typ)
+		var fits := VehicleTuning.fit_values(scene)
+		if not fits.is_empty():
+			cars += 1
+		for part_id: String in fits:
+			assert_true(VehicleTuning.mount(scene, part_id), "%s on %s" % [part_id, typ])
+		scene.free()
+	assert_eq(cars, 24, "tunable cars")
+
+
+## The player car carries the test set: rims replace the wheel meshes, the
+## ducktail hides the factory spoiler.
+func test_player_car_wears_test_tuning() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	for w: Node3D in car.parts.wheels:
+		assert_true((w as MeshInstance3D).mesh == null, "rim instead of wheel %s" % w.name)
+		assert_eq(w.get_child_count(), 1, "rim under %s" % w.name)
+	var factory := GlbMeta.find_part(car.parts.scene, "_spoiler_werk") as Node3D
+	assert_false(factory.visible, "factory spoiler hidden")
+	car.free()
