@@ -91,6 +91,9 @@ func build(specs: Array[SignSpec], spacing: float = 44.0) -> void:
 	_flicker_specs.clear()
 	add_child(_build_bodies(specs))
 	add_child(_build_strips(specs))
+	var wash := SignWash.build(specs, _spacing)
+	if wash != null:
+		add_child(wash)
 	for s: SignSpec in specs:
 		_add_labels(s)
 

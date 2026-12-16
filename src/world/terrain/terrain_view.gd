@@ -180,3 +180,24 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
+	_set_mist(inst, mesh, arrays[0])
+
+
+## Ground mist over the water parts of a tile; tiles without water get none.
+func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array) -> void:
+	var water_y := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
+	var mist: WaterMist = inst.get_node_or_null(^"WasserNebel")
+	var wet := false
+	for v: Vector3 in verts:
+		if absf(v.y - water_y) < 0.01:
+			wet = true
+			break
+	if not wet:
+		if mist != null:
+			mist.queue_free()
+		return
+	if mist == null:
+		mist = WaterMist.new()
+		mist.name = "WasserNebel"
+		inst.add_child(mist)
+	mist.add_layers(mesh, water_y)

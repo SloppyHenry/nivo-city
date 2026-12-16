@@ -156,14 +156,13 @@ static func plan(
 static var _lettering := {}
 
 
-## True if the model brings its own shop lettering (a node ending in
-## "_schrift"); such buildings get no extra shop sign. Reads only the
-## glTF JSON chunk of the GLB.
+## True if the model brings its own shop lettering (a node ending in "_schrift"); such
+## buildings get no extra shop sign. Reads only the glTF JSON chunk of the GLB.
 static func has_lettering(key: String) -> bool:
 	if _lettering.has(key):
 		return _lettering[key]
-	var found := false
 	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
+	var found := f == null and BuildingMeta.lettering(key)  # no GLB: dedicated server
 	if f != null and f.get_length() > 20:
 		f.seek(12)
 		var n := f.get_32()
@@ -244,6 +243,8 @@ static func _shop(
 	var c := Vector3(mid.x, sy, mid.y)
 	var out := _overhang(b, c, n, sy - SHOP_HEIGHT * 0.5, sy + SHOP_HEIGHT * 0.5)
 	spec.center = c + n * (out + SHOP_DEPTH * 0.5)
+	spec.wall = c + n * out
+	spec.wall_normal = n
 	spec.normal = n
 	spec.size = Vector3(w, SHOP_HEIGHT, SHOP_DEPTH)
 	spec.facade_width = length
@@ -268,6 +269,8 @@ static func _vertical(
 	var c := Vector3(mid.x, y + base + h * 0.5, mid.y) + along * shift
 	var out := _overhang(b, c, n, y + base, y + base + h)
 	spec.center = c + n * (out + VERTICAL_OUT)
+	spec.wall = c + n * out
+	spec.wall_normal = n
 	spec.normal = along
 	spec.size = Vector3(VERTICAL_DEPTH, h, VERTICAL_THICK)
 	spec.facade_width = face["length"]

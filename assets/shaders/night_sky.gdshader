@@ -7,6 +7,11 @@ uniform vec4 sky_color : source_color;
 uniform vec4 horizon_color : source_color;
 // Height (direction, 0..1) up to which the horizon color fades into the zenith.
 uniform float horizon_width = 0.45;
+// City glow: the city lights the haze from below, a soft warm band right at
+// the horizon that also brightens the undersides of low clouds a little.
+uniform vec4 city_glow_color : source_color;
+uniform float city_glow_height = 0.14;
+uniform float city_glow_energy = 0.0;
 uniform vec4 cloud_color : source_color;
 uniform vec4 cloud_rim_color : source_color;
 // Noise value from which a block counts as cloud (higher = fewer clouds).
@@ -76,6 +81,8 @@ void sky() {
 	float height = clamp(dir.y, 0.0, 1.0);
 	float band = 1.0 - smoothstep(0.0, horizon_width, height);
 	vec3 col = mix(sky_color.rgb, horizon_color.rgb, band);
+	float glow = 1.0 - smoothstep(-0.02, city_glow_height, dir.y);
+	col += city_glow_color.rgb * city_glow_energy * glow * glow;
 	vec3 cl = clouds(dir, TIME * cloud_drift);
 	float star = hash(floor(dir * star_cells));
 	if (cl.x < 0.5 && dir.y > star_min_height && star > star_threshold) {
@@ -92,6 +99,8 @@ void sky() {
 	// Lit top edge, slightly darker underside, like the voxel puffs of the reference.
 	vec3 cloud = mix(cloud_color.rgb, cloud_rim_color.rgb, cl.y);
 	cloud = mix(cloud, sky_color.rgb, cl.z * 0.35);
+	float low = 1.0 - smoothstep(0.0, city_glow_height * 2.5, dir.y);
+	cloud += city_glow_color.rgb * city_glow_energy * 0.6 * low * cl.z;
 	col = mix(col, cloud, cl.x);
 	COLOR = col;
 }

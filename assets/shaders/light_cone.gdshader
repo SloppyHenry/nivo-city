@@ -2,11 +2,11 @@
 // Instance color = lamp color. Bright at the head, fading toward the ground,
 // soft at the silhouette, so it reads as light in hazy air, not as a solid.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
 
-uniform float opacity = 0.03;
+uniform float opacity = 0.022;
 // Cones farther than this fade out (they would only add a flat haze).
-uniform float fade_end = 180.0;
+uniform float fade_end = 45.0;
 
 varying float cam_dist;
 
@@ -24,6 +24,6 @@ void fragment() {
 	float down = 1.0 - UV.y;
 	float height = down * down;
 	float near = smoothstep(1.5, 5.0, cam_dist);
-	float far = 1.0 - smoothstep(fade_end * 0.5, fade_end, cam_dist);
+	float far = 1.0 - smoothstep(fade_end * 0.4, fade_end, cam_dist);
 	ALBEDO = srgb_to_linear(COLOR.rgb) * edge * height * near * far * opacity;
 }

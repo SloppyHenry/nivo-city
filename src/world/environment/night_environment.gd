@@ -58,6 +58,8 @@ const EXPOSURE: float = 1.0
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
 const MOON_ENERGY: float = 0.22
+## Strength of the warm city glow band at the horizon (sky shader).
+const CITY_GLOW_ENERGY: float = 0.35
 ## Specular share of the moonlight: on the wet ground a full share mirrors the
 ## moon as a wide white glare over sidewalk and road.
 const MOON_SPECULAR: float = 0.08
@@ -152,6 +154,8 @@ static func make_sky_material() -> ShaderMaterial:
 	mat.set_shader_parameter("sky_color", NeonPalette.NIGHT_SKY)
 	mat.set_shader_parameter("horizon_color", NeonPalette.HORIZON_GLOW)
 	mat.set_shader_parameter("horizon_width", HORIZON_WIDTH)
+	mat.set_shader_parameter("city_glow_color", NeonPalette.CITY_SKYGLOW)
+	mat.set_shader_parameter("city_glow_energy", CITY_GLOW_ENERGY)
 	mat.set_shader_parameter("cloud_color", NeonPalette.CLOUD)
 	mat.set_shader_parameter("cloud_rim_color", NeonPalette.CLOUD_RIM)
 	mat.set_shader_parameter("star_color", NeonPalette.MOON)

@@ -8,8 +8,12 @@ uniform float opacity = 0.18;
 uniform float scale = 0.035;
 uniform vec2 drift = vec2(0.6, 0.25);
 uniform float seed = 0.0;
+// Mask for meshes that are only partly water (terrain tiles): only vertices at
+// mask_y (original height, before the layer offset) carry mist. Off below -999.
+uniform float mask_y = -1000.0;
 
 varying vec3 world_pos;
+varying float wet;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -26,6 +30,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wet = mask_y < -999.0 ? 1.0 : 1.0 - smoothstep(0.02, 0.2, abs(VERTEX.y - mask_y));
 }
 
 void fragment() {
@@ -34,5 +39,5 @@ void fragment() {
 	float mist = smoothstep(0.35, 0.85, n);
 	float near = smoothstep(2.0, 12.0, length(world_pos - CAMERA_POSITION_WORLD));
 	ALBEDO = mist_color;
-	ALPHA = mist * near * opacity;
+	ALPHA = mist * near * opacity * wet;
 }

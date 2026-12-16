@@ -31,6 +31,8 @@ const CITY_GRADE_MID := Color("a09a92")
 const CITY_GRADE_HIGH := Color("fff2db")
 ## Bright strip at the horizon; mountain ridges stand out against it as silhouettes.
 const HORIZON_GLOW := Color("2e1a5c")
+## Warm city glow at the horizon: beige light in violet haze, no red.
+const CITY_SKYGLOW := Color("6a5878")
 
 ## Voxel clouds in the night sky: just above the sky color, rim in the horizon tone.
 const CLOUD := Color("140a26")
