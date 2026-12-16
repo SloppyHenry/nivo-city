@@ -79,6 +79,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `gebaeude_holen` | `teil` (answered with `gebaeude` `{teil: {teil, teile, gebaeude: [{h, p}]}}`, only to this app) |
 | `ort_holen` | – (answered with `ort` `{ort: {x, z, yaw, modus}}`, `{}` if unknown) |
 | `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
+| `taxi_angebot` | `x`, `z` (answered with `taxi_preis` `{angebot: {meter, preis, ziel}}`, only to this app) |
+| `taxi_fahrt` | `x`, `z`, `name?`; books the fare from cash. `taxi_los` `{fahrt}` goes to this app and to the PC, where a taxi drives up and E gets in. Both only while the player is in the world, on foot at the kerb |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,

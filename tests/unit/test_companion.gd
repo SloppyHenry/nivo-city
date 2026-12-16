@@ -114,3 +114,16 @@ func test_central_account_ids_join_under_their_nick() -> void:
 	assert_eq(str(joined["typ"]), GameMessage.WILLKOMMEN)
 	var other := _core.handle(GameMessage.hello(2, "kai", "Anna"))[0]
 	assert_eq(str(other["typ"]), GameMessage.FEHLER)
+
+
+func test_taxi_only_while_playing() -> void:
+	_attach()
+	_out.clear()
+	_ask({"typ": MobilMessage.TAXI_ANGEBOT, "anfrage_id": 4, "x": 10.0, "z": 20.0})
+	assert_eq(_types(), [GameMessage.FEHLER])
+	assert_eq(_out[0]["nachricht"]["text"], CompanionDesk.OFFLINE_TAXI_TEXT)
+	# In the world the request goes on to the counter (here without streets: refused there).
+	_core.record("anna").connected = true
+	_out.clear()
+	_ask({"typ": MobilMessage.TAXI_ANGEBOT, "anfrage_id": 5, "x": 10.0, "z": 20.0})
+	assert_true(_out[0]["nachricht"]["text"] != CompanionDesk.OFFLINE_TAXI_TEXT)

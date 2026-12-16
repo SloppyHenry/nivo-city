@@ -17,9 +17,6 @@ const GONE_M := 140.0
 const HAILED_RADIUS := 15.0
 ## A hailed taxi waits this long for the player, in s.
 const WAIT_SECONDS := 90.0
-## Head turn limits in the taxi (rad): almost over the shoulder, up and down a little.
-const LOOK_YAW := 2.6
-const LOOK_PITCH := 0.6
 
 var state: Phase = Phase.IDLE
 var view: TaxiView
@@ -37,6 +34,8 @@ var _obstacle: Node3D = null
 ## Phase before the map opened (back to it when it closes without a ride).
 var _before: Phase = Phase.IDLE
 var _none: Array[Vehicle] = []
+## A ride paid on the phone (NivOS Taxi app): the next taxi boarded drives it, no map.
+var _booked: Dictionary = {}
 
 
 ## Taxis for [param world]: stands, map and service, wired to [param client].
@@ -79,6 +78,11 @@ func board() -> bool:
 	if near == null:
 		return false
 	_stand_taxi = null if _trip != null and near == _trip.car else near
+	if not _booked.is_empty():
+		var trip := _booked
+		_booked = {}
+		_ride(trip)
+		return true
 	_before = state
 	state = Phase.CHOOSING
 	map.open()
@@ -93,17 +97,30 @@ func answer(msg: Dictionary) -> void:
 		MobilMessage.TAXI_LOS:
 			if state == Phase.CHOOSING:
 				_ride(msg["fahrt"])
+			elif state != Phase.RIDING:
+				_phone_order(msg["fahrt"])
+
+
+## Booked on the phone: a taxi drives up (unless one waits already); E gets in and goes.
+func _phone_order(trip: Dictionary) -> void:
+	_booked = trip
+	if state in [Phase.IDLE, Phase.LEAVING]:
+		_hail()
+	if state == Phase.WAITING:
+		_say("Fahrt bezahlt: %s · E: einsteigen" % TaxiMap.offer_text(trip))
+	elif state == Phase.IDLE:
+		_say("Fahrt bezahlt · am Straßenrand X: Taxi rufen")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state == Phase.RIDING:
 		var motion := event as InputEventMouseMotion
 		if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			_look(motion.screen_relative * AvatarController.MOUSE_SPEED, false)
+			TaxiSeat.look(_trip.car, motion.screen_relative * AvatarController.MOUSE_SPEED, false)
 		elif event.is_action_pressed("car_view"):
 			_inside = not _inside
 			_trip.car.set_inside(_inside)
-		elif _wants_out(event):
+		elif TaxiSeat.wants_out(event):
 			_trip.halt()
 			_get_out()
 		else:
@@ -123,7 +140,7 @@ func _physics_process(delta: float) -> void:
 	if state in [Phase.COMING, Phase.RIDING, Phase.LEAVING]:
 		if state == Phase.RIDING:
 			var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-			_look(stick * AvatarController.STICK_SPEED * delta, true)
+			TaxiSeat.look(_trip.car, stick * AvatarController.STICK_SPEED * delta, true)
 		var points := PackedVector2Array()
 		if traffic != null:
 			points.append_array(traffic.extra_obstacles)
@@ -140,7 +157,8 @@ func _physics_process(delta: float) -> void:
 				_say("Dein Taxi ist da · E: einsteigen")
 		Phase.WAITING:
 			_wait -= delta
-			if _wait <= 0.0:
+			# A paid ride keeps its taxi waiting.
+			if _wait <= 0.0 and _booked.is_empty():
 				_drive_off()
 		Phase.RIDING:
 			if _trip.arrived:
@@ -253,27 +271,6 @@ func _cars(own: bool) -> Array[Node3D]:
 	if own and _trip != null and is_instance_valid(_trip.car):
 		out.append(_trip.car)
 	return out
-
-
-## Turns the head by [param amount] (rad; positive y = mouse/stick down) with the mouse or,
-## with [param pad], the stick settings.
-func _look(amount: Vector2, pad: bool) -> void:
-	if amount == Vector2.ZERO:
-		return
-	var controls: ControlsSettings = Settings.data.controls
-	var turn := amount * (controls.pad_look_sensitivity if pad else controls.look_sensitivity)
-	var invert := controls.pad_invert_y if pad else controls.invert_y
-	var look := _trip.car.look
-	look.x = clampf(look.x - turn.x, -LOOK_YAW, LOOK_YAW)
-	look.y = clampf(look.y + (turn.y if invert else -turn.y), -LOOK_PITCH, LOOK_PITCH)
-	_trip.car.look = look
-
-
-static func _wants_out(event: InputEvent) -> bool:
-	for action: StringName in [&"enter_car", &"toggle_drive", &"ui_cancel"]:
-		if event.is_action_pressed(action):
-			return true
-	return false
 
 
 func _say(text: String) -> void:

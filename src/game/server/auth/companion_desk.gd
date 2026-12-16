@@ -24,7 +24,11 @@ const ALLOWED := [
 	MobilMessage.GEBAEUDE_HOLEN,
 	MobilMessage.ORT_HOLEN,
 	MobilMessage.NAVI_ZIEL,
+	MobilMessage.TAXI_ANGEBOT,
+	MobilMessage.TAXI_FAHRT,
 ]
+## Taxi requests need the player in the world: the taxi comes to the figure.
+const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [
 	LifeMessage.LEBEN_GEAENDERT,
 	LifeMessage.HANDY_GEAENDERT,
@@ -41,6 +45,7 @@ const SETTLE_SECONDS := 1.0
 const MARKET_SECONDS := 30.0
 const MUTED_TEXT := "Schreiben ist für dich gerade gesperrt"
 const FULL_TEXT := "Dieser Server kennt schon zu viele Spieler"
+const OFFLINE_TAXI_TEXT := "Ein Taxi kannst du nur rufen, während du im Spiel bist"
 
 var _hub: ServerHub
 ## Sends a dictionary to the admin service.
@@ -132,6 +137,8 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	var type := str(msg["typ"])
 	if type == PhoneMessage.NACHRICHT_SENDEN and not _may_write(account):
 		replies = [GameMessage.error(ChatRelay.ERR_CHAT, MUTED_TEXT, msg)]
+	elif type in TAXI and (player == null or not player.connected):
+		replies = [GameMessage.error(LifeDesk.ERR_LIFE, OFFLINE_TAXI_TEXT, msg)]
 	elif type in MarketMessage.REQUESTS:
 		replies = MarketDesk.answer(core, msg, player)
 	elif type in PhoneMessage.REQUESTS:
@@ -139,7 +146,11 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	else:
 		replies = LifeDesk.answer(core, msg, player)
 	for reply: Dictionary in replies:
-		if reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE:
+		if reply["typ"] == MobilMessage.TAXI_LOS:
+			# The phone learns its taxi is booked, the PC lets it drive up.
+			_to(account, connection, reply)
+			_hub.deliver([reply])
+		elif reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE:
 			_to(account, connection, reply)
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.
