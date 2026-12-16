@@ -1,9 +1,10 @@
 class_name CarParts
 extends RefCounted
 ## Mounts body parts of a build plan (spoiler, bumpers, side skirts, roof scoop, rims) on a
-## loaded [PlayerCarModel]. Sockets and fits come precomputed from the Blender pipeline in
-## `assets/models/fahrzeuge/tuning/<vehicle>.json` (tools/tuning/uebernehmen.py), so the game
-## only hangs the part GLB at its socket and applies the stored transform.
+## loaded [PlayerCarModel]. The game model carries the `SOCKET_*` nodes; the fits come
+## precomputed from the Blender pipeline in `assets/models/fahrzeuge/tuning/<vehicle>.json`
+## (tools/tuning/uebernehmen.py), so the game only hangs the part GLB at its socket and applies
+## the stored transform. Rims hang under the wheel nodes and roll and steer with them.
 
 const DIR := "res://assets/models/fahrzeuge/tuning/"
 const PART_DIR := DIR + "teile/"
@@ -22,7 +23,9 @@ var _fit: Dictionary = {}
 ## Slot -> part id and the mounted nodes.
 var _shown: Dictionary = {}
 var _nodes: Dictionary = {}
-var _wheel_meshes: Array[Node3D] = []
+## Slot -> factory nodes hidden by its part; wheel -> its own mesh while a rim is on.
+var _hidden: Dictionary = {}
+var _wheel_meshes: Dictionary = {}
 
 
 ## The fit data of vehicle [param typ]; {} if it can't be tuned.
@@ -52,9 +55,6 @@ static func parts_for(typ: StringName, kinds: Array[String]) -> Array[String]:
 func setup(model: PlayerCarModel) -> void:
 	_model = model
 	_fit = fit_of(model.model.typ)
-	for w: Node3D in model.wheels:
-		for mi: Node in w.find_children("*", "MeshInstance3D", true, false):
-			_wheel_meshes.append(mi as Node3D)
 
 
 ## Mounts what [param plan] asks for and removes what it no longer does.
@@ -62,79 +62,92 @@ func apply(plan: Dictionary) -> void:
 	var paint := str(plan.get("lack", ""))
 	for slot: String in SLOTS:
 		var id := str(plan.get(slot, ""))
-		if _shown.get(slot, "") == id:
-			_tint(slot, paint)
-			continue
-		_unmount(slot)
-		if not id.is_empty() and _fit.get("teile", {}).has(id):
-			_mount(slot, id)
-		_shown[slot] = id
+		if _shown.get(slot, "") != id:
+			_unmount(slot)
+			if not id.is_empty() and _fit.get("teile", {}).has(id):
+				_mount(slot, id)
+			_shown[slot] = id
 		_tint(slot, paint)
-	for mi: Node3D in _wheel_meshes:
-		mi.visible = str(_shown.get("felge", "")).is_empty()
 
 
+## Frees the parts of [param slot] and shows what they covered again.
 func _unmount(slot: String) -> void:
 	for node: Node3D in _nodes.get(slot, []):
 		node.queue_free()
 	_nodes.erase(slot)
-	if slot == "spoiler":
-		_factory_spoiler(true)
+	for node: Node3D in _hidden.get(slot, []):
+		node.visible = true
+	_hidden.erase(slot)
+	if slot == "felge":
+		for wheel: MeshInstance3D in _wheel_meshes:
+			wheel.mesh = _wheel_meshes[wheel]
+		_wheel_meshes.clear()
 
 
 func _mount(slot: String, id: String) -> void:
 	var fit: Dictionary = _fit["teile"][id]
 	var nodes: Array[Node3D] = []
 	if slot == "felge":
-		for i: int in _model.wheels.size():
-			var part := _instance(id, fit)
+		for s: Variant in fit.get("sockets", [fit.get("socket", "")]):
+			var wheel := _factory(str(s).replace("SOCKET_Wheel_", "Wheel_Mesh_"))
+			var rot: Variant = fit.get("rotation_rechts" if str(s).ends_with("R") else "rotation")
+			var part := _instance(id, fit, rot) if wheel != null else null
 			if part == null:
-				return
-			var right := _model.wheels[i].position.x > 0.0
-			if right and fit.has("rotation_rechts"):
-				part.quaternion = _quat(fit["rotation_rechts"]) * part.quaternion
-			_model.wheels[i].add_child(part)
+				continue
+			wheel.add_child(part)
 			nodes.append(part)
+			if wheel is MeshInstance3D:  # only the own mesh: the rim is a child
+				_wheel_meshes[wheel] = (wheel as MeshInstance3D).mesh
+				(wheel as MeshInstance3D).mesh = null
 	else:
-		var socket := _socket(str(fit.get("socket", "")))
-		var part := _instance(id, fit) if socket != null else null
+		var socket := _model.scene.find_child(str(fit.get("socket", "")), true, false) as Node3D
+		var part := _instance(id, fit, fit.get("rotation")) if socket != null else null
 		if part == null:
 			return
 		socket.add_child(part)
-		nodes.append(socket)
-		if slot == "spoiler" and not (fit.get("ausblenden", []) as Array).is_empty():
-			_factory_spoiler(false)
+		nodes.append(part)
 	_nodes[slot] = nodes
+	var hidden: Array[Node3D] = []
+	for name: Variant in fit.get("ausblenden", []):
+		var node := _factory(str(name))
+		if node != null and node.visible:
+			node.visible = false
+			hidden.append(node)
+	_hidden[slot] = hidden
 
 
-## A node at socket [param name] in the GLB's own space (child of the model scene).
-func _socket(name: String) -> Node3D:
-	var data: Dictionary = _fit.get("sockets", {}).get(name, {})
-	if data.is_empty():
-		return null
-	var socket := Node3D.new()
-	socket.name = name
-	socket.position = _vec(data["position"])
-	socket.quaternion = _quat(data["rotation"])
-	_model.scene.add_child(socket)
-	return socket
+## A factory node of the game model by its Blender name (`Wheel_Mesh_FL`, `Spoiler_Rear`),
+## mapped by the root extra `tuning_knoten_json`.
+func _factory(blender_name: String) -> Node3D:
+	var names: Variant = GlbMeta.json_extra(_model.scene, &"tuning_knoten_json")
+	var game := blender_name
+	if names is Dictionary:
+		game = str((names as Dictionary).get(blender_name, blender_name))
+	return _model.scene.find_child(game, true, false) as Node3D
 
 
-## The part scene with the stored fit; children like `Wing_Blade` get their own stretch.
-func _instance(id: String, fit: Dictionary) -> Node3D:
+## The part scene with the stored fit and rotation [param rot]; child nodes such as
+## `Wing_Blade` get their own transform from `kinder`.
+func _instance(id: String, fit: Dictionary, rot: Variant) -> Node3D:
 	var res := load(PART_DIR + id + ".glb") as PackedScene
 	if res == null:
 		return null
 	var part := res.instantiate() as Node3D
-	part.position = _vec(fit.get("position", [0, 0, 0]))
-	part.quaternion = _quat(fit.get("rotation", [0, 0, 0, 1]))
-	part.scale = _vec(fit.get("skalierung", [1, 1, 1]))
+	part.transform = _transform(fit, rot)
 	var kids: Dictionary = fit.get("kinder", {})
 	for child: Node in part.find_children("*", "Node3D", true, false):
 		for key: String in kids:
 			if child.name.begins_with(key):
-				(child as Node3D).scale *= _vec(kids[key].get("skalierung", [1, 1, 1]))
+				var kid: Dictionary = kids[key]
+				(child as Node3D).transform = _transform(kid, kid.get("rotation"))
 	return part
+
+
+## Transform from `position`, quaternion [param rot] (x, y, z, w) and `skalierung`.
+static func _transform(fit: Dictionary, rot: Variant) -> Transform3D:
+	var basis := Basis(_quat(rot).normalized())
+	basis = basis * Basis.from_scale(_vec(fit.get("skalierung", [1, 1, 1])))
+	return Transform3D(basis, _vec(fit.get("position", [0, 0, 0])))
 
 
 ## Paint-coloured surfaces of the part in [param slot] take [param paint].
@@ -152,13 +165,6 @@ func _tint(slot: String, paint: String) -> void:
 					own = mat.duplicate() as StandardMaterial3D
 					mi.set_surface_override_material(s, own)
 				own.albedo_color = Color(paint)
-
-
-## The factory spoiler, once the game model carries it as its own part (`Spoiler_Rear`).
-func _factory_spoiler(show: bool) -> void:
-	var factory := _model.scene.find_child("Spoiler_Rear*", true, false) as Node3D
-	if factory != null:
-		factory.visible = show
 
 
 static func _vec(a: Variant) -> Vector3:

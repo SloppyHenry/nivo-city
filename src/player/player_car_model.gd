@@ -14,10 +14,6 @@ const KMH: float = 3.6
 ## Imported GLB lights (underglow): Blender watts are far too bright in Godot.
 const GLB_LIGHT_ENERGY: float = 1.5
 const GLB_LIGHT_RANGE: float = 3.0
-## Fixed test set of tuning parts (until there is a tuning shop).
-const TEST_TUNING: PackedStringArray = [
-	"nc_felge_turbofan", "nc_heck_ducktail", "nc_front_splitter", "nc_schweller_neon"
-]
 
 ## Model data and the GLB scene (turned so its front faces +z).
 var model: VehicleModels.Model = null
@@ -63,8 +59,6 @@ func build(car: Node3D, color: Color) -> void:
 		far.visible = false
 	for part: Node in scene.find_children("*" + VehicleModels.WHEEL_MARK + "*", "Node3D"):
 		wheels.append(part as Node3D)
-	for part_id: String in TEST_TUNING:
-		VehicleTuning.mount(scene, part_id)
 	steering = GlbMeta.find_part(scene, "_lenkrad")
 	brake_light = GlbMeta.find_part(scene, "_bremslicht")
 	if brake_light == null:
