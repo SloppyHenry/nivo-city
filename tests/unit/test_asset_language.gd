@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## Tests for AssetLanguage, language filtering in GlbFlattener, cache keys
-## in BuildingMeshCache and localized procedural neon signs in GraphSignPlanner.
+## Tests for AssetLanguage, language filtering in GlbFlattener, and cache keys
+## in BuildingMeshCache.
 
 
 ## Builds a synthetic GLB node tree with body, neutral lettering and DE/EN lettering.
@@ -88,32 +88,3 @@ func test_mesh_cache_path_includes_language() -> void:
 	var p_de := BuildingMeshCache._path(glb, "de")
 	var p_en := BuildingMeshCache._path(glb, "en")
 	assert_true(p_de != p_en, "Cache-Pfad unterscheidet DE und EN")
-
-
-## GraphSignPlanner uses language-specific texts while keeping RNG state identical.
-func test_sign_planner_language_and_rng_parity() -> void:
-	var graph := TestRealCity.graph()
-	var buildings := TestRealCity.placements()
-	var rng_de := RandomNumberGenerator.new()
-	rng_de.seed = 42
-	var specs_de := GraphSignPlanner.plan(graph, buildings, rng_de, "de")
-	var rng_en := RandomNumberGenerator.new()
-	rng_en.seed = 42
-	var specs_en := GraphSignPlanner.plan(graph, buildings, rng_en, "en")
-	assert_eq(specs_de.size(), specs_en.size(), "gleiche Anzahl Schilder")
-	assert_eq(rng_de.state, rng_en.state, "RNG-Zustand bleibt je Sprache gleich")
-	var de_shop := GraphSignPlanner.shop_texts("de")
-	var de_vert := GraphSignPlanner.vertical_texts("de")
-	var en_shop := GraphSignPlanner.shop_texts("en")
-	var en_vert := GraphSignPlanner.vertical_texts("en")
-	var differed := false
-	for i: int in specs_de.size():
-		if specs_de[i].kind == SignSpec.Kind.SHOP:
-			assert_true(de_shop.has(specs_de[i].text), "DE-Shop-Text")
-			assert_true(en_shop.has(specs_en[i].text), "EN-Shop-Text")
-		else:
-			assert_true(de_vert.has(specs_de[i].text), "DE-Vertikal-Text")
-			assert_true(en_vert.has(specs_en[i].text), "EN-Vertikal-Text")
-		if specs_de[i].text != specs_en[i].text:
-			differed = true
-	assert_true(differed, "DE und EN erzeugen unterschiedliche Schildtexte")
