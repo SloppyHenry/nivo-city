@@ -127,3 +127,28 @@ func test_taxi_only_while_playing() -> void:
 	_out.clear()
 	_ask({"typ": MobilMessage.TAXI_ANGEBOT, "anfrage_id": 5, "x": 10.0, "z": 20.0})
 	assert_true(_out[0]["nachricht"]["text"] != CompanionDesk.OFFLINE_TAXI_TEXT)
+
+
+func test_items_and_home_reach_the_app() -> void:
+	if not LifeRules.available() or not HomeRules.available():
+		return
+	_attach()
+	_out.clear()
+	_ask({"typ": HomeMessage.WOHNUNG_HOLEN, "anfrage_id": 6, "besitzer": ""})
+	var home: Dictionary = _out[-1]["nachricht"]
+	assert_eq(home["typ"], HomeMessage.WOHNUNG_STAND)
+	assert_true(home["stand"].has("raum"), "enriched for the phone")
+	assert_true(str(home["stand"]["moebel"][0].get("name", "")) != "")
+	_out.clear()
+	_ask(
+		{
+			"typ": LifeMessage.GEGENSTAND_AKTION,
+			"anfrage_id": 7,
+			"aktion": "verkaufen",
+			"gegenstand": "pommes",
+			"anzahl": 1,
+		}
+	)
+	# Nothing to sell yet: the life rules answer, not the coupling.
+	assert_eq(_types(), [GameMessage.FEHLER])
+	assert_true(_out[0]["nachricht"]["text"] != "Anfrage unbrauchbar")

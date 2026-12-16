@@ -26,6 +26,9 @@ const ALLOWED := [
 	MobilMessage.NAVI_ZIEL,
 	MobilMessage.TAXI_ANGEBOT,
 	MobilMessage.TAXI_FAHRT,
+	LifeMessage.GEGENSTAND_AKTION,
+	HomeMessage.WOHNUNG_HOLEN,
+	HomeMessage.WOHNUNG_AENDERN,
 ]
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
@@ -146,7 +149,9 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	else:
 		replies = LifeDesk.answer(core, msg, player)
 	for reply: Dictionary in replies:
-		if reply["typ"] == MobilMessage.TAXI_LOS:
+		if reply["typ"] == HomeMessage.WOHNUNG_STAND:
+			_home(account, reply)
+		elif reply["typ"] == MobilMessage.TAXI_LOS:
 			# The phone learns its taxi is booked, the PC lets it drive up.
 			_to(account, connection, reply)
 			_hub.deliver([reply])
@@ -155,6 +160,30 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.
 			_hub.deliver([reply])
+
+
+## Own apartment: the PC sees it only while inside (then [method _mirror] tells every app),
+## otherwise the apps alone get it; visitors of the apartment get theirs through the hub.
+func _home(account: String, reply: Dictionary) -> void:
+	if str(reply["spieler_id"]) != account:
+		_hub.deliver([reply])
+		return
+	var player := _hub.core.record(account)
+	var inside := (
+		player != null
+		and player.connected
+		and ServerPlace.same(player.place, ServerPlace.home_of(account))
+	)
+	if inside:
+		_hub.deliver([reply])
+	else:
+		_to(account, 0, _for_phone(reply))
+
+
+static func _for_phone(msg: Dictionary) -> Dictionary:
+	var out := msg.duplicate()
+	out["stand"] = HomeRules.for_phone(msg["stand"])
+	return out
 
 
 ## Mutes and a switched-off chat of the server apply to private messages too.
@@ -168,7 +197,11 @@ func _mirror(msg: Dictionary) -> void:
 	if not _watched.has(account):
 		return
 	var type := str(msg.get("typ", ""))
-	if type == GameMessage.WILLKOMMEN:
+	if type == HomeMessage.WOHNUNG_STAND:
+		# Changes of the own apartment, also those made on the PC.
+		if str(msg.get("besitzer", "")) == account:
+			_to(account, 0, _for_phone(msg))
+	elif type == GameMessage.WILLKOMMEN:
 		# Joining may have paid a shift without separate messages.
 		_to(account, 0, GameMessage.state(account, _hub.core.state_of(account)))
 	elif (

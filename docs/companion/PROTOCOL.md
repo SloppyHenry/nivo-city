@@ -81,12 +81,24 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
 | `taxi_angebot` | `x`, `z` (answered with `taxi_preis` `{angebot: {meter, preis, ziel}}`, only to this app) |
 | `taxi_fahrt` | `x`, `z`, `name?`; books the fare from cash. `taxi_los` `{fahrt}` goes to this app and to the PC, where a taxi drives up and E gets in. Both only while the player is in the world, on foot at the kerb |
+| `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
+| `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
+| `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
 `zu_viele`, `leben`, `voll`, `markt`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
+
+## The own apartment (`wohnung_stand`)
+
+The apps get `{besitzer, stand}` of the own apartment after `wohnung_holen` and after every
+change, also changes made on the PC. For the apps `stand` carries more than for the game:
+`raum` `{breite, tiefe, tuer_x, tuer_z}`, per piece in `moebel` `name`, `breite`, `tiefe`,
+`montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
+`oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
+change from the phone live while the player is inside the apartment.
 
 ## Phone settings (`handy`)
 

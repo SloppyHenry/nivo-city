@@ -31,6 +31,7 @@ mod praesenz;
 pub mod ruf;
 pub mod weltspeicher;
 pub mod wohnen;
+pub mod wohnung_handy;
 
 use serde::Serialize;
 
