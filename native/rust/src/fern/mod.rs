@@ -3,6 +3,7 @@
 //! of the listen server. The Godot classes are in `iroh_link.rs` and `iroh_server.rs`.
 pub mod aufloesen;
 pub mod gastgeber;
+pub mod handy;
 pub mod lan;
 pub mod leitung;
 pub mod melden;
@@ -55,5 +56,7 @@ pub fn jetzt() -> i64 {
         .map_or(0, |d| d.as_secs() as i64)
 }
 
+#[cfg(test)]
+mod handy_tests;
 #[cfg(test)]
 mod tests;

@@ -58,6 +58,65 @@ impl IrohServer {
         }
     }
 
+    /// Starts an endpoint for the phone app only (single player and hosting alike):
+    /// key in [param key_path], [param relay] "" = default. "" = started, otherwise the error.
+    #[func]
+    fn start_phone(&mut self, key_path: GString, relay: GString) -> GString {
+        let k = match schluessel(std::path::Path::new(&key_path.to_string())) {
+            Ok(k) => k,
+            Err(e) => return gs(e),
+        };
+        let re = if relay.is_empty() {
+            crate::fern::relay()
+        } else {
+            relay.to_string()
+        };
+        match crate::fern::laufzeit().block_on(Gastgeber::nur_handy(k, re)) {
+            Ok(g) => {
+                self.gastgeber = Some(g);
+                GString::new()
+            }
+            Err(e) => gs(e),
+        }
+    }
+
+    /// A new random pairing key.
+    #[func]
+    fn new_pairing_key() -> GString {
+        gs(crate::fern::handy::neuer_schluessel())
+    }
+
+    /// Lets phones with [param key] in as account [param konto]; "" key = nobody.
+    #[func]
+    fn set_pairing(&self, key: GString, konto: GString, nick: GString, name: GString) {
+        let Some(g) = &self.gastgeber else {
+            return;
+        };
+        *sperre(&g.handy) = (!key.is_empty()).then(|| crate::fern::handy::Kopplung {
+            schluessel: key.to_string(),
+            konto: konto.to_string(),
+            nick: nick.to_string(),
+            name: name.to_string(),
+        });
+    }
+
+    /// Text of the pairing QR code; "" without pairing.
+    #[func]
+    fn pairing_link(&self) -> GString {
+        self.gastgeber
+            .as_ref()
+            .map_or_else(GString::new, |g| gs(crate::fern::handy::link_von(g)))
+    }
+
+    /// New phone connections since the last call.
+    #[func]
+    fn take_phones(&self) -> Array<Gd<IrohLink>> {
+        let Some(g) = &self.gastgeber else {
+            return Array::new();
+        };
+        sperre(&g.handys).drain(..).map(IrohLink::aus).collect()
+    }
+
     #[func]
     fn is_running(&self) -> bool {
         self.gastgeber.is_some()

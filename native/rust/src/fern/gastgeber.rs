@@ -28,6 +28,12 @@ pub struct Gastgeber {
     pub laufend: Mutex<Vec<Arc<Mutex<super::leitung::Zustand>>>>,
     pub koordinator: String,
     pub relay: String,
+    /// Phone pairing (`super::handy`); None = phones are refused.
+    pub handy: Mutex<Option<super::handy::Kopplung>>,
+    /// Admitted phone lines since the last collection.
+    pub handys: Mutex<Vec<Leitung>>,
+    /// Endpoint for phones only (single player): no game streams, no mDNS, no coordinator.
+    pub nur_handy: bool,
 }
 
 pub type GastgeberRef = Arc<Gastgeber>;
@@ -48,7 +54,7 @@ pub fn schluessel(datei: &std::path::Path) -> Result<SecretKey, String> {
     Ok(k)
 }
 
-fn sperre<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+pub(super) fn sperre<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
@@ -68,7 +74,55 @@ impl Gastgeber {
             .bind()
             .await
             .map_err(|e| format!("Netz: {e}"))?;
-        let g = Arc::new(Gastgeber {
+        let g = Self::bauen(
+            endpoint,
+            schluessel,
+            zugang,
+            koordinator,
+            relay,
+            angaben,
+            false,
+        );
+        g.ankuendigen();
+        tokio::spawn(annahme(g.clone()));
+        tokio::spawn(anmelden(g.clone()));
+        Ok(g)
+    }
+
+    /// Endpoint for the phone app only (`super::handy`): reachable via relay and direct
+    /// addresses, but not announced on the home network and not registered anywhere.
+    pub async fn nur_handy(schluessel: SecretKey, relay: String) -> Result<GastgeberRef, String> {
+        let endpoint = Endpoint::builder(presets::Minimal)
+            .secret_key(schluessel.clone())
+            .alpns(vec![ALPN.to_vec()])
+            .relay_mode(super::relay_modus(&relay))
+            .bind()
+            .await
+            .map_err(|e| format!("Netz: {e}"))?;
+        let g = Self::bauen(
+            endpoint,
+            schluessel,
+            Gespeichert::default(),
+            String::new(),
+            relay,
+            json!({}),
+            true,
+        );
+        *sperre(&g.status) = "nur Handy".into();
+        tokio::spawn(annahme(g.clone()));
+        Ok(g)
+    }
+
+    fn bauen(
+        endpoint: Endpoint,
+        schluessel: SecretKey,
+        zugang: Gespeichert,
+        koordinator: String,
+        relay: String,
+        angaben: Value,
+        nur_handy: bool,
+    ) -> GastgeberRef {
+        Arc::new(Gastgeber {
             id: id_text(&schluessel.public()),
             endpoint,
             schluessel,
@@ -80,11 +134,10 @@ impl Gastgeber {
             laufend: Mutex::new(Vec::new()),
             koordinator,
             relay,
-        });
-        g.ankuendigen();
-        tokio::spawn(annahme(g.clone()));
-        tokio::spawn(anmelden(g.clone()));
-        Ok(g)
+            handy: Mutex::new(None),
+            handys: Mutex::new(Vec::new()),
+            nur_handy,
+        })
     }
 
     /// Re-announce the name and password requirement on the home network (mDNS).
@@ -194,7 +247,10 @@ async fn verbindung(g: &GastgeberRef, conn: Connection) -> std::io::Result<()> {
     let wer = id_text(&conn.remote_id());
     let (mut s, mut r) = conn.accept_bi().await.map_err(std::io::Error::other)?;
     let anfrage = json_lesen(&mut r, 10).await?;
-    let ergebnis = if anfrage["typ"] == "zugang" {
+    if anfrage["typ"] == "handy" {
+        return super::handy::annehmen(g, conn, s, r, &anfrage).await;
+    }
+    let ergebnis = if anfrage["typ"] == "zugang" && !g.nur_handy {
         sperre(&g.zugang).pruefen(&wer, &anfrage, super::jetzt())
     } else {
         Ergebnis::Falsch

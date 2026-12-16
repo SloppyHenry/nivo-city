@@ -26,7 +26,20 @@ func _ready() -> void:
 	add_button("Hauptmenü", session.to_main_menu)
 	add_button("Einstellungen", _open_settings)
 	add_button("Beenden", session.quit_game)
+	_add_phone_card()
 	focus_first()
+
+
+## The phone pairing code beside the buttons; it hides itself without a local game.
+func _add_phone_card() -> void:
+	var center := panel.get_parent()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.remove_child(panel)
+	row.add_child(panel)
+	row.add_child(PhonePairCard.new())
+	center.add_child(row)
 
 
 ## In multiplayer there is only the server's world state.
