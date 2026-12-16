@@ -106,7 +106,10 @@ mod tests {
         let wet = (0..n)
             .filter(|i| weather_at(f64::from(*i) * 30.0, 1).rain > 0.5)
             .count();
-        assert!(wet > (n / 50) as usize && wet < (n / 2) as usize, "rain share {wet}/{n}");
+        assert!(
+            wet > (n / 50) as usize && wet < (n / 2) as usize,
+            "rain share {wet}/{n}"
+        );
     }
 
     #[test]
