@@ -39,10 +39,17 @@ func test_every_sub_has_a_view() -> void:
 		assert_true(WorkshopStage.VIEWS.has(view), field)
 
 
-func test_fit_data_has_plates() -> void:
-	var plates: Dictionary = CarParts.fit_of(CAR).get("kennzeichen", {})
-	assert_true(plates.has("vorn") and plates.has("hinten"))
-	assert_true(float(plates["vorn"]["mitte"][2]) < 0.0, "Vorn liegt bei -z (glTF)")
+func test_plates_sit_on_the_plate_nodes() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	for node: String in ["Plate_Front", "Plate_Rear"]:
+		var holder := car.parts.scene.find_child(node, true, false)
+		assert_true(holder != null, node)
+		assert_true(
+			holder.get_child_count() > 0 and holder.get_child(0) is Label3D, "text on %s" % node
+		)
+	car.free()
 
 
 func test_screen_walks_three_levels() -> void:

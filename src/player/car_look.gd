@@ -15,6 +15,8 @@ const PLATE_SIZE := Vector2(0.52, 0.12)
 const PLATE_FONT := 46
 ## Text on the plates while the player has not chosen one.
 const DEFAULT_PLATE := "NIVO"
+## Plate nodes of the game model per end.
+const PLATE_NODES: Dictionary = {"vorn": "Plate_Front", "hinten": "Plate_Rear"}
 ## Underglow light.
 const GLOW_ENERGY := 2.2
 const GLOW_RANGE := 3.0
@@ -46,9 +48,8 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 			_sort(mat, mi.mesh.surface_get_material(s).resource_name, role, mi)
 	for w: Node3D in model.wheels:
 		_wheel_y.append(w.position.y)
-	var spots: Dictionary = CarParts.fit_of(VehicleModels.PLAYER_TYPE).get("kennzeichen", {})
 	for end: String in ["vorn", "hinten"]:
-		_plates.append(_plate(model.scene, end, spots.get(end, {})))
+		_plates.append(_plate(model.scene, end))
 	_glow = OmniLight3D.new()
 	_glow.name = "Unterboden"
 	_glow.position = Vector3(0.0, 0.15, 0.0)
@@ -120,13 +121,16 @@ func _sort(mat: StandardMaterial3D, name: String, role: String, mi: MeshInstance
 			_heads.append(mat)
 
 
-## A plate over the baked-in one at [param end] of the model ([param spot] from the fit data,
-## glTF space: front at -z), or at the body's end when the car has none measured.
-func _plate(scene: Node3D, end: String, spot: Dictionary) -> Label3D:
+## The player's plate text on the model's plate node `Plate_Front`/`Plate_Rear` (glTF space,
+## front at -z; on a tailgate it moves with it), or at the body's end when the car has none.
+func _plate(scene: Node3D, end: String) -> Label3D:
 	var front := end == "vorn"
-	var mid: Array = spot.get(
-		"mitte", [0.0, 0.42, _model.model.laenge_m * (-0.5 if front else 0.5)]
-	)
+	var holder := scene.find_child(PLATE_NODES[end], true, false) as Node3D
+	var mid := Vector3(0.0, 0.42, _model.model.laenge_m * (-0.5 if front else 0.5))
+	if holder is MeshInstance3D and (holder as MeshInstance3D).mesh != null:
+		mid = (holder as MeshInstance3D).mesh.get_aabb().get_center()
+	else:
+		holder = scene
 	var label := Label3D.new()
 	label.name = "Kennzeichen" + end.capitalize()
 	label.font = UiFonts.mono_medium()
@@ -136,7 +140,7 @@ func _plate(scene: Node3D, end: String, spot: Dictionary) -> Label3D:
 	label.outline_size = 0
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var out := -1.0 if front else 1.0
-	label.position = Vector3(float(mid[0]), float(mid[1]), float(mid[2]) + out * 0.012)
+	label.position = mid + Vector3(0.0, 0.0, out * 0.012)
 	label.rotation.y = PI if front else 0.0
 	var back := MeshInstance3D.new()
 	var quad := QuadMesh.new()
@@ -148,5 +152,5 @@ func _plate(scene: Node3D, end: String, spot: Dictionary) -> Label3D:
 	back.mesh = quad
 	back.position.z = -0.004
 	label.add_child(back)
-	scene.add_child(label)
+	holder.add_child(label)
 	return label
