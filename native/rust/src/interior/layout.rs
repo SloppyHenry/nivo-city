@@ -75,6 +75,45 @@ impl Plan {
     }
 }
 
+/// An apartment door off the corridor of an upper floor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Unit {
+    pub nr: i64,
+    /// Door centre in the corridor wall (x, z).
+    pub pos: [f64; 2],
+    /// Direction into the apartment (x, z).
+    pub inward: [f64; 2],
+    pub width: f64,
+    pub depth: f64,
+}
+
+impl Plan {
+    /// Apartments of floor [index]: the rooms of [`rooms`], numbered left then right.
+    pub fn units(&self, index: i64) -> Vec<Unit> {
+        let [x0, z0, x1, z1] = self.rect;
+        let cx = (x0 + x1) * 0.5;
+        let mut out = Vec::new();
+        if index <= 0 || index >= self.floors || x1 - x0 < 2.0 * (CORRIDOR + 2.5) || z1 - z0 < 4.0 {
+            return out;
+        }
+        for (wall, outer) in [(cx - CORRIDOR, x0), (cx + CORRIDOR, x1)] {
+            let n = (((z1 - z0) / ROOM_DEPTH).floor() as i64).clamp(1, 4);
+            let step = (z1 - z0) / n as f64;
+            for k in 0..n {
+                let a = z0 + step * k as f64;
+                out.push(Unit {
+                    nr: out.len() as i64 + 1,
+                    pos: [wall, a + step * 0.5],
+                    inward: [(outer - wall).signum(), 0.0],
+                    width: step,
+                    depth: (outer - wall).abs(),
+                });
+            }
+        }
+        out
+    }
+}
+
 fn block(out: &mut Floor, min: [f64; 3], max: [f64; 3], role: i64) {
     if max[0] - min[0] > 0.01 && max[2] - min[2] > 0.01 && max[1] - min[1] > 0.01 {
         out.blocks.push(Block { min, max, role });
@@ -248,6 +287,20 @@ mod tests {
         assert!(!free(&f, CORRIDOR, -12.0, y), "partition stands");
         assert!(free(&f, CORRIDOR, -14.0 + 28.0 / 8.0, y), "doorway open");
         assert!(f.lights.len() > 1);
+    }
+
+    #[test]
+    fn units_sit_in_the_corridor_doorways() {
+        let p = tower();
+        let units = p.units(3);
+        assert_eq!(units.len(), 8);
+        assert!(p.units(0).is_empty());
+        let f = p.floor(3);
+        let y = 3.0 * 3.2 + 1.0;
+        for u in &units {
+            assert!(free(&f, u.pos[0], u.pos[1], y), "doorway {u:?}");
+            assert!(free(&f, u.pos[0] + u.inward[0] * 2.0, u.pos[1], y));
+        }
     }
 
     #[test]

@@ -4,7 +4,9 @@ use godot::prelude::*;
 
 use super::furnish::furnish;
 use super::grid::Grid;
+use super::grundriss;
 use super::layout::Plan;
+use super::wohnung;
 
 fn rect4(rect: Rect2) -> [f64; 4] {
     let (p, s) = (rect.position, rect.size);
@@ -55,6 +57,95 @@ impl InteriorPlanNative {
             "door_x" => plan.door(),
             "has_lift" => lift.is_some(),
             "lift" => v3([at[0], 0.0, at[1]]),
+        }
+    }
+
+    /// Apartment doors of floor `index`: Array of {nr, pos: Vector3, rein: Vector3, breite, tiefe}.
+    #[func]
+    fn units(rect: Rect2, door_x: f64, floors: i64, height: f64, index: i64) -> VarArray {
+        let plan = Plan {
+            rect: rect4(rect),
+            door_x,
+            floors: floors.max(1),
+            height,
+        };
+        plan.units(index)
+            .iter()
+            .map(|u| {
+                vdict! {
+                    "nr" => u.nr,
+                    "pos" => v3([u.pos[0], 0.0, u.pos[1]]),
+                    "rein" => v3([u.inward[0], 0.0, u.inward[1]]),
+                    "breite" => u.width,
+                    "tiefe" => u.depth,
+                }
+                .to_variant()
+            })
+            .collect()
+    }
+
+    /// What is known of apartment `address` without a server: {name, zimmer, flaeche,
+    /// preis, miete, bewohner, vermietet, stil}; {} for a bad address.
+    #[func]
+    fn flat_offer(address: GString) -> VarDictionary {
+        let Some(a) = wohnung::adresse(&address.to_string()) else {
+            return VarDictionary::new();
+        };
+        let z = wohnung::zuschnitt(&a);
+        let (who, rented) = wohnung::bewohner(&a);
+        vdict! {
+            "name" => &GString::from(z.name().as_str()),
+            "zimmer" => z.zimmer as i64,
+            "flaeche" => z.flaeche(),
+            "preis" => wohnung::preis(&a),
+            "miete" => wohnung::miete(&a),
+            "bewohner" => &GString::from(who.as_str()),
+            "vermietet" => rented,
+            "stil" => &GString::from(z.stil.name()),
+        }
+    }
+
+    /// Plan of apartment `address`, at least `min_size` (width, depth):
+    /// {blocks, roles, lights, rooms: Array of {name, rect: Rect2}, size: Vector3, door_x}.
+    #[func]
+    fn flat(address: GString, min_size: Vector2) -> VarDictionary {
+        let Some(a) = wohnung::adresse(&address.to_string()) else {
+            return VarDictionary::new();
+        };
+        let g = grundriss::plan(
+            &wohnung::zuschnitt(&a),
+            f64::from(min_size.x),
+            f64::from(min_size.y),
+        );
+        let mut blocks = PackedVector3Array::new();
+        let mut roles = PackedInt32Array::new();
+        for b in &g.blocks {
+            blocks.push(v3(b.min));
+            blocks.push(v3(b.max));
+            roles.push(b.role as i32);
+        }
+        let lights: PackedVector3Array = g.lights.iter().map(|&l| v3(l)).collect();
+        let rooms: VarArray = g
+            .raeume
+            .iter()
+            .map(|r| {
+                let rect = Rect2::new(
+                    Vector2::new(r.rect[0] as f32, r.rect[1] as f32),
+                    Vector2::new(
+                        (r.rect[2] - r.rect[0]) as f32,
+                        (r.rect[3] - r.rect[1]) as f32,
+                    ),
+                );
+                vdict! { "name" => &GString::from(r.name), "rect" => rect }.to_variant()
+            })
+            .collect();
+        vdict! {
+            "blocks" => &blocks,
+            "roles" => &roles,
+            "lights" => &lights,
+            "rooms" => &rooms,
+            "size" => v3([g.breite, g.hoehe, g.tiefe]),
+            "door_x" => g.tuer_x,
         }
     }
 

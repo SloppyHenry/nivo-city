@@ -8,6 +8,7 @@
 #[allow(dead_code)]
 pub mod besitz;
 pub mod eauto;
+pub mod eigentum;
 pub mod einrichtung;
 mod einrichtung_node;
 // Handing out devices and cases is only used by tests until shops exist.
@@ -52,6 +53,8 @@ pub struct Leben {
     pub ruf: Ruf,
     pub immobilien: Vec<Immobilie>,
     pub fahrzeuge: Vec<Fahrzeug>,
+    /// Bought apartments (`eigentum.rs`).
+    pub eigentum: Vec<eigentum::Eigentum>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schicht: Option<Schicht>,
     pub kontakte: Vec<Kontakt>,
@@ -82,6 +85,7 @@ impl Leben {
             ruf: Ruf::default(),
             immobilien: Vec::new(),
             fahrzeuge: Vec::new(),
+            eigentum: Vec::new(),
             schicht: None,
             kontakte: kontakte::start_kontakte(jetzt),
             handys: vec![geraet::KATALOG.start.clone()],
@@ -128,6 +132,9 @@ pub enum Fehler {
     LaedtNicht,
     ZuWenigGeld,
     SaeuleUnbekannt,
+    WohnungUnbekannt,
+    WohnungVermietet,
+    WohnungSchonFrei,
 }
 
 impl Fehler {
@@ -161,6 +168,9 @@ impl Fehler {
             Fehler::LaedtNicht => "Dein Auto lädt gerade nicht",
             Fehler::ZuWenigGeld => "Dafür reicht dein Bargeld nicht",
             Fehler::SaeuleUnbekannt => "Diese Ladesäule gibt es nicht",
+            Fehler::WohnungUnbekannt => "Diese Wohnung gibt es nicht",
+            Fehler::WohnungVermietet => "Die Wohnung ist schon vermietet",
+            Fehler::WohnungSchonFrei => "Die Wohnung ist schon frei",
         }
     }
 }

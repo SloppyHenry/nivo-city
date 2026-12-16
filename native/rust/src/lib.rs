@@ -12,7 +12,7 @@ use godot::prelude::*;
 mod car_gaps;
 mod editor_fast;
 mod fern;
-mod interior;
+pub(crate) mod interior;
 mod interior_slice;
 mod iroh_lan;
 mod iroh_link;
