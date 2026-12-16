@@ -89,6 +89,8 @@ func free_ahead(others: Array[Vehicle]) -> float:
 	var half := car.model.laenge_m * 0.5 if car.model != null else 2.0
 	var free := INF
 	for v: Vehicle in others:
+		if not v.visible:
+			continue  # on a guest: not reported by the server, its position is stale
 		var rel := Vector2(v.position.x, v.position.z) - at
 		var along := rel.dot(f)
 		if along <= 0.0 or along > AHEAD_M or absf(rel.cross(f)) > AHEAD_SIDE:
