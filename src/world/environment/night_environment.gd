@@ -25,6 +25,9 @@ const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.6, 0.3, 0.15, 0.08]
 ## the warm glow map 0.16 gives a soft beige haze instead.
 const GLOW_BLOOM: float = 0.16
 ## How strongly the glow is tinted with [constant NeonPalette.CITY_GLOW_TINT].
+## Upper limit of the brightness a pixel feeds into the glow. Default 12 let
+## a lamp head right in front of the camera flood the whole picture.
+const GLOW_LUMINANCE_CAP: float = 2.5
 const GLOW_TINT_STRENGTH: float = 0.85
 ## The reference blends its bloom after the tonemap (UnrealBloomPass).
 ## Godot's glow is a multi-level blur and blends the result as "Mix" by default
@@ -40,19 +43,18 @@ const FOG_AMOUNT_PER_SETTING: float = 2.5
 const FOG_DEPTH_CURVE: float = 0.2
 ## Godot has no hemisphere light. The ambient light is the sum of the
 ## sky share (0.55 as in the reference) and the fill color (0.35 as in the reference).
-## The energy 2.1 brightens the unlit facades next to the lamps,
+## The energy 1.6 brightens the unlit facades next to the lamps,
 ## which the real lights don't reach.
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 2.1
+const AMBIENT_ENERGY: float = 1.6
 const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
 ## the same values below 1.0. The cores in "street_lamps" and "neon_signs" are
 ## therefore brighter than in the reference – only then does the glow share reach its value.
 const TONEMODE := Environment.TONE_MAPPER_ACES
-## 1.0 together with the box lanterns on every grid street blew the streets out.
-const EXPOSURE: float = 0.85
+const EXPOSURE: float = 1.0
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
 const MOON_ENERGY: float = 0.45
@@ -109,6 +111,7 @@ func _create_environment() -> Environment:
 	env.glow_enabled = true
 	env.glow_blend_mode = GLOW_BLEND_MODE
 	env.glow_hdr_threshold = GLOW_THRESHOLD
+	env.glow_hdr_luminance_cap = GLOW_LUMINANCE_CAP
 	for i: int in GLOW_LEVELS.size():
 		env.set_glow_level(i + 1, GLOW_LEVELS[i])
 	env.glow_bloom = GLOW_BLOOM
@@ -161,11 +164,11 @@ static func make_sky_material() -> ShaderMaterial:
 	return mat
 
 
-## Cool moonlight with shadows; the orientation is done via the transform.
+## Neutral cream moonlight with shadows; the orientation is done via the transform.
 func _create_moon() -> DirectionalLight3D:
 	var light := DirectionalLight3D.new()
 	light.name = "MoonLight"
-	light.light_color = NeonPalette.MOON
+	light.light_color = NeonPalette.CITY_MOON
 	light.light_energy = MOON_ENERGY
 	light.light_specular = MOON_SPECULAR
 	# Two shadow cascades instead of four: enough for 60 m, and every cascade

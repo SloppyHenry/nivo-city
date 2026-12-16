@@ -15,10 +15,13 @@ const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
 ## The 3D city's night light: the colors above, only a hair warmer. The earlier
 ## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
-## intense magenta-salmon; the ground stays violet, warmth comes from the lights.
-const CITY_AMBIENT := Color("302250")
-const CITY_AMBIENT_SKY := Color("503c8e")
-const CITY_FOG := Color("1e0c33")
+## intense magenta-salmon. Now a neutral grey-violet sky share and a grey-brown
+## fill, so facades read beige/cream instead of pink; the sky itself stays violet.
+const CITY_AMBIENT := Color("3a3028")
+const CITY_AMBIENT_SKY := Color("4a4258")
+const CITY_FOG := Color("1a1424")
+## Moonlight in the city: neutral cream instead of the cool UI color MOON.
+const CITY_MOON := Color("f0ebe0")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
 ## neon stays pink instead of turning salmon red), and where the color curve
 ## maps mid gray (0.6) and white: midtones only a touch warmer (taking blue out
@@ -54,6 +57,18 @@ const WINDOW_WARM := Color("ffd38a")
 const WINDOW_COOL := Color("8fe8ff")
 const WINDOW_MAGENTA := Color("ff8bf0")
 const WINDOW_DARK := Color("0d0c16")
+## Lit windows of the 3D city: homely golden tones only. The GLB panes come in
+## cyan, pink, green and violet (glaslicht_*); under the warm grade pink turned
+## salmon and cyan cold. [method home_window] maps every pane onto one of these
+## shades (honey, amber, cream, candle) – yellow-gold, no red cast.
+const WINDOW_HOME: Array[Color] = [
+	Color("ffcf85"),
+	Color("ffbd6a"),
+	Color("ffe1b4"),
+	Color("ffc679"),
+]
+## Second window tone of the build far stage instead of the cool one.
+const WINDOW_CREAM := Color("ffe1b4")
 const ROOF := Color("0b0910")
 const ROOF_PROP := Color("24202e")
 
@@ -94,8 +109,11 @@ const NEON_COLORS: Array[Color] = [
 const SIGN_PANEL := Color("05030a")
 
 # --- Licht & Signale ------------------------------------------------------
-const LAMP_WARM := Color("ffc070")
+## Golden rather than orange: on the violet walls orange light read as salmon.
+const LAMP_WARM := Color("ffcc85")
 const LAMP_COOL := Color("9fe6ff")
+## Every fourth street lamp: warm white instead of cool, for a little variety.
+const LAMP_SOFT := Color("ffe6c4")
 const SIGNAL_RED := Color("ff2a3a")
 const SIGNAL_YELLOW := Color("ffb020")
 const SIGNAL_GREEN := Color("2aff8a")
@@ -156,6 +174,12 @@ const GLOW_ENERGY_DEFAULT := 3.0
 ## Returns an HDR color (values > 1) that the glow effect picks up.
 static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
 	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+
+
+## Warm window tone for a GLB pane color: stable per original color, so a
+## building keeps its mix of shades.
+static func home_window(original: Color) -> Color:
+	return WINDOW_HOME[absi(original.to_html(false).hash()) % WINDOW_HOME.size()]
 
 
 ## Surface as in the look reference: the color is multiplied by [energy] in linear
