@@ -4,7 +4,7 @@ extends PanelContainer
 ## a short hint and a live line how many phones are connected. Hidden without a host.
 
 ## Pixels per QR module (640 × 360 canvas: about 120 px for the code).
-const MODULE_PX := 2
+const MODULE_PX := 1
 const PULSE_SECONDS := 1.6
 
 var _code: TextureRect
@@ -17,16 +17,13 @@ var _time: float = 0.0
 func _init() -> void:
 	name = "PhonePairCard"
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
+	add_theme_stylebox_override("panel", NeonMenuStyle.panel(6.0))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	add_child(col)
-	var brand := _label("NIVOS", NeonPalette.NEON_CYAN, UiFonts.mono_medium())
-	col.add_child(brand)
-	var title := Label.new()
-	title.text = "HANDY KOPPELN"
-	title.theme_type_variation = UiTheme.MENU_TITLE
+	var title := _label("HANDY KOPPELN", NeonPalette.NEON_CYAN, UiFonts.mono_medium())
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var frame := PanelContainer.new()
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -36,9 +33,7 @@ func _init() -> void:
 	_code.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_code.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	frame.add_child(_code)
-	var hint := _label(
-		"Mit NivOS oder der Handykamera\nscannen – ohne Konto.", NeonPalette.UI_TEXT_DIM
-	)
+	var hint := _label("Mit dem Handy scannen", NeonPalette.UI_TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(hint)
 	var row := HBoxContainer.new()
@@ -76,7 +71,7 @@ func _refresh(delta: float) -> void:
 	_status.text = (
 		("%d Handy verbunden" % count if count == 1 else "%d Handys verbunden" % count)
 		if on
-		else "Wartet auf dein Handy …"
+		else "Wartet auf Handy …"
 	)
 	_time = fmod(_time + delta, PULSE_SECONDS)
 	var color := NeonPalette.SIGNAL_GREEN if on else NeonPalette.NEON_CYAN
@@ -95,7 +90,7 @@ static func _frame_style() -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = NeonPalette.UI_TEXT
 	b.set_corner_radius_all(6)
-	b.set_content_margin_all(7)
+	b.set_content_margin_all(4)
 	b.border_color = Color(NeonPalette.NEON_CYAN, 0.9)
 	b.set_border_width_all(1)
 	b.shadow_color = Color(NeonPalette.NEON_CYAN, 0.35)

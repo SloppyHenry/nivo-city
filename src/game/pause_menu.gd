@@ -3,6 +3,10 @@ extends MenuScreen
 ## In-game pause menu: resume, appearance, save, load, build, main menu,
 ## settings, quit.
 
+## The entries are short: a narrow list.
+const LIST_WIDTH := 150.0
+## Distance of the phone card from the screen corner.
+const MARGIN := 10.0
 const SETTINGS_MENU := "res://src/ui/settings_menu/settings_menu.tscn"
 
 var session: GameSession
@@ -26,20 +30,20 @@ func _ready() -> void:
 	add_button("Hauptmenü", session.to_main_menu)
 	add_button("Einstellungen", _open_settings)
 	add_button("Beenden", session.quit_game)
+	set_list_width(LIST_WIDTH)
 	_add_phone_card()
 	focus_first()
 
 
-## The phone pairing code beside the buttons; it hides itself without a local game.
+## The phone pairing code small in the bottom right corner; it hides itself without a local game.
 func _add_phone_card() -> void:
-	var center := panel.get_parent()
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.remove_child(panel)
-	row.add_child(panel)
-	row.add_child(PhonePairCard.new())
-	center.add_child(row)
+	var card := PhonePairCard.new()
+	card.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		card.set_offset(side, -MARGIN)
+	add_child(card)
 
 
 ## In multiplayer there is only the server's world state.
@@ -50,6 +54,8 @@ func _add_save_buttons() -> void:
 		add_button("Laden …", _open_save.bind(false))
 	elif session.net.is_host():
 		add_button("Welt speichern (F5)", _quick)
+	if session.client != null and (session.net == null or session.net.is_host()):
+		add_button("Wetter …", _open_weather)
 
 
 ## The same editor as for a new game, over the world; the name is fixed.
@@ -62,6 +68,15 @@ func _open_look() -> void:
 	editor.confirmed.connect(_on_look)
 	_sub = editor
 	add_child(editor)
+
+
+## Weather of the world (host and single player).
+func _open_weather() -> void:
+	var screen := WeatherScreen.new()
+	screen.client = session.client
+	screen.closed.connect(_close_sub)
+	_sub = screen
+	add_child(screen)
 
 
 ## Settings over the world; they save and remove themselves.

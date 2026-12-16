@@ -63,6 +63,11 @@ func set_title(text: String) -> void:
 	_title.text = text.to_upper()
 
 
+## Width of the list area (screen width 640); the default fits long entries.
+func set_list_width(pixels: float) -> void:
+	_scroll.custom_minimum_size.x = pixels
+
+
 ## Maximum height of the list area (screen height 360); below that it grows with the content.
 func limit_height(pixels: float) -> void:
 	_max_height = pixels
