@@ -70,7 +70,8 @@ cmd_status() {
   echo "Other branches with unmerged commits:"
   git for-each-ref --format='%(refname:short)' refs/heads | grep -v -E '^(main|task/|ready/|integration/)' |
     while read -r b; do
-      git merge-base -q origin/main "$b" >/dev/null 2>&1 || continue  # unrelated old history
+      git merge-base origin/main "$b" >/dev/null 2>&1 || continue  # unrelated old history
+      git merge-base --is-ancestor "$b" main && continue  # already in local main
       local n; n="$(git rev-list --count "origin/main..$b")"
       [ "$n" -gt 0 ] && echo "  $b  +$n  $(git log -1 --format='%cs %s' "$b")"
     done
@@ -80,6 +81,7 @@ cmd_status() {
     git status --short | head -15 | sed 's/^/    /'
   fi
   [ -f "$REPORT" ] && { echo "Last integration:"; sed 's/^/  /' "$REPORT"; }
+  return 0
 }
 
 # Lint findings as "file: message" (no line numbers), for a folder.
