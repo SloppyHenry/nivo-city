@@ -20,9 +20,7 @@ const SPIN_DAMP := 4.0
 
 var avatar: Avatar
 var cam: AvatarCamera
-## Optional pinned figure style (`SettingsOptions.FigureStyle`); -1 follows Settings.
-var style_override: int = -1
-## Gentle continuous rotation in rad/s (used in style picker previews).
+## Gentle continuous rotation in rad/s.
 var auto_spin: float = 0.0
 var _spin: float = 0.0
 
@@ -84,7 +82,6 @@ func ensure_built() -> void:
 	floor_mesh.material_override = mat
 	add_child(floor_mesh)
 	avatar = Avatar.new()
-	avatar.style_override = style_override
 	add_child(avatar)
 	cam = AvatarCamera.new()
 	add_child(cam)

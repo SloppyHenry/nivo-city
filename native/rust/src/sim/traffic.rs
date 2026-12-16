@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use super::car_damage::Damage;
 use super::driver::{CAR_LENGTH, Driver, LEAD_RANGE, LEAD_WIDTH, Route, World};
 use super::follow::Follow;
 use super::gate::Gate;
@@ -13,6 +14,7 @@ use super::lights::Lights;
 use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
+use super::traffic_wreck::Wreck;
 use crate::car_gaps::{gap, pair_gap};
 
 pub const MIN_SPAWN_DISTANCE: f32 = 8.0;
@@ -43,6 +45,13 @@ pub struct TrafficSim {
     pub moved: Vec<bool>,
     /// Display pose per car ([`Follow`], display only).
     pub follow: Vec<Follow>,
+    /// Per car: knocked off its lane by the player ([`super::traffic_wreck`]).
+    pub wrecks: Vec<Option<Wreck>>,
+    /// Per car and for the player's car: dents and how wrecked it is.
+    pub damage: Vec<Damage>,
+    pub player_damage: Damage,
+    /// Building walls sliding wrecks stop at.
+    pub walls: super::walls::Walls,
     next_id: i64,
     frame: u64,
     pub shifts: i64,
@@ -62,6 +71,10 @@ impl TrafficSim {
             road_offset: 0.0,
             moved: Vec::new(),
             follow: Vec::new(),
+            wrecks: Vec::new(),
+            damage: Vec::new(),
+            player_damage: Damage::default(),
+            walls: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -104,6 +117,8 @@ impl TrafficSim {
                 self.follow.push(f);
                 self.drivers.push(d);
                 self.moved.push(true);
+                self.wrecks.push(None);
+                self.damage.push(Damage::default());
                 out.push(self.rng.randi_range(0, colors - 1));
                 self.next_id += 1;
             }
@@ -126,13 +141,20 @@ impl TrafficSim {
         d.release_gate(&mut self.gate);
         self.moved.remove(i);
         self.follow.remove(i);
+        self.wrecks.remove(i);
+        self.damage.remove(i);
     }
 
     /// `VehicleTraffic.step`. `levels` per car (if one is missing: full level), `extra` further
     /// obstacles (player and guest cars).
     pub fn step(&mut self, delta: f64, levels: &[u8], extra: &[[f32; 2]], now_ms: i64) {
         let net = self.net.clone();
-        let pos: Vec<[f32; 2]> = self.drivers.iter().map(|d| d.position(&net)).collect();
+        let pos: Vec<[f32; 2]> = (self.drivers.iter().enumerate())
+            .map(|(i, d)| match self.wrecks[i] {
+                Some(_) => self.pose(i).at,
+                None => d.position(&net),
+            })
+            .collect();
         let head: Vec<[f32; 2]> = self.drivers.iter().map(|d| d.heading(&net)).collect();
         let tick = self.frame.is_multiple_of(COARSE_EVERY);
         if self.frame.is_multiple_of(SHIFT_EVERY) {
@@ -152,7 +174,7 @@ impl TrafficSim {
         };
         for (i, d) in self.drivers.iter_mut().enumerate() {
             let lvl = levels.get(i).copied().unwrap_or(FULL);
-            let run = !(lvl == SLEEP || (lvl == COARSE && !tick));
+            let run = !(lvl == SLEEP || (lvl == COARSE && !tick)) && self.wrecks[i].is_none();
             self.moved[i] = run;
             if run {
                 let dt = if lvl == COARSE {
@@ -164,6 +186,7 @@ impl TrafficSim {
                 self.follow[i].update(&net, d.position(&net), d.piece, d.next_piece, d.s);
             }
         }
+        self.step_wrecks(delta as f32);
         self.frame += 1;
     }
 
@@ -182,8 +205,8 @@ impl TrafficSim {
             gate: &mut self.gate,
             rng: &mut self.rng,
         };
-        for d in self.drivers.iter_mut() {
-            if !d.wants_shift(net) {
+        for (d, wreck) in self.drivers.iter_mut().zip(&self.wrecks) {
+            if wreck.is_some() || !d.wants_shift(net) {
                 continue;
             }
             let side = net.pieces[d.piece as usize].side;

@@ -15,7 +15,7 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 	if GameContext.net_mode != GameContext.Net.NONE:
 		game.net = NetSession.new()
 		game.net.name = "NetSession"
-		game.net.setup(game, game.host, world.get_node("GameClient") as GameClient)
+		game.net.setup(game, world.get_node("GameClient") as GameClient)
 		game.add_child(game.net)
 	_show_status_in_play(build, world.get_node("Hud/HudView") as HudView)
 	if GameContext.open_new_map:

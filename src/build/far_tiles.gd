@@ -19,7 +19,7 @@ func build(placements: Array[GlbPlacement]) -> int:
 	_mat = mat
 	mat.shader = SHADER
 	mat.set_shader_parameter("window_warm", NeonPalette.WINDOW_WARM)
-	mat.set_shader_parameter("window_cool", NeonPalette.WINDOW_COOL)
+	mat.set_shader_parameter("window_cool", NeonPalette.WINDOW_CREAM)
 	mat.set_shader_parameter("accent_a", NeonPalette.NEON_PINK)
 	mat.set_shader_parameter("accent_b", NeonPalette.NEON_CYAN)
 	mat.set_shader_parameter("accent_c", NeonPalette.NEON_VIOLET)

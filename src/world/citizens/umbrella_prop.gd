@@ -10,6 +10,11 @@ const POLE := 1.5
 ## Canopy underside above the hand, and the gap kept above hair and hats (m).
 const LIFT := 1.05
 const CLEARANCE := 0.12
+## Neon glow of rim and pattern, and the patterns: rim only, rim with
+## spokes, rim with an inner ring.
+const GLOW := 2.2
+enum Pattern { RIM, SPOKES, RING }
+const SPOKES := 8
 
 static var _meshes: Dictionary[int, ArrayMesh] = {}
 
@@ -21,7 +26,12 @@ var head_top := -1.0
 func _init(color_index: int) -> void:
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh = build(posmod(color_index, NeonPalette.UMBRELLAS.size()))
+	mesh = build(posmod(color_index, variants()))
+
+
+## Number of looks: canopy color × neon color × pattern.
+static func variants() -> int:
+	return NeonPalette.UMBRELLAS.size() * NeonPalette.NEON_COLORS.size() * Pattern.size()
 
 
 func _process(_delta: float) -> void:
@@ -38,13 +48,16 @@ func _process(_delta: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), at)
 
 
-## Stepped dome plus pole; one mesh per color, shared by all umbrellas.
+## Stepped dome with neon rim (and pattern) plus pole; one mesh per look, shared.
 static func build(index: int) -> ArrayMesh:
 	if _meshes.has(index):
 		return _meshes[index]
-	var out := ArrayMesh.new()
-	var canopy := SurfaceTool.new()
-	canopy.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cloth := NeonPalette.UMBRELLAS[index % NeonPalette.UMBRELLAS.size()]
+	var rest := index / NeonPalette.UMBRELLAS.size()
+	var neon := NeonPalette.NEON_COLORS[rest % NeonPalette.NEON_COLORS.size()]
+	var pattern := (rest / NeonPalette.NEON_COLORS.size()) % Pattern.size()
+	var canopy := _begin()
+	var glow := _begin()
 	var cell := BoxMesh.new()
 	cell.size = Vector3(VOXEL, VOXEL * 0.6, VOXEL)
 	for x: int in range(-RADIUS, RADIUS + 1):
@@ -54,22 +67,49 @@ static func build(index: int) -> ArrayMesh:
 				continue
 			# Dome: higher in the middle, the rim hangs down.
 			var y := LIFT + 0.3 * (1.0 - pow(r / RADIUS, 2.0))
-			canopy.append_from(cell, 0, Transform3D(Basis(), Vector3(x * VOXEL, y, z * VOXEL)))
+			var lit := is_neon(x, z, r, pattern)
+			var tool := glow if lit else canopy
+			tool.append_from(cell, 0, Transform3D(Basis(), Vector3(x * VOXEL, y, z * VOXEL)))
+	var out := ArrayMesh.new()
 	canopy.commit(out)
-	out.surface_set_material(0, _material(NeonPalette.UMBRELLAS[index]))
-	var pole := SurfaceTool.new()
-	pole.begin(Mesh.PRIMITIVE_TRIANGLES)
+	out.surface_set_material(0, _material(cloth, false))
+	glow.commit(out)
+	out.surface_set_material(1, _material(neon, true))
+	var pole := _begin()
 	var stick := BoxMesh.new()
 	stick.size = Vector3(0.025, POLE, 0.025)
 	pole.append_from(stick, 0, Transform3D(Basis(), Vector3(0, LIFT - POLE * 0.5 + 0.2, 0)))
 	pole.commit(out)
-	out.surface_set_material(1, _material(NeonPalette.UMBRELLA_POLE))
+	out.surface_set_material(2, _material(NeonPalette.UMBRELLA_POLE, false))
 	_meshes[index] = out
 	return out
 
 
-static func _material(color: Color) -> StandardMaterial3D:
+## Whether the canopy voxel at [param x], [param z] (distance [param r]) glows.
+static func is_neon(x: int, z: int, r: float, pattern: int) -> bool:
+	if r > RADIUS - 0.7:
+		return true
+	match pattern:
+		Pattern.SPOKES:
+			var a := fposmod(atan2(float(z), float(x)) * SPOKES / TAU, 1.0)
+			return r > 1.5 and (a < 0.12 or a > 0.88)
+		Pattern.RING:
+			return absf(r - RADIUS * 0.5) < 0.6
+	return false
+
+
+static func _begin() -> SurfaceTool:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+
+static func _material(color: Color, neon: bool) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.45
+	if neon:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = GLOW
 	return mat

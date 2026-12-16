@@ -22,7 +22,8 @@ var _since := 0.0
 func setup(avatar: Node3D, skeleton: Skeleton3D) -> void:
 	_avatar = avatar
 	pose.avatar_root = avatar
-	skeleton.add_child(pose)
+	if skeleton != null:
+		skeleton.add_child(pose)
 	_prop.top_level = true
 	_prop.visible = false
 	add_child(_prop)

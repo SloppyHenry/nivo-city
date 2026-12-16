@@ -21,8 +21,6 @@ var config: AvatarConfig
 
 var _stage: AvatarStage
 var _problem: Label
-var _style_voxel: NeonButton
-var _style_smooth: NeonButton
 var _name: String
 var _locked: bool
 var _confirm_text: String
@@ -56,7 +54,7 @@ func _ready() -> void:
 	main.add_child(left)
 	panel = AvatarCategoryPanel.new()
 	left.add_child(panel)
-	panel.setup(AvatarCheck.catalog(), _is_smooth())
+	panel.setup(AvatarCheck.catalog())
 	main.add_child(_build_preview())
 	var foot := PanelContainer.new()
 	foot.add_child(_build_bar())
@@ -81,31 +79,11 @@ func preview() -> Avatar:
 ## Rolls a new figure (the name stays).
 func randomize_avatar() -> void:
 	config = AvatarProfile.generate(_rng.randi() % 1000000)
-	if _is_smooth():
-		var outfits := V2Mapping.CASUAL_OUTFITS
-		config.v2_outfit = outfits[_rng.randi() % outfits.size()]
-		config.v2_form = ""
+	var outfits := V2Mapping.CASUAL_OUTFITS
+	config.v2_outfit = outfits[_rng.randi() % outfits.size()]
+	config.v2_form = ""
 	_apply("accessoires")
 	panel.show_category(panel.current, config)
-
-
-## Switches between Pixel (Voxel) and 3D (NivopixelV2) right inside the editor.
-func set_figure_style(style: SettingsOptions.FigureStyle) -> void:
-	if Settings.data.graphics.figure_style != style:
-		Settings.data.graphics.figure_style = style
-		Settings.commit(&"graphics")
-		Settings.save()
-	var smooth := _is_smooth()
-	if _style_voxel != null and _style_smooth != null:
-		_style_voxel.button_pressed = not smooth
-		_style_smooth.button_pressed = smooth
-	var slot := panel.set_smooth_mode(smooth)
-	_stage.avatar.apply(config)
-	_select(slot, true)
-
-
-func _is_smooth() -> bool:
-	return Settings.data.graphics.figure_style == SettingsOptions.FigureStyle.SMOOTH
 
 
 ## Confirms; nothing happens without a valid name.
@@ -130,11 +108,6 @@ func _build_header() -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	head.add_child(AvatarUiStyle.title("CHARAKTER"))
-	var grp := ButtonGroup.new()
-	_style_voxel = _style_btn(grp, "Pixel", SettingsOptions.FigureStyle.VOXEL, not _is_smooth())
-	_style_smooth = _style_btn(grp, "3D-Figuren", SettingsOptions.FigureStyle.SMOOTH, _is_smooth())
-	head.add_child(_style_voxel)
-	head.add_child(_style_smooth)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
@@ -145,18 +118,6 @@ func _build_header() -> Control:
 	fps_gap.custom_minimum_size.x = 34.0
 	head.add_child(fps_gap)
 	return head
-
-
-func _style_btn(
-	grp: ButtonGroup, label: String, style: SettingsOptions.FigureStyle, active: bool
-) -> NeonButton:
-	var b := AvatarUiStyle.button(label.to_upper(), true)
-	b.button_group = grp
-	b.button_pressed = active
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.custom_minimum_size = Vector2(56, 16)
-	b.pressed.connect(set_figure_style.bind(style))
-	return b
 
 
 func _build_preview() -> Control:

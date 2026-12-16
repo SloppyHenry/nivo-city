@@ -163,37 +163,13 @@ func _on_load_pressed() -> void:
 	_open_overlay(list, _load)
 
 
-## Multiplayer: host or join as an overlay.
+## Multiplayer: join as an overlay (hosting is done by the server app).
 func _on_multiplayer_pressed() -> void:
 	if SceneRouter.is_busy():
 		return
 	var screen := MultiplayerScreen.new()
-	screen.host_chosen.connect(_on_host_chosen.bind(screen))
 	screen.join_ready.connect(_on_join_ready)
 	_open_overlay(screen, _multi)
-
-
-## Hosting: map choice over the multiplayer screen.
-func _on_host_chosen(below: MultiplayerScreen) -> void:
-	var picker := MapPicker.new()
-	picker.allow_new = false
-	picker.map_chosen.connect(func(dir: String) -> void: _ask_host(picker, dir))
-	picker.closed.connect(
-		func() -> void:
-			picker.queue_free()
-			below.visible = true
-			below.host_button.grab_focus()
-	)
-	below.visible = false
-	add_child(picker)
-
-
-## Host dialog (password, public, maximum) over the map choice.
-func _ask_host(picker: MapPicker, dir: String) -> void:
-	var dialog := HostDialog.new()
-	dialog.confirmed.connect(func() -> void: _start_net(dir, GameContext.Net.HOST))
-	dialog.closed.connect(dialog.queue_free)
-	picker.add_child(dialog)
 
 
 func _on_join_ready(dir: String) -> void:
@@ -205,8 +181,6 @@ func _start_net(dir: String, mode: GameContext.Net) -> void:
 		return
 	EventBus.game_started.emit()
 	MultiplayerScreen.apply_to_context(mode)
-	if mode == GameContext.Net.HOST:
-		HostDialog.apply()
 	SaveLauncher.begin(dir)
 
 

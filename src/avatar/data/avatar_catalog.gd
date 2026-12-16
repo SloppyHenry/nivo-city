@@ -138,7 +138,6 @@ const WORK: Dictionary = {
 const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske", "kochmuetze"]
 ## Accessory test sheet: every four figures share the same body (Blender `zubehoer_test`); the
 ## comparison figure for the difference is the one four places further. Matched by name.
-## Wheelchair: the avatar swaps its clips for it ([constant Avatar.WHEELCHAIR_FILE]).
 const NO_ACCESSORY: Array[String] = []
 
 var _options: Dictionary = {}

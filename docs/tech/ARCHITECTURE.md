@@ -25,7 +25,7 @@ res://
 ├── src/
 │   ├── autoload/          # ONLY the 3 allowed singletons (see 3.)
 │   ├── avatar/            # Player figure: Avatar, AvatarMotion (clips), LookModifier, MonitorFace
-│   │   ├── build/         # PartExtractor (parts from the GLBs onto one skeleton), AvatarColors
+│   │   ├── build/         # AvatarColors (figures themselves: v2/ — V2Rig, V2Mapping, V2Materials)
 │   │   └── data/          # AvatarConfig, AvatarCatalog, AvatarGenerator, AvatarCheck, AvatarProfile, AvatarStore
 │   ├── core/              # Cross-cutting: palette, state machine, settings, audio, helpers
 │   ├── game/              # Game session: pause, saves, NetSession, MapMatch

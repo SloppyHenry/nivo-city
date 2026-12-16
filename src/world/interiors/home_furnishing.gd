@@ -90,15 +90,14 @@ func state() -> Dictionary:
 	return _state
 
 
-## Local position of the editor trigger (first wall picture, else wand_slot_0, else west wall).
+## Local position of the editor trigger (wall TV by the entrance, else first wall picture,
+## else wand_slot_0, else west wall).
 func trigger_local_pos(room: InteriorRoom) -> Vector3:
-	for entry: Variant in _state.get("moebel", []):
-		if (
-			entry is Dictionary
-			and str((entry as Dictionary).get("teil", "")).begins_with("wandbild")
-		):
-			var d := entry as Dictionary
-			return Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
+	for prefix: String in ["fernseher_wand", "wandbild"]:
+		for entry: Variant in _state.get("moebel", []):
+			if entry is Dictionary and str((entry as Dictionary).get("teil", "")).begins_with(prefix):
+				var d := entry as Dictionary
+				return Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
 	if room != null and room.model != null:
 		var slots: Variant = room.model.room_meta.get("wand_slots")
 		if slots is Array and not (slots as Array).is_empty():

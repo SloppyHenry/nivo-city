@@ -11,7 +11,7 @@ static func share(game: GameSession) -> void:
 		var view := node as WeatherView
 		if view.clock.is_valid():
 			continue
-		if game.host != null and (game.net == null or game.net.is_host()):
+		if game.host != null and game.net == null:
 			view.clock = game.host.clock_seconds
 		elif game.client.server_time.known:
 			view.clock = func() -> float: return game.client.server_time.seconds

@@ -52,9 +52,7 @@ func _add_save_buttons() -> void:
 		add_button("Schnellspeichern (F5)", _quick)
 		add_button("Speichern …", _open_save.bind(true))
 		add_button("Laden …", _open_save.bind(false))
-	elif session.net.is_host():
-		add_button("Welt speichern (F5)", _quick)
-	if session.client != null and (session.net == null or session.net.is_host()):
+	if session.client != null and session.net == null:
 		add_button("Wetter …", _open_weather)
 
 

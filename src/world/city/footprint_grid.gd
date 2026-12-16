@@ -64,6 +64,15 @@ func add_all(polys: Array[PackedVector2Array]) -> void:
 		add(p)
 
 
+## Footprints at least [param min_top] high (m, top edge), e.g. to hand them to Rust.
+func polys(min_top: float = 0.0) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for id: int in _polys.size():
+		if _tops[id] >= min_top:
+			out.append(_polys[id])
+	return out
+
+
 ## true if [poly] intersects one of the occupied footprints.
 func overlaps(poly: PackedVector2Array) -> bool:
 	var box := GlbPlacement.bounds(poly)

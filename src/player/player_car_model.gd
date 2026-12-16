@@ -85,7 +85,13 @@ func show_plan(plan: Dictionary) -> void:
 
 ## Caps the GLB's own lights to a soft glow without shadows.
 func _tame_lights() -> void:
-	for light: Light3D in scene.find_children("*", "Light3D", true, false):
+	tame_lights(scene)
+
+
+## Caps the lights inside any GLB scene [param root]: Blender exports watts
+## (thousands), which flood the whole picture with white in Godot.
+static func tame_lights(root: Node) -> void:
+	for light: Light3D in root.find_children("*", "Light3D", true, false):
 		light.light_energy = minf(light.light_energy, GLB_LIGHT_ENERGY)
 		light.shadow_enabled = false
 		if light is OmniLight3D:

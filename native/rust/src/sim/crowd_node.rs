@@ -5,6 +5,7 @@ use godot::prelude::*;
 use super::crowd::{Crowd, Graph, State as CrowdState};
 use super::crowd_dogs;
 use super::crowd_groups;
+use super::crowd_hit;
 use super::crowd_places;
 use super::crowd_routine;
 use super::crowd_social;
@@ -22,7 +23,7 @@ pub struct CrowdSimNative {
 }
 
 /// Werte je Person in [`CrowdSimNative::state`].
-const CROWD_STRIDE: usize = 20;
+const CROWD_STRIDE: usize = 25;
 
 #[godot_api]
 impl CrowdSimNative {
@@ -277,18 +278,66 @@ impl CrowdSimNative {
                 | (((w.soc.greet_left > 0.0) as u8) << 2)
                 | (((w.soc.stumble_left > 0.0) as u8) << 3)
                 | ((w.dog.as_ref().is_some_and(|d| d.bark_left > 0.0) as u8) << 4)
-                | pose_flags(crowd_visits::pose(c, i).0);
+                | if w.hit.code() == 2 {
+                    192
+                } else {
+                    pose_flags(crowd_visits::pose(c, i).0)
+                };
             let o = crowd_social::offset(c, i);
             body.extend_from_slice(&(i as u16).to_le_bytes());
             body.extend_from_slice(&q_xz(w.pos[0] + o[0]).to_le_bytes());
             body.extend_from_slice(&q_xz(w.pos[1] + o[1]).to_le_bytes());
-            body.push(q_yaw(w.yaw));
+            body.push(q_yaw(if w.hit.holds() { w.hit.yaw } else { w.yaw }));
             body.push(flags);
             n += 1;
         }
         let mut out = n.to_le_bytes().to_vec();
         out.extend(body);
         PackedByteArray::from(out)
+    }
+
+    /// The player's car this frame: position (xz), facing, velocity (m/s). People jump out of
+    /// its way or are knocked out.
+    #[func]
+    fn set_car(&mut self, at: Vector2, yaw: f32, vel: Vector2) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.car = Some(crowd_hit::Car {
+                at: [at.x, at.y],
+                yaw,
+                vel: [vel.x, vel.y],
+            });
+        }
+    }
+
+    /// Adds one building footprint (xz ring) to the walls thrown people stay out of.
+    #[func]
+    fn add_wall(&mut self, poly: PackedVector2Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            let pts: Vec<[f32; 2]> = poly.as_slice().iter().map(|v| [v.x, v.y]).collect();
+            c.walls.add(&pts);
+        }
+    }
+
+    /// true once walls were handed in.
+    #[func]
+    fn has_walls(&self) -> bool {
+        self.crowd.as_ref().is_some_and(|c| !c.walls.is_empty())
+    }
+
+    /// Nobody drives any more.
+    #[func]
+    fn clear_car(&mut self) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.car = None;
+        }
+    }
+
+    /// People knocked out since the last call.
+    #[func]
+    fn take_knocked(&mut self) -> i64 {
+        self.crowd
+            .as_mut()
+            .map_or(0, |c| std::mem::take(&mut c.knocked))
     }
 
     /// Per crossing 1 if someone is on it.
@@ -359,7 +408,10 @@ impl CrowdSimNative {
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
     /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
     /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left,
-    /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend), facing yaw there.
+    /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend), facing yaw there,
+    /// hit (0 none, 1 jumping aside, 2 knocked out, 3 up again), lying (0 upright, 1 flat),
+    /// way of getting up (0 none, 1 over the knees, 2 from a wall, 3 dazed), how far along (0..1),
+    /// daze of the first steps after (1 right after, 0 steady).
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(c) = &self.crowd else {
@@ -370,14 +422,19 @@ impl CrowdSimNative {
             let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
             let o = crowd_social::offset(c, i);
             let s = &w.soc;
+            let held = w.hit.holds();
             out.extend_from_slice(&[
                 w.pos[0] + o[0],
                 w.pos[1] + o[1],
-                w.ground_y as f32,
-                w.yaw,
+                w.ground_y as f32 + if held { w.hit.lift } else { 0.0 },
+                if held { w.hit.yaw } else { w.yaw },
                 w.heading[0],
                 w.heading[1],
-                w.moving as u8 as f32,
+                if held {
+                    (w.hit.phase == crowd_hit::Phase::Back) as u8 as f32
+                } else {
+                    w.moving as u8 as f32
+                },
                 (lead.state == CrowdState::Cross) as u8 as f32,
                 w.moved,
                 w.updated as u8 as f32,
@@ -388,8 +445,17 @@ impl CrowdSimNative {
             ]);
             let d = w.dog.clone().unwrap_or_default();
             out.extend_from_slice(&[d.act as u8 as f32, d.pos[0], d.pos[1], d.bark_left]);
-            let (pose, face) = crowd_visits::pose(c, i);
+            let (pose, face) = if w.hit.sits() {
+                // Slumped on the ground against a wall, back to it.
+                let y = w.hit.yaw;
+                (crowd_places::Pose::Sit, [y.sin(), y.cos()])
+            } else {
+                crowd_visits::pose(c, i)
+            };
             out.extend_from_slice(&[pose as u8 as f32, libm::atan2f(face[0], face[1])]);
+            out.extend_from_slice(&[w.hit.code() as f32, if held { w.hit.tilt } else { 0.0 }]);
+            let (rise, k) = w.hit.rise();
+            out.extend_from_slice(&[rise as f32, k, w.hit.daze()]);
         }
         PackedFloat32Array::from(out)
     }

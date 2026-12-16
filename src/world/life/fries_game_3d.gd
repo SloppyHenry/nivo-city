@@ -124,6 +124,7 @@ func _spawn_stand() -> void:
 	inst.name = "PommesbudeStand"
 	inst.position = av.global_position + fwd * 5.0
 	inst.rotation.y = av.yaw
+	PlayerCarModel.tame_lights(inst)
 	_scene.add_child(inst)
 	_stand = inst
 

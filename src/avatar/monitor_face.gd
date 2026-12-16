@@ -63,6 +63,11 @@ func attach(mesh: MeshInstance3D, color: Color) -> void:
 	_show(expression)
 
 
+## Stops driving the current mesh (heads without an atlas screen).
+func detach() -> void:
+	_mesh = null
+
+
 func set_expression(cell: String) -> void:
 	expression = cell
 	_show(expression)

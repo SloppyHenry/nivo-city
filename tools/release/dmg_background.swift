@@ -19,31 +19,33 @@ NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 let ctx = NSGraphicsContext.current!.cgContext
 ctx.scaleBy(x: s, y: s)
 
-// Himmel
-NSGradient(colors: [rgb(0x07040f), rgb(0x1a0b33), rgb(0x2e1a5c)])!
+// Sky: deep night at the top, warm amber haze at the horizon
+NSGradient(colors: [rgb(0x0a0712), rgb(0x1a1020), rgb(0x3a2318), rgb(0x5a3a1e)],
+           atLocations: [0, 0.45, 0.82, 1], colorSpace: .sRGB)!
     .draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: -90)
 
-// Sterne
+// Stars (upper sky only)
 var seed: UInt64 = 7
 func rnd() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1; return CGFloat(seed >> 33) / CGFloat(1 << 31) }
-for _ in 0..<110 {
-    rgb(0xe8e2ff, 0.25 + rnd() * 0.5).setFill()
+for _ in 0..<90 {
+    rgb(0xfff1dc, 0.15 + rnd() * 0.45).setFill()
     let d = rnd() < 0.85 ? 1.0 : 2.0
-    NSRect(x: rnd() * W, y: 150 + rnd() * (H - 150), width: d, height: d).fill()
+    NSRect(x: rnd() * W, y: 260 + rnd() * (H - 260), width: d, height: d).fill()
 }
 
-// Skyline with lit windows
-let windows: [UInt32] = [0xff3df0, 0x3df5ff, 0xffd166, 0xb48cff]
+// Skyline with warm windows, different mood per building
+let moods: [[UInt32]] = [[0xffe2b0, 0xffd08a], [0xffc46b, 0xffb04d], [0xfff3d6, 0xffe6bf], [0xffd9a0, 0xf2b880]]
 var x: CGFloat = -10
 while x < W {
-    let bw = 26 + rnd() * 40, bh = 30 + rnd() * 70
-    rgb(0x0d0a18).setFill()
+    let bw = 26 + rnd() * 40, bh = 22 + rnd() * 48
+    rgb(0x120c10).setFill()
     NSRect(x: x, y: 0, width: bw, height: bh).fill()
-    var wy: CGFloat = 8
-    while wy < bh - 8 {
+    let mood = moods[Int(rnd() * 4) % 4]
+    var wy: CGFloat = 7
+    while wy < bh - 7 {
         var wx = x + 5
         while wx < x + bw - 7 {
-            if rnd() < 0.35 { rgb(windows[Int(rnd() * 4) % 4], 0.85).setFill()
+            if rnd() < 0.3 { rgb(mood[Int(rnd() * 2) % 2], 0.5 + rnd() * 0.4).setFill()
                 NSRect(x: wx, y: wy, width: 3, height: 3).fill() }
             wx += 7
         }
@@ -51,24 +53,31 @@ while x < W {
     }
     x += bw + 2
 }
-// Neonlinie am Boden
-rgb(0xff3df0, 0.9).setFill(); NSRect(x: 0, y: 0, width: W, height: 2).fill()
 
-// Lettering with glow
+let amber = rgb(0xffb35c), cream = rgb(0xfff1dc)
+
 func text(_ str: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, y: CGFloat,
-          glow: NSColor? = nil, kern: CGFloat = 0) {
+          glow: NSColor? = nil, kern: CGFloat = 0, mono: Bool = false) {
     let shadow = NSShadow()
     if let g = glow { shadow.shadowColor = g; shadow.shadowBlurRadius = 14; shadow.shadowOffset = .zero }
+    let font = mono ? NSFont.monospacedSystemFont(ofSize: size, weight: weight)
+                    : NSFont.systemFont(ofSize: size, weight: weight)
     let attrs: [NSAttributedString.Key: Any] = [
-        .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color,
-        .kern: kern, .shadow: shadow]
+        .font: font, .foregroundColor: color, .kern: kern, .shadow: shadow]
     let a = NSAttributedString(string: str, attributes: attrs)
     a.draw(at: NSPoint(x: (W - a.size().width) / 2, y: y))
 }
-text("NIVO CITY", size: 46, weight: .heavy, color: rgb(0xffffff), y: H - 86,
-     glow: rgb(0xff3df0), kern: 10)
-text("Zum Installieren in den Programme-Ordner ziehen", size: 13, weight: .medium,
-     color: rgb(0x3df5ff, 0.9), y: H - 116)
+text("NIVO CITY", size: 46, weight: .heavy, color: cream, y: H - 86,
+     glow: rgb(0xff9a3c, 0.8), kern: 10)
+text("Zum Installieren in den Programme-Ordner ziehen", size: 14, weight: .semibold,
+     color: cream, y: H - 118)
+
+// Light plates under the icon labels: Finder draws the labels in dark text
+for cx in [290, 610] as [CGFloat] {
+    cream.withAlphaComponent(0.92).setFill()
+    NSBezierPath(roundedRect: NSRect(x: cx - 78, y: H - 306, width: 156, height: 26),
+                 xRadius: 13, yRadius: 13).fill()
+}
 
 // Arrow between app (x 290) and Applications (x 610), icon center y 220 from the top
 let ay = H - 220
@@ -77,8 +86,19 @@ arrow.move(to: NSPoint(x: 380, y: ay)); arrow.line(to: NSPoint(x: 510, y: ay))
 arrow.move(to: NSPoint(x: 496, y: ay + 12)); arrow.line(to: NSPoint(x: 514, y: ay))
 arrow.line(to: NSPoint(x: 496, y: ay - 12))
 arrow.lineWidth = 4; arrow.lineCapStyle = .round; arrow.lineJoinStyle = .round
-let glow = NSShadow(); glow.shadowColor = rgb(0x3df5ff); glow.shadowBlurRadius = 10; glow.set()
-rgb(0x3df5ff).setStroke(); arrow.stroke()
+NSGraphicsContext.saveGraphicsState()
+let glow = NSShadow(); glow.shadowColor = rgb(0xff9a3c); glow.shadowBlurRadius = 10; glow.set()
+amber.setStroke(); arrow.stroke()
+NSGraphicsContext.restoreGraphicsState()
+
+// Unlock hint: the app is not notarized
+let box = NSRect(x: 150, y: 76, width: 600, height: 64)
+rgb(0x0a0712, 0.82).setFill()
+let bp = NSBezierPath(roundedRect: box, xRadius: 10, yRadius: 10); bp.fill()
+amber.withAlphaComponent(0.6).setStroke(); bp.lineWidth = 1; bp.stroke()
+text("Danach einmal im Terminal entsperren:", size: 13, weight: .semibold, color: amber, y: 112)
+text("xattr -dr com.apple.quarantine \"/Applications/Nivo City.app\"", size: 13,
+     weight: .medium, color: cream, y: 88, mono: true)
 
 NSGraphicsContext.current = nil
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))

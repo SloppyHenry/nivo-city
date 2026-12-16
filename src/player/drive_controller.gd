@@ -22,6 +22,8 @@ var parked: PlayerCar = null
 var picking: bool = true
 ## Driver's view from the seat instead of the follow camera; kept for the next car.
 var inside_view: bool = false
+## Crashes of the player's car with traffic and people.
+var impact: CarImpact = null
 var _camera: DebugCamera
 var _city: CityLife
 var _view: SubViewport
@@ -35,6 +37,14 @@ func setup(camera: DebugCamera, city: CityLife, view: SubViewport) -> void:
 	_city = city
 	_view = view
 	_rng.seed = CityLife.SEED
+	impact = CarImpact.new(city, self)
+	# Before the car's own step: what is knocked away must not push the car back.
+	process_physics_priority = -10
+
+
+func _physics_process(delta: float) -> void:
+	if car != null and impact != null:
+		impact.step(car, delta)
 
 
 ## Index of the point closest to the mouse and within the radius.
@@ -62,8 +72,12 @@ func _car_poses() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if _city == null or _city.vehicles == null:
 		return out
-	for v: Vehicle in _city.vehicles.vehicles:
-		out.append_array(v.hit_boxes())
+	var flying := impact.knocked if impact != null else PackedByteArray()
+	var list := _city.vehicles.vehicles
+	for i: int in list.size():
+		if i < flying.size() and flying[i] == 2:
+			continue
+		out.append_array(list[i].hit_boxes())
 	return out
 
 
@@ -71,6 +85,8 @@ func _car_poses() -> Array[Vector3]:
 func _ped_centers() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if _city == null or _city.citizens == null:
+		return out
+	if impact != null and impact.people_live():
 		return out
 	for c: Citizen in _city.citizens.citizens:
 		out.append(Vector2(c.brain.position.x, c.brain.position.y))
@@ -132,6 +148,8 @@ func start(vehicle: Vehicle) -> void:
 	var color: Color = vehicle.color
 	var typ: StringName = vehicle.typ
 	_city.vehicles.remove_vehicle(vehicle)
+	if impact != null:
+		impact.repair()
 	car = PlayerCar.new()
 	car.name = "PlayerCar"
 	_city.get_parent().add_child(car)
@@ -154,6 +172,8 @@ func release(to_camera: bool = true) -> void:
 		_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 	parked = car
 	car = null
+	if impact != null:
+		impact.stop()
 	parked.park()
 	_city.vehicles.obstacle = parked
 	if to_camera:

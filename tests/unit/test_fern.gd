@@ -81,27 +81,6 @@ func test_dial_without_library_or_with_bad_input() -> void:
 		assert_eq(NetDial.problem("NIVO-7K3Q-M9XA"), FernAddress.NO_LIBRARY)
 
 
-func test_host_dialog_defaults_and_apply() -> void:
-	assert_eq(GameContext.net_max, 8, "Standard-Höchstzahl beim Hosten")
-	HostDialog.last = {"max": 12, "password": "geheim", "no_password": false, "public": true}
-	HostDialog.apply()
-	assert_eq(GameContext.net_max, 12)
-	assert_eq(GameContext.net_password, "geheim")
-	assert_true(GameContext.net_public)
-	assert_false(HostDialog.last.has("password"), "Passwort nicht länger als nötig merken")
-	HostDialog.last = {"password": "x", "no_password": true}
-	HostDialog.apply()
-	assert_true(GameContext.net_no_password)
-	assert_eq(GameContext.net_password, "")
-
-
-func test_fern_bar_text() -> void:
-	var t := FernBar.describe({"code": "NIVO-7K3Q-M9XA", "direkt": 2, "relay": 1})
-	assert_eq(t[0], "Code: NIVO-7K3Q-M9XA")
-	assert_eq(t[1], "2 direkt · 1 Relay")
-	assert_eq(FernBar.describe({"status": "melde an …"})[0], "melde an …")
-
-
 func test_relay_only_setting_round_trip() -> void:
 	var cfg := ConfigFile.new()
 	var net := NetworkSettings.new()

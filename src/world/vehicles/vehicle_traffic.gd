@@ -49,7 +49,7 @@ var _next_id: int = 0
 var sim: RefCounted = null
 ## State of all cars from Rust after the last step ([NativeDriver] reads from it).
 var native_state := PackedFloat32Array()
-var native_stride: int = 14
+var native_stride: int = 24
 ## Lights for the Rust traffic (cycle times, occupied crossings).
 var lights_controller: TrafficLightController = null
 

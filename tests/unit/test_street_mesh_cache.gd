@@ -42,7 +42,7 @@ func test_roundtrip_keeps_surfaces() -> void:
 	assert_true(g.cul_nodes.has(1))
 	var l: LampLayout = back["lamps"]
 	assert_eq(l.kinds[1], LampLayout.Kind.OLD)
-	assert_eq(l.colors[1], NeonPalette.LAMP_COOL)
+	assert_eq(l.colors[1], NeonPalette.LAMP_SOFT)
 
 
 func test_broken_data_gives_empty() -> void:

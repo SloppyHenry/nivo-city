@@ -90,10 +90,8 @@ func test_welcome_carries_spot() -> void:
 
 
 func test_menu_inputs() -> void:
-	assert_eq(MultiplayerScreen.input_problem("Anna", "24560"), "")
-	assert_true(MultiplayerScreen.input_problem("A", "24560") != "")
-	for port: String in ["", "80", "70000", "abc"]:
-		assert_true(MultiplayerScreen.input_problem("Anna", port) != "", port)
+	assert_eq(MultiplayerScreen.input_problem("Anna"), "")
+	assert_true(MultiplayerScreen.input_problem("A") != "")
 
 
 func test_map_picker_can_hide_new_map() -> void:

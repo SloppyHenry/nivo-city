@@ -27,9 +27,9 @@ func test_found_server_is_dialed_over_iroh() -> void:
 
 
 func test_scan_finds_local_host() -> void:
-	if not LanScan.available() or not ClassDB.class_exists(FernHost.NATIVE):
+	if not LanScan.available() or not ClassDB.class_exists(&"IrohServer"):
 		return
-	var host: Object = ClassDB.instantiate(FernHost.NATIVE)
+	var host: Object = ClassDB.instantiate(&"IrohServer")
 	var key := ProjectSettings.globalize_path("user://test_lan_scan/iroh.key")
 	var info := JSON.stringify({"name": "Testwelt"})
 	assert_eq(str(host.call(&"start", key, "", "aus", "aus", info)), "")

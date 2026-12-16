@@ -48,6 +48,7 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 		d.braking = st[i * n + 6] > 0.5
 		d.ghost = st[i * n + 8] > 0.5
 		t.vehicles[i].steer_angle = st[i * n + 13]
+		t.vehicles[i].show_damage(st, i * n + 14)
 		if st[i * n + 7] < 0.5:
 			continue
 		var v := t.vehicles[i]

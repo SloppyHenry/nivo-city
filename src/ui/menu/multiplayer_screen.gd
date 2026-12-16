@@ -1,12 +1,10 @@
 class_name MultiplayerScreen
 extends MenuScreen
-## "Multiplayer": name and port; "Host" leads to the map choice,
-## "Join" first asks the server, looks for the matching own map and otherwise
-## downloads it.
+## "Multiplayer": name, look and joining ([JoinTabs]). Hosting is done by the server
+## app (`nivo-city-server`), not from the game. "Join" first asks the server, looks for
+## the matching own map and otherwise downloads it.
 ## The inputs are stored in the settings (section `network`).
 
-## Host with the saved values.
-signal host_chosen
 ## Joining is possible; [param dir] is the own folder of the server's map.
 signal join_ready(dir: String)
 
@@ -14,11 +12,8 @@ const HINT := "Tab oder ↑↓ Auswahl · Esc zurück"
 const PAD_HINT := "Steuerkreuz Auswahl · A wählen und tippen · B zurück"
 
 var name_edit: LineEdit
-var port_edit: LineEdit
-var address_edit: LineEdit
-var host_button: Button
-var join_button: Button
 var look_button: Button
+var tabs: JoinTabs
 ## Open character editor; otherwise null.
 var look_editor: AvatarEditor
 var status := Label.new()
@@ -33,21 +28,21 @@ static var account: Dictionary = {}
 func _init() -> void:
 	super._init("MEHRSPIELER", HINT, PAD_HINT)
 	name = "MultiplayerScreen"
-	limit_height(230.0)
+	set_list_width(300.0)
+	limit_height(285.0)
 
 
 func _ready() -> void:
 	var net: NetworkSettings = Settings.data.network
 	name_edit = _field("Name", net.player_name, PlayerName.MAX_LENGTH, PlayerName.ALLOWED)
-	port_edit = _field("Port", str(net.port), 5, "0123456789")
 	look_button = add_button("Aussehen …", _on_look)
-	host_button = add_button("Hosten …", _on_host)
-	address_edit = _field("Adresse zum Beitreten", net.address, NetworkSettings.MAX_ADDRESS)
-	address_edit.placeholder_text = "NIVO-7K3Q-M9XA, 192.168.1.5 oder wss://…"
-	address_edit.text_submitted.connect(func(_t: String) -> void: _on_join())
-	join_button = add_button("Beitreten", _on_join)
-	add_button("Server suchen …", _on_browse)
-	add_button("Meine Server …", _on_my_servers)
+	var caption := Label.new()
+	caption.text = "BEITRETEN"
+	caption.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	list.add_child(caption)
+	tabs = JoinTabs.new(net.address, net.port)
+	tabs.join_requested.connect(join)
+	list.add_child(tabs)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.x = 240.0
 	status.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
@@ -55,7 +50,6 @@ func _ready() -> void:
 	name_edit.grab_focus()
 
 
-## Takes over the saved values as a request to the world.
 static func apply_to_context(mode: GameContext.Net) -> void:
 	var net: NetworkSettings = Settings.data.network
 	GameContext.reset()
@@ -70,18 +64,8 @@ static func apply_to_context(mode: GameContext.Net) -> void:
 
 
 ## "" if the inputs are usable, otherwise the reason.
-static func input_problem(player_name: String, port: String) -> String:
-	var problem := PlayerName.problem(player_name)
-	if not problem.is_empty():
-		return problem
-	var number := port.strip_edges().to_int()
-	var ok := port.strip_edges().is_valid_int()
-	if not ok or number < NetworkSettings.MIN_PORT or number > NetworkSettings.MAX_PORT:
-		return (
-			"Der Port liegt zwischen %d und %d."
-			% [NetworkSettings.MIN_PORT, NetworkSettings.MAX_PORT]
-		)
-	return ""
+static func input_problem(player_name: String) -> String:
+	return PlayerName.problem(player_name)
 
 
 func _field(label: String, value: String, length: int, allowed: String = "") -> LineEdit:
@@ -98,49 +82,22 @@ func _field(label: String, value: String, length: int, allowed: String = "") -> 
 
 
 ## Validates and saves the inputs; false with a message if they are unusable.
-func _store() -> bool:
-	var problem := input_problem(name_edit.text, port_edit.text)
+func _store(address: String) -> bool:
+	var problem := input_problem(name_edit.text)
 	status.text = problem
 	if not problem.is_empty():
 		return false
 	var net: NetworkSettings = Settings.data.network
 	net.player_name = name_edit.text.strip_edges()
-	net.port = port_edit.text.strip_edges().to_int()
-	net.address = address_edit.text
+	net.address = address
 	Settings.commit(&"network")
 	Settings.save()
 	return true
 
 
-## Public server list; the selection goes into the address field.
-func _on_browse() -> void:
-	var browser := ServerBrowser.new()
-	browser.chosen.connect(
-		func(address: String) -> void:
-			address_edit.text = address
-			browser.queue_free()
-			join_button.grab_focus()
-	)
-	browser.closed.connect(browser.queue_free)
-	add_child(browser)
-
-
-## Saved servers with a code; the selection (full ID) goes into the address field.
-func _on_my_servers() -> void:
-	var mine := MyServers.new()
-	mine.chosen.connect(
-		func(address: String) -> void:
-			address_edit.text = address
-			mine.queue_free()
-			join_button.grab_focus()
-	)
-	mine.closed.connect(mine.queue_free)
-	add_child(mine)
-
-
 ## Picks the figure for multiplayer; the name comes from the field above.
 func _on_look() -> void:
-	if _probe != null or not _store():
+	if _probe != null or not _store(Settings.data.network.address):
 		return
 	var name_now: String = Settings.data.network.player_name
 	look_editor = AvatarEditor.new(NewGameFlow.suggestion(), name_now, true, "Übernehmen")
@@ -159,13 +116,17 @@ func _close_look() -> void:
 	look_button.grab_focus()
 
 
-func _on_host() -> void:
-	if _probe == null and _store():
-		host_chosen.emit()
-
-
 func _on_join() -> void:
-	if _probe != null or not _store():
+	if tabs.address_edit != null:
+		join(tabs.address_edit.text)
+
+
+## Joins [param address] (code, ID, IP or URL).
+func join(address: String) -> void:
+	if address.strip_edges().is_empty():
+		status.text = "Bitte eine Adresse eintragen."
+		return
+	if _probe != null or not _store(address.strip_edges()):
 		return
 	var net: NetworkSettings = Settings.data.network
 	var to := ServerAddress.parse(net.address, net.port)
@@ -246,7 +207,8 @@ func _close_login() -> void:
 	if _login != null:
 		_login.queue_free()
 		_login = null
-		join_button.grab_focus()
+		if is_instance_valid(tabs.join_button):
+			tabs.join_button.grab_focus()
 
 
 func _on_answer(map: Dictionary, dir: String) -> void:
@@ -280,7 +242,7 @@ func _ask_access(net: NetworkSettings) -> bool:
 		func(password: String) -> void:
 			FernStore.set_password(net.address, password)
 			dialog.queue_free()
-			_on_join()
+			join(net.address)
 	)
 	dialog.closed.connect(dialog.queue_free)
 	add_child(dialog)
