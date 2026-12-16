@@ -3,6 +3,7 @@
 // pixel). Instance color = facade color; INSTANCE_CUSTOM:
 // r = window seed, g = luminance, b = 1 if all windows are lit.
 shader_type spatial;
+#include "res://assets/shaders/window_life.gdshaderinc"
 
 uniform vec3 window_warm : source_color;
 uniform vec3 window_cool : source_color;
@@ -60,6 +61,7 @@ void fragment() {
 				float bright = 0.35 + 0.65 * hash(cell + 3.17);
 				float far = clamp(1.0 - (view_dist - haze_start) / (haze_end - haze_start), haze_floor, 1.0);
 				EMISSION = tint * bright * window_energy * far;
+				EMISSION = window_life(EMISSION, vec3(cell, world_normal.x * 3.0 + world_normal.z), TIME);
 			}
 		}
 	}

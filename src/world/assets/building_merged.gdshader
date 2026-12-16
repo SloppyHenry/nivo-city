@@ -1,6 +1,7 @@
 shader_type spatial;
 // One material for all surfaces of a building: vertex alpha = emission strength / energy_scale.
 render_mode cull_disabled;
+#include "res://assets/shaders/window_life.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
@@ -14,9 +15,11 @@ uniform float foliage_self_light = 0.16;
 uniform float emission_peak = 1.1;
 
 varying float v_energy;
+varying vec3 v_world;
 
 void vertex() {
 	v_energy = COLOR.a * energy_scale;
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -27,5 +30,8 @@ void fragment() {
 	float peak = max(glow.r, max(glow.g, glow.b));
 	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
 	bool window = v_energy > 0.1 && v_energy < 1.5;
+	if (window) {
+		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);
+	}
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

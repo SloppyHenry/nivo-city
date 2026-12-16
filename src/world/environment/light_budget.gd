@@ -15,9 +15,8 @@ extends Node3D
 const LIGHT_RANGE: float = 13.0
 ## Light energy per lamp. The look reference used strength 14; Godot
 ## stacks several real lights on the same surface, hence 3 – otherwise the
-## ground in front of the camera blows out to pure white. Since the box
-## lanterns line every grid street (denser, lower heads) 3 overexposed, hence 1.8.
-const LIGHT_ENERGY: float = 1.8
+## ground in front of the camera blows out to pure white.
+const LIGHT_ENERGY: float = 3.5
 ## Default height of the lamp head above the source point when none is passed
 ## per source (per lamp type from the GLB extras).
 const LIGHT_HEIGHT: float = 4.9

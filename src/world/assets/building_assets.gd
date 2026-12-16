@@ -39,6 +39,7 @@ const FERN_FACADE := "vx_fern_"
 const FERN_ENERGY := 0.6
 
 static var _bright: Dictionary = {}
+static var _homely: Dictionary = {}
 
 static var _cache: Dictionary = {}
 static var _tints: Dictionary = {}
@@ -191,13 +192,14 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var doors := BuildingEntrances.door_suffixes(out.entrances)
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
-	brighten_windows(out.near)
+	brighten_windows(out.near, key)
 	out.near = SurfaceMerger.merge(out.near)
-	out.mid = _mid(root)
+	out.mid = _mid(root, key)
 	if far.get_surface_count() == 0:
 		out.far = box_mesh(out.near.get_aabb())
 	else:
 		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
+		warm_windows(far, key)
 		out.far = FarMerger.merge(far)
 	out.far = FarMatch.apply(key, out.near, out.far)
 	out.lod = GlbMeta.lod(root)
@@ -209,11 +211,11 @@ static func _raw(key: String) -> BuildingMeshCache:
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
-static func _mid(root: Node3D) -> ArrayMesh:
+static func _mid(root: Node3D, key: String) -> ArrayMesh:
 	var mid := GlbFlattener.flatten_suffix(root, MITTE, true)
 	if mid.get_surface_count() == 0:
 		return null
-	brighten_windows(mid)
+	brighten_windows(mid, key)
 	return SurfaceMerger.merge(mid)
 
 
@@ -243,8 +245,26 @@ static func _json(root: Node, key: StringName) -> Variant:
 
 ## Window light bright and opaque: otherwise near is much darker than the far texture
 ## and the windows seemed to go out when getting closer. Opaque saves the prepass.
-static func brighten_windows(mesh: ArrayMesh) -> void:
+static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
 	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
+	warm_windows(mesh, model)
+
+
+## Window panes in homely golden tones ([method NeonPalette.home_window]) instead
+## of the cyan/pink/green of the GLBs; neon signs and screens keep their color.
+static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
+	for i: int in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i) as StandardMaterial3D
+		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
+			continue
+		var cache_key := [mat, model]
+		if not _homely.has(cache_key):
+			var tone := NeonPalette.home_window(mat.albedo_color, model)
+			var warm := mat.duplicate() as StandardMaterial3D
+			warm.albedo_color = Color(tone, mat.albedo_color.a)
+			warm.emission = tone
+			_homely[cache_key] = warm
+		mesh.surface_set_material(i, _homely[cache_key])
 
 
 ## Materials with [part] in their name get emission strength [energy]; [opaque] makes them opaque.

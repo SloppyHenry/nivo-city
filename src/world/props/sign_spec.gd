@@ -28,3 +28,7 @@ var color: Color = Color.BLACK
 var flicker: bool = false
 ## Phase offset of the flicker sequence.
 var flicker_phase: float = 0.0
+## Point on the masonry behind the sign and the facade's outward normal;
+## zero normal = no facade behind it (no color wash).
+var wall: Vector3 = Vector3.ZERO
+var wall_normal: Vector3 = Vector3.ZERO

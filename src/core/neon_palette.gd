@@ -15,10 +15,13 @@ const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
 ## The 3D city's night light: the colors above, only a hair warmer. The earlier
 ## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
-## intense magenta-salmon; the ground stays violet, warmth comes from the lights.
-const CITY_AMBIENT := Color("302250")
-const CITY_AMBIENT_SKY := Color("503c8e")
-const CITY_FOG := Color("1e0c33")
+## intense magenta-salmon. Now a neutral grey-violet sky share and a grey-brown
+## fill, so facades read beige/cream instead of pink; the sky itself stays violet.
+const CITY_AMBIENT := Color("383040")
+const CITY_AMBIENT_SKY := Color("4c3a88")
+const CITY_FOG := Color("21164a")
+## Moonlight in the city: neutral cream instead of the cool UI color MOON.
+const CITY_MOON := Color("f0ebe0")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink
 ## neon stays pink instead of turning salmon red), and where the color curve
 ## maps mid gray (0.6) and white: midtones only a touch warmer (taking blue out
@@ -28,6 +31,8 @@ const CITY_GRADE_MID := Color("a09a92")
 const CITY_GRADE_HIGH := Color("fff2db")
 ## Bright strip at the horizon; mountain ridges stand out against it as silhouettes.
 const HORIZON_GLOW := Color("2e1a5c")
+## Warm city glow at the horizon: beige light in violet haze, no red.
+const CITY_SKYGLOW := Color("6a5878")
 
 ## Voxel clouds in the night sky: just above the sky color, rim in the horizon tone.
 const CLOUD := Color("140a26")
@@ -54,12 +59,37 @@ const WINDOW_WARM := Color("ffd38a")
 const WINDOW_COOL := Color("8fe8ff")
 const WINDOW_MAGENTA := Color("ff8bf0")
 const WINDOW_DARK := Color("0d0c16")
+## Lit windows of the 3D city: homely golden tones only. The GLB panes come in
+## cyan, pink, green and violet (glaslicht_*); under the warm grade pink turned
+## salmon and cyan cold. [method home_window] maps every pane onto one of these
+## shades (honey, amber, cream, candle) – yellow-gold, no red cast.
+const WINDOW_HOME: Array[Color] = [
+	Color("ffcf85"),
+	Color("ffbd6a"),
+	Color("ffe1b4"),
+	Color("ffc679"),
+]
+## Window mood per building model: each model lights its panes in one of these
+## (honey, cream, cool white, soft violet, mint, amber), so the city has
+## buildings of different light instead of one uniform gold.
+const WINDOW_MOODS: Array[Color] = [
+	Color("ffcc80"),
+	Color("ffeacc"),
+	Color("d4e2ff"),
+	Color("dcc8ff"),
+	Color("c8ffe0"),
+	Color("ffb868"),
+]
+## Second window tone of the build far stage instead of the cool one.
+const WINDOW_CREAM := Color("ffe1b4")
 const ROOF := Color("0b0910")
 const ROOF_PROP := Color("24202e")
 
 # --- Nature and zones ---------------------------------------------------
 const WATER := Color("0b2233")
 const WATER_SPARK := Color("6cc7d8")
+## Ground mist over the water at night: soft violet-grey with a little beige.
+const CITY_MIST := Color("6e6284")
 const GRASS := Color("131c18")
 ## Countryside (WorldGround): field, meadow, forest, wasteland.
 const FIELD := Color("1c1b11")
@@ -94,8 +124,11 @@ const NEON_COLORS: Array[Color] = [
 const SIGN_PANEL := Color("05030a")
 
 # --- Licht & Signale ------------------------------------------------------
-const LAMP_WARM := Color("ffc070")
+## Golden rather than orange: on the violet walls orange light read as salmon.
+const LAMP_WARM := Color("ffcc85")
 const LAMP_COOL := Color("9fe6ff")
+## Every fourth street lamp: warm white instead of cool, for a little variety.
+const LAMP_SOFT := Color("ffe6c4")
 const SIGNAL_RED := Color("ff2a3a")
 const SIGNAL_YELLOW := Color("ffb020")
 const SIGNAL_GREEN := Color("2aff8a")
@@ -156,6 +189,17 @@ const GLOW_ENERGY_DEFAULT := 3.0
 ## Returns an HDR color (values > 1) that the glow effect picks up.
 static func hdr(color: Color, energy: float = GLOW_ENERGY_DEFAULT) -> Color:
 	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+
+
+## Warm window tone for a GLB pane color: stable per original color, so a
+## building keeps its mix of shades.
+## [model] picks the building's mood ([constant WINDOW_MOODS]); empty = gold only.
+static func home_window(original: Color, model: String = "") -> Color:
+	var tone := WINDOW_HOME[absi(original.to_html(false).hash()) % WINDOW_HOME.size()]
+	if model.is_empty():
+		return tone
+	var mood := WINDOW_MOODS[absi(model.hash()) % WINDOW_MOODS.size()]
+	return mood.lerp(tone, 0.25)
 
 
 ## Surface as in the look reference: the color is multiplied by [energy] in linear
