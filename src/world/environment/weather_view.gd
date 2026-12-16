@@ -20,6 +20,9 @@ const FOG_REACH_FULL := 0.22
 ## A lightning strike: length (s) and mean gap at full thunderstorm (s).
 const FLASH_SECONDS := 0.18
 const FLASH_GAP := 6.0
+## Plant wind at calm and at full storm: strength and gust speed.
+const PLANT_CALM := Vector2(0.3, 1.3)
+const PLANT_STORM := Vector2(1.0, 3.2)
 const GROUP := &"weather_view"
 const FORCED_HISTORY := 12.0 * 60.0
 
@@ -40,6 +43,7 @@ var _rng := RandomNumberGenerator.new()
 var _env: Environment
 var _sky: ShaderMaterial
 var _precip: WeatherPrecipitation
+var _sound: WeatherSound
 
 
 func _ready() -> void:
@@ -52,6 +56,8 @@ func _ready() -> void:
 		_sky = _env.sky.sky_material as ShaderMaterial
 	_precip = WeatherPrecipitation.new()
 	add_child(_precip)
+	_sound = WeatherSound.new()
+	add_child(_sound)
 
 
 func _process(delta: float) -> void:
@@ -88,6 +94,7 @@ func _update_flash(delta: float) -> void:
 	var rate := float(now["blitze"]) / FLASH_GAP
 	if rate > 0.0 and _rng.randf() < rate * delta:
 		_flash = 1.0
+		_sound.flash()
 
 
 func _apply() -> void:
@@ -108,4 +115,16 @@ func _apply() -> void:
 		_env.fog_density = minf(fog, 1.0)
 		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
 		_env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance) * reach
-	_precip.show_weather(float(now["regen"]), float(now["schnee"]), float(now["wind"]))
+	var wind := float(now["wind"])
+	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
+	_sound.show_weather(float(now["regen"]), wind)
+	_drive_plants(wind)
+
+
+## Trees and grass bend harder and faster in a storm ([PlantMotion]).
+func _drive_plants(wind: float) -> void:
+	var plants := get_tree().get_first_node_in_group(&"plant_motion") as PlantMotion
+	if plants != null:
+		var p := PLANT_CALM.lerp(PLANT_STORM, wind)
+		plants.wind_strength = p.x
+		plants.gust_speed = p.y
