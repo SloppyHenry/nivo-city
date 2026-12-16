@@ -42,6 +42,10 @@ const HIT_EPSILON: float = 0.0001
 ## Position of the car in the xz plane.
 ## Current top speed forward (m/s); lower with an empty battery.
 var limit: float = MAX_SPEED
+## Tuning factors from [method TuningRules.values]; 1.0 = factory car.
+var accel_factor: float = 1.0
+var brake_factor: float = 1.0
+var steer_factor: float = 1.0
 var position: Vector2 = Vector2.ZERO
 ## Facing (rad): 0 = +z, increasing turns left.
 var yaw: float = 0.0
@@ -52,6 +56,13 @@ var steer_angle: float = 0.0
 
 
 ## Facing as a vector from the yaw.
+## Takes over the driving factors of a tuned build ([method TuningRules.values]).
+func tune(values: Dictionary) -> void:
+	accel_factor = float(values.get("beschleunigung", 1.0))
+	brake_factor = float(values.get("bremse", 1.0))
+	steer_factor = float(values.get("lenkung", 1.0))
+
+
 func forward() -> Vector2:
 	return Vector2(sin(yaw), cos(yaw))
 
@@ -68,20 +79,20 @@ func step(delta: float, throttle: float, steer_input: float, brake: bool) -> voi
 ## Speed from gas, brake or reverse; without gas it coasts down.
 func _update_speed(delta: float, throttle: float, brake: bool) -> void:
 	if brake:
-		speed = move_toward(speed, 0.0, BRAKE * delta)
+		speed = move_toward(speed, 0.0, BRAKE * brake_factor * delta)
 		return
 	if throttle > 0.0:
 		if speed < -STAND_SPEED:
-			speed = move_toward(speed, 0.0, BRAKE * delta)
+			speed = move_toward(speed, 0.0, BRAKE * brake_factor * delta)
 		else:
-			speed = minf(limit, speed + ACCEL * throttle * delta)
+			speed = minf(limit, speed + ACCEL * accel_factor * throttle * delta)
 	elif speed > limit:
-		speed = move_toward(speed, limit, BRAKE * delta)
+		speed = move_toward(speed, limit, BRAKE * brake_factor * delta)
 	elif throttle < 0.0:
 		if speed > STAND_SPEED:
-			speed = move_toward(speed, 0.0, BRAKE * delta)
+			speed = move_toward(speed, 0.0, BRAKE * brake_factor * delta)
 		else:
-			speed = maxf(-MAX_REVERSE, speed + ACCEL * throttle * delta)
+			speed = maxf(-MAX_REVERSE, speed + ACCEL * accel_factor * throttle * delta)
 	else:
 		speed = move_toward(speed, 0.0, FRICTION * delta)
 
@@ -90,8 +101,8 @@ func _update_speed(delta: float, throttle: float, brake: bool) -> void:
 ## maximum deflection (see [constant SPEED_STEER_LOSS]).
 func _update_steer(delta: float, steer_input: float) -> void:
 	var loss: float = SPEED_STEER_LOSS * clampf(absf(speed) / MAX_SPEED, 0.0, 1.0)
-	var limit: float = MAX_STEER * (1.0 - loss)
-	steer_angle = move_toward(steer_angle, steer_input * limit, STEER_SPEED * delta)
+	var limit: float = MAX_STEER * (1.0 - loss) * minf(steer_factor, 1.3)
+	steer_angle = move_toward(steer_angle, steer_input * limit, STEER_SPEED * steer_factor * delta)
 
 
 ## Pushes the car out of the building lots [lots] and off the map edge

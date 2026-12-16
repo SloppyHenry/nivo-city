@@ -34,6 +34,8 @@ var car_limit: float = CarPhysics.MAX_SPEED
 var taxi_car: Node3D = null
 ## On foot without a car in reach, E asks this first; true = taken (a taxi to board).
 var board: Callable = Callable()
+## Build plan of the own car ([TuningRules]).
+var car_plan: Dictionary = {}
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -124,6 +126,8 @@ func report_pose() -> void:
 func _physics_process(_delta: float) -> void:
 	if _drive != null and _drive.car != null:
 		_drive.car.physics.limit = car_limit
+		if _drive.car.shown_plan != car_plan:
+			_drive.car.apply_plan(car_plan)
 	report_pose()
 	_show_phone()
 

@@ -46,4 +46,7 @@ func take() -> Array[Dictionary]:
 
 
 static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
-	return GameMessage.profile(recipient, player.id, player.name, player.avatar.duplicate(true))
+	var out := GameMessage.profile(recipient, player.id, player.name, player.avatar.duplicate(true))
+	if not player.car.is_empty():
+		out["auto"] = player.car.duplicate(true)  # car build ([TuningRules])
+	return out

@@ -32,6 +32,8 @@ var _needle: Node3D = null
 var _needle_meta: Dictionary = {}
 ## Wheel roll angle and indicator clock.
 var _spin: float = 0.0
+## Tuned look ([CarLook]); set up by [method build].
+var look: CarLook = null
 var _blink_t: float = 0.0
 
 
@@ -70,7 +72,15 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 	if _needle != null:
 		_needle_meta = GlbMeta.extras(_needle)
 	car.set_meta(&"handy_anker", model.handy_anker)
+	look = CarLook.new()
+	look.setup(self, car)
 	_show_lights()
+
+
+## Shows build plan [param plan] ([TuningRules]); {} = factory.
+func show_plan(plan: Dictionary) -> void:
+	if look != null:
+		look.apply(plan, TuningRules.values(plan))
 
 
 ## Caps the GLB's own lights to a soft glow without shadows.

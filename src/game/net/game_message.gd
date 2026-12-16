@@ -87,6 +87,7 @@ const OPTIONAL: Dictionary = {
 	WILLKOMMEN: {"karte": Kind.MAP},
 	GELD_GEAENDERT: {"anfrage_id": Kind.WHOLE},
 	BEWEGUNG: {"ort": Kind.MAP},
+	PROFIL: {"auto": Kind.MAP},
 	FEHLER:
 	{"anfrage_id": Kind.WHOLE, "spieler_id": Kind.TEXT, "lage": Kind.MAP, "feld": Kind.TEXT},
 }
@@ -223,7 +224,7 @@ static func required_of(type: String) -> Dictionary:
 static func _extra_of(type: String) -> Dictionary:
 	var home: Dictionary = HomeMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, {}))
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
-	return ChatMessage.FIELDS.get(type, life)
+	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, life))
 
 
 ## Optional fields of [param type] from all message classes.

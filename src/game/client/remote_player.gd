@@ -23,6 +23,9 @@ var _profile: Dictionary = {}
 var _color: Color
 ## Whether [member car] is built as a taxi.
 var _taxi := false
+## Build plan of this player's car ([TuningRules]); shown while driving.
+var car_plan: Dictionary = {}
+var _shown_plan: Dictionary = {}
 
 
 ## Without [param profile], [param player_id] decides the look so everyone sees the same.
@@ -92,6 +95,10 @@ func _show_car(driving: bool) -> void:
 		car = null
 	if driving and car == null:
 		_build_car(taxi)
+		_shown_plan = {}
+	if car_model != null and not _taxi and _shown_plan != car_plan:
+		_shown_plan = car_plan.duplicate(true)
+		car_model.show_plan(car_plan)
 	body.visible = not driving
 	if car != null:
 		car.visible = driving

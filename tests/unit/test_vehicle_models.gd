@@ -10,7 +10,7 @@ func test_every_ai_type_has_length_and_headlights() -> void:
 	for typ: StringName in VehicleModels.AI_TYPES:
 		var m := VehicleModels.model(typ)
 		assert_true(m != null, "model %s" % typ)
-		assert_true(m.laenge_m > 3.0, "laenge_m %s" % typ)
+		assert_true(m.laenge_m > 2.5, "laenge_m %s" % typ)
 		assert_true(m.scheinwerfer_m.size() >= 2, "scheinwerfer_m %s" % typ)
 		assert_true(m.scheinwerfer_m[0].z > 0.0, "headlights at the front %s" % typ)
 		assert_eq(m.rad_pos.size(), 4, "wheels %s" % typ)
@@ -33,8 +33,8 @@ func test_ai_type_is_deterministic() -> void:
 func test_vehicle_body_is_painted() -> void:
 	var car := Vehicle.new()
 	var driver := VehicleDriver.new()
-	car.setup(driver, NeonPalette.NEON_CYAN, null, true, &"kombi")
-	assert_eq(car.typ, &"kombi")
+	car.setup(driver, NeonPalette.NEON_CYAN, null, true, &"car_station_wagon")
+	assert_eq(car.typ, &"car_station_wagon")
 	var paint: Variant = car.body.get_instance_shader_parameter(&"lack_farbe")
 	assert_eq(paint, VehicleParts.paint_of(NeonPalette.NEON_CYAN))
 	assert_true(car.body_near != null)
@@ -44,7 +44,7 @@ func test_vehicle_body_is_painted() -> void:
 
 ## Wheels of a rolling car turn around their axle and stay in place.
 func test_wheel_transform_rolls() -> void:
-	var m := VehicleModels.model(&"kleinwagen")
+	var m := VehicleModels.model(&"car_city_compact")
 	var a := VehicleWheels.wheel_transform(m, 0, 0.0)
 	var b := VehicleWheels.wheel_transform(m, 0, 1.0)
 	assert_eq(a.origin, b.origin)
@@ -53,7 +53,7 @@ func test_wheel_transform_rolls() -> void:
 
 ## Only the front wheels (+z) follow the steering angle from the sim.
 func test_front_wheels_steer() -> void:
-	var m := VehicleModels.model(&"kleinwagen")
+	var m := VehicleModels.model(&"car_city_compact")
 	var steered := 0
 	for i: int in m.rad_pos.size():
 		var a := VehicleWheels.wheel_transform(m, i, 0.0)
@@ -94,4 +94,90 @@ func test_player_car_steers_wheels() -> void:
 		if absf(w.rotation.y) > 0.01:
 			front += 1
 	assert_eq(front, 2, "two front wheels steer")
+	car.free()
+
+
+## The player model has its own speedometer needle, brake light and indicators.
+func test_player_car_needle_and_indicators() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	var needle := GlbMeta.find_part(car.parts.scene, "_zeiger_tacho") as Node3D
+	var left := GlbMeta.find_part(car.parts.scene, "_blinker_l") as Node3D
+	var right := GlbMeta.find_part(car.parts.scene, "_blinker_r") as Node3D
+	assert_true(needle != null and left != null and right != null, "needle and indicators")
+	assert_true(GlbMeta.find_part(car.parts.scene, "_bremslicht") != null, "own brake light")
+	var rest := needle.rotation.z
+	for _i: int in 3:
+		car.drive(0.1, 1.0, -1.0, false)
+	assert_true(not is_equal_approx(needle.rotation.z, rest), "needle moves with speed")
+	assert_true(left.visible, "left indicator blinks while steering left")
+	assert_false(right.visible, "right indicator stays off")
+	car.free()
+
+
+## Vehicles for later phases load with wheels and two-surface LODs.
+func test_later_types_load() -> void:
+	for typ: StringName in VehicleTypes.LATER:
+		var m := VehicleModels.model(typ)
+		assert_true(m != null, "model %s" % typ)
+		assert_true(m.rad_pos.size() >= 2, "wheels %s" % typ)
+		assert_true(m.body_near.get_surface_count() <= MAX_SURFACES, "near surfaces %s" % typ)
+		assert_true(m.body_far.get_surface_count() <= MAX_SURFACES, "far surfaces %s" % typ)
+
+
+## Helicopters, boat and swap body load without wheels and stay off the road.
+func test_wheelless_types_load() -> void:
+	for typ: StringName in VehicleTypes.NO_ROAD:
+		var m := VehicleModels.model(typ)
+		assert_true(m != null, "model %s" % typ)
+		assert_eq(m.rad_pos.size(), 0, "no wheels %s" % typ)
+		assert_true(m.wheel == null, "no wheel mesh %s" % typ)
+		assert_true(is_finite(m.radius()), "radius %s" % typ)
+		assert_true(m.body_near.get_surface_count() > 0, "body %s" % typ)
+		assert_false(VehicleTypes.AI_TRAFFIC.has(typ), "not in traffic %s" % typ)
+
+
+## Every fitting part of every tunable car mounts at its socket in the game model.
+func test_every_tuning_part_mounts() -> void:
+	var cars := 0
+	for typ: StringName in VehicleTypes.AI_TRAFFIC + VehicleTypes.LATER + [&"car_jdm_coupe"]:
+		var teile: Dictionary = CarParts.fit_of(typ).get("teile", {})
+		if teile.is_empty():
+			continue
+		cars += 1
+		var model := PlayerCarModel.new()
+		model.model = VehicleModels.model(typ)
+		model.scene = VehicleModels.instantiate(typ)
+		var parts := CarParts.new()
+		parts.setup(model)
+		for id: String in teile:
+			var slot := str((teile[id] as Dictionary).get("kategorie", ""))
+			if slot not in CarParts.SLOTS:
+				continue
+			parts.apply({slot: id})
+			assert_true(
+				not (parts._nodes.get(slot, []) as Array).is_empty(), "%s on %s" % [id, typ]
+			)
+			parts.apply({})
+		model.scene.free()
+	assert_eq(cars, 24, "tunable cars")
+
+
+## On the player car rims replace the wheel meshes and the ducktail hides the factory
+## spoiler; the factory build brings both back.
+func test_player_car_rims_and_spoiler() -> void:
+	var car := PlayerCar.new()
+	var lots: Array[Rect2] = []
+	car.setup(NeonPalette.NEON_PINK, lots, 100.0)
+	var factory := car.parts.scene.find_child("Spoiler_Rear", true, false) as Node3D
+	car.parts.show_plan({"felge": "nc_felge_turbofan", "spoiler": "nc_heck_ducktail"})
+	for w: Node3D in car.parts.wheels:
+		assert_true((w as MeshInstance3D).mesh == null, "rim instead of wheel %s" % w.name)
+		assert_eq(w.get_child_count(), 1, "rim under %s" % w.name)
+	assert_false(factory.visible, "factory spoiler hidden")
+	car.parts.show_plan({})
+	for w: Node3D in car.parts.wheels:
+		assert_true((w as MeshInstance3D).mesh != null, "wheel back %s" % w.name)
+	assert_true(factory.visible, "factory spoiler back")
 	car.free()

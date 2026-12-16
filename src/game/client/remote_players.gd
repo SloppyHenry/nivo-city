@@ -16,6 +16,8 @@ var _figures: Dictionary[String, RemotePlayer] = {}
 var _profiles: Dictionary[String, Dictionary] = {}
 ## Phone per ID while it is out.
 var _phones: Dictionary[String, Dictionary] = {}
+## Player id -> car build plan ([TuningRules]).
+var _cars: Dictionary[String, Dictionary] = {}
 
 
 ## Takes over the list: entries {id, name, x, z, yaw, modus}. Missing ones disappear.
@@ -31,6 +33,7 @@ func show_players(list: Array) -> void:
 		if not _figures.has(id):
 			var figure := RemotePlayer.new()
 			figure.setup(id, entry["name"], _profiles.get(id, {}))
+			figure.car_plan = _cars.get(id, {})
 			figure.phone = _phones.get(id, {})
 			_figures[id] = figure
 			add_child(figure)
@@ -52,6 +55,16 @@ func set_profile(player_id: String, _name: String, avatar: Dictionary) -> void:
 	_profiles[player_id] = data
 	if _figures.has(player_id):
 		_figures[player_id].show_profile(data)
+
+
+## Remembers another player's car build and shows it on a visible car right away.
+func set_car(player_id: String, plan: Dictionary) -> void:
+	if plan.is_empty():
+		_cars.erase(player_id)
+	elif _cars.has(player_id) or _cars.size() < MAX_PROFILES:
+		_cars[player_id] = TuningRules.sanitize(plan)
+	if _figures.has(player_id):
+		_figures[player_id].car_plan = _cars.get(player_id, {})
 
 
 ## Remembers whether another player has the phone out ({} = put away).

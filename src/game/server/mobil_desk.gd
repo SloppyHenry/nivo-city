@@ -56,7 +56,10 @@ static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[
 	var car := PlayerModeSwitch.Mode.AUTO
 	var now: int = core.wall_clock.call()
 	if was == car:
-		player.drive_m += from.distance_to(player.position)
+		# A tuned car drains faster with stronger motors and slower with a bigger battery.
+		var tuned := TuningRules.values(player.car) if not player.car.is_empty() else {}
+		var drain := float(tuned.get("verbrauch", 1.0)) / float(tuned.get("akku", 1.0))
+		player.drive_m += from.distance_to(player.position) * drain
 		if player.mode != car or player.drive_m >= FLUSH_M:
 			var at := player.position if player.mode == car else from
 			var result := LifeRules.drive(player.leben, player.drive_m, at, now)
