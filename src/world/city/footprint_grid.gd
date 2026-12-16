@@ -36,9 +36,9 @@ func add_placed(placed: Array[GlbPlacement]) -> void:
 ## Top edge of [param p] from the near mesh; INF if the model is missing.
 static func _top_of(p: GlbPlacement) -> float:
 	var key := "%s/%s" % [p.group, p.model]
-	if p.group.is_empty() or not ResourceLoader.exists(BuildingAssets.path(key)):
+	if p.group.is_empty() or not BuildingAssets.exists(key):
 		return INF
-	var aabb := p.transform * BuildingAssets.near_mesh(key).get_aabb()
+	var aabb := p.transform * BuildingAssets.aabb(key)
 	return aabb.end.y
 
 

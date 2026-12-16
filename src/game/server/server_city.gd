@@ -1,7 +1,7 @@
 class_name ServerCity
 extends Node3D
 ## The city of the dedicated server (docs/multiplayer/TRAFFIC_SYNC.md, phase 2): streets,
-## lights, cars and people as in the game, but without buildings and without visuals. The
+## lights, cars and people as in the game, buildings only as data and without visuals. The
 ## server computes traffic and people for all guests from it ([TrafficFeed]).
 
 ## Activity levels of the figures are recomputed only every so many seconds (see [ActivityLevel]).
@@ -11,6 +11,11 @@ const CAR_STEP := 0.1
 
 var streets: StreetBuilder
 var life: CityLife
+## Buildings and small stuff of the map as data only (no meshes; [BuildingMeta] stands in
+## for the models the server package lacks): people go into shops, live in homes and
+## linger at doorsteps as for the players.
+var buildings: Array[GlbPlacement] = []
+var kit: Array[GlbPlacement] = []
 ## true: no guest online, cars and people stand still (saves CPU, e.g. on the Pi).
 var idle := false
 
@@ -36,8 +41,10 @@ func build(dir: String, clock: Callable) -> void:
 	life.name = "CityLife"
 	life.server = true
 	add_child(life)
-	var none: Array[GlbPlacement] = []
-	life.build(streets.graph, streets.plan, none, streets.lamp_layout)
+	var city := CityPlan.load_or_plan(CityBuildings.PLAN)
+	buildings = city.placements
+	kit = city.kit
+	life.build(streets.graph, streets.plan, buildings, streets.lamp_layout)
 	life.controller.clock = clock
 
 

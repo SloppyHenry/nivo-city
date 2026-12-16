@@ -102,7 +102,7 @@ static func plan_all(
 	var anchors := {}
 	for m: String in IslandPlanner.all_models():
 		var key := IslandPlanner.GROUP + "/" + m
-		if not ResourceLoader.exists(BuildingAssets.path(key)):
+		if not BuildingAssets.exists(key):
 			continue
 		feet[m] = BuildingAssets.footprint(key)
 		if BuildingAssets.anchor(key) != null:
@@ -134,7 +134,7 @@ static func plan_all(
 static func manual_placements(plan_path: String) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
 	for e: Dictionary in MapSource.placed_buildings(plan_path):
-		if ResourceLoader.exists(BuildingAssets.path(e["key"])):
+		if BuildingAssets.exists(e["key"]):
 			out.append(BuildingOverrides.to_placement(e, BuildingAssets.rect(e["key"])))
 	return out
 
@@ -173,7 +173,7 @@ static func plan_plaza_props(
 	var pieces := StreetPlazas.build(basis.graph, plan).pieces
 	var rects := {}
 	for key: String in PlazaPropPlanner.models():
-		if ResourceLoader.exists(BuildingAssets.path(key)):
+		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
 	var taken: Array[PackedVector2Array] = []
 	for p: GlbPlacement in buildings:
@@ -203,7 +203,7 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 			paths.append(line)
 	var rects := {}
 	for key: String in ParkPlanner.models():
-		if ResourceLoader.exists(BuildingAssets.path(key)):
+		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
 	var taken: Array[PackedVector2Array] = []
 	for p: GlbPlacement in buildings:
@@ -228,7 +228,7 @@ static func plan_fences(
 static func plan_yards(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	var rects := {}
 	for key: String in FrontYardPlanner.MODELS:
-		if ResourceLoader.exists(BuildingAssets.path(key)):
+		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
 	return FrontYardPlanner.plan(buildings, rects, SEED)
 
@@ -241,9 +241,9 @@ static func plan_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	keys.append_array(RoofKitPlanner.FLAT_ROOFS)
 	keys.append_array(RoofKitPlanner.FACADE_HOSTS)
 	for key: String in keys:
-		if ResourceLoader.exists(BuildingAssets.path(key)):
+		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-			tops[key] = BuildingAssets.near_mesh(key).get_aabb().end.y
+			tops[key] = BuildingAssets.aabb(key).end.y
 	return RoofKitPlanner.plan(buildings, rects, tops, SEED)
 
 

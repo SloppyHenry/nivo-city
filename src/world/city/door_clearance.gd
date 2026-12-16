@@ -31,7 +31,7 @@ static func build(buildings: Array[GlbPlacement]) -> DoorClearance:
 	for b: GlbPlacement in buildings:
 		var key := b.group + "/" + b.model
 		if not known.has(key):
-			known[key] = ResourceLoader.exists(BuildingAssets.path(key))
+			known[key] = BuildingAssets.exists(key)
 		if not known[key]:
 			continue
 		for e: Dictionary in BuildingAssets.entrances(key):

@@ -84,6 +84,13 @@ func test_native_pack_matches_gdscript_pack() -> void:
 			TrafficCodec.pack(feed.cars_near(at, all), feed.people_near(at))
 		)
 		var rs := TrafficCodec.unpack(feed.pack_for(at, all))
+		# Rust also sends greet, stumble, bark and the visit pose (shops, doorsteps);
+		# GDScript only knows moving and crossing.
+		var people: Dictionary = rs["leute"]
+		for id: int in people:
+			var v: Vector4 = people[id]
+			v.w = float(int(v.w) & (TrafficCodec.MOVING | TrafficCodec.CROSSING))
+			people[id] = v
 		assert_true((gd["leute"] as Dictionary).size() > 0, "Leute in der Nähe")
 		assert_eq(rs, gd, "Rust packt wie GDScript (alle=%s)" % all)
 	MapSource.reset()

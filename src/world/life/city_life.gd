@@ -254,10 +254,9 @@ func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array, plac
 
 ## Buildings plus the small stuff of the city (park tables, playgrounds …).
 func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
-	var city := get_parent().get_node_or_null("Buildings") as CityBuildings
-	if city == null:
-		return buildings
-	return buildings + city.kit
+	var city: Node = get_parent().get_node_or_null("Buildings")  # [ServerCity] holds it itself
+	var kit: Variant = (city if city != null else get_parent()).get(&"kit")
+	return buildings + (kit as Array[GlbPlacement]) if kit is Array else buildings
 
 
 ## The city changed in build mode: people learn the places anew ([CityPlaces]).

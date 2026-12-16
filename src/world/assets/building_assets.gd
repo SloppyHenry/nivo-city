@@ -54,6 +54,16 @@ static func path(key: String) -> String:
 	return MODELS_DIR + key + ".glb"
 
 
+## Whether the model can be planned with: its GLB is there or [BuildingMeta] knows it.
+static func exists(key: String) -> bool:
+	return ResourceLoader.exists(path(key)) or BuildingMeta.has(key)
+
+
+## Bounding box of the near stage (model local).
+static func aabb(key: String) -> AABB:
+	return _entry(key)["aabb"]
+
+
 ## Footprint rectangle in Godot local xz: the AABB of the near mesh, cut back to
 ## the facade where entrances stick out (canopy, step).
 static func rect(key: String) -> Rect2:
@@ -127,8 +137,23 @@ static func _mean_color(mesh: ArrayMesh) -> Color:
 
 static func _entry(key: String) -> Dictionary:
 	if not _cache.has(key):
-		_cache[key] = _load(key)
+		var glb := ResourceLoader.exists(path(key))
+		_cache[key] = _load(key) if glb or not BuildingMeta.has(key) else _meta_only(key)
 	return _cache[key]
+
+
+## Like the dedicated server: every model [BuildingMeta] knows only from the file (tests).
+static func use_meta_only() -> void:
+	clear_cache()
+	for key: String in BuildingMeta.keys():
+		_cache[key] = _meta_only(key)
+
+
+## Planning data from [BuildingMeta] for a model the package lacks (dedicated server).
+static func _meta_only(key: String) -> Dictionary:
+	var m := BuildingMeta.entry(key)
+	m.merge({"near": null, "far": null, "mid": null, "mitte_ab": 0.0, "fern_ab": DEFAULT_FERN_AB})
+	return m
 
 
 static func _load(key: String) -> Dictionary:

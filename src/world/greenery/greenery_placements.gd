@@ -54,7 +54,7 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	mask.add_plan_paths(plan)
 	for obj: Dictionary in objects_of(data, mask):
 		var key := str(obj["key"])
-		if not ResourceLoader.exists(BuildingAssets.path(key)):
+		if not BuildingAssets.exists(key):
 			continue
 		var p := GlbPlacement.new()
 		p.group = key.get_slice("/", 0)

@@ -39,7 +39,7 @@ static func _center(b: GlbPlacement) -> Vector2:
 ## to the middle of the front facade; zero without a footprint either.
 static func _front(b: GlbPlacement, at: Vector2) -> Vector2:
 	var key := b.group + "/" + b.model
-	if ResourceLoader.exists(BuildingAssets.path(key)):
+	if BuildingAssets.exists(key):
 		for e: Dictionary in BuildingAssets.entrances(key):
 			var door: Vector3 = b.transform * (e["pos"] as Vector3)
 			return Vector2(door.x, door.z) - at

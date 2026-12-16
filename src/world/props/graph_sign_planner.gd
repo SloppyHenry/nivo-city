@@ -156,14 +156,13 @@ static func plan(
 static var _lettering := {}
 
 
-## True if the model brings its own shop lettering (a node ending in
-## "_schrift"); such buildings get no extra shop sign. Reads only the
-## glTF JSON chunk of the GLB.
+## True if the model brings its own shop lettering (a node ending in "_schrift"); such
+## buildings get no extra shop sign. Reads only the glTF JSON chunk of the GLB.
 static func has_lettering(key: String) -> bool:
 	if _lettering.has(key):
 		return _lettering[key]
-	var found := false
 	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
+	var found := f == null and BuildingMeta.lettering(key)  # no GLB: dedicated server
 	if f != null and f.get_length() > 20:
 		f.seek(12)
 		var n := f.get_32()

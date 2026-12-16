@@ -52,7 +52,8 @@ changing the principle.
 ### Server
 - **Source:** on a listen server it is the host's own `CityLife`; the host simulates anyway, and
   its view is the truth. The dedicated server builds a headless `CityLife` from the map
-  (`ServerCity`: streets and city life without buildings or meshes).
+  (`ServerCity`: streets, buildings as data only and city life, without meshes; the server
+  package lacks most models and plans the same city from `resources/world/building_meta.json`).
 - **`TrafficFeed`** (`src/game/server/traffic_feed.gd`) runs from `GameHost._process` after
   `ServerHub.tick`:
   - For every guest who is outside (`ort` empty) and has a position, it sends the cars within
