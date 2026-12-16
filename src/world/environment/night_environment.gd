@@ -12,18 +12,18 @@ const BASE_GLOW_INTENSITY: float = 1.0
 ## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
 ## streets glow as well; 0.9 cut off the window glow of the buildings
 ## entirely. 0.7 lets lit windows bloom again while lamp-lit walls stay below.
-const GLOW_THRESHOLD: float = 0.7
+const GLOW_THRESHOLD: float = 0.6
 ## Glow spread: the reference blur (radius 0.35) reaches several levels.
 ## Index 0 corresponds to level 1 of [Environment.glow_levels].
 ## Spread: the first levels are stronger than the later ones, because the
 ## reference puts its blur tightly around the bright cores. Level 1 lowered from 1.0 to 0.9
 ## against the street blowing out; the wide levels 4–6 kept low so a lamp's halo
 ## stays close to the lamp instead of fraying far into the sky.
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.6, 0.3, 0.15, 0.08]
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.75, 0.45, 0.25, 0.12]
 ## Base haze: Godot mixes the whole image into the glow regardless of the
 ## threshold. 0.24 laid a milky white veil over narrow streets; with
 ## the warm glow map 0.16 gives a soft beige haze instead.
-const GLOW_BLOOM: float = 0.16
+const GLOW_BLOOM: float = 0.08
 ## How strongly the glow is tinted with [constant NeonPalette.CITY_GLOW_TINT].
 ## Upper limit of the brightness a pixel feeds into the glow. Default 12 let
 ## a lamp head right in front of the camera flood the whole picture.
@@ -47,7 +47,7 @@ const FOG_DEPTH_CURVE: float = 0.2
 ## which the real lights don't reach.
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 1.6
+const AMBIENT_ENERGY: float = 0.95
 const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
@@ -57,7 +57,7 @@ const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 1.0
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
-const MOON_ENERGY: float = 0.45
+const MOON_ENERGY: float = 0.22
 ## Specular share of the moonlight: on the wet ground a full share mirrors the
 ## moon as a wide white glare over sidewalk and road.
 const MOON_SPECULAR: float = 0.08

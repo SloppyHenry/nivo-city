@@ -79,6 +79,8 @@ func _plan() -> void:
 		_jobs.append(["kasten", at, pos[box] + run * 6.0 + Vector3.UP * 3.0])
 	var mid: Vector3 = pos[pos.size() / 2]
 	_jobs.append(["hoch", mid + Vector3(8.0, 6.0, 8.0), mid + Vector3(-20.0, 10.0, -20.0)])
+	var center: Vector3 = pos[box] if box >= 0 else mid
+	_jobs.append(["vogel", center + Vector3(70.0, 85.0, 70.0), center])
 	_aim(_jobs[0])
 
 
