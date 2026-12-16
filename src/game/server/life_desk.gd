@@ -21,6 +21,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return MobilDesk.answer(core, msg, player)
 	if HomeDesk.handles(type):
 		return HomeDesk.answer(core, msg, player)
+	if TuningDesk.handles(type):
+		return TuningDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:
 		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()

@@ -31,6 +31,8 @@ const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 const TOUCH_RADIUS: float = 1.2
 
 ## The car's driving physics.
+## Build plan last shown ([method apply_plan]).
+var shown_plan: Dictionary = {}
 var physics: CarPhysics = CarPhysics.new()
 ## The follow camera (not attached to the car's rotation).
 var camera: Camera3D
@@ -107,6 +109,17 @@ func setup(color: Color, p_lots: Array[Rect2], p_half_extent: float) -> void:
 	horn.stream = load(SoundPaths.HORN) as AudioStream
 	horn.bus = &"SFX"
 	add_child(horn)
+
+
+## Builds plan [param plan] in: look, driving factors and headlight colour.
+func apply_plan(plan: Dictionary) -> void:
+	shown_plan = plan.duplicate(true)
+	parts.show_plan(plan)
+	physics.tune(TuningRules.values(plan))
+	var head := str(plan.get("licht", ""))
+	(get_node("Scheinwerfer") as SpotLight3D).light_color = (
+		Color(head) if not head.is_empty() else NeonPalette.HEADLIGHT
+	)
 
 
 ## Puts the car at a spot facing [yaw] (0 = +z).

@@ -1,0 +1,1322 @@
+{
+ "fahrzeug": "car_hatchback",
+ "sockets": {
+  "SOCKET_Bumper_Front": {
+   "position": [
+    0.0,
+    0.39,
+    -2.15
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_width": 1.8,
+    "fit_height": 0.496,
+    "spec_position": "(0.0, 1.855, 0.39)"
+   }
+  },
+  "SOCKET_Bumper_Rear": {
+   "position": [
+    0.0,
+    0.39,
+    2.115
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_width": 1.8,
+    "fit_height": 0.467,
+    "spec_position": "(0.0, -1.855, 0.39)"
+   }
+  },
+  "SOCKET_FenderFlare_FL": {
+   "position": [
+    -0.92,
+    0.33,
+    -1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "arch_radius": 0.39,
+    "arch_width": 0.28
+   }
+  },
+  "SOCKET_FenderFlare_FR": {
+   "position": [
+    0.92,
+    0.33,
+    -1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "arch_radius": 0.39,
+    "arch_width": 0.28
+   }
+  },
+  "SOCKET_FenderFlare_RL": {
+   "position": [
+    -0.92,
+    0.33,
+    1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "arch_radius": 0.39,
+    "arch_width": 0.28
+   }
+  },
+  "SOCKET_FenderFlare_RR": {
+   "position": [
+    0.92,
+    0.33,
+    1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "arch_radius": 0.39,
+    "arch_width": 0.28
+   }
+  },
+  "SOCKET_NOS_Trunk": {
+   "position": [
+    0.0,
+    0.43,
+    1.575
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "trunk_width": 1.196,
+    "trunk_depth": 0.55,
+    "spec_position": "(0.0, -1.625, 0.43)"
+   }
+  },
+  "SOCKET_RoofScoop": {
+   "position": [
+    0.0,
+    1.44,
+    0.65
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_width": 0.877,
+    "roof_length": 1.65,
+    "spec_position": "(0.0, 0.54, 1.46)"
+   }
+  },
+  "SOCKET_SideSkirt_L": {
+   "position": [
+    -0.9125,
+    0.15,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_length": 1.72,
+    "ground_clearance": 0.15,
+    "spec_position": "(-0.92, 0.0, 0.15)"
+   }
+  },
+  "SOCKET_SideSkirt_R": {
+   "position": [
+    0.9125,
+    0.15,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_length": 1.72,
+    "ground_clearance": 0.15,
+    "spec_position": "(0.92, 0.0, 0.15)"
+   }
+  },
+  "SOCKET_SideSkirt_Set": {
+   "position": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_length": 1.72,
+    "ground_clearance": 0.15,
+    "hinweis": "für part_sideskirt_diffuser_neon (enthält beide Schweller + Diffusor)"
+   }
+  },
+  "SOCKET_Spoiler": {
+   "position": [
+    0.0,
+    1.48,
+    1.375
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "fit_width": 1.101,
+    "mount_type": "roof",
+    "heck_laenge": 0.55,
+    "spec_position": "(0.0, -1.895, 1.42)"
+   }
+  },
+  "SOCKET_Underglow": {
+   "position": [
+    0.0,
+    0.15,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "chassis_width": 1.619,
+    "wheelbase": 2.58
+   }
+  },
+  "SOCKET_Wheel_FL": {
+   "position": [
+    -0.78,
+    0.33,
+    -1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "wheel_radius": 0.33,
+    "wheel_width": 0.22
+   }
+  },
+  "SOCKET_Wheel_FR": {
+   "position": [
+    0.78,
+    0.33,
+    -1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "wheel_radius": 0.33,
+    "wheel_width": 0.22
+   }
+  },
+  "SOCKET_Wheel_RL": {
+   "position": [
+    -0.78,
+    0.33,
+    1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "wheel_radius": 0.33,
+    "wheel_width": 0.22
+   }
+  },
+  "SOCKET_Wheel_RR": {
+   "position": [
+    0.78,
+    0.33,
+    1.29
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "skalierung": [
+    1,
+    1,
+    1
+   ],
+   "extras": {
+    "wheel_radius": 0.33,
+    "wheel_width": 0.22
+   }
+  }
+ },
+ "teile": {
+  "nc_dach_finnen": {
+   "socket": "SOCKET_Spoiler",
+   "kategorie": "spoiler",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "kinder": {
+    "Wing_Blade": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      0.6881,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "nc_dach_flugel": {
+   "socket": "SOCKET_Spoiler",
+   "kategorie": "spoiler",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "kinder": {
+    "Endplate_L": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Endplate_R": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Wing_Blade": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      0.6881,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "nc_dach_kante": {
+   "socket": "SOCKET_Spoiler",
+   "kategorie": "spoiler",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "kinder": {
+    "Wing_Blade": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      0.6881,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "nc_dach_neon": {
+   "socket": "SOCKET_Spoiler",
+   "kategorie": "spoiler",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "kinder": {
+    "Wing_Blade": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      0.6881,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "nc_dach_rallye": {
+   "socket": "SOCKET_Spoiler",
+   "kategorie": "spoiler",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "kinder": {
+    "Endplate_L": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Endplate_R": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Wing_Blade": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "skalierung": [
+      0.6881,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "nc_felge_stahl": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nc_felge_tiefbett": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nc_felge_turbofan": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nc_felge_vielspeiche": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nc_felge_y_bronze": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nc_front_rallye": {
+   "socket": "SOCKET_Bumper_Front",
+   "kategorie": "bumper_vorn",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.9538,
+    0.9634
+   ]
+  },
+  "nc_front_splitter": {
+   "socket": "SOCKET_Bumper_Front",
+   "kategorie": "bumper_vorn",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.9538,
+    0.9634
+   ]
+  },
+  "nc_heckschuerze_diffusor": {
+   "socket": "SOCKET_Bumper_Rear",
+   "kategorie": "bumper_hinten",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.8981,
+    0.9355
+   ]
+  },
+  "nc_heckschuerze_neon": {
+   "socket": "SOCKET_Bumper_Rear",
+   "kategorie": "bumper_hinten",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.8981,
+    0.9355
+   ]
+  },
+  "nc_heckschuerze_rallye": {
+   "socket": "SOCKET_Bumper_Rear",
+   "kategorie": "bumper_hinten",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.8981,
+    0.9355
+   ]
+  },
+  "nc_heckschuerze_sport": {
+   "socket": "SOCKET_Bumper_Rear",
+   "kategorie": "bumper_hinten",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.8981,
+    0.9355
+   ]
+  },
+  "nc_heckschuerze_widebody": {
+   "socket": "SOCKET_Bumper_Rear",
+   "kategorie": "bumper_hinten",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.8981,
+    0.9355
+   ]
+  },
+  "nc_schweller_aero": {
+   "socket": "SOCKET_SideSkirt_Set",
+   "kategorie": "schweller",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.9828,
+    1.0,
+    0.9556
+   ]
+  },
+  "nc_schweller_neon": {
+   "socket": "SOCKET_SideSkirt_Set",
+   "kategorie": "schweller",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.9828,
+    1.0,
+    0.9556
+   ]
+  },
+  "nc_schweller_rallye": {
+   "socket": "SOCKET_SideSkirt_Set",
+   "kategorie": "schweller",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.9828,
+    1.0,
+    0.9556
+   ]
+  },
+  "nc_schweller_schlank": {
+   "socket": "SOCKET_SideSkirt_Set",
+   "kategorie": "schweller",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.9828,
+    1.0,
+    0.9556
+   ]
+  },
+  "part_bumper_f_drift_intercooler": {
+   "socket": "SOCKET_Bumper_Front",
+   "kategorie": "bumper_vorn",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.9538,
+    0.9634
+   ]
+  },
+  "part_bumper_f_sport": {
+   "socket": "SOCKET_Bumper_Front",
+   "kategorie": "bumper_vorn",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.9538,
+    0.9634
+   ]
+  },
+  "part_bumper_f_widebody": {
+   "socket": "SOCKET_Bumper_Front",
+   "kategorie": "bumper_vorn",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.973,
+    0.9538,
+    0.9634
+   ]
+  },
+  "part_nos_bottles": {
+   "socket": "SOCKET_NOS_Trunk",
+   "kategorie": "nos",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "part_roofscoop_aero": {
+   "socket": "SOCKET_RoofScoop",
+   "kategorie": "dachhutze",
+   "position": [
+    0.0,
+    0.006,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    1.2181,
+    1.2181,
+    1.2181
+   ]
+  },
+  "part_sideskirt_diffuser_neon": {
+   "socket": "SOCKET_SideSkirt_Set",
+   "kategorie": "schweller",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.9828,
+    1.0,
+    0.9556
+   ]
+  },
+  "part_wheel_5spoke_chrome": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "part_wheel_aero_cyan": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "part_wheel_drift_gold": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "part_wheel_offroad_magenta": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "part_wheel_racing_matte": {
+   "socket": "SOCKET_Wheel_FL",
+   "kategorie": "felge",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "skalierung": [
+    0.8462,
+    0.9429,
+    0.9429
+   ],
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "rotation_rechts": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

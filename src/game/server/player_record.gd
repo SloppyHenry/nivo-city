@@ -6,6 +6,8 @@ var id: String = ""
 var name: String = ServerSections.DEFAULT_NAME
 ## Appearance: [method AvatarConfig.to_dict] or `{"seed": n}` (see [AvatarCheck]).
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
+## Build plan of the own car ([TuningRules]); {} = factory, sent to everyone with the profile.
+var car: Dictionary = {}
 var wallet := Wallet.new()
 ## Reputation, property, shift and contacts ([LifeRules]).
 var leben: Dictionary = {}
@@ -82,7 +84,7 @@ func restore_spot(spot: Dictionary) -> void:
 ## Sections `profil`, `geld`, `leben` and `handy` (see [ServerSections]).
 func to_dict(with_post: bool = false) -> Dictionary:
 	var out := {
-		"profil": {"name": name, "avatar": avatar.duplicate(true)},
+		"profil": {"name": name, "avatar": avatar.duplicate(true), "auto": car.duplicate(true)},
 		"geld": wallet.to_dict(),
 	}
 	if not leben.is_empty():
@@ -99,6 +101,7 @@ func restore(sections: Dictionary) -> void:
 	var profile: Dictionary = sections["profil"]
 	name = str(profile["name"])
 	avatar = (profile["avatar"] as Dictionary).duplicate(true)
+	car = (profile.get("auto", {}) as Dictionary).duplicate(true)
 	wallet.restore(sections["geld"])
 	# Worlds and saves from before `leben` start with a new life.
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})

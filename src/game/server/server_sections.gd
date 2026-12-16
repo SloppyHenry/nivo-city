@@ -50,6 +50,8 @@ static func profile(raw: Variant) -> Dictionary:
 	var avatar := AvatarCheck.clean(d.get("avatar"))
 	if not avatar.is_empty():
 		out["avatar"] = avatar
+	if d.get("auto") is Dictionary and not (d["auto"] as Dictionary).is_empty():
+		out["auto"] = TuningRules.sanitize(d["auto"])
 	return out
 
 

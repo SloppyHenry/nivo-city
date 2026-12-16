@@ -30,6 +30,7 @@ static func attach(world: Node) -> void:
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
+	client.state_changed.connect(func(s: ClientState) -> void: modes.car_plan = s.car_plan)
 	world.get_node("Hud").add_child(PadHud.new())
 	_add_mobil(world, client)
 	_add_hud(world.get_node("Hud"), client)
@@ -46,6 +47,7 @@ static func attach(world: Node) -> void:
 	world.get_node("PixelViewport/SubViewport/Scene3D").add_child(others)
 	client.players_changed.connect(others.show_players)
 	client.profile_received.connect(others.set_profile)
+	client.car_received.connect(others.set_car)
 	client.phone_shown.connect(
 		func(id: String, look: Dictionary) -> void:
 			if id == client.state.player_id:

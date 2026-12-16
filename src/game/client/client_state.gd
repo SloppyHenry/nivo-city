@@ -8,6 +8,10 @@ var player_id: String = ""
 var welcomed: bool = false
 var name: String = ""
 var avatar: Dictionary = {}
+## Build plan of the own car ([TuningRules]); {} = factory.
+var car_plan: Dictionary = {}
+## Its driving factors ([method TuningRules.values]), refreshed with every snapshot.
+var car_values: Dictionary = TuningRules.FACTORY_VALUES
 var cash: int = 0
 var bank: int = 0
 ## Game seconds of the server clock.
@@ -57,7 +61,7 @@ func car() -> Dictionary:
 func car_limit() -> float:
 	var own := car()
 	if own.is_empty() or int(own.get("wh", 1)) > 0:
-		return CarPhysics.MAX_SPEED
+		return CarPhysics.MAX_SPEED * float(car_values.get("hoechst", 1.0))
 	return CarPhysics.RESERVE_SPEED
 
 
@@ -65,6 +69,8 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	var sections := ServerSections.sanitize(snapshot)
 	name = str(sections["profil"]["name"])
 	avatar = sections["profil"]["avatar"]
+	car_plan = sections["profil"].get("auto", {})
+	car_values = TuningRules.values(car_plan)
 	cash = int(sections["geld"]["bar"])
 	bank = int(sections["geld"]["konto"])
 	clock_seconds = float(sections["uhr"]["sekunden"])

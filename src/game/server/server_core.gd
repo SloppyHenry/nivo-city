@@ -44,7 +44,7 @@ var _players: Dictionary[String, PlayerRecord] = {}
 var _time: float = 0.0
 var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
-var _profiles := ProfileBroadcast.new()
+var profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
 var market: Dictionary = {}  # order market, section `markt` ([MarketDesk])
@@ -115,15 +115,15 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 func tick(delta: float) -> Array[Dictionary]:
 	_time += maxf(delta, 0.0)
 	clock.advance(delta)
-	var online := _online()
+	var present := online()
 	# Figures first, then positions: this way the figure is in place when it first appears.
-	var out: Array[Dictionary] = _profiles.take()
-	out.append_array(_broadcast.tick(maxf(delta, 0.0), online))
-	out.append_array(phones.tick(self, online))
+	var out: Array[Dictionary] = profiles.take()
+	out.append_array(_broadcast.tick(maxf(delta, 0.0), present))
+	out.append_array(phones.tick(self, present))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
-	for player: PlayerRecord in online:
+	for player: PlayerRecord in present:
 		out.append(GameMessage.state(player.id, state_of(player.id, false)))
 		out.append_array(LifeDesk.settle(self, player))
 	return out
@@ -137,7 +137,7 @@ func leave(player_id: String) -> void:
 	player.connected = false
 	player.has_position = false
 	_broadcast.forget(player_id)
-	_profiles.forget(player_id)
+	profiles.forget(player_id)
 	dirty = true
 
 
@@ -228,8 +228,8 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 		player.avatar = wish
 	dirty = true
 	LifeDesk.settle(self, player)  # shifts that ended while away
-	_profiles.joined(player, _online())
-	_profiles.add(phones.joined(player_id))
+	profiles.joined(player, online())
+	profiles.add(phones.joined(player_id))
 	var state := state_of(player_id)
 	if player.has_spot:
 		state["lage"] = player.spot_dict()
@@ -250,12 +250,12 @@ func _change_avatar(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	if wish != player.avatar:
 		player.avatar = wish
 		dirty = true
-		_profiles.changed(player, _online())
+		profiles.changed(player, online())
 	return [GameMessage.state(player.id, state_of(player.id))]
 
 
 ## All connected players.
-func _online() -> Array[PlayerRecord]:
+func online() -> Array[PlayerRecord]:
 	var out: Array[PlayerRecord] = []
 	for player: PlayerRecord in _players.values():
 		if player.connected:

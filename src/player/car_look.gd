@@ -1,0 +1,144 @@
+class_name CarLook
+extends RefCounted
+## Shows a build plan ([TuningRules]) on a loaded [PlayerCarModel]: paint and finish, headlight
+## colour, window tint, rim size, ride height, licence plates and underglow. Body parts
+## (spoilers, bumpers, skirts, rims) come from [CarParts]. Display only, the same for the own
+## car, other players' cars and the workshop preview.
+
+## Finish index -> roughness and metallic of the paint.
+const FINISH_ROUGH: Array[float] = [0.85, 0.35, 0.3, 0.2]
+const FINISH_METAL: Array[float] = [0.0, 0.1, 0.6, 0.45]
+## Window tint index -> brightness factor of the glass.
+const TINT: Array[float] = [1.0, 0.55, 0.22]
+## Licence plate size in metres and its text size.
+const PLATE_SIZE := Vector2(0.52, 0.12)
+const PLATE_FONT := 46
+## Underglow light.
+const GLOW_ENERGY := 2.2
+const GLOW_RANGE := 3.0
+## Glow energy of a recoloured headlight.
+const HEADLIGHT_ENERGY := 2.0
+
+var _model: PlayerCarModel
+var _paint: Array[StandardMaterial3D] = []
+var _heads: Array[StandardMaterial3D] = []
+var _glass: Array[StandardMaterial3D] = []
+var _glass_base: Array[Color] = []
+var _wheel_y: Array[float] = []
+var _plates: Array[Label3D] = []
+var _glow: OmniLight3D
+var _parts := CarParts.new()
+
+
+## Takes the materials of [param model] apart once; [param car] holds plates and glow.
+func setup(model: PlayerCarModel, car: Node3D) -> void:
+	_model = model
+	var roles := VehicleModels.light_roles(model.scene)
+	var seen: Dictionary = {}
+	for mi: MeshInstance3D in model.scene.find_children("*", "MeshInstance3D", true, false):
+		for s: int in mi.mesh.get_surface_count():
+			var mat := _own(mi, s, seen)
+			if mat == null:
+				continue
+			var role := str(roles.get(mi.mesh.surface_get_material(s).resource_name, ""))
+			_sort(mat, mi.mesh.surface_get_material(s).resource_name, role, mi)
+	for w: Node3D in model.wheels:
+		_wheel_y.append(w.position.y)
+	for side: float in [1.0, -1.0]:
+		_plates.append(_plate(car, side))
+	_glow = OmniLight3D.new()
+	_glow.name = "Unterboden"
+	_glow.position = Vector3(0.0, 0.15, 0.0)
+	_glow.omni_range = GLOW_RANGE
+	_glow.visible = false
+	car.add_child(_glow)
+	_parts.setup(model)
+
+
+## Shows [param plan] ([param values] from [method TuningRules.values]).
+func apply(plan: Dictionary, values: Dictionary) -> void:
+	var paint := str(plan.get("lack", ""))
+	var finish := clampi(int(plan.get("finish", 1)), 0, FINISH_ROUGH.size() - 1)
+	for mat: StandardMaterial3D in _paint:
+		if not paint.is_empty():
+			mat.albedo_color = Color(paint)
+		mat.roughness = FINISH_ROUGH[finish]
+		mat.metallic = FINISH_METAL[finish]
+	var head := str(plan.get("licht", ""))
+	for mat: StandardMaterial3D in _heads:
+		mat.emission = Color(head) if not head.is_empty() else mat.albedo_color
+		mat.emission_energy_multiplier = HEADLIGHT_ENERGY
+	var tint: float = TINT[clampi(int(plan.get("toenung", 0)), 0, TINT.size() - 1)]
+	for i: int in _glass.size():
+		_glass[i].albedo_color = _glass_base[i] * Color(tint, tint, tint, 1.0)
+	var lift := float(values.get("hoehe_m", 0.0))
+	var scale := float(values.get("rad", 1.0))
+	_model.scene.position.y = lift + (scale - 1.0) * _model.model.radius()
+	for i: int in _model.wheels.size():
+		_model.wheels[i].scale = Vector3.ONE * scale
+		_model.wheels[i].position.y = _wheel_y[i] - lift - (scale - 1.0) * _model.model.radius()
+	for label: Label3D in _plates:
+		label.text = str(plan.get("kennzeichen", ""))
+		label.visible = not label.text.is_empty()
+	var glow := str(plan.get("unterboden", ""))
+	_glow.visible = not glow.is_empty()
+	if _glow.visible:
+		_glow.light_color = Color(glow)
+		_glow.light_energy = GLOW_ENERGY
+	_parts.apply(plan)
+
+
+## A private copy of surface [param s] (shared materials are copied once).
+func _own(mi: MeshInstance3D, s: int, seen: Dictionary) -> StandardMaterial3D:
+	var base := mi.get_surface_override_material(s) as StandardMaterial3D
+	if base == null:
+		base = mi.mesh.surface_get_material(s) as StandardMaterial3D
+	if base == null:
+		return null
+	if not seen.has(base):
+		seen[base] = base.duplicate() as StandardMaterial3D
+	mi.set_surface_override_material(s, seen[base])
+	return seen[base]
+
+
+## Paint (`lack`/`lack2`), headlights (white glow without a role) and glass.
+func _sort(mat: StandardMaterial3D, name: String, role: String, mi: MeshInstance3D) -> void:
+	if _model.wheels.any(func(w: Node3D) -> bool: return w.is_ancestor_of(mi) or w == mi):
+		return
+	if role == "lack" or role == "lack2":
+		if not _paint.has(mat):
+			_paint.append(mat)
+	elif name.begins_with("vx_glas_"):
+		if not _glass.has(mat):
+			_glass.append(mat)
+			_glass_base.append(mat.albedo_color)
+	elif role.is_empty() and name.begins_with("vx_neon_") and mat.albedo_color.s < 0.2:
+		if not _heads.has(mat) and not mi.name.contains("_armaturen"):
+			_heads.append(mat)
+
+
+## A plate on the front ([param side] +1, the car faces +z) or rear (-1) end of the body.
+func _plate(car: Node3D, side: float) -> Label3D:
+	var label := Label3D.new()
+	label.name = "Kennzeichen" + ("Vorn" if side > 0.0 else "Hinten")
+	label.font = UiFonts.mono()
+	label.font_size = PLATE_FONT
+	label.pixel_size = PLATE_SIZE.y / float(PLATE_FONT) * 0.75
+	label.modulate = NeonPalette.NIGHT_SKY
+	label.outline_size = 0
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	label.position = Vector3(0.0, 0.42, (_model.model.laenge_m * 0.5 + 0.02) * side)
+	label.rotation.y = 0.0 if side > 0.0 else PI
+	var back := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = PLATE_SIZE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.CITY_GRADE_HIGH
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quad.material = mat
+	back.mesh = quad
+	back.position.z = -0.005
+	label.add_child(back)
+	label.visible = false
+	car.add_child(label)
+	return label
