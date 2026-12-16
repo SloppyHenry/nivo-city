@@ -1,12 +1,12 @@
 class_name WorkshopView
 extends RefCounted
-## Layout of the workshop screen on the 640 × 360 grid: top bar with the carousel, the name
-## pill, the choice list on the left, driving values on the right, money, open changes and
-## buttons at the bottom. [method show] refreshes everything from [method WorkshopUi.view_state].
+## Layout of the workshop screen on the 640 × 360 grid: a centred top bar with the carousel,
+## the name pill, the choice dots on the left with name and price under the car
+## ([WorkshopChoice]), driving values on the right, money, open changes and buttons at the
+## bottom. [method show] refreshes everything from [method WorkshopUi.view_state].
 
-const TOP := Rect2(16, 8, 608, 74)
+const TOP := Rect2(88, 8, 464, 74)
 const PILL_Y := 88.0
-const LEFT := Rect2(16, 112, 150, 192)
 const RIGHT := Rect2(494, 112, 130, 120)
 const MONEY := Rect2(16, 314, 110, 38)
 const CART := Rect2(132, 314, 300, 38)
@@ -45,7 +45,7 @@ static func build(ui: WorkshopUi) -> Dictionary:
 	v["pille"] = WorkshopWidgets.panel(ui, Rect2(220, PILL_Y, 200, 18))
 	v["name"] = WorkshopWidgets.label(v["pille"], "", 9, WorkshopWidgets.TEXT, true)
 	(v["name"] as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v["links"] = _column(WorkshopWidgets.panel(ui, LEFT))
+	WorkshopChoice.build(ui, v)
 	v["werte"] = _column(WorkshopWidgets.panel(ui, RIGHT))
 	var money := _column(WorkshopWidgets.panel(ui, MONEY))
 	WorkshopWidgets.label(money, "Konto", 6, WorkshopWidgets.DIM)
@@ -103,36 +103,16 @@ static func typing(v: Dictionary) -> bool:
 
 
 static func _left(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
-	var col := v["links"] as VBoxContainer
-	for c: Node in col.get_children():
-		c.queue_free()
 	v.erase("schild")
-	col.get_parent().visible = s["phase"] == WorkshopUi.Phase.UNTER
+	var open: bool = s["phase"] == WorkshopUi.Phase.UNTER
 	(v["hinweis"] as Label).remove_theme_color_override("font_color")
 	(v["hinweis"] as Label).add_theme_color_override("font_color", WorkshopWidgets.DIM)
 	(v["hinweis"] as Label).text = (
 		"◀ ▶ wählen · ▲ ▼ ausprobieren · Enter kaufen · Esc zurück"
-		if col.get_parent().visible
+		if open
 		else "◀ ▶ wählen · Enter öffnen · Esc zurück"
 	)
-	if not col.get_parent().visible:
-		return
-	var field := str(s["feld"])
-	WorkshopWidgets.label(col, WorkshopCatalog.SUBS[field][0], 6, WorkshopWidgets.DIM)
-	if WorkshopCatalog.SUBS[field][3] == "text":
-		v["schild"] = _plate_edit(ui, col, str(s["plan"].get("kennzeichen", "")))
-		WorkshopWidgets.label(col, "Aufdruck kostenlos · max. 8 Zeichen", 6, WorkshopWidgets.DIM)
-		return
-	var owned: Dictionary = s["owned"]
-	var list: Array[Dictionary] = s["wahl"]
-	for i: int in list.size():
-		var value: Variant = list[i]["wert"]
-		var price := TuningRules.cost(owned, WorkshopCatalog.with(owned, field, value))
-		var row := WorkshopWidgets.row(
-			list[i], price, owned.get(field) == value, i == int(s["gewaehlt"])
-		)
-		row.gui_input.connect(_click.bind(ui.pick.bind(i)))
-		col.add_child(row)
+	WorkshopChoice.show(ui, v, s, open)
 
 
 static func _values(v: Dictionary, s: Dictionary) -> void:
@@ -190,7 +170,7 @@ static func _with_range(values: Dictionary) -> Dictionary:
 	return out
 
 
-static func _plate_edit(ui: WorkshopUi, col: VBoxContainer, text: String) -> LineEdit:
+static func _plate_edit(ui: WorkshopUi, col: BoxContainer, text: String) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.text = text
 	edit.max_length = WorkshopUi.PLATE_MAX
