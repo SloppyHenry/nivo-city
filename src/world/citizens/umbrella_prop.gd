@@ -5,7 +5,7 @@ extends MeshInstance3D
 
 ## Voxel edge length (m), canopy radius in voxels and pole length (m).
 const VOXEL := 0.08
-const RADIUS := 6
+const RADIUS := 8
 const POLE := 1.5
 ## Canopy underside above the hand, and the gap kept above hair and hats (m).
 const LIFT := 1.05
@@ -53,7 +53,7 @@ static func build(index: int) -> ArrayMesh:
 			if r > RADIUS + 0.3:
 				continue
 			# Dome: higher in the middle, the rim hangs down.
-			var y := LIFT + 0.22 * (1.0 - pow(r / RADIUS, 2.0))
+			var y := LIFT + 0.3 * (1.0 - pow(r / RADIUS, 2.0))
 			canopy.append_from(cell, 0, Transform3D(Basis(), Vector3(x * VOXEL, y, z * VOXEL)))
 	canopy.commit(out)
 	out.surface_set_material(0, _material(NeonPalette.UMBRELLAS[index]))
