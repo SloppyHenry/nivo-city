@@ -24,6 +24,7 @@ const AI_TRAFFIC: Array[StringName] = [
 	&"car_muscle_v8",
 	&"car_neon_coupe",
 	&"car_city_taxi",
+	&"util_post_van",
 ]
 
 ## Buses, lorries, emergency, service and special vehicles, two-wheelers and trailers:
@@ -57,4 +58,20 @@ const LATER: Array[StringName] = [
 	&"util_garbage_truck",
 	&"util_street_sweeper",
 	&"util_tow_truck",
+	&"emg_prison_bus",
+	&"emg_undercover_car",
+	&"util_armored_cash_van",
+	&"car_sports_damaged",
+	&"car_luxury_damaged",
+	&"trailer_semi_box",
+	&"util_forklift",
+]
+
+## Vehicles without wheels (helicopters, boat, swap body; root extra `fahrzeugart`):
+## loadable, never on the road.
+const NO_ROAD: Array[StringName] = [
+	&"air_police_heli",
+	&"air_news_heli",
+	&"boat_smuggler",
+	&"cargo_swap_body",
 ]

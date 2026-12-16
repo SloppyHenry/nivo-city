@@ -124,3 +124,15 @@ func test_later_types_load() -> void:
 		assert_true(m.rad_pos.size() >= 2, "wheels %s" % typ)
 		assert_true(m.body_near.get_surface_count() <= MAX_SURFACES, "near surfaces %s" % typ)
 		assert_true(m.body_far.get_surface_count() <= MAX_SURFACES, "far surfaces %s" % typ)
+
+
+## Helicopters, boat and swap body load without wheels and stay off the road.
+func test_wheelless_types_load() -> void:
+	for typ: StringName in VehicleTypes.NO_ROAD:
+		var m := VehicleModels.model(typ)
+		assert_true(m != null, "model %s" % typ)
+		assert_eq(m.rad_pos.size(), 0, "no wheels %s" % typ)
+		assert_true(m.wheel == null, "no wheel mesh %s" % typ)
+		assert_true(is_finite(m.radius()), "radius %s" % typ)
+		assert_true(m.body_near.get_surface_count() > 0, "body %s" % typ)
+		assert_false(VehicleTypes.AI_TRAFFIC.has(typ), "not in traffic %s" % typ)
