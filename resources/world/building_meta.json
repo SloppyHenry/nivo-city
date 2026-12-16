@@ -47,7 +47,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"aemter/arbeitsamt": {
 			"aabb": [
@@ -95,7 +95,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"aemter/buergeramt": {
 			"aabb": [
@@ -143,7 +143,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"aemter/maklerbuero": {
 			"aabb": [
@@ -191,7 +191,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"aemter/notunterkunft": {
 			"aabb": [
@@ -239,7 +239,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"aemter/suppenkueche": {
 			"aabb": [
@@ -287,7 +287,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/eckhaus_63": {
 			"aabb": [
@@ -431,7 +431,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_bar": {
 			"aabb": [
@@ -527,7 +527,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_durchfahrt": {
 			"aabb": [
@@ -576,7 +576,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_erker": {
 			"aabb": [
@@ -624,7 +624,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_fachwerk": {
 			"aabb": [
@@ -672,7 +672,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_hoch": {
 			"aabb": [
@@ -720,7 +720,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_mansard": {
 			"aabb": [
@@ -768,7 +768,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"altstadt/haus_schmal": {
 			"aabb": [
@@ -896,7 +896,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"arbeit/waschsalon": {
 			"aabb": [
@@ -944,7 +944,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"arbeit/wertstoffhof": {
 			"aabb": [
@@ -975,7 +975,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"arbeit/windkraftanlage": {
 			"aabb": [
@@ -1581,7 +1581,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bahnhofsviertel/spielhalle": {
 			"aabb": [
@@ -2679,7 +2679,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_114250702": {
 			"aabb": [
@@ -2727,7 +2727,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_114250703": {
 			"aabb": [
@@ -2775,7 +2775,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_114252627": {
 			"aabb": [
@@ -2823,7 +2823,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_165433340": {
 			"aabb": [
@@ -2871,7 +2871,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_473850853": {
 			"aabb": [
@@ -2919,7 +2919,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_51756006": {
 			"aabb": [
@@ -2967,7 +2967,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_bau_803014741": {
 			"aabb": [
@@ -3015,7 +3015,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_hauptgebaeude": {
 			"aabb": [
@@ -3063,7 +3063,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen/uniklinikum_inz": {
 			"aabb": [
@@ -3111,7 +3111,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen2/akademisches_kunstmuseum": {
 			"aabb": [
@@ -3793,7 +3793,7 @@
 			"foot": [],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"bonn_wahrzeichen_p2/rheinpavillon": {
 			"aabb": [
@@ -6053,7 +6053,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"campus/institut": {
 			"aabb": [
@@ -6102,7 +6102,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"campus/mensa": {
 			"aabb": [
@@ -6199,7 +6199,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"chinatown/dimsum": {
 			"aabb": [
@@ -6295,7 +6295,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"chinatown/laternenkette": {
 			"aabb": [
@@ -6405,7 +6405,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"chinatown/pagodenhaus_hoch": {
 			"aabb": [
@@ -6453,7 +6453,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"chinatown/paifang": {
 			"aabb": [
@@ -6532,7 +6532,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"chinatown/wohnhaus_schilder": {
 			"aabb": [
@@ -6580,7 +6580,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"dachbausatz/antennenwald": {
 			"aabb": [
@@ -6778,6 +6778,48 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"fahrzeuge/air_news_heli": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/air_police_heli": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/boat_smuggler": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"fahrzeuge/bully": {
 			"aabb": [
 				-1.1510000228881836,
@@ -6786,6 +6828,468 @@
 				2.302000045776367,
 				2.250999927520752,
 				4.527000427246094
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/bus_articulated": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/bus_city": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/bus_doubledecker": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/bus_shuttle": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_city_compact": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_city_suv": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_city_taxi": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_convertible": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_ev_crossover": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_ev_sedan": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_hatchback": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_jdm_coupe": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_luxury_damaged": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_luxury_sedan": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_micro_city": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_minivan": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_muscle_v8": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_neon_coupe": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_offroad_4x4": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_retro_bulli": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_retro_classic": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_roadster": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_sports_damaged": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/car_station_wagon": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/cargo_swap_body": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_ambulance": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_fire_truck": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_paramedic_suv": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_police_moto": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_police_patrol": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_prison_bus": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_swat_van": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/emg_undercover_car": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
 			],
 			"foot": [],
 			"anchor": null,
@@ -6848,6 +7352,34 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"fahrzeuge/micro_ebike": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/micro_escooter": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"fahrzeuge/pickup": {
 			"aabb": [
 				-1.1510000228881836,
@@ -6856,6 +7388,76 @@
 				2.302000045776367,
 				2.0260000228881836,
 				5.327000141143799
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/spec_camper": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/spec_cargo_trike": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/spec_excavator_loader": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/spec_food_truck": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/spec_stretch_limo": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
 			],
 			"foot": [],
 			"anchor": null,
@@ -6876,6 +7478,62 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"fahrzeuge/trailer_caravan": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/trailer_flatbed": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/trailer_semi_box": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/trailer_utility_box": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"fahrzeuge/transporter": {
 			"aabb": [
 				-1.1510000228881836,
@@ -6884,6 +7542,188 @@
 				2.302000045776367,
 				2.5369374752044678,
 				5.126999855041504
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/truck_box": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/truck_dump": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/truck_semi_tractor": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/truck_tanker": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_armored_cash_van": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_cherry_picker": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_delivery_van": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_forklift": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_garbage_truck": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_pickup_truck": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_post_van": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_street_sweeper": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"fahrzeuge/util_tow_truck": {
+			"aabb": [
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0,
+				0.0
 			],
 			"foot": [],
 			"anchor": null,
@@ -6950,7 +7790,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"freizeit/fitnessstudio": {
 			"aabb": [
@@ -7046,7 +7886,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"freizeit/spielhalle": {
 			"aabb": [
@@ -7094,7 +7934,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"gras/grasbuechel_kurz": {
 			"aabb": [
@@ -8247,7 +9087,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"hafen/hafenkran": {
 			"aabb": [
@@ -8327,7 +9167,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"hafen/kai_modul": {
 			"aabb": [
@@ -8406,7 +9246,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"hafen/lagerhaus": {
 			"aabb": [
@@ -8454,7 +9294,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"hafen/schmuggelboot": {
 			"aabb": [
@@ -8627,7 +9467,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"hochhaeuser/artdeco": {
 			"aabb": [
@@ -10586,7 +11426,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"kulturmeile/jazzclub": {
 			"aabb": [
@@ -10683,7 +11523,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"kulturmeile/oper_klein": {
 			"aabb": [
@@ -10732,7 +11572,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"kulturmeile/plattenladen": {
 			"aabb": [
@@ -10829,7 +11669,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"kulturmeile/theater": {
 			"aabb": [
@@ -10926,7 +11766,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"laeden/friseur": {
 			"aabb": [
@@ -10974,7 +11814,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"laeden/kleidung_billig": {
 			"aabb": [
@@ -11022,7 +11862,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"laeden/kleidung_luxus": {
 			"aabb": [
@@ -11118,7 +11958,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"laeden/moebelhaus": {
 			"aabb": [
@@ -11166,7 +12006,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"laeden/tattoo_studio": {
 			"aabb": [
@@ -11630,7 +12470,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"oeffentlich/kirche": {
 			"aabb": [
@@ -11759,7 +12599,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"oeffentlich/polizei": {
 			"aabb": [
@@ -11808,7 +12648,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"oeffentlich/post": {
 			"aabb": [
@@ -11857,7 +12697,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"oeffentlich/schule": {
 			"aabb": [
@@ -11906,7 +12746,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"park/basketball_feld": {
 			"aabb": [
@@ -12172,7 +13012,7 @@
 			"foot": [],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"plaetze/uhrensaeule": {
 			"aabb": [
@@ -12262,7 +13102,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/container_3": {
 			"aabb": [
@@ -12293,7 +13133,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/container_4": {
 			"aabb": [
@@ -12324,7 +13164,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/garkueche": {
 			"aabb": [
@@ -12355,7 +13195,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/huette_anbau": {
 			"aabb": [
@@ -12403,7 +13243,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/huette_klein": {
 			"aabb": [
@@ -12499,7 +13339,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/huette_zwei": {
 			"aabb": [
@@ -12547,7 +13387,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"slums/marktstand": {
 			"aabb": [
@@ -12578,7 +13418,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"stadtbauten/altbau_eck": {
 			"aabb": [
@@ -12863,7 +13703,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"stadtbauten/kaufhaus": {
 			"aabb": [
@@ -12894,7 +13734,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"stadtbauten/kino": {
 			"aabb": [
@@ -12970,7 +13810,7 @@
 			"foot": [],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"stadtbauten/supermarkt": {
 			"aabb": [
@@ -13001,7 +13841,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"stadtbauten/tankstelle": {
 			"aabb": [
@@ -13382,7 +14222,7 @@
 			"foot": [],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"strasse/strasse_gerade": {
 			"aabb": [
@@ -13452,7 +14292,7 @@
 			"foot": [],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"strasse/telefonzelle": {
 			"aabb": [
@@ -13514,7 +14354,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"unterwelt/hehlerlager": {
 			"aabb": [
@@ -13562,7 +14402,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"unterwelt/versteck_garage": {
 			"aabb": [
@@ -13658,7 +14498,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"vergnuegen/bowling": {
 			"aabb": [
@@ -14202,7 +15042,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"wahrzeichen/broadway_bruecke": {
 			"aabb": [
@@ -14280,7 +15120,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"wahrzeichen/konzerthaus": {
 			"aabb": [
@@ -14376,7 +15216,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"wahrzeichen/rathaus": {
 			"aabb": [
@@ -14408,7 +15248,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"weltwahrzeichen/himmelsspindel": {
 			"aabb": [
@@ -14512,7 +15352,7 @@
 					]
 				}
 			],
-			"schrift": false
+			"schrift": true
 		},
 		"werkviertel/gasometer": {
 			"aabb": [
@@ -14543,7 +15383,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"werkviertel/schornstein": {
 			"aabb": [
@@ -14636,7 +15476,7 @@
 			],
 			"anchor": null,
 			"entrances": [],
-			"schrift": false
+			"schrift": true
 		},
 		"wolkenkratzer/wk_antenne": {
 			"aabb": [

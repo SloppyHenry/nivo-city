@@ -145,36 +145,41 @@ static func plan(
 		var y := b.transform.origin.y
 		# Roll always, so the RNG sequence stays the same per building.
 		var wants_shop := rng.randf() < SHOP_CHANCE
-		if wants_shop and not has_lettering(b.group + "/" + b.model):
+		var wants_tall := TALL.has(b.group) and rng.randf() < VERTICAL_CHANCE
+		# Models with their own signs get none from here (one source per building).
+		if BuildingMeta.lettering(b.group + "/" + b.model):
+			continue
+		if wants_shop:
 			out.append(_shop(face, y, rng, lang, b))
-		if TALL.has(b.group) and rng.randf() < VERTICAL_CHANCE:
+		if wants_tall:
 			out.append(_vertical(face, y, rng, lang, b))
 	return out
 
 
-## Cache: model key -> whether the GLB carries its own lettering.
-static var _lettering := {}
-
-
-## True if the model brings its own shop lettering (a node ending in "_schrift"); such
-## buildings get no extra shop sign. Reads only the glTF JSON chunk of the GLB.
+## True if the GLB brings its own signs: a lettering node ("_schrift", "_schrift_de",
+## extras teil "schrift"), a "schild" node or a light role "neon_schrift". Reads only the
+## glTF JSON chunk. Used by tools/dev/building_meta.gd; the game reads
+## [method BuildingMeta.lettering] so server and client agree.
 static func has_lettering(key: String) -> bool:
-	if _lettering.has(key):
-		return _lettering[key]
 	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
-	var found := f == null and BuildingMeta.lettering(key)  # no GLB: dedicated server
-	if f != null and f.get_length() > 20:
-		f.seek(12)
-		var n := f.get_32()
-		f.seek(20)
-		var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
-		if parsed is Dictionary:
-			for node: Variant in (parsed as Dictionary).get("nodes", []):
-				if str((node as Dictionary).get("name", "")).ends_with("_schrift"):
-					found = true
-					break
-	_lettering[key] = found
-	return found
+	if f == null or f.get_length() <= 20:
+		return BuildingMeta.lettering(key)
+	f.seek(12)
+	var n := f.get_32()
+	f.seek(20)
+	var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
+	if not parsed is Dictionary:
+		return false
+	var re := RegEx.create_from_string("_schrift(_|$)|schild")
+	for node: Variant in (parsed as Dictionary).get("nodes", []):
+		var d := node as Dictionary
+		var extras: Dictionary = d.get("extras", {}) if d.get("extras") is Dictionary else {}
+		if re.search(str(d.get("name", ""))) != null or str(extras.get("teil", "")) == "schrift":
+			return true
+		var roles: Variant = JSON.parse_string(str(extras.get("lichtrollen", "{}")))
+		if roles is Dictionary and (roles as Dictionary).values().has("neon_schrift"):
+			return true
+	return false
 
 
 ## Sample points of all edges every [constant CELL] m in grid cells.
