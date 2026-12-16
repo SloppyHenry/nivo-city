@@ -15,7 +15,8 @@ const DECOR_GROUPS: Array[String] = [
 	"strasse",
 	"dachbausatz",
 	"fahrzeuge",
-	"busse"
+	"busse",
+	"tuning",
 ]
 const OTHER := "WEITERE"
 
