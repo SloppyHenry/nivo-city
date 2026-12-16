@@ -2,7 +2,7 @@ class_name SoundPaths
 extends RefCounted
 ## Paths and levels of all sound files in one place.
 
-const MUSIC: String = "res://assets/audio/music/synthwave_loop.wav"
+const MUSIC: String = "res://assets/audio/music/chill_lofi.wav"
 const AMBIENCE: String = "res://assets/audio/sfx/ambience_city.wav"
 const ENGINE: String = "res://assets/audio/sfx/engine_loop.wav"
 const HORN: String = "res://assets/audio/sfx/horn.wav"

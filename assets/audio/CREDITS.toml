@@ -1,0 +1,45 @@
+# Audio asset register. One [[asset]] entry per file in assets/audio.
+# Allowed licenses: CC0, public-domain, CC-BY-3.0, CC-BY-4.0, royalty-free
+# (store the license text or a link in `license_url`). No NC, no SA.
+#
+# Fields:
+#   file        path below assets/audio (the processed game file)
+#   source_file path below assets/audio/_source (untouched original)
+#   title       original title
+#   author      author / composer as they want to be credited
+#   source_url  page the file was downloaded from
+#   license     license short name
+#   license_url link to the license text
+#   downloaded  date (YYYY-MM-DD)
+#   changes     what we changed (trim, loudness, loop, pitch, ...)
+#   usage       where it is used (main-theme, menu, radio:<station>, sfx, ...)
+#   credit      true if the license requires attribution
+
+# Synthetic sounds from tools/gen_audio.py are our own work and need no entry.
+
+# Example:
+# [[asset]]
+# file        = "music/main_theme.wav"
+# source_file = "music/some_track_original.mp3"
+# title       = "Some Track"
+# author      = "Jane Doe"
+# source_url  = "https://example.org/track"
+# license     = "CC-BY-4.0"
+# license_url = "https://creativecommons.org/licenses/by/4.0/"
+# downloaded  = "2026-12-16"
+# changes     = "trimmed, loudness normalized, loop point set"
+# usage       = "main-theme"
+# credit      = true
+
+[[asset]]
+file        = "music/chill_lofi.wav"
+source_file = "music/ChillLofiR.mp3"
+title       = "Chill lofi inspired"
+author      = "omfgdude"
+source_url  = "https://opengameart.org/content/chill-lofi-inspired"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "loudness normalized to -18 LUFS, converted to 16-bit 44.1 kHz WAV"
+usage       = "main-theme, menu"
+credit      = false
