@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+# Integration workflow: every task in its own worktree, a human tests before main moves.
+#
+#   tools/integrate.sh start <name>   new branch task/<name> from origin/main in .claude/worktrees/<name>
+#   tools/integrate.sh ready <name>   all committed? then task/<name> -> ready/<name>
+#   tools/integrate.sh status         ready branches, open tasks, loose changes
+#   tools/integrate.sh build [br...]  origin/main + all ready/* (or the given branches) into
+#                                     .claude/worktrees/_integration, regenerate data, run the checks
+#   tools/integrate.sh play           start the game from the integration folder
+#   tools/integrate.sh ship [--yes]   after testing: main = integration, push, clean up
+#
+# Works the same for any agent or person: plain git, plain shell.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" && pwd)"
+TREES="$ROOT/.claude/worktrees"
+INT="$TREES/_integration"
+INT_BRANCH="integration/next"
+REPORT="$TREES/_integration_report.txt"
+GODOT="${GODOT:-godot}"
+META="resources/world/building_meta.json"
+cd "$ROOT" || exit 1
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+say() { echo "==> $*"; }
+
+fetch() { git fetch -q origin || die "git fetch failed"; }
+
+# Worktree folder of a branch ("" if none).
+tree_of() {
+  git worktree list --porcelain | awk -v b="refs/heads/$1" '
+    /^worktree /{w=substr($0,10)} $0=="branch "b{print w}'
+}
+
+dirty() { [ -n "$(git -C "$1" status --porcelain --untracked-files=normal 2>/dev/null)" ]; }
+
+cmd_start() {
+  local name="${1:?name missing}"
+  fetch
+  git show-ref -q "refs/heads/task/$name" && die "task/$name exists already"
+  git worktree add -q -b "task/$name" "$TREES/$name" origin/main || die "worktree failed"
+  say "work in: $TREES/$name (branch task/$name)"
+}
+
+cmd_ready() {
+  local name="${1:?name missing}" dir
+  git show-ref -q "refs/heads/task/$name" || die "no branch task/$name"
+  dir="$(tree_of "task/$name")"
+  if [ -n "$dir" ] && dirty "$dir"; then
+    git -C "$dir" status --short | head -20
+    die "uncommitted changes in $dir: commit first"
+  fi
+  [ "$(git rev-list --count "origin/main..task/$name")" -gt 0 ] || die "task/$name has no commits"
+  git branch -m "task/$name" "ready/$name" || die "rename failed"
+  say "ready/$name waits for the next integration"
+}
+
+cmd_status() {
+  fetch
+  echo "Ready for integration:"
+  git for-each-ref --format='%(refname:short)' 'refs/heads/ready/' | while read -r b; do
+    echo "  $b  +$(git rev-list --count "origin/main..$b")  $(git log -1 --format='%cs %s' "$b")"
+  done
+  echo "Tasks in progress:"
+  git for-each-ref --format='%(refname:short)' 'refs/heads/task/' | while read -r b; do
+    local d; d="$(tree_of "$b")"
+    local mark=""; [ -n "$d" ] && dirty "$d" && mark="  (UNCOMMITTED changes)"
+    echo "  $b  +$(git rev-list --count "origin/main..$b")$mark"
+  done
+  echo "Other branches with unmerged commits:"
+  git for-each-ref --format='%(refname:short)' refs/heads | grep -v -E '^(main|task/|ready/|integration/)' |
+    while read -r b; do
+      git merge-base -q origin/main "$b" >/dev/null 2>&1 || continue  # unrelated old history
+      local n; n="$(git rev-list --count "origin/main..$b")"
+      [ "$n" -gt 0 ] && echo "  $b  +$n  $(git log -1 --format='%cs %s' "$b")"
+    done
+  echo "Main checkout ($ROOT): branch $(git branch --show-current)"
+  if dirty "$ROOT"; then
+    echo "  UNCOMMITTED changes (someone works outside a task folder):"
+    git status --short | head -15 | sed 's/^/    /'
+  fi
+  [ -f "$REPORT" ] && { echo "Last integration:"; sed 's/^/  /' "$REPORT"; }
+}
+
+# Lint findings as "file: message" (no line numbers), for a folder.
+lint_of() {
+  (cd "$1" && gdlint src tests tools 2>&1 | grep 'Error:' | sed -E 's/:[0-9]+:/:/' | sort)
+}
+
+cmd_build() {
+  command -v "$GODOT" >/dev/null || die "godot not found (set GODOT=...)"
+  fetch
+  local branches=("$@")
+  if [ ${#branches[@]} -eq 0 ]; then
+    while read -r b; do branches+=("$b"); done < <(git for-each-ref --format='%(refname:short)' 'refs/heads/ready/')
+  fi
+  [ -d "$INT" ] && { git worktree remove --force "$INT" || die "cannot remove $INT"; }
+  git worktree add -q -B "$INT_BRANCH" "$INT" origin/main || die "integration worktree failed"
+  local merged=() skipped=() b
+  for b in "${branches[@]}"; do
+    if git -C "$INT" merge -q --no-ff --no-edit "$b" >/dev/null 2>&1; then
+      merged+=("$b"); continue
+    fi
+    # Only generated data in conflict: take the branch side, it is rebuilt below.
+    local bad; bad="$(git -C "$INT" diff --name-only --diff-filter=U | grep -v -x "$META")"
+    if [ -z "$bad" ]; then
+      git -C "$INT" checkout -q --theirs "$META" && git -C "$INT" add "$META"
+      git -C "$INT" commit -q --no-edit && { merged+=("$b"); continue; }
+    fi
+    git -C "$INT" merge --abort
+    skipped+=("$b (conflict: $(echo "$bad" | tr '\n' ' '))")
+  done
+
+  say "import and regenerate building meta"
+  "$GODOT" --headless --path "$INT" --import >/dev/null 2>&1
+  "$GODOT" --headless --path "$INT" -s res://tools/dev/building_meta.gd 2>&1 | grep BUILDING_META
+  if ! git -C "$INT" diff --quiet -- "$META"; then
+    git -C "$INT" commit -q -m "Regenerate building meta after integration" -- "$META"
+  fi
+
+  say "checks (tools/check.sh)"
+  local log="$TREES/_integration_check.log" result="FAILED"
+  "$INT/tools/check.sh" >"$log" 2>&1
+  if grep -q '^ALL GREEN' "$log"; then
+    result="GREEN"
+  elif grep -q '==> 3/3' "$log"; then
+    # Tests passed; only lint/format stopped. Allowed if nothing new compared to origin/main.
+    local base; base="$(mktemp -d)"
+    git archive origin/main src tests tools gdlintrc | tar -x -C "$base"
+    local new_lint; new_lint="$(comm -13 <(lint_of "$base") <(lint_of "$INT"))"
+    local fmt; fmt="$(cd "$INT" && gdformat --check src tests tools 2>&1 | grep 'would reformat')"
+    rm -rf "$base"
+    if [ -z "$new_lint" ] && [ -z "$fmt" ]; then
+      result="GREEN (old lint findings only)"
+    else
+      result="FAILED: new lint/format findings"
+      printf '%s\n%s\n' "$fmt" "$new_lint" >>"$log"
+    fi
+  fi
+
+  {
+    echo "built:   $(date '+%F %T') from origin/main $(git rev-parse --short origin/main)"
+    echo "head:    $(git rev-parse "$INT_BRANCH")"
+    echo "result:  $result"
+    echo "merged:  ${merged[*]:-none}"
+    [ ${#skipped[@]} -gt 0 ] && printf 'skipped: %s\n' "${skipped[@]}"
+    echo "log:     $log"
+  } >"$REPORT"
+  cat "$REPORT"
+  case "$result" in GREEN*) say "test it: tools/integrate.sh play" ;; *) grep -E 'FAIL |ERROR|would reformat|Error:' "$log" | head -25; exit 1 ;; esac
+}
+
+cmd_play() {
+  [ -d "$INT" ] || die "no integration build: tools/integrate.sh build"
+  say "starting the game from $INT"
+  "$GODOT" --path "$INT" >/dev/null 2>&1 &
+}
+
+cmd_ship() {
+  [ -f "$REPORT" ] || die "no integration build"
+  grep -q '^result:  GREEN' "$REPORT" || die "last integration is not green"
+  fetch
+  local built; built="$(awk '/^built:/{print $NF}' "$REPORT")"
+  [ "$(git rev-parse --short origin/main)" = "$built" ] || die "origin/main moved since the build: build again"
+  [ "$(git rev-parse "$INT_BRANCH")" = "$(awk '/^head:/{print $2}' "$REPORT")" ] ||
+    die "$INT_BRANCH changed after the build: build again"
+  dirty "$ROOT" && die "main checkout has uncommitted changes: put them in a task first"
+  if [ "${1:-}" != "--yes" ]; then
+    git log --oneline "origin/main..$INT_BRANCH" | head -30
+    read -r -p "Push these commits to origin/main? (yes/no) " a
+    [ "$a" = "yes" ] || die "stopped"
+  fi
+  [ "$(git branch --show-current)" = "main" ] || git switch -q main || die "cannot switch to main"
+  git merge -q --ff-only "$INT_BRANCH" || die "main is not behind the integration: build again"
+  git push origin main || die "push failed"
+  local b d
+  for b in $(awk '/^merged:/{for(i=2;i<=NF;i++)print $i}' "$REPORT"); do
+    case "$b" in ready/*) ;; *) continue ;; esac
+    d="$(tree_of "$b")"
+    [ -n "$d" ] && git worktree remove --force "$d"
+    git branch -q -D "$b"
+  done
+  git worktree remove --force "$INT"
+  say "shipped $(git rev-parse --short main)"
+}
+
+case "${1:-status}" in
+  start) shift; cmd_start "$@" ;;
+  ready) shift; cmd_ready "$@" ;;
+  status) cmd_status ;;
+  build) shift; cmd_build "$@" ;;
+  play) cmd_play ;;
+  ship) shift; cmd_ship "$@" ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac
