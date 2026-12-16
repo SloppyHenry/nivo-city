@@ -32,7 +32,7 @@ static func apply_start(values: Dictionary, args: ServerArgs) -> void:
 			args.world = map_id
 
 
-## Values that take effect immediately: maximum, password, chat, info response details.
+## Values that take effect immediately: maximum, password, chat, weather, info response details.
 static func apply_live(values: Dictionary, host: GameHost) -> void:
 	var hub := host.server_hub()
 	var count := int(values.get("max_spieler", 0))
@@ -41,6 +41,7 @@ static func apply_live(values: Dictionary, host: GameHost) -> void:
 	hub.join_password = str(values.get("beitritt_passwort", ""))
 	hub.chat.enabled = bool(values.get("chat", true))
 	host.server_core().taxi.apply(values)
+	WeatherDesk.apply_admin(host.server_core(), values)
 	hub.info_extra = {
 		"server_name": str(values.get("name", "")).left(40),
 		"konten_url": str(values.get("konten_url", "")).left(200),

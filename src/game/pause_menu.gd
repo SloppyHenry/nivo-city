@@ -26,7 +26,20 @@ func _ready() -> void:
 	add_button("Hauptmenü", session.to_main_menu)
 	add_button("Einstellungen", _open_settings)
 	add_button("Beenden", session.quit_game)
+	_add_phone_card()
 	focus_first()
+
+
+## The phone pairing code beside the buttons; it hides itself without a local game.
+func _add_phone_card() -> void:
+	var center := panel.get_parent()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.remove_child(panel)
+	row.add_child(panel)
+	row.add_child(PhonePairCard.new())
+	center.add_child(row)
 
 
 ## In multiplayer there is only the server's world state.
@@ -37,6 +50,8 @@ func _add_save_buttons() -> void:
 		add_button("Laden …", _open_save.bind(false))
 	elif session.net.is_host():
 		add_button("Welt speichern (F5)", _quick)
+	if session.client != null and (session.net == null or session.net.is_host()):
+		add_button("Wetter …", _open_weather)
 
 
 ## The same editor as for a new game, over the world; the name is fixed.
@@ -49,6 +64,15 @@ func _open_look() -> void:
 	editor.confirmed.connect(_on_look)
 	_sub = editor
 	add_child(editor)
+
+
+## Weather of the world (host and single player).
+func _open_weather() -> void:
+	var screen := WeatherScreen.new()
+	screen.client = session.client
+	screen.closed.connect(_close_sub)
+	_sub = screen
+	add_child(screen)
 
 
 ## Settings over the world; they save and remove themselves.
