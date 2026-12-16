@@ -21,8 +21,6 @@ var accounts_name: String = "konten"
 var _core := ServerCore.new()
 var _hub := ServerHub.new(_core)
 var _server: NetServer
-## Access without port forwarding (server code); null if not started.
-var fern: FernHost
 ## Phone app of the local player; null if not opened.
 var phone: HandyHost
 ## Name of the world state; "" in single player.
@@ -55,9 +53,6 @@ func _process(delta: float) -> void:
 	ServerProfil.begin("netz")
 	if _server != null:
 		_server.poll()
-	if fern != null:
-		for link: IrohGameLink in fern.poll(delta, _hub.players().size()):
-			_hub.add_guest(link)
 	_hub.tick(delta)
 	ServerProfil.end("netz")
 	ServerProfil.begin("feed")
@@ -149,22 +144,6 @@ func _open_phone() -> String:
 	return problem
 
 
-## Add access via server code (docs/multiplayer/REMOTE_ACCESS.md); "" or the reason why not.
-func open_fern(password: String, no_password: bool, public: bool) -> String:
-	fern = FernHost.new()
-	var info := {
-		"name": _world.left(40),
-		"version": ProjectSettings.get_setting("application/config/version", ""),
-		"oeffentlich": public,
-		"max": _core.max_guests,
-		"spieler": 0,
-	}
-	var problem := fern.start(_world, password, no_password, info)
-	if not problem.is_empty():
-		fern = null
-	return problem
-
-
 func server_hub() -> ServerHub:
 	return _hub
 
@@ -205,9 +184,6 @@ func close(reason: String = CLOSED_TEXT) -> void:
 		return
 	_server.stop()
 	_server = null
-	if fern != null:
-		fern.stop()
-		fern = null
 	_hub.close_guests(reason)
 	var start := Time.get_ticks_msec()
 	while _hub.is_draining() and Time.get_ticks_msec() - start < CLOSE_MS:

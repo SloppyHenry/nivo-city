@@ -139,6 +139,9 @@ pub(crate) struct Seen {
 /// Display offset of person `i` (lateral shift of the group leader plus own stumble).
 pub fn offset(c: &Crowd, i: usize) -> [f32; 2] {
     let w = &c.walkers[i];
+    if w.hit.holds() {
+        return [w.hit.at[0] - w.pos[0], w.hit.at[1] - w.pos[1]];
+    }
     let lead = w.follow.map_or(i, |(l, _)| l);
     let l = &c.walkers[lead];
     let r = right(l.heading);

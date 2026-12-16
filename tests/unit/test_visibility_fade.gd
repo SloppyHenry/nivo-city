@@ -12,21 +12,18 @@ func _profile() -> CitizenProfile:
 	return profile
 
 
-## Upper body and leg mesh of a CitizenBody are faded.
+## Every mesh of a CitizenBody (V2 figure) is faded.
 func test_citizen_body_fades() -> void:
 	var body: CitizenBody = CitizenBody.new()
 	body.setup(_profile())
-	assert_eq(
-		body.upper.visibility_range_fade_mode,
-		GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF,
-		"Oberkörper blendet sich selbst"
-	)
-	assert_eq(body.upper.visibility_range_end, VisibilityFade.CITIZEN_END, "Ende der Figur")
-	assert_eq(
-		body.upper.visibility_range_end_margin, VisibilityFade.CITIZEN_FADE, "Übergang der Figur"
-	)
-	var leg_mesh: MeshInstance3D = body.leg_left.get_child(0) as MeshInstance3D
-	assert_eq(leg_mesh.visibility_range_end, VisibilityFade.CITIZEN_END, "Bein blendet")
+	var meshes := body.find_children("*", "MeshInstance3D", true, false)
+	assert_false(meshes.is_empty(), "Figur hat Meshes")
+	for n: Node in meshes:
+		var mi := n as MeshInstance3D
+		assert_eq(
+			mi.visibility_range_fade_mode, GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF, mi.name
+		)
+		assert_eq(mi.visibility_range_end, VisibilityFade.CITIZEN_END, mi.name)
 	body.free()
 
 

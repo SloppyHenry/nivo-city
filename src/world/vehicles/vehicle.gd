@@ -24,6 +24,8 @@ var wheel_spin: float = 0.0
 var steer_angle: float = 0.0
 ## Position at the last roll step (xz).
 var _rolled_from := Vector2.INF
+## How wrecked the car is, 0 to 1 ([method show_damage]).
+var damage: float = 0.0
 ## Die Karosseriefarbe dieses Autos.
 var color: Color
 
@@ -76,6 +78,21 @@ func _part(mesh: ArrayMesh, paint: Color) -> MeshInstance3D:
 	mi.set_instance_shader_parameter(&"lack_farbe", paint)
 	add_child(mi)
 	return mi
+
+
+## Shows damage and dents from [param st] at [param k] (see [code]Damage::values[/code]).
+func show_damage(st: PackedFloat32Array, k: int) -> void:
+	if is_equal_approx(st[k], damage):
+		return
+	damage = st[k]
+	for mi: MeshInstance3D in [body, body_near]:
+		if mi == null:
+			continue
+		mi.set_instance_shader_parameter(&"schaden", damage)
+		for d: int in 3:
+			var at := k + 1 + d * 3
+			var dent := Vector3(st[at], st[at + 1], st[at + 2])
+			mi.set_instance_shader_parameter(StringName("delle_%d" % (d + 1)), dent)
 
 
 ## Half the car length in m (4 m car without a model).

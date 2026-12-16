@@ -2,7 +2,7 @@ class_name GameContext
 extends RefCounted
 ## Handover between menu and game world across the scene change (static, no autoload).
 
-enum Net { NONE, HOST, JOIN }
+enum Net { NONE, JOIN }
 
 ## Game world without build tools (new game / load game) instead of build mode.
 static var play_only: bool = false
@@ -22,13 +22,6 @@ static var net_mode: Net = Net.NONE
 static var net_name: String = ""
 static var net_address: String = ""
 static var net_port: int = NetworkSettings.DEFAULT_PORT
-## Hosting (docs/multiplayer/REMOTE_ACCESS.md, "Listen server"): max guests, server password (empty = none,
-## stored only as a hash), show in the public list.
-static var net_max: int = FernHost.DEFAULT_MAX
-static var net_password: String = ""
-static var net_public: bool = false
-## Removes the world's stored server password.
-static var net_no_password: bool = false
 ## Login at the server the guest joins: {konto, nick, sitzung, ablauf}.
 static var net_account: Dictionary = {}
 ## Hint for the main menu (connection lost); [method reset] keeps it.
@@ -48,7 +41,3 @@ static func reset() -> void:
 	net_address = ""
 	net_port = NetworkSettings.DEFAULT_PORT
 	net_account = {}
-	net_max = FernHost.DEFAULT_MAX
-	net_password = ""
-	net_public = false
-	net_no_password = false

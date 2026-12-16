@@ -12,10 +12,10 @@ const CELL := 8.0
 
 ## Base points of the poles.
 var positions: Array[Vector3] = []
-## true = warm lamp, false = cool; every fourth lamp (1, 5, 9 …) is cool.
+## true = warm lamp, false = warm white; every fourth lamp (1, 5, 9 …) is warm white.
 var warm: Array[bool] = []
 ## Color per lamp: [constant NeonPalette.LAMP_WARM] or
-## [constant NeonPalette.LAMP_COOL], same index as [member positions].
+## [constant NeonPalette.LAMP_SOFT], same index as [member positions].
 var colors: Array[Color] = []
 ## Type per lamp (GLB pole), same index as [member positions].
 var kinds: Array[Kind] = []
@@ -25,12 +25,12 @@ var facings: Array[Vector3] = []
 var _cells: Dictionary = {}
 
 
-## Append a lamp; three of four are warm, the fourth cool.
+## Append a lamp; three of four are warm, the fourth warm white (no cool light).
 func add(point: Vector3, facing: Vector3, kind: Kind) -> void:
 	var is_warm: bool = positions.size() % 4 != 1
 	positions.append(point)
 	warm.append(is_warm)
-	colors.append(NeonPalette.LAMP_WARM if is_warm else NeonPalette.LAMP_COOL)
+	colors.append(NeonPalette.LAMP_WARM if is_warm else NeonPalette.LAMP_SOFT)
 	kinds.append(kind)
 	facings.append(facing)
 	var c := _cell(point)

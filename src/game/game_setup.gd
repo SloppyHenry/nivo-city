@@ -22,9 +22,7 @@ static func attach(world: Node) -> void:
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	# In multiplayer the client only reports once the figure stands at the server's spot.
 	var net := GameContext.net_mode
-	modes.bird_allowed = (
-		net == GameContext.Net.NONE or net == GameContext.Net.HOST and OS.is_debug_build()
-	)
+	modes.bird_allowed = net == GameContext.Net.NONE
 	client.may_fly = modes.bird_allowed
 	client.holding = net != GameContext.Net.NONE
 	modes.pose_changed.connect(client.report_movement)
@@ -149,14 +147,6 @@ static func _host(link: GameLink) -> GameHost:
 	var host := GameHost.new()
 	host.name = "GameHost"
 	host.setup(link)
-	if GameContext.net_mode == GameContext.Net.HOST:
-		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
-		var ref := SaveGame.map_ref(MapSource.active_dir, "" if map == null else map.map_name)
-		var id := str(ref["id"])
-		var spawn := {} if map == null else ServerSpawn.of(map)
-		host.load_world(ServerArgs.NEONTAL if id.is_empty() else id, ref, spawn)
-		var active := MapSource.active_dir
-		host.share_map(MapSource.NEONTAL_DIR if active.is_empty() else active)
 	if link != null:
 		host.call_deferred(&"_open_phone")
 	return host

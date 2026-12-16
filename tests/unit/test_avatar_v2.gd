@@ -1,10 +1,5 @@
 extends "res://tests/test_case.gd"
-## Tests for NivopixelV2 (3D-Figuren): mapping, assets, Avatar switching,
-## settings persistence, CitizenBody switching, and editor/style picker UI.
-
-
-func after_each() -> void:
-	Settings.data.graphics.figure_style = SettingsOptions.FigureStyle.VOXEL
+## Tests for NivopixelV2 (3D-Figuren): mapping, assets, avatar, citizens, editor and new-game flow.
 
 
 func test_stil_mapping_assets_all_exist() -> void:
@@ -75,7 +70,7 @@ func test_head_anchors_and_hair_hat_rules() -> void:
 	assert_true(V2Mapping.hat_glb("hut", "handy").ends_with("hut_handy_filzhut.glb"), "Voxel-Hut")
 
 
-func test_avatar_switches_between_voxel_and_smooth() -> void:
+func test_avatar_builds_v2_figure() -> void:
 	var fig := Avatar.new()
 	var cfg := AvatarConfig.new()
 	cfg.parts["kopf"] = "tv"
@@ -84,10 +79,8 @@ func test_avatar_switches_between_voxel_and_smooth() -> void:
 	cfg.v2_outfit = "suit_m"
 	cfg.v2_form = "athletisch"
 	cfg.accessories.assign(["rucksack", "aktentasche", "antenne"])
-	fig.style_override = SettingsOptions.FigureStyle.SMOOTH
 	fig.apply(cfg)
 	assert_true(fig._v2_rig != null and fig._v2_rig.visible, "V2Rig aktiv")
-	assert_false(fig._rig.visible, "Voxel-Rig versteckt")
 	for clip: String in ["stehen", "gehen", "rennen", "jubeln", "nicken", "springen"]:
 		assert_true(fig.player.has_animation(clip), "V2 Clip " + clip)
 	assert_eq(fig.player.get_animation("gehen").loop_mode, Animation.LOOP_LINEAR, "Walk loopt")
@@ -106,10 +99,26 @@ func test_avatar_switches_between_voxel_and_smooth() -> void:
 		fig._v2_rig._body_scene.find_child("Schuh_Foot_L", true, false) != null,
 		"Schuhe am Körper geriggt"
 	)
-	fig.style_override = SettingsOptions.FigureStyle.VOXEL
-	fig.apply(cfg)
-	assert_true(fig._rig.visible, "Zurück zu Voxel")
-	assert_false(fig._v2_rig.visible, "V2Rig versteckt")
+	fig.free()
+
+
+func test_v2_heads_keep_their_own_screen_material() -> void:
+	var fig := Avatar.new()
+	for head: String in V2Mapping.HEADS:
+		var cfg := AvatarConfig.new()
+		cfg.parts["kopf"] = head
+		fig.apply(cfg)
+		var mi: MeshInstance3D = fig._v2_rig.head_mesh
+		var screens: int = 0
+		for i: int in mi.mesh.get_surface_count():
+			if V2Materials._surface_name(mi.mesh, i) != "bildschirm":
+				continue
+			screens += 1
+			assert_true(
+				mi.get_surface_override_material(i) is StandardMaterial3D,
+				"%s: kein Atlas-Shader auf dem Bildschirm" % head
+			)
+		assert_true(screens > 0, head + " hat einen Bildschirm")
 	fig.free()
 
 
@@ -132,23 +141,7 @@ func test_config_and_check_accept_v2_fields() -> void:
 	assert_true(AvatarCheck.clean(bad_form).is_empty(), "Unbekannte Form abgelehnt")
 
 
-func test_figure_style_setting_persists() -> void:
-	var g := GraphicsSettings.new()
-	assert_eq(g.figure_style, SettingsOptions.FigureStyle.VOXEL)
-	g.figure_style = SettingsOptions.FigureStyle.SMOOTH
-	var cfg := ConfigFile.new()
-	g.write_to(cfg)
-	var loaded := GraphicsSettings.new()
-	loaded.read_from(cfg)
-	assert_eq(loaded.figure_style, SettingsOptions.FigureStyle.SMOOTH)
-	var copy := loaded.duplicate_settings()
-	assert_eq(copy.figure_style, SettingsOptions.FigureStyle.SMOOTH)
-	loaded.reset()
-	assert_eq(loaded.figure_style, SettingsOptions.FigureStyle.VOXEL)
-	assert_eq(SettingsOptions.figure_style_label(SettingsOptions.FigureStyle.SMOOTH), "3D-Figuren")
-
-
-func test_citizen_body_switches_to_smooth() -> void:
+func test_citizen_body_is_v2() -> void:
 	var p := CitizenProfile.new()
 	p.skin_tone = NeonPalette.SKIN_TONES[0]
 	p.top_color = NeonPalette.CLOTHING[1]
@@ -157,59 +150,31 @@ func test_citizen_body_switches_to_smooth() -> void:
 	p.hair_style = CitizenProfile.HairStyle.SHORT
 	var body := CitizenBody.new()
 	body.setup(p)
-	assert_eq(body.get_child_count(), 5, "Standard: 5 Voxel-Teile")
-	Settings.data.graphics.figure_style = SettingsOptions.FigureStyle.SMOOTH
-	body._apply_style()
 	assert_true(body._v2 != null and body._v2.visible, "V2-Bürger sichtbar")
-	assert_false(body.upper.visible, "Voxel-Bürger versteckt")
+	assert_true(
+		body.find_children("*", "MeshInstance3D", false, false).is_empty(), "keine Voxel-Teile"
+	)
 	body.animate(0.1, 0.2, true)
-	Settings.data.graphics.figure_style = SettingsOptions.FigureStyle.VOXEL
-	body._apply_style()
-	assert_true(body.upper.visible, "Voxel-Bürger wieder sichtbar")
-	assert_false(body._v2.visible, "V2-Bürger wieder versteckt")
 	body.free()
 
 
-func test_editor_switches_categories_with_style() -> void:
-	Settings.data.graphics.figure_style = SettingsOptions.FigureStyle.VOXEL
+func test_editor_shows_v2_categories() -> void:
 	var editor := AvatarEditor.new(AvatarConfig.new(), "Mira", false)
 	(Engine.get_main_loop() as SceneTree).root.add_child(editor)
 	editor._ready()
-	assert_false(editor.panel.smooth_mode, "Start im Pixel-Modus")
-	assert_eq(editor.preview().active_style(), SettingsOptions.FigureStyle.VOXEL)
-	editor.set_figure_style(SettingsOptions.FigureStyle.SMOOTH)
-	assert_true(editor.panel.smooth_mode, "Wechsel in 3D-Modus")
-	assert_eq(editor.preview().active_style(), SettingsOptions.FigureStyle.SMOOTH)
+	assert_true(editor.panel._tabs.has("outfit"), "Outfit-Kategorie")
+	assert_false(editor.panel._tabs.has("oberteil"), "keine Voxel-Kategorie")
 	editor._on_option("outfit", "pommes_koch")
 	editor._on_option("form", "athletisch")
 	assert_eq(editor.config.v2_outfit, "pommes_koch")
 	assert_eq(editor.config.v2_form, "athletisch")
-	editor.set_figure_style(SettingsOptions.FigureStyle.VOXEL)
-	assert_false(editor.panel.smooth_mode, "Zurück im Pixel-Modus")
 	editor.free()
 
 
-func test_new_game_flow_starts_with_dual_preview_picker() -> void:
-	Settings.data.graphics.figure_style = SettingsOptions.FigureStyle.VOXEL
+func test_new_game_flow_starts_in_editor() -> void:
 	var flow := NewGameFlow.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(flow)
 	flow._ready()
-	flow.style_picker._ready()
-	assert_true(flow.style_picker != null and flow.style_picker.visible, "Stil-Wahl aktiv")
-	assert_eq(
-		flow.style_picker.voxel_stage.avatar.active_style(),
-		SettingsOptions.FigureStyle.VOXEL,
-		"Linke Vorschau zeigt Voxel"
-	)
-	assert_eq(
-		flow.style_picker.smooth_stage.avatar.active_style(),
-		SettingsOptions.FigureStyle.SMOOTH,
-		"Rechte Vorschau zeigt 3D-Figur"
-	)
-	flow.style_picker.selected = SettingsOptions.FigureStyle.SMOOTH
-	flow.style_picker.confirm()
 	flow.editor._ready()
-	assert_eq(Settings.data.graphics.figure_style, SettingsOptions.FigureStyle.SMOOTH)
-	assert_true(flow.editor != null and flow.editor.visible, "Editor öffnet nach Stil-Wahl")
-	assert_true(flow.editor.panel.smooth_mode, "Editor startet im gewählten 3D-Modus")
+	assert_true(flow.editor != null and flow.editor.visible, "Editor öffnet sofort")
 	flow.free()

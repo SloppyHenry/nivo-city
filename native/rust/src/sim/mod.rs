@@ -8,6 +8,7 @@
 // Driving logic uses `choose` and `random_lane`; before that only tests did.
 #![allow(dead_code)]
 
+pub mod car_damage;
 pub mod crowd;
 pub mod crowd_budget;
 pub mod crowd_classify;
@@ -17,6 +18,7 @@ pub mod crowd_dogs;
 pub mod crowd_doorstep;
 pub mod crowd_graph;
 pub mod crowd_groups;
+pub mod crowd_hit;
 pub mod crowd_moves;
 pub mod crowd_node;
 pub mod crowd_places;
@@ -41,3 +43,5 @@ pub mod router;
 pub mod steer;
 pub mod traffic;
 pub mod traffic_node;
+pub mod traffic_wreck;
+pub mod walls;

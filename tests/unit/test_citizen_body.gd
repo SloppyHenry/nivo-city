@@ -36,23 +36,13 @@ func after_each() -> void:
 	_bodies.clear()
 
 
-## The body consists of an upper body and four joints.
-func test_has_five_parts() -> void:
+## The body consists of an upper body, four joints and the V2 figure.
+func test_has_joints_and_figure() -> void:
 	var body: CitizenBody = _body()
 	assert_true(body.upper != null, "Oberkörper existiert.")
 	assert_true(body.leg_left != null and body.leg_right != null, "Beine existieren.")
 	assert_true(body.arm_left != null and body.arm_right != null, "Arme existieren.")
-	assert_eq(body.get_child_count(), 5, "Oberkörper plus vier Gelenke")
-
-
-## The mesh child of the left leg hangs below the hip joint.
-func test_legs_hang_below_joint() -> void:
-	var body: CitizenBody = _body()
-	var mesh: MeshInstance3D = body.leg_left.get_child(0) as MeshInstance3D
-	assert_true(mesh != null, "Das linke Bein hat ein Meshkind.")
-	if mesh != null:
-		var expected: float = -CitizenParts.LEG_HEIGHT
-		assert_almost_eq(mesh.position.y, expected, TOL, "Mesh hängt unten")
+	assert_eq(body.get_child_count(), 6, "Oberkörper, vier Gelenke, V2-Figur")
 
 
 ## Without animation the legs stand straight.

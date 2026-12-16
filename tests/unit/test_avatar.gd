@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Avatar: data, generator, part building and figure (taken over from the editor subproject).
+## Avatar: data, generator and profiles (taken over from the editor subproject).
 
 const PATH := "user://test_avatar.json"
 
@@ -97,97 +97,6 @@ func test_store_keeps_only_valid_entries() -> void:
 	assert_true(AvatarStore.avatar().is_empty())
 
 
-func test_every_part_has_geometry() -> void:
-	Avatar.ensure_shared()
-	var base: Dictionary = Avatar.extractor.donor(Avatar.BASE_FILE)
-	for slot: String in AvatarCatalog.PART_SLOTS + ["accessoires"]:
-		assert_false(Avatar.catalog.options(slot).is_empty(), slot)
-		for id: String in Avatar.catalog.options(slot):
-			var spec: Dictionary = Avatar.catalog.spec(slot, id)
-			if str(spec.get("file", "")) != "":
-				assert_true(_triangles(Avatar.extractor.part(spec, base)) > 0, slot + "/" + id)
-
-
-## All housings provide head part files; a sample is actually built.
-func test_head_parts_exist_and_build() -> void:
-	Avatar.ensure_shared()
-	var base: Dictionary = Avatar.extractor.donor(Avatar.BASE_FILE)
-	var hats := Avatar.catalog.options("kopfbedeckung")
-	for housing: String in AvatarCatalog.MONITORS:
-		for hair: String in Avatar.catalog.options("frisur"):
-			for hat: String in hats:
-				var specs := Avatar.catalog.head_specs(housing, hair, hat)
-				var expected := 1 if hat != "keine" or hair != "glatze" else 0
-				if hair != "stoppel" and hair != "glatze":
-					assert_true(specs.size() >= expected, "%s %s %s" % [housing, hair, hat])
-				if housing != "crt":
-					continue
-				for spec: Dictionary in specs:
-					var mesh := Avatar.extractor.part(spec, base)
-					assert_true(_triangles(mesh) > 0, str(spec["file"]))
-
-
-func test_figure_has_clips_and_parts() -> void:
-	var figure := Avatar.new()
-	var cfg := AvatarProfile.generate(7)
-	figure.apply(cfg)
-	for clip: String in ["stehen", "gehen", "rennen", "jubeln", "nicken"]:
-		assert_true(figure.player.has_animation(clip), clip)
-	assert_eq(figure.skeleton.get_bone_count(), 19)
-	assert_true(figure.skeleton.get_node_or_null("kopf") != null, "Kopf hängt am Skelett")
-	assert_eq(figure.face.expression, cfg.expression)
-	figure.free()
-
-
-func test_gait_follows_speed() -> void:
-	assert_eq(AvatarMotion.gait(AvatarController.WALK_SPEED), AvatarMotion.WALK)
-	assert_eq(AvatarMotion.gait(-AvatarController.WALK_SPEED), AvatarMotion.WALK)
-	assert_eq(AvatarMotion.gait(AvatarController.RUN_SPEED), AvatarMotion.RUN)
-
-
-static func _triangles(mesh: ArrayMesh) -> int:
-	var out := 0
-	for s: int in mesh.get_surface_count():
-		out += mesh.surface_get_array_index_len(s) / 3
-	return out
-
-
-## When swinging forward the foot is higher on average than on the standing leg
-## (otherwise the figure shuffles).
-func test_gait_lifts_the_swinging_foot() -> void:
-	var avatar := Avatar.new()
-	var skeleton := avatar.skeleton
-	var foot := skeleton.find_bone("LeftFoot")
-	for clip: String in [AvatarMotion.WALK, AvatarMotion.RUN]:
-		var anim := avatar.player.get_animation_library("").get_animation(clip)
-		var heights := [0.0, 0.0]
-		var counts := [0, 0]
-		var before := Vector3.ZERO
-		for i: int in 49:
-			var now := _at(skeleton, anim, foot, anim.length * i / 48.0)
-			if i > 0:
-				var side := 1 if now.z > before.z else 0
-				heights[side] += now.y
-				counts[side] += 1
-			before = now
-		assert_true(heights[1] / counts[1] > heights[0] / counts[0] + 0.02, clip)
-	avatar.free()
-
-
-## Position of the bone in the skeleton, computed by hand (without a scene tree Godot doesn't update).
-func _at(skeleton: Skeleton3D, anim: Animation, bone: int, time: float) -> Vector3:
-	var out := Transform3D.IDENTITY
-	while bone >= 0:
-		var local := skeleton.get_bone_rest(bone)
-		var path := NodePath("Skeleton3D:" + skeleton.get_bone_name(bone))
-		var track := anim.find_track(path, Animation.TYPE_ROTATION_3D)
-		if track >= 0:
-			local.basis = Basis(anim.rotation_track_interpolate(track, time))
-		out = local * out
-		bone = skeleton.get_bone_parent(bone)
-	return out.origin
-
-
 ## A rolled profile survives JSON unchanged (server, save game, multiplayer).
 func test_generated_profile_survives_json() -> void:
 	for i: int in 50:
@@ -196,8 +105,8 @@ func test_generated_profile_survives_json() -> void:
 		assert_eq(AvatarConfig.from_dict(parsed).to_dict(), a, "Seed %d" % i)
 
 
-## Work clothes can be chosen, randomness never picks them; the new clips are there.
-func test_work_clothes_and_new_clips() -> void:
+## Work clothes can be chosen, randomness never picks them.
+func test_work_clothes_not_random() -> void:
 	var catalog := AvatarCheck.catalog()
 	for slot: String in ["jacke", "hose", "accessoires"]:
 		for id: String in AvatarCatalog.WORK[slot]:
@@ -211,10 +120,6 @@ func test_work_clothes_and_new_clips() -> void:
 			assert_false(AvatarCatalog.is_work(slot, str(c.parts[slot])), "Seed %d %s" % [i, slot])
 		for a: String in c.accessories:
 			assert_false(AvatarCatalog.is_work("accessoires", a), "Seed %d %s" % [i, a])
-	var figure := Avatar.new()
-	for clip: String in ["fegen", "haende_hoch", "ko_fallen", "schwimmen"]:
-		assert_true(figure.player.has_animation(clip), clip)
-	figure.free()
 
 
 ## Saved avatars name parts by name; the numbers of the test sheets may change.
@@ -234,41 +139,8 @@ func test_parts_by_name_not_number() -> void:
 	assert_false(catalog.spec("hose", str(old.parts["hose"])).is_empty())
 
 
-## Head parts are scaled to the monitor's head and sit on top of the housing.
-func test_head_parts_sit_on_monitor() -> void:
-	var figure := Avatar.new()
-	var c := AvatarConfig.new()
-	for m: String in ["crt", "handy", "tv", "laptop"]:
-		c.parts["kopf"] = m
-		c.parts["frisur"] = "kurz"
-		c.parts["kopfbedeckung"] = "keine"
-		figure.apply(c)
-		var head: AABB = _box(
-			(figure._meshes["kopf"] as MeshInstance3D).mesh, ["kabel", "neon", "metall"]
-		)
-		var hair: AABB = _box((figure._meshes["kopfteil_0"] as MeshInstance3D).mesh, [])
-		assert_true(hair.intersects(head.grow(0.03)), m)
-		assert_true(hair.size.x < head.size.x * 1.4, m + " Breite")
-		assert_true(hair.end.y > head.position.y + head.size.y * 0.7, m + " oben")
-	figure.free()
-
-
-static func _box(mesh: ArrayMesh, skip: Array) -> AABB:
-	var out := AABB()
-	var first := true
-	for s: int in mesh.get_surface_count():
-		if mesh.surface_get_name(s) in skip:
-			continue
-		var arrays: Array = mesh.surface_get_arrays(s)
-		var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-			out = AABB(pos[i], Vector3.ZERO) if first else out.expand(pos[i])
-			first = false
-	return out
-
-
-## Style catalog: styles without work clothes, colors from the palette; wheelchair swaps the clips.
-func test_styles_and_wheelchair() -> void:
+## Style catalog: styles without work clothes, colors from the palette.
+func test_styles() -> void:
 	var styles: Array[String] = AvatarStyles.names()
 	assert_true(styles.has("streetwear"), "streetwear")
 	assert_false(styles.has("workwear"), "workwear ist Berufskleidung")
@@ -281,13 +153,3 @@ func test_styles_and_wheelchair() -> void:
 		var g := AvatarProfile.generate(i)
 		styled += int(str(g.parts["hose"]) == "cargo" and str(g.parts["schuhe"]) == "hightop")
 	assert_true(styled > 0, "Zufall nutzt Stile")
-	var figure := Avatar.new()
-	c.accessories.assign(["rollstuhl"])
-	figure.apply(c)
-	assert_true(figure._meshes.has("acc_rollstuhl"), "Rollstuhl sichtbar")
-	assert_true(figure.player.has_animation("gehen"), "Schieben statt Gehen")
-	assert_false(figure.player.has_animation("springen"), "Rollstuhl-Clips aktiv")
-	c.accessories.clear()
-	figure.apply(c)
-	assert_true(figure.player.has_animation("springen"), "zurück zu den normalen Clips")
-	figure.free()

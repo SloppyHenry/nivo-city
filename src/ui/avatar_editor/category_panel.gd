@@ -1,7 +1,6 @@
 class_name AvatarCategoryPanel
 extends HBoxContainer
 ## Left side of the editor: category bar, options of the category, color swatches.
-## Adapts automatically between Voxel (Pixel-Figuren) and Smooth (3D-Figuren / NivopixelV2).
 
 signal category_selected(slot: String)
 signal option_chosen(slot: String, id: String)
@@ -11,17 +10,6 @@ signal height_changed(value: float)
 const KEY_META := &"feld"
 const COLOR_ROLES: Dictionary = {
 	"koerper": ["haut"],
-	"kopf": ["gehaeuse", "neon"],
-	"gesicht": ["gesicht"],
-	"haare": ["haar", "kopfbedeckung"],
-	"oberteil": ["oberteil"],
-	"jacke": ["jacke"],
-	"hose": ["unterteil"],
-	"schuhe": ["schuhe"],
-	"accessoires": ["neon"],
-}
-const SMOOTH_COLOR_ROLES: Dictionary = {
-	"koerper": ["haut"],
 	"kopf": ["gehaeuse"],
 	"gesicht": ["gesicht"],
 	"haare": ["haar", "kopfbedeckung"],
@@ -30,7 +18,6 @@ const SMOOTH_COLOR_ROLES: Dictionary = {
 }
 
 var current: String = "kopf"
-var smooth_mode: bool = false
 var _bar: VBoxContainer
 var _tabs: Dictionary = {}
 var _scroll: ScrollContainer
@@ -38,9 +25,8 @@ var _content: VBoxContainer
 var _catalog: AvatarCatalog
 
 
-func setup(catalog: AvatarCatalog, smooth: bool = false) -> void:
+func setup(catalog: AvatarCatalog) -> void:
 	_catalog = catalog
-	smooth_mode = smooth
 	add_theme_constant_override("separation", 8)
 	_bar = VBoxContainer.new()
 	_bar.custom_minimum_size.x = 92
@@ -58,15 +44,6 @@ func setup(catalog: AvatarCatalog, smooth: bool = false) -> void:
 	_scroll.add_child(_content)
 
 
-## Switches between Voxel and 3D-Figuren tabs; returns a valid category slot for the new mode.
-func set_smooth_mode(enabled: bool) -> String:
-	smooth_mode = enabled
-	_rebuild_tabs()
-	if not _active_slots().has(current):
-		current = "outfit" if smooth_mode else "oberteil"
-	return current
-
-
 ## Shows the options of [param slot] for [param cfg].
 func show_category(slot: String, cfg: AvatarConfig) -> void:
 	if not _tabs.has(slot):
@@ -81,7 +58,7 @@ func show_category(slot: String, cfg: AvatarConfig) -> void:
 		c.queue_free()
 	_content.add_child(AvatarUiStyle.heading(str(AvatarLabels.CATEGORIES[slot]).to_upper()))
 	_fill_options(slot, cfg)
-	var roles: Array = (SMOOTH_COLOR_ROLES if smooth_mode else COLOR_ROLES).get(slot, [])
+	var roles: Array = COLOR_ROLES.get(slot, [])
 	var hat_id := str(cfg.parts.get("kopfbedeckung", "keine"))
 	for role: String in roles:
 		if role == "kopfbedeckung" and V2Mapping.FIXED_COLOR_HATS.has(hat_id):
@@ -108,7 +85,7 @@ func neighbor(step: int) -> String:
 
 
 func _active_slots() -> Array[String]:
-	return V2Mapping.SLOTS if smooth_mode else AvatarCatalog.SLOTS
+	return V2Mapping.SLOTS
 
 
 func _rebuild_tabs() -> void:
@@ -131,20 +108,18 @@ func _rebuild_tabs() -> void:
 func _fill_options(slot: String, cfg: AvatarConfig) -> void:
 	if slot == "koerper":
 		_height_slider(cfg.height)
-		if smooth_mode:
-			_content.add_child(AvatarUiStyle.caption("Körperform"))
-			var form_now := cfg.v2_form if not cfg.v2_form.is_empty() else "mittel_kurvig"
-			_option_grid("form", V2Mapping.FORMS, [form_now])
+		_content.add_child(AvatarUiStyle.caption("Körperform"))
+		var form_now := cfg.v2_form if not cfg.v2_form.is_empty() else "mittel_kurvig"
+		_option_grid("form", V2Mapping.FORMS, [form_now])
 	elif slot == "gesicht":
 		_option_grid(slot, _catalog.options(slot), [cfg.expression])
 	elif slot == "accessoires":
-		var acc_opts := V2Mapping.ACCESSORIES if smooth_mode else _catalog.options(slot)
-		_option_grid(slot, acc_opts, cfg.accessories)
+		_option_grid(slot, V2Mapping.ACCESSORIES, cfg.accessories)
 	elif slot == "haare":
 		_fill_hair_options(cfg)
 	elif slot == "outfit":
 		_option_grid("outfit", V2Mapping.OUTFITS, [V2Mapping.outfit_id_for(cfg)])
-	elif slot == "kopf" and smooth_mode:
+	elif slot == "kopf":
 		var head_id := str(cfg.parts.get("kopf", "crt"))
 		if head_id == "flach":
 			head_id = "laptop"
@@ -156,14 +131,10 @@ func _fill_options(slot: String, cfg: AvatarConfig) -> void:
 func _fill_hair_options(cfg: AvatarConfig) -> void:
 	var hair_id := str(cfg.parts.get("frisur", "glatze"))
 	var hat_id := str(cfg.parts.get("kopfbedeckung", "keine"))
-	if smooth_mode:
-		hair_id = str(V2Mapping.HAIR_FALLBACK.get(hair_id, hair_id))
-		hat_id = str(V2Mapping.HAT_FALLBACK.get(hat_id, hat_id))
-	else:
-		hair_id = V2Mapping.to_voxel_hair(hair_id)
-		hat_id = V2Mapping.to_voxel_hat(hat_id)
-	var hair_opts := V2Mapping.FRISUREN if smooth_mode else _catalog.options("frisur")
-	var hat_opts := V2Mapping.KOPFBEDECKUNGEN if smooth_mode else _catalog.options("kopfbedeckung")
+	hair_id = str(V2Mapping.HAIR_FALLBACK.get(hair_id, hair_id))
+	hat_id = str(V2Mapping.HAT_FALLBACK.get(hat_id, hat_id))
+	var hair_opts := V2Mapping.FRISUREN
+	var hat_opts := V2Mapping.KOPFBEDECKUNGEN
 	_content.add_child(AvatarUiStyle.caption("Frisur"))
 	_option_grid("frisur", hair_opts, [hair_id])
 	_content.add_child(AvatarUiStyle.caption("Kopfbedeckung"))

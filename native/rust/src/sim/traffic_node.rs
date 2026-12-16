@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use godot::prelude::*;
 
+use super::car_damage::Damage;
 use super::gate::Gate;
 use super::lights::Timing;
 use super::rng::GodotRng;
@@ -21,7 +22,7 @@ pub struct TrafficSimNative {
 }
 
 /// Werte je Auto in [`TrafficSimNative::state`].
-const STRIDE: usize = 14;
+const STRIDE: usize = 24;
 
 #[godot_api]
 impl TrafficSimNative {
@@ -150,7 +151,7 @@ impl TrafficSimNative {
 
     /// [`STRIDE`] values per car: x, lane height, z, heading x, heading z, speed, brake, computed,
     /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN),
-    /// front wheel steering angle (`follow::Follow`).
+    /// front wheel steering angle (`follow::Follow`), damage and dents ([`Damage::values`]).
     #[func]
     fn state(&self) -> PackedFloat32Array {
         let Some(sim) = &self.sim else {
@@ -158,16 +159,28 @@ impl TrafficSimNative {
         };
         let net = &sim.net;
         let mut out = Vec::with_capacity(sim.drivers.len() * STRIDE);
-        for ((d, &moved), f) in sim.drivers.iter().zip(&sim.moved).zip(&sim.follow) {
-            let p = f.center();
-            let h = f.heading();
-            let yaw = libm::atan2(h[0] as f64, h[1] as f64);
+        for (i, ((d, &moved), f)) in
+            (sim.drivers.iter().zip(&sim.moved).zip(&sim.follow)).enumerate()
+        {
+            let (mut p, mut h) = (f.center(), f.heading());
+            let mut yaw = libm::atan2(h[0] as f64, h[1] as f64);
+            let knocked = sim.wrecks[i].is_some().then(|| sim.pose(i));
+            if let Some(k) = knocked {
+                (p, h, yaw) = (k.at, [k.yaw.sin(), k.yaw.cos()], k.yaw as f64);
+            }
             let lane = d.height(net) as f64;
-            let pose = if sim.road.is_empty() {
+            let mut pose = if sim.road.is_empty() {
                 [f64::NAN; 3]
             } else {
                 sim.road.pose(p, yaw, lane, lane + sim.road_offset)
             };
+            if let Some(k) = knocked {
+                if sim.road.is_empty() {
+                    pose = [lane, 0.0, 0.0];
+                }
+                pose[0] += k.lift as f64;
+                pose[2] += k.roll as f64;
+            }
             out.extend_from_slice(&[
                 p[0],
                 d.height(net),
@@ -184,6 +197,7 @@ impl TrafficSimNative {
                 pose[2] as f32,
                 f.steer,
             ]);
+            out.extend_from_slice(&sim.damage[i].values());
         }
         PackedFloat32Array::from(out)
     }
@@ -198,13 +212,16 @@ impl TrafficSimNative {
         let net = &sim.net;
         let mut body = Vec::new();
         let mut n: u16 = 0;
-        for (d, f) in sim.drivers.iter().zip(&sim.follow) {
-            let p = f.center();
+        for (i, (d, f)) in sim.drivers.iter().zip(&sim.follow).enumerate() {
+            let (mut p, h) = (f.center(), f.heading());
+            let mut yaw = libm::atan2(h[0] as f64, h[1] as f64) as f32;
+            if sim.wrecks[i].is_some() {
+                let k = sim.pose(i);
+                (p, yaw) = (k.at, k.yaw);
+            }
             if !all && !near(at, p[0], p[1], radius) {
                 continue;
             }
-            let h = f.heading();
-            let yaw = libm::atan2(h[0] as f64, h[1] as f64) as f32;
             let lane = d.height(net) as f64;
             let y = if sim.road.is_empty() {
                 lane
@@ -221,6 +238,65 @@ impl TrafficSimNative {
         let mut out = n.to_le_bytes().to_vec();
         out.extend(body);
         PackedByteArray::from(out)
+    }
+
+    /// The player's car at `at` (xz) facing `yaw`, moving with `vel` (m/s): knocks every AI car
+    /// away it drives into. Returns the hardest closing speed (m/s), 0 without a hit.
+    #[func]
+    fn ram(&mut self, at: Vector2, yaw: f32, vel: Vector2) -> f32 {
+        self.sim
+            .as_mut()
+            .map_or(0.0, |s| s.ram([at.x, at.y], yaw, [vel.x, vel.y], None))
+    }
+
+    /// Damage and dents of the player's car ([`Damage::values`]).
+    #[func]
+    fn player_damage(&self) -> PackedFloat32Array {
+        self.sim.as_ref().map_or(PackedFloat32Array::new(), |s| {
+            PackedFloat32Array::from(s.player_damage.values().to_vec())
+        })
+    }
+
+    /// The player got into another car.
+    #[func]
+    fn repair_player(&mut self) {
+        if let Some(s) = self.sim.as_mut() {
+            s.player_damage = Damage::default();
+        }
+    }
+
+    /// Per car: 0 on its lane, 1 knocked off and lying, 2 knocked off and still tumbling.
+    #[func]
+    fn knocked(&self) -> PackedByteArray {
+        let Some(sim) = &self.sim else {
+            return PackedByteArray::new();
+        };
+        PackedByteArray::from_iter(
+            (sim.wrecks.iter()).map(|w| w.map_or(0, |w| 1 + u8::from(w.flying()))),
+        )
+    }
+
+    /// Adds one building footprint (xz ring) to the walls sliding wrecks stop at.
+    #[func]
+    fn add_wall(&mut self, poly: PackedVector2Array) {
+        if let Some(s) = self.sim.as_mut() {
+            let pts: Vec<[f32; 2]> = poly.as_slice().iter().map(|v| [v.x, v.y]).collect();
+            s.walls.add(&pts);
+        }
+    }
+
+    /// true once walls were handed in.
+    #[func]
+    fn has_walls(&self) -> bool {
+        self.sim.as_ref().is_some_and(|s| !s.walls.is_empty())
+    }
+
+    /// A wall pushed knocked car `i` to `to` (xz).
+    #[func]
+    fn bounce(&mut self, i: i64, to: Vector2) {
+        if let Some(s) = self.sim.as_mut() {
+            s.bounce(i as usize, [to.x, to.y]);
+        }
     }
 
     /// Test helper: per car piece, distance travelled and speed (f64).

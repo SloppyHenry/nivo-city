@@ -46,6 +46,7 @@ static func material(facade: StandardMaterial3D) -> ShaderMaterial:
 	var out := ShaderMaterial.new()
 	out.shader = load(SHADER_PATH) as Shader
 	out.set_shader_parameter("energy_scale", SurfaceMerger.ENERGY_SCALE)
+	out.set_shader_parameter("home_window", NeonPalette.WINDOW_HOME[0])
 	if facade != null:
 		out.set_shader_parameter("albedo_tex", facade.albedo_texture)
 		out.set_shader_parameter("emission_tex", facade.emission_texture)

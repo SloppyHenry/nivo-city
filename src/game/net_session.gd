@@ -1,12 +1,10 @@
 class_name NetSession
 extends Node
-## The multiplayer part of [GameSession]: opens network access on the host or connects
-## the guest once the world is ready, puts the player figure at the saved spot
+## The multiplayer part of [GameSession]: connects to the server (hosting is done by the
+## server app) once the world is ready, puts the player figure at the saved spot
 ## and returns to the main menu with a hint on disconnect.
 
 var session: GameSession
-## null for a guest.
-var host: GameHost
 var client: GameClient
 
 var _started: bool = false
@@ -14,9 +12,8 @@ var _started: bool = false
 var _failure: String = ""
 
 
-func setup(p_session: GameSession, p_host: GameHost, p_client: GameClient) -> void:
+func setup(p_session: GameSession, p_client: GameClient) -> void:
 	session = p_session
-	host = p_host
 	client = p_client
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	client.corrected.connect(session.place)
@@ -25,23 +22,17 @@ func setup(p_session: GameSession, p_host: GameHost, p_client: GameClient) -> vo
 	)
 
 
-func is_host() -> bool:
-	return host != null
-
-
 ## Back to the main menu as soon as the scene change is free.
 func fail(text: String) -> void:
 	if _failure.is_empty():
 		_failure = text
 
 
-## Saves the world state on the host; guests save nothing.
+## Guests save nothing; the server keeps the world.
 func save(announce: bool = true) -> bool:
-	var ok := is_host() and host.save_world()
 	if announce:
-		var text := "Welt gespeichert" if ok else "Speichern fehlgeschlagen"
-		session.show_notice(text if is_host() else "Der Server speichert für dich")
-	return ok
+		session.show_notice("Der Server speichert für dich")
+	return false
 
 
 func _process(_delta: float) -> void:
@@ -51,44 +42,11 @@ func _process(_delta: float) -> void:
 		_leave()
 	elif not _started and session.is_playing() and not WorldLoadScreen.is_active():
 		_started = true
-		_start()
+		_connect()
 
 
 func _server_seconds() -> float:
 	return client.server_time.seconds
-
-
-func _start() -> void:
-	if is_host():
-		_open()
-	else:
-		_connect()
-
-
-func _open() -> void:
-	var err := host.listen(GameContext.net_port, false, GameContext.net_max)
-	if err != OK:
-		fail("Port %d lässt sich nicht öffnen (%s)" % [GameContext.net_port, error_string(err)])
-		return
-	session.show_notice("Runde offen auf Port %d" % host.port())
-	_open_fern()
-	host.share_traffic(session.life)
-	host.player_joined.connect(_announce.bind("ist da"))
-	host.player_left.connect(
-		func(id: String, _reason: String) -> void: _announce(id, "ist gegangen")
-	)
-	_place(client.state)
-
-
-## Access via server code (without port forwarding); if it fails, address and port remain.
-func _open_fern() -> void:
-	var problem := host.open_fern(
-		GameContext.net_password, GameContext.net_no_password, GameContext.net_public
-	)
-	if not problem.is_empty():
-		push_warning("Server-Code nicht verfügbar: %s" % problem)
-		return
-	add_child(FernBar.new(host.fern))
 
 
 func _connect() -> void:
@@ -134,13 +92,7 @@ func _place(state: ClientState) -> void:
 	if not state.spot.is_empty():
 		session.place(state.spot)
 	client.holding = false
-	if not is_host():
-		session.show_notice("Beigetreten als %s" % state.name)
-
-
-func _announce(player_id: String, what: String) -> void:
-	if player_id != GameMessage.LOCAL_PLAYER:
-		session.show_notice("%s %s" % [host.player_name(player_id), what])
+	session.show_notice("Beigetreten als %s" % state.name)
 
 
 func _leave() -> void:

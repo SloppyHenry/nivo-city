@@ -8,6 +8,7 @@ use super::crowd_dog_walk;
 use super::crowd_dogs::{self, Dog, Posts};
 pub use super::crowd_graph::{Crosswalks, Graph, PedLights};
 use super::crowd_groups;
+use super::crowd_hit::{self, Car, Hit};
 use super::crowd_places::Places;
 use super::crowd_routine::{self, Resident};
 use super::crowd_social::{self, Social};
@@ -73,6 +74,8 @@ pub struct Walker {
     pub resident: Option<Resident>,
     /// Beyond the budget around the player ([`super::crowd_budget`]): not simulated.
     pub parked: bool,
+    /// Jumping aside or knocked over by the player's car ([`super::crowd_hit`]).
+    pub hit: Hit,
 }
 
 pub struct Crowd {
@@ -89,6 +92,11 @@ pub struct Crowd {
     pub places: Places,
     /// People per patch, damping the draw of crowded spots.
     pub crowding: Crowding,
+    /// The player's car while they drive, and the people it knocked out since last asked.
+    pub car: Option<Car>,
+    pub knocked: i64,
+    /// Building walls thrown and dodging people stay out of.
+    pub walls: super::walls::Walls,
     frame: u64,
 }
 
@@ -104,6 +112,9 @@ impl Crowd {
             posts: Posts::default(),
             places: Places::default(),
             crowding: Crowding::default(),
+            car: None,
+            knocked: 0,
+            walls: Default::default(),
             frame: 0,
         }
     }
@@ -172,6 +183,7 @@ impl Crowd {
             goal: -1,
             resident: None,
             parked: false,
+            hit: Hit::default(),
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -250,6 +262,7 @@ impl Crowd {
                 !(lvl == SLEEP || (lvl == COARSE && !tick) || self.walkers[i].parked)
             })
             .collect();
+        crowd_hit::step(self, delta, &run);
         let bumpers = std::mem::take(&mut self.bumpers);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
@@ -261,8 +274,9 @@ impl Crowd {
         for i in 0..self.walkers.len() {
             let lvl = levels.get(i).copied().unwrap_or(0);
             let run = run[i];
-            self.walkers[i].updated = run;
-            if run {
+            let held = self.walkers[i].hit.holds();
+            self.walkers[i].updated = run || held;
+            if run && !held {
                 let dt = if lvl == COARSE {
                     delta * COARSE_EVERY as f64
                 } else {

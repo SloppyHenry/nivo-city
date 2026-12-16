@@ -17,3 +17,11 @@ func test_any_index_gives_a_color() -> void:
 	var prop := UmbrellaProp.new(-7)
 	assert_true(prop.mesh != null)
 	prop.free()
+
+
+func test_rim_always_glows_and_patterns_differ() -> void:
+	assert_true(UmbrellaProp.is_neon(UmbrellaProp.RADIUS, 0, UmbrellaProp.RADIUS, 0))
+	assert_false(UmbrellaProp.is_neon(2, 1, 2.2, UmbrellaProp.Pattern.RIM))
+	assert_true(UmbrellaProp.is_neon(3, 0, 3.0, UmbrellaProp.Pattern.SPOKES))
+	assert_true(UmbrellaProp.is_neon(4, 0, 4.0, UmbrellaProp.Pattern.RING))
+	assert_eq(UmbrellaProp.build(0).get_surface_count(), 3)

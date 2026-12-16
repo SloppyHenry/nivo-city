@@ -26,6 +26,8 @@ const BEND := 96
 const GESTURE := 128
 const TALK := 128
 const EAT := 160
+## Knocked out by a car, lying on the ground.
+const KNOCKED_OUT := 192
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]

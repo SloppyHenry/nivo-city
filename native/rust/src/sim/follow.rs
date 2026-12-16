@@ -22,6 +22,18 @@ pub struct Follow {
 }
 
 impl Follow {
+    /// A car standing at `c` facing `h` (tests).
+    #[cfg(test)]
+    pub fn at(c: [f32; 2], h: [f32; 2]) -> Self {
+        let k = HALF_BASE;
+        Self {
+            front: [c[0] + h[0] * k, c[1] + h[1] * k],
+            rear: [c[0] - h[0] * k, c[1] - h[1] * k],
+            steer: 0.0,
+            ready: true,
+        }
+    }
+
     /// Moves the axles to the simulated car centre `c` on `piece` at arc length `s`
     /// (continuing on `next`).
     pub fn update(&mut self, net: &LaneNet, c: [f32; 2], piece: i32, next: i32, s: f64) {

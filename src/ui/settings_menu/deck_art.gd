@@ -3,7 +3,7 @@ extends RefCounted
 ## Pixel-art Steam Deck for the controls tab ([DeckPicture]), painted once into an image.
 ## [method build] returns the picture and its parts; no input here.
 
-const SIZE := Vector2i(176, 76)
+const SIZE := Vector2i(240, 99)
 ## Face button labels: 3×5 letters, 5×5 PlayStation symbols ("#" = lit pixel).
 const GLYPHS := {
 	"A": [".#.", "#.#", "###", "#.#", "#.#"],
@@ -15,20 +15,27 @@ const GLYPHS := {
 	"Quadrat": ["#####", "#...#", "#...#", "#...#", "#####"],
 	"Dreieck": ["..#..", ".#.#.", ".#.#.", "#...#", "#####"],
 }
+## Colours of the face buttons by place (top yellow, left blue, right red, bottom green).
+const FACE_COLORS := {
+	JOY_BUTTON_Y: NeonPalette.NEON_YELLOW,
+	JOY_BUTTON_X: NeonPalette.NEON_CYAN,
+	JOY_BUTTON_B: NeonPalette.SIGNAL_RED,
+	JOY_BUTTON_A: NeonPalette.NEON_GREEN,
+}
 ## Left half: [button or -1, shape, fixed name, fixed job]; the right half mirrors it with
 ## [constant RIGHT]. Shapes: ["c", centre, radius] or ["r", rect, corner radius].
 const LEFT := [
-	[-1, ["r", Rect2i(18, 1, 20, 7), 2.0], "LT", "Bremse"],
-	[JOY_BUTTON_LEFT_SHOULDER, ["r", Rect2i(13, 4, 30, 7), 3.0], "", ""],
-	[JOY_BUTTON_BACK, ["r", Rect2i(50, 10, 6, 3), 1.0], "", ""],
-	[JOY_BUTTON_LEFT_STICK, ["c", Vector2(42.5, 23.5), 9.0], "", ""],
-	[JOY_BUTTON_DPAD_UP, ["r", Rect2i(18, 16, 5, 5), 0.0], "", ""],
-	[JOY_BUTTON_DPAD_LEFT, ["r", Rect2i(13, 21, 5, 5), 0.0], "", ""],
-	[JOY_BUTTON_DPAD_RIGHT, ["r", Rect2i(23, 21, 5, 5), 0.0], "", ""],
-	[JOY_BUTTON_DPAD_DOWN, ["r", Rect2i(18, 26, 5, 5), 0.0], "", ""],
-	[-1, ["r", Rect2i(24, 36, 22, 22), 3.0], "Pad", "Steam Input"],
-	[JOY_BUTTON_PADDLE2, ["r", Rect2i(16, 71, 9, 4), 1.0], "", ""],
-	[JOY_BUTTON_PADDLE4, ["r", Rect2i(28, 71, 9, 4), 1.0], "", ""],
+	[-1, ["r", Rect2i(14, 0, 18, 6), 2.0], "LT", "Bremse"],
+	[JOY_BUTTON_LEFT_SHOULDER, ["r", Rect2i(6, 2, 32, 6), 3.0], "", ""],
+	[JOY_BUTTON_BACK, ["r", Rect2i(24, 8, 6, 3), 1.0], "", ""],
+	[JOY_BUTTON_LEFT_STICK, ["c", Vector2(36.5, 24.5), 9.0], "", ""],
+	[JOY_BUTTON_DPAD_UP, ["r", Rect2i(10, 12, 6, 6), 0.0], "", ""],
+	[JOY_BUTTON_DPAD_LEFT, ["r", Rect2i(4, 18, 6, 6), 0.0], "", ""],
+	[JOY_BUTTON_DPAD_RIGHT, ["r", Rect2i(16, 18, 6, 6), 0.0], "", ""],
+	[JOY_BUTTON_DPAD_DOWN, ["r", Rect2i(10, 24, 6, 6), 0.0], "", ""],
+	[-1, ["r", Rect2i(21, 38, 27, 27), 3.0], "Pad", "Steam Input"],
+	[JOY_BUTTON_PADDLE2, ["r", Rect2i(14, 94, 10, 4), 1.0], "", ""],
+	[JOY_BUTTON_PADDLE4, ["r", Rect2i(27, 94, 10, 4), 1.0], "", ""],
 ]
 ## Right half: button and fixed texts per row of [constant LEFT]; null shapes mirror the
 ## left one, the face buttons have their own.
@@ -37,22 +44,29 @@ const RIGHT := [
 	[JOY_BUTTON_RIGHT_SHOULDER, null, "", ""],
 	[JOY_BUTTON_START, null, "", ""],
 	[JOY_BUTTON_RIGHT_STICK, null, "", ""],
-	[JOY_BUTTON_Y, ["c", Vector2(155.5, 16.5), 4.0], "", ""],
-	[JOY_BUTTON_X, ["c", Vector2(148.5, 23.5), 4.0], "", ""],
-	[JOY_BUTTON_B, ["c", Vector2(162.5, 23.5), 4.0], "", ""],
-	[JOY_BUTTON_A, ["c", Vector2(155.5, 30.5), 4.0], "", ""],
+	[JOY_BUTTON_Y, ["c", Vector2(225.5, 14.5), 4.0], "", ""],
+	[JOY_BUTTON_X, ["c", Vector2(218.5, 21.5), 4.0], "", ""],
+	[JOY_BUTTON_B, ["c", Vector2(232.5, 21.5), 4.0], "", ""],
+	[JOY_BUTTON_A, ["c", Vector2(225.5, 28.5), 4.0], "", ""],
 	[-1, null, "Pad", "Maus (Steam Input)"],
 	[JOY_BUTTON_PADDLE1, null, "", ""],
 	[JOY_BUTTON_PADDLE3, null, "", ""],
 ]
-const SCREEN := Rect2i(61, 13, 54, 33)
+const BODY_RECT := Rect2i(0, 5, 240, 87)
+const SCREEN := Rect2i(58, 13, 124, 71)
 
 const OUTLINE := NeonPalette.SIGN_PANEL
-const BODY: Array[Color] = [NeonPalette.SIDEWALK, NeonPalette.SIDEWALK_JOINT, NeonPalette.ASPHALT]
-const PART: Array[Color] = [NeonPalette.CURB, NeonPalette.SIDEWALK_JOINT, NeonPalette.ROOF_PROP]
-const DARK: Array[Color] = [NeonPalette.ASPHALT, NeonPalette.CURB, NeonPalette.SIGN_PANEL]
-const WELL: Array[Color] = [NeonPalette.ASPHALT, NeonPalette.SIGN_PANEL, NeonPalette.CURB]
-const PAD: Array[Color] = [NeonPalette.ROOF_PROP, NeonPalette.CURB, NeonPalette.ASPHALT]
+static var _body_tones: Array[Color] = [
+	NeonPalette.METAL, NeonPalette.METAL.lightened(0.3), NeonPalette.METAL_DARK
+]
+static var _part_tones: Array[Color] = [
+	NeonPalette.STONE, NeonPalette.METAL.lightened(0.15), NeonPalette.METAL_DARK
+]
+const DARK: Array[Color] = [NeonPalette.METAL_DARK, NeonPalette.STONE, NeonPalette.SIGN_PANEL]
+const WELL: Array[Color] = [NeonPalette.METAL_DARK, NeonPalette.SIGN_PANEL, NeonPalette.STONE]
+static var _pad_tones: Array[Color] = [
+	NeonPalette.STONE, NeonPalette.METAL_DARK, NeonPalette.METAL.lightened(0.1)
+]
 
 static var _built: Dictionary = {}
 
@@ -124,53 +138,24 @@ static func _mirror(shape: Array) -> Array:
 	return ["r", Rect2i(x, rect.position.y, rect.size.x, rect.size.y), shape[2]]
 
 
-## Triggers and shoulders behind the body, then the body with a violet rim.
+## Triggers and shoulders behind the body, then the body.
 static func _paint_shell(art: DeckRaster, spots: Array[Dictionary]) -> void:
 	for spot: Dictionary in spots:
 		var box: Rect2i = spot["box"]
 		if box.position.y <= 4:
-			art.paint(spot["mask"], box, DARK if spot["button"] < 0 else PART, OUTLINE)
+			art.paint(spot["mask"], box, DARK if spot["button"] < 0 else _part_tones, OUTLINE)
 	var body := art.new_mask()
-	art.round_rect(body, Rect2i(6, 7, 164, 48), 16.0)
-	art.circle(body, Vector2(28.0, 46.0), 24.0)
-	art.circle(body, Vector2(148.0, 46.0), 24.0)
-	var rim: Array[Vector2i] = []
-	for y: int in SIZE.y:
-		for x: int in SIZE.x:
-			var p := Vector2i(x, y)
-			if not art.has(body, p) and not art.edge(body, p) and _near(art, body, p):
-				rim.append(p)
-	art.paint(body, Rect2i(Vector2i.ZERO, SIZE), BODY, OUTLINE, 0.35)
-	for p: Vector2i in rim:
-		if art.image.get_pixelv(p).a == 0.0:
-			art.put(p, NeonPalette.NEON_VIOLET.darkened(0.45))
-
-
-## true if [param p] is two pixels from [param mask] (diagonals count).
-static func _near(art: DeckRaster, mask: BitMap, p: Vector2i) -> bool:
-	for step: Vector2i in [
-		Vector2i(2, 0),
-		Vector2i(-2, 0),
-		Vector2i(0, 2),
-		Vector2i(0, -2),
-		Vector2i(1, 1),
-		Vector2i(-1, 1),
-		Vector2i(1, -1),
-		Vector2i(-1, -1),
-	]:
-		if art.has(mask, p + step):
-			return true
-	return false
+	art.round_rect(body, BODY_RECT, 13.0)
+	art.paint(body, BODY_RECT, _body_tones, OUTLINE, 0.3)
 
 
 static func _paint_parts(art: DeckRaster, spots: Array[Dictionary]) -> void:
 	var cross := art.new_mask()
-	art.round_rect(cross, Rect2i(13, 21, 15, 5), 1.0)
-	art.round_rect(cross, Rect2i(18, 16, 5, 15), 1.0)
-	art.paint(cross, Rect2i(13, 16, 15, 15), DARK, OUTLINE)
-	for steam: Rect2i in [Rect2i(51, 44, 5, 4), Rect2i(SIZE.x - 56, 44, 5, 4)]:
-		var decor := art.new_mask()
-		art.paint(decor, art.round_rect(decor, steam, 1.0), DARK, OUTLINE)
+	art.round_rect(cross, Rect2i(4, 18, 18, 6), 1.0)
+	art.round_rect(cross, Rect2i(10, 12, 6, 18), 1.0)
+	art.paint(cross, Rect2i(4, 12, 18, 18), DARK, OUTLINE)
+	for left: bool in [true, false]:
+		_paint_decor(art, left)
 	for spot: Dictionary in spots:
 		var button: int = spot["button"]
 		var mask: BitMap = spot["mask"]
@@ -181,21 +166,40 @@ static func _paint_parts(art: DeckRaster, spots: Array[Dictionary]) -> void:
 			art.put(Vector2i(spot["centre"]), NeonPalette.CURB)
 		elif button < 0 and box.size.y > 10:
 			_paint_trackpad(art, mask, box)
+		elif FACE_COLORS.has(button):
+			var face: Color = FACE_COLORS[button]
+			var tones: Array[Color] = [face.darkened(0.55), face.darkened(0.3), face.darkened(0.7)]
+			art.paint(mask, box, tones, OUTLINE)
 		elif box.position.y > 4:
-			art.paint(mask, box, DARK if box.size.y < 4 else PART, OUTLINE)
+			art.paint(mask, box, DARK if box.size.y < 4 else _part_tones, OUTLINE)
 
 
 static func _paint_stick(art: DeckRaster, well: BitMap, box: Rect2i, centre: Vector2) -> void:
 	art.paint(well, box, WELL, OUTLINE)
 	var cap := art.new_mask()
-	art.paint(cap, art.circle(cap, centre - Vector2(0.0, 0.5), 6.0), PART, OUTLINE)
+	art.paint(cap, art.circle(cap, centre - Vector2(0.0, 0.5), 6.0), _part_tones, OUTLINE)
 	var dish := art.new_mask()
-	var dish_colors: Array[Color] = [PART[2], PART[2], PART[0]]
+	var dish_colors: Array[Color] = [_part_tones[2], _part_tones[2], _part_tones[0]]
 	art.paint(dish, art.circle(dish, centre, 3.0), dish_colors, Color(0, 0, 0, 0))
 
 
+## STEAM or "…" button below the trackpad and the speaker grill under it.
+static func _paint_decor(art: DeckRaster, left: bool) -> void:
+	var button := Rect2i(33, 68, 13, 5)
+	if not left:
+		button.position.x = SIZE.x - button.position.x - button.size.x
+	var mask := art.new_mask()
+	art.paint(mask, art.round_rect(mask, button, 2.0), DARK, OUTLINE)
+	var mid := button.position + Vector2i(button.size.x / 2, 2)
+	for dx: int in [-3, -1, 1, 3] if left else [-2, 0, 2]:
+		art.put(mid + Vector2i(dx, 0), NeonPalette.METAL)
+	for row: int in 3:
+		for x: int in range(button.position.x, button.end.x):
+			art.put(Vector2i(x, 77 + row * 2), NeonPalette.METAL_DARK)
+
+
 static func _paint_trackpad(art: DeckRaster, mask: BitMap, box: Rect2i) -> void:
-	art.paint(mask, box, PAD, OUTLINE)
+	art.paint(mask, box, _pad_tones, OUTLINE)
 	for y: int in range(box.position.y + 3, box.end.y - 2, 3):
 		for x: int in range(box.position.x + 3, box.end.x - 2, 3):
 			art.put(Vector2i(x, y), NeonPalette.SIDEWALK)

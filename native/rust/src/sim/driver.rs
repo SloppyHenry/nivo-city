@@ -90,6 +90,32 @@ fn smoothstep01(x: f64) -> f64 {
 }
 
 impl Driver {
+    /// A standing driver without a route (tests).
+    #[cfg(test)]
+    pub fn idle(id: i64) -> Self {
+        Driver {
+            id,
+            s: 0.0,
+            speed: 0.0,
+            braking: false,
+            cruise: 0.0,
+            stuck: 0.0,
+            ghost: false,
+            piece: 0,
+            next_piece: -1,
+            factor: 1.0,
+            pieces_done: 0,
+            goal: -1,
+            respawns: 0,
+            watched: false,
+            held: -1,
+            shift_from: -1,
+            shift_t: 1.0,
+            last_gap: f64::INFINITY,
+            length: CAR_LENGTH,
+        }
+    }
+
     /// `LaneDriver.setup_lane`. `goal`: goal from an earlier roll of the same driver
     /// (GDScript uses one driver for all rolls when spawning).
     pub fn setup(
