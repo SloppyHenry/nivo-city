@@ -23,6 +23,8 @@ var _hub := ServerHub.new(_core)
 var _server: NetServer
 ## Access without port forwarding (server code); null if not started.
 var fern: FernHost
+## Phone app of the local player; null if not opened.
+var phone: HandyHost
 ## Name of the world state; "" in single player.
 var _world: String = ""
 var _since_save: float = 0.0
@@ -132,6 +134,19 @@ func listen(port: int, tls: bool = false, max_guests: int = ServerCore.MAX_GUEST
 	_server = server
 	_server.connected.connect(_hub.add_guest)
 	return OK
+
+
+## Phone app for the local player (pairing QR code in the settings); "" or the reason why not.
+func _open_phone() -> String:
+	if phone != null:
+		return ""
+	phone = HandyHost.new(_hub)
+	add_child(phone)
+	var problem := phone.start()
+	if not problem.is_empty():
+		phone.queue_free()
+		phone = null
+	return problem
 
 
 ## Add access via server code (docs/multiplayer/REMOTE_ACCESS.md); "" or the reason why not.

@@ -40,6 +40,12 @@ impl HomeNative {
         }))
     }
 
+    /// `stand` with names, sizes, room and surfaces for the phone app (`wohnung_handy.rs`).
+    #[func]
+    fn for_phone(stand: GString) -> GString {
+        encode(&super::wohnung_handy::fuer_handy(&value(&stand)))
+    }
+
     /// Ensures `owner` has a furnished apartment (starter Spilunke if new).
     /// Returns `{"wohnungen": …, "stand": …}`.
     #[func]

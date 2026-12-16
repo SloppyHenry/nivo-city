@@ -76,6 +76,9 @@ impl Default for Handy {
                     "eauto".to_string(),
                     "laden".to_string(),
                     "navi".to_string(),
+                    "taxi".to_string(),
+                    "inventar".to_string(),
+                    "wohnung".to_string(),
                 ];
                 super::laden::system_ergaenzen(&mut apps);
                 apps

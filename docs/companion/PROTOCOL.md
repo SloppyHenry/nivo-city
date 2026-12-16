@@ -1,8 +1,8 @@
 # Companion protocol (NivOS)
 
-How the phone app talks to a dedicated server. Machine-readable message shapes:
-[messages.schema.json](messages.schema.json). Service side: `docs/COMPANION.md` in
-nivo-city-server. Listen servers (hosting from the game) have no companion access.
+How the phone app talks to a dedicated server or to a game on a computer. Machine-readable
+message shapes: [messages.schema.json](messages.schema.json). Service side: `docs/COMPANION.md`
+in nivo-city-server. Local games (single player and hosting): see "Local game" below.
 
 ## Connecting
 
@@ -17,6 +17,27 @@ nivo-city-server. Listen servers (hosting from the game) have no companion acces
    `{"ok":true,"konto","nick"}` or `{"ok":false,"text"}`. Game messages follow on this stream.
 
 Reconnect after the stream closes (token expired, ban, game server restarted).
+
+## Local game (pairing QR code)
+
+A game with a local player (single player or hosting) opens a phone-only iroh endpoint
+(`HandyHost`, Rust `fern/handy.rs`) with its own key `user://handy/iroh.key`, so the ID is the
+same for every world. It is not announced via mDNS and not registered at the coordinator.
+Settings → "Handy-App" shows two codes: the download page and the pairing link
+
+`nivo://handy/<id>?k=<key>&r=<relay>&a=<ip:port>,…` (at most 3 addresses, only IPv4 if there is any)
+
+The key (`user://handy/kopplung.txt`, 26 characters Base32) is the whole login: no account,
+no coordinator. "Neuen Code erzeugen" rolls a new key and closes all paired phones.
+
+1. Connect with iroh straight to the ID (relay and addresses from the link), ALPN as above.
+2. One stream, header `{"typ":"handy","schluessel":"<key>"}` → `{"ok":true,"konto":"lokal",
+   "nick","name"}` or `{"ok":false,"text":"Kopplung ungültig: …"}`. Messages follow on this
+   stream exactly as on the companion stream; the phone acts as the local player.
+
+The app keeps the link as its session and reconnects with it; a refused key sends it back to
+the login. The phone's own camera opens the link in NivOS (`nivo` URL scheme). The endpoint
+keeps working while the game is paused. No request limits apart from 4096 bytes per message.
 
 ## After connecting
 
@@ -58,12 +79,26 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `gebaeude_holen` | `teil` (answered with `gebaeude` `{teil: {teil, teile, gebaeude: [{h, p}]}}`, only to this app) |
 | `ort_holen` | – (answered with `ort` `{ort: {x, z, yaw, modus}}`, `{}` if unknown) |
 | `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
+| `taxi_angebot` | `x`, `z` (answered with `taxi_preis` `{angebot: {meter, preis, ziel}}`, only to this app) |
+| `taxi_fahrt` | `x`, `z`, `name?`; books the fare from cash. `taxi_los` `{fahrt}` goes to this app and to the PC, where a taxi drives up and E gets in. Both only while the player is in the world, on foot at the kerb |
+| `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
+| `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
+| `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
 `zu_viele`, `leben`, `voll`, `markt`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
+
+## The own apartment (`wohnung_stand`)
+
+The apps get `{besitzer, stand}` of the own apartment after `wohnung_holen` and after every
+change, also changes made on the PC. For the apps `stand` carries more than for the game:
+`raum` `{breite, tiefe, tuer_x, tuer_z}`, per piece in `moebel` `name`, `breite`, `tiefe`,
+`montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
+`oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
+change from the phone live while the player is inside the apartment.
 
 ## Phone settings (`handy`)
 

@@ -54,6 +54,13 @@ static func apply(
 	return _parse(ClassDB.class_call_static(NATIVE, &"apply", raw, owner, typ, act, cash))
 
 
+## [param stand] with names, sizes, room and surfaces for the phone app.
+static func for_phone(stand: Dictionary) -> Dictionary:
+	if not available():
+		return stand.duplicate(true)
+	return _parse(ClassDB.class_call_static(NATIVE, &"for_phone", JSON.stringify(stand)))
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}
