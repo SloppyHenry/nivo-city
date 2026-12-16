@@ -2,61 +2,40 @@
 
 **English** · [Deutsch](README.de.md)
 
-![Boulevard at night](docs/screenshots/boulevard.png)
+![Shop street at night](docs/screenshots/night_street.png)
 
-Nivo City is my game about a neon city where it's always night. You show up with almost nothing
-and decide for yourself who you become: fries stand, street music, garbage runs, or shady stuff
-down at the harbor. People talk, the police investigate, and at some point you buy land and put
-your own tower on it.
+A voxel neon city where it's always night. Arrive with nothing, pick your way up – fries stand,
+taxi, harbor jobs or shady deals – and one day build your own tower. Early access, in active
+development.
 
-It's early access and very much a work in progress. What already works: walking and driving
-through the city, enterable buildings, a character editor, a full build mode to make your own
-maps, and multiplayer with friends. Jobs, police, courts and all the life-sim parts are next. The
-plan is in [docs/concepts/GAME_CONCEPT.md](docs/concepts/GAME_CONCEPT.md).
-
-Downloads for Windows, macOS and Linux are on [nivo-game.de](https://nivo-game.de).
+**Download:** Windows, macOS and Linux on [nivo-game.de](https://www.nivo-game.de).
 
 | | |
 |---|---|
-| ![Shop street](docs/screenshots/shops.png) | ![Build mode from above](docs/screenshots/build_mode.png) |
-| Side streets full of neon | Build mode: streets, districts, houses, greenery, terrain |
+| ![Skyline](docs/screenshots/skyline.png) | ![Rain at the harbor](docs/screenshots/rain.png) |
+| ![Driving at night](docs/screenshots/driving.png) | ![Harbor from above](docs/screenshots/harbor.png) |
 
-<p align="center"><img src="docs/screenshots/characters.png" alt="Characters with monitor heads" width="420"></p>
+## What's in
 
-## Playing together
+- Walk and drive through a living city: crowds, traffic, taxis, weather and day/night
+- Enterable shops and apartments, character editor
+- Build mode for your own maps
+- Multiplayer via invite code, no port forwarding –
+  dedicated server: [nivo-city-server](https://github.com/SloppyHenry/nivo-city-server)
+- Companion app NivOS on your phone
 
-Host a game and send your friends the invite code (`NIVO-XXXX-XXXX`). No port forwarding needed:
-connections go directly where possible and through a relay otherwise. For a city that stays
-online, there's a dedicated server with a web UI:
-[nivo-city-server](https://github.com/SloppyHenry/nivo-city-server). The server list and central
-accounts live in [nivo-city-coordinator](https://github.com/SloppyHenry/nivo-city-coordinator).
+## From source
 
-## Running it from source
-
-You need [Godot 4.8](https://godotengine.org), Git LFS (for the models) and optionally Rust (for the
-native parts; without it the game falls back to GDScript, but remote access won't work).
+Needs [Godot 4.8](https://godotengine.org), Git LFS and Rust.
 
 ```bash
 git lfs install && git clone https://github.com/SloppyHenry/nivo-city.git && cd nivo-city
-tools/native_build.sh
-godot --path .
+tools/native_build.sh && godot --path .
 ```
 
-Before committing, `./tools/check.sh` has to print `ALL GREEN`.
-
-## Where things are
-
-| Folder | What's in it |
-|---|---|
-| `src/` | Game code (GDScript, statically typed) |
-| `native/` | Rust GDExtension: geometry kernels and the iroh network transport |
-| `assets/` | Models, textures, audio, fonts, shaders |
-| `resources/` | Game data: maps, cities, interiors, config |
-| `tests/` | Unit tests |
-| `tools/` | `check.sh`, build scripts, server export, release packaging, dev tools |
-| `deploy/` | Docker image of the dedicated game server |
-| `docs/` | [Architecture](docs/tech/ARCHITECTURE.md), [coding standards](docs/tech/CODING_STANDARDS.md), concepts, multiplayer |
+Before committing: `./tools/check.sh` must print `ALL GREEN`. Architecture:
+[docs/tech/ARCHITECTURE.md](docs/tech/ARCHITECTURE.md).
 
 ## License
 
-[MIT](LICENSE). The bundled fonts keep their own licenses (SIL OFL, see `assets/fonts/`).
+[MIT](LICENSE). Bundled fonts keep their own licenses (SIL OFL, see `assets/fonts/`).

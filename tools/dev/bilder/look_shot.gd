@@ -2,9 +2,11 @@ extends SceneTree
 ## Look comparison against `tools/dev/referenz/3_ingame_look.webp`: street level
 ## images from fixed cameras next to street lamps (wet asphalt, sidewalk, sky,
 ## glow). Writes .tmp/shots/look_<tag>_<view>.png. Tag via `-- tag=<name>`,
+## `-- wetter=<lage>` forces a weather situation (e.g. gewitter, schnee),
 ## `-- ssr=1` forces the reflections on regardless of the saved option,
 ## `-- env.<property>=<number>` overrides an Environment property (e.g.
-## `env.glow_bloom=0.1`). Prints per image the share of blown-out pixels
+## `env.glow_bloom=0.1`), `hud=0` hides the HUD, `lampen=1,3,4` picks the
+## street views (sevenths along the lamp list, default 1,2,5). Prints per image the share of blown-out pixels
 ## (all channels >= 0.94) and the mean brightness.
 ##   godot --path . --resolution 1672x941 -s res://tools/dev/bilder/look_shot.gd -- tag=nachher
 ## Dynamically typed (autoloads).
@@ -15,12 +17,20 @@ var _ssr: bool = false
 var _cam: Camera3D = null
 var _jobs: Array = []
 var _env_overrides: Dictionary = {}
+var _hide_hud: bool = false
+var _lamp_steps: Array = [1, 2, 5]
 
 
 func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("tag="):
 			_tag = arg.trim_prefix("tag=")
+		elif arg.begins_with("wetter="):
+			Engine.set_meta(&"weather_forced", arg.trim_prefix("wetter="))
+		elif arg == "hud=0":
+			_hide_hud = true
+		elif arg.begins_with("lampen="):
+			_lamp_steps = Array(arg.trim_prefix("lampen=").split(",")).map(func(t: String) -> int: return int(t))
 		elif arg == "ssr=1":
 			_ssr = true
 		elif arg.begins_with("env.") and arg.contains("="):
@@ -36,6 +46,8 @@ func _process(_delta: float) -> bool:
 		return false
 	if _cam == null:
 		_plan()
+	if _hide_hud:
+		_hud_off()
 	if _jobs.is_empty():
 		return true
 	_cam.make_current()
@@ -64,7 +76,7 @@ func _plan() -> void:
 			e.set(key, _env_overrides[key])
 	var pos: Array = life.lamps.layout.positions
 	var arms: Array = life.lamps.layout.facings
-	for k: int in [1, 2, 5]:
+	for k: int in _lamp_steps:
 		var i: int = pos.size() * k / 7
 		var lamp: Vector3 = pos[i]
 		var arm: Vector3 = arms[i]
@@ -87,6 +99,16 @@ func _plan() -> void:
 func _aim(job: Array) -> void:
 	_cam.position = job[1]
 	_cam.look_at(job[2])
+
+
+## Hides every CanvasItem of the HUD layer (the layer itself hides no children).
+func _hud_off() -> void:
+	var hud: Variant = _find(root, "Hud")
+	if hud == null:
+		return
+	for c: Node in (hud as Node).get_children():
+		if c is CanvasItem:
+			(c as CanvasItem).visible = false
 
 
 func _find(n: Node, name: String) -> Variant:
