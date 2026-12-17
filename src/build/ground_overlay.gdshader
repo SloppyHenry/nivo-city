@@ -10,11 +10,19 @@ uniform vec3 brush_color : source_color = vec3(1.0, 0.18, 0.82);
 uniform vec3 brush = vec3(0.0, 0.0, 0.0); // x, z, radius (0 = off)
 uniform float grid_alpha = 0.22;
 uniform float area_mix = 0.0; // 0 = area colors off, 1 = districts info view
+// Terrain heights (one texel per cell, centers on texel centers) and their world rect.
+uniform sampler2D heights : filter_linear, repeat_disable;
+uniform vec4 field_rect = vec4(0.0, 0.0, 0.0, 0.0); // x0, z0, width, depth (0 = flat)
 
 varying vec3 wpos;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (field_rect.z > 0.0) {
+		float h = textureLod(heights, (wpos.xz - field_rect.xy) / field_rect.zw, 0.0).r;
+		VERTEX.y += h;
+		wpos.y += h;
+	}
 }
 
 float line(float v, float step_m) {
