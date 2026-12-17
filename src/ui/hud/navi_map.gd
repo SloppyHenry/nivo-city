@@ -2,8 +2,8 @@ class_name NaviMap
 extends PanelContainer
 ## Key M: the big navigation map in the game, north up. A click sets the goal, A drives to the
 ## parked car, H home ([HomeMarker]), L to the nearest charging station, Delete clears the
-## route, the wheel zooms, dragging moves the map, Z centres on you. The same route as NivOS Navi: the server computes
-## it and sends it to the game and every app ([MobilDesk]). Display and requests only.
+## route, the wheel zooms, dragging moves the map, Z centres on you. The same route as
+## NivOS Navi: the server computes it and sends it to the game and every app ([MobilDesk]). Display and requests only.
 
 ## A request for the server: (request id, player id) -> message.
 signal requested(build: Callable)
