@@ -35,6 +35,13 @@ static func reset(url: String, login_name: String, central := false) -> AccountC
 	return s
 
 
+## Nivo account: confirm the e-mail address of [param nick] with the code from the mail.
+static func confirm_central(url: String, nick: String) -> AccountCodeScreen:
+	var s := confirm(url, nick)
+	s._coordinator = true
+	return s
+
+
 static func confirm(url: String, session: String) -> AccountCodeScreen:
 	var s := AccountCodeScreen.new("E-MAIL BESTÄTIGEN")
 	s._url = url
@@ -50,7 +57,7 @@ func _init(title_text: String = "") -> void:
 
 func _ready() -> void:
 	_add(kennung, "Nickname oder E-Mail", AccountRules.MAX_EMAIL)
-	_add(code, "Code aus der E-Mail", 6)
+	_add(code, "Code aus der E-Mail", 9 if _coordinator else 6)
 	_add(password, "Neues Passwort", AccountRules.MAX_PASSWORD, true)
 	_add(repeat, "Neues Passwort bestätigen", AccountRules.MAX_PASSWORD, true)
 	action = add_button("Senden", _on_action)
@@ -71,7 +78,8 @@ func _add(edit: LineEdit, label: String, length: int, secret := false) -> void:
 	edit.max_length = length
 	edit.secret = secret
 	edit.text_submitted.connect(func(_t: String) -> void: _on_action())
-	PadKeyboard.attach(edit, "0123456789" if edit == code else "")
+	var digits := "-" + FernAddress.CODE_CHARS if _coordinator else "0123456789"
+	PadKeyboard.attach(edit, digits if edit == code else "")
 	list.add_child(edit)
 
 

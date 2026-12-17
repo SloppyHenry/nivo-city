@@ -25,6 +25,8 @@ var target: String = ""
 
 var _http := HTTPRequest.new()
 var _base: String = ""
+## true while [method fetch_token] waits (a refusal then ends the device login).
+var _fetching: bool = false
 
 
 ## "" if [param url] may carry passwords (HTTPS or home network), otherwise the reason.
@@ -62,7 +64,7 @@ static func coordinator_call(path: String, body: Dictionary, server: String) -> 
 	match path:
 		"anmelden":
 			var b := {"name": body["kennung"], "passwort": body["passwort"], "server": server}
-			return ["konto/anmelden", b]
+			return ["konto/anmelden", _with_device(b, body)]
 		"registrieren":
 			var b := {
 				"name": body["nick"],
@@ -71,13 +73,25 @@ static func coordinator_call(path: String, body: Dictionary, server: String) -> 
 				"datenschutz": bool(body.get("datenschutz", false)),
 				"server": server,
 			}
-			return ["konto/registrieren", b]
+			return ["konto/registrieren", _with_device(b, body)]
 		"vergessen":
 			return ["konto/vergessen", {"name": body["kennung"]}]
 		"passwort_neu":
 			var b := {"name": body["kennung"], "code": body["code"], "passwort": body["passwort"]}
 			return ["konto/zuruecksetzen", b]
+		# E-mail confirmation: the "session" is the nick (see [AccountCodeScreen]).
+		"bestaetigen":
+			return ["konto/bestaetigen", {"name": body["sitzung"], "code": body["code"]}]
+		"code_neu":
+			return ["konto/bestaetigung_neu", {"name": body["sitzung"]}]
 	return []
+
+
+## "Stay logged in" at the coordinator means: log this device in (see [CentralLogin]).
+static func _with_device(b: Dictionary, body: Dictionary) -> Dictionary:
+	if bool(body.get("bleiben", false)):
+		b["geraet"] = CentralLogin.device_name()
+	return b
 
 
 ## Session from a coordinator token: {konto, nick, sitzung, ablauf, bestaetigt}.
@@ -106,7 +120,10 @@ static func result_of(code: int, body: String) -> Dictionary:
 	if code == 200:
 		return d
 	if d.has("text"):
-		return {"feld": str(d.get("feld", "")), "text": str(d["text"])}
+		var r := {"feld": str(d.get("feld", "")), "text": str(d["text"])}
+		if bool(d.get("bestaetigen", false)):
+			r["bestaetigen"] = true
+		return r
 	return {"feld": "", "text": SILENT_TEXT if code == 0 else "Fehler %d" % code}
 
 
@@ -150,5 +167,33 @@ func _on_completed(result: int, code: int, _h: PackedStringArray, body: PackedBy
 	var ok := result == HTTPRequest.RESULT_SUCCESS
 	var r := result_of(code if ok else 0, body.get_string_from_utf8())
 	if coordinator and r.has("token") and not r.has("feld"):
+		var device := str(r.get("geraet_token", ""))
+		var unconfirmed := bool(r.get("bestaetigen", false))
 		r = login_of_token(str(r["token"]))
+		if unconfirmed and not r.has("feld"):
+			r["bestaetigen"] = true
+		if not device.is_empty() and not r.has("feld"):
+			CentralLogin.store(_base, device, r)
+	elif coordinator and _fetching and code in [401, 403] and not r.has("bestaetigen"):
+		CentralLogin.forget()
+	_fetching = false
 	finished.emit(r)
+
+
+## Token for [member target] with the remembered device login [param device] (no password).
+func fetch_token(device: String) -> void:
+	_fetching = true
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	var body := JSON.stringify({"geraet_token": device, "server": target})
+	var url := "%s/konto/geraet/token" % _base
+	if _http.request(url, headers, HTTPClient.METHOD_POST, body) != OK:
+		_fetching = false
+		finished.emit({"feld": "", "text": SILENT_TEXT})
+
+
+## Ends the device login at the coordinator (fire and forget) and here.
+func log_out(device: String) -> void:
+	CentralLogin.forget()
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	var body := JSON.stringify({"geraet_token": device})
+	_http.request("%s/konto/geraet/abmelden" % _base, headers, HTTPClient.METHOD_POST, body)

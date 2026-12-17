@@ -89,11 +89,6 @@ func test_welcome_carries_spot() -> void:
 	assert_eq(state.spot["x"], 3.0)
 
 
-func test_menu_inputs() -> void:
-	assert_eq(MultiplayerScreen.input_problem("Anna"), "")
-	assert_true(MultiplayerScreen.input_problem("A") != "")
-
-
 func test_map_picker_can_hide_new_map() -> void:
 	var with_new := MapPicker.new()
 	with_new._fill()

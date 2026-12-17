@@ -23,12 +23,14 @@ static func add_tagline(root: Control, below: Control) -> Label:
 	return l
 
 
-## Glass card with avatar ring, name and account state; at the bottom left.
+## Glass card with avatar ring, name and account state; at the bottom left. Shows the
+## Nivo account of this device ([CentralLogin]); without one it invites to log in (click).
 static func add_player_card(root: Control) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "PlayerCard"
 	card.add_theme_stylebox_override("panel", NeonMenuStyle.card(5.0))
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.anchor_top = 1.0
 	card.anchor_bottom = 1.0
 	card.offset_left = 29.0
@@ -48,10 +50,13 @@ static func add_player_card(root: Control) -> PanelContainer:
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	var account: Dictionary = LocalAccounts.current
+	var central := CentralLogin.read()
+	var account: Dictionary = central if not central.is_empty() else LocalAccounts.current
 	var nick := String(account.get("nick", ""))
 	_line(col, nick if not nick.is_empty() else "Spieler", NeonPalette.UI_TEXT, 7)
-	_line(col, "Angemeldet" if not account.is_empty() else "Ohne Konto", NeonPalette.UI_TEXT_DIM, 6)
+	var state := "Nivo-Konto" if not central.is_empty() else "Nicht angemeldet · Anmelden"
+	_line(col, state, NeonPalette.UI_TEXT_DIM, 6)
+	card.tooltip_text = "" if not central.is_empty() else "Anmelden oder Konto anlegen"
 	return card
 
 

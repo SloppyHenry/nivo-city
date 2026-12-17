@@ -1,6 +1,6 @@
 class_name MultiplayerScreen
 extends MenuScreen
-## "Multiplayer": name, look and joining ([JoinTabs]). Hosting is done by the server
+## "Multiplayer": look and joining ([JoinTabs]). Hosting is done by the server
 ## app (`nivo-city-server`), not from the game. "Join" first asks the server, looks for
 ## the matching own map and otherwise downloads it.
 ## The inputs are stored in the settings (section `network`).
@@ -10,13 +10,15 @@ signal join_ready(dir: String)
 
 const HINT := "Tab oder ↑↓ Auswahl · Esc zurück"
 const PAD_HINT := "Steuerkreuz Auswahl · A wählen und tippen · B zurück"
+const NO_TARGET_TEXT := "Der Server nennt kein Anmeldeziel. Bitte den Betreiber fragen."
 
-var name_edit: LineEdit
 var look_button: Button
 var tabs: JoinTabs
 ## Open character editor; otherwise null.
 var look_editor: AvatarEditor
 var status := Label.new()
+## "Signed in as …" with the device login, with "Log out".
+var account_row: NivoAccountRow
 
 var _probe: JoinProbe
 var _login: LoginScreen
@@ -34,7 +36,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	var net: NetworkSettings = Settings.data.network
-	name_edit = _field("Name", net.player_name, PlayerName.MAX_LENGTH, PlayerName.ALLOWED)
+	account_row = NivoAccountRow.new(self)
+	account_row.logged_out.connect(func() -> void: account = {})
 	look_button = add_button("Aussehen …", _on_look)
 	var caption := Label.new()
 	caption.text = "BEITRETEN"
@@ -47,7 +50,7 @@ func _ready() -> void:
 	status.custom_minimum_size.x = 240.0
 	status.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
 	list.add_child(status)
-	name_edit.grab_focus()
+	look_button.grab_focus()
 
 
 static func apply_to_context(mode: GameContext.Net) -> void:
@@ -63,47 +66,24 @@ static func apply_to_context(mode: GameContext.Net) -> void:
 		GameContext.pending_profile = {"name": net.player_name, "avatar": avatar}
 
 
-## "" if the inputs are usable, otherwise the reason.
-static func input_problem(player_name: String) -> String:
-	return PlayerName.problem(player_name)
-
-
-func _field(label: String, value: String, length: int, allowed: String = "") -> LineEdit:
-	var caption := Label.new()
-	caption.text = label
-	caption.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	list.add_child(caption)
-	var edit := LineEdit.new()
-	edit.text = value
-	edit.max_length = length
-	PadKeyboard.attach(edit, allowed)
-	list.add_child(edit)
-	return edit
-
-
-## Validates and saves the inputs; false with a message if they are unusable.
+## Saves the address. The name is not asked for here: every server with accounts uses the
+## account's nick ([method ServerCore._hello]), so a name field only confused.
 func _store(address: String) -> bool:
-	var problem := input_problem(name_edit.text)
-	status.text = problem
-	if not problem.is_empty():
-		return false
 	var net: NetworkSettings = Settings.data.network
-	net.player_name = name_edit.text.strip_edges()
 	net.address = address
 	Settings.commit(&"network")
 	Settings.save()
 	return true
 
 
-## Picks the figure for multiplayer; the name comes from the field above.
+## Picks the figure for multiplayer; the name comes from the account when joining.
 func _on_look() -> void:
 	if _probe != null or not _store(Settings.data.network.address):
 		return
-	var name_now: String = Settings.data.network.player_name
-	look_editor = AvatarEditor.new(NewGameFlow.suggestion(), name_now, true, "Übernehmen")
+	look_editor = AvatarEditor.new(NewGameFlow.suggestion(), "", true, "Übernehmen")
 	look_editor.confirmed.connect(
-		func(player_name: String, avatar: Dictionary) -> void:
-			AvatarStore.save(player_name, avatar)
+		func(_name: String, avatar: Dictionary) -> void:
+			AvatarStore.save(Settings.data.network.player_name, avatar)
 			_close_look()
 	)
 	look_editor.cancelled.connect(_close_look)
@@ -172,6 +152,13 @@ func _open_login(net: NetworkSettings, info: Dictionary) -> void:
 	var url := str(info.get("konten_url", ""))
 	if not central.is_empty():
 		var server := str(info.get("konten_ziel", ""))
+		if server.is_empty():
+			status.text = NO_TARGET_TEXT
+			return
+		var device := CentralLogin.read(central)
+		if not device.is_empty():
+			_fetch_token(net, central, server, device)
+			return
 		_login = LoginScreen.central(central, server, net.address, net.port)
 		url = ""
 	elif url.is_empty():
@@ -182,6 +169,7 @@ func _open_login(net: NetworkSettings, info: Dictionary) -> void:
 		func(result: Dictionary) -> void:
 			_close_login()
 			account = result
+			account_row.refresh()
 			_after_login(net, url)
 	)
 	_login.closed.connect(_close_login)
@@ -254,3 +242,44 @@ func _drop_probe() -> void:
 	if _probe != null:
 		_probe.queue_free()
 		_probe = null
+
+
+## Remembered device login: fetch the token for [param server] without a password.
+## If the coordinator refuses the device login, ask for the password again.
+func _fetch_token(net: NetworkSettings, url: String, server: String, device: Dictionary) -> void:
+	status.text = "Melde %s an …" % str(device["nick"])
+	var web := ServiceAccountClient.new()
+	web.coordinator = true
+	web.target = server
+	add_child(web)
+	web.open(url)
+	web.finished.connect(
+		func(result: Dictionary) -> void:
+			web.queue_free()
+			if result.has("konto") and not result.has("feld"):
+				account = result
+				_continue_join(net)
+				return
+			account_row.refresh()
+			if bool(result.get("bestaetigen", false)):
+				_confirm_then(func() -> void: _fetch_token(net, url, server, device), url, device)
+				return
+			if CentralLogin.read().is_empty():
+				_open_login(net, {"koordinator": url, "konten_ziel": server})
+			else:
+				status.text = str(result.get("text", NetLink.NO_ANSWER))
+	)
+	web.fetch_token(str(device["geraet"]))
+
+
+## E-mail of the Nivo account not confirmed yet: code from the mail, then [param next].
+func _confirm_then(next: Callable, url: String, device: Dictionary) -> void:
+	status.text = "Bitte zuerst die E-Mail-Adresse bestätigen."
+	var screen := AccountCodeScreen.confirm_central(url, str(device["nick"]))
+	screen.closed.connect(screen.queue_free)
+	screen.done.connect(
+		func(_r: Dictionary) -> void:
+			screen.queue_free()
+			next.call()
+	)
+	add_child(screen)
