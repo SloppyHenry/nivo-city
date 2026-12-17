@@ -85,22 +85,25 @@ impl InteriorPlanNative {
     }
 
     /// What is known of apartment `address` without a server: {name, zimmer, flaeche,
-    /// preis, miete, bewohner, vermietet, stil}; {} for a bad address.
+    /// preis, miete, besitzer, firma, stand, mieter, zu_verkaufen, stil}; {} for a bad address.
     #[func]
     fn flat_offer(address: GString) -> VarDictionary {
         let Some(a) = wohnung::adresse(&address.to_string()) else {
             return VarDictionary::new();
         };
         let z = wohnung::zuschnitt(&a);
-        let (who, rented) = wohnung::bewohner(&a);
+        let e = wohnung::eigner(&a);
         vdict! {
             "name" => &GString::from(z.name().as_str()),
             "zimmer" => z.zimmer as i64,
             "flaeche" => z.flaeche(),
             "preis" => wohnung::preis(&a),
             "miete" => wohnung::miete(&a),
-            "bewohner" => &GString::from(who.as_str()),
-            "vermietet" => rented,
+            "besitzer" => &GString::from(e.besitzer.as_str()),
+            "firma" => e.firma,
+            "stand" => e.stand,
+            "mieter" => &GString::from(e.mieter.as_str()),
+            "zu_verkaufen" => e.zu_verkaufen(),
             "stil" => &GString::from(z.stil.name()),
         }
     }

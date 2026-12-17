@@ -135,6 +135,7 @@ pub enum Fehler {
     WohnungUnbekannt,
     WohnungVermietet,
     WohnungSchonFrei,
+    WohnungNichtZuVerkaufen,
 }
 
 impl Fehler {
@@ -171,6 +172,9 @@ impl Fehler {
             Fehler::WohnungUnbekannt => "Diese Wohnung gibt es nicht",
             Fehler::WohnungVermietet => "Die Wohnung ist schon vermietet",
             Fehler::WohnungSchonFrei => "Die Wohnung ist schon frei",
+            Fehler::WohnungNichtZuVerkaufen => {
+                "Der Eigentümer wohnt selbst darin und verkauft nicht"
+            }
         }
     }
 }

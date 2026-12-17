@@ -64,13 +64,16 @@ pub fn kaufen(leben: &mut Leben, text: &str, cash: i64, jetzt: i64) -> Result<i6
     if preis > cash {
         return Err(Fehler::ZuWenigGeld);
     }
-    let (mieter, vermietet) = wohnung::bewohner(&a);
+    let e = wohnung::eigner(&a);
+    if !e.zu_verkaufen() {
+        return Err(Fehler::WohnungNichtZuVerkaufen);
+    }
     leben.eigentum.push(Eigentum {
         adresse: text,
         preis,
         seit: jetzt,
-        stand: if vermietet { VERMIETET } else { LEER }.into(),
-        mieter: if vermietet { mieter } else { String::new() },
+        stand: e.stand.into(),
+        mieter: e.mieter,
         miete: wohnung::miete(&a),
         abgerechnet: jetzt,
         bis: 0,
@@ -199,11 +202,17 @@ pub fn lesen(v: &Value, leben: &mut Leben) {
 mod tests {
     use super::*;
 
-    const A: &str = "hochhaeuser/mt_wohn@10,20#4.2";
+    /// The first apartment of a test house its NPC owner sells.
+    static A_TEXT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        (1..99)
+            .map(|nr| format!("hochhaeuser/mt_wohn@10,20#4.{nr}"))
+            .find(|t| wohnung::eigner(&wohnung::adresse(t).unwrap()).zu_verkaufen())
+            .unwrap()
+    });
 
     fn gekauft() -> (Leben, i64) {
         let mut l = Leben::neu(0);
-        let preis = kaufen(&mut l, A, 1_000_000, 100).unwrap();
+        let preis = kaufen(&mut l, A_TEXT.as_str(), 1_000_000, 100).unwrap();
         l.eigentum[0].stand = VERMIETET.into();
         (l, preis)
     }
@@ -211,13 +220,19 @@ mod tests {
     #[test]
     fn buying_needs_money_and_happens_once() {
         let mut l = Leben::neu(0);
-        assert_eq!(kaufen(&mut l, A, 1, 0), Err(Fehler::ZuWenigGeld));
+        assert_eq!(
+            kaufen(&mut l, A_TEXT.as_str(), 1, 0),
+            Err(Fehler::ZuWenigGeld)
+        );
         assert_eq!(
             kaufen(&mut l, "kaputt", 1_000_000, 0),
             Err(Fehler::WohnungUnbekannt)
         );
-        assert!(kaufen(&mut l, A, 1_000_000, 0).is_ok());
-        assert_eq!(kaufen(&mut l, A, 1_000_000, 0), Err(Fehler::BesitzDoppelt));
+        assert!(kaufen(&mut l, A_TEXT.as_str(), 1_000_000, 0).is_ok());
+        assert_eq!(
+            kaufen(&mut l, A_TEXT.as_str(), 1_000_000, 0),
+            Err(Fehler::BesitzDoppelt)
+        );
     }
 
     #[test]
@@ -232,13 +247,16 @@ mod tests {
     #[test]
     fn own_use_ends_the_rent_after_the_notice() {
         let (mut l, _) = gekauft();
-        eigenbedarf(&mut l, A, 100).unwrap();
+        eigenbedarf(&mut l, A_TEXT.as_str(), 100).unwrap();
         assert_eq!(l.eigentum[0].stand, KUENDIGUNG);
         let paid = abrechnen(&mut l, 100 + FRIST + 50_000);
         assert_eq!(paid, 0, "notice shorter than an hour");
         assert_eq!(l.eigentum[0].stand, SELBST);
         assert!(l.eigentum[0].mieter.is_empty());
-        assert_eq!(eigenbedarf(&mut l, A, 0), Err(Fehler::WohnungSchonFrei));
+        assert_eq!(
+            eigenbedarf(&mut l, A_TEXT.as_str(), 0),
+            Err(Fehler::WohnungSchonFrei)
+        );
     }
 
     #[test]
@@ -246,10 +264,13 @@ mod tests {
         let (mut l, preis) = gekauft();
         let first = l.eigentum[0].mieter.clone();
         l.eigentum[0].stand = SELBST.into();
-        vermieten(&mut l, A, 500).unwrap();
+        vermieten(&mut l, A_TEXT.as_str(), 500).unwrap();
         assert_eq!(l.eigentum[0].stand, VERMIETET);
         assert_ne!(l.eigentum[0].mieter, first);
-        assert_eq!(verkaufen(&mut l, A), Ok(preis * VERKAUF_PROZENT / 100));
+        assert_eq!(
+            verkaufen(&mut l, A_TEXT.as_str()),
+            Ok(preis * VERKAUF_PROZENT / 100)
+        );
         assert!(l.eigentum.is_empty());
     }
 

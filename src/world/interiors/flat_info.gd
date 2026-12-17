@@ -28,10 +28,6 @@ static func of(address: String, house_flats: Dictionary, my_id: String) -> Dicti
 		out["bis"] = int(d.get("bis", 0))
 	else:
 		out["wer"] = NPC
-		var rented := bool(out.get("vermietet", true))
-		out["stand"] = "vermietet" if rented else "selbst"
-		out["besitzer"] = str(out.get("bewohner", ""))
-		out["mieter"] = str(out.get("bewohner", "")) if rented else ""
 	return out
 
 
@@ -39,7 +35,7 @@ static func of(address: String, house_flats: Dictionary, my_id: String) -> Dicti
 static func can_enter(info: Dictionary) -> bool:
 	match str(info.get("wer", NPC)):
 		NPC:
-			return true
+			return bool(info.get("zu_verkaufen", true))
 		MINE:
 			return str(info.get("stand", "")) in ["selbst", "leer"]
 	return false
@@ -47,7 +43,7 @@ static func can_enter(info: Dictionary) -> bool:
 
 ## Main action on key E: {aktion, text}; {} if none.
 static func main_action(info: Dictionary) -> Dictionary:
-	if info.get("wer") == NPC:
+	if info.get("wer") == NPC and bool(info.get("zu_verkaufen", true)):
 		return {"aktion": "kaufen", "text": "Kaufen (%s CR)" % _cr(int(info.get("preis", 0)))}
 	if info.get("wer") != MINE:
 		return {}
@@ -66,10 +62,15 @@ static func summary(info: Dictionary, unit: String, now: int) -> String:
 	)
 	match str(info.get("wer", NPC)):
 		NPC:
-			if str(info.get("mieter", "")).is_empty():
-				line += " · bewohnt von %s (Eigentümer)" % info.get("besitzer", "")
-			else:
-				line += " · Mieter: %s" % info.get("mieter", "")
+			match str(info.get("stand", "")):
+				"leer":
+					line += " · steht leer, Eigentümer: %s" % info.get("besitzer", "")
+				"vermietet":
+					line += (
+						" · Mieter: %s, Eigentümer: %s" % [info.get("mieter"), info.get("besitzer")]
+					)
+				_:
+					line += " · bewohnt von %s (nicht zu verkaufen)" % info.get("besitzer", "")
 		OTHER:
 			line += " · gehört %s" % info.get("besitzer", "")
 		MINE:

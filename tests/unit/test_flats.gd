@@ -12,12 +12,13 @@ func test_address_and_unit() -> void:
 func test_npc_apartment_can_be_viewed_and_bought() -> void:
 	if not ClassDB.class_exists(FlatInfo.NATIVE):
 		return
-	var info := FlatInfo.of(ADDRESS, {}, "me")
-	assert_eq(info["wer"], FlatInfo.NPC)
-	assert_true(int(info["preis"]) > 0, "Preis")
-	assert_false(str(info["besitzer"]).is_empty(), "NPC wohnt dort")
-	assert_true(FlatInfo.can_enter(info), "Besichtigen")
-	assert_eq(FlatInfo.main_action(info)["aktion"], "kaufen")
+	for nr: int in range(1, 30):
+		var info := FlatInfo.of("hochhaeuser/mt_wohn@10,20#4.%d" % nr, {}, "me")
+		assert_eq(info["wer"], FlatInfo.NPC)
+		assert_true(int(info["preis"]) > 0, "Preis")
+		assert_false(str(info["besitzer"]).is_empty(), "NPC-Eigentümer")
+		assert_eq(FlatInfo.can_enter(info), bool(info["zu_verkaufen"]))
+		assert_eq(FlatInfo.main_action(info).is_empty(), not bool(info["zu_verkaufen"]))
 
 
 func test_own_rented_apartment_offers_own_use() -> void:
@@ -48,17 +49,24 @@ func test_plan_has_rooms_windows_and_its_door() -> void:
 func test_buy_rent_and_sell_through_life_rules() -> void:
 	if not LifeRules.available():
 		return
-	var bought := LifeRules.flat_action({}, "kaufen", ADDRESS, 10_000_000, 1000)
+	var bought := {}
+	for nr: int in range(1, 30):
+		bought = LifeRules.flat_action(
+			{}, "kaufen", "hochhaeuser/b@0,0#3.%d" % nr, 10_000_000, 1000
+		)
+		if str(bought["fehler"]).is_empty():
+			break
 	assert_eq(str(bought["fehler"]), "")
 	assert_true(int(bought["kosten"]) > 0, "Kaufpreis")
 	var life: Dictionary = bought["leben"]
 	assert_eq((life["eigentum"] as Array).size(), 1)
-	var poor := LifeRules.flat_action({}, "kaufen", ADDRESS, 1, 1000)
+	var address := str(bought["leben"]["eigentum"][0]["adresse"])
+	var poor := LifeRules.flat_action({}, "kaufen", address, 1, 1000)
 	assert_false(str(poor["fehler"]).is_empty(), "zu wenig Geld")
 	var later := LifeRules.settle(life, 1000 + 3 * 3600)
 	var own: Dictionary = (life["eigentum"] as Array)[0]
 	if own["stand"] == "vermietet":
 		assert_true(int(later["miete"]) > 0, "Miete")
-	var sold := LifeRules.flat_action(life, "verkaufen", ADDRESS, 0, 2000)
+	var sold := LifeRules.flat_action(life, "verkaufen", address, 0, 2000)
 	assert_true(int(sold["erloes"]) > 0, "Erlös")
 	assert_eq((sold["leben"]["eigentum"] as Array).size(), 0)

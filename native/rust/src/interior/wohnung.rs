@@ -3,6 +3,8 @@
 //! follows from the address alone, so server and client always agree: the cut
 //! (style, rooms, size), the price, the rent and the NPC living there.
 
+pub use crate::namen::Wurf;
+
 /// Building style; it shapes ceilings, windows and the kind of cuts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stil {
@@ -112,36 +114,6 @@ pub fn adresse(text: &str) -> Option<Adresse> {
     })
 }
 
-/// Small deterministic random source from a text.
-pub struct Wurf(u64);
-
-impl Wurf {
-    pub fn aus(text: &str, salz: u64) -> Wurf {
-        let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ salz;
-        for b in text.bytes() {
-            h ^= u64::from(b);
-            h = h.wrapping_mul(0x0100_0000_01b3);
-        }
-        Wurf(h | 1)
-    }
-
-    pub fn zahl(&mut self) -> u64 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        self.0
-    }
-
-    /// Uniform in [a, b).
-    pub fn zwischen(&mut self, a: f64, b: f64) -> f64 {
-        a + (b - a) * ((self.zahl() >> 11) as f64 / (1u64 << 53) as f64)
-    }
-
-    pub fn wahl<T: Copy>(&mut self, aus: &[T]) -> T {
-        aus[(self.zahl() % aus.len() as u64) as usize]
-    }
-}
-
 /// The cut of an apartment, before it is fitted to the real space.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Zuschnitt {
@@ -223,26 +195,63 @@ pub fn miete(a: &Adresse) -> i64 {
     (preis(a) / 300).max(1)
 }
 
-const VORNAMEN: &[&str] = &[
-    "Mira", "Jonas", "Ayla", "Theo", "Lena", "Karim", "Ida", "Milan", "Nora", "Emil", "Yuki",
-    "Paul", "Sena", "Ole", "Frieda", "Malik", "Greta", "Luca", "Hanna", "Noah",
-];
-const NACHNAMEN: &[&str] = &[
-    "Brandt", "Okafor", "Kessler", "Novak", "Yilmaz", "Hartmann", "Silva", "Lorenz", "Petrov",
-    "Weiss", "Tanaka", "Krüger", "Morel", "Albers", "Haas", "Demir", "Vogt", "Rossi",
-];
-
-/// NPC name from a text and a round (a new tenant gets a new round).
-pub fn npc_name(text: &str, runde: u64) -> String {
-    let mut w = Wurf::aus(text, 101 + runde);
-    format!("{} {}", w.wahl(VORNAMEN), w.wahl(NACHNAMEN))
+/// NPC owner of an apartment before any player bought it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Eigner {
+    pub besitzer: String,
+    pub firma: bool,
+    /// `leer` (for sale, empty), `vermietet` (for sale with tenant) or `selbst`
+    /// (the owner lives there and does not sell).
+    pub stand: &'static str,
+    pub mieter: String,
 }
 
-/// Who lives in the apartment before any player bought it:
-/// (name, rented out). Rented apartments keep their tenant after a sale.
-pub fn bewohner(a: &Adresse) -> (String, bool) {
+impl Eigner {
+    pub fn zu_verkaufen(&self) -> bool {
+        self.stand != "selbst"
+    }
+}
+
+/// Who owns and who lives in the apartment: companies own most rented flats, people
+/// live in their own. Whole houses often belong to one company.
+pub fn eigner(a: &Adresse) -> Eigner {
     let mut w = Wurf::aus(&a.text(), 31);
-    (npc_name(&a.text(), 0), !w.zahl().is_multiple_of(4))
+    let roll = w.zwischen(0.0, 1.0);
+    let stand = if roll < 0.3 {
+        "leer"
+    } else if roll < 0.8 {
+        "vermietet"
+    } else {
+        "selbst"
+    };
+    let firma = stand != "selbst" && w.chance(0.65);
+    let besitzer = if firma {
+        // One company per house in most cases, sometimes one per floor.
+        let seed = if w.chance(0.7) {
+            a.haus.clone()
+        } else {
+            format!("{}#{}", a.haus, a.stock)
+        };
+        crate::namen::firma(&seed)
+    } else {
+        crate::namen::person(&a.text(), 50)
+    };
+    let mieter = if stand == "vermietet" {
+        crate::namen::person(&a.text(), 0)
+    } else {
+        String::new()
+    };
+    Eigner {
+        besitzer,
+        firma,
+        stand,
+        mieter,
+    }
+}
+
+/// Name of a new tenant after `runde` changes of tenant.
+pub fn npc_name(text: &str, runde: u64) -> String {
+    crate::namen::person(text, runde)
 }
 
 #[cfg(test)]

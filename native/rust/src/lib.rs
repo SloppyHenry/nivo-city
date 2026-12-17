@@ -21,6 +21,7 @@ mod json_check;
 mod junction_gate;
 mod leben;
 mod mobil;
+mod namen;
 mod qr_code;
 mod sim;
 mod street_clip;
