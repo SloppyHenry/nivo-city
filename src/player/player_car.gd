@@ -77,6 +77,7 @@ var model: VehicleModels.Model = null
 
 ## Gets the roadway from the city and registers the car with [PlantMotion].
 func _ready() -> void:
+	add_to_group(SnowTrails.CARS)
 	var life := get_parent().get_node_or_null("CityLife") as CityLife
 	if life != null:
 		road = life.road

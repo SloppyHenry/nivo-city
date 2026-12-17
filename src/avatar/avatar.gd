@@ -58,3 +58,8 @@ func react(slot: String) -> void:
 ## Height of a bone in world coordinates (for camera and reactions).
 func bone_position(bone: String) -> Vector3:
 	return _v2_rig.bone_position(bone)
+
+
+## Feet leave prints in the snow ([SnowTrails]).
+func _enter_tree() -> void:
+	add_to_group(SnowTrails.FEET)
