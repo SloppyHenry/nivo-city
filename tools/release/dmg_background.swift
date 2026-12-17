@@ -71,7 +71,7 @@ func text(_ str: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, y
 let logo = NSImage(contentsOfFile: args[3])!
 let lw: CGFloat = 250, lh = lw * logo.size.height / logo.size.width
 logo.draw(in: NSRect(x: (W - lw) / 2, y: H - 20 - lh, width: lw, height: lh))
-text("Zum Installieren in den Programme-Ordner ziehen", size: 14, weight: .semibold,
+text("Drag Nivo City into Applications to install", size: 14, weight: .semibold,
      color: cream, y: H - 166)
 
 // Light plates under the icon labels: Finder draws the labels in dark text
