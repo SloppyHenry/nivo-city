@@ -93,9 +93,7 @@ func build(
 ## them anyway so that [param rng] has the same state afterwards as in the game. Returns
 ## the furniture plan (people stop by benches, stops …).
 func _build_decor(
-	graph: StreetGraph,
-	blocked: Array[Vector3],
-	rng: RandomNumberGenerator
+	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	if server:
