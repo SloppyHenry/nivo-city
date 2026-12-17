@@ -9,10 +9,10 @@ use super::wohnung::{FLUR, Stil, Zuschnitt};
 pub const MOEBEL: i64 = 6;
 pub const KUECHE: i64 = 7;
 
-const T: f64 = 0.2;
-const P: f64 = 0.1;
-const TUER: f64 = 1.0;
-const INNENTUER: f64 = 0.9;
+pub(super) const T: f64 = 0.2;
+pub(super) const P: f64 = 0.1;
+pub(super) const TUER: f64 = 1.0;
+pub(super) const INNENTUER: f64 = 0.9;
 const TUER_H: f64 = 2.2;
 
 #[derive(Clone, Debug)]
@@ -32,25 +32,36 @@ pub struct Grundriss {
     pub hoehe: f64,
     /// Centre of the entrance door (x; z = 0).
     pub tuer_x: f64,
+    /// Height of the level being built (houses stack several).
+    pub oy: f64,
+    pub etagen: usize,
 }
 
 impl Grundriss {
-    fn b(&mut self, min: [f64; 3], max: [f64; 3], role: i64) {
+    pub(super) fn b(&mut self, min: [f64; 3], max: [f64; 3], role: i64) {
         if max[0] - min[0] > 0.01 && max[1] - min[1] > 0.01 && max[2] - min[2] > 0.01 {
             self.blocks.push(Block { min, max, role });
         }
     }
 
-    fn y0(&self) -> f64 {
-        SLAB
+    pub(super) fn y0(&self) -> f64 {
+        self.oy + SLAB
     }
 
-    fn y1(&self) -> f64 {
-        self.hoehe - 0.1
+    pub(super) fn y1(&self) -> f64 {
+        self.oy + self.hoehe - 0.1
     }
 
     /// Wall along x at depth z from x0 to x1 with doorways [(centre, width)].
-    fn wand_x(&mut self, z: f64, x0: f64, x1: f64, t: f64, tueren: &[(f64, f64)], role: i64) {
+    pub(super) fn wand_x(
+        &mut self,
+        z: f64,
+        x0: f64,
+        x1: f64,
+        t: f64,
+        tueren: &[(f64, f64)],
+        role: i64,
+    ) {
         let (y0, y1) = (self.y0(), self.y1());
         let mut at = x0;
         let mut sorted = tueren.to_vec();
@@ -65,12 +76,12 @@ impl Grundriss {
     }
 
     /// Wall along z at x from z0 to z1 (no doorways).
-    fn wand_z(&mut self, x: f64, z0: f64, z1: f64, t: f64, role: i64) {
+    pub(super) fn wand_z(&mut self, x: f64, z0: f64, z1: f64, t: f64, role: i64) {
         let (y0, y1) = (self.y0(), self.y1());
         self.b([x - t * 0.5, y0, z0], [x + t * 0.5, y1, z1], role);
     }
 
-    fn moebel(&mut self, x: f64, z: f64, sx: f64, sz: f64, h: f64, role: i64) {
+    pub(super) fn moebel(&mut self, x: f64, z: f64, sx: f64, sz: f64, h: f64, role: i64) {
         let y = self.y0();
         self.b(
             [x - sx * 0.5, y, z - sz * 0.5],
@@ -79,10 +90,10 @@ impl Grundriss {
         );
     }
 
-    fn raum(&mut self, name: &'static str, rect: [f64; 4]) {
+    pub(super) fn raum(&mut self, name: &'static str, rect: [f64; 4]) {
         self.lights.push([
             (rect[0] + rect[2]) * 0.5,
-            self.hoehe - 0.5,
+            self.oy + self.hoehe - 0.5,
             (rect[1] + rect[3]) * 0.5,
         ]);
         self.raeume.push(Raum { name, rect });
@@ -130,12 +141,16 @@ fn fensterwand(g: &mut Grundriss, stil: Stil, spans: &[[f64; 2]]) {
 
 /// The plan of cut [z], at least [min_b] wide and [min_t] deep.
 pub fn plan(z: &Zuschnitt, min_b: f64, min_t: f64) -> Grundriss {
+    if z.etagen > 1 {
+        return super::haus::plan(z, min_b, min_t);
+    }
     let w = z.breite.max(min_b).min(40.0);
     let d = z.tiefe.max(min_t).min(40.0);
     let mut g = Grundriss {
         breite: w,
         tiefe: d,
         hoehe: z.stil.hoehe(),
+        etagen: 1,
         ..Grundriss::default()
     };
     let half = TUER * 0.5 + T + 0.6;

@@ -94,7 +94,11 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	_ids.append(id)
 	_by_id[id] = _ids.size() - 1
 	var site := streamer.add_site(model_key, xf, shell)
-	streamer.set_home_key(site, home.is_entrance(model_key))
+	streamer.set_flag(site, "wohnung", home.is_entrance(model_key))
+	if FlatDoors.is_house(cat.entry(model_key), model_key):
+		streamer.set_flag(
+			site, "haus", flats.house_doors.add(site, id, model_key, xf, cat.entry(model_key))
+		)
 	return site
 
 

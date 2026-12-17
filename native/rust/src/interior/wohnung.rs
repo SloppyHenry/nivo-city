@@ -87,6 +87,16 @@ impl Adresse {
         self.haus.split('/').next().unwrap_or("")
     }
 
+    /// The whole house (`#0.<levels>`), not one apartment in it.
+    pub fn ganz(&self) -> bool {
+        self.stock == 0
+    }
+
+    /// Levels of the unit: a house its storeys, an apartment one.
+    pub fn etagen(&self) -> usize {
+        if self.ganz() { self.nr as usize } else { 1 }
+    }
+
     pub fn text(&self) -> String {
         format!("{}#{}.{}", self.haus, self.stock, self.nr)
     }
@@ -107,7 +117,9 @@ pub fn adresse(text: &str) -> Option<Adresse> {
     }
     let (stock, nr) = einheit.split_once('.')?;
     let (stock, nr) = (stock.parse::<i64>().ok()?, nr.parse::<i64>().ok()?);
-    ((1..=199).contains(&stock) && (1..=99).contains(&nr)).then(|| Adresse {
+    let wohnung = (1..=199).contains(&stock) && (1..=99).contains(&nr);
+    let ganz = stock == 0 && (1..=4).contains(&nr);
+    (wohnung || ganz).then(|| Adresse {
         haus: haus.to_string(),
         stock,
         nr,
@@ -119,6 +131,9 @@ pub fn adresse(text: &str) -> Option<Adresse> {
 pub struct Zuschnitt {
     pub stil: Stil,
     pub zimmer: usize,
+    /// Storeys (houses); 1 for an apartment.
+    pub etagen: usize,
+    pub ganz: bool,
     pub breite: f64,
     pub tiefe: f64,
     /// Depth of the front band (bath, kitchen, entrance).
@@ -137,6 +152,9 @@ pub const FLUR: f64 = 1.3;
 pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
     let stil = Stil::von_gruppe(a.gruppe());
     let mut w = Wurf::aus(&a.text(), 7);
+    if a.ganz() && a.etagen() > 1 {
+        return haus(a, stil, &mut w);
+    }
     let zimmer = w.wahl(stil.zimmer());
     let gross = if stil == Stil::Glas { 1.25 } else { 1.0 };
     let (breite, tiefe, vorne) = if zimmer == 1 {
@@ -159,6 +177,8 @@ pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
     Zuschnitt {
         stil,
         zimmer,
+        etagen: 1,
+        ganz: a.ganz(),
         breite,
         tiefe,
         vorne,
@@ -169,12 +189,38 @@ pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
     }
 }
 
+/// A whole house of several storeys: rooms on every level, stairs between them.
+fn haus(a: &Adresse, stil: Stil, w: &mut Wurf) -> Zuschnitt {
+    let etagen = a.etagen();
+    Zuschnitt {
+        stil,
+        zimmer: 2 * etagen,
+        etagen,
+        ganz: true,
+        breite: w.zwischen(6.6, 8.4),
+        tiefe: w.zwischen(10.6, 12.4),
+        vorne: 0.0,
+        tuer: w.wahl(&[0.3, 0.5, 0.7]),
+        bad_links: w.zahl().is_multiple_of(2),
+        offen: true,
+        teilung: vec![1.0],
+    }
+}
+
 impl Zuschnitt {
     pub fn flaeche(&self) -> f64 {
-        (self.breite * self.tiefe).round()
+        (self.breite * self.tiefe * self.etagen as f64).round()
     }
 
     pub fn name(&self) -> String {
+        if self.ganz {
+            let art = match self.stil {
+                Stil::Kammer => "Hütte",
+                Stil::Glas => "Villa",
+                _ => "Stadthaus",
+            };
+            return format!("{}-Zimmer-{art}", self.zimmer);
+        }
         if self.zimmer == 1 {
             format!("1-Zimmer-{}", self.stil.name())
         } else {
@@ -269,7 +315,7 @@ mod tests {
         assert_eq!(x.text(), "hochhaeuser/mt_wohn@120,-40#7.2");
         for bad in [
             "x#1.1",
-            "a/b@1,2#0.1",
+            "a/b@1,2#0.5",
             "a/b@1,2#1.0",
             "a/b@1,q#1.1",
             "a/b c@1,2#1.1",

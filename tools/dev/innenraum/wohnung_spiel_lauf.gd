@@ -20,7 +20,68 @@ func start() -> void:
 			print("kein Gebäude ", model)
 			continue
 		await _visit(site, model.get_file())
+	await _visit_house()
 	print("WOHNUNG SPIEL ERGEBNIS fertig")
+
+
+## A house bought whole: to its street door, in, upstairs view, out.
+func _visit_house() -> void:
+	print("Häuser zum Kaufen: ", _game.flats.house_doors.size())
+	var d: Dictionary = {}
+	for i: int in _game.site_count():
+		var key := _game.streamer.site_key(i)
+		if FlatDoors.house_levels(key) >= 2:
+			d = _game.flats.house_doors.at(_game.streamer.door_world(i))
+			if not d.is_empty() and FlatInfo.can_enter(_game.flats.info_of(d["adresse"])):
+				break
+	if d.is_empty():
+		print("kein Haus")
+		return
+	var av := _modes.avatar
+	var at: Vector3 = d["welt"]
+	var rein: Vector3 = d["welt_rein"]
+	_modes.put(Vector2(at.x - rein.x * 1.2, at.z - rein.z * 1.2), atan2(-rein.x, -rein.z), 1)
+	await _wait(2.0)
+	_face(atan2(rein.x, rein.z))
+	await _wait(0.5)
+	var here := _game.flats.door_at(-1, "", av.position)
+	print(
+		"Haus: ",
+		here.get("adresse", "-"),
+		" ",
+		_game.flats.hint(here) if not here.is_empty() else []
+	)
+	await _shot("haus_1_tuer")
+	if here.is_empty():
+		return
+	_game.flats.key("F", here, av)
+	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
+	await _wait(1.5)
+	await _shot("haus_2_innen")
+	var flat := _game.streamer.room_of(_game.flats.site)
+	var plan: Dictionary = (flat.model as InteriorFlatModel).plan
+	var size: Vector3 = plan["size"]
+	print("Haus: ", plan["etagen"], " Etagen, ", plan["rooms"].size(), " Räume, Größe ", size)
+	var hall: Rect2 = plan["rooms"][0]["rect"]
+	var x := 0.2 + 0.5
+	av.position = flat.to_global(Vector3(x, 0.3, hall.position.y - 0.7))
+	await _wait(0.5)
+	await _go(flat.to_global(Vector3(x, 0.0, hall.end.y + 1.0)))
+	print("Haus Treppe: Figur y ", snappedf(av.position.y - flat.global_position.y, 0.01))
+	await _go(flat.to_global(Vector3(size.x * 0.5, 0.0, size.z - 1.8)))
+	await _wait(0.5)
+	var window := flat.global_basis.z
+	_face(atan2(window.x, window.z))
+	await _wait(1.0)
+	await _shot("haus_3_oben")
+	print("Haus oben: Figur y ", snappedf(av.position.y - flat.global_position.y, 0.01))
+	av.position = flat.to_global(flat.door_point() + Vector3(0, 0.3, 1.0))
+	await _wait(0.5)
+	_game.flats.key("F", {}, av)
+	await _until(func() -> bool: return not _game.flats.is_inside() and not _game.flats.busy)
+	await _wait(1.0)
+	await _shot("haus_4_draussen")
+	print("Haus: draußen ", av.position.snapped(Vector3.ONE * 0.1))
 
 
 func _visit(site: int, label: String) -> void:
@@ -117,6 +178,19 @@ func _site_of(model: String) -> int:
 		if _game.streamer.site_key(i) == model:
 			return i
 	return -1
+
+
+func _go(goal: Vector3) -> void:
+	var t_end := Time.get_ticks_msec() + 15000
+	var av := _modes.avatar
+	while Time.get_ticks_msec() < t_end:
+		var d := goal - av.position
+		if Vector2(d.x, d.z).length() < 0.35:
+			break
+		av.camera.yaw = atan2(d.x, d.z)
+		Input.action_press("move_forward")
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
 
 
 func _face(yaw: float) -> void:

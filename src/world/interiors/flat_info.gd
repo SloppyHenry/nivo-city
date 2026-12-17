@@ -58,7 +58,12 @@ static func main_action(info: Dictionary) -> Dictionary:
 ## One line about the apartment: cut, size and who lives there.
 static func summary(info: Dictionary, unit: String, now: int) -> String:
 	var line := (
-		"Wohnung %s · %s · %d m²" % [unit, info.get("name", ""), int(info.get("flaeche", 0))]
+		"%s · %s · %d m²"
+		% [
+			"Haus" if unit.begins_with("0.") else "Wohnung " + unit,
+			info.get("name", ""),
+			int(info.get("flaeche", 0))
+		]
 	)
 	match str(info.get("wer", NPC)):
 		NPC:
@@ -91,8 +96,8 @@ static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Arra
 	var keys: PackedStringArray = []
 	var pad: PackedStringArray = []
 	if inside:
-		keys.append("F: Wohnung verlassen")
-		pad.append("X: Wohnung verlassen")
+		keys.append("F: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
+		pad.append("X: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
 	elif can_enter(info):
 		var verb := "Besichtigen" if info.get("wer") == NPC else "Betreten"
 		keys.append("F: " + verb)
