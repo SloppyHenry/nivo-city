@@ -47,6 +47,8 @@ var road_path: Array[bool] = []
 var road_box: Array[Rect2] = []
 var route := PackedVector2Array()
 var goal := Vector2.INF
+## The own apartment ([HomeMarker]), INF without one.
+var home := Vector2.INF
 var center := Vector2.ZERO
 var yaw := 0.0
 ## The next step {art, x, z, bei_m, in_m}, {} without one.
@@ -188,6 +190,7 @@ func show_pose(pos: Vector2, heading: float, _mode: int) -> void:
 ## The route of [param state] ({} hides it).
 func show_state(state: ClientState) -> void:
 	_navi = state.navi
+	home = HomeMarker.of(state.life)
 	route = points(state.navi.get("punkte", []))
 	var g: Dictionary = state.navi.get("ziel", {})
 	goal = Vector2(float(g["x"]), float(g["z"])) if g.has("x") and g.has("z") else Vector2.INF
@@ -286,6 +289,8 @@ func draw_map(
 	if step.has("x") and str(step.get("art", "")) != "ziel":
 		var at := Vector2(float(step["x"]), float(step["z"]))
 		canvas.draw_circle(mid + to_map(at, view, heading, scale), 4.0, ROUTE_COLOR)
+	if home != Vector2.INF:
+		HomeMarker.draw(canvas, mid + on_edge(to_map(home, view, heading, scale), edge))
 	if goal != Vector2.INF:
 		var g := on_edge(to_map(goal, view, heading, scale), edge)
 		canvas.draw_circle(mid + g, 5.0, GOAL_COLOR)

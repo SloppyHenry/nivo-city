@@ -93,3 +93,15 @@ func test_nearest_station() -> void:
 	var list := [{"x": 0, "z": 0, "name": "A"}, {"x": 50, "z": 0, "name": "B"}, "kaputt"]
 	assert_eq(str(NaviMap.nearest_station(list, Vector2(40, 5))["name"]), "B")
 	assert_true(NaviMap.nearest_station([], Vector2.ZERO).is_empty())
+
+
+func test_home_marker_reads_apartment() -> void:
+	var life := {"immobilien": [{"typ": "auto", "x": 1, "z": 2}, {"typ": "wohnung", "x": 30, "z": -4}]}
+	assert_eq(HomeMarker.of(life), Vector2(30, -4))
+	assert_eq(HomeMarker.of({}), Vector2.INF)
+	var mini := Minimap.new()
+	var state := ClientState.new()
+	state.life = life
+	mini.show_state(state)
+	assert_eq(mini.home, Vector2(30, -4))
+	mini.free()
