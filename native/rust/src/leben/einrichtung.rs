@@ -88,15 +88,28 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         moebel.push(Stueck {
             uid: format!("m{}", idx + 1),
             teil: teil.to_string(),
-            x,
-            y,
-            z,
+            x: round2(x),
+            y: round2(y),
+            z: round2(z),
             rot: rot.rem_euclid(4),
             farbe: "standard".to_string(),
             wand: wand.to_string(),
         });
     }
-    let next = moebel.len() as u64 + 1;
+    let mut next = moebel.len() as u64 + 1;
+    let mut waende = Vec::new();
+    for (x0, z0, x1, z1, art, tuer) in kat::start_waende(spec.typ) {
+        waende.push(WandSegment {
+            uid: format!("w{next}"),
+            x0: round2(x0),
+            z0: round2(z0),
+            x1: round2(x1),
+            z1: round2(z1),
+            art: art.to_string(),
+            tuer: tuer.to_string(),
+        });
+        next += 1;
+    }
     WohnungStand {
         typ: spec.typ.to_string(),
         wand: "wand_spilunke".to_string(),
@@ -104,7 +117,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         rev: 1,
         naechste_id: next,
         moebel,
-        waende: Vec::new(),
+        waende,
         abriss: Vec::new(),
     }
 }
@@ -729,7 +742,10 @@ mod tests {
                 let def = kat::moebel_by_id(&m.teil).expect("known part");
                 pruefen(m, def, *r, &st.moebel, Some(&m.uid))
                     .unwrap_or_else(|e| panic!("{} invalid {}: {e}", r.typ, m.teil));
+                assert!(m.teil.ends_with("_schrott"), "{} not shabby: {}", r.typ, m.teil);
             }
+            assert!(st.moebel.iter().any(|m| m.teil == "spiegel_schrott"));
+            assert_eq!(st.waende.len(), 2, "bathroom walls for {}", r.typ);
         }
     }
 
