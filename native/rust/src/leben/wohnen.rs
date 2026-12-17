@@ -60,7 +60,7 @@ pub fn haus_von(i: &Immobilie) -> &str {
 /// Gives the player an apartment if they have none yet. `belegt`: house ids of the
 /// apartments all other players already have (one entry per player). Picks the house
 /// with the lowest occupancy relative to its size; on a tie the one nearest to
-/// `nahe` (the map's player start), then by id, so the choice is deterministic.
+/// `nahe` (the game passes the center of a random house), then by id, so the choice is deterministic.
 /// Full houses are only used when every house is full. Returns true on a new apartment.
 pub fn zuteilen(
     leben: &mut Leben,

@@ -713,61 +713,116 @@ pub fn raum(typ: &str) -> RaumSpec {
         .unwrap_or(RAEUME[0])
 }
 
-/// Starter "ranzige Spilunke" items as `(teil, x, y, z, rot, wand)`.
+/// Starter "ranzige Spilunke" items as `(teil, x, y, z, rot, wand)`: only the shabbiest
+/// `_schrott` pieces, with a small bathroom (see [`start_waende`]) and a mirror over the sink.
+/// Everything sits on the side away from the entrance (`s`), the kitchen on the other wall.
 pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'static str)> {
-    match typ {
-        "innen/wohnen/wg_zimmer" => vec![
-            ("bett_billig", -1.4, BODEN_Y, -0.8, 2, ""),
-            ("schrank_billig", -1.4, BODEN_Y, 1.5, 0, ""),
-            ("tisch_billig", 1.1, BODEN_Y, 1.2, 0, ""),
-            ("stuhl_billig", 1.1, BODEN_Y, 0.4, 0, ""),
-            ("teppich_billig", 0.0, BODEN_Y, 0.2, 0, ""),
-            ("lampe_billig", -1.6, BODEN_Y, 0.7, 0, ""),
-            ("wandbild_billig", -1.96, 1.5, 0.2, 3, "-x"),
-            ("fernseher_wand_luxus", 1.95, 1.1, -0.9, 1, "+x"),
-        ],
-        "innen/wohnen/loft" => vec![
-            ("bett_billig", 2.8, BODEN_Y, 3.2, 0, ""),
-            ("schrank_billig", 0.5, BODEN_Y, -4.5, 2, ""),
-            ("kueche_billig", -3.4, BODEN_Y, -1.0, 3, ""),
-            ("bad_billig", -2.5, BODEN_Y, 4.3, 2, ""),
-            ("sofa_billig", 2.0, BODEN_Y, -0.5, 1, ""),
-            ("fernseher_billig", -0.5, BODEN_Y, -0.5, 3, ""),
-            ("teppich_billig", 0.8, BODEN_Y, -0.5, 0, ""),
-            ("tisch_billig", -1.5, BODEN_Y, -3.0, 0, ""),
-            ("stuhl_billig", -1.5, BODEN_Y, -2.2, 2, ""),
-            ("lampe_billig", 3.4, BODEN_Y, 1.2, 0, ""),
-            ("wandbild_billig", -3.96, 1.6, -2.0, 3, "-x"),
-            ("fernseher_wand_luxus", 3.95, 1.1, -3.9, 1, "+x"),
-        ],
-        "innen/wohnen/penthouse" => vec![
-            ("bett_billig", 3.5, BODEN_Y, 0.0, 0, ""),
-            ("schrank_billig", 1.0, BODEN_Y, -7.0, 2, ""),
-            ("kueche_billig", -4.4, BODEN_Y, -2.5, 3, ""),
-            ("bad_billig", 3.5, BODEN_Y, 3.6, 2, ""),
-            ("sofa_billig", 1.5, BODEN_Y, -2.0, 1, ""),
-            ("fernseher_billig", -1.2, BODEN_Y, -2.0, 3, ""),
-            ("teppich_billig", 0.2, BODEN_Y, -2.0, 0, ""),
-            ("tisch_billig", -2.0, BODEN_Y, -5.0, 0, ""),
-            ("stuhl_billig", -2.0, BODEN_Y, -4.2, 2, ""),
-            ("lampe_billig", 4.2, BODEN_Y, -2.5, 0, ""),
-            ("wandbild_billig", -4.96, 1.6, -2.5, 3, "-x"),
-            ("fernseher_wand_luxus", 4.95, 1.1, -6.4, 1, "+x"),
-        ],
-        _ => vec![
-            ("bett_billig", 1.9, BODEN_Y, -2.2, 2, ""),
-            ("schrank_billig", 0.4, BODEN_Y, -3.15, 2, ""),
-            ("kueche_billig", -2.1, BODEN_Y, -0.3, 3, ""),
-            ("bad_billig", 1.4, BODEN_Y, 2.95, 2, ""),
-            ("sofa_billig", 1.6, BODEN_Y, 0.6, 1, ""),
-            ("teppich_billig", 0.2, BODEN_Y, 0.6, 0, ""),
-            ("fernseher_billig", -0.7, BODEN_Y, 0.6, 3, ""),
-            ("tisch_billig", -1.3, BODEN_Y, 2.4, 0, ""),
-            ("stuhl_billig", -1.3, BODEN_Y, 1.65, 0, ""),
-            ("lampe_billig", 2.1, BODEN_Y, 1.6, 0, ""),
-            ("pflanze_billig", -2.1, BODEN_Y, 3.1, 0, ""),
-            ("wandbild_billig", -2.46, 1.5, 1.8, 3, "-x"),
-            ("fernseher_wand_luxus", -2.45, 1.1, -2.4, 3, "-x"),
-        ],
+    let r = raum(typ);
+    let (rx, rz) = (r.breite * 0.5, r.tiefe * 0.5);
+    let s = if r.tuer_x > 0.0 { -1.0 } else { 1.0 };
+    // rot facing +x is 3, facing -x is 1; wall items use the same as the wall they hang on.
+    let (rot_s, wand_s, rot_o, wand_o) = if s > 0.0 {
+        (1, "+x", 3, "-x")
+    } else {
+        (3, "-x", 1, "+x")
+    };
+    let mut out = vec![
+        (
+            "toilette_schrott",
+            s * (rx - 0.35),
+            BODEN_Y,
+            rz - 0.31,
+            2,
+            "",
+        ),
+        (
+            "waschbecken_schrott",
+            s * (rx - 0.23),
+            BODEN_Y,
+            rz - 1.2,
+            rot_s,
+            "",
+        ),
+        (
+            "spiegel_schrott",
+            s * (rx - 0.03),
+            1.15,
+            rz - 1.2,
+            rot_s,
+            wand_s,
+        ),
+        ("bett_schrott", s * (rx - 0.6), BODEN_Y, -rz + 1.05, 2, ""),
+        (
+            "schrank_schrott",
+            s * (rx - 1.6),
+            BODEN_Y,
+            -rz + 0.26,
+            2,
+            "",
+        ),
+        ("lampe_schrott", s * (rx - 1.6), BODEN_Y, -rz + 1.0, 0, ""),
+        ("herd_schrott", -s * (rx - 0.33), BODEN_Y, 0.0, rot_o, ""),
+        ("spuele_schrott", -s * (rx - 0.33), BODEN_Y, 0.66, rot_o, ""),
+        (
+            "kuehlschrank_schrott",
+            -s * (rx - 0.36),
+            BODEN_Y,
+            1.35,
+            rot_o,
+            "",
+        ),
+        ("tisch_schrott", -s * (rx - 1.6), BODEN_Y, rz - 0.6, 0, ""),
+        ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.4, 0, ""),
+        (
+            "bild_poster_schrott",
+            -s * (rx - 0.03),
+            1.5,
+            -1.2,
+            rot_o,
+            wand_o,
+        ),
+    ];
+    if rz >= 3.0 {
+        out.extend([
+            ("sofa_schrott", s * (rx - 0.45), BODEN_Y, 0.2, rot_s, ""),
+            (
+                "pc_monitor_crt_schrott",
+                s * (rx - 2.0),
+                BODEN_Y,
+                0.2,
+                rot_o,
+                "",
+            ),
+            (
+                "pizzakarton_bier_schrott",
+                s * (rx - 1.2),
+                BODEN_Y,
+                0.9,
+                0,
+                "",
+            ),
+            (
+                "muelleimer_schrott",
+                -s * (rx - 0.3),
+                BODEN_Y,
+                rz - 0.3,
+                0,
+                "",
+            ),
+        ]);
     }
+    out
+}
+
+/// Inner walls of the starter bathroom as `(x0, z0, x1, z1, art, tuer)`: a corner of 1.5 m by
+/// 1.9 m at the far end, on the side away from the entrance, with a shabby door.
+pub fn start_waende(typ: &str) -> Vec<(f64, f64, f64, f64, &'static str, &'static str)> {
+    let r = raum(typ);
+    let (rx, rz) = (r.breite * 0.5, r.tiefe * 0.5);
+    let s = if r.tuer_x > 0.0 { -1.0 } else { 1.0 };
+    let (bx, bz) = (s * (rx - 1.5), rz - 1.9);
+    vec![
+        (bx, bz, bx, rz, "voll", ""),
+        (bx, bz, s * rx, bz, "tuer", "tuer_schrott"),
+    ]
 }

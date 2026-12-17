@@ -4,7 +4,14 @@ extends RefCounted
 ## loads its server state (or starter Spilunke) and broadcasts live edits to all visitors.
 
 
-static func wire(interiors: InteriorGame, client: GameClient) -> void:
+## [param hud]: where the mirror's look editor opens.
+static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) -> void:
+	interiors.look_wanted.connect(
+		func() -> void:
+			interiors.look_open = true
+			var look := MirrorLook.open(hud if hud != null else interiors, client)
+			look.closed.connect(func() -> void: interiors.look_open = false)
+	)
 	interiors.home.entered.connect(
 		func(owner: String, model_key: String) -> void: client.request_home(owner, model_key)
 	)
