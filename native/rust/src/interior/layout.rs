@@ -308,7 +308,10 @@ mod tests {
         let units = p.units(3);
         assert_eq!(units.len(), 8);
         assert!(p.units(0).is_empty());
-        let narrow = Plan { rect: [-3.0, -4.0, 3.0, 4.0], ..tower() };
+        let narrow = Plan {
+            rect: [-3.0, -4.0, 3.0, 4.0],
+            ..tower()
+        };
         assert_eq!(narrow.units(2).len(), 1);
         let f = p.floor(3);
         let y = 3.0 * 3.2 + 1.0;
