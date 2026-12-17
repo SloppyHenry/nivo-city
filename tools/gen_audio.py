@@ -168,50 +168,27 @@ def music() -> None:
     save(ROOT / "music" / "synthwave_loop.wav", left, right)
 
 
-def ui_click() -> None:
-    out = [math.sin(TAU * 880 * i / RATE) * math.exp(-i / RATE * 60) * 0.5 for i in range(int(0.08 * RATE))]
-    save(ROOT / "sfx" / "ui_click.wav", out)
-
-
-def ui_hover() -> None:
-    out = [math.sin(TAU * 1320 * i / RATE) * math.exp(-i / RATE * 90) * 0.25 for i in range(int(0.05 * RATE))]
-    save(ROOT / "sfx" / "ui_hover.wav", out)
-
-
 def engine_loop() -> None:
-    """Engine hum, one second, seamless (whole periods).
+    """Electric drive whine, one second, seamless (whole periods, integer Hz).
 
-    The first period is warm-up of the filter, the second is saved.
+    Soft motor hum, the inverter whine on top and a little rolling noise.
+    The game raises the pitch with speed. The first period only warms up
+    the low-pass filter, the second is saved.
     """
-    secs = 1.0
-    n = int(secs * RATE)
-    base = 50.0
+    rng = random.Random(11)
+    n = RATE
+    noise = [rng.random() * 2.0 - 1.0 for _ in range(n)]
     out = []
-    # Two identical periods: the first only as warm-up of the IIR filter.
     for i in range(2 * n):
         t = i / RATE
-        v = 0.0
-        for h, g in ((1, 1.0), (2, 0.6), (3, 0.45), (4, 0.3), (6, 0.2)):
-            v += g * math.sin(TAU * base * h * t)
-        v *= 0.8 + 0.2 * math.sin(TAU * 25 * t)
-        out.append(v * 0.18)
-    warm = lowpass(out, 0.35)
+        v = 0.35 * math.sin(TAU * 110 * t)
+        v += 0.25 * math.sin(TAU * 330 * t)
+        v += 0.30 * math.sin(TAU * 660 * t) * (0.85 + 0.15 * math.sin(TAU * 4 * t))
+        v += 0.08 * math.sin(TAU * 1320 * t)
+        v += 0.12 * noise[i % n]
+        out.append(v * 0.22)
+    warm = lowpass(out, 0.5)
     save(ROOT / "sfx" / "engine_loop.wav", warm[n:2 * n])
-
-
-def ambience() -> None:
-    """City noise: deep, soft noise, 8 s, with a crossfade at the seam."""
-    rng = random.Random(3)
-    secs = 8.0
-    n = int(secs * RATE)
-    raw = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.04)
-    raw = lowpass(raw, 0.08)
-    fade = int(0.5 * RATE)
-    for i in range(fade):
-        k = i / fade
-        raw[i] = raw[i] * k + raw[n - fade + i] * (1.0 - k)
-    out = [v * 2.2 for v in raw[: n - fade]]
-    save(ROOT / "sfx" / "ambience_city.wav", out)
 
 
 def horn() -> None:
@@ -226,28 +203,8 @@ def horn() -> None:
     save(ROOT / "sfx" / "horn.wav", lowpass(out, 0.5))
 
 
-def dog_bark() -> None:
-    """Two short barks: falling pitch with a breathy edge."""
-    rng = random.Random(7)
-    out = [0.0] * int(0.45 * RATE)
-    for start, f0 in ((0.0, 620.0), (0.22, 560.0)):
-        n = int(0.14 * RATE)
-        phase = 0.0
-        for i in range(n):
-            t = i / RATE
-            phase += (f0 - 1900.0 * t) / RATE
-            env = min(1.0, t / 0.008) * math.exp(-t * 22)
-            v = 0.7 * saw(phase) + 0.3 * (rng.random() * 2.0 - 1.0)
-            out[int(start * RATE) + i] += v * env * 0.5
-    save(ROOT / "sfx" / "dog_bark.wav", lowpass(out, 0.35))
-
-
 if __name__ == "__main__":
-    dog_bark()
-    ui_click()
-    ui_hover()
     engine_loop()
-    ambience()
     horn()
     music()
     print("fertig:", ROOT)
