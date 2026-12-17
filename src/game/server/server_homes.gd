@@ -81,18 +81,20 @@ static func solo_start_of(world: Node, map: MapData) -> Dictionary:
 	var buildings := world.get_node_or_null(path) as CityBuildings
 	if buildings == null or map == null:
 		return {}
-	var near := BuildPlayer.start_point(map, Vector2(map.bounds.get_center()))
-	return solo_start(buildings.placements, map, near, GameMessage.LOCAL_PLAYER)
+	return solo_start(buildings.placements, map, Vector2.INF, GameMessage.LOCAL_PLAYER)
 
 
-## Single player: start in an apartment of the house nearest to [near] (same rule
-## as in multiplayer, without other players). {} if the map has no homes.
+## Single player: start in an apartment of a random house (same rule as in multiplayer,
+## without other players); [param near] set picks the house nearest to it instead (tests).
+## {} if the map has no homes.
 static func solo_start(
 	placements: Array[GlbPlacement], map: MapData, near: Vector2, player_id: String
 ) -> Dictionary:
 	var homes := of(placements, map)
 	if homes.is_empty():
 		return {}
+	if near == Vector2.INF:
+		near = random_near(homes)
 	var life := LifeRules.assign_home({}, homes, [], near)
 	var spot := spot_of(life, homes, player_id)
 	if spot.is_empty():
@@ -128,7 +130,14 @@ static func start_spot(
 			var id := home_id(other.leben)
 			if not id.is_empty():
 				taken.append(id)
-	var near := Vector2(float(spawn.get("x", 0.0)), float(spawn.get("z", 0.0)))
+	var near := random_near(homes)
 	player.leben = LifeRules.assign_home(player.leben, homes, taken, near)
 	var at := spot_of(player.leben, homes, player.id)
 	return spawn if at.is_empty() else at
+
+
+## Center of a random house: the apartment choice takes the nearest one among the least
+## occupied houses, so every new player lives somewhere else in the city.
+static func random_near(homes: Array[Dictionary]) -> Vector2:
+	var h: Dictionary = homes[randi() % homes.size()]
+	return Vector2(float(h["x"]), float(h["z"]))
