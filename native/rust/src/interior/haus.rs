@@ -191,7 +191,11 @@ fn gelaender(g: &mut Grundriss, t: &Treppe, lv: usize, h0: f64, h1: f64) {
         [innen + P * 0.5, y1, t.s1],
         PARTITION,
     );
-    let unten = if (lv - 1).is_multiple_of(2) { t.s0 } else { t.s1 };
+    let unten = if (lv - 1).is_multiple_of(2) {
+        t.s0
+    } else {
+        t.s1
+    };
     g.b(
         [h0, y0, unten - P * 0.5],
         [h1, y1, unten + P * 0.5],
