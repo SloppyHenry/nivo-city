@@ -186,3 +186,55 @@ downloaded  = "2026-12-17"
 changes     = "single bark cut at 7.78-8.50 s, mono, peak -3 dBFS"
 usage       = "dog"
 credit      = false
+
+[[asset]]
+file        = "sfx/steps/concrete_*.wav"
+source_file = "sfx/kenney/footstep_concrete_000..004.ogg"
+title       = "Impact Sounds: footstep_concrete_000..004"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "footsteps"
+credit      = false
+
+[[asset]]
+file        = "sfx/steps/grass_*.wav"
+source_file = "sfx/kenney/footstep_grass_000..004.ogg"
+title       = "Impact Sounds: footstep_grass_000..004"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "footsteps"
+credit      = false
+
+[[asset]]
+file        = "sfx/steps/snow_*.wav"
+source_file = "sfx/kenney/footstep_snow_000..004.ogg"
+title       = "Impact Sounds: footstep_snow_000..004"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "footsteps"
+credit      = false
+
+[[asset]]
+file        = "sfx/steps/wood_*.wav"
+source_file = "sfx/kenney/footstep_wood_000..004.ogg"
+title       = "Impact Sounds: footstep_wood_000..004"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "footsteps"
+credit      = false

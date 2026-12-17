@@ -59,6 +59,10 @@ static func attach(world: Node) -> void:
 	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
+	var surface := FootSurface.new()
+	surface.name = "FootSurface"
+	surface.interiors = interiors
+	scene.add_child(surface)
 	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
 	var workshop := WorkshopSpot.new()
 	workshop.name = "Werkstatt"
