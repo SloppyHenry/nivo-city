@@ -36,7 +36,7 @@ static func plan_of(address: String, min_size: Vector2) -> Dictionary:
 	return ClassDB.class_call_static(NATIVE, &"flat", address, min_size)
 
 
-static func from_entry(model_key: String, catalog_entry: Dictionary) -> InteriorFlatModel:
+static func for_flat(model_key: String, catalog_entry: Dictionary) -> InteriorFlatModel:
 	var m := InteriorFlatModel.new()
 	m.key = model_key
 	m.entry = catalog_entry

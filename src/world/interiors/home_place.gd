@@ -24,3 +24,23 @@ static func of(
 	var basis := Basis(Vector3.UP, yaw)
 	var xf := Transform3D(basis, world - basis * ((door["pos"] as Vector3) + Vector3(0, 0.3, 0)))
 	return {"xf": xf, "site": site}
+
+
+## Point in front of the door of [param site] (way back without a known elevator).
+static func entrance_door(streamer: InteriorStreamer, site: int, from: Vector3) -> Vector3:
+	return from if site < 0 else streamer.door_world(site) + streamer.door_outward(site) * 2.0
+
+
+## Site index of the apartment entrance nearest to [param from], -1 if none.
+static func nearest_entrance(home: InteriorHome, streamer: InteriorStreamer, from: Vector3) -> int:
+	var best := -1
+	var best_d := INF
+	for i: int in streamer.site_count():
+		if not home.is_entrance(streamer.site_key(i)):
+			continue
+		var door := streamer.door_world(i)
+		var d := Vector2(door.x - from.x, door.z - from.z).length()
+		if d < best_d:
+			best = i
+			best_d = d
+	return best

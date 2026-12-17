@@ -61,7 +61,9 @@ static func main_action(info: Dictionary) -> Dictionary:
 
 ## One line about the apartment: cut, size and who lives there.
 static func summary(info: Dictionary, unit: String, now: int) -> String:
-	var line := "Wohnung %s · %s · %d m²" % [unit, info.get("name", ""), int(info.get("flaeche", 0))]
+	var line := (
+		"Wohnung %s · %s · %d m²" % [unit, info.get("name", ""), int(info.get("flaeche", 0))]
+	)
 	match str(info.get("wer", NPC)):
 		NPC:
 			if str(info.get("mieter", "")).is_empty():

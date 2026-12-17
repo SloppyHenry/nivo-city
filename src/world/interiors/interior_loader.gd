@@ -155,7 +155,7 @@ func _start(
 ## [want]: {key, entry, etage, huelle, read}.
 func _build(job: String, scene: PackedScene, m: InteriorModel, want: Dictionary) -> void:
 	if m == null and want["entry"].has("adresse"):
-		m = InteriorFlatModel.from_entry(want["key"], want["entry"])
+		m = InteriorFlatModel.for_flat(want["key"], want["entry"])
 	elif m == null and bool(want["entry"].get("erzeugt", false)):
 		m = InteriorGeneratedModel.from_entry(want["key"], want["entry"])
 	elif m == null:

@@ -144,16 +144,16 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 	var settlement: Variant = result.get("abrechnung")
 	var refund: Variant = result.get("erstattung")
 	var cost := int(result.get("kosten", 0))
-	var reason := str(result.get("grund", "laden"))
+	var why := str(result.get("grund", "laden"))
 	if life == player.leben and not settlement is Dictionary and not refund is Dictionary:
 		return out
-	if cost > 0 and not player.wallet.book(-cost, reason, core.clock.seconds):
+	if cost > 0 and not player.wallet.book(-cost, why, core.clock.seconds):
 		return [GameMessage.error(ERR_LIFE, "Dafür reicht dein Bargeld nicht")]
 	player.leben = life
 	core.dirty = true
 	out.append(LifeMessage.changed(player.id, view(core, player)))
 	if cost > 0:
-		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, reason))
+		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, why))
 	for income: String in ["miete", "erloes"]:
 		out.append_array(_pay(core, player, income, int(result.get(income, 0))))
 	if refund is Dictionary and int(refund["betrag"]) > 0:
@@ -172,9 +172,11 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 	return out
 
 
-static func _pay(core: ServerCore, player: PlayerRecord, why: String, amount: int) -> Array:
+static func _pay(
+	core: ServerCore, player: PlayerRecord, why: String, amount: int
+) -> Array[Dictionary]:
 	if amount <= 0 or not player.wallet.pay_out(amount, why, core.clock.seconds):
-		return []
+		return [] as Array[Dictionary]
 	return [GameMessage.money_changed(player.id, player.wallet.to_dict(), amount, why)]
 
 

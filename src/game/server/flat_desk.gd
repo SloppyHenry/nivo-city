@@ -75,4 +75,6 @@ static func _state(core: ServerCore, to_player: String, house: String) -> Dictio
 					"mieter": str(d.get("mieter", "")),
 					"bis": int(d.get("bis", 0)),
 				}
-	return {"typ": HomeMessage.HAUS_STAND, "spieler_id": to_player, "haus": house, "wohnungen": flats}
+	return {
+		"typ": HomeMessage.HAUS_STAND, "spieler_id": to_player, "haus": house, "wohnungen": flats
+	}

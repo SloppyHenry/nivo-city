@@ -28,7 +28,8 @@ static func wire(interiors: InteriorGame, client: GameClient) -> void:
 		func(action: Dictionary) -> void:
 			var key := interiors.home.model_key
 			client.request(
-				func(id: int, me: String) -> Dictionary: return HomeMessage.change(id, me, action, key)
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.change(id, me, action, key)
 			)
 	)
 	interiors.cash_source = func() -> int: return client.state.cash
@@ -41,7 +42,9 @@ static func _wire_flats(flats: InteriorFlats, client: GameClient) -> void:
 	client.welcomed.connect(func(s: ClientState) -> void: flats.my_id = s.player_id)
 	client.house_received.connect(flats.take_house)
 	var ask_house := func(house: String) -> void:
-		client.request(func(id: int, me: String) -> Dictionary: return HomeMessage.house(id, me, house))
+		client.request(
+			func(id: int, me: String) -> Dictionary: return HomeMessage.house(id, me, house)
+		)
 	flats.house_wanted.connect(ask_house)
 	flats.action_requested.connect(
 		func(action: String, address: String) -> void:

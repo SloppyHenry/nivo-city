@@ -198,7 +198,9 @@ func enter(d: Dictionary, body: Node3D) -> void:
 		await get_tree().process_frame
 	var flat := _streamer.room_of(site)
 	if flat != null:
-		var inner := FlatDoors.leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK, 1.0, "", PLATE_FREE)
+		var inner := FlatDoors.leaf(
+			door_local + Vector3(0, 0.25, 0.1), Vector3.BACK, 1.0, "", PLATE_FREE
+		)
 		flat.add_child(inner)
 		body.global_position = flat.to_global(flat.arrival())
 		InteriorHome._face(body, atan2(rein.x, rein.z))

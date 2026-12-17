@@ -199,7 +199,9 @@ static func flat_action(
 	if not available():
 		return {}
 	var text := JSON.stringify(life)
-	return _parse(ClassDB.class_call_static(NATIVE, &"flat_action", text, action, address, cash, now))
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"flat_action", text, action, address, cash, now)
+	)
 
 
 static func _parse(text: String) -> Dictionary:
