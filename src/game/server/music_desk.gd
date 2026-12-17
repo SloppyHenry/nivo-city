@@ -62,8 +62,10 @@ static func settle(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	return [stand(core, player)]
 
 
-## [param state] (section `musik` raw) with the music as PC and phone show it.
+## [param state] with the route ([method MobilDesk.with_route]) and the music as PC and phone
+## show it.
 static func with_view(state: Dictionary, core: ServerCore, player: PlayerRecord) -> Dictionary:
+	MobilDesk.with_route(state, player)
 	if player.musik.is_empty():
 		state.erase("musik")
 	else:
