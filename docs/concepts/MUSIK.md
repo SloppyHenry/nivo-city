@@ -74,3 +74,12 @@ milliseconds; nothing ticks.
 Built outside the repository from the downloaded originals: loudness normalized to -18 LUFS,
 MP3 (VBR, ~115 kbit/s, 44.1 kHz stereo), one folder per station, plus `katalog.json` and
 `CREDITS.md`. A new pack version gets a new path (`/musik/v2/`) and a new `basis_url`.
+
+## Car radio
+
+In a vehicle the mouse wheel steps through the stations (order of the catalog, from Rust
+`nachbar_sender`); the station is tuned in once the wheel rests for a moment. The radio dial
+(`RadioDial`) shows the station big in its colour between its neighbours, with genre and
+running track, on every change and when getting in. Station logos are picked up from
+`assets/ui/radio/sender_<id>.png` (square, transparent background); without one the dial
+shows the initials.

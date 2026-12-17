@@ -46,6 +46,13 @@ static func view(music: Dictionary, now_ms: int, place: String) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, place))
 
 
+## Id of the station [param step] places after [param station] (wraps around).
+static func station_step(station: String, step: int) -> String:
+	if not available():
+		return station
+	return str(ClassDB.class_call_static(NATIVE, &"station_step", station, step))
+
+
 ## Stations and tracks with `basis_url`.
 static func catalog() -> Dictionary:
 	if not available():
