@@ -1,0 +1,93 @@
+class_name InteriorFlatModel
+extends InteriorGeneratedModel
+## One apartment of a building, generated from its address in Rust
+## ([code]InteriorPlanNative.flat[/code], `interior/grundriss.rs`). Local frame: entrance
+## door in the front wall at z = 0 (outward -z), the windows at the back.
+
+const FLAT_FILL := 0.7
+const FLAT_REACH := 6.0
+
+var plan: Dictionary = {}
+
+
+## Catalog entry for apartment [param address], at least [param min_size] (width, depth) big.
+static func entry_for(address: String, min_size: Vector2) -> Dictionary:
+	var p := plan_of(address, min_size)
+	var door := Vector3(float(p.get("door_x", 0.0)), 0.0, 0.0)
+	return {
+		"art": "wohnung",
+		"adresse": address,
+		"min": min_size,
+		"erzeugt": true,
+		"rect": Rect2(),
+		"etagen": 1,
+		"ganz": true,
+		"instanz": true,
+		"stock_start": 0,
+		"moebel": "",
+		"tueren": [{"name": "wohnung", "pos": door, "richtung": Vector3.FORWARD, "tiefe": 0.0}],
+	}
+
+
+## The plan from Rust; {} without the library or for a bad address.
+static func plan_of(address: String, min_size: Vector2) -> Dictionary:
+	if not ClassDB.class_exists(NATIVE):
+		return {}
+	return ClassDB.class_call_static(NATIVE, &"flat", address, min_size)
+
+
+static func for_flat(model_key: String, catalog_entry: Dictionary) -> InteriorFlatModel:
+	var m := InteriorFlatModel.new()
+	m.key = model_key
+	m.entry = catalog_entry
+	m.plan = plan_of(str(catalog_entry["adresse"]), catalog_entry["min"])
+	var size: Vector3 = m.plan.get("size", Vector3(6, 3, 6))
+	m.floors = 1
+	m.floor_height = size.y
+	m.bounds = AABB(Vector3.ZERO, size)
+	return m
+
+
+func floor_y(_index: int) -> float:
+	return 0.25
+
+
+func floor_data(_index: int, _with_shell: bool) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var corners: PackedVector3Array = plan.get("blocks", PackedVector3Array())
+	var roles: PackedInt32Array = plan.get("roles", PackedInt32Array())
+	var by_role := {}
+	var faces := PackedVector3Array()
+	for i: int in roles.size():
+		var surface: Array = by_role.get_or_add(
+			roles[i], [PackedVector3Array(), PackedVector3Array()]
+		)
+		var verts: PackedVector3Array = surface[0]
+		var normals: PackedVector3Array = surface[1]
+		InteriorBoxes.add(corners[i * 2], corners[i * 2 + 1], verts, normals)
+		surface[0] = verts
+		surface[1] = normals
+		faces.append_array(InteriorBoxes.faces(corners[i * 2], corners[i * 2 + 1]))
+	var lights: Array[Dictionary] = []
+	for p: Vector3 in plan.get("lights", PackedVector3Array()):
+		lights.append(
+			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FLAT_FILL, "weite": FLAT_REACH}
+		)
+	return {
+		"etage": 0,
+		"meshes": [_mesh(by_role)] as Array[ArrayMesh],
+		"huelle": [] as Array[ArrayMesh],
+		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
+		"lichter": lights,
+		"moebel": [],
+		"dreiecke": faces.size() / 3,
+		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
+	}
+
+
+## Room under local point [p] ("" outside every room).
+func room_name(p: Vector3) -> String:
+	for r: Dictionary in plan.get("rooms", []):
+		if (r["rect"] as Rect2).has_point(Vector2(p.x, p.z)):
+			return str(r["name"])
+	return ""

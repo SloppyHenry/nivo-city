@@ -128,6 +128,31 @@ A special place with a fade, from `innen/wohnen/<type>` with a furniture grid fr
 `zellen_json`. Furniture is stored in the save as a list `{teil, zelle, drehung}`. A furniture
 editor will follow (same idea as the build mode).
 
+## 8a. Apartments in every building
+
+Every door off the corridor of an upper floor is an apartment with a number plate (`floor.nr`).
+Its address is `<house>#<floor>.<nr>` (house = `group/model@x,z`); everything else follows from
+the address in Rust (`native/rust/src/interior/wohnung.rs`, `grundriss.rs`), so server and
+client always agree:
+
+- **Style by building group:** slums give small rooms with small windows (Kammer), old town and
+  courtyards high ceilings and tall narrow windows (Altbau), towers compact cuts with window bands,
+  houses generous rooms, skyscrapers open plans with glass from floor to ceiling.
+- **Cut:** 1 to 4 rooms; a front band with bath, kitchen (sometimes open) and entrance, a cross
+  hall, rooms along the windows. Door side, bath side and room widths vary per address. A test
+  checks that every room of many cuts can be walked to.
+- **Size:** the plan is at least as big as the real unit and usually bigger (otherwise most units
+  would be tiny). It opens at the real door, turned like the unit, so the windows face the same
+  street as the facade and show the real city. The building's city shell is hidden meanwhile.
+- **Owners:** every apartment belongs to an NPC; three in four are rented out to an NPC tenant.
+  A player can view it and buy it (`eigentum.rs`): the tenant stays and pays rent per hour
+  (settled when the server looks, like shifts). Own use gives the tenant notice
+  (`FRIST`, 30 min), then the owner can move in. Owners can rent out again (a new NPC moves in)
+  or sell (90 % of the price). One apartment belongs to at most one player (`FlatDesk`).
+- **Keys at a door:** F view / enter, E main action (buy, own use, rent out), R sell.
+  Plates: cyan NPC, green yours, pink another player's.
+- The own primary apartment (section 8) now also opens at its real door in the hallway.
+
 ## 9. Code
 
 `src/world/interiors/`:
@@ -152,7 +177,9 @@ editor will follow (same idea as the build mode).
 | `interior_game.gd` | Integration into the game (buildings from the city batches, figure, interaction, place) |
 | `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
 | `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
-| `interior_home.gd` | Own apartment with a fade (data in `wohnungen.json`) |
+| `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), placed at its real door |
+| `interior_flats.gd`, `flat_doors.gd`, `flat_info.gd`, `interior_flat_model.gd` | Apartments of all buildings: doors, plates, offer, entering at the real place |
+| `src/game/server/flat_desk.gd` | Buying, own use, renting out, selling; who owns what in a house |
 | `src/game/server/server_place.gd` | Checks the place per player, same place, own apartment |
 
 Rule: never create or change materials on a thread (deadlocks with the main thread).

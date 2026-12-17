@@ -1,0 +1,119 @@
+class_name FlatInfo
+extends RefCounted
+## What a player sees at an apartment door: the offer from Rust (cut, price, NPC living
+## there) merged with the server's state of the house (which player owns it, tenant, own use),
+## and the hint texts with the possible actions.
+
+const NATIVE := &"InteriorPlanNative"
+## Owner kinds.
+const NPC := "npc"
+const MINE := "ich"
+const OTHER := "spieler"
+
+
+## {adresse, name, zimmer, flaeche, preis, miete, wer (npc/ich/spieler), besitzer,
+## stand, mieter, bis}. [house_flats]: the server's `wohnungen` of the house.
+static func of(address: String, house_flats: Dictionary, my_id: String) -> Dictionary:
+	var out: Dictionary = {}
+	if ClassDB.class_exists(NATIVE):
+		out = ClassDB.class_call_static(NATIVE, &"flat_offer", address)
+	out["adresse"] = address
+	var sold: Variant = house_flats.get(address)
+	if sold is Dictionary:
+		var d := sold as Dictionary
+		out["wer"] = MINE if str(d.get("besitzer_id", "")) == my_id else OTHER
+		out["besitzer"] = str(d.get("besitzer", ""))
+		out["stand"] = str(d.get("stand", ""))
+		out["mieter"] = str(d.get("mieter", ""))
+		out["bis"] = int(d.get("bis", 0))
+	else:
+		out["wer"] = NPC
+	return out
+
+
+## May the player walk in? NPC homes can be viewed, own ones once nobody else lives there.
+static func can_enter(info: Dictionary) -> bool:
+	match str(info.get("wer", NPC)):
+		NPC:
+			return bool(info.get("zu_verkaufen", true))
+		MINE:
+			return str(info.get("stand", "")) in ["selbst", "leer"]
+	return false
+
+
+## Main action on key E: {aktion, text}; {} if none.
+static func main_action(info: Dictionary) -> Dictionary:
+	if info.get("wer") == NPC and bool(info.get("zu_verkaufen", true)):
+		return {"aktion": "kaufen", "text": "Kaufen (%s CR)" % _cr(int(info.get("preis", 0)))}
+	if info.get("wer") != MINE:
+		return {}
+	match str(info.get("stand", "")):
+		"vermietet":
+			return {"aktion": "eigenbedarf", "text": "Eigenbedarf anmelden"}
+		"kuendigung":
+			return {"aktion": "vermieten", "text": "Kündigung zurücknehmen"}
+	return {"aktion": "vermieten", "text": "Vermieten (%s CR/h)" % _cr(int(info.get("miete", 0)))}
+
+
+## One line about the apartment: cut, size and who lives there.
+static func summary(info: Dictionary, unit: String, now: int) -> String:
+	var line := (
+		"Wohnung %s · %s · %d m²" % [unit, info.get("name", ""), int(info.get("flaeche", 0))]
+	)
+	match str(info.get("wer", NPC)):
+		NPC:
+			match str(info.get("stand", "")):
+				"leer":
+					line += " · steht leer, Eigentümer: %s" % info.get("besitzer", "")
+				"vermietet":
+					line += (
+						" · Mieter: %s, Eigentümer: %s" % [info.get("mieter"), info.get("besitzer")]
+					)
+				_:
+					line += " · bewohnt von %s (nicht zu verkaufen)" % info.get("besitzer", "")
+		OTHER:
+			line += " · gehört %s" % info.get("besitzer", "")
+		MINE:
+			line += " · deine Wohnung"
+			match str(info.get("stand", "")):
+				"vermietet":
+					line += ", vermietet an %s" % info.get("mieter", "")
+				"kuendigung":
+					var left := maxi(int(info.get("bis", 0)) - now, 0) / 60 + 1
+					line += ", %s zieht in %d min aus" % [info.get("mieter", ""), left]
+				"leer":
+					line += ", leer"
+	return line
+
+
+## Hint for the keyboard and the pad at a door ([param inside]: from the apartment).
+static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Array[String]:
+	var keys: PackedStringArray = []
+	var pad: PackedStringArray = []
+	if inside:
+		keys.append("F: Wohnung verlassen")
+		pad.append("X: Wohnung verlassen")
+	elif can_enter(info):
+		var verb := "Besichtigen" if info.get("wer") == NPC else "Betreten"
+		keys.append("F: " + verb)
+		pad.append("X: " + verb)
+	var act := main_action(info)
+	if not act.is_empty():
+		keys.append("E: " + str(act["text"]))
+	if info.get("wer") == MINE:
+		keys.append("R: Verkaufen (%s CR)" % _cr(int(info.get("preis", 0)) * 9 / 10))
+	var head := summary(info, unit, now)
+	var out: Array[String] = [
+		head + ("\n" + " · ".join(keys) if not keys.is_empty() else ""),
+		head + ("\n" + " · ".join(pad) if not pad.is_empty() else ""),
+	]
+	return out
+
+
+static func _cr(amount: int) -> String:
+	var text := str(amount)
+	var out := ""
+	while text.length() > 3:
+		out = "." + text.right(3) + out
+		text = text.left(text.length() - 3)
+	return text + out

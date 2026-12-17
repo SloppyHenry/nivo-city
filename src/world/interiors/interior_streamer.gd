@@ -27,7 +27,6 @@ var loader := InteriorLoader.new()
 ## Building: {key, xf: Transform3D, shell: Node|null, room: InteriorRoom|null, fern_seit: float}.
 var _sites: Array[Dictionary] = []
 var _index := InteriorIndex.new()
-## Sites with a room.
 var _loaded: PackedInt32Array = []
 ## Running ride: {site, body: Node3D}; empty = none.
 var _ride: Dictionary = {}
@@ -133,13 +132,21 @@ func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
 	s["drin"] = inside
-	var shell: Object = s["shell"]
-	if shell is Node3D:
-		(shell as Node3D).visible = not inside
-	elif shell is InteriorCityShell:
-		(shell as InteriorCityShell).set_shown(not inside)
+	_show_city_shell(s, not inside and not bool(s.get("versteckt", false)))
 	if s["room"] != null:
 		(s["room"] as InteriorRoom).show_shell(inside)
+
+
+func _show_city_shell(s: Dictionary, on: bool) -> void:
+	if s["shell"] is Node3D or s["shell"] is InteriorCityShell:
+		s["shell"].call("set_visible" if s["shell"] is Node3D else "set_shown", on)
+
+
+## Hides the city shell of [site] while an apartment larger than its unit stands in it.
+func hide_building(site: int, hidden: bool) -> void:
+	var s := _sites[site]
+	s["versteckt"] = hidden
+	_show_city_shell(s, not hidden and not bool(s.get("drin", false)))
 
 
 func is_riding() -> bool:
@@ -199,6 +206,12 @@ func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
 	var xf := Transform3D(Basis(), Vector3(slot * 100.0, INSTANCE_Y, 0.0))
 	if at != Vector3.INF:
 		xf.origin = Vector3(at.x, INSTANCE_Y, at.z)
+	return open_at(model_key, xf)
+
+
+## Special location [model_key] at [xf] in the city (an apartment at its real door,
+## so its windows look onto the real street).
+func open_at(model_key: String, xf: Transform3D) -> int:
 	var site := add_site(model_key, xf)
 	_sites[site]["instanz"] = true
 	_want(site, 0, true)
@@ -270,7 +283,8 @@ func _release(site: int) -> void:
 
 ## First door of [site] in world coordinates (floor).
 func door_world(site: int) -> Vector3:
-	return _door_world(_sites[site])
+	var local: Vector3 = _first_door(_sites[site]).get("pos", Vector3.ZERO)
+	return (_sites[site]["xf"] as Transform3D) * local
 
 
 ## Direction of the first door of [site] outward (world).
@@ -284,8 +298,3 @@ func _first_door(s: Dictionary) -> Dictionary:
 	var entry := loader.catalog.entry(s["key"]) if loader.catalog != null else {}
 	var doors: Array = entry.get("tueren", [])
 	return doors[0] if not doors.is_empty() else {}
-
-
-func _door_world(s: Dictionary) -> Vector3:
-	var local: Vector3 = _first_door(s).get("pos", Vector3.ZERO)
-	return (s["xf"] as Transform3D) * local

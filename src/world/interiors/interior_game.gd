@@ -24,6 +24,7 @@ const HINT_EDITOR: Array[String] = ["F / E: Wohnung einrichten", "X: Wohnung ein
 var streamer := InteriorStreamer.new()
 var home := InteriorHome.new()
 var editor := HomeEditor.new()
+var flats := InteriorFlats.new()
 var cash_source: Callable = func() -> int: return 0
 var others: RemotePlayers = null
 var place: Dictionary = {}
@@ -53,6 +54,9 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	add_child(home)
 	home.setup(streamer, hud)
 	home.house_ids = func(i: int) -> String: return _ids[i] if i >= 0 and i < _ids.size() else ""
+	flats.name = "Wohnungen"
+	add_child(flats)
+	flats.setup(streamer, hud)
 	editor.name = "WohnungsEditor"
 	add_child(editor)
 	_hud = hud
@@ -140,9 +144,11 @@ func _physics_process(_delta: float) -> void:
 	streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
 	var at := _closest(_avatar.position, false)
 	if others != null:
-		others.ground_y = _avatar.position.y if at >= 0 or home.is_inside() else 0.0
+		others.ground_y = _avatar.position.y if at >= 0 or _in_flat() else 0.0
 	_show_hint(at)
-	if home.is_inside():
+	if flats.is_inside():
+		_set_place(flats.place())
+	elif home.is_inside():
 		_set_place(InteriorHome.PLACE.duplicate())
 	elif at < 0:
 		_set_place({})
@@ -168,7 +174,9 @@ func _show_hint(site: int) -> void:
 		texts = HINT_LIFT
 	elif site >= 0 and home.at_flat_door(site, _ids[site], _avatar.position):
 		texts = HINT_FLAT
-	_hint.visible = not texts.is_empty() and not home.busy and not editor.active
+	else:
+		texts = flats.hint_here(site, _ids[site] if site >= 0 else "", _avatar.position)
+	_hint.visible = not texts.is_empty() and not home.busy and not editor.active and not flats.busy
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
 		InputHint.attach(_hint, texts[0], texts[1])
@@ -208,9 +216,9 @@ func _attach(avatar: AvatarController) -> void:
 
 
 func _block(from: Vector3, to: Vector3) -> Variant:
-	if not _pending.is_empty() or home.busy:
+	if not _pending.is_empty() or home.busy or flats.busy:
 		return from
-	if not home.is_inside() and _closest(to, true) < 0 and _closest(from, true) < 0:
+	if not _in_flat() and _closest(to, true) < 0 and _closest(from, true) < 0:
 		return null
 	if streamer.is_riding() or _panel != null or editor.active:
 		return from
@@ -219,7 +227,7 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 
 func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	var site := _closest(pivot, true)
-	if not home.is_inside() and site < 0:
+	if not _in_flat() and site < 0:
 		return at
 	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
 	return cam if site < 0 else _keep_inside(site, pivot, cam)
@@ -268,6 +276,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var k := event as InputEventKey
 	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
+	if _flat_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if not event.is_action_pressed("interact") and not e_key:
 		return
 	if home.is_inside():
@@ -289,6 +300,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif site >= 0 and home.at_flat_door(site, _ids[site], _avatar.position):
 		get_viewport().set_input_as_handled()
 		home.go_home(_avatar, {"site": site}, _ids[site])
+
+
+func _in_flat() -> bool:
+	return home.is_inside() or flats.is_inside()
+
+
+## Keys F, E and R at an apartment door of a building or inside an apartment.
+func _flat_input(event: InputEvent) -> bool:
+	var site := _closest(_avatar.position, false)
+	if site >= 0 and (_lift_of(site) >= 0 or home.at_flat_door(site, _ids[site], _avatar.position)):
+		return false
+	return flats.input(event, site, _ids[site] if site >= 0 else "", _avatar)
 
 
 func _open_panel(site: int, lift: int) -> void:
