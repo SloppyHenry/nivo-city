@@ -76,11 +76,15 @@ static func spot_of(
 
 
 ## [method solo_start] for the world [param world]: its buildings and [param map]; {} without.
-static func solo_start_of(world: Node, map: MapData) -> Dictionary:
+## With an apartment in [param life] (the local server already gave one) it starts there.
+static func solo_start_of(world: Node, map: MapData, life: Dictionary = {}) -> Dictionary:
 	var path := "PixelViewport/SubViewport/Scene3D/Buildings"
 	var buildings := world.get_node_or_null(path) as CityBuildings
 	if buildings == null or map == null:
 		return {}
+	var own := spot_of(life, of(buildings.placements, map), GameMessage.LOCAL_PLAYER)
+	if not own.is_empty():
+		return own
 	return solo_start(buildings.placements, map, Vector2.INF, GameMessage.LOCAL_PLAYER)
 
 

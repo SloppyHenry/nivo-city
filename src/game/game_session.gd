@@ -96,7 +96,8 @@ func _boot_step() -> void:
 		GameContext.pending_save = {}
 	elif net == null:
 		# New single-player game: start inside an apartment instead of in a car on the street.
-		var home := ServerHomes.solo_start_of(get_parent(), _build.map)
+		var life: Dictionary = client.state.life if client != null else {}
+		var home := ServerHomes.solo_start_of(get_parent(), _build.map, life)
 		if not home.is_empty():
 			place(home)
 	show_notice(GameContext.notice)
