@@ -26,12 +26,14 @@ const FEATURES: Array = [
 ]
 ## Tree species with weight (neon tree rare).
 const TREES: Dictionary = {
-	"baeume/linde": 3.0,
-	"baeume/ahorn": 3.0,
-	"baeume/platane": 2.0,
-	"baeume/kirsche": 2.0,
-	"baeume/birke": 2.0,
-	"baeume/kiefer": 1.0,
+	"baeume/stadtlinde_s0": 3.0,
+	"baeume/kugelahorn_s0": 3.0,
+	"baeume/stadtplatane_s0": 2.0,
+	"baeume/zierkirsche_s0": 2.0,
+	"baeume/haengebirke_s0": 2.0,
+	"baeume/hohe_kiefer_s0": 1.0,
+	"baeume/laubeiche_s0": 1.0,
+	"baeume/jungbaum_s0": 1.0,
 	"baeume/neonbaum": 0.4,
 }
 const BUSHES: Array = [

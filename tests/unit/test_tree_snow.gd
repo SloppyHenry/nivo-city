@@ -16,3 +16,16 @@ func test_street_trees_have_all_stages() -> void:
 			assert_true(
 				ResourceLoader.exists("res://assets/models/%s.glb" % (base + str(s))), base + str(s)
 			)
+
+
+func test_editor_offers_only_snowless_soft_trees() -> void:
+	var keys: Array = GreeneryCatalog.tabs()["Bäume"]
+	assert_true(keys.has("baeume/laubeiche_s0"), "Laubeiche fehlt")
+	for key: String in keys:
+		assert_true(TreeModels.offered(key), key)
+
+
+func test_old_trees_map_to_existing_successors() -> void:
+	for old: String in TreeModels.REPLACED:
+		var key: String = TreeModels.REPLACED[old]
+		assert_true(ResourceLoader.exists("res://assets/models/%s.glb" % key), key)

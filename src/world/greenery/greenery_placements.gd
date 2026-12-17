@@ -57,8 +57,9 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 		if not BuildingAssets.exists(key):
 			continue
 		var p := GlbPlacement.new()
-		p.group = key.get_slice("/", 0)
-		p.model = key.get_slice("/", 1)
+		var now := TreeModels.current(key)
+		p.group = now.get_slice("/", 0)
+		p.model = now.get_slice("/", 1)
 		p.transform = GreeneryGenerator.to_transform(obj)
 		p.area_name = "GREENERY"
 		out.append(p)

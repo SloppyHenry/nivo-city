@@ -25,13 +25,13 @@ func test_roundtrip() -> void:
 		{"shape": "polygon", "points": [[0, 0], [10, 0], [10, 10]], "preset": "park"}
 	]
 	var objects: Array[Dictionary] = [
-		{"key": "baeume/linde", "x": 1.0, "z": 2.0, "rot": 90.0, "scale": 1.0}
+		{"key": "baeume/stadtlinde_s0", "x": 1.0, "z": 2.0, "rot": 90.0, "scale": 1.0}
 	]
 	assert_true(GreeneryData.save_file(TMP, areas, objects))
 	var loaded := GreeneryData.load_file(TMP)
 	assert_eq(loaded["areas"].size(), 1)
 	assert_eq(loaded["objects"].size(), 1)
-	assert_eq(loaded["objects"][0]["key"], "baeume/linde")
+	assert_eq(loaded["objects"][0]["key"], "baeume/stadtlinde_s0")
 
 
 func test_skip_invalid() -> void:
@@ -57,3 +57,10 @@ func test_points_of() -> void:
 	assert_eq(pts.size(), 2)
 	assert_almost_eq(pts[0].x, 1.0, 0.0001)
 	assert_almost_eq(pts[0].y, 2.0, 0.0001)
+
+
+func test_old_tree_keys_load_as_soft_trees() -> void:
+	var objs: Array[Dictionary] = [{"key": "baeume/linde", "x": 0.0, "z": 0.0, "rot": 0.0}]
+	GreeneryData.save_file(TMP, [] as Array[Dictionary], objs)
+	var loaded: Dictionary = GreeneryData.load_file(TMP)
+	assert_eq(loaded["objects"][0]["key"], "baeume/stadtlinde_s0")
