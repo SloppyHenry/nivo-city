@@ -1,8 +1,8 @@
 class_name TerrainBar
 extends VBoxContainer
-## Neon-glass terrain dock bar: the brush modes as wrapping icon buttons ([TerrainModeRow]),
-## the soil dropdown (only for "Boden"), sliders for size and strength, and a toggle for the
-## folded generator row (seed, hills, mountains, valleys, generate).
+## Slim terrain bar for the context bar: one row with the brush modes as icon buttons
+## ([TerrainModeRow]), the soil dropdown (only for "Boden"), sliders for size and strength and
+## a toggle that folds the generator row (seed, hills, mountains, valleys, generate) open above.
 
 signal brush_changed(mode: int, radius: float, strength: float, soil: int)
 signal generate_pressed(params: Dictionary)
@@ -12,7 +12,7 @@ const MODES: Array[String] = TerrainBrush.NAMES
 
 var _mode := TerrainModeRow.new()
 var _soil: OptionButton
-var _gen_row: HFlowContainer
+var _gen_row: HBoxContainer
 var _vals: Dictionary = {
 	"radius": 40.0, "staerke": 1.0, "seed": 1.0, "huegel": 0.5, "berge": 0.3, "taeler": 0.4
 }
@@ -24,29 +24,8 @@ var _status: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 3)
-	add_child(_mode)
-	_mode.mode_picked.connect(func(_i: int) -> void: _emit())
-	var row1 := _row()
-	_soil = _make_dropdown(row1, HeightField.SOIL_NAMES, 46.0)
-	_soil.visible = false
-	_add_slider_pill(row1, "radius", "Größe", 4.0, 200.0, 4.0, true)
-	var row2 := _row()
-	_add_slider_pill(row2, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
-	var more := NeonGlassStyle.icon_tool_btn(
-		&"sparkle", "Gelände erzeugen …", false, NeonPalette.NEON_CYAN, _toggle_gen, Vector2(16, 15)
-	)
-	row2.add_child(more)
-	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(30.0, 8.0)
-	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_progress.show_percentage = false
-	_progress.visible = false
-	row2.add_child(_progress)
-	_warn = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.SIGNAL_YELLOW)
-	_status = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.UI_TEXT_DIM)
-	_gen_row = HFlowContainer.new()
-	_gen_row.add_theme_constant_override("h_separation", 4)
-	_gen_row.add_theme_constant_override("v_separation", 3)
+	_gen_row = HBoxContainer.new()
+	_gen_row.add_theme_constant_override("separation", 4)
 	_gen_row.visible = false
 	add_child(_gen_row)
 	_add_stepper_pill(_gen_row, "seed", "Seed", 1.0, 99999.0, 1.0, true)
@@ -58,6 +37,25 @@ func _ready() -> void:
 	)
 	gen.custom_minimum_size = Vector2(56.0, 15.0)
 	_gen_row.add_child(gen)
+	var row := _row()
+	row.add_child(_mode)
+	_mode.mode_picked.connect(func(_i: int) -> void: _emit())
+	_soil = _make_dropdown(row, HeightField.SOIL_NAMES, 46.0)
+	_soil.visible = false
+	_add_slider_pill(row, "radius", "Größe", 4.0, 200.0, 4.0, true)
+	_add_slider_pill(row, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
+	var more := NeonGlassStyle.icon_tool_btn(
+		&"sparkle", "Gelände erzeugen …", false, NeonPalette.NEON_CYAN, _toggle_gen, Vector2(14, 14)
+	)
+	row.add_child(more)
+	_progress = ProgressBar.new()
+	_progress.custom_minimum_size = Vector2(30.0, 8.0)
+	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_progress.show_percentage = false
+	_progress.visible = false
+	row.add_child(_progress)
+	_warn = NeonGlassStyle.lbl(row, "", 5, NeonPalette.SIGNAL_YELLOW)
+	_status = NeonGlassStyle.lbl(row, "", 5, NeonPalette.UI_TEXT_DIM)
 	visible = false
 
 
@@ -155,7 +153,7 @@ func _add_slider_pill(
 	sl.focus_mode = Control.FOCUS_NONE
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sl.custom_minimum_size = Vector2(54.0, 10.0)
+	sl.custom_minimum_size = Vector2(40.0, 10.0)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(NeonPalette.SIDEWALK_JOINT, 0.45)
 	track.set_corner_radius_all(2)

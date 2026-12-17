@@ -47,4 +47,3 @@ func handle(event: InputEvent) -> void:
 		terrain.motion_cam(cam, mm.position * k, hit)
 	var ring := terrain.brush.radius if terrain.active else 12.0
 	overlay.set_brush(Vector2.ZERO if hit == null else hit, 0.0 if hit == null else ring)
-

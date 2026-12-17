@@ -1,7 +1,8 @@
 class_name TerrainModeRow
-extends HFlowContainer
+extends HBoxContainer
 ## Brush mode choice as a row of icon buttons with tooltip (instead of a dropdown).
-## Keys 1–9, 0, ß and ´ (physical position) choose the modes in this order.
+## Shift + 1–9, 0, ß and ´ (physical position) choose the modes in this order; plain digits
+## choose the tool of the rail.
 
 signal mode_picked(mode: int)
 
@@ -23,14 +24,13 @@ const TIPS: Array[String] = [
 	"Rauschen: natürliche Unebenheit (Muster bleibt im selben Strich gleich)",
 	"Erosion: Wasser gräbt Rinnen, steile Kanten rutschen ab",
 ]
-const SIDE := Vector2(16.0, 15.0)
+const SIDE := Vector2(14.0, 14.0)
 
 var mode := 0
 
 
 func _ready() -> void:
-	add_theme_constant_override("h_separation", 2)
-	add_theme_constant_override("v_separation", 2)
+	add_theme_constant_override("separation", 1)
 	_build()
 
 
@@ -50,7 +50,7 @@ func _build() -> void:
 		remove_child(c)
 		c.queue_free()
 	for i: int in TerrainBrush.NAMES.size():
-		var tip := "%s (Taste %s)\n%s" % [TerrainBrush.NAMES[i], KEY_NAMES[i], TIPS[i]]
+		var tip := "%s (Umschalt+%s)\n%s" % [TerrainBrush.NAMES[i], KEY_NAMES[i], TIPS[i]]
 		var b := NeonGlassStyle.icon_tool_btn(
 			&"terrain", tip, i == mode, NeonPalette.UI_TEXT_DIM, _pick.bind(i), SIDE
 		)

@@ -130,7 +130,7 @@ func input(event: InputEvent) -> bool:
 		release()
 		return false
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and not key.ctrl_pressed:
+	if key != null and key.pressed and not key.echo and key.shift_pressed and not key.ctrl_pressed:
 		var i := TerrainModeRow.mode_for_key(key.physical_keycode)
 		if i >= 0:
 			bar.select_mode(i)

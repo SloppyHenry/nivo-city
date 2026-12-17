@@ -94,13 +94,15 @@ func _button(p: Vector2, down: bool) -> void:
 	_mouse(e)
 
 
-func _key(code: Key, ctrl: bool = false) -> void:
+## Brush modes sit on Shift+digit (plain digits choose the tool of the rail).
+func _key(code: Key, ctrl: bool = false, shift: bool = false) -> void:
 	for down: bool in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = code
 		e.keycode = code
 		e.pressed = down
 		e.ctrl_pressed = ctrl
+		e.shift_pressed = shift
 		root.push_input(e)
 	await _frames(2)
 
@@ -170,7 +172,7 @@ func _drag(a: Vector2, b: Vector2, n: int) -> float:
 func _test_mountain() -> void:
 	_cam.call("jump_to", _spot, 260.0)
 	await _frames(8)
-	await _key(KEYS[0])
+	await _key(KEYS[0], false, true)
 	_t.brush.radius = 90.0
 	_t.brush.strength = 4.0
 	_move(_screen(_spot))
@@ -199,8 +201,8 @@ func _test_mountain() -> void:
 	_check("Nahbild am Berg nicht schwarz", lum > 0.03, "%.3f" % lum)
 	_move(_screen(_spot + Vector2(20, 0)))
 	await _frames(6)
-	var status: String = _bm.get("dock")._bar["status"].text
-	_check("Statuszeile zeigt Geländehöhe", status.contains("Gelände"), status)
+	var status: String = _bm.get("dock")._bar["spot"].text
+	_check("Statuszeile zeigt Geländehöhe", status.contains("Höhe"), status)
 	await _shot("ring_am_hang")
 
 
@@ -221,7 +223,7 @@ func _test_brushes() -> void:
 	_t.brush.radius = 50.0
 	_t.brush.strength = 1.5
 	for m: Array in MODES:
-		await _key(KEYS[m[1]])
+		await _key(KEYS[m[1]], false, true)
 		_check("Taste wählt %s" % m[0], int(_t.brush.mode) == m[1])
 		var before: PackedFloat32Array = _t.field.heights.duplicate()
 		var a := _spot + Vector2(-90, -20)
@@ -243,7 +245,7 @@ func _test_brushes() -> void:
 
 
 func _test_undo() -> void:
-	await _key(KEYS[0])
+	await _key(KEYS[0], false, true)
 	var before: PackedFloat32Array = _t.field.heights.duplicate()
 	await _drag(_spot + Vector2(-60, 0), _spot + Vector2(60, 0), 20)
 	await _idle()
