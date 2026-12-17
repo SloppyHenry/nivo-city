@@ -1,36 +1,49 @@
 class_name HudHint
 extends Node
-## Turns the key hint label into a glass pill like the rest of the HUD and fades it out a few
-## seconds after its text last changed (a new mode or device shows it again).
+## Shows the key hint label as a row of key caps ([KeyCap]) above the hotbar (the label text stays hidden) and
+## fades it out a few seconds after the text last changed (a new mode or device shows it again).
 
 const SHOW_SECONDS := 6.0
 const FADE_SECONDS := 1.0
+const SIZE := 7
+## Bottom edge of the bar above the hotbar, in UI pixels from the bottom.
+const ABOVE_HOTBAR := 44.0
 
 var _label: Label
+var _row: HBoxContainer
 var _text := ""
 var _since := 0.0
 
 
-## Styles [param label] and watches its text.
+## Hides the plain text of [param label] and draws its entries as key caps.
 static func attach(label: Label) -> void:
 	var hint := HudHint.new()
 	hint.name = "HudHint"
 	hint._label = label
 	label.add_child(hint)
-	var look := HudLook.of(SettingsOptions.HudStyle.GEDAEMPFT)
-	label.add_theme_stylebox_override(
-		"normal", HudParts.glass_box(look, look.tile, 6, Vector2(7, 2))
-	)
-	var font := UiFonts.sans()
-	if font != null:
-		label.add_theme_font_override("font", font)
-	label.add_theme_constant_override("outline_size", 0)
-	label.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	label.self_modulate = Color(1, 1, 1, 0)
 
 
 func _process(delta: float) -> void:
 	if _label.text != _text:
 		_text = _label.text
 		_since = 0.0
+		_rebuild()
 	_since += delta
-	_label.modulate.a = clampf((SHOW_SECONDS + FADE_SECONDS - _since) / FADE_SECONDS, 0.0, 1.0)
+	var alpha := clampf((SHOW_SECONDS + FADE_SECONDS - _since) / FADE_SECONDS, 0.0, 1.0)
+	_label.modulate.a = alpha
+	if _row != null:
+		_row.modulate.a = alpha if _label.is_visible_in_tree() else 0.0
+
+
+func _rebuild() -> void:
+	if _row != null:
+		_row.queue_free()
+	_row = KeyCap.row(_text, SIZE)
+	_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_row.offset_bottom = -ABOVE_HOTBAR
+	_row.offset_top = _row.offset_bottom - SIZE * 2
+	_label.get_parent().add_child.call_deferred(_row)

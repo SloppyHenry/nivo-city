@@ -258,6 +258,11 @@ func _remove_avatar() -> void:
 		avatar = null
 
 
+## true while on foot with a car in reach (the action prompt shows "einsteigen").
+func can_enter() -> bool:
+	return mode == Mode.FUSS and _near_car() != NO_CAR
+
+
 ## Index of the nearest AI car within the figure's reach, [constant PARKED_CAR] for the
 ## parked car, otherwise [constant NO_CAR].
 func _near_car() -> int:

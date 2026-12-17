@@ -1,0 +1,63 @@
+class_name ActionPrompt
+extends Control
+## The one thing to do right here, as a larger key cap with a verb below the screen centre
+## ("[E] Einsteigen"). Fades and slides in, glows softly in window amber and flashes on press.
+## [member source] answers whether the action is possible now.
+
+const SIZE := 10
+const RISE := 6.0
+const FADE := 0.18
+const PULSE_RATE := 2.2
+const FLASH := 0.25
+## Below the centre, where the figure stands in the third-person view.
+const BELOW_CENTRE := 42.0
+
+## Returns true while the action is possible.
+var source: Callable
+var keys := "E"
+var pad_key := "Y"
+var verb := "Einsteigen"
+## Input action that triggers it (for the flash).
+var action := &"enter_car"
+
+var _box: StyleBoxFlat
+var _key: Label
+var _shown := 0.0
+var _time := 0.0
+var _flash := 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	var line := KeyCap.entry(keys, verb, SIZE, NeonPalette.WINDOW_CREAM)
+	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	line.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(line)
+	var cap := line.get_child(0) as PanelContainer
+	_box = cap.get_theme_stylebox("panel") as StyleBoxFlat
+	_key = cap.get_child(0) as Label
+	modulate.a = 0.0
+
+
+func _process(delta: float) -> void:
+	var want := source.is_valid() and bool(source.call())
+	_shown = move_toward(_shown, 1.0 if want else 0.0, delta / FADE)
+	_time += delta
+	_flash = maxf(0.0, _flash - delta / FLASH)
+	_key.text = PadMode.text(pad_key) if PadMode.active() else keys
+	var ease_in := _shown * _shown * (3.0 - 2.0 * _shown)
+	modulate.a = ease_in
+	offset_top = BELOW_CENTRE + (1.0 - ease_in) * RISE
+	offset_bottom = offset_top
+	var pulse := 0.5 + 0.5 * sin(_time * PULSE_RATE)
+	_box.shadow_color = Color(KeyCap.EDGE, 0.15 + 0.2 * pulse + 0.5 * _flash)
+	_box.shadow_size = 2 + int(round(2.0 * pulse + 3.0 * _flash))
+	_box.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(KeyCap.EDGE, 0.35 * _flash), 0.9)
+
+
+func _input(event: InputEvent) -> void:
+	if modulate.a > 0.5 and event.is_action_pressed(action):
+		_flash = 1.0
