@@ -1,11 +1,12 @@
 class_name RoadLift
 extends RefCounted
-## Height adjustment while building roads: Page Up/Page Down raises/lowers the free end
-## of the new street in fixed steps relative to the terrain. Ends on an existing street
-## take its height. The new street gets a profile between both ends (grade limit,
-## rounding); it is invalid if the limit can't be kept. A street with an end off the
-## terrain is stored with its profile (`profil_hand`); one lying on the terrain stays
-## computed. Heights above and below the terrain are allowed (bridges and tunnels later).
+## Height adjustment while building roads: Page Up/Page Down raises/lowers the end of
+## the new street in fixed steps relative to the terrain. The start lies on the terrain;
+## ends on an existing street (also the last end when chaining) take its height. The new
+## street gets a profile between both ends (grade limit, rounding); it is invalid if the
+## limit can't be kept. A street with an end off the terrain is stored with its profile
+## (`profil_hand`); one lying on the terrain stays computed. Heights above and below the
+## terrain are allowed (bridges and tunnels later).
 
 const STEP := 1.0
 const MIN_OFFSET := -12.0
@@ -46,8 +47,8 @@ func profile(d: Dictionary) -> Dictionary:
 		pts.append(Vector3(line[i].x, y, line[i].y))
 	var limit := TerrainFollow.limit_of(editor.plan, cls)
 	if rel.is_empty():
-		pts[0].y = _end_height(line[0])
-		pts[pts.size() - 1].y = _end_height(line[line.size() - 1])
+		pts[0].y = _end_height(line[0], 0.0)
+		pts[pts.size() - 1].y = _end_height(line[line.size() - 1], offset)
 		pts = _between(pts, limit, cls)
 	out["orig"] = line
 	out["abs"] = pts
@@ -83,10 +84,10 @@ func _between(pts: Array[Vector3], limit: float, cls: int) -> Array[Vector3]:
 	return out
 
 
-## Street height at end [param p]: an existing street there, otherwise terrain + offset.
-func _end_height(p: Vector2) -> float:
+## Street height at end [param p]: an existing street there, otherwise terrain + [param lift].
+func _end_height(p: Vector2, lift: float) -> float:
 	var best := SNAP_DIST
-	var y := _terrain(p) + offset
+	var y := _terrain(p) + lift
 	for r: StreetPlanData.Poly in editor.plan.roads:
 		for i: int in r.points.size() - 1:
 			var a := Vector2(r.points[i].x, r.points[i].z)
