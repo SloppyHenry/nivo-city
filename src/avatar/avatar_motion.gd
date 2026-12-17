@@ -99,6 +99,16 @@ func move(speed: float) -> void:
 	_player.speed_scale = speed / (RUN_PACE if clip == RUN else WALK_PACE)
 
 
+## Whether the figure walks or runs right now.
+func is_moving() -> bool:
+	return _moving and not _sitting
+
+
+## Whether the figure runs right now.
+func is_running() -> bool:
+	return is_moving() and _player != null and _player.current_animation == RUN
+
+
 ## Gait for [param speed] in m/s.
 static func gait(speed: float) -> String:
 	return RUN if absf(speed) > RUN_FROM else WALK

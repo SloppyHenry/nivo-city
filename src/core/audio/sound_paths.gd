@@ -17,6 +17,8 @@ const WIND: String = "res://assets/audio/sfx/wind_loop.wav"
 const THUNDER: String = "res://assets/audio/sfx/thunder.wav"
 const UI_CLICK: String = "res://assets/audio/sfx/ui_click.wav"
 const UI_HOVER: String = "res://assets/audio/sfx/ui_hover.wav"
+## Footsteps: kind (FootSurface) and variant 0..4.
+const STEPS: String = "res://assets/audio/sfx/steps/%s_%d.wav"
 const BUILD_PLACE: String = "res://assets/audio/sfx/build_place.wav"
 const BUILD_DEMOLISH: String = "res://assets/audio/sfx/build_demolish.wav"
 
@@ -29,3 +31,4 @@ const WIND_DB: float = -14.0
 const THUNDER_DB: float = -4.0
 const ENGINE_DB: float = -10.0
 const BUILD_DB: float = -10.0
+const STEP_DB: float = -14.0
