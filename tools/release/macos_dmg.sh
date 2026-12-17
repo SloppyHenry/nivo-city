@@ -16,11 +16,13 @@ APP="$(basename "$(ls -d "$STAGE"/*.app | head -1)")"
 ln -s /Applications "$STAGE/Programme"
 
 # Background at 1x and 2x, merged into one HiDPI TIFF
-swift tools/release/dmg_background.swift "$STAGE/.background/bg.png" 1
-swift tools/release/dmg_background.swift "$STAGE/.background/bg@2x.png" 2
+swift tools/release/dmg_background.swift "$STAGE/.background/bg.png" 1 assets/logo/nivo_logo_660.png
+swift tools/release/dmg_background.swift "$STAGE/.background/bg@2x.png" 2 assets/logo/nivo_logo_1320.png
 tiffutil -cathidpicheck "$STAGE/.background/bg.png" "$STAGE/.background/bg@2x.png" \
   -out "$STAGE/.background/bg.tiff" >/dev/null
 rm "$STAGE/.background/"*.png
+HINT="Terminal-Befehl.txt"
+printf 'Nach dem Installieren einmal im Terminal ausfuehren:\n\nxattr -dr com.apple.quarantine "/Applications/Nivo City.app"\n' > "$STAGE/$HINT"
 cp assets/icons/icon.icns "$STAGE/.VolumeIcon.icns"
 
 # Create a writable image, style the Finder view, then compress
@@ -35,14 +37,15 @@ tell application "Finder"
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {200, 120, 1100, 580}
+    set the bounds of container window to {200, 120, 1100, 720}
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
     set icon size of opts to 112
     set text size of opts to 13
     set background picture of opts to file ".background:bg.tiff"
-    set position of item "$APP" of container window to {290, 220}
-    set position of item "Programme" of container window to {610, 220}
+    set position of item "$APP" of container window to {290, 250}
+    set position of item "Programme" of container window to {610, 250}
+    set position of item "$HINT" of container window to {450, 480}
     close
     open
     update without registering applications
