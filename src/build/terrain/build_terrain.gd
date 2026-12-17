@@ -84,9 +84,9 @@ func is_busy() -> bool:
 	return gen.is_running() or not queue.is_empty() or encoder.is_running()
 
 
-## Pointer moved ([world] on the ground).
-func motion(world: Vector2) -> void:
-	_pos = world
+## The map's `terrain` was written from [member field] (water tool): nothing to reload.
+func mark_synced() -> void:
+	_synced = _map.terrain
 
 
 ## Pointer moved: [param hit] is the hit on the ground plane; on hills it is moved along the

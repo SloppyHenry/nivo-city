@@ -42,6 +42,11 @@ const TEXTS := {
 		"Pinsel unten wählen und mit gedrückter Maus malen. ",
 		"„Erzeugen“ baut eine ganze Landschaft.",
 	],
+	&"water":
+	[
+		"Fluss: Punkte klicken, Enter fertig. ",
+		"See: in eine Mulde klicken, Pegel einstellen.",
+	],
 	&"demolish":
 	[
 		"Haus anklicken entfernt es, freie Stelle im Block leert den Block. ",

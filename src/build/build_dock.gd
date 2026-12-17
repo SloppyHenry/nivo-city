@@ -30,6 +30,7 @@ const TOOLS: Array = [
 	[&"house", "Einzelnes Haus", ""],
 	[&"green", "Grün und Deko", ""],
 	[&"terrain", "Gelände", ""],
+	[&"water", "Gewässer", ""],
 	[&"demolish", "Abreißen", ""],
 ]
 const CATALOG_TOOLS: Array = [

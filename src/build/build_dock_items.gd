@@ -9,6 +9,7 @@ const SIDEBAR_SPECS: Array = [
 	[&"demolish", &"trash", "Abreißen", "Gebäude, Straßen oder Blöcke entfernen."],
 	[&"street", &"road", "Straßen", "Straßennetz mit Kurven und Kreuzungen ziehen."],
 	[&"terrain", &"terrain", "Gelände", "Höhe und Form ändern."],
+	[&"water", &"water", "Gewässer", "Flüsse vom Hang ins Tal und Seen anlegen."],
 	[&"green", &"leaf", "Grün & Deko", "Bäume, Parks und Stadtmöbel setzen."],
 	[&"district", &"district", "Viertel", "Blöcke automatisch im Viertel-Stil bebauen."],
 	[&"start", &"flag", "Start", "Startpunkt für den Spielmodus festlegen."],

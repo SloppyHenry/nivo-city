@@ -18,6 +18,7 @@ var dock: BuildDock
 var roads := BuildRoads.new()
 var houses := BuildHouses.new()
 var terrain := BuildTerrain.new()
+var water := BuildWater.new()
 var maps := MapBuildBridge.new()
 var pointer := BuildPointer.new()
 var plans := BuildPlans.new()
@@ -44,7 +45,7 @@ var _layer := CanvasLayer.new()
 
 
 func _exit_tree() -> void:
-	for n: Object in [roads, houses, terrain, maps]:
+	for n: Object in [roads, houses, terrain, water, maps]:
 		n.shutdown()
 
 
@@ -138,6 +139,7 @@ func _build_nodes() -> void:
 	dock.camera_turn_pressed.connect(cam.turn)
 	dock.camera_zoom_pressed.connect(cam.zoom_by)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
+	water.setup(self)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam)
 	_setup_input()
@@ -166,6 +168,7 @@ func _on_tool(id: StringName) -> void:
 	roads.set_active(id == &"street")
 	houses.set_tool(id)
 	terrain.set_active(id == &"terrain")
+	water.set_active(id == &"water")
 	b6.set_tool(id)
 
 
@@ -291,6 +294,7 @@ func _sync_plans() -> void:
 
 func _process(delta: float) -> void:
 	terrain.process()
+	water.process()
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
 	roads.process()

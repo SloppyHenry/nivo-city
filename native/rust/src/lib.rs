@@ -26,6 +26,7 @@ mod qr_code;
 mod sim;
 mod street_clip;
 mod street_height;
+mod water;
 mod wetter;
 mod world_fast;
 

@@ -15,6 +15,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.roads = m.roads
 	h.houses = m.houses
 	h.terrain = m.terrain
+	h.water = m.water
 	h.cam = m.cam
 	h.play = m.b6.request_play
 	h.to_build = m.enter_build

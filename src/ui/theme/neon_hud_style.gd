@@ -10,6 +10,7 @@ const TOOL_COLORS: Dictionary = {
 	&"house": NeonPalette.NEON_CYAN,
 	&"green": NeonPalette.NEON_GREEN,
 	&"terrain": NeonPalette.NEON_YELLOW,
+	&"water": NeonPalette.NEON_CYAN,
 	&"demolish": NeonPalette.NEON_PINK,
 }
 
