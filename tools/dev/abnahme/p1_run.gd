@@ -215,7 +215,9 @@ func _test_lift() -> void:
 	_check("Höhen aller Straßen gespeichert", stored >= back.segments.size() * 0.9)
 	var prof: Array = again["profil"]
 	var end_y := float(prof[prof.size() - 1][1])
-	var ground: float = maxf(_t.field.height_at(b.x, b.y), 0.0)
+	var end_node := RoadEdit.node_by_id(back, int(again["b"]))
+	var at := Vector2(float(end_node["x"]), float(end_node["z"]))
+	var ground: float = maxf(_t.field.height_at(at.x, at.y), 0.0)
 	_check(
 		"Ende 4 m über Gelände", absf(end_y - ground - 4.0) < 0.6, "%.2f / %.2f" % [end_y, ground]
 	)
@@ -229,6 +231,7 @@ func _test_lift() -> void:
 ## Preview time while moving and the share of the height profile ([RoadLift.profile]).
 func _measure_preview(tool: RoadTool, a: Vector2, b: Vector2) -> void:
 	var d := {"line": PackedVector2Array([a, b]), "cls": "GRID"}
+	tool.lift.profile(d)  # builds the search index once per plan
 	var t0 := Time.get_ticks_usec()
 	for i: int in 20:
 		tool.lift.profile(d)

@@ -49,6 +49,19 @@ static func patched(graph: StreetGraph, plan: StreetPlanData) -> StreetGraph:
 	return out
 
 
+## Search index over the street lines of [param plan] (for [method height_near]).
+static func index_of(plan: StreetPlanData) -> GraphHeights:
+	var h := GraphHeights.new()
+	h._index(plan)
+	return h
+
+
+## Height of the nearest indexed street line within [constant MAX_DIST] of (x, z);
+## [param fallback] without one.
+func height_near(p: Vector2, fallback: float) -> float:
+	return _height(Vector3(p.x, fallback, p.y))
+
+
 func _index(plan: StreetPlanData) -> void:
 	for r: StreetPlanData.Poly in plan.roads:
 		if not StreetGraph.GRAPH_CLASSES.has(r.cls):
