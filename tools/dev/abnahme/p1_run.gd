@@ -97,10 +97,18 @@ func _test_generator() -> void:
 	_cam.call("jump_to", Vector2(450.0, 300.0), 900.0)
 	await _frames(10)
 	var params := {"seed": 11, "huegel": 0.8, "berge": 0.9, "taeler": 0.6}
+	var t0 := Time.get_ticks_usec()
 	_t.bar.emit_signal("generate_pressed", params)
 	while _t.gen.is_running():
 		await tree.process_frame
 	await _idle()
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	print(
+		(
+			"P1 MESSUNG %s erzeugen_bis_alles_folgt_ms=%.0f plan_mit_profil_ms=%.1f"
+			% [_mode(), ms, _roads.editor.t_plan]
+		)
+	)
 	_measure("berge")
 	await _shot("berge")
 	var steep := P1Junctions.steepest(_roads.editor.plan)
@@ -182,6 +190,7 @@ func _test_lift() -> void:
 	_check("Vorschau gültig", bool(tool.current.get("valid", false)))
 	_check("Label zeigt Höhe", tool.label.text.contains("Höhe +4 m"), tool.label.text)
 	await _shot("hoehe_vorschau")
+	_measure_preview(tool, a, b)
 	var before: int = _map.segments.size()
 	await _click(_screen(b))
 	await _key(KEY_ESCAPE)
@@ -215,6 +224,20 @@ func _test_lift() -> void:
 	for r: StreetPlanData.Poly in plan.roads + plan.tracks + plan.bridges:
 		fixed += 1 if r.fixed else 0
 	_check("Geladen: Profile fest", fixed == stored, "%d / %d" % [fixed, stored])
+
+
+## Preview time while moving and the share of the height profile ([RoadLift.profile]).
+func _measure_preview(tool: RoadTool, a: Vector2, b: Vector2) -> void:
+	var d := {"line": PackedVector2Array([a, b]), "cls": "GRID"}
+	var t0 := Time.get_ticks_usec()
+	for i: int in 20:
+		tool.lift.profile(d)
+	var lift_ms := float(Time.get_ticks_usec() - t0) / 1000.0 / 20.0
+	var worst := 0.0
+	for i: int in 20:
+		tool.motion(b + Vector2(0.0, float(i)), false, 160.0, _screen(b))
+		worst = maxf(worst, tool.last_preview_ms)
+	print("P1 MESSUNG vorschau_max_ms=%.2f davon_hoehe_ms=%.2f" % [worst, lift_ms])
 
 
 ## Presses the height button [param text] of the street bar (as the gamepad does).
