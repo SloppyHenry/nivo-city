@@ -31,7 +31,7 @@ var _status: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("separation", 6)
 	_modes = HBoxContainer.new()
 	_modes.add_theme_constant_override("separation", 1)
 	add_child(_modes)
@@ -42,11 +42,12 @@ func _ready() -> void:
 	for b: Array in [["check", "Fertig", finish_pressed], ["undo", "Punkt zurück", back_pressed]]:
 		var sig: Signal = b[2]
 		var btn := NeonGlassStyle.nav_btn(b[0], str(b[1]), false, func() -> void: sig.emit(), true)
-		btn.custom_minimum_size = Vector2(40.0, 14.0)
+		btn.custom_minimum_size = Vector2(48.0, 14.0)
 		add_child(btn)
 		_river_btns.append(btn)
 	_status = NeonGlassStyle.lbl(self, HINTS[0], 5, NeonPalette.UI_TEXT_DIM)
 	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_status.custom_minimum_size.x = 8.0
 	visible = false
 
 

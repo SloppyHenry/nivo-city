@@ -51,7 +51,8 @@ func _run() -> void:
 	quit(0)
 
 
-## [point, direction] of a street piece on a slope (> 6 % across 40 m), or [].
+## [point, direction] of a street piece lying on the terrain on a slope (> 5 m height
+## difference across 80 m), at least 8 m above the sea, or [].
 func _sloped_road() -> Array:
 	var f: Object = _bm.get("terrain").field
 	for r: Object in _bm.get("roads").editor.plan.roads:
@@ -62,6 +63,9 @@ func _sloped_road() -> Array:
 				continue
 			var m := (a + b) * 0.5
 			var dir := (b - a).normalized()
+			var y: float = (r.points[j].y + r.points[j + 1].y) * 0.5
+			if absf(y - f.height_at(m.x, m.y)) > 1.5 or y < 8.0:
+				continue
 			var s := Vector2(-dir.y, dir.x) * 40.0
 			if absf(f.height_at(m.x + s.x, m.y + s.y) - f.height_at(m.x - s.x, m.y - s.y)) > 5.0:
 				return [m, dir]
