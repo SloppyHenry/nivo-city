@@ -83,6 +83,7 @@ func test_fixed_line_stays_and_pins_neighbor() -> void:
 
 func _map() -> MapData:
 	var m := MapData.new()
+	m.map_name = "Test"
 	m.nodes = [
 		{"id": 0, "x": 0.0, "z": 0.0, "y": 0.0},
 		{"id": 1, "x": 100.0, "z": 0.0, "y": 0.0},

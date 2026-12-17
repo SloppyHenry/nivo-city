@@ -196,3 +196,13 @@ fn fixed_line_stays_and_pins_its_node() {
         "neighbor starts at the stored node"
     );
 }
+
+#[test]
+fn impossible_grade_keeps_ends() {
+    let h = grid(|_, _| 0.0);
+    let pts = [[0.0, 0.0], [100.0, 0.0]];
+    let out = line::profile(&field(&h), &spec(&pts, 0.0, 20.0));
+    assert!((out[0][1] - 0.0).abs() < 1e-5);
+    assert!((out[out.len() - 1][1] - 20.0).abs() < 1e-5);
+    assert!(max_grade(&out) > 0.06, "caller sees the violation");
+}

@@ -71,6 +71,10 @@ pub fn heights(t: &[f32], du: f32, spec: &LineSpec) -> Vec<f32> {
         y = box_filter(&box_filter(&y, k), k);
         clamp_cones(&mut y, du, g, spec);
     }
+    // Ends stay fixed even if the limit can't be kept (the caller sees the grade).
+    let n = y.len();
+    y[0] = spec.ya;
+    y[n - 1] = spec.yb;
     y
 }
 
