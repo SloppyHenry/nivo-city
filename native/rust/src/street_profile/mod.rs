@@ -8,6 +8,7 @@
 mod field;
 mod line;
 mod network;
+mod split;
 #[cfg(test)]
 mod tests;
 
@@ -51,7 +52,9 @@ impl StreetProfileNative {
                 round: p.get(3 * i + 2).copied().unwrap_or(0.0),
             })
             .collect();
-        network::solve(&field, &net)
+        let (pieces, ranges) = split::cut(&net);
+        let solved = network::solve(&field, &pieces);
+        split::join(&solved, &ranges)
             .iter()
             .map(|pts| to_packed(pts))
             .collect()

@@ -1,6 +1,7 @@
 use super::field::Field;
 use super::line::{self, LineSpec, length};
 use super::network::{self, NetLine};
+use super::split;
 
 const CELL: f32 = 8.0;
 const N: usize = 100;
@@ -205,4 +206,60 @@ fn impossible_grade_keeps_ends() {
     assert!((out[0][1] - 0.0).abs() < 1e-5);
     assert!((out[out.len() - 1][1] - 20.0).abs() < 1e-5);
     assert!(max_grade(&out) > 0.06, "caller sees the violation");
+}
+
+fn solve_cut(f: &Field, lines: &[NetLine]) -> Vec<Vec<[f32; 3]>> {
+    let (pieces, ranges) = split::cut(lines);
+    split::join(&network::solve(f, &pieces), &ranges)
+}
+
+#[test]
+fn crossing_without_node_gets_one_height() {
+    let h = grid(mountain);
+    let lines = vec![
+        net_line([300.0, 380.0], [500.0, 380.0]),
+        net_line([420.0, 280.0], [420.0, 480.0]),
+    ];
+    let out = solve_cut(&field(&h), &lines);
+    let ya = line_y_at(&out[0], 120.0);
+    let yb = line_y_at(&out[1], 100.0);
+    assert!(
+        (ya - yb).abs() < 0.02,
+        "one height at the crossing: {ya} vs {yb}"
+    );
+    assert_eq!(
+        out[0].first().map(|p| p[0]),
+        Some(300.0),
+        "line joined again"
+    );
+    for l in &out {
+        assert!(max_grade(l) <= 0.08 + 1e-4);
+    }
+}
+
+#[test]
+fn t_junction_on_line_inside() {
+    let h = grid(mountain);
+    let lines = vec![
+        net_line([300.0, 400.0], [500.0, 400.0]),
+        net_line([420.0, 400.0], [420.0, 250.0]),
+    ];
+    let out = solve_cut(&field(&h), &lines);
+    let through = line_y_at(&out[0], 120.0);
+    assert!(
+        (out[1][0][1] - through).abs() < 0.02,
+        "arm meets the through street"
+    );
+}
+
+#[test]
+fn stored_line_crossing_stays_separate() {
+    let h = grid(mountain);
+    let mut bridge = net_line([300.0, 380.0], [500.0, 380.0]);
+    bridge.fixed = true;
+    bridge.pts = vec![[300.0, 40.0, 380.0], [500.0, 40.0, 380.0]];
+    let lines = vec![bridge, net_line([420.0, 280.0], [420.0, 480.0])];
+    let out = solve_cut(&field(&h), &lines);
+    assert_eq!(out[0], lines[0].pts, "bridge unchanged");
+    assert!(line_y_at(&out[1], 100.0) < 39.0, "road passes below");
 }
