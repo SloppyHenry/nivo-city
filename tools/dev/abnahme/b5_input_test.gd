@@ -81,13 +81,15 @@ func _button(p: Vector2, down: bool) -> void:
 	_mouse(e)
 
 
-func _key(code: Key, ctrl: bool = false) -> void:
+## [param shift]: sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
+func _key(code: Key, ctrl: bool = false, shift: bool = false) -> void:
 	for down: bool in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = code
 		e.keycode = code
 		e.pressed = down
 		e.ctrl_pressed = ctrl
+		e.shift_pressed = shift
 		root.push_input(e)
 	await _frames(2)
 
@@ -148,7 +150,7 @@ func _test_brush() -> void:
 	await _frames(8)
 	await _tool(&"terrain")
 	_check("Leiste sichtbar", _t.bar.visible and _t.active)
-	await _key(KEY_1)
+	await _key(KEY_1, false, true)
 	_check("Taste 1 = Heben", int(_t.brush.mode) == 0)
 	_t.brush.radius = 60.0
 	_t.brush.strength = 2.5
@@ -188,7 +190,7 @@ func _test_follow() -> void:
 func _test_water() -> void:
 	_cam.call("jump_to", _spot + Vector2(300, 0), 260.0)
 	await _frames(6)
-	await _key(KEY_5)
+	await _key(KEY_5, false, true)
 	_check("Taste 5 = Wasser", int(_t.brush.mode) == 4)
 	_t.brush.radius = 24.0
 	# Center of the image: far from the minimap and the bar (cause of the earlier flickering).

@@ -25,7 +25,11 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.areas = m.visuals.toggle_areas
 	h.overlay = m.visuals.set_visible
 	h.save = m.roads.save
-	h.fold = m.dock.tools.toggle_collapsed
+	h.choose_tool = m.dock.choose_index
+	h.close_props = m.dock.props.close
+	h.toggle_debug = m.dock.toggle_debug
+	h.toggle_minimap = m.dock.toggle_minimap
+	h.daylight = m.daylight.toggle
 	h.preview = m.enter_preview
 	h.preview_click = m.preview_click
 	h.in_preview = func() -> bool: return m.preview
@@ -35,6 +39,29 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
 
+## Connects the menu and catalog signals of [member BuildMode.dock].
+static func dock(m: BuildMode) -> void:
+	m.dock.save_pressed.connect(m.roads.save)
+	m.dock.save_as_pressed.connect(m.maps.ask_save_as)
+	m.dock.new_map_pressed.connect(m.maps.open_new)
+	m.dock.preview_pressed.connect(m.enter_preview)
+	m.dock.daylight_toggled.connect(m.daylight.toggle)
+	m.dock.catalog_item_chosen.connect(
+		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
+	)
+
+
+## Pointer position, terrain height and the F3 numbers into the status line of [param m].
+static func status(m: BuildMode, sv: SubViewport) -> void:
+	var spot: Variant = m.pointer.last_hit
+	var h := 0.0
+	if spot != null and m.terrain.field != null:
+		var p: Vector2 = spot
+		h = m.terrain.field.height_at(p.x, p.y)
+	m.dock.set_pointer(spot, h)
+	m.dock.set_debug(BuildStats.text(m.cam.height, BuildStats.draw_calls(sv), m.visuals.stage.far))
+
+
 ## Applies a selection from the build catalog or quick strip to the active tool.
 static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void:
 	match tool_id:
@@ -42,7 +69,6 @@ static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void
 			m.roads.bar.select_class(key)
 		&"house":
 			m.houses.house.key = key
-			m.dock.tools.show_thumb(BuildHelp.thumb_of(key))
 		&"district":
 			m.houses.house.quarter = key
 		&"green":

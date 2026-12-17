@@ -86,13 +86,15 @@ func _click(p: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	await _frames(2)
 
 
-func _key(code: Key, ctrl: bool = false) -> void:
+## [param shift]: sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
+func _key(code: Key, ctrl: bool = false, shift: bool = false) -> void:
 	for down: bool in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = code
 		e.keycode = code
 		e.pressed = down
 		e.ctrl_pressed = ctrl
+		e.shift_pressed = shift
 		root.push_input(e)
 	await _frames(2)
 
@@ -115,7 +117,7 @@ func _wait_idle() -> void:
 
 func _test_line() -> void:
 	var s0 := _segs()
-	await _key(KEY_1)
+	await _key(KEY_1, false, true)
 	await _click(Vector2(250, 180))
 	_move(Vector2(400, 180))
 	await _frames(3)
@@ -139,7 +141,7 @@ func _test_cancel() -> void:
 
 func _test_curve() -> void:
 	var s0 := _segs()
-	await _key(KEY_2)
+	await _key(KEY_2, false, true)
 	await _click(Vector2(200, 250))
 	await _click(Vector2(300, 220))
 	_move(Vector2(400, 280))
@@ -170,7 +172,7 @@ func _test_save() -> void:
 
 ## Preview while dragging: fps and computing time; lane network rebuild while playing.
 func _test_perf() -> void:
-	await _key(KEY_1)
+	await _key(KEY_1, false, true)
 	await _click(Vector2(250, 300))
 	var t0 := Time.get_ticks_msec()
 	var n := 0
@@ -205,7 +207,7 @@ func _test_bridge() -> void:
 	_bm.get("cam").call("jump_to", Vector2(0.0, -446.0), 200.0)
 	await _frames(6)
 	var s0 := _segs()
-	await _key(KEY_1)
+	await _key(KEY_1, false, true)
 	var cam: Camera3D = _bm.get("cam")
 	var p_a := _screen(cam, Vector2(0.0, -446.0 - 100.0))
 	var p_b := _screen(cam, Vector2(0.0, -446.0 + 100.0))

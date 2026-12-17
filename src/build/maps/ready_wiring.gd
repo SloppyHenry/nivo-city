@@ -16,6 +16,7 @@ var _play: Callable
 var _generated_count: int
 var _toggle_mode: Callable
 var _cancel_tool: Callable
+var _dock: BuildDock
 
 
 func setup(ctx: BuildB6Context) -> void:
@@ -25,6 +26,7 @@ func setup(ctx: BuildB6Context) -> void:
 	_generated_count = ctx.generated_count
 	_toggle_mode = ctx.toggle_mode
 	_cancel_tool = ctx.cancel_tool
+	_dock = ctx.dock
 	panel = ReadyPanel.new()
 	panel.name = "ReadyPanel"
 	panel.session = ctx.maps.session
@@ -156,6 +158,8 @@ func _focus_root() -> Control:
 		return _maps.menu
 	if panel != null and panel.visible:
 		return panel
+	if _dock != null and _dock.pad_focus != null and _dock.pad_focus.visible:
+		return _dock.pad_focus
 	return null
 
 

@@ -23,6 +23,7 @@ var pointer := BuildPointer.new()
 var plans := BuildPlans.new()
 var b6 := BuildB6Wiring.new()
 var input_handler := BuildInput.new()
+var daylight := BuildDaylight.new()
 var generated_count := 0
 var game: GameSession
 var last_switch_ms := 0.0
@@ -64,6 +65,7 @@ func _setup() -> void:
 	_hint = _world.get_node("Hud/HintLabel") as Label
 	_env = (_scene3d.get_node("NightEnvironment") as WorldEnvironment).environment
 	_fog_end = _env.fog_depth_end
+	daylight.env = _env
 	map = MapSource.map_for(MapSource.LEGACY_PLAN)
 	_build_nodes()
 	maps.setup(map, history, _layer, dock)
@@ -86,19 +88,7 @@ func _build_nodes() -> void:
 	add_child(_layer)
 	dock = BuildDock.new()
 	_layer.add_child(dock)
-	dock.connect_all(
-		[
-			b6.request_play,
-			undo,
-			redo,
-			toggle_plan,
-			visuals.toggle_areas,
-			visuals.set_visible,
-			_on_tool,
-			maps.open,
-			b6.request_check
-		]
-	)
+	dock.connect_all([b6.request_play, undo, redo, _on_tool, maps.open, b6.request_check])
 	var ctx := BuildB6Context.new()
 	ctx.map = map
 	ctx.scene = _scene3d
@@ -130,16 +120,11 @@ func _build_nodes() -> void:
 	)
 	dock.add_child(houses.bar.browser)
 	dock.add_extra(houses.bar)
-	houses.bar.model_changed.connect(_on_house_model)
 	houses.save_pressed.connect(roads.save)
-	dock.save_pressed.connect(roads.save)
-	dock.preview_pressed.connect(enter_preview)
-	dock.catalog_item_chosen.connect(_on_catalog_item)
-	dock.camera_turn_pressed.connect(cam.turn)
-	dock.camera_zoom_pressed.connect(cam.zoom_by)
+	BuildWiring.dock(self)
 	terrain.setup(map, _scene3d, history, roads, houses, dock)
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
-	plans.setup(map, _layer, cam)
+	plans.setup(map, _layer, cam, dock.minimap)
 	_setup_input()
 	_sync_plans()
 
@@ -147,12 +132,7 @@ func _build_nodes() -> void:
 ## Creates the game session (pause, save games); in play mode switches straight into the game.
 func _attach_game() -> void:
 	game = GameBoot.attach(self, _world, [_drive, _modes, _bird, _sv])
-
-
-## Preview image of the chosen house model in the help box.
-func _on_house_model(key: String) -> void:
-	if dock.current_tool() == &"house":
-		dock.tools.show_thumb(BuildHelp.thumb_of(key))
+	_set_play_processing(mode == BuildSwitch.Mode.SPIELEN)
 
 
 ## B: cancels the running tool (like Esc); BuildB6Wiring closes panels first.
@@ -167,10 +147,6 @@ func _on_tool(id: StringName) -> void:
 	houses.set_tool(id)
 	terrain.set_active(id == &"terrain")
 	b6.set_tool(id)
-
-
-func _on_catalog_item(tool_id: StringName, key: String) -> void:
-	BuildWiring.catalog_item(self, tool_id, key)
 
 
 func enter_build(first: bool = false) -> void:
@@ -227,6 +203,7 @@ func enter_play() -> void:
 	var spot := cam.target
 	terrain.flush()
 	maps.save_now()
+	daylight.set_on(false)
 	b6.set_build_visible(false)
 	roads.rebuild_life()
 	mode = BuildSwitch.Mode.SPIELEN
@@ -251,7 +228,7 @@ func enter_play() -> void:
 
 
 func _set_play_processing(on: bool) -> void:
-	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
+	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird] + BuildPlayer.pad_huds(_world))
 
 
 func _set_play_hud(on: bool) -> void:
@@ -303,10 +280,8 @@ func _process(delta: float) -> void:
 		b6.pad.status_ttl = maxf(0.0, b6.pad.status_ttl - delta)
 		return
 	if _stat_t <= 0.0:
-		_stat_t = 0.25
-		dock.set_status(
-			BuildStats.text(maps.title(), cam.height, BuildStats.draw_calls(_sv), visuals.stage.far)
-		)
+		_stat_t = 0.1
+		BuildWiring.status(self, _sv)
 
 
 ## Ctrl/Cmd+Z/Y/S before a focused number field ([method BuildWiring.early_shortcut]).

@@ -1,6 +1,7 @@
 class_name BuildStats
 extends RefCounted
-## Numbers of the build mode status line: draw calls of the world view, fps, camera height.
+## Numbers of the build mode status line: pointer position and height; behind F3 frame
+## rate, draw calls of the world view and camera height.
 
 
 ## Draw calls of the last frame of SubViewport [sv].
@@ -14,10 +15,10 @@ static func draw_calls(sv: SubViewport) -> int:
 	)
 
 
-## Text of the status line.
-static func text(map_name: String, height: float, calls: int, far: bool) -> String:
-	var tail := "  · Fernstufe" if far else ""
+## F3 text: frame rate, draw calls, camera height.
+static func text(height: float, calls: int, far: bool) -> String:
+	var tail := " · Fernstufe" if far else ""
 	return (
-		"%s · Höhe %d m · %d Draw Calls · %d fps%s"
-		% [map_name, roundi(height), calls, roundi(Engine.get_frames_per_second()), tail]
+		"%d FPS · %d Draw Calls · Kamera %d m%s"
+		% [roundi(Engine.get_frames_per_second()), calls, roundi(height), tail]
 	)
