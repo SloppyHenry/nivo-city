@@ -2,15 +2,25 @@ class_name GroundOverlay
 extends MeshInstance3D
 ## Ground overlay: one quad over the whole map, one texture (8 m texels) with
 ## area colors and water, grid and brush circle in the shader. On/off via [member visible].
+## With [method set_ground] the quad is a grid on the terrain cell centers and the shader lifts
+## it by a height texture, so grid and brush ring lie on the surface instead of inside hills.
 
 const SHADER := preload("res://src/build/ground_overlay.gdshader")
 ## Edge length of a texel in m.
 const TEXEL := 8.0
 ## Height above the ground in m (above asphalt and sidewalk).
 const LIFT := 0.05
+## Lift above the terrain in m (terrain is linear between cell centers, streets sit on top).
+const TERRAIN_LIFT := 0.35
+## Shortest time between two height texture uploads while painting, in ms.
+const GROUND_EVERY_MS := 50
 
 var _mat := ShaderMaterial.new()
 var _rect := Rect2()
+var _field: HeightField
+var _ground_tex: ImageTexture
+var _ground_dirty := false
+var _ground_at := 0
 
 
 ## Builds quad and texture from [map] (bounds, areas, canal).
@@ -79,3 +89,53 @@ func _fill(img: Image, poly: PackedVector2Array, color: Color) -> void:
 ## "Districts" info view: area colors on/off (subtle, opacity ≤ 0.2).
 func set_areas_visible(on: bool) -> void:
 	_mat.set_shader_parameter("area_mix", 1.0 if on else 0.0)
+
+
+## Lays the overlay onto [param f]: grid mesh on the cell centers, heights from a texture.
+func set_ground(f: HeightField) -> void:
+	_field = f
+	if f == null or mesh == null:
+		return
+	var a := f.cell_of(_rect.position.x, _rect.position.y)
+	var b := f.cell_of(_rect.end.x, _rect.end.y)
+	var lo := f.center_of(a.x, a.y)
+	var hi := f.center_of(b.x, b.y)
+	var quad := PlaneMesh.new()
+	quad.size = hi - lo
+	quad.subdivide_width = maxi(0, b.x - a.x - 1)
+	quad.subdivide_depth = maxi(0, b.y - a.y - 1)
+	mesh = quad
+	position = Vector3((lo.x + hi.x) * 0.5, TERRAIN_LIFT, (lo.y + hi.y) * 0.5)
+	var area := f.area()
+	_mat.set_shader_parameter(
+		"field_rect", Vector4(area.position.x, area.position.y, area.size.x, area.size.y)
+	)
+	_ground_tex = null
+	_upload()
+
+
+## Heights changed: the texture follows (at most every [constant GROUND_EVERY_MS] ms).
+func mark_ground() -> void:
+	_ground_dirty = true
+	if Time.get_ticks_msec() - _ground_at >= GROUND_EVERY_MS:
+		_upload()
+
+
+func _process(_delta: float) -> void:
+	if _ground_dirty and Time.get_ticks_msec() - _ground_at >= GROUND_EVERY_MS:
+		_upload()
+
+
+func _upload() -> void:
+	_ground_dirty = false
+	_ground_at = Time.get_ticks_msec()
+	if _field == null:
+		return
+	var img := Image.create_from_data(
+		_field.cols, _field.rows, false, Image.FORMAT_RF, _field.heights.to_byte_array()
+	)
+	if _ground_tex == null or _ground_tex.get_size() != Vector2(img.get_size()):
+		_ground_tex = ImageTexture.create_from_image(img)
+		_mat.set_shader_parameter("heights", _ground_tex)
+	else:
+		_ground_tex.update(img)
