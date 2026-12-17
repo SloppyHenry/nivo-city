@@ -18,7 +18,29 @@ in nivo-city-server. Local games (single player and hosting): see "Local game" b
 
 Reconnect after the stream closes (token expired, ban, game server restarted).
 
+## Pairing with the Nivo account (first choice)
+
+A game where the player is logged in with the Nivo account (Settings → "Handy-App") asks the
+coordinator for a pairing code (`POST /konto/kopplung/neu {geraet_token}`) and shows it as
+QR code `nivo://konto/<code>` (5 minutes, once). Without a login the game shows no code.
+
+1. The app redeems it: `POST /konto/kopplung/einloesen {code, geraet}` → `{geraet_token, konto,
+   nick}`, a device login of the phone for the account (listed and revocable like any device).
+2. The game reports where the account plays: `POST /konto/ort {geraet_token, ziel, adressen?,
+   relay?, name?}` when joining a server (`ziel` = the server's `konten_ziel`) or while a local
+   game runs (`ziel` = `nivo://handy/<id>` of its phone endpoint, with addresses and relay);
+   `ziel: ""` on leaving. Renewed every minute, lapses after 150 s.
+3. The app asks every few seconds: `POST /konto/ort/holen {geraet_token}`. On a change it gets
+   a token for that target (`POST /konto/geraet/token {geraet_token, server: ziel}`) and connects:
+   a server as under "Connecting", a local game as below with `{"typ":"handy","token"}`
+   instead of the key. The local game accepts the token only for its own endpoint and only for
+   the account logged in there. Targets the app cannot reach (`wss://…` without remote access)
+   show a hint.
+
 ## Local game (pairing QR code)
+
+Fallback for games without internet: the key pairing below. Settings shows it folded away
+under "Ohne Internet koppeln".
 
 A game with a local player (single player or hosting) opens a phone-only iroh endpoint
 (`HandyHost`, Rust `fern/handy.rs`) with its own key `user://handy/iroh.key`, so the ID is the

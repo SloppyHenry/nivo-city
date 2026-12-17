@@ -202,6 +202,11 @@ func _close_login() -> void:
 func _on_answer(map: Dictionary, dir: String) -> void:
 	_drop_probe()
 	status.text = "Lade „%s“ …" % str(map.get("name", ""))
+	# Nivo account: tell the coordinator where we play, so the phone app follows.
+	if JoinRules.is_central_id(str(account.get("konto", ""))):
+		var target := ServiceAccountClient.target_of_token(str(account.get("sitzung", "")))
+		if not target.is_empty():
+			NivoPlace.report(get_tree(), {"ziel": target, "name": str(map.get("name", ""))})
 	join_ready.emit(dir)
 
 

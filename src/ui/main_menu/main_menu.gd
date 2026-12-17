@@ -53,6 +53,7 @@ func _ready() -> void:
 	# silently (the account's saves), otherwise the storage without an account applies.
 	# Logging in is only required in multiplayer ([MultiplayerScreen]).
 	LocalAccounts.resume()
+	NivoPlace.report(get_tree(), {})  # back in the menu: no longer in a game
 	MainMenuChrome.add_tagline(self, _logo)
 	_add_card()
 

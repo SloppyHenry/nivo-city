@@ -100,6 +100,50 @@ impl IrohServer {
         });
     }
 
+    /// Lets the phone app of Nivo account [param konto] (`k<number>`) in with a token for
+    /// this endpoint; "" = nobody (the key pairing keeps working).
+    #[func]
+    fn set_account(&self, konto: GString, nick: GString, name: GString) {
+        let Some(g) = &self.gastgeber else {
+            return;
+        };
+        let mut z = sperre(&g.konto);
+        z.konto = konto.to_string();
+        z.nick = nick.to_string();
+        z.name = name.to_string();
+    }
+
+    /// Fetches the coordinator key for account tokens in the background ([param cache_path]:
+    /// absolute file, keeps it for offline starts; [param koordinator] "" = default).
+    #[func]
+    fn load_account_key(&self, koordinator: GString, cache_path: GString) {
+        let Some(g) = self.gastgeber.clone() else {
+            return;
+        };
+        let ko = if koordinator.is_empty() {
+            crate::fern::koordinator()
+        } else {
+            koordinator.to_string()
+        };
+        let cache = std::path::PathBuf::from(cache_path.to_string());
+        crate::fern::laufzeit().spawn(async move {
+            if let Some(k) = crate::fern::konto::schluessel_laden(&ko, &cache).await {
+                sperre(&g.konto).schluessel = Some(k);
+            }
+        });
+    }
+
+    /// JSON for the coordinator's "where am I" report: {ziel, adressen, relay}.
+    #[func]
+    fn phone_target_json(&self) -> GString {
+        let Some(g) = &self.gastgeber else {
+            return "{}".into();
+        };
+        let adressen = crate::fern::melden::adressen(&g.endpoint.addr());
+        let v = json!({"ziel": format!("{}{}", crate::fern::konto::ZIEL, g.id), "adressen": adressen, "relay": g.relay});
+        v.to_string().as_str().into()
+    }
+
     /// Text of the pairing QR code; "" without pairing.
     #[func]
     fn pairing_link(&self) -> GString {

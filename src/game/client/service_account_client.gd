@@ -94,6 +94,15 @@ static func _with_device(b: Dictionary, body: Dictionary) -> Dictionary:
 	return b
 
 
+## Target server (`aud`) of a coordinator token; "" if unreadable.
+static func target_of_token(token: String) -> String:
+	var part := token.get_slice(".", 0).replace("-", "+").replace("_", "/")
+	while part.length() % 4 != 0:
+		part += "="
+	var data: Variant = JSON.parse_string(Marshalls.base64_to_raw(part).get_string_from_utf8())
+	return str((data as Dictionary).get("aud", "")) if data is Dictionary else ""
+
+
 ## Session from a coordinator token: {konto, nick, sitzung, ablauf, bestaetigt}.
 ## The content (`sub`, `name`, `exp`) is Base64url JSON before the dot; it is verified at the server.
 static func login_of_token(token: String) -> Dictionary:
@@ -188,6 +197,15 @@ func fetch_token(device: String) -> void:
 	var url := "%s/konto/geraet/token" % _base
 	if _http.request(url, headers, HTTPClient.METHOD_POST, body) != OK:
 		_fetching = false
+		finished.emit({"feld": "", "text": SILENT_TEXT})
+
+
+## Any coordinator call with the device login (pairing code, place); [signal finished] gets
+## the response as it is (errors as {feld, text}).
+func post_raw(path: String, body: Dictionary) -> void:
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	var url := "%s/%s" % [_base, path]
+	if _http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		finished.emit({"feld": "", "text": SILENT_TEXT})
 
 

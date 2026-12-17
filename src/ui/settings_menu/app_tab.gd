@@ -1,24 +1,37 @@
 class_name AppTab
 extends VBoxContainer
-## "Handy-App" tab: two QR codes. "Laden" leads to the NivOS download page (iPhones to the
-## App Store, Android phones to their download); "Koppeln" signs the app straight into the
-## running local game ([HandyHost]) and the app keeps it as a session.
+## "Handy-App" tab: "Laden" leads to the NivOS download page; "Koppeln" pairs the app with
+## the Nivo account (only when logged in, [CentralLogin]): the app then follows the player
+## into every game. The key pairing of the running local game ([HandyHost]) stays folded
+## away as the fallback for games without internet.
 
 ## Download page; it picks the store by the phone's system.
 const PAGE := "https://www.nivo-game.de/app"
 ## Pixels per QR module and light border in modules (the scanner needs 4).
 const MODULE_PX := 2
 const QUIET := 4
-const NO_GAME := "Im laufenden Spiel erscheint hier der Code, mit dem sich die App direkt anmeldet."
-const PAIR_HINT := "In NivOS „Code scannen“ wählen. Wer diesen Code hat, spielt als du: nicht teilen."
+const NO_GAME := "Nur im laufenden Spiel: koppelt das Handy mit diesem Spiel, auch ohne Internet."
+const PAIR_HINT := "Nur ohne Internet nötig. Wer diesen Code hat, spielt als du: nicht teilen."
+const SIGNED_OUT := "Melde dich zuerst mit deinem Nivo-Konto an. Dann erscheint hier der Code."
+const ACCOUNT_HINT := "In NivOS scannen. Einmal gekoppelt, folgt die App dir in jedes Spiel."
 
 var _pair_code: TextureRect
 var _pair_text: Label
 var _renew: Button
 var _shown_link: String = ""
+## Pairing with the Nivo account (first choice).
+var _account_code: TextureRect
+var _account_text: Label
+var _login_button: Button
+var _offline_button: Button
+var _offline: VBoxContainer
+## Device token the shown code belongs to and when it lapses (Unix seconds).
+var _code_for: String = ""
+var _code_until: float = 0.0
+var _asking: bool = false
 
 
-## Builds both codes; the pairing one follows the game ([method _process]).
+## Builds the codes; they follow login and game ([method _process]).
 func _ready() -> void:
 	add_theme_constant_override("separation", 16)
 	var intro := Label.new()
@@ -34,18 +47,33 @@ func _ready() -> void:
 	code.texture = ImageTexture.create_from_image(image(PAGE))
 	download.add_child(code)
 	download.add_child(_dim(PAGE))
-	var pair := _column(row, "2. Mit diesem Spiel koppeln")
+	var account := _column(row, "2. Mit deinem Nivo-Konto koppeln")
+	_account_code = _code_rect()
+	account.add_child(_account_code)
+	_account_text = _wrapped(account)
+	_login_button = Button.new()
+	_login_button.text = "Anmelden …"
+	_login_button.pressed.connect(_on_login)
+	account.add_child(_login_button)
+	_build_offline()
+	_refresh()
+
+
+## The key pairing of the running game, folded away: only for games without internet.
+func _build_offline() -> void:
+	_offline_button = Button.new()
+	_offline_button.text = "Ohne Internet koppeln …"
+	_offline_button.pressed.connect(func() -> void: _offline.visible = not _offline.visible)
+	add_child(_offline_button)
+	_offline = _column(self, "Notlösung: mit diesem Spiel koppeln (ohne Internet)")
+	_offline.visible = false
 	_pair_code = _code_rect()
-	pair.add_child(_pair_code)
-	_pair_text = _dim("")
-	_pair_text.custom_minimum_size.x = 260
-	_pair_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pair.add_child(_pair_text)
+	_offline.add_child(_pair_code)
+	_pair_text = _wrapped(_offline)
 	_renew = Button.new()
 	_renew.text = "Neuen Code erzeugen (alte Handys abmelden)"
 	_renew.pressed.connect(_on_renew)
-	pair.add_child(_renew)
-	_refresh()
+	_offline.add_child(_renew)
 
 
 func _process(_delta: float) -> void:
@@ -54,6 +82,7 @@ func _process(_delta: float) -> void:
 
 
 func _refresh() -> void:
+	_refresh_account()
 	var host := HandyHost.active
 	var link := "" if host == null else host.pairing_link()
 	_renew.visible = host != null
@@ -69,10 +98,66 @@ func _refresh() -> void:
 	_pair_text.text = PAIR_HINT + ("\nVerbunden: %d Handy(s)" % count if count > 0 else "")
 
 
+## Without a Nivo account no code at all; with one a fresh code from the coordinator.
+func _refresh_account() -> void:
+	var device := CentralLogin.read()
+	_login_button.visible = device.is_empty()
+	if device.is_empty():
+		_account_code.texture = null
+		_account_text.text = SIGNED_OUT
+		_code_for = ""
+		return
+	var now := Time.get_unix_time_from_system()
+	if _asking or (_code_for == str(device["geraet"]) and now < _code_until - 15.0):
+		return
+	_asking = true
+	_account_text.text = "Code wird geholt …"
+	var web := ServiceAccountClient.new()
+	add_child(web)
+	web.open(str(device["koordinator"]))
+	web.finished.connect(_on_code.bind(web, str(device["geraet"])))
+	web.post_raw("konto/kopplung/neu", {"geraet_token": device["geraet"]})
+
+
+func _on_code(result: Dictionary, web: Node, device: String) -> void:
+	web.queue_free()
+	_asking = false
+	_code_for = device
+	if not result.has("link"):
+		_account_code.texture = null
+		_account_text.text = str(result.get("text", "Koordinator nicht erreichbar."))
+		_code_until = Time.get_unix_time_from_system() + 30.0  # try again later
+		return
+	_code_until = float(result.get("bis", 0))
+	_account_code.texture = ImageTexture.create_from_image(image(str(result["link"])))
+	var until := Time.get_time_string_from_unix_time(int(_code_until)).left(5)
+	_account_text.text = "%s\nGilt bis %s (UTC), dann kommt ein neuer." % [ACCOUNT_HINT, until]
+
+
+func _on_login() -> void:
+	var login := LoginScreen.central(FernAddress.coordinator(), "", "", 0)
+	login.signed_in.connect(
+		func(_r: Dictionary) -> void:
+			login.queue_free()
+			if HandyHost.active != null:
+				HandyHost.active.refresh_account()
+	)
+	login.closed.connect(login.queue_free)
+	get_tree().root.add_child(login)
+
+
 func _on_renew() -> void:
 	if HandyHost.active != null:
 		HandyHost.active.new_pairing()
 		_refresh()
+
+
+func _wrapped(parent: Control) -> Label:
+	var l := _dim("")
+	l.custom_minimum_size.x = 260
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+	return l
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
