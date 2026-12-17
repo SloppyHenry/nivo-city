@@ -166,7 +166,12 @@ impl InteriorPlanNative {
                         (r.rect[3] - r.rect[1]) as f32,
                     ),
                 );
-                vdict! { "name" => &GString::from(r.name), "rect" => rect }.to_variant()
+                vdict! {
+                    "name" => &GString::from(r.name),
+                    "rect" => rect,
+                    "ebene" => r.ebene as i64,
+                }
+                .to_variant()
             })
             .collect();
         vdict! {

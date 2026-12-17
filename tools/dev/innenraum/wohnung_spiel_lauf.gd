@@ -58,6 +58,9 @@ func _visit_house() -> void:
 	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
 	await _wait(1.5)
 	await _shot("haus_2_innen")
+	_face(atan2(-rein.x, -rein.z))
+	await _wait(0.8)
+	await _shot("haus_2b_zur_tuer")
 	var flat := _game.streamer.room_of(_game.flats.site)
 	var plan: Dictionary = (flat.model as InteriorFlatModel).plan
 	var size: Vector3 = plan["size"]
@@ -127,6 +130,9 @@ func _visit(site: int, label: String) -> void:
 	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
 	await _wait(1.5)
 	await _shot(label + "_2_innen")
+	_face(atan2(-rein.x, -rein.z))
+	await _wait(0.8)
+	await _shot(label + "_2b_zur_tuer")
 	var flat := s.room_of(_game.flats.site)
 	var size: Vector3 = (flat.model as InteriorFlatModel).plan["size"]
 	av.position = flat.to_global(Vector3(size.x * 0.5, 0.3, size.z - 1.6))

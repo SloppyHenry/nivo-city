@@ -9,7 +9,7 @@ const LEAF_HEIGHT := 2.15
 const LEAF_THICK := 0.05
 const UNITS := "res://resources/interiors/einheiten.json"
 ## Most storeys of a house plan.
-const HOUSE_LEVELS := 3
+const HOUSE_LEVELS := 6
 
 ## Listed as homes in the catalog but businesses: never sold as a home.
 const NOT_HOMES: Array[String] = ["motel", "jazzclub", "plattenladen", "huette_laden"]
@@ -113,7 +113,16 @@ static func leaf(
 	knob.mesh = sphere
 	knob.position = Vector3(width - 0.12, 1.0, -LEAF_THICK)
 	hinge.add_child(knob)
-	if not label.is_empty():
+	if label.is_empty():  # the inner leaf stays shut: the camera must not look out into nothing
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(width + 0.2, LEAF_HEIGHT + 0.3, 0.12)
+		shape.shape = b
+		shape.position = Vector3(0, LEAF_HEIGHT * 0.5, -0.08)
+		body.add_child(shape)
+		root.add_child(body)
+	else:
 		var text := Label3D.new()
 		text.text = label
 		text.font_size = 40
