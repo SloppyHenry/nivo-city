@@ -1,7 +1,8 @@
 extends SceneTree
 ## Map editor frame: free map area per tool, one screenshot per tool, clipping check.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
-##     --script tools/dev/ui/ui_editor_flaeche.gd [-- tag:<name> size:1600x900]
+##     --script tools/dev/ui/ui_editor_flaeche.gd [-- tag:<name> size:1600x900 deck]
+## size: emulates the canvas of that window (the screen may not fit it); deck: Steam Deck profile.
 ## Output "FLAECHE <tool> frei <pct> %" per tool, "FLAECHE ABGESCHNITTEN <node>" for panels
 ## outside the screen; pictures go to .tmp/shots/editor_<tag>_<w>x<h>_<tool>.png.
 ## Untyped: with --script the autoloads aren't there yet at compile time.
@@ -11,21 +12,28 @@ const STEP := 2.0
 var _tag := "jetzt"
 var _bad := 0
 var _fail := 0
+var _size := Vector2i.ZERO
 
 
 func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("tag:"):
 			_tag = a.substr(4)
+		if a == "deck":
+			OS.set_environment("SteamDeck", "1")  # forces the Steam Deck profile
+			_tag += "_deck"
 		if a.begins_with("size:"):
 			var wh := a.substr(5).split("x")
-			root.size = Vector2i(int(wh[0]), int(wh[1]))
+			_size = Vector2i(int(wh[0]), int(wh[1]))
 	change_scene_to_file("res://src/build/build_world.tscn")
 	_run()
 
 
 func _run() -> void:
 	await _frames(320)
+	if _size != Vector2i.ZERO:
+		_emulate(_size)
+		await _frames(30)
 	var bm: Node = current_scene.get_node_or_null("BuildMode")
 	if bm == null:
 		print("FLAECHE FEHLER keine BuildMode-Szene")
@@ -48,9 +56,19 @@ func _run() -> void:
 	dock.call("set_tool", &"select")
 	dock.emit_signal("tool_selected", &"select")
 	await _frames(5)
+	_sizes(dock)
 	await _extras(bm, dock)
 	print("FLAECHE ERGEBNIS abgeschnitten=%d fehler=%d" % [_bad, _fail])
 	quit(0 if _bad + _fail == 0 else 1)
+
+
+## The screen may be smaller than [param size]: draws the canvas that window would get
+## (640×360 times the integer scale, widened to its aspect) into the current window.
+func _emulate(size: Vector2i) -> void:
+	var k := floori(minf(size.x / 640.0, size.y / 360.0))
+	root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_size = size / maxi(k, 1)
 
 
 ## Share of the screen no visible panel covers (sampled every STEP canvas pixels).
@@ -104,9 +122,27 @@ func _clipped(layer: Node, id: StringName) -> void:
 
 func _shot(id: StringName) -> void:
 	await _frames(3)
-	var size: Vector2i = root.get_window().size
+	var size: Vector2i = _size if _size != Vector2i.ZERO else DisplayServer.window_get_size()
 	var path := "res://.tmp/shots/editor_%s_%dx%d_%s.png" % [_tag, size.x, size.y, id]
 	root.get_texture().get_image().save_png(path)
+
+
+## Smallest font and smallest button of the frame in canvas pixels (frame scale included).
+func _sizes(dock: Node) -> void:
+	var k: float = dock.get("ui_scale")
+	var font := 99
+	var side := 99.0
+	for n: Node in dock.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree():
+			continue
+		if c is Label or c is Button:
+			font = mini(font, c.get_theme_font_size("font_size"))
+		if c is Button:
+			side = minf(side, minf(c.size.x, c.size.y))
+	print(
+		"FLAECHE KLEINSTE Schrift %.1f px, Knopf %.1f px (Rahmen x%.2f)" % [font * k, side * k, k]
+	)
 
 
 ## Real input: click a house (properties open), Esc (closed), U (overview map),

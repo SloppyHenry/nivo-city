@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/abnahme/b6_pad_test.gd
 ## Output "B6 PAD ok|FEHLER <Name>", final line "B6 PAD ERGEBNIS n/m".
 
+const PadFrame := preload("res://tools/dev/abnahme/b6_pad_frame.gd")
 var _bm: Node = null
 var _b6: Object = null
 var _pad: Object = null
@@ -39,7 +40,7 @@ func _run() -> void:
 	await _test_camera()
 	await _test_tools()
 	await _test_start()
-	await _test_menu()
+	await PadFrame.run(self)
 	await _test_ready()
 	await _test_zoom()
 	await _test_play_mode()
@@ -198,14 +199,6 @@ func _test_start() -> void:
 	_button(JOY_BUTTON_Y)
 	await _frames(10)
 	_check("Y wiederholt", bool((_map.get("player_start") as Dictionary).get("gesetzt", false)))
-
-
-func _test_menu() -> void:
-	var maps: Object = _bm.get("maps")
-	_button(JOY_BUTTON_START)
-	_check("Start öffnet Kartenmenü", bool(maps.get("menu").get("visible")))
-	_button(JOY_BUTTON_B)
-	_check("B schließt Kartenmenü", not bool(maps.get("menu").get("visible")))
 
 
 func _test_ready() -> void:

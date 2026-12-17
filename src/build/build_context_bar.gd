@@ -15,6 +15,8 @@ const ALL := "Alle"
 ## Widest allowed width (set by [BuildDock] from the screen size).
 var max_width := 400.0
 var slot := VBoxContainer.new()
+## Without a keyboard at hand (Steam Deck) the search field stays hidden; the kind chips stay.
+var search_field := true
 
 var _tool: StringName = &""
 var _search_on := false
@@ -25,7 +27,7 @@ var _active_key := ""
 var _items_cache := {}
 var _head := HBoxContainer.new()
 var _search := LineEdit.new()
-var _chips := HBoxContainer.new()
+var _chips := HFlowContainer.new()
 var _scroll := ScrollContainer.new()
 var _cards := HBoxContainer.new()
 
@@ -46,11 +48,13 @@ func _init() -> void:
 	_search.add_theme_stylebox_override("focus", NeonMenuStyle.stepper_box(true))
 	_search.text_changed.connect(_on_search)
 	_head.add_child(_search)
-	_chips.add_theme_constant_override("separation", 2)
+	_chips.add_theme_constant_override("h_separation", 2)
+	_chips.add_theme_constant_override("v_separation", 2)
 	_head.add_child(_chips)
 	_scroll.name = "Karten"
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.follow_focus = true
 	_scroll.custom_minimum_size.y = BuildDockLayout.CARD.y + 2.0
 	_cards.add_theme_constant_override("separation", 3)
 	_scroll.add_child(_cards)
@@ -92,6 +96,7 @@ func mark(key: String) -> void:
 
 func _render() -> void:
 	_head.visible = _search_on
+	_search.visible = search_field
 	_scroll.visible = _cards_on
 	if _search_on:
 		_render_chips()
@@ -147,15 +152,26 @@ func _render_cards() -> void:
 ## Shrinks or grows the bar to its content; hides it without content.
 func refit() -> void:
 	var any := _cards_on or _search_on
+	if _search_on:
+		var rest := max_width - (_search.size.x + 3.0 if _search.visible else 0.0)
+		_fit_flow(_chips, rest)
 	for bar: Node in slot.get_children():
 		var c := bar as Control
 		if c == null or not c.visible:
 			continue
 		any = true
 		if c is FlowContainer:
-			c.custom_minimum_size.x = minf(_row_width(c), max_width)
+			_fit_flow(c, max_width)
 	slot.visible = slot.get_children().any(func(n: Node) -> bool: return (n as Control).visible)
 	visible = any
+
+
+## A flow is as wide as its row, at most [param w]; flows inside it first.
+static func _fit_flow(c: Control, w: float) -> void:
+	for n: Node in c.get_children():
+		if n is FlowContainer:
+			_fit_flow(n as Control, w)
+	c.custom_minimum_size.x = minf(_row_width(c), w)
 
 
 ## Width of all visible children of [param c] side by side.

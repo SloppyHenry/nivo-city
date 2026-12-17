@@ -17,6 +17,26 @@ const TEXTS := {
 }
 
 
+## What A does per tool on the gamepad (the rest of the pad line is the same everywhere).
+const PAD_ACTION := {
+	&"select": "wählen",
+	&"street": "Punkt setzen",
+	&"house": "setzen",
+	&"district": "Block füllen",
+	&"green": "setzen",
+	&"terrain": "formen",
+	&"start": "Start setzen",
+	&"stop": "Haltestelle",
+	&"demolish": "abreißen",
+}
+## Pad line in Xbox names ([PadGlyphs] shows the pad in use).
+const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte · L3: Übersicht"
+
+
+static func pad_of(id: StringName) -> String:
+	return PAD_LINE % str(PAD_ACTION.get(id, "–"))
+
+
 static func text_of(id: StringName) -> String:
 	return str(TEXTS.get(id, ""))
 

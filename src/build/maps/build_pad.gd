@@ -105,6 +105,9 @@ func _button(joy: InputEventJoypadButton) -> bool:
 		if index == JOY_BUTTON_A and _root() == null:
 			_click(false)
 		return true
+	var root := _root()
+	if (root == null or root == dock.pad_focus) and BuildDockPad.button(dock, index):
+		return true
 	match index:
 		JOY_BUTTON_A:
 			if not _press_focused():
@@ -131,6 +134,9 @@ func _button(joy: InputEventJoypadButton) -> bool:
 			var fn := toggle_mode
 			if fn.is_valid():
 				fn.call()
+		JOY_BUTTON_RIGHT_STICK:
+			if plan.is_valid():
+				plan.call()
 		JOY_BUTTON_DPAD_UP:
 			_dpad(Vector2i(0, -1))
 		JOY_BUTTON_DPAD_DOWN:

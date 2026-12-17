@@ -105,7 +105,7 @@ func select_green_mode(i: int) -> void:
 
 
 func _section(id: String, nodes: Array) -> void:
-	var box := HBoxContainer.new()
+	var box := HFlowContainer.new()
 	for n: Control in nodes:
 		box.add_child(n)
 	add_child(box)

@@ -39,11 +39,17 @@ const TOOLS: Array = [
 const CATALOG := {&"house": true, &"green": true, &"district": false, &"stop": false}
 ## Seconds a message (start tool, gamepad) replaces the tool's hint.
 const MESSAGE_TIME := 3.0
+## Steam Deck profile: the whole frame larger (7-inch screen, thumbs instead of a mouse).
+const DECK_SCALE := 1.5
 
 var tools: BuildToolList
 var context: BuildContextBar
 var props: BuildPropsPanel
 var minimap: PanelContainer
+## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
+var pad_focus: Control
+## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
+var ui_scale := 1.0
 var _current_tool: StringName = &"select"
 var _top: Dictionary
 var _bar: Dictionary
@@ -63,13 +69,14 @@ func connect_all(callbacks: Array) -> void:
 
 func _ready() -> void:
 	theme = UiTheme.build()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_scale = DECK_SCALE if PadDevice.is_steam_deck() else 1.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top = BuildDockFrame.top_bar(self, _menu_callbacks())
 	tools = BuildToolList.new(TOOLS)
 	tools.tool_pressed.connect(_on_tool_pressed)
 	BuildDockFrame.rail(self, tools)
 	context = BuildContextBar.new()
+	context.search_field = ui_scale == 1.0
 	context.item_chosen.connect(_on_card)
 	BuildDockFrame.context(self, context)
 	props = BuildDockFrame.properties(self)
@@ -106,9 +113,14 @@ func _process(delta: float) -> void:
 			_show_hint()
 
 
-## The context bar must leave the overview map free.
+## Covers the screen (scaled by [member ui_scale]); the context bar leaves the overview free.
 func _fit() -> void:
-	var w := get_viewport().get_visible_rect().size.x - 2.0 * BuildDockLayout.MARGIN
+	var vp := get_viewport().get_visible_rect().size
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
+	scale = Vector2.ONE * ui_scale
+	size = vp / ui_scale
+	var w := size.x - 2.0 * BuildDockLayout.MARGIN
 	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
 	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
 
@@ -140,12 +152,28 @@ func choose_index(index: int) -> bool:
 func set_status(text: String) -> void:
 	if _bar.is_empty():
 		return
-	(_bar["hint"] as Label).text = text
+	InputHint.attach(_bar["hint"] as Label, text, text)
 	_message_ttl = MESSAGE_TIME
 
 
+## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
 func _show_hint() -> void:
-	(_bar["hint"] as Label).text = BuildHelp.text_of(_current_tool)
+	var head := tool_name(_current_tool) + "  ·  "
+	InputHint.attach(
+		_bar["hint"] as Label,
+		head + BuildHelp.text_of(_current_tool),
+		head + BuildHelp.pad_of(_current_tool)
+	)
+
+
+## Popup of the "Karte" menu in the top bar.
+func map_popup() -> PopupMenu:
+	return (_top["menu"] as MenuButton).get_popup()
+
+
+func open_map_menu() -> void:
+	(_top["menu"] as MenuButton).show_popup()
+	map_popup().set_focused_item(0)
 
 
 ## Ground point and terrain height under the pointer (null = pointer off the map).
@@ -184,6 +212,8 @@ func set_tool(id: StringName) -> void:
 	context.show_tool(id, CATALOG.has(id), bool(CATALOG.get(id, false)))
 	if id != &"select":
 		props.close()
+	if pad_focus != null:
+		BuildDockPad.leave(self)
 	_message_ttl = 0.0
 	_show_hint()
 
