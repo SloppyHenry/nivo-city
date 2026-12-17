@@ -99,7 +99,7 @@ func test_whole_house_has_stairs_and_is_for_sale_whole() -> void:
 	var addr := "altstadt/haus_erker@4,8#0.3"
 	var plan := InteriorFlatModel.plan_of(addr, Vector2(6.5, 11.5))
 	assert_eq(int(plan["etagen"]), 3)
-	assert_gt((plan["size"] as Vector3).y, float(plan["ebene"]) * 2.5)
+	assert_true((plan["size"] as Vector3).y > float(plan["ebene"]) * 2.5)
 	var offer: Dictionary = ClassDB.class_call_static(FlatInfo.NATIVE, &"flat_offer", addr)
 	assert_true(str(offer["name"]).ends_with("Stadthaus"))
 	var offers: Array = ClassDB.class_call_static(
