@@ -58,6 +58,9 @@ func _visit_house() -> void:
 	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
 	await _wait(1.5)
 	await _shot("haus_2_innen")
+	_face(atan2(-rein.x, -rein.z))
+	await _wait(0.8)
+	await _shot("haus_2b_zur_tuer")
 	var flat := _game.streamer.room_of(_game.flats.site)
 	var plan: Dictionary = (flat.model as InteriorFlatModel).plan
 	var size: Vector3 = plan["size"]
@@ -74,6 +77,7 @@ func _visit_house() -> void:
 	_face(atan2(window.x, window.z))
 	await _wait(1.0)
 	await _shot("haus_3_oben")
+	await _measure("Haus oben", flat)
 	print("Haus oben: Figur y ", snappedf(av.position.y - flat.global_position.y, 0.01))
 	av.position = flat.to_global(flat.door_point() + Vector3(0, 0.3, 1.0))
 	await _wait(0.5)
@@ -127,6 +131,9 @@ func _visit(site: int, label: String) -> void:
 	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
 	await _wait(1.5)
 	await _shot(label + "_2_innen")
+	_face(atan2(-rein.x, -rein.z))
+	await _wait(0.8)
+	await _shot(label + "_2b_zur_tuer")
 	var flat := s.room_of(_game.flats.site)
 	var size: Vector3 = (flat.model as InteriorFlatModel).plan["size"]
 	av.position = flat.to_global(Vector3(size.x * 0.5, 0.3, size.z - 1.6))
@@ -134,6 +141,7 @@ func _visit(site: int, label: String) -> void:
 	_face(atan2(window.x, window.z))
 	await _wait(1.0)
 	await _shot(label + "_3_fenster")
+	await _measure(label + " Fenster", flat)
 	print(
 		label,
 		": Wohnung ",
@@ -191,6 +199,29 @@ func _go(goal: Vector3) -> void:
 		Input.action_press("move_forward")
 		await get_tree().physics_frame
 	Input.action_release("move_forward")
+
+
+## Frame times at the current view: with all lights of [param room], then without them.
+func _measure(label: String, room: Node) -> void:
+	var lights := room.find_children("*", "OmniLight3D", true, false)
+	var with := await _frames(2.0)
+	for l: Node in lights:
+		(l as Light3D).visible = false
+	var without := await _frames(2.0)
+	for l: Node in lights:
+		(l as Light3D).visible = true
+	print(
+		"MESSUNG %s: %d Lichter, %.1f ms mit, %.1f ms ohne" % [label, lights.size(), with, without]
+	)
+
+
+func _frames(sec: float) -> float:
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	while Time.get_ticks_usec() - t0 < sec * 1000000.0:
+		await get_tree().process_frame
+		n += 1
+	return (Time.get_ticks_usec() - t0) / 1000.0 / maxi(n, 1)
 
 
 func _face(yaw: float) -> void:

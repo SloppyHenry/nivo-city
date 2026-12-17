@@ -44,6 +44,7 @@ static func of(placements: Array[GlbPlacement]) -> FlatMarket:
 				{
 					"haus": InteriorGame.site_id(key, p.transform),
 					"modell": p.model.capitalize(),
+					"schluessel": key,
 					"lage": str(AREAS.get(p.group, p.group.capitalize())),
 					"x": p.transform.origin.x,
 					"z": p.transform.origin.z,
@@ -96,7 +97,7 @@ func overview(core: ServerCore, me: String) -> Array:
 				row["selbst"] += 1
 			if bool(f["zu_verkaufen"]) and (row["ab_preis"] == 0 or f["preis"] < row["ab_preis"]):
 				row["ab_preis"] = int(f["preis"])
-		for k: String in ["haus", "modell", "lage", "x", "z"]:
+		for k: String in ["haus", "modell", "schluessel", "lage", "x", "z"]:
 			row[k] = h[k]
 		var counts: PackedInt32Array = h["zaehlung"]
 		var whole := counts.size() == 1 and counts[0] < 0

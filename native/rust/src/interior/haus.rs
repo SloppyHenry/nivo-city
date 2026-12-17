@@ -279,7 +279,7 @@ mod tests {
         let z = zuschnitt(&a);
         assert!(z.name().ends_with("Stadthaus"));
         assert!(super::super::wohnung::preis(&a) > 0);
-        assert!(adresse("altstadt/h@1,2#0.5").is_none());
+        assert!(adresse("altstadt/h@1,2#0.7").is_none());
         let hut = zuschnitt(&adresse("slums/h@1,2#0.1").unwrap());
         assert!(hut.ganz && hut.etagen == 1 && hut.name().contains("Hütte"));
     }

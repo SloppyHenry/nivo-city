@@ -14,12 +14,16 @@ pub(super) const P: f64 = 0.1;
 pub(super) const TUER: f64 = 1.0;
 pub(super) const INNENTUER: f64 = 0.9;
 const TUER_H: f64 = 2.2;
+/// Most distance between two ceiling lights.
+const LICHT_ABSTAND: f64 = 5.5;
 
 #[derive(Clone, Debug)]
 pub struct Raum {
     pub name: &'static str,
     /// x0, z0, x1, z1
     pub rect: [f64; 4],
+    /// Storey of the room (houses; 0 in an apartment).
+    pub ebene: usize,
 }
 
 #[derive(Default, Debug)]
@@ -90,13 +94,25 @@ impl Grundriss {
         );
     }
 
+    /// Room [name] over [rect] on the current level, with ceiling lights about every
+    /// [`LICHT_ABSTAND`] metres so big rooms are lit to their corners.
     pub(super) fn raum(&mut self, name: &'static str, rect: [f64; 4]) {
-        self.lights.push([
-            (rect[0] + rect[2]) * 0.5,
-            self.oy + self.hoehe - 0.5,
-            (rect[1] + rect[3]) * 0.5,
-        ]);
-        self.raeume.push(Raum { name, rect });
+        let (w, d) = (rect[2] - rect[0], rect[3] - rect[1]);
+        let (nx, nz) = (
+            (w / LICHT_ABSTAND).ceil().max(1.0),
+            (d / LICHT_ABSTAND).ceil().max(1.0),
+        );
+        for i in 0..nx as usize {
+            for k in 0..nz as usize {
+                self.lights.push([
+                    rect[0] + w * (i as f64 + 0.5) / nx,
+                    self.oy + self.hoehe - 0.5,
+                    rect[1] + d * (k as f64 + 0.5) / nz,
+                ]);
+            }
+        }
+        let ebene = (self.oy / self.hoehe.max(0.1)).round() as usize;
+        self.raeume.push(Raum { name, rect, ebene });
     }
 }
 

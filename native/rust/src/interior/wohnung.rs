@@ -118,7 +118,7 @@ pub fn adresse(text: &str) -> Option<Adresse> {
     let (stock, nr) = einheit.split_once('.')?;
     let (stock, nr) = (stock.parse::<i64>().ok()?, nr.parse::<i64>().ok()?);
     let wohnung = (1..=199).contains(&stock) && (1..=99).contains(&nr);
-    let ganz = stock == 0 && (1..=4).contains(&nr);
+    let ganz = stock == 0 && (1..=6).contains(&nr);
     (wohnung || ganz).then(|| Adresse {
         haus: haus.to_string(),
         stock,
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(x.text(), "hochhaeuser/mt_wohn@120,-40#7.2");
         for bad in [
             "x#1.1",
-            "a/b@1,2#0.5",
+            "a/b@1,2#0.7",
             "a/b@1,2#1.0",
             "a/b@1,q#1.1",
             "a/b c@1,2#1.1",

@@ -4,8 +4,8 @@ extends InteriorGeneratedModel
 ## ([code]InteriorPlanNative.flat[/code], `interior/grundriss.rs`). Local frame: entrance
 ## door in the front wall at z = 0 (outward -z), the windows at the back.
 
-const FLAT_FILL := 1.2
-const FLAT_REACH := 8.5
+const FLAT_FILL := 1.4
+const FLAT_REACH := 7.5
 
 var plan: Dictionary = {}
 
@@ -85,9 +85,16 @@ func floor_data(_index: int, _with_shell: bool) -> Dictionary:
 	}
 
 
-## Room under local point [p] ("" outside every room).
+func size_y() -> float:
+	return (plan.get("size", Vector3(6, 3, 6)) as Vector3).y
+
+
+## Room under local point [p] on its storey ("" outside every room).
 func room_name(p: Vector3) -> String:
+	var level := floori(p.y / maxf(float(plan.get("ebene", size_y())), 0.1))
 	for r: Dictionary in plan.get("rooms", []):
+		if int(r.get("ebene", 0)) != level:
+			continue
 		if (r["rect"] as Rect2).has_point(Vector2(p.x, p.z)):
 			return str(r["name"])
 	return ""

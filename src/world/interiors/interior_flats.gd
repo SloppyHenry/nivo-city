@@ -14,6 +14,8 @@ const FADE := 0.3
 const LOAD_TIMEOUT_MS := 15000
 ## The plan reaches this far beyond the unit, so the windows sit outside the facade.
 const DEPTH_EXTRA := 1.2
+## Arrival this far behind the door, so the camera has room between figure and door.
+const STEP_IN := 1.2
 const PLATE_FREE := NeonPalette.NEON_CYAN
 const PLATE_MINE := NeonPalette.NEON_GREEN
 const PLATE_TAKEN := NeonPalette.NEON_PINK
@@ -217,7 +219,7 @@ func enter(d: Dictionary, body: Node3D) -> void:
 			door_local + Vector3(0, 0.25, 0.1), Vector3.BACK, 1.0, "", PLATE_FREE
 		)
 		flat.add_child(inner)
-		body.global_position = flat.to_global(flat.arrival())
+		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
 		InteriorHome._face(body, atan2(rein.x, rein.z))
 	await _fade_to(0.0)
 	busy = false
