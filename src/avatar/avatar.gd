@@ -12,6 +12,7 @@ var face: MonitorFace
 var motion: AvatarMotion
 var phone: AvatarPhone
 var gear: JobGear
+var footsteps: Footsteps
 var _v2_rig: V2Rig
 
 
@@ -33,6 +34,10 @@ func _init() -> void:
 	gear.name = "JobGear"
 	add_child(gear)
 	gear.setup(self, null)
+	footsteps = Footsteps.new()
+	footsteps.name = "Footsteps"
+	add_child(footsteps)
+	footsteps.setup(self)
 
 
 ## Builds (or rebuilds) the avatar from [param cfg].
