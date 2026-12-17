@@ -29,6 +29,8 @@ static func describe(info: Dictionary) -> String:
 		parts.append("%d°" % roundi(float(info["angle_deg"])))
 	if is_finite(info["radius"]):
 		parts.append("Radius %d m" % roundi(info["radius"]))
+	if info.has("end_height"):
+		parts.append("Höhe %+d m" % roundi(float(info["end_height"])))
 	parts.append("Steigung %d %%" % roundi(info["grade"] * 100.0))
 	if int(info["crossings"]) > 0:
 		parts.append("%d Kreuzung(en)" % info["crossings"])

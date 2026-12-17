@@ -68,8 +68,9 @@ func setup(
 	roads.editor.rebuilt.connect(func(_t: Array, lines: Array) -> void: on_roads_rebuilt(lines))
 	bar.brush_changed.connect(brush.configure)
 	_synced = map.terrain
-	if not map.terrain.is_empty():
-		_apply_everything()
+	if not map.terrain.is_empty():  # loaded map with terrain: everything onto it once
+		follow.set_field(field)
+		_changed(field.area(), field.area().get_center())
 
 
 func set_active(on: bool) -> void:
@@ -189,6 +190,7 @@ func generate(params: Dictionary) -> void:
 func _finish_generate() -> void:
 	gen.finish()
 	bar.set_progress(1.0)
+	SegmentProfile.clear_auto(_map)
 	_map.terrain = TerrainCodec.encode(field)
 	_synced = _map.terrain
 	_history.record("Gelände erzeugen", _gen_before, MapState.capture(_map))
@@ -276,12 +278,6 @@ func _enqueue(area: Rect2) -> void:
 			_follow_roads(area, area.get_center(), 0)
 			view.hold = false
 	)
-
-
-## Loaded map with terrain: puts everything onto the terrain once.
-func _apply_everything() -> void:
-	follow.set_field(field)
-	_changed(field.area(), field.area().get_center())
 
 
 ## Finishes encoding the last stroke: map and history get the new state.

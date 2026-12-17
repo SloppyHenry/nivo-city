@@ -17,8 +17,10 @@ static func to_plan(map: MapData, ground: GroundHeight) -> StreetPlanData:
 	var pos := {}
 	for n: Dictionary in map.nodes:
 		pos[int(n["id"])] = Vector3(float(n["x"]), float(n["y"]), float(n["z"]))
-	for s: Dictionary in map.segments:
+	for i: int in map.segments.size():
+		var s := map.segments[i]
 		var poly := _poly(s, pos)
+		poly.seg = i
 		match str(s["kind"]):
 			"gleis":
 				plan.tracks.append(poly)
@@ -50,6 +52,14 @@ static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
 	for q: Array in s["points"]:
 		p.points.append(Vector3(float(q[0]), float(q[2]), float(q[1])))
 	p.points.append(pos[int(s["b"])])
+	var prof: Variant = s.get(SegmentProfile.KEY)
+	if prof != null:
+		var line := PackedVector2Array()
+		for q: Vector3 in p.points:
+			line.append(Vector2(q.x, q.z))
+		if SegmentProfile.valid(prof, SegmentProfile.length(line)):
+			p.points = SegmentProfile.apply(line, prof)
+			p.fixed = true
 	return p
 
 

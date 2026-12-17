@@ -70,9 +70,12 @@ pub fn solve(field: &Field, lines: &[NetLine]) -> Vec<Vec<[f32; 3]>> {
         .collect()
 }
 
+/// Line ends per 1 m cell: (node index, position).
+type EndGrid = HashMap<(i64, i64), Vec<(usize, [f32; 2])>>;
+
 /// Node index of both ends per line, and the node count.
 fn cluster_ends(lines: &[NetLine]) -> (Vec<[usize; 2]>, usize) {
-    let mut grid: HashMap<(i64, i64), Vec<(usize, [f32; 2])>> = HashMap::new();
+    let mut grid: EndGrid = HashMap::new();
     let mut count = 0;
     let mut out = Vec::with_capacity(lines.len());
     for l in lines {
@@ -97,7 +100,7 @@ fn cell(q: [f32; 2]) -> (i64, i64) {
     ((q[0] / SNAP).floor() as i64, (q[1] / SNAP).floor() as i64)
 }
 
-fn find(grid: &HashMap<(i64, i64), Vec<(usize, [f32; 2])>>, q: [f32; 2]) -> Option<usize> {
+fn find(grid: &EndGrid, q: [f32; 2]) -> Option<usize> {
     let (cx, cz) = cell(q);
     let mut best: Option<(f32, usize)> = None;
     for dx in -1..=1 {
