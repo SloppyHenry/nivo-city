@@ -6,12 +6,11 @@ const MUSIC: String = "res://assets/audio/music/chill_lofi.wav"
 const AMBIENCE: String = "res://assets/audio/sfx/ambience_city.wav"
 const ENGINE: String = "res://assets/audio/sfx/engine_loop.wav"
 const HORN: String = "res://assets/audio/sfx/horn.wav"
-## Dog barks by size class: small, medium, large. Until the recordings are in,
-## all three use the synthetic bark.
+## Dog barks by size class: small, medium, large.
 const DOG_BARKS: Array[String] = [
-	"res://assets/audio/sfx/dog_bark.wav",
-	"res://assets/audio/sfx/dog_bark.wav",
-	"res://assets/audio/sfx/dog_bark.wav",
+	"res://assets/audio/sfx/dog_bark_small.wav",
+	"res://assets/audio/sfx/dog_bark_medium.wav",
+	"res://assets/audio/sfx/dog_bark_large.wav",
 ]
 const RAIN: String = "res://assets/audio/sfx/rain_loop.wav"
 const WIND: String = "res://assets/audio/sfx/wind_loop.wav"

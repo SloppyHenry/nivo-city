@@ -189,21 +189,6 @@ def engine_loop() -> None:
     save(ROOT / "sfx" / "engine_loop.wav", warm[n:2 * n])
 
 
-def ambience() -> None:
-    """City noise: deep, soft noise, 8 s, with a crossfade at the seam."""
-    rng = random.Random(3)
-    secs = 8.0
-    n = int(secs * RATE)
-    raw = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.04)
-    raw = lowpass(raw, 0.08)
-    fade = int(0.5 * RATE)
-    for i in range(fade):
-        k = i / fade
-        raw[i] = raw[i] * k + raw[n - fade + i] * (1.0 - k)
-    out = [v * 2.2 for v in raw[: n - fade]]
-    save(ROOT / "sfx" / "ambience_city.wav", out)
-
-
 def horn() -> None:
     secs = 0.6
     n = int(secs * RATE)
@@ -216,26 +201,8 @@ def horn() -> None:
     save(ROOT / "sfx" / "horn.wav", lowpass(out, 0.5))
 
 
-def dog_bark() -> None:
-    """Two short barks: falling pitch with a breathy edge."""
-    rng = random.Random(7)
-    out = [0.0] * int(0.45 * RATE)
-    for start, f0 in ((0.0, 620.0), (0.22, 560.0)):
-        n = int(0.14 * RATE)
-        phase = 0.0
-        for i in range(n):
-            t = i / RATE
-            phase += (f0 - 1900.0 * t) / RATE
-            env = min(1.0, t / 0.008) * math.exp(-t * 22)
-            v = 0.7 * saw(phase) + 0.3 * (rng.random() * 2.0 - 1.0)
-            out[int(start * RATE) + i] += v * env * 0.5
-    save(ROOT / "sfx" / "dog_bark.wav", lowpass(out, 0.35))
-
-
 if __name__ == "__main__":
-    dog_bark()
     engine_loop()
-    ambience()
     horn()
     music()
     print("fertig:", ROOT)

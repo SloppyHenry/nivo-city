@@ -95,3 +95,94 @@ downloaded  = "2026-12-16"
 changes     = "peak normalized to -3 dBFS, converted to WAV"
 usage       = "build"
 credit      = false
+
+[[asset]]
+file        = "sfx/ambience_city.wav"
+source_file = "sfx/freesound/427841__leonelmail__ambience-city-quiet-night-air-tone.mp3"
+title       = "Ambience City Quiet Night Air Tone"
+author      = "leonelmail"
+source_url  = "https://freesound.org/people/leonelmail/sounds/427841/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "60 s seamless loop from 10 s (3 s crossfade), loudness -20 LUFS"
+usage       = "ambience"
+credit      = false
+
+[[asset]]
+file        = "sfx/wind_loop.wav"
+source_file = "sfx/freesound/454072__kyles__loop-smooth-muffled-rushing-air-tone-skyline-traffic-distant-wind-trees-forest.flac"
+title       = "loop smooth muffled rushing air tone skyline traffic distant wind trees forest"
+author      = "kyles"
+source_url  = "https://freesound.org/people/kyles/sounds/454072/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "60 s seamless loop from 10 s (3 s crossfade), loudness -20 LUFS"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/rain_loop.wav"
+source_file = "sfx/freesound/177479__unfa__slowly-raining-loop.flac"
+title       = "Slowly Raining Loop"
+author      = "unfa"
+source_url  = "https://freesound.org/people/unfa/sounds/177479/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "loudness -20 LUFS, converted to WAV"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder.wav"
+source_file = "sfx/freesound/194364__dave-welsh__thunder-clap-owb-ky-441x16.wav"
+title       = "Thunder Clap OWB KY 441x16"
+author      = "Dave Welsh"
+source_url  = "https://freesound.org/people/Dave%20Welsh/sounds/194364/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "cut 15.5-28 s with fades, loudness -20 LUFS"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/dog_bark_small.wav"
+source_file = "sfx/freesound/608732__yunjish__pomeranian-small-dog-barking.mp3"
+title       = "Pomeranian Small Dog Barking"
+author      = "yunjish"
+source_url  = "https://freesound.org/people/yunjish/sounds/608732/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "single bark cut at 1.40-1.75 s, mono, peak -3 dBFS"
+usage       = "dog"
+credit      = false
+
+[[asset]]
+file        = "sfx/dog_bark_medium.wav"
+source_file = "sfx/freesound/277058__kwahmah_02__single-dog-bark.wav"
+title       = "Single Dog Bark"
+author      = "kwahmah_02"
+source_url  = "https://freesound.org/people/kwahmah_02/sounds/277058/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "trimmed to 0.39 s, mono, peak -3 dBFS"
+usage       = "dog"
+credit      = false
+
+[[asset]]
+file        = "sfx/dog_bark_large.wav"
+source_file = "sfx/freesound/440866__v23__angry-big-dog-barking-close-d15.wav"
+title       = "Angry big dog barking - Close [d15]"
+author      = "v23"
+source_url  = "https://freesound.org/people/v23/sounds/440866/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-17"
+changes     = "single bark cut at 7.78-8.50 s, mono, peak -3 dBFS"
+usage       = "dog"
+credit      = false
