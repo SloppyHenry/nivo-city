@@ -93,8 +93,8 @@ let glow = NSShadow(); glow.shadowColor = rgb(0xff9a3c); glow.shadowBlurRadius =
 amber.setStroke(); arrow.stroke()
 NSGraphicsContext.restoreGraphicsState()
 
-// Unlock hint: the app is not notarized. The command lies copyable in the
-// text file at {540, 480}; the install script sits at {360, 480}; its label gets a light plate like the others.
+// Unlock hint: the app is not notarized. The install script at {450, 480}
+// does it all; its label gets a light plate like the others.
 let box = NSRect(x: 150, y: 180, width: 600, height: 64)
 rgb(0x0a0712, 0.82).setFill()
 let bp = NSBezierPath(roundedRect: box, xRadius: 10, yRadius: 10); bp.fill()
@@ -104,7 +104,7 @@ text("Doppelklick auf „Installieren“ unten erledigt alles. Oder selbst im Te
 text("xattr -dr com.apple.quarantine \"/Applications/Nivo City.app\"", size: 13,
      weight: .medium, color: cream, y: 192, mono: true)
 cream.withAlphaComponent(0.92).setFill()
-for cx in [360, 540] as [CGFloat] {
+for cx in [450] as [CGFloat] {
     NSBezierPath(roundedRect: NSRect(x: cx - 82, y: 26, width: 164, height: 26),
                  xRadius: 13, yRadius: 13).fill()
 }

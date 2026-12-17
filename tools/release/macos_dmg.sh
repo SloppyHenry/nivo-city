@@ -21,8 +21,6 @@ swift tools/release/dmg_background.swift "$STAGE/.background/bg@2x.png" 2 assets
 tiffutil -cathidpicheck "$STAGE/.background/bg.png" "$STAGE/.background/bg@2x.png" \
   -out "$STAGE/.background/bg.tiff" >/dev/null
 rm "$STAGE/.background/"*.png
-HINT="Terminal-Befehl.txt"
-printf 'Nach dem Installieren einmal im Terminal ausfuehren:\n\nxattr -dr com.apple.quarantine "/Applications/Nivo City.app"\n' > "$STAGE/$HINT"
 SCRIPT="Installieren.command"
 cat > "$STAGE/$SCRIPT" <<SH
 #!/bin/bash
@@ -64,8 +62,7 @@ tell application "Finder"
     set background picture of opts to file ".background:bg.tiff"
     set position of item "$APP" of container window to {290, 250}
     set position of item "Programme" of container window to {610, 250}
-    set position of item "$SCRIPT" of container window to {360, 480}
-    set position of item "$HINT" of container window to {540, 480}
+    set position of item "$SCRIPT" of container window to {450, 480}
     close
     open
     update without registering applications
