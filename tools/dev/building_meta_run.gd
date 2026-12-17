@@ -21,7 +21,7 @@ static func record(key: String) -> Dictionary:
 		BuildingAssets.footprint(key),
 		BuildingAssets.anchor(key),
 		BuildingAssets.entrances(key),
-		GraphSignPlanner.has_lettering(key)
+		has_lettering(key)
 	)
 
 
@@ -36,3 +36,28 @@ static func keys() -> Array[String]:
 				out.append(group + "/" + f.get_basename())
 	out.sort()
 	return out
+
+
+## True if the GLB brings its own signs: a lettering node ("_schrift", "_schrift_de",
+## extras teil "schrift"), a "schild" node or a light role "neon_schrift". Reads only the
+## glTF JSON chunk. Stored as "schrift" in [BuildingMeta].
+static func has_lettering(key: String) -> bool:
+	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
+	if f == null or f.get_length() <= 20:
+		return BuildingMeta.lettering(key)
+	f.seek(12)
+	var n := f.get_32()
+	f.seek(20)
+	var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
+	if not parsed is Dictionary:
+		return false
+	var re := RegEx.create_from_string("_schrift(_|$)|schild")
+	for node: Variant in (parsed as Dictionary).get("nodes", []):
+		var d := node as Dictionary
+		var extras: Dictionary = d.get("extras", {}) if d.get("extras") is Dictionary else {}
+		if re.search(str(d.get("name", ""))) != null or str(extras.get("teil", "")) == "schrift":
+			return true
+		var roles: Variant = JSON.parse_string(str(extras.get("lichtrollen", "{}")))
+		if roles is Dictionary and (roles as Dictionary).values().has("neon_schrift"):
+			return true
+	return false

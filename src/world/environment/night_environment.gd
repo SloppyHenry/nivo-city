@@ -51,7 +51,7 @@ const AMBIENT_ENERGY: float = 0.95
 const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
-## the same values below 1.0. The cores in "street_lamps" and "neon_signs" are
+## the same values below 1.0. The cores in "street_lamps" are
 ## therefore brighter than in the reference – only then does the glow share reach its value.
 const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 1.0
