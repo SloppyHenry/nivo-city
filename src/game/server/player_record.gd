@@ -13,6 +13,10 @@ var wallet := Wallet.new()
 var leben: Dictionary = {}
 ## Phone settings ([LifeRules]).
 var handy: Dictionary = {}
+## Music player and radio ([MusicRules]); {} without the library.
+var musik: Dictionary = {}
+## Wall clock (ms) at which the running track ends, 0 = nothing due ([MusicClock]). Not saved.
+var music_due_ms: int = 0
 ## Messages ([PhoneRules]); saved with the world, never part of the game state.
 var post: Dictionary = {}
 ## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
@@ -97,6 +101,9 @@ func to_dict(with_post: bool = false) -> Dictionary:
 		out["leben"] = leben.duplicate(true)
 	if not handy.is_empty():
 		out["handy"] = handy.duplicate(true)
+	# The game state carries the music as [method MusicDesk.with_view] shows it.
+	if with_post and not musik.is_empty():
+		out["musik"] = musik.duplicate(true)
 	if with_post and not post.is_empty():
 		out["post"] = post.duplicate(true)
 	return out
@@ -113,5 +120,6 @@ func restore(sections: Dictionary) -> void:
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})
 	handy = sections["handy"] if sections.has("handy") else LifeRules.sanitize_phone({})
 	post = sections.get("post", {})
+	musik = sections["musik"] if sections.has("musik") else MusicRules.sanitize({})
 	has_position = false
 	has_spot = false

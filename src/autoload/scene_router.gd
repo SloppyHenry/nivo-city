@@ -59,6 +59,16 @@ func _add_music() -> void:
 	_music = music
 
 
+## The built-in music on or off: off while the radio ([RadioPlayer]) takes over.
+func set_menu_music(on: bool) -> void:
+	if _music == null or _music.playing == on:
+		return
+	if on:
+		_music.play()
+	else:
+		_music.stop()
+
+
 ## Quits the game cleanly: stop all sound players first, wait briefly
 ## (the audio engine only frees its voices on the next update), then quit.
 func quit_clean() -> void:

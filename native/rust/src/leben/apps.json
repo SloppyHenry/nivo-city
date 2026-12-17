@@ -5,6 +5,7 @@
   {"id": "nachrichten", "name": "Nachrichten", "system": true},
   {"id": "store", "name": "Store", "system": true},
   {"id": "kamera", "name": "Kamera", "system": true},
+  {"id": "musik", "name": "Musik", "system": true},
   {"id": "jobs", "name": "Jobs"},
   {"id": "auftraege", "name": "Aufträge"},
   {"id": "eauto", "name": "E-Auto"},
