@@ -112,7 +112,13 @@ def save_manifest(manifest: dict) -> None:
 def source_path(source: Path, package: str, file: str) -> Path:
     """Without "/" the file lives in export/einzeln/, otherwise directly in the package."""
     inner = file if "/" in file else f"export/einzeln/{file}"
-    return source / package / inner
+    direct = source / package
+    if not direct.is_dir():
+        # Packages may sit in category folders (e.g. fahrzeuge/autos/<package>).
+        found = sorted(p for p in source.rglob(package) if (p / "projekt.json").is_file())
+        if found:
+            direct = found[0]
+    return direct / inner
 
 
 def cmd_add(
