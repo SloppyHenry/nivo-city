@@ -45,7 +45,7 @@ func _test_path() -> void:
 	_check("Fußweg in der Leiste", index >= 0)
 	types.select(index)
 	types.item_selected.emit(index)
-	await _key(KEY_1)
+	await _key(KEY_1, false, true)
 	var s0: int = _map.segments.size()
 	await _click(Vector2(250, 180))
 	await _click(Vector2(400, 190))
@@ -57,7 +57,7 @@ func _test_path() -> void:
 
 
 func _test_move() -> void:
-	await _key(KEY_6)
+	await _key(KEY_6, false, true)
 	_check("Taste 6 wählt Verschieben", _roads.tool.mode == 5)
 	var seg: Dictionary = _map.segments[-1]
 	var id := int(seg["b"])
@@ -182,13 +182,15 @@ func _click(p: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	await _frames(2)
 
 
-func _key(code: Key, ctrl: bool = false) -> void:
+## [param shift]: sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
+func _key(code: Key, ctrl: bool = false, shift: bool = false) -> void:
 	for down: bool in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = code
 		e.keycode = code
 		e.pressed = down
 		e.ctrl_pressed = ctrl
+		e.shift_pressed = shift
 		root.push_input(e)
 	await _frames(2)
 

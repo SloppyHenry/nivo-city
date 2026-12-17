@@ -145,7 +145,7 @@ func _setup_view() -> void:
 
 func _test_demolish() -> void:
 	await _tool(&"demolish")
-	_check("Leiste sichtbar", _h.bar.visible and _h.active)
+	_check("Abreißen ohne Leiste unten", not _h.bar.visible and _h.active)
 	var n0: int = _map.buildings_removed.size()
 	await _click(_screen(_spot))
 	_check("Abriss: Haus weg", _h.cells.house_at(_spot) == null)

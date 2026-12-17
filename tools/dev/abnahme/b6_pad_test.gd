@@ -131,11 +131,16 @@ func _test_tools() -> void:
 	_dock.call("set_tool", &"select")
 	await _frames(5)
 	var status := await _button(JOY_BUTTON_RIGHT_SHOULDER)
-	_check("RB wählt nächstes Werkzeug", str(_dock.call("current_tool")) == "start")
-	_check("Werkzeugname in Statuszeile", "Werkzeug: Start" in str(_pad.get("status_text")), status)
+	_check("RB wählt nächstes Werkzeug", str(_dock.call("current_tool")) == "street")
+	_check(
+		"Werkzeugname in Statuszeile", "Werkzeug: Straßen" in str(_pad.get("status_text")), status
+	)
 	await _button(JOY_BUTTON_LEFT_SHOULDER)
 	_check("LB wählt vorheriges Werkzeug", str(_dock.call("current_tool")) == "select")
-	await _button(JOY_BUTTON_RIGHT_SHOULDER)
+	# Backwards over the end of the rail: Abreißen, Haltepunkte, Spielerstart.
+	for i: int in 3:
+		await _button(JOY_BUTTON_LEFT_SHOULDER)
+	_check("LB läuft rückwärts bis Spielerstart", str(_dock.call("current_tool")) == "start")
 
 
 func _status_has(part: String) -> bool:

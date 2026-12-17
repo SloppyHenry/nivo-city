@@ -90,6 +90,19 @@ func _draw() -> void:
 			_line(o, s, c, w, Vector4(0.1, 0.5, 0.9, 0.5))
 			draw_arc(m + Vector2(s * 0.42, 0.0), s * 0.56, PI * 0.73, PI * 1.27, 14, c, w, true)
 			draw_arc(m - Vector2(s * 0.42, 0.0), s * 0.56, -PI * 0.27, PI * 0.27, 14, c, w, true)
+		&"water":
+			for y: float in [0.36, 0.62]:
+				_poly(o, s, c, w, [[0.1, y], [0.3, y - 0.1], [0.5, y], [0.7, y - 0.1], [0.9, y]], 0)
+		&"bus_stop":
+			_line(o, s, c, w, Vector4(0.5, 0.5, 0.5, 0.92))
+			_line(o, s, c, w, Vector4(0.34, 0.92, 0.66, 0.92))
+			draw_arc(o + Vector2(s * 0.5, s * 0.3), s * 0.22, 0.0, TAU, 18, c, w, true)
+			_line(o, s, c, w * 0.8, Vector4(0.42, 0.2, 0.42, 0.4))
+			_line(o, s, c, w * 0.8, Vector4(0.58, 0.2, 0.58, 0.4))
+			_line(o, s, c, w * 0.8, Vector4(0.42, 0.3, 0.58, 0.3))
+		&"tree":
+			_poly(o, s, c, w, [[0.5, 0.08], [0.84, 0.64], [0.16, 0.64]], 1)
+			_line(o, s, c, w, Vector4(0.5, 0.64, 0.5, 0.92))
 		_:
 			super._draw()
 
