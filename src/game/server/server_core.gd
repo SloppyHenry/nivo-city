@@ -175,12 +175,13 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 		return ServerSections.defaults(clock.seconds)
 	var out := player.to_dict()
 	out.erase("leben")
+	out["uhr"] = clock.to_dict()
 	if not with_life:
 		out.erase("handy")
-	if with_life and not player.leben.is_empty():
+		return out
+	if not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
-	out["uhr"] = clock.to_dict()
-	return MusicDesk.with_view(MobilDesk.with_route(out, player), self, player) if with_life else out
+	return MusicDesk.with_view(MobilDesk.with_route(out, player), self, player)
 
 
 ## Takes over the server part of a save game (allowed unchecked) for [param player_id].
@@ -203,7 +204,6 @@ func ensure(player_id: String) -> PlayerRecord:
 		player.wallet = Wallet.opening(clock.seconds)
 		player.leben = LifeRules.sanitize({}, wall_clock.call())
 		player.handy = LifeRules.sanitize_phone({})
-		player.musik = MusicRules.sanitize({})
 		_players[player_id] = player
 	return _players[player_id]
 

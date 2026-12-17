@@ -437,18 +437,84 @@ pub fn aendern(m: &mut Musik, k: &Katalog, a: &Value, jetzt_ms: i64) -> Result<(
     Ok(())
 }
 
-/// true when the PC plays the music: running, not handed to the phone, and either in a
-/// vehicle (car radio) or with headphones on.
-pub fn hoerbar(m: &Musik, im_fahrzeug: bool) -> bool {
-    m.spielt && m.ausgabe == "pc" && (im_fahrzeug || m.kopfhoerer)
+/// Where the player is, for the music: `fahrzeug` (car or taxi), `wohnung` (own apartment),
+/// a building key `group/model` (indoors) or "" (outdoors on foot).
+pub const FAHRZEUG: &str = "fahrzeug";
+pub const WOHNUNG: &str = "wohnung";
+
+/// true when the PC plays the player's own music: running, not handed to the phone, and
+/// either the radio is at hand (vehicle, own apartment) or headphones are on.
+pub fn hoerbar(m: &Musik, ort: &str) -> bool {
+    m.spielt && m.ausgabe == "pc" && (ort == FAHRZEUG || ort == WOHNUNG || m.kopfhoerer)
+}
+
+#[derive(Deserialize)]
+struct Innenraum {
+    #[serde(default)]
+    art: String,
+    #[serde(default)]
+    moebel: String,
+}
+
+/// Interior kinds of the buildings (generated list, hand entries win).
+static INNENRAEUME: LazyLock<std::collections::HashMap<String, (String, String)>> =
+    LazyLock::new(|| {
+        let mut out = std::collections::HashMap::new();
+        for text in [
+            include_str!("../../../../resources/interiors/gebaeude.json"),
+            include_str!("../../../../resources/interiors/innenraeume.json"),
+        ] {
+            let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
+            for (key, e) in v.as_object().into_iter().flatten() {
+                if let Ok(i) = serde_json::from_value::<Innenraum>(e.clone()) {
+                    out.insert(key.clone(), (i.art, i.moebel));
+                }
+            }
+        }
+        out
+    });
+
+/// The station that plays quietly in a public building, None for homes and stairwells.
+pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {
+    let key = gebaeude.split('@').next().unwrap_or("");
+    let (art, moebel) = INNENRAEUME.get(key)?;
+    let name = key.rsplit('/').next().unwrap_or("");
+    if ["kino"].iter().any(|n| name.contains(n)) {
+        return Some("kino");
+    }
+    if ["arcade", "spielhalle"].iter().any(|n| name.contains(n)) {
+        return Some("pixelpark");
+    }
+    match (art.as_str(), moebel.as_str()) {
+        ("lokal", _) | (_, "lokal") => Some("blaue_stunde"),
+        ("laden", _) | (_, "laden") => Some("nachtschicht"),
+        ("dienst", _) => Some("klavierbar"),
+        _ => None,
+    }
+}
+
+/// Background music of a public building at `jetzt_ms`: the live programme of its station.
+fn hintergrund(k: &Katalog, ort: &str, jetzt_ms: i64) -> Option<Value> {
+    let s = k.sender(ort_sender(ort)?)?;
+    let (id, pos) = live(s, k, jetzt_ms)?;
+    let t = k.titel(&id)?;
+    Some(json!({
+        "sender": s.id, "sender_name": s.name, "laeuft": t, "position_ms": pos,
+        "url": format!("{}{}", k.basis_url, t.datei), "rest_ms": (t.dauer_ms - pos).max(0),
+    }))
 }
 
 /// What PC and phone need to play and show: the stored section plus the running track,
-/// its position at `jetzt_ms`, the ms until it ends (0 while paused) and `hoerbar`.
-pub fn ansicht(m: &Musik, k: &Katalog, jetzt_ms: i64, im_fahrzeug: bool) -> Value {
+/// its position at `jetzt_ms`, the ms until it ends (0 while paused), `hoerbar` and, in a
+/// public building while the own music is not heard, `hintergrund` (its quiet music).
+pub fn ansicht(m: &Musik, k: &Katalog, jetzt_ms: i64, ort: &str) -> Value {
     let mut out = json!(m);
-    out["hoerbar"] = json!(hoerbar(m, im_fahrzeug));
-    out["im_fahrzeug"] = json!(im_fahrzeug);
+    let eigene = hoerbar(m, ort);
+    out["hoerbar"] = json!(eigene);
+    out["ort"] = json!(ort);
+    if !eigene && let Some(h) = hintergrund(k, ort, jetzt_ms) {
+        out["hintergrund"] = h;
+    }
     let pos = position(m, jetzt_ms);
     out["jetzt_ms"] = json!(jetzt_ms);
     out["position_ms"] = json!(pos);

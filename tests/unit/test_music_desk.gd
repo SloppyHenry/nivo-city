@@ -45,7 +45,10 @@ func test_clock_starts_the_next_track() -> void:
 	if not MusicRules.available():
 		return
 	var core := _core()
-	var change := {"aktion": "sender", "sender": _first_station(), "modus": "liste"}
+	# Started on the phone: headphones on, so it is heard on foot.
+	var change := {
+		"aktion": "sender", "sender": _first_station(), "modus": "liste", "vom_handy": true
+	}
 	var first := str(core.handle(MusicMessage.change(2, ID, change))[0]["musik"]["titel"])
 	var player := core.record(ID)
 	var clock := MusicClock.new()
@@ -65,3 +68,14 @@ func test_catalog_only_for_the_asker() -> void:
 	)
 	assert_eq(out[0]["typ"], MusicMessage.MUSIK_KATALOG)
 	assert_true((out[0]["katalog"]["titel"] as Array).size() > 0)
+
+
+func test_on_foot_only_with_headphones() -> void:
+	if not MusicRules.available():
+		return
+	var core := _core()
+	var out := core.handle(MusicMessage.change(2, ID, {"aktion": "spielen"}))
+	assert_false(bool(out[0]["musik"]["hoerbar"]), "no car, no headphones: silent")
+	out = core.handle(MusicMessage.change(3, ID, {"aktion": "spielen", "vom_handy": true}))
+	assert_true(bool(out[0]["musik"]["kopfhoerer"]))
+	assert_true(bool(out[0]["musik"]["hoerbar"]))

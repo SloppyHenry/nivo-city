@@ -15,6 +15,8 @@ var leben: Dictionary = {}
 var handy: Dictionary = {}
 ## Music player and radio ([MusicRules]); {} without the library.
 var musik: Dictionary = {}
+## Where the last `musik_stand` was made for ([method MusicDesk.place_of]). Not saved.
+var music_place: String = ""
 ## Wall clock (ms) at which the running track ends, 0 = nothing due ([MusicClock]). Not saved.
 var music_due_ms: int = 0
 ## Messages ([PhoneRules]); saved with the world, never part of the game state.
@@ -52,6 +54,7 @@ var navi_routed: float = -INF
 
 func _init(player_id: String = "") -> void:
 	id = player_id
+	musik = MusicRules.sanitize({})
 
 
 ## Takes over an accepted position.

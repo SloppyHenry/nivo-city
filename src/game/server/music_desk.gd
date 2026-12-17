@@ -39,8 +39,13 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 
 ## `musik_stand` of [param player] at this moment; also sets when the track ends.
 static func stand(core: ServerCore, player: PlayerRecord) -> Dictionary:
-	var view := MusicRules.view(player.musik, now_ms(core), in_vehicle(player.mode))
-	var rest := int(view.get("rest_ms", 0))
+	player.music_place = place_of(player)
+	var view := MusicRules.view(player.musik, now_ms(core), player.music_place)
+	var rest := int(view.get("rest_ms", 0)) if bool(view.get("hoerbar", false)) else 0
+	var background: Dictionary = view.get("hintergrund", {})
+	var other := int(background.get("rest_ms", 0))
+	if rest <= 0 or (other > 0 and other < rest):
+		rest = other
 	player.music_due_ms = now_ms(core) + rest if rest > 0 else 0
 	return MusicMessage.stand(player.id, view)
 
@@ -67,15 +72,23 @@ static func with_view(state: Dictionary, core: ServerCore, player: PlayerRecord)
 	return state
 
 
-## After a move: getting into or out of a vehicle turns the car radio on or off.
-static func moved(core: ServerCore, player: PlayerRecord, was: int) -> Array[Dictionary]:
-	if player.musik.is_empty() or in_vehicle(was) == in_vehicle(player.mode):
+## After a move: getting into a car, home or a public building changes what sounds.
+static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
+	if player.musik.is_empty() or place_of(player) == player.music_place:
 		return []
 	return [stand(core, player)]
 
 
-static func in_vehicle(mode: int) -> bool:
-	return mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
+## Where the music decides what sounds (`musik.rs`): `fahrzeug`, `wohnung` (own home),
+## the building key indoors, "" outdoors on foot.
+static func place_of(player: PlayerRecord) -> String:
+	if player.mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]:
+		return "fahrzeug"
+	if player.place.is_empty():
+		return ""
+	if ServerPlace.same(player.place, ServerPlace.home_of(player.id)):
+		return "wohnung"
+	return "" if ServerPlace.is_home(player.place) else str(player.place["gebaeude"])
 
 
 static func now_ms(core: ServerCore) -> int:

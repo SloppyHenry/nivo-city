@@ -38,12 +38,12 @@ static func change(music: Dictionary, change_wish: Dictionary, now_ms: int) -> D
 
 
 ## What PC and phone play and show: the section plus `laeuft`, `url`, `position_ms`, `rest_ms`
-## and `hoerbar` (the PC plays it: in a vehicle, or with headphones on).
-static func view(music: Dictionary, now_ms: int, in_vehicle: bool) -> Dictionary:
+## and `hoerbar`; [param place] is `fahrzeug`, `wohnung`, a building key or "" ([MusicDesk]).
+static func view(music: Dictionary, now_ms: int, place: String) -> Dictionary:
 	if not available() or music.is_empty():
 		return {}
 	var text := JSON.stringify(music)
-	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, in_vehicle))
+	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, place))
 
 
 ## Stations and tracks with `basis_url`.

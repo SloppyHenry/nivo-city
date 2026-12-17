@@ -1,1 +1,1780 @@
-{"version":1,"basis_url":"https://nivo-game.de/musik/v1/","sender":[{"id":"nachtschicht","name":"Nachtschicht FM","genre":"Lofi","beschreibung":"","farbe":"#ffb347","titel":["platzhalter"]}],"titel":[{"id":"platzhalter","titel":"Platzhalter","kuenstler":"-","dauer_ms":60000,"datei":"x.mp3","lizenz":"CC0","quelle":""}]}
+{
+ "version": 1,
+ "basis_url": "https://nivo-game.de/musik/v1/",
+ "sender": [
+  {
+   "id": "nachtschicht",
+   "name": "Night Shift FM",
+   "genre": "Lo-fi & Chillhop",
+   "beschreibung": "Langsame Beats für lange Nächte. Regen am Fenster, Kaffee am Tresen.",
+   "farbe": "#ffb347",
+   "titel": [
+    "holiznacc0_city_in_the_rearview",
+    "holiznacc0_families",
+    "holiznacc0_opinions",
+    "holiznacc0_old_age",
+    "holiznacc0_dream_pop",
+    "holiznacc0_autumn",
+    "holiznacc0_first_snow",
+    "holiznacc0_laundry_on_the_wire",
+    "holiznacc0_everything_you_ever_dreamed",
+    "holiznacc0_keeping_cool",
+    "holiznacc0_snow_drift",
+    "holiznacc0_windows_down",
+    "holiznacc0_2_hour_delay",
+    "holiznacc0_glad_to_be_stuck_inside",
+    "holiznacc0_vintage",
+    "holiznacc0_morning_coffee",
+    "holiznacc0_a_little_shade",
+    "holiznacc0_ghosts",
+    "holiznacc0_whatever",
+    "holiznacc0_ramen",
+    "holiznacc0_pretty_little_lies",
+    "holiznacc0_so_broke",
+    "holiznacc0_come_again",
+    "holiznacc0_something_in_the_air",
+    "holiznacc0_waves",
+    "holiznacc0_creature_comforts",
+    "holiznacc0_foggy_headed",
+    "holiznacc0_not_it_lofi"
+   ]
+  },
+  {
+   "id": "neon84",
+   "name": "Neon 84",
+   "genre": "Synthwave & Retrowave",
+   "beschreibung": "Analoge Synths und Leuchtreklame: die Stadt, wie sie sich 1984 erträumt hat.",
+   "farbe": "#ff5fa2",
+   "titel": [
+    "holiznacc0_drama",
+    "holiznacc0_retro_soundtrack",
+    "holiznacc0_cyber_anxiety",
+    "holiznacc0_lost_in_the_jungle",
+    "holiznacc0_night_life",
+    "holiznacc0_day_dreams",
+    "holiznacc0_fires_uptown",
+    "holiznacc0_mutant_club",
+    "holiznacc0_we_used_to_dance",
+    "holiznacc0_machines_with_feelings",
+    "holiznacc0_retro_synths",
+    "holiznacc0_50_over_the_speed_limit",
+    "holiznacc0_dear_mr_super_computer",
+    "kevin_macleod_in_what_is_love",
+    "kevin_macleod_in_space_1990",
+    "kevin_macleod_in_beauty_flow",
+    "kevin_macleod_in_tyrant",
+    "kevin_macleod_in_laser_groove",
+    "kevin_macleod_in_limit_70",
+    "kevin_macleod_in_hypnothis"
+   ]
+  },
+  {
+   "id": "blaue_stunde",
+   "name": "Blue Hour",
+   "genre": "Jazz & Lounge",
+   "beschreibung": "Kontrabass, gedämpfte Trompete, Bossa. Für die Bar nach Feierabend.",
+   "farbe": "#5b8cff",
+   "titel": [
+    "kevin_macleod_in_vibing_over_venus",
+    "kevin_macleod_in_space_jazz",
+    "kevin_macleod_in_night_in_venice",
+    "kevin_macleod_in_study_and_relax",
+    "kevin_macleod_in_past_sadness",
+    "kevin_macleod_in_smooth_lovin",
+    "kevin_macleod_in_bossa_antigua",
+    "kevin_macleod_in_lobby_time",
+    "kevin_macleod_in_secret_of_tiki_island",
+    "kevin_macleod_in_groove_grove",
+    "kevin_macleod_in_cool_vibes",
+    "kevin_macleod_in_airport_lounge",
+    "kevin_macleod_in_night_on_the_docks_sax",
+    "kevin_macleod_in_just_as_soon",
+    "kevin_macleod_in_i_knew_a_guy",
+    "kevin_macleod_in_kool_kats",
+    "kevin_macleod_in_backbay_lounge",
+    "kevin_macleod_in_ultralounge",
+    "kevin_macleod_in_local_forecast_slower",
+    "kevin_macleod_in_bossabossa",
+    "kevin_macleod_in_laid_back_guitars",
+    "kevin_macleod_in_dd_groove",
+    "kevin_macleod_in_cuban_sandwich",
+    "kevin_macleod_in_walking_along",
+    "scott_buckley_origami"
+   ]
+  },
+  {
+   "id": "klavierbar",
+   "name": "Piano Bar",
+   "genre": "Piano",
+   "beschreibung": "Nur ein Flügel und die Nacht. Ruhige Stücke zum Nachdenken.",
+   "farbe": "#e8d7b0",
+   "titel": [
+    "kevin_macleod_in_danse_morialta",
+    "kevin_macleod_in_promises_to_keep",
+    "kevin_macleod_in_avec_soin",
+    "kevin_macleod_in_calmant",
+    "kevin_macleod_in_facile",
+    "kevin_macleod_in_pensif",
+    "kevin_macleod_in_blue_paint",
+    "kevin_macleod_in_smoother_move",
+    "kevin_macleod_in_on_the_passing_of_time",
+    "kevin_macleod_in_memory_lane",
+    "kevin_macleod_in_moonstone",
+    "kevin_macleod_in_sovereign",
+    "kevin_macleod_in_with_the_sea",
+    "kevin_macleod_in_comfortable_mystery",
+    "kevin_macleod_in_daybreak",
+    "kevin_macleod_in_immersed",
+    "kevin_macleod_in_dreamer",
+    "kevin_macleod_in_fresh_air",
+    "kevin_macleod_in_starry",
+    "scott_buckley_in_this_moment",
+    "scott_buckley_cobalt",
+    "scott_buckley_solace"
+   ]
+  },
+  {
+   "id": "orbit",
+   "name": "Orbit",
+   "genre": "Ambient & Space",
+   "beschreibung": "Flächen, Drones und Sternenstaub. Musik, die schwebt.",
+   "farbe": "#7ad7f0",
+   "titel": [
+    "holiznacc0_credit_cards",
+    "holiznacc0_sky_fish",
+    "holiznacc0_burning_in_the_atmosphere",
+    "holiznacc0_little_green_men",
+    "holiznacc0_an_ocean_in_outer_space",
+    "holiznacc0_anxiety",
+    "holiznacc0_somethings_out_there",
+    "kevin_macleod_in_equatorial_complex",
+    "kevin_macleod_in_deliberate_thought",
+    "kevin_macleod_in_winter_reflections",
+    "kevin_macleod_in_spellbound",
+    "kevin_macleod_in_numinous_shine",
+    "kevin_macleod_in_eastminster",
+    "kevin_macleod_in_silver_blue_light",
+    "kevin_macleod_in_soaring",
+    "kevin_macleod_in_infinite_perspective",
+    "scott_buckley_shadows_and_dust",
+    "scott_buckley_machina",
+    "scott_buckley_aurora",
+    "scott_buckley_ephemera"
+   ]
+  },
+  {
+   "id": "kino",
+   "name": "Midnight Cinema",
+   "genre": "Cinematic & Neoclassical",
+   "beschreibung": "Streicher und Klavier mit großer Geste: der Soundtrack zur eigenen Geschichte.",
+   "farbe": "#c9a26b",
+   "titel": [
+    "scott_buckley_the_distant_sun",
+    "scott_buckley_tears_of_a_distant_sun",
+    "scott_buckley_filaments",
+    "scott_buckley_descent",
+    "scott_buckley_penumbra",
+    "scott_buckley_and_then_we_rest",
+    "scott_buckley_home_was_you",
+    "scott_buckley_convergence",
+    "scott_buckley_unraveling",
+    "scott_buckley_memories_of_stone",
+    "scott_buckley_wildflowers",
+    "scott_buckley_with_these_hands",
+    "scott_buckley_chronicle",
+    "scott_buckley_anabasis_i",
+    "scott_buckley_katabasis_i"
+   ]
+  },
+  {
+   "id": "pixelpark",
+   "name": "Pixel Park",
+   "genre": "Chiptune & Game Beats",
+   "beschreibung": "8-Bit, Bleeps und Bässe aus der Spielhalle um die Ecke.",
+   "farbe": "#8cff7a",
+   "titel": [
+    "holiznacc0_final_level",
+    "holiznacc0_coins",
+    "holiznacc0_legends",
+    "holiznacc0_hard_mode",
+    "holiznacc0_we_drove_all_night",
+    "holiznacc0_side_quest_to_nowhere",
+    "holiznacc0_soft_reset",
+    "juhani_junkala_level_1",
+    "juhani_junkala_level_2",
+    "juhani_junkala_level_3",
+    "komiku_cat_city",
+    "komiku_tetros_arcade_cabinet",
+    "komiku_space_mtv",
+    "komiku_sunset_on_the_beach",
+    "komiku_quiet_saturday",
+    "komiku_chill_out_theme",
+    "komiku_dreaming_of_you",
+    "kevin_macleod_in_airship_serenity"
+   ]
+  },
+  {
+   "id": "untergrund",
+   "name": "Underground",
+   "genre": "Downtempo, Dub & Electronic",
+   "beschreibung": "Tiefe Bässe aus dem Keller: Dub, Downtempo und warme Elektronik.",
+   "farbe": "#b48cff",
+   "titel": [
+    "holiznacc0_back_in_the_80s",
+    "holiznacc0_earth",
+    "holiznacc0_a_small_town_on_pluto",
+    "holiznacc0_happy_dance",
+    "holiznacc0_transcendental_earth_people",
+    "holiznacc0_bouncing",
+    "holiznacc0_love_love_love",
+    "kevin_macleod_in_dub_eastern",
+    "kevin_macleod_in_dub_feral",
+    "kevin_macleod_in_thief_in_the_night",
+    "kevin_macleod_in_tea_roots",
+    "kevin_macleod_in_soporific",
+    "kevin_macleod_in_one_sly_move",
+    "kevin_macleod_in_dream_catcher",
+    "kevin_macleod_in_late_night_radio",
+    "kevin_macleod_in_leopard_print_elevator",
+    "kevin_macleod_in_chill_wave",
+    "kevin_macleod_in_zigzag",
+    "kevin_macleod_in_clean_soul",
+    "kevin_macleod_in_galactic_rap",
+    "kevin_macleod_in_ether_vox",
+    "kevin_macleod_in_universal"
+   ]
+  }
+ ],
+ "titel": [
+  {
+   "id": "holiznacc0_city_in_the_rearview",
+   "titel": "City In The Rearview",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 175655,
+   "datei": "nachtschicht/holiznacc0_city_in_the_rearview.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_families",
+   "titel": "Families",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 143952,
+   "datei": "nachtschicht/holiznacc0_families.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_opinions",
+   "titel": "Opinions",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 167952,
+   "datei": "nachtschicht/holiznacc0_opinions.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_old_age",
+   "titel": "Old Age",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 213888,
+   "datei": "nachtschicht/holiznacc0_old_age.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_dream_pop",
+   "titel": "Dream Pop",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 241680,
+   "datei": "nachtschicht/holiznacc0_dream_pop.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_autumn",
+   "titel": "Autumn",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 169800,
+   "datei": "nachtschicht/holiznacc0_autumn.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-beats-collection"
+  },
+  {
+   "id": "holiznacc0_first_snow",
+   "titel": "First Snow",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 174096,
+   "datei": "nachtschicht/holiznacc0_first_snow.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_laundry_on_the_wire",
+   "titel": "Laundry On The Wire",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 179952,
+   "datei": "nachtschicht/holiznacc0_laundry_on_the_wire.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_everything_you_ever_dreamed",
+   "titel": "Everything You Ever Dreamed",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 220032,
+   "datei": "nachtschicht/holiznacc0_everything_you_ever_dreamed.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_keeping_cool",
+   "titel": "Keeping Cool",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 153120,
+   "datei": "nachtschicht/holiznacc0_keeping_cool.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_snow_drift",
+   "titel": "Snow Drift",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 173592,
+   "datei": "nachtschicht/holiznacc0_snow_drift.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_windows_down",
+   "titel": "Windows Down",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 165768,
+   "datei": "nachtschicht/holiznacc0_windows_down.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_2_hour_delay",
+   "titel": "2 Hour Delay",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 131952,
+   "datei": "nachtschicht/holiznacc0_2_hour_delay.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_glad_to_be_stuck_inside",
+   "titel": "Glad To Be Stuck Inside",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 160896,
+   "datei": "nachtschicht/holiznacc0_glad_to_be_stuck_inside.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_vintage",
+   "titel": "Vintage",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 173952,
+   "datei": "nachtschicht/holiznacc0_vintage.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_morning_coffee",
+   "titel": "Morning Coffee",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 191952,
+   "datei": "nachtschicht/holiznacc0_morning_coffee.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_a_little_shade",
+   "titel": "A Little Shade",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 178536,
+   "datei": "nachtschicht/holiznacc0_a_little_shade.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_ghosts",
+   "titel": "Ghosts",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 90288,
+   "datei": "nachtschicht/holiznacc0_ghosts.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_whatever",
+   "titel": "Whatever",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 236952,
+   "datei": "nachtschicht/holiznacc0_whatever.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_ramen",
+   "titel": "Ramen",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 112896,
+   "datei": "nachtschicht/holiznacc0_ramen.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_pretty_little_lies",
+   "titel": "Pretty Little Lies",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 209952,
+   "datei": "nachtschicht/holiznacc0_pretty_little_lies.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_so_broke",
+   "titel": "So Broke",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 221952,
+   "datei": "nachtschicht/holiznacc0_so_broke.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_come_again",
+   "titel": "Come Again",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 182952,
+   "datei": "nachtschicht/holiznacc0_come_again.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_something_in_the_air",
+   "titel": "Something In the Air",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 131952,
+   "datei": "nachtschicht/holiznacc0_something_in_the_air.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_waves",
+   "titel": "Waves",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 140520,
+   "datei": "nachtschicht/holiznacc0_waves.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_creature_comforts",
+   "titel": "Creature Comforts",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 174816,
+   "datei": "nachtschicht/holiznacc0_creature_comforts.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_foggy_headed",
+   "titel": "Foggy Headed",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 246361,
+   "datei": "nachtschicht/holiznacc0_foggy_headed.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/lo-fi-and-chill-collection"
+  },
+  {
+   "id": "holiznacc0_not_it_lofi",
+   "titel": "Not It (Lofi)",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 177336,
+   "datei": "nachtschicht/holiznacc0_not_it_lofi.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/sad-lo-fi-lofi-collectioni"
+  },
+  {
+   "id": "holiznacc0_drama",
+   "titel": "Drama",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 210744,
+   "datei": "neon84/holiznacc0_drama.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_retro_soundtrack",
+   "titel": "Retro Soundtrack",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 157656,
+   "datei": "neon84/holiznacc0_retro_soundtrack.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_cyber_anxiety",
+   "titel": "Cyber Anxiety",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 169944,
+   "datei": "neon84/holiznacc0_cyber_anxiety.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_lost_in_the_jungle",
+   "titel": "Lost In The Jungle",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 162264,
+   "datei": "neon84/holiznacc0_lost_in_the_jungle.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_night_life",
+   "titel": "Night Life",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 223968,
+   "datei": "neon84/holiznacc0_night_life.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_day_dreams",
+   "titel": "Day Dreams",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 197496,
+   "datei": "neon84/holiznacc0_day_dreams.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_fires_uptown",
+   "titel": "Fires Uptown",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 190968,
+   "datei": "neon84/holiznacc0_fires_uptown.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_mutant_club",
+   "titel": "Mutant Club",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 130656,
+   "datei": "neon84/holiznacc0_mutant_club.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_we_used_to_dance",
+   "titel": "We used To Dance",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 214248,
+   "datei": "neon84/holiznacc0_we_used_to_dance.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_machines_with_feelings",
+   "titel": "Machines With Feelings",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 197952,
+   "datei": "neon84/holiznacc0_machines_with_feelings.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_retro_synths",
+   "titel": "Retro Synths",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 222936,
+   "datei": "neon84/holiznacc0_retro_synths.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_50_over_the_speed_limit",
+   "titel": "50 Over The Speed Limit",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 130656,
+   "datei": "neon84/holiznacc0_50_over_the_speed_limit.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "holiznacc0_dear_mr_super_computer",
+   "titel": "Dear Mr Super Computer",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 140256,
+   "datei": "neon84/holiznacc0_dear_mr_super_computer.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/retro-wave-collection"
+  },
+  {
+   "id": "kevin_macleod_in_what_is_love",
+   "titel": "What Is Love",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 207986,
+   "datei": "neon84/kevin_macleod_in_what_is_love.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_space_1990",
+   "titel": "Space 1990",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 177720,
+   "datei": "neon84/kevin_macleod_in_space_1990.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_beauty_flow",
+   "titel": "Beauty Flow",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 433397,
+   "datei": "neon84/kevin_macleod_in_beauty_flow.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_tyrant",
+   "titel": "Tyrant",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 341733,
+   "datei": "neon84/kevin_macleod_in_tyrant.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_laser_groove",
+   "titel": "Laser Groove",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 168071,
+   "datei": "neon84/kevin_macleod_in_laser_groove.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_limit_70",
+   "titel": "Limit 70",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 301662,
+   "datei": "neon84/kevin_macleod_in_limit_70.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_hypnothis",
+   "titel": "Hypnothis",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 283480,
+   "datei": "neon84/kevin_macleod_in_hypnothis.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_vibing_over_venus",
+   "titel": "Vibing Over Venus",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 411141,
+   "datei": "blaue_stunde/kevin_macleod_in_vibing_over_venus.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_space_jazz",
+   "titel": "Space Jazz",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 369502,
+   "datei": "blaue_stunde/kevin_macleod_in_space_jazz.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_night_in_venice",
+   "titel": "Night in Venice",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 218148,
+   "datei": "blaue_stunde/kevin_macleod_in_night_in_venice.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_study_and_relax",
+   "titel": "Study And Relax",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 223399,
+   "datei": "blaue_stunde/kevin_macleod_in_study_and_relax.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_past_sadness",
+   "titel": "Past Sadness",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 213394,
+   "datei": "blaue_stunde/kevin_macleod_in_past_sadness.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_smooth_lovin",
+   "titel": "Smooth Lovin",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 259395,
+   "datei": "blaue_stunde/kevin_macleod_in_smooth_lovin.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_bossa_antigua",
+   "titel": "Bossa Antigua",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 283350,
+   "datei": "blaue_stunde/kevin_macleod_in_bossa_antigua.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_lobby_time",
+   "titel": "Lobby Time",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 193201,
+   "datei": "blaue_stunde/kevin_macleod_in_lobby_time.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_secret_of_tiki_island",
+   "titel": "Secret of Tiki Island",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 196075,
+   "datei": "blaue_stunde/kevin_macleod_in_secret_of_tiki_island.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_groove_grove",
+   "titel": "Groove Grove",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 205766,
+   "datei": "blaue_stunde/kevin_macleod_in_groove_grove.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_cool_vibes",
+   "titel": "Cool Vibes",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 218383,
+   "datei": "blaue_stunde/kevin_macleod_in_cool_vibes.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_airport_lounge",
+   "titel": "Airport Lounge",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 307670,
+   "datei": "blaue_stunde/kevin_macleod_in_airport_lounge.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_night_on_the_docks_sax",
+   "titel": "Night on the Docks - Sax",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 174053,
+   "datei": "blaue_stunde/kevin_macleod_in_night_on_the_docks_sax.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_just_as_soon",
+   "titel": "Just As Soon",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 228101,
+   "datei": "blaue_stunde/kevin_macleod_in_just_as_soon.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_i_knew_a_guy",
+   "titel": "I Knew a Guy",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 166948,
+   "datei": "blaue_stunde/kevin_macleod_in_i_knew_a_guy.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_kool_kats",
+   "titel": "Kool Kats",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 200777,
+   "datei": "blaue_stunde/kevin_macleod_in_kool_kats.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_backbay_lounge",
+   "titel": "Backbay Lounge",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 266553,
+   "datei": "blaue_stunde/kevin_macleod_in_backbay_lounge.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_ultralounge",
+   "titel": "Ultralounge",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 316865,
+   "datei": "blaue_stunde/kevin_macleod_in_ultralounge.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_local_forecast_slower",
+   "titel": "Local Forecast - Slower",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 199549,
+   "datei": "blaue_stunde/kevin_macleod_in_local_forecast_slower.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_bossabossa",
+   "titel": "BossaBossa",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 167288,
+   "datei": "blaue_stunde/kevin_macleod_in_bossabossa.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_laid_back_guitars",
+   "titel": "Laid Back Guitars",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 244062,
+   "datei": "blaue_stunde/kevin_macleod_in_laid_back_guitars.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_dd_groove",
+   "titel": "DD Groove",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 221309,
+   "datei": "blaue_stunde/kevin_macleod_in_dd_groove.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_cuban_sandwich",
+   "titel": "Cuban Sandwich",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 195056,
+   "datei": "blaue_stunde/kevin_macleod_in_cuban_sandwich.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_walking_along",
+   "titel": "Walking Along",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 143490,
+   "datei": "blaue_stunde/kevin_macleod_in_walking_along.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "scott_buckley_origami",
+   "titel": "Origami",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 189230,
+   "datei": "blaue_stunde/scott_buckley_origami.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/origami/"
+  },
+  {
+   "id": "kevin_macleod_in_danse_morialta",
+   "titel": "Danse Morialta",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 236329,
+   "datei": "klavierbar/kevin_macleod_in_danse_morialta.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_promises_to_keep",
+   "titel": "Promises to Keep",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 304065,
+   "datei": "klavierbar/kevin_macleod_in_promises_to_keep.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_avec_soin",
+   "titel": "Avec Soin",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 145084,
+   "datei": "klavierbar/kevin_macleod_in_avec_soin.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_calmant",
+   "titel": "Calmant",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 204068,
+   "datei": "klavierbar/kevin_macleod_in_calmant.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_facile",
+   "titel": "Facile",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 212062,
+   "datei": "klavierbar/kevin_macleod_in_facile.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_pensif",
+   "titel": "Pensif",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 129071,
+   "datei": "klavierbar/kevin_macleod_in_pensif.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_blue_paint",
+   "titel": "Blue Paint",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 130690,
+   "datei": "klavierbar/kevin_macleod_in_blue_paint.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_smoother_move",
+   "titel": "Smoother Move",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 278073,
+   "datei": "klavierbar/kevin_macleod_in_smoother_move.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_on_the_passing_of_time",
+   "titel": "On the Passing of Time",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 225044,
+   "datei": "klavierbar/kevin_macleod_in_on_the_passing_of_time.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_memory_lane",
+   "titel": "Memory Lane",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 111046,
+   "datei": "klavierbar/kevin_macleod_in_memory_lane.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_moonstone",
+   "titel": "Moonstone",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 255137,
+   "datei": "klavierbar/kevin_macleod_in_moonstone.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_sovereign",
+   "titel": "Sovereign",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 371565,
+   "datei": "klavierbar/kevin_macleod_in_sovereign.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_with_the_sea",
+   "titel": "With the Sea",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 163395,
+   "datei": "klavierbar/kevin_macleod_in_with_the_sea.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_comfortable_mystery",
+   "titel": "Comfortable Mystery",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 236434,
+   "datei": "klavierbar/kevin_macleod_in_comfortable_mystery.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_daybreak",
+   "titel": "Daybreak",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 200672,
+   "datei": "klavierbar/kevin_macleod_in_daybreak.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_immersed",
+   "titel": "Immersed",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 248973,
+   "datei": "klavierbar/kevin_macleod_in_immersed.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_dreamer",
+   "titel": "Dreamer",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 204068,
+   "datei": "klavierbar/kevin_macleod_in_dreamer.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_fresh_air",
+   "titel": "Fresh Air",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 294060,
+   "datei": "klavierbar/kevin_macleod_in_fresh_air.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_starry",
+   "titel": "Starry",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 198504,
+   "datei": "klavierbar/kevin_macleod_in_starry.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "scott_buckley_in_this_moment",
+   "titel": "In This Moment",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 199509,
+   "datei": "klavierbar/scott_buckley_in_this_moment.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/in-this-moment/"
+  },
+  {
+   "id": "scott_buckley_cobalt",
+   "titel": "Cobalt",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 231467,
+   "datei": "klavierbar/scott_buckley_cobalt.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/cobalt/"
+  },
+  {
+   "id": "scott_buckley_solace",
+   "titel": "Solace",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 356355,
+   "datei": "klavierbar/scott_buckley_solace.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/solace/"
+  },
+  {
+   "id": "holiznacc0_credit_cards",
+   "titel": "Credit Cards",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 159960,
+   "datei": "orbit/holiznacc0_credit_cards.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_sky_fish",
+   "titel": "Sky Fish",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 194352,
+   "datei": "orbit/holiznacc0_sky_fish.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_burning_in_the_atmosphere",
+   "titel": "Burning In The Atmosphere",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 264816,
+   "datei": "orbit/holiznacc0_burning_in_the_atmosphere.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_little_green_men",
+   "titel": "Little Green Men",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 156696,
+   "datei": "orbit/holiznacc0_little_green_men.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_an_ocean_in_outer_space",
+   "titel": "An Ocean in Outer Space",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 131952,
+   "datei": "orbit/holiznacc0_an_ocean_in_outer_space.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_anxiety",
+   "titel": "Anxiety",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 141768,
+   "datei": "orbit/holiznacc0_anxiety.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "holiznacc0_somethings_out_there",
+   "titel": "Somethings Out There",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 172752,
+   "datei": "orbit/holiznacc0_somethings_out_there.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/scifi-collection"
+  },
+  {
+   "id": "kevin_macleod_in_equatorial_complex",
+   "titel": "Equatorial Complex",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 240065,
+   "datei": "orbit/kevin_macleod_in_equatorial_complex.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_deliberate_thought",
+   "titel": "Deliberate Thought",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 177455,
+   "datei": "orbit/kevin_macleod_in_deliberate_thought.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_winter_reflections",
+   "titel": "Winter Reflections",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 142053,
+   "datei": "orbit/kevin_macleod_in_winter_reflections.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_spellbound",
+   "titel": "Spellbound",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 229773,
+   "datei": "orbit/kevin_macleod_in_spellbound.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_numinous_shine",
+   "titel": "Numinous Shine",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 258194,
+   "datei": "orbit/kevin_macleod_in_numinous_shine.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_eastminster",
+   "titel": "Eastminster",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 405048,
+   "datei": "orbit/kevin_macleod_in_eastminster.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_silver_blue_light",
+   "titel": "Silver Blue Light",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 350064,
+   "datei": "orbit/kevin_macleod_in_silver_blue_light.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_soaring",
+   "titel": "Soaring",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 380055,
+   "datei": "orbit/kevin_macleod_in_soaring.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_infinite_perspective",
+   "titel": "Infinite Perspective",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 345077,
+   "datei": "orbit/kevin_macleod_in_infinite_perspective.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "scott_buckley_shadows_and_dust",
+   "titel": "Shadows and Dust",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 408380,
+   "datei": "orbit/scott_buckley_shadows_and_dust.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/shadows-and-dust/"
+  },
+  {
+   "id": "scott_buckley_machina",
+   "titel": "Machina",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 290895,
+   "datei": "orbit/scott_buckley_machina.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/machina/"
+  },
+  {
+   "id": "scott_buckley_aurora",
+   "titel": "Aurora",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 498767,
+   "datei": "orbit/scott_buckley_aurora.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/aurora/"
+  },
+  {
+   "id": "scott_buckley_ephemera",
+   "titel": "Ephemera",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 338361,
+   "datei": "orbit/scott_buckley_ephemera.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/ephemera/"
+  },
+  {
+   "id": "scott_buckley_the_distant_sun",
+   "titel": "The Distant Sun",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 224376,
+   "datei": "kino/scott_buckley_the_distant_sun.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/the-distant-sun/"
+  },
+  {
+   "id": "scott_buckley_tears_of_a_distant_sun",
+   "titel": "Tears of a Distant Sun",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 215246,
+   "datei": "kino/scott_buckley_tears_of_a_distant_sun.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/tears-of-a-distant-sun/"
+  },
+  {
+   "id": "scott_buckley_filaments",
+   "titel": "Filaments",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 339880,
+   "datei": "kino/scott_buckley_filaments.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/filaments/"
+  },
+  {
+   "id": "scott_buckley_descent",
+   "titel": "Descent",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 137693,
+   "datei": "kino/scott_buckley_descent.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/descent/"
+  },
+  {
+   "id": "scott_buckley_penumbra",
+   "titel": "Penumbra",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 449757,
+   "datei": "kino/scott_buckley_penumbra.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/penumbra/"
+  },
+  {
+   "id": "scott_buckley_and_then_we_rest",
+   "titel": "And Then We Rest",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 281827,
+   "datei": "kino/scott_buckley_and_then_we_rest.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/and-then-we-rest/"
+  },
+  {
+   "id": "scott_buckley_home_was_you",
+   "titel": "Home Was You",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 269400,
+   "datei": "kino/scott_buckley_home_was_you.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/home-was-you/"
+  },
+  {
+   "id": "scott_buckley_convergence",
+   "titel": "Convergence",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 219579,
+   "datei": "kino/scott_buckley_convergence.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/convergence/"
+  },
+  {
+   "id": "scott_buckley_unraveling",
+   "titel": "Unraveling",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 444023,
+   "datei": "kino/scott_buckley_unraveling.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/unraveling/"
+  },
+  {
+   "id": "scott_buckley_memories_of_stone",
+   "titel": "Memories of Stone",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 330335,
+   "datei": "kino/scott_buckley_memories_of_stone.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/memories-of-stone/"
+  },
+  {
+   "id": "scott_buckley_wildflowers",
+   "titel": "Wildflowers",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 322169,
+   "datei": "kino/scott_buckley_wildflowers.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/wildflowers/"
+  },
+  {
+   "id": "scott_buckley_with_these_hands",
+   "titel": "With These Hands",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 305697,
+   "datei": "kino/scott_buckley_with_these_hands.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/with-these-hands/"
+  },
+  {
+   "id": "scott_buckley_chronicle",
+   "titel": "Chronicle",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 255204,
+   "datei": "kino/scott_buckley_chronicle.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/chronicle/"
+  },
+  {
+   "id": "scott_buckley_anabasis_i",
+   "titel": "Anabasis I",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 560727,
+   "datei": "kino/scott_buckley_anabasis_i.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/anabasis-i/"
+  },
+  {
+   "id": "scott_buckley_katabasis_i",
+   "titel": "Katabasis I",
+   "kuenstler": "Scott Buckley",
+   "dauer_ms": 589715,
+   "datei": "kino/scott_buckley_katabasis_i.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://www.scottbuckley.com.au/library/katabasis-i/"
+  },
+  {
+   "id": "holiznacc0_final_level",
+   "titel": "Final Level",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 239952,
+   "datei": "pixelpark/holiznacc0_final_level.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/gamer-beats-collection"
+  },
+  {
+   "id": "holiznacc0_coins",
+   "titel": "Coins",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 254952,
+   "datei": "pixelpark/holiznacc0_coins.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/gamer-beats-collection"
+  },
+  {
+   "id": "holiznacc0_legends",
+   "titel": "Legends",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 210408,
+   "datei": "pixelpark/holiznacc0_legends.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/gamer-beats-collection"
+  },
+  {
+   "id": "holiznacc0_hard_mode",
+   "titel": "Hard Mode",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 179544,
+   "datei": "pixelpark/holiznacc0_hard_mode.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/gamer-beats-collection"
+  },
+  {
+   "id": "holiznacc0_we_drove_all_night",
+   "titel": "We Drove All Night",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 157894,
+   "datei": "pixelpark/holiznacc0_we_drove_all_night.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/we-drove-all-night-game-soundtrack"
+  },
+  {
+   "id": "holiznacc0_side_quest_to_nowhere",
+   "titel": "Side Quest To Nowhere",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 237037,
+   "datei": "pixelpark/holiznacc0_side_quest_to_nowhere.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/we-drove-all-night-game-soundtrack"
+  },
+  {
+   "id": "holiznacc0_soft_reset",
+   "titel": "Soft Reset",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 185600,
+   "datei": "pixelpark/holiznacc0_soft_reset.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/we-drove-all-night-game-soundtrack"
+  },
+  {
+   "id": "juhani_junkala_level_1",
+   "titel": "Level 1",
+   "kuenstler": "Juhani Junkala",
+   "dauer_ms": 80372,
+   "datei": "pixelpark/juhani_junkala_level_1.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/5-chiptunes-action"
+  },
+  {
+   "id": "juhani_junkala_level_2",
+   "titel": "Level 2",
+   "kuenstler": "Juhani Junkala",
+   "dauer_ms": 80384,
+   "datei": "pixelpark/juhani_junkala_level_2.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/5-chiptunes-action"
+  },
+  {
+   "id": "juhani_junkala_level_3",
+   "titel": "Level 3",
+   "kuenstler": "Juhani Junkala",
+   "dauer_ms": 91114,
+   "datei": "pixelpark/juhani_junkala_level_3.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/5-chiptunes-action"
+  },
+  {
+   "id": "komiku_cat_city",
+   "titel": "Cat City",
+   "kuenstler": "Komiku",
+   "dauer_ms": 128000,
+   "datei": "pixelpark/komiku_cat_city.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/poupis-incredible-adventures-full-album"
+  },
+  {
+   "id": "komiku_tetros_arcade_cabinet",
+   "titel": "Tetros Arcade Cabinet",
+   "kuenstler": "Komiku",
+   "dauer_ms": 80000,
+   "datei": "pixelpark/komiku_tetros_arcade_cabinet.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/poupis-incredible-adventures-full-album"
+  },
+  {
+   "id": "komiku_space_mtv",
+   "titel": "Space MTV",
+   "kuenstler": "Komiku",
+   "dauer_ms": 160000,
+   "datei": "pixelpark/komiku_space_mtv.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/poupis-incredible-adventures-full-album"
+  },
+  {
+   "id": "komiku_sunset_on_the_beach",
+   "titel": "Sunset on the Beach",
+   "kuenstler": "Komiku",
+   "dauer_ms": 80000,
+   "datei": "pixelpark/komiku_sunset_on_the_beach.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/poupis-incredible-adventures-full-album"
+  },
+  {
+   "id": "komiku_quiet_saturday",
+   "titel": "Quiet Saturday",
+   "kuenstler": "Komiku",
+   "dauer_ms": 113142,
+   "datei": "pixelpark/komiku_quiet_saturday.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/poupis-incredible-adventures-full-album"
+  },
+  {
+   "id": "komiku_chill_out_theme",
+   "titel": "Chill Out Theme",
+   "kuenstler": "Komiku",
+   "dauer_ms": 187628,
+   "datei": "pixelpark/komiku_chill_out_theme.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/chill-out-theme"
+  },
+  {
+   "id": "komiku_dreaming_of_you",
+   "titel": "Dreaming of You",
+   "kuenstler": "Komiku",
+   "dauer_ms": 171215,
+   "datei": "pixelpark/komiku_dreaming_of_you.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/dreaming-of-you"
+  },
+  {
+   "id": "kevin_macleod_in_airship_serenity",
+   "titel": "Airship Serenity",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 240065,
+   "datei": "pixelpark/kevin_macleod_in_airship_serenity.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "holiznacc0_back_in_the_80s",
+   "titel": "Back In The 80s",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 239952,
+   "datei": "untergrund/holiznacc0_back_in_the_80s.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_earth",
+   "titel": "Earth",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 199681,
+   "datei": "untergrund/holiznacc0_earth.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_a_small_town_on_pluto",
+   "titel": "A Small Town On Pluto",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 232104,
+   "datei": "untergrund/holiznacc0_a_small_town_on_pluto.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_happy_dance",
+   "titel": "Happy Dance",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 155952,
+   "datei": "untergrund/holiznacc0_happy_dance.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_transcendental_earth_people",
+   "titel": "transcendental earth people",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 153168,
+   "datei": "untergrund/holiznacc0_transcendental_earth_people.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_bouncing",
+   "titel": "Bouncing",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 87936,
+   "datei": "untergrund/holiznacc0_bouncing.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "holiznacc0_love_love_love",
+   "titel": "Love Love Love",
+   "kuenstler": "HoliznaCC0",
+   "dauer_ms": 175248,
+   "datei": "untergrund/holiznacc0_love_love_love.mp3",
+   "lizenz": "CC0",
+   "quelle": "https://opengameart.org/content/happy-pop-electronic-collection"
+  },
+  {
+   "id": "kevin_macleod_in_dub_eastern",
+   "titel": "Dub Eastern",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 233195,
+   "datei": "untergrund/kevin_macleod_in_dub_eastern.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_dub_feral",
+   "titel": "Dub Feral",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 233195,
+   "datei": "untergrund/kevin_macleod_in_dub_feral.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_thief_in_the_night",
+   "titel": "Thief in the Night",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 184685,
+   "datei": "untergrund/kevin_macleod_in_thief_in_the_night.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_tea_roots",
+   "titel": "Tea Roots",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 279510,
+   "datei": "untergrund/kevin_macleod_in_tea_roots.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_soporific",
+   "titel": "Soporific",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 290194,
+   "datei": "untergrund/kevin_macleod_in_soporific.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_one_sly_move",
+   "titel": "One Sly Move",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 161750,
+   "datei": "untergrund/kevin_macleod_in_one_sly_move.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_dream_catcher",
+   "titel": "Dream Catcher",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 377208,
+   "datei": "untergrund/kevin_macleod_in_dream_catcher.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_late_night_radio",
+   "titel": "Late Night Radio",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 263601,
+   "datei": "untergrund/kevin_macleod_in_late_night_radio.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_leopard_print_elevator",
+   "titel": "Leopard Print Elevator",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 327653,
+   "datei": "untergrund/kevin_macleod_in_leopard_print_elevator.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_chill_wave",
+   "titel": "Chill Wave",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 240065,
+   "datei": "untergrund/kevin_macleod_in_chill_wave.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_zigzag",
+   "titel": "ZigZag",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 225071,
+   "datei": "untergrund/kevin_macleod_in_zigzag.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_clean_soul",
+   "titel": "Clean Soul",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 306729,
+   "datei": "untergrund/kevin_macleod_in_clean_soul.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_galactic_rap",
+   "titel": "Galactic Rap",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 142053,
+   "datei": "untergrund/kevin_macleod_in_galactic_rap.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_ether_vox",
+   "titel": "Ether Vox",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 206053,
+   "datei": "untergrund/kevin_macleod_in_ether_vox.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  },
+  {
+   "id": "kevin_macleod_in_universal",
+   "titel": "Universal",
+   "kuenstler": "Kevin MacLeod (incompetech.com)",
+   "dauer_ms": 270053,
+   "datei": "untergrund/kevin_macleod_in_universal.mp3",
+   "lizenz": "CC-BY-4.0",
+   "quelle": "https://incompetech.com/music/royalty-free/"
+  }
+ ]
+}

@@ -46,12 +46,12 @@ impl MusikNative {
         encode(&json!({"musik": m, "fehler": error}))
     }
 
-    /// The section as PC and phone show and play it (`musik::ansicht`); `in_vehicle` turns on
-    /// the car radio.
+    /// The section as PC and phone show and play it (`musik::ansicht`); `place` is
+    /// `fahrzeug`, `wohnung`, a building key or "" (see `musik::hoerbar`).
     #[func]
-    fn view(raw: GString, now_ms: i64, in_vehicle: bool) -> GString {
+    fn view(raw: GString, now_ms: i64, place: GString) -> GString {
         let m = musik::lesen(&value(&raw), &KATALOG);
-        encode(&musik::ansicht(&m, &KATALOG, now_ms, in_vehicle))
+        encode(&musik::ansicht(&m, &KATALOG, now_ms, &place.to_string()))
     }
 
     /// The whole catalog (stations, tracks, base URL).

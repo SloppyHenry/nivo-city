@@ -217,7 +217,7 @@ fn lesen_ist_nachsichtig_und_ansicht_hat_url() {
     assert_eq!(m.ausgabe, "pc");
     let mut m = m;
     fortschreiben(&mut m, &k, T0);
-    let v = ansicht(&m, &k, T0, false);
+    let v = ansicht(&m, &k, T0, "");
     assert!(
         v["url"]
             .as_str()
@@ -264,8 +264,8 @@ fn auto_oder_kopfhoerer() {
     let k = kat();
     let mut m = musik(&k);
     // On foot without headphones: silent; in the car: radio.
-    assert!(!hoerbar(&m, false));
-    assert!(hoerbar(&m, true));
+    assert!(!hoerbar(&m, ""));
+    assert!(hoerbar(&m, FAHRZEUG) && hoerbar(&m, WOHNUNG));
     // The PC changing the station does not put headphones on.
     aendern(&mut m, &k, &json!({"aktion": "sender", "sender": "b"}), T0).unwrap();
     assert!(!m.kopfhoerer);
@@ -277,7 +277,7 @@ fn auto_oder_kopfhoerer() {
         T0,
     )
     .unwrap();
-    assert!(m.kopfhoerer && hoerbar(&m, false));
+    assert!(m.kopfhoerer && hoerbar(&m, ""));
     aendern(
         &mut m,
         &k,
@@ -285,7 +285,7 @@ fn auto_oder_kopfhoerer() {
         T0,
     )
     .unwrap();
-    assert!(!m.kopfhoerer && !hoerbar(&m, true));
+    assert!(!m.kopfhoerer && !hoerbar(&m, FAHRZEUG));
     // Handed to the phone: the PC stays quiet even in the car.
     aendern(&mut m, &k, &json!({"aktion": "spielen"}), T0).unwrap();
     aendern(
@@ -295,5 +295,20 @@ fn auto_oder_kopfhoerer() {
         T0,
     )
     .unwrap();
-    assert!(!hoerbar(&m, true));
+    assert!(!hoerbar(&m, FAHRZEUG));
+}
+
+#[test]
+fn oeffentliche_gebaeude_haben_passende_musik() {
+    assert_eq!(ort_sender("altstadt/haus_bar@10,20"), Some("blaue_stunde"));
+    assert_eq!(
+        ort_sender("altstadt/haus_baecker@0,0"),
+        Some("nachtschicht")
+    );
+    assert_eq!(
+        ort_sender("innen/justiz/polizeiwache@0,0"),
+        Some("klavierbar")
+    );
+    assert_eq!(ort_sender("altstadt/eckhaus_90@0,0"), None);
+    assert_eq!(ort_sender("wohnung:k1"), None);
 }
