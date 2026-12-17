@@ -1,11 +1,11 @@
 // Draws the background image of the macOS DMG (night city, lettering, arrow).
-// Call: swift dmg_background.swift <output.png> <scale 1|2>
+// Call: swift dmg_background.swift <output.png> <scale 1|2> <logo.png>
 import AppKit
 
 let args = CommandLine.arguments
 let out = args[1]
 let s = CGFloat(Double(args[2]) ?? 1)
-let W: CGFloat = 900, H: CGFloat = 460
+let W: CGFloat = 900, H: CGFloat = 600
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
@@ -37,7 +37,7 @@ for _ in 0..<90 {
 let moods: [[UInt32]] = [[0xffe2b0, 0xffd08a], [0xffc46b, 0xffb04d], [0xfff3d6, 0xffe6bf], [0xffd9a0, 0xf2b880]]
 var x: CGFloat = -10
 while x < W {
-    let bw = 26 + rnd() * 40, bh = 22 + rnd() * 48
+    let bw = 26 + rnd() * 40, bh = 16 + rnd() * 30
     rgb(0x120c10).setFill()
     NSRect(x: x, y: 0, width: bw, height: bh).fill()
     let mood = moods[Int(rnd() * 4) % 4]
@@ -67,20 +67,22 @@ func text(_ str: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, y
     let a = NSAttributedString(string: str, attributes: attrs)
     a.draw(at: NSPoint(x: (W - a.size().width) / 2, y: y))
 }
-text("NIVO CITY", size: 46, weight: .heavy, color: cream, y: H - 86,
-     glow: rgb(0xff9a3c, 0.8), kern: 10)
-text("Zum Installieren in den Programme-Ordner ziehen", size: 14, weight: .semibold,
-     color: cream, y: H - 118)
+// Logo instead of a drawn title
+let logo = NSImage(contentsOfFile: args[3])!
+let lw: CGFloat = 250, lh = lw * logo.size.height / logo.size.width
+logo.draw(in: NSRect(x: (W - lw) / 2, y: H - 20 - lh, width: lw, height: lh))
+text("Drag Nivo City into Applications to install", size: 14, weight: .semibold,
+     color: cream, y: H - 166)
 
 // Light plates under the icon labels: Finder draws the labels in dark text
 for cx in [290, 610] as [CGFloat] {
     cream.withAlphaComponent(0.92).setFill()
-    NSBezierPath(roundedRect: NSRect(x: cx - 78, y: H - 306, width: 156, height: 26),
+    NSBezierPath(roundedRect: NSRect(x: cx - 78, y: H - 336, width: 156, height: 26),
                  xRadius: 13, yRadius: 13).fill()
 }
 
-// Arrow between app (x 290) and Applications (x 610), icon center y 220 from the top
-let ay = H - 220
+// Arrow between app (x 290) and Applications (x 610), icon center y 250 from the top
+let ay = H - 250
 let arrow = NSBezierPath()
 arrow.move(to: NSPoint(x: 380, y: ay)); arrow.line(to: NSPoint(x: 510, y: ay))
 arrow.move(to: NSPoint(x: 496, y: ay + 12)); arrow.line(to: NSPoint(x: 514, y: ay))
@@ -91,14 +93,19 @@ let glow = NSShadow(); glow.shadowColor = rgb(0xff9a3c); glow.shadowBlurRadius =
 amber.setStroke(); arrow.stroke()
 NSGraphicsContext.restoreGraphicsState()
 
-// Unlock hint: the app is not notarized
-let box = NSRect(x: 150, y: 76, width: 600, height: 64)
+// Unlock hint: the app is not notarized. The Unlock script at {450, 480}
+// does it all; its label gets a light plate like the others.
+let box = NSRect(x: 170, y: 196, width: 560, height: 40)
 rgb(0x0a0712, 0.82).setFill()
 let bp = NSBezierPath(roundedRect: box, xRadius: 10, yRadius: 10); bp.fill()
 amber.withAlphaComponent(0.6).setStroke(); bp.lineWidth = 1; bp.stroke()
-text("Danach einmal im Terminal entsperren:", size: 13, weight: .semibold, color: amber, y: 112)
-text("xattr -dr com.apple.quarantine \"/Applications/Nivo City.app\"", size: 13,
-     weight: .medium, color: cream, y: 88, mono: true)
+text("After installing, also double-click “Unlock” below.", size: 14,
+     weight: .semibold, color: amber, y: 207)
+cream.withAlphaComponent(0.92).setFill()
+for cx in [450] as [CGFloat] {
+    NSBezierPath(roundedRect: NSRect(x: cx - 82, y: 26, width: 164, height: 26),
+                 xRadius: 13, yRadius: 13).fill()
+}
 
 NSGraphicsContext.current = nil
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
