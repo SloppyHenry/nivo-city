@@ -1,6 +1,7 @@
 extends SceneTree
 ## Writes `resources/interiors/einheiten.json`: how many apartment doors every floor of every
-## enterable building has ([FlatDoors]); a house bought whole has one entry, minus its storeys, so the server and the phone's property market know
+## enterable building has ([FlatDoors]); a house bought whole has one entry, minus its
+## storeys, so the server and the phone's property market know
 ## all apartments of the city without loading models. Run after new models or catalog changes:
 ##   godot --headless --path . -s res://tools/dev/innenraum/wohnungs_einheiten.gd
 
