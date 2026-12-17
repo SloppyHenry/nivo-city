@@ -25,12 +25,17 @@ var editor: RoadEditor
 func key(code: Key) -> bool:
 	match code:
 		KEY_PAGEUP:
-			offset = minf(offset + STEP, MAX_OFFSET)
+			step(1)
 		KEY_PAGEDOWN:
-			offset = maxf(offset - STEP, MIN_OFFSET)
+			step(-1)
 		_:
 			return false
 	return true
+
+
+## One step up (1) or down (-1); 0 changes nothing.
+func step(direction: int) -> void:
+	offset = clampf(offset + STEP * signi(direction), MIN_OFFSET, MAX_OFFSET)
 
 
 ## Line [param d] ({"line", "cls", "ys"?}) with heights: adds "line" (profile points),

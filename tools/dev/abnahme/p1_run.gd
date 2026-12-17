@@ -144,13 +144,14 @@ func _click(p: Vector2) -> void:
 	await _frames(3)
 
 
-func _key(code: Key, times: int = 1) -> void:
+func _key(code: Key, times: int = 1, shift: bool = false) -> void:
 	for i: int in times:
 		for down: bool in [true, false]:
 			var e := InputEventKey.new()
 			e.physical_keycode = code
 			e.keycode = code
 			e.pressed = down
+			e.shift_pressed = shift
 			root.push_input(e)
 		await _frames(2)
 
@@ -163,7 +164,8 @@ func _test_lift() -> void:
 	await _frames(20)
 	_bm.get("dock").emit_signal("tool_selected", &"street")
 	await _frames(3)
-	await _key(KEY_1)
+	await _key(KEY_1, 1, true)  # Shift+1: straight (plain digits choose the tool)
+	_check("Umschalt+1: Gerade", int(_roads.tool.mode) == RoadTool.Mode.STRAIGHT)
 	var tool: RoadTool = _roads.tool
 	await _click(_screen(a))
 	_move(_screen(b))
@@ -173,6 +175,10 @@ func _test_lift() -> void:
 	await _shot("hoehe_zu_steil")
 	await _key(KEY_PAGEDOWN, 16)
 	_check("Höhe +4 m eingestellt", is_equal_approx(tool.lift.offset, 4.0), str(tool.lift.offset))
+	await _bar_step("+")
+	_check("Leiste +: +5 m", is_equal_approx(tool.lift.offset, 5.0), _lift_label())
+	await _bar_step("−")
+	_check("Leiste −: +4 m", _lift_label() == "+4 m", _lift_label())
 	_check("Vorschau gültig", bool(tool.current.get("valid", false)))
 	_check("Label zeigt Höhe", tool.label.text.contains("Höhe +4 m"), tool.label.text)
 	await _shot("hoehe_vorschau")
@@ -209,6 +215,19 @@ func _test_lift() -> void:
 	for r: StreetPlanData.Poly in plan.roads + plan.tracks + plan.bridges:
 		fixed += 1 if r.fixed else 0
 	_check("Geladen: Profile fest", fixed == stored, "%d / %d" % [fixed, stored])
+
+
+## Presses the height button [param text] of the street bar (as the gamepad does).
+func _bar_step(text: String) -> void:
+	for b: Button in PadMath.focus_list(_roads.bar):
+		if b.text == text:
+			b.pressed.emit()
+	await _frames(2)
+
+
+func _lift_label() -> String:
+	var lab: Label = _roads.bar.get("_lift")
+	return lab.text
 
 
 static func _hand_segment(m: MapData) -> Dictionary:

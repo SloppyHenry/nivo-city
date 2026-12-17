@@ -72,7 +72,7 @@ func setup(
 	bar.mode_selected.connect(func(m: int) -> void: tool.set_mode(m as RoadTool.Mode))
 	bar.class_selected.connect(tool.set_class)
 	bar.spacing_changed.connect(func(v: float) -> void: tool.grid_spacing = v)
-	bar.save_pressed.connect(save)
+	bar.lift_step.connect(_lift_step)
 
 
 ## Draw the street far stage on the terrain (null = flat).
@@ -169,7 +169,7 @@ func _key(key: InputEventKey) -> bool:
 		tool.cancel()
 		return true
 	if tool.lift.key(key.physical_keycode):
-		tool.refresh()
+		_lift_step(0)
 		return true
 	var i := key.physical_keycode - KEY_1
 	if i >= 0 and i < RoadBar.MODES.size() and not key.ctrl_pressed:
@@ -212,6 +212,13 @@ func save() -> void:
 		return
 	bar.set_status("Speichern fehlgeschlagen")
 	save_done.emit(false, "")
+
+
+## Height of the street end one step up/down ([param direction] 0: only show).
+func _lift_step(direction: int) -> void:
+	tool.lift.step(direction)
+	bar.show_lift(tool.lift.offset)
+	tool.refresh()
 
 
 ## Street heights go into the map (`profil`) once they are more than flat.
