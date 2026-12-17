@@ -535,6 +535,21 @@ pub fn ansicht(m: &Musik, k: &Katalog, jetzt_ms: i64, ort: &str) -> Value {
     out
 }
 
+/// The station [schritt] places after (negative: before) [id] in the catalog, wrapping around;
+/// the first one for an unknown id. Used by the car radio's dial.
+pub fn nachbar_sender<'a>(k: &'a Katalog, id: &str, schritt: i64) -> Option<&'a Sender> {
+    let n = k.sender.len() as i64;
+    if n == 0 {
+        return None;
+    }
+    let i = k
+        .sender
+        .iter()
+        .position(|s| s.id == id)
+        .map_or(-schritt.signum().min(0), |i| i as i64);
+    k.sender.get((i + schritt).rem_euclid(n) as usize)
+}
+
 /// The catalog for the app: stations and tracks, with the base URL.
 pub fn katalog_json(k: &Katalog) -> Value {
     json!(k)

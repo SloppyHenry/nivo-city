@@ -36,6 +36,18 @@ static func wire(hud: Node, client: GameClient) -> void:
 	radio.name = "RadioPlayer"
 	hud.add_child(radio)
 	client.state_changed.connect(radio.show_state)
+	var dial := RadioDial.new()
+	dial.name = "RadioDial"
+	hud.add_child(dial)
+	client.state_changed.connect(func(state: ClientState) -> void: dial.show_music(state.music))
+	dial.tune.connect(
+		func(station: String) -> void:
+			var wish := {"aktion": "sender", "sender": station, "modus": "radio"}
+			client.request(
+				func(id: int, player: String) -> Dictionary:
+					return MusicMessage.change(id, player, wish)
+			)
+	)
 	radio.modes = hud.get_parent().get_node_or_null("PlayerModeSwitch") as PlayerModeSwitch
 
 
@@ -128,7 +140,8 @@ func _on_track_ready(url: String, path: String) -> void:
 
 func _show_note() -> void:
 	var track: Dictionary = _playing.get("laeuft", {})
-	if track.is_empty():
+	# In a vehicle the radio dial ([RadioDial]) shows it.
+	if track.is_empty() or str(_music.get("ort", "")) == "fahrzeug":
 		return
 	var station := str(_playing.get("sender_name", ""))
 	_note.text = "♪ %s – %s   (%s)" % [track.get("titel", ""), track.get("kuenstler", ""), station]

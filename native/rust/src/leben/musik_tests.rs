@@ -312,3 +312,12 @@ fn oeffentliche_gebaeude_haben_passende_musik() {
     assert_eq!(ort_sender("altstadt/eckhaus_90@0,0"), None);
     assert_eq!(ort_sender("wohnung:k1"), None);
 }
+
+#[test]
+fn sender_blaettern() {
+    let k = kat();
+    assert_eq!(nachbar_sender(&k, "a", 1).unwrap().id, "b");
+    assert_eq!(nachbar_sender(&k, "b", 1).unwrap().id, "a");
+    assert_eq!(nachbar_sender(&k, "a", -1).unwrap().id, "b");
+    assert_eq!(nachbar_sender(&k, "a", 5).unwrap().id, "b");
+}

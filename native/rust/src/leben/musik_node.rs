@@ -54,6 +54,13 @@ impl MusikNative {
         encode(&musik::ansicht(&m, &KATALOG, now_ms, &place.to_string()))
     }
 
+    /// Id of the station `step` places after `station` (dial of the car radio).
+    #[func]
+    fn station_step(station: GString, step: i64) -> GString {
+        let s = musik::nachbar_sender(&KATALOG, &station.to_string(), step);
+        GString::from(s.map_or("", |s| s.id.as_str()))
+    }
+
     /// The whole catalog (stations, tracks, base URL).
     #[func]
     fn catalog() -> GString {
