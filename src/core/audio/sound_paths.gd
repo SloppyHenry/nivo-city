@@ -6,12 +6,20 @@ const MUSIC: String = "res://assets/audio/music/chill_lofi.wav"
 const AMBIENCE: String = "res://assets/audio/sfx/ambience_city.wav"
 const ENGINE: String = "res://assets/audio/sfx/engine_loop.wav"
 const HORN: String = "res://assets/audio/sfx/horn.wav"
-const DOG_BARK: String = "res://assets/audio/sfx/dog_bark.wav"
+## Dog barks by size class: small, medium, large. Until the recordings are in,
+## all three use the synthetic bark.
+const DOG_BARKS: Array[String] = [
+	"res://assets/audio/sfx/dog_bark.wav",
+	"res://assets/audio/sfx/dog_bark.wav",
+	"res://assets/audio/sfx/dog_bark.wav",
+]
 const RAIN: String = "res://assets/audio/sfx/rain_loop.wav"
 const WIND: String = "res://assets/audio/sfx/wind_loop.wav"
 const THUNDER: String = "res://assets/audio/sfx/thunder.wav"
 const UI_CLICK: String = "res://assets/audio/sfx/ui_click.wav"
 const UI_HOVER: String = "res://assets/audio/sfx/ui_hover.wav"
+const BUILD_PLACE: String = "res://assets/audio/sfx/build_place.wav"
+const BUILD_DEMOLISH: String = "res://assets/audio/sfx/build_demolish.wav"
 
 ## Pegel in dB.
 const MUSIC_DB: float = -6.0
@@ -21,3 +29,4 @@ const RAIN_DB: float = -10.0
 const WIND_DB: float = -14.0
 const THUNDER_DB: float = -4.0
 const ENGINE_DB: float = -10.0
+const BUILD_DB: float = -10.0

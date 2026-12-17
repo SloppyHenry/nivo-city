@@ -168,16 +168,6 @@ def music() -> None:
     save(ROOT / "music" / "synthwave_loop.wav", left, right)
 
 
-def ui_click() -> None:
-    out = [math.sin(TAU * 880 * i / RATE) * math.exp(-i / RATE * 60) * 0.5 for i in range(int(0.08 * RATE))]
-    save(ROOT / "sfx" / "ui_click.wav", out)
-
-
-def ui_hover() -> None:
-    out = [math.sin(TAU * 1320 * i / RATE) * math.exp(-i / RATE * 90) * 0.25 for i in range(int(0.05 * RATE))]
-    save(ROOT / "sfx" / "ui_hover.wav", out)
-
-
 def engine_loop() -> None:
     """Engine hum, one second, seamless (whole periods).
 
@@ -244,8 +234,6 @@ def dog_bark() -> None:
 
 if __name__ == "__main__":
     dog_bark()
-    ui_click()
-    ui_hover()
     engine_loop()
     ambience()
     horn()

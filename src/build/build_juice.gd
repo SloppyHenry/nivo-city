@@ -1,14 +1,13 @@
 class_name BuildJuice
 extends Node3D
-## Tactile city-builder feedback: expanding Neon ground pulse rings + crisp procedural
-## place/demolish synth sounds with slight pitch variation.
+## Tactile city-builder feedback: expanding Neon ground pulse rings + place/demolish
+## sounds with slight pitch variation.
 
 const DURATION := 0.24
-const SAMPLE_RATE := 22050
 
 var _pulses: Array[Dictionary] = []
-var _place_wav: AudioStreamWAV
-var _demolish_wav: AudioStreamWAV
+var _place_sound: AudioStream
+var _demolish_sound: AudioStream
 var _player := AudioStreamPlayer.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -16,9 +15,9 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	name = "BuildJuice"
 	_rng.randomize()
-	_place_wav = _synth_tone(520.0, 880.0, 0.065)
-	_demolish_wav = _synth_tone(240.0, 95.0, 0.095)
-	_player.volume_db = -10.0
+	_place_sound = load(SoundPaths.BUILD_PLACE) as AudioStream
+	_demolish_sound = load(SoundPaths.BUILD_DEMOLISH) as AudioStream
+	_player.volume_db = SoundPaths.BUILD_DB
 	add_child(_player)
 
 
@@ -40,7 +39,7 @@ func pulse(
 	add_child(mi)
 	_pulses.append({"node": mi, "mat": mat, "color": color, "target": maxf(2.0, radius), "t": 0.0})
 	if _player != null and is_inside_tree():
-		_player.stream = _demolish_wav if demolish else _place_wav
+		_player.stream = _demolish_sound if demolish else _place_sound
 		_player.pitch_scale = _rng.randf_range(0.94, 1.08)
 		_player.play()
 
@@ -83,23 +82,3 @@ static func _ring_mesh(r: float) -> ArrayMesh:
 		st.add_vertex(p2)
 		st.add_vertex(p3)
 	return st.commit()
-
-
-static func _synth_tone(f0: float, f1: float, dur: float) -> AudioStreamWAV:
-	var n := int(dur * float(SAMPLE_RATE))
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var phase := 0.0
-	for i: int in n:
-		var u := float(i) / float(n)
-		var freq := lerpf(f0, f1, u)
-		phase += TAU * freq / float(SAMPLE_RATE)
-		var env := (1.0 - u) * (1.0 - u)
-		var sample := clampi(int(sin(phase) * env * 14000.0), -32767, 32767)
-		data[i * 2] = sample & 0xFF
-		data[i * 2 + 1] = (sample >> 8) & 0xFF
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.data = data
-	return wav

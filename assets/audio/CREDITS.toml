@@ -43,3 +43,55 @@ downloaded  = "2026-12-16"
 changes     = "loudness normalized to -18 LUFS, converted to 16-bit 44.1 kHz WAV"
 usage       = "main-theme, menu"
 credit      = false
+
+[[asset]]
+file        = "sfx/ui_hover.wav"
+source_file = "sfx/kenney/select_001.ogg"
+title       = "Interface Sounds: select_001"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/interface-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -9 dBFS, converted to WAV"
+usage       = "ui"
+credit      = false
+
+[[asset]]
+file        = "sfx/ui_click.wav"
+source_file = "sfx/kenney/click_001.ogg"
+title       = "Interface Sounds: click_001"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/interface-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -9 dBFS, converted to WAV"
+usage       = "ui"
+credit      = false
+
+[[asset]]
+file        = "sfx/build_place.wav"
+source_file = "sfx/kenney/impactPlate_light_000.ogg"
+title       = "Impact Sounds: impactPlate_light_000"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "build"
+credit      = false
+
+[[asset]]
+file        = "sfx/build_demolish.wav"
+source_file = "sfx/kenney/impactWood_heavy_000.ogg"
+title       = "Impact Sounds: impactWood_heavy_000"
+author      = "Kenney"
+source_url  = "https://kenney.nl/assets/impact-sounds"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-16"
+changes     = "peak normalized to -3 dBFS, converted to WAV"
+usage       = "build"
+credit      = false

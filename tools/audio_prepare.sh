@@ -23,6 +23,20 @@ case "$kind" in
 	*) echo "Unknown kind: $kind (music|sfx|ui)" >&2; exit 1 ;;
 esac
 
+# Loudness measurement needs a few seconds of audio. Short one-shots are
+# peak-normalized instead (ui -9 dBFS, sfx -3 dBFS).
+duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$input")
+if awk "BEGIN{exit !($duration < 3)}"; then
+	[[ "$kind" == ui ]] && peak=-9 || peak=-3
+	max=$(ffmpeg -hide_banner -nostats -i "$input" -af "${trim}volumedetect" -f null - 2>&1 \
+		| sed -nE 's/.*max_volume: (-?[0-9.]+) dB.*/\1/p')
+	gain=$(awk "BEGIN{print $peak - ($max)}")
+	ffmpeg -hide_banner -loglevel error -y -i "$input" -af "${trim}volume=${gain}dB" \
+		-ar 44100 -c:a pcm_s16le "$output"
+	echo "Written: $output (short file, peak ${peak} dBFS)"
+	exit 0
+fi
+
 # Pass 1: measure loudness.
 stats=$(ffmpeg -hide_banner -nostats -i "$input" \
 	-af "${trim}loudnorm=I=${lufs}:TP=-1.5:LRA=11:print_format=json" \
