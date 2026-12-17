@@ -29,6 +29,7 @@ var local_may_fly: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
 var spawn: Dictionary = {}
 var homes: Array[Dictionary] = []  # apartments with doors ([ServerHomes]); empty: [member spawn]
+var flat_market: FlatMarket = null  # every apartment of the city ([FlatDesk])
 ## Map of the session {art, id, name, pruefsumme}; sent to the guests with `willkommen`.
 var map_info: Dictionary = {}
 ## The same map for download; null = not shared.

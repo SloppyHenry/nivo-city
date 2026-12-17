@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Nivo City"
 config/description="Nivo City – Neon-Pixel-Art-Stadt bei Nacht."
-config/version="0.6.4.2"
+config/version="0.6.4.3"
 run/main_scene="res://src/ui/loading_screen/loading_screen.tscn"
 run/main_scene.dedicated_server="res://src/game/server/dedicated_server.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
@@ -289,6 +289,22 @@ environment/defaults/default_clear_color=Color(0.027, 0.016, 0.059, 1)
 weather={
 "type": "vec4",
 "value": Vector4(0.6, 0, 0.1, 0)
+}
+snow_trail_map={
+"type": "sampler2D",
+"value": ""
+}
+snow_shelter_map={
+"type": "sampler2D",
+"value": ""
+}
+snow_shelter_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+snow_trail_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
 }
 plant_wind={
 "type": "vec4",

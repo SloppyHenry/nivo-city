@@ -200,3 +200,8 @@ func place(p: Vector2, yaw: float, lane: float) -> void:
 	var pose := CarPose.solve(road, p, yaw, lane, lane + StreetMesher.Y_OFFSET)
 	position.y = pose.x
 	rotation = Vector3(pose.y, yaw, pose.z)
+
+
+## Wheels leave tracks in the snow ([SnowTrails]).
+func _enter_tree() -> void:
+	add_to_group(SnowTrails.CARS)

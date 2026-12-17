@@ -37,6 +37,10 @@ const POSE_SPEED: float = 5.0
 ## Bark volume in dB and audible range in meters.
 const BARK_DB: float = -4.0
 const BARK_RANGE: float = 30.0
+## Dog sizes below these limits bark with the small / medium recording.
+const BARK_SIZE_LIMITS := Vector2(0.77, 0.94)
+## Pitch for the smallest and largest dog, so dogs of one class still differ.
+const BARK_PITCH := Vector2(1.12, 0.9)
 
 ## Profile of the person walking the dog.
 var profile: CitizenProfile
@@ -161,7 +165,8 @@ func set_bark(p_bark: float) -> void:
 func _bark() -> void:
 	if barker == null:
 		barker = AudioStreamPlayer3D.new()
-		barker.stream = load(SoundPaths.DOG_BARK) as AudioStream
+		barker.stream = load(SoundPaths.DOG_BARKS[bark_class(profile.dog_size)]) as AudioStream
+		barker.pitch_scale = bark_pitch(profile.dog_size)
 		barker.volume_db = BARK_DB
 		barker.max_distance = BARK_RANGE
 		barker.bus = &"SFX"
@@ -220,3 +225,16 @@ func _update_leash(hand: Vector3) -> void:
 ## Current leash length: distance from the last known hand to the collar.
 func leash_length() -> float:
 	return last_hand.distance_to(collar_world())
+
+
+## Size class of the bark: 0 small, 1 medium, 2 large.
+static func bark_class(size: float) -> int:
+	if size < BARK_SIZE_LIMITS.x:
+		return 0
+	return 1 if size < BARK_SIZE_LIMITS.y else 2
+
+
+## Bark pitch: smaller dogs bark higher.
+static func bark_pitch(size: float) -> float:
+	var t: float = inverse_lerp(0.6, 1.1, size)
+	return lerpf(BARK_PITCH.x, BARK_PITCH.y, clampf(t, 0.0, 1.0))

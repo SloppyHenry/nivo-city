@@ -34,6 +34,7 @@ func _ready() -> void:
 	name = "TerrainView"
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
+	_mat.next_pass = RoadTextures.snow_pass()
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
 

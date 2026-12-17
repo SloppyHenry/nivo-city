@@ -126,16 +126,15 @@ static func _merge_plant(buckets: Dictionary, mi: MeshInstance3D, rel: Transform
 
 
 ## Shared material for the merged plain surface (lazy singleton).
-static var _plain: StandardMaterial3D = null
+static var _plain: ShaderMaterial = null
 
 
 ## Shared material for the merged plain surface: vertex color
-## as albedo so the GLB colors are kept without a texture.
-static func plain_material() -> StandardMaterial3D:
+## as albedo so the GLB colors are kept without a texture; carries the snow.
+static func plain_material() -> ShaderMaterial:
 	if _plain == null:
-		_plain = StandardMaterial3D.new()
-		_plain.vertex_color_use_as_albedo = true
-		_plain.roughness = 0.9
+		_plain = ShaderMaterial.new()
+		_plain.shader = preload("res://assets/shaders/voxel_plain.gdshader")
 	return _plain
 
 

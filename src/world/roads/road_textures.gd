@@ -23,6 +23,8 @@ const ASPHALT_METERS: float = 2.3
 const TILE_METERS: float = 4.0
 const ROUGHNESS: float = 0.95
 const WET_SHADER: Shader = preload("res://assets/shaders/wet_ground.gdshader")
+const SNOW_SHADER: Shader = preload("res://assets/shaders/snow_overlay.gdshader")
+static var _snow_pass: ShaderMaterial
 ## Sidewalk slabs: texture px per meter, stone size in px (1.0 x 0.5 m),
 ## brightness spread per stone and joint width in px.
 const SLAB_TEXTURE: int = 64
@@ -88,6 +90,7 @@ static func world_material(texture: Texture2D, meters: float) -> StandardMateria
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3.ONE / meters
 	mat.roughness = ROUGHNESS
+	mat.next_pass = snow_pass()
 	return mat
 
 
@@ -181,4 +184,13 @@ static func wet_curb() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.CURB
 	mat.roughness = CURB_ROUGHNESS
+	mat.next_pass = snow_pass()
 	return mat
+
+
+## Shared snow layer for ground materials without own snow (next_pass).
+static func snow_pass() -> ShaderMaterial:
+	if _snow_pass == null:
+		_snow_pass = ShaderMaterial.new()
+		_snow_pass.shader = SNOW_SHADER
+	return _snow_pass

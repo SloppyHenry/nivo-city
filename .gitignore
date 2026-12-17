@@ -23,3 +23,6 @@ __pycache__/
 # Native library (Rust): build folder and built libraries
 /native/rust/target/
 /native/bin/
+
+# Audio originals stay local; CREDITS.toml records where they come from.
+assets/audio/_source/

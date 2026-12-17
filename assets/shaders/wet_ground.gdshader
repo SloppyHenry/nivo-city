@@ -52,7 +52,12 @@ void fragment() {
 	puddle *= smoothstep(0.25, 0.8, wet);
 	float snow = snow_amount(world_pos, world_normal);
 	puddle *= 1.0 - snow;
-	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), SNOW_WHITE, snow);
+	base *= 1.0 - snow_contact(world_pos, world_normal) * 0.45;
+	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), snow_color(world_pos), snow);
+	if (snow > 0.0) {
+		vec3 sn = (VIEW_MATRIX * vec4(snow_world_normal(world_pos, world_normal), 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, sn, snow));
+	}
 	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;

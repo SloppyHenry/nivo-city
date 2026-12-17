@@ -53,7 +53,7 @@ func test_part_transform() -> void:
 
 
 ## Merge mode: non-emissive materials end up in one
-## surface with vertex color, emissive ones keep theirs — fewer draw calls.
+## surface with vertex color (snow-aware plain material), emissive ones keep theirs.
 func test_flatten_merge_plain() -> void:
 	var inst: Node3D = load(AMPEL).instantiate()
 	var plain := GlbFlattener.flatten(inst, PackedStringArray(), true)
@@ -63,7 +63,7 @@ func test_flatten_merge_plain() -> void:
 	var has_plain := false
 	for s: int in plain.get_surface_count():
 		var mat: Material = plain.surface_get_material(s)
-		if mat is StandardMaterial3D and mat.vertex_color_use_as_albedo:
+		if mat == GlbFlattener.plain_material():
 			has_plain = true
 			var colors: PackedColorArray = plain.surface_get_arrays(s)[Mesh.ARRAY_COLOR]
 			assert_true(colors.size() > 0, "Vertex-Farben gefüllt")

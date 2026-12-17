@@ -89,7 +89,20 @@ lint_of() {
   (cd "$1" && gdlint src tests tools 2>&1 | grep 'Error:' | sed -E 's/:[0-9]+:/:/' | sort)
 }
 
+# Only one build or ship at a time (they share the integration folder).
+lock() {
+  local l="$TREES/_integration.lock"
+  mkdir -p "$TREES"
+  if ! mkdir "$l" 2>/dev/null; then
+    kill -0 "$(cat "$l/pid" 2>/dev/null)" 2>/dev/null && die "another build/ship runs (PID $(cat "$l/pid")): wait"
+    rm -rf "$l" && mkdir "$l"  # stale lock
+  fi
+  echo $$ >"$l/pid"
+  trap 'rm -rf "$TREES/_integration.lock"' EXIT
+}
+
 cmd_build() {
+  lock
   command -v "$GODOT" >/dev/null || die "godot not found (set GODOT=...)"
   fetch
   local branches=("$@")
@@ -97,7 +110,8 @@ cmd_build() {
     while read -r b; do branches+=("$b"); done < <(git for-each-ref --format='%(refname:short)' 'refs/heads/ready/')
   fi
   [ -d "$INT" ] && { git worktree remove --force "$INT" || die "cannot remove $INT"; }
-  git worktree add -q -B "$INT_BRANCH" "$INT" origin/main || die "integration worktree failed"
+  local base_sha; base_sha="$(git rev-parse --short origin/main)"  # fixed now: pushes may follow
+  git worktree add -q -B "$INT_BRANCH" "$INT" "$base_sha" || die "integration worktree failed"
   local merged=() skipped=() b
   for b in "${branches[@]}"; do
     if git -C "$INT" merge -q --no-ff --no-edit "$b" >/dev/null 2>&1; then
@@ -141,7 +155,7 @@ cmd_build() {
   fi
 
   {
-    echo "built:   $(date '+%F %T') from origin/main $(git rev-parse --short origin/main)"
+    echo "built:   $(date '+%F %T') from origin/main $base_sha"
     echo "head:    $(git rev-parse "$INT_BRANCH")"
     echo "result:  $result"
     echo "merged:  ${merged[*]:-none}"
@@ -163,6 +177,7 @@ cmd_play() {
 }
 
 cmd_ship() {
+  lock
   [ -f "$REPORT" ] || die "no integration build"
   grep -q '^result:  GREEN' "$REPORT" || die "last integration is not green"
   fetch
@@ -176,9 +191,18 @@ cmd_ship() {
     read -r -p "Push these commits to origin/main? (yes/no) " a
     [ "$a" = "yes" ] || die "stopped"
   fi
-  [ "$(git branch --show-current)" = "main" ] || git switch -q main || die "cannot switch to main"
-  git merge -q --ff-only "$INT_BRANCH" || die "main is not behind the integration: build again"
-  git push origin main || die "push failed"
+  git push origin "$INT_BRANCH:main" || die "push failed (someone pushed meanwhile? build again)"
+  # Commits someone put straight on local main are kept as a ready branch, not lost.
+  if [ "$(git rev-list --count "$INT_BRANCH..main")" -gt 0 ]; then
+    local keep; keep="ready/from-main-$(date +%Y%m%d-%H%M%S)"
+    git branch "$keep" main
+    echo "NOTE: local main had commits outside the integration; kept as $keep (next build)"
+  fi
+  if [ "$(git branch --show-current)" = "main" ]; then
+    git reset -q --keep "$INT_BRANCH" || die "cannot move local main"
+  else
+    git branch -f main "$INT_BRANCH"
+  fi
   local b d
   for b in $(awk '/^merged:/{for(i=2;i<=NF;i++)print $i}' "$REPORT"); do
     case "$b" in ready/*) ;; *) continue ;; esac

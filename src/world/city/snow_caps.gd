@@ -1,0 +1,247 @@
+class_name SnowCaps
+extends RefCounted
+## Snow caps on buildings: from a model mesh one slab per upward face (roofs,
+## ledges, cornices, sills; no foliage). The slabs sit on
+## the faces and get their thickness in snow_cap.gdshader from the snow cover,
+## so from the street a white band shows along every roof edge – in voxel
+## steps like the buildings. Only edges at the border of a flat area get side
+## walls. Along those edges the cap leans out over the edge (UV2 = outward
+## direction per vertex), as a rounded overhang. Cached per mesh.
+
+const SHADER: Shader = preload("res://assets/shaders/snow_cap.gdshader")
+## Faces whose normal points up at least this much carry snow.
+const MIN_UP := 0.9
+## Faces smaller than this (m²) are skipped (details, noise).
+const MIN_AREA := 0.01
+## Faces at least this wide (m) carry the full cap; narrower ones (sills,
+## ledges, curbs) get a proportionally thinner, smooth cap.
+const FULL_WIDTH := 2.0
+## Grid for matching shared edges (m).
+const SNAP := 0.01
+
+static var _cache: Dictionary = {}
+static var _material: ShaderMaterial
+## Main-thread time spent on caps since start (µs), for the load report.
+static var build_usec := 0
+static var _waiting: Dictionary = {}
+
+
+## Calls [param done] with the cap mesh of [param mesh] (or null if it has no
+## snowy faces). The caps are built on a worker thread, so loading does not
+## wait for them; they appear a moment later. Cached per mesh.
+static func request(mesh: Mesh, done: Callable) -> void:
+	if mesh == null:
+		return
+	var id := mesh.get_instance_id()
+	if _cache.has(id):
+		if _cache[id] != null:
+			done.call(_cache[id])
+		return
+	if _waiting.has(id):
+		(_waiting[id] as Array).append(done)
+		return
+	_waiting[id] = [done]
+	var t0 := Time.get_ticks_usec()
+	var surfaces: Array = []
+	for s: int in mesh.get_surface_count():
+		surfaces.append(mesh.surface_get_arrays(s))
+	build_usec += Time.get_ticks_usec() - t0
+	WorkerThreadPool.add_task(
+		func() -> void:
+			var arrays := build_arrays(surfaces)
+			(func() -> void: _finish(id, arrays)).call_deferred()
+	)
+
+
+static func _finish(id: int, arrays: Array) -> void:
+	var caps: ArrayMesh = null
+	if not arrays.is_empty():
+		caps = _to_mesh(arrays, material())
+	_cache[id] = caps
+	var calls: Array = _waiting.get(id, [])
+	_waiting.erase(id)
+	if caps == null:
+		return
+	for c: Callable in calls:
+		if c.is_valid():
+			c.call(caps)
+
+
+static func material() -> ShaderMaterial:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+	return _material
+
+
+## Synchronous variant (small meshes).
+static func build(mesh: Mesh, mat: Material = null) -> ArrayMesh:
+	var surfaces: Array = []
+	for s: int in mesh.get_surface_count():
+		surfaces.append(mesh.surface_get_arrays(s))
+	var arrays := build_arrays(surfaces)
+	if arrays.is_empty():
+		return null
+	return _to_mesh(arrays, mat if mat != null else material())
+
+
+static func _to_mesh(arrays: Array, mat: Material) -> ArrayMesh:
+	var out_mesh := ArrayMesh.new()
+	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out_mesh.surface_set_material(0, mat)
+	return out_mesh
+
+
+## Mesh arrays of the caps for the surface arrays [param surfaces]; empty if
+## nothing carries snow. Pure (runs on worker threads).
+static func build_arrays(surfaces: Array) -> Array:
+	var tris := PackedVector3Array()
+	for arrays: Array in surfaces:
+		_collect(arrays, tris)
+	if tris.is_empty():
+		return []
+	# Point ids (snapped) and edge keys as integers: string keys cost seconds.
+	var ids := {}
+	var pid := PackedInt32Array()
+	pid.resize(tris.size())
+	for i: int in tris.size():
+		var pk := _point_key(tris[i])
+		var id: int = ids.get(pk, -1)
+		if id < 0:
+			id = ids.size()
+			ids[pk] = id
+		pid[i] = id
+	# Scale per point: width of the narrowest face it belongs to (a long thin
+	# sill is narrow, a roof wide), relative to FULL_WIDTH.
+	var scale := PackedFloat32Array()
+	scale.resize(ids.size())
+	scale.fill(1.0)
+	for i: int in range(0, tris.size(), 3):
+		var a := tris[i]
+		var b := tris[i + 1]
+		var c := tris[i + 2]
+		var longest := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
+		var width := (b - a).cross(c - a).length() / maxf(longest, 0.001)
+		var s := clampf(width / FULL_WIDTH, 0.08, 1.0)
+		for j: int in 3:
+			scale[pid[i + j]] = minf(scale[pid[i + j]], s)
+	var count := {}
+	var tri_of := {}
+	for i: int in range(0, tris.size(), 3):
+		for j: int in 3:
+			var k := _edge_id(pid[i + j], pid[i + (j + 1) % 3])
+			count[k] = int(count.get(k, 0)) + 1
+			tri_of[k] = i * 3 + j
+	# Outward direction per point: sum over its border edges, pointing away
+	# from the triangle centre (winding does not matter).
+	var push := PackedVector3Array()
+	push.resize(ids.size())
+	var border: Array = []
+	for k: int in count:
+		if count[k] != 1:
+			continue
+		var code: int = tri_of[k]
+		var i: int = code / 9 * 3
+		var j: int = code % 3
+		var p := tris[i + j]
+		var q := tris[i + (j + 1) % 3]
+		var m := (tris[i] + tris[i + 1] + tris[i + 2]) / 3.0
+		var out := (q - p).cross(Vector3.UP).normalized()
+		if out.dot((p + q) * 0.5 - m) < 0.0:
+			out = -out
+		border.append([p, q, out, pid[i + j], pid[i + (j + 1) % 3]])
+		push[pid[i + j]] += out
+		push[pid[i + (j + 1) % 3]] += out
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	for i: int in tris.size():
+		verts.append(tris[i])
+		normals.append(Vector3.UP)
+		uvs.append(Vector2(1.0, scale[pid[i]]))
+		uv2s.append(_push(push[pid[i]]))
+	for b: Array in border:
+		var p: Vector3 = b[0]
+		var q: Vector3 = b[1]
+		var out: Vector3 = b[2]
+		var pp := _push(push[b[3]])
+		var pq := _push(push[b[4]])
+		var sp := scale[b[3]]
+		var sq := scale[b[4]]
+		# Wall from the foot (UV.x 0) up to the top (UV.x 1); the top leans out.
+		verts.append_array([p, q, q, p, q, p])
+		uvs.append_array(
+			[
+				Vector2(0, sp),
+				Vector2(0, sq),
+				Vector2(1, sq),
+				Vector2(0, sp),
+				Vector2(1, sq),
+				Vector2(1, sp)
+			]
+		)
+		uv2s.append_array([pp, pq, pq, pp, pq, pp])
+		for n: int in 6:
+			normals.append(out)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	return arrays
+
+
+## Upward, non-foliage, non-glowing triangles of one surface into [param tris]
+## (wound so that they face up).
+static func _collect(arrays: Array, tris: PackedVector3Array) -> void:
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var col: Variant = arrays[Mesh.ARRAY_COLOR]
+	var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+	var n: int = (idx as PackedInt32Array).size() if idx != null else v.size()
+	for t: int in range(0, n - 2, 3):
+		var i0 := t
+		var i1 := t + 1
+		var i2 := t + 2
+		if idx != null:
+			i0 = idx[t]
+			i1 = idx[t + 1]
+			i2 = idx[t + 2]
+		var a := v[i0]
+		var b := v[i1]
+		var c := v[i2]
+		var cr := (b - a).cross(c - a)
+		var area := cr.length() * 0.5
+		if area < MIN_AREA:
+			continue
+		var nrm := cr / (area * 2.0)
+		if absf(nrm.y) < MIN_UP:
+			continue
+		if col != null and _skip_color((col as PackedColorArray)[i0]):
+			continue
+		if nrm.y < 0.0:
+			# Godot winds front faces clockwise: keep the order whose normal
+			# (b - a) x (c - a) points down, as the source mesh does for up faces.
+			tris.append_array([a, b, c])
+		else:
+			tris.append_array([a, c, b])
+
+
+## Foliage (green dominant) stays free; neon strips on roof edges get covered
+## like everything else, so the cap reaches over the edge there too.
+static func _skip_color(c: Color) -> bool:
+	return c.g - maxf(c.r, c.b) > 0.08
+
+
+## Outward push of a corner (xz, at most length 1.4 at outer corners).
+static func _push(d: Vector3) -> Vector2:
+	return Vector2(d.x, d.z).limit_length(1.4)
+
+
+static func _point_key(v: Vector3) -> Vector3i:
+	return Vector3i((v / SNAP).round())
+
+
+static func _edge_id(a: int, b: int) -> int:
+	return mini(a, b) * 0x100000000 + maxi(a, b)

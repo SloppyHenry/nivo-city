@@ -106,6 +106,7 @@ func _add_base() -> void:
 	inst.mesh = plane
 	inst.position = Vector3(0.0, Y_BASE, 0.0)
 	inst.material_override = _flat(NeonPalette.GRASS)
+	(inst.material_override as StandardMaterial3D).next_pass = RoadTextures.snow_pass()
 	add_child(inst)
 
 
@@ -126,6 +127,9 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> void:
 	inst.name = label
 	inst.mesh = mesh
 	inst.material_override = _flat(color)
+	# Snow on land, not on the water.
+	if label != "Wasser":
+		(inst.material_override as StandardMaterial3D).next_pass = RoadTextures.snow_pass()
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
 

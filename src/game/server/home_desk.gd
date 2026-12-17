@@ -15,6 +15,8 @@ static func handles(type: String) -> bool:
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	if not HomeRules.available():
 		return [GameMessage.error(ERR_HOME, UNAVAILABLE_TEXT, msg)]
+	if FlatDesk.handles(str(msg["typ"])):
+		return FlatDesk.answer(core, msg, player)
 	match str(msg["typ"]):
 		HomeMessage.WOHNUNG_HOLEN:
 			return _fetch(core, msg, player)

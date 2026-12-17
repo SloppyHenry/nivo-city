@@ -37,6 +37,7 @@ static func load_file(path: String) -> Dictionary:
 			if entry is Dictionary:
 				var e: Dictionary = entry
 				if _valid_object(e):
+					e["key"] = TreeModels.current(str(e["key"]))
 					objects.append(e)
 	result["areas"] = areas
 	result["objects"] = objects

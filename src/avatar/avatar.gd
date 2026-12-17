@@ -13,6 +13,7 @@ var motion: AvatarMotion
 var phone: AvatarPhone
 var gear: JobGear
 var headphones: AvatarHeadphones
+var footsteps: Footsteps
 var _v2_rig: V2Rig
 ## Headphones on the head instead of the own headwear ([AvatarHeadphones]).
 var _headphones_on: bool = false
@@ -40,6 +41,10 @@ func _init() -> void:
 	headphones.name = "Headphones"
 	add_child(headphones)
 	headphones.setup(self)
+	footsteps = Footsteps.new()
+	footsteps.name = "Footsteps"
+	add_child(footsteps)
+	footsteps.setup(self)
 
 
 ## Builds (or rebuilds) the avatar from [param cfg].
@@ -84,3 +89,8 @@ func react(slot: String) -> void:
 ## Height of a bone in world coordinates (for camera and reactions).
 func bone_position(bone: String) -> Vector3:
 	return _v2_rig.bone_position(bone)
+
+
+## Feet leave prints in the snow ([SnowTrails]).
+func _enter_tree() -> void:
+	add_to_group(SnowTrails.FEET)

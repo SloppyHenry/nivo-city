@@ -10,7 +10,7 @@ use super::jobs::{self, Abrechnung};
 use super::lesen::lesen;
 use super::praesenz::Praesenz;
 use super::{Fehler, Leben, handy, inventar, kontakte, minispiel, npc_auftrag, wohnen};
-use super::{eauto, geraet};
+use super::{eauto, eigentum, geraet};
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -41,9 +41,11 @@ fn change_with(
 ) -> GString {
     let mut leben = parse(raw, now);
     let settled = jobs::abrechnen(&mut leben, now);
+    let rent = eigentum::abrechnen(&mut leben, now);
     let mut extra = Extra {
         erstattung: eauto::abrechnen(&mut leben, now, false),
         kosten: 0,
+        erloes: 0,
     };
     let before = leben.clone();
     let (done, error) = match op(&mut leben, &mut extra) {
@@ -52,6 +54,7 @@ fn change_with(
             // A refused request changes nothing (the settling above stays).
             leben = before;
             extra.kosten = 0;
+            extra.erloes = 0;
             (None, error.text())
         }
     };
@@ -69,12 +72,16 @@ fn change_with(
         "fehler": error,
         "kosten": extra.kosten,
         "erstattung": extra.erstattung,
+        "miete": rent,
+        "erloes": extra.erloes,
     }))
 }
 
 struct Extra {
     erstattung: Option<eauto::Erstattung>,
     kosten: i64,
+    /// CR from a sale, paid out.
+    erloes: i64,
 }
 
 /// Several refunds in one call (settled and stopped) add up.
@@ -301,6 +308,29 @@ impl LifeNative {
             let id = id.to_string();
             let ort = eauto::Ort { id: &id, x, z };
             extra.kosten = eauto::laden_starten(leben, &ort, cash, now)?;
+            Ok(None)
+        })
+    }
+
+    /// Apartment actions: `kaufen` (cash may be paid), `eigenbedarf`, `vermieten`,
+    /// `verkaufen`. `kosten` / `erloes` in the answer are booked by the caller.
+    #[func]
+    fn flat_action(
+        raw: GString,
+        action: GString,
+        address: GString,
+        cash: i64,
+        now: i64,
+    ) -> GString {
+        change_with(&raw, now, |leben, extra| {
+            let a = address.to_string();
+            match action.to_string().as_str() {
+                "kaufen" => extra.kosten = eigentum::kaufen(leben, &a, cash, now)?,
+                "eigenbedarf" => eigentum::eigenbedarf(leben, &a, now)?,
+                "vermieten" => eigentum::vermieten(leben, &a, now)?,
+                "verkaufen" => extra.erloes = eigentum::verkaufen(leben, &a)?,
+                _ => return Err(Fehler::WohnungUnbekannt),
+            }
             Ok(None)
         })
     }

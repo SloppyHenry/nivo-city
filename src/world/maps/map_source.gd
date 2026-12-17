@@ -89,4 +89,9 @@ static func greenery(plan_path: String) -> Variant:
 	var m := map_for(plan_path)
 	if m == null:
 		return null
-	return {"areas": m.greenery_areas, "objects": m.greenery_objects}
+	var objects: Array[Dictionary] = []
+	for o: Dictionary in m.greenery_objects:
+		var e := o.duplicate()
+		e["key"] = TreeModels.current(str(o.get("key", "")))
+		objects.append(e)
+	return {"areas": m.greenery_areas, "objects": objects}

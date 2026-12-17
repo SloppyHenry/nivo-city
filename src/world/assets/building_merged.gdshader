@@ -32,8 +32,10 @@ void fragment() {
 	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
 	float peak = max(glow.r, max(glow.g, glow.b));
 	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
-	float snow = snow_amount(v_world, v_normal) * step(v_energy, 0.1);
-	ALBEDO = mix(ALBEDO, SNOW_WHITE, snow);
+	float snow = mix(snow_amount(v_world, v_normal), snow_foliage(v_world, snow_face_normal(v_world), 1.0, 0.1), foliage);
+	snow *= step(v_energy, 0.1);
+	ALBEDO = mix(ALBEDO, snow_color(v_world), snow);
+	EMISSION = EMISSION * (1.0 - snow) + snow_color(v_world) * SNOW_FILL * snow;
 	bool window = v_energy > 0.1 && v_energy < 1.5;
 	if (window) {
 		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);

@@ -47,9 +47,21 @@ var _sky: ShaderMaterial
 var _precip: WeatherPrecipitation
 var _sound: WeatherSound
 
+## Ambient light and exposure factors under a closed snow cover.
+const SNOW_AMBIENT := 0.7
+const SNOW_EXPOSURE := 0.85
+
+var _trails := SnowTrails.new()
+var _cool := -1.0
+var _voxels := SnowVoxels.new()
+var _shelter := SnowShelter.new()
+
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_child(_trails)
+	add_child(_voxels)
+	add_child(_shelter)
 	if Engine.has_meta(&"weather_forced"):
 		forced = str(Engine.get_meta(&"weather_forced"))
 	var world_env := get_parent() as WorldEnvironment
@@ -105,6 +117,11 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set(
 		&"weather", Vector4(wet, float(now["schneedecke"]), float(now["wind"]), flash)
 	)
+	_trails.cover = float(now["schneedecke"])
+	_trails.snowfall = float(now["schnee"])
+	_voxels.cover = float(now["schneedecke"])
+	_shelter.cover = float(now["schneedecke"])
+	_grade_for_snow(float(now["schneedecke"]))
 	var clouds := float(now["wolken"])
 	if _sky != null:
 		_sky.set_shader_parameter(&"cloud_cover", lerpf(CLOUD_CLEAR, CLOUD_FULL, clouds))
@@ -131,3 +148,19 @@ func _drive_plants(wind: float) -> void:
 		var p := PLANT_CALM.lerp(PLANT_STORM, wind)
 		plants.wind_strength = p.x
 		plants.gust_speed = p.y
+
+
+## Snow nights look cold: the color curve and glow tint follow the snow cover
+## (rebuilt only when it moved noticeably). Once the snow lies closed, the
+## bright ground would light up the whole scene: ambient light and exposure
+## go down a little.
+func _grade_for_snow(cover: float) -> void:
+	var cool := smoothstep(0.1, 0.6, cover)
+	if _env == null or absf(cool - _cool) < 0.04:
+		return
+	_cool = cool
+	_env.adjustment_color_correction = WarmGrade.correction_curve(cool)
+	_env.glow_map = WarmGrade.glow_tint(cool)
+	var closed := smoothstep(0.35, 0.65, cover)
+	_env.ambient_light_energy = NightEnvironment.AMBIENT_ENERGY * lerpf(1.0, SNOW_AMBIENT, closed)
+	_env.tonemap_exposure = NightEnvironment.EXPOSURE * lerpf(1.0, SNOW_EXPOSURE, closed)

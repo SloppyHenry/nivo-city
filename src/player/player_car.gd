@@ -7,16 +7,6 @@ extends Node3D
 ## The driving physics live in [CarPhysics] (RefCounted). Only input,
 ## display and the camera that smoothly follows the car run here.
 
-## Camera distance behind the car in m.
-const CAM_BACK: float = 9.0
-## Camera height above the ground in m.
-const CAM_HEIGHT: float = 3.6
-## Look-at point above the car in m.
-const LOOK_HEIGHT: float = 1.2
-## Look-at point in front of the car in m.
-const LOOK_AHEAD: float = 4.0
-## Camera follow speed.
-const CAM_FOLLOW: float = 5.0
 ## Driver's eye relative to the steering wheel centre (car frame, +z front), and the
 ## fallback eye for models without a steering wheel.
 const EYE_FROM_WHEEL := Vector3(0.0, 0.42, -0.42)
@@ -24,8 +14,6 @@ const EYE_FALLBACK := Vector3(0.38, 1.15, 0.0)
 ## Near plane in the driver's view (dashboard right in front) and behind the car.
 const NEAR_INSIDE: float = 0.03
 const NEAR_OUTSIDE: float = 0.05
-## Look direction in the driver's view: slightly down, in front of the car.
-const INSIDE_PITCH: float = -0.08
 ## Headlights: range, cone angle and energy.
 const LIGHT_RANGE: float = 30.0
 const LIGHT_ANGLE: float = 38.0
@@ -50,9 +38,8 @@ var inside: bool = false
 var seat := Vector3.INF
 ## Head turn of a passenger (yaw, pitch in rad): turns the seat view and the camera behind.
 var look := Vector2.ZERO
-## Camera position without obstacles (smoothed) and the free fraction of the way to it.
-var _cam_free := Vector3.ZERO
-var _cam_share: float = 1.0
+## Follow and seat camera logic.
+var _cam := PlayerCarCamera.new(self)
 ## Engine sound (loop, pitch follows speed).
 var engine: LoopPlayer
 ## Hupe.
@@ -77,6 +64,7 @@ var model: VehicleModels.Model = null
 
 ## Gets the roadway from the city and registers the car with [PlantMotion].
 func _ready() -> void:
+	add_to_group(SnowTrails.CARS)
 	var life := get_parent().get_node_or_null("CityLife") as CityLife
 	if life != null:
 		road = life.road
@@ -229,78 +217,14 @@ func eye_local() -> Vector3:
 	return model.lenkrad_m + EYE_FROM_WHEEL
 
 
-## Puts the camera on the driver's seat, looking ahead with the car (pitch and roll too).
-func _seat_camera() -> void:
-	var xf := global_transform if is_inside_tree() else transform
-	camera.transform = (
-		xf
-		* Transform3D(
-			Basis(Vector3.UP, PI + look.x) * Basis(Vector3.RIGHT, INSIDE_PITCH + look.y),
-			eye_local()
-		)
-	)
-
-
 ## The camera jumps behind the car (or onto the seat) immediately.
 func _snap_camera() -> void:
-	if inside:
-		_seat_camera()
-		return
-	_cam_free = _cam_target()
-	camera.position = _cam_free
-	_cam_share = _free_share()
-	camera.position = _cam_pivot().lerp(camera.position, _cam_share)
-	_aim_camera()
+	_cam.snap()
 
 
-## Smooth camera follow; in front of buildings the camera moves closer to the car
-## at once and only drifts back slowly.
+## Smooth camera follow ([PlayerCarCamera]).
 func follow_camera(delta: float) -> void:
-	if inside:
-		_seat_camera()
-		return
-	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
-	_cam_free = _cam_free.lerp(_cam_target(), t)
-	var share := _free_share()
-	if share < _cam_share:
-		_cam_share = share
-	else:
-		_cam_share = lerpf(_cam_share, share, 1.0 - exp(-OrbitCamera.GROW_RATE * 0.5 * delta))
-	camera.position = _cam_pivot().lerp(_cam_free, _cam_share)
-	_aim_camera()
-
-
-## Point above the car from which the camera's line of sight is checked.
-func _cam_pivot() -> Vector3:
-	return position + Vector3(0.0, LOOK_HEIGHT + 0.6, 0.0)
-
-
-## Free fraction of the way from the pivot to the unobstructed camera position.
-func _free_share() -> float:
-	var share := OrbitCamera.grid_share(walls, _cam_pivot(), _cam_free)
-	if walls == null and not lots.is_empty():
-		var from := Vector2(position.x, position.z)
-		var to := Vector2(_cam_free.x, _cam_free.z)
-		for lot: Rect2 in lots:
-			share = minf(share, OrbitCamera.entry_share(from, to, lot.grow(OrbitCamera.WALL_GAP)))
-	return maxf(share, 0.15)
-
-
-## Target camera position behind the car (above the terrain height).
-func _cam_target() -> Vector3:
-	var f: Vector2 = physics.forward().rotated(-look.x)
-	return Vector3(
-		position.x - f.x * CAM_BACK, position.y + CAM_HEIGHT, position.z - f.y * CAM_BACK
-	)
-
-
-## Points the camera at a spot in front of the car.
-func _aim_camera() -> void:
-	var f: Vector2 = physics.forward().rotated(-look.x)
-	var look := Vector3(
-		position.x + f.x * LOOK_AHEAD, position.y + LOOK_HEIGHT, position.z + f.y * LOOK_AHEAD
-	)
-	camera.look_at(look, Vector3.UP)
+	_cam.follow(delta)
 
 
 ## Engine sound by speed; horn on key press.

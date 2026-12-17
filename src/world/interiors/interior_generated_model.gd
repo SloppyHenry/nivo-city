@@ -18,6 +18,8 @@ const COLORS: Array[Color] = [
 	NeonPalette.WINDOW_COOL,
 	NeonPalette.SIDEWALK,
 	NeonPalette.METAL,
+	NeonPalette.TREE_TRUNK,
+	NeonPalette.METAL_DARK,
 ]
 
 static var _materials: Array[StandardMaterial3D] = []
@@ -96,6 +98,13 @@ func floor_data(index: int, _with_shell: bool) -> Dictionary:
 		"dreiecke": faces.size() / 3,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
+
+
+## Apartment doors of floor [param index] ({nr, pos, rein, breite, tiefe}, model local).
+func units(index: int) -> Array:
+	if not ClassDB.class_exists(NATIVE):
+		return []
+	return ClassDB.class_call_static(NATIVE, &"units", _rect, _door_x, floors, HEIGHT, index)
 
 
 func _plan(index: int) -> Dictionary:

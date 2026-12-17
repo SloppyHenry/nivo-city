@@ -70,24 +70,8 @@ func show_profile(profile: Dictionary) -> void:
 ## Target mode from the current mode and the wish; [param car_near] = car in reach,
 ## [param bird] = bird view allowed.
 static func next(current: Mode, wish: Wish, car_near: bool, bird: bool = true) -> Mode:
-	var target := _target(current, wish, car_near)
+	var target := PlayerModeRules.target(current, wish, car_near)
 	return current if target == Mode.VOGEL and not bird else target
-
-
-static func _target(current: Mode, wish: Wish, car_near: bool) -> Mode:
-	match wish:
-		Wish.WALK:
-			return Mode.FUSS if current == Mode.VOGEL else Mode.VOGEL
-		Wish.BIRD:
-			return Mode.VOGEL
-		Wish.CAR:
-			if current == Mode.AUTO:
-				return Mode.FUSS
-			if current == Mode.FUSS and car_near:
-				return Mode.AUTO
-			if current == Mode.VOGEL:
-				return Mode.AUTO
-	return current
 
 
 ## Index of the nearest point within [param radius] around [param at], otherwise −1.
@@ -272,6 +256,11 @@ func _remove_avatar() -> void:
 	if avatar != null:
 		avatar.queue_free()
 		avatar = null
+
+
+## true while on foot with a car in reach (the action prompt shows "einsteigen").
+func can_enter() -> bool:
+	return mode == Mode.FUSS and _near_car() != NO_CAR
 
 
 ## Index of the nearest AI car within the figure's reach, [constant PARKED_CAR] for the

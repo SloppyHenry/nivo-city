@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dtced728qqgkb"
-path="res://.godot/imported/dog_bark.wav-3cb061f6a5c38b96b10fdd9e297900ab.sample"
+uid="uid://bbdjd4rrwd0q3"
+path="res://.godot/imported/snow_2.wav-9cd84a3cefa18f2d80bb742b718eb36c.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/dog_bark.wav"
-dest_files=["res://.godot/imported/dog_bark.wav-3cb061f6a5c38b96b10fdd9e297900ab.sample"]
+source_file="res://assets/audio/sfx/steps/snow_2.wav"
+dest_files=["res://.godot/imported/snow_2.wav-9cd84a3cefa18f2d80bb742b718eb36c.sample"]
 
 [params]
 

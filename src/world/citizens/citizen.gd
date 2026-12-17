@@ -243,3 +243,8 @@ func _release_brain() -> void:
 	if brain != null:
 		brain.teardown()
 		brain = null
+
+
+## Feet leave prints in the snow ([SnowTrails]).
+func _enter_tree() -> void:
+	add_to_group(SnowTrails.FEET)
