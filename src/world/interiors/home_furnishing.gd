@@ -93,7 +93,7 @@ func state() -> Dictionary:
 ## Local position of the editor trigger (wall TV by the entrance, else first wall picture,
 ## else wand_slot_0, else west wall).
 func trigger_local_pos(room: InteriorRoom) -> Vector3:
-	for prefix: String in ["fernseher_wand", "wandbild"]:
+	for prefix: String in ["fernseher_wand", "wandbild", "bild_poster"]:
 		for entry: Variant in _state.get("moebel", []):
 			if (
 				entry is Dictionary
@@ -152,6 +152,8 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 	_holder.add_child(node)
 	piece_nodes[uid] = node
 	_add_collision(d, body)
+	if teil.contains("spiegel"):
+		HomeMirror.attach(_holder, d, _defs.get(teil, {}))
 
 
 func _add_collision(d: Dictionary, body: StaticBody3D) -> void:

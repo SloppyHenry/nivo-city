@@ -742,7 +742,12 @@ mod tests {
                 let def = kat::moebel_by_id(&m.teil).expect("known part");
                 pruefen(m, def, *r, &st.moebel, Some(&m.uid))
                     .unwrap_or_else(|e| panic!("{} invalid {}: {e}", r.typ, m.teil));
-                assert!(m.teil.ends_with("_schrott"), "{} not shabby: {}", r.typ, m.teil);
+                assert!(
+                    m.teil.ends_with("_schrott"),
+                    "{} not shabby: {}",
+                    r.typ,
+                    m.teil
+                );
             }
             assert!(st.moebel.iter().any(|m| m.teil == "spiegel_schrott"));
             assert_eq!(st.waende.len(), 2, "bathroom walls for {}", r.typ);

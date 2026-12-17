@@ -26,12 +26,12 @@ func test_server_spilunke_edit_and_visitor_broadcast() -> void:
 	assert_eq(fetch_out.size(), 1, "one state reply")
 	var stand: Dictionary = fetch_out[0]["stand"]
 	assert_eq(str(stand["wand"]), "wand_spilunke", "starter wall")
-	assert_eq((stand["moebel"] as Array).size(), 13, "starter einzimmer furniture count")
+	assert_eq((stand["moebel"] as Array).size(), 16, "starter einzimmer furniture count")
 	# Anna places a new chair -> both Anna and visitor Ben receive WOHNUNG_STAND
 	var cash_before := core.record("anna").wallet.cash
 	var place_out := core.handle(
 		HomeMessage.change(
-			4, "anna", {"art": "setzen", "teil": "stuhl_billig", "x": 0.0, "z": 0.0, "rot": 0}
+			4, "anna", {"art": "setzen", "teil": "stuhl_billig", "x": -0.9, "z": 1.0, "rot": 0}
 		)
 	)
 	assert_eq(core.record("anna").wallet.cash, cash_before - 15, "15 CR deducted")

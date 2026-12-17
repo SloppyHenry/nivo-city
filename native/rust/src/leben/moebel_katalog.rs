@@ -727,25 +727,88 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
         (3, "-x", 1, "+x")
     };
     let mut out = vec![
-        ("toilette_schrott", s * (rx - 0.35), BODEN_Y, rz - 0.31, 2, ""),
-        ("waschbecken_schrott", s * (rx - 0.23), BODEN_Y, rz - 1.2, rot_s, ""),
-        ("spiegel_schrott", s * (rx - 0.03), 1.15, rz - 1.2, rot_s, wand_s),
+        (
+            "toilette_schrott",
+            s * (rx - 0.35),
+            BODEN_Y,
+            rz - 0.31,
+            2,
+            "",
+        ),
+        (
+            "waschbecken_schrott",
+            s * (rx - 0.23),
+            BODEN_Y,
+            rz - 1.2,
+            rot_s,
+            "",
+        ),
+        (
+            "spiegel_schrott",
+            s * (rx - 0.03),
+            1.15,
+            rz - 1.2,
+            rot_s,
+            wand_s,
+        ),
         ("bett_schrott", s * (rx - 0.6), BODEN_Y, -rz + 1.05, 2, ""),
-        ("schrank_schrott", s * (rx - 1.6), BODEN_Y, -rz + 0.26, 2, ""),
+        (
+            "schrank_schrott",
+            s * (rx - 1.6),
+            BODEN_Y,
+            -rz + 0.26,
+            2,
+            "",
+        ),
         ("lampe_schrott", s * (rx - 1.6), BODEN_Y, -rz + 1.0, 0, ""),
         ("herd_schrott", -s * (rx - 0.33), BODEN_Y, 0.0, rot_o, ""),
         ("spuele_schrott", -s * (rx - 0.33), BODEN_Y, 0.66, rot_o, ""),
-        ("kuehlschrank_schrott", -s * (rx - 0.36), BODEN_Y, 1.35, rot_o, ""),
+        (
+            "kuehlschrank_schrott",
+            -s * (rx - 0.36),
+            BODEN_Y,
+            1.35,
+            rot_o,
+            "",
+        ),
         ("tisch_schrott", -s * (rx - 1.6), BODEN_Y, rz - 0.6, 0, ""),
         ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.4, 0, ""),
-        ("bild_poster_schrott", -s * (rx - 0.03), 1.5, -1.2, rot_o, wand_o),
+        (
+            "bild_poster_schrott",
+            -s * (rx - 0.03),
+            1.5,
+            -1.2,
+            rot_o,
+            wand_o,
+        ),
     ];
     if rz >= 3.0 {
         out.extend([
             ("sofa_schrott", s * (rx - 0.45), BODEN_Y, 0.2, rot_s, ""),
-            ("pc_monitor_crt_schrott", s * (rx - 2.0), BODEN_Y, 0.2, rot_o, ""),
-            ("pizzakarton_bier_schrott", s * (rx - 1.2), BODEN_Y, 0.9, 0, ""),
-            ("muelleimer_schrott", -s * (rx - 0.3), BODEN_Y, rz - 0.3, 0, ""),
+            (
+                "pc_monitor_crt_schrott",
+                s * (rx - 2.0),
+                BODEN_Y,
+                0.2,
+                rot_o,
+                "",
+            ),
+            (
+                "pizzakarton_bier_schrott",
+                s * (rx - 1.2),
+                BODEN_Y,
+                0.9,
+                0,
+                "",
+            ),
+            (
+                "muelleimer_schrott",
+                -s * (rx - 0.3),
+                BODEN_Y,
+                rz - 0.3,
+                0,
+                "",
+            ),
         ]);
     }
     out

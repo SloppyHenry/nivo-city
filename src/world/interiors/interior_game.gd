@@ -7,6 +7,8 @@ extends Node
 
 ## New location: {} outdoors, otherwise {"gebaeude": id, "stock": n}.
 signal place_changed(place: Dictionary)
+## The player uses the bathroom mirror ([HomeMirror]) to change the look.
+signal look_wanted
 
 ## This close to a door or footprint the floor collision applies instead of the lots.
 const NEAR_DOOR := 2.5
@@ -19,10 +21,13 @@ const HINT_PANEL: Array[String] = [
 const HINT_DOOR: Array[String] = ["F: Wohnung verlassen", "X: Wohnung verlassen"]
 const HINT_DOWN: Array[String] = ["F: Mit dem Aufzug nach unten", "X: Mit dem Aufzug nach unten"]
 const HINT_FLAT: Array[String] = ["F: Wohnung betreten", "X: Wohnung betreten"]
+const HINT_MIRROR: Array[String] = ["F: Aussehen ändern", "X: Aussehen ändern"]
 const HINT_EDITOR: Array[String] = ["F / E: Wohnung einrichten", "X: Wohnung einrichten"]
 
 var streamer := InteriorStreamer.new()
 var home := InteriorHome.new()
+## True while the look editor of the mirror is open (the figure stands still).
+var look_open := false
 var editor := HomeEditor.new()
 var flats := InteriorFlats.new()
 var cash_source: Callable = func() -> int: return 0
@@ -171,6 +176,8 @@ func _show_hint(site: int) -> void:
 		texts = HINT_PANEL
 	elif home.is_inside() and not editor.active and home.at_door(_avatar.position):
 		texts = HINT_DOWN if home.has_lift() else HINT_DOOR
+	elif home.is_inside() and HomeMirror.near(get_tree(), _avatar.global_position) != null:
+		texts = HINT_MIRROR
 	elif (
 		home.is_inside()
 		and not editor.active
@@ -183,7 +190,10 @@ func _show_hint(site: int) -> void:
 		texts = HINT_FLAT
 	else:
 		texts = flats.hint_here(site, _ids[site] if site >= 0 else "", _avatar.position)
-	_hint.visible = not texts.is_empty() and not home.busy and not editor.active and not flats.busy
+	_hint.visible = (
+		not texts.is_empty() and not home.busy and not editor.active and not flats.busy
+		and not look_open
+	)
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
 		InputHint.attach(_hint, texts[0], texts[1])
@@ -227,7 +237,7 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 		return from
 	if not _in_flat() and _closest(to, true) < 0 and _closest(from, true) < 0:
 		return null
-	if streamer.is_riding() or _panel != null or editor.active:
+	if streamer.is_riding() or _panel != null or editor.active or look_open:
 		return from
 	return InteriorBody.move(_avatar.get_world_3d().direct_space_state, from, to)
 
@@ -279,7 +289,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _panel.handle_input(event, InteriorLiftPanel.view_point(view, event)):
 			get_viewport().set_input_as_handled()
 		return
-	if editor.active or _avatar == null:
+	if editor.active or look_open or _avatar == null:
 		return
 	var k := event as InputEventKey
 	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
@@ -292,6 +302,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") and home.at_door(_avatar.position):
 			get_viewport().set_input_as_handled()
 			home.leave(_avatar, home.entrance_door(_avatar.global_position))
+		elif (
+			event.is_action_pressed("interact")
+			and HomeMirror.near(get_tree(), _avatar.global_position) != null
+		):
+			get_viewport().set_input_as_handled()
+			look_wanted.emit()
 		elif home.at_editor_trigger(_avatar.position, _avatar.yaw):
 			get_viewport().set_input_as_handled()
 			editor.open(

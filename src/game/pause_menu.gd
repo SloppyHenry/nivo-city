@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends MenuScreen
-## In-game pause menu: resume, appearance, save, load, build, main menu,
+## In-game pause menu: resume, save, load, build, main menu,
 ## settings, quit.
 
 ## The entries are short: a narrow list.
@@ -11,7 +11,7 @@ const SETTINGS_MENU := "res://src/ui/settings_menu/settings_menu.tscn"
 
 var session: GameSession
 
-## Open sub-screen ([SaveList] or [AvatarEditor]).
+## Open sub-screen ([SaveList], weather or settings; the look changes at the mirror).
 var _sub: Control
 
 
@@ -22,8 +22,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_button("Weiter", closed.emit)
-	if session.client != null and session.client.state.welcomed:
-		add_button("Aussehen ändern", _open_look)
 	_add_save_buttons()
 	if not GameContext.play_only:
 		add_button("Zurück zum Bauen", session.return_to_build)
@@ -56,18 +54,6 @@ func _add_save_buttons() -> void:
 		add_button("Wetter …", _open_weather)
 
 
-## The same editor as for a new game, over the world; the name is fixed.
-func _open_look() -> void:
-	var state := session.client.state
-	var editor := AvatarEditor.new(
-		AvatarProfile.config(state.avatar), state.name, true, "Übernehmen"
-	)
-	editor.cancelled.connect(_close_sub)
-	editor.confirmed.connect(_on_look)
-	_sub = editor
-	add_child(editor)
-
-
 ## Weather of the world (host and single player).
 func _open_weather() -> void:
 	var screen := WeatherScreen.new()
@@ -83,14 +69,6 @@ func _open_settings() -> void:
 	settings.closed.connect(_close_sub)
 	_sub = settings
 	add_child(settings)
-
-
-## Sends the request and keeps playing: the server only answers once it runs again.
-func _on_look(player_name: String, avatar: Dictionary) -> void:
-	if session.net != null:
-		AvatarStore.save(player_name, avatar)
-	session.client.request_avatar(avatar)
-	closed.emit()
 
 
 func _quick() -> void:
