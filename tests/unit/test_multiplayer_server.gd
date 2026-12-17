@@ -111,12 +111,11 @@ func test_positions_go_to_others_only() -> void:
 	assert_eq(_of(a, "mitspieler").size(), 0)
 
 
-func test_bird_is_invisible() -> void:
+func test_unknown_mode_is_invisible() -> void:
 	_connect("lokal", true)
 	_send("lokal", GameMessage.hello(1, "lokal"))
 	var b := _join("Ben")
-	var bird := PlayerModeSwitch.Mode.VOGEL
-	_send("lokal", GameMessage.movement(2, "lokal", Vector2.ONE, 0.0, bird))
+	_send("lokal", GameMessage.movement(2, "lokal", Vector2.ONE, 0.0, 0))
 	_step()
 	_settle()
 	assert_eq(_of(b, "mitspieler").size(), 0)
@@ -282,6 +281,7 @@ func test_new_types_survive_json() -> void:
 
 func test_spot_is_checked() -> void:
 	assert_eq(ServerSections.spot({"x": 1, "z": 2, "yaw": 0, "modus": 9}), {})
+	assert_eq(ServerSections.spot({"x": 1, "z": 2, "yaw": 0, "modus": 0})["modus"], 1)
 	assert_eq(ServerSections.spot({"x": 1.0e9, "z": 2, "yaw": 0, "modus": 1}), {})
 	assert_eq(ServerSections.spot({"x": 1, "z": 2, "yaw": 0, "modus": 1})["x"], 1.0)
-	assert_eq(ServerSections.MAX_MODE, PlayerModeSwitch.Mode.size() - 1)
+	assert_eq(ServerSections.MAX_MODE, PlayerModeSwitch.Mode.TAXI)

@@ -1,12 +1,19 @@
 class_name OrbitCamera
 extends Camera3D
-## Follow camera on foot: freely rotatable around the figure, pitch limited, distance via the
-## mouse wheel. In front of buildings and above the ground it shortens the distance.
+## Camera on foot: third person freely rotatable around the figure, pitch limited, distance via
+## the mouse wheel; in front of buildings and above the ground it shortens the distance.
+## In first person ([member first_person]) it sits at eye height and looks the same way.
 
 ## Pitch limits down and up (rad).
 const PITCH_MIN := -PI / 3.0
 const PITCH_MAX := PI * 2.0 / 9.0
 const PITCH_START := -0.22
+## Pitch limits in first person (rad).
+const FP_PITCH_MIN := -1.35
+const FP_PITCH_MAX := 1.35
+## Eye above the feet and slightly ahead of the head's centre, in m.
+const EYE_HEIGHT := 1.62
+const EYE_AHEAD := 0.12
 const DIST_MIN := 2.0
 const DIST_MAX := 8.0
 const DIST_START := 4.5
@@ -30,12 +37,28 @@ var distance: float = DIST_START
 var _current: float = DIST_START
 ## Real building footprints; when set they are checked in addition to the lots.
 var walls: FootprintGrid = null
+## First person: eyes of the figure instead of the camera behind it.
+var first_person: bool = false
 
 
 ## Turns by [param turn] (right positive) and raises the view by [param up].
 func look(turn: float, up: float) -> void:
 	yaw = wrapf(yaw - turn, -PI, PI)
-	pitch = clampf(pitch + up, PITCH_MIN, PITCH_MAX)
+	pitch = clamp_pitch(pitch + up)
+
+
+## [param p] within the limits of the current perspective.
+func clamp_pitch(p: float) -> float:
+	if first_person:
+		return clampf(p, FP_PITCH_MIN, FP_PITCH_MAX)
+	return clampf(p, PITCH_MIN, PITCH_MAX)
+
+
+## Switches between first and third person; the look direction stays.
+func set_first_person(on: bool) -> void:
+	first_person = on
+	pitch = clamp_pitch(pitch)
+	_current = MIN_CLIPPED if on else distance
 
 
 func zoom(steps: float) -> void:
@@ -45,7 +68,7 @@ func zoom(steps: float) -> void:
 ## Places it behind the figure facing [param p_yaw].
 func reset_behind(p_yaw: float) -> void:
 	yaw = p_yaw
-	pitch = PITCH_START
+	pitch = 0.0 if first_person else PITCH_START
 	_current = distance
 
 
@@ -57,6 +80,9 @@ func view_direction() -> Vector3:
 ## Positions the camera around [param pivot]; [param delta] 0 sets it immediately.
 ## Optional [param clip] (`func(pivot: Vector3, at: Vector3) -> Vector3`) pulls in smoothly indoors.
 func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = Callable()) -> void:
+	if first_person:
+		_follow_eyes(pivot)
+		return
 	var back := -view_direction()
 	var indoors := walls != null and walls.blocks(pivot)
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
@@ -76,6 +102,16 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if is_inside_tree():
 		global_position = at
 		look_at(at - back, Vector3.UP)
+
+
+## First person: at the eyes above [param pivot], looking along [method view_direction].
+func _follow_eyes(pivot: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var ahead := Vector3(sin(yaw), 0.0, cos(yaw)) * EYE_AHEAD
+	var at := pivot + Vector3(0.0, EYE_HEIGHT - PIVOT_HEIGHT, 0.0) + ahead
+	global_position = at
+	look_at(at + view_direction(), Vector3.UP)
 
 
 ## Free distance from [param pivot] in direction [param back], at most [param wanted].

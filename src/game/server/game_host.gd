@@ -78,7 +78,7 @@ func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> 
 	_world = world
 	_core.map_info = map_info
 	_core.spawn = spawn
-	_core.local_may_fly = OS.is_debug_build()
+	_core.local_free_jumps = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	WorldStore.apply(_core, WorldStore.read(world))
 

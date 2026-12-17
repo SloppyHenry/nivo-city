@@ -169,7 +169,7 @@ func test_taxi_mode_needs_a_paid_ride() -> void:
 	if not TaxiTrip.available():
 		return
 	var core := _core()
-	core.local_may_fly = false
+	core.local_free_jumps = false
 	_stand(core, Vector2(100, 6))
 	assert_false(_report(core, Vector2(100, 6), M.TAXI), "not even standing still")
 	assert_false(_report(core, Vector2(108, 6), M.TAXI), "nor driving off")
@@ -179,7 +179,7 @@ func test_taxi_mode_ends_with_the_paid_metres() -> void:
 	if not TaxiTrip.available():
 		return
 	var core := _core()
-	core.local_may_fly = false
+	core.local_free_jumps = false
 	_stand(core, Vector2(100, 6))
 	var out := core.handle(MobilMessage.taxi_ride(3, ID, 160, 0))
 	var paid := int(_of(out, MobilMessage.TAXI_LOS)[0]["fahrt"]["meter"])
@@ -196,7 +196,7 @@ func test_getting_out_ends_the_paid_ride() -> void:
 	if not TaxiTrip.available():
 		return
 	var core := _core()
-	core.local_may_fly = false
+	core.local_free_jumps = false
 	_stand(core, Vector2(100, 6))
 	core.handle(MobilMessage.taxi_ride(3, ID, 400, 300))
 	assert_true(_report(core, Vector2(108, 6), M.TAXI), "riding")

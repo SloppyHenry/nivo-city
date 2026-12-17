@@ -21,11 +21,11 @@ func test_family_by_name() -> void:
 
 
 func test_translate_button_names() -> void:
-	var text := "RT/LT: Gas · X: Bremse · Y: aussteigen · View: Vogel · L-Stick: lenken"
+	var text := "RT/LT: Gas · X: Bremse · Y: aussteigen · View: Innen/Außen · L-Stick: lenken"
 	assert_eq(PadGlyphs.translate(text, PadDevice.Family.XBOX), text)
 	assert_eq(
 		PadGlyphs.translate(text, PadDevice.Family.PLAYSTATION),
-		"R2/L2: Gas · Quadrat: Bremse · Dreieck: aussteigen · Create: Vogel · L-Stick: lenken"
+		"R2/L2: Gas · Quadrat: Bremse · Dreieck: aussteigen · Create: Innen/Außen · L-Stick: lenken"
 	)
 	# Nintendo swaps A/B and X/Y in one pass.
 	assert_eq(

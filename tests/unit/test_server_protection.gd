@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Multiplayer protection: no bird for guests, no jumps (not on joining or
+## Multiplayer protection: no free jumps for guests, no jumps (not on joining or
 ## through many reports either), test booking only for the host.
 
 const M := PlayerModeSwitch.Mode
@@ -12,7 +12,7 @@ func before_each() -> void:
 	_core = ServerCore.new()
 	_core.spawn = SPAWN
 	_core.allow_test_booking = true
-	_core.local_may_fly = false
+	_core.local_free_jumps = false
 
 
 func _join(id: String = "anna") -> Dictionary:
@@ -50,18 +50,17 @@ func test_rejoin_cannot_jump() -> void:
 	assert_eq(_move(14.0), [] as Array[Dictionary])
 
 
-func test_guest_never_flies_even_in_debug() -> void:
-	_core.local_may_fly = true
+func test_guest_never_jumps_even_in_debug() -> void:
+	_core.local_free_jumps = true
 	_join()
-	assert_eq(_move(11.0, M.VOGEL)[0]["code"], ServerCore.ERR_MOVEMENT)
+	assert_eq(_move(900.0, M.FUSS)[0]["code"], ServerCore.ERR_MOVEMENT)
 	assert_eq(_core.record("anna").mode, M.FUSS)
 
 
-func test_host_flies_only_when_allowed() -> void:
+func test_unknown_mode_is_refused() -> void:
 	_join("lokal")
-	assert_eq(_move(10.0, M.VOGEL, "lokal")[0]["code"], ServerCore.ERR_MOVEMENT)
-	_core.local_may_fly = true
-	assert_eq(_move(900.0, M.VOGEL, "lokal"), [] as Array[Dictionary])
+	_core.local_free_jumps = true
+	assert_eq(_move(10.0, 0, "lokal")[0]["code"], ServerCore.ERR_MESSAGE)
 
 
 func test_many_small_reports_add_up_to_the_speed_limit() -> void:
@@ -112,25 +111,20 @@ func test_dedicated_server_never_books() -> void:
 	host.free()
 
 
-func test_no_bird_in_the_mode_switch() -> void:
+func test_car_wish_gets_out() -> void:
 	var wish := PlayerModeSwitch.Wish
-	assert_eq(PlayerModeSwitch.next(M.FUSS, wish.WALK, false, false), M.FUSS)
-	assert_eq(PlayerModeSwitch.next(M.AUTO, wish.BIRD, false, false), M.AUTO)
-	assert_eq(PlayerModeSwitch.next(M.AUTO, wish.CAR, false, false), M.FUSS)
-	assert_eq(PlayerModeSwitch.next(M.AUTO, wish.BIRD, false), M.VOGEL)
+	assert_eq(PlayerModeSwitch.next(M.AUTO, wish.CAR, false), M.FUSS)
 
 
-func test_client_holds_hides_bird_and_jumps_back() -> void:
+func test_client_holds_and_jumps_back() -> void:
 	var frame: Array[int] = [1]
 	var ends := LocalLink.pair(func() -> int: return frame[0])
 	var client := GameClient.new()
 	client.setup(ends[0], "anna", "Anna")
-	client.may_fly = false
 	client.holding = true
 	client.report_movement(Vector2.ONE, 0.0, M.FUSS)
-	client.holding = false
-	client.report_movement(Vector2.ONE, 0.0, M.VOGEL)
 	assert_eq(client._movement.take(1.0), {})
+	client.holding = false
 	var spots: Array[Dictionary] = []
 	client.corrected.connect(func(s: Dictionary) -> void: spots.append(s))
 	var error := GameMessage.error(ServerCore.ERR_MOVEMENT, "Sprung")
