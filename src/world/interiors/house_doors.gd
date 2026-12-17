@@ -1,0 +1,52 @@
+class_name HouseDoors
+extends RefCounted
+## Street doors of the houses that are bought and rented whole ([method FlatDoors.is_house]).
+## Such a house is not walked into: its door works like an apartment door, address
+## `<house>#0.<storeys>`, and the house plan from Rust is placed behind it.
+
+const REACH := 1.8
+
+var _list: Array[Dictionary] = []
+
+
+## Registers [param site] if its model is a house; true then.
+func add(
+	site: int, house_id: String, model_key: String, xf: Transform3D, entry: Dictionary
+) -> bool:
+	var levels := FlatDoors.house_levels(model_key)
+	var doors: Array = entry.get("tueren", [])
+	if levels <= 0 or doors.is_empty():
+		return false
+	var door: Dictionary = doors[0]
+	var out := (xf.basis * (door["richtung"] as Vector3)).normalized()
+	(
+		_list
+		. append(
+			{
+				"site": site,
+				"haus": house_id,
+				"stock": 0,
+				"nr": levels,
+				"ganz": true,
+				"adresse": FlatDoors.address(house_id, 0, levels),
+				"welt": xf * (door["pos"] as Vector3),
+				"welt_rein": -out,
+				"breite": 0.0,
+				"tiefe": 0.0,
+			}
+		)
+	)
+	return true
+
+
+## Street door near world point [param p]; {} if none.
+func at(p: Vector3) -> Dictionary:
+	for d: Dictionary in _list:
+		var w: Vector3 = d["welt"]
+		if Vector2(w.x - p.x, w.z - p.z).length() <= REACH and absf(w.y - p.y) < 1.5:
+			return d.duplicate()
+	return {}
+
+
+func size() -> int:
+	return _list.size()

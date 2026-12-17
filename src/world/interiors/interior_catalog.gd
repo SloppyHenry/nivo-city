@@ -44,6 +44,11 @@ func read(data: Dictionary) -> void:
 			push_warning("Innenräume: Eintrag %s ungültig" % k)
 
 
+## Adds an entry made at runtime (already normalized, e.g. an apartment of a building).
+func put(key: String, normalized: Dictionary) -> void:
+	_entries[key] = normalized
+
+
 func has(key: String) -> bool:
 	return _entries.has(key)
 

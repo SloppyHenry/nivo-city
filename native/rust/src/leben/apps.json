@@ -13,6 +13,7 @@
   {"id": "taxi", "name": "Taxi"},
   {"id": "inventar", "name": "Inventar"},
   {"id": "wohnung", "name": "Wohnung"},
+  {"id": "immobilien", "name": "Immobilien", "system": true},
   {"id": "rechner", "name": "Rechner"},
   {"id": "wuerfel", "name": "Würfel", "preis": 20},
   {"id": "neonlicht", "name": "Neonlicht", "preis": 35, "min_ansehen": 10}

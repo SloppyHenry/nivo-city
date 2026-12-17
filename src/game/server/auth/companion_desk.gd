@@ -29,7 +29,11 @@ const ALLOWED := [
 	LifeMessage.GEGENSTAND_AKTION,
 	HomeMessage.WOHNUNG_HOLEN,
 	HomeMessage.WOHNUNG_AENDERN,
+	HomeMessage.WOHNUNG_HANDELN,
+	HomeMessage.IMMOBILIEN_HOLEN,
 ]
+## Answers only for the asking app.
+const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND]
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [
@@ -155,7 +159,7 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 			# The phone learns its taxi is booked, the PC lets it drive up.
 			_to(account, connection, reply)
 			_hub.deliver([reply])
-		elif reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE:
+		elif reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE + PRIVATE:
 			_to(account, connection, reply)
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.
