@@ -74,7 +74,7 @@ static func _expand(entry: String) -> Array[String]:
 		var name := file.trim_suffix(".import")
 		if name.ends_with(".glb"):
 			var key := entry + "/" + name.get_basename()
-			if not out.has(key):
+			if TreeModels.offered(key) and not out.has(key):
 				out.append(key)
 	out.sort()
 	return out
