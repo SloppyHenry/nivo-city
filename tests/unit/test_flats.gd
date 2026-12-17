@@ -70,3 +70,24 @@ func test_buy_rent_and_sell_through_life_rules() -> void:
 	var sold := LifeRules.flat_action(life, "verkaufen", address, 0, 2000)
 	assert_true(int(sold["erloes"]) > 0, "Erlös")
 	assert_eq((sold["leben"]["eigentum"] as Array).size(), 0)
+
+
+func test_market_lists_houses_and_their_flats() -> void:
+	if not ClassDB.class_exists(FlatInfo.NATIVE):
+		return
+	var p := GlbPlacement.new()
+	p.group = "hochhaeuser"
+	p.model = "mt_wohn"
+	p.transform = Transform3D(Basis(), Vector3(10, 0, 20))
+	var placements: Array[GlbPlacement] = [p]
+	var market := FlatMarket.of(placements)
+	assert_eq(market.houses.size(), 1)
+	var core := ServerCore.new()
+	var rows := market.overview(core, "me")
+	var row: Dictionary = rows[0]
+	assert_eq(str(row["haus"]), "hochhaeuser/mt_wohn@10,20")
+	var sum := int(row["frei"]) + int(row["vermietet"]) + int(row["selbst"])
+	assert_eq(sum, int(row["wohnungen"]))
+	var flats := market.flats(core, "hochhaeuser/mt_wohn@10,20", "me")
+	assert_eq(flats.size(), int(row["wohnungen"]))
+	assert_eq(str(flats[0]["wer"]), FlatInfo.NPC)

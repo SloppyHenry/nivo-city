@@ -93,7 +93,20 @@ impl Plan {
         let [x0, z0, x1, z1] = self.rect;
         let cx = (x0 + x1) * 0.5;
         let mut out = Vec::new();
-        if index <= 0 || index >= self.floors || x1 - x0 < 2.0 * (CORRIDOR + 2.5) || z1 - z0 < 4.0 {
+        if index <= 0 || index >= self.floors {
+            return out;
+        }
+        if x1 - x0 < 2.0 * (CORRIDOR + 2.5) || z1 - z0 < 4.0 {
+            // Too narrow for a corridor: the whole floor is one apartment, its door
+            // in front of the lift (or the stairs), facing the street side.
+            let back = self.lift().map_or(z1 - 1.0, |l| l[1] - CAB);
+            out.push(Unit {
+                nr: 1,
+                pos: [cx, (back - 0.6).max(z0 + 0.5)],
+                inward: [0.0, -1.0],
+                width: x1 - x0,
+                depth: z1 - z0,
+            });
             return out;
         }
         for (wall, outer) in [(cx - CORRIDOR, x0), (cx + CORRIDOR, x1)] {
@@ -295,6 +308,8 @@ mod tests {
         let units = p.units(3);
         assert_eq!(units.len(), 8);
         assert!(p.units(0).is_empty());
+        let narrow = Plan { rect: [-3.0, -4.0, 3.0, 4.0], ..tower() };
+        assert_eq!(narrow.units(2).len(), 1);
         let f = p.floor(3);
         let y = 3.0 * 3.2 + 1.0;
         for u in &units {

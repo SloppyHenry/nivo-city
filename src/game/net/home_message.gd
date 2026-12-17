@@ -10,12 +10,18 @@ const WOHNUNG_HANDELN := "wohnung_handeln"
 ## Who owns which apartment of a house, and its answer.
 const HAUS_HOLEN := "haus_holen"
 const HAUS_STAND := "haus_stand"
+## Property market of the phone: all buildings ("haus" empty) or the apartments of one.
+const IMMOBILIEN_HOLEN := "immobilien_holen"
+const IMMOBILIEN := "immobilien"
 
-const REQUESTS: Array[String] = [WOHNUNG_HOLEN, WOHNUNG_AENDERN, WOHNUNG_HANDELN, HAUS_HOLEN]
+const REQUESTS: Array[String] = [
+	WOHNUNG_HOLEN, WOHNUNG_AENDERN, WOHNUNG_HANDELN, HAUS_HOLEN, IMMOBILIEN_HOLEN
+]
 
 const W := GameMessage.Kind.WHOLE
 const T := GameMessage.Kind.TEXT
 const M := GameMessage.Kind.MAP
+const L := GameMessage.Kind.LIST
 
 const FIELDS: Dictionary = {
 	WOHNUNG_HOLEN: {"anfrage_id": W, "spieler_id": T, "besitzer": T},
@@ -24,12 +30,15 @@ const FIELDS: Dictionary = {
 	WOHNUNG_HANDELN: {"anfrage_id": W, "spieler_id": T, "aktion": T, "adresse": T},
 	HAUS_HOLEN: {"anfrage_id": W, "spieler_id": T, "haus": T},
 	HAUS_STAND: {"spieler_id": T, "haus": T, "wohnungen": M},
+	IMMOBILIEN_HOLEN: {"anfrage_id": W, "spieler_id": T, "haus": T},
+	IMMOBILIEN: {"spieler_id": T, "haus": T, "liste": L},
 }
 const OPTIONAL: Dictionary = {
 	WOHNUNG_HOLEN: {"typ_wunsch": T},
 	WOHNUNG_AENDERN: {"typ_wunsch": T},
 	WOHNUNG_STAND: {"anfrage_id": W},
 	HAUS_STAND: {"anfrage_id": W},
+	IMMOBILIEN: {"anfrage_id": W},
 }
 
 

@@ -11,12 +11,16 @@ const TAKEN_TEXT := "Die Wohnung gehört schon jemandem"
 
 
 static func handles(type: String) -> bool:
-	return type in [HomeMessage.WOHNUNG_HANDELN, HomeMessage.HAUS_HOLEN]
+	return (
+		type in [HomeMessage.WOHNUNG_HANDELN, HomeMessage.HAUS_HOLEN, HomeMessage.IMMOBILIEN_HOLEN]
+	)
 
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	if str(msg["typ"]) == HomeMessage.HAUS_HOLEN:
 		return [_house(core, msg, player)]
+	if str(msg["typ"]) == HomeMessage.IMMOBILIEN_HOLEN:
+		return [_market(core, msg, player)]
 	var action := str(msg["aktion"])
 	var address := str(msg["adresse"])
 	if not action in ACTIONS or address.is_empty() or address.length() > MAX_ADDRESS:
@@ -58,8 +62,26 @@ static func _house(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> D
 	return out
 
 
-## {adresse: {besitzer, besitzer_id, stand, mieter}} of [param house] for [param to_player].
-static func _state(core: ServerCore, to_player: String, house: String) -> Dictionary:
+static func _market(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Dictionary:
+	var house := str(msg["haus"])
+	if core.flat_market == null or house.length() > ServerPlace.MAX_ID:
+		return GameMessage.error(ERR_FLAT, "Immobilienmarkt nicht verfügbar", msg)
+	var list := (
+		core.flat_market.overview(core, player.id)
+		if house.is_empty()
+		else core.flat_market.flats(core, house, player.id)
+	)
+	return {
+		"typ": HomeMessage.IMMOBILIEN,
+		"spieler_id": player.id,
+		"haus": house,
+		"liste": list,
+		"anfrage_id": int(msg["anfrage_id"]),
+	}
+
+
+## {adresse: {besitzer, besitzer_id, stand, mieter, bis}} of the players' apartments in [param house].
+static func sold_in(core: ServerCore, house: String) -> Dictionary:
 	var flats := {}
 	for rec: PlayerRecord in core.records():
 		for e: Variant in rec.leben.get("eigentum", []):
@@ -75,6 +97,13 @@ static func _state(core: ServerCore, to_player: String, house: String) -> Dictio
 					"mieter": str(d.get("mieter", "")),
 					"bis": int(d.get("bis", 0)),
 				}
+	return flats
+
+
+static func _state(core: ServerCore, to_player: String, house: String) -> Dictionary:
 	return {
-		"typ": HomeMessage.HAUS_STAND, "spieler_id": to_player, "haus": house, "wohnungen": flats
+		"typ": HomeMessage.HAUS_STAND,
+		"spieler_id": to_player,
+		"haus": house,
+		"wohnungen": sold_in(core, house),
 	}
