@@ -132,6 +132,7 @@ func _build_nodes() -> void:
 ## Creates the game session (pause, save games); in play mode switches straight into the game.
 func _attach_game() -> void:
 	game = GameBoot.attach(self, _world, [_drive, _modes, _bird, _sv])
+	_set_play_processing(mode == BuildSwitch.Mode.SPIELEN)
 
 
 ## B: cancels the running tool (like Esc); BuildB6Wiring closes panels first.
@@ -227,7 +228,7 @@ func enter_play() -> void:
 
 
 func _set_play_processing(on: bool) -> void:
-	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird])
+	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird] + BuildPlayer.pad_huds(_world))
 
 
 func _set_play_hud(on: bool) -> void:
