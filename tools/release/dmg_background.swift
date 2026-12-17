@@ -93,16 +93,14 @@ let glow = NSShadow(); glow.shadowColor = rgb(0xff9a3c); glow.shadowBlurRadius =
 amber.setStroke(); arrow.stroke()
 NSGraphicsContext.restoreGraphicsState()
 
-// Unlock hint: the app is not notarized. The install script at {450, 480}
+// Unlock hint: the app is not notarized. The Unlock script at {450, 480}
 // does it all; its label gets a light plate like the others.
-let box = NSRect(x: 150, y: 180, width: 600, height: 64)
+let box = NSRect(x: 170, y: 196, width: 560, height: 40)
 rgb(0x0a0712, 0.82).setFill()
 let bp = NSBezierPath(roundedRect: box, xRadius: 10, yRadius: 10); bp.fill()
 amber.withAlphaComponent(0.6).setStroke(); bp.lineWidth = 1; bp.stroke()
-text("Doppelklick auf „Installieren“ unten erledigt alles. Oder selbst im Terminal:", size: 13,
-     weight: .semibold, color: amber, y: 216)
-text("xattr -dr com.apple.quarantine \"/Applications/Nivo City.app\"", size: 13,
-     weight: .medium, color: cream, y: 192, mono: true)
+text("After installing, also double-click “Unlock” below.", size: 14,
+     weight: .semibold, color: amber, y: 207)
 cream.withAlphaComponent(0.92).setFill()
 for cx in [450] as [CGFloat] {
     NSBezierPath(roundedRect: NSRect(x: cx - 82, y: 26, width: 164, height: 26),

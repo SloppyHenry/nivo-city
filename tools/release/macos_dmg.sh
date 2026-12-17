@@ -21,21 +21,21 @@ swift tools/release/dmg_background.swift "$STAGE/.background/bg@2x.png" 2 assets
 tiffutil -cathidpicheck "$STAGE/.background/bg.png" "$STAGE/.background/bg@2x.png" \
   -out "$STAGE/.background/bg.tiff" >/dev/null
 rm "$STAGE/.background/"*.png
-SCRIPT="Installieren.command"
+SCRIPT="Unlock.command"
 cat > "$STAGE/$SCRIPT" <<SH
 #!/bin/bash
 # Copies Nivo City to /Applications if needed, removes the download quarantine, starts it.
 TARGET="/Applications/$APP"
 HERE="\$(cd "\$(dirname "\$0")" && pwd)"
 if [ ! -d "\$TARGET" ]; then
-  echo "Kopiere Nivo City in den Programme-Ordner ..."
-  ditto "\$HERE/$APP" "\$TARGET" || { echo "Kopieren fehlgeschlagen."; exit 1; }
+  echo "Copying Nivo City to Applications ..."
+  ditto "\$HERE/$APP" "\$TARGET" || { echo "Copying failed."; exit 1; }
 else
-  echo "Nivo City ist bereits installiert."
+  echo "Nivo City is already installed."
 fi
-echo "Entsperre Nivo City ..."
+echo "Unlocking Nivo City ..."
 xattr -dr com.apple.quarantine "\$TARGET"
-echo "Fertig. Nivo City startet."
+echo "Done. Starting Nivo City."
 open "\$TARGET"
 SH
 chmod +x "$STAGE/$SCRIPT"
