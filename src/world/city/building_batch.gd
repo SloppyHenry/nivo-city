@@ -9,6 +9,7 @@ const MITTE := "_mitte"
 const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
+const SCHNEE := "_schnee"
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -29,7 +30,15 @@ static func add(
 	if far:
 		lod.add(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), c, limit, true)
 		return
-	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs)
+	var near := BuildingAssets.near_mesh(key)
+	var inst := _add(city, label, near, xfs)
+	# Snow caps ride along with the near stage (same instances, same LOD).
+	SnowCaps.request(
+		near,
+		func(caps: ArrayMesh) -> void:
+			if is_instance_valid(inst):
+				_add(inst, label + SCHNEE, caps, xfs)
+	)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

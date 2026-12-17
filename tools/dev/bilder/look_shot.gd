@@ -7,7 +7,8 @@ extends SceneTree
 ## `-- env.<property>=<number>` overrides an Environment property (e.g.
 ## `env.glow_bloom=0.1`), `hud=0` hides the HUD, `lampen=1,3,4` picks the
 ## street views (sevenths along the lamp list, default 1,2,5). Prints per image the share of blown-out pixels
-## (all channels >= 0.94) and the mean brightness.
+## (all channels >= 0.94) and the mean brightness. `-- warte=<frames>` waits longer
+## before the first image (default 400), e.g. so traffic can leave tracks in snow.
 ##   godot --path . --resolution 1672x941 -s res://tools/dev/bilder/look_shot.gd -- tag=nachher
 ## Dynamically typed (autoloads).
 
@@ -19,6 +20,7 @@ var _jobs: Array = []
 var _env_overrides: Dictionary = {}
 var _hide_hud: bool = false
 var _lamp_steps: Array = [1, 2, 5]
+var _wait_frames: int = 400
 
 
 func _initialize() -> void:
@@ -33,6 +35,8 @@ func _initialize() -> void:
 			_lamp_steps = Array(arg.trim_prefix("lampen=").split(",")).map(
 				func(t: String) -> int: return int(t)
 			)
+		elif arg.begins_with("warte="):
+			_wait_frames = int(arg.trim_prefix("warte="))
 		elif arg == "ssr=1":
 			_ssr = true
 		elif arg.begins_with("env.") and arg.contains("="):
@@ -44,9 +48,10 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_f += 1
-	if _f < 400:
+	if _f < _wait_frames:
 		return false
 	if _cam == null:
+		print("SNOWCAPS ms ", SnowCaps.build_usec / 1000)  # main-thread share of the snow caps
 		_plan()
 	if _hide_hud:
 		_hud_off()
@@ -91,6 +96,9 @@ func _plan() -> void:
 		var run := Vector3(-side.z, 0.0, side.x).normalized()
 		var at: Vector3 = pos[box] + side * 2.5 - run * 5.0 + Vector3.UP * 1.9
 		_jobs.append(["kasten", at, pos[box] + run * 6.0 + Vector3.UP * 3.0])
+		# Roof edges seen from slightly above (snow caps, overhang).
+		var roof: Vector3 = pos[box] + side * 2.5 - run * 4.0 + Vector3.UP * 11.0
+		_jobs.append(["dach", roof, pos[box] + run * 14.0 + side * 4.0 + Vector3.UP * 6.0])
 	var mid: Vector3 = pos[pos.size() / 2]
 	_jobs.append(["hoch", mid + Vector3(8.0, 6.0, 8.0), mid + Vector3(-20.0, 10.0, -20.0)])
 	var center: Vector3 = pos[box] if box >= 0 else mid
