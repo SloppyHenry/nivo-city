@@ -89,7 +89,20 @@ lint_of() {
   (cd "$1" && gdlint src tests tools 2>&1 | grep 'Error:' | sed -E 's/:[0-9]+:/:/' | sort)
 }
 
+# Only one build or ship at a time (they share the integration folder).
+lock() {
+  local l="$TREES/_integration.lock"
+  mkdir -p "$TREES"
+  if ! mkdir "$l" 2>/dev/null; then
+    kill -0 "$(cat "$l/pid" 2>/dev/null)" 2>/dev/null && die "another build/ship runs (PID $(cat "$l/pid")): wait"
+    rm -rf "$l" && mkdir "$l"  # stale lock
+  fi
+  echo $$ >"$l/pid"
+  trap 'rm -rf "$TREES/_integration.lock"' EXIT
+}
+
 cmd_build() {
+  lock
   command -v "$GODOT" >/dev/null || die "godot not found (set GODOT=...)"
   fetch
   local branches=("$@")
@@ -163,6 +176,7 @@ cmd_play() {
 }
 
 cmd_ship() {
+  lock
   [ -f "$REPORT" ] || die "no integration build"
   grep -q '^result:  GREEN' "$REPORT" || die "last integration is not green"
   fetch
