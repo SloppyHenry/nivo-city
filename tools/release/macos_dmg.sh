@@ -23,6 +23,24 @@ tiffutil -cathidpicheck "$STAGE/.background/bg.png" "$STAGE/.background/bg@2x.pn
 rm "$STAGE/.background/"*.png
 HINT="Terminal-Befehl.txt"
 printf 'Nach dem Installieren einmal im Terminal ausfuehren:\n\nxattr -dr com.apple.quarantine "/Applications/Nivo City.app"\n' > "$STAGE/$HINT"
+SCRIPT="Installieren.command"
+cat > "$STAGE/$SCRIPT" <<SH
+#!/bin/bash
+# Copies Nivo City to /Applications if needed, removes the download quarantine, starts it.
+TARGET="/Applications/$APP"
+HERE="\$(cd "\$(dirname "\$0")" && pwd)"
+if [ ! -d "\$TARGET" ]; then
+  echo "Kopiere Nivo City in den Programme-Ordner ..."
+  ditto "\$HERE/$APP" "\$TARGET" || { echo "Kopieren fehlgeschlagen."; exit 1; }
+else
+  echo "Nivo City ist bereits installiert."
+fi
+echo "Entsperre Nivo City ..."
+xattr -dr com.apple.quarantine "\$TARGET"
+echo "Fertig. Nivo City startet."
+open "\$TARGET"
+SH
+chmod +x "$STAGE/$SCRIPT"
 cp assets/icons/icon.icns "$STAGE/.VolumeIcon.icns"
 
 # Create a writable image, style the Finder view, then compress
@@ -30,6 +48,7 @@ hdiutil detach "/Volumes/$VOL" -quiet 2>/dev/null || true
 hdiutil create -volname "$VOL" -srcfolder "$STAGE" -ov -format UDRW -fs HFS+ "$RW" >/dev/null
 DEV="$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | awk '/Apple_HFS/{print $1}')"
 SetFile -a C "/Volumes/$VOL" 2>/dev/null || true
+swift tools/release/file_icon.swift "/Volumes/$VOL/$SCRIPT"
 osascript <<EOF
 tell application "Finder"
   tell disk "$VOL"
@@ -45,7 +64,8 @@ tell application "Finder"
     set background picture of opts to file ".background:bg.tiff"
     set position of item "$APP" of container window to {290, 250}
     set position of item "Programme" of container window to {610, 250}
-    set position of item "$HINT" of container window to {450, 480}
+    set position of item "$SCRIPT" of container window to {360, 480}
+    set position of item "$HINT" of container window to {540, 480}
     close
     open
     update without registering applications
