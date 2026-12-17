@@ -20,6 +20,9 @@ var _old := false
 func _initialize() -> void:
 	_old = OS.get_cmdline_user_args().has("alt")
 	TerrainFollow.native_enabled = not _old
+	for f: String in DirAccess.get_files_at(PlanCache.DIR):
+		if f.contains(TerrainRoadCache.KIND):
+			DirAccess.remove_absolute(PlanCache.DIR.path_join(f))
 	_t0 = Time.get_ticks_usec()
 	change_scene_to_file("res://src/build/build_world.tscn")
 	_run()

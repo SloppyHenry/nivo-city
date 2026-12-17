@@ -176,7 +176,9 @@ func test_lifted_street_is_stored_with_hand_profile() -> void:
 	var lift := _lift(3.0)
 	lift.editor.plan = MapPlan.to_plan(m, GroundHeight.new())
 	var d := {"line": PackedVector2Array([Vector2(100, 0), Vector2(100, 80)]), "cls": "GRID"}
-	var res := RoadLift.build(m, [lift.profile(d)], {"houses": [], "kit": [], "props": [], "green": []})
+	var res := RoadLift.build(
+		m, [lift.profile(d)], {"houses": [], "kit": [], "props": [], "green": []}
+	)
 	var seg := RoadEdit.segment_by_id(m, int(res["seg"]) if res.has("seg") else 1)
 	assert_true(seg.get(SegmentProfile.HAND, false), "Handprofil gespeichert")
 	var prof: Array = seg["profil"]
