@@ -177,9 +177,18 @@ cmd_ship() {
     read -r -p "Push these commits to origin/main? (yes/no) " a
     [ "$a" = "yes" ] || die "stopped"
   fi
-  [ "$(git branch --show-current)" = "main" ] || git switch -q main || die "cannot switch to main"
-  git merge -q --ff-only "$INT_BRANCH" || die "main is not behind the integration: build again"
-  git push origin main || die "push failed"
+  git push origin "$INT_BRANCH:main" || die "push failed (someone pushed meanwhile? build again)"
+  # Commits someone put straight on local main are kept as a ready branch, not lost.
+  if [ "$(git rev-list --count "$INT_BRANCH..main")" -gt 0 ]; then
+    local keep; keep="ready/from-main-$(date +%Y%m%d-%H%M%S)"
+    git branch "$keep" main
+    echo "NOTE: local main had commits outside the integration; kept as $keep (next build)"
+  fi
+  if [ "$(git branch --show-current)" = "main" ]; then
+    git reset -q --keep "$INT_BRANCH" || die "cannot move local main"
+  else
+    git branch -f main "$INT_BRANCH"
+  fi
   local b d
   for b in $(awk '/^merged:/{for(i=2;i<=NF;i++)print $i}' "$REPORT"); do
     case "$b" in ready/*) ;; *) continue ;; esac
