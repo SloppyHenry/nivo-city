@@ -70,24 +70,8 @@ func show_profile(profile: Dictionary) -> void:
 ## Target mode from the current mode and the wish; [param car_near] = car in reach,
 ## [param bird] = bird view allowed.
 static func next(current: Mode, wish: Wish, car_near: bool, bird: bool = true) -> Mode:
-	var target := _target(current, wish, car_near)
+	var target := PlayerModeRules.target(current, wish, car_near)
 	return current if target == Mode.VOGEL and not bird else target
-
-
-static func _target(current: Mode, wish: Wish, car_near: bool) -> Mode:
-	match wish:
-		Wish.WALK:
-			return Mode.FUSS if current == Mode.VOGEL else Mode.VOGEL
-		Wish.BIRD:
-			return Mode.VOGEL
-		Wish.CAR:
-			if current == Mode.AUTO:
-				return Mode.FUSS
-			if current == Mode.FUSS and car_near:
-				return Mode.AUTO
-			if current == Mode.VOGEL:
-				return Mode.AUTO
-	return current
 
 
 ## Index of the nearest point within [param radius] around [param at], otherwise −1.
