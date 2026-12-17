@@ -29,11 +29,13 @@ const ALLOWED := [
 	LifeMessage.GEGENSTAND_AKTION,
 	HomeMessage.WOHNUNG_HOLEN,
 	HomeMessage.WOHNUNG_AENDERN,
+	MusicMessage.MUSIK_AENDERN,
+	MusicMessage.MUSIK_KATALOG_HOLEN,
 	HomeMessage.WOHNUNG_HANDELN,
 	HomeMessage.IMMOBILIEN_HOLEN,
 ]
 ## Answers only for the asking app.
-const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND]
+const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND, MusicMessage.MUSIK_KATALOG]
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [
@@ -45,6 +47,7 @@ const EVENTS := [
 	PhoneMessage.SPIELER,
 	MarketMessage.MARKT_STAND,
 	MobilMessage.NAVI_ROUTE,
+	MusicMessage.MUSIK_STAND,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
 const SETTLE_SECONDS := 1.0
@@ -139,6 +142,8 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	if msg["typ"] == LifeMessage.HANDY_STATUS:
 		core.phones.report(account, connection, int(msg["offen"]) == 1)
 		return
+	if msg["typ"] == MusicMessage.MUSIK_AENDERN:
+		(msg["aenderung"] as Dictionary)["vom_handy"] = true  # puts the headphones on
 	var player := core.record(account)
 	var replies: Array[Dictionary] = []
 	var type := str(msg["typ"])

@@ -54,8 +54,11 @@ func setup(player_id: String, display_name: String, profile: Dictionary = {}) ->
 func show_profile(profile: Dictionary) -> void:
 	if profile == _profile:
 		return
+	var had := _profile.has("teile") or _profile.has("seed")
 	_profile = profile.duplicate(true)
 	body.apply(AvatarProfile.config(profile))
+	# Music on foot ([MusicDesk]): animated only for a figure already in view.
+	body.headphones.wear(int(profile.get("kopfhoerer", 0)) == 1, had and visible)
 
 
 ## Places the figure at the smoothed position for time [param time]; [param road] gives the car height

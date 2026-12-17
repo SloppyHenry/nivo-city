@@ -222,7 +222,8 @@ static func required_of(type: String) -> Dictionary:
 
 
 static func _extra_of(type: String) -> Dictionary:
-	var home: Dictionary = HomeMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, {}))
+	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, {}))
+	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
 	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, life))
 

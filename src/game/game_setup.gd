@@ -145,6 +145,7 @@ static func _add_hud(hud: Node, client: GameClient) -> void:
 	client.state_changed.connect(counter.show_state)
 	counter.requested.connect(client.request)
 	PadWindows.register(hud.get_node("PadHud") as PadHud, inventory, orders, counter)
+	RadioPlayer.wire(hud, client)
 
 
 static func _host(link: GameLink) -> GameHost:

@@ -1,0 +1,76 @@
+# Music and radio
+
+The city has radio stations, and every player has a music player of their own. The PC plays
+it, the phone app (NivOS, "Musik") controls it and can take it over: then the music streams to
+the phone and the PC goes quiet.
+
+## Stations
+
+Stations, tracks and their licences are listed in `resources/musik/katalog.json`. Every track
+is free music (CC0 or CC BY 4.0, no NC, no SA). The audio files are not part of the
+repository: they are served as MP3 from `basis_url` of the catalog (the music pack) and fetched
+on demand. The game keeps up to 400 MB of them in `user://musik/`. Credits of the pack:
+`CREDITS.md` next to the catalog on the music server, and per track in the app.
+
+| Station | Genre |
+|---|---|
+| Night Shift FM | Lo-fi & chillhop |
+| Neon 84 | Synthwave & retrowave |
+| Blue Hour | Jazz & lounge |
+| Piano Bar | Piano |
+| Orbit | Ambient & space |
+| Midnight Cinema | Cinematic & neoclassical |
+| Pixel Park | Chiptune & game beats |
+| Underground | Downtempo, dub & electronic |
+
+All of them follow the shared mood of the game: a dark city at night, warm and calm.
+
+## Modes
+
+- **Radio** (`modus: "radio"`): the station plays "live". Order and position follow from the
+  wall clock alone (each round over all tracks is a new shuffle, seeded by station and round),
+  so everyone tuned in hears the same. No skipping or seeking; pause and resume rejoins live.
+- **Library** (`modus: "liste"`): the tracks of a station or the favourites in order, or
+  shuffled. Pick a track, skip, go back, seek.
+- **Favourites**: up to 300 tracks, the pseudo station `favoriten` (library only).
+
+## Where it plays
+
+`ausgabe` is `pc` or `handy`. With `handy` the PC is silent and the phone that took over
+streams the track from the music server at the reported position. Only that phone plays; the
+others show "other phone".
+
+## Rules and flow
+
+All rules are in Rust (`native/rust/src/leben/musik.rs`, Godot class `MusikNative`):
+the stored section, changes, settling elapsed time, the live radio programme. Times are Unix
+milliseconds; nothing ticks.
+
+- The server keeps the section `musik` per player (saved with the world and save games).
+- `musik_aendern {aenderung: {aktion, …}}` comes from PC or phone, `MusicDesk` applies it and
+  sends `musik_stand` to the PC and every phone of the account.
+- `MusicClock` starts the next track when the running one ends and sends `musik_stand` again.
+- `musik_stand.musik` carries the section plus `laeuft` (the track), `url`, `position_ms`,
+  `rest_ms`, `jetzt_ms` and `sender_name`. Clients count the position on from the moment it
+  arrived.
+- Without the Rust library there is no radio; the game keeps its built-in music.
+
+### Actions (`aenderung.aktion`)
+
+| aktion | fields | |
+|---|---|---|
+| `sender` | `sender`, `modus?` | tune into a station (radio) or play it as a list |
+| `titel` | `titel`, `sender?` | play a track of a station or of the favourites (library) |
+| `spielen`, `pause` | – | |
+| `weiter`, `zurueck` | – | library only; back within 3 s goes to the previous track |
+| `springen` | `pos_ms` | library only |
+| `ausgabe` | `ausgabe` (`pc`, `handy`) | |
+| `lautstaerke` | `wert` (0–100) | |
+| `zufall` | `an` (bool) | new shuffle each time |
+| `favorit` | `titel`, `an` (bool) | |
+
+## The music pack
+
+Built outside the repository from the downloaded originals: loudness normalized to -18 LUFS,
+MP3 (VBR, ~115 kbit/s, 44.1 kHz stereo), one folder per station, plus `katalog.json` and
+`CREDITS.md`. A new pack version gets a new path (`/musik/v2/`) and a new `basis_url`.

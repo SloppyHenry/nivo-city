@@ -1,0 +1,58 @@
+class_name MusicRules
+extends RefCounted
+## Thin bridge to the music rules in Rust (`MusikNative`, native/rust/src/leben/musik.rs):
+## radio stations, the own music player and the catalog. Without the library there is no
+## radio; the game then plays its built-in music.
+
+const NATIVE := &"MusikNative"
+const UNAVAILABLE_TEXT := "Musik ist auf diesem Server nicht verfügbar"
+
+
+static func available() -> bool:
+	return ClassDB.class_exists(NATIVE)
+
+
+## [param raw] with defaults for missing or broken fields; {} without the library.
+static func sanitize(raw: Variant) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(raw if raw is Dictionary else {})
+	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", text))
+
+
+## {musik, geaendert}: the elapsed time settled up to [param now_ms].
+static func settle(music: Dictionary, now_ms: int) -> Dictionary:
+	if not available():
+		return {"musik": music, "geaendert": false}
+	return _parse(ClassDB.class_call_static(NATIVE, &"settle", JSON.stringify(music), now_ms))
+
+
+## {musik, fehler}: [param change] {aktion, …} applied at [param now_ms].
+static func change(music: Dictionary, change_wish: Dictionary, now_ms: int) -> Dictionary:
+	if not available():
+		return {"musik": music, "fehler": UNAVAILABLE_TEXT}
+	var raw: Variant = ClassDB.class_call_static(
+		NATIVE, &"change", JSON.stringify(music), JSON.stringify(change_wish), now_ms
+	)
+	return _parse(raw)
+
+
+## What PC and phone play and show: the section plus `laeuft`, `url`, `position_ms`, `rest_ms`
+## and `hoerbar`; [param place] is `fahrzeug`, `wohnung`, a building key or "" ([MusicDesk]).
+static func view(music: Dictionary, now_ms: int, place: String) -> Dictionary:
+	if not available() or music.is_empty():
+		return {}
+	var text := JSON.stringify(music)
+	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, place))
+
+
+## Stations and tracks with `basis_url`.
+static func catalog() -> Dictionary:
+	if not available():
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"catalog"))
+
+
+static func _parse(raw: Variant) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(str(raw))
+	return parsed if parsed is Dictionary else {}

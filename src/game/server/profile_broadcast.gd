@@ -49,4 +49,6 @@ static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
 	var out := GameMessage.profile(recipient, player.id, player.name, player.avatar.duplicate(true))
 	if not player.car.is_empty():
 		out["auto"] = player.car.duplicate(true)  # car build ([TuningRules])
+	if bool(player.musik.get("kopfhoerer", false)):
+		out["avatar"]["kopfhoerer"] = 1  # music on foot ([AvatarHeadphones])
 	return out

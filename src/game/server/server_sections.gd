@@ -37,6 +37,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 		out["leben"] = LifeRules.sanitize(d["leben"])
 	if d.get("handy") is Dictionary:
 		out["handy"] = LifeRules.sanitize_phone(d["handy"])
+	if d.get("musik") is Dictionary:
+		out["musik"] = MusicRules.sanitize(d["musik"])
 	if d.get("post") is Dictionary:
 		out["post"] = PhoneRules.sanitize_mail(d["post"])
 	return out

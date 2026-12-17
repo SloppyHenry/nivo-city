@@ -181,7 +181,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	return MobilDesk.with_route(out, player) if with_life else out
+	return MusicDesk.with_view(out, self, player) if with_life else out
 
 
 ## Takes over the server part of a save game (allowed unchecked) for [param player_id].

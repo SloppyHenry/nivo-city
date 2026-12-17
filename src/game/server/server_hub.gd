@@ -34,6 +34,7 @@ const LOGIN_ABUSE_TEXT := "Zu viele Fehlversuche"
 
 var core: ServerCore
 var chat := ChatRelay.new()
+var music_clock := MusicClock.new()
 var login: ServerLogin
 ## Join check at the admin service; null = none (listen server, tests).
 var gate: JoinGate
@@ -81,6 +82,7 @@ func players() -> Array[String]:
 ## Advances time, delivers mail, checks limits.
 func tick(delta: float) -> void:
 	deliver(core.tick(delta))
+	deliver(music_clock.tick(core, delta))
 	var step := clampf(delta, 0.0, MAX_STEP)
 	for peer: ServerPeer in _peers.duplicate():
 		peer.age += step

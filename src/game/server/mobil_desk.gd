@@ -70,6 +70,7 @@ static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[
 	elif player.mode == car:
 		player.drive_m = 0.0
 	out.append_array(_follow(core, player, time))
+	out.append_array(MusicDesk.moved(core, player))
 	return out
 
 

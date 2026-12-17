@@ -41,7 +41,7 @@ keeps working while the game is paused. No request limits apart from 4096 bytes 
 
 ## After connecting
 
-The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`. Later:
+The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`, `musik`. Later:
 
 | `typ` | When |
 |---|---|
@@ -49,6 +49,7 @@ The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`. Later
 | `geld_geaendert` | Money booked |
 | `handy_geaendert` | Phone settings changed |
 | `zustand` | Full snapshot again, e.g. when the player joins with the PC |
+| `musik_stand` | The music player changed or the next track started (`musik`, see docs/concepts/MUSIK.md) |
 
 Events reach all devices of the account. Replace the whole section you receive. `anfrage_id` in
 an event may belong to another device; only treat it as yours in `fehler` and `pong`, which are
@@ -84,6 +85,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
 | `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
 | `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
+| `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
+| `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,

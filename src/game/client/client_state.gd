@@ -22,6 +22,9 @@ var weather: Dictionary = WeatherSettings.preset()
 var life: Dictionary = {}
 ## The route {ziel, punkte, meter} from `navi_route`; {} without a goal.
 var navi: Dictionary = {}
+## Music player as [method MusicRules.view] shows it ({} without radio); `empfangen_ms` is the
+## local clock (ms) at which it arrived, for the position.
+var music: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
 var spot: Dictionary = {}
 
@@ -46,6 +49,8 @@ func apply(msg: Dictionary) -> bool:
 			life = msg["leben"]
 		MobilMessage.NAVI_ROUTE:
 			navi = msg["navi"] if msg["navi"].has("punkte") else {}
+		MusicMessage.MUSIK_STAND:
+			_take_music(msg["musik"])
 		_:
 			return false
 	return true
@@ -82,3 +87,10 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		life = snapshot["leben"]
 	if snapshot.get("navi") is Dictionary:
 		navi = snapshot["navi"] if snapshot["navi"].has("punkte") else {}
+	if snapshot.get("musik") is Dictionary:
+		_take_music(snapshot["musik"])
+
+
+func _take_music(view: Dictionary) -> void:
+	music = view.duplicate(true)
+	music["empfangen_ms"] = Time.get_ticks_msec()

@@ -24,6 +24,8 @@ pub mod markt;
 mod markt_node;
 pub mod minispiel;
 pub mod moebel_katalog;
+pub mod musik;
+mod musik_node;
 mod node;
 pub mod npc_auftrag;
 pub mod post;
