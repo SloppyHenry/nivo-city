@@ -28,7 +28,8 @@ jobs:
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: native }
+        # The music and interior lists are compiled into the library (include_str!).
+        with: { sparse-checkout: "native\nresources/musik\nresources/interiors" }
       - run: rustup target add ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: native/rust, key: "${{ matrix.name || matrix.target }}" }
