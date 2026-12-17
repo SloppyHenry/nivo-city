@@ -169,23 +169,25 @@ def music() -> None:
 
 
 def engine_loop() -> None:
-    """Engine hum, one second, seamless (whole periods).
+    """Electric drive whine, one second, seamless (whole periods, integer Hz).
 
-    The first period is warm-up of the filter, the second is saved.
+    Soft motor hum, the inverter whine on top and a little rolling noise.
+    The game raises the pitch with speed. The first period only warms up
+    the low-pass filter, the second is saved.
     """
-    secs = 1.0
-    n = int(secs * RATE)
-    base = 50.0
+    rng = random.Random(11)
+    n = RATE
+    noise = [rng.random() * 2.0 - 1.0 for _ in range(n)]
     out = []
-    # Two identical periods: the first only as warm-up of the IIR filter.
     for i in range(2 * n):
         t = i / RATE
-        v = 0.0
-        for h, g in ((1, 1.0), (2, 0.6), (3, 0.45), (4, 0.3), (6, 0.2)):
-            v += g * math.sin(TAU * base * h * t)
-        v *= 0.8 + 0.2 * math.sin(TAU * 25 * t)
-        out.append(v * 0.18)
-    warm = lowpass(out, 0.35)
+        v = 0.35 * math.sin(TAU * 110 * t)
+        v += 0.25 * math.sin(TAU * 330 * t)
+        v += 0.30 * math.sin(TAU * 660 * t) * (0.85 + 0.15 * math.sin(TAU * 4 * t))
+        v += 0.08 * math.sin(TAU * 1320 * t)
+        v += 0.12 * noise[i % n]
+        out.append(v * 0.22)
+    warm = lowpass(out, 0.5)
     save(ROOT / "sfx" / "engine_loop.wav", warm[n:2 * n])
 
 
