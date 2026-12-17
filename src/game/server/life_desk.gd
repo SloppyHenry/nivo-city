@@ -88,7 +88,8 @@ static func take(core: ServerCore, player: PlayerRecord, result: Dictionary) -> 
 
 ## Pays a finished shift. Cheap without one, so it may run every game minute.
 static func settle(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
-	if not player.leben.has("schicht") and not player.leben.has("ladung"):
+	var owns: bool = not (player.leben.get("eigentum", []) as Array).is_empty()
+	if not player.leben.has("schicht") and not player.leben.has("ladung") and not owns:
 		return []
 	var result := LifeRules.settle(player.leben, core.wall_clock.call())
 	if result.is_empty() or not _payable(player, result):
@@ -143,15 +144,18 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 	var settlement: Variant = result.get("abrechnung")
 	var refund: Variant = result.get("erstattung")
 	var cost := int(result.get("kosten", 0))
+	var why := str(result.get("grund", "laden"))
 	if life == player.leben and not settlement is Dictionary and not refund is Dictionary:
 		return out
-	if cost > 0 and not player.wallet.book(-cost, "laden", core.clock.seconds):
+	if cost > 0 and not player.wallet.book(-cost, why, core.clock.seconds):
 		return [GameMessage.error(ERR_LIFE, "Dafür reicht dein Bargeld nicht")]
 	player.leben = life
 	core.dirty = true
 	out.append(LifeMessage.changed(player.id, view(core, player)))
 	if cost > 0:
-		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, "laden"))
+		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, why))
+	for income: String in ["miete", "erloes"]:
+		out.append_array(_pay(core, player, income, int(result.get(income, 0))))
 	if refund is Dictionary and int(refund["betrag"]) > 0:
 		var back := int(refund["betrag"])
 		if player.wallet.pay_out(back, "laden_rest", core.clock.seconds):
@@ -166,6 +170,14 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 			out.append(GameMessage.money_changed(player.id, money, pay, reason))
 			out.append_array(PhoneDesk.pay_note(core, player, str(settlement["job"]), pay))
 	return out
+
+
+static func _pay(
+	core: ServerCore, player: PlayerRecord, why: String, amount: int
+) -> Array[Dictionary]:
+	if amount <= 0 or not player.wallet.pay_out(amount, why, core.clock.seconds):
+		return [] as Array[Dictionary]
+	return [GameMessage.money_changed(player.id, player.wallet.to_dict(), amount, why)]
 
 
 ## false if the result carries pay that fits neither cash nor account. Then nothing is taken

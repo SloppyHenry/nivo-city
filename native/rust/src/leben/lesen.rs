@@ -152,6 +152,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     for item in liste(v, "fahrzeuge").iter().filter_map(fahrzeug) {
         let _ = besitz::erhalten(&mut out, item);
     }
+    super::eigentum::lesen(v, &mut out);
     eauto::sichern(&mut out, jetzt);
     out.schicht = v.get("schicht").and_then(schicht);
     // A stored list replaces the starting contacts, even when empty.

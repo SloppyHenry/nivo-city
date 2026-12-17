@@ -41,6 +41,8 @@ var _back: Dictionary = {}
 ## House of the open apartment ("group/model@x,z").
 var _house := ""
 var _pending_state: Dictionary = {}
+## Building whose shell is hidden while the apartment stands in it.
+var _shown_site := -1
 
 
 func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
@@ -134,7 +136,12 @@ func go_home(body: Node3D, back: Dictionary, house_id: String = "", owner: Strin
 	if back.is_empty() and body.global_position.y > InteriorStreamer.INSTANCE_Y * 0.5:
 		_back = {"door": body.global_position}
 	await _fade_to(1.0)
-	site = _streamer.open_instance(model_key, 0, body.global_position)
+	var spot := HomePlace.of(_streamer, back, house_id, model_key, body.global_position)
+	_shown_site = int(spot["site"])
+	if _shown_site >= 0:
+		_streamer.hide_building(_shown_site, true)
+		_streamer.close(_shown_site)  # its hallway walls would stand in the apartment
+	site = _streamer.open_at(model_key, spot["xf"])
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
 	while room() == null and Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame
@@ -197,6 +204,8 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	else:
 		body.global_position = _back["door"]
 	_streamer.close(site)
+	if _shown_site >= 0:
+		_streamer.hide_building(_shown_site, false)
 	site = -1
 	_house = ""
 	owner_id = ""
@@ -230,8 +239,7 @@ func _load_site(site_index: int) -> InteriorRoom:
 
 ## In front of the door of the nearest apartment entrance (way back without a known elevator).
 func entrance_door(from: Vector3) -> Vector3:
-	var i := _nearest_entrance(from)
-	return from if i < 0 else _streamer.door_world(i) + _streamer.door_outward(i) * 2.0
+	return HomePlace.entrance_door(_streamer, _nearest_entrance(from), from)
 
 
 ## Is [p] in the hallway at the own apartment door of [site]?
@@ -270,19 +278,8 @@ func _hallway_spot(site_index: int) -> Vector3:
 	return r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(stock), 0))
 
 
-## Site index of the apartment entrance nearest to [param from], -1 if none.
 func _nearest_entrance(from: Vector3) -> int:
-	var best := -1
-	var best_d := INF
-	for i: int in _streamer.site_count():
-		if not is_entrance(_streamer.site_key(i)):
-			continue
-		var door := _streamer.door_world(i)
-		var d := Vector2(door.x - from.x, door.z - from.z).length()
-		if d < best_d:
-			best = i
-			best_d = d
-	return best
+	return HomePlace.nearest_entrance(self, _streamer, from)
 
 
 static func _face(body: Node3D, yaw: float) -> void:
