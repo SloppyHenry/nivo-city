@@ -47,9 +47,37 @@ pub fn join(pieces: &[Vec<[f32; 3]>], ranges: &[std::ops::Range<usize>]) -> Vec<
                 let skip = usize::from(!out.is_empty());
                 out.extend(p.iter().skip(skip));
             }
-            out
+            simplify(&out)
         })
         .collect()
+}
+
+/// Height tolerance when dropping points, in m.
+const DROP_TOL: f32 = 0.03;
+/// Largest sideways offset in m of a point that still counts as on the straight line.
+const STRAIGHT_TOL: f32 = 0.005;
+
+/// Drops points that lie on the straight xz line between their kept neighbors and whose
+/// height that line describes within [`DROP_TOL`] (cut and plateau points on a straight,
+/// evenly graded street). Corners stay; the grade limit holds for every chord.
+fn simplify(pts: &[[f32; 3]]) -> Vec<[f32; 3]> {
+    if pts.len() < 3 {
+        return pts.to_vec();
+    }
+    let mut out = vec![pts[0]];
+    for i in 1..pts.len() - 1 {
+        let (a, p, b) = (out[out.len() - 1], pts[i], pts[i + 1]);
+        let (la, lb) = (dist(xz(a), xz(p)), dist(xz(p), xz(b)));
+        let ab = dist(xz(a), xz(b));
+        let t = if ab > 1e-6 { la / ab } else { 0.0 };
+        let on = [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t];
+        let straight = ab > 1e-6 && la + lb - ab < 0.01 && dist(on, xz(p)) < STRAIGHT_TOL;
+        if !(straight && (p[1] - (a[1] + (b[1] - a[1]) * t)).abs() < DROP_TOL) {
+            out.push(p);
+        }
+    }
+    out.push(pts[pts.len() - 1]);
+    out
 }
 
 /// Stations (m along the line) where each line is cut.

@@ -17,7 +17,7 @@ pub const STEP: f32 = 4.0;
 /// Share of the class limit actually used (room for rounding errors).
 pub const MARGIN: f32 = 0.97;
 /// Height tolerance when thinning the output points, in m.
-pub const TOLERANCE: f32 = 0.04;
+pub const TOLERANCE: f32 = 0.05;
 
 /// Input for one line.
 pub struct LineSpec<'a> {

@@ -22,9 +22,9 @@ const ROUND_WIDE := 24.0
 const ROUND := 14.0
 const ROUND_TRACK := 40.0
 
-## Can be switched off for comparisons in tests and benchmarks.
-static var native_enabled := true
-static var _available := ClassDB.class_exists(NATIVE)
+## Switches the Rust profile off (comparisons in tests and benchmarks). Default false on
+## purpose: a static initializer may not run when a script is compiled before the autoloads.
+static var native_off := false
 
 var field: HeightField
 ## Don't touch anything for flat terrain (Neontal stays bit-identical).
@@ -51,7 +51,7 @@ func apply(plan: StreetPlanData) -> void:
 
 
 static func native() -> bool:
-	return native_enabled and _available
+	return not native_off and ClassDB.class_exists(NATIVE)
 
 
 static func has_fixed(plan: StreetPlanData) -> bool:

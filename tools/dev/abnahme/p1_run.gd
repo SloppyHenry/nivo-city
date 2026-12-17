@@ -84,7 +84,7 @@ func _measure(tag: String) -> void:
 	print(
 		(
 			"P1 MESSUNG %s %s verletzungen=%d punkte=%d graph_ms=%.0f knotenstufe_m=%.2f"
-			% [_mode(), tag, bad.size(), pts, graph_ms, P1Junctions.worst_step(graph, 8.0)]
+			% [_mode(), tag, bad.size(), pts, graph_ms, P1Junctions.worst_step(graph, 4.0)]
 		)
 	)
 	for line: String in bad.slice(0, 5):

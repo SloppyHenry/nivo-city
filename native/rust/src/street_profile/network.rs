@@ -14,8 +14,9 @@ use std::collections::{BinaryHeap, HashMap};
 use super::field::Field;
 use super::line::{self, LineSpec, MARGIN};
 
-/// Line ends within this distance in m share a node.
-pub const SNAP: f32 = 1.0;
+/// Line ends within this distance in m share a node (maps have junctions where an arm
+/// ends up to ≈ 1.5 m beside the other street; the street graph joins those too).
+pub const SNAP: f32 = 2.0;
 /// Plateau beyond the band half width at junctions, in m.
 pub const JUNCTION_MARGIN: f32 = 4.0;
 
