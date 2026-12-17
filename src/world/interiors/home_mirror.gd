@@ -70,7 +70,9 @@ static func near(tree: SceneTree, p: Vector3) -> HomeMirror:
 func _ready() -> void:
 	name = "Spiegel"
 	add_to_group(GROUP)
-	_view.size = Vector2i(maxi(8, roundi(glass.x * PIXELS_PER_M)), maxi(8, roundi(glass.y * PIXELS_PER_M)))
+	_view.size = Vector2i(
+		maxi(8, roundi(glass.x * PIXELS_PER_M)), maxi(8, roundi(glass.y * PIXELS_PER_M))
+	)
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_view.msaa_3d = Viewport.MSAA_DISABLED
 	_cam.keep_aspect = Camera3D.KEEP_HEIGHT

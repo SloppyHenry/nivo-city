@@ -96,7 +96,9 @@ func test_nearest_station() -> void:
 
 
 func test_home_marker_reads_apartment() -> void:
-	var life := {"immobilien": [{"typ": "auto", "x": 1, "z": 2}, {"typ": "wohnung", "x": 30, "z": -4}]}
+	var life := {
+		"immobilien": [{"typ": "auto", "x": 1, "z": 2}, {"typ": "wohnung", "x": 30, "z": -4}]
+	}
 	assert_eq(HomeMarker.of(life), Vector2(30, -4))
 	assert_eq(HomeMarker.of({}), Vector2.INF)
 	var mini := Minimap.new()

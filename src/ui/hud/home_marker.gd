@@ -21,7 +21,11 @@ static func of(life: Dictionary) -> Vector2:
 ## A house of [param half] pixels half width with its base centred on [param at].
 static func draw(canvas: CanvasItem, at: Vector2, half: float = 4.0) -> void:
 	var roof := PackedVector2Array(
-		[at + Vector2(-half - 1.0, -half), at + Vector2(0, -half * 2.2), at + Vector2(half + 1.0, -half)]
+		[
+			at + Vector2(-half - 1.0, -half),
+			at + Vector2(0, -half * 2.2),
+			at + Vector2(half + 1.0, -half)
+		]
 	)
 	var body := Rect2(at + Vector2(-half, -half), Vector2(half * 2.0, half * 1.6))
 	canvas.draw_rect(body.grow(1.0), NeonPalette.SIGN_PANEL)

@@ -191,7 +191,10 @@ func _show_hint(site: int) -> void:
 	else:
 		texts = flats.hint_here(site, _ids[site] if site >= 0 else "", _avatar.position)
 	_hint.visible = (
-		not texts.is_empty() and not home.busy and not editor.active and not flats.busy
+		not texts.is_empty()
+		and not home.busy
+		and not editor.active
+		and not flats.busy
 		and not look_open
 	)
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
