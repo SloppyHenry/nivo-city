@@ -7,6 +7,14 @@ extends RefCounted
 
 const LEAF_HEIGHT := 2.15
 const LEAF_THICK := 0.05
+const UNITS := "res://resources/interiors/einheiten.json"
+## Most storeys of a house plan.
+const HOUSE_LEVELS := 3
+
+## Listed as homes in the catalog but businesses: never sold as a home.
+const NOT_HOMES: Array[String] = ["motel", "jazzclub", "plattenladen", "huette_laden"]
+
+static var _units: Dictionary = {}
 
 
 ## Doors of floor [param floor_index] of [param m]: {nr, pos (local, y 0), rein, breite, tiefe}.
@@ -27,6 +35,28 @@ static func of(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 		d["nr"] = i + 1
 		out.append(d)
 	return out
+
+
+## A house that is bought and rented whole: a plain home, entered at its street door.
+static func is_house(entry: Dictionary, model_key := "") -> bool:
+	return (
+		not NOT_HOMES.has(model_key.get_file())
+		and str(entry.get("art", "")) == "wohnhaus"
+		and bool(entry.get("ganz", false))
+		and str(entry.get("moebel", "")).is_empty()
+		and not bool(entry.get("instanz", false))
+	)
+
+
+## Storeys of the house [param model_key] from `einheiten.json`; 0 if it is no house.
+static func house_levels(model_key: String) -> int:
+	if _units.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
+		_units = data if data is Dictionary else {"": []}
+	var counts: Variant = _units.get(model_key)
+	if counts is Array and (counts as Array).size() == 1 and int(counts[0]) < 0:
+		return -int(counts[0])
+	return 0
 
 
 static func address(house_id: String, floor_index: int, nr: int) -> String:

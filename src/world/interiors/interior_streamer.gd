@@ -52,9 +52,9 @@ func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 	return _sites.size() - 1
 
 
-## Elevators of [site] with key W (before the first load).
-func set_home_key(site: int, on: bool) -> void:
-	_sites[site]["wohnung"] = on
+## Flag of [site]: "wohnung" (elevators with key W), "haus" (bought whole, never walked in).
+func set_flag(site: int, flag: String, on: bool) -> void:
+	_sites[site][flag] = on
 
 
 func site_count() -> int:
@@ -79,7 +79,7 @@ func update(pos: Vector3, forward: Vector3, now_s: float) -> void:
 		_keep_or_release(i, pos, now_s)
 	var keep := _index.pick(pos, forward, PREFETCH_DIST, MAX_ROOMS)
 	for i: int in keep:
-		if _sites[i]["room"] == null and not loader.is_busy():  # one at a time
+		if _sites[i]["room"] == null and not loader.is_busy() and not _sites[i].get("haus", false):
 			_want(i, 0, false)
 	while _loaded.size() > MAX_ROOMS and _release_farthest(pos, keep):
 		pass

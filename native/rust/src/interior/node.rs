@@ -117,6 +117,13 @@ impl InteriorPlanNative {
     #[func]
     fn house_offers(house: GString, counts: PackedInt32Array) -> VarArray {
         let mut out = VarArray::new();
+        // A whole house: one count, minus its storeys.
+        if let [levels @ ..=-1] = counts.as_slice() {
+            if let Some(a) = wohnung::adresse(&format!("{house}#0.{}", -levels)) {
+                out.push(&offer(&a).to_variant());
+            }
+            return out;
+        }
         for (stock, n) in counts.as_slice().iter().enumerate() {
             for nr in 1..=i64::from(*n) {
                 let text = format!("{house}#{stock}.{nr}");
@@ -167,8 +174,10 @@ impl InteriorPlanNative {
             "roles" => &roles,
             "lights" => &lights,
             "rooms" => &rooms,
-            "size" => v3([g.breite, g.hoehe, g.tiefe]),
+            "size" => v3([g.breite, g.hoehe * g.etagen as f64, g.tiefe]),
             "door_x" => g.tuer_x,
+            "etagen" => g.etagen as i64,
+            "ebene" => g.hoehe,
         }
     }
 

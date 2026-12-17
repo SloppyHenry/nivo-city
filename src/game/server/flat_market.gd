@@ -98,8 +98,13 @@ func overview(core: ServerCore, me: String) -> Array:
 				row["ab_preis"] = int(f["preis"])
 		for k: String in ["haus", "modell", "lage", "x", "z"]:
 			row[k] = h[k]
-		row["etagen"] = (h["zaehlung"] as PackedInt32Array).size() - 1
-		row["wohnungen"] = Array(h["zaehlung"]).reduce(func(a: int, b: int) -> int: return a + b, 0)
+		var counts: PackedInt32Array = h["zaehlung"]
+		var whole := counts.size() == 1 and counts[0] < 0
+		row["haus_ganz"] = 1 if whole else 0
+		row["etagen"] = -counts[0] if whole else counts.size() - 1
+		row["wohnungen"] = (
+			1 if whole else Array(counts).reduce(func(a: int, b: int) -> int: return a + b, 0)
+		)
 		out.append(row)
 	return out
 

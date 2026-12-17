@@ -71,6 +71,9 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
 	_hint.add_theme_constant_override("outline_size", 4)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position.y -= 80
 	hud.add_child(_hint)
 
@@ -91,7 +94,11 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	_ids.append(id)
 	_by_id[id] = _ids.size() - 1
 	var site := streamer.add_site(model_key, xf, shell)
-	streamer.set_home_key(site, home.is_entrance(model_key))
+	streamer.set_flag(site, "wohnung", home.is_entrance(model_key))
+	if FlatDoors.is_house(cat.entry(model_key), model_key):
+		streamer.set_flag(
+			site, "haus", flats.house_doors.add(site, id, model_key, xf, cat.entry(model_key))
+		)
 	return site
 
 

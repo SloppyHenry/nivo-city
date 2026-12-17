@@ -91,3 +91,21 @@ func test_market_lists_houses_and_their_flats() -> void:
 	var flats := market.flats(core, "hochhaeuser/mt_wohn@10,20", "me")
 	assert_eq(flats.size(), int(row["wohnungen"]))
 	assert_eq(str(flats[0]["wer"]), FlatInfo.NPC)
+
+
+func test_whole_house_has_stairs_and_is_for_sale_whole() -> void:
+	if not ClassDB.class_exists(FlatInfo.NATIVE):
+		return
+	var addr := "altstadt/haus_erker@4,8#0.3"
+	var plan := InteriorFlatModel.plan_of(addr, Vector2(6.5, 11.5))
+	assert_eq(int(plan["etagen"]), 3)
+	assert_true((plan["size"] as Vector3).y > float(plan["ebene"]) * 2.5)
+	var offer: Dictionary = ClassDB.class_call_static(FlatInfo.NATIVE, &"flat_offer", addr)
+	assert_true(str(offer["name"]).ends_with("Stadthaus"))
+	var offers: Array = ClassDB.class_call_static(
+		FlatInfo.NATIVE, &"house_offers", "altstadt/haus_erker@4,8", PackedInt32Array([-3])
+	)
+	assert_eq(offers.size(), 1)
+	assert_eq(str(offers[0]["adresse"]), addr)
+	var hint := FlatInfo.hint(FlatInfo.of(addr, {}, "me"), "0.3", false, 0)
+	assert_true(hint[0].begins_with("Haus · "))

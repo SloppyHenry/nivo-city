@@ -4,6 +4,7 @@
 mod furnish;
 mod grid;
 pub mod grundriss;
+mod haus;
 pub mod layout;
 mod node;
 pub mod wohnung;

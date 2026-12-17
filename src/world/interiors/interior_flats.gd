@@ -22,6 +22,7 @@ var my_id := ""
 ## House id -> the server's `wohnungen` of that house.
 var houses: Dictionary = {}
 ## Open apartment in the streamer, -1 if none.
+var house_doors := HouseDoors.new()
 var site := -1
 var address := ""
 var busy := false
@@ -75,6 +76,12 @@ func take_house(house_id: String, flats: Dictionary) -> void:
 
 ## Door at world point [p] on the current floor of [b_site], with its address; {} if none.
 func door_at(b_site: int, house_id: String, p: Vector3) -> Dictionary:
+	var street := house_doors.at(p)
+	if not street.is_empty():
+		if not houses.has(street["haus"]):
+			houses[street["haus"]] = {}
+			house_wanted.emit(str(street["haus"]))
+		return street
 	var r := _streamer.room_of(b_site) if b_site >= 0 else null
 	if r == null or r.model == null or r.current_floor < 1 or house_id.is_empty():
 		return {}
@@ -176,7 +183,7 @@ func key(code: String, d: Dictionary, body: Node3D) -> bool:
 func enter(d: Dictionary, body: Node3D) -> void:
 	busy = true
 	var r := _streamer.room_of(int(d["site"]))
-	var leaf := _leaf_of(r, int(d["nr"]))
+	var leaf := _leaf_of(r, int(d["nr"])) if not d.has("welt") else null
 	if leaf != null:
 		await FlatDoors.swing(leaf, true).finished
 	await _fade_to(1.0)
@@ -189,8 +196,11 @@ func enter(d: Dictionary, body: Node3D) -> void:
 		catalog.put(model_key, InteriorFlatModel.entry_for(address, min_size))
 	var entry := catalog.entry(model_key)
 	var door_local: Vector3 = (entry["tueren"] as Array)[0]["pos"]
-	var at := r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(int(d["stock"])), 0))
-	var rein := (r.global_basis * (d["rein"] as Vector3)).normalized()
+	var at: Vector3 = d.get("welt", Vector3.ZERO)
+	var rein: Vector3 = d.get("welt_rein", Vector3.ZERO)
+	if not d.has("welt"):
+		at = r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(int(d["stock"])), 0))
+		rein = (r.global_basis * (d["rein"] as Vector3)).normalized()
 	var basis := Basis(Vector3.UP, atan2(rein.x, rein.z))
 	_from["welt"] = at
 	_from["welt_rein"] = rein
@@ -224,9 +234,10 @@ func leave(body: Node3D) -> void:
 	var b_site := int(_from["site"])
 	var stock := int(_from["stock"])
 	_streamer.hide_building(b_site, false)
-	_streamer.request_floor(b_site, stock)
+	if not bool(_from.get("ganz", false)):
+		_streamer.request_floor(b_site, stock)
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
-	while Time.get_ticks_msec() < t_end:
+	while not bool(_from.get("ganz", false)) and Time.get_ticks_msec() < t_end:
 		var r := _streamer.room_of(b_site)
 		if r != null and r.current_floor == stock:
 			break
