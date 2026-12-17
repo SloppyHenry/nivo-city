@@ -97,7 +97,8 @@ cmd_build() {
     while read -r b; do branches+=("$b"); done < <(git for-each-ref --format='%(refname:short)' 'refs/heads/ready/')
   fi
   [ -d "$INT" ] && { git worktree remove --force "$INT" || die "cannot remove $INT"; }
-  git worktree add -q -B "$INT_BRANCH" "$INT" origin/main || die "integration worktree failed"
+  local base_sha; base_sha="$(git rev-parse --short origin/main)"  # fixed now: pushes may follow
+  git worktree add -q -B "$INT_BRANCH" "$INT" "$base_sha" || die "integration worktree failed"
   local merged=() skipped=() b
   for b in "${branches[@]}"; do
     if git -C "$INT" merge -q --no-ff --no-edit "$b" >/dev/null 2>&1; then
@@ -141,7 +142,7 @@ cmd_build() {
   fi
 
   {
-    echo "built:   $(date '+%F %T') from origin/main $(git rev-parse --short origin/main)"
+    echo "built:   $(date '+%F %T') from origin/main $base_sha"
     echo "head:    $(git rev-parse "$INT_BRANCH")"
     echo "result:  $result"
     echo "merged:  ${merged[*]:-none}"
