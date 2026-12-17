@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 		return
 	if _stat_t <= 0.0:
 		_stat_t = 0.1
-		BuildStats.show(self, _sv)
+		BuildWiring.status(self, _sv)
 
 
 ## Ctrl/Cmd+Z/Y/S before a focused number field ([method BuildWiring.early_shortcut]).

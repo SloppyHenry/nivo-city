@@ -51,6 +51,17 @@ static func dock(m: BuildMode) -> void:
 	)
 
 
+## Pointer position, terrain height and the F3 numbers into the status line of [param m].
+static func status(m: BuildMode, sv: SubViewport) -> void:
+	var spot: Variant = m.pointer.last_hit
+	var h := 0.0
+	if spot != null and m.terrain.field != null:
+		var p: Vector2 = spot
+		h = m.terrain.field.height_at(p.x, p.y)
+	m.dock.set_pointer(spot, h)
+	m.dock.set_debug(BuildStats.text(m.cam.height, BuildStats.draw_calls(sv), m.visuals.stage.far))
+
+
 ## Applies a selection from the build catalog or quick strip to the active tool.
 static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void:
 	match tool_id:

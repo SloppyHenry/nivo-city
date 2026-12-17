@@ -1,7 +1,7 @@
 extends SceneTree
 ## Map editor frame: free map area per tool, one screenshot per tool, clipping check.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
-##     --script tools/dev/ui/ui_editor_flaeche.gd [-- tag:<name>]
+##     --script tools/dev/ui/ui_editor_flaeche.gd [-- tag:<name> size:1600x900]
 ## Output "FLAECHE <tool> frei <pct> %" per tool, "FLAECHE ABGESCHNITTEN <node>" for panels
 ## outside the screen; pictures go to .tmp/shots/editor_<tag>_<w>x<h>_<tool>.png.
 ## Untyped: with --script the autoloads aren't there yet at compile time.
@@ -10,12 +10,16 @@ const STEP := 2.0
 
 var _tag := "jetzt"
 var _bad := 0
+var _fail := 0
 
 
 func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("tag:"):
 			_tag = a.substr(4)
+		if a.begins_with("size:"):
+			var wh := a.substr(5).split("x")
+			root.size = Vector2i(int(wh[0]), int(wh[1]))
 	change_scene_to_file("res://src/build/build_world.tscn")
 	_run()
 
@@ -44,8 +48,9 @@ func _run() -> void:
 	dock.call("set_tool", &"select")
 	dock.emit_signal("tool_selected", &"select")
 	await _frames(5)
-	print("FLAECHE ERGEBNIS abgeschnitten=%d" % _bad)
-	quit(0 if _bad == 0 else 1)
+	await _extras(bm, dock)
+	print("FLAECHE ERGEBNIS abgeschnitten=%d fehler=%d" % [_bad, _fail])
+	quit(0 if _bad + _fail == 0 else 1)
 
 
 ## Share of the screen no visible panel covers (sampled every STEP canvas pixels).
@@ -102,6 +107,76 @@ func _shot(id: StringName) -> void:
 	var size: Vector2i = root.get_window().size
 	var path := "res://.tmp/shots/editor_%s_%dx%d_%s.png" % [_tag, size.x, size.y, id]
 	root.get_texture().get_image().save_png(path)
+
+
+## Real input: click a house (properties open), Esc (closed), U (overview map),
+## F3 (frame rate), the "Karte" menu.
+func _extras(bm: Node, dock: Node) -> void:
+	var houses: Object = bm.get("houses")
+	var cam: Object = bm.get("cam")
+	var spot := Vector2.INF
+	for p: Object in houses.get("cells").call("houses_near", cam.get("target"), 300.0):
+		if p.footprint.size() >= 3:
+			spot = BuildingOverrides.centroid_of(p.footprint)
+			break
+	if spot != Vector2.INF:
+		cam.call("jump_to", spot, 120.0)
+		await _frames(10)
+		var sv: SubViewport = bm.get("_sv")
+		var k: Vector2 = root.get_visible_rect().size / Vector2(sv.size)
+		var h: float = bm.get("terrain").get("field").call("height_at", spot.x, spot.y)
+		await _click(cam.call("unproject_position", Vector3(spot.x, h, spot.y)) * k)
+	_expect("Klick auf Haus öffnet Eigenschaften", dock.get("props").visible)
+	await _shot(&"auswahl")
+	await _key(KEY_ESCAPE)
+	_expect("Esc schließt Eigenschaften", not dock.get("props").visible)
+	await _key(KEY_U)
+	_expect("U zeigt Übersichtskarte", dock.get("minimap").visible)
+	await _key(KEY_F3)
+	await _frames(10)
+	_expect("F3 zeigt FPS", dock.find_child("Debug", true, false).visible)
+	await _key(KEY_2)
+	_expect("Taste 2 wählt Straßen", dock.call("current_tool") == &"street")
+	await _shot(&"uebersicht_f3")
+	var menu: MenuButton = dock.find_child("KarteMenue", true, false)
+	menu.show_popup()
+	await _shot(&"kartenmenue")
+	menu.get_popup().hide()
+
+
+func _expect(name: String, cond: bool) -> void:
+	if not cond:
+		_fail += 1
+	print("FLAECHE %s %s" % ["ok" if cond else "FEHLER", name])
+
+
+## [param pos] in canvas pixels; sent in window pixels like a real mouse.
+func _click(pos: Vector2) -> void:
+	var w := pos * Vector2(DisplayServer.window_get_size()) / root.get_visible_rect().size
+	var mm := InputEventMouseMotion.new()
+	mm.position = w
+	mm.global_position = w
+	Input.parse_input_event(mm)
+	await _frames(3)
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = w
+		e.global_position = w
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(2)
+	await _frames(5)
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		root.push_input(e)
+	await _frames(3)
 
 
 func _frames(n: int) -> void:

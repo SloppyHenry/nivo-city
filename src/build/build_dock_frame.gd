@@ -68,7 +68,7 @@ static func _map_menu(cb: Dictionary) -> MenuButton:
 	pop.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
 	for i: int in MAP_MENU.size():
 		var e: Array = MAP_MENU[i]
-		var text := str(e[0]) if str(e[1]).is_empty() else "%s\t%s" % [e[0], e[1]]
+		var text := str(e[0]) if str(e[1]).is_empty() else "%s   (%s)" % [e[0], e[1]]
 		pop.add_item(text, i)
 	pop.id_pressed.connect(func(i: int) -> void: (cb[MAP_MENU[i][2]] as Callable).call())
 	return m
