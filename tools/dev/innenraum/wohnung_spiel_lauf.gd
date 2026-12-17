@@ -69,7 +69,8 @@ func _visit(site: int, label: String) -> void:
 	var flat := s.room_of(_game.flats.site)
 	var size: Vector3 = (flat.model as InteriorFlatModel).plan["size"]
 	av.position = flat.to_global(Vector3(size.x * 0.5, 0.3, size.z - 1.6))
-	_face(atan2(rein.x, rein.z))
+	var window := flat.global_basis.z
+	_face(atan2(window.x, window.z))
 	await _wait(1.0)
 	await _shot(label + "_3_fenster")
 	print(

@@ -64,17 +64,17 @@ static func summary(info: Dictionary, unit: String, now: int) -> String:
 		NPC:
 			match str(info.get("stand", "")):
 				"leer":
-					line += " · steht leer, Eigentümer: %s" % info.get("besitzer", "")
+					line += "\nsteht leer, Eigentümer: %s" % info.get("besitzer", "")
 				"vermietet":
 					line += (
-						" · Mieter: %s, Eigentümer: %s" % [info.get("mieter"), info.get("besitzer")]
+						"\nMieter: %s, Eigentümer: %s" % [info.get("mieter"), info.get("besitzer")]
 					)
 				_:
-					line += " · bewohnt von %s (nicht zu verkaufen)" % info.get("besitzer", "")
+					line += "\nbewohnt von %s (nicht zu verkaufen)" % info.get("besitzer", "")
 		OTHER:
-			line += " · gehört %s" % info.get("besitzer", "")
+			line += "\ngehört %s" % info.get("besitzer", "")
 		MINE:
-			line += " · deine Wohnung"
+			line += "\ndeine Wohnung"
 			match str(info.get("stand", "")):
 				"vermietet":
 					line += ", vermietet an %s" % info.get("mieter", "")

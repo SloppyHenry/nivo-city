@@ -71,6 +71,9 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
 	_hint.add_theme_constant_override("outline_size", 4)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position.y -= 80
 	hud.add_child(_hint)
 
