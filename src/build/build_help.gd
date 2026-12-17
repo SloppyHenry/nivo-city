@@ -16,7 +16,6 @@ const TEXTS := {
 	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
 }
 
-
 ## What A does per tool on the gamepad (the rest of the pad line is the same everywhere).
 const PAD_ACTION := {
 	&"select": "wählen",
