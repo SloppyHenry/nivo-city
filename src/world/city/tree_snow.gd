@@ -4,7 +4,8 @@ extends Node
 ## (`<tree>_s0` none, `_s1` a little, `_s2` caps, `_s3` heavy). The weather's
 ## snow cover (global shader parameter `weather`, y = 0..1) picks the stage and
 ## this node swaps the meshes of all tree stacks under its parent when it changes.
-## Stacks are found by their node names ("<group>_<model>_s<n>_<x>_<z>[_fern|...]", trees, bushes, flowers).
+## Stacks (trees, bushes, flowers, grass) are found by their node names
+## ("<group>_<model>_s<n>_<x>_<z>[_fern|...]").
 
 ## Lower snow cover bound of stages 1..3.
 const THRESHOLDS: Array[float] = [0.15, 0.4, 0.7]
@@ -13,7 +14,9 @@ const INTERVAL := 2.0
 
 var stage := 0
 var _wait := 0.0
-var _rx := RegEx.create_from_string("^(baeume|buesche|blumen)_(.+)_s(\\d)_-?\\d+_-?\\d+(_[a-z]+)?$")
+var _rx := RegEx.create_from_string(
+	"^(baeume|buesche|blumen|gras)_(.+)_s(\\d)_-?\\d+_-?\\d+(_[a-z]+)?$"
+)
 
 
 ## Snow stage 0..3 for a snow cover of 0..1.

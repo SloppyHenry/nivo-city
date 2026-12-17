@@ -17,7 +17,7 @@ const TREES: Array[String] = [
 	"baeume/linde_s0", "baeume/platane_s0", "baeume/ahorn_s0", "baeume/strassenbaum_s0"
 ]
 const MEDIAN_TREE := "baeume/linde_s0"
-const MEDIAN_BUSH := "buesche/kugelbusch"
+const MEDIAN_BUSH := "buesche/kugelbusch_s0"
 ## Distance of the tree axis from the curb (m), a bit farther than the lamps.
 const CURB_INSET := 1.0
 ## Median: tree spacing (m) and free space at the ends (m).

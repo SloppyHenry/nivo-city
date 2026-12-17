@@ -13,13 +13,13 @@ func _host(setback: float) -> GlbPlacement:
 
 
 func test_no_yard_without_setback() -> void:
-	var rects := {"buesche/kugelbusch": Rect2(-0.5, -0.5, 1, 1)}
+	var rects := {"buesche/kugelbusch_s0": Rect2(-0.5, -0.5, 1, 1)}
 	var out := FrontYardPlanner.plan([_host(0.5)] as Array[GlbPlacement], rects, 1)
 	assert_eq(out.size(), 0, "kein Vorgarten bei 0,5 m")
 
 
 func test_yard_in_front_strip() -> void:
-	var rects := {"buesche/kugelbusch": Rect2(-0.5, -0.5, 1, 1)}
+	var rects := {"buesche/kugelbusch_s0": Rect2(-0.5, -0.5, 1, 1)}
 	var out := FrontYardPlanner.plan([_host(3.0)] as Array[GlbPlacement], rects, 1)
 	assert_eq(out.size(), 2, "10 m Fassade -> 2 Pflanzen")
 	for p: GlbPlacement in out:

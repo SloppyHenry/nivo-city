@@ -14,9 +14,9 @@ const PRESETS: Dictionary = {
 			"baeume/linde_s0": 1.0,
 			"baeume/platane_s0": 1.0,
 			"baeume/eiche_s0": 1.0,
-			"buesche/kugelbusch": 1.0,
-			"buesche/flieder": 1.0,
-			"gras/grasbuechel_wild": 1.0
+			"buesche/kugelbusch_s0": 1.0,
+			"buesche/flieder_s0": 1.0,
+			"gras/grasbuechel_wild_s0": 1.0
 		},
 		"ground": "wiese",
 		"shape": "polygon"
@@ -41,13 +41,13 @@ const PRESETS: Dictionary = {
 		"min_dist": 2.0,
 		"mix":
 		{
-			"gras/grasbuechel_wild": 1.0,
-			"gras/grasbuechel_lang": 1.0,
-			"gras/ziergras": 1.0,
-			"gras/klee": 1.0,
-			"blumen/margeriten": 1.0,
-			"blumen/tulpen": 1.0,
-			"blumen/lavendel": 1.0
+			"gras/grasbuechel_wild_s0": 1.0,
+			"gras/grasbuechel_lang_s0": 1.0,
+			"gras/ziergras_s0": 1.0,
+			"gras/klee_s0": 1.0,
+			"blumen/margeriten_s0": 1.0,
+			"blumen/tulpen_s0": 1.0,
+			"blumen/lavendel_s0": 1.0
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -64,7 +64,7 @@ const PRESETS: Dictionary = {
 	{
 		"density": 0.0,
 		"min_dist": 2.0,
-		"mix": {"buesche/hecke_gerade": 1.0},
+		"mix": {"buesche/hecke_gerade_s0": 1.0},
 		"ground": "keiner",
 		"shape": "line"
 	}
