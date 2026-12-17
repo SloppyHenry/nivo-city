@@ -224,12 +224,12 @@ func _test_brushes() -> void:
 		await _key(KEYS[m[1]])
 		_check("Taste wählt %s" % m[0], int(_t.brush.mode) == m[1])
 		var before: PackedFloat32Array = _t.field.heights.duplicate()
-		var a := _spot + Vector2(-110, 70)
-		var b := _spot + Vector2(110, -40)
+		var a := _spot + Vector2(-90, -20)
+		var b := _spot + Vector2(90, -50)
 		var fps := await _drag(a, b, 40)
 		var follow: float = _t.last_follow_ms
 		await _idle()
-		var changed := before != _t.field.heights or m[0] == "boden"
+		var changed: bool = before != _t.field.heights or m[0] == "boden"
 		print(
 			(
 				"GW MESSUNG %s fps=%.1f stempel_ms=%.2f strichende_ms=%.1f"

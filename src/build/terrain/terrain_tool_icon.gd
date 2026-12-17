@@ -34,7 +34,7 @@ static func _shape(m: int) -> Array[PackedVector2Array]:
 static func _shape_basic(m: int) -> Array[PackedVector2Array]:
 	match m:
 		M.HEBEN:
-			return [_hill(), _arrow(0.5, 0.35, 0.0)]
+			return [_hill(), _arrow(0.5, 0.5, 0.0)]
 		M.SENKEN:
 			return [PackedVector2Array([Vector2(0, 1), Vector2(1, 1)]), _arrow(0.5, 0.15, 0.75)]
 		M.GLAETTEN:
@@ -86,7 +86,11 @@ static func _shape_more(m: int) -> Array[PackedVector2Array]:
 
 
 static func _hill() -> PackedVector2Array:
-	return PackedVector2Array([Vector2(0, 1), Vector2(0.5, 0.45), Vector2(1, 1)])
+	var out := PackedVector2Array()
+	for i: int in 9:
+		var t := float(i) / 8.0
+		out.append(Vector2(t, 1.0 - sin(t * PI) * 0.4))
+	return out
 
 
 ## Vertical arrow at x [param x] from y [param a] to y [param b] (head at b).

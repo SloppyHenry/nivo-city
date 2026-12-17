@@ -108,7 +108,7 @@ fn plateau_only_lifts_up_to_target() {
     }
     assert!(h.iter().zip(&base).all(|(a, b)| a >= b), "never lowers");
     assert!(h.iter().all(|&v| v <= 40.0));
-    assert!((at(&h, 16, 32) - 20.0).abs() < 0.5, "core reaches target");
+    assert!((at(&h, 16, 32) - 20.0).abs() < 0.5, "core reaches target {} base {}", at(&h, 16, 32), at(&base, 16, 32));
     assert!(at(&h, 32, 32) > 39.0, "summit above target stays");
     let edge = at(&h, 3, 32);
     assert!(edge > at(&base, 3, 32) && edge < 20.0, "soft edge {edge}");

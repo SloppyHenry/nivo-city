@@ -1,5 +1,5 @@
 class_name TerrainModeRow
-extends HBoxContainer
+extends HFlowContainer
 ## Brush mode choice as a row of icon buttons with tooltip (instead of a dropdown).
 ## Keys 1–9, 0, ß and ´ (physical position) choose the modes in this order.
 
@@ -29,7 +29,8 @@ var mode := 0
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 2)
+	add_theme_constant_override("h_separation", 2)
+	add_theme_constant_override("v_separation", 2)
 	_build()
 
 
