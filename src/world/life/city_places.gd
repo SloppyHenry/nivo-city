@@ -4,6 +4,11 @@ extends RefCounted
 ## street furniture as model name plus position and facing. Which of them people stop
 ## by (shops, pubs, benches …) the crowd sim decides in Rust from the model name.
 
+## Doorstep beside the doorway (m past its edge) and out from the facade (m, past step
+## and canopy; the crowd sim adds its own 0.9 m).
+const DOORSTEP_SIDE := 1.0
+const DOORSTEP_OUT := 0.8
+
 
 ## Model names, `x, z, facing x, facing z` per model and the [SightBlockers]. For
 ## buildings the "facing" is the way from the middle of the footprint to the entrance
@@ -40,8 +45,17 @@ static func _center(b: GlbPlacement) -> Vector2:
 static func _front(b: GlbPlacement, at: Vector2) -> Vector2:
 	var key := b.group + "/" + b.model
 	if BuildingAssets.exists(key):
-		for e: Dictionary in BuildingAssets.entrances(key):
-			var door: Vector3 = b.transform * (e["pos"] as Vector3)
+		var ents := BuildingAssets.entrances(key)
+		var width := 0.0
+		for w: Dictionary in ents:
+			width = maxf(width, w["width"] as float)
+		for e: Dictionary in ents:
+			# Beside the doorway and past step and canopy, so nobody lingers in the
+			# door (revolving drum, side doors) or sinks into the raised step.
+			var out: Vector2 = e["dir"]
+			var off := out * DOORSTEP_OUT
+			off += Vector2(-out.y, out.x) * (width * 0.5 + DOORSTEP_SIDE)
+			var door: Vector3 = b.transform * ((e["pos"] as Vector3) + Vector3(off.x, 0.0, off.y))
 			return Vector2(door.x, door.z) - at
 	if b.footprint.is_empty():
 		return Vector2.ZERO
