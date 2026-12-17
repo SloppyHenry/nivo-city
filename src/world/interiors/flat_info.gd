@@ -103,7 +103,11 @@ static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Arra
 	if info.get("wer") == MINE:
 		keys.append("R: Verkaufen (%s CR)" % _cr(int(info.get("preis", 0)) * 9 / 10))
 	var head := summary(info, unit, now)
-	return [head + "\n" + " · ".join(keys), head + "\n" + " · ".join(pad)]
+	var out: Array[String] = [
+		head + ("\n" + " · ".join(keys) if not keys.is_empty() else ""),
+		head + ("\n" + " · ".join(pad) if not pad.is_empty() else ""),
+	]
+	return out
 
 
 static func _cr(amount: int) -> String:

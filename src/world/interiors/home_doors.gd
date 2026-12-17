@@ -42,6 +42,8 @@ static func unit_doors(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 				"len": hi - lo,
 				"pos": Vector3((lo + hi) * 0.5, 0.0, -mid_y),
 				"rein": Vector3(0.0, 0.0, -side),
+				"breite": absf(float(rx[1]) - float(rx[0])),
+				"tiefe": absf(float(ry[1]) - float(ry[0])),
 			}
 	for unit: String in best:
 		out.append(best[unit])

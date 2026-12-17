@@ -1,0 +1,141 @@
+extends Node
+## Sequence for [code]wohnung_spiel.gd[/code].
+
+const MODELS: Array[String] = ["hochhaeuser/mt_wohn", "broadway/insel_trapez_m"]
+const FLOOR := 5
+
+var _modes: PlayerModeSwitch = null
+var _game: InteriorGame = null
+
+
+func start() -> void:
+	if not await _boot():
+		print("WOHNUNG SPIEL ERGEBNIS FEHLER: Welt nicht bereit")
+		return
+	var models := MODELS.duplicate()
+	models[1] = _generated_tower()
+	for model: String in models:
+		var site := _site_of(model)
+		if site < 0:
+			print("kein Gebäude ", model)
+			continue
+		await _visit(site, model.get_file())
+	print("WOHNUNG SPIEL ERGEBNIS fertig")
+
+
+func _visit(site: int, label: String) -> void:
+	var s := _game.streamer
+	var door := s.door_world(site)
+	_modes.put(Vector2(door.x, door.z), 0.0, 1)
+	await _wait(1.5)
+	var av := _modes.avatar
+	s.request_floor(site, FLOOR)
+	if not await _until(
+		func() -> bool: return s.room_of(site) != null and s.room_of(site).current_floor == FLOOR
+	):
+		print(label, ": Etage nicht geladen")
+		return
+	var r := s.room_of(site)
+	var doors := FlatDoors.of(r.model, FLOOR)
+	print(label, ": ", doors.size(), " Wohnungstüren auf Etage ", FLOOR)
+	if doors.is_empty():
+		return
+	var d: Dictionary = doors[0]
+	for c: Dictionary in doors:
+		var adr := FlatDoors.address(_game._ids[site], FLOOR, int(c["nr"]))
+		if FlatInfo.can_enter(_game.flats.info_of(adr)):
+			d = c
+			break
+	var at := r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(FLOOR), 0))
+	var rein := (r.global_basis * (d["rein"] as Vector3)).normalized()
+	av.position = at - rein * 1.4
+	_face(atan2(rein.x, rein.z))
+	await _wait(1.0)
+	var here := _game.flats.door_at(site, _game._ids[site], av.position)
+	print(
+		label,
+		": Tür ",
+		here.get("adresse", "-"),
+		" Hinweis ",
+		_game.flats.hint(here) if not here.is_empty() else []
+	)
+	await _shot(label + "_1_flur")
+	if here.is_empty():
+		return
+	_game.flats.key("F", here, av)
+	await _until(func() -> bool: return _game.flats.is_inside() and not _game.flats.busy)
+	await _wait(1.5)
+	await _shot(label + "_2_innen")
+	var flat := s.room_of(_game.flats.site)
+	var size: Vector3 = (flat.model as InteriorFlatModel).plan["size"]
+	av.position = flat.to_global(Vector3(size.x * 0.5, 0.3, size.z - 1.6))
+	_face(atan2(rein.x, rein.z))
+	await _wait(1.0)
+	await _shot(label + "_3_fenster")
+	print(
+		label,
+		": Wohnung ",
+		(flat.model as InteriorFlatModel).plan["rooms"].size(),
+		" Räume, Größe ",
+		size
+	)
+	av.position = flat.to_global(flat.door_point() + Vector3(0, 0.3, 1.0))
+	await _wait(0.5)
+	_game.flats.key("F", {}, av)
+	await _until(func() -> bool: return not _game.flats.is_inside() and not _game.flats.busy)
+	await _wait(1.0)
+	await _shot(label + "_4_zurueck")
+	print(label, ": zurück, Ort ", _game.place)
+
+
+func _boot() -> bool:
+	for i: int in 3000:
+		await get_tree().process_frame
+		var w := get_tree().current_scene
+		if w == null or not w.has_node("InteriorGame") or WorldLoadScreen.is_active() or i < 200:
+			continue
+		_modes = w.get_node("PlayerModeSwitch") as PlayerModeSwitch
+		_game = w.get_node("InteriorGame") as InteriorGame
+		if _site_of(MODELS[0]) >= 0:
+			return true
+	return false
+
+
+## A generated building on the map with at least six floors.
+func _generated_tower() -> String:
+	var cat := _game.streamer.loader.catalog
+	for i: int in _game.site_count():
+		var e := cat.entry(_game.streamer.site_key(i))
+		if bool(e.get("erzeugt", false)) and int(e.get("etagen", 1)) > FLOOR:
+			return _game.streamer.site_key(i)
+	return ""
+
+
+func _site_of(model: String) -> int:
+	for i: int in _game.site_count():
+		if _game.streamer.site_key(i) == model:
+			return i
+	return -1
+
+
+func _face(yaw: float) -> void:
+	InteriorHome._face(_modes.avatar, yaw)
+
+
+func _until(cond: Callable) -> bool:
+	var t_end := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < t_end:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _shot(label: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().root.get_texture().get_image().save_png("user://wohnung_spiel/%s.png" % label)
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout

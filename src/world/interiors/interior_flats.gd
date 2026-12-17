@@ -112,10 +112,15 @@ func hint(d: Dictionary) -> Array[String]:
 
 ## Hint texts at world point [p]: at a door of [b_site] or at the exit inside.
 func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
+	var out: Array[String] = []
 	if is_inside():
-		return hint({}) if at_exit(p) else [] as Array[String]
+		if at_exit(p):
+			out = hint({})
+		return out
 	var d := door_at(b_site, house_id, p)
-	return [] as Array[String] if d.is_empty() else hint(d)
+	if not d.is_empty():
+		out = hint(d)
+	return out
 
 
 ## Keys F (interact), E and R at a door of [b_site] or at the exit; true if handled.
