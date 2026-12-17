@@ -34,6 +34,9 @@ var _snap := {}
 var _index: Array = []
 var _index_edits := -1
 var _hide_log := {}
+var _screen := Vector2.ZERO
+## Height of the free end ([RoadLift], Page Up/Down).
+var lift := RoadLift.new()
 
 
 func _init() -> void:
@@ -47,7 +50,7 @@ func set_mode(m: Mode) -> void:
 
 func set_class(c: String) -> void:
 	cls_name = c
-	_refresh()
+	refresh()
 
 
 ## Cancels the running input (right click, Esc, tool change).
@@ -79,10 +82,7 @@ func motion(world: Vector2, shift: bool, height: float, screen: Vector2) -> void
 		return
 	_snap = RoadSnap.snap(editor.map, _index, world, _anchor, shift, radius)
 	_screen = screen
-	_refresh()
-
-
-var _screen := Vector2.ZERO
+	refresh()
 
 
 ## Left click at the snapped point. Returns true if something happened.
@@ -186,7 +186,7 @@ func _segment_lines(pos: Vector2) -> Array:
 	return [{"line": line, "cls": cls_name if mode == Mode.REBUILD else str(seg["class"])}]
 
 
-func _refresh() -> void:
+func refresh() -> void:
 	var t0 := Time.get_ticks_usec()
 	var guides := _guide_segments()
 	var lines := _candidate_lines()
@@ -196,7 +196,8 @@ func _refresh() -> void:
 		preview.show_guides(guides)
 		label.visible = false
 		return
-	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip())
+	var lf := lift if mode == Mode.STRAIGHT or mode == Mode.CURVE else null
+	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip(), lf)
 	var demolish := mode == Mode.DEMOLISH
 	preview.show_lines(
 		current["lines"], current["valid"] and not demolish, editor.ground, current["found"]
@@ -240,7 +241,7 @@ func _commit(ev: Dictionary) -> bool:
 	return run(
 		"Straße" if lines.size() == 1 else "Raster",
 		found,
-		func() -> Dictionary: return _build(map, lines, found)
+		func() -> Dictionary: return RoadLift.build(map, lines, found)
 	)
 
 
@@ -259,18 +260,6 @@ func run(title: String, found: Dictionary, op: Callable) -> bool:
 	_hide_scene(found, map, manual)
 	committed.emit(res)
 	return true
-
-
-func _build(map: MapData, lines: Array, found: Dictionary) -> Dictionary:
-	var merged := {"lines": [], "spots": [], "add": []}
-	for d: Dictionary in lines:
-		var r := RoadEdit.add_polyline(map, d["line"], d["cls"], d.get("ys", PackedFloat32Array()))
-		for k: String in merged:
-			(merged[k] as Array).append_array(r.get(k, []))
-	if (merged["lines"] as Array).is_empty():
-		return {}
-	RoadBlockers.remove_from_map(map, found)
-	return merged
 
 
 func _hide_scene(found: Dictionary, map: MapData, manual: Dictionary) -> void:

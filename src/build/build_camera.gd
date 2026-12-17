@@ -49,6 +49,7 @@ func jump_to(p: Vector2, h: float) -> void:
 	target = p
 	height = clampf(h, MIN_HEIGHT, MAX_HEIGHT)
 	_vis_height = height
+	snap_ground()
 	_apply()
 
 

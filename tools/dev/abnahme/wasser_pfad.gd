@@ -99,3 +99,37 @@ static func look(cam: Variant, f: HeightField, p: Vector2, above: float) -> void
 	var pitch := deg_to_rad(-float(cam.rotation_degrees.x))
 	var back: Vector2 = cam.view_dir(Vector2(0.0, y / tan(pitch)))
 	cam.call("jump_to", p - back, minf(y + above, 900.0))
+
+
+## Places where a street of [param plan] crosses river [param r]: one line each with the street
+## height, water level, carved bed and natural ground there.
+static func crossings(f: HeightField, plan: Variant, r: PackedFloat32Array) -> Array[String]:
+	var out: Array[String] = []
+	for road: Variant in plan.roads:
+		var pts: Array = road.points
+		for j: int in pts.size() - 1:
+			var a := Vector2(pts[j].x, pts[j].z)
+			var b := Vector2(pts[j + 1].x, pts[j + 1].z)
+			for i: int in range(WaterSet.STRIDE, r.size(), WaterSet.STRIDE):
+				var c := Vector2(r[i - WaterSet.STRIDE], r[i - WaterSet.STRIDE + 1])
+				var hit: Variant = Geometry2D.segment_intersects_segment(
+					a, b, c, Vector2(r[i], r[i + 1])
+				)
+				if hit == null:
+					continue
+				var p: Vector2 = hit
+				var t := a.distance_to(p) / maxf(a.distance_to(b), 0.001)
+				out.append(
+					(
+						"x=%.0f z=%.0f strasse=%.2f spiegel=%.2f sohle=%.2f gelaende=%.2f"
+						% [
+							p.x,
+							p.y,
+							lerpf(pts[j].y, pts[j + 1].y, t),
+							f.water_height_at(p.x, p.y),
+							f.bed_height_at(p.x, p.y),
+							f.height_at(p.x, p.y)
+						]
+					)
+				)
+	return out

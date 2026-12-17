@@ -1,36 +1,37 @@
 extends RefCounted
-## Part of `ui_e2e.gd`: measures the height of the build UI per tool.
+## Part of `ui_e2e.gd`: measures the map editor frame per tool. The context bar bottom
+## centre shows only what the tool needs (none for select, start and demolish), the
+## properties on the right stay closed without a selection, and the bars leave most of
+## the screen to the map.
+
+## Tools without a context bar.
+const NO_BAR := [&"select", &"start", &"demolish"]
 
 
-## Height of the build UI per tool (bottom: bar plus sub-tool row; corner at the top).
 static func run(test: Object) -> void:
 	var dock: Node = test.call("_bm").get("dock")
-	var limit := 0.12 * 360.0
+	var vp: Vector2 = dock.get_viewport().get_visible_rect().size
+	var top: Control = dock.find_child("LeisteOben", true, false)
+	var status: Control = dock.find_child("Statuszeile", true, false)
+	test.call("_check", "Leiste oben ≤ 8 %", top.size.y <= 0.08 * vp.y, str(top.size.y))
+	test.call("_check", "Statuszeile ≤ 6 %", status.size.y <= 0.06 * vp.y, str(status.size.y))
 	for id: StringName in [
-		&"select", &"start", &"street", &"district", &"house", &"green", &"terrain"
+		&"select", &"start", &"street", &"district", &"house", &"green", &"terrain", &"demolish"
 	]:
-		dock.emit_signal("tool_selected", id)
 		dock.call("set_tool", id)
+		dock.emit_signal("tool_selected", id)
 		await test.call("_frames", 20)
-		var bar: Control = dock.find_child("Leiste", true, false)
-		var sub: Control = dock.find_child("Unterwerkzeuge", true, false)
-		var corner: Control = dock.find_child("Ecke", true, false)
-		var rect: Rect2 = bar.get_global_rect()
-		if sub.visible:
-			rect = rect.merge(sub.get_global_rect())
-		var h := rect.size.y + 3.0
-		print(
-			"UI HÖHE ",
-			id,
-			" unten ",
-			snappedf(h, 0.1),
-			" px = ",
-			snappedf(h / 3.6, 0.1),
-			" %  Ecke ",
-			snappedf(corner.size.y / 3.6, 0.1),
-			" %"
-		)
-		test.call("_check", "Höhe %s ≤ 12 %%" % id, h <= limit and corner.size.y <= limit, str(h))
+		var bar: Control = dock.find_child("Kontextleiste", true, false)
+		var props: Control = dock.find_child("Eigenschaften", true, false)
+		var h: float = bar.size.y if bar.visible else 0.0
+		print("UI HÖHE ", id, " Kontextleiste ", snappedf(h / vp.y * 100.0, 0.1), " %")
+		if id in NO_BAR:
+			test.call("_check", "keine Leiste unten bei %s" % id, not bar.visible)
+		else:
+			test.call("_check", "Leiste %s ≤ 25 %%" % id, bar.visible and h <= 0.25 * vp.y, str(h))
+			var r: Rect2 = bar.get_global_rect()
+			test.call("_check", "Leiste %s im Bild" % id, Rect2(Vector2.ZERO, vp).encloses(r))
+		test.call("_check", "Eigenschaften zu bei %s" % id, not props.visible)
 		if id in [&"street", &"house", &"terrain"]:
 			await test.call("_shot", "bau_" + str(id))
 	dock.call("set_tool", &"select")

@@ -79,6 +79,12 @@ func is_water_at(x: float, z: float) -> bool:
 	return water[idx(c.x, c.y)] != 0 or not is_nan(waters.level_at(self, x, z))
 
 
+## Ground height at (x, z) as the fine terrain mesh shows it: with river beds carved in
+## (bridges and clearances over rivers ask here; [method height_at] is the natural ground).
+func bed_height_at(x: float, z: float) -> float:
+	return WaterBed.carve(self, PackedFloat32Array([height_at(x, z)]), 1, Vector2(x, z), 1.0)[0]
+
+
 ## Height of the water surface at (x, z): river or lake level, the global sea level over
 ## water cells; NAN on dry land.
 func water_height_at(x: float, z: float) -> float:

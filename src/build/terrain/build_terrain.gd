@@ -5,6 +5,9 @@ extends RefCounted
 ## (heights, slopes via [ConformedHeight]) and houses follow, the fine level comes in the background.
 ## Stored in map format v2 (`gelaende`); undo goes through [BuildHistory].
 
+## Heights changed (brush, undo, generator): the ground overlay follows.
+signal heights_changed
+
 ## Margin around the built-up area that the grid also covers, in m.
 const MARGIN := 400.0
 ## Maximum number of street cells rebuilt right away (instead of in the background).
@@ -16,6 +19,7 @@ const BIG_AREA := 600000.0
 
 var field: HeightField
 var brush := TerrainBrush.new()
+var stroke := TerrainStroke.new()
 var view := TerrainView.new()
 var follow := TerrainFollow.new()
 var gen := TerrainGenerator.new()
@@ -34,10 +38,7 @@ var _history: BuildHistory
 var _roads: BuildRoads
 var _houses: BuildHouses
 var _down := false
-var _last := Vector2.ZERO
 var _pos := Vector2.ZERO
-var _touch := Rect2()
-var _has_touch := false
 var _before := {}
 var _synced := {}
 var _gen_before := {}
@@ -59,6 +60,7 @@ func setup(
 	if field == null:
 		field = HeightField.create(map.bounds.grow(MARGIN))
 	brush.field = field
+	stroke.brush = brush
 	view.field = field
 	follow.field = field
 	scene.add_child(view)
@@ -68,8 +70,9 @@ func setup(
 	roads.editor.rebuilt.connect(func(_t: Array, lines: Array) -> void: on_roads_rebuilt(lines))
 	bar.brush_changed.connect(brush.configure)
 	_synced = map.terrain
-	if not map.terrain.is_empty():
-		_apply_everything()
+	if not map.terrain.is_empty():  # loaded map with terrain: everything onto it once
+		follow.set_field(field)
+		_changed(field.area(), field.area().get_center())
 
 
 func set_active(on: bool) -> void:
@@ -101,11 +104,9 @@ func press() -> bool:
 	_before = MapState.capture(_map)
 	_down = true
 	view.hold = true
-	_has_touch = false
-	brush.target = field.height_at(_pos.x, _pos.y)
 	brush.locked = TerrainBrush.road_mask(field, _roads.editor.plan)
-	_last = _pos
-	_stamp(_pos)
+	stroke.begin(_pos)
+	_after_stamp()
 	return true
 
 
@@ -115,8 +116,8 @@ func release() -> void:
 	_down = false
 	var t0 := Time.get_ticks_usec()
 	encoder.start(field)
-	if _has_touch:
-		_changed(_touch, _pos)
+	if stroke.has_touch:
+		_changed(stroke.touch, _pos)
 	last_follow_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -130,9 +131,9 @@ func input(event: InputEvent) -> bool:
 		release()
 		return false
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and not key.ctrl_pressed:
-		var i := key.physical_keycode - KEY_1
-		if i >= 0 and i < TerrainBar.MODES.size():
+	if key != null and key.pressed and not key.echo and key.shift_pressed and not key.ctrl_pressed:
+		var i := TerrainModeRow.mode_for_key(key.physical_keycode)
+		if i >= 0:
 			bar.select_mode(i)
 			return true
 	return false
@@ -150,28 +151,23 @@ func process() -> void:
 		bar.set_progress(gen.progress())
 		if gen.is_done():
 			_finish_generate()
-	if _down and _pos != _last:
-		var gap := maxf(brush.radius * 0.35, 4.0)
-		var steps := maxi(1, ceili(_last.distance_to(_pos) / gap))
-		var from := _last
-		for k: int in range(1, steps + 1):
-			_stamp(from.lerp(_pos, float(k) / steps))
-		_last = _pos
+	if _down and stroke.tick(_pos):
+		_after_stamp()
 
 
-func _stamp(p: Vector2) -> void:
-	var t0 := Time.get_ticks_usec()
-	var box := brush.stamp(p)
-	if box.size.x <= 0:
+## Height under the brush ring in m (status line).
+func height_under_pointer() -> float:
+	return field.height_at(_pos.x, _pos.y)
+
+
+func _after_stamp() -> void:
+	if not stroke.has_touch:
 		return
-	var r := Rect2(
-		field.origin + Vector2(box.position) * field.cell, Vector2(box.size) * field.cell
-	)
-	_touch = _touch.merge(r) if _has_touch else r
-	_has_touch = true
+	var t0 := Time.get_ticks_usec()
 	follow.active = true
 	view.refresh(field.take_dirty())
-	last_stamp_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	heights_changed.emit()
+	last_stamp_ms = stroke.last_ms + float(Time.get_ticks_usec() - t0) / 1000.0
 
 
 ## Starts the generator for the whole map (background, with progress).
@@ -189,9 +185,11 @@ func generate(params: Dictionary) -> void:
 func _finish_generate() -> void:
 	gen.finish()
 	bar.set_progress(1.0)
+	SegmentProfile.clear_auto(_map)
 	_map.terrain = TerrainCodec.encode(field)
 	_synced = _map.terrain
 	_history.record("Gelände erzeugen", _gen_before, MapState.capture(_map))
+	heights_changed.emit()
 	follow.active = true
 	field.take_dirty()
 	_changed(field.area(), field.area().get_center())
@@ -216,6 +214,7 @@ func restore() -> void:
 		f = HeightField.create(field.area(), field.cell)
 	field.copy_from(f)
 	follow.active = not _map.terrain.is_empty()
+	heights_changed.emit()
 	var box := field.diff_box(old)
 	var first := box.size == Vector2(-1, -1)
 	field.take_dirty()
@@ -276,12 +275,6 @@ func _enqueue(area: Rect2) -> void:
 			_follow_roads(area, area.get_center(), 0)
 			view.hold = false
 	)
-
-
-## Loaded map with terrain: puts everything onto the terrain once.
-func _apply_everything() -> void:
-	follow.set_field(field)
-	_changed(field.area(), field.area().get_center())
 
 
 ## Finishes encoding the last stroke: map and history get the new state.

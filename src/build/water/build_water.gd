@@ -1,8 +1,9 @@
 class_name BuildWater
 extends RefCounted
-## Water tool of the map editor: "Fluss" (click points like a road, Enter or right click
-## finishes, Backspace takes the last point back), "See" (click into a depression, it fills up
-## to the chosen level above the clicked ground) and "Entfernen". The bodies live in the
+## Water tool of the map editor: "Fluss" (click points like a road; Enter, right click or
+## "Fertig" finishes, Backspace or "Punkt zurück" takes the last point back), "See" (click
+## into a depression, it fills up to the chosen level above the clicked ground) and
+## "Entfernen". Kinds also on Shift+1–3. The bodies live in the
 ## terrain ([member HeightField.waters]); every change is one undo step of the terrain.
 
 enum Mode { FLUSS, SEE, ENTFERNEN }
@@ -34,9 +35,11 @@ func setup(m: BuildMode) -> void:
 	var scene := m.terrain.view.get_parent()
 	scene.add_child(view)
 	scene.add_child(preview)
-	m.dock.add_extra(bar)
+	m.dock.set_tool_bar(&"water", bar)
+	m.dock.tool_selected.connect(func(id: StringName) -> void: set_active(id == &"water"))
 	bar.changed.connect(_configure)
-	bar.visible = false
+	bar.finish_pressed.connect(finish_river)
+	bar.back_pressed.connect(func() -> void: _key(KEY_BACKSPACE))
 
 
 func set_active(on: bool) -> void:
@@ -48,10 +51,6 @@ func set_active(on: bool) -> void:
 		_cancel()
 	else:
 		bar.emit_now()
-
-
-func process() -> void:
-	view.sync()
 
 
 func _configure(new_mode: int, new_width: float, new_depth: float, new_rise: float) -> void:
@@ -80,9 +79,17 @@ func input(event: InputEvent) -> bool:
 			finish_river()
 			return true
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo:
-		return _key(key.physical_keycode)
-	return false
+	return key != null and _on_key(key)
+
+
+func _on_key(key: InputEventKey) -> bool:
+	if not key.pressed or key.echo or key.ctrl_pressed:
+		return false
+	var i := key.physical_keycode - KEY_1
+	if key.shift_pressed and i >= 0 and i < NAMES.size():
+		bar.select_mode(i)
+		return true
+	return _key(key.physical_keycode)
 
 
 func _key(code: Key) -> bool:
@@ -212,7 +219,3 @@ func _update_preview() -> void:
 		line.append(_pos)
 	preview.show_river(field(), line, width if mode == Mode.FLUSS else 0.0)
 	preview.show_cursor(field(), _pos, active, mode == Mode.SEE, rise)
-
-
-func shutdown() -> void:
-	points.clear()

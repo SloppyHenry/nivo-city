@@ -1,73 +1,67 @@
 class_name BuildDock
 extends Control
-## Map editor HUD in the violet glass look of the main menu: top bar with file
-## and history buttons, tool tiles and map card on the left, properties of the
-## current tool on the right, catalog with category pills and search below,
-## status bar with view buttons and "Spiel starten". Layout: [BuildDockFrame].
+## Map editor HUD in the violet glass look of the main menu ([BuildDockFrame] places it):
+## top bar with the "Karte" menu, map name, undo/redo, preview and play; a narrow tool
+## rail on the left as the only tool choice; a context bar bottom centre with only what
+## the active tool needs; properties on the right only while something is selected;
+## a status line with the tool's hint and the pointer position; a foldable overview map.
 
 signal tool_selected(tool_id: StringName)
 signal catalog_item_chosen(tool_id: StringName, item_key: String)
-signal overlay_toggled(on: bool)
-signal plan_toggled
-signal areas_toggled
 signal undo_pressed
 signal redo_pressed
 signal play_pressed
 signal map_menu_pressed
-signal check_pressed
+signal new_map_pressed
 signal save_pressed
+signal save_as_pressed
+signal check_pressed
 signal preview_pressed
-signal camera_turn_pressed(delta_deg: float)
-signal camera_zoom_pressed(delta_h: float)
+signal daylight_toggled
 
-## (ID, label, from which step usable; "" = now). Kept public for [PadMath].
+## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
+## [PadMath] cycles through it. A new group starts a block in the rail. A planned tool
+## stays disabled until [method set_tool_bar] hangs its bar in. A new tool needs one
+## entry here, a hint in [BuildHelp] and its bar via [method set_tool_bar].
 const TOOLS: Array = [
-	[&"select", "Auswählen", ""],
-	[&"start", "Spielerstart", ""],
-	[&"stop", "Haltepunkte", ""],
-	[&"street", "Straßen bauen", ""],
-	[&"district", "Viertel füllen", ""],
-	[&"house", "Einzelnes Haus", ""],
-	[&"green", "Grün und Deko", ""],
-	[&"terrain", "Gelände", ""],
-	[&"water", "Gewässer", ""],
-	[&"demolish", "Abreißen", ""],
+	[&"select", "Auswählen", &"cursor", 0, false],
+	[&"street", "Straßen", &"road", 0, false],
+	[&"house", "Gebäude", &"home", 0, false],
+	[&"district", "Viertel füllen", &"district", 0, false],
+	[&"green", "Grün & Deko", &"tree", 0, false],
+	[&"terrain", "Gelände", &"terrain", 1, false],
+	[&"water", "Wasser", &"water", 1, true],
+	[&"start", "Spielerstart", &"flag", 2, false],
+	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
+	[&"demolish", "Abreißen", &"trash", 2, false],
 ]
-const CATALOG_TOOLS: Array = [
-	[&"house", "Gebäude", ""],
-	[&"district", "Viertel", ""],
-	[&"green", "Grün & Deko", ""],
-]
-const CARD_LIMIT := 60
+## Tools with catalog cards in the context bar; value: with search and kind chips.
+const CATALOG := {&"house": true, &"green": true, &"district": false, &"stop": false}
+## Seconds a message (start tool, gamepad) replaces the tool's hint.
+const MESSAGE_TIME := 3.0
+## Steam Deck profile: the whole frame larger (7-inch screen, thumbs instead of a mouse).
+const DECK_SCALE := 1.5
 
 var tools: BuildToolList
-var catalog: BuildCatalog
-var _tool_buttons := {}
+var context: BuildContextBar
+var props: BuildPropsPanel
+var minimap: PanelContainer
+## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
+var pad_focus: Control
+## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
+var ui_scale := 1.0
 var _current_tool: StringName = &"select"
-var _tab: StringName = &""
-var _query := ""
-var _active_key := ""
-var _items_cache: Dictionary = {}
-var _grid_on := true
-var _dirty := false
 var _top: Dictionary
-var _props: Dictionary
-var _cat: Dictionary
 var _bar: Dictionary
-var _tiles: GridContainer
+var _map_name := "Karte"
+var _dirty := false
+var _message_ttl := 0.0
 
 
+## Connects the signals in this order: play, undo, redo, tool, map menu, check.
 func connect_all(callbacks: Array) -> void:
 	var signals := [
-		play_pressed,
-		undo_pressed,
-		redo_pressed,
-		plan_toggled,
-		areas_toggled,
-		overlay_toggled,
-		tool_selected,
-		map_menu_pressed,
-		check_pressed,
+		play_pressed, undo_pressed, redo_pressed, tool_selected, map_menu_pressed, check_pressed
 	]
 	for i: int in mini(callbacks.size(), signals.size()):
 		signals[i].connect(callbacks[i])
@@ -75,170 +69,137 @@ func connect_all(callbacks: Array) -> void:
 
 func _ready() -> void:
 	theme = UiTheme.build()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_scale = DECK_SCALE if PadDevice.is_steam_deck() else 1.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top = (
-		BuildDockFrame
-		. top_bar(
-			self,
-			{
-				"map": map_menu_pressed.emit,
-				"save": save_pressed.emit,
-				"undo": undo_pressed.emit,
-				"redo": redo_pressed.emit,
-				"check": check_pressed.emit,
-			}
-		)
-	)
-	_tiles = BuildDockFrame.tool_panel(self)
-	_props = BuildDockFrame.properties(self, func() -> void: _props["panel"].visible = false)
-	_cat = BuildDockFrame.catalog(self, _on_search)
-	_bar = BuildDockFrame.status_bar(self, play_pressed.emit, preview_pressed.emit)
-	_build_compat_nodes()
-	_rebuild_view_btns()
-	set_history(false, false)
-	_sync_detail()
-
-
-func _process(_d: float) -> void:
-	if Engine.get_process_frames() % 30 == 0:
-		(_top["fps"] as Label).text = "%d FPS" % roundi(Engine.get_frames_per_second())
-
-
-func _build_compat_nodes() -> void:
-	catalog = BuildCatalog.new(CATALOG_TOOLS)
-	catalog.tool_chosen.connect(_on_tool_pressed)
-	catalog.item_chosen.connect(catalog_item_chosen.emit)
-	add_child(catalog)
+	_top = BuildDockFrame.top_bar(self, _menu_callbacks())
 	tools = BuildToolList.new(TOOLS)
-	tools.visible = false
-	add_child(tools)
-	_tool_buttons = tools.buttons
 	tools.tool_pressed.connect(_on_tool_pressed)
+	BuildDockFrame.rail(self, tools)
+	context = BuildContextBar.new()
+	context.search_field = ui_scale == 1.0
+	context.item_chosen.connect(_on_card)
+	BuildDockFrame.context(self, context)
+	props = BuildDockFrame.properties(self)
+	minimap = BuildDockFrame.minimap(self)
+	_bar = BuildDockFrame.status_bar(self, toggle_minimap)
+	for t: Array in TOOLS:
+		tools.set_enabled(t[0] as StringName, not bool(t[4]))
+	tool_selected.connect(func(_id: StringName) -> void: context.refit.call_deferred())
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	set_history(false, false)
 	set_tool(&"select")
 
 
-func _rebuild_tiles() -> void:
-	for c: Node in _tiles.get_children():
-		c.queue_free()
-	for s: Array in BuildDockItems.SIDEBAR_SPECS:
-		var tid: StringName = s[0]
-		_tiles.add_child(
-			BuildDockLayout.tool_tile(
-				s[1] as StringName, str(s[2]), _current_tool == tid, _on_tool_pressed.bind(tid)
-			)
-		)
+func _menu_callbacks() -> Dictionary:
+	return {
+		"new": new_map_pressed.emit,
+		"open": map_menu_pressed.emit,
+		"save": save_pressed.emit,
+		"save_as": save_as_pressed.emit,
+		"check": check_pressed.emit,
+		"daylight": daylight_toggled.emit,
+		"undo": undo_pressed.emit,
+		"redo": redo_pressed.emit,
+		"preview": preview_pressed.emit,
+		"play": play_pressed.emit,
+	}
 
 
-func _rebuild_view_btns() -> void:
-	var row := _bar["views"] as HBoxContainer
-	for c: Node in row.get_children():
-		c.queue_free()
-	var sq := BuildDockLayout.square
-	row.add_child(sq.call(&"grid_all", "Raster an/aus (G)", _grid_on, _toggle_grid))
-	row.add_child(
-		sq.call(&"rotate", "Kamera 45° drehen (Q/E)", false, camera_turn_pressed.emit.bind(45.0))
-	)
-	row.add_child(sq.call(&"layers", "Viertel-Ansicht (V)", false, areas_toggled.emit))
-	row.add_child(sq.call(&"map", "2D-Stadtplan (Tab)", false, plan_toggled.emit))
+func _process(delta: float) -> void:
+	if _message_ttl > 0.0:
+		_message_ttl -= delta
+		if _message_ttl <= 0.0:
+			_show_hint()
 
 
-func _toggle_grid() -> void:
-	_grid_on = not _grid_on
-	overlay_toggled.emit(_grid_on)
-	_rebuild_view_btns()
-
-
-func _sync_detail() -> void:
-	if _props.is_empty():
-		return
-	for s: Array in BuildDockItems.SIDEBAR_SPECS:
-		if s[0] == _current_tool:
-			(_props["title"] as Label).text = tool_name(_current_tool)
-			(_props["desc"] as Label).text = str(s[3])
-			break
-	(_props["thumb"] as TextureRect).texture = BuildDockItems.thumb(
-		_current_tool, _items_for(_current_tool)
-	)
-	_props["panel"].visible = true
-	_render_catalog()
-
-
-## Category pills with counts, then the cards of the tab (filtered by the search).
-func _render_catalog() -> void:
-	var tabs := _cat["tabs"] as HBoxContainer
-	for c: Node in tabs.get_children():
-		c.queue_free()
-	for t: Array in BuildDockItems.CATALOG_TABS:
-		var tid: StringName = t[0]
-		var label := "%s (%d)" % [str(t[2]), _items_of_tab(tid).size()]
-		tabs.add_child(
-			BuildDockLayout.pill(t[1] as StringName, label, _tab == tid, _on_tab.bind(tid))
-		)
-	var row := _cat["cards"] as HBoxContainer
-	for c: Node in row.get_children():
-		c.queue_free()
-	var shown := 0
-	for it: Dictionary in _items_of_tab(_tab):
-		if shown >= CARD_LIMIT:
-			break
-		var title := str(it["name"])
-		if not _query.is_empty() and title.to_lower().find(_query) < 0:
-			continue
-		var key := str(it["key"])
-		var tool_id: StringName = it["tool"]
-		row.add_child(
-			BuildDockLayout.item_card(
-				title, BuildDockItems.tex(it), _active_key == key, _on_card.bind(tool_id, key)
-			)
-		)
-		shown += 1
-
-
-func _items_of_tab(tid: StringName) -> Array:
-	if tid != &"":
-		return _items_for(tid)
-	var out: Array = []
-	for t: Array in BuildDockItems.CATALOG_TABS:
-		if t[0] != &"":
-			out.append_array(_items_for(t[0] as StringName))
-	return out
-
-
-func _on_tab(tid: StringName) -> void:
-	_tab = tid
-	_render_catalog()
-
-
-func _on_search(text: String) -> void:
-	_query = text.strip_edges().to_lower()
-	_render_catalog()
+## Covers the screen (scaled by [member ui_scale]); the context bar leaves the overview free.
+func _fit() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
+	scale = Vector2.ONE * ui_scale
+	size = vp / ui_scale
+	var w := size.x - 2.0 * BuildDockLayout.MARGIN
+	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
+	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
 
 
 func _on_card(tool_id: StringName, key: String) -> void:
-	_active_key = key
 	if _current_tool != tool_id:
 		_on_tool_pressed(tool_id)
 	catalog_item_chosen.emit(tool_id, key)
-	_render_catalog()
-
-
-func _items_for(cid: StringName) -> Array:
-	if not _items_cache.has(cid):
-		_items_cache[cid] = BuildDockItems.items_for(cid)
-	return _items_cache[cid] as Array
 
 
 func _on_tool_pressed(id: StringName) -> void:
 	set_tool(id)
-	if id != &"house":
-		tools.show_thumb(null)
 	tool_selected.emit(id)
 
 
+## Chooses the [param index]-th tool of the rail (digit keys); true if it exists and is usable.
+func choose_index(index: int) -> bool:
+	if index < 0 or index >= TOOLS.size():
+		return false
+	var id: StringName = TOOLS[index][0]
+	var b := get_tool_button(id)
+	if b == null or b.disabled:
+		return false
+	_on_tool_pressed(id)
+	return true
+
+
+## Short message in the status line (replaces the tool's hint for a moment).
 func set_status(text: String) -> void:
-	if not _bar.is_empty():
-		(_bar["status"] as Label).text = text
+	if _bar.is_empty():
+		return
+	InputHint.attach(_bar["hint"] as Label, text, text)
+	_message_ttl = MESSAGE_TIME
+
+
+## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
+func _show_hint() -> void:
+	var head := tool_name(_current_tool) + "  ·  "
+	InputHint.attach(
+		_bar["hint"] as Label,
+		head + BuildHelp.text_of(_current_tool),
+		head + BuildHelp.pad_of(_current_tool)
+	)
+
+
+## Popup of the "Karte" menu in the top bar.
+func map_popup() -> PopupMenu:
+	return (_top["menu"] as MenuButton).get_popup()
+
+
+func open_map_menu() -> void:
+	(_top["menu"] as MenuButton).show_popup()
+	map_popup().set_focused_item(0)
+
+
+## Ground point and terrain height under the pointer (null = pointer off the map).
+func set_pointer(spot: Variant, height: float) -> void:
+	var l := _bar["spot"] as Label
+	if spot == null:
+		l.text = ""
+		return
+	var p: Vector2 = spot
+	l.text = ("x %d · z %d · Höhe %.1f m" % [roundi(p.x), roundi(p.y), height]).replace(".", ",")
+
+
+## Frame rate and draw calls; only shown after F3.
+func set_debug(text: String) -> void:
+	(_bar["debug"] as Label).text = text
+
+
+func toggle_debug() -> void:
+	var l := _bar["debug"] as Label
+	l.visible = not l.visible
+
+
+func toggle_minimap() -> void:
+	minimap.visible = not minimap.visible
+	NeonMenuStyle.set_lit(_bar["mini"] as Button, minimap.visible)
+	_fit()
 
 
 func current_tool() -> StringName:
@@ -247,18 +208,24 @@ func current_tool() -> StringName:
 
 func set_tool(id: StringName) -> void:
 	_current_tool = id
-	if id in [&"house", &"district", &"street", &"green"]:
-		_tab = id
-	var b := get_tool_button(id)
-	if b != null:
-		b.button_pressed = true
-	_rebuild_tiles()
-	_sync_detail()
-	tools.show_help(id, tool_name(id))
+	tools.select(id)
+	context.show_tool(id, CATALOG.has(id), bool(CATALOG.get(id, false)))
+	if id != &"select":
+		props.close()
+	if pad_focus != null:
+		BuildDockPad.leave(self)
+	_message_ttl = 0.0
+	_show_hint()
+
+
+## Hangs the bar of a (new) tool into the context bar and makes the tool usable.
+func set_tool_bar(id: StringName, bar: Control) -> void:
+	context.add_bar(bar)
+	tools.set_enabled(id, true)
 
 
 func get_tool_button(id: StringName) -> Button:
-	return _tool_buttons.get(id) as Button
+	return tools.buttons.get(id) as Button
 
 
 func tool_name(id: StringName) -> String:
@@ -268,10 +235,20 @@ func tool_name(id: StringName) -> String:
 	return str(id)
 
 
+## Map name in the top bar with a mark for unsaved changes.
+func set_map_title(map_name: String) -> void:
+	_map_name = map_name
+	_sync_title()
+
+
 func set_dirty(dirty: bool) -> void:
 	_dirty = dirty
+	_sync_title()
+
+
+func _sync_title() -> void:
 	if not _top.is_empty():
-		(_top["save"] as Button).modulate = NeonPalette.NEON_PINK if dirty else Color.WHITE
+		(_top["title"] as Label).text = _map_name + (" · geändert" if _dirty else "")
 
 
 func set_history(can_undo: bool, can_redo: bool) -> void:
@@ -281,13 +258,10 @@ func set_history(can_undo: bool, can_redo: bool) -> void:
 	(_top["redo"] as Button).disabled = not can_redo
 
 
+## Bars of the existing tools ([RoadBar], [TerrainBar], [HouseBar]); the budget bar stays hidden.
 func add_extra(node: Control) -> void:
 	if node is BudgetBar:
 		node.visible = false
 		add_child(node)
 		return
-	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if node is FlowContainer:
-		(node as FlowContainer).alignment = FlowContainer.ALIGNMENT_BEGIN
-		node.add_theme_constant_override("v_separation", 3)
-	(_props["params"] as VBoxContainer).add_child(node)
+	context.add_bar(node)

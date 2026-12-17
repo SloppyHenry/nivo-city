@@ -52,7 +52,7 @@ func _t() -> Object:
 
 
 func _w() -> Object:
-	return _bm.get("water")
+	return _bm.get("input_handler").water
 
 
 func _cam() -> Object:
@@ -183,6 +183,8 @@ func _draw_river() -> void:
 	_check("is_water_at im Fluss", f.is_water_at(mid.x, mid.y))
 	_check("Wasserhöhe = Spiegel", absf(f.water_height_at(mid.x, mid.y) - r[(n / 2) * 5 + 4]) < 0.5)
 	_check("Wasser-Mesh da", _w().view.body_count == 1)
+	for line: String in WasserPfad.crossings(f, _bm.get("roads").editor.plan, r):
+		print("WASSER KREUZUNG " + line)
 
 
 func _place_lake() -> void:

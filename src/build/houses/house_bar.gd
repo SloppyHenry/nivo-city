@@ -1,8 +1,9 @@
 class_name HouseBar
 extends HFlowContainer
-## Dock bar for "House", "District", "Greenery" and "Demolish": district and model, swap,
-## reroll, greenery mode, mix, density, variety, radius, save. Reports every
-## change as [signal config_changed] (dictionary) to [BuildHouses].
+## Context bar part for "House", "District" and "Greenery": swap, reroll, greenery mode,
+## mix, density, variety, radius. The model itself is chosen on the cards of the context
+## bar; saving sits in the "Karte" menu. "Demolish" needs no bar. Reports every change
+## as [signal config_changed] (dictionary) to [BuildHouses].
 
 signal config_changed(cfg: Dictionary)
 signal reroll_pressed
@@ -41,13 +42,6 @@ func _ready() -> void:
 	_section("house", _house_row())
 	_section("district", _district_row())
 	_section("green", _green_row())
-	_section("demolish", [_hint("Haus anklicken = entfernen · leerer Block = Block leeren")])
-	add_child(VSeparator.new())
-	var save := Button.new()
-	save.text = "Speichern"
-	save.focus_mode = Control.FOCUS_NONE
-	save.pressed.connect(save_pressed.emit)
-	add_child(save)
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 8)
 	add_child(_status)
@@ -73,8 +67,8 @@ func _ready() -> void:
 func show_section(id: String) -> void:
 	for k: String in _sections:
 		(_sections[k] as Control).visible = k == id
-	visible = not id.is_empty()
-	browser.visible = id == "house"
+	visible = _sections.has(id)
+	browser.visible = false
 	if id == "district":
 		_emit_quarter(_dq.selected)
 	elif not id.is_empty():
@@ -111,7 +105,7 @@ func select_green_mode(i: int) -> void:
 
 
 func _section(id: String, nodes: Array) -> void:
-	var box := HBoxContainer.new()
+	var box := HFlowContainer.new()
 	for n: Control in nodes:
 		box.add_child(n)
 	add_child(box)
@@ -133,7 +127,7 @@ func _house_row() -> Array:
 	# hidden as the selection state.
 	for o: OptionButton in [_city, _quarter, _model]:
 		o.visible = false
-	return [_city, _quarter, _model, _swap, _hint("Haus rechts wählen · R dreht · Alt frei")]
+	return [_city, _quarter, _model, _swap]
 
 
 func _district_row() -> Array:

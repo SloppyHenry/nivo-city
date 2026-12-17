@@ -30,9 +30,10 @@ static func _steps(lo: float, hi: float, spacing: float) -> Array[float]:
 
 
 ## Checks [lines] ({"line","cls"}) against rules and map. Result:
-## {"valid", "lines" (with bridge heights), "info", "found" (obstacles)}.
+## {"valid", "lines" (with heights), "info", "found" (obstacles)}. With [param lift] the
+## lines get a profile ([RoadLift]); a violated grade limit makes them invalid.
 static func evaluate(
-	map: MapData, lines: Array, houses: Array, kit: Array, skip: Dictionary
+	map: MapData, lines: Array, houses: Array, kit: Array, skip: Dictionary, lift: RoadLift = null
 ) -> Dictionary:
 	var info := {
 		"length": 0.0,
@@ -48,7 +49,7 @@ static func evaluate(
 		info["reason"] = "zu viele Linien (über %d)" % MAX_GRID_LINES
 	for d: Dictionary in lines:
 		var one := _one(map, d, info)
-		out.append(one)
+		out.append(_lifted(lift, one, info) if lift != null else one)
 	var found := RoadBlockers.find(map, houses, kit, skip, RoadBlockers.zones(out))
 	info["blocked"] = RoadBlockers.count(found)
 	return {"valid": str(info["reason"]).is_empty(), "lines": out, "info": info, "found": found}
@@ -72,6 +73,17 @@ static func _one(map: MapData, d: Dictionary, info: Dictionary) -> Dictionary:
 		info["grade"] = maxf(float(info["grade"]), _max_grade(br["line"], br["ys"]))
 		return {"line": br["line"], "cls": d["cls"], "ys": br["ys"]}
 	return d
+
+
+static func _lifted(lift: RoadLift, d: Dictionary, info: Dictionary) -> Dictionary:
+	var out := lift.profile(d)
+	var ys: PackedFloat32Array = out["ys"]
+	info["lift"] = lift.offset
+	info["end_height"] = ys[ys.size() - 1]
+	info["grade"] = maxf(float(info["grade"]), float(out["grade"]))
+	if float(out["grade"]) > float(out["limit"]) + 1e-3 and str(info["reason"]).is_empty():
+		info["reason"] = "zu steil (über %d %%)" % roundi(float(out["limit"]) * 100.0)
+	return out
 
 
 static func _max_grade(line: PackedVector2Array, ys: PackedFloat32Array) -> float:

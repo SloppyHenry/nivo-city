@@ -28,7 +28,11 @@ func _ready() -> void:
 	_mat_lake.set_shader_parameter(&"flow", 0.0)
 
 
-## Every frame: rebuild if the water bodies changed (edit, undo, load).
+func _process(_delta: float) -> void:
+	sync()
+
+
+## Rebuilds if the water bodies changed (edit, undo, load).
 func sync() -> void:
 	if field == null or (field.waters == _seen and field.waters.version == _seen_version):
 		return

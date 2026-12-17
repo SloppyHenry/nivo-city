@@ -27,9 +27,13 @@ func setup(
 	houses = p_houses
 	terrain = p_terrain
 	overlay = p_overlay
+	cam.ground = terrain.field
+	cam.snap_ground()
+	overlay.set_ground(terrain.field)
+	terrain.heights_changed.connect(overlay.mark_ground)
 
 
-## The brush circle placeholder follows the mouse on the ground.
+## The brush circle follows the mouse on the terrain (the camera hits the terrain surface).
 func handle(event: InputEvent) -> void:
 	var mm := event as InputEventMouseMotion
 	if mm == null:

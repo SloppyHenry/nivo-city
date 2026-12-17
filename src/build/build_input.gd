@@ -9,7 +9,8 @@ var pointer: BuildPointer
 var roads: BuildRoads
 var houses: BuildHouses
 var terrain: BuildTerrain
-var water: BuildWater
+## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
+var water := BuildWater.new()
 var cam: BuildCamera
 var play: Callable
 var to_build: Callable
@@ -20,7 +21,13 @@ var plan: Callable
 var areas: Callable
 var overlay: Callable
 var save: Callable
-var fold: Callable
+## Digit keys: chooses the n-th tool of the rail (0-based); true if it exists.
+var choose_tool: Callable
+## Esc: closes the properties panel; true if it was open.
+var close_props: Callable
+var toggle_debug: Callable
+var toggle_minimap: Callable
+var daylight: Callable
 var preview: Callable
 ## In the preview: left click (screen position) puts a figure; true if handled.
 var preview_click: Callable
@@ -85,7 +92,7 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	if key.physical_keycode == KEY_P:
 		check.call()
 		return true
-	return _build_key(key)
+	return _frame_key(key) or _build_key(key)
 
 
 ## M (maps), F5 (preview), Esc out of the preview, B (build/play); true if handled.
@@ -149,7 +156,30 @@ func _tools(event: InputEvent) -> bool:
 	)
 
 
-## Tab, G, V, Ctrl+Z/Y; true if handled.
+## Digits 1…0 (tool of the rail), F3 (frame rate), U (overview map), T (day light),
+## Esc (closes the properties); true if handled. Shift+digit stays with the tools.
+func _frame_key(key: InputEventKey) -> bool:
+	var code := key.physical_keycode
+	var plain := not (key.ctrl_pressed or key.meta_pressed or key.alt_pressed or key.shift_pressed)
+	if code >= KEY_0 and code <= KEY_9 and plain and choose_tool.is_valid():
+		return choose_tool.call((code - KEY_0 + 9) % 10)
+	var cb: Callable
+	match code:
+		KEY_F3:
+			cb = toggle_debug
+		KEY_U:
+			cb = toggle_minimap if plain else Callable()
+		KEY_T:
+			cb = daylight if plain else Callable()
+		KEY_ESCAPE:
+			return close_props.is_valid() and close_props.call()
+	if not cb.is_valid():
+		return false
+	cb.call()
+	return true
+
+
+## Tab, G, V, I, Ctrl+Z/Y/S; true if handled.
 func _build_key(key: InputEventKey) -> bool:
 	var ctrl := key.ctrl_pressed or key.meta_pressed
 	match key.physical_keycode:
@@ -160,10 +190,6 @@ func _build_key(key: InputEventKey) -> bool:
 			overlay.call(overlay_on)
 		KEY_V:
 			areas.call()
-		KEY_H:
-			if ctrl:
-				return false
-			fold.call()
 		KEY_I:
 			if ctrl or not pick.is_valid():
 				return false

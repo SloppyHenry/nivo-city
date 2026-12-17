@@ -1,7 +1,8 @@
 class_name BuildPick
 extends RefCounted
-## "Select" tool: a click on a house or a street opens the matching tool and selects
-## the element in the bar below (house model, street type).
+## "Select" tool: a click on a house or a street opens its properties on the right.
+## "Bearbeiten" there opens the matching tool with the element chosen (house model,
+## street type in "Umbauen").
 
 ## Distance (m) within which a click still hits a street.
 const STREET_RADIUS := 6.0
@@ -23,16 +24,67 @@ static func try(
 	var pos: Vector2 = pointer.last_hit
 	var house := houses.cells.house_at(pos)
 	if house != null:
-		_choose(dock, &"house")
-		houses.bar.select_key(house.group + "/" + house.model)
+		_open_house(dock, houses, house)
 		return true
 	var hit := RoadEdit.nearest_segment(roads.editor.map, pos, STREET_RADIUS)
 	if hit.is_empty():
+		dock.props.close()
 		return false
+	_open_street(dock, roads, hit["seg"] as Dictionary)
+	return true
+
+
+static func _open_house(dock: BuildDock, houses: BuildHouses, house: GlbPlacement) -> void:
+	var key := house.group + "/" + house.model
+	var rows := [
+		["Art", BuildingCatalog.area_label(house.group)],
+		["Gebiet", BuildingCatalog.area_label(house.area_name)],
+		["Grundfläche", "%d m²" % roundi(absf(_area(house.footprint)))],
+	]
+	dock.props.open(
+		BuildingCatalog.label_of(key), rows, [["Bearbeiten", _edit_house.bind(dock, houses, key)]]
+	)
+
+
+static func _open_street(dock: BuildDock, roads: BuildRoads, seg: Dictionary) -> void:
+	var cls := str(seg["class"])
+	var line := MapGeometry.polyline(seg, MapGeometry.node_index(roads.editor.map))
+	var length := 0.0
+	for i: int in line.size() - 1:
+		length += line[i].distance_to(line[i + 1])
+	dock.props.open(
+		"Straße",
+		[["Typ", _road_name(cls)], ["Länge", "%d m" % roundi(length)]],
+		[["Bearbeiten", _edit_street.bind(dock, roads, cls)]]
+	)
+
+
+static func _edit_house(dock: BuildDock, houses: BuildHouses, key: String) -> void:
+	_choose(dock, &"house")
+	houses.bar.select_key(key)
+	dock.context.mark(key)
+
+
+static func _edit_street(dock: BuildDock, roads: BuildRoads, cls: String) -> void:
 	_choose(dock, &"street")
 	roads.bar.select_mode(RoadTool.Mode.REBUILD)
-	roads.bar.select_class(str((hit["seg"] as Dictionary)["class"]))
-	return true
+	roads.bar.select_class(cls)
+
+
+static func _road_name(cls: String) -> String:
+	for t: Array in RoadRules.TYPES:
+		if str(t[0]) == cls:
+			return str(t[1])
+	return cls
+
+
+static func _area(poly: PackedVector2Array) -> float:
+	var a := 0.0
+	for i: int in poly.size():
+		var p := poly[i]
+		var q := poly[(i + 1) % poly.size()]
+		a += p.x * q.y - q.x * p.y
+	return a * 0.5
 
 
 static func _choose(dock: BuildDock, id: StringName) -> void:
