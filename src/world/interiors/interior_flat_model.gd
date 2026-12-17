@@ -4,8 +4,8 @@ extends InteriorGeneratedModel
 ## ([code]InteriorPlanNative.flat[/code], `interior/grundriss.rs`). Local frame: entrance
 ## door in the front wall at z = 0 (outward -z), the windows at the back.
 
-const FLAT_FILL := 1.2
-const FLAT_REACH := 6.5
+const FLAT_FILL := 1.4
+const FLAT_REACH := 7.5
 
 var plan: Dictionary = {}
 

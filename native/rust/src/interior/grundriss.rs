@@ -15,7 +15,7 @@ pub(super) const TUER: f64 = 1.0;
 pub(super) const INNENTUER: f64 = 0.9;
 const TUER_H: f64 = 2.2;
 /// Most distance between two ceiling lights.
-const LICHT_ABSTAND: f64 = 3.6;
+const LICHT_ABSTAND: f64 = 5.5;
 
 #[derive(Clone, Debug)]
 pub struct Raum {
