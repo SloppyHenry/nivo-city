@@ -111,6 +111,7 @@ pub fn sweep(st: &[Station], profile: &[Knot], out: &mut Layers) {
         }
     }
     wedges(
+        st,
         &rows[last],
         &ys[last],
         &mut out.tris[profile[last - 1].layer],
@@ -119,14 +120,17 @@ pub fn sweep(st: &[Station], profile: &[Knot], out: &mut Layers) {
 
 /// Paves the tip of acute land wedges at folded outer corners: the triangle from the
 /// fold point along both outer lines until the wedge is [`WEDGE_WIDTH`] wide.
-fn wedges(pts: &[[f64; 2]], ys: &[f64], out: &mut Vec<[[f64; 3]; 3]>) {
+/// Only where the full profile stands (no blend towards an arm without sidewalk).
+fn wedges(st: &[Station], pts: &[[f64; 2]], ys: &[f64], out: &mut Vec<[[f64; 3]; 3]>) {
     let mut i = 1;
     while i + 1 < pts.len() {
         let mut j = i;
         while j + 1 < pts.len() && same(pts[j + 1], pts[i]) {
             j += 1;
         }
-        if j > i && j + 1 < pts.len() && !same(pts[i - 1], pts[i]) {
+        let hi = (j + 1).min(pts.len() - 1);
+        let full = st[i - 1..=hi].iter().all(|s| s.s > 0.999);
+        if full && j > i && j + 1 < pts.len() && !same(pts[i - 1], pts[i]) {
             wedge(
                 pts[i],
                 ys[i],

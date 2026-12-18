@@ -200,9 +200,7 @@ func _cul_disc() -> void:
 	cuts[0] = minf(sqrt(maxf(r * r - half * half, 0.0)), float(arm["len"]))
 	var bulb := sqrt(pow(r + CUL_FILLET, 2.0) - pow(half + CUL_FILLET, 2.0))
 	var fillet := graph_ref != null and bulb < float(arm["len"])
-	if fillet:
-		cuts[0] = bulb
-	cuts_sw[0] = cuts[0]
+	cuts_sw[0] = bulb if fillet else cuts[0]
 	if graph_ref != null:
 		_unify_cuts()
 	asphalt = _disc_arc(r, half, fillet) if arms[0].has("at") else _disc_cut(r, half)
