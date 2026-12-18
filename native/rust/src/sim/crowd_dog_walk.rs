@@ -111,7 +111,7 @@ fn room(
     push
 }
 
-fn toward(from: [f32; 2], to: [f32; 2], step: f32) -> [f32; 2] {
+pub(crate) fn toward(from: [f32; 2], to: [f32; 2], step: f32) -> [f32; 2] {
     let rel = sub(to, from);
     let l = dot(rel, rel).sqrt();
     if l <= step {
