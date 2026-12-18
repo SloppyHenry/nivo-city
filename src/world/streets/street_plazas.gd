@@ -35,13 +35,18 @@ static func outline(p: StreetPlanData.Plaza) -> PackedVector2Array:
 	return pts
 
 
+## Distance (m) from the square's center within which street bands cut its paving.
+static func reach_of(p: StreetPlanData.Plaza) -> float:
+	return maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
+
+
 static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 	var out := PlazaSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	for p: StreetPlanData.Plaza in plan.plazas:
 		var done := {}
 		var parts: Array = [outline(p)]
-		var reach := maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
+		var reach := reach_of(p)
 		var c := Vector2(p.center.x, p.center.z)
 		if StreetSweep.active():
 			parts = StreetPlazaRim.grown(parts, graph, c, reach)

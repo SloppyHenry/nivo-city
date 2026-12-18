@@ -34,6 +34,9 @@ func run(tree: SceneTree) -> void:
 						% [pz.name, pz.center, pz.kind, pz.radius, pz.rx, pz.ry]
 					)
 				)
+		if a.begins_with("kante@"):
+			var k := a.substr(6).split(",")
+			P7Teil.probe(plan, Vector2(float(k[0]), float(k[1])), float(k[2]))
 		if a.begins_with("ring@"):
 			var u := a.substr(5).split(",")
 			_ring(graph, Vector2(float(u[0]), float(u[1])))

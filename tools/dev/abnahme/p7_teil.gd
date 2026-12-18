@@ -23,7 +23,10 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 		for label: String in LABELS:
 			var a: StreetMesher.Surface = part.get(label, StreetMesher.Surface.new())
 			var b := SurfaceCells.to_rect(full.get(label, StreetMesher.Surface.new()), rect)
-			diff += _diff(_keys(a), _keys(b))
+			var n := _diff(_keys(a), _keys(b))
+			if n > 0:
+				_show(label, _keys(a), _keys(b))
+			diff += n
 		if diff == 0:
 			same += 1
 			continue
@@ -45,6 +48,16 @@ static func _keys(s: StreetMesher.Surface) -> Dictionary:
 	for v: Vector3 in s.verts:
 		out[Vector3i(roundi(v.x * 1000.0), roundi(v.y * 1000.0), roundi(v.z * 1000.0))] = true
 	return out
+
+
+## A few vertices only in the partial (T) or only in the full build (V).
+static func _show(label: String, a: Dictionary, b: Dictionary) -> void:
+	var shown := 0
+	for pair: Array in [[a, b, "T"], [b, a, "V"]]:
+		for k: Vector3i in pair[0]:
+			if not (pair[1] as Dictionary).has(k) and shown < 6:
+				print("P7 TEIL PUNKT %s %s %s" % [label, pair[2], Vector3(k) / 1000.0])
+				shown += 1
 
 
 static func _diff(a: Dictionary, b: Dictionary) -> int:
@@ -69,3 +82,44 @@ static func windows_of(plan: StreetPlanData, stride: int) -> Array[Rect2]:
 	for k: int in range(0, wins.size(), maxi(1, stride)):
 		out.append(wins[k])
 	return out
+
+
+## Edges within [d] m of [at] in the whole graph and in the partial graph of the window
+## around [at], with conflict and no-ribbon flags.
+static func probe(plan: StreetPlanData, at: Vector2, d: float) -> void:
+	var cell := RoadStore.cell_of(at)
+	var rect := RoadRebuild.windows({cell: true})[0]
+	var sub := RoadSubPlan.make(plan, rect, RoadRebuild.RIM)
+	print("P7 KANTE teilplan strassen=%d von %d" % [sub.roads.size(), plan.roads.size()])
+	for k: int in 3:
+		var t0 := Time.get_ticks_usec()
+		var gw := StreetGraph.build(plan)
+		var t1 := Time.get_ticks_usec()
+		StreetJunction.junction_data(gw)
+		StreetJunction.clusters(gw)
+		var t2 := Time.get_ticks_usec()
+		var gs := StreetGraph.build(sub)
+		StreetJunction.junction_data(gs)
+		var t3 := Time.get_ticks_usec()
+		print(
+			"P7 KANTE ms graph=%.0f knoten=%.0f teil=%.0f"
+			% [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0]
+		)
+	for pair: Array in [["V", plan], ["T", sub]]:
+		var g := StreetGraph.build(pair[1])
+		var jd := StreetJunction.junction_data(g)
+		var all: Array[int] = []
+		all.assign(range(g.edges.size()))
+		var bad := StreetSweepConflicts.find(g, all, jd)
+		var gone := StreetSweep.no_ribbon(g)
+		for i: int in g.edges.size():
+			var e := g.edges[i]
+			if StreetGraph.polyline_distance(at, e.points) > d:
+				continue
+			print(
+				"P7 KANTE %s #%d cls=%d %s -> %s n=%d len=%.1f bad=%s gone=%s"
+				% [
+					pair[0], i, e.cls, e.points[0], e.points[e.points.size() - 1],
+					e.points.size(), StreetMesher.path_length(e.points), bad.has(i), gone.has(i)
+				]
+			)

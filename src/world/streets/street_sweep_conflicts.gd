@@ -11,6 +11,8 @@ const MIN_AREA := 0.05
 const GROW := 2.0
 ## Cell size of the box hash in m.
 const CELL := 64.0
+## Hops of mutually overlapping conflicts kept around a window.
+const HOPS := 3
 
 
 ## Ribbons among [list] that overlap a foreign ribbon or junction: edge index ->
@@ -41,6 +43,32 @@ static func find(graph: StreetGraph, list: Array[int], jd: Dictionary) -> Dictio
 			if strips.has(i) and not cl.edges.has(i) and _overlap(cl.hull, strips[i]):
 				out[i] = edges[i]
 	return out
+
+
+## The conflicts of [bad] that matter for [focus]: those touching it and, hop by hop,
+## those overlapping a kept one (they clip each other). Empty focus keeps all.
+static func around(graph: StreetGraph, bad: Dictionary, focus: Rect2) -> Dictionary:
+	if focus.size == Vector2.ZERO:
+		return bad
+	var boxes := {}
+	for i: int in bad:
+		boxes[i] = MeshFocus.edge_box(bad[i])
+	var keep := {}
+	for i: int in bad:
+		if focus.intersects(boxes[i], true):
+			keep[i] = bad[i]
+	for hop: int in HOPS:
+		var more := {}
+		for i: int in bad:
+			if not keep.has(i):
+				for j: int in keep:
+					if (boxes[i] as Rect2).intersects(boxes[j], true):
+						more[i] = bad[i]
+						break
+		if more.is_empty():
+			break
+		keep.merge(more)
+	return keep
 
 
 ## Edge [i] with its square ends (anchored "platz") grown by [constant GROW] into the

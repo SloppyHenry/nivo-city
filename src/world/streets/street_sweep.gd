@@ -126,14 +126,17 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 	var meshes := StreetMesher.MeshSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	var gone := StreetSweep.no_ribbon(graph)
-	var list: Array[int] = []
+	var all: Array[int] = []
 	for i: int in graph.edges.size():
-		if not gone.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
-			list.append(i)
-	var bad := StreetSweepConflicts.find(graph, list, jd)
+		if not gone.has(i):
+			all.append(i)
+	# Conflicts over the whole graph: a ribbon in the window may cross one outside it.
+	var bad := StreetSweepConflicts.around(
+		graph, StreetSweepConflicts.find(graph, all, jd), focus
+	)
 	var apart := {}
-	for i: int in list:
-		if not bad.has(i):
+	for i: int in all:
+		if not bad.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
 			_ribbon(meshes, StreetSweepConflicts.at_square(graph, i), i, jd)
 	for grown: bool in [false, true]:  # Grown dead ends give way to everything else.
 		for i: int in bad:
