@@ -21,6 +21,11 @@ func run(tree: SceneTree) -> void:
 			print("P7 QUICK STELLE %s %.3f bei (%.1f, %.1f)" % [n, spot.y, spot.x, spot.z])
 	var sz: P7Szene = null
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("teil"):
+			var stride := int(a.substr(5)) if a.length() > 5 else 1
+			var t0 := Time.get_ticks_usec()
+			var cmp := P7Teil.compare(plan, P7Teil.windows_of(plan, stride))
+			print("P7 TEIL %s ms=%.0f" % [cmp, float(Time.get_ticks_usec() - t0) / 1000.0])
 		if a == "plazas":
 			for pz: StreetPlanData.Plaza in plan.plazas:
 				print(
