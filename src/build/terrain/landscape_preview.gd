@@ -29,6 +29,7 @@ static func image(
 		f.cell,
 		Vector2(HeightField.MIN_HEIGHT, HeightField.MAX_HEIGHT),
 		keep,
+		f.heights,
 		SIZE
 	)
 	var img := _draw(d)

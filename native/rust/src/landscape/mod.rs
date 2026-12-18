@@ -99,8 +99,10 @@ impl LandscapeNative {
         params::COUNT as i32
     }
 
-    /// Relief with the flat town core; `keep` = 1 street, 2 house per cell.
+    /// Relief with the flat town core; `keep` = 1 street, 2 house per cell. The core keeps
+    /// the present height (`current`) of the kept cells.
     #[func]
+    #[allow(clippy::too_many_arguments)]
     fn shape(
         params: PackedFloat32Array,
         grid: Vector2i,
@@ -108,9 +110,11 @@ impl LandscapeNative {
         cell: f32,
         limits: Vector2,
         keep: PackedByteArray,
+        current: PackedFloat32Array,
     ) -> PackedFloat32Array {
         let f = field(grid, origin, cell, limits);
-        let p = Params::from_slice(params.as_slice());
+        let mut p = Params::from_slice(params.as_slice());
+        p.level = town::keep_level(current.as_slice(), keep.as_slice());
         PackedFloat32Array::from(pipeline::shape(&f, &p, keep.as_slice()).as_slice())
     }
 
@@ -167,7 +171,8 @@ impl LandscapeNative {
     }
 
     /// Whole run on a grid of at most `size` cells per side (dialog preview): like
-    /// [`Self::water`] plus "hoehen", "zelle" (cell edge of the coarse grid) and "ursprung".
+    /// [`Self::water`] plus "hoehen", "zelle" (cell edge of the coarse grid) and "ursprung";
+    /// `current` = present heights of the full grid (core height).
     #[func]
     #[allow(clippy::too_many_arguments)]
     fn preview(
@@ -177,6 +182,7 @@ impl LandscapeNative {
         cell: f32,
         limits: Vector2,
         keep: PackedByteArray,
+        current: PackedFloat32Array,
         size: i32,
     ) -> VarDictionary {
         let k = ((grid.x.max(grid.y) as f32 / size.max(8) as f32).ceil() as i32).max(1);
@@ -189,7 +195,8 @@ impl LandscapeNative {
                 ck[f.idx(x / k, z / k)] |= v;
             }
         }
-        let p = Params::from_slice(params.as_slice());
+        let mut p = Params::from_slice(params.as_slice());
+        p.level = town::keep_level(current.as_slice(), keep.as_slice());
         let (h, out) = run(&f, &p, &ck);
         let mut d = water_dict(&out, &f);
         d.set("hoehen", &PackedFloat32Array::from(h.as_slice()));

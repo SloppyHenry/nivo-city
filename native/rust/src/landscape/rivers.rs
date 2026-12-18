@@ -38,9 +38,8 @@ pub fn trace(f: &Field, h: &[f32], flow: &Flow, lake: &[i32], limit: f32) -> Vec
         .map(|i| flow.acc[i] >= limit && lake[i] < 0)
         .collect();
     let mut has_up = vec![false; n];
-    for j in 0..n {
-        let d = flow.down[j];
-        if channel[j] && d != OUTLET {
+    for (&is_channel, &d) in channel.iter().zip(&flow.down) {
+        if is_channel && d != OUTLET {
             has_up[d as usize] = true;
         }
     }

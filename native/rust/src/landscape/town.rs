@@ -28,7 +28,8 @@ impl Core {
     }
 }
 
-/// Finds the core on the relief `h` (its height is the mean of the core cells).
+/// Finds the core on the relief `h`; its height is `p.level` or else the mean of the core
+/// cells (at least [`MIN_LEVEL`]).
 pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
     let n = f.len();
     let mut seed = vec![false; n];
@@ -54,10 +55,10 @@ pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
             .map(|d| 1.0 - smoothstep(0.0, blend, *d))
             .collect()
     };
-    let level = if count == 0 {
-        MIN_LEVEL
-    } else {
-        ((sum / count as f64) as f32).max(MIN_LEVEL)
+    let level = match (p.level, count) {
+        (Some(l), _) => l,
+        (None, 0) => MIN_LEVEL,
+        (None, _) => ((sum / count as f64) as f32).max(MIN_LEVEL),
     };
     Core {
         weight,
@@ -65,6 +66,18 @@ pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
         level,
         blend,
     }
+}
+
+/// Mean present height (`current`) of the kept cells; `None` without any.
+pub fn keep_level(current: &[f32], keep: &[u8]) -> Option<f32> {
+    let (mut sum, mut n) = (0.0f64, 0usize);
+    for (h, k) in current.iter().zip(keep) {
+        if *k != 0 {
+            sum += *h as f64;
+            n += 1;
+        }
+    }
+    (n > 0).then(|| (sum / n as f64) as f32)
 }
 
 /// Pulls the heights onto the core level (flat inside, soft around) and lays terraces

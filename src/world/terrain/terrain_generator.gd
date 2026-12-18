@@ -104,7 +104,7 @@ func _run() -> void:
 	var grid := Vector2i(f.cols, f.rows)
 	var lim := Vector2(HeightField.MIN_HEIGHT, HeightField.MAX_HEIGHT)
 	var base: PackedFloat32Array = ClassDB.class_call_static(
-		NATIVE, &"shape", p, grid, f.origin, f.cell, lim, _keep
+		NATIVE, &"shape", p, grid, f.origin, f.cell, lim, _keep, f.heights
 	)
 	_step(1)
 	var h := base

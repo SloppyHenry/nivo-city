@@ -57,10 +57,24 @@ func _measure(t: Object, roads: Object, params: Dictionary) -> void:
 		await process_frame
 	var marks := {"generator": _ms(t0)}
 	var kinds := _wrap(t)
+	var batch := {"stapel": 0, "bauen_ms": 0.0, "einfuegen_ms": 0.0, "fenster": 0, "zellen": 0}
+	var editor: Object = roads.get("editor")
+	editor.connect(
+		"rebuilt",
+		func(_tiles: Array, _lines: Array) -> void:
+			var rb: Object = editor.get("rebuild")
+			batch["stapel"] += 1
+			batch["bauen_ms"] += float(rb.get("t_build"))
+			batch["einfuegen_ms"] += float(rb.get("t_replace"))
+			batch["fenster"] += int(rb.get("last_windows"))
+			batch["zellen"] += int(rb.get("last_cells"))
+	)
 	var frames := 0
+	var main_ms := 0.0
 	while _busy(t, roads) and frames < 20000:
 		await process_frame
 		frames += 1
+		main_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		if not marks.has("warteschlange") and t.get("queue").call("is_empty"):
 			marks["warteschlange"] = _ms(t0)
 		if (
@@ -75,7 +89,10 @@ func _measure(t: Object, roads: Object, params: Dictionary) -> void:
 	marks["gesamt"] = _ms(t0)
 	for k: String in kinds:
 		marks["job_" + k] = kinds[k]
+	for k: String in batch:
+		marks[k] = snappedf(float(batch[k]), 1.0)
 	marks["bilder"] = frames
+	marks["hauptthread_ms"] = snappedf(main_ms, 1.0)
 	marks["kacheln"] = t.get("field").call("tile_count")
 	print("P5 TEMPO ", JSON.stringify(marks))
 

@@ -95,8 +95,8 @@ fn check_rivers(f: &Field, h: &[f32], out: &Output, keep: &[u8], tag: &str) {
         assert!(ok, "{tag} river {k} ends badly ({end:?} at {lx},{lz})");
         for p in pts {
             let half = p.width * 0.5;
-            for i in 0..f.len() {
-                if keep[i] & HOUSE == 0 {
+            for (i, k) in keep.iter().enumerate() {
+                if k & HOUSE == 0 {
                     continue;
                 }
                 let (cx, cz) = f.center((i as i32) % f.cols, (i as i32) / f.cols);
@@ -161,4 +161,19 @@ fn erosion_makes_relief_rougher_and_keeps_mountains() {
         .filter(|(a, b)| (*a - *b).abs() > 0.5)
         .count();
     assert!(changed > f.len() / 20, "erosion changed {changed} cells");
+}
+
+#[test]
+fn kept_streets_keep_their_height() {
+    let f = grid();
+    let keep = town(&f);
+    let current = vec![3.25f32; f.len()];
+    let mut p = params(3.0, 4.0);
+    p.level = super::town::keep_level(&current, &keep);
+    let (h, _) = run(&f, &p, &keep);
+    for (v, k) in h.iter().zip(&keep) {
+        if *k != 0 {
+            assert!((v - 3.25).abs() < 1e-3, "kept cell moved to {v}");
+        }
+    }
 }
