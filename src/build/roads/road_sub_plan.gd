@@ -4,6 +4,9 @@ extends RefCounted
 ## (Liang-Barsky, y interpolated). Squares, areas, gates and turning circles
 ## near the window come along; the network is built in it as in the whole plan.
 
+## Rings of touching roads added around the window's roads (swept meshing).
+const RINGS := 2
+
 
 ## Partial plan of [plan] for [rect] (xz); [rim] extends the window.
 static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanData:
@@ -27,13 +30,18 @@ static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanDat
 	return sub
 
 
-## Whole polylines touching [r]: junction models depend on the arm lengths, so a
-## trimmed street would change the junctions near the window (swept meshing).
+## Whole polylines touching [r] plus [constant RINGS] rings of roads meeting them:
+## junction shapes depend on the arm lengths, so every arm near the window must be split
+## exactly as in the whole plan (swept meshing).
 static func _whole_of(polys: Array[StreetPlanData.Poly], r: Rect2) -> Array[StreetPlanData.Poly]:
-	var out: Array[StreetPlanData.Poly] = []
+	var chosen: Array[bool] = []
 	for p: StreetPlanData.Poly in polys:
-		if _bbox(p).intersects(r, true):
-			out.append(p)
+		chosen.append(_bbox(p).intersects(r, true))
+	RoadSubRing.grow(polys, chosen, RINGS)
+	var out: Array[StreetPlanData.Poly] = []
+	for i: int in polys.size():
+		if chosen[i]:
+			out.append(polys[i])
 	return out
 
 

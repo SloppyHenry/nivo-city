@@ -8,7 +8,7 @@ extends RefCounted
 ## Zellen je Fensterkante.
 const CHUNK := 2
 ## Rim of the partial plan around the window in m (larger than junction cutbacks and stubs).
-const RIM := 80.0
+const RIM := 24.0
 ## Swept meshing: parts are meshed only this far around the window (m).
 const FOCUS_RIM := 2.0
 ## Extent of the changed area around a line or around ends/junctions in m.

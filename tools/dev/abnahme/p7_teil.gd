@@ -14,8 +14,11 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 	var same := 0
 	var worst := 0
 	var at := Rect2()
+	var ms: Array[float] = []
 	for rect: Rect2 in windows:
+		var t0 := Time.get_ticks_usec()
 		var part := RoadRebuild.build_window(plan, ground, rect)
+		ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
 		var diff := 0
 		for label: String in LABELS:
 			var a: StreetMesher.Surface = part.get(label, StreetMesher.Surface.new())
@@ -23,12 +26,18 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 			diff += _diff(_keys(a), _keys(b))
 		if diff == 0:
 			same += 1
-		else:
-			print("P7 TEIL FENSTER %s abweichend=%d" % [rect, diff])
-		elif diff > worst:
+			continue
+		print("P7 TEIL FENSTER %s abweichend=%d" % [rect, diff])
+		if diff > worst:
 			worst = diff
 			at = rect
-	return {"fenster": windows.size(), "gleich": same, "max": worst, "wo": at}
+	ms.sort()
+	var mid := ms[ms.size() / 2] if not ms.is_empty() else 0.0
+	var top := ms[ms.size() - 1] if not ms.is_empty() else 0.0
+	return {
+		"fenster": windows.size(), "gleich": same, "max": worst, "wo": at,
+		"ms_median": mid, "ms_max": top
+	}
 
 
 static func _keys(s: StreetMesher.Surface) -> Dictionary:
