@@ -4,6 +4,7 @@
 //! standing face to face in little groups, sit on a bench nearby or walk on.
 
 use super::crowd::{Crowd, Graph, State, Walker};
+use super::crowd_crowding::damp_at;
 use super::crowd_dogs;
 use super::crowd_doorstep;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
@@ -155,11 +156,17 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
                     RANGE
                 };
                 let d = [p.spot[0] - at[0], p.spot[1] - at[1]];
-                p.users < r.cap
+                c.places.room(k)
                     && (!p.counter() || p.line.len() < LINE_MAX)
                     && d[0] * d[0] + d[1] * d[1] <= reach * reach
             })
-            .map(|k| (k, c.places.weight(k)))
+            // Crowded spots draw less, so a few benches don't gather everybody.
+            .map(|k| {
+                (
+                    k,
+                    c.places.weight(k) * damp_at(&c.crowding, c.places.list[k].spot),
+                )
+            })
             .filter(|&(_, wt)| wt > 0.0)
             .collect();
         let total: f32 = options.iter().map(|o| o.1).sum();
@@ -174,18 +181,27 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
                 pick <= 0.0
             })
             .map_or(options[0].0, |o| o.0);
-        book(c, i, k);
+        book(c, i, k, false);
     }
 }
 
-pub(super) fn book(c: &mut Crowd, i: usize, k: usize) {
+/// Person `i` steps off toward place `k`; false (nothing booked) if it is full.
+/// `force`: home and work always take them in.
+pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
     let r = rule(c.places.list[k].kind);
+    let p = &c.places.list[k];
+    let full = p.users >= r.cap || (p.counter() && p.line.len() >= LINE_MAX);
+    if full && !force {
+        return false;
+    }
     let left = c.rng.randf_range(r.stay.0 as f64, r.stay.1 as f64) as f32;
     let rest_after = c.rng.randf_range(REST.0 as f64, REST.1 as f64) as f32;
     let p = &mut c.places.list[k];
-    let bit = (r.pose != Pose::Inside && !p.counter())
-        .then(|| take_seat(p))
-        .flatten();
+    let seated = r.pose != Pose::Inside && !p.counter();
+    let bit = seated.then(|| take_seat(p)).flatten();
+    if seated && bit.is_none() && !force {
+        return false; // every seat and spot taken: nobody sits on anybody's lap
+    }
     let spot = seat_spot(p, bit.unwrap_or(p.users));
     p.users += 1;
     let counter = p.counter();
@@ -213,6 +229,7 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize) {
     if let (Kind::Doorstep, Some(b)) = (c.places.list[k].kind, bit) {
         crowd_doorstep::arrange(c, i, k, b);
     }
+    true
 }
 
 /// Takes person `i` out of the queue at its place (they stand at the plain spot).

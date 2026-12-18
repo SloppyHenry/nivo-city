@@ -33,6 +33,8 @@ const INSIDE := 3
 const BEND := 4
 const TALK := 5
 const EAT := 6
+## Standing aside looking at something (shop window, poster, phone in hand).
+const LOOK := 7
 const POSE_SPEED: float = 3.0
 const BEND_LEAN: float = 0.5
 
@@ -156,6 +158,10 @@ func pose_at(delta: float, pose: int) -> void:
 		arm_left.rotation.x = -0.9
 		var bite := clampf(sin(t * 1.3) * 2.0 - 1.0, 0.0, 1.0)
 		arm_right.rotation.x = lerpf(-0.6, -2.3, bite)
+	elif pose == LOOK:
+		# Phone (or a hand at the chin) in front, slightly bent forward.
+		arm_right.rotation.x = -1.3
+		upper.rotation.x = 0.12
 	# The V2 SitDown clip lowers the body itself; dropping here as well sinks it.
 	position.y = 0.0
 

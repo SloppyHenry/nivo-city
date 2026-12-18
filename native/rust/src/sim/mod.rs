@@ -19,6 +19,7 @@ pub mod crowd_doorstep;
 pub mod crowd_graph;
 pub mod crowd_groups;
 pub mod crowd_hit;
+pub mod crowd_kerb;
 #[cfg(test)]
 mod crowd_metrics;
 pub mod crowd_moves;
@@ -30,6 +31,7 @@ pub mod crowd_social;
 pub mod crowd_steer;
 #[cfg(test)]
 pub(crate) mod crowd_testcity;
+pub mod crowd_traits;
 pub mod crowd_visits;
 pub mod crowd_walker;
 pub mod driver;

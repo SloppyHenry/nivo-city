@@ -80,6 +80,11 @@ impl Crowding {
     }
 }
 
+/// How much the crowd at `p` damps the draw of a place there (1 = nobody around).
+pub fn damp_at(c: &Crowding, p: [f32; 2]) -> f32 {
+    damp(c.occ.get(&cell(p)).copied().unwrap_or(0))
+}
+
 /// What draws people to each node now: pull damped by crowding, until counted plain pull.
 pub fn draw<'a>(crowding: &'a Crowding, places: &'a Places, graph: &Graph) -> &'a [f32] {
     if crowding.draw.len() == graph.nodes.len() {

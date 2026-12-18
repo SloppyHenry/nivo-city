@@ -49,6 +49,8 @@ pub enum Pose {
     Talk = 5,
     /// Standing and eating (hand to mouth now and then).
     Eat = 6,
+    /// Standing aside looking at something: a shop window, a poster, the phone.
+    Look = 7,
 }
 
 /// Behaviour of a kind: pull (people stop by), presence (people walk past and linger
@@ -95,9 +97,10 @@ pub fn rule(k: Kind) -> Rule {
             ..r(0.0, [0.3, 0.8, 0.6, 1.0], 255, (1.0, 1.0), Pose::Inside)
         },
         Kind::Doorstep => r(0.4, [0.1, 0.7, 1.0, 0.9], 2, (12.0, 45.0), Pose::Stand),
+        // Passers-by go in at the end of an errand ([`super::crowd_trip`]).
         Kind::Building => Rule {
             presence: BUILDING_PRESENCE,
-            ..r(0.0, [0.15, 0.9, 1.0, 0.7], 0, (1.0, 1.0), Pose::None)
+            ..r(0.0, [0.15, 0.9, 1.0, 0.7], 255, (1.0, 1.0), Pose::Inside)
         },
     }
 }
@@ -146,6 +149,8 @@ pub struct Places {
     pub pull: Vec<f32>,
     pub hours: f32,
     part: usize,
+    /// People on their way to each place (booked when they decided, not on arrival).
+    pub coming: Vec<u8>,
 }
 
 impl Places {
@@ -160,6 +165,7 @@ impl Places {
             pull: Vec::new(),
             hours,
             part: day_part(hours),
+            coming: Vec::new(),
         };
         out.update_pull(graph);
         out
@@ -188,6 +194,31 @@ impl Places {
                 let (x, z) = (s[0] - at[0], s[1] - at[1]);
                 x * x + z * z <= range * range
             })
+    }
+
+    /// Whether place `k` has room for one more, counting those on their way.
+    pub fn room(&self, k: usize) -> bool {
+        let p = &self.list[k];
+        let coming = self.coming.get(k).copied().unwrap_or(0) as u16;
+        (p.users as u16 + coming) < rule(p.kind).cap as u16
+    }
+
+    /// Counts who is on the way to which place: residents to their plan's place, passers
+    /// by to the next place of their errand (not yet there).
+    pub fn count_coming(&mut self, walkers: &[super::crowd::Walker]) {
+        self.coming.clear();
+        self.coming.resize(self.list.len(), 0);
+        for w in walkers.iter().filter(|w| !w.parked && w.follow.is_none()) {
+            let k = w.resident.as_ref().map_or(-1, |r| r.place);
+            if k < 0 || k as usize >= self.list.len() {
+                continue;
+            }
+            if w.visit.as_ref().is_some_and(|v| v.place == k as usize) {
+                continue; // there: counted in `users`
+            }
+            let c = &mut self.coming[k as usize];
+            *c = c.saturating_add(1);
+        }
     }
 
     /// How much place `k` draws people right now.
@@ -233,7 +264,7 @@ mod tests {
     fn buildings_liven_up_but_draw_nobody_in() {
         let r = rule(Kind::Building);
         assert_eq!(r.pull, 0.0);
-        assert_eq!(r.cap, 0);
+        assert_eq!(r.pose, Pose::Inside);
         assert!(r.presence > 0.0);
     }
 

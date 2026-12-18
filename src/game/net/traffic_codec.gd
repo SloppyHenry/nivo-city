@@ -28,6 +28,8 @@ const TALK := 128
 const EAT := 160
 ## Knocked out by a car, lying on the ground.
 const KNOCKED_OUT := 192
+## Standing aside looking at a shop window, a poster or the phone.
+const LOOK := 224
 
 
 ## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]

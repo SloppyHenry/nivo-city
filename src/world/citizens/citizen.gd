@@ -201,6 +201,8 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 		pose = CitizenBody.TALK
 	elif pose_bits == TrafficCodec.EAT:
 		pose = CitizenBody.EAT
+	elif pose_bits == TrafficCodec.LOOK:
+		pose = CitizenBody.LOOK
 	elif pose_bits == TrafficCodec.SIT:
 		pose = CitizenBody.SIT
 	elif pose_bits == TrafficCodec.BEND:

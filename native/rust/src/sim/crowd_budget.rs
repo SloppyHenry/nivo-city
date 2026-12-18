@@ -51,6 +51,7 @@ impl Crowd {
             return false;
         }
         crowd_visits::cancel(self, i);
+        self.free_kerb(i);
         self.set_parked(i, true);
         true
     }

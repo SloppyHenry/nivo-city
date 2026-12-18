@@ -17,8 +17,6 @@ use super::crowd_walker::Ctx;
 use super::rng::GodotRng;
 
 pub const ARRIVE_EPSILON: f64 = 0.001;
-pub const PAUSE_CHANCE: f64 = 0.12;
-pub const PAUSE_TIME: (f64, f64) = (1.0, 3.5);
 pub const TURN_SPEED: f64 = 10.0;
 pub const LIFT_SPEED: f64 = 4.0;
 const COARSE: u8 = 1;
@@ -32,6 +30,7 @@ pub enum State {
     Walk,
     Wait,
     Cross,
+    /// Kept for the numbering of `brain_info`; people no longer stop at nodes on a whim.
     Pause,
 }
 
@@ -47,7 +46,15 @@ pub struct Walker {
     pub target: i32,
     pub previous: i32,
     pub pending: i32,
+    /// Waiting at a light: time (s) still to let the row ahead go first once it is green.
     pub pause_left: f64,
+    /// Kerb node whose waiting spot this person holds (-1 none), and the spot.
+    pub kerb: i32,
+    pub wait_spot: [f32; 2],
+    /// Point across the street walked to instead of the node ([`super::crowd_kerb::aim`]).
+    pub aim: Option<[f32; 2]>,
+    /// People in the group this person leads (1 = alone).
+    pub party: u8,
     /// Walking faster over a crossing too wide for the green (1 = normal).
     pub hurry: f64,
     pub cw_id: i32,
@@ -149,6 +156,7 @@ impl Crowd {
         let (id, speed, dog) = (old.id, old.speed, old.dog.is_some());
         let resident = old.resident.clone();
         crowd_visits::cancel(self, i);
+        self.free_kerb(i);
         self.walkers[i] = self.fresh(id, speed, start);
         self.walkers[i].dog = dog.then(Dog::new);
         self.walkers[i].resident = resident;
@@ -168,6 +176,10 @@ impl Crowd {
             previous: -1,
             pending: -1,
             pause_left: 0.0,
+            kerb: -1,
+            wait_spot: [0.0, 0.0],
+            aim: None,
+            party: 1,
             hurry: 1.0,
             cw_id: -1,
             follow: None,
@@ -199,9 +211,26 @@ impl Crowd {
         w
     }
 
+    /// Gives back the waiting spot person `i` holds at a kerb.
+    pub(super) fn free_kerb(&mut self, i: usize) {
+        let w = &mut self.walkers[i];
+        if w.kerb >= 0 {
+            self.cw.kerbs.give_back(w.kerb, w.id);
+            w.kerb = -1;
+        }
+        if w.state == State::Wait && w.pending >= 0 {
+            // A claim on the crossing made at green before stepping off.
+            self.cw.occupants[w.pending as usize].remove(&w.id);
+        }
+    }
+
     /// Person `i` follows `leader` with offset `off` (`Citizen.follow` + `advance(0)`).
     pub fn follow(&mut self, i: usize, leader: usize, off: [f32; 2]) {
         crowd_visits::cancel(self, i);
+        self.free_kerb(i);
+        if self.walkers[i].follow.is_none() {
+            self.walkers[leader].party = self.walkers[leader].party.saturating_add(1);
+        }
         self.walkers[i].follow = Some((leader, off));
         self.walkers[i].speed = self.walkers[leader].speed;
         if self.walkers[i].dog.is_some() {
@@ -267,6 +296,7 @@ impl Crowd {
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
         crowd_groups::shape(self, delta as f32, &run);
+        self.places.count_coming(&self.walkers);
         crowd_routine::step(self, delta as f32, &run);
         crowd_visits::decide(self, delta as f32, &run);
         crowd_dog_walk::walk(self, delta as f32, &run);

@@ -9,6 +9,7 @@ use super::crowd_dogs;
 use super::crowd_social::{
     CORRIDOR, GREET_RANGE, LOOK, MAX_SIDE, SIDE_RATE, Seen, dot, right, sub,
 };
+use super::crowd_traits;
 use super::orca::{self, Line};
 
 /// Time horizon (s): collisions further ahead do not matter yet.
@@ -18,6 +19,9 @@ pub const RADIUS: f32 = 0.75;
 /// Lean to the right (m/s) and pull back to the middle of the path (1/s).
 const LEAN: f32 = 0.12;
 const CENTER: f32 = 0.5;
+/// How fast (m/s) the sideways shift goes back to the path while not walking it (at a
+/// place, at the kerb), so a spot is stood on exactly.
+const SETTLE: f32 = 0.6;
 /// Time (s) in which the sideways shift may reach the edge of the sidewalk.
 const EDGE_TIME: f32 = 0.4;
 /// Below this pace a walking person counts as stuck; after [`STUCK_TIME`] s they squeeze
@@ -74,7 +78,13 @@ pub(crate) fn steer(
             met = j;
         }
     }
-    let lean = LEAN - side * CENTER;
+    // Everybody keeps to their own lane on the sidewalk, so the way is not one line.
+    let want = if w.state == State::Walk && w.visit.is_none() {
+        crowd_traits::of(w.id).lane
+    } else {
+        0.0
+    };
+    let lean = LEAN - (side - want) * CENTER;
     let pref = [h[0] * speed + r[0] * lean, h[1] * speed + r[1] * lean];
     let v = if walking {
         orca::solve(&lines, hard, speed * 1.05, pref)
@@ -91,7 +101,11 @@ pub(crate) fn steer(
         f64::from((fwd / speed).clamp(0.0, 1.0))
     };
     unstick(s, free, dt);
-    s.side = (side + lat * dt).clamp(-MAX_SIDE, MAX_SIDE);
+    s.side = if walking {
+        (side + lat * dt).clamp(-MAX_SIDE, MAX_SIDE)
+    } else {
+        super::crowd_social::move_toward(side, 0.0, SETTLE * dt)
+    };
     let along = speed * s.pace as f32;
     s.vel = [h[0] * along + r[0] * lat, h[1] * along + r[1] * lat];
     met
