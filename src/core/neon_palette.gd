@@ -275,3 +275,16 @@ const TRACK_BED := Color("1c1a26")
 const TRACK_SLEEPER := Color("3a3442")
 const TRACK_RAIL := Color("8c88a8")
 const TRACK_GLOW := Color("ffd38a")
+## Editor views ([BuildViews]): stages light up from dark blue over cyan and yellow to
+## near white, so they stay apart by brightness alone (red-green weakness, dark ground).
+const VIEW_STEPS: Array[Color] = [
+	Color("1d3f86"), Color("1fb4d8"), Color("ffd23a"), Color("f6efff")
+]
+const VIEW_OVER := Color("ff4fd8")
+const VIEW_SINK := NEON_VIOLET
+const VIEW_FLOW_LOW := Color("16346e")
+const VIEW_FLOW_HIGH := Color("c8f8ff")
+const VIEW_CONTOUR := Color("6fd8ff")
+const VIEW_CONTOUR_MAJOR := Color("eae4ff")
+const VIEW_WATERLINE := WATER_SPARK
+const VIEW_NONE := Color("4a4560")

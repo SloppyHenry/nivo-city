@@ -6,7 +6,6 @@ var far_tiles: FarTiles
 var far_streets: FarStreets
 var stage := FarStage.new()
 var overlay: GroundOverlay
-var areas_on := false
 
 
 func setup(scene: Node3D, map: MapData, life: CityLife, buildings: CityBuildings) -> void:
@@ -28,11 +27,6 @@ func update(height: float) -> void:
 
 func set_visible(on: bool) -> void:
 	overlay.visible = on
-
-
-func toggle_areas() -> void:
-	areas_on = not areas_on
-	overlay.set_areas_visible(areas_on)
 
 
 func reset() -> void:
