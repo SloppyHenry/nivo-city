@@ -10,7 +10,9 @@ use serde_json::Value;
 
 use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_lager as el;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
+use super::moebel_lager::{self as lager, Lager};
 
 pub const MAX_MOEBEL: usize = 80;
 pub const MAX_WAENDE: usize = 40;
@@ -77,6 +79,8 @@ pub struct WohnungStand {
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Wohnungen {
     pub eintraege: BTreeMap<String, WohnungStand>,
+    /// Furniture storage per player (`moebel_lager.rs`); belongs to the player, not a home.
+    pub lager: BTreeMap<String, Lager>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -84,6 +88,8 @@ pub struct Ergebnis {
     pub stand: WohnungStand,
     pub kosten: i64,
     pub erstattung: i64,
+    /// The acting player's storage afterwards.
+    pub lager: Lager,
 }
 
 /// Starter "ranzige Spilunke" layout for apartment model `typ`.
@@ -133,6 +139,17 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
 /// Sanitizes stored `wohnungen` JSON; broken entries are skipped.
 pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen::default();
+    for (owner, val) in raw
+        .get("lager")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        let l = lager::lesen(Some(val));
+        if !owner.is_empty() && owner.len() <= 40 && !l.is_empty() {
+            out.lager.insert(owner.clone(), l);
+        }
+    }
     let Some(map) = raw.get("eintraege").and_then(Value::as_object) else {
         return out;
     };
@@ -294,31 +311,62 @@ pub fn anwenden(
     aktion: &Value,
     bar: i64,
 ) -> Result<Ergebnis, &'static str> {
+    let mut l = w.lager.remove(besitzer).unwrap_or_default();
+    let vorher = l.clone();
+    let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l);
+    let l = if res.is_ok() { l } else { vorher };
+    if !l.is_empty() {
+        w.lager.insert(besitzer.to_string(), l.clone());
+    }
+    res.map(|(stand, kosten, erstattung)| Ergebnis {
+        stand,
+        kosten,
+        erstattung,
+        lager: l,
+    })
+}
+
+fn anwenden_mit(
+    w: &mut Wohnungen,
+    besitzer: &str,
+    typ: &str,
+    aktion: &Value,
+    bar: i64,
+    l: &mut Lager,
+) -> Result<(WohnungStand, i64, i64), &'static str> {
     let stand = sicherstellen(w, besitzer, typ);
     let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
+    if art == "sitzung_ende" {
+        // The editor closed: taking back at the same money only lasts one session.
+        stand.buchungen.clear();
+        return Ok((stand.clone(), 0, 0));
+    }
+    if let Some(r) = el::nur_lager(art, aktion, bar, l) {
+        // Storage only: the apartment and its revision stay as they are.
+        let (kosten, erstattung) = r?;
+        return Ok((stand.clone(), kosten, erstattung));
+    }
     let spec = kat::raum(&stand.typ);
     let vorher = stand.clone();
+    let mut aus_lager = false;
     let (kosten, erstattung) = match art {
-        "setzen" => act_setzen(stand, spec, aktion, bar)?,
+        "setzen" => el::setzen(stand, spec, aktion, bar, l, &mut aus_lager)?,
         "bewegen" => act_bewegen(stand, spec, aktion)?,
         "entfernen" => act_entfernen(stand, aktion)?,
+        "einlagern" => el::einlagern(stand, aktion, l)?,
         "oberflaeche" => act_oberflaeche(stand, aktion, bar)?,
         "wand_bauen" => act_wand_bauen(stand, spec, aktion, bar)?,
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
-        "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar)?,
+        "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    buchung::merken(art, &vorher, stand, kosten, erstattung);
+    buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
     stand.rev += 1;
-    Ok(Ergebnis {
-        stand: stand.clone(),
-        kosten,
-        erstattung,
-    })
+    Ok((stand.clone(), kosten, erstattung))
 }
 
-fn act_setzen(
+pub(super) fn act_setzen(
     stand: &mut WohnungStand,
     spec: RaumSpec,
     a: &Value,
@@ -578,7 +626,11 @@ fn clean_tuer(raw: Option<&str>, art: &str) -> String {
     String::new()
 }
 
-fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'static str> {
+pub(super) fn build_stueck(
+    uid: String,
+    def: &MoebelDef,
+    a: &Value,
+) -> Result<Stueck, &'static str> {
     let x = a.get("x").and_then(Value::as_f64).ok_or("Position fehlt")?;
     let z = a.get("z").and_then(Value::as_f64).ok_or("Position fehlt")?;
     let y = a.get("y").and_then(Value::as_f64).unwrap_or(BODEN_Y);
@@ -716,7 +768,7 @@ fn clean_surface(raw: Option<&str>, art: &str, fallback: &str) -> String {
     }
 }
 
-fn clean_farbe(raw: Option<&str>) -> String {
+pub(super) fn clean_farbe(raw: Option<&str>) -> String {
     let s = raw.unwrap_or("standard").trim();
     if FARBEN.contains(&s) {
         return s.to_string();

@@ -23,6 +23,10 @@ pub struct Kasse {
 /// Price of one piece of `ware` at `prozent` of the catalog price, rounded, at least 1 CR.
 /// An item never costs less than the shop pays back for it (`gegenstaende.json`).
 pub fn stueckpreis(ware: &Ware, prozent: i64) -> i64 {
+    if ware.art == "moebel" {
+        // Furniture costs the same in the shop and online (`moebel_angebot.rs`).
+        return ware.preis;
+    }
     let p = (ware.preis * prozent.clamp(PROZENT_MIN, PROZENT_MAX) + 50) / 100;
     let ruecknahme = match ware.art.as_str() {
         "gegenstand" => inventar::gegenstand(&ware.id).map_or(0, |d| d.preis + 1),

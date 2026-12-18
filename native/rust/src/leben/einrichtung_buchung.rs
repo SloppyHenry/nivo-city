@@ -13,6 +13,7 @@ use super::einrichtung::{
     pruefen,
 };
 use super::moebel_katalog::{self as kat, RaumSpec};
+use super::moebel_lager::{self as lager, Lager};
 
 pub const MAX_BUCHUNGEN: usize = 24;
 
@@ -20,8 +21,11 @@ pub const MAX_BUCHUNGEN: usize = 24;
 pub struct Buchung {
     /// Uid of the piece, wall or break-through, or `"oberflaeche:wand"` / `"oberflaeche:boden"`.
     pub ziel: String,
-    /// `"kauf"` or `"verkauf"`.
+    /// `"kauf"`, `"verkauf"` or `"einlagern"` (pieces went into the storage).
     pub art: String,
+    /// The purchase took a piece from the storage instead of money.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub lager: bool,
     /// Money paid (purchase) or received (sale).
     pub betrag: i64,
     /// Surface before the purchase of a new one.
@@ -32,10 +36,24 @@ pub struct Buchung {
     pub waende: Vec<WandSegment>,
 }
 
-/// Notes the deal of action `art` from the change `vorher` -> `stand`.
-pub fn merken(art: &str, vorher: &WohnungStand, stand: &mut WohnungStand, kosten: i64, erst: i64) {
+/// Notes the deal of action `art` from the change `vorher` -> `stand`; `aus_lager`: the
+/// placed piece came from the storage.
+pub fn merken(
+    art: &str,
+    vorher: &WohnungStand,
+    stand: &mut WohnungStand,
+    (kosten, erst): (i64, i64),
+    aus_lager: bool,
+) {
     let b = match art {
-        "setzen" => stand.moebel.last().map(|m| kauf(&m.uid, kosten, "")),
+        "setzen" => stand.moebel.last().map(|m| Buchung {
+            lager: aus_lager,
+            ..kauf(&m.uid, kosten, "")
+        }),
+        "einlagern" => verkauf_moebel(vorher, stand, 0).map(|b| Buchung {
+            art: "einlagern".to_string(),
+            ..b
+        }),
         "wand_bauen" => stand.waende.last().map(|w| kauf(&w.uid, kosten, "")),
         "wand_abreissen" => stand.abriss.last().map(|a| kauf(&a.uid, kosten, "")),
         "oberflaeche" if stand.wand != vorher.wand => {
@@ -67,6 +85,7 @@ fn kauf(ziel: &str, betrag: i64, vorher: &str) -> Buchung {
     Buchung {
         ziel: ziel.to_string(),
         art: "kauf".to_string(),
+        lager: false,
         betrag,
         vorher: vorher.to_string(),
         moebel: Vec::new(),
@@ -105,6 +124,7 @@ pub fn zuruecknehmen(
     spec: RaumSpec,
     a: &Value,
     bar: i64,
+    l: &mut Lager,
 ) -> Result<(i64, i64), &'static str> {
     let ziel = a.get("ziel").and_then(Value::as_str).unwrap_or("");
     let b = stand
@@ -115,16 +135,30 @@ pub fn zuruecknehmen(
     if b.ziel != ziel || ziel.is_empty() {
         return Err("Das lässt sich nicht mehr zurücknehmen");
     }
-    let res = if b.art == "kauf" {
-        kauf_zurueck(stand, &b)?
-    } else {
-        verkauf_zurueck(stand, spec, &b, bar)?
+    let res = match b.art.as_str() {
+        "kauf" => kauf_zurueck(stand, &b, l)?,
+        "einlagern" => {
+            let mut neu = l.clone();
+            for m in &b.moebel {
+                if !lager::nehmen_genau(&mut neu, &m.teil, &m.farbe, 1) {
+                    return Err("Das liegt nicht mehr im Lager");
+                }
+            }
+            let r = verkauf_zurueck(stand, spec, &b, i64::MAX)?;
+            *l = neu;
+            r
+        }
+        _ => verkauf_zurueck(stand, spec, &b, bar)?,
     };
     stand.buchungen.pop();
     Ok(res)
 }
 
-fn kauf_zurueck(stand: &mut WohnungStand, b: &Buchung) -> Result<(i64, i64), &'static str> {
+fn kauf_zurueck(
+    stand: &mut WohnungStand,
+    b: &Buchung,
+    l: &mut Lager,
+) -> Result<(i64, i64), &'static str> {
     if let Some(art) = b.ziel.strip_prefix("oberflaeche:") {
         let alt = kat::oberflaeche_by_id(&b.vorher)
             .filter(|o| o.art == art)
@@ -137,6 +171,9 @@ fn kauf_zurueck(stand: &mut WohnungStand, b: &Buchung) -> Result<(i64, i64), &'s
     } else if let Some(i) = stand.moebel.iter().position(|m| m.uid == b.ziel) {
         if stand.moebel.iter().any(|m| m.auf == b.ziel) {
             return Err("Erst die Sachen darauf wegnehmen");
+        }
+        if b.lager && !lager::legen(l, &stand.moebel[i].teil, &stand.moebel[i].farbe, 1) {
+            return Err("Dein Möbellager ist voll");
         }
         stand.moebel.remove(i);
     } else if let Some(i) = stand.waende.iter().position(|w| w.uid == b.ziel) {
@@ -193,7 +230,7 @@ pub fn lesen(v: Option<&Value>) -> Vec<Buchung> {
 fn lesen_eine(v: &Value) -> Option<Buchung> {
     let text = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let art = text("art");
-    if art != "kauf" && art != "verkauf" {
+    if !matches!(art.as_str(), "kauf" | "verkauf" | "einlagern") {
         return None;
     }
     let list = |k: &str| {
@@ -205,6 +242,7 @@ fn lesen_eine(v: &Value) -> Option<Buchung> {
     Some(Buchung {
         ziel: text("ziel"),
         art,
+        lager: v.get("lager").and_then(Value::as_bool).unwrap_or(false),
         betrag: as_i64(v.get("betrag")).unwrap_or(0).max(0),
         vorher: text("vorher"),
         moebel: list("moebel").iter().filter_map(lesen_stueck).collect(),
@@ -213,135 +251,5 @@ fn lesen_eine(v: &Value) -> Option<Buchung> {
 }
 
 #[cfg(test)]
-mod tests {
-    use serde_json::{Value, json};
-
-    use super::super::einrichtung::{self, Wohnungen};
-
-    const TYP: &str = "innen/wohnen/loft";
-
-    fn tun(w: &mut Wohnungen, a: Value, bar: i64) -> Result<einrichtung::Ergebnis, &'static str> {
-        einrichtung::anwenden(w, "a", TYP, &a, bar)
-    }
-
-    fn neu() -> Wohnungen {
-        let mut w = Wohnungen::default();
-        einrichtung::sicherstellen(&mut w, "a", TYP).moebel.clear();
-        w
-    }
-
-    #[test]
-    fn taking_back_a_purchase_refunds_the_full_price() {
-        let mut w = neu();
-        let r = tun(
-            &mut w,
-            json!({"art": "setzen", "teil": "sofa_solide", "x": 0.0, "z": 1.0}),
-            5000,
-        )
-        .unwrap();
-        let uid = r.stand.moebel.last().unwrap().uid.clone();
-        assert_eq!(r.kosten, 180);
-        let back = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": uid}), 0).unwrap();
-        assert_eq!((back.kosten, back.erstattung), (0, 180));
-        assert!(back.stand.moebel.is_empty());
-        assert!(back.stand.buchungen.is_empty());
-    }
-
-    #[test]
-    fn only_the_last_deal_and_only_with_its_target() {
-        let mut w = neu();
-        tun(
-            &mut w,
-            json!({"art": "setzen", "teil": "sofa_solide", "x": 0.0, "z": 1.0}),
-            5000,
-        )
-        .unwrap();
-        let r = tun(
-            &mut w,
-            json!({"art": "setzen", "teil": "stuhl_holz", "x": 2.0, "z": 1.0}),
-            5000,
-        )
-        .unwrap();
-        let first = r.stand.moebel[0].uid.clone();
-        let wrong = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": first}), 0);
-        assert_eq!(wrong.unwrap_err(), "Das lässt sich nicht mehr zurücknehmen");
-        let none = tun(&mut w, json!({"art": "zuruecknehmen"}), 0);
-        assert!(none.is_err());
-    }
-
-    #[test]
-    fn taking_back_a_sale_costs_what_it_brought_and_restores_the_uid() {
-        let mut w = neu();
-        let r = tun(
-            &mut w,
-            json!({"art": "setzen", "teil": "sofa_solide", "x": 0.0, "z": 1.0}),
-            5000,
-        )
-        .unwrap();
-        let uid = r.stand.moebel[0].uid.clone();
-        let sold = tun(&mut w, json!({"art": "entfernen", "uid": uid}), 0).unwrap();
-        assert_eq!(sold.erstattung, 126);
-        let poor = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": uid}), 10);
-        assert_eq!(poor.unwrap_err(), "Dafür reicht dein Bargeld nicht");
-        let back = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": uid}), 1000).unwrap();
-        assert_eq!((back.kosten, back.erstattung), (126, 0));
-        assert_eq!(back.stand.moebel[0].uid, uid);
-        // and then the purchase below it, in full
-        let first = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": uid}), 0).unwrap();
-        assert_eq!(first.erstattung, 180);
-    }
-
-    #[test]
-    fn stack_read_back_from_godot_json_keeps_the_money() {
-        // Godot's JSON turns every number into a float ("180.0").
-        let mut w = neu();
-        let r = tun(
-            &mut w,
-            json!({"art": "setzen", "teil": "sofa_solide", "x": 0.0, "z": 1.0}),
-            5000,
-        )
-        .unwrap();
-        let uid = r.stand.moebel[0].uid.clone();
-        let text = serde_json::to_string(&w)
-            .unwrap()
-            .replace("\"betrag\":180", "\"betrag\":180.0");
-        assert!(text.contains("180.0"));
-        let mut again = einrichtung::lesen(&serde_json::from_str(&text).unwrap());
-        let back = tun(&mut again, json!({"art": "zuruecknehmen", "ziel": uid}), 0).unwrap();
-        assert_eq!(back.erstattung, 180);
-    }
-
-    #[test]
-    fn surfaces_walls_and_stored_stack_round_trip() {
-        let mut w = neu();
-        let r = tun(
-            &mut w,
-            json!({"art": "oberflaeche", "oberflaeche": "boden_parkett"}),
-            5000,
-        )
-        .unwrap();
-        let alt = einrichtung::standard_stand(TYP).boden;
-        let back = tun(
-            &mut w,
-            json!({"art": "zuruecknehmen", "ziel": "oberflaeche:boden"}),
-            0,
-        )
-        .unwrap();
-        assert_eq!(back.erstattung, r.kosten);
-        assert_eq!(back.stand.boden, alt);
-        let wall = json!({"art": "wand_bauen", "wand_art": "voll", "x0": -1.0, "z0": 0.0, "x1": 1.0, "z1": 0.0});
-        let r = tun(&mut w, wall, 5000).unwrap();
-        let wuid = r.stand.waende.last().unwrap().uid.clone();
-        tun(&mut w, json!({"art": "wand_entfernen", "uid": wuid}), 0).unwrap();
-        let text = serde_json::to_value(&w).unwrap();
-        let mut again = einrichtung::lesen(&text);
-        assert_eq!(again.eintraege["a"].buchungen.len(), 2);
-        let back = tun(
-            &mut again,
-            json!({"art": "zuruecknehmen", "ziel": wuid}),
-            1000,
-        )
-        .unwrap();
-        assert!(back.stand.waende.iter().any(|x| x.uid == wuid));
-    }
-}
+#[path = "einrichtung_buchung_tests.rs"]
+mod tests;

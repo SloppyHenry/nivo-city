@@ -13,15 +13,18 @@ pub struct Probe {
     pub erstattung: i64,
 }
 
-/// Applies `aktionen` (one action or an array) in order to a copy of `stand` with cash `bar`.
+/// Applies `aktionen` (one action or an array) in order to a copy of `stand` with cash `bar`
+/// and the player's storage `lager` (stored pieces are placed for free).
 /// Stops at the first refused action; cash changes between the steps like on the server.
-pub fn probieren(stand: &Value, aktionen: &Value, bar: i64) -> Probe {
+pub fn probieren(stand: &Value, aktionen: &Value, bar: i64, lager: &Value) -> Probe {
     let typ = stand
         .get("typ")
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_string();
-    let mut w = einrichtung::lesen(&json!({ "eintraege": { "probe": stand } }));
+    let mut w = einrichtung::lesen(
+        &json!({ "eintraege": { "probe": stand }, "lager": { "probe": lager } }),
+    );
     let list: Vec<&Value> = match aktionen.as_array() {
         Some(arr) => arr.iter().collect(),
         None => vec![aktionen],
@@ -55,7 +58,7 @@ mod tests {
     #[test]
     fn free_spot_passes_and_costs_the_price() {
         let a = json!({"art": "setzen", "teil": "stuhl_billig", "x": -0.9, "z": 1.0, "rot": 0});
-        let p = probieren(&start(), &a, 1000);
+        let p = probieren(&start(), &a, 1000, &Value::Null);
         assert_eq!(p.fehler, "");
         assert_eq!(p.kosten, 15);
     }
@@ -64,12 +67,12 @@ mod tests {
     fn money_and_overlap_are_refused_with_reason() {
         let a = json!({"art": "setzen", "teil": "stuhl_billig", "x": -0.9, "z": 1.0, "rot": 0});
         assert_eq!(
-            probieren(&start(), &a, 3).fehler,
+            probieren(&start(), &a, 3, &Value::Null).fehler,
             "Dafür reicht dein Bargeld nicht"
         );
         let two = json!([a, a]);
         assert_eq!(
-            probieren(&start(), &two, 1000).fehler,
+            probieren(&start(), &two, 1000, &Value::Null).fehler,
             "Dort steht schon etwas"
         );
     }
@@ -82,7 +85,7 @@ mod tests {
             {"art": "setzen", "teil": "stuhl_billig", "x": -0.9, "z": 1.0, "rot": 0},
             {"art": "entfernen", "uid": "m1"}
         ]);
-        let p = probieren(&st, &a, 1000);
+        let p = probieren(&st, &a, 1000, &Value::Null);
         assert_eq!(p.fehler, "");
         assert_eq!(p.kosten, 15);
         assert!(p.erstattung >= 0);
