@@ -19,6 +19,7 @@ mod iroh_link;
 mod iroh_server;
 mod json_check;
 mod junction_gate;
+mod landscape;
 mod leben;
 mod mobil;
 mod namen;
@@ -28,8 +29,8 @@ mod street_clip;
 mod street_height;
 mod street_kind;
 mod street_profile;
-mod terrain_tools;
-mod water;
+pub(crate) mod terrain_tools;
+pub(crate) mod water;
 mod wetter;
 mod world_fast;
 

@@ -28,7 +28,7 @@ const SOFTEN: f32 = 0.6;
 const DIG_RADIUS: f32 = 1.5;
 
 /// Small deterministic random generator (xorshift32).
-pub struct Rng(u32);
+pub(crate) struct Rng(u32);
 
 impl Rng {
     pub fn new(seed: u32) -> Self {
@@ -43,13 +43,17 @@ impl Rng {
     }
 }
 
-/// Brush circle with lock mask and stroke-start heights: how much a cell may change.
-struct Area<'a> {
-    f: Field,
-    locked: &'a [u8],
-    base: &'a [f32],
-    p: (f32, f32),
-    radius: f32,
+/// Brush circle (or the whole map) with lock mask and start heights: how much a cell may
+/// change. `map` = whole map: weight 1 on every free cell, droplets never stop at a rim.
+pub(crate) struct Area<'a> {
+    pub f: Field,
+    pub locked: &'a [u8],
+    pub base: &'a [f32],
+    pub p: (f32, f32),
+    pub radius: f32,
+    pub max_change: f32,
+    pub lifetime: usize,
+    pub map: bool,
 }
 
 impl Area<'_> {
@@ -60,13 +64,16 @@ impl Area<'_> {
         if !free(self.locked, self.f.idx(ix, iz)) {
             return 0.0;
         }
+        if self.map {
+            return 1.0;
+        }
         falloff(dist(self.f.center(ix, iz), self.p), self.radius, 0.3)
     }
 
     /// Meters a cell may still move in direction `dir` (-1 cut, +1 fill). The limit
     /// shrinks with the circle weight `w`, so the edge tapers off smoothly.
     fn room(&self, h: &[f32], i: usize, dir: f32, w: f32) -> f32 {
-        (MAX_CHANGE * w - (h[i] - self.base[i]) * dir).max(0.0)
+        (self.max_change * w - (h[i] - self.base[i]) * dir).max(0.0)
     }
 
     /// Changes the cells around (u, v) by up to `amount` m in total (negative digs),
@@ -145,6 +152,9 @@ pub fn erode(
         base,
         p,
         radius,
+        max_change: MAX_CHANGE,
+        lifetime: LIFETIME,
+        map: false,
     };
     let mut rng = Rng::new(seed);
     let mut dug = Vec::with_capacity(LIFETIME * 9);
@@ -162,12 +172,12 @@ pub fn erode(
         );
         refund(h, &dug, left);
     }
-    thermal(h, &area, strength);
+    thermal(h, &area, strength, SOFTEN);
 }
 
 /// Sediment a droplet still carries at its end goes back to where it was dug, in
 /// proportion, so the stamp only moves material inside the circle.
-fn refund(h: &mut [f32], dug: &[(usize, f32)], left: f32) {
+pub(crate) fn refund(h: &mut [f32], dug: &[(usize, f32)], left: f32) {
     let total: f32 = dug.iter().map(|d| d.1).sum();
     if total <= 0.0 || left <= 0.0 {
         return;
@@ -179,11 +189,17 @@ fn refund(h: &mut [f32], dug: &[(usize, f32)], left: f32) {
 }
 
 /// Runs one droplet, noting dug cells in `dug`; returns the sediment left at the end.
-fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32, dug: &mut Vec<(usize, f32)>) -> f32 {
+pub(crate) fn droplet(
+    h: &mut [f32],
+    area: &Area,
+    mut u: f32,
+    mut v: f32,
+    dug: &mut Vec<(usize, f32)>,
+) -> f32 {
     let f = &area.f;
     let (mut du, mut dv, mut speed, mut water, mut sediment) =
         (0.0f32, 0.0f32, 1.0f32, 1.0f32, 0.0f32);
-    for _ in 0..LIFETIME {
+    for _ in 0..area.lifetime {
         let (here, gx, gz) = bilinear(f, h, u, v);
         du = du * INERTIA - gx * (1.0 - INERTIA);
         dv = dv * INERTIA - gz * (1.0 - INERTIA);
@@ -194,12 +210,17 @@ fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32, dug: &mut Vec<(us
         let (nu, nv) = (u + du / len, v + dv / len);
         let world = (f.ox + (nu + 0.5) * f.cell, f.oz + (nv + 0.5) * f.cell);
         let inside = nu >= 0.0 && nv >= 0.0 && nu <= (f.cols - 1) as f32;
-        if !inside || nv > (f.rows - 1) as f32 || dist(world, area.p) > area.radius * 0.8 {
+        let outside = !area.map && dist(world, area.p) > area.radius * 0.8;
+        if !inside || nv > (f.rows - 1) as f32 || outside {
             break;
         }
         let dh = bilinear(f, h, nu, nv).0 - here;
         // Water slows towards the rim, so the debris fan settles inside the circle.
-        let calm = falloff(dist(world, area.p), area.radius, 0.3);
+        let calm = if area.map {
+            1.0
+        } else {
+            falloff(dist(world, area.p), area.radius, 0.3)
+        };
         let cap = (-dh).max(MIN_SLOPE) * speed * water * CAPACITY * calm;
         if sediment > cap || dh > 0.0 {
             let want = if dh > 0.0 {
@@ -225,13 +246,22 @@ fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32, dug: &mut Vec<(us
 
 /// Moves material between neighbors in pairs: down steps steeper than [`TALUS`], and
 /// along the change against the stroke start so channels stay wide and soft.
-fn thermal(h: &mut [f32], area: &Area, strength: f32) {
+pub(crate) fn thermal(h: &mut [f32], area: &Area, strength: f32, soften: f32) {
     let f = &area.f;
-    let b = f.box_around(area.p, area.radius);
+    let b = if area.map {
+        f.box_of(
+            f.ox,
+            f.oz,
+            f.ox + f.cols as f32 * f.cell,
+            f.oz + f.rows as f32 * f.cell,
+        )
+    } else {
+        f.box_around(area.p, area.radius)
+    };
     let src = h.to_vec();
     let max_step = TALUS * f.cell;
     let rate = (SLUMP * strength).clamp(0.0, 0.5);
-    let soften = (SOFTEN * strength).clamp(0.0, 0.2);
+    let soften = (soften * strength).clamp(0.0, 0.2);
     for iz in b.z0..b.z1 {
         for ix in b.x0..b.x1 {
             let wi = area.weight(ix, iz);
