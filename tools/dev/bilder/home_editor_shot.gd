@@ -24,7 +24,7 @@ func _run() -> void:
 	_room = InteriorRoom.new()
 	add_child(_room)
 	_room.show_floor(model, model.floor_data(0, true))
-	var stand := HomeRules.view({}, "lokal", KEY)
+	var stand := _stand_with_table()
 	var furn := HomeFurnishing.new()
 	furn.apply(_room, stand)
 	var cam := Camera3D.new()
@@ -61,6 +61,7 @@ func _states() -> void:
 	_editor.set_tool(&"select")
 	ctx.select_one(str(first["uid"]))
 	await _snap("einrichten_auswahl.png")
+	await _on_top_and_drag()
 	_editor.set_tool(&"flaeche")
 	_editor.tool.hover_item("boden_parkett")
 	await _snap("einrichten_flaechen.png")
@@ -77,6 +78,37 @@ func _states() -> void:
 	HomeEditorFx.camera(ctx, &"top")
 	await _settle(40)
 	await _snap("einrichten_draufsicht.png")
+
+
+## Starter Spilunke plus a round table (something to put a lamp on).
+func _stand_with_table() -> Dictionary:
+	var homes: Dictionary = HomeRules.ensure({}, "lokal", KEY).get("wohnungen", {})
+	var table := {"art": "setzen", "teil": "esstisch_rund", "x": 0.16, "z": -2.45, "rot": 0}
+	var res := HomeRules.apply(homes, "lokal", KEY, table, 5000)
+	return res["stand"] if res.get("stand") is Dictionary else HomeRules.view({}, "lokal", KEY)
+
+
+## A lamp over a carrier, then a carrier dragged (with the lamp preview gone).
+func _on_top_and_drag() -> void:
+	var ctx := _editor.ctx
+	var carrier := {}
+	for raw: Variant in ctx.pieces():
+		if HomeEditorCarry.top_of(ctx.def_of(str((raw as Dictionary)["teil"]))) > 0.0:
+			carrier = raw
+			break
+	if carrier.is_empty():
+		return
+	_editor.set_tool(&"licht")
+	_editor.tool.choose("tischlampe_rund")
+	_editor.tool.motion(_screen(HomeEditorCtx.pos_of(carrier)))
+	await _snap("einrichten_auf_moebel.png")
+	_editor.set_tool(&"select")
+	var from := _screen(HomeEditorCtx.pos_of(carrier))
+	_editor.tool.press(from, false, false)
+	_editor.tool.motion(from + Vector2(-40.0, 20.0))
+	await _snap("einrichten_ziehen.png")
+	_editor.tool.cancel()
+	ctx.clear_selection()
 
 
 ## Moves the piece in hand over the floor until the rules take it.
