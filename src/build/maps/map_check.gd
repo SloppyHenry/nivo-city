@@ -1,42 +1,126 @@
 class_name MapCheck
 extends RefCounted
-## "Ready to play?" check: errors block, warnings don't; pure, based on [MapData].
+## Map check of the editor: findings {id, severity, text, where} with severity `fehler` or
+## `hinweis`; `where` is [constant Vector2.INF] without a place. The rules over the whole
+## map run natively (`MapCheckNative`, texts in [MapCheckText]); without the library
+## [MapCheckLegacy] checks start, network and grades. Nothing blocks: errors are only shown.
+##
+## Two halves so the editor can check in the background ([MapCheckJob]):
+## [method prepare] reads the map on the main thread, [method finish] runs anywhere.
 
-const NEAR_START := 30.0
-const START_MAX_DIST := 40.0
+const NATIVE := &"MapCheckNative"
 const MIN_HOUSES := 20
-const DEFAULT_GRADE := 0.12
-const STEEP_FACTOR := 1.5
+## Map features of the format (`braucht`), where the game has them.
+const FEATURES_SCRIPT := "res://src/world/maps/map_features.gd"
+
+## Can be switched off in tests (GDScript fallback).
+static var native_enabled := true
+static var _known: Variant = null
 
 
-## All findings: {id, severity, text, where}; `where` is Vector2.INF without a location.
-static func run(map: MapData, generated_count: int = -1) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+static func native() -> bool:
+	return native_enabled and ClassDB.class_exists(NATIVE)
+
+
+## Everything in one go (tests, save and play hints). [param field] is the live terrain;
+## without it the map's own terrain is decoded. [param extra_bytes]: size of the image files
+## that go into the map bundle next to `karte.json`.
+static func run(
+	map: MapData, generated_count: int = -1, field: HeightField = null, extra_bytes: int = 0
+) -> Array[Dictionary]:
+	return finish(prepare(map, generated_count, field, extra_bytes))
+
+
+## Main-thread part: a snapshot of the map and the packed input of the native check.
+static func prepare(
+	map: MapData, generated_count: int = -1, field: HeightField = null, extra_bytes: int = 0
+) -> Dictionary:
+	var pre: Array[Dictionary] = []
+	var job := {"pre": pre}
 	if map == null:
-		_note(out, &"datei", &"fehler", "Keine Karte geladen.")
-		return out
-	var err := MapValidator.validate(MapCodec.to_dict(map))
-	if not err.is_empty():
-		var text := "Karte ungültig: %s" % err[0]
-		_note(out, &"datei", &"fehler", text)
-		_note(out, &"ungueltig", &"fehler", text)
-	var idx := MapGeometry.node_index(map)
-	var ps := map.player_start
-	var start := Vector2(float(ps.get("x", 0.0)), float(ps.get("z", 0.0)))
-	if not _has_start(map, start):
-		_note(out, &"kein_start", &"fehler", "Kein Start an einer Straße.", start)
-	_check_components(map, idx, start, out)
-	_check_grades(map, idx, out)
-	_check_dead_ends(map, idx, out)
+		_note(job["pre"], &"datei", &"fehler", "Keine Karte geladen.")
+		return job
+	job["doc"] = MapCodec.to_dict(map).duplicate(true)
+	job["extra"] = extra_bytes
+	job["known"] = known_features()
+	if field == null and not map.terrain.is_empty():
+		field = TerrainCodec.decode(map.terrain)
+	if native():
+		job["input"] = MapCheckPack.pack(map, field)
+	else:
+		MapCheckLegacy.rules(map, job["pre"])
 	if map.buildings_placed.size() + maxi(generated_count, 0) < MIN_HOUSES:
-		_note(out, &"zu_wenig_haeuser", &"warnung", "Zu wenig Häuser: unter %d." % MIN_HOUSES)
+		var text := "Zu wenig Häuser: unter %d." % MIN_HOUSES
+		_note(job["pre"], &"zu_wenig_haeuser", &"hinweis", text)
 	var budget := MapBudget.measure(map, generated_count)
 	var pct := float(budget["werte"].get("gesamt", 0.0))
 	if pct > MapBudget.ERROR_PERCENT:
-		_note(out, &"budget", &"fehler", "Budget überschritten: %s" % budget["text"])
+		_note(job["pre"], &"budget", &"fehler", "Budget überschritten: %s" % budget["text"])
 	elif pct >= MapBudget.WARN_PERCENT:
-		_note(out, &"budget", &"warnung", "Budget knapp: %s" % budget["text"])
+		_note(job["pre"], &"budget", &"hinweis", "Budget knapp: %s" % budget["text"])
+	return job
+
+
+## Thread-safe part: file check, native rules and bundle size; errors first.
+static func finish(job: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var doc: Dictionary = job.get("doc", {})
+	if not doc.is_empty():
+		var err := MapValidator.validate(doc)
+		if not err.is_empty():
+			_note(out, &"ungueltig", &"fehler", "Karte ungültig: %s" % err[0])
+		_check_size(doc, int(job.get("extra", 0)), out)
+		_check_features(doc, job.get("known", []) as Array, out)
+	if job.has("input"):
+		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
+		out.append_array(MapCheckText.findings(raw))
+	out.append_array(job["pre"] as Array[Dictionary])
+	return sorted(out)
+
+
+## Errors before hints; otherwise in the order found.
+static func sorted(list: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for sev: StringName in [&"fehler", &"hinweis"]:
+		for e: Dictionary in list:
+			if e.get("severity") == sev:
+				out.append(e)
 	return out
+
+
+## The map must fit into a map bundle ([constant MapBundle.MAX_BYTES], `karte.json` as saved
+## plus the image files).
+static func _check_size(doc: Dictionary, extra: int, out: Array[Dictionary]) -> void:
+	var bytes := JSON.stringify(doc, "\t", false).to_utf8_buffer().size() + extra
+	if bytes > MapBundle.MAX_BYTES:
+		var mb := float(bytes) / 1048576.0
+		var limit := float(MapBundle.MAX_BYTES) / 1048576.0
+		var size := ("%.1f" % mb).replace(".", ",")
+		var text := "Karte zu groß für das Kartenbündel: %s MB von %d MB." % [size, roundi(limit)]
+		_note(out, &"zu_gross", &"fehler", text)
+
+
+## Feature names this game understands (`MapFeatures.KNOWN` where the game has map
+## features, otherwise none). Main thread only (loads the script).
+static func known_features() -> Array:
+	if _known == null:
+		_known = []
+		if ResourceLoader.exists(FEATURES_SCRIPT):
+			var known: Variant = (load(FEATURES_SCRIPT) as Script).get(&"KNOWN")
+			if known is Array:
+				_known = (known as Array).duplicate()
+	return _known
+
+
+## A map that needs a feature this game doesn't know is reported, never changed.
+static func _check_features(doc: Dictionary, known: Array, out: Array[Dictionary]) -> void:
+	var need: Variant = doc.get("braucht", [])
+	if not need is Array:
+		return
+	for f: Variant in need as Array:
+		if not str(f) in known:
+			var text := "Karte braucht das Merkmal „%s“, das dieses Spiel nicht kennt." % str(f)
+			_note(out, &"merkmal_unbekannt", &"fehler", text)
 
 
 static func _note(
@@ -46,231 +130,22 @@ static func _note(
 
 
 static func has_errors(list: Array[Dictionary]) -> bool:
+	return error_count(list) > 0
+
+
+static func error_count(list: Array[Dictionary]) -> int:
+	var n := 0
 	for e: Dictionary in list:
 		if e.get("severity") == &"fehler":
-			return true
-	return false
+			n += 1
+	return n
 
 
-## The start is set (flag `gesetzt` or away from the placeholder); otherwise near a street.
-static func _has_start(map: MapData, start: Vector2) -> bool:
-	if bool(map.player_start.get("gesetzt", false)):
-		return true
-	var rot := absf(float(map.player_start.get("rot", 0.0)))
-	var placeholder := start.is_equal_approx(Vector2.ZERO) and rot < 0.001
-	var near := _nearest(map, start)
-	if near.is_empty():
-		return false
-	var dist: float = (near["pos"] as Vector2).distance_to(start)
-	return dist <= (NEAR_START if placeholder else START_MAX_DIST)
-
-
-## Drivable segments are streets or bridges (no tracks/park paths).
-static func _drivable(seg: Dictionary) -> bool:
-	return str(seg.get("kind", "")) in ["strasse", "bruecke"]
-
-
-## Nearest point on a drivable street (bridges too) to [p].
-static func _nearest(map: MapData, p: Vector2) -> Dictionary:
-	var idx := MapGeometry.node_index(map)
-	var best: Dictionary = {}
-	var best_d := INF
-	for seg: Dictionary in map.segments:
-		if not _drivable(seg):
-			continue
-		var line := MapGeometry.polyline(seg, idx)
-		for i: int in range(line.size() - 1):
-			var a := line[i]
-			var b := line[i + 1]
-			var q := Geometry2D.get_closest_point_to_segment(p, a, b)
-			var d := q.distance_squared_to(p)
-			if d < best_d and a.distance_squared_to(b) > 0.0001:
-				best_d = d
-				best = {"pos": q}
-	return best
-
-
-static func _check_components(
-	map: MapData, idx: Dictionary, start: Vector2, out: Array[Dictionary]
-) -> void:
-	var parent: Dictionary = {}
-	var ordered: Array[Dictionary] = _unite_polylines(map, idx, parent)
-	var groups: Dictionary = {}
-	var best_root := ""
-	var best_count := 0
-	for item: Dictionary in ordered:
-		var root := _find(parent, str(item["root"]))
-		groups[root] = int(groups.get(root, 0)) + 1
-		if int(groups[root]) > best_count:
-			best_count = int(groups[root])
-			best_root = root
-	if groups.size() < 2:
-		return
-	var start_root := _root_near(map, parent, start)
-	for item: Dictionary in ordered:
-		var root := _find(parent, str(item["root"]))
-		if root == start_root:
-			continue
-		if root == best_root and not start_root.is_empty():
-			continue
-		var p: Array[Vector2] = item["points"]
-		var where := p[p.size() / 2] if p.size() > 0 else Vector2.INF
-		_note(out, &"getrennte_teile", &"fehler", "Abgetrenntes Straßenstück.", where)
-		return
-
-
-## Connects streets into components: shared nodes and real crossings.
-static func _unite_polylines(
-	map: MapData, idx: Dictionary, parent: Dictionary
-) -> Array[Dictionary]:
-	var ordered: Array[Dictionary] = []
-	var grid: Dictionary = {}
-	var seen_edges: Dictionary = {}
-	for seg: Dictionary in map.segments:
-		if not _drivable(seg):
-			continue
-		var line := MapGeometry.polyline(seg, idx)
-		if line.size() < 2:
-			continue
-		var keys: Array[String] = []
-		for p: Vector2 in line:
-			keys.append(_ensure(parent, _point_key(p)))
-		for end: int in [0, line.size() - 1]:
-			var plaza := MapPlazaLinks.index_at(map, line[end])
-			if plaza >= 0:
-				_union(parent, keys[end], _ensure(parent, "platz%d" % plaza))
-		for j: int in range(keys.size() - 1):
-			_union(parent, keys[j], keys[j + 1])
-			_index_edge(grid, seen_edges, line[j], line[j + 1])
-		var pts: Array[Vector2] = []
-		for p: Vector2 in line:
-			pts.append(p)
-		ordered.append({"root": keys[0], "points": pts})
-	_unite_crossings(grid, parent)
-	return ordered
-
-
-static func _point_key(p: Vector2) -> String:
-	return "%d:%d" % [roundi(p.x * 10.0), roundi(p.y * 10.0)]
-
-
-## Spatial grid: only nearby edge pair candidates instead of all street pairs.
-static func _index_edge(grid: Dictionary, seen: Dictionary, a: Vector2, b: Vector2) -> void:
-	var ka := _point_key(a)
-	var kb := _point_key(b)
-	var sig := (ka + "|" + kb) if ka < kb else (kb + "|" + ka)
-	if seen.has(sig):
-		return
-	seen[sig] = true
-	var cell := 16.0
-	var x0 := floori((minf(a.x, b.x) - 1.0) / cell)
-	var x1 := floori((maxf(a.x, b.x) + 1.0) / cell)
-	var y0 := floori((minf(a.y, b.y) - 1.0) / cell)
-	var y1 := floori((maxf(a.y, b.y) + 1.0) / cell)
-	for x: int in range(x0, x1 + 1):
-		for y: int in range(y0, y1 + 1):
-			var key := "%d:%d" % [x, y]
-			if not grid.has(key):
-				grid[key] = []
-			(grid[key] as Array).append({"a": a, "b": b})
-
-
-static func _unite_crossings(grid: Dictionary, parent: Dictionary) -> void:
-	for cell_key: String in grid:
-		var edges: Array = grid[cell_key]
-		for i: int in edges.size():
-			for j: int in range(i + 1, edges.size()):
-				var e: Dictionary = edges[i]
-				var f: Dictionary = edges[j]
-				if _touch(e["a"], e["b"], f["a"], f["b"]):
-					_union(parent, _point_key(e["a"]), _point_key(f["a"]))
-
-
-static func _touch(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool:
-	var p := Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c)
-	return (
-		_intersect(a, b, c, d)
-		or p <= 0.5
-		or (Geometry2D.get_closest_point_to_segment(a, c, d).distance_to(a) <= 0.5)
-	)
-
-
-static func _intersect(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool:
-	var r := b - a
-	var s := d - c
-	var denom := r.x * s.y - r.y * s.x
-	if absf(denom) < 1e-9:
-		return false
-	var t := ((c - a).x * s.y - (c - a).y * s.x) / denom
-	var u := ((c - a).x * r.y - (c - a).y * r.x) / denom
-	return t >= -1e-4 and t <= 1.0001 and u >= -1e-4 and u <= 1.0001
-
-
-static func _find(parent: Dictionary, x: String) -> String:
-	var v := x
-	while str(parent[v]) != v:
-		v = str(parent[v])
-	return v
-
-
-static func _ensure(parent: Dictionary, key: String) -> String:
-	if not parent.has(key):
-		parent[key] = key
-	return key
-
-
-static func _union(parent: Dictionary, a: String, b: String) -> void:
-	var ra := _find(parent, a)
-	var rb := _find(parent, b)
-	if ra != rb:
-		parent[rb] = ra
-
-
-## Component of the start point, if a street is within reach.
-static func _root_near(map: MapData, parent: Dictionary, start: Vector2) -> String:
-	var near := _nearest(map, start)
-	if near.is_empty():
+## Short line for the status bar after saving or before playing; "" without errors.
+static func summary(list: Array[Dictionary]) -> String:
+	var n := error_count(list)
+	if n == 0:
 		return ""
-	var pos: Vector2 = near["pos"]
-	return _find(parent, _ensure(parent, _point_key(pos)))
-
-
-static func _check_grades(map: MapData, idx: Dictionary, out: Array[Dictionary]) -> void:
-	var limit := DEFAULT_GRADE
-	if not map.max_grade.is_empty() and map.max_grade[0] > 0.0:
-		limit = map.max_grade[0]
-	var heights: Dictionary = {}
-	for n: Dictionary in map.nodes:
-		heights[int(n["id"])] = float(n.get("y", 0.0))
-	var worst := 0.0
-	var where := Vector2.INF
-	for seg: Dictionary in map.segments:
-		if not _drivable(seg):
-			continue
-		var line := MapGeometry.polyline(seg, idx)
-		var ys: Array[float] = [float(heights.get(int(seg["a"]), 0.0))]
-		for pt: Array in seg.get("points", []):
-			ys.append(float(pt[2]))
-		ys.append(float(heights.get(int(seg["b"]), 0.0)))
-		if ys.size() != line.size():
-			continue
-		var grade := 0.0
-		for i: int in line.size() - 1:
-			var dy := absf(ys[i + 1] - ys[i])
-			var run := line[i].distance_to(line[i + 1])
-			if run > 0.0001:
-				grade = maxf(grade, dy / run)
-		if grade <= limit or grade <= worst:
-			continue
-		worst = grade
-		where = line[line.size() / 2] if line.size() > 0 else Vector2.INF
-	if worst > 0.0:
-		var sev := &"warnung" if worst <= limit * STEEP_FACTOR else &"fehler"
-		var text := "Steigung %.1f %% > Grenze." % (worst * 100.0)
-		_note(out, &"zu_steil", sev, text, where)
-
-
-static func _check_dead_ends(map: MapData, idx: Dictionary, out: Array[Dictionary]) -> void:
-	var found := MapDeadEnds.find(map, idx)
-	if not found.is_empty():
-		_note(out, &"sackgassen", &"warnung", "%d Sackgassen" % found.size(), found[0])
+	if n == 1:
+		return "Karte hat 1 Fehler (P zeigt ihn)."
+	return "Karte hat %d Fehler (P zeigt die Liste)." % n

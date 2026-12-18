@@ -126,16 +126,16 @@ static func fix_bridge(map: MapData) -> void:
 static func drop_islands(map: MapData) -> int:
 	var idx := MapGeometry.node_index(map)
 	var parent := {}
-	var ordered := MapCheck._unite_polylines(map, idx, parent)
+	var ordered := MapCheckLegacy._unite_polylines(map, idx, parent)
 	var drivable: Array[Dictionary] = []
 	for s: Dictionary in map.segments:
-		if MapCheck._drivable(s) and MapGeometry.polyline(s, idx).size() >= 2:
+		if MapCheckLegacy._drivable(s) and MapGeometry.polyline(s, idx).size() >= 2:
 			drivable.append(s)
 	var size := {}
 	var length := {}
 	var roots: Array[String] = []
 	for i: int in ordered.size():
-		var r := MapCheck._find(parent, str(ordered[i]["root"]))
+		var r := MapCheckLegacy._find(parent, str(ordered[i]["root"]))
 		roots.append(r)
 		size[r] = int(size.get(r, 0)) + 1
 		length[r] = float(length.get(r, 0.0)) + _length(MapGeometry.polyline(drivable[i], idx))

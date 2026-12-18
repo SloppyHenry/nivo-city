@@ -21,6 +21,7 @@ mod json_check;
 mod junction_gate;
 mod landscape;
 mod leben;
+mod map_check;
 mod mobil;
 mod namen;
 mod qr_code;

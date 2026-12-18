@@ -67,7 +67,7 @@ func test_broken_map_finds_all_categories() -> void:
 	assert_true(ids.has("kein_start"), str(ids))
 	assert_true(ids.has("getrennte_teile"), str(ids))
 	assert_true(ids.has("zu_steil"), str(ids))
-	assert_true(ids.has("sackgassen"), str(ids))
+	assert_true(ids.has("lose_enden"), str(ids))
 	assert_true(ids.has("zu_wenig_haeuser"), str(ids))
 	assert_true(ids.has("budget"), str(ids))
 	assert_true(MapCheck.has_errors(list))
@@ -106,7 +106,7 @@ func test_cross_is_playable_and_neontal_check_is_fast() -> void:
 	assert_true(ms < 200.0, "Neontal-Prüfung zu langsam: %.1f ms" % ms)
 	assert_true(list is Array[Dictionary])
 	for e: Dictionary in list:
-		assert_true(e.get("severity") == &"fehler" or e.get("severity") == &"warnung")
+		assert_true(e.get("severity") == &"fehler" or e.get("severity") == &"hinweis")
 
 
 func test_budget_is_calibrated_and_text_is_german() -> void:
