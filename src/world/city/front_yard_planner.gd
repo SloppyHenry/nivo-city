@@ -9,16 +9,16 @@ const MIN_SETBACK := 1.6
 ## Spacing of the plants along the facade (m).
 const SPACING := 4.0
 const MODELS: Array = [
-	"buesche/hortensie",
-	"buesche/kugelbusch",
-	"buesche/flieder",
-	"buesche/buchs_kugel",
-	"blumen/beet_rund",
-	"blumen/rosen",
-	"blumen/margeriten",
-	"blumen/pflanzkuebel",
-	"gras/grasbuechel_wild",
-	"gras/ziergras",
+	"buesche/hortensie_s0",
+	"buesche/kugelbusch_s0",
+	"buesche/flieder_s0",
+	"buesche/buchs_kugel_s0",
+	"blumen/beet_rund_s0",
+	"blumen/rosen_s0",
+	"blumen/margeriten_s0",
+	"blumen/pflanzkuebel_s0",
+	"gras/grasbuechel_wild_s0",
+	"gras/ziergras_s0",
 ]
 
 

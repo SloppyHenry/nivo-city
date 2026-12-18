@@ -10,7 +10,9 @@ extends RefCounted
 const LAMP := "strasse/laterne_alt"
 const BENCH := "strasse/parkbank"
 const BIN := "strasse/muelleimer"
-const BEDS: Array = ["blumen/beet_rund", "blumen/beet_lang", "blumen/rosen", "blumen/tulpen"]
+const BEDS: Array = [
+	"blumen/beet_rund_s0", "blumen/beet_lang_s0", "blumen/rosen_s0", "blumen/tulpen_s0"
+]
 const FEATURES: Array = [
 	"park/pavillon",
 	"park/picknicktisch",
@@ -37,9 +39,9 @@ const TREES: Dictionary = {
 	"baeume/neonbaum_s0": 0.4,
 }
 const BUSHES: Array = [
-	"buesche/kugelbusch", "buesche/rhododendron", "buesche/flieder", "buesche/hortensie"
+	"buesche/kugelbusch_s0", "buesche/rhododendron_s0", "buesche/flieder_s0", "buesche/hortensie_s0"
 ]
-const GRASS: Array = ["gras/grasbuechel_wild", "gras/grasbuechel_lang", "gras/ziergras"]
+const GRASS: Array = ["gras/grasbuechel_wild_s0", "gras/grasbuechel_lang_s0", "gras/ziergras_s0"]
 ## Spacings (m): lamps along the paths, a bench every two lamps,
 ## side offset from the path center, trees, bushes at the edge, free strip at the path.
 const LAMP_STEP := 24.0
