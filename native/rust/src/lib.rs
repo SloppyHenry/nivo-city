@@ -20,6 +20,7 @@ mod iroh_server;
 mod json_check;
 mod junction_gate;
 mod leben;
+mod map_check;
 mod mobil;
 mod namen;
 mod qr_code;

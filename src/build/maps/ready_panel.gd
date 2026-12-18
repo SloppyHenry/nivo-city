@@ -1,28 +1,37 @@
 class_name ReadyPanel
 extends PanelContainer
-## "Ready to play?" panel: list of issues with jump, budget and play button.
-## Every issue is its own control with a fixed name so input tests can click it.
+## "Karte prüfen" window: list of the findings (severity, one-liner, place). Choosing a
+## finding flies the camera there and marks the spot; the list follows changes in the
+## background ([MapCheckJob]). Errors never block playing. Every finding is a button with a
+## fixed name so input tests and the gamepad (D-pad, A) can reach it.
 
 signal play_pressed
 signal closed
 
 const FONT_SIZE := 8
-const HINT_OK := "Karte spielbereit."
-const HINT_ERRORS := "Fehler beheben, dann erneut prüfen."
+const LIST_SIZE := Vector2(300.0, 120.0)
+const HINT_OK := "Keine Fehler: Karte spielbereit."
+const HINT_ERRORS := "Fund wählen: die Kamera fährt hin. Fehler beheben, die Liste folgt."
+const HINT_BUSY := "Prüfe …"
 
 var session: MapSession
 var cam: BuildCamera
 var generated_count: int = -1
+var job: MapCheckJob
+var marker: MapCheckMarker
+## Ground height at a place (xz) for the mark; null = 0.
+var ground: Callable
 var last_check_ms := 0.0
 var issues: Array[Dictionary] = []
 var playable := false
+## Index of the chosen finding, -1 = none.
+var selected := -1
 
 var _liste: VBoxContainer
+var _count: Label
 var _hint: Label
 var _budget: Label
 var _spielen: Button
-var _jump_buttons: Array[Button] = []
-var _jump_targets: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -30,18 +39,22 @@ func _ready() -> void:
 	name = "ReadyPanel"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(300.0, 120.0)
+	custom_minimum_size = Vector2(320.0, 120.0)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	var box := VBoxContainer.new()
 	box.name = "Inhalt"
 	add_child(box)
-	_label(box, "Titel", "SPIELBEREIT?")
+	var head := HBoxContainer.new()
+	head.name = "Kopf"
+	box.add_child(head)
+	_label(head, "Titel", "KARTE PRÜFEN").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_count = _label(head, "Zaehler", "")
 	var scroll := ScrollContainer.new()
 	scroll.name = "ScrollMaengel"
-	scroll.custom_minimum_size = Vector2(290.0, 70.0)
+	scroll.custom_minimum_size = LIST_SIZE
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_liste = VBoxContainer.new()
 	_liste.name = "ListeMaengel"
-	_liste.custom_minimum_size = Vector2(280.0, 0.0)
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_liste)
 	box.add_child(scroll)
@@ -50,14 +63,17 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.name = "BtnZeile"
 	box.add_child(row)
-	_button(row, "BtnNochmal", "Nochmal prüfen", refresh)
+	_button(row, "BtnNochmal", "Nochmal prüfen", check_now)
 	_spielen = _button(row, "BtnSpielen", "Spielen", func() -> void: play_pressed.emit())
 	_button(row, "BtnSchliessen", "Schließen", func() -> void: close())
+	if job == null:
+		job = MapCheckJob.new()
+	job.done.connect(_on_done)
 
 
 func open() -> void:
 	show()
-	refresh()
+	check_now()
 	_recenter.call_deferred()
 	_focus.call_deferred()
 
@@ -73,25 +89,49 @@ func _recenter() -> void:
 
 func close() -> void:
 	visible = false
+	if marker != null:
+		marker.hide_mark()
 	closed.emit()
 
 
-## Rechecks the map and builds the display; the duration is recorded in ms.
+## Every frame from the wiring: re-checks in the background while the list is open.
+func tick(delta: float) -> void:
+	if job != null:
+		job.tick(delta, visible)
+
+
+## Starts a check in the background; the list updates when it is done.
+func check_now() -> void:
+	_sync_job()
+	_hint.text = HINT_BUSY
+	job.start()
+
+
+## Checks at once and waits for the result (tests, scripts).
 func refresh() -> void:
-	var map: MapData = null if session == null else session.map
-	var t0 := Time.get_ticks_usec()
-	issues = MapCheck.run(map, generated_count)
-	last_check_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_sync_job()
+	job.start()
+	job.wait()
+
+
+func _sync_job() -> void:
+	job.map = null if session == null else session.map
+	job.generated_count = generated_count
+
+
+func _on_done(list: Array[Dictionary]) -> void:
+	issues = list
+	last_check_ms = job.last_ms
 	playable = not MapCheck.has_errors(issues)
-	var warn := false
-	for e: Dictionary in issues:
-		warn = warn or e.get("severity") == &"warnung"
-	_spielen.disabled = not playable
-	_spielen.text = "Trotzdem spielen" if warn and playable else "Spielen"
-	_hint.text = HINT_OK if playable and not warn else HINT_ERRORS
-	_hint.add_theme_color_override(
-		&"font_color", NeonPalette.NEON_GREEN if playable and not warn else NeonPalette.NEON_YELLOW
+	var errors := MapCheck.error_count(issues)
+	var hints := issues.size() - errors
+	_count.text = "%d Fehler · %d Hinweise" % [errors, hints]
+	_count.add_theme_color_override(
+		&"font_color", NeonPalette.SIGNAL_RED if errors > 0 else NeonPalette.NEON_GREEN
 	)
+	_spielen.text = "Spielen" if playable else "Trotzdem spielen"
+	_hint.text = HINT_OK if playable else HINT_ERRORS
+	var map: MapData = job.map
 	_budget.text = MapBudget.text_for(
 		MapBudget.measure(map, generated_count).get("werte", {}) as Dictionary
 	)
@@ -99,42 +139,85 @@ func refresh() -> void:
 
 
 func _build_list() -> void:
+	var keep := selected
 	for c: Node in _liste.get_children():
+		_liste.remove_child(c)
 		c.queue_free()
-	_jump_buttons.clear()
-	_jump_targets.clear()
+	selected = -1
 	if issues.is_empty():
-		_label(_liste, "EintragMangel_0", "✓ Keine Mängel gefunden.")
+		_label(_liste, "EintragMangel_0", "✓ Keine Funde.")
 		return
 	for i: int in issues.size():
-		var e: Dictionary = issues[i]
-		_add_issue(i, e)
+		_add_issue(i, issues[i])
+	if keep >= 0 and keep < issues.size():
+		_mark_row(keep)
 
 
 func _add_issue(i: int, e: Dictionary) -> void:
 	var fehler: bool = e.get("severity") == &"fehler"
-	var row := HBoxContainer.new()
-	row.name = "EintragMangel_%d" % i
-	var text := Label.new()
-	text.name = "TextMangel_%d" % i
-	text.text = "%s %s" % ["✖" if fehler else "▲", str(e.get("text", ""))]
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.custom_minimum_size = Vector2(300.0, 0.0)
-	text.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	text.add_theme_color_override(
+	var where: Vector2 = e.get("where", Vector2.INF)
+	var parts: Array[String] = [
+		"✖" if fehler else "▲",
+		MapCheckText.severity_name(e.get("severity", &"hinweis")),
+		"·",
+		str(e.get("text", ""))
+	]
+	var place := MapCheckText.place(where)
+	if not place.is_empty():
+		parts.append("(%s)" % place)
+	var b := _button(_liste, "EintragMangel_%d" % i, " ".join(parts), select.bind(i))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(LIST_SIZE.x - 12.0, 0.0)
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_color_override(
 		&"font_color", NeonPalette.SIGNAL_RED if fehler else NeonPalette.SIGNAL_YELLOW
 	)
-	row.add_child(text)
+
+
+## Chooses finding [param i]: the camera flies there and the spot is marked.
+func select(i: int) -> void:
+	if i < 0 or i >= issues.size():
+		return
+	_mark_row(i)
+	var e := issues[i]
 	var where: Vector2 = e.get("where", Vector2.INF)
-	if is_finite(where.x) and is_finite(where.y):
-		var b := _button(row, "BtnHinspringen_%d" % i, "Hinspringen", func() -> void: fly_to(where))
-		_jump_buttons.append(b)
-		_jump_targets.append(where)
-	_liste.add_child(row)
+	if not (is_finite(where.x) and is_finite(where.y)):
+		if marker != null:
+			marker.hide_mark()
+		return
+	fly_to(where)
+	if marker != null:
+		var y: float = ground.call(where) if ground.is_valid() else 0.0
+		marker.show_at(where, y, e.get("severity") == &"fehler")
 
 
-## Jumps to the issue; the panel stays open.
+func _mark_row(i: int) -> void:
+	selected = i
+	for c: Node in _liste.get_children():
+		if c is Control:
+			(c as Control).modulate = Color(1.4, 1.4, 1.4) if c.name == "EintragMangel_%d" % i else Color.WHITE
+
+
+## Gamepad D-pad in the list: one finding per step instead of whole pages.
+func pad_move(dir: Vector2i) -> bool:
+	if dir.y == 0 or issues.is_empty():
+		return false
+	var focused := get_viewport().gui_get_focus_owner()
+	var at := -1
+	if focused != null and focused.get_parent() == _liste:
+		at = focused.get_index()
+	if at < 0 and dir.y > 0:
+		return false
+	var last := _liste.get_child_count() - 1
+	var next := last if at < 0 else clampi(at + dir.y, 0, last)
+	if next == at:
+		return false
+	(_liste.get_child(next) as Control).grab_focus()
+	return true
+
+
+## Jumps to the place; the window stays open.
 func fly_to(where: Vector2) -> void:
 	if cam != null:
 		cam.fly_to(where)

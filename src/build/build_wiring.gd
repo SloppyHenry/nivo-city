@@ -16,6 +16,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.houses = m.houses
 	h.terrain = m.terrain
 	h.water.setup(m)
+	m.b6.set_terrain(func() -> HeightField: return m.terrain.field)
 	h.cam = m.cam
 	h.play = m.b6.request_play
 	h.to_build = m.enter_build
