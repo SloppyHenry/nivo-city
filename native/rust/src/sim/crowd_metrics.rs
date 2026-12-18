@@ -1,0 +1,206 @@
+//! Measures how alive and how clumped the crowd is in the synthetic quarter
+//! ([`super::crowd_testcity`]): biggest bunch of people outside queues, time spent
+//! standing for no reason, squeeze-throughs, people per waiting corner and how close
+//! they stand, share of passers-by heading somewhere.
+//!
+//! `cargo test --release measure_quarter -- --ignored --nocapture` prints the numbers.
+
+use std::collections::HashMap;
+
+use super::crowd::{Crowd, State};
+use super::crowd_dogs;
+use super::crowd_places::Pose;
+use super::crowd_social::offset;
+use super::crowd_testcity::{city, tick_lights};
+use super::crowd_visits::{self, Stage};
+
+/// Radius (m) of a bunch.
+const BUNCH: f32 = 3.0;
+/// Pace below which a walking person counts as standing.
+const STILL: f64 = 0.05;
+
+#[derive(Default, Debug)]
+pub struct Metrics {
+    /// Most people within [`BUNCH`] of one person outside queues (max and mean of samples).
+    pub bunch_max: usize,
+    pub bunch_mean: f32,
+    /// Share of person-samples standing without a reason.
+    pub idle: f32,
+    /// Squeeze-throughs per person and minute.
+    pub squeezes: f32,
+    /// People per waiting corner (mean, max) and mean distance to the nearest other
+    /// waiting person at that corner (m).
+    pub corner_mean: f32,
+    pub corner_max: usize,
+    pub corner_gap: f32,
+    /// Share of passer-by samples with a place to go to (or being at it).
+    pub purpose: f32,
+    /// Places holding more people than they have room for (samples).
+    pub overbooked: usize,
+}
+
+fn lead(c: &Crowd, i: usize) -> usize {
+    c.walkers[i].follow.map_or(i, |(l, _)| l)
+}
+
+fn seen_at(c: &Crowd, i: usize) -> [f32; 2] {
+    let o = offset(c, i);
+    [c.walkers[i].pos[0] + o[0], c.walkers[i].pos[1] + o[1]]
+}
+
+/// Whether person `i` stands still for a reason one can see.
+pub fn has_reason(c: &Crowd, i: usize) -> bool {
+    let l = lead(c, i);
+    let w = &c.walkers[l];
+    w.visit.is_some()
+        || w.state == State::Wait
+        || crowd_dogs::busy(c, l)
+        || w.soc.greet_left > 0.0
+        || c.walkers[i].hit.holds()
+}
+
+fn standing(c: &Crowd, i: usize) -> bool {
+    let w = &c.walkers[lead(c, i)];
+    !w.moving || w.soc.pace < STILL
+}
+
+fn queued(c: &Crowd, i: usize) -> bool {
+    c.walkers[lead(c, i)]
+        .visit
+        .as_ref()
+        .is_some_and(|v| v.stage == Stage::Line)
+}
+
+/// Passer-by `i` (leader, no day plan) has a place to go to.
+pub fn purposeful(c: &Crowd, i: usize) -> bool {
+    let w = &c.walkers[i];
+    w.visit.is_some()
+}
+
+#[derive(Default)]
+struct Sums {
+    samples: usize,
+    bunch: usize,
+    still: usize,
+    idle: usize,
+    corners: usize,
+    waiting: usize,
+    gap: f32,
+    gaps: usize,
+    passers: usize,
+    with_goal: usize,
+}
+
+/// One sample of the crowd into `s` and `m`.
+fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
+    let n = c.walkers.len();
+    let shown: Vec<usize> = (0..n)
+        .filter(|&i| !c.walkers[i].parked && crowd_visits::pose(c, i).0 != Pose::Inside)
+        .collect();
+    let at: Vec<[f32; 2]> = (0..n).map(|i| seen_at(c, i)).collect();
+    let free: Vec<usize> = shown.iter().copied().filter(|&i| !queued(c, i)).collect();
+    let mut most = 0;
+    for &i in &free {
+        let k = free
+            .iter()
+            .filter(|&&j| {
+                let d = [at[i][0] - at[j][0], at[i][1] - at[j][1]];
+                d[0] * d[0] + d[1] * d[1] <= BUNCH * BUNCH
+            })
+            .count();
+        most = most.max(k);
+    }
+    m.bunch_max = m.bunch_max.max(most);
+    s.bunch += most;
+    s.samples += 1;
+    for &i in &shown {
+        if standing(c, i) {
+            s.still += 1;
+            s.idle += (!has_reason(c, i)) as usize;
+        }
+    }
+    let mut corners: HashMap<i32, Vec<usize>> = HashMap::new();
+    for &i in &shown {
+        let w = &c.walkers[lead(c, i)];
+        if w.state == State::Wait {
+            corners.entry(w.current).or_default().push(i);
+        }
+    }
+    for v in corners.values() {
+        s.corners += 1;
+        s.waiting += v.len();
+        m.corner_max = m.corner_max.max(v.len());
+        for &i in v {
+            let near = v
+                .iter()
+                .filter(|&&j| j != i)
+                .map(|&j| ((at[i][0] - at[j][0]).powi(2) + (at[i][1] - at[j][1]).powi(2)).sqrt())
+                .fold(f32::MAX, f32::min);
+            if near < f32::MAX {
+                s.gap += near;
+                s.gaps += 1;
+            }
+        }
+    }
+    for &i in &shown {
+        let w = &c.walkers[i];
+        if w.follow.is_none() && w.resident.is_none() {
+            s.passers += 1;
+            s.with_goal += purposeful(c, i) as usize;
+        }
+    }
+    for p in &c.places.list {
+        let cap = super::crowd_places::rule(p.kind).cap;
+        m.overbooked += (p.users > cap && cap < 255) as usize;
+    }
+}
+
+/// Runs the quarter for `minutes` from `hours` (one game hour per real minute) and
+/// measures every half second.
+pub fn measure(people: usize, minutes: f32, hours: f32, seed: u64) -> Metrics {
+    let mut c = city(people, hours, seed);
+    let dt = 1.0 / 20.0;
+    let steps = (minutes * 60.0 / dt as f32) as usize;
+    let levels = vec![0u8; people];
+    let (mut m, mut s) = (Metrics::default(), Sums::default());
+    let mut was: Vec<bool> = vec![false; people];
+    let mut squeezes = 0usize;
+    let mut shown_samples = 0usize;
+    for k in 0..steps {
+        tick_lights(&mut c, dt);
+        let h = hours + (k as f32 * dt as f32) / 60.0;
+        c.places.set_hours(h.rem_euclid(24.0), &c.graph);
+        c.step(dt, &levels);
+        for (i, w) in c.walkers.iter().enumerate() {
+            let now = w.soc.squeeze > 0.0;
+            squeezes += (now && !was[i]) as usize;
+            was[i] = now;
+        }
+        if k % 10 == 0 && k as f32 * dt as f32 >= 30.0 {
+            shown_samples += c.walkers.iter().filter(|w| !w.parked).count();
+            sample(&c, &mut s, &mut m);
+        }
+    }
+    let f = |a: usize, b: usize| a as f32 / b.max(1) as f32;
+    m.bunch_mean = f(s.bunch, s.samples);
+    m.idle = f(s.idle, shown_samples);
+    m.squeezes = squeezes as f32 / people as f32 / minutes;
+    m.corner_mean = f(s.waiting, s.corners);
+    m.corner_gap = s.gap / s.gaps.max(1) as f32;
+    m.purpose = f(s.with_goal, s.passers);
+    m
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore]
+    fn measure_quarter() {
+        for (hours, seed) in [(8.0, 1), (16.0, 2)] {
+            let m = measure(260, 10.0, hours, seed);
+            println!("from {hours}h seed {seed}: {m:#?}");
+        }
+    }
+}
