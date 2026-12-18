@@ -32,3 +32,8 @@ const THUNDER_DB: float = -4.0
 const ENGINE_DB: float = -10.0
 const BUILD_DB: float = -10.0
 const STEP_DB: float = -14.0
+## Shops: door chime, till, vending machine (synthetic, tools/gen_shop_audio.py).
+const SHOP_BELL: String = "res://assets/audio/sfx/shop_bell.wav"
+const SHOP_TILL: String = "res://assets/audio/sfx/shop_till.wav"
+const VENDING_CLUNK: String = "res://assets/audio/sfx/vending_clunk.wav"
+const SHOP_DB: float = -12.0

@@ -42,6 +42,7 @@ static func apply_live(values: Dictionary, host: GameHost) -> void:
 	hub.chat.enabled = bool(values.get("chat", true))
 	host.server_core().taxi.apply(values)
 	WeatherDesk.apply_admin(host.server_core(), values)
+	ShopSettings.apply_admin(host.server_core(), values)
 	hub.info_extra = {
 		"server_name": str(values.get("name", "")).left(40),
 		"konten_url": str(values.get("konten_url", "")).left(200),

@@ -26,6 +26,8 @@
     {"$ref": "#/$defs/leben_geaendert"},
     {"$ref": "#/$defs/geld_geaendert"},
     {"$ref": "#/$defs/handy_geaendert"},
+    {"$ref": "#/$defs/laeden_holen"},
+    {"$ref": "#/$defs/laeden"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
@@ -86,6 +88,21 @@
     "nachricht_senden": {"type": "object", "required": ["typ", "an", "text"], "properties": {"typ": {"const": "nachricht_senden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "an": {"type": "string"}, "text": {"type": "string", "maxLength": 300}}},
     "post_gelesen": {"type": "object", "required": ["typ", "mit"], "properties": {"typ": {"const": "post_gelesen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "mit": {"type": "string"}}},
     "spieler_liste": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "spieler_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "laeden_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "laeden_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "laeden": {
+      "type": "object", "required": ["typ", "laeden"],
+      "properties": {"typ": {"const": "laeden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"},
+        "laeden": {"type": "object", "required": ["an", "preis_prozent", "orte", "arten"],
+          "properties": {"an": {"type": "boolean"}, "preis_prozent": {"type": "integer", "minimum": 10, "maximum": 1000},
+            "orte": {"type": "array", "items": {"$ref": "#/$defs/laden_ort"}}, "arten": {"type": "array"}}}}
+    },
+    "laden_ort": {
+      "type": "object", "required": ["id", "art", "name", "x", "z", "offen"],
+      "properties": {"id": {"type": "string"},
+        "art": {"enum": ["ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"]},
+        "name": {"type": "string"}, "x": {"type": "number"}, "z": {"type": "number"}, "offen": {"type": "boolean"},
+        "oeffnet": {"type": "number"}, "schliesst": {"type": "number"}}
+    },
     "markt_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "markt_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
     "auftrag_einstellen": {"type": "object", "required": ["typ", "titel", "text", "art", "lohn", "tage"], "properties": {"typ": {"const": "auftrag_einstellen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "titel": {"type": "string", "maxLength": 60}, "text": {"type": "string", "maxLength": 300}, "art": {"enum": ["bauen", "besorgen", "liefern", "sonstiges"]}, "lohn": {"description": "Escrow; posting also takes a fee of 2 CR, the payout keeps 2 % for the market.", "type": "integer", "minimum": 1, "maximum": 100000}, "tage": {"type": "integer", "minimum": 1, "maximum": 14}}},
     "auftrag_aendern": {"type": "object", "required": ["typ", "auftrag", "aktion"], "properties": {"typ": {"const": "auftrag_aendern"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "auftrag": {"type": "string"}, "aktion": {"enum": ["annehmen", "zurueckgeben", "melden", "bestaetigen", "ablehnen", "zurueckziehen"], "description": "The second ablehnen of the same contractor splits the escrow and closes the order."}}},

@@ -17,6 +17,13 @@ pub mod einrichtung_probe;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
+pub mod geschaeft;
+mod geschaeft_figur;
+pub mod geschaeft_kasse;
+mod geschaeft_node;
+pub mod geschaeft_ort;
+#[cfg(test)]
+mod geschaeft_tests;
 pub mod handy;
 pub mod inventar;
 pub mod jobs;
@@ -81,6 +88,9 @@ pub struct Leben {
     /// The running charge of the electric car (`eauto.rs`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ladung: Option<eauto::Ladung>,
+    /// Owned unique goods from shops: clothes and records (`geschaeft.rs`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sammlung: Vec<String>,
 }
 
 impl Leben {
@@ -101,6 +111,7 @@ impl Leben {
             npc_auftrag: None,
             minispiel: None,
             ladung: None,
+            sammlung: Vec::new(),
         }
     }
 }
