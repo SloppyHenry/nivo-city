@@ -25,3 +25,40 @@ static func grown(parts: Array, graph: StreetGraph, c: Vector2, reach: float) ->
 					if not Geometry2D.is_polygon_clockwise(piece):
 						out.append(piece)
 	return StreetPolygons.union(out)
+
+
+## [parts] minus the built surfaces of node [n]'s junction cluster (once per cluster,
+## [done] remembers it): the paving meets the swept sidewalk corner exactly.
+static func cut_junction(
+	parts: Array, graph: StreetGraph, n: int, jd: Dictionary, done: Dictionary
+) -> Array:
+	var idx: int = jd.get(n, {}).get("cluster", -1)
+	if idx < 0 or done.has(idx):
+		return parts
+	done[idx] = true
+	var ms := StreetMesher.MeshSet.new()
+	StreetJunctionMesh.build(ms, graph, StreetJunction.clusters(graph)[idx], jd)
+	var out := parts
+	for surf: StreetMesher.Surface in [ms.asphalt, ms.curb, ms.sidewalk]:
+		for tri: PackedVector2Array in StreetClip.surface_tris(surf):
+			if absf((tri[1] - tri[0]).cross(tri[2] - tri[0])) > 1e-6:
+				var next: Array = []
+				for part: PackedVector2Array in out:
+					next.append_array(Geometry2D.clip_polygons(part, tri))
+				out = next
+	return out
+
+
+## [parts] minus edge [i]'s band between its mouths (grown into squares like its ribbon).
+static func cut_ribbon(parts: Array, graph: StreetGraph, i: int, jd: Dictionary) -> Array:
+	var e := StreetSweepConflicts.at_square(graph, i)
+	var len := StreetMesher.path_length(e.points)
+	var s0 := StreetMesher._cut(jd, "pull_sw", e.a, i)
+	var s1 := len - StreetMesher._cut(jd, "pull_sw", e.b, i)
+	if s1 - s0 < 0.05:
+		return parts
+	var band := StreetCluster.strip(e, StreetGraph.band_half(e.cls), s0, s1)
+	var out: Array = []
+	for part: PackedVector2Array in parts:
+		out.append_array(Geometry2D.clip_polygons(part, band))
+	return out

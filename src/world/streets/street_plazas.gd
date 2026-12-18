@@ -39,6 +39,7 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 	var out := PlazaSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	for p: StreetPlanData.Plaza in plan.plazas:
+		var done := {}
 		var parts: Array = [outline(p)]
 		var reach := maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
 		var c := Vector2(p.center.x, p.center.z)
@@ -48,11 +49,15 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 			var e := graph.edges[i]
 			if StreetGraph.polyline_distance(c, e.points) > reach:
 				continue
-			parts = _cut_edge(
-				parts, StreetSweepConflicts.at_square(graph, i) if StreetSweep.active() else e
-			)
+			if StreetSweep.active():
+				parts = StreetPlazaRim.cut_ribbon(parts, graph, i, jd)
+			else:
+				parts = _cut_edge(parts, e)
 		for n: int in graph.nodes.size():
 			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > reach:
+				continue
+			if StreetSweep.active():
+				parts = StreetPlazaRim.cut_junction(parts, graph, n, jd, done)
 				continue
 			for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
 				parts = _subtract(parts, poly)
