@@ -23,17 +23,24 @@ pub const DIRS: [(i32, i32); 8] = [
 pub struct Flow {
     /// Water depth a depression would hold (filled without the rise minus ground), m.
     pub depth: Vec<f32>,
-    /// Heights with depressions filled up to their pass (plus [`EPS`] per step).
-    pub filled: Vec<f32>,
     /// Direction per cell, 0 at the map edge, on water and where nothing is lower.
     pub dir: Vec<u8>,
     /// Cells draining through the cell, the cell itself included.
     pub acc: Vec<f32>,
 }
 
-#[derive(PartialEq, PartialOrd)]
 struct Key(f32);
+impl PartialEq for Key {
+    fn eq(&self, o: &Self) -> bool {
+        self.0.total_cmp(&o.0).is_eq()
+    }
+}
 impl Eq for Key {}
+impl PartialOrd for Key {
+    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(o))
+    }
+}
 impl Ord for Key {
     fn cmp(&self, o: &Self) -> std::cmp::Ordering {
         self.0.total_cmp(&o.0)
@@ -129,12 +136,7 @@ pub fn run(g: &Grid, wet: &[u8]) -> Flow {
         .collect();
     let dir = directions(g, &filled, wet);
     let acc = accumulate(g, &filled, &dir);
-    Flow {
-        depth,
-        filled,
-        dir,
-        acc,
-    }
+    Flow { depth, dir, acc }
 }
 
 /// Four bytes per cell for the overlay: amount (log scale of all cells), direction,

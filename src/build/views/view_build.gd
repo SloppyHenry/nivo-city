@@ -53,7 +53,9 @@ static func slope_patch(layer: ViewsLayer, f: HeightField, r: Rect2i) -> void:
 	if g.size.x <= 0 or g.size.y <= 0:
 		return
 	var st := ViewRasters.slope(f, g)
-	layer.patch_raster(Image.create_from_data(g.size.x, g.size.y, false, Image.FORMAT_R8, st), g.position)
+	layer.patch_raster(
+		Image.create_from_data(g.size.x, g.size.y, false, Image.FORMAT_R8, st), g.position
+	)
 
 
 ## Water flow of the whole field (the course below a change can move anywhere downhill).
@@ -62,7 +64,9 @@ static func flow(layer: ViewsLayer, f: HeightField) -> bool:
 	var data := ViewRasters.flow(f, ViewRasters.wet(f))
 	if data.size() != f.cols * f.rows * 4:
 		return false
-	layer.set_raster(Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_RGBA8, data), f.area())
+	layer.set_raster(
+		Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_RGBA8, data), f.area()
+	)
 	return true
 
 

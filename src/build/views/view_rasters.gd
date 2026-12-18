@@ -78,7 +78,13 @@ static func labels(f: HeightField, r: Rect2i, spacing: int) -> PackedFloat32Arra
 	if not native():
 		return PackedFloat32Array()
 	var raw: PackedFloat32Array = ClassDB.class_call_static(
-		NATIVE, &"contour_labels", f.heights, Vector2i(f.cols, f.rows), r, ViewCatalog.MAJOR, spacing
+		NATIVE,
+		&"contour_labels",
+		f.heights,
+		Vector2i(f.cols, f.rows),
+		r,
+		ViewCatalog.MAJOR,
+		spacing
 	)
 	for k: int in range(0, raw.size(), 4):
 		raw[k] = f.origin.x + (raw[k] + 0.5) * f.cell
@@ -92,7 +98,9 @@ static func polygons(
 ) -> PackedByteArray:
 	var size := Vector2i(ceili(rect.size.x / cell), ceili(rect.size.y / cell))
 	if native():
-		return ClassDB.class_call_static(NATIVE, &"fill_polygons", polys, ids, size, rect.position, cell)
+		return ClassDB.class_call_static(
+			NATIVE, &"fill_polygons", polys, ids, size, rect.position, cell
+		)
 	var out := PackedByteArray()
 	out.resize(size.x * size.y)
 	for k: int in polys.size():

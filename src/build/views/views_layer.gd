@@ -79,13 +79,19 @@ func set_colors(extra: Array[Color], quarters: Array[Color] = []) -> void:
 ## New raster [param img] over the world rect [param rect].
 func set_raster(img: Image, rect: Rect2) -> void:
 	_img = img
-	if _tex == null or _tex.get_size() != Vector2(img.get_size()) or _tex.get_format() != img.get_format():
+	if (
+		_tex == null
+		or _tex.get_size() != Vector2(img.get_size())
+		or _tex.get_format() != img.get_format()
+	):
 		_tex = ImageTexture.create_from_image(img)
 		_mat.set_shader_parameter("data", _tex)
 		_mat.set_shader_parameter("data_smooth", _tex)
 	else:
 		_tex.update(img)
-	_mat.set_shader_parameter("data_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+	_mat.set_shader_parameter(
+		"data_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y)
+	)
 
 
 ## Writes [param sub] into the raster at cell [param at] and uploads it.

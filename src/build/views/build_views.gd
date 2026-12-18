@@ -182,9 +182,10 @@ func _traffic() -> void:
 		panel.set_progress(-1.0, "Probelauf abgebrochen")
 		return
 	layer.set_lines(ViewLines.loads(probe.graph, probe.load))
-	var note := "%d Autos · %d min · %.1f s" % [
-		probe.cars, int(TrafficProbe.SIM_SECONDS / 60.0), probe.ms / 1000.0
-	]
+	var note := (
+		"%d Autos · %d min · %.1f s"
+		% [probe.cars, int(TrafficProbe.SIM_SECONDS / 60.0), probe.ms / 1000.0]
+	)
 	panel.set_progress(-1.0, note.replace(".", ","))
 
 
