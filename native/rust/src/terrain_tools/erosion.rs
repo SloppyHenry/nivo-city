@@ -1,20 +1,31 @@
-//! Erosion brush: water droplets carve channels and deposit in hollows (hydraulic),
-//! then steep steps slump down to the angle of repose (thermal). Only cells in the
-//! circle change (weighted by the falloff), locked cells stay.
+//! Erosion brush: water droplets carve channels and leave fans of debris in hollows
+//! (hydraulic), then steep steps slump down to the angle of repose (thermal).
+//!
+//! Mass is kept: every meter a droplet removes is carried as sediment and put down
+//! again inside the circle, and slumping moves material between neighbors in pairs.
+//! Cuts and fills fade out towards [`MAX_CHANGE`] relative to the stroke start, so
+//! holding the brush settles instead of digging deeper and deeper.
 
 use super::grid::{Field, bilinear, dist, falloff, free};
 
-const INERTIA: f32 = 0.1;
-const CAPACITY: f32 = 4.0;
-const MIN_SLOPE: f32 = 0.05;
-const ERODE: f32 = 0.3;
-const DEPOSIT: f32 = 0.3;
-const EVAPORATE: f32 = 0.03;
+const INERTIA: f32 = 0.3;
+const CAPACITY: f32 = 2.0;
+const MIN_SLOPE: f32 = 0.02;
+const ERODE: f32 = 0.15;
+const DEPOSIT: f32 = 0.1;
+const EVAPORATE: f32 = 0.04;
 const GRAVITY: f32 = 4.0;
-const LIFETIME: usize = 40;
-/// Highest stable height step per meter of distance (about 35 degrees).
-const TALUS: f32 = 0.7;
+const MAX_SPEED: f32 = 4.0;
+const LIFETIME: usize = 30;
+/// Largest cut or fill (m) against the stroke start; the effect fades towards it.
+pub const MAX_CHANGE: f32 = 3.0;
+/// Highest stable height step per meter of distance (about 31 degrees).
+const TALUS: f32 = 0.6;
 const SLUMP: f32 = 0.25;
+/// How fast carved detail (the change against the stroke start) spreads out per stamp.
+const SOFTEN: f32 = 0.6;
+/// Radius (cells) of the patch a droplet digs from, so no single cell drops alone.
+const DIG_RADIUS: f32 = 1.5;
 
 /// Small deterministic random generator (xorshift32).
 pub struct Rng(u32);
@@ -32,10 +43,11 @@ impl Rng {
     }
 }
 
-/// Brush circle with lock mask: how much a cell may change.
+/// Brush circle with lock mask and stroke-start heights: how much a cell may change.
 struct Area<'a> {
     f: Field,
     locked: &'a [u8],
+    base: &'a [f32],
     p: (f32, f32),
     radius: f32,
 }
@@ -51,24 +63,50 @@ impl Area<'_> {
         falloff(dist(self.f.center(ix, iz), self.p), self.radius, 0.3)
     }
 
-    /// Adds `amount` (m, may be negative) to the four cells around (u, v).
-    fn spread(&self, h: &mut [f32], u: f32, v: f32, amount: f32) {
-        let ix = (u.floor() as i32).clamp(0, self.f.cols - 2);
-        let iz = (v.floor() as i32).clamp(0, self.f.rows - 2);
-        let (fx, fz) = (u - ix as f32, v - iz as f32);
-        let parts = [
-            (0, 0, (1.0 - fx) * (1.0 - fz)),
-            (1, 0, fx * (1.0 - fz)),
-            (0, 1, (1.0 - fx) * fz),
-            (1, 1, fx * fz),
-        ];
-        for (dx, dz, share) in parts {
-            let w = self.weight(ix + dx, iz + dz);
-            if w > 0.0 {
-                let i = self.f.idx(ix + dx, iz + dz);
-                h[i] = self.f.clamp(h[i] + amount * share * w);
+    /// Meters a cell may still move in direction `dir` (-1 cut, +1 fill). The limit
+    /// shrinks with the circle weight `w`, so the edge tapers off smoothly.
+    fn room(&self, h: &[f32], i: usize, dir: f32, w: f32) -> f32 {
+        (MAX_CHANGE * w - (h[i] - self.base[i]) * dir).max(0.0)
+    }
+
+    /// Changes the cells around (u, v) by up to `amount` m in total (negative digs),
+    /// scaled by circle weight and capped by the room left. Returns the change made.
+    fn apply(
+        &self,
+        h: &mut [f32],
+        u: f32,
+        v: f32,
+        amount: f32,
+        dug: &mut Vec<(usize, f32)>,
+    ) -> f32 {
+        let (cx, cz) = (u.round() as i32, v.round() as i32);
+        let mut cells = [(0usize, 0.0f32, 0.0f32); 9];
+        let (mut n, mut total) = (0, 0.0f32);
+        for dz in -1..=1 {
+            for dx in -1..=1 {
+                let (ix, iz) = (cx + dx, cz + dz);
+                let d = ((ix as f32 - u).powi(2) + (iz as f32 - v).powi(2)).sqrt();
+                let k = (DIG_RADIUS - d).max(0.0);
+                let w = self.weight(ix, iz);
+                total += k;
+                if k * w > 0.0 {
+                    let i = self.f.idx(ix, iz);
+                    cells[n] = (i, k * w, self.room(h, i, amount.signum(), w));
+                    n += 1;
+                }
             }
         }
+        let mut done = 0.0;
+        for &(i, share, room) in &cells[..n] {
+            let old = h[i];
+            let step = (amount.abs() * share / total).min(room);
+            h[i] = self.f.clamp(old + step * amount.signum());
+            done += h[i] - old;
+            if h[i] < old {
+                dug.push((i, old - h[i]));
+            }
+        }
+        done
     }
 }
 
@@ -78,10 +116,11 @@ pub fn droplets(radius: f32, cell: f32, strength: f32) -> usize {
     (cells * 1.5 * strength.clamp(0.1, 4.0)).clamp(4.0, 900.0) as usize
 }
 
-/// One erosion stamp at `p`.
+/// One erosion stamp at `p`; `base` holds the stroke-start heights (may be empty).
 #[allow(clippy::too_many_arguments)]
 pub fn erode(
     h: &mut [f32],
+    base: &[f32],
     f: &Field,
     locked: &[u8],
     p: (f32, f32),
@@ -92,29 +131,55 @@ pub fn erode(
     if f.box_around(p, radius).is_empty() || !f.fits(h.len()) || radius <= 0.0 {
         return;
     }
+    // Without a stroke start the heights before this stamp are the reference.
+    let before;
+    let base = if base.len() == h.len() {
+        base
+    } else {
+        before = h.to_vec();
+        &before
+    };
     let area = Area {
         f: *f,
         locked,
+        base,
         p,
         radius,
     };
     let mut rng = Rng::new(seed);
+    let mut dug = Vec::with_capacity(LIFETIME * 9);
     for _ in 0..droplets(radius, f.cell, strength) {
         let a = rng.next() * std::f32::consts::TAU;
-        let r = radius * rng.next().sqrt();
-        let x = p.0 + a.cos() * r;
-        let z = p.1 + a.sin() * r;
-        droplet(
+        let r = radius * 0.85 * rng.next().sqrt();
+        let (x, z) = (p.0 + a.cos() * r, p.1 + a.sin() * r);
+        dug.clear();
+        let left = droplet(
             h,
             &area,
             (x - f.ox) / f.cell - 0.5,
             (z - f.oz) / f.cell - 0.5,
+            &mut dug,
         );
+        refund(h, &dug, left);
     }
     thermal(h, &area, strength);
 }
 
-fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32) {
+/// Sediment a droplet still carries at its end goes back to where it was dug, in
+/// proportion, so the stamp only moves material inside the circle.
+fn refund(h: &mut [f32], dug: &[(usize, f32)], left: f32) {
+    let total: f32 = dug.iter().map(|d| d.1).sum();
+    if total <= 0.0 || left <= 0.0 {
+        return;
+    }
+    let part = (left / total).min(1.0);
+    for &(i, amount) in dug {
+        h[i] += amount * part;
+    }
+}
+
+/// Runs one droplet, noting dug cells in `dug`; returns the sediment left at the end.
+fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32, dug: &mut Vec<(usize, f32)>) -> f32 {
     let f = &area.f;
     let (mut du, mut dv, mut speed, mut water, mut sediment) =
         (0.0f32, 0.0f32, 1.0f32, 1.0f32, 0.0f32);
@@ -126,65 +191,65 @@ fn droplet(h: &mut [f32], area: &Area, mut u: f32, mut v: f32) {
         if len < 1e-6 {
             break;
         }
-        du /= len;
-        dv /= len;
-        let (nu, nv) = (u + du, v + dv);
+        let (nu, nv) = (u + du / len, v + dv / len);
         let world = (f.ox + (nu + 0.5) * f.cell, f.oz + (nv + 0.5) * f.cell);
-        if nu < 0.0 || nv < 0.0 || nu > (f.cols - 1) as f32 || nv > (f.rows - 1) as f32 {
-            break;
-        }
-        if dist(world, area.p) > area.radius {
+        let inside = nu >= 0.0 && nv >= 0.0 && nu <= (f.cols - 1) as f32;
+        if !inside || nv > (f.rows - 1) as f32 || dist(world, area.p) > area.radius * 0.8 {
             break;
         }
         let dh = bilinear(f, h, nu, nv).0 - here;
-        let cap = (-dh).max(MIN_SLOPE) * speed * water * CAPACITY;
+        // Water slows towards the rim, so the debris fan settles inside the circle.
+        let calm = falloff(dist(world, area.p), area.radius, 0.3);
+        let cap = (-dh).max(MIN_SLOPE) * speed * water * CAPACITY * calm;
         if sediment > cap || dh > 0.0 {
-            let drop = if dh > 0.0 {
+            let want = if dh > 0.0 {
                 dh.min(sediment)
             } else {
                 (sediment - cap) * DEPOSIT
             };
-            sediment -= drop;
-            area.spread(h, u, v, drop);
+            sediment -= area.apply(h, u, v, want, dug);
         } else {
-            let take = ((cap - sediment) * ERODE).min(-dh);
-            sediment += take;
-            area.spread(h, u, v, -take);
+            let want = ((cap - sediment) * ERODE).min(-dh * 0.5);
+            sediment -= area.apply(h, u, v, -want, dug);
         }
-        speed = (speed * speed + (-dh) * GRAVITY).max(0.0).sqrt();
+        speed = (speed * speed + (-dh) * GRAVITY)
+            .max(0.0)
+            .sqrt()
+            .min(MAX_SPEED);
         water *= 1.0 - EVAPORATE;
         u = nu;
         v = nv;
     }
+    sediment - area.apply(h, u, v, sediment, dug)
 }
 
-/// Moves material from cells that are steeper than [`TALUS`] to their lower neighbors.
+/// Moves material between neighbors in pairs: down steps steeper than [`TALUS`], and
+/// along the change against the stroke start so channels stay wide and soft.
 fn thermal(h: &mut [f32], area: &Area, strength: f32) {
     let f = &area.f;
     let b = f.box_around(area.p, area.radius);
     let src = h.to_vec();
     let max_step = TALUS * f.cell;
     let rate = (SLUMP * strength).clamp(0.0, 0.5);
+    let soften = (SOFTEN * strength).clamp(0.0, 0.2);
     for iz in b.z0..b.z1 {
         for ix in b.x0..b.x1 {
-            let w = area.weight(ix, iz);
-            if w <= 0.0 {
+            let wi = area.weight(ix, iz);
+            if wi <= 0.0 {
                 continue;
             }
-            let i = f.idx(ix, iz);
-            for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                let (nx, nz) = (ix + dx, iz + dz);
-                if nx < 0 || nz < 0 || nx >= f.cols || nz >= f.rows {
+            for (nx, nz) in [(ix + 1, iz), (ix, iz + 1)] {
+                let w = wi.min(area.weight(nx, nz));
+                if w <= 0.0 {
                     continue;
                 }
-                let j = f.idx(nx, nz);
+                let (i, j) = (f.idx(ix, iz), f.idx(nx, nz));
                 let diff = src[i] - src[j];
-                if diff.abs() <= max_step {
-                    continue;
-                }
-                // Each cell only moves its own share; the neighbor does the same from its side.
-                let moved = (diff.abs() - max_step) * 0.25 * rate * w * diff.signum();
-                h[i] = f.clamp(h[i] - moved);
+                let excess = (diff.abs() - max_step).max(0.0);
+                let carved = (src[i] - area.base[i]) - (src[j] - area.base[j]);
+                let moved = excess * 0.25 * rate * diff.signum() * w + carved * soften * w;
+                h[i] -= moved;
+                h[j] += moved;
             }
         }
     }

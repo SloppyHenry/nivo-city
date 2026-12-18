@@ -161,6 +161,7 @@ impl TerrainToolsNative {
     #[allow(clippy::too_many_arguments)]
     fn erode(
         heights: PackedFloat32Array,
+        base: PackedFloat32Array,
         grid: Vector2i,
         origin: Vector2,
         cell: f32,
@@ -175,6 +176,7 @@ impl TerrainToolsNative {
         let mut h = heights.to_vec();
         erosion::erode(
             &mut h,
+            base.as_slice(),
             &f,
             locked.as_slice(),
             pt(pos),
