@@ -11,6 +11,10 @@ const AIM_LEN := 4.0
 ## direction, the approach follows the chord and stays on a flat curve.
 const CHORD_MAX_DEG := 12.0
 
+## Sample spacing and height tolerance of the straight approach in m.
+const APPROACH_STEP := 2.0
+const APPROACH_EPS := 0.02
+
 
 ## Replaces the first/last [lead_a]/[lead_b] m of the polyline with a
 ## straight approach along the end tangent and blends it into the course over
@@ -48,7 +52,7 @@ static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
 	var d := _lead_dir(pts, lead)
 	var y: float = StreetMesher.point_at(pts, lead)[0].y
 	var p0 := Vector3(pts[0].x + d.x * lead, y, pts[0].z + d.y * lead)
-	var out: Array[Vector3] = [pts[0], p0]
+	var out := _approach(pts, d, lead)
 	if blend < 4.0:
 		return {"points": out, "end_arc": lead}
 	var target: Array = StreetMesher.point_at(pts, lead + blend)
@@ -67,6 +71,21 @@ static func _head(pts: Array[Vector3], lead: float, blend: float) -> Dictionary:
 			p0 * (w * w * w) + c1 * (3.0 * w * w * u) + c2 * (3.0 * w * u * u) + p3 * (u * u * u)
 		)
 	return {"points": out, "end_arc": lead + blend}
+
+
+## Straight approach from the node along [param d] up to [param lead] m that keeps the
+## height profile of the line (flat junction plateau, then the grade): heights every
+## [constant APPROACH_STEP] m, points thinned to what the profile needs.
+static func _approach(pts: Array[Vector3], d: Vector2, lead: float) -> Array[Vector3]:
+	var out: Array[Vector3] = [pts[0]]
+	var s := APPROACH_STEP
+	while s < lead - 0.5:
+		var y: float = StreetMesher.point_at(pts, s)[0].y
+		out.append(Vector3(pts[0].x + d.x * s, y, pts[0].z + d.y * s))
+		s += APPROACH_STEP
+	var y_end: float = StreetMesher.point_at(pts, lead)[0].y
+	out.append(Vector3(pts[0].x + d.x * lead, y_end, pts[0].z + d.y * lead))
+	return simplify(out, APPROACH_EPS)
 
 
 ## Direction of the straight approach. Long first stretch (generated street):

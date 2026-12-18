@@ -1,12 +1,15 @@
 class_name RoadBar
 extends HFlowContainer
-## "Streets" dock bar: tool (straight, curve, grid, rebuild, demolish, move), street type,
-## grid spacing, save. Appears when the "Street" tool is selected.
+## "Streets" context bar: tool (straight, curve, grid, rebuild, demolish, move), street
+## type, height of the end ([RoadLift], also Page Up/Down) and grid spacing (only for the
+## grid). Appears when the "Street" tool is selected; buttons only, so the gamepad reaches
+## everything (D-pad down into the bar).
 
 signal mode_selected(mode: int)
 signal class_selected(cls_name: String)
 signal spacing_changed(meters: float)
-signal save_pressed
+## Height stepper: -1 lowers, +1 raises the end by one step.
+signal lift_step(direction: int)
 
 const MODES: Array = [
 	[RoadTool.Mode.STRAIGHT, "Gerade", "Gerade, verkettet (1)"],
@@ -20,6 +23,8 @@ const MODES: Array = [
 var _buttons := {}
 var _types: OptionButton
 var _status: Label
+var _lift: Label
+var _spacing_box: Array[Control] = []
 
 
 func _ready() -> void:
@@ -32,7 +37,11 @@ func _ready() -> void:
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE
 		var mode: int = m[0]
-		b.pressed.connect(func() -> void: mode_selected.emit(mode))
+		b.pressed.connect(
+			func() -> void:
+				_show_spacing(mode)
+				mode_selected.emit(mode)
+		)
 		add_child(b)
 		_buttons[mode] = b
 	(_buttons[RoadTool.Mode.STRAIGHT] as Button).button_pressed = true
@@ -45,12 +54,8 @@ func _ready() -> void:
 		func(i: int) -> void: class_selected.emit(str(RoadRules.TYPES[i][0]))
 	)
 	add_child(_types)
+	_height()
 	_spacing()
-	var save := Button.new()
-	save.text = "Speichern"
-	save.focus_mode = Control.FOCUS_NONE
-	save.pressed.connect(save_pressed.emit)
-	add_child(save)
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 8)
 	add_child(_status)
@@ -69,11 +74,54 @@ func _spacing() -> void:
 	box.suffix = "m"
 	box.value_changed.connect(func(v: float) -> void: spacing_changed.emit(v))
 	add_child(box)
+	_spacing_box = [lab, box]
+	_show_spacing(RoadTool.Mode.STRAIGHT)
+
+
+## Height stepper "Höhe − [Boden] +".
+func _height() -> void:
+	var lab := Label.new()
+	lab.text = "Höhe"
+	lab.add_theme_font_size_override("font_size", 8)
+	add_child(lab)
+	add_child(_step_button("−", "Ende tiefer (Bild ab)", -1))
+	_lift = Label.new()
+	_lift.custom_minimum_size = Vector2(34.0, 0.0)
+	_lift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_lift)
+	add_child(_step_button("+", "Ende höher (Bild auf)", 1))
+	show_lift(0.0)
+
+
+func _step_button(text_value: String, tip: String, dir: int) -> Button:
+	var b := Button.new()
+	b.text = text_value
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func() -> void: lift_step.emit(dir))
+	return b
+
+
+## Shows the height of the end: "Boden", "+3 m", "−2 m".
+func show_lift(offset: float) -> void:
+	_lift.text = lift_text(offset)
+
+
+static func lift_text(offset: float) -> String:
+	if absf(offset) < 0.05:
+		return "Boden"
+	return ("+%d m" if offset > 0.0 else "−%d m") % absi(roundi(offset))
+
+
+func _show_spacing(mode: int) -> void:
+	for c: Control in _spacing_box:
+		c.visible = mode == RoadTool.Mode.GRID
 
 
 ## Selects the tool from outside (keys 1–6).
 func select_mode(mode: int) -> void:
 	(_buttons[mode] as Button).button_pressed = true
+	_show_spacing(mode)
 	mode_selected.emit(mode)
 
 

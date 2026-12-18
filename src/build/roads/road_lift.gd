@@ -11,8 +11,6 @@ extends RefCounted
 const STEP := 1.0
 const MIN_OFFSET := -12.0
 const MAX_OFFSET := 24.0
-## Distance in m within which an end takes the height of an existing street.
-const SNAP_DIST := 2.0
 ## An end counts as raised/lowered from this deviation from the terrain, in m.
 const HAND_TOL := 0.3
 
@@ -20,17 +18,26 @@ const HAND_TOL := 0.3
 var offset := 0.0
 var editor: RoadEditor
 
+## Search index over the streets of [member _index_plan] (rebuilt with every new plan).
+var _index: GraphHeights
+var _index_plan: StreetPlanData
+
 
 ## Page Up/Page Down: true if [param code] changed the height.
 func key(code: Key) -> bool:
 	match code:
 		KEY_PAGEUP:
-			offset = minf(offset + STEP, MAX_OFFSET)
+			step(1)
 		KEY_PAGEDOWN:
-			offset = maxf(offset - STEP, MIN_OFFSET)
+			step(-1)
 		_:
 			return false
 	return true
+
+
+## One step up (1) or down (-1); 0 changes nothing.
+func step(direction: int) -> void:
+	offset = clampf(offset + STEP * signi(direction), MIN_OFFSET, MAX_OFFSET)
 
 
 ## Line [param d] ({"line", "cls", "ys"?}) with heights: adds "line" (profile points),
@@ -86,18 +93,10 @@ func _between(pts: Array[Vector3], limit: float, cls: int) -> Array[Vector3]:
 
 ## Street height at end [param p]: an existing street there, otherwise terrain + [param lift].
 func _end_height(p: Vector2, lift: float) -> float:
-	var best := SNAP_DIST
-	var y := _terrain(p) + lift
-	for r: StreetPlanData.Poly in editor.plan.roads:
-		for i: int in r.points.size() - 1:
-			var a := Vector2(r.points[i].x, r.points[i].z)
-			var b := Vector2(r.points[i + 1].x, r.points[i + 1].z)
-			var q := Geometry2D.get_closest_point_to_segment(p, a, b)
-			if q.distance_to(p) < best:
-				best = q.distance_to(p)
-				var t := a.distance_to(q) / maxf(a.distance_to(b), 1e-6)
-				y = lerpf(r.points[i].y, r.points[i + 1].y, t)
-	return y
+	if _index_plan != editor.plan:
+		_index_plan = editor.plan
+		_index = GraphHeights.index_of(editor.plan)
+	return _index.height_near(p, _terrain(p) + lift)
 
 
 ## Natural terrain at [param p] (never below the water line).
