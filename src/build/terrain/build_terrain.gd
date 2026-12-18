@@ -198,8 +198,14 @@ func _finish_generate() -> void:
 ## Streets were rebuilt: recomputes slopes around the changed [lines] (xz).
 func on_roads_rebuilt(lines: Array) -> void:
 	if follow.active:
-		view.fine_plan = _roads.editor.plan
+		_view_plan()
 		view.mark_fine_lines(lines)
+
+
+## Plan of the fine stage and the tunnel mouths for the terrain.
+func _view_plan() -> void:
+	view.fine_plan = _roads.editor.plan
+	view.set_portals(TunnelPortal.of_plan(view.fine_plan, field))
 
 
 ## Undo/redo: reloads the grid from the map if the terrain differs.
@@ -246,7 +252,7 @@ func _changed(area: Rect2, near: Vector2) -> void:
 
 func _follow_roads(area: Rect2, near: Vector2, quick_n: int) -> void:
 	_roads.editor.terrain_changed(near, quick_n, area)
-	view.fine_plan = _roads.editor.plan
+	_view_plan()
 	_roads.prepare_graph()
 	warnings = TerrainFollow.warnings(_roads.editor.plan)
 	bar.set_warning(warnings)
