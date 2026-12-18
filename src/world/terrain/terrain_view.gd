@@ -20,6 +20,7 @@ var hold := false
 
 var _tiles := {}
 var _mat := ShaderMaterial.new()
+var _layers := TerrainLayers.new()
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
@@ -175,13 +176,30 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]
-		inst.material_override = _mat
+		inst.material_override = _layers.material(_mat)
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(inst)
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
 	_set_mist(inst, mesh, arrays[0])
+
+
+## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain.
+func set_portals(portals: Array) -> void:
+	_layers.set_portals([_mat], portals)
+
+
+## Underground view on/off: terrain see-through, tunnels highlighted ([TunnelLooks]).
+func set_underground(on: bool) -> void:
+	_layers.underground = on
+	for inst: MeshInstance3D in _tiles.values():
+		inst.material_override = _layers.material(_mat)
+	TunnelLooks.show_underground(on)
+
+
+func is_underground() -> bool:
+	return _layers.underground
 
 
 ## Ground mist over the water parts of a tile; tiles without water get none.

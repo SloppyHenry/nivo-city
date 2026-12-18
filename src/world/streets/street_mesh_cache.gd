@@ -42,7 +42,7 @@ static func build_fresh(plan: StreetPlanData, ground: GroundHeight) -> Dictionar
 	var graph := StreetGraph.build(plan)
 	var meshes := StreetMesher.build(graph, plan)
 	var marks := StreetMarkings.build(graph, plan)
-	var bridge := BridgeMesher.build(graph, ground)
+	var bridge := BridgeMesher.build(graph, ground, plan.kind_index)
 	BridgeDecks.add_all(plan, ground, meshes.asphalt, bridge["deck"], bridge["glow"])
 	var track := TrackMesher.build(plan)
 	return {

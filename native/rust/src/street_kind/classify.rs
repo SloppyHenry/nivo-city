@@ -88,14 +88,27 @@ fn runs_of(samples: &[Sample], kinds: &[u8], wet: &[bool]) -> Vec<Run> {
     let last = samples[samples.len() - 1].s;
     let mut out: Vec<Run> = Vec::new();
     for i in 0..samples.len() {
-        let a = if i == 0 { 0.0 } else { 0.5 * (samples[i - 1].s + samples[i].s) };
-        let b = if i + 1 == samples.len() { last } else { 0.5 * (samples[i].s + samples[i + 1].s) };
+        let a = if i == 0 {
+            0.0
+        } else {
+            0.5 * (samples[i - 1].s + samples[i].s)
+        };
+        let b = if i + 1 == samples.len() {
+            last
+        } else {
+            0.5 * (samples[i].s + samples[i + 1].s)
+        };
         match out.last_mut() {
             Some(r) if r.kind == kinds[i] => {
                 r.b = b;
                 r.wet |= wet[i];
             }
-            _ => out.push(Run { a, b, kind: kinds[i], wet: wet[i] }),
+            _ => out.push(Run {
+                a,
+                b,
+                kind: kinds[i],
+                wet: wet[i],
+            }),
         }
     }
     out

@@ -44,8 +44,12 @@ impl StreetKindNative {
             .enumerate()
             .map(|(i, l)| {
                 let pts: Vec<[f32; 3]> = l.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect();
-                let runs = classify::classify(&samples(&field, &pts), f.get(i).copied().unwrap_or(0));
-                let flat: Vec<f32> = runs.iter().flat_map(|r| [r.0, r.1, f32::from(r.2)]).collect();
+                let runs =
+                    classify::classify(&samples(&field, &pts), f.get(i).copied().unwrap_or(0));
+                let flat: Vec<f32> = runs
+                    .iter()
+                    .flat_map(|r| [r.0, r.1, f32::from(r.2)])
+                    .collect();
                 PackedFloat32Array::from(flat.as_slice())
             })
             .collect()
@@ -62,7 +66,10 @@ impl StreetKindNative {
     /// Crossings of `line` with `others`: six floats each (station, x, z, new height,
     /// other height, other line index), by station.
     #[func]
-    fn crossings(line: PackedVector3Array, others: Array<PackedVector3Array>) -> PackedFloat32Array {
+    fn crossings(
+        line: PackedVector3Array,
+        others: Array<PackedVector3Array>,
+    ) -> PackedFloat32Array {
         let l: Vec<[f32; 3]> = line.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect();
         let o: Vec<Vec<[f32; 3]>> = others
             .iter_shared()
@@ -109,5 +116,9 @@ fn sample(field: &Field, s: f32, p: [f32; 3]) -> Sample {
 }
 
 fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
-    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+    [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+    ]
 }

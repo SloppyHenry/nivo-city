@@ -1,0 +1,54 @@
+// Shared terrain look (terrain.gdshader, terrain_ghost.gdshader): pre-shaded vertex colors,
+// brightened, with contour lines (every 4 m), so slopes, cuts and embankments are readable
+// at night. Embankments (COLOR.a = steepness) are earth-colored and hatched with fine
+// contour lines (every 0.5 m). Tunnel mouths cut holes (TerrainView.set_portals).
+
+uniform vec3 line_color : source_color = vec3(0.13, 0.9, 1.0);
+uniform vec3 slope_color : source_color = vec3(1.0, 0.45, 0.12);
+uniform float gain = 2.6;
+uniform float interval = 4.0;
+uniform float slope_interval = 0.5;
+// Tunnel mouths: a = (x, z, dir x, dir z), b = (half width, depth in front, depth behind,
+// highest y of the hole).
+uniform int portal_count = 0;
+uniform vec4 portal_a[32];
+uniform vec4 portal_b[32];
+varying float h;
+varying vec3 wpos;
+
+float contour(float t) {
+	float d = abs(fract(t + 0.5) - 0.5) / max(fwidth(t), 0.0001);
+	return 1.0 - smoothstep(0.0, 1.4, d);
+}
+
+bool in_portal(vec3 p) {
+	for (int i = 0; i < portal_count; i++) {
+		vec2 rel = p.xz - portal_a[i].xy;
+		float along = dot(rel, portal_a[i].zw);
+		float side = abs(dot(rel, vec2(-portal_a[i].w, portal_a[i].z)));
+		vec4 b = portal_b[i];
+		if (side < b.x && along > -b.y && along < b.z && p.y < b.w) {
+			return true;
+		}
+	}
+	return false;
+}
+
+void vertex() {
+	h = VERTEX.y;
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+vec3 terrain_albedo() {
+	if (in_portal(wpos)) {
+		discard;
+	}
+	float line = contour(h / interval);
+	line *= smoothstep(0.6, 1.6, h);
+	float steep = COLOR.a;
+	vec3 base = pow(COLOR.rgb, vec3(2.2)) * gain;
+	base = mix(base, slope_color * 0.45, steep * 0.8);
+	float hatch = contour(h / slope_interval) * steep;
+	vec3 albedo = mix(base, line_color * 0.5, line * 0.55);
+	return mix(albedo, slope_color, hatch * 0.75);
+}

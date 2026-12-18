@@ -131,15 +131,27 @@ pub(crate) fn water_of(heights: &[f32], size: Vector2i, d: &VarDictionary) -> Op
             *c = SEA;
         }
     }
-    let lc: PackedInt32Array = d.get("see_zellen").and_then(|v| v.try_to().ok()).unwrap_or_default();
-    let ll: PackedFloat32Array = d.get("see_pegel").and_then(|v| v.try_to().ok()).unwrap_or_default();
+    let lc: PackedInt32Array = d
+        .get("see_zellen")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
+    let ll: PackedFloat32Array = d
+        .get("see_pegel")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
     for (ci, lv) in lc.as_slice().iter().zip(ll.as_slice()) {
         if let Some(c) = cells.get_mut(*ci as usize) {
             *c = *lv;
         }
     }
-    let rs: Array<PackedFloat32Array> = d.get("fluesse").and_then(|v| v.try_to().ok()).unwrap_or_default();
-    let rivers = rs.iter_shared().map(|r| crate::water::unpack(r.as_slice())).collect();
+    let rs: Array<PackedFloat32Array> = d
+        .get("fluesse")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
+    let rivers = rs
+        .iter_shared()
+        .map(|r| crate::water::unpack(r.as_slice()))
+        .collect();
     let w = Water::new(cells, rivers);
     (!w.is_empty()).then_some(w)
 }

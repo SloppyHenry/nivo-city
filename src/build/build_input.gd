@@ -38,6 +38,8 @@ var bird_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
+## Underground view on/off (key O).
+var underground: Callable
 ## Screen position of the last left-button press in preview (to separate click from drag).
 var _preview_press_pos := Vector2(-1.0, -1.0)
 const PREVIEW_CLICK_SLOP := 6.0
@@ -190,6 +192,10 @@ func _build_key(key: InputEventKey) -> bool:
 			overlay.call(overlay_on)
 		KEY_V:
 			areas.call()
+		KEY_O:
+			if not underground.is_valid():
+				return false
+			underground.call()
 		KEY_I:
 			if ctrl or not pick.is_valid():
 				return false

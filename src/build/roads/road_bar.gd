@@ -1,8 +1,8 @@
 class_name RoadBar
 extends HFlowContainer
 ## "Streets" context bar: tool (straight, curve, grid, rebuild, demolish, move), street
-## type, height of the end ([RoadLift], also Page Up/Down) and grid spacing (only for the
-## grid). Appears when the "Street" tool is selected; buttons only, so the gamepad reaches
+## type, height of the end ([RoadLift], also Page Up/Down), start height, construction kind
+## and underground view ([RoadKindRow]) and grid spacing (only for the grid). Appears when the "Street" tool is selected; buttons only, so the gamepad reaches
 ## everything (D-pad down into the bar).
 
 signal mode_selected(mode: int)
@@ -25,6 +25,8 @@ var _types: OptionButton
 var _status: Label
 var _lift: Label
 var _spacing_box: Array[Control] = []
+## Start height, construction kind and underground view.
+var kind_row := RoadKindRow.new()
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _ready() -> void:
 	)
 	add_child(_types)
 	_height()
+	add_child(kind_row)
 	_spacing()
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 8)

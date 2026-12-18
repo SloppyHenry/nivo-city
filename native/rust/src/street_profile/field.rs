@@ -23,7 +23,12 @@ impl Water {
             .iter()
             .map(|r| {
                 let grow = r.iter().fold(0.0f32, |m, p| m.max(p.width)) + 2.0;
-                let mut b = [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY];
+                let mut b = [
+                    f32::INFINITY,
+                    f32::INFINITY,
+                    f32::NEG_INFINITY,
+                    f32::NEG_INFINITY,
+                ];
                 for p in r {
                     b = [b[0].min(p.x), b[1].min(p.z), b[2].max(p.x), b[3].max(p.z)];
                 }
