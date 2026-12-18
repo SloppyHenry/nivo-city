@@ -10,7 +10,7 @@ const TALUS := 0.7
 
 
 static func run(fn: StringName, args: Array) -> PackedFloat32Array:
-	var two := fn == &"plateau" or fn == &"noise"
+	var two := fn in [&"plateau", &"noise", &"erode"]
 	var base: PackedFloat32Array = args[1] if two else PackedFloat32Array()
 	var a := [args[0]] + args.slice(2) if two else args
 	var f := HeightField.create(Rect2(a[2], Vector2(a[1]) * float(a[3])), a[3])

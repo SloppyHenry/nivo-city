@@ -122,6 +122,8 @@ func _draw() -> void:
 			_draw_grid_all(o, s, c, w)
 		&"terrain":
 			_draw_terrain(o, s, c, w)
+		&"water":
+			IconGlyphs.draw_on(self, &"water", o, s, c, w)
 		&"flag":
 			_draw_flag(o, s, c, w)
 		&"cursor":

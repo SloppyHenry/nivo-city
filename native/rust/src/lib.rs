@@ -28,6 +28,7 @@ mod street_clip;
 mod street_height;
 mod street_profile;
 mod terrain_tools;
+mod water;
 mod wetter;
 mod world_fast;
 

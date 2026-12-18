@@ -13,6 +13,9 @@ const CELL := 8.0
 const TILE := 32
 const MIN_HEIGHT := -8.0
 const MAX_HEIGHT := 300.0
+## Global sea level, same as [constant TerrainTileMesher.WATER_LEVEL] (kept here so the grid
+## does not depend on the mesh classes).
+const SEA_LEVEL := -0.4
 
 var origin := Vector2.ZERO
 var cols := 0
@@ -21,6 +24,8 @@ var cell := CELL
 var heights := PackedFloat32Array()
 var water := PackedByteArray()
 var soil := PackedByteArray()
+## Rivers and lakes as objects of their own ([WaterSet]).
+var waters := WaterSet.new()
 ## Changed tiles since the last [method take_dirty].
 var dirty: Dictionary = {}
 
@@ -68,9 +73,28 @@ func height_at(x: float, z: float) -> float:
 	return lerpf(a, b, tz)
 
 
+## true over sea, canal and painted water cells, rivers and lakes.
 func is_water_at(x: float, z: float) -> bool:
 	var c := cell_of(x, z)
-	return water[idx(c.x, c.y)] != 0
+	return water[idx(c.x, c.y)] != 0 or not is_nan(waters.level_at(self, x, z))
+
+
+## Ground height at (x, z) as the fine terrain mesh shows it: with river beds carved in
+## (bridges and clearances over rivers ask here; [method height_at] is the natural ground).
+func bed_height_at(x: float, z: float) -> float:
+	return WaterBed.carve(self, PackedFloat32Array([height_at(x, z)]), 1, Vector2(x, z), 1.0)[0]
+
+
+## Height of the water surface at (x, z): river or lake level, the global sea level over
+## water cells; NAN on dry land.
+func water_height_at(x: float, z: float) -> float:
+	var lv := waters.level_at(self, x, z)
+	if not is_nan(lv):
+		return lv
+	var c := cell_of(x, z)
+	if water[idx(c.x, c.y)] != 0 or height_at(x, z) < SEA_LEVEL:
+		return SEA_LEVEL
+	return NAN
 
 
 func soil_at(x: float, z: float) -> int:
@@ -80,6 +104,8 @@ func soil_at(x: float, z: float) -> int:
 
 ## true as long as nothing was painted or generated.
 func is_flat() -> bool:
+	if not waters.is_empty():
+		return false
 	for v: float in heights:
 		if v != 0.0:
 			return false
@@ -129,6 +155,7 @@ func copy_from(o: HeightField) -> void:
 	heights = o.heights.duplicate()
 	water = o.water.duplicate()
 	soil = o.soil.duplicate()
+	waters = o.waters.duplicate_set()
 
 
 ## Tiles touching the rectangle [area] (with a one-cell margin).

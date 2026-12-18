@@ -141,7 +141,7 @@ fn erosion_stays_in_circle_and_bounds() {
     let base = cone(80.0);
     let mut h = base.clone();
     for s in 0..20 {
-        erode(&mut h, &f, &[], (256.0, 256.0), 80.0, 1.0, s);
+        erode(&mut h, &[], &f, &[], (256.0, 256.0), 80.0, 1.0, s);
     }
     assert!(h.iter().all(|v| v.is_finite() && *v >= -8.0 && *v <= 300.0));
     assert_eq!(at(&h, 2, 2), at(&base, 2, 2), "far outside unchanged");
@@ -153,7 +153,7 @@ fn erosion_stays_in_circle_and_bounds() {
     assert!(changed > 20, "{changed}");
     let mut again = base.clone();
     for s in 0..20 {
-        erode(&mut again, &f, &[], (256.0, 256.0), 80.0, 1.0, s);
+        erode(&mut again, &[], &f, &[], (256.0, 256.0), 80.0, 1.0, s);
     }
     assert_eq!(h, again, "deterministic per seed");
 }
@@ -172,9 +172,94 @@ fn erosion_flattens_a_cliff_and_respects_locks() {
     let mut lock = vec![0u8; (N * N) as usize];
     lock[f.idx(32, 20)] = 1;
     for s in 0..30 {
-        erode(&mut h, &f, &lock, (256.0, 256.0), 100.0, 1.0, s);
+        erode(&mut h, &[], &f, &lock, (256.0, 256.0), 100.0, 1.0, s);
     }
     assert!(step(&h) < before * 0.8, "cliff slumps: {}", step(&h));
     assert_eq!(at(&h, 32, 20), 40.0);
     assert!(droplets(200.0, 8.0, 1.0) > droplets(20.0, 8.0, 1.0));
+}
+
+/// Hillside rising 32 m over 100 m with gentle bumps (like a generated slope).
+fn hillside() -> Vec<f32> {
+    let f = frame();
+    let mut h = flat(0.0);
+    for iz in 0..N {
+        for ix in 0..N {
+            let (x, z) = f.center(ix, iz);
+            let bumps = (x * 0.05).sin() * 1.5 + (z * 0.07).cos() * 1.2;
+            h[f.idx(ix, iz)] = 42.0 + (x - 256.0) * 0.32 + bumps;
+        }
+    }
+    h
+}
+
+/// Mean height and mean |4-neighbor Laplacian| of the cells within `r` of the center.
+fn circle_stats(h: &[f32], r: f32) -> (f32, f32) {
+    let f = frame();
+    let (mut sum, mut lap, mut n) = (0.0, 0.0, 0.0);
+    for iz in 1..N - 1 {
+        for ix in 1..N - 1 {
+            let (x, z) = f.center(ix, iz);
+            if ((x - 256.0).powi(2) + (z - 256.0).powi(2)).sqrt() > r {
+                continue;
+            }
+            let c = at(h, ix, iz);
+            let around =
+                at(h, ix + 1, iz) + at(h, ix - 1, iz) + at(h, ix, iz + 1) + at(h, ix, iz - 1);
+            sum += c;
+            lap += (around - 4.0 * c).abs();
+            n += 1.0;
+        }
+    }
+    (sum / n, lap / n)
+}
+
+/// Erosion held for `frames` stamps of one stroke (dose like 60 fps at strength 1).
+fn hold_erosion(frames: u32) -> Vec<f32> {
+    let f = frame();
+    let base = hillside();
+    let mut h = base.clone();
+    for s in 0..frames {
+        erode(
+            &mut h,
+            &base,
+            &f,
+            &[],
+            (256.0, 256.0),
+            50.0,
+            20.0 / 60.0,
+            7919 + s,
+        );
+    }
+    h
+}
+
+#[test]
+fn erosion_keeps_mass_and_stays_smooth() {
+    let (mean0, rough0) = circle_stats(&hillside(), 50.0);
+    let held = hold_erosion(180);
+    let (mean, rough) = circle_stats(&held, 50.0);
+    eprintln!("mean {mean0} -> {mean}, rough {rough0} -> {rough}");
+    assert!((mean - mean0).abs() < 0.1, "mass kept: {mean0} -> {mean}");
+    assert!(rough < rough0 + 0.5, "no jagged cells: {rough0} -> {rough}");
+    let moved = held
+        .iter()
+        .zip(&hillside())
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f32::max);
+    assert!(
+        moved > 0.2 && moved <= super::erosion::MAX_CHANGE + 0.5,
+        "visible but capped {moved}"
+    );
+}
+
+#[test]
+fn erosion_settles_when_held_longer() {
+    let short = hold_erosion(180);
+    let long = hold_erosion(360);
+    let base = hillside();
+    let change = |h: &[f32]| h.iter().zip(&base).map(|(a, b)| (a - b).abs()).sum::<f32>();
+    let (first, second) = (change(&short), change(&long) - change(&short));
+    eprintln!("first 3 s {first}, next 3 s {second}");
+    assert!(second < first * 0.6, "effect fades: {first} then {second}");
 }
