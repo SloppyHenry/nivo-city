@@ -6,6 +6,8 @@ extends RefCounted
 
 const ERR_HOME := "wohnung"
 const UNAVAILABLE_TEXT := "Auf diesem Server nicht verfügbar"
+## Actions that leave the room as it is: visitors get no update.
+const ROOM_KEPT := ["kaufen", "lager_verkaufen", "sitzung_ende"]
 
 
 static func handles(type: String) -> bool:
@@ -22,6 +24,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			return _fetch(core, msg, player)
 		HomeMessage.WOHNUNG_AENDERN:
 			return _change(core, msg, player)
+		HomeMessage.MOEBEL_KATALOG_HOLEN, HomeMessage.WOHNUNGEN_HOLEN, HomeMessage.WOHNUNG_PRUEFEN:
+			return [HomePhone.answer(core, msg, player)]
 	return [GameMessage.error(ERR_HOME, "Unbekannte Anfrage", msg)]
 
 
@@ -33,7 +37,7 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_HOME, "Ungültige Wohnungs-ID", msg)]
 	if core.record(owner) == null:
 		return [GameMessage.error(ERR_HOME, "Diese Wohnung gibt es nicht", msg)]
-	var typ := _type_for(core, owner, str(msg.get("typ_wunsch", "")))
+	var typ := type_for(core, owner, str(msg.get("typ_wunsch", "")))
 	var res := HomeRules.ensure(core.homes_state, owner, typ)
 	var stand: Dictionary = res.get("stand", {})
 	if stand.is_empty():
@@ -44,23 +48,37 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		core.dirty = true
 	var reply := HomeMessage.state(player.id, owner, stand)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
+	if owner == player.id:
+		reply["lager"] = res.get("lager", [])
 	return [reply]
 
 
 static func _change(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	var action: Dictionary = msg["aktion"]
+	if str(action.get("art", "")) == "kaufen":
+		# Here only online; the furniture shop buys through [ShopDesk] at the counter.
+		action["weg"] = "online"
+	return book(core, msg, player, action, "wohnung")
+
+
+## Applies [param action] for [param player] (own apartment and storage), books the money
+## under [param why] and answers with the new state; visitors inside see the room change.
+static func book(
+	core: ServerCore, msg: Dictionary, player: PlayerRecord, action: Dictionary, why: String
+) -> Array[Dictionary]:
 	var owner := player.id
-	var typ := _type_for(core, owner, str(msg.get("typ_wunsch", "")))
-	var res := HomeRules.apply(core.homes_state, owner, typ, msg["aktion"], player.wallet.cash)
+	var typ := type_for(core, owner, str(msg.get("typ_wunsch", "")))
+	var res := HomeRules.apply(core.homes_state, owner, typ, action, player.wallet.cash)
 	var err := str(res.get("fehler", ""))
 	if not err.is_empty() or not res.get("stand") is Dictionary:
 		return [GameMessage.error(ERR_HOME, err if not err.is_empty() else UNAVAILABLE_TEXT, msg)]
 	var cost := int(res.get("kosten", 0))
 	var refund := int(res.get("erstattung", 0))
-	if cost > 0 and not player.wallet.book(-cost, "wohnung", core.clock.seconds):
+	if cost > 0 and not player.wallet.book(-cost, why, core.clock.seconds):
 		return [GameMessage.error(ERR_HOME, "Dafür reicht dein Bargeld nicht", msg)]
 	var out: Array[Dictionary] = []
 	if cost > 0:
-		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, "wohnung"))
+		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, why))
 	if refund > 0 and player.wallet.pay_out(refund, "wohnung_verkauf", core.clock.seconds):
 		out.append(
 			GameMessage.money_changed(player.id, player.wallet.to_dict(), refund, "wohnung_verkauf")
@@ -70,8 +88,10 @@ static func _change(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> 
 	var stand: Dictionary = res["stand"]
 	var reply := HomeMessage.state(player.id, owner, stand)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
+	reply["lager"] = res.get("lager", [])
 	out.append(reply)
-	out.append_array(_broadcast(core, owner, stand, player.id))
+	if not str(action.get("art", "")) in ROOM_KEPT:
+		out.append_array(_broadcast(core, owner, stand, player.id))
 	return out
 
 
@@ -89,7 +109,7 @@ static func _broadcast(
 	return out
 
 
-static func _type_for(core: ServerCore, owner: String, wish: String) -> String:
+static func type_for(core: ServerCore, owner: String, wish: String) -> String:
 	if not wish.is_empty():
 		return wish
 	var rec := core.record(owner)

@@ -28,6 +28,12 @@
     {"$ref": "#/$defs/handy_geaendert"},
     {"$ref": "#/$defs/laeden_holen"},
     {"$ref": "#/$defs/laeden"},
+    {"$ref": "#/$defs/moebel_katalog_holen"},
+    {"$ref": "#/$defs/moebel_katalog"},
+    {"$ref": "#/$defs/wohnungen_holen"},
+    {"$ref": "#/$defs/wohnungen_liste"},
+    {"$ref": "#/$defs/wohnung_pruefen"},
+    {"$ref": "#/$defs/wohnung_pruefung"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
@@ -88,6 +94,14 @@
     "nachricht_senden": {"type": "object", "required": ["typ", "an", "text"], "properties": {"typ": {"const": "nachricht_senden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "an": {"type": "string"}, "text": {"type": "string", "maxLength": 300}}},
     "post_gelesen": {"type": "object", "required": ["typ", "mit"], "properties": {"typ": {"const": "post_gelesen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "mit": {"type": "string"}}},
     "spieler_liste": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "spieler_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "moebel_katalog_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "moebel_katalog_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "moebel_katalog": {"type": "object", "required": ["typ", "katalog"], "properties": {"typ": {"const": "moebel_katalog"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"},
+      "katalog": {"type": "object", "required": ["angebote", "max_menge", "farben", "lager"], "properties": {"angebote": {"type": "array"}, "max_menge": {"type": "integer"}, "farben": {"type": "array"}, "lager": {"type": "array"}}}}},
+    "wohnungen_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "wohnungen_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "wohnungen_liste": {"type": "object", "required": ["typ", "liste"], "properties": {"typ": {"const": "wohnungen_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "liste": {"type": "array"}}},
+    "wohnung_pruefen": {"type": "object", "required": ["typ", "aktion"], "properties": {"typ": {"const": "wohnung_pruefen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "aktion": {"type": "object"}}},
+    "wohnung_pruefung": {"type": "object", "required": ["typ", "ergebnis"], "properties": {"typ": {"const": "wohnung_pruefung"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"},
+      "ergebnis": {"type": "object", "required": ["fehler", "kosten", "erstattung"], "properties": {"fehler": {"type": "string"}, "kosten": {"type": "integer"}, "erstattung": {"type": "integer"}}}}},
     "laeden_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "laeden_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
     "laeden": {
       "type": "object", "required": ["typ", "laeden"],

@@ -14,8 +14,28 @@ const HAUS_STAND := "haus_stand"
 const IMMOBILIEN_HOLEN := "immobilien_holen"
 const IMMOBILIEN := "immobilien"
 
+## Furniture trade of the phone: catalog of the online way with the own storage, and its
+## answer. Buying and selling go through [constant WOHNUNG_AENDERN] (`kaufen`,
+## `lager_verkaufen`).
+const MOEBEL_KATALOG_HOLEN := "moebel_katalog_holen"
+const MOEBEL_KATALOG := "moebel_katalog"
+## The player's apartments for the furnishing app, and its answer.
+const WOHNUNGEN_HOLEN := "wohnungen_holen"
+const WOHNUNGEN_LISTE := "wohnungen_liste"
+## Dry run of one furnishing action on the own apartment and storage (nothing changes), and
+## its answer `{fehler, kosten, erstattung}`: the same Rust check as the editor's preview.
+const WOHNUNG_PRUEFEN := "wohnung_pruefen"
+const WOHNUNG_PRUEFUNG := "wohnung_pruefung"
+
 const REQUESTS: Array[String] = [
-	WOHNUNG_HOLEN, WOHNUNG_AENDERN, WOHNUNG_HANDELN, HAUS_HOLEN, IMMOBILIEN_HOLEN
+	WOHNUNG_HOLEN,
+	WOHNUNG_AENDERN,
+	WOHNUNG_HANDELN,
+	HAUS_HOLEN,
+	IMMOBILIEN_HOLEN,
+	MOEBEL_KATALOG_HOLEN,
+	WOHNUNGEN_HOLEN,
+	WOHNUNG_PRUEFEN,
 ]
 
 const W := GameMessage.Kind.WHOLE
@@ -32,13 +52,23 @@ const FIELDS: Dictionary = {
 	HAUS_STAND: {"spieler_id": T, "haus": T, "wohnungen": M},
 	IMMOBILIEN_HOLEN: {"anfrage_id": W, "spieler_id": T, "haus": T},
 	IMMOBILIEN: {"spieler_id": T, "haus": T, "liste": L},
+	MOEBEL_KATALOG_HOLEN: {"anfrage_id": W, "spieler_id": T},
+	MOEBEL_KATALOG: {"spieler_id": T, "katalog": M},
+	WOHNUNGEN_HOLEN: {"anfrage_id": W, "spieler_id": T},
+	WOHNUNGEN_LISTE: {"spieler_id": T, "liste": L},
+	WOHNUNG_PRUEFEN: {"anfrage_id": W, "spieler_id": T, "aktion": M},
+	WOHNUNG_PRUEFUNG: {"spieler_id": T, "ergebnis": M},
 }
 const OPTIONAL: Dictionary = {
 	WOHNUNG_HOLEN: {"typ_wunsch": T},
 	WOHNUNG_AENDERN: {"typ_wunsch": T},
-	WOHNUNG_STAND: {"anfrage_id": W},
+	# `lager`: the furniture storage, only to the owner.
+	WOHNUNG_STAND: {"anfrage_id": W, "lager": L},
 	HAUS_STAND: {"anfrage_id": W},
 	IMMOBILIEN: {"anfrage_id": W},
+	MOEBEL_KATALOG: {"anfrage_id": W},
+	WOHNUNGEN_LISTE: {"anfrage_id": W},
+	WOHNUNG_PRUEFUNG: {"anfrage_id": W},
 }
 
 

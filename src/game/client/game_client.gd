@@ -259,6 +259,7 @@ func _on_message(msg: Dictionary) -> void:
 			house_received.emit(str(msg["haus"]), msg["wohnungen"])
 		HomeMessage.WOHNUNG_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
+				state.storage = msg.get("lager", state.storage)
 				home_received.emit(str(msg["besitzer"]), msg["stand"])
 		_:
 			_apply(msg)

@@ -27,6 +27,8 @@ var navi: Dictionary = {}
 var music: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
 var spot: Dictionary = {}
+## Own furniture storage `[{teil, farbe, anzahl}]` (`wohnung_stand` of the own apartment).
+var storage: Array = []
 
 
 ## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
