@@ -116,20 +116,26 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 	var meshes := StreetMesher.MeshSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	var gone := StreetJunction.absorbed(graph)
+	var list: Array[int] = []
 	for i: int in graph.edges.size():
+		if not gone.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
+			list.append(i)
+	var bad := StreetSweepConflicts.find(graph, list, jd)
+	var apart := {}
+	for i: int in list:
 		var e := graph.edges[i]
-		if gone.has(i) or not MeshFocus.wanted(focus, MeshFocus.edge_box(e)):
-			continue
 		var len := StreetMesher.path_length(e.points)
-		edge(
-			meshes,
-			e,
-			StreetMesher._cut(jd, "pull", e.a, i),
-			len - StreetMesher._cut(jd, "pull", e.b, i)
-		)
+		var into := meshes
+		if bad.has(i):
+			into = StreetMesher.MeshSet.new()
+			apart[i] = into
+		var s0 := StreetMesher._cut(jd, "pull_sw", e.a, i)
+		edge(into, e, s0, len - StreetMesher._cut(jd, "pull_sw", e.b, i))
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		if MeshFocus.wanted(focus, MeshFocus.cluster_box(cl)):
 			StreetJunctionMesh.build(meshes, graph, cl, jd)
+	if not apart.is_empty():
+		StreetSweepConflicts.clip_into(meshes, graph, apart)
 	meshes.tri_counts = {
 		"asphalt": meshes.asphalt.tris,
 		"sidewalk": meshes.sidewalk.tris,

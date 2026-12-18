@@ -15,6 +15,8 @@ const GAP_STEP: f64 = 0.0025;
 const ALONG: f64 = 0.25;
 /// Two layer triangles at different heights (bridge over street) don't overlap.
 const LEVEL_EPS: f64 = 0.1;
+/// Layers from this index on only cover (plazas, decks); they are not checked themselves.
+pub const OTHER: usize = 3;
 /// Sliver: 3D area below this (m²) or height over the longest edge below [`SLIVER_H`].
 pub const SLIVER_AREA: f64 = 0.001;
 const SLIVER_H: f64 = 0.003;
@@ -52,7 +54,7 @@ fn open_edges(mesh: &Mesh) -> Vec<(u32, usize, usize)> {
 pub fn gaps_and_steps(mesh: &Mesh, gap: &mut Worst, step: &mut Worst) {
     for (id, ka, kb) in open_edges(mesh) {
         let t = &mesh.tris[id as usize];
-        if !t.is_flat() {
+        if !t.is_flat() || t.layer >= OTHER {
             continue;
         }
         let (a, b, c) = (t.p[ka], t.p[kb], t.p[3 - ka - kb]);
@@ -158,7 +160,7 @@ fn overlap(a: &Tri, b: &Tri) -> Option<(f64, f64, f64)> {
 pub fn overlaps(mesh: &Mesh, worst: &mut Worst) {
     let mut cand = Vec::new();
     for (i, a) in mesh.tris.iter().enumerate() {
-        if !a.is_flat() {
+        if !a.is_flat() || a.layer >= OTHER {
             continue;
         }
         mesh.near_box(a.bbox(), &mut cand);
@@ -176,7 +178,7 @@ pub fn overlaps(mesh: &Mesh, worst: &mut Worst) {
 
 /// Triangles below the sliver thresholds.
 pub fn slivers(mesh: &Mesh, worst: &mut Worst) {
-    for t in &mesh.tris {
+    for t in mesh.tris.iter().filter(|t| t.layer < OTHER) {
         let area = t.area3();
         let mut longest: f64 = 0.0;
         for k in 0..3 {

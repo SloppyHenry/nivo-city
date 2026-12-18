@@ -27,6 +27,11 @@ var curb: PackedVector2Array = PackedVector2Array()
 var band: PackedVector2Array = PackedVector2Array()
 ## Smallest angle between two arms in degrees (180 with < 2 arms).
 var min_angle_deg: float = 180.0
+## Fillet radius between a turnaround's arm edges and its circle (m).
+const CUL_FILLET := 6.0
+
+## Roadway cutbacks before [method _unify_cuts] (lanes, markings and absorption keep them).
+var road_cuts: Array[float] = []
 ## Graph while building with one cutback per arm ([StreetSweep]); null = separate
 ## roadway and sidewalk cutbacks along straight arms (old meshing).
 var graph_ref: StreetGraph = null
@@ -58,7 +63,7 @@ static func build(
 	elif s.arms.size() >= 2:
 		s._junction()
 	for k: int in s.arms.size():
-		s.cut_of[s.arms[k]["i"]] = s.cuts[k]
+		s.cut_of[s.arms[k]["i"]] = s.road_cuts[k] if k < s.road_cuts.size() else s.cuts[k]
 		s.cut_sw_of[s.arms[k]["i"]] = maxf(s.cuts[k], s.cuts_sw[k])
 	return s
 
@@ -161,9 +166,11 @@ func _outline(widths: Array[float], gaps: Array, cut: Array[float]) -> PackedVec
 	return _dedupe(pts)
 
 
-## One cutback per arm (roadway and sidewalk end together) and the arm's true cross-section
+## One mouth per arm (roadway and sidewalk end together at the sidewalk cutback, key
+## "pull_sw" of [StreetJunction]) and the arm's true cross-section
 ## there: "at" (center point) and "lat" (left of the direction away from the node).
 func _unify_cuts() -> void:
+	road_cuts = cuts.duplicate()
 	for k: int in arms.size():
 		cuts[k] = maxf(cuts[k], cuts_sw[k])
 		cuts_sw[k] = cuts[k]
@@ -191,11 +198,53 @@ func _cul_disc() -> void:
 	var sw: float = float(arm["band"]) - half
 	var r := StreetRules.CUL_RADIUS
 	cuts[0] = minf(sqrt(maxf(r * r - half * half, 0.0)), float(arm["len"]))
+	var bulb := sqrt(pow(r + CUL_FILLET, 2.0) - pow(half + CUL_FILLET, 2.0))
+	var fillet := graph_ref != null and bulb < float(arm["len"])
+	if fillet:
+		cuts[0] = bulb
 	cuts_sw[0] = cuts[0]
-	asphalt = _disc_cut(r, half)
+	if graph_ref != null:
+		_unify_cuts()
+	asphalt = _disc_arc(r, half, fillet) if arms[0].has("at") else _disc_cut(r, half)
 	var cw := StreetRules.curb_width(arm["cls"])
 	curb = _disc_cut(r + cw, half + cw)
 	band = _disc_cut(r + sw, half + sw)
+
+
+## Turnaround roadway: the arm's exact mouth corners, with [fillet] a fillet of
+## [constant CUL_FILLET] from each arm edge into the circle, and the circle the long way.
+func _disc_arc(radius: float, width: float, fillet: bool) -> PackedVector2Array:
+	var at: Vector2 = arms[0]["at"]
+	var lat: Vector2 = arms[0]["lat"]
+	var a := at + lat * width
+	var b := at - lat * width
+	var fa := a + lat * CUL_FILLET
+	var fb := b - lat * CUL_FILLET
+	var pts := _arc(fa, a - fa, center - fa, CUL_FILLET) if fillet else PackedVector2Array([a])
+	var ta := (fa - center).angle() if fillet else (a - center).angle()
+	var tb := (fb - center).angle() if fillet else (b - center).angle()
+	var d := fposmod(tb - ta, TAU)
+	if absf(angle_difference(ta + d * 0.5, (at - center).angle())) < PI * 0.5:
+		d -= TAU
+	var n := maxi(4, ceili(absf(d) / (TAU / StreetRules.CUL_SEGMENTS)))
+	for k: int in range(1, n):
+		pts.append(center + Vector2.from_angle(ta + d * float(k) / n) * radius)
+	if fillet:
+		pts.append_array(_arc(fb, center - fb, b - fb, CUL_FILLET))
+	else:
+		pts.append(b)
+	return StreetPolygons.clean(pts)
+
+
+## Points on the circle around [c] with radius [r] from direction [u0] to [u1] (short way).
+static func _arc(c: Vector2, u0: Vector2, u1: Vector2, r: float) -> PackedVector2Array:
+	var a0 := u0.angle()
+	var d := angle_difference(a0, u1.angle())
+	var n := maxi(2, ceili(absf(d) / deg_to_rad(StreetRules.ARC_STEP_DEG)))
+	var out := PackedVector2Array()
+	for k: int in n + 1:
+		out.append(c + Vector2.from_angle(a0 + d * float(k) / n) * r)
+	return out
 
 
 func _disc_cut(radius: float, width: float) -> PackedVector2Array:
@@ -205,6 +254,9 @@ func _disc_cut(radius: float, width: float) -> PackedVector2Array:
 		disc.append(center + Vector2(cos(t), sin(t)) * radius)
 	var d: Vector2 = arms[0]["dir"]
 	var cut := StreetJunction.rect(center, d, cuts[0], cuts[0] + radius * 2.0, width)
+	if arms[0].has("at"):
+		var lat: Vector2 = arms[0]["lat"]
+		cut = StreetJunction.rect(arms[0]["at"], Vector2(lat.y, -lat.x), 0.0, radius * 2.0, width)
 	var parts: Array[PackedVector2Array] = Geometry2D.clip_polygons(disc, cut)
 	return parts[0] if parts.size() > 0 else disc
 

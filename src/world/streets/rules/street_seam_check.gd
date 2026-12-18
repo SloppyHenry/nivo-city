@@ -60,8 +60,8 @@ static func _lines(
 		pts.append(PackedVector3Array(e.points))
 		info.append(StreetGraph.road_half(e.cls))
 		info.append(StreetGraph.band_half(e.cls))
-		info.append(StreetMesher._cut(jd, "pull", e.a, i))
-		info.append(len - StreetMesher._cut(jd, "pull", e.b, i))
+		info.append(StreetMesher._cut(jd, "pull_sw", e.a, i))
+		info.append(len - StreetMesher._cut(jd, "pull_sw", e.b, i))
 		info.append(StreetMesher._cut(jd, "pull_sw", e.a, i))
 		info.append(len - StreetMesher._cut(jd, "pull_sw", e.b, i))
 

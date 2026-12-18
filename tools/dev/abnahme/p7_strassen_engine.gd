@@ -18,15 +18,18 @@ func _go() -> void:
 	var args := OS.get_cmdline_user_args()
 	var tag: String = args[0] if args.size() > 0 else "vorher"
 	var script := "p7_run.gd"
+	if args.has("alt"):
+		var sweep: Script = load("res://src/world/streets/street_sweep.gd")
+		sweep.set("enabled", false)
 	if args.has("neontal"):
 		script = "p7_neontal.gd"
+		for f: String in DirAccess.get_files_at("user://cache"):
+			if f.begins_with("gelaendestrassen") or f.begins_with("streets"):
+				DirAccess.remove_absolute("user://cache".path_join(f))
 		change_scene_to_file("res://src/build/build_world.tscn")
 		while current_scene == null or current_scene.get_node_or_null("BuildMode") == null:
 			await process_frame
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
-	if args.has("alt"):
-		var sweep: Script = load("res://src/world/streets/street_sweep.gd")
-		sweep.set("enabled", false)
 	var runner: RefCounted = load("res://tools/dev/abnahme/" + script).new()
 	var code: int = await runner.call("run", self, tag)
 	print("P7 ERGEBNIS %s" % ("sauber" if code == 0 else "unsauber"))

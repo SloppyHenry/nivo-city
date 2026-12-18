@@ -69,6 +69,28 @@ static func corner(
 	StreetSweep.station(st, b, y, n, m, s, w)
 
 
+## Stations at a mouth end of a run: the arm's cross-section ([along] = roadway edge
+## direction there, as the run travels), plus a fan towards the run's first piece [piece]
+## where the outline turns outward (turnaround circles). [first]: start of the run.
+static func mouth(
+	st: PackedFloat64Array,
+	b: Vector2,
+	y: float,
+	along: Vector2,
+	piece: Vector2,
+	first: bool,
+	sign: float,
+	s: float,
+	w: float
+) -> void:
+	var d1 := along if first else piece
+	var d2 := piece if first else along
+	if d1.cross(d2) * sign > 1e-6 and absf(d1.angle_to(d2)) > deg_to_rad(1.0):
+		corner(st, b, y, d1, d2, sign, s, w)
+	else:
+		StreetSweep.station(st, b, y, Vector2(along.y, -along.x) * sign, 1.0, s, w)
+
+
 ## Signed area (> 0: counterclockwise in x/z as plane coordinates).
 static func area_signed(poly: PackedVector2Array) -> float:
 	var o := poly[0]

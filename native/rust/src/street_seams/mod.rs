@@ -68,7 +68,8 @@ impl StreetSeamsNative {
     /// `verts`/`indices`: one entry per layer (0 asphalt, 1 curb, 2 sidewalk, 3 other).
     /// `line_pts`: center polyline per street edge; `line_info`: 6 floats per edge
     /// (half, band, s0, s1, w0, w1). `hulls`: expected junction footprints (xz).
-    /// Returns name -> [max, count, Vector2 position of the max].
+    /// Returns name -> [max, count, Vector2 position of the max, PackedVector3Array of the
+    /// worst places as (x, value, z)].
     #[func]
     fn measure(
         verts: Array<PackedVector3Array>,
@@ -120,7 +121,16 @@ impl StreetSeamsNative {
             .collect();
         let mut out = VarDictionary::new();
         for (name, w) in measure(&mesh, &lines, &hulls).items {
-            let row = varray![w.max, w.count as i64, Vector2::new(w.x as f32, w.z as f32)];
+            let mut top = PackedVector3Array::new();
+            for t in &w.top {
+                top.push(Vector3::new(t.1 as f32, t.0 as f32, t.2 as f32));
+            }
+            let row = varray![
+                w.max,
+                w.count as i64,
+                Vector2::new(w.x as f32, w.z as f32),
+                &top.to_variant()
+            ];
             out.set(name, &row);
         }
         out

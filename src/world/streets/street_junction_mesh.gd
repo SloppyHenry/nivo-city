@@ -46,7 +46,7 @@ static func build(
 static func mouths_of(graph: StreetGraph, cl: StreetJunction.Cluster, jd: Dictionary) -> Array:
 	var out: Array = []
 	for n: int in cl.nodes:
-		var cut: Dictionary = jd.get(n, {}).get("pull", {})
+		var cut: Dictionary = jd.get(n, {}).get("pull_sw", {})
 		for i: int in cut:
 			if cl.absorbed.has(i):
 				continue
@@ -166,7 +166,10 @@ static func _sweep(
 		var b := ring[j]
 		if tags[j] >= 0 and (q == 0 or q == chain.size() - 1):
 			var m: Mouth = mouths[tags[j] / 2]
-			StreetSweep.station(st, b, ys[j], m.na if tags[j] % 2 == 0 else m.nb, 1.0, s, w)
+			var n: Vector2 = m.na if tags[j] % 2 == 0 else m.nb
+			var along := Vector2(-n.y, n.x) * sign
+			var next := ring[chain[1]] - b if q == 0 else b - ring[chain[q - 1]]
+			StreetJunctionChain.mouth(st, b, ys[j], along, next.normalized(), q == 0, sign, s, w)
 			continue
 		var d1 := (b - ring[chain[q - 1]]).normalized() if q > 0 else Vector2.ZERO
 		var d2 := (ring[chain[q + 1]] - b).normalized() if q < chain.size() - 1 else d1
