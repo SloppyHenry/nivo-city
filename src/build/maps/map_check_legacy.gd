@@ -248,6 +248,5 @@ static func _check_grades(map: MapData, idx: Dictionary, out: Array[Dictionary])
 
 static func _check_dead_ends(map: MapData, idx: Dictionary, out: Array[Dictionary]) -> void:
 	var found := MapDeadEnds.find(map, idx)
-	if not found.is_empty():
-		for p: Vector2 in found:
+	for p: Vector2 in found:
 		_note(out, &"lose_enden", &"hinweis", MapCheckText.text_for(0, 0.0, 0.0), p)

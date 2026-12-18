@@ -88,10 +88,11 @@ static func keep(times: Array[int], now: int) -> Dictionary:
 	var hours := {}
 	for i: int in times.size():
 		var t := times[i]
+		var age := (now - t) / 3600
 		if i < KEEP:
 			out[t] = true
+			hours[age] = true
 			continue
-		var age := (now - t) / 3600
 		if age >= 0 and age < HOURS and not hours.has(age):
 			hours[age] = true
 			out[t] = true
