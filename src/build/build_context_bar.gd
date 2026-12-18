@@ -162,6 +162,10 @@ func refit() -> void:
 		any = true
 		if c is FlowContainer:
 			_fit_flow(c, max_width)
+		elif c is BoxContainer:
+			for n: Node in c.get_children():
+				if n is FlowContainer:
+					_fit_flow(n as Control, max_width)
 	slot.visible = slot.get_children().any(func(n: Node) -> bool: return (n as Control).visible)
 	visible = any
 
