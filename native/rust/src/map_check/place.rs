@@ -2,7 +2,7 @@
 //! player start, stops and tunnels.
 
 use super::index::{EdgeIndex, Filter};
-use super::input::{BUILT_BRIDGE, CANAL_BRIDGE, Input, Kind, Out, PROFILE, RAIL};
+use super::input::{BUILT_BRIDGE, BUILT_TUNNEL, CANAL_BRIDGE, Input, Kind, Out, PROFILE, RAIL};
 use super::net::{START_MAX, START_NEAR};
 
 /// A building is connected if a street or path lies within this distance of its edge.
@@ -102,11 +102,17 @@ pub fn tunnels(inp: &Input, deg: &[u32], out: &mut Out) {
     if !inp.tunnels {
         return;
     }
-    let under = |q: [f32; 3]| q[2] < inp.water.ground(q[0], q[1]) - TUNNEL_DEPTH;
     for s in &inp.segs {
         if s.has(RAIL) || s.count < 2 {
             continue;
         }
+        // Built as tunnel: below the ground at all is inside it.
+        let depth = if s.has(BUILT_TUNNEL) {
+            0.5
+        } else {
+            TUNNEL_DEPTH
+        };
+        let under = |q: [f32; 3]| q[2] < inp.water.ground(q[0], q[1]) - depth;
         let line = inp.line(s);
         for (node, q) in [(s.a, line[0]), (s.b, line[line.len() - 1])] {
             if under(q) && deg.get(node).copied().unwrap_or(0) <= 1 {

@@ -18,9 +18,6 @@ use crate::water::river::RiverPoint;
 use godot::prelude::*;
 use input::{House, Input, Out, Plaza, Seg, Start};
 
-/// Floats per finding in the result.
-pub const STRIDE: usize = 5;
-
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
 pub struct MapCheckNative;
@@ -72,7 +69,9 @@ fn ints(d: &VarDictionary, key: &str) -> Vec<i32> {
 
 fn unpack(d: &VarDictionary) -> Input {
     let pts: Vec<[f32; 3]> = floats(d, "pts")
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|c| [c[0], c[1], c[2]])
         .collect();
     let node_count = d
@@ -81,9 +80,11 @@ fn unpack(d: &VarDictionary) -> Input {
         .unwrap_or(0)
         .max(0) as usize;
     let segs = ints(d, "segs")
-        .chunks_exact(6)
+        .as_chunks::<6>()
+        .0
+        .iter()
         .map(|c| [0, 1, 2, 3, 4, 5].map(|i| c[i].max(0) as usize))
-        .zip(ints(d, "segs").chunks_exact(6).map(|c| c[3]))
+        .zip(ints(d, "segs").as_chunks::<6>().0.iter().map(|c| c[3]))
         .filter(|(c, _)| c[0] + c[1] <= pts.len() && c[4] < node_count && c[5] < node_count)
         .map(|(c, flags)| Seg {
             start: c[0],
@@ -95,7 +96,9 @@ fn unpack(d: &VarDictionary) -> Input {
         })
         .collect();
     let plazas = floats(d, "plazas")
-        .chunks_exact(5)
+        .as_chunks::<5>()
+        .0
+        .iter()
         .map(|c| Plaza {
             x: c[0],
             z: c[1],
@@ -105,7 +108,9 @@ fn unpack(d: &VarDictionary) -> Input {
         })
         .collect();
     let houses = floats(d, "houses")
-        .chunks_exact(5)
+        .as_chunks::<5>()
+        .0
+        .iter()
         .map(|c| House {
             x: c[0],
             z: c[1],
@@ -132,13 +137,17 @@ fn unpack(d: &VarDictionary) -> Input {
         grades: floats(d, "grades"),
         radii: floats(d, "radii"),
         anchors: floats(d, "anchors")
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|c| [c[0], c[1], c[2]])
             .collect(),
         plazas,
         houses,
         stops: floats(d, "stops")
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|c| [c[0], c[1]])
             .collect(),
         start,
@@ -173,7 +182,7 @@ fn unpack_water(d: &VarDictionary) -> water::Water {
             w.levels[i] = water::SEA_LEVEL;
         }
     }
-    for c in floats(d, "w_lakes").chunks_exact(2) {
+    for c in floats(d, "w_lakes").as_chunks::<2>().0 {
         let i = c[0].max(0.0) as usize;
         if i < n {
             w.levels[i] = c[1];
@@ -196,7 +205,9 @@ fn unpack_water(d: &VarDictionary) -> water::Water {
 }
 
 fn rivers_unpack(v: &[f32]) -> Vec<RiverPoint> {
-    v.chunks_exact(5)
+    v.as_chunks::<5>()
+        .0
+        .iter()
         .map(|c| RiverPoint {
             x: c[0],
             z: c[1],
