@@ -6,7 +6,7 @@ extends Node3D
 const NATIVE := &"PetWalkNative"
 ## Hand and shoulder of the figure relative to its feet (m; x right, y up, z ahead).
 const HAND := Vector3(0.28, 0.85, 0.1)
-const SHOULDER := Vector3(0.17, 1.42, -0.02)
+const SHOULDER := Vector3(0.3, 1.34, 0.0)
 ## Shoulder pets scale with their kind; walking ones are built at their size in [PetParts].
 const SHOULDER_SCALE: float = 1.0
 

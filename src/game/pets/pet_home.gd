@@ -5,9 +5,8 @@ extends Node
 ## and F / E (pad X) in front of the notice, the basket, a pet at home or the pet along.
 
 const HINT: Array[String] = ["F / E: %s", "X: %s"]
-## Notice beside the door (other side than the workshop picture), basket inside the room.
-const NOTICE_SIDE := -2.0
-const NOTICE_HEIGHT := 1.5
+## Notice stand beside the basket (m along the door wall), basket inside the room.
+const NOTICE_SIDE := -1.1
 const NOTICE_SIZE := Vector2(0.7, 0.5)
 const BASKET_IN := 2.2
 const BASKET_SIDE := 1.2
@@ -47,6 +46,10 @@ func setup(
 
 func _physics_process(_delta: float) -> void:
 	var room := home.room() if home.is_inside() else null
+	if _broken():
+		_room = room  # the room was freed with the corner in it: build anew
+		_build_props()
+		_show_pets()
 	if room != _room:
 		_room = room
 		_build_props()
@@ -71,6 +74,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	panel.open(str(target["id"]))
 
 
+## The corner or a pet of it was freed with the room (left, floor changed).
+func _broken() -> bool:
+	if _props == null:
+		return false
+	if not is_instance_valid(_props) or not is_instance_valid(_basket):
+		return true
+	for body: Variant in _pets:
+		if not is_instance_valid(body):
+			return true
+	return false
+
+
 ## What the figure stands at: {text, id} for a pet ("" id for the notice/basket); {} nothing.
 func _target() -> Dictionary:
 	var avatar := modes.avatar
@@ -80,7 +95,7 @@ func _target() -> Dictionary:
 		if _near(companion.follower.body.global_position, PET_REACH, false):
 			return {"text": str(companion.along["name"]), "id": str(companion.along["id"])}
 	for i: int in _pets.size():
-		if _near(_pets[i].global_position, PET_REACH, false):
+		if is_instance_valid(_pets[i]) and _near(_pets[i].global_position, PET_REACH, false):
 			return {"text": _pet_names[i], "id": _pet_ids[i]}
 	if _props != null:
 		for node: Node3D in [_notice, _basket]:
@@ -102,9 +117,9 @@ func _build_props() -> void:
 	_pet_ids.clear()
 	_pet_names.clear()
 	_shown_pets = []
-	if _props != null:
+	if _props != null and is_instance_valid(_props):
 		_props.queue_free()
-		_props = null
+	_props = null
 	if _room == null or _room.model == null:
 		return
 	_props = Node3D.new()
@@ -112,14 +127,14 @@ func _build_props() -> void:
 	_room.add_child(_props)
 	var out := _room.door_outward()
 	var along := Vector3(-out.z, 0.0, out.x)
-	_notice = PetProps.notice(NOTICE_SIZE)
-	_props.add_child(_notice)
-	_notice.position = _room.door_point() - out * 0.04 + along * NOTICE_SIDE
-	_notice.position += Vector3.UP * NOTICE_HEIGHT
-	_notice.look_at(_notice.global_position - _room.global_basis * out, Vector3.UP)
 	_basket = PetProps.basket()
 	_props.add_child(_basket)
 	_basket.position = _basket_spot(out, along)
+	# A free-standing notice beside the basket, its writing facing the door.
+	_notice = PetProps.notice(NOTICE_SIZE)
+	_props.add_child(_notice)
+	_notice.position = _basket.position + along * NOTICE_SIDE
+	_notice.basis = Basis.looking_at(-out, Vector3.UP)
 
 
 ## Basket spot inside the room, kept off the walls.
@@ -143,8 +158,9 @@ func _show_pets() -> void:
 	if living == _shown_pets:
 		return
 	_shown_pets = living
-	for body: PetBody in _pets:
-		body.queue_free()
+	for body: Variant in _pets:
+		if is_instance_valid(body):
+			(body as Node).queue_free()
 	_pets.clear()
 	_pet_ids.clear()
 	_pet_names.clear()

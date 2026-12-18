@@ -3,6 +3,8 @@ extends RefCounted
 ## Simple objects of the pet corner: the shelter's notice and a basket with a bowl.
 
 const FRAME_DEPTH := 0.03
+const POST_RADIUS := 0.03
+const POST_HEIGHT := 0.9
 const NOTICE_TEXT := "TIERHEIM\nADOPTIEREN"
 const BASKET_RADIUS := 0.38
 const BASKET_HEIGHT := 0.14
@@ -12,25 +14,29 @@ const BOWL_OFFSET := Vector3(0.6, 0.0, 0.0)
 const FOOD_GLOW := 0.6
 
 
-## A framed notice with glowing writing; faces −z.
+## A notice on a post with glowing writing, readable from +z; stands on the floor.
 static func notice(size: Vector2) -> Node3D:
 	var root := Node3D.new()
 	root.name = "TierheimAushang"
+	var post := _disc(POST_RADIUS, POST_HEIGHT, _mat(NeonPalette.METAL_DARK, 0.0))
+	root.add_child(post)
+	var board := Node3D.new()
+	board.position.y = POST_HEIGHT + size.y * 0.5
+	root.add_child(board)
 	var frame := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(size.x + 0.08, size.y + 0.08, FRAME_DEPTH)
 	box.material = _mat(NeonPalette.ROOF_PROP, 0.0)
 	frame.mesh = box
-	root.add_child(frame)
+	board.add_child(frame)
 	var text := Label3D.new()
 	text.text = NOTICE_TEXT
 	text.font = UiFonts.title()
-	text.font_size = 56
-	text.pixel_size = 0.004
+	text.font_size = 22
+	text.pixel_size = 0.003
 	text.modulate = NeonPalette.NEON_YELLOW
-	text.position.z = -0.02
-	text.rotation.y = PI
-	root.add_child(text)
+	text.position.z = FRAME_DEPTH
+	board.add_child(text)
 	return root
 
 

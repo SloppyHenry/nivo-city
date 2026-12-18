@@ -2,6 +2,8 @@ extends Node
 ## Sequence for [code]haustier_spiel.gd[/code].
 
 const SHOTS := "user://haustier_spiel/%s.png"
+## Open pavement near the start for the walks.
+const OPEN := Vector2(-3.0, 2.0)
 
 var _world: Node
 var _modes: PlayerModeSwitch
@@ -48,6 +50,7 @@ func _home() -> void:
 	_face(atan2(-out.x, -out.z))
 	await _wait(1.5)
 	await _shot("1_wohnung_koerbchen")
+	await _close_up("1b_koerbchen_nah", b, out * 2.0 + Vector3.UP * 1.4)
 	var panel := _world.get_node("Hud/Tierpanel") as PetPanel
 	av.position = b + out * 0.9
 	await _wait(0.5)
@@ -77,6 +80,9 @@ func _street_walk(id: String, label: String) -> void:
 	var companion := _world.get_node("Haustier") as PetCompanion
 	print(label, " dabei: ", companion.along, " Körper: ", companion.follower != null)
 	var av := _modes.avatar
+	_modes.put(Vector2(OPEN.x, OPEN.y), PI, PlayerModeSwitch.Mode.FUSS)
+	av = _modes.avatar
+	await _wait(1.0)
 	var start := av.position
 	var yaw := av.yaw
 	for i: int in 120:
@@ -98,6 +104,20 @@ func _street_walk(id: String, label: String) -> void:
 			pet.visible
 		)
 	await _shot("4_strasse_" + label)
+	if companion.follower != null:
+		var body := companion.follower.body
+		print(
+			label,
+			" Tier bei ",
+			body.global_position.snapped(Vector3.ONE * 0.01),
+			" Figur ",
+			av.position.snapped(Vector3.ONE * 0.01),
+			" Mesh ",
+			body.body.mesh.get_aabb().size,
+			" im Baum ",
+			body.is_visible_in_tree()
+		)
+		await _close_up("5_nah_" + label, body.global_position, Vector3(0.9, 2.4, -1.6))
 	_turn_camera(-PI * 0.6)
 	av.yaw = yaw
 	await _act("dalassen", id)
@@ -169,7 +189,12 @@ func _boot() -> bool:
 		_game = w.get_node("InteriorGame") as InteriorGame
 		_client = w.get_node("GameClient") as GameClient
 		_host = w.get_node("GameHost") as GameHost
-		if _modes.avatar != null and _client.state.welcomed:
+		if not _client.state.welcomed:
+			continue
+		if _modes.avatar == null:
+			_modes.put(_modes.spot(), 0.0, PlayerModeSwitch.Mode.FUSS)
+			await _wait(2.0)
+		if _modes.avatar != null:
 			return true
 	return false
 
@@ -185,6 +210,27 @@ func _until(cond: Callable) -> bool:
 			return true
 		await get_tree().process_frame
 	return false
+
+
+## A picture from a camera of its own at [param at] + [param off], looking at [param at].
+func _close_up(label: String, at: Vector3, off: Vector3) -> void:
+	var scene := _world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
+	var cam := Camera3D.new()
+	scene.add_child(cam)
+	cam.global_position = at + off
+	cam.look_at(at + Vector3.UP * 0.2, Vector3.UP)
+	var before := cam.get_viewport().get_camera_3d()
+	if before != null:
+		cam.attributes = before.attributes
+		cam.environment = before.environment
+		cam.fov = before.fov
+		cam.cull_mask = before.cull_mask
+	cam.make_current()
+	await _wait(0.3)
+	await _shot(label)
+	if before != null:
+		before.make_current()
+	cam.queue_free()
 
 
 func _shot(label: String) -> void:

@@ -26,7 +26,7 @@ const SHAPES: Dictionary = {
 	},
 	"maus":
 	{
-		"voxel": 0.03,
+		"voxel": 0.04,
 		"grid": Vector3i(4, 4, 9),
 		"fur":
 		[
@@ -38,7 +38,7 @@ const SHAPES: Dictionary = {
 		"light": [[Vector3i(2, 0, 0), Vector3i(2, 0, 1)], [Vector3i(1, 0, 8), Vector3i(2, 0, 8)]],
 		"dark": [Vector3i(1, 1, 8), Vector3i(2, 1, 8)],
 		"legs": 1,
-		"joint": 0.045,
+		"joint": 0.06,
 	},
 	"esel":
 	{
