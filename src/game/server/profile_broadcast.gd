@@ -51,4 +51,7 @@ static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
 		out["auto"] = player.car.duplicate(true)  # car build ([TuningRules])
 	if bool(player.musik.get("kopfhoerer", false)):
 		out["avatar"]["kopfhoerer"] = 1  # music on foot ([AvatarHeadphones])
+	var pet := PetRules.shown(player.tiere)
+	if not pet.is_empty():
+		out["avatar"]["tier"] = pet  # pet along ([PetOthers])
 	return out

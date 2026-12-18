@@ -27,6 +27,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return TuningDesk.answer(core, msg, player)
 	if MusicDesk.handles(type):
 		return MusicDesk.answer(core, msg, player)
+	if PetDesk.handles(type):
+		return PetDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:
 		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()

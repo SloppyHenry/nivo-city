@@ -238,3 +238,68 @@ downloaded  = "2026-12-16"
 changes     = "peak normalized to -3 dBFS, converted to WAV"
 usage       = "footsteps"
 credit      = false
+
+[[asset]]
+file        = "sfx/pet_meow.wav"
+source_file = "sfx/freesound/110011__tuberatanka__cat-meow.mp3"
+title       = "cat meow"
+author      = "tuberatanka"
+source_url  = "https://freesound.org/people/tuberatanka/sounds/110011/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "mono, short fades, peak -3 dBFS"
+usage       = "pet:cat"
+credit      = false
+
+[[asset]]
+file        = "sfx/pet_purr.wav"
+source_file = "sfx/freesound/130968__cubilon__cat-purring.mp3"
+title       = "Cat purring"
+author      = "cubilon"
+source_url  = "https://freesound.org/people/cubilon/sounds/130968/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "cut 10.0-12.5 s, mono, low-pass 900 Hz, fades, peak -3 dBFS"
+usage       = "pet:cat"
+credit      = false
+
+[[asset]]
+file        = "sfx/pet_donkey.wav"
+source_file = "sfx/freesound/170483__felix-blume__donkey-braying.mp3"
+title       = "Donkey braying in the early morning in South of France"
+author      = "felix.blume"
+source_url  = "https://freesound.org/people/felix.blume/sounds/170483/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "single bray cut at 27.3-29.8 s, mono, fades, peak -3 dBFS"
+usage       = "pet:donkey"
+credit      = false
+
+[[asset]]
+file        = "sfx/pet_mouse.wav"
+source_file = "sfx/freesound/536753__egomassive__rat.mp3"
+title       = "Rat.ogg"
+author      = "egomassive"
+source_url  = "https://freesound.org/people/egomassive/sounds/536753/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "mono, fades, peak -3 dBFS"
+usage       = "pet:mouse"
+credit      = false
+
+[[asset]]
+file        = "sfx/pet_hedgehog.wav"
+source_file = "sfx/freesound/528183__fthgurdy__angry-hedgehog-sniffing-1.mp3"
+title       = "Angry hedgehog sniffing 1"
+author      = "fthgurdy"
+source_url  = "https://freesound.org/people/fthgurdy/sounds/528183/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "cut 1.4-3.4 s, mono, band-pass 200-6000 Hz, fades, peak -3 dBFS"
+usage       = "pet:hedgehog"
+credit      = false
