@@ -15,6 +15,7 @@ const FEATURES_SCRIPT := "res://src/world/maps/map_features.gd"
 
 ## Can be switched off in tests (GDScript fallback).
 static var native_enabled := true
+static var _known: Variant = null
 
 
 static func native() -> bool:
@@ -102,11 +103,13 @@ static func _check_size(doc: Dictionary, extra: int, out: Array[Dictionary]) -> 
 ## Feature names this game understands (`MapFeatures.KNOWN` where the game has map
 ## features, otherwise none). Main thread only (loads the script).
 static func known_features() -> Array:
-	if not ResourceLoader.exists(FEATURES_SCRIPT):
-		return []
-	var script := load(FEATURES_SCRIPT) as Script
-	var known: Variant = script.get_script_constant_map().get("KNOWN", [])
-	return (known as Array).duplicate() if known is Array else []
+	if _known == null:
+		_known = []
+		if ResourceLoader.exists(FEATURES_SCRIPT):
+			var known: Variant = (load(FEATURES_SCRIPT) as Script).get(&"KNOWN")
+			if known is Array:
+				_known = (known as Array).duplicate()
+	return _known
 
 
 ## A map that needs a feature this game doesn't know is reported, never changed.

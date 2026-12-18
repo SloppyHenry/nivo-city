@@ -138,7 +138,7 @@ func _test_panel_neontal() -> void:
 	await _frames(20)
 	_check("Panel per Maus geöffnet", _panel_open())
 	# Neontal v2 is healed: no errors, playing allowed.
-	_check("Neontal ohne Fehler", not MapCheck.has_errors(_panel.get("issues")))
+	_check("Neontal ohne Fehler", bool(_panel.get("playable")))
 	_check(
 		"Spielen erlaubt", not (_panel.get_node("Inhalt/BtnZeile/BtnSpielen") as Button).disabled
 	)
@@ -160,9 +160,8 @@ func _has_text(part: String) -> bool:
 	if list == null:
 		return false
 	for c: Node in list.get_children():
-		for l: Node in c.get_children():
-			if l is Label and part.to_lower() in l.text.to_lower():
-				return true
+		if (c is Label or c is Button) and part.to_lower() in c.text.to_lower():
+			return true
 	return false
 
 

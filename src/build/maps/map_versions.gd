@@ -21,6 +21,8 @@ static func root(base: String) -> String:
 static func list(base: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var dir := root(base)
+	if not DirAccess.dir_exists_absolute(dir):
+		return out
 	for name: String in DirAccess.get_directories_at(dir):
 		var parts := name.split("_", true, 1)
 		if parts.is_empty() or not parts[0].is_valid_int():

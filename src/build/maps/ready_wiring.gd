@@ -42,7 +42,6 @@ func setup(ctx: BuildB6Context) -> void:
 	panel.job.extra_bytes = _extra_bytes
 	panel.ground = _ground
 	ctx.history.changed.connect(panel.job.invalidate)
-	ctx.maps.session.changed.connect(_on_session_changed)
 	toast = MapCheckToast.new()
 	ctx.layer.add_sibling(toast)
 	budget = BudgetBar.new()
@@ -173,6 +172,9 @@ func tick(delta: float, mode: BuildSwitch.Mode) -> void:
 		budget.tick(delta, _map, _generated_count)
 	if panel != null:
 		panel.tick(delta)
+	var s := _maps.session
+	if s != null and not s.changed.is_connected(_on_session_changed):
+		s.changed.connect(_on_session_changed)
 	if mode != BuildSwitch.Mode.BAUEN or pad == null:
 		return
 	pad.tick(delta)

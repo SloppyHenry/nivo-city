@@ -161,6 +161,25 @@ func _joy(index: int) -> void:
 		await _frames(12)
 
 
+func _button_rect(node: Node, text: String) -> Rect2:
+	if node is Button and node.is_visible_in_tree() and node.text == text:
+		return node.get_global_rect()
+	for c: Node in node.get_children():
+		var r := _button_rect(c, text)
+		if r.size.x > 0.0:
+			return r
+	return Rect2()
+
+
+## For [code]b6_menu.gd[/code]: clicks the visible button with [param text].
+func _click_button(text: String) -> bool:
+	var r := _button_rect(root, text)
+	if r.size.x <= 0.0:
+		return false
+	await _click(r.get_center())
+	return true
+
+
 func _click(p: Vector2) -> void:
 	var k := Vector2(DisplayServer.window_get_size()) / root.get_visible_rect().size
 	for down: bool in [true, false]:
