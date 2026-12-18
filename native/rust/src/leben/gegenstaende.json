@@ -5,5 +5,15 @@
 	{"id": "leine", "name": "Hundeleine", "stapel": 1, "preis": 8},
 	{"id": "paket", "name": "Paket", "stapel": 5, "preis": 0},
 	{"id": "werkzeug", "name": "Werkzeugkasten", "stapel": 1, "preis": 15},
-	{"id": "gutschein", "name": "Imbiss-Gutschein", "stapel": 5, "preis": 12}
+	{"id": "gutschein", "name": "Imbiss-Gutschein", "stapel": 5, "preis": 12},
+	{"id": "tierfutter", "name": "Tierfutter", "stapel": 10, "preis": 5},
+	{"id": "leckerli", "name": "Leckerli", "stapel": 20, "preis": 2},
+	{"id": "ramen", "name": "Ramen-Schale", "stapel": 5, "preis": 4},
+	{"id": "gyoza", "name": "Gyoza", "stapel": 10, "preis": 2},
+	{"id": "eistee", "name": "Eistee", "stapel": 10, "preis": 1},
+	{"id": "brot", "name": "Brot", "stapel": 5, "preis": 1},
+	{"id": "apfel", "name": "Apfel", "stapel": 10, "preis": 1},
+	{"id": "wasser", "name": "Wasserflasche", "stapel": 10, "preis": 1},
+	{"id": "limo", "name": "Neon-Limo", "stapel": 10, "preis": 1},
+	{"id": "schokoriegel", "name": "Schokoriegel", "stapel": 10, "preis": 1}
 ]
