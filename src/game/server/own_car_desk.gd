@@ -58,9 +58,10 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	if spot == Vector3.INF:
 		spot = Vector3(player.position.x, player.position.y, player.yaw)
 	var result := OwnCarRules.settle_parked(player.leben, spot, core.wall_clock.call())
-	var out := LifeDesk.take(core, player, result)
+	# With the next tick: an accepted movement itself stays without an answer.
+	core.profiles.add(LifeDesk.take(core, player, result))
 	core.profiles.changed(player, core.online())
-	return out
+	return []
 
 
 ## Tow service: to the free kerb spot nearest home (or the player), paid from cash.

@@ -100,10 +100,10 @@ func test_avatar_shows_profile() -> void:
 
 ## Getting in takes the nearest car that may be entered; a locked one only blocks the prompt.
 func test_pick_prefers_enterable_cars() -> void:
-	var K := PlayerModeRules.Kind
-	assert_eq(PlayerModeRules.pick(3.0, INF, 2.0, INF, 6.0), K.OWN, "own nearer")
-	assert_eq(PlayerModeRules.pick(1.0, INF, 2.0, INF, 6.0), K.AI, "AI nearer")
-	assert_eq(PlayerModeRules.pick(INF, 4.0, INF, 1.0, 6.0), K.BORROWED, "locked nearer: still in")
-	assert_eq(PlayerModeRules.pick(INF, INF, INF, 1.0, 6.0), K.LOCKED, "only locked")
-	assert_eq(PlayerModeRules.pick(9.0, INF, 7.0, 8.0, 6.0), K.NONE, "nothing in reach")
-	assert_eq(PlayerModeRules.pick(2.0, INF, 2.0, INF, 6.0), K.OWN, "tie: the own car")
+	var kind := PlayerModeRules.Kind
+	assert_eq(PlayerModeRules.pick(3.0, INF, 2.0, INF, 6.0), kind.OWN, "own nearer")
+	assert_eq(PlayerModeRules.pick(1.0, INF, 2.0, INF, 6.0), kind.AI, "AI nearer")
+	assert_eq(PlayerModeRules.pick(INF, 4.0, INF, 1.0, 6.0), kind.BORROWED, "locked nearer: still in")
+	assert_eq(PlayerModeRules.pick(INF, INF, INF, 1.0, 6.0), kind.LOCKED, "only locked")
+	assert_eq(PlayerModeRules.pick(9.0, INF, 7.0, 8.0, 6.0), kind.NONE, "nothing in reach")
+	assert_eq(PlayerModeRules.pick(2.0, INF, 2.0, INF, 6.0), kind.OWN, "tie: the own car")

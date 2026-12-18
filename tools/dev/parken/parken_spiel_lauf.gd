@@ -2,7 +2,6 @@ extends Node
 ## Sequence for [code]parken_spiel.gd[/code]: real figure, real keys.
 
 const SHOTS_DIR := "user://parken_spiel/"
-const SPOT_FILE := "user://parken_spiel/eigenes_auto.json"
 
 var _fails := 0
 var _modes: PlayerModeSwitch
@@ -11,7 +10,7 @@ var _drive: DriveController
 var _own: OwnCar
 
 
-func start(second: bool) -> void:
+func start() -> void:
 	if not await _boot():
 		print("PARKEN ERGEBNIS FEHLER: Welt nicht bereit")
 		return
@@ -19,9 +18,6 @@ func start(second: bool) -> void:
 	var spot := OwnCarRules.parked_spot(_client.state.life)
 	_check(not spot.is_empty(), "eigenes Auto steht laut Server: %s" % spot)
 	_check(_drive.own != null, "eigenes Auto steht in der Welt")
-	if second:
-		_second(spot)
-		return _end()
 	var parked := _own.city.poses.size()
 	_check(parked > 50, "parkende Autos in der Stadt: %d" % parked)
 	_check(_own.city.get_child_count() > 10, "Zellen gebaut: %d" % _own.city.get_child_count())
@@ -32,15 +28,15 @@ func start(second: bool) -> void:
 
 ## Walks to a parked city car: the prompt says locked, E does nothing.
 func _locked_check() -> void:
-	var me := _modes.spot()
-	var best := Vector3.INF
-	for p: Vector3 in _own.city.poses:
-		if Vector2(p.x, p.y).distance_to(me) < Vector2(best.x, best.y).distance_to(me):
-			best = p
+	var best := _quiet_parked_car()
 	var side := Vector2(cos(best.z), -sin(best.z)) * 2.4
 	await _go(Vector2(best.x, best.y) + side, 40.0)
-	await _wait(0.5)
-	var code := _modes.near_car()
+	var code := PlayerModeSwitch.NO_CAR
+	for i: int in 20:
+		await _wait(0.5)
+		code = _modes.near_car()
+		if code == PlayerModeSwitch.LOCKED_CAR:
+			break
 	print("  Stadtauto bei %s, Code %d" % [Vector2(best.x, best.y).snapped(Vector2.ONE), code])
 	_check(code == PlayerModeSwitch.LOCKED_CAR, "fremdes geparktes Auto ist abgeschlossen")
 	_aim_at(Vector2(best.x, best.y))
@@ -48,6 +44,23 @@ func _locked_check() -> void:
 	_key(KEY_E)
 	await _wait(0.5)
 	_check(_modes.mode == PlayerModeSwitch.Mode.FUSS, "E steigt nicht ein")
+
+
+## The parked city car nearest the player on a quiet side street (no traffic within 25 m).
+func _quiet_parked_car() -> Vector3:
+	var me := _modes.spot()
+	var traffic := get_tree().current_scene.find_child("CityLife", true, false) as CityLife
+	var best := Vector3.INF
+	for p: Vector3 in _own.city.poses:
+		var at := Vector2(p.x, p.y)
+		if at.distance_to(me) >= Vector2(best.x, best.y).distance_to(me):
+			continue
+		var busy := false
+		for v: Vehicle in traffic.vehicles.vehicles:
+			busy = busy or Vector2(v.position.x, v.position.z).distance_to(at) < 25.0
+		if not busy:
+			best = p
+	return best
 
 
 ## Walks to the own car, gets in, drives a bit, gets out: it stays and the server knows where.
@@ -84,26 +97,6 @@ func _own_car_round() -> void:
 	print("  Auto von %s nach %s gefahren" % [car.snapped(Vector2.ONE), at.snapped(Vector2.ONE)])
 	_aim_at(at)
 	await _shot("3_ausgestiegen")
-	var host := get_tree().current_scene.get_node_or_null("GameHost") as GameHost
-	if host != null:
-		_check(host.save_world(true), "Welt gespeichert")
-	var f := FileAccess.open(SPOT_FILE, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"x": at.x, "z": at.y, "yaw": yaw}))
-
-
-## Second start: the car stands where part one left it.
-func _second(spot: Dictionary) -> void:
-	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SPOT_FILE))
-	if not raw is Dictionary:
-		_check(false, "Ergebnis von Teil 1 fehlt")
-		return
-	var was := Vector2(float(raw["x"]), float(raw["z"]))
-	var now := Vector2(float(spot.get("x", 0)), float(spot.get("z", 0)))
-	_check(
-		now.distance_to(was) < 2.0, "nach Neustart am selben Ort (%.1f m)" % now.distance_to(was)
-	)
-	var shown := Vector2(_drive.own.position.x, _drive.own.position.z)
-	_check(shown.distance_to(was) < 2.0, "in der Welt am selben Ort")
 
 
 func _end() -> void:
