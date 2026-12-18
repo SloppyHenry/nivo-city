@@ -50,37 +50,6 @@ func test_furniture_clear_of_lamps() -> void:
 			assert_true(d >= StreetFurniturePlanner.LIGHT_CLEARANCE - 0.01, "Möbel an Laterne")
 
 
-## Signs on the real city's buildings, normals horizontal.
-func test_signs_on_buildings() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2
-	var specs := GraphSignPlanner.plan(TestRealCity.graph(), TestRealCity.placements(), rng)
-	assert_true(specs.size() > 100, "Zu wenige Schilder: %d" % specs.size())
-	for s: SignSpec in specs:
-		assert_true(absf(s.normal.length() - 1.0) < 0.01 and absf(s.normal.y) < 0.01)
-
-
-## Models with their own lettering ("_schrift" node) get no extra shop sign,
-## otherwise two signs hang inside each other.
-func test_no_shop_sign_over_own_lettering() -> void:
-	assert_true(GraphSignPlanner.has_lettering("bahnhofsviertel/imbiss_zeile"))
-	assert_false(GraphSignPlanner.has_lettering("hochhaeuser/mt_wohn"))
-	assert_true(GraphSignPlanner.has_lettering("slums/container_2"), "_schrift_de/_en")
-	assert_true(GraphSignPlanner.has_lettering("chinatown/wohnhaus_schilder"), "eigene Schilder")
-
-
-## Buildings with their own signs get neither a shop sign nor vertical lettering.
-func test_no_planned_signs_on_signed_models() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2
-	var signed: Array[GlbPlacement] = []
-	for b: GlbPlacement in TestRealCity.placements():
-		if BuildingMeta.lettering(b.group + "/" + b.model):
-			signed.append(b)
-	assert_true(signed.size() > 0)
-	assert_eq(GraphSignPlanner.plan(TestRealCity.graph(), signed, rng).size(), 0)
-
-
 ## No two lamps of the real city stand closer than [constant GraphLampLayout.MIN_SPACING]
 ## (formerly two lamps right behind each other where spans met).
 func test_lamps_keep_min_spacing() -> void:

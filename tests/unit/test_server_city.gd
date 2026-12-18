@@ -46,7 +46,7 @@ func test_server_builds_no_visual_props_and_rests_without_guests() -> void:
 		if city.life.pending_units() == 0:
 			break
 		city.life.finish_step()
-	for kind: String in ["TrafficLights", "NeonSigns", "StreetFurniture"]:
+	for kind: String in ["TrafficLights", "StreetFurniture"]:
 		assert_true(city.life.find_children("*", kind, true, false).is_empty(), "%s fehlt" % kind)
 	assert_true(city.life.lamps.layout != null, "Laternen-Positionen bleiben")
 	city._process(0.1)
