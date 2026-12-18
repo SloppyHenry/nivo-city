@@ -327,7 +327,7 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
         // On the way: step in once at the sidewalk node of the place.
         let w = &c.walkers[i];
         let place = w.resident.as_ref().unwrap().place;
-        if place < 0 || w.visit.is_some() || w.state != State::Walk {
+        if place < 0 || w.visit.is_some() || w.stop.is_some() || w.state != State::Walk {
             continue;
         }
         let n = c.graph.nodes[c.places.list[place as usize].node as usize];

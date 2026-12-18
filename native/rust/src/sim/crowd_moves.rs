@@ -30,7 +30,9 @@ pub(crate) fn greet(c: &mut Crowd, i: usize, j: usize, seen: &[Seen]) {
     c.walkers[i].soc.last_met = id_j;
     let lead_j = c.walkers[j].follow.map_or(j, |(l, _)| l);
     c.walkers[lead_j].soc.last_met = id_i;
-    if c.rng.randf() >= GREET_CHANCE {
+    // Acquaintances always greet (and may stop for a chat); strangers rarely nod.
+    let known = super::crowd_traits::know(id_i, c.walkers[lead_j].id);
+    if !known && c.rng.randf() >= GREET_CHANCE {
         return;
     }
     let to_j = norm(sub(seen[j].at, seen[i].at));
@@ -42,6 +44,9 @@ pub(crate) fn greet(c: &mut Crowd, i: usize, j: usize, seen: &[Seen]) {
     v.greet_left = GREET_TIME;
     v.greet_dir = [-to_j[0], -to_j[1]];
     v.greet_pause = GREET_PAUSE;
+    if known {
+        super::crowd_meet::chat(c, i, lead_j, super::crowd_chat::Kind::Chat, None);
+    }
 }
 
 /// Personal space of `i`: wide on an open sidewalk, tight where many people are

@@ -37,6 +37,11 @@ pub struct Metrics {
     pub purpose: f32,
     /// Places holding more people than they have room for (samples).
     pub overbooked: usize,
+    /// Share of person-samples chatting on the sidewalk, looking at something, and
+    /// waiting while the dog sniffs.
+    pub chatting: f32,
+    pub looking: f32,
+    pub dogs: f32,
 }
 
 fn lead(c: &Crowd, i: usize) -> usize {
@@ -58,6 +63,7 @@ pub fn has_reason(c: &Crowd, i: usize) -> bool {
         || crowd_dogs::busy(c, l)
         || w.soc.greet_left > 0.0
         || c.walkers[i].hit.holds()
+        || super::crowd_chat::reason(c, l)
 }
 
 fn standing(c: &Crowd, i: usize) -> bool {
@@ -89,6 +95,9 @@ struct Sums {
     gaps: usize,
     passers: usize,
     with_goal: usize,
+    chat: usize,
+    look: usize,
+    dog: usize,
 }
 
 /// One sample of the crowd into `s` and `m`.
@@ -143,6 +152,14 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
         }
     }
     for &i in &shown {
+        let w = &c.walkers[lead(c, i)];
+        if let Some(st) = w.stop.as_ref() {
+            match st.kind {
+                super::crowd_chat::Kind::Chat => s.chat += 1,
+                super::crowd_chat::Kind::Look => s.look += 1,
+                super::crowd_chat::Kind::Dog => s.dog += 1,
+            }
+        }
         let w = &c.walkers[i];
         if w.follow.is_none() && w.resident.is_none() {
             s.passers += 1;
@@ -188,6 +205,9 @@ pub fn measure(people: usize, minutes: f32, hours: f32, seed: u64) -> Metrics {
     m.corner_mean = f(s.waiting, s.corners);
     m.corner_gap = s.gap / s.gaps.max(1) as f32;
     m.purpose = f(s.with_goal, s.passers);
+    m.chatting = f(s.chat, shown_samples);
+    m.looking = f(s.look, shown_samples);
+    m.dogs = f(s.dog, shown_samples);
     m
 }
 

@@ -81,7 +81,16 @@ pub fn shape(c: &mut Crowd, dt: f32, run: &[bool]) {
             .busy
             .max(lead.soc.side.abs() / MAX_SIDE)
             .clamp(0.0, 1.0);
-        let goal = place(c.walkers[i].soc.slot, row, lead.dog.is_some());
+        let slot = c.walkers[i].soc.slot;
+        let chatting = lead.stop.as_ref().is_some_and(|s| {
+            s.kind == super::crowd_chat::Kind::Chat && s.phase != super::crowd_chat::Phase::Back
+        });
+        // Chatting: beside the leader and a little back, a half circle toward the others.
+        let goal = if chatting {
+            [if slot == 1 { 0.6 } else { -0.6 }, -0.45]
+        } else {
+            place(slot, row, lead.dog.is_some())
+        };
         let step = SHIFT_RATE * dt;
         let next = [toward(off[0], goal[0], step), toward(off[1], goal[1], step)];
         c.walkers[i].follow = Some((l, next));

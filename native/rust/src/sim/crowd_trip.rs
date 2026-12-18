@@ -176,7 +176,7 @@ fn arrive(c: &mut Crowd, i: usize, k: usize) {
 pub fn step(c: &mut Crowd, run: &[bool]) {
     for (i, &go) in run.iter().enumerate().take(c.walkers.len()) {
         let w = &c.walkers[i];
-        if !go || w.parked || w.follow.is_some() || w.resident.is_some() {
+        if !go || w.parked || w.follow.is_some() || w.resident.is_some() || w.stop.is_some() {
             continue;
         }
         if w.trip.is_none() {

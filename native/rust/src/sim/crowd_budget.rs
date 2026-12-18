@@ -53,6 +53,7 @@ impl Crowd {
         crowd_visits::cancel(self, i);
         self.free_kerb(i);
         self.walkers[i].trip = None;
+        super::crowd_chat::cancel(self, i);
         self.set_parked(i, true);
         true
     }

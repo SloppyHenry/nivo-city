@@ -197,7 +197,8 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         }
         stumble(c, i, delta as f32, &seen[i], bumpers);
         let near = neighbours(&grid, seen[i].at);
-        if crowd_dogs::busy(c, i) || crowd_visits::staying(c, i) {
+        let aside = super::crowd_chat::active(c, i);
+        if crowd_dogs::busy(c, i) || crowd_visits::staying(c, i) || aside {
             let s = &mut c.walkers[i].soc;
             s.side = move_toward(s.side, 0.0, SPREAD_RATE * 0.5 * delta as f32);
             continue;

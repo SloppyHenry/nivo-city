@@ -77,6 +77,10 @@ pub struct Walker {
     pub route: Vec<i32>,
     /// Node the person is heading for (-1 = picks one freely).
     pub goal: i32,
+    /// Standing aside for a chat, a look or the dog ([`super::crowd_chat`]), and the time
+    /// (s) until looking around for something to look at again.
+    pub stop: Option<super::crowd_chat::Stop>,
+    pub look_rest: f32,
     /// Errand of a passer-by ([`super::crowd_trip`]); `None` until planned.
     pub trip: Option<super::crowd_trip::Trip>,
     /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
@@ -161,6 +165,7 @@ impl Crowd {
         let resident = old.resident.clone();
         crowd_visits::cancel(self, i);
         self.free_kerb(i);
+        super::crowd_chat::cancel(self, i);
         self.walkers[i] = self.fresh(id, speed, start);
         self.walkers[i].dog = dog.then(Dog::new);
         self.walkers[i].resident = resident;
@@ -197,6 +202,8 @@ impl Crowd {
             visit_rest: 0.0,
             route: Vec::new(),
             goal: -1,
+            stop: None,
+            look_rest: 0.0,
             trip: None,
             resident: None,
             parked: false,
@@ -263,6 +270,13 @@ impl Crowd {
             w.present(delta, before, sidewalk_y);
             return;
         }
+        if self.walkers[i].stop.is_some() {
+            let w = &mut self.walkers[i];
+            let before = w.pos;
+            super::crowd_chat::walk(w, delta, &self.graph);
+            w.present(delta, before, sidewalk_y);
+            return;
+        }
         if self.walkers[i].visit.is_some() {
             let w = &mut self.walkers[i];
             let before = w.pos;
@@ -301,10 +315,12 @@ impl Crowd {
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
         crowd_groups::shape(self, delta as f32, &run);
+        super::crowd_chat::sync(self);
         self.places.count_coming(&self.walkers);
         crowd_routine::step(self, delta as f32, &run);
         super::crowd_trip::step(self, &run);
         crowd_visits::decide(self, delta as f32, &run);
+        super::crowd_meet::look(self, delta as f32, &run);
         crowd_dog_walk::walk(self, delta as f32, &run);
         self.bumpers = bumpers;
         for i in 0..self.walkers.len() {

@@ -11,6 +11,7 @@
 pub mod car_damage;
 pub mod crowd;
 pub mod crowd_budget;
+pub mod crowd_chat;
 pub mod crowd_classify;
 pub mod crowd_crowding;
 pub mod crowd_dog_walk;
@@ -20,6 +21,7 @@ pub mod crowd_graph;
 pub mod crowd_groups;
 pub mod crowd_hit;
 pub mod crowd_kerb;
+pub mod crowd_meet;
 #[cfg(test)]
 mod crowd_metrics;
 pub mod crowd_moves;

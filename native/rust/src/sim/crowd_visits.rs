@@ -134,7 +134,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
         if !go || w.follow.is_some() || w.visit.is_some() || w.state != State::Walk || !w.moving {
             continue;
         }
-        if crowd_dogs::busy(c, i) || crowd_routine::on_plan(c, i) {
+        if crowd_dogs::busy(c, i) || crowd_routine::on_plan(c, i) || w.stop.is_some() {
             continue;
         }
         // Hurried people never drop in; strollers do more often than others.
@@ -479,6 +479,9 @@ fn step(w: &mut Walker, to: [f32; 2], speed: f32) -> bool {
 
 /// Pose and facing of person `i` (companions stand beside a seated leader).
 pub fn pose(c: &Crowd, i: usize) -> (Pose, [f32; 2]) {
+    if let Some(p) = super::crowd_chat::pose(c, i) {
+        return p;
+    }
     let lead = c.walkers[i].follow.map_or(i, |(l, _)| l);
     let Some(v) = c.walkers[lead]
         .visit

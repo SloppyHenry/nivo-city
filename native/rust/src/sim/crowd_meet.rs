@@ -80,7 +80,11 @@ pub fn house_side(c: &Crowd, at: [f32; 2], h: [f32; 2]) -> f32 {
             d(a).total_cmp(&d(b))
         })
         .map_or(1.0, |k| {
-            if dot(sub(c.places.list[k].spot, at), r) >= 0.0 { 1.0 } else { -1.0 }
+            if dot(sub(c.places.list[k].spot, at), r) >= 0.0 {
+                1.0
+            } else {
+                -1.0
+            }
         })
 }
 
@@ -93,7 +97,11 @@ fn stop(kind: Kind, partner: Option<usize>, left: f32, spot: [f32; 2], face: [f3
         spot,
         face,
         back: [0.0, 0.0],
-        pose: if kind == Kind::Look { Pose::Look } else { Pose::Talk },
+        pose: if kind == Kind::Look {
+            Pose::Look
+        } else {
+            Pose::Talk
+        },
     }
 }
 
@@ -128,7 +136,11 @@ pub fn chat(c: &mut Crowd, i: usize, j: usize, kind: Kind, time: Option<f32>) ->
     };
     let (pi, pj) = (c.walkers[i].pos, c.walkers[j].pos);
     let along = norm(sub(pj, pi));
-    let h = if dot(along, along) > 0.5 { along } else { c.walkers[i].heading };
+    let h = if dot(along, along) > 0.5 {
+        along
+    } else {
+        c.walkers[i].heading
+    };
     let mid = [(pi[0] + pj[0]) * 0.5, (pi[1] + pj[1]) * 0.5];
     let r = right(h);
     let side = house_side(c, mid, h);
@@ -162,10 +174,12 @@ pub fn look(c: &mut Crowd, dt: f32, run: &[bool]) {
             continue;
         }
         let (at, h) = (c.walkers[i].pos, c.walkers[i].heading);
-        let window = c
-            .places
-            .near(at, WINDOW_RANGE)
-            .find(|&k| matches!(c.places.list[k].kind, Place::Shop | Place::Poster | Place::Food));
+        let window = c.places.near(at, WINDOW_RANGE).find(|&k| {
+            matches!(
+                c.places.list[k].kind,
+                Place::Shop | Place::Poster | Place::Food
+            )
+        });
         let chance = match (window, t.tempo) {
             (Some(_), Tempo::Stroller) => WINDOW_CHANCE,
             (Some(_), _) => WINDOW_CHANCE * 0.25,
@@ -185,5 +199,91 @@ pub fn look(c: &mut Crowd, dt: f32, run: &[bool]) {
         let left = c.rng.randf_range(LOOK_TIME.0, LOOK_TIME.1) as f32;
         c.walkers[i].look_rest = c.rng.randf_range(LOOK_REST.0, LOOK_REST.1) as f32 + left;
         begin(c, i, stop(Kind::Look, None, left, spot, face));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::rng::GodotRng;
+    use super::*;
+
+    fn street() -> Crowd {
+        let graph = Graph {
+            nodes: (0..5).map(|k| [0.0, k as f32 * 15.0]).collect(),
+            neighbors: (0..5i32)
+                .map(|k| {
+                    [k - 1, k + 1]
+                        .into_iter()
+                        .filter(|n| (0..5).contains(n))
+                        .collect()
+                })
+                .collect(),
+            ..Default::default()
+        };
+        Crowd::new(graph, GodotRng::new(9))
+    }
+
+    /// Two people stopping for a chat step to the same side, face each other, talk and
+    /// walk on; the middle of the sidewalk stays free.
+    #[test]
+    fn a_chat_happens_beside_the_way() {
+        let mut c = street();
+        c.add(0, 1.4, 1);
+        c.add(1, 1.4, 3);
+        c.walkers[0].pos = [0.0, 29.0];
+        c.walkers[0].heading = [0.0, 1.0];
+        c.walkers[1].pos = [0.0, 31.0];
+        c.walkers[1].heading = [0.0, -1.0];
+        c.walkers[0].current = 1;
+        c.walkers[0].target = 2;
+        c.walkers[1].current = 3;
+        c.walkers[1].target = 2;
+        assert!(chat(&mut c, 0, 1, Kind::Chat, Some(5.0)));
+        let mut talked = 0;
+        for _ in 0..400 {
+            c.step(0.05, &[0, 0]);
+            let (a, b) = (
+                super::super::crowd_visits::pose(&c, 0),
+                super::super::crowd_visits::pose(&c, 1),
+            );
+            if a.0 == Pose::Talk && b.0 == Pose::Talk {
+                talked += 1;
+                let (p, q) = (c.walkers[0].pos, c.walkers[1].pos);
+                assert!(
+                    (p[0] - q[0]).abs() < 0.05,
+                    "not side by side on the same edge"
+                );
+                assert!(p[0].abs() > 0.5, "stands in the middle of the way");
+                assert!(dot(a.1, b.1) < -0.5, "not facing each other");
+            }
+        }
+        assert!(talked > 60, "talked {talked} steps");
+        assert!(
+            c.walkers.iter().all(|w| w.stop.is_none()),
+            "never walked on"
+        );
+    }
+
+    #[test]
+    fn no_chat_on_a_crossing_or_at_the_kerb() {
+        let mut c = street();
+        c.graph.crossings.insert((1, 2), 0);
+        c.cw.intersection = vec![0];
+        c.cw.road_axis = vec![0];
+        c.cw.occupants = vec![Default::default()];
+        c.add(0, 1.4, 2);
+        c.add(1, 1.4, 3);
+        c.walkers[0].pos = [0.0, 31.0];
+        c.walkers[1].pos = [0.0, 33.0];
+        for (i, cur, tgt) in [(0, 2, 3), (1, 3, 2)] {
+            c.walkers[i].current = cur;
+            c.walkers[i].target = tgt;
+            c.walkers[i].state = State::Walk;
+            c.walkers[i].moving = true;
+        }
+        assert!(
+            !chat(&mut c, 0, 1, Kind::Chat, Some(5.0)),
+            "chatted next to the kerb"
+        );
     }
 }
