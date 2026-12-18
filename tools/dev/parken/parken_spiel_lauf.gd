@@ -28,16 +28,22 @@ func start() -> void:
 
 ## Walks to a parked city car: the prompt says locked, E does nothing.
 func _locked_check() -> void:
-	var best := _quiet_parked_car()
-	var side := Vector2(cos(best.z), -sin(best.z)) * 2.4
-	await _go(Vector2(best.x, best.y) + side, 40.0)
+	var tried: Array[Vector3] = []
 	var code := PlayerModeSwitch.NO_CAR
-	for i: int in 20:
-		await _wait(0.5)
-		code = _modes.near_car()
+	var best := Vector3.INF
+	for attempt: int in 3:
+		best = _quiet_parked_car(tried)
+		tried.append(best)
+		var side := Vector2(cos(best.z), -sin(best.z)) * 2.4
+		await _go(Vector2(best.x, best.y) + side, 40.0)
+		for i: int in 10:
+			await _wait(0.5)
+			code = _modes.near_car()
+			if code == PlayerModeSwitch.LOCKED_CAR:
+				break
+		print("  Stadtauto bei %s, Code %d" % [Vector2(best.x, best.y).snapped(Vector2.ONE), code])
 		if code == PlayerModeSwitch.LOCKED_CAR:
 			break
-	print("  Stadtauto bei %s, Code %d" % [Vector2(best.x, best.y).snapped(Vector2.ONE), code])
 	_check(code == PlayerModeSwitch.LOCKED_CAR, "fremdes geparktes Auto ist abgeschlossen")
 	_aim_at(Vector2(best.x, best.y))
 	await _shot("1_abgeschlossen")
@@ -47,13 +53,13 @@ func _locked_check() -> void:
 
 
 ## The parked city car nearest the player on a quiet side street (no traffic within 25 m).
-func _quiet_parked_car() -> Vector3:
+func _quiet_parked_car(skip: Array[Vector3]) -> Vector3:
 	var me := _modes.spot()
 	var traffic := get_tree().current_scene.find_child("CityLife", true, false) as CityLife
 	var best := Vector3.INF
 	for p: Vector3 in _own.city.poses:
 		var at := Vector2(p.x, p.y)
-		if at.distance_to(me) >= Vector2(best.x, best.y).distance_to(me):
+		if p in skip or at.distance_to(me) >= Vector2(best.x, best.y).distance_to(me):
 			continue
 		var busy := false
 		for v: Vehicle in traffic.vehicles.vehicles:
@@ -68,6 +74,11 @@ func _own_car_round() -> void:
 	var car := Vector2(_drive.own.position.x, _drive.own.position.z)
 	var side := Vector2(cos(_drive.own.physics.yaw), -sin(_drive.own.physics.yaw)) * 2.5
 	await _go(car - side, 60.0)
+	if _modes.spot().distance_to(car - side) > 3.0:
+		# A straight walk can run into a house; then the figure is put there.
+		print("  Weg blockiert, Figur wird neben das Auto gesetzt")
+		_modes.put(car - side, 0.0, PlayerModeSwitch.Mode.FUSS)
+		await _wait(1.0)
 	await _wait(0.6)
 	_aim_at(car)
 	await _shot("2_eigenes_auto_blinkt")
