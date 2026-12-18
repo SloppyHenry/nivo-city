@@ -21,6 +21,14 @@ func run(tree: SceneTree) -> void:
 			print("P7 QUICK STELLE %s %.3f bei (%.1f, %.1f)" % [n, spot.y, spot.x, spot.z])
 	var sz: P7Szene = null
 	for a: String in OS.get_cmdline_user_args():
+		if a == "plazas":
+			for pz: StreetPlanData.Plaza in plan.plazas:
+				print(
+					(
+						"P7 PLAZA %s %s %s r=%.1f rx=%.1f ry=%.1f"
+						% [pz.name, pz.center, pz.kind, pz.radius, pz.rx, pz.ry]
+					)
+				)
 		if a.begins_with("ring@"):
 			var u := a.substr(5).split(",")
 			_ring(graph, Vector2(float(u[0]), float(u[1])))
@@ -33,7 +41,9 @@ func run(tree: SceneTree) -> void:
 				sz.add_streets(meshes, StreetMarkings.build(graph, plan))
 				sz.add(plazas.paved, NeonPalette.SIDEWALK, 0.2)
 			var v := a.substr(4).split(",")
-			var at := Vector3(float(v[0]), _y(graph, Vector2(float(v[0]), float(v[1]))), float(v[1]))
+			var at := Vector3(
+				float(v[0]), _y(graph, Vector2(float(v[0]), float(v[1]))), float(v[1])
+			)
 			await sz.top("quick_%s_%s" % [v[0], v[1]], at, float(v[2]))
 
 

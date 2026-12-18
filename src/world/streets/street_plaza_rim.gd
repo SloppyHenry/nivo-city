@@ -47,7 +47,7 @@ static func cut_junction(
 				var next: Array = []
 				for part: PackedVector2Array in out:
 					next.append_array(Geometry2D.clip_polygons(part, tri))
-				out = next
+				out = StreetPolygons.solid(next)
 	return out
 
 
@@ -63,4 +63,4 @@ static func cut_ribbon(parts: Array, graph: StreetGraph, i: int, jd: Dictionary)
 	var out: Array = []
 	for part: PackedVector2Array in parts:
 		out.append_array(Geometry2D.clip_polygons(part, band))
-	return out
+	return StreetPolygons.solid(out)
