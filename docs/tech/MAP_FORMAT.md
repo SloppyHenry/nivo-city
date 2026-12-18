@@ -33,7 +33,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
-| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. |
+| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. |
 | `gebiete` | List `{name, rect, polygon}`; `rect` = `[x0, z0, x1, z1]`, `polygon` = `[[x, z], …]`. |
 | `kanal` | `[x0, z0, x1, z1]` of the canal band, or an empty list. |
 | `plaetze` | List `{name, x, z, kind, radius, rx, ry, angle_deg}`; `kind`: `bw` (Broadway ellipse) or `rund` (round). |
@@ -143,9 +143,10 @@ The node `y` is the height of the junction: every segment ending there starts at
 height. The `y` of the inner `points` is written to match the profile but only `profil` counts.
 
 **Loading:** a segment with a valid `profil` keeps these heights (also above or below the terrain:
-embankment, later bridge or tunnel); its nodes are fixed. Segments without one (all maps before this
+embankment, bridge or tunnel); its nodes are fixed. Segments without one (all maps before this
 key, new streets on the terrain) are computed on load (`TerrainFollow`, Rust `StreetProfileNative`):
-terrain sampled every 4 m, never below 0, grade limited to the class limit (`max_steigung` or
+terrain sampled every 4 m, never below 0 and at least 5 m above a water surface (sea, canal,
+lake, river: the street becomes a bridge with ramps), grade limited to the class limit (`max_steigung` or
 `StreetGrades`; rails 3.5 %), crests and sags rounded, one height per node chosen so that all edges
 keep their limit, a flat plateau on every arm of a junction with three or more arms. Where the limit
 can't follow the hillside, the street runs on an embankment or in a cut instead of getting steeper.
@@ -155,3 +156,26 @@ A profile whose length doesn't match the polyline (geometry changed) is ignored.
 raised street. Generating terrain drops all profiles without `profil_hand` (they are recomputed for
 the new terrain). The terrain brush doesn't change cells under streets, so stored profiles stay
 valid. Splitting a segment splits its profile.
+
+## Bridges and tunnels (`bauart`, optional)
+
+Every stretch of a street has a construction kind that follows from its height against the natural
+terrain and the water (`StreetKind`, Rust `StreetKindNative`): more than 3 m above the ground or over
+water a **bridge** (deck, railing, piers; the terrain below stays natural, no embankment), more than
+6 m below the ground a **tunnel** (tube with light band; the terrain above stays closed, a cut ends
+at the tunnel mouth with a portal and retaining walls), otherwise on the ground or on an embankment /
+in a cut. Bridges and tunnels shorter than 8 m stay embankments or cuts. The kinds are not stored;
+they are computed again on every load.
+
+| Key | Content |
+|---|---|
+| `bauart` | `"bruecke"` or `"tunnel"`: the street was built as bridge or tunnel. It is one wherever it leaves the ground by more than 0.5 m, and it crosses other streets without a junction. Missing key = automatic (all older maps). |
+
+**Crossings:** two streets crossing on the ground meet in a junction at one height. A crossing with
+at least 5 m height difference (or with a street built as bridge or tunnel) has no junction: the
+profiles, the street graph, traffic and pedestrians keep both levels apart. Less than 5 m between a
+bridge or tunnel and another street is refused while building.
+
+The old canal band (`kanal`, segments of kind `bruecke`) is unchanged: such segments keep their own
+deck over the band.
+

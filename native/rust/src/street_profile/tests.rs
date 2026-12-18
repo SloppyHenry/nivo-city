@@ -24,6 +24,7 @@ fn field(h: &[f32]) -> Field<'_> {
         rows: N,
         origin: [0.0, 0.0],
         cell: CELL,
+        water: None,
     }
 }
 
@@ -131,6 +132,7 @@ fn net_line(a: [f32; 2], b: [f32; 2]) -> NetLine {
     NetLine {
         pts: vec![[a[0], 0.0, a[1]], [b[0], 0.0, b[1]]],
         fixed: false,
+        separate: false,
         limit: 0.08,
         half: 6.0,
         round: 12.0,
@@ -262,4 +264,17 @@ fn stored_line_crossing_stays_separate() {
     let out = solve_cut(&field(&h), &lines);
     assert_eq!(out[0], lines[0].pts, "bridge unchanged");
     assert!(line_y_at(&out[1], 100.0) < 39.0, "road passes below");
+}
+
+#[test]
+fn forced_bridge_crossing_is_no_junction() {
+    let h = grid(mountain);
+    let mut bridge = net_line([300.0, 380.0], [500.0, 380.0]);
+    bridge.separate = true;
+    let lines = vec![bridge, net_line([420.0, 280.0], [420.0, 480.0])];
+    let (pieces, ranges) = split::cut(&lines);
+    assert_eq!(pieces.len(), 2, "no cut at the crossing");
+    assert_eq!(ranges[0].len(), 1);
+    let out = solve_cut(&field(&h), &lines);
+    assert_eq!(out.len(), 2);
 }

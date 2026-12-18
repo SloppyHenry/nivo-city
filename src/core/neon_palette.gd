@@ -270,6 +270,11 @@ const STAIRS_GLOW := Color("ff4fd8")
 ## Bridges: dark concrete, light strip on the parapet.
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")
+## Tunnels: tube walls, amber light band, portal concrete, highlight in the underground view.
+const TUNNEL_WALL := Color("3a3546")
+const TUNNEL_LIGHT := Color("ffc46b")
+const TUNNEL_PORTAL := Color("4a4458")
+const TUNNEL_SHOW := Color("ffb347")
 ## Tracks: ballast bed, sleepers, rails, neon edge of the bed.
 const TRACK_BED := Color("1c1a26")
 const TRACK_SLEEPER := Color("3a3442")
