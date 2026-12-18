@@ -8,6 +8,8 @@
 #[allow(dead_code)]
 pub mod besitz;
 pub mod eauto;
+pub mod eigenes_auto;
+mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
 mod einrichtung_node;
@@ -138,6 +140,9 @@ pub enum Fehler {
     WohnungVermietet,
     WohnungSchonFrei,
     WohnungNichtZuVerkaufen,
+    AutoZuWeit,
+    AutoUnterwegs,
+    AutoSchonDa,
 }
 
 impl Fehler {
@@ -177,6 +182,9 @@ impl Fehler {
             Fehler::WohnungNichtZuVerkaufen => {
                 "Der Eigentümer wohnt selbst darin und verkauft nicht"
             }
+            Fehler::AutoZuWeit => "Dein Auto steht nicht hier",
+            Fehler::AutoUnterwegs => "Dein Auto ist gerade unterwegs",
+            Fehler::AutoSchonDa => "Dein Auto steht schon dort",
         }
     }
 }

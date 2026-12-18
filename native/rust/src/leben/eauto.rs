@@ -69,6 +69,7 @@ fn neu(jetzt: i64) -> Fahrzeug {
         akku_max: AKKU_WH,
         wh: AKKU_WH,
         abgestellt: false,
+        yaw: 0.0,
     }
 }
 
