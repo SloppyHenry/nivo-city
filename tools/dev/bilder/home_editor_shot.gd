@@ -1,10 +1,15 @@
 extends Node
 ## Screenshots of the starter Spilunke and the furnishing editor in its states
 ## into `.tmp/shots/`: catalog open, placing valid and invalid, wall being drawn,
-## selection with properties, surfaces, sell frame and the top view.
+## selection with properties, surfaces, sell frame and the top view; with pieces in the
+## furniture storage (catalog with stock, placing from the storage, "Einlagern").
 
 const OUT_DIR := "res://.tmp/shots"
 const KEY := "innen/wohnen/einzimmer"
+const STORAGE: Array = [
+	{"teil": "sofa_solide", "farbe": "standard", "anzahl": 2},
+	{"teil": "stuhl_holz", "farbe": "cyan", "anzahl": 1},
+]
 
 var _room: InteriorRoom
 var _editor := HomeEditor.new()
@@ -37,6 +42,7 @@ func _run() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	add_child(_editor)
+	_editor.storage_source = func() -> Array: return STORAGE
 	_editor.open(_room, null, hud, stand, 2450)
 	await _states()
 	get_tree().quit()
