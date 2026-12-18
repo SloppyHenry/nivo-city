@@ -3,7 +3,8 @@ extends Node
 ## Standing in front of a shop door or a vending machine ([ShopMap]), F / E (pad X) opens
 ## the buying menu ([ShopUi]). Purchases go to the server ([ShopMessage]); the answer comes
 ## back with the next state or as a refusal. At the pet supplies the menu offers
-## [signal adoption_requested], the dock for adopting pets (nothing is connected yet).
+## [signal adoption_requested], the dock for adopting pets; it opens the pet panel
+## (`Hud/Tierpanel`) when the game has one.
 
 signal adoption_requested(shop_id: String)
 
@@ -11,6 +12,8 @@ const HINT: Array[String] = ["F / E: %s", "X: %s"]
 ## The menu is offered this close to the counter spot (m).
 const REACH := 2.5
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
+## Node of the pet panel in the HUD (pets package), opened by the adoption dock.
+const PET_PANEL := ^"Tierpanel"
 
 var map: ShopMap
 var kinds: Dictionary = {}
@@ -138,12 +141,18 @@ func _buy(ware: String, count: int) -> void:
 	)
 
 
+## Opens the pet panel of the pets package (`Hud/Tierpanel`, `open()`) if the game has it,
+## and tells listeners of [signal adoption_requested]; without either a short note.
 func _adopt() -> void:
-	if adoption_requested.get_connections().is_empty():
+	var panel := hud.get_node_or_null(PET_PANEL)
+	var can_open := panel != null and panel.has_method(&"open")
+	if not can_open and adoption_requested.get_connections().is_empty():
 		_ui.toast(NO_ADOPTION_TEXT, false)
 		return
 	var shop_id := str(_site.get("id", ""))
 	_close()
+	if can_open:
+		panel.call(&"open")
 	adoption_requested.emit(shop_id)
 
 
