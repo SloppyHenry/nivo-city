@@ -72,6 +72,7 @@ The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`, `musi
 | `handy_geaendert` | Phone settings changed |
 | `zustand` | Full snapshot again, e.g. when the player joins with the PC |
 | `musik_stand` | The music player changed or the next track started (`musik`, see docs/concepts/MUSIK.md) |
+| `haustier_stand` | A pet was adopted, fed, renamed, taken along, left at home or given away (also in the game) |
 
 Events reach all devices of the account. Replace the whole section you receive. `anfrage_id` in
 an event may belong to another device; only treat it as yours in `fehler` and `pong`, which are
@@ -109,10 +110,12 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
+| `haustier_holen` | – (answered with `haustier_stand`) |
+| `haustier_aendern` | `tier` (id), `aktion` (`fuettern`, `umbenennen`, `aufenthalt`), `wert?`: the item for `fuettern` (`tierfutter` default, `leckerli`), the new name, or `daheim`/`dabei`; answered with `zustand` and `haustier_stand` |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
-`zu_viele`, `leben`, `voll`, `markt`.
+`zu_viele`, `leben`, `voll`, `markt`, `tier`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
 
@@ -124,6 +127,24 @@ change, also changes made on the PC. For the apps `stand` carries more than for 
 `montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
 `oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
 change from the phone live while the player is inside the apartment.
+
+## Pets (`haustier_stand`)
+
+App id `haustier` ("Haustiere", free). `haustier_stand` `{tiere, anfrage_id?}` comes after
+`haustier_holen` and after every change of a pet, from the phone or in the game. `tiere` is
+`{zeit, liste, max, vorrat: {tierfutter, leckerli}}`; per pet in `liste`: `id`, `art` (`hund`,
+`katze`, `maus`, `esel`, `igel`), `art_name`, `name`, `fell` (fur name), `aufenthalt`
+(`daheim`, `dabei`), `wohnt_in_wohnung` (false: the donkey lives in the yard), `mitnahme`
+(`leine`, `frei`, `schulter`), `hunger` and `zuneigung` (0–100, settled at `zeit`, Unix
+seconds), `laune` (`froh`, `zufrieden`, `hungrig`, `traurig`), `hunger_pro_stunde` and
+`zuneigung_pro_stunde` (how the values move until the next update; affection only fades at
+home), `seit`, `aktionen` (what `haustier_aendern` accepts now) and `futter` (items that would
+be eaten now). Needs never tick on the server: the app may count on from `zeit` with the rates.
+No pet dies or runs away; neglected ones are only hungry or sad. Petting, adopting and giving
+away are only in the game. Feeding takes one piece from the inventory, as in the game; taking a
+leash kind along (`hund`, `katze`, `esel`) needs a `leine`, and only one pet is along at a time.
+The rules are in Rust (`native/rust/src/leben/haustier*.rs`); the stored section `tiere` is also
+part of `zustand`.
 
 ## Phone settings (`handy`)
 

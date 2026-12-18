@@ -59,6 +59,16 @@ static func shown(raw: Dictionary, now: int = LifeRules.unix_now()) -> Dictionar
 	return _parse(ClassDB.class_call_static(NATIVE, &"shown", JSON.stringify(raw), now))
 
 
+## The pets for the phone app: settled needs with `zeit`, rates and possible actions.
+static func phone(pets: Dictionary, life: Dictionary, now: int) -> Dictionary:
+	if not available():
+		return {"zeit": now, "liste": [], "max": 0, "vorrat": {}}
+	var text: Variant = ClassDB.class_call_static(
+		NATIVE, &"phone", JSON.stringify(pets), JSON.stringify(life), now
+	)
+	return _parse(text)
+
+
 ## Runs [param action]; {tiere, leben?, kosten, fehler, gezeigt} or {} without the library.
 static func act(
 	pets: Dictionary, life: Dictionary, action: String, id: String, wish: Dictionary, now: int

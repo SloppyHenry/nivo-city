@@ -46,7 +46,8 @@ func test_adoption_charges_and_comes_back_in_the_state() -> void:
 	assert_eq(out[0]["typ"], GameMessage.GELD_GEAENDERT)
 	assert_eq(int(out[0]["betrag"]), -int(PetRules.kind("katze")["preis"]))
 	assert_eq(core.record(ID).wallet.cash, cash - int(PetRules.kind("katze")["preis"]))
-	var state: Dictionary = out[-1]["zustand"]
+	assert_eq(out[-1]["typ"], PetMessage.HAUSTIER_STAND)
+	var state: Dictionary = out[-2]["zustand"]
 	assert_eq(str(state["tiere"]["liste"][0]["name"]), "Mia")
 	assert_eq(_count(core, "tierfutter"), 2, "starter food")
 	assert_eq(_count(core, "leine"), 1, "a cat goes on the leash")
@@ -109,3 +110,52 @@ func test_pets_survive_saving_and_loading() -> void:
 	var view := PetRules.view(other.record(ID).tiere, _now)
 	assert_eq(str(view["liste"][0]["name"]), "Krümel")
 	assert_eq(str(view["liste"][0]["art"]), "maus")
+
+
+func test_phone_fetches_all_pets_with_settled_needs() -> void:
+	if not PetRules.available():
+		return
+	var core := _core()
+	_adopt(core, "hund", "Bello")
+	_now += 3600
+	var out := core.handle(PetMessage.fetch(9, ID))
+	assert_eq(out.size(), 1)
+	assert_eq(out[0]["typ"], PetMessage.HAUSTIER_STAND)
+	assert_eq(int(out[0]["anfrage_id"]), 9)
+	assert_eq(GameMessage.problem(out[0]), "")
+	var pets: Dictionary = out[0]["tiere"]
+	assert_eq(int(pets["zeit"]), _now)
+	var bello: Dictionary = pets["liste"][0]
+	assert_eq(str(bello["aufenthalt"]), "daheim")
+	assert_eq(float(bello["hunger"]), 30.0)
+	assert_true("fuettern" in bello["aktionen"] and "aufenthalt" in bello["aktionen"])
+
+
+func test_phone_changes_follow_the_game_rules() -> void:
+	if not PetRules.available():
+		return
+	var core := _core()
+	_adopt(core, "katze", "Mia")
+	var out := core.handle(PetMessage.change(3, ID, "t1", "fuettern"))
+	assert_eq(_count(core, "tierfutter"), 1, "food from the inventory")
+	assert_eq(out[-1]["typ"], PetMessage.HAUSTIER_STAND, "the apps learn of the change")
+	core.handle(PetMessage.change(4, ID, "t1", "umbenennen", "Minka"))
+	core.handle(PetMessage.change(5, ID, "t1", "aufenthalt", "dabei"))
+	var view := PetRules.view(core.record(ID).tiere, _now)
+	assert_eq(str(view["liste"][0]["name"]), "Minka")
+	assert_eq(str(view["liste"][0]["ort"]), "dabei")
+	out = core.handle(PetMessage.change(6, ID, "t1", "streicheln"))
+	assert_eq(out[0]["typ"], GameMessage.FEHLER)
+	assert_eq(str(out[0]["text"]), PetDesk.ONLY_IN_GAME)
+
+
+func test_game_changes_reach_the_phone_and_it_may_ask() -> void:
+	assert_true(PetMessage.HAUSTIER_HOLEN in CompanionDesk.ALLOWED)
+	assert_true(PetMessage.HAUSTIER_AENDERN in CompanionDesk.ALLOWED)
+	assert_true(PetMessage.HAUSTIER_STAND in CompanionDesk.EVENTS)
+	assert_eq(GameMessage.problem(PetMessage.change(1, ID, "t1", "aufenthalt", "daheim")), "")
+	if not PetRules.available():
+		return
+	var core := _core()
+	var out := _adopt(core, "igel", "Stachel")
+	assert_eq(out[-1]["typ"], PetMessage.HAUSTIER_STAND)

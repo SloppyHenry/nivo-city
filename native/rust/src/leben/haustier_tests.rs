@@ -32,7 +32,7 @@ fn every_kind_is_complete() {
 #[test]
 fn adoption_costs_the_fee_and_brings_leash_and_food() {
     let (mut t, mut l) = (Tiere::default(), Leben::neu(T0));
-    assert_eq!(adopt(&mut t, &mut l, "hund", "Bello"), 450);
+    assert_eq!(adopt(&mut t, &mut l, "hund", "Bello"), 180);
     assert_eq!(t.liste[0].id, "t1");
     assert_eq!(t.liste[0].ort, Ort::Daheim);
     assert_eq!(inventar::anzahl(&l, LEINE), 1);

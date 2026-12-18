@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 
 use super::haustier::{self, ARTEN, Tiere};
 use super::haustier_aktion as aktion;
+use super::haustier_handy as handy;
 use super::lesen::lesen;
 
 fn value(raw: &GString) -> Value {
@@ -49,6 +50,13 @@ impl PetNative {
         encode(&haustier::gezeigt(&tiere(&raw, now)))
     }
 
+    /// The pets for the phone app (`haustier_stand.tiere`).
+    #[func]
+    fn phone(raw: GString, life: GString, now: i64) -> GString {
+        let leben = lesen(&value(&life), now);
+        encode(&handy::fuer_handy(&tiere(&raw, now), &leben, now))
+    }
+
     /// Runs `action` on pet `id`; `wish` is JSON {art, name, fell, gegenstand} as needed.
     /// Returns {tiere, leben (only if the inventory changed), kosten, fehler, gezeigt}.
     #[func]
@@ -84,6 +92,10 @@ impl PetNative {
             "dalassen" => aktion::dalassen(&mut t, &id, now),
             "streicheln" => aktion::streicheln(&mut t, &id, now),
             "fuettern" => aktion::fuettern(&mut t, &mut leben, &id, &text("gegenstand"), now),
+            // The phone's actions (`haustier_handy.rs`): `handy_fuettern`, `handy_umbenennen`, …
+            a if a.starts_with("handy_") => {
+                handy::aendern(&mut t, &mut leben, &id, &a[6..], &text("wert"), now)
+            }
             _ => Err(aktion::UNBEKANNT),
         };
         let fehler = result.err().unwrap_or("");

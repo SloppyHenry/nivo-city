@@ -17,6 +17,7 @@ pub mod geraet;
 pub mod handy;
 pub mod haustier;
 pub mod haustier_aktion;
+pub mod haustier_handy;
 mod haustier_node;
 pub mod inventar;
 pub mod jobs;

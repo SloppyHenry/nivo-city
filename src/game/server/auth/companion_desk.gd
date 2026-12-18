@@ -33,6 +33,8 @@ const ALLOWED := [
 	MusicMessage.MUSIK_KATALOG_HOLEN,
 	HomeMessage.WOHNUNG_HANDELN,
 	HomeMessage.IMMOBILIEN_HOLEN,
+	PetMessage.HAUSTIER_HOLEN,
+	PetMessage.HAUSTIER_AENDERN,
 ]
 ## Answers only for the asking app.
 const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND, MusicMessage.MUSIK_KATALOG]
@@ -48,6 +50,7 @@ const EVENTS := [
 	MarketMessage.MARKT_STAND,
 	MobilMessage.NAVI_ROUTE,
 	MusicMessage.MUSIK_STAND,
+	PetMessage.HAUSTIER_STAND,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
 const SETTLE_SECONDS := 1.0
