@@ -26,6 +26,7 @@ var issues: Array[Dictionary] = []
 var playable := false
 ## Index of the chosen finding, -1 = none.
 var selected := -1
+var _focus_list := false
 
 var _liste: VBoxContainer
 var _count: Label
@@ -73,6 +74,7 @@ func _ready() -> void:
 
 func open() -> void:
 	show()
+	_focus_list = true
 	check_now()
 	_recenter.call_deferred()
 	_focus.call_deferred()
@@ -151,6 +153,9 @@ func _build_list() -> void:
 		_add_issue(i, issues[i])
 	if keep >= 0 and keep < issues.size():
 		_mark_row(keep)
+	if _focus_list and visible and is_inside_tree():
+		_focus_list = false
+		(_liste.get_child(0) as Control).grab_focus.call_deferred()
 
 
 func _add_issue(i: int, e: Dictionary) -> void:
@@ -196,7 +201,9 @@ func _mark_row(i: int) -> void:
 	selected = i
 	for c: Node in _liste.get_children():
 		if c is Control:
-			(c as Control).modulate = Color(1.4, 1.4, 1.4) if c.name == "EintragMangel_%d" % i else Color.WHITE
+			(c as Control).modulate = (
+				Color(1.4, 1.4, 1.4) if c.name == "EintragMangel_%d" % i else Color.WHITE
+			)
 
 
 ## Gamepad D-pad in the list: one finding per step instead of whole pages.

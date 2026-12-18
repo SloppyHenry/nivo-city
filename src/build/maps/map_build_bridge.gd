@@ -147,17 +147,13 @@ func ask_save_as() -> void:
 ## M or Esc in the menu; true if the build mode must not pass the key on.
 func handle_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return false
-	if menu == null:
+	if key == null or not key.pressed or key.echo or menu == null:
 		return false
 	if start != null and start.visible:
 		if key.physical_keycode == KEY_ESCAPE:
 			start.visible = false
 		return true
-	if (versions != null and versions.visible) or (recover != null and recover.visible):
-		if key.physical_keycode == KEY_ESCAPE:
-			close()
+	if _dialog_key(key):
 		return true
 	if menu.visible:
 		if key.physical_keycode == KEY_M or key.physical_keycode == KEY_ESCAPE:
@@ -167,6 +163,15 @@ func handle_key(event: InputEvent) -> bool:
 		open()
 		return true
 	return false
+
+
+## Esc in the versions or recovery dialog; true while one of them is open.
+func _dialog_key(key: InputEventKey) -> bool:
+	if not ((versions != null and versions.visible) or (recover != null and recover.visible)):
+		return false
+	if key.physical_keycode == KEY_ESCAPE:
+		close()
+	return true
 
 
 func save_now() -> void:

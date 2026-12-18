@@ -69,7 +69,8 @@ func _start(autosave_dir: String, reason: String) -> void:
 	last_snapshot_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	var job := {"dir": autosave_dir, "base": base_dir(), "reason": reason}
 	job["preview"] = (
-		"" if session.map_id.is_empty()
+		""
+		if session.map_id.is_empty()
 		else MapLibrary.user_dir(session.map_id).path_join(MapVersions.PREVIEW)
 	)
 	_task = WorkerThreadPool.add_task(_write.bind(snap, job))
@@ -120,6 +121,8 @@ func _write(snap: Dictionary, job: Dictionary) -> void:
 	if h != _last_hash:
 		var now := int(Time.get_unix_time_from_system())
 		var reason := str(job["reason"])
-		if not MapVersions.write(text, str(job["base"]), reason, now, str(job["preview"])).is_empty():
+		if not (
+			MapVersions.write(text, str(job["base"]), reason, now, str(job["preview"])).is_empty()
+		):
 			_last_hash = h
 	last_write_ms = float(Time.get_ticks_usec() - t0) / 1000.0

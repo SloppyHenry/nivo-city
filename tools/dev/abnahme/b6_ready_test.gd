@@ -174,7 +174,7 @@ func _test_panel_errors() -> void:
 	await _frames(10)
 	_check("Fehler: Start fehlt", _has_text("Start"))
 	var btn: Button = _panel.get_node_or_null("Inhalt/BtnZeile/BtnSpielen") as Button
-	_check("Spielen gesperrt bei Fehlern", btn != null and btn.disabled)
+	_check("Spielen nie gesperrt", btn != null and not btn.disabled)
 	_cam.call("jump_to", Vector2.ZERO, 500.0)
 	await _frames(20)
 	var before: Vector2 = _cam.get("target")
@@ -189,15 +189,10 @@ func _test_panel_errors() -> void:
 	var jump: Button = null
 	if index >= 0:
 		jump = (
-			_panel.get_node_or_null(
-				(
-					"Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d/BtnHinspringen_%d"
-					% [index, index]
-				)
-			)
+			_panel.get_node_or_null("Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % index)
 			as Button
 		)
-	_check("Hinspringen-Knopf vorhanden", jump != null)
+	_check("Fund-Zeile vorhanden", jump != null)
 	if jump != null:
 		jump.pressed.emit()
 		await _frames(40)

@@ -72,7 +72,9 @@ static func _streets(map: MapData) -> Dictionary:
 		var line := _line(map.nodes[a], seg, map.nodes[b])
 		var start := pts.size() / 3
 		pts.append_array(line)
-		var cls := int(StreetPlanData.CLASS_NAMES.get(str(seg.get("class", "")), StreetGraph.Class.GRID))
+		var cls := int(
+			StreetPlanData.CLASS_NAMES.get(str(seg.get("class", "")), StreetGraph.Class.GRID)
+		)
 		segs.append_array([start, line.size() / 3, cls, _flags(seg), a, b])
 	return {"pts": pts, "segs": segs, "nodes": map.nodes.size()}
 
