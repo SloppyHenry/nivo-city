@@ -4,6 +4,10 @@ extends RefCounted
 ## where a street band is that close, so a round square meeting a straight sidewalk
 ## leaves no sliver of ground between them (the bands are cut out afterwards).
 
+## The paving reaches this far under the sidewalk edge (m), so no hairline stays open;
+## it lies [constant SINK] lower there to avoid flicker.
+const TUCK := 0.03
+const SINK := 0.005
 ## Extra search distance for junction clusters whose surfaces may reach into a square (m).
 const CLUSTER_REACH := 60.0
 ## Growth of the paving towards nearby street bands (m).
@@ -59,7 +63,7 @@ static func cut_ribbon(parts: Array, graph: StreetGraph, i: int, jd: Dictionary)
 	var s1 := len - StreetMesher._cut(jd, "pull_sw", e.b, i)
 	if s1 - s0 < 0.05:
 		return parts
-	var band := StreetCluster.strip(e, StreetGraph.band_half(e.cls), s0, s1)
+	var band := StreetCluster.strip(e, StreetGraph.band_half(e.cls) - TUCK, s0, s1)
 	var out: Array = []
 	for part: PackedVector2Array in parts:
 		out.append_array(Geometry2D.clip_polygons(part, band))

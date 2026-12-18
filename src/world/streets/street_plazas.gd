@@ -64,7 +64,8 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 				parts = _subtract(parts, poly)
 		var pieces := StreetPolygons.open_parts(parts)
 		out.pieces.append_array(pieces)
-		_emit(out.paved, pieces, p.center.y + LIFT)
+		var sink := StreetPlazaRim.SINK if StreetSweep.active() else 0.0
+		_emit(out.paved, pieces, p.center.y + LIFT - sink)
 	out.tri_counts = {"paved": out.paved.tris}
 	return out
 
