@@ -8,11 +8,14 @@ extends Node3D
 ## Edge of a cell in m.
 const CELL := 64.0
 ## Distance from the cell middle where the far mesh takes over, in m.
-const NEAR_END := 80.0
+const NEAR_END := 60.0
 ## Cells built per frame (no stutter while the city appears).
 const CELLS_PER_FRAME := 2
 ## Lookups for prompt and collision search this far, in m.
 const LOOKUP := 12.0
+## Parked cars show up to this share of the near view end ([ViewRanges]): small, unlit,
+## and every cell costs draw calls.
+const FAR_SHARE := 0.5
 
 ## Drawn roadway; without it the cars stand at y = 0.
 var road: RoadHeight = null
@@ -33,7 +36,7 @@ func build(spots: Array) -> void:
 	_grid.clear()
 	_todo.clear()
 	var stage := int(Settings.data.graphics.view_distance) if Settings.data != null else 1
-	_far_end = ViewRanges.end(stage, 0)
+	_far_end = ViewRanges.end(stage, 0) * FAR_SHARE
 	var kinds := ParkedCarBake.types()
 	for s: Variant in spots:
 		if not s is Dictionary:
@@ -111,6 +114,7 @@ func _add(mesh: ArrayMesh, label: String, begin: float, end: float) -> MeshInsta
 	mi.mesh = mesh
 	mi.visibility_range_begin = begin
 	mi.visibility_range_end = end
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
 
