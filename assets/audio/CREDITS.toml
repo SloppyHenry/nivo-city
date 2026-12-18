@@ -238,3 +238,133 @@ downloaded  = "2026-12-16"
 changes     = "peak normalized to -3 dBFS, converted to WAV"
 usage       = "footsteps"
 credit      = false
+
+[[asset]]
+file        = "sfx/ambience/traffic.wav"
+source_file = "sfx/freesound/871592__brunoboselli__medium-night-city-traffic-2.mp3"
+title       = "Medium Night City Traffic 2"
+author      = "brunoboselli"
+source_url  = "https://freesound.org/people/brunoboselli/sounds/871592/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "30 s seamless mono loop from 1:08 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:traffic"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/crowd.wav"
+source_file = "sfx/freesound/580050__garuda1982__leipzig-downtown-many-people-atmo.mp3"
+title       = "leipzig downtown many people atmo"
+author      = "Garuda1982"
+source_url  = "https://freesound.org/people/Garuda1982/sounds/580050/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "30 s seamless mono loop from 0:20 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:crowd"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/residential.wav"
+source_file = "sfx/freesound/792502__hz37__dutch-night-ambience-in-small-city.mp3"
+title       = "Dutch night ambience in small city"
+author      = "hz37"
+source_url  = "https://freesound.org/people/hz37/sounds/792502/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "20 s seamless mono loop from 0:25.5 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:residential"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/industry.wav"
+source_file = "sfx/freesound/519001__sheyvan__ambience-machine-hum-stereo.mp3"
+title       = "Ambience: Machine Hum (Stereo)"
+author      = "Sheyvan"
+source_url  = "https://freesound.org/people/Sheyvan/sounds/519001/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "30 s seamless mono loop from 0:06 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:industry"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/crickets.wav"
+source_file = "sfx/freesound/746366__ryankingart__southern-summer-evening-ambience-with-crickets-5.mp3"
+title       = "Southern Summer Evening Ambience with Crickets 5"
+author      = "RyanKingArt"
+source_url  = "https://freesound.org/people/RyanKingArt/sounds/746366/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "30 s seamless mono loop from 0:02 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:crickets"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/birds.wav"
+source_file = "sfx/freesound/611453__synge101__dawn-chorus.mp3"
+title       = "Dawn chorus.wav"
+author      = "Synge101"
+source_url  = "https://freesound.org/people/Synge101/sounds/611453/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "40 s seamless mono loop from 0:10 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:birds"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/water.wav"
+source_file = "sfx/freesound/347436__kinoton__elbe-riverside-at-night.mp3"
+title       = "Elbe riverside at night"
+author      = "Kinoton"
+source_url  = "https://freesound.org/people/Kinoton/sounds/347436/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "30 s seamless mono loop from 0:10 (3 s crossfade), high-pass 180 Hz, de-click, low-pass 7 kHz, 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience:water"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/train_far.wav"
+source_file = "sfx/freesound/475501__o_ciz__train-distant-1.mp3"
+title       = "Train_distant_1.wav"
+author      = "o_ciz"
+source_url  = "https://freesound.org/people/o_ciz/sounds/475501/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "52 s pass-by from 1:06 with 5 s fades, high-pass 60 Hz, mono 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience-event:train"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/ship_horn_far.wav"
+source_file = "sfx/freesound/507471__danjocross__long-distant-foghorn.mp3"
+title       = "Long Distant Foghorn.aiff"
+author      = "Danjocross"
+source_url  = "https://freesound.org/people/Danjocross/sounds/507471/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "mono 22.05 kHz, 0.5 s fades, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience-event:ship-horn"
+credit      = false
+
+[[asset]]
+file        = "sfx/ambience/owl.wav"
+source_file = "sfx/freesound/745208__patrick_corra__tawny-owl-hooting.mp3"
+title       = "Tawny owl hooting"
+author      = "Patrick_Corra"
+source_url  = "https://freesound.org/people/Patrick_Corra/sounds/745208/"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-18"
+changes     = "one call from 0:04 (4.6 s), high-pass 200 Hz, mono 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+usage       = "ambience-event:owl"
+credit      = false
