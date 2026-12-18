@@ -40,6 +40,8 @@ pub const STUMBLE_PUSH: f32 = 1.4;
 pub const STUMBLE_DAMP: f32 = 4.0;
 pub const RETURN_RATE: f32 = 0.6;
 const CELL: f32 = 4.0;
+/// How far (m) an owner steps aside toward their dog while it sniffs or marks.
+const DOG_SIDE: f32 = 0.7;
 /// Share of the leader's stumble that his companions follow.
 const SWAY: f32 = 0.8;
 
@@ -199,8 +201,14 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         let near = neighbours(&grid, seen[i].at);
         let aside = super::crowd_chat::active(c, i);
         if crowd_dogs::busy(c, i) || crowd_visits::staying(c, i) || aside {
+            // Waiting for the dog: step toward it, out of the way of the others.
+            let w = &c.walkers[i];
+            let want = match w.dog.as_ref().filter(|_| !aside && crowd_dogs::busy(c, i)) {
+                Some(d) => dot(sub(d.target, w.pos), right(w.heading)).clamp(-DOG_SIDE, DOG_SIDE),
+                None => 0.0,
+            };
             let s = &mut c.walkers[i].soc;
-            s.side = move_toward(s.side, 0.0, SPREAD_RATE * 0.5 * delta as f32);
+            s.side = move_toward(s.side, want, SPREAD_RATE * 0.5 * delta as f32);
             continue;
         }
         spread(c, i, delta as f32, &seen, &near);

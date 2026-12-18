@@ -74,6 +74,7 @@ pub(crate) fn steer(
             && ahead > 0.0
             && ahead < GREET_RANGE
             && dot(rel, r).abs() < CORRIDOR
+            && j.is_some()
         {
             met = j;
         }
@@ -154,6 +155,24 @@ fn others<'a>(
         .iter()
         .filter(move |&&j| j != i && c.walkers[j].follow.is_none_or(|(l, _)| l != i))
         .map(|&j| (Some(j), seen[j]));
+    // Other people's dogs stopped to sniff or mark: walk around them and the leash,
+    // not through. (Walking dogs keep beside their owner, who is avoided anyway.)
+    let dogs = near
+        .iter()
+        .filter(move |&&j| j != i && c.walkers[j].follow.is_none_or(|(l, _)| l != i))
+        .filter_map(move |&j| {
+            let d = c.walkers[j]
+                .dog
+                .as_ref()
+                .filter(|d| d.placed && d.act != crowd_dogs::Act::Walk)?;
+            let seen = Seen {
+                at: d.pos,
+                rank: (usize::MAX, 0),
+                leader: false,
+                ..seen[j]
+            };
+            Some((None, seen))
+        });
     let players = bumpers.iter().map(|&(at, v)| {
         let head = super::crowd_social::norm(v);
         let seen = Seen {
@@ -166,5 +185,5 @@ fn others<'a>(
         };
         (None, seen)
     });
-    people.chain(players)
+    people.chain(dogs).chain(players)
 }

@@ -117,7 +117,8 @@ pub fn chat(c: &mut Crowd, i: usize, j: usize, kind: Kind, time: Option<f32>) ->
         crowd_traits::of(c.walkers[j].id),
     );
     let free = |k: usize| kind == Kind::Dog || free_here(c, k);
-    if !free(i) || !free(j) || crowd_chat::near(c, c.walkers[i].pos, CHAT_GAP) > 0 {
+    let crowded = kind == Kind::Chat && crowd_chat::near(c, c.walkers[i].pos, CHAT_GAP) > 0;
+    if !free(i) || !free(j) || crowded {
         return false;
     }
     let left = match time {

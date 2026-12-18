@@ -269,7 +269,7 @@ mod tests {
         let levels = vec![0u8; n];
         let mut inside = vec![false; n];
         let mut out_again = 0;
-        for _ in 0..20 * 400 {
+        for _ in 0..20 * 900 {
             tick_lights(&mut c, 0.05);
             c.step(0.05, &levels);
             for (i, was) in inside.iter_mut().enumerate() {
