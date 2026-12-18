@@ -67,7 +67,7 @@ The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`, `musi
 
 | `typ` | When |
 |---|---|
-| `leben_geaendert` | Shift, reputation, property or contacts changed |
+| `leben_geaendert` | Shift, reputation, property or contacts changed; also when the own car is parked, driven or towed (`fahrzeuge` entry `eauto`: `x`, `z`, `yaw`, `abgestellt`, `modell`) |
 | `geld_geaendert` | Money booked |
 | `handy_geaendert` | Phone settings changed |
 | `zustand` | Full snapshot again, e.g. when the player joins with the PC |
@@ -104,6 +104,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
 | `taxi_angebot` | `x`, `z` (answered with `taxi_preis` `{angebot: {meter, preis, ziel}}`, only to this app) |
 | `taxi_fahrt` | `x`, `z`, `name?`; books the fare from cash. `taxi_los` `{fahrt}` goes to this app and to the PC, where a taxi drives up and E gets in. Both only while the player is in the world, on foot at the kerb |
+| `auto_orten` | – (answered with `auto_ort` `{ort: {x, z, yaw, geparkt, modell}}`, to this app and to the PC, where the own car blinks and honks if the player is near; `x`, `z` serve as a `navi_ziel`. While the player drives it, the driver's position) |
+| `auto_holen` | – tow service: 25 CR from cash, brings the parked own car to the free kerb spot nearest home (else nearest the player), within 300 m; answered with `leben_geaendert` and `geld_geaendert`. Refused while it is driven, charging or already there (docs/concepts/PHASE4_MOBIL.md) |
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
 | `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
 | `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |

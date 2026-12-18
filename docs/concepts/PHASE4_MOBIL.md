@@ -170,6 +170,16 @@ Rules in Rust: `native/rust/src/leben/eigenes_auto.rs` (getting in, parking, tow
   300 m. Refused while driving, charging or when it already stands there.
 - **Others** see the own car where it stands: `profil` carries `geparkt {x, z, yaw}` and is sent
   again whenever it changes. The server keeps AI traffic away from all parked own cars.
+- **Phone**: the own car is the `fahrzeuge` entry `eauto` of `leben` (`x`, `z`, `yaw`, `abgestellt`,
+  `modell` = the game's model `car_jdm_coupe`); every change comes as `leben_geaendert`.
+  `auto_orten` answers `auto_ort {ort: {x, z, yaw, geparkt, modell}}` to the app and the game
+  (hazard lights, horn within 80 m); `auto_holen` is the same tow service as in the game
+  (docs/companion/PROTOCOL.md).
+- **Server settings** (admin service, `einstellungen.json` and live, [ParkingSetting]):
+  `parken` (bool, default on) and `parken_dichte` (0–100, default 60: the highest share of
+  occupied kerb spots in percent, grid streets at night; the other shares scale with it). Every
+  game gets them in the state as `parken {an, dichte}`; the tow service only uses spots that stay
+  free at that density.
 - AI cars do not park in or out: that needs a lane change towards the kerb in the traffic
   simulation and would change the traffic reference.
 

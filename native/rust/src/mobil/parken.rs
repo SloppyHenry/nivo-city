@@ -68,13 +68,27 @@ pub fn anteil(k: i64, stunde: f64) -> f64 {
     ANTEIL_NACHT[i] + (ANTEIL_TAG[i] - ANTEIL_NACHT[i]) * tag
 }
 
-/// Highest share over the day: a spot ranked above it stays free all day (tow target).
-pub fn nie_belegt(p: &Stellplatz) -> bool {
-    (0..24).all(|h| p.r >= anteil(p.k, f64::from(h)))
+/// Server setting `parken_dichte`: the highest share of occupied spots in percent (grid streets at
+/// night); the shares above are scaled to it, at most every spot.
+pub const STANDARD_DICHTE: f64 = 60.0;
+
+/// [`anteil`] at the server's density `dichte` (percent, 0..100).
+pub fn anteil_bei(k: i64, stunde: f64, dichte: f64) -> f64 {
+    let d = if dichte.is_finite() {
+        dichte.clamp(0.0, 100.0)
+    } else {
+        STANDARD_DICHTE
+    };
+    (anteil(k, stunde) * d / STANDARD_DICHTE).min(1.0)
 }
 
-pub fn belegt(p: &Stellplatz, stunde: f64) -> bool {
-    p.r < anteil(p.k, stunde)
+/// Free at every hour at density `dichte`: a tow target no parked car takes.
+pub fn nie_belegt(p: &Stellplatz, dichte: f64) -> bool {
+    (0..24).all(|h| p.r >= anteil_bei(p.k, f64::from(h), dichte))
+}
+
+pub fn belegt(p: &Stellplatz, stunde: f64, dichte: f64) -> bool {
+    p.r < anteil_bei(p.k, stunde, dichte)
 }
 
 /// Fixed hash (SplitMix64) of the map position, so edits elsewhere keep a spot's car.
@@ -237,10 +251,10 @@ fn platz(
 }
 
 /// The free spot (never occupied) closest to `p`, at most `max` m away.
-pub fn freier_bei(plaetze: &[Stellplatz], p: Punkt, max: f64) -> Option<&Stellplatz> {
+pub fn freier_bei(plaetze: &[Stellplatz], p: Punkt, max: f64, dichte: f64) -> Option<&Stellplatz> {
     plaetze
         .iter()
-        .filter(|s| nie_belegt(s))
+        .filter(|s| nie_belegt(s, dichte))
         .map(|s| (abstand(p, (s.x, s.z)), s))
         .filter(|(d, _)| *d <= max)
         .min_by(|a, b| a.0.total_cmp(&b.0))

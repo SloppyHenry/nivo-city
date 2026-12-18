@@ -26,6 +26,9 @@
     {"$ref": "#/$defs/leben_geaendert"},
     {"$ref": "#/$defs/geld_geaendert"},
     {"$ref": "#/$defs/handy_geaendert"},
+    {"$ref": "#/$defs/auto_orten"},
+    {"$ref": "#/$defs/auto_holen"},
+    {"$ref": "#/$defs/auto_ort"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
@@ -129,6 +132,26 @@
       "properties": {"typ": {"const": "handy_geaendert"}, "spieler_id": {"type": "string"},
         "anfrage_id": {"$ref": "#/$defs/anfrage_id"}, "handy": {"$ref": "#/$defs/handy"}}
     },
+    "auto_orten": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "auto_orten"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "auto_holen": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "auto_holen"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "auto_ort": {
+      "type": "object", "required": ["typ", "anfrage_id", "spieler_id", "ort"],
+      "properties": {"typ": {"const": "auto_ort"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"},
+        "ort": {"type": "object", "required": ["x", "z", "yaw", "geparkt", "modell"],
+          "properties": {"x": {"type": "number"}, "z": {"type": "number"}, "yaw": {"type": "number"},
+            "geparkt": {"enum": [0, 1]}, "modell": {"type": "string"}}}}
+    },
     "fehler": {
       "type": "object", "required": ["typ", "code", "text"],
       "properties": {"typ": {"const": "fehler"}, "code": {"type": "string"}, "text": {"type": "string"},
@@ -141,7 +164,10 @@
         "ruf": {"type": "object", "properties": {"ansehen": {"type": "number", "minimum": 0, "maximum": 100},
           "strassenruf": {"type": "number", "minimum": 0, "maximum": 100}}},
         "immobilien": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "x", "z", "seit"]}},
-        "fahrzeuge": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "modell", "x", "z", "seit", "akku", "akku_max"]}},
+        "fahrzeuge": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "modell", "x", "z", "seit", "akku", "akku_max"],
+          "properties": {"abgestellt": {"type": "boolean", "description": "parked at x, z; false while driven"},
+            "yaw": {"type": "number", "description": "facing when parked, radians"},
+            "modell": {"type": "string", "description": "own car: the game's car model, e.g. car_jdm_coupe"}}}},
         "schicht": {"type": "object", "required": ["job", "name", "start", "ende"],
           "properties": {"job": {"type": "string"}, "name": {"type": "string"}, "start": {"type": "number"}, "ende": {"type": "number"}}},
         "kontakte": {"type": "array", "items": {"type": "object", "required": ["id", "art", "seit"],

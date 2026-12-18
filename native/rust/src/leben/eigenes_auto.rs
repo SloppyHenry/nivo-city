@@ -11,6 +11,8 @@ use super::{Fehler, Leben, eauto, wohnen};
 pub const EINSTEIGEN_M: f64 = 8.0;
 /// Farthest a reported parking spot may be from the last known position, in m.
 pub const ABSTELLEN_M: f64 = 10.0;
+/// Model of the own car (the game's `VehicleModels.PLAYER_TYPE`).
+pub const MODELL: &str = "car_jdm_coupe";
 /// Price of the tow service in CR.
 pub const ABSCHLEPP_PREIS: i64 = 25;
 /// Closer than this to the target, towing is pointless, in m.
@@ -219,6 +221,19 @@ mod tests {
         assert_eq!(
             abschleppen(&mut l, ort(0.0, 0.0), 100),
             Err(Fehler::AutoUnterwegs)
+        );
+    }
+
+    #[test]
+    fn the_own_car_has_its_model() {
+        let mut l = leben();
+        assert_eq!(eauto::auto(&l).unwrap().modell, MODELL);
+        l.fahrzeuge[0].modell = super::super::besitz::MODELL_PLATZHALTER.into();
+        eauto::sichern(&mut l, 0);
+        assert_eq!(
+            eauto::auto(&l).unwrap().modell,
+            MODELL,
+            "old saves get it too"
         );
     }
 

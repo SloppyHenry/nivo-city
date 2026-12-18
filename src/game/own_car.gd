@@ -14,6 +14,8 @@ const FIND_TIME := 3.0
 const LOCK_TIME := 1.0
 ## Obstacles for the local AI traffic are refreshed this often (s).
 const OBSTACLE_EVERY := 0.5
+## Located from the phone: the horn sounds only this close to the player (m).
+const HORN_RANGE := 80.0
 
 var client: GameClient
 var modes: PlayerModeSwitch
@@ -23,7 +25,8 @@ var others: RemoteParkedCars
 var _life: CityLife
 var _net: MobilNet
 var _color := Color.WHITE
-var _built := false
+## The parked-car setting the city cars were built with ([ParkingSetting]); {} = not yet.
+var _built: Dictionary = {}
 var _near := false
 var _blink := 0.0
 var _obstacle_wait := 0.0
@@ -53,6 +56,7 @@ static func wire(world: Node, net: MobilNet, game_client: GameClient) -> void:
 
 func _connect(hud: Node) -> void:
 	client.state_changed.connect(show_state)
+	client.taxi_answered.connect(_on_answer)
 	client.parked_received.connect(others.set_spot)
 	client.car_received.connect(others.set_plan)
 	client.players_changed.connect(others.keep_only)
@@ -78,10 +82,11 @@ func _connect(hud: Node) -> void:
 ## Takes over the server's snapshot: where the own car stands, its build; the city's parked
 ## cars appear with the first snapshot (they depend on the hour).
 func show_state(state: ClientState) -> void:
-	if not _built and _net != null:
-		_built = true
+	if state.parking != _built and _net != null:
+		_built = state.parking.duplicate()
 		var hour := fmod(state.clock_seconds / 3600.0, 24.0)
-		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED))
+		var density := float(_built["dichte"]) if int(_built["an"]) == 1 else 0.0
+		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density))
 	var spot := OwnCarRules.parked_spot(state.life)
 	if spot.is_empty():
 		return
@@ -145,3 +150,13 @@ func _on_left(own: bool, at: Vector2, yaw: float) -> void:
 		func(id: int, player: String) -> Dictionary:
 			return MobilMessage.leave_car(id, player, at, yaw)
 	)
+
+
+## Located from the phone (`auto_ort`): hazard lights, and the horn when the player is close.
+func _on_answer(msg: Dictionary) -> void:
+	if str(msg["typ"]) != MobilMessage.AUTO_ORT or drive.own == null:
+		return
+	_blink = FIND_TIME
+	var at := Vector2(drive.own.position.x, drive.own.position.z)
+	if at.distance_to(modes.spot()) <= HORN_RANGE and drive.own.horn != null:
+		drive.own.horn.play()

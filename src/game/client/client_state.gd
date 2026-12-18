@@ -22,6 +22,8 @@ var weather: Dictionary = WeatherSettings.preset()
 var life: Dictionary = {}
 ## The route {ziel, punkte, meter} from `navi_route`; {} without a goal.
 var navi: Dictionary = {}
+## Parked city cars of the server {an, dichte} ([ParkingSetting]).
+var parking: Dictionary = ParkingSetting.of(null)
 ## Music player as [method MusicRules.view] shows it ({} without radio); `empfangen_ms` is the
 ## local clock (ms) at which it arrived, for the position.
 var music: Dictionary = {}
@@ -87,6 +89,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		life = snapshot["leben"]
 	if snapshot.get("navi") is Dictionary:
 		navi = snapshot["navi"] if snapshot["navi"].has("punkte") else {}
+	parking = ParkingSetting.of(snapshot.get("parken"))
 	if snapshot.get("musik") is Dictionary:
 		_take_music(snapshot["musik"])
 

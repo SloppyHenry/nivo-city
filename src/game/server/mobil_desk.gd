@@ -81,9 +81,10 @@ static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[
 
 
 ## [param state] with the running route as `navi` ({} without one), so a game or app that
-## (re)connects shows the same route as the others.
+## (re)connects shows the same route as the others, and the parked-car setting `parken`.
 static func with_route(state: Dictionary, player: PlayerRecord) -> Dictionary:
 	state["navi"] = player.navi
+	state["parken"] = ParkingSetting.server.to_dict()  # parked city cars ([OwnCar])
 	return state
 
 

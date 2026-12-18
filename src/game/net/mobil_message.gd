@@ -25,6 +25,10 @@ const TAXI_LOS := "taxi_los"
 const AUTO_EINSTEIGEN := "auto_einsteigen"
 const AUTO_ABSTELLEN := "auto_abstellen"
 const AUTO_HOLEN := "auto_holen"
+## Locate the own car (phone): answered with `auto_ort` {ort: {x, z, yaw, geparkt, modell}}, to
+## the app and the game, where the car blinks and honks.
+const AUTO_ORTEN := "auto_orten"
+const AUTO_ORT := "auto_ort"
 
 const REQUESTS := [
 	LADEN_STARTEN,
@@ -38,6 +42,7 @@ const REQUESTS := [
 	AUTO_EINSTEIGEN,
 	AUTO_ABSTELLEN,
 	AUTO_HOLEN,
+	AUTO_ORTEN,
 ]
 ## Answers only for the connection that asked.
 const PRIVATE := [STADTPLAN, GEBAEUDE, ORT, TAXI_PREIS, TAXI_LOS]
@@ -65,6 +70,8 @@ const FIELDS: Dictionary = {
 	AUTO_EINSTEIGEN: {"anfrage_id": W, "spieler_id": T, "eigen": W},
 	AUTO_ABSTELLEN: {"anfrage_id": W, "spieler_id": T, "x": N, "z": N, "yaw": N},
 	AUTO_HOLEN: {"anfrage_id": W, "spieler_id": T},
+	AUTO_ORTEN: {"anfrage_id": W, "spieler_id": T},
+	AUTO_ORT: {"anfrage_id": W, "spieler_id": T, "ort": M},
 }
 const OPTIONAL: Dictionary = {
 	NAVI_ZIEL: {"x": N, "z": N, "name": T, "loeschen": W},

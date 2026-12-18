@@ -132,23 +132,39 @@ impl MobilNative {
         Self::als_text(taxi::fahrt(&self.netz, (from_x, from_z), (to_x, to_z)))
     }
 
-    /// Kerbside spots occupied at hour `hour` (0..24) `[{x, z, yaw, k, r, art}]`; `seed` from
-    /// the city so every machine parks the same cars.
+    /// Kerbside spots occupied at hour `hour` (0..24) and `density` (percent, server setting
+    /// `parken_dichte`) `[{x, z, yaw, k, r, art}]`; `seed` so every machine parks the same cars.
     #[func]
-    fn parked_cars(&mut self, hour: f64, seed: i64) -> GString {
+    fn parked_cars(&mut self, hour: f64, seed: i64, density: f64) -> GString {
         let alle = self.parkplaetze(seed);
-        let belegt: Vec<_> = alle.iter().filter(|p| parken::belegt(p, hour)).collect();
+        let belegt: Vec<_> = alle
+            .iter()
+            .filter(|p| parken::belegt(p, hour, density))
+            .collect();
         GString::from(&json!(belegt).to_string())
     }
 
-    /// The free kerb spot closest to (x, z) within `max` m: `[x, z, yaw]`, empty if none.
+    /// The kerb spot closest to (x, z) within `max` m that stays free at `density`: `[x, z, yaw]`, empty if none.
     #[func]
-    fn free_kerb_spot(&mut self, x: f64, z: f64, max: f64, seed: i64) -> PackedFloat64Array {
+    fn free_kerb_spot(
+        &mut self,
+        x: f64,
+        z: f64,
+        max: f64,
+        seed: i64,
+        density: f64,
+    ) -> PackedFloat64Array {
         let alle = self.parkplaetze(seed);
-        match parken::freier_bei(alle, (x, z), max) {
+        match parken::freier_bei(alle, (x, z), max, density) {
             Some(p) => PackedFloat64Array::from(&[p.x, p.z, p.yaw][..]),
             None => PackedFloat64Array::new(),
         }
+    }
+
+    /// Default of the server setting `parken_dichte` in percent.
+    #[func]
+    fn parking_density() -> f64 {
+        parken::STANDARD_DICHTE
     }
 
     fn parkplaetze(&mut self, seed: i64) -> &Vec<parken::Stellplatz> {

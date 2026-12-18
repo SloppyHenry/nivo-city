@@ -9,12 +9,16 @@ const ERR_CAR := "auto"
 const TOW_REASON := "abschleppen"
 const NO_SPOT_TEXT := "Kein freier Stellplatz in der Nähe"
 const _AUTO := PlayerModeSwitch.Mode.AUTO
+const REQUESTS := [
+	MobilMessage.AUTO_EINSTEIGEN,
+	MobilMessage.AUTO_ABSTELLEN,
+	MobilMessage.AUTO_HOLEN,
+	MobilMessage.AUTO_ORTEN,
+]
 
 
 static func handles(type: String) -> bool:
-	return (
-		type in [MobilMessage.AUTO_EINSTEIGEN, MobilMessage.AUTO_ABSTELLEN, MobilMessage.AUTO_HOLEN]
-	)
+	return type in REQUESTS
 
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
@@ -33,6 +37,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			result = OwnCarRules.park_at(player.leben, at, yaw, player.position, now)
 		MobilMessage.AUTO_HOLEN:
 			return _tow(core, msg, player, now)
+		MobilMessage.AUTO_ORTEN:
+			return _locate(msg, player)
 	if result.is_empty():
 		return [GameMessage.error(ERR_CAR, LifeDesk.UNAVAILABLE_TEXT, msg)]
 	if str(result.get("fehler", "")).is_empty() and str(msg["typ"]) == MobilMessage.AUTO_EINSTEIGEN:
@@ -73,9 +79,33 @@ static func _tow(
 	return _taken(core, msg, player, result)
 
 
+## Where the own car is {x, z, yaw, geparkt, modell}: parked, or with its driver.
+static func _locate(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
+	var own := OwnCarRules.car(player.leben)
+	if own.is_empty():
+		return [GameMessage.error(ERR_CAR, "Du hast kein Auto", msg)]
+	var parked := bool(own.get("abgestellt", false))
+	var at := Vector2(float(own["x"]), float(own["z"]))
+	var yaw := float(own.get("yaw", 0.0))
+	if not parked and _driving_own(player):
+		at = player.position
+		yaw = player.yaw
+	var spot := {
+		"x": at.x, "z": at.y, "yaw": yaw, "geparkt": int(parked), "modell": str(own["modell"])
+	}
+	return [
+		{
+			"typ": MobilMessage.AUTO_ORT,
+			"anfrage_id": int(msg["anfrage_id"]),
+			"spieler_id": player.id,
+			"ort": spot,
+		}
+	]
+
+
 ## Without a word from the game a car counts as the own one (as before this counter).
 static func _driving_own(player: PlayerRecord) -> bool:
-	return _in_car(player) and not player.borrowed_car
+	return player.connected and _in_car(player) and not player.borrowed_car
 
 
 static func _in_car(player: PlayerRecord) -> bool:
@@ -86,7 +116,8 @@ static func _free_spot(core: ServerCore, player: PlayerRecord, now: int) -> Vect
 	if core.mobil == null:
 		return Vector3.INF
 	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
-	return core.mobil.free_kerb_spot(near, OwnCarRules.TOW_RANGE, OwnCarRules.PARK_SEED)
+	var density := ParkingSetting.server.density if ParkingSetting.server.enabled else 0.0
+	return core.mobil.free_kerb_spot(near, OwnCarRules.TOW_RANGE, OwnCarRules.PARK_SEED, density)
 
 
 ## Takes over [param result] and tells the others where the car stands now.
