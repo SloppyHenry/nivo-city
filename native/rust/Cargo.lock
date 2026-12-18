@@ -1982,7 +1982,9 @@ name = "nivo_city_native"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "base64 0.22.1",
  "data-encoding",
+ "ed25519-dalek",
  "godot",
  "hex",
  "iroh",

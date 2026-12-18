@@ -49,7 +49,12 @@ func test_coordinator_calls() -> void:
 		"anmelden", {"kennung": "Anna", "passwort": "pw", "bleiben": true}, to
 	)
 	assert_eq(login[0], "konto/anmelden")
-	assert_eq(login[1], {"name": "Anna", "passwort": "pw", "server": to})
+	assert_eq(login[1]["server"], to)
+	assert_eq(login[1]["geraet"], CentralLogin.device_name(), "stay = log this device in")
+	var once := ServiceAccountClient.coordinator_call(
+		"anmelden", {"kennung": "Anna", "passwort": "pw", "bleiben": false}, to
+	)
+	assert_eq(once[1], {"name": "Anna", "passwort": "pw", "server": to})
 	var reg := ServiceAccountClient.coordinator_call(
 		"registrieren",
 		{"nick": "Anna", "email": "a@b.de", "passwort": "pw", "datenschutz": true},
@@ -64,7 +69,14 @@ func test_coordinator_calls() -> void:
 	assert_eq(
 		neu, ["konto/zuruecksetzen", {"name": "Anna", "code": "ABCD-EFGH", "passwort": "neu"}]
 	)
-	assert_eq(ServiceAccountClient.coordinator_call("code_neu", {}, to), [])
+	var ok := ServiceAccountClient.coordinator_call(
+		"bestaetigen", {"sitzung": "nova", "code": "ABCD-EFGH"}, to
+	)
+	assert_eq(ok, ["konto/bestaetigen", {"name": "nova", "code": "ABCD-EFGH"}])
+	var again := ServiceAccountClient.coordinator_call("code_neu", {"sitzung": "nova"}, to)
+	assert_eq(again, ["konto/bestaetigung_neu", {"name": "nova"}])
+	var refused := ServiceAccountClient.result_of(403, '{"text": "x", "bestaetigen": true}')
+	assert_true(refused["bestaetigen"], "the game opens the code input")
 
 
 func test_login_of_token() -> void:
@@ -77,3 +89,30 @@ func test_login_of_token() -> void:
 	assert_eq(r["sitzung"], token)
 	assert_eq(r["ablauf"], 99)
 	assert_true(ServiceAccountClient.login_of_token("kaputt").has("feld"))
+
+
+func test_central_login_store() -> void:
+	var old := CentralLogin.path
+	CentralLogin.path = "user://test_nivo_konto.json"
+	CentralLogin.forget()
+	assert_eq(CentralLogin.read(), {})
+	CentralLogin.store("https://k.example/", "geheim", {"konto": "k7", "nick": "nova"})
+	assert_eq(CentralLogin.read()["nick"], "nova")
+	assert_eq(CentralLogin.read("https://k.example")["geraet"], "geheim")
+	assert_eq(CentralLogin.read("https://anderer.example"), {}, "only for its coordinator")
+	CentralLogin.forget()
+	assert_eq(CentralLogin.read(), {})
+	CentralLogin.path = old
+
+
+func test_forget_central_sessions() -> void:
+	var old := SessionStore.path
+	SessionStore.path = "user://test_sitzungen_zentral.json"
+	var login := {"konto": "k7", "nick": "nova", "sitzung": "t", "ablauf": 9999999999}
+	SessionStore.store("a", login)
+	SessionStore.store("b", {"konto": "anna", "nick": "Anna", "sitzung": "t", "ablauf": 9999999999})
+	SessionStore.forget_central()
+	assert_eq(SessionStore.read("a"), {})
+	assert_eq(SessionStore.read("b")["nick"], "Anna", "local accounts stay")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SessionStore.path))
+	SessionStore.path = old

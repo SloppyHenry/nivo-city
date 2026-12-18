@@ -32,6 +32,9 @@ pub struct Gastgeber {
     pub handy: Mutex<Option<super::handy::Kopplung>>,
     /// Admitted phone lines since the last collection.
     pub handys: Mutex<Vec<Leitung>>,
+    /// Phone app with the Nivo account (`super::konto`): the coordinator key and the account
+    /// that is logged in here; None = only the key pairing works.
+    pub konto: Mutex<super::konto::Zugelassen>,
     /// Endpoint for phones only (single player): no game streams, no mDNS, no coordinator.
     pub nur_handy: bool,
 }
@@ -136,6 +139,7 @@ impl Gastgeber {
             relay,
             handy: Mutex::new(None),
             handys: Mutex::new(Vec::new()),
+            konto: Mutex::new(super::konto::Zugelassen::default()),
             nur_handy,
         })
     }
