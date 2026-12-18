@@ -97,10 +97,6 @@ static func _neontal(display_name: String, seed: int) -> MapData:
 static func _terrain(map: MapData, seed: int) -> Dictionary:
 	var field := HeightField.create(map.bounds.grow(MARGIN))
 	var gen := TerrainGenerator.new()
-	gen.seed_value = seed
-	gen.hills = 0.5
-	gen.mountains = 0.3
-	gen.valleys = 0.4
-	gen.start(field)
+	gen.start(field, {"seed": seed, "huegel": 0.5, "berge": 0.3, "taeler": 0.4})
 	gen.finish()
 	return TerrainCodec.encode(field)

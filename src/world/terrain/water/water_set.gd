@@ -27,6 +27,13 @@ func is_empty() -> bool:
 	return rivers.is_empty() and lakes.is_empty()
 
 
+## Removes every river and lake (the generator replaces them all).
+func clear() -> void:
+	rivers.clear()
+	lakes.clear()
+	_changed()
+
+
 func add_river(r: PackedFloat32Array) -> void:
 	rivers.append(r)
 	_changed()
