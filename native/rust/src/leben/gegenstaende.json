@@ -5,5 +5,7 @@
 	{"id": "leine", "name": "Hundeleine", "stapel": 1, "preis": 8},
 	{"id": "paket", "name": "Paket", "stapel": 5, "preis": 0},
 	{"id": "werkzeug", "name": "Werkzeugkasten", "stapel": 1, "preis": 15},
-	{"id": "gutschein", "name": "Imbiss-Gutschein", "stapel": 5, "preis": 12}
+	{"id": "gutschein", "name": "Imbiss-Gutschein", "stapel": 5, "preis": 12},
+	{"id": "tierfutter", "name": "Tierfutter", "stapel": 10, "preis": 5},
+	{"id": "leckerli", "name": "Leckerli", "stapel": 20, "preis": 2}
 ]

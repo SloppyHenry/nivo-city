@@ -15,6 +15,9 @@ mod einrichtung_node;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod handy;
+pub mod haustier;
+pub mod haustier_aktion;
+mod haustier_node;
 pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
