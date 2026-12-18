@@ -19,6 +19,8 @@ const TOOLS: Array = [
 ## Tools that place catalog pieces.
 const PIECE_TOOLS: Array[StringName] = [&"moebel", &"deko", &"licht", &"oeffnung"]
 const FAV := "Favoriten"
+## Chip of the pieces lying in the own furniture storage.
+const OWNED := "Im Besitz"
 const NEON := "Neon Space"
 const FAV_FILE := "user://einrichtung_favoriten.json"
 const THUMB_DIR := "res://assets/textures/furniture_thumbs/%s.png"
@@ -51,6 +53,8 @@ const ROOM_LABELS: Dictionary = {
 	"innen/wohnen/penthouse": "Penthouse",
 }
 
+## Pieces in the own furniture storage by part id (set by [HomeEditorCtx]).
+static var stock: Dictionary = {}
 static var _favs: Dictionary = {}
 static var _favs_loaded := false
 
@@ -68,6 +72,14 @@ static func tool_of(m: Dictionary) -> StringName:
 	return &"moebel"
 
 
+## Takes the own furniture storage `[{teil, farbe, anzahl}]` into [member stock].
+static func set_storage(storage: Array) -> void:
+	stock.clear()
+	for p: Dictionary in storage:
+		var t := str(p.get("teil", ""))
+		stock[t] = int(stock.get(t, 0)) + int(p.get("anzahl", 0))
+
+
 ## Kind chips of a piece: its sub group, "Neon Space", "Favoriten".
 static func kinds_of(m: Dictionary) -> Array:
 	var mid := str(m.get("id", ""))
@@ -81,10 +93,13 @@ static func kinds_of(m: Dictionary) -> Array:
 		out.append(NEON)
 	if is_fav(mid):
 		out.append(FAV)
+	if int(stock.get(mid, 0)) > 0:
+		out.push_front(OWNED)
 	return out
 
 
-## Context bar entries of [param tool]: {name, key, kinds, price, tex | swatch, fav}.
+## Context bar entries of [param tool]: {name, key, kinds, price, tex | swatch, fav, stock};
+## pieces in the own storage first.
 static func items_for(tool: StringName) -> Array:
 	var out: Array = []
 	var cat := HomeRules.catalog()
@@ -125,10 +140,20 @@ static func items_for(tool: StringName) -> Array:
 					"price": int(m.get("preis", 0)),
 					"tex_path": THUMB_DIR % mid,
 					"fav": is_fav(mid),
+					"stock": int(stock.get(mid, 0)),
 				}
 			)
 		)
-	return out
+	var owned := out.filter(func(it: Dictionary) -> bool: return int(it["stock"]) > 0)
+	return owned + out.filter(func(it: Dictionary) -> bool: return int(it["stock"]) == 0)
+
+
+## What a card shows below the name: "×2 im Lager" for stored pieces, else the price.
+static func card_text(it: Dictionary) -> String:
+	var n := int(it.get("stock", 0))
+	if n > 0:
+		return "×%d im Lager" % n
+	return price_text(str(it["key"]), int(it.get("price", 0)))
 
 
 ## Price as shown on cards: "Frei" or "120 CR"; doors and windows per metre of wall.

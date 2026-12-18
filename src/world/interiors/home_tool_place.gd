@@ -165,7 +165,11 @@ func step() -> StringName:
 
 
 func cost() -> int:
-	return ctx.price_of(teil) if not teil.is_empty() else 0
+	return ctx.price_of(teil) if not teil.is_empty() and stored() == 0 else 0
+
+
+func stored() -> int:
+	return int(HomeEditorItems.stock.get(teil, 0)) if not teil.is_empty() else 0
 
 
 func pad_turn() -> bool:

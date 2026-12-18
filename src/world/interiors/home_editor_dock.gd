@@ -52,6 +52,7 @@ func _ready() -> void:
 	tools = BuildToolList.new(HomeEditorItems.TOOLS)
 	tools.tool_pressed.connect(_on_tool_pressed)
 	BuildDockFrame.rail(self, tools)
+	HomeEditorFrame.key_badges(tools)
 	_build_context()
 	props = BuildDockFrame.properties(self)
 	_bar = BuildDockFrame.status_bar(self, Callable())
@@ -74,7 +75,7 @@ func _build_context() -> void:
 	context.card_maker = HomeEditorFrame.card
 	context.card_size = HomeEditorFrame.CARD
 	context.max_chips = 7
-	context.pinned_kinds = [HomeEditorItems.FAV]
+	context.pinned_kinds = [HomeEditorItems.OWNED, HomeEditorItems.FAV]
 	context.search_field = ui_scale == 1.0
 	context.item_chosen.connect(item_chosen.emit)
 	context.item_hovered.connect(item_hovered.emit)
@@ -217,12 +218,15 @@ func set_history(can_undo: bool, can_redo: bool) -> void:
 
 ## Cash in the top bar; [param cost] > 0 shows the cost of the next step and the rest
 ## (red when the money does not reach), < 0 shows a refund.
-func set_money(cash: int, cost: int) -> void:
+## [param stored] > 0: the step places a piece from the storage (nothing is paid).
+func set_money(cash: int, cost: int, stored: int = 0) -> void:
 	(_top["cash"] as Label).text = "%s CR" % NeonGlassStyle.format_num(cash)
 	var cost_l := _right["cost"] as Label
 	var rest_l := _right["rest"] as Label
-	cost_l.visible = cost != 0
+	cost_l.visible = cost != 0 or stored > 0
 	rest_l.visible = cost != 0
+	if stored > 0:
+		cost_l.text = "aus dem Lager (noch %d)" % stored
 	if cost > 0:
 		cost_l.text = "Kosten %s CR" % NeonGlassStyle.format_num(cost)
 		rest_l.text = "Rest %s CR" % NeonGlassStyle.format_num(cash - cost)

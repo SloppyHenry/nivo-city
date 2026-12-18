@@ -17,6 +17,8 @@ var tool_id: StringName = &"select"
 var tools: Dictionary = {}
 var input := HomeEditorInput.new()
 var pad := HomeEditorPad.new()
+## Gives the own furniture storage (set by [HomeLink]).
+var storage_source: Callable = func() -> Array: return []
 var _avatar: AvatarController = null
 
 
@@ -37,6 +39,7 @@ func open(
 		_avatar.body.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_build_scene(hud)
+	ctx.set_storage(storage_source.call())
 	_wire()
 	_make_tools()
 	history.clear()
@@ -75,6 +78,7 @@ func _wire() -> void:
 	ctx.hint_changed.connect(_refresh_hint)
 	ctx.selection_changed.connect(_on_selection)
 	ctx.sell_wanted.connect(sell)
+	ctx.store_wanted.connect(store)
 	ctx.duplicate_wanted.connect(duplicate_selection)
 	ctx.pipette_taken.connect(_take)
 	if not history.changed.is_connected(_refresh):
@@ -120,6 +124,8 @@ func close() -> void:
 	ctx.cam.queue_free()
 	ctx.visuals.queue_free()
 	ctx.dock.queue_free()
+	# Taking back at the same money only lasts while the editor is open.
+	action_requested.emit({"art": "sitzung_ende"})
 	closed.emit()
 
 
@@ -139,6 +145,7 @@ func update_state(state: Dictionary, cash: int) -> void:
 	var old := ctx.state
 	ctx.state = state.duplicate(true)
 	ctx.cash = cash
+	ctx.set_storage(storage_source.call())
 	var n := int(state.get("rev", 0)) - int(old.get("rev", 0))
 	if n > 0:
 		history.confirm(n, int(state.get("naechste_id", 0)))
@@ -201,25 +208,22 @@ func _replay(acts: Array) -> bool:
 
 ## Sells pieces (with what stands on them); undo buys them back at the same money.
 func sell(uids: Array[String]) -> void:
-	var acts := HomeEditorPick.sell_actions(ctx, uids)
-	if acts.is_empty():
-		return
-	var undos: Array = []
-	for a: Dictionary in acts:
-		undos.push_front({"art": "zuruecknehmen", "ziel": str(a["uid"])})
-		HomeEditorFx.dissolve(ctx, str(a["uid"]))
-	ctx.clear_selection()
-	send(acts, undos)
+	_deal(HomeEditorDeals.pieces(ctx, uids, "entfernen"))
 
 
-## Takes the selected interior wall away (70 % back; undo builds it again at that money).
+## Puts pieces into the storage instead; undo places them again.
+func store(uids: Array[String]) -> void:
+	_deal(HomeEditorDeals.pieces(ctx, uids, "einlagern"))
+
+
 func sell_wall() -> void:
-	var w := ctx.wall_uid
-	if w.is_empty():
-		return
-	ctx.visuals.pulse(HomeEditorFx.wall_mid(ctx, w), true)
-	send([{"art": "wand_entfernen", "uid": w}], [{"art": "zuruecknehmen", "ziel": w}])
-	ctx.clear_selection()
+	_deal(HomeEditorDeals.wall(ctx))
+
+
+func _deal(step: Array) -> void:
+	if not (step[0] as Array).is_empty():
+		ctx.clear_selection()
+		send(step[0], step[1])
 
 
 func duplicate_selection() -> void:
@@ -246,6 +250,7 @@ func _on_selection() -> void:
 		{
 			"turn": func() -> void: (tools[&"select"] as HomeToolSelect).turn_selection(1),
 			"duplicate": duplicate_selection,
+			"store": func() -> void: store(ctx.selection.duplicate()),
 			"sell": _sell_selected,
 			"color": _recolor,
 			"deselect": ctx.clear_selection,
@@ -262,13 +267,9 @@ func _sell_selected() -> void:
 
 
 func _recolor(farbe: String) -> void:
-	if ctx.selection.size() != 1:
-		return
-	var p := ctx.piece(ctx.selection[0])
-	var a := HomeEditorCtx.move_action(p)
-	a["farbe"] = farbe
-	a["auf"] = str(p.get("auf", ""))
-	send([a], [HomeEditorCtx.move_action(p)])
+	var step := HomeEditorDeals.recolor(ctx, farbe)
+	if not (step[0] as Array).is_empty():
+		send(step[0], step[1])
 
 
 func _refresh() -> void:
@@ -286,7 +287,7 @@ func _refresh_hint() -> void:
 		head + " · " + HomeEditorHelp.pad_of(step),
 		tool.reason()
 	)
-	ctx.dock.set_money(ctx.cash, tool.cost())
+	ctx.dock.set_money(ctx.cash, tool.cost(), tool.stored())
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -2,7 +2,7 @@ class_name HomeEditorProps
 extends RefCounted
 ## Contents of the properties panel of the apartment editor: name, price and sell value
 ## (from the Rust rules), size, place, colour and neon swatches, and the actions.
-## [param cb] holds the callbacks: turn, duplicate, sell, color(farbe), deselect.
+## [param cb] holds the callbacks: turn, duplicate, store, sell, color(farbe), deselect.
 
 
 ## Opens the panel for the current selection (or closes it without one).
@@ -36,6 +36,7 @@ static func _piece(ctx: HomeEditorCtx, panel: BuildPropsPanel, cb: Dictionary) -
 	var rows: Array = [
 		["Preis", _cr(int(def.get("preis", 0)))],
 		["Verkauf", _cr(refund)],
+		["Im Lager", str(HomeEditorItems.stock.get(teil, 0))],
 		["Maße", size.replace(".", ",")],
 		["Ort", _place(ctx, p)],
 	]
@@ -43,6 +44,7 @@ static func _piece(ctx: HomeEditorCtx, panel: BuildPropsPanel, cb: Dictionary) -
 	var acts: Array = [
 		["Drehen (R)", cb["turn"]],
 		["Duplizieren (Strg+D)", cb["duplicate"]],
+		["Einlagern (L)", cb["store"]],
 		["Verkaufen (Entf)", cb["sell"]],
 	]
 	if not str(p.get("wand", "")).is_empty():
@@ -62,7 +64,11 @@ static func _group(ctx: HomeEditorCtx, panel: BuildPropsPanel, cb: Dictionary) -
 		["Neupreis", _cr(worth)],
 		["Verkauf", _cr(refund)],
 	]
-	var acts: Array = [["Verkaufen (Entf)", cb["sell"]], ["Abwählen (Esc)", cb["deselect"]]]
+	var acts: Array = [
+		["Einlagern (L)", cb["store"]],
+		["Verkaufen (Entf)", cb["sell"]],
+		["Abwählen (Esc)", cb["deselect"]],
+	]
 	panel.open("%d Teile" % ctx.selection.size(), rows, acts)
 
 

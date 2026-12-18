@@ -80,6 +80,11 @@ func cost() -> int:
 	return 0
 
 
+## Pieces in the own storage the step would place for free (0 = it is bought).
+func stored() -> int:
+	return 0
+
+
 ## Gamepad X (turn) and Y (sell); true if used.
 func pad_turn() -> bool:
 	return false

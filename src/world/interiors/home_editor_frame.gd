@@ -99,8 +99,8 @@ static func toast(root: Control) -> Label:
 static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_ALL
-	var key := str(it["key"])
-	var price := HomeEditorItems.price_text(key, int(it.get("price", 0)))
+	var price := HomeEditorItems.card_text(it)
+	var stored := int(it.get("stock", 0)) > 0
 	b.tooltip_text = "%s · %s\nRechtsklick: Favorit" % [it["name"], price]
 	b.custom_minimum_size = CARD
 	NeonMenuStyle.style_button(b, active)
@@ -114,7 +114,8 @@ static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var price_l := BuildDockLayout.label(col, price, 5, NeonPalette.SIGNAL_YELLOW)
+	var price_col := NeonPalette.NEON_CYAN if stored else NeonPalette.SIGNAL_YELLOW
+	var price_l := BuildDockLayout.label(col, price, 5, price_col)
 	price_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if bool(it.get("fav", false)):
 		var heart := NeonVectorIcon.new(&"heart_fill", NeonPalette.NEON_PINK, 6.0, 1.0)
@@ -140,3 +141,24 @@ static func _picture(it: Dictionary) -> Control:
 	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return pic
+
+
+## Makes the key digits of the rail readable (the map editor keeps its own small ones):
+## bigger, bright and with a dark outline in the button's corner.
+static func key_badges(list: BuildToolList) -> void:
+	for b: Button in list.buttons.values():
+		for c: Node in b.get_children():
+			var l := c as Label
+			if l == null:
+				continue
+			l.add_theme_font_size_override("font_size", 10)
+			l.add_theme_color_override("font_color", NeonPalette.MOON)
+			l.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
+			l.add_theme_constant_override("outline_size", 4)
+			var f := UiFonts.sans_medium()
+			if f != null:
+				l.add_theme_font_override("font", f)
+			l.offset_left = -8.0
+			l.offset_top = -12.0
+			l.offset_right = 0.0
+			l.offset_bottom = 2.0

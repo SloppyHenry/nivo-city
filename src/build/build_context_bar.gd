@@ -104,6 +104,12 @@ func refresh() -> void:
 
 
 ## New widest width (screen size or overview map changed).
+## Forgets the entries of every tool (their source changed) and redraws the current one.
+func reload_all() -> void:
+	_items_cache.clear()
+	refresh()
+
+
 func set_max_width(w: float) -> void:
 	max_width = maxf(w, card_size.x)
 	_render_cards()

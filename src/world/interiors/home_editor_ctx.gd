@@ -11,6 +11,8 @@ signal actions(acts: Array, undos: Array)
 signal duplicate_wanted
 ## Pieces to sell (Entf, sell tool).
 signal sell_wanted(uids: Array[String])
+## Pieces to put into the furniture storage (with what stands on them).
+signal store_wanted(uids: Array[String])
 ## Pipette took a piece: place more of it.
 signal pipette_taken(uid: String)
 ## The tool's status hint changed.
@@ -24,6 +26,9 @@ var visuals: HomeEditorVisuals
 var dock: HomeEditorDock
 var state: Dictionary = {}
 var cash := 0
+## Own furniture storage `[{teil, farbe, anzahl}]`: stored pieces are placed for free.
+var storage: Array = []
+var _storage_known := false
 var defs: Dictionary = {}
 var room_size := Vector2(5.0, 7.0)
 var room_h := 2.6
@@ -56,6 +61,11 @@ func sell_selection() -> void:
 func sell(uids: Array[String]) -> void:
 	if not uids.is_empty():
 		sell_wanted.emit(uids)
+
+
+func store(uids: Array[String]) -> void:
+	if not uids.is_empty():
+		store_wanted.emit(uids)
 
 
 func take_piece(uid: String) -> void:
@@ -127,7 +137,18 @@ static func place_action(p: Dictionary) -> Dictionary:
 ## Checks [param acts] against the Rust rules on a copy of the state (nothing is sent):
 ## `{fehler, kosten, erstattung}`, fehler "" when everything would go through.
 func check(acts: Array) -> Dictionary:
-	return HomeRules.check(state, acts, cash)
+	return HomeRules.check(state, acts, cash, storage)
+
+
+## Takes a new furniture storage; the catalog cards show the stock again.
+func set_storage(list: Array) -> void:
+	if _storage_known and list == storage:
+		return
+	_storage_known = true
+	storage = list.duplicate(true)
+	HomeEditorItems.set_storage(storage)
+	if dock != null:
+		dock.context.reload_all()
 
 
 ## Price of a catalog piece (0 if unknown).

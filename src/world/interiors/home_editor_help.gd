@@ -7,7 +7,7 @@ const KEYS := {
 	&"select":
 	"Klick: wählen · Umschalt+Klick: dazu · Ziehen: verschieben · Alt+Ziehen: kopieren · Rahmen ziehen: mehrere",
 	&"select_on":
-	"Ziehen: verschieben · R: drehen · Strg+D: duplizieren · Entf: verkaufen · F: zentrieren · Esc: abwählen",
+	"Ziehen: verschieben · R: drehen · Strg+D: duplizieren · L: einlagern · Entf: verkaufen · Esc: abwählen",
 	&"piece": "Karte unten wählen · Suche und Art-Chips filtern · Rechtsklick auf Karte: Favorit",
 	&"piece_on":
 	"Klick: setzen · R / Umschalt+R / Strg+Mausrad: drehen · Alt: frei · G: Raster · Esc: fertig",
@@ -19,7 +19,8 @@ const KEYS := {
 	"Klick an eine Wand: einsetzen · richtet sich an der nächsten Wand aus · Esc: fertig",
 	&"flaeche": "Karte überfahren: Vorschau im Raum · Klick auf Karte: kaufen",
 	&"pipette": "Klick auf ein Möbel: Teil und Farbe übernehmen und weitersetzen",
-	&"verkaufen": "Klick: verkaufen · Rahmen ziehen: alles darin verkaufen · Esc: zurück",
+	&"verkaufen":
+	"Klick: verkaufen · Umschalt+Klick: einlagern · Rahmen ziehen: alles darin · Esc: zurück",
 }
 const PAD := {
 	&"select": "A: wählen · B: zurück · LB/RB: Werkzeug · ↓: Leiste · LT/RT: Zoom",

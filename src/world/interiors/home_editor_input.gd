@@ -134,6 +134,9 @@ func _global_key(k: InputEventKey) -> bool:
 			ctx.cam.zoom_step(-2.0)
 		KEY_MINUS, KEY_KP_SUBTRACT:
 			ctx.cam.zoom_step(2.0)
+		KEY_L:
+			if ctx.wall_uid.is_empty() and not ctx.selection.is_empty():
+				editor.store(ctx.selection.duplicate())
 		KEY_DELETE, KEY_BACKSPACE:
 			if ctx.wall_uid.is_empty():
 				ctx.sell_selection()

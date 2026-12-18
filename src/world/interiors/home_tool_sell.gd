@@ -2,6 +2,7 @@ class_name HomeToolSell
 extends HomeTool
 ## Verkaufen: a click sells the piece (or own wall) under the pointer, dragging spans a
 ## frame and shows the refund of everything inside before the button is let go.
+## With Shift held the pieces go into the furniture storage instead (Einlagern).
 ## Also the pipette: with [member pipette] a click takes part and colour of a piece instead.
 
 ## Pipette mode: a click hands the piece to placing ([signal HomeEditorCtx.pipette_taken]).
@@ -12,6 +13,8 @@ var _frame := false
 var _inside: Array[String] = []
 var _verdict: Dictionary = {}
 var _hover := ""
+## Shift on press: store instead of sell.
+var _store := false
 
 
 func _init(p_ctx: HomeEditorCtx, p_pipette: bool) -> void:
@@ -29,9 +32,10 @@ func exit() -> void:
 	ctx.visuals.marks.clear_outline()
 
 
-func press(screen: Vector2, _shift: bool, _alt: bool) -> void:
+func press(screen: Vector2, shift: bool, _alt: bool) -> void:
 	_press = screen
 	_down = true
+	_store = shift and not pipette
 
 
 func motion(screen: Vector2) -> void:
@@ -91,7 +95,10 @@ func release(screen: Vector2) -> void:
 
 func _sell(uids: Array[String]) -> void:
 	ctx.visuals.marks.clear_outline()
-	ctx.sell(uids)
+	if _store:
+		ctx.store(uids)
+	else:
+		ctx.sell(uids)
 	_inside.clear()
 	_hover = ""
 	_verdict = {}
@@ -116,4 +123,4 @@ func step() -> StringName:
 
 
 func cost() -> int:
-	return -int(_verdict.get("erstattung", 0))
+	return 0 if _store and _down else -int(_verdict.get("erstattung", 0))
