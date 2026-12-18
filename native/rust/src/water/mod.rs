@@ -5,6 +5,7 @@ pub(crate) mod bed;
 pub(crate) mod grid;
 pub(crate) mod lake;
 pub(crate) mod river;
+pub(crate) mod works;
 
 use godot::prelude::*;
 use grid::Grid;
@@ -117,7 +118,7 @@ impl WaterNative {
     }
 }
 
-fn pack(r: &[RiverPoint]) -> PackedFloat32Array {
+pub(crate) fn pack(r: &[RiverPoint]) -> PackedFloat32Array {
     let v: Vec<f32> = r
         .iter()
         .flat_map(|p| [p.x, p.z, p.width, p.depth, p.level])
