@@ -23,6 +23,8 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 			diff += _diff(_keys(a), _keys(b))
 		if diff == 0:
 			same += 1
+		else:
+			print("P7 TEIL FENSTER %s abweichend=%d" % [rect, diff])
 		elif diff > worst:
 			worst = diff
 			at = rect

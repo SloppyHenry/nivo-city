@@ -8,7 +8,9 @@ extends RefCounted
 ## Zellen je Fensterkante.
 const CHUNK := 2
 ## Rim of the partial plan around the window in m (larger than junction cutbacks and stubs).
-const RIM := 24.0
+const RIM := 80.0
+## Swept meshing: parts are meshed only this far around the window (m).
+const FOCUS_RIM := 2.0
 ## Extent of the changed area around a line or around ends/junctions in m.
 const REACH_LINE := 14.0
 const REACH_SPOT := 26.0
@@ -75,7 +77,8 @@ static func build_window(
 	plan: StreetPlanData, ground: GroundHeight, rect: Rect2, rim: float = RIM
 ) -> Dictionary:
 	var sub := RoadSubPlan.make(plan, rect, rim)
-	var surfs := RoadSurfaces.build_plan(sub, ground)
+	var focus := rect.grow(FOCUS_RIM) if StreetSweep.active() else Rect2()
+	var surfs := RoadSurfaces.build_plan(sub, ground, focus)
 	var out := {}
 	for label: String in surfs:
 		var part := SurfaceCells.to_rect(surfs[label], rect)

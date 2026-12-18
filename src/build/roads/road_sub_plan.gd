@@ -20,11 +20,21 @@ static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanDat
 	sub.gates = plan.gates
 	sub.cul_de_sacs = plan.cul_de_sacs
 	sub.canal_rect = plan.canal_rect
-	sub.roads = _runs_of(plan.roads, r)
+	sub.roads = _whole_of(plan.roads, r) if StreetSweep.active() else _runs_of(plan.roads, r)
 	sub.tracks = _runs_of(plan.tracks, r)
 	sub.bridges = _runs_of(plan.bridges, r)
 	sub.kind_index = plan.kind_index
 	return sub
+
+
+## Whole polylines touching [r]: junction models depend on the arm lengths, so a
+## trimmed street would change the junctions near the window (swept meshing).
+static func _whole_of(polys: Array[StreetPlanData.Poly], r: Rect2) -> Array[StreetPlanData.Poly]:
+	var out: Array[StreetPlanData.Poly] = []
+	for p: StreetPlanData.Poly in polys:
+		if _bbox(p).intersects(r, true):
+			out.append(p)
+	return out
 
 
 static func _runs_of(polys: Array[StreetPlanData.Poly], r: Rect2) -> Array[StreetPlanData.Poly]:
