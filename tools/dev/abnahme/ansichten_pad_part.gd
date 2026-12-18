@@ -13,7 +13,7 @@ static func run(test: Object) -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 800))
 	dock.set("ui_scale", 1.5)
 	dock.call("_fit")
-	await test.call("_set", ViewCatalog.View.HOEHEN)
+	await test.call("_use", ViewCatalog.View.HOEHEN)
 	await test.call("_frames", 20)
 	await _button(test, JOY_BUTTON_START)
 	var pop: PopupMenu = dock.call("map_popup")
@@ -44,7 +44,7 @@ static func run(test: Object) -> void:
 	test.call("_check", "Deck: Legende im Fenster", _inside(legend), str(_rect(legend)))
 	await test.call("_shot", "deck_steigung")
 	await _stroke(test, bm, dock, v)
-	await test.call("_set", 0)
+	await test.call("_use", 0)
 	dock.set("ui_scale", 1.0)
 	DisplayServer.window_set_size(win)
 	dock.call("_fit")
@@ -64,7 +64,7 @@ static func _stroke(test: Object, bm: Node, dock: Node, v: Object) -> void:
 	t.brush.mode = 0
 	t.brush.radius = 60.0
 	t.brush.strength = 3.0
-	var before := test.root.get_texture().get_image()
+	var before: Image = test.root.get_texture().get_image()
 	var raster: Image = v.get("layer").call("raster")
 	var data: PackedByteArray = raster.get_data()
 	_press(JOY_BUTTON_A, true)

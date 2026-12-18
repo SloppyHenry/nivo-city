@@ -9,7 +9,7 @@ signal tick
 
 const SHADER := preload("res://src/build/views/view_overlay.gdshader")
 ## Labels farther away than this (m) are not drawn (keeps draw calls low).
-const LABEL_RANGE := 900.0
+const LABEL_RANGE := 2500.0
 const LABEL_PIXEL := 0.0016
 
 var ground: GroundOverlay
@@ -37,6 +37,7 @@ func _ready() -> void:
 	_mat.set_shader_parameter("steps", PackedColorArray(e))
 	_mat.set_shader_parameter("minor_step", ViewCatalog.MINOR)
 	_mat.set_shader_parameter("major_step", ViewCatalog.MAJOR)
+	_mat.set_shader_parameter("sink_min", ViewCatalog.SINK_MIN / ViewCatalog.SINK_MAX)
 	set_mode(0)
 
 

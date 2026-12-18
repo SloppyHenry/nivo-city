@@ -18,6 +18,8 @@ uniform vec4 extra[4]; // contours: minor, major, water line · flow: low, high,
 uniform vec4 quarters[16];
 uniform float minor_step = 5.0;
 uniform float major_step = 25.0;
+// Depressions shallower than this share of the flow scale are not marked (flat towns).
+uniform float sink_min = 0.08;
 
 varying vec3 wpos;
 varying float hgt;
@@ -70,7 +72,7 @@ vec4 flow(vec2 uv, vec2 tc) {
 	}
 	float amount = v.r;
 	vec4 c = vec4(mix(extra[0].rgb, extra[1].rgb, pow(amount, 1.6)), 0.12 + amount * 0.75);
-	if (v.b > 0.0) {
+	if (v.b >= sink_min) {
 		c = vec4(extra[2].rgb * (0.6 + v.b * 0.6), 0.45 + v.b * 0.4);
 	}
 	int dir = int(round(v.g * 255.0));
@@ -100,7 +102,7 @@ vec4 quarter(vec2 tc, vec2 size) {
 		return edge ? vec4(extra[0].rgb, 0.5) : vec4(0.0);
 	}
 	vec3 c = quarters[(id - 1) % 16].rgb;
-	return edge ? vec4(mix(c, vec3(1.0), 0.35), 0.95) : vec4(c, alpha * 0.7);
+	return edge ? vec4(mix(c, vec3(1.0), 0.35), 0.95) : vec4(c, alpha * 0.45);
 }
 
 void fragment() {

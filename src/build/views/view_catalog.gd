@@ -19,6 +19,8 @@ const SLOPE_LIMITS: Array[float] = [0.04, 0.15, 0.4]
 const STREET_SHARE: Array[float] = [0.5, 1.0]
 ## Deepest depression of the flow scale in m.
 const SINK_MAX := 6.0
+## Shallower depressions are not marked (flat built-up ground holds puddles everywhere).
+const SINK_MIN := 0.5
 ## Traffic load stages (0 free … 1 jam).
 const LOAD_STEPS: Array[float] = [0.25, 0.55, 0.8]
 
@@ -47,7 +49,7 @@ static func legend(view: int) -> Array:
 			return [
 				[NeonPalette.VIEW_FLOW_LOW, "wenig Abfluss"],
 				[NeonPalette.VIEW_FLOW_HIGH, "viel Abfluss (Flusslauf)"],
-				[NeonPalette.VIEW_SINK, "Senke (füllt sich)"],
+				[NeonPalette.VIEW_SINK, "Senke ab 0,5 m (füllt sich)"],
 			]
 		View.VIERTEL:
 			return [[NeonPalette.VIEW_NONE, "Farbe je Viertel, Name auf der Karte"]]

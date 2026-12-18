@@ -53,6 +53,7 @@ static func material() -> StandardMaterial3D:
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.render_priority = 2
+	mat.no_depth_test = true  # stays visible where street points lie under the ground
 	return mat
 
 
@@ -71,7 +72,7 @@ static func grades(plan: StreetPlanData) -> ViewLines:
 			var run := Vector2(b.x - a.x, b.z - a.z).length()
 			var share := absf(b.y - a.y) / maxf(run, 0.01) / maxf(limit, 0.001)
 			var over := share > ViewCatalog.STREET_SHARE[1] + 1e-3
-			out.piece(a, b, ViewCatalog.street_color(share), 5.0 if over else 3.0)
+			out.piece(a, b, ViewCatalog.street_color(share), 8.0 if over else 5.0)
 	return out
 
 
@@ -83,5 +84,5 @@ static func loads(graph: StreetGraph, load: PackedFloat32Array) -> ViewLines:
 	for i: int in graph.edges.size():
 		var v := load[i] if i < load.size() else -1.0
 		var jam := v >= ViewCatalog.LOAD_STEPS[2]
-		out.polyline(graph.edges[i].points, ViewCatalog.load_color(v), 5.0 if jam else 3.0)
+		out.polyline(graph.edges[i].points, ViewCatalog.load_color(v), 8.0 if jam else 5.0)
 	return out

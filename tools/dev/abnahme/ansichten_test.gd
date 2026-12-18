@@ -50,7 +50,7 @@ func _run() -> void:
 	await _views(base)
 	await _strokes()
 	await PadPart.run(self)
-	await _set(0)
+	await _use(0)
 	TestKarte.cleanup()
 	print("AN ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
@@ -115,7 +115,7 @@ func _strokes() -> void:
 	_t.brush.strength = 3.0
 	var full := Vector2i(_t.field.cols, _t.field.rows)
 	for i: int in [ViewCatalog.View.HOEHEN, ViewCatalog.View.STEIGUNG, ViewCatalog.View.WASSER]:
-		await _set(i)
+		await _use(i)
 		await _frames(10)
 		var before := root.get_texture().get_image()
 		var raster: Image = _v.get("layer").call("raster")
@@ -143,7 +143,7 @@ func _strokes() -> void:
 	await _tool(&"select")
 
 
-func _set(i: int) -> void:
+func _use(i: int) -> void:
 	_v.call("set_view", i)
 	await _frames(3)
 
