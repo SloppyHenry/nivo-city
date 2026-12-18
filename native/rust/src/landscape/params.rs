@@ -41,9 +41,6 @@ pub struct Params {
     pub erosion: f32,
     /// Center of the town core (world xz).
     pub center: (f32, f32),
-    /// Height of the core: the present height of the kept streets and houses, so they stay
-    /// where they are; `None` = mean of the new relief over the core.
-    pub level: Option<f32>,
 }
 
 impl Params {
@@ -70,7 +67,6 @@ impl Params {
             terraces: at(9, 0.0).clamp(0.0, 1.0),
             erosion: at(10, 0.8).clamp(0.0, 1.5),
             center: (at(11, 0.0), at(12, 0.0)),
-            level: None,
         }
     }
 }

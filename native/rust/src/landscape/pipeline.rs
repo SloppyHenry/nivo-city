@@ -26,11 +26,11 @@ pub struct Output {
     pub lakes: Vec<Lake>,
 }
 
-/// Relief with the town core pulled flat.
-pub fn shape(f: &Field, p: &Params, keep: &[u8]) -> Vec<f32> {
+/// Relief with the town core on the present `ground` (empty: flat on the core level).
+pub fn shape(f: &Field, p: &Params, keep: &[u8], ground: &[f32]) -> Vec<f32> {
     let mut h = relief::relief(f, p);
     let core = town::build(f, p, keep, &h);
-    town::apply(&mut h, &core, p.terraces);
+    town::apply(&mut h, &core, p.terraces, ground);
     h
 }
 

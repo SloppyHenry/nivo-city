@@ -66,6 +66,8 @@ func shot(name: String) -> void:
 
 func _one(t: int, s: int) -> void:
 	var tag := "v%d_s%d" % [t, s]
+	var mask := TerrainBrush.road_mask(terrain.field, roads.editor.plan)
+	var under := _under(terrain.field, mask)
 	var t0 := Time.get_ticks_usec()
 	terrain.bar.generate_pressed.emit(LandscapeParams.preset(t, s))
 	while terrain.gen.is_running():
@@ -84,8 +86,8 @@ func _one(t: int, s: int) -> void:
 	check("%s: Flüsse da" % tag, not f.waters.rivers.is_empty(), str(f.waters.rivers.size()))
 	check("%s: Flüsse fallen" % tag, _rivers_fall(f))
 	check("%s: kein Fluss unter einem Haus" % tag, _houses_dry(f), _wet_house(f))
-	var core := _core_span(f)
-	check("%s: Stadtkern flach" % tag, core < 0.5, "%.2f m" % core)
+	var moved := _moved(under, _under(f, mask))
+	check("%s: Gelände unter den Straßen bleibt" % tag, moved < 0.05, "%.2f m" % moved)
 	await _pictures(tag, f)
 
 
@@ -136,16 +138,20 @@ func _wet_house(f: HeightField) -> String:
 	return "" if w.is_empty() else str(w)
 
 
-## Height span (m) over the street cells (the core the streets stand on).
-func _core_span(f: HeightField) -> float:
-	var mask := TerrainBrush.road_mask(f, roads.editor.plan)
-	var lo := INF
-	var hi := -INF
+## Heights of the street cells (the core keeps the ground it had).
+func _under(f: HeightField, mask: PackedByteArray) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
 	for i: int in mask.size():
 		if mask[i] != 0:
-			lo = minf(lo, f.heights[i])
-			hi = maxf(hi, f.heights[i])
-	return 0.0 if lo == INF else hi - lo
+			out.append(f.heights[i])
+	return out
+
+
+func _moved(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var worst := 0.0
+	for i: int in mini(a.size(), b.size()):
+		worst = maxf(worst, absf(a[i] - b[i]))
+	return worst
 
 
 func _pictures(tag: String, f: HeightField) -> void:

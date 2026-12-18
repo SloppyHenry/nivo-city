@@ -50,8 +50,13 @@ fn pack(r: &[RiverPoint]) -> PackedFloat32Array {
 }
 
 /// Everything at once (preview, tests): heights and water.
-pub(crate) fn run(f: &Field, p: &Params, keep: &[u8]) -> (Vec<f32>, pipeline::Output) {
-    let base = pipeline::shape(f, p, keep);
+pub(crate) fn run(
+    f: &Field,
+    p: &Params,
+    keep: &[u8],
+    ground: &[f32],
+) -> (Vec<f32>, pipeline::Output) {
+    let base = pipeline::shape(f, p, keep, ground);
     let mut h = base.clone();
     for k in 0..erode::PASSES {
         pipeline::erode(&mut h, &base, f, p, keep, k);
@@ -113,9 +118,9 @@ impl LandscapeNative {
         current: PackedFloat32Array,
     ) -> PackedFloat32Array {
         let f = field(grid, origin, cell, limits);
-        let mut p = Params::from_slice(params.as_slice());
-        p.level = town::keep_level(current.as_slice(), keep.as_slice());
-        PackedFloat32Array::from(pipeline::shape(&f, &p, keep.as_slice()).as_slice())
+        let p = Params::from_slice(params.as_slice());
+        let h = pipeline::shape(&f, &p, keep.as_slice(), current.as_slice());
+        PackedFloat32Array::from(h.as_slice())
     }
 
     /// Erosion pass `pass` on `heights`; `base` = result of [`Self::shape`].
@@ -195,9 +200,16 @@ impl LandscapeNative {
                 ck[f.idx(x / k, z / k)] |= v;
             }
         }
-        let mut p = Params::from_slice(params.as_slice());
-        p.level = town::keep_level(current.as_slice(), keep.as_slice());
-        let (h, out) = run(&f, &p, &ck);
+        let mut cg = vec![0.0f32; f.len()];
+        let full = current.as_slice();
+        if full.len() == (grid.x * grid.y).max(0) as usize {
+            for (i, v) in cg.iter_mut().enumerate() {
+                let (x, z) = ((i as i32) % coarse.x * k, (i as i32) / coarse.x * k);
+                *v = full[(z.min(grid.y - 1) * grid.x + x.min(grid.x - 1)) as usize];
+            }
+        }
+        let p = Params::from_slice(params.as_slice());
+        let (h, out) = run(&f, &p, &ck, &cg);
         let mut d = water_dict(&out, &f);
         d.set("hoehen", &PackedFloat32Array::from(h.as_slice()));
         d.set("zelle", f.cell);

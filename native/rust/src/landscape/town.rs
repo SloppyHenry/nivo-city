@@ -28,8 +28,8 @@ impl Core {
     }
 }
 
-/// Finds the core on the relief `h`; its height is `p.level` or else the mean of the core
-/// cells (at least [`MIN_LEVEL`]).
+/// Finds the core on the relief `h`; its level is the mean of the core cells (at least
+/// [`MIN_LEVEL`]), used where the map has no ground yet.
 pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
     let n = f.len();
     let mut seed = vec![false; n];
@@ -55,10 +55,10 @@ pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
             .map(|d| 1.0 - smoothstep(0.0, blend, *d))
             .collect()
     };
-    let level = match (p.level, count) {
-        (Some(l), _) => l,
-        (None, 0) => MIN_LEVEL,
-        (None, _) => ((sum / count as f64) as f32).max(MIN_LEVEL),
+    let level = if count == 0 {
+        MIN_LEVEL
+    } else {
+        ((sum / count as f64) as f32).max(MIN_LEVEL)
     };
     Core {
         weight,
@@ -68,33 +68,24 @@ pub fn build(f: &Field, p: &Params, keep: &[u8], h: &[f32]) -> Core {
     }
 }
 
-/// Mean present height (`current`) of the kept cells; `None` without any.
-pub fn keep_level(current: &[f32], keep: &[u8]) -> Option<f32> {
-    let (mut sum, mut n) = (0.0f64, 0usize);
-    for (h, k) in current.iter().zip(keep) {
-        if *k != 0 {
-            sum += *h as f64;
-            n += 1;
-        }
-    }
-    (n > 0).then(|| (sum / n as f64) as f32)
-}
-
-/// Pulls the heights onto the core level (flat inside, soft around) and lays terraces
-/// into the transition ring.
-pub fn apply(h: &mut [f32], core: &Core, terraces: f32) {
+/// Pulls the heights onto the core (soft around it) and lays terraces into the transition
+/// ring. The core keeps the present `ground` (streets and houses stay where they are; on a
+/// flat map it stays flat); without `ground` it lies flat on the core level.
+pub fn apply(h: &mut [f32], core: &Core, terraces: f32, ground: &[f32]) {
+    let keep_ground = ground.len() == h.len();
     for (i, v) in h.iter_mut().enumerate() {
         let w = core.weight[i];
         let d = core.dist[i];
+        let target = if keep_ground { ground[i] } else { core.level };
         if terraces > 0.0 && w < 1.0 {
             let band = smoothstep(0.0, core.blend * 0.3, d)
                 * (1.0 - smoothstep(core.blend * 1.5, core.blend * 3.0, d));
-            let t = (*v - core.level) / TERRACE;
+            let t = (*v - target) / TERRACE;
             let (q, fr) = (t.floor(), t - t.floor());
-            let stepped = core.level + (q + smoothstep(0.3, 0.7, fr)) * TERRACE;
+            let stepped = target + (q + smoothstep(0.3, 0.7, fr)) * TERRACE;
             *v += (stepped - *v) * terraces * band;
         }
-        *v += (core.level - *v) * w;
+        *v += (target - *v) * w;
     }
 }
 

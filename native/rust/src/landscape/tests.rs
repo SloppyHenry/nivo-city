@@ -53,9 +53,9 @@ fn cell_of(f: &Field, x: f32, z: f32) -> usize {
 fn same_seed_same_land_other_seed_other_land() {
     let f = grid();
     let keep = town(&f);
-    let (a, wa) = run(&f, &params(1.0, 7.0), &keep);
-    let (b, wb) = run(&f, &params(1.0, 7.0), &keep);
-    let (c, _) = run(&f, &params(1.0, 8.0), &keep);
+    let (a, wa) = run(&f, &params(1.0, 7.0), &keep, &[]);
+    let (b, wb) = run(&f, &params(1.0, 7.0), &keep, &[]);
+    let (c, _) = run(&f, &params(1.0, 8.0), &keep, &[]);
     assert_eq!(a, b);
     assert_eq!(wa.rivers.len(), wb.rivers.len());
     for (ra, rb) in wa.rivers.iter().zip(&wb.rivers) {
@@ -115,7 +115,7 @@ fn rivers_fall_end_well_and_avoid_houses() {
     for t in 0..5 {
         for seed in [3.0, 11.0] {
             let p = params(t as f32, seed);
-            let (h, out) = run(&f, &p, &keep);
+            let (h, out) = run(&f, &p, &keep, &[]);
             check_rivers(&f, &h, &out, &keep, &format!("t{t} s{seed}"));
             total += out.rivers.len();
         }
@@ -129,7 +129,7 @@ fn town_core_stays_flat() {
     let keep = town(&f);
     for t in 0..5 {
         let p = params(t as f32, 5.0);
-        let (h, _) = run(&f, &p, &keep);
+        let (h, _) = run(&f, &p, &keep, &[]);
         let (mut lo, mut hi) = (f32::MAX, f32::MIN);
         for iz in 0..f.rows {
             for ix in 0..f.cols {
@@ -151,8 +151,8 @@ fn erosion_makes_relief_rougher_and_keeps_mountains() {
     let f = grid();
     let keep = vec![0u8; f.len()];
     let p = params(4.0, 9.0);
-    let base = super::pipeline::shape(&f, &p, &keep);
-    let (h, _) = run(&f, &p, &keep);
+    let base = super::pipeline::shape(&f, &p, &keep, &[]);
+    let (h, _) = run(&f, &p, &keep, &[]);
     let max = |v: &[f32]| v.iter().copied().fold(f32::MIN, f32::max);
     assert!(max(&h) > 40.0, "mountains stay: {}", max(&h));
     let changed = h
@@ -168,9 +168,8 @@ fn kept_streets_keep_their_height() {
     let f = grid();
     let keep = town(&f);
     let current = vec![3.25f32; f.len()];
-    let mut p = params(3.0, 4.0);
-    p.level = super::town::keep_level(&current, &keep);
-    let (h, _) = run(&f, &p, &keep);
+    let p = params(3.0, 4.0);
+    let (h, _) = run(&f, &p, &keep, &current);
     for (v, k) in h.iter().zip(&keep) {
         if *k != 0 {
             assert!((v - 3.25).abs() < 1e-3, "kept cell moved to {v}");
