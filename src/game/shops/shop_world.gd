@@ -12,10 +12,12 @@ const SIGN_COLORS: Dictionary = {
 	"friseur": NeonPalette.WINDOW_MAGENTA,
 	"tierbedarf": NeonPalette.NEON_GREEN,
 }
-## Sign height above the door and distance out from the facade (m).
-const SIGN_UP := 3.1
-const SIGN_OUT := 0.35
-const SIGN_PIXEL := 0.012
+## Blade sign beside the door, across the facade so it reads along the street and does not
+## cover the model's own lettering: height, distance out, past the door edge (m).
+const SIGN_UP := 2.75
+const SIGN_OUT := 0.7
+const SIGN_SIDE := 0.5
+const SIGN_PIXEL := 0.009
 const SIGN_FONT := 32
 ## Vending machine body, glowing front and its glow.
 const MACHINE := Vector3(0.9, 1.9, 0.7)
@@ -53,9 +55,14 @@ static func shop_sign(site: Dictionary, text: String) -> Label3D:
 	label.outline_modulate = Color(NeonPalette.SIGN_PANEL, 0.9)
 	label.modulate = SIGN_COLORS.get(str(site["art"]), NeonPalette.WINDOW_WARM)
 	label.shaded = false
-	label.double_sided = false
-	label.position = door + out * SIGN_OUT + Vector3.UP * SIGN_UP
-	label.basis = Basis.looking_at(-out, Vector3.UP)
+	label.double_sided = true
+	# On the doorstep side, away from a vending machine ([ShopMap]).
+	var side := Vector3(-out.z, 0.0, out.x)
+	var width := float(site.get("breite", ShopMap.DEFAULT_WIDTH))
+	label.position = (
+		door + out * SIGN_OUT + side * (width * 0.5 + SIGN_SIDE) + Vector3.UP * SIGN_UP
+	)
+	label.basis = Basis.looking_at(side, Vector3.UP)
 	return label
 
 

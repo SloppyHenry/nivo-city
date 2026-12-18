@@ -9,6 +9,8 @@ extends Node
 signal adoption_requested(shop_id: String)
 
 const HINT: Array[String] = ["F / E: %s", "X: %s"]
+## Hint line above the key bar and the music line of the HUD (640 × 360 grid).
+const HINT_RECT := Rect2(170, 270, 300, 12)
 ## The menu is offered this close to the counter spot (m).
 const REACH := 2.5
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
@@ -39,7 +41,9 @@ func setup(
 		if k is Dictionary:
 			kinds[str(k["id"])] = k
 	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
-	_hint.position = Vector2(250, 300)
+	_hint.position = HINT_RECT.position
+	_hint.size = HINT_RECT.size
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.visible = false
 	sounds = ShopSounds.new()
 	sounds.name = "LadenToene"
@@ -49,7 +53,7 @@ func setup(
 
 
 func _physics_process(_delta: float) -> void:
-	_site = nearest()
+	_site = {} if MouseCapture.blocked(get_tree()) else nearest()
 	_hint.visible = _ui == null and not _site.is_empty()
 	if _hint.visible:
 		var what := "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")

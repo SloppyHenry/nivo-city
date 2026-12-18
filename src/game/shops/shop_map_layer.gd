@@ -4,6 +4,8 @@ extends Control
 ## navigation map ([NaviMap]), in the colours of their signs ([ShopWorld]).
 
 const SIZE_PX := 3.5
+## The navigation map's text strip at the bottom (title, route, help) stays free.
+const TEXT_STRIP_PX := (NaviMap.FONT_SIZE + 3.0) * 3.0 + 4.0
 
 var navi: NaviMap
 var sites: Array[Dictionary] = []
@@ -32,7 +34,7 @@ func _draw() -> void:
 		return
 	var mid := size * 0.5
 	var scale := minf(size.x, size.y) * 0.5 / navi.range_m
-	var area := Rect2(Vector2.ZERO, size)
+	var area := Rect2(Vector2.ZERO, size - Vector2(0.0, TEXT_STRIP_PX))
 	for site: Dictionary in sites:
 		var at := Vector2(float(site["x"]), float(site["z"]))
 		var px := mid + Minimap.to_map(at, navi.view, NaviMap.NORTH, scale)

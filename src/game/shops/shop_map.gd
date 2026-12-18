@@ -3,7 +3,7 @@ extends RefCounted
 ## The shops and vending machines of a city: built from the building placements the same way
 ## on every client and on the server ([ShopRules.place]), so a shop id names the same place
 ## everywhere. Each site: {id, art, gebaeude, x, z (counter spot), px, pz (machine or door),
-## ox, oz (facing out), y (ground height at the door)}.
+## ox, oz (facing out), y (ground height at the door), breite (door width)}.
 
 ## Door width without entrance data (m).
 const DEFAULT_WIDTH := 1.2
@@ -19,6 +19,7 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 	var models := PackedStringArray()
 	var data := PackedFloat32Array()
 	var heights := PackedFloat32Array()
+	var widths := PackedFloat32Array()
 	for b: GlbPlacement in buildings:
 		var door := entrance(b)
 		if door.is_empty():
@@ -28,12 +29,14 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 		var out: Vector2 = door["dir"]
 		data.append_array([at.x, at.z, out.x, out.y, float(door["width"])])
 		heights.append(at.y)
+		widths.append(float(door["width"]))
 	for raw: Variant in ShopRules.place(models, data):
 		if not raw is Dictionary:
 			continue
 		var site: Dictionary = raw
 		site["gebaeude"] = int(site["gebaeude"])
 		site["y"] = heights[site["gebaeude"]]
+		site["breite"] = widths[site["gebaeude"]]
 		map.sites.append(site)
 		map._by_id[str(site["id"])] = site
 	return map

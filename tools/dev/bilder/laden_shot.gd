@@ -27,10 +27,16 @@ func _run() -> void:
 	change_scene_to_file("res://src/world/world.tscn")
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	if not await _boot():
-		print("LADEN SHOT FEHLER: Spiel nicht bereit")
+		var w := current_scene
+		print("LADEN SHOT FEHLER: Spiel nicht bereit; Laden=", w != null and w.has_node("Laden"))
+		if w != null and w.has_node("PlayerModeSwitch"):
+			print("  Avatar: ", w.get_node("PlayerModeSwitch").avatar)
 		quit(1)
 		return
 	var sites: Array = _spot.map.sites
+	# Enough cash for one good of every kind (the start money is 200 CR).
+	var core: Variant = current_scene.get_node("GameHost").get(&"_core")
+	core.call(&"record", _client.state.player_id).get(&"wallet").call(&"book", 2000, "test", 0.0)
 	print("LADEN SHOT: %d Orte" % sites.size())
 	for kind: String in KINDS:
 		var site := _first(sites, kind)
@@ -38,11 +44,30 @@ func _run() -> void:
 			print("LADEN SHOT FEHLER: keine Art ", kind)
 			continue
 		await _visit(kind, site)
+	await _keys([KEY_M])
+	current_scene.get_node("Hud/NaviMap").set(&"range_m", 1800.0)
+	await _wait(0.8)
+	await _shot("navi_laeden")
+	await _keys([KEY_M])
 	var life: Dictionary = _client.state.life
 	print("LADEN SHOT Bargeld: ", _client.state.cash)
 	print("LADEN SHOT Inventar: ", JSON.stringify(life.get("inventar", [])))
 	print("LADEN SHOT Sammlung: ", JSON.stringify(life.get("sammlung", [])))
 	print("LADEN SHOT Figur: ", JSON.stringify(_client.state.avatar.get("teile", {})))
+	# A dedicated server builds its shops from the plan, not from the loaded city.
+	var plan: Variant = load("res://src/world/city/city_buildings.gd").call(
+		&"plan_all", load("res://src/world/maps/map_source.gd").get(&"LEGACY_PLAN")
+	)
+	var server_map: Variant = load("res://src/game/shops/shop_map.gd").call(&"of", plan)
+	var mine := _ids(_spot.map.sites)
+	var theirs := _ids(server_map.get(&"sites"))
+	var same := _same(mine, theirs)
+	print(
+		(
+			"LADEN SHOT Server-Abgleich: %d gleich, Client %d, Server %d"
+			% [same, mine.size(), theirs.size()]
+		)
+	)
 	print("LADEN SHOT fertig")
 	quit()
 
@@ -50,8 +75,13 @@ func _run() -> void:
 func _visit(kind: String, site: Dictionary) -> void:
 	var out := Vector2(float(site["ox"]), float(site["oz"]))
 	var at := Vector2(float(site["x"]), float(site["z"]))
-	# Stand at the counter spot looking at the door.
-	_modes.avatar.place(at, atan2(-out.x, -out.y))
+	# Stand at the counter spot looking at the door. The local server learns the spot as if
+	# the player had walked there (a jump would be refused by its movement check).
+	var yaw := atan2(-out.x, -out.y)
+	var core: Variant = current_scene.get_node("GameHost").get(&"_core")
+	var me: Variant = core.call(&"record", _client.state.player_id)
+	me.call(&"move_to", at, yaw, _modes.mode, me.get(&"seen_at"))
+	_modes.avatar.place(at, yaw)
 	await _wait(1.5)
 	await _shot(kind + "_1_tuer")
 	var cash: int = _client.state.cash
@@ -84,7 +114,14 @@ func _boot() -> bool:
 		_client = w.get_node("GameClient")
 		_spot = w.get_node("Laden")
 		_modes = w.get_node("PlayerModeSwitch")
-		if _client.state.welcomed and _modes.avatar != null:
+		if not _client.state.welcomed:
+			continue
+		if _modes.avatar == null and i % 60 == 0:
+			var ev := InputEventAction.new()
+			ev.action = &"toggle_walk"
+			ev.pressed = true
+			Input.parse_input_event(ev)
+		if _modes.avatar != null:
 			await _wait(2.0)
 			return true
 	return false
@@ -114,3 +151,13 @@ func _shot(name: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_png(SHOTS + name + ".png")
 	print("BILD ", ProjectSettings.globalize_path(SHOTS + name + ".png"))
+
+
+func _ids(sites: Array) -> Array:
+	var out := sites.map(func(x: Dictionary) -> String: return str(x["id"]))
+	out.sort()
+	return out
+
+
+func _same(a: Array, b: Array) -> int:
+	return a.filter(func(x: String) -> bool: return b.has(x)).size()
