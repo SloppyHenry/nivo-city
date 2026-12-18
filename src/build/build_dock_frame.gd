@@ -11,6 +11,7 @@ const MAP_MENU: Array = [
 	["Speichern", "Strg+S", "save"],
 	["Speichern unter …", "", "save_as"],
 	["Karte prüfen", "P", "check"],
+	["Ältere Stände …", "", "versions"],
 	["Tag / Nacht", "T", "daylight"],
 ]
 
