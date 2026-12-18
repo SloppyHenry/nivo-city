@@ -7,6 +7,10 @@ extends RefCounted
 
 ## Shortest time between two recomputations while painting, in ms.
 const REFRESH_MS := 80
+## A flow pass slower than this (ms, large maps) waits until the brush rests for
+## [constant SETTLE_MS] instead of following every brush step.
+const FLOW_LIVE_MS := 50.0
+const SETTLE_MS := 300
 ## Seconds between checks of streets and blocks for the street and quarter views.
 const POLL_S := 0.4
 
@@ -24,6 +28,9 @@ var _field: HeightField
 var _old := PackedFloat32Array()
 var _dirty := false
 var _done_at := 0
+var _changed_at := 0
+## Duration of the last flow pass in ms.
+var flow_ms := 0.0
 var _poll := 0.0
 var _seen: Array = []
 
@@ -39,7 +46,7 @@ func setup(m: BuildMode) -> void:
 	panel.chosen.connect(set_view)
 	panel.cancel_pressed.connect(cancel)
 	m.dock.views_pressed.connect(func() -> void: panel.open.call_deferred(view))
-	m.terrain.heights_changed.connect(func() -> void: _dirty = true)
+	m.terrain.heights_changed.connect(_on_heights)
 	panel.show_view(view)
 
 
@@ -96,13 +103,33 @@ func _fill() -> void:
 				ViewBuild.slope(layer, _field)
 			_street_grades()
 		ViewCatalog.View.WASSER:
-			if _field != null and not ViewBuild.flow(layer, _field):
+			if _field != null and not _flow():
 				panel.set_progress(-1.0, "Abfluss braucht die Rust-Erweiterung")
 		ViewCatalog.View.VIERTEL:
 			_quarters()
 		ViewCatalog.View.VERKEHR:
 			probe.start(_m.roads.editor.plan)
 			panel.set_progress(0.0, "Probelauf %d min …" % int(TrafficProbe.SIM_SECONDS / 60.0))
+
+
+func _on_heights() -> void:
+	_dirty = true
+	_changed_at = Time.get_ticks_msec()
+
+
+## Time for the next terrain refresh (slow flow passes only once the brush rests).
+func _due() -> bool:
+	var now := Time.get_ticks_msec()
+	if view == ViewCatalog.View.WASSER and flow_ms > FLOW_LIVE_MS:
+		return now - _changed_at >= SETTLE_MS
+	return now - _done_at >= REFRESH_MS
+
+
+func _flow() -> bool:
+	var t0 := Time.get_ticks_usec()
+	var ok := ViewBuild.flow(layer, _field)
+	flow_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	return ok
 
 
 func _tick() -> void:
@@ -112,7 +139,7 @@ func _tick() -> void:
 	if _m.terrain.field != _field:
 		_fill()
 		return
-	if _dirty and Time.get_ticks_msec() - _done_at >= REFRESH_MS:
+	if _dirty and _due():
 		_refresh()
 	if view == ViewCatalog.View.VERKEHR:
 		_traffic()
@@ -142,7 +169,7 @@ func _refresh() -> void:
 			ViewBuild.slope_patch(layer, _field, r)
 			_seen = []  # street heights follow the terrain
 		ViewCatalog.View.WASSER:
-			ViewBuild.flow(layer, _field)
+			_flow()
 			last_patch = Rect2i(0, 0, _field.cols, _field.rows)
 
 

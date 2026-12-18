@@ -146,6 +146,7 @@ func _strokes() -> void:
 			var part := patch.size.x > 0 and patch.size.x < full.x and patch.size.y < full.y
 			_check("%s: nur geänderter Bereich" % SHOTS[i], part, str(patch))
 		await _shot("strich_" + SHOTS[i])
+	print("AN MESSUNG abfluss_ms=%.1f" % float(_v.get("flow_ms")))
 	await _tool(&"select")
 
 
