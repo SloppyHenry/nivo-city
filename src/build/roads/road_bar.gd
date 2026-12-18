@@ -1,9 +1,10 @@
 class_name RoadBar
 extends HFlowContainer
 ## "Streets" context bar: tool (straight, curve, grid, rebuild, demolish, move), street
-## type, height of the end ([RoadLift], also Page Up/Down), start height, construction kind
-## and underground view ([RoadKindRow]) and grid spacing (only for the grid). Appears when the "Street" tool is selected; buttons only, so the gamepad reaches
-## everything (D-pad down into the bar).
+## type, height of the end ([RoadLift], also Page Up/Down), start height, construction
+## kind and underground view ([RoadKindRow]) and grid spacing (only for the grid). Appears
+## when the "Street" tool is selected; buttons only, so the gamepad reaches everything
+## (D-pad down into the bar).
 
 signal mode_selected(mode: int)
 signal class_selected(cls_name: String)

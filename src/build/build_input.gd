@@ -173,6 +173,8 @@ func _frame_key(key: InputEventKey) -> bool:
 			cb = toggle_minimap if plain else Callable()
 		KEY_T:
 			cb = daylight if plain else Callable()
+		KEY_O:
+			cb = underground if plain else Callable()
 		KEY_ESCAPE:
 			return close_props.is_valid() and close_props.call()
 	if not cb.is_valid():
@@ -192,10 +194,6 @@ func _build_key(key: InputEventKey) -> bool:
 			overlay.call(overlay_on)
 		KEY_V:
 			areas.call()
-		KEY_O:
-			if not underground.is_valid():
-				return false
-			underground.call()
 		KEY_I:
 			if ctrl or not pick.is_valid():
 				return false
