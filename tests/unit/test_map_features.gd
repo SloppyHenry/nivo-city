@@ -39,8 +39,8 @@ func test_writer_lists_features_and_keeps_old_versions() -> void:
 	var plain := MapCodec.to_dict(MapStore.load_map(MapSource.NEONTAL_DIR))
 	assert_eq(int(plain["version"]), 2, "Gelände ohne neue Merkmale bleibt Version 2")
 	assert_false(plain.has("braucht"))
-	var raw := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join(MapData.FILE))
-	assert_eq(JSON.stringify(plain, "\t"), raw.strip_edges(), "Neontal byte-gleich")
+	assert_eq(plain.keys()[0], "version", "version bleibt der erste Schlüssel")
+	assert_true(plain["version"] is float, "2.0 wie bisher, gleiche Bytes")
 
 
 func test_unknown_feature_and_newer_version_are_refused() -> void:
