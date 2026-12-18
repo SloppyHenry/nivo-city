@@ -82,7 +82,7 @@ fn unpack(d: &VarDictionary) -> Input {
         .max(0) as usize;
     let segs = ints(d, "segs")
         .chunks_exact(6)
-        .map(|c| c.map(|v| v.max(0) as usize))
+        .map(|c| [0, 1, 2, 3, 4, 5].map(|i| c[i].max(0) as usize))
         .zip(ints(d, "segs").chunks_exact(6).map(|c| c[3]))
         .filter(|(c, _)| c[0] + c[1] <= pts.len() && c[4] < node_count && c[5] < node_count)
         .map(|(c, flags)| Seg {
