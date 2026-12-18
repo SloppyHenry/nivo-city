@@ -20,7 +20,7 @@ func test_street_trees_have_all_stages() -> void:
 
 func test_editor_offers_only_snowless_soft_trees() -> void:
 	var keys: Array = GreeneryCatalog.tabs()["Bäume"]
-	assert_true(keys.has("baeume/laubeiche_s0"), "Laubeiche fehlt")
+	assert_true(keys.has("baeume/eiche_s0"), "Laubeiche fehlt")
 	for key: String in keys:
 		assert_true(TreeModels.offered(key), key)
 

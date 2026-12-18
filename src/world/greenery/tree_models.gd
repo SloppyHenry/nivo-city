@@ -1,30 +1,48 @@
 class_name TreeModels
 extends RefCounted
-## Soft-voxel trees: the old voxel trees that have a soft-voxel successor are
+## Macro-voxel trees: the old voxel trees that have a macro-voxel successor are
 ## replaced everywhere (saved maps keep their old keys and get the new model).
-## Every soft-voxel tree exists in snow stages `_s0`..`_s3` ([TreeSnow]); only
+## Every macro-voxel tree exists in snow stages `_s0`..`_s3` ([TreeSnow]); only
 ## `_s0` is offered in the editors, the weather picks the others.
 
-## Old key -> soft-voxel key (stage 0).
+## Old key -> macro-voxel key (stage 0). Every old tree has a successor; the old GLBs stay
+## only for reference and are no longer offered.
 const REPLACED: Dictionary = {
-	"baeume/linde": "baeume/stadtlinde_s0",
-	"baeume/strassenbaum": "baeume/stadtlinde_s0",
-	"baeume/ahorn": "baeume/kugelahorn_s0",
-	"baeume/platane": "baeume/stadtplatane_s0",
-	"baeume/kirsche": "baeume/zierkirsche_s0",
-	"baeume/zypresse": "baeume/saeulenpappel_s0",
+	"baeume/linde": "baeume/linde_s0",
+	"baeume/strassenbaum": "baeume/strassenbaum_s0",
+	"baeume/ahorn": "baeume/ahorn_s0",
+	"baeume/platane": "baeume/platane_s0",
+	"baeume/kirsche": "baeume/kirsche_s0",
+	"baeume/zypresse": "baeume/zypresse_s0",
 	"baeume/kuebelbaum": "baeume/kuebelbaum_s0",
-	"baeume/kiefer": "baeume/hohe_kiefer_s0",
-	"baeume/fichte": "baeume/fichte_s0",
-	"baeume/fichte_klein": "baeume/fichte_s0",
-	"baeume/eiche": "baeume/laubeiche_s0",
-	"baeume/birke": "baeume/haengebirke_s0",
-	"baeume/birke_jung": "baeume/jungbaum_s0",
-	"baeume/linde_jung": "baeume/jungbaum_s0",
+	"baeume/kiefer": "baeume/schirmkiefer_s0",
+	"baeume/fichte": "baeume/tanne_mittel_s0",
+	"baeume/fichte_klein": "baeume/tanne_klein_s0",
+	"baeume/eiche": "baeume/eiche_s0",
+	"baeume/birke": "baeume/birke_s0",
+	"baeume/birke_jung": "baeume/birke_jung_s0",
+	"baeume/linde_jung": "baeume/linde_jung_s0",
+	"baeume/trauerweide": "baeume/trauerweide_s0",
+	"baeume/ginkgo": "baeume/ginkgo_s0",
+	"baeume/palme": "baeume/palme_s0",
+	"baeume/neonbaum": "baeume/neonbaum_s0",
+	"baeume/stadtlinde_s0": "baeume/linde_s0",
+	"baeume/kugelahorn_s0": "baeume/ahorn_s0",
+	"baeume/stadtplatane_s0": "baeume/platane_s0",
+	"baeume/zierkirsche_s0": "baeume/kirsche_s0",
+	"baeume/saeulenpappel_s0": "baeume/zypresse_s0",
+	"baeume/kuebelbaum_s0": "baeume/kuebelbaum_s0",
+	"baeume/hohe_kiefer_s0": "baeume/schirmkiefer_s0",
+	"baeume/fichte_s0": "baeume/tanne_mittel_s0",
+	"baeume/laubeiche_s0": "baeume/eiche_s0",
+	"baeume/haengebirke_s0": "baeume/birke_s0",
+	"baeume/jungbaum_s0": "baeume/linde_jung_s0",
+	"baeume/knorriger_baum_s0": "baeume/eiche_s0",
+	"buesche/farn": "buesche/farn_s0",
 }
 
 
-## Current key for [param key] (old tree keys map to their soft-voxel successor).
+## Current key for [param key] (old tree keys map to their macro-voxel successor).
 static func current(key: String) -> String:
 	return String(REPLACED.get(key, key))
 
