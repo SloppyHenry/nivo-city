@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/editor/car_studio.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="2_env"]
+[ext_resource type="Resource" path="res://resources/config/night_look_default.tres" id="3_look"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pad"]
+top_radius = 4.5
+bottom_radius = 4.8
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pad"]
+albedo_color = Color(0.08, 0.07, 0.12, 1)
+roughness = 0.35
+
+[node name="CarStudio" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="NightEnvironment" type="WorldEnvironment" parent="."]
+script = ExtResource("2_env")
+look = ExtResource("3_look")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, -0.492, 0.413, 0, 0.643, 0.766, -0.643, -0.587, 0.492, 6, 8, 6)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="RimLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -4)
+light_color = Color(0, 0.9, 1, 1)
+light_energy = 1.8
+omni_range = 14.0
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("CylinderMesh_pad")
+surface_material_override/0 = SubResource("StandardMaterial3D_pad")
+
+[node name="InfoLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+billboard = 1
+text = "car_jdm_coupe"
+font_size = 42
+
+[node name="StudioCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.788, -0.212, 0.578, 0, 0.939, 0.344, -0.616, -0.271, 0.74, 4.4, 2.5, 5.2)
+current = true

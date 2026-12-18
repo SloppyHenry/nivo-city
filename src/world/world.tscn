@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/world/city/city_buildings.gd" id="6_buildings"]
 [ext_resource type="Script" path="res://src/world/assets/plant_motion.gd" id="11_motion"]
 [ext_resource type="Script" path="res://src/world/life/city_life.gd" id="12_life"]
+[ext_resource type="Resource" path="res://resources/config/night_look_default.tres" id="13_look"]
 
 [node name="World" type="Node"]
 script = ExtResource("1_script")
@@ -18,8 +19,10 @@ script = ExtResource("1_script")
 
 [node name="NightEnvironment" type="WorldEnvironment" parent="PixelViewport/SubViewport/Scene3D"]
 script = ExtResource("3_env")
+look = ExtResource("13_look")
 
 [node name="Camera3D" type="Camera3D" parent="PixelViewport/SubViewport/Scene3D"]
+transform = Transform3D(0.778, -0.399, 0.484, 0, 0.772, 0.635, -0.628, -0.494, 0.601, 42, 58, 52)
 script = ExtResource("4_camera")
 current = true
 

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="1_env"]
+[ext_resource type="Resource" path="res://resources/config/night_look_default.tres" id="2_look"]
+[ext_resource type="Script" path="res://src/world/streets/street_builder.gd" id="3_streets"]
+[ext_resource type="Script" path="res://src/world/city/city_buildings.gd" id="4_buildings"]
+[ext_resource type="Script" path="res://src/editor/editor_manual_layer.gd" id="5_manual"]
+
+[node name="CityWorkbench" type="Node3D"]
+
+[node name="NightEnvironment" type="WorldEnvironment" parent="."]
+script = ExtResource("1_env")
+look = ExtResource("2_look")
+
+[node name="CityLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 50, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 0.3
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.778, -0.399, 0.484, 0, 0.772, 0.635, -0.628, -0.494, 0.601, 42, 58, 52)
+far = 4000.0
+
+[node name="Streets" type="Node3D" parent="."]
+script = ExtResource("3_streets")
+
+[node name="Buildings" type="Node3D" parent="."]
+script = ExtResource("4_buildings")
+
+[node name="ManualLayer" type="Node3D" parent="."]
+script = ExtResource("5_manual")

@@ -1,3 +1,4 @@
+@tool
 class_name LoadingScreen
 extends Control
 ## Loading screen at game start.
@@ -37,6 +38,10 @@ var _progress_values: Array[float] = [0.0]
 func _ready() -> void:
 	theme = NeonThemeBuilder.build()
 	_apply_colors()
+	if Engine.is_editor_hint():
+		_set_progress(0.45)
+		set_process(false)
+		return
 	_start_title_pulse()
 	_set_progress(0.0)
 	var error: Error = ResourceLoader.load_threaded_request(SceneRouter.MAIN_MENU)
@@ -46,7 +51,7 @@ func _ready() -> void:
 
 ## Counts the display time, polls the loading status and switches if needed.
 func _process(delta: float) -> void:
-	if _state == LoadState.SWITCHING:
+	if Engine.is_editor_hint() or _state == LoadState.SWITCHING:
 		return
 	_elapsed += delta
 	if _state == LoadState.LOADING:

@@ -1,3 +1,4 @@
+@tool
 class_name StreetBuilder
 extends Node3D
 ## Builds the street network from the plan as meshes: one
@@ -10,6 +11,12 @@ const SEED := 4242
 
 ## Plan file; city 2 (Kronhöhe) uses `res://resources/karten/kronhoehe/street_plan.json`.
 @export var plan_path: String = PLAN
+## Show generated street meshes live inside the Godot 3D editor viewport.
+@export var editor_preview: bool = true:
+	set(value):
+		editor_preview = value
+		if Engine.is_editor_hint() and is_inside_tree():
+			_sync_editor_preview()
 
 ## After [method build]: surface name -> triangle count.
 var tri_counts := {}
@@ -23,15 +30,29 @@ var ground: GroundHeight = GroundHeight.new()
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		_sync_editor_preview.call_deferred()
+		return
 	build()
 
 
-## Removes all built meshes and rebuilds (live reload of the editor).
-func rebuild() -> void:
+func _sync_editor_preview() -> void:
+	clear_meshes()
+	if editor_preview:
+		build()
+
+
+## Removes all built meshes without rebuilding.
+func clear_meshes() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
 	tri_counts = {}
+
+
+## Removes all built meshes and rebuilds (live reload of the editor).
+func rebuild() -> void:
+	clear_meshes()
 	build()
 
 
