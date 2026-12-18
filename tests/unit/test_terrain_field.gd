@@ -101,20 +101,17 @@ func test_generator_deterministic_and_bounded() -> void:
 	var a := _field()
 	var b := _field()
 	var g := TerrainGenerator.new()
-	g.seed_value = 7
-	g.start(a)
+	g.start(a, {"seed": 7})
 	g.finish()
 	var g2 := TerrainGenerator.new()
-	g2.seed_value = 7
-	g2.start(b)
+	g2.start(b, {"seed": 7})
 	g2.finish()
 	assert_eq(a.heights, b.heights, "gleicher Seed = gleiches Gelände")
 	assert_false(a.is_flat(), "nicht flach")
 	assert_true(a.heights.size() == a.cols * a.rows, "Größe")
 	var g3 := TerrainGenerator.new()
-	g3.seed_value = 8
 	var c := _field()
-	g3.start(c)
+	g3.start(c, {"seed": 8})
 	g3.finish()
 	assert_true(c.heights != a.heights, "anderer Seed anders")
 

@@ -17,7 +17,8 @@ static func run(r: Object) -> void:
 	dock.tool_selected.emit(&"terrain")
 	await r.frames(20)
 	await _button(r, JOY_BUTTON_DPAD_DOWN)
-	await _focus_to(r, dock, "Generator")
+	(t.bar.find_child("Generator", true, false) as Button).grab_focus()
+	await r.frames(5)
 	await _button(r, JOY_BUTTON_A)
 	r.check("Deck: A auf „Generator“ öffnet den Dialog", dlg.visible)
 	await r.frames(30)
@@ -35,7 +36,9 @@ static func run(r: Object) -> void:
 		"Pad: Vorlage „Flusstal“ gewählt", int(dlg.values["vorlage"]) == 1, "vorher %d" % before
 	)
 	var seed := int(dlg.values["seed"])
-	await _focus_to(r, dock, "Wuerfeln")
+	for i: int in 12:
+		await _button(r, JOY_BUTTON_DPAD_DOWN)
+	await _focus_to(r, dock, "Wuerfeln", JOY_BUTTON_DPAD_LEFT)
 	await _button(r, JOY_BUTTON_A)
 	r.check("Pad: Würfeln ändert den Seed", int(dlg.values["seed"]) != seed)
 	await r.frames(30)
@@ -69,14 +72,17 @@ static func _screen_rect(c: Control) -> Rect2:
 	return Rect2(xf * Vector2.ZERO, xf.basis_xform(c.size))
 
 
-## Moves the focus right until a button named [param key] has it (max 40 steps).
-static func _focus_to(r: Object, dock: Node, key: String) -> Control:
+## Moves the focus along [param dir] (and every sixth step down) until a button named
+## [param key] has it (max 40 steps).
+static func _focus_to(
+	r: Object, dock: Node, key: String, dir: int = JOY_BUTTON_DPAD_RIGHT
+) -> Control:
 	var owner: Control = null
 	for i: int in 40:
 		owner = dock.get_viewport().gui_get_focus_owner()
 		if owner is Button and (owner.name == key or (owner as Button).text == key):
 			return owner
-		await _button(r, JOY_BUTTON_DPAD_RIGHT)
+		await _button(r, JOY_BUTTON_DPAD_DOWN if i % 6 == 5 else dir)
 	return owner
 
 

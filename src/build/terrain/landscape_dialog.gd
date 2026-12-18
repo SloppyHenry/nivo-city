@@ -6,7 +6,7 @@ extends PanelContainer
 
 signal generate_requested(params: Dictionary)
 
-const PREVIEW_PX := 132.0
+const PREVIEW_PX := 120.0
 ## Wait after the last change before the preview is computed (s).
 const DELAY := 0.2
 const AGAIN_MS := 400
@@ -42,7 +42,8 @@ func _ready() -> void:
 	row.add_theme_constant_override("h_separation", 3)
 	box.add_child(row)
 	for i: int in LandscapeParams.TEMPLATES.size():
-		var b := _btn(LandscapeParams.TEMPLATES[i], _pick.bind(i), 46.0)
+		var b := _btn(LandscapeParams.TEMPLATES[i], _pick.bind(i), 0.0)
+		b.add_theme_font_size_override("font_size", 5)
 		b.toggle_mode = true
 		b.name = "Vorlage%d" % i
 		row.add_child(b)
@@ -70,11 +71,10 @@ func _build_sliders(parent: Node) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 1)
+	grid.add_theme_constant_override("v_separation", 0)
 	parent.add_child(grid)
 	for s: Array in LandscapeParams.SLIDERS:
 		_stepper(grid, s[0], s[1], float(s[4]))
-	_stepper(grid, "seed", "Seed", 1.0)
 
 
 func _stepper(grid: GridContainer, key: String, title: String, step: float) -> void:
@@ -82,27 +82,35 @@ func _stepper(grid: GridContainer, key: String, title: String, step: float) -> v
 	var v := NeonGlassStyle.lbl(grid, "", 6, NeonPalette.UI_TEXT, true, true)
 	v.custom_minimum_size.x = 26.0
 	_labels[key] = v
+	_pair(grid, key, step)
+
+
+## − and + for [param key] (two grid cells or two buttons in a row).
+func _pair(parent: Node, key: String, step: float) -> void:
 	var dn := _btn("−", _nudge.bind(key, -step), 13.0)
 	dn.name = "%s-" % key
-	grid.add_child(dn)
+	parent.add_child(dn)
 	var up := _btn("+", _nudge.bind(key, step), 13.0)
 	up.name = "%s+" % key
-	grid.add_child(up)
+	parent.add_child(up)
 
 
 func _build_footer(box: Node) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	box.add_child(row)
-	var dice := _btn("Würfeln", _roll, 40.0)
-	dice.name = "Wuerfeln"
-	row.add_child(dice)
+	NeonGlassStyle.lbl(row, "Seed", 6, NeonPalette.UI_TEXT_DIM)
 	_seed_edit = LineEdit.new()
 	_seed_edit.custom_minimum_size = Vector2(40.0, 14.0)
 	_seed_edit.add_theme_font_size_override("font_size", 6)
 	_seed_edit.placeholder_text = "Seed"
+	_seed_edit.focus_mode = Control.FOCUS_CLICK  # keyboard field; the gamepad uses − + and dice
 	_seed_edit.text_submitted.connect(_typed_seed)
 	row.add_child(_seed_edit)
+	_pair(row, "seed", 1.0)
+	var dice := _btn("Würfeln", _roll, 40.0)
+	dice.name = "Wuerfeln"
+	row.add_child(dice)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
@@ -118,7 +126,7 @@ func _btn(text: String, cb: Callable, width: float) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
-	b.custom_minimum_size = Vector2(width, 14.0)
+	b.custom_minimum_size = Vector2(width, 12.0)
 	b.add_theme_font_size_override("font_size", 6)
 	b.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	b.add_theme_color_override("font_pressed_color", NeonPalette.NEON_CYAN)
@@ -219,7 +227,7 @@ func _refresh() -> void:
 		_templates[i].set_pressed_no_signal(i == int(values["vorlage"]))
 	for key: String in _labels:
 		var v := float(values[key])
-		var whole := key == "seed" or key == "stadt"
+		var whole := key == "stadt"
 		(_labels[key] as Label).text = str(roundi(v)) if whole else "%.1f" % v
 	_seed_edit.text = str(values["seed"])
 

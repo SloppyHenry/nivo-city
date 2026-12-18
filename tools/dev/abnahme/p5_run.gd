@@ -25,11 +25,15 @@ func run(scene_tree: SceneTree, quick: bool) -> int:
 	while not roads.store.is_ready():
 		await tree.process_frame
 	await idle()
-	var seeds: Array[int] = [SEEDS[0]] if quick else SEEDS
-	for t: int in LandscapeParams.TEMPLATES.size():
+	var seeds: Array[int] = SEEDS.duplicate()
+	if quick:
+		seeds.resize(1)
+	var only_dialog := OS.get_cmdline_user_args().has("dialog")
+	for t: int in 0 if only_dialog else LandscapeParams.TEMPLATES.size():
 		for s: int in seeds:
 			await _one(t, s)
-	await _undo()
+	if not only_dialog:
+		await _undo()
 	await P5Dialog.run(self)
 	TestKarte.cleanup()
 	print("P5 ERGEBNIS %d/%d" % [ok, total])

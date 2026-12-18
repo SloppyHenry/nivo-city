@@ -29,15 +29,18 @@ static func available() -> bool:
 
 
 ## Starts the run for [param target]: [param keep] marks streets and houses
-## ([LandscapeKeep]), [param center] is the middle of the town core.
+## ([LandscapeKeep]), [param center] is the middle of the town core (map middle if INF).
 func start(
-	target: HeightField, settings: Dictionary, keep: PackedByteArray, center: Vector2
+	target: HeightField,
+	settings: Dictionary = {},
+	keep: PackedByteArray = PackedByteArray(),
+	center: Vector2 = Vector2.INF
 ) -> void:
 	assert(_task < 0, "Generator läuft schon")
 	_field = target
 	params = LandscapeParams.complete(settings)
 	_keep = keep
-	_center = center
+	_center = target.area().get_center() if center == Vector2.INF else center
 	_done = 0
 	_steps = 2 + (int(ClassDB.class_call_static(NATIVE, &"passes")) if available() else 0)
 	_t0 = Time.get_ticks_usec()
