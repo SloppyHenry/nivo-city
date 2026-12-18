@@ -107,3 +107,27 @@ func test_status_markup_lights_keys_and_warns_in_red() -> void:
 	var m := HomeEditorHelp.markup("Klick: setzen · R: drehen", "Dort steht schon etwas")
 	assert_true(m.find("Klick") > m.find("Dort"), "the reason comes first")
 	assert_true(m.contains("[b][color=#"), "keys are lit")
+
+
+func test_undo_through_the_server_keeps_the_money_and_reaches_visitors() -> void:
+	if not HomeRules.available():
+		return
+	var core := ServerCore.new()
+	core.handle(GameMessage.hello(1, "anna", "Anna"))
+	core.handle(GameMessage.hello(2, "ben", "Ben"))
+	core.record("ben").place = ServerPlace.of_player(
+		{"gebaeude": "wohnung:anna", "stock": 0}, "ben"
+	)
+	core.handle(HomeMessage.fetch(3, "anna", "anna"))
+	var cash := core.record("anna").wallet.cash
+	var buy := {"art": "setzen", "teil": "stuhl_billig", "x": -0.9, "z": 1.0, "rot": 0}
+	var out := core.handle(HomeMessage.change(4, "anna", buy))
+	var stand: Dictionary = {}
+	for m: Dictionary in out:
+		if str(m["typ"]) == HomeMessage.WOHNUNG_STAND and str(m["spieler_id"]) == "anna":
+			stand = m["stand"]
+	var uid := "m%d" % (int(stand["naechste_id"]) - 1)
+	var back := core.handle(HomeMessage.change(5, "anna", {"art": "zuruecknehmen", "ziel": uid}))
+	assert_eq(core.record("anna").wallet.cash, cash, "the purchase came back in full")
+	var to_ben := back.filter(func(m: Dictionary) -> bool: return str(m["spieler_id"]) == "ben")
+	assert_false(to_ben.is_empty(), "the visitor sees the undo as well")

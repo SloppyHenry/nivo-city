@@ -106,7 +106,7 @@ func press(screen: Vector2, _shift: bool, _alt: bool) -> void:
 	if not valid():
 		ctx.visuals.deny()
 		return
-	ctx.send(HomeEditorLocate.place_action(teil, _at, farbe))
+	ctx.send(HomeEditorLocate.place_action(teil, _at, farbe), {"art": "zuruecknehmen", "ziel": "?"})
 	ctx.visuals.pulse(_at["pos"] as Vector3)
 	_check_key = ""
 
