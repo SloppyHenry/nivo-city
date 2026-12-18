@@ -27,6 +27,9 @@ var curb: PackedVector2Array = PackedVector2Array()
 var band: PackedVector2Array = PackedVector2Array()
 ## Smallest angle between two arms in degrees (180 with < 2 arms).
 var min_angle_deg: float = 180.0
+## Graph while building with one cutback per arm ([StreetSweep]); null = separate
+## roadway and sidewalk cutbacks along straight arms (old meshing).
+var graph_ref: StreetGraph = null
 
 
 ## Builds the shape of node [n]; [cul]: turnaround per plan. [edges]:
@@ -35,6 +38,7 @@ static func build(
 	graph: StreetGraph, n: int, cul: bool, edges: PackedInt32Array = PackedInt32Array()
 ) -> StreetNodeShape:
 	var s := StreetNodeShape.new()
+	s.graph_ref = graph if StreetSweep.active() else null
 	s.node = n
 	s.center = Vector2(graph.nodes[n].x, graph.nodes[n].z)
 	s.arms = StreetJunction.arms_of(graph, n, edges)
@@ -72,6 +76,8 @@ func _junction() -> void:
 	var none: Array[float] = []
 	_set_cuts([_gaps(w_a, none, 0), _gaps(w_c, none, 1)])
 	_set_sw_cuts(_gaps(w_b, none, 2))
+	if graph_ref != null:
+		_unify_cuts()
 	asphalt = _outline(w_a, _gaps(w_a, cuts, 0), cuts)
 	curb = _outline(w_c, _gaps(w_c, cuts, 1), cuts)
 	band = _outline(w_b, _gaps(w_b, cuts_sw, 2), cuts_sw)
@@ -146,12 +152,28 @@ func _outline(widths: Array[float], gaps: Array, cut: Array[float]) -> PackedVec
 	var pts := PackedVector2Array()
 	for k: int in arms.size():
 		var d: Vector2 = arms[k]["dir"]
-		var l := Vector2(-d.y, d.x)
-		pts.append(center + d * cut[k] - l * widths[k])
-		pts.append(center + d * cut[k] + l * widths[k])
+		var at: Vector2 = arms[k].get("at", center + d * cut[k])
+		var l: Vector2 = arms[k].get("lat", Vector2(-d.y, d.x))
+		pts.append(at - l * widths[k])
+		pts.append(at + l * widths[k])
 		for p: Vector2 in gaps[k]["mid"]:
 			pts.append(center + p)
 	return _dedupe(pts)
+
+
+## One cutback per arm (roadway and sidewalk end together) and the arm's true cross-section
+## there: "at" (center point) and "lat" (left of the direction away from the node).
+func _unify_cuts() -> void:
+	for k: int in arms.size():
+		cuts[k] = maxf(cuts[k], cuts_sw[k])
+		cuts_sw[k] = cuts[k]
+		var e := graph_ref.edges[arms[k]["i"]]
+		var len: float = arms[k]["len"]
+		var res := StreetMesher.point_at(e.points, cuts[k] if e.a == node else len - cuts[k])
+		var p: Vector3 = res[0]
+		var t: Vector2 = res[1] if e.a == node else -res[1]
+		arms[k]["at"] = Vector2(p.x, p.z)
+		arms[k]["lat"] = Vector2(-t.y, t.x)
 
 
 func _measure_angles() -> void:

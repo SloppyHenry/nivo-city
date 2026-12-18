@@ -10,7 +10,8 @@ extends RefCounted
 ## Height offset of the bands above the edge y.
 const Y_OFFSET := 0.05
 const SIDEWALK_LIFT := 0.08
-const CURB_LIFT := 0.13
+## Curb top lies flush with the sidewalk ([StreetSweep]).
+const CURB_LIFT := 0.08
 ## Width of the curb in m.
 const CURB_WIDTH := StreetRules.CURB_WIDTH
 
@@ -75,6 +76,8 @@ class MeshSet:
 ## areas, sidewalk corners and curb rings come from the clusters.
 static func build(graph: StreetGraph, plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
 	StreetTurnRoom.apply(graph, plan)
+	if StreetSweep.active():
+		return StreetSweep.build_all(graph, focus)
 	var meshes := MeshSet.new()
 	var ribbons: Array[MeshSet] = []
 	var jd := StreetJunction.junction_data(graph)
@@ -244,16 +247,18 @@ static func frames_raw(points: Array[Vector3], s0: float, s1: float) -> Array:
 	return out
 
 
-## Inserts intermediate cross-sections into long sections (cutting precision).
+## Inserts intermediate cross-sections into long sections (cutting precision); they take
+## the exact normal of their piece, so the width stays constant.
 static func _subdivide(fr: Array) -> Array:
 	var out: Array = [fr[0]]
 	for k: int in range(1, fr.size()):
 		var a: Array = fr[k - 1]
 		var b: Array = fr[k]
-		var parts := ceili((b[0] - a[0]).length() / StreetRules.MAX_RIBBON_SEG)
+		var d := Vector2(b[0].x - a[0].x, b[0].z - a[0].z)
+		var parts := ceili(d.length() / StreetRules.MAX_RIBBON_SEG)
+		var n: Vector2 = _left(d.normalized()) if d.length_squared() > 1e-12 else a[1]
 		for q: int in range(1, parts):
-			var t := float(q) / float(parts)
-			out.append([(a[0] as Vector3).lerp(b[0], t), (a[1] as Vector2).lerp(b[1], t)])
+			out.append([(a[0] as Vector3).lerp(b[0], float(q) / float(parts)), n])
 		out.append(b)
 	return out
 

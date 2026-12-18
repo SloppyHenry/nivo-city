@@ -22,6 +22,8 @@ static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	if graph.junction_cache.has(DONE):
 		return
 	graph.junction_cache[DONE] = true
+	if StreetSweep.active():
+		return  # Swept junctions keep their exact outline (corner fillets give the room).
 	var sweeps := sweeps_by_cluster(graph, plan)
 	var list := StreetJunction.clusters(graph)
 	for idx: int in sweeps:
