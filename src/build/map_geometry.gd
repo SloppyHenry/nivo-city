@@ -39,12 +39,15 @@ static func node_index(map: MapData) -> Dictionary:
 
 ## Nearest point on the streets (no track, no park path) to [p]:
 ## {pos: Vector2, dir: Vector2}; empty without a street. [dir] is the driving direction (length 1).
-static func nearest_street(map: MapData, p: Vector2) -> Dictionary:
+## [param skip_tunnels] leaves out streets built as tunnel (spawn points).
+static func nearest_street(map: MapData, p: Vector2, skip_tunnels: bool = false) -> Dictionary:
 	var idx := node_index(map)
 	var best := {}
 	var best_d := INF
 	for seg: Dictionary in map.segments:
 		if str(seg.get("kind", "")) != "strasse":
+			continue
+		if skip_tunnels and str(seg.get(StreetKind.KEY, "")) == "tunnel":
 			continue
 		var line := polyline(seg, idx)
 		for i: int in range(line.size() - 1):

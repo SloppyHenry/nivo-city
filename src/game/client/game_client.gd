@@ -268,8 +268,9 @@ func _apply(msg: Dictionary) -> void:
 	var welcome := str(msg["typ"]) == GameMessage.WILLKOMMEN
 	if welcome and not map_checksum.is_empty():
 		var map: Dictionary = msg.get("karte", {})
-		if str(map.get("pruefsumme", "")) != map_checksum:
-			_end(MapMatch.mismatch_text(map))
+		var why := MapFeatures.refusal(map)
+		if str(map.get("pruefsumme", "")) != map_checksum or not why.is_empty():
+			_end(why if not why.is_empty() else MapMatch.mismatch_text(map))
 			return
 	if not state.apply(msg):
 		return

@@ -7,7 +7,7 @@ extends RefCounted
 ## Abschnitt `lage` {x, z, yaw, modus}.
 static func of(map: MapData) -> Dictionary:
 	var at := BuildPlayer.start_point(map, Vector2(map.bounds.get_center()))
-	var street := MapGeometry.nearest_street(map, at)
+	var street := MapGeometry.nearest_street(map, at, true)  # never inside a built tunnel
 	if street.is_empty():
 		return {"x": at.x, "z": at.y, "yaw": 0.0, "modus": PlayerModeSwitch.Mode.FUSS}
 	var pos: Vector2 = street["pos"]
