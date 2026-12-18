@@ -63,7 +63,11 @@ mod tests {
             v = (v + a * dt).max(0.0);
             x += v * dt;
         }
-        assert!(lead - x > d.gap * 0.8 && lead - x < d.gap + 1.0, "gap {}", lead - x);
+        assert!(
+            lead - x > d.gap * 0.8 && lead - x < d.gap + 1.0,
+            "gap {}",
+            lead - x
+        );
         assert!(worst > -MAX_BRAKE, "braked at the limit: {worst}");
     }
 

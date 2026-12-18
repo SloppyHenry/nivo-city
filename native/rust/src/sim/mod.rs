@@ -38,6 +38,7 @@ pub mod crowd_trip;
 pub mod crowd_visits;
 pub mod crowd_walker;
 pub mod driver;
+pub mod driver_idm;
 pub mod follow;
 pub mod gate;
 pub mod heap;
