@@ -1,0 +1,283 @@
+//! Tests of the shop catalog, the purchase rule and where shops stand.
+
+use std::collections::HashSet;
+
+use serde_json::{Value, json};
+
+use super::geschaeft::{self, ARTEN, AUTOMAT, PLATTEN, Weigerung, kaufen, offen};
+use super::geschaeft_ort::{Gebaeude, verteilen};
+use super::{Fehler, Leben, inventar, lesen::lesen, musik};
+
+const OFFENE_ARTEN: [&str; 7] = [
+    "ramen",
+    "kleidung",
+    "schallplatten",
+    "lebensmittel",
+    "friseur",
+    "tierbedarf",
+    AUTOMAT,
+];
+
+fn figur() -> Value {
+    json!({
+        "version": 1, "seed": -1, "ausdruck": "froh", "groesse": 1.0, "accessoires": [],
+        "teile": {"kopf": "crt", "frisur": "kurz", "kopfbedeckung": "cap", "oberteil": "tshirt",
+                  "jacke": "keine", "hose": "hose", "schuhe": "sneaker"},
+        "farben": {"haar": 1, "jacke": 8, "oberteil": 2},
+        "outfit": "casual_m",
+    })
+}
+
+#[test]
+fn the_catalog_is_complete_and_sane() {
+    let ids: HashSet<&str> = ARTEN.iter().map(|a| a.id.as_str()).collect();
+    assert_eq!(ids.len(), ARTEN.len());
+    for id in OFFENE_ARTEN {
+        let art = geschaeft::art(id).unwrap();
+        assert!(!art.sortiment.is_empty(), "{id} has no goods");
+        assert!(art.oeffnet >= 0.0 && art.schliesst <= 24.0, "{id}");
+    }
+    let mut waren = HashSet::new();
+    for art in ARTEN.iter() {
+        for w in &art.sortiment {
+            assert!(w.preis > 0 && !w.name.is_empty() && w.max >= 1, "{}", w.id);
+            assert!(["gegenstand", "kleidung", "friseur", "platte"].contains(&w.art.as_str()));
+            if w.art == "gegenstand" {
+                // The shop never pays back more than it takes.
+                let def = inventar::gegenstand(&w.id).expect("item in gegenstaende.json");
+                assert!(w.preis > def.preis, "{} is cheaper than its resale", w.id);
+            } else {
+                assert!(waren.insert(w.id.clone()), "{} twice", w.id);
+            }
+            if w.art == "kleidung" || w.art == "friseur" {
+                assert!(w.teil.is_some() || w.farbe.is_some(), "{}", w.id);
+            }
+        }
+    }
+    let platten = &geschaeft::art(PLATTEN).unwrap().sortiment;
+    assert_eq!(platten.len(), musik::KATALOG.sender.len());
+}
+
+#[test]
+fn the_pet_supplies_sell_the_pet_items() {
+    let art = geschaeft::art("tierbedarf").unwrap();
+    for id in ["tierfutter", "leckerli", "leine"] {
+        assert!(art.sortiment.iter().any(|w| w.id == id), "{id}");
+    }
+}
+
+#[test]
+fn opening_hours_wrap_past_midnight() {
+    let ramen = geschaeft::art("ramen").unwrap();
+    assert!(offen(ramen, 23.0) && offen(ramen, 2.0) && !offen(ramen, 12.0));
+    let spaeti = geschaeft::art("lebensmittel").unwrap();
+    assert!(offen(spaeti, 4.0) && offen(spaeti, 15.5));
+    let mode = geschaeft::art("kleidung").unwrap();
+    assert!(offen(mode, 23.9) && !offen(mode, 3.0));
+}
+
+#[test]
+fn buying_items_books_stacks_and_checks_cash() {
+    let mut leben = Leben::neu(0);
+    let k = kaufen(&mut leben, "ramen", "ramen", 2, 100, 22.0, &figur()).unwrap();
+    assert_eq!((k.kosten, k.avatar.clone()), (18, None));
+    assert_eq!(inventar::anzahl(&leben, "ramen"), 2);
+    let vorher = leben.clone();
+    let arm = kaufen(&mut leben, "ramen", "ramen", 1, 5, 22.0, &figur());
+    assert_eq!(arm, Err(Weigerung::Leben(Fehler::ZuWenigGeld)));
+    let voll = kaufen(&mut leben, "ramen", "ramen", 4, 999, 22.0, &figur());
+    assert_eq!(voll, Err(Weigerung::Leben(Fehler::InventarVoll)));
+    assert_eq!(
+        kaufen(&mut leben, "ramen", "ramen", 0, 99, 22.0, &figur()),
+        Err(Weigerung::MengeFalsch)
+    );
+    assert_eq!(
+        kaufen(&mut leben, "ramen", "brot", 1, 99, 22.0, &figur()),
+        Err(Weigerung::WareUnbekannt)
+    );
+    assert_eq!(
+        kaufen(&mut leben, "kiosk", "brot", 1, 99, 22.0, &figur()),
+        Err(Weigerung::LadenUnbekannt)
+    );
+    let zu = kaufen(&mut leben, "ramen", "ramen", 1, 99, 12.0, &figur());
+    assert_eq!(zu, Err(Weigerung::Geschlossen(17, 6)));
+    assert!(zu.unwrap_err().text().contains("17"));
+    assert_eq!(leben, vorher);
+    kaufen(&mut leben, AUTOMAT, "limo", 1, 99, 4.0, &figur()).unwrap();
+}
+
+#[test]
+fn clothes_are_owned_worn_and_put_on_again_for_free() {
+    let mut leben = Leben::neu(0);
+    let k = kaufen(
+        &mut leben,
+        "kleidung",
+        "bomber_lila",
+        1,
+        500,
+        20.0,
+        &figur(),
+    )
+    .unwrap();
+    assert_eq!(k.kosten, 120);
+    let neu = k.avatar.unwrap();
+    assert_eq!(
+        (
+            neu["teile"]["jacke"].clone(),
+            neu["farben"]["jacke"].clone()
+        ),
+        (json!("bomber"), json!(4))
+    );
+    assert!(
+        neu.get("outfit").is_none(),
+        "the fixed outfit would hide the jacket"
+    );
+    assert_eq!(leben.sammlung, vec!["bomber_lila".to_string()]);
+    let schon = kaufen(&mut leben, "kleidung", "bomber_lila", 1, 500, 20.0, &neu);
+    assert_eq!(schon, Err(Weigerung::TraegstDuSchon));
+    let wieder = kaufen(&mut leben, "kleidung", "bomber_lila", 1, 0, 20.0, &figur()).unwrap();
+    assert_eq!(wieder.kosten, 0);
+    assert_eq!(leben.sammlung.len(), 1);
+    let edel = kaufen(
+        &mut leben,
+        "kleidung",
+        "mantel_bordeaux",
+        1,
+        999,
+        20.0,
+        &figur(),
+    );
+    assert_eq!(edel, Err(Weigerung::Leben(Fehler::AnsehenZuNiedrig)));
+    let kaputt = kaufen(
+        &mut leben,
+        "kleidung",
+        "hoodie_rost",
+        1,
+        999,
+        20.0,
+        &json!({"seed": 4}),
+    );
+    assert_eq!(kaputt, Err(Weigerung::FigurFehlt));
+}
+
+#[test]
+fn the_hairdresser_changes_hair_and_takes_the_hat_off() {
+    let mut leben = Leben::neu(0);
+    let k = kaufen(
+        &mut leben,
+        "friseur",
+        "schnitt_irokese",
+        1,
+        99,
+        15.0,
+        &figur(),
+    )
+    .unwrap();
+    let neu = k.avatar.unwrap();
+    assert_eq!(neu["teile"]["frisur"], "irokese");
+    assert_eq!(neu["teile"]["kopfbedeckung"], "keine");
+    assert_eq!(neu["outfit"], "casual_m", "a haircut keeps the outfit");
+    let pink = kaufen(&mut leben, "friseur", "farbe_pink", 1, 99, 15.0, &neu).unwrap();
+    assert_eq!(pink.avatar.unwrap()["farben"]["haar"], 5);
+    assert!(leben.sammlung.is_empty(), "a service is not owned");
+}
+
+#[test]
+fn records_are_collected_once_and_survive_saving() {
+    let mut leben = Leben::neu(0);
+    let id = format!("platte_{}", musik::KATALOG.sender[0].id);
+    kaufen(&mut leben, PLATTEN, &id, 1, 99, 20.0, &figur()).unwrap();
+    assert_eq!(
+        kaufen(&mut leben, PLATTEN, &id, 1, 99, 20.0, &figur()),
+        Err(Weigerung::SchonGekauft)
+    );
+    let mut gespeichert = json!(leben);
+    gespeichert["sammlung"].as_array_mut().unwrap().extend([
+        json!("raumschiff"),
+        json!(id.clone()),
+        json!(3),
+    ]);
+    assert_eq!(lesen(&gespeichert, 0).sammlung, vec![id]);
+    assert!(json!(Leben::neu(0)).get("sammlung").is_none());
+}
+
+fn haus(modell: &str, x: f64) -> Gebaeude {
+    Gebaeude {
+        modell: modell.into(),
+        x,
+        z: 0.0,
+        ox: 0.0,
+        oz: 1.0,
+        breite: 1.2,
+    }
+}
+
+fn stadt() -> Vec<Gebaeude> {
+    let mut g = vec![
+        haus("laeden/friseur", 0.0),
+        haus("kulturmeile/plattenladen", 50.0),
+        haus("chinatown/dimsum", 100.0),
+        haus("laeden/kleidung_billig", 150.0),
+        haus("haeuser/stadthaus_laden", 200.0),
+        haus("baeume/eiche", 250.0),
+    ];
+    for i in 0..40 {
+        g.push(haus(
+            if i % 2 == 0 {
+                "aemter/rathaus"
+            } else {
+                "haeuser/wohnhaus"
+            },
+            300.0 + f64::from(i) * 30.0,
+        ));
+    }
+    g
+}
+
+#[test]
+fn shops_take_fitting_buildings_and_every_kind_exists() {
+    let g = stadt();
+    let orte = verteilen(&g);
+    let bei = |art: &str| -> Vec<&str> {
+        orte.iter()
+            .filter(|o| o.art == art)
+            .map(|o| g[o.gebaeude].modell.as_str())
+            .collect()
+    };
+    assert_eq!(bei("friseur"), vec!["laeden/friseur"]);
+    assert_eq!(bei("schallplatten"), vec!["kulturmeile/plattenladen"]);
+    assert_eq!(bei("ramen"), vec!["chinatown/dimsum"]);
+    assert_eq!(bei("kleidung"), vec!["laeden/kleidung_billig"]);
+    assert_eq!(bei("lebensmittel"), vec!["haeuser/stadthaus_laden"]);
+    assert_eq!(
+        bei("tierbedarf"),
+        vec!["aemter/rathaus"],
+        "falls back to another building"
+    );
+    assert_eq!(bei(AUTOMAT).len(), 2);
+    assert!(orte.iter().all(|o| g[o.gebaeude].modell != "baeume/eiche"));
+    let gebaeude: HashSet<usize> = orte.iter().map(|o| o.gebaeude).collect();
+    assert_eq!(gebaeude.len(), orte.len(), "one place per building");
+    let ids: HashSet<&str> = orte.iter().map(|o| o.id.as_str()).collect();
+    assert_eq!(ids.len(), orte.len());
+    let friseur = orte.iter().find(|o| o.art == "friseur").unwrap();
+    assert_eq!(
+        (friseur.x, friseur.z),
+        (0.0, 1.5),
+        "the counter spot is in front of the door"
+    );
+}
+
+#[test]
+fn the_order_of_buildings_does_not_matter() {
+    let g = stadt();
+    let mut umgedreht = g.clone();
+    umgedreht.reverse();
+    let ids = |orte: Vec<super::geschaeft_ort::Ort>| -> Vec<String> {
+        let mut v: Vec<String> = orte.into_iter().map(|o| o.id).collect();
+        v.sort();
+        v
+    };
+    assert_eq!(ids(verteilen(&g)), ids(verteilen(&umgedreht)));
+    assert!(verteilen(&[]).is_empty());
+}

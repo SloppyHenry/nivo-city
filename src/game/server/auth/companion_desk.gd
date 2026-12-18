@@ -37,6 +37,7 @@ const ALLOWED := [
 	HomeMessage.IMMOBILIEN_HOLEN,
 	PetMessage.HAUSTIER_HOLEN,
 	PetMessage.HAUSTIER_AENDERN,
+	ShopMessage.LAEDEN_HOLEN,
 ]
 ## Answers only for the asking app.
 const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND, MusicMessage.MUSIK_KATALOG]
@@ -169,7 +170,10 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 			# The phone learns its taxi is booked (its car's place), the PC lets it drive up (blink).
 			_to(account, connection, reply)
 			_hub.deliver([reply])
-		elif reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE + PRIVATE:
+		elif (
+			reply["typ"] == GameMessage.FEHLER
+			or reply["typ"] in MobilMessage.PRIVATE + PRIVATE + ShopMessage.PRIVATE
+		):
 			_to(account, connection, reply)
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.

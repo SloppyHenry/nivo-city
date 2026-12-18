@@ -114,10 +114,11 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
 | `haustier_holen` | – (answered with `haustier_stand`) |
 | `haustier_aendern` | `tier` (id), `aktion` (`fuettern`, `umbenennen`, `aufenthalt`), `wert?`: the item for `fuettern` (`tierfutter` default, `leckerli`), the new name, or `daheim`/`dabei`; answered with `zustand` and `haustier_stand` |
+| `laeden_holen` | – (answered with `laeden`, only to this app; see below) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
-`zu_viele`, `leben`, `voll`, `markt`, `tier`.
+`zu_viele`, `leben`, `voll`, `markt`, `tier`, `laden`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
 
@@ -200,3 +201,32 @@ both sides; `spieler` `{liste: [{id, name, online?, ansehen?}]}` answers `spiele
   chat also blocks private messages. They are not written to the admin chat log.
 - `online` and `ansehen` of others (directory and `leben.kontakte`) follow their `datenschutz`.
 - After a paid shift an NPC sends a note.
+
+## Shops (`laeden`)
+
+The phone finds the shops and vending machines of the city and navigates there (`navi_ziel`
+with their `x`, `z`); it does not buy (buying happens in the game at the shop, `laden_kaufen`).
+`laeden_holen` is answered with
+
+```json
+{"typ": "laeden", "anfrage_id": 1, "laeden": {
+  "an": true, "preis_prozent": 100,
+  "orte": [{"id": "ramen@12_-40", "art": "ramen", "name": "Ramen-Bar", "x": 12.0, "z": -38.5,
+            "offen": true, "oeffnet": 17, "schliesst": 6}],
+  "arten": [{"id": "ramen", "name": "Ramen-Bar", "schild": "RAMEN", "oeffnet": 17,
+             "schliesst": 6, "sortiment": [{"id": "ramen", "art": "gegenstand",
+             "name": "Ramen-Schale", "preis": 9, "max": 5, "ansehen": 0}]}]}}
+```
+
+- `art`: `ramen`, `lebensmittel`, `kleidung`, `schallplatten`, `friseur`, `tierbedarf`,
+  `automat`. `offen` is computed from the game clock at the moment of the answer; `oeffnet`
+  equal to `schliesst` means always open, hours may run past midnight.
+- `preis` in `arten` is already the server's price (`preis_prozent` applied).
+- `an: false`: the admin has closed the shops; the game refuses purchases.
+- The owner's `leben` (in `zustand` and `leben_geaendert`) carries `laeden` `{an,
+  preis_prozent}` and `sammlung` (ids of bought clothes and records); bought items appear in
+  `inventar` with their names as before.
+
+Admin world settings read by the game (`einstellungen.json`, live): `laeden` (bool, default
+`true`) and `laeden_preis_prozent` (integer 10–1000, default 100).
+

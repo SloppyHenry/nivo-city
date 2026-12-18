@@ -46,3 +46,9 @@ const AMB_SHIP_HORN: String = "res://assets/audio/sfx/ambience/ship_horn_far.wav
 const AMB_OWL: String = "res://assets/audio/sfx/ambience/owl.wav"
 ## Single sounds of the district ambience, at full level (far away, under the loops).
 const AMB_EVENT_DB: float = -18.0
+
+## Shops: door chime, till, vending machine (synthetic, tools/gen_shop_audio.py).
+const SHOP_BELL: String = "res://assets/audio/sfx/shop_bell.wav"
+const SHOP_TILL: String = "res://assets/audio/sfx/shop_till.wav"
+const VENDING_CLUNK: String = "res://assets/audio/sfx/vending_clunk.wav"
+const SHOP_DB: float = -12.0
