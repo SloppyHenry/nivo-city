@@ -202,7 +202,9 @@ func _merge_tile(t: Vector2i) -> Dictionary:
 func _new_node(t: Vector2i, label: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "%s_%d_%d" % [label, t.x, t.y]
-	mi.material_override = materials.get(label)
+	mi.material_override = (
+		materials[label] if materials.has(label) else TunnelLooks.material(label)
+	)
 	add_child(mi)
 	return mi
 

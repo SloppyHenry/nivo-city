@@ -1,0 +1,106 @@
+class_name MapFeatures
+extends RefCounted
+## What a map needs from the game (`docs/tech/MAP_FORMAT.md`, "Versions and features"):
+## the format version plus the list `braucht` of features. A game loads a map only if it knows
+## the version and every listed feature, so an older game or server refuses the map with a
+## clear message instead of showing a different world.
+
+## Street heights stored per segment (`profil`, `profil_hand`).
+const PROFILE := "profil"
+## Streets built as bridge or tunnel (`bauart`).
+const BUILT_KIND := "bauart"
+## Rivers and lakes (`gelaende.gewaesser`).
+const WATER := "gewaesser"
+## Features this game understands; new content adds a name here.
+const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER]
+## First format version with the list `braucht`.
+const FEATURE_VERSION := 3
+
+
+## Features map dictionary [param d] uses, sorted.
+static func used(d: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var profile := false
+	var built := false
+	var segs: Variant = d.get("segmente", [])
+	for s: Variant in segs if segs is Array else []:
+		if s is Dictionary:
+			var p: Variant = (s as Dictionary).get("profil")
+			profile = profile or (p is Array and not (p as Array).is_empty())
+			built = built or (s as Dictionary).has("bauart")
+	if built:
+		out.append(BUILT_KIND)
+	if _has_water(d.get("gelaende")):
+		out.append(WATER)
+	if profile:
+		out.append(PROFILE)
+	return out
+
+
+## The version a writer stores for [param d]: 3 with features, 2 with terrain, otherwise 1.
+static func version_for(d: Dictionary) -> int:
+	if not used(d).is_empty():
+		return FEATURE_VERSION
+	var t: Variant = d.get("gelaende")
+	return 2 if t is Dictionary and not (t as Dictionary).is_empty() else 1
+
+
+## German reason why this game can't load [param d]; "" if it can.
+static func problem(d: Dictionary) -> String:
+	var ver := int(d.get("version", 0))
+	if ver > MapData.VERSION:
+		return (
+			"Die Karte hat Format %d, dieses Spiel kann nur bis %d. Bitte das Spiel aktualisieren."
+			% [ver, MapData.VERSION]
+		)
+	var need: Variant = d.get("braucht", [])
+	if not need is Array or (need as Array).size() > 64:
+		return "braucht: Liste von Merkmalen erwartet"
+	var unknown := missing(need as Array, KNOWN)
+	if not unknown.is_empty():
+		return (
+			"Die Karte braucht %s; das kann dieses Spiel noch nicht. Bitte das Spiel aktualisieren."
+			% ", ".join(unknown)
+		)
+	return ""
+
+
+## What this game understands: `{version, merkmale}` (welcome, metrics, map reference).
+static func capability() -> Dictionary:
+	return {"version": MapData.VERSION, "merkmale": KNOWN.duplicate()}
+
+
+## The needs of a loaded map for its reference: `{version, braucht}`.
+static func needs_of(map: MapData) -> Dictionary:
+	return {"version": map.version, "braucht": map.needs.duplicate()}
+
+
+## German reason why this game can't show the server's map from reference [param karte]
+## (`format` = [method needs_of]); "" if it can or the server doesn't say.
+static func refusal(karte: Dictionary) -> String:
+	var fmt: Variant = karte.get("format")
+	if not fmt is Dictionary:
+		return ""
+	var probe := {"version": (fmt as Dictionary).get("version", 0)}
+	probe["braucht"] = (fmt as Dictionary).get("braucht", [])
+	var why := problem(probe)
+	if why.is_empty():
+		return ""
+	return "Der Server spielt eine neuere Karte. " + why
+
+
+## Entries of [param need] that are not strings in [param known] (texts shortened).
+static func missing(need: Array, known: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for n: Variant in need:
+		var name := str(n).left(40)
+		if not n is String or not name in known:
+			out.append(name)
+	return out
+
+
+static func _has_water(t: Variant) -> bool:
+	if not t is Dictionary:
+		return false
+	var w: Variant = (t as Dictionary).get("gewaesser")
+	return w is Array and not (w as Array).is_empty()
