@@ -20,6 +20,11 @@ class Poly:
 	var seg: int = -1
 	## true: heights are a stored profile ([SegmentProfile]) and stay as they are.
 	var fixed: bool = false
+	## Kind the street was built as ([StreetKind]: 0 automatic, BRIDGE, TUNNEL).
+	var forced: int = 0
+	## Construction kind per stretch ([StreetKind]): three floats each (start, end, kind);
+	## empty = not classified (flat maps).
+	var kinds: PackedFloat32Array = PackedFloat32Array()
 
 
 ## A square: center, kind and dimensions.
@@ -84,6 +89,8 @@ var canal_rect: Rect2 = Rect2()
 var bridges: Array[Poly] = []
 ## Stops marked in the map editor ([member MapData.stops]).
 var stops: Array[Dictionary] = []
+## Lookup of the construction kinds ([method StreetKindIndex.of]; null = not built yet).
+var kind_index: StreetKindIndex = null
 
 const CLASS_NAMES: Dictionary = {
 	"MAIN": StreetGraph.Class.MAIN,

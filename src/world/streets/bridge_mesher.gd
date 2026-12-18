@@ -27,22 +27,18 @@ const CAP_OVER := 0.4
 const GLOW_W := 0.15
 
 
-## Bridge surfaces: {"deck": Surface (fascia, railing, piers), "glow": Surface}.
-static func build(graph: StreetGraph, ground: GroundHeight) -> Dictionary:
+## Bridge surfaces: {"deck": Surface (fascia, railing, piers), "glow": Surface}. With
+## [param kinds] (classified plan) bridges are the stretches of kind BRIDGE and piers keep
+## out of water and off other streets; without it every edge high above the ground is one.
+static func build(
+	graph: StreetGraph, ground: GroundHeight, kinds: StreetKindIndex = null
+) -> Dictionary:
 	var deck := StreetMesher.Surface.new()
 	var glow := StreetMesher.Surface.new()
+	var k := kinds if kinds != null and kinds.active else null
 	for e: StreetGraph.Edge in graph.edges:
-		_edge(deck, glow, e, ground)
+		_run(deck, glow, e.points, StreetGraph.band_half(e.cls), ground, false, k)
 	return {"deck": deck, "glow": glow}
-
-
-static func _edge(
-	deck: StreetMesher.Surface,
-	glow: StreetMesher.Surface,
-	e: StreetGraph.Edge,
-	ground: GroundHeight
-) -> void:
-	_run(deck, glow, e.points, StreetGraph.band_half(e.cls), ground, false)
 
 
 ## Fascia, railing and piers for a line [points] marked as a bridge
@@ -54,7 +50,7 @@ static func add_marked(
 	half: float,
 	ground: GroundHeight
 ) -> void:
-	_run(deck, glow, points, half, ground, true)
+	_run(deck, glow, points, half, ground, true, null)
 
 
 static func _run(
@@ -63,28 +59,74 @@ static func _run(
 	points: Array[Vector3],
 	half: float,
 	ground: GroundHeight,
-	forced: bool
+	forced: bool,
+	kinds: StreetKindIndex
 ) -> void:
 	var length := StreetMesher.path_length(points)
-	var prev: Array = []
+	var samples: Array = []
 	var s := 0.0
-	var next_pillar := PILLAR_STEP * 0.5
-	var next_post := 0.0
 	while s <= length:
 		var at := StreetMesher.point_at(points, s)
 		var p: Vector3 = at[0]
 		var floor_y := ground.height_at(p.x, p.z)
-		var high := forced or p.y - floor_y > MIN_CLEAR
-		if high and not prev.is_empty():
-			_walls(deck, glow, prev, at, half)
-		if high and s >= next_post:
-			_posts(deck, at, half)
-			next_post = s + POST_STEP
-		if high and s >= next_pillar:
-			_pillar(deck, at, floor_y, half)
-			next_pillar = s + PILLAR_STEP
-		prev = at if high else []
+		samples.append([at, floor_y, forced or _is_bridge(p, floor_y, kinds)])
 		s += STEP
+	var next_post := 0.0
+	for i: int in samples.size():
+		if not samples[i][2]:
+			continue
+		if i > 0 and samples[i - 1][2]:
+			_walls(deck, glow, samples[i - 1][0], samples[i][0], half)
+		if i * STEP >= next_post:
+			_posts(deck, samples[i][0], half)
+			next_post = i * STEP + POST_STEP
+	for i: int in _pier_samples(samples, kinds):
+		_pillar(deck, samples[i][0], samples[i][1], half)
+
+
+static func _is_bridge(p: Vector3, floor_y: float, kinds: StreetKindIndex) -> bool:
+	if kinds != null:
+		var k := kinds.kind_at(p)
+		if k >= 0:
+			return k == StreetKind.BRIDGE
+	return p.y - floor_y > MIN_CLEAR
+
+
+## Sample indices with a pier: per bridge stretch outside water and streets
+## ([code]StreetKindNative.piers[/code]), without [param kinds] the old fixed spacing.
+static func _pier_samples(samples: Array, kinds: StreetKindIndex) -> Array[int]:
+	if kinds == null or not ClassDB.class_exists(StreetKind.NATIVE):
+		return _regular(samples)
+	var out: Array[int] = []
+	var i := 0
+	while i < samples.size():
+		if not samples[i][2]:
+			i += 1
+			continue
+		var j := i
+		var blocked := PackedByteArray()
+		while j < samples.size() and samples[j][2]:
+			blocked.append(1 if kinds.blocked(samples[j][0][0]) else 0)
+			j += 1
+		var len := (j - 1 - i) * STEP
+		var at: PackedFloat32Array = ClassDB.class_call_static(
+			StreetKind.NATIVE, &"piers", len, STEP, blocked
+		)
+		for st: float in at:
+			out.append(i + roundi(st / STEP))
+		i = j
+	return out
+
+
+## Old rule: first pier from half the spacing on, then every [constant PILLAR_STEP] m.
+static func _regular(samples: Array) -> Array[int]:
+	var out: Array[int] = []
+	var next := PILLAR_STEP * 0.5
+	for i: int in samples.size():
+		if samples[i][2] and i * STEP >= next:
+			out.append(i)
+			next = i * STEP + PILLAR_STEP
+	return out
 
 
 ## Fascia, handrail, middle rail and neon strip between two cross-sections.
@@ -118,7 +160,7 @@ static func _posts(deck: StreetMesher.Surface, at: Array, half: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		var base := edge_point(at, (half - BAR - 0.03) * side) + Vector3.UP * StreetMesher.Y_OFFSET
 		var h := (RAIL - CURB) * 0.5
-		_box(deck, base + Vector3.UP * (CURB + h), lat * POST, Vector3.UP * h, dir * POST)
+		box(deck, base + Vector3.UP * (CURB + h), lat * POST, Vector3.UP * h, dir * POST)
 
 
 ## Pier pair with crossbeam from the ground [floor_y] to below the deck at [at].
@@ -132,9 +174,9 @@ static func _pillar(deck: StreetMesher.Surface, at: Array, floor_y: float, half:
 		return
 	for side: float in [-1.0, 1.0]:
 		var c := Vector3(p.x, floor_y + h, p.z) + lat * (half * 0.55 * side)
-		_box(deck, c, lat * PILLAR_HALF, Vector3.UP * h, dir * PILLAR_HALF)
+		box(deck, c, lat * PILLAR_HALF, Vector3.UP * h, dir * PILLAR_HALF)
 	var cap := Vector3(p.x, p.y - DECK - CAP_H * 0.5, p.z)
-	_box(deck, cap, lat * (half + CAP_OVER), Vector3.UP * (CAP_H * 0.5), dir * (PILLAR_HALF * 1.6))
+	box(deck, cap, lat * (half + CAP_OVER), Vector3.UP * (CAP_H * 0.5), dir * (PILLAR_HALF * 1.6))
 
 
 static func _lat(at: Array) -> Vector3:
@@ -154,11 +196,11 @@ static func _bar(
 	deck: StreetMesher.Surface, a: Vector3, b: Vector3, lat: Vector3, r: float
 ) -> void:
 	var along := (b - a) * 0.5
-	_box(deck, (a + b) * 0.5, lat * r, Vector3.UP * r, along)
+	box(deck, (a + b) * 0.5, lat * r, Vector3.UP * r, along)
 
 
 ## Box around [c] with half axes [ax], [ay], [az] (all six sides).
-static func _box(
+static func box(
 	deck: StreetMesher.Surface, c: Vector3, ax: Vector3, ay: Vector3, az: Vector3
 ) -> void:
 	var axes: Array[Vector3] = [ax, ay, az]
