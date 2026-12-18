@@ -238,46 +238,10 @@ func _cul_disc() -> void:
 	cuts_sw[0] = bulb if fillet else cuts[0]
 	if graph_ref != null:
 		_unify_cuts()
-	asphalt = _disc_arc(r, half, fillet) if arms[0].has("at") else _disc_cut(r, half)
+	asphalt = StreetNodeCul.disc(self, r, half, fillet) if arms[0].has("at") else _disc_cut(r, half)
 	var cw := StreetRules.curb_width(arm["cls"])
 	curb = _disc_cut(r + cw, half + cw)
 	band = _disc_cut(r + sw, half + sw)
-
-
-## Turnaround roadway: the arm's exact mouth corners, with [fillet] a fillet of
-## [constant CUL_FILLET] from each arm edge into the circle, and the circle the long way.
-func _disc_arc(radius: float, width: float, fillet: bool) -> PackedVector2Array:
-	var at: Vector2 = arms[0]["at"]
-	var lat: Vector2 = arms[0]["lat"]
-	var a := at + lat * width
-	var b := at - lat * width
-	var fa := a + lat * CUL_FILLET
-	var fb := b - lat * CUL_FILLET
-	var pts := _arc(fa, a - fa, center - fa, CUL_FILLET) if fillet else PackedVector2Array([a])
-	var ta := (fa - center).angle() if fillet else (a - center).angle()
-	var tb := (fb - center).angle() if fillet else (b - center).angle()
-	var d := fposmod(tb - ta, TAU)
-	if absf(angle_difference(ta + d * 0.5, (at - center).angle())) < PI * 0.5:
-		d -= TAU
-	var n := maxi(4, ceili(absf(d) / (TAU / StreetRules.CUL_SEGMENTS)))
-	for k: int in range(1, n):
-		pts.append(center + Vector2.from_angle(ta + d * float(k) / n) * radius)
-	if fillet:
-		pts.append_array(_arc(fb, center - fb, b - fb, CUL_FILLET))
-	else:
-		pts.append(b)
-	return StreetPolygons.clean(pts)
-
-
-## Points on the circle around [c] with radius [r] from direction [u0] to [u1] (short way).
-static func _arc(c: Vector2, u0: Vector2, u1: Vector2, r: float) -> PackedVector2Array:
-	var a0 := u0.angle()
-	var d := angle_difference(a0, u1.angle())
-	var n := maxi(2, ceili(absf(d) / deg_to_rad(StreetRules.ARC_STEP_DEG)))
-	var out := PackedVector2Array()
-	for k: int in n + 1:
-		out.append(c + Vector2.from_angle(a0 + d * float(k) / n) * r)
-	return out
 
 
 func _disc_cut(radius: float, width: float) -> PackedVector2Array:

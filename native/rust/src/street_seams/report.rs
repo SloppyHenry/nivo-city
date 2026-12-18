@@ -13,7 +13,7 @@ pub struct Worst {
 }
 
 /// Number of worst places kept per measure.
-pub const TOP: usize = 8;
+pub const TOP: usize = 60;
 
 impl Worst {
     pub fn new(limit: f64) -> Self {

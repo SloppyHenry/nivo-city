@@ -10,6 +10,8 @@ extends RefCounted
 const SNAP := 0.02
 ## Largest angle per fan station around convex outline corners (degrees).
 const FAN_STEP_DEG := 15.0
+## Outline points closer than this to the line through their neighbors are not corners (m).
+const FLAT := 0.002
 ## Largest miter scale at reflex corners (the fold takes over beyond).
 const MAX_MITER := 20.0
 
@@ -116,14 +118,33 @@ static func _heights(
 static func _roadway(
 	surf: StreetMesher.Surface, ring: PackedVector2Array, ys: PackedFloat64Array
 ) -> void:
-	var idx := Geometry2D.triangulate_polygon(ring)
+	var keep := _corners(ring)
+	var flat := PackedVector2Array()
+	for j: int in keep:
+		flat.append(ring[j])
+	var idx := Geometry2D.triangulate_polygon(flat)
 	for t: int in range(0, idx.size(), 3):
 		var v: Array[Vector3] = []
 		for q: int in 3:
-			var j := idx[t + q]
+			var j := keep[idx[t + q]]
 			v.append(Vector3(ring[j].x, ys[j], ring[j].y))
 		if absf(StreetMesher.Surface.turn(v[0], v[1], v[2])) > 1e-6:
 			surf.add_tri(v[0], v[1], v[2])
+
+
+## Outline vertices that are real corners (more than [constant FLAT] off the line through
+## their neighbors); the others only carry the curb and stay out of the triangulation.
+static func _corners(ring: PackedVector2Array) -> PackedInt32Array:
+	var keep := PackedInt32Array()
+	var n := ring.size()
+	for j: int in n:
+		var a := ring[keep[keep.size() - 1]] if not keep.is_empty() else ring[(j + n - 1) % n]
+		var c := ring[(j + 1) % n]
+		var d := c - a
+		var off := absf(d.cross(ring[j] - a)) / maxf(d.length(), 1e-9)
+		if off > FLAT or d.length() < 1e-6:
+			keep.append(j)
+	return keep if keep.size() >= 3 else PackedInt32Array(range(n))
 
 
 ## Vertex index runs between mouth edges (an edge whose two ends are the two ends of one
