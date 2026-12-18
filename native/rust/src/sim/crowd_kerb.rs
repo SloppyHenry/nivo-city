@@ -14,9 +14,10 @@ use super::crowd_traits::unit;
 /// Gap (m) between two spots side by side and between two rows.
 pub const COL: f32 = 0.85;
 pub const ROW: f32 = 0.8;
-/// Spots per row and rows at most.
+/// Spots per row, rows in the formation, and rows further back once it is full.
 const COLS: usize = 3;
 const ROWS: usize = 5;
+const SPILL: usize = 8;
 /// Two waiting people (or a person and a companion) stand at least this far apart (m).
 const APART: f32 = 0.62;
 /// Random shift of a spot (m), so the rows don't look drawn with a ruler.
@@ -104,7 +105,7 @@ fn party(at: [f32; 2], d: [f32; 2], offs: &[[f32; 2]]) -> Vec<[f32; 2]> {
 
 impl Kerbs {
     /// A free spot for person `id` (with companions at `offs`) waiting at `node` to cross
-    /// to `to`, and its row; taken now. Without a free one the last row, not taken.
+    /// to `to`, and its row; taken now. A full formation spills into rows further back.
     pub fn take(
         &mut self,
         g: &Graph,
@@ -116,7 +117,7 @@ impl Kerbs {
         self.give_back(node, id);
         let (d, _, _) = frame(g, node, to);
         let list = self.taken.entry(node).or_default();
-        for k in 0..COLS * ROWS {
+        for k in 0..COLS * (ROWS + SPILL) {
             let at = spot(g, node, to, k, id);
             let all = party(at, d, offs);
             let free = all.iter().all(|a| {
@@ -130,7 +131,7 @@ impl Kerbs {
                 return (at, k / COLS);
             }
         }
-        (spot(g, node, to, COLS * ROWS, id), ROWS)
+        (spot(g, node, to, COLS * (ROWS + SPILL), id), ROWS + SPILL)
     }
 
     /// Gives back the spots person `id` took at `node`.
