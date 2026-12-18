@@ -36,6 +36,11 @@ func test_knocked_out_flag_is_no_other_pose() -> void:
 		TrafficCodec.SIT,
 		TrafficCodec.BEND,
 		TrafficCodec.TALK,
-		TrafficCodec.EAT
+		TrafficCodec.EAT,
+		TrafficCodec.LOOK
 	]
 	assert_true(not others.has(TrafficCodec.KNOCKED_OUT), "own code")
+	# The looking pose (window, poster, phone) has its own code in the pose bits too.
+	var mask := TrafficCodec.POSE_MASK | TrafficCodec.GESTURE
+	assert_eq(TrafficCodec.LOOK & mask, TrafficCodec.LOOK, "fits the pose bits")
+	assert_eq(others.count(TrafficCodec.LOOK), 1, "LOOK unique")
