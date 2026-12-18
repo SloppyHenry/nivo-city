@@ -2,6 +2,8 @@ class_name EditorCamera
 extends Camera3D
 ## Oblique top view (basis of [BuildCamera]): WASD/arrows or middle mouse button
 ## pan, mouse wheel zooms, Q/E turn the view smoothly by 45°.
+## With a [member ground] the camera orbits the terrain point under the target (height
+## counts from there) and never dips below the terrain; [method ground_point] hits the terrain.
 
 const MIN_HEIGHT := 25.0
 const MAX_HEIGHT := 900.0
@@ -17,8 +19,17 @@ var yaw_goal := 0.0
 const TURN_RATE := 9.0
 const ZOOM_RATE := 14.0
 const SHIFT_BOOST := 2.0
+## How quickly the orbit height follows the terrain under the target (per second).
+const GROUND_RATE := 6.0
+## Minimum distance of the camera above the terrain in m.
+const CLEARANCE := 10.0
+
+## Terrain (null = flat ground at height 0).
+var ground: GroundHeight = null
 
 var _vis_height := 220.0
+## Terrain height under the target (smoothed), base of the orbit.
+var _base := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +51,11 @@ func _process(delta: float) -> void:
 		if absf(_vis_height - height) < 0.1:
 			_vis_height = height
 		dirty = true
+	if ground != null:
+		var goal := ground.height_at(target.x, target.y)
+		if absf(goal - _base) > 0.01:
+			_base = lerpf(_base, goal, 1.0 - exp(-GROUND_RATE * delta))
+			dirty = true
 	var move := Vector2(
 		Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_up", &"ui_down")
 	)
@@ -118,14 +134,30 @@ func _apply() -> void:
 	var h := _vis_height if _vis_height > 0.0 else height
 	var back := h / tan(deg_to_rad(-PITCH))
 	var offset := view_dir(Vector2(0.0, back))
-	position = Vector3(target.x + offset.x, h, target.y + offset.y)
+	var pos := Vector3(target.x + offset.x, _base + h, target.y + offset.y)
+	if ground != null:
+		var mid := (Vector2(pos.x, pos.z) + target) * 0.5
+		var floor_y := maxf(
+			ground.height_at(pos.x, pos.z), ground.height_at(mid.x, mid.y) + h * 0.25
+		)
+		pos.y = maxf(pos.y, floor_y + CLEARANCE)
+	position = pos
 
 
-## Intersection of the mouse ray with the ground (y = 0); null if there is none.
+## Sets the orbit base to the terrain under the target right away (jumps).
+func snap_ground() -> void:
+	_base = ground.height_at(target.x, target.y) if ground != null else 0.0
+
+
+## Intersection of the mouse ray with the ground (terrain, else y = 0); null if there is none.
 ## [screen]: viewport position as `event.position` provides it.
 func ground_point(screen: Vector2) -> Variant:
 	var from := project_ray_origin(screen)
 	var dir := project_ray_normal(screen)
+	if ground != null:
+		var on: Variant = TerrainRay.hit(ground, from, dir, far)
+		if on != null:
+			return on
 	if absf(dir.y) < 0.0001:
 		return null
 	var t := -from.y / dir.y

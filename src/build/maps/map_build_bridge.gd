@@ -21,7 +21,8 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	_dock = dock
 	session = MapSession.new(active_map)
 	session.changed.connect(_emit_status)
-	session.changed.connect(func() -> void: dock.set_dirty(session.dirty))
+	session.changed.connect(_sync_dock)
+	_sync_dock()
 	if not history.changed.is_connected(session.mark_dirty):
 		history.changed.connect(session.mark_dirty)
 	autosave = MapAutosave.new()
@@ -48,6 +49,12 @@ func title() -> String:
 	if session == null:
 		return "Karte"
 	return "%s%s" % [session.display_name(), "*" if session.dirty else ""]
+
+
+## Map name and the "changed" mark in the top bar.
+func _sync_dock() -> void:
+	_dock.set_map_title(session.display_name())
+	_dock.set_dirty(session.dirty)
 
 
 func open() -> void:

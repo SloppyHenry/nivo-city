@@ -1,57 +1,43 @@
 class_name BuildHelp
 extends RefCounted
-## Short instructions per build tool for the side panel: what it does and when it works.
+## One-line operating hint per build tool for the status line: what a click, a drag and
+## the keys do. Sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
 
 const TEXTS := {
-	&"select":
-	[
-		"Klicke ein Haus oder eine Straße an: Werkzeug und Element werden unten gewählt.",
-	],
-	&"start":
-	[
-		"Klicke auf eine befahrbare Straße. Dort startet das Spiel.",
-	],
-	&"stop":
-	[
-		"Taxistand oder Bushaltestelle unten wählen und neben eine Straße klicken: ",
-		"die Haltestelle kommt an diese Straßenseite. Klick auf eine Markierung entfernt sie. ",
-		"Ohne markierte Taxistände verteilt das Spiel sie selbst.",
-	],
-	&"street":
-	[
-		"Art und Typ unten wählen (Tasten 1–6). Klicken setzt Punkte, ",
-		"Rechtsklick beendet. Häuser entstehen nur in ganz umschlossenen Blöcken.",
-	],
-	&"district":
-	[
-		"Füllt Blöcke, die ganz von Straßen umschlossen sind, oder einen ",
-		"Streifen entlang einer Straße. Viertel unten wählen, dann klicken ",
-		"oder an der Straße entlang ziehen. N würfelt neu.",
-	],
-	&"house":
-	[
-		"Modell unten wählen. Klicken setzt es an die nächste Straße. ",
-		"R dreht, Alt setzt frei.",
-	],
-	&"green":
-	[
-		"1 Einzeln, 2 Pinsel, 3 Entfernen. Vorlage oder einzelnes Objekt unten wählen.",
-	],
-	&"terrain":
-	[
-		"Pinsel unten wählen und mit gedrückter Maus malen. ",
-		"„Erzeugen“ baut eine ganze Landschaft.",
-	],
-	&"demolish":
-	[
-		"Haus anklicken entfernt es, freie Stelle im Block leert den Block. ",
-		"Straßen: Werkzeug Straße → „Abriss“.",
-	],
+	&"select": "Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom",
+	&"street": "Klick: Punkt setzen · Rechtsklick: beenden · Umschalt+1–6: Form · Esc: abbrechen",
+	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
+	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
+	&"green": "Klick: setzen · Ziehen: Pinsel · Umschalt+1–4: Einzeln, Pinsel, Entfernen, Linie",
+	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
+	&"water": "Wasser: Fluss und See",
+	&"start": "Klick auf eine befahrbare Straße: dort startet das Spiel",
+	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
+	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
 }
+
+## What A does per tool on the gamepad (the rest of the pad line is the same everywhere).
+const PAD_ACTION := {
+	&"select": "wählen",
+	&"street": "Punkt setzen",
+	&"house": "setzen",
+	&"district": "Block füllen",
+	&"green": "setzen",
+	&"terrain": "formen",
+	&"start": "Start setzen",
+	&"stop": "Haltestelle",
+	&"demolish": "abreißen",
+}
+## Pad line in Xbox names ([PadGlyphs] shows the pad in use).
+const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte · L3: Übersicht"
+
+
+static func pad_of(id: StringName) -> String:
+	return PAD_LINE % str(PAD_ACTION.get(id, "–"))
 
 
 static func text_of(id: StringName) -> String:
-	return "".join(PackedStringArray(TEXTS.get(id, []) as Array))
+	return str(TEXTS.get(id, ""))
 
 
 ## Preview image of a building model ("group/model"); null without an image.

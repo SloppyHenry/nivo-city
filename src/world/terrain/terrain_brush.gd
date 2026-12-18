@@ -3,9 +3,33 @@ extends RefCounted
 ## Brush on the [HeightField]: raise, lower, smooth, flatten, water and ground type.
 ## Every stamp only changes cells in the circle and remembers the touched tiles.
 
-enum Mode { HEBEN, SENKEN, GLAETTEN, EBNEN, WASSER, WASSER_WEG, BODEN, ANGLEICHEN }
+enum Mode {
+	HEBEN,
+	SENKEN,
+	GLAETTEN,
+	EBNEN,
+	WASSER,
+	WASSER_WEG,
+	BODEN,
+	ANGLEICHEN,
+	HANG,
+	PLATEAU,
+	RAUSCHEN,
+	EROSION
+}
 const NAMES: Array[String] = [
-	"Heben", "Senken", "Glätten", "Ebnen", "Wasser", "Land", "Boden", "Angleichen"
+	"Heben",
+	"Senken",
+	"Glätten",
+	"Ebnen",
+	"Wasser",
+	"Land",
+	"Boden",
+	"Angleichen",
+	"Hang",
+	"Plateau",
+	"Rauschen",
+	"Erosion"
 ]
 ## Angleichen: share of the radius set exactly to the start height; outside it blends.
 const LEVEL_CORE := 0.7
@@ -13,6 +37,8 @@ const LEVEL_CORE := 0.7
 const STEP := 0.6
 ## Depth of the river bed in m (water cells are pushed down at least this far).
 const BED := -1.2
+## Heben/Senken: stamps per second that one [constant STEP] corresponds to (dose by time).
+const STEP_RATE := 12.0
 
 var field: HeightField
 var mode: Mode = Mode.HEBEN
@@ -24,6 +50,10 @@ var target := 0.0
 ## Cells under streets (1 = locked): height and water stay, like in Cities: Skylines.
 ## Empty: nothing locked.
 var locked := PackedByteArray()
+## Held time of the next stamp in s (Heben/Senken and the [TerrainSculpt] modes dose by it).
+var dose := 1.0 / STEP_RATE
+## Stroke state and kernels of smoothing, slope, plateau, noise and erosion.
+var sculpt := TerrainSculpt.new()
 
 
 ## Set up the brush (kind, radius in m, strength, ground type).
@@ -42,12 +72,13 @@ func stamp(p: Vector2) -> Rect2i:
 	box = box.intersection(Rect2i(0, 0, field.cols, field.rows))
 	if box.size.x <= 0 or box.size.y <= 0:
 		return Rect2i()
+	if mode == Mode.GLAETTEN or mode >= Mode.HANG:
+		return sculpt.stamp(self, p, box)
 	if (
 		ClassDB.class_exists(&"TerrainBrushNative")
 		and (
 			mode == Mode.HEBEN
 			or mode == Mode.SENKEN
-			or mode == Mode.GLAETTEN
 			or mode == Mode.EBNEN
 			or mode == Mode.ANGLEICHEN
 		)
@@ -62,38 +93,42 @@ func stamp(p: Vector2) -> Rect2i:
 			p,
 			radius,
 			int(mode),
-			strength,
+			_strength(),
 			target,
 			Vector2(HeightField.MIN_HEIGHT, HeightField.MAX_HEIGHT),
 			locked
 		)
 		field.mark_range(box)
 		return box
-	var src := field.heights.duplicate() if mode == Mode.GLAETTEN else PackedFloat32Array()
 	for iz: int in range(box.position.y, box.end.y):
 		for ix: int in range(box.position.x, box.end.x):
 			var d := field.center_of(ix, iz).distance_to(p)
 			if d <= radius:
-				_apply(ix, iz, 1.0 - smoothstep(0.0, radius, d), src)
+				_apply(ix, iz, 1.0 - smoothstep(0.0, radius, d))
 	field.mark_range(box)
 	return box
 
 
-func _apply(ix: int, iz: int, w: float, src: PackedFloat32Array) -> void:
+## Strength of one stamp: Heben/Senken scale with the held time, the others per stamp.
+func _strength() -> float:
+	if mode == Mode.HEBEN or mode == Mode.SENKEN:
+		return strength * dose * STEP_RATE
+	return strength
+
+
+func _apply(ix: int, iz: int, w: float) -> void:
 	var i := field.idx(ix, iz)
 	if mode != Mode.BODEN and i < locked.size() and locked[i] == 1:
 		return
 	match mode:
 		Mode.HEBEN:
-			field.heights[i] = minf(field.heights[i] + STEP * strength * w, HeightField.MAX_HEIGHT)
+			field.heights[i] = minf(
+				field.heights[i] + STEP * _strength() * w, HeightField.MAX_HEIGHT
+			)
 		Mode.SENKEN:
-			field.heights[i] = maxf(field.heights[i] - STEP * strength * w, HeightField.MIN_HEIGHT)
-		Mode.GLAETTEN:
-			var avg := 0.0
-			for dz: int in range(-1, 2):
-				for dx: int in range(-1, 2):
-					avg += src[field.idx(ix + dx, iz + dz)]
-			field.heights[i] = lerpf(field.heights[i], avg / 9.0, clampf(w * strength, 0.0, 1.0))
+			field.heights[i] = maxf(
+				field.heights[i] - STEP * _strength() * w, HeightField.MIN_HEIGHT
+			)
 		Mode.EBNEN:
 			field.heights[i] = lerpf(field.heights[i], target, clampf(w * strength * 1.5, 0.0, 1.0))
 		Mode.ANGLEICHEN:

@@ -33,7 +33,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
-| `segmente` | List `{id, a, b, class, kind, name, points}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). |
+| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. |
 | `gebiete` | List `{name, rect, polygon}`; `rect` = `[x0, z0, x1, z1]`, `polygon` = `[[x, z], …]`. |
 | `kanal` | `[x0, z0, x1, z1]` of the canal band, or an empty list. |
 | `plaetze` | List `{name, x, z, kind, radius, rx, ry, angle_deg}`; `kind`: `bw` (Broadway ellipse) or `rund` (round). |
@@ -109,6 +109,31 @@ maps instead of showing them flat). `MapValidator` checks dimensions, cell size,
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.
 
 **In the game:** water lies at −0.4 m (cells below that or with `wasser` = 1 are water). Streets and
-rails take their height from the grid (never below 0, smoothed, nodes fixed); the map does not store
-these heights, they are derived on load. Houses stand on the lowest point of their footprint.
-Embankments come from `ConformedHeight` in the terrain mesh.
+rails get a longitudinal profile (see "Street heights"). Houses stand on the lowest point of their
+footprint. Embankments and cuts come from `ConformedHeight` in the terrain mesh.
+
+## Street heights (`profil`, optional)
+
+A segment may carry its longitudinal profile:
+
+| Key | Content |
+|---|---|
+| `profil` | List `[s, y]` (at most 5,000 entries): `s` = distance in m from node `a` along the polyline (first entry 0, increasing, last entry = polyline length ± 0.5 m), `y` = absolute street height in m. Heights between entries are linear. |
+| `profil_hand` | `true` if the heights were set by the player (raised or lowered while building). |
+
+The node `y` is the height of the junction: every segment ending there starts at exactly this
+height. The `y` of the inner `points` is written to match the profile but only `profil` counts.
+
+**Loading:** a segment with a valid `profil` keeps these heights (also above or below the terrain:
+embankment, later bridge or tunnel); its nodes are fixed. Segments without one (all maps before this
+key, new streets on the terrain) are computed on load (`TerrainFollow`, Rust `StreetProfileNative`):
+terrain sampled every 4 m, never below 0, grade limited to the class limit (`max_steigung` or
+`StreetGrades`; rails 3.5 %), crests and sags rounded, one height per node chosen so that all edges
+keep their limit, a flat plateau on every arm of a junction with three or more arms. Where the limit
+can't follow the hillside, the street runs on an embankment or in a cut instead of getting steeper.
+A profile whose length doesn't match the polyline (geometry changed) is ignored.
+
+**Saving:** the build mode writes `profil` for every street and rail once the map has terrain or a
+raised street. Generating terrain drops all profiles without `profil_hand` (they are recomputed for
+the new terrain). The terrain brush doesn't change cells under streets, so stored profiles stay
+valid. Splitting a segment splits its profile.

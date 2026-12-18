@@ -60,6 +60,7 @@ func setup(
 	life.road.use_store(store, editor)
 	var city := scene.get_node("Buildings") as CityBuildings
 	tool.editor = editor
+	tool.lift.editor = editor
 	tool.preview = preview
 	tool.label = _label
 	tool.houses = city.placements
@@ -159,14 +160,21 @@ func input(event: InputEvent) -> bool:
 			tool.cancel()
 			return true
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo:
-		if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
-			tool.cancel()
-			return true
-		var i := key.physical_keycode - KEY_1
-		if i >= 0 and i < RoadBar.MODES.size() and not key.ctrl_pressed:
-			bar.select_mode(int(RoadBar.MODES[i][0]))
-			return true
+	return key != null and key.pressed and not key.echo and _key(key)
+
+
+## Keys: Esc cancels, Page Up/Down sets the height, 1… pick the mode.
+func _key(key: InputEventKey) -> bool:
+	if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
+		tool.cancel()
+		return true
+	if tool.lift.key(key.physical_keycode):
+		tool.refresh()
+		return true
+	var i := key.physical_keycode - KEY_1
+	if i >= 0 and i < RoadBar.MODES.size() and not key.ctrl_pressed:
+		bar.select_mode(int(RoadBar.MODES[i][0]))
+		return true
 	return false
 
 
@@ -186,6 +194,7 @@ func _on_rebuilt(tiles: Array, _lines: Array) -> void:
 
 ## Saves the open map through the session; without an ID, "Save as" follows.
 func save() -> void:
+	_store_profiles()
 	if session != null:
 		if session.save():
 			bar.set_status("gespeichert")
@@ -203,6 +212,13 @@ func save() -> void:
 		return
 	bar.set_status("Speichern fehlgeschlagen")
 	save_done.emit(false, "")
+
+
+## Street heights go into the map (`profil`) once they are more than flat.
+func _store_profiles() -> void:
+	var f := editor.follow
+	if f != null and (f.active or TerrainFollow.has_fixed(editor.plan)):
+		SegmentProfile.store(_map, editor.plan)
 
 
 static func _safe_name(raw: String) -> String:

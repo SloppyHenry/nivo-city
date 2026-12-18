@@ -23,8 +23,8 @@ var history: BuildHistory
 var store: RoadStore
 var provisional: RoadProvisional
 var ground := GroundHeight.new()
-## Terrain the street heights follow (null = flat).
-var follow: TerrainFollow
+## Terrain the street heights follow (inactive = flat; stored profiles still count).
+var follow := TerrainFollow.new()
 ## Number of terrain changes (the lane network must be rebuilt when playing).
 var terrain_edits := 0
 ## Duration of the last plan build in ms.

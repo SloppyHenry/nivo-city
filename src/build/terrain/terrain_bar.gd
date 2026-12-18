@@ -1,21 +1,28 @@
 class_name TerrainBar
 extends VBoxContainer
-## Neon-glass terrain dock bar matching the Map Editor mockup:
-## sleek brush/soil dropdowns, real neon-blue sliders for Size & Strength,
-## and compact grouped pills for Seed, Hills, Mountains, Valleys + Generate.
+## Slim terrain bar for the context bar: one row with the brush name and modes as icon
+## buttons ([TerrainModeRow]), the soil dropdown (only for "Boden"), size and strength (slider
+## for the mouse, − and + for the gamepad) and "Generator", which folds the generator row
+## (seed, hills, mountains, valleys, generate) open above. Every control is a button the
+## gamepad can reach ([BuildDockPad]); the focused brush's description shows in the status.
 
 signal brush_changed(mode: int, radius: float, strength: float, soil: int)
 signal generate_pressed(params: Dictionary)
 signal save_pressed
 
 const MODES: Array[String] = TerrainBrush.NAMES
+const AGAIN_MS := 400
 
-var _mode: OptionButton
+var _mode := TerrainModeRow.new()
 var _soil: OptionButton
+var _gen_row: HFlowContainer
 var _vals: Dictionary = {
 	"radius": 40.0, "staerke": 1.0, "seed": 1.0, "huegel": 0.5, "berge": 0.3, "taeler": 0.4
 }
 var _val_lbls: Dictionary = {}
+var _sliders: Dictionary = {}
+var _status_text := ""
+var _press_ms := -100000
 var _progress: ProgressBar
 var _warn: Label
 var _status: Label
@@ -23,37 +30,51 @@ var _status: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 3)
-	var row1 := HBoxContainer.new()
-	row1.add_theme_constant_override("separation", 5)
-	add_child(row1)
-	_mode = _make_dropdown(row1, MODES, 66.0)
-	_mode.set_item_tooltip(
-		TerrainBrush.Mode.ANGLEICHEN,
-		"Startpunkt anklicken und ziehen: die Höhe des Startpunkts wird übernommen"
-	)
-	_soil = _make_dropdown(row1, HeightField.SOIL_NAMES, 54.0)
-	_add_slider_pill(row1, "radius", "Größe", 4.0, 200.0, 4.0, true)
-	_add_slider_pill(row1, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 4)
-	add_child(row2)
-	_add_stepper_pill(row2, "seed", "Seed", 1.0, 99999.0, 1.0, true)
-	_add_stepper_pill(row2, "huegel", "Hügel", 0.0, 1.5, 0.1, false)
-	_add_stepper_pill(row2, "berge", "Berge", 0.0, 1.5, 0.1, false)
-	_add_stepper_pill(row2, "taeler", "Täler", 0.0, 1.5, 0.1, false)
+	_gen_row = _flow()
+	_gen_row.visible = false
+	_add_stepper_pill(_gen_row, "seed", "Seed", 1.0, 99999.0, 1.0, true)
+	_add_stepper_pill(_gen_row, "huegel", "Hügel", 0.0, 1.5, 0.1, false)
+	_add_stepper_pill(_gen_row, "berge", "Berge", 0.0, 1.5, 0.1, false)
+	_add_stepper_pill(_gen_row, "taeler", "Täler", 0.0, 1.5, 0.1, false)
 	var gen := NeonGlassStyle.nav_btn(
 		&"sparkle", "Erzeugen", false, func() -> void: generate_pressed.emit(params()), true
 	)
 	gen.custom_minimum_size = Vector2(56.0, 15.0)
-	row2.add_child(gen)
+	_gen_row.add_child(gen)
+	var row := _flow()
+	row.add_child(_mode)
+	_mode.mode_picked.connect(func(_i: int) -> void: _emit())
+	_mode.hint_changed.connect(_show_hint)
+	_soil = _make_dropdown(row, HeightField.SOIL_NAMES, 46.0)
+	_soil.visible = false
+	_add_slider_pill(row, "radius", "Größe", 4.0, 200.0, 4.0, true)
+	_add_slider_pill(row, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
+	var more := NeonGlassStyle.nav_btn(&"sparkle", "Generator", false, _toggle_gen, true)
+	more.tooltip_text = "Gelände erzeugen: Seed, Hügel, Berge, Täler"
+	more.name = "Generator"
+	row.add_child(more)
 	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(44.0, 8.0)
+	_progress.custom_minimum_size = Vector2(30.0, 8.0)
+	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_progress.show_percentage = false
 	_progress.visible = false
-	row2.add_child(_progress)
-	_warn = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.SIGNAL_YELLOW)
-	_status = NeonGlassStyle.lbl(row2, "", 5, NeonPalette.UI_TEXT_DIM)
+	row.add_child(_progress)
+	_warn = NeonGlassStyle.lbl(row, "", 5, NeonPalette.SIGNAL_YELLOW)
+	_status = NeonGlassStyle.lbl(row, "", 5, NeonPalette.UI_TEXT_DIM)
+	_status.clip_text = true
+	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_status.custom_minimum_size.x = 120.0
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	visible = false
+
+
+## A row that the context bar wraps at its width (Steam Deck: bigger frame, less room).
+func _flow() -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 4)
+	row.add_theme_constant_override("v_separation", 3)
+	add_child(row)
+	return row
 
 
 func params() -> Dictionary:
@@ -66,8 +87,23 @@ func params() -> Dictionary:
 
 
 func select_mode(i: int) -> void:
-	_mode.select(clampi(i, 0, MODES.size() - 1))
+	_mode.select(i)
 	_emit()
+
+
+func _toggle_gen() -> void:
+	if _again():
+		return
+	_gen_row.visible = not _gen_row.visible
+
+
+## True for a second press right after the first: the gamepad's A presses the focused button
+## through BuildPad (on press) and again through ui_accept (on release); that counts once.
+func _again() -> bool:
+	var now := Time.get_ticks_msec()
+	var twice := now - _press_ms < AGAIN_MS
+	_press_ms = now
+	return twice
 
 
 func set_progress(v: float) -> void:
@@ -82,7 +118,18 @@ func set_warning(lines: Array[String]) -> void:
 
 
 func set_status(text: String) -> void:
+	_status_text = text
 	_status.text = text
+
+
+## Description of the focused brush in the status (empty: back to the normal status).
+func _show_hint(text: String) -> void:
+	_status.text = text if not text.is_empty() else _status_text
+
+
+## Name of the brush the bar shows (chosen, focused or under the mouse).
+func shown_name() -> String:
+	return _mode.shown_name()
 
 
 func emit_now() -> void:
@@ -90,9 +137,8 @@ func emit_now() -> void:
 
 
 func _emit() -> void:
-	brush_changed.emit(
-		_mode.selected, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected
-	)
+	_soil.visible = _mode.mode == TerrainBrush.Mode.BODEN
+	brush_changed.emit(_mode.mode, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected)
 
 
 func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
@@ -132,6 +178,12 @@ func _add_slider_pill(
 	)
 	vl.custom_minimum_size.x = 18.0
 	_val_lbls[key] = vl
+	h.add_child(_tiny_btn("−", func() -> void: _nudge(key, -step, lo, hi, is_int)))
+	h.add_child(_slider(key, lo, hi, step, is_int))
+	h.add_child(_tiny_btn("+", func() -> void: _nudge(key, step, lo, hi, is_int)))
+
+
+func _slider(key: String, lo: float, hi: float, step: float, is_int: bool) -> HSlider:
 	var sl := HSlider.new()
 	sl.min_value = lo
 	sl.max_value = hi
@@ -140,7 +192,7 @@ func _add_slider_pill(
 	sl.focus_mode = Control.FOCUS_NONE
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sl.custom_minimum_size = Vector2(54.0, 10.0)
+	sl.custom_minimum_size = Vector2(40.0, 10.0)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(NeonPalette.SIDEWALK_JOINT, 0.45)
 	track.set_corner_radius_all(2)
@@ -155,10 +207,11 @@ func _add_slider_pill(
 	sl.value_changed.connect(
 		func(v: float) -> void:
 			_vals[key] = v
-			vl.text = _fmt(v, is_int)
+			(_val_lbls[key] as Label).text = _fmt(v, is_int)
 			_emit()
 	)
-	h.add_child(sl)
+	_sliders[key] = sl
+	return sl
 
 
 func _add_stepper_pill(
@@ -184,9 +237,13 @@ func _add_stepper_pill(
 
 
 func _nudge(key: String, delta: float, lo: float, hi: float, is_int: bool) -> void:
+	if _again():
+		return
 	var nv := clampf(float(_vals[key]) + delta, lo, hi)
 	_vals[key] = roundf(nv) if is_int else snappedf(nv, 0.1)
 	(_val_lbls[key] as Label).text = _fmt(float(_vals[key]), is_int)
+	if _sliders.has(key):
+		(_sliders[key] as HSlider).set_value_no_signal(float(_vals[key]))
 	_emit()
 
 

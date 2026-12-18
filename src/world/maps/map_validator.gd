@@ -168,6 +168,14 @@ static func _segment(s: Dictionary, ids: Dictionary) -> Array[String]:
 		if not p is Array or (p as Array).size() != 3 or not _all_num(p as Array):
 			err.append("points: [x, z, y] erwartet")
 			break
+	var prof: Variant = s.get("profil", [])
+	if not prof is Array or (prof as Array).size() > MAX_POINTS:
+		err.append("profil: Liste erwartet (höchstens %d)" % MAX_POINTS)
+		return err
+	for e: Variant in prof as Array:
+		if not e is Array or (e as Array).size() != 2 or not _all_num(e as Array):
+			err.append("profil: [s, y] erwartet")
+			break
 	return err
 
 

@@ -44,3 +44,12 @@ static func set_processing(on: bool, life: CityLife, nodes: Array) -> void:
 			n.visible = on
 	for n: Node in nodes:
 		n.process_mode = m
+
+
+## Play-HUD nodes that read the gamepad themselves ([PadHud]): they would turn LB/RB into
+## window keys while building, so they rest with the rest of the play mode.
+static func pad_huds(world: Node) -> Array:
+	var hud := world.get_node_or_null("Hud")
+	return (
+		[] if hud == null else hud.get_children().filter(func(n: Node) -> bool: return n is PadHud)
+	)

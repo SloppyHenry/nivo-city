@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/abnahme/b6_ready_test.gd
 ## Output "B6 INPUT ok|FEHLER <Name>", final line "B6 INPUT ERGEBNIS n/m".
 
+const B6Menu := preload("res://tools/dev/abnahme/b6_menu.gd")
 var _bm: Node = null
 var _b6: Object = null
 var _panel: Node = null
@@ -133,7 +134,7 @@ func _pick_spot() -> void:
 
 func _test_panel_neontal() -> void:
 	_check("Panel initial zu", not _panel_open())
-	_check("Prüfen-Knopf gefunden", await _click_button("Spielbereit prüfen (P)"))
+	_check("Prüfen im Menü Karte gefunden", await B6Menu.open_check(self))
 	await _frames(20)
 	_check("Panel per Maus geöffnet", _panel_open())
 	# Neontal v2 is healed: no errors, playing allowed.

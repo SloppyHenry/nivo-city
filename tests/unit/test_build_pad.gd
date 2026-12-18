@@ -17,14 +17,14 @@ func test_deadzone_scales_remainder() -> void:
 
 func test_tool_cycle_uses_dock_order() -> void:
 	var disabled := {}
-	assert_eq(BuildPad.next_tool(&"select", 1, disabled), &"start")
-	assert_eq(BuildPad.next_tool(&"start", -1, disabled), &"select")
+	assert_eq(BuildPad.next_tool(&"select", 1, disabled), &"street")
+	assert_eq(BuildPad.next_tool(&"street", -1, disabled), &"select")
 	assert_eq(BuildPad.next_tool(&"demolish", 1, disabled), &"select")
 
 
 func test_tool_cycle_skips_disabled() -> void:
-	var disabled := {&"start": true, &"stop": true, &"street": true, &"district": true}
-	assert_eq(BuildPad.next_tool(&"select", 1, disabled), &"house")
+	var disabled := {&"street": true, &"house": true, &"district": true}
+	assert_eq(BuildPad.next_tool(&"select", 1, disabled), &"green")
 	assert_eq(BuildPad.next_tool(&"select", -1, disabled), &"demolish")
 
 

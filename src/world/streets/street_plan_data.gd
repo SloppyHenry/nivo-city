@@ -16,6 +16,10 @@ class Poly:
 	var name: String = ""
 	## Points as Vector3 (x, y, z), y from the file or [GroundHeight].
 	var points: Array[Vector3] = []
+	## Index of the map segment (-1 = not from a map).
+	var seg: int = -1
+	## true: heights are a stored profile ([SegmentProfile]) and stay as they are.
+	var fixed: bool = false
 
 
 ## A square: center, kind and dimensions.

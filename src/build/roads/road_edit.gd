@@ -53,6 +53,13 @@ static func add_node(map: MapData, p: Vector2) -> int:
 	return id
 
 
+static func node_by_id(map: MapData, id: int) -> Dictionary:
+	for n: Dictionary in map.nodes:
+		if int(n["id"]) == id:
+			return n
+	return {}
+
+
 static func segment_by_id(map: MapData, id: int) -> Dictionary:
 	for s: Dictionary in map.segments:
 		if int(s["id"]) == id:
@@ -88,6 +95,7 @@ static func split_at(map: MapData, seg_id: int, p: Vector2) -> int:
 	second["id"] = _next_id(map.segments)
 	second["a"] = n
 	second["points"] = inner.slice(j + skip, inner.size())
+	SegmentProfile.split_segment(seg, [first, second], line, j, q, node_by_id(map, n))
 	map.segments[map.segments.find(seg)] = first
 	map.segments.append(second)
 	return n

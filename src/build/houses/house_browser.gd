@@ -25,13 +25,11 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	# Left of the properties panel, which keeps the house parameters.
-	offset_right = -(BuildDockLayout.MARGIN + BuildDockLayout.RIGHT_W + 5.0)
+	# Right edge below the top bar (the editor chooses houses on the context bar cards).
+	offset_right = -BuildDockLayout.MARGIN
 	offset_left = offset_right - WIDTH
 	offset_top = BuildDockLayout.SIDE_TOP
-	offset_bottom = -(
-		BuildDockLayout.MARGIN + BuildDockLayout.STATUS_H + BuildDockLayout.CATALOG_H + 9.0
-	)
+	offset_bottom = -BuildDockLayout.BOTTOM
 	add_theme_stylebox_override("panel", NeonMenuStyle.panel(5.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
