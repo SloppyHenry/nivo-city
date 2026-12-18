@@ -20,6 +20,11 @@ const TAXI_ANGEBOT := "taxi_angebot"
 const TAXI_PREIS := "taxi_preis"
 const TAXI_FAHRT := "taxi_fahrt"
 const TAXI_LOS := "taxi_los"
+## Own car ([OwnCarDesk]): getting in (`eigen` 1 = the own car, 0 = another), leaving it at
+## {x, z, yaw}, and the tow service to a kerb spot near home.
+const AUTO_EINSTEIGEN := "auto_einsteigen"
+const AUTO_ABSTELLEN := "auto_abstellen"
+const AUTO_HOLEN := "auto_holen"
 
 const REQUESTS := [
 	LADEN_STARTEN,
@@ -30,6 +35,9 @@ const REQUESTS := [
 	NAVI_ZIEL,
 	TAXI_ANGEBOT,
 	TAXI_FAHRT,
+	AUTO_EINSTEIGEN,
+	AUTO_ABSTELLEN,
+	AUTO_HOLEN,
 ]
 ## Answers only for the connection that asked.
 const PRIVATE := [STADTPLAN, GEBAEUDE, ORT, TAXI_PREIS, TAXI_LOS]
@@ -54,11 +62,16 @@ const FIELDS: Dictionary = {
 	TAXI_PREIS: {"anfrage_id": W, "spieler_id": T, "angebot": M},
 	TAXI_FAHRT: {"anfrage_id": W, "spieler_id": T, "x": N, "z": N},
 	TAXI_LOS: {"anfrage_id": W, "spieler_id": T, "fahrt": M},
+	AUTO_EINSTEIGEN: {"anfrage_id": W, "spieler_id": T, "eigen": W},
+	AUTO_ABSTELLEN: {"anfrage_id": W, "spieler_id": T, "x": N, "z": N, "yaw": N},
+	AUTO_HOLEN: {"anfrage_id": W, "spieler_id": T},
 }
 const OPTIONAL: Dictionary = {
 	NAVI_ZIEL: {"x": N, "z": N, "name": T, "loeschen": W},
 	NAVI_ROUTE: {"anfrage_id": W},
 	TAXI_FAHRT: {"name": T},
+	# Where the own car stands ([OwnCarDesk]).
+	GameMessage.PROFIL: {"geparkt": M},
 }
 
 
@@ -109,3 +122,22 @@ static func taxi_ride(
 	if not name.is_empty():
 		out["name"] = name
 	return out
+
+
+## Gets into a car: [param own] the own one (the server checks the distance) or another.
+static func board(request_id: int, player_id: String, own: bool) -> Dictionary:
+	return {
+		"typ": AUTO_EINSTEIGEN, "anfrage_id": request_id, "spieler_id": player_id, "eigen": int(own)
+	}
+
+
+## Left the own car at [param at] facing [param yaw].
+static func leave_car(request_id: int, player_id: String, at: Vector2, yaw: float) -> Dictionary:
+	return {
+		"typ": AUTO_ABSTELLEN,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"x": at.x,
+		"z": at.y,
+		"yaw": yaw,
+	}

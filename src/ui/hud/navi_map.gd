@@ -1,18 +1,21 @@
 class_name NaviMap
 extends PanelContainer
 ## Key M: the big navigation map in the game, north up. A click sets the goal, A drives to the
-## parked car, H home ([HomeMarker]), L to the nearest charging station, Delete clears the
-## route, the wheel zooms, dragging moves the map, Z centres on you. The same route as
-## NivOS Navi: the server computes it and sends it to the game and every app
-## ([MobilDesk]). Display and requests only.
+## parked car, B tows it to a kerb spot near home ([OwnCarDesk]), H home ([HomeMarker]), L to
+## the nearest charging station, Delete clears the route, the wheel zooms, dragging moves the
+## map, Z centres on you. The same route as NivOS Navi: the server computes it and sends it to
+## the game and every app ([MobilDesk]). Display and requests only.
 
 ## A request for the server: (request id, player id) -> message.
 signal requested(build: Callable)
 
 const KEY := KEY_M
 const TITLE := "NAVI  [M]"
-const HELP := "Klick: Ziel · A: Auto · H: Zuhause\nL: Ladesäule · Entf: löschen · Z: zu mir · Rad: Zoom"
-const PAD_HELP := "A: zum Auto · Y: Ladesäule · X: löschen\nRB: zu mir · B: schließen"
+const HELP := (
+	"Klick: Ziel · A: Auto · B: Auto herholen · H: Zuhause\n"
+	+ "L: Ladesäule · Entf: löschen · Z: zu mir · Rad: Zoom"
+)
+const PAD_HELP := "A: zum Auto · LB: Auto herholen · Y: Ladesäule\nX: löschen · RB: zu mir · B: schließen"
 const FONT_SIZE := 8
 ## North up: forward is -z.
 const NORTH := PI
@@ -113,6 +116,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_A:
 			if not _car.is_empty():
 				_go(Vector2(float(_car["x"]), float(_car["z"])), "Mein Auto")
+		KEY_B:
+			requested.emit(
+				func(id: int, player: String) -> Dictionary:
+					return MobilMessage.simple(MobilMessage.AUTO_HOLEN, id, player)
+			)
 		KEY_H:
 			if minimap.home != Vector2.INF:
 				_go(minimap.home, HomeMarker.LABEL)

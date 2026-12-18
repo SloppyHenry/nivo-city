@@ -196,3 +196,17 @@ static func on_route(points: Array, at: Vector2) -> PackedFloat64Array:
 	if not available():
 		return PackedFloat64Array([INF, 0.0, 0.0, 0.0])
 	return ClassDB.class_call_static(NATIVE, &"on_route", JSON.stringify(points), at.x, at.y)
+
+
+## Kerbside spots occupied at hour [param hour] (0..24) [{x, z, yaw, k, r, art}] (Rust
+## `parken.rs`); the same on every machine for the same [param seed].
+func parked_cars(hour: float, seed: int) -> Array:
+	var data: Variant = JSON.parse_string(str(_native.call(&"parked_cars", hour, seed)))
+	return data if data is Array else []
+
+
+## The never-occupied kerb spot nearest [param at] within [param range_m]: Vector3(x, z, yaw),
+## or Vector3.INF if there is none.
+func free_kerb_spot(at: Vector2, range_m: float, seed: int) -> Vector3:
+	var p: PackedFloat64Array = _native.call(&"free_kerb_spot", at.x, at.y, range_m, seed)
+	return Vector3(p[0], p[1], p[2]) if p.size() == 3 else Vector3.INF

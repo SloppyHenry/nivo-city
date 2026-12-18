@@ -8,16 +8,16 @@ Navi (installed for new players, free in the store for everyone else).
 ## The car
 
 Every player owns one electric car, `fahrzeuge` entry with `typ: "eauto"` and id `eauto`. It is
-added to every life that has none, so old saves get it too. It is the car the player drives: the
-game still lets you take any car on the road, and whichever you drive counts as yours (as before,
-the car you leave stays parked and the previous one disappears).
+added to every life that has none, so old saves get it too. Since Roadmap phase 16 it stands in
+the world as its own car (see "Own car and parked cars" below); a car taken from the traffic is
+only borrowed.
 
 | Field | Meaning |
 |---|---|
 | `wh` | energy left in Wh (new: full) |
 | `akku_max` | 40 000 Wh |
 | `akku` | percent, follows `wh` |
-| `x`, `z`, `abgestellt` | where it was left; `abgestellt` false while it is driven |
+| `x`, `z`, `yaw`, `abgestellt` | where and facing which way it was left; `abgestellt` false while it is driven |
 | `reichweite_m` | range in m, only in the view sent to the player |
 
 - **Driving** uses 2 Wh per metre, so a full battery lasts 20 km. The server counts the metres of
@@ -138,8 +138,38 @@ server have it; without it only `laden_beenden` works.
 
 ## Open
 
-- The own car is not placed in the world after a restart: the parked position is stored, but the game
-  spawns no car there yet. Phase 8 (calling the car) builds on it.
 - Stations are glowing placeholder pillars until there is a Blender model.
 - Route on one-way streets and turn restrictions: there are none in the network yet.
 - Taxis do not stop at red lights yet, and the taxi map has no gamepad control apart from N.
+
+## Own car and parked cars (Roadmap phase 16)
+
+Rules in Rust: `native/rust/src/leben/eigenes_auto.rs` (getting in, parking, tow service) and
+`native/rust/src/mobil/parken.rs` (kerbside spots). GDScript: `OwnCarDesk` on the server,
+`OwnCar`, `ParkedCars`, `RemoteParkedCars` in the game.
+
+- **Kerbside spots** come from the road network like the stations, so every machine has the same:
+  every 6.5 m on both sides of main roads, boulevards, collectors and grid streets, the car half on
+  the kerb. They keep clear of junctions (and their crosswalks), dead ends, bends, stations, taxi
+  stands, stops marked in the map and of any place where another road comes close (crossings,
+  bridges, underpasses: the car then always stands on the one road below it). Each spot has a fixed
+  rank; it is occupied while the rank is below the share of its road class and hour (grid streets
+  fill up at night, main roads by day). The game builds them when the world appears, at the
+  current hour, merged per 64 m cell (one draw call per cell and distance), lights off. They are
+  locked ("Abgeschlossen") and solid for the player's car.
+- **The own car** stands where the server says. A new car (or one whose owner lost the
+  connection while driving) is parked at its last position, a brand-new one at the free kerb spot
+  nearest the player. Getting in sends `auto_einsteigen {eigen: 1}`; the server only accepts it
+  within 8 m of the parked car. `{eigen: 0}` marks a borrowed car from the traffic: it books no
+  metres and does not move the own car. Getting out sends `auto_abstellen {x, z, yaw}` (at most
+  10 m from the last accepted position). Without these messages a car in mode `AUTO` counts as the
+  own one, as before. The own car never disappears; it blinks when its owner comes within 25 m on
+  foot and when it is locked.
+- **Tow service** `auto_holen` (key B in the big map, LB on the pad): 25 CR from cash, brings the
+  parked car to the never-occupied kerb spot nearest the own home (else nearest the player), within
+  300 m. Refused while driving, charging or when it already stands there.
+- **Others** see the own car where it stands: `profil` carries `geparkt {x, z, yaw}` and is sent
+  again whenever it changes. The server keeps AI traffic away from all parked own cars.
+- AI cars do not park in or out: that needs a lane change towards the kerb in the traffic
+  simulation and would change the traffic reference.
+
