@@ -35,6 +35,9 @@ func test_neontal_writes_byte_for_byte_as_before() -> void:
 	assert_false(d.has("zonen") or d.has("orte") or d.has("starts"), "keine neuen Schlüssel")
 	assert_eq(int(d["version"]), 2)
 	var parsed: Variant = JSON.parse_string(raw)
+	# The file predates stops; the writer has always added the empty list, nothing else.
+	assert_eq(d["haltepunkte"], [])
+	d.erase("haltepunkte")
 	assert_eq(JSON.stringify(d, "\t", false), JSON.stringify(parsed, "\t", false))
 
 

@@ -213,7 +213,7 @@ func _props() -> void:
 		if tool in [&"zones", &"places", &"start"]:
 			_dock.props.close()
 		return
-	var title := {&"zones": "Zone", &"places": "Ort", &"start": "Spielerstart"}[tool]
+	var title: String = {&"zones": "Zone", &"places": "Ort", &"start": "Spielerstart"}[tool]
 	_dock.props.open(title, rows, [["Löschen", delete]])
 
 

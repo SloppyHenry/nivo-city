@@ -65,14 +65,14 @@ func refresh(map: MapData, sel: Dictionary = {}) -> void:
 	for i: int in map.zones.size():
 		var z: Dictionary = map.zones[i]
 		var c: Color = ZONE_COLORS.get(str(z.get("art", "")), NeonPalette.MOON)
-		var lit := sel.get("kind") == "zone" and int(sel.get("index", -1)) == i
+		var lit: bool = sel.get("kind") == "zone" and int(sel.get("index", -1)) == i
 		_area(MapZones.polygon(z), c, lit, true)
 	for i: int in map.places.size():
-		var lit := sel.get("kind") == "place" and int(sel.get("index", -1)) == i
+		var lit: bool = sel.get("kind") == "place" and int(sel.get("index", -1)) == i
 		_place(map.places[i], lit)
 	var starts := MapStarts.all(map)
 	for i: int in starts.size():
-		var lit := sel.get("kind") == "start" and int(sel.get("index", -1)) == i
+		var lit: bool = sel.get("kind") == "start" and int(sel.get("index", -1)) == i
 		_start(starts[i], lit)
 	_lines.surface_add_vertex(Vector3.ZERO)  # a surface needs at least one vertex pair
 	_lines.surface_add_vertex(Vector3.ZERO)

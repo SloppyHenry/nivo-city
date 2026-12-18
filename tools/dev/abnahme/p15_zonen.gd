@@ -195,7 +195,7 @@ func _pick_spot() -> void:
 		var a: Vector3 = r.points[0]
 		var b: Vector3 = r.points[r.points.size() - 1]
 		if Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) > 200.0:
-			var i := r.points.size() / 2
+			var i: int = r.points.size() / 2
 			var mid: Vector3 = r.points[i]
 			var prev: Vector3 = r.points[maxi(i - 1, 0)]
 			spot = Vector2(mid.x, mid.z)

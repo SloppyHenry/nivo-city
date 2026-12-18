@@ -6,6 +6,8 @@ use super::input::{DRIVABLE, Input, Kind, Out};
 
 /// A zone is connected if a drivable street lies inside it or within this distance of its edge.
 pub const ZONE_REACH: f32 = 25.0;
+/// Corners are tested this far inside their polygon (m), so touching zones don't overlap.
+const INSET: f32 = 0.1;
 /// Sampling step along a zone edge in m.
 const EDGE_STEP: f32 = 10.0;
 
@@ -73,8 +75,18 @@ pub fn overlap(a: &[[f32; 2]], b: &[[f32; 2]]) -> Option<[f32; 2]> {
             }
         }
     }
+    // Corners pulled a little towards their centre, so shared edges don't count.
     let inner = |outer: &[[f32; 2]], inner: &[[f32; 2]]| {
-        inner.iter().copied().find(|p| contains(outer, *p))
+        let c = centre(inner);
+        inner
+            .iter()
+            .map(|p| {
+                let (dx, dz) = (c[0] - p[0], c[1] - p[1]);
+                let l = (dx * dx + dz * dz).sqrt().max(1e-6);
+                let k = INSET.min(l * 0.5) / l;
+                [p[0] + dx * k, p[1] + dz * k]
+            })
+            .find(|p| contains(outer, *p))
     };
     inner(a, b).or_else(|| inner(b, a))
 }
