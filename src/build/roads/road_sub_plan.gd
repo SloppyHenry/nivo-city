@@ -23,6 +23,7 @@ static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanDat
 	sub.roads = _runs_of(plan.roads, r)
 	sub.tracks = _runs_of(plan.tracks, r)
 	sub.bridges = _runs_of(plan.bridges, r)
+	sub.kind_index = plan.kind_index
 	return sub
 
 

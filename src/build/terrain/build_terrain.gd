@@ -23,6 +23,7 @@ var stroke := TerrainStroke.new()
 var view := TerrainView.new()
 var follow := TerrainFollow.new()
 var gen := TerrainGenerator.new()
+var landscape := LandscapeFlow.new()
 var queue := TerrainQueue.new()
 var encoder := TerrainEncodeJob.new()
 var bar := TerrainBar.new()
@@ -66,6 +67,7 @@ func setup(
 	scene.add_child(view)
 	dock.add_extra(bar)
 	bar.generate_pressed.connect(generate)
+	landscape.setup(self, roads, houses, dock)
 	bar.save_pressed.connect(roads.save)
 	roads.editor.rebuilt.connect(func(_t: Array, lines: Array) -> void: on_roads_rebuilt(lines))
 	bar.brush_changed.connect(brush.configure)
@@ -170,16 +172,13 @@ func _after_stamp() -> void:
 	last_stamp_ms = stroke.last_ms + float(Time.get_ticks_usec() - t0) / 1000.0
 
 
-## Starts the generator for the whole map (background, with progress).
+## Starts the generator for the whole map (background, with progress); [param params]
+## see [LandscapeParams].
 func generate(params: Dictionary) -> void:
 	if gen.is_running() or _down:
 		return
 	_gen_before = MapState.capture(_map)
-	gen.seed_value = int(params.get("seed", 1))
-	gen.hills = float(params.get("huegel", 0.5))
-	gen.mountains = float(params.get("berge", 0.3))
-	gen.valleys = float(params.get("taeler", 0.4))
-	gen.start(field)
+	landscape.start(gen, params)
 
 
 func _finish_generate() -> void:
@@ -198,8 +197,14 @@ func _finish_generate() -> void:
 ## Streets were rebuilt: recomputes slopes around the changed [lines] (xz).
 func on_roads_rebuilt(lines: Array) -> void:
 	if follow.active:
-		view.fine_plan = _roads.editor.plan
+		_view_plan()
 		view.mark_fine_lines(lines)
+
+
+## Plan of the fine stage and the tunnel mouths for the terrain.
+func _view_plan() -> void:
+	view.fine_plan = _roads.editor.plan
+	view.set_portals(TunnelPortal.of_plan(view.fine_plan, field))
 
 
 ## Undo/redo: reloads the grid from the map if the terrain differs.
@@ -246,7 +251,7 @@ func _changed(area: Rect2, near: Vector2) -> void:
 
 func _follow_roads(area: Rect2, near: Vector2, quick_n: int) -> void:
 	_roads.editor.terrain_changed(near, quick_n, area)
-	view.fine_plan = _roads.editor.plan
+	_view_plan()
 	_roads.prepare_graph()
 	warnings = TerrainFollow.warnings(_roads.editor.plan)
 	bar.set_warning(warnings)
