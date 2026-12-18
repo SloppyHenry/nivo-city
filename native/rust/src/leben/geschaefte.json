@@ -1,0 +1,85 @@
+{
+	"_doc": "Läden der Stadt (geschaeft.rs). 'modelle': Wortteile von Gebäudemodellen, die zu dieser Ladenart passen; die Arten wählen in dieser Reihenfolge, allgemeine Wörter wie 'laden' darum zuletzt. 'oeffnet'/'schliesst': Spielstunden, über Mitternacht erlaubt, gleich = immer offen. Waren: 'gegenstand' (Inventar), 'kleidung' (gehört dir danach, wird angezogen), 'friseur' (Dienst), 'platte' (Sammelstück). 'teil' = [Slot, Teil-ID] der Figur, 'farbe' = [Farbrolle, Index]. Der Ladenpreis liegt immer über dem Verkaufspreis aus gegenstaende.json.",
+	"platten_preis": 35,
+	"arten": [
+		{
+			"id": "kleidung", "name": "Modeladen", "schild": "MODE", "oeffnet": 10, "schliesst": 24, "anzahl": 3,
+			"modelle": ["kleidung", "boutique", "mode", "kosmetik"],
+			"sortiment": [
+				{"id": "bomber_lila", "art": "kleidung", "name": "Bomberjacke Lila", "preis": 120, "teil": ["jacke", "bomber"], "farbe": ["jacke", 4]},
+				{"id": "lederjacke_schwarz", "art": "kleidung", "name": "Lederjacke Nachtschwarz", "preis": 180, "teil": ["jacke", "leder"], "farbe": ["jacke", 8]},
+				{"id": "mantel_bordeaux", "art": "kleidung", "name": "Mantel Bordeaux", "preis": 240, "teil": ["jacke", "mantel"], "farbe": ["jacke", 1], "ansehen": 40},
+				{"id": "regenmantel_gruen", "art": "kleidung", "name": "Regenmantel Tannengrün", "preis": 90, "teil": ["jacke", "regenmantel"], "farbe": ["jacke", 5]},
+				{"id": "led_weste", "art": "kleidung", "name": "LED-Weste", "preis": 210, "teil": ["jacke", "weste_led"], "farbe": ["jacke", 0]},
+				{"id": "hoodie_rost", "art": "kleidung", "name": "Hoodie Rost", "preis": 60, "teil": ["oberteil", "hoodie"], "farbe": ["oberteil", 6]},
+				{"id": "hemd_hell", "art": "kleidung", "name": "Hemd Hellgrau", "preis": 45, "teil": ["oberteil", "hemd"], "farbe": ["oberteil", 7]},
+				{"id": "cargo_dunkel", "art": "kleidung", "name": "Cargohose Dunkel", "preis": 55, "teil": ["hose", "cargo"], "farbe": ["unterteil", 8]},
+				{"id": "hightops_rot", "art": "kleidung", "name": "High-Tops Rot", "preis": 85, "teil": ["schuhe", "hightop"], "farbe": ["schuhe", 9]},
+				{"id": "stiefel_braun", "art": "kleidung", "name": "Stiefel Braun", "preis": 95, "teil": ["schuhe", "stiefel"], "farbe": ["schuhe", 6]},
+				{"id": "cap_lila", "art": "kleidung", "name": "Cap Lila", "preis": 25, "teil": ["kopfbedeckung", "cap"], "farbe": ["kopfbedeckung", 4]},
+				{"id": "muetze_grau", "art": "kleidung", "name": "Mütze Grau", "preis": 20, "teil": ["kopfbedeckung", "muetze"], "farbe": ["kopfbedeckung", 3]}
+			]
+		},
+		{
+			"id": "schallplatten", "name": "Plattenladen", "schild": "VINYL", "oeffnet": 14, "schliesst": 4, "anzahl": 2,
+			"modelle": ["plattenladen", "platte", "musik", "buch", "galerie", "pfandhaus"],
+			"sortiment": []
+		},
+		{
+			"id": "friseur", "name": "Friseur", "schild": "FRISEUR", "oeffnet": 10, "schliesst": 24, "anzahl": 2,
+			"modelle": ["friseur", "salon", "tattoo", "kosmetik"],
+			"sortiment": [
+				{"id": "schnitt_kurz", "art": "friseur", "name": "Kurzhaarschnitt", "preis": 25, "teil": ["frisur", "kurz"]},
+				{"id": "schnitt_undercut", "art": "friseur", "name": "Undercut", "preis": 35, "teil": ["frisur", "undercut"]},
+				{"id": "schnitt_bob", "art": "friseur", "name": "Bob", "preis": 35, "teil": ["frisur", "bob"]},
+				{"id": "schnitt_locken", "art": "friseur", "name": "Locken", "preis": 45, "teil": ["frisur", "locken"]},
+				{"id": "schnitt_dutt", "art": "friseur", "name": "Dutt", "preis": 30, "teil": ["frisur", "dutt"]},
+				{"id": "schnitt_irokese", "art": "friseur", "name": "Irokese", "preis": 50, "teil": ["frisur", "irokese"]},
+				{"id": "schnitt_glatze", "art": "friseur", "name": "Glatze rasieren", "preis": 15, "teil": ["frisur", "glatze"]},
+				{"id": "farbe_schwarz", "art": "friseur", "name": "Färben: Schwarz", "preis": 30, "farbe": ["haar", 0]},
+				{"id": "farbe_blond", "art": "friseur", "name": "Färben: Blond", "preis": 30, "farbe": ["haar", 3]},
+				{"id": "farbe_silber", "art": "friseur", "name": "Färben: Silber", "preis": 40, "farbe": ["haar", 4]},
+				{"id": "farbe_pink", "art": "friseur", "name": "Färben: Neonpink", "preis": 55, "farbe": ["haar", 5]},
+				{"id": "farbe_violett", "art": "friseur", "name": "Färben: Violett", "preis": 55, "farbe": ["haar", 7]}
+			]
+		},
+		{
+			"id": "ramen", "name": "Ramen-Bar", "schild": "RAMEN", "oeffnet": 17, "schliesst": 6, "anzahl": 3,
+			"modelle": ["ramen", "nudel", "dimsum", "bbq", "teehaus", "imbiss", "diner"],
+			"sortiment": [
+				{"id": "ramen", "art": "gegenstand", "preis": 9},
+				{"id": "gyoza", "art": "gegenstand", "preis": 5},
+				{"id": "eistee", "art": "gegenstand", "preis": 3}
+			]
+		},
+		{
+			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3,
+			"modelle": ["supermarkt", "lebensmittel", "baecker", "marktzeile", "fischmarkt", "stadthaus_laden", "laden"],
+			"sortiment": [
+				{"id": "brot", "art": "gegenstand", "preis": 3},
+				{"id": "apfel", "art": "gegenstand", "preis": 2},
+				{"id": "wasser", "art": "gegenstand", "preis": 2},
+				{"id": "eistee", "art": "gegenstand", "preis": 3},
+				{"id": "schokoriegel", "art": "gegenstand", "preis": 2}
+			]
+		},
+		{
+			"id": "tierbedarf", "name": "Tierbedarf", "schild": "TIERBEDARF", "oeffnet": 8, "schliesst": 24, "anzahl": 2,
+			"modelle": ["tier", "zoo", "kraeuterladen", "laden"],
+			"sortiment": [
+				{"id": "tierfutter", "art": "gegenstand", "preis": 8},
+				{"id": "leckerli", "art": "gegenstand", "preis": 3},
+				{"id": "leine", "art": "gegenstand", "preis": 14}
+			]
+		},
+		{
+			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,
+			"modelle": [],
+			"sortiment": [
+				{"id": "limo", "art": "gegenstand", "preis": 2},
+				{"id": "wasser", "art": "gegenstand", "preis": 2},
+				{"id": "schokoriegel", "art": "gegenstand", "preis": 2}
+			]
+		}
+	]
+}

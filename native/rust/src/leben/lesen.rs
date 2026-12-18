@@ -179,6 +179,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     out.npc_auftrag = super::npc_auftrag::lesen(v);
     out.minispiel = super::minispiel::lesen(v);
     out.ladung = v.get("ladung").and_then(ladung);
+    super::geschaeft::lesen(v, &mut out);
     out
 }
 

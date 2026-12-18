@@ -1,0 +1,176 @@
+//! Where the shops of `geschaeft.rs` stand: every kind picks buildings whose model name fits
+//! (`modelle`), spread over the city; a kind without a fitting model takes another shop or
+//! building, so every map (also an uploaded or edited one) has every kind. Vending machines
+//! stand beside the doors of further buildings. Same buildings in any order, same shops.
+
+use serde::Serialize;
+
+use super::geschaeft::{ARTEN, AUTOMAT};
+use crate::sim::crowd_classify::classify;
+use crate::sim::crowd_places::Kind;
+
+/// One vending machine per this many buildings, within the limits.
+const GEBAEUDE_JE_AUTOMAT: usize = 20;
+const MIN_AUTOMATEN: usize = 2;
+const MAX_AUTOMATEN: usize = 24;
+/// Buildings a vending machine may stand at (no fountains, monuments …).
+const HAEUSER: [Kind; 6] = [
+    Kind::Building,
+    Kind::Home,
+    Kind::Shop,
+    Kind::Snack,
+    Kind::Food,
+    Kind::Bar,
+];
+/// The counter spot lies this far in front of the door (m).
+const VOR_DER_TUER: f64 = 1.5;
+/// A vending machine stands this far beside the door edge and out from the facade (m).
+const AUTOMAT_SEITE: f64 = 0.9;
+const AUTOMAT_VOR: f64 = 0.45;
+/// The spot to use a vending machine lies this far in front of it (m).
+const VOR_AUTOMAT: f64 = 0.9;
+
+/// A building's entrance: model ("group/name"), door point, outward direction, door width.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Gebaeude {
+    pub modell: String,
+    pub x: f64,
+    pub z: f64,
+    pub ox: f64,
+    pub oz: f64,
+    pub breite: f64,
+}
+
+/// A shop or vending machine in the city.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Ort {
+    /// Stable id from kind and position, the same on every client and the server.
+    pub id: String,
+    pub art: String,
+    /// Index into the buildings handed in.
+    pub gebaeude: usize,
+    /// Where the player stands to shop (m).
+    pub x: f64,
+    pub z: f64,
+    /// Where the vending machine itself stands (shops: the door).
+    pub px: f64,
+    pub pz: f64,
+    /// Facing out of the building.
+    pub ox: f64,
+    pub oz: f64,
+}
+
+fn ort(art: &str, i: usize, g: &Gebaeude) -> Ort {
+    let len = g.ox.hypot(g.oz).max(1e-9);
+    let (ox, oz) = (g.ox / len, g.oz / len);
+    let (mut px, mut pz) = (g.x, g.z);
+    let (x, z) = if art == AUTOMAT {
+        // The side away from where the crowd lingers (see `CityPlaces`).
+        let seite = g.breite * 0.5 + AUTOMAT_SEITE;
+        px += oz * seite + ox * AUTOMAT_VOR;
+        pz += -ox * seite + oz * AUTOMAT_VOR;
+        (px + ox * VOR_AUTOMAT, pz + oz * VOR_AUTOMAT)
+    } else {
+        (g.x + ox * VOR_DER_TUER, g.z + oz * VOR_DER_TUER)
+    };
+    Ort {
+        id: format!("{}@{}_{}", art, px.round() as i64, pz.round() as i64),
+        art: art.to_string(),
+        gebaeude: i,
+        x,
+        z,
+        px,
+        pz,
+        ox,
+        oz,
+    }
+}
+
+fn abstand(a: &Gebaeude, b: &Gebaeude) -> f64 {
+    (a.x - b.x).hypot(a.z - b.z)
+}
+
+/// From `kandidaten` (indices into `g`) the one farthest from all `schon`; ties keep the
+/// earlier one. With nothing chosen yet the first one.
+fn weitester(g: &[Gebaeude], kandidaten: &[usize], schon: &[usize]) -> Option<usize> {
+    let mut best: Option<(usize, f64)> = None;
+    for &k in kandidaten {
+        let d = schon
+            .iter()
+            .map(|&s| abstand(&g[k], &g[s]))
+            .fold(f64::INFINITY, f64::min);
+        if best.is_none_or(|(_, bd)| d > bd) {
+            best = Some((k, d));
+        }
+    }
+    best.map(|(k, _)| k)
+}
+
+/// Shops and vending machines for the buildings `g`.
+pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
+    let mut reihe: Vec<usize> = (0..g.len())
+        .filter(|&i| g[i].x.is_finite() && g[i].z.is_finite() && classify(&g[i].modell).is_some())
+        .collect();
+    reihe.sort_by(|&a, &b| {
+        (g[a].modell.as_str(), g[a].x, g[a].z)
+            .partial_cmp(&(g[b].modell.as_str(), g[b].x, g[b].z))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let mut frei = vec![true; g.len()];
+    let mut alle: Vec<usize> = Vec::new();
+    let mut out = Vec::new();
+    for art in ARTEN.iter().filter(|a| a.id != AUTOMAT) {
+        let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
+        let passend: Vec<usize> = reihe
+            .iter()
+            .copied()
+            .filter(|&i| frei[i] && art.modelle.iter().any(|w| name(i).contains(w.as_str())))
+            .collect();
+        let mut eigene: Vec<usize> = Vec::new();
+        while eigene.len() < art.anzahl {
+            let rest: Vec<usize> = passend.iter().copied().filter(|&i| frei[i]).collect();
+            let Some(i) = weitester(g, &rest, &eigene) else {
+                break;
+            };
+            frei[i] = false;
+            eigene.push(i);
+        }
+        if eigene.is_empty() {
+            let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
+            for gruppe in [&laden[..], &[Kind::Building][..]] {
+                let rest: Vec<usize> = reihe
+                    .iter()
+                    .copied()
+                    .filter(|&i| {
+                        frei[i] && classify(&g[i].modell).is_some_and(|k| gruppe.contains(&k))
+                    })
+                    .collect();
+                if let Some(i) = weitester(g, &rest, &alle) {
+                    frei[i] = false;
+                    eigene.push(i);
+                    break;
+                }
+            }
+        }
+        for &i in &eigene {
+            out.push(ort(&art.id, i, &g[i]));
+        }
+        alle.extend(eigene);
+    }
+    let gebaeude = reihe.len();
+    let anzahl = (gebaeude / GEBAEUDE_JE_AUTOMAT).clamp(MIN_AUTOMATEN, MAX_AUTOMATEN);
+    for _ in 0..anzahl {
+        let rest: Vec<usize> = reihe
+            .iter()
+            .copied()
+            .filter(|&i| frei[i] && classify(&g[i].modell).is_some_and(|k| HAEUSER.contains(&k)))
+            .collect();
+        let Some(i) = weitester(g, &rest, &alle) else {
+            break;
+        };
+        frei[i] = false;
+        alle.push(i);
+        out.push(ort(AUTOMAT, i, &g[i]));
+    }
+    out
+}
