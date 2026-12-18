@@ -9,7 +9,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::einrichtung::{
-    MAX_MOEBEL, MAX_WAENDE, Stueck, WandSegment, WohnungStand, lesen_stueck, lesen_wand, pruefen,
+    MAX_MOEBEL, MAX_WAENDE, Stueck, WandSegment, WohnungStand, as_i64, lesen_stueck, lesen_wand,
+    pruefen,
 };
 use super::moebel_katalog::{self as kat, RaumSpec};
 
@@ -204,7 +205,7 @@ fn lesen_eine(v: &Value) -> Option<Buchung> {
     Some(Buchung {
         ziel: text("ziel"),
         art,
-        betrag: v.get("betrag").and_then(Value::as_i64).unwrap_or(0).max(0),
+        betrag: as_i64(v.get("betrag")).unwrap_or(0).max(0),
         vorher: text("vorher"),
         moebel: list("moebel").iter().filter_map(lesen_stueck).collect(),
         waende: list("waende").iter().filter_map(lesen_wand).collect(),
@@ -288,6 +289,26 @@ mod tests {
         // and then the purchase below it, in full
         let first = tun(&mut w, json!({"art": "zuruecknehmen", "ziel": uid}), 0).unwrap();
         assert_eq!(first.erstattung, 180);
+    }
+
+    #[test]
+    fn stack_read_back_from_godot_json_keeps_the_money() {
+        // Godot's JSON turns every number into a float ("180.0").
+        let mut w = neu();
+        let r = tun(
+            &mut w,
+            json!({"art": "setzen", "teil": "sofa_solide", "x": 0.0, "z": 1.0}),
+            5000,
+        )
+        .unwrap();
+        let uid = r.stand.moebel[0].uid.clone();
+        let text = serde_json::to_string(&w)
+            .unwrap()
+            .replace("\"betrag\":180", "\"betrag\":180.0");
+        assert!(text.contains("180.0"));
+        let mut again = einrichtung::lesen(&serde_json::from_str(&text).unwrap());
+        let back = tun(&mut again, json!({"art": "zuruecknehmen", "ziel": uid}), 0).unwrap();
+        assert_eq!(back.erstattung, 180);
     }
 
     #[test]

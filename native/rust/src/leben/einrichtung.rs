@@ -753,7 +753,7 @@ fn clean_wand(raw: Option<&str>) -> String {
     }
 }
 
-fn as_i64(v: Option<&Value>) -> Option<i64> {
+pub(super) fn as_i64(v: Option<&Value>) -> Option<i64> {
     let v = v?;
     v.as_i64().or_else(|| {
         v.as_f64()

@@ -69,8 +69,7 @@ func set_grid_visible(on: bool) -> void:
 ## See-through preview of [param teil] at a local spot; red when [param ok] is false.
 func show_ghost(teil: String, pos: Vector3, rot: int, ok: bool) -> void:
 	if teil != _ghost_key:
-		for c: Node in _ghost_holder.get_children():
-			c.queue_free()
+		_drop_ghost()
 		_ghost_key = teil
 		var node := HomeFurnishing.instantiate_piece(teil)
 		if node != null:
@@ -81,6 +80,19 @@ func show_ghost(teil: String, pos: Vector3, rot: int, ok: bool) -> void:
 	var mat := _valid_mat if ok else _invalid_mat
 	for n: Node in _ghost_holder.find_children("*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).material_override = mat
+
+
+## Frees the preview piece; its meshes give the shared preview material back first
+## (otherwise the renderer reports a missing material while they go).
+func _drop_ghost() -> void:
+	for n: Node in _ghost_holder.find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).material_override = null
+	for c: Node in _ghost_holder.get_children():
+		c.queue_free()
+
+
+func _exit_tree() -> void:
+	_drop_ghost()
 
 
 func hide_ghost() -> void:
