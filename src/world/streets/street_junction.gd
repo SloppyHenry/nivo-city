@@ -66,6 +66,8 @@ static func _ensure(graph: StreetGraph) -> void:
 		list.append(cl)
 		for n: int in cl.nodes:
 			data[n] = _node_entry(shapes[n], cl, list.size() - 1, gone)
+	if StreetSweep.active():
+		StreetClusterMouths.fix(graph, list, shapes)
 	graph.junction_cache = {"data": data, "clusters": list, "absorbed": gone}
 
 
