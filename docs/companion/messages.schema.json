@@ -29,10 +29,54 @@
     {"$ref": "#/$defs/auto_orten"},
     {"$ref": "#/$defs/auto_holen"},
     {"$ref": "#/$defs/auto_ort"},
+    {"$ref": "#/$defs/haustier_holen"},
+    {"$ref": "#/$defs/haustier_aendern"},
+    {"$ref": "#/$defs/haustier_stand"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
     "anfrage_id": {"type": "integer"},
+    "haustier_holen": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "haustier_holen"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "haustier_aendern": {
+      "type": "object", "required": ["typ", "anfrage_id", "tier", "aktion"],
+      "properties": {"typ": {"const": "haustier_aendern"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}, "tier": {"type": "string", "minLength": 1, "maxLength": 40},
+        "aktion": {"enum": ["fuettern", "umbenennen", "aufenthalt"]},
+        "wert": {"type": "string", "maxLength": 40,
+          "description": "fuettern: tierfutter (default) or leckerli; umbenennen: the new name (1-16 letters, digits, space, -); aufenthalt: daheim or dabei"}},
+      "additionalProperties": false
+    },
+    "haustier": {
+      "type": "object",
+      "required": ["id", "art", "art_name", "name", "fell", "aufenthalt", "wohnt_in_wohnung", "mitnahme",
+        "hunger", "zuneigung", "laune", "hunger_pro_stunde", "zuneigung_pro_stunde", "seit", "aktionen", "futter"],
+      "properties": {"id": {"type": "string"}, "art": {"enum": ["hund", "katze", "maus", "esel", "igel"]},
+        "art_name": {"type": "string"}, "name": {"type": "string"}, "fell": {"type": ["string", "null"]},
+        "aufenthalt": {"enum": ["daheim", "dabei"]}, "wohnt_in_wohnung": {"type": "boolean"},
+        "mitnahme": {"enum": ["leine", "frei", "schulter"]},
+        "hunger": {"type": "number", "minimum": 0, "maximum": 100},
+        "zuneigung": {"type": "number", "minimum": 0, "maximum": 100},
+        "laune": {"enum": ["froh", "zufrieden", "hungrig", "traurig"]},
+        "hunger_pro_stunde": {"type": "number"}, "zuneigung_pro_stunde": {"type": "number"},
+        "seit": {"type": "integer"},
+        "aktionen": {"type": "array", "items": {"enum": ["umbenennen", "fuettern", "aufenthalt"]}},
+        "futter": {"type": "array", "items": {"enum": ["tierfutter", "leckerli"]}}}
+    },
+    "haustier_stand": {
+      "type": "object", "required": ["typ", "spieler_id", "tiere"],
+      "properties": {"typ": {"const": "haustier_stand"}, "spieler_id": {"type": "string"},
+        "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "tiere": {"type": "object", "required": ["zeit", "liste", "max", "vorrat"],
+          "properties": {"zeit": {"type": "integer", "description": "Unix seconds the values were settled at"},
+            "liste": {"type": "array", "items": {"$ref": "#/$defs/haustier"}},
+            "max": {"type": "integer"},
+            "vorrat": {"type": "object", "properties": {"tierfutter": {"type": "integer"}, "leckerli": {"type": "integer"}}}}}}
+    },
     "app": {"type": "string", "pattern": "^[a-z0-9_.-]{1,32}$"},
     "apps": {"type": "array", "items": {"$ref": "#/$defs/app"}, "maxItems": 64, "uniqueItems": true},
     "schicht_starten": {

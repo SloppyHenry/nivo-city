@@ -189,6 +189,8 @@ const DOG_FUR: Array[Color] = [
 	Color("c8903a"),
 	Color("8a8a92"),
 ]
+## Ginger fur of the players' cats ([PetParts]); the other furs are [constant DOG_FUR].
+const PET_FUR_GINGER := Color("a8622e")
 
 # --- UI -------------------------------------------------------------------
 const UI_TEXT := Color("e9e4ff")

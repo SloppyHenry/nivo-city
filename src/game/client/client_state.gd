@@ -27,6 +27,8 @@ var parking: Dictionary = ParkingSetting.of(null)
 ## Music player as [method MusicRules.view] shows it ({} without radio); `empfangen_ms` is the
 ## local clock (ms) at which it arrived, for the position.
 var music: Dictionary = {}
+## Own pets, section `tiere` ([PetRules]); {} without any.
+var pets: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
 var spot: Dictionary = {}
 
@@ -92,6 +94,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	parking = ParkingSetting.of(snapshot.get("parken"))
 	if snapshot.get("musik") is Dictionary:
 		_take_music(snapshot["musik"])
+	pets = sections.get("tiere", {})
 
 
 func _take_music(view: Dictionary) -> void:

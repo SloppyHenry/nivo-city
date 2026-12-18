@@ -225,7 +225,8 @@ static func _extra_of(type: String) -> Dictionary:
 	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, {}))
 	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
-	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, life))
+	var pet: Dictionary = PetMessage.FIELDS.get(type, life)
+	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, pet))
 
 
 ## Optional fields of [param type] from all message classes.
@@ -236,6 +237,7 @@ static func optional_of(type: String) -> Dictionary:
 	out.merge(MobilMessage.OPTIONAL.get(type, {}))
 	out.merge(HomeMessage.OPTIONAL.get(type, {}))
 	out.merge(WeatherMessage.OPTIONAL.get(type, {}))
+	out.merge(PetMessage.OPTIONAL.get(type, {}))
 	return out
 
 

@@ -54,4 +54,7 @@ static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
 	var parked := OwnCarRules.parked_spot(player.leben)
 	if not parked.is_empty():
 		out["geparkt"] = parked  # where the own car stands ([OwnCarDesk])
+	var pet := PetRules.shown(player.tiere)
+	if not pet.is_empty():
+		out["avatar"]["tier"] = pet  # pet along ([PetOthers])
 	return out
