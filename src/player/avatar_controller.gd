@@ -1,10 +1,14 @@
 class_name AvatarController
 extends Node3D
-## Player figure on foot: the [Avatar] from the own profile, camera like in third-person games.
+## Player figure on foot: the [Avatar] from the own profile, camera in third or first person.
 ##
-## WASD or left stick walk relative to the camera, the figure turns into the walking direction;
-## mouse or right stick rotate the camera, Shift runs. The figure stays at y = 0 and
-## is pushed out of the building lots [member lots].
+## WASD or left stick walk relative to the camera, the figure turns into the walking direction
+## (in first person it always faces the view); mouse or right stick rotate the camera, Shift
+## runs, G / View button switch the perspective. The figure stays at y = 0 and is pushed out
+## of the building lots [member lots].
+
+## First or third person switched (key G / View button, or the wheel at the ends).
+signal perspective_changed(first_person: bool)
 
 ## Walking and running speed in m/s.
 const WALK_SPEED: float = 1.8
@@ -98,17 +102,43 @@ func _physics_process(delta: float) -> void:
 	_follow(delta)
 
 
-## The mouse rotates the captured camera, the wheel changes the distance.
+## The mouse rotates the captured camera, the wheel changes the distance; zoomed all the way
+## in it goes into first person and out again. The view key switches directly.
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_view") or _is_view_key(event):
+		get_viewport().set_input_as_handled()
+		set_first_person(not camera.first_person)
+		return
 	var motion := event as InputEventMouseMotion
 	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		look_by(motion.screen_relative * MOUSE_SPEED)
 	var wheel := event as InputEventMouseButton
 	if wheel != null and wheel.pressed:
 		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			if camera.distance <= OrbitCamera.DIST_MIN and not camera.first_person:
+				set_first_person(true)
 			camera.zoom(-1.0)
 		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			camera.zoom(1.0)
+			if camera.first_person:
+				set_first_person(false)
+			else:
+				camera.zoom(1.0)
+
+
+## The car's view key (V) also switches on foot; on the pad its button runs, so keys only.
+static func _is_view_key(event: InputEvent) -> bool:
+	return event is InputEventKey and event.is_action_pressed("car_view")
+
+
+## Switches the camera between first and third person.
+func set_first_person(on: bool) -> void:
+	if camera == null or camera.first_person == on:
+		return
+	camera.set_first_person(on)
+	if on:
+		yaw = camera.yaw
+	_follow(0.0)
+	perspective_changed.emit(on)
 
 
 ## Rotates the camera by [param amount] (rad; positive y = mouse/stick down) with the mouse
@@ -125,7 +155,9 @@ func _turn(amount: Vector2, invert: bool) -> void:
 
 ## One movement step in direction [param dir] (length 0..1 = fraction of the speed).
 func step(delta: float, dir: Vector2, run: bool) -> void:
-	if dir.length() > 0.01:
+	if camera != null and camera.first_person:
+		yaw = camera.yaw
+	elif dir.length() > 0.01:
 		var turn := 1.0 - exp(-TURN_RATE * delta)
 		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
 	var speed: float = RUN_SPEED if run else WALK_SPEED
@@ -153,7 +185,8 @@ func _follow(delta: float) -> void:
 	camera.walls = walls
 	camera.follow(pivot, lots, delta, camera_clip)
 	if body != null and camera.is_inside_tree():
-		body.visible = camera.global_position.distance_to(pivot) >= 0.65
+		var near := camera.global_position.distance_to(pivot) < 0.65
+		body.visible = not (near or camera.first_person)
 
 
 ## Indoors [member blocker] decides the position, outdoors the lots.

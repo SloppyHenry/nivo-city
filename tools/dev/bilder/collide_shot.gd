@@ -36,12 +36,10 @@ func _process(_delta: float) -> bool:
 	return _frames > LAST_SHOT
 
 
-## Takes over the middle car, otherwise the first car in the city.
+## Takes over the first car in the city.
 func _take(drive: Node) -> void:
-	drive.take_center()
-	if drive.car == null:
-		var city: Node = current_scene.find_child("City", true, false)
-		drive.start(city.vehicles.vehicles[0])
+	var city: Node = current_scene.find_child("City", true, false)
+	drive.start(city.vehicles.vehicles[0])
 
 
 ## Smallest distance of the player car to a car or a person in m.

@@ -52,10 +52,10 @@ var state := ClientState.new()
 var server_time := ServerTime.new()
 ## Account session on this server ([SessionStore]).
 var token: String = ""
-## false: the server doesn't let this player into the bird view, so don't report.
-var may_fly: bool = true
 ## true: don't report movements yet (the figure isn't placed properly yet).
 var holding: bool = false
+## The next report is a placement (loading, back from the editor), not a walk.
+var jump_next: bool = false
 ## Checksum of the own map; "" = don't check (same process).
 var map_checksum: String = ""
 ## Figure requested with `hallo`; {} = the one the server knows.
@@ -124,6 +124,8 @@ func _process(delta: float) -> void:
 		)
 		if not place.is_empty():
 			msg["ort"] = place
+		if report.get("jump", false):
+			msg["sprung"] = 1
 		_link.send_request(msg)
 
 
@@ -135,9 +137,10 @@ func send_chat(text: String) -> void:
 
 
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
-	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
+	if holding:
 		return
-	_movement.offer(pos, yaw, mode)
+	_movement.offer(pos, yaw, mode, jump_next)
+	jump_next = false
 
 
 ## Asks the server for a test booking; it refuses outside debug builds.

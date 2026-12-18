@@ -58,7 +58,7 @@ func test_latest_report_wins_but_mode_changes_stay() -> void:
 	var throttle := MovementThrottle.new()
 	throttle.offer(Vector2(1, 0), 0.0, M.AUTO)
 	throttle.offer(Vector2(2, 0), 0.0, M.AUTO)
-	throttle.offer(Vector2(3, 0), 0.0, M.VOGEL)
+	throttle.offer(Vector2(3, 0), 0.0, M.FUSS)
 	throttle.offer(Vector2(4, 0), 0.0, M.AUTO)
 	var got: Array[float] = []
 	for i: int in 30:
@@ -98,7 +98,7 @@ func test_nothing_is_reported_before_welcome() -> void:
 
 func test_return_from_build_mode_is_no_jump() -> void:
 	_travel(Vector2.ZERO, 10.0, 1.0, M.AUTO)
-	_client.report_movement(Vector2(0, 0), 0.0, M.VOGEL)
+	_client.jump_next = true
 	_client.report_movement(Vector2(800, 800), 0.0, M.AUTO)
 	for i: int in 30:
 		_step()

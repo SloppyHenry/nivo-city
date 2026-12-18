@@ -24,8 +24,8 @@ var clock := GameClock.new()
 ## Unix seconds for shifts; tests set their own.
 var wall_clock: Callable = LifeRules.unix_now
 var allow_test_booking: bool = false  # test bookings by the local player (developer builds)
-## May the local player use the bird view? In multiplayer only in developer builds. Guests never.
-var local_may_fly: bool = true
+## May the local player jump (loading, editor)? In multiplayer only in debug builds, guests never.
+var local_free_jumps: bool = true
 ## Spawn point of new players in multiplayer ([ServerSpawn]); {} in single player.
 var spawn: Dictionary = {}
 var homes: Array[Dictionary] = []  # apartments with doors ([ServerHomes]); empty: [member spawn]
@@ -264,9 +264,9 @@ func online() -> Array[PlayerRecord]:
 	return out
 
 
-## true if [param player_id] may fly freely (bird view, any distance).
-func may_fly(player_id: String) -> bool:
-	return player_id == GameMessage.LOCAL_PLAYER and local_may_fly
+## true if [param player_id] may jump any distance.
+func free_jumps(player_id: String) -> bool:
+	return player_id == GameMessage.LOCAL_PLAYER and local_free_jumps
 
 
 ## Accepts or rejects a position; accepted ones get no response.
@@ -275,11 +275,10 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	var no := MovementRules.refusal(player, pos, mode, may_fly(player.id))
+	var no := MovementRules.refusal(player, pos, mode)
 	if not no.is_empty():
 		return _reject(msg, player, no)
-	# The first report counts too if the server knows the spot.
-	var known := player.has_position or player.has_spot and not may_fly(player.id)
+	var known := MovementRules.checked(player, msg, free_jumps(player.id))
 	if known and not MovementCheck.allow(player, pos, mode, _time):
 		var way := player.position.distance_to(pos)
 		return _reject(msg, player, "Sprung um %.1f m" % way)

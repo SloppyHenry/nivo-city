@@ -1,5 +1,5 @@
 extends SceneTree
-## Mode switch test: bird → on foot (walk, run) → car → on foot → bird,
+## Mode switch test: on foot (walk, run) → car → on foot → first person,
 ## one image each to .tmp/shots/e4_modus_*.png. Dynamically typed (see drive_driver).
 
 var _f: int = 0
@@ -27,7 +27,7 @@ func _process(_delta: float) -> bool:
 	_f += 1
 	if _f == 60:
 		_modes = current_scene.get_node("PlayerModeSwitch")
-		_press(&"toggle_walk")
+		_modes.put(_modes.spot(), 0.0, 1)
 	elif _f >= 61 and _f < 240:
 		Input.action_press(&"car_forward")
 		if _f > 150:
@@ -42,9 +42,9 @@ func _process(_delta: float) -> bool:
 		_press(&"enter_car")
 	elif _f == 360:
 		_shot("ausgestiegen")
-		_press(&"toggle_walk")
+		_press(&"toggle_view")
 	elif _f == 420:
-		_shot("vogel")
+		_shot("ich")
 		return true
 	return false
 

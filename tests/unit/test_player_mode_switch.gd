@@ -1,16 +1,39 @@
 extends "res://tests/test_case.gd"
-## Tests for the mode switch bird / on foot / car and the player figure.
+## Tests for the mode switch on foot / car, the perspective and the player figure.
 
 const M := PlayerModeSwitch.Mode
 const W := PlayerModeSwitch.Wish
 const DT: float = 0.1
 
 
-## G switches bird ↔ on foot and takes you from the car into the bird.
-func test_walk_toggle() -> void:
-	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.WALK, false), M.FUSS, "Vogel → Fuß")
-	assert_eq(PlayerModeSwitch.next(M.FUSS, W.WALK, false), M.VOGEL, "Fuß → Vogel")
-	assert_eq(PlayerModeSwitch.next(M.AUTO, W.WALK, false), M.VOGEL, "Auto → Vogel")
+## Mode numbers stay as in old saves; 0 (the former bird view) is no mode any more.
+func test_mode_numbers() -> void:
+	assert_eq([int(M.FUSS), int(M.AUTO), int(M.TAXI)], [1, 2, 3])
+	assert_false(PlayerModeRules.is_mode(0), "Vogel weg")
+	assert_true(PlayerModeRules.is_mode(M.FUSS))
+
+
+## The orbit camera switches into first person at eye height and back.
+func test_first_person_camera() -> void:
+	var cam := OrbitCamera.new()
+	cam.pitch = OrbitCamera.PITCH_MIN
+	cam.set_first_person(true)
+	cam.look(0.0, -2.0)
+	assert_almost_eq(cam.pitch, OrbitCamera.FP_PITCH_MIN, 1e-4, "tiefer schauen")
+	cam.set_first_person(false)
+	assert_almost_eq(cam.pitch, OrbitCamera.PITCH_MIN, 1e-4, "Grenze 3. Person")
+	cam.free()
+
+
+## In first person the figure faces the view, even when walking sideways.
+func test_first_person_faces_view() -> void:
+	var a := AvatarController.new()
+	a.setup([] as Array[Rect2])
+	a.camera.set_first_person(true)
+	a.camera.yaw = 1.0
+	a.step(DT, Vector2(1, 0), false)
+	assert_almost_eq(a.yaw, 1.0, 1e-4)
+	a.free()
 
 
 ## C/E only boards with a car in range; exiting leads on foot.
@@ -18,7 +41,6 @@ func test_car_enter_exit() -> void:
 	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, true), M.AUTO, "einsteigen")
 	assert_eq(PlayerModeSwitch.next(M.FUSS, W.CAR, false), M.FUSS, "kein Auto nah")
 	assert_eq(PlayerModeSwitch.next(M.AUTO, W.CAR, false), M.FUSS, "aussteigen")
-	assert_eq(PlayerModeSwitch.next(M.VOGEL, W.CAR, false), M.AUTO, "Vogel: Bildmitte")
 
 
 ## Mode switch and settings share no key with the camera.
@@ -29,7 +51,7 @@ func test_mode_keys_leave_camera_alone() -> void:
 			for code: int in _keys(action):
 				camera[code] = action
 	assert_true(camera.has(KEY_V), "V kippt die Kamera")
-	for action: StringName in [&"toggle_walk", &"toggle_drive", &"open_settings"]:
+	for action: StringName in [&"toggle_view", &"toggle_drive", &"open_settings"]:
 		for code: int in _keys(action):
 			assert_false(camera.has(code), "%s: %s" % [action, OS.get_keycode_string(code)])
 
@@ -42,10 +64,10 @@ func _keys(action: StringName) -> Array[int]:
 	return codes
 
 
-## Esc leads from every mode into the bird.
-func test_bird_from_all() -> void:
-	for m: PlayerModeSwitch.Mode in [M.VOGEL, M.FUSS, M.AUTO]:
-		assert_eq(PlayerModeSwitch.next(m, W.BIRD, true), M.VOGEL, "Vogel")
+## Without a wish the mode stays.
+func test_no_wish_keeps_mode() -> void:
+	for m: PlayerModeSwitch.Mode in [M.FUSS, M.AUTO, M.TAXI]:
+		assert_eq(PlayerModeSwitch.next(m, W.NONE, true), m)
 
 
 ## Nearest car in range.

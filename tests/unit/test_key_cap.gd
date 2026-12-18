@@ -3,9 +3,9 @@ extends "res://tests/test_case.gd"
 
 
 func test_join_and_split_round_trip() -> void:
-	var pairs := [["WASD", "laufen"], ["G/ESC", "Vogel"]]
+	var pairs := [["WASD", "laufen"], ["G", "Ich/3. Person"]]
 	var text := KeyCap.join(pairs)
-	assert_eq(text, "WASD: laufen · G/ESC: Vogel")
+	assert_eq(text, "WASD: laufen · G: Ich/3. Person")
 	assert_eq(KeyCap.split(text), pairs)
 
 

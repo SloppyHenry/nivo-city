@@ -29,7 +29,7 @@ var connected: bool = false
 var has_position: bool = false
 var position := Vector2.ZERO
 var yaw: float = 0.0
-var mode: int = PlayerModeSwitch.Mode.VOGEL
+var mode: int = PlayerModeSwitch.Mode.FUSS
 ## true if a position was ever accepted or taken over from the world state.
 var has_spot: bool = false
 ## Place indoors ([ServerPlace]); {} outdoors.
