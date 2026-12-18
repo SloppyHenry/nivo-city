@@ -54,9 +54,7 @@ func _physics_process(delta: float) -> void:
 	for id: String in _pets:
 		var pet := _pets[id]
 		var fig := others.figure(id)
-		var on_foot := (
-			fig != null and fig.visible and fig.mode == PlayerModeSwitch.Mode.FUSS
-		)
+		var on_foot := fig != null and fig.visible and fig.mode == PlayerModeSwitch.Mode.FUSS
 		pet.set_shown(on_foot)
 		if on_foot:
 			pet.follow(fig.position, fig.rotation.y, pet.speed_of(fig.position, delta), delta)

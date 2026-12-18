@@ -32,11 +32,21 @@ func setup(p_shown: Dictionary, seed: int) -> void:
 	body = PetBody.new()
 	body.name = "Tier"
 	add_child(body)
-	body.setup(str(shown.get("art", "hund")), str(shown.get("fell", "")), mode == "leine",
-		str(kind.get("laut", "")))
+	body.setup(
+		str(shown.get("art", "hund")),
+		str(shown.get("fell", "")),
+		mode == "leine",
+		str(kind.get("laut", ""))
+	)
 	_walk = ClassDB.instantiate(NATIVE)
-	_walk.call(&"setup", str(kind.get("eigenheit", "")), float(kind.get("tempo", 1.0)),
-		float(kind.get("groesse", 1.0)), mode == "leine", seed)
+	_walk.call(
+		&"setup",
+		str(kind.get("eigenheit", "")),
+		float(kind.get("tempo", 1.0)),
+		float(kind.get("groesse", 1.0)),
+		mode == "leine",
+		seed
+	)
 
 
 ## Follows a figure standing at [param feet] facing [param yaw]; [param speed] in m/s.
@@ -44,7 +54,9 @@ func follow(feet: Vector3, yaw: float, speed: float, delta: float) -> void:
 	if _walk == null:
 		return
 	var heading := Vector2(sin(yaw), cos(yaw))
-	var out: PackedFloat32Array = _walk.call(&"step", Vector2(feet.x, feet.z), heading, speed, delta)
+	var out: PackedFloat32Array = _walk.call(
+		&"step", Vector2(feet.x, feet.z), heading, speed, delta
+	)
 	if out.size() < 4:
 		return
 	var basis := Basis(Vector3.UP, yaw)

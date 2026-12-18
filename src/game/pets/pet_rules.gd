@@ -66,7 +66,7 @@ static func act(
 	if not available():
 		return {}
 	var raw := JSON.stringify(pets)
-	var text := ClassDB.class_call_static(
+	var text: Variant = ClassDB.class_call_static(
 		NATIVE, &"act", raw, JSON.stringify(life), action, id, JSON.stringify(wish), now
 	)
 	return _parse(text)

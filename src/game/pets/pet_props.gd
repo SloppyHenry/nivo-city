@@ -39,7 +39,9 @@ static func basket() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Koerbchen"
 	root.add_child(_disc(BASKET_RADIUS, BASKET_HEIGHT, _mat(NeonPalette.DOG_FUR[3], 0.0)))
-	var cushion := _disc(BASKET_RADIUS * 0.8, BASKET_HEIGHT * 0.6, _mat(NeonPalette.SCHEME_PINK_LIGHT, 0.0))
+	var cushion := _disc(
+		BASKET_RADIUS * 0.8, BASKET_HEIGHT * 0.6, _mat(NeonPalette.SCHEME_PINK_LIGHT, 0.0)
+	)
 	cushion.position.y = 0.03
 	root.add_child(cushion)
 	var bowl := _disc(BOWL_RADIUS, BOWL_HEIGHT, _mat(NeonPalette.METAL, 0.0))

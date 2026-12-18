@@ -159,7 +159,9 @@ func _add_pet(pet: Dictionary, spot: Vector2) -> void:
 	body.name = "Tier_%s" % str(pet["id"])
 	_props.add_child(body)
 	var fur := int(pet.get("fell", 0))
-	body.setup(str(pet["art"]), str(furs[fur]) if fur < furs.size() else "", false, str(kind["laut"]))
+	body.setup(
+		str(pet["art"]), str(furs[fur]) if fur < furs.size() else "", false, str(kind["laut"])
+	)
 	var basket := _basket.global_position
 	var out := _room.global_basis * _room.door_outward()
 	var along := Vector3(-out.z, 0.0, out.x)

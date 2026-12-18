@@ -12,12 +12,15 @@ static func pet_line(pet: Dictionary) -> String:
 	var place := str(PLACE.get(str(pet.get("ort", "")), ""))
 	if place == PLACE["daheim"] and not bool(pet.get("wohnung", true)):
 		place = OUTSIDE
-	return "%s · %s · %s · %s" % [
-		str(pet.get("name", "")),
-		str(pet.get("art_name", "")),
-		str(PetRules.MOODS.get(str(pet.get("laune", "")), "")),
-		place,
-	]
+	return (
+		"%s · %s · %s · %s"
+		% [
+			str(pet.get("name", "")),
+			str(pet.get("art_name", "")),
+			str(PetRules.MOODS.get(str(pet.get("laune", "")), "")),
+			place,
+		]
+	)
 
 
 ## Needs as bars: hunger and affection in percent.

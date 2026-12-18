@@ -10,9 +10,15 @@ const SHAPES: Dictionary = {
 	{
 		"voxel": 0.08,
 		"grid": Vector3i(5, 7, 10),
-		"fur": [[Vector3i(1, 0, 2), Vector3i(3, 1, 7)], [Vector3i(1, 1, 7), Vector3i(3, 3, 9)],
-			[Vector3i(1, 4, 8), Vector3i(1, 4, 8)], [Vector3i(3, 4, 8), Vector3i(3, 4, 8)],
-			[Vector3i(2, 1, 1), Vector3i(2, 1, 1)], [Vector3i(2, 1, 0), Vector3i(2, 4, 0)]],
+		"fur":
+		[
+			[Vector3i(1, 0, 2), Vector3i(3, 1, 7)],
+			[Vector3i(1, 1, 7), Vector3i(3, 3, 9)],
+			[Vector3i(1, 4, 8), Vector3i(1, 4, 8)],
+			[Vector3i(3, 4, 8), Vector3i(3, 4, 8)],
+			[Vector3i(2, 1, 1), Vector3i(2, 1, 1)],
+			[Vector3i(2, 1, 0), Vector3i(2, 4, 0)]
+		],
 		"glow": [Vector3i(1, 2, 9), Vector3i(3, 2, 9)],
 		"dark": [Vector3i(2, 1, 9)],
 		"legs": 2,
@@ -22,8 +28,13 @@ const SHAPES: Dictionary = {
 	{
 		"voxel": 0.03,
 		"grid": Vector3i(4, 4, 9),
-		"fur": [[Vector3i(0, 0, 2), Vector3i(3, 2, 5)], [Vector3i(1, 0, 6), Vector3i(2, 1, 7)],
-			[Vector3i(0, 2, 6), Vector3i(0, 3, 6)], [Vector3i(3, 2, 6), Vector3i(3, 3, 6)]],
+		"fur":
+		[
+			[Vector3i(0, 0, 2), Vector3i(3, 2, 5)],
+			[Vector3i(1, 0, 6), Vector3i(2, 1, 7)],
+			[Vector3i(0, 2, 6), Vector3i(0, 3, 6)],
+			[Vector3i(3, 2, 6), Vector3i(3, 3, 6)]
+		],
 		"light": [[Vector3i(2, 0, 0), Vector3i(2, 0, 1)], [Vector3i(1, 0, 8), Vector3i(2, 0, 8)]],
 		"dark": [Vector3i(1, 1, 8), Vector3i(2, 1, 8)],
 		"legs": 1,
@@ -33,9 +44,15 @@ const SHAPES: Dictionary = {
 	{
 		"voxel": 0.1,
 		"grid": Vector3i(5, 10, 14),
-		"fur": [[Vector3i(1, 0, 3), Vector3i(3, 3, 9)], [Vector3i(1, 3, 9), Vector3i(3, 5, 10)],
-			[Vector3i(1, 5, 10), Vector3i(3, 6, 12)], [Vector3i(1, 7, 11), Vector3i(1, 9, 11)],
-			[Vector3i(3, 7, 11), Vector3i(3, 9, 11)], [Vector3i(2, 1, 2), Vector3i(2, 3, 2)]],
+		"fur":
+		[
+			[Vector3i(1, 0, 3), Vector3i(3, 3, 9)],
+			[Vector3i(1, 3, 9), Vector3i(3, 5, 10)],
+			[Vector3i(1, 5, 10), Vector3i(3, 6, 12)],
+			[Vector3i(1, 7, 11), Vector3i(1, 9, 11)],
+			[Vector3i(3, 7, 11), Vector3i(3, 9, 11)],
+			[Vector3i(2, 1, 2), Vector3i(2, 3, 2)]
+		],
 		"light": [[Vector3i(1, 5, 13), Vector3i(3, 6, 13)], [Vector3i(1, 0, 4), Vector3i(3, 0, 8)]],
 		"mane": [[Vector3i(2, 6, 9), Vector3i(2, 7, 10)], [Vector3i(2, 0, 2), Vector3i(2, 0, 2)]],
 		"dark": [Vector3i(1, 6, 12), Vector3i(3, 6, 12)],

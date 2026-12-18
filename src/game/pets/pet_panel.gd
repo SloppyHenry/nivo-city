@@ -9,6 +9,8 @@ signal requested(build: Callable)
 signal closed
 
 const WIDTH := 400.0
+## Upper edge relative to the screen centre (UI pixels of the 640 × 360 grid).
+const TOP := -170.0
 const FOOD := "tierfutter"
 const TREAT := "leckerli"
 
@@ -33,7 +35,10 @@ func _init() -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.custom_minimum_size = Vector2(WIDTH, 0)
-	panel.position = Vector2(-WIDTH * 0.5, -150)
+	panel.offset_left = -WIDTH * 0.5
+	panel.offset_right = WIDTH * 0.5
+	panel.offset_top = TOP
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)

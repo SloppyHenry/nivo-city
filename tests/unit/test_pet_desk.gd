@@ -16,7 +16,9 @@ func _core() -> ServerCore:
 
 
 func _adopt(core: ServerCore, art: String, name: String) -> Array[Dictionary]:
-	return core.handle(PetMessage.act(2, ID, "adoptieren", "", {"art": art, "name": name, "fell": 1}))
+	return core.handle(
+		PetMessage.act(2, ID, "adoptieren", "", {"art": art, "name": name, "fell": 1})
+	)
 
 
 func _count(core: ServerCore, item: String) -> int:
