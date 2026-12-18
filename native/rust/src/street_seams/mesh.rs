@@ -124,6 +124,35 @@ impl Mesh {
         })
     }
 
+    /// First flat triangle (other than `skip`) covering (x, z).
+    pub fn cover_id(&self, x: f64, z: f64, skip: u32) -> Option<u32> {
+        self.near(x, z)
+            .iter()
+            .copied()
+            .find(|&id| id != skip && self.tris[id as usize].height_at(x, z, 0.0).is_some())
+    }
+
+    /// Unit direction (xz) of the edge of triangle `id` nearest to (x, z).
+    pub fn edge_dir_near(&self, id: u32, x: f64, z: f64) -> (f64, f64) {
+        let t = &self.tris[id as usize];
+        let mut best = (f64::INFINITY, (1.0, 0.0));
+        for k in 0..3 {
+            let (a, b) = (t.p[k], t.p[(k + 1) % 3]);
+            let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
+            let l2 = dx * dx + dz * dz;
+            if l2 < 1e-12 {
+                continue;
+            }
+            let u = (((x - a[0]) * dx + (z - a[2]) * dz) / l2).clamp(0.0, 1.0);
+            let d = (x - a[0] - dx * u).powi(2) + (z - a[2] - dz * u).powi(2);
+            if d < best.0 {
+                let l = l2.sqrt();
+                best = (d, (dx / l, dz / l));
+            }
+        }
+        best.1
+    }
+
     /// Smallest |y - h| over flat triangles of `layer` covering (x, z).
     pub fn step_to(&self, x: f64, z: f64, y: f64, layer: usize, skip: u32) -> Option<f64> {
         let mut best: Option<f64> = None;

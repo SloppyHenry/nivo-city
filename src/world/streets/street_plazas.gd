@@ -42,6 +42,8 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 		var parts: Array = [outline(p)]
 		var reach := maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
 		var c := Vector2(p.center.x, p.center.z)
+		if StreetSweep.active():
+			parts = StreetPlazaRim.grown(parts, graph, c, reach)
 		for i: int in graph.edges.size():
 			var e := graph.edges[i]
 			if StreetGraph.polyline_distance(c, e.points) > reach:

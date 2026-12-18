@@ -9,6 +9,8 @@ use super::report::Worst;
 /// Largest distance (m) across an open edge that still counts as a gap, not as the
 /// outer border of the street.
 const GAP_REACH: f64 = 0.5;
+/// Sine of the largest angle between the two edges of a slit (15°).
+const SLIT_SIN: f64 = 0.2588;
 /// Probe step across an open edge in m.
 const GAP_STEP: f64 = 0.0025;
 /// Spacing of the probes along an open edge in m.
@@ -89,9 +91,14 @@ fn probe_across(
     let mut d = GAP_STEP;
     while d <= GAP_REACH {
         let (x, z) = (base[0] + n.0 * d, base[2] + n.1 * d);
-        if mesh.covered(x, z, None, Some(id)) {
+        if let Some(hit) = mesh.cover_id(x, z, id) {
             if d > GAP_STEP {
-                gap.add(d - GAP_STEP * 0.5, x, z);
+                // A slit only between nearly parallel edges; a wider angle is a corner
+                // of open ground (two streets parting, a round square at a sidewalk).
+                let e = mesh.edge_dir_near(hit, x, z);
+                if (n.0 * e.0 + n.1 * e.1).abs() < SLIT_SIN {
+                    gap.add(d - GAP_STEP * 0.5, x, z);
+                }
             } else if let Some(s) = mesh.step_to(x, z, base[1], t.layer, id) {
                 step.add(s, x, z);
             }
