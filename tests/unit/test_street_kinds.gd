@@ -173,3 +173,21 @@ func _y_at(pts: Array[Vector3], s: float) -> float:
 			return lerpf(pts[i].y, pts[i + 1].y, (s - acc) / d)
 		acc += d
 	return pts[pts.size() - 1].y
+
+
+func test_houses_may_stay_over_a_tunnel_but_not_at_the_mouth() -> void:
+	var pts: Array[Vector3] = [Vector3(0, 0, 0), Vector3(300, 0, 0)]
+	var d := {
+		"line": PackedVector2Array([Vector2(0, 0), Vector2(300, 0)]),
+		"cls": "GRID",
+		"abs": pts,
+		"kinds": PackedFloat32Array([0, 50, 1, 50, 250, 3, 250, 300, 1]),
+	}
+	var zones := RoadBlockers.zones([d])
+	var over_tunnel := false
+	var mouth := false
+	for z: PackedVector2Array in zones:
+		over_tunnel = over_tunnel or Geometry2D.is_point_in_polygon(Vector2(150, 0), z)
+		mouth = mouth or Geometry2D.is_point_in_polygon(Vector2(55, 0), z)
+	assert_false(over_tunnel, "über dem Tunnel bleibt Platz für Häuser")
+	assert_true(mouth, "am Tunnelmund nicht")
