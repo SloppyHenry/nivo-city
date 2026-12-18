@@ -80,6 +80,7 @@ static func attach(world: Node) -> void:
 	world.add_child(fries)
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
+	ShopSetup.attach(world, client)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

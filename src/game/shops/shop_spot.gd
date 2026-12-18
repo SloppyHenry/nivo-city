@@ -1,0 +1,156 @@
+class_name ShopSpot
+extends Node
+## Standing in front of a shop door or a vending machine ([ShopMap]), F / E (pad X) opens
+## the buying menu ([ShopUi]). Purchases go to the server ([ShopMessage]); the answer comes
+## back with the next state or as a refusal. At the pet supplies the menu offers
+## [signal adoption_requested], the dock for adopting pets (nothing is connected yet).
+
+signal adoption_requested(shop_id: String)
+
+const HINT: Array[String] = ["F / E: %s", "X: %s"]
+## The menu is offered this close to the counter spot (m).
+const REACH := 2.5
+const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
+
+var map: ShopMap
+var kinds: Dictionary = {}
+var modes: PlayerModeSwitch
+var hud: CanvasLayer
+var client: GameClient
+var sounds: ShopSounds
+var _site: Dictionary = {}
+var _hint: Label
+var _ui: ShopUi
+var _pending: Dictionary = {}
+var _mouse := Input.MOUSE_MODE_VISIBLE
+
+
+func setup(
+	p_map: ShopMap, p_modes: PlayerModeSwitch, p_hud: CanvasLayer, p_client: GameClient
+) -> void:
+	map = p_map
+	modes = p_modes
+	hud = p_hud
+	client = p_client
+	for k: Variant in ShopRules.catalog():
+		if k is Dictionary:
+			kinds[str(k["id"])] = k
+	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
+	_hint.position = Vector2(250, 300)
+	_hint.visible = false
+	sounds = ShopSounds.new()
+	sounds.name = "LadenToene"
+	add_child(sounds)
+	client.state_changed.connect(_on_state)
+	client.rejected.connect(_on_rejected)
+
+
+func _physics_process(_delta: float) -> void:
+	_site = nearest()
+	_hint.visible = _ui == null and not _site.is_empty()
+	if _hint.visible:
+		var what := "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
+		_hint.text = HINT[1 if InputHint.pad_active else 0] % what
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _ui != null or _site.is_empty():
+		return
+	var k := event as InputEventKey
+	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
+	if event.is_action_pressed("interact") or e_key:
+		get_viewport().set_input_as_handled()
+		_open()
+
+
+## The shop or machine the player on foot stands at; {} if none.
+func nearest() -> Dictionary:
+	var avatar := modes.avatar if modes != null else null
+	if map == null or avatar == null or not avatar.is_inside_tree() or not avatar.visible:
+		return {}
+	var best := {}
+	var best_d := REACH
+	for site: Dictionary in map.sites:
+		var d := Vector2(float(site["x"]) - avatar.position.x, float(site["z"]) - avatar.position.z)
+		if d.length() <= best_d:
+			best_d = d.length()
+			best = site
+	return best
+
+
+func _kind() -> Dictionary:
+	return kinds.get(str(_site.get("art", "")), {})
+
+
+func _is_vending() -> bool:
+	return str(_site.get("art", "")) == ShopRules.VENDING
+
+
+func _open() -> void:
+	if _kind().is_empty():
+		return
+	_ui = ShopUi.new()
+	hud.add_child(_ui)
+	_ui.buy_requested.connect(_buy)
+	_ui.closed.connect(_close)
+	_ui.adoption_requested.connect(_adopt)
+	_ui.open(_kind(), client.state.cash, client.state.life)
+	_freeze(true)
+	if not _is_vending():
+		sounds.play(ShopSounds.BELL)
+
+
+func _close() -> void:
+	if _ui != null:
+		_ui.queue_free()
+		_ui = null
+	_pending = {}
+	_freeze(false)
+
+
+## The avatar stands still and the mouse is free while the menu is open.
+func _freeze(on: bool) -> void:
+	if modes.avatar != null:
+		modes.avatar.set_physics_process(not on)
+		modes.avatar.set_process_unhandled_input(not on)
+	if on:
+		_mouse = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else _mouse
+
+
+func _buy(ware: String, count: int) -> void:
+	if not _pending.is_empty():
+		return
+	var shop_id := str(_site.get("id", ""))
+	_pending = {"ware": ware, "menge": count, "name": str(_ui.ware().get("name", ware))}
+	client.request(
+		func(id: int, player: String) -> Dictionary:
+			return ShopMessage.buy(id, player, shop_id, ware, count)
+	)
+
+
+func _adopt() -> void:
+	if adoption_requested.get_connections().is_empty():
+		_ui.toast(NO_ADOPTION_TEXT, false)
+		return
+	var shop_id := str(_site.get("id", ""))
+	_close()
+	adoption_requested.emit(shop_id)
+
+
+func _on_state(state: ClientState) -> void:
+	if _ui == null:
+		return
+	_ui.refresh(state.cash, state.life)
+	if _pending.is_empty():
+		return
+	var count := int(_pending["menge"])
+	_ui.toast("Gekauft: %s%s" % ["" if count == 1 else "%d × " % count, _pending["name"]], true)
+	sounds.play(ShopSounds.CLUNK if _is_vending() else ShopSounds.TILL)
+	_pending = {}
+
+
+func _on_rejected(code: String, text: String) -> void:
+	if code == ShopDesk.ERR_SHOP and _ui != null:
+		_pending = {}
+		_ui.toast(text, false)
