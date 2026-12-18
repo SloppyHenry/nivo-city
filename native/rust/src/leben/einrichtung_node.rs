@@ -65,6 +65,14 @@ impl HomeNative {
         encode(&json!(stand))
     }
 
+    /// Dry run of one action or an array of actions on `stand` (editor preview).
+    /// Returns `{"fehler", "kosten", "erstattung"}`; `fehler` is `""` when all would pass.
+    #[func]
+    fn check(stand: GString, actions: GString, cash: i64) -> GString {
+        let p = super::einrichtung_probe::probieren(&value(&stand), &value(&actions), cash);
+        encode(&json!({"fehler": p.fehler, "kosten": p.kosten, "erstattung": p.erstattung}))
+    }
+
     /// Applies an editor action (`setzen`, `bewegen`, `entfernen`, `oberflaeche`).
     /// Returns `{"wohnungen", "stand", "kosten", "erstattung", "fehler"}`.
     #[func]

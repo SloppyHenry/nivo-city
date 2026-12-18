@@ -10,7 +10,10 @@ pub mod besitz;
 pub mod eauto;
 pub mod eigentum;
 pub mod einrichtung;
+mod einrichtung_auf;
+mod einrichtung_buchung;
 mod einrichtung_node;
+pub mod einrichtung_probe;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;

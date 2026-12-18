@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 
+use super::einrichtung_auf as auf;
+use super::einrichtung_buchung::{self as buchung, Buchung};
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 
 pub const MAX_MOEBEL: usize = 80;
@@ -54,6 +56,8 @@ pub struct Stueck {
     pub farbe: String,
     /// `""` for floor/carpet items, `"-x" | "+x" | "-z" | "+z"` for wall items.
     pub wand: String,
+    /// Uid of the carrier this piece stands on (`""` = floor or wall).
+    pub auf: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -66,6 +70,8 @@ pub struct WohnungStand {
     pub moebel: Vec<Stueck>,
     pub waende: Vec<WandSegment>,
     pub abriss: Vec<AbrissBox>,
+    /// Last deals, newest last (see `einrichtung_buchung`).
+    pub buchungen: Vec<Buchung>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -94,6 +100,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
             rot: rot.rem_euclid(4),
             farbe: "standard".to_string(),
             wand: wand.to_string(),
+            auf: String::new(),
         });
     }
     let mut next = moebel.len() as u64 + 1;
@@ -119,6 +126,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         moebel,
         waende,
         abriss: Vec::new(),
+        buchungen: Vec::new(),
     }
 }
 
@@ -197,10 +205,11 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         moebel,
         waende,
         abriss,
+        buchungen: buchung::lesen(obj.get("buchungen")),
     })
 }
 
-fn lesen_wand(v: &Value) -> Option<WandSegment> {
+pub(super) fn lesen_wand(v: &Value) -> Option<WandSegment> {
     let uid = v.get("uid")?.as_str()?.trim();
     if uid.is_empty() || uid.len() > 24 {
         return None;
@@ -242,7 +251,7 @@ fn lesen_abriss(v: &Value) -> Option<AbrissBox> {
     })
 }
 
-fn lesen_stueck(v: &Value) -> Option<Stueck> {
+pub(super) fn lesen_stueck(v: &Value) -> Option<Stueck> {
     let uid = v.get("uid")?.as_str()?.trim();
     let teil = v.get("teil")?.as_str()?.trim();
     if uid.is_empty() || uid.len() > 24 || kat::moebel_by_id(teil).is_none() {
@@ -266,6 +275,7 @@ fn lesen_stueck(v: &Value) -> Option<Stueck> {
         rot,
         farbe,
         wand,
+        auf: clean_uid(v.get("auf").and_then(Value::as_str)),
     })
 }
 
@@ -287,6 +297,7 @@ pub fn anwenden(
     let stand = sicherstellen(w, besitzer, typ);
     let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
     let spec = kat::raum(&stand.typ);
+    let vorher = stand.clone();
     let (kosten, erstattung) = match art {
         "setzen" => act_setzen(stand, spec, aktion, bar)?,
         "bewegen" => act_bewegen(stand, spec, aktion)?,
@@ -295,8 +306,10 @@ pub fn anwenden(
         "wand_bauen" => act_wand_bauen(stand, spec, aktion, bar)?,
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
+        "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar)?,
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
+    buchung::merken(art, &vorher, stand, kosten, erstattung);
     stand.rev += 1;
     Ok(Ergebnis {
         stand: stand.clone(),
@@ -319,7 +332,8 @@ fn act_setzen(
     if bar < def.preis {
         return Err("Dafür reicht dein Bargeld nicht");
     }
-    let st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
+    let mut st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
+    auf::hoehe(&mut st, &stand.moebel);
     pruefen(&st, def, spec, &stand.moebel, None)?;
     stand.naechste_id += 1;
     stand.moebel.push(st);
@@ -338,23 +352,33 @@ fn act_bewegen(
         .position(|m| m.uid == uid)
         .ok_or("Möbelstück nicht gefunden")?;
     let def = kat::moebel_by_id(&stand.moebel[idx].teil).ok_or("Unbekanntes Möbelstück")?;
-    let neu = build_stueck(uid.to_string(), def, a)?;
+    let mut neu = build_stueck(uid.to_string(), def, a)?;
+    if neu.auf == uid {
+        return Err("Das kann nicht auf sich selbst stehen");
+    }
+    auf::hoehe(&mut neu, &stand.moebel);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
-    stand.moebel[idx] = neu;
+    let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
+    auf::mitnehmen(&mut stand.moebel, &alt, &neu);
     Ok((0, 0))
 }
 
 fn act_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64), &'static str> {
     let uid = a.get("uid").and_then(Value::as_str).unwrap_or("");
-    let idx = stand
-        .moebel
-        .iter()
-        .position(|m| m.uid == uid)
-        .ok_or("Möbelstück nicht gefunden")?;
-    let removed = stand.moebel.remove(idx);
-    let refund = kat::moebel_by_id(&removed.teil)
-        .map(|d| (d.preis * VERKAUF_PROZENT) / 100)
-        .unwrap_or(0);
+    if !stand.moebel.iter().any(|m| m.uid == uid) {
+        return Err("Möbelstück nicht gefunden");
+    }
+    let riders = auf::reiter(&stand.moebel, uid);
+    let mut refund = 0;
+    stand.moebel.retain(|m| {
+        let weg = m.uid == uid || riders.contains(&m.uid);
+        if weg {
+            refund += kat::moebel_by_id(&m.teil)
+                .map(|d| (d.preis * VERKAUF_PROZENT) / 100)
+                .unwrap_or(0);
+        }
+        !weg
+    });
     Ok((0, refund))
 }
 
@@ -568,6 +592,11 @@ fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'sta
     } else {
         String::new()
     };
+    let auf = if def.aufstellbar {
+        clean_uid(a.get("auf").and_then(Value::as_str))
+    } else {
+        String::new()
+    };
     Ok(Stueck {
         uid,
         teil: def.id.to_string(),
@@ -581,6 +610,7 @@ fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'sta
         rot,
         farbe,
         wand,
+        auf,
     })
 }
 
@@ -604,6 +634,9 @@ pub fn pruefen(
     if def.montage == "wand" {
         return pruefen_wand(st, def, spec, alle, ignore_uid);
     }
+    if !st.auf.is_empty() {
+        return auf::pruefen_auf(st, def, alle, ignore_uid);
+    }
     if def.montage == "boden" && blocks_door(st.x, st.z, hx, hz, spec) {
         return Err("Eingangstür muss frei bleiben");
     }
@@ -614,7 +647,7 @@ pub fn pruefen(
         let Some(odef) = kat::moebel_by_id(&o.teil) else {
             continue;
         };
-        if odef.montage != def.montage {
+        if odef.montage != def.montage || !o.auf.is_empty() {
             continue;
         }
         let (ohx, ohz) = half_size(odef, o.rot);
@@ -668,7 +701,7 @@ fn blocks_door(x: f64, z: f64, hx: f64, hz: f64, spec: RaumSpec) -> bool {
     dx && dz
 }
 
-fn half_size(def: &MoebelDef, rot: i64) -> (f64, f64) {
+pub(super) fn half_size(def: &MoebelDef, rot: i64) -> (f64, f64) {
     if rot.rem_euclid(2) == 1 {
         (def.tiefe * 0.5, def.breite * 0.5)
     } else {
@@ -702,6 +735,15 @@ fn clean_farbe(raw: Option<&str>) -> String {
 fn is_hex_color(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 7 && b[0] == b'#' && b[1..].iter().all(u8::is_ascii_hexdigit)
+}
+
+fn clean_uid(raw: Option<&str>) -> String {
+    let s = raw.unwrap_or("").trim();
+    if s.len() <= 24 && s.chars().all(|c| c.is_ascii_alphanumeric()) {
+        s.to_string()
+    } else {
+        String::new()
+    }
 }
 
 fn clean_wand(raw: Option<&str>) -> String {
