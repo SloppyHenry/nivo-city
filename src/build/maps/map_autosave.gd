@@ -2,7 +2,8 @@ class_name MapAutosave
 extends Node
 ## Autosave in build mode: every [constant INTERVAL] s, when switching to play
 ## and when quitting. The snapshot is taken on the main thread, writing runs
-## in a background task and never overwrites the main `karte.json`.
+## in a background task and never overwrites the main `karte.json`. Every write also keeps
+## an older state in [MapVersions]; [method backup] does so before risky actions.
 
 ## A write run finished (result for status messages).
 signal written(ok: bool)
@@ -22,6 +23,7 @@ var last_write_ms := 0.0
 var _elapsed := 0.0
 var _task := -1
 var _last_ok := false
+var _last_hash := 0
 
 
 func _process(delta: float) -> void:
@@ -46,12 +48,32 @@ func save() -> bool:
 		return false
 	if _task >= 0:
 		return false
+	_start(target_dir(), "auto")
+	return true
+
+
+## Keeps the current state as a version before a risky action (generate terrain, load a
+## map, restore), also without changes; waits for a running write first.
+func backup(reason: String) -> bool:
+	if session == null or session.map == null:
+		return false
+	shutdown()
+	_start("", reason)
+	return true
+
+
+func _start(autosave_dir: String, reason: String) -> void:
 	var t0 := Time.get_ticks_usec()
 	# Only the data copy on the main thread (≈ 0.5 ms); text and writing in the background.
 	var snap: Dictionary = MapCodec.to_dict(session.map).duplicate(true)
 	last_snapshot_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	_task = WorkerThreadPool.add_task(_write.bind(snap, target_dir()))
-	return true
+	var job := {"dir": autosave_dir, "base": base_dir(), "reason": reason}
+	job["preview"] = (
+		""
+		if session.map_id.is_empty()
+		else MapLibrary.user_dir(session.map_id).path_join(MapVersions.PREVIEW)
+	)
+	_task = WorkerThreadPool.add_task(_write.bind(snap, job))
 
 
 ## Finishes the background task and reports the result on the main thread.
@@ -81,7 +103,26 @@ func target_dir() -> String:
 	return MapStore.USER_ROOT.path_join(TEMP_PREFIX + safe)
 
 
-func _write(snap: Dictionary, dir: String) -> void:
+## Folder of the map whose versions are kept: the map itself or the temporary backup.
+func base_dir() -> String:
+	if session == null:
+		return ""
+	if not session.map_id.is_empty():
+		return MapLibrary.user_dir(session.map_id)
+	return target_dir()
+
+
+func _write(snap: Dictionary, job: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
-	_last_ok = MapStore.save_text(JSON.stringify(snap, "\t", false), dir)
+	var text := JSON.stringify(snap, "\t", false)
+	var dir := str(job["dir"])
+	_last_ok = dir.is_empty() or MapStore.save_text(text, dir)
+	var h := text.hash()
+	if h != _last_hash:
+		var now := int(Time.get_unix_time_from_system())
+		var reason := str(job["reason"])
+		if not (
+			MapVersions.write(text, str(job["base"]), reason, now, str(job["preview"])).is_empty()
+		):
+			_last_hash = h
 	last_write_ms = float(Time.get_ticks_usec() - t0) / 1000.0

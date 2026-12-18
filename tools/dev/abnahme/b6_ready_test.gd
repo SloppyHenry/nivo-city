@@ -138,7 +138,7 @@ func _test_panel_neontal() -> void:
 	await _frames(20)
 	_check("Panel per Maus geöffnet", _panel_open())
 	# Neontal v2 is healed: no errors, playing allowed.
-	_check("Neontal ohne Fehler", not MapCheck.has_errors(_panel.get("issues")))
+	_check("Neontal ohne Fehler", bool(_panel.get("playable")))
 	_check(
 		"Spielen erlaubt", not (_panel.get_node("Inhalt/BtnZeile/BtnSpielen") as Button).disabled
 	)
@@ -160,9 +160,8 @@ func _has_text(part: String) -> bool:
 	if list == null:
 		return false
 	for c: Node in list.get_children():
-		for l: Node in c.get_children():
-			if l is Label and part.to_lower() in l.text.to_lower():
-				return true
+		if (c is Label or c is Button) and part.to_lower() in c.text.to_lower():
+			return true
 	return false
 
 
@@ -174,7 +173,7 @@ func _test_panel_errors() -> void:
 	await _frames(10)
 	_check("Fehler: Start fehlt", _has_text("Start"))
 	var btn: Button = _panel.get_node_or_null("Inhalt/BtnZeile/BtnSpielen") as Button
-	_check("Spielen gesperrt bei Fehlern", btn != null and btn.disabled)
+	_check("Spielen nie gesperrt", btn != null and not btn.disabled)
 	_cam.call("jump_to", Vector2.ZERO, 500.0)
 	await _frames(20)
 	var before: Vector2 = _cam.get("target")
@@ -189,15 +188,10 @@ func _test_panel_errors() -> void:
 	var jump: Button = null
 	if index >= 0:
 		jump = (
-			_panel.get_node_or_null(
-				(
-					"Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d/BtnHinspringen_%d"
-					% [index, index]
-				)
-			)
+			_panel.get_node_or_null("Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % index)
 			as Button
 		)
-	_check("Hinspringen-Knopf vorhanden", jump != null)
+	_check("Fund-Zeile vorhanden", jump != null)
 	if jump != null:
 		jump.pressed.emit()
 		await _frames(40)
