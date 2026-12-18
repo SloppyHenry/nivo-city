@@ -19,6 +19,7 @@ func run(scene_tree: SceneTree, tag: String) -> int:
 	while not roads.store.is_ready():
 		await tree.process_frame
 	var plan: StreetPlanData = roads.editor.plan
+	P7PlanDump.save(plan)
 	var t := Time.get_ticks_usec()
 	var graph := StreetGraph.build(plan)
 	var meshes := StreetMesher.build(graph, plan)

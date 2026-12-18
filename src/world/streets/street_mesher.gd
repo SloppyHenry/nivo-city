@@ -12,6 +12,8 @@ const Y_OFFSET := 0.05
 const SIDEWALK_LIFT := 0.08
 ## Curb top lies flush with the sidewalk ([StreetSweep]).
 const CURB_LIFT := 0.08
+## Polyline corners closer than this to the previous cross-section are skipped (m).
+const MIN_FRAME_GAP := 0.3
 ## Width of the curb in m.
 const CURB_WIDTH := StreetRules.CURB_WIDTH
 
@@ -233,11 +235,13 @@ static func frames_raw(points: Array[Vector3], s0: float, s1: float) -> Array:
 	var start := point_at(points, s0)
 	var out: Array = [[start[0], _left(start[1])]]
 	var acc := 0.0
+	var last := s0
 	for j: int in range(1, points.size() - 1):
 		var d0 := _seg_dir(points, j - 1)
 		acc += Vector2(points[j].x - points[j - 1].x, points[j].z - points[j - 1].z).length()
-		if acc <= s0 + 0.05 or acc >= s1 - 0.05:
+		if acc <= last + MIN_FRAME_GAP or acc >= s1 - MIN_FRAME_GAP:
 			continue
+		last = acc
 		var miter := _left(d0) + _left(_seg_dir(points, j))
 		var k := miter.dot(_left(d0))
 		miter = miter / k if k > 0.5 else _left(d0)

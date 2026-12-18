@@ -161,8 +161,8 @@ static func _sweep(
 	var st := PackedFloat64Array()
 	for q: int in chain.size():
 		var j := chain[q]
-		var s := lerpf(ends[0], ends[2], blend[q])
-		var w := lerpf(ends[1], ends[3], blend[q])
+		var s := maxf(ends[0], ends[2])
+		var w := StreetJunctionChain.walk_at(ends, blend[q])
 		var b := ring[j]
 		if tags[j] >= 0 and (q == 0 or q == chain.size() - 1):
 			var m: Mouth = mouths[tags[j] / 2]

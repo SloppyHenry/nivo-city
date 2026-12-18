@@ -2,6 +2,9 @@ class_name StreetJunctionChain
 extends RefCounted
 ## Stations of the curb/sidewalk sweep along a junction outline run ([StreetJunctionMesh]).
 
+## Sidewalks narrower than this (m) end instead of tapering further.
+const MIN_WALK := 0.5
+
 
 ## Profile scale and sidewalk width at both ends of a run: [s0, w0, s1, w1]. Ends that
 ## are no mouth take the other end's values (or none).
@@ -89,6 +92,13 @@ static func mouth(
 		corner(st, b, y, d1, d2, sign, s, w)
 	else:
 		StreetSweep.station(st, b, y, Vector2(along.y, -along.x) * sign, 1.0, s, w)
+
+
+## Sidewalk width at blend [f] between the run's ends ([method end_profiles]): narrower
+## than [constant MIN_WALK] means none (the sidewalk ends at one station, no taper slivers).
+static func walk_at(ends: Array, f: float) -> float:
+	var w := lerpf(ends[1], ends[3], f)
+	return w if w >= MIN_WALK else 0.0
 
 
 ## Signed area (> 0: counterclockwise in x/z as plane coordinates).

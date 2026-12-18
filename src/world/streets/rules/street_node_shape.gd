@@ -27,6 +27,10 @@ var curb: PackedVector2Array = PackedVector2Array()
 var band: PackedVector2Array = PackedVector2Array()
 ## Smallest angle between two arms in degrees (180 with < 2 arms).
 var min_angle_deg: float = 180.0
+## Swept outline: the roadway corner radius is at least the sidewalk width plus this, so
+## the sidewalk's outer corner stays a real arc (mode 3 of [method _gaps]).
+const WALK_ROOM := 0.5
+
 ## Fillet radius between a turnaround's arm edges and its circle (m).
 const CUL_FILLET := 6.0
 
@@ -82,14 +86,16 @@ func _junction() -> void:
 	_set_cuts([_gaps(w_a, none, 0), _gaps(w_c, none, 1)])
 	_set_sw_cuts(_gaps(w_b, none, 2))
 	if graph_ref != null:
+		_room_for_walks(_gaps(w_a, none, 3))
 		_unify_cuts()
-	asphalt = _outline(w_a, _gaps(w_a, cuts, 0), cuts)
+	asphalt = _outline(w_a, _gaps(w_a, cuts, 3 if graph_ref != null else 0), cuts)
 	curb = _outline(w_c, _gaps(w_c, cuts, 1), cuts)
 	band = _outline(w_b, _gaps(w_b, cuts_sw, 2), cuts_sw)
 	_measure_angles()
 
 
-## Gaps of all arm pairs. [mode]: 0 roadway (radius r), 1 curb (r minus
+## Gaps of all arm pairs. [mode]: 0 roadway (radius r), 3 swept roadway outline (r at
+## least the sidewalk width plus [constant WALK_ROOM]), 1 curb (r minus
 ## curb width), 2 sidewalk (r minus sidewalk width). [cap]: available
 ## cutback lengths per arm (empty = unlimited, first round).
 func _gaps(widths: Array[float], cap: Array[float], mode: int) -> Array:
@@ -103,6 +109,8 @@ func _gaps(widths: Array[float], cap: Array[float], mode: int) -> Array:
 				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
 			2:
 				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
+			3:
+				r = maxf(r, maxf(w_walk(k), w_walk(m)) + WALK_ROOM)
 		r = maxf(StreetRules.MIN_CORNER_RADIUS, r)
 		var cap_i := INF if cap.is_empty() else cap[k]
 		var cap_j := INF if cap.is_empty() else cap[m]
@@ -181,6 +189,21 @@ func _unify_cuts() -> void:
 		var t: Vector2 = res[1] if e.a == node else -res[1]
 		arms[k]["at"] = Vector2(p.x, p.z)
 		arms[k]["lat"] = Vector2(-t.y, t.x)
+
+
+## Mouths far enough out for the swept corner radius (mode 3 gaps); never more than 45 %
+## of the arm, so the junctions at both ends keep a ribbon between them.
+func _room_for_walks(gaps: Array) -> void:
+	var n := arms.size()
+	for k: int in n:
+		var m := (k + 1) % n
+		cuts_sw[k] = maxf(cuts_sw[k], minf(gaps[k]["need_i"], float(arms[k]["len"]) * 0.45))
+		cuts_sw[m] = maxf(cuts_sw[m], minf(gaps[k]["need_j"], float(arms[m]["len"]) * 0.45))
+
+
+## Sidewalk width (incl. curb) of arm [k].
+func w_walk(k: int) -> float:
+	return float(arms[k]["band"]) - float(arms[k]["half"])
 
 
 func _measure_angles() -> void:

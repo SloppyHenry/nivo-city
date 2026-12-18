@@ -48,6 +48,19 @@ fn dir_after(st: &[Station], i: usize) -> Option<[f64; 2]> {
         .find(|d| len2(*d) > TINY)
 }
 
+/// Direction of the offset line at point `i`: from its predecessor (or to its successor
+/// with `ahead`), if that piece has length. Follows width changes along the run.
+fn offset_dir(pts: &[[f64; 2]], i: usize, ahead: bool) -> Option<[f64; 2]> {
+    let j = if ahead { i + 1 } else { i.checked_sub(1)? };
+    let q = *pts.get(j)?;
+    let d = if ahead {
+        sub(q, pts[i])
+    } else {
+        sub(pts[i], q)
+    };
+    (len2(d) > TINY).then_some(d)
+}
+
 fn intersect(p: [f64; 2], d: [f64; 2], q: [f64; 2], e: [f64; 2]) -> Option<[f64; 2]> {
     let den = d[0] * e[1] - d[1] * e[0];
     if den.abs() < 1e-12 {
@@ -100,7 +113,9 @@ fn fold(st: &[Station], pts: &mut [[f64; 2]], i: usize) {
     } else if hi + 1 == pts.len() {
         pts[hi]
     } else {
-        match (dir_before(st, lo), dir_after(st, hi)) {
+        let a = offset_dir(pts, lo - 1, false).or(dir_before(st, lo));
+        let b = offset_dir(pts, hi + 1, true).or(dir_after(st, hi));
+        match (a, b) {
             (Some(a), Some(b)) => intersect(pts[lo - 1], a, pts[hi + 1], b).unwrap_or(pts[lo]),
             _ => pts[lo],
         }
