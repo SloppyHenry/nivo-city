@@ -8,6 +8,8 @@ const NATIVE := &"ShopNative"
 const UNAVAILABLE_TEXT := "Läden sind auf diesem Server nicht verfügbar"
 ## Kind of the vending machines.
 const VENDING := "automat"
+## Kind of the furniture store: its goods go into the furniture storage ([HomeDesk]).
+const FURNITURE := "moebel"
 ## Price factor without an admin setting (percent of the catalog price) and its limits.
 const NORMAL_PERCENT := 100
 const MIN_PERCENT := 10

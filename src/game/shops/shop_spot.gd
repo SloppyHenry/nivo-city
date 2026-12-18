@@ -26,6 +26,7 @@ var sounds: ShopSounds
 var _site: Dictionary = {}
 var _hint: Label
 var _ui: ShopUi
+var _furniture: FurnitureShopUi
 var _pending: Dictionary = {}
 var _mouse := Input.MOUSE_MODE_VISIBLE
 
@@ -54,14 +55,14 @@ func setup(
 
 func _physics_process(_delta: float) -> void:
 	_site = {} if MouseCapture.blocked(get_tree()) else nearest()
-	_hint.visible = _ui == null and not _site.is_empty()
+	_hint.visible = _ui == null and _furniture == null and not _site.is_empty()
 	if _hint.visible:
 		var what := "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
 		_hint.text = HINT[1 if InputHint.pad_active else 0] % what
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty():
 		return
 	var k := event as InputEventKey
 	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
@@ -100,32 +101,38 @@ func _open() -> void:
 	var settings: Dictionary = client.state.life.get("laeden", {})
 	var percent := int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
 	var kind := _kind()
+	if str(kind["id"]) == ShopRules.FURNITURE:
+		_furniture = FurnitureCounter.open(self, settings)
+		return
 	for k: Variant in ShopRules.catalog(percent):
 		if k is Dictionary and str(k["id"]) == str(kind["id"]):
 			kind = k
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
-	_ui.closed.connect(_close)
+	_ui.closed.connect(close_menu)
 	_ui.adoption_requested.connect(_adopt)
 	_ui.open(kind, client.state.cash, client.state.life)
-	_freeze(true)
+	freeze(true)
 	if not bool(settings.get("an", true)):
 		_ui.toast(ShopSettings.CLOSED_TEXT, false)
 	if not _is_vending():
 		sounds.play(ShopSounds.BELL)
 
 
-func _close() -> void:
+func close_menu() -> void:
 	if _ui != null:
 		_ui.queue_free()
 		_ui = null
+	if _furniture != null:
+		_furniture.queue_free()
+		_furniture = null
 	_pending = {}
-	_freeze(false)
+	freeze(false)
 
 
 ## The avatar stands still and the mouse is free while the menu is open.
-func _freeze(on: bool) -> void:
+func freeze(on: bool) -> void:
 	if modes.avatar != null:
 		modes.avatar.set_physics_process(not on)
 		modes.avatar.set_process_unhandled_input(not on)
@@ -154,7 +161,7 @@ func _adopt() -> void:
 		_ui.toast(NO_ADOPTION_TEXT, false)
 		return
 	var shop_id := str(_site.get("id", ""))
-	_close()
+	close_menu()
 	if can_open:
 		panel.call(&"open")
 	adoption_requested.emit(shop_id)
@@ -173,6 +180,8 @@ func _on_state(state: ClientState) -> void:
 
 
 func _on_rejected(code: String, text: String) -> void:
+	if code == ShopDesk.ERR_SHOP and _furniture != null:
+		_furniture.toast(text, false)
 	if code == ShopDesk.ERR_SHOP and _ui != null:
 		_pending = {}
 		_ui.toast(text, false)
