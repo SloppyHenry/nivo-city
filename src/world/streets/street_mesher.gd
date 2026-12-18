@@ -222,6 +222,11 @@ static func ribbon(
 ## Cross-sections [Vector3 point, Vector2 lateral offset per m] from [s0] to [s1]:
 ## ends perpendicular to the tangent, intermediate points mitered (up to 120 degrees).
 static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
+	return _subdivide(frames_raw(points, s0, s1))
+
+
+## Cross-sections only at the ends and polyline corners (see [method frames]).
+static func frames_raw(points: Array[Vector3], s0: float, s1: float) -> Array:
 	var start := point_at(points, s0)
 	var out: Array = [[start[0], _left(start[1])]]
 	var acc := 0.0
@@ -236,7 +241,7 @@ static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
 		out.append([points[j], miter])
 	var end := point_at(points, s1)
 	out.append([end[0], _left(end[1])])
-	return _subdivide(out)
+	return out
 
 
 ## Inserts intermediate cross-sections into long sections (cutting precision).
