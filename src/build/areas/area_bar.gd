@@ -77,7 +77,9 @@ func _fill(row: HFlowContainer, items: Array) -> void:
 		if cb.is_valid():
 			node = BuildDockLayout.chip(str(it[1]), bool(it[2]), cb)
 		else:
-			node = BuildDockLayout.label(row, str(it[1]), NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON)
+			node = BuildDockLayout.label(
+				row, str(it[1]), NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON
+			)
 			node.get_parent().remove_child(node)
 		node.name = str(it[0])
 		row.add_child(node)

@@ -5,7 +5,9 @@ extends RefCounted
 ## [method of_kind] and [method blocked_at]. Inside a no-go area (`sperrzone`) nothing is placed
 ## automatically (district filler, greenery) and no AI drives or walks.
 
-const KINDS: Array[String] = ["mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht"]
+const KINDS: Array[String] = [
+	"mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht"
+]
 const LABELS := {
 	"mission": "Missionspunkt",
 	"laden": "Ladenpunkt",
@@ -30,7 +32,9 @@ static func point(kind: String, p: Vector2, name: String = "") -> Dictionary:
 
 
 ## An area mark; [param dir] is the parking direction in degrees (yaw, parking lots only).
-static func area(kind: String, pts: PackedVector2Array, name: String = "", dir := 0.0) -> Dictionary:
+static func area(
+	kind: String, pts: PackedVector2Array, name: String = "", dir := 0.0
+) -> Dictionary:
 	var d := {"art": kind, "name": name, "punkte": MapZones.points_out(pts)}
 	if kind == "parkplatz":
 		d["richtung"] = snappedf(dir, 0.1)

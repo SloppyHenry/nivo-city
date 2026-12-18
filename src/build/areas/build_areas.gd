@@ -124,14 +124,8 @@ func _button(mb: InputEventMouseButton) -> bool:
 
 
 func _key(key: InputEventKey) -> bool:
-	var i := key.physical_keycode - KEY_1
-	if key.shift_pressed and i >= 0:
-		if tool == &"zones" and i < ZoneTool.MODE_NAMES.size():
-			act.zone_mode(i)
-			return true
-		if tool == &"places" and i < MapPlaces.KINDS.size():
-			act.place_kind(MapPlaces.KINDS[i])
-			return true
+	if key.shift_pressed:
+		return _shift_key(key.physical_keycode - KEY_1)
 	match key.physical_keycode:
 		KEY_ENTER, KEY_KP_ENTER:
 			return finish()
@@ -140,11 +134,26 @@ func _key(key: InputEventKey) -> bool:
 		KEY_DELETE:
 			return delete()
 		KEY_ESCAPE:
-			var drawing := not zones.draft.is_empty() or not places.draft.is_empty()
-			zones.cancel()
-			places.cancel()
-			return drawing
+			return _escape()
 	return false
+
+
+## Shift+1–3 zone modes, Shift+1–6 place kinds.
+func _shift_key(i: int) -> bool:
+	if tool == &"zones" and i >= 0 and i < ZoneTool.MODE_NAMES.size():
+		act.zone_mode(i)
+		return true
+	if tool == &"places" and i >= 0 and i < MapPlaces.KINDS.size():
+		act.place_kind(MapPlaces.KINDS[i])
+		return true
+	return false
+
+
+func _escape() -> bool:
+	var drawing := not zones.draft.is_empty() or not places.draft.is_empty()
+	zones.cancel()
+	places.cancel()
+	return drawing
 
 
 ## Pick distances grow with the camera height (a corner stays clickable from far above).
@@ -163,7 +172,11 @@ func _ground(screen: Vector2) -> Variant:
 
 
 func _draw_draft() -> void:
-	var d := zones.draft if tool == &"zones" else places.draft if tool == &"places" else PackedVector2Array()
+	var d := (
+		zones.draft
+		if tool == &"zones"
+		else places.draft if tool == &"places" else PackedVector2Array()
+	)
 	view.show_draft(d, _cursor, NeonPalette.NEON_CYAN)
 
 
@@ -240,4 +253,3 @@ func _rename(text: String) -> void:
 			places.set_field("name", text)
 		&"start":
 			starts.set_field("name", text)
-

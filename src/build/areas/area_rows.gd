@@ -22,7 +22,12 @@ static func zone(a: BuildAreas) -> void:
 	if not z.is_empty():
 		var r := MapZones.fill_rules(z)
 		sel = [
-			["Art", "Art ▸ %s" % MapZones.LABELS.get(str(z["art"]), ""), false, a.act.zone_cycle_kind],
+			[
+				"Art",
+				"Art ▸ %s" % MapZones.LABELS.get(str(z["art"]), ""),
+				false,
+				a.act.zone_cycle_kind
+			],
 			["Stil", "Stil ▸ %s" % _style(z), false, a.act.zone_cycle_style],
 			["MinWeniger", "min −", false, a.act.zone_floors.bind(0, -1)],
 			["Geschosse", "%d–%d Gesch." % [r["min"], r["max"]], false, Callable()],
@@ -70,7 +75,9 @@ static func start(a: BuildAreas) -> void:
 		sel.append(["Gewaehlt", what, false, Callable()])
 		if not bool(s["haupt"]):
 			sel.append(["ZumHauptstart", "Zum Hauptstart", false, a.act.start_main])
-		sel.append(["Modus", "Modus ▸ %s" % MapStarts.MODE_LABELS[s["modus"]], false, a.act.start_mode])
+		sel.append(
+			["Modus", "Modus ▸ %s" % MapStarts.MODE_LABELS[s["modus"]], false, a.act.start_mode]
+		)
 		sel.append(["Drehen", "Blick +45°", false, a.act.start_turn])
 		sel.append(["NameFeld", "Name", false, a.focus_name])
 		sel.append(["Loeschen", "Löschen", false, a.delete])
@@ -114,10 +121,15 @@ static func props(a: BuildAreas) -> Array:
 			var p := a.places.selected()
 			if p.is_empty():
 				return []
-			return [["Art", MapPlaces.LABELS.get(str(p["art"]), "")], ["Name", str(p.get("name", ""))]]
+			return [
+				["Art", MapPlaces.LABELS.get(str(p["art"]), "")], ["Name", str(p.get("name", ""))]
+			]
 		&"start":
 			var s := a.starts.selected()
 			if s.is_empty():
 				return []
-			return [["Modus", MapStarts.MODE_LABELS[s["modus"]]], ["Blick", "%d°" % roundi(float(s["rot"]))]]
+			return [
+				["Modus", MapStarts.MODE_LABELS[s["modus"]]],
+				["Blick", "%d°" % roundi(float(s["rot"]))]
+			]
 	return []

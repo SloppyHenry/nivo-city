@@ -21,7 +21,9 @@ static func with_areas() -> MapData:
 	m.places.append(MapPlaces.point("mission", Vector2(10.0, 20.0), "Treffpunkt"))
 	var blocked := {"art": "sperrzone", "name": "Baustelle", "punkte": SQUARE.duplicate(true)}
 	m.places.append(blocked)
-	m.places.append({"art": "parkplatz", "name": "", "punkte": SQUARE.duplicate(true), "richtung": 90.0})
+	m.places.append(
+		{"art": "parkplatz", "name": "", "punkte": SQUARE.duplicate(true), "richtung": 90.0}
+	)
 	m.starts.append(MapStarts.entry(Vector2(5.0, 6.0), 45.0, "fuss", "Bahnhof"))
 	return m
 
@@ -111,3 +113,23 @@ func test_starts_main_swap_and_remove() -> void:
 	MapStarts.remove(m, 0)
 	assert_eq(MapStarts.all(m).size(), 1)
 	assert_eq(float(m.player_start["x"]), 1.0, "der nächste wird Hauptstart")
+
+
+func test_map_check_reports_area_findings() -> void:
+	if not MapCheck.native():
+		return  # area rules run natively only
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var far := [[5000.0, 5000.0], [5100.0, 5000.0], [5100.0, 5100.0], [5000.0, 5100.0]]
+	var near := [[5050.0, 5050.0], [5150.0, 5050.0], [5150.0, 5150.0], [5050.0, 5150.0]]
+	for pts: Array in [far, near]:
+		var z := MapZones.make("wohnen", PackedVector2Array())
+		z["punkte"] = pts
+		m.zones.append(z)
+	m.starts.append(MapStarts.entry(Vector2(3000.0, 3000.0), 0.0, "fuss"))
+	var box := [[2990.0, 2990.0], [3010.0, 2990.0], [3010.0, 3010.0], [2990.0, 3010.0]]
+	m.places.append({"art": "sperrzone", "name": "", "punkte": box})
+	var ids: Array = []
+	for f: Dictionary in MapCheck.run(m):
+		ids.append(f["id"])
+	for id: StringName in [&"start_in_sperrzone", &"zone_ohne_strasse", &"zonen_ueberlappen"]:
+		assert_true(id in ids, "%s in %s" % [id, ids])

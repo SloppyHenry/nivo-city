@@ -44,7 +44,11 @@ static func _zone(z: Dictionary) -> Array[String]:
 	_text(err, z.get("name", ""), "name")
 	_text(err, z.get("stil", ""), "stil")
 	var f: Variant = z.get("geschosse", [0.0, float(MapZones.MAX_FLOORS)])
-	if not f is Array or (f as Array).size() != 2 or not _nums_in(f as Array, 0.0, MapZones.MAX_FLOORS):
+	if (
+		not f is Array
+		or (f as Array).size() != 2
+		or not _nums_in(f as Array, 0.0, MapZones.MAX_FLOORS)
+	):
 		err.append("geschosse: zwei Zahlen 0 bis %d erwartet" % MapZones.MAX_FLOORS)
 	if not _num_in(z.get("dichte", 1.0), 0.0, 1.0):
 		err.append("dichte: Zahl 0 bis 1 erwartet")

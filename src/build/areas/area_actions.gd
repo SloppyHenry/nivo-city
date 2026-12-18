@@ -4,6 +4,7 @@ extends RefCounted
 
 var a: BuildAreas
 
+
 func zone_mode(i: int) -> void:
 	a.zones.cancel()
 	a.zones.mode = i as ZoneTool.Mode
@@ -52,7 +53,9 @@ func place_kind(k: String) -> void:
 
 
 func place_turn() -> void:
-	a.places.set_field("richtung", fposmod(float(a.places.selected().get("richtung", 0.0)) + 45.0, 360.0))
+	a.places.set_field(
+		"richtung", fposmod(float(a.places.selected().get("richtung", 0.0)) + 45.0, 360.0)
+	)
 
 
 func start_add(on: bool) -> void:
