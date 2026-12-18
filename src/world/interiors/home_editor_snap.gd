@@ -7,13 +7,27 @@ const GRID_STEP := 0.25
 const WALL_MAGNET := 0.16
 const WALL_MIN_Y := 0.3
 const WALL_PAD := 0.015
+## Edges or centres of neighbours closer than this pull the piece (metres).
+const NEIGHBOR_SNAP := 0.12
+## Usual centre heights of wall pieces: sill, mirror, eye level, above the door.
+const WALL_HEIGHTS: Array[float] = [0.9, 1.2, 1.5, 1.8]
+const HEIGHT_SNAP := 0.07
 
 
 ## Snaps a local floor position to the wall-aligned 0.25 m grid and magnet-snaps flush to walls.
+## [param free] (Alt): only kept inside the room, no grid and no magnet.
 static func snap_floor(
-	local_pt: Vector3, def: Dictionary, rot: int, room_size: Vector2, grid_on: bool
+	local_pt: Vector3, def: Dictionary, rot: int, room_size: Vector2, grid_on: bool, free := false
 ) -> Vector3:
 	var half := half_size(def, rot)
+	if free:
+		var mx := maxf(room_size.x * 0.5 - half.x, 0.0)
+		var mz := maxf(room_size.y * 0.5 - half.y, 0.0)
+		return Vector3(
+			clampf(snappedf(local_pt.x, 0.01), -mx, mx),
+			FLOOR_Y,
+			clampf(snappedf(local_pt.z, 0.01), -mz, mz)
+		)
 	var step := GRID_STEP if grid_on else 0.05
 	var x := _snap_axis(local_pt.x, half.x, room_size.x * 0.5, step)
 	var z := _snap_axis(local_pt.z, half.y, room_size.y * 0.5, step)
@@ -137,3 +151,58 @@ static func half_size(def: Dictionary, rot: int) -> Vector2:
 	var w := float(def.get("breite", 0.8))
 	var d := float(def.get("tiefe", 0.8))
 	return Vector2(d * 0.5, w * 0.5) if posmod(rot, 2) == 1 else Vector2(w * 0.5, d * 0.5)
+
+
+## Pulls a floor position to edges and centres of neighbour footprints
+## ([param others]: Rect2 in x/z). Returns `{pos: Vector3, guides: [[Vector3, Vector3], …]}`;
+## a guide runs along the matched line over both footprints.
+static func snap_neighbors(pos: Vector3, half: Vector2, others: Array[Rect2]) -> Dictionary:
+	var guides: Array = []
+	var bx := _best_axis(pos.x, half.x, others, true)
+	var bz := _best_axis(pos.z, half.y, others, false)
+	var out := pos
+	if not bx.is_empty():
+		out.x += float(bx["delta"])
+	if not bz.is_empty():
+		out.z += float(bz["delta"])
+	var me := Rect2(out.x - half.x, out.z - half.y, half.x * 2.0, half.y * 2.0)
+	if not bx.is_empty():
+		var r := (bx["rect"] as Rect2).merge(me)
+		var x := float(bx["line"])
+		guides.append([Vector3(x, pos.y, r.position.y), Vector3(x, pos.y, r.end.y)])
+	if not bz.is_empty():
+		var r := (bz["rect"] as Rect2).merge(me)
+		var z := float(bz["line"])
+		guides.append([Vector3(r.position.x, pos.y, z), Vector3(r.end.x, pos.y, z)])
+	return {"pos": out, "guides": guides}
+
+
+## Closest match on one axis: my min/centre/max against their min/centre/max.
+static func _best_axis(c: float, h: float, others: Array[Rect2], on_x: bool) -> Dictionary:
+	var best := {}
+	var best_d := NEIGHBOR_SNAP
+	for r: Rect2 in others:
+		var lo := r.position.x if on_x else r.position.y
+		var hi := r.end.x if on_x else r.end.y
+		for mine: float in [c - h, c, c + h]:
+			for theirs: float in [lo, (lo + hi) * 0.5, hi]:
+				var d := absf(theirs - mine)
+				if d < best_d:
+					best_d = d
+					best = {"delta": theirs - mine, "line": theirs, "rect": r}
+	return best
+
+
+## Centre height of a wall piece pulled to [constant WALL_HEIGHTS] (y is its bottom).
+static func snap_wall_height(y: float, height: float) -> float:
+	var centre := y + height * 0.5
+	for h: float in WALL_HEIGHTS:
+		if absf(centre - h) < HEIGHT_SNAP:
+			return h - height * 0.5
+	return y
+
+
+## Footprint of a placed piece in x/z.
+static func footprint(p: Dictionary, def: Dictionary) -> Rect2:
+	var half := half_size(def, int(p.get("rot", 0)))
+	return Rect2(float(p["x"]) - half.x, float(p["z"]) - half.y, half.x * 2.0, half.y * 2.0)

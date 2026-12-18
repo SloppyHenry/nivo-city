@@ -54,6 +54,15 @@ static func apply(
 	return _parse(ClassDB.class_call_static(NATIVE, &"apply", raw, owner, typ, act, cash))
 
 
+## Tries [param actions] one after another on a copy of [param stand] with [param cash]
+## (the editor's preview; nothing changes): `{fehler, kosten, erstattung}`.
+static func check(stand: Dictionary, actions: Array, cash: int) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"check"):
+		return {"fehler": "", "kosten": 0, "erstattung": 0}
+	var raw := JSON.stringify(stand)
+	return _parse(ClassDB.class_call_static(NATIVE, &"check", raw, JSON.stringify(actions), cash))
+
+
 ## [param stand] with names, sizes, room and surfaces for the phone app.
 static func for_phone(stand: Dictionary) -> Dictionary:
 	if not available():

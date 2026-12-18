@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 // Wall height cut shader (100% / 50% / 10%) + built-in interior wall demolition cutouts.
+// The editor's automatic mode cuts the walls on the room sides facing the camera (HomeWallCut).
 
 uniform vec3 albedo_col : source_color = vec3(0.22, 0.22, 0.28);
 uniform vec3 rim_col : source_color = vec3(0.13, 0.9, 1.0);
@@ -9,17 +10,36 @@ uniform float cut_y = 100.0;
 uniform float base_y = 0.0;
 uniform int cutout_count = 0;
 uniform vec4 cutouts[16];
+uniform bool auto_cut = false;
+uniform mat4 room_inv;
+uniform vec2 cut_side = vec2(0.0);
+uniform vec2 cut_half = vec2(100.0);
+uniform float cut_low = 0.35;
 
 varying vec3 lpos;
+varying vec3 wpos;
 
 void vertex() {
 	lpos = VERTEX;
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	float y = lpos.y + base_y;
 	if (y > cut_y) {
 		discard;
+	}
+	float shown_top = cut_y;
+	if (auto_cut) {
+		vec3 r = (room_inv * vec4(wpos, 1.0)).xyz;
+		bool near_x = cut_side.x * r.x > cut_half.x;
+		bool near_z = cut_side.y * r.z > cut_half.y;
+		if ((near_x || near_z) && r.y > cut_low) {
+			discard;
+		}
+		if (near_x || near_z) {
+			shown_top = cut_low;
+		}
 	}
 	if (base_y < 0.01) {
 		for (int i = 0; i < 16; i++) {
@@ -32,7 +52,7 @@ void fragment() {
 			}
 		}
 	}
-	float rim = smoothstep(cut_y - 0.04, cut_y, y) * step(cut_y, 20.0);
+	float rim = smoothstep(shown_top - 0.04, shown_top, y) * step(shown_top, 20.0);
 	ALBEDO = mix(albedo_col, rim_col, rim * 0.45);
 	ROUGHNESS = rough;
 }
