@@ -207,7 +207,7 @@ func cancel_tool() -> void:
 
 func _focus_root() -> Control:
 	if _maps.blocking():
-		return _maps.menu
+		return _maps.focus_control()
 	if panel != null and panel.visible:
 		return panel
 	if _dock != null and _dock.pad_focus != null and _dock.pad_focus.visible:

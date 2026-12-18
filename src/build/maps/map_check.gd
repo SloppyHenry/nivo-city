@@ -10,6 +10,8 @@ extends RefCounted
 
 const NATIVE := &"MapCheckNative"
 const MIN_HOUSES := 20
+## Map features of the format (`braucht`), where the game has them.
+const FEATURES_SCRIPT := "res://src/world/maps/map_features.gd"
 
 ## Can be switched off in tests (GDScript fallback).
 static var native_enabled := true
@@ -39,6 +41,7 @@ static func prepare(
 		return job
 	job["doc"] = MapCodec.to_dict(map).duplicate(true)
 	job["extra"] = extra_bytes
+	job["known"] = known_features()
 	if field == null and not map.terrain.is_empty():
 		field = TerrainCodec.decode(map.terrain)
 	if native():
@@ -66,6 +69,7 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 		if not err.is_empty():
 			_note(out, &"ungueltig", &"fehler", "Karte ungültig: %s" % err[0])
 		_check_size(doc, int(job.get("extra", 0)), out)
+		_check_features(doc, job.get("known", []) as Array, out)
 	if job.has("input"):
 		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
 		out.append_array(MapCheckText.findings(raw))
@@ -93,6 +97,27 @@ static func _check_size(doc: Dictionary, extra: int, out: Array[Dictionary]) -> 
 		var size := ("%.1f" % mb).replace(".", ",")
 		var text := "Karte zu groß für das Kartenbündel: %s MB von %d MB." % [size, roundi(limit)]
 		_note(out, &"zu_gross", &"fehler", text)
+
+
+## Feature names this game understands (`MapFeatures.KNOWN` where the game has map
+## features, otherwise none). Main thread only (loads the script).
+static func known_features() -> Array:
+	if not ResourceLoader.exists(FEATURES_SCRIPT):
+		return []
+	var script := load(FEATURES_SCRIPT) as Script
+	var known: Variant = script.get_script_constant_map().get("KNOWN", [])
+	return (known as Array).duplicate() if known is Array else []
+
+
+## A map that needs a feature this game doesn't know is reported, never changed.
+static func _check_features(doc: Dictionary, known: Array, out: Array[Dictionary]) -> void:
+	var need: Variant = doc.get("braucht", [])
+	if not need is Array:
+		return
+	for f: Variant in need as Array:
+		if not str(f) in known:
+			var text := "Karte braucht das Merkmal „%s“, das dieses Spiel nicht kennt." % str(f)
+			_note(out, &"merkmal_unbekannt", &"fehler", text)
 
 
 static func _note(

@@ -46,6 +46,9 @@ static func dock(m: BuildMode) -> void:
 	m.dock.save_pressed.connect(m.roads.save)
 	m.dock.save_as_pressed.connect(m.maps.ask_save_as)
 	m.dock.new_map_pressed.connect(m.maps.open_new)
+	m.dock.versions_pressed.connect(m.maps.open_versions)
+	# Before BuildTerrain.setup connects the generator: the backup comes first.
+	m.terrain.bar.generate_pressed.connect(m.maps.backup_before_terrain)
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(m.daylight.toggle)
 	m.dock.catalog_item_chosen.connect(
