@@ -2,8 +2,8 @@
 //! street without a node there. Lines are cut at such points before the network solve
 //! (so the place gets one height and a plateau) and joined again afterwards.
 //!
-//! Crossings are cut only between two computed lines: a stored profile crossing a
-//! computed street is an over- or underpass. A line end on the inside of another line
+//! Crossings are cut only between two computed lines: a stored profile or a forced
+//! bridge or tunnel crossing another street is an over- or underpass. A line end on the inside of another line
 //! (T junction) is always cut.
 
 use std::collections::HashMap;
@@ -27,6 +27,7 @@ pub fn cut(lines: &[NetLine]) -> (Vec<NetLine>, Vec<std::ops::Range<usize>>) {
             pieces.push(NetLine {
                 pts,
                 fixed: l.fixed,
+                separate: l.separate,
                 limit: l.limit,
                 half: l.half,
                 round: l.round,
@@ -97,7 +98,7 @@ fn cut_stations(lines: &[NetLine]) -> Vec<Vec<f32>> {
             let (a, b) = (xz(l.pts[k]), xz(l.pts[k + 1]));
             for c in cells(a, b, SNAP) {
                 for &(j, m) in grid.get(&c).into_iter().flatten() {
-                    if j <= i || l.fixed || lines[j].fixed {
+                    if j <= i || apart(l) || apart(&lines[j]) {
                         continue;
                     }
                     let (p, q) = (xz(lines[j].pts[m]), xz(lines[j].pts[m + 1]));
@@ -126,6 +127,12 @@ fn cut_stations(lines: &[NetLine]) -> Vec<Vec<f32>> {
         .zip(&acc)
         .map(|(c, a)| clean(c, *a.last().unwrap_or(&0.0)))
         .collect()
+}
+
+/// Lines whose crossings are over- or underpasses: stored profiles, forced bridges
+/// and tunnels.
+fn apart(l: &NetLine) -> bool {
+    l.fixed || l.separate
 }
 
 /// Sorted, without duplicates and without cuts near the ends.

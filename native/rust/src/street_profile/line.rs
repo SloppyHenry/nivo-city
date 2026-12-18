@@ -54,8 +54,26 @@ pub fn profile(field: &Field, spec: &LineSpec) -> Vec<[f32; 3]> {
     let du = total / n as f32;
     let xz: Vec<[f32; 2]> = (0..=n).map(|i| point_at(spec.pts, i as f32 * du)).collect();
     let t: Vec<f32> = xz.iter().map(|p| field.target(p[0], p[1])).collect();
-    let ys = heights(&t, du, spec);
+    let mut ys = heights(&t, du, spec);
+    if field.water.is_some() {
+        let floor: Vec<f32> = xz.iter().map(|p| field.floor(p[0], p[1])).collect();
+        lift_to_floor(&mut ys, &floor, du, spec.limit.max(0.0) * MARGIN);
+    }
     merge(spec, &xz, &ys, du)
+}
+
+/// Raises `y` onto the highest cone (slope `g`) over the floors (water clearance), so a
+/// street crosses water as a bridge with ramps instead of running through it. The ends
+/// stay; if they are too low for the ramps, the caller sees the grade.
+pub fn lift_to_floor(y: &mut [f32], floor: &[f32], du: f32, g: f32) {
+    if floor.iter().all(|f| !f.is_finite()) || y.len() < 2 {
+        return;
+    }
+    let cone = envelope(floor, g * du, f32::max);
+    let n = y.len();
+    for (v, c) in y.iter_mut().zip(&cone).take(n - 1).skip(1) {
+        *v = v.max(*c);
+    }
 }
 
 /// Heights on the uniform grid with spacing `du` from the terrain targets `t`.
