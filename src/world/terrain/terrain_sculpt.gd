@@ -67,7 +67,7 @@ func stamp(b: TerrainBrush, p: Vector2, box: Rect2i) -> Rect2i:
 		TerrainBrush.Mode.EROSION:
 			var s := b.strength * b.dose * EROSION_RATE
 			var sd := seed_value * 7919 + _stamps
-			f.heights = _call(native, &"erode", [f.heights] + args + [p, b.radius, s, sd])
+			f.heights = _call(native, &"erode", [f.heights, base] + args + [p, b.radius, s, sd])
 	f.mark_range(box)
 	return box
 

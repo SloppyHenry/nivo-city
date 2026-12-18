@@ -138,7 +138,7 @@ func _start_tiles() -> void:
 	var work := func(i: int) -> void:
 		var t: Vector2i = tiles[i]
 		if not TerrainTileMesher.is_flat(snap, t):
-			out[i] = TerrainTileMesher.build(snap, t, FINE_SUB, ground)
+			out[i] = TerrainTileMesher.build(snap, t, WaterBed.fine_sub(snap, t, FINE_SUB), ground)
 	_task = WorkerThreadPool.add_group_task(work, _job_tiles.size(), -1, true, "Gelaende-Fein")
 
 

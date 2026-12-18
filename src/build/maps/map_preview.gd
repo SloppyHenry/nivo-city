@@ -22,7 +22,7 @@ static func render(map: MapData, size: Vector2i = Vector2i(256, 160)) -> Image:
 	if ClassDB.class_exists(&"MapPreviewNative"):
 		var native_img := _render_native(map, w, h, box, index, scale, px_scale)
 		if native_img != null:
-			return native_img
+			return MapWaterPaint.paint(native_img, map, box, scale, px_scale)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(NeonPalette.NIGHT_SKY)
 	_draw_canal(img, map, box, scale)
@@ -41,7 +41,7 @@ static func render(map: MapData, size: Vector2i = Vector2i(256, 160)) -> Image:
 		float(map.player_start.get("x", 0.0)), float(map.player_start.get("z", 0.0))
 	)
 	_dot(img, _to_px(start, box, scale), NeonPalette.NEON_PINK, 3 * px_scale)
-	return img
+	return MapWaterPaint.paint(img, map, box, scale, px_scale)
 
 
 static func _render_native(

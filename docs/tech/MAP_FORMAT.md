@@ -102,13 +102,31 @@ file then stays **version 1** and byte-identical.
 | `hoehe` | base64 of deflate(float32 bytes, `breite·tiefe` values, meters above street level, row by row). |
 | `wasser` | base64 of deflate(bytes, 0 = land, 1 = water). |
 | `boden` | base64 of deflate(bytes, 0 meadow, 1 field, 2 forest, 3 wasteland). |
+| `gewaesser` | **Optional.** Rivers and lakes as objects (see below). Absent if there are none, so older maps stay byte-identical. |
+
+### Water bodies (`gelaende.gewaesser`)
+
+A list of at most 256 objects (`WaterSet`, `WaterCodec` in `src/world/terrain/water/`):
+
+| Kind | Content |
+|---|---|
+| `{"art": "fluss", "punkte": [[x, z, breite, tiefe, spiegel], …]}` | River line, source first, 2 … 5,000 points (the editor writes one every 6 m). `breite` 0 < b ≤ 200 m, `tiefe` 0 … 20 m below the water level, `spiegel` = water level in m. The level never rises along the flow; when loading it is forced monotone (running minimum, never below the sea level −0.4 m). |
+| `{"art": "see", "punkt": [x, z], "pegel": y}` | Lake: the depression of the height grid around `punkt` that lies below `pegel` (4-neighbour fill, at most 40,000 cells). The cells are not stored, they are derived from `hoehe` on load. |
+
+The river bed is not written into `hoehe`: it is a height layer computed from the line (smooth U
+below the level, banks rising to the natural ground, 2 m mesh on river tiles), so removing a river
+leaves the terrain untouched. Sea and canal keep the global level and the `wasser` cells.
+`HeightField.is_water_at` covers `wasser` cells, rivers (within half the width) and lakes;
+`HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
+dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
 **Version rule:** `MapData.VERSION` is 2. The writer only stores `version: 2` if `gelaende` is
 present, otherwise 1. The game reads 1 and 2 and rejects anything higher (so an old game rejects v2
 maps instead of showing them flat). `MapValidator` checks dimensions, cell size, cell count and
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.
 
-**In the game:** water lies at −0.4 m (cells below that or with `wasser` = 1 are water). Streets and
+**In the game:** sea water lies at −0.4 m (cells below that or with `wasser` = 1 are water);
+rivers and lakes lie at their own level (see "Water bodies"). Streets and
 rails get a longitudinal profile (see "Street heights"). Houses stand on the lowest point of their
 footprint. Embankments and cuts come from `ConformedHeight` in the terrain mesh.
 

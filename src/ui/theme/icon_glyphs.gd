@@ -14,6 +14,11 @@ const SHAPES: Dictionary = {
 	&"house": [[[1, 6], [6, 1], [11, 6]], [[2.5, 5], [2.5, 11], [9.5, 11], [9.5, 5]]],
 	&"green": [[[6, 1], [10, 7], [2, 7], [6, 1]], [[6, 7], [6, 11]]],
 	&"terrain": [[[0.5, 10], [4, 3], [6, 7], [8, 4], [11.5, 10], [0.5, 10]]],
+	&"water":
+	[
+		[[1, 4], [3.5, 2.5], [6, 4], [8.5, 5.5], [11, 4]],
+		[[1, 8], [3.5, 6.5], [6, 8], [8.5, 9.5], [11, 8]]
+	],
 	&"demolish": [[[2, 2], [10, 10]], [[10, 2], [2, 10]]],
 	&"undo": [[[9, 10], [9, 5.5], [4, 5.5]], [[6, 3], [3.5, 5.5], [6, 8]]],
 	&"redo": [[[3, 10], [3, 5.5], [8, 5.5]], [[6, 3], [8.5, 5.5], [6, 8]]],
@@ -52,3 +57,14 @@ static func lines(id: StringName) -> Array[PackedVector2Array]:
 			pts.append(Vector2(float(p[0]), float(p[1])))
 		out.append(pts)
 	return out
+
+
+## Draws icon [param id] onto [param ci] in the square at [param o] with edge [param s].
+static func draw_on(
+	ci: CanvasItem, id: StringName, o: Vector2, s: float, c: Color, w: float
+) -> void:
+	for pts: PackedVector2Array in lines(id):
+		var out := PackedVector2Array()
+		for p: Vector2 in pts:
+			out.append(o + p / GRID * s)
+		ci.draw_polyline(out, c, w, true)

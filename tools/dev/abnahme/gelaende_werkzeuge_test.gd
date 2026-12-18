@@ -1,11 +1,14 @@
 extends SceneTree
 ## Terrain tools with real input: every height brush once (icon keys, drag/hold), fps while
-## dragging, stroke end, camera and brush ring on a mountain, height in the status line, undo.
+## dragging, stroke end, camera and brush ring on a mountain, height in the status line, undo;
+## then the bar with the gamepad and in the Steam Deck profile ([code]gelaende_pad_part.gd[/code]).
 ## Needs a window:
 ##   godot --path . --script tools/dev/abnahme/gelaende_werkzeuge_test.gd
 ## Output "GW ok|FEHLER <Name>", "GW MESSUNG …"; final line "GW ERGEBNIS n/m".
 ## Pictures in .tmp/shots/gw_*.png.
 
+const PadPart := preload("res://tools/dev/abnahme/gelaende_pad_part.gd")
+const ErosionPart := preload("res://tools/dev/abnahme/gelaende_erosion_part.gd")
 const MODES := [
 	["heben", 0],
 	["senken", 1],
@@ -53,8 +56,10 @@ func _run() -> void:
 	_check("Leiste sichtbar", _t.bar.visible and _t.active)
 	await _shot("leiste")
 	await _test_mountain()
+	await ErosionPart.run(self)
 	await _test_brushes()
 	await _test_undo()
+	await PadPart.run(self)
 	print("GW MESSUNG schlechteste_fps=%.1f" % _worst_fps)
 	TestKarte.cleanup()
 	print("GW ERGEBNIS %d/%d" % [_ok, _total])

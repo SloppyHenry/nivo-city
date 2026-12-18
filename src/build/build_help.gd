@@ -11,7 +11,7 @@ const TEXTS := {
 	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
 	&"green": "Klick: setzen · Ziehen: Pinsel · Umschalt+1–4: Einzeln, Pinsel, Entfernen, Linie",
 	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
-	&"water": "Wasser: Fluss und See",
+	&"water": "Fluss: Klick setzt Punkte, Enter fertig · See: Klick in Mulde · Umschalt+1–3",
 	&"start": "Klick auf eine befahrbare Straße: dort startet das Spiel",
 	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
 	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
