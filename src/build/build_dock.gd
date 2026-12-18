@@ -32,6 +32,8 @@ const TOOLS: Array = [
 	[&"green", "Grün & Deko", &"tree", 0, false],
 	[&"terrain", "Gelände", &"terrain", 1, false],
 	[&"water", "Wasser", &"water", 1, true],
+	[&"zones", "Zonen", &"layers", 1, true],
+	[&"places", "Orte", &"map", 2, true],
 	[&"start", "Spielerstart", &"flag", 2, false],
 	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
 	[&"demolish", "Abreißen", &"trash", 2, false],
