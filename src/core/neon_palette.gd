@@ -271,7 +271,7 @@ const STAIRS_GLOW := Color("ff4fd8")
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")
 ## Tunnels: tube walls, amber light band, portal concrete, highlight in the underground view.
-const TUNNEL_WALL := Color("3a3546")
+const TUNNEL_WALL := Color("17161d")
 const TUNNEL_LIGHT := Color("ffc46b")
 const TUNNEL_PORTAL := Color("4a4458")
 const TUNNEL_SHOW := Color("ffb347")

@@ -10,7 +10,7 @@ mod tests;
 
 use godot::prelude::*;
 
-use crate::street_profile::field::Field;
+use crate::street_profile::field::{Field, WATER_CLEAR};
 use crate::street_profile::{make_field, water_of};
 use classify::{SAMPLE, Sample};
 
@@ -55,6 +55,28 @@ impl StreetKindNative {
             .collect()
     }
 
+    /// Where line `line` stays below the clearance over water ([`WATER_CLEAR`]): [station,
+    /// missing height in m] of the worst place, empty if it keeps the clearance everywhere.
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn water_gap(
+        heights: PackedFloat32Array,
+        size: Vector2i,
+        origin: Vector2,
+        cell: f32,
+        water: VarDictionary,
+        line: PackedVector3Array,
+    ) -> PackedFloat32Array {
+        let w = water_of(heights.as_slice(), size, &water);
+        let mut field = make_field(heights.as_slice(), size, origin, cell);
+        field.water = w.as_ref();
+        let pts: Vec<[f32; 3]> = line.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect();
+        match lowest_over_water(&samples(&field, &pts)) {
+            Some((s, miss)) => PackedFloat32Array::from([s, miss].as_slice()),
+            None => PackedFloat32Array::new(),
+        }
+    }
+
     /// Pier stations of a bridge of length `len`; `blocked[i]` = place `i * step` is in
     /// water or on a street.
     #[func]
@@ -81,6 +103,15 @@ impl StreetKindNative {
             .collect();
         PackedFloat32Array::from(flat.as_slice())
     }
+}
+
+/// Station and missing height of the place lowest below the water clearance (from 0.1 m).
+pub fn lowest_over_water(samples: &[Sample]) -> Option<(f32, f32)> {
+    samples
+        .iter()
+        .filter_map(|p| p.water.map(|w| (p.s, w + WATER_CLEAR - p.road)))
+        .filter(|(_, miss)| *miss > 0.1)
+        .max_by(|a, b| a.1.total_cmp(&b.1))
 }
 
 /// Samples every [`SAMPLE`] m along the line (and at its end) with road, ground and water.

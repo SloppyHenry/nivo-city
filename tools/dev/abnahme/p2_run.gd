@@ -35,6 +35,9 @@ func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
 	else:
 		await _build_all()
 		await P2Checks.new(self).run_all()
+		await P2Portals.new(self).run_all()
+		await P2Rules.new(self).run_all()
+		await P2Drive.new(self).run_all()
 		await _save_and_reload(dir)
 	print("P2 ERGEBNIS %d/%d" % [ok, total])
 	return 0 if ok == total else 1
@@ -47,7 +50,32 @@ func _build_all() -> void:
 	await build(Vector2(-60, 50), Vector2(60, 50), 8, 8, StreetKind.BRIDGE)
 	await build(Vector2(60, 50), Vector2(200, 50), 8, 0, 0)
 	await build(Vector2(40, -300), Vector2(560, -300), 0, 0, 0)
-	check("sechs Straßen gebaut", map.segments.size() == 6, str(map.segments.size()))
+	await curve(Vector2(120, -60), Vector2(300, -260), Vector2(480, -60), "MAIN")
+	check("sieben Straßen gebaut", map.segments.size() == 7, str(map.segments.size()))
+
+
+## A curve a–c–b of class [param cls] on the terrain (rising, bending tunnel).
+func curve(a: Vector2, c: Vector2, b: Vector2, cls: String) -> void:
+	var tool: RoadTool = roads.tool
+	roads.bar.select_mode(RoadTool.Mode.CURVE)
+	roads.bar.select_class(cls)
+	await bar_button("Auto")
+	tool.lift.offset = 0.0
+	tool.lift.start_offset = 0.0
+	for q: Vector2 in [a, c]:
+		tool.motion(q, false, 300.0, Vector2(640, 400))
+		tool.press()
+	tool.motion(b, false, 300.0, Vector2(640, 400))
+	await frames(2)
+	check(
+		"Kurve gültig", bool(tool.current.get("valid", false)), tool.label.text.replace("\n", " | ")
+	)
+	print("P2 LABEL %s" % tool.label.text.replace("\n", " | "))
+	tool.press()
+	tool.cancel()
+	roads.bar.select_mode(RoadTool.Mode.STRAIGHT)
+	roads.bar.select_class("GRID")
+	await idle()
 
 
 ## Builds a straight street a–b: start and end [param up] m above the terrain (Page Up, with

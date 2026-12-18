@@ -159,8 +159,7 @@ static func _segment(s: Dictionary, ids: Dictionary) -> Array[String]:
 		err.append("unbekannte Klasse")
 	if not KINDS.has(str(s.get("kind", ""))):
 		err.append("unbekannte Art")
-	if s.has(StreetKind.KEY) and not StreetKind.FORCED.has(str(s[StreetKind.KEY])):
-		err.append("bauart: bruecke oder tunnel erwartet")
+	err.append_array(StreetKind.key_errors(s))
 	_text(err, s.get("name", ""), "name")
 	var pts: Variant = s.get("points")
 	if not pts is Array or (pts as Array).size() > MAX_POINTS:

@@ -25,6 +25,8 @@ class Poly:
 	## Construction kind per stretch ([StreetKind]): three floats each (start, end, kind);
 	## empty = not classified (flat maps).
 	var kinds: PackedFloat32Array = PackedFloat32Array()
+	## Portal style of its tunnels ([TunnelPortal]: AUTO, CONCRETE, STONE).
+	var portal: int = 0
 
 
 ## A square: center, kind and dimensions.

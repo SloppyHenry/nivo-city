@@ -26,10 +26,15 @@ const CAP_OVER := 0.4
 ## Width of the neon strip on the handrail in m.
 const GLOW_W := 0.15
 
+## Tests: when not null, the ids of the piers placed from a [StreetKindIndex] go in here
+## (main thread only).
+static var pier_log: Variant = null
+
 
 ## Bridge surfaces: {"deck": Surface (fascia, railing, piers), "glow": Surface}. With
-## [param kinds] (classified plan) bridges are the stretches of kind BRIDGE and piers keep
-## out of water and off other streets; without it every edge high above the ground is one.
+## [param kinds] (classified plan) bridges are the stretches of kind BRIDGE and the piers
+## stand where [method StreetKindIndex.pier_near] puts them (computed once per whole line,
+## so partial and full rebuilds agree); without it every edge high above the ground is one.
 static func build(
 	graph: StreetGraph, ground: GroundHeight, kinds: StreetKindIndex = null
 ) -> Dictionary:
@@ -80,8 +85,22 @@ static func _run(
 		if i * STEP >= next_post:
 			_posts(deck, samples[i][0], half)
 			next_post = i * STEP + POST_STEP
-	for i: int in _pier_samples(samples, kinds):
-		_pillar(deck, samples[i][0], samples[i][1], half)
+	if kinds == null:
+		for i: int in _regular(samples):
+			_pillar(deck, samples[i][0], samples[i][1], half)
+		return
+	var used := {}
+	for smp: Array in samples:
+		if not smp[2]:
+			continue
+		var hit := kinds.pier_near((smp[0] as Array)[0], STEP * 0.5 + 0.01)
+		if hit.is_empty() or used.has(hit[2]):
+			continue
+		used[hit[2]] = true
+		if pier_log is Array:
+			(pier_log as Array).append(hit[2])
+		var q: Vector3 = hit[0]
+		_pillar(deck, [q, hit[1]], ground.height_at(q.x, q.z), half)
 
 
 static func _is_bridge(p: Vector3, floor_y: float, kinds: StreetKindIndex) -> bool:
@@ -90,32 +109,6 @@ static func _is_bridge(p: Vector3, floor_y: float, kinds: StreetKindIndex) -> bo
 		if k >= 0:
 			return k == StreetKind.BRIDGE
 	return p.y - floor_y > MIN_CLEAR
-
-
-## Sample indices with a pier: per bridge stretch outside water and streets
-## ([code]StreetKindNative.piers[/code]), without [param kinds] the old fixed spacing.
-static func _pier_samples(samples: Array, kinds: StreetKindIndex) -> Array[int]:
-	if kinds == null or not ClassDB.class_exists(StreetKind.NATIVE):
-		return _regular(samples)
-	var out: Array[int] = []
-	var i := 0
-	while i < samples.size():
-		if not samples[i][2]:
-			i += 1
-			continue
-		var j := i
-		var blocked := PackedByteArray()
-		while j < samples.size() and samples[j][2]:
-			blocked.append(1 if kinds.blocked(samples[j][0][0]) else 0)
-			j += 1
-		var len := (j - 1 - i) * STEP
-		var at: PackedFloat32Array = ClassDB.class_call_static(
-			StreetKind.NATIVE, &"piers", len, STEP, blocked
-		)
-		for st: float in at:
-			out.append(i + roundi(st / STEP))
-		i = j
-	return out
 
 
 ## Old rule: first pier from half the spacing on, then every [constant PILLAR_STEP] m.

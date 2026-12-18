@@ -11,12 +11,12 @@ const SIDE := 0.6
 const WALL := 0.4
 ## Step along the line in m; width of the light band in m.
 const STEP := 2.0
-const LIGHT_W := 0.5
+const LIGHT_W := 0.3
 
 
 ## Surfaces of all tunnels of the plan behind [param kinds]: {"tube", "light", "portal",
 ## "portal_light"} (each a [StreetMesher.Surface]); empty surfaces without tunnels.
-static func build(kinds: StreetKindIndex, ground: GroundHeight) -> Dictionary:
+static func build(kinds: StreetKindIndex, _ground: GroundHeight) -> Dictionary:
 	var out := {
 		"tube": StreetMesher.Surface.new(),
 		"light": StreetMesher.Surface.new(),
@@ -25,21 +25,32 @@ static func build(kinds: StreetKindIndex, ground: GroundHeight) -> Dictionary:
 	}
 	if kinds == null:
 		return out
+	var mouths := kinds.portals if not kinds.portals.is_empty() else []
 	for r: StreetPlanData.Poly in kinds.polys:
 		var half := half_of(r.cls)
-		for piece: Dictionary in StreetKind.pieces(r.points, r.kinds):
-			if int(piece["kind"]) != StreetKind.TUNNEL:
-				continue
-			var pts: Array[Vector3] = piece["points"]
-			_tube(out["tube"], out["light"], pts, half)
-		for p: Dictionary in TunnelPortal.of_line(r, ground):
-			TunnelPortal.add(out["portal"], out["portal_light"], p)
+		for run: Array in StreetKind.runs(r.kinds, StreetKind.TUNNEL):
+			var a := float(run[0]) + _inset(mouths, r, float(run[0]))
+			var b := float(run[1]) - _inset(mouths, r, float(run[1]))
+			var pts := StreetKindCut.between(r.points, a, b)
+			if pts.size() >= 2:
+				_tube(out["tube"], out["light"], pts, half)
+	for p: Dictionary in mouths:
+		TunnelPortalMesh.add(out["portal"], out["portal_light"], p)
 	return out
 
 
-## Half inner width of the tube for class [param cls] in m.
+## Half clear width of the tube for class [param cls]: roadway plus the emergency walk
+## (sidewalks don't go through a tunnel), as the portal models expect.
 static func half_of(cls: int) -> float:
-	return StreetGraph.band_half(maxi(cls, 0)) + SIDE
+	return StreetGraph.road_half(maxi(cls, 0)) + SIDE
+
+
+## Portal depth at station [param s] of line [param r] (the tube starts behind the portal).
+static func _inset(mouths: Array, r: StreetPlanData.Poly, s: float) -> float:
+	for m: Dictionary in mouths:
+		if m["poly"] == r and absf(float(m["s"]) - s) < 0.01:
+			return float(m["depth"])
+	return 0.0
 
 
 static func _tube(

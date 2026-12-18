@@ -52,10 +52,17 @@ static func _open_street(dock: BuildDock, roads: BuildRoads, seg: Dictionary) ->
 	var length := 0.0
 	for i: int in line.size() - 1:
 		length += line[i].distance_to(line[i + 1])
+	var reopen := func(s: Dictionary) -> void: _open_street(dock, roads, s)
 	dock.props.open(
 		"Straße",
-		[["Typ", _road_name(cls)], ["Länge", "%d m" % roundi(length)]],
-		[["Bearbeiten", _edit_street.bind(dock, roads, cls)]]
+		(
+			[["Typ", _road_name(cls)], ["Länge", "%d m" % roundi(length)]]
+			+ StreetTunnelProps.rows(roads, seg)
+		),
+		(
+			[["Bearbeiten", _edit_street.bind(dock, roads, cls)]]
+			+ StreetTunnelProps.actions(roads, seg, reopen)
+		)
 	)
 
 
