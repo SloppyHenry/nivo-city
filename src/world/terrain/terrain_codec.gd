@@ -2,6 +2,7 @@ class_name TerrainCodec
 extends RefCounted
 ## Height grid <-> map dictionary `gelaende` (map format v2). Heights as float32 (bytes),
 ## water and ground as bytes; all deflate-packed and base64 (data only, no code).
+## Rivers and lakes as plain list `gewaesser` ([WaterCodec]), only if there are any.
 
 const MAX_CELLS := 1000000
 const MIN_CELL := 2.0
@@ -12,7 +13,7 @@ const MAX_CELL := 64.0
 static func encode(f: HeightField) -> Dictionary:
 	if f == null or f.is_flat():
 		return {}
-	return {
+	var out := {
 		"ursprung": [f.origin.x, f.origin.y],
 		"zelle": f.cell,
 		"breite": f.cols,
@@ -21,6 +22,9 @@ static func encode(f: HeightField) -> Dictionary:
 		"wasser": _pack(f.water),
 		"boden": _pack(f.soil),
 	}
+	if not f.waters.is_empty():
+		out["gewaesser"] = WaterCodec.encode(f.waters)
+	return out
 
 
 ## Grid from [d]; null for broken data (the map is then read as flat).
@@ -49,6 +53,10 @@ static func decode(d: Dictionary) -> HeightField:
 	f.water = wb
 	f.soil = sb
 	f.heights = hb.to_float32_array()
+	var ws := WaterCodec.decode(d.get("gewaesser"), f)
+	if ws == null:
+		return null
+	f.waters = ws
 	return f
 
 

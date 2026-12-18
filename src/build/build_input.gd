@@ -9,6 +9,8 @@ var pointer: BuildPointer
 var roads: BuildRoads
 var houses: BuildHouses
 var terrain: BuildTerrain
+## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
+var water := BuildWater.new()
 var cam: BuildCamera
 var play: Callable
 var to_build: Callable
@@ -146,7 +148,11 @@ func _mouse(event: InputEvent) -> bool:
 
 func _tools(event: InputEvent) -> bool:
 	return (
-		b6.handle_input(event) or roads.input(event) or houses.input(event) or terrain.input(event)
+		b6.handle_input(event)
+		or roads.input(event)
+		or houses.input(event)
+		or terrain.input(event)
+		or water.input(event)
 	)
 
 

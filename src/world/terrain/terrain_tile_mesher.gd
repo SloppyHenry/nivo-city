@@ -16,6 +16,8 @@ static var _index_cache := {}
 
 ## true if tile [t] including its margin contains nothing painted (no mesh needed).
 static func is_flat(f: HeightField, t: Vector2i) -> bool:
+	if f.waters.touches(f.tile_rect(t)):
+		return false
 	var x0 := t.x * HeightField.TILE
 	var z0 := t.y * HeightField.TILE
 	for iz: int in range(z0, mini(z0 + HeightField.TILE + 2, f.rows)):
@@ -43,6 +45,8 @@ static func build(f: HeightField, t: Vector2i, sub: int, ground: GroundHeight) -
 				if sub == 1
 				else ground.height_at(x, z)
 			)
+	if sub > 1:
+		hs = WaterBed.carve(f, hs, w, start - Vector2(step, step), step)
 	return _arrays(f, hs, w, step, start, sub)
 
 
