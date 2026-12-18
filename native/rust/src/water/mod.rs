@@ -1,10 +1,10 @@
 //! Water bodies of the map (rivers and lakes), counterpart of `WaterSet` and `WaterBed`
 //! in `src/world/terrain/water/`: river profile, bed cross-section and lake fill.
 
-mod bed;
-mod grid;
-mod lake;
-mod river;
+pub(crate) mod bed;
+pub(crate) mod grid;
+pub(crate) mod lake;
+pub(crate) mod river;
 
 use godot::prelude::*;
 use grid::Grid;
@@ -125,7 +125,7 @@ fn pack(r: &[RiverPoint]) -> PackedFloat32Array {
     PackedFloat32Array::from(v.as_slice())
 }
 
-fn unpack(v: &[f32]) -> Vec<RiverPoint> {
+pub(crate) fn unpack(v: &[f32]) -> Vec<RiverPoint> {
     v.as_chunks::<STRIDE>()
         .0
         .iter()

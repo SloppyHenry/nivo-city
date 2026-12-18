@@ -73,6 +73,8 @@ func setup(
 	bar.class_selected.connect(tool.set_class)
 	bar.spacing_changed.connect(func(v: float) -> void: tool.grid_spacing = v)
 	bar.lift_step.connect(_lift_step)
+	bar.kind_row.start_step.connect(func(d: int) -> void: _lift_step(d, true))
+	bar.kind_row.kind_selected.connect(_set_kind)
 
 
 ## Draw the street far stage on the terrain (null = flat).
@@ -168,7 +170,7 @@ func _key(key: InputEventKey) -> bool:
 	if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
 		tool.cancel()
 		return true
-	if tool.lift.key(key.physical_keycode):
+	if tool.lift.key(key.physical_keycode, key.shift_pressed):
 		_lift_step(0)
 		return true
 	var i := key.physical_keycode - KEY_1
@@ -214,10 +216,17 @@ func save() -> void:
 	save_done.emit(false, "")
 
 
-## Height of the street end one step up/down ([param direction] 0: only show).
-func _lift_step(direction: int) -> void:
-	tool.lift.step(direction)
+## Height of the street end (or start) one step up/down ([param direction] 0: only show).
+func _lift_step(direction: int, at_start := false) -> void:
+	tool.lift.step(direction, at_start)
 	bar.show_lift(tool.lift.offset)
+	bar.kind_row.show_start(tool.lift.start_offset)
+	tool.refresh()
+
+
+## Construction kind of the next streets ([StreetKind]: 0 automatic, bridge, tunnel).
+func _set_kind(kind: int) -> void:
+	tool.lift.forced = kind
 	tool.refresh()
 
 

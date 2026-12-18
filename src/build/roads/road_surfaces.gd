@@ -36,10 +36,13 @@ static func build_all(
 	var st := StairsMesher.build(plan)
 	_put(out, "Treppe", st["surface"])
 	_put(out, "TreppeLicht", st["glow"])
-	var br := BridgeMesher.build(graph, ground)
+	var br := BridgeMesher.build(graph, ground, plan.kind_index)
 	BridgeDecks.add_all(plan, ground, meshes.asphalt, br["deck"], br["glow"])
 	_put(out, "Bruecke", br["deck"])
 	_put(out, "BrueckeLicht", br["glow"])
+	var tn := TunnelMesher.build(plan.kind_index, ground)
+	for k: int in TunnelLooks.LABELS.size():
+		_put(out, TunnelLooks.LABELS[k], tn[["tube", "light", "portal", "portal_light"][k]])
 	var tr := TrackMesher.build(plan)
 	for k: String in TRACK_KEYS:
 		_put(out, "Gleis_" + k, tr[k])
