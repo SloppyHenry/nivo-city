@@ -73,6 +73,10 @@ func _on_answer(msg: Dictionary) -> void:
 	if not str(msg["grund"]).is_empty():
 		_fail(str(msg["grund"]))
 		return
+	var refusal := MapFeatures.refusal(_map)
+	if not refusal.is_empty():
+		_fail(refusal)
+		return
 	var dir := MapMatch.find(_map)
 	if not dir.is_empty():
 		_succeed(dir)

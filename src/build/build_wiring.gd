@@ -36,6 +36,8 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.in_preview = func() -> bool: return m.preview
 	h.bird_view = func() -> bool: return modes.mode == PlayerModeSwitch.Mode.VOGEL
 	h.overlay_on = m.visuals.overlay.visible
+	h.underground = m.roads.bar.kind_row.toggle_underground
+	m.roads.bar.kind_row.underground_toggled.connect(m.terrain.view.set_underground)
 	h.pick = func(e: InputEvent) -> bool:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
