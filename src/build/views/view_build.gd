@@ -95,14 +95,14 @@ static func quarters(
 	for d: Dictionary in districts:
 		tags.append([Vector2(float(d["x"]), float(d["z"])), str(d["name"])])
 	var colors: Array[Color] = []
-	for n: String in names:
-		colors.append(MapGeometry.area_color(n, 1.0))
+	for i: int in names.size():
+		colors.append(NeonPalette.view_quarter(i))
 	layer.set_colors([NeonPalette.VIEW_NONE], colors)
 	var data := ViewRasters.polygons(polys, ids, rect, QUARTER_CELL)
 	var size := Vector2i(ceili(rect.size.x / QUARTER_CELL), ceili(rect.size.y / QUARTER_CELL))
 	var used := Rect2(rect.position, Vector2(size) * QUARTER_CELL)
 	layer.set_raster(Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, data), used)
-	_tags(layer, tags, names, f)
+	_tags(layer, tags, f)
 
 
 static func _add(
@@ -120,15 +120,13 @@ static func _add(
 	ids.append(i % 16)
 
 
-static func _tags(layer: ViewsLayer, tags: Array, names: Array[String], f: HeightField) -> void:
+static func _tags(layer: ViewsLayer, tags: Array, f: HeightField) -> void:
 	var items: Array = []
 	for t: Array in tags:
 		var p: Vector2 = t[0]
 		var y := 0.0 if f == null else f.height_at(p.x, p.y)
 		items.append([Vector3(p.x, y + 6.0, p.y), t[1]])
 	layer.set_labels(&"viertel", items, NeonPalette.UI_TEXT)
-	if names.size() > 16:
-		push_warning("Ansicht Viertel: mehr als 16 Viertel, Farben wiederholen sich")
 
 
 static func _center(poly: PackedVector2Array) -> Vector2:

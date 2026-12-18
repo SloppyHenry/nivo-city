@@ -4,7 +4,8 @@ extends RefCounted
 ## the keys do. Sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
 
 const TEXTS := {
-	&"select": "Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom",
+	&"select":
+	"Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom · V: Ansicht",
 	&"street":
 	"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe · Esc: abbrechen",
 	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
@@ -30,7 +31,7 @@ const PAD_ACTION := {
 	&"demolish": "abreißen",
 }
 ## Pad line in Xbox names ([PadGlyphs] shows the pad in use).
-const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte · L3: Übersicht"
+const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte, Ansicht · L3: Übersicht"
 
 
 static func pad_of(id: StringName) -> String:

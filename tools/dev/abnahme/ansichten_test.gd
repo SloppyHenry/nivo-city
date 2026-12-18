@@ -41,7 +41,12 @@ func _run() -> void:
 		await process_frame
 	await _frames(60)
 	_spot = _free_spot()
-	print("AN nativ=%s Feld %dx%d" % [ViewRasters.native(), _t.field.cols, _t.field.rows])
+	print(
+		(
+			"AN nativ=%s Feld %dx%d"
+			% [ClassDB.class_exists(&"TerrainViewsNative"), _t.field.cols, _t.field.rows]
+		)
+	)
 	_cam.call("jump_to", _spot, 700.0)
 	await _frames(30)
 	var base := await _fps(90)
@@ -49,7 +54,8 @@ func _run() -> void:
 	await _shot("aus")
 	await _views(base)
 	await _strokes()
-	await PadPart.run(self)
+	if not OS.get_cmdline_user_args().has("ohne_pad"):
+		await PadPart.run(self)
 	await _use(0)
 	TestKarte.cleanup()
 	print("AN ERGEBNIS %d/%d" % [_ok, _total])

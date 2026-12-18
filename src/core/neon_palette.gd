@@ -224,6 +224,12 @@ static func flat(color: Color, energy: float) -> Color:
 	return Color(linear.r * energy, linear.g * energy, linear.b * energy, color.a).linear_to_srgb()
 
 
+## Color [param i] of the quarter view (wraps around).
+static func view_quarter(i: int) -> Color:
+	var hex := VIEW_QUARTER_HEX.split(" ")
+	return Color(hex[posmod(i, hex.size())])
+
+
 # --- Color schemes of the GLB assets ---------------------------------------
 # Hex values from farbschemata.json / jahreszeiten.json of the Blender packages;
 # existing palette constants are reused, the rest is new here.
@@ -288,3 +294,5 @@ const VIEW_CONTOUR := Color("6fd8ff")
 const VIEW_CONTOUR_MAJOR := Color("eae4ff")
 const VIEW_WATERLINE := WATER_SPARK
 const VIEW_NONE := Color("4a4560")
+## Quarter view: no red or orange, neighbours differ in brightness ([method view_quarter]).
+const VIEW_QUARTER_HEX := "2f5fd0 ffe14a 6a3fb0 7cff4f 1f8f8a e8e4ff a05cff 8fe8ff 3c4fa0 c8ff8a d8b0ff"

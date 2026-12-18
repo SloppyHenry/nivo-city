@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Lift over the street points in m (above asphalt and markings).
 const LIFT := 0.6
+## Opacity of the pieces hidden behind the terrain.
+const HIDDEN_ALPHA := 0.4
 
 var _verts := PackedVector3Array()
 var _colors := PackedColorArray()
@@ -46,14 +48,26 @@ func mesh() -> ArrayMesh:
 	return m
 
 
-## Unshaded vertex color material, drawn over the terrain overlay.
+## Unshaded vertex color material over the terrain overlay; a second pass draws the pieces
+## hidden behind hills or under the ground at reduced opacity (inverted depth test).
 static func material() -> StandardMaterial3D:
+	var mat := _flat()
+	mat.render_priority = 2
+	var hidden := _flat()
+	hidden.render_priority = 2
+	hidden.depth_test = BaseMaterial3D.DEPTH_TEST_INVERTED
+	hidden.no_depth_test = false
+	hidden.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	hidden.albedo_color = Color(1.0, 1.0, 1.0, HIDDEN_ALPHA)
+	mat.next_pass = hidden
+	return mat
+
+
+static func _flat() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.render_priority = 2
-	mat.no_depth_test = true  # stays visible where street points lie under the ground
 	return mat
 
 
