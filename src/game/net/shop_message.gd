@@ -5,8 +5,13 @@ extends RefCounted
 ## hairdresser, and a `zustand`; a refusal comes as `fehler` with code [constant ShopDesk.ERR_SHOP].
 
 const LADEN_KAUFEN := "laden_kaufen"
+## The phone asks for the shops and vending machines of the city (to find and navigate to
+## them); the answer `laeden` goes only to the asking app.
+const LAEDEN_HOLEN := "laeden_holen"
+const LAEDEN := "laeden"
 
-const REQUESTS: Array[String] = [LADEN_KAUFEN]
+const REQUESTS: Array[String] = [LADEN_KAUFEN, LAEDEN_HOLEN]
+const PRIVATE: Array[String] = [LAEDEN]
 
 const FIELDS: Dictionary = {
 	LADEN_KAUFEN:
@@ -16,6 +21,13 @@ const FIELDS: Dictionary = {
 		"laden": GameMessage.Kind.TEXT,
 		"ware": GameMessage.Kind.TEXT,
 		"menge": GameMessage.Kind.WHOLE,
+	},
+	LAEDEN_HOLEN: {"anfrage_id": GameMessage.Kind.WHOLE, "spieler_id": GameMessage.Kind.TEXT},
+	LAEDEN:
+	{
+		"anfrage_id": GameMessage.Kind.WHOLE,
+		"spieler_id": GameMessage.Kind.TEXT,
+		"laeden": GameMessage.Kind.MAP,
 	},
 }
 
@@ -31,4 +43,19 @@ static func buy(
 		"laden": shop_id,
 		"ware": ware,
 		"menge": count,
+	}
+
+
+## Request for the shops of the city.
+static func fetch(request_id: int, player_id: String) -> Dictionary:
+	return {"typ": LAEDEN_HOLEN, "anfrage_id": request_id, "spieler_id": player_id}
+
+
+## Answer to [param request]: [param shops] is {an, preis_prozent, orte, arten}.
+static func listing(request: Dictionary, shops: Dictionary) -> Dictionary:
+	return {
+		"typ": LAEDEN,
+		"anfrage_id": int(request["anfrage_id"]),
+		"spieler_id": str(request["spieler_id"]),
+		"laeden": shops,
 	}

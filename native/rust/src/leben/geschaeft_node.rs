@@ -3,8 +3,9 @@
 use godot::prelude::*;
 use serde_json::{Value, json};
 
-use super::geschaeft::{self, ARTEN};
-use super::geschaeft_ort::{self, Gebaeude};
+use super::geschaeft::{self, Weigerung};
+use super::geschaeft_kasse::{self, Kasse};
+use super::geschaeft_ort::{self, Gebaeude, Ort};
 use super::lesen::lesen;
 
 /// Numbers per building in `place`: door x, z, outward x, z, door width.
@@ -20,10 +21,24 @@ pub struct ShopNative;
 
 #[godot_api]
 impl ShopNative {
-    /// All shop kinds with their goods as JSON list.
+    /// All shop kinds with their goods at `percent` of the catalog prices, as JSON list.
     #[func]
-    fn catalog() -> GString {
-        GString::from(&json!(*ARTEN).to_string())
+    fn catalog(percent: i64) -> GString {
+        GString::from(&json!(geschaeft_kasse::arten_zum(percent)).to_string())
+    }
+
+    /// The places of `place` (JSON list) for the phone at game hour `hour`, as JSON list.
+    #[func]
+    fn phone_places(places: GString, hour: f64) -> GString {
+        let orte: Vec<Ort> = value(&places)
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| serde_json::from_value(v.clone()).ok())
+                    .collect()
+            })
+            .unwrap_or_default();
+        GString::from(&json!(geschaeft_kasse::fuer_handy(&orte, hour)).to_string())
     }
 
     /// Shops and vending machines for the buildings: `models` ("group/name") and per model
@@ -50,37 +65,38 @@ impl ShopNative {
         GString::from(&json!(geschaeft_ort::verteilen(&gebaeude)).to_string())
     }
 
-    /// Buys `count` of `ware` in a shop of kind `kind`. Returns `{"leben", "fehler", "kosten",
-    /// "avatar" (null = unchanged), "text"}`; with an error `leben` is unchanged.
+    /// Buys `count` of `ware` in a shop of kind `kind`. `till`: `{"bar", "stunde", "prozent"}`.
+    /// Returns `{"leben", "fehler", "kosten", "avatar" (null = unchanged), "text"}`; with an
+    /// error `leben` is unchanged.
     #[func]
-    #[allow(clippy::too_many_arguments)]
     fn buy(
         raw: GString,
         kind: GString,
         ware: GString,
         count: i64,
-        cash: i64,
-        hour: f64,
+        till: GString,
         avatar: GString,
         now: i64,
     ) -> GString {
         let mut leben = lesen(&value(&raw), now);
         let vorher = leben.clone();
+        let t = value(&till);
+        let kasse = Kasse {
+            bargeld: t["bar"].as_f64().unwrap_or(0.0) as i64,
+            stunde: t["stunde"].as_f64().unwrap_or(0.0),
+            prozent: t["prozent"]
+                .as_f64()
+                .map_or(geschaeft_kasse::PROZENT_NORMAL, |p| p as i64),
+        };
         let figur = value(&avatar);
-        let out = match geschaeft::kaufen(
-            &mut leben,
-            &kind.to_string(),
-            &ware.to_string(),
-            count,
-            cash,
-            hour,
-            &figur,
-        ) {
+        let k = &kind.to_string();
+        let w = &ware.to_string();
+        let out = match geschaeft::kaufen_bei(&mut leben, k, w, count, &kasse, &figur) {
             Ok(k) => json!({
                 "leben": leben, "fehler": "", "kosten": k.kosten, "avatar": k.avatar, "text": k.text,
             }),
             Err(w) => json!({
-                "leben": vorher, "fehler": w.text(), "kosten": 0, "avatar": null, "text": "",
+                "leben": vorher, "fehler": Weigerung::text(&w), "kosten": 0, "avatar": null, "text": "",
             }),
         };
         GString::from(&out.to_string())

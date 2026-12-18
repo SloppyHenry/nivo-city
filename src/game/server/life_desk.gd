@@ -110,7 +110,7 @@ static func view(core: ServerCore, player: PlayerRecord) -> Dictionary:
 			var shown := {"name": other.name}
 			shown.merge(shown_to_others(other))
 			names[other.id] = shown
-	return LifeRules.view(player.leben, names, core.wall_clock.call())
+	return ShopDesk.with_view(core, LifeRules.view(player.leben, names, core.wall_clock.call()))
 
 
 ## What the privacy settings of [param player] let others see: {online?, ansehen?}.

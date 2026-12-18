@@ -89,13 +89,22 @@ func _is_vending() -> bool:
 func _open() -> void:
 	if _kind().is_empty():
 		return
+	# Prices and the switch as the server sets them (`leben.laeden`, [ShopSettings]).
+	var settings: Dictionary = client.state.life.get("laeden", {})
+	var percent := int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
+	var kind := _kind()
+	for k: Variant in ShopRules.catalog(percent):
+		if k is Dictionary and str(k["id"]) == str(kind["id"]):
+			kind = k
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
 	_ui.closed.connect(_close)
 	_ui.adoption_requested.connect(_adopt)
-	_ui.open(_kind(), client.state.cash, client.state.life)
+	_ui.open(kind, client.state.cash, client.state.life)
 	_freeze(true)
+	if not bool(settings.get("an", true)):
+		_ui.toast(ShopSettings.CLOSED_TEXT, false)
 	if not _is_vending():
 		sounds.play(ShopSounds.BELL)
 

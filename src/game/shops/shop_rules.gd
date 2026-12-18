@@ -8,6 +8,10 @@ const NATIVE := &"ShopNative"
 const UNAVAILABLE_TEXT := "Läden sind auf diesem Server nicht verfügbar"
 ## Kind of the vending machines.
 const VENDING := "automat"
+## Price factor without an admin setting (percent of the catalog price) and its limits.
+const NORMAL_PERCENT := 100
+const MIN_PERCENT := 10
+const MAX_PERCENT := 1000
 
 
 static func available() -> bool:
@@ -15,11 +19,24 @@ static func available() -> bool:
 
 
 ## All shop kinds `{id, name, schild, oeffnet, schliesst, sortiment: [{id, art, name, preis,
-## max, ansehen}]}`; [] without the library.
-static func catalog() -> Array:
+## max, ansehen}]}` at [param percent] of the catalog prices; [] without the library.
+static func catalog(percent: int = NORMAL_PERCENT) -> Array:
 	if not available():
 		return []
-	var data: Variant = JSON.parse_string(str(ClassDB.class_call_static(NATIVE, &"catalog")))
+	var raw: Variant = ClassDB.class_call_static(NATIVE, &"catalog", percent)
+	var data: Variant = JSON.parse_string(str(raw))
+	return data if data is Array else []
+
+
+## The sites of a [ShopMap] for the phone at game hour [param hour]: {id, art, name, x, z,
+## offen, oeffnet, schliesst} each.
+static func phone_places(sites: Array[Dictionary], hour: float) -> Array:
+	if not available():
+		return []
+	var raw: Variant = ClassDB.class_call_static(
+		NATIVE, &"phone_places", JSON.stringify(sites), hour
+	)
+	var data: Variant = JSON.parse_string(str(raw))
 	return data if data is Array else []
 
 
@@ -42,7 +59,7 @@ static func place(models: PackedStringArray, data: PackedFloat32Array) -> Array:
 
 
 ## Checks buying [param count] of [param ware] in a shop of kind [param shop_kind].
-## [param ctx]: {bar, stunde (game hour), avatar (full profile), jetzt (Unix s)}.
+## [param ctx]: {bar, stunde (game hour), prozent, avatar (full profile), jetzt (Unix s)}.
 ## {leben, fehler, kosten, avatar (null = unchanged), text}; {} without the library.
 static func buy(
 	life: Dictionary, shop_kind: String, ware: String, count: int, ctx: Dictionary
@@ -58,8 +75,9 @@ static func buy(
 				shop_kind,
 				ware,
 				count,
-				int(ctx["bar"]),
-				float(ctx["stunde"]),
+				JSON.stringify(
+					{"bar": ctx["bar"], "stunde": ctx["stunde"], "prozent": ctx["prozent"]}
+				),
 				JSON.stringify(ctx["avatar"]),
 				int(ctx["jetzt"])
 			)

@@ -15,6 +15,8 @@ mod einrichtung_node;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod geschaeft;
+mod geschaeft_figur;
+pub mod geschaeft_kasse;
 mod geschaeft_node;
 pub mod geschaeft_ort;
 #[cfg(test)]

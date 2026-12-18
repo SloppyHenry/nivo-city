@@ -3,9 +3,9 @@
 //! building, so every map (also an uploaded or edited one) has every kind. Vending machines
 //! stand beside the doors of further buildings. Same buildings in any order, same shops.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use super::geschaeft::{ARTEN, AUTOMAT};
+use super::geschaeft::{ARTEN, AUTOMAT, Art};
 use crate::sim::crowd_classify::classify;
 use crate::sim::crowd_places::Kind;
 
@@ -42,7 +42,7 @@ pub struct Gebaeude {
 }
 
 /// A shop or vending machine in the city.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Ort {
     /// Stable id from kind and position, the same on every client and the server.
     pub id: String,
@@ -119,43 +119,53 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let mut frei = vec![true; g.len()];
     let mut alle: Vec<usize> = Vec::new();
     let mut out = Vec::new();
-    for art in ARTEN.iter().filter(|a| a.id != AUTOMAT) {
-        let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
-        let passend: Vec<usize> = reihe
-            .iter()
-            .copied()
-            .filter(|&i| frei[i] && art.modelle.iter().any(|w| name(i).contains(w.as_str())))
-            .collect();
+    let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
+    let passt = |i: usize, art: &Art| art.modelle.iter().any(|w| name(i).contains(w.as_str()));
+    let arten: Vec<&Art> = ARTEN.iter().filter(|a| a.id != AUTOMAT).collect();
+    // First every kind takes the buildings whose model fits it ...
+    let mut je_art: Vec<Vec<usize>> = Vec::new();
+    for art in &arten {
         let mut eigene: Vec<usize> = Vec::new();
         while eigene.len() < art.anzahl {
-            let rest: Vec<usize> = passend.iter().copied().filter(|&i| frei[i]).collect();
+            let rest: Vec<usize> = reihe
+                .iter()
+                .copied()
+                .filter(|&i| frei[i] && passt(i, art))
+                .collect();
             let Some(i) = weitester(g, &rest, &eigene) else {
                 break;
             };
             frei[i] = false;
             eigene.push(i);
         }
-        if eigene.is_empty() {
-            let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
-            for gruppe in [&laden[..], &[Kind::Building][..]] {
-                let rest: Vec<usize> = reihe
-                    .iter()
-                    .copied()
-                    .filter(|&i| {
-                        frei[i] && classify(&g[i].modell).is_some_and(|k| gruppe.contains(&k))
-                    })
-                    .collect();
-                if let Some(i) = weitester(g, &rest, &alle) {
-                    frei[i] = false;
-                    eigene.push(i);
-                    break;
-                }
+        alle.extend(&eigene);
+        je_art.push(eigene);
+    }
+    // ... then a kind without one takes a shop, else a building no kind asks for.
+    let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
+    for eigene in je_art.iter_mut().filter(|e| e.is_empty()) {
+        for gruppe in [&laden[..], &[Kind::Building][..]] {
+            let rest: Vec<usize> = reihe
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    frei[i]
+                        && !arten.iter().any(|a| passt(i, a))
+                        && classify(&g[i].modell).is_some_and(|k| gruppe.contains(&k))
+                })
+                .collect();
+            if let Some(i) = weitester(g, &rest, &alle) {
+                frei[i] = false;
+                eigene.push(i);
+                alle.push(i);
+                break;
             }
         }
-        for &i in &eigene {
+    }
+    for (art, eigene) in arten.iter().zip(&je_art) {
+        for &i in eigene {
             out.push(ort(&art.id, i, &g[i]));
         }
-        alle.extend(eigene);
     }
     let gebaeude = reihe.len();
     let anzahl = (gebaeude / GEBAEUDE_JE_AUTOMAT).clamp(MIN_AUTOMATEN, MAX_AUTOMATEN);

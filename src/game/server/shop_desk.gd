@@ -29,10 +29,23 @@ static func shops_of(core: ServerCore) -> ShopMap:
 	return core.get_meta(META, null) as ShopMap
 
 
+## [param life] (the owner's view of `leben`) with `laeden`: {an, preis_prozent}, so game
+## and phone show the prices the server charges.
+static func with_view(core: ServerCore, life: Dictionary) -> Dictionary:
+	if not life.is_empty():
+		life["laeden"] = ShopSettings.of(core)
+	return life
+
+
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var shops := shops_of(core)
 	if shops == null or not ShopRules.available():
 		return _refused(msg, ShopRules.UNAVAILABLE_TEXT)
+	var settings := ShopSettings.of(core)
+	if str(msg["typ"]) == ShopMessage.LAEDEN_HOLEN:
+		return [ShopMessage.listing(msg, listing(core, shops))]
+	if not bool(settings["an"]):
+		return _refused(msg, ShopSettings.CLOSED_TEXT)
 	var shop_id := str(msg["laden"])
 	var ware := str(msg["ware"])
 	var count := int(msg["menge"])
@@ -47,6 +60,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var ctx := {
 		"bar": player.wallet.cash,
 		"stunde": core.clock.hours(),
+		"prozent": int(settings["preis_prozent"]),
 		"avatar": AvatarProfile.config(player.avatar).to_dict(),
 		"jetzt": int(core.wall_clock.call()),
 	}
@@ -83,6 +97,14 @@ static func _take(
 		player.avatar = look
 		core.profiles.changed(player, core.online())
 	out.append(GameMessage.state(player.id, core.state_of(player.id)))
+	return out
+
+
+## {an, preis_prozent, orte (with `offen` now), arten (goods at the server's prices)}.
+static func listing(core: ServerCore, shops: ShopMap) -> Dictionary:
+	var out := ShopSettings.of(core)
+	out["orte"] = ShopRules.phone_places(shops.sites, core.clock.hours())
+	out["arten"] = ShopRules.catalog(int(out["preis_prozent"]))
 	return out
 
 

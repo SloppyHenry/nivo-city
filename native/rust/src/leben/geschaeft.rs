@@ -10,6 +10,10 @@ use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::geschaeft_figur::anziehen;
+#[cfg(test)]
+use super::geschaeft_kasse::PROZENT_NORMAL;
+use super::geschaeft_kasse::{Kasse, stueckpreis};
 use super::inventar::{self, Posten};
 use super::musik;
 use super::{Fehler, Leben};
@@ -170,9 +174,8 @@ pub struct Kauf {
     pub text: String,
 }
 
-/// Buys `menge` of `ware_id` in a shop of kind `art_id`. `bargeld` is the cash, `stunde` the
-/// game hour, `avatar` the full avatar profile (`AvatarConfig.to_dict`). All or nothing:
-/// on an error `leben` stays as it was.
+/// [`kaufen_bei`] at normal prices.
+#[cfg(test)]
 pub fn kaufen(
     leben: &mut Leben,
     art_id: &str,
@@ -182,6 +185,25 @@ pub fn kaufen(
     stunde: f64,
     avatar: &Value,
 ) -> Result<Kauf, Weigerung> {
+    let kasse = Kasse {
+        bargeld,
+        stunde,
+        prozent: PROZENT_NORMAL,
+    };
+    kaufen_bei(leben, art_id, ware_id, menge, &kasse, avatar)
+}
+
+/// Buys `menge` of `ware_id` in a shop of kind `art_id`; `avatar` is the full avatar profile
+/// (`AvatarConfig.to_dict`). All or nothing: on an error `leben` stays as it was.
+pub fn kaufen_bei(
+    leben: &mut Leben,
+    art_id: &str,
+    ware_id: &str,
+    menge: i64,
+    kasse: &Kasse,
+    avatar: &Value,
+) -> Result<Kauf, Weigerung> {
+    let (bargeld, stunde) = (kasse.bargeld, kasse.stunde);
     let art = art(art_id).ok_or(Weigerung::LadenUnbekannt)?;
     let ware = art
         .sortiment
@@ -204,7 +226,7 @@ pub fn kaufen(
     let kosten = if ware.art == "kleidung" && besitzt {
         0
     } else {
-        ware.preis * menge
+        stueckpreis(ware, kasse.prozent) * menge
     };
     if kosten > bargeld {
         return Err(Weigerung::Leben(Fehler::ZuWenigGeld));
@@ -247,34 +269,6 @@ fn sammeln(leben: &mut Leben, id: &str) -> Result<(), Weigerung> {
     }
     leben.sammlung.push(id.to_string());
     Ok(())
-}
-
-/// `avatar` wearing `ware`; refused if nothing would change or the profile is unusable.
-pub fn anziehen(avatar: &Value, ware: &Ware) -> Result<Value, Weigerung> {
-    let mut neu = avatar.clone();
-    if !neu.get("teile").is_some_and(Value::is_object)
-        || !neu.get("farben").is_some_and(Value::is_object)
-    {
-        return Err(Weigerung::FigurFehlt);
-    }
-    if let Some((slot, id)) = &ware.teil {
-        neu["teile"][slot] = Value::from(id.as_str());
-        // A hairstyle only shows without a hat.
-        if slot == "frisur" {
-            neu["teile"]["kopfbedeckung"] = Value::from("keine");
-        }
-    }
-    if let Some((rolle, index)) = &ware.farbe {
-        neu["farben"][rolle] = Value::from(*index);
-    }
-    if ware.art == "kleidung" && neu.get("outfit").is_some() {
-        // A fixed 3D outfit would hide the new piece; derive it from the clothes again.
-        neu.as_object_mut().map(|o| o.remove("outfit"));
-    }
-    if neu == *avatar {
-        return Err(Weigerung::TraegstDuSchon);
-    }
-    Ok(neu)
 }
 
 /// Reads the owned unique goods of a stored `leben`; unknown ids and doubles are dropped.
