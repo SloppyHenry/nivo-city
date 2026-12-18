@@ -88,7 +88,9 @@ func _junction() -> void:
 	if graph_ref != null:
 		_room_for_walks(_gaps(w_a, none, 3))
 		_unify_cuts()
-	asphalt = _outline(w_a, _gaps(w_a, cuts, 3 if graph_ref != null else 0), cuts)
+	asphalt = _outline(
+		w_a, StreetNodeSwept.gaps(self, w_a) if graph_ref != null else _gaps(w_a, cuts, 0), cuts
+	)
 	curb = _outline(w_c, _gaps(w_c, cuts, 1), cuts)
 	band = _outline(w_b, _gaps(w_b, cuts_sw, 2), cuts_sw)
 	_measure_angles()
@@ -169,9 +171,19 @@ func _outline(widths: Array[float], gaps: Array, cut: Array[float]) -> PackedVec
 		var l: Vector2 = arms[k].get("lat", Vector2(-d.y, d.x))
 		pts.append(at - l * widths[k])
 		pts.append(at + l * widths[k])
+		var m := (k + 1) % arms.size()
 		for p: Vector2 in gaps[k]["mid"]:
-			pts.append(center + p)
+			if _inside_mouths(center + p, k) and _inside_mouths(center + p, m):
+				pts.append(center + p)
 	return _dedupe(pts)
+
+
+## Is [p] on the node's side of arm [k]'s mouth line (true without a mouth frame)?
+func _inside_mouths(p: Vector2, k: int) -> bool:
+	if not arms[k].has("at"):
+		return true
+	var lat: Vector2 = arms[k]["lat"]
+	return (p - arms[k]["at"]).dot(Vector2(lat.y, -lat.x)) < -0.01
 
 
 ## One mouth per arm (roadway and sidewalk end together at the sidewalk cutback, key

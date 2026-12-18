@@ -31,9 +31,7 @@ static func build(
 	meshes: StreetMesher.MeshSet, graph: StreetGraph, cl: StreetJunction.Cluster, jd: Dictionary
 ) -> void:
 	var mouths := mouths_of(graph, cl, jd)
-	for poly: PackedVector2Array in cl.asphalt:
-		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
-			continue
+	for poly: PackedVector2Array in _untangled(cl.asphalt):
 		var ring := StreetPolygons.clean(poly)
 		var tags := _snap(ring, mouths)
 		var ys := _heights(graph, cl, ring, tags, mouths)
@@ -42,13 +40,26 @@ static func build(
 			_sweep(meshes, ring, ys, chain, tags, mouths)
 
 
+## Counterclockwise outlines without self-crossings (a fillet computed along the straight
+## arm direction can poke past the mouth of a curved arm).
+static func _untangled(polys: Array) -> Array:
+	var out: Array = []
+	for poly: PackedVector2Array in polys:
+		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
+			continue
+		for part: PackedVector2Array in Geometry2D.offset_polygon(poly, 0.001, Geometry2D.JOIN_MITER):
+			if part.size() >= 3 and not Geometry2D.is_polygon_clockwise(part):
+				out.append(part)
+	return out
+
+
 ## Mouths of all arms of the cluster that keep their own ribbon.
 static func mouths_of(graph: StreetGraph, cl: StreetJunction.Cluster, jd: Dictionary) -> Array:
 	var out: Array = []
 	for n: int in cl.nodes:
 		var cut: Dictionary = jd.get(n, {}).get("pull_sw", {})
 		for i: int in cut:
-			if cl.absorbed.has(i):
+			if cl.absorbed.has(i) or cl.inner.has(i):
 				continue
 			var e := graph.edges[i]
 			var len := StreetMesher.path_length(e.points)

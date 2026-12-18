@@ -19,6 +19,8 @@ class Cluster:
 	var nodes: Array[int] = []
 	var edges: Array[int] = []
 	var absorbed: Array[int] = []
+	## Swept meshing: edges with both ends in the cluster, part of its area (no ribbon).
+	var inner: Array[int] = []
 	var asphalt: Array = []
 	var sidewalk: Array = []
 	var curb: Array = []

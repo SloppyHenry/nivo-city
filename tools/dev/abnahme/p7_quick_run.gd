@@ -58,7 +58,7 @@ static func _dump(meshes: StreetMesher.MeshSet, p: Vector2, r: float) -> void:
 			var c := s.verts[s.indices[t + 2]]
 			var m := (a + b + c) / 3.0
 			var area := (b - a).cross(c - a).length() * 0.5
-			if Vector2(m.x, m.z).distance_to(p) < r and area < 0.01:
+			if Vector2(m.x, m.z).distance_to(p) < r and (area < 0.01 or r < 1.5):
 				print("P7 TRI %s %.5f %s %s %s" % [pair[0], area, a, b, c])
 
 

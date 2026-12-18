@@ -110,12 +110,22 @@ static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
 	return StreetMesher.frames(points, s0, s1)
 
 
+## Edges without a ribbon: absorbed ones and those inside a cluster ([member
+## StreetJunction.Cluster.inner]).
+static func no_ribbon(graph: StreetGraph) -> Dictionary:
+	var out := StreetJunction.absorbed(graph).duplicate()
+	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
+		for i: int in cl.inner:
+			out[i] = true
+	return out
+
+
 ## All street surfaces of [graph]: ribbons of the edges between their cutbacks, junction
 ## clusters from their outlines ([StreetJunctionMesh]). No clipping.
 static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 	var meshes := StreetMesher.MeshSet.new()
 	var jd := StreetJunction.junction_data(graph)
-	var gone := StreetJunction.absorbed(graph)
+	var gone := StreetSweep.no_ribbon(graph)
 	var list: Array[int] = []
 	for i: int in graph.edges.size():
 		if not gone.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
