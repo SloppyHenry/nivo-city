@@ -18,6 +18,7 @@ var view: int = ViewCatalog.View.AUS
 var layer := ViewsLayer.new()
 var panel := ViewsPanel.new()
 var probe := TrafficProbe.new()
+var flow_job := FlowJob.new()
 ## Time to switch a view on, in ms, per view.
 var enable_ms := {}
 ## Cells recomputed by the last terrain refresh (size 0 = whole view).
@@ -41,7 +42,7 @@ func setup(m: BuildMode) -> void:
 	layer.ground = m.visuals.overlay
 	m.terrain.view.get_parent().add_child(layer)
 	layer.tick.connect(_tick)
-	layer.tree_exiting.connect(probe.shutdown)
+	layer.tree_exiting.connect(shutdown)
 	panel.build(m.dock)
 	panel.chosen.connect(set_view)
 	panel.cancel_pressed.connect(cancel)
@@ -59,7 +60,7 @@ func set_view(v: int) -> void:
 	if _m == null:
 		return
 	var t0 := Time.get_ticks_usec()
-	probe.shutdown()
+	shutdown()
 	layer.clear_labels()
 	layer.set_lines(null)
 	view = v
@@ -125,11 +126,23 @@ func _due() -> bool:
 	return now - _done_at >= REFRESH_MS
 
 
+## Flow pass: in the frame while it is fast, else in the background ([FlowJob]).
 func _flow() -> bool:
+	if flow_ms > FLOW_LIVE_MS and ViewRasters.native():
+		var size := Vector2i(_field.cols, _field.rows)
+		flow_job.start(_field.heights, size, ViewRasters.wet(_field))
+		return true
 	var t0 := Time.get_ticks_usec()
 	var ok := ViewBuild.flow(layer, _field)
 	flow_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	return ok
+
+
+func _flow_done() -> void:
+	var data := flow_job.poll()
+	if not data.is_empty() and _field != null:
+		ViewBuild.show_flow(layer, _field, data)
+		flow_ms = flow_job.ms
 
 
 func _tick() -> void:
@@ -141,6 +154,8 @@ func _tick() -> void:
 		return
 	if _dirty and _due():
 		_refresh()
+	if view == ViewCatalog.View.WASSER:
+		_flow_done()
 	if view == ViewCatalog.View.VERKEHR:
 		_traffic()
 		return
@@ -218,3 +233,4 @@ func _traffic() -> void:
 
 func shutdown() -> void:
 	probe.shutdown()
+	flow_job.shutdown()

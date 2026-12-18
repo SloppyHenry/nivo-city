@@ -60,8 +60,12 @@ static func slope_patch(layer: ViewsLayer, f: HeightField, r: Rect2i) -> void:
 
 ## Water flow of the whole field (the course below a change can move anywhere downhill).
 static func flow(layer: ViewsLayer, f: HeightField) -> bool:
+	return show_flow(layer, f, ViewRasters.flow(f, ViewRasters.wet(f)))
+
+
+## Puts a finished flow raster ([FlowJob] or [method flow]) on the layer.
+static func show_flow(layer: ViewsLayer, f: HeightField, data: PackedByteArray) -> bool:
 	layer.set_colors([NeonPalette.VIEW_FLOW_LOW, NeonPalette.VIEW_FLOW_HIGH, NeonPalette.VIEW_SINK])
-	var data := ViewRasters.flow(f, ViewRasters.wet(f))
 	if data.size() != f.cols * f.rows * 4:
 		return false
 	layer.set_raster(
