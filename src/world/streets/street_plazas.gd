@@ -53,8 +53,9 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 				parts = StreetPlazaRim.cut_ribbon(parts, graph, i, jd)
 			else:
 				parts = _cut_edge(parts, e)
+		var node_reach := reach + (StreetPlazaRim.CLUSTER_REACH if StreetSweep.active() else 0.0)
 		for n: int in graph.nodes.size():
-			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > reach:
+			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > node_reach:
 				continue
 			if StreetSweep.active():
 				parts = StreetPlazaRim.cut_junction(parts, graph, n, jd, done)

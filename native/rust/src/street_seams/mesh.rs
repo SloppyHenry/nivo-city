@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 /// Grid cell edge in m.
 const CELL: f64 = 4.0;
+/// Points this close outside a triangle still count as on it (float rounding on edges).
+const EDGE_EPS: f64 = 1e-5;
 /// Triangles with less xz area than this count as vertical (curb faces).
 pub const FLAT_EPS: f64 = 1e-6;
 
@@ -120,7 +122,7 @@ impl Mesh {
             let t = &self.tris[id as usize];
             Some(id) != skip
                 && layer.is_none_or(|l| l == t.layer)
-                && t.height_at(x, z, 0.0).is_some()
+                && t.height_at(x, z, EDGE_EPS).is_some()
         })
     }
 

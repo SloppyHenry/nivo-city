@@ -122,7 +122,9 @@ static func _roadway(
 	var flat := PackedVector2Array()
 	for j: int in keep:
 		flat.append(ring[j])
-	var idx := Geometry2D.triangulate_polygon(flat)
+	var idx: PackedInt32Array = ClassDB.class_call_static(
+		StreetSweep.NATIVE, &"improve", flat, Geometry2D.triangulate_polygon(flat)
+	)
 	for t: int in range(0, idx.size(), 3):
 		var v: Array[Vector3] = []
 		for q: int in 3:

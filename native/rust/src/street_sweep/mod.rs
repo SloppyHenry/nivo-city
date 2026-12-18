@@ -7,6 +7,7 @@
 //! corners fold the outer offsets into a wedge instead of crossing triangles.
 
 mod emit;
+mod flip;
 mod offset;
 #[cfg(test)]
 mod tests;
@@ -27,6 +28,26 @@ impl StreetSweepNative {
     /// width); `profile`: 3 floats per knot
     /// (d, lift, layer of the piece to the next knot). Returns one PackedVector3Array of
     /// unindexed triangle corners per layer (asphalt, curb, sidewalk).
+    /// Delaunay flips for triangle indices `idx` of polygon points `pts` (outline stays).
+    #[func]
+    fn improve(pts: PackedVector2Array, idx: PackedInt32Array) -> PackedInt32Array {
+        let p: Vec<[f64; 2]> = pts
+            .as_slice()
+            .iter()
+            .map(|v| [v.x as f64, v.y as f64])
+            .collect();
+        let mut tris: Vec<[u32; 3]> = idx
+            .as_slice()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|t| t.map(|i| i as u32))
+            .collect();
+        flip::improve(&p, &mut tris);
+        let flat: Vec<i32> = tris.iter().flat_map(|t| t.map(|i| i as i32)).collect();
+        PackedInt32Array::from(flat.as_slice())
+    }
+
     #[func]
     fn sweep(stations: PackedFloat64Array, profile: PackedFloat64Array) -> VarArray {
         let st: Vec<Station> = stations

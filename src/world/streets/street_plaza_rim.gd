@@ -4,6 +4,8 @@ extends RefCounted
 ## where a street band is that close, so a round square meeting a straight sidewalk
 ## leaves no sliver of ground between them (the bands are cut out afterwards).
 
+## Extra search distance for junction clusters whose surfaces may reach into a square (m).
+const CLUSTER_REACH := 60.0
 ## Growth of the paving towards nearby street bands (m).
 const GROW := 0.5
 
