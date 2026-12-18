@@ -48,6 +48,7 @@ static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
 	var p := StreetPlanData.Poly.new()
 	p.cls = -1 if s["kind"] == "gleis" else int(StreetPlanData.CLASS_NAMES.get(s["class"], -1))
 	p.name = str(s.get("name", ""))
+	p.forced = StreetKind.forced_of(s)
 	p.points.append(pos[int(s["a"])])
 	for q: Array in s["points"]:
 		p.points.append(Vector3(float(q[0]), float(q[2]), float(q[1])))
@@ -144,7 +145,7 @@ static func _segment(
 	var inner: Array = []
 	for i: int in range(1, r.points.size() - 1):
 		inner.append([rnd(r.points[i].x), rnd(r.points[i].z), rnd(r.points[i].y)])
-	return {
+	var seg := {
 		"id": map.segments.size(),
 		"a": _node_id(r.points[0], ids, map),
 		"b": _node_id(r.points[r.points.size() - 1], ids, map),
@@ -153,6 +154,8 @@ static func _segment(
 		"name": r.name,
 		"points": inner,
 	}
+	StreetKind.set_forced(seg, r.forced)
+	return seg
 
 
 static func _copy_rest(plan: StreetPlanData, map: MapData) -> void:

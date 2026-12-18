@@ -1,4 +1,4 @@
-# Map format v2 (v1 stays readable)
+# Map format v3 (v1 and v2 stay readable)
 
 A map is a folder with `karte.json` and optional image files. The game only reads text and images:
 **never code, resources or scripts**. Only `JSON.parse_string` is used, never `load()` or
@@ -24,7 +24,8 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 
 | Key | Content |
 |---|---|
-| `version` | Format version, `1` or `2`. |
+| `version` | Format version `1`, `2` or `3`, see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -33,7 +34,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
-| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. |
+| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. |
 | `gebiete` | List `{name, rect, polygon}`; `rect` = `[x0, z0, x1, z1]`, `polygon` = `[[x, z], …]`. |
 | `kanal` | `[x0, z0, x1, z1]` of the canal band, or an empty list. |
 | `plaetze` | List `{name, x, z, kind, radius, rx, ry, angle_deg}`; `kind`: `bw` (Broadway ellipse) or `rund` (round). |
@@ -48,7 +49,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 
 All coordinates are meters, `y` is the height. `class` is a class name from
 `StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
-polylines; one-way streets and tunnels do not exist yet.
+polylines; one-way streets do not exist yet.
 
 ## Validation (`MapValidator`, `MapStore`)
 
@@ -62,7 +63,8 @@ polylines; one-way streets and tunnels do not exist yet.
   plant model names only `[a-z0-9_]+(/[a-z0-9_]+)+` (at least one slash, e.g.
   `hochhaeuser/artdeco`). No `..`, no paths, no code.
 - **Version check:** a missing `version`, a non-number, `< 1` or greater than `MapData.VERSION` is
-  rejected with an error message.
+  rejected, and so is any entry of `braucht` this game doesn't know (`MapFeatures.problem`, German
+  message, see "Versions and features").
 - Errors are collected (at most 20 lines) and reported in `MapStore.last_errors`; the map is then
   not loaded. `MapStore.save_map` validates with the same checker before writing and creates the
   folder if needed.
@@ -120,9 +122,8 @@ leaves the terrain untouched. Sea and canal keep the global level and the `wasse
 `HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
 dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
-**Version rule:** `MapData.VERSION` is 2. The writer only stores `version: 2` if `gelaende` is
-present, otherwise 1. The game reads 1 and 2 and rejects anything higher (so an old game rejects v2
-maps instead of showing them flat). `MapValidator` checks dimensions, cell size, cell count and
+**Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
+"Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.
 
 **In the game:** sea water lies at −0.4 m (cells below that or with `wasser` = 1 are water);
@@ -143,9 +144,10 @@ The node `y` is the height of the junction: every segment ending there starts at
 height. The `y` of the inner `points` is written to match the profile but only `profil` counts.
 
 **Loading:** a segment with a valid `profil` keeps these heights (also above or below the terrain:
-embankment, later bridge or tunnel); its nodes are fixed. Segments without one (all maps before this
+embankment, bridge or tunnel); its nodes are fixed. Segments without one (all maps before this
 key, new streets on the terrain) are computed on load (`TerrainFollow`, Rust `StreetProfileNative`):
-terrain sampled every 4 m, never below 0, grade limited to the class limit (`max_steigung` or
+terrain sampled every 4 m, never below 0 and at least 5 m above a water surface (sea, canal,
+lake, river: the street becomes a bridge with ramps), grade limited to the class limit (`max_steigung` or
 `StreetGrades`; rails 3.5 %), crests and sags rounded, one height per node chosen so that all edges
 keep their limit, a flat plateau on every arm of a junction with three or more arms. Where the limit
 can't follow the hillside, the street runs on an embankment or in a cut instead of getting steeper.
@@ -155,3 +157,72 @@ A profile whose length doesn't match the polyline (geometry changed) is ignored.
 raised street. Generating terrain drops all profiles without `profil_hand` (they are recomputed for
 the new terrain). The terrain brush doesn't change cells under streets, so stored profiles stay
 valid. Splitting a segment splits its profile.
+
+## Bridges and tunnels (`bauart`, optional)
+
+Every stretch of a street has a construction kind that follows from its height against the natural
+terrain and the water (`StreetKind`, Rust `StreetKindNative`): more than 3 m above the ground or over
+water a **bridge** (deck, railing, piers; the terrain below stays natural, no embankment), more than
+6 m below the ground a **tunnel** (tube with light band; the terrain above stays closed, a cut ends
+at the tunnel mouth with a portal and retaining walls), otherwise on the ground or on an embankment /
+in a cut. Bridges and tunnels shorter than 8 m stay embankments or cuts. The kinds are not stored;
+they are computed again on every load.
+
+| Key | Content |
+|---|---|
+| `bauart` | `"bruecke"` or `"tunnel"`: the street was built as bridge or tunnel. It is one wherever it leaves the ground by more than 0.5 m, and it crosses other streets without a junction. Missing key = automatic (all older maps). |
+
+**Crossings:** two streets crossing on the ground meet in a junction at one height. A crossing with
+at least 5 m height difference (or with a street built as bridge or tunnel) has no junction: the
+profiles, the street graph, traffic and pedestrians keep both levels apart. Less than 5 m between a
+bridge or tunnel and another street is refused while building.
+
+The old canal band (`kanal`, segments of kind `bruecke`) is unchanged: such segments keep their own
+deck over the band.
+
+
+## Versions and features (`version`, `braucht`)
+
+| Version | Since | Content |
+|---|---|---|
+| 1 | first format | Streets, areas, buildings, greenery, props, stops; flat. |
+| 2 | terrain | `gelaende` (height grid, sea/canal cells, soil). |
+| 3 | features | Key `braucht` lists the features below that the map uses. |
+
+| Feature (`braucht`) | Keys | Without it an older game would show |
+|---|---|---|
+| `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
+| `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
+| `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+
+**Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
+content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;
+otherwise it keeps version 2 (terrain) or 1, byte-identical to before. Version 2 files written by
+builds that already stored `profil` or `gewaesser` stay loadable.
+
+**Reading** (`MapFeatures.problem`, called by `MapValidator`): the game loads a map only if
+`version ≤ MapData.VERSION` and every entry of `braucht` is in `MapFeatures.KNOWN`. Messages:
+
+- `Die Karte hat Format 4, dieses Spiel kann nur bis 3. Bitte das Spiel aktualisieren.`
+- `Die Karte braucht ubahn; das kann dieses Spiel noch nicht. Bitte das Spiel aktualisieren.`
+
+The same check runs on opening a map, on server start (`SERVER Fehler: Karte „…“ nicht ladbar: …`)
+and after a download from a server.
+
+**Why a feature list and not only the number:** the generator, the new street route and subway
+lines are coming, and each would otherwise need its own version step in a fixed order. With
+`braucht` a game can tell exactly which content it lacks and name it, a map that doesn't use a
+newer feature stays loadable for older games, and the admin service can compare a map with what
+the running game server reports without knowing the game's history. The number stays for changes
+of the basic structure (a key changing meaning); new optional content only adds a feature name.
+Rule for new content: add the name to `MapFeatures.KNOWN`, make `MapFeatures.used` detect it and
+list it in the table above. Content the generator only writes as ordinary keys (streets, terrain,
+water) needs no feature of its own.
+
+**Server and guests:** the game server puts into its map reference (`karte` in the info answer and
+in `willkommen`) `format: {version, braucht}` of its map and `kann: {version, merkmale}` of its own
+build; it also reports `kartenformat: {version, merkmale}` in its `messwerte` to the admin service.
+A guest checks `format` before downloading (`JoinProbe`) and on `willkommen` (`GameClient`) and
+ends with `Der Server spielt eine neuere Karte. …` plus the message above instead of loading a
+different world. The admin service refuses uploading and choosing a map the running game server
+can't load (once it has reported `kartenformat`).

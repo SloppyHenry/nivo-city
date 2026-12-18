@@ -25,18 +25,28 @@ const CELL := 64.0
 
 ## Natural terrain.
 var base: GroundHeight
-## Grid cell -> list of [a: Vector3, b: Vector3, half: float].
+## Grid cell -> list of [a: Vector3, b: Vector3, half: float, cap_a: bool, cap_b: bool]
+## (cap: the end is a tunnel mouth, nothing beyond it is cut).
 var _cells: Dictionary = {}
 
 
-## Terrain [base], adapted to all streets, paths and stairs from [plan].
+## Terrain [base], adapted to all streets, paths and stairs from [plan]. Bridges and
+## tunnels ([StreetKind]) leave the natural terrain; a cut ends at a tunnel mouth with a
+## vertical face (the hill above the portal stays).
 static func create(plan: StreetPlanData, ground: GroundHeight) -> ConformedHeight:
 	var c := ConformedHeight.new()
 	c.base = ground
 	for r: StreetPlanData.Poly in plan.roads:
 		var half := StreetGraph.road_half(r.cls) + StreetGraph.SIDEWALK_WIDTH[r.cls]
-		for j: int in r.points.size() - 1:
-			c._insert(r.points[j], r.points[j + 1], half)
+		for piece: Dictionary in StreetKind.pieces(r.points, r.kinds):
+			if int(piece["kind"]) >= StreetKind.BRIDGE:
+				continue
+			var pts: Array[Vector3] = piece["points"]
+			var n := pts.size() - 1
+			for j: int in n:
+				var cap_a := j == 0 and int(piece["a"]) == StreetKind.TUNNEL
+				var cap_b := j == n - 1 and int(piece["b"]) == StreetKind.TUNNEL
+				c._insert(pts[j], pts[j + 1], half, cap_a, cap_b)
 	return c
 
 
@@ -53,7 +63,10 @@ func height_at(x: float, z: float) -> float:
 		var b: Vector3 = seg[1]
 		var a2 := Vector2(a.x, a.z)
 		var ab := Vector2(b.x, b.z) - a2
-		var t := clampf((p - a2).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		var raw := (p - a2).dot(ab) / maxf(ab.length_squared(), 1e-9)
+		if (bool(seg[3]) and raw < 0.0) or (bool(seg[4]) and raw > 1.0):
+			continue
+		var t := clampf(raw, 0.0, 1.0)
 		var out := maxf(p.distance_to(a2 + ab * t) - float(seg[2]) - SHOULDER, 0.0)
 		if out > REACH + FADE:
 			continue
@@ -83,7 +96,7 @@ static func _smin(a: float, b: float, k: float) -> float:
 
 
 ## Enter the segment into all cells its range of influence touches.
-func _insert(a: Vector3, b: Vector3, half: float) -> void:
+func _insert(a: Vector3, b: Vector3, half: float, cap_a := false, cap_b := false) -> void:
 	var reach := half + SHOULDER + REACH + FADE
 	var lo := Vector2(minf(a.x, b.x), minf(a.z, b.z)) - Vector2.ONE * reach
 	var hi := Vector2(maxf(a.x, b.x), maxf(a.z, b.z)) + Vector2.ONE * reach
@@ -92,4 +105,4 @@ func _insert(a: Vector3, b: Vector3, half: float) -> void:
 			var key := Vector2i(cx, cz)
 			if not _cells.has(key):
 				_cells[key] = []
-			_cells[key].append([a, b, half])
+			_cells[key].append([a, b, half, cap_a, cap_b])
