@@ -31,6 +31,8 @@ var min_angle_deg: float = 180.0
 ## the sidewalk's outer corner stays a real arc (mode 3 of [method _gaps]).
 const WALK_ROOM := 0.5
 
+## Outline points closer than this to the arm ends beside them are dropped (m).
+const MIN_GAP := 0.05
 ## Fillet radius between a turnaround's arm edges and its circle (m).
 const CUL_FILLET := 6.0
 
@@ -172,10 +174,23 @@ func _outline(widths: Array[float], gaps: Array, cut: Array[float]) -> PackedVec
 		pts.append(at - l * widths[k])
 		pts.append(at + l * widths[k])
 		var m := (k + 1) % arms.size()
+		var next := _corner(m, widths[m], cut[m])
 		for p: Vector2 in gaps[k]["mid"]:
-			if _inside_mouths(center + p, k) and _inside_mouths(center + p, m):
-				pts.append(center + p)
+			var q := center + p
+			var apart := (
+				q.distance_to(pts[pts.size() - 1]) > MIN_GAP and q.distance_to(next) > MIN_GAP
+			)
+			if apart and _inside_mouths(q, k) and _inside_mouths(q, m):
+				pts.append(q)
 	return _dedupe(pts)
+
+
+## Right end point of arm [k] at cutback [c] (the first outline point of the arm).
+func _corner(k: int, w: float, c: float) -> Vector2:
+	var d: Vector2 = arms[k]["dir"]
+	var at: Vector2 = arms[k].get("at", center + d * c)
+	var l: Vector2 = arms[k].get("lat", Vector2(-d.y, d.x))
+	return at - l * w
 
 
 ## Is [p] on the node's side of arm [k]'s mouth line (true without a mouth frame)?

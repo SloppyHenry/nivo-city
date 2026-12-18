@@ -32,6 +32,9 @@ func run(tree: SceneTree) -> void:
 		if a.begins_with("ring@"):
 			var u := a.substr(5).split(",")
 			_ring(graph, Vector2(float(u[0]), float(u[1])))
+		if a.begins_with("ovl@"):
+			var o := a.substr(4).split(",")
+			_overlaps(meshes, Vector2(float(o[0]), float(o[1])), float(o[2]))
 		if a.begins_with("tri@"):
 			var w := a.substr(4).split(",")
 			_dump(meshes, Vector2(float(w[0]), float(w[1])), float(w[2]))
@@ -89,3 +92,25 @@ static func _ring(graph: StreetGraph, p: Vector2) -> void:
 		var tags := StreetJunctionMesh._snap(ring, mouths)
 		for j: int in ring.size():
 			print("P7 RING %d %s tag %d" % [j, ring[j], tags[j]])
+
+
+## Overlapping triangle pairs of one layer within [r] of [p].
+static func _overlaps(meshes: StreetMesher.MeshSet, p: Vector2, r: float) -> void:
+	for pair: Array in [["asph", meshes.asphalt], ["curb", meshes.curb], ["walk", meshes.sidewalk]]:
+		var s: StreetMesher.Surface = pair[1]
+		var tris: Array = []
+		for t: int in range(0, s.indices.size(), 3):
+			var q := PackedVector2Array()
+			var m := Vector2.ZERO
+			for j: int in 3:
+				var v := s.verts[s.indices[t + j]]
+				q.append(Vector2(v.x, v.z))
+				m += Vector2(v.x, v.z) / 3.0
+			if m.distance_to(p) < r:
+				tris.append(q)
+		for i: int in tris.size():
+			for j: int in range(i + 1, tris.size()):
+				for part: PackedVector2Array in Geometry2D.intersect_polygons(tris[i], tris[j]):
+					var ar := StreetPolygons.area(part)
+					if ar > 0.001:
+						print("P7 OVL %s %.4f %s | %s" % [pair[0], ar, tris[i], tris[j]])
