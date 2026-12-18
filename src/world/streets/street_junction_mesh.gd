@@ -47,7 +47,9 @@ static func _untangled(polys: Array) -> Array:
 	for poly: PackedVector2Array in polys:
 		if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
 			continue
-		for part: PackedVector2Array in Geometry2D.offset_polygon(poly, 0.001, Geometry2D.JOIN_MITER):
+		for part: PackedVector2Array in Geometry2D.offset_polygon(
+			poly, 0.001, Geometry2D.JOIN_MITER
+		):
 			if part.size() >= 3 and not Geometry2D.is_polygon_clockwise(part):
 				out.append(part)
 	return out

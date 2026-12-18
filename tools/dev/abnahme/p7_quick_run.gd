@@ -13,7 +13,7 @@ func run(tree: SceneTree) -> void:
 	var ms := float(Time.get_ticks_usec() - t) / 1000.0
 	var plazas := StreetPlazas.build(graph, plan)
 	var res := StreetSeamCheck.run(graph, meshes, [plazas.paved])
-	print("P7 QUICK ms=%.0f %s" % [ms, StreetSeamCheck.line(res)])
+	print("P7 QUICK ms=%.0f sweep=%s %s" % [ms, StreetSweep.active(), StreetSeamCheck.line(res)])
 	for n: String in StreetSeamCheck.NAMES:
 		if n.begins_with("breite") or n == "knick_grad":
 			continue

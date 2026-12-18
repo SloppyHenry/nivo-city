@@ -51,7 +51,9 @@ static func _lines(
 	graph: StreetGraph, pts: Array[PackedVector3Array], info: PackedFloat64Array
 ) -> void:
 	var jd := StreetJunction.junction_data(graph)
-	var gone := StreetSweep.no_ribbon(graph) if StreetSweep.active() else StreetJunction.absorbed(graph)
+	var gone := (
+		StreetSweep.no_ribbon(graph) if StreetSweep.active() else StreetJunction.absorbed(graph)
+	)
 	for i: int in graph.edges.size():
 		var e := graph.edges[i]
 		if gone.has(i) or e.points.size() < 2:

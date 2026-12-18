@@ -133,14 +133,14 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 	var bad := StreetSweepConflicts.find(graph, list, jd)
 	var apart := {}
 	for i: int in list:
-		var e := graph.edges[i]
-		var len := StreetMesher.path_length(e.points)
-		var into := meshes
-		if bad.has(i):
-			into = StreetMesher.MeshSet.new()
-			apart[i] = into
-		var s0 := StreetMesher._cut(jd, "pull_sw", e.a, i)
-		edge(into, e, s0, len - StreetMesher._cut(jd, "pull_sw", e.b, i))
+		if not bad.has(i):
+			_ribbon(meshes, StreetSweepConflicts.at_square(graph, i), i, jd)
+	for grown: bool in [false, true]:  # Grown dead ends give way to everything else.
+		for i: int in bad:
+			var e: StreetGraph.Edge = bad[i]
+			if (e.points.size() != graph.edges[i].points.size()) == grown:
+				apart[i] = StreetMesher.MeshSet.new()
+				_ribbon(apart[i], e, i, jd)
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		if MeshFocus.wanted(focus, MeshFocus.cluster_box(cl)):
 			StreetJunctionMesh.build(meshes, graph, cl, jd)
@@ -152,3 +152,15 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 		"curb": meshes.curb.tris,
 	}
 	return meshes
+
+
+static func _ribbon(
+	into: StreetMesher.MeshSet, e: StreetGraph.Edge, i: int, jd: Dictionary
+) -> void:
+	var len := StreetMesher.path_length(e.points)
+	edge(
+		into,
+		e,
+		StreetMesher._cut(jd, "pull_sw", e.a, i),
+		len - StreetMesher._cut(jd, "pull_sw", e.b, i)
+	)

@@ -46,7 +46,9 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 			var e := graph.edges[i]
 			if StreetGraph.polyline_distance(c, e.points) > reach:
 				continue
-			parts = _cut_edge(parts, e)
+			parts = _cut_edge(
+				parts, StreetSweepConflicts.at_square(graph, i) if StreetSweep.active() else e
+			)
 		for n: int in graph.nodes.size():
 			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > reach:
 				continue

@@ -7,36 +7,72 @@ extends RefCounted
 
 ## Overlaps below this area (m²) are touching, not crossing.
 const MIN_AREA := 0.05
+## Dead ends are grown by this much (m) to reach what they stop short of.
+const GROW := 2.0
 ## Cell size of the box hash in m.
 const CELL := 64.0
 
 
-## Edge index -> true for ribbons among [list] that overlap a foreign ribbon or junction.
+## Ribbons among [list] that overlap a foreign ribbon or junction: edge index ->
+## the edge to build (dead ends grown by [constant GROW], so they reach the street they
+## stop short of; the clipping then ends them exactly at its edge).
 static func find(graph: StreetGraph, list: Array[int], jd: Dictionary) -> Dictionary:
+	var edges := {}
 	var strips := {}
 	var cells := {}
 	for i: int in list:
-		var e := graph.edges[i]
+		var e := _grown(graph, i, jd)
 		var len := StreetMesher.path_length(e.points)
 		var s0 := StreetMesher._cut(jd, "pull_sw", e.a, i)
 		var s1 := len - StreetMesher._cut(jd, "pull_sw", e.b, i)
 		if s1 - s0 > 0.1:
+			edges[i] = e
 			strips[i] = StreetCluster.strip(e, StreetGraph.band_half(e.cls), s0, s1)
 			_hash(cells, MeshFocus.edge_box(e), i)
 	var out := {}
 	for i: int in strips:
-		for j: int in _near(cells, MeshFocus.edge_box(graph.edges[i])):
+		for j: int in _near(cells, MeshFocus.edge_box(edges[i])):
 			if j > i and strips.has(j) and not _joined(graph, jd, i, j):
 				if _overlap([strips[i]], strips[j]):
-					out[i] = true
-					out[j] = true
-	var list_cl := StreetJunction.clusters(graph)
-	for k: int in list_cl.size():
-		var cl: StreetJunction.Cluster = list_cl[k]
+					out[i] = edges[i]
+					out[j] = edges[j]
+	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		for i: int in _near(cells, MeshFocus.cluster_box(cl)):
 			if strips.has(i) and not cl.edges.has(i) and _overlap(cl.hull, strips[i]):
-				out[i] = true
+				out[i] = edges[i]
 	return out
+
+
+## Edge [i] with its square ends (anchored "platz") grown by [constant GROW] into the
+## square; the paving leaves out exactly that band ([StreetPlazas]).
+static func at_square(graph: StreetGraph, i: int) -> StreetGraph.Edge:
+	var e := graph.edges[i]
+	var a: bool = graph.anchored_ends.get(e.a, "") == "platz"
+	var b: bool = graph.anchored_ends.get(e.b, "") == "platz"
+	return _grow(e, a, b) if a or b else e
+
+
+## Edge [i] with both dead ends (no junction model) grown straight by [constant GROW].
+static func _grown(graph: StreetGraph, i: int, jd: Dictionary) -> StreetGraph.Edge:
+	var e := graph.edges[i]
+	if e.points.size() < 2 or (jd.has(e.a) and jd.has(e.b)):
+		return at_square(graph, i)
+	return _grow(e, not jd.has(e.a), not jd.has(e.b))
+
+
+static func _grow(e: StreetGraph.Edge, at_a: bool, at_b: bool) -> StreetGraph.Edge:
+	var pts: Array[Vector3] = e.points.duplicate()
+	var n := pts.size()
+	if at_a:
+		pts.insert(0, pts[0] + (pts[0] - pts[1]).normalized() * GROW)
+	if at_b:
+		pts.append(pts[n - 1] + (pts[n - 1] - pts[n - 2]).normalized() * GROW)
+	var g := StreetGraph.Edge.new()
+	g.a = e.a
+	g.b = e.b
+	g.cls = e.cls
+	g.points = pts
+	return g
 
 
 ## Clips the ribbons [ribbons] (edge -> [StreetMesher.MeshSet]) against the junction
