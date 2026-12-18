@@ -53,6 +53,7 @@ pub fn has_reason(c: &Crowd, i: usize) -> bool {
     let l = lead(c, i);
     let w = &c.walkers[l];
     w.visit.is_some()
+        || super::crowd_trip::heading(c, i)
         || w.state == State::Wait
         || crowd_dogs::busy(c, l)
         || w.soc.greet_left > 0.0
@@ -73,8 +74,7 @@ fn queued(c: &Crowd, i: usize) -> bool {
 
 /// Passer-by `i` (leader, no day plan) has a place to go to.
 pub fn purposeful(c: &Crowd, i: usize) -> bool {
-    let w = &c.walkers[i];
-    w.visit.is_some()
+    c.walkers[i].visit.is_some() || super::crowd_trip::heading(c, i)
 }
 
 #[derive(Default)]

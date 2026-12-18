@@ -52,6 +52,7 @@ impl Crowd {
         }
         crowd_visits::cancel(self, i);
         self.free_kerb(i);
+        self.walkers[i].trip = None;
         self.set_parked(i, true);
         true
     }
@@ -61,6 +62,8 @@ impl Crowd {
         if !self.relocate(i, start) {
             return false;
         }
+        // Out of sight near `start`: step out of a door there (or stand at a stop).
+        super::crowd_trip::emerge(self, i, start);
         self.set_parked(i, false);
         true
     }

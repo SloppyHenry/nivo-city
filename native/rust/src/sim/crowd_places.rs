@@ -209,7 +209,11 @@ impl Places {
         self.coming.clear();
         self.coming.resize(self.list.len(), 0);
         for w in walkers.iter().filter(|w| !w.parked && w.follow.is_none()) {
-            let k = w.resident.as_ref().map_or(-1, |r| r.place);
+            let k = match (&w.resident, &w.trip) {
+                (Some(r), _) => r.place,
+                (None, Some(t)) => t.legs.last().map_or(-1, |&k| k as i32),
+                _ => -1,
+            };
             if k < 0 || k as usize >= self.list.len() {
                 continue;
             }

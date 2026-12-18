@@ -123,7 +123,10 @@ pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
 
 /// Whether passer-by `i` is on the way to a place of their errand.
 pub fn heading(c: &Crowd, i: usize) -> bool {
-    c.walkers[i].trip.as_ref().is_some_and(|t| !t.legs.is_empty())
+    c.walkers[i]
+        .trip
+        .as_ref()
+        .is_some_and(|t| !t.legs.is_empty())
 }
 
 fn aim(c: &mut Crowd, i: usize) {
@@ -171,12 +174,9 @@ fn arrive(c: &mut Crowd, i: usize, k: usize) {
 
 /// One step of all passers-by on an errand; runs after the day plans.
 pub fn step(c: &mut Crowd, run: &[bool]) {
-    for i in 0..c.walkers.len() {
+    for (i, &go) in run.iter().enumerate().take(c.walkers.len()) {
         let w = &c.walkers[i];
-        if !run[i] || w.parked || w.follow.is_some() || w.resident.is_some() {
-            continue;
-        }
-        if super::crowd_chat::active(c, i) {
+        if !go || w.parked || w.follow.is_some() || w.resident.is_some() {
             continue;
         }
         if w.trip.is_none() {
@@ -219,7 +219,12 @@ pub fn emerge(c: &mut Crowd, i: usize, start: i32) {
     let door = c
         .places
         .near(at, DOOR_RANGE)
-        .filter(|&k| matches!(c.places.list[k].kind, Kind::Building | Kind::Home | Kind::Stop))
+        .filter(|&k| {
+            matches!(
+                c.places.list[k].kind,
+                Kind::Building | Kind::Home | Kind::Stop
+            )
+        })
         .min_by(|&a, &b| {
             let d = |k: usize| dist(c.places.list[k].spot, at);
             d(a).total_cmp(&d(b))
@@ -248,4 +253,59 @@ pub fn emerge(c: &mut Crowd, i: usize, start: i32) {
 /// Whether `kind` is something people step into at the end of an errand.
 pub fn is_end(kind: Kind) -> bool {
     rule(kind).pose == Pose::Inside && matches!(kind, Kind::Building | Kind::Home)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::crowd_testcity::{city, tick_lights};
+    use super::*;
+
+    /// Passers-by go in at the end of their errand and come out again with a new one;
+    /// someone brought back near the player steps out of a door.
+    #[test]
+    fn errands_end_inside_and_start_again() {
+        let mut c = city(60, 12.0, 4);
+        let n = c.walkers.len();
+        let levels = vec![0u8; n];
+        let mut inside = vec![false; n];
+        let mut out_again = 0;
+        for _ in 0..20 * 400 {
+            tick_lights(&mut c, 0.05);
+            c.step(0.05, &levels);
+            for (i, was) in inside.iter_mut().enumerate() {
+                let pose = crowd_visits::pose(&c, i).0;
+                let end = c.walkers[i]
+                    .visit
+                    .as_ref()
+                    .is_some_and(|v| is_end(c.places.list[v.place].kind));
+                if pose == Pose::Inside && end && c.walkers[i].resident.is_none() {
+                    *was = true;
+                } else if *was && c.walkers[i].visit.is_none() {
+                    *was = false;
+                    out_again += 1;
+                    assert!(heading(&c, i), "came out without a new errand");
+                }
+            }
+        }
+        assert!(out_again > 3, "only {out_again} came out again");
+        let i = (0..n)
+            .find(|&i| c.walkers[i].resident.is_none() && c.walkers[i].follow.is_none())
+            .unwrap();
+        if c.walkers[i].state != State::Cross {
+            assert!(c.park(i));
+            let node = c
+                .places
+                .list
+                .iter()
+                .find(|p| p.kind == Kind::Home)
+                .unwrap()
+                .node;
+            assert!(c.bring(i, node));
+            assert_eq!(
+                crowd_visits::pose(&c, i).0,
+                Pose::Inside,
+                "appears at a door"
+            );
+        }
+    }
 }

@@ -17,6 +17,8 @@ const MIN_TRIP: f32 = 25.0;
 pub(super) const GOAL_BASE: f32 = 0.03;
 /// Tries to find a destination far enough away before taking any.
 const PICK_TRIES: usize = 8;
+/// Distance (m) from which a destination gets noticeably less likely (near ones first).
+const GOAL_RANGE: f32 = 90.0;
 
 #[derive(PartialEq)]
 struct Open {
@@ -96,14 +98,17 @@ pub(super) fn find(g: &Graph, from: i32, to: i32) -> Option<Vec<i32>> {
     None
 }
 
-/// A destination for someone at `from`: weighted by pull (busy places draw people),
-/// preferring ones at least [`MIN_TRIP`] away.
+/// A destination for someone at `from` (only without places to go to): weighted by pull
+/// and nearness, preferring ones at least [`MIN_TRIP`] away.
 pub(super) fn pick_goal(g: &Graph, from: i32, rng: &mut GodotRng, pull: &[f32]) -> i32 {
     let n = g.nodes.len();
     if n < 2 {
         return from;
     }
-    let weight = |i: usize| GOAL_BASE + pull.get(i).copied().unwrap_or(0.0).max(0.0);
+    let weight = |i: usize| {
+        let d = dist(g, from, i as i32) / GOAL_RANGE;
+        (GOAL_BASE + pull.get(i).copied().unwrap_or(0.0).max(0.0)) / (1.0 + d * d)
+    };
     let total: f32 = (0..n).map(weight).sum();
     let mut best = from;
     for _ in 0..PICK_TRIES {

@@ -137,6 +137,12 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
         if crowd_dogs::busy(c, i) || crowd_routine::on_plan(c, i) {
             continue;
         }
+        // Hurried people never drop in; strollers do more often than others.
+        let mood = match super::crowd_traits::of(c.walkers[i].id).tempo {
+            super::crowd_traits::Tempo::Hurried => continue,
+            super::crowd_traits::Tempo::Normal => 0.8,
+            super::crowd_traits::Tempo::Stroller => 1.6,
+        };
         let w = &mut c.walkers[i];
         w.visit_rest -= dt;
         if w.visit_rest > 0.0 {
@@ -170,7 +176,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
             .filter(|&(_, wt)| wt > 0.0)
             .collect();
         let total: f32 = options.iter().map(|o| o.1).sum();
-        if total <= 0.0 || c.rng.randf() as f32 >= 1.0 - libm::expf(-total * CHANCE) {
+        if total <= 0.0 || c.rng.randf() as f32 >= 1.0 - libm::expf(-total * CHANCE * mood) {
             continue;
         }
         let mut pick = c.rng.randf() as f32 * total;

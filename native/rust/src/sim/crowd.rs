@@ -77,6 +77,8 @@ pub struct Walker {
     pub route: Vec<i32>,
     /// Node the person is heading for (-1 = picks one freely).
     pub goal: i32,
+    /// Errand of a passer-by ([`super::crowd_trip`]); `None` until planned.
+    pub trip: Option<super::crowd_trip::Trip>,
     /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
     pub resident: Option<Resident>,
     /// Beyond the budget around the player ([`super::crowd_budget`]): not simulated.
@@ -128,6 +130,8 @@ impl Crowd {
 
     /// New person at `start` (`CitizenBrain.setup`); rolls the first leg.
     pub fn add(&mut self, id: i64, speed: f64, start: i32) {
+        // Hurried people walk a bit faster, strollers slower ([`super::crowd_traits`]).
+        let speed = speed * super::crowd_traits::of(id).speed_factor();
         let w = self.fresh(id, speed, start);
         self.walkers.push(w);
     }
@@ -193,6 +197,7 @@ impl Crowd {
             visit_rest: 0.0,
             route: Vec::new(),
             goal: -1,
+            trip: None,
             resident: None,
             parked: false,
             hit: Hit::default(),
@@ -298,6 +303,7 @@ impl Crowd {
         crowd_groups::shape(self, delta as f32, &run);
         self.places.count_coming(&self.walkers);
         crowd_routine::step(self, delta as f32, &run);
+        super::crowd_trip::step(self, &run);
         crowd_visits::decide(self, delta as f32, &run);
         crowd_dog_walk::walk(self, delta as f32, &run);
         self.bumpers = bumpers;
