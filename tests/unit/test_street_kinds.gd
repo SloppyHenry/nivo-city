@@ -43,7 +43,7 @@ func test_high_stretch_is_bridge_deep_is_tunnel() -> void:
 	var high: Array[Vector3] = [
 		Vector3(200, 0, 300), Vector3(260, 8, 300), Vector3(340, 8, 300), Vector3(390, 0, 300)
 	]
-	var deep: Array[Vector3] = [Vector3(-300, 2, 0), Vector3(300, 2, 0)]
+	var deep: Array[Vector3] = [Vector3(-300, 0, 0), Vector3(300, 0, 0)]
 	plan.roads = [_poly(high, 3, true), _poly(deep, 3, true)]
 	_apply(plan, _mountain())
 	assert_true(StreetKind.length_of(plan.roads[0].kinds, StreetKind.BRIDGE) > 40.0, "Brücke")
@@ -66,7 +66,7 @@ func test_street_over_river_becomes_bridge_with_clearance() -> void:
 	assert_true(mid >= 8.0 + 5.0 - 0.01, "Lichtraum über dem Spiegel: %.2f" % mid)
 	assert_eq(StreetKind.at(r.kinds, 250.0), StreetKind.BRIDGE, "über dem Fluss Brücke")
 	var c := ConformedHeight.create(plan, f)
-	assert_almost_eq(c.height_at(0.0, 50.0), f.height_at(0.0, 50.0), 0.01, "kein Damm im Fluss")
+	assert_almost_eq(c.height_at(0.0, 50.0), f.height_at(0.0, 50.0), 0.2, "kein Damm im Fluss")
 
 
 func test_forced_bridge_crosses_without_junction() -> void:

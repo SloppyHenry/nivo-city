@@ -1,3 +1,4 @@
+class_name P2Map
 extends RefCounted
 ## Test map of the bridge and tunnel run: 1 km, flat land at 12 m, a river (level 10 m)
 ## along x = -250, a mountain (70 m) around (300, -300). Saved below [member MapLibrary.root].

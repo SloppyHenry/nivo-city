@@ -39,14 +39,12 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-vec3 terrain_albedo() {
-	if (in_portal(wpos)) {
-		discard;
-	}
+// Call in fragment() after the portal test (discard is only allowed there).
+vec3 terrain_albedo(vec4 col) {
 	float line = contour(h / interval);
 	line *= smoothstep(0.6, 1.6, h);
-	float steep = COLOR.a;
-	vec3 base = pow(COLOR.rgb, vec3(2.2)) * gain;
+	float steep = col.a;
+	vec3 base = pow(col.rgb, vec3(2.2)) * gain;
 	base = mix(base, slope_color * 0.45, steep * 0.8);
 	float hatch = contour(h / slope_interval) * steep;
 	vec3 albedo = mix(base, line_color * 0.5, line * 0.55);

@@ -173,3 +173,15 @@ func shot(name: String) -> void:
 	await frames(12)
 	DirAccess.make_dir_recursive_absolute("res://.tmp/shots")
 	root.get_texture().get_image().save_png("res://.tmp/shots/p2_%s.png" % name)
+
+
+## Picture from an extra camera at [param from] looking at [param at] (world points).
+func side_shot(from: Vector3, at: Vector3, name: String) -> void:
+	var c := Camera3D.new()
+	(cam as Node).get_parent().add_child(c)
+	c.look_at_from_position(from, at)
+	c.far = 4000.0
+	c.make_current()
+	await shot(name)
+	(cam as Camera3D).make_current()
+	c.queue_free()

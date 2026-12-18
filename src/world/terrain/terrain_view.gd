@@ -57,12 +57,17 @@ func mark_fine(tiles: Array) -> void:
 
 
 ## Queue the tiles under the lines [param lines] (xz) for the fine stage.
+## Every tile a line piece or its slopes ([ConformedHeight]) reach counts, not only the
+## tiles of the points (long straight streets cross whole tiles between two points).
 func mark_fine_lines(lines: Array) -> void:
 	var tiles := {}
+	var reach := ConformedHeight.SHOULDER + ConformedHeight.REACH + ConformedHeight.FADE + 16.0
 	for line: PackedVector2Array in lines:
-		for q: Vector2 in line:
-			var c := field.cell_of(q.x, q.y)
-			tiles[Vector2i(c.x / HeightField.TILE, c.y / HeightField.TILE)] = true
+		for i: int in line.size():
+			var b := line[mini(i + 1, line.size() - 1)]
+			var box := Rect2(line[i], Vector2.ZERO).expand(b).grow(reach)
+			for t: Vector2i in field.tiles_in(box):
+				tiles[t] = true
 	mark_fine(tiles.keys())
 
 

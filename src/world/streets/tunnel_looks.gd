@@ -22,6 +22,7 @@ static func material(label: String) -> Material:
 			m = _flat(NeonPalette.BRIDGE)
 		"TunnelLicht", "PortalLicht":
 			m = _glow(NeonPalette.TUNNEL_LIGHT)
+			m.emission_energy_multiplier = 0.9
 		"BrueckeLicht":
 			m = _glow(NeonPalette.BRIDGE_GLOW)
 	_cache[label] = m

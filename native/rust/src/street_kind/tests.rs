@@ -163,3 +163,15 @@ fn street_over_river_gets_clearance() {
     let br = runs.iter().find(|r| r.2 == BRIDGE).expect("bridge");
     assert!(br.0 < 156.0 - 10.0 && br.1 > 156.0 + 10.0, "{runs:?}");
 }
+
+#[test]
+fn crossing_on_a_vertex_counts_once_and_ends_do_not() {
+    let a = [[0.0, 10.0, 50.0], [50.0, 10.0, 50.0], [100.0, 10.0, 50.0]];
+    let b = vec![vec![[50.0, 2.0, 0.0], [50.0, 2.0, 100.0]]];
+    assert_eq!(cross::crossings(&a, &b).len(), 1);
+    let t = vec![vec![[0.0, 2.0, 0.0], [0.0, 2.0, 100.0]]];
+    assert!(
+        cross::crossings(&a, &t).is_empty(),
+        "end on the other street"
+    );
+}

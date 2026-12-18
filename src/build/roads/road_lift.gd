@@ -140,8 +140,9 @@ func _kinds(pts: Array[Vector3]) -> PackedFloat32Array:
 
 
 ## Profile between the fixed end heights of [param pts].
+## A forced bridge or tunnel runs straight between its ends (it doesn't follow the terrain).
 func _between(pts: Array[Vector3], limit: float, cls: int) -> Array[Vector3]:
-	if TerrainFollow.native():
+	if TerrainFollow.native() and forced == 0:
 		var f := editor.follow
 		return TerrainFollowNative.line(f.field if f.active else null, pts, limit, 0.0, 0.0, cls)
 	var line := PackedVector2Array()

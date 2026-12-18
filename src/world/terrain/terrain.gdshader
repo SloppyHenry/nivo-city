@@ -5,5 +5,8 @@ render_mode unshaded, cull_disabled;
 #include "res://src/world/terrain/terrain_core.gdshaderinc"
 
 void fragment() {
-	ALBEDO = terrain_albedo();
+	if (in_portal(wpos)) {
+		discard;
+	}
+	ALBEDO = terrain_albedo(COLOR);
 }

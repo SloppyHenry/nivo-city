@@ -8,6 +8,9 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 uniform float opacity = 0.22;
 
 void fragment() {
-	ALBEDO = terrain_albedo();
+	if (in_portal(wpos)) {
+		discard;
+	}
+	ALBEDO = terrain_albedo(COLOR);
 	ALPHA = opacity;
 }

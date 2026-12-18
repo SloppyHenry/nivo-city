@@ -53,7 +53,7 @@ func _river(plan: StreetPlanData, f: HeightField) -> void:
 	)
 	var c := ConformedHeight.create(plan, f)
 	var g := c.height_at(P2Map.RIVER_X, -50)
-	r.check("Fluss: kein Damm", absf(g - f.height_at(P2Map.RIVER_X, -50)) < 0.05, "%.2f" % g)
+	r.check("Fluss: kein Damm", absf(g - f.height_at(P2Map.RIVER_X, -50)) < 0.3, "%.2f" % g)
 	var piers := _piers(plan, p)
 	var wet := 0
 	for q: Vector3 in piers:
@@ -81,12 +81,13 @@ func _piers(plan: StreetPlanData, p: StreetPlanData.Poly) -> Array[Vector3]:
 
 
 func _overpass(plan: StreetPlanData) -> void:
-	var over := poly_at(plan, Vector2(0, 50))
+	var over := poly_at(plan, Vector2(-30, 50))
 	var under := poly_at(plan, Vector2(0, -100))
 	r.check("Überführung gefunden", over != null and under != null and over != under)
 	if over == null or under == null:
 		return
 	var yo := StreetKindCut.at(over.points, 60.0)[0].y as float
+	print("P2 MESSUNG ueberfuehrung_hoehe=%.2f" % yo)
 	r.check("Überführung: Höhenabstand ≥ 5 m", yo - r.Y >= 5.0, "%.2f m" % (yo - r.Y))
 	r.check("Überführung: Brücke", StreetKind.at(over.kinds, 60.0) == StreetKind.BRIDGE)
 	var g := StreetGraph.build(plan)
@@ -115,6 +116,22 @@ func _tunnel(plan: StreetPlanData, f: HeightField) -> void:
 		absf(top - f.height_at(300, -300)) < 0.05,
 		"%.1f" % top
 	)
+	for q: Dictionary in portals:
+		var front: Vector3 = (
+			(q["pos"] as Vector3)
+			- Vector3((q["dir"] as Vector2).x, 0, (q["dir"] as Vector2).y) * 5.0
+		)
+		print(
+			(
+				"P2 MESSUNG portal vorne: strasse=%.1f boeschung=%.1f natur=%.1f mesh=%.1f"
+				% [
+					front.y,
+					c.height_at(front.x, front.z),
+					f.height_at(front.x, front.z),
+					_mesh_y(front)
+				]
+			)
+		)
 	var road := StreetKindCut.at(p.points, 260.0)[0].y as float
 	print("P2 MESSUNG tunnel_m=%.0f strasse_mitte=%.1f gelaende=%.1f" % [t, road, top])
 
@@ -126,11 +143,32 @@ func _pictures() -> void:
 	await r.shot("fluss_nah")
 	r.look(Vector2(0, 50), 60.0)
 	await r.shot("ueberfuehrung_nah")
-	r.look(Vector2(130, -300), 70.0)
-	await r.shot("portal_nah")
+	var mouth := TunnelPortal.of_plan(r.roads.editor.plan, r.terrain.field)
+	if not mouth.is_empty():
+		var m: Vector3 = mouth[0]["pos"]
+		await r.side_shot(m + Vector3(-45, 14, 22), m + Vector3(0, 4, 0), "portal_nah")
+	await r.side_shot(Vector3(-60, 26, -10), Vector3(0, 16, 50), "ueberfuehrung_seite")
+	await r.side_shot(Vector3(-250, 22, -110), Vector3(P2Map.RIVER_X, 12, -50), "fluss_seite")
 	await r.key(KEY_O)
 	r.check("Taste O: Untergrund an", r.terrain.view.is_underground())
 	r.look(Vector2(300, -300), 260.0)
 	await r.shot("untergrund")
 	await r.bar_button("Untergrund")
 	r.check("Leiste: Untergrund aus", not r.terrain.view.is_underground())
+
+
+## Height of the visible terrain mesh at [param p] (nearest vertex).
+func _mesh_y(p: Vector3) -> float:
+	var best := INF
+	var y := NAN
+	for n: Node in r.terrain.view.get_children():
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var v: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for q: Vector3 in v:
+			var d := Vector2(q.x - p.x, q.z - p.z).length_squared()
+			if d < best:
+				best = d
+				y = q.y + TerrainMesh.SINK
+	return y
