@@ -57,7 +57,14 @@ pub fn profile(field: &Field, spec: &LineSpec) -> Vec<[f32; 3]> {
     let mut ys = heights(&t, du, spec);
     if field.water.is_some() {
         let floor: Vec<f32> = xz.iter().map(|p| field.floor(p[0], p[1])).collect();
-        lift_to_floor(&mut ys, &floor, du, spec.limit.max(0.0) * MARGIN);
+        let g = spec.limit.max(0.0) * MARGIN;
+        lift_to_floor(&mut ys, &floor, du, g);
+        // Within reach of the ends only: a piece too short for its ramps stays lower
+        // instead of getting steeper than its class allows.
+        clamp_cones(&mut ys, du, g, spec);
+        let n = ys.len();
+        ys[0] = spec.ya;
+        ys[n - 1] = spec.yb;
     }
     merge(spec, &xz, &ys, du)
 }

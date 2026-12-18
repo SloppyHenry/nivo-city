@@ -175,3 +175,32 @@ fn crossing_on_a_vertex_counts_once_and_ends_do_not() {
         "end on the other street"
     );
 }
+
+#[test]
+fn short_street_over_water_keeps_its_grade() {
+    let h = vec![0.0f32; 64 * 64];
+    let water = Water::new(vec![-0.4; 64 * 64], Vec::new());
+    let field = Field {
+        heights: &h,
+        cols: 64,
+        rows: 64,
+        origin: [0.0, 0.0],
+        cell: 8.0,
+        water: Some(&water),
+    };
+    let pts = [[100.0, 100.0], [130.0, 100.0]];
+    let spec = LineSpec {
+        pts: &pts,
+        ya: 0.0,
+        yb: 0.0,
+        limit: 0.08,
+        flat_a: 0.0,
+        flat_b: 0.0,
+        round: 14.0,
+    };
+    let prof = line::profile(&field, &spec);
+    for w in prof.windows(2) {
+        let run = ((w[1][0] - w[0][0]).powi(2) + (w[1][2] - w[0][2]).powi(2)).sqrt();
+        assert!((w[1][1] - w[0][1]).abs() <= 0.08 * run + 1e-3, "{prof:?}");
+    }
+}
