@@ -3,9 +3,9 @@ extends RefCounted
 ## Partial plan for a window: polylines trimmed to the runs inside the window
 ## (Liang-Barsky, y interpolated). Squares, areas, gates and turning circles
 ## near the window come along; the network is built in it as in the whole plan.
-
-## Rings of touching roads added around the window's roads (swept meshing).
-const RINGS := 2
+## The trimmed road ends are recorded ([member StreetPlanData.cut_ends]) so that the
+## network rules don't treat them as dead ends. This is the fast preview; the exact
+## result comes from the full build at rest ([RoadExact]).
 
 
 ## Partial plan of [plan] for [rect] (xz); [rim] extends the window.
@@ -23,36 +23,15 @@ static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanDat
 	sub.gates = plan.gates
 	sub.cul_de_sacs = plan.cul_de_sacs
 	sub.canal_rect = plan.canal_rect
-	sub.roads = (
-		_whole_of(plan.roads, r, sub.plazas) if StreetSweep.active() else _runs_of(plan.roads, r)
-	)
+	sub.roads = _runs_of(plan.roads, r)
+	for road: StreetPlanData.Poly in sub.roads:
+		for v: Vector3 in [road.points[0], road.points[road.points.size() - 1]]:
+			if not r.grow(-0.01).has_point(Vector2(v.x, v.z)):
+				sub.cut_ends[StreetCutEnds.key(Vector2(v.x, v.z))] = true
 	sub.tracks = _runs_of(plan.tracks, r)
 	sub.bridges = _runs_of(plan.bridges, r)
 	sub.kind_index = plan.kind_index
 	return sub
-
-
-## Whole polylines touching [r] or within reach of a square in [plazas] (its paving is
-## cut by the bands and junctions around it), plus [constant RINGS] rings of roads
-## meeting them: junction shapes depend on the arm lengths, so every arm near the window
-## must be split exactly as in the whole plan (swept meshing).
-static func _whole_of(
-	polys: Array[StreetPlanData.Poly], r: Rect2, plazas: Array[StreetPlanData.Plaza]
-) -> Array[StreetPlanData.Poly]:
-	var areas: Array[Rect2] = [r]
-	for pz: StreetPlanData.Plaza in plazas:
-		var reach := StreetPlazas.reach_of(pz) + StreetPlazaRim.CLUSTER_REACH
-		areas.append(Rect2(pz.center.x, pz.center.z, 0.0, 0.0).grow(reach))
-	var chosen: Array[bool] = []
-	for p: StreetPlanData.Poly in polys:
-		var box := _bbox(p)
-		chosen.append(areas.any(func(a: Rect2) -> bool: return box.intersects(a, true)))
-	RoadSubRing.grow(polys, chosen, RINGS)
-	var out: Array[StreetPlanData.Poly] = []
-	for i: int in polys.size():
-		if chosen[i]:
-			out.append(polys[i])
-	return out
 
 
 static func _runs_of(polys: Array[StreetPlanData.Poly], r: Rect2) -> Array[StreetPlanData.Poly]:

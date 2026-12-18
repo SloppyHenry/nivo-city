@@ -53,6 +53,7 @@ static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
 	for q: Array in s["points"]:
 		p.points.append(Vector3(float(q[0]), float(q[2]), float(q[1])))
 	p.points.append(pos[int(s["b"])])
+	_follow_alignment(p, s)
 	var prof: Variant = s.get(SegmentProfile.KEY)
 	if prof != null:
 		var line := PackedVector2Array()
@@ -62,6 +63,27 @@ static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
 			p.points = SegmentProfile.apply(line, prof)
 			p.fixed = true
 	return p
+
+
+## Points from the stored alignment (`trasse`), heights linear between the nodes.
+static func _follow_alignment(p: StreetPlanData.Poly, s: Dictionary) -> void:
+	if not s.has(SegmentTrasse.KEY):
+		return
+	var a := p.points[0]
+	var b := p.points[p.points.size() - 1]
+	var line := SegmentTrasse.line_of(s, Vector2(a.x, a.z), Vector2(b.x, b.z))
+	if line.size() < 2:
+		return
+	var total := maxf(SegmentProfile.length(line), 1e-6)
+	var pts: Array[Vector3] = []
+	var run := 0.0
+	for i: int in line.size():
+		if i > 0:
+			run += line[i - 1].distance_to(line[i])
+		pts.append(Vector3(line[i].x, lerpf(a.y, b.y, run / total), line[i].y))
+	pts[0] = a
+	pts[pts.size() - 1] = b
+	p.points = pts
 
 
 static func _plaza(d: Dictionary, ground: GroundHeight) -> StreetPlanData.Plaza:

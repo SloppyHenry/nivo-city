@@ -43,6 +43,54 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 	}
 
 
+## Editor state after the background pass: the cells of all [windows] from the partial
+## rebuild (the rest from the full build, as after loading), then one [RoadExact] pass.
+## Returns {"zellen", "getauscht", "abweichend", "ms"}; "abweichend" must be 0.
+static func after_exact(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
+	var ground := GroundHeight.new()
+	var full := _cells_of(RoadSurfaces.build_plan(plan, ground))
+	var cells := full.duplicate()
+	for rect: Rect2 in windows:
+		var part := _cells_of(RoadRebuild.build_window(plan, ground, rect))
+		for c: Vector2i in cells.keys():
+			if rect.has_point(RoadStore.cell_rect(c).get_center()):
+				cells.erase(c)
+		for c: Vector2i in part:
+			if rect.has_point(RoadStore.cell_rect(c).get_center()):
+				cells[c] = part[c]
+	var p := RoadExact.Pass.new()
+	p.plan = plan
+	p.ground = ground
+	p.cells = cells.duplicate()
+	RoadExact.run(p)
+	for c: Vector2i in p.diff:
+		if (p.diff[c] as Dictionary).is_empty():
+			cells.erase(c)
+		else:
+			cells[c] = p.diff[c]
+	var bad := 0
+	for c: Vector2i in full:
+		if not RoadCellCompare.same(full[c], cells.get(c, {})):
+			bad += 1
+	for c: Vector2i in cells:
+		if not full.has(c) and not RoadCellCompare.same({}, cells[c]):
+			bad += 1
+	return {"zellen": full.size(), "getauscht": p.diff.size(), "abweichend": bad, "ms": p.ms}
+
+
+static func _cells_of(surfs: Dictionary) -> Dictionary:
+	var out := {}
+	for label: String in surfs:
+		var split := SurfaceCells.split(surfs[label], RoadStore.CELL)
+		for c: Vector2i in split:
+			if (split[c] as StreetMesher.Surface).tris == 0:
+				continue
+			if not out.has(c):
+				out[c] = {}
+			(out[c] as Dictionary)[label] = split[c]
+	return out
+
+
 static func _keys(s: StreetMesher.Surface) -> Dictionary:
 	var out := {}
 	for v: Vector3 in s.verts:
@@ -123,3 +171,31 @@ static func probe(plan: StreetPlanData, at: Vector2, d: float) -> void:
 					e.points.size(), StreetMesher.path_length(e.points), bad.has(i), gone.has(i)
 				]
 			)
+
+
+## Editor steps: for [n] roads spread over the plan, the cells along the road are rebuilt
+## like after an edit (windows in parallel, [RoadRebuild.start]). Returns median and
+## maximum of the step time in ms and the mean number of windows.
+static func steps(plan: StreetPlanData, n: int) -> Dictionary:
+	var ground := GroundHeight.new()
+	var rb := RoadRebuild.new()
+	var ms: Array[float] = []
+	var wins := 0
+	var stride := maxi(1, plan.roads.size() / maxi(1, n))
+	for k: int in range(0, plan.roads.size(), stride):
+		var line := PackedVector2Array()
+		for v: Vector3 in plan.roads[k].points:
+			line.append(Vector2(v.x, v.z))
+		var t0 := Time.get_ticks_usec()
+		var job := rb.start(plan, ground, RoadRebuild.dirty_cells([line]))
+		if job.task >= 0:
+			WorkerThreadPool.wait_for_group_task_completion(job.task)
+		ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+		wins += job.wins.size()
+	ms.sort()
+	return {
+		"schritte": ms.size(),
+		"ms_median": ms[ms.size() / 2],
+		"ms_max": ms[ms.size() - 1],
+		"fenster_mittel": float(wins) / float(ms.size())
+	}

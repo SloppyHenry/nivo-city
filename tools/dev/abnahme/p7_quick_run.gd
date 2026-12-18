@@ -26,6 +26,10 @@ func run(tree: SceneTree) -> void:
 			var t0 := Time.get_ticks_usec()
 			var cmp := P7Teil.compare(plan, P7Teil.windows_of(plan, stride))
 			print("P7 TEIL %s ms=%.0f" % [cmp, float(Time.get_ticks_usec() - t0) / 1000.0])
+			var ex := P7Teil.after_exact(plan, P7Teil.windows_of(plan, stride))
+			print("P7 EXAKT %s" % ex)
+		if a == "schritte":
+			print("P7 SCHRITTE %s" % P7Teil.steps(plan, 20))
 		if a == "plazas":
 			for pz: StreetPlanData.Plaza in plan.plazas:
 				print(
