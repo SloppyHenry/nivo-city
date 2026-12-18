@@ -50,6 +50,8 @@ var last_position := Vector2.ZERO
 var navi: Dictionary = {}
 var navi_checked: float = -INF
 var navi_routed: float = -INF
+## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
+var borrowed_car: bool = false
 
 
 func _init(player_id: String = "") -> void:

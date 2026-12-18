@@ -61,7 +61,7 @@ fn neu(jetzt: i64) -> Fahrzeug {
     Fahrzeug {
         id: ID.to_string(),
         typ: TYP.to_string(),
-        modell: MODELL_PLATZHALTER.to_string(),
+        modell: super::eigenes_auto::MODELL.to_string(),
         x: 0.0,
         z: 0.0,
         seit: jetzt,
@@ -69,6 +69,7 @@ fn neu(jetzt: i64) -> Fahrzeug {
         akku_max: AKKU_WH,
         wh: AKKU_WH,
         abgestellt: false,
+        yaw: 0.0,
     }
 }
 
@@ -76,6 +77,12 @@ fn neu(jetzt: i64) -> Fahrzeug {
 pub fn sichern(leben: &mut Leben, jetzt: i64) {
     if !leben.fahrzeuge.iter().any(|f| f.typ == TYP) {
         leben.fahrzeuge.insert(0, neu(jetzt));
+    }
+    // Older cars got the placeholder; they are the own car model (phase 16).
+    if let Some(f) = auto_mut(leben)
+        && f.modell == MODELL_PLATZHALTER
+    {
+        f.modell = super::eigenes_auto::MODELL.to_string();
     }
 }
 

@@ -116,6 +116,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 			JOY_BUTTON_Y: KEY_L,
 			JOY_BUTTON_X: KEY_DELETE,
 			JOY_BUTTON_RIGHT_SHOULDER: KEY_Z,
+			JOY_BUTTON_LEFT_SHOULDER: KEY_B,
 		}
 		(world.get_node("Hud/PadHud") as PadHud).add_window(
 			big, NaviMap.KEY, JOY_BUTTON_DPAD_DOWN, keys
@@ -123,6 +124,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
 		host.share_mobil(view.net)
+	OwnCar.wire(world, view.net, client)
 
 
 ## HUD view, inventory, order and counter cards, fed from the client's snapshot.

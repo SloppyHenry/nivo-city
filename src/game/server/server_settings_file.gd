@@ -25,6 +25,7 @@ static func apply_start(values: Dictionary, args: ServerArgs) -> void:
 	var cars := int(values.get("verkehr_max_autos", 0))
 	if cars > 0 and cars <= MAX_CARS:
 		VehicleTraffic.car_limit = cars
+	ParkingSetting.server.apply(values)
 	var map_id := str(values.get("karte", ""))
 	if not args.given.has("--karte") and MapStore.is_valid_name(map_id):
 		args.map_id = map_id
@@ -41,6 +42,7 @@ static func apply_live(values: Dictionary, host: GameHost) -> void:
 	hub.join_password = str(values.get("beitritt_passwort", ""))
 	hub.chat.enabled = bool(values.get("chat", true))
 	host.server_core().taxi.apply(values)
+	ParkingSetting.server.apply(values)
 	WeatherDesk.apply_admin(host.server_core(), values)
 	hub.info_extra = {
 		"server_name": str(values.get("name", "")).left(40),

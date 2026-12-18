@@ -26,6 +26,8 @@ const ALLOWED := [
 	MobilMessage.NAVI_ZIEL,
 	MobilMessage.TAXI_ANGEBOT,
 	MobilMessage.TAXI_FAHRT,
+	MobilMessage.AUTO_ORTEN,
+	MobilMessage.AUTO_HOLEN,
 	LifeMessage.GEGENSTAND_AKTION,
 	HomeMessage.WOHNUNG_HOLEN,
 	HomeMessage.WOHNUNG_AENDERN,
@@ -160,8 +162,8 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 	for reply: Dictionary in replies:
 		if reply["typ"] == HomeMessage.WOHNUNG_STAND:
 			_home(account, reply)
-		elif reply["typ"] == MobilMessage.TAXI_LOS:
-			# The phone learns its taxi is booked, the PC lets it drive up.
+		elif reply["typ"] in [MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT]:
+			# The phone learns its taxi is booked (its car's place), the PC lets it drive up (blink).
 			_to(account, connection, reply)
 			_hub.deliver([reply])
 		elif reply["typ"] == GameMessage.FEHLER or reply["typ"] in MobilMessage.PRIVATE + PRIVATE:

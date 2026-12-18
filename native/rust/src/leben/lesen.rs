@@ -74,6 +74,11 @@ fn fahrzeug(v: &Value) -> Option<Fahrzeug> {
             .get("abgestellt")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        yaw: v
+            .get("yaw")
+            .and_then(Value::as_f64)
+            .filter(|y| y.is_finite())
+            .unwrap_or(0.0),
     })
 }
 
