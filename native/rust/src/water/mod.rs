@@ -2,6 +2,7 @@
 //! in `src/world/terrain/water/`: river profile, bed cross-section and lake fill.
 
 pub(crate) mod bed;
+mod dry;
 pub(crate) mod grid;
 pub(crate) mod lake;
 pub(crate) mod river;
@@ -114,6 +115,84 @@ impl WaterNative {
         out.set("zellen", &PackedInt32Array::from(cells.as_slice()));
         out.set("pegel", lv);
         out
+    }
+}
+
+impl WaterNative {
+    fn lakes(cells: &PackedInt32Array, size: Vector2i, origin: Vector2, cell: f32) -> dry::Lakes {
+        dry::Lakes {
+            cells: cells.as_slice().iter().copied().collect(),
+            ox: origin.x,
+            oz: origin.y,
+            cell,
+            cols: size.x,
+            rows: size.y,
+        }
+    }
+}
+
+#[godot_api(secondary)]
+impl WaterNative {
+    /// Per footprint of `shapes`: 1 if it reaches into a river of `rivers` or a lake cell of
+    /// `lake_cells` (grid `size`, `origin`, `cell`) within `margin` m, else 0.
+    #[func]
+    fn wet_shapes(
+        rivers: Array<PackedFloat32Array>,
+        lake_cells: PackedInt32Array,
+        size: Vector2i,
+        origin: Vector2,
+        cell: f32,
+        shapes: Array<PackedVector2Array>,
+        margin: f32,
+    ) -> PackedByteArray {
+        let rs: Vec<Vec<RiverPoint>> = rivers.iter_shared().map(|r| unpack(r.as_slice())).collect();
+        let lakes = Self::lakes(&lake_cells, size, origin, cell);
+        let ss: Vec<Vec<(f32, f32)>> = shapes
+            .iter_shared()
+            .map(|s| s.as_slice().iter().map(|p| (p.x, p.y)).collect())
+            .collect();
+        PackedByteArray::from(dry::wet_shapes(&rs, &lakes, &ss, margin).as_slice())
+    }
+
+    /// Spawn point nearest to `start` on the street `lines` (x, y, z; y NAN = on the
+    /// ground) at ground level, not in a tunnel, on a bridge or near water:
+    /// [x, z, dir x, dir z]; empty if there is none. `heights` may be empty (flat).
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn spawn_point(
+        heights: PackedFloat32Array,
+        size: Vector2i,
+        origin: Vector2,
+        cell: f32,
+        water: PackedByteArray,
+        rivers: Array<PackedFloat32Array>,
+        lake_cells: PackedInt32Array,
+        lines: Array<PackedVector3Array>,
+        start: Vector2,
+    ) -> PackedFloat32Array {
+        let rs: Vec<Vec<RiverPoint>> = rivers.iter_shared().map(|r| unpack(r.as_slice())).collect();
+        let lakes = Self::lakes(&lake_cells, size, origin, cell);
+        let ground = dry::Ground {
+            grid: Grid {
+                heights: heights.as_slice(),
+                cols: size.x,
+                rows: size.y,
+                ox: origin.x,
+                oz: origin.y,
+                cell,
+            },
+            water: water.as_slice(),
+            rivers: &rs,
+            lakes: &lakes,
+        };
+        let ls: Vec<Vec<(f32, f32, f32)>> = lines
+            .iter_shared()
+            .map(|l| l.as_slice().iter().map(|p| (p.x, p.z, p.y)).collect())
+            .collect();
+        match dry::spawn_point(&ground, &ls, (start.x, start.y)) {
+            Some(p) => PackedFloat32Array::from(p.as_slice()),
+            None => PackedFloat32Array::new(),
+        }
     }
 }
 
