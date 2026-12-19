@@ -168,6 +168,7 @@ func _line(kind: int, art: String, pts: Array) -> void:
 	var before := _works().size()
 	for p: Vector2 in pts:
 		await _click(p)
+	print("WASSERBAU DIAG %s punkte=%d" % [art, (_w().get("points") as PackedVector2Array).size()])
 	await _key(KEY_ENTER)
 	await _idle()
 	var ok: bool = _works().size() == before + 1 and _works()[before]["art"] == art

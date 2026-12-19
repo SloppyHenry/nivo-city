@@ -48,11 +48,9 @@ static func fall_at(bw: BuildWater, p: Vector2) -> bool:
 	var f := bw.field()
 	var step := float(bw.vals["stufe"])
 	var before := bw.begin()
-	for i: int in f.waters.rivers.size():
+	var i := _nearest_river(f, p)
+	if i >= 0:
 		var r := f.waters.rivers[i]
-		var n := WaterBed.near(r, p)
-		if n.is_empty() or n[0] > n[1] + FALL_PICK:
-			continue
 		var at := _nearest_point(r, p)
 		f.waters.set_fall_step(step)
 		f.waters.replace_river(i, WorksBuild.set_fall(r, at, step))
@@ -63,6 +61,20 @@ static func fall_at(bw: BuildWater, p: Vector2) -> bool:
 	bw.commit("Stufenhöhe", before, Rect2())
 	bw.bar.set_status("Stufen ab %.1f m werden Wasserfälle" % step)
 	return false
+
+
+## Index of the river closest to [param p] within its half width plus [constant FALL_PICK]; -1.
+static func _nearest_river(f: HeightField, p: Vector2) -> int:
+	var best := -1
+	var best_d := INF
+	for i: int in f.waters.rivers.size():
+		var n := WaterBed.near(f.waters.rivers[i], p)
+		if n.is_empty() or n[0] > n[1] + FALL_PICK:
+			continue
+		if n[0] - n[1] < best_d:
+			best_d = n[0] - n[1]
+			best = i
+	return best
 
 
 static func _nearest_point(r: PackedFloat32Array, p: Vector2) -> int:
