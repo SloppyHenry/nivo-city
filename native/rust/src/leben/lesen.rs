@@ -74,6 +74,11 @@ fn fahrzeug(v: &Value) -> Option<Fahrzeug> {
             .get("abgestellt")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        yaw: v
+            .get("yaw")
+            .and_then(Value::as_f64)
+            .filter(|y| y.is_finite())
+            .unwrap_or(0.0),
     })
 }
 
@@ -179,6 +184,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     out.npc_auftrag = super::npc_auftrag::lesen(v);
     out.minispiel = super::minispiel::lesen(v);
     out.ladung = v.get("ladung").and_then(ladung);
+    super::geschaeft::lesen(v, &mut out);
     out
 }
 

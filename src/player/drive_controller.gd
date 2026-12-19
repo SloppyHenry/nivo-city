@@ -16,8 +16,14 @@ const MAP_HALF: float = 5000.0
 
 ## The player car while driving.
 var car: PlayerCar = null
-## The last parked player car (stays until another one is parked).
+## The last parked borrowed car (stays until another one is parked).
 var parked: PlayerCar = null
+## The own car while it stands ([OwnCar]); it never disappears.
+var own: PlayerCar = null
+## [member car] is the own car.
+var driving_own: bool = false
+## More collision boxes Vector3(x, z, yaw) around a point (parked city and remote cars).
+var more_boxes: Callable = Callable()
 ## Mouse clicks pick a car (bird view only).
 var picking: bool = true
 ## Driver's view from the seat instead of the follow camera; kept for the next car.
@@ -78,6 +84,11 @@ func _car_poses() -> Array[Vector3]:
 		if i < flying.size() and flying[i] == 2:
 			continue
 		out.append_array(list[i].hit_boxes())
+	for other: PlayerCar in [own, parked]:
+		if other != null:
+			out.append(Vector3(other.position.x, other.position.z, other.physics.yaw))
+	if more_boxes.is_valid() and car != null:
+		out.append_array(more_boxes.call(Vector2(car.position.x, car.position.z)))
 	return out
 
 
@@ -150,12 +161,49 @@ func start(vehicle: Vehicle) -> void:
 	_city.vehicles.remove_vehicle(vehicle)
 	if impact != null:
 		impact.repair()
-	car = PlayerCar.new()
+	car = build_car(color, typ, pos, atan2(h.x, h.y))
 	car.name = "PlayerCar"
-	_city.get_parent().add_child(car)
-	car.setup(color, _city.lots, MAP_HALF, typ)
-	car.walls = _city.walls
-	car.place(pos, atan2(h.x, h.y))
+	driving_own = false
+	_drive_off()
+
+
+## A new player car of [param typ] at [param pos] facing [param yaw], in the city.
+func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> PlayerCar:
+	var made := PlayerCar.new()
+	_city.get_parent().add_child(made)
+	made.setup(color, _city.lots, MAP_HALF, typ)
+	made.walls = _city.walls
+	made.place(pos, yaw)
+	return made
+
+
+## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time.
+## Nothing happens while it is driven.
+func park_own(color: Color, pos: Vector2, yaw: float) -> void:
+	if driving_own:
+		return
+	if own == null:
+		own = build_car(color, VehicleModels.PLAYER_TYPE, pos, yaw)
+		own.name = "OwnCar"
+		own.park()
+	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:
+		own.place(pos, yaw)
+
+
+## Gets into the own parked car; false if there is none.
+func resume_own() -> bool:
+	if own == null:
+		return false
+	car = own
+	own = null
+	driving_own = true
+	car.unpark()
+	_drive_off()
+	return true
+
+
+## Camera, traffic and view for the car now in [member car].
+func _drive_off() -> void:
 	car.set_inside(inside_view)
 	_city.vehicles.obstacle = car
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
@@ -167,15 +215,20 @@ func start(vehicle: Vehicle) -> void:
 ## A previously parked car disappears, and an AI car spawns in its place.
 ## [param to_camera]: back to the free camera.
 func release(to_camera: bool = true) -> void:
-	if parked != null:
-		parked.queue_free()
-		_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
-	parked = car
+	if driving_own:
+		own = car
+		driving_own = false
+	else:
+		if parked != null:
+			parked.queue_free()
+			_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
+		parked = car
+		_city.vehicles.obstacle = parked
+	var left := car
 	car = null
 	if impact != null:
 		impact.stop()
-	parked.park()
-	_city.vehicles.obstacle = parked
+	left.park()
 	if to_camera:
 		_camera.process_mode = Node.PROCESS_MODE_INHERIT
 		_camera.make_current()
@@ -188,9 +241,7 @@ func resume() -> bool:
 		return false
 	car = parked
 	parked = null
+	driving_own = false
 	car.unpark()
-	car.set_inside(inside_view)
-	_city.vehicles.obstacle = car
-	_camera.process_mode = Node.PROCESS_MODE_DISABLED
-	driving_changed.emit(true)
+	_drive_off()
 	return true

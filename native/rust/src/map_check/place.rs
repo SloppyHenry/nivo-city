@@ -96,14 +96,19 @@ pub fn streets_in_water(inp: &Input, out: &mut Out) {
     }
 }
 
-/// Tunnels: a street end deep under the ground without another arm has no exit; a place
-/// where a tunnel comes up (portal) must not lie in the water.
+/// Tunnels (only streets with a stored profile or built as tunnel): a street end deep
+/// under the ground without another arm has no exit; a place where a tunnel comes up
+/// (portal) must not lie in the water.
 pub fn tunnels(inp: &Input, deg: &[u32], out: &mut Out) {
     if !inp.tunnels {
         return;
     }
     for s in &inp.segs {
         if s.has(RAIL) || s.count < 2 {
+            continue;
+        }
+        // Without a stored profile the street follows the ground and is never a tunnel.
+        if !s.has(PROFILE) && !s.has(BUILT_TUNNEL) {
             continue;
         }
         // Built as tunnel: below the ground at all is inside it.

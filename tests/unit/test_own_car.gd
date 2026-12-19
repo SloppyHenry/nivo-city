@@ -1,0 +1,170 @@
+extends "res://tests/test_case.gd"
+## The own car on the server (Roadmap phase 16, [OwnCarDesk]): it gets a kerb spot, only the
+## owner close by gets in, a borrowed car leaves it alone, parking keeps the facing, the others
+## learn where it stands, the tow service brings it back.
+
+const M := PlayerModeSwitch.Mode
+const ID := "lokal"
+const GUEST := "besuch"
+const TestMobil := preload("res://tests/unit/test_mobil.gd")
+
+
+func _core() -> ServerCore:
+	var core := ServerCore.new()
+	core.mobil = MobilNet.of(TestMobil._graph())
+	core.handle(GameMessage.hello(1, ID))
+	return core
+
+
+## Walks or drives in steps the movement check accepts.
+func _go(core: ServerCore, to: Vector2, mode: int, who := ID) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var player := core.record(who)
+	var from := player.position if player.has_position else to
+	var step := 20.0 if mode == M.AUTO else 4.0
+	var steps := maxi(1, ceili(from.distance_to(to) / step))
+	for i: int in range(1, steps + 1):
+		core.tick(1.0)
+		var at := from.lerp(to, float(i) / steps)
+		out.append_array(core.handle(GameMessage.movement(2, who, at, 0.0, mode)))
+	return out
+
+
+static func _spot(core: ServerCore) -> Dictionary:
+	return OwnCarRules.parked_spot(core.record(ID).leben)
+
+
+static func _at(spot: Dictionary) -> Vector2:
+	return Vector2(float(spot["x"]), float(spot["z"]))
+
+
+static func _errors(out: Array[Dictionary]) -> Array[Dictionary]:
+	return out.filter(func(m: Dictionary) -> bool: return m["typ"] == GameMessage.FEHLER)
+
+
+func _ready_core() -> ServerCore:
+	var core := _core()
+	_go(core, Vector2(100, 0), M.FUSS)
+	return core
+
+
+func test_a_new_car_gets_a_kerb_spot() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var spot := _spot(_ready_core())
+	assert_false(spot.is_empty(), "parked after the first step")
+	assert_almost_eq(absf(float(spot["z"])), 4.0 + 0.6, 0.11, "at the kerb of the street")
+	assert_true(_at(spot).distance_to(Vector2(100, 0)) < OwnCarRules.TOW_RANGE, "nearby")
+
+
+func test_only_close_by_the_owner_gets_in() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var car := _at(_spot(core))
+	_go(core, car + Vector2(30, 0), M.FUSS)
+	var far := core.handle(MobilMessage.board(3, ID, true))
+	assert_eq(_errors(far).size(), 1, "too far away")
+	assert_eq(str(_errors(far)[0]["code"]), OwnCarDesk.ERR_CAR)
+	_go(core, car + Vector2(2, 3), M.FUSS)
+	assert_eq(_errors(core.handle(MobilMessage.board(4, ID, true))).size(), 0, "close by")
+	assert_true(_spot(core).is_empty(), "driven now")
+	assert_false(core.record(ID).borrowed_car)
+
+
+func test_a_borrowed_car_leaves_the_own_car_alone() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var before := _spot(core)
+	core.handle(MobilMessage.board(3, ID, false))
+	_go(core, Vector2(100, 0), M.AUTO)
+	_go(core, Vector2(380, 0), M.AUTO)
+	_go(core, Vector2(382, 3), M.FUSS)
+	assert_eq(_spot(core), before, "the own car stays where it was")
+	_go(core, Vector2(384, 3), M.FUSS)
+	assert_false(core.record(ID).borrowed_car, "forgotten once out")
+
+
+func test_parking_keeps_place_and_facing_and_others_see_it() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	core.handle(GameMessage.hello(1, GUEST, "Besuch"))
+	_go(core, Vector2(300, 10), M.FUSS, GUEST)
+	var car := _at(_spot(core))
+	_go(core, car, M.FUSS)
+	core.handle(MobilMessage.board(3, ID, true))
+	_go(core, car, M.AUTO)
+	_go(core, Vector2(250, 0), M.AUTO)
+	var left := core.handle(MobilMessage.leave_car(4, ID, Vector2(250, 0.5), 1.25))
+	assert_eq(_errors(left).size(), 0)
+	_go(core, Vector2(250, 3), M.FUSS)
+	var spot := _spot(core)
+	assert_almost_eq(float(spot["x"]), 250.0, 0.01)
+	assert_almost_eq(float(spot["yaw"]), 1.25, 0.001, "facing kept")
+	var told := core.tick(0.1).filter(
+		func(m: Dictionary) -> bool: return m["typ"] == GameMessage.PROFIL and m["id"] == ID
+	)
+	assert_true(told.size() >= 1, "the guest hears about it")
+	assert_almost_eq(float(told[-1]["geparkt"]["x"]), 250.0, 0.01)
+	assert_eq(GameMessage.problem(told[-1]), "", "valid profile message")
+
+
+func test_parking_far_from_the_last_position_is_refused() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var car := _at(_spot(core))
+	_go(core, car, M.FUSS)
+	core.handle(MobilMessage.board(3, ID, true))
+	var out := core.handle(MobilMessage.leave_car(4, ID, car + Vector2(200, 0), 0.0))
+	assert_eq(_errors(out).size(), 1, "no jumps")
+
+
+func test_tow_service_brings_the_car_and_costs() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var near := core.handle(MobilMessage.simple(MobilMessage.AUTO_HOLEN, 3, ID))
+	assert_eq(_errors(near).size(), 1, "already close")
+	_go(core, Vector2(400, 300), M.FUSS)
+	var cash := core.record(ID).wallet.cash
+	var out := core.handle(MobilMessage.simple(MobilMessage.AUTO_HOLEN, 4, ID))
+	assert_eq(_errors(out).size(), 0, str(out))
+	assert_eq(core.record(ID).wallet.cash, cash - OwnCarRules.tow_price(), "paid")
+	assert_true(_at(_spot(core)).distance_to(Vector2(400, 300)) < OwnCarRules.TOW_RANGE)
+
+
+func test_messages_are_valid() -> void:
+	for msg: Dictionary in [
+		MobilMessage.board(1, ID, true),
+		MobilMessage.leave_car(2, ID, Vector2(1, 2), 0.5),
+		MobilMessage.simple(MobilMessage.AUTO_HOLEN, 3, ID),
+	]:
+		assert_eq(GameMessage.problem(msg), "", str(msg))
+		assert_true(OwnCarDesk.handles(str(msg["typ"])))
+
+
+## Saving and loading the world keeps where the own car stands and its facing; a reconnect
+## finds it there (the game places it from the snapshot, [OwnCar.show_state]).
+func test_the_car_keeps_its_place_over_saving() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var car := _at(_spot(core))
+	_go(core, car, M.FUSS)
+	core.handle(MobilMessage.board(3, ID, true))
+	_go(core, Vector2(300, 0), M.AUTO)
+	core.handle(MobilMessage.leave_car(4, ID, Vector2(300, 0), -0.5))
+	_go(core, Vector2(300, 3), M.FUSS)
+	var stored: Dictionary = JSON.parse_string(JSON.stringify(WorldStore.capture(core)))
+	var next := ServerCore.new()
+	next.mobil = core.mobil
+	WorldStore.apply(next, stored)
+	next.handle(GameMessage.hello(5, ID))
+	var spot := _spot(next)
+	assert_almost_eq(float(spot["x"]), 300.0, 0.01, "same place")
+	assert_almost_eq(float(spot["yaw"]), -0.5, 0.001, "same facing")
+	_go(next, Vector2(10, 0), M.FUSS)
+	assert_almost_eq(float(_spot(next)["x"]), 300.0, 0.01, "not moved by the first step")

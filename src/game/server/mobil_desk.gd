@@ -18,6 +18,8 @@ const MAX_NAME := 40
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var type := str(msg["typ"])
 	var now: int = core.wall_clock.call()
+	if OwnCarDesk.handles(type):
+		return OwnCarDesk.answer(core, msg, player)
 	if type == MobilMessage.LADEN_BEENDEN:
 		return LifeDesk.take_result(core, msg, player, LifeRules.end_charge(player.leben, now))
 	if core.mobil == null:
@@ -55,7 +57,8 @@ static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[
 	var from := player.last_position
 	var car := PlayerModeSwitch.Mode.AUTO
 	var now: int = core.wall_clock.call()
-	if was == car:
+	# Only the own car books metres and is parked ([OwnCarDesk]); borrowed cars stay out.
+	if was == car and not player.borrowed_car:
 		# A tuned car drains faster with stronger motors and slower with a bigger battery.
 		var tuned := TuningRules.values(player.car) if not player.car.is_empty() else {}
 		var drain := float(tuned.get("verbrauch", 1.0)) / float(tuned.get("akku", 1.0))
@@ -67,17 +70,21 @@ static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[
 			out.append_array(LifeDesk.take(core, player, result))
 		if player.mode != car:
 			out.append_array(LifeDesk.take(core, player, LifeRules.park(player.leben, from, now)))
+			player.borrowed_car = false
+			core.profiles.changed(player, core.online())
 	elif player.mode == car:
 		player.drive_m = 0.0
+	out.append_array(OwnCarDesk.moved(core, player))
 	out.append_array(_follow(core, player, time))
 	out.append_array(MusicDesk.moved(core, player))
 	return out
 
 
 ## [param state] with the running route as `navi` ({} without one), so a game or app that
-## (re)connects shows the same route as the others.
+## (re)connects shows the same route as the others, and the parked-car setting `parken`.
 static func with_route(state: Dictionary, player: PlayerRecord) -> Dictionary:
 	state["navi"] = player.navi
+	state["parken"] = ParkingSetting.server.to_dict()  # parked city cars ([OwnCar])
 	return state
 
 
