@@ -127,6 +127,7 @@ func _fit() -> void:
 	var w := size.x - 2.0 * BuildDockLayout.MARGIN
 	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
 	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
+	tools.fit(size.y - BuildDockLayout.SIDE_TOP - BuildDockLayout.BOTTOM - 8.0)
 
 
 func _on_card(tool_id: StringName, key: String) -> void:

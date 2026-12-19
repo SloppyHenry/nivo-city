@@ -165,14 +165,15 @@ func _mouse_fill() -> void:
 			break
 		await frames(3)
 	await frames(10)
-	var allowed: Array = HouseCatalog.keys_of(style)
+	var allowed: Array = load("res://src/build/houses/house_catalog.gd").keys_of(style)
 	var fresh := 0
 	var wrong := 0
 	for e: Dictionary in _map.get("buildings_placed"):
 		if not e in before:
 			fresh += 1
 			wrong += 0 if str(e["key"]) in allowed else 1
-	check("Viertel füllen baut in der Zone", fresh > 0, "%d neu" % fresh)
+	var status := str(_dock.find_child("Status", true, false).get("text"))
+	check("Viertel füllen baut in der Zone", fresh > 0, "%d neu · %s" % [fresh, status])
 	check("nur Modelle des Zonenstils", wrong == 0, "%d fremd (%s)" % [wrong, style])
 
 
@@ -187,22 +188,28 @@ func _mouse_place_and_start() -> void:
 	await press_bar("StartLeiste", "WeitererStart")
 	var n: int = (_map.get("starts") as Array).size()
 	await click(spot + across.orthogonal() * 60.0)
-	check("Maus setzt zweiten Start", (_map.get("starts") as Array).size() == n + 1)
+	var now: int = (_map.get("starts") as Array).size()
+	check("Maus setzt zweiten Start", now == n + 1, "%d · %s" % [now, _areas.get("status")])
 
 
+## A straight drivable segment of 150 m or more, nearest to the map centre.
 func _pick_spot() -> void:
-	for r: Object in _bm.get("roads").editor.plan.roads:
-		var a: Vector3 = r.points[0]
-		var b: Vector3 = r.points[r.points.size() - 1]
-		if Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) > 200.0:
-			var i: int = r.points.size() / 2
-			var mid: Vector3 = r.points[i]
-			var prev: Vector3 = r.points[maxi(i - 1, 0)]
-			spot = Vector2(mid.x, mid.z)
-			across = Vector2(mid.x - prev.x, mid.z - prev.z).normalized().orthogonal()
-			if across.is_zero_approx():
-				across = Vector2(b.x - a.x, b.z - a.z).normalized().orthogonal()
-			return
+	var nodes := {}
+	for n: Dictionary in _map.get("nodes"):
+		nodes[int(n["id"])] = Vector2(float(n["x"]), float(n["z"]))
+	var best := INF
+	for seg: Dictionary in _map.get("segments"):
+		if str(seg.get("kind", "")) != "strasse" or not (seg.get("points", []) as Array).is_empty():
+			continue
+		var a: Vector2 = nodes.get(int(seg["a"]), Vector2.INF)
+		var b: Vector2 = nodes.get(int(seg["b"]), Vector2.INF)
+		if not a.is_finite() or not b.is_finite() or a.distance_to(b) < 150.0:
+			continue
+		var mid := (a + b) * 0.5
+		if mid.length() < best:
+			best = mid.length()
+			spot = mid
+			across = (b - a).normalized().orthogonal()
 
 
 func shot(file: String) -> void:
@@ -213,5 +220,5 @@ func shot(file: String) -> void:
 		print("P15 hinweis: kein Bild (headless)")
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots"))
-	var suffix := "_deck" if PadDevice.is_steam_deck() else ""
+	var suffix := "_deck" if OS.get_environment("SteamDeck") == "1" else ""
 	img.save_png("res://.tmp/shots/%s%s.png" % [file, suffix])

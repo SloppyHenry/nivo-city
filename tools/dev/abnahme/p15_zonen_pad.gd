@@ -14,6 +14,8 @@ static func run(t: Object) -> void:
 	var before: int = (map.get("zones") as Array).size()
 	for p: Vector2 in t.call("square", -150.0, 60.0):
 		await _a_at(t, p)
+	var drawn: int = t.get("_areas").get("zones").get("draft").size()
+	t.call("check", "Pad: A setzt Zonenpunkte", drawn == 4, str(drawn))
 	var pressed: bool = await _bar_button(t, dock, "Fertig")
 	t.call("check", "Pad: A auf „Fertig“", pressed)
 	t.call("check", "Pad zeichnet Zone", (map.get("zones") as Array).size() == before + 1)
@@ -28,7 +30,7 @@ static func run(t: Object) -> void:
 	await _a_at(t, spot - across.orthogonal() * 60.0)
 	var now: int = (map.get("starts") as Array).size()
 	t.call("check", "Pad setzt weiteren Start", now == starts + 1, "%d → %d" % [starts, now])
-	await t.call("tool", &"select")
+	await t.call("tool", &"zones")  # the picture shows zones, places and starts with the bar
 
 
 ## Puts the pad cursor over ground point [param p] and presses A.
