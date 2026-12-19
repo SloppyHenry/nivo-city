@@ -121,10 +121,12 @@ func _hidden(graph: SidewalkGraph, origin: Vector3, nodes: PackedInt32Array) -> 
 
 ## Parks up to [param excess] people out of sight, the farthest first.
 func _park(s: CitizenSpawner, origin: Vector3, excess: int) -> int:
+	# Also people inside a building (invisible): they simply stay in.
+	var flags: PackedByteArray = s.crowd.call(&"parked")
 	var near: Array[Vector2] = []  # (distance, index)
 	for i: int in s.citizens.size():
 		var c := s.citizens[i]
-		if c.leader != null or not c.visible:
+		if c.leader != null or (i < flags.size() and flags[i] == 1):
 			continue
 		var d := origin.distance_to(Vector3(c.position.x, origin.y, c.position.z))
 		if d <= KEEP_M and not _near_guest(s, c.position):
@@ -135,7 +137,7 @@ func _park(s: CitizenSpawner, origin: Vector3, excess: int) -> int:
 		if parked >= mini(BATCH, excess):
 			break
 		var c := s.citizens[int(e.y)]
-		if sees(Vector2(c.position.x, c.position.z)):
+		if c.visible and sees(Vector2(c.position.x, c.position.z)):
 			continue
 		if bool(s.crowd.call(&"park", int(e.y))):
 			parked += 1

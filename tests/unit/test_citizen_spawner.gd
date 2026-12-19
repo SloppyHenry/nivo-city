@@ -17,8 +17,9 @@ const GROUND_TOL: float = 0.001
 const SEED: int = 7
 ## Citizen count for the companion test.
 const FOLLOW_COUNT: int = 30
-## Maximum distance of a companion from the leader in m (xz plane).
-const FOLLOW_MAX: float = 1.0
+## Maximum distance of a companion from the leader in m (xz plane): the third one of a
+## dog owner's group walks behind on the left (crowd_groups.rs: 0.45 m aside, 1 m back).
+const FOLLOW_MAX: float = 1.15
 ## Lower limit of the sidewalk height set by the graph in m.
 const GRAPH_Y_MIN: float = 0.1
 ## Tolerance for the citizens' sidewalk height in m.

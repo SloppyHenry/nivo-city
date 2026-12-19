@@ -13,6 +13,8 @@ use super::crowd_visits;
 /// (tools/dev/messung/crowd_budget.gd).
 const BUDGET_BASE: f32 = 0.016;
 const PEOPLE_PER_PULL: f32 = 0.08;
+/// Someone inside who comes out within this many seconds counts as out and about.
+const OUT_SOON: f32 = 5.0;
 
 impl Crowd {
     /// People wanted within `radius` of `at` right now (with all 320 people; the caller
@@ -31,13 +33,17 @@ impl Crowd {
         sum.round() as usize
     }
 
-    /// People (companions included) out and about within `radius` of `at`.
+    /// People (companions included) out and about within `radius` of `at`. Who stays in
+    /// a building for a while (at home, at work, at the end of an errand) is not out and
+    /// about; who is about to step out of a door is.
     pub fn active_near(&self, at: [f32; 2], radius: f32) -> usize {
         let r2 = radius * radius;
-        self.walkers
-            .iter()
-            .filter(|w| !w.parked)
-            .filter(|w| (w.pos[0] - at[0]).powi(2) + (w.pos[1] - at[1]).powi(2) <= r2)
+        (0..self.walkers.len())
+            .filter(|&i| !self.walkers[i].parked && !crowd_visits::indoors(self, i, OUT_SOON))
+            .filter(|&i| {
+                let w = &self.walkers[i];
+                (w.pos[0] - at[0]).powi(2) + (w.pos[1] - at[1]).powi(2) <= r2
+            })
             .count()
     }
 

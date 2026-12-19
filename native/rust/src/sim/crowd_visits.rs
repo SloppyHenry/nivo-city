@@ -502,6 +502,15 @@ pub fn pose(c: &Crowd, i: usize) -> (Pose, [f32; 2]) {
     (pose, face)
 }
 
+/// Whether `i` (or its leader) is inside a building and stays there longer than `soon` s.
+pub fn indoors(c: &Crowd, i: usize, soon: f32) -> bool {
+    let lead = c.walkers[i].follow.map_or(i, |(l, _)| l);
+    c.walkers[lead]
+        .visit
+        .as_ref()
+        .is_some_and(|v| v.phase == Phase::Stay && v.pose == Pose::Inside && v.left > soon)
+}
+
 /// Whether `i` (or its leader) is at a place right now; they keep still.
 pub fn staying(c: &Crowd, i: usize) -> bool {
     let lead = c.walkers[i].follow.map_or(i, |(l, _)| l);
