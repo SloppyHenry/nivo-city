@@ -12,8 +12,13 @@ static func run(t: Object, base: Vector2) -> void:
 	var found: bool = await _bar_text(t, "Kurve")
 	t.call("check", "Pad: „Kurve“ in der Leiste", found)
 	var n: int = t.call("curves")
-	for p: Vector2 in [base, base + along * 80.0, base + along * 80.0 - across * 80.0]:
+	var pts: Array = [base, base + along * 80.0, base + along * 80.0 - across * 80.0]
+	await t.call("look_at_points", pts)
+	var hit := 0
+	for p: Vector2 in pts:
 		await _a_at(t, p)
+		hit += 1 if t.call("hits", p) else 0
+	t.call("check", "Pad: Cursor trifft alle Punkte", hit == 3, "%d/3" % hit)
 	t.call("check", "Pad: Eckkurve", t.call("curves") == n + 1, t.call("info"))
 	await Z._tap(t, JOY_BUTTON_B)
 	await Z._tap(t, JOY_BUTTON_X)
