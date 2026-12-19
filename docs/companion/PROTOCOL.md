@@ -110,6 +110,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
 | `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
 | `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
+
+`wohnung_aendern` also carries the round-2 actions (no new request types; the game checks every one): `vorlage_speichern` `{name}`, `vorlage_anwenden` `{name | paket, kaufen?, probe?}` (takes from the storage, lists what is missing with its price, buys on `kaufen`), `vorlage_loeschen` `{name}`, `vorlage_teilen` `{name, an}` (contacts only), `paket_kaufen` `{paket}`; mood: `licht` `{uid, farbe, hell}` (colours `warm kalt pink cyan violett gruen gelb`, brightness 10–100), `schild` `{uid, text, farbe}` (1–16 characters, block list checked in the game), `szene` `{name}` (`abend`, `party`, `aus` or an own one), `szene_speichern` `{name}`; collecting: `tageskauf` `{teil}` (a piece of today's offer at 75 %, once per day; the game sets the day). `stand` then also holds `licht`, `schilder`, `szenen`, `szene`, `vorlagen`, `bericht`, `wohnwert` (with the part `haustier`) and `sammlung` `{tagesangebot, stile, besessen, gesamt, trophaeen}`. Reaching a furnishing goal may deliver a reward piece into the storage (`ziele[].stueck`).
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
 | `haustier_holen` | – (answered with `haustier_stand`) |
