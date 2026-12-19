@@ -26,7 +26,7 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		return {"shown": false}
 	var ruf: Variant = state.life.get("ruf")
 	var rep: Dictionary = ruf if ruf is Dictionary else {}
-	var hours := SaveGame.clock_hours(state.clock_seconds)
+	var hours := SaveGame.clock_hours(state.clock_seconds, state.day)
 	var info := {
 		"shown": true,
 		"clock": SaveGame.clock_text(hours),

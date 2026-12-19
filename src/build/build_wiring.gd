@@ -16,10 +16,13 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.houses = m.houses
 	h.terrain = m.terrain
 	h.water.setup(m)
+	h.edge.setup(m, m.get_parent().get_node("DriveController") as DriveController, modes)
 	h.views.setup(m)
 	m.b6.set_terrain(func() -> HeightField: return m.terrain.field)
 	h.cam = m.cam
 	h.play = m.b6.request_play
+	h.play_here = play_here.bind(m)
+	m.mode_changed.connect(func(mode: BuildSwitch.Mode) -> void: _back_from_here(m, mode))
 	h.to_build = m.enter_build
 	h.check = m.b6.request_check
 	h.undo = m.undo
@@ -53,6 +56,7 @@ static func dock(m: BuildMode) -> void:
 	m.terrain.bar.generate_pressed.connect(m.maps.backup_before_terrain)
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(m.daylight.toggle)
+	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
 	)
@@ -122,3 +126,36 @@ static func early_shortcut(event: InputEvent, viewport: Viewport) -> bool:
 	if focus != null:
 		focus.release_focus()
 	return true
+
+
+## "Hier starten": test run at the point under the editor camera ([ProbeStart]).
+static func play_here(m: BuildMode) -> void:
+	if m.mode == BuildSwitch.Mode.SPIELEN or m.maps.blocking():
+		return
+	BuildPlayer.request_here(m.terrain.field)
+	BuildPlayer.here_return = {"spot": m.cam.target, "height": m.cam.height}
+	if not m.b6.request_play():
+		BuildPlayer.here_pending = false
+		BuildPlayer.here_return = {}
+
+
+## Back in the editor after "Hier starten": the camera returns to where the test run began.
+static func _back_from_here(m: BuildMode, mode: BuildSwitch.Mode) -> void:
+	var back := BuildPlayer.here_return
+	if mode != BuildSwitch.Mode.BAUEN or back.is_empty():
+		return
+	BuildPlayer.here_return = {}
+	m.cam.jump_to(back["spot"] as Vector2, float(back["height"]))
+
+
+## "Karte" menu entries that need more than the map management: "Hier starten", "Veröffentlichen".
+static func map_action(m: BuildMode, key: String) -> void:
+	if key == "settings":
+		m.input_handler.edge.attach(m.maps.settings)
+	elif key == "here":
+		play_here(m)
+	elif key == "publish":
+		m.roads.save()
+		m.maps.publish.show_findings = m.b6.request_check
+		if not m.maps.open_publish(m.b6.check_now()):
+			m.dock.set_status("Zum Veröffentlichen die Karte erst unter einem Namen speichern.")
