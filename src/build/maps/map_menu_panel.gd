@@ -23,21 +23,32 @@ var _entries: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
 	name = "MapMenu"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(520.0, 290.0)
-	var sb := UiTheme.box(Color(NeonPalette.NIGHT_SKY, 0.98), NeonPalette.UI_ACCENT, 6.0)
-	sb.set_corner_radius_all(5)
-	add_theme_stylebox_override(&"panel", sb)
+	add_theme_stylebox_override(&"panel", NeonMenuStyle.panel(10.0))
+	NeonMenuStyle.glass_panel(self)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_placeholder = ImageTexture.create_from_image(_placeholder_image())
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 6)
 	add_child(box)
-	var title := _label(box, "Titel", "KARTEN VERWALTEN (M)")
-	title.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	box.add_child(head)
+	head.add_child(NeonMenuIcon.new(&"map", NeonMenuStyle.heading_color, 12.0))
+	var title := _label(head, "Titel", "Karten verwalten")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_TITLE)
+	title.add_theme_color_override("font_color", NeonPalette.MOON)
+	if UiFonts.sans_medium() != null:
+		title.add_theme_font_override(&"font", UiFonts.sans_medium())
+	var hints := HintBar.new(6, 7)
+	hints.set_hints([["M / Esc", "Schließen"]], [["B", "Schließen"]])
+	head.add_child(hints)
+	box.add_child(NeonMenuStyle.divider())
 	var main := HBoxContainer.new()
 	main.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main.add_theme_constant_override("separation", 10)
@@ -75,9 +86,7 @@ func _build_right(parent: Node) -> void:
 	var frame := PanelContainer.new()
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.add_theme_stylebox_override(
-		"panel", UiTheme.box(NeonPalette.SIGN_PANEL, Color(NeonPalette.UI_ACCENT, 0.5), 2.0)
-	)
+	frame.add_theme_stylebox_override("panel", NeonMenuStyle.card(4.0))
 	col.add_child(frame)
 	_preview = TextureRect.new()
 	_preview.name = "Vorschau"
@@ -136,6 +145,7 @@ func _button(parent: Node, node_name: String, label: String, cb: Callable) -> Bu
 	var b := Button.new()
 	b.name = node_name
 	b.text = label
+	NeonMenuStyle.style_button(b, node_name == "BtnLaden" or node_name == "BtnJa")
 	b.add_theme_font_size_override(&"font_size", FONT_SIZE)
 	if cb.is_valid():
 		b.pressed.connect(cb)

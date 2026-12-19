@@ -32,6 +32,11 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_to_group(MouseCapture.OVERLAY_GROUP)
+	var dim := ColorRect.new()
+	dim.color = Color(NeonPalette.NIGHT_SKY, 0.60)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.custom_minimum_size = Vector2(WIDTH, 0)
@@ -39,16 +44,23 @@ func _init() -> void:
 	panel.offset_right = WIDTH * 0.5
 	panel.offset_top = TOP
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(8.0))
 	add_child(panel)
+	NeonMenuStyle.glass_panel(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
+	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", 2)
+	_list.add_theme_constant_override("separation", 3)
 	box.add_child(_list)
 	_note = NeonGlassStyle.lbl(box, "", 7, NeonPalette.NEON_ORANGE)
 	_adopt_name = _edit("Name des neuen Tiers")
 	_rename = _edit("Neuer Name")
+	var hints := HintBar.new(6, 7)
+	hints.set_hints(
+		[["Enter", "Wählen"], ["Esc", "Schließen"]], [["A", "Wählen"], ["B", "Schließen"]]
+	)
+	box.add_child(hints)
 
 
 ## Last state of the server; refreshes an open screen.
@@ -102,7 +114,7 @@ func _rebuild() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	var cash := _state.cash if _state != null else 0
-	NeonGlassStyle.lbl(_list, "TIERE  ·  Bargeld %d CR" % cash, 9, NeonPalette.UI_TEXT, true)
+	NeonGlassStyle.lbl(_list, "Tiere  ·  %s" % UiFormat.money(cash), 9, NeonPalette.MOON, true)
 	var view := pets()
 	for pet: Variant in view.get("liste", []):
 		_pet_rows(pet as Dictionary)

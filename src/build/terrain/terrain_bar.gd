@@ -47,8 +47,8 @@ func _ready() -> void:
 	_progress.show_percentage = false
 	_progress.visible = false
 	row.add_child(_progress)
-	_warn = NeonGlassStyle.lbl(row, "", 5, NeonPalette.SIGNAL_YELLOW)
-	_status = NeonGlassStyle.lbl(row, "", 5, NeonPalette.UI_TEXT_DIM)
+	_warn = NeonGlassStyle.lbl(row, "", 6, NeonPalette.SIGNAL_YELLOW)
+	_status = NeonGlassStyle.lbl(row, "", 6, NeonPalette.UI_TEXT_DIM)
 	_status.clip_text = true
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_status.custom_minimum_size.x = 120.0
@@ -151,9 +151,9 @@ func _add_slider_pill(
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	p.add_child(h)
-	NeonGlassStyle.lbl(h, title, 5, NeonPalette.UI_TEXT_DIM)
+	NeonGlassStyle.lbl(h, title, 6, NeonPalette.UI_TEXT_DIM)
 	var vl := NeonGlassStyle.lbl(
-		h, _fmt(float(_vals[key]), is_int), 5, NeonPalette.UI_TEXT, true, true
+		h, _fmt(float(_vals[key]), is_int), 6, NeonPalette.UI_TEXT, true, true
 	)
 	vl.custom_minimum_size.x = 18.0
 	_val_lbls[key] = vl

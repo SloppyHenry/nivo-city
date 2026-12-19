@@ -13,19 +13,24 @@ static func theme() -> Theme:
 	return t
 
 
-## Flickering neon title like in the main menu.
-static func title(text: String, size: int = HEADER) -> Label:
-	var l := TitleFlicker.new()
+## Section title in Plex Sans Medium (unified with menus & settings).
+static func title(text: String, size: int = 11) -> Label:
+	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", UiFonts.title())
+	var f := UiFonts.sans_medium()
+	if f != null:
+		l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", NeonPalette.MOON)
 	return l
 
 
-## Category heading (without flicker).
+## Category heading in Plex Sans Medium.
 static func heading(text: String) -> Label:
-	var l := caption(text)
-	l.add_theme_font_override("font", UiFonts.title())
+	var l := caption(text, NeonMenuStyle.heading_color)
+	var f := UiFonts.sans_medium()
+	if f != null:
+		l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", SMALL)
 	return l
 
@@ -47,19 +52,18 @@ static func button(text: String, toggle: bool = false) -> NeonButton:
 	return b
 
 
-## Color swatch: area in the color; pink border when selected, bright border when focused.
+## Color swatch: rounded chip; bright rim when selected or hovered.
 static func swatch(color: Color, selected: bool) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(14, 14)
-	var edge: Color = NeonPalette.UI_FOCUS if selected else NeonPalette.SIGN_PANEL
+	var edge: Color = NeonPalette.MOON if selected else Color(NeonPalette.NEON_VIOLET, 0.45)
 	for state: String in ["normal", "hover", "pressed"]:
-		var rim: Color = NeonPalette.UI_ACCENT if state == "hover" else edge
-		var box := UiTheme.box(color, rim)
-		box.set_content_margin_all(0)
+		var rim: Color = NeonPalette.NEON_CYAN if state == "hover" else edge
+		var box := NeonMenuStyle.box(
+			color, rim, 6, 3.0 if selected else 0.0, 0.0, 0.0, 2 if selected else 1
+		)
 		b.add_theme_stylebox_override(state, box)
-	var focus := UiTheme.box(Color(color, 0.0), NeonPalette.UI_TEXT)
-	focus.set_border_width_all(2)
-	focus.set_content_margin_all(0)
+	var focus := NeonMenuStyle.box(Color(color, 0.0), NeonPalette.UI_TEXT, 6, 3.0, 0.0, 0.0, 2)
 	b.add_theme_stylebox_override("focus", focus)
 	return b
 

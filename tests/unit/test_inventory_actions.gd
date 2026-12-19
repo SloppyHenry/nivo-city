@@ -39,7 +39,9 @@ func test_inventory_panel_shows_prices_and_controls() -> void:
 		]
 	}
 	var text := InventoryPanel.text_for(life, 0, 0, 0, 0)
-	assert_true(text.contains("▸  2 × Pommes-Tüte · 4 CR"), "selected item shows cursor and price")
+	assert_true(
+		text.contains("▸  2 × Pommes-Tüte · 4 Gelt"), "selected item shows cursor and price"
+	)
 	assert_true(text.contains("   1 × Paket"), "unsellable item omits price")
 	assert_true(text.contains("[V] verkaufen"), "items tab shows sell hint")
 
