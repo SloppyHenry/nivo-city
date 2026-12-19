@@ -3,13 +3,13 @@ extends Node3D
 ## Scene instances of the modelled tunnel portals ([TunnelPortalModel]) at the mouths of
 ## [method sync]. Snow cover (global shader parameter `weather`, y) from
 ## [constant SNOW_FROM] on swaps to the winter models. Only the near model is shown
-## (the `_fern` and `_aussen` parts of the GLB stay hidden).
+## (the `_fern` part of the GLB stays hidden; `_aussen` is the near body).
 
 ## Snow cover from which the winter models stand (like the first tree snow stage).
 const SNOW_FROM := 0.4
 ## Seconds between looks at the weather.
 const INTERVAL := 2.0
-const HIDE: Array[String] = ["_fern", "_aussen"]
+const HIDE: Array[String] = ["_fern"]
 
 var winter := false
 var _mouths: Array = []

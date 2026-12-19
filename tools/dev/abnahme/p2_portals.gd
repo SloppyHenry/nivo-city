@@ -4,7 +4,7 @@ extends RefCounted
 ## row on the plain with one picture per width, the fit of the real portals against the
 ## terrain (straight and curved, rising tunnel) and the style override in the properties.
 
-const ROW_Z := 330.0
+const ROW_Z := -160.0
 const WIDTHS: Array[float] = [4.5, 6.0, 8.0, 9.0, 16.0, 22.0, 24.0]
 
 var r: Object
@@ -36,6 +36,10 @@ func gallery() -> void:
 			holder.add_child(TunnelPortals.place((load(path) as PackedScene).instantiate(), m))
 			shown += 1
 		r.check("Portal %s m: beide Stile" % w, shown == 2, str(shown))
+		var seen := holder.find_children("*", "MeshInstance3D", true, false).filter(
+			func(n: Node) -> bool: return (n as Node3D).is_visible_in_tree()
+		)
+		r.check("Portal %s m: sichtbares Nah-Modell" % w, seen.size() >= 2, str(seen.size()))
 		await r.side_shot(
 			Vector3(-30, P2Map.GROUND + 12, ROW_Z - 55),
 			Vector3(-30, P2Map.GROUND + 4, ROW_Z),
