@@ -145,8 +145,13 @@ func _buy(ware: String, count: int) -> void:
 	if not _pending.is_empty():
 		return
 	var shop_id := str(_site.get("id", ""))
-	var w := _ui.ware_by_id(ware) if _ui != null else {}
-	_pending = {"ware": ware, "menge": count, "name": str(w.get("name", ware))}
+	var label := ware
+	if _ui != null:
+		for item: Variant in _ui.goods():
+			if item is Dictionary and str((item as Dictionary).get("id", "")) == ware:
+				label = str((item as Dictionary).get("name", ware))
+				break
+	_pending = {"ware": ware, "menge": count, "name": label}
 	client.request(
 		func(id: int, player: String) -> Dictionary:
 			return ShopMessage.buy(id, player, shop_id, ware, count)
