@@ -77,8 +77,9 @@ static func _run(
 		samples.append([at, floor_y, forced or _is_bridge(p, floor_y, kinds)])
 		s += STEP
 	var next_post := 0.0
+	var modelled := kinds != null and BridgeRailModel.available()
 	for i: int in samples.size():
-		if not samples[i][2]:
+		if modelled or not samples[i][2]:
 			continue
 		if i > 0 and samples[i - 1][2]:
 			_walls(deck, glow, samples[i - 1][0], samples[i][0], half)
