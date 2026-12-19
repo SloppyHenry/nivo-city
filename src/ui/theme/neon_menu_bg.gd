@@ -1,3 +1,4 @@
+@tool
 class_name NeonMenuBg
 extends ColorRect
 ## Glass background behind a [Control] drawn by `neon_menu_box.gdshader`:

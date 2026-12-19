@@ -4,8 +4,8 @@ extends RefCounted
 ## height, slope, distance to water and blocked ground (streets, houses), computed in Rust
 ## (`GreeneryScatterNative`). Spots are fixed in the world, so painting twice over the same ground
 ## adds nothing. The plants become ordinary greenery objects ([member MapData.greenery_objects])
-## and are drawn like all greenery (MultiMesh per cell). Rock and reed use stand-in models until
-## their own exist.
+## and are drawn like all greenery (MultiMesh per cell). Rock and reed come in four sizes each;
+## rocks sink into the ground ([constant GreeneryGenerator.ROCK_SINK]).
 
 const KIND_NAMES: Array[String] = ["Wald", "Wiese", "Büsche", "Fels", "Schilf"]
 ## Species per kind (first existing ones are used).
@@ -24,8 +24,13 @@ const SPECIES: Array = [
 		"blumen/margeriten_s0"
 	],
 	["buesche/kugelbusch_s0", "buesche/winterbusch_s0"],
-	["gras/kies_platte_s0", "gras/moos_platte_s0"],
-	["gras/grasbuechel_lang_s0", "gras/ziergras_s0"],
+	["gras/fels_klein_s0", "gras/fels_mittel_s0", "gras/fels_gross_s0", "gras/fels_riese_s0"],
+	[
+		"gras/schilf_klein_s0",
+		"gras/schilf_mittel_s0",
+		"gras/schilf_gross_s0",
+		"gras/schilf_hoch_s0"
+	],
 ]
 ## Kind weights per preset of the green bar (forest, meadow, bushes, rock, reed).
 const MIXES := {

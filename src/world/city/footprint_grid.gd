@@ -15,7 +15,7 @@ var _native: RefCounted = null
 
 
 func _init() -> void:
-	if ClassDB.class_exists(&"FootprintGridNative"):
+	if not Engine.is_editor_hint() and ClassDB.class_exists(&"FootprintGridNative"):
 		_native = ClassDB.instantiate(&"FootprintGridNative") as RefCounted
 
 

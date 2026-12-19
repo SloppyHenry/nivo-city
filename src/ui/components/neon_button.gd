@@ -1,3 +1,4 @@
+@tool
 class_name NeonButton
 extends Button
 ## Menu entry in wayfinding style (bar on the left instead of a prefix) with a glow pulse;
@@ -23,6 +24,9 @@ func _ready() -> void:
 	_base_text = text
 	theme_type_variation = UiTheme.MENU_ENTRY
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if Engine.is_editor_hint():
+		_dress.call_deferred()
+		return
 	focus_mode = Control.FOCUS_ALL
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)

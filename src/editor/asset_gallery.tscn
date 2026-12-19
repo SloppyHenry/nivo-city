@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/editor/asset_gallery.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/world/environment/night_environment.gd" id="2_env"]
+[ext_resource type="Resource" path="res://resources/config/night_look_default.tres" id="3_look"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(500, 500)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.06, 0.05, 0.1, 1)
+roughness = 0.85
+
+[node name="AssetGallery" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="NightEnvironment" type="WorldEnvironment" parent="."]
+script = ExtResource("2_env")
+look = ExtResource("3_look")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 20, 40, 20)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 0.9
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 60)
+mesh = SubResource("PlaneMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_floor")
+
+[node name="StudioCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.848, 0.53, 0, -0.53, 0.848, 0, 38, -28)
+far = 2000.0
+current = true

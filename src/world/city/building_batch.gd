@@ -41,13 +41,14 @@ static func add(
 		return
 	var near := BuildingAssets.near_mesh(key)
 	var inst := _add(city, label, near, xfs)
-	# Snow caps ride along with the near stage (same instances, same LOD).
-	SnowCaps.request(
-		near,
-		func(caps: ArrayMesh) -> void:
-			if is_instance_valid(inst):
-				_add(inst, label + SCHNEE, caps, xfs)
-	)
+	if not Engine.is_editor_hint():
+		# Snow caps ride along with the near stage (same instances, same LOD).
+		SnowCaps.request(
+			near,
+			func(caps: ArrayMesh) -> void:
+				if is_instance_valid(inst):
+					_add(inst, label + SCHNEE, caps, xfs)
+		)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -57,8 +58,9 @@ static func add(
 		lod.add_band(_add(city, label + MITTE, mid, xfs), c, inner, limit)
 		limit = inner
 	lod.add(inst, c, limit, false)
-	_add_doors(city, label + DREHTUER, key, xfs)
-	_add_leaves(city, label + TUEREN, key, xfs)
+	if not Engine.is_editor_hint():
+		_add_doors(city, label + DREHTUER, key, xfs)
+		_add_leaves(city, label + TUEREN, key, xfs)
 
 
 ## Sliding entrance door leaves of the stack (only for models that have them).
