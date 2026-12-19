@@ -6,7 +6,7 @@ extends RefCounted
 ## Origins (glTF): foot on the ground top (base 1 m high), shaft at its bottom, head and kit
 ## on the deck underside; X runs across the road.
 
-const DIR := "res://assets/models/bruecke/pfeiler/"
+const DIR := "res://resources/models/bruecke/pfeiler/"
 ## Roadway height above the ground below which no model stands (head + deck + base).
 const MIN_HEIGHT := 4.6
 ## Deck thickness below the roadway (as [constant BridgeMesher.DECK]).

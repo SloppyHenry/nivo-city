@@ -6,7 +6,7 @@ extends RefCounted
 ## the tunnel in -Z (Blender +Y). Depth and opening come from the glTF extras
 ## (`anschluesse_json` → `roehre`, `laibung_x_json`), read once per file on the main thread.
 
-const DIR := "res://assets/models/tunnel/"
+const DIR := "res://resources/models/tunnel/"
 const WIDTHS: Array[float] = [4.5, 6.0, 8.0, 9.0, 16.0, 22.0, 24.0]
 ## Without the extras: portal depth in m.
 const DEPTH := 2.0

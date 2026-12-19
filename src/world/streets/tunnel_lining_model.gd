@@ -7,7 +7,7 @@ extends RefCounted
 ## exchanging the files. Origin: tube wall on the roadway, the tunnel room in model −X
 ## (right wall; the left wall gets the same pieces turned by 180°), along model +Y.
 
-const DIR := "res://assets/models/tunnel/innen/"
+const DIR := "res://resources/models/tunnel/innen/"
 const PIECE := 8.0
 const RIM := 0.6
 const EXTINGUISHER_EVERY := 3

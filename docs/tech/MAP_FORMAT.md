@@ -191,7 +191,7 @@ they are computed again on every load.
 | `bauart` | `"bruecke"` or `"tunnel"`: the street was built as bridge or tunnel. It is one wherever it leaves the ground by more than 0.5 m, and it crosses other streets without a junction. Missing key = automatic (all older maps). |
 | `portal_stil` | `"beton"` (concrete) or `"naturstein"` (natural stone): look of the tunnel portals of this street. Missing key = automatic: natural stone where at least 12 m of hill lie above the road at the mouth, concrete otherwise. |
 
-**Tunnel portals** are models from `assets/models/tunnel/` (`portal_<width>_<style>[_mittelwand][_winter].glb`,
+**Tunnel portals** are models from `resources/models/tunnel/` (`portal_<width>_<style>[_mittelwand][_winter].glb`,
 width = road width in m with `_` for the point, e.g. `4_5`). The model with the road width of the street is
 placed at each mouth; the winter variant shows while snow covers the ground. The tube starts at the
 `roehre` anchor of the model (extras `anschluesse_json`). Swapping the look means swapping the folder content.

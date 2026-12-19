@@ -6,7 +6,7 @@ extends RefCounted
 ## along the embankment. Exchanging the look means only exchanging the files (same names).
 ## Origin of every part: outer edge, roadway height of the deck end; the bridge in model +Y.
 
-const DIR := "res://assets/models/bruecke/widerlager/"
+const DIR := "res://resources/models/bruecke/widerlager/"
 ## Roadway height above the ground from which an abutment stands.
 const MIN_HEIGHT := 1.5
 const HEAD := 2.0

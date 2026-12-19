@@ -6,7 +6,7 @@ extends RefCounted
 ## Origin: deck edge on the roadway, the part outside (model +X), running along model +Y.
 ## Pieces are stretched slightly so whole pieces fill a bridge stretch.
 
-const DIR := "res://assets/models/bruecke/gelaender/"
+const DIR := "res://resources/models/bruecke/gelaender/"
 const PIECE := 4.0
 const END := 2.0
 ## Railing drop without a sidewalk (the railing is modelled for a 0.3 m sidewalk).
