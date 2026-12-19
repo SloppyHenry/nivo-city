@@ -12,7 +12,7 @@ const BUILT_KIND := "bauart"
 ## Rivers and lakes (`gelaende.gewaesser`).
 const WATER := "gewaesser"
 ## Features this game understands; new content adds a name here.
-const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER]
+const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, SegmentTrasse.FEATURE]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
 
@@ -34,6 +34,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(WATER)
 	if profile:
 		out.append(PROFILE)
+	if SegmentTrasse.used(d):
+		out.append(SegmentTrasse.FEATURE)
 	return out
 
 

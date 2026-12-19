@@ -46,6 +46,9 @@ func test_alignment_survives_save_and_load() -> void:
 	var raw: Dictionary = JSON.parse_string(JSON.stringify(MapCodec.to_dict(_map(_quarter()))))
 	assert_eq(MapValidator.validate(raw).size(), 0, "gültige Karte")
 	assert_true(SegmentTrasse.used(raw), "Merkmal trasse erkannt")
+	assert_true(SegmentTrasse.FEATURE in MapFeatures.used(raw), "in braucht")
+	assert_true(SegmentTrasse.FEATURE in (raw.get("braucht", []) as Array), "geschrieben")
+	assert_eq(MapFeatures.problem(raw), "", "dieses Spiel kennt trasse")
 	var r := MapPlan.to_plan(MapCodec.from_dict(raw), GroundHeight.new()).roads[0]
 	assert_true(r.points.size() > 20, "nach dem Laden aus der Trasse gebaut")
 

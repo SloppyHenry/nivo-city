@@ -25,7 +25,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`, `trasse`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -221,6 +221,7 @@ deck over the band.
 | `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
 | `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
 | `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+| `trasse` | segment `trasse` | the same line from the sampled `points`, but no exact arcs when edited |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
 content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;
