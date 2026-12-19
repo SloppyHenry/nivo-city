@@ -40,6 +40,10 @@
     {"$ref": "#/$defs/wohnungen_liste"},
     {"$ref": "#/$defs/wohnung_pruefen"},
     {"$ref": "#/$defs/wohnung_pruefung"},
+    {"$ref": "#/$defs/moebel_nutzen"},
+    {"$ref": "#/$defs/moebel_genutzt"},
+    {"$ref": "#/$defs/besuch"},
+    {"$ref": "#/$defs/besuch_stand"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
@@ -146,6 +150,10 @@
       "katalog": {"type": "object", "required": ["angebote", "max_menge", "farben", "lager"], "properties": {"angebote": {"type": "array"}, "max_menge": {"type": "integer"}, "farben": {"type": "array"}, "lager": {"type": "array"}}}}},
     "wohnungen_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "wohnungen_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
     "wohnungen_liste": {"type": "object", "required": ["typ", "liste"], "properties": {"typ": {"const": "wohnungen_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "liste": {"type": "array"}}},
+    "moebel_nutzen": {"type": "object", "required": ["typ", "besitzer", "uid"], "properties": {"typ": {"const": "moebel_nutzen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besitzer": {"type": "string"}, "uid": {"type": "string"}, "adresse": {"type": "string"}, "sender": {"type": "string"}}},
+    "moebel_genutzt": {"type": "object", "required": ["typ", "besitzer", "uid", "wirkung", "text"], "properties": {"typ": {"const": "moebel_genutzt"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besitzer": {"type": "string"}, "uid": {"type": "string"}, "wirkung": {"type": "string"}, "text": {"type": "string"}}},
+    "besuch": {"type": "object", "required": ["typ", "aktion"], "properties": {"typ": {"const": "besuch"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "aktion": {"enum": ["klingeln", "einlassen", "recht", "bewerten"]}, "besitzer": {"type": "string"}, "besucher": {"type": "string"}, "wert": {"type": "string"}}},
+    "besuch_stand": {"type": "object", "required": ["typ", "besuch"], "properties": {"typ": {"const": "besuch_stand"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besuch": {"type": "object"}}},
     "wohnung_pruefen": {"type": "object", "required": ["typ", "aktion"], "properties": {"typ": {"const": "wohnung_pruefen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "aktion": {"type": "object"}}},
     "wohnung_pruefung": {"type": "object", "required": ["typ", "ergebnis"], "properties": {"typ": {"const": "wohnung_pruefung"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"},
       "ergebnis": {"type": "object", "required": ["fehler", "kosten", "erstattung"], "properties": {"fehler": {"type": "string"}, "kosten": {"type": "integer"}, "erstattung": {"type": "integer"}}}}},

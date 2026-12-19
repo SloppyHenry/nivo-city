@@ -108,11 +108,13 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `auto_orten` | – (answered with `auto_ort` `{ort: {x, z, yaw, geparkt, modell}}`, to this app and to the PC, where the own car blinks and honks if the player is near; `x`, `z` serve as a `navi_ziel`. While the player drives it, the driver's position) |
 | `auto_holen` | – tow service: 25 CR from cash, brings the parked own car to the free kerb spot nearest home (else nearest the player), within 300 m; answered with `leben_geaendert` and `geld_geaendert`. Refused while it is driven, charging or already there (docs/concepts/PHASE4_MOBIL.md) |
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
-| `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
-| `wohnung_aendern` | `aktion` as the furnishing editor: `setzen` `{teil, x, z, rot, farbe, wand?, y?}` (a stored piece is placed for free, else bought), `bewegen` `{uid, x, z, rot, farbe}`, `einlagern` `{uid}` back into the furniture storage, `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}`; storage only: `kaufen` `{teil, menge, farbe?}` (online, delivered into the storage), `lager_verkaufen` `{teil, farbe, menge}` (70 %) |
-| `wohnung_pruefen` | `aktion` as for `wohnung_aendern`; nothing changes (answered with `wohnung_pruefung` `{ergebnis: {fehler, kosten, erstattung}}`, `fehler` `""` = fine, only to this app) |
+| `wohnung_holen` | `besitzer` (`""` = own), `adresse?` (a bought apartment the player uses or keeps empty; `""` = the home they live in) (answered with `wohnung_stand`, carrying `adresse` and `stand.wohnwert`). Another player's home only with the right to visit (see `besuch`) |
+| `wohnung_aendern` | `adresse?` as for `wohnung_holen`; `aktion` as the furnishing editor: `setzen` `{teil, x, z, rot, farbe, wand?, y?}` (a stored piece is placed for free, else bought), `bewegen` `{uid, x, z, rot, farbe}`, `einlagern` `{uid}` back into the furniture storage, `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}`; storage only: `kaufen` `{teil, menge, farbe?}` (online, delivered into the storage), `lager_verkaufen` `{teil, farbe, menge}` (70 %) |
+| `wohnung_pruefen` | `aktion`, `adresse?` as for `wohnung_aendern`; nothing changes (answered with `wohnung_pruefung` `{ergebnis: {fehler, kosten, erstattung}}`, `fehler` `""` = fine, only to this app) |
 | `moebel_katalog_holen` | – (answered with `moebel_katalog` `{katalog: {angebote, max_menge, farben, lager}}`, only to this app; see below) |
-| `wohnungen_holen` | – (answered with `wohnungen_liste` `{liste: [{adresse, name, typ, stand, einrichtbar}]}`, only to this app) |
+| `wohnungen_holen` | – (answered with `wohnungen_liste` `{liste: [{adresse, name, typ, stand, einrichtbar}]}`, only to this app; bought apartments in state `selbst`/`leer` are `einrichtbar`) |
+| `moebel_nutzen` | `besitzer` (`""` = own), `uid`, `adresse?`; or `sender` (station id of the home's radios, `uid` `""`). From the phone the owner only switches lamps, TVs and radios; sitting, sleeping and the fridge need the player inside. Answered with `moebel_genutzt` `{besitzer, uid, wirkung, text}` (`wirkung`: `sitzen`, `schlafen`, `aufstehen`, `an`, `aus`, `snack`, `spiegel`, `sender`) and `wohnung_stand` |
+| `besuch` | `aktion`: `klingeln` `{besitzer}`, `einlassen` `{besucher}` (door opener and invitation, 30 min), `recht` `{wert: nur_ich / kontakte / alle}`, `bewerten` `{besitzer, wert: "1"…"5"}` (after a visit). News `besuch_stand` `{besuch: {besitzer, besitzer_name, haus, ergebnis, besucher, besucher_name, recht}}` (`ergebnis`: `wartet`, `klingelt`, `herein`, `eingelassen`, `recht`, `bewertet`) goes to visitor and owner, also to the app |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
 | `haustier_holen` | – (answered with `haustier_stand`) |
@@ -245,3 +247,14 @@ with their `x`, `z`); it does not buy (buying happens in the game at the shop, `
 Admin world settings read by the game (`einstellungen.json`, live): `laeden` (bool, default
 `true`) and `laeden_preis_prozent` (integer 10–1000, default 100).
 
+## Home life (`wohnung_stand` additions)
+
+The state of a home now also carries: `an` (uids of lamps, TVs and radios switched on),
+`belegt` (seat or bed uid → player sitting or lying there), `sender` (station of the home's
+radios), `besuch` (visit right), `bewertungen` (visitor → stars), and in answers `wohnwert`
+`{gesamt, stufe, teile: [{id, name, punkte, max}], bereiche: [{id, name, da, gut}], tipps,
+sterne, bewertungen, ziele: [{id, name, belohnung, erreicht}], wirkung: {erholung_prozent,
+erholung_sekunden, aufschlag, besuch_ruf}}`. Pieces of the phone plan carry `nutzung` and
+`ablage`. `wohnung_stand` after a change may carry `ziele` (goals reached now, paid with
+`geld_geaendert`). Pieces placed from the phone may send `ort: "auto"`: wall pieces go to the
+nearest wall, small pieces tapped onto a carrier stand on it.
