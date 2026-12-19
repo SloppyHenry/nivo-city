@@ -23,8 +23,10 @@ static func play(build: BuildMode) -> void:
 		or build.mode == BuildSwitch.Mode.SPIELEN
 		or WorldLoadScreen.is_active()
 	):
+		_probe_clock(build)
 		build.enter_play()
 		return
+	_probe_clock(build)
 	var on_screen := WorldLoadScreen.open(build.get_tree().root)
 	var loader := WorldLoader.new()
 	loader.screen = on_screen
@@ -118,6 +120,8 @@ static func _work(build: BuildMode, life: CityLife) -> bool:
 func _enter_game(build: BuildMode) -> void:
 	if not GameContext.play_only:
 		return
+	if GameContext.pending_save.is_empty() and build.game.host != null and build.game.net == null:
+		WeatherDesk.start_clock(build.game.host, build.map.environment)  # new single-player game
 	screen.set_step("Spielstart", 0.86)
 	var t0 := Time.get_ticks_msec()
 	while build.game.is_booting() and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
@@ -169,3 +173,11 @@ static func _focus_point(build: BuildMode) -> Vector3:
 		return drive.car.global_position
 	var at := build.cam.target
 	return Vector3(at.x, 0.0, at.y)
+
+
+## A test run from the editor starts with the map's time of day and weather (single player).
+static func _probe_clock(build: BuildMode) -> void:
+	var game := build.game
+	if build.mode != BuildSwitch.Mode.SPIELEN and game != null and game.host != null:
+		if game.net == null:
+			WeatherDesk.start_clock(game.host, build.map.environment, true)

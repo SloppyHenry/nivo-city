@@ -19,8 +19,14 @@ const ZONES := "zonen"
 const PLACES := "orte"
 ## Several player starts or a start with mode/name (`starts`, `spieler_start.modus`).
 const STARTS := "starts"
+## Time of day and weather of the map (`umgebung`, [MapEnvironment]).
+const ENVIRONMENT := "umgebung"
+## How the world ends at the map border (`rand`, [MapEdge]).
+const EDGE := "rand"
 ## Features this game understands; new content adds a name here.
-const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, WATER_WORKS]
+const KNOWN: Array[String] = [
+	PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, ENVIRONMENT, EDGE, WATER_WORKS
+]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
 
@@ -44,8 +50,12 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(PLACES)
 	if profile:
 		out.append(PROFILE)
+	if d.get(MapEdge.KEY) is Dictionary:
+		out.append(EDGE)
 	if _filled(d.get("starts")) or _start_extra(d.get("spieler_start")):
 		out.append(STARTS)
+	if d.get(MapEnvironment.KEY) is Dictionary:
+		out.append(ENVIRONMENT)
 	if _has_works(d.get("gelaende")):
 		out.append(WATER_WORKS)
 	if _filled(d.get("zonen")):

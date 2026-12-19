@@ -19,6 +19,7 @@ signal check_pressed
 signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
+signal map_action(key: String)  ## "Karte" entries `settings`, `here`, `publish`
 signal views_pressed
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
@@ -105,6 +106,9 @@ func _menu_callbacks() -> Dictionary:
 		"save_as": save_as_pressed.emit,
 		"check": check_pressed.emit,
 		"versions": versions_pressed.emit,
+		"settings": map_action.emit.bind("settings"),
+		"here": map_action.emit.bind("here"),
+		"publish": map_action.emit.bind("publish"),
 		"daylight": daylight_toggled.emit,
 		"views": views_pressed.emit,
 		"undo": undo_pressed.emit,

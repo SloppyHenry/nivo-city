@@ -39,6 +39,10 @@ static func to_dict(m: MapData) -> Dictionary:
 	for pair: Array in [["zonen", m.zones], ["orte", m.places], ["starts", m.starts]]:
 		if not (pair[1] as Array).is_empty():
 			out[pair[0]] = pair[1]
+	if not MapEnvironment.is_default(m.environment):
+		out[MapEnvironment.KEY] = MapEnvironment.sanitize(m.environment)
+	if not MapEdge.stored(m.edge).is_empty():
+		out[MapEdge.KEY] = MapEdge.stored(m.edge)
 	out["version"] = float(MapFeatures.version_for(out))
 	if out["version"] >= MapFeatures.FEATURE_VERSION:
 		out["braucht"] = MapFeatures.used(out)
@@ -83,6 +87,9 @@ static func from_dict(d: Dictionary) -> MapData:
 	m.zones = _dicts(d.get("zonen", []))
 	m.places = _dicts(d.get("orte", []))
 	m.starts = _dicts(d.get("starts", []))
+	if d.get(MapEnvironment.KEY) is Dictionary:
+		m.environment = MapEnvironment.sanitize(d[MapEnvironment.KEY])
+	m.edge = MapEdge.stored(_dict(d.get(MapEdge.KEY, {})))
 	return m
 
 

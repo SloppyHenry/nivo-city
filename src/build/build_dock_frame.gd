@@ -12,6 +12,9 @@ const MAP_MENU: Array = [
 	["Speichern unter …", "", "save_as"],
 	["Karte prüfen", "P", "check"],
 	["Ältere Stände …", "", "versions"],
+	["Karteneinstellungen …", "", "settings"],
+	["Hier starten", "Umschalt+B", "here"],
+	["Veröffentlichen …", "", "publish"],
 	["Tag / Nacht", "T", "daylight"],
 	["Ansicht …", "V", "views"],
 ]
@@ -53,6 +56,10 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	var play := BuildDockLayout.pill(&"play", "Spiel starten", true, cb["play"] as Callable)
 	play.tooltip_text = "Spielen (B)"
 	row.add_child(play)
+	var here := BuildDockLayout.pill(&"play", "Hier", false, cb["here"] as Callable)
+	here.name = "HierStarten"
+	here.tooltip_text = "Hier starten: Probefahrt unter der Kamera (Umschalt+B)"
+	row.add_child(here)
 	return {"menu": menu, "title": title, "undo": undo, "redo": redo}
 
 

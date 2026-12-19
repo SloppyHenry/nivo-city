@@ -74,10 +74,14 @@ static func clock(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw if raw is Dictionary else {}
 	var value: Variant = d.get("sekunden")
 	var seconds := float(value) if _is_number(value) else 0.0
-	return {
+	var out := {
 		"sekunden": clampf(seconds, 0.0, GameClock.MAX_SECONDS),
 		"wetter": WeatherSettings.sanitize(d.get("wetter")),
 	}
+	var rule := MapEnvironment.sanitize_rule(d.get("tag"))
+	if not rule.is_empty():
+		out["tag"] = rule
+	return out
 
 
 ## Validated `lage` {x, z, yaw, modus}; {} if something is missing or doesn't fit.

@@ -19,6 +19,8 @@ const KEYS: Array[String] = [
 	"places",
 	"starts",
 	"terrain",
+	"environment",
+	"edge",
 ]
 
 
