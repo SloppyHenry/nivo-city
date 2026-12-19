@@ -1,9 +1,9 @@
 class_name WorksView
 extends Node3D
-## Visible water structures and falls: walls, quays, basins and dams ([WorksMesh]; a modelled
-## piece from [method WorksMesh.model_path] replaces the generated one where it exists), the
-## lake behind each dam, the dam overflow and the waterfalls and rapids of all rivers
-## ([FallsMesh]). Rebuilt by [WaterView] together with the rivers and lakes.
+## Visible water structures and falls: walls, quays, basins and dams as modelled parts
+## ([WorksModels], placed by [WorksPieces]) or, where a model is missing, generated geometry
+## ([WorksMesh]); the lake behind each dam, the dam overflow and the waterfalls and rapids of
+## all rivers ([FallsMesh]). Rebuilt by [WaterView] together with the rivers and lakes.
 
 const FALLS_SHADER: Shader = preload("res://src/world/terrain/water/falls.gdshader")
 
@@ -16,6 +16,8 @@ var _glow := StandardMaterial3D.new()
 var _road := StandardMaterial3D.new()
 var _sheet := ShaderMaterial.new()
 var _spray := ShaderMaterial.new()
+var _parts: Array = []
+var _pieces := WorksPieces.new()
 
 
 func _ready() -> void:
@@ -36,12 +38,15 @@ func _ready() -> void:
 			&"foam_color", NeonPalette.WATER_SPARK.lerp(NeonPalette.MARKING_WHITE, 0.4)
 		)
 	_spray.set_shader_parameter(&"spray", 1.0)
+	add_child(_pieces)
 
 
 ## Rebuilds everything for [param f]; [param lake_mat] draws the dam lakes.
 func rebuild(f: HeightField, lake_mat: Material) -> void:
 	for c: Node in get_children():
-		c.queue_free()
+		if c != _pieces:
+			c.queue_free()
+	_parts = []
 	work_count = 0
 	fall_count = 0
 	var works := f.waters.works
@@ -53,66 +58,85 @@ func rebuild(f: HeightField, lake_mat: Material) -> void:
 		fall_count += WorksBuild.falls(r, works.step).size() / 4
 		_add(arrs[0], _sheet)
 		_add(arrs[1], _spray)
+	_pieces.show_parts(_parts)
+
+
+## Number of placed model instances (tests).
+func model_count() -> int:
+	return _pieces.part_count()
 
 
 func _add_work(f: HeightField, w: Dictionary, lake_mat: Material) -> void:
 	var kind := str(w["art"])
 	if kind == "staumauer":
 		var parts := WorksMesh.dam(w, f)
-		if not _models(w, kind):
+		var down := _down(w)
+		var placed := WorksModels.dam(w, f, down)
+		if placed.is_empty():
 			_add_tool(parts[0], _stone)
-		_add_tool(parts[1], _glow)
-		_add_tool(parts[2], _road)
+			_add_tool(parts[1], _glow)
+			_add_tool(parts[2], _road)
+		_parts.append_array(placed)
 		_add(WaterMesh.lake(f, w), lake_mat)
-		_overflow(f, w)
+		_overflow(f, w, down, placed)
 		return
 	var surfaces := WorksMesh.wall(w)
-	if not _models(w, "kai" if kind == "becken" else kind):
+	var pieces := WorksModels.wall(w)
+	if pieces.is_empty():
 		_add_tool(surfaces[0], _stone)
-	if surfaces[1] != null:
-		_add_tool(surfaces[1], _glow)
+		if surfaces[1] != null:
+			_add_tool(surfaces[1], _glow)
+	_parts.append_array(pieces)
 	if kind == "becken":
 		_add(WorksMesh.basin_water(w), lake_mat)
 
 
-## Overflow of a dam: water falls from the middle of the crest down the air side.
-func _overflow(f: HeightField, w: Dictionary) -> void:
+## Direction from the lake of dam [param w] to its air side.
+func _down(w: Dictionary) -> Vector2:
 	var pts: PackedVector2Array = w["punkte"]
 	var mid := (pts[0] + pts[1]) * 0.5
 	var d := (pts[1] - pts[0]).normalized()
 	var down := Vector2(-d.y, d.x)
 	if w.has("see") and down.dot((w["see"] as Vector2) - mid) > 0.0:
 		down = -down
-	var lip := mid + down * WorksMesh.DAM_TOP * 0.5
-	var foot := lip + down * 6.0
+	return down
+
+
+## Overflow of a dam: water falls from the middle of the crest down the air side, in the
+## chute of the modelled overflow if one is placed ([param placed]).
+func _overflow(f: HeightField, w: Dictionary, down: Vector2, placed: Array) -> void:
+	var pts: PackedVector2Array = w["punkte"]
 	var sheet := SurfaceTool.new()
 	var spray := SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
 	spray.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lv := Vector2(float(w["pegel"]), f.height_at(foot.x, foot.y) + 0.2)
-	FallsMesh.add(sheet, spray, lip, foot, 3.0, lv, 1.0)
+	var spill := WorksModels.path("ueberlauf")
+	if not spill.is_empty() and placed.any(func(p: Array) -> bool: return p[0] == spill):
+		var fl := WorksModels.fall(w, f, down, _anchors(spill))
+		var lv := Vector2(float(fl[3]), float(fl[4]) + 0.2)
+		FallsMesh.add(sheet, spray, fl[0], fl[1], float(fl[2]), lv, 1.0)
+	else:
+		var lip := (pts[0] + pts[1]) * 0.5 + down * WorksMesh.DAM_TOP * 0.5
+		var foot := lip + down * 6.0
+		var lv := Vector2(float(w["pegel"]), f.height_at(foot.x, foot.y) + 0.2)
+		FallsMesh.add(sheet, spray, lip, foot, 3.0, lv, 1.0)
 	_add_tool(sheet, _sheet)
 	_add_tool(spray, _spray)
 	fall_count += 1
 
 
-## Places modelled pieces along [param w] if a model for [param kind] exists; true if so.
-func _models(w: Dictionary, kind: String) -> bool:
-	var path := WorksMesh.model_path(kind)
-	if path.is_empty():
-		return false
-	var scene := load(path) as PackedScene
-	var pts: PackedVector2Array = w["punkte"]
-	var y := float(w["krone"]) - TerrainMesh.SINK
-	for i: int in pts.size() - 1:
-		var n := ceili(pts[i].distance_to(pts[i + 1]) / WorksMesh.PIECE)
-		for k: int in n:
-			var p := pts[i].lerp(pts[i + 1], (k + 0.5) / n)
-			var node := scene.instantiate() as Node3D
-			node.position = Vector3(p.x, y, p.y)
-			node.rotation.y = -(pts[i + 1] - pts[i]).angle()
-			add_child(node)
-	return true
+## Waterfall anchors of the overflow model (root extra `wasserfall_json`), else the defaults.
+func _anchors(file: String) -> Dictionary:
+	var root := (load(file) as PackedScene).instantiate()
+	var out: Dictionary = WorksModels.FALL
+	for n: Node in [root] + root.get_children():
+		var ex: Variant = n.get_meta(&"extras", {})
+		if ex is Dictionary and (ex as Dictionary).has("wasserfall_json"):
+			var j: Variant = JSON.parse_string(str(ex["wasserfall_json"]))
+			if j is Dictionary:
+				out = j
+	root.free()
+	return out
 
 
 func _add_tool(st: SurfaceTool, mat: Material) -> void:

@@ -1,3 +1,4 @@
+@tool
 class_name AvatarConfig
 extends Resource
 ## Avatar configuration: which parts, which colors. Colors are indices into NeonPalette lists

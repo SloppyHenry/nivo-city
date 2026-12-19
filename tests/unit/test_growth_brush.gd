@@ -50,7 +50,9 @@ func test_rules_by_kind() -> void:
 		var x := s[i]
 		var k := int(s[i + 2])
 		kinds[k] = true
-		assert_true(x > 60.0, "nichts im See (x %.1f)" % x)
+		assert_true(
+			x > (59.0 if k == 4 else 60.0), "nichts im See außer Schilf am Rand (x %.1f)" % x
+		)
 		if k == 4:
 			assert_true(x < 80.5, "Schilf nur am Ufer (x %.1f)" % x)
 		if k == 3:

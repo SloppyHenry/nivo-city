@@ -19,6 +19,8 @@ pub const REED: usize = 4;
 pub const KINDS: usize = 5;
 /// Sea level (no plant below it).
 const SEA: f32 = -0.4;
+/// Reed may stand this far out in the water (m from the shore), where it is still shallow.
+pub const REED_WADE: f32 = 1.0;
 
 /// Where one kind may grow: slope range (height per m), least and most distance to water (m).
 #[derive(Clone, Copy, Debug)]
@@ -48,7 +50,7 @@ pub const RULES: [Rule; KINDS] = [
     },
     Rule {
         slope: (0.0, 0.3),
-        water: (0.5, 8.0),
+        water: (0.0, 8.0),
     },
 ];
 
@@ -103,7 +105,20 @@ pub fn allowed(g: &Ground, x: f32, z: f32) -> [bool; KINDS] {
     for (k, r) in RULES.iter().enumerate() {
         out[k] = s >= r.slope.0 && s <= r.slope.1 && w >= r.water.0 && w <= r.water.1;
     }
+    if w <= 0.0 {
+        // In the water only reed, and only right at the shore.
+        out = [false; KINDS];
+        out[REED] = s <= RULES[REED].slope.1 && shore_near(g, x, z);
+    }
     out
+}
+
+/// true if land lies within [`REED_WADE`] of (x, z).
+fn shore_near(g: &Ground, x: f32, z: f32) -> bool {
+    let d = REED_WADE;
+    [(d, 0.0), (-d, 0.0), (0.0, d), (0.0, -d)]
+        .iter()
+        .any(|&(dx, dz)| (g.water)(x + dx, z + dz) > 0.0)
 }
 
 /// Plants in `area` at `density` per 100 m² with the kind weights `mix`: (x, z, kind).
@@ -214,9 +229,11 @@ mod tests {
         let p = scatter(&g, Area::Rect((0.0, 0.0), (300.0, 150.0)), 2.0, &all, 7);
         assert!(p.len() > 100);
         for &(x, _, k) in &p {
-            assert!(x >= 60.5, "nothing in the water at x = {x}");
             if k == REED {
+                assert!(x >= 59.0 - 1e-3, "reed at most a wade into the water: {x}");
                 assert!(x <= 68.0 + 1e-3, "reed only at the shore: {x}");
+            } else {
+                assert!(x >= 60.5, "nothing else in the water at x = {x}");
             }
             if k == ROCK {
                 assert!(x > 150.0, "rock only on the steep slope: {x}");
@@ -231,6 +248,10 @@ mod tests {
         for k in [FOREST, MEADOW, BUSH, ROCK, REED] {
             assert!(p.iter().any(|q| q.2 == k), "kind {k} grows somewhere");
         }
+        assert!(
+            p.iter().any(|q| q.2 == REED && q.0 < 60.0),
+            "some reed stands in the shallow water"
+        );
     }
 
     #[test]

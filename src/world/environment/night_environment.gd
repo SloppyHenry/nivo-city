@@ -1,9 +1,12 @@
+@tool
 class_name NightEnvironment
 extends WorldEnvironment
 ## Night sky, glow, fog and image adjustments.
 ##
 ## Applies the graphics and display options on every [signal Settings.changed].
-## Base values are constants, calibrated against the look reference.
+## Base values live in [NightLookConfig] (`resources/config/night_look_default.tres`).
+
+const DEFAULT_LOOK: NightLookConfig = preload("res://resources/config/night_look_default.tres")
 
 ## Godot's glow is weaker than the reference bloom: the same impression
 ## needs 1.0 instead of the reference strength 0.8.
@@ -84,63 +87,121 @@ const SSR_FADE_IN: float = 0.1
 const SSR_FADE_OUT: float = 1.5
 const SSR_DEPTH_TOLERANCE: float = 0.3
 
+## Editable look profile (`night_look_default.tres`); changes update live in the editor.
+@export var look: NightLookConfig = DEFAULT_LOOK:
+	set(value):
+		if look != null and look.changed.is_connected(refresh_look):
+			look.changed.disconnect(refresh_look)
+		look = value
+		if look != null and not look.changed.is_connected(refresh_look):
+			look.changed.connect(refresh_look)
+		if is_inside_tree():
+			refresh_look()
+
+## Editor only: bright daylight inspection light without changing runtime night mode.
+@export var editor_daylight: bool = false:
+	set(value):
+		editor_daylight = value
+		if Engine.is_editor_hint() and is_inside_tree():
+			_apply_editor_mode()
+
 var _moon: DirectionalLight3D
 
 
 ## Create the environment, connect signals and apply the options.
 func _ready() -> void:
 	environment = _create_environment()
-	_moon = _create_moon()
-	add_child(_moon)
+	var existing := get_node_or_null("MoonLight") as DirectionalLight3D
+	if existing != null:
+		_moon = existing
+		_sync_moon(_moon, _active_look())
+	else:
+		_moon = _create_moon()
+		add_child(_moon)
+	if look != null and not look.changed.is_connected(refresh_look):
+		look.changed.connect(refresh_look)
+	if Engine.is_editor_hint():
+		_apply_editor_mode()
+		return
 	add_child(WeatherView.new())
 	Settings.changed.connect(_on_settings_changed)
 	apply_settings()
 
 
+## Active look resource (falls back to [constant DEFAULT_LOOK] if cleared in the Inspector).
+func _active_look() -> NightLookConfig:
+	return look if look != null else DEFAULT_LOOK
+
+
+## Re-applies [member look] to sky, environment and moon (live in editor and runtime).
+func refresh_look() -> void:
+	if environment == null:
+		return
+	var cfg := _active_look()
+	cfg.apply_to_environment(environment)
+	if environment.sky != null and environment.sky.sky_material is ShaderMaterial:
+		cfg.apply_to_sky(environment.sky.sky_material as ShaderMaterial)
+	if is_instance_valid(_moon):
+		_sync_moon(_moon, cfg)
+	if Engine.is_editor_hint():
+		_apply_editor_mode()
+	elif is_inside_tree():
+		apply_settings()
+
+
+## Editor viewport helper: optional bright daylight or clean night look with mild fog.
+func _apply_editor_mode() -> void:
+	if environment == null:
+		return
+	var cfg := _active_look()
+	if editor_daylight:
+		environment.ambient_light_color = NeonPalette.MOON
+		environment.ambient_light_energy = 1.15
+		environment.fog_enabled = false
+		environment.glow_enabled = false
+		if is_instance_valid(_moon):
+			_moon.light_energy = 0.85
+		return
+	cfg.apply_to_environment(environment)
+	environment.glow_enabled = true
+	environment.fog_enabled = true
+	environment.fog_density = 0.35
+	environment.fog_depth_end = 1800.0
+	if is_instance_valid(_moon):
+		_sync_moon(_moon, cfg)
+
+
 ## Night sky, ambient light, glow, fog and adjustment filters.
 func _create_environment() -> Environment:
+	var cfg := _active_look()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = _create_sky()
-	env.background_color = NeonPalette.NIGHT_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = (
-		NeonPalette.hdr(NeonPalette.CITY_AMBIENT_SKY, AMBIENT_SKY_ENERGY)
-		+ NeonPalette.hdr(NeonPalette.CITY_AMBIENT, AMBIENT_FILL_ENERGY)
-	)
-	env.ambient_light_energy = AMBIENT_ENERGY
 	env.tonemap_mode = TONEMODE
-	env.tonemap_exposure = EXPOSURE
 	env.glow_enabled = true
 	env.glow_blend_mode = GLOW_BLEND_MODE
-	env.glow_hdr_threshold = GLOW_THRESHOLD
-	env.glow_hdr_luminance_cap = GLOW_LUMINANCE_CAP
-	for i: int in GLOW_LEVELS.size():
-		env.set_glow_level(i + 1, GLOW_LEVELS[i])
-	env.glow_bloom = GLOW_BLOOM
 	env.glow_map = WarmGrade.glow_tint()
-	env.glow_map_strength = GLOW_TINT_STRENGTH
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 0.0
-	env.fog_depth_curve = FOG_DEPTH_CURVE
-	env.fog_light_color = NeonPalette.CITY_FOG
 	env.fog_sky_affect = 0.0
-	env.volumetric_fog_albedo = NeonPalette.CITY_FOG
-	env.volumetric_fog_density = VOLUMETRIC_DENSITY
 	env.ssr_max_steps = SSR_STEPS
 	env.ssr_fade_in = SSR_FADE_IN
 	env.ssr_fade_out = SSR_FADE_OUT
 	env.ssr_depth_tolerance = SSR_DEPTH_TOLERANCE
 	env.adjustment_enabled = true
 	env.adjustment_color_correction = WarmGrade.correction_curve()
+	cfg.apply_to_environment(env)
 	return env
 
 
 ## Sky texture from the shader: gradient, voxel clouds, stars and moon disc.
 func _create_sky() -> Sky:
 	var sky := Sky.new()
-	sky.sky_material = make_sky_material()
+	var mat := make_sky_material()
+	_active_look().apply_to_sky(mat)
+	sky.sky_material = mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	# The drifting clouds use TIME: AUTOMATIC would switch to REALTIME, which
 	# needs a 256 px radiance map. QUALITY re-renders the 32 px map instead.
@@ -173,16 +234,21 @@ static func make_sky_material() -> ShaderMaterial:
 func _create_moon() -> DirectionalLight3D:
 	var light := DirectionalLight3D.new()
 	light.name = "MoonLight"
-	light.light_color = NeonPalette.CITY_MOON
-	light.light_energy = MOON_ENERGY
-	light.light_specular = MOON_SPECULAR
 	# Two shadow cascades instead of four: enough for 60 m, and every cascade
 	# draws the building cells completely.
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	# look_at_from_position() only works once the node is in the tree,
-	# so the transform is set directly.
-	light.transform = Transform3D.IDENTITY.looking_at(-MOON_DIRECTION, Vector3.UP)
+	_sync_moon(light, _active_look())
 	return light
+
+
+func _sync_moon(light: DirectionalLight3D, cfg: NightLookConfig) -> void:
+	light.light_color = cfg.moon_light_color
+	light.light_energy = cfg.moon_energy
+	light.light_specular = cfg.moon_specular
+	var dir := cfg.moon_direction
+	if dir.is_zero_approx():
+		dir = MOON_DIRECTION
+	light.transform = Transform3D.IDENTITY.looking_at(-dir, Vector3.UP)
 
 
 ## Cap of the depth fog for option [code]fog[/code] (0..1).
@@ -201,7 +267,7 @@ func apply_settings() -> void:
 	var display: DisplaySettings = Settings.data.display
 	var env: Environment = environment
 	env.glow_enabled = graphics.glow > 0.0
-	env.glow_intensity = BASE_GLOW_INTENSITY * graphics.glow
+	env.glow_intensity = _active_look().glow_intensity * graphics.glow
 	env.fog_enabled = graphics.fog > 0.0
 	env.fog_density = fog_amount(graphics.fog)
 	env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance)
