@@ -77,7 +77,7 @@ static func build_window(
 	plan: StreetPlanData, ground: GroundHeight, rect: Rect2, rim: float = RIM
 ) -> Dictionary:
 	var sub := RoadSubPlan.make(plan, rect, rim)
-	var focus := rect.grow(FOCUS_RIM) if StreetSweep.active() else Rect2()
+	var focus := rect.grow(FOCUS_RIM) if StreetSweep.wanted() else Rect2()
 	var surfs := RoadSurfaces.build_plan(sub, ground, focus)
 	var out := {}
 	for label: String in surfs:

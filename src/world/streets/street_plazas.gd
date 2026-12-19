@@ -40,7 +40,16 @@ static func reach_of(p: StreetPlanData.Plaza) -> float:
 	return maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
 
 
-static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
+## [param swept]: paving fitted to the swept junctions (mesh); false gives the classic
+## outline (building plots, same with and without sweep).
+static func build(graph: StreetGraph, plan: StreetPlanData, swept := true) -> PlazaSet:
+	var was := StreetSweep.begin(graph, swept)
+	var out := _build(graph, plan)
+	StreetSweep.finish(graph, was)
+	return out
+
+
+static func _build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 	var out := PlazaSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	for p: StreetPlanData.Plaza in plan.plazas:
@@ -48,28 +57,30 @@ static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 		var parts: Array = [outline(p)]
 		var reach := reach_of(p)
 		var c := Vector2(p.center.x, p.center.z)
-		if StreetSweep.active():
+		if StreetSweep.active(graph):
 			parts = StreetPlazaRim.grown(parts, graph, c, reach)
 		for i: int in graph.edges.size():
 			var e := graph.edges[i]
 			if StreetGraph.polyline_distance(c, e.points) > reach:
 				continue
-			if StreetSweep.active():
+			if StreetSweep.active(graph):
 				parts = StreetPlazaRim.cut_ribbon(parts, graph, i, jd)
 			else:
 				parts = _cut_edge(parts, e)
-		var node_reach := reach + (StreetPlazaRim.CLUSTER_REACH if StreetSweep.active() else 0.0)
+		var node_reach := (
+			reach + (StreetPlazaRim.CLUSTER_REACH if StreetSweep.active(graph) else 0.0)
+		)
 		for n: int in graph.nodes.size():
 			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > node_reach:
 				continue
-			if StreetSweep.active():
+			if StreetSweep.active(graph):
 				parts = StreetPlazaRim.cut_junction(parts, graph, n, jd, done)
 				continue
 			for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
 				parts = _subtract(parts, poly)
 		var pieces := StreetPolygons.open_parts(parts)
 		out.pieces.append_array(pieces)
-		var sink := StreetPlazaRim.SINK if StreetSweep.active() else 0.0
+		var sink := StreetPlazaRim.SINK if StreetSweep.active(graph) else 0.0
 		_emit(out.paved, pieces, p.center.y + LIFT - sink)
 	out.tri_counts = {"paved": out.paved.tris}
 	return out

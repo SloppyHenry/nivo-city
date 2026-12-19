@@ -76,9 +76,9 @@ class MeshSet:
 ## have no ribbon (their strip is in the junction area). Junction
 ## areas, sidewalk corners and curb rings come from the clusters.
 static func build(graph: StreetGraph, plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
+	if StreetSweep.wanted():
+		return StreetSweep.build_swept(graph, plan, focus)
 	StreetTurnRoom.apply(graph, plan)
-	if StreetSweep.active():
-		return StreetSweep.build_all(graph, focus)
 	var meshes := MeshSet.new()
 	var ribbons: Array[MeshSet] = []
 	var jd := StreetJunction.junction_data(graph)
