@@ -9,6 +9,7 @@
 
 use godot::prelude::*;
 
+mod alignment;
 mod ambience;
 mod car_gaps;
 mod editor_fast;
@@ -33,6 +34,8 @@ mod street_clip;
 mod street_height;
 mod street_kind;
 mod street_profile;
+mod street_seams;
+mod street_sweep;
 pub(crate) mod terrain_tools;
 mod terrain_views;
 pub(crate) mod water;
