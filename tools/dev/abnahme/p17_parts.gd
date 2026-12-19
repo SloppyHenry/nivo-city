@@ -100,8 +100,8 @@ static func border(t: Object) -> void:
 	var bm: Node = t.bm
 	var field: Object = bm.get("terrain").get("field")
 	var area: Variant = field.area()
-	var edge_x := area.position.x + field.cell
-	var mid := area.get_center()
+	var edge_x = area.position.x + field.cell
+	var mid = area.get_center()
 	var before: Variant = field.height_at(edge_x, mid.y)
 	await _apply_edge(t, 1, false)
 	var view: MapEdgeView = t.root.find_child("Kartenrand", true, false)
@@ -141,11 +141,11 @@ static func _soft_border(t: Object, area: Rect2) -> void:
 		t.check("Sperre: Auto im Spiel", false)
 		await _back(t)
 		return
-	var p := drive.car.physics
+	var p = drive.car.physics
 	p.position = Vector2(area.end.x - 60.0, area.get_center().y)
 	p.yaw = PI / 2.0
 	p.speed = 25.0
-	var warned := 0.0
+	var warned = 0.0
 	for i: int in 120:
 		await t.frames(1)
 		warned = maxf(warned, guard.warn)
@@ -185,7 +185,7 @@ static func here(t: Object) -> void:
 		str(back)
 	)
 	var field: Object = bm.get("terrain").get("field")
-	var off := _off_street(map, field)
+	var off = _off_street(map, field)
 	for dx: int in range(-2, 3):
 		for dz: int in range(-2, 3):
 			var c: Variant = field.cell_of(off.x + dx * field.cell, off.y + dz * field.cell)
@@ -215,7 +215,7 @@ static func here(t: Object) -> void:
 static func _off_street(map: MapData, field: HeightField) -> Vector2:
 	var area: Variant = field.area().grow(-300.0)
 	for i: int in 900:
-		var p := area.position + Vector2(fmod(i * 97.0, area.size.x), fmod(i * 61.0, area.size.y))
+		var p = area.position + Vector2(fmod(i * 97.0, area.size.x), fmod(i * 61.0, area.size.y))
 		var s: Variant = Spaet.of("MapGeometry").nearest_street(map, p, true)
 		if s.is_empty() or (s["pos"] as Vector2).distance_to(p) > 60.0:
 			return p
@@ -224,22 +224,20 @@ static func _off_street(map: MapData, field: HeightField) -> Vector2:
 
 static func publish(t: Object) -> void:
 	var dlg: MapPublishDialog = t.bm.get("maps").get("publish")
-	var answers := {"code": 200}
+	var answers = {"code": 200}
 	dlg.link.transport = func(
 		_m: int, url: String, _h: PackedStringArray, _b: String
 	) -> Dictionary:
 		if url.ends_with("/anmelden"):
-			var cookie := PackedStringArray(["Set-Cookie: npv_sitzung=t1; Path=/"])
+			var cookie = PackedStringArray(["Set-Cookie: npv_sitzung=t1; Path=/"])
 			return {
 				"code": 200,
 				"headers": cookie,
 				"body": JSON.stringify({"name": "admin", "csrf": "c"})
 			}
 		if url.ends_with("/karten"):
-			var text := "Die Karte braucht rand; das kann der laufende Spielserver noch nicht."
-			var body := (
-				{"ok": true, "id": "p17_probe"} if answers["code"] == 200 else {"text": text}
-			)
+			var text = "Die Karte braucht rand; das kann der laufende Spielserver noch nicht."
+			var body = {"ok": true, "id": "p17_probe"} if answers["code"] == 200 else {"text": text}
 			return {
 				"code": answers["code"],
 				"headers": PackedStringArray(),
