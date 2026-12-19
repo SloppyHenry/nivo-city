@@ -1,7 +1,6 @@
 class_name GameClient
 extends Node
-## Client end of the connection: last snapshot ([ClientState]), requests, changes upward as
-## signals; over the network ([NetLink], [IrohGameLink]) also `ping` and the end of the link.
+## Client end of the connection: snapshot ([ClientState]), requests, changes as signals; `ping` over the net.
 
 ## The snapshot changed (also on `willkommen`).
 signal state_changed(state: ClientState)
@@ -38,8 +37,7 @@ signal house_received(house_id: String, flats: Dictionary)
 ## Where another player's own car stands {x, z, yaw}; {} while it is driven.
 signal parked_received(player_id: String, spot: Dictionary)
 
-## Developer keys (debug builds only): F7 books +10 CR, F10 starts/ends a fries shift.
-const TEST_BOOKING_KEY := KEY_F7
+const TEST_BOOKING_KEY := KEY_F7  # debug builds only: F7 books +10 CR, F10 starts/ends a fries shift
 const TEST_SHIFT_KEY := KEY_F10
 const TEST_JOB := "pommesbude"
 const PING_SECONDS := 2.0
@@ -73,12 +71,10 @@ var _until_ping: float = PING_SECONDS
 ## Offene Pings: anfrage_id -> Sendezeit in µs.
 var _pings: Dictionary[int, int] = {}
 var _lost: bool = false
-## Last error message from the server, in case it closes without a reason.
-var _last_error: String = ""
+var _last_error: String = ""  # last server error, in case it closes without a reason
 
 
-## Connects client end [param link] for player [param player_id] with display
-## name [param player_name]. Before entering the tree or via [method join].
+## Connects [param link] for [param player_id] named [param player_name]; before the tree or [method join].
 func setup(
 	link: GameLink, player_id: String = GameMessage.LOCAL_PLAYER, player_name: String = ""
 ) -> void:
