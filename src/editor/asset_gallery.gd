@@ -62,9 +62,7 @@ func rebuild() -> void:
 		var col := i % cols
 		var row := i / cols
 		var pos := Vector3(
-			(float(col) - float(cols - 1) * 0.5) * grid_spacing,
-			0.0,
-			float(row) * grid_spacing
+			(float(col) - float(cols - 1) * 0.5) * grid_spacing, 0.0, float(row) * grid_spacing
 		)
 		_spawn_item(holder, key, pos)
 

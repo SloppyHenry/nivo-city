@@ -48,11 +48,18 @@ func rebuild() -> void:
 	rig.apply(shown)
 	var lbl := get_node_or_null("InfoLabel") as Label3D
 	if lbl != null:
-		lbl.text = "Kopf: %s · Outfit: %s · %.2f m" % [
-			str(shown.parts.get("kopf", "crt")),
-			shown.v2_outfit if not shown.v2_outfit.is_empty() else str(shown.parts.get("oberteil", "")),
-			shown.height,
-		]
+		lbl.text = (
+			"Kopf: %s · Outfit: %s · %.2f m"
+			% [
+				str(shown.parts.get("kopf", "crt")),
+				(
+					shown.v2_outfit
+					if not shown.v2_outfit.is_empty()
+					else str(shown.parts.get("oberteil", ""))
+				),
+				shown.height,
+			]
+		)
 
 
 ## Generates a random avatar from [param seed_val] and shows it immediately.
