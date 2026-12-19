@@ -208,6 +208,7 @@ func _field(box: VBoxContainer, node_name: String, text: String, hint: String) -
 	e.placeholder_text = hint
 	e.custom_minimum_size.x = FIELD_WIDTH
 	e.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	MapDialogStyle.pad_only(e)
 	_row(box, "Zeile" + node_name, text).add_child(e)
 	return e
 
