@@ -7,7 +7,7 @@ const PREVIEW_HINT := "VORSCHAU · G: Ich/3. Person · Esc/B: zurück zum Editor
 
 
 ## Connects [member BuildMode.input_handler] with the tools and actions of [param m].
-static func input(m: BuildMode, _modes: PlayerModeSwitch) -> void:
+static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	var h := m.input_handler
 	h.maps = m.maps
 	h.b6 = m.b6
