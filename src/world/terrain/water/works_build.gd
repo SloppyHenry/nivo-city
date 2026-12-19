@@ -30,7 +30,7 @@ static func wall(f: HeightField, kind: String, pts: PackedVector2Array, above: f
 	var level := _water_near(f, pts, -side)
 	return {
 		"art": kind,
-		"punkte": pts,
+		"punkte": pts.duplicate(),
 		"offen": PackedByteArray(),
 		"krone": level + above,
 		"pegel": level,
@@ -65,7 +65,7 @@ static func basin(
 		return {}
 	return {
 		"art": "becken",
-		"punkte": pts,
+		"punkte": pts.duplicate(),
 		"offen": open,
 		"krone": level + above,
 		"pegel": level,

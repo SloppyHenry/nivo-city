@@ -129,6 +129,8 @@ func test_map_codec_keeps_works() -> void:
 	var line := PackedVector2Array([Vector2(104, 40), Vector2(104, 200)])
 	f.waters.add_work(WorksBuild.wall(f, "kai", line, 1.5))
 	f.waters.add_work(WorksBuild.wall(f, "mauer", line, 1.5))
+	line.clear()  # the tool clears its point list after finishing
+	assert_eq((f.waters.works.list[0]["punkte"] as PackedVector2Array).size(), 2, "eigene Punkte")
 	var poly := PackedVector2Array(
 		[Vector2(96, 100), Vector2(160, 100), Vector2(160, 140), Vector2(96, 140)]
 	)
