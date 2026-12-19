@@ -80,8 +80,8 @@ func open_versions() -> void:
 
 ## Further "Karte" menu entries ([signal BuildDock.map_action]).
 func map_action(key: String) -> void:
-	close()
 	if key == "settings":
+		close()
 		settings.open(session.map.environment, session.map.edge)
 
 

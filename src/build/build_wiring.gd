@@ -150,7 +150,9 @@ static func _back_from_here(m: BuildMode, mode: BuildSwitch.Mode) -> void:
 
 ## "Karte" menu entries that need more than the map management: "Hier starten", "Veröffentlichen".
 static func map_action(m: BuildMode, key: String) -> void:
-	if key == "here":
+	if key == "settings":
+		m.input_handler.edge.attach(m.maps.settings)
+	elif key == "here":
 		play_here(m)
 	elif key == "publish":
 		m.roads.save()

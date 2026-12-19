@@ -24,7 +24,11 @@ func setup(m: BuildMode, drive: DriveController, modes: PlayerModeSwitch) -> voi
 	guard.drive = drive
 	guard.modes = modes
 	m.add_child(guard)
-	var dlg := m.maps.settings
+	attach(m.maps.settings)
+
+
+## Takes over [param dlg] (map settings); the dialog may come after [method setup].
+func attach(dlg: MapSettingsDialog) -> void:
 	if dlg != null and not dlg.applied.is_connected(apply):
 		dlg.applied.connect(apply)
 
