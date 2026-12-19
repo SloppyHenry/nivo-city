@@ -28,14 +28,6 @@ static func frame(panel: PanelContainer, icon: StringName, title: String) -> VBo
 	return box
 
 
-## Glass button style; [param primary] marks the main action. The D-pad steps through the
-## focus list in [BuildPad] alone; Godot's own focus moves would add a second step.
+## Glass button style; [param primary] marks the main action.
 static func button(b: Button, primary: bool = false) -> void:
 	NeonMenuStyle.style_button(b, primary)
-	pad_only(b)
-
-
-## Keeps Godot's focus moves off [param c], so only [BuildPad] moves the focus.
-static func pad_only(c: Control) -> void:
-	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		c.set_focus_neighbor(side, NodePath("."))
