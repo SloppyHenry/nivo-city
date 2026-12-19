@@ -106,6 +106,10 @@ pub struct Input {
     pub water: super::water::Water,
     /// Tunnel rules only where the game knows tunnels.
     pub tunnels: bool,
+    /// Zone polygons, no-go area polygons and every player start (xz).
+    pub zones: Vec<super::areas::Poly>,
+    pub blocked: Vec<super::areas::Poly>,
+    pub starts: Vec<[f32; 2]>,
 }
 
 impl Input {
@@ -139,6 +143,9 @@ pub enum Kind {
     StopNoStreet = 10,
     TunnelNoExit = 11,
     PortalUnderWater = 12,
+    StartBlocked = 13,
+    ZoneNoStreet = 14,
+    ZonesOverlap = 15,
 }
 
 /// One finding: kind, place (xz) and two values (e.g. measured and allowed).
@@ -158,7 +165,7 @@ pub const MAX_PER_KIND: usize = 50;
 #[derive(Default)]
 pub struct Out {
     pub list: Vec<Finding>,
-    counts: [usize; 13],
+    counts: [usize; 16],
 }
 
 impl Out {

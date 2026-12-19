@@ -181,7 +181,8 @@ func _drop(list: Array) -> void:
 	RoadBlockers.remove_from_map(map, {"houses": list, "kit": [], "props": [], "green": []})
 
 
-func _refill(b: BlockFinder.Block, keys: Array[String], seed: int) -> void:
+func _refill(b: BlockFinder.Block, all_keys: Array[String], seed: int) -> void:
+	var keys := ZoneFill.keys_for(map, b.polygon, all_keys)
 	var old := _inside(b)
 	_drop(old)
 	var taken := cells.footprints_near(BuildingOverrides.centroid_of(b.polygon), _reach(b))
@@ -191,19 +192,7 @@ func _refill(b: BlockFinder.Block, keys: Array[String], seed: int) -> void:
 	opts["twins"] = NeighbourIndex.around(cells, b.polygon, _reach(b), old)
 	var near := bands_near(BuildingOverrides.centroid_of(b.polygon), _reach(b) + 40.0, true)
 	var made := BuildingFiller.fill(b.polygon, keys, HouseCatalog.rects_of(keys), near, taken, opts)
-	for e: Dictionary in made:
-		(
-			map
-			. buildings_placed
-			. append(
-				{
-					"key": str(e["key"]),
-					"x": snappedf(float(e["x"]), 0.01),
-					"z": snappedf(float(e["z"]), 0.01),
-					"rot": snappedf(float(e["rot"]), 0.01),
-				}
-			)
-		)
+	ZoneFill.append(map, ZoneFill.trim(map, b.polygon, made, seed))
 
 
 static func _reach(b: BlockFinder.Block) -> float:
@@ -239,7 +228,7 @@ func _pump() -> void:
 		return
 	var job: Dictionary = _queue.pop_front()
 	var b: BlockFinder.Block = job["block"]
-	var keys: Array[String] = job["keys"]
+	var keys := ZoneFill.keys_for(map, b.polygon, job["keys"] as Array[String])
 	job["t0"] = Time.get_ticks_usec()
 	job["before"] = MapState.capture(map)
 	if not str(job["quarter"]).is_empty():
@@ -264,19 +253,8 @@ func _pump() -> void:
 func _finish_fill() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
-	for e: Dictionary in _out:
-		(
-			map
-			. buildings_placed
-			. append(
-				{
-					"key": str(e["key"]),
-					"x": snappedf(float(e["x"]), 0.01),
-					"z": snappedf(float(e["z"]), 0.01),
-					"rot": snappedf(float(e["rot"]), 0.01),
-				}
-			)
-		)
+	var poly: PackedVector2Array = (_cur["block"] as BlockFinder.Block).polygon
+	ZoneFill.append(map, ZoneFill.trim(map, poly, _out, int(_cur["seed"])))
 	var after := MapState.capture(map)
 	sync.apply(_cur["mid"], after)
 	final_ms = float(Time.get_ticks_usec() - int(_cur["t0"])) / 1000.0
