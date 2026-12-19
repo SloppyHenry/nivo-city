@@ -46,7 +46,9 @@ func test_quay_has_vertical_edge_flat_land_and_dredged_water() -> void:
 	var start := Vector2(80, 100)
 	var hs := WaterBed.carve(f, _grid(f, start, 25, 2.0), 25, start, 2.0)
 	var row := 10 * 25
-	assert_almost_eq(hs[row + 15], float(d["krone"]), 0.001, "6 m landeinwärts eben auf Krone")
+	assert_almost_eq(
+		hs[row + 15], float(d["krone"]) - 0.1, 0.001, "6 m landeinwärts eben knapp unter der Krone"
+	)
 	assert_true(hs[row + 11] < -2.5, "vor der Kante ausgebaggert: %.2f" % hs[row + 11])
 	assert_true(hs[row + 12] - hs[row + 11] > 3.0, "senkrechte Kante statt Böschung")
 	assert_true(f.waters.works.touches(Rect2(100, 100, 4, 4)))
@@ -79,8 +81,9 @@ func test_dam_holds_lake_upstream_and_raises_body() -> void:
 	assert_true(f.is_water_at(160, 240), "oberhalb nass")
 	assert_false(f.is_water_at(160, 160), "unterhalb trocken")
 	var start := Vector2(150, 190)
-	var hs := WaterBed.carve(f, _grid(f, start, 11, 2.0), 11, start, 2.0)
-	assert_almost_eq(hs[5 * 11 + 5], float(d["krone"]), 0.001, "Krone begehbar auf Kronenhöhe")
+	var raw := _grid(f, start, 11, 2.0)
+	var hs := WaterBed.carve(f, raw.duplicate(), 11, start, 2.0)
+	assert_almost_eq(hs[5 * 11 + 5], raw[5 * 11 + 5], 0.001, "Staumauer steht frei, Gelände bleibt")
 	var back := WorksCodec.decode(WorksCodec.encode(f.waters.works), f)
 	assert_eq(back.list[0]["zellen"] as PackedInt32Array, cells, "See nach Laden gleich")
 	assert_true(bool(back.list[0]["strasse"]), "Straße bleibt")

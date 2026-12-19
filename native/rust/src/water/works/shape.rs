@@ -1,6 +1,7 @@
 //! Water structures as height layers: shore wall and quay (vertical edge, flat land behind,
 //! dredged water side), harbour basin (polygon dug to below the water level, walls on its
-//! closed edges) and dam (body raised to the crest). Like the river bed they are applied to
+//! closed edges) and dam (a free-standing body: the ground stays natural, the modelled or
+//! generated dam stands on it). Like the river bed they are applied to
 //! the fine terrain mesh, so removing a structure leaves the stored terrain untouched.
 
 use crate::water::grid::{lerp, smoothstep};
@@ -17,11 +18,11 @@ pub const LAND_FADE: f32 = 12.0;
 /// Dredged strip in front of a wall and its fade, in m.
 pub const DREDGE: f32 = 6.0;
 pub const DREDGE_FADE: f32 = 8.0;
-/// Half thickness of a wall and of the dam crest, in m.
-pub const WALL_HALF: f32 = 0.5;
+/// Half thickness of the dam crest, in m.
 pub const DAM_HALF: f32 = 4.0;
-/// Dam foot: the body widens by this much per m below the crest.
-pub const DAM_SLOPE: f32 = 0.35;
+/// The land behind a wall stays this far below the crest, so the wall's own crest (model or
+/// generated) covers the edge instead of the terrain reaching over it.
+pub const TOP_GAP: f32 = 0.1;
 /// Fade of a wall beyond its ends, in m.
 pub const END_FADE: f32 = 10.0;
 
@@ -73,34 +74,19 @@ pub fn near(pts: &[(f32, f32)], closed: bool, x: f32, z: f32) -> (f32, f32, usiz
 /// Ground across a wall: `sd` = signed distance (+ = land side).
 pub fn wall_profile(nat: f32, sd: f32, crest: f32, level: f32, depth: f32) -> f32 {
     let dredged = nat.min(level - depth);
-    if sd >= -WALL_HALF {
+    let land = crest - TOP_GAP;
+    if sd >= 0.0 {
         let e = sd - LAND;
         if e <= 0.0 {
-            return crest;
+            return land;
         }
-        return lerp(crest, nat, smoothstep(e / LAND_FADE));
+        return lerp(land, nat, smoothstep(e / LAND_FADE));
     }
-    let e = -sd - WALL_HALF - DREDGE;
+    let e = -sd - DREDGE;
     if e <= 0.0 {
         return dredged;
     }
     lerp(dredged, nat, smoothstep(e / DREDGE_FADE))
-}
-
-/// Ground across a dam line at distance `d` (raised body, never lowered).
-pub fn dam_profile(nat: f32, d: f32, crest: f32) -> f32 {
-    let foot = DAM_HALF + (crest - nat).max(0.0) * DAM_SLOPE;
-    if d <= DAM_HALF {
-        return nat.max(crest);
-    }
-    if d >= foot {
-        return nat;
-    }
-    nat.max(lerp(
-        crest,
-        nat,
-        smoothstep((d - DAM_HALF) / (foot - DAM_HALF).max(0.1)),
-    ))
 }
 
 /// true if (x, z) lies inside the polygon `pts`.
@@ -125,10 +111,6 @@ pub fn ground(w: &Work, nat: f32, x: f32, z: f32) -> f32 {
             lerp(h, nat, smoothstep(over / END_FADE))
         }
         BASIN => basin(w, nat, x, z),
-        DAM => {
-            let (sd, _, _) = near(&w.pts, false, x, z);
-            dam_profile(nat, sd.abs(), w.crest)
-        }
         _ => nat,
     }
 }
@@ -203,10 +185,14 @@ mod tests {
         let w = wall();
         assert_eq!(
             ground(&w, 1.0, 5.0, 50.0),
-            3.0,
-            "flat land behind at the crest"
+            3.0 - TOP_GAP,
+            "flat land behind, just under the crest"
         );
-        assert_eq!(ground(&w, 1.0, 0.2, 50.0), 3.0, "wall top");
+        assert_eq!(
+            ground(&w, 1.0, 0.2, 50.0),
+            3.0 - TOP_GAP,
+            "land just under the wall top"
+        );
         assert_eq!(ground(&w, 1.0, -1.0, 50.0), -2.5, "dredged right in front");
         let jump = ground(&w, 1.0, 0.0, 50.0) - ground(&w, 1.0, -0.6, 50.0);
         assert!(jump > 5.0, "vertical edge, not a slope: {jump}");
@@ -229,7 +215,7 @@ mod tests {
         assert_eq!(ground(&w, 1.0, 20.0, 15.0), -3.4, "dug below the level");
         assert_eq!(
             ground(&w, 1.0, 20.0, -3.0),
-            2.0,
+            2.0 - TOP_GAP,
             "quay behind a closed edge"
         );
         assert_eq!(
@@ -240,16 +226,12 @@ mod tests {
     }
 
     #[test]
-    fn dam_raises_body_to_crest_and_never_digs() {
-        assert_eq!(dam_profile(10.0, 0.0, 30.0), 30.0);
-        assert_eq!(
-            dam_profile(40.0, 0.0, 30.0),
-            40.0,
-            "hillside above the crest stays"
-        );
-        let mid = dam_profile(10.0, 8.0, 30.0);
-        assert!(mid > 10.0 && mid < 30.0, "foot slopes down: {mid}");
-        assert_eq!(dam_profile(10.0, 40.0, 30.0), 10.0);
+    fn dam_leaves_the_ground_natural() {
+        let mut w = wall();
+        w.kind = DAM;
+        for x in [-30.0, -4.0, 0.0, 3.0, 20.0] {
+            assert_eq!(ground(&w, 7.0, x, 50.0), 7.0, "free-standing dam at {x}");
+        }
     }
 
     #[test]
@@ -260,6 +242,10 @@ mod tests {
         carve(std::slice::from_ref(&w), &mut hs, n, (200.0, 200.0), 4.0);
         assert!(hs.iter().all(|&h| h == 1.0));
         carve(&[w], &mut hs, n, (-20.0, 30.0), 4.0);
-        assert_eq!(hs[5 * n + 7], 3.0, "8 m behind the wall: flat at the crest");
+        assert_eq!(
+            hs[5 * n + 7],
+            3.0 - TOP_GAP,
+            "8 m behind the wall: flat under the crest"
+        );
     }
 }

@@ -208,6 +208,7 @@ func _dam() -> void:
 	var side := Vector2(-d.y, d.x) * 90.0
 	var bar: Object = _w().get("bar")
 	bar.get("_vals")["pegel"] = 12.0
+	bar.set("road", true)
 	await _line(5, "staumauer", [p + side, p - side])
 	if _spots.has("staumauer"):
 		var dam: Dictionary = _works()[_works().size() - 1]
