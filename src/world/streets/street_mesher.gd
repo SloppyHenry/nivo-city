@@ -10,8 +10,7 @@ extends RefCounted
 ## Height offset of the bands above the edge y.
 const Y_OFFSET := 0.05
 const SIDEWALK_LIFT := 0.08
-## Curb top lies flush with the sidewalk ([StreetSweep]).
-const CURB_LIFT := 0.08
+const CURB_LIFT := 0.08  # flush with the sidewalk ([StreetSweep])
 ## Polyline corners closer than this to the previous cross-section are skipped (m).
 const MIN_FRAME_GAP := 0.3
 ## Width of the curb in m.
@@ -251,8 +250,7 @@ static func frames_raw(points: Array[Vector3], s0: float, s1: float) -> Array:
 	return out
 
 
-## Inserts intermediate cross-sections into long sections (cutting precision); they take
-## the exact normal of their piece, so the width stays constant.
+## Inserts intermediate cross-sections (cutting precision) with their piece's exact normal.
 static func _subdivide(fr: Array) -> Array:
 	var out: Array = [fr[0]]
 	for k: int in range(1, fr.size()):

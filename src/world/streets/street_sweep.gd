@@ -131,9 +131,7 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 		if not gone.has(i):
 			all.append(i)
 	# Conflicts over the whole graph: a ribbon in the window may cross one outside it.
-	var bad := StreetSweepConflicts.around(
-		graph, StreetSweepConflicts.find(graph, all, jd), focus
-	)
+	var bad := StreetSweepConflicts.around(StreetSweepConflicts.find(graph, all, jd), focus)
 	var apart := {}
 	for i: int in all:
 		if not bad.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):

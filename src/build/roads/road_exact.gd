@@ -38,6 +38,8 @@ var owed := false
 ## Duration of the last pass in the background and the number of replaced cells.
 var last_ms := 0.0
 var last_cells := 0
+## Tiles the last inserted pass changed.
+var tiles: Array = []
 var _since := 0
 var _pass: Pass
 
@@ -53,11 +55,15 @@ func busy() -> bool:
 
 
 ## Every frame. Starts a pass when owed and the editor ([param editor_busy]) rests, inserts
-## a finished one. Returns true when a pass was inserted ([param tiles] gets the tiles).
+## a finished one. Returns true when a pass was inserted ([member tiles]).
 ## [param force] waits and finishes everything right away.
 func poll(
-	store: RoadStore, plan: StreetPlanData, ground: GroundHeight, stamp: int,
-	editor_busy: bool, tiles: Array, force: bool = false
+	store: RoadStore,
+	plan: StreetPlanData,
+	ground: GroundHeight,
+	stamp: int,
+	editor_busy: bool,
+	force: bool = false
 ) -> bool:
 	if _pass != null:
 		if not (force or _pass.done()):
@@ -66,7 +72,7 @@ func poll(
 		var p := _pass
 		_pass = null
 		if p.stamp == stamp:
-			tiles.append_array(_apply(store, p))
+			tiles = _apply(store, p)
 			return true
 	if not owed or editor_busy:
 		return false
@@ -74,7 +80,7 @@ func poll(
 		return false
 	owed = false
 	_pass = _start(store, plan, ground, stamp)
-	return poll(store, plan, ground, stamp, editor_busy, tiles, true) if force else false
+	return poll(store, plan, ground, stamp, editor_busy, true) if force else false
 
 
 ## Waits for a running pass and drops it (quit, scene change).

@@ -197,10 +197,9 @@ func process(force: bool = false) -> void:
 		rebuilt.emit(touched, _job_lines)
 		if not force:
 			return
-	var tiles: Array = []
 	var busy := _job != null or not _rest.is_empty()
-	if exact.poll(store, plan, ground, life_stamp(), busy, tiles, force):
-		rebuilt.emit(tiles, [])
+	if exact.poll(store, plan, ground, life_stamp(), busy, force):
+		rebuilt.emit(exact.tiles, [])
 
 
 ## Shutdown: waits for the running background rebuild without inserting it.

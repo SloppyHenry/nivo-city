@@ -47,7 +47,7 @@ static func find(graph: StreetGraph, list: Array[int], jd: Dictionary) -> Dictio
 
 ## The conflicts of [bad] that matter for [focus]: those touching it and, hop by hop,
 ## those overlapping a kept one (they clip each other). Empty focus keeps all.
-static func around(graph: StreetGraph, bad: Dictionary, focus: Rect2) -> Dictionary:
+static func around(bad: Dictionary, focus: Rect2) -> Dictionary:
 	if focus.size == Vector2.ZERO:
 		return bad
 	var boxes := {}

@@ -38,8 +38,12 @@ static func compare(plan: StreetPlanData, windows: Array[Rect2]) -> Dictionary:
 	var mid := ms[ms.size() / 2] if not ms.is_empty() else 0.0
 	var top := ms[ms.size() - 1] if not ms.is_empty() else 0.0
 	return {
-		"fenster": windows.size(), "gleich": same, "max": worst, "wo": at,
-		"ms_median": mid, "ms_max": top
+		"fenster": windows.size(),
+		"gleich": same,
+		"max": worst,
+		"wo": at,
+		"ms_median": mid,
+		"ms_max": top
 	}
 
 
@@ -150,8 +154,10 @@ static func probe(plan: StreetPlanData, at: Vector2, d: float) -> void:
 		StreetJunction.junction_data(gs)
 		var t3 := Time.get_ticks_usec()
 		print(
-			"P7 KANTE ms graph=%.0f knoten=%.0f teil=%.0f"
-			% [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0]
+			(
+				"P7 KANTE ms graph=%.0f knoten=%.0f teil=%.0f"
+				% [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0]
+			)
 		)
 	for pair: Array in [["V", plan], ["T", sub]]:
 		var g := StreetGraph.build(pair[1])
@@ -165,11 +171,20 @@ static func probe(plan: StreetPlanData, at: Vector2, d: float) -> void:
 			if StreetGraph.polyline_distance(at, e.points) > d:
 				continue
 			print(
-				"P7 KANTE %s #%d cls=%d %s -> %s n=%d len=%.1f bad=%s gone=%s"
-				% [
-					pair[0], i, e.cls, e.points[0], e.points[e.points.size() - 1],
-					e.points.size(), StreetMesher.path_length(e.points), bad.has(i), gone.has(i)
-				]
+				(
+					"P7 KANTE %s #%d cls=%d %s -> %s n=%d len=%.1f bad=%s gone=%s"
+					% [
+						pair[0],
+						i,
+						e.cls,
+						e.points[0],
+						e.points[e.points.size() - 1],
+						e.points.size(),
+						StreetMesher.path_length(e.points),
+						bad.has(i),
+						gone.has(i)
+					]
+				)
 			)
 
 

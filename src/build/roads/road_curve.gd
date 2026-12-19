@@ -44,4 +44,3 @@ static func length(line: PackedVector2Array) -> float:
 	for i: int in line.size() - 1:
 		s += line[i].distance_to(line[i + 1])
 	return s
-

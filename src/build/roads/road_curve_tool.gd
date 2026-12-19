@@ -109,7 +109,10 @@ static func end_heading(map: MapData, node: int) -> Variant:
 		return null
 	var found: Array[Dictionary] = []
 	for seg: Dictionary in map.segments:
-		if RoadEdit.KINDS.has(str(seg["kind"])) and (int(seg["a"]) == node or int(seg["b"]) == node):
+		if (
+			RoadEdit.KINDS.has(str(seg["kind"]))
+			and (int(seg["a"]) == node or int(seg["b"]) == node)
+		):
 			found.append(seg)
 	if found.size() != 1:
 		return null

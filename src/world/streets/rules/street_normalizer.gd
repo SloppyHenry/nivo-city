@@ -233,7 +233,11 @@ static func mark_culs(graph: StreetGraph, plan: StreetPlanData) -> void:
 		var best_d := 3.0
 		for n: int in graph.nodes.size():
 			var d := Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(p)
-			if d < best_d and graph.degree_of(n) == 1 and not StreetCutEnds.has(plan.cut_ends, graph, n):
+			if (
+				d < best_d
+				and graph.degree_of(n) == 1
+				and not StreetCutEnds.has(plan.cut_ends, graph, n)
+			):
 				best_d = d
 				best = n
 		if best >= 0:
