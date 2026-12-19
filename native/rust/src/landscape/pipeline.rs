@@ -16,6 +16,8 @@ use crate::water::river::RiverPoint;
 const HOUSE_GAP: f32 = 24.0;
 /// Extra height (m) of cells the water should go around: near houses, on streets, in the core.
 const HOUSE_COST: f32 = 60.0;
+/// Room (m) a lake keeps to streets and houses.
+const LAKE_GAP: f32 = 16.0;
 const ROAD_COST: f32 = 3.0;
 const CORE_COST: f32 = 6.0;
 
@@ -43,6 +45,17 @@ pub fn erode(h: &mut [f32], base: &[f32], f: &Field, p: &Params, keep: &[u8], k:
     erode::pass(h, base, f, &locked, p, k);
 }
 
+/// Cells no lake may cover: streets and houses plus [`LAKE_GAP`].
+fn lake_blocked(f: &Field, keep: &[u8]) -> Vec<bool> {
+    let kept: Vec<bool> = (0..f.len())
+        .map(|i| keep.get(i).is_some_and(|k| *k != 0))
+        .collect();
+    town::distance(f, &kept)
+        .iter()
+        .map(|d| *d <= LAKE_GAP)
+        .collect()
+}
+
 /// Distance of every cell to the nearest house in m.
 pub fn house_distance(f: &Field, keep: &[u8]) -> Vec<f32> {
     let houses: Vec<bool> = (0..f.len())
@@ -56,17 +69,17 @@ pub fn water(h: &[f32], f: &Field, p: &Params, keep: &[u8]) -> Output {
     let core = town::build(f, p, keep, h);
     let house = house_distance(f, keep);
     let flow = route(f, h, keep, &core, &house);
-    let blocked: Vec<bool> = (0..f.len())
-        .map(|i| {
-            core.weight[i] > 0.02 || keep.get(i).is_some_and(|k| *k != 0) || house[i] < HOUSE_GAP
-        })
-        .collect();
-    let lakes = if p.rivers > 0.0 {
-        lakes::find(f, h, &flow.flow, &blocked)
+    let blocked = lake_blocked(f, keep);
+    let (lakes, basin) = if p.rivers > 0.0 {
+        lakes::find(f, h, &blocked)
     } else {
-        Vec::new()
+        (Vec::new(), vec![-1; f.len()])
     };
-    let mut lake_of = vec![-1i32; f.len()];
+    // Lake index on the water, -2 on the dry rest of a basin (no river starts there).
+    let mut lake_of: Vec<i32> = basin
+        .iter()
+        .map(|b| if *b >= 0 { -2 } else { -1 })
+        .collect();
     for (li, l) in lakes.iter().enumerate() {
         for &c in &l.cells {
             lake_of[c as usize] = li as i32;
