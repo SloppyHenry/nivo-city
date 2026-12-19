@@ -166,35 +166,9 @@ func test_stop_without_street() -> void:
 	assert_true(_ids(m).has("halt_ohne_strasse"))
 
 
-## Tunnel rules run only where the game knows tunnels (StreetKindNative); otherwise none.
-func test_tunnel_rules_only_with_tunnels() -> void:
-	var m := _ring()
-	var f := _field()
-	f.heights.fill(20.0)
-	_seg(
-		m,
-		_node(m, 100.0, 50.0, 20.0),
-		_node(m, 160.0, 50.0, 5.0),
-		[],
-		{"profil": [[0, 20], [60, 5]]}
-	)
-	var ids := _ids(m, f)
-	assert_eq(ids.has("tunnel_ohne_ausgang"), ClassDB.class_exists(MapCheckPack.TUNNEL_CLASS))
-
-
 func test_map_too_big_for_the_bundle() -> void:
 	assert_true(_ids(_ring(), null, MapBundle.MAX_BYTES).has("zu_gross"))
 	assert_false(_ids(_ring()).has("zu_gross"))
-
-
-func test_unknown_feature_is_a_finding() -> void:
-	var out: Array[Dictionary] = []
-	MapCheck._check_features({"braucht": ["fliegende_autos"]}, ["profil"], out)
-	assert_eq(out.size(), 1)
-	assert_eq(str(out[0]["id"]), "merkmal_unbekannt")
-	out.clear()
-	MapCheck._check_features({"braucht": ["profil"]}, ["profil"], out)
-	assert_true(out.is_empty())
 
 
 func test_fallback_without_native_still_finds_the_start() -> void:

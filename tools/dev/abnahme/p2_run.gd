@@ -12,6 +12,8 @@ var map: MapData = null
 var cam: Object = null
 var ok := 0
 var total := 0
+## Guest of a server (p2_gast.gd): the map is already built, only check and drive.
+var guest := false
 
 
 func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
@@ -30,11 +32,19 @@ func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
 	bm.get("dock").emit_signal("tool_selected", &"street")
 	await frames(3)
 	roads.bar.select_class("GRID")
-	if deck:
+	if guest:
+		await P2Checks.new(self).run_all()
+		P2Portals.new(self).fit()
+		await P2Drive.new(self).run_all()
+	elif deck:
 		await _deck()
 	else:
 		await _build_all()
 		await P2Checks.new(self).run_all()
+		await P2Portals.new(self).run_all()
+		await P2Kit.new(self).run_all()
+		await P2Rules.new(self).run_all()
+		await P2Drive.new(self).run_all()
 		await _save_and_reload(dir)
 	print("P2 ERGEBNIS %d/%d" % [ok, total])
 	return 0 if ok == total else 1
@@ -47,7 +57,32 @@ func _build_all() -> void:
 	await build(Vector2(-60, 50), Vector2(60, 50), 8, 8, StreetKind.BRIDGE)
 	await build(Vector2(60, 50), Vector2(200, 50), 8, 0, 0)
 	await build(Vector2(40, -300), Vector2(560, -300), 0, 0, 0)
-	check("sechs Straßen gebaut", map.segments.size() == 6, str(map.segments.size()))
+	await curve(Vector2(120, -60), Vector2(300, -260), Vector2(480, -60), "MAIN")
+	check("sieben Straßen gebaut", map.segments.size() == 7, str(map.segments.size()))
+
+
+## A curve a–c–b of class [param cls] on the terrain (rising, bending tunnel).
+func curve(a: Vector2, c: Vector2, b: Vector2, cls: String) -> void:
+	var tool: RoadTool = roads.tool
+	roads.bar.select_mode(RoadTool.Mode.CURVE)
+	roads.bar.select_class(cls)
+	await bar_button("Auto")
+	tool.lift.offset = 0.0
+	tool.lift.start_offset = 0.0
+	for q: Vector2 in [a, c]:
+		tool.motion(q, false, 300.0, Vector2(640, 400))
+		tool.press()
+	tool.motion(b, false, 300.0, Vector2(640, 400))
+	await frames(2)
+	check(
+		"Kurve gültig", bool(tool.current.get("valid", false)), tool.label.text.replace("\n", " | ")
+	)
+	print("P2 LABEL %s" % tool.label.text.replace("\n", " | "))
+	tool.press()
+	tool.cancel()
+	roads.bar.select_mode(RoadTool.Mode.STRAIGHT)
+	roads.bar.select_class("GRID")
+	await idle()
 
 
 ## Builds a straight street a–b: start and end [param up] m above the terrain (Page Up, with
@@ -172,7 +207,8 @@ func shot(name: String) -> void:
 	await idle()
 	await frames(12)
 	DirAccess.make_dir_recursive_absolute("res://.tmp/shots")
-	root.get_texture().get_image().save_png("res://.tmp/shots/p2_%s.png" % name)
+	var tag := "gast_" if guest else ""
+	root.get_texture().get_image().save_png("res://.tmp/shots/p2_%s%s.png" % [tag, name])
 
 
 ## Picture from an extra camera at [param from] looking at [param at] (world points).

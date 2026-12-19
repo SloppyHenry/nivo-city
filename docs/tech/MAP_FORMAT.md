@@ -198,6 +198,16 @@ they are computed again on every load.
 | Key | Content |
 |---|---|
 | `bauart` | `"bruecke"` or `"tunnel"`: the street was built as bridge or tunnel. It is one wherever it leaves the ground by more than 0.5 m, and it crosses other streets without a junction. Missing key = automatic (all older maps). |
+| `portal_stil` | `"beton"` (concrete) or `"naturstein"` (natural stone): look of the tunnel portals of this street. Missing key = automatic: natural stone where at least 12 m of hill lie above the road at the mouth, concrete otherwise. |
+
+**Tunnel portals** are models from `resources/models/tunnel/` (`portal_<width>_<style>[_mittelwand][_winter].glb`,
+width = road width in m with `_` for the point, e.g. `4_5`). The model with the road width of the street is
+placed at each mouth; the winter variant shows while snow covers the ground. The tube starts at the
+`roehre` anchor of the model (extras `anschluesse_json`). Swapping the look means swapping the folder content.
+
+**Too short over water:** a street whose ramps can't reach the 5 m water clearance within the grade
+limit is refused while building, with the missing height as reason. Piers are placed from the whole
+bridge run, so a partial rebuild puts them at the same spots as a full one.
 
 **Crossings:** two streets crossing on the ground meet in a junction at one height. A crossing with
 at least 5 m height difference (or with a street built as bridge or tunnel) has no junction: the
