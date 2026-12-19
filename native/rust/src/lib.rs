@@ -27,6 +27,7 @@ mod qr_code;
 mod sim;
 mod street_clip;
 mod street_height;
+mod street_kind;
 mod street_profile;
 mod terrain_tools;
 mod water;
