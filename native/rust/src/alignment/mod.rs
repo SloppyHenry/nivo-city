@@ -28,12 +28,20 @@ fn to_elements(a: &PackedFloat64Array) -> Vec<Element> {
         .as_chunks::<4>()
         .0
         .iter()
-        .map(|c| Element { turn: c[0], len: c[1], k0: c[2], k1: c[3] })
+        .map(|c| Element {
+            turn: c[0],
+            len: c[1],
+            k0: c[2],
+            k1: c[3],
+        })
         .collect()
 }
 
 fn from_elements(els: &[Element]) -> PackedFloat64Array {
-    let flat: Vec<f64> = els.iter().flat_map(|e| [e.turn, e.len, e.k0, e.k1]).collect();
+    let flat: Vec<f64> = els
+        .iter()
+        .flat_map(|e| [e.turn, e.len, e.k0, e.k1])
+        .collect();
     PackedFloat64Array::from(flat.as_slice())
 }
 
@@ -43,7 +51,11 @@ impl AlignmentNative {
     /// the start position is the first point.
     #[func]
     fn fit(points: PackedVector2Array, tol: f64) -> PackedFloat64Array {
-        let pts: Vec<[f64; 2]> = points.as_slice().iter().map(|v| [v.x as f64, v.y as f64]).collect();
+        let pts: Vec<[f64; 2]> = points
+            .as_slice()
+            .iter()
+            .map(|v| [v.x as f64, v.y as f64])
+            .collect();
         let (start, els) = fit(&pts, tol);
         let mut out = vec![start.h];
         out.extend(from_elements(&els).as_slice());
@@ -52,7 +64,13 @@ impl AlignmentNative {
 
     /// Points (xz) from (x, z) with heading `h` along `elements`, at most `step` m apart.
     #[func]
-    fn sample(x: f64, z: f64, h: f64, elements: PackedFloat64Array, step: f64) -> PackedVector2Array {
+    fn sample(
+        x: f64,
+        z: f64,
+        h: f64,
+        elements: PackedFloat64Array,
+        step: f64,
+    ) -> PackedVector2Array {
         let els = to_elements(&elements);
         let pts: Vec<Vector2> = sample(Pose { x, z, h }, &els, step)
             .iter()

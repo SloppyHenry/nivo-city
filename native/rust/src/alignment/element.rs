@@ -25,15 +25,30 @@ const STEP: f64 = 0.5;
 
 impl Element {
     pub fn line(len: f64) -> Self {
-        Self { turn: 0.0, len, k0: 0.0, k1: 0.0 }
+        Self {
+            turn: 0.0,
+            len,
+            k0: 0.0,
+            k1: 0.0,
+        }
     }
 
     pub fn arc(len: f64, k: f64) -> Self {
-        Self { turn: 0.0, len, k0: k, k1: k }
+        Self {
+            turn: 0.0,
+            len,
+            k0: k,
+            k1: k,
+        }
     }
 
     pub fn spiral(len: f64, k0: f64, k1: f64) -> Self {
-        Self { turn: 0.0, len, k0, k1 }
+        Self {
+            turn: 0.0,
+            len,
+            k0,
+            k1,
+        }
     }
 
     /// Curvature at distance `s` from the start.
@@ -46,7 +61,11 @@ impl Element {
 
     /// Heading change from the start (after `turn`) to distance `s`.
     pub fn dh(&self, s: f64) -> f64 {
-        let dk = if self.len > 0.0 { (self.k1 - self.k0) / self.len } else { 0.0 };
+        let dk = if self.len > 0.0 {
+            (self.k1 - self.k0) / self.len
+        } else {
+            0.0
+        };
         self.k0 * s + 0.5 * dk * s * s
     }
 
@@ -62,19 +81,33 @@ impl Element {
         let w = s / n as f64;
         let (mut cx, mut cz) = (0.0, 0.0);
         for i in 0..=n {
-            let f = if i == 0 || i == n { 1.0 } else if i % 2 == 1 { 4.0 } else { 2.0 };
+            let f = if i == 0 || i == n {
+                1.0
+            } else if i % 2 == 1 {
+                4.0
+            } else {
+                2.0
+            };
             let h = h0 + self.dh(w * i as f64);
             cx += f * h.cos();
             cz += f * h.sin();
         }
-        Pose { x: p.x + cx * w / 3.0, z: p.z + cz * w / 3.0, h: h0 + self.dh(s) }
+        Pose {
+            x: p.x + cx * w / 3.0,
+            z: p.z + cz * w / 3.0,
+            h: h0 + self.dh(s),
+        }
     }
 }
 
 /// Closed form for straights and arcs.
 fn arc_at(x: f64, z: f64, h: f64, k: f64, s: f64) -> Pose {
     if k.abs() < 1e-12 {
-        return Pose { x: x + h.cos() * s, z: z + h.sin() * s, h };
+        return Pose {
+            x: x + h.cos() * s,
+            z: z + h.sin() * s,
+            h,
+        };
     }
     let h1 = h + k * s;
     Pose {

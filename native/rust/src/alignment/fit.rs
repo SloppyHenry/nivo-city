@@ -56,13 +56,21 @@ fn simplify(pts: &[[f64; 2]], tol: f64) -> Vec<[f64; 2]> {
             stack.push((at, b));
         }
     }
-    pts.iter().zip(keep).filter(|(_, k)| *k).map(|(p, _)| *p).collect()
+    pts.iter()
+        .zip(keep)
+        .filter(|(_, k)| *k)
+        .map(|(p, _)| *p)
+        .collect()
 }
 
 fn off_line(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
     let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
     let l2 = dx * dx + dz * dz;
-    let u = if l2 > 0.0 { (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2).clamp(0.0, 1.0) } else { 0.0 };
+    let u = if l2 > 0.0 {
+        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     (p[0] - a[0] - dx * u).hypot(p[1] - a[1] - dz * u)
 }
 
@@ -76,20 +84,41 @@ struct Bend {
 
 fn bends(v: &[[f64; 2]], tol: f64) -> Vec<Bend> {
     let legs: Vec<f64> = v.windows(2).map(|w| dist(w[0], w[1])).collect();
-    let mut out = vec![Bend { defl: 0.0, r: 0.0, t: 0.0 }; v.len()];
+    let mut out = vec![
+        Bend {
+            defl: 0.0,
+            r: 0.0,
+            t: 0.0
+        };
+        v.len()
+    ];
     for i in 1..v.len() - 1 {
         let defl = wrap(dir(v[i], v[i + 1]) - dir(v[i - 1], v[i]));
         let half = (defl.abs() * 0.5).tan();
         // Inner legs are shared with the neighboring bend, the end legs are not.
-        let share = |k: usize| if k == 0 || k == legs.len() - 1 { 1.0 } else { 0.5 };
+        let share = |k: usize| {
+            if k == 0 || k == legs.len() - 1 {
+                1.0
+            } else {
+                0.5
+            }
+        };
         let t_max = (legs[i - 1] * share(i - 1)).min(legs[i] * share(i));
         let ext = 1.0 / (defl.abs() * 0.5).cos() - 1.0;
         let mut r = if half > 1e-9 { t_max / half } else { 0.0 };
         if ext > 1e-12 {
             r = r.min(tol / ext);
         }
-        let r = if r >= MIN_R && defl.abs() > 1e-6 { r } else { 0.0 };
-        out[i] = Bend { defl, r, t: r * half };
+        let r = if r >= MIN_R && defl.abs() > 1e-6 {
+            r
+        } else {
+            0.0
+        };
+        out[i] = Bend {
+            defl,
+            r,
+            t: r * half,
+        };
     }
     out
 }
@@ -100,17 +129,31 @@ pub fn fit(pts: &[[f64; 2]], tol: f64) -> (Pose, Vec<Element>) {
     drawn.dedup_by(|a, b| dist(*a, *b) < 1e-9);
     if drawn.len() < 2 {
         let at = drawn.first().copied().unwrap_or([0.0, 0.0]);
-        return (Pose { x: at[0], z: at[1], h: 0.0 }, Vec::new());
+        return (
+            Pose {
+                x: at[0],
+                z: at[1],
+                h: 0.0,
+            },
+            Vec::new(),
+        );
     }
     let v = simplify(&drawn, tol * 0.5);
     let b = bends(&v, tol);
-    let start = Pose { x: v[0][0], z: v[0][1], h: dir(v[0], v[1]) };
+    let start = Pose {
+        x: v[0][0],
+        z: v[0][1],
+        h: dir(v[0], v[1]),
+    };
     let mut els = Vec::new();
     let mut turn = 0.0;
     for i in 0..v.len() - 1 {
         let len = (dist(v[i], v[i + 1]) - b[i].t - b[i + 1].t).max(0.0);
         if len > 1e-6 || turn != 0.0 {
-            els.push(Element { turn, ..Element::line(len) });
+            els.push(Element {
+                turn,
+                ..Element::line(len)
+            });
             turn = 0.0;
         }
         let nb = b[i + 1];
@@ -139,7 +182,12 @@ fn merge(els: Vec<Element>) -> Vec<Element> {
         {
             let total = last.len + e.len;
             let k = (last.k0 * last.len + e.k0 * e.len) / total;
-            *last = Element { turn: last.turn, len: total, k0: k, k1: k };
+            *last = Element {
+                turn: last.turn,
+                len: total,
+                k0: k,
+                k1: k,
+            };
             continue;
         }
         out.push(e);

@@ -38,7 +38,12 @@ pub fn tangent_arc(start: Pose, to: [f64; 2]) -> Vec<Element> {
 /// (with transition curves) that fits both legs, at most `r_max` (0 = no limit). Returns the
 /// start heading, the arc radius (INF when straight) and the elements; None if the legs are
 /// too short or the corner folds back.
-pub fn fillet(a: [f64; 2], pi: [f64; 2], b: [f64; 2], r_max: f64) -> Option<(f64, f64, Vec<Element>)> {
+pub fn fillet(
+    a: [f64; 2],
+    pi: [f64; 2],
+    b: [f64; 2],
+    r_max: f64,
+) -> Option<(f64, f64, Vec<Element>)> {
     let leg_a = (pi[0] - a[0]).hypot(pi[1] - a[1]);
     let leg_b = (b[0] - pi[0]).hypot(b[1] - pi[1]);
     if leg_a < 1e-6 || leg_b < 1e-6 {
@@ -77,11 +82,22 @@ fn corner(delta: f64, r: f64) -> Vec<Element> {
     let ts = (delta.abs() * TRANSITION_SHARE * 0.5).min(MAX_TRANSITION);
     let ls = 2.0 * r * ts;
     let lc = r * (delta.abs() - 2.0 * ts);
-    vec![Element::spiral(ls, 0.0, k), Element::arc(lc, k), Element::spiral(ls, k, 0.0)]
+    vec![
+        Element::spiral(ls, 0.0, k),
+        Element::arc(lc, k),
+        Element::spiral(ls, k, 0.0),
+    ]
 }
 
 /// Distance from the start of the symmetric `curve` (turn `delta`) to the corner point.
 fn tangent_length(curve: &[Element], delta: f64) -> f64 {
-    let e = end(Pose { x: 0.0, z: 0.0, h: 0.0 }, curve);
+    let e = end(
+        Pose {
+            x: 0.0,
+            z: 0.0,
+            h: 0.0,
+        },
+        curve,
+    );
     e.z / delta.sin()
 }
