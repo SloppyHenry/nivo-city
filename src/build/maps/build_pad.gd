@@ -201,6 +201,7 @@ func _press_focused() -> bool:
 	focus_first(root)
 	focused = root.get_viewport().gui_get_focus_owner()
 	if focused is Button and not (focused as Button).disabled:
+		BuildDockPad.ate_a(dock)
 		(focused as Button).pressed.emit()
 		return true
 	return false

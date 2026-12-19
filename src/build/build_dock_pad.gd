@@ -51,6 +51,8 @@ static func capture(dock: BuildDock, event: InputEvent) -> bool:
 		return false
 	if not joy.pressed:
 		return false  # releases go on: [BuildPad] tracks which buttons are held
+	if joy.button_index == JOY_BUTTON_A:
+		ate_a(dock)
 	_press(dock, joy.button_index)
 	return true
 
@@ -73,6 +75,23 @@ static func _press(dock: BuildDock, index: JoyButton) -> void:
 			PadControls.activate(cur)
 		JOY_BUTTON_B:
 			leave(dock)
+
+
+## Marks that the pad pressed a control itself on A: its release must not reach the GUI,
+## or ui_accept presses the focused control a second time.
+static func ate_a(dock: BuildDock) -> void:
+	dock.set_meta(&"pad_ate_a", true)
+
+
+## True once for the A release after [method ate_a]; it then skips the GUI.
+static func eats_release(dock: BuildDock, event: InputEvent) -> bool:
+	var joy := event as InputEventJoypadButton
+	if joy == null or joy.pressed or joy.button_index != JOY_BUTTON_A:
+		return false
+	if not dock.get_meta(&"pad_ate_a", false):
+		return false
+	dock.remove_meta(&"pad_ate_a")
+	return true
 
 
 ## Puts the pad into the context bar (or the open properties); false without controls.

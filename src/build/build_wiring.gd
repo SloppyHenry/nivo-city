@@ -109,6 +109,9 @@ static func ground_hit(cam: Camera3D, screen: Vector2) -> Vector2:
 static func early(m: BuildMode, event: InputEvent) -> bool:
 	if BuildDockPad.capture(m.dock, event):
 		return true
+	if BuildDockPad.eats_release(m.dock, event):
+		m.input_handler.handle(event, m.mode)  # BuildPad still learns the button is up
+		return true
 	return early_shortcut(event, m.get_viewport()) and m.input_handler.handle(event, m.mode)
 
 
