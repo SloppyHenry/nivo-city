@@ -192,7 +192,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)
 	out.near = SurfaceMerger.merge(out.near)
-	out.mid = _mid(root, key)
+	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = box_mesh(out.near.get_aabb())
 	else:
@@ -210,8 +210,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
-static func _mid(root: Node3D, key: String) -> ArrayMesh:
-	var mid := GlbFlattener.flatten_suffix(root, MITTE, true)
+static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
+	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
 	brighten_windows(mid, key)
