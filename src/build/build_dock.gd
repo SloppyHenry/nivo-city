@@ -19,6 +19,7 @@ signal check_pressed
 signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
+signal views_pressed
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
 ## [PadMath] cycles through it. A new group starts a block in the rail. A planned tool
@@ -51,6 +52,8 @@ var props: BuildPropsPanel
 var minimap: PanelContainer
 ## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
 var pad_focus: Control
+## "Ansicht" menu of the top bar ([ViewsPanel]); its popup takes the gamepad like the map menu.
+var views_menu: MenuButton
 ## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
 var ui_scale := 1.0
 var _current_tool: StringName = &"select"
@@ -103,6 +106,7 @@ func _menu_callbacks() -> Dictionary:
 		"check": check_pressed.emit,
 		"versions": versions_pressed.emit,
 		"daylight": daylight_toggled.emit,
+		"views": views_pressed.emit,
 		"undo": undo_pressed.emit,
 		"redo": redo_pressed.emit,
 		"preview": preview_pressed.emit,
@@ -157,23 +161,43 @@ func choose_index(index: int) -> bool:
 func set_status(text: String) -> void:
 	if _bar.is_empty():
 		return
-	InputHint.attach(_bar["hint"] as Label, text, text)
+	var lbl := _bar["hint"] as Label
+	InputHint.attach(lbl, text, text)
+	lbl.visible = true
+	(_bar["hints"] as HintBar).visible = false
+	(_bar["tool"] as Label).visible = false
 	_message_ttl = MESSAGE_TIME
 
 
 ## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
 func _show_hint() -> void:
-	var head := tool_name(_current_tool) + "  ·  "
+	var head := tool_name(_current_tool)
+	(_bar["tool"] as Label).text = head
+	(_bar["tool"] as Label).visible = true
+	var hb := _bar["hints"] as HintBar
+	hb.set_text_hints(BuildHelp.text_of(_current_tool), BuildHelp.pad_of(_current_tool))
+	hb.visible = true
+	var lbl := _bar["hint"] as Label
 	InputHint.attach(
-		_bar["hint"] as Label,
-		head + BuildHelp.text_of(_current_tool),
-		head + BuildHelp.pad_of(_current_tool)
+		lbl,
+		head + " · " + BuildHelp.text_of(_current_tool),
+		head + " · " + BuildHelp.pad_of(_current_tool)
 	)
+	lbl.visible = false
 
 
 ## Popup of the "Karte" menu in the top bar.
 func map_popup() -> PopupMenu:
 	return (_top["menu"] as MenuButton).get_popup()
+
+
+## Row of the top bar and the place of the "Karte" menu in it (more menus go after it).
+func top_row() -> HBoxContainer:
+	return (_top["menu"] as Control).get_parent() as HBoxContainer
+
+
+func map_menu_index() -> int:
+	return (_top["menu"] as Control).get_index()
 
 
 func open_map_menu() -> void:

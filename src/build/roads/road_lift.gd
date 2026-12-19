@@ -73,6 +73,7 @@ func profile(d: Dictionary) -> Dictionary:
 	out["orig"] = line
 	out["abs"] = pts
 	_measure(out, pts)
+	_water_reason(out, pts, limit)
 	if not rel.is_empty():
 		out["hand"] = true
 		out["store"] = true
@@ -116,6 +117,33 @@ func _measure(out: Dictionary, pts: Array[Vector3]) -> void:
 	out["forced"] = forced
 	out["kinds"] = _kinds(pts)
 	out["store"] = bool(out["hand"]) or forced != 0 or int(out["over"]) + int(out["pins"]) > 0
+
+
+## A street that stays below the clearance over water (too short for the ramps) is
+## invalid with a reason; a tunnel under the water is fine.
+func _water_reason(out: Dictionary, pts: Array[Vector3], limit: float) -> void:
+	if not str(out.get("reason", "")).is_empty() or not StreetKind.native():
+		return
+	var f := editor.follow
+	if f == null or not f.active:
+		return
+	var g := TerrainFollowNative.grid(f.field)
+	var gap: PackedFloat32Array = ClassDB.class_call_static(
+		StreetKind.NATIVE,
+		&"water_gap",
+		g[0],
+		g[1],
+		g[2],
+		g[3],
+		StreetKind.water(f.field),
+		PackedVector3Array(pts)
+	)
+	if gap.is_empty() or StreetKind.at(out["kinds"], gap[0]) == StreetKind.TUNNEL:
+		return
+	out["reason"] = (
+		"zu kurz für Brücke über Wasser: %.1f m zu tief (Rampen brauchen %d m)"
+		% [gap[1], ceili(gap[1] / maxf(limit * 0.97, 1e-3))]
+	)
 
 
 ## Stretches of the new street ([StreetKind]).

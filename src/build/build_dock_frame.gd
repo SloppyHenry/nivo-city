@@ -13,6 +13,7 @@ const MAP_MENU: Array = [
 	["Karte prüfen", "P", "check"],
 	["Ältere Stände …", "", "versions"],
 	["Tag / Nacht", "T", "daylight"],
+	["Ansicht …", "V", "views"],
 ]
 
 
@@ -134,19 +135,33 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	p.add_child(row)
+	var tool_lbl := BuildDockLayout.label(
+		row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.NEON_CYAN, true
+	)
+	tool_lbl.name = "Werkzeug"
+	var hints := HintBar.new(NeonMenuStyle.SIZE_SMALL, 6)
+	hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hints.clip_contents = true
+	row.add_child(hints)
 	var hint := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON)
 	hint.name = "Status"
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.clip_text = true
-	var debug := BuildDockLayout.label(row, "", 5, NeonPalette.NEON_GREEN)
+	hint.visible = false
+	var debug := BuildDockLayout.label(row, "", 6, NeonPalette.NEON_GREEN)
 	debug.name = "Debug"
 	debug.visible = false
-	var spot := BuildDockLayout.label(row, "", 5, NeonPalette.UI_TEXT_DIM)
+	var spot := BuildDockLayout.label(row, "", 6, NeonPalette.UI_TEXT_DIM)
 	spot.name = "Position"
+	if UiFonts.mono() != null:
+		debug.add_theme_font_override("font", UiFonts.mono())
+		spot.add_theme_font_override("font", UiFonts.mono())
 	var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
 	mini.name = "Uebersicht"
 	row.add_child(mini)
-	return {"hint": hint, "debug": debug, "spot": spot, "mini": mini}
+	return {
+		"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "mini": mini
+	}
 
 
 ## Bottom right above the status line: frame of the overview map ([BuildPlans] fills it).

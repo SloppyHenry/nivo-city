@@ -40,16 +40,27 @@ func _ready() -> void:
 	name = "ReadyPanel"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(320.0, 120.0)
+	custom_minimum_size = Vector2(340.0, 140.0)
+	add_theme_stylebox_override(&"panel", NeonMenuStyle.panel(10.0))
+	NeonMenuStyle.glass_panel(self)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	var box := VBoxContainer.new()
 	box.name = "Inhalt"
+	box.add_theme_constant_override(&"separation", 5)
 	add_child(box)
 	var head := HBoxContainer.new()
 	head.name = "Kopf"
+	head.add_theme_constant_override(&"separation", 6)
 	box.add_child(head)
-	_label(head, "Titel", "KARTE PRÜFEN").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(NeonMenuIcon.new(&"check", NeonMenuStyle.heading_color, 11.0))
+	var titel := _label(head, "Titel", "Karte prüfen")
+	titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titel.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_TITLE)
+	titel.add_theme_color_override(&"font_color", NeonPalette.MOON)
+	if UiFonts.sans_medium() != null:
+		titel.add_theme_font_override(&"font", UiFonts.sans_medium())
 	_count = _label(head, "Zaehler", "")
+	box.add_child(NeonMenuStyle.divider())
 	var scroll := ScrollContainer.new()
 	scroll.name = "ScrollMaengel"
 	scroll.custom_minimum_size = LIST_SIZE
@@ -57,16 +68,29 @@ func _ready() -> void:
 	_liste = VBoxContainer.new()
 	_liste.name = "ListeMaengel"
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_liste.add_theme_constant_override(&"separation", 3)
 	scroll.add_child(_liste)
 	box.add_child(scroll)
 	_hint = _label(box, "Hinweis", "")
+	_hint.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT_DIM)
 	_budget = _label(box, "Budget", "")
+	_budget.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT)
+	if UiFonts.mono() != null:
+		_budget.add_theme_font_override(&"font", UiFonts.mono())
+	box.add_child(NeonMenuStyle.divider())
 	var row := HBoxContainer.new()
 	row.name = "BtnZeile"
+	row.add_theme_constant_override(&"separation", 6)
 	box.add_child(row)
 	_button(row, "BtnNochmal", "Nochmal prüfen", check_now)
-	_spielen = _button(row, "BtnSpielen", "Spielen", func() -> void: play_pressed.emit())
+	_spielen = _button(row, "BtnSpielen", "Spielen", func() -> void: play_pressed.emit(), true)
 	_button(row, "BtnSchliessen", "Schließen", func() -> void: close())
+	var hints := HintBar.new(6, 7)
+	hints.set_hints(
+		[["↑/↓", "Fund"], ["Enter", "Hinfliegen"], ["Esc", "Zu"]],
+		[["↑/↓", "Fund"], ["A", "Hinfliegen"], ["B", "Zu"]]
+	)
+	box.add_child(hints)
 	if job == null:
 		job = MapCheckJob.new()
 	job.done.connect(_on_done)
@@ -200,10 +224,8 @@ func select(i: int) -> void:
 func _mark_row(i: int) -> void:
 	selected = i
 	for c: Node in _liste.get_children():
-		if c is Control:
-			(c as Control).modulate = (
-				Color(1.4, 1.4, 1.4) if c.name == "EintragMangel_%d" % i else Color.WHITE
-			)
+		if c is Button:
+			NeonMenuStyle.set_lit(c as Button, c.name == "EintragMangel_%d" % i)
 
 
 ## Gamepad D-pad in the list: one finding per step instead of whole pages.
@@ -239,10 +261,13 @@ func _label(parent: Node, node_name: String, text: String) -> Label:
 	return l
 
 
-func _button(parent: Node, node_name: String, text: String, cb: Callable) -> Button:
+func _button(
+	parent: Node, node_name: String, text: String, cb: Callable, primary: bool = false
+) -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = text
+	NeonMenuStyle.style_button(b, primary)
 	b.add_theme_font_size_override(&"font_size", FONT_SIZE)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)

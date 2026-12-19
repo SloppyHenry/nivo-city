@@ -42,6 +42,16 @@ static func set_forced(seg: Dictionary, kind: int) -> void:
 			seg[KEY] = k
 
 
+## Errors of the keys `bauart` and `portal_stil` of map segment [param seg] (validation).
+static func key_errors(seg: Dictionary) -> Array[String]:
+	var err: Array[String] = []
+	if seg.has(KEY) and not FORCED.has(str(seg[KEY])):
+		err.append("bauart: bruecke oder tunnel erwartet")
+	if seg.has(TunnelPortal.KEY) and TunnelPortal.style_of(seg) == TunnelPortal.AUTO:
+		err.append("portal_stil: beton oder naturstein erwartet")
+	return err
+
+
 ## Sets [member StreetPlanData.Poly.kinds] of all streets of [param plan] on terrain
 ## [param f] (null = flat: only forced kinds count).
 static func apply(plan: StreetPlanData, f: HeightField) -> void:
@@ -59,7 +69,10 @@ static func apply(plan: StreetPlanData, f: HeightField) -> void:
 	for i: int in plan.roads.size():
 		plan.roads[i].kinds = out[i]
 	plan.kind_index = null
-	StreetKindIndex.of(plan).field = f
+	var idx := StreetKindIndex.of(plan)
+	idx.field = f
+	idx.portals = TunnelPortal.of_plan(plan, f)
+	idx.place_piers()
 
 
 ## Water of [param f] for Rust: cell flags, lake cells with levels, rivers.

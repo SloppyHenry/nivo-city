@@ -77,14 +77,12 @@ func _apply_colors() -> void:
 	_background.color = NeonPalette.NIGHT_SKY
 	_status.add_theme_font_override("font", UiFonts.mono())
 	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	var fill: StyleBoxFlat = StyleBoxFlat.new()
-	fill.bg_color = NeonPalette.UI_ACCENT
-	fill.set_corner_radius_all(0)
-	var track: StyleBoxFlat = StyleBoxFlat.new()
-	track.bg_color = NeonPalette.FOG
-	track.border_color = NeonPalette.AMBIENT
-	track.set_border_width_all(BAR_BORDER_WIDTH)
-	track.set_corner_radius_all(0)
+	var fill: StyleBoxFlat = NeonMenuStyle.box(
+		NeonMenuStyle.accent, NeonMenuStyle.rim, 3, 4.0, 0.0, 0.0
+	)
+	var track: StyleBoxFlat = NeonMenuStyle.box(
+		Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), 3, 0.0, 0.0, 0.0
+	)
 	_bar.add_theme_stylebox_override("fill", fill)
 	_bar.add_theme_stylebox_override("background", track)
 

@@ -40,10 +40,13 @@ func show_offer(offer: Dictionary) -> void:
 	_canvas.queue_redraw()
 
 
-## Price line of [param offer]: "2,3 km · 15 CR".
+## Price line of [param offer]: "2,3 km · 15 Gelt" (or "15 CR" in English).
 static func offer_text(offer: Dictionary) -> String:
 	var km := float(offer.get("meter", 0)) / 1000.0
-	return "%s km · %d CR" % [String.num(km, 1).replace(".", ","), int(offer.get("preis", 0))]
+	return (
+		"%s km · %s"
+		% [String.num(km, 1).replace(".", ","), UiFormat.money(int(offer.get("preis", 0)))]
+	)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

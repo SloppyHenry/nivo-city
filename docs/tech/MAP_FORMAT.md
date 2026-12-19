@@ -140,6 +140,15 @@ leaves the terrain untouched. Sea and canal keep the global level and the `wasse
 `HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
 dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
+**Dry land** (`WaterDry`, Rust `WaterNative.wet_shapes` / `spawn_point`): on a map with
+`gewaesser`, generated houses and all planned plants and furniture whose footprint reaches into a
+river or lake (1 m margin) are left out, in the game and on the game server alike (both plan
+through `CityPlan`); pedestrian destinations follow, as they come from these places. Maps without
+`gewaesser` plan exactly as before. Hand-placed houses stay where the player put them. Players
+spawn at the street point nearest to the player start that lies at ground level: not more than
+6 m below the ground (tunnel), not more than 3 m above it (bridge), not within 3 m of a river,
+lake or sea cell; streets built as tunnel or bridge never count.
+
 ### Water structures (`gelaende.wasserbau`)
 
 Optional, feature `wasserbau` (`WaterWorks`, `WorksCodec` in `src/world/terrain/water/`):
@@ -208,6 +217,16 @@ they are computed again on every load.
 | Key | Content |
 |---|---|
 | `bauart` | `"bruecke"` or `"tunnel"`: the street was built as bridge or tunnel. It is one wherever it leaves the ground by more than 0.5 m, and it crosses other streets without a junction. Missing key = automatic (all older maps). |
+| `portal_stil` | `"beton"` (concrete) or `"naturstein"` (natural stone): look of the tunnel portals of this street. Missing key = automatic: natural stone where at least 12 m of hill lie above the road at the mouth, concrete otherwise. |
+
+**Tunnel portals** are models from `resources/models/tunnel/` (`portal_<width>_<style>[_mittelwand][_winter].glb`,
+width = road width in m with `_` for the point, e.g. `4_5`). The model with the road width of the street is
+placed at each mouth; the winter variant shows while snow covers the ground. The tube starts at the
+`roehre` anchor of the model (extras `anschluesse_json`). Swapping the look means swapping the folder content.
+
+**Too short over water:** a street whose ramps can't reach the 5 m water clearance within the grade
+limit is refused while building, with the missing height as reason. Piers are placed from the whole
+bridge run, so a partial rebuild puts them at the same spots as a full one.
 
 **Crossings:** two streets crossing on the ground meet in a junction at one height. A crossing with
 at least 5 m height difference (or with a street built as bridge or tunnel) has no junction: the

@@ -33,6 +33,7 @@ mod street_height;
 mod street_kind;
 mod street_profile;
 pub(crate) mod terrain_tools;
+mod terrain_views;
 pub(crate) mod water;
 mod wetter;
 mod world_fast;

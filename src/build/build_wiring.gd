@@ -16,6 +16,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.houses = m.houses
 	h.terrain = m.terrain
 	h.water.setup(m)
+	h.views.setup(m)
 	m.houses.green.field = m.terrain.field
 	m.b6.set_terrain(func() -> HeightField: return m.terrain.field)
 	h.cam = m.cam
@@ -25,7 +26,6 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.undo = m.undo
 	h.redo = m.redo
 	h.plan = m.toggle_plan
-	h.areas = m.visuals.toggle_areas
 	h.overlay = m.visuals.set_visible
 	h.save = m.roads.save
 	h.choose_tool = m.dock.choose_index

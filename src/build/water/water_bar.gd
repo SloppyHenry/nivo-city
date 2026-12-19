@@ -46,7 +46,7 @@ var _status: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override("h_separation", 5)
+	add_theme_constant_override("h_separation", 6)
 	add_theme_constant_override("v_separation", 3)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modes = HBoxContainer.new()
@@ -62,7 +62,7 @@ func _ready() -> void:
 	for b: Array in [["check", "Fertig", finish_pressed], ["undo", "Zurück", back_pressed]]:
 		var sig: Signal = b[2]
 		_line_btns.append(_button(b[0], str(b[1]), func() -> void: sig.emit()))
-	_status = NeonGlassStyle.lbl(self, HINTS[0], 5, NeonPalette.UI_TEXT_DIM)
+	_status = NeonGlassStyle.lbl(self, HINTS[0], 6, NeonPalette.UI_TEXT_DIM)
 	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_status.custom_minimum_size.x = 8.0
 	visible = false
@@ -118,7 +118,7 @@ func _build_modes() -> void:
 
 func _button(icon: StringName, text: String, cb: Callable) -> Button:
 	var b := NeonGlassStyle.nav_btn(icon, text, false, cb, true)
-	b.custom_minimum_size = Vector2(36.0, 14.0)
+	b.custom_minimum_size = Vector2(48.0, 14.0)
 	add_child(b)
 	return b
 
@@ -134,16 +134,19 @@ func _stepper(s: Array) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 3)
 	p.add_child(h)
-	NeonGlassStyle.lbl(h, str(s[1]), 5, NeonPalette.UI_TEXT_DIM)
-	_lbls[key] = NeonGlassStyle.lbl(h, _fmt(float(s[5])), 5, NeonPalette.UI_TEXT, true, true)
+	NeonGlassStyle.lbl(h, str(s[1]), 6, NeonPalette.UI_TEXT_DIM)
+	_lbls[key] = NeonGlassStyle.lbl(h, _fmt(float(s[5])), 6, NeonPalette.UI_TEXT, true, true)
 	for d: float in [-float(s[4]), float(s[4])]:
 		var b := Button.new()
-		b.text = "-" if d < 0.0 else "+"
+		b.text = "−" if d < 0.0 else "+"
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(11.0, 12.0)
-		b.add_theme_font_size_override("font_size", 5)
+		b.custom_minimum_size = Vector2(12.0, 13.0)
+		b.add_theme_font_size_override("font_size", 6)
 		b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
 		b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
+		b.add_theme_stylebox_override(
+			"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5)
+		)
 		b.pressed.connect(_nudge.bind(key, d, float(s[2]), float(s[3])))
 		h.add_child(b)
 
