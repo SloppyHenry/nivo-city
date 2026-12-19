@@ -27,6 +27,11 @@ const WOHNUNGEN_LISTE := "wohnungen_liste"
 const WOHNUNG_PRUEFEN := "wohnung_pruefen"
 const WOHNUNG_PRUEFUNG := "wohnung_pruefung"
 
+## Using a piece of furniture in a home ([HomeUseDesk]); `sender` chooses the radio station
+## instead. Answer [constant MOEBEL_GENUTZT] `{besitzer, uid, wirkung, text}` to the user.
+const MOEBEL_NUTZEN := "moebel_nutzen"
+const MOEBEL_GENUTZT := "moebel_genutzt"
+
 const REQUESTS: Array[String] = [
 	WOHNUNG_HOLEN,
 	WOHNUNG_AENDERN,
@@ -36,6 +41,7 @@ const REQUESTS: Array[String] = [
 	MOEBEL_KATALOG_HOLEN,
 	WOHNUNGEN_HOLEN,
 	WOHNUNG_PRUEFEN,
+	MOEBEL_NUTZEN,
 ]
 
 const W := GameMessage.Kind.WHOLE
@@ -58,6 +64,8 @@ const FIELDS: Dictionary = {
 	WOHNUNGEN_LISTE: {"spieler_id": T, "liste": L},
 	WOHNUNG_PRUEFEN: {"anfrage_id": W, "spieler_id": T, "aktion": M},
 	WOHNUNG_PRUEFUNG: {"spieler_id": T, "ergebnis": M},
+	MOEBEL_NUTZEN: {"anfrage_id": W, "spieler_id": T, "besitzer": T, "uid": T},
+	MOEBEL_GENUTZT: {"spieler_id": T, "besitzer": T, "uid": T, "wirkung": T, "text": T},
 }
 const OPTIONAL: Dictionary = {
 	# `adresse`: a bought apartment of the owner ("" or missing = the home they live in).
@@ -71,6 +79,8 @@ const OPTIONAL: Dictionary = {
 	MOEBEL_KATALOG: {"anfrage_id": W},
 	WOHNUNGEN_LISTE: {"anfrage_id": W},
 	WOHNUNG_PRUEFUNG: {"anfrage_id": W},
+	MOEBEL_NUTZEN: {"adresse": T, "sender": T},
+	MOEBEL_GENUTZT: {"anfrage_id": W},
 }
 
 
@@ -125,3 +135,31 @@ static func flat_action(
 
 static func house(request_id: int, player_id: String, house_id: String) -> Dictionary:
 	return {"typ": HAUS_HOLEN, "anfrage_id": request_id, "spieler_id": player_id, "haus": house_id}
+
+
+static func use_piece(
+	request_id: int, player_id: String, owner_id: String, uid: String, station: String = ""
+) -> Dictionary:
+	var out := {
+		"typ": MOEBEL_NUTZEN,
+		"anfrage_id": request_id,
+		"spieler_id": player_id,
+		"besitzer": owner_id,
+		"uid": uid,
+	}
+	if not station.is_empty():
+		out["sender"] = station
+	return out
+
+
+static func used(
+	to_player: String, owner_id: String, uid: String, effect: String, text: String
+) -> Dictionary:
+	return {
+		"typ": MOEBEL_GENUTZT,
+		"spieler_id": to_player,
+		"besitzer": owner_id,
+		"uid": uid,
+		"wirkung": effect,
+		"text": text,
+	}

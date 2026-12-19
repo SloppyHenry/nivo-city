@@ -41,6 +41,7 @@ const ALLOWED := [
 	HomeMessage.MOEBEL_KATALOG_HOLEN,
 	HomeMessage.WOHNUNGEN_HOLEN,
 	HomeMessage.WOHNUNG_PRUEFEN,
+	HomeMessage.MOEBEL_NUTZEN,
 ]
 ## Answers only for the asking app.
 const PRIVATE := [
@@ -202,7 +203,8 @@ func _home(account: String, reply: Dictionary) -> void:
 		and player.connected
 		and ServerPlace.same(player.place, ServerPlace.home_of(account))
 	)
-	if inside:
+	# A bought apartment (`adresse`) is furnished from the phone only, the PC keeps its home.
+	if inside and str(reply.get("adresse", "")).is_empty():
 		_hub.deliver([reply])
 	else:
 		_to(account, 0, _for_phone(reply))

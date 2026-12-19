@@ -282,6 +282,7 @@ func _remove(peer: ServerPeer, reason: String) -> void:
 		_retire(peer.link, reason)
 	if not peer.player_id.is_empty():
 		core.leave(peer.player_id)
+		deliver(HomeUseDesk.stand_up(core, peer.player_id))
 		player_left.emit(peer.player_id, reason)
 
 

@@ -24,10 +24,16 @@ pub struct HomeNative;
 
 #[godot_api]
 impl HomeNative {
-    /// Returns the validated `wohnungen` map.
+    /// Returns the validated `wohnungen` map (on loading: nobody sits or lies anywhere,
+    /// fridges are full again).
     #[func]
     fn sanitize(raw: GString) -> GString {
-        encode(&json!(parse(&raw)))
+        let mut w = parse(&raw);
+        for st in w.eintraege.values_mut() {
+            st.belegt.clear();
+            st.pausen.clear();
+        }
+        encode(&json!(w))
     }
 
     /// Full furniture, surface and color catalog for the client UI.
@@ -151,5 +157,88 @@ impl HomeNative {
                 "fehler": err,
             })),
         }
+    }
+
+    /// Uses piece `uid` in home `key` for `player` at play second `now`
+    /// (`einrichtung_nutzung.rs`). Returns `{"wohnungen", "stand", "wirkung", "snack", "fehler"}`.
+    #[func]
+    fn use_piece(raw: GString, key: GString, uid: GString, player: GString, now: i64) -> GString {
+        let mut w = parse(&raw);
+        let Some(st) = w.eintraege.get_mut(&key.to_string()) else {
+            return encode(&json!({"fehler": "Diese Wohnung gibt es nicht"}));
+        };
+        match super::einrichtung_nutzung::nutzen(st, &uid.to_string(), &player.to_string(), now) {
+            Ok(wirkung) => {
+                let snack = match &wirkung {
+                    super::einrichtung_nutzung::Wirkung::Snack(s) => s.clone(),
+                    _ => String::new(),
+                };
+                let stand = st.clone();
+                encode(&json!({
+                    "wohnungen": w, "stand": stand, "wirkung": wirkung.name(),
+                    "snack": snack, "fehler": "",
+                }))
+            }
+            Err(e) => encode(&json!({"fehler": e})),
+        }
+    }
+
+    /// `player` leaves every seat and bed: `{"wohnungen", "geaendert": [home keys]}`.
+    #[func]
+    fn leave_seats(raw: GString, player: GString) -> GString {
+        let mut w = parse(&raw);
+        let p = player.to_string();
+        let geaendert: Vec<String> = w
+            .eintraege
+            .iter_mut()
+            .filter_map(|(k, st)| super::einrichtung_nutzung::verlassen(st, &p).then(|| k.clone()))
+            .collect();
+        encode(&json!({"wohnungen": w, "geaendert": geaendert}))
+    }
+
+    /// Whether the night passes now: `{"springen", "sekunden"}` (`einrichtung_schlaf.rs`);
+    /// `online`: JSON list of the ids of the players online.
+    #[func]
+    fn night(raw: GString, online: GString, seconds: f64) -> GString {
+        let w = parse(&raw);
+        let schlaefer = super::einrichtung_nutzung::schlaefer(w.eintraege.values());
+        let online: Vec<String> = serde_json::from_value(value(&online)).unwrap_or_default();
+        let springen = super::einrichtung_schlaf::springen(&online, &schlaefer, seconds);
+        let ziel = super::einrichtung_schlaf::morgen(seconds);
+        encode(&json!({"springen": springen, "sekunden": ziel, "schlaefer": schlaefer}))
+    }
+
+    /// Chooses the station of the radios in home `key`: `{"wohnungen", "stand", "fehler"}`.
+    #[func]
+    fn set_station(raw: GString, key: GString, station: GString) -> GString {
+        let mut w = parse(&raw);
+        let Some(st) = w.eintraege.get_mut(&key.to_string()) else {
+            return encode(&json!({"fehler": "Diese Wohnung gibt es nicht"}));
+        };
+        match super::einrichtung_nutzung::sender_waehlen(st, &station.to_string()) {
+            Ok(()) => {
+                let stand = st.clone();
+                encode(&json!({"wohnungen": w, "stand": stand, "fehler": ""}))
+            }
+            Err(e) => encode(&json!({"fehler": e})),
+        }
+    }
+
+    /// Station the radios of home `key` play now, `""` while none is on.
+    #[func]
+    fn station(raw: GString, key: GString) -> GString {
+        let w = parse(&raw);
+        let s = w
+            .eintraege
+            .get(&key.to_string())
+            .and_then(super::einrichtung_nutzung::laeuft)
+            .unwrap_or("");
+        GString::from(s)
+    }
+
+    /// `{teil: nutzung}` of every usable catalog piece.
+    #[func]
+    fn usage_table() -> GString {
+        encode(&super::einrichtung_nutzung::tabelle())
     }
 }

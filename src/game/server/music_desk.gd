@@ -39,7 +39,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 
 ## `musik_stand` of [param player] at this moment; also sets when the track ends.
 static func stand(core: ServerCore, player: PlayerRecord) -> Dictionary:
-	player.music_place = place_of(player)
+	player.music_place = place_of(player, core)
 	var view := MusicRules.view(player.musik, now_ms(core), player.music_place)
 	var rest := int(view.get("rest_ms", 0)) if bool(view.get("hoerbar", false)) else 0
 	var background: Dictionary = view.get("hintergrund", {})
@@ -76,18 +76,24 @@ static func with_view(state: Dictionary, core: ServerCore, player: PlayerRecord)
 
 ## After a move: getting into a car, home or a public building changes what sounds.
 static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
-	if player.musik.is_empty() or place_of(player) == player.music_place:
+	if player.musik.is_empty() or place_of(player, core) == player.music_place:
 		return []
 	return [stand(core, player)]
 
 
 ## Where the music decides what sounds (`musik.rs`): `fahrzeug`, `wohnung` (own home),
 ## the building key indoors, "" outdoors on foot.
-static func place_of(player: PlayerRecord) -> String:
+## A home whose radio is on gives `radio:<station>` for everyone inside.
+static func place_of(player: PlayerRecord, core: ServerCore = null) -> String:
 	if player.mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]:
 		return "fahrzeug"
 	if player.place.is_empty():
 		return ""
+	if core != null and ServerPlace.is_home(player.place):
+		var owner := str(player.place["gebaeude"]).trim_prefix(ServerPlace.HOME)
+		var station := HomeRules.station(core.homes_state, owner)
+		if not station.is_empty():
+			return "radio:" + station
 	if ServerPlace.same(player.place, ServerPlace.home_of(player.id)):
 		return "wohnung"
 	return "" if ServerPlace.is_home(player.place) else str(player.place["gebaeude"])

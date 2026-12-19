@@ -16,8 +16,10 @@ mod einrichtung_auf;
 mod einrichtung_buchung;
 mod einrichtung_lager;
 mod einrichtung_node;
+pub mod einrichtung_nutzung;
 mod einrichtung_ort;
 pub mod einrichtung_probe;
+pub mod einrichtung_schlaf;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;

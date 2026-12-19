@@ -24,6 +24,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			return _fetch(core, msg, player)
 		HomeMessage.WOHNUNG_AENDERN:
 			return _change(core, msg, player)
+		HomeMessage.MOEBEL_NUTZEN:
+			return HomeUseDesk.answer(core, msg, player)
 		HomeMessage.MOEBEL_KATALOG_HOLEN, HomeMessage.WOHNUNGEN_HOLEN, HomeMessage.WOHNUNG_PRUEFEN:
 			return [HomePhone.answer(core, msg, player)]
 	return [GameMessage.error(ERR_HOME, "Unbekannte Anfrage", msg)]
@@ -99,12 +101,12 @@ static func book(
 	out.append(reply)
 	# Visitors of bought apartments follow on their next visit (only the home is live).
 	if not str(action.get("art", "")) in ROOM_KEPT and key == owner:
-		out.append_array(_broadcast(core, owner, stand, player.id))
+		out.append_array(broadcast(core, owner, stand, player.id))
 	return out
 
 
 ## Sends the updated apartment state to every other online player inside [param owner]'s home.
-static func _broadcast(
+static func broadcast(
 	core: ServerCore, owner: String, stand: Dictionary, skip_id: String
 ) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

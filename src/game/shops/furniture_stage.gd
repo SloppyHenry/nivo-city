@@ -6,7 +6,7 @@ extends PanelContainer
 
 signal buy_pressed
 
-const WIDTH := 190.0
+const WIDTH := 240.0
 
 var preview := FurniturePreview.new()
 var _name: Label
@@ -58,7 +58,10 @@ func show_offer(offer: Dictionary, stock: int, affordable: bool) -> void:
 		preview.show_piece(str(offer["teil"]))
 	_name.text = str(offer["name"])
 	var size_text := (
-		("%.2f × %.2f × %.2f m" % [float(offer["breite"]), float(offer["tiefe"]), float(offer["hoehe"])])
+		(
+			"%.2f × %.2f × %.2f m"
+			% [float(offer["breite"]), float(offer["tiefe"]), float(offer["hoehe"])]
+		)
 		. replace(".", ",")
 	)
 	_info.text = (

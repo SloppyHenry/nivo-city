@@ -263,6 +263,14 @@ impl LifeNative {
         change(&raw, now, |leben| match action.to_string().as_str() {
             "wegwerfen" => inventar::wegwerfen(leben, &item.to_string(), count).map(|()| None),
             "verkaufen" => inventar::verkaufen(leben, &item.to_string(), count).map(Some),
+            // From the own fridge (`einrichtung_nutzung`): the server decided it.
+            "erhalten" => {
+                let p = inventar::Posten {
+                    id: item.to_string(),
+                    anzahl: count,
+                };
+                inventar::erhalten(leben, &[p]).map(|()| None)
+            }
             _ => Err(Fehler::GegenstandUnbekannt),
         })
     }

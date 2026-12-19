@@ -1,8 +1,7 @@
 class_name GameClient
 extends Node
-## The client part in the game world: owns the client end of the connection, holds the last
-## snapshot ([ClientState]), sends requests and reports changes upward via signals.
-## Over the network ([NetLink], [IrohGameLink]) it also sends `ping` and reports the end of the connection.
+## Client end of the connection: last snapshot ([ClientState]), requests, changes upward as
+## signals; over the network ([NetLink], [IrohGameLink]) also `ping` and the end of the link.
 
 ## The snapshot changed (also on `willkommen`).
 signal state_changed(state: ClientState)
@@ -263,7 +262,8 @@ func _on_message(msg: Dictionary) -> void:
 		HomeMessage.WOHNUNG_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				state.storage = msg.get("lager", state.storage)
-				home_received.emit(str(msg["besitzer"]), msg["stand"])
+				if str(msg.get("adresse", "")).is_empty():  # bought flats: phone only
+					home_received.emit(str(msg["besitzer"]), msg["stand"])
 		_:
 			_apply(msg)
 

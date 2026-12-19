@@ -328,6 +328,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		home.go_home(_avatar, {"site": site}, _ids[site])
 
 
+## The walking figure, null while driving.
+func avatar() -> AvatarController:
+	return _avatar
+
+
 func _in_flat() -> bool:
 	return home.is_inside() or flats.is_inside()
 

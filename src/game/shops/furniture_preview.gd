@@ -1,13 +1,15 @@
 class_name FurniturePreview
 extends SubViewportContainer
-## Turning 3D preview of one furniture piece in its own little world: the model sits on a
-## dark disc, the camera frames its bounds, and it slowly turns. Dragging with the mouse
+## Turning 3D preview of one furniture piece in its own little world: the camera frames the
+## model's bounds, it starts in a three-quarter front view and slowly turns. Dragging with the mouse
 ## turns it by hand; the slow turn resumes after a moment.
 
 const TURN_SPEED := 0.45
 const DRAG_TURN := 0.012
 const RESUME_AFTER := 2.0
 const RENDER_SIZE := Vector2i(512, 384)
+## Three-quarter view of the front at the start.
+const START_YAW := PI * 0.8
 
 var teil := ""
 var _vp := SubViewport.new()
@@ -50,7 +52,7 @@ func show_piece(id: String, farbe: String = "standard") -> void:
 		return
 	for c: Node in _pivot.get_children():
 		c.queue_free()
-	_pivot.rotation = Vector3.ZERO
+	_pivot.rotation = Vector3(0.0, START_YAW, 0.0)
 	var node := HomeFurnishing.instantiate_piece(id, farbe)
 	if node == null:
 		return

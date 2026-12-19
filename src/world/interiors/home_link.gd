@@ -16,10 +16,12 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 		func(owner: String, model_key: String) -> void: client.request_home(owner, model_key)
 	)
 	interiors.home.left.connect(interiors.editor.close)
+	var use := _use(interiors, client, hud)
 	client.home_received.connect(
 		func(owner: String, stand: Dictionary) -> void:
 			interiors.home.apply_state(owner, stand)
 			interiors.editor.update_state(stand, client.state.cash)
+			use.apply_state.call_deferred(stand)
 	)
 	client.state_changed.connect(
 		func(s: ClientState) -> void:
@@ -42,6 +44,29 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 	interiors.cash_source = func() -> int: return client.state.cash
 	interiors.editor.storage_source = func() -> Array: return client.state.storage
 	_wire_flats(interiors.flats, client)
+
+
+## Using furniture inside a home ([HomeUse]): requests to the server, answers as a toast.
+static func _use(interiors: InteriorGame, client: GameClient, hud: Node) -> HomeUse:
+	var use := HomeUse.new()
+	use.name = "MoebelNutzen"
+	use.home = interiors.home
+	use.editor = interiors.editor
+	use.others = interiors.others
+	use.my_id = client.state.player_id
+	use.avatar_source = func() -> AvatarController: return interiors.avatar()
+	interiors.add_child(use)
+	(hud if hud != null else interiors).add_child(use.hint)
+	client.welcomed.connect(func(s: ClientState) -> void: use.my_id = s.player_id)
+	use.use_requested.connect(
+		func(uid: String) -> void:
+			var owner := interiors.home.owner_id
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.use_piece(id, me, owner, uid)
+			)
+	)
+	return use
 
 
 ## Apartments of all buildings: house states, actions, and their errors.

@@ -74,6 +74,14 @@ pub struct WohnungStand {
     pub abriss: Vec<AbrissBox>,
     /// Last deals, newest last (see `einrichtung_buchung`).
     pub buchungen: Vec<Buchung>,
+    /// Uids of lamps, TVs and radios switched on (`einrichtung_nutzung`).
+    pub an: Vec<String>,
+    /// Seat or bed uid → player sitting or lying there (cleared when the server starts).
+    pub belegt: BTreeMap<String, String>,
+    /// `player|uid` → game second from which the fridge has a snack again.
+    pub pausen: BTreeMap<String, i64>,
+    /// Station the radios of the room play (`""` = `START_SENDER` of the use rules).
+    pub sender: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -136,6 +144,10 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         waende,
         abriss: Vec::new(),
         buchungen: Vec::new(),
+        an: Vec::new(),
+        belegt: BTreeMap::new(),
+        pausen: BTreeMap::new(),
+        sender: String::new(),
     }
 }
 
@@ -151,6 +163,10 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         waende: Vec::new(),
         abriss: Vec::new(),
         buchungen: Vec::new(),
+        an: Vec::new(),
+        belegt: BTreeMap::new(),
+        pausen: BTreeMap::new(),
+        sender: String::new(),
     }
 }
 
@@ -246,7 +262,23 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         waende,
         abriss,
         buchungen: buchung::lesen(obj.get("buchungen")),
+        an: super::einrichtung_nutzung::lesen_an(obj.get("an")),
+        belegt: lesen_karte(obj.get("belegt"), |v| v.as_str().map(str::to_string)),
+        pausen: lesen_karte(obj.get("pausen"), |v| as_i64(Some(v))),
+        sender: super::einrichtung_nutzung::sender_id(obj.get("sender").and_then(Value::as_str))
+            .unwrap_or_default(),
     })
+}
+
+/// Small string-keyed map of the use state; broken entries are skipped.
+fn lesen_karte<T>(v: Option<&Value>, f: impl Fn(&Value) -> Option<T>) -> BTreeMap<String, T> {
+    v.and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| !k.is_empty() && k.len() <= 64)
+        .filter_map(|(k, v)| f(v).map(|t| (k.clone(), t)))
+        .take(64)
+        .collect()
 }
 
 pub(super) fn lesen_wand(v: &Value) -> Option<WandSegment> {
@@ -389,6 +421,7 @@ fn anwenden_mit(
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
     buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
+    super::einrichtung_nutzung::aufraeumen(stand);
     stand.rev += 1;
     Ok((stand.clone(), kosten, erstattung))
 }

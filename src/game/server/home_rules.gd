@@ -113,6 +113,55 @@ static func for_phone(stand: Dictionary) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"for_phone", JSON.stringify(stand)))
 
 
+## Uses piece [param uid] in home [param key] for [param player] at play second [param now]:
+## `{wohnungen, stand, wirkung, snack, fehler}`.
+static func use_piece(
+	homes: Dictionary, key: String, uid: String, player: String, now: int
+) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"use_piece"):
+		return {"fehler": "Auf diesem Server nicht verfügbar"}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"use_piece", raw, key, uid, player, now))
+
+
+## Chooses the radio station of home [param key]: `{wohnungen, stand, fehler}`.
+static func set_station(homes: Dictionary, key: String, station: String) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"set_station"):
+		return {"fehler": "Auf diesem Server nicht verfügbar"}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"set_station", raw, key, station))
+
+
+## [param player] leaves every seat and bed: `{wohnungen, geaendert: [home keys]}`.
+static func leave_seats(homes: Dictionary, player: String) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"leave_seats"):
+		return {}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"leave_seats", raw, player))
+
+
+## Whether the night passes: `{springen, sekunden, schlaefer}`.
+static func night(homes: Dictionary, online: Array[String], seconds: float) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"night"):
+		return {}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"night", raw, JSON.stringify(online), seconds))
+
+
+## Station the radios of home [param key] play, "" while none is on.
+static func station(homes: Dictionary, key: String) -> String:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"station"):
+		return ""
+	return str(ClassDB.class_call_static(NATIVE, &"station", JSON.stringify(homes), key))
+
+
+## `{teil: nutzung}` of every usable piece (`sitzen`, `schlafen`, `lampe`, …).
+static func usage_table() -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"usage_table"):
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"usage_table"))
+
+
 static func _parse(text: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text)
 	return data if data is Dictionary else {}
