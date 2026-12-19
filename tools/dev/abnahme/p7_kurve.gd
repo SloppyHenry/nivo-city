@@ -78,12 +78,10 @@ func _mouse(base: Vector2) -> void:
 	var cv0: Object = _bm.get("roads").get("tool").get("curve")
 	var a0: Vector2 = cv0.get("anchor")
 	var dir := Vector2.from_angle(float(cv0.get("heading")))
-	# Low pointer height: at 220 m the snap radius pulls the pointer onto the street end.
 	var goal := a0 + dir * 60.0 + dir.orthogonal() * 25.0
+	await click(goal)
 	var tl0: Object = _bm.get("roads").get("tool")
-	tl0.call("motion", goal, false, 40.0, screen(goal))
-	tl0.call("press")
-	await frames(10)
+	print("P7K DBG a0=%s goal=%s scr=%s hit=%s snap=%s" % [a0, goal, screen(goal), _bm.get("pointer").get("last_hit") if _bm.get("pointer") else "?", tl0.get("_snap")])
 	check("Maus: tangential weiter", curves() == n + 2, info())
 	await key(KEY_ESCAPE)
 
