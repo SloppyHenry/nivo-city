@@ -37,8 +37,10 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_HOME, "Ungültige Wohnungs-ID", msg)]
 	if core.record(owner) == null:
 		return [GameMessage.error(ERR_HOME, "Diese Wohnung gibt es nicht", msg)]
-	var typ := type_for(core, owner, str(msg.get("typ_wunsch", "")))
-	var res := HomeRules.ensure(core.homes_state, owner, typ)
+	var home := where(core, core.record(owner), msg)
+	if not str(home["fehler"]).is_empty():
+		return [GameMessage.error(ERR_HOME, str(home["fehler"]), msg)]
+	var res := HomeRules.ensure(core.homes_state, str(home["schluessel"]), str(home["typ"]))
 	var stand: Dictionary = res.get("stand", {})
 	if stand.is_empty():
 		return [GameMessage.error(ERR_HOME, UNAVAILABLE_TEXT, msg)]
@@ -48,6 +50,7 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		core.dirty = true
 	var reply := HomeMessage.state(player.id, owner, stand)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
+	reply["adresse"] = str(home["adresse"])
 	if owner == player.id:
 		reply["lager"] = res.get("lager", [])
 	return [reply]
@@ -67,8 +70,11 @@ static func book(
 	core: ServerCore, msg: Dictionary, player: PlayerRecord, action: Dictionary, why: String
 ) -> Array[Dictionary]:
 	var owner := player.id
-	var typ := type_for(core, owner, str(msg.get("typ_wunsch", "")))
-	var res := HomeRules.apply(core.homes_state, owner, typ, action, player.wallet.cash)
+	var home := where(core, player, msg)
+	if not str(home["fehler"]).is_empty():
+		return [GameMessage.error(ERR_HOME, str(home["fehler"]), msg)]
+	var key := str(home["schluessel"])
+	var res := HomeRules.apply(core.homes_state, key, str(home["typ"]), action, player.wallet.cash)
 	var err := str(res.get("fehler", ""))
 	if not err.is_empty() or not res.get("stand") is Dictionary:
 		return [GameMessage.error(ERR_HOME, err if not err.is_empty() else UNAVAILABLE_TEXT, msg)]
@@ -89,8 +95,10 @@ static func book(
 	var reply := HomeMessage.state(player.id, owner, stand)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
 	reply["lager"] = res.get("lager", [])
+	reply["adresse"] = str(home["adresse"])
 	out.append(reply)
-	if not str(action.get("art", "")) in ROOM_KEPT:
+	# Visitors of bought apartments follow on their next visit (only the home is live).
+	if not str(action.get("art", "")) in ROOM_KEPT and key == owner:
 		out.append_array(_broadcast(core, owner, stand, player.id))
 	return out
 
@@ -106,6 +114,19 @@ static func _broadcast(
 			continue
 		if ServerPlace.same(other.place, target):
 			out.append(HomeMessage.state(other.id, owner, stand))
+	return out
+
+
+## Which home of [param rec] a message means (`adresse`, "" = the home they live in):
+## `{schluessel, typ, adresse, fehler}` with the storage key and room model.
+static func where(core: ServerCore, rec: PlayerRecord, msg: Dictionary) -> Dictionary:
+	var address := str(msg.get("adresse", "")).strip_edges()
+	var out := {"adresse": address, "schluessel": rec.id, "typ": "", "fehler": ""}
+	if address.is_empty():
+		out["typ"] = type_for(core, rec.id, str(msg.get("typ_wunsch", "")))
+		return out
+	var room := HomeRules.flat_room(rec.leben, rec.id, address)
+	out.merge(room, true)
 	return out
 
 

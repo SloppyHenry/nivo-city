@@ -20,6 +20,7 @@ var count := 1
 var chosen: Dictionary = {}
 var context := BuildContextBar.new()
 var props: BuildPropsPanel
+var stage := FurnitureStage.new()
 var _items: Array = []
 var _max := 1
 var _cash_l: Label
@@ -72,11 +73,20 @@ func _ready() -> void:
 	BuildDockFrame.context(self, context)
 	props = BuildDockFrame.properties(self)
 	props.visible = false
+	add_child(stage)
+	stage.visible = false
+	stage.buy_pressed.connect(_buy)
+	context.resized.connect(_place_stage)
 	var bar := BuildDockFrame.status_bar(self, Callable())
 	_status = bar["hint"] as Label
 	_status.text = HINT
 	context.set_max_width(size.x - 4.0 * BuildDockLayout.MARGIN)
+	_place_stage()
 	_show()
+
+
+func _place_stage() -> void:
+	stage.place(BuildDockLayout.BOTTOM + context.size.y + BuildDockLayout.GAP)
 
 
 func _top_bar() -> void:
@@ -122,9 +132,11 @@ func _show_piece() -> void:
 	_cash_l.text = "%s CR" % NeonGlassStyle.format_num(cash)
 	if chosen.is_empty():
 		props.visible = false
+		stage.visible = false
 		return
 	var teil := str(chosen["teil"])
 	var stock := int(HomeEditorItems.stock.get(teil, 0))
+	stage.show_offer(chosen, stock, int(chosen["preis"]) * count <= cash)
 	var rows := FurnitureShopItems.rows(chosen, count, cash, stock)
 	var acts: Array = [
 		["Kaufen (Enter)", _buy],

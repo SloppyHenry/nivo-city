@@ -73,6 +73,22 @@ impl HomeNative {
         ))
     }
 
+    /// Room model and storage key of home `address` of the player `owner` (their `leben`
+    /// view `life`): `{"typ", "schluessel", "fehler"}`; `address` `""` = the home they live in
+    /// (`typ` then stays `""`, the game knows the model) (`wohnung_raum.rs`).
+    #[func]
+    fn flat_room(life: GString, owner: GString, address: GString) -> GString {
+        let (owner, address) = (owner.to_string(), address.to_string());
+        let key = super::wohnung_raum::schluessel(&owner, &address);
+        if address.is_empty() {
+            return encode(&json!({"typ": "", "schluessel": key, "fehler": ""}));
+        }
+        match super::wohnung_raum::einrichtbar(&value(&life), &address) {
+            Ok(typ) => encode(&json!({"typ": typ, "schluessel": key, "fehler": ""})),
+            Err(e) => encode(&json!({"typ": "", "schluessel": "", "fehler": e})),
+        }
+    }
+
     /// Ensures `owner` has a furnished apartment (starter Spilunke if new).
     /// Returns `{"wohnungen": …, "stand": …, "lager": …}` (`lager`: the owner's storage).
     #[func]

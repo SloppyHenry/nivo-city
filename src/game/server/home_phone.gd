@@ -13,7 +13,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> D
 		out["katalog"] = HomeRules.phone_catalog(storage(core, player.id))
 	elif str(msg["typ"]) == HomeMessage.WOHNUNG_PRUEFEN:
 		out["typ"] = HomeMessage.WOHNUNG_PRUEFUNG
-		out["ergebnis"] = check(core, player, msg["aktion"])
+		out["ergebnis"] = check(core, player, msg["aktion"], msg)
 	else:
 		out["typ"] = HomeMessage.WOHNUNGEN_LISTE
 		var typ := HomeDesk.type_for(core, player.id, "")
@@ -23,9 +23,13 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> D
 
 
 ## Dry run of [param action] on the own apartment and storage: `{fehler, kosten, erstattung}`.
-static func check(core: ServerCore, player: PlayerRecord, action: Dictionary) -> Dictionary:
-	var typ := HomeDesk.type_for(core, player.id, "")
-	var stand := HomeRules.view(core.homes_state, player.id, typ)
+static func check(
+	core: ServerCore, player: PlayerRecord, action: Dictionary, msg: Dictionary = {}
+) -> Dictionary:
+	var home := HomeDesk.where(core, player, msg)
+	if not str(home["fehler"]).is_empty():
+		return {"fehler": home["fehler"], "kosten": 0, "erstattung": 0}
+	var stand := HomeRules.view(core.homes_state, str(home["schluessel"]), str(home["typ"]))
 	var store := storage(core, player.id)
 	return HomeRules.check(stand, [action], player.wallet.cash, store)
 

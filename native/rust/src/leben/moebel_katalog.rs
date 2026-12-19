@@ -747,6 +747,9 @@ pub fn oberflaeche_by_id(id: &str) -> Option<OberflaecheDef> {
 }
 
 pub fn raum(typ: &str) -> RaumSpec {
+    if let Some(r) = super::wohnung_raum::raum(typ) {
+        return r;
+    }
     RAEUME
         .iter()
         .copied()

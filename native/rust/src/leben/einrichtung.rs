@@ -94,6 +94,9 @@ pub struct Ergebnis {
 
 /// Starter "ranzige Spilunke" layout for apartment model `typ`.
 pub fn standard_stand(typ: &str) -> WohnungStand {
+    if super::wohnung_raum::ist_wohnung(typ) {
+        return leerer_stand(typ);
+    }
     let spec = kat::raum(typ);
     let mut moebel = Vec::new();
     for (idx, (teil, x, y, z, rot, wand)) in kat::start_spilunke(spec.typ).into_iter().enumerate() {
@@ -136,6 +139,21 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
     }
 }
 
+/// A bought apartment starts empty (no Spilunke): plain walls and floor.
+fn leerer_stand(typ: &str) -> WohnungStand {
+    WohnungStand {
+        typ: typ.to_string(),
+        wand: "wand_spilunke".to_string(),
+        boden: "boden_spilunke".to_string(),
+        rev: 1,
+        naechste_id: 1,
+        moebel: Vec::new(),
+        waende: Vec::new(),
+        abriss: Vec::new(),
+        buchungen: Vec::new(),
+    }
+}
+
 /// Sanitizes stored `wohnungen` JSON; broken entries are skipped.
 pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen::default();
@@ -154,7 +172,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         return out;
     };
     for (owner, val) in map {
-        if owner.is_empty() || owner.len() > 40 {
+        if owner.is_empty() || owner.len() > 200 {
             continue;
         }
         if let Some(stand) = lesen_stand(val) {
@@ -166,7 +184,12 @@ pub fn lesen(raw: &Value) -> Wohnungen {
 
 fn lesen_stand(v: &Value) -> Option<WohnungStand> {
     let obj = v.as_object()?;
-    let typ = kat::raum(obj.get("typ").and_then(Value::as_str).unwrap_or("")).typ;
+    let raw_typ = obj.get("typ").and_then(Value::as_str).unwrap_or("");
+    let typ = if super::wohnung_raum::ist_wohnung(raw_typ) {
+        raw_typ
+    } else {
+        kat::raum(raw_typ).typ
+    };
     let wand = clean_surface(
         obj.get("wand").and_then(Value::as_str),
         "wand",
@@ -311,12 +334,14 @@ pub fn anwenden(
     aktion: &Value,
     bar: i64,
 ) -> Result<Ergebnis, &'static str> {
-    let mut l = w.lager.remove(besitzer).unwrap_or_default();
+    // `besitzer` is a home key (`wohnung_raum::schluessel`); the storage is the player's.
+    let spieler = super::wohnung_raum::spieler_von(besitzer).to_string();
+    let mut l = w.lager.remove(&spieler).unwrap_or_default();
     let vorher = l.clone();
     let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l);
     let l = if res.is_ok() { l } else { vorher };
     if !l.is_empty() {
-        w.lager.insert(besitzer.to_string(), l.clone());
+        w.lager.insert(spieler, l.clone());
     }
     res.map(|(stand, kosten, erstattung)| Ergebnis {
         stand,
@@ -335,6 +360,8 @@ fn anwenden_mit(
     l: &mut Lager,
 ) -> Result<(WohnungStand, i64, i64), &'static str> {
     let stand = sicherstellen(w, besitzer, typ);
+    // The phone sends plain floor points; wall and on-top spots come from the rules.
+    let aktion = &super::einrichtung_ort::ausfuellen(stand, aktion);
     let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
     if art == "sitzung_ende" {
         // The editor closed: taking back at the same money only lasts one session.

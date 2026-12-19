@@ -28,6 +28,17 @@ static func catalog() -> Dictionary:
 	return _catalog_cache
 
 
+## Room model and storage key of the home [param address] of [param owner] (whose `leben`
+## view is [param life]): `{typ, schluessel, fehler}`; "" = the home they live in.
+static func flat_room(life: Dictionary, owner: String, address: String) -> Dictionary:
+	if address.is_empty() or not available():
+		return {"typ": "", "schluessel": owner, "fehler": ""}
+	if not ClassDB.class_has_method(NATIVE, &"flat_room"):
+		return {"typ": "", "schluessel": "", "fehler": "Auf diesem Server nicht verfügbar"}
+	var raw := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"flat_room", raw, owner, address))
+
+
 ## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand, lager}`
 ## (`lager`: the owner's furniture storage).
 static func ensure(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -> Dictionary:

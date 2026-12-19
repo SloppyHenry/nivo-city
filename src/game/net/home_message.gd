@@ -60,10 +60,12 @@ const FIELDS: Dictionary = {
 	WOHNUNG_PRUEFUNG: {"spieler_id": T, "ergebnis": M},
 }
 const OPTIONAL: Dictionary = {
-	WOHNUNG_HOLEN: {"typ_wunsch": T},
-	WOHNUNG_AENDERN: {"typ_wunsch": T},
+	# `adresse`: a bought apartment of the owner ("" or missing = the home they live in).
+	WOHNUNG_HOLEN: {"typ_wunsch": T, "adresse": T},
+	WOHNUNG_AENDERN: {"typ_wunsch": T, "adresse": T},
+	WOHNUNG_PRUEFEN: {"adresse": T},
 	# `lager`: the furniture storage, only to the owner.
-	WOHNUNG_STAND: {"anfrage_id": W, "lager": L},
+	WOHNUNG_STAND: {"anfrage_id": W, "lager": L, "adresse": T},
 	HAUS_STAND: {"anfrage_id": W},
 	IMMOBILIEN: {"anfrage_id": W},
 	MOEBEL_KATALOG: {"anfrage_id": W},

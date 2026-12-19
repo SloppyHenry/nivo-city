@@ -24,6 +24,7 @@ pub fn fuer_handy(stand: &Value) -> Value {
                     m["breite"] = json!(d.breite);
                     m["tiefe"] = json!(d.tiefe);
                     m["montage"] = json!(d.montage);
+                    m["ablage"] = json!(d.ablage);
                     m["erloes"] = json!(d.preis * VERKAUF_PROZENT / 100);
                 }
                 None => m["name"] = json!(id),
@@ -52,6 +53,7 @@ pub fn katalog(lager: &Value) -> Value {
                 "kategorie": d.map_or("", |d| d.kategorie.as_str()),
                 "untergruppe": d.map_or("", |d| d.untergruppe.as_str()),
                 "montage": d.map_or("", |d| d.montage.as_str()),
+                "aufstellbar": d.is_some_and(|d| d.aufstellbar),
                 "breite": d.map_or(0.0, |d| d.breite),
                 "tiefe": d.map_or(0.0, |d| d.tiefe),
                 "erloes": d.map_or(0, |d| d.preis * VERKAUF_PROZENT / 100),
@@ -68,7 +70,8 @@ pub fn katalog(lager: &Value) -> Value {
 
 /// The player's apartments for the furnishing app: the home they live in (`typ` = its
 /// room model) can be furnished, bought apartments (`leben.eigentum`) are listed with
-/// their state. Furnishing follows the home, one per player.
+/// their state; those the player uses or keeps empty can be furnished too
+/// (`wohnung_raum.rs`), each with its own furnishing.
 pub fn wohnungen(leben: &Value, typ: &str) -> Value {
     let raum = kat::raum(typ);
     let mut liste = vec![json!({
@@ -80,12 +83,13 @@ pub fn wohnungen(leben: &Value, typ: &str) -> Value {
         if adresse.is_empty() {
             continue;
         }
+        let typ = super::wohnung_raum::einrichtbar(leben, adresse).unwrap_or_default();
         liste.push(json!({
             "adresse": adresse,
             "name": adresse.replace('#', " · Wohnung "),
-            "typ": "",
+            "typ": typ,
             "stand": e["stand"].as_str().unwrap_or(""),
-            "einrichtbar": false,
+            "einrichtbar": !typ.is_empty(),
         }));
     }
     json!({ "liste": liste })
@@ -147,5 +151,14 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn eigene_genutzte_wohnungen_sind_einrichtbar() {
+        let adr = "altstadt/haus_a@10,20#2.1";
+        let leben = json!({"eigentum": [{"adresse": adr, "stand": "leer"}]});
+        let w = wohnungen(&leben, "");
+        assert_eq!(w["liste"][1]["einrichtbar"], true);
+        assert_eq!(w["liste"][1]["typ"], format!("wohnung:{adr}"));
     }
 }

@@ -16,6 +16,7 @@ mod einrichtung_auf;
 mod einrichtung_buchung;
 mod einrichtung_lager;
 mod einrichtung_node;
+mod einrichtung_ort;
 pub mod einrichtung_probe;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
@@ -56,6 +57,7 @@ mod tuning_node;
 pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;
+pub mod wohnung_raum;
 
 use serde::Serialize;
 

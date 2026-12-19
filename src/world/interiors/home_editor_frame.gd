@@ -143,22 +143,26 @@ static func _picture(it: Dictionary) -> Control:
 	return pic
 
 
-## Makes the key digits of the rail readable (the map editor keeps its own small ones):
-## bigger, bright and with a dark outline in the button's corner.
+## Makes the key digits of the rail readable without covering the icon: small, bright,
+## with a thin dark outline, tucked into the button's lower right corner.
 static func key_badges(list: BuildToolList) -> void:
 	for b: Button in list.buttons.values():
 		for c: Node in b.get_children():
 			var l := c as Label
 			if l == null:
 				continue
-			l.add_theme_font_size_override("font_size", 10)
+			l.add_theme_font_size_override("font_size", 6)
 			l.add_theme_color_override("font_color", NeonPalette.MOON)
 			l.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-			l.add_theme_constant_override("outline_size", 4)
+			l.add_theme_constant_override("outline_size", 2)
 			var f := UiFonts.sans_medium()
 			if f != null:
 				l.add_theme_font_override("font", f)
-			l.offset_left = -8.0
-			l.offset_top = -12.0
-			l.offset_right = 0.0
-			l.offset_bottom = 2.0
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+			l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+			l.offset_left = -6.0
+			l.offset_top = -8.0
+			l.offset_right = -0.5
+			l.offset_bottom = 0.5
