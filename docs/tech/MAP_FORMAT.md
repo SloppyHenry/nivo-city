@@ -1,4 +1,4 @@
-# Map format v2 (v1 stays readable)
+# Map format v3 (v1 and v2 stay readable)
 
 A map is a folder with `karte.json` and optional image files. The game only reads text and images:
 **never code, resources or scripts**. Only `JSON.parse_string` is used, never `load()` or
@@ -24,7 +24,8 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 
 | Key | Content |
 |---|---|
-| `version` | Format version, `1` or `2`. |
+| `version` | Format version `1`, `2` or `3`, see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -48,7 +49,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 
 All coordinates are meters, `y` is the height. `class` is a class name from
 `StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
-polylines; one-way streets and tunnels do not exist yet.
+polylines; one-way streets do not exist yet.
 
 ## Validation (`MapValidator`, `MapStore`)
 
@@ -62,7 +63,8 @@ polylines; one-way streets and tunnels do not exist yet.
   plant model names only `[a-z0-9_]+(/[a-z0-9_]+)+` (at least one slash, e.g.
   `hochhaeuser/artdeco`). No `..`, no paths, no code.
 - **Version check:** a missing `version`, a non-number, `< 1` or greater than `MapData.VERSION` is
-  rejected with an error message.
+  rejected, and so is any entry of `braucht` this game doesn't know (`MapFeatures.problem`, German
+  message, see "Versions and features").
 - Errors are collected (at most 20 lines) and reported in `MapStore.last_errors`; the map is then
   not loaded. `MapStore.save_map` validates with the same checker before writing and creates the
   folder if needed.
@@ -120,9 +122,8 @@ leaves the terrain untouched. Sea and canal keep the global level and the `wasse
 `HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
 dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
-**Version rule:** `MapData.VERSION` is 2. The writer only stores `version: 2` if `gelaende` is
-present, otherwise 1. The game reads 1 and 2 and rejects anything higher (so an old game rejects v2
-maps instead of showing them flat). `MapValidator` checks dimensions, cell size, cell count and
+**Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
+"Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.
 
 **In the game:** sea water lies at −0.4 m (cells below that or with `wasser` = 1 are water);
@@ -179,3 +180,49 @@ bridge or tunnel and another street is refused while building.
 The old canal band (`kanal`, segments of kind `bruecke`) is unchanged: such segments keep their own
 deck over the band.
 
+
+## Versions and features (`version`, `braucht`)
+
+| Version | Since | Content |
+|---|---|---|
+| 1 | first format | Streets, areas, buildings, greenery, props, stops; flat. |
+| 2 | terrain | `gelaende` (height grid, sea/canal cells, soil). |
+| 3 | features | Key `braucht` lists the features below that the map uses. |
+
+| Feature (`braucht`) | Keys | Without it an older game would show |
+|---|---|---|
+| `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
+| `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
+| `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+
+**Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
+content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;
+otherwise it keeps version 2 (terrain) or 1, byte-identical to before. Version 2 files written by
+builds that already stored `profil` or `gewaesser` stay loadable.
+
+**Reading** (`MapFeatures.problem`, called by `MapValidator`): the game loads a map only if
+`version ≤ MapData.VERSION` and every entry of `braucht` is in `MapFeatures.KNOWN`. Messages:
+
+- `Die Karte hat Format 4, dieses Spiel kann nur bis 3. Bitte das Spiel aktualisieren.`
+- `Die Karte braucht ubahn; das kann dieses Spiel noch nicht. Bitte das Spiel aktualisieren.`
+
+The same check runs on opening a map, on server start (`SERVER Fehler: Karte „…“ nicht ladbar: …`)
+and after a download from a server.
+
+**Why a feature list and not only the number:** the generator, the new street route and subway
+lines are coming, and each would otherwise need its own version step in a fixed order. With
+`braucht` a game can tell exactly which content it lacks and name it, a map that doesn't use a
+newer feature stays loadable for older games, and the admin service can compare a map with what
+the running game server reports without knowing the game's history. The number stays for changes
+of the basic structure (a key changing meaning); new optional content only adds a feature name.
+Rule for new content: add the name to `MapFeatures.KNOWN`, make `MapFeatures.used` detect it and
+list it in the table above. Content the generator only writes as ordinary keys (streets, terrain,
+water) needs no feature of its own.
+
+**Server and guests:** the game server puts into its map reference (`karte` in the info answer and
+in `willkommen`) `format: {version, braucht}` of its map and `kann: {version, merkmale}` of its own
+build; it also reports `kartenformat: {version, merkmale}` in its `messwerte` to the admin service.
+A guest checks `format` before downloading (`JoinProbe`) and on `willkommen` (`GameClient`) and
+ends with `Der Server spielt eine neuere Karte. …` plus the message above instead of loading a
+different world. The admin service refuses uploading and choosing a map the running game server
+can't load (once it has reported `kartenformat`).
