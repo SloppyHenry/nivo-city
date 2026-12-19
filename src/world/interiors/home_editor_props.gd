@@ -11,6 +11,7 @@ static func show(ctx: HomeEditorCtx, cb: Dictionary) -> void:
 	ctx.dock.template_panel.show_for(ctx)
 	ctx.dock.mood_panel.show_for(ctx)
 	ctx.dock.collection_panel.show_for(ctx)
+	ctx.dock.photo.ctx = ctx
 	var panel := ctx.dock.props
 	if not ctx.wall_uid.is_empty():
 		_wall(ctx, panel, cb)

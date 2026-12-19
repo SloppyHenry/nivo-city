@@ -26,6 +26,9 @@ var yaw := 45.0
 var yaw_goal := 45.0
 var pitch := PITCH_START
 var top_view := false
+## Lower limits of the photo mode ([HomePhoto]).
+var min_dist := MIN_DIST
+var pitch_min := PITCH_MIN
 var wall_mode := 0
 var _target_goal := Vector3.ZERO
 var _pitch_goal := PITCH_START
@@ -81,7 +84,7 @@ func reset_view() -> void:
 ## Zoom in ([param delta] < 0) or out by wheel notches, towards [param screen] if given.
 func zoom_step(delta: float, screen: Variant = null) -> void:
 	var old := dist
-	dist = clampf(dist * pow(WHEEL, delta), MIN_DIST, _max_dist)
+	dist = clampf(dist * pow(WHEEL, delta), min_dist, _max_dist)
 	if screen == null or is_equal_approx(old, dist):
 		return
 	var hit: Variant = plane_hit(screen as Vector2, _origin.y)
@@ -106,7 +109,7 @@ func toggle_top() -> void:
 ## Glides to the local point [param local] of the room.
 func focus_on(local: Vector3) -> void:
 	_target_goal = _frame.to_global(local) if _frame != null else local
-	dist = clampf(minf(dist, _base_dist * 0.7), MIN_DIST, _max_dist)
+	dist = clampf(minf(dist, _base_dist * 0.7), min_dist, _max_dist)
 	_clamp_goal()
 
 
@@ -205,7 +208,7 @@ func pan(v: Vector2) -> void:
 func handle_input(event: InputEvent) -> bool:
 	var mag := event as InputEventMagnifyGesture
 	if mag != null and mag.factor > 0.01:
-		dist = clampf(dist / mag.factor, MIN_DIST, _max_dist)
+		dist = clampf(dist / mag.factor, min_dist, _max_dist)
 		return true
 	var pg := event as InputEventPanGesture
 	if pg != null and absf(pg.delta.y) > 0.01:
@@ -218,7 +221,7 @@ func handle_input(event: InputEvent) -> bool:
 		yaw_goal += mm.relative.x * ORBIT_SENS
 		yaw = yaw_goal
 		if not top_view:
-			_pitch_goal = clampf(_pitch_goal + mm.relative.y * TILT_SENS, PITCH_MIN, PITCH_MAX)
+			_pitch_goal = clampf(_pitch_goal + mm.relative.y * TILT_SENS, pitch_min, PITCH_MAX)
 			pitch = _pitch_goal
 		return true
 	if mm.button_mask & MOUSE_BUTTON_MASK_MIDDLE:

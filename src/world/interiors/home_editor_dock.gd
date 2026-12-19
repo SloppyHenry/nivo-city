@@ -29,6 +29,7 @@ var value_panel := HomeValuePanel.new()
 var template_panel := HomeTemplatePanel.new()
 var mood_panel := HomeMoodPanel.new()
 var collection_panel := HomeCollectionPanel.new()
+var photo := HomePhoto.new()
 ## Panel holding the gamepad focus; null = the pad works in the room.
 var pad_focus: Control
 var ui_scale := 1.0
@@ -58,6 +59,7 @@ func _ready() -> void:
 	template_panel.attach(self, title.get_parent() as HBoxContainer, title.get_index() + 2)
 	mood_panel.attach(self, title.get_parent() as HBoxContainer, title.get_index() + 3)
 	collection_panel.attach(self, title.get_parent() as HBoxContainer, title.get_index() + 4)
+	photo.attach(title.get_parent() as HBoxContainer, title.get_index() + 5)
 	tools = BuildToolList.new(HomeEditorItems.TOOLS)
 	tools.tool_pressed.connect(_on_tool_pressed)
 	BuildDockFrame.rail(self, tools)

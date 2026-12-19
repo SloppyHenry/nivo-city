@@ -82,6 +82,18 @@ func _value_shot(homes: Dictionary) -> void:
 	editor.ctx.dock.value_panel.toggle()
 	editor.ctx.dock.mood_panel.toggle()
 	await _snap("stimmung_editor.png")
+	editor.ctx.dock.mood_panel.toggle()
+	editor.ctx.dock.photo.toggle()
+	editor.ctx.cam.pitch = 12.0
+	editor.ctx.cam._pitch_goal = 12.0
+	await _snap("fotomodus.png")
+	await editor.ctx.dock.photo.shoot()
+	print(
+		"photo: ",
+		editor.ctx.dock.photo.last_path,
+		" ",
+		FileAccess.file_exists(editor.ctx.dock.photo.last_path)
+	)
 
 
 func _use(homes: Dictionary, teil: String, who: String) -> Dictionary:

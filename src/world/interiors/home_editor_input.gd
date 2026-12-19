@@ -14,6 +14,12 @@ var _left_down := false
 
 
 func handle(event: InputEvent) -> bool:
+	if editor.ctx.dock.photo.active:
+		return editor.ctx.dock.photo.handle(event)
+	return _scene(event)
+
+
+func _scene(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return _key(event as InputEventKey)
 	if editor.pad.handle(event):
@@ -127,6 +133,8 @@ func _global_key(k: InputEventKey) -> bool:
 			HomeEditorFx.camera(ctx, &"walls")
 		KEY_F:
 			HomeEditorFx.focus(ctx)
+		KEY_H:
+			ctx.dock.photo.toggle()
 		KEY_G:
 			HomeEditorFx.set_grid(ctx, not ctx.grid_on)
 			editor.tool.motion(ctx.cam.get_viewport().get_mouse_position())
