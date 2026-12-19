@@ -129,10 +129,15 @@ func use_style(style: int) -> void:
 	inner.bg_color = Color(NeonPalette.SIGN_PANEL, 0.6 if plain else 0.9)
 	inner.shadow_size = 0
 	_map.add_theme_stylebox_override("panel", inner)
+	var idle_box := HudParts.glass_box(look, look.tile, 4, Vector2.ZERO)
+	var hover_box := HudParts.glass_box(look, NeonPalette.NEON_CYAN, 4, Vector2.ZERO)
+	var active_box := HudParts.glass_box(look, look.active, 4, Vector2.ZERO)
 	for b: Button in find_children("Zoom*", "Button", true, false):
-		var box := HudParts.glass_box(look, look.tile, 4, Vector2.ZERO)
-		for state: String in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(state, box)
+		b.tooltip_text = "Reinzoomen" if b.name == "ZoomIn" else "Rauszoomen"
+		b.add_theme_stylebox_override("normal", idle_box)
+		b.add_theme_stylebox_override("hover", hover_box)
+		b.add_theme_stylebox_override("pressed", active_box)
+		b.add_theme_stylebox_override("focus", hover_box)
 		for old: Node in b.get_children():
 			old.free()
 		var icon := HudParts.icon(&"plus" if b.name == "ZoomIn" else &"minus", look.text, 7.0)

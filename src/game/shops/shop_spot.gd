@@ -24,7 +24,7 @@ var hud: CanvasLayer
 var client: GameClient
 var sounds: ShopSounds
 var _site: Dictionary = {}
-var _hint: Label
+var _prompt: ActionPrompt
 var _ui: ShopUi
 var _pending: Dictionary = {}
 var _mouse := Input.MOUSE_MODE_VISIBLE
@@ -40,11 +40,13 @@ func setup(
 	for k: Variant in ShopRules.catalog():
 		if k is Dictionary:
 			kinds[str(k["id"])] = k
-	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
-	_hint.position = HINT_RECT.position
-	_hint.size = HINT_RECT.size
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.visible = false
+	_prompt = ActionPrompt.new()
+	_prompt.name = "ShopPrompt"
+	_prompt.keys = "E"
+	_prompt.pad_key = "X"
+	_prompt.action = &"interact"
+	_prompt.text_source = _prompt_verb
+	hud.add_child(_prompt)
 	sounds = ShopSounds.new()
 	sounds.name = "LadenToene"
 	add_child(sounds)
@@ -52,12 +54,14 @@ func setup(
 	client.rejected.connect(_on_rejected)
 
 
+func _prompt_verb() -> String:
+	if _ui != null or _site.is_empty():
+		return ""
+	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
+
+
 func _physics_process(_delta: float) -> void:
 	_site = {} if MouseCapture.blocked(get_tree()) else nearest()
-	_hint.visible = _ui == null and not _site.is_empty()
-	if _hint.visible:
-		var what := "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
-		_hint.text = HINT[1 if InputHint.pad_active else 0] % what
 
 
 func _unhandled_input(event: InputEvent) -> void:

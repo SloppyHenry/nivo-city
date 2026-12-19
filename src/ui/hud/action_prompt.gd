@@ -14,6 +14,8 @@ const BELOW_CENTRE := 42.0
 
 ## Returns true while the action is possible.
 var source: Callable
+## Optional dynamic verb source: returns the verb string while possible, "" otherwise.
+var text_source: Callable
 var keys := "E"
 var pad_key := "Y"
 var verb := "Einsteigen"
@@ -22,6 +24,7 @@ var action := &"enter_car"
 
 var _box: StyleBoxFlat
 var _key: Label
+var _verb_label: Label
 var _shown := 0.0
 var _time := 0.0
 var _flash := 0.0
@@ -39,11 +42,19 @@ func _ready() -> void:
 	var cap := line.get_child(0) as PanelContainer
 	_box = cap.get_theme_stylebox("panel") as StyleBoxFlat
 	_key = cap.get_child(0) as Label
+	_verb_label = line.get_child(line.get_child_count() - 1) as Label
 	modulate.a = 0.0
 
 
 func _process(delta: float) -> void:
-	var want := source.is_valid() and bool(source.call())
+	var want := false
+	if text_source.is_valid():
+		var dynamic := str(text_source.call())
+		want = not dynamic.is_empty()
+		if want and _verb_label.text != dynamic:
+			_verb_label.text = dynamic
+	else:
+		want = source.is_valid() and bool(source.call())
 	_shown = move_toward(_shown, 1.0 if want else 0.0, delta / FADE)
 	_time += delta
 	_flash = maxf(0.0, _flash - delta / FLASH)
