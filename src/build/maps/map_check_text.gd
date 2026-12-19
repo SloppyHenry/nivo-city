@@ -18,6 +18,9 @@ const KINDS: Array = [
 	[&"halt_ohne_strasse", &"fehler", "Haltepunkt ohne Straße (keine in %d m)."],
 	[&"tunnel_ohne_ausgang", &"fehler", "Tunnel ohne Ausgang."],
 	[&"portal_unter_wasser", &"fehler", "Tunnelportal liegt unter Wasser."],
+	[&"start_in_sperrzone", &"fehler", "Spielerstart liegt in einer Sperrzone."],
+	[&"zone_ohne_strasse", &"hinweis", "Zone ohne Straßenanschluss (keine Straße in %d m)."],
+	[&"zonen_ueberlappen", &"hinweis", "Zonen %d und %d überlappen sich."],
 ]
 ## A grade up to this factor over the limit is only a hint.
 const STEEP_FACTOR := 1.5
@@ -65,8 +68,10 @@ static func text_for(kind: int, a: float, b: float) -> String:
 			return t % [_pct(a), _pct(b)]
 		3:
 			return t % [roundi(a), roundi(b)]
-		4, 10:
+		4, 10, 14:
 			return t % roundi(b)
+		15:
+			return t % [int(a) + 1, int(b) + 1]
 	return t
 
 

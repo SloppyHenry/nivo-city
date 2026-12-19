@@ -122,12 +122,13 @@ static func home_id(life: Dictionary) -> String:
 
 
 ## Start spot of a new [param player]: gets a primary apartment among [param homes] (not one of
-## the other [param players]') and starts at its door; without homes at [param spawn].
+## the other [param players]') and starts at its door; without homes at [param spawn]. A map
+## with several player starts spreads the players over them ([method ServerSpawn.choose]).
 static func start_spot(
 	players: Array, player: PlayerRecord, homes: Array[Dictionary], spawn: Dictionary
 ) -> Dictionary:
 	if homes.is_empty():
-		return spawn
+		return ServerSpawn.choose(spawn, spawn)
 	var taken: Array = []
 	for other: PlayerRecord in players:
 		if other != player:
@@ -137,7 +138,7 @@ static func start_spot(
 	var near := random_near(homes)
 	player.leben = LifeRules.assign_home(player.leben, homes, taken, near)
 	var at := spot_of(player.leben, homes, player.id)
-	return spawn if at.is_empty() else at
+	return ServerSpawn.choose(spawn if at.is_empty() else at, spawn)  # several starts: in turn
 
 
 ## Center of a random house: the apartment choice takes the nearest one among the least

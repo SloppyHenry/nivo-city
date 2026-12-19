@@ -32,10 +32,12 @@ signal disconnected(reason: String)
 signal traffic_received(data: String)
 ## Furnished apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
-## A taxi price (`taxi_preis`) or the paid ride (`taxi_los`) for this player.
+## A taxi price (`taxi_preis`), the paid ride (`taxi_los`) or the own car located (`auto_ort`).
 signal taxi_answered(msg: Dictionary)
 ## Who owns which apartment of a house (`haus_stand`).
 signal house_received(house_id: String, flats: Dictionary)
+## Where another player's own car stands {x, z, yaw}; {} while it is driven.
+signal parked_received(player_id: String, spot: Dictionary)
 
 ## Developer key (debug builds only): test booking of +10 CR.
 const TEST_BOOKING_KEY := KEY_F7
@@ -249,10 +251,11 @@ func _on_message(msg: Dictionary) -> void:
 			if str(msg["spieler_id"]) == state.player_id:
 				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
 				car_received.emit(str(msg["id"]), msg.get("auto", {}))
+				parked_received.emit(str(msg["id"]), msg.get("geparkt", {}))
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
-		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS:
+		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:

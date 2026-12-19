@@ -1,0 +1,95 @@
+class_name OwnCarRules
+extends RefCounted
+## The own car's parking rules, computed in Rust (`OwnCarNative`, `leben/eigenes_auto.rs`):
+## getting in, leaving it with its facing, the tow service. Results like [LifeRules]
+## (`{leben, fehler, kosten}`); {} without the library.
+
+const NATIVE := &"OwnCarNative"
+## Seed of the kerbside spots: server and every game must use the same.
+const PARK_SEED := 1616
+## The tow service looks this far around home (or the player) for a free kerb spot, in m.
+const TOW_RANGE := 300.0
+## Type of the own car in the life section (`eauto.rs`).
+const CAR_TYPE := "eauto"
+
+
+static func available() -> bool:
+	return ClassDB.class_exists(NATIVE)
+
+
+## The own car of [param life] ({} without one).
+static func car(life: Dictionary) -> Dictionary:
+	for f: Variant in life.get("fahrzeuge", []):
+		if f is Dictionary and str(f.get("typ", "")) == CAR_TYPE:
+			return f
+	return {}
+
+
+## Where the own car stands {x, z, yaw}; {} while it is driven or without one.
+static func parked_spot(life: Dictionary) -> Dictionary:
+	var f := car(life)
+	if f.is_empty() or not bool(f.get("abgestellt", false)):
+		return {}
+	return {"x": float(f["x"]), "z": float(f["z"]), "yaw": float(f.get("yaw", 0.0))}
+
+
+## The owner standing at [param at] gets in.
+static func board(life: Dictionary, at: Vector2, now: int) -> Dictionary:
+	if not available():
+		return {}
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"board", JSON.stringify(life), at.x, at.y, now)
+	)
+
+
+## The owner left the car at [param at] facing [param yaw]; [param last] is the last accepted
+## position.
+static func park_at(
+	life: Dictionary, at: Vector2, yaw: float, last: Vector2, now: int
+) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"park_at", text, at.x, at.y, yaw, last.x, last.y, now)
+	)
+
+
+## Makes sure the car stands; a car that never stood goes to [param spot] (x, z, yaw).
+static func settle_parked(life: Dictionary, spot: Vector3, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"settle_parked", text, spot.x, spot.y, spot.z, now)
+	)
+
+
+## Tows the car to [param spot] (x, z, yaw); `kosten` is booked from [param cash].
+static func tow(life: Dictionary, spot: Vector3, cash: int, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"tow", text, spot.x, spot.y, spot.z, cash, now)
+	)
+
+
+## Where the tow service looks: home, else [param player].
+static func tow_reference(life: Dictionary, player: Vector2, now: int) -> Vector2:
+	if not available():
+		return player
+	var text := JSON.stringify(life)
+	var p: PackedFloat64Array = ClassDB.class_call_static(
+		NATIVE, &"tow_reference", text, player.x, player.y, now
+	)
+	return Vector2(p[0], p[1]) if p.size() == 2 else player
+
+
+static func tow_price() -> int:
+	return int(ClassDB.class_call_static(NATIVE, &"tow_price")) if available() else 0
+
+
+static func _parse(text: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(text)
+	return data if data is Dictionary else {}

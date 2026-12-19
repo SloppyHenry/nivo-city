@@ -34,7 +34,7 @@ fn change(
 
 /// Like [`change`]; the operation may also charge `kosten` (CR to book from cash now) or give
 /// back an `erstattung` of a finished charge (`eauto.rs`).
-fn change_with(
+pub(super) fn change_with(
     raw: &GString,
     now: i64,
     op: impl FnOnce(&mut Leben, &mut Extra) -> Result<Option<Abrechnung>, Fehler>,
@@ -77,9 +77,9 @@ fn change_with(
     }))
 }
 
-struct Extra {
+pub(super) struct Extra {
     erstattung: Option<eauto::Erstattung>,
-    kosten: i64,
+    pub(super) kosten: i64,
     /// CR from a sale, paid out.
     erloes: i64,
 }

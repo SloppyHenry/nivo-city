@@ -95,6 +95,7 @@ func share_homes() -> void:
 	var placements := CityBuildings.plan_all(MapSource.LEGACY_PLAN)
 	_core.homes = ServerHomes.of(placements, map)
 	_core.flat_market = FlatMarket.of(placements)
+	ShopDesk.share(_core, ShopMap.of(placements))
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).
@@ -234,3 +235,8 @@ func set_clock_running(running: bool) -> void:
 func _on_player_left(player_id: String, reason: String) -> void:
 	save_world()
 	player_left.emit(player_id, reason)
+
+
+## Shops of the city as the local game built them ([ShopSetup]).
+func share_shops(map: ShopMap) -> void:
+	ShopDesk.share(_core, map)

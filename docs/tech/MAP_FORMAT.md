@@ -19,19 +19,24 @@ always used.
 
 Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (painted districts) and
 `vorschau.png` (preview image). They are reserved but not read yet (`MapData.EXTRA_FILES`).
+Zones (`zonen`) do not replace `viertel.png` or the list `viertel`; they add to them, so maps
+without zones stay byte for byte the same.
 
 ## Keys of `karte.json`
 
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`, `wasserbau`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `starts`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
 | `kern_halb` | Half edge length of the core in meters (plan meta `half_extent`). |
 | `startwert` | Random seed of the map. |
-| `spieler_start` | `{x, z, rot, gesetzt?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. |
+| `spieler_start` | `{x, z, rot, gesetzt?, modus?, name?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. This is the main start; `modus`/`name` see `starts`. |
+| `starts` | **Optional** (feature `starts`). Further player starts `{x, z, rot, modus?, name?}`: `rot` view direction in degrees (yaw), `modus` `auto` (default, left out) or `fuss`, `name` at most 200 characters. At most 64 starts in all. A multiplayer server spreads joining players over main start and `starts` in turn. |
+| `zonen` | **Optional** (feature `zonen`). Zones `{art, name, stil, geschosse, dichte, punkte}`: `art` one of `wohnen`, `gewerbe`, `industrie`, `park`, `altstadt`, `hafen`, `frei`; `name` district name; `stil` catalog district (e.g. `ALTSTADT`, empty = default of the kind); `geschosse` `[min, max]` storeys 0–60; `dichte` 0–1; `punkte` polygon `[[x, z], …]` with 3–2,000 points. At most 2,000 zones; the last one lies on top. |
+| `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
 | `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. |
@@ -44,12 +49,25 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`). |
 | `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. |
 | `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
-| `viertel` | List of painted districts (free entries). |
+| `viertel` | List of painted districts `{name, x, z}`: a block whose polygon holds the point gets that catalog district. Optional since zones. |
 | `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
 
 All coordinates are meters, `y` is the height. `class` is a class name from
 `StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
 polylines; one-way streets do not exist yet.
+
+## Zones, places and starts (game API)
+
+- `MapZones.district_at(map, p)` / `MapZones.districts(map)`: district name at a point and all
+  named zones with their centres (labels of a game map). `MapZones.zone_at`, `fill_rules`.
+- `MapPlaces.of_kind(map, art)`: every place of a kind; `MapPlaces.blocked_at(map, p)`: whether a
+  point lies in a no-go area (`blocked_areas` for many queries).
+- `MapStarts.all(map)`: every start, main start first, as `{x, z, rot, modus, name, haupt}`.
+- The editor's district filler takes the zone at a block's centre: its style (or the kind's
+  default), only models whose height fits the storeys (3 m per storey), thinned to the density;
+  a park zone stays empty. No house and no brushed plant lands in a no-go area.
+- The map check reports a start in a no-go area (error), a zone without a drivable street within
+  25 m (hint) and overlapping zones (hint).
 
 ## Validation (`MapValidator`, `MapStore`)
 
@@ -213,6 +231,9 @@ deck over the band.
 | `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
 | `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
 | `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+| `zonen` | `zonen` | no zones: no district names, filling ignores them |
+| `orte` | `orte` | no mission, shop and parking marks; AI in no-go areas |
+| `starts` | `starts`, `spieler_start.modus`, `spieler_start.name` | only the main start, always by car |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

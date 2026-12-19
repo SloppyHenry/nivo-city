@@ -67,11 +67,12 @@ The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`, `musi
 
 | `typ` | When |
 |---|---|
-| `leben_geaendert` | Shift, reputation, property or contacts changed |
+| `leben_geaendert` | Shift, reputation, property or contacts changed; also when the own car is parked, driven or towed (`fahrzeuge` entry `eauto`: `x`, `z`, `yaw`, `abgestellt`, `modell`) |
 | `geld_geaendert` | Money booked |
 | `handy_geaendert` | Phone settings changed |
 | `zustand` | Full snapshot again, e.g. when the player joins with the PC |
 | `musik_stand` | The music player changed or the next track started (`musik`, see docs/concepts/MUSIK.md) |
+| `haustier_stand` | A pet was adopted, fed, renamed, taken along, left at home or given away (also in the game) |
 
 Events reach all devices of the account. Replace the whole section you receive. `anfrage_id` in
 an event may belong to another device; only treat it as yours in `fehler` and `pong`, which are
@@ -104,15 +105,20 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `navi_ziel` | `x`, `z`, `name?`; or `loeschen: 1` (answered with `navi_route`, also sent to the game) |
 | `taxi_angebot` | `x`, `z` (answered with `taxi_preis` `{angebot: {meter, preis, ziel}}`, only to this app) |
 | `taxi_fahrt` | `x`, `z`, `name?`; books the fare from cash. `taxi_los` `{fahrt}` goes to this app and to the PC, where a taxi drives up and E gets in. Both only while the player is in the world, on foot at the kerb |
+| `auto_orten` | – (answered with `auto_ort` `{ort: {x, z, yaw, geparkt, modell}}`, to this app and to the PC, where the own car blinks and honks if the player is near; `x`, `z` serve as a `navi_ziel`. While the player drives it, the driver's position) |
+| `auto_holen` | – tow service: 25 CR from cash, brings the parked own car to the free kerb spot nearest home (else nearest the player), within 300 m; answered with `leben_geaendert` and `geld_geaendert`. Refused while it is driven, charging or already there (docs/concepts/PHASE4_MOBIL.md) |
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
 | `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
 | `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
+| `haustier_holen` | – (answered with `haustier_stand`) |
+| `haustier_aendern` | `tier` (id), `aktion` (`fuettern`, `umbenennen`, `aufenthalt`), `wert?`: the item for `fuettern` (`tierfutter` default, `leckerli`), the new name, or `daheim`/`dabei`; answered with `zustand` and `haustier_stand` |
+| `laeden_holen` | – (answered with `laeden`, only to this app; see below) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
-`zu_viele`, `leben`, `voll`, `markt`.
+`zu_viele`, `leben`, `voll`, `markt`, `tier`, `laden`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
 
@@ -124,6 +130,24 @@ change, also changes made on the PC. For the apps `stand` carries more than for 
 `montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
 `oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
 change from the phone live while the player is inside the apartment.
+
+## Pets (`haustier_stand`)
+
+App id `haustier` ("Haustiere", free). `haustier_stand` `{tiere, anfrage_id?}` comes after
+`haustier_holen` and after every change of a pet, from the phone or in the game. `tiere` is
+`{zeit, liste, max, vorrat: {tierfutter, leckerli}}`; per pet in `liste`: `id`, `art` (`hund`,
+`katze`, `maus`, `esel`, `igel`), `art_name`, `name`, `fell` (fur name), `aufenthalt`
+(`daheim`, `dabei`), `wohnt_in_wohnung` (false: the donkey lives in the yard), `mitnahme`
+(`leine`, `frei`, `schulter`), `hunger` and `zuneigung` (0–100, settled at `zeit`, Unix
+seconds), `laune` (`froh`, `zufrieden`, `hungrig`, `traurig`), `hunger_pro_stunde` and
+`zuneigung_pro_stunde` (how the values move until the next update; affection only fades at
+home), `seit`, `aktionen` (what `haustier_aendern` accepts now) and `futter` (items that would
+be eaten now). Needs never tick on the server: the app may count on from `zeit` with the rates.
+No pet dies or runs away; neglected ones are only hungry or sad. Petting, adopting and giving
+away are only in the game. Feeding takes one piece from the inventory, as in the game; taking a
+leash kind along (`hund`, `katze`, `esel`) needs a `leine`, and only one pet is along at a time.
+The rules are in Rust (`native/rust/src/leben/haustier*.rs`); the stored section `tiere` is also
+part of `zustand`.
 
 ## Phone settings (`handy`)
 
@@ -177,3 +201,32 @@ both sides; `spieler` `{liste: [{id, name, online?, ansehen?}]}` answers `spiele
   chat also blocks private messages. They are not written to the admin chat log.
 - `online` and `ansehen` of others (directory and `leben.kontakte`) follow their `datenschutz`.
 - After a paid shift an NPC sends a note.
+
+## Shops (`laeden`)
+
+The phone finds the shops and vending machines of the city and navigates there (`navi_ziel`
+with their `x`, `z`); it does not buy (buying happens in the game at the shop, `laden_kaufen`).
+`laeden_holen` is answered with
+
+```json
+{"typ": "laeden", "anfrage_id": 1, "laeden": {
+  "an": true, "preis_prozent": 100,
+  "orte": [{"id": "ramen@12_-40", "art": "ramen", "name": "Ramen-Bar", "x": 12.0, "z": -38.5,
+            "offen": true, "oeffnet": 17, "schliesst": 6}],
+  "arten": [{"id": "ramen", "name": "Ramen-Bar", "schild": "RAMEN", "oeffnet": 17,
+             "schliesst": 6, "sortiment": [{"id": "ramen", "art": "gegenstand",
+             "name": "Ramen-Schale", "preis": 9, "max": 5, "ansehen": 0}]}]}}
+```
+
+- `art`: `ramen`, `lebensmittel`, `kleidung`, `schallplatten`, `friseur`, `tierbedarf`,
+  `automat`. `offen` is computed from the game clock at the moment of the answer; `oeffnet`
+  equal to `schliesst` means always open, hours may run past midnight.
+- `preis` in `arten` is already the server's price (`preis_prozent` applied).
+- `an: false`: the admin has closed the shops; the game refuses purchases.
+- The owner's `leben` (in `zustand` and `leben_geaendert`) carries `laeden` `{an,
+  preis_prozent}` and `sammlung` (ids of bought clothes and records); bought items appear in
+  `inventar` with their names as before.
+
+Admin world settings read by the game (`einstellungen.json`, live): `laeden` (bool, default
+`true`) and `laeden_preis_prozent` (integer 10–1000, default 100).
+

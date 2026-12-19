@@ -9,6 +9,9 @@ extends Node
 signal mode_changed(mode: Mode)
 ## Player position (xz, facing, mode), per physics step and after mode changes.
 signal pose_changed(pos: Vector2, yaw: float, mode: Mode)
+## Got into a car ([param own]: the own one, [OwnCar]) or out of one, left at [param at].
+signal car_entered(own: bool)
+signal car_left(own: bool, at: Vector2, yaw: float)
 
 enum Mode { VOGEL, FUSS, AUTO, TAXI }
 ## Wish from a key.
@@ -16,9 +19,11 @@ enum Wish { NONE, WALK, CAR, BIRD }
 
 ## Largest figure–car distance for getting in, in m.
 const ENTER_RADIUS: float = 6.0
-## Return values of [method _near_car] without an AI car index.
+## Return values of [method near_car] without an AI car index.
 const NO_CAR := -1
 const PARKED_CAR := -2
+const OWN_CAR := -3
+const LOCKED_CAR := -4
 ## Sideways distance of the figure to the car when getting out, in m.
 const EXIT_SIDE: float = 2.5
 
@@ -36,6 +41,8 @@ var taxi_car: Node3D = null
 var board: Callable = Callable()
 ## Build plan of the own car ([TuningRules]).
 var car_plan: Dictionary = {}
+## Distance from a point to the nearest locked car (parked city and other players' cars).
+var locked_near: Callable = Callable()
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 var _camera: DebugCamera
@@ -109,8 +116,8 @@ func report_pose() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if _drive != null and _drive.car != null:
-		_drive.car.physics.limit = car_limit
-		if _drive.car.shown_plan != car_plan:
+		_drive.car.physics.limit = car_limit if _drive.driving_own else CarPhysics.MAX_SPEED
+		if _drive.driving_own and _drive.car.shown_plan != car_plan:
 			_drive.car.apply_plan(car_plan)
 	report_pose()
 	_show_phone()
@@ -153,7 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if wish == Wish.NONE or mode == Mode.TAXI:
 		return
 	get_viewport().set_input_as_handled()
-	var near := _near_car() != NO_CAR
+	var near := near_car() not in [NO_CAR, LOCKED_CAR]
 	if mode == Mode.FUSS and wish == Wish.CAR and not near and board.is_valid() and board.call():
 		return
 	var target: Mode = next(mode, wish, near, bird_allowed)
@@ -183,7 +190,9 @@ func _enter(target: Mode) -> void:
 		spot = Vector2(_drive.car.position.x, _drive.car.position.z)
 		yaw = _drive.car.physics.yaw
 		mode = target
+		var own := _drive.driving_own
 		_drive.release(target == Mode.VOGEL)
+		car_left.emit(own, spot, yaw)
 	elif from == Mode.FUSS:
 		spot = Vector2(avatar.position.x, avatar.position.z)
 		yaw = avatar.yaw
@@ -221,10 +230,12 @@ func end_ride(pos: Vector2, yaw: float) -> void:
 ## Gets into a car: on foot the nearest one in reach, in bird view the one in the screen center.
 func _enter_car(from: Mode) -> void:
 	if from == Mode.FUSS:
-		var i: int = _near_car()
+		var i: int = near_car()
 		_remove_avatar()
 		if i == PARKED_CAR:
 			_drive.resume()
+		elif i == OWN_CAR:
+			_drive.resume_own()
 		else:
 			_drive.start(_city.vehicles.vehicles[i])
 	else:
@@ -260,27 +271,23 @@ func _remove_avatar() -> void:
 
 ## true while on foot with a car in reach (the action prompt shows "einsteigen").
 func can_enter() -> bool:
-	return mode == Mode.FUSS and _near_car() != NO_CAR
+	return mode == Mode.FUSS and near_car() not in [NO_CAR, LOCKED_CAR]
 
 
-## Index of the nearest AI car within the figure's reach, [constant PARKED_CAR] for the
-## parked car, otherwise [constant NO_CAR].
-func _near_car() -> int:
+## Index of the nearest AI car within the figure's reach, or [constant PARKED_CAR],
+## [constant OWN_CAR], [constant LOCKED_CAR], [constant NO_CAR] ([CarReach]).
+func near_car() -> int:
 	if avatar == null or _city.vehicles == null:
-		return -1
-	var points: Array[Vector2] = []
-	for v: Vehicle in _city.vehicles.vehicles:
-		points.append(Vector2(v.position.x, v.position.z))
-	var p := _drive.parked
-	if p != null:
-		points.append(Vector2(p.position.x, p.position.z))
-	var i := nearest(points, Vector2(avatar.position.x, avatar.position.z), ENTER_RADIUS)
-	return PARKED_CAR if p != null and i == points.size() - 1 else i
+		return NO_CAR
+	var at := Vector2(avatar.position.x, avatar.position.z)
+	return CarReach.near(at, _city.vehicles.vehicles, _drive, locked_near, ENTER_RADIUS)
 
 
 ## Takes over the target mode; a failed get-in (no car) stays in the starting mode.
 func _set_mode(from: Mode, target: Mode) -> void:
 	mode = target if target != Mode.AUTO or _drive.car != null else from
+	if mode == Mode.AUTO and from != Mode.AUTO:
+		car_entered.emit(_drive.driving_own)
 	mode_changed.emit(mode)
 
 
@@ -288,4 +295,5 @@ func _set_mode(from: Mode, target: Mode) -> void:
 func _on_driving_changed(active: bool) -> void:
 	if active and mode == Mode.VOGEL:
 		mode = Mode.AUTO
+		car_entered.emit(false)
 		mode_changed.emit(mode)

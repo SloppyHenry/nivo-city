@@ -47,6 +47,7 @@ const OFF_NODES: Dictionary = {
 	"streets": "Streets",
 	"ground": "Umgebung",
 	"wheels": "VehicleWheels",
+	"parked": "ParkedCars",
 }
 
 

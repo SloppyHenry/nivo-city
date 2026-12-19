@@ -15,7 +15,17 @@ const TEXTS := {
 	&"green": "Ziehen: malen · Umschalt+1–6: Einzeln, Pinsel, Radierer, Linie, Bewuchs, Fläche, F: Karte",
 	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
 	&"water": "Fluss: Klick setzt Punkte, Enter fertig · See: Klick in Mulde · Umschalt+1–3",
-	&"start": "Klick auf eine befahrbare Straße: dort startet das Spiel",
+	&"zones":
+	(
+		"Vieleck: Klick setzt Punkte, Enter fertig · Pinsel: ziehen · Bearbeiten: Punkt ziehen,"
+		+ " Entf löscht · Umschalt+1–3"
+	),
+	&"places": "Art unten wählen · Klick: Marke setzen · Flächen: Punkte, Enter fertig",
+	&"start":
+	(
+		"Klick auf eine Straße: Start · „Weiterer Start“ setzt zusätzliche · Klick auf"
+		+ " eine Marke wählt sie"
+	),
 	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
 	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
 }
@@ -28,6 +38,8 @@ const PAD_ACTION := {
 	&"district": "Block füllen",
 	&"green": "setzen",
 	&"terrain": "formen",
+	&"zones": "Punkt / malen",
+	&"places": "Marke setzen",
 	&"start": "Start setzen",
 	&"stop": "Haltestelle",
 	&"demolish": "abreißen",

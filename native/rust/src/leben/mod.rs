@@ -8,13 +8,26 @@
 #[allow(dead_code)]
 pub mod besitz;
 pub mod eauto;
+pub mod eigenes_auto;
+mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
 mod einrichtung_node;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
+pub mod geschaeft;
+mod geschaeft_figur;
+pub mod geschaeft_kasse;
+mod geschaeft_node;
+pub mod geschaeft_ort;
+#[cfg(test)]
+mod geschaeft_tests;
 pub mod handy;
+pub mod haustier;
+pub mod haustier_aktion;
+pub mod haustier_handy;
+mod haustier_node;
 pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
@@ -78,6 +91,9 @@ pub struct Leben {
     /// The running charge of the electric car (`eauto.rs`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ladung: Option<eauto::Ladung>,
+    /// Owned unique goods from shops: clothes and records (`geschaeft.rs`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sammlung: Vec<String>,
 }
 
 impl Leben {
@@ -98,6 +114,7 @@ impl Leben {
             npc_auftrag: None,
             minispiel: None,
             ladung: None,
+            sammlung: Vec::new(),
         }
     }
 }
@@ -138,6 +155,9 @@ pub enum Fehler {
     WohnungVermietet,
     WohnungSchonFrei,
     WohnungNichtZuVerkaufen,
+    AutoZuWeit,
+    AutoUnterwegs,
+    AutoSchonDa,
 }
 
 impl Fehler {
@@ -177,6 +197,9 @@ impl Fehler {
             Fehler::WohnungNichtZuVerkaufen => {
                 "Der Eigentümer wohnt selbst darin und verkauft nicht"
             }
+            Fehler::AutoZuWeit => "Dein Auto steht nicht hier",
+            Fehler::AutoUnterwegs => "Dein Auto ist gerade unterwegs",
+            Fehler::AutoSchonDa => "Dein Auto steht schon dort",
         }
     }
 }

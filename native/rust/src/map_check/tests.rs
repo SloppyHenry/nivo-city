@@ -26,7 +26,7 @@ fn street(inp: &mut Input, x0: f32, x1: f32, z: f32, y: f32, flags: i32) {
 }
 
 /// A ring of four streets (no loose ends) around (0..100, 0..100), start on it.
-fn base() -> Input {
+pub(super) fn base() -> Input {
     let mut inp = Input {
         grades: vec![0.08; 12],
         radii: vec![12.0; 12],
@@ -227,6 +227,9 @@ fn tunnel_without_exit_and_wet_portal() {
     for k in 2..6 {
         inp.pts[s.start + k][2] = 5.0;
     }
+    // No stored profile: the street follows the ground, whatever its raw heights say.
+    assert!(!has(&inp, Kind::TunnelNoExit));
+    inp.segs[last].flags |= PROFILE;
     assert!(has(&inp, Kind::TunnelNoExit));
     assert!(!has(&inp, Kind::PortalUnderWater));
     let portal = inp.pts[s.start + 1];
