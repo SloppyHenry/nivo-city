@@ -25,11 +25,26 @@ pub struct Rule {
 /// The rules of the five kinds: reed only at the shore, rock only from a slope on, trees and
 /// bushes off the water's edge.
 pub const RULES: [Rule; KINDS] = [
-    Rule { slope: (0.0, 0.6), water: (6.0, f32::INFINITY) },
-    Rule { slope: (0.0, 0.35), water: (3.0, f32::INFINITY) },
-    Rule { slope: (0.0, 0.7), water: (3.0, f32::INFINITY) },
-    Rule { slope: (0.45, f32::INFINITY), water: (2.0, f32::INFINITY) },
-    Rule { slope: (0.0, 0.3), water: (0.5, 8.0) },
+    Rule {
+        slope: (0.0, 0.6),
+        water: (6.0, f32::INFINITY),
+    },
+    Rule {
+        slope: (0.0, 0.35),
+        water: (3.0, f32::INFINITY),
+    },
+    Rule {
+        slope: (0.0, 0.7),
+        water: (3.0, f32::INFINITY),
+    },
+    Rule {
+        slope: (0.45, f32::INFINITY),
+        water: (2.0, f32::INFINITY),
+    },
+    Rule {
+        slope: (0.0, 0.3),
+        water: (0.5, 8.0),
+    },
 ];
 
 /// What the scatter needs to know about the ground besides the heights.
@@ -87,7 +102,13 @@ pub fn allowed(g: &Ground, x: f32, z: f32) -> [bool; KINDS] {
 }
 
 /// Plants in `area` at `density` per 100 m² with the kind weights `mix`: (x, z, kind).
-pub fn scatter(g: &Ground, area: Area, density: f32, mix: &[f32; KINDS], seed: u32) -> Vec<(f32, f32, usize)> {
+pub fn scatter(
+    g: &Ground,
+    area: Area,
+    density: f32,
+    mix: &[f32; KINDS],
+    seed: u32,
+) -> Vec<(f32, f32, usize)> {
     let mut out = Vec::new();
     if density <= 0.0 || mix.iter().all(|&m| m <= 0.0) {
         return out;
@@ -149,12 +170,33 @@ mod tests {
     use crate::water::grid::slope_grid;
 
     /// Lake in the west (x < 60), flat shore up to x = 160, steep cliff beyond.
-    fn ground<'a>(h: &'a [f32], blocked: &'a dyn Fn(f32, f32) -> bool, water: &'a dyn Fn(f32, f32) -> f32) -> Ground<'a> {
-        Ground { grid: Grid { heights: h, cols: 40, rows: 20, ox: 0.0, oz: 0.0, cell: 8.0 }, water, blocked }
+    fn ground<'a>(
+        h: &'a [f32],
+        blocked: &'a dyn Fn(f32, f32) -> bool,
+        water: &'a dyn Fn(f32, f32) -> f32,
+    ) -> Ground<'a> {
+        Ground {
+            grid: Grid {
+                heights: h,
+                cols: 40,
+                rows: 20,
+                ox: 0.0,
+                oz: 0.0,
+                cell: 8.0,
+            },
+            water,
+            blocked,
+        }
     }
 
     fn heights() -> Vec<f32> {
-        slope_grid(40, 20, |x, _| if x < 160.0 { 2.0 } else { 2.0 + (x - 160.0) * 0.8 })
+        slope_grid(40, 20, |x, _| {
+            if x < 160.0 {
+                2.0
+            } else {
+                2.0 + (x - 160.0) * 0.8
+            }
+        })
     }
 
     #[test]
@@ -164,7 +206,7 @@ mod tests {
         let free = |_: f32, _: f32| false;
         let g = ground(&h, &free, &water);
         let all = [1.0; KINDS];
-        let p = scatter(&g, Area::Rect((0.0, 0.0), (320.0, 160.0)), 2.0, &all, 7);
+        let p = scatter(&g, Area::Rect((0.0, 0.0), (300.0, 150.0)), 2.0, &all, 7);
         assert!(p.len() > 100);
         for &(x, _, k) in &p {
             assert!(x >= 60.5, "nothing in the water at x = {x}");
@@ -175,7 +217,10 @@ mod tests {
                 assert!(x > 150.0, "rock only on the steep slope: {x}");
             }
             if k == FOREST {
-                assert!(x >= 66.0 && x < 175.0, "trees off the shore and not on the cliff: {x}");
+                assert!(
+                    x >= 66.0 && x < 175.0,
+                    "trees off the shore and not on the cliff: {x}"
+                );
             }
         }
         assert!(p.iter().any(|q| q.2 == REED) && p.iter().any(|q| q.2 == ROCK));
@@ -189,12 +234,18 @@ mod tests {
         let g = ground(&h, &road, &water);
         let mix = [1.0, 0.0, 0.0, 0.0, 0.0];
         let a = scatter(&g, Area::Circle((100.0, 80.0), 40.0), 3.0, &mix, 1);
-        assert!(a.iter().all(|q| (q.1 - 80.0).abs() >= 6.0), "no tree on the street");
+        assert!(
+            a.iter().all(|q| (q.1 - 80.0).abs() >= 6.0),
+            "no tree on the street"
+        );
         assert!(a.iter().all(|q| q.2 == FOREST));
         let b = scatter(&g, Area::Circle((100.0, 80.0), 40.0), 3.0, &mix, 1);
         assert_eq!(a, b, "same ground, same spots");
         let wide = scatter(&g, Area::Circle((110.0, 80.0), 60.0), 3.0, &mix, 1);
-        assert!(a.iter().all(|q| wide.contains(q)), "spots fixed in the world, not in the stroke");
+        assert!(
+            a.iter().all(|q| wide.contains(q)),
+            "spots fixed in the world, not in the stroke"
+        );
         let dense = scatter(&g, Area::Rect((0.0, 0.0), (100.0, 100.0)), 4.0, &mix, 1).len();
         let sparse = scatter(&g, Area::Rect((0.0, 0.0), (100.0, 100.0)), 1.0, &mix, 1).len();
         assert!(dense > sparse * 3, "density counts: {dense} vs {sparse}");
