@@ -15,6 +15,8 @@ const OVERFLOW := 6.0
 const FALL := {"schwelle_z": -1.5, "rinne_y": [-2.0, 2.0], "oben_x": 7.2, "unten_x": 17.175}
 ## Height of the overflow from crest to foot in m.
 const DAM_H := 30.0
+## Parts sit this much above the crest height so they win against the terrain filled up to it.
+const LIFT := 0.04
 
 
 ## File of part [param name] if it exists, else "".
@@ -149,7 +151,7 @@ static func _bollards(out: Array, a: Vector2, b: Vector2, land: Vector2, y: floa
 static func _frame(p: Vector2, y: float, land: Vector2, stretch: float) -> Transform3D:
 	var x := Vector3(land.x, 0.0, land.y).normalized()
 	var z := x.cross(Vector3.UP)
-	return Transform3D(Basis(x, Vector3.UP, z * stretch), Vector3(p.x, y, p.y))
+	return Transform3D(Basis(x, Vector3.UP, z * stretch), Vector3(p.x, y + LIFT, p.y))
 
 
 static func _seg_len(pts: PackedVector2Array, i: int) -> float:

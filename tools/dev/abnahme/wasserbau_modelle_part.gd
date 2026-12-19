@@ -9,7 +9,7 @@ static func run(t: Object) -> void:
 	t.call("_check", "Modelle gesetzt", view.call("model_count") > 0, str(view.call("model_count")))
 	var spots: Dictionary = t.get("_spots")
 	if spots.has("becken"):
-		await t.call("_shot", "modell_becken", _basin_mid(t), 35.0)
+		await t.call("_shot", "modell_becken", _basin_mid(t), 60.0)
 	await _kink(t)
 	if spots.has("staumauer"):
 		await _dam_air(t)
@@ -50,10 +50,12 @@ static func _dam_air(t: Object) -> void:
 	var yaw := rad_to_deg((-down).angle() - Vector2(0.0, -1.0).angle())
 	cam.set("yaw", yaw)
 	cam.set("yaw_goal", yaw)
-	await t.call("_shot", "modell_ueberlauf", mid + down * 20.0, 45.0)
+	cam.call("_apply")
+	await t.call("_shot", "modell_ueberlauf", mid + down * 25.0, 60.0)
 	await t.call("_shot", "modell_dammkrone", mid + d * 20.0, 30.0)
 	cam.set("yaw", 0.0)
 	cam.set("yaw_goal", 0.0)
+	cam.call("_apply")
 
 
 static func _snow(t: Object, spots: Dictionary) -> void:
@@ -61,7 +63,7 @@ static func _snow(t: Object, spots: Dictionary) -> void:
 	for i: int in 200:
 		await t.process_frame
 	if spots.has("becken"):
-		await t.call("_shot", "modell_becken_schnee", _basin_mid(t), 35.0)
+		await t.call("_shot", "modell_becken_schnee", _basin_mid(t), 60.0)
 	RenderingServer.global_shader_parameter_set(&"weather", Vector4.ZERO)
 	for i: int in 200:
 		await t.process_frame
