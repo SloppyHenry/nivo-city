@@ -3,7 +3,7 @@ extends "res://tools/dev/abnahme/p17_run.gd"
 ## border), the border in the game (scenery, soft border), "Hier starten" and "Veröffentlichen"
 ## against a mocked admin service. Each part once with mouse/keys and once with the gamepad.
 ## Steam Deck profile: environment variable SteamDeck=1 (the window stays as it is).
-##   godot --path . --script tools/dev/abnahme/p17_karte_einstellungen.gd
+##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/p17_karte_einstellungen.gd
 ## Output "P17 ok|FEHLER <Name>", pictures in .tmp/shots/p17_*.png, last line "P17 ERGEBNIS n/m".
 
 const Parts := preload("res://tools/dev/abnahme/p17_parts.gd")

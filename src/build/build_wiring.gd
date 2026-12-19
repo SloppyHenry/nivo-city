@@ -57,7 +57,6 @@ static func dock(m: BuildMode) -> void:
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(m.daylight.toggle)
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
-	m.maps.publish.show_findings = m.b6.request_check
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
 	)
@@ -155,5 +154,6 @@ static func map_action(m: BuildMode, key: String) -> void:
 		play_here(m)
 	elif key == "publish":
 		m.roads.save()
+		m.maps.publish.show_findings = m.b6.request_check
 		if not m.maps.open_publish(m.b6.check_now()):
 			m.dock.set_status("Zum Veröffentlichen die Karte erst unter einem Namen speichern.")

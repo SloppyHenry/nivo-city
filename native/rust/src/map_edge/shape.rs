@@ -39,7 +39,9 @@ fn weight(f: &Field, ix: i32, iz: i32, width: f32) -> Option<f32> {
     if d >= width {
         return None;
     }
-    Some(smoothstep(0.0, 1.0, 1.0 - d / width))
+    // The outermost cells (center half a cell inside) reach the full target.
+    let inner = (d - 0.5 * f.cell).max(0.0);
+    Some(smoothstep(0.0, 1.0, 1.0 - inner / width))
 }
 
 /// Shapes the border strip of `h` (cells under roads stay: a causeway into the sea, a pass
