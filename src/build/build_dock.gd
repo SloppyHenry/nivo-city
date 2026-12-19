@@ -32,6 +32,8 @@ const TOOLS: Array = [
 	[&"green", "Grün & Deko", &"tree", 0, false],
 	[&"terrain", "Gelände", &"terrain", 1, false],
 	[&"water", "Wasser", &"water", 1, true],
+	[&"zones", "Zonen", &"layers", 1, true],
+	[&"places", "Orte", &"map", 2, true],
 	[&"start", "Spielerstart", &"flag", 2, false],
 	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
 	[&"demolish", "Abreißen", &"trash", 2, false],
@@ -125,6 +127,7 @@ func _fit() -> void:
 	var w := size.x - 2.0 * BuildDockLayout.MARGIN
 	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
 	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
+	tools.fit(size.y - BuildDockLayout.SIDE_TOP - BuildDockLayout.BOTTOM - 8.0)
 
 
 func _on_card(tool_id: StringName, key: String) -> void:
