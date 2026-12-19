@@ -72,7 +72,7 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	var furniture := _build_decor(graph, buildings, blocked, rng)
+	var furniture := _build_decor(graph, blocked, rng)
 	_furniture = furniture
 	var places := CityPlaces.collect(_with_kit(buildings), furniture)
 	walks = GraphSidewalks.build(graph, traffic_layout)
@@ -89,32 +89,24 @@ func build(
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
 
-## Street furniture and neon signs: for the image only, after the first frame. The server plans
+## Street furniture: for the image only, after the first frame. The server plans
 ## them anyway so that [param rng] has the same state afterwards as in the game. Returns
 ## the furniture plan (people stop by benches, stops …).
 func _build_decor(
-	graph: StreetGraph,
-	buildings: Array[GlbPlacement],
-	blocked: Array[Vector3],
-	rng: RandomNumberGenerator
+	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
-	var sign_plan := GraphSignPlanner.plan(graph, buildings, rng, Settings.data.display.language)
 	if server:
 		return specs
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
 	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
-	var signs := NeonSigns.new()
-	signs.name = "NeonSigns"
-	add_child(signs)
-	_deferred.append(signs.build.bind(sign_plan, BATCH_CELL))
 	return specs
 
 
 ## Only lights, lane network and cars anew (build mode after street changes). Lamps, furniture,
-## signs and the citizens (with their old light control) stay in place.
+## and the citizens (with their old light control) stay in place.
 func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	for c: Node in get_children():
 		if c is TrafficLights or c == vehicles:

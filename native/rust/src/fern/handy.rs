@@ -78,24 +78,48 @@ pub fn link_von(g: &GastgeberRef) -> String {
     )
 }
 
-/// Answers the phone's first stream; with the right key the stream becomes a [`Leitung`].
+/// Answers the phone's first stream; with a valid account token or the right key the stream
+/// becomes a [`Leitung`].
 pub(super) async fn annehmen(
+    g: &GastgeberRef,
+    conn: Connection,
+    s: SendStream,
+    r: RecvStream,
+    anfrage: &Value,
+) -> std::io::Result<()> {
+    // First choice: the Nivo account (token); the key pairing remains for offline use.
+    if let Some(token) = anfrage["token"].as_str() {
+        let z = sperre(&g.konto).clone();
+        let hallo = match super::konto::pruefen(&z, token, &g.id, super::jetzt()) {
+            Ok((konto, nick)) => json!({"ok": true, "konto": konto, "nick": nick, "name": z.name}),
+            Err(text) => json!({"ok": false, "text": text}),
+        };
+        return zulassen(g, conn, s, r, hallo).await;
+    }
+    let gegeben = anfrage["schluessel"].as_str().unwrap_or("");
+    let kopplung = sperre(&g.handy).clone();
+    let hallo = match kopplung.filter(|k| gleich(gegeben, &k.schluessel)) {
+        Some(k) => json!({"ok": true, "konto": k.konto, "nick": k.nick, "name": k.name}),
+        None => json!({"ok": false, "text": FALSCH_TEXT}),
+    };
+    zulassen(g, conn, s, r, hallo).await
+}
+
+/// Sends [param hallo]; on `ok` the stream becomes a [`Leitung`], otherwise the connection ends.
+async fn zulassen(
     g: &GastgeberRef,
     conn: Connection,
     mut s: SendStream,
     r: RecvStream,
-    anfrage: &Value,
+    hallo: Value,
 ) -> std::io::Result<()> {
-    let gegeben = anfrage["schluessel"].as_str().unwrap_or("");
-    let kopplung = sperre(&g.handy).clone();
-    let Some(k) = kopplung.filter(|k| gleich(gegeben, &k.schluessel)) else {
-        json_schreiben(&mut s, &json!({"ok": false, "text": FALSCH_TEXT})).await?;
+    if hallo["ok"] != json!(true) {
+        json_schreiben(&mut s, &hallo).await?;
         let _ = s.finish();
         tokio::time::sleep(Duration::from_millis(300)).await;
         conn.close(1u32.into(), b"kein Zugang");
         return Ok(());
-    };
-    let hallo = json!({"ok": true, "konto": k.konto, "nick": k.nick, "name": k.name});
+    }
     json_schreiben(&mut s, &hallo).await?;
     let l = Leitung::angenommen(conn, s, r, g.endpoint.clone());
     sperre(&g.handys).push(l);

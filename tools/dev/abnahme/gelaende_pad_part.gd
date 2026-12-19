@@ -1,6 +1,6 @@
 extends RefCounted
 ## Part of `gelaende_werkzeuge_test.gd`: the terrain bar with the gamepad only (D-pad into the
-## bar, brush name while focused, A picks, − / + change the size, "Generator" folds open, B
+## bar, brush name while focused, A picks, − / + change the size, "Generator" opens the dialog, B
 ## leaves) and in the Steam Deck profile (ui_scale 1.5 at 1280×800 without overflow).
 ## Untyped like the other window runs.
 
@@ -29,7 +29,8 @@ static func run(test: Object) -> void:
 	test.call("_check", "Pad: + vergrößert den Pinsel", r1 > r0, "%.0f -> %.0f" % [r0, r1])
 	await _focus_to(test, dock, "Generator")
 	await _button(test, JOY_BUTTON_A)
-	test.call("_check", "Pad: „Generator“ klappt auf", bar.get("_gen_row").visible)
+	var dlg: Control = t.get("landscape").get("dialog")
+	test.call("_check", "Pad: „Generator“ öffnet den Dialog", dlg.visible)
 	await test.call("_shot", "pad_leiste")
 	await _button(test, JOY_BUTTON_A)
 	await _button(test, JOY_BUTTON_B)
@@ -37,8 +38,8 @@ static func run(test: Object) -> void:
 	await _deck(test, dock, bar)
 
 
-## Steam Deck profile: 1280×800, frame scaled by 1.5; the bar (also with the generator row
-## open) must stay inside the window.
+## Steam Deck profile: 1280×800, frame scaled by 1.5; the bar and the generator dialog
+## must stay inside the window.
 static func _deck(test: Object, dock: Node, bar: Control) -> void:
 	var win := DisplayServer.window_get_size()
 	DisplayServer.window_set_size(Vector2i(1280, 800))
@@ -47,11 +48,12 @@ static func _deck(test: Object, dock: Node, bar: Control) -> void:
 	await test.call("_frames", 20)
 	test.call("_check", "Deck: Leiste passt", _fits(bar), _edges(bar))
 	await test.call("_shot", "deck_leiste")
-	bar.call("_toggle_gen")
+	var dlg: Control = test.get("_bm").get("terrain").get("landscape").get("dialog")
+	dlg.call("open")
 	await test.call("_frames", 10)
-	test.call("_check", "Deck: Leiste mit Generator passt", _fits(bar), _edges(bar))
+	test.call("_check", "Deck: Generator-Dialog passt", _fits(dlg), _edges(dlg))
 	await test.call("_shot", "deck_generator")
-	bar.call("_toggle_gen")
+	dlg.call("close")
 	dock.set("ui_scale", 1.0)
 	DisplayServer.window_set_size(win)
 	dock.call("_fit")

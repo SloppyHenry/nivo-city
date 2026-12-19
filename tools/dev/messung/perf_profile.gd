@@ -74,11 +74,7 @@ func _collect() -> void:
 		var kind := "Markierungen" if label.begins_with("Markierung") else "Straßen/Boden"
 		_add(groups, kind, child)
 	for child: Node in _scene.get_node("CityLife").get_children():
-		if child.name == &"NeonSigns":
-			for part: Node in child.get_children():
-				var text := "Schilder Text" if part is Label3D else "Schilder Körper/Bänder"
-				_add(groups, text, part)
-		elif child is Node3D:
+		if child is Node3D:
 			_add(groups, String(child.name), child)
 	if _dump:
 		for k: String in groups:

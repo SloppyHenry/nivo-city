@@ -9,14 +9,14 @@ const PRESETS: Dictionary = {
 		"min_dist": 4.0,
 		"mix":
 		{
-			"baeume/kugelahorn_s0": 1.0,
-			"baeume/haengebirke_s0": 1.0,
-			"baeume/stadtlinde_s0": 1.0,
-			"baeume/stadtplatane_s0": 1.0,
-			"baeume/laubeiche_s0": 1.0,
-			"buesche/kugelbusch": 1.0,
-			"buesche/flieder": 1.0,
-			"gras/grasbuechel_wild": 1.0
+			"baeume/ahorn_s0": 1.0,
+			"baeume/birke_s0": 1.0,
+			"baeume/linde_s0": 1.0,
+			"baeume/platane_s0": 1.0,
+			"baeume/eiche_s0": 1.0,
+			"buesche/kugelbusch_s0": 1.0,
+			"buesche/flieder_s0": 1.0,
+			"gras/grasbuechel_wild_s0": 1.0
 		},
 		"ground": "wiese",
 		"shape": "polygon"
@@ -27,10 +27,10 @@ const PRESETS: Dictionary = {
 		"min_dist": 3.0,
 		"mix":
 		{
-			"baeume/fichte_s0": 1.0,
-			"baeume/hohe_kiefer_s0": 1.0,
-			"baeume/haengebirke_s0": 1.0,
-			"baeume/knorriger_baum_s0": 0.3
+			"baeume/tanne_mittel_s0": 1.0,
+			"baeume/schirmkiefer_s0": 1.0,
+			"baeume/birke_s0": 1.0,
+			"baeume/tanne_gross_s0": 0.5
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -41,13 +41,13 @@ const PRESETS: Dictionary = {
 		"min_dist": 2.0,
 		"mix":
 		{
-			"gras/grasbuechel_wild": 1.0,
-			"gras/grasbuechel_lang": 1.0,
-			"gras/ziergras": 1.0,
-			"gras/klee": 1.0,
-			"blumen/margeriten": 1.0,
-			"blumen/tulpen": 1.0,
-			"blumen/lavendel": 1.0
+			"gras/grasbuechel_wild_s0": 1.0,
+			"gras/grasbuechel_lang_s0": 1.0,
+			"gras/ziergras_s0": 1.0,
+			"gras/klee_s0": 1.0,
+			"blumen/margeriten_s0": 1.0,
+			"blumen/tulpen_s0": 1.0,
+			"blumen/lavendel_s0": 1.0
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -56,8 +56,7 @@ const PRESETS: Dictionary = {
 	{
 		"density": 0.0,
 		"min_dist": 10.0,
-		"mix":
-		{"baeume/stadtlinde_s0": 1.0, "baeume/stadtplatane_s0": 1.0, "baeume/kugelahorn_s0": 1.0},
+		"mix": {"baeume/linde_s0": 1.0, "baeume/platane_s0": 1.0, "baeume/ahorn_s0": 1.0},
 		"ground": "keiner",
 		"shape": "line"
 	},
@@ -65,7 +64,7 @@ const PRESETS: Dictionary = {
 	{
 		"density": 0.0,
 		"min_dist": 2.0,
-		"mix": {"buesche/hecke_gerade": 1.0},
+		"mix": {"buesche/hecke_gerade_s0": 1.0},
 		"ground": "keiner",
 		"shape": "line"
 	}

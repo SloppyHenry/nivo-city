@@ -10,6 +10,8 @@ extends Node
 const DIR := "user://handy"
 const KEY_FILE := "iroh.key"
 const PAIRING_FILE := "kopplung.txt"
+## Coordinator key for account tokens, kept for starts without internet.
+const COORDINATOR_KEY_FILE := "koordinator.key"
 const NATIVE := &"IrohServer"
 ## Closed state of the Rust `IrohLink`.
 const CLOSED := 4
@@ -52,8 +54,29 @@ func start() -> String:
 		_native = null
 		return problem
 	_apply(_stored_key())
+	var cache := ProjectSettings.globalize_path(DIR.path_join(COORDINATOR_KEY_FILE))
+	_native.call(&"load_account_key", FernAddress.coordinator(), cache)
+	refresh_account()
 	active = self
 	return ""
+
+
+## The Nivo account logged in at this game ([CentralLogin]) may connect its phone app with a
+## token (first choice; the key pairing stays for games without internet). Also reports this
+## game as the account's place, so the app finds it.
+func refresh_account() -> void:
+	if _native == null:
+		return
+	var device := CentralLogin.read()
+	var konto := str(device.get("konto", ""))
+	_native.call(&"set_account", konto, str(device.get("nick", "")), GAME_NAME)
+	if konto.is_empty():
+		return
+	var where: Variant = JSON.parse_string(str(_native.call(&"phone_target_json")))
+	if where is Dictionary and (where as Dictionary).has("ziel"):
+		var place: Dictionary = where
+		place["name"] = GAME_NAME
+		NivoPlace.report(get_tree(), place)
 
 
 func is_running() -> bool:
@@ -89,6 +112,7 @@ func stop() -> void:
 		_native = null
 	if active == self:
 		active = null
+		NivoPlace.report(get_tree(), {})
 
 
 func _exit_tree() -> void:

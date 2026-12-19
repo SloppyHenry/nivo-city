@@ -12,15 +12,12 @@ const CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Soft-voxel street trees; `_s0` = no snow, [TreeSnow] swaps to _s1.._s3 as snow settles.
+## Macro-voxel street trees; `_s0` = no snow, [TreeSnow] swaps to _s1.._s3 as snow settles.
 const TREES: Array[String] = [
-	"baeume/stadtlinde_s0",
-	"baeume/stadtplatane_s0",
-	"baeume/kugelahorn_s0",
-	"baeume/zierkirsche_s0"
+	"baeume/linde_s0", "baeume/platane_s0", "baeume/ahorn_s0", "baeume/strassenbaum_s0"
 ]
-const MEDIAN_TREE := "baeume/stadtlinde_s0"
-const MEDIAN_BUSH := "buesche/kugelbusch"
+const MEDIAN_TREE := "baeume/linde_s0"
+const MEDIAN_BUSH := "buesche/kugelbusch_s0"
 ## Distance of the tree axis from the curb (m), a bit farther than the lamps.
 const CURB_INSET := 1.0
 ## Median: tree spacing (m) and free space at the ends (m).

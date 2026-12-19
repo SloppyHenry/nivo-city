@@ -32,3 +32,23 @@ const THUNDER_DB: float = -4.0
 const ENGINE_DB: float = -10.0
 const BUILD_DB: float = -10.0
 const STEP_DB: float = -14.0
+
+## Ambience per district ([DistrictAmbience]): loops and rare single sounds.
+const AMB_TRAFFIC: String = "res://assets/audio/sfx/ambience/traffic.wav"
+const AMB_CROWD: String = "res://assets/audio/sfx/ambience/crowd.wav"
+const AMB_RESIDENTIAL: String = "res://assets/audio/sfx/ambience/residential.wav"
+const AMB_INDUSTRY: String = "res://assets/audio/sfx/ambience/industry.wav"
+const AMB_CRICKETS: String = "res://assets/audio/sfx/ambience/crickets.wav"
+const AMB_BIRDS: String = "res://assets/audio/sfx/ambience/birds.wav"
+const AMB_WATER: String = "res://assets/audio/sfx/ambience/water.wav"
+const AMB_TRAIN: String = "res://assets/audio/sfx/ambience/train_far.wav"
+const AMB_SHIP_HORN: String = "res://assets/audio/sfx/ambience/ship_horn_far.wav"
+const AMB_OWL: String = "res://assets/audio/sfx/ambience/owl.wav"
+## Single sounds of the district ambience, at full level (far away, under the loops).
+const AMB_EVENT_DB: float = -18.0
+
+## Shops: door chime, till, vending machine (synthetic, tools/gen_shop_audio.py).
+const SHOP_BELL: String = "res://assets/audio/sfx/shop_bell.wav"
+const SHOP_TILL: String = "res://assets/audio/sfx/shop_till.wav"
+const VENDING_CLUNK: String = "res://assets/audio/sfx/vending_clunk.wav"
+const SHOP_DB: float = -12.0

@@ -26,6 +26,9 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 argon2 = "0.5"
 sha2 = "0.10"
 hex = "0.4"
+# Nivo account tokens of the coordinator (phone app with the account, fern/konto.rs).
+ed25519-dalek = "3"
+base64 = "0.22"
 data-encoding = "2"
 rand = "0.8"
 qrcode = { version = "0.14", default-features = false }

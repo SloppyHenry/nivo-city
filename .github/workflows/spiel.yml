@@ -15,12 +15,36 @@ env:
 jobs:
   # Rust extension (native/) per target platform; export and server-image put the
   # libraries into native/bin so Godot includes them in the packages.
+  # Linux targets build in Debian Bookworm (glibc 2.36) so the binaries run on
+  # debian:bookworm-slim (dedicated server), Raspberry Pi OS and SteamOS.
+  native-linux:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, out: libnivo_city_native.x86_64.so }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, out: libnivo_city_native.arm64.so }
+    runs-on: ${{ matrix.os }}
+    container: rust:1-bookworm
+    defaults: { run: { shell: bash, working-directory: native/rust } }
+    steps:
+      - uses: actions/checkout@v4
+        # The music and interior lists are compiled into the library (include_str!).
+        with: { sparse-checkout: "native\nresources/musik\nresources/interiors" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: native/rust, key: "bookworm-${{ matrix.target }}" }
+      - name: Build
+        env: { TARGET: "${{ matrix.target }}", OUT: "${{ matrix.out }}" }
+        run: |
+          mkdir -p out
+          cargo build --release --locked --target "$TARGET"
+          cp "target/$TARGET/release/libnivo_city_native.so" "out/$OUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: "native-${{ matrix.target }}", path: native/rust/out/* }
+
   native:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, out: libnivo_city_native.x86_64.so, lib: libnivo_city_native.so }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, out: libnivo_city_native.arm64.so, lib: libnivo_city_native.so }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, out: nivo_city_native.dll, lib: nivo_city_native.dll }
           # Both macOS targets on one runner: arm64 runners are often short, one job waits once.
           - { os: macos-latest, target: aarch64-apple-darwin x86_64-apple-darwin, out: arm64.dylib x86_64.dylib, lib: libnivo_city_native.dylib, name: apple-darwin }
@@ -46,7 +70,7 @@ jobs:
 
   # macOS needs a universal library (arm64 + x86_64) under one name.
   native-bin:
-    needs: native
+    needs: [native, native-linux]
     runs-on: macos-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -142,7 +166,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "tools/release\nassets/icons\nproject.godot" }
+        with: { sparse-checkout: "tools/release\nassets/icons\nassets/logo\nproject.godot" }
       - uses: actions/download-artifact@v4
         with: { name: macos-roh, path: build/client/macos }
       - run: |

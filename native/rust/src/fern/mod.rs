@@ -4,6 +4,7 @@
 pub mod aufloesen;
 pub mod gastgeber;
 pub mod handy;
+pub mod konto;
 pub mod lan;
 pub mod leitung;
 pub mod melden;

@@ -5,6 +5,9 @@
 //! bindings are `MobilNative` and `TaxiRideNative`.
 
 pub mod netz;
+pub mod parken;
+#[cfg(test)]
+mod parken_tests;
 pub mod plan;
 pub mod route;
 pub mod saeulen;
@@ -27,6 +30,9 @@ pub struct MobilNative {
     plan: Option<plan::Plan>,
     saeulen: Vec<saeulen::Saeule>,
     staende: Vec<taxi::Stand>,
+    /// Kerbside spots, built on first use; points they keep clear of.
+    parkplaetze: Option<Vec<parken::Stellplatz>>,
+    frei: Vec<netz::Punkt>,
 }
 
 #[godot_api]
@@ -44,6 +50,8 @@ impl MobilNative {
         } else {
             taxi_marken::staende(&self.netz, &marken)
         };
+        self.frei = frei_halten(&self.saeulen, &self.staende, &v["haltepunkte"]);
+        self.parkplaetze = None;
         self.plan = None;
         self.netz.kanten.len() as i64
     }
@@ -124,6 +132,47 @@ impl MobilNative {
         Self::als_text(taxi::fahrt(&self.netz, (from_x, from_z), (to_x, to_z)))
     }
 
+    /// Kerbside spots occupied at hour `hour` (0..24) and `density` (percent, server setting
+    /// `parken_dichte`) `[{x, z, yaw, k, r, art}]`; `seed` so every machine parks the same cars.
+    #[func]
+    fn parked_cars(&mut self, hour: f64, seed: i64, density: f64) -> GString {
+        let alle = self.parkplaetze(seed);
+        let belegt: Vec<_> = alle
+            .iter()
+            .filter(|p| parken::belegt(p, hour, density))
+            .collect();
+        GString::from(&json!(belegt).to_string())
+    }
+
+    /// The kerb spot closest to (x, z) within `max` m that stays free at `density`: `[x, z, yaw]`, empty if none.
+    #[func]
+    fn free_kerb_spot(
+        &mut self,
+        x: f64,
+        z: f64,
+        max: f64,
+        seed: i64,
+        density: f64,
+    ) -> PackedFloat64Array {
+        let alle = self.parkplaetze(seed);
+        match parken::freier_bei(alle, (x, z), max, density) {
+            Some(p) => PackedFloat64Array::from(&[p.x, p.z, p.yaw][..]),
+            None => PackedFloat64Array::new(),
+        }
+    }
+
+    /// Default of the server setting `parken_dichte` in percent.
+    #[func]
+    fn parking_density() -> f64 {
+        parken::STANDARD_DICHTE
+    }
+
+    fn parkplaetze(&mut self, seed: i64) -> &Vec<parken::Stellplatz> {
+        let (netz, frei) = (&self.netz, &self.frei);
+        self.parkplaetze
+            .get_or_insert_with(|| parken::plaetze(netz, frei, seed as u64))
+    }
+
     fn als_text(r: Option<taxi_weg::Weg>) -> GString {
         r.map_or_else(GString::new, |r| GString::from(&json!(r).to_string()))
     }
@@ -188,4 +237,23 @@ impl MobilNative {
         let (da, weg) = (route::angekommen(d, rest), route::abseits(d));
         PackedFloat64Array::from(&[d, rest, f64::from(u8::from(da)), f64::from(u8::from(weg))][..])
     }
+}
+
+/// Points the parked cars keep clear of: stations, taxi stands and every stop marked in the map.
+fn frei_halten(
+    saeulen: &[saeulen::Saeule],
+    staende: &[taxi::Stand],
+    marken: &Value,
+) -> Vec<netz::Punkt> {
+    let mut out: Vec<netz::Punkt> = saeulen.iter().map(|s| (s.x, s.z)).collect();
+    for s in staende {
+        out.push((s.x, s.z));
+        out.extend(s.plaetze.iter().map(|p| (p.x, p.z)));
+    }
+    for m in marken.as_array().into_iter().flatten() {
+        if let (Some(x), Some(z)) = (m["x"].as_f64(), m["z"].as_f64()) {
+            out.push((x, z));
+        }
+    }
+    out
 }

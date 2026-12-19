@@ -42,6 +42,16 @@ static func forget(server: String) -> bool:
 	return not all.erase(server) or _write(all)
 
 
+## Forgets all sessions of central accounts (`k<number>`) on logging out of the Nivo account.
+static func forget_central() -> bool:
+	var all := _all()
+	for key: Variant in all.keys():
+		var e: Variant = all[key]
+		if e is Dictionary and JoinRules.is_central_id(str((e as Dictionary).get("konto", ""))):
+			all.erase(key)
+	return _write(all)
+
+
 static func _all() -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null or f.get_length() > MAX_BYTES:

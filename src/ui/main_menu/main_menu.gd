@@ -53,8 +53,33 @@ func _ready() -> void:
 	# silently (the account's saves), otherwise the storage without an account applies.
 	# Logging in is only required in multiplayer ([MultiplayerScreen]).
 	LocalAccounts.resume()
+	NivoPlace.report(get_tree(), {})  # back in the menu: no longer in a game
 	MainMenuChrome.add_tagline(self, _logo)
-	MainMenuChrome.add_player_card(self)
+	_add_card()
+
+
+## Player card at the bottom left; without a Nivo account a click opens the login.
+func _add_card() -> void:
+	var card := MainMenuChrome.add_player_card(self)
+	card.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var mb := event as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				_on_card_pressed(card)
+	)
+
+
+func _on_card_pressed(card: Control) -> void:
+	if SceneRouter.is_busy() or not CentralLogin.read().is_empty():
+		return
+	var login := LoginScreen.central(FernAddress.coordinator(), "", "", 0)
+	login.signed_in.connect(
+		func(_r: Dictionary) -> void:
+			login.closed.emit()
+			card.queue_free()
+			_add_card()
+	)
+	_open_overlay(login, _multi)
 
 
 ## Shows the hint from the last session (connection lost) once.

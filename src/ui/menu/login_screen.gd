@@ -198,6 +198,10 @@ func _local_problem() -> Dictionary:
 		var problem := AccountRules.registration_problem(
 			text.call("nick"), text.call("email"), text.call("passwort"), text.call("bestaetigung")
 		)
+		if problem.is_empty() and coordinator and str(text.call("email")).strip_edges().is_empty():
+			return {
+				"feld": "email", "text": "Bitte eine E-Mail-Adresse angeben, sie wird bestätigt."
+			}
 		if problem.is_empty() and coordinator and not privacy.button_pressed:
 			return {"feld": "", "text": "Bitte den Datenschutzhinweis bestätigen."}
 		return problem
@@ -227,15 +231,35 @@ func _on_finished(result: Dictionary) -> void:
 	if _client != null:
 		_client.queue_free()
 		_client = null
+	if coordinator and bool(result.get("bestaetigen", false)):
+		_confirm_email(str(result.get("nick", "")))
+		return
 	if not result.has("konto") or result.has("feld"):
 		status.text = ""
 		show_error(str(result.get("feld", "")), str(result.get("text", "")))
 		return
 	for key: String in ["passwort", "bestaetigung"]:
 		(edits[key] as LineEdit).text = ""
-	if stay.button_pressed:
+	if stay.button_pressed and not (coordinator and target.is_empty()):
 		SessionStore.store(_server, result)
 	signed_in.emit(result)
+
+
+## Unconfirmed Nivo account: enter the code, then log in again (now with a server token).
+func _confirm_email(nick: String) -> void:
+	if register_mode:
+		(edits["kennung"] as LineEdit).text = (edits["nick"] as LineEdit).text
+	var who := nick if not nick.is_empty() else (edits["kennung"] as LineEdit).text.strip_edges()
+	status.text = "Bitte die E-Mail-Adresse bestätigen."
+	var screen := AccountCodeScreen.confirm_central(konten_url, who)
+	screen.closed.connect(screen.queue_free)
+	screen.done.connect(
+		func(_r: Dictionary) -> void:
+			screen.queue_free()
+			show_mode(false)
+			_on_submit()
+	)
+	add_child(screen)
 
 
 func _field(key: String, label: String, length: int, allowed := "", secret := false) -> void:
