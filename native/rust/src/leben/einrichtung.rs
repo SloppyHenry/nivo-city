@@ -108,6 +108,8 @@ pub struct Wohnungen {
     pub ziele: BTreeMap<String, Vec<String>>,
     /// Saved templates per player (`einrichtung_vorlage.rs`).
     pub vorlagen: BTreeMap<String, Vec<super::einrichtung_vorlage::Vorlage>>,
+    /// Daily offer pieces each player bought today (`einrichtung_sammeln.rs`).
+    pub tageskauf: BTreeMap<String, super::einrichtung_sammeln::Tageskauf>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -213,6 +215,7 @@ fn leerer_stand(typ: &str) -> WohnungStand {
 pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen {
         vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
+        tageskauf: super::einrichtung_sammeln::lesen(raw.get("tageskauf")),
         ..Wohnungen::default()
     };
     for (owner, val) in raw
@@ -461,25 +464,36 @@ pub fn anwenden(
         return r;
     }
     let aktion = &super::einrichtung_vorlagen_akt::mit_vorlage(w, &spieler, art, aktion)?;
+    if art == "tageskauf" {
+        super::einrichtung_sammeln::vorpruefen(w, &spieler, aktion)?;
+    }
     let mut l = w.lager.remove(&spieler).unwrap_or_default();
     let vorher = l.clone();
     let mut bericht = Value::Null;
     let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l, &mut bericht);
-    let l = if res.is_ok() { l } else { vorher };
-    if !l.is_empty() {
-        w.lager.insert(spieler.clone(), l.clone());
-    }
     let ziele = match &res {
         Ok((stand, _, _)) => {
             let mut schon = w.ziele.remove(&spieler).unwrap_or_default();
             let neu = super::einrichtung_ziele::neue(stand, &mut schon);
+            for z in &neu {
+                if let Some(t) = z.get("stueck").and_then(Value::as_str) {
+                    lager::legen(&mut l, t, "standard", 1);
+                }
+            }
             if !schon.is_empty() {
-                w.ziele.insert(spieler, schon);
+                w.ziele.insert(spieler.clone(), schon);
+            }
+            if art == "tageskauf" {
+                super::einrichtung_sammeln::merken(w, &spieler, aktion);
             }
             neu
         }
         Err(_) => Vec::new(),
     };
+    let l = if res.is_ok() { l } else { vorher };
+    if !l.is_empty() {
+        w.lager.insert(spieler.clone(), l.clone());
+    }
     res.map(|(stand, kosten, erstattung)| Ergebnis {
         stand,
         kosten,
@@ -540,6 +554,7 @@ fn anwenden_mit(
             *bericht = b;
             (k, 0)
         }
+        "tageskauf" => (super::einrichtung_sammeln::kaufen(l, aktion, bar)?, 0),
         "paket_kaufen" => {
             let id = aktion.get("paket").and_then(Value::as_str).unwrap_or("");
             (super::einrichtung_pakete::kaufen(l, id, bar)?, 0)

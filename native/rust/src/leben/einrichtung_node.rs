@@ -281,6 +281,18 @@ impl HomeNative {
         encode(&v)
     }
 
+    /// Daily offer, collection overview and trophies of `player` on day `day`
+    /// (`einrichtung_sammeln.rs`): `{tagesangebot, stile, besessen, gesamt, trophaeen}`.
+    #[func]
+    fn collection(raw: GString, player: GString, day: i64) -> GString {
+        let w = parse(&raw);
+        encode(&super::einrichtung_sammeln::uebersicht(
+            &w,
+            &player.to_string(),
+            day,
+        ))
+    }
+
     /// Visit action on home `key` of `owner` (`einrichtung_besuch.rs`): `klingeln` (by
     /// `visitor`, `contact`: in the owner's contacts), `einlassen` (owner lets `visitor` in),
     /// `recht` (`value`: `nur_ich`/`kontakte`/`alle`), `bewerten` (`value`: stars), `darf`

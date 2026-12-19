@@ -10,6 +10,7 @@ static func show(ctx: HomeEditorCtx, cb: Dictionary) -> void:
 	ctx.dock.value_panel.show_value(ctx.state.get("wohnwert", {}))
 	ctx.dock.template_panel.show_for(ctx)
 	ctx.dock.mood_panel.show_for(ctx)
+	ctx.dock.collection_panel.show_for(ctx)
 	var panel := ctx.dock.props
 	if not ctx.wall_uid.is_empty():
 		_wall(ctx, panel, cb)

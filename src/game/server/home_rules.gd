@@ -167,6 +167,15 @@ static func home_value(homes: Dictionary, key: String, player: String) -> Dictio
 	return _parse(ClassDB.class_call_static(NATIVE, &"home_value", raw, key, player))
 
 
+## Daily offer, collection overview and trophies of [param player] on day [param day]
+## (`einrichtung_sammeln.rs`): `{tagesangebot, stile, besessen, gesamt, trophaeen}`.
+static func collection(homes: Dictionary, player: String, day: int) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"collection"):
+		return {}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"collection", raw, player, day))
+
+
 ## Visit [param action] on [param owner]'s home (`einrichtung_besuch.rs`):
 ## `{wohnungen, stand, herein, erste, fehler}`.
 static func visit(

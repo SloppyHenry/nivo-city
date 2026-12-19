@@ -6,6 +6,7 @@ extends RefCounted
 ## gives the owner standing.
 
 const WHY_GOAL := "einrichtungsziel"
+const SECONDS_PER_DAY := 86400
 
 
 ## Puts the home value of [param key] (goals of [param player_id]) into the state of
@@ -17,6 +18,10 @@ static func attach(core: ServerCore, reply: Dictionary, key: String, player_id: 
 		(reply["stand"] as Dictionary)["wohnwert"] = value
 		var all: Dictionary = core.homes_state.get("vorlagen", {})
 		(reply["stand"] as Dictionary)["vorlagen"] = all.get(player_id, [])
+		var day := int(core.wall_clock.call()) / SECONDS_PER_DAY
+		(reply["stand"] as Dictionary)["sammlung"] = HomeRules.collection(
+			core.homes_state, player_id, day
+		)
 
 
 ## Pays the reward of every goal in [param goals] `[{id, name, belohnung}]`.

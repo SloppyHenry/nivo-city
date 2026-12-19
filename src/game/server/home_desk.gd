@@ -12,6 +12,7 @@ const ROOM_KEPT := [
 	"lager_verkaufen",
 	"sitzung_ende",
 	"paket_kaufen",
+	"tageskauf",
 	"vorlage_speichern",
 	"vorlage_loeschen",
 	"vorlage_teilen",
@@ -75,6 +76,9 @@ static func _change(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> 
 	var action: Dictionary = msg["aktion"]
 	if str(action.get("art", "")) == "vorlage_teilen" and not _is_contact(player, action):
 		return [GameMessage.error(ERR_HOME, "Teilen geht nur mit Kontakten", msg)]
+	if str(action.get("art", "")) == "tageskauf":
+		# The server's day decides which offer is valid, never the client.
+		action["tag"] = int(core.wall_clock.call()) / HomeValueDesk.SECONDS_PER_DAY
 	if str(action.get("art", "")) == "kaufen":
 		# Here only online; the furniture shop buys through [ShopDesk] at the counter.
 		action["weg"] = "online"

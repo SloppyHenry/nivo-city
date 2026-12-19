@@ -21,6 +21,13 @@ pub const ZIELE: &[(&str, &str, i64)] = &[
     ("wohnwert_80", "Wohnwert 80", 600),
 ];
 
+/// Reward pieces (goal id, catalog piece) that go into the storage once with the goal.
+pub const STUECKE: &[(&str, &str)] = &[
+    ("gemuetlich", "lampe_planeten_mobile"),
+    ("wohnwert_50", "aquarium_neon"),
+    ("wohnwert_80", "lampe_dna_helix"),
+];
+
 /// Goals `stand` fulfils now.
 pub fn erfuellt(stand: &WohnungStand) -> Vec<&'static str> {
     let eigene: Vec<(&str, bool)> = stand
@@ -59,7 +66,11 @@ pub fn neue(stand: &WohnungStand, schon: &mut Vec<String>) -> Vec<Value> {
         }
         schon.push(id.to_string());
         if let Some((_, name, lohn)) = ZIELE.iter().find(|z| z.0 == id) {
-            out.push(json!({"id": id, "name": name, "belohnung": lohn}));
+            let mut z = json!({"id": id, "name": name, "belohnung": lohn});
+            if let Some((_, teil)) = STUECKE.iter().find(|s| s.0 == id) {
+                z["stueck"] = json!(teil);
+            }
+            out.push(z);
         }
     }
     out
