@@ -10,6 +10,8 @@ const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
 const SCHNEE := "_schnee"
+## Plant model groups (snow cushions instead of roof caps).
+const PLANTS: PackedStringArray = ["baeume", "buesche", "blumen", "gras"]
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -32,12 +34,14 @@ static func add(
 		return
 	var near := BuildingAssets.near_mesh(key)
 	var inst := _add(city, label, near, xfs)
-	# Snow caps ride along with the near stage (same instances, same LOD).
+	# Snow caps ride along with the near stage (same instances, same LOD);
+	# plants get chunky cushions on their crown tiers.
 	SnowCaps.request(
 		near,
 		func(caps: ArrayMesh) -> void:
-			if is_instance_valid(inst):
-				_add(inst, label + SCHNEE, caps, xfs)
+			if caps != null and is_instance_valid(inst):
+				_add(inst, label + SCHNEE, caps, xfs),
+		SnowCaps.PLANT if PLANTS.has(key.get_slice("/", 0)) else SnowCaps.BUILDING
 	)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)

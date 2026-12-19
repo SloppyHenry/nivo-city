@@ -12,7 +12,7 @@ const CELL := 0.25
 ## The field moves along once the camera is this far from its centre.
 const RECENTER_M := 4.0
 ## Height samples baked per frame (one sample costs about 8 µs).
-const BAKE_PER_FRAME := 512
+const BAKE_PER_FRAME := 256
 const SHADER: Shader = preload("res://assets/shaders/snow_voxels.gdshader")
 
 ## Snow cover 0..1, set by [WeatherView].

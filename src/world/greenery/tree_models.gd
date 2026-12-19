@@ -2,8 +2,8 @@ class_name TreeModels
 extends RefCounted
 ## Macro-voxel trees: the old voxel trees that have a macro-voxel successor are
 ## replaced everywhere (saved maps keep their old keys and get the new model).
-## Every macro-voxel tree exists in snow stages `_s0`..`_s3` ([TreeSnow]); only
-## `_s0` is offered in the editors, the weather picks the others.
+## The game uses the `_s0` models (no snow); snow comes procedurally from
+## [SnowCaps] (cushions on the crown tiers). The `_s1`..`_s3` GLBs are unused.
 
 ## Old key -> macro-voxel key (stage 0). Every old tree has a successor; the old GLBs stay
 ## only for reference and are no longer offered.

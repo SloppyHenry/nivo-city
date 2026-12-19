@@ -6,9 +6,13 @@ extends RefCounted
 ## so from the street a white band shows along every roof edge – in voxel
 ## steps like the buildings. Only edges at the border of a flat area get side
 ## walls. Along those edges the cap leans out over the edge (UV2 = outward
-## direction per vertex), as a rounded overhang. Cached per mesh.
+## direction per vertex). Each border wall has two parts: the wall up to the
+## shoulder and a 45° chamfer from the shoulder to the flat top (UV.x 0 foot,
+## [constant SHOULDER] shoulder, 1 top), so the edge reads as a soft-voxel
+## bevel while the top stays flat. Cached per mesh (and mode).
+## Mode VEHICLE: only the plain surface
+## of a car body and no glass (UV.y = 1), for snow on roof, bonnet and boot.
 
-const SHADER: Shader = preload("res://assets/shaders/snow_cap.gdshader")
 ## Faces whose normal points up at least this much carry snow.
 const MIN_UP := 0.9
 ## Faces smaller than this (m²) are skipped (details, noise).
@@ -18,24 +22,29 @@ const MIN_AREA := 0.01
 const FULL_WIDTH := 2.0
 ## Grid for matching shared edges (m).
 const SNAP := 0.01
+## Height share of the wall below the chamfer (the chamfer is the rest).
+const SHOULDER := 0.78
+## Modes of [method request].
+const BUILDING := 0
+const VEHICLE := 1
+const PLANT := 2
 
 static var _cache: Dictionary = {}
-static var _material: ShaderMaterial
 ## Main-thread time spent on caps since start (µs), for the load report.
 static var build_usec := 0
 static var _waiting: Dictionary = {}
 
 
-## Calls [param done] with the cap mesh of [param mesh] (or null if it has no
-## snowy faces). The caps are built on a worker thread, so loading does not
+## Calls [param done] with the cap mesh of [param mesh] (null if it has no
+## snowy faces; callers check). The caps are built on a worker thread, so loading does not
 ## wait for them; they appear a moment later. Cached per mesh.
-static func request(mesh: Mesh, done: Callable) -> void:
+## [param mode]: [constant BUILDING], [constant VEHICLE] or [constant PLANT].
+static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
 	if mesh == null:
 		return
-	var id := mesh.get_instance_id()
+	var id := mesh.get_instance_id() * 4 + mode
 	if _cache.has(id):
-		if _cache[id] != null:
-			done.call(_cache[id])
+		done.call(_cache[id])
 		return
 	if _waiting.has(id):
 		(_waiting[id] as Array).append(done)
@@ -48,30 +57,39 @@ static func request(mesh: Mesh, done: Callable) -> void:
 	build_usec += Time.get_ticks_usec() - t0
 	WorkerThreadPool.add_task(
 		func() -> void:
-			var arrays := build_arrays(surfaces)
-			(func() -> void: _finish(id, arrays)).call_deferred()
+			var arrays := build_arrays(surfaces, mode)
+			(func() -> void: _finish(id, arrays, mode)).call_deferred()
 	)
 
 
-static func _finish(id: int, arrays: Array) -> void:
+## Snow caps on every visible model mesh under [param root] (scene instances
+## such as bridge parts and tunnel portals); each cap hangs under its mesh.
+static func cover_scene(root: Node3D) -> void:
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or String(mi.name).ends_with("_fern") or not mi.is_visible_in_tree():
+			continue
+		request(
+			mi.mesh,
+			func(caps: ArrayMesh) -> void:
+				if caps != null and is_instance_valid(mi):
+					var cap := MeshInstance3D.new()
+					cap.name = "Schnee"
+					cap.mesh = caps
+					mi.add_child(cap)
+		)
+
+
+static func _finish(id: int, arrays: Array, mode: int) -> void:
 	var caps: ArrayMesh = null
 	if not arrays.is_empty():
-		caps = _to_mesh(arrays, material())
+		caps = _to_mesh(arrays, SnowCapMaterials.for_mode(mode))
 	_cache[id] = caps
 	var calls: Array = _waiting.get(id, [])
 	_waiting.erase(id)
-	if caps == null:
-		return
 	for c: Callable in calls:
 		if c.is_valid():
 			c.call(caps)
-
-
-static func material() -> ShaderMaterial:
-	if _material == null:
-		_material = ShaderMaterial.new()
-		_material.shader = SHADER
-	return _material
 
 
 ## Synchronous variant (small meshes).
@@ -82,7 +100,7 @@ static func build(mesh: Mesh, mat: Material = null) -> ArrayMesh:
 	var arrays := build_arrays(surfaces)
 	if arrays.is_empty():
 		return null
-	return _to_mesh(arrays, mat if mat != null else material())
+	return _to_mesh(arrays, mat if mat != null else SnowCapMaterials.building())
 
 
 static func _to_mesh(arrays: Array, mat: Material) -> ArrayMesh:
@@ -94,10 +112,14 @@ static func _to_mesh(arrays: Array, mat: Material) -> ArrayMesh:
 
 ## Mesh arrays of the caps for the surface arrays [param surfaces]; empty if
 ## nothing carries snow. Pure (runs on worker threads).
-static func build_arrays(surfaces: Array) -> Array:
+static func build_arrays(surfaces: Array, mode := BUILDING) -> Array:
+	var vehicle := mode == VEHICLE
 	var tris := PackedVector3Array()
-	for arrays: Array in surfaces:
-		_collect(arrays, tris)
+	for k: int in surfaces.size():
+		# Cars: the first surface is the plain body, the second the glow parts.
+		if vehicle and k > 0:
+			break
+		_collect(surfaces[k], tris, mode)
 	if tris.is_empty():
 		return []
 	# Point ids (snapped) and edge keys as integers: string keys cost seconds.
@@ -169,21 +191,22 @@ static func build_arrays(surfaces: Array) -> Array:
 		var pq := _push(push[b[4]])
 		var sp := scale[b[3]]
 		var sq := scale[b[4]]
-		# Wall from the foot (UV.x 0) up to the top (UV.x 1); the top leans out.
-		verts.append_array([p, q, q, p, q, p])
-		uvs.append_array(
-			[
-				Vector2(0, sp),
-				Vector2(0, sq),
-				Vector2(1, sq),
-				Vector2(0, sp),
-				Vector2(1, sq),
-				Vector2(1, sp)
-			]
-		)
-		uv2s.append_array([pp, pq, pq, pp, pq, pp])
-		for n: int in 6:
-			normals.append(out)
+		# Wall from the foot (UV.x 0) to the shoulder, then the chamfer to the top.
+		for band: Vector2 in [Vector2(0.0, SHOULDER), Vector2(SHOULDER, 1.0)]:
+			verts.append_array([p, q, q, p, q, p])
+			uvs.append_array(
+				[
+					Vector2(band.x, sp),
+					Vector2(band.x, sq),
+					Vector2(band.y, sq),
+					Vector2(band.x, sp),
+					Vector2(band.y, sq),
+					Vector2(band.y, sp)
+				]
+			)
+			uv2s.append_array([pp, pq, pq, pp, pq, pp])
+			for n: int in 6:
+				normals.append(out)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -195,9 +218,10 @@ static func build_arrays(surfaces: Array) -> Array:
 
 ## Upward, non-foliage, non-glowing triangles of one surface into [param tris]
 ## (wound so that they face up).
-static func _collect(arrays: Array, tris: PackedVector3Array) -> void:
+static func _collect(arrays: Array, tris: PackedVector3Array, mode := BUILDING) -> void:
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var col: Variant = arrays[Mesh.ARRAY_COLOR]
+	var uv: Variant = arrays[Mesh.ARRAY_TEX_UV] if mode == VEHICLE else null
 	var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 	var n: int = (idx as PackedInt32Array).size() if idx != null else v.size()
 	for t: int in range(0, n - 2, 3):
@@ -218,7 +242,10 @@ static func _collect(arrays: Array, tris: PackedVector3Array) -> void:
 		var nrm := cr / (area * 2.0)
 		if absf(nrm.y) < MIN_UP:
 			continue
-		if col != null and _skip_color((col as PackedColorArray)[i0]):
+		if mode != PLANT and col != null and _skip_color((col as PackedColorArray)[i0]):
+			continue
+		# Car glass (UV.y = 1) stays clear.
+		if uv != null and (uv as PackedVector2Array)[i0].y > 0.5:
 			continue
 		if nrm.y < 0.0:
 			# Godot winds front faces clockwise: keep the order whose normal

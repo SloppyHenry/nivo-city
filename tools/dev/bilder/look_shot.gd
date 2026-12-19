@@ -90,6 +90,9 @@ func _plan() -> void:
 		var along := Vector3(-arm.z, 0.0, arm.x).normalized()
 		var eye := lamp + arm * 3.0 - along * 6.0 + Vector3.UP * 2.3
 		_jobs.append(["strasse%d" % k, eye, eye + along * 30.0 + Vector3.UP * 3.5])
+		# Close-up: from the sidewalk behind the lamp down onto the kerb edge.
+		var low := lamp - arm * 1.6 - along * 2.2 + Vector3.UP * 1.5
+		_jobs.append(["nah%d" % k, low, lamp + arm * 0.9 + along * 1.5 - Vector3.UP * 0.2])
 	var box: int = (life.lamps.layout.kinds as Array).find(LampLayout.Kind.BOX)
 	if box >= 0:
 		var side: Vector3 = arms[box]

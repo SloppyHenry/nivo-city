@@ -3,12 +3,10 @@ extends Node3D
 ## Scene instances of the modelled kit parts of a [StreetKindIndex]: bridge piers
 ## ([BridgePierModel]), abutments ([BridgeAbutmentModel]) and edges ([BridgeRailModel]) of
 ## every bridge stretch, the lining of every tunnel tube ([TunnelLiningModel]).
-## Snow (like [TunnelPortals]) adds the `_winter` twins at the same place. Only
-## the near models are shown (the `_fern` parts stay hidden).
+## Snow comes from [SnowCaps] (procedural caps on every model), like on the
+## buildings. Only the near models are shown (the `_fern` parts stay hidden).
 
-var winter := false
 var _parts: Array = []
-var _wait := 0.0
 
 
 func _ready() -> void:
@@ -78,9 +76,6 @@ func _show() -> void:
 		c.queue_free()
 	for part: Array in _parts:
 		_add(str(part[0]), part[1])
-		var w := str(part[0]).replace(".glb", "_winter.glb")
-		if winter and ResourceLoader.exists(w):
-			_add(w, part[1])
 
 
 func _add(path: String, at: Transform3D) -> void:
@@ -92,15 +87,4 @@ func _add(path: String, at: Transform3D) -> void:
 	for n: Node in inst.find_children("*_fern", "Node3D", true, false):
 		(n as Node3D).visible = false
 	add_child(inst)
-
-
-func _process(delta: float) -> void:
-	_wait -= delta
-	if _wait > 0.0 or _parts.is_empty():
-		return
-	_wait = TunnelPortals.INTERVAL
-	var w: Variant = RenderingServer.global_shader_parameter_get(&"weather")
-	var snowy := (w as Vector4).y >= TunnelPortals.SNOW_FROM if w is Vector4 else false
-	if snowy != winter:
-		winter = snowy
-		_show()
+	SnowCaps.cover_scene(inst)

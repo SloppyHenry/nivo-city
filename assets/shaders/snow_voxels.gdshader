@@ -3,8 +3,9 @@
 // The layers come from the drift field and the cover: thin cover leaves
 // single blocky patches, more cover stacks layers, so the borders form
 // stairs. Ruts and footprints (snow_trail) take layers away. Walls between
-// columns reach down to the neighbour's top; tops get a soft bevel at edges
-// that drop, so the blocks read as soft voxels.
+// columns reach down to the neighbour's top. Neighbours of equal height merge
+// into one flat top; only free edges (steps, rut and curb edges) get a 45°
+// rounding, a small cushion overhang and a contact shadow at their foot.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 #include "res://assets/shaders/weather_snow.gdshaderinc"
@@ -22,10 +23,18 @@ const float LAYERS = 5.0;
 const float RIM_CELLS = 10.0;
 // Ground jumps larger than this between neighbours are walls: no snow wall.
 const float MAX_JUMP = 0.4;
+// Smaller height differences are no edge (m).
+const float EDGE = 0.03;
+// Width of the rounded band along a free edge and the cushion overhang (m).
+const float BEVEL = 0.05;
+const float OVERHANG = 0.04;
 
 varying vec3 v_world;
 varying vec2 v_local;   // position inside the column 0..1
-varying vec4 v_drop;    // how far each neighbour (-x, +x, -z, +z) is lower, in layers
+varying vec4 v_drop;    // how far each neighbour (-x, +x, -z, +z) is lower, in m
+varying vec4 v_rise;    // how far each neighbour is higher, in m
+varying float v_wall;   // -1 on tops, 0 foot .. 1 top on walls
+varying float v_wall_h; // wall height in m
 varying float v_level;
 
 float base_at(vec2 c) {
@@ -67,32 +76,48 @@ void vertex() {
 	float top = top_at(c, base);
 	float own = layers_at(c);
 	v_level = own;
-	int side = int(UV2.x + 0.5);
-	vec2 nb = c;
-	if (side == 1) nb.x -= 1.0;
-	if (side == 2) nb.x += 1.0;
-	if (side == 3) nb.y -= 1.0;
-	if (side == 4) nb.y += 1.0;
-	float y = top;
-	if (side > 0 && UV2.y < 0.5) {
-		float nbase;
-		float ntop = top_at(clamp(nb, vec2(0.0), vec2(cells - 1.0)), nbase);
-		// Down to the neighbour's top (or the own ground at walls/edges).
-		y = abs(nbase - base) > MAX_JUMP ? base : min(ntop, top);
+	// Tops of the four neighbours (-x, +x, -z, +z) and how far each lies
+	// below / above this column in m. Ground jumps (building walls) count
+	// as no edge.
+	vec4 ntop;
+	vec4 nbase;
+	vec2 nbs[4] = vec2[](vec2(-1.0, 0.0), vec2(1.0, 0.0), vec2(0.0, -1.0), vec2(0.0, 1.0));
+	for (int k = 0; k < 4; k++) {
+		float b;
+		ntop[k] = top_at(clamp(c + nbs[k], vec2(0.0), vec2(cells - 1.0)), b);
+		nbase[k] = b;
 	}
+	vec4 jump = step(vec4(MAX_JUMP), abs(nbase - vec4(base)));
+	v_drop = max(vec4(top) - ntop, vec4(0.0)) * (1.0 - jump);
+	v_rise = max(ntop - vec4(top), vec4(0.0)) * (1.0 - jump);
+	int side = int(UV2.x + 0.5);
+	float y = top;
+	bool upper = side == 0 || UV2.y > 0.5;
+	if (!upper) {
+		// Wall foot: down to the neighbour's top (or the own ground at jumps).
+		float nt = ntop[side - 1];
+		y = jump[side - 1] > 0.5 ? base : min(nt, top);
+	}
+	v_wall = side == 0 ? -1.0 : UV2.y;
+	v_wall_h = side == 0 ? 0.0 : max(top - min(ntop[max(side - 1, 0)], top), 0.001);
 	// Columns without snow collapse into the ground.
 	if (own <= 0.0 || !ready) {
 		y = base - 0.05;
 	}
-	vec3 p = vec3(origin.x + VERTEX.x * cell, y, origin.y + VERTEX.z * cell);
+	// Cushion overhang: upper corners lean out over edges that drop.
+	vec2 corner = VERTEX.xz - c;
+	vec2 lean = vec2(0.0);
+	if (upper) {
+		float ov = OVERHANG / cell;
+		lean.x = corner.x > 0.5 ? step(EDGE, v_drop.y) * ov : -step(EDGE, v_drop.x) * ov;
+		lean.y = corner.y > 0.5 ? step(EDGE, v_drop.w) * ov : -step(EDGE, v_drop.z) * ov;
+	}
+	vec2 g = VERTEX.xz + lean;
+	vec3 p = vec3(origin.x + g.x * cell, y, origin.y + g.y * cell);
 	VERTEX = p;
 	v_world = p;
-	v_local = fract((p.xz - origin) / cell);
-	// Drop towards each neighbour in layers (for the soft bevel).
-	v_drop.x = max(own - layers_at(c - vec2(1.0, 0.0)), 0.0);
-	v_drop.y = max(own - layers_at(c + vec2(1.0, 0.0)), 0.0);
-	v_drop.z = max(own - layers_at(c - vec2(0.0, 1.0)), 0.0);
-	v_drop.w = max(own - layers_at(c + vec2(0.0, 1.0)), 0.0);
+	// Position inside the column 0..1 (before the overhang).
+	v_local = corner;
 }
 
 void fragment() {
@@ -100,19 +125,30 @@ void fragment() {
 		discard;
 	}
 	vec3 n = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
-	if (n.y > 0.5) {
-		// Soft bevel: near an edge that drops, the top bends outward.
-		const float B = 0.28;
-		vec2 tilt = vec2(0.0);
-		tilt.x -= step(0.5, v_drop.x) * (1.0 - smoothstep(0.0, B, v_local.x));
-		tilt.x += step(0.5, v_drop.y) * (1.0 - smoothstep(0.0, B, 1.0 - v_local.x));
-		tilt.y -= step(0.5, v_drop.z) * (1.0 - smoothstep(0.0, B, v_local.y));
-		tilt.y += step(0.5, v_drop.w) * (1.0 - smoothstep(0.0, B, 1.0 - v_local.y));
-		n = normalize(vec3(tilt.x * 0.9, 1.0, tilt.y * 0.9));
-		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	float ao = 1.0;
+	if (v_wall < 0.0) {
+		// Flat top: equal neighbours give one plane. Only edges that drop get a
+		// 45° rounding in the outer BEVEL band; next to a higher neighbour a soft
+		// contact shadow.
+		float b = BEVEL / cell;
+		vec4 near = vec4(v_local.x, 1.0 - v_local.x, v_local.y, 1.0 - v_local.y);
+		vec4 drop = step(vec4(EDGE), v_drop);
+		vec4 bend = drop * (1.0 - smoothstep(vec4(0.0), vec4(b), near));
+		vec2 tilt = vec2(bend.y - bend.x, bend.w - bend.z);
+		n = normalize(vec3(tilt.x, 1.0, tilt.y));
+		vec4 rise = step(vec4(EDGE), v_rise);
+		vec4 shade = rise * (1.0 - smoothstep(vec4(0.0), vec4(0.3), near));
+		ao = 1.0 - 0.3 * max(max(shade.x, shade.y), max(shade.z, shade.w));
+	} else {
+		// Wall: the top BEVEL turns up into the rounding, the foot is shaded.
+		float from_top = (1.0 - v_wall) * v_wall_h;
+		float round_up = 1.0 - smoothstep(0.0, BEVEL, from_top);
+		n = normalize(n + vec3(0.0, round_up * 1.2, 0.0));
+		ao = mix(0.7, 1.0, smoothstep(0.0, 0.6, v_wall));
 	}
-	vec3 col = SNOW_WHITE * mix(0.9, 1.0, clamp(v_level / LAYERS, 0.0, 1.0));
-	col *= mix(1.0, 0.55, snow_trail(v_world));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 col = SNOW_WHITE * mix(0.92, 1.0, clamp(v_level / LAYERS, 0.0, 1.0));
+	col *= mix(1.0, 0.55, snow_trail(v_world)) * ao;
 	ALBEDO = col;
 	EMISSION = col * SNOW_FILL;
 	ROUGHNESS = 0.85;

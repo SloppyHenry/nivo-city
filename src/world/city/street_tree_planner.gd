@@ -12,7 +12,7 @@ const CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Macro-voxel street trees; `_s0` = no snow, [TreeSnow] swaps to _s1.._s3 as snow settles.
+## Macro-voxel street trees (`_s0`, no snow; snow cushions come from [SnowCaps]).
 const TREES: Array[String] = [
 	"baeume/linde_s0", "baeume/platane_s0", "baeume/ahorn_s0", "baeume/strassenbaum_s0"
 ]
