@@ -111,7 +111,8 @@ func pad_press(_dialog: Control, node: Control) -> bool:
 		if root.gui_get_focus_owner() == node:
 			await joy(JOY_BUTTON_A)
 			return true
-		await joy(JOY_BUTTON_DPAD_RIGHT, 25)
+		await joy(JOY_BUTTON_DPAD_RIGHT, 4)
+		await create_timer(0.4).timeout  # BuildPad repeats focus moves at most every 0.35 s
 	return false
 
 

@@ -99,7 +99,7 @@ static func border(t: Object) -> void:
 	t.check(
 		"Meer: Fernkulisse",
 		view != null and view.part_names().has("FernMeer"),
-		str(view.part_names() if view else [])
+		str([view.part_names(), view.area, view.can_process()] if view else [])
 	)
 	await t.look(Vector2(area.position.x + 220.0, mid.y), 160.0)
 	await t.shot("rand_meer")
@@ -176,17 +176,21 @@ static func here(t: Object) -> void:
 			var c := field.cell_of(off.x + dx * field.cell, off.y + dz * field.cell)
 			field.water[field.idx(c.x, c.y)] = 1
 	await t.look(off, 140.0)
+	# The test run rebuilds the terrain from the map, so the water cells set here are checked
+	# right away against the live grid.
+	var c := ProbeStart.checks(map, field, null)
+	var dry := ProbeStart.choose(off, c["blocked"], c["street"])
+	var dry_pos: Vector2 = dry["pos"]
+	t.check(
+		"Hier: aus dem Wasser verschoben",
+		bool(dry["moved"]) and not field.is_water_at(dry_pos.x, dry_pos.y),
+		str(dry_pos)
+	)
 	t.check("Pad: Hier starten im Menü", await t.menu_pad("here") and await _play(t))
-	var pos: Vector2 = BuildPlayer.last_here.get("pos", Vector2.INF)
 	t.check(
 		"Hier: zu Fuß",
 		BuildPlayer.last_here.get("kind") == ProbeStart.Kind.FOOT,
 		str(BuildPlayer.last_here)
-	)
-	t.check(
-		"Hier: aus dem Wasser verschoben",
-		bool(BuildPlayer.last_here.get("moved")) and not field.is_water_at(pos.x, pos.y),
-		str(pos)
 	)
 	await t.shot("hier_fuss")
 	await _back(t)

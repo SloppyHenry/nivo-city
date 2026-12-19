@@ -14,6 +14,7 @@ func setup(m: BuildMode, drive: DriveController, modes: PlayerModeSwitch) -> voi
 	_m = m
 	var field := m.terrain.field
 	view.name = "Kartenrand"
+	view.process_mode = Node.PROCESS_MODE_ALWAYS  # follows the map while the editor rests the world
 	view.map = m.map
 	view.area = field.area()
 	view.ground = func(p: Vector2) -> float: return _border_height(p)
