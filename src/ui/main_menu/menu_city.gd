@@ -43,3 +43,8 @@ func _ready() -> void:
 	var lanes := life.router.net.lane_indices()
 	var start := lanes[rng.randi_range(0, lanes.size() - 1)]
 	camera.follow_points(life.router.loop_points(start, life.router.goals[0]))
+	var ambience := DistrictAmbience.new()
+	ambience.name = "Ambience"
+	ambience.place = DistrictAmbience.Place.MENU
+	add_child(ambience)
+	ambience.setup(streets.plan, streets.ground, view)

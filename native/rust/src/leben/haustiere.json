@@ -1,0 +1,17 @@
+[
+	{"id": "hund", "name": "Hund", "preis": 180, "groesse": 0.9, "tempo": 1.4, "mitnahme": "leine",
+	 "wohnung": true, "satt_stunden": 10, "eigenheit": "schnueffeln", "laut": "bellen",
+	 "felle": ["braun", "sand", "schwarz", "weiss", "grau"]},
+	{"id": "katze", "name": "Katze", "preis": 120, "groesse": 0.8, "tempo": 1.2, "mitnahme": "leine",
+	 "wohnung": true, "satt_stunden": 12, "eigenheit": "troedeln", "laut": "miauen",
+	 "felle": ["grau", "rot", "schwarz", "weiss", "sand"]},
+	{"id": "maus", "name": "Maus", "preis": 25, "groesse": 0.35, "tempo": 1.0, "mitnahme": "schulter",
+	 "wohnung": true, "satt_stunden": 8, "eigenheit": "schulter", "laut": "fiepen",
+	 "felle": ["weiss", "grau", "braun"]},
+	{"id": "esel", "name": "Esel", "preis": 350, "groesse": 1.6, "tempo": 1.1, "mitnahme": "leine",
+	 "wohnung": false, "satt_stunden": 14, "eigenheit": "bocken", "laut": "iah",
+	 "felle": ["grau", "braun", "sand"]},
+	{"id": "igel", "name": "Igel", "preis": 60, "groesse": 0.45, "tempo": 0.55, "mitnahme": "frei",
+	 "wohnung": true, "satt_stunden": 16, "eigenheit": "langsam", "laut": "schnaufen",
+	 "felle": ["braun", "sand", "grau"]}
+]

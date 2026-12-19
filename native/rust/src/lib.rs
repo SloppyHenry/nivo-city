@@ -9,6 +9,7 @@
 
 use godot::prelude::*;
 
+mod ambience;
 mod car_gaps;
 mod editor_fast;
 mod fern;
