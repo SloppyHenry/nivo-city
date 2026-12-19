@@ -53,6 +53,7 @@ func _run() -> void:
 	cam.position = Vector3(size.x * 0.5, 6.5, -1.5)
 	cam.look_at(Vector3(size.x * 0.5, 0.0, size.z * 0.55), Vector3.UP)
 	cam.make_current()
+	room.set_ceiling_visible(false)
 	await _snap("wohnung_gekauft.png")
 	var hud := CanvasLayer.new()
 	add_child(hud)
