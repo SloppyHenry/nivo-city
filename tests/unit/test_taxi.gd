@@ -122,7 +122,7 @@ func test_stand_taxis_keep_clear_of_trees() -> void:
 
 
 func test_offer_line_reads_well() -> void:
-	assert_eq(TaxiMap.offer_text({"meter": 2340, "preis": 15}), "2,3 km · 15 CR")
+	assert_eq(TaxiMap.offer_text({"meter": 2340, "preis": 15}), "2,3 km · 15 Gelt")
 
 
 func test_ai_cars_see_taxis_and_the_player_car() -> void:

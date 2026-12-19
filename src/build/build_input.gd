@@ -11,10 +11,14 @@ var houses: BuildHouses
 var terrain: BuildTerrain
 ## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
 var water := BuildWater.new()
+## Map border: far scenery, soft border, terrain step of the map settings.
+var edge := BuildEdge.new()
 ## Views over terrain and streets ([BuildViews]); V / Shift+V, Esc stops a traffic run.
 var views := BuildViews.new()
 var cam: BuildCamera
 var play: Callable
+## Umschalt+B: test run under the camera ([method BuildWiring.play_here]).
+var play_here: Callable
 var to_build: Callable
 var check: Callable
 var undo: Callable
@@ -118,7 +122,7 @@ func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 		return true
 	if key.physical_keycode == KEY_B:
 		if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:
-			play.call()
+			(play_here if key.shift_pressed and play_here.is_valid() else play).call()
 		else:
 			to_build.call()
 		return true
@@ -130,15 +134,11 @@ func _mouse(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
 		pointer.handle(event)
+		water.input(event)
 		if b6.handle_input(event):
 			return true
 	if event is InputEventMouseButton and (event as InputEventMouseButton).has_meta(&"b6_pad"):
-		if (
-			b6.handle_input(event)
-			or roads.input(event)
-			or houses.input(event)
-			or terrain.input(event)
-		):
+		if _tools(event):
 			return true
 	if (event as InputEvent).has_meta(&"b6_pad"):
 		return false

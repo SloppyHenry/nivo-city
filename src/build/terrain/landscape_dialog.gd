@@ -9,7 +9,6 @@ signal generate_requested(params: Dictionary)
 const PREVIEW_PX := 120.0
 ## Wait after the last change before the preview is computed (s).
 const DELAY := 0.2
-const AGAIN_MS := 400
 const MAX_SEED := 99999
 
 ## Returns [HeightField, keep mask, core center] for the preview (asked once per opening).
@@ -24,26 +23,34 @@ var _picture: TextureRect
 var _info: Label
 var _input: Array = []
 var _wait := -1.0
-var _press_ms := -100000
 
 
 func _ready() -> void:
+	theme = UiTheme.build()
 	name = "LandschaftDialog"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.55), 7, 8.0, 6.0, 0.94)
-	)
+	add_theme_stylebox_override("panel", NeonMenuStyle.panel(8.0))
+	NeonMenuStyle.glass_panel(self)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 5)
 	add_child(box)
-	NeonGlassStyle.lbl(box, "Landschaft erzeugen", 8, NeonPalette.UI_TEXT, true)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	box.add_child(head)
+	head.add_child(NeonMenuIcon.new(&"sparkle", NeonMenuStyle.heading_color, 11.0))
+	var title := NeonGlassStyle.lbl(head, "Landschaft erzeugen", 9, NeonPalette.MOON, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var hints := HintBar.new(6, 7)
+	hints.set_hints([["Esc", "Schließen"]], [["B", "Schließen"]])
+	head.add_child(hints)
+	box.add_child(NeonMenuStyle.divider())
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 3)
 	box.add_child(row)
 	for i: int in LandscapeParams.TEMPLATES.size():
 		var b := _btn(LandscapeParams.TEMPLATES[i], _pick.bind(i), 0.0)
-		b.add_theme_font_size_override("font_size", 5)
+		b.add_theme_font_size_override("font_size", 6)
 		b.toggle_mode = true
 		b.name = "Vorlage%d" % i
 		row.add_child(b)
@@ -53,6 +60,7 @@ func _ready() -> void:
 	box.add_child(mid)
 	_build_picture(mid)
 	_build_sliders(mid)
+	box.add_child(NeonMenuStyle.divider())
 	_build_footer(box)
 
 
@@ -64,7 +72,7 @@ func _build_picture(parent: Node) -> void:
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	col.add_child(_picture)
-	_info = NeonGlassStyle.lbl(col, "", 5, NeonPalette.UI_TEXT_DIM)
+	_info = NeonGlassStyle.lbl(col, "", 6, NeonPalette.UI_TEXT_DIM)
 
 
 func _build_sliders(parent: Node) -> void:
@@ -114,39 +122,23 @@ func _build_footer(box: Node) -> void:
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
-	var cancel := _btn("Abbrechen", close, 44.0)
+	var cancel := _btn("Abbrechen", close, 48.0)
 	cancel.name = "Abbrechen"
 	row.add_child(cancel)
-	var go := _btn("Erzeugen", _generate, 44.0)
+	var go := _btn("Erzeugen", _generate, 52.0, true)
 	go.name = "Erzeugen"
 	row.add_child(go)
 
 
-func _btn(text: String, cb: Callable, width: float) -> Button:
+func _btn(text: String, cb: Callable, width: float, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
-	b.custom_minimum_size = Vector2(width, 12.0)
+	b.custom_minimum_size = Vector2(width, 15.0)
+	NeonMenuStyle.style_button(b, primary)
 	b.add_theme_font_size_override("font_size", 6)
-	b.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	b.add_theme_color_override("font_pressed_color", NeonPalette.NEON_CYAN)
-	var calm := NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 4, 3.0, 1.0, 0.8)
-	var lit := NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.9), 4, 3.0, 1.0, 0.9)
-	b.add_theme_stylebox_override("normal", calm)
-	b.add_theme_stylebox_override("hover", lit)
-	b.add_theme_stylebox_override("pressed", lit)
-	b.add_theme_stylebox_override("focus", lit)
-	b.pressed.connect(func() -> void: _once(cb))
+	b.pressed.connect(cb)
 	return b
-
-
-## The gamepad's A presses through BuildPad and again through ui_accept: counts once.
-func _once(cb: Callable) -> void:
-	var now := Time.get_ticks_msec()
-	if now - _press_ms < AGAIN_MS:
-		return
-	_press_ms = now
-	cb.call()
 
 
 ## Shows the dialog in the middle; the gamepad focus moves into it.
@@ -224,7 +216,9 @@ func _changed() -> void:
 
 func _refresh() -> void:
 	for i: int in _templates.size():
-		_templates[i].set_pressed_no_signal(i == int(values["vorlage"]))
+		var active := i == int(values["vorlage"])
+		_templates[i].set_pressed_no_signal(active)
+		NeonMenuStyle.set_lit(_templates[i], active)
 	for key: String in _labels:
 		var v := float(values[key])
 		var whole := key == "stadt"

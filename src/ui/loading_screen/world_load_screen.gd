@@ -135,10 +135,13 @@ func _build() -> void:
 	_bar.custom_minimum_size = BAR_SIZE
 	_bar.show_percentage = false
 	_bar.add_theme_stylebox_override(
-		"fill", UiTheme.box(NeonPalette.UI_ACCENT, NeonPalette.UI_ACCENT, 1.0)
+		"fill", NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 3, 4.0, 0.0, 0.0)
 	)
 	_bar.add_theme_stylebox_override(
-		"background", UiTheme.box(NeonPalette.FOG, NeonPalette.AMBIENT, 1.0)
+		"background",
+		NeonMenuStyle.box(
+			Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), 3, 0.0, 0.0, 0.0
+		)
 	)
 	column.add_child(_bar)
 	var row := HBoxContainer.new()

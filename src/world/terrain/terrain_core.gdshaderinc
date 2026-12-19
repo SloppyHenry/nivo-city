@@ -4,7 +4,7 @@
 // contour lines (every 0.5 m). Tunnel mouths cut holes (TerrainView.set_portals).
 
 uniform vec3 line_color : source_color = vec3(0.13, 0.9, 1.0);
-uniform vec3 slope_color : source_color = vec3(1.0, 0.45, 0.12);
+uniform vec3 slope_color : source_color = vec3(0.6, 0.57, 0.5);
 uniform float gain = 2.6;
 uniform float interval = 4.0;
 uniform float slope_interval = 0.5;

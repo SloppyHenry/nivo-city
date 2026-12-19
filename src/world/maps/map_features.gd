@@ -11,14 +11,31 @@ const PROFILE := "profil"
 const BUILT_KIND := "bauart"
 ## Rivers and lakes (`gelaende.gewaesser`).
 const WATER := "gewaesser"
+## Shore walls, quays, basins and dams (`gelaende.wasserbau`).
+const WATER_WORKS := "wasserbau"
 ## Zones as areas (`zonen`).
 const ZONES := "zonen"
 ## Special places: missions, shops, parking, no-go areas (`orte`).
 const PLACES := "orte"
 ## Several player starts or a start with mode/name (`starts`, `spieler_start.modus`).
 const STARTS := "starts"
+## Time of day and weather of the map (`umgebung`, [MapEnvironment]).
+const ENVIRONMENT := "umgebung"
+## How the world ends at the map border (`rand`, [MapEdge]).
+const EDGE := "rand"
 ## Features this game understands; new content adds a name here.
-const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS]
+const KNOWN: Array[String] = [
+	PROFILE,
+	BUILT_KIND,
+	WATER,
+	ZONES,
+	PLACES,
+	STARTS,
+	ENVIRONMENT,
+	EDGE,
+	SegmentTrasse.FEATURE,
+	WATER_WORKS,
+]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
 
@@ -42,8 +59,16 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(PLACES)
 	if profile:
 		out.append(PROFILE)
+	if d.get(MapEdge.KEY) is Dictionary:
+		out.append(EDGE)
 	if _filled(d.get("starts")) or _start_extra(d.get("spieler_start")):
 		out.append(STARTS)
+	if SegmentTrasse.used(d):
+		out.append(SegmentTrasse.FEATURE)
+	if d.get(MapEnvironment.KEY) is Dictionary:
+		out.append(ENVIRONMENT)
+	if _has_works(d.get("gelaende")):
+		out.append(WATER_WORKS)
 	if _filled(d.get("zonen")):
 		out.append(ZONES)
 	return out
@@ -116,6 +141,13 @@ static func _has_water(t: Variant) -> bool:
 		return false
 	var w: Variant = (t as Dictionary).get("gewaesser")
 	return w is Array and not (w as Array).is_empty()
+
+
+static func _has_works(t: Variant) -> bool:
+	if not t is Dictionary:
+		return false
+	var w: Variant = (t as Dictionary).get("wasserbau")
+	return w is Dictionary and not (w as Dictionary).is_empty()
 
 
 static func _filled(v: Variant) -> bool:

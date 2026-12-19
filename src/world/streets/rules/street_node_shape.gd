@@ -27,6 +27,20 @@ var curb: PackedVector2Array = PackedVector2Array()
 var band: PackedVector2Array = PackedVector2Array()
 ## Smallest angle between two arms in degrees (180 with < 2 arms).
 var min_angle_deg: float = 180.0
+## Swept outline: the roadway corner radius is at least the sidewalk width plus this, so
+## the sidewalk's outer corner stays a real arc (mode 3 of [method _gaps]).
+const WALK_ROOM := 0.5
+
+## Outline points closer than this to the arm ends beside them are dropped (m).
+const MIN_GAP := 0.05
+## Fillet radius between a turnaround's arm edges and its circle (m).
+const CUL_FILLET := 6.0
+
+## Roadway cutbacks before [method _unify_cuts] (lanes, markings and absorption keep them).
+var road_cuts: Array[float] = []
+## Graph while building with one cutback per arm ([StreetSweep]); null = separate
+## roadway and sidewalk cutbacks along straight arms (old meshing).
+var graph_ref: StreetGraph = null
 
 
 ## Builds the shape of node [n]; [cul]: turnaround per plan. [edges]:
@@ -35,6 +49,7 @@ static func build(
 	graph: StreetGraph, n: int, cul: bool, edges: PackedInt32Array = PackedInt32Array()
 ) -> StreetNodeShape:
 	var s := StreetNodeShape.new()
+	s.graph_ref = graph if StreetSweep.active(graph) else null
 	s.node = n
 	s.center = Vector2(graph.nodes[n].x, graph.nodes[n].z)
 	s.arms = StreetJunction.arms_of(graph, n, edges)
@@ -54,7 +69,7 @@ static func build(
 	elif s.arms.size() >= 2:
 		s._junction()
 	for k: int in s.arms.size():
-		s.cut_of[s.arms[k]["i"]] = s.cuts[k]
+		s.cut_of[s.arms[k]["i"]] = s.road_cuts[k] if k < s.road_cuts.size() else s.cuts[k]
 		s.cut_sw_of[s.arms[k]["i"]] = maxf(s.cuts[k], s.cuts_sw[k])
 	return s
 
@@ -72,13 +87,19 @@ func _junction() -> void:
 	var none: Array[float] = []
 	_set_cuts([_gaps(w_a, none, 0), _gaps(w_c, none, 1)])
 	_set_sw_cuts(_gaps(w_b, none, 2))
-	asphalt = _outline(w_a, _gaps(w_a, cuts, 0), cuts)
+	if graph_ref != null:
+		_room_for_walks(_gaps(w_a, none, 3))
+		_unify_cuts()
+	asphalt = _outline(
+		w_a, StreetNodeSwept.gaps(self, w_a) if graph_ref != null else _gaps(w_a, cuts, 0), cuts
+	)
 	curb = _outline(w_c, _gaps(w_c, cuts, 1), cuts)
 	band = _outline(w_b, _gaps(w_b, cuts_sw, 2), cuts_sw)
 	_measure_angles()
 
 
-## Gaps of all arm pairs. [mode]: 0 roadway (radius r), 1 curb (r minus
+## Gaps of all arm pairs. [mode]: 0 roadway (radius r), 3 swept roadway outline (r at
+## least the sidewalk width plus [constant WALK_ROOM]), 1 curb (r minus
 ## curb width), 2 sidewalk (r minus sidewalk width). [cap]: available
 ## cutback lengths per arm (empty = unlimited, first round).
 func _gaps(widths: Array[float], cap: Array[float], mode: int) -> Array:
@@ -92,6 +113,8 @@ func _gaps(widths: Array[float], cap: Array[float], mode: int) -> Array:
 				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
 			2:
 				r = r - minf(widths[k] - arms[k]["half"], widths[m] - arms[m]["half"])
+			3:
+				r = maxf(r, maxf(w_walk(k), w_walk(m)) + WALK_ROOM)
 		r = maxf(StreetRules.MIN_CORNER_RADIUS, r)
 		var cap_i := INF if cap.is_empty() else cap[k]
 		var cap_j := INF if cap.is_empty() else cap[m]
@@ -146,12 +169,68 @@ func _outline(widths: Array[float], gaps: Array, cut: Array[float]) -> PackedVec
 	var pts := PackedVector2Array()
 	for k: int in arms.size():
 		var d: Vector2 = arms[k]["dir"]
-		var l := Vector2(-d.y, d.x)
-		pts.append(center + d * cut[k] - l * widths[k])
-		pts.append(center + d * cut[k] + l * widths[k])
+		var at: Vector2 = arms[k].get("at", center + d * cut[k])
+		var l: Vector2 = arms[k].get("lat", Vector2(-d.y, d.x))
+		pts.append(at - l * widths[k])
+		pts.append(at + l * widths[k])
+		var m := (k + 1) % arms.size()
+		var next := _corner(m, widths[m], cut[m])
 		for p: Vector2 in gaps[k]["mid"]:
-			pts.append(center + p)
+			var q := center + p
+			var apart := (
+				q.distance_to(pts[pts.size() - 1]) > MIN_GAP and q.distance_to(next) > MIN_GAP
+			)
+			if apart and _inside_mouths(q, k) and _inside_mouths(q, m):
+				pts.append(q)
 	return _dedupe(pts)
+
+
+## Right end point of arm [k] at cutback [c] (the first outline point of the arm).
+func _corner(k: int, w: float, c: float) -> Vector2:
+	var d: Vector2 = arms[k]["dir"]
+	var at: Vector2 = arms[k].get("at", center + d * c)
+	var l: Vector2 = arms[k].get("lat", Vector2(-d.y, d.x))
+	return at - l * w
+
+
+## Is [p] on the node's side of arm [k]'s mouth line (true without a mouth frame)?
+func _inside_mouths(p: Vector2, k: int) -> bool:
+	if not arms[k].has("at"):
+		return true
+	var lat: Vector2 = arms[k]["lat"]
+	return (p - arms[k]["at"]).dot(Vector2(lat.y, -lat.x)) < -0.01
+
+
+## One mouth per arm (roadway and sidewalk end together at the sidewalk cutback, key
+## "pull_sw" of [StreetJunction]) and the arm's true cross-section
+## there: "at" (center point) and "lat" (left of the direction away from the node).
+func _unify_cuts() -> void:
+	road_cuts = cuts.duplicate()
+	for k: int in arms.size():
+		cuts[k] = maxf(cuts[k], cuts_sw[k])
+		cuts_sw[k] = cuts[k]
+		var e := graph_ref.edges[arms[k]["i"]]
+		var len: float = arms[k]["len"]
+		var res := StreetMesher.point_at(e.points, cuts[k] if e.a == node else len - cuts[k])
+		var p: Vector3 = res[0]
+		var t: Vector2 = res[1] if e.a == node else -res[1]
+		arms[k]["at"] = Vector2(p.x, p.z)
+		arms[k]["lat"] = Vector2(-t.y, t.x)
+
+
+## Mouths far enough out for the swept corner radius (mode 3 gaps); never more than 45 %
+## of the arm, so the junctions at both ends keep a ribbon between them.
+func _room_for_walks(gaps: Array) -> void:
+	var n := arms.size()
+	for k: int in n:
+		var m := (k + 1) % n
+		cuts_sw[k] = maxf(cuts_sw[k], minf(gaps[k]["need_i"], float(arms[k]["len"]) * 0.45))
+		cuts_sw[m] = maxf(cuts_sw[m], minf(gaps[k]["need_j"], float(arms[m]["len"]) * 0.45))
+
+
+## Sidewalk width (incl. curb) of arm [k].
+func w_walk(k: int) -> float:
+	return float(arms[k]["band"]) - float(arms[k]["half"])
 
 
 func _measure_angles() -> void:
@@ -169,8 +248,12 @@ func _cul_disc() -> void:
 	var sw: float = float(arm["band"]) - half
 	var r := StreetRules.CUL_RADIUS
 	cuts[0] = minf(sqrt(maxf(r * r - half * half, 0.0)), float(arm["len"]))
-	cuts_sw[0] = cuts[0]
-	asphalt = _disc_cut(r, half)
+	var bulb := sqrt(pow(r + CUL_FILLET, 2.0) - pow(half + CUL_FILLET, 2.0))
+	var fillet := graph_ref != null and bulb < float(arm["len"])
+	cuts_sw[0] = bulb if fillet else cuts[0]
+	if graph_ref != null:
+		_unify_cuts()
+	asphalt = StreetNodeCul.disc(self, r, half, fillet) if arms[0].has("at") else _disc_cut(r, half)
 	var cw := StreetRules.curb_width(arm["cls"])
 	curb = _disc_cut(r + cw, half + cw)
 	band = _disc_cut(r + sw, half + sw)
@@ -183,6 +266,9 @@ func _disc_cut(radius: float, width: float) -> PackedVector2Array:
 		disc.append(center + Vector2(cos(t), sin(t)) * radius)
 	var d: Vector2 = arms[0]["dir"]
 	var cut := StreetJunction.rect(center, d, cuts[0], cuts[0] + radius * 2.0, width)
+	if arms[0].has("at"):
+		var lat: Vector2 = arms[0]["lat"]
+		cut = StreetJunction.rect(arms[0]["at"], Vector2(lat.y, -lat.x), 0.0, radius * 2.0, width)
 	var parts: Array[PackedVector2Array] = Geometry2D.clip_polygons(disc, cut)
 	return parts[0] if parts.size() > 0 else disc
 

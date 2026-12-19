@@ -16,6 +16,8 @@ var cash: int = 0
 var bank: int = 0
 ## Game seconds of the server clock.
 var clock_seconds: float = 0.0
+## Day rule of the server clock (`uhr.tag`, [MapEnvironment]); {} = 21:00, normal speed.
+var day: Dictionary = {}
 ## The server's weather settings ([WeatherSettings]); the client computes the weather.
 var weather: Dictionary = WeatherSettings.preset()
 ## Section `leben` as the server sent it ([LifeMessage]); {} until then.
@@ -86,6 +88,8 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	bank = int(sections["geld"]["konto"])
 	clock_seconds = float(sections["uhr"]["sekunden"])
 	weather = sections["uhr"]["wetter"]
+	day = sections["uhr"].get("tag", {})
+	GameClock.current_day = day
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:
 		life = snapshot["leben"]

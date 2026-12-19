@@ -35,28 +35,67 @@ static func outline(p: StreetPlanData.Plaza) -> PackedVector2Array:
 	return pts
 
 
-static func build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
+## Distance (m) from the square's center within which street bands cut its paving.
+static func reach_of(p: StreetPlanData.Plaza) -> float:
+	return maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
+
+
+## [param swept]: paving fitted to the swept junctions (mesh); false gives the classic
+## outline (building plots, same with and without sweep).
+static func build(graph: StreetGraph, plan: StreetPlanData, swept := true) -> PlazaSet:
+	var was := StreetSweep.begin(graph, swept)
+	var out := _build(graph, plan)
+	StreetSweep.finish(graph, was)
+	return out
+
+
+static func _build(graph: StreetGraph, plan: StreetPlanData) -> PlazaSet:
 	var out := PlazaSet.new()
 	var jd := StreetJunction.junction_data(graph)
 	for p: StreetPlanData.Plaza in plan.plazas:
-		var parts: Array = [outline(p)]
-		var reach := maxf(p.radius, maxf(p.rx, p.ry)) + 30.0
-		var c := Vector2(p.center.x, p.center.z)
-		for i: int in graph.edges.size():
-			var e := graph.edges[i]
-			if StreetGraph.polyline_distance(c, e.points) > reach:
-				continue
-			parts = _cut_edge(parts, e)
-		for n: int in graph.nodes.size():
-			if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > reach:
-				continue
-			for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
-				parts = _subtract(parts, poly)
-		var pieces := StreetPolygons.open_parts(parts)
+		var pieces := _pieces(graph, p, jd)
+		if StreetSweep.active(graph):
+			pieces = StreetPolygons.union(pieces + _classic(graph, p))
 		out.pieces.append_array(pieces)
-		_emit(out.paved, pieces, p.center.y + LIFT)
+		var sink := StreetPlazaRim.SINK if StreetSweep.active(graph) else 0.0
+		_emit(out.paved, pieces, p.center.y + LIFT - sink)
 	out.tri_counts = {"paved": out.paved.tris}
 	return out
+
+
+## Classic pieces of [param p] (outside the sweep scope): the swept paving also covers
+## them, so square furniture planned on them ([CityBuildings]) stands on paving.
+static func _classic(graph: StreetGraph, p: StreetPlanData.Plaza) -> Array:
+	var was := StreetSweep.begin(graph, false)
+	var out := _pieces(graph, p, StreetJunction.junction_data(graph))
+	StreetSweep.finish(graph, was)
+	return out
+
+
+## Paved pieces of one square: its outline minus street bands and junction areas.
+static func _pieces(graph: StreetGraph, p: StreetPlanData.Plaza, jd: Dictionary) -> Array:
+	var done := {}
+	var parts: Array = [outline(p)]
+	var reach := reach_of(p)
+	var c := Vector2(p.center.x, p.center.z)
+	var swept := StreetSweep.active(graph)
+	if swept:
+		parts = StreetPlazaRim.grown(parts, graph, c, reach)
+	for i: int in graph.edges.size():
+		var e := graph.edges[i]
+		if StreetGraph.polyline_distance(c, e.points) > reach:
+			continue
+		parts = StreetPlazaRim.cut_ribbon(parts, graph, i, jd) if swept else _cut_edge(parts, e)
+	var node_reach := reach + (StreetPlazaRim.CLUSTER_REACH if swept else 0.0)
+	for n: int in graph.nodes.size():
+		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(c) > node_reach:
+			continue
+		if swept:
+			parts = StreetPlazaRim.cut_junction(parts, graph, n, jd, done)
+			continue
+		for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
+			parts = _subtract(parts, poly)
+	return StreetPolygons.open_parts(parts)
 
 
 ## Subtracts the edge's band (±band_half) from the areas as one polygon —

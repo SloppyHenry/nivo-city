@@ -1,8 +1,7 @@
 class_name MapValidator
 extends RefCounted
-## Checks a dictionary read from a foreign `karte.json` for types, limits
-## and sizes before [MapCodec] takes it. Returns error texts (empty = valid).
-## Never code, never resources: keys like model names are just strings.
+## Checks a foreign `karte.json` dictionary for types, limits and sizes before [MapCodec] takes it;
+## returns error texts (empty = valid). Never code, never resources: model names are strings.
 
 const MAX_NODES := 100000
 const MAX_SEGMENTS := 100000
@@ -55,6 +54,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	_list(err, d.get("haltepunkte", []), "haltepunkte", _stop)  # optional, newer maps
 	MapAreaRules.check(err, d)  # viertel, zonen, orte, starts
 	_terrain(err, d.get("gelaende"))
+	err.append_array(MapEnvironment.check_map(d))
 	return err.slice(0, MAX_ERRORS)
 
 
@@ -170,14 +170,8 @@ static func _segment(s: Dictionary, ids: Dictionary) -> Array[String]:
 		if not p is Array or (p as Array).size() != 3 or not _all_num(p as Array):
 			err.append("points: [x, z, y] erwartet")
 			break
-	var prof: Variant = s.get("profil", [])
-	if not prof is Array or (prof as Array).size() > MAX_POINTS:
-		err.append("profil: Liste erwartet (höchstens %d)" % MAX_POINTS)
-		return err
-	for e: Variant in prof as Array:
-		if not e is Array or (e as Array).size() != 2 or not _all_num(e as Array):
-			err.append("profil: [s, y] erwartet")
-			break
+	err.append_array(SegmentProfile.errors(s.get(SegmentProfile.KEY, []), MAX_POINTS))
+	err.append_array(SegmentTrasse.errors(s.get(SegmentTrasse.KEY)))
 	return err
 
 

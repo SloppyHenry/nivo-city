@@ -21,7 +21,7 @@ func _init(
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(NeonPalette.NIGHT_SKY, 0.82)
+	dim.color = Color(NeonPalette.NIGHT_SKY, 0.60)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -52,11 +52,12 @@ func _init(
 	_scroll.add_child(list)
 	list.minimum_size_changed.connect(_fit)
 	_hint = Label.new()
-	_hint.add_theme_font_override("font", UiFonts.mono())
-	_hint.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL)
-	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_hint.visible = false
 	col.add_child(_hint)
 	InputHint.attach(_hint, hint_text, pad_hint)
+	var bar := HintBar.new(6, 8)
+	bar.set_hints(_hint_pairs(hint_text), _hint_pairs(pad_hint))
+	col.add_child(bar)
 
 
 func set_title(text: String) -> void:
@@ -102,7 +103,27 @@ func add_card(
 	c.set_card(title_text, sub_text, image, sub2)
 	c.pressed.connect(cb)
 	list.add_child(c)
+	NeonMenuStyle.glassify.call_deferred(c)
 	return c
+
+
+## Splits menu hint strings like "Esc zurück · Enter wählen" into `[key, verb]` pairs.
+static func _hint_pairs(text: String) -> Array:
+	var out: Array = []
+	for part: String in text.split("·", false):
+		var s := part.strip_edges()
+		if s.is_empty():
+			continue
+		var colon := s.find(": ")
+		if colon > 0 and colon <= 14:
+			out.append([s.substr(0, colon), s.substr(colon + 2)])
+			continue
+		var sp := s.find(" ")
+		if sp > 0 and sp <= 12:
+			out.append([s.substr(0, sp), s.substr(sp + 1)])
+		else:
+			out.append(["", s])
+	return out
 
 
 func clear_list() -> void:

@@ -10,8 +10,12 @@ const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
 const SCHNEE := "_schnee"
-## Plant model groups (snow cushions instead of roof caps).
-const PLANTS: PackedStringArray = ["baeume", "buesche", "blumen", "gras"]
+## Plant groups: per tile and model ([constant PLANT_TILE] m) a near and a far MultiMesh, no
+## shadow or mid node, snow cushions ([SnowCaps]) on the near stage; drawn up to this
+## distance (m, plus the tile spread).
+const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
+## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
+const PLANT_TILE := 240.0
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -26,6 +30,10 @@ static func add(
 ) -> void:
 	var key := batch.get_slice("@", 0)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
+	if is_plant(key):
+		if not far:
+			_add_plant(city, label, key, xfs)
+		return
 	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
 	var spread := LodSwitch.radius_of(xfs, c)
 	var limit := BuildingAssets.fern_ab(key) + spread
@@ -34,14 +42,12 @@ static func add(
 		return
 	var near := BuildingAssets.near_mesh(key)
 	var inst := _add(city, label, near, xfs)
-	# Snow caps ride along with the near stage (same instances, same LOD);
-	# plants get chunky cushions on their crown tiers.
+	# Snow caps ride along with the near stage (same instances, same LOD).
 	SnowCaps.request(
 		near,
 		func(caps: ArrayMesh) -> void:
 			if caps != null and is_instance_valid(inst):
-				_add(inst, label + SCHNEE, caps, xfs),
-		SnowCaps.PLANT if PLANTS.has(key.get_slice("/", 0)) else SnowCaps.BUILDING
+				_add(inst, label + SCHNEE, caps, xfs)
 	)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
@@ -92,3 +98,49 @@ static func _add(
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	city.add_child(inst)
 	return inst
+
+
+## True for models of the plant groups (stacked per tile, see [constant PLANT_TILE]).
+static func is_plant(key: String) -> bool:
+	return PLANT_END.has(key.get_slice("/", 0))
+
+
+## Stack key "group/model@x,z" of [param p]: its cell of [param cell] m, plants their plant tile.
+static func batch_key(p: GlbPlacement, cell: float) -> String:
+	var o := p.transform.origin
+	var c := Vector2i(floori(o.x / cell), floori(o.z / cell))
+	if is_plant(p.group + "/"):
+		c = plant_tile(o)
+	return "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+
+
+## Tile of a plant at [param p] (xz).
+static func plant_tile(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / PLANT_TILE), floori(p.z / PLANT_TILE))
+
+
+static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
+	var c := LodSwitch.center_of(xfs)
+	var spread := LodSwitch.radius_of(xfs, c)
+	var switch := BuildingAssets.fern_ab(key) + spread * 0.5
+	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
+	var mesh := BuildingAssets.near_mesh(key)
+	var near := _add(city, label, mesh, xfs)
+	_range(near, 0.0, minf(switch, end))
+	# Snow cushions on the crown tiers, shown with the near stage.
+	SnowCaps.request(
+		mesh,
+		func(caps: ArrayMesh) -> void:
+			if caps != null and is_instance_valid(near):
+				_range(_add(near, label + SCHNEE, caps, xfs), 0.0, minf(switch, end)),
+		SnowCaps.PLANT
+	)
+	if switch < end:
+		_range(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), switch, end)
+
+
+static func _range(inst: GeometryInstance3D, begin: float, end: float) -> void:
+	inst.visibility_range_begin = begin
+	inst.visibility_range_end = end
+	inst.visibility_range_end_margin = 20.0
+	inst.visibility_range_begin_margin = 20.0 if begin > 0.0 else 0.0

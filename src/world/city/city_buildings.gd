@@ -79,9 +79,9 @@ func build() -> void:
 
 
 ## Sorts [p] into the cell of edge length [cell] (key model@cell).
+## Plants go by the coarser plant tile ([constant BuildingBatch.PLANT_TILE]).
 static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
-	var c := Vector2i(floori(p.transform.origin.x / cell), floori(p.transform.origin.z / cell))
-	var key := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+	var key := BuildingBatch.batch_key(p, cell)
 	if not batches.has(key):
 		batches[key] = [] as Array[Transform3D]
 	(batches[key] as Array[Transform3D]).append(p.transform)
@@ -124,6 +124,7 @@ static func plan_all(
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	out = WaterDry.drop_wet(out, WaterDry.field_of(plan_path))  # not into rivers and lakes
 	if not with_manual:
 		return out
 	var removed := MapSource.removed_buildings(plan_path)
@@ -170,7 +171,7 @@ static func plan_plaza_props(
 ) -> Array[GlbPlacement]:
 	var basis := PlanBasis.of(plan_path)
 	var plan := basis.plan
-	var pieces := StreetPlazas.build(basis.graph, plan).pieces
+	var pieces := StreetPlazas.build(basis.graph, plan, false).pieces
 	var rects := {}
 	for key: String in PlazaPropPlanner.models():
 		if BuildingAssets.exists(key):

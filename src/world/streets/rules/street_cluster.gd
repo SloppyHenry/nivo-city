@@ -79,6 +79,8 @@ static func make(
 			_add_strip(a_list, e, half, r)
 			_add_strip(c_list, e, half + StreetRules.curb_width(e.cls), r)
 			_add_strip(b_list, e, StreetGraph.band_half(e.cls), r_sw)
+	if StreetSweep.active(graph):
+		_inner_strips(graph, cl, nodes, a_list, b_list)
 	cl.asphalt = StreetPolygons.drop_rests(StreetPolygons.union(a_list))
 	cl.hull = StreetPolygons.drop_rests(StreetPolygons.union(b_list))
 	var road: Array = cl.asphalt.duplicate()
@@ -89,6 +91,20 @@ static func make(
 	cl.sidewalk = StreetPolygons.subtract(cl.hull, road)
 	cl.curb = StreetPolygons.subtract(StreetPolygons.union(c_list), road)
 	return cl
+
+
+## Swept meshing: edges between two nodes of the cluster join its area over their whole
+## length (their ribbon would overlap the merged node outlines).
+static func _inner_strips(
+	graph: StreetGraph, cl: StreetJunction.Cluster, nodes: Array, a_list: Array, b_list: Array
+) -> void:
+	for i: int in cl.edges:
+		var e := graph.edges[i]
+		if cl.absorbed.has(i) or e.a == e.b or not (nodes.has(e.a) and nodes.has(e.b)):
+			continue
+		cl.inner.append(i)
+		a_list.append(strip(e, StreetGraph.road_half(e.cls)))
+		b_list.append(strip(e, StreetGraph.band_half(e.cls)))
 
 
 ## Edges with one end in [nodes], ascending and without duplicates.

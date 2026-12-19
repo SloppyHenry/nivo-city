@@ -19,9 +19,12 @@ const EDGE_PROBE := 0.2
 ## Widens the asphalt of all clusters by the swept turn paths.
 static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 	StreetJunction.clusters(graph)
-	if graph.junction_cache.has(DONE):
+	var cache := StreetJunction.cache_of(graph)
+	if cache.has(DONE):
 		return
-	graph.junction_cache[DONE] = true
+	cache[DONE] = true
+	if StreetSweep.active(graph):
+		return  # Swept junctions keep their exact outline (corner fillets give the room).
 	var sweeps := sweeps_by_cluster(graph, plan)
 	var list := StreetJunction.clusters(graph)
 	for idx: int in sweeps:

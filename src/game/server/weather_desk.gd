@@ -78,3 +78,16 @@ static func _manual_now(now: float, manual: Dictionary) -> Dictionary:
 	var hours := float(manual.get("stunden", 0.0))
 	var until := now + hours * HOUR if hours > 0.0 else -1.0
 	return {"lage": situation, "ab": now, "bis": until}
+
+
+## Starts the clock of [param host] on the map's `umgebung` [param env] (start hour, speed,
+## weather); [param fresh] resets the play time to 0 (test run, new game).
+static func start_clock(host: GameHost, env: Dictionary, fresh: bool = false) -> void:
+	var core := host.server_core()
+	var section := core.clock.to_dict()
+	if fresh:
+		section["sekunden"] = 0.0
+	core.restore_clock(section)
+	core.clock.start_with(env)
+	core.dirty = true
+	host.server_hub().deliver(broadcast(core))

@@ -152,10 +152,14 @@ func _key(code: Key) -> bool:
 		KEY_ESCAPE:
 			house.cancel()
 			green.cancel()
-		KEY_1, KEY_2, KEY_3:
-			if tool_id != &"green":
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+			if tool_id != &"green" or code - KEY_1 >= HouseBar.green_modes().size():
 				return false
 			bar.select_green_mode(code - KEY_1)
+		KEY_F:
+			if tool_id != &"green" or green.mode != GreenTool.Mode.AREA:
+				return false
+			green.fill_area()
 		_:
 			return false
 	return true
@@ -188,6 +192,7 @@ func _on_config(cfg: Dictionary) -> void:
 	green.variety = float(cfg.get("vielfalt", 50.0))
 	green.radius = float(cfg.get("radius", 12.0))
 	var preset := str(cfg.get("preset", "park"))
+	green.preset = preset
 	var keys: Array = (GreeneryGenerator.PRESETS[preset] as Dictionary)["mix"].keys()
 	var object := str(cfg.get("object", ""))
 	if not object.is_empty():
