@@ -34,6 +34,10 @@ static func _menu(test: Object, bm: Node, dock: Node) -> void:
 	test.call("_check", "A auf „Öffnen“ öffnet Kartenmenü", bool(maps.get("menu").get("visible")))
 	await test.call("_button", JOY_BUTTON_B)
 	test.call("_check", "B schließt Kartenmenü", not bool(maps.get("menu").get("visible")))
+	await test.call("_button", JOY_BUTTON_START)
+	test.call("_check", "Start öffnet „Karte“ wieder beim ersten Druck", pop.visible)
+	pop.hide()
+	await test.call("_frames", 5)
 
 
 ## Gebäude: D-pad down into the cards, right, A takes the card, B back to the map.

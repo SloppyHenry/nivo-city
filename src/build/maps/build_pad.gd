@@ -98,8 +98,8 @@ func _use_mouse() -> void:
 func _button(joy: InputEventJoypadButton) -> bool:
 	var index := joy.button_index
 	var pressed := joy.pressed
-	if _buttons_down.get(index, false) == pressed:
-		return false
+	if not pressed and not _buttons_down.get(index, false):
+		return false  # a press always counts: its release may have gone to a popup
 	_buttons_down[index] = pressed
 	if not pressed:
 		if index == JOY_BUTTON_A and _root() == null:
