@@ -131,6 +131,7 @@ func test_map_codec_keeps_works() -> void:
 	)
 	var m := MapData.new()
 	m.terrain = TerrainCodec.encode(f)
+	assert_true(MapStore.to_text(m) != "", "Validator: %s" % str(MapStore.last_errors))
 	var d := MapCodec.to_dict(m)
 	var g: Dictionary = d.get("gelaende", {})
 	assert_true(g.has("wasserbau"), "gelaende.wasserbau geschrieben: %s" % str(g.keys()))

@@ -238,7 +238,7 @@ func _save_and_reload() -> void:
 	var mt: Dictionary = _bm.get("roads").get("_map").terrain
 	print(
 		(
-			"WASSERBAU DIAG works=%d map.terrain=%s status=%s dir=%s back=%s"
+			"WASSERBAU DIAG works=%d map.terrain=%s status=%s dir=%s back=%s fehler=%s"
 			% [
 				count,
 				str(mt.keys()),
@@ -251,6 +251,7 @@ func _save_and_reload() -> void:
 				),
 				TestKarte.dir(),
 				str(back.terrain.keys() if back else "null"),
+				str(MapStore.last_errors),
 			]
 		)
 	)

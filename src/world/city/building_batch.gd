@@ -10,10 +10,6 @@ const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
 const SCHNEE := "_schnee"
-## Plant groups: how far their stack is drawn at all (m, beyond the cell spread); shadows of
-## plants end at [constant PLANT_SHADOW]. A map filled with the growth brush stays cheap.
-const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
-const PLANT_SHADOW := 220.0
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -31,11 +27,8 @@ static func add(
 	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
 	var spread := LodSwitch.radius_of(xfs, c)
 	var limit := BuildingAssets.fern_ab(key) + spread
-	var end := float(PLANT_END.get(key.get_slice("/", 0), 0.0))
 	if far:
-		var f := _add(city, label + FERN, BuildingAssets.far_mesh(key), xfs)
-		_end(f, end, spread)
-		lod.add(f, c, limit, true)
+		lod.add(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), c, limit, true)
 		return
 	var near := BuildingAssets.near_mesh(key)
 	var inst := _add(city, label, near, xfs)
@@ -49,7 +42,6 @@ static func add(
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_end(shade, minf(end, PLANT_SHADOW), spread)
 	var mid := BuildingAssets.mid_mesh(key)
 	var inner := BuildingAssets.mitte_ab(key) + spread
 	if mid != null and inner < limit:
@@ -96,10 +88,3 @@ static func _add(
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	city.add_child(inst)
 	return inst
-
-
-## Plants only: [param inst] is hidden beyond [param end] m (+ [param spread]); 0 = no limit.
-static func _end(inst: GeometryInstance3D, end: float, spread: float) -> void:
-	if end > 0.0:
-		inst.visibility_range_end = end + spread
-		inst.visibility_range_end_margin = 20.0
