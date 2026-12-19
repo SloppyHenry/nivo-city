@@ -4,6 +4,11 @@ extends Node3D
 ## [KitModels]) adds the `_winter` twins at the same place. Only the near models are shown;
 ## the kink flap (`*_knicklasche`) is hidden at the free ends of a line.
 
+## Snow cover from which the winter twins stand (like the first tree snow stage).
+const SNOW_FROM := 0.4
+## Seconds between looks at the weather.
+const INTERVAL := 2.0
+
 var winter := false
 var _parts: Array = []
 var _wait := 0.0
@@ -53,9 +58,9 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0 or _parts.is_empty():
 		return
-	_wait = TunnelPortals.INTERVAL
+	_wait = INTERVAL
 	var w: Variant = RenderingServer.global_shader_parameter_get(&"weather")
-	var snowy := (w as Vector4).y >= TunnelPortals.SNOW_FROM if w is Vector4 else false
+	var snowy := (w as Vector4).y >= SNOW_FROM if w is Vector4 else false
 	if snowy != winter:
 		winter = snowy
 		_show()
