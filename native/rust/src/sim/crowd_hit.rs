@@ -495,6 +495,7 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         }
         if h.holds() && !was {
             crowd_visits::cancel(c, i);
+            super::crowd_chat::cancel(c, i);
         }
         let w = &mut c.walkers[i];
         w.hit = h;

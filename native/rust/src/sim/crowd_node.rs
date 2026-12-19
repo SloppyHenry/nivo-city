@@ -408,7 +408,8 @@ impl CrowdSimNative {
     /// Per person: x, z, ground height, rotation, heading x, heading z, walking, crossing,
     /// distance, computed, greeting time left, greeting yaw, stumble time left, stumble yaw,
     /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left,
-    /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend), facing yaw there,
+    /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend, 5 talk, 6 eat, 7 look),
+    /// facing yaw there,
     /// hit (0 none, 1 jumping aside, 2 knocked out, 3 up again), lying (0 upright, 1 flat),
     /// way of getting up (0 none, 1 over the knees, 2 from a wall, 3 dazed), how far along (0..1),
     /// daze of the first steps after (1 right after, 0 steady).
@@ -462,7 +463,7 @@ impl CrowdSimNative {
 }
 
 /// Pose at a place for guests: 32 inside, 64 seated, 96 bent down; with 128 set:
-/// 0 talking, 32 eating.
+/// 0 talking, 32 eating, 96 looking at something (64 is knocked out).
 fn pose_flags(p: crowd_places::Pose) -> u8 {
     match p {
         crowd_places::Pose::Inside => 32,
@@ -470,6 +471,7 @@ fn pose_flags(p: crowd_places::Pose) -> u8 {
         crowd_places::Pose::Bend => 96,
         crowd_places::Pose::Talk => 128,
         crowd_places::Pose::Eat => 160,
+        crowd_places::Pose::Look => 224,
         _ => 0,
     }
 }

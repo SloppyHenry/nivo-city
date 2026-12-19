@@ -212,8 +212,8 @@ fn place_for(c: &mut Crowd, i: usize, what: &Act) -> i32 {
             let opts: Vec<(usize, f32)> = (0..c.places.list.len())
                 .filter_map(|k| {
                     let p = &c.places.list[k];
-                    if !kinds.contains(&p.kind) || p.users >= rule(p.kind).cap {
-                        return None;
+                    if !kinds.contains(&p.kind) || !c.places.room(k) {
+                        return None; // full, counting those already on their way
                     }
                     let d = ((p.spot[0] - at[0]).powi(2) + (p.spot[1] - at[1]).powi(2)).sqrt();
                     Some((k, rule(p.kind).pull.max(0.1) / (1.0 + d / ERRAND_RANGE)))
@@ -224,12 +224,18 @@ fn place_for(c: &mut Crowd, i: usize, what: &Act) -> i32 {
                 return -1;
             }
             let mut pick = c.rng.randf() as f32 * total;
-            opts.iter()
+            let k = opts
+                .iter()
                 .find(|o| {
                     pick -= o.1;
                     pick <= 0.0
                 })
-                .map_or(opts[0].0, |o| o.0) as i32
+                .map_or(opts[0].0, |o| o.0);
+            // Counts at once: the next one deciding this frame sees it taken.
+            if let Some(n) = c.places.coming.get_mut(k) {
+                *n = n.saturating_add(1);
+            }
+            k as i32
         }
     }
 }
@@ -245,10 +251,24 @@ fn leave_other(c: &mut Crowd, i: usize, place: i32) {
     }
 }
 
-/// Steps into place `k` (visit without an end; the plan ends it).
+/// Steps into place `k` (visit without an end; the plan ends it). A full place: another
+/// of the same kind with room, or walking around until the next entry of the plan.
 fn enter(c: &mut Crowd, i: usize, k: usize, settle: bool) {
     crowd_visits::cancel(c, i);
-    crowd_visits::book(c, i, k);
+    let r = c.walkers[i].resident.as_ref().unwrap();
+    let fixed = k as i32 == r.home || k as i32 == r.work;
+    if !crowd_visits::book(c, i, k, fixed) {
+        let other = place_for(c, i, &Act::Kinds(vec![c.places.list[k].kind]));
+        c.walkers[i].resident.as_mut().unwrap().place = other;
+        let w = &mut c.walkers[i];
+        w.goal = if other >= 0 {
+            c.places.list[other as usize].node
+        } else {
+            -1
+        };
+        w.route.clear();
+        return;
+    }
     if settle {
         crowd_visits::leave_line(c, i);
     }
@@ -307,7 +327,7 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
         // On the way: step in once at the sidewalk node of the place.
         let w = &c.walkers[i];
         let place = w.resident.as_ref().unwrap().place;
-        if place < 0 || w.visit.is_some() || w.state != State::Walk {
+        if place < 0 || w.visit.is_some() || w.stop.is_some() || w.state != State::Walk {
             continue;
         }
         let n = c.graph.nodes[c.places.list[place as usize].node as usize];

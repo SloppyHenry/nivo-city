@@ -313,6 +313,14 @@ impl TrafficSimNative {
         PackedFloat64Array::from(v)
     }
 
+    /// Emergency jumps of all cars since the start (stuck too long, end of the road).
+    #[func]
+    fn respawns(&self) -> i64 {
+        self.sim
+            .as_ref()
+            .map_or(0, |s| s.drivers.iter().map(|d| d.respawns).sum())
+    }
+
     /// Lane changes started since the start (`LaneShift.total`).
     #[func]
     fn shifts(&self) -> i64 {

@@ -68,7 +68,8 @@ func pose_at(pose: int) -> void:
 	if _player == null:
 		return
 	if _gesture != null:
-		_gesture.gesture = pose if pose == CitizenBody.TALK or pose == CitizenBody.EAT else 0
+		var gestures := [CitizenBody.TALK, CitizenBody.EAT, CitizenBody.LOOK]
+		_gesture.gesture = pose if pose in gestures else 0
 	if pose == CitizenBody.SIT:
 		_play("SitDown")
 		_player.speed_scale = 1.0

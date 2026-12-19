@@ -60,6 +60,7 @@ func _report(life: Variant, crowd: RefCounted, t: float) -> void:
 		var b: Vector2i = crowd.call(&"budget", Vector2(cam.x, cam.z), 140.0)
 		print("   Budget %d, unterwegs %d" % [b.x, b.y])
 	print("   geparkt %d, am Eingang %d" % [parked.count(1), doorstep])
+	_poses(crowd, n)
 	var states := [0, 0, 0, 0]
 	var visiting := 0
 	var cells := {}
@@ -148,3 +149,20 @@ func _component(graph: Variant, start: int) -> int:
 				seen[nb] = true
 				todo.append(nb)
 	return seen.size()
+
+
+## Who does what right now (pose index 18 of the crowd state): talking, looking at
+## something, sitting, eating, inside.
+func _poses(crowd: RefCounted, n: int) -> void:
+	var st: PackedFloat32Array = crowd.call(&"state")
+	var stride: int = ClassDB.class_get_integer_constant(&"CrowdSimNative", &"STRIDE")
+	var count := {}
+	for i: int in n:
+		var p := int(st[i * stride + 18])
+		count[p] = int(count.get(p, 0)) + 1
+	print(
+		(
+			"   Posen: reden %d, schauen %d, sitzen %d, essen %d, drinnen %d"
+			% [count.get(5, 0), count.get(7, 0), count.get(2, 0), count.get(6, 0), count.get(3, 0)]
+		)
+	)

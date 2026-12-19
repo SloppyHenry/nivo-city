@@ -15,6 +15,9 @@ pub const SIDE: f32 = 0.85;
 /// Dog speed relative to the owner, and the least it trots at (m/s).
 const SPEED_FACTOR: f32 = 1.4;
 const MIN_PACE: f32 = 0.7;
+/// A curious dog leans toward another dog this near (m), by up to this much (m).
+const CURIOUS_RANGE: f32 = 6.0;
+const CURIOUS_LEAN: f32 = 1.0;
 /// Room a dog keeps to people and to other dogs (m).
 const PERSON_ROOM: f32 = 0.55;
 const DOG_ROOM: f32 = 0.5;
@@ -59,7 +62,11 @@ fn step_dog(
     ];
     let pace = ((w.speed * w.soc.pace) as f32).max(MIN_PACE) * SPEED_FACTOR * dt;
     let d = c.walkers[i].dog.as_ref().unwrap();
-    let goal = if d.act == Act::Walk { rest } else { d.target };
+    let goal = if d.act == Act::Walk {
+        lean(c, i, rest, grid)
+    } else {
+        d.target
+    };
     let mut p = if d.placed {
         toward(d.pos, goal, pace)
     } else {
@@ -75,6 +82,41 @@ fn step_dog(
     let d = c.walkers[i].dog.as_mut().unwrap();
     d.pos = p;
     d.placed = true;
+}
+
+/// A curious dog pulls toward the nearest other dog in sight (the leash holds it).
+fn lean(
+    c: &Crowd,
+    i: usize,
+    rest: [f32; 2],
+    grid: &HashMap<(i32, i32), Vec<(usize, bool)>>,
+) -> [f32; 2] {
+    if super::crowd_traits::dog(c.walkers[i].id) != super::crowd_traits::DogKind::Curious {
+        return rest;
+    }
+    let (cx, cz) = cell(rest);
+    let n = (CURIOUS_RANGE / CELL).ceil() as i32;
+    let mut best: Option<([f32; 2], f32)> = None;
+    for dx in -n..=n {
+        for dz in -n..=n {
+            for &(j, is_dog) in grid.get(&(cx + dx, cz + dz)).into_iter().flatten() {
+                if !is_dog || j == i {
+                    continue;
+                }
+                let q = c.walkers[j].dog.as_ref().unwrap().pos;
+                let d = dot(sub(q, rest), sub(q, rest));
+                if d < CURIOUS_RANGE * CURIOUS_RANGE && best.is_none_or(|b| d < b.1) {
+                    best = Some((q, d));
+                }
+            }
+        }
+    }
+    let Some((q, d)) = best else {
+        return rest;
+    };
+    let k = CURIOUS_LEAN * (1.0 - d.sqrt() / CURIOUS_RANGE);
+    let to = norm(sub(q, rest));
+    [rest[0] + to[0] * k, rest[1] + to[1] * k]
 }
 
 /// Push (xz) that gets the dog at `p` out of people and other dogs.

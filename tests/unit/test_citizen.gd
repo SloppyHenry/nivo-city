@@ -169,7 +169,9 @@ func test_brings_people_up_to_the_budget() -> void:
 	var after := _active(s, at)
 	assert_true(moved > 0, "Leute umgesetzt")
 	assert_true(after > before, "mehr Leute nah: %d -> %d" % [before, after])
-	assert_true(after >= want - CitizenRecycler.SLACK_MIN - 1, "Budget %d, da %d" % [want, after])
+	# Reached within the recycler's own leeway (as in the night test below).
+	var leeway := maxi(CitizenRecycler.SLACK_MIN, roundi(want * CitizenRecycler.SLACK))
+	assert_true(after >= want - leeway - 1, "Budget %d, da %d" % [want, after])
 	for c: Citizen in s.citizens:
 		if c.leader != null:
 			var lp := Vector2(c.leader.position.x, c.leader.position.z)

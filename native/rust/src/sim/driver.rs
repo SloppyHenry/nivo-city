@@ -1,6 +1,8 @@
 //! Driving logic of an AI car like `LaneDriver` (src/world/traffic/lanes/lane_driver.gd) with
 //! the constants from `VehicleDriver`. Computed in f64 like GDScript.
 
+use super::crowd_traits::{self, Drive};
+use super::driver_idm;
 use super::gate::Gate;
 use super::lanes::{Kind, LaneNet};
 use super::lights::{Light, Lights};
@@ -24,7 +26,14 @@ pub const QUEUE_GAP: f64 = 2.0 * MIN_GAP;
 pub const STOP_EPSILON: f64 = 0.05;
 pub const YELLOW_SAFETY: f64 = 1.0;
 
+/// Wanted share of the speed limit now comes from the driver's character
+/// ([`crowd_traits::driver`]); this range was the old random roll.
 pub const CRUISE_FACTOR: (f64, f64) = (0.85, 1.0);
+/// Below this speed (m/s) a car counts as standing for the reaction delay.
+const STANDING: f64 = 0.3;
+/// Keep this far (m) before the end of a junction link when people are on the crossing
+/// right after it.
+const YIELD_BACK: f64 = 0.5;
 pub const RESPAWN_TIME: f64 = 25.0;
 pub const GATE_MARGIN: f64 = 3.0;
 pub const SHIFT_TIME: f64 = 2.5;
@@ -72,6 +81,8 @@ pub struct Driver {
     pub last_gap: f64,
     /// Body length in m (buses are longer than [`CAR_LENGTH`]).
     pub length: f64,
+    /// Time (s) still to react before pulling away from standing.
+    pub react: f64,
 }
 
 /// `Math::move_toward`.
@@ -113,6 +124,7 @@ impl Driver {
             shift_t: 1.0,
             last_gap: f64::INFINITY,
             length: CAR_LENGTH,
+            react: 0.0,
         }
     }
 
@@ -146,8 +158,9 @@ impl Driver {
             shift_t: 1.0,
             last_gap: f64::INFINITY,
             length: CAR_LENGTH,
+            react: 0.0,
         };
-        d.factor = r.rng.randf_range(CRUISE_FACTOR.0, CRUISE_FACTOR.1);
+        d.factor = crowd_traits::driver(id).desire;
         d.enter(lane, start_s, r, net);
         d.speed = d.cruise;
         d
@@ -303,33 +316,89 @@ impl Driver {
         (2.0 * DECEL * (lead_gap - MIN_GAP).max(0.0)).sqrt()
     }
 
-    /// Ein Schritt (`LaneDriver.update`).
+    /// Inside a junction with people on the crossing right after it: room (m) to the
+    /// point to wait at; `None` if the way is free.
+    fn yield_ahead(&self, w: &World) -> Option<f64> {
+        let p = &w.net.pieces[self.piece as usize];
+        if p.kind == Kind::Lane || self.next_piece < 0 {
+            return None;
+        }
+        let np = &w.net.pieces[self.next_piece as usize];
+        if !Self::occupied(w, np.cw_out) {
+            return None;
+        }
+        let rest = p.length as f64 - self.s - 0.5 * self.length - YIELD_BACK;
+        (rest > 0.0).then_some(rest)
+    }
+
+    /// Acceleration after the driver model and the hard speed cap: the car ahead (gap
+    /// `lead`), a stop line or waiting point `halt` m ahead, the curve of the next piece.
+    fn wanted(
+        &self,
+        d: &Drive,
+        lead: f64,
+        closing: f64,
+        halt: Option<f64>,
+        net: &LaneNet,
+    ) -> (f64, f64) {
+        let v = self.speed;
+        let (mut v0, mut cap) = (self.cruise, self.cruise);
+        if self.next_piece >= 0 {
+            let p = &net.pieces[self.piece as usize];
+            let slow = net.pieces[self.next_piece as usize].speed * self.factor;
+            let rest = (p.length as f64 - self.s - 0.5 * self.length).max(0.0);
+            v0 = v0.min(driver_idm::curve(slow, rest, d));
+            cap = cap.min((slow * slow + 2.0 * DECEL * rest).sqrt());
+        }
+        let mut a = driver_idm::accel(v, v0, f64::INFINITY, 0.0, d);
+        if let Some(h) = halt {
+            a = a.min(driver_idm::accel(v, v0, h + d.gap * 0.8, v, d));
+            cap = cap.min((2.0 * DECEL * h).sqrt());
+        }
+        if lead < f64::INFINITY && !self.ghost {
+            a = a.min(driver_idm::accel(v, v0, lead - MIN_GAP, closing, d));
+            cap = cap.min(Self::brake_target(lead));
+        }
+        (a, cap)
+    }
+
+    /// Ein Schritt (`LaneDriver.update`): smooth following after the driver model
+    /// ([`driver_idm`]), with minimum gap and stop line as hard limits.
     pub fn update(&mut self, delta: f64, lead_gap: f64, w: &mut World) {
         let net = w.net;
+        let drive = crowd_traits::driver(self.id);
+        let closing = driver_idm::closing(lead_gap, self.last_gap, self.speed, delta);
         self.last_gap = lead_gap;
         if self.shift_t < 1.0 {
             self.shift_t = (self.shift_t + delta / SHIFT_TIME).min(1.0);
         }
         let p = &net.pieces[self.piece as usize];
-        let mut target = self.cruise;
-        if self.next_piece >= 0 {
-            let slow = net.pieces[self.next_piece as usize].speed * self.factor;
-            let rest = (p.length as f64 - self.s - 0.5 * self.length).max(0.0);
-            target = target.min((slow * slow + 2.0 * DECEL * rest).sqrt());
-        }
         let stop = self.must_stop(w) || self.wait_at_junction(w);
-        if stop {
-            target = target.min((2.0 * DECEL * self.distance_to_stop(net)).sqrt());
-        }
+        let yielding = if stop { None } else { self.yield_ahead(w) };
+        let halt = if stop {
+            Some(self.distance_to_stop(net))
+        } else {
+            yielding
+        };
         if lead_gap < QUEUE_GAP {
             self.ghost = false;
         }
-        if lead_gap < f64::INFINITY && !self.ghost {
-            target = target.min(Self::brake_target(lead_gap));
+        let (mut a, cap) = self.wanted(&drive, lead_gap, closing, halt, net);
+        // Pulling away from standing only after a moment, so a queue starts one by one.
+        if self.speed < STANDING && a > 0.0 {
+            self.react -= delta;
+            if self.react > 0.0 {
+                a = 0.0;
+            }
+        } else if self.speed < STANDING {
+            self.react = drive.react;
         }
-        self.braking = target < self.speed - STOP_EPSILON;
-        let rate = if target > self.speed { ACCEL } else { DECEL };
-        self.speed = move_toward(self.speed, target, rate * delta);
+        let mut v = (self.speed + a * delta).max(0.0);
+        if v > cap {
+            v = cap.max(self.speed - DECEL * delta);
+        }
+        self.braking = v < self.speed - STOP_EPSILON * delta * 10.0;
+        self.speed = v;
         // Coarse steps would otherwise overshoot the minimum gap or the stop line.
         let mut room = f64::INFINITY;
         if lead_gap < f64::INFINITY && !self.ghost {
@@ -337,6 +406,9 @@ impl Driver {
         }
         if stop && p.kind == Kind::Lane {
             room = room.min(self.distance_to_stop(net));
+        }
+        if let Some(y) = yielding {
+            room = room.min(y);
         }
         let mut step = self.speed * delta;
         if step > room {
@@ -349,7 +421,8 @@ impl Driver {
             gate: w.gate,
             rng: w.rng,
         };
-        self.count_stuck(delta, stop, lead_gap < QUEUE_GAP, &mut r, net);
+        let held = stop || yielding.is_some();
+        self.count_stuck(delta, held, lead_gap < QUEUE_GAP, &mut r, net);
         self.advance(stop, &mut r, net);
     }
 
@@ -387,5 +460,127 @@ impl Driver {
             self.pieces_done += 1;
             self.enter(self.next_piece, rest, r, net);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::super::lanes::Piece;
+    use super::*;
+
+    /// One straight lane of `len` m at 13 m/s, followed by a junction link and an exit
+    /// lane whose crossing is `cw`.
+    fn road(len: f32) -> LaneNet {
+        let lane =
+            |a: f32, b: f32| Piece::new(Kind::Lane, vec![[0.0, 0.0, a], [0.0, 0.0, b]], 13.0);
+        let mut first = lane(0.0, len);
+        first.next = vec![1];
+        let mut link = Piece::new(
+            Kind::Link,
+            vec![[0.0, 0.0, len], [0.0, 0.0, len + 12.0]],
+            8.0,
+        );
+        link.next = vec![2];
+        let mut exit = lane(len + 12.0, len + 200.0);
+        exit.cw_out = 0;
+        LaneNet {
+            pieces: vec![first, link, exit],
+        }
+    }
+
+    fn run(
+        net: &LaneNet,
+        d: &mut Driver,
+        steps: usize,
+        dt: f64,
+        crosswalks: &[bool],
+        lead: impl Fn(&Driver, usize) -> f64,
+    ) -> Vec<f64> {
+        let arc = Arc::new(net.clone());
+        let router = LaneRouter::with_goals(arc, Vec::new());
+        let (lights, mut gate, mut rng) = (Lights::default(), Gate::default(), GodotRng::new(1));
+        let mut speeds = Vec::new();
+        for k in 0..steps {
+            let mut w = World {
+                net,
+                router: &router,
+                lights: &lights,
+                crosswalks,
+                gate: &mut gate,
+                rng: &mut rng,
+                now_ms: (k as f64 * dt * 1000.0) as i64,
+            };
+            let gap = lead(d, k);
+            d.update(dt, gap, &mut w);
+            speeds.push(d.speed);
+        }
+        speeds
+    }
+
+    /// Closing up to a standing car: smooth braking (well below the hard limit), never
+    /// closer than the minimum gap, stopping a little behind it.
+    #[test]
+    fn follows_softly_and_keeps_the_gap() {
+        let net = road(300.0);
+        let mut d = Driver::idle(5);
+        (d.cruise, d.factor, d.speed, d.next_piece) = (12.0, 1.0, 12.0, 1);
+        let back = 150.0;
+        let speeds = run(&net, &mut d, 60 * 30, 1.0 / 60.0, &[false], |d, _| {
+            back - d.s - 0.5 * d.length
+        });
+        let gap = back - d.s - 0.5 * d.length;
+        assert!(gap >= MIN_GAP - 1e-6, "gap {gap}");
+        assert!(gap < MIN_GAP + 2.0, "stopped far behind: {gap}");
+        let worst = speeds
+            .windows(2)
+            .map(|w| (w[1] - w[0]) * 60.0)
+            .fold(0.0, f64::min);
+        assert!(worst > -DECEL - 1e-6, "braked {worst}");
+        assert!(d.speed < 0.05);
+    }
+
+    /// Pulling away when the car ahead leaves: after the reaction delay, gently.
+    #[test]
+    fn pulls_away_after_a_moment() {
+        let net = road(300.0);
+        let mut d = Driver::idle(9);
+        (d.cruise, d.factor, d.next_piece) = (12.0, 1.0, 1);
+        let react = crowd_traits::driver(9).react;
+        let dt = 1.0 / 60.0;
+        let speeds = run(&net, &mut d, 240, dt, &[false], |d, k| {
+            let lead = if k < 30 {
+                0.0
+            } else {
+                (k - 30) as f64 * dt * 6.0
+            };
+            // Standing just inside the wanted gap until the car ahead leaves.
+            MIN_GAP + crowd_traits::driver(9).gap - 0.05 + lead - d.s
+        });
+        let first = speeds.iter().position(|&v| v > 0.01).unwrap() as f64 * dt;
+        assert!(first >= 0.5 + react - 0.05, "pulled away after {first} s");
+        let jump = speeds
+            .windows(2)
+            .map(|w| (w[1] - w[0]) / dt)
+            .fold(0.0, f64::max);
+        assert!(jump <= crowd_traits::driver(9).accel + 1e-6, "accel {jump}");
+    }
+
+    /// In the junction, people on the crossing just after it: wait before it.
+    #[test]
+    fn waits_in_the_junction_for_people_crossing() {
+        let net = road(50.0);
+        let mut d = Driver::idle(3);
+        (d.piece, d.s, d.cruise, d.factor, d.speed, d.next_piece) = (1, 0.0, 8.0, 1.0, 6.0, 2);
+        run(&net, &mut d, 60 * 8, 1.0 / 60.0, &[true], |_, _| {
+            f64::INFINITY
+        });
+        assert_eq!(d.piece, 1, "drove into the people");
+        assert!(d.s <= 12.0 - 0.5 * d.length - YIELD_BACK + 1e-6);
+        run(&net, &mut d, 60 * 4, 1.0 / 60.0, &[false], |_, _| {
+            f64::INFINITY
+        });
+        assert_eq!(d.piece, 2, "never drove on");
     }
 }

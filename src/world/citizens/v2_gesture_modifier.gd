@@ -4,7 +4,8 @@ extends SkeletonModifier3D
 ## have none): talking hands and eating (hand to mouth now and then). Runs after the
 ## AnimationPlayer has posed the skeleton.
 
-## 0 none, else [constant CitizenBody.TALK] or [constant CitizenBody.EAT].
+## 0 none, else [constant CitizenBody.TALK], [constant CitizenBody.EAT] or
+## [constant CitizenBody.LOOK].
 var gesture: int = 0
 ## Fades the gesture in and out (0 to 1).
 var _blend: float = 0.0
@@ -39,6 +40,13 @@ func _process_modification_with_delta(delta: float) -> void:
 		lower_l = 0.8
 		upper_r = lerpf(0.25, 0.7, bite)
 		lower_r = lerpf(1.0, 2.2, bite)
+	elif gesture == CitizenBody.LOOK:
+		# Phone in the right hand in front of the chest, head a little down.
+		upper_r = 0.35
+		lower_r = 1.7
+		upper_l = 0.05
+		lower_l = 0.3 + sin(t * 0.7) * 0.05
+		_bend(sk, "Head", 0.3)
 	_bend(sk, "UpperArm.R", upper_r)
 	_bend(sk, "LowerArm.R", lower_r)
 	_bend(sk, "UpperArm.L", upper_l)

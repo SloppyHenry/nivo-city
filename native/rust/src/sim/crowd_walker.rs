@@ -1,11 +1,20 @@
 //! One person's walk: route choice, crossing at lights, turning and ground lift.
 
 use super::crowd::*;
+use super::crowd_groups;
+use super::crowd_kerb;
 use super::crowd_route;
+use super::crowd_traits;
 use super::rng::GodotRng;
 
 /// At most this much faster than usual over a wide street.
 const MAX_HURRY: f64 = 1.6;
+/// Turns sharper than this (rad) are walked as a curve, starting [`crowd_traits::Traits::cut`]
+/// m before the corner (full cut from [`FULL_TURN`] rad on).
+const MIN_TURN: f32 = 0.35;
+const FULL_TURN: f32 = 1.2;
+/// Pace while stepping to the waiting spot at a light.
+const TO_SPOT: f64 = 0.8;
 
 pub(super) fn norm(v: [f32; 2]) -> [f32; 2] {
     let l2 = v[0] * v[0] + v[1] * v[1];
@@ -89,17 +98,47 @@ impl Walker {
         }
     }
 
+    /// How far (m) before the target node the way already bends into the next leg.
+    fn cut(&self, c: &Ctx) -> f64 {
+        let Some(&next) = self.route.last() else {
+            return 0.0;
+        };
+        if self.state != State::Walk || c.graph.crossing_between(self.target, next) >= 0 {
+            return 0.0;
+        }
+        let (a, b) = (self.pos, c.graph.nodes[self.target as usize]);
+        let n = c.graph.nodes[next as usize];
+        let (u, v) = (
+            norm([b[0] - a[0], b[1] - a[1]]),
+            norm([n[0] - b[0], n[1] - b[1]]),
+        );
+        let turn = (u[0] * v[0] + u[1] * v[1]).clamp(-1.0, 1.0).acos();
+        if turn < MIN_TURN {
+            return 0.0;
+        }
+        let k = ((turn - MIN_TURN) / (FULL_TURN - MIN_TURN)).min(1.0);
+        (crowd_traits::of(self.id).cut * k) as f64
+    }
+
     fn step_toward(&mut self, delta: f64, c: &Ctx) -> bool {
         self.moving = true;
-        let dest = c.graph.nodes[self.target as usize];
+        let dest = self.aim.unwrap_or(c.graph.nodes[self.target as usize]);
         let dir = [dest[0] - self.pos[0], dest[1] - self.pos[1]];
         let dist = len(dir) as f64;
         if dist > ARRIVE_EPSILON {
             self.heading = norm(dir);
         }
         let travel = self.speed * self.soc.pace * self.hurry * delta;
-        if dist <= travel {
-            self.pos = dest;
+        let early = self.cut(c);
+        if dist <= travel.max(early) {
+            if dist <= travel {
+                self.pos = dest;
+            } else {
+                // Rounding the corner: carry on from here toward the next node.
+                let n = norm(dir);
+                let t = travel as f32;
+                self.pos = [self.pos[0] + n[0] * t, self.pos[1] + n[1] * t];
+            }
             return true;
         }
         let n = norm(dir);
@@ -126,16 +165,32 @@ impl Walker {
             State::Walk => self.moving = true,
             State::Pause => {
                 self.moving = false;
-                self.pause_left = c.rng.randf_range(PAUSE_TIME.0, PAUSE_TIME.1);
+                self.pause_left = 1.0; // no longer entered: nobody stops for no reason
             }
             State::Wait => {
                 self.moving = false;
                 self.face_target(c);
+                let offs: Vec<[f32; 2]> = (1..self.party)
+                    .map(|s| crowd_groups::place(s, 0.0, self.dog.is_some()))
+                    .collect();
+                let (spot, row) =
+                    c.cw.kerbs
+                        .take(c.graph, self.current, self.target, self.id, &offs);
+                self.kerb = self.current;
+                self.wait_spot = spot;
+                let patience = crowd_traits::of(self.id).patience;
+                self.pause_left = crowd_kerb::delay(row, self.id, patience) as f64;
             }
             State::Cross => {
                 self.moving = true;
                 self.cw_id = self.pending;
                 c.cw.occupants[self.pending as usize].insert(self.id);
+                self.aim = Some(crowd_kerb::aim(
+                    c.graph,
+                    self.current,
+                    self.target,
+                    self.pos,
+                ));
             }
         }
     }
@@ -143,6 +198,51 @@ impl Walker {
     fn exit(&mut self, c: &mut Ctx) {
         if self.state == State::Cross && self.cw_id >= 0 {
             c.cw.occupants[self.cw_id as usize].remove(&self.id);
+        }
+        if self.state == State::Wait && self.kerb >= 0 {
+            c.cw.kerbs.give_back(self.kerb, self.id);
+            self.kerb = -1;
+        }
+        if self.state == State::Cross {
+            self.aim = None;
+        }
+    }
+
+    /// At a red light: step to the own waiting spot, face the street; on green let the
+    /// rows ahead go first, then cross.
+    fn wait(&mut self, delta: f64, c: &mut Ctx) {
+        let to = self.wait_spot;
+        let d = [to[0] - self.pos[0], to[1] - self.pos[1]];
+        let dist = len(d) as f64;
+        let step = self.speed * TO_SPOT * delta;
+        if dist > step.max(0.02) {
+            self.moving = true;
+            self.heading = norm(d);
+            let k = step as f32 / dist as f32;
+            self.pos = [self.pos[0] + d[0] * k, self.pos[1] + d[1] * k];
+        } else {
+            self.pos = to;
+            self.moving = false;
+            self.face_target(c);
+        }
+        let needed = c.graph.edge_length(self.current, self.target) / self.speed;
+        // A wide street takes longer than any green: start right at the fresh green
+        // and hurry, instead of waiting at the kerb forever.
+        let window = c.lights.start_window();
+        let k = self.pending as usize;
+        let claimed = c.cw.occupants[k].contains(&self.id);
+        if !c.lights.can_start(c.cw, self.pending, needed.min(window)) {
+            if claimed {
+                c.cw.occupants[k].remove(&self.id); // the green is gone
+            }
+            return;
+        }
+        // Stepping off soon: cars already see someone at the crossing.
+        c.cw.occupants[k].insert(self.id);
+        self.pause_left -= delta;
+        if self.pause_left <= 0.0 {
+            self.hurry = (needed / window.max(1.0)).clamp(1.0, MAX_HURRY);
+            self.transition(State::Cross, c);
         }
     }
 
@@ -161,8 +261,7 @@ impl Walker {
                 }
                 self.arrive();
                 let next = self.begin_leg(c);
-                let pause = c.rng.randf() < PAUSE_CHANCE;
-                self.transition(if pause { State::Pause } else { next }, c);
+                self.transition(next, c);
             }
             State::Pause => {
                 self.pause_left -= delta;
@@ -171,16 +270,7 @@ impl Walker {
                     self.transition(next, c);
                 }
             }
-            State::Wait => {
-                let needed = c.graph.edge_length(self.current, self.target) / self.speed;
-                // A wide street takes longer than any green: start right at the fresh green
-                // and hurry, instead of waiting at the kerb forever.
-                let window = c.lights.start_window();
-                if c.lights.can_start(c.cw, self.pending, needed.min(window)) {
-                    self.hurry = (needed / window.max(1.0)).clamp(1.0, MAX_HURRY);
-                    self.transition(State::Cross, c);
-                }
-            }
+            State::Wait => self.wait(delta, c),
             State::Cross => {
                 if !self.step_toward(delta, c) {
                     return;
@@ -228,6 +318,7 @@ mod tests {
             intersection: vec![0],
             road_axis: vec![0],
             occupants: vec![HashSet::new()],
+            ..Default::default()
         };
         crowd.lights = PedLights {
             flash: 4.0,

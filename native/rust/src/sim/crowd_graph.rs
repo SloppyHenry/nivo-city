@@ -60,6 +60,8 @@ pub struct Crosswalks {
     pub intersection: Vec<i32>,
     pub road_axis: Vec<i32>,
     pub occupants: Vec<HashSet<i64>>,
+    /// Waiting spots taken at the kerbs ([`super::crowd_kerb`]).
+    pub kerbs: super::crowd_kerb::Kerbs,
 }
 
 /// Pedestrian lights like `TrafficPhaseModel.can_pedestrian_start`.
