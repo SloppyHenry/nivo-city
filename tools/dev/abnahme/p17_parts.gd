@@ -26,6 +26,9 @@ static func _back(t: Object) -> void:
 		if t.bm.get("mode") == BuildSwitch.Mode.BAUEN:
 			break
 		await t.frames(1)
+	if t.bm.get("mode") != BuildSwitch.Mode.BAUEN:
+		print("P17 Hinweis: B führte nicht zurück, enter_build")
+		t.bm.call("enter_build")
 	await t.frames(30)
 
 
