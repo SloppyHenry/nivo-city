@@ -6,10 +6,15 @@
 use crate::water::grid::Grid;
 
 /// Kinds in the order of the brush mix.
+#[cfg_attr(not(test), allow(dead_code))]
 pub const FOREST: usize = 0;
+#[cfg_attr(not(test), allow(dead_code))]
 pub const MEADOW: usize = 1;
+#[cfg_attr(not(test), allow(dead_code))]
 pub const BUSH: usize = 2;
+#[cfg_attr(not(test), allow(dead_code))]
 pub const ROCK: usize = 3;
+#[cfg_attr(not(test), allow(dead_code))]
 pub const REED: usize = 4;
 pub const KINDS: usize = 5;
 /// Sea level (no plant below it).
