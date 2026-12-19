@@ -130,6 +130,7 @@ func test_map_codec_keeps_works() -> void:
 		WorksBuild.wall(f, "kai", PackedVector2Array([Vector2(104, 40), Vector2(104, 200)]), 1.5)
 	)
 	var m := MapData.new()
+	m.map_name = "Wasserbau"
 	m.terrain = TerrainCodec.encode(f)
 	assert_true(MapStore.to_text(m) != "", "Validator: %s" % str(MapStore.last_errors))
 	var d := MapCodec.to_dict(m)
