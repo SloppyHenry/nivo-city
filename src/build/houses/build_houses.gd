@@ -153,7 +153,7 @@ func _key(code: Key) -> bool:
 			house.cancel()
 			green.cancel()
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
-			if tool_id != &"green":
+			if tool_id != &"green" or code - KEY_1 >= HouseBar.green_modes().size():
 				return false
 			bar.select_green_mode(code - KEY_1)
 		KEY_F:

@@ -17,6 +17,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if not GreenTool.GROWTH_READY:
+		print("BEWUCHS ERGEBNIS übersprungen (GreenTool.GROWTH_READY aus)")
+		quit(0)
+		return
 	for i: int in 150:
 		await process_frame
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)

@@ -8,6 +8,8 @@ extends RefCounted
 ## a rectangle of two clicks (F: the whole map) by the same rules.
 
 enum Mode { SINGLE, BRUSH, ERASE, LINE, GROWTH, AREA }
+## Growth brush and area fill offered in the bar (off until plant stacks are batched per tile).
+const GROWTH_READY := false
 
 ## Size spread at variety 100.
 const SCALE_SPREAD := 0.35
