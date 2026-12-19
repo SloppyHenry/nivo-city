@@ -5,6 +5,9 @@
 //!
 //! Element array for GDScript: 4 floats each (turn, len, k0, k1), see [`Element`].
 
+mod design;
+#[cfg(test)]
+mod design_tests;
 mod element;
 mod fit;
 #[cfg(test)]
@@ -12,6 +15,7 @@ mod tests;
 
 use godot::prelude::*;
 
+pub use design::{fillet, tangent_arc};
 pub use element::{Element, Pose, end, length, sample};
 pub use fit::{fit, wrap};
 
@@ -62,5 +66,26 @@ impl AlignmentNative {
     fn end_pose(x: f64, z: f64, h: f64, elements: PackedFloat64Array) -> PackedFloat64Array {
         let p = end(Pose { x, z, h }, &to_elements(&elements));
         PackedFloat64Array::from(&[p.x, p.z, p.h][..])
+    }
+
+    /// Arc from (x, z) with heading `h` that keeps the heading and ends at (ex, ez):
+    /// elements, empty if it would fold back.
+    #[func]
+    fn tangent_arc(x: f64, z: f64, h: f64, ex: f64, ez: f64) -> PackedFloat64Array {
+        from_elements(&tangent_arc(Pose { x, z, h }, [ex, ez]))
+    }
+
+    /// Corner at `pi` between the straights from `a` and to `b`, rounded with the largest arc
+    /// with transition curves that fits (radius at most `r_max`, 0 = no limit). Returns
+    /// [start heading, radius, then 4 floats per element]; empty if impossible.
+    #[func]
+    fn fillet(a: Vector2, pi: Vector2, b: Vector2, r_max: f64) -> PackedFloat64Array {
+        let v = |p: Vector2| [p.x as f64, p.y as f64];
+        let Some((h, r, els)) = fillet(v(a), v(pi), v(b), r_max) else {
+            return PackedFloat64Array::new();
+        };
+        let mut out = vec![h, r];
+        out.extend(from_elements(&els).as_slice());
+        PackedFloat64Array::from(out.as_slice())
     }
 }

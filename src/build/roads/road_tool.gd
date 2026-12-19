@@ -1,8 +1,8 @@
 class_name RoadTool
 extends RefCounted
-## Build mode road tools: straight (chained), curve (start, direction, end; the next
-## curve joins tangentially), grid (drag a rectangle), rebuild (change type), demolish,
-## move ([RoadMover]).
+## Build mode road tools: straight (chained), curve ([RoadCurveTool]: start, corner, end or a
+## tangent arc from a street end; the next curve joins tangentially), grid (drag a
+## rectangle), rebuild (change type), demolish, move ([RoadMover]).
 ## [BuildMode] passes pointer movement, clicks and cancel in; preview, label and,
 ## on click, the change through [RoadEditor] happen here.
 
@@ -28,8 +28,9 @@ var last_preview_ms := 0.0
 var mover := RoadMover.new()
 
 var _anchor: Variant = null
-var _control: Variant = null
-var _tangent: Variant = null
+var curve := RoadCurveTool.new()
+## Curve of the current preview ([method RoadCurveTool.design]).
+var _designed := {}
 var _snap := {}
 var _index: Array = []
 var _index_edits := -1
@@ -56,8 +57,8 @@ func set_class(c: String) -> void:
 ## Cancels the running input (right click, Esc, tool change).
 func cancel() -> void:
 	_anchor = null
-	_control = null
-	_tangent = null
+	curve.reset()
+	_designed = {}
 	current = {}
 	mover.reset()
 	if preview != null:
@@ -67,7 +68,7 @@ func cancel() -> void:
 
 
 func is_drawing() -> bool:
-	return _anchor != null or mover.is_active()
+	return _anchor != null or curve.anchor != null or mover.is_active()
 
 
 ## Pointer moved: [world] (xz), [shift] holds 15° angles, [height] is the camera height, [screen] the
@@ -80,7 +81,8 @@ func motion(world: Vector2, shift: bool, height: float, screen: Vector2) -> void
 	if mode == Mode.MOVE:
 		mover.motion(world, radius, screen)
 		return
-	_snap = RoadSnap.snap(editor.map, _index, world, _anchor, shift, radius)
+	var from: Variant = curve.anchor if mode == Mode.CURVE else _anchor
+	_snap = RoadSnap.snap(editor.map, _index, world, from, shift, radius)
 	_screen = screen
 	refresh()
 
@@ -96,7 +98,7 @@ func press() -> bool:
 		Mode.REBUILD, Mode.DEMOLISH:
 			return _hit_segment(pos)
 		Mode.CURVE:
-			return _press_curve(pos)
+			return _press_curve()
 		_:
 			return _press_line(pos)
 
@@ -111,21 +113,15 @@ func _press_line(pos: Vector2) -> bool:
 	return ok
 
 
-func _press_curve(pos: Vector2) -> bool:
-	if _anchor == null:
-		_anchor = pos
-		_control = null
+func _press_curve() -> bool:
+	if not curve.press(editor.map, _snap):
+		refresh()
 		return true
-	if _control == null and _tangent == null:
-		_control = pos
-		return true
-	var ok := _commit(current)
-	if ok:
-		var line: PackedVector2Array = current["lines"][0]["line"]
-		_tangent = RoadCurve.end_direction(line)
-		_anchor = pos
-		_control = null
-	return ok
+	var d := _designed
+	if not _commit(current, d):
+		return false
+	curve.chain(d)
+	return true
 
 
 func _hit_segment(pos: Vector2) -> bool:
@@ -155,26 +151,16 @@ func _candidate_lines() -> Array:
 	var pos: Vector2 = _snap["pos"]
 	if mode == Mode.REBUILD or mode == Mode.DEMOLISH:
 		return _segment_lines(pos)
+	if mode == Mode.CURVE:
+		_designed = curve.design(pos, cls_name)
+		return [] if _designed.is_empty() else [_designed]
 	if _anchor == null:
 		return []
 	var a: Vector2 = _anchor
 	match mode:
 		Mode.GRID:
 			return RoadCandidates.grid_lines(a, pos, grid_spacing, cls_name)
-		Mode.CURVE:
-			return _curve_lines(a, pos)
 	return [{"line": PackedVector2Array([a, pos]), "cls": cls_name}]
-
-
-func _curve_lines(a: Vector2, pos: Vector2) -> Array:
-	var c: Vector2
-	if _control != null:
-		c = _control
-	elif _tangent != null:
-		c = RoadCurve.control_from_tangent(a, _tangent, pos)
-	else:
-		return [{"line": PackedVector2Array([a, pos]), "cls": cls_name}]
-	return [{"line": RoadCurve.bezier(a, c, pos), "cls": cls_name}]
 
 
 func _segment_lines(pos: Vector2) -> Array:
@@ -190,14 +176,17 @@ func refresh() -> void:
 	var t0 := Time.get_ticks_usec()
 	var guides := _guide_segments()
 	var lines := _candidate_lines()
+	preview.show_marker(_snap.get("pos"), str(_snap.get("kind", "")))
 	if lines.is_empty():
 		current = {}
-		preview.clear()
+		preview.clear_lines()
 		preview.show_guides(guides)
 		label.visible = false
 		return
 	var lf := lift if mode == Mode.STRAIGHT or mode == Mode.CURVE else null
 	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip(), lf)
+	if mode == Mode.CURVE:
+		_curve_info(current)
 	var demolish := mode == Mode.DEMOLISH
 	preview.show_lines(
 		current["lines"], current["valid"] and not demolish, editor.ground, current["found"]
@@ -208,6 +197,7 @@ func refresh() -> void:
 		var v: Vector2 = (_snap["pos"] as Vector2) - (_anchor as Vector2)
 		if v.length() >= 0.5:
 			info["angle_deg"] = fposmod(rad_to_deg(v.angle()), 360.0)
+	info["snap"] = str(_snap.get("kind", ""))
 	label.show_at(_screen, RoadLabel.describe(info), current["valid"])
 	last_preview_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	previewed.emit(last_preview_ms)
@@ -217,10 +207,20 @@ func _guide_segments() -> Array:
 	var out: Array = []
 	if _snap.has("guide_from") and _snap.has("pos"):
 		out.append([_snap["guide_from"], _snap["pos"]])
-	if mode == Mode.CURVE and _anchor != null and _control != null and _snap.has("pos"):
-		out.append([_anchor, _control])
-		out.append([_control, _snap["pos"]])
+	if mode == Mode.CURVE and _snap.has("pos"):
+		out.append_array(curve.guides(_snap["pos"]))
 	return out
+
+
+## Exact radius of the designed curve and its minimum radius as a hard limit.
+func _curve_info(ev: Dictionary) -> void:
+	var info: Dictionary = ev["info"]
+	if _designed.has("radius"):
+		info["radius"] = _designed["radius"]
+	var why := str(_designed.get("reason", ""))
+	if not why.is_empty() and str(info["reason"]).is_empty():
+		info["reason"] = why
+		ev["valid"] = false
 
 
 ## Houses and things already hidden (no longer obstacles).
@@ -232,17 +232,19 @@ func hidden_skip() -> Dictionary:
 
 
 ## Carries out evaluation [ev]: obstacles make way (map and scene), lines are inserted.
-func _commit(ev: Dictionary) -> bool:
+## [param curve_d]: designed curve whose alignment the new segment keeps.
+func _commit(ev: Dictionary, curve_d := {}) -> bool:
 	if ev.is_empty() or not ev["valid"]:
 		return false
 	var found: Dictionary = ev["found"]
 	var lines: Array = ev["lines"]
 	var map := editor.map
-	return run(
-		"Straße" if lines.size() == 1 else "Raster",
-		found,
-		func() -> Dictionary: return RoadLift.build(map, lines, found)
-	)
+	var op := func() -> Dictionary:
+		var before := RoadCurveTool.ids(map)
+		var res := RoadLift.build(map, lines, found)
+		RoadCurveTool.keep_alignment(map, before, curve_d)
+		return res
+	return run("Straße" if lines.size() == 1 else "Raster", found, op)
 
 
 ## Runs change [op] with a history entry; the obstacles [found] make way in the scene.
