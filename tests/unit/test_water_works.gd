@@ -122,3 +122,21 @@ func test_save_load_and_feature() -> void:
 	var bad := d.duplicate(true)
 	bad["wasserbau"]["bauwerke"][0]["art"] = "turm"
 	assert_true(TerrainCodec.decode(bad) == null, "unbekannte Art abgelehnt")
+
+
+func test_map_codec_keeps_works() -> void:
+	var f := _shore()
+	f.waters.add_work(
+		WorksBuild.wall(f, "kai", PackedVector2Array([Vector2(104, 40), Vector2(104, 200)]), 1.5)
+	)
+	var m := MapData.new()
+	m.terrain = TerrainCodec.encode(f)
+	var d := MapCodec.to_dict(m)
+	var g: Dictionary = d.get("gelaende", {})
+	assert_true(g.has("wasserbau"), "gelaende.wasserbau geschrieben: %s" % str(g.keys()))
+	assert_true(
+		(d.get("braucht", []) as Array).has("wasserbau"), "braucht: %s" % str(d.get("braucht"))
+	)
+	var back := MapCodec.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var h := TerrainCodec.decode(back.terrain)
+	assert_true(h != null and h.waters.works.list.size() == 1, "nach Laden 1 Bauwerk")
