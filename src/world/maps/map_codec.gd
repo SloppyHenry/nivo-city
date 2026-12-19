@@ -35,6 +35,10 @@ static func to_dict(m: MapData) -> Dictionary:
 	}
 	if not m.terrain.is_empty():
 		out["gelaende"] = m.terrain
+	# Written only with content, so older maps stay byte for byte the same.
+	for pair: Array in [["zonen", m.zones], ["orte", m.places], ["starts", m.starts]]:
+		if not (pair[1] as Array).is_empty():
+			out[pair[0]] = pair[1]
 	out["version"] = float(MapFeatures.version_for(out))
 	if out["version"] >= MapFeatures.FEATURE_VERSION:
 		out["braucht"] = MapFeatures.used(out)
@@ -76,6 +80,9 @@ static func from_dict(d: Dictionary) -> MapData:
 	m.stops = _dicts(d.get("haltepunkte", []))
 	m.districts = _dicts(d.get("viertel", []))
 	m.terrain = _dict(d.get("gelaende", {}))
+	m.zones = _dicts(d.get("zonen", []))
+	m.places = _dicts(d.get("orte", []))
+	m.starts = _dicts(d.get("starts", []))
 	return m
 
 

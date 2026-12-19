@@ -45,8 +45,33 @@ static func pack(map: MapData, field: HeightField) -> Dictionary:
 	)
 	d["canal"] = PackedFloat32Array(map.canal) if map.canal.size() == 4 else PackedFloat32Array()
 	d["tunnels"] = ClassDB.class_exists(TUNNEL_CLASS)
+	_areas(d, map)
 	_water(d, field)
 	return d
+
+
+## Zones, no-go areas and every player start (`zones`, `blocked`, `starts`).
+static func _areas(d: Dictionary, map: MapData) -> void:
+	var zones: Array[PackedVector2Array] = []
+	for z: Dictionary in map.zones:
+		zones.append(MapZones.polygon(z))
+	_polys(d, ["zones", "zone_counts"], zones)
+	_polys(d, ["blocked", "blocked_counts"], MapPlaces.blocked_areas(map))
+	var starts := PackedFloat32Array()
+	for s: Dictionary in MapStarts.all(map):
+		starts.append_array([float(s["x"]), float(s["z"])])
+	d["starts"] = starts
+
+
+static func _polys(d: Dictionary, keys: Array[String], polys: Array[PackedVector2Array]) -> void:
+	var flat := PackedFloat32Array()
+	var counts := PackedInt32Array()
+	for poly: PackedVector2Array in polys:
+		counts.append(poly.size())
+		for v: Vector2 in poly:
+			flat.append_array([v.x, v.y])
+	d[keys[0]] = flat
+	d[keys[1]] = counts
 
 
 ## Grade limit per class: [constant StreetGrades.MAX_GRADE] with the map's own limits on top.

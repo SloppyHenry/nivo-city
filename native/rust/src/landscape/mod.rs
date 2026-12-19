@@ -78,6 +78,7 @@ fn water_dict(out: &pipeline::Output, f: &Field) -> VarDictionary {
         d.set("punkt", Vector2::new(l.seed.0, l.seed.1));
         d.set("pegel", l.level);
         d.set("zellen", &PackedInt32Array::from(l.cells.as_slice()));
+        d.set("gesenkt", l.lowered);
         lakes.push(&d);
     }
     let mut d = VarDictionary::new();
