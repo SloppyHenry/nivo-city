@@ -63,7 +63,11 @@ static func build(ui: WorkshopUi) -> Dictionary:
 	WorkshopWidgets.button(buttons, "VERLASSEN", false, func() -> void: ui.closed.emit())
 	v["hinweis"] = WorkshopWidgets.label(ui, "", 6, WorkshopWidgets.DIM)
 	(v["hinweis"] as Label).name = "Hinweis"
-	(v["hinweis"] as Label).position = Vector2(170, 302)
+	(v["hinweis"] as Label).position = Vector2(170, 288)
+	var hints := HintBar.new(6, 7)
+	hints.position = Vector2(16, 294)
+	ui.add_child(hints)
+	v["hint_bar"] = hints
 	return v
 
 
@@ -107,11 +111,19 @@ static func _left(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
 	var open: bool = s["phase"] == WorkshopUi.Phase.UNTER
 	(v["hinweis"] as Label).remove_theme_color_override("font_color")
 	(v["hinweis"] as Label).add_theme_color_override("font_color", WorkshopWidgets.DIM)
-	(v["hinweis"] as Label).text = (
-		"◀ ▶ wählen · ▲ ▼ ausprobieren · Enter kaufen · Esc zurück"
-		if open
-		else "◀ ▶ wählen · Enter öffnen · Esc zurück"
-	)
+	(v["hinweis"] as Label).text = ""
+	var hb := v.get("hint_bar") as HintBar
+	if hb != null:
+		if open:
+			hb.set_hints(
+				[["←/→", "Wählen"], ["↑/↓", "Testen"], ["Enter", "Kaufen"], ["Esc", "Zurück"]],
+				[["←/→", "Wählen"], ["↑/↓", "Testen"], ["A", "Kaufen"], ["B", "Zurück"]]
+			)
+		else:
+			hb.set_hints(
+				[["←/→", "Wählen"], ["Enter", "Öffnen"], ["Esc", "Zurück"]],
+				[["←/→", "Wählen"], ["A", "Öffnen"], ["B", "Zurück"]]
+			)
 	WorkshopChoice.show(ui, v, s, open)
 
 
@@ -127,7 +139,7 @@ static func _values(v: Dictionary, s: Dictionary) -> void:
 
 
 static func _money(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
-	(v["geld"] as Label).text = "◎ " + WorkshopWidgets.money(int(s["cash"]))
+	(v["geld"] as Label).text = WorkshopWidgets.money(int(s["cash"]))
 	var col := v["korb"] as VBoxContainer
 	for c: Node in col.get_children():
 		c.queue_free()
@@ -142,7 +154,7 @@ static func _money(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
 	)
 	WorkshopWidgets.label(
 		head,
-		"◎ " + WorkshopWidgets.money(total),
+		WorkshopWidgets.money(total),
 		7,
 		WorkshopWidgets.BAD if total > int(s["cash"]) else WorkshopWidgets.MONEY,
 		true
@@ -157,7 +169,7 @@ static func _money(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
 		)
 		WorkshopWidgets.label(
 			line,
-			WorkshopWidgets.money(int(c[1])) if int(c[1]) > 0 else "kostenlos",
+			WorkshopWidgets.money(int(c[1])) if int(c[1]) > 0 else UiFormat.free_label(),
 			6,
 			WorkshopWidgets.MONEY
 		)

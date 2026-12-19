@@ -27,6 +27,7 @@ var _site: Dictionary = {}
 var _prompt: ActionPrompt
 var _ui: ShopUi
 var _pending: Dictionary = {}
+var _cart_queue: Array = []
 var _mouse := Input.MOUSE_MODE_VISIBLE
 
 
@@ -110,6 +111,7 @@ func _open() -> void:
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
+	_ui.cart_buy_requested.connect(_buy_cart)
 	_ui.closed.connect(_close)
 	_ui.adoption_requested.connect(_adopt)
 	_ui.open(kind, client.state.cash, client.state.life)
@@ -125,6 +127,7 @@ func _close() -> void:
 		_ui.queue_free()
 		_ui = null
 	_pending = {}
+	_cart_queue.clear()
 	_freeze(false)
 
 
@@ -142,11 +145,24 @@ func _buy(ware: String, count: int) -> void:
 	if not _pending.is_empty():
 		return
 	var shop_id := str(_site.get("id", ""))
-	_pending = {"ware": ware, "menge": count, "name": str(_ui.ware().get("name", ware))}
+	var w := _ui.ware_by_id(ware) if _ui != null else {}
+	_pending = {"ware": ware, "menge": count, "name": str(w.get("name", ware))}
 	client.request(
 		func(id: int, player: String) -> Dictionary:
 			return ShopMessage.buy(id, player, shop_id, ware, count)
 	)
+
+
+func _buy_cart(entries: Array) -> void:
+	_cart_queue = entries.duplicate(true)
+	_next_cart()
+
+
+func _next_cart() -> void:
+	if not _pending.is_empty() or _cart_queue.is_empty():
+		return
+	var next := _cart_queue.pop_front() as Dictionary
+	_buy(str(next["ware"]), int(next["menge"]))
 
 
 ## Opens the pet panel of the pets package (`Hud/Tierpanel`, `open()`) if the game has it,
@@ -174,9 +190,11 @@ func _on_state(state: ClientState) -> void:
 	_ui.toast("Gekauft: %s%s" % ["" if count == 1 else "%d × " % count, _pending["name"]], true)
 	sounds.play(ShopSounds.CLUNK if _is_vending() else ShopSounds.TILL)
 	_pending = {}
+	_next_cart()
 
 
 func _on_rejected(code: String, text: String) -> void:
 	if code == ShopDesk.ERR_SHOP and _ui != null:
 		_pending = {}
+		_cart_queue.clear()
 		_ui.toast(text, false)
