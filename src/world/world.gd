@@ -56,10 +56,7 @@ func _ready() -> void:
 	_setup_driving()
 	GameSetup.attach(self)
 	_setup_live_reload()
-	var ambience := LoopPlayer.new()
-	ambience.name = "Ambience"
-	add_child(ambience)
-	ambience.start_loop(SoundPaths.AMBIENCE, &"Ambience", SoundPaths.AMBIENCE_DB)
+	DistrictAmbience.attach(self)
 
 
 ## Put lamps, traffic lights, furniture and signs onto the finished street network.

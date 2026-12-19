@@ -1,11 +1,11 @@
 class_name MapData
 extends RefCounted
-## Map in map format v1 (`docs/tech/MAP_FORMAT.md`): pure data, no code.
+## Map in map format v3 (`docs/tech/MAP_FORMAT.md`): pure data, no code.
 ## Content is JSON-safe (numbers, strings, lists); [MapCodec] converts to/from
 ## `karte.json`, [MapValidator] checks foreign files, [MapStore] reads/writes.
 
-## Current format version; newer files are rejected.
-const VERSION := 2
+## Current format version; newer files are rejected (features: [MapFeatures]).
+const VERSION := 3
 ## File name of the map in the map folder.
 const FILE := "karte.json"
 ## Maximum size of a `karte.json` in bytes (guard against huge files).
@@ -15,6 +15,8 @@ const LIMIT := 20000.0
 
 ## Format version of the loaded file.
 var version: int = VERSION
+## Features the file lists in `braucht` (format v3, [MapFeatures]).
+var needs: Array[String] = []
 ## Display name of the map.
 var map_name: String = ""
 ## Size of the map in meters (width x, depth z).
@@ -54,13 +56,23 @@ var props: Array[Dictionary] = []
 var stops: Array[Dictionary] = []
 ## Districts (painted, later); free entries {name, ...}.
 var districts: Array[Dictionary] = []
-## Player start {x, z, rot}.
+## Zones as areas ([MapZones]): {name, art, stil, geschosse [min, max], dichte, punkte [[x, z] ...]}.
+var zones: Array[Dictionary] = []
+## Special places ([MapPlaces]): {art, name, x, z} or areas {art, name, punkte, richtung}.
+var places: Array[Dictionary] = []
+## Main player start {x, z, rot, gesetzt?, modus?, name?} ([MapStarts]).
 var player_start: Dictionary = {"x": 0.0, "z": 0.0, "rot": 0.0}
+## Further player starts {x, z, rot, modus, name?}; the main start stays [member player_start].
+var starts: Array[Dictionary] = []
 ## Seed of the map (randomness for traffic, citizens, asphalt).
 var start_seed: int = 0
 ## Steigungsgrenzen je Klasse (leer = Standard D9).
 var max_grade: Array[float] = []
 ## Terrain (format v2): dictionary from [TerrainCodec]; empty = flat (version 1).
 var terrain: Dictionary = {}
+## Time of day and weather the map starts with ([MapEnvironment], key `umgebung`); {} = none.
+var environment: Dictionary = {}
+## How the world ends at the border ([MapEdge], key `rand`: {art, breite}); {} = as before.
+var edge: Dictionary = {}
 ## Files next to `karte.json` that come later (height, districts, preview).
 const EXTRA_FILES: Array[String] = ["hoehe.png", "viertel.png", "vorschau.png"]

@@ -21,6 +21,8 @@ var music_place: String = ""
 var music_due_ms: int = 0
 ## Messages ([PhoneRules]); saved with the world, never part of the game state.
 var post: Dictionary = {}
+## Own pets ([PetRules]); {} without any.
+var tiere: Dictionary = {}
 ## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
 var token_hash: String = ""
 ## true once the player has said `hallo`.
@@ -50,6 +52,8 @@ var last_position := Vector2.ZERO
 var navi: Dictionary = {}
 var navi_checked: float = -INF
 var navi_routed: float = -INF
+## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
+var borrowed_car: bool = false
 
 
 func _init(player_id: String = "") -> void:
@@ -109,6 +113,8 @@ func to_dict(with_post: bool = false) -> Dictionary:
 		out["musik"] = musik.duplicate(true)
 	if with_post and not post.is_empty():
 		out["post"] = post.duplicate(true)
+	if not tiere.is_empty():
+		out["tiere"] = tiere.duplicate(true)
 	return out
 
 
@@ -124,5 +130,6 @@ func restore(sections: Dictionary) -> void:
 	handy = sections["handy"] if sections.has("handy") else LifeRules.sanitize_phone({})
 	post = sections.get("post", {})
 	musik = sections["musik"] if sections.has("musik") else MusicRules.sanitize({})
+	tiere = sections.get("tiere", {})
 	has_position = false
 	has_spot = false

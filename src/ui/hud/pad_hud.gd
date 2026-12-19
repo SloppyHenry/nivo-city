@@ -70,11 +70,13 @@ static func key_for(button: JoyButton, open: Dictionary, windows: Array[Dictiona
 
 func _input(event: InputEvent) -> void:
 	var button := event as InputEventJoypadButton
-	if button == null or not button.pressed or MouseCapture.blocked(get_tree()):
+	if button == null or not button.pressed:
+		return
+	var open := _open_window()
+	if open.is_empty() and MouseCapture.blocked(get_tree()):
 		return
 	if _chat != null and _chat.is_typing():
 		return
-	var open := _open_window()
 	var job := PadBinds.logical(button.button_index) as JoyButton
 	if not open.is_empty() and not _may_close(open, job):
 		get_viewport().set_input_as_handled()

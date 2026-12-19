@@ -1,10 +1,8 @@
 class_name CounterPanel
 extends HudCard
-## Shift mini-games `theke` (fries stand) and `kehren` (street sweeping). K starts a round during
-## the shift; 1–4 picks an item, Enter submits, Backspace starts over.
-## The server draws the tasks and counts the hits; this card only shows and collects.
+## Shift mini-games `theke` (fries stand) and `kehren` (street sweeping) in Nivo-Glass look.
+## Clickable ingredient/sweep buttons plus keyboard (1–4, Enter, Backspace, K) and gamepad support.
 
-## A request for the server: (request id, player id) -> message.
 signal requested(build: Callable)
 
 const KEY := KEY_K
@@ -21,10 +19,49 @@ var _job := ""
 var _served: Array = []
 var _current: Array = []
 var _seed := -1.0
+var _head_lbl: Label
+var _status_lbl: Label
+var _want_lbl: Label
+var _tray_lbl: Label
+var _btn_row: HBoxContainer
+var _act_row: HBoxContainer
 
 
 func _init() -> void:
-	super("CounterPanel", 330.0, 80.0, true)
+	super("CounterPanel", 280.0, 80.0, true)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for c: Node in get_children():
+		if c != label:
+			c.visible = false
+	_build_ui()
+
+
+func _build_ui() -> void:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	add_child(col)
+	var head := HBoxContainer.new()
+	col.add_child(head)
+	_head_lbl = InventoryHoloView._lbl(head, "Theke", 8, NeonPalette.MOON, true)
+	_head_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status_lbl = InventoryHoloView._lbl(head, "", 7, NeonPalette.NEON_YELLOW, true, true)
+	col.add_child(NeonMenuStyle.divider())
+	_want_lbl = InventoryHoloView._lbl(col, "", 7, NeonPalette.NEON_CYAN, true)
+	_want_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tray_lbl = InventoryHoloView._lbl(col, "", 7, NeonPalette.UI_TEXT)
+	_tray_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_btn_row = HBoxContainer.new()
+	_btn_row.add_theme_constant_override("separation", 3)
+	col.add_child(_btn_row)
+	_act_row = HBoxContainer.new()
+	_act_row.add_theme_constant_override("separation", 4)
+	col.add_child(_act_row)
+	var hints := HintBar.new(5, 6)
+	hints.set_hints(
+		[["1–4", "Wählen"], ["Enter", "Fertig"], ["⌫", "Neu"]],
+		[["Steuerkreuz", "Wählen"], ["A", "Fertig"], ["X", "Neu"]]
+	)
+	col.add_child(hints)
 
 
 func show_state(state: ClientState) -> void:
@@ -69,19 +106,27 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_refresh()
 
 
-## true while this card's round runs ([PadHud] closes it only then).
 func is_running() -> bool:
 	return running(_round)
 
 
-## true while a round runs (no result yet).
 static func running(game: Dictionary) -> bool:
 	return not game.is_empty() and not game.has("ergebnis")
 
 
-## Which mini-game belongs to the current shift job.
 static func game_for_job(job: String) -> String:
 	return SWEEP if job == "strasse_kehren" else GAME
+
+
+func _pick(idx: int) -> void:
+	if running(_round):
+		_current.append(idx)
+		_refresh()
+
+
+func _clear() -> void:
+	_current = []
+	_refresh()
 
 
 func _serve() -> void:
@@ -90,6 +135,7 @@ func _serve() -> void:
 	var orders: Array = _round.get("bestellungen", [])
 	if _served.size() >= orders.size():
 		_send("beenden", _served)
+	_refresh()
 
 
 func _send(action: String, served: Array) -> void:
@@ -104,10 +150,50 @@ func _send(action: String, served: Array) -> void:
 
 
 func _refresh() -> void:
-	label.text = text_for(_round, _served, _current, LifeRules.unix_now())
+	var now := LifeRules.unix_now()
+	label.text = text_for(_round, _served, _current, now)
+	if _btn_row == null:
+		return
+	for c: Node in _btn_row.get_children() + _act_row.get_children():
+		c.queue_free()
+	var is_sweep := str(_round.get("spiel", GAME)) == SWEEP
+	_head_lbl.text = "Kehren" if is_sweep else "Theke"
+	var result: Variant = _round.get("ergebnis")
+	if result is Dictionary:
+		var pay := UiFormat.money(int(result.get("trinkgeld", 0)))
+		_status_lbl.text = "%d/4" % int(result.get("treffer", 0))
+		_want_lbl.text = "Runde vorbei · %s" % pay
+		_tray_lbl.text = ""
+		var next := NeonMenuStyle.icon_button(&"play", "Nächste Runde (K)", true)
+		next.pressed.connect(_send.bind("starten", []))
+		_act_row.add_child(next)
+		return
+	var orders: Array = _round.get("bestellungen", [])
+	var left := maxi(SECONDS - (now - int(_round.get("start", now))), 0)
+	_status_lbl.text = "%d s · %d/%d" % [left, _served.size() + 1, orders.size()]
+	var prompt := "Gehweg: " if is_sweep else "Kunde will: "
+	_want_lbl.text = (
+		prompt
+		+ (names(orders[_served.size()], is_sweep) if _served.size() < orders.size() else "—")
+	)
+	_tray_lbl.text = ("Gesammelt: " if is_sweep else "Tablett: ") + names(_current, is_sweep)
+	var pool := SWEEP_MENU if is_sweep else MENU
+	for i: int in pool.size():
+		var b := Button.new()
+		b.text = "%d %s" % [i + 1, pool[i]]
+		b.focus_mode = Control.FOCUS_NONE
+		NeonMenuStyle.style_button(b, false)
+		b.add_theme_font_size_override("font_size", 6)
+		b.pressed.connect(_pick.bind(i))
+		_btn_row.add_child(b)
+	var ok := NeonMenuStyle.icon_button(&"check", "Abhaken" if is_sweep else "Servieren", true)
+	ok.pressed.connect(_serve)
+	_act_row.add_child(ok)
+	var rst := NeonMenuStyle.icon_button(&"reset", "Neu", false)
+	rst.pressed.connect(_clear)
+	_act_row.add_child(rst)
 
 
-## The card text for round [param game] with the orders served so far.
 static func text_for(game: Dictionary, served: Array, current: Array, now: int) -> String:
 	var is_sweep := str(game.get("spiel", GAME)) == SWEEP
 	var lines := [SWEEP_TITLE if is_sweep else TITLE]
@@ -116,7 +202,7 @@ static func text_for(game: Dictionary, served: Array, current: Array, now: int) 
 		var done_word := "sauber" if is_sweep else "richtig"
 		var pay_label := "Bonus" if is_sweep else "Trinkgeld"
 		lines.append("Runde vorbei: %d von 4 %s" % [int(result.get("treffer", 0)), done_word])
-		lines.append("%s %d CR" % [pay_label, int(result.get("trinkgeld", 0))])
+		lines.append("%s %s" % [pay_label, UiFormat.money(int(result.get("trinkgeld", 0)))])
 		for item: Variant in result.get("gegenstaende", []):
 			var entry := item as Dictionary
 			lines.append("+ %s" % entry.get("name", entry.get("id", "?")))
@@ -140,7 +226,6 @@ static func text_for(game: Dictionary, served: Array, current: Array, now: int) 
 	return "\n".join(lines)
 
 
-## "Pommes + Cola" (or "Laub + Dosen" for sweeping) for indices.
 static func names(order: Variant, is_sweep: bool = false) -> String:
 	var pool := SWEEP_MENU if is_sweep else MENU
 	var parts := []

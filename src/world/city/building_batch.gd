@@ -10,6 +10,11 @@ const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
 const SCHNEE := "_schnee"
+## Plant groups: per tile and model ([constant PLANT_TILE] m) a near and a far MultiMesh, no
+## shadow, mid or snow-cap node; drawn up to this distance (m, plus the tile spread).
+const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
+## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
+const PLANT_TILE := 240.0
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -24,6 +29,10 @@ static func add(
 ) -> void:
 	var key := batch.get_slice("@", 0)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
+	if is_plant(key):
+		if not far:
+			_add_plant(city, label, key, xfs)
+		return
 	var c := LodSwitch.center_of(xfs)  # near while its closest instance is within ab
 	var spread := LodSwitch.radius_of(xfs, c)
 	var limit := BuildingAssets.fern_ab(key) + spread
@@ -88,3 +97,40 @@ static func _add(
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	city.add_child(inst)
 	return inst
+
+
+## True for models of the plant groups (stacked per tile, see [constant PLANT_TILE]).
+static func is_plant(key: String) -> bool:
+	return PLANT_END.has(key.get_slice("/", 0))
+
+
+## Stack key "group/model@x,z" of [param p]: its cell of [param cell] m, plants their plant tile.
+static func batch_key(p: GlbPlacement, cell: float) -> String:
+	var o := p.transform.origin
+	var c := Vector2i(floori(o.x / cell), floori(o.z / cell))
+	if is_plant(p.group + "/"):
+		c = plant_tile(o)
+	return "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+
+
+## Tile of a plant at [param p] (xz).
+static func plant_tile(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / PLANT_TILE), floori(p.z / PLANT_TILE))
+
+
+static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
+	var c := LodSwitch.center_of(xfs)
+	var spread := LodSwitch.radius_of(xfs, c)
+	var switch := BuildingAssets.fern_ab(key) + spread * 0.5
+	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
+	var near := _add(city, label, BuildingAssets.near_mesh(key), xfs)
+	_range(near, 0.0, minf(switch, end))
+	if switch < end:
+		_range(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), switch, end)
+
+
+static func _range(inst: GeometryInstance3D, begin: float, end: float) -> void:
+	inst.visibility_range_begin = begin
+	inst.visibility_range_end = end
+	inst.visibility_range_end_margin = 20.0
+	inst.visibility_range_begin_margin = 20.0 if begin > 0.0 else 0.0

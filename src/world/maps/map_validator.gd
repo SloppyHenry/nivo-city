@@ -1,8 +1,7 @@
 class_name MapValidator
 extends RefCounted
-## Checks a dictionary read from a foreign `karte.json` for types, limits
-## and sizes before [MapCodec] takes it. Returns error texts (empty = valid).
-## Never code, never resources: keys like model names are just strings.
+## Checks a foreign `karte.json` dictionary for types, limits and sizes before [MapCodec] takes it;
+## returns error texts (empty = valid). Never code, never resources: model names are strings.
 
 const MAX_NODES := 100000
 const MAX_SEGMENTS := 100000
@@ -21,8 +20,9 @@ static func validate(d: Dictionary) -> Array[String]:
 	var ver: Variant = d.get("version")
 	if not _is_num(ver) or int(ver) < 1:
 		return ["version fehlt oder ist keine Zahl"]
-	if int(ver) > MapData.VERSION:
-		return ["version %d ist neuer als dieses Spiel (%d)" % [int(ver), MapData.VERSION]]
+	var why := MapFeatures.problem(d)
+	if not why.is_empty():
+		return [why]
 	_text(err, d.get("name"), "name", true)
 	_dict_num(err, d.get("groesse"), ["breite", "tiefe"], "groesse")
 	_nums(err, d.get("grenzen"), 4, "grenzen")
@@ -52,8 +52,9 @@ static func validate(d: Dictionary) -> Array[String]:
 	_greenery(err, d.get("gruen"))
 	_list(err, d.get("props"), "props", _prop)
 	_list(err, d.get("haltepunkte", []), "haltepunkte", _stop)  # optional, newer maps
-	_list(err, d.get("viertel"), "viertel", _any_dict)
+	MapAreaRules.check(err, d)  # viertel, zonen, orte, starts
 	_terrain(err, d.get("gelaende"))
+	err.append_array(MapEnvironment.check_map(d))
 	return err.slice(0, MAX_ERRORS)
 
 
@@ -159,6 +160,7 @@ static func _segment(s: Dictionary, ids: Dictionary) -> Array[String]:
 		err.append("unbekannte Klasse")
 	if not KINDS.has(str(s.get("kind", ""))):
 		err.append("unbekannte Art")
+	err.append_array(StreetKind.key_errors(s))
 	_text(err, s.get("name", ""), "name")
 	var pts: Variant = s.get("points")
 	if not pts is Array or (pts as Array).size() > MAX_POINTS:
@@ -168,14 +170,8 @@ static func _segment(s: Dictionary, ids: Dictionary) -> Array[String]:
 		if not p is Array or (p as Array).size() != 3 or not _all_num(p as Array):
 			err.append("points: [x, z, y] erwartet")
 			break
-	var prof: Variant = s.get("profil", [])
-	if not prof is Array or (prof as Array).size() > MAX_POINTS:
-		err.append("profil: Liste erwartet (höchstens %d)" % MAX_POINTS)
-		return err
-	for e: Variant in prof as Array:
-		if not e is Array or (e as Array).size() != 2 or not _all_num(e as Array):
-			err.append("profil: [s, y] erwartet")
-			break
+	err.append_array(SegmentProfile.errors(s.get(SegmentProfile.KEY, []), MAX_POINTS))
+	err.append_array(SegmentTrasse.errors(s.get(SegmentTrasse.KEY)))
 	return err
 
 
@@ -239,10 +235,6 @@ static func _stop(p: Dictionary) -> Array[String]:
 	for k: String in ["x", "z", "rot"]:
 		_num(err, p.get(k), k)
 	return err
-
-
-static func _any_dict(_d: Dictionary) -> Array[String]:
-	return []
 
 
 static func _placed(p: Dictionary) -> Array[String]:

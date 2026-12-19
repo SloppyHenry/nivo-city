@@ -67,6 +67,7 @@ static func attach(world: Node) -> void:
 	workshop.name = "Werkstatt"
 	world.add_child(workshop)
 	workshop.setup(interiors.home, modes, world.get_node("Hud"), client)
+	PetSetup.attach(world, client, interiors, others)
 	HomeLink.wire(interiors, client, world.get_node("Hud"))
 	var sweep := SweepGame3D.new()
 	sweep.name = "SweepGame3D"
@@ -79,6 +80,7 @@ static func attach(world: Node) -> void:
 	world.add_child(fries)
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
+	ShopSetup.attach(world, client)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.
@@ -115,6 +117,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 			JOY_BUTTON_Y: KEY_L,
 			JOY_BUTTON_X: KEY_DELETE,
 			JOY_BUTTON_RIGHT_SHOULDER: KEY_Z,
+			JOY_BUTTON_LEFT_SHOULDER: KEY_B,
 		}
 		(world.get_node("Hud/PadHud") as PadHud).add_window(
 			big, NaviMap.KEY, JOY_BUTTON_DPAD_DOWN, keys
@@ -122,6 +125,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
 		host.share_mobil(view.net)
+	OwnCar.wire(world, view.net, client)
 
 
 ## HUD view, inventory, order and counter cards, fed from the client's snapshot.

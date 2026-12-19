@@ -7,8 +7,13 @@ var panel: ReadyPanel
 var budget: BudgetBar
 var start_tool: PlayerStartTool
 var stop_tool: StopTool
+## Zones, special places and further starts ([BuildAreas]).
+var areas := BuildAreas.new()
 var pad: BuildPad
 var pad_cursor: PadCursor
+var toast: MapCheckToast
+## Returns the editor's live [HeightField] (set once the terrain exists).
+var field: Callable
 
 var _map: MapData
 var _maps: MapBuildBridge
@@ -33,7 +38,14 @@ func setup(ctx: BuildB6Context) -> void:
 	panel.cam = ctx.cam
 	panel.generated_count = ctx.generated_count
 	panel.play_pressed.connect(_on_play)
+	panel.marker = MapCheckMarker.new()
+	ctx.scene.add_child(panel.marker)
 	ctx.layer.add_child(panel)
+	panel.job.extra_bytes = _extra_bytes
+	panel.ground = _ground
+	ctx.history.changed.connect(panel.job.invalidate)
+	toast = MapCheckToast.new()
+	ctx.layer.add_sibling(toast)
 	budget = BudgetBar.new()
 	ctx.dock.add_extra(budget)
 	if not ctx.history.changed.is_connected(budget.invalidate):
@@ -44,6 +56,9 @@ func setup(ctx: BuildB6Context) -> void:
 	stop_tool = StopTool.new()
 	stop_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
 	stop_tool.message.connect(ctx.dock.set_status)
+	areas.setup(ctx, _ground)
+	areas.starts_changed.connect(func() -> void: start_tool.restore(MapState.capture(_map)))
+	ctx.history.changed.connect(areas.refresh)
 	budget.refresh(_map, _generated_count)
 	_setup_pad(ctx)
 
@@ -74,16 +89,55 @@ func set_generated_count(count: int) -> void:
 		budget.refresh(_map, count)
 
 
-## Dock "▶ Play" / B: play directly without issues, otherwise open the check panel.
+## Dock "▶ Play" / B: plays at once; errors only get a short notice (never blocking).
 func request_play() -> bool:
 	if _maps.blocking():
 		return false
-	var issues := MapCheck.run(_map, _generated_count)
-	if issues.is_empty():
-		_on_play()
-		return true
-	open_panel()
-	return false
+	var msg := MapCheck.summary(check_now())
+	_on_play()
+	if not msg.is_empty():
+		toast.show_text("Spiel startet trotzdem. " + msg)
+	return true
+
+
+## Checks the map at once (save and play notices; the window checks in the background).
+func check_now() -> Array[Dictionary]:
+	var f: HeightField = field.call() if field.is_valid() else null
+	return MapCheck.run(_map, _generated_count, f, _extra_bytes())
+
+
+## Hands over the live terrain (from [BuildWiring], after the terrain exists).
+func set_terrain(f: Callable) -> void:
+	field = f
+	if panel != null:
+		panel.job.field = f
+
+
+## After saving (the session became clean): the number of errors in the status line.
+func _on_session_changed() -> void:
+	if _maps.session.dirty:
+		return
+	var msg := MapCheck.summary(check_now())
+	if not msg.is_empty():
+		_dock.set_status("Gespeichert. " + msg)
+
+
+## Size of the image files that would go into the map bundle next to `karte.json`.
+func _extra_bytes() -> int:
+	var id := _maps.session.map_id
+	if id.is_empty():
+		return 0
+	var n := 0
+	for file: String in MapData.EXTRA_FILES:
+		var f := FileAccess.open(MapLibrary.user_dir(id).path_join(file), FileAccess.READ)
+		if f != null:
+			n += f.get_length()
+	return n
+
+
+func _ground(p: Vector2) -> float:
+	var f: HeightField = field.call() if field.is_valid() else null
+	return 0.0 if f == null else f.height_at(p.x, p.y)
 
 
 ## Dock "Check" / P: panel without starting the game.
@@ -102,25 +156,32 @@ func open_panel() -> void:
 
 
 func close_panel() -> void:
-	if panel != null:
-		panel.visible = false
+	if panel != null and panel.visible:
+		panel.close()
 
 
 func set_tool(id: StringName) -> void:
 	if start_tool != null:
 		start_tool.set_active(id == &"start")
 		stop_tool.set_active(id == &"stop")
+	areas.set_tool(id)
 
 
 func set_build_visible(on: bool) -> void:
 	if start_tool != null:
 		start_tool.set_build_visible(on)
 		stop_tool.set_build_visible(on)
+	areas.set_build_visible(on)
 
 
 func tick(delta: float, mode: BuildSwitch.Mode) -> void:
 	if budget != null:
 		budget.tick(delta, _map, _generated_count)
+	if panel != null:
+		panel.tick(delta)
+	var s := _maps.session
+	if s != null and not s.changed.is_connected(_on_session_changed):
+		s.changed.connect(_on_session_changed)
 	if mode != BuildSwitch.Mode.BAUEN or pad == null:
 		return
 	pad.tick(delta)
@@ -137,6 +198,7 @@ func restore(state: Dictionary) -> void:
 	if start_tool != null:
 		start_tool.restore(state)
 		stop_tool.restore(state)
+	areas.restore(state)
 
 
 ## B/pad B: closes open dialogs first, then cancels the running tool.
@@ -150,12 +212,14 @@ func cancel_tool() -> void:
 	if start_tool != null:
 		start_tool.set_active(false)
 		stop_tool.set_active(false)
+	areas.zones.cancel()
+	areas.places.cancel()
 	_run(_cancel_tool)
 
 
 func _focus_root() -> Control:
 	if _maps.blocking():
-		return _maps.menu
+		return _maps.focus_control()
 	if panel != null and panel.visible:
 		return panel
 	if _dock != null and _dock.pad_focus != null and _dock.pad_focus.visible:
@@ -189,7 +253,7 @@ func handle_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		start_tool.motion(event)
 		stop_tool.motion(event)
-	return start_tool.input(event) or stop_tool.input(event)
+	return areas.handle_input(event) or start_tool.input(event) or stop_tool.input(event)
 
 
 func _on_play() -> void:

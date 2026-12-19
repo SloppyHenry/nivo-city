@@ -2,7 +2,7 @@ class_name HudIcon
 extends NeonVectorIcon
 ## [NeonVectorIcon] plus the icons only the HUD needs: avatar, location pin, menu, alert.
 
-const OWN := [&"user", &"pin", &"menu", &"alert", &"plus", &"minus"]
+const OWN := [&"user", &"pin", &"menu", &"alert", &"plus", &"minus", &"bag", &"orders"]
 
 
 func _draw() -> void:
@@ -52,3 +52,20 @@ func _draw() -> void:
 				true
 			)
 			draw_circle(o + Vector2(s * 0.5, s * 0.78), s * 0.08, dark)
+		&"bag":
+			draw_rect(
+				Rect2(o + Vector2(s * 0.18, s * 0.34), Vector2(s * 0.64, s * 0.54)),
+				c,
+				false,
+				w,
+				true
+			)
+			draw_arc(o + Vector2(s * 0.5, s * 0.34), s * 0.18, PI, TAU, 12, c, w, true)
+			draw_line(o + Vector2(s * 0.36, s * 0.54), o + Vector2(s * 0.64, s * 0.54), c, w, true)
+		&"orders":
+			draw_rect(
+				Rect2(o + Vector2(s * 0.2, s * 0.14), Vector2(s * 0.6, s * 0.72)), c, false, w, true
+			)
+			for y: float in [0.36, 0.54, 0.72]:
+				var rx := 0.68 if y < 0.7 else 0.54
+				draw_line(o + Vector2(s * 0.32, s * y), o + Vector2(s * rx, s * y), c, w, true)

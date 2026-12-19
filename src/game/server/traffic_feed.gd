@@ -25,6 +25,7 @@ func _init(p_life: CityLife) -> void:
 func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
 	var guests := _guests(players)
 	_steer(guests)
+	_park(players)
 	var out: Array[Dictionary] = []
 	_wait -= delta
 	if _wait > 0.0 or not is_instance_valid(life):
@@ -108,3 +109,13 @@ func _steer(guests: Array[PlayerRecord]) -> void:
 		life.vehicles.extra_obstacles = cars
 	if life.citizens != null:
 		life.citizens.extra_origins = origins
+
+
+## The own cars of all connected players where they stand ([OwnCarDesk]) keep AI cars back.
+func _park(players: Array[PlayerRecord]) -> void:
+	if not is_instance_valid(life) or life.vehicles == null:
+		return
+	for p: PlayerRecord in players:
+		var parked := OwnCarRules.parked_spot(p.leben) if p.connected else {}
+		if not parked.is_empty():
+			life.vehicles.extra_obstacles.append(Vector2(float(parked["x"]), float(parked["z"])))

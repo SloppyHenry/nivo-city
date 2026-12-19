@@ -37,6 +37,7 @@ func sample(online: int, messages: int, bytes: int, map_id: String, uptime: int)
 		"bytes_s": (bytes - _last_bytes) / seconds,
 		"laufzeit": uptime,
 		"karte": map_id,
+		"kartenformat": MapFeatures.capability(),
 	}
 	_ticks_ms.clear()
 	_last_messages = messages

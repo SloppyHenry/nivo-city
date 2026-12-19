@@ -29,8 +29,18 @@ static func header(parent: Control, title: String) -> Button:
 	close.focus_mode = Control.FOCUS_NONE
 	close.tooltip_text = "Schließen"
 	var clear := StyleBoxEmpty.new()
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		close.add_theme_stylebox_override(state, clear)
+	var hover := NeonMenuStyle.box(
+		Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.3), 0.85),
+		Color(NeonPalette.NEON_CYAN, 0.8),
+		4,
+		0.0,
+		0.0,
+		0.0
+	)
+	close.add_theme_stylebox_override("normal", clear)
+	close.add_theme_stylebox_override("hover", hover)
+	close.add_theme_stylebox_override("pressed", NeonMenuStyle.entry_active())
+	close.add_theme_stylebox_override("focus", hover)
 	var x := NeonMenuIcon.new(&"close", NeonPalette.MOON, 11.0, 1.2)
 	x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	close.add_child(x)
@@ -122,6 +132,13 @@ static func footer(parent: Control) -> Dictionary:
 	parent.add_child(row)
 	var reset := NeonMenuStyle.icon_button(&"reset", "Auf Standard zurücksetzen")
 	row.add_child(reset)
+	var hints := HintBar.new(6, 7)
+	hints.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hints.set_hints(
+		[["Q/E", "Tabs"], ["←/→", "Ändern"], ["Esc", "Schließen"]],
+		[["LB/RB", "Tabs"], ["←/→", "Ändern"], ["B", "Schließen"]]
+	)
+	row.add_child(hints)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)

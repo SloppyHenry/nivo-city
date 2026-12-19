@@ -59,10 +59,16 @@ static func surfaces_of(
 
 ## Like [method flatten], but only parts whose name (or an ancestor's)
 ## ends with [suffix] – e.g. the coarse `_fern` mesh of the far stage.
-static func flatten_suffix(root: Node3D, suffix: String, merge_plain := false) -> ArrayMesh:
+## With [param language], lettering of other languages is skipped as in [method flatten].
+static func flatten_suffix(
+	root: Node3D, suffix: String, merge_plain := false, language: String = ""
+) -> ArrayMesh:
+	var lang: String = AssetLanguage.resolve(root, language) if not language.is_empty() else ""
 	var buckets := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if not _has_suffix(mi, root, suffix):
+			continue
+		if not lang.is_empty() and AssetLanguage.is_other_language(mi, root, lang):
 			continue
 		_merge_mesh(buckets, mi, _relative(mi, root), merge_plain)
 	var mesh := ArrayMesh.new()

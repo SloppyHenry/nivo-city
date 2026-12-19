@@ -11,14 +11,19 @@ var houses: BuildHouses
 var terrain: BuildTerrain
 ## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
 var water := BuildWater.new()
+## Map border: far scenery, soft border, terrain step of the map settings.
+var edge := BuildEdge.new()
+## Views over terrain and streets ([BuildViews]); V / Shift+V, Esc stops a traffic run.
+var views := BuildViews.new()
 var cam: BuildCamera
 var play: Callable
+## Umschalt+B: test run under the camera ([method BuildWiring.play_here]).
+var play_here: Callable
 var to_build: Callable
 var check: Callable
 var undo: Callable
 var redo: Callable
 var plan: Callable
-var areas: Callable
 var overlay: Callable
 var save: Callable
 ## Digit keys: chooses the n-th tool of the rail (0-based); true if it exists.
@@ -34,6 +39,8 @@ var in_preview: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
+## Underground view on/off (key O).
+var underground: Callable
 
 
 ## Incoming event; true if the build mode consumed it.
@@ -66,7 +73,7 @@ func _pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 
 
 func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
-	if _switch_key(key, mode):
+	if _switch_key(key, mode) or (mode == BuildSwitch.Mode.BAUEN and views.key(key)):
 		return true
 	if mode != BuildSwitch.Mode.BAUEN:
 		return false
@@ -94,7 +101,7 @@ func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 		return true
 	if key.physical_keycode == KEY_B:
 		if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:
-			play.call()
+			(play_here if key.shift_pressed and play_here.is_valid() else play).call()
 		else:
 			to_build.call()
 		return true
@@ -106,15 +113,11 @@ func _mouse(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
 		pointer.handle(event)
+		water.input(event)
 		if b6.handle_input(event):
 			return true
 	if event is InputEventMouseButton and (event as InputEventMouseButton).has_meta(&"b6_pad"):
-		if (
-			b6.handle_input(event)
-			or roads.input(event)
-			or houses.input(event)
-			or terrain.input(event)
-		):
+		if _tools(event):
 			return true
 	if (event as InputEvent).has_meta(&"b6_pad"):
 		return false
@@ -150,6 +153,8 @@ func _frame_key(key: InputEventKey) -> bool:
 			cb = toggle_minimap if plain else Callable()
 		KEY_T:
 			cb = daylight if plain else Callable()
+		KEY_O:
+			cb = underground if plain else Callable()
 		KEY_ESCAPE:
 			return close_props.is_valid() and close_props.call()
 	if not cb.is_valid():
@@ -158,7 +163,7 @@ func _frame_key(key: InputEventKey) -> bool:
 	return true
 
 
-## Tab, G, V, I, Ctrl+Z/Y/S; true if handled.
+## Tab, G, I, Ctrl+Z/Y/S; true if handled.
 func _build_key(key: InputEventKey) -> bool:
 	var ctrl := key.ctrl_pressed or key.meta_pressed
 	match key.physical_keycode:
@@ -167,8 +172,6 @@ func _build_key(key: InputEventKey) -> bool:
 		KEY_G:
 			overlay_on = not overlay_on
 			overlay.call(overlay_on)
-		KEY_V:
-			areas.call()
 		KEY_I:
 			if ctrl or not pick.is_valid():
 				return false

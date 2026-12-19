@@ -96,6 +96,8 @@ static func split_at(map: MapData, seg_id: int, p: Vector2) -> int:
 	second["a"] = n
 	second["points"] = inner.slice(j + skip, inner.size())
 	SegmentProfile.split_segment(seg, [first, second], line, j, q, node_by_id(map, n))
+	first.erase(SegmentTrasse.KEY)  # the parts keep their sampled points as polylines
+	second.erase(SegmentTrasse.KEY)
 	map.segments[map.segments.find(seg)] = first
 	map.segments.append(second)
 	return n

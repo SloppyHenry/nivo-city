@@ -1,18 +1,21 @@
 class_name NaviMap
 extends PanelContainer
 ## Key M: the big navigation map in the game, north up. A click sets the goal, A drives to the
-## parked car, H home ([HomeMarker]), L to the nearest charging station, Delete clears the
-## route, the wheel zooms, dragging moves the map, Z centres on you. The same route as
-## NivOS Navi: the server computes it and sends it to the game and every app
-## ([MobilDesk]). Display and requests only.
+## parked car, B tows it to a kerb spot near home ([OwnCarDesk]), H home ([HomeMarker]), L to
+## the nearest charging station, Delete clears the route, the wheel zooms, dragging moves the
+## map, Z centres on you. The same route as NivOS Navi: the server computes it and sends it to
+## the game and every app ([MobilDesk]). Display and requests only.
 
 ## A request for the server: (request id, player id) -> message.
 signal requested(build: Callable)
 
 const KEY := KEY_M
 const TITLE := "NAVI  [M]"
-const HELP := "Klick: Ziel · A: Auto · H: Zuhause\nL: Ladesäule · Entf: löschen · Z: zu mir · Rad: Zoom"
-const PAD_HELP := "A: zum Auto · Y: Ladesäule · X: löschen\nRB: zu mir · B: schließen"
+const HELP := (
+	"Klick: Ziel · A: Auto · B: Auto herholen · H: Zuhause\n"
+	+ "L: Ladesäule · Entf: löschen · Z: zu mir · Rad: Zoom"
+)
+const PAD_HELP := "A: zum Auto · LB: Auto herholen · Y: Ladesäule\nX: löschen · RB: zu mir · B: schließen"
 const FONT_SIZE := 8
 ## North up: forward is -z.
 const NORTH := PI
@@ -38,6 +41,7 @@ var _pressed_at := Vector2.INF
 var _dragged := false
 var _followed := true
 var _drawn: Array = []
+var _hint_bar: HintBar = null
 
 
 func _init(source: Minimap) -> void:
@@ -48,17 +52,45 @@ func _init(source: Minimap) -> void:
 	add_to_group(MouseCapture.OVERLAY_GROUP)
 	set_anchors_preset(Control.PRESET_CENTER)
 	_fit(Vector2(SIDE_PX, SIDE_PX))
-	var look := HudLook.of(SettingsOptions.HudStyle.NEON)
-	var box := HudParts.glass_box(look, look.profile, 8, Vector2.ZERO)
-	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.94)
-	box.shadow_size = 0
-	add_theme_stylebox_override("panel", box)
-	HudSheen.attach(self, look.profile, 8)
 	clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_paint)
 	add_child(_canvas)
+	_hint_bar = HintBar.new(5, 5)
+	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hint_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint_bar.offset_bottom = -3.0
+	_hint_bar.offset_top = -15.0
+	_hint_bar.set_hints(
+		[["Klick", "Ziel"], ["A", "Auto"], ["H", "Zuhause"], ["L", "Laden"], ["Entf", "Weg"]],
+		[["A", "Auto"], ["Y", "Laden"], ["X", "Weg"], ["RB", "Zu mir"], ["B", "Zu"]]
+	)
+	add_child(_hint_bar)
+	_restyle()
 	_update_text()
+
+
+func _ready() -> void:
+	Settings.changed.connect(_on_settings_changed)
+	_restyle()
+
+
+func _restyle() -> void:
+	var style: int = Settings.data.display.hud_style
+	if style == SettingsOptions.HudStyle.SCHLICHT:
+		style = SettingsOptions.HudStyle.GEDAEMPFT
+	var look := HudLook.of(style)
+	var box := HudParts.glass_box(look, look.profile, 8, Vector2.ZERO)
+	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.94)
+	box.shadow_size = 0
+	add_theme_stylebox_override("panel", box)
+	HudSheen.attach(self, look.profile, 8, look.glow > 0)
+
+
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"display":
+		_restyle()
 
 
 ## Takes the parked car from [param state] and redraws the route.
@@ -113,6 +145,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_A:
 			if not _car.is_empty():
 				_go(Vector2(float(_car["x"]), float(_car["z"])), "Mein Auto")
+		KEY_B:
+			requested.emit(
+				func(id: int, player: String) -> Dictionary:
+					return MobilMessage.simple(MobilMessage.AUTO_HOLEN, id, player)
+			)
 		KEY_H:
 			if minimap.home != Vector2.INF:
 				_go(minimap.home, HomeMarker.LABEL)
@@ -209,18 +246,18 @@ func _paint() -> void:
 			mid + Minimap.to_map(car, view, NORTH, scale), 5.0, NeonPalette.NEON_YELLOW
 		)
 	minimap.draw_map(_canvas, mid, scale, view, NORTH, minf(size.x, size.y) * 0.5 - 8.0)
-	# Title, route and help at the bottom on a dark strip.
+	# Title and route above the bottom amber KeyCap HintBar.
 	var line_h := FONT_SIZE + 3.0
-	var top := size.y - line_h * _text.size() - 4.0
-	_canvas.draw_rect(Rect2(0, top, size.x, size.y - top), Color(NeonPalette.SIGN_PANEL, 0.85))
+	var foot_h := 18.0
+	var top := size.y - foot_h - line_h * _text.size() - 4.0
+	_canvas.draw_rect(Rect2(0, top, size.x, size.y - top), Color(NeonPalette.SIGN_PANEL, 0.88))
 	for i: int in _text.size():
 		var color := NeonPalette.NEON_CYAN if i == 0 else NeonPalette.UI_TEXT
 		Minimap.text_at(_canvas, _text[i], Vector2(0, top + line_h * (i + 1)), size.x, color)
 
 
 func _update_text() -> void:
-	var help := PadMode.text(PAD_HELP) if PadMode.active() else HELP
-	var lines := [TITLE, HudInfo.navi_text(minimap.navi()), help]
+	var lines := [TITLE, HudInfo.navi_text(minimap.navi())]
 	if not _note.is_empty():
 		lines.append(_note)
 	_text.clear()

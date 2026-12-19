@@ -13,8 +13,13 @@ var _elapsed: float = 0.0
 
 ## Sets theme, font size, settings signal and visibility.
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
+	var mono := UiFonts.mono_medium()
+	if mono != null:
+		add_theme_font_override("font", mono)
 	add_theme_font_size_override("font_size", 8)
+	add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
+	add_theme_constant_override("outline_size", 3)
 	Settings.changed.connect(_on_settings_changed)
 	_update_visibility()
 
