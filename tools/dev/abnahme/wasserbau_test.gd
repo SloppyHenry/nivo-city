@@ -170,7 +170,6 @@ func _line(kind: int, art: String, pts: Array) -> void:
 	var before := _works().size()
 	for p: Vector2 in pts:
 		await _click(p)
-	print("WASSERBAU DIAG %s punkte=%d" % [art, (_w().get("points") as PackedVector2Array).size()])
 	await _key(KEY_ENTER)
 	await _idle()
 	var ok: bool = _works().size() == before + 1 and _works()[before]["art"] == art
@@ -205,6 +204,8 @@ func _dam() -> void:
 	var p := Vector2(_r[i * 5], _r[i * 5 + 1])
 	var d := (Vector2(_r[(i + 1) * 5], _r[(i + 1) * 5 + 1]) - p).normalized()
 	var side := Vector2(-d.y, d.x) * 90.0
+	var bar: Object = _w().get("bar")
+	bar.get("_vals")["pegel"] = 12.0
 	await _line(5, "staumauer", [p + side, p - side])
 	if _spots.has("staumauer"):
 		var dam: Dictionary = _works()[_works().size() - 1]
@@ -240,51 +241,10 @@ func _fall() -> void:
 
 func _save_and_reload() -> void:
 	var count := _works().size()
-	var pre := MapStore.to_text(_bm.get("roads").get("_map"))
-	print("WASSERBAU DIAG to_text=%d fehler=%s" % [pre.length(), str(MapStore.last_errors)])
-	var tj: Dictionary = JSON.parse_string(JSON.stringify(_bm.get("roads").get("_map").terrain))
-	var wb: Dictionary = tj.get("wasserbau", {})
-	var no_wb := tj.duplicate()
-	no_wb.erase("wasserbau")
-	var no_gw := tj.duplicate()
-	no_gw.erase("gewaesser")
-	print(
-		(
-			"WASSERBAU DIAG ohne_wb=%s ohne_gw=%s stufe=%s"
-			% [
-				TerrainCodec.decode(no_wb) != null,
-				TerrainCodec.decode(no_gw) != null,
-				str(wb.get("stufe")),
-			]
-		)
-	)
-	for e: Variant in wb.get("bauwerke", []):
-		var one: Dictionary = WorksCodec._work(e)
-		print("WASSERBAU DIAG werk %s leer=%s %s" % [e["art"], one.is_empty(), str(e).left(300)])
 	_t().bar.emit_signal("save_pressed")
 	await _idle()
 	await _frames(10)
 	var back: Object = MapStore.load_map(TestKarte.dir())
-	var mt: Dictionary = _bm.get("roads").get("_map").terrain
-	print(
-		(
-			"WASSERBAU DIAG works=%d map.terrain=%s status=%s dir=%s back=%s fehler=%s"
-			% [
-				count,
-				str(mt.keys()),
-				str(
-					(
-						_bm.get("roads").bar.get("_status").text
-						if _bm.get("roads").bar.get("_status")
-						else ""
-					)
-				),
-				TestKarte.dir(),
-				str(back.terrain.keys() if back else "null"),
-				str(MapStore.last_errors),
-			]
-		)
-	)
 	_check("gespeichert mit wasserbau", back != null and back.terrain.has("wasserbau"))
 	_check(
 		"Merkmal wasserbau",
