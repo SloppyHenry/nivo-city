@@ -42,10 +42,10 @@ func _init() -> void:
 	col.add_child(_head)
 	_search.name = "Suche"
 	_search.placeholder_text = "Suchen …"
-	_search.custom_minimum_size = Vector2(70.0, 12.0)
+	_search.custom_minimum_size = Vector2(78.0, 14.0)
 	_search.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_SMALL)
-	_search.add_theme_stylebox_override("normal", NeonMenuStyle.stepper_box(false))
-	_search.add_theme_stylebox_override("focus", NeonMenuStyle.stepper_box(true))
+	_search.add_theme_stylebox_override("normal", _search_box(false))
+	_search.add_theme_stylebox_override("focus", _search_box(true))
 	_search.text_changed.connect(_on_search)
 	_head.add_child(_search)
 	_chips.add_theme_constant_override("h_separation", 2)
@@ -63,6 +63,20 @@ func _init() -> void:
 	slot.theme = UiTheme.build(true)
 	slot.add_theme_constant_override("separation", 2)
 	col.add_child(slot)
+
+
+static func _search_box(focused: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(NeonPalette.NIGHT_SKY, 0.78 if focused else 0.62)
+	sb.border_color = NeonPalette.NEON_CYAN if focused else Color(NeonPalette.NEON_VIOLET, 0.5)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.anti_aliasing = true
+	sb.content_margin_left = 5.0
+	sb.content_margin_right = 5.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
+	return sb
 
 
 ## Adds a tool bar to the slot; the bar keeps switching its own visibility.

@@ -29,7 +29,7 @@ var _pet_names: Array[String] = []
 var _notice: Node3D
 var _basket: Node3D
 var _shown_pets: Array = []
-var _hint: Label
+var _prompt: ActionPrompt
 
 
 func setup(
@@ -38,10 +38,21 @@ func setup(
 	home = p_home
 	modes = p_modes
 	client = p_client
-	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
-	_hint.position = Vector2(270, 286)
-	_hint.visible = false
+	_prompt = ActionPrompt.new()
+	_prompt.name = "PetPrompt"
+	_prompt.keys = "E"
+	_prompt.pad_key = "X"
+	_prompt.action = &"interact"
+	_prompt.text_source = _prompt_verb
+	hud.add_child(_prompt)
 	client.state_changed.connect(func(_s: ClientState) -> void: _show_pets())
+
+
+func _prompt_verb() -> String:
+	if panel != null and panel.visible:
+		return ""
+	var target := _target()
+	return "" if target.is_empty() else str(target["text"])
 
 
 func _physics_process(_delta: float) -> void:
@@ -54,10 +65,6 @@ func _physics_process(_delta: float) -> void:
 		_room = room
 		_build_props()
 		_show_pets()
-	var target := _target()
-	_hint.visible = not target.is_empty() and not panel.visible
-	if _hint.visible:
-		_hint.text = HINT[1 if InputHint.pad_active else 0] % str(target["text"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
