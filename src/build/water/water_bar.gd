@@ -1,6 +1,7 @@
 class_name WaterBar
-extends HBoxContainer
-## Slim water bar for the context bar: one row with the kinds as icon buttons (Shift+1–8),
+extends HFlowContainer
+## Slim water bar for the context bar: a row that wraps on narrow screens (Steam Deck), with
+## the kinds as icon buttons (Shift+1–8),
 ## the name of the chosen kind, the steppers it uses, the dam road toggle, buttons to finish a
 ## line or take its last point back (reachable with the gamepad) and a status line.
 
@@ -45,7 +46,9 @@ var _status: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("h_separation", 5)
+	add_theme_constant_override("v_separation", 3)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modes = HBoxContainer.new()
 	_modes.add_theme_constant_override("separation", 1)
 	add_child(_modes)
