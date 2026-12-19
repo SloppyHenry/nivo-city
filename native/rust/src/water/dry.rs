@@ -58,6 +58,18 @@ fn river_at(r: &[RiverPoint], x: f32, z: f32, margin: f32) -> bool {
     bed::nearest(r, x, z).is_some_and(|n| n.d <= n.half + margin)
 }
 
+/// true if a piece of the river `r` (half width plus `margin`) reaches into the box lo..hi.
+/// Works per piece, so also for rivers with few, far apart points.
+fn river_box(r: &[RiverPoint], lo: (f32, f32), hi: (f32, f32), margin: f32) -> bool {
+    r.windows(2).any(|w| {
+        let m = w[0].width.max(w[1].width) * 0.5 + margin;
+        w[0].x.min(w[1].x) - m <= hi.0
+            && w[0].x.max(w[1].x) + m >= lo.0
+            && w[0].z.min(w[1].z) - m <= hi.1
+            && w[0].z.max(w[1].z) + m >= lo.1
+    })
+}
+
 /// For every footprint polygon of `shapes`: 1 if it reaches into a river or lake (within
 /// `margin`), else 0. The polygon is tested at its corners, its edges (every `cell / 2`)
 /// and its centre; a river line running through it counts as well.
@@ -83,7 +95,10 @@ fn wet_shape(rivers: &[Vec<RiverPoint>], lakes: &Lakes, s: &[(f32, f32)], margin
     let hi = s
         .iter()
         .fold((f32::MIN, f32::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
-    let near: Vec<&Vec<RiverPoint>> = rivers.iter().filter(|r| bed::touches(r, lo, hi)).collect();
+    let near: Vec<&Vec<RiverPoint>> = rivers
+        .iter()
+        .filter(|r| river_box(r, lo, hi, margin))
+        .collect();
     if near.is_empty()
         && !lakes.near(
             (lo.0 + hi.0) * 0.5,
