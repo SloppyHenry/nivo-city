@@ -18,11 +18,21 @@ INT="$TREES/_integration"
 INT_BRANCH="integration/next"
 REPORT="$TREES/_integration_report.txt"
 GODOT="${GODOT:-godot}"
+SCHWER="${SCHWER:-$ROOT/../tools/schwer.sh}"
 META="resources/world/building_meta.json"
 cd "$ROOT" || exit 1
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
+
+# Run a heavy step inside the integration worktree via schwer.sh when available.
+run_heavy() {
+  if [ -x "$SCHWER" ]; then
+    (cd "$INT" && "$SCHWER" "$@")
+  else
+    (cd "$INT" && "$@")
+  fi
+}
 
 fetch() { git fetch -q origin || die "git fetch failed"; }
 
@@ -103,7 +113,7 @@ lock() {
 
 cmd_build() {
   lock
-  command -v "$GODOT" >/dev/null || die "godot not found (set GODOT=...)"
+  [ -x "$SCHWER" ] || command -v "$GODOT" >/dev/null || die "godot not found (set GODOT=...)"
   fetch
   local branches=("$@")
   if [ ${#branches[@]} -eq 0 ]; then
@@ -128,15 +138,14 @@ cmd_build() {
   done
 
   say "import and regenerate building meta"
-  "$GODOT" --headless --path "$INT" --import >/dev/null 2>&1
-  "$GODOT" --headless --path "$INT" -s res://tools/dev/building_meta.gd 2>&1 | grep BUILDING_META
+  run_heavy bash -c '"${GODOT:-godot}" --headless --path . --import >/dev/null 2>&1 && "${GODOT:-godot}" --headless --path . -s res://tools/dev/building_meta.gd 2>&1' | grep BUILDING_META
   if ! git -C "$INT" diff --quiet -- "$META"; then
     git -C "$INT" commit -q -m "Regenerate building meta after integration" -- "$META"
   fi
 
   say "checks (tools/check.sh)"
   local log="$TREES/_integration_check.log" result="FAILED"
-  "$INT/tools/check.sh" >"$log" 2>&1
+  run_heavy ./tools/check.sh >"$log" 2>&1
   if grep -q '^ALL GREEN' "$log"; then
     result="GREEN"
   elif grep -q '==> 3/3' "$log"; then
@@ -172,6 +181,10 @@ cmd_build() {
 
 cmd_play() {
   [ -d "$INT" ] || die "no integration build: tools/integrate.sh build"
+  if [ "$(uname -s)" = "Darwin" ] && [ -d "$INT/native/rust" ] && [ ! -f "$INT/native/bin/libnivo_city_native.dylib" ]; then
+    say "building local macOS native extension"
+    "$INT/tools/native_build.sh" || die "native build failed"
+  fi
   say "starting the game from $INT"
   "$GODOT" --path "$INT" >/dev/null 2>&1 &
 }
