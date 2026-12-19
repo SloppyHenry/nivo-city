@@ -25,6 +25,7 @@ pub fn fuer_handy(stand: &Value) -> Value {
                     m["tiefe"] = json!(d.tiefe);
                     m["montage"] = json!(d.montage);
                     m["ablage"] = json!(d.ablage);
+                    m["nutzung"] = json!(super::einrichtung_nutzung::nutzung(d));
                     m["erloes"] = json!(d.preis * VERKAUF_PROZENT / 100);
                 }
                 None => m["name"] = json!(id),

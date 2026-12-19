@@ -68,6 +68,11 @@ static func seat_point(node: Node3D) -> Vector3:
 	return node.global_position + Vector3(0.0, SEAT_Y, 0.0)
 
 
+## Facing of a figure sitting or lying on piece [param node] (away from its back).
+static func seat_yaw(node: Node3D) -> float:
+	return node.global_rotation.y + PI
+
+
 static func _top(node: Node3D) -> float:
 	return maxf(_box(node).end.y, 0.3)
 

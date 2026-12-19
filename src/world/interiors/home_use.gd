@@ -149,6 +149,8 @@ func _poses(belegt: Dictionary) -> void:
 			if av != null and _seat_uid != uid:
 				_seat_uid = uid
 				av.global_position = HomeUseLook.seat_point(node)
+				av.yaw = HomeUseLook.seat_yaw(node)
+				av.rotation = Vector3(0.0, av.yaw, 0.0)
 				_seat_at = av.global_position
 				_pose(av, true)
 		elif others != null and others.figure(who) != null:
