@@ -1,6 +1,7 @@
 extends SceneTree
 ## Time of the water flow view on a 1000×1000 cell field (hills from sine waves and noise):
-## Rust water mask, flow and the raster image (lakes and rivers left out), as the view does after every brush step.
+## Rust water mask, flow and the raster image (lakes and rivers left out), as the view
+## does after every brush step.
 ##   godot --headless --path . --script tools/dev/messung/ansichten_abfluss.gd
 ## Output "ABFLUSS n=… ms=…" per run.
 
