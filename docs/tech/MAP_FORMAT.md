@@ -140,6 +140,15 @@ leaves the terrain untouched. Sea and canal keep the global level and the `wasse
 `HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
 dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
+**Dry land** (`WaterDry`, Rust `WaterNative.wet_shapes` / `spawn_point`): on a map with
+`gewaesser`, generated houses and all planned plants and furniture whose footprint reaches into a
+river or lake (1 m margin) are left out, in the game and on the game server alike (both plan
+through `CityPlan`); pedestrian destinations follow, as they come from these places. Maps without
+`gewaesser` plan exactly as before. Hand-placed houses stay where the player put them. Players
+spawn at the street point nearest to the player start that lies at ground level: not more than
+6 m below the ground (tunnel), not more than 3 m above it (bridge), not within 3 m of a river,
+lake or sea cell; streets built as tunnel or bridge never count.
+
 **Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
 "Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.

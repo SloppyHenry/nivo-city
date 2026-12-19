@@ -125,6 +125,7 @@ static func plan_all(
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	out = WaterDry.drop_wet(out, WaterDry.field_of(plan_path))  # not into rivers and lakes
 	if not with_manual:
 		return out
 	var removed := MapSource.removed_buildings(plan_path)
