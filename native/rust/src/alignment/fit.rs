@@ -7,12 +7,14 @@
 use super::element::{Element, Pose};
 
 /// Spacing (m) of the check points along the polyline (tests, deviation checks).
+#[cfg(test)]
 pub const DENSE: f64 = 1.0;
 /// Smallest arc radius in m; tighter corners stay kinks.
 pub const MIN_R: f64 = 1.0;
 /// Arcs whose curvatures differ by less than this share merge (relative).
 const SAME_K: f64 = 0.02;
 
+#[cfg(test)]
 /// Densified copy of `pts` (original vertices kept).
 pub fn densify(pts: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let mut out = Vec::with_capacity(pts.len() * 2);

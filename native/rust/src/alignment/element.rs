@@ -133,6 +133,7 @@ pub fn end(start: Pose, els: &[Element]) -> Pose {
     els.iter().fold(start, |p, e| e.at(p, e.len))
 }
 
+#[cfg(test)]
 /// Total length.
 pub fn length(els: &[Element]) -> f64 {
     els.iter().map(|e| e.len).sum()
