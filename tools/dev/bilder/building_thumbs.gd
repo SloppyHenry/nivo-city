@@ -2,7 +2,7 @@ extends SceneTree
 ## Renders a preview image per catalog model ([BuildingCatalog]) to
 ## [constant OUT_DIR] (`gruppe__modell.png`). Needs a window (not headless):
 ##   godot --path . -s res://tools/dev/bilder/building_thumbs.gd
-## Existing images stay, except with `-- --neu`.
+## Existing images stay, except with `-- --neu`. Images sit on the build-menu backdrop ([method backdrop]).
 ## `-- --app <folder>`: larger street-side images of every building of the property market
 ## (`einheiten.json`) for the phone app, written to <folder>.
 
@@ -86,7 +86,7 @@ func _run_app() -> void:
 	quit()
 
 
-func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, 1.0)) -> void:
+func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, -1.0)) -> void:
 	for c: Node in _holder.get_children():
 		c.free()
 	var mesh := MeshInstance3D.new()
@@ -101,4 +101,28 @@ func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, 1.0)) -> void:
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
-	_view.get_texture().get_image().save_png(thumb_path(key) if path.is_empty() else path)
+	var shot := _view.get_texture().get_image()
+	if path.is_empty():
+		shot = backdrop(shot)
+	shot.save_png(thumb_path(key) if path.is_empty() else path)
+
+
+## Puts [param shot] (transparent background) on the editor backdrop: night sky fading into the
+## violet horizon glow of the build menu, a dark street plate under the building.
+static func backdrop(shot: Image) -> Image:
+	shot.convert(Image.FORMAT_RGBA8)
+	var w := shot.get_width()
+	var h := shot.get_height()
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var plate := int(h * 0.78)
+	for y: int in h:
+		var t := float(y) / float(h - 1)
+		var sky := NeonPalette.NIGHT_SKY.lerp(NeonPalette.HORIZON_GLOW, pow(t, 1.6))
+		var row := (
+			sky if y < plate else NeonPalette.ASPHALT.lerp(NeonPalette.NIGHT_SKY, (t - 0.78) / 0.22)
+		)
+		for x: int in w:
+			var edge := absf(float(x) / float(w - 1) - 0.5) * 2.0
+			out.set_pixel(x, y, row.darkened(0.25 * edge * edge))
+	out.blend_rect(shot, Rect2i(0, 0, w, h), Vector2i.ZERO)
+	return out
