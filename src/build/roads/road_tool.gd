@@ -121,6 +121,7 @@ func _press_curve() -> bool:
 	if not _commit(current, d):
 		return false
 	curve.chain(d)
+	refresh()
 	return true
 
 
