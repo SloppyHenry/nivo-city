@@ -25,7 +25,7 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`profil`, `bauart`, `gewaesser`, `wasserbau`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -122,6 +122,25 @@ leaves the terrain untouched. Sea and canal keep the global level and the `wasse
 `HeightField.water_height_at` returns the river or lake level, −0.4 m over sea cells and NAN on
 dry land. Unknown kinds or broken values reject the whole map (`MapValidator`).
 
+### Water structures (`gelaende.wasserbau`)
+
+Optional, feature `wasserbau` (`WaterWorks`, `WorksCodec` in `src/world/terrain/water/`):
+`{"stufe": m, "bauwerke": [ … ]}`, at most 256 structures with 2 … 500 points. `stufe` is the drop
+from which a river step is drawn as a waterfall (smaller drops as rapids; default 3 m). Every
+structure has `art`, `punkte` (`[[x, z], …]`), `krone` (top height), `pegel` (water level next to
+it) and `tiefe` (depth below the level):
+
+| `art` | Extra keys | Effect |
+|---|---|---|
+| `mauer` | `seite` (±1, land side left/right of the drawing direction) | Vertical shore wall: land behind it flat at `krone` for 10 m (then back to the hillside), water side dredged to `pegel − tiefe`. |
+| `kai` | `seite` | As `mauer`, with bollards every 12 m and a glowing edge. |
+| `becken` | `offen` (indices of edges without wall, the mouth) | Harbour basin: polygon dug to `pegel − tiefe`, quays on the closed edges; `pegel` is the water it opens to. |
+| `staumauer` | `strasse` (bool) | Dam from the first to the second point; body raised to `krone`, walkable crest (optional road), overflow as waterfall on the air side. Its lake (cells below `pegel` behind the dam, the dam counting as a wall) is filled again from `hoehe` on load. |
+
+Like river beds, structures are height layers of the fine terrain mesh, not written into `hoehe`.
+`HeightField.is_water_at`/`water_height_at` include basins and dam lakes. Waterfalls set by hand
+are stored in the river levels themselves (the level drops at once; it still never rises).
+
 **Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
 "Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
 base64 characters and unpacks the three fields once; if that fails, the map is rejected.
@@ -194,6 +213,7 @@ deck over the band.
 | `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
 | `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
 | `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+| `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
 content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;
