@@ -8,6 +8,7 @@ signal closed
 var _title: Label
 var _rows := GridContainer.new()
 var _acts := HFlowContainer.new()
+var _extra := VBoxContainer.new()
 
 
 func _init() -> void:
@@ -34,16 +35,21 @@ func _ready() -> void:
 	_rows.add_theme_constant_override("h_separation", 6)
 	_rows.add_theme_constant_override("v_separation", 1)
 	col.add_child(_rows)
+	_extra.add_theme_constant_override("separation", 2)
+	col.add_child(_extra)
 	_acts.add_theme_constant_override("h_separation", 3)
 	_acts.add_theme_constant_override("v_separation", 3)
 	col.add_child(_acts)
 
 
-## Opens the panel: [param rows] = [[key, value], …], [param actions] = [[label, Callable], …].
-func open(title: String, rows: Array, actions: Array) -> void:
+## Opens the panel: [param rows] = [[key, value], …], [param actions] = [[label, Callable], …];
+## [param extra] (e.g. color swatches) sits between the rows and the actions.
+func open(title: String, rows: Array, actions: Array, extra: Control = null) -> void:
 	_title.text = title.to_upper()
-	for c: Node in _rows.get_children() + _acts.get_children():
+	for c: Node in _rows.get_children() + _acts.get_children() + _extra.get_children():
 		c.queue_free()
+	if extra != null:
+		_extra.add_child(extra)
 	for r: Array in rows:
 		BuildDockLayout.label(_rows, str(r[0]), NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)
 		var v := BuildDockLayout.label(_rows, str(r[1]), NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON)

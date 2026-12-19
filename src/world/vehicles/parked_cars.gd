@@ -90,15 +90,22 @@ func boxes_near(at: Vector2) -> Array[Vector3]:
 func _build_cell(cell: Vector2i, cars: Array) -> void:
 	var near_parts: Array = []
 	var far_parts: Array = []
+	var snow_parts: Array = []
 	for entry: Array in cars:
 		var xf := _transform(poses[int(entry[0])])
+		var m := VehicleModels.model(entry[1])
+		if m != null:
+			snow_parts.append([m.body_near, xf])
 		var n := ParkedCarBake.variant(entry[1], int(entry[2]), true)
 		var f := ParkedCarBake.variant(entry[1], int(entry[2]), false)
 		if n != null:
 			near_parts.append([n, xf])
 		if f != null:
 			far_parts.append([f, xf])
-	_add(ParkedCarBake.merge(near_parts), "Nah_%d_%d" % [cell.x, cell.y], 0.0, NEAR_END)
+	var near := _add(ParkedCarBake.merge(near_parts), "Nah_%d_%d" % [cell.x, cell.y], 0.0, NEAR_END)
+	if near != null:
+		# Parked cars carry the full snow cushion on roof, bonnet and boot.
+		SnowCarCap.attach_merged(near, snow_parts, NEAR_END)
 	var far := _add(
 		ParkedCarBake.merge(far_parts), "Fern_%d_%d" % [cell.x, cell.y], NEAR_END, _far_end
 	)

@@ -68,6 +68,7 @@ func setup(
 		body_rear = _part(model.body_rear, paint)
 		body_rear.name = "BodyRear"
 		body_rear.visibility_range_end = model.far_from_m
+	SnowCarCap.attach(self, model.body_near, model.far_from_m)
 	apply_pose()
 
 

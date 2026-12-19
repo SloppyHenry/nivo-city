@@ -12,7 +12,23 @@ pub mod eigenes_auto;
 mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
+mod einrichtung_auf;
+pub mod einrichtung_besuch;
+mod einrichtung_buchung;
+pub mod einrichtung_haustier;
+mod einrichtung_lager;
+pub mod einrichtung_licht;
 mod einrichtung_node;
+pub mod einrichtung_nutzung;
+mod einrichtung_ort;
+pub mod einrichtung_pakete;
+pub mod einrichtung_probe;
+pub mod einrichtung_sammeln;
+pub mod einrichtung_schlaf;
+pub mod einrichtung_vorlage;
+pub mod einrichtung_vorlagen_akt;
+pub mod einrichtung_wert;
+pub mod einrichtung_ziele;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
@@ -36,7 +52,9 @@ mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
+pub mod moebel_angebot;
 pub mod moebel_katalog;
+pub mod moebel_lager;
 pub mod musik;
 mod musik_node;
 mod node;
@@ -50,6 +68,7 @@ mod tuning_node;
 pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;
+pub mod wohnung_raum;
 
 use serde::Serialize;
 
@@ -94,6 +113,9 @@ pub struct Leben {
     /// Owned unique goods from shops: clothes and records (`geschaeft.rs`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sammlung: Vec<String>,
+    /// Rest bonus after sleeping at home (`einrichtung_wert::erholung`): more pay until `bis`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub erholung: Option<jobs::Erholung>,
 }
 
 impl Leben {
@@ -115,6 +137,7 @@ impl Leben {
             minispiel: None,
             ladung: None,
             sammlung: Vec::new(),
+            erholung: None,
         }
     }
 }

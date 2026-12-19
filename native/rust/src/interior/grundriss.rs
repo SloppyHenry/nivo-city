@@ -9,7 +9,7 @@ use super::wohnung::{FLUR, Stil, Zuschnitt};
 pub const MOEBEL: i64 = 6;
 pub const KUECHE: i64 = 7;
 
-pub(super) const T: f64 = 0.2;
+pub const T: f64 = 0.2;
 pub(super) const P: f64 = 0.1;
 pub(super) const TUER: f64 = 1.0;
 pub(super) const INNENTUER: f64 = 0.9;

@@ -1,5 +1,5 @@
 {
-	"_doc": "Läden der Stadt (geschaeft.rs). 'modelle': Wortteile von Gebäudemodellen, die zu dieser Ladenart passen; die Arten wählen in dieser Reihenfolge, allgemeine Wörter wie 'laden' darum zuletzt. 'oeffnet'/'schliesst': Spielstunden, über Mitternacht erlaubt, gleich = immer offen. Waren: 'gegenstand' (Inventar), 'kleidung' (gehört dir danach, wird angezogen), 'friseur' (Dienst), 'platte' (Sammelstück). 'teil' = [Slot, Teil-ID] der Figur, 'farbe' = [Farbrolle, Index]. Der Ladenpreis liegt immer über dem Verkaufspreis aus gegenstaende.json.",
+	"_doc": "Läden der Stadt (geschaeft.rs). 'modelle': Wortteile von Gebäudemodellen, die zu dieser Ladenart passen; die Arten wählen in dieser Reihenfolge, allgemeine Wörter wie 'laden' darum zuletzt. 'oeffnet'/'schliesst': Spielstunden, über Mitternacht erlaubt, gleich = immer offen. Waren: 'moebel' (Möbelhaus: Sortiment aus moebel_angebote.json, Lieferung ins Möbellager, Katalogpreis ohne Preisfaktor), 'gegenstand' (Inventar), 'kleidung' (gehört dir danach, wird angezogen), 'friseur' (Dienst), 'platte' (Sammelstück). 'teil' = [Slot, Teil-ID] der Figur, 'farbe' = [Farbrolle, Index]. Der Ladenpreis liegt immer über dem Verkaufspreis aus gegenstaende.json.",
 	"platten_preis": 35,
 	"arten": [
 		{
@@ -71,6 +71,11 @@
 				{"id": "leckerli", "art": "gegenstand", "preis": 3},
 				{"id": "leine", "art": "gegenstand", "preis": 14}
 			]
+		},
+		{
+			"id": "moebel", "name": "Möbelhaus", "schild": "MÖBEL", "oeffnet": 9, "schliesst": 21, "anzahl": 2,
+			"modelle": ["moebelhaus", "moebel", "einrichtung", "kaufhaus", "lagerhalle"],
+			"sortiment": []
 		},
 		{
 			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,

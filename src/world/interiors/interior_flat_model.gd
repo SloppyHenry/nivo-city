@@ -6,6 +6,8 @@ extends InteriorGeneratedModel
 
 const FLAT_FILL := 1.4
 const FLAT_REACH := 7.5
+## Role of the ceiling slab (`layout::CEILING`); kept apart so the furnishing editor can hide it.
+const ROLE_CEILING := 2
 
 var plan: Dictionary = {}
 
@@ -68,6 +70,10 @@ func floor_data(_index: int, _with_shell: bool) -> Dictionary:
 		surface[0] = verts
 		surface[1] = normals
 		faces.append_array(InteriorBoxes.faces(corners[i * 2], corners[i * 2 + 1]))
+	var ceiling := {}
+	if by_role.has(ROLE_CEILING):
+		ceiling[ROLE_CEILING] = by_role[ROLE_CEILING]
+		by_role.erase(ROLE_CEILING)
 	var lights: Array[Dictionary] = []
 	for p: Vector3 in plan.get("lights", PackedVector3Array()):
 		lights.append(
@@ -77,6 +83,7 @@ func floor_data(_index: int, _with_shell: bool) -> Dictionary:
 		"etage": 0,
 		"meshes": [_mesh(by_role)] as Array[ArrayMesh],
 		"huelle": [] as Array[ArrayMesh],
+		"decke": [_mesh(ceiling)] as Array[ArrayMesh] if not ceiling.is_empty() else [],
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": lights,
 		"moebel": [],

@@ -78,6 +78,47 @@ pub fn schicht_starten(leben: &mut Leben, id: &str, jetzt: i64) -> Result<(), Fe
 }
 
 /// Pays the shift if its end has passed. A job that no longer exists is dropped unpaid.
+/// Rest bonus: `prozent` more pay for shifts settled before `bis` (Unix seconds).
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+pub struct Erholung {
+    pub bis: i64,
+    pub prozent: i64,
+}
+
+/// Stored rest bonus, sanitized.
+pub fn erholung_lesen(v: Option<&serde_json::Value>) -> Option<Erholung> {
+    let v = v?;
+    let num = |k: &str| {
+        v.get(k)
+            .and_then(|x| x.as_i64().or_else(|| x.as_f64().map(|f| f as i64)))
+    };
+    Some(Erholung {
+        bis: num("bis")?,
+        prozent: num("prozent")?.clamp(0, 50),
+    })
+}
+
+/// Rests the player: `prozent` more pay for `dauer` seconds from `jetzt` (the better wins).
+pub fn ausruhen(leben: &mut Leben, prozent: i64, dauer: i64, jetzt: i64) {
+    let neu = Erholung {
+        bis: jetzt + dauer.max(0),
+        prozent: prozent.clamp(0, 50),
+    };
+    let alt_gilt = leben
+        .erholung
+        .is_some_and(|e| e.bis > jetzt && e.prozent > neu.prozent);
+    if !alt_gilt {
+        leben.erholung = Some(neu);
+    }
+}
+
+fn mit_erholung(leben: &Leben, lohn: i64, jetzt: i64) -> i64 {
+    match leben.erholung {
+        Some(e) if jetzt <= e.bis => lohn + lohn * e.prozent / 100,
+        _ => lohn,
+    }
+}
+
 pub fn abrechnen(leben: &mut Leben, jetzt: i64) -> Option<Abrechnung> {
     let schicht = leben.schicht.as_ref()?;
     let Some(def) = job(&schicht.job) else {
@@ -95,7 +136,7 @@ pub fn abrechnen(leben: &mut Leben, jetzt: i64) -> Option<Abrechnung> {
     }
     Some(Abrechnung {
         job: def.id.clone(),
-        lohn: def.lohn,
+        lohn: mit_erholung(leben, def.lohn, jetzt),
         voll: true,
     })
 }
@@ -111,13 +152,25 @@ pub fn schicht_beenden(leben: &mut Leben, jetzt: i64) -> Result<Abrechnung, Fehl
     let worked = jetzt.saturating_sub(schicht.start).clamp(0, length);
     Ok(Abrechnung {
         job: schicht.job,
-        lohn: def.lohn * worked / length,
+        lohn: mit_erholung(leben, def.lohn * worked / length, jetzt),
         voll: false,
     })
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn rested_players_earn_more_until_it_wears_off() {
+        let mut leben = Leben::neu(0);
+        ausruhen(&mut leben, 20, 100, 0);
+        assert_eq!(mit_erholung(&leben, 50, 50), 60);
+        assert_eq!(mit_erholung(&leben, 50, 101), 50);
+        ausruhen(&mut leben, 5, 1000, 10);
+        assert_eq!(leben.erholung.unwrap().prozent, 20, "the better one stays");
+        let back = erholung_lesen(Some(&serde_json::json!(leben.erholung)));
+        assert_eq!(back, leben.erholung);
+    }
+
     use super::*;
 
     fn working() -> Leben {

@@ -53,8 +53,9 @@ var _holder: Node3D = null
 var _state: Dictionary = {}
 
 
-## Applies [param state] `{typ, wand, boden, moebel}` to [param room].
-func apply(room: InteriorRoom, state: Dictionary) -> void:
+## Applies [param state] `{typ, wand, boden, moebel}` to [param room]; [param parent]: the
+## node at the room centre (default the room's floor; an offset node in a bought apartment).
+func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void:
 	if room == null or room.floor_node() == null or state.is_empty():
 		return
 	_state = state.duplicate(true)
@@ -76,7 +77,7 @@ func apply(room: InteriorRoom, state: Dictionary) -> void:
 	for raw_w: Variant in state.get("waende", []):
 		if raw_w is Dictionary:
 			_spawn_wall(raw_w as Dictionary, wall_id, room_h, body)
-	room.floor_node().add_child(_holder)
+	(parent if parent != null else room.floor_node()).add_child(_holder)
 	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array)
 	apply_wall_cut(room, float(room.get_meta("wall_cut_ratio", 1.0)), room_h)
 
@@ -174,7 +175,13 @@ func _add_collision(d: Dictionary, body: StaticBody3D) -> void:
 	body.add_child(cs)
 
 
-func _apply_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
+## Shows wallpaper [param wall_id] and floor [param floor_id] in the room (editor preview).
+static func preview_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
+	if room != null and room.floor_node() != null:
+		_apply_surfaces(room, wall_id, floor_id)
+
+
+static func _apply_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
 	if room.model == null:
 		return
 	var roles: Variant = room.model.room_meta.get("lichtrollen")

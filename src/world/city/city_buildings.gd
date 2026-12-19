@@ -42,8 +42,6 @@ const GAME_USES_EDITOR_DATA: bool = true
 
 func _init() -> void:
 	add_child(_lod, false, Node.INTERNAL_MODE_FRONT)
-	if not Engine.is_editor_hint():
-		add_child(TreeSnow.new(), false, Node.INTERNAL_MODE_FRONT)
 
 
 func _ready() -> void:

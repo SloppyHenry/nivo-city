@@ -1,7 +1,7 @@
 // Merged plain surface of flattened GLB models (street furniture, street
-// trees): vertex color as albedo, matte. With snow: tree crowns (green
-// dominant vertex colors) get caps on their upper faces, everything else snow
-// on faces pointing up (bench seats, bin lids, roofs of kiosks).
+// trees): vertex color as albedo, matte. With snow: faces pointing up get the
+// flat snow (bench seats, bin lids); tree crowns (green dominant vertex
+// colors) get no painted snow, their cushions come from SnowCaps.
 shader_type spatial;
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 
@@ -16,7 +16,8 @@ void fragment() {
 	float green = base.g - max(base.r, base.b);
 	float foliage = clamp(green * 6.0, 0.0, 1.0);
 	vec3 face = snow_face_normal(v_world);
-	float snow = mix(snow_amount(v_world, face), snow_foliage(v_world, face, 1.0, 0.1), foliage);
+	// Foliage gets its snow as cushions (SnowCaps), not painted on.
+	float snow = snow_amount(v_world, face) * (1.0 - foliage);
 	ALBEDO = mix(base, snow_color(v_world), snow);
 	EMISSION = snow_color(v_world) * SNOW_FILL * snow;
 	ROUGHNESS = 0.9;

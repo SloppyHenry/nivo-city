@@ -4,7 +4,6 @@
 // grow together until the ground is closed (from about 55 % cover). Each patch
 // has a rounded height profile; snow_world_normal() bends the normal along it,
 // so the rims catch light and shadow and the snow reads as lying on top.
-// Foliage: snow_foliage() puts caps on the upper crown only.
 global uniform vec4 weather;
 // Tracks of wheels and feet (SnowTrails): world-anchored map that repeats
 // every rect.z m, used within rect.z / 2 of the camera at rect.xy (w = 1: valid).
@@ -139,31 +138,4 @@ vec3 snow_on(vec3 albedo, vec3 world_pos, vec3 world_normal) {
 // Flat normal of the face under the fragment (world space).
 vec3 snow_face_normal(vec3 world_pos) {
 	return normalize(cross(dFdx(world_pos), dFdy(world_pos)));
-}
-
-// Snow on foliage (tree crowns, bushes): it lies only where it can rest.
-// Upward faces collect it in clumps, the upper crown first ([height] 0 = foot
-// .. 1 = top, 1.0 when unknown). Side faces only get the overhanging lip of
-// the cap; faces pointing down stay green. Returns 0..1. [voxel] sets the clump size.
-float snow_foliage(vec3 world_pos, vec3 world_normal, float height, float voxel) {
-	float cover = ws_cover();
-	if (cover <= 0.001) {
-		return 0.0;
-	}
-	// Blocky caps in cells of 2.5 voxels: a cell is snowy or not (voxel look),
-	// with a coarse pattern so neighbouring cells clump together.
-	float size = voxel * 2.5;
-	vec3 cell = floor(world_pos / size + 0.001);
-	float clump = ws_hash(cell.xz + vec2(cell.y * 7.13)) * 0.45
-		+ ws_hash(floor(cell.xz / 3.0) + vec2(floor(cell.y / 3.0) * 3.7)) * 0.55;
-	// Lower in the crown the leaves above shelter it.
-	float reach = cover * mix(0.6, 1.15, clamp(height, 0.0, 1.0));
-	float rest = step(1.0 - reach, clump);
-	float up = smoothstep(0.5, 0.8, world_normal.y);
-	// Side faces: the snow cap hangs over the upper part of the block, so the
-	// crown shows white over green layers from street level too.
-	float side = 1.0 - smoothstep(0.2, 0.5, abs(world_normal.y));
-	float depth = mix(0.25, 0.6, cover) * (0.6 + 0.8 * ws_hash(cell.xz * 1.7 + vec2(cell.y)));
-	float cap = step(1.0 - depth, fract(world_pos.y / size + 0.001));
-	return rest * max(up, side * cap);
 }

@@ -152,3 +152,21 @@ func test_items_and_home_reach_the_app() -> void:
 	# Nothing to sell yet: the life rules answer, not the coupling.
 	assert_eq(_types(), [GameMessage.FEHLER])
 	assert_true(_out[0]["nachricht"]["text"] != "Anfrage unbrauchbar")
+
+
+func test_furniture_requests_reach_only_the_asking_app() -> void:
+	if not HomeRules.available():
+		return
+	_attach(1)
+	_attach(2)
+	for typ: String in [
+		HomeMessage.MOEBEL_KATALOG_HOLEN, HomeMessage.WOHNUNGEN_HOLEN, HomeMessage.WOHNUNG_PRUEFEN
+	]:
+		_out.clear()
+		var req := {"typ": typ, "anfrage_id": 5}
+		if typ == HomeMessage.WOHNUNG_PRUEFEN:
+			req["aktion"] = {"art": "setzen", "teil": "stuhl_holz", "x": -0.9, "z": 1.0}
+		_ask(req, 2)
+		assert_eq(_out.size(), 1, "%s: one answer" % typ)
+		assert_eq(int(_out[0]["verbindung"]), 2, "%s: only to the asking app" % typ)
+		assert_true(str(_out[0]["nachricht"]["typ"]) != GameMessage.FEHLER, "%s passes" % typ)

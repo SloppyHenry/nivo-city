@@ -7,13 +7,6 @@
 // Also works for MultiMesh (MODEL_MATRIX contains the instance transform).
 shader_type spatial;
 render_mode depth_draw_opaque;
-#include "res://assets/shaders/weather_snow.gdshaderinc"
-
-// Voxel edge of the plant models (snow lip on side faces).
-uniform float voxel_size = 0.1;
-varying vec3 v_world;
-varying vec3 v_normal;
-varying float v_height;
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec3 emission : source_color = vec3(0.0);
@@ -68,18 +61,10 @@ void vertex() {
 	world_pos.xz += off;
 	world_pos.y -= dot(off, off) / max(bend_height, 0.01) * 0.5;   // The tip sinks slightly when bending
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
-	v_world = world_pos;
-	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	v_height = clamp(VERTEX.y / max(bend_height, 0.01), 0.0, 1.0);
 }
 
 void fragment() {
 	ALBEDO = albedo.rgb * lit_share;
 	ROUGHNESS = roughness;
 	EMISSION = emission * emission_energy + albedo.rgb * self_light;
-	// Snow rests on the upper crown; it hides the plant's own glow.
-	float snow = snow_foliage(v_world, snow_face_normal(v_world), v_height, voxel_size);
-	ALBEDO = mix(ALBEDO, snow_color(v_world), snow);
-	EMISSION = EMISSION * (1.0 - snow) + snow_color(v_world) * SNOW_FILL * snow;
-	ROUGHNESS = mix(ROUGHNESS, 0.85, snow);
 }

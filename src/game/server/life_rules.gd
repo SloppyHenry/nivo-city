@@ -193,15 +193,24 @@ static func assign_home(
 
 ## Apartment action `kaufen`, `eigenbedarf`, `vermieten` or `verkaufen` on [param address]
 ## (Rust `eigentum.rs`); `kosten` / `erloes` in the result are booked by the caller.
+## [param premium]: percent more on rent and sale for the furnishing (home value).
 static func flat_action(
-	life: Dictionary, action: String, address: String, cash: int, now: int
+	life: Dictionary, action: String, address: String, cash: int, now: int, premium: int = 0
 ) -> Dictionary:
 	if not available():
 		return {}
 	var text := JSON.stringify(life)
 	return _parse(
-		ClassDB.class_call_static(NATIVE, &"flat_action", text, action, address, cash, now)
+		ClassDB.class_call_static(NATIVE, &"flat_action", text, action, address, cash, now, premium)
 	)
+
+
+## {leben, abrechnung, fehler} rested: [param percent] more pay for [param seconds].
+static func rest(life: Dictionary, percent: int, seconds: int, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"rest", text, percent, seconds, now))
 
 
 static func _parse(text: String) -> Dictionary:

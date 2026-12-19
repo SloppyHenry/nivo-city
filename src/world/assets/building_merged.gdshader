@@ -32,7 +32,8 @@ void fragment() {
 	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
 	float peak = max(glow.r, max(glow.g, glow.b));
 	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
-	float snow = mix(snow_amount(v_world, v_normal), snow_foliage(v_world, snow_face_normal(v_world), 1.0, 0.1), foliage);
+	// Foliage gets its snow as cushions (SnowCaps), not painted on.
+	float snow = snow_amount(v_world, v_normal) * (1.0 - foliage);
 	snow *= step(v_energy, 0.1);
 	ALBEDO = mix(ALBEDO, snow_color(v_world), snow);
 	EMISSION = EMISSION * (1.0 - snow) + snow_color(v_world) * SNOW_FILL * snow;

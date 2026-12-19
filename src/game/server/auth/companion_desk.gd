@@ -38,12 +38,25 @@ const ALLOWED := [
 	PetMessage.HAUSTIER_HOLEN,
 	PetMessage.HAUSTIER_AENDERN,
 	ShopMessage.LAEDEN_HOLEN,
+	HomeMessage.MOEBEL_KATALOG_HOLEN,
+	HomeMessage.WOHNUNGEN_HOLEN,
+	HomeMessage.WOHNUNG_PRUEFEN,
+	HomeMessage.MOEBEL_NUTZEN,
+	HomeMessage.BESUCH,
 ]
 ## Answers only for the asking app.
-const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND, MusicMessage.MUSIK_KATALOG]
+const PRIVATE := [
+	HomeMessage.IMMOBILIEN,
+	HomeMessage.HAUS_STAND,
+	MusicMessage.MUSIK_KATALOG,
+	HomeMessage.MOEBEL_KATALOG,
+	HomeMessage.WOHNUNGEN_LISTE,
+	HomeMessage.WOHNUNG_PRUEFUNG,
+]
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [
+	HomeMessage.BESUCH_STAND,
 	LifeMessage.LEBEN_GEAENDERT,
 	LifeMessage.HANDY_GEAENDERT,
 	GameMessage.GELD_GEAENDERT,
@@ -192,7 +205,8 @@ func _home(account: String, reply: Dictionary) -> void:
 		and player.connected
 		and ServerPlace.same(player.place, ServerPlace.home_of(account))
 	)
-	if inside:
+	# A bought apartment (`adresse`) is furnished from the phone only, the PC keeps its home.
+	if inside and str(reply.get("adresse", "")).is_empty():
 		_hub.deliver([reply])
 	else:
 		_to(account, 0, _for_phone(reply))
