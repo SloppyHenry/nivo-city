@@ -1,10 +1,9 @@
 class_name BuildDock
 extends Control
-## Map editor HUD in the violet glass look of the main menu ([BuildDockFrame] places it):
-## top bar with the "Karte" menu, map name, undo/redo, preview and play; a narrow tool
-## rail on the left as the only tool choice; a context bar bottom centre with only what
-## the active tool needs; properties on the right only while something is selected;
-## a status line with the tool's hint and the pointer position; a foldable overview map.
+## Map editor HUD in the violet glass look ([BuildDockFrame] places it): top bar with "Karte",
+## map name, undo/redo, preview and play; a tool rail on the left; a context bar bottom centre
+## for the active tool; properties on the right while something is selected; a status line
+## with hint and pointer position; a foldable overview map.
 
 signal tool_selected(tool_id: StringName)
 signal catalog_item_chosen(tool_id: StringName, item_key: String)
@@ -53,6 +52,7 @@ var props: BuildPropsPanel
 var minimap: PanelContainer
 ## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
 var pad_focus: Control
+var pad_item: Control  # control the pad stands on in pad_focus; BuildDockFrame frames it
 ## "Ansicht" menu of the top bar ([ViewsPanel]); its popup takes the gamepad like the map menu.
 var views_menu: MenuButton
 ## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.

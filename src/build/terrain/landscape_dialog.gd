@@ -9,7 +9,6 @@ signal generate_requested(params: Dictionary)
 const PREVIEW_PX := 120.0
 ## Wait after the last change before the preview is computed (s).
 const DELAY := 0.2
-const AGAIN_MS := 400
 const MAX_SEED := 99999
 
 ## Returns [HeightField, keep mask, core center] for the preview (asked once per opening).
@@ -24,7 +23,6 @@ var _picture: TextureRect
 var _info: Label
 var _input: Array = []
 var _wait := -1.0
-var _press_ms := -100000
 
 
 func _ready() -> void:
@@ -139,17 +137,8 @@ func _btn(text: String, cb: Callable, width: float, primary: bool = false) -> Bu
 	b.custom_minimum_size = Vector2(width, 15.0)
 	NeonMenuStyle.style_button(b, primary)
 	b.add_theme_font_size_override("font_size", 6)
-	b.pressed.connect(func() -> void: _once(cb))
+	b.pressed.connect(cb)
 	return b
-
-
-## The gamepad's A presses through BuildPad and again through ui_accept: counts once.
-func _once(cb: Callable) -> void:
-	var now := Time.get_ticks_msec()
-	if now - _press_ms < AGAIN_MS:
-		return
-	_press_ms = now
-	cb.call()
 
 
 ## Shows the dialog in the middle; the gamepad focus moves into it.

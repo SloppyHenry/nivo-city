@@ -51,9 +51,7 @@ func test_steppers_change_size_and_strength() -> void:
 	)
 	var plus: Array = [_plus(bar, "radius"), _plus(bar, "staerke")]
 	(plus[0] as Button).pressed.emit()
-	(plus[0] as Button).pressed.emit()  # gamepad A: BuildPad and ui_accept right after
-	assert_eq(got.size(), 1, "one press per A")
-	bar._press_ms = -100000
+	assert_eq(got.size(), 1, "one step per press")
 	(plus[1] as Button).pressed.emit()
 	assert_eq(got.size(), 2)
 	assert_almost_eq((got[1] as Vector2).x, 44.0, 0.01, "size + 4")

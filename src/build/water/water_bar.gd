@@ -132,6 +132,8 @@ func _build_modes() -> void:
 
 func _button(icon: StringName, text: String, cb: Callable) -> Button:
 	var b := NeonGlassStyle.nav_btn(icon, text, false, cb, true)
+	b.name = text  # the label sits in a child: the pad and tests find the button by name
+	b.tooltip_text = text
 	b.custom_minimum_size = Vector2(48.0, 14.0)
 	add_child(b)
 	return b

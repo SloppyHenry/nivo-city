@@ -26,7 +26,7 @@ func _run() -> void:
 		_finish()
 		return
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
-	FernStore.path = "user://p17_fern_server.json"  # leaves the real "Meine Server" alone
+	Spaet.of("FernStore").path = "user://p17_fern_server.json"  # leaves the real "Meine Server" alone
 	deck = bm.get("dock").get("ui_scale") > 1.0
 	print("P17 Profil: %s" % ("Steam Deck" if deck else "Desktop"))
 	map = bm.get("map")
@@ -37,8 +37,8 @@ func _run() -> void:
 	await Parts.border(self)
 	await Parts.here(self)
 	await Parts.publish(self)
-	MapLibrary.delete_map(id)
-	DirAccess.remove_absolute(FernStore.path)
+	Spaet.of("MapLibrary").delete_map(id)
+	DirAccess.remove_absolute(Spaet.of("FernStore").path)
 	_finish()
 
 
