@@ -18,6 +18,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.water.setup(m)
 	h.edge.setup(m, m.get_parent().get_node("DriveController") as DriveController, modes)
 	h.views.setup(m)
+	m.houses.green.field = m.terrain.field
 	m.b6.set_terrain(func() -> HeightField: return m.terrain.field)
 	h.cam = m.cam
 	h.play = m.b6.request_play

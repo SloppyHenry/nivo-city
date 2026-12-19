@@ -80,9 +80,9 @@ func build() -> void:
 
 
 ## Sorts [p] into the cell of edge length [cell] (key model@cell).
+## Plants go by the coarser plant tile ([constant BuildingBatch.PLANT_TILE]).
 static func _collect(batches: Dictionary, p: GlbPlacement, cell: float) -> void:
-	var c := Vector2i(floori(p.transform.origin.x / cell), floori(p.transform.origin.z / cell))
-	var key := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+	var key := BuildingBatch.batch_key(p, cell)
 	if not batches.has(key):
 		batches[key] = [] as Array[Transform3D]
 	(batches[key] as Array[Transform3D]).append(p.transform)

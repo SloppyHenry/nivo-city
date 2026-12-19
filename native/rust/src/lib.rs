@@ -14,6 +14,7 @@ mod ambience;
 mod car_gaps;
 mod editor_fast;
 mod fern;
+mod greenery;
 pub(crate) mod interior;
 mod interior_slice;
 mod iroh_lan;

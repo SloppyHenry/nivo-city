@@ -11,11 +11,18 @@ signal save_pressed
 ## Model chosen in the "House" list changed (for the preview image).
 signal model_changed(key: String)
 
-const GREEN_MODES: Array[String] = ["Einzeln", "Pinsel", "Entfernen", "Linie"]
+const GREEN_MODES: Array[String] = ["Einzeln", "Pinsel", "Entfernen", "Linie", "Bewuchs", "Fläche"]
 const PRESETS: Array[String] = ["park", "wald", "wiese"]
 const PRESET_LABELS: Array[String] = ["Park", "Wald", "Wiese"]
 
 var _sections := {}
+
+
+## Modes of the green tool in the bar (growth modes only when [constant GreenTool.GROWTH_READY]).
+static func green_modes() -> Array[String]:
+	return GREEN_MODES if GreenTool.GROWTH_READY else GREEN_MODES.slice(0, 4)
+
+
 var _city: OptionButton
 var _quarter: OptionButton
 var _model: OptionButton
@@ -142,9 +149,9 @@ func _district_row() -> Array:
 
 
 func _green_row() -> Array:
-	_mode = _options(GREEN_MODES, func(_i: int) -> void: _emit())
+	_mode = _options(green_modes(), func(_i: int) -> void: _emit())
 	_mode.select(1)
-	_mode.tooltip_text = "Einzeln, Pinsel, Entfernen, Linie (Umschalt+1–4)"
+	_mode.tooltip_text = "Einzeln, Pinsel, Entfernen, Linie, Bewuchs, Fläche (Umschalt+1–6)"
 	_preset = _options(PRESET_LABELS, func(i: int) -> void: _on_preset(i))
 	_object = _options(_object_labels(), func(i: int) -> void: _on_object(i))
 	_object.name = "Objekt"

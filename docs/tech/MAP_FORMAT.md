@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `trasse`, `umgebung`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `trasse`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -150,6 +150,25 @@ through `CityPlan`); pedestrian destinations follow, as they come from these pla
 spawn at the street point nearest to the player start that lies at ground level: not more than
 6 m below the ground (tunnel), not more than 3 m above it (bridge), not within 3 m of a river,
 lake or sea cell; streets built as tunnel or bridge never count.
+
+### Water structures (`gelaende.wasserbau`)
+
+Optional, feature `wasserbau` (`WaterWorks`, `WorksCodec` in `src/world/terrain/water/`):
+`{"stufe": m, "bauwerke": [ … ]}`, at most 256 structures with 2 … 500 points. `stufe` is the drop
+from which a river step is drawn as a waterfall (smaller drops as rapids; default 3 m). Every
+structure has `art`, `punkte` (`[[x, z], …]`), `krone` (top height), `pegel` (water level next to
+it) and `tiefe` (depth below the level):
+
+| `art` | Extra keys | Effect |
+|---|---|---|
+| `mauer` | `seite` (±1, land side left/right of the drawing direction) | Vertical shore wall: land behind it flat at `krone` for 10 m (then back to the hillside), water side dredged to `pegel − tiefe`. |
+| `kai` | `seite` | As `mauer`, with bollards every 12 m and a glowing edge. |
+| `becken` | `offen` (indices of edges without wall, the mouth) | Harbour basin: polygon dug to `pegel − tiefe`, quays on the closed edges; `pegel` is the water it opens to. |
+| `staumauer` | `strasse` (bool) | Dam from the first to the second point; body raised to `krone`, walkable crest (optional road), overflow as waterfall on the air side. Its lake (cells below `pegel` behind the dam, the dam counting as a wall) is filled again from `hoehe` on load. |
+
+Like river beds, structures are height layers of the fine terrain mesh, not written into `hoehe`.
+`HeightField.is_water_at`/`water_height_at` include basins and dam lakes. Waterfalls set by hand
+are stored in the river levels themselves (the level drops at once; it still never rises).
 
 **Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
 "Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
@@ -297,6 +316,7 @@ driving along or away from it is never braked.
 | `starts` | `starts`, `spieler_start.modus`, `spieler_start.name` | only the main start, always by car |
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
+| `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
 content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;
