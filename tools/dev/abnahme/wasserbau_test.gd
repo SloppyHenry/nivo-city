@@ -6,6 +6,7 @@ extends SceneTree
 ## Output "WASSERBAU ok|FEHLER <Name>", final line "WASSERBAU ERGEBNIS n/m". Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/wasserbau_%s.png"
+const Modelle := preload("res://tools/dev/abnahme/wasserbau_modelle_part.gd")
 
 var _bm: Node = null
 var _ok := 0
@@ -32,6 +33,7 @@ func _run() -> void:
 	await _basin()
 	await _dam()
 	await _fall()
+	await Modelle.run(self)
 	await _save_and_reload()
 	TestKarte.cleanup()
 	print("WASSERBAU ERGEBNIS %d/%d" % [_ok, _total])

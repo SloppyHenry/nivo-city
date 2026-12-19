@@ -88,7 +88,7 @@ func _add_work(f: HeightField, w: Dictionary, lake_mat: Material) -> void:
 			_add_tool(surfaces[1], _glow)
 	_parts.append_array(pieces)
 	if kind == "becken":
-		_add(WaterMesh.basin_water(w), lake_mat)
+		_add(WorksMesh.basin_water(w), lake_mat)
 
 
 ## Direction from the lake of dam [param w] to its air side.
