@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `starts`, `wasserbau`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
