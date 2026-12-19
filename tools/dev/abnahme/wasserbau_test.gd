@@ -233,6 +233,25 @@ func _save_and_reload() -> void:
 	var count := _works().size()
 	var pre := MapStore.to_text(_bm.get("roads").get("_map"))
 	print("WASSERBAU DIAG to_text=%d fehler=%s" % [pre.length(), str(MapStore.last_errors)])
+	var tj: Dictionary = JSON.parse_string(JSON.stringify(_bm.get("roads").get("_map").terrain))
+	var wb: Dictionary = tj.get("wasserbau", {})
+	var no_wb := tj.duplicate()
+	no_wb.erase("wasserbau")
+	var no_gw := tj.duplicate()
+	no_gw.erase("gewaesser")
+	print(
+		(
+			"WASSERBAU DIAG ohne_wb=%s ohne_gw=%s stufe=%s"
+			% [
+				TerrainCodec.decode(no_wb) != null,
+				TerrainCodec.decode(no_gw) != null,
+				str(wb.get("stufe")),
+			]
+		)
+	)
+	for e: Variant in wb.get("bauwerke", []):
+		var one: Dictionary = WorksCodec._work(e)
+		print("WASSERBAU DIAG werk %s leer=%s %s" % [e["art"], one.is_empty(), str(e).left(300)])
 	_t().bar.emit_signal("save_pressed")
 	await _idle()
 	await _frames(10)
