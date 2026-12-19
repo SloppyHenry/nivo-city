@@ -3,11 +3,14 @@ extends RefCounted
 ## Water tool of the map editor: "Fluss" (click points like a road; Enter, right click or
 ## "Fertig" finishes, Backspace or "Punkt zurück" takes the last point back), "See" (click
 ## into a depression, it fills up to the chosen level above the clicked ground) and
-## "Entfernen". Kinds also on Shift+1–3. The bodies live in the
+## structures ([WorksTool]: shore wall, quay, harbour basin, dam, waterfall) and "Entfernen".
+## Kinds also on Shift+1–8. The bodies live in the
 ## terrain ([member HeightField.waters]); every change is one undo step of the terrain.
 
-enum Mode { FLUSS, SEE, ENTFERNEN }
-const NAMES: Array[String] = ["Fluss", "See", "Entfernen"]
+enum Mode { FLUSS, SEE, MAUER, KAI, BECKEN, STAUMAUER, WASSERFALL, ENTFERNEN }
+const NAMES: Array[String] = [
+	"Fluss", "See", "Ufermauer", "Kai", "Hafenbecken", "Staumauer", "Wasserfall", "Entfernen"
+]
 ## Reach of "Entfernen" around the click in m.
 const PICK := 30.0
 
@@ -20,7 +23,9 @@ var width := 14.0
 var depth := 2.0
 ## Lake level above the clicked ground in m.
 var rise := 4.0
-## Clicked points of the river being drawn.
+## Values of the bar ([method WaterBar.values]).
+var vals := {}
+## Clicked points of the river or structure being drawn.
 var points := PackedVector2Array()
 ## Duration of the last change (river or lake computed and stored) in ms.
 var last_ms := 0.0
@@ -38,7 +43,7 @@ func setup(m: BuildMode) -> void:
 	m.dock.set_tool_bar(&"water", bar)
 	m.dock.tool_selected.connect(func(id: StringName) -> void: set_active(id == &"water"))
 	bar.changed.connect(_configure)
-	bar.finish_pressed.connect(finish_river)
+	bar.finish_pressed.connect(finish)
 	bar.back_pressed.connect(func() -> void: _key(KEY_BACKSPACE))
 
 
@@ -53,13 +58,14 @@ func set_active(on: bool) -> void:
 		bar.emit_now()
 
 
-func _configure(new_mode: int, new_width: float, new_depth: float, new_rise: float) -> void:
+func _configure(new_mode: int, new_vals: Dictionary) -> void:
 	if new_mode != mode:
 		_cancel()
 	mode = new_mode as Mode
-	width = new_width
-	depth = new_depth
-	rise = new_rise
+	vals = new_vals
+	width = float(vals["breite"])
+	depth = float(vals["tiefe"])
+	rise = float(vals["pegel"])
 	_update_preview()
 
 
@@ -76,7 +82,7 @@ func input(event: InputEvent) -> bool:
 			_click()
 			return true
 		if mb.button_index == MOUSE_BUTTON_RIGHT and points.size() >= 2:
-			finish_river()
+			finish()
 			return true
 	var key := event as InputEventKey
 	return key != null and _on_key(key)
@@ -95,7 +101,7 @@ func _on_key(key: InputEventKey) -> bool:
 func _key(code: Key) -> bool:
 	match code:
 		KEY_ENTER, KEY_KP_ENTER:
-			finish_river()
+			finish()
 			return true
 		KEY_BACKSPACE:
 			if points.is_empty():
@@ -128,13 +134,24 @@ func field() -> HeightField:
 ## Click at the current pointer position (also used by tests with [param at]).
 func _click() -> void:
 	match mode:
-		Mode.FLUSS:
-			points.append(_pos)
-			_update_preview()
 		Mode.SEE:
 			place_lake(_pos)
 		Mode.ENTFERNEN:
 			remove_at(_pos)
+		Mode.WASSERFALL:
+			WorksTool.fall_at(self, _pos)
+		_:
+			points.append(_pos)
+			_update_preview()
+			if mode == Mode.STAUMAUER and points.size() == 2:
+				finish()
+
+
+## Finishes the line being drawn: a river or a structure.
+func finish() -> bool:
+	if mode == Mode.FLUSS:
+		return finish_river()
+	return WorksTool.finish(self)
 
 
 ## Finishes the river being drawn; false if it has too few points or no library.
@@ -146,9 +163,9 @@ func finish_river() -> bool:
 	if r.is_empty():
 		bar.set_status("Fluss: Rechenkern fehlt")
 		return false
-	var before := _begin()
+	var before := begin()
 	field().waters.add_river(r)
-	_commit("Fluss", before, field().waters.river_box(field().waters.rivers.size() - 1))
+	commit("Fluss", before, field().waters.river_box(field().waters.rivers.size() - 1))
 	points.clear()
 	_update_preview()
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -169,9 +186,9 @@ func place_lake(p: Vector2) -> bool:
 	if cells.is_empty():
 		bar.set_status("See: hier ist keine Mulde")
 		return false
-	var before := _begin()
+	var before := begin()
 	f.waters.add_lake(f, p, float(fill["pegel"]), cells)
-	_commit("See", before, f.waters.lakes[f.waters.lakes.size() - 1]["box"] as Rect2)
+	commit("See", before, f.waters.lakes[f.waters.lakes.size() - 1]["box"] as Rect2)
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	bar.set_status("See: %d Zellen, Pegel %.1f m" % [cells.size(), float(fill["pegel"])])
 	return true
@@ -181,8 +198,11 @@ func place_lake(p: Vector2) -> bool:
 func remove_at(p: Vector2) -> bool:
 	if _m.terrain.is_busy():
 		return false
-	var before := _begin()
+	var before := begin()
 	var area := Rect2(p, Vector2.ZERO).grow(PICK)
+	for w: Dictionary in field().waters.works.list:
+		if (w["box"] as Rect2).has_point(p):
+			area = area.merge(w["box"] as Rect2)
 	for i: int in field().waters.rivers.size():
 		if field().waters.river_box(i).has_point(p):
 			area = area.merge(field().waters.river_box(i))
@@ -191,16 +211,18 @@ func remove_at(p: Vector2) -> bool:
 			area = area.merge(l["box"] as Rect2)
 	if not field().waters.remove_near(field(), p, PICK):
 		return false
-	_commit("Gewässer entfernen", before, area)
+	commit("Entfernen", before, area)
 	return true
 
 
-func _begin() -> Dictionary:
+## State before a change (for the undo step).
+func begin() -> Dictionary:
 	_m.terrain.flush()
 	return MapState.capture(_m.map)
 
 
-func _commit(label: String, before: Dictionary, area: Rect2) -> void:
+## Stores the change as one undo step and remeshes [param area].
+func commit(label: String, before: Dictionary, area: Rect2) -> void:
 	_m.map.terrain = TerrainCodec.encode(field())
 	_m.terrain.mark_synced()
 	_m.history.record(label, before, MapState.capture(_m.map))
@@ -215,7 +237,10 @@ func _cancel() -> void:
 
 func _update_preview() -> void:
 	var line := points.duplicate()
-	if active and mode == Mode.FLUSS and not points.is_empty():
+	if active and not points.is_empty():
 		line.append(_pos)
 	preview.show_river(field(), line, width if mode == Mode.FLUSS else 0.0)
+	preview.show_line(
+		field(), line if mode != Mode.FLUSS else PackedVector2Array(), mode == Mode.BECKEN
+	)
 	preview.show_cursor(field(), _pos, active, mode == Mode.SEE, rise)

@@ -237,7 +237,8 @@ mod tests {
     #[test]
     fn the_slots_are_limited() {
         let mut leben = Leben::neu(0);
-        for def in GEGENSTAENDE.iter() {
+        // More item kinds than slots may exist; fill the slots with the first ones.
+        for def in GEGENSTAENDE.iter().take(MAX_PLAETZE) {
             erhalten(&mut leben, &[p(&def.id, 1)]).unwrap();
         }
         while leben.inventar.len() < MAX_PLAETZE {

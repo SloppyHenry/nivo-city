@@ -4,9 +4,10 @@ extends RefCounted
 ## rebuilds the affected part of the network ([RoadRebuild]) and reports the tiles.
 ## [MapData] stays the source of truth; the street plan is re-read from it.
 ##
-## Two stages: 1. immediately visible (a new street as [RoadProvisional], otherwise the cells
-## along the line exactly), 2. the full rebuild including the junction surroundings in the
-## background, inserted on the next [method process].
+## Three stages: 1. immediately visible (a new street as [RoadProvisional], otherwise the
+## cells along the line), 2. the partial rebuild including the junction surroundings in the
+## background, inserted on the next [method process], 3. once the editor rests, one full
+## build that swaps only the cells differing from the partial preview ([RoadExact]).
 
 ## The network was rebuilt: touched tiles and changed lines (xz).
 signal rebuilt(tiles: Array, lines: Array)
@@ -31,6 +32,8 @@ var terrain_edits := 0
 var t_plan := 0.0
 var plan: StreetPlanData
 var rebuild := RoadRebuild.new()
+## Exact full build at rest (stage 3).
+var exact := RoadExact.new()
 ## Number of changes since loading (the lane network must be rebuilt when playing).
 var edits := 0
 ## Time from the last change to the visible result in ms (stage 1).
@@ -94,6 +97,7 @@ func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array =
 	last_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
 	_job = rebuild.start(plan, ground, all)
 	_job_lines = lines
+	exact.want()
 
 
 ## Street plan from the map, heights from the terrain.
@@ -120,6 +124,7 @@ func terrain_changed(near: Vector2, quick_n: int, area: Rect2) -> void:
 	_make_plan()
 	if edits == 0 and terrain_edits == 1 and _restore_cached():
 		return
+	exact.want()
 	var all := TerrainQueue.changed_cells(old, plan, area)
 	for c: Vector2i in _rest:
 		all[c] = true
@@ -192,6 +197,9 @@ func process(force: bool = false) -> void:
 		rebuilt.emit(touched, _job_lines)
 		if not force:
 			return
+	var busy := _job != null or not _rest.is_empty()
+	if exact.poll(store, plan, ground, life_stamp(), busy, force):
+		rebuilt.emit(exact.tiles, [])
 
 
 ## Shutdown: waits for the running background rebuild without inserting it.
@@ -199,10 +207,11 @@ func shutdown() -> void:
 	rebuild.abandon(_job)
 	_job = null
 	_rest = []
+	exact.abandon()
 
 
 func is_busy() -> bool:
-	return _job != null
+	return _job != null or exact.busy()
 
 
 ## Stage 1 without rebuild: cuts out old surfaces, shows new lines as an instant preview.

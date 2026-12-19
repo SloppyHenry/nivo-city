@@ -17,8 +17,8 @@ extends RefCounted
 
 ## Normalisiert [graph] in Place.
 static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
-	drop_stubs(graph)
-	snap_near_ends(graph)
+	drop_stubs(graph, plan.cut_ends)
+	snap_near_ends(graph, plan.cut_ends)
 	StreetPlazaEnds.prune_stubs(graph)
 	dissolve_bends(graph)
 	graph.compact()
@@ -29,9 +29,9 @@ static func apply(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 ## Loose ends (degree 1) near another edge (see [method _end_target])
 ## snap there; the other edge is split at the meeting point.
-static func snap_near_ends(graph: StreetGraph) -> void:
+static func snap_near_ends(graph: StreetGraph, cut: Dictionary = {}) -> void:
 	for n: int in graph.nodes.size():
-		if graph.degree_of(n) != 1:
+		if graph.degree_of(n) != 1 or StreetCutEnds.has(cut, graph, n):
 			continue
 		var found := _end_target(graph, n)
 		if found.is_empty():
@@ -154,14 +154,16 @@ static func _split(graph: StreetGraph, ei: int, m: int, seg: int) -> void:
 
 ## Removes edges with an unconnected end that are shorter than
 ## [constant StreetRules.MIN_STUB] (repeated until none are left).
-static func drop_stubs(graph: StreetGraph) -> void:
+static func drop_stubs(graph: StreetGraph, cut: Dictionary = {}) -> void:
 	var changed := true
 	while changed:
 		changed = false
 		for i: int in graph.edges.size():
 			var e := graph.edges[i]
 			var short := StreetMesher.path_length(e.points) < StreetRules.MIN_STUB
-			if short and (graph.degree_of(e.a) == 1 or graph.degree_of(e.b) == 1):
+			var loose_a := graph.degree_of(e.a) == 1 and not StreetCutEnds.has(cut, graph, e.a)
+			var loose_b := graph.degree_of(e.b) == 1 and not StreetCutEnds.has(cut, graph, e.b)
+			if short and (loose_a or loose_b):
 				graph.edges.remove_at(i)
 				changed = true
 				break
@@ -231,7 +233,11 @@ static func mark_culs(graph: StreetGraph, plan: StreetPlanData) -> void:
 		var best_d := 3.0
 		for n: int in graph.nodes.size():
 			var d := Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(p)
-			if d < best_d and graph.degree_of(n) == 1:
+			if (
+				d < best_d
+				and graph.degree_of(n) == 1
+				and not StreetCutEnds.has(plan.cut_ends, graph, n)
+			):
 				best_d = d
 				best = n
 		if best >= 0:

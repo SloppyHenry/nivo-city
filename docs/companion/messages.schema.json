@@ -26,10 +26,59 @@
     {"$ref": "#/$defs/leben_geaendert"},
     {"$ref": "#/$defs/geld_geaendert"},
     {"$ref": "#/$defs/handy_geaendert"},
+    {"$ref": "#/$defs/auto_orten"},
+    {"$ref": "#/$defs/auto_holen"},
+    {"$ref": "#/$defs/auto_ort"},
+    {"$ref": "#/$defs/haustier_holen"},
+    {"$ref": "#/$defs/haustier_aendern"},
+    {"$ref": "#/$defs/haustier_stand"},
+    {"$ref": "#/$defs/laeden_holen"},
+    {"$ref": "#/$defs/laeden"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
     "anfrage_id": {"type": "integer"},
+    "haustier_holen": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "haustier_holen"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "haustier_aendern": {
+      "type": "object", "required": ["typ", "anfrage_id", "tier", "aktion"],
+      "properties": {"typ": {"const": "haustier_aendern"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}, "tier": {"type": "string", "minLength": 1, "maxLength": 40},
+        "aktion": {"enum": ["fuettern", "umbenennen", "aufenthalt"]},
+        "wert": {"type": "string", "maxLength": 40,
+          "description": "fuettern: tierfutter (default) or leckerli; umbenennen: the new name (1-16 letters, digits, space, -); aufenthalt: daheim or dabei"}},
+      "additionalProperties": false
+    },
+    "haustier": {
+      "type": "object",
+      "required": ["id", "art", "art_name", "name", "fell", "aufenthalt", "wohnt_in_wohnung", "mitnahme",
+        "hunger", "zuneigung", "laune", "hunger_pro_stunde", "zuneigung_pro_stunde", "seit", "aktionen", "futter"],
+      "properties": {"id": {"type": "string"}, "art": {"enum": ["hund", "katze", "maus", "esel", "igel"]},
+        "art_name": {"type": "string"}, "name": {"type": "string"}, "fell": {"type": ["string", "null"]},
+        "aufenthalt": {"enum": ["daheim", "dabei"]}, "wohnt_in_wohnung": {"type": "boolean"},
+        "mitnahme": {"enum": ["leine", "frei", "schulter"]},
+        "hunger": {"type": "number", "minimum": 0, "maximum": 100},
+        "zuneigung": {"type": "number", "minimum": 0, "maximum": 100},
+        "laune": {"enum": ["froh", "zufrieden", "hungrig", "traurig"]},
+        "hunger_pro_stunde": {"type": "number"}, "zuneigung_pro_stunde": {"type": "number"},
+        "seit": {"type": "integer"},
+        "aktionen": {"type": "array", "items": {"enum": ["umbenennen", "fuettern", "aufenthalt"]}},
+        "futter": {"type": "array", "items": {"enum": ["tierfutter", "leckerli"]}}}
+    },
+    "haustier_stand": {
+      "type": "object", "required": ["typ", "spieler_id", "tiere"],
+      "properties": {"typ": {"const": "haustier_stand"}, "spieler_id": {"type": "string"},
+        "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "tiere": {"type": "object", "required": ["zeit", "liste", "max", "vorrat"],
+          "properties": {"zeit": {"type": "integer", "description": "Unix seconds the values were settled at"},
+            "liste": {"type": "array", "items": {"$ref": "#/$defs/haustier"}},
+            "max": {"type": "integer"},
+            "vorrat": {"type": "object", "properties": {"tierfutter": {"type": "integer"}, "leckerli": {"type": "integer"}}}}}}
+    },
     "app": {"type": "string", "pattern": "^[a-z0-9_.-]{1,32}$"},
     "apps": {"type": "array", "items": {"$ref": "#/$defs/app"}, "maxItems": 64, "uniqueItems": true},
     "schicht_starten": {
@@ -86,6 +135,21 @@
     "nachricht_senden": {"type": "object", "required": ["typ", "an", "text"], "properties": {"typ": {"const": "nachricht_senden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "an": {"type": "string"}, "text": {"type": "string", "maxLength": 300}}},
     "post_gelesen": {"type": "object", "required": ["typ", "mit"], "properties": {"typ": {"const": "post_gelesen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "mit": {"type": "string"}}},
     "spieler_liste": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "spieler_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "laeden_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "laeden_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
+    "laeden": {
+      "type": "object", "required": ["typ", "laeden"],
+      "properties": {"typ": {"const": "laeden"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"},
+        "laeden": {"type": "object", "required": ["an", "preis_prozent", "orte", "arten"],
+          "properties": {"an": {"type": "boolean"}, "preis_prozent": {"type": "integer", "minimum": 10, "maximum": 1000},
+            "orte": {"type": "array", "items": {"$ref": "#/$defs/laden_ort"}}, "arten": {"type": "array"}}}}
+    },
+    "laden_ort": {
+      "type": "object", "required": ["id", "art", "name", "x", "z", "offen"],
+      "properties": {"id": {"type": "string"},
+        "art": {"enum": ["ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"]},
+        "name": {"type": "string"}, "x": {"type": "number"}, "z": {"type": "number"}, "offen": {"type": "boolean"},
+        "oeffnet": {"type": "number"}, "schliesst": {"type": "number"}}
+    },
     "markt_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "markt_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
     "auftrag_einstellen": {"type": "object", "required": ["typ", "titel", "text", "art", "lohn", "tage"], "properties": {"typ": {"const": "auftrag_einstellen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "titel": {"type": "string", "maxLength": 60}, "text": {"type": "string", "maxLength": 300}, "art": {"enum": ["bauen", "besorgen", "liefern", "sonstiges"]}, "lohn": {"description": "Escrow; posting also takes a fee of 2 CR, the payout keeps 2 % for the market.", "type": "integer", "minimum": 1, "maximum": 100000}, "tage": {"type": "integer", "minimum": 1, "maximum": 14}}},
     "auftrag_aendern": {"type": "object", "required": ["typ", "auftrag", "aktion"], "properties": {"typ": {"const": "auftrag_aendern"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "auftrag": {"type": "string"}, "aktion": {"enum": ["annehmen", "zurueckgeben", "melden", "bestaetigen", "ablehnen", "zurueckziehen"], "description": "The second ablehnen of the same contractor splits the escrow and closes the order."}}},
@@ -129,6 +193,26 @@
       "properties": {"typ": {"const": "handy_geaendert"}, "spieler_id": {"type": "string"},
         "anfrage_id": {"$ref": "#/$defs/anfrage_id"}, "handy": {"$ref": "#/$defs/handy"}}
     },
+    "auto_orten": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "auto_orten"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "auto_holen": {
+      "type": "object", "required": ["typ", "anfrage_id"],
+      "properties": {"typ": {"const": "auto_holen"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "auto_ort": {
+      "type": "object", "required": ["typ", "anfrage_id", "spieler_id", "ort"],
+      "properties": {"typ": {"const": "auto_ort"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"},
+        "ort": {"type": "object", "required": ["x", "z", "yaw", "geparkt", "modell"],
+          "properties": {"x": {"type": "number"}, "z": {"type": "number"}, "yaw": {"type": "number"},
+            "geparkt": {"enum": [0, 1]}, "modell": {"type": "string"}}}}
+    },
     "fehler": {
       "type": "object", "required": ["typ", "code", "text"],
       "properties": {"typ": {"const": "fehler"}, "code": {"type": "string"}, "text": {"type": "string"},
@@ -141,7 +225,10 @@
         "ruf": {"type": "object", "properties": {"ansehen": {"type": "number", "minimum": 0, "maximum": 100},
           "strassenruf": {"type": "number", "minimum": 0, "maximum": 100}}},
         "immobilien": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "x", "z", "seit"]}},
-        "fahrzeuge": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "modell", "x", "z", "seit", "akku", "akku_max"]}},
+        "fahrzeuge": {"type": "array", "items": {"type": "object", "required": ["id", "typ", "modell", "x", "z", "seit", "akku", "akku_max"],
+          "properties": {"abgestellt": {"type": "boolean", "description": "parked at x, z; false while driven"},
+            "yaw": {"type": "number", "description": "facing when parked, radians"},
+            "modell": {"type": "string", "description": "own car: the game's car model, e.g. car_jdm_coupe"}}}},
         "schicht": {"type": "object", "required": ["job", "name", "start", "ende"],
           "properties": {"job": {"type": "string"}, "name": {"type": "string"}, "start": {"type": "number"}, "ende": {"type": "number"}}},
         "kontakte": {"type": "array", "items": {"type": "object", "required": ["id", "art", "seit"],

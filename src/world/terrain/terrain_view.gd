@@ -20,6 +20,9 @@ var hold := false
 
 var _tiles := {}
 var _mat := ShaderMaterial.new()
+var _layers := TerrainLayers.new()
+var _portals: TunnelPortals
+var _kit: KitModels
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
@@ -34,6 +37,8 @@ func _ready() -> void:
 	name = "TerrainView"
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
+	# Embankment hatch: muted earth from the palette (the shader default is a red-orange).
+	_mat.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
 	_mat.next_pass = RoadTextures.snow_pass()
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
@@ -56,12 +61,17 @@ func mark_fine(tiles: Array) -> void:
 
 
 ## Queue the tiles under the lines [param lines] (xz) for the fine stage.
+## Every tile a line piece or its slopes ([ConformedHeight]) reach counts, not only the
+## tiles of the points (long straight streets cross whole tiles between two points).
 func mark_fine_lines(lines: Array) -> void:
 	var tiles := {}
+	var reach := ConformedHeight.SHOULDER + ConformedHeight.REACH + ConformedHeight.FADE + 16.0
 	for line: PackedVector2Array in lines:
-		for q: Vector2 in line:
-			var c := field.cell_of(q.x, q.y)
-			tiles[Vector2i(c.x / HeightField.TILE, c.y / HeightField.TILE)] = true
+		for i: int in line.size():
+			var b := line[mini(i + 1, line.size() - 1)]
+			var box := Rect2(line[i], Vector2.ZERO).expand(b).grow(reach)
+			for t: Vector2i in field.tiles_in(box):
+				tiles[t] = true
 	mark_fine(tiles.keys())
 
 
@@ -175,13 +185,43 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]
-		inst.material_override = _mat
+		inst.material_override = _layers.material(_mat)
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(inst)
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
 	_set_mist(inst, mesh, arrays[0])
+
+
+## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain; modelled portals stand
+## there ([TunnelPortals]).
+func set_portals(portals: Array) -> void:
+	_layers.set_portals([_mat], portals)
+	if _portals == null:
+		_portals = TunnelPortals.new()
+		add_child(_portals)
+	_portals.sync(portals)
+
+
+## Modelled kit parts (piers, abutments, edges, tunnel lining) of [param idx] ([KitModels]).
+func set_kit(idx: StreetKindIndex) -> void:
+	if _kit == null:
+		_kit = KitModels.new()
+		add_child(_kit)
+	_kit.sync(idx)
+
+
+## Underground view on/off: terrain see-through, tunnels highlighted ([TunnelLooks]).
+func set_underground(on: bool) -> void:
+	_layers.underground = on
+	for inst: MeshInstance3D in _tiles.values():
+		inst.material_override = _layers.material(_mat)
+	TunnelLooks.show_underground(on)
+
+
+func is_underground() -> bool:
+	return _layers.underground
 
 
 ## Ground mist over the water parts of a tile; tiles without water get none.

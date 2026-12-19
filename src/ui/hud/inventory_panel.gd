@@ -1,25 +1,37 @@
 class_name InventoryPanel
 extends HudCard
-## Key I shows what the player has, in tabs (Tab switches): items (`inventar`), real estate
-## (`immobilien`), vehicles (`fahrzeuge`), money and reputation. On the items tab, Up/Down selects
-## a stack, V sells one piece and Delete/Backspace drops one piece.
+## Key I opens the diegetic 3-column Nivo-Glass hologram inventory beside the player character:
+## tabs (Gegenstände, Immobilien, Fahrzeuge, Gelt & Ruf), character stats spine, 2-column
+## thumbnail grid and right detail inspector. Full mouse, keyboard and gamepad support.
 
-## A request for the server: (request id, player id) -> message.
 signal requested(build: Callable)
 
 const KEY := KEY_I
 const TAB_KEY := KEY_TAB
-const TABS := ["Gegenstände", "Immobilien", "Fahrzeuge", "Geld & Ruf"]
+const TABS := ["Gegenstände", "Immobilien", "Fahrzeuge", "Gelt & Ruf"]
 const EMPTY := "(leer)"
 
 var tab := 0
 var selected := 0
 var _state: ClientState = null
 var _note := ""
+var _view: Dictionary = {}
 
 
 func _init() -> void:
 	super("InventoryPanel", 300.0, 60.0)
+	add_to_group(MouseCapture.OVERLAY_GROUP)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	for c: Node in get_children():
+		if c != label:
+			c.visible = false
+	_view = InventoryHoloView.build(self, _pick_tab, _close)
+
+
+func _restyle() -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 
 func show_state(state: ClientState) -> void:
@@ -29,7 +41,6 @@ func show_state(state: ClientState) -> void:
 	_refresh()
 
 
-## A refusal of the server, shown below the panel.
 func show_refusal(_code: String, text: String) -> void:
 	if not visible:
 		return
@@ -37,18 +48,32 @@ func show_refusal(_code: String, text: String) -> void:
 	_refresh()
 
 
+func _close() -> void:
+	visible = false
+
+
+func _pick_tab(idx: int) -> void:
+	tab = posmod(idx, TABS.size())
+	_note = ""
+	_refresh()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if HudCard.pressed(event, KEY):
 		get_viewport().set_input_as_handled()
 		visible = not visible
+		if visible:
+			_refresh()
 		return
 	if not visible:
 		return
+	if HudCard.pressed(event, KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		visible = false
+		return
 	if HudCard.pressed(event, TAB_KEY):
 		get_viewport().set_input_as_handled()
-		tab = (tab + 1) % TABS.size()
-		_note = ""
-		_refresh()
+		_pick_tab(tab + 1)
 		return
 	if tab != 0 or _state == null:
 		return
@@ -73,6 +98,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _emit_item_action(action: String, items: Array) -> void:
 	_clamp_selection()
+	if items.is_empty():
+		return
 	var item_id := str((items[selected] as Dictionary).get("id", ""))
 	if item_id.is_empty():
 		return
@@ -91,11 +118,111 @@ func _clamp_selection() -> void:
 
 
 func _refresh() -> void:
-	if _state != null:
-		label.text = text_for(_state.life, tab, _state.cash, _state.bank, selected, _note)
+	if _state == null:
+		return
+	label.text = text_for(_state.life, tab, _state.cash, _state.bank, selected, _note)
+	if _view.is_empty():
+		return
+	var tabs: Array = _view["tabs"]
+	for i: int in tabs.size():
+		NeonMenuStyle.set_lit(tabs[i] as Button, i == tab)
+	InventoryHoloView.fill_spine(_view["spine"] as Dictionary, _state)
+	_refresh_grid()
+	_refresh_inspector()
+	(_view["note"] as Label).text = _note
 
 
-## The panel text for the section `leben` on [param shown_tab].
+func _refresh_grid() -> void:
+	var grid := _view["grid"] as GridContainer
+	for c: Node in grid.get_children():
+		c.queue_free()
+	match tab:
+		0:
+			var items: Array = _state.life.get("inventar", [])
+			if items.is_empty():
+				grid.add_child(
+					InventoryHoloView.info_tile("Rucksack leer", "", NeonPalette.UI_TEXT_DIM)
+				)
+				return
+			for i: int in items.size():
+				grid.add_child(
+					InventoryHoloView.item_tile(
+						items[i] as Dictionary, i == selected, _select_item.bind(i)
+					)
+				)
+		1:
+			_fill_list(grid, _state.life.get("immobilien", []), "Keine Immobilien", true)
+		2:
+			_fill_list(grid, _state.life.get("fahrzeuge", []), "Keine Fahrzeuge", false)
+		_:
+			var ruf: Dictionary = _state.life.get("ruf", {})
+			var pairs := [
+				["Bargeld", UiFormat.money(_state.cash), NeonPalette.NEON_YELLOW],
+				["Bankkonto", UiFormat.money(_state.bank), NeonPalette.NEON_CYAN],
+				["Ansehen", str(int(ruf.get("ansehen", 0))), NeonPalette.NEON_GREEN],
+				["Straßenruf", str(int(ruf.get("strassenruf", 0))), NeonPalette.NEON_PINK],
+			]
+			for p: Array in pairs:
+				grid.add_child(InventoryHoloView.info_tile(p[0], p[1], p[2]))
+
+
+func _select_item(idx: int) -> void:
+	selected = idx
+	_refresh()
+
+
+func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -> void:
+	if list.is_empty():
+		grid.add_child(InventoryHoloView.info_tile(empty, "", NeonPalette.UI_TEXT_DIM))
+		return
+	for item: Variant in list:
+		var e := item as Dictionary
+		var sub := (
+			"X %d · Z %d" % [int(e.get("x", 0)), int(e.get("z", 0))]
+			if estate
+			else str(e.get("modell", "?"))
+		)
+		if not estate and int(e.get("akku_max", 0)) > 0:
+			sub += " · Akku %d %%" % int(e.get("akku", 0))
+		var col := NeonPalette.NEON_CYAN if estate else NeonPalette.NEON_VIOLET
+		grid.add_child(InventoryHoloView.info_tile(_label(e.get("typ", "?")), sub, col))
+
+
+func _refresh_inspector() -> void:
+	var ins: Dictionary = _view["inspector"]
+	var acts := ins["actions"] as VBoxContainer
+	for c: Node in acts.get_children():
+		c.queue_free()
+	var items: Array = _state.life.get("inventar", [])
+	if tab != 0 or items.is_empty():
+		(ins["cat"] as Label).text = TABS[tab]
+		(ins["title"] as Label).text = "Übersicht"
+		(ins["thumb"] as ItemThumb).visible = false
+		(ins["details"] as Label).text = "Wähle links einen Eintrag."
+		return
+	var entry := items[selected] as Dictionary
+	var id := str(entry.get("id", ""))
+	var cat := ItemThumb.category_of(id)
+	(ins["cat"] as Label).text = ItemThumb.category_label(cat).to_upper()
+	(ins["cat"] as Label).add_theme_color_override("font_color", ItemThumb.category_color(cat))
+	(ins["title"] as Label).text = str(entry.get("name", id))
+	var thumb := ins["thumb"] as ItemThumb
+	thumb.visible = true
+	thumb.set_item(id)
+	var price := int(entry.get("preis", 0))
+	var lines := ["Anzahl: %d" % int(entry.get("anzahl", 1))]
+	lines.append("Verkauf: %s" % (UiFormat.money(price) if price > 0 else "Auftragsgegenstand"))
+	(ins["details"] as Label).text = "\n".join(lines)
+	if price > 0:
+		var sell := NeonMenuStyle.icon_button(&"coins", "1× Verkaufen", true)
+		sell.pressed.connect(func() -> void: _emit_item_action("verkaufen", items))
+		acts.add_child(sell)
+	var drop := NeonMenuStyle.icon_button(&"trash", "Wegwerfen", false)
+	drop.pressed.connect(func() -> void: _emit_item_action("wegwerfen", items))
+	acts.add_child(drop)
+
+
+## Text snapshot for unit tests and legacy text readers.
 static func text_for(
 	life: Dictionary,
 	shown_tab: int = 0,
@@ -131,7 +258,7 @@ static func _items(list: Array, cursor: int = 0) -> Array:
 		var mark := "▸ " if i == cursor else "  "
 		var title := str(entry.get("name", entry.get("id", "?")))
 		var price := int(entry.get("preis", 0))
-		var suffix := " · %d CR" % price if price > 0 else ""
+		var suffix := " · %s" % UiFormat.money(price) if price > 0 else ""
 		out.append("%s%2d × %s%s" % [mark, int(entry.get("anzahl", 0)), title, suffix])
 	return out
 
@@ -161,12 +288,11 @@ static func _vehicles(list: Array) -> Array:
 static func _money(life: Dictionary, cash: int, bank: int) -> Array:
 	var ruf: Dictionary = life.get("ruf", {})
 	return [
-		"Bargeld %d CR" % cash,
-		"Konto   %d CR" % bank,
-		"Ansehen %d · Straße %d" % [int(ruf.get("ansehen", 0)), int(ruf.get("strassenruf", 0))],
+		"Bargeld %s" % UiFormat.money(cash),
+		"Konto   %s" % UiFormat.money(bank),
+		UiFormat.reputation(int(ruf.get("ansehen", 0)), int(ruf.get("strassenruf", 0))),
 	]
 
 
-## "wg_zimmer" -> "Wg Zimmer".
 static func _label(raw: Variant) -> String:
 	return str(raw).replace("_", " ").capitalize()

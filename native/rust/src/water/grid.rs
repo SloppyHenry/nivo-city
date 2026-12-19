@@ -1,6 +1,7 @@
 //! Read-only view of the terrain height grid (`HeightField` in GDScript).
 
 /// Height grid: `cols * rows` cell values, row by row, origin = top left corner.
+#[derive(Clone, Copy)]
 pub struct Grid<'a> {
     pub heights: &'a [f32],
     pub cols: i32,

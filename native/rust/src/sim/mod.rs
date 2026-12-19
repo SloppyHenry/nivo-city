@@ -47,6 +47,8 @@ pub mod lanes;
 pub mod lights;
 pub mod node;
 pub mod orca;
+pub mod pet_walk;
+pub mod pet_walk_node;
 pub mod rng;
 pub mod road;
 pub mod router;

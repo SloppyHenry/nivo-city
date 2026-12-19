@@ -53,11 +53,7 @@ func show(p: GlbPlacement) -> void:
 ## The MultiMeshes (all stages and the shadow copy) of the stack that contains [p].
 func _multimeshes(p: GlbPlacement) -> Array[MultiMesh]:
 	var out: Array[MultiMesh] = []
-	var c := Vector2i(
-		floori(p.transform.origin.x / CityBuildings.CELL),
-		floori(p.transform.origin.z / CityBuildings.CELL)
-	)
-	var batch := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
+	var batch := BuildingBatch.batch_key(p, CityBuildings.CELL)
 	var label := batch.replace("/", "_").replace("@", "_").replace(",", "_")
 	for name: String in BuildingBatch.names(label):
 		var inst := _city.get_node_or_null(name) as MultiMeshInstance3D

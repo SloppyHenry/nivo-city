@@ -176,6 +176,7 @@ static func _write_points(seg: Dictionary, d: Dictionary) -> void:
 			y = float(before[i - 1][2])
 		pts.append([snappedf(line[i].x, 0.0001), snappedf(line[i].y, 0.0001), snappedf(y, 0.001)])
 	seg["points"] = pts
+	seg.erase(SegmentTrasse.KEY)  # moved by hand: the line counts as drawn
 
 
 ## Attaches all segments of node [id] to node [into]; loops are dropped.

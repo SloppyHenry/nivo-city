@@ -1,4 +1,5 @@
 extends SceneTree
+
 ## Terrain tools with real input: every height brush once (icon keys, drag/hold), fps while
 ## dragging, stroke end, camera and brush ring on a mountain, height in the status line, undo;
 ## then the bar with the gamepad and in the Steam Deck profile ([code]gelaende_pad_part.gd[/code]).
@@ -6,6 +7,8 @@ extends SceneTree
 ##   godot --path . --script tools/dev/abnahme/gelaende_werkzeuge_test.gd
 ## Output "GW ok|FEHLER <Name>", "GW MESSUNG …"; final line "GW ERGEBNIS n/m".
 ## Pictures in .tmp/shots/gw_*.png.
+
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
 
 const PadPart := preload("res://tools/dev/abnahme/gelaende_pad_part.gd")
 const ErosionPart := preload("res://tools/dev/abnahme/gelaende_erosion_part.gd")
@@ -45,7 +48,7 @@ func _run() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	DirAccess.make_dir_recursive_absolute("res://.tmp/shots")
 	_bm = current_scene.get_node("BuildMode")
-	TestKarte.setup(_bm, "gw")
+	Spaet.of("TestKarte").setup(_bm, "gw")
 	_t = _bm.get("terrain")
 	_cam = _bm.get("cam")
 	while not _bm.get("roads").store.is_ready():
@@ -61,7 +64,7 @@ func _run() -> void:
 	await _test_undo()
 	await PadPart.run(self)
 	print("GW MESSUNG schlechteste_fps=%.1f" % _worst_fps)
-	TestKarte.cleanup()
+	Spaet.of("TestKarte").cleanup()
 	print("GW ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -140,7 +143,7 @@ func _tool(id: StringName) -> void:
 ## A spot whose 140 m surroundings are not locked by streets.
 func _free_spot() -> Vector2:
 	var f: Object = _t.field
-	var mask: PackedByteArray = TerrainBrush.road_mask(f, _bm.get("roads").editor.plan)
+	var mask: PackedByteArray = Spaet.of("TerrainBrush").road_mask(f, _bm.get("roads").editor.plan)
 	var reach := 18
 	var b: Rect2 = _bm.get("map").bounds.grow(-120.0)
 	for iz: int in range(reach, f.rows - reach, 4):
@@ -262,8 +265,8 @@ func _test_undo() -> void:
 	await _idle()
 	_check("Wiederholen", before != _t.field.heights)
 	_t.bar.emit_signal("save_pressed")
-	var back: Object = MapStore.load_map(TestKarte.dir())
+	var back: Object = Spaet.of("MapStore").load_map(Spaet.of("TestKarte").dir())
 	_check(
 		"Speichern + Laden",
-		back != null and TerrainCodec.decode(back.terrain).heights == _t.field.heights
+		back != null and Spaet.of("TerrainCodec").decode(back.terrain).heights == _t.field.heights
 	)

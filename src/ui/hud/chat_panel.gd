@@ -11,8 +11,8 @@ const ACTION := &"chat_open"
 const MAX_LINES := 8
 const SHOW_SECONDS := 12.0
 const FADE_SECONDS := 2.0
-const WIDTH := 420.0
-const MARGIN := 8.0
+const WIDTH := 260.0
+const MARGIN := 10.0
 
 var _lines := VBoxContainer.new()
 var _edit := LineEdit.new()

@@ -26,7 +26,7 @@ const LEAVES: PackedStringArray = [
 	"_tuer_haus_r",
 	"_tuer_cafe",
 ]
-const SKIP: PackedStringArray = ["_innen", "_fern", MITTE]
+const SKIP: PackedStringArray = ["_innen", "_fern", MITTE, "_schnee"]  # _schnee: seasonal layer
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
@@ -64,8 +64,7 @@ static func aabb(key: String) -> AABB:
 	return _entry(key)["aabb"]
 
 
-## Footprint rectangle in Godot local xz: the AABB of the near mesh, cut back to
-## the facade where entrances stick out (canopy, step).
+## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade.
 static func rect(key: String) -> Rect2:
 	var e := _entry(key)
 	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
@@ -159,7 +158,7 @@ static func _meta_only(key: String) -> Dictionary:
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
 	return {
-		"aabb": raw.near.get_aabb(),
+		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
 		"near": raw.near,
 		"far": raw.far,
 		"mid": raw.mid,
@@ -193,7 +192,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)
 	out.near = SurfaceMerger.merge(out.near)
-	out.mid = _mid(root, key)
+	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = box_mesh(out.near.get_aabb())
 	else:
@@ -203,6 +202,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.far = FarMatch.apply(key, out.near, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = _footprint(root)
+	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
 	out.anchor = _anchor(root)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
@@ -210,8 +210,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
-static func _mid(root: Node3D, key: String) -> ArrayMesh:
-	var mid := GlbFlattener.flatten_suffix(root, MITTE, true)
+static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
+	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
 	brighten_windows(mid, key)

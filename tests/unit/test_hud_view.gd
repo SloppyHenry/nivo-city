@@ -16,8 +16,8 @@ func test_info_from_state() -> void:
 		"npc_auftrag": {"id": "a", "titel": "Paket zum Hafen"},
 	}
 	var info := HudInfo.of(state, 25)
-	assert_eq(HudInfo.clock_cash(info), "21:30 · 200 CR")
-	assert_eq(info["bank"], "1.120 CR")
+	assert_eq(HudInfo.clock_cash(info), "21:30 · 200 Gelt")
+	assert_eq(info["bank"], "1.120 Gelt")
 	assert_eq(info["standing"], 34)
 	assert_eq(info["street"], 12)
 	assert_eq(info["shift_left"], "1:15")
@@ -28,9 +28,10 @@ func test_info_from_state() -> void:
 func test_goal_and_money_texts() -> void:
 	assert_eq(HudInfo.goal({}), "")
 	assert_eq(HudInfo.goal({"npc_angebot": [{}, {}]}), "2 Angebote [J]")
-	assert_eq(HudInfo.cr(0), "0 CR")
-	assert_eq(HudInfo.cr(250000), "250.000 CR")
-	assert_eq(HudInfo.cr(-1500), "-1.500 CR")
+	assert_eq(HudInfo.cr(0), "0 Gelt")
+	assert_eq(HudInfo.cr(250000), "250.000 Gelt")
+	assert_eq(HudInfo.cr(-1500), "-1.500 Gelt")
+	assert_eq(UiFormat.money(1250, "en"), "1,250 CR")
 
 
 func test_every_style_draws_the_info() -> void:
@@ -58,7 +59,7 @@ func test_date_place_and_slots() -> void:
 		items.append({"id": "x%d" % i, "anzahl": i + 1})
 	var slots := HudInfo.slots(items)
 	assert_eq(slots.size(), HudInfo.SLOTS)
-	assert_eq(slots[2], {"name": "x2", "count": 3})
+	assert_eq(slots[2], {"id": "x2", "name": "x2", "count": 3})
 	assert_eq(HudFramed.coords_text(Vector2(124.5, 78.25)), "X: 124.5  Y: 78.2")
 
 
@@ -78,13 +79,13 @@ func test_test_booking_appears_later_not_at_once() -> void:
 		client._process(0.0)
 	step.call()
 	step.call()
-	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 CR")
+	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 Gelt")
 	client.request_test_booking()
-	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 CR", "nicht sofort")
+	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 Gelt", "nicht sofort")
 	step.call()
-	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 CR", "Anfrage beim Server")
+	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 200 Gelt", "Anfrage beim Server")
 	step.call()
-	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 210 CR")
+	assert_eq(HudInfo.clock_cash(view.info), "21:00 · 210 Gelt")
 	view.free()
 	host.free()
 	client.free()

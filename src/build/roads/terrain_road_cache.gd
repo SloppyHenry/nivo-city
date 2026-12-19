@@ -4,7 +4,7 @@ extends RefCounted
 ## build mode recomputes them (seconds), afterwards they come ready-made from `user://cache/`. Only
 ## valid for the unchanged map state at load time.
 
-const KIND := "gelaendestrassen2"
+const KIND := "gelaendestrassen3"
 
 
 ## Key: map content, cache version and terrain of [param map].

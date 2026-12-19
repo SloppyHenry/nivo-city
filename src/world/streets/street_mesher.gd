@@ -10,7 +10,9 @@ extends RefCounted
 ## Height offset of the bands above the edge y.
 const Y_OFFSET := 0.05
 const SIDEWALK_LIFT := 0.08
-const CURB_LIFT := 0.13
+const CURB_LIFT := 0.08  # flush with the sidewalk ([StreetSweep])
+## Polyline corners closer than this to the previous cross-section are skipped (m).
+const MIN_FRAME_GAP := 0.3
 ## Width of the curb in m.
 const CURB_WIDTH := StreetRules.CURB_WIDTH
 
@@ -74,6 +76,8 @@ class MeshSet:
 ## have no ribbon (their strip is in the junction area). Junction
 ## areas, sidewalk corners and curb rings come from the clusters.
 static func build(graph: StreetGraph, plan: StreetPlanData, focus: Rect2 = Rect2()) -> MeshSet:
+	if StreetSweep.wanted():
+		return StreetSweep.build_swept(graph, plan, focus)
 	StreetTurnRoom.apply(graph, plan)
 	var meshes := MeshSet.new()
 	var ribbons: Array[MeshSet] = []
@@ -222,33 +226,41 @@ static func ribbon(
 ## Cross-sections [Vector3 point, Vector2 lateral offset per m] from [s0] to [s1]:
 ## ends perpendicular to the tangent, intermediate points mitered (up to 120 degrees).
 static func frames(points: Array[Vector3], s0: float, s1: float) -> Array:
+	return _subdivide(frames_raw(points, s0, s1))
+
+
+## Cross-sections only at the ends and polyline corners (see [method frames]).
+static func frames_raw(points: Array[Vector3], s0: float, s1: float) -> Array:
 	var start := point_at(points, s0)
 	var out: Array = [[start[0], _left(start[1])]]
 	var acc := 0.0
+	var last := s0
 	for j: int in range(1, points.size() - 1):
 		var d0 := _seg_dir(points, j - 1)
 		acc += Vector2(points[j].x - points[j - 1].x, points[j].z - points[j - 1].z).length()
-		if acc <= s0 + 0.05 or acc >= s1 - 0.05:
+		if acc <= last + MIN_FRAME_GAP or acc >= s1 - MIN_FRAME_GAP:
 			continue
+		last = acc
 		var miter := _left(d0) + _left(_seg_dir(points, j))
 		var k := miter.dot(_left(d0))
 		miter = miter / k if k > 0.5 else _left(d0)
 		out.append([points[j], miter])
 	var end := point_at(points, s1)
 	out.append([end[0], _left(end[1])])
-	return _subdivide(out)
+	return out
 
 
-## Inserts intermediate cross-sections into long sections (cutting precision).
+## Inserts intermediate cross-sections (cutting precision) with their piece's exact normal.
 static func _subdivide(fr: Array) -> Array:
 	var out: Array = [fr[0]]
 	for k: int in range(1, fr.size()):
 		var a: Array = fr[k - 1]
 		var b: Array = fr[k]
-		var parts := ceili((b[0] - a[0]).length() / StreetRules.MAX_RIBBON_SEG)
+		var d := Vector2(b[0].x - a[0].x, b[0].z - a[0].z)
+		var parts := ceili(d.length() / StreetRules.MAX_RIBBON_SEG)
+		var n: Vector2 = _left(d.normalized()) if d.length_squared() > 1e-12 else a[1]
 		for q: int in range(1, parts):
-			var t := float(q) / float(parts)
-			out.append([(a[0] as Vector3).lerp(b[0], t), (a[1] as Vector2).lerp(b[1], t)])
+			out.append([(a[0] as Vector3).lerp(b[0], float(q) / float(parts)), n])
 		out.append(b)
 	return out
 

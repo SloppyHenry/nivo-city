@@ -11,10 +11,20 @@ const BLOCK := Color(NeonPalette.SIGNAL_RED, 0.55)
 const GUIDE := Color(NeonPalette.NEON_YELLOW, 0.85)
 const GUIDE_Y := 0.65
 const GUIDE_W := 0.35
+## Snap marker: half size in m and color per snap kind ([RoadSnap.snap]).
+const MARK := 1.6
+const MARK_COLORS := {
+	"node": NeonPalette.NEON_CYAN,
+	"street": NeonPalette.NEON_PINK,
+	"guide": NeonPalette.NEON_YELLOW,
+	"angle": NeonPalette.NEON_GREEN,
+	"length": NeonPalette.NEON_GREEN,
+}
 
 var _ghost := RoadProvisional.new()
 var _blocks := MeshInstance3D.new()
 var _guides := MeshInstance3D.new()
+var _mark := MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -25,6 +35,9 @@ func _ready() -> void:
 	_guides.name = "Hilfslinien"
 	_guides.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_guides)
+	_mark.name = "Einrasten"
+	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_mark)
 
 
 ## Shows [lines] ({"line","cls","ys"}) and the obstacles [found] (from [RoadBlockers.find]).
@@ -46,10 +59,35 @@ func show_guides(segments: Array) -> void:
 	_guides.material_override = RoadProvisional._ghost_material(GUIDE)
 
 
-func clear() -> void:
+## Marker where the pointer snapped, shaped and colored by [param kind]; hidden for free
+## points or without [param pos].
+func show_marker(pos: Variant, kind: String) -> void:
+	if pos == null or not MARK_COLORS.has(kind):
+		_mark.mesh = null
+		return
+	var p: Vector2 = pos
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := 4 if kind == "node" else 3 if kind == "street" else 8
+	var ring: Array[Vector2] = []
+	for i: int in corners + 1:
+		ring.append(p + Vector2.from_angle(TAU * float(i) / float(corners) + PI * 0.25) * MARK)
+	for i: int in corners:
+		_add_dashed_ribbon(st, ring[i], ring[i + 1])
+	_mark.mesh = st.commit()
+	_mark.material_override = RoadProvisional._ghost_material(MARK_COLORS[kind] as Color)
+
+
+## Clears street and obstacles but keeps the guides and the snap marker.
+func clear_lines() -> void:
 	_ghost.clear()
 	_blocks.mesh = null
+
+
+func clear() -> void:
+	clear_lines()
 	_guides.mesh = null
+	_mark.mesh = null
 
 
 static func _add_dashed_ribbon(st: SurfaceTool, a: Vector2, b: Vector2) -> void:

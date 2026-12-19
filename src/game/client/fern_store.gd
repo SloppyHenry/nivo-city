@@ -83,6 +83,26 @@ static func servers() -> Array[Dictionary]:
 	return out
 
 
+## Admin service of server [param id] ("" = this machine) for "Veröffentlichen": {url, name}.
+## Never a password: that is asked each time and kept in memory only.
+static func admin_of(id: String) -> Dictionary:
+	var known: Variant = _all().get("verwaltung", {})
+	var entry: Variant = (known as Dictionary).get(_admin_key(id)) if known is Dictionary else null
+	return entry if entry is Dictionary else {}
+
+
+static func remember_admin(id: String, url: String, admin_name: String) -> bool:
+	var all := _all()
+	var known: Dictionary = all.get("verwaltung", {}) if all.get("verwaltung") is Dictionary else {}
+	known[_admin_key(id)] = {"url": url.strip_edges().left(200), "name": admin_name.left(40)}
+	all["verwaltung"] = known
+	return _write(all)
+
+
+static func _admin_key(id: String) -> String:
+	return "lokal" if id.is_empty() else id
+
+
 ## Forgets a server completely (entry, token and codes pointing to it).
 static func forget(id: String) -> bool:
 	var all := _all()
@@ -95,6 +115,8 @@ static func forget(id: String) -> bool:
 			codes.erase(code)
 	all["server"] = servers_now
 	all["codes"] = codes
+	if all.get("verwaltung") is Dictionary:
+		(all["verwaltung"] as Dictionary).erase(id)
 	return _write(all)
 
 

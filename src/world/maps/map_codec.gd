@@ -7,7 +7,7 @@ extends RefCounted
 ## Dictionary for `karte.json`.
 static func to_dict(m: MapData) -> Dictionary:
 	var out := {
-		"version": 2.0 if not m.terrain.is_empty() else 1.0,
+		"version": 1.0,
 		"name": m.map_name,
 		"groesse": {"breite": m.size.x, "tiefe": m.size.y},
 		"grenzen": _rect_out(m.bounds),
@@ -35,6 +35,17 @@ static func to_dict(m: MapData) -> Dictionary:
 	}
 	if not m.terrain.is_empty():
 		out["gelaende"] = m.terrain
+	# Written only with content, so older maps stay byte for byte the same.
+	for pair: Array in [["zonen", m.zones], ["orte", m.places], ["starts", m.starts]]:
+		if not (pair[1] as Array).is_empty():
+			out[pair[0]] = pair[1]
+	if not MapEnvironment.is_default(m.environment):
+		out[MapEnvironment.KEY] = MapEnvironment.sanitize(m.environment)
+	if not MapEdge.stored(m.edge).is_empty():
+		out[MapEdge.KEY] = MapEdge.stored(m.edge)
+	out["version"] = float(MapFeatures.version_for(out))
+	if out["version"] >= MapFeatures.FEATURE_VERSION:
+		out["braucht"] = MapFeatures.used(out)
 	return out
 
 
@@ -42,6 +53,8 @@ static func to_dict(m: MapData) -> Dictionary:
 static func from_dict(d: Dictionary) -> MapData:
 	var m := MapData.new()
 	m.version = int(d.get("version", MapData.VERSION))
+	for n: Variant in d.get("braucht", []):
+		m.needs.append(str(n))
 	m.map_name = str(d.get("name", ""))
 	var g: Dictionary = d.get("groesse", {})
 	m.size = Vector2(float(g.get("breite", 0.0)), float(g.get("tiefe", 0.0)))
@@ -71,6 +84,12 @@ static func from_dict(d: Dictionary) -> MapData:
 	m.stops = _dicts(d.get("haltepunkte", []))
 	m.districts = _dicts(d.get("viertel", []))
 	m.terrain = _dict(d.get("gelaende", {}))
+	m.zones = _dicts(d.get("zonen", []))
+	m.places = _dicts(d.get("orte", []))
+	m.starts = _dicts(d.get("starts", []))
+	if d.get(MapEnvironment.KEY) is Dictionary:
+		m.environment = MapEnvironment.sanitize(d[MapEnvironment.KEY])
+	m.edge = MapEdge.stored(_dict(d.get(MapEdge.KEY, {})))
 	return m
 
 
