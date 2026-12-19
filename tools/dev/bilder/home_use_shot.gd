@@ -52,6 +52,9 @@ func _run() -> void:
 	homes = _use(homes, "bett_schrott", "gast")
 	_show(homes, true)
 	await _snap("nutzen_an_sitzen.png")
+	cam.position = Vector3(0.0, 1.9, -0.4)
+	cam.look_at(Vector3(1.9, 0.4, -2.4), Vector3.UP)
+	await _snap("nutzen_liegen.png")
 	await _value_shot(homes)
 	get_tree().quit()
 
