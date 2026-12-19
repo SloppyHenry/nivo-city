@@ -42,6 +42,7 @@ func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
 		await _build_all()
 		await P2Checks.new(self).run_all()
 		await P2Portals.new(self).run_all()
+		await P2Kit.new(self).run_all()
 		await P2Rules.new(self).run_all()
 		await P2Drive.new(self).run_all()
 		await _save_and_reload(dir)

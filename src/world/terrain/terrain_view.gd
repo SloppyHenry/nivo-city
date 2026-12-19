@@ -22,6 +22,7 @@ var _tiles := {}
 var _mat := ShaderMaterial.new()
 var _layers := TerrainLayers.new()
 var _portals: TunnelPortals
+var _piers: BridgePiers
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
@@ -199,6 +200,14 @@ func set_portals(portals: Array) -> void:
 		_portals = TunnelPortals.new()
 		add_child(_portals)
 	_portals.sync(portals)
+
+
+## Modelled piers at the pier places of [param idx] ([BridgePiers]).
+func set_piers(idx: StreetKindIndex) -> void:
+	if _piers == null:
+		_piers = BridgePiers.new()
+		add_child(_piers)
+	_piers.sync(idx)
 
 
 ## Underground view on/off: terrain see-through, tunnels highlighted ([TunnelLooks]).

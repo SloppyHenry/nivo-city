@@ -18,7 +18,8 @@ var field: HeightField
 var polys: Array[StreetPlanData.Poly] = []
 ## Tunnel mouths ([method TunnelPortal.of_line]), set on the main thread with the terrain.
 var portals: Array = []
-## Pier places of all bridges ([method place_piers]): [deck point, direction (xz), id].
+## Pier places of all bridges ([method place_piers]): [deck point, direction (xz), id,
+## street class].
 var piers: Array = []
 var _pier_grid := {}
 ## Cell -> list of [a: Vector3, b: Vector3, s_a: float, poly: Poly].
@@ -78,7 +79,7 @@ func place_piers() -> void:
 			for x: float in at:
 				var hit := StreetKindCut.at(r.points, a + x)
 				var q: Vector3 = hit[0]
-				piers.append([q, hit[1], piers.size()])
+				piers.append([q, hit[1], piers.size(), r.cls])
 				_add_pier(_key(q.x, q.z), piers.size() - 1)
 
 

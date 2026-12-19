@@ -100,6 +100,8 @@ static func _run(
 		if pier_log is Array:
 			(pier_log as Array).append(hit[2])
 		var q: Vector3 = hit[0]
+		if BridgePierModel.covers(q.y - ground.height_at(q.x, q.z)):
+			continue
 		_pillar(deck, [q, hit[1]], ground.height_at(q.x, q.z), half)
 
 
