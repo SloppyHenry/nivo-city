@@ -33,8 +33,10 @@ static func _at(x: float, z: float, foot: float) -> GlbPlacement:
 
 func test_maps_without_rivers_and_lakes_stay_untouched() -> void:
 	MapSource.reset()
-	assert_null(WaterDry.field_of(MapSource.LEGACY_PLAN), "Neontal hat keine Gewässer")
-	assert_null(WaterDry.field_of("res://resources/karten/kronhoehe/street_plan.json"), "Kronhöhe")
+	assert_true(WaterDry.field_of(MapSource.LEGACY_PLAN) == null, "Neontal hat keine Gewässer")
+	assert_true(
+		WaterDry.field_of("res://resources/karten/kronhoehe/street_plan.json") == null, "Kronhöhe"
+	)
 	var list: Array[GlbPlacement] = [_at(0, 0, 4)]
 	assert_true(is_same(WaterDry.drop_wet(list, null), list), "dieselbe Liste, nichts geändert")
 
@@ -68,17 +70,13 @@ static func _map() -> MapData:
 
 func test_spawn_avoids_water_tunnel_and_bridge() -> void:
 	var m := _map()
-	m.player_start = {"x": 0.0, "z": 2.0, "rot": 0.0, "gesetzt": true}
-	var at := ServerSpawn.of(m)
-	assert_eq(float(at["z"]), 0.0, "auf der Straße am Fluss")
-	assert_true(absf(float(at["x"])) > 8.0, "nicht im Fluss: %s" % at)
-	m.player_start = {"x": 0.0, "z": 29.0, "rot": 0.0, "gesetzt": true}
-	at = ServerSpawn.of(m)
-	assert_eq(float(at["z"]), 50.0, "nicht im Tunnel: %s" % at)
-	m.player_start = {"x": 10.0, "z": -29.0, "rot": 0.0, "gesetzt": true}
-	at = ServerSpawn.of(m)
-	assert_eq(float(at["z"]), 0.0, "nicht auf der Brücke: %s" % at)
-	assert_true(absf(float(at["x"])) > 8.0)
+	# The street at z = 0 runs inside the river, z = 30 is a tunnel, z = -30 a bridge: every
+	# start ends on the dry street at z = 50, away from the lake (x -48 … -16).
+	for start: Vector2 in [Vector2(0, 2), Vector2(0, 29), Vector2(10, -29)]:
+		m.player_start = {"x": start.x, "z": start.y, "rot": 0.0, "gesetzt": true}
+		var at := ServerSpawn.of(m)
+		assert_eq(float(at["z"]), 50.0, "trocken am Boden: %s" % at)
+		assert_true(float(at["x"]) > -13.0, "nicht am See: %s" % at)
 
 
 func test_neontal_spawn_is_unchanged() -> void:
