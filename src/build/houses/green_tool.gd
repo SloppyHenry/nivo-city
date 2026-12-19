@@ -287,4 +287,4 @@ func fill_area(r: Rect2 = Rect2()) -> int:
 	cells.flush()
 	last_added = n[0]
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	return n
+	return n[0]
