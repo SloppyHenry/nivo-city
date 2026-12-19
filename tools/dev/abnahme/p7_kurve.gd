@@ -70,20 +70,46 @@ func _mouse(base: Vector2) -> void:
 	check("Umschalt+2 wählt Kurve", _mode() == 1)
 	var along := across.orthogonal()
 	var n := curves()
+	await look_at_points([base, base + along * 80.0, base + along * 80.0 + across * 80.0])
 	await click(base)
 	await click(base + along * 80.0)
 	await click(base + along * 80.0 + across * 80.0)
 	check("Maus: Eckkurve mit trasse", curves() == n + 1, info())
-	await frames(30)
 	var cv0: Object = _bm.get("roads").get("tool").get("curve")
 	var a0: Vector2 = cv0.get("anchor")
 	var dir := Vector2.from_angle(float(cv0.get("heading")))
 	var goal := a0 + dir * 60.0 + dir.orthogonal() * 25.0
+	await look_at_points([a0, goal])
 	await click(goal)
-	var tl0: Object = _bm.get("roads").get("tool")
-	print("P7K DBG a0=%s goal=%s scr=%s hit=%s snap=%s" % [a0, goal, screen(goal), _bm.get("pointer").get("last_hit") if _bm.get("pointer") else "?", tl0.get("_snap")])
+	check("Maus: Zeiger trifft Ziel", hits(goal), str(_bm.get("pointer").get("last_hit")))
 	check("Maus: tangential weiter", curves() == n + 2, info())
 	await key(KEY_ESCAPE)
+
+
+## Centers the camera over [param pts], high enough that all of them lie in the middle
+## of the view (never under the top bar, the tool bar or the hint line).
+func look_at_points(pts: Array) -> void:
+	var c := Vector2.ZERO
+	for p: Vector2 in pts:
+		c += p
+	c /= float(pts.size())
+	var size := root.get_visible_rect().size
+	var free := Rect2(size * Vector2(0.2, 0.2), size * Vector2(0.6, 0.45))
+	for h: float in [220.0, 280.0, 350.0, 450.0]:
+		_cam.call("jump_to", c, h)
+		await frames(20)
+		var inside := true
+		for p: Vector2 in pts:
+			inside = inside and free.has_point(screen(p))
+		if inside:
+			break
+	await frames(20)
+
+
+## The build pointer's last ground hit is within 3 m of [param p].
+func hits(p: Vector2) -> bool:
+	var h: Variant = _bm.get("pointer").get("last_hit")
+	return h is Vector2 and (h as Vector2).distance_to(p) < 3.0
 
 
 ## Segments that carry an alignment (`trasse`).
@@ -112,8 +138,9 @@ func screen(p: Vector2) -> Vector2:
 	return _cam.call("unproject_position", Vector3(p.x, y, p.y)) / k
 
 
+## Injected mouse events are in window pixels; the content scale maps them to [method screen].
 func click(p: Vector2) -> void:
-	var at := screen(p)
+	var at := screen(p) * Vector2(DisplayServer.window_get_size()) / root.get_visible_rect().size
 	var m := InputEventMouseMotion.new()
 	m.position = at
 	m.global_position = at

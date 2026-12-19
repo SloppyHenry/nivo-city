@@ -48,12 +48,14 @@ static func active(graph: StreetGraph) -> bool:
 ## Sets the scope of [param graph] to [param on]; returns the previous value for [method finish].
 static func begin(graph: StreetGraph, on: bool) -> bool:
 	var was := bool(graph.get_meta(SCOPE, false))
-	graph.set_meta(SCOPE, on)
+	if on != was:
+		graph.set_meta(SCOPE, on)
 	return was
 
 
 static func finish(graph: StreetGraph, was: bool) -> void:
-	graph.set_meta(SCOPE, was)
+	if bool(graph.get_meta(SCOPE, false)) != was:
+		graph.set_meta(SCOPE, was)
 
 
 ## Junction data as the mesh sees it (swept if switched on), for checks against the mesh.
