@@ -122,6 +122,8 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `laeden_holen` | – (answered with `laeden`, only to this app; see below) |
 | `ping` | – (answered with `pong`; send one at least every 90 s) |
 
+`wohnung_aendern` also carries the round-2 actions (no new request types; the game checks every one): `vorlage_speichern` `{name}`, `vorlage_anwenden` `{name | paket, kaufen?, probe?}` (takes from the storage, lists what is missing with its price, buys on `kaufen`), `vorlage_loeschen` `{name}`, `vorlage_teilen` `{name, an}` (contacts only), `paket_kaufen` `{paket}`; mood: `licht` `{uid, farbe, hell}` (colours `warm kalt pink cyan violett gruen gelb`, brightness 10–100), `schild` `{uid, text, farbe}` (1–16 characters, block list checked in the game), `szene` `{name}` (`abend`, `party`, `aus` or an own one), `szene_speichern` `{name}`; collecting: `tageskauf` `{teil}` (a piece of today's offer at 75 %, once per day; the game sets the day). `stand` then also holds `licht`, `schilder`, `szenen`, `szene`, `vorlagen`, `bericht`, `wohnwert` (with the part `haustier`) and `sammlung` `{tagesangebot, stile, besessen, gesamt, trophaeen}`. Reaching a furnishing goal may deliver a reward piece into the storage (`ziele[].stueck`).
+
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
 `zu_viele`, `leben`, `voll`, `markt`, `tier`, `laden`.
 
