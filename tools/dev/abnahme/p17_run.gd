@@ -97,7 +97,8 @@ func menu_pad(key_name: String) -> bool:
 	var menu := root.find_child("KarteMenue", true, false) as MenuButton
 	if menu == null or not menu.get_popup().visible:
 		return false
-	for i: int in entry_index(key_name) + 1:
+	# Start focuses the first entry already ([method BuildDock.open_map_menu]).
+	for i: int in entry_index(key_name):
 		await joy(JOY_BUTTON_DPAD_DOWN, 6)
 	await joy(JOY_BUTTON_A)
 	await frames(6)
