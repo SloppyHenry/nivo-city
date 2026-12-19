@@ -74,13 +74,19 @@ func _process(delta: float) -> void:
 
 ## Multiplayer: load the world state [param world] and keep it for the map [param map_info];
 ## [param spawn] is where new players appear.
-func load_world(world: String, map_info: Dictionary, spawn: Dictionary = {}) -> void:
+## A new world starts with the map's time of day and weather [param env] ([MapEnvironment]).
+func load_world(
+	world: String, map_info: Dictionary, spawn: Dictionary = {}, env: Dictionary = {}
+) -> void:
 	_world = world
 	_core.map_info = map_info
 	_core.spawn = spawn
 	_core.local_may_fly = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	WorldStore.apply(_core, WorldStore.read(world))
+	var data := WorldStore.read(world)
+	WorldStore.apply(_core, data)
+	if not data.has("uhr"):
+		_core.clock.start_with(env)
 
 
 ## The server computes traffic and people from [param life] for all guests.
