@@ -19,6 +19,8 @@ signal check_pressed
 signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
+## Further "Karte" menu entries ([constant BuildDockFrame.MAP_MENU]): `settings`, `publish`.
+signal map_action(key: String)
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
 ## [PadMath] cycles through it. A new group starts a block in the rail. A planned tool
@@ -100,6 +102,9 @@ func _menu_callbacks() -> Dictionary:
 		"save_as": save_as_pressed.emit,
 		"check": check_pressed.emit,
 		"versions": versions_pressed.emit,
+		"settings": map_action.emit.bind("settings"),
+		"here": map_action.emit.bind("here"),
+		"publish": map_action.emit.bind("publish"),
 		"daylight": daylight_toggled.emit,
 		"undo": undo_pressed.emit,
 		"redo": redo_pressed.emit,

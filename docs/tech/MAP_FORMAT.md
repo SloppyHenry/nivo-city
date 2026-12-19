@@ -46,6 +46,8 @@ Next to `karte.json` there may be `hoehe.png` (height field), `viertel.png` (pai
 | `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
 | `viertel` | List of painted districts (free entries). |
 | `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
+| `umgebung` | **Optional (feature `umgebung`).** Time of day and weather the map starts with, see "Time of day and weather" below. |
+| `rand` | **Optional (feature `rand`).** How the world ends at the map border, see "Map border" below. |
 
 All coordinates are meters, `y` is the height. `class` is a class name from
 `StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
@@ -181,6 +183,37 @@ The old canal band (`kanal`, segments of kind `bruecke`) is unchanged: such segm
 deck over the band.
 
 
+## Time of day and weather (`umgebung`, optional)
+
+`{uhrzeit, tempo, wetter, jahreszeit}` (`MapEnvironment`), set in the editor under
+"Karte → Karteneinstellungen …". Map data, not a setting: a new single-player game, a test run
+from the editor and a new server world (no saved clock yet) start with it; the admin service's
+weather settings (`wetter`, `wetter_manuell`) override it afterwards like before.
+
+| Key | Values | Default |
+|---|---|---|
+| `uhrzeit` | full night hours 20–23 and 0–5 (the game always looks like night; the HUD counts 6–20 as day) | `21` |
+| `tempo` | `0` (clock stands still), `0.5`, `1` (one game hour per real minute), `2` | `1` |
+| `wetter` | `wechselnd` (by season) or one situation of `WeatherSettings.SITUATIONS`, kept as a manual situation without end | `wechselnd` |
+| `jahreszeit` | `fruehling`, `sommer`, `herbst`, `winter`; snow situations only in winter | `winter` |
+
+The writer stores `umgebung` only if a value differs from the default. The server keeps start
+hour and speed as `uhr.tag {start, tempo}` next to `uhr.sekunden` (only when not 21:00/normal, so
+older save games stay the same); clients compute the time of day from it (`SaveGame.clock_hours`).
+
+## Map border (`rand`, optional)
+
+`{art, breite}` (`MapEdge`): `art` is `meer` (ground falls below the sea level towards the border,
+water to the horizon), `berge` (ground rises, mountain ring in the distance) or `dunst` (plain that
+fades into a haze wall); `breite` is the width of the border strip in meters (40–600, default 160).
+Choosing a kind runs the terrain step `MapEdgeNative.shape` (Rust) once: it changes only cells
+closer than `breite` to the border of the height grid, cells under streets keep their height (a
+causeway into the sea, a pass through the mountains); the result is stored in `gelaende` and is one
+undo step. Streets that end within 120 m of the border get an exit piece that runs on into the far
+scenery. While playing, a soft border keeps player and car on the map: from 90 m before the border a
+hint asks to turn back, inside 35 m the movement towards the border is braked to zero at the border;
+driving along or away from it is never braked.
+
 ## Versions and features (`version`, `braucht`)
 
 | Version | Since | Content |
@@ -194,6 +227,8 @@ deck over the band.
 | `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
 | `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
 | `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+| `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
+| `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the
 content (`MapFeatures.used`). With at least one feature the file is version 3 with `braucht`;

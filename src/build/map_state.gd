@@ -16,6 +16,8 @@ const KEYS: Array[String] = [
 	"districts",
 	"player_start",
 	"terrain",
+	"environment",
+	"edge",
 ]
 
 

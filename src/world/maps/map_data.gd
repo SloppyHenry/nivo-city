@@ -64,5 +64,9 @@ var start_seed: int = 0
 var max_grade: Array[float] = []
 ## Terrain (format v2): dictionary from [TerrainCodec]; empty = flat (version 1).
 var terrain: Dictionary = {}
+## Time of day and weather the map starts with ([MapEnvironment], key `umgebung`); {} = none.
+var environment: Dictionary = {}
+## How the world ends at the border ([MapEdge], key `rand`: {art, breite}); {} = as before.
+var edge: Dictionary = {}
 ## Files next to `karte.json` that come later (height, districts, preview).
 const EXTRA_FILES: Array[String] = ["hoehe.png", "viertel.png", "vorschau.png"]

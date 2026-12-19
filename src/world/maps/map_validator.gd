@@ -1,8 +1,7 @@
 class_name MapValidator
 extends RefCounted
-## Checks a dictionary read from a foreign `karte.json` for types, limits
-## and sizes before [MapCodec] takes it. Returns error texts (empty = valid).
-## Never code, never resources: keys like model names are just strings.
+## Checks a foreign `karte.json` dictionary for types, limits and sizes before [MapCodec] takes it;
+## returns error texts (empty = valid). Never code, never resources: model names are strings.
 
 const MAX_NODES := 100000
 const MAX_SEGMENTS := 100000
@@ -55,6 +54,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	_list(err, d.get("haltepunkte", []), "haltepunkte", _stop)  # optional, newer maps
 	_list(err, d.get("viertel"), "viertel", _any_dict)
 	_terrain(err, d.get("gelaende"))
+	err.append_array(MapEnvironment.check_map(d))
 	return err.slice(0, MAX_ERRORS)
 
 

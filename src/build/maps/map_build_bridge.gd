@@ -12,6 +12,8 @@ var menu: MapMenu
 var start: MapStartDialog
 var versions: MapVersionsDialog
 var recover: MapRecoverDialog
+var settings: MapSettingsDialog
+var publish: MapPublishDialog
 
 var _dock: BuildDock
 
@@ -50,6 +52,12 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	recover = MapRecoverDialog.new()
 	layer.add_child(recover)
 	recover.load_pressed.connect(func(dir: String) -> void: _go(dir))
+	settings = MapSettingsDialog.new()
+	layer.add_child(settings)
+	publish = MapPublishDialog.new()
+	layer.add_child(publish)
+	if not dock.map_action.is_connected(map_action):
+		dock.map_action.connect(map_action)
 	_guard_start()
 
 
@@ -68,6 +76,22 @@ func _guard_start() -> void:
 func open_versions() -> void:
 	close()
 	versions.open(autosave.base_dir())
+
+
+## Further "Karte" menu entries ([signal BuildDock.map_action]).
+func map_action(key: String) -> void:
+	close()
+	if key == "settings":
+		settings.open(session.map.environment, session.map.edge)
+
+
+## "Veröffentlichen …" for the saved map with the check [param findings]; false without an ID.
+func open_publish(findings: Array[Dictionary]) -> bool:
+	close()
+	if session.map_id.is_empty():
+		return false
+	publish.open(MapLibrary.user_dir(session.map_id), session.map_id, findings)
+	return true
 
 
 ## Restores version folder [param dir]; the current state is kept as a version first.
@@ -121,7 +145,7 @@ func open_new() -> void:
 func close() -> void:
 	if menu != null:
 		menu.visible = false
-	for d: Control in [versions, recover]:
+	for d: Control in [versions, recover, settings, publish]:
 		if d != null:
 			d.visible = false
 
@@ -132,7 +156,7 @@ func blocking() -> bool:
 
 ## The open dialog of the map management (gamepad focus), or null.
 func focus_control() -> Control:
-	for d: Control in [menu, start, versions, recover]:
+	for d: Control in [menu, start, versions, recover, settings, publish]:
 		if d != null and d.visible:
 			return d
 	return null
@@ -167,7 +191,10 @@ func handle_key(event: InputEvent) -> bool:
 
 ## Esc in the versions or recovery dialog; true while one of them is open.
 func _dialog_key(key: InputEventKey) -> bool:
-	if not ((versions != null and versions.visible) or (recover != null and recover.visible)):
+	var open := [versions, recover, settings, publish].filter(
+		func(d: Control) -> bool: return d != null
+	)
+	if not open.any(func(d: Control) -> bool: return d.visible):
 		return false
 	if key.physical_keycode == KEY_ESCAPE:
 		close()
