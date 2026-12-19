@@ -81,7 +81,7 @@ func load_world(
 	_world = world
 	_core.map_info = map_info
 	_core.spawn = spawn
-	_core.local_may_fly = OS.is_debug_build()
+	_core.local_free_jumps = OS.is_debug_build()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var data := WorldStore.read(world)
 	WorldStore.apply(_core, data)

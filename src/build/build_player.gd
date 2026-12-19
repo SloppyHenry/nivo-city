@@ -53,6 +53,7 @@ static func car_at(
 		if d < best_d:
 			best_d = d
 			best = v
+	modes.jumped.emit()
 	drive.start(best)
 	var dir: Vector2 = s["dir"]
 	drive.car.place(pos, atan2(dir.x, dir.y))

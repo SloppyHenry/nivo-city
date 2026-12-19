@@ -2,7 +2,7 @@ class_name MovementThrottle
 extends RefCounted
 ## Throttles movement reports to at most ten per second. If a report is waiting, the
 ## newer one replaces it; if the mode changes in between, both stay so the server sees
-## the change (e.g. via the bird view).
+## the change.
 
 ## Minimum interval between two reports in seconds.
 const INTERVAL := 0.1
@@ -13,10 +13,11 @@ var _waiting: Array[Dictionary] = []
 var _pause: float = 0.0
 
 
-## Records the position {pos, yaw, mode}.
-func offer(pos: Vector2, yaw: float, mode: int) -> void:
-	var report := {"pos": pos, "yaw": yaw, "mode": mode}
+## Records the position {pos, yaw, mode, jump}; [param jump] = the player was put there.
+func offer(pos: Vector2, yaw: float, mode: int, jump: bool = false) -> void:
+	var report := {"pos": pos, "yaw": yaw, "mode": mode, "jump": jump}
 	if not _waiting.is_empty() and int(_waiting[-1]["mode"]) == mode:
+		report["jump"] = jump or bool(_waiting[-1]["jump"])
 		_waiting[-1] = report
 		return
 	_waiting.append(report)

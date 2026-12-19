@@ -27,14 +27,15 @@ var daylight := BuildDaylight.new()
 var generated_count := 0
 var game: GameSession
 var last_switch_ms := 0.0
-## Editor preview: bird's view without a car; a click puts a figure there, B/Esc goes back.
+## Editor preview: on foot at the camera point instead of in a car; B/Esc goes back.
 var preview := false
 
 var _world: World
 var _sv: SubViewport
 var _scene3d: Node3D
 var _life: CityLife
-var _bird: DebugCamera
+## Start camera of the world: holds the spot while the editor runs.
+var _start_cam: DebugCamera
 var _drive: DriveController
 var _modes: PlayerModeSwitch
 var _hint: Label
@@ -59,7 +60,7 @@ func _setup() -> void:
 	_sv = _world.get_node("PixelViewport/SubViewport") as SubViewport
 	_scene3d = _sv.get_node("Scene3D") as Node3D
 	_life = _scene3d.get_node("CityLife") as CityLife
-	_bird = _scene3d.get_node("Camera3D") as DebugCamera
+	_start_cam = _scene3d.get_node("Camera3D") as DebugCamera
 	_drive = _world.get_node("DriveController") as DriveController
 	_modes = _world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	_hint = _world.get_node("Hud/HintLabel") as Label
@@ -131,7 +132,7 @@ func _build_nodes() -> void:
 
 ## Creates the game session (pause, save games); in play mode switches straight into the game.
 func _attach_game() -> void:
-	game = GameBoot.attach(self, _world, [_drive, _modes, _bird, _sv])
+	game = GameBoot.attach(self, _world, [_drive, _modes, _start_cam, _sv])
 	_set_play_processing(mode == BuildSwitch.Mode.SPIELEN)
 
 
@@ -156,9 +157,8 @@ func enter_build(first: bool = false) -> void:
 	var spot := Vector2(map.bounds.get_center())
 	var height := START_HEIGHT
 	if not first:
-		if _modes.mode != PlayerModeSwitch.Mode.VOGEL:
-			_modes.call(&"_enter", PlayerModeSwitch.Mode.VOGEL)
-		spot = Vector2(_bird.target.x, _bird.target.z)
+		spot = _modes.spot()
+		_modes.leave()
 		height = cam.height
 	mode = BuildSwitch.Mode.BAUEN
 	preview = false
@@ -185,17 +185,6 @@ func enter_preview() -> void:
 	enter_play()
 
 
-## Left click in the preview's bird view: a figure appears at the clicked point.
-func preview_click(screen: Vector2) -> bool:
-	var bird := _modes.mode == PlayerModeSwitch.Mode.VOGEL
-	if not preview or mode != BuildSwitch.Mode.SPIELEN or not bird:
-		return false
-	var hit := BuildWiring.ground_hit(_bird, screen)
-	if hit != Vector2.INF:
-		_modes.put(hit, _bird.yaw + PI, PlayerModeSwitch.Mode.FUSS)
-	return hit != Vector2.INF
-
-
 func enter_play() -> void:
 	if mode == BuildSwitch.Mode.SPIELEN:
 		return
@@ -215,11 +204,11 @@ func enter_play() -> void:
 	_hint.visible = true
 	_set_play_hud(true)
 	_set_play_processing(true)
-	_bird.auto_rotate = not preview
-	_bird.jump_to(Vector3(spot.x, 0.0, spot.y))
-	_bird.make_current()
+	_start_cam.auto_rotate = false
+	_start_cam.jump_to(Vector3(spot.x, 0.0, spot.y))
+	_start_cam.make_current()
 	if preview:
-		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.VOGEL)
+		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.FUSS)
 		_hint.text = BuildWiring.PREVIEW_HINT
 	else:
 		BuildPlayer.put_car(map, _life, _drive, _modes, spot)
@@ -228,7 +217,9 @@ func enter_play() -> void:
 
 
 func _set_play_processing(on: bool) -> void:
-	BuildPlayer.set_processing(on, _life, [_drive, _modes, _bird] + BuildPlayer.pad_huds(_world))
+	BuildPlayer.set_processing(
+		on, _life, [_drive, _modes, _start_cam] + BuildPlayer.pad_huds(_world)
+	)
 
 
 func _set_play_hud(on: bool) -> void:

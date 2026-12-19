@@ -34,20 +34,13 @@ var toggle_debug: Callable
 var toggle_minimap: Callable
 var daylight: Callable
 var preview: Callable
-## In the preview: left click (screen position) puts a figure; true if handled.
-var preview_click: Callable
 ## True while the editor preview runs.
 var in_preview: Callable
-## True while the player is in bird view (Esc there leaves the preview).
-var bird_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
 ## Underground view on/off (key O).
 var underground: Callable
-## Screen position of the last left-button press in preview (to separate click from drag).
-var _preview_press_pos := Vector2(-1.0, -1.0)
-const PREVIEW_CLICK_SLOP := 6.0
 
 
 ## Incoming event; true if the build mode consumed it.
@@ -72,18 +65,6 @@ func _dispatch(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 		return true
 	if mode == BuildSwitch.Mode.BAUEN:
 		return _mouse(event)
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed:
-			_preview_press_pos = mb.position
-			return false
-		if (
-			_preview_press_pos.x >= 0.0
-			and _preview_press_pos.distance_to(mb.position) <= PREVIEW_CLICK_SLOP
-		):
-			_preview_press_pos = Vector2(-1.0, -1.0)
-			return preview_click.is_valid() and preview_click.call(mb.position)
-		_preview_press_pos = Vector2(-1.0, -1.0)
 	return false
 
 
@@ -115,8 +96,6 @@ func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 		and mode != BuildSwitch.Mode.BAUEN
 		and in_preview.is_valid()
 		and in_preview.call()
-		and bird_view.is_valid()
-		and bird_view.call()
 	):
 		to_build.call()
 		return true

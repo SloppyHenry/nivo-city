@@ -44,7 +44,7 @@ func forget(player_id: String) -> void:
 static func _visible(players: Array[PlayerRecord]) -> Array:
 	var out: Array = []
 	for p: PlayerRecord in players:
-		if p.has_position and p.mode != PlayerModeSwitch.Mode.VOGEL:
+		if p.has_position:
 			(
 				out
 				. append(

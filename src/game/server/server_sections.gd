@@ -9,7 +9,7 @@ const NAME_LENGTH := 16
 const DEFAULT_AVATAR_SEED := 4242
 ## Highest value of `modus` ([enum PlayerModeSwitch.Mode]). Deliberately without a reference to the
 ## class: [SaveGame] should compile without the game world and autoloads.
-const MAX_MODE := 3
+const MAX_MODE := 3  # TAXI
 ## A taxi ride is not resumed: whoever left in a taxi comes back on foot.
 const TAXI_MODE := 3
 const FOOT_MODE := 1
@@ -97,7 +97,7 @@ static func spot(raw: Variant) -> Dictionary:
 	var mode := int(d["modus"])
 	if absf(x) >= SaveGame.LIMIT or absf(z) >= SaveGame.LIMIT or mode < 0 or mode > MAX_MODE:
 		return {}
-	if mode == TAXI_MODE:
+	if mode == TAXI_MODE or mode == 0:  # 0: the former bird view of old saves
 		mode = FOOT_MODE
 	var out := {"x": x, "z": z, "yaw": float(d["yaw"]), "modus": mode}
 	var place := ServerPlace.of(d.get("ort"))

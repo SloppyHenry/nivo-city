@@ -11,7 +11,7 @@ static func toggled(mode: Mode) -> Mode:
 	return Mode.SPIELEN if mode == Mode.BAUEN else Mode.BAUEN
 
 
-## Do citizens, traffic, driving controls and bird's-eye camera run in this mode?
+## Do citizens, traffic, driving controls and start camera run in this mode?
 static func play_runs(mode: Mode) -> bool:
 	return mode == Mode.SPIELEN
 
