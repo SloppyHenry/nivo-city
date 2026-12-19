@@ -13,7 +13,8 @@ const TEXTS := {
 	),
 	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
 	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
-	&"green": "Ziehen: malen · Umschalt+1–6: Einzeln, Pinsel, Radierer, Linie, Bewuchs, Fläche, F: Karte",
+	&"green":
+	"Ziehen: malen · Umschalt+1–6: Einzeln, Pinsel, Radierer, Linie, Bewuchs, Fläche, F: Karte",
 	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
 	&"water": "Fluss: Klick setzt Punkte, Enter fertig · See: Klick in Mulde · Umschalt+1–3",
 	&"zones":
