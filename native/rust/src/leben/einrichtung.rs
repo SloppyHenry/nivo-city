@@ -84,6 +84,12 @@ pub struct WohnungStand {
     pub sender: String,
     /// Visitor → stars 1–5 (`einrichtung_besuch.rs`).
     pub bewertungen: BTreeMap<String, i64>,
+    /// Who may visit: `nur_ich`, `kontakte` (`""`) or `alle`.
+    pub besuch: String,
+    /// Visitor → Unix second until which they may come in (opened door, invitation).
+    pub einlass: BTreeMap<String, i64>,
+    /// Visitor → Unix second until which their ring waits.
+    pub klingeln: BTreeMap<String, i64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -155,6 +161,9 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         pausen: BTreeMap::new(),
         sender: String::new(),
         bewertungen: BTreeMap::new(),
+        besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
+        einlass: BTreeMap::new(),
+        klingeln: BTreeMap::new(),
     }
 }
 
@@ -175,6 +184,9 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         pausen: BTreeMap::new(),
         sender: String::new(),
         bewertungen: BTreeMap::new(),
+        besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
+        einlass: BTreeMap::new(),
+        klingeln: BTreeMap::new(),
     }
 }
 
@@ -296,6 +308,12 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         bewertungen: lesen_karte(obj.get("bewertungen"), |v| {
             as_i64(Some(v)).filter(|n| (1..=5).contains(n))
         }),
+        besuch: super::einrichtung_besuch::recht(
+            obj.get("besuch").and_then(Value::as_str).unwrap_or(""),
+        )
+        .to_string(),
+        einlass: lesen_karte(obj.get("einlass"), |v| as_i64(Some(v))),
+        klingeln: lesen_karte(obj.get("klingeln"), |v| as_i64(Some(v))),
     })
 }
 

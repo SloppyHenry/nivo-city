@@ -255,6 +255,50 @@ impl HomeNative {
         encode(&v)
     }
 
+    /// Visit action on home `key` of `owner` (`einrichtung_besuch.rs`): `klingeln` (by
+    /// `visitor`, `contact`: in the owner's contacts), `einlassen` (owner lets `visitor` in),
+    /// `recht` (`value`: `nur_ich`/`kontakte`/`alle`), `bewerten` (`value`: stars), `darf`
+    /// (only asks). Returns `{"wohnungen", "stand", "herein", "erste", "fehler"}`.
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn visit(
+        raw: GString,
+        key: GString,
+        action: GString,
+        owner: GString,
+        visitor: GString,
+        contact: bool,
+        value: GString,
+        now: i64,
+    ) -> GString {
+        use super::einrichtung_besuch as b;
+        let mut w = parse(&raw);
+        let (o, v) = (owner.to_string(), visitor.to_string());
+        let st = einrichtung::sicherstellen(&mut w, &key.to_string(), "");
+        let mut erste = false;
+        let res: Result<bool, &str> = match action.to_string().as_str() {
+            "klingeln" => Ok(b::klingeln(st, &o, &v, contact, now) == b::Klingel::Herein),
+            "darf" => Ok(b::darf_rein(st, &o, &v, contact, now)),
+            "einlassen" => b::einlassen(st, &v, now).map(|()| true),
+            "recht" => b::recht_setzen(st, &value.to_string()).map(|()| true),
+            "bewerten" => {
+                let sterne = value.to_string().parse::<i64>().unwrap_or(0);
+                b::bewerten(st, &o, &v, sterne).map(|neu| {
+                    erste = neu;
+                    true
+                })
+            }
+            _ => Err("Unbekannte Besuchs-Aktion"),
+        };
+        let stand = st.clone();
+        match res {
+            Ok(herein) => encode(&json!({
+                "wohnungen": w, "stand": stand, "herein": herein, "erste": erste, "fehler": "",
+            })),
+            Err(e) => encode(&json!({"fehler": e})),
+        }
+    }
+
     /// `{teil: nutzung}` of every usable catalog piece.
     #[func]
     fn usage_table() -> GString {

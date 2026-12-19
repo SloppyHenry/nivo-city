@@ -13,6 +13,7 @@ mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
 mod einrichtung_auf;
+pub mod einrichtung_besuch;
 mod einrichtung_buchung;
 mod einrichtung_lager;
 mod einrichtung_node;
