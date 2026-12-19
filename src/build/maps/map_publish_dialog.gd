@@ -35,15 +35,11 @@ var _findings: Button
 
 
 func _ready() -> void:
-	theme = UiTheme.build()
 	name = "VeroeffentlichenDialog"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(link)
-	var box := VBoxContainer.new()
-	box.name = "Inhalt"
-	add_child(box)
-	_label(box, "Titel", "VERÖFFENTLICHEN")
+	var box := MapDialogStyle.frame(self, &"globe", "Veröffentlichen")
 	_status = _label(box, "Pruefung", "")
 	_info = _label(box, "Buendel", "")
 	_info.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT_DIM)
@@ -230,6 +226,7 @@ func _button(parent: Node, node_name: String, text: String, cb: Callable) -> But
 	b.name = node_name
 	b.text = text
 	b.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	MapDialogStyle.button(b, node_name == "BtnSenden")
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(cb)
 	parent.add_child(b)

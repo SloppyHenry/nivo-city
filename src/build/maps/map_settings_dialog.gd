@@ -19,14 +19,10 @@ var _hint: Label
 
 
 func _ready() -> void:
-	theme = UiTheme.build()
 	name = "KarteneinstellungenDialog"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var box := VBoxContainer.new()
-	box.name = "Inhalt"
-	add_child(box)
-	_label(box, "Titel", "KARTENEINSTELLUNGEN")
+	var box := MapDialogStyle.frame(self, &"globe", "Karteneinstellungen")
 	for row: Array in rows():
 		_add_row(box, str(row[0]), str(row[1]))
 	_hint = _label(box, "Hinweis", "")
@@ -160,6 +156,7 @@ func _button(parent: Node, node_name: String, text: String, cb: Callable) -> But
 	b.name = node_name
 	b.text = text
 	b.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	MapDialogStyle.button(b, node_name == "BtnUebernehmen")
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(cb)
 	parent.add_child(b)
