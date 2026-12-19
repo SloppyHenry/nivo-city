@@ -3,7 +3,6 @@
 //! home (1–5 stars, one rating per visitor, changeable). Visitors are ids; a later NPC visitor
 //! (`npc:<id>`) passes the same rules.
 
-
 use super::einrichtung::WohnungStand;
 
 pub const NUR_ICH: &str = "nur_ich";
@@ -123,7 +122,10 @@ pub fn bewerten(
 
 /// Rings still waiting at `jetzt`: visitor → until.
 #[cfg(test)]
-pub fn offene_klingeln(stand: &WohnungStand, jetzt: i64) -> std::collections::BTreeMap<String, i64> {
+pub fn offene_klingeln(
+    stand: &WohnungStand,
+    jetzt: i64,
+) -> std::collections::BTreeMap<String, i64> {
     stand
         .klingeln
         .iter()
