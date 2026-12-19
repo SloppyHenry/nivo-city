@@ -104,11 +104,11 @@ static func border(t: Object) -> void:
 	var mid: Variant = area.get_center()
 	var before: Variant = field.height_at(edge_x, mid.y)
 	await _apply_edge(t, 1, false)
-	var view: MapEdgeView = t.root.find_child("Kartenrand", true, false)
+	var view: Variant = t.root.find_child("Kartenrand", true, false)
 	t.check("Maus: Rand Meer", Spaet.of("MapEdge").kind(bm.get("map").get("edge")) == "meer")
 	t.check(
 		"Meer: Rand unter Wasser",
-		field.height_at(edge_x, mid.y) < HeightField.SEA_LEVEL,
+		field.height_at(edge_x, mid.y) < Spaet.of("HeightField").SEA_LEVEL,
 		"%.1f m" % field.height_at(edge_x, mid.y)
 	)
 	t.check(
@@ -135,7 +135,7 @@ static func _soft_border(t: Object, area: Rect2) -> void:
 	var bm: Node = t.bm
 	bm.get("b6").call("request_play")
 	await _play(t)
-	var drive: DriveController = bm.get_parent().get_node("DriveController")
+	var drive: Variant = bm.get_parent().get_node("DriveController")
 	var guard: MapEdgeGuard = bm.find_child("KartenrandSperre", true, false)
 	if drive.car == null or guard == null:
 		t.check("Sperre: Auto im Spiel", false)
@@ -165,7 +165,7 @@ static func _soft_border(t: Object, area: Rect2) -> void:
 
 static func here(t: Object) -> void:
 	var bm: Node = t.bm
-	var map: MapData = bm.get("map")
+	var map: Variant = bm.get("map")
 	var s: Variant = Spaet.of("MapGeometry").nearest_street(map, map.bounds.get_center(), true)
 	var on_street: Vector2 = s["pos"]
 	await t.look(on_street + Vector2(3.0, 0.0), 140.0)
@@ -173,8 +173,8 @@ static func here(t: Object) -> void:
 	t.check("Umschalt+B: Probelauf", await _play(t))
 	t.check(
 		"Hier: im Auto auf der Straße",
-		BuildPlayer.last_here.get("kind") == Spaet.of("ProbeStart").Kind.CAR,
-		str(BuildPlayer.last_here)
+		Spaet.of("BuildPlayer").last_here.get("kind") == Spaet.of("ProbeStart").Kind.CAR,
+		str(Spaet.of("BuildPlayer").last_here)
 	)
 	await t.shot("hier_auto")
 	await _back(t)
@@ -204,15 +204,15 @@ static func here(t: Object) -> void:
 	t.check("Pad: Hier starten im Menü", await t.menu_pad("here") and await _play(t))
 	t.check(
 		"Hier: zu Fuß",
-		BuildPlayer.last_here.get("kind") == Spaet.of("ProbeStart").Kind.FOOT,
-		str(BuildPlayer.last_here)
+		Spaet.of("BuildPlayer").last_here.get("kind") == Spaet.of("ProbeStart").Kind.FOOT,
+		str(Spaet.of("BuildPlayer").last_here)
 	)
 	await t.shot("hier_fuss")
 	await _back(t)
 
 
 ## A dry point at least 60 m from every street inside the map.
-static func _off_street(map: MapData, field: HeightField) -> Vector2:
+static func _off_street(map: Variant, field: Variant) -> Vector2:
 	var area: Variant = field.area().grow(-300.0)
 	for i: int in 900:
 		var p: Variant = (
@@ -225,7 +225,7 @@ static func _off_street(map: MapData, field: HeightField) -> Vector2:
 
 
 static func publish(t: Object) -> void:
-	var dlg: MapPublishDialog = t.bm.get("maps").get("publish")
+	var dlg: Variant = t.bm.get("maps").get("publish")
 	var answers: Variant = {"code": 200}
 	dlg.link.transport = func(
 		_m: int, url: String, _h: PackedStringArray, _b: String
