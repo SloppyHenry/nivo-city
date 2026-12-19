@@ -1,3 +1,4 @@
+@tool
 class_name CityBuildings
 extends Node3D
 ## GLB city buildings on the street network: Broadway islands ([IslandPlanner],
@@ -18,19 +19,25 @@ const PARK_AREAS: Array = ["STADTPARK"]
 ## Half width of the building-free strip around a track (m).
 const TRACK_CLEAR := 4.0
 
-## After [method build]: all placements (islands first).
+## After [method build]: placements, kit, screen count, island roots, internal LOD.
 var placements: Array[GlbPlacement] = []
-## After [method build]: roof and facade parts.
 var kit: Array[GlbPlacement] = []
-## After [method build]: number of swapped screen/ticker surfaces.
 var screen_surfaces: int = 0
-## After [method build]: scene roots of the islands ([InteriorCityShell] hides them).
 var islands: Array[Node3D] = []
-## Near/far switching of all stacks and islands (internal, not counted in [method get_children]).
 var _lod := LodSwitch.new()
 
 ## The game also reads the map's building and planting data.
 const GAME_USES_EDITOR_DATA: bool = true
+@export var editor_preview: bool = true:
+	set(v):
+		editor_preview = v
+		if Engine.is_editor_hint() and is_inside_tree():
+			rebuild_editor_preview()
+@export_enum("Nah (Detail)", "Fern (Schnell)") var editor_lod: int = 0:
+	set(v):
+		editor_lod = v
+		if Engine.is_editor_hint() and is_inside_tree():
+			_lod.force(editor_lod == 1)
 
 
 func _init() -> void:
@@ -38,7 +45,14 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		rebuild_editor_preview.call_deferred()
+		return
 	build()
+
+
+func rebuild_editor_preview() -> void:
+	EditorCitySync.rebuild_buildings(self, _lod)
 
 
 ## Plans and builds all buildings.

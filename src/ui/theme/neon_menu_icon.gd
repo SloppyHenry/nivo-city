@@ -1,3 +1,4 @@
+@tool
 class_name NeonMenuIcon
 extends NeonVectorIcon
 ## Additional line icons for menus (main menu, settings); unknown ids fall back

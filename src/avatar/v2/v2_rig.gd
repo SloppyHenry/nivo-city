@@ -1,3 +1,4 @@
+@tool
 class_name V2Rig
 extends Node3D
 ## Modular NivopixelV2 (Smooth/Quaternius) avatar rig: headless animated body GLB,

@@ -1,3 +1,4 @@
+@tool
 class_name SettingsMenu
 extends Control
 ## Settings dialog in the violet glass look: header with "×", pill tabs, preview
@@ -35,6 +36,11 @@ var _shown_row: Control = null
 ## Builds the frame, connects signals, grabs the focus.
 func _ready() -> void:
 	theme = UiTheme.build()
+	if Engine.is_editor_hint():
+		_dim.color = Color(NeonPalette.NIGHT_SKY, 0.35)
+		_panel.add_theme_stylebox_override("panel", NeonMenuStyle.panel(9.0))
+		NeonMenuStyle.glass_panel(_panel)
+		return
 	add_to_group(MouseCapture.OVERLAY_GROUP)
 	_snapshot = Settings.data.to_config()
 	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.35)

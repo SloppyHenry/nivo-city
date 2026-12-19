@@ -1,3 +1,4 @@
+@tool
 class_name MainMenu
 extends Control
 ## The city's main menu: neon logo, hints, six buttons, skyline background.
@@ -26,6 +27,10 @@ var _continue_slot := ""
 
 ## Creates the theme, fills the background, labels, focus neighbors, signals.
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		theme = UiTheme.build()
+		_version.text = "v" + str(ProjectSettings.get_setting("application/config/version", ""))
+		return
 	if ServerArgs.requested():
 		# The dedicated server needs no menu (see [DedicatedServer]).
 		get_tree().change_scene_to_file.call_deferred(DedicatedServer.SCENE)

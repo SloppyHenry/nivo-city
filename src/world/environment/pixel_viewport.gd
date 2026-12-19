@@ -1,3 +1,4 @@
+@tool
 class_name PixelViewport
 extends Control
 ## Heart of the pixel look: renders the 3D world at low resolution and
@@ -17,6 +18,8 @@ func _ready() -> void:
 	if mat != null:
 		mat.set_shader_parameter("line_color", NeonPalette.NIGHT_SKY)
 		_scan_material = mat
+	if Engine.is_editor_hint():
+		return
 	Settings.changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_update_size)
 	_update_size()

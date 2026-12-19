@@ -1,3 +1,4 @@
+@tool
 class_name LodSwitch
 extends Node
 ## Switches building stacks between near and far with hysteresis: up to [constant HYSTERESIS] before
@@ -84,7 +85,19 @@ static func radius_of(xfs: Array[Transform3D], center: Vector3) -> float:
 	return r
 
 
+## Drops all registered nodes (used before rebuilding editor preview).
+func clear() -> void:
+	_nodes.clear()
+	_centers.clear()
+	_limits.clear()
+	_inner.clear()
+	_fresh.clear()
+	_last = Vector3.INF
+
+
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		update(cam.global_position)

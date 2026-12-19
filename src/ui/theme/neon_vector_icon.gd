@@ -1,3 +1,4 @@
+@tool
 class_name NeonVectorIcon
 extends Control
 ## Crisp vector-line neon icons drawn natively with antialiasing for the glass HUD.
