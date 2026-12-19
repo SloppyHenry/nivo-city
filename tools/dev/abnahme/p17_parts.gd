@@ -12,7 +12,7 @@ static func _row_button(dlg: Node, key: String, forward: bool) -> Control:
 
 static func _play(t: Object) -> bool:
 	var bm: Node = t.bm
-	for i: int in 400:
+	for i: int in 900:
 		if bm.get("mode") == BuildSwitch.Mode.SPIELEN and not WorldLoadScreen.is_active():
 			await t.frames(30)
 			return true
@@ -195,7 +195,7 @@ static func here(t: Object) -> void:
 ## A dry point at least 60 m from every street inside the map.
 static func _off_street(map: MapData, field: HeightField) -> Vector2:
 	var area := field.area().grow(-300.0)
-	for i: int in 400:
+	for i: int in 900:
 		var p := area.position + Vector2(fmod(i * 97.0, area.size.x), fmod(i * 61.0, area.size.y))
 		var s := MapGeometry.nearest_street(map, p, true)
 		if s.is_empty() or (s["pos"] as Vector2).distance_to(p) > 60.0:
