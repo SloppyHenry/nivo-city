@@ -223,9 +223,10 @@ static func delete(slot: String) -> bool:
 	return DirAccess.remove_absolute(dir) == OK
 
 
-## Time of day (hours) from the play time: starts at 21:00, one game hour per minute.
-static func clock_hours(play_seconds: float) -> float:
-	return fposmod(21.0 + play_seconds / 60.0, 24.0)
+## Time of day (hours) from the play time: starts at 21:00, one game hour per minute, unless
+## the map's day rule [param rule] (`uhr.tag`, [MapEnvironment]) says otherwise.
+static func clock_hours(play_seconds: float, rule: Dictionary = {}) -> float:
+	return MapEnvironment.hours(play_seconds, rule)
 
 
 ## "21:30" from hours.
