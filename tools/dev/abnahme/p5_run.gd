@@ -32,6 +32,8 @@ func run(scene_tree: SceneTree, quick: bool) -> int:
 	for t: int in 0 if only_dialog else LandscapeParams.TEMPLATES.size():
 		for s: int in seeds:
 			await _one(t, s)
+	if not only_dialog:  # the dialog's starting values (hill town, seed 1)
+		await _one(LandscapeParams.HILL_TOWN, 1)
 	if not only_dialog:
 		await _undo()
 	await P5Dialog.run(self)
@@ -86,6 +88,8 @@ func _one(t: int, s: int) -> void:
 	check("%s: Flüsse da" % tag, not f.waters.rivers.is_empty(), str(f.waters.rivers.size()))
 	check("%s: Flüsse fallen" % tag, _rivers_fall(f))
 	check("%s: kein Fluss unter einem Haus" % tag, _houses_dry(f), _wet_house(f))
+	var flooded := _flooded(f)
+	check("%s: kein See auf Straße oder Haus" % tag, flooded == 0, str(flooded))
 	var moved := _moved(under, _under(f, mask))
 	check("%s: Gelände unter den Straßen bleibt" % tag, moved < 0.05, "%.2f m" % moved)
 	await _pictures(tag, f)
@@ -127,6 +131,17 @@ func _reaches(poly: PackedVector2Array, p: Vector2, half: float) -> bool:
 		if q.distance_to(p) < half:
 			return true
 	return false
+
+
+## Lake cells on streets or houses.
+func _flooded(f: HeightField) -> int:
+	var houses: Array[GlbPlacement] = bm.get("houses").cells.houses_in_box(f.area())
+	var keep := LandscapeKeep.mask(f, roads.editor.plan, houses)
+	var n := 0
+	for l: Dictionary in f.waters.lakes:
+		for c: int in l["zellen"] as PackedInt32Array:
+			n += 1 if keep[c] != 0 else 0
+	return n
 
 
 func _houses_dry(f: HeightField) -> bool:
@@ -173,6 +188,11 @@ func _pictures(tag: String, f: HeightField) -> void:
 		await frames(30)
 		await idle()
 		await shot(tag + "_muendung")
+	if not f.waters.lakes.is_empty():
+		cam.call("jump_to", f.waters.lakes[0]["punkt"], 400.0)
+		await frames(30)
+		await idle()
+		await shot(tag + "_see")
 	cam.call("jump_to", c, 500.0)
 	await frames(30)
 	await idle()

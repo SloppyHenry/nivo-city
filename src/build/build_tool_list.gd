@@ -66,3 +66,15 @@ func set_enabled(id: StringName, on: bool) -> void:
 	b.modulate.a = 1.0 if on else 0.35
 	var key := key_label(buttons.keys().find(id))
 	b.tooltip_text = _tip(id, key) + ("" if on else " – folgt")
+
+
+## Shrinks the buttons so the rail fits into [param height] (Steam Deck: large scale, many
+## tools); back to full size when there is room.
+func fit(height: float) -> void:
+	var n := buttons.size()
+	var lines := get_child_count() - n
+	var gaps := float(get_child_count() - 1) * 2.0 + float(lines)
+	var side := clampf((height - gaps) / maxf(1.0, float(n)), 10.0, BuildDockLayout.RAIL_BTN)
+	add_theme_constant_override("separation", 2 if side >= BuildDockLayout.RAIL_BTN else 1)
+	for b: Button in buttons.values():
+		b.custom_minimum_size = Vector2(side, side)

@@ -38,7 +38,7 @@ func _start(args: ServerArgs) -> String:
 	var ref := SaveGame.map_ref("" if neontal else dir, map.map_name)
 	ref["format"] = MapFeatures.needs_of(map)  # what the map needs
 	ref["kann"] = MapFeatures.capability()  # what this server understands
-	host.load_world(args.world, ref, ServerSpawn.of(map), map.environment)
+	host.load_world(args.world, ref, ServerSpawn.of_all(map), map.environment)
 	host.share_map(dir)
 	host.accounts_name = args.accounts
 	var problem := _couple(args)

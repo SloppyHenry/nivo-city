@@ -11,12 +11,18 @@ const PROFILE := "profil"
 const BUILT_KIND := "bauart"
 ## Rivers and lakes (`gelaende.gewaesser`).
 const WATER := "gewaesser"
+## Zones as areas (`zonen`).
+const ZONES := "zonen"
+## Special places: missions, shops, parking, no-go areas (`orte`).
+const PLACES := "orte"
+## Several player starts or a start with mode/name (`starts`, `spieler_start.modus`).
+const STARTS := "starts"
 ## Time of day and weather of the map (`umgebung`, [MapEnvironment]).
 const ENVIRONMENT := "umgebung"
 ## How the world ends at the map border (`rand`, [MapEdge]).
 const EDGE := "rand"
 ## Features this game understands; new content adds a name here.
-const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, ENVIRONMENT, EDGE]
+const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, ENVIRONMENT, EDGE]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
 
@@ -36,13 +42,18 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(BUILT_KIND)
 	if _has_water(d.get("gelaende")):
 		out.append(WATER)
+	if _filled(d.get("orte")):
+		out.append(PLACES)
 	if profile:
 		out.append(PROFILE)
-	if d.get(MapEnvironment.KEY) is Dictionary:
-		out.append(ENVIRONMENT)
 	if d.get(MapEdge.KEY) is Dictionary:
 		out.append(EDGE)
-	out.sort()
+	if _filled(d.get("starts")) or _start_extra(d.get("spieler_start")):
+		out.append(STARTS)
+	if d.get(MapEnvironment.KEY) is Dictionary:
+		out.append(ENVIRONMENT)
+	if _filled(d.get("zonen")):
+		out.append(ZONES)
 	return out
 
 
@@ -113,3 +124,11 @@ static func _has_water(t: Variant) -> bool:
 		return false
 	var w: Variant = (t as Dictionary).get("gewaesser")
 	return w is Array and not (w as Array).is_empty()
+
+
+static func _filled(v: Variant) -> bool:
+	return v is Array and not (v as Array).is_empty()
+
+
+static func _start_extra(v: Variant) -> bool:
+	return v is Dictionary and ((v as Dictionary).has("modus") or (v as Dictionary).has("name"))
