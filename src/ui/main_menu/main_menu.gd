@@ -115,10 +115,10 @@ func _setup_background() -> void:
 
 ## Labels the hints and the version number from ProjectSettings.
 func _setup_labels() -> void:
-	_hint.add_theme_font_override("font", UiFonts.mono())
-	_hint.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
+	_hint.visible = false
 	_version.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	InputHint.attach(_hint, _hint.text, "Steuerkreuz Auswahl · A Bestätigen")
+	MainMenuChrome.add_hints(self)
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
 
