@@ -21,8 +21,9 @@ static func validate(d: Dictionary) -> Array[String]:
 	var ver: Variant = d.get("version")
 	if not _is_num(ver) or int(ver) < 1:
 		return ["version fehlt oder ist keine Zahl"]
-	if int(ver) > MapData.VERSION:
-		return ["version %d ist neuer als dieses Spiel (%d)" % [int(ver), MapData.VERSION]]
+	var why := MapFeatures.problem(d)
+	if not why.is_empty():
+		return [why]
 	_text(err, d.get("name"), "name", true)
 	_dict_num(err, d.get("groesse"), ["breite", "tiefe"], "groesse")
 	_nums(err, d.get("grenzen"), 4, "grenzen")
