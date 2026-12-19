@@ -176,18 +176,29 @@ func choose_index(index: int) -> bool:
 func set_status(text: String) -> void:
 	if _bar.is_empty():
 		return
-	InputHint.attach(_bar["hint"] as Label, text, text)
+	var lbl := _bar["hint"] as Label
+	InputHint.attach(lbl, text, text)
+	lbl.visible = true
+	(_bar["hints"] as HintBar).visible = false
+	(_bar["tool"] as Label).visible = false
 	_message_ttl = MESSAGE_TIME
 
 
 ## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
 func _show_hint() -> void:
-	var head := tool_name(_current_tool) + "  ·  "
+	var head := tool_name(_current_tool)
+	(_bar["tool"] as Label).text = head
+	(_bar["tool"] as Label).visible = true
+	var hb := _bar["hints"] as HintBar
+	hb.set_text_hints(BuildHelp.text_of(_current_tool), BuildHelp.pad_of(_current_tool))
+	hb.visible = true
+	var lbl := _bar["hint"] as Label
 	InputHint.attach(
-		_bar["hint"] as Label,
-		head + BuildHelp.text_of(_current_tool),
-		head + BuildHelp.pad_of(_current_tool)
+		lbl,
+		head + " · " + BuildHelp.text_of(_current_tool),
+		head + " · " + BuildHelp.pad_of(_current_tool)
 	)
+	lbl.visible = false
 
 
 ## Popup of the "Karte" menu in the top bar.

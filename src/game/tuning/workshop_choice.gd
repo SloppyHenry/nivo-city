@@ -78,7 +78,7 @@ static func show(ui: WorkshopUi, v: Dictionary, s: Dictionary, open: bool) -> vo
 	var tag := (
 		"eingebaut"
 		if at == mine
-		else ("◎ " + WorkshopWidgets.money(price) if price > 0 else "kostenlos")
+		else (WorkshopWidgets.money(price) if price > 0 else UiFormat.free_label())
 	)
 	var colour := WorkshopWidgets.GOOD if at == mine else WorkshopWidgets.MONEY
 	WorkshopWidgets.label(row, tag, 9, colour, true)

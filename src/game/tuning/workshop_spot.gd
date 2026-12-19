@@ -18,7 +18,7 @@ var hud: CanvasLayer
 var client: GameClient
 var _picture: Node3D
 var _room: InteriorRoom
-var _hint: Label
+var _prompt: ActionPrompt
 var _ui: WorkshopUi
 var _wish: Dictionary = {}
 var _mouse := Input.MOUSE_MODE_VISIBLE
@@ -31,9 +31,14 @@ func setup(
 	modes = p_modes
 	hud = p_hud
 	client = p_client
-	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
-	_hint.position = Vector2(270, 300)
-	_hint.visible = false
+	_prompt = ActionPrompt.new()
+	_prompt.name = "WorkshopPrompt"
+	_prompt.keys = "E"
+	_prompt.pad_key = "X"
+	_prompt.verb = "Auto tunen"
+	_prompt.action = &"interact"
+	_prompt.source = func() -> bool: return _ui == null and _near()
+	hud.add_child(_prompt)
 	client.state_changed.connect(_on_state)
 	client.rejected.connect(_on_rejected)
 
@@ -43,9 +48,6 @@ func _physics_process(_delta: float) -> void:
 	if room != _room:
 		_room = room
 		_place_picture()
-	_hint.visible = _ui == null and _near()
-	if _hint.visible:
-		_hint.text = HINT[1] if InputHint.pad_active else HINT[0]
 
 
 func _unhandled_input(event: InputEvent) -> void:

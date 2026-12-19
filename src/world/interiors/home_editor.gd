@@ -222,13 +222,17 @@ func _set_wall_tool(mode: String, door_id: String) -> void:
 	if mode == "abriss":
 		_ui.show_toast("Wand abreißen: eigene Wand anklicken oder Bereich auf Innenwand ziehen")
 	elif mode == "tuer":
-		_ui.show_toast("Tür einsetzen: klicken zum Platzieren · R zum Drehen (45 CR/m)")
+		_ui.show_toast(
+			"Tür einsetzen: klicken zum Platzieren · R zum Drehen (%s/m)" % UiFormat.money(45)
+		)
 	elif mode == "fenster":
-		_ui.show_toast("Fenster einsetzen: klicken zum Platzieren · R zum Drehen (40 CR/m)")
+		_ui.show_toast(
+			"Fenster einsetzen: klicken zum Platzieren · R zum Drehen (%s/m)" % UiFormat.money(40)
+		)
 	elif mode == "halb":
-		_ui.show_toast("Halbhohe Wand: Start- und Endpunkt klicken (15 CR/m)")
+		_ui.show_toast("Halbhohe Wand: Start- und Endpunkt klicken (%s/m)" % UiFormat.money(15))
 	else:
-		_ui.show_toast("Hohe Wand: Start- und Endpunkt klicken (25 CR/m)")
+		_ui.show_toast("Hohe Wand: Start- und Endpunkt klicken (%s/m)" % UiFormat.money(25))
 
 
 func _on_escape() -> void:

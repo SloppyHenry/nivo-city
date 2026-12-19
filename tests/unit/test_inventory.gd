@@ -96,6 +96,6 @@ func test_the_tabs_show_property_money_and_reputation() -> void:
 	assert_true(estates.contains("Wg Zimmer  (x 12 · z -4)"))
 	assert_true(InventoryPanel.text_for(life, 2).contains("E Roller · platzhalter · Akku 80 %"))
 	var money := InventoryPanel.text_for(life, 3, 150, 900)
-	assert_true(money.contains("Bargeld 150 CR") and money.contains("Konto   900 CR"))
-	assert_true(money.contains("Ansehen 22 · Straße 3"))
+	assert_true(money.contains("Bargeld 150 Gelt") and money.contains("Konto   900 Gelt"))
+	assert_true(money.contains("Ansehen 22 · Straßenruf 3"))
 	assert_true(InventoryPanel.text_for({}, 1).contains(InventoryPanel.EMPTY))

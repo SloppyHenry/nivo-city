@@ -21,6 +21,9 @@ func _ready() -> void:
 	_slider.value_changed.connect(_on_slider_changed)
 	_label.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
 	_value.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
+	var mono := UiFonts.mono()
+	if mono != null:
+		_value.add_theme_font_override("font", mono)
 
 
 ## Sets the label and remembers the tooltip for row, label and control.
