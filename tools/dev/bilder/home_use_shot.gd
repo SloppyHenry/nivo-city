@@ -49,6 +49,7 @@ func _run() -> void:
 		homes = _use(homes, teil, "lokal")
 	homes = _use(homes, "plattenspieler_neon", "lokal")
 	homes = _use(homes, "sofa_schrott", "lokal")
+	homes = _use(homes, "bett_schrott", "gast")
 	_show(homes, true)
 	await _snap("nutzen_an_sitzen.png")
 	await _value_shot(homes)
@@ -97,7 +98,15 @@ func _show(homes: Dictionary, seated: bool) -> void:
 		var seat := _furn.piece_nodes[uid] as Node3D
 		av.global_position = HomeUseLook.seat_point(seat)
 		av.rotation.y = HomeUseLook.seat_yaw(seat)
-		av.motion.set_sitting(true)
+		var kind := str(HomeUseDesk.usage().get(str(seat.get_meta("piece", {})["teil"]), ""))
+		var holder := Node3D.new()
+		add_child(holder)
+		holder.global_position = av.global_position
+		holder.rotation.y = av.rotation.y
+		av.reparent(holder, false)
+		av.position = Vector3.ZERO
+		av.rotation = Vector3.ZERO
+		HomeUseLook.pose(av, kind, seat)
 
 
 func _add_env() -> void:

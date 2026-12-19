@@ -33,7 +33,7 @@ func open(
 	ctx.room = room
 	ctx.state = state.duplicate(true)
 	ctx.cash = cash
-	ctx.load_room()
+	ctx.load_room(get_meta(&"rahmen", {}))
 	room.set_ceiling_visible(false)
 	if _avatar != null and _avatar.body != null:
 		_avatar.body.visible = false
@@ -50,11 +50,11 @@ func open(
 
 func _build_scene(hud: CanvasLayer) -> void:
 	ctx.cam = HomeEditorCamera.new()
-	ctx.room.add_child(ctx.cam)
-	ctx.cam.setup(ctx.room, ctx.room_size, ctx.room_h)
+	ctx.frame.add_child(ctx.cam)
+	ctx.cam.setup(ctx.room, ctx.room_size, ctx.room_h, ctx.frame)
 	ctx.cam.make_current()
 	ctx.visuals = HomeEditorVisuals.new()
-	ctx.room.add_child(ctx.visuals)
+	ctx.frame.add_child(ctx.visuals)
 	ctx.visuals.configure_grid(ctx.room_size, HomeEditorSnap.FLOOR_Y)
 	ctx.dock = HomeEditorDock.new()
 	hud.add_child(ctx.dock)

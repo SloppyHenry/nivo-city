@@ -63,6 +63,24 @@ static func _screen(node: Node3D, on: bool) -> void:
 	q.visible = on
 
 
+## Lying on the back on a bed: lifted onto the mattress.
+const LYING_LIFT := 0.62
+
+
+## Pose of figure [param body] (an [Avatar]): `sitzen` sits, `schlafen` lies on its back
+## on the bed [param piece], "" stands again.
+static func pose(body: Node3D, kind: String, piece: Node3D) -> void:
+	if body == null:
+		return
+	var avatar := body as Avatar
+	if avatar != null and avatar.motion != null:
+		avatar.motion.set_sitting(kind == "sitzen")
+	var lying := kind == "schlafen"
+	body.rotation.x = -PI * 0.5 if lying else 0.0
+	body.position.y = (minf(_top(piece), LYING_LIFT) if lying and piece != null else 0.0)
+	body.position.z = 0.85 if lying else 0.0
+
+
 ## Global point where a figure sits or lies on piece [param node].
 static func seat_point(node: Node3D) -> Vector3:
 	return node.global_position + Vector3(0.0, SEAT_Y, 0.0)

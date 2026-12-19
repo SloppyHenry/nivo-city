@@ -328,6 +328,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		home.go_home(_avatar, {"site": site}, _ids[site])
 
 
+## House id of the player-apartment door at [param p] (in a building's hallway), "" if none.
+func door_house(p: Vector3) -> String:
+	var site := _closest(p, false)
+	return _ids[site] if site >= 0 and home.at_flat_door(site, _ids[site], p) else ""
+
+
 ## The walking figure, null while driving.
 func avatar() -> AvatarController:
 	return _avatar

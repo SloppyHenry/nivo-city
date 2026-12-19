@@ -9,11 +9,14 @@ const WHY_GOAL := "einrichtungsziel"
 
 
 ## Puts the home value of [param key] (goals of [param player_id]) into the state of
-## [param reply] (`stand.wohnwert`, not stored: the rules drop it when reading).
+## [param reply] (`stand.wohnwert`, and the player's templates `stand.vorlagen`; not stored:
+## the rules drop both when reading).
 static func attach(core: ServerCore, reply: Dictionary, key: String, player_id: String) -> void:
 	var value := HomeRules.home_value(core.homes_state, key, player_id)
 	if not value.is_empty() and reply.get("stand") is Dictionary:
 		(reply["stand"] as Dictionary)["wohnwert"] = value
+		var all: Dictionary = core.homes_state.get("vorlagen", {})
+		(reply["stand"] as Dictionary)["vorlagen"] = all.get(player_id, [])
 
 
 ## Pays the reward of every goal in [param goals] `[{id, name, belohnung}]`.

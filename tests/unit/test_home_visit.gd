@@ -55,3 +55,16 @@ func test_open_to_everyone() -> void:
 	core.handle(HomeMessage.visit(4, "anna", "recht", {"wert": "alle"}))
 	out = core.handle(HomeMessage.visit(5, "carl", "klingeln", {"besitzer": "anna"}))
 	assert_eq(str(_find(out, "carl", HomeMessage.BESUCH_STAND)["besuch"]["ergebnis"]), "herein")
+
+
+func test_ring_at_a_house_door_reaches_who_lives_there() -> void:
+	if not HomeRules.available():
+		return
+	var core := _core()
+	var house := ServerHomes.home_id(core.record("anna").leben)
+	if house.is_empty():
+		return
+	var out := core.handle(HomeMessage.visit(3, "carl", "klingeln", {"haus": house}))
+	var anna := _find(out, "anna", HomeMessage.BESUCH_STAND)
+	var ben := _find(out, "ben", HomeMessage.BESUCH_STAND)
+	assert_false(anna.is_empty() and ben.is_empty(), "a resident hears the bell")

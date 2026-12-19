@@ -36,16 +36,21 @@ var _max_dist := BASE_MAX_DIST
 var _bounds := Vector2(5.0, 7.0)
 var _origin := Vector3.ZERO
 var _room: InteriorRoom
+var _frame: Node3D
 var _room_h := 2.6
 var _cut_side := Vector2(INF, INF)
 
 
-func setup(room: InteriorRoom, room_size: Vector2, room_h: float = 2.6) -> void:
+## [param frame]: node whose origin is the room centre (default the room itself).
+func setup(
+	room: InteriorRoom, room_size: Vector2, room_h: float = 2.6, frame: Node3D = null
+) -> void:
 	_room = room
+	_frame = frame if frame != null else room
 	_room_h = room_h
 	HomeWallCut.cover_neon(room, true)
 	_bounds = room_size * 0.5
-	_origin = room.global_position
+	_origin = _frame.global_position
 	target = _origin + Vector3(0.0, 0.5, 0.0)
 	_target_goal = target
 	_max_dist = maxf(BASE_MAX_DIST, room_size.length() * 2.2)
@@ -100,7 +105,7 @@ func toggle_top() -> void:
 
 ## Glides to the local point [param local] of the room.
 func focus_on(local: Vector3) -> void:
-	_target_goal = _room.to_global(local) if _room != null else local
+	_target_goal = _frame.to_global(local) if _frame != null else local
 	dist = clampf(minf(dist, _base_dist * 0.7), MIN_DIST, _max_dist)
 	_clamp_goal()
 

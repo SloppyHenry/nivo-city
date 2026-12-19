@@ -16,11 +16,15 @@ mod einrichtung_auf;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
 mod einrichtung_lager;
+pub mod einrichtung_licht;
 mod einrichtung_node;
 pub mod einrichtung_nutzung;
 mod einrichtung_ort;
+pub mod einrichtung_pakete;
 pub mod einrichtung_probe;
 pub mod einrichtung_schlaf;
+pub mod einrichtung_vorlage;
+pub mod einrichtung_vorlagen_akt;
 pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
 // Handing out devices and cases is only used by tests until shops exist.

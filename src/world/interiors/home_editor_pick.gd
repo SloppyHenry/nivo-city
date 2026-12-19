@@ -49,7 +49,7 @@ static func in_rect(ctx: HomeEditorCtx, rect: Rect2) -> Array[String]:
 	var out: Array[String] = []
 	for raw: Variant in ctx.pieces():
 		var p := raw as Dictionary
-		var g := ctx.room.to_global(HomeEditorCtx.pos_of(p))
+		var g := ctx.frame.to_global(HomeEditorCtx.pos_of(p))
 		if ctx.cam.is_position_behind(g):
 			continue
 		if rect.has_point(ctx.cam.unproject_position(g)):

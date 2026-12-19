@@ -52,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 	if not _seat_uid.is_empty() and av.global_position.distance_to(_seat_at) > STAND_OFF:
 		var uid := _seat_uid
 		_seat_uid = ""
-		_pose(av, false)
+		HomeUseLook.pose(av.body, "", null)
 		use_requested.emit(uid)
 	target = nearest(av.global_position)
 	var text := action_text(target)
@@ -137,13 +137,17 @@ func _poses(belegt: Dictionary) -> void:
 	var mine := ""
 	for who: String in _remote_sat:
 		if not who in belegt.values() and others != null and others.figure(who) != null:
-			others.figure(who).body.motion.set_sitting(false)
+			HomeUseLook.pose(others.figure(who).body, "", null)
 	_remote_sat.clear()
+	var usage := HomeUseDesk.usage()
 	for uid: String in belegt:
 		var node := home.furnishing.piece_nodes.get(uid) as Node3D
 		if node == null:
 			continue
 		var who := str(belegt[uid])
+		var kind := str(
+			usage.get(str((node.get_meta("piece", {}) as Dictionary).get("teil", "")), "")
+		)
 		if who == my_id:
 			mine = uid
 			if av != null and _seat_uid != uid:
@@ -152,19 +156,14 @@ func _poses(belegt: Dictionary) -> void:
 				av.yaw = HomeUseLook.seat_yaw(node)
 				av.rotation = Vector3(0.0, av.yaw, 0.0)
 				_seat_at = av.global_position
-				_pose(av, true)
+				HomeUseLook.pose(av.body, kind, node)
 		elif others != null and others.figure(who) != null:
-			others.figure(who).body.motion.set_sitting(true)
+			HomeUseLook.pose(others.figure(who).body, kind, node)
 			_remote_sat.append(who)
 	if mine.is_empty() and not _seat_uid.is_empty():
 		_seat_uid = ""
 		if av != null:
-			_pose(av, false)
-
-
-static func _pose(av: AvatarController, sit: bool) -> void:
-	if av.body != null and av.body.motion != null:
-		av.body.motion.set_sitting(sit)
+			HomeUseLook.pose(av.body, "", null)
 
 
 func _busy(av: AvatarController) -> bool:

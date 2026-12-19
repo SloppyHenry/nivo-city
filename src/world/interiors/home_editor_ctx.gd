@@ -21,6 +21,10 @@ signal hint_changed
 signal selection_changed
 
 var room: InteriorRoom
+## Origin of the room's coordinates (the room centre) and parent of the furnishing: the
+## room and its floor for the own home, an offset node in a bought apartment.
+var frame: Node3D
+var holder: Node3D
 var cam: HomeEditorCamera
 var visuals: HomeEditorVisuals
 var dock: HomeEditorDock
@@ -74,15 +78,15 @@ func take_piece(uid: String) -> void:
 
 ## Local ray of a screen point: [origin, direction].
 func ray(screen: Vector2) -> Array[Vector3]:
-	var o := room.to_local(cam.project_ray_origin(screen))
+	var o := frame.to_local(cam.project_ray_origin(screen))
 	var d := (room.global_basis.inverse() * cam.project_ray_normal(screen)).normalized()
 	return [o, d]
 
 
 ## Local floor point under a screen point (null when the ray misses the floor).
 func floor_point(screen: Vector2) -> Variant:
-	var hit: Variant = cam.plane_hit(screen, room.global_position.y + HomeEditorSnap.FLOOR_Y)
-	return room.to_local(hit as Vector3) if hit is Vector3 else null
+	var hit: Variant = cam.plane_hit(screen, frame.global_position.y + HomeEditorSnap.FLOOR_Y)
+	return frame.to_local(hit as Vector3) if hit is Vector3 else null
 
 
 func pieces() -> Array:
@@ -102,9 +106,9 @@ func def_of(teil: String) -> Dictionary:
 
 ## Rendered node of a placed piece (null if not there).
 func piece_node(uid: String) -> Node3D:
-	if uid.is_empty() or room == null or room.floor_node() == null:
+	if uid.is_empty() or holder == null:
 		return null
-	return room.floor_node().get_node_or_null("Einrichtung/Moebel_%s" % uid) as Node3D
+	return holder.get_node_or_null("Einrichtung/Moebel_%s" % uid) as Node3D
 
 
 static func pos_of(p: Dictionary) -> Vector3:
@@ -179,12 +183,18 @@ func clear_selection() -> void:
 
 
 ## Room size, height and the furniture catalog from the room model and [HomeRules].
-func load_room() -> void:
+## [param over] (a bought apartment): `{frame, size: Vector2, hoehe}` instead of the model.
+func load_room(over: Dictionary = {}) -> void:
+	frame = over.get("frame", room) as Node3D
+	holder = over.get("frame", room.floor_node()) as Node3D
+	if over.has("size"):
+		room_size = over["size"]
+		room_h = float(over.get("hoehe", 2.6))
 	defs.clear()
 	for raw: Variant in HomeRules.catalog().get("moebel", []):
 		if raw is Dictionary:
 			defs[str((raw as Dictionary)["id"])] = raw
-	if room.model == null:
+	if room.model == null or over.has("size"):
 		return
 	var meta: Dictionary = room.model.room_meta
 	var bw := float(meta.get("breite_m", 0.0))

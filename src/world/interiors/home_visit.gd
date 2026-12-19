@@ -1,6 +1,7 @@
 class_name HomeVisit
 extends Node
-## Visits in the game ([HomeVisitDesk] decides): someone rings at the own door → a notice,
+## Visits in the game ([HomeVisitDesk] decides): K at a player-apartment door in a hallway
+## rings the players living in that house; someone rings at the own door → a notice,
 ## T opens; let into another home → T goes there; after leaving a visited home → keys 1–5
 ## rate it. Requests go up as [signal request_wanted] (`besuch` fields).
 
@@ -9,6 +10,8 @@ signal request_wanted(action: String, fields: Dictionary)
 const SHOW_SECONDS := 12.0
 
 var home: InteriorHome
+## Gives the house of a player-apartment door at a point ([method InteriorGame.door_house]).
+var door_house: Callable = func(_p: Vector3) -> String: return ""
 var avatar_source: Callable = func() -> AvatarController: return null
 var notice := Label.new()
 var _ttl := 0.0
@@ -17,6 +20,8 @@ var _pending: Dictionary = {}
 ## Owner of the visited home to rate (after leaving it).
 var _rate_owner := ""
 var _visiting := ""
+## House of the apartment door the figure stands at ("" for none).
+var _door := ""
 
 
 func _ready() -> void:
@@ -65,6 +70,13 @@ func _show(text: String) -> void:
 
 
 func _process(delta: float) -> void:
+	var av: AvatarController = avatar_source.call()
+	_door = door_house.call(av.position) if av != null and not home.is_inside() else ""
+	if not _door.is_empty() and _ttl <= 0.0:
+		notice.text = "K: klingeln"
+		notice.visible = true
+	elif _door.is_empty() and _ttl <= 0.0:
+		notice.visible = false
 	if _ttl > 0.0:
 		_ttl -= delta
 		if _ttl <= 0.0:
@@ -77,7 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or not notice.visible:
 		return
-	if k.physical_keycode == KEY_T and not _pending.is_empty():
+	if k.physical_keycode == KEY_K and not _door.is_empty():
+		get_viewport().set_input_as_handled()
+		request_wanted.emit("klingeln", {"haus": _door})
+	elif k.physical_keycode == KEY_T and not _pending.is_empty():
 		get_viewport().set_input_as_handled()
 		_act()
 	elif not _rate_owner.is_empty() and k.physical_keycode >= KEY_1 and k.physical_keycode <= KEY_5:

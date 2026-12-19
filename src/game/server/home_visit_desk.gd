@@ -14,10 +14,12 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if not action in ACTIONS:
 		return [GameMessage.error(ERR_VISIT, "Unbekannte Besuchs-Aktion", msg)]
 	var owner_id := player.id if action in ["einlassen", "recht"] else str(msg.get("besitzer", ""))
+	if action == "klingeln" and owner_id.is_empty():
+		owner_id = resident(core, str(msg.get("haus", "")), player.id)
 	var visitor_id := str(msg.get("besucher", "")) if action == "einlassen" else player.id
 	var owner := core.record(owner_id)
 	if owner == null or (action == "einlassen" and core.record(visitor_id) == null):
-		return [GameMessage.error(ERR_VISIT, "Diese Person gibt es nicht", msg)]
+		return [GameMessage.error(ERR_VISIT, "Hier wohnt niemand von den Mitspielern", msg)]
 	if action == "bewerten" and not was_inside(core, player, owner_id):
 		return [GameMessage.error(ERR_VISIT, "Bewerten geht nach einem Besuch", msg)]
 	var res := visit(core, owner, action, visitor_id, str(msg.get("wert", "")))
@@ -43,6 +45,18 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 				out.append_array(_standing(core, owner))
 	out[0]["anfrage_id"] = int(msg["anfrage_id"])
 	return out
+
+
+## A player other than [param me] living in house [param house] (online first), "" if none.
+static func resident(core: ServerCore, house: String, me: String) -> String:
+	var found := ""
+	for rec: PlayerRecord in core.records():
+		if rec.id == me or house.is_empty() or ServerHomes.home_id(rec.leben) != house:
+			continue
+		if rec.connected:
+			return rec.id
+		found = rec.id if found.is_empty() else found
+	return found
 
 
 ## Runs [param action] of the Rust visit rules on [param owner]'s home.

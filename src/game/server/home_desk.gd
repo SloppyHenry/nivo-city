@@ -7,7 +7,15 @@ extends RefCounted
 const ERR_HOME := "wohnung"
 const UNAVAILABLE_TEXT := "Auf diesem Server nicht verfügbar"
 ## Actions that leave the room as it is: visitors get no update.
-const ROOM_KEPT := ["kaufen", "lager_verkaufen", "sitzung_ende"]
+const ROOM_KEPT := [
+	"kaufen",
+	"lager_verkaufen",
+	"sitzung_ende",
+	"paket_kaufen",
+	"vorlage_speichern",
+	"vorlage_loeschen",
+	"vorlage_teilen",
+]
 
 
 static func handles(type: String) -> bool:
@@ -65,6 +73,8 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 
 static func _change(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var action: Dictionary = msg["aktion"]
+	if str(action.get("art", "")) == "vorlage_teilen" and not _is_contact(player, action):
+		return [GameMessage.error(ERR_HOME, "Teilen geht nur mit Kontakten", msg)]
 	if str(action.get("art", "")) == "kaufen":
 		# Here only online; the furniture shop buys through [ShopDesk] at the counter.
 		action["weg"] = "online"
@@ -105,10 +115,12 @@ static func book(
 	reply["adresse"] = str(home["adresse"])
 	reply["ziele"] = res.get("ziele", [])
 	HomeValueDesk.attach(core, reply, key, player.id)
+	(reply["stand"] as Dictionary)["bericht"] = res.get("bericht")
 	out.append_array(HomeValueDesk.pay_goals(core, player, reply["ziele"]))
 	out.append(reply)
 	# Visitors of bought apartments follow on their next visit (only the home is live).
-	if not str(action.get("art", "")) in ROOM_KEPT and key == owner:
+	var probe := bool(action.get("probe", false))
+	if not str(action.get("art", "")) in ROOM_KEPT and not probe and key == owner:
 		out.append_array(broadcast(core, owner, stand, player.id))
 	return out
 
@@ -127,6 +139,13 @@ static func broadcast(
 	return out
 
 
+static func _is_contact(player: PlayerRecord, action: Dictionary) -> bool:
+	for k: Variant in player.leben.get("kontakte", []):
+		if k is Dictionary and str((k as Dictionary).get("id", "")) == str(action.get("an", "")):
+			return true
+	return false
+
+
 ## Which home of [param rec] a message means (`adresse`, "" = the home they live in):
 ## `{schluessel, typ, adresse, fehler}` with the storage key and room model.
 static func where(core: ServerCore, rec: PlayerRecord, msg: Dictionary) -> Dictionary:
@@ -135,7 +154,7 @@ static func where(core: ServerCore, rec: PlayerRecord, msg: Dictionary) -> Dicti
 	if address.is_empty():
 		out["typ"] = type_for(core, rec.id, str(msg.get("typ_wunsch", "")))
 		return out
-	var room := HomeRules.flat_room(rec.leben, rec.id, address)
+	var room := HomeRules.flat_room(rec.leben, rec.id, address, str(msg.get("typ_wunsch", "")))
 	out.merge(room, true)
 	return out
 

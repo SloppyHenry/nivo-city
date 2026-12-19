@@ -90,6 +90,13 @@ pub struct WohnungStand {
     pub einlass: BTreeMap<String, i64>,
     /// Visitor → Unix second until which their ring waits.
     pub klingeln: BTreeMap<String, i64>,
+    /// Lamp uid → colour and brightness (`einrichtung_licht.rs`).
+    pub licht: BTreeMap<String, super::einrichtung_licht::Licht>,
+    /// Neon sign uid → own text and colour.
+    pub schilder: BTreeMap<String, super::einrichtung_licht::Schild>,
+    /// Saved light scenes and the last one switched.
+    pub szenen: BTreeMap<String, super::einrichtung_licht::Szene>,
+    pub szene: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -99,6 +106,8 @@ pub struct Wohnungen {
     pub lager: BTreeMap<String, Lager>,
     /// Furnishing goals each player has reached (`einrichtung_ziele.rs`).
     pub ziele: BTreeMap<String, Vec<String>>,
+    /// Saved templates per player (`einrichtung_vorlage.rs`).
+    pub vorlagen: BTreeMap<String, Vec<super::einrichtung_vorlage::Vorlage>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -110,6 +119,8 @@ pub struct Ergebnis {
     pub lager: Lager,
     /// Goals reached by this action `[{id, name, belohnung}]` (the server pays them).
     pub ziele: Vec<Value>,
+    /// Report of applying a template (`einrichtung_vorlage::anwenden`), else null.
+    pub bericht: Value,
 }
 
 /// Starter "ranzige Spilunke" layout for apartment model `typ`.
@@ -164,6 +175,10 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
         einlass: BTreeMap::new(),
         klingeln: BTreeMap::new(),
+        licht: BTreeMap::new(),
+        schilder: BTreeMap::new(),
+        szenen: BTreeMap::new(),
+        szene: String::new(),
     }
 }
 
@@ -187,12 +202,19 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
         einlass: BTreeMap::new(),
         klingeln: BTreeMap::new(),
+        licht: BTreeMap::new(),
+        schilder: BTreeMap::new(),
+        szenen: BTreeMap::new(),
+        szene: String::new(),
     }
 }
 
 /// Sanitizes stored `wohnungen` JSON; broken entries are skipped.
 pub fn lesen(raw: &Value) -> Wohnungen {
-    let mut out = Wohnungen::default();
+    let mut out = Wohnungen {
+        vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
+        ..Wohnungen::default()
+    };
     for (owner, val) in raw
         .get("lager")
         .and_then(Value::as_object)
@@ -238,6 +260,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
 
 fn lesen_stand(v: &Value) -> Option<WohnungStand> {
     let obj = v.as_object()?;
+    let stimmung = super::einrichtung_licht::lesen(v);
     let raw_typ = obj.get("typ").and_then(Value::as_str).unwrap_or("");
     let typ = if super::wohnung_raum::ist_wohnung(raw_typ) {
         raw_typ
@@ -314,6 +337,16 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         .to_string(),
         einlass: lesen_karte(obj.get("einlass"), |v| as_i64(Some(v))),
         klingeln: lesen_karte(obj.get("klingeln"), |v| as_i64(Some(v))),
+        licht: stimmung.0,
+        schilder: stimmung.1,
+        szenen: stimmung.2,
+        szene: obj
+            .get("szene")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .chars()
+            .take(16)
+            .collect(),
     })
 }
 
@@ -400,9 +433,15 @@ pub(super) fn lesen_stueck(v: &Value) -> Option<Stueck> {
 
 /// Ensures `besitzer` has a furnished apartment (creates the starter Spilunke if missing).
 pub fn sicherstellen<'a>(w: &'a mut Wohnungen, besitzer: &str, typ: &str) -> &'a mut WohnungStand {
-    w.eintraege
+    let st = w
+        .eintraege
         .entry(besitzer.to_string())
-        .or_insert_with(|| standard_stand(typ))
+        .or_insert_with(|| standard_stand(typ));
+    // A bought apartment first opened on the phone learns the game's size later.
+    if super::wohnung_raum::ohne_masse(&st.typ, typ) {
+        st.typ = typ.to_string();
+    }
+    st
 }
 
 /// Applies an editor action (`setzen`, `bewegen`, `entfernen`, `oberflaeche`) to `besitzer`'s home.
@@ -415,9 +454,17 @@ pub fn anwenden(
 ) -> Result<Ergebnis, &'static str> {
     // `besitzer` is a home key (`wohnung_raum::schluessel`); the storage is the player's.
     let spieler = super::wohnung_raum::spieler_von(besitzer).to_string();
+    let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
+    if let Some(r) =
+        super::einrichtung_vorlagen_akt::verwalten(w, &spieler, besitzer, typ, art, aktion)
+    {
+        return r;
+    }
+    let aktion = &super::einrichtung_vorlagen_akt::mit_vorlage(w, &spieler, art, aktion)?;
     let mut l = w.lager.remove(&spieler).unwrap_or_default();
     let vorher = l.clone();
-    let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l);
+    let mut bericht = Value::Null;
+    let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l, &mut bericht);
     let l = if res.is_ok() { l } else { vorher };
     if !l.is_empty() {
         w.lager.insert(spieler.clone(), l.clone());
@@ -439,6 +486,7 @@ pub fn anwenden(
         erstattung,
         lager: l,
         ziele,
+        bericht,
     })
 }
 
@@ -449,6 +497,7 @@ fn anwenden_mit(
     aktion: &Value,
     bar: i64,
     l: &mut Lager,
+    bericht: &mut Value,
 ) -> Result<(WohnungStand, i64, i64), &'static str> {
     let stand = sicherstellen(w, besitzer, typ);
     // The phone sends plain floor points; wall and on-top spots come from the rules.
@@ -477,12 +526,55 @@ fn anwenden_mit(
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
         "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
+        "licht" => super::einrichtung_licht::licht_setzen(stand, aktion).map(|()| (0, 0))?,
+        "schild" => super::einrichtung_licht::schild_setzen(stand, aktion).map(|()| (0, 0))?,
+        "szene_speichern" => {
+            super::einrichtung_licht::szene_speichern(stand, aktion).map(|()| (0, 0))?
+        }
+        "vorlage_anwenden" => {
+            let (k, b) = super::einrichtung_vorlagen_akt::anwenden(stand, spec, aktion, bar, l)?;
+            *bericht = b;
+            (k, 0)
+        }
+        "paket_kaufen" => {
+            let id = aktion.get("paket").and_then(Value::as_str).unwrap_or("");
+            (super::einrichtung_pakete::kaufen(l, id, bar)?, 0)
+        }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
+    if let Some(e) = hindernis(stand) {
+        *stand = vorher;
+        return Err(e);
+    }
     buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
     super::einrichtung_nutzung::aufraeumen(stand);
+    super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
     Ok((stand.clone(), kosten, erstattung))
+}
+
+/// Floor pieces must stay clear of inner walls and built-in units (bought apartments).
+fn hindernis(stand: &WohnungStand) -> Option<&'static str> {
+    let rects = super::wohnung_raum::hindernisse(&stand.typ);
+    let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
+    im_weg.then_some("Dort steht eine Wand")
+}
+
+/// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
+pub(super) fn in_wand(rects: &[[f64; 4]], m: &Stueck) -> bool {
+    let Some(def) = kat::moebel_by_id(&m.teil) else {
+        return false;
+    };
+    if def.montage != "boden" || !m.auf.is_empty() {
+        return false;
+    }
+    let (hx, hz) = half_size(def, m.rot);
+    rects.iter().any(|r| {
+        m.x + hx > r[0] + EPS
+            && m.x - hx < r[2] - EPS
+            && m.z + hz > r[1] + EPS
+            && m.z - hz < r[3] - EPS
+    })
 }
 
 pub(super) fn act_setzen(
@@ -549,7 +641,7 @@ fn act_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64), &'st
     Ok((0, refund))
 }
 
-fn act_oberflaeche(
+pub(super) fn act_oberflaeche(
     stand: &mut WohnungStand,
     a: &Value,
     bar: i64,
@@ -572,7 +664,7 @@ fn act_oberflaeche(
     Ok((def.preis, 0))
 }
 
-fn act_wand_bauen(
+pub(super) fn act_wand_bauen(
     stand: &mut WohnungStand,
     spec: RaumSpec,
     a: &Value,

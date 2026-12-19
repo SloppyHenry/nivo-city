@@ -91,7 +91,7 @@ const OPTIONAL: Dictionary = {
 	WOHNUNG_PRUEFUNG: {"anfrage_id": W},
 	MOEBEL_NUTZEN: {"adresse": T, "sender": T},
 	MOEBEL_GENUTZT: {"anfrage_id": W},
-	BESUCH: {"besitzer": T, "besucher": T, "wert": T},
+	BESUCH: {"besitzer": T, "besucher": T, "wert": T, "haus": T},
 	BESUCH_STAND: {"anfrage_id": W},
 }
 

@@ -63,6 +63,7 @@ pub fn katalog(lager: &Value) -> Value {
         .collect();
     json!({
         "angebote": angebot::angebote(ONLINE),
+        "pakete": super::einrichtung_pakete::liste(),
         "max_menge": angebot::max_menge(),
         "farben": kat::FARBEN,
         "lager": posten,

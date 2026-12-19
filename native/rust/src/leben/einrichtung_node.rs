@@ -52,6 +52,7 @@ impl HomeNative {
     fn offers(weg: GString) -> GString {
         encode(&json!({
             "angebote": super::moebel_angebot::angebote(&weg.to_string()),
+            "pakete": super::einrichtung_pakete::liste(),
             "max_menge": super::moebel_angebot::max_menge(),
             "farben": kat::FARBEN,
         }))
@@ -80,17 +81,25 @@ impl HomeNative {
     }
 
     /// Room model and storage key of home `address` of the player `owner` (their `leben`
-    /// view `life`): `{"typ", "schluessel", "fehler"}`; `address` `""` = the home they live in
+    /// view `life`; `wish`: the game's model with size): `{"typ", "schluessel", "fehler"}`;
+    /// `address` `""` = the home they live in
     /// (`typ` then stays `""`, the game knows the model) (`wohnung_raum.rs`).
     #[func]
-    fn flat_room(life: GString, owner: GString, address: GString) -> GString {
+    fn flat_room(life: GString, owner: GString, address: GString, wish: GString) -> GString {
         let (owner, address) = (owner.to_string(), address.to_string());
         let key = super::wohnung_raum::schluessel(&owner, &address);
         if address.is_empty() {
             return encode(&json!({"typ": "", "schluessel": key, "fehler": ""}));
         }
         match super::wohnung_raum::einrichtbar(&value(&life), &address) {
-            Ok(typ) => encode(&json!({"typ": typ, "schluessel": key, "fehler": ""})),
+            Ok(typ) => {
+                // The game sends the model with its real size (`typ_mit_masse`).
+                let wish = wish.to_string();
+                let ok =
+                    wish.starts_with(&format!("{typ}~")) && super::wohnung_raum::ist_wohnung(&wish);
+                let typ = if ok { wish } else { typ };
+                encode(&json!({"typ": typ, "schluessel": key, "fehler": ""}))
+            }
             Err(e) => encode(&json!({"typ": "", "schluessel": "", "fehler": e})),
         }
     }
@@ -148,6 +157,7 @@ impl HomeNative {
                 "erstattung": res.erstattung,
                 "lager": res.lager,
                 "ziele": res.ziele,
+                "bericht": res.bericht,
                 "fehler": "",
             })),
             Err(err) => encode(&json!({
@@ -217,6 +227,22 @@ impl HomeNative {
             return encode(&json!({"fehler": "Diese Wohnung gibt es nicht"}));
         };
         match super::einrichtung_nutzung::sender_waehlen(st, &station.to_string()) {
+            Ok(()) => {
+                let stand = st.clone();
+                encode(&json!({"wohnungen": w, "stand": stand, "fehler": ""}))
+            }
+            Err(e) => encode(&json!({"fehler": e})),
+        }
+    }
+
+    /// Switches light scene `name` in home `key`: `{"wohnungen", "stand", "fehler"}`.
+    #[func]
+    fn scene(raw: GString, key: GString, name: GString) -> GString {
+        let mut w = parse(&raw);
+        let Some(st) = w.eintraege.get_mut(&key.to_string()) else {
+            return encode(&json!({"fehler": "Diese Wohnung gibt es nicht"}));
+        };
+        match super::einrichtung_licht::szene(st, &name.to_string()) {
             Ok(()) => {
                 let stand = st.clone();
                 encode(&json!({"wohnungen": w, "stand": stand, "fehler": ""}))
