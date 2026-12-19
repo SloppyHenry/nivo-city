@@ -10,12 +10,9 @@ extends RefCounted
 
 const NATIVE := &"MapCheckNative"
 const MIN_HOUSES := 20
-## Map features of the format (`braucht`), where the game has them.
-const FEATURES_SCRIPT := "res://src/world/maps/map_features.gd"
 
 ## Can be switched off in tests (GDScript fallback).
 static var native_enabled := true
-static var _known: Variant = null
 
 
 static func native() -> bool:
@@ -42,7 +39,7 @@ static func prepare(
 		return job
 	job["doc"] = MapCodec.to_dict(map).duplicate(true)
 	job["extra"] = extra_bytes
-	job["known"] = known_features()
+	job["needs"] = map.needs.duplicate()
 	if field == null and not map.terrain.is_empty():
 		field = TerrainCodec.decode(map.terrain)
 	if native():
@@ -70,7 +67,7 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 		if not err.is_empty():
 			_note(out, &"ungueltig", &"fehler", "Karte ungültig: %s" % err[0])
 		_check_size(doc, int(job.get("extra", 0)), out)
-		_check_features(doc, job.get("known", []) as Array, out)
+		_check_features(doc, job.get("needs", []) as Array, MapFeatures.KNOWN, out)
 	if job.has("input"):
 		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
 		out.append_array(MapCheckText.findings(raw))
@@ -100,25 +97,19 @@ static func _check_size(doc: Dictionary, extra: int, out: Array[Dictionary]) -> 
 		_note(out, &"zu_gross", &"fehler", text)
 
 
-## Feature names this game understands (`MapFeatures.KNOWN` where the game has map
-## features, otherwise none). Main thread only (loads the script).
-static func known_features() -> Array:
-	if _known == null:
-		_known = []
-		if ResourceLoader.exists(FEATURES_SCRIPT):
-			var known: Variant = (load(FEATURES_SCRIPT) as Script).get(&"KNOWN")
-			if known is Array:
-				_known = (known as Array).duplicate()
-	return _known
-
-
-## A map that needs a feature this game doesn't know is reported, never changed.
-static func _check_features(doc: Dictionary, known: Array, out: Array[Dictionary]) -> void:
-	var need: Variant = doc.get("braucht", [])
-	if not need is Array:
-		return
-	for f: Variant in need as Array:
-		if not str(f) in known:
+## A map that needs a feature this game doesn't know is reported, never changed. Checks the
+## list read from the file ([member MapData.needs]) and the one the content implies (`braucht`
+## of [param doc], what a save would write).
+static func _check_features(
+	doc: Dictionary, needs: Array, known: Array, out: Array[Dictionary]
+) -> void:
+	var all: Array[String] = []
+	var listed: Variant = doc.get("braucht", [])
+	for f: Variant in (listed as Array if listed is Array else []) + needs:
+		if not str(f) in all:
+			all.append(str(f))
+	for f: String in all:
+		if not f in known:
 			var text := "Karte braucht das Merkmal „%s“, das dieses Spiel nicht kennt." % str(f)
 			_note(out, &"merkmal_unbekannt", &"fehler", text)
 
