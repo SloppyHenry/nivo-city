@@ -235,6 +235,25 @@ func _save_and_reload() -> void:
 	await _idle()
 	await _frames(10)
 	var back: Object = MapStore.load_map(TestKarte.dir())
+	var mt: Dictionary = _bm.get("roads").get("_map").terrain
+	print(
+		(
+			"WASSERBAU DIAG works=%d map.terrain=%s status=%s dir=%s back=%s"
+			% [
+				count,
+				str(mt.keys()),
+				str(
+					(
+						_bm.get("roads").bar.get("_status").text
+						if _bm.get("roads").bar.get("_status")
+						else ""
+					)
+				),
+				TestKarte.dir(),
+				str(back.terrain.keys() if back else "null"),
+			]
+		)
+	)
 	_check("gespeichert mit wasserbau", back != null and back.terrain.has("wasserbau"))
 	_check(
 		"Merkmal wasserbau",

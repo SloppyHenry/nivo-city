@@ -197,6 +197,17 @@ func _overview(name: String) -> Array:
 	await _frames(60)
 	var fps := 60.0 / (float(Time.get_ticks_usec() - t0) / 1e6)
 	var calls := BuildStats.draw_calls(_bm.get("_sv"))
+	print(
+		(
+			"BEWUCHS DIAG %s process_ms=%.2f nodes=%d objects=%d"
+			% [
+				name,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			]
+		)
+	)
 	await _shot("uebersicht_" + name)
 	return [fps, calls]
 
