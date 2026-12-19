@@ -1,9 +1,10 @@
 //! Map check of the editor (counterpart of `MapCheck` in `src/build/maps/`): loose ends,
 //! separate network parts, steep streets, tight curves, buildings without street or in the
-//! water, streets in the water, player start, stops and tunnels. Input comes packed from
+//! water, streets in the water, player start, stops, tunnels, zones and no-go areas. Input comes packed from
 //! `MapCheckPack`; the output is five floats per finding (kind, x, z, a, b), the German text
 //! is made in GDScript (`MapCheckText`).
 
+mod areas;
 mod index;
 mod input;
 mod net;
@@ -11,6 +12,8 @@ mod place;
 mod shape;
 mod water;
 
+#[cfg(test)]
+mod areas_tests;
 #[cfg(test)]
 mod tests;
 
@@ -50,6 +53,9 @@ pub fn check(inp: &Input) -> Vec<input::Finding> {
     place::houses(inp, &idx, &mut out);
     place::stops(inp, &idx, &mut out);
     place::tunnels(inp, &deg, &mut out);
+    areas::starts(inp, &mut out);
+    areas::zone_streets(inp, &idx, &mut out);
+    areas::zone_overlaps(inp, &mut out);
     out.list
 }
 
@@ -156,6 +162,14 @@ fn unpack(d: &VarDictionary) -> Input {
             .get("tunnels")
             .and_then(|v| v.try_to::<bool>().ok())
             .unwrap_or(false),
+        zones: areas::unpack(&floats(d, "zones"), &ints(d, "zone_counts")),
+        blocked: areas::unpack(&floats(d, "blocked"), &ints(d, "blocked_counts")),
+        starts: floats(d, "starts")
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| [c[0], c[1]])
+            .collect(),
     }
 }
 

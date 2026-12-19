@@ -7,6 +7,8 @@ var panel: ReadyPanel
 var budget: BudgetBar
 var start_tool: PlayerStartTool
 var stop_tool: StopTool
+## Zones, special places and further starts ([BuildAreas]).
+var areas := BuildAreas.new()
 var pad: BuildPad
 var pad_cursor: PadCursor
 var toast: MapCheckToast
@@ -54,6 +56,9 @@ func setup(ctx: BuildB6Context) -> void:
 	stop_tool = StopTool.new()
 	stop_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
 	stop_tool.message.connect(ctx.dock.set_status)
+	areas.setup(ctx, _ground)
+	areas.starts_changed.connect(func() -> void: start_tool.restore(MapState.capture(_map)))
+	ctx.history.changed.connect(areas.refresh)
 	budget.refresh(_map, _generated_count)
 	_setup_pad(ctx)
 
@@ -159,12 +164,14 @@ func set_tool(id: StringName) -> void:
 	if start_tool != null:
 		start_tool.set_active(id == &"start")
 		stop_tool.set_active(id == &"stop")
+	areas.set_tool(id)
 
 
 func set_build_visible(on: bool) -> void:
 	if start_tool != null:
 		start_tool.set_build_visible(on)
 		stop_tool.set_build_visible(on)
+	areas.set_build_visible(on)
 
 
 func tick(delta: float, mode: BuildSwitch.Mode) -> void:
@@ -191,6 +198,7 @@ func restore(state: Dictionary) -> void:
 	if start_tool != null:
 		start_tool.restore(state)
 		stop_tool.restore(state)
+	areas.restore(state)
 
 
 ## B/pad B: closes open dialogs first, then cancels the running tool.
@@ -204,6 +212,8 @@ func cancel_tool() -> void:
 	if start_tool != null:
 		start_tool.set_active(false)
 		stop_tool.set_active(false)
+	areas.zones.cancel()
+	areas.places.cancel()
 	_run(_cancel_tool)
 
 
@@ -243,7 +253,7 @@ func handle_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		start_tool.motion(event)
 		stop_tool.motion(event)
-	return start_tool.input(event) or stop_tool.input(event)
+	return areas.handle_input(event) or start_tool.input(event) or stop_tool.input(event)
 
 
 func _on_play() -> void:

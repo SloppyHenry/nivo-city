@@ -31,11 +31,12 @@ pub fn threshold(total_rain: f32, rivers: f32) -> f32 {
     (total_rain * 0.02 / (0.12 + rivers * rivers)).max(150.0)
 }
 
-/// Traces all rivers. `lake[i]` = lake index or -1, `h` the real heights.
+/// Traces all rivers. `lake[i]` = lake index, -2 on the dry rest of a lake basin (no
+/// source there), -1 elsewhere; `h` the real heights.
 pub fn trace(f: &Field, h: &[f32], flow: &Flow, lake: &[i32], limit: f32) -> Vec<Course> {
     let n = f.len();
     let channel: Vec<bool> = (0..n)
-        .map(|i| flow.acc[i] >= limit && lake[i] < 0)
+        .map(|i| flow.acc[i] >= limit && lake[i] == -1)
         .collect();
     let mut has_up = vec![false; n];
     for (&is_channel, &d) in channel.iter().zip(&flow.down) {

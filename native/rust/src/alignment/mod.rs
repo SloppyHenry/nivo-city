@@ -15,9 +15,9 @@ mod tests;
 
 use godot::prelude::*;
 
-pub use design::{fillet, tangent_arc};
-pub use element::{Element, Pose, end, length, sample};
-pub use fit::{fit, wrap};
+use design::{fillet, tangent_arc};
+use element::{Element, Pose, end, sample};
+use fit::fit;
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]

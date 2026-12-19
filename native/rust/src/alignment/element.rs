@@ -51,14 +51,6 @@ impl Element {
         }
     }
 
-    /// Curvature at distance `s` from the start.
-    pub fn k_at(&self, s: f64) -> f64 {
-        if self.len <= 0.0 {
-            return self.k1;
-        }
-        self.k0 + (self.k1 - self.k0) * (s / self.len)
-    }
-
     /// Heading change from the start (after `turn`) to distance `s`.
     pub fn dh(&self, s: f64) -> f64 {
         let dk = if self.len > 0.0 {
