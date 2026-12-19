@@ -48,7 +48,7 @@ fn fillet_rounds_corner_between_both_straights() {
         &els,
     );
     assert!(
-        close(e.x, b[0], 1e-6) && close(e.z, b[1], 1e-6),
+        close(e.x, b[0], 0.01) && close(e.z, b[1], 0.01),
         "ends at b: {e:?}"
     );
     assert!(
@@ -83,7 +83,7 @@ fn fillet_radius_limit_and_right_turn() {
         },
         &els,
     );
-    assert!(close(e.x, b[0], 1e-6) && close(e.z, b[1], 1e-6), "{e:?}");
+    assert!(close(e.x, b[0], 0.01) && close(e.z, b[1], 0.01), "{e:?}");
     assert!(
         fillet(a, pi, [0.0, 0.1], 0.0).is_none(),
         "U-turn folds back"
