@@ -191,3 +191,30 @@ func test_houses_may_stay_over_a_tunnel_but_not_at_the_mouth() -> void:
 		mouth = mouth or Geometry2D.is_point_in_polygon(Vector2(55, 0), z)
 	assert_false(over_tunnel, "über dem Tunnel bleibt Platz für Häuser")
 	assert_true(mouth, "am Tunnelmund nicht")
+
+
+func test_portal_model_by_width_and_style() -> void:
+	var p := TunnelPortalModel.path(8.0, "beton", false)
+	assert_true(p.ends_with("portal_beton_8.glb"), p)
+	assert_true(
+		TunnelPortalModel.path(5.0, "naturstein", false).ends_with("_6.glb"), "nächstbreiteres"
+	)
+	assert_true(TunnelPortalModel.path(30.0, "beton", false).ends_with("_24.glb"), "breitestes")
+	assert_true(TunnelPortalModel.path(4.5, "beton", true).ends_with("_4_5_winter.glb"), "Winter")
+	assert_eq(TunnelPortalModel.path(8.0, "glas", false), "", "ohne Modell leer")
+	assert_almost_eq(TunnelPortalModel.depth(p), 2.0, 0.01, "Röhre ab dem Anschluss")
+	assert_true(TunnelPortalModel.open_half(p, 0.0) > 4.0, "Öffnung aus der Laibung")
+
+
+func test_portal_style_survives_save_and_load() -> void:
+	var seg := {
+		"id": 0, "a": 0, "b": 1, "class": "GRID", "kind": "strasse", "name": "", "points": []
+	}
+	TunnelPortal.set_style(seg, TunnelPortal.STONE)
+	assert_eq(str(seg[TunnelPortal.KEY]), "naturstein")
+	assert_eq(TunnelPortal.style_of(seg), TunnelPortal.STONE)
+	assert_eq(StreetKind.key_errors(seg).size(), 0, "gültig")
+	seg[TunnelPortal.KEY] = "holz"
+	assert_eq(StreetKind.key_errors(seg).size(), 1, "Unsinn abgelehnt")
+	TunnelPortal.set_style(seg, TunnelPortal.AUTO)
+	assert_false(seg.has(TunnelPortal.KEY), "Auto ohne Schlüssel")

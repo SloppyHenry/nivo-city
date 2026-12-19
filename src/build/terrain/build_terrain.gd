@@ -204,7 +204,9 @@ func on_roads_rebuilt(lines: Array) -> void:
 ## Plan of the fine stage and the tunnel mouths for the terrain.
 func _view_plan() -> void:
 	view.fine_plan = _roads.editor.plan
-	view.set_portals(TunnelPortal.of_plan(view.fine_plan, field))
+	var idx := view.fine_plan.kind_index
+	view.set_portals(idx.portals if idx != null else [])
+	view.set_kit(idx)
 
 
 ## Undo/redo: reloads the grid from the map if the terrain differs.
