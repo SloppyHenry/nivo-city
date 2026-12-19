@@ -112,6 +112,9 @@ static func early(m: BuildMode, event: InputEvent) -> bool:
 		return true
 	if BuildDockPad.capture(m.dock, event):
 		return true
+	if m.b6.pad != null and m.b6.pad.owns(event):
+		m.b6.pad.handle(event, m.mode)  # a dialog: one move or press per pad event
+		return true
 	return early_shortcut(event, m.get_viewport()) and m.input_handler.handle(event, m.mode)
 
 

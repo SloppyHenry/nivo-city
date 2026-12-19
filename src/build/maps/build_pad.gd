@@ -192,19 +192,12 @@ func _root() -> Control:
 
 
 func _press_focused() -> bool:
-	var root := _root()
-	if root == null:
-		return false
-	var focused: Control = root.get_viewport().gui_get_focus_owner() as Control
-	if focused != null and root.is_ancestor_of(focused):
-		return true  # Godot presses it itself through ui_accept (A), once
-	focus_first(root)
-	focused = root.get_viewport().gui_get_focus_owner()
-	if focused is Button and not (focused as Button).disabled:
-		BuildDockPad.ate_a(dock)
-		(focused as Button).pressed.emit()
-		return true
-	return false
+	return PadDialog.press(_root())
+
+
+## True for a pad button an open dialog takes before the GUI ([method PadDialog.owns]).
+func owns(event: InputEvent) -> bool:
+	return active and PadDialog.owns(event, _root())
 
 
 func _cycle_tool(step: int) -> void:

@@ -231,6 +231,8 @@ func _test_ready() -> void:
 	if jump != null:
 		jump.grab_focus()
 		_check("Fund-Zeile hat Fokus", root.gui_get_focus_owner() == jump)
+		await _one_step(_panel as Control)
+		jump.grab_focus()
 		var status := await _button(JOY_BUTTON_A)
 		await _frames(30)
 		_check("A fährt zum Fund", before.distance_to(_cam.get("target")) > 0.5, status)
@@ -275,3 +277,14 @@ func _shot() -> void:
 		print("B6 PAD hinweis: headless ohne Bild, kein Screenshot")
 		return
 	img.save_png("res://.tmp/shots/b6_gamepad.png")
+
+
+## D-pad right in a dialog moves the focus by exactly one element (BuildPad, not ui_right too).
+func _one_step(root: Control) -> void:
+	var list: Array = PadMath.focus_list(root)
+	var at := list.find(root.get_viewport().gui_get_focus_owner())
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	var now := list.find(root.get_viewport().gui_get_focus_owner())
+	_check(
+		"D-Pad rechts im Dialog = ein Schritt", now == (at + 1) % list.size(), "%d→%d" % [at, now]
+	)
