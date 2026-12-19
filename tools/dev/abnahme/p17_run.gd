@@ -2,6 +2,8 @@ extends SceneTree
 ## Shared steps of the package 17 window test ([code]p17_karte_einstellungen.gd[/code]): frames,
 ## checks, mouse clicks, keys and real gamepad events (like b6_pad_test), menu entries, pictures.
 
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
+
 var bm: Node = null
 var ok := 0
 var total := 0
@@ -70,8 +72,8 @@ func press(node: Control) -> void:
 
 ## Index of the "Karte" menu entry whose callback key is [param key].
 func entry_index(key_name: String) -> int:
-	for i: int in BuildDockFrame.MAP_MENU.size():
-		if BuildDockFrame.MAP_MENU[i][2] == key_name:
+	for i: int in Spaet.of("BuildDockFrame").MAP_MENU.size():
+		if Spaet.of("BuildDockFrame").MAP_MENU[i][2] == key_name:
 			return i
 	return -1
 
@@ -95,15 +97,11 @@ func menu_mouse(key_name: String) -> bool:
 func menu_pad(key_name: String) -> bool:
 	await joy(JOY_BUTTON_START)
 	var menu := root.find_child("KarteMenue", true, false) as MenuButton
-	if menu != null and not menu.get_popup().visible:
-		# BuildPad misses the Start release while the popup is open and skips the next press
-		# (reported to the gamepad work); a second press opens the menu.
-		await joy(JOY_BUTTON_START)
 	if menu == null or not menu.get_popup().visible:
 		return false
 	var popup := menu.get_popup()
 	var want := entry_index(key_name)
-	for i: int in 2 * BuildDockFrame.MAP_MENU.size():
+	for i: int in 2 * Spaet.of("BuildDockFrame").MAP_MENU.size():
 		if popup.get_focused_item() == want:
 			break
 		await joy(JOY_BUTTON_DPAD_DOWN, 6)

@@ -71,6 +71,12 @@ static func _street_bar(test: Object, dock: Node) -> void:
 	dock.emit_signal("tool_selected", &"street")
 	await test.call("_frames", 10)
 	await test.call("_button", JOY_BUTTON_DPAD_DOWN)
+	var curve: Button = await _to(
+		test, dock, func(c: Control) -> bool: return c is Button and c.text == "Kurve"
+	)
+	test.call("_check", "Steuerkreuz erreicht „Kurve“", curve != null)
+	await test.call("_button", JOY_BUTTON_A)
+	test.call("_check", "A wählt „Kurve“", curve != null and curve.button_pressed)
 	await _to(test, dock, func(c: Control) -> bool: return c is Button and c.text == "Raster")
 	await test.call("_button", JOY_BUTTON_A)
 	var types: OptionButton = await _to(

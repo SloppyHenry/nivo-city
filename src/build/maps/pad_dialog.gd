@@ -28,7 +28,5 @@ static func press(root: Control) -> bool:
 	var b := focused as BaseButton
 	if b == null or b.disabled:
 		return false
-	if b.toggle_mode:
-		b.button_pressed = not b.button_pressed
-	b.pressed.emit()
+	PadControls.activate(b)
 	return true

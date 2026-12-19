@@ -1,6 +1,8 @@
 extends RefCounted
 ## Parts of the package 17 window test; [param t] is the running [code]p17_run.gd[/code].
 
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
+
 
 static func _node(dlg: Node, path: String) -> Control:
 	return dlg.get_node_or_null(path) as Control
@@ -13,7 +15,10 @@ static func _row_button(dlg: Node, key: String, forward: bool) -> Control:
 static func _play(t: Object) -> bool:
 	var bm: Node = t.bm
 	for i: int in 900:
-		if bm.get("mode") == BuildSwitch.Mode.SPIELEN and not WorldLoadScreen.is_active():
+		if (
+			bm.get("mode") == Spaet.of("BuildSwitch").Mode.SPIELEN
+			and not Spaet.of("WorldLoadScreen").is_active()
+		):
 			await t.frames(30)
 			return true
 		await t.frames(1)
@@ -23,10 +28,10 @@ static func _play(t: Object) -> bool:
 static func _back(t: Object) -> void:
 	await t.key(KEY_B)
 	for i: int in 200:
-		if t.bm.get("mode") == BuildSwitch.Mode.BAUEN:
+		if t.bm.get("mode") == Spaet.of("BuildSwitch").Mode.BAUEN:
 			break
 		await t.frames(1)
-	if t.bm.get("mode") != BuildSwitch.Mode.BAUEN:
+	if t.bm.get("mode") != Spaet.of("BuildSwitch").Mode.BAUEN:
 		print("P17 Hinweis: B führte nicht zurück, enter_build")
 		t.bm.call("enter_build")
 	await t.frames(30)
@@ -61,7 +66,7 @@ static func settings(t: Object) -> void:
 		"Pad: Start öffnet das Menü, Eintrag mit A", await t.menu_pad("settings") and dlg.visible
 	)
 	await t.frames(4)
-	var list := PadMath.focus_list(dlg)
+	var list := Spaet.of("PadMath").focus_list(dlg)
 	var first := list.find(t.root.gui_get_focus_owner())
 	await t.joy(JOY_BUTTON_DPAD_RIGHT)
 	var next := list.find(t.root.gui_get_focus_owner())
@@ -93,14 +98,14 @@ static func _apply_edge(t: Object, kind_steps: int, pad: bool) -> void:
 
 static func border(t: Object) -> void:
 	var bm: Node = t.bm
-	var field: HeightField = bm.get("terrain").get("field")
+	var field: Object = bm.get("terrain").get("field")
 	var area := field.area()
 	var edge_x := area.position.x + field.cell
 	var mid := area.get_center()
 	var before := field.height_at(edge_x, mid.y)
 	await _apply_edge(t, 1, false)
 	var view: MapEdgeView = t.root.find_child("Kartenrand", true, false)
-	t.check("Maus: Rand Meer", MapEdge.kind(bm.get("map").get("edge")) == "meer")
+	t.check("Maus: Rand Meer", Spaet.of("MapEdge").kind(bm.get("map").get("edge")) == "meer")
 	t.check(
 		"Meer: Rand unter Wasser",
 		field.height_at(edge_x, mid.y) < HeightField.SEA_LEVEL,
@@ -118,10 +123,10 @@ static func border(t: Object) -> void:
 	t.check("Rückgängig: Rand weg", bm.get("map").get("edge").is_empty())
 	t.check("Rückgängig: Gelände zurück", absf(field.height_at(edge_x, mid.y) - before) < 0.01)
 	await _apply_edge(t, 2, true)
-	t.check("Pad: Rand Berge", MapEdge.kind(bm.get("map").get("edge")) == "berge")
+	t.check("Pad: Rand Berge", Spaet.of("MapEdge").kind(bm.get("map").get("edge")) == "berge")
 	await t.shot("rand_berge")
 	await _apply_edge(t, 1, false)
-	t.check("Maus: Rand Dunst", MapEdge.kind(bm.get("map").get("edge")) == "dunst")
+	t.check("Maus: Rand Dunst", Spaet.of("MapEdge").kind(bm.get("map").get("edge")) == "dunst")
 	await t.shot("rand_dunst")
 	await _soft_border(t, area)
 
@@ -161,14 +166,14 @@ static func _soft_border(t: Object, area: Rect2) -> void:
 static func here(t: Object) -> void:
 	var bm: Node = t.bm
 	var map: MapData = bm.get("map")
-	var s := MapGeometry.nearest_street(map, map.bounds.get_center(), true)
+	var s := Spaet.of("MapGeometry").nearest_street(map, map.bounds.get_center(), true)
 	var on_street: Vector2 = s["pos"]
 	await t.look(on_street + Vector2(3.0, 0.0), 140.0)
 	await t.key(KEY_B, true)
 	t.check("Umschalt+B: Probelauf", await _play(t))
 	t.check(
 		"Hier: im Auto auf der Straße",
-		BuildPlayer.last_here.get("kind") == ProbeStart.Kind.CAR,
+		BuildPlayer.last_here.get("kind") == Spaet.of("ProbeStart").Kind.CAR,
 		str(BuildPlayer.last_here)
 	)
 	await t.shot("hier_auto")
@@ -179,7 +184,7 @@ static func here(t: Object) -> void:
 		back.distance_to(on_street + Vector2(3.0, 0.0)) < 1.0,
 		str(back)
 	)
-	var field: HeightField = bm.get("terrain").get("field")
+	var field: Object = bm.get("terrain").get("field")
 	var off := _off_street(map, field)
 	for dx: int in range(-2, 3):
 		for dz: int in range(-2, 3):
@@ -188,8 +193,8 @@ static func here(t: Object) -> void:
 	await t.look(off, 140.0)
 	# The test run rebuilds the terrain from the map, so the water cells set here are checked
 	# right away against the live grid.
-	var c := ProbeStart.checks(map, field, null)
-	var dry := ProbeStart.choose(off, c["blocked"], c["street"])
+	var c := Spaet.of("ProbeStart").checks(map, field, null)
+	var dry := Spaet.of("ProbeStart").choose(off, c["blocked"], c["street"])
 	var dry_pos: Vector2 = dry["pos"]
 	t.check(
 		"Hier: aus dem Wasser verschoben",
@@ -199,7 +204,7 @@ static func here(t: Object) -> void:
 	t.check("Pad: Hier starten im Menü", await t.menu_pad("here") and await _play(t))
 	t.check(
 		"Hier: zu Fuß",
-		BuildPlayer.last_here.get("kind") == ProbeStart.Kind.FOOT,
+		BuildPlayer.last_here.get("kind") == Spaet.of("ProbeStart").Kind.FOOT,
 		str(BuildPlayer.last_here)
 	)
 	await t.shot("hier_fuss")
@@ -211,7 +216,7 @@ static func _off_street(map: MapData, field: HeightField) -> Vector2:
 	var area := field.area().grow(-300.0)
 	for i: int in 900:
 		var p := area.position + Vector2(fmod(i * 97.0, area.size.x), fmod(i * 61.0, area.size.y))
-		var s := MapGeometry.nearest_street(map, p, true)
+		var s := Spaet.of("MapGeometry").nearest_street(map, p, true)
 		if s.is_empty() or (s["pos"] as Vector2).distance_to(p) > 60.0:
 			return p
 	return area.position
