@@ -3,7 +3,7 @@ extends RefCounted
 ## Generated geometry of the water structures (no models needed): wall face and crest of
 ## shore walls and quays, bollards and the glowing edge of a quay, the dam body with a walkable
 ## crest (optionally a road), and the water sheet of a harbour basin. Every surface is built in
-## pieces of [constant PIECE] m so a modelled piece ([method model_path]) can replace it later.
+## pieces of [constant PIECE] m so modelled pieces ([WorksModels]) can replace it.
 ## Heights are world heights minus [constant TerrainMesh.SINK] like the terrain.
 
 ## Length of one piece along a wall or dam in m.
@@ -15,16 +15,6 @@ const BOLLARD := Vector2(0.45, 0.7)
 const WALL_TOP := 1.0
 const DAM_TOP := 8.0
 const ROAD := 6.0
-## Planned models per kind and piece length.
-const MODEL := "res://resources/models/wasserbau/%s_%d.glb"
-
-
-## Model for [param kind] ("mauer", "kai", "staumauer", "poller") and piece length, else "".
-static func model_path(kind: String, length: int = 8) -> String:
-	var p := MODEL % [kind, length]
-	return p if ResourceLoader.exists(p) else ""
-
-
 ## Wall face and crest along [param w] (shore wall, quay; also the closed edges of a basin).
 ## Returns [stone surface (SurfaceTool), glow surface (SurfaceTool or null)].
 static func wall(w: Dictionary) -> Array:
@@ -41,7 +31,7 @@ static func wall(w: Dictionary) -> Array:
 		var a := pts[i]
 		var b := pts[(i + 1) % pts.size()]
 		# Water side: basins inside the polygon, walls opposite the land side.
-		var out := _water_dir(w, a, b)
+		var out := water_dir(w, a, b)
 		var n := ceili(a.distance_to(b) / PIECE)
 		for k: int in n:
 			var p := a.lerp(b, float(k) / n)
@@ -105,7 +95,7 @@ static func basin_water(w: Dictionary) -> Array:
 	return a
 
 
-static func _water_dir(w: Dictionary, a: Vector2, b: Vector2) -> Vector2:
+static func water_dir(w: Dictionary, a: Vector2, b: Vector2) -> Vector2:
 	var d := (b - a).normalized()
 	var left := Vector2(-d.y, d.x)
 	if str(w["art"]) == "becken":
