@@ -89,7 +89,7 @@ static func border(t: Object) -> void:
 	var mid := area.get_center()
 	var before := field.height_at(edge_x, mid.y)
 	await _apply_edge(t, 1, false)
-	var view: MapEdgeView = bm.find_child("Kartenrand", true, false)
+	var view: MapEdgeView = t.root.find_child("Kartenrand", true, false)
 	t.check("Maus: Rand Meer", MapEdge.kind(bm.get("map").get("edge")) == "meer")
 	t.check(
 		"Meer: Rand unter Wasser",
@@ -99,7 +99,7 @@ static func border(t: Object) -> void:
 	t.check(
 		"Meer: Fernkulisse",
 		view != null and view.part_names().has("FernMeer"),
-		str([view.part_names(), view.area, view.can_process()] if view else [])
+		str(view.part_names() if view else [])
 	)
 	await t.look(Vector2(area.position.x + 220.0, mid.y), 160.0)
 	await t.shot("rand_meer")
