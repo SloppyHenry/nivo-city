@@ -76,6 +76,8 @@ func _run() -> void:
 	await _key(KEY_Z, true)
 	await _idle()
 	_check("Rückgängig nimmt Karte zurück", _bm.get("map").greenery_objects.size() == n2)
+	# Baseline again here: streets (bridge kit) have finished loading by now.
+	base = await _overview("ohne_karte")
 	await _key(KEY_Y, true)
 	await _idle()
 	var filled := await _overview("gefuellt")
@@ -86,8 +88,8 @@ func _run() -> void:
 		)
 	)
 	_check(
-		"Übersicht ohne merklichen Verlust (>= 70 %)",
-		filled[0] >= base[0] * 0.7,
+		"Übersicht ohne merklichen Verlust (>= 90 %)",
+		filled[0] >= base[0] * 0.9,
 		"%.1f / %.1f" % [filled[0], base[0]]
 	)
 	WasserPfad.look(_bm.get("cam"), t.field, mid, 90.0)
