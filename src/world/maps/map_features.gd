@@ -23,15 +23,7 @@ const ENVIRONMENT := "umgebung"
 const EDGE := "rand"
 ## Features this game understands; new content adds a name here.
 const KNOWN: Array[String] = [
-	PROFILE,
-	BUILT_KIND,
-	WATER,
-	ZONES,
-	PLACES,
-	STARTS,
-	ENVIRONMENT,
-	EDGE,
-	SegmentTrasse.FEATURE
+	PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, ENVIRONMENT, EDGE, SegmentTrasse.FEATURE
 ]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
