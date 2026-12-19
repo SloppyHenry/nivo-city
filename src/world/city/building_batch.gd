@@ -14,7 +14,7 @@ const SCHNEE := "_schnee"
 ## shadow, mid or snow-cap node; drawn up to this distance (m, plus the tile spread).
 const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
 ## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
-const PLANT_TILE := 480.0
+const PLANT_TILE := 240.0
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -121,7 +121,7 @@ static func plant_tile(p: Vector3) -> Vector2i:
 static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
 	var c := LodSwitch.center_of(xfs)
 	var spread := LodSwitch.radius_of(xfs, c)
-	var switch := BuildingAssets.fern_ab(key) + spread
+	var switch := BuildingAssets.fern_ab(key) + spread * 0.5
 	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
 	var near := _add(city, label, BuildingAssets.near_mesh(key), xfs)
 	_range(near, 0.0, minf(switch, end))
