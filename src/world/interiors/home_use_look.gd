@@ -14,10 +14,12 @@ const SEAT_Y := 0.0
 
 
 ## Shows piece [param node] with use [param use] switched [param on].
-static func show(node: Node3D, use: String, on: bool) -> void:
+static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> void:
 	match use:
 		"lampe":
-			_light(node, NeonPalette.LAMP_WARM, LAMP_ENERGY, LAMP_RANGE, on)
+			var color := HomeMood.color_of(str(mood.get("farbe", "warm")))
+			var energy := LAMP_ENERGY * float(mood.get("hell", 70)) / 70.0
+			_light(node, color, energy, LAMP_RANGE, on)
 		"radio":
 			_light(node, NeonPalette.NEON_PINK, RADIO_ENERGY, 1.5, on)
 		"fernseher":
@@ -31,12 +33,12 @@ static func _light(node: Node3D, color: Color, energy: float, reach: float, on: 
 			return
 		l = OmniLight3D.new()
 		l.name = LIGHT
-		l.light_color = color
-		l.light_energy = energy
 		l.omni_range = reach
 		l.shadow_enabled = false
 		l.position = Vector3(0.0, _top(node) * 0.85, 0.0)
 		node.add_child(l)
+	l.light_color = color
+	l.light_energy = energy
 	l.visible = on
 
 

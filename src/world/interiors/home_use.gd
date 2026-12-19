@@ -128,7 +128,11 @@ func apply_state(state: Dictionary) -> void:
 		var node := home.furnishing.piece_nodes[uid] as Node3D
 		if node != null and is_instance_valid(node):
 			var piece: Dictionary = node.get_meta("piece", {})
-			HomeUseLook.show(node, str(usage.get(str(piece.get("teil", "")), "")), uid in on)
+			var teil := str(piece.get("teil", ""))
+			var mood := HomeMood.light_of(state, uid)
+			HomeUseLook.show(node, str(usage.get(teil, "")), uid in on, mood)
+			if teil.contains("neonschild"):
+				HomeMood.show_sign(node, state, uid)
 	_poses(state.get("belegt", {}))
 
 

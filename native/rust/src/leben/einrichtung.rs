@@ -528,6 +528,10 @@ fn anwenden_mit(
         "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
         "licht" => super::einrichtung_licht::licht_setzen(stand, aktion).map(|()| (0, 0))?,
         "schild" => super::einrichtung_licht::schild_setzen(stand, aktion).map(|()| (0, 0))?,
+        "szene" => {
+            let name = aktion.get("name").and_then(Value::as_str).unwrap_or("");
+            super::einrichtung_licht::szene(stand, &name.trim().to_lowercase()).map(|()| (0, 0))?
+        }
         "szene_speichern" => {
             super::einrichtung_licht::szene_speichern(stand, aktion).map(|()| (0, 0))?
         }
