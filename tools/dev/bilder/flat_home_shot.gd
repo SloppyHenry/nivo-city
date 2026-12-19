@@ -55,6 +55,21 @@ func _run() -> void:
 	cam.make_current()
 	room.set_ceiling_visible(false)
 	await _snap("wohnung_gekauft.png")
+	var fh := FlatHome.new()
+	fh.editor = HomeEditor.new()
+	add_child(fh)
+	fh._frame = frame
+	fh.pets_source = func() -> Array:
+		return [
+			{"id": "t1", "art": "hund", "name": "Bello", "fell": 0, "ort": "daheim"},
+			{"id": "t2", "art": "katze", "name": "Mimi", "fell": 0, "ort": "daheim"}
+		]
+	fh._show_pets(stand)
+	cam.position = Vector3(size.x * 0.5, 9.0, size.z * 0.5 + 0.5)
+	cam.look_at(Vector3(size.x * 0.5, 0.0, size.z * 0.5), Vector3.BACK)
+	await _snap("wohnung_haustier.png")
+	cam.position = Vector3(size.x * 0.5, 6.5, -1.5)
+	cam.look_at(Vector3(size.x * 0.5, 0.0, size.z * 0.55), Vector3.UP)
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var editor := HomeEditor.new()

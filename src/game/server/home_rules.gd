@@ -160,11 +160,28 @@ static func station(homes: Dictionary, key: String) -> String:
 
 ## Home value of home [param key] with the goals of [param player] (`einrichtung_wert.rs`):
 ## `{gesamt, stufe, teile, bereiche, tipps, sterne, bewertungen, ziele, wirkung}`.
-static func home_value(homes: Dictionary, key: String, player: String) -> Dictionary:
+## [param pets] is the owner's pet view ([method PetRules.view]); pets at home add points.
+static func home_value(
+	homes: Dictionary, key: String, player: String, pets: Dictionary = {}
+) -> Dictionary:
 	if not available() or not ClassDB.class_has_method(NATIVE, &"home_value"):
 		return {}
 	var raw := JSON.stringify(homes)
-	return _parse(ClassDB.class_call_static(NATIVE, &"home_value", raw, key, player))
+	var text: Variant = ClassDB.class_call_static(
+		NATIVE, &"home_value", raw, key, player, JSON.stringify(pets)
+	)
+	return _parse(text)
+
+
+## Free floor spots `[[x, z], ...]` (room coordinates) for up to [param count] pets at home in
+## the room of [param stand] (`einrichtung_haustier.rs`).
+static func pet_spots(stand: Dictionary, count: int) -> Array:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"pet_spots"):
+		return []
+	var data: Variant = JSON.parse_string(
+		str(ClassDB.class_call_static(NATIVE, &"pet_spots", JSON.stringify(stand), count))
+	)
+	return data if data is Array else []
 
 
 ## Daily offer, collection overview and trophies of [param player] on day [param day]

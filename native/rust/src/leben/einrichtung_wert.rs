@@ -142,12 +142,17 @@ pub fn mit_besuch(stand: &WohnungStand) -> Value {
     v["sterne"] = json!(bewertung(stand) as f64 / 10.0);
     v["bewertungen"] = json!(stand.bewertungen.len());
     let g = v["gesamt"].as_i64().unwrap_or(0);
+    v["wirkung"] = wirkung(g);
+    v
+}
+
+/// What home value `g` does: rest bonus, premium and standing.
+pub fn wirkung(g: i64) -> Value {
     let (prozent, sekunden) = erholung(g);
-    v["wirkung"] = json!({
+    json!({
         "erholung_prozent": prozent, "erholung_sekunden": sekunden,
         "aufschlag": aufschlag(g), "besuch_ruf": besuch_ruf(g),
-    });
-    v
+    })
 }
 
 /// Just the number.

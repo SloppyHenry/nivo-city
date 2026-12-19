@@ -13,7 +13,7 @@ const SECONDS_PER_DAY := 86400
 ## [param reply] (`stand.wohnwert`, and the player's templates `stand.vorlagen`; not stored:
 ## the rules drop both when reading).
 static func attach(core: ServerCore, reply: Dictionary, key: String, player_id: String) -> void:
-	var value := HomeRules.home_value(core.homes_state, key, player_id)
+	var value := value_of(core, key, player_id)
 	if not value.is_empty() and reply.get("stand") is Dictionary:
 		(reply["stand"] as Dictionary)["wohnwert"] = value
 		var all: Dictionary = core.homes_state.get("vorlagen", {})
@@ -22,6 +22,15 @@ static func attach(core: ServerCore, reply: Dictionary, key: String, player_id: 
 		(reply["stand"] as Dictionary)["sammlung"] = HomeRules.collection(
 			core.homes_state, player_id, day
 		)
+
+
+## Home value of [param key] for [param owner_id] with the pets that live there.
+static func value_of(core: ServerCore, key: String, owner_id: String) -> Dictionary:
+	var rec := core.record(owner_id)
+	var pets := {}
+	if rec != null and PetRules.available():
+		pets = PetRules.view(rec.tiere, int(core.wall_clock.call()))
+	return HomeRules.home_value(core.homes_state, key, owner_id, pets)
 
 
 ## Pays the reward of every goal in [param goals] `[{id, name, belohnung}]`.
@@ -41,7 +50,7 @@ static func pay_goals(core: ServerCore, player: PlayerRecord, goals: Array) -> A
 
 ## Rest bonus for sleeping in home [param key]; returns its text ("" without effect).
 static func rest(core: ServerCore, player: PlayerRecord, key: String) -> String:
-	var value := HomeRules.home_value(core.homes_state, key, player.id)
+	var value := value_of(core, key, player.id)
 	var effect: Dictionary = value.get("wirkung", {})
 	var percent := int(effect.get("erholung_prozent", 0))
 	if percent <= 0:

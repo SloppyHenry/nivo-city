@@ -15,6 +15,7 @@ pub mod einrichtung;
 mod einrichtung_auf;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
+pub mod einrichtung_haustier;
 mod einrichtung_lager;
 pub mod einrichtung_licht;
 mod einrichtung_node;

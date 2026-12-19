@@ -61,6 +61,7 @@ static func _flat(interiors: InteriorGame, client: GameClient, hud: Node) -> Fla
 	flat.hud = hud as CanvasLayer
 	flat.avatar_source = func() -> AvatarController: return interiors.avatar()
 	flat.cash_source = func() -> int: return client.state.cash
+	flat.pets_source = func() -> Array: return client.state.pets.get("liste", [])
 	interiors.add_child(flat)
 	(hud if hud != null else interiors).add_child(flat.hint)
 	interiors.flats.flat_changed.connect(flat.on_flat)

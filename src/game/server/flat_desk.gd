@@ -50,7 +50,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 ## Percent more on rent and sale for the furnishing of [param address] (its home value).
 static func premium_of(core: ServerCore, player_id: String, address: String) -> int:
 	var key := "%s|%s" % [player_id, address]
-	var value := HomeRules.home_value(core.homes_state, key, player_id)
+	var value := HomeValueDesk.value_of(core, key, player_id)
 	return int((value.get("wirkung", {}) as Dictionary).get("aufschlag", 0))
 
 

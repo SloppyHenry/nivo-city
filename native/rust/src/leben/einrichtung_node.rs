@@ -266,12 +266,13 @@ impl HomeNative {
     /// Home value of home `key` (`einrichtung_wert::mit_besuch`) with the goals of `player`:
     /// `{gesamt, stufe, teile, bereiche, tipps, sterne, bewertungen, ziele}`; `{}` without home.
     #[func]
-    fn home_value(raw: GString, key: GString, player: GString) -> GString {
+    fn home_value(raw: GString, key: GString, player: GString, pets: GString) -> GString {
         let w = parse(&raw);
         let Some(st) = w.eintraege.get(&key.to_string()) else {
             return encode(&json!({}));
         };
         let mut v = super::einrichtung_wert::mit_besuch(st);
+        super::einrichtung_haustier::mit_tieren(&mut v, &value(&pets));
         let schon = w
             .ziele
             .get(&player.to_string())
@@ -279,6 +280,18 @@ impl HomeNative {
             .unwrap_or_default();
         v["ziele"] = super::einrichtung_ziele::uebersicht(&schon);
         encode(&v)
+    }
+
+    /// Spots for up to `n` pets at home in the room of `stand`: `[[x, z], ...]`.
+    #[func]
+    fn pet_spots(stand: GString, n: i64) -> GString {
+        let w = einrichtung::lesen(&json!({"eintraege": {"x": value(&stand)}}));
+        let spots = w
+            .eintraege
+            .get("x")
+            .map(|s| super::einrichtung_haustier::plaetze(s, n.clamp(0, 6) as usize))
+            .unwrap_or_default();
+        encode(&json!(spots))
     }
 
     /// Daily offer, collection overview and trophies of `player` on day `day`

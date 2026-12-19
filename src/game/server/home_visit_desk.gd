@@ -119,7 +119,7 @@ static func _state(
 
 
 static func _standing(core: ServerCore, owner: PlayerRecord) -> Array[Dictionary]:
-	var value := HomeRules.home_value(core.homes_state, owner.id, owner.id)
+	var value := HomeValueDesk.value_of(core, owner.id, owner.id)
 	var amount := int((value.get("wirkung", {}) as Dictionary).get("besuch_ruf", 1))
 	var res := LifeRules.gain_standing(owner.leben, amount, int(core.wall_clock.call()))
 	if not res.get("leben") is Dictionary:
