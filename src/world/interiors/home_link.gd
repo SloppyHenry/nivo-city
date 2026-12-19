@@ -16,14 +16,17 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 		func(owner: String, model_key: String) -> void: client.request_home(owner, model_key)
 	)
 	interiors.home.left.connect(interiors.editor.close)
+	var use := _use(interiors, client, hud)
+	_visit(interiors, client, hud)
 	client.home_received.connect(
 		func(owner: String, stand: Dictionary) -> void:
 			interiors.home.apply_state(owner, stand)
 			interiors.editor.update_state(stand, client.state.cash)
+			use.apply_state.call_deferred(stand)
 	)
 	client.state_changed.connect(
 		func(s: ClientState) -> void:
-			if interiors.editor.active:
+			if interiors.editor.active and not interiors.flats.is_inside():
 				interiors.editor.update_state(interiors.home.furnishing.state(), s.cash)
 	)
 	client.rejected.connect(
@@ -31,16 +34,95 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 			if code == HomeDesk.ERR_HOME:
 				interiors.editor.show_error(text)
 	)
+	var flat := _flat(interiors, client, hud)
 	interiors.editor.action_requested.connect(
 		func(action: Dictionary) -> void:
-			var key := interiors.home.model_key
+			var key := flat.typ if flat.editing else interiors.home.model_key
+			var where := flat.address if flat.editing else ""
 			client.request(
 				func(id: int, me: String) -> Dictionary:
-					return HomeMessage.change(id, me, action, key)
+					var msg := HomeMessage.change(id, me, action, key)
+					if not where.is_empty():
+						msg["adresse"] = where
+					return msg
 			)
 	)
 	interiors.cash_source = func() -> int: return client.state.cash
+	interiors.editor.storage_source = func() -> Array: return client.state.storage
 	_wire_flats(interiors.flats, client)
+
+
+## Own bought apartments: their furnishing and the editor inside them ([FlatHome]).
+static func _flat(interiors: InteriorGame, client: GameClient, hud: Node) -> FlatHome:
+	var flat := FlatHome.new()
+	flat.name = "GekaufteWohnung"
+	flat.flats = interiors.flats
+	flat.editor = interiors.editor
+	flat.hud = hud as CanvasLayer
+	flat.avatar_source = func() -> AvatarController: return interiors.avatar()
+	flat.cash_source = func() -> int: return client.state.cash
+	flat.pets_source = func() -> Array: return client.state.pets.get("liste", [])
+	interiors.add_child(flat)
+	(hud if hud != null else interiors).add_child(flat.hint)
+	interiors.flats.flat_changed.connect(flat.on_flat)
+	client.taxi_answered.connect(flat.take)
+	client.state_changed.connect(
+		func(s: ClientState) -> void:
+			if flat.editing:
+				interiors.editor.update_state(flat.furnishing.state(), s.cash)
+	)
+	flat.fetch_wanted.connect(
+		func(address: String, typ: String) -> void:
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					var msg := HomeMessage.fetch(id, me, me, typ)
+					msg["adresse"] = address
+					return msg
+			)
+	)
+	return flat
+
+
+## Using furniture inside a home ([HomeUse]): requests to the server, answers as a toast.
+static func _use(interiors: InteriorGame, client: GameClient, hud: Node) -> HomeUse:
+	var use := HomeUse.new()
+	use.name = "MoebelNutzen"
+	use.home = interiors.home
+	use.editor = interiors.editor
+	use.others = interiors.others
+	use.my_id = client.state.player_id
+	use.avatar_source = func() -> AvatarController: return interiors.avatar()
+	interiors.add_child(use)
+	(hud if hud != null else interiors).add_child(use.hint)
+	client.welcomed.connect(func(s: ClientState) -> void: use.my_id = s.player_id)
+	use.use_requested.connect(
+		func(uid: String) -> void:
+			var owner := interiors.home.owner_id
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.use_piece(id, me, owner, uid)
+			)
+	)
+	return use
+
+
+## Visits: the bell, the door opener, going to a home one was let into, rating it.
+static func _visit(interiors: InteriorGame, client: GameClient, hud: Node) -> void:
+	var visit := HomeVisit.new()
+	visit.name = "Besuch"
+	visit.home = interiors.home
+	visit.avatar_source = func() -> AvatarController: return interiors.avatar()
+	visit.door_house = interiors.door_house
+	interiors.add_child(visit)
+	(hud if hud != null else interiors).add_child(visit.notice)
+	client.taxi_answered.connect(visit.take)
+	visit.request_wanted.connect(
+		func(action: String, fields: Dictionary) -> void:
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.visit(id, me, action, fields)
+			)
+	)
 
 
 ## Apartments of all buildings: house states, actions, and their errors.

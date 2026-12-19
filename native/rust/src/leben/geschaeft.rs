@@ -15,6 +15,7 @@ use super::geschaeft_figur::anziehen;
 use super::geschaeft_kasse::PROZENT_NORMAL;
 use super::geschaeft_kasse::{Kasse, stueckpreis};
 use super::inventar::{self, Posten};
+use super::moebel_angebot;
 use super::musik;
 use super::{Fehler, Leben};
 
@@ -74,6 +75,9 @@ struct Datei {
 pub const AUTOMAT: &str = "automat";
 /// Kind whose goods are the records of the radio stations.
 pub const PLATTEN: &str = "schallplatten";
+/// Kind whose goods are the furniture of the shop way (`moebel_angebot.rs`); bought
+/// through the apartment rules into the furniture storage, not into `leben`.
+pub const MOEBEL: &str = "moebel";
 
 /// All kinds with resolved goods (names, stack limits, records from the music catalog).
 pub static ARTEN: LazyLock<Vec<Art>> = LazyLock::new(|| {
@@ -84,7 +88,13 @@ pub static ARTEN: LazyLock<Vec<Art>> = LazyLock::new(|| {
         if art.id == PLATTEN {
             art.sortiment.extend(platten(datei.platten_preis));
         }
+        if art.id == MOEBEL {
+            art.sortiment.extend(moebel());
+        }
         for w in &mut art.sortiment {
+            if w.art == "moebel" {
+                continue;
+            }
             if w.art == "gegenstand" {
                 if let Some(def) = inventar::gegenstand(&w.id) {
                     w.name = def.name.clone();
@@ -112,6 +122,23 @@ fn platten(preis: i64) -> Vec<Ware> {
             farbe: None,
             ansehen: 0,
             max: 1,
+        })
+        .collect()
+}
+
+/// The furniture sold in the shop, at catalog prices.
+fn moebel() -> Vec<Ware> {
+    moebel_angebot::angebote(moebel_angebot::GESCHAEFT)
+        .into_iter()
+        .map(|a| Ware {
+            id: a.teil,
+            art: "moebel".into(),
+            name: a.name,
+            preis: a.preis,
+            teil: None,
+            farbe: None,
+            ansehen: 0,
+            max: moebel_angebot::max_menge(),
         })
         .collect()
 }
@@ -218,6 +245,10 @@ pub fn kaufen_bei(
     }
     if menge < 1 || menge > ware.max {
         return Err(Weigerung::MengeFalsch);
+    }
+    if ware.art == "moebel" {
+        // Furniture goes into the storage through the apartment rules (`moebel_angebot.rs`).
+        return Err(Weigerung::WareUnbekannt);
     }
     if leben.ruf.ansehen < ware.ansehen {
         return Err(Weigerung::Leben(Fehler::AnsehenZuNiedrig));

@@ -1,0 +1,10 @@
+{
+	"_doc": "Möbelhandel (moebel_angebot.rs): was das Möbelgeschäft der Stadt und die NivOS-App 'Nivo Shop' aus wohnungsmoebel_katalog.json verkaufen, zum Katalogpreis, geliefert ins Möbellager. 'nicht_im_handel_endung': Teile mit dieser Endung (Startmöbel) gibt es nur im Editor-Sofortkauf. 'nur_geschaeft_stil'/'nur_online_kategorie': Stil bzw. Kategorie, die nur auf einem Weg zu haben sind. 'nur_geschaeft'/'nur_online': einzelne Teile. 'selten': seltene Stücke (später mit wechselndem Angebot, Karte 326). 'max_menge': Stück je Kauf.",
+	"max_menge": 10,
+	"nicht_im_handel_endung": ["_schrott"],
+	"nur_geschaeft_stil": ["luxus"],
+	"nur_online_kategorie": ["neon_space"],
+	"nur_geschaeft": [],
+	"nur_online": [],
+	"selten": ["aquarium_neon", "whirlpool_luxus"]
+}

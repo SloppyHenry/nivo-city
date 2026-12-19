@@ -8,7 +8,11 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 
+use super::einrichtung_auf as auf;
+use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_lager as el;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
+use super::moebel_lager::{self as lager, Lager};
 
 pub const MAX_MOEBEL: usize = 80;
 pub const MAX_WAENDE: usize = 40;
@@ -54,6 +58,8 @@ pub struct Stueck {
     pub farbe: String,
     /// `""` for floor/carpet items, `"-x" | "+x" | "-z" | "+z"` for wall items.
     pub wand: String,
+    /// Uid of the carrier this piece stands on (`""` = floor or wall).
+    pub auf: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -66,11 +72,44 @@ pub struct WohnungStand {
     pub moebel: Vec<Stueck>,
     pub waende: Vec<WandSegment>,
     pub abriss: Vec<AbrissBox>,
+    /// Last deals, newest last (see `einrichtung_buchung`).
+    pub buchungen: Vec<Buchung>,
+    /// Uids of lamps, TVs and radios switched on (`einrichtung_nutzung`).
+    pub an: Vec<String>,
+    /// Seat or bed uid → player sitting or lying there (cleared when the server starts).
+    pub belegt: BTreeMap<String, String>,
+    /// `player|uid` → game second from which the fridge has a snack again.
+    pub pausen: BTreeMap<String, i64>,
+    /// Station the radios of the room play (`""` = `START_SENDER` of the use rules).
+    pub sender: String,
+    /// Visitor → stars 1–5 (`einrichtung_besuch.rs`).
+    pub bewertungen: BTreeMap<String, i64>,
+    /// Who may visit: `nur_ich`, `kontakte` (`""`) or `alle`.
+    pub besuch: String,
+    /// Visitor → Unix second until which they may come in (opened door, invitation).
+    pub einlass: BTreeMap<String, i64>,
+    /// Visitor → Unix second until which their ring waits.
+    pub klingeln: BTreeMap<String, i64>,
+    /// Lamp uid → colour and brightness (`einrichtung_licht.rs`).
+    pub licht: BTreeMap<String, super::einrichtung_licht::Licht>,
+    /// Neon sign uid → own text and colour.
+    pub schilder: BTreeMap<String, super::einrichtung_licht::Schild>,
+    /// Saved light scenes and the last one switched.
+    pub szenen: BTreeMap<String, super::einrichtung_licht::Szene>,
+    pub szene: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Wohnungen {
     pub eintraege: BTreeMap<String, WohnungStand>,
+    /// Furniture storage per player (`moebel_lager.rs`); belongs to the player, not a home.
+    pub lager: BTreeMap<String, Lager>,
+    /// Furnishing goals each player has reached (`einrichtung_ziele.rs`).
+    pub ziele: BTreeMap<String, Vec<String>>,
+    /// Saved templates per player (`einrichtung_vorlage.rs`).
+    pub vorlagen: BTreeMap<String, Vec<super::einrichtung_vorlage::Vorlage>>,
+    /// Daily offer pieces each player bought today (`einrichtung_sammeln.rs`).
+    pub tageskauf: BTreeMap<String, super::einrichtung_sammeln::Tageskauf>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -78,10 +117,19 @@ pub struct Ergebnis {
     pub stand: WohnungStand,
     pub kosten: i64,
     pub erstattung: i64,
+    /// The acting player's storage afterwards.
+    pub lager: Lager,
+    /// Goals reached by this action `[{id, name, belohnung}]` (the server pays them).
+    pub ziele: Vec<Value>,
+    /// Report of applying a template (`einrichtung_vorlage::anwenden`), else null.
+    pub bericht: Value,
 }
 
 /// Starter "ranzige Spilunke" layout for apartment model `typ`.
 pub fn standard_stand(typ: &str) -> WohnungStand {
+    if super::wohnung_raum::ist_wohnung(typ) {
+        return leerer_stand(typ);
+    }
     let spec = kat::raum(typ);
     let mut moebel = Vec::new();
     for (idx, (teil, x, y, z, rot, wand)) in kat::start_spilunke(spec.typ).into_iter().enumerate() {
@@ -94,6 +142,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
             rot: rot.rem_euclid(4),
             farbe: "standard".to_string(),
             wand: wand.to_string(),
+            auf: String::new(),
         });
     }
     let mut next = moebel.len() as u64 + 1;
@@ -119,17 +168,90 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         moebel,
         waende,
         abriss: Vec::new(),
+        buchungen: Vec::new(),
+        an: Vec::new(),
+        belegt: BTreeMap::new(),
+        pausen: BTreeMap::new(),
+        sender: String::new(),
+        bewertungen: BTreeMap::new(),
+        besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
+        einlass: BTreeMap::new(),
+        klingeln: BTreeMap::new(),
+        licht: BTreeMap::new(),
+        schilder: BTreeMap::new(),
+        szenen: BTreeMap::new(),
+        szene: String::new(),
+    }
+}
+
+/// A bought apartment starts empty (no Spilunke): plain walls and floor.
+fn leerer_stand(typ: &str) -> WohnungStand {
+    WohnungStand {
+        typ: typ.to_string(),
+        wand: "wand_spilunke".to_string(),
+        boden: "boden_spilunke".to_string(),
+        rev: 1,
+        naechste_id: 1,
+        moebel: Vec::new(),
+        waende: Vec::new(),
+        abriss: Vec::new(),
+        buchungen: Vec::new(),
+        an: Vec::new(),
+        belegt: BTreeMap::new(),
+        pausen: BTreeMap::new(),
+        sender: String::new(),
+        bewertungen: BTreeMap::new(),
+        besuch: super::einrichtung_besuch::KONTAKTE.to_string(),
+        einlass: BTreeMap::new(),
+        klingeln: BTreeMap::new(),
+        licht: BTreeMap::new(),
+        schilder: BTreeMap::new(),
+        szenen: BTreeMap::new(),
+        szene: String::new(),
     }
 }
 
 /// Sanitizes stored `wohnungen` JSON; broken entries are skipped.
 pub fn lesen(raw: &Value) -> Wohnungen {
-    let mut out = Wohnungen::default();
+    let mut out = Wohnungen {
+        vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
+        tageskauf: super::einrichtung_sammeln::lesen(raw.get("tageskauf")),
+        ..Wohnungen::default()
+    };
+    for (owner, val) in raw
+        .get("lager")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        let l = lager::lesen(Some(val));
+        if !owner.is_empty() && owner.len() <= 40 && !l.is_empty() {
+            out.lager.insert(owner.clone(), l);
+        }
+    }
+    for (spieler, val) in raw
+        .get("ziele")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        let ids: Vec<String> = val
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|id| super::einrichtung_ziele::ZIELE.iter().any(|z| z.0 == *id))
+            .map(str::to_string)
+            .collect();
+        if !spieler.is_empty() && spieler.len() <= 40 && !ids.is_empty() {
+            out.ziele.insert(spieler.clone(), ids);
+        }
+    }
     let Some(map) = raw.get("eintraege").and_then(Value::as_object) else {
         return out;
     };
     for (owner, val) in map {
-        if owner.is_empty() || owner.len() > 40 {
+        if owner.is_empty() || owner.len() > 200 {
             continue;
         }
         if let Some(stand) = lesen_stand(val) {
@@ -141,7 +263,13 @@ pub fn lesen(raw: &Value) -> Wohnungen {
 
 fn lesen_stand(v: &Value) -> Option<WohnungStand> {
     let obj = v.as_object()?;
-    let typ = kat::raum(obj.get("typ").and_then(Value::as_str).unwrap_or("")).typ;
+    let stimmung = super::einrichtung_licht::lesen(v);
+    let raw_typ = obj.get("typ").and_then(Value::as_str).unwrap_or("");
+    let typ = if super::wohnung_raum::ist_wohnung(raw_typ) {
+        raw_typ
+    } else {
+        kat::raum(raw_typ).typ
+    };
     let wand = clean_surface(
         obj.get("wand").and_then(Value::as_str),
         "wand",
@@ -197,10 +325,46 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         moebel,
         waende,
         abriss,
+        buchungen: buchung::lesen(obj.get("buchungen")),
+        an: super::einrichtung_nutzung::lesen_an(obj.get("an")),
+        belegt: lesen_karte(obj.get("belegt"), |v| v.as_str().map(str::to_string)),
+        pausen: lesen_karte(obj.get("pausen"), |v| as_i64(Some(v))),
+        sender: super::einrichtung_nutzung::sender_id(obj.get("sender").and_then(Value::as_str))
+            .unwrap_or_default(),
+        bewertungen: lesen_karte(obj.get("bewertungen"), |v| {
+            as_i64(Some(v)).filter(|n| (1..=5).contains(n))
+        }),
+        besuch: super::einrichtung_besuch::recht(
+            obj.get("besuch").and_then(Value::as_str).unwrap_or(""),
+        )
+        .to_string(),
+        einlass: lesen_karte(obj.get("einlass"), |v| as_i64(Some(v))),
+        klingeln: lesen_karte(obj.get("klingeln"), |v| as_i64(Some(v))),
+        licht: stimmung.0,
+        schilder: stimmung.1,
+        szenen: stimmung.2,
+        szene: obj
+            .get("szene")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .chars()
+            .take(16)
+            .collect(),
     })
 }
 
-fn lesen_wand(v: &Value) -> Option<WandSegment> {
+/// Small string-keyed map of the use state; broken entries are skipped.
+fn lesen_karte<T>(v: Option<&Value>, f: impl Fn(&Value) -> Option<T>) -> BTreeMap<String, T> {
+    v.and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| !k.is_empty() && k.len() <= 64)
+        .filter_map(|(k, v)| f(v).map(|t| (k.clone(), t)))
+        .take(64)
+        .collect()
+}
+
+pub(super) fn lesen_wand(v: &Value) -> Option<WandSegment> {
     let uid = v.get("uid")?.as_str()?.trim();
     if uid.is_empty() || uid.len() > 24 {
         return None;
@@ -242,7 +406,7 @@ fn lesen_abriss(v: &Value) -> Option<AbrissBox> {
     })
 }
 
-fn lesen_stueck(v: &Value) -> Option<Stueck> {
+pub(super) fn lesen_stueck(v: &Value) -> Option<Stueck> {
     let uid = v.get("uid")?.as_str()?.trim();
     let teil = v.get("teil")?.as_str()?.trim();
     if uid.is_empty() || uid.len() > 24 || kat::moebel_by_id(teil).is_none() {
@@ -266,14 +430,21 @@ fn lesen_stueck(v: &Value) -> Option<Stueck> {
         rot,
         farbe,
         wand,
+        auf: clean_uid(v.get("auf").and_then(Value::as_str)),
     })
 }
 
 /// Ensures `besitzer` has a furnished apartment (creates the starter Spilunke if missing).
 pub fn sicherstellen<'a>(w: &'a mut Wohnungen, besitzer: &str, typ: &str) -> &'a mut WohnungStand {
-    w.eintraege
+    let st = w
+        .eintraege
         .entry(besitzer.to_string())
-        .or_insert_with(|| standard_stand(typ))
+        .or_insert_with(|| standard_stand(typ));
+    // A bought apartment first opened on the phone learns the game's size later.
+    if super::wohnung_raum::ohne_masse(&st.typ, typ) {
+        st.typ = typ.to_string();
+    }
+    st
 }
 
 /// Applies an editor action (`setzen`, `bewegen`, `entfernen`, `oberflaeche`) to `besitzer`'s home.
@@ -284,28 +455,148 @@ pub fn anwenden(
     aktion: &Value,
     bar: i64,
 ) -> Result<Ergebnis, &'static str> {
-    let stand = sicherstellen(w, besitzer, typ);
+    // `besitzer` is a home key (`wohnung_raum::schluessel`); the storage is the player's.
+    let spieler = super::wohnung_raum::spieler_von(besitzer).to_string();
     let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
+    if let Some(r) =
+        super::einrichtung_vorlagen_akt::verwalten(w, &spieler, besitzer, typ, art, aktion)
+    {
+        return r;
+    }
+    let aktion = &super::einrichtung_vorlagen_akt::mit_vorlage(w, &spieler, art, aktion)?;
+    if art == "tageskauf" {
+        super::einrichtung_sammeln::vorpruefen(w, &spieler, aktion)?;
+    }
+    let mut l = w.lager.remove(&spieler).unwrap_or_default();
+    let vorher = l.clone();
+    let mut bericht = Value::Null;
+    let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l, &mut bericht);
+    let ziele = match &res {
+        Ok((stand, _, _)) => {
+            let mut schon = w.ziele.remove(&spieler).unwrap_or_default();
+            let neu = super::einrichtung_ziele::neue(stand, &mut schon);
+            for z in &neu {
+                if let Some(t) = z.get("stueck").and_then(Value::as_str) {
+                    lager::legen(&mut l, t, "standard", 1);
+                }
+            }
+            if !schon.is_empty() {
+                w.ziele.insert(spieler.clone(), schon);
+            }
+            if art == "tageskauf" {
+                super::einrichtung_sammeln::merken(w, &spieler, aktion);
+            }
+            neu
+        }
+        Err(_) => Vec::new(),
+    };
+    let l = if res.is_ok() { l } else { vorher };
+    if !l.is_empty() {
+        w.lager.insert(spieler.clone(), l.clone());
+    }
+    res.map(|(stand, kosten, erstattung)| Ergebnis {
+        stand,
+        kosten,
+        erstattung,
+        lager: l,
+        ziele,
+        bericht,
+    })
+}
+
+fn anwenden_mit(
+    w: &mut Wohnungen,
+    besitzer: &str,
+    typ: &str,
+    aktion: &Value,
+    bar: i64,
+    l: &mut Lager,
+    bericht: &mut Value,
+) -> Result<(WohnungStand, i64, i64), &'static str> {
+    let stand = sicherstellen(w, besitzer, typ);
+    // The phone sends plain floor points; wall and on-top spots come from the rules.
+    let aktion = &super::einrichtung_ort::ausfuellen(stand, aktion);
+    let art = aktion.get("art").and_then(Value::as_str).unwrap_or("");
+    if art == "sitzung_ende" {
+        // The editor closed: taking back at the same money only lasts one session.
+        stand.buchungen.clear();
+        return Ok((stand.clone(), 0, 0));
+    }
+    if let Some(r) = el::nur_lager(art, aktion, bar, l) {
+        // Storage only: the apartment and its revision stay as they are.
+        let (kosten, erstattung) = r?;
+        return Ok((stand.clone(), kosten, erstattung));
+    }
     let spec = kat::raum(&stand.typ);
+    let vorher = stand.clone();
+    let mut aus_lager = false;
     let (kosten, erstattung) = match art {
-        "setzen" => act_setzen(stand, spec, aktion, bar)?,
+        "setzen" => el::setzen(stand, spec, aktion, bar, l, &mut aus_lager)?,
         "bewegen" => act_bewegen(stand, spec, aktion)?,
         "entfernen" => act_entfernen(stand, aktion)?,
+        "einlagern" => el::einlagern(stand, aktion, l)?,
         "oberflaeche" => act_oberflaeche(stand, aktion, bar)?,
         "wand_bauen" => act_wand_bauen(stand, spec, aktion, bar)?,
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
+        "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
+        "licht" => super::einrichtung_licht::licht_setzen(stand, aktion).map(|()| (0, 0))?,
+        "schild" => super::einrichtung_licht::schild_setzen(stand, aktion).map(|()| (0, 0))?,
+        "szene" => {
+            let name = aktion.get("name").and_then(Value::as_str).unwrap_or("");
+            super::einrichtung_licht::szene(stand, &name.trim().to_lowercase()).map(|()| (0, 0))?
+        }
+        "szene_speichern" => {
+            super::einrichtung_licht::szene_speichern(stand, aktion).map(|()| (0, 0))?
+        }
+        "vorlage_anwenden" => {
+            let (k, b) = super::einrichtung_vorlagen_akt::anwenden(stand, spec, aktion, bar, l)?;
+            *bericht = b;
+            (k, 0)
+        }
+        "tageskauf" => (super::einrichtung_sammeln::kaufen(l, aktion, bar)?, 0),
+        "paket_kaufen" => {
+            let id = aktion.get("paket").and_then(Value::as_str).unwrap_or("");
+            (super::einrichtung_pakete::kaufen(l, id, bar)?, 0)
+        }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
+    if let Some(e) = hindernis(stand) {
+        *stand = vorher;
+        return Err(e);
+    }
+    buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
+    super::einrichtung_nutzung::aufraeumen(stand);
+    super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
-    Ok(Ergebnis {
-        stand: stand.clone(),
-        kosten,
-        erstattung,
+    Ok((stand.clone(), kosten, erstattung))
+}
+
+/// Floor pieces must stay clear of inner walls and built-in units (bought apartments).
+fn hindernis(stand: &WohnungStand) -> Option<&'static str> {
+    let rects = super::wohnung_raum::hindernisse(&stand.typ);
+    let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
+    im_weg.then_some("Dort steht eine Wand")
+}
+
+/// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
+pub(super) fn in_wand(rects: &[[f64; 4]], m: &Stueck) -> bool {
+    let Some(def) = kat::moebel_by_id(&m.teil) else {
+        return false;
+    };
+    if def.montage != "boden" || !m.auf.is_empty() {
+        return false;
+    }
+    let (hx, hz) = half_size(def, m.rot);
+    rects.iter().any(|r| {
+        m.x + hx > r[0] + EPS
+            && m.x - hx < r[2] - EPS
+            && m.z + hz > r[1] + EPS
+            && m.z - hz < r[3] - EPS
     })
 }
 
-fn act_setzen(
+pub(super) fn act_setzen(
     stand: &mut WohnungStand,
     spec: RaumSpec,
     a: &Value,
@@ -319,7 +610,8 @@ fn act_setzen(
     if bar < def.preis {
         return Err("Dafür reicht dein Bargeld nicht");
     }
-    let st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
+    let mut st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
+    auf::hoehe(&mut st, &stand.moebel);
     pruefen(&st, def, spec, &stand.moebel, None)?;
     stand.naechste_id += 1;
     stand.moebel.push(st);
@@ -338,27 +630,37 @@ fn act_bewegen(
         .position(|m| m.uid == uid)
         .ok_or("Möbelstück nicht gefunden")?;
     let def = kat::moebel_by_id(&stand.moebel[idx].teil).ok_or("Unbekanntes Möbelstück")?;
-    let neu = build_stueck(uid.to_string(), def, a)?;
+    let mut neu = build_stueck(uid.to_string(), def, a)?;
+    if neu.auf == uid {
+        return Err("Das kann nicht auf sich selbst stehen");
+    }
+    auf::hoehe(&mut neu, &stand.moebel);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
-    stand.moebel[idx] = neu;
+    let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
+    auf::mitnehmen(&mut stand.moebel, &alt, &neu);
     Ok((0, 0))
 }
 
 fn act_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64), &'static str> {
     let uid = a.get("uid").and_then(Value::as_str).unwrap_or("");
-    let idx = stand
-        .moebel
-        .iter()
-        .position(|m| m.uid == uid)
-        .ok_or("Möbelstück nicht gefunden")?;
-    let removed = stand.moebel.remove(idx);
-    let refund = kat::moebel_by_id(&removed.teil)
-        .map(|d| (d.preis * VERKAUF_PROZENT) / 100)
-        .unwrap_or(0);
+    if !stand.moebel.iter().any(|m| m.uid == uid) {
+        return Err("Möbelstück nicht gefunden");
+    }
+    let riders = auf::reiter(&stand.moebel, uid);
+    let mut refund = 0;
+    stand.moebel.retain(|m| {
+        let weg = m.uid == uid || riders.contains(&m.uid);
+        if weg {
+            refund += kat::moebel_by_id(&m.teil)
+                .map(|d| (d.preis * VERKAUF_PROZENT) / 100)
+                .unwrap_or(0);
+        }
+        !weg
+    });
     Ok((0, refund))
 }
 
-fn act_oberflaeche(
+pub(super) fn act_oberflaeche(
     stand: &mut WohnungStand,
     a: &Value,
     bar: i64,
@@ -381,7 +683,7 @@ fn act_oberflaeche(
     Ok((def.preis, 0))
 }
 
-fn act_wand_bauen(
+pub(super) fn act_wand_bauen(
     stand: &mut WohnungStand,
     spec: RaumSpec,
     a: &Value,
@@ -554,7 +856,11 @@ fn clean_tuer(raw: Option<&str>, art: &str) -> String {
     String::new()
 }
 
-fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'static str> {
+pub(super) fn build_stueck(
+    uid: String,
+    def: &MoebelDef,
+    a: &Value,
+) -> Result<Stueck, &'static str> {
     let x = a.get("x").and_then(Value::as_f64).ok_or("Position fehlt")?;
     let z = a.get("z").and_then(Value::as_f64).ok_or("Position fehlt")?;
     let y = a.get("y").and_then(Value::as_f64).unwrap_or(BODEN_Y);
@@ -565,6 +871,11 @@ fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'sta
     let farbe = clean_farbe(a.get("farbe").and_then(Value::as_str));
     let wand = if def.montage == "wand" {
         clean_wand(a.get("wand").and_then(Value::as_str))
+    } else {
+        String::new()
+    };
+    let auf = if def.aufstellbar {
+        clean_uid(a.get("auf").and_then(Value::as_str))
     } else {
         String::new()
     };
@@ -581,6 +892,7 @@ fn build_stueck(uid: String, def: &MoebelDef, a: &Value) -> Result<Stueck, &'sta
         rot,
         farbe,
         wand,
+        auf,
     })
 }
 
@@ -604,6 +916,9 @@ pub fn pruefen(
     if def.montage == "wand" {
         return pruefen_wand(st, def, spec, alle, ignore_uid);
     }
+    if !st.auf.is_empty() {
+        return auf::pruefen_auf(st, def, alle, ignore_uid);
+    }
     if def.montage == "boden" && blocks_door(st.x, st.z, hx, hz, spec) {
         return Err("Eingangstür muss frei bleiben");
     }
@@ -614,7 +929,7 @@ pub fn pruefen(
         let Some(odef) = kat::moebel_by_id(&o.teil) else {
             continue;
         };
-        if odef.montage != def.montage {
+        if odef.montage != def.montage || !o.auf.is_empty() {
             continue;
         }
         let (ohx, ohz) = half_size(odef, o.rot);
@@ -668,7 +983,7 @@ fn blocks_door(x: f64, z: f64, hx: f64, hz: f64, spec: RaumSpec) -> bool {
     dx && dz
 }
 
-fn half_size(def: &MoebelDef, rot: i64) -> (f64, f64) {
+pub(super) fn half_size(def: &MoebelDef, rot: i64) -> (f64, f64) {
     if rot.rem_euclid(2) == 1 {
         (def.tiefe * 0.5, def.breite * 0.5)
     } else {
@@ -683,7 +998,7 @@ fn clean_surface(raw: Option<&str>, art: &str, fallback: &str) -> String {
     }
 }
 
-fn clean_farbe(raw: Option<&str>) -> String {
+pub(super) fn clean_farbe(raw: Option<&str>) -> String {
     let s = raw.unwrap_or("standard").trim();
     if FARBEN.contains(&s) {
         return s.to_string();
@@ -704,6 +1019,15 @@ fn is_hex_color(s: &str) -> bool {
     b.len() == 7 && b[0] == b'#' && b[1..].iter().all(u8::is_ascii_hexdigit)
 }
 
+fn clean_uid(raw: Option<&str>) -> String {
+    let s = raw.unwrap_or("").trim();
+    if s.len() <= 24 && s.chars().all(|c| c.is_ascii_alphanumeric()) {
+        s.to_string()
+    } else {
+        String::new()
+    }
+}
+
 fn clean_wand(raw: Option<&str>) -> String {
     match raw.unwrap_or("") {
         "-x" | "+x" | "-z" | "+z" => raw.unwrap().to_string(),
@@ -711,7 +1035,7 @@ fn clean_wand(raw: Option<&str>) -> String {
     }
 }
 
-fn as_i64(v: Option<&Value>) -> Option<i64> {
+pub(super) fn as_i64(v: Option<&Value>) -> Option<i64> {
     let v = v?;
     v.as_i64().or_else(|| {
         v.as_f64()

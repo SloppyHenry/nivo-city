@@ -58,6 +58,20 @@ func _draw() -> void:
 			draw_arc(o + Vector2(s * 0.48, s * 0.5), s * 0.34, -0.9, 0.9, 12, c, w, true)
 		&"keyboard":
 			_draw_keyboard(o, s, c, w)
+		&"pipette":
+			_poly(o, s, c, w, [[0.2, 0.86], [0.14, 0.8], [0.5, 0.44], [0.56, 0.5]], 1)
+			_line(o, s, c, w, Vector4(0.44, 0.38, 0.62, 0.56))
+			draw_circle(o + Vector2(s * 0.7, s * 0.3), s * 0.13, c)
+		&"top_view":
+			draw_rect(
+				Rect2(o + Vector2(s * 0.16, s * 0.16), Vector2(s * 0.68, s * 0.68)),
+				c,
+				false,
+				w,
+				true
+			)
+			_line(o, s, c, w, Vector4(0.5, 0.16, 0.5, 0.84))
+			_line(o, s, c, w, Vector4(0.16, 0.5, 0.84, 0.5))
 		&"phone":
 			draw_rect(
 				Rect2(o + Vector2(s * 0.3, s * 0.08), Vector2(s * 0.4, s * 0.84)), c, false, w, true

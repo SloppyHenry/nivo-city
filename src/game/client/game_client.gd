@@ -1,8 +1,7 @@
 class_name GameClient
 extends Node
-## The client part in the game world: owns the client end of the connection, holds the last
-## snapshot ([ClientState]), sends requests and reports changes upward via signals.
-## Over the network ([NetLink], [IrohGameLink]) it also sends `ping` and reports the end of the connection.
+## Client end of the connection: last snapshot ([ClientState]), requests, changes upward as
+## signals; over the network ([NetLink], [IrohGameLink]) also `ping` and the end of the link.
 
 ## The snapshot changed (also on `willkommen`).
 signal state_changed(state: ClientState)
@@ -32,21 +31,19 @@ signal disconnected(reason: String)
 signal traffic_received(data: String)
 ## Furnished apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
-## A taxi price (`taxi_preis`), the paid ride (`taxi_los`) or the own car located (`auto_ort`).
+## Answers for one player: taxi price/ride, car located, visit news, bought-flat states.
 signal taxi_answered(msg: Dictionary)
 ## Who owns which apartment of a house (`haus_stand`).
 signal house_received(house_id: String, flats: Dictionary)
 ## Where another player's own car stands {x, z, yaw}; {} while it is driven.
 signal parked_received(player_id: String, spot: Dictionary)
 
-## Developer key (debug builds only): test booking of +10 CR.
+## Developer keys (debug builds only): F7 books +10 CR, F10 starts/ends a fries shift.
 const TEST_BOOKING_KEY := KEY_F7
-## Developer key (debug builds only): start or end a shift at the fries stand.
 const TEST_SHIFT_KEY := KEY_F10
 const TEST_JOB := "pommesbude"
 const PING_SECONDS := 2.0
-## How long the server may stay silent.
-const SILENCE_SECONDS := 10.0
+const SILENCE_SECONDS := 10.0  # how long the server may stay silent
 const TIMEOUT_TEXT := "Der Server antwortet nicht mehr"
 
 var state := ClientState.new()
@@ -129,13 +126,13 @@ func _process(delta: float) -> void:
 		_link.send_request(msg)
 
 
-## Records the own position; it is sent at most ten times per second.
 ## Sends a chat line to the server.
 func send_chat(text: String) -> void:
 	if _link != null and state.welcomed:
 		_link.send_request(ChatMessage.send(_request_id(), state.player_id, text))
 
 
+## Records the own position; it is sent at most ten times per second.
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
 	if holding or mode == PlayerModeSwitch.Mode.VOGEL and not may_fly:
 		return
@@ -255,14 +252,18 @@ func _on_message(msg: Dictionary) -> void:
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
-		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT:
+		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:
 			house_received.emit(str(msg["haus"]), msg["wohnungen"])
 		HomeMessage.WOHNUNG_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
-				home_received.emit(str(msg["besitzer"]), msg["stand"])
+				state.storage = msg.get("lager", state.storage)
+				if str(msg.get("adresse", "")).is_empty():
+					home_received.emit(str(msg["besitzer"]), msg["stand"])
+				else:  # a bought apartment: [InteriorFlats] shows it
+					taxi_answered.emit(msg)
 		_:
 			_apply(msg)
 

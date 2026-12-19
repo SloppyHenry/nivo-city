@@ -28,7 +28,9 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if action == "kaufen" and not owner_of(core, address).is_empty():
 		return [GameMessage.error(ERR_FLAT, TAKEN_TEXT, msg)]
 	var now: int = core.wall_clock.call()
-	var result := LifeRules.flat_action(player.leben, action, address, player.wallet.cash, now)
+	var premium := premium_of(core, player.id, address)
+	var cash := player.wallet.cash
+	var result := LifeRules.flat_action(player.leben, action, address, cash, now, premium)
 	if result.is_empty():
 		return [GameMessage.error(ERR_FLAT, HomeDesk.UNAVAILABLE_TEXT, msg)]
 	result["grund"] = "wohnung_kauf"
@@ -45,6 +47,13 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 
 
 ## Player record id owning [param address]; "" if an NPC owns it.
+## Percent more on rent and sale for the furnishing of [param address] (its home value).
+static func premium_of(core: ServerCore, player_id: String, address: String) -> int:
+	var key := "%s|%s" % [player_id, address]
+	var value := HomeValueDesk.value_of(core, key, player_id)
+	return int((value.get("wirkung", {}) as Dictionary).get("aufschlag", 0))
+
+
 static func owner_of(core: ServerCore, address: String) -> String:
 	for rec: PlayerRecord in core.records():
 		for e: Variant in rec.leben.get("eigentum", []):

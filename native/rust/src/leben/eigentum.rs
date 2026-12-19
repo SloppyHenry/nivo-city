@@ -121,9 +121,12 @@ pub fn eigenbedarf(leben: &mut Leben, text: &str, jetzt: i64) -> Result<(), Fehl
 }
 
 /// Rents the apartment out: a new NPC moves in (or a notice is taken back).
-pub fn vermieten(leben: &mut Leben, text: &str, jetzt: i64) -> Result<(), Fehler> {
-    let adresse = lesbar(text)?.text();
+/// `aufschlag`: percent more rent for a furnished apartment (`einrichtung_wert::aufschlag`).
+pub fn vermieten(leben: &mut Leben, text: &str, jetzt: i64, aufschlag: i64) -> Result<(), Fehler> {
+    let a = lesbar(text)?;
+    let adresse = a.text();
     let e = finden(leben, &adresse)?;
+    e.miete = wohnung::miete(&a) * (100 + aufschlag.clamp(0, 50)) / 100;
     match e.stand.as_str() {
         VERMIETET => return Err(Fehler::WohnungVermietet),
         KUENDIGUNG => e.stand = VERMIETET.into(),
@@ -138,8 +141,9 @@ pub fn vermieten(leben: &mut Leben, text: &str, jetzt: i64) -> Result<(), Fehler
     Ok(())
 }
 
-/// Sells the apartment back to the market; returns the proceeds.
-pub fn verkaufen(leben: &mut Leben, text: &str) -> Result<i64, Fehler> {
+/// Sells the apartment back to the market; returns the proceeds, `aufschlag` percent more
+/// for a furnished one.
+pub fn verkaufen(leben: &mut Leben, text: &str, aufschlag: i64) -> Result<i64, Fehler> {
     let a = lesbar(text)?;
     let i = leben
         .eigentum
@@ -147,7 +151,7 @@ pub fn verkaufen(leben: &mut Leben, text: &str) -> Result<i64, Fehler> {
         .position(|e| e.adresse == a.text())
         .ok_or(Fehler::BesitzFehlt)?;
     leben.eigentum.remove(i);
-    Ok(wohnung::preis(&a) * VERKAUF_PROZENT / 100)
+    Ok(wohnung::preis(&a) * (VERKAUF_PROZENT + aufschlag.clamp(0, 50)) / 100)
 }
 
 /// Stored entries from `v`; broken or doubled ones are dropped.
@@ -264,14 +268,27 @@ mod tests {
         let (mut l, preis) = gekauft();
         let first = l.eigentum[0].mieter.clone();
         l.eigentum[0].stand = SELBST.into();
-        vermieten(&mut l, A_TEXT.as_str(), 500).unwrap();
+        vermieten(&mut l, A_TEXT.as_str(), 500, 0).unwrap();
         assert_eq!(l.eigentum[0].stand, VERMIETET);
         assert_ne!(l.eigentum[0].mieter, first);
         assert_eq!(
-            verkaufen(&mut l, A_TEXT.as_str()),
+            verkaufen(&mut l, A_TEXT.as_str(), 0),
             Ok(preis * VERKAUF_PROZENT / 100)
         );
         assert!(l.eigentum.is_empty());
+    }
+
+    #[test]
+    fn a_furnished_flat_earns_more_rent_and_sells_higher() {
+        let (mut l, preis) = gekauft();
+        let plain = l.eigentum[0].miete;
+        l.eigentum[0].stand = SELBST.into();
+        vermieten(&mut l, A_TEXT.as_str(), 500, 20).unwrap();
+        assert_eq!(l.eigentum[0].miete, plain * 120 / 100);
+        assert_eq!(
+            verkaufen(&mut l, A_TEXT.as_str(), 20),
+            Ok(preis * (VERKAUF_PROZENT + 20) / 100)
+        );
     }
 
     #[test]

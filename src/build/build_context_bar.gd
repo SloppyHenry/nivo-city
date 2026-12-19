@@ -4,8 +4,13 @@ extends PanelContainer
 ## Catalog tools get search, kind filter and a card strip; every tool can hang its own bar
 ## ([RoadBar], [TerrainBar], [HouseBar] …) into the slot. Without content the bar hides.
 ## It is only as wide as its content, at most [member max_width].
+## Other editors (apartment editor) plug in their own entries, cards and kind order.
 
 signal item_chosen(tool_id: StringName, item_key: String)
+## Pointer over a card ([param item_key] "" when it leaves).
+signal item_hovered(tool_id: StringName, item_key: String)
+## Right click on a card (e.g. mark as favorite).
+signal item_alt_pressed(tool_id: StringName, item_key: String)
 
 const CARD_LIMIT := 60
 ## More kinds than this: only the largest ones get a chip.
@@ -17,6 +22,14 @@ var max_width := 400.0
 var slot := VBoxContainer.new()
 ## Without a keyboard at hand (Steam Deck) the search field stays hidden; the kind chips stay.
 var search_field := true
+## Entries of a tool: (tool_id) -> Array of {name, key, kind | kinds, …}; default [BuildDockItems].
+var item_source: Callable
+## Card builder: (entry, active, on_press) -> Button; default [method BuildDockLayout.item_card].
+var card_maker: Callable
+var card_size := BuildDockLayout.CARD
+var max_chips := MAX_CHIPS
+## Kinds that always come first when present (e.g. "Favoriten").
+var pinned_kinds: Array = []
 
 var _tool: StringName = &""
 var _search_on := false
@@ -55,7 +68,7 @@ func _init() -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.follow_focus = true
-	_scroll.custom_minimum_size.y = BuildDockLayout.CARD.y + 2.0
+	_scroll.custom_minimum_size.y = card_size.y + 2.0
 	_cards.add_theme_constant_override("separation", 3)
 	_scroll.add_child(_cards)
 	col.add_child(_scroll)
@@ -96,9 +109,23 @@ func show_tool(id: StringName, cards: bool, search: bool) -> void:
 	_render()
 
 
+## Reloads the entries of the current tool (favorites or prices changed) and redraws.
+func refresh() -> void:
+	_items_cache.erase(_tool)
+	if _search_on:
+		_render_chips()
+	_render_cards()
+
+
 ## New widest width (screen size or overview map changed).
+## Forgets the entries of every tool (their source changed) and redraws the current one.
+func reload_all() -> void:
+	_items_cache.clear()
+	refresh()
+
+
 func set_max_width(w: float) -> void:
-	max_width = maxf(w, BuildDockLayout.CARD.x)
+	max_width = maxf(w, card_size.x)
 	_render_cards()
 
 
@@ -129,12 +156,21 @@ func _render_chips() -> void:
 func _kinds() -> Array:
 	var count := {}
 	for it: Dictionary in _items():
-		var g := str(it.get("kind", ""))
-		if not g.is_empty():
+		for g: String in _kinds_of(it):
 			count[g] = int(count.get(g, 0)) + 1
 	var out: Array = count.keys()
 	out.sort_custom(func(a: String, b: String) -> bool: return count[a] > count[b])
-	return out.slice(0, MAX_CHIPS)
+	var front: Array = pinned_kinds.filter(func(k: String) -> bool: return count.has(k))
+	out = out.filter(func(k: String) -> bool: return not front.has(k))
+	return (front + out).slice(0, max_chips)
+
+
+## Kinds of an entry: "kinds" (several) or "kind" (one).
+static func _kinds_of(it: Dictionary) -> Array:
+	if it.has("kinds"):
+		return it["kinds"] as Array
+	var g := str(it.get("kind", ""))
+	return [] if g.is_empty() else [g]
 
 
 func _render_cards() -> void:
@@ -147,19 +183,16 @@ func _render_cards() -> void:
 	for it: Dictionary in _items():
 		if shown >= CARD_LIMIT:
 			break
-		if _kind != ALL and str(it.get("kind", "")) != _kind:
+		if _kind != ALL and not _kinds_of(it).has(_kind):
 			continue
 		var title := str(it["name"])
 		if not _query.is_empty() and title.to_lower().find(_query) < 0:
 			continue
-		var key := str(it["key"])
-		var card := BuildDockLayout.item_card(
-			title, BuildDockItems.tex(it), key == _active_key, _on_card.bind(key)
-		)
-		_cards.add_child(card)
+		_cards.add_child(_card(it, str(it["key"])))
 		shown += 1
-	var w := shown * (BuildDockLayout.CARD.x + 3.0)
-	_scroll.custom_minimum_size.x = clampf(w, BuildDockLayout.CARD.x, max_width)
+	_scroll.custom_minimum_size.y = card_size.y + 2.0
+	var w := shown * (card_size.x + 3.0)
+	_scroll.custom_minimum_size.x = clampf(w, card_size.x, max_width)
 	refit()
 
 
@@ -203,9 +236,31 @@ static func _row_width(c: Control) -> float:
 	return w
 
 
+func _card(it: Dictionary, key: String) -> Button:
+	var on := key == _active_key
+	var card: Button
+	if card_maker.is_valid():
+		card = card_maker.call(it, on, _on_card.bind(key)) as Button
+	else:
+		card = BuildDockLayout.item_card(
+			str(it["name"]), BuildDockItems.tex(it), on, _on_card.bind(key)
+		)
+	var tid := _tool
+	card.mouse_entered.connect(func() -> void: item_hovered.emit(tid, key))
+	card.mouse_exited.connect(func() -> void: item_hovered.emit(tid, ""))
+	card.gui_input.connect(
+		func(ev: InputEvent) -> void:
+			var mb := ev as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+				item_alt_pressed.emit(tid, key)
+	)
+	return card
+
+
 func _items() -> Array:
 	if not _items_cache.has(_tool):
-		_items_cache[_tool] = BuildDockItems.items_for(_tool)
+		var src := item_source
+		_items_cache[_tool] = src.call(_tool) if src.is_valid() else BuildDockItems.items_for(_tool)
 	return _items_cache[_tool] as Array
 
 

@@ -57,6 +57,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var counter := Vector2(float(site["x"]), float(site["z"]))
 	if not player.has_position or player.position.distance_to(counter) > REACH_M:
 		return _refused(msg, "Dafür musst du im Laden stehen")
+	if str(site["art"]) == ShopRules.FURNITURE:
+		return _furniture(core, msg, player, site)
 	var ctx := {
 		"bar": player.wallet.cash,
 		"stunde": core.clock.hours(),
@@ -97,6 +99,24 @@ static func _take(
 		player.avatar = look
 		core.profiles.changed(player, core.online())
 	out.append(GameMessage.state(player.id, core.state_of(player.id)))
+	return out
+
+
+## The furniture store: delivered into the player's furniture storage at catalog price
+## ([HomeDesk.book], action `kaufen` on the way `geschaeft`).
+static func _furniture(
+	core: ServerCore, msg: Dictionary, player: PlayerRecord, site: Dictionary
+) -> Array[Dictionary]:
+	var places := ShopRules.phone_places([site], core.clock.hours())
+	if places.is_empty() or not bool((places[0] as Dictionary).get("offen", false)):
+		return _refused(msg, "Das Möbelhaus hat gerade geschlossen")
+	var action := {
+		"art": "kaufen", "teil": str(msg["ware"]), "menge": int(msg["menge"]), "weg": "geschaeft"
+	}
+	var out := HomeDesk.book(core, msg, player, action, "laden:" + ShopRules.FURNITURE)
+	for i: int in out.size():
+		if str(out[i]["typ"]) == GameMessage.FEHLER:
+			out[i] = GameMessage.error(ERR_SHOP, str(out[i]["text"]), msg)
 	return out
 
 

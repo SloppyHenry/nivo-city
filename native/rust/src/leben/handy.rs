@@ -79,6 +79,7 @@ impl Default for Handy {
                     "taxi".to_string(),
                     "inventar".to_string(),
                     "wohnung".to_string(),
+                    "shop".to_string(),
                 ];
                 super::laden::system_ergaenzen(&mut apps);
                 apps

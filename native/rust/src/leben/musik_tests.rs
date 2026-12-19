@@ -321,3 +321,15 @@ fn sender_blaettern() {
     assert_eq!(nachbar_sender(&k, "a", -1).unwrap().id, "b");
     assert_eq!(nachbar_sender(&k, "a", 5).unwrap().id, "b");
 }
+
+#[test]
+fn a_room_radio_plays_its_station_for_everyone() {
+    let k = kat();
+    let m = musik(&k);
+    let v = ansicht(&m, &k, T0, &format!("{RADIO}b"));
+    assert_eq!(v["hintergrund"]["sender"], "b");
+    assert_eq!(
+        v["hoerbar"], false,
+        "the room radio wins over the own music"
+    );
+}

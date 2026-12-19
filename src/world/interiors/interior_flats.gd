@@ -8,6 +8,8 @@ extends Node
 
 signal action_requested(action: String, address: String)
 signal house_wanted(house_id: String)
+## Walked into (or out of, "") an apartment; [param plan_min]: its least size for the plan.
+signal flat_changed(address: String, plan_min: Vector2)
 
 const REACH := 1.6
 const FADE := 0.3
@@ -55,6 +57,11 @@ func show_message(text: String) -> void:
 	_message.text = text
 	_message.visible = true
 	get_tree().create_timer(3.0).timeout.connect(func() -> void: _message.visible = false)
+
+
+## The open apartment, null outside.
+func room() -> InteriorRoom:
+	return _streamer.room_of(site) if site >= 0 else null
 
 
 func is_inside() -> bool:
@@ -221,6 +228,7 @@ func enter(d: Dictionary, body: Node3D) -> void:
 		flat.add_child(inner)
 		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
 		InteriorHome._face(body, atan2(rein.x, rein.z))
+	flat_changed.emit(address, entry["min"] as Vector2)
 	await _fade_to(0.0)
 	busy = false
 
@@ -233,6 +241,7 @@ func leave(body: Node3D) -> void:
 	await _fade_to(1.0)
 	_streamer.close(site)
 	site = -1
+	flat_changed.emit("", Vector2.ZERO)
 	var b_site := int(_from["site"])
 	var stock := int(_from["stock"])
 	_streamer.hide_building(b_site, false)

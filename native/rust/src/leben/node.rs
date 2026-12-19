@@ -263,6 +263,14 @@ impl LifeNative {
         change(&raw, now, |leben| match action.to_string().as_str() {
             "wegwerfen" => inventar::wegwerfen(leben, &item.to_string(), count).map(|()| None),
             "verkaufen" => inventar::verkaufen(leben, &item.to_string(), count).map(Some),
+            // From the own fridge (`einrichtung_nutzung`): the server decided it.
+            "erhalten" => {
+                let p = inventar::Posten {
+                    id: item.to_string(),
+                    anzahl: count,
+                };
+                inventar::erhalten(leben, &[p]).map(|()| None)
+            }
             _ => Err(Fehler::GegenstandUnbekannt),
         })
     }
@@ -313,7 +321,8 @@ impl LifeNative {
     }
 
     /// Apartment actions: `kaufen` (cash may be paid), `eigenbedarf`, `vermieten`,
-    /// `verkaufen`. `kosten` / `erloes` in the answer are booked by the caller.
+    /// `verkaufen`. `kosten` / `erloes` in the answer are booked by the caller. `premium`:
+    /// percent more on rent and sale for its furnishing (`einrichtung_wert::aufschlag`).
     #[func]
     fn flat_action(
         raw: GString,
@@ -321,16 +330,26 @@ impl LifeNative {
         address: GString,
         cash: i64,
         now: i64,
+        premium: i64,
     ) -> GString {
         change_with(&raw, now, |leben, extra| {
             let a = address.to_string();
             match action.to_string().as_str() {
                 "kaufen" => extra.kosten = eigentum::kaufen(leben, &a, cash, now)?,
                 "eigenbedarf" => eigentum::eigenbedarf(leben, &a, now)?,
-                "vermieten" => eigentum::vermieten(leben, &a, now)?,
-                "verkaufen" => extra.erloes = eigentum::verkaufen(leben, &a)?,
+                "vermieten" => eigentum::vermieten(leben, &a, now, premium)?,
+                "verkaufen" => extra.erloes = eigentum::verkaufen(leben, &a, premium)?,
                 _ => return Err(Fehler::WohnungUnbekannt),
             }
+            Ok(None)
+        })
+    }
+
+    /// Rest after sleeping at home: `percent` more pay for `seconds` (`jobs::ausruhen`).
+    #[func]
+    fn rest(raw: GString, percent: i64, seconds: i64, now: i64) -> GString {
+        change(&raw, now, |leben| {
+            jobs::ausruhen(leben, percent, seconds, now);
             Ok(None)
         })
     }

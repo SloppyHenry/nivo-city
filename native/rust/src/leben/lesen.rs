@@ -160,6 +160,7 @@ pub fn lesen(v: &Value, jetzt: i64) -> Leben {
     super::eigentum::lesen(v, &mut out);
     eauto::sichern(&mut out, jetzt);
     out.schicht = v.get("schicht").and_then(schicht);
+    out.erholung = super::jobs::erholung_lesen(v.get("erholung"));
     // A stored list replaces the starting contacts, even when empty.
     if v.get("kontakte").is_some_and(Value::is_array) {
         out.kontakte.clear();

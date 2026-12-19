@@ -8,9 +8,7 @@ extends Node
 
 signal adoption_requested(shop_id: String)
 
-const HINT: Array[String] = ["F / E: %s", "X: %s"]
 ## Hint line above the key bar and the music line of the HUD (640 × 360 grid).
-const HINT_RECT := Rect2(170, 270, 300, 12)
 ## The menu is offered this close to the counter spot (m).
 const REACH := 2.5
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
@@ -26,6 +24,7 @@ var sounds: ShopSounds
 var _site: Dictionary = {}
 var _prompt: ActionPrompt
 var _ui: ShopUi
+var _furniture: FurnitureShopUi
 var _pending: Dictionary = {}
 var _cart_queue: Array = []
 var _mouse := Input.MOUSE_MODE_VISIBLE
@@ -56,7 +55,7 @@ func setup(
 
 
 func _prompt_verb() -> String:
-	if _ui != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty():
 		return ""
 	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
 
@@ -66,7 +65,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty():
 		return
 	var k := event as InputEventKey
 	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
@@ -105,6 +104,9 @@ func _open() -> void:
 	var settings: Dictionary = client.state.life.get("laeden", {})
 	var percent := int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
 	var kind := _kind()
+	if str(kind["id"]) == ShopRules.FURNITURE:
+		_furniture = FurnitureCounter.open(self, settings)
+		return
 	for k: Variant in ShopRules.catalog(percent):
 		if k is Dictionary and str(k["id"]) == str(kind["id"]):
 			kind = k
@@ -112,27 +114,30 @@ func _open() -> void:
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
 	_ui.cart_buy_requested.connect(_buy_cart)
-	_ui.closed.connect(_close)
+	_ui.closed.connect(close_menu)
 	_ui.adoption_requested.connect(_adopt)
 	_ui.open(kind, client.state.cash, client.state.life)
-	_freeze(true)
+	freeze(true)
 	if not bool(settings.get("an", true)):
 		_ui.toast(ShopSettings.CLOSED_TEXT, false)
 	if not _is_vending():
 		sounds.play(ShopSounds.BELL)
 
 
-func _close() -> void:
+func close_menu() -> void:
 	if _ui != null:
 		_ui.queue_free()
 		_ui = null
+	if _furniture != null:
+		_furniture.queue_free()
+		_furniture = null
 	_pending = {}
 	_cart_queue.clear()
-	_freeze(false)
+	freeze(false)
 
 
 ## The avatar stands still and the mouse is free while the menu is open.
-func _freeze(on: bool) -> void:
+func freeze(on: bool) -> void:
 	if modes.avatar != null:
 		modes.avatar.set_physics_process(not on)
 		modes.avatar.set_process_unhandled_input(not on)
@@ -179,7 +184,7 @@ func _adopt() -> void:
 		_ui.toast(NO_ADOPTION_TEXT, false)
 		return
 	var shop_id := str(_site.get("id", ""))
-	_close()
+	close_menu()
 	if can_open:
 		panel.call(&"open")
 	adoption_requested.emit(shop_id)
@@ -199,6 +204,8 @@ func _on_state(state: ClientState) -> void:
 
 
 func _on_rejected(code: String, text: String) -> void:
+	if code == ShopDesk.ERR_SHOP and _furniture != null:
+		_furniture.toast(text, false)
 	if code == ShopDesk.ERR_SHOP and _ui != null:
 		_pending = {}
 		_cart_queue.clear()

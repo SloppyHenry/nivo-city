@@ -441,6 +441,9 @@ pub fn aendern(m: &mut Musik, k: &Katalog, a: &Value, jetzt_ms: i64) -> Result<(
 /// a building key `group/model` (indoors) or "" (outdoors on foot).
 pub const FAHRZEUG: &str = "fahrzeug";
 pub const WOHNUNG: &str = "wohnung";
+/// `radio:<station>`: a home whose radio is on (`einrichtung_nutzung.rs`); everyone in the
+/// room hears that station live instead of their own music.
+pub const RADIO: &str = "radio:";
 
 /// true when the PC plays the player's own music: running, not handed to the phone, and
 /// either the radio is at hand (vehicle, own apartment) or headphones are on.
@@ -495,7 +498,8 @@ pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {
 
 /// Background music of a public building at `jetzt_ms`: the live programme of its station.
 fn hintergrund(k: &Katalog, ort: &str, jetzt_ms: i64) -> Option<Value> {
-    let s = k.sender(ort_sender(ort)?)?;
+    let id = ort.strip_prefix(RADIO).or_else(|| ort_sender(ort))?;
+    let s = k.sender(id)?;
     let (id, pos) = live(s, k, jetzt_ms)?;
     let t = k.titel(&id)?;
     Some(json!({
