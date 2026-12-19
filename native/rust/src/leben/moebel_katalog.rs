@@ -25,6 +25,14 @@ pub struct MoebelDef {
     pub montage: String,
     /// Asset subfolder under `assets/models/innen/` (`"wohnungsmoebel"` or `"moebel"`).
     pub ordner: String,
+    /// Second way of standing: small decor, lamps and plants may also stand on top of a
+    /// carrier (see `ablage`). Derived in [`katalog`].
+    #[serde(default)]
+    pub aufstellbar: bool,
+    /// Height of the top surface of tables, chests and shelves that carry small pieces
+    /// (`0.0` = carries nothing). Derived in [`katalog`].
+    #[serde(default)]
+    pub ablage: f64,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -679,6 +687,8 @@ fn legacy_moebel() -> Vec<MoebelDef> {
                 hoehe,
                 montage: montage.into(),
                 ordner: "moebel".into(),
+                aufstellbar: false,
+                ablage: 0.0,
             },
         )
         .collect()
@@ -693,8 +703,39 @@ pub fn katalog() -> &'static [MoebelDef] {
                 out.push(leg);
             }
         }
+        for m in &mut out {
+            m.aufstellbar = ist_aufstellbar(m);
+            m.ablage = if m.aufstellbar { 0.0 } else { ablage_von(m) };
+        }
         out
     })
+}
+
+/// Small floor decor, lamps and plants may stand on a carrier.
+fn ist_aufstellbar(m: &MoebelDef) -> bool {
+    m.montage == "boden"
+        && matches!(
+            m.untergruppe.as_str(),
+            "deko" | "lampe" | "pflanze" | "kunst"
+        )
+        && m.breite <= 0.7
+        && m.tiefe <= 0.7
+        && m.hoehe <= 0.9
+        && !["decken", "pendel", "kronleuchter"]
+            .iter()
+            .any(|w| m.id.contains(w))
+}
+
+/// Top height of tables, chests and shelves (`0.0` for everything else).
+fn ablage_von(m: &MoebelDef) -> f64 {
+    let carrier = m.montage == "boden"
+        && matches!(m.untergruppe.as_str(), "tisch" | "kommode" | "regal")
+        && (0.3..=2.1).contains(&m.hoehe)
+        && m.breite >= 0.35
+        && m.tiefe >= 0.25
+        && !m.id.contains("stuhl")
+        && !m.id.contains("hocker");
+    if carrier { m.hoehe } else { 0.0 }
 }
 
 pub fn moebel_by_id(id: &str) -> Option<&'static MoebelDef> {

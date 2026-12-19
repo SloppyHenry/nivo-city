@@ -109,7 +109,10 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `auto_holen` | – tow service: 25 CR from cash, brings the parked own car to the free kerb spot nearest home (else nearest the player), within 300 m; answered with `leben_geaendert` and `geld_geaendert`. Refused while it is driven, charging or already there (docs/concepts/PHASE4_MOBIL.md) |
 | `gegenstand_aktion` | `aktion` (`verkaufen`, `wegwerfen`), `gegenstand`, `anzahl`; as the inventory in the game |
 | `wohnung_holen` | `besitzer` (`""` = own) (answered with `wohnung_stand`) |
-| `wohnung_aendern` | `aktion` as the furnishing editor: `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}` |
+| `wohnung_aendern` | `aktion` as the furnishing editor: `setzen` `{teil, x, z, rot, farbe, wand?, y?}` (a stored piece is placed for free, else bought), `bewegen` `{uid, x, z, rot, farbe}`, `einlagern` `{uid}` back into the furniture storage, `entfernen` `{uid}` sells for 70 %, `oberflaeche` `{oberflaeche}`; storage only: `kaufen` `{teil, menge, farbe?}` (online, delivered into the storage), `lager_verkaufen` `{teil, farbe, menge}` (70 %) |
+| `wohnung_pruefen` | `aktion` as for `wohnung_aendern`; nothing changes (answered with `wohnung_pruefung` `{ergebnis: {fehler, kosten, erstattung}}`, `fehler` `""` = fine, only to this app) |
+| `moebel_katalog_holen` | – (answered with `moebel_katalog` `{katalog: {angebote, max_menge, farben, lager}}`, only to this app; see below) |
+| `wohnungen_holen` | – (answered with `wohnungen_liste` `{liste: [{adresse, name, typ, stand, einrichtbar}]}`, only to this app) |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
 | `haustier_holen` | – (answered with `haustier_stand`) |
@@ -129,7 +132,19 @@ change, also changes made on the PC. For the apps `stand` carries more than for 
 `raum` `{breite, tiefe, tuer_x, tuer_z}`, per piece in `moebel` `name`, `breite`, `tiefe`,
 `montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
 `oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
-change from the phone live while the player is inside the apartment.
+change from the phone live while the player is inside the apartment. Answers to the own
+requests also carry `lager` `[{teil, farbe, anzahl}]`, the furniture storage.
+
+## Furniture trade (`moebel_katalog`)
+
+Bought furniture belongs to the player and lies in the furniture storage until it stands in
+the apartment (Rust `leben/moebel_lager.rs`, `moebel_angebot.rs`). The furniture store of the
+city and the shop app sell from one catalog at the same prices; some pieces only in the
+store (`weg` `geschaeft`) or only online (`online`). `angebote` lists the online way:
+`{teil, name, kategorie, untergruppe, stil, montage, preis, erloes, breite, tiefe, hoehe,
+weg, selten}`; `lager` the own storage with `name`, `kategorie`, `untergruppe`, `montage`,
+`breite`, `tiefe` and `erloes` per entry. Pictures: `assets/textures/furniture_thumbs/<teil>.png`
+of the game.
 
 ## Pets (`haustier_stand`)
 

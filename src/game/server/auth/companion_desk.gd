@@ -38,9 +38,19 @@ const ALLOWED := [
 	PetMessage.HAUSTIER_HOLEN,
 	PetMessage.HAUSTIER_AENDERN,
 	ShopMessage.LAEDEN_HOLEN,
+	HomeMessage.MOEBEL_KATALOG_HOLEN,
+	HomeMessage.WOHNUNGEN_HOLEN,
+	HomeMessage.WOHNUNG_PRUEFEN,
 ]
 ## Answers only for the asking app.
-const PRIVATE := [HomeMessage.IMMOBILIEN, HomeMessage.HAUS_STAND, MusicMessage.MUSIK_KATALOG]
+const PRIVATE := [
+	HomeMessage.IMMOBILIEN,
+	HomeMessage.HAUS_STAND,
+	MusicMessage.MUSIK_KATALOG,
+	HomeMessage.MOEBEL_KATALOG,
+	HomeMessage.WOHNUNGEN_LISTE,
+	HomeMessage.WOHNUNG_PRUEFUNG,
+]
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [

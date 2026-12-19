@@ -174,7 +174,13 @@ func _add_collision(d: Dictionary, body: StaticBody3D) -> void:
 	body.add_child(cs)
 
 
-func _apply_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
+## Shows wallpaper [param wall_id] and floor [param floor_id] in the room (editor preview).
+static func preview_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
+	if room != null and room.floor_node() != null:
+		_apply_surfaces(room, wall_id, floor_id)
+
+
+static func _apply_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
 	if room.model == null:
 		return
 	var roles: Variant = room.model.room_meta.get("lichtrollen")

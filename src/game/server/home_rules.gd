@@ -28,7 +28,8 @@ static func catalog() -> Dictionary:
 	return _catalog_cache
 
 
-## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand}`.
+## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand, lager}`
+## (`lager`: the owner's furniture storage).
 static func ensure(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -> Dictionary:
 	if not available():
 		return {"wohnungen": homes, "stand": {}}
@@ -43,7 +44,8 @@ static func view(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -
 	return _parse(ClassDB.class_call_static(NATIVE, &"view", JSON.stringify(homes), owner, typ))
 
 
-## Applies [param action] to [param owner]'s home; returns `{wohnungen, stand, kosten, erstattung, fehler}`.
+## Applies [param action] to [param owner]'s home and storage; returns
+## `{wohnungen, stand, kosten, erstattung, lager, fehler}`.
 static func apply(
 	homes: Dictionary, owner: String, typ: String, action: Dictionary, cash: int
 ) -> Dictionary:
@@ -52,6 +54,45 @@ static func apply(
 	var raw := JSON.stringify(homes)
 	var act := JSON.stringify(action)
 	return _parse(ClassDB.class_call_static(NATIVE, &"apply", raw, owner, typ, act, cash))
+
+
+## Tries [param actions] one after another on a copy of [param stand] with [param cash]
+## and the furniture storage [param store] (the editor's preview; nothing changes):
+## `{fehler, kosten, erstattung}`.
+static func check(stand: Dictionary, actions: Array, cash: int, store: Array = []) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"check"):
+		return {"fehler": "", "kosten": 0, "erstattung": 0}
+	var raw := JSON.stringify(stand)
+	var acts := JSON.stringify(actions)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"check", raw, acts, cash, JSON.stringify(store))
+	)
+
+
+## Furniture in trade on the way [param way] (`geschaeft`, `online`, "" = all):
+## `{angebote: [{teil, name, kategorie, untergruppe, stil, montage, preis, erloes, breite,
+## tiefe, hoehe, weg, selten}], max_menge, farben}`.
+static func offers(way: String = "") -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"offers"):
+		return {"angebote": [], "max_menge": 1, "farben": ["standard"]}
+	return _parse(ClassDB.class_call_static(NATIVE, &"offers", way))
+
+
+## Catalog of the phone's shop app with the own storage [param store]:
+## `{angebote, max_menge, farben, lager: [{teil, farbe, anzahl, name, …, erloes}]}`.
+static func phone_catalog(store: Array) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"phone_catalog"):
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"phone_catalog", JSON.stringify(store)))
+
+
+## Apartments of [param life] for the furnishing app; [param typ]: room model of the home.
+## `{liste: [{adresse, name, typ, stand, einrichtbar}]}`.
+static func phone_flats(life: Dictionary, typ: String) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"phone_flats"):
+		return {}
+	var raw := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"phone_flats", raw, typ))
 
 
 ## [param stand] with names, sizes, room and surfaces for the phone app.

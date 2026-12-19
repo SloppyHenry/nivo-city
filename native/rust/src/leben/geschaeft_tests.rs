@@ -8,8 +8,9 @@ use super::geschaeft::{self, ARTEN, AUTOMAT, PLATTEN, Weigerung, kaufen, offen};
 use super::geschaeft_ort::{Gebaeude, verteilen};
 use super::{Fehler, Leben, inventar, lesen::lesen, musik};
 
-const OFFENE_ARTEN: [&str; 7] = [
+const OFFENE_ARTEN: [&str; 8] = [
     "ramen",
+    "moebel",
     "kleidung",
     "schallplatten",
     "lebensmittel",
@@ -41,7 +42,9 @@ fn the_catalog_is_complete_and_sane() {
     for art in ARTEN.iter() {
         for w in &art.sortiment {
             assert!(w.preis > 0 && !w.name.is_empty() && w.max >= 1, "{}", w.id);
-            assert!(["gegenstand", "kleidung", "friseur", "platte"].contains(&w.art.as_str()));
+            assert!(
+                ["gegenstand", "kleidung", "friseur", "platte", "moebel"].contains(&w.art.as_str())
+            );
             if w.art == "gegenstand" {
                 // The shop never pays back more than it takes.
                 let def = inventar::gegenstand(&w.id).expect("item in gegenstaende.json");
@@ -280,4 +283,19 @@ fn the_order_of_buildings_does_not_matter() {
     };
     assert_eq!(ids(verteilen(&g)), ids(verteilen(&umgedreht)));
     assert!(verteilen(&[]).is_empty());
+}
+
+#[test]
+fn the_furniture_shop_sells_the_shop_way_at_catalog_price() {
+    let art = geschaeft::art(geschaeft::MOEBEL).unwrap();
+    let angebote = crate::leben::moebel_angebot::angebote("geschaeft");
+    assert_eq!(art.sortiment.len(), angebote.len());
+    let w = &art.sortiment[0];
+    assert_eq!(super::geschaeft_kasse::stueckpreis(w, 300), w.preis);
+    let mut leben = Leben::neu(0);
+    let nein = geschaeft::kaufen(&mut leben, "moebel", &w.id, 1, 99_999, 12.0, &figur());
+    assert!(
+        nein.is_err(),
+        "furniture is bought through the apartment rules"
+    );
 }

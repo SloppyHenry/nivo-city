@@ -12,7 +12,11 @@ pub mod eigenes_auto;
 mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
+mod einrichtung_auf;
+mod einrichtung_buchung;
+mod einrichtung_lager;
 mod einrichtung_node;
+pub mod einrichtung_probe;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
@@ -36,7 +40,9 @@ mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
+pub mod moebel_angebot;
 pub mod moebel_katalog;
+pub mod moebel_lager;
 pub mod musik;
 mod musik_node;
 mod node;

@@ -120,7 +120,8 @@ static func properties(root: Control) -> BuildPropsPanel:
 	return p
 
 
-## Status line: hint of the tool left; debug, pointer position and overview button right.
+## Status line: hint of the tool left; debug, pointer position and overview button right
+## (no overview button without [param mini_cb]; "row" takes further labels).
 static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	var p := BuildDockLayout.panel(root, false)
 	p.name = "Statuszeile"
@@ -142,10 +143,13 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	debug.visible = false
 	var spot := BuildDockLayout.label(row, "", 5, NeonPalette.UI_TEXT_DIM)
 	spot.name = "Position"
-	var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
-	mini.name = "Uebersicht"
-	row.add_child(mini)
-	return {"hint": hint, "debug": debug, "spot": spot, "mini": mini}
+	var out := {"hint": hint, "debug": debug, "spot": spot, "row": row}
+	if mini_cb.is_valid():
+		var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
+		mini.name = "Uebersicht"
+		row.add_child(mini)
+		out["mini"] = mini
+	return out
 
 
 ## Bottom right above the status line: frame of the overview map ([BuildPlans] fills it).

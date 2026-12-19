@@ -40,6 +40,7 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 			)
 	)
 	interiors.cash_source = func() -> int: return client.state.cash
+	interiors.editor.storage_source = func() -> Array: return client.state.storage
 	_wire_flats(interiors.flats, client)
 
 
