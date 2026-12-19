@@ -27,10 +27,10 @@ static func actions(roads: BuildRoads, seg: Dictionary, reopen: Callable) -> Arr
 	if poly == null or not _has_tunnel(poly):
 		return []
 	var next := (TunnelPortal.style_of(seg) + 1) % TunnelPortal.NAMES.size()
-	return [["Portal: " + TunnelPortal.NAMES[next], _set.bind(roads, seg, next, reopen)]]
+	return [["Portal: " + TunnelPortal.NAMES[next], _set_style.bind(roads, seg, next, reopen)]]
 
 
-static func _set(roads: BuildRoads, seg: Dictionary, style: int, reopen: Callable) -> void:
+static func _set_style(roads: BuildRoads, seg: Dictionary, style: int, reopen: Callable) -> void:
 	var map := roads.editor.map
 	var id := int(seg["id"])
 	roads.editor.apply(
