@@ -231,7 +231,9 @@ func _fall() -> void:
 
 func _save_and_reload() -> void:
 	var count := _works().size()
-	_bm.get("roads").save()
+	_t().bar.emit_signal("save_pressed")
+	await _idle()
+	await _frames(10)
 	var back: Object = MapStore.load_map(TestKarte.dir())
 	_check("gespeichert mit wasserbau", back != null and back.terrain.has("wasserbau"))
 	_check(

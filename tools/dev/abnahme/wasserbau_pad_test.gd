@@ -111,6 +111,7 @@ func _build_quay(w: Object) -> void:
 		var p: Vector2 = cam.unproject_position(Vector3(spot.x, y, spot.y + dz)) / k
 		pad.set("cursor_position", p)
 		pad.get("cursor").set("position", p)
+		pad.call("_emit_motion", Vector2.ZERO)
 		await _frames(4)
 		await _button(JOY_BUTTON_A)
 	_check(
