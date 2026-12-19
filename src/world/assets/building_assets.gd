@@ -64,8 +64,7 @@ static func aabb(key: String) -> AABB:
 	return _entry(key)["aabb"]
 
 
-## Footprint rectangle in Godot local xz: the AABB of the near mesh, cut back to
-## the facade where entrances stick out (canopy, step).
+## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade.
 static func rect(key: String) -> Rect2:
 	var e := _entry(key)
 	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
@@ -159,7 +158,7 @@ static func _meta_only(key: String) -> Dictionary:
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
 	return {
-		"aabb": raw.near.get_aabb(),
+		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
 		"near": raw.near,
 		"far": raw.far,
 		"mid": raw.mid,
@@ -203,6 +202,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.far = FarMatch.apply(key, out.near, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = _footprint(root)
+	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
 	out.anchor = _anchor(root)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)

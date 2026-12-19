@@ -15,6 +15,8 @@ const SEP := "~"
 @export var mid: ArrayMesh = null
 @export var lod: Dictionary = {}
 @export var foot: PackedVector2Array = PackedVector2Array()
+## Near-mesh bounds cut to the generator plot ([method GlbMeta.plot]), used for placement.
+@export var plot: AABB = AABB()
 @export var anchor: Variant = null
 @export var entrances: Array[Dictionary] = []
 
