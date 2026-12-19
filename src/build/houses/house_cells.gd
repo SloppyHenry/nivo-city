@@ -14,6 +14,7 @@ var _tiles := {}
 var _dirty := {}
 var _dirty_tiles := {}
 var _city: CityBuildings
+var _plants := PlantStacks.new()
 var _far: FarTiles
 ## Houses hidden by road building no longer count (they are as good as removed).
 var hider: BuildingHider
@@ -26,6 +27,7 @@ var ground: GroundHeight
 func setup(city: CityBuildings, far: FarTiles) -> void:
 	_city = city
 	_far = far
+	_plants.setup(city)
 	for p: GlbPlacement in city.placements:
 		_put(_houses, p)
 		_put(_tiles, p, true)
@@ -149,6 +151,7 @@ func flush() -> Array[Vector2i]:
 		_rebuild_cell(c)
 		done.append(c)
 	_dirty.clear()
+	_plants.flush(_kit)
 	for t: Vector2i in _dirty_tiles:
 		_far.rebuild_tile(t, _tiles.get(t, [] as Array[GlbPlacement]))
 	_dirty_tiles.clear()
@@ -186,6 +189,9 @@ static func _tile_of(p: GlbPlacement) -> Vector2i:
 
 
 func _mark(p: GlbPlacement, house: bool) -> void:
+	if PlantStacks.is_plant(p):
+		_plants.mark(p)
+		return
 	_dirty[cell_of(p)] = true
 	if house:
 		_dirty_tiles[_tile_of(p)] = true
@@ -216,7 +222,7 @@ func _batches(c: Vector2i) -> Array[String]:
 	var out: Array[String] = []
 	for dict: Dictionary in [_houses, _kit]:
 		for p: GlbPlacement in dict.get(c, []):
-			if p.group == IslandPlanner.GROUP:
+			if p.group == IslandPlanner.GROUP or PlantStacks.is_plant(p):
 				continue
 			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
 			if not out.has(b):
@@ -235,7 +241,7 @@ func _rebuild_cell(c: Vector2i) -> void:
 	var groups := {}
 	for dict: Dictionary in [_houses, _kit]:
 		for p: GlbPlacement in dict.get(c, []):
-			if p.group == IslandPlanner.GROUP:
+			if p.group == IslandPlanner.GROUP or PlantStacks.is_plant(p):
 				continue
 			var b := "%s/%s@%d,%d" % [p.group, p.model, c.x, c.y]
 			if not groups.has(b):
