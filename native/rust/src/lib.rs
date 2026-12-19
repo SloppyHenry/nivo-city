@@ -14,6 +14,7 @@ mod editor_fast;
 mod fern;
 pub(crate) mod interior;
 mod interior_slice;
+mod greenery;
 mod iroh_lan;
 mod iroh_link;
 mod iroh_server;

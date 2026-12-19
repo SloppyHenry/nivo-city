@@ -257,9 +257,9 @@ mod tests {
         let w = wall();
         let n = 11;
         let mut hs = vec![1.0; n * n];
-        carve(&[w.clone()], &mut hs, n, (200.0, 200.0), 4.0);
+        carve(std::slice::from_ref(&w), &mut hs, n, (200.0, 200.0), 4.0);
         assert!(hs.iter().all(|&h| h == 1.0));
         carve(&[w], &mut hs, n, (-20.0, 30.0), 4.0);
-        assert_eq!(hs[5 * n + 10], 3.0);
+        assert_eq!(hs[5 * n + 7], 3.0, "8 m behind the wall: flat at the crest");
     }
 }

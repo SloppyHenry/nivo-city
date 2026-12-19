@@ -7,7 +7,7 @@ use crate::water::river::RiverPoint;
 /// Stretch over which a drop counts as one fall, in m.
 pub const SPAN: f32 = 14.0;
 /// Below this share of the step height a drop is a rapid, not a fall.
-pub const RAPID_SHARE: f32 = 0.35;
+pub const RAPID_SHARE: f32 = 0.3;
 
 /// One place: first and last point index, drop in m, true = fall (false = rapid).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -89,7 +89,7 @@ mod tests {
         assert!(f[0].fall && (f[0].drop - 6.0).abs() < 1e-4);
         assert!(
             !f[1].fall && (f[1].drop - 1.0).abs() < 1e-4,
-            "1 m = rapid at 3 m step"
+            "1 m = rapid at 3 m step (from 0.9 m)"
         );
         assert!(
             detect(&r, 8.0).iter().all(|x| !x.fall),

@@ -4,8 +4,10 @@ extends RefCounted
 ## remove. Density = plants per 100 m²; variety 0 = only the main species at equal size,
 ## 100 = all chosen species equally often, size ±35 %. Plants live in
 ## [member MapData.greenery_objects]. Street furniture snaps to the sidewalk via [StreetFurnitureSnap].
+## "Bewuchs" paints forest, meadow, bushes, rock and reed by rules ([GrowthBrush]); "Fläche" fills
+## a rectangle of two clicks (F: the whole map) by the same rules.
 
-enum Mode { SINGLE, BRUSH, ERASE, LINE }
+enum Mode { SINGLE, BRUSH, ERASE, LINE, GROWTH, AREA }
 
 ## Size spread at variety 100.
 const SCALE_SPREAD := 0.35
@@ -16,6 +18,10 @@ var mode := Mode.BRUSH
 var density := 2.0
 var variety := 50.0
 var radius := 12.0
+## Terrain for the growth rules ([GrowthBrush]); null = no growth brush.
+var field: HeightField
+## Chosen preset of the bar (growth mix).
+var preset := "park"
 ## Chosen species; the first is the main species.
 var species: Array[String] = []
 var actions: HouseActions
@@ -59,13 +65,15 @@ func motion(world: Vector2, screen: Vector2, alt: bool = false) -> void:
 	_pos = world
 	_free_place = alt
 	_screen = screen
-	if _down and (mode == Mode.BRUSH or mode == Mode.ERASE):
+	if _down and (mode == Mode.BRUSH or mode == Mode.ERASE or mode == Mode.GROWTH):
 		stamp()
 	_show()
 
 
 func press() -> bool:
-	if species.is_empty():
+	if mode == Mode.AREA:
+		return _area_click()
+	if species.is_empty() and mode != Mode.GROWTH:
 		return false
 	if mode == Mode.SINGLE:
 		var ok := actions.commit("Pflanze setzen", _place_one)
@@ -101,17 +109,25 @@ func _place_line(a: Vector2, b: Vector2) -> void:
 func release() -> void:
 	if _down:
 		_down = false
-		actions.end_group("Grün malen" if mode == Mode.BRUSH else "Grün entfernen")
+		var names := {Mode.BRUSH: "Grün malen", Mode.GROWTH: "Bewuchs malen"}
+		actions.end_group(str(names.get(mode, "Grün entfernen")))
 
 
 ## One brush stamp at the pointer position; number of new (or removed) plants.
 func stamp() -> int:
 	var t0 := Time.get_ticks_usec()
-	var n := _erase() if mode == Mode.ERASE else _fill()
+	var n := 0
+	match mode:
+		Mode.ERASE:
+			n = _erase()
+		Mode.GROWTH:
+			n = GrowthBrush.fill(self, _pos, radius)
+		_:
+			n = _fill()
 	cells.flush()
 	last_added = n
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	return n
+	return n[0]
 
 
 func _place_one() -> void:
@@ -244,3 +260,30 @@ func _text() -> String:
 		Mode.ERASE:
 			return "Entfernen"
 	return "%.1f je 100 m² · Vielfalt %d" % [density, roundi(variety)]
+
+
+## "Fläche": first click sets a corner, the second fills the rectangle by the growth rules.
+func _area_click() -> bool:
+	if _line_start == null:
+		_line_start = _pos
+		return true
+	var r := Rect2(_line_start as Vector2, Vector2.ZERO).expand(_pos)
+	_line_start = null
+	return fill_area(r) >= 0
+
+
+## Fills [param r] (the whole map if empty) by the growth rules as one undo step.
+func fill_area(r: Rect2 = Rect2()) -> int:
+	if field == null:
+		return -1
+	var area := r if r.has_area() else field.area()
+	var t0 := Time.get_ticks_usec()
+	var n: Array[int] = [0]
+	actions.commit(
+		"Fläche bewachsen",
+		func() -> void: n[0] = GrowthBrush.fill(self, Vector2.ZERO, 0.0, area, false)
+	)
+	cells.flush()
+	last_added = n[0]
+	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	return n[0]
