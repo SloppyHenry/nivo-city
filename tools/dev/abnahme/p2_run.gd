@@ -12,6 +12,8 @@ var map: MapData = null
 var cam: Object = null
 var ok := 0
 var total := 0
+## Guest of a server (p2_gast.gd): the map is already built, only check and drive.
+var guest := false
 
 
 func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
@@ -30,7 +32,11 @@ func run(scene_tree: SceneTree, t0: int, dir: String, deck: bool) -> int:
 	bm.get("dock").emit_signal("tool_selected", &"street")
 	await frames(3)
 	roads.bar.select_class("GRID")
-	if deck:
+	if guest:
+		await P2Checks.new(self).run_all()
+		P2Portals.new(self).fit()
+		await P2Drive.new(self).run_all()
+	elif deck:
 		await _deck()
 	else:
 		await _build_all()
@@ -200,7 +206,8 @@ func shot(name: String) -> void:
 	await idle()
 	await frames(12)
 	DirAccess.make_dir_recursive_absolute("res://.tmp/shots")
-	root.get_texture().get_image().save_png("res://.tmp/shots/p2_%s.png" % name)
+	var tag := "gast_" if guest else ""
+	root.get_texture().get_image().save_png("res://.tmp/shots/p2_%s%s.png" % [tag, name])
 
 
 ## Picture from an extra camera at [param from] looking at [param at] (world points).
