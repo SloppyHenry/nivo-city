@@ -10,6 +10,7 @@ const SHOTS := "res://.tmp/shots/wasserbau_%s.png"
 var _bm: Node = null
 var _ok := 0
 var _total := 0
+var _river_index := 0
 var _r := PackedFloat32Array()
 var _spots := {}
 
@@ -140,6 +141,7 @@ func _generate_and_river() -> void:
 	_w().call("finish")
 	await _idle()
 	_check("Fluss als Grundlage", _t().field.waters.rivers.size() == rivers + 1)
+	_river_index = rivers
 	_r = _t().field.waters.rivers[rivers]
 
 
@@ -163,7 +165,7 @@ func _line(kind: int, art: String, pts: Array) -> void:
 	await _key(KEY_1 + kind, true)
 	_check("Umschalt+%d = %s" % [kind + 1, art], int(_w().get("mode")) == kind)
 	var mid: Vector2 = (pts[0] + pts[pts.size() - 1]) * 0.5
-	WasserPfad.look(_bm.get("cam"), _t().field, mid, 160.0)
+	WasserPfad.look(_bm.get("cam"), _t().field, mid, 260.0 if art == "staumauer" else 160.0)
 	await _frames(8)
 	var before := _works().size()
 	for p: Vector2 in pts:
@@ -225,7 +227,13 @@ func _fall() -> void:
 	await _frames(4)
 	var after: int = _w().get("view").works_view.fall_count
 	print("WASSERBAU MESSUNG faelle_vorher=%d nachher=%d" % [falls_before, after])
-	_check("Wasserfall gesetzt", after > falls_before, "%d -> %d" % [falls_before, after])
+	# Downstream steps may merge into the new drop, so look for a fall at the clicked point.
+	var r: PackedFloat32Array = _t().field.waters.rivers[_river_index]
+	var fl := WorksBuild.falls(r, float(_w().get("vals")["stufe"]))
+	var here := false
+	for k: int in range(0, fl.size(), 4):
+		here = here or (fl[k + 3] > 0.5 and absi(int(fl[k]) - i) <= 1)
+	_check("Wasserfall gesetzt", here, "%d -> %d" % [falls_before, after])
 	await _shot("wasserfall", p, 60.0)
 	await _shot("leiste", p, 160.0)
 
