@@ -227,6 +227,9 @@ fn tunnel_without_exit_and_wet_portal() {
     for k in 2..6 {
         inp.pts[s.start + k][2] = 5.0;
     }
+    // No stored profile: the street follows the ground, whatever its raw heights say.
+    assert!(!has(&inp, Kind::TunnelNoExit));
+    inp.segs[last].flags |= PROFILE;
     assert!(has(&inp, Kind::TunnelNoExit));
     assert!(!has(&inp, Kind::PortalUnderWater));
     let portal = inp.pts[s.start + 1];
