@@ -166,3 +166,40 @@ func _override_of(root: Node3D, mat_name: String) -> Material:
 			if base != null and base.resource_name == mat_name:
 				return mi.get_surface_override_material(s)
 	return null
+
+
+## flatten_suffix with a language keeps only that language's lettering under `_mitte`.
+func test_flatten_suffix_filters_language() -> void:
+	var root := Node3D.new()
+	var gltf_root := Node3D.new()
+	gltf_root.name = "post"
+	gltf_root.set_meta(&"extras", {"sprachen": '["de", "en"]'})
+	root.add_child(gltf_root)
+	var mid := Node3D.new()
+	mid.name = "post_mitte"
+	gltf_root.add_child(mid)
+	mid.add_child(_box_node("post_mitte_koerper", 1.0, {}, Vector3.ZERO))
+	mid.add_child(
+		_box_node(
+			"post_schrift_de_mitte_kopie",
+			0.3,
+			{"teil": "schrift", "sprache": "de"},
+			Vector3(10, 0, 0)
+		)
+	)
+	mid.add_child(
+		_box_node(
+			"post_schrift_en_mitte_kopie",
+			0.4,
+			{"teil": "schrift", "sprache": "en"},
+			Vector3(-10, 0, 0)
+		)
+	)
+	var all := GlbFlattener.flatten_suffix(root, "_mitte")
+	var de := GlbFlattener.flatten_suffix(root, "_mitte", false, "de")
+	assert_eq(_vertex_count(de) < _vertex_count(all), true, "eine Sprache fällt weg")
+	assert_true(
+		de.get_aabb().position.x > -5.0, "englische Schrift nicht in der deutschen Mittelstufe"
+	)
+	assert_true(de.get_aabb().end.x > 5.0, "deutsche Schrift bleibt")
+	root.free()
