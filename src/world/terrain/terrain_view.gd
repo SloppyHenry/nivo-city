@@ -21,6 +21,8 @@ var hold := false
 var _tiles := {}
 var _mat := ShaderMaterial.new()
 var _layers := TerrainLayers.new()
+var _portals: TunnelPortals
+var _kit: KitModels
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
@@ -190,9 +192,22 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	_set_mist(inst, mesh, arrays[0])
 
 
-## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain.
+## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain; modelled portals stand
+## there ([TunnelPortals]).
 func set_portals(portals: Array) -> void:
 	_layers.set_portals([_mat], portals)
+	if _portals == null:
+		_portals = TunnelPortals.new()
+		add_child(_portals)
+	_portals.sync(portals)
+
+
+## Modelled kit parts (piers, abutments, edges, tunnel lining) of [param idx] ([KitModels]).
+func set_kit(idx: StreetKindIndex) -> void:
+	if _kit == null:
+		_kit = KitModels.new()
+		add_child(_kit)
+	_kit.sync(idx)
 
 
 ## Underground view on/off: terrain see-through, tunnels highlighted ([TunnelLooks]).

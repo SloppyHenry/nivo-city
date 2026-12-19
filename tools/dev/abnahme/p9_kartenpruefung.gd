@@ -36,7 +36,9 @@ func _run() -> void:
 	B6Island.add(_map)
 	await _test_mouse()
 	await _test_pad()
+	await _test_tunnel()
 	await _test_versions()
+	await _test_restore()
 	B6Island.remove(_map)
 	_finish()
 
@@ -148,6 +150,78 @@ func _test_versions() -> void:
 	_check("Sicherung gelistet", (dlg.get("versions") as Array).size() > 0)
 	await _joy(JOY_BUTTON_B)
 	_check("Ältere Stände: B schließt", not dlg.visible)
+
+
+## A real tunnel (bauart "tunnel", profile 15 m under the ground) that ends underground:
+## the list shows "Tunnel ohne Ausgang" and choosing it flies there.
+func _test_tunnel() -> void:
+	var field: Object = _bm.get("terrain").get("field")
+	var n0: Dictionary = (_map.get("nodes") as Array)[0]
+	var a := Vector2(float(n0["x"]), float(n0["z"]))
+	var b := a + Vector2(60.0, 40.0)
+	var yb: float = field.call("height_at", b.x, b.y) - 15.0
+	var ya := float(n0.get("y", 0.0))
+	(_map.get("nodes") as Array).append({"id": 990001, "x": b.x, "z": b.y, "y": yb})
+	var seg := {"id": 990001, "a": int(n0["id"]), "b": 990001, "class": "GRID", "kind": "strasse"}
+	seg.merge({"name": "Tunnel", "points": [], "bauart": "tunnel"})
+	seg["profil"] = [[0.0, ya], [a.distance_to(b), yb]]
+	(_map.get("segments") as Array).append(seg)
+	_panel.call("open")
+	await _wait_result()
+	var at := -1
+	var issues: Array = _panel.get("issues")
+	for i: int in issues.size():
+		if str((issues[i] as Dictionary)["id"]) == "tunnel_ohne_ausgang":
+			at = i
+	_check("Tunnel: Fund in der Liste", at >= 0, "%d Funde" % issues.size())
+	if at >= 0:
+		_cam.call("jump_to", Vector2.ZERO, 400.0)
+		await _frames(10)
+		var before: Vector2 = _cam.get("target")
+		var row: Control = _panel.get_node(
+			"Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % at
+		)
+		await _click(row.get_global_rect().get_center())
+		await _jump_ok("Tunnel: Kamera fährt hin", at, before)
+	(_map.get("segments") as Array).pop_back()
+	(_map.get("nodes") as Array).pop_back()
+	_panel.call("close")
+	await _frames(10)
+
+
+## "Wiederherstellen" in the window: keeps the current state first, then loads the version.
+func _test_restore() -> void:
+	var maps: Object = _bm.get("maps")
+	maps.call("open_versions")
+	await _frames(10)
+	var dlg: Control = maps.get("versions")
+	var list: Array = dlg.get("versions")
+	if list.is_empty():
+		_check("Wiederherstellen: Stand vorhanden", false)
+		return
+	var target := str((list[0] as Dictionary)["dir"])
+	# A change since the newest version: an unchanged state is not kept twice. Not the name:
+	# it names the backup folder of an unsaved map.
+	var cur: Object = _bm.get("map")
+	cur.set("start_seed", int(cur.get("start_seed")) + 1)
+	var row: Control = dlg.get_node("Inhalt").find_child("Version_0", true, false)
+	await _click(row.get_global_rect().get_center())
+	_check("Wiederherstellen: Stand gewählt", int(dlg.get("selected")) == 0)
+	_check("Wiederherstellen: Knopf geklickt", await _click_button("Wiederherstellen"))
+	await _frames(400)
+	_bm = current_scene.get_node_or_null("BuildMode") if current_scene != null else null
+	var active := str(load("res://src/world/maps/map_source.gd").get("active_dir"))
+	_check("Wiederherstellen: Stand geladen", _bm != null and active == target, active)
+	if _bm == null:
+		return
+	maps = _bm.get("maps")
+	maps.call("open_versions")
+	await _frames(10)
+	var reasons: Array[String] = []
+	for v: Dictionary in maps.get("versions").get("versions"):
+		reasons.append(str(v["reason"]))
+	_check("Wiederherstellen: vorher gesichert", "vor_wiederherstellen" in reasons, str(reasons))
+	maps.call("close")
 
 
 func _joy(index: int) -> void:

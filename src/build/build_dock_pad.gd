@@ -13,7 +13,10 @@ const HINT := "←/→: wählen · ↑/↓: Wert ändern · A: nehmen · B: zur�
 
 
 static func button(dock: BuildDock, index: JoyButton) -> bool:
-	if dock.map_popup().visible:
+	if (
+		dock.map_popup().visible
+		or (dock.views_menu != null and dock.views_menu.get_popup().visible)
+	):
 		return true  # the popup moves with the D-pad, A takes, B closes (ui_* actions)
 	match index:
 		JOY_BUTTON_START:
