@@ -84,6 +84,7 @@ func _shot(name: String, size: Vector2i) -> void:
 
 ## Arm ends whose cross-section is not on the junction outline (seams there).
 static func _missing_mouths(graph: StreetGraph) -> void:
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())  # junctions as the mesh sees them
 	var jd := StreetJunction.junction_data(graph)
 	var miss := 0
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
@@ -105,6 +106,7 @@ static func _missing_mouths(graph: StreetGraph) -> void:
 							)
 						)
 	print("P7 NEONTAL MUENDUNGEN fehlend=%d" % miss)
+	StreetSweep.finish(graph, was)
 
 
 ## Surfaces as the editor shows them: the cells of the road store, merged per label.

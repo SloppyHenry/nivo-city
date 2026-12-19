@@ -27,10 +27,52 @@ const PROFILE: Array[float] = [
 
 ## Can be switched off for before/after comparisons (old clipped meshing).
 static var enabled := true
+## Meta key on a [StreetGraph]: swept meshing scope ([method begin]).
+const SCOPE := &"sweep_scope"
 
 
-static func active() -> bool:
+## Swept meshing is switched on and the Rust part is there.
+static func wanted() -> bool:
 	return enabled and ClassDB.class_exists(NATIVE)
+
+
+## True only while swept surfaces of [param graph] are built ([method build_swept],
+## [method begin]): the junction rules then shape for the mesh. Lanes, markings, walkways
+## and building plots always see the classic junctions, so traffic stays the same with and
+## without sweep. The scope is a mark on the graph, not a static flag: background threads
+## build their own graphs at the same time.
+static func active(graph: StreetGraph) -> bool:
+	return bool(graph.get_meta(SCOPE, false)) and wanted()
+
+
+## Sets the scope of [param graph] to [param on]; returns the previous value for [method finish].
+static func begin(graph: StreetGraph, on: bool) -> bool:
+	var was := bool(graph.get_meta(SCOPE, false))
+	graph.set_meta(SCOPE, on)
+	return was
+
+
+static func finish(graph: StreetGraph, was: bool) -> void:
+	graph.set_meta(SCOPE, was)
+
+
+## Junction data as the mesh sees it (swept if switched on), for checks against the mesh.
+static func mesh_junctions(graph: StreetGraph) -> Dictionary:
+	var was := begin(graph, wanted())
+	var out := StreetJunction.junction_data(graph)
+	finish(graph, was)
+	return out
+
+
+## Turn room and swept surfaces of the whole graph, in the meshing scope.
+static func build_swept(
+	graph: StreetGraph, plan: StreetPlanData, focus: Rect2
+) -> StreetMesher.MeshSet:
+	var was := begin(graph, true)
+	StreetTurnRoom.apply(graph, plan)
+	var out := build_all(graph, focus)
+	finish(graph, was)
+	return out
 
 
 ## Profile scale of a class: 1 with curb and sidewalk, 0 without.

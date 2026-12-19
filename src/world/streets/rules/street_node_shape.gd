@@ -49,7 +49,7 @@ static func build(
 	graph: StreetGraph, n: int, cul: bool, edges: PackedInt32Array = PackedInt32Array()
 ) -> StreetNodeShape:
 	var s := StreetNodeShape.new()
-	s.graph_ref = graph if StreetSweep.active() else null
+	s.graph_ref = graph if StreetSweep.active(graph) else null
 	s.node = n
 	s.center = Vector2(graph.nodes[n].x, graph.nodes[n].z)
 	s.arms = StreetJunction.arms_of(graph, n, edges)

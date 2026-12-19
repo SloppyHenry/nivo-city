@@ -26,6 +26,13 @@ static func active() -> bool:
 
 ## Measures [meshes] of [graph]; [extra]: further covering surfaces (plaza paving, decks).
 static func run(graph: StreetGraph, meshes: StreetMesher.MeshSet, extra: Array = []) -> Dictionary:
+	var was := StreetSweep.begin(graph, true)
+	var out := _run(graph, meshes, extra)
+	StreetSweep.finish(graph, was)
+	return out
+
+
+static func _run(graph: StreetGraph, meshes: StreetMesher.MeshSet, extra: Array) -> Dictionary:
 	if not active():
 		return {}
 	var verts: Array[PackedVector3Array] = []
@@ -52,7 +59,9 @@ static func _lines(
 ) -> void:
 	var jd := StreetJunction.junction_data(graph)
 	var gone := (
-		StreetSweep.no_ribbon(graph) if StreetSweep.active() else StreetJunction.absorbed(graph)
+		StreetSweep.no_ribbon(graph)
+		if StreetSweep.active(graph)
+		else StreetJunction.absorbed(graph)
 	)
 	for i: int in graph.edges.size():
 		var e := graph.edges[i]

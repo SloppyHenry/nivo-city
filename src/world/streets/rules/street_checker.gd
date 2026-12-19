@@ -24,11 +24,13 @@ static func check_built(
 	_marks: StreetMarkings.MarkingSet,
 	_plazas: StreetPlazas.PlazaSet
 ) -> StreetReport:
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())  # checks see the mesh's junctions
 	var report := StreetReport.new()
 	StreetNetCheck.run(report, graph)
 	_check_polygons(report, graph)
 	report.stats["knoten"] = graph.nodes.size()
 	report.stats["kanten"] = graph.edges.size()
+	StreetSweep.finish(graph, was)
 	return report
 
 
@@ -40,11 +42,13 @@ static func check_technical(
 	marks: StreetMarkings.MarkingSet,
 	plazas: StreetPlazas.PlazaSet
 ) -> StreetReport:
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())
 	var report := StreetReport.new()
 	check_graph(report, graph)
 	_check_polygons(report, graph)
 	StreetMeshCheck.run(report, meshes, marks, plazas)
 	StreetEdgeCheck.run(report, graph, plazas.pieces)
+	StreetSweep.finish(graph, was)
 	return report
 
 

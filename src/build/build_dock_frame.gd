@@ -13,6 +13,7 @@ const MAP_MENU: Array = [
 	["Karte prüfen", "P", "check"],
 	["Ältere Stände …", "", "versions"],
 	["Tag / Nacht", "T", "daylight"],
+	["Ansicht …", "V", "views"],
 ]
 
 

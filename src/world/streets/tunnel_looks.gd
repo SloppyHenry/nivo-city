@@ -16,13 +16,16 @@ static func material(label: String) -> Material:
 	match label:
 		"Tunnel":
 			m = _flat(NeonPalette.TUNNEL_WALL)
+			# Dark inside: the sky doesn't light the tube, only the band and the cars do.
+			m.disable_ambient_light = true
+			m.roughness = 1.0
 		"Portal":
 			m = _flat(NeonPalette.TUNNEL_PORTAL)
 		"Bruecke":
 			m = _flat(NeonPalette.BRIDGE)
 		"TunnelLicht", "PortalLicht":
 			m = _glow(NeonPalette.TUNNEL_LIGHT)
-			m.emission_energy_multiplier = 0.9
+			m.emission_energy_multiplier = 0.55
 		"BrueckeLicht":
 			m = _glow(NeonPalette.BRIDGE_GLOW)
 	_cache[label] = m

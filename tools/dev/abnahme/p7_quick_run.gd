@@ -13,7 +13,7 @@ func run(tree: SceneTree) -> void:
 	var ms := float(Time.get_ticks_usec() - t) / 1000.0
 	var plazas := StreetPlazas.build(graph, plan)
 	var res := StreetSeamCheck.run(graph, meshes, [plazas.paved])
-	print("P7 QUICK ms=%.0f sweep=%s %s" % [ms, StreetSweep.active(), StreetSeamCheck.line(res)])
+	print("P7 QUICK ms=%.0f sweep=%s %s" % [ms, StreetSweep.wanted(), StreetSeamCheck.line(res)])
 	for n: String in StreetSeamCheck.NAMES:
 		if n.begins_with("breite") or n == "knick_grad":
 			continue
@@ -89,6 +89,7 @@ static func _dump(meshes: StreetMesher.MeshSet, p: Vector2, r: float) -> void:
 
 ## Outline of the junction cluster nearest to [p]: vertices with mouth tags.
 static func _ring(graph: StreetGraph, p: Vector2) -> void:
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())  # junctions as the mesh sees them
 	var jd := StreetJunction.junction_data(graph)
 	var best: StreetJunction.Cluster = null
 	var dist := INF
@@ -104,6 +105,7 @@ static func _ring(graph: StreetGraph, p: Vector2) -> void:
 		var tags := StreetJunctionMesh._snap(ring, mouths)
 		for j: int in ring.size():
 			print("P7 RING %d %s tag %d" % [j, ring[j], tags[j]])
+	StreetSweep.finish(graph, was)
 
 
 ## Overlapping triangle pairs of one layer within [r] of [p].

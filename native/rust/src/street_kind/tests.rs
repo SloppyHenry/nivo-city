@@ -204,3 +204,19 @@ fn short_street_over_water_keeps_its_grade() {
         assert!((w[1][1] - w[0][1]).abs() <= 0.08 * run + 1e-3, "{prof:?}");
     }
 }
+
+#[test]
+fn low_street_over_water_is_reported() {
+    let mut v: Vec<Sample> = (0..=10).map(|i| s(i as f32 * 2.0, 1.0, 0.0)).collect();
+    assert!(super::lowest_over_water(&v).is_none());
+    v[5].water = Some(-0.4);
+    let (st, miss) = super::lowest_over_water(&v).expect("too low");
+    assert!((st - 10.0).abs() < 1e-3 && (miss - (WATER_CLEAR - 1.4)).abs() < 1e-3);
+    v[5].road = 5.0;
+    assert!(super::lowest_over_water(&v).is_none());
+    v[5].road = 4.4;
+    assert!(
+        super::lowest_over_water(&v).is_none(),
+        "chord sag stays valid"
+    );
+}

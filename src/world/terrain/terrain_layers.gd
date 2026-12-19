@@ -26,7 +26,8 @@ func set_portals(mats: Array[ShaderMaterial], portals: Array) -> void:
 		var pos: Vector3 = p["pos"]
 		var d: Vector2 = p["dir"]
 		a.append(Vector4(pos.x, pos.z, d.x, d.y))
-		b.append(Vector4(float(p["half"]) + 0.6, FRONT, BACK, pos.y + TunnelMesher.HEIGHT + 0.8))
+		var half := float(p.get("open_half", p["half"])) + 0.3
+		b.append(Vector4(half, FRONT, BACK, pos.y + TunnelMesher.HEIGHT + 0.8))
 	a.resize(MAX_PORTALS)
 	b.resize(MAX_PORTALS)
 	for m: ShaderMaterial in mats + [ghost]:

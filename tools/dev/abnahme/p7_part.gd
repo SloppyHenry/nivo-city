@@ -53,11 +53,13 @@ static func split_graph(graph: StreetGraph, parts: Dictionary) -> void:
 		if part != null:
 			part.pts.append(p)
 			part.info.append_array(all_info.slice(i * 6, i * 6 + 6))
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())  # hulls as the mesh sees them
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		for h: PackedVector2Array in cl.hull:
 			var part: P7Part = parts.get(key_of(h[0].x, h[0].y))
 			if part != null:
 				part.hulls.append(h)
+	StreetSweep.finish(graph, was)
 
 
 func check() -> Dictionary:

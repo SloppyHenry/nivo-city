@@ -79,7 +79,7 @@ static func make(
 			_add_strip(a_list, e, half, r)
 			_add_strip(c_list, e, half + StreetRules.curb_width(e.cls), r)
 			_add_strip(b_list, e, StreetGraph.band_half(e.cls), r_sw)
-	if StreetSweep.active():
+	if StreetSweep.active(graph):
 		_inner_strips(graph, cl, nodes, a_list, b_list)
 	cl.asphalt = StreetPolygons.drop_rests(StreetPolygons.union(a_list))
 	cl.hull = StreetPolygons.drop_rests(StreetPolygons.union(b_list))

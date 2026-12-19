@@ -18,7 +18,6 @@ func run_all() -> void:
 	_overpass(plan)
 	_tunnel(plan, f)
 	await _pictures()
-	await P2Drive.new(r).run_all()
 
 
 ## Stretches per kind of the whole plan in m (rounded), for comparing after loading.
@@ -62,21 +61,13 @@ func _river(plan: StreetPlanData, f: HeightField) -> void:
 	print("P2 MESSUNG fluss_bruecke_m=%.0f" % StreetKind.length_of(p.kinds, StreetKind.BRIDGE))
 
 
-## Pier places of the bridge stretches of [param p] (as [BridgeMesher] picks them).
+## Pier places on line [param p] (from the whole-line pier list of the plan).
 func _piers(plan: StreetPlanData, p: StreetPlanData.Poly) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	for run: Array in StreetKind.runs(p.kinds, StreetKind.BRIDGE):
-		var blocked := PackedByteArray()
-		var s := float(run[0])
-		while s <= float(run[1]):
-			blocked.append(1 if plan.kind_index.blocked(StreetKindCut.at(p.points, s)[0]) else 0)
-			s += BridgeMesher.STEP
-		var len := float(run[1]) - float(run[0])
-		var st: PackedFloat32Array = ClassDB.class_call_static(
-			StreetKind.NATIVE, &"piers", len, BridgeMesher.STEP, blocked
-		)
-		for x: float in st:
-			out.append(StreetKindCut.at(p.points, float(run[0]) + x)[0])
+	for e: Array in plan.kind_index.piers:
+		var q: Vector3 = e[0]
+		if poly_at(plan, Vector2(q.x, q.z)) == p:
+			out.append(q)
 	return out
 
 
