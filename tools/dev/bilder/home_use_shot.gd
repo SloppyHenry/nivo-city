@@ -51,7 +51,22 @@ func _run() -> void:
 	homes = _use(homes, "sofa_schrott", "lokal")
 	_show(homes, true)
 	await _snap("nutzen_an_sitzen.png")
+	await _value_shot(homes)
 	get_tree().quit()
+
+
+## The editor with the home value panel open.
+func _value_shot(homes: Dictionary) -> void:
+	var stand: Dictionary = (homes["eintraege"][OWNER] as Dictionary).duplicate(true)
+	stand["wohnwert"] = HomeRules.home_value(homes, OWNER, OWNER)
+	var hud := CanvasLayer.new()
+	add_child(hud)
+	var editor := HomeEditor.new()
+	add_child(editor)
+	editor.open(_room, null, hud, stand, 2450)
+	editor.update_state(stand, 2450)
+	editor.ctx.dock.value_panel.toggle()
+	await _snap("wohnwert_editor.png")
 
 
 func _use(homes: Dictionary, teil: String, who: String) -> Dictionary:

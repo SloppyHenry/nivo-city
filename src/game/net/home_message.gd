@@ -73,7 +73,8 @@ const OPTIONAL: Dictionary = {
 	WOHNUNG_AENDERN: {"typ_wunsch": T, "adresse": T},
 	WOHNUNG_PRUEFEN: {"adresse": T},
 	# `lager`: the furniture storage, only to the owner.
-	WOHNUNG_STAND: {"anfrage_id": W, "lager": L, "adresse": T},
+	# `ziele`: goals reached by this change; `stand.wohnwert`: home value with parts and tips.
+	WOHNUNG_STAND: {"anfrage_id": W, "lager": L, "adresse": T, "ziele": L},
 	HAUS_STAND: {"anfrage_id": W},
 	IMMOBILIEN: {"anfrage_id": W},
 	MOEBEL_KATALOG: {"anfrage_id": W},

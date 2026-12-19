@@ -61,7 +61,10 @@ static func _effects(
 	if effect == "snack":
 		text = _snack(core, player, str(res["snack"]), out)
 	elif effect == "schlafen":
-		text = _sleep(core, out)
+		var rested := HomeValueDesk.rest(core, player, str(res["schluessel"]))
+		text = _sleep(core, out) + ("" if rested.is_empty() else " · " + rested)
+		if not rested.is_empty():
+			out.append(LifeMessage.changed(player.id, LifeDesk.view(core, player)))
 	var reply := HomeMessage.used(player.id, owner, str(msg.get("uid", "")), effect, text)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
 	out.append(reply)

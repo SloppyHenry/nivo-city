@@ -177,7 +177,7 @@ pub fn laeuft(stand: &WohnungStand) -> Option<&str> {
             .and_then(|m| kat::moebel_by_id(&m.teil))
             .is_some_and(|d| nutzung(d) == RADIO)
     });
-    radio.then(|| {
+    radio.then_some({
         if stand.sender.is_empty() {
             START_SENDER
         } else {

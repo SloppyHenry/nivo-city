@@ -25,6 +25,7 @@ var tools: BuildToolList
 var context: BuildContextBar
 var props: BuildPropsPanel
 var wall_bar := HomeWallBar.new()
+var value_panel := HomeValuePanel.new()
 ## Panel holding the gamepad focus; null = the pad works in the room.
 var pad_focus: Control
 var ui_scale := 1.0
@@ -49,6 +50,8 @@ func _ready() -> void:
 	_top = HomeEditorFrame.top_bar(
 		self, {"undo": undo_pressed.emit, "redo": redo_pressed.emit, "done": done_pressed.emit}
 	)
+	var title := _top["title"] as Control
+	value_panel.attach(self, title.get_parent() as HBoxContainer, title.get_index() + 1)
 	tools = BuildToolList.new(HomeEditorItems.TOOLS)
 	tools.tool_pressed.connect(_on_tool_pressed)
 	BuildDockFrame.rail(self, tools)

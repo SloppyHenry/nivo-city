@@ -147,6 +147,7 @@ impl HomeNative {
                 "kosten": res.kosten,
                 "erstattung": res.erstattung,
                 "lager": res.lager,
+                "ziele": res.ziele,
                 "fehler": "",
             })),
             Err(err) => encode(&json!({
@@ -234,6 +235,24 @@ impl HomeNative {
             .and_then(super::einrichtung_nutzung::laeuft)
             .unwrap_or("");
         GString::from(s)
+    }
+
+    /// Home value of home `key` (`einrichtung_wert::mit_besuch`) with the goals of `player`:
+    /// `{gesamt, stufe, teile, bereiche, tipps, sterne, bewertungen, ziele}`; `{}` without home.
+    #[func]
+    fn home_value(raw: GString, key: GString, player: GString) -> GString {
+        let w = parse(&raw);
+        let Some(st) = w.eintraege.get(&key.to_string()) else {
+            return encode(&json!({}));
+        };
+        let mut v = super::einrichtung_wert::mit_besuch(st);
+        let schon = w
+            .ziele
+            .get(&player.to_string())
+            .cloned()
+            .unwrap_or_default();
+        v["ziele"] = super::einrichtung_ziele::uebersicht(&schon);
+        encode(&v)
     }
 
     /// `{teil: nutzung}` of every usable catalog piece.

@@ -82,6 +82,8 @@ pub struct WohnungStand {
     pub pausen: BTreeMap<String, i64>,
     /// Station the radios of the room play (`""` = `START_SENDER` of the use rules).
     pub sender: String,
+    /// Visitor → stars 1–5 (`einrichtung_besuch.rs`).
+    pub bewertungen: BTreeMap<String, i64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -89,6 +91,8 @@ pub struct Wohnungen {
     pub eintraege: BTreeMap<String, WohnungStand>,
     /// Furniture storage per player (`moebel_lager.rs`); belongs to the player, not a home.
     pub lager: BTreeMap<String, Lager>,
+    /// Furnishing goals each player has reached (`einrichtung_ziele.rs`).
+    pub ziele: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -98,6 +102,8 @@ pub struct Ergebnis {
     pub erstattung: i64,
     /// The acting player's storage afterwards.
     pub lager: Lager,
+    /// Goals reached by this action `[{id, name, belohnung}]` (the server pays them).
+    pub ziele: Vec<Value>,
 }
 
 /// Starter "ranzige Spilunke" layout for apartment model `typ`.
@@ -148,6 +154,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
+        bewertungen: BTreeMap::new(),
     }
 }
 
@@ -167,6 +174,7 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
+        bewertungen: BTreeMap::new(),
     }
 }
 
@@ -182,6 +190,24 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         let l = lager::lesen(Some(val));
         if !owner.is_empty() && owner.len() <= 40 && !l.is_empty() {
             out.lager.insert(owner.clone(), l);
+        }
+    }
+    for (spieler, val) in raw
+        .get("ziele")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        let ids: Vec<String> = val
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|id| super::einrichtung_ziele::ZIELE.iter().any(|z| z.0 == *id))
+            .map(str::to_string)
+            .collect();
+        if !spieler.is_empty() && spieler.len() <= 40 && !ids.is_empty() {
+            out.ziele.insert(spieler.clone(), ids);
         }
     }
     let Some(map) = raw.get("eintraege").and_then(Value::as_object) else {
@@ -267,6 +293,9 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         pausen: lesen_karte(obj.get("pausen"), |v| as_i64(Some(v))),
         sender: super::einrichtung_nutzung::sender_id(obj.get("sender").and_then(Value::as_str))
             .unwrap_or_default(),
+        bewertungen: lesen_karte(obj.get("bewertungen"), |v| {
+            as_i64(Some(v)).filter(|n| (1..=5).contains(n))
+        }),
     })
 }
 
@@ -373,13 +402,25 @@ pub fn anwenden(
     let res = anwenden_mit(w, besitzer, typ, aktion, bar, &mut l);
     let l = if res.is_ok() { l } else { vorher };
     if !l.is_empty() {
-        w.lager.insert(spieler, l.clone());
+        w.lager.insert(spieler.clone(), l.clone());
     }
+    let ziele = match &res {
+        Ok((stand, _, _)) => {
+            let mut schon = w.ziele.remove(&spieler).unwrap_or_default();
+            let neu = super::einrichtung_ziele::neue(stand, &mut schon);
+            if !schon.is_empty() {
+                w.ziele.insert(spieler, schon);
+            }
+            neu
+        }
+        Err(_) => Vec::new(),
+    };
     res.map(|(stand, kosten, erstattung)| Ergebnis {
         stand,
         kosten,
         erstattung,
         lager: l,
+        ziele,
     })
 }
 

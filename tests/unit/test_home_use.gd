@@ -84,7 +84,9 @@ func test_sleeping_alone_passes_the_night_but_not_while_others_are_awake() -> vo
 	core.leave("ben")
 	_use(core, "anna", bed)
 	r = _use(core, "anna", bed)
-	assert_eq(str(r["text"]), "Guten Morgen!")
+	assert_true(str(r["text"]).begins_with("Guten Morgen!"), str(r["text"]))
+	assert_true(str(r["text"]).contains("Erholt"), "rest bonus")
+	assert_true(core.record("anna").leben.get("erholung") is Dictionary, "stored in life")
 	assert_almost_eq(core.clock.hours(), 7.0, 0.01, "morning")
 	assert_true((core.homes_state["eintraege"]["anna"]["belegt"] as Dictionary).is_empty(), "up")
 
@@ -112,3 +114,26 @@ func test_a_radio_plays_the_room_station() -> void:
 	assert_eq(MusicDesk.place_of(core.record("anna"), core), "radio:nachtschicht")
 	_use(core, "anna", "", "blaue_stunde")
 	assert_eq(MusicDesk.place_of(core.record("anna"), core), "radio:blaue_stunde")
+
+
+func test_home_value_goes_along_and_goals_pay() -> void:
+	if not HomeRules.available():
+		return
+	var core := _core(["anna"])
+	var anna := core.record("anna")
+	anna.wallet.book(9000, "test", 0.0)
+	var out := core.handle(HomeMessage.fetch(30, "anna", "anna", KEY))
+	var value: Dictionary = out[0]["stand"].get("wohnwert", {})
+	assert_true(value.has("gesamt") and value.has("tipps"), "value in the state")
+	var cash := anna.wallet.cash
+	var fridge := {"art": "setzen", "teil": "kuehlschrank", "x": 0.0, "z": -1.2, "rot": 0}
+	out = core.handle(HomeMessage.change(31, "anna", fridge, KEY))
+	var state: Dictionary = {}
+	for m: Dictionary in out:
+		if str(m["typ"]) == HomeMessage.WOHNUNG_STAND and str(m["spieler_id"]) == "anna":
+			state = m
+	var goals: Array = state.get("ziele", [])
+	assert_eq(goals.size(), 1, "first own kitchen: %s" % [state.get("fehler", goals)])
+	if goals.size() == 1:
+		var price := cash - anna.wallet.cash + int(goals[0]["belohnung"])
+		assert_true(price > 0, "bought and got the reward back on top")

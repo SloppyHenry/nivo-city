@@ -155,6 +155,15 @@ static func station(homes: Dictionary, key: String) -> String:
 	return str(ClassDB.class_call_static(NATIVE, &"station", JSON.stringify(homes), key))
 
 
+## Home value of home [param key] with the goals of [param player] (`einrichtung_wert.rs`):
+## `{gesamt, stufe, teile, bereiche, tipps, sterne, bewertungen, ziele, wirkung}`.
+static func home_value(homes: Dictionary, key: String, player: String) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"home_value"):
+		return {}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"home_value", raw, key, player))
+
+
 ## `{teil: nutzung}` of every usable piece (`sitzen`, `schlafen`, `lampe`, …).
 static func usage_table() -> Dictionary:
 	if not available() or not ClassDB.class_has_method(NATIVE, &"usage_table"):

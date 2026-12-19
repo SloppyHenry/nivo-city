@@ -53,6 +53,7 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var reply := HomeMessage.state(player.id, owner, stand)
 	reply["anfrage_id"] = int(msg["anfrage_id"])
 	reply["adresse"] = str(home["adresse"])
+	HomeValueDesk.attach(core, reply, str(home["schluessel"]), player.id)
 	if owner == player.id:
 		reply["lager"] = res.get("lager", [])
 	return [reply]
@@ -98,6 +99,9 @@ static func book(
 	reply["anfrage_id"] = int(msg["anfrage_id"])
 	reply["lager"] = res.get("lager", [])
 	reply["adresse"] = str(home["adresse"])
+	reply["ziele"] = res.get("ziele", [])
+	HomeValueDesk.attach(core, reply, key, player.id)
+	out.append_array(HomeValueDesk.pay_goals(core, player, reply["ziele"]))
 	out.append(reply)
 	# Visitors of bought apartments follow on their next visit (only the home is live).
 	if not str(action.get("art", "")) in ROOM_KEPT and key == owner:

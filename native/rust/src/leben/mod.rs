@@ -20,6 +20,8 @@ pub mod einrichtung_nutzung;
 mod einrichtung_ort;
 pub mod einrichtung_probe;
 pub mod einrichtung_schlaf;
+pub mod einrichtung_wert;
+pub mod einrichtung_ziele;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
@@ -104,6 +106,9 @@ pub struct Leben {
     /// Owned unique goods from shops: clothes and records (`geschaeft.rs`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sammlung: Vec<String>,
+    /// Rest bonus after sleeping at home (`einrichtung_wert::erholung`): more pay until `bis`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub erholung: Option<jobs::Erholung>,
 }
 
 impl Leben {
@@ -125,6 +130,7 @@ impl Leben {
             minispiel: None,
             ladung: None,
             sammlung: Vec::new(),
+            erholung: None,
         }
     }
 }
