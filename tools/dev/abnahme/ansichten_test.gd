@@ -20,6 +20,8 @@ var _cam: Object = null
 var _ok := 0
 var _total := 0
 var _spot := Vector2.ZERO
+## Loaded at run time: a compile-time reference pulls in scripts that need autoloads.
+var _karte: GDScript = null
 
 
 func _initialize() -> void:
@@ -33,7 +35,8 @@ func _run() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	DirAccess.make_dir_recursive_absolute("res://.tmp/shots")
 	_bm = current_scene.get_node("BuildMode")
-	TestKarte.setup(_bm, "an")
+	_karte = load("res://tools/dev/karten/test_karte.gd")
+	_karte.call("setup", _bm, "an")
 	_v = _bm.get("input_handler").get("views")
 	_t = _bm.get("terrain")
 	_cam = _bm.get("cam")
@@ -57,7 +60,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("ohne_pad"):
 		await PadPart.run(self)
 	await _use(0)
-	TestKarte.cleanup()
+	_karte.call("cleanup")
 	print("AN ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -258,7 +261,9 @@ func _drag(a: Vector2, b: Vector2, n: int) -> void:
 ## A spot whose 140 m surroundings are not locked by streets (brush works there).
 func _free_spot() -> Vector2:
 	var f: Object = _t.field
-	var mask: PackedByteArray = TerrainBrush.road_mask(f, _bm.get("roads").editor.plan)
+	var mask: PackedByteArray = load("res://src/world/terrain/terrain_brush.gd").call(
+		"road_mask", f, _bm.get("roads").editor.plan
+	)
 	var reach := 18
 	var b: Rect2 = _bm.get("map").bounds.grow(-120.0)
 	for iz: int in range(reach, f.rows - reach, 4):
