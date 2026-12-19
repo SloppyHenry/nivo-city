@@ -2,9 +2,9 @@
 //! noise, erosion). Pure kernels in the submodules, this file only converts the Godot types.
 //! Every function takes the height grid and returns the changed copy.
 
-mod erosion;
-mod grid;
-mod kernels;
+pub(crate) mod erosion;
+pub(crate) mod grid;
+pub(crate) mod kernels;
 #[cfg(test)]
 mod tests;
 
