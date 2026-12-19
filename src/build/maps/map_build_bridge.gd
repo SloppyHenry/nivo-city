@@ -10,6 +10,8 @@ var session: MapSession
 var autosave: MapAutosave
 var menu: MapMenu
 var start: MapStartDialog
+var versions: MapVersionsDialog
+var recover: MapRecoverDialog
 
 var _dock: BuildDock
 
@@ -42,6 +44,46 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	start.new_pressed.connect(open_new)
 	if not dock.map_menu_pressed.is_connected(open):
 		dock.map_menu_pressed.connect(open)
+	versions = MapVersionsDialog.new()
+	layer.add_child(versions)
+	versions.restore_requested.connect(restore_version)
+	recover = MapRecoverDialog.new()
+	layer.add_child(recover)
+	recover.load_pressed.connect(func(dir: String) -> void: _go(dir))
+	_guard_start()
+
+
+## Crash guard: offer the autosave of an unclean close, then mark this editor as open.
+## Only in a running scene (unit tests leave no marker behind).
+func _guard_start() -> void:
+	if not SceneRouter.is_inside_tree() or SceneRouter.get_tree().current_scene == null:
+		return
+	var pending := MapCrashGuard.pending()
+	MapCrashGuard.open(autosave.target_dir())
+	if not pending.is_empty():
+		recover.open(pending)
+
+
+## "Ältere Stände …" of the open map.
+func open_versions() -> void:
+	close()
+	versions.open(autosave.base_dir())
+
+
+## Restores version folder [param dir]; the current state is kept as a version first.
+func restore_version(dir: String) -> void:
+	autosave.backup("vor_wiederherstellen")
+	_go(dir)
+
+
+## Backup before generating terrain (connected before the generator itself).
+func backup_before_terrain(_params: Dictionary = {}) -> void:
+	autosave.backup("vor_gelaende")
+
+
+func _go(dir: String) -> void:
+	shutdown()
+	session.to_game(dir)
 
 
 ## Displayed map name with an asterisk for unsaved changes.
@@ -79,10 +121,21 @@ func open_new() -> void:
 func close() -> void:
 	if menu != null:
 		menu.visible = false
+	for d: Control in [versions, recover]:
+		if d != null:
+			d.visible = false
 
 
 func blocking() -> bool:
-	return (menu != null and menu.visible) or (start != null and start.visible)
+	return focus_control() != null
+
+
+## The open dialog of the map management (gamepad focus), or null.
+func focus_control() -> Control:
+	for d: Control in [menu, start, versions, recover]:
+		if d != null and d.visible:
+			return d
+	return null
 
 
 ## Opens the save-as dialog from the street bar.
@@ -94,13 +147,13 @@ func ask_save_as() -> void:
 ## M or Esc in the menu; true if the build mode must not pass the key on.
 func handle_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return false
-	if menu == null:
+	if key == null or not key.pressed or key.echo or menu == null:
 		return false
 	if start != null and start.visible:
 		if key.physical_keycode == KEY_ESCAPE:
 			start.visible = false
+		return true
+	if _dialog_key(key):
 		return true
 	if menu.visible:
 		if key.physical_keycode == KEY_M or key.physical_keycode == KEY_ESCAPE:
@@ -110,6 +163,15 @@ func handle_key(event: InputEvent) -> bool:
 		open()
 		return true
 	return false
+
+
+## Esc in the versions or recovery dialog; true while one of them is open.
+func _dialog_key(key: InputEventKey) -> bool:
+	if not ((versions != null and versions.visible) or (recover != null and recover.visible)):
+		return false
+	if key.physical_keycode == KEY_ESCAPE:
+		close()
+	return true
 
 
 func save_now() -> void:
@@ -125,13 +187,16 @@ func _emit_status() -> void:
 func shutdown() -> void:
 	if is_instance_valid(autosave):
 		autosave.shutdown()
+	MapCrashGuard.close()
 
 
 func _on_load(id: String) -> void:
+	autosave.backup("vor_laden")
 	shutdown()
 	session.load_into_game(id)
 
 
 func _on_autosave_load(id: String) -> void:
+	autosave.backup("vor_laden")
 	shutdown()
 	session.load_autosave(id)
