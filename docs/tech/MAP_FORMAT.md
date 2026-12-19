@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `starts`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `trasse`, `umgebung`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -39,7 +39,7 @@ without zones stay byte for byte the same.
 | `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
-| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. |
+| `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?, trasse?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. `trasse`: horizontal alignment, see "Alignment" below. |
 | `gebiete` | List `{name, rect, polygon}`; `rect` = `[x0, z0, x1, z1]`, `polygon` = `[[x, z], …]`. |
 | `kanal` | `[x0, z0, x1, z1]` of the canal band, or an empty list. |
 | `plaetze` | List `{name, x, z, kind, radius, rx, ry, angle_deg}`; `kind`: `bw` (Broadway ellipse) or `rund` (round). |
@@ -187,6 +187,33 @@ raised street. Generating terrain drops all profiles without `profil_hand` (they
 the new terrain). The terrain brush doesn't change cells under streets, so stored profiles stay
 valid. Splitting a segment splits its profile.
 
+## Alignment (`trasse`, optional)
+
+A segment may carry its horizontal alignment as a chain of elements that join tangentially:
+straights, circular arcs and transition curves (clothoids). The geometry is computed in Rust
+(`AlignmentNative`, `native/rust/src/alignment`); the same elements serve rails.
+
+| Key | Content |
+|---|---|
+| `trasse` | `{h, el}`: `h` = heading in radians at node `a` (0 = +x, counterclockwise toward +z), `el` = list (at most 5,000) of `[turn, len, k0, k1]`. `turn` is a heading jump at the start of the element in radians (0 on a smooth alignment, a drawn corner otherwise), `len` the length in m (≥ 0), `k0`/`k1` the curvature in 1/m at start and end (positive = left turn), linear in between: straight `k0 = k1 = 0`, arc `k0 = k1 ≠ 0`, transition curve `k0 ≠ k1`. |
+
+**Loading:** a segment with a valid `trasse` whose end lies within 0.5 m of node `b` is built from
+it: sampled every 2 m plus every element joint, ending exactly at `b`; heights come from `profil`
+if present, otherwise linear between the nodes and then from the terrain like any street. A
+`trasse` that doesn't reach `b` is ignored. Segments without the key (all older maps, freehand
+streets) keep their polyline as drawn, so loading an older map changes nothing.
+
+**Saving:** whoever writes `trasse` also writes `points` as its samples, so the polyline matches
+the alignment. Splitting a segment or moving its points by hand drops the key (the parts keep
+their polyline). A map using `trasse` lists the feature `trasse` in `braucht` (format 3), so an
+older game refuses it instead of building different streets.
+
+**Fitting** (`Alignment.fit`, for tools that continue an existing street): the polyline is
+reduced to its turning points (Douglas-Peucker with half the tolerance), every turning point gets
+the largest arc tangent to both legs whose distance from the turning point stays within the
+tolerance, corners too sharp for an arc of 1 m stay corners, neighboring arcs with less than
+2 % curvature difference merge.
+
 ## Bridges and tunnels (`bauart`, optional)
 
 Every stretch of a street has a construction kind that follows from its height against the natural
@@ -264,6 +291,7 @@ driving along or away from it is never braked.
 | `profil` | segment `profil`, `profil_hand` | streets at recomputed heights |
 | `bauart` | segment `bauart` (`bruecke`/`tunnel`) | ground streets instead of bridges and tunnels, crossings as junctions |
 | `gewaesser` | `gelaende.gewaesser` | no rivers and lakes, streets through dry beds |
+| `trasse` | segment `trasse` | the same line from the sampled `points`, but no exact arcs when edited |
 | `zonen` | `zonen` | no zones: no district names, filling ignores them |
 | `orte` | `orte` | no mission, shop and parking marks; AI in no-go areas |
 | `starts` | `starts`, `spieler_start.modus`, `spieler_start.name` | only the main start, always by car |

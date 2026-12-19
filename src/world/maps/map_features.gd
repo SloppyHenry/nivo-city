@@ -22,7 +22,9 @@ const ENVIRONMENT := "umgebung"
 ## How the world ends at the map border (`rand`, [MapEdge]).
 const EDGE := "rand"
 ## Features this game understands; new content adds a name here.
-const KNOWN: Array[String] = [PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, ENVIRONMENT, EDGE]
+const KNOWN: Array[String] = [
+	PROFILE, BUILT_KIND, WATER, ZONES, PLACES, STARTS, ENVIRONMENT, EDGE, SegmentTrasse.FEATURE
+]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
 
@@ -50,6 +52,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(EDGE)
 	if _filled(d.get("starts")) or _start_extra(d.get("spieler_start")):
 		out.append(STARTS)
+	if SegmentTrasse.used(d):
+		out.append(SegmentTrasse.FEATURE)
 	if d.get(MapEnvironment.KEY) is Dictionary:
 		out.append(ENVIRONMENT)
 	if _filled(d.get("zonen")):

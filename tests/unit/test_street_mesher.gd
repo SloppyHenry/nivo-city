@@ -42,7 +42,7 @@ func test_junctions_no_gaps_or_overlaps() -> void:
 			isolated.append(n)
 	assert_true(isolated.size() >= 100, "Mindestens 100 isolierte Kreuzungen: %d" % isolated.size())
 	var cells := _tri_cells(meshes.asphalt)
-	var jdata := StreetJunction.junction_data(graph)
+	var jdata := StreetSweep.mesh_junctions(graph)
 	var sampled := 0
 	for n: int in isolated:
 		if sampled >= 100:

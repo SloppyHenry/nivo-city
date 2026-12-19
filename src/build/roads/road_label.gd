@@ -4,6 +4,14 @@ extends Label
 ## things that make way; invalid = red with a reason.
 
 const GAP := Vector2(18.0, 14.0)
+## What the pointer snapped to ([RoadSnap.snap] kind), shown first.
+const SNAP_NAMES := {
+	"node": "an Knoten",
+	"street": "an Straße",
+	"guide": "an Hilfslinie",
+	"angle": "Winkelraster",
+	"length": "Längenraster",
+}
 
 
 func _ready() -> void:
@@ -24,7 +32,10 @@ func show_at(screen: Vector2, text_value: String, valid: bool) -> void:
 
 ## Label text from the measurements.
 static func describe(info: Dictionary) -> String:
-	var parts: Array[String] = ["%d m" % roundi(info["length"])]
+	var parts: Array[String] = []
+	if SNAP_NAMES.has(info.get("snap", "")):
+		parts.append(SNAP_NAMES[info["snap"]])
+	parts.append("%d m" % roundi(info["length"]))
 	if info.has("angle_deg") and is_finite(float(info["angle_deg"])):
 		parts.append("%d°" % roundi(float(info["angle_deg"])))
 	if is_finite(info["radius"]):

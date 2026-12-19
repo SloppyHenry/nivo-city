@@ -172,7 +172,7 @@ static func plan_plaza_props(
 ) -> Array[GlbPlacement]:
 	var basis := PlanBasis.of(plan_path)
 	var plan := basis.plan
-	var pieces := StreetPlazas.build(basis.graph, plan).pieces
+	var pieces := StreetPlazas.build(basis.graph, plan, false).pieces
 	var rects := {}
 	for key: String in PlazaPropPlanner.models():
 		if BuildingAssets.exists(key):

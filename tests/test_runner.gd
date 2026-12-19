@@ -1,7 +1,8 @@
 extends SceneTree
 ## Minimal, dependency-free test runner.
 ##
-## Usage:  godot --headless --path . -s res://tests/test_runner.gd
+## Usage:  godot --headless --path . -s res://tests/test_runner.gd [-- nur=<part>]
+## (nur=: only test files whose name contains <part>).
 ## Exit code 0 = all tests green, 1 = at least one failure.
 
 const TEST_DIR := "res://tests/unit"
@@ -13,8 +14,14 @@ func _initialize() -> void:
 	var t_start: int = Time.get_ticks_msec()
 	var files: PackedStringArray = DirAccess.get_files_at(TEST_DIR)
 	files.sort()
+	var only := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("nur="):
+			only = a.substr(4)
 	for file_name: String in files:
 		if not (file_name.begins_with("test_") and file_name.ends_with(".gd")):
+			continue
+		if not only.is_empty() and not file_name.contains(only):
 			continue
 		var script: GDScript = load(TEST_DIR.path_join(file_name))
 		var suite: RefCounted = script.new()

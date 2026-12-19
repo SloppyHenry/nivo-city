@@ -14,6 +14,22 @@ const LENGTH_TOL := 0.5
 const ROUND := 0.001
 
 
+## Validation errors of value [param prof] (German, empty = fine).
+static func errors(prof: Variant, max_points: int) -> Array[String]:
+	var err: Array[String] = []
+	if not prof is Array or (prof as Array).size() > max_points:
+		err.append("profil: Liste erwartet (höchstens %d)" % max_points)
+		return err
+	for e: Variant in prof as Array:
+		if not e is Array or (e as Array).size() != 2:
+			err.append("profil: [s, y] erwartet")
+			break
+		if not (e[0] is float or e[0] is int) or not (e[1] is float or e[1] is int):
+			err.append("profil: [s, y] erwartet")
+			break
+	return err
+
+
 ## Is [param prof] (value of `profil`) usable for a line of length [param total]?
 static func valid(prof: Variant, total: float) -> bool:
 	if not prof is Array or (prof as Array).size() < 2:

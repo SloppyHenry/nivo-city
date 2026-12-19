@@ -17,7 +17,7 @@ const MODES: Array = [
 	[
 		RoadTool.Mode.CURVE,
 		"Kurve",
-		"Start · Richtung · Ende, danach tangential weiter (Umschalt+2)"
+		"Start · Ecke · Ende, am Straßenende tangential weiter (Umschalt+2)"
 	],
 	[RoadTool.Mode.GRID, "Raster", "Rechteck aufziehen, Abstand rechts einstellen (Umschalt+3)"],
 	[RoadTool.Mode.REBUILD, "Umbauen", "Typ einer Straße wechseln (Umschalt+4)"],
