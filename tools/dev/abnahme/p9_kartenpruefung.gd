@@ -200,6 +200,8 @@ func _test_restore() -> void:
 		_check("Wiederherstellen: Stand vorhanden", false)
 		return
 	var target := str((list[0] as Dictionary)["dir"])
+	# A change since the newest version: an unchanged state is not kept twice.
+	_map.set("map_name", str(_map.get("map_name")) + " geändert")
 	var row: Control = dlg.get_node("Inhalt").find_child("Version_0", true, false)
 	await _click(row.get_global_rect().get_center())
 	_check("Wiederherstellen: Stand gewählt", int(dlg.get("selected")) == 0)
