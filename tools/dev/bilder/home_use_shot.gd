@@ -55,6 +55,14 @@ func _run() -> void:
 	cam.position = Vector3(0.0, 1.9, -0.4)
 	cam.look_at(Vector3(1.9, 0.4, -2.4), Vector3.UP)
 	await _snap("nutzen_liegen.png")
+	var party := HomeRules.apply(homes, OWNER, KEY, {"art": "szene", "name": "party"}, 0)
+	print("party: ", party.get("fehler", ""))
+	if party.get("wohnungen") is Dictionary:
+		homes = party["wohnungen"]
+	cam.position = Vector3(-1.4, 1.55, -2.8)
+	cam.look_at(Vector3(0.6, 0.9, 1.2), Vector3.UP)
+	_show(homes, false)
+	await _snap("stimmung_party.png")
 	await _value_shot(homes)
 	get_tree().quit()
 
@@ -71,6 +79,9 @@ func _value_shot(homes: Dictionary) -> void:
 	editor.update_state(stand, 2450)
 	editor.ctx.dock.value_panel.toggle()
 	await _snap("wohnwert_editor.png")
+	editor.ctx.dock.value_panel.toggle()
+	editor.ctx.dock.mood_panel.toggle()
+	await _snap("stimmung_editor.png")
 
 
 func _use(homes: Dictionary, teil: String, who: String) -> Dictionary:
@@ -91,7 +102,8 @@ func _show(homes: Dictionary, seated: bool) -> void:
 		var node := _furn.piece_nodes[uid] as Node3D
 		var piece: Dictionary = node.get_meta("piece", {})
 		var on := uid in (stand.get("an", []) as Array)
-		HomeUseLook.show(node, str(usage.get(str(piece["teil"]), "")), on)
+		var mood := HomeMood.light_of(stand, uid)
+		HomeUseLook.show(node, str(usage.get(str(piece["teil"]), "")), on, mood)
 	if not seated:
 		return
 	for uid: String in stand.get("belegt", {}):
