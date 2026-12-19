@@ -39,10 +39,11 @@ func flush(kit: Dictionary) -> void:
 
 func _rebuild(t: Vector2i, kit: Dictionary) -> void:
 	for b: String in _built.get(t, [] as Array[String]):
-		var node := _city.get_node_or_null(HouseCells.label_of(b))
-		if node != null:
-			_city.remove_child(node)
-			node.free()
+		for n: String in [HouseCells.label_of(b), HouseCells.label_of(b) + BuildingBatch.FERN]:
+			var node := _city.get_node_or_null(n)
+			if node != null:
+				_city.remove_child(node)
+				node.free()
 	var groups := {}
 	var per := int(BuildingBatch.PLANT_TILE / CityBuildings.CELL)
 	for cx: int in range(t.x * per, t.x * per + per):

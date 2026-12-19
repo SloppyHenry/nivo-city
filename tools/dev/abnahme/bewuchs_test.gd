@@ -76,6 +76,8 @@ func _run() -> void:
 	await _key(KEY_Z, true)
 	await _idle()
 	_check("Rückgängig nimmt Karte zurück", _bm.get("map").greenery_objects.size() == n2)
+	# Baseline again here: streets (bridge kit) have finished loading by now.
+	base = await _overview("ohne_karte")
 	await _key(KEY_Y, true)
 	await _idle()
 	var filled := await _overview("gefuellt")
@@ -86,8 +88,8 @@ func _run() -> void:
 		)
 	)
 	_check(
-		"Übersicht ohne merklichen Verlust (>= 70 %)",
-		filled[0] >= base[0] * 0.7,
+		"Übersicht ohne merklichen Verlust (>= 90 %)",
+		filled[0] >= base[0] * 0.9,
 		"%.1f / %.1f" % [filled[0], base[0]]
 	)
 	WasserPfad.look(_bm.get("cam"), t.field, mid, 90.0)
@@ -201,6 +203,14 @@ func _overview(name: String) -> Array:
 	await _frames(60)
 	var fps := 60.0 / (float(Time.get_ticks_usec() - t0) / 1e6)
 	var calls := BuildStats.draw_calls(_bm.get("_sv"))
+	var by := {}
+	for n: Node in root.find_children("*", "", true, false):
+		var k := "%s<%s" % [n.get_class(), n.get_parent().name]
+		by[k] = int(by.get(k, 0)) + 1
+	var keys := by.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return by[a] > by[b])
+	for k: String in keys.slice(0, 5):
+		print("BEWUCHS DIAG knoten %s %d" % [k, by[k]])
 	print(
 		(
 			"BEWUCHS DIAG %s process_ms=%.2f nodes=%d objects=%d"

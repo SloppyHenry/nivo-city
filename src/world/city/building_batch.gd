@@ -10,8 +10,8 @@ const SCHATTEN := "_schatten"
 const DREHTUER := "_drehtuer"
 const TUEREN := "_tueren"
 const SCHNEE := "_schnee"
-## Plant groups: one MultiMesh per tile and model ([constant PLANT_TILE] m), near mesh only, no
-## shadow, far or snow-cap node; drawn up to this distance (m, plus the tile spread).
+## Plant groups: per tile and model ([constant PLANT_TILE] m) a near and a far MultiMesh, no
+## shadow, mid or snow-cap node; drawn up to this distance (m, plus the tile spread).
 const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
 ## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
 const PLANT_TILE := 480.0
@@ -119,10 +119,18 @@ static func plant_tile(p: Vector3) -> Vector2i:
 
 
 static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
-	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs)
 	var c := LodSwitch.center_of(xfs)
-	inst.visibility_range_end = (
-		float(PLANT_END[key.get_slice("/", 0)]) + LodSwitch.radius_of(xfs, c)
-	)
-	inst.visibility_range_end_margin = 30.0
-	inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	var spread := LodSwitch.radius_of(xfs, c)
+	var switch := BuildingAssets.fern_ab(key) + spread
+	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
+	var near := _add(city, label, BuildingAssets.near_mesh(key), xfs)
+	_range(near, 0.0, minf(switch, end))
+	if switch < end:
+		_range(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), switch, end)
+
+
+static func _range(inst: GeometryInstance3D, begin: float, end: float) -> void:
+	inst.visibility_range_begin = begin
+	inst.visibility_range_end = end
+	inst.visibility_range_end_margin = 20.0
+	inst.visibility_range_begin_margin = 20.0 if begin > 0.0 else 0.0
