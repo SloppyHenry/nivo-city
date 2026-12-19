@@ -56,8 +56,14 @@ var props: Array[Dictionary] = []
 var stops: Array[Dictionary] = []
 ## Districts (painted, later); free entries {name, ...}.
 var districts: Array[Dictionary] = []
-## Player start {x, z, rot}.
+## Zones as areas ([MapZones]): {name, art, stil, geschosse [min, max], dichte, punkte [[x, z] ...]}.
+var zones: Array[Dictionary] = []
+## Special places ([MapPlaces]): {art, name, x, z} or areas {art, name, punkte, richtung}.
+var places: Array[Dictionary] = []
+## Main player start {x, z, rot, gesetzt?, modus?, name?} ([MapStarts]).
 var player_start: Dictionary = {"x": 0.0, "z": 0.0, "rot": 0.0}
+## Further player starts {x, z, rot, modus, name?}; the main start stays [member player_start].
+var starts: Array[Dictionary] = []
 ## Seed of the map (randomness for traffic, citizens, asphalt).
 var start_seed: int = 0
 ## Steigungsgrenzen je Klasse (leer = Standard D9).
