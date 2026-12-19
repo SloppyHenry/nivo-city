@@ -60,6 +60,16 @@ static func settings(t: Object) -> void:
 	t.check(
 		"Pad: Start öffnet das Menü, Eintrag mit A", await t.menu_pad("settings") and dlg.visible
 	)
+	await t.frames(4)
+	var list := PadMath.focus_list(dlg)
+	var first := list.find(t.root.gui_get_focus_owner())
+	await t.joy(JOY_BUTTON_DPAD_RIGHT)
+	var next := list.find(t.root.gui_get_focus_owner())
+	t.check(
+		"Pad: D-Pad rechts genau ein Element",
+		first >= 0 and next == first + 1,
+		"%d -> %d" % [first, next]
+	)
 	t.check("Pad: Jahreszeit ▶", await t.pad_press(dlg, _row_button(dlg, "jahreszeit", true)))
 	t.check("Pad: Übernehmen", await t.pad_press(dlg, _node(dlg, "Inhalt/BtnZeile/BtnUebernehmen")))
 	env = t.bm.get("map").get("environment")

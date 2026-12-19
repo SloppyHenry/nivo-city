@@ -105,14 +105,13 @@ func menu_pad(key_name: String) -> bool:
 	return true
 
 
-## Focuses [param node] with D-pad right (BuildPad steps through the focus list) and presses A.
+## Focuses [param node] with D-pad right (one button per press, [MapDialogPad]) and presses A.
 func pad_press(_dialog: Control, node: Control) -> bool:
 	for i: int in 40:
 		if root.gui_get_focus_owner() == node:
 			await joy(JOY_BUTTON_A)
 			return true
 		await joy(JOY_BUTTON_DPAD_RIGHT, 4)
-		await create_timer(0.4).timeout  # BuildPad repeats focus moves at most every 0.35 s
 	return false
 
 

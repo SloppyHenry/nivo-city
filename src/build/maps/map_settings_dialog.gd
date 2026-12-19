@@ -161,3 +161,9 @@ func _button(parent: Node, node_name: String, text: String, cb: Callable) -> But
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
+
+
+## D-pad, A and B while open: exactly one focus step or press ([MapDialogPad]).
+func _input(event: InputEvent) -> void:
+	if MapDialogPad.handle(self, event, close):
+		get_viewport().set_input_as_handled()
