@@ -94,7 +94,8 @@ func _ready() -> void:
 	_bottom = NeonGlassStyle.build_bottom_chrome(
 		self,
 		"Baukosten",
-		[["Klick", "Platzieren"], ["R", "Drehen"], ["Entf", "Entfernen"], ["ESC", "Abbrechen"]]
+		[["Klick", "Platzieren"], ["R", "Drehen"], ["Entf", "Entfernen"], ["Esc", "Zurück"]],
+		[["A", "Platzieren"], ["X", "Drehen"], ["Y", "Entfernen"], ["B", "Zurück"]]
 	)
 	_build_toast()
 	_rebuild_sidebar()
@@ -125,7 +126,7 @@ func set_status(cash: int, room_name: String, count: int) -> void:
 	if _top.is_empty():
 		return
 	(_top["sub_lbl"] as Label).text = room_name
-	(_top["cash_lbl"] as Label).text = "%s CR" % NeonGlassStyle.format_num(cash)
+	(_top["cash_lbl"] as Label).text = UiFormat.money(cash)
 	(_top["delta_lbl"] as Label).text = "Wohnungs-Budget"
 	(_top["stat_lbl"] as Label).text = str(count)
 	(_top["stat_sub"] as Label).text = "Möbelstücke"
@@ -163,8 +164,7 @@ func _build_top() -> void:
 	var nav_items: Array = [
 		[&"home", "Einrichten", true, Callable()],
 		[&"layers", "Wände 100%", false, wall_view_cycled.emit],
-		[&"grid_all", "Raster", false, _toggle_grid],
-		[&"gear", "Zurück", false, close_pressed.emit],
+		[&"chevron_l", "Zurück", false, close_pressed.emit],
 	]
 	_top = NeonGlassStyle.build_top_bar(self, "Einrichtungsmodus", nav_items)
 	var nav_row := _top["nav_row"] as HBoxContainer
@@ -178,7 +178,6 @@ func _build_camera_pill() -> void:
 	NeonGlassStyle.build_camera_pill(
 		self,
 		[
-			[&"cube", "Wand-Ansicht 100% / 50% / 10% (V)", true, wall_view_cycled.emit],
 			[
 				&"rotate",
 				"Kamera 90° drehen (Q / E)",
@@ -187,7 +186,7 @@ func _build_camera_pill() -> void:
 			],
 			[&"move", "Kamera zentrieren", false, camera_reset_pressed.emit],
 			[&"zoom_in", "Reinzoomen (+ / Mausrad)", false, func() -> void: zoom_stepped.emit(-1)],
-			[&"zoom_out", "Rauszoomen (- / Mausrad)", false, func() -> void: zoom_stepped.emit(1)],
+			[&"zoom_out", "Rauszoomen (− / Mausrad)", false, func() -> void: zoom_stepped.emit(1)],
 		]
 	)
 
@@ -207,7 +206,7 @@ func _build_color_pill() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	_color_strip.add_child(h)
-	NeonGlassStyle.lbl(h, "Farbe", 5, NeonPalette.UI_TEXT, true).size_flags_vertical = (
+	NeonGlassStyle.lbl(h, "Farbe", 6, NeonPalette.UI_TEXT, true).size_flags_vertical = (
 		Control.SIZE_SHRINK_CENTER
 	)
 	_color_row = HBoxContainer.new()
@@ -249,13 +248,13 @@ func _rebuild_tools() -> void:
 		[&"cursor", "Auswählen / Bewegen", is_select, func() -> void: _pick_tool("select")],
 		[
 			&"wall",
-			"Hohe Wand ziehen (25 CR/m)",
+			"Hohe Wand ziehen (%s/m)" % UiFormat.money(25),
 			_wall_mode == "voll",
 			func() -> void: _pick_tool("voll")
 		],
 		[
 			&"half_wall",
-			"Halbhohe Wand ziehen (15 CR/m)",
+			"Halbhohe Wand ziehen (%s/m)" % UiFormat.money(15),
 			_wall_mode == "halb",
 			func() -> void: _pick_tool("halb")
 		],
@@ -303,11 +302,17 @@ func _pick_tool(tid: String) -> void:
 	_color_strip.visible = false
 	if tid == "select":
 		_wall_mode = ""
-		_set_cost("0 CR")
+		_set_cost(UiFormat.money(0))
 		wall_tool_selected.emit("", "")
 	else:
 		_wall_mode = tid
-		_set_cost("25 CR/m" if tid == "voll" else ("15 CR/m" if tid == "halb" else "10 CR"))
+		_set_cost(
+			(
+				"%s/m" % UiFormat.money(25)
+				if tid == "voll"
+				else ("%s/m" % UiFormat.money(15) if tid == "halb" else UiFormat.money(10))
+			)
+		)
 		wall_tool_selected.emit(tid, "")
 	_rebuild_tools()
 	_render_cards()
@@ -438,7 +443,7 @@ func _render_cards() -> void:
 			var sid := str(s["id"])
 			var col: Color = (HomeFurnishing.SURFACES.get(sid, [NeonPalette.STONE, 0.8]) as Array)[0]
 			var price := int(s["preis"])
-			var ptxt := "Frei" if price == 0 else "%d CR" % price
+			var ptxt := UiFormat.free_label() if price == 0 else UiFormat.money(price)
 			row.add_child(
 				NeonGlassStyle.item_card(
 					str(s["name"]),
@@ -473,9 +478,13 @@ func _render_cards() -> void:
 			(_wall_door == id) if is_open else (_active_item == id and _wall_mode.is_empty())
 		)
 		var ptxt := (
-			("45 CR/m" if id.begins_with("tuer_") else "40 CR/m")
+			(
+				"%s/m" % UiFormat.money(45)
+				if id.begins_with("tuer_")
+				else "%s/m" % UiFormat.money(40)
+			)
 			if is_open
-			else "%d CR" % int(m["preis"])
+			else UiFormat.money(int(m["preis"]))
 		)
 		var pick := (
 			(func() -> void:
@@ -574,7 +583,7 @@ func _refresh_colors() -> void:
 		)
 	var neo_list := _zone_swatches(zones, "emission")
 	if not neo_list.is_empty():
-		NeonGlassStyle.lbl(_color_row, "NEON", 4, NeonPalette.NEON_CYAN, true)
+		NeonGlassStyle.lbl(_color_row, "NEON", 6, NeonPalette.NEON_CYAN, true)
 		for hex: String in neo_list:
 			_add_swatch(
 				hex,

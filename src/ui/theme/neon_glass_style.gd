@@ -253,7 +253,7 @@ static func build_top_bar(
 	lc.add_theme_constant_override("separation", 0)
 	lh.add_child(lc)
 	lbl(lc, "NIVO CITY", 7, NeonPalette.UI_TEXT, true)
-	var sub_lbl := lbl(lc, subtitle, 5, NeonPalette.UI_TEXT_DIM)
+	var sub_lbl := lbl(lc, subtitle, 6, NeonPalette.UI_TEXT_DIM)
 	# 2. Cash + Stat pill
 	var eco_p := PanelContainer.new()
 	eco_p.add_theme_stylebox_override(
@@ -269,8 +269,8 @@ static func build_top_bar(
 	var cc := VBoxContainer.new()
 	cc.add_theme_constant_override("separation", 0)
 	eh.add_child(cc)
-	var cash_lbl := lbl(cc, "0 CR", 6, NeonPalette.UI_TEXT, true, true)
-	var delta_lbl := lbl(cc, "", 5, NeonPalette.NEON_GREEN, false, true)
+	var cash_lbl := lbl(cc, UiFormat.money(0), 7, NeonPalette.UI_TEXT, true, true)
+	var delta_lbl := lbl(cc, "", 6, NeonPalette.NEON_GREEN, false, true)
 	var pop_p := PanelContainer.new()
 	pop_p.add_theme_stylebox_override(
 		"panel", glass(Color(NeonPalette.NEON_CYAN, 0.35), 8, 7.0, 3.0, 0.84)
@@ -285,8 +285,8 @@ static func build_top_bar(
 	var pc := VBoxContainer.new()
 	pc.add_theme_constant_override("separation", 0)
 	eh.add_child(pc)
-	var stat_lbl := lbl(pc, "0", 6, NeonPalette.UI_TEXT, true, true)
-	var stat_sub := lbl(pc, "", 5, NeonPalette.NEON_GREEN)
+	var stat_lbl := lbl(pc, "0", 7, NeonPalette.UI_TEXT, true, true)
+	var stat_sub := lbl(pc, "", 6, NeonPalette.NEON_GREEN)
 	# 3. Center navigation pill
 	var nav_wrap := CenterContainer.new()
 	nav_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -319,23 +319,25 @@ static func build_top_bar(
 	var tc := VBoxContainer.new()
 	tc.add_theme_constant_override("separation", 0)
 	ch.add_child(tc)
-	var time_lbl := lbl(tc, "", 6, NeonPalette.UI_TEXT, true, true)
-	var date_lbl := lbl(tc, "", 4, NeonPalette.UI_TEXT_DIM)
-	var spd := HBoxContainer.new()
-	spd.add_theme_constant_override("separation", 2)
-	ch.add_child(spd)
-	for pair: Array in [[&"pause", "Pause", 0], [&"play", "Spielen", 1], [&"ffwd", "Schnell", 2]]:
-		var cb := (func() -> void: speed_cb.call(pair[2])) if speed_cb.is_valid() else Callable()
-		spd.add_child(
-			icon_tool_btn(
-				pair[0] as StringName,
-				str(pair[1]),
-				false,
-				NeonPalette.NEON_CYAN,
-				cb,
-				Vector2(13.0, 14.0)
+	var time_lbl := lbl(tc, "", 7, NeonPalette.UI_TEXT, true, true)
+	var date_lbl := lbl(tc, "", 6, NeonPalette.UI_TEXT_DIM)
+	if speed_cb.is_valid():
+		var spd := HBoxContainer.new()
+		spd.add_theme_constant_override("separation", 2)
+		ch.add_child(spd)
+		for pair: Array in [
+			[&"pause", "Pause", 0], [&"play", "Spielen", 1], [&"ffwd", "Schnell", 2]
+		]:
+			spd.add_child(
+				icon_tool_btn(
+					pair[0] as StringName,
+					str(pair[1]),
+					false,
+					NeonPalette.NEON_CYAN,
+					func() -> void: speed_cb.call(pair[2]),
+					Vector2(13.0, 14.0)
+				)
 			)
-		)
 	return {
 		"sub_lbl": sub_lbl,
 		"cash_lbl": cash_lbl,
@@ -378,7 +380,9 @@ static func build_camera_pill(root: Control, items: Array) -> HBoxContainer:
 
 
 ## Builds the bottom-most 3-pill strip: Cost (left), Tools (center), Hotkeys (right).
-static func build_bottom_chrome(root: Control, cost_title: String, hotkeys: Array) -> Dictionary:
+static func build_bottom_chrome(
+	root: Control, cost_title: String, hotkeys: Array, pad_hotkeys: Array = []
+) -> Dictionary:
 	var bar := HBoxContainer.new()
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.offset_left = 8.0
@@ -405,8 +409,8 @@ static func build_bottom_chrome(root: Control, cost_title: String, hotkeys: Arra
 	var cc := VBoxContainer.new()
 	cc.add_theme_constant_override("separation", 0)
 	ch.add_child(cc)
-	lbl(cc, cost_title, 5, NeonPalette.NEON_CYAN.lerp(NeonPalette.UI_TEXT, 0.4))
-	var cost_lbl := lbl(cc, "0 CR", 8, NeonPalette.NEON_GREEN, true)
+	lbl(cc, cost_title, 6, NeonPalette.NEON_CYAN.lerp(NeonPalette.UI_TEXT, 0.4))
+	var cost_lbl := lbl(cc, UiFormat.money(0), 8, NeonPalette.NEON_GREEN, true, true)
 	# 2. Center standalone tool pill
 	var tw := CenterContainer.new()
 	tw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -420,28 +424,16 @@ static func build_bottom_chrome(root: Control, cost_title: String, hotkeys: Arra
 	var tool_row := HBoxContainer.new()
 	tool_row.add_theme_constant_override("separation", 3)
 	tool_p.add_child(tool_row)
-	# 3. Hotkey legend pill (bottom-right)
+	# 3. Amber KeyCap hotkey legend pill (bottom-right)
 	var hk_p := PanelContainer.new()
 	hk_p.add_theme_stylebox_override(
 		"panel", glass(Color(NeonPalette.NEON_VIOLET, 0.35), 8, 6.0, 3.0, 0.82)
 	)
 	bar.add_child(hk_p)
-	var hh := HBoxContainer.new()
-	hh.add_theme_constant_override("separation", 6)
-	hk_p.add_child(hh)
-	for hk: Array in hotkeys:
-		var pair := HBoxContainer.new()
-		pair.add_theme_constant_override("separation", 3)
-		hh.add_child(pair)
-		var kp := PanelContainer.new()
-		kp.add_theme_stylebox_override(
-			"panel", glass(Color(NeonPalette.SIDEWALK_JOINT, 0.75), 3, 3.0, 1.0, 0.9)
-		)
-		pair.add_child(kp)
-		lbl(kp, str(hk[0]), 5, NeonPalette.UI_TEXT, true, true)
-		var kl := lbl(pair, str(hk[1]), 6, NeonPalette.UI_TEXT)
-		kl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return {"cost_lbl": cost_lbl, "tool_row": tool_row}
+	var hints := HintBar.new(6, 7)
+	hints.set_hints(hotkeys, pad_hotkeys)
+	hk_p.add_child(hints)
+	return {"cost_lbl": cost_lbl, "tool_row": tool_row, "hints": hints}
 
 
 ## Builds the wide lower glass catalog panel (sub-category tabs + search bar + card strip with arrows).
@@ -496,9 +488,9 @@ static func build_catalog_shell(root: Control) -> Dictionary:
 	sic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sh.add_child(sic)
 	var search := LineEdit.new()
-	search.placeholder_text = "Suchen ..."
+	search.placeholder_text = "Suchen …"
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	search.add_theme_font_size_override("font_size", 5)
+	search.add_theme_font_size_override("font_size", 6)
 	search.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	search.add_theme_color_override("font_placeholder_color", NeonPalette.UI_TEXT_DIM)
 	search.add_theme_stylebox_override("normal", glass(Color.TRANSPARENT, 0, 0.0, 0.0, 0.0))
@@ -586,9 +578,9 @@ static func sub_tab(icon: StringName, text: String, active: bool, cb: Callable) 
 	)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(ic)
-	var tl := lbl(h, text, 5, NeonPalette.UI_TEXT, active)
+	var tl := lbl(h, text, 6, NeonPalette.UI_TEXT, active)
 	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.custom_minimum_size = Vector2(float(text.length()) * 3.8 + 22.0, 15.0)
+	b.custom_minimum_size = Vector2(float(text.length()) * 4.2 + 24.0, 16.0)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b
@@ -635,7 +627,7 @@ static func item_card(
 		sb.set_corner_radius_all(4)
 		sw.add_theme_stylebox_override("panel", sb)
 		col.add_child(sw)
-	var nl := lbl(col, title, 5, NeonPalette.UI_TEXT, active)
+	var nl := lbl(col, title, 6, NeonPalette.UI_TEXT, active)
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var pr := HBoxContainer.new()
@@ -647,7 +639,7 @@ static func item_card(
 		var dot := NeonVectorIcon.new(&"coins", NeonPalette.NEON_YELLOW, 7.0, 1.0)
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pr.add_child(dot)
-		lbl(pr, price_text, 5, NeonPalette.NEON_YELLOW.lerp(NeonPalette.UI_TEXT, 0.45), true)
+		lbl(pr, price_text, 6, NeonPalette.NEON_YELLOW.lerp(NeonPalette.UI_TEXT, 0.45), true, true)
 	if fav_cb.is_valid():
 		var fb := Button.new()
 		fb.focus_mode = Control.FOCUS_NONE

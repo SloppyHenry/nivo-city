@@ -31,7 +31,7 @@ func _ready() -> void:
 	_name.max_length = MapAreaRules.MAX_TEXT
 	_name.text_submitted.connect(_on_name)
 	_name.focus_exited.connect(func() -> void: _on_name(_name.text))
-	_status = NeonGlassStyle.lbl(self, "", 5, NeonPalette.UI_TEXT_DIM)
+	_status = NeonGlassStyle.lbl(self, "", 6, NeonPalette.UI_TEXT_DIM)
 	_status.name = "Status"
 
 
