@@ -56,13 +56,13 @@ impl GreeneryScatterNative {
         }
         let dist = water_distance(&grid, water.as_slice());
         let rs: Vec<Vec<RiverPoint>> = rivers.iter_shared().map(|r| unpack(r.as_slice())).collect();
+        // Bilinear between cell centers, so the shore band is not one whole cell wide.
+        let dgrid = Grid {
+            heights: dist.as_slice(),
+            ..grid
+        };
         let water_at = |x: f32, z: f32| {
-            let (ix, iz) = grid.cell_of(x, z);
-            let mut d = if ix >= 0 && iz >= 0 && ix < grid.cols && iz < grid.rows {
-                dist[(iz * grid.cols + ix) as usize]
-            } else {
-                f32::INFINITY
-            };
+            let mut d = dgrid.height_at(x, z);
             for r in &rs {
                 if let Some(n) = bed::nearest(r, x, z) {
                     d = d.min((n.d - n.half).max(0.0));

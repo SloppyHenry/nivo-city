@@ -127,7 +127,7 @@ func stamp() -> int:
 	cells.flush()
 	last_added = n
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	return n[0]
+	return n
 
 
 func _place_one() -> void:
@@ -287,4 +287,4 @@ func fill_area(r: Rect2 = Rect2()) -> int:
 	cells.flush()
 	last_added = n[0]
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-	return n[0]
+	return n
