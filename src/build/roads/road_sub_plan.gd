@@ -3,6 +3,9 @@ extends RefCounted
 ## Partial plan for a window: polylines trimmed to the runs inside the window
 ## (Liang-Barsky, y interpolated). Squares, areas, gates and turning circles
 ## near the window come along; the network is built in it as in the whole plan.
+## The trimmed road ends are recorded ([member StreetPlanData.cut_ends]) so that the
+## network rules don't treat them as dead ends. This is the fast preview; the exact
+## result comes from the full build at rest ([RoadExact]).
 
 
 ## Partial plan of [plan] for [rect] (xz); [rim] extends the window.
@@ -21,6 +24,10 @@ static func make(plan: StreetPlanData, rect: Rect2, rim: float) -> StreetPlanDat
 	sub.cul_de_sacs = plan.cul_de_sacs
 	sub.canal_rect = plan.canal_rect
 	sub.roads = _runs_of(plan.roads, r)
+	for road: StreetPlanData.Poly in sub.roads:
+		for v: Vector3 in [road.points[0], road.points[road.points.size() - 1]]:
+			if not r.grow(-0.01).has_point(Vector2(v.x, v.z)):
+				sub.cut_ends[StreetCutEnds.key(Vector2(v.x, v.z))] = true
 	sub.tracks = _runs_of(plan.tracks, r)
 	sub.bridges = _runs_of(plan.bridges, r)
 	sub.kind_index = plan.kind_index

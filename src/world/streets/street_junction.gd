@@ -19,6 +19,8 @@ class Cluster:
 	var nodes: Array[int] = []
 	var edges: Array[int] = []
 	var absorbed: Array[int] = []
+	## Swept meshing: edges with both ends in the cluster, part of its area (no ribbon).
+	var inner: Array[int] = []
 	var asphalt: Array = []
 	var sidewalk: Array = []
 	var curb: Array = []
@@ -31,23 +33,33 @@ class Cluster:
 ## are missing, except turnarounds.
 static func junction_data(graph: StreetGraph) -> Dictionary:
 	_ensure(graph)
-	return graph.junction_cache["data"]
+	return cache_of(graph)["data"]
 
 
 ## All clusters (array of [Cluster]).
 static func clusters(graph: StreetGraph) -> Array:
 	_ensure(graph)
-	return graph.junction_cache["clusters"]
+	return cache_of(graph)["clusters"]
 
 
 ## Absorbierte Kanten (Kantenindex -> true).
 static func absorbed(graph: StreetGraph) -> Dictionary:
 	_ensure(graph)
-	return graph.junction_cache["absorbed"]
+	return cache_of(graph)["absorbed"]
+
+
+## Junction cache of the current mode: classic in [member StreetGraph.junction_cache], the
+## swept one ([member StreetSweep.meshing]) beside it under "swept".
+static func cache_of(graph: StreetGraph) -> Dictionary:
+	if not StreetSweep.active(graph):
+		return graph.junction_cache
+	if not graph.junction_cache.has("swept"):
+		graph.junction_cache["swept"] = {}
+	return graph.junction_cache["swept"]
 
 
 static func _ensure(graph: StreetGraph) -> void:
-	if not graph.junction_cache.is_empty():
+	if cache_of(graph).has("data"):
 		return
 	var shapes := {}
 	var inc := incidence(graph)
@@ -64,7 +76,12 @@ static func _ensure(graph: StreetGraph) -> void:
 		list.append(cl)
 		for n: int in cl.nodes:
 			data[n] = _node_entry(shapes[n], cl, list.size() - 1, gone)
-	graph.junction_cache = {"data": data, "clusters": list, "absorbed": gone}
+	if StreetSweep.active(graph):
+		StreetClusterMouths.fix(graph, list, shapes)
+	var cache := cache_of(graph)  # fetched late: the rules may have reset the cache
+	cache["data"] = data
+	cache["clusters"] = list
+	cache["absorbed"] = gone
 
 
 static func _node_entry(

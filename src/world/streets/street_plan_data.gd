@@ -91,6 +91,8 @@ var canal_rect: Rect2 = Rect2()
 var bridges: Array[Poly] = []
 ## Stops marked in the map editor ([member MapData.stops]).
 var stops: Array[Dictionary] = []
+## Ends where a partial plan trimmed a road ([StreetCutEnds] key -> true).
+var cut_ends: Dictionary = {}
 ## Lookup of the construction kinds ([method StreetKindIndex.of]; null = not built yet).
 var kind_index: StreetKindIndex = null
 
