@@ -176,3 +176,90 @@ fn kept_streets_keep_their_height() {
         }
     }
 }
+
+/// Bowl in a field of 112×64 cells around (256, 256): bottom 0 m, rim 12 m at 160 m, a
+/// pass of 6 m in the east, outside falling towards the east edge.
+fn bowl() -> (Field, Vec<f32>) {
+    let f = Field {
+        cols: 112,
+        rows: 64,
+        ox: 0.0,
+        oz: 0.0,
+        cell: 8.0,
+        lo: -8.0,
+        hi: 300.0,
+    };
+    let mut h = vec![0.0f32; f.len()];
+    for iz in 0..f.rows {
+        for ix in 0..f.cols {
+            let (x, z) = f.center(ix, iz);
+            let r = (x - 256.0).hypot(z - 256.0);
+            let rim = if x > 256.0 && (z - 256.0).abs() < 20.0 {
+                6.0
+            } else {
+                12.0
+            };
+            let inside = (r / 160.0).min(1.0) * rim;
+            h[f.idx(ix, iz)] = inside - (r - 160.0).max(0.0) * 0.03 + (896.0 - x) * 0.002;
+        }
+    }
+    (f, h)
+}
+
+fn flat_params(rivers: f32) -> Params {
+    let mut p = params(3.0, 1.0);
+    p.rivers = rivers;
+    p.city = 0.0;
+    p
+}
+
+#[test]
+fn lake_fills_to_the_pass_and_overflows_into_a_river() {
+    let (f, h) = bowl();
+    let keep = vec![0u8; f.len()];
+    let out = super::pipeline::water(&h, &f, &flat_params(1.0), &keep);
+    assert_eq!(out.lakes.len(), 1, "one lake in the bowl");
+    let l = &out.lakes[0];
+    assert!(!l.lowered);
+    let pass = f.height_at(&h, 416.0, 256.0);
+    assert!(
+        l.level < pass && l.level > pass - 0.6,
+        "level just below the pass {pass}: {}",
+        l.level
+    );
+    let cells: std::collections::HashSet<i32> = l.cells.iter().copied().collect();
+    let near = |x: f32, z: f32| {
+        let (cx, cz) = (((x / 8.0) as i32), ((z / 8.0) as i32));
+        (-3..=3).any(|dz| (-3..=3).any(|dx| cells.contains(&((cz + dz) * f.cols + cx + dx))))
+    };
+    let outflow = out.rivers.iter().find(|(r, _)| near(r[0].x, r[0].z));
+    let (r, _) = outflow.expect("a river starts at the rim of the lake");
+    assert!(r[0].x > 256.0, "it leaves through the pass in the east");
+    assert!(
+        r[0].level <= l.level + 0.01,
+        "it starts at or below the lake level"
+    );
+}
+
+#[test]
+fn lake_is_lowered_below_houses_not_dropped() {
+    let (f, h) = bowl();
+    let mut keep = vec![0u8; f.len()];
+    // A house on the north slope of the bowl at about 3.5 m (below the pass).
+    for iz in 25..27 {
+        for ix in 30..34 {
+            keep[f.idx(ix, iz)] = HOUSE;
+        }
+    }
+    let out = super::pipeline::water(&h, &f, &flat_params(1.0), &keep);
+    assert_eq!(out.lakes.len(), 1, "the lake stays");
+    let l = &out.lakes[0];
+    assert!(l.lowered, "level lowered: {}", l.level);
+    let gap = super::town::distance(&f, &keep.iter().map(|k| *k != 0).collect::<Vec<_>>());
+    for &c in &l.cells {
+        assert!(
+            gap[c as usize] > 16.0,
+            "lake cell {c} within 16 m of the house"
+        );
+    }
+}
