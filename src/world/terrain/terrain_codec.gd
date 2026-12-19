@@ -22,8 +22,11 @@ static func encode(f: HeightField) -> Dictionary:
 		"wasser": _pack(f.water),
 		"boden": _pack(f.soil),
 	}
-	if not f.waters.is_empty():
+	if f.waters.has_bodies():
 		out["gewaesser"] = WaterCodec.encode(f.waters)
+	var works := WorksCodec.encode(f.waters.works)
+	if not works.is_empty():
+		out["wasserbau"] = works
 	return out
 
 
@@ -57,6 +60,10 @@ static func decode(d: Dictionary) -> HeightField:
 	if ws == null:
 		return null
 	f.waters = ws
+	var works := WorksCodec.decode(d.get("wasserbau"), f)
+	if works == null:
+		return null
+	ws.works = works
 	return f
 
 

@@ -37,6 +37,8 @@ func _ready() -> void:
 	name = "TerrainView"
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
+	# Embankment hatch: muted earth from the palette (the shader default is a red-orange).
+	_mat.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
 	_mat.next_pass = RoadTextures.snow_pass()
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)

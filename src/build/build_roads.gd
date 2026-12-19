@@ -209,11 +209,18 @@ func save() -> void:
 	elif _map != null:
 		var n := MapStore.user_dir(_safe_name(_map.map_name))
 		var ok := MapStore.save_map(_map, n)
-		bar.set_status("gespeichert" if ok else "Speichern fehlgeschlagen")
+		bar.set_status("gespeichert" if ok else _save_error())
 		save_done.emit(ok, n)
 		return
-	bar.set_status("Speichern fehlgeschlagen")
+	bar.set_status(_save_error())
 	save_done.emit(false, "")
+
+
+## Failure text with the first reason of the map check (shown to the user).
+static func _save_error() -> String:
+	if MapStore.last_errors.is_empty():
+		return "Speichern fehlgeschlagen"
+	return "Speichern fehlgeschlagen: %s" % str(MapStore.last_errors[0])
 
 
 ## Height of the street end (or start) one step up/down ([param direction] 0: only show).

@@ -134,15 +134,11 @@ func _mouse(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
 		pointer.handle(event)
+		water.input(event)
 		if b6.handle_input(event):
 			return true
 	if event is InputEventMouseButton and (event as InputEventMouseButton).has_meta(&"b6_pad"):
-		if (
-			b6.handle_input(event)
-			or roads.input(event)
-			or houses.input(event)
-			or terrain.input(event)
-		):
+		if _tools(event):
 			return true
 	if (event as InputEvent).has_meta(&"b6_pad"):
 		return false

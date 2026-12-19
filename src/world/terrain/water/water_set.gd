@@ -16,6 +16,8 @@ const MAX_DEPTH := 20.0
 var rivers: Array[PackedFloat32Array] = []
 ## One {"punkt": Vector2, "pegel": float, "zellen": PackedInt32Array, "box": Rect2} per lake.
 var lakes: Array[Dictionary] = []
+## Shore walls, quays, basins and dams ([WaterWorks], map key `gelaende.wasserbau`).
+var works := WaterWorks.new()
 ## Grows with every change (views rebuild when it differs).
 var version := 0
 
@@ -24,7 +26,30 @@ var _lake_cells := {}
 
 
 func is_empty() -> bool:
-	return rivers.is_empty() and lakes.is_empty()
+	return rivers.is_empty() and lakes.is_empty() and works.is_empty()
+
+
+## Rivers and lakes only (what `gelaende.gewaesser` stores).
+func has_bodies() -> bool:
+	return not rivers.is_empty() or not lakes.is_empty()
+
+
+## Replaces river [param i] (a fall was set into it).
+func replace_river(i: int, r: PackedFloat32Array) -> void:
+	rivers[i] = r
+	_changed()
+
+
+## Step height from which river drops show as waterfalls.
+func set_fall_step(v: float) -> void:
+	works.step = v
+	_changed()
+
+
+## Adds the water structure [param w] ([WaterWorks]).
+func add_work(w: Dictionary) -> void:
+	works.add(w)
+	_changed()
 
 
 ## Removes every river and lake (the generator replaces them all).
@@ -50,6 +75,9 @@ func add_lake(f: HeightField, seed: Vector2, level: float, cells: PackedInt32Arr
 
 ## Removes the body under or nearest to [param p] within [param reach] m; true if one went.
 func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
+	if works.remove_near(p, reach):
+		_changed()
+		return true
 	var ci := f.idx(f.cell_of(p.x, p.y).x, f.cell_of(p.x, p.y).y)
 	_index()
 	if _lake_cells.has(ci):
@@ -72,6 +100,9 @@ func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 
 ## Water level at (x, z) from a river or lake; NAN if no body covers the point.
 func level_at(f: HeightField, x: float, z: float) -> float:
+	var wl := works.level_at(f, x, z)
+	if not is_nan(wl):
+		return wl
 	_index()
 	var c := f.cell_of(x, z)
 	if c.x >= 0 and c.y >= 0 and c.x < f.cols and c.y < f.rows:
@@ -90,6 +121,8 @@ func level_at(f: HeightField, x: float, z: float) -> float:
 
 ## true if a river (with its banks) or lake reaches into [param r].
 func touches(r: Rect2) -> bool:
+	if works.touches(r):
+		return true
 	_index()
 	for b: Rect2 in _boxes:
 		if b.intersects(r):
@@ -113,6 +146,7 @@ func duplicate_set() -> WaterSet:
 		o.rivers.append(r.duplicate())
 	for l: Dictionary in lakes:
 		o.lakes.append(l.duplicate(true))
+	o.works = works.duplicate_works()
 	o.version = version
 	o._index()
 	return o
