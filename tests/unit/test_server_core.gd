@@ -136,16 +136,21 @@ func test_jumps_are_rejected() -> void:
 	assert_eq(core.record(ID).position, Vector2.ZERO, "verworfen")
 	_move(core, Vector2.ZERO, M.AUTO)
 	assert_eq(_move(core, Vector2(30.0, 0.0), M.AUTO).size(), 1, "Auto 300 m/s")
-	assert_eq(_move(core, Vector2(2.0e6, 0.0), M.VOGEL).size(), 1, "außerhalb")
+	assert_eq(_move(core, Vector2(2.0e6, 0.0), M.FUSS).size(), 1, "außerhalb")
 
 
-func test_waiting_saves_up_a_second_and_bird_is_free() -> void:
+func test_waiting_saves_up_a_second_and_local_jumps_are_free() -> void:
 	var core := _greeted()
 	_move(core, Vector2.ZERO, M.AUTO)
 	assert_eq(_move(core, Vector2(200.0, 0.0), M.AUTO, 10.0).size(), 1, "nichts angespart")
 	assert_eq(_move(core, Vector2(30.0, 0.0), M.AUTO).size(), 0, "eine Sekunde Fahrt")
-	assert_eq(_move(core, Vector2(900.0, 900.0), M.VOGEL).size(), 0, "Vogel")
-	assert_eq(_move(core, Vector2(-400.0, 0.0), M.AUTO).size(), 0, "vom Vogel ins Auto")
+	assert_eq(_move(core, Vector2(900.0, 900.0), M.FUSS).size(), 1, "ohne Ansage")
+	var msg := GameMessage.movement(9, ID, Vector2(900.0, 900.0), 0.0, M.FUSS)
+	msg["sprung"] = 1
+	var errors := core.handle(msg).filter(
+		func(m: Dictionary) -> bool: return m["typ"] == GameMessage.FEHLER
+	)
+	assert_eq(errors.size(), 0, "Sprung %s" % str(errors))
 
 
 func test_restore_accepts_next_position_and_pushes_state() -> void:

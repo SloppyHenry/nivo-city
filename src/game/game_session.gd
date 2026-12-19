@@ -22,7 +22,6 @@ var client: GameClient
 var _build: BuildMode
 var _drive: DriveController
 var _modes: PlayerModeSwitch
-var _bird: DebugCamera
 var _sv: SubViewport
 var _layer := CanvasLayer.new()
 var _toast := Label.new()
@@ -41,13 +40,12 @@ func setup(
 	build: BuildMode,
 	drive: DriveController,
 	modes: PlayerModeSwitch,
-	bird: DebugCamera,
+	_start_cam: DebugCamera,
 	sv: SubViewport
 ) -> void:
 	_build = build
 	_drive = drive
 	_modes = modes
-	_bird = bird
 	_sv = sv
 	_active_dir = MapSource.active_dir
 	process_mode = Node.PROCESS_MODE_ALWAYS

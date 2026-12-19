@@ -6,7 +6,7 @@ extends RefCounted
 ## obstacles.
 
 const INTERVAL := 0.2
-## Every n-th tick carries all cars (bird's-eye view sees far).
+## Every n-th tick carries all cars (a far view needs them).
 const FAR_EVERY := 5
 const CAR_NEAR_M := 200.0
 const PERSON_NEAR_M := 180.0

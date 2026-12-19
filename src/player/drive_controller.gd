@@ -1,16 +1,11 @@
 class_name DriveController
 extends Node
-## The world's player car control: clicking an AI car takes it over.
-## Keys (C, E, G, Esc) are handled by [PlayerModeSwitch], which calls [method start],
-## [method take_center] and [method release].
+## The world's player car control. Getting in and out (C, E) is handled by
+## [PlayerModeSwitch], which calls [method start], [method resume] and [method release].
 
 ## Driving started or stopped.
 signal driving_changed(active: bool)
 
-## Largest distance in SubViewport screen pixels for a hit.
-const PICK_RADIUS: float = 60.0
-## Largest mouse movement in pixels that still counts as a click.
-const CLICK_MAX_MOVE: float = 6.0
 ## Half the edge length of the world map; the car may leave the grid.
 const MAP_HALF: float = 5000.0
 
@@ -24,24 +19,20 @@ var own: PlayerCar = null
 var driving_own: bool = false
 ## More collision boxes Vector3(x, z, yaw) around a point (parked city and remote cars).
 var more_boxes: Callable = Callable()
-## Mouse clicks pick a car (bird view only).
-var picking: bool = true
 ## Driver's view from the seat instead of the follow camera; kept for the next car.
 var inside_view: bool = false
 ## Crashes of the player's car with traffic and people.
 var impact: CarImpact = null
 var _camera: DebugCamera
 var _city: CityLife
-var _view: SubViewport
-var _press: Vector2 = Vector2.ZERO
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-## Connects camera, city life ([CityLife]) and the render SubViewport.
+## Connects start camera, city life ([CityLife]) and the render SubViewport.
 func setup(camera: DebugCamera, city: CityLife, view: SubViewport) -> void:
 	_camera = camera
 	_city = city
-	_view = view
+	assert(view != null)
 	_rng.seed = CityLife.SEED
 	impact = CarImpact.new(city, self)
 	# Before the car's own step: what is knocked away must not push the car back.
@@ -53,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		impact.step(car, delta)
 
 
-## Index of the point closest to the mouse and within the radius.
+## Index of the point closest to [param mouse] and within the radius, otherwise −1.
 static func pick_index(points: Array[Vector2], mouse: Vector2, radius: float) -> int:
 	var best: int = -1
 	var best_dist: float = radius
@@ -106,50 +97,14 @@ func _ped_centers() -> Array[Vector2]:
 	return out
 
 
-## A mouse click in bird view picks a car; while driving the view key switches
-## between follow camera and driver's view.
+## While driving the view key (V, G or the View button) switches between follow camera
+## and driver's view.
 func _unhandled_input(event: InputEvent) -> void:
-	if car != null and event.is_action_pressed("car_view"):
+	var key := event.is_action_pressed("car_view") or event.is_action_pressed("toggle_view")
+	if car != null and key:
 		get_viewport().set_input_as_handled()
 		inside_view = not inside_view
 		car.set_inside(inside_view)
-		return
-	if not picking:
-		return
-	var mb := event as InputEventMouseButton
-	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT or car != null:
-		return
-	if mb.pressed:
-		_press = mb.position
-	elif mb.position.distance_to(_press) <= CLICK_MAX_MOVE:
-		_take_at(_to_view(mb.position))
-
-
-## Converts a window position into SubViewport pixels.
-func _to_view(window_pos: Vector2) -> Vector2:
-	var window: Vector2 = get_viewport().get_visible_rect().size
-	return window_pos * Vector2(_view.size) / window
-
-
-## Takes over the car in the screen center.
-func take_center() -> void:
-	_take_at(Vector2(_view.size) * 0.5)
-
-
-## Takes over the car closest to the screen point.
-func _take_at(view_pos: Vector2) -> void:
-	var traffic: VehicleTraffic = _city.vehicles
-	var points: Array[Vector2] = []
-	for v: Vehicle in traffic.vehicles:
-		var p3 := Vector3(v.position.x, 1.0, v.position.z)
-		if _camera.is_position_behind(p3):
-			points.append(Vector2(-1.0e6, -1.0e6))
-		else:
-			points.append(_camera.unproject_position(p3))
-	var index: int = pick_index(points, view_pos, PICK_RADIUS)
-	if index < 0:
-		return
-	start(traffic.vehicles[index])
 
 
 ## Replaces the AI car with the player car of the same type and colour at the same spot.
@@ -213,7 +168,7 @@ func _drive_off() -> void:
 
 ## Gets out: the car stays parked and keeps AI traffic at a distance.
 ## A previously parked car disappears, and an AI car spawns in its place.
-## [param to_camera]: back to the free camera.
+## [param to_camera]: back to the start camera (editor).
 func release(to_camera: bool = true) -> void:
 	if driving_own:
 		own = car

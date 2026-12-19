@@ -22,9 +22,8 @@ static func attach(world: Node) -> void:
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	# In multiplayer the client only reports once the figure stands at the server's spot.
 	var net := GameContext.net_mode
-	modes.bird_allowed = net == GameContext.Net.NONE
-	client.may_fly = modes.bird_allowed
 	client.holding = net != GameContext.Net.NONE
+	modes.jumped.connect(func() -> void: client.jump_next = true)
 	modes.pose_changed.connect(client.report_movement)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())

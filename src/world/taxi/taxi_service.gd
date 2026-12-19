@@ -117,7 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			TaxiSeat.look(_trip.car, motion.screen_relative * AvatarController.MOUSE_SPEED, false)
-		elif event.is_action_pressed("car_view"):
+		elif event.is_action_pressed("car_view") or event.is_action_pressed("toggle_view"):
 			_inside = not _inside
 			_trip.car.set_inside(_inside)
 		elif TaxiSeat.wants_out(event):

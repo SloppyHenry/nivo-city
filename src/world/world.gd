@@ -7,14 +7,12 @@ extends Node
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 ## Hints as [key, verb] pairs ([KeyCap]); the pad texts are written in Xbox names.
-const HINT: Array = [
-	["WASD", "bewegen"], ["Q/E", "drehen"], ["G", "zu Fuß"], ["C", "Auto"], ["ESC", "Menü"]
-]
+const HINT: Array = [["WASD", "laufen"], ["G", "Ich/3. Person"], ["ESC", "Menü"]]
 const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
 	["Leertaste", "Bremse"],
-	["V", "Innen/Außen"],
+	["G/V", "Innen/Außen"],
 	["E", "aussteigen"]
 ]
 const WALK_HINT: Array = [
@@ -22,18 +20,25 @@ const WALK_HINT: Array = [
 	["Shift", "rennen"],
 	["E", "einsteigen"],
 	["X", "Taxi rufen"],
-	["G/ESC", "Vogel"]
+	["G", "Ich/3. Person"],
+	["ESC", "Pause"]
 ]
-const PAD_HINT: Array = [
-	["L/R-Stick", "Kamera"], ["View", "zu Fuß"], ["Y", "Auto"], ["Start", "Menü"]
-]
+const PAD_HINT: Array = [["L-Stick", "laufen"], ["View", "Ich/3. Person"], ["Start", "Menü"]]
 const PAD_DRIVE_HINT: Array = [
-	["RT/LT", "Gas"], ["L-Stick", "lenken"], ["X", "Bremse"], ["Y", "aussteigen"]
+	["RT/LT", "Gas"],
+	["L-Stick", "lenken"],
+	["X", "Bremse"],
+	["View", "Innen/Außen"],
+	["Y", "aussteigen"]
 ]
-const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
-const PAD_TAXI_HINT: Array = [["L3", "Innen/Außen"], ["Y/B", "aussteigen"]]
+const TAXI_HINT: Array = [["G/V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
+const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
-	["L-Stick", "laufen"], ["A", "rennen"], ["Y", "einsteigen"], ["View", "Vogel"]
+	["L-Stick", "laufen"],
+	["A", "rennen"],
+	["Y", "einsteigen"],
+	["View", "Ich/3. Person"],
+	["Start", "Pause"]
 ]
 
 @onready var _hint: Label = $Hud/HintLabel
@@ -102,10 +107,8 @@ func _setup_driving() -> void:
 	_hud.add_child(prompt)
 
 
-## Hint text and mouse selection depending on the mode (bird's eye, on foot, car).
+## Hint text depending on the mode (on foot, car, taxi).
 func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
-	var drive: DriveController = $DriveController as DriveController
-	drive.picking = mode == PlayerModeSwitch.Mode.VOGEL
 	var texts: Array[String] = [KeyCap.join(HINT), KeyCap.join(PAD_HINT)]
 	if mode == PlayerModeSwitch.Mode.FUSS:
 		texts = [KeyCap.join(WALK_HINT), KeyCap.join(PAD_WALK_HINT)]
@@ -113,9 +116,6 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 		texts = [KeyCap.join(DRIVE_HINT), KeyCap.join(PAD_DRIVE_HINT)]
 	elif mode == PlayerModeSwitch.Mode.TAXI:
 		texts = [KeyCap.join(TAXI_HINT), KeyCap.join(PAD_TAXI_HINT)]
-	if not ($PlayerModeSwitch as PlayerModeSwitch).bird_allowed:
-		texts[0] = texts[0].replace("G/ESC: Vogel", "ESC: Pause")
-		texts[1] = texts[1].replace("View: Vogel", "Start: Pause")
 	InputHint.attach(_hint, texts[0], texts[1])
 
 

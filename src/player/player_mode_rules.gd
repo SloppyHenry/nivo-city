@@ -1,7 +1,6 @@
 class_name PlayerModeRules
 extends RefCounted
-## Which mode a wish leads to (walk, car, bird view), without bird-view permission, and which
-## car getting in takes.
+## Which mode a wish leads to (on foot, car) and which car getting in takes.
 
 ## Kind of car in reach: AI traffic, the last borrowed car, the own car, a locked one.
 enum Kind { NONE, AI, BORROWED, OWN, LOCKED }
@@ -11,23 +10,17 @@ enum Kind { NONE, AI, BORROWED, OWN, LOCKED }
 static func target(
 	current: PlayerModeSwitch.Mode, wish: PlayerModeSwitch.Wish, car_near: bool
 ) -> PlayerModeSwitch.Mode:
-	match wish:
-		PlayerModeSwitch.Wish.WALK:
-			return (
-				PlayerModeSwitch.Mode.FUSS
-				if current == PlayerModeSwitch.Mode.VOGEL
-				else PlayerModeSwitch.Mode.VOGEL
-			)
-		PlayerModeSwitch.Wish.BIRD:
-			return PlayerModeSwitch.Mode.VOGEL
-		PlayerModeSwitch.Wish.CAR:
-			if current == PlayerModeSwitch.Mode.AUTO:
-				return PlayerModeSwitch.Mode.FUSS
-			if current == PlayerModeSwitch.Mode.FUSS and car_near:
-				return PlayerModeSwitch.Mode.AUTO
-			if current == PlayerModeSwitch.Mode.VOGEL:
-				return PlayerModeSwitch.Mode.AUTO
+	if wish == PlayerModeSwitch.Wish.CAR:
+		if current == PlayerModeSwitch.Mode.AUTO:
+			return PlayerModeSwitch.Mode.FUSS
+		if current == PlayerModeSwitch.Mode.FUSS and car_near:
+			return PlayerModeSwitch.Mode.AUTO
 	return current
+
+
+## true for the numbers of [enum PlayerModeSwitch.Mode]; old saves may still carry 0.
+static func is_mode(value: int) -> bool:
+	return PlayerModeSwitch.Mode.values().has(value)
 
 
 ## Which car getting in takes: the nearest one that may be entered within [param radius];

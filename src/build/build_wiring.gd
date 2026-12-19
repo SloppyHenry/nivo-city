@@ -3,7 +3,7 @@ extends RefCounted
 ## Helpers of [BuildMode] that keep its file short: the input wiring, the editor preview's
 ## ground pick and the shortcuts that must win over a focused number field.
 
-const PREVIEW_HINT := "VORSCHAU · Klick: Figur absetzen · Esc: zurück zum Vogel · B: zurück zum Editor"
+const PREVIEW_HINT := "VORSCHAU · G: Ich/3. Person · Esc/B: zurück zum Editor"
 
 
 ## Connects [member BuildMode.input_handler] with the tools and actions of [param m].
@@ -37,9 +37,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.toggle_minimap = m.dock.toggle_minimap
 	h.daylight = m.daylight.toggle
 	h.preview = m.enter_preview
-	h.preview_click = m.preview_click
 	h.in_preview = func() -> bool: return m.preview
-	h.bird_view = func() -> bool: return modes.mode == PlayerModeSwitch.Mode.VOGEL
 	h.overlay_on = m.visuals.overlay.visible
 	h.underground = m.roads.bar.kind_row.toggle_underground
 	m.roads.bar.kind_row.underground_toggled.connect(m.terrain.view.set_underground)
@@ -90,23 +88,6 @@ static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void
 			m.terrain.bar.select_mode(int(key))
 		&"stop":
 			m.b6.stop_tool.kind = key
-
-
-## Ground point (xz) under [param screen] seen by [param cam]: the first collider, otherwise
-## the plane y = 0 (flat ground without a body). [constant Vector2.INF] if there is none.
-static func ground_hit(cam: Camera3D, screen: Vector2) -> Vector2:
-	var from := cam.project_ray_origin(screen)
-	var dir := cam.project_ray_normal(screen)
-	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 5000.0)
-	var res := cam.get_world_3d().direct_space_state.intersect_ray(q)
-	if not res.is_empty():
-		var p: Vector3 = res["position"]
-		return Vector2(p.x, p.z)
-	var t := -from.y / dir.y if absf(dir.y) >= 0.0001 else -1.0
-	if t < 0.0:
-		return Vector2.INF
-	var g := from + dir * t
-	return Vector2(g.x, g.z)
 
 
 ## Input that must come before the GUI: the gamepad inside the context bar ([BuildDockPad])
