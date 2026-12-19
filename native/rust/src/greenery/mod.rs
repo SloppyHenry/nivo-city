@@ -156,11 +156,16 @@ pub fn water_distance(g: &Grid, water: &[u8]) -> Vec<f32> {
         .collect()
 }
 
+/// A widened line piece: ends and half width.
+type Seg = ((f32, f32), (f32, f32), f32);
+/// Polygon and line ids in one bucket.
+type Bucket = (Vec<usize>, Vec<usize>);
+
 /// Polygons and widened lines in buckets for quick "is this ground blocked?".
 struct Blocker {
     polys: Vec<Vec<(f32, f32)>>,
-    segs: Vec<((f32, f32), (f32, f32), f32)>,
-    buckets: HashMap<(i32, i32), (Vec<usize>, Vec<usize>)>,
+    segs: Vec<Seg>,
+    buckets: HashMap<(i32, i32), Bucket>,
 }
 
 impl Blocker {

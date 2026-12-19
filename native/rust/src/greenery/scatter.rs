@@ -218,12 +218,14 @@ mod tests {
             }
             if k == FOREST {
                 assert!(
-                    x >= 66.0 && x < 175.0,
+                    (66.0..175.0).contains(&x),
                     "trees off the shore and not on the cliff: {x}"
                 );
             }
         }
-        assert!(p.iter().any(|q| q.2 == REED) && p.iter().any(|q| q.2 == ROCK));
+        for k in [FOREST, MEADOW, BUSH, ROCK, REED] {
+            assert!(p.iter().any(|q| q.2 == k), "kind {k} grows somewhere");
+        }
     }
 
     #[test]
