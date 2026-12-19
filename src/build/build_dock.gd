@@ -19,8 +19,7 @@ signal check_pressed
 signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
-## Further "Karte" menu entries ([constant BuildDockFrame.MAP_MENU]): `settings`, `publish`.
-signal map_action(key: String)
+signal map_action(key: String)  ## "Karte" entries `settings`, `here`, `publish`
 signal views_pressed
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
