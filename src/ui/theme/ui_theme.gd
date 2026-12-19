@@ -36,6 +36,7 @@ static func build(compact: bool = false) -> Theme:
 	_inputs(theme, pad)
 	_slider(theme)
 	_tabs(theme)
+	_popups(theme)
 	_menu_entries(theme)
 	return theme
 
@@ -68,7 +69,16 @@ static func _labels(theme: Theme) -> void:
 	theme.set_font("font", "TooltipLabel", UiFonts.sans())
 	theme.set_font_size("font_size", "TooltipLabel", UiFonts.SIZE_SMALL)
 	theme.set_stylebox(
-		"panel", "TooltipPanel", box(Color(NeonPalette.NIGHT_SKY, 0.95), NeonPalette.UI_ACCENT, 3.0)
+		"panel",
+		"TooltipPanel",
+		NeonMenuStyle.box(
+			Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.35), 0.95),
+			Color(NeonPalette.NEON_VIOLET, 0.7),
+			4,
+			3.0,
+			5.0,
+			3.0
+		)
 	)
 
 
@@ -126,13 +136,42 @@ static func _panels(theme: Theme) -> void:
 
 
 static func _inputs(theme: Theme, pad: float) -> void:
-	var field := box(Color(NeonPalette.FOG, 0.92), Color(NeonPalette.UI_ACCENT, 0.75), pad)
+	var field := NeonMenuStyle.box(
+		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.45), 0.92),
+		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.55),
+		4,
+		0.0,
+		pad + 2.0,
+		pad
+	)
 	theme.set_stylebox("normal", "LineEdit", field)
-	var focus := _strong(Color(NeonPalette.NIGHT_SKY, 0.0), NeonPalette.UI_FOCUS, pad)
+	var focus := NeonMenuStyle.box(
+		Color(NeonPalette.FOG, 0.94), NeonPalette.NEON_CYAN, 4, 3.0, pad + 2.0, pad
+	)
 	theme.set_stylebox("focus", "LineEdit", focus)
 	theme.set_color("font_color", "LineEdit", NeonPalette.UI_TEXT)
+	theme.set_color("font_placeholder_color", "LineEdit", NeonPalette.UI_TEXT_DIM)
 	theme.set_color("caret_color", "LineEdit", NeonPalette.UI_ACCENT)
 	theme.set_font("font", "LineEdit", UiFonts.mono())
+
+
+static func _popups(theme: Theme) -> void:
+	theme.set_stylebox("panel", "PopupMenu", NeonMenuStyle.panel(4.0))
+	theme.set_stylebox(
+		"hover",
+		"PopupMenu",
+		NeonMenuStyle.box(
+			Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.35), 0.92),
+			Color(NeonPalette.NEON_CYAN, 0.8),
+			4,
+			0.0,
+			5.0,
+			2.0
+		)
+	)
+	theme.set_color("font_color", "PopupMenu", NeonPalette.UI_TEXT)
+	theme.set_color("font_hover_color", "PopupMenu", NeonPalette.MOON)
+	theme.set_color("font_disabled_color", "PopupMenu", NeonPalette.UI_TEXT_DIM)
 
 
 static func _slider(theme: Theme) -> void:

@@ -82,3 +82,20 @@ static func newest_slot() -> String:
 			best_time = t
 			best = slot
 	return best
+
+
+## Amber key-cap navigation hints at the bottom of the main menu.
+static func add_hints(root: Control) -> HintBar:
+	var bar := HintBar.new(7, 10)
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = 150.0
+	bar.offset_top = -18.0
+	bar.offset_right = 500.0
+	bar.offset_bottom = -4.0
+	bar.set_hints(
+		[["↑/↓", "Auswahl"], ["Enter", "Bestätigen"]],
+		[["Steuerkreuz", "Auswahl"], ["A", "Bestätigen"]]
+	)
+	root.add_child(bar)
+	return bar
