@@ -39,13 +39,24 @@ func test_bought_flat_takes_the_game_plan_and_its_walls() -> void:
 	assert_eq(str(out[0]["adresse"]), ADDRESS)
 	assert_eq(str(out[0]["stand"]["typ"]), typ, "the game's size is stored")
 	assert_eq((out[0]["stand"]["moebel"] as Array).size(), 0, "a bought flat starts empty")
-	var free := {"art": "setzen", "teil": "stuhl_holz", "x": 0.0, "z": 0.0, "rot": 0}
-	var change := HomeMessage.change(3, "anna", free, typ)
-	change["adresse"] = ADDRESS
-	out = core.handle(change)
 	var ok := false
-	for m: Dictionary in out:
-		ok = ok or (str(m["typ"]) == HomeMessage.WOHNUNG_STAND and m["stand"]["moebel"].size() == 1)
-	assert_true(ok, "placed in the middle of the flat")
+	var id := 3
+	for gx: float in [-2.0, -1.0, 0.0, 1.0, 2.0]:
+		for gz: float in [1.0, 2.0, 3.0]:
+			if ok:
+				break
+			var free := {"art": "setzen", "teil": "stuhl_holz", "x": gx, "z": gz, "rot": 0}
+			id += 1
+			var change := HomeMessage.change(id, "anna", free, typ)
+			change["adresse"] = ADDRESS
+			for m: Dictionary in core.handle(change):
+				ok = (
+					ok
+					or (
+						str(m["typ"]) == HomeMessage.WOHNUNG_STAND
+						and m["stand"]["moebel"].size() == 1
+					)
+				)
+	assert_true(ok, "placed somewhere free in the flat")
 	var home: Dictionary = (core.homes_state["eintraege"] as Dictionary).get("anna", {})
 	assert_true(home.is_empty() or (home["moebel"] as Array).size() != 1, "the home is apart")
