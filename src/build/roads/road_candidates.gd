@@ -79,11 +79,30 @@ static func _lifted(lift: RoadLift, d: Dictionary, info: Dictionary) -> Dictiona
 	var out := lift.profile(d)
 	var ys: PackedFloat32Array = out["ys"]
 	info["lift"] = lift.offset
+	info["start_height"] = ys[0]
 	info["end_height"] = ys[ys.size() - 1]
 	info["grade"] = maxf(float(info["grade"]), float(out["grade"]))
-	if float(out["grade"]) > float(out["limit"]) + 1e-3 and str(info["reason"]).is_empty():
-		info["reason"] = "zu steil (über %d %%)" % roundi(float(out["limit"]) * 100.0)
+	info["over"] = int(info.get("over", 0)) + int(out["over"])
+	var k: PackedFloat32Array = out["kinds"]
+	for kind: int in [StreetKind.BRIDGE, StreetKind.TUNNEL]:
+		var key := "len_%d" % kind
+		info[key] = float(info.get(key, 0.0)) + StreetKind.length_of(k, kind)
+	if not str(info["reason"]).is_empty():
+		return out
+	if not str(out.get("reason", "")).is_empty():
+		info["reason"] = out["reason"]
+	elif float(out["grade"]) > float(out["limit"]) + 1e-3:
+		info["reason"] = _steep(out)
 	return out
+
+
+## Reason for a violated grade limit; with the ramp the heights need.
+static func _steep(out: Dictionary) -> String:
+	var text := "zu steil (über %d %%)" % roundi(float(out["limit"]) * 100.0)
+	var r: Array = out.get("ramp", [0.0, INF])
+	if float(r[0]) > float(r[1]):
+		text += ": Rampe zu kurz (%d m, braucht %d m)" % [roundi(float(r[1])), ceili(float(r[0]))]
+	return text
 
 
 static func _max_grade(line: PackedVector2Array, ys: PackedFloat32Array) -> float:

@@ -79,3 +79,9 @@ static func load_color(load: float) -> Color:
 	while i < LOAD_STEPS.size() and load >= LOAD_STEPS[i]:
 		i += 1
 	return NeonPalette.VIEW_OVER if i == 3 else NeonPalette.VIEW_STEPS[i]
+
+
+## Color [param i] of the quarter view (wraps around).
+static func quarter_color(i: int) -> Color:
+	var hex := NeonPalette.VIEW_QUARTER_HEX.split(" ")
+	return Color(hex[posmod(i, hex.size())])

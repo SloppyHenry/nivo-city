@@ -17,6 +17,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.terrain = m.terrain
 	h.water.setup(m)
 	h.views.setup(m)
+	m.b6.set_terrain(func() -> HeightField: return m.terrain.field)
 	h.cam = m.cam
 	h.play = m.b6.request_play
 	h.to_build = m.enter_build
@@ -36,6 +37,8 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.in_preview = func() -> bool: return m.preview
 	h.bird_view = func() -> bool: return modes.mode == PlayerModeSwitch.Mode.VOGEL
 	h.overlay_on = m.visuals.overlay.visible
+	h.underground = m.roads.bar.kind_row.toggle_underground
+	m.roads.bar.kind_row.underground_toggled.connect(m.terrain.view.set_underground)
 	h.pick = func(e: InputEvent) -> bool:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
@@ -45,6 +48,9 @@ static func dock(m: BuildMode) -> void:
 	m.dock.save_pressed.connect(m.roads.save)
 	m.dock.save_as_pressed.connect(m.maps.ask_save_as)
 	m.dock.new_map_pressed.connect(m.maps.open_new)
+	m.dock.versions_pressed.connect(m.maps.open_versions)
+	# Before BuildTerrain.setup connects the generator: the backup comes first.
+	m.terrain.bar.generate_pressed.connect(m.maps.backup_before_terrain)
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(m.daylight.toggle)
 	m.dock.catalog_item_chosen.connect(

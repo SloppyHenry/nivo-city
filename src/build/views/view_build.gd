@@ -100,7 +100,7 @@ static func quarters(
 		tags.append([Vector2(float(d["x"]), float(d["z"])), str(d["name"])])
 	var colors: Array[Color] = []
 	for i: int in names.size():
-		colors.append(NeonPalette.view_quarter(i))
+		colors.append(ViewCatalog.quarter_color(i))
 	layer.set_colors([NeonPalette.VIEW_NONE], colors)
 	var data := ViewRasters.polygons(polys, ids, rect, QUARTER_CELL)
 	var size := Vector2i(ceili(rect.size.x / QUARTER_CELL), ceili(rect.size.y / QUARTER_CELL))

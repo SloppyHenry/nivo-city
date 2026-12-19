@@ -6,18 +6,51 @@ extends RefCounted
 
 ## Extra clearance of the area around the street in m.
 const MARGIN := 1.0
+## Room kept free at a tunnel mouth (portal and retaining walls), in m.
+const MOUTH := 12.0
 
 
 ## Areas (xz polygons) of the lines [lines] ({"line", "cls"}) including sidewalk and edge.
+## Over a tunnel ([StreetKind]) houses and trees may stay, except near the mouths.
 static func zones(lines: Array) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for d: Dictionary in lines:
 		var half := StreetGraph.band_half(RoadRules.class_index(d["cls"])) + MARGIN
-		var line: PackedVector2Array = d["line"]
-		for poly: PackedVector2Array in Geometry2D.offset_polyline(
-			line, half, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT
-		):
-			out.append(poly)
+		for line: PackedVector2Array in _open_parts(d):
+			for poly: PackedVector2Array in Geometry2D.offset_polyline(
+				line, half, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT
+			):
+				out.append(poly)
+	return out
+
+
+## Parts of line [param d] that need room: all but the tunnel inside (beyond
+## [constant MOUTH] m from a mouth).
+static func _open_parts(d: Dictionary) -> Array[PackedVector2Array]:
+	var kinds: PackedFloat32Array = d.get("kinds", PackedFloat32Array())
+	var line: PackedVector2Array = d["line"]
+	var runs := StreetKind.runs(kinds, StreetKind.TUNNEL)
+	if runs.is_empty() or not d.has("abs"):
+		return [line]
+	var pts: Array[Vector3] = d["abs"]
+	var total := StreetKindCut.length(pts)
+	var out: Array[PackedVector2Array] = []
+	var from := 0.0
+	for r: Array in runs:
+		var a := float(r[0]) + MOUTH
+		var b := float(r[1]) - MOUTH
+		if b <= a:
+			continue
+		out.append(_xz(StreetKindCut.between(pts, from, a)))
+		from = b
+	out.append(_xz(StreetKindCut.between(pts, from, total)))
+	return out.filter(func(l: PackedVector2Array) -> bool: return l.size() >= 2)
+
+
+static func _xz(pts: Array[Vector3]) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in pts:
+		out.append(Vector2(p.x, p.z))
 	return out
 
 

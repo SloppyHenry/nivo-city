@@ -1,5 +1,4 @@
-//! Fast native world-building kernels:
-//! 1. `TerrainGenNative`: multi-layer FBM terrain band generator for `TerrainGenerator`.
+//! Fast native world-building kernels (the terrain generator moved to `landscape/`):
 //! 2. `BlockFinderNative`: planar half-edge face extractor for `BlockFinder`.
 //! 3. `FootprintGridNative`: spatial-hashed 2D polygon overlap & point-in-polygon grid for `FootprintGrid`.
 
@@ -7,133 +6,7 @@ use godot::prelude::*;
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
 
-const HILL_AMP: f32 = 14.0;
-const MOUNTAIN_AMP: f32 = 90.0;
-const VALLEY_DEPTH: f32 = 18.0;
-const SEA: f32 = -1.0;
 const GRID_CELL: f32 = 32.0;
-
-// ---------------------------------------------------------------------------
-// 1. TerrainGenNative
-// ---------------------------------------------------------------------------
-
-#[derive(GodotClass)]
-#[class(no_init, base = RefCounted)]
-pub struct TerrainGenNative;
-
-#[godot_api]
-impl TerrainGenNative {
-    /// Generates one band `[z0..z1)` × `[0..cols)` of heights, water and soil.
-    #[func]
-    #[allow(clippy::too_many_arguments)]
-    fn generate_band(
-        cols: i32,
-        z0: i32,
-        z1: i32,
-        origin: Vector2,
-        cell: f32,
-        seed_value: i32,
-        params: Vector3, // (hills, mountains, valleys)
-        limits: Vector2, // (min_h, max_h)
-    ) -> VarDictionary {
-        let cols_u = cols.max(0) as usize;
-        let rows_u = (z1 - z0).max(0) as usize;
-        let n = cols_u * rows_u;
-        let mut heights = vec![0.0f32; n];
-        let mut water = vec![0u8; n];
-        let mut soil = vec![0u8; n];
-
-        let hills = params.x;
-        let mountains = params.y;
-        let valleys = params.z;
-        let min_h = limits.x;
-        let max_h = limits.y;
-
-        let s_hill = seed_value.wrapping_mul(31).wrapping_add(1);
-        let s_peak = seed_value.wrapping_mul(31).wrapping_add(2);
-        let s_val = seed_value.wrapping_mul(31).wrapping_add(3);
-        let s_det = seed_value.wrapping_mul(31).wrapping_add(4);
-        let s_soil = seed_value.wrapping_mul(31).wrapping_add(5);
-
-        let mut at = 0usize;
-        for iz in z0..z1 {
-            let wz = origin.y + (iz as f32 + 0.5) * cell;
-            for ix in 0..cols {
-                let wx = origin.x + (ix as f32 + 0.5) * cell;
-                let mut y = fbm2(wx, wz, s_hill, 1.0 / 350.0, 4) * HILL_AMP * hills;
-                let m = ((fbm2(wx, wz, s_peak, 1.0 / 900.0, 5) + 0.1) / 0.5).clamp(0.0, 1.3);
-                y += m * m * MOUNTAIN_AMP * mountains;
-                y += fbm2(wx, wz, s_det, 1.0 / 90.0, 2) * 1.5 * (hills + mountains);
-                let ridge = 1.0 - fbm2(wx, wz, s_val, 1.0 / 1100.0, 3).abs() * 2.0;
-                y -= ridge.max(0.0).powi(3) * VALLEY_DEPTH * valleys;
-                y = y.clamp(min_h, max_h);
-
-                heights[at] = y;
-                water[at] = if y < SEA { 1 } else { 0 };
-                let sn = fbm2(wx, wz, s_soil, 1.0 / 400.0, 2);
-                soil[at] = if y > 55.0 {
-                    3 // OEDLAND
-                } else if y > 12.0 && sn > -0.1 {
-                    2 // WALD
-                } else if sn > 0.25 {
-                    0 // FELD
-                } else {
-                    1 // WIESE
-                };
-                at += 1;
-            }
-        }
-
-        let mut out = VarDictionary::new();
-        let h_arr = PackedFloat32Array::from(heights.as_slice());
-        let w_arr = PackedByteArray::from(water.as_slice());
-        let s_arr = PackedByteArray::from(soil.as_slice());
-        let _ = out.insert("heights", &h_arr);
-        let _ = out.insert("water", &w_arr);
-        let _ = out.insert("soil", &s_arr);
-        out
-    }
-}
-
-fn hash2(ix: i32, iz: i32, seed: i32) -> f32 {
-    let mut h = (ix as u32)
-        .wrapping_mul(374_761_393)
-        .wrapping_add((iz as u32).wrapping_mul(668_265_263))
-        .wrapping_add((seed as u32).wrapping_mul(1_442_695_041));
-    h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
-    h ^= h >> 16;
-    ((h as f32) / (u32::MAX as f32)) * 2.0 - 1.0
-}
-
-fn value_noise2(x: f32, z: f32, seed: i32) -> f32 {
-    let x0 = x.floor() as i32;
-    let z0 = z.floor() as i32;
-    let fx = x - x0 as f32;
-    let fz = z - z0 as f32;
-    let ux = fx * fx * (3.0 - 2.0 * fx);
-    let uz = fz * fz * (3.0 - 2.0 * fz);
-    let n00 = hash2(x0, z0, seed);
-    let n10 = hash2(x0 + 1, z0, seed);
-    let n01 = hash2(x0, z0 + 1, seed);
-    let n11 = hash2(x0 + 1, z0 + 1, seed);
-    let nx0 = n00 + (n10 - n00) * ux;
-    let nx1 = n01 + (n11 - n01) * ux;
-    nx0 + (nx1 - nx0) * uz
-}
-
-fn fbm2(x: f32, z: f32, seed: i32, freq: f32, octaves: i32) -> f32 {
-    let mut sum = 0.0f32;
-    let mut amp = 0.5f32;
-    let mut norm = 0.0f32;
-    let mut f = freq;
-    for o in 0..octaves {
-        sum += value_noise2(x * f, z * f, seed.wrapping_add(o * 1013)) * amp;
-        norm += amp;
-        f *= 2.0;
-        amp *= 0.5;
-    }
-    if norm > 0.0 { sum / norm } else { 0.0 }
-}
 
 // ---------------------------------------------------------------------------
 // 2. BlockFinderNative
@@ -420,14 +293,6 @@ fn polys_overlap(a: &[Vector2], b: &[Vector2]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn fbm_is_deterministic_and_bounded() {
-        let a = fbm2(120.0, -45.0, 32, 1.0 / 350.0, 4);
-        let b = fbm2(120.0, -45.0, 32, 1.0 / 350.0, 4);
-        assert_eq!(a, b);
-        assert!((-1.0..=1.0).contains(&a));
-    }
 
     #[test]
     fn footprint_overlap_detects_hit_and_miss() {

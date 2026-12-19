@@ -16,6 +16,7 @@ signal new_map_pressed
 signal save_pressed
 signal save_as_pressed
 signal check_pressed
+signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
 signal views_pressed
@@ -101,6 +102,7 @@ func _menu_callbacks() -> Dictionary:
 		"save": save_pressed.emit,
 		"save_as": save_as_pressed.emit,
 		"check": check_pressed.emit,
+		"versions": versions_pressed.emit,
 		"daylight": daylight_toggled.emit,
 		"views": views_pressed.emit,
 		"undo": undo_pressed.emit,

@@ -189,6 +189,8 @@ const DOG_FUR: Array[Color] = [
 	Color("c8903a"),
 	Color("8a8a92"),
 ]
+## Ginger fur of the players' cats ([PetParts]); the other furs are [constant DOG_FUR].
+const PET_FUR_GINGER := Color("a8622e")
 
 # --- UI -------------------------------------------------------------------
 const UI_TEXT := Color("e9e4ff")
@@ -222,12 +224,6 @@ static func home_window(original: Color, model: String = "") -> Color:
 static func flat(color: Color, energy: float) -> Color:
 	var linear := color.srgb_to_linear()
 	return Color(linear.r * energy, linear.g * energy, linear.b * energy, color.a).linear_to_srgb()
-
-
-## Color [param i] of the quarter view (wraps around).
-static func view_quarter(i: int) -> Color:
-	var hex := VIEW_QUARTER_HEX.split(" ")
-	return Color(hex[posmod(i, hex.size())])
 
 
 # --- Color schemes of the GLB assets ---------------------------------------
@@ -276,6 +272,11 @@ const STAIRS_GLOW := Color("ff4fd8")
 ## Bridges: dark concrete, light strip on the parapet.
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")
+## Tunnels: tube walls, amber light band, portal concrete, highlight in the underground view.
+const TUNNEL_WALL := Color("3a3546")
+const TUNNEL_LIGHT := Color("ffc46b")
+const TUNNEL_PORTAL := Color("4a4458")
+const TUNNEL_SHOW := Color("ffb347")
 ## Tracks: ballast bed, sleepers, rails, neon edge of the bed.
 const TRACK_BED := Color("1c1a26")
 const TRACK_SLEEPER := Color("3a3442")
@@ -294,5 +295,5 @@ const VIEW_CONTOUR := Color("6fd8ff")
 const VIEW_CONTOUR_MAJOR := Color("eae4ff")
 const VIEW_WATERLINE := WATER_SPARK
 const VIEW_NONE := Color("4a4560")
-## Quarter view: no red or orange, neighbours differ in brightness ([method view_quarter]).
+## Quarter view: no red or orange, neighbours differ in brightness ([method ViewCatalog.quarter_color]).
 const VIEW_QUARTER_HEX := "2f5fd0 ffe14a 6a3fb0 7cff4f 1f8f8a e8e4ff a05cff 8fe8ff 3c4fa0 c8ff8a d8b0ff"
