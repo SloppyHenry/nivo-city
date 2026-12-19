@@ -146,4 +146,5 @@ static func current(dock: BuildDock, list: Array[Control]) -> Control:
 
 static func _go(dock: BuildDock, c: Control) -> void:
 	dock.pad_item = c
+	BuildDockFrame.pad_ring(dock)
 	PadControls.focus(c)

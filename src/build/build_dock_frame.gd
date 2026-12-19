@@ -187,7 +187,14 @@ static func minimap(root: Control) -> PanelContainer:
 
 
 ## Frame the gamepad draws around its control in a bar ([BuildDockPad]); on top, no mouse.
-static func pad_ring(root: Control, ring: Panel) -> void:
+static func pad_ring(root: BuildDock) -> void:
+	if root.has_node(^"PadRahmen"):
+		return
+	var ring := Panel.new()
+	var tree := root.get_tree()
+	var follow := func() -> void: sync_pad_ring(root, ring)
+	tree.process_frame.connect(follow)
+	ring.tree_exiting.connect(func() -> void: tree.process_frame.disconnect(follow))
 	ring.name = "PadRahmen"
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.visible = false
@@ -198,3 +205,22 @@ static func pad_ring(root: Control, ring: Panel) -> void:
 	)
 	ring.add_theme_stylebox_override("panel", sb)
 	root.add_child(ring)
+
+
+## Moves [param ring] around the control the pad stands on; hidden while a dialog on top
+## holds the GUI focus (SpinBoxes give their focus up, so no focus owner is fine too).
+static func sync_pad_ring(dock: BuildDock, ring: Panel) -> void:
+	var item := dock.pad_item
+	var f := dock.get_viewport().gui_get_focus_owner()
+	var mine := f == null or (dock.pad_focus != null and dock.pad_focus.is_ancestor_of(f))
+	ring.visible = (
+		dock.pad_focus != null
+		and item != null
+		and is_instance_valid(item)
+		and item.is_visible_in_tree()
+		and mine
+	)
+	if ring.visible:
+		var r := item.get_global_rect().grow(1.5 * dock.ui_scale)
+		ring.position = (r.position - dock.global_position) / dock.ui_scale
+		ring.size = r.size / dock.ui_scale
