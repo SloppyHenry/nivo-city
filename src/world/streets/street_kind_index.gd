@@ -16,6 +16,12 @@ var active := false
 var field: HeightField
 ## All classified streets of the plan (tunnels are built from them, also in partial plans).
 var polys: Array[StreetPlanData.Poly] = []
+## Tunnel mouths ([method TunnelPortal.of_line]), set on the main thread with the terrain.
+var portals: Array = []
+## Pier places of all bridges ([method place_piers]): [deck point, direction (xz), id,
+## street class].
+var piers: Array = []
+var _pier_grid := {}
 ## Cell -> list of [a: Vector3, b: Vector3, s_a: float, poly: Poly].
 var _grid := {}
 
@@ -49,6 +55,54 @@ func blocked(p: Vector3) -> bool:
 		if float(f[0]) < half and float(f[1]) < p.y - LEVEL:
 			return true
 	return false
+
+
+## Pier places along every bridge stretch of the whole lines, outside water and streets
+## ([code]StreetKindNative.piers[/code]). Main thread, after [member field] is set.
+func place_piers() -> void:
+	piers.clear()
+	_pier_grid.clear()
+	if not ClassDB.class_exists(StreetKind.NATIVE):
+		return
+	for r: StreetPlanData.Poly in polys:
+		for run: Array in StreetKind.runs(r.kinds, StreetKind.BRIDGE):
+			var a := float(run[0])
+			var len := float(run[1]) - a
+			var flags := PackedByteArray()
+			var s := 0.0
+			while s <= len + 1e-3:
+				flags.append(1 if blocked(StreetKindCut.at(r.points, a + s)[0]) else 0)
+				s += BridgeMesher.STEP
+			var at: PackedFloat32Array = ClassDB.class_call_static(
+				StreetKind.NATIVE, &"piers", len, BridgeMesher.STEP, flags
+			)
+			for x: float in at:
+				var hit := StreetKindCut.at(r.points, a + x)
+				var q: Vector3 = hit[0]
+				piers.append([q, hit[1], piers.size(), r.cls])
+				_add_pier(_key(q.x, q.z), piers.size() - 1)
+
+
+## Pier place within [param reach] m (xz, same level) of [param p]; empty if none.
+func pier_near(p: Vector3, reach: float) -> Array:
+	var best := reach
+	var out: Array = []
+	for i: int in _pier_grid.get(_key(p.x, p.z), []):
+		var q: Vector3 = piers[i][0]
+		var d := Vector2(q.x - p.x, q.z - p.z).length()
+		if d <= best and absf(q.y - p.y) < LEVEL:
+			best = d
+			out = piers[i]
+	return out
+
+
+func _add_pier(c: Vector2i, i: int) -> void:
+	for dx: int in range(-1, 2):
+		for dz: int in range(-1, 2):
+			var k := c + Vector2i(dx, dz)
+			if not _pier_grid.has(k):
+				_pier_grid[k] = []
+			_pier_grid[k].append(i)
 
 
 func _build(plan: StreetPlanData) -> void:

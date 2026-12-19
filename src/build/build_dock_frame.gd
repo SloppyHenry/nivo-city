@@ -16,6 +16,7 @@ const MAP_MENU: Array = [
 	["Hier starten", "Umschalt+B", "here"],
 	["Veröffentlichen …", "", "publish"],
 	["Tag / Nacht", "T", "daylight"],
+	["Ansicht …", "V", "views"],
 ]
 
 

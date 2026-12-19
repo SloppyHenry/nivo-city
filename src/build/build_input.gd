@@ -13,6 +13,8 @@ var terrain: BuildTerrain
 var water := BuildWater.new()
 ## Map border: far scenery, soft border, terrain step of the map settings.
 var edge := BuildEdge.new()
+## Views over terrain and streets ([BuildViews]); V / Shift+V, Esc stops a traffic run.
+var views := BuildViews.new()
 var cam: BuildCamera
 var play: Callable
 ## Umschalt+B: test run under the camera ([method BuildWiring.play_here]).
@@ -22,7 +24,6 @@ var check: Callable
 var undo: Callable
 var redo: Callable
 var plan: Callable
-var areas: Callable
 var overlay: Callable
 var save: Callable
 ## Digit keys: chooses the n-th tool of the rail (0-based); true if it exists.
@@ -91,7 +92,7 @@ func _pad(event: InputEvent, mode: BuildSwitch.Mode) -> bool:
 
 
 func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
-	if _switch_key(key, mode):
+	if _switch_key(key, mode) or (mode == BuildSwitch.Mode.BAUEN and views.key(key)):
 		return true
 	if mode != BuildSwitch.Mode.BAUEN:
 		return false
@@ -187,7 +188,7 @@ func _frame_key(key: InputEventKey) -> bool:
 	return true
 
 
-## Tab, G, V, I, Ctrl+Z/Y/S; true if handled.
+## Tab, G, I, Ctrl+Z/Y/S; true if handled.
 func _build_key(key: InputEventKey) -> bool:
 	var ctrl := key.ctrl_pressed or key.meta_pressed
 	match key.physical_keycode:
@@ -196,8 +197,6 @@ func _build_key(key: InputEventKey) -> bool:
 		KEY_G:
 			overlay_on = not overlay_on
 			overlay.call(overlay_on)
-		KEY_V:
-			areas.call()
 		KEY_I:
 			if ctrl or not pick.is_valid():
 				return false
