@@ -26,7 +26,7 @@ fn street(inp: &mut Input, x0: f32, x1: f32, z: f32, y: f32, flags: i32) {
 }
 
 /// A ring of four streets (no loose ends) around (0..100, 0..100), start on it.
-fn base() -> Input {
+pub(super) fn base() -> Input {
     let mut inp = Input {
         grades: vec![0.08; 12],
         radii: vec![12.0; 12],

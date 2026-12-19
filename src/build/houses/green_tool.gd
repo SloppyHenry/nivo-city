@@ -150,6 +150,7 @@ func _fill() -> int:
 		return 0
 	var gap := maxf(1.2, sqrt(100.0 / density) * 0.6)
 	var blocked := _blocked(_pos, radius)
+	blocked.append_array(MapPlaces.blocked_areas(actions.map))  # the brush keeps out of no-go areas
 	var bands := actions.bands_near(_pos, radius + 30.0)
 	var added := 0
 	for i: int in need * 6:

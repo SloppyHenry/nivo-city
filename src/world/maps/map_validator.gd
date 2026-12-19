@@ -53,7 +53,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	_greenery(err, d.get("gruen"))
 	_list(err, d.get("props"), "props", _prop)
 	_list(err, d.get("haltepunkte", []), "haltepunkte", _stop)  # optional, newer maps
-	_list(err, d.get("viertel"), "viertel", _any_dict)
+	MapAreaRules.check(err, d)  # viertel, zonen, orte, starts
 	_terrain(err, d.get("gelaende"))
 	return err.slice(0, MAX_ERRORS)
 
@@ -241,10 +241,6 @@ static func _stop(p: Dictionary) -> Array[String]:
 	for k: String in ["x", "z", "rot"]:
 		_num(err, p.get(k), k)
 	return err
-
-
-static func _any_dict(_d: Dictionary) -> Array[String]:
-	return []
 
 
 static func _placed(p: Dictionary) -> Array[String]:
