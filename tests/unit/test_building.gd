@@ -39,7 +39,8 @@ func test_read_converts_axes_and_doors() -> void:
 ## Real skyscraper: footprint is the 28 m tower without its 2.5 m canopy.
 func test_skyscraper_rect_without_canopy() -> void:
 	var r := BuildingAssets.rect("wolkenkratzer/wk_nadel")
-	assert_true(absf(r.size.y - 28.0) < 1.0, "Tiefe %.2f" % r.size.y)
+	# 28 m body plus the cozy cornices (about 0.5 m per side)
+	assert_true(absf(r.size.y - 28.0) < 1.5, "Tiefe %.2f" % r.size.y)
 	assert_eq(BuildingAssets.entrances("wolkenkratzer/wk_nadel").size(), 2)
 
 

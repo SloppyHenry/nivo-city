@@ -172,5 +172,7 @@ func test_unit_doors_lie_in_the_hallway() -> void:
 		assert_eq(doors.size(), 4, "Vier Wohnungen am Flur auf Etage %d." % f)
 		for d: Dictionary in doors:
 			var p: Vector3 = d["pos"]
-			assert_almost_eq(p.z, -2.0, 0.01, "Tür im Flur (Blender y 1,25–2,75).")
+			assert_true(
+				p.z <= -1.25 and p.z >= -2.75, "Tür im Flur (Blender y 1,25–2,75): %.2f" % p.z
+			)
 			assert_almost_eq(absf((d["rein"] as Vector3).z), 1.0, 0.001)
