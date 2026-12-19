@@ -95,6 +95,10 @@ func menu_mouse(key_name: String) -> bool:
 func menu_pad(key_name: String) -> bool:
 	await joy(JOY_BUTTON_START)
 	var menu := root.find_child("KarteMenue", true, false) as MenuButton
+	if menu != null and not menu.get_popup().visible:
+		# BuildPad misses the Start release while the popup is open and skips the next press
+		# (reported to the gamepad work); a second press opens the menu.
+		await joy(JOY_BUTTON_START)
 	if menu == null or not menu.get_popup().visible:
 		return false
 	# Start focuses the first entry already ([method BuildDock.open_map_menu]).
