@@ -13,6 +13,8 @@ pub const DENSE: f64 = 1.0;
 pub const MIN_R: f64 = 1.0;
 /// Arcs whose curvatures differ by less than this share merge (relative).
 const SAME_K: f64 = 0.02;
+/// Straights shorter than this (m) between bends are rounding noise (f32 input) and dropped.
+const SHORT: f64 = 1e-3;
 
 #[cfg(test)]
 /// Densified copy of `pts` (original vertices kept).
@@ -151,7 +153,7 @@ pub fn fit(pts: &[[f64; 2]], tol: f64) -> (Pose, Vec<Element>) {
     let mut turn = 0.0;
     for i in 0..v.len() - 1 {
         let len = (dist(v[i], v[i + 1]) - b[i].t - b[i + 1].t).max(0.0);
-        if len > 1e-6 || turn != 0.0 {
+        if len > SHORT || turn != 0.0 {
             els.push(Element {
                 turn,
                 ..Element::line(len)

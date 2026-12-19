@@ -137,3 +137,16 @@ fn sharp_kink_stays_a_kink() {
     let (dev, _) = deviation(&poly, TOL);
     assert!(dev < 0.1, "dev {dev}");
 }
+
+#[test]
+fn f32_rounded_arc_is_one_arc() {
+    let r = 40.0;
+    let poly: Vec<[f64; 2]> = (0..25)
+        .map(|i| {
+            let a = i as f64 / 24.0 * std::f64::consts::FRAC_PI_2;
+            [(r * a.sin()) as f32 as f64, (r - r * a.cos()) as f32 as f64]
+        })
+        .collect();
+    let (_, els) = fit(&poly, 0.05);
+    assert!(els.len() <= 3, "one arc expected: {els:?}");
+}
