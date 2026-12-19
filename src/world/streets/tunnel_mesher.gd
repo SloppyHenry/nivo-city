@@ -29,8 +29,8 @@ static func build(kinds: StreetKindIndex, _ground: GroundHeight) -> Dictionary:
 	for r: StreetPlanData.Poly in kinds.polys:
 		var half := half_of(r.cls)
 		for run: Array in StreetKind.runs(r.kinds, StreetKind.TUNNEL):
-			var a := float(run[0]) + _inset(mouths, r, float(run[0]))
-			var b := float(run[1]) - _inset(mouths, r, float(run[1]))
+			var a := float(run[0]) + inset(mouths, r, float(run[0]))
+			var b := float(run[1]) - inset(mouths, r, float(run[1]))
 			var pts := StreetKindCut.between(r.points, a, b)
 			if pts.size() >= 2:
 				_tube(out["tube"], out["light"], pts, half)
@@ -46,7 +46,7 @@ static func half_of(cls: int) -> float:
 
 
 ## Portal depth at station [param s] of line [param r] (the tube starts behind the portal).
-static func _inset(mouths: Array, r: StreetPlanData.Poly, s: float) -> float:
+static func inset(mouths: Array, r: StreetPlanData.Poly, s: float) -> float:
 	for m: Dictionary in mouths:
 		if m["poly"] == r and absf(float(m["s"]) - s) < 0.01:
 			return float(m["depth"])
@@ -63,7 +63,8 @@ static func _tube(
 		var at := StreetKindCut.at(pts, length * float(i) / n)
 		if not prev.is_empty():
 			_ring(tube, prev, at, half)
-			_band(light, prev, at)
+			if not TunnelLiningModel.available():
+				_band(light, prev, at)
 		prev = at
 
 

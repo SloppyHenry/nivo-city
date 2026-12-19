@@ -1,6 +1,6 @@
 class_name P2Kit
 extends RefCounted
-## Bridge kit part of the bridge and tunnel run: modelled piers ([BridgePiers]) under the
+## Bridge kit part of the bridge and tunnel run: modelled piers ([KitModels]) under the
 ## overpass, no generated piers where models stand, every head width and the wide kit in a
 ## row on the plain with pictures.
 
@@ -43,7 +43,7 @@ func abutments() -> void:
 ## The real overpass: model parts stand, each pier with foot and head reaching the deck.
 func piers() -> void:
 	var view: TerrainView = r.terrain.view
-	var node := view.find_child("BrueckenPfeiler", true, false) as BridgePiers
+	var node := view.find_child("Bausatzmodelle", true, false) as KitModels
 	r.check(
 		"Pfeiler-Modelle stehen",
 		node != null and node.part_count() > 0,
@@ -54,6 +54,7 @@ func piers() -> void:
 	var feet := 0
 	var heads := 0
 	var rails := 0
+	var lining := 0
 	for c: Node in node.get_children():
 		var f := str(c.scene_file_path)
 		if f.ends_with("pfeiler/fuss.glb"):
@@ -62,9 +63,12 @@ func piers() -> void:
 			heads += 1
 		if f.contains("gelaender/"):
 			rails += 1
+		if f.contains("tunnel/innen/"):
+			lining += 1
 	r.check("Pfeiler-Modelle: je Pfeiler ein Fuß", feet > 0, str(feet))
 	r.check("Widerlager an den Brückenenden", heads > 0, str(heads))
 	r.check("Geländer, Kappe, Laternen an den Brücken", rails > 0, str(rails))
+	r.check("Tunnel-Innenausbau steht", lining > 0, str(lining))
 	await r.side_shot(Vector3(-20, 24, 30), Vector3(-30, 19, 50), "gelaender_nah")
 	await r.side_shot(Vector3(-60, 22, 10), Vector3(0, 14, 50), "pfeiler_modelle")
 

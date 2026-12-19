@@ -1,7 +1,8 @@
-class_name BridgePiers
+class_name KitModels
 extends Node3D
-## Scene instances of the modelled bridge piers ([BridgePierModel]) at the pier places of a
-## [StreetKindIndex] and of the abutments ([BridgeAbutmentModel]) at the bridge ends.
+## Scene instances of the modelled kit parts of a [StreetKindIndex]: bridge piers
+## ([BridgePierModel]), abutments ([BridgeAbutmentModel]) and edges ([BridgeRailModel]) of
+## every bridge stretch, the lining of every tunnel tube ([TunnelLiningModel]).
 ## Snow (like [TunnelPortals]) adds the `_winter` twins at the same place. Only
 ## the near models are shown (the `_fern` parts stay hidden).
 
@@ -11,7 +12,7 @@ var _wait := 0.0
 
 
 func _ready() -> void:
-	name = "BrueckenPfeiler"
+	name = "Bausatzmodelle"
 
 
 ## Places the piers of [param idx] (may be null); others go.
@@ -25,6 +26,7 @@ func sync(idx: StreetKindIndex) -> void:
 				var w := StreetGraph.band_half(maxi(int(p[3]) if p.size() > 3 else 0, 0)) * 2.0
 				_parts.append_array(BridgePierModel.parts(q, p[1], w, ground))
 		_abutments(idx)
+		_tunnels(idx)
 	_show()
 
 
@@ -48,6 +50,21 @@ func _abutments(idx: StreetKindIndex) -> void:
 				var g := idx.field.height_at(q.x, q.z)
 				if BridgeAbutmentModel.covers(q.y - g) and not idx.field.is_water_at(q.x, q.z):
 					_parts.append_array(BridgeAbutmentModel.parts(q, into, w, g))
+
+
+## Lining of every tunnel tube behind its portals ([TunnelLiningModel]).
+func _tunnels(idx: StreetKindIndex) -> void:
+	if not TunnelLiningModel.available():
+		return
+	for r: StreetPlanData.Poly in idx.polys:
+		var half := TunnelMesher.half_of(r.cls)
+		var road := StreetGraph.road_half(maxi(r.cls, 0))
+		for run: Array in StreetKind.runs(r.kinds, StreetKind.TUNNEL):
+			var a := float(run[0]) + TunnelMesher.inset(idx.portals, r, float(run[0]))
+			var b := float(run[1]) - TunnelMesher.inset(idx.portals, r, float(run[1]))
+			var pts := StreetKindCut.between(r.points, a, b)
+			if pts.size() >= 2:
+				_parts.append_array(TunnelLiningModel.parts(pts, half, road))
 
 
 ## Number of placed model parts (tests).

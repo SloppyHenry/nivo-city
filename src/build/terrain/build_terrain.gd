@@ -206,7 +206,7 @@ func _view_plan() -> void:
 	view.fine_plan = _roads.editor.plan
 	var idx := view.fine_plan.kind_index
 	view.set_portals(idx.portals if idx != null else [])
-	view.set_piers(idx)
+	view.set_kit(idx)
 
 
 ## Undo/redo: reloads the grid from the map if the terrain differs.
