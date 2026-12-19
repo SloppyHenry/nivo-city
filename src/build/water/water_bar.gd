@@ -94,7 +94,21 @@ func emit_now() -> void:
 	_road_btn.visible = mode == BuildWater.Mode.STAUMAUER
 	for b: Button in _line_btns:
 		b.visible = LINE_KINDS.has(mode)
+	_link_focus.call_deferred()
 	changed.emit(mode, values())
+
+
+## Left/right on the pad walk all visible buttons in order, also across a wrapped row.
+func _link_focus() -> void:
+	var list: Array[Control] = []
+	for c: Node in find_children("*", "BaseButton", true, false):
+		var b := c as Control
+		if b.is_visible_in_tree() and b.focus_mode != Control.FOCUS_NONE:
+			list.append(b)
+	for i: int in list.size():
+		var b := list[i]
+		b.focus_neighbor_right = b.get_path_to(list[(i + 1) % list.size()])
+		b.focus_neighbor_left = b.get_path_to(list[i - 1])
 
 
 func _toggle_road() -> void:

@@ -107,12 +107,17 @@ func _build_quay(w: Object) -> void:
 	await _frames(20)
 	var k := Vector2(_bm.get("_sv").size) / root.get_visible_rect().size
 	for dz: float in [-25.0, 25.0]:
-		var p: Vector2 = cam.unproject_position(Vector3(spot.x, 0.0, spot.y + dz)) / k
+		var y: float = _bm.get("terrain").field.height_at(spot.x, spot.y + dz)
+		var p: Vector2 = cam.unproject_position(Vector3(spot.x, y, spot.y + dz)) / k
 		pad.set("cursor_position", p)
 		pad.get("cursor").set("position", p)
 		await _frames(4)
 		await _button(JOY_BUTTON_A)
-	_check("A setzt Punkte", (w.get("points") as PackedVector2Array).size() == 2)
+	_check(
+		"A setzt Punkte",
+		(w.get("points") as PackedVector2Array).size() == 2,
+		"%s Fokus %s" % [str(w.get("points")), str(_focused())]
+	)
 	var before: int = _bm.get("terrain").field.waters.works.list.size()
 	_check("„Fertig“ per Steuerkreuz", await _press_in_bar("Fertig"))
 	await _frames(20)

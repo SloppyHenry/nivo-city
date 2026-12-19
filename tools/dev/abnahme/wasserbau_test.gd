@@ -133,13 +133,14 @@ func _generate_and_river() -> void:
 		await process_frame
 	await _idle()
 	var path: Array = WasserPfad.downhill(_t().field, 140)
+	var rivers: int = _t().field.waters.rivers.size()
 	_tool(&"water")
 	await _frames(3)
 	_w().set("points", PackedVector2Array(path))
 	_w().call("finish")
 	await _idle()
-	_check("Fluss als Grundlage", _t().field.waters.rivers.size() == 1)
-	_r = _t().field.waters.rivers[0]
+	_check("Fluss als Grundlage", _t().field.waters.rivers.size() == rivers + 1)
+	_r = _t().field.waters.rivers[rivers]
 
 
 ## Point at share [param at] of the river, [param off] points further, beside the bank
@@ -230,7 +231,7 @@ func _fall() -> void:
 
 func _save_and_reload() -> void:
 	var count := _works().size()
-	_t().bar.emit_signal("save_pressed")
+	_bm.get("roads").save()
 	var back: Object = MapStore.load_map(TestKarte.dir())
 	_check("gespeichert mit wasserbau", back != null and back.terrain.has("wasserbau"))
 	_check(
