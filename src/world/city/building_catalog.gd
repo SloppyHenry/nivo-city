@@ -137,6 +137,8 @@ const CATEGORY_OF_GROUP := {
 	"hafen": "Industrie",
 	"weltwahrzeichen": "Wahrzeichen",
 	"bruecke": "Wahrzeichen",
+	"justiz": "Öffentlich",
+	"fahrzeughandel": "Gewerbe",
 }
 const CATEGORY_OF_KEY := {
 	"haeuser/stadthaus_laden": "Gewerbe",
@@ -172,6 +174,7 @@ const UMLAUTS := {
 	"muellhaus": "Müllhaus",
 	"gewaechshaus": "Gewächshaus",
 	"wartehaeuschen": "Wartehäuschen",
+	"gefaengnis": "Gefängnis",
 }
 
 ## Area name prefixes with umlauts (names in code are without umlauts).

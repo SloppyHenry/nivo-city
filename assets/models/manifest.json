@@ -1548,6 +1548,30 @@
       "sha256": "466072d2b21fb883d05eac0a4edd88061a203eaefef91d19fe2c99880334dc79",
       "source_package": "neonpixel-fahrzeuge"
     },
+    "fahrzeughandel/autohaus.glb": {
+      "file": "autohaus.glb",
+      "group": "fahrzeughandel",
+      "sha256": "15543e9997332ae90d6369004bf98ddcf781ce5c07b114dee55d4c80047afa44",
+      "source_package": "neonpixel-fahrzeughandel-cozy"
+    },
+    "fahrzeughandel/gebrauchtwagenplatz.glb": {
+      "file": "gebrauchtwagenplatz.glb",
+      "group": "fahrzeughandel",
+      "sha256": "d5ece397ab91ae9515372de9f584fbad4f0dc81d0c823b047949d6df191a6a07",
+      "source_package": "neonpixel-fahrzeughandel-cozy"
+    },
+    "fahrzeughandel/schrottplatz.glb": {
+      "file": "schrottplatz.glb",
+      "group": "fahrzeughandel",
+      "sha256": "81cf9216e3dccac4b42ed3cf6ea095c7ec3c3d366fc10eca46ab36b724dfb330",
+      "source_package": "neonpixel-fahrzeughandel-cozy"
+    },
+    "fahrzeughandel/werkstatt.glb": {
+      "file": "werkstatt.glb",
+      "group": "fahrzeughandel",
+      "sha256": "82c3e2519fc6f3bfc1e94abf02ecf9db5f9b05894da6eee7f03e2293ad27d245",
+      "source_package": "neonpixel-fahrzeughandel-cozy"
+    },
     "freizeit/bowlingcenter.glb": {
       "file": "bowlingcenter.glb",
       "group": "freizeit",
@@ -2103,86 +2127,86 @@
     "innen/justiz/bank.glb": {
       "file": "bank.glb",
       "group": "innen/justiz",
-      "sha256": "ed8d9aee5b789c997a5848011fe6d007e40a019db2b38bd2d9e1db96a70766a7",
-      "source_package": "neonpixel-justiz"
+      "sha256": "45e96945ef5acbddaa747e4865c6023ebb79813228d32908a693f58ea289c2cb",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_besucherraum.glb": {
       "file": "gefaengnis_besucherraum.glb",
       "group": "innen/justiz",
-      "sha256": "24c67eb5d3d0c744365ca53eba54cca3f144a6d5343de6482d83ec09c755855c",
-      "source_package": "neonpixel-justiz"
+      "sha256": "306af3f74f7e56396733d8c7a87f474e2ccec9760af33d0bafbf56e83a10e870",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_hof_gewichte.glb": {
       "file": "gefaengnis_hof_gewichte.glb",
       "group": "innen/justiz",
-      "sha256": "8d7572d7cce6706fd9a6b9075665f8d636604bdb56b79219cf871878d836707a",
-      "source_package": "neonpixel-justiz"
+      "sha256": "3283d07fc382f33d9d820f79b340409f5249472c0146b4a1bac22ca640dda228",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_hof_sport.glb": {
       "file": "gefaengnis_hof_sport.glb",
       "group": "innen/justiz",
-      "sha256": "c9cbed436f5060eeace4edc0489de9d24c5521d1352ca35e592408578a4f3b59",
-      "source_package": "neonpixel-justiz"
+      "sha256": "1d2a10f141a3b80b3a30cb408a6e13304ba143df52fb1e3377f816686cb80242",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_kantine.glb": {
       "file": "gefaengnis_kantine.glb",
       "group": "innen/justiz",
-      "sha256": "f253d874fd015d11d251dd67936402f6f66172b10d4f2e87e75af9ba0c7dd452",
-      "source_package": "neonpixel-justiz"
+      "sha256": "cc16588667d5425b3057d16a93f23f98df135731f111d9eb01edab434739dd3f",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_mauer.glb": {
       "file": "gefaengnis_mauer.glb",
       "group": "innen/justiz",
-      "sha256": "98bfa93bbe2d809a8e30e35e689a0b896d62638ab44d6d972154648fc683caee",
-      "source_package": "neonpixel-justiz"
+      "sha256": "e2cb0cf9f1b43bb8022d1ca21246516ea0db8ef75ce7d29a374592b9e4599222",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_mauer_turm.glb": {
       "file": "gefaengnis_mauer_turm.glb",
       "group": "innen/justiz",
-      "sha256": "d03cdaa4c9d92d3cc90b7955be029a4df90ee36c61d28bb2c001b6cc14c8107d",
-      "source_package": "neonpixel-justiz"
+      "sha256": "19520265393714b16bd35c2b79e317a331028d9f16f0b2cdfb17b72db825f609",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_tor.glb": {
       "file": "gefaengnis_tor.glb",
       "group": "innen/justiz",
-      "sha256": "aa644c2d32987d171092d63270052936d6f7f839cafc3e54afb9e7fc046d798c",
-      "source_package": "neonpixel-justiz"
+      "sha256": "167d5374e849dc33dd23a31280f9b1dc959ae57f0fea16a3b93d3a51eb0e1097",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gefaengnis_werkstatt.glb": {
       "file": "gefaengnis_werkstatt.glb",
       "group": "innen/justiz",
-      "sha256": "b6d5edbc7f0fb4a9047a6c7cd84191baf27917dc3f11ccd71d1e8c8b8559a1f0",
-      "source_package": "neonpixel-justiz"
+      "sha256": "8403105f371faa1a9a9d8c64fab5d4070fa24c9b0b45281794f06223a9886eb1",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/gericht.glb": {
       "file": "gericht.glb",
       "group": "innen/justiz",
-      "sha256": "1e93de4c4762106d20c057c0a5995ca0675d331c55c7f8a5abfa493962c9548b",
-      "source_package": "neonpixel-justiz"
+      "sha256": "4cacf74484d91bfd90144dcaf9e700436ca3f2020c28e44911dc0c3b6e677e5e",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/juwelier.glb": {
       "file": "juwelier.glb",
       "group": "innen/justiz",
-      "sha256": "89099e7c177a0366610a76084de432667a25617369ecc46a0fa1fb7cc4848401",
-      "source_package": "neonpixel-justiz"
+      "sha256": "3636befa43ded057209d7ff691d2394af272813ae7ba7a231376466e9c578082",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/pfandhaus.glb": {
       "file": "pfandhaus.glb",
       "group": "innen/justiz",
-      "sha256": "9c5857bcd195d834856f9c7ce7a01f45fbd41ee47927602761a6baf21e36eb96",
-      "source_package": "neonpixel-justiz"
+      "sha256": "b0c8a497233e917e5bc3f26b541810f95cee6820631eaeedf5bfa84e51c4e666",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/polizeiwache.glb": {
       "file": "polizeiwache.glb",
       "group": "innen/justiz",
-      "sha256": "913cf4faf99afd7205f091ef7db830cff81c06dcbda0fa912cf87dd32d82c83c",
-      "source_package": "neonpixel-justiz"
+      "sha256": "1acd0120d2ea796bab25ef1a28442cae32e4e6239ea07a405742184c7fee786f",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/justiz/zellenblock.glb": {
       "file": "zellenblock.glb",
       "group": "innen/justiz",
-      "sha256": "cfd49c07dab3496c01692cf3f0cf733c77c8b4b14579783cde0225c637ad4f31",
-      "source_package": "neonpixel-justiz"
+      "sha256": "9114121ac0cb7dd5a740b8596f03f206430ceb6beba4b219d319a34a634afae7",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "innen/moebel/bad_billig.glb": {
       "file": "bad_billig.glb",
@@ -3677,6 +3701,90 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "adfd2dc0fa0aab2e74710249f4bbd631f4a2f9a67613990fafc07a17b1f009bb",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "justiz/bank.glb": {
+      "file": "bank.glb",
+      "group": "justiz",
+      "sha256": "45e96945ef5acbddaa747e4865c6023ebb79813228d32908a693f58ea289c2cb",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_besucherraum.glb": {
+      "file": "gefaengnis_besucherraum.glb",
+      "group": "justiz",
+      "sha256": "306af3f74f7e56396733d8c7a87f474e2ccec9760af33d0bafbf56e83a10e870",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_hof_gewichte.glb": {
+      "file": "gefaengnis_hof_gewichte.glb",
+      "group": "justiz",
+      "sha256": "3283d07fc382f33d9d820f79b340409f5249472c0146b4a1bac22ca640dda228",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_hof_sport.glb": {
+      "file": "gefaengnis_hof_sport.glb",
+      "group": "justiz",
+      "sha256": "1d2a10f141a3b80b3a30cb408a6e13304ba143df52fb1e3377f816686cb80242",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_kantine.glb": {
+      "file": "gefaengnis_kantine.glb",
+      "group": "justiz",
+      "sha256": "cc16588667d5425b3057d16a93f23f98df135731f111d9eb01edab434739dd3f",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_mauer.glb": {
+      "file": "gefaengnis_mauer.glb",
+      "group": "justiz",
+      "sha256": "e2cb0cf9f1b43bb8022d1ca21246516ea0db8ef75ce7d29a374592b9e4599222",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_mauer_turm.glb": {
+      "file": "gefaengnis_mauer_turm.glb",
+      "group": "justiz",
+      "sha256": "19520265393714b16bd35c2b79e317a331028d9f16f0b2cdfb17b72db825f609",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_tor.glb": {
+      "file": "gefaengnis_tor.glb",
+      "group": "justiz",
+      "sha256": "167d5374e849dc33dd23a31280f9b1dc959ae57f0fea16a3b93d3a51eb0e1097",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gefaengnis_werkstatt.glb": {
+      "file": "gefaengnis_werkstatt.glb",
+      "group": "justiz",
+      "sha256": "8403105f371faa1a9a9d8c64fab5d4070fa24c9b0b45281794f06223a9886eb1",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/gericht.glb": {
+      "file": "gericht.glb",
+      "group": "justiz",
+      "sha256": "4cacf74484d91bfd90144dcaf9e700436ca3f2020c28e44911dc0c3b6e677e5e",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/juwelier.glb": {
+      "file": "juwelier.glb",
+      "group": "justiz",
+      "sha256": "3636befa43ded057209d7ff691d2394af272813ae7ba7a231376466e9c578082",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/pfandhaus.glb": {
+      "file": "pfandhaus.glb",
+      "group": "justiz",
+      "sha256": "b0c8a497233e917e5bc3f26b541810f95cee6820631eaeedf5bfa84e51c4e666",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/polizeiwache.glb": {
+      "file": "polizeiwache.glb",
+      "group": "justiz",
+      "sha256": "1acd0120d2ea796bab25ef1a28442cae32e4e6239ea07a405742184c7fee786f",
+      "source_package": "neonpixel-justiz-cozy"
+    },
+    "justiz/zellenblock.glb": {
+      "file": "zellenblock.glb",
+      "group": "justiz",
+      "sha256": "9114121ac0cb7dd5a740b8596f03f206430ceb6beba4b219d319a34a634afae7",
+      "source_package": "neonpixel-justiz-cozy"
     },
     "koeln_kirchen/gross_st_martin.glb": {
       "file": "gross_st_martin.glb",
@@ -7001,6 +7109,12 @@
       "file": "kirche.glb",
       "group": "oeffentlich",
       "sha256": "8e94e5df1a90d3329a5f0bf611d0d1955bf33b2da74478345da2dd844048a167",
+      "source_package": "neonpixel-oeffentlich-cozy"
+    },
+    "oeffentlich/kirche_2.glb": {
+      "file": "kirche_2.glb",
+      "group": "oeffentlich",
+      "sha256": "9dfde81538bfc723fef7cae6906ecb3b39a727cff793a4729c5b2d0c1ec47e2b",
       "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/krankenhaus.glb": {

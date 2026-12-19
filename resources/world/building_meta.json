@@ -10824,6 +10824,166 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"fahrzeughandel/autohaus": {
+			"aabb": [
+				-11.071999549865723,
+				0.0,
+				-7.0,
+				22.441997528076172,
+				8.25,
+				14.0
+			],
+			"foot": [
+				[
+					-9.0,
+					-7.0
+				],
+				[
+					9.0,
+					-7.0
+				],
+				[
+					9.0,
+					7.0
+				],
+				[
+					-9.0,
+					7.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "laden",
+					"pos": [
+						2.875,
+						0.25,
+						-6.5
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_autohaus_l",
+						"tuer_autohaus_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"fahrzeughandel/gebrauchtwagenplatz": {
+			"aabb": [
+				-14.0,
+				0.0,
+				-10.0,
+				28.0,
+				7.75,
+				20.0
+			],
+			"foot": [
+				[
+					-14.0,
+					-10.0
+				],
+				[
+					14.0,
+					-10.0
+				],
+				[
+					14.0,
+					10.0
+				],
+				[
+					-14.0,
+					10.0
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"fahrzeughandel/schrottplatz": {
+			"aabb": [
+				-14.0,
+				0.0,
+				-12.0,
+				28.0,
+				11.0,
+				24.0
+			],
+			"foot": [
+				[
+					-14.0,
+					-12.0
+				],
+				[
+					14.0,
+					-12.0
+				],
+				[
+					14.0,
+					12.0
+				],
+				[
+					-14.0,
+					12.0
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"fahrzeughandel/werkstatt": {
+			"aabb": [
+				-8.0,
+				0.0,
+				-6.5,
+				16.0,
+				7.75,
+				13.0
+			],
+			"foot": [
+				[
+					-8.0,
+					-6.5
+				],
+				[
+					8.0,
+					-6.5
+				],
+				[
+					8.0,
+					6.5
+				],
+				[
+					-8.0,
+					6.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "laden",
+					"pos": [
+						0.0,
+						0.25,
+						-6.125
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_werkstatt_l",
+						"tuer_werkstatt_r"
+					]
+				}
+			],
+			"schrift": true
+		},
 		"freizeit/bowlingcenter": {
 			"aabb": [
 				-13.050000190734863,
@@ -14511,6 +14671,602 @@
 			"entrances": [],
 			"schrift": true
 		},
+		"justiz/bank": {
+			"aabb": [
+				-10.0,
+				0.0,
+				-10.5,
+				20.0,
+				9.0,
+				21.119998931884766
+			],
+			"foot": [
+				[
+					-10.0,
+					-10.5
+				],
+				[
+					10.0,
+					-10.5
+				],
+				[
+					10.0,
+					10.5
+				],
+				[
+					-10.0,
+					10.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-9.875
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/gefaengnis_besucherraum": {
+			"aabb": [
+				-6.0,
+				0.0,
+				-5.5,
+				12.0,
+				7.25,
+				11.119999885559082
+			],
+			"foot": [
+				[
+					-6.0,
+					-5.5
+				],
+				[
+					6.0,
+					-5.5
+				],
+				[
+					6.0,
+					5.5
+				],
+				[
+					-6.0,
+					5.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-4.875
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/gefaengnis_hof_gewichte": {
+			"aabb": [
+				-7.0,
+				0.0,
+				-4.5,
+				14.0,
+				3.5,
+				9.0
+			],
+			"foot": [
+				[
+					-7.0,
+					-4.5
+				],
+				[
+					7.0,
+					-4.5
+				],
+				[
+					7.0,
+					4.5
+				],
+				[
+					-7.0,
+					4.5
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"justiz/gefaengnis_hof_sport": {
+			"aabb": [
+				-14.0,
+				0.0,
+				-7.5,
+				28.0,
+				6.0,
+				15.0
+			],
+			"foot": [
+				[
+					-14.0,
+					-7.5
+				],
+				[
+					14.0,
+					-7.5
+				],
+				[
+					14.0,
+					7.5
+				],
+				[
+					-14.0,
+					7.5
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"justiz/gefaengnis_kantine": {
+			"aabb": [
+				-7.0,
+				0.0,
+				-5.5,
+				14.0,
+				7.25,
+				11.119999885559082
+			],
+			"foot": [
+				[
+					-7.0,
+					-5.5
+				],
+				[
+					7.0,
+					-5.5
+				],
+				[
+					7.0,
+					5.5
+				],
+				[
+					-7.0,
+					5.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-4.875
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/gefaengnis_mauer": {
+			"aabb": [
+				-4.0,
+				0.0,
+				-0.875,
+				8.0,
+				7.0,
+				1.75
+			],
+			"foot": [
+				[
+					-4.0,
+					-0.8799999952316284
+				],
+				[
+					4.0,
+					-0.8799999952316284
+				],
+				[
+					4.0,
+					0.8799999952316284
+				],
+				[
+					-4.0,
+					0.8799999952316284
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"justiz/gefaengnis_mauer_turm": {
+			"aabb": [
+				-3.375,
+				0.0,
+				-3.375,
+				6.75,
+				17.75,
+				6.75
+			],
+			"foot": [
+				[
+					-3.380000114440918,
+					-3.380000114440918
+				],
+				[
+					3.380000114440918,
+					-3.380000114440918
+				],
+				[
+					3.380000114440918,
+					3.380000114440918
+				],
+				[
+					-3.380000114440918,
+					3.380000114440918
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"justiz/gefaengnis_tor": {
+			"aabb": [
+				-5.75,
+				0.0,
+				-1.25,
+				11.5,
+				9.5,
+				2.5
+			],
+			"foot": [
+				[
+					-5.75,
+					-1.25
+				],
+				[
+					5.75,
+					-1.25
+				],
+				[
+					5.75,
+					1.25
+				],
+				[
+					-5.75,
+					1.25
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"justiz/gefaengnis_werkstatt": {
+			"aabb": [
+				-7.0,
+				0.0,
+				-6.0,
+				14.0,
+				7.25,
+				12.119999885559082
+			],
+			"foot": [
+				[
+					-7.0,
+					-6.0
+				],
+				[
+					7.0,
+					-6.0
+				],
+				[
+					7.0,
+					6.0
+				],
+				[
+					-7.0,
+					6.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-5.375
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/gericht": {
+			"aabb": [
+				-11.0,
+				0.0,
+				-10.25,
+				22.0,
+				6.75,
+				20.869998931884766
+			],
+			"foot": [
+				[
+					-11.0,
+					-10.0
+				],
+				[
+					11.0,
+					-10.0
+				],
+				[
+					11.0,
+					10.0
+				],
+				[
+					-11.0,
+					10.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-8.875
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/juwelier": {
+			"aabb": [
+				-5.0,
+				0.0,
+				-5.5,
+				10.0,
+				7.710000038146973,
+				11.0
+			],
+			"foot": [
+				[
+					-5.0,
+					-5.5
+				],
+				[
+					5.0,
+					-5.5
+				],
+				[
+					5.0,
+					5.5
+				],
+				[
+					-5.0,
+					5.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "laden",
+					"pos": [
+						0.0,
+						0.25,
+						-5.0
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_juwelier_l",
+						"tuer_juwelier_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/pfandhaus": {
+			"aabb": [
+				-5.5,
+				0.0,
+				-6.0,
+				11.0,
+				6.754633903503418,
+				12.0
+			],
+			"foot": [
+				[
+					-5.5,
+					-6.0
+				],
+				[
+					5.5,
+					-6.0
+				],
+				[
+					5.5,
+					6.0
+				],
+				[
+					-5.5,
+					6.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "laden",
+					"pos": [
+						0.0,
+						0.25,
+						-5.5
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_pfandhaus_l",
+						"tuer_pfandhaus_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/polizeiwache": {
+			"aabb": [
+				-9.5,
+				0.0,
+				-8.0,
+				19.0,
+				7.5,
+				16.119998931884766
+			],
+			"foot": [
+				[
+					-9.5,
+					-8.0
+				],
+				[
+					9.5,
+					-8.0
+				],
+				[
+					9.5,
+					8.0
+				],
+				[
+					-9.5,
+					8.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-7.375
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
+		"justiz/zellenblock": {
+			"aabb": [
+				-6.197000026702881,
+				0.0,
+				-14.5,
+				12.394000053405762,
+				13.75497055053711,
+				29.244998931884766
+			],
+			"foot": [
+				[
+					-6.0,
+					-14.5
+				],
+				[
+					6.0,
+					-14.5
+				],
+				[
+					6.0,
+					14.5
+				],
+				[
+					-6.0,
+					14.5
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "lobby",
+					"pos": [
+						0.0,
+						0.25,
+						-13.75
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_eingang_l",
+						"tuer_eingang_r"
+					]
+				}
+			],
+			"schrift": true
+		},
 		"koeln_kirchen/gross_st_martin": {
 			"aabb": [
 				-28.5,
@@ -16377,6 +17133,55 @@
 				-15.0,
 				20.0,
 				35.0,
+				30.0
+			],
+			"foot": [
+				[
+					-10.0,
+					-15.0
+				],
+				[
+					10.0,
+					-15.0
+				],
+				[
+					10.0,
+					15.0
+				],
+				[
+					-10.0,
+					15.0
+				]
+			],
+			"anchor": null,
+			"entrances": [
+				{
+					"art": "laden",
+					"pos": [
+						0.0,
+						0.25,
+						-14.625
+					],
+					"width": 2.0,
+					"dir": [
+						0.0,
+						-1.0
+					],
+					"doors": [
+						"tuer_vorhalle_l",
+						"tuer_vorhalle_r"
+					]
+				}
+			],
+			"schrift": false
+		},
+		"oeffentlich/kirche_2": {
+			"aabb": [
+				-10.0,
+				0.0,
+				-15.0,
+				20.0,
+				29.25,
 				30.0
 			],
 			"foot": [

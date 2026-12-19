@@ -169,11 +169,13 @@ func test_categories_cover_whole_catalog() -> void:
 	for area: String in tabs:
 		for key: String in tabs[area]:
 			seen[key] = BuildingCatalog.category_of(key)
-	assert_eq(seen.size(), 249)
+	assert_eq(seen.size(), 268)  # incl. cozy justiz, fahrzeughandel, kirche_2
 	for key: String in seen:
 		assert_true(BuildingCatalog.CATEGORIES.has(seen[key]))
 	assert_eq(BuildingCatalog.category_of("hochhaeuser/artdeco"), "Hochhaus")
 	assert_eq(BuildingCatalog.category_of("wahrzeichen/rathaus"), "Wahrzeichen")
+	assert_eq(BuildingCatalog.category_of("justiz/gericht"), "Öffentlich")
+	assert_eq(BuildingCatalog.label_of("justiz/gefaengnis_tor"), "Gefängnis Tor")
 
 
 func test_labels() -> void:
