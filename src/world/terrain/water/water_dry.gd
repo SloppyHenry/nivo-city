@@ -9,6 +9,8 @@ const MARGIN := 1.0
 ## Half size of the probe square for things without a footprint (trees, benches) in m.
 const POINT_HALF := 0.75
 
+## Switches the filter off (before/after comparisons in tests and tools).
+static var off := false
 static var _map_id: int = 0
 static var _field: HeightField = null
 
@@ -16,7 +18,7 @@ static var _field: HeightField = null
 ## Terrain of the map behind [param plan_path] if it has rivers or lakes; otherwise null.
 static func field_of(plan_path: String) -> HeightField:
 	var map := MapSource.map_for(plan_path)
-	if map == null or not _has_water(map):
+	if off or map == null or not _has_water(map):
 		return null
 	if map.get_instance_id() != _map_id:
 		_map_id = map.get_instance_id()
