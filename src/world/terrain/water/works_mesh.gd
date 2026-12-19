@@ -15,6 +15,8 @@ const BOLLARD := Vector2(0.45, 0.7)
 const WALL_TOP := 1.0
 const DAM_TOP := 8.0
 const ROAD := 6.0
+
+
 ## Wall face and crest along [param w] (shore wall, quay; also the closed edges of a basin).
 ## Returns [stone surface (SurfaceTool), glow surface (SurfaceTool or null)].
 static func wall(w: Dictionary) -> Array:

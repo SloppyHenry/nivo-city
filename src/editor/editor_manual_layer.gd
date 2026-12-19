@@ -53,9 +53,10 @@ func load_from_map() -> bool:
 		if scene_owner != null:
 			prop.owner = scene_owner
 	_spawn_start_marker(map.player_start, scene_owner)
-	_last_status = "Geladen: %d Gebäude, %d Props (%s)" % [
-		map.buildings_placed.size(), map.props.size(), dir.get_file()
-	]
+	_last_status = (
+		"Geladen: %d Gebäude, %d Props (%s)"
+		% [map.buildings_placed.size(), map.props.size(), dir.get_file()]
+	)
 	return true
 
 
@@ -86,9 +87,10 @@ func save_to_map() -> bool:
 		_last_status = "Speichern fehlgeschlagen: %s" % "; ".join(MapStore.last_errors)
 		return false
 	MapSource.reset()
-	_last_status = "Gespeichert: %d Gebäude, %d Props -> %s/karte.json" % [
-		placed.size(), props.size(), dir.get_file()
-	]
+	_last_status = (
+		"Gespeichert: %d Gebäude, %d Props -> %s/karte.json"
+		% [placed.size(), props.size(), dir.get_file()]
+	)
 	return true
 
 

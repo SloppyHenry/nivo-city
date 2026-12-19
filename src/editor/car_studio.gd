@@ -75,8 +75,7 @@ func rebuild() -> void:
 	var m := VehicleModels.model(vehicle_type)
 	if m != null:
 		_set_info(
-			"%s · %.1f × %.1f × %.1f m"
-			% [String(vehicle_type), m.laenge_m, m.breite_m, m.hoehe_m]
+			"%s · %.1f × %.1f × %.1f m" % [String(vehicle_type), m.laenge_m, m.breite_m, m.hoehe_m]
 		)
 	else:
 		_set_info(String(vehicle_type))

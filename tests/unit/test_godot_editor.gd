@@ -27,9 +27,7 @@ func test_editor_building_node_roundtrip() -> void:
 
 func test_editor_prop_node_roundtrip() -> void:
 	var node := EditorPropNode.new()
-	var src: Dictionary = {
-		"typ": "schild", "x": 12.0, "z": -34.5, "rot": -90.0, "text": "NIVO"
-	}
+	var src: Dictionary = {"typ": "schild", "x": 12.0, "z": -34.5, "rot": -90.0, "text": "NIVO"}
 	node.apply_entry(src)
 	var out := node.to_entry()
 	assert_eq(str(out["typ"]), "schild", "Prop-Typ erhalten")
