@@ -69,15 +69,16 @@ static func place(spot: Dictionary) -> String:
 	return "Gebäude · %d. OG" % stock if stock > 0 else "Gebäude"
 
 
-## The first [constant SLOTS] stacks of [param items] as {name, count}.
+## The first [constant SLOTS] stacks of [param items] as {id, name, count}.
 static func slots(items: Variant) -> Array:
 	var out := []
 	if not items is Array:
 		return out
 	for entry: Variant in (items as Array).slice(0, SLOTS):
 		if entry is Dictionary:
-			var name := str(entry.get("name", entry.get("id", "?")))
-			out.append({"name": name, "count": int(entry.get("anzahl", 1))})
+			var id := str(entry.get("id", ""))
+			var name := str(entry.get("name", id if not id.is_empty() else "?"))
+			out.append({"id": id, "name": name, "count": int(entry.get("anzahl", 1))})
 	return out
 
 
@@ -139,11 +140,6 @@ static func navi_text(navi: Dictionary) -> String:
 	return out
 
 
-## Credits with a thousands dot: 1120 -> "1.120 CR".
+## Currency with thousands grouping ("1.120 Gelt" in German, "1,120 CR" in English).
 static func cr(amount: int) -> String:
-	var digits := str(absi(amount))
-	var out := ""
-	while digits.length() > 3:
-		out = "." + digits.right(3) + out
-		digits = digits.left(digits.length() - 3)
-	return "%s%s%s CR" % ["-" if amount < 0 else "", digits, out]
+	return UiFormat.money(amount)

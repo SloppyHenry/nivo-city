@@ -13,8 +13,13 @@ const CLOCK_WIDTH := 72.0
 const MISSION_WIDTH := 112.0
 const SLOT := 30.0
 const BUTTON := 24.0
-## (icon, key) of the menu buttons bottom right: orders, inventory, settings, menu.
-const BUTTONS := [[&"people", KEY_J], [&"chart", KEY_I], [&"gear", KEY_O], [&"menu", KEY_ESCAPE]]
+## (icon, key, key_label, tooltip) of the menu buttons bottom right.
+const BUTTONS := [
+	[&"orders", KEY_J, "J", "Aufträge (J)"],
+	[&"bag", KEY_I, "I", "Inventar (I)"],
+	[&"gear", KEY_O, "O", "Einstellungen (O)"],
+	[&"menu", KEY_ESCAPE, "Esc", "Pause (Esc)"],
+]
 
 var _look: HudLook
 var _name: Label
@@ -83,11 +88,11 @@ func show_pose(pos: Vector2) -> void:
 	_coords.text = coords_text(pos)
 
 
-## "Ansehen 34 · Street 12", "" without reputation.
+## "Ansehen 34 · Straßenruf 12", "" without reputation.
 static func rep_text(info: Dictionary) -> String:
 	if not info.get("has_rep", false):
 		return ""
-	return "Ruf %d · Street %d" % [info["standing"], info["street"]]
+	return UiFormat.reputation(int(info["standing"]), int(info["street"]))
 
 
 ## "X: 124.5  Y: 78.2" for world xz [param pos].
@@ -241,9 +246,9 @@ func _build_hotbar() -> void:
 		number.text = str(i + 1)
 		number.position = Vector2(1, -1)
 		layer.add_child(number)
-		var item := HudParts.icon(&"cube", _look.text, 14.0)
-		item.position = Vector2(6, 7)
-		item.size = Vector2(14, 14)
+		var item := ItemThumb.new("", "", 16.0)
+		item.position = Vector2(5, 6)
+		item.size = Vector2(16, 16)
 		layer.add_child(item)
 		var count := _label(_look.text, HudParts.SIZE_SMALL - 2)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -265,7 +270,10 @@ func _show_slots(list: Array) -> void:
 		slot.add_theme_stylebox_override("panel", HudParts.glass_box(_look, edge, 5, Vector2(2, 1)))
 		HudSheen.attach(slot, edge, 5, _look.glow > 0)
 		slot.tooltip_text = str(list[i]["name"]) if filled else ""
-		(parts["item"] as Control).visible = filled
+		var thumb := parts["item"] as ItemThumb
+		thumb.visible = filled
+		if filled:
+			thumb.set_item(str(list[i].get("id", "")))
 		var count: int = list[i]["count"] if filled else 0
 		(parts["count"] as Label).text = "×%d" % count if count > 1 else ""
 		(parts["number"] as Label).modulate.a = 1.0 if filled else 0.5
@@ -277,19 +285,30 @@ func _build_buttons() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 4)
 	_pin_bottom(row, 1.0, -EDGE)
-	for i: int in BUTTONS.size():
+	var idle := HudParts.glass_box(_look, _look.tile, 5, Vector2.ZERO)
+	var hover := HudParts.glass_box(_look, NeonPalette.NEON_CYAN, 5, Vector2.ZERO)
+	var active := HudParts.glass_box(_look, _look.active, 5, Vector2.ZERO)
+	for entry: Array in BUTTONS:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(entry[3])
 		b.custom_minimum_size = Vector2(BUTTON, BUTTON)
-		var edge := _look.active if i == 0 else _look.tile
-		HudSheen.attach(b, edge, 5, _look.glow > 0)
-		for state: String in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(state, HudParts.glass_box(_look, edge, 5, Vector2.ZERO))
-		var id: StringName = BUTTONS[i][0]
-		var icon := HudParts.icon(id, _look.text, 14.0)
+		HudSheen.attach(b, _look.tile, 5, _look.glow > 0)
+		b.add_theme_stylebox_override("normal", idle)
+		b.add_theme_stylebox_override("hover", hover)
+		b.add_theme_stylebox_override("pressed", active)
+		b.add_theme_stylebox_override("focus", hover)
+		var icon := HudParts.icon(entry[0] as StringName, _look.text, 13.0)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		b.add_child(icon)
-		b.pressed.connect(press_key.bind(int(BUTTONS[i][1])))
+		var tag := HudParts.label(NeonPalette.WINDOW_CREAM, 5, true, true)
+		tag.text = str(entry[2])
+		tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		tag.offset_right = -1.5
+		tag.offset_top = 0.0
+		b.add_child(tag)
+		b.pressed.connect(press_key.bind(int(entry[1])))
 		row.add_child(b)
 	add_child(row)
 
