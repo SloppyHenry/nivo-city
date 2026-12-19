@@ -231,6 +231,8 @@ func _fall() -> void:
 
 func _save_and_reload() -> void:
 	var count := _works().size()
+	var pre := MapStore.to_text(_bm.get("roads").get("_map"))
+	print("WASSERBAU DIAG to_text=%d fehler=%s" % [pre.length(), str(MapStore.last_errors)])
 	_t().bar.emit_signal("save_pressed")
 	await _idle()
 	await _frames(10)

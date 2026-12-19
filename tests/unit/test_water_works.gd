@@ -126,19 +126,28 @@ func test_save_load_and_feature() -> void:
 
 func test_map_codec_keeps_works() -> void:
 	var f := _shore()
-	f.waters.add_work(
-		WorksBuild.wall(f, "kai", PackedVector2Array([Vector2(104, 40), Vector2(104, 200)]), 1.5)
+	var line := PackedVector2Array([Vector2(104, 40), Vector2(104, 200)])
+	f.waters.add_work(WorksBuild.wall(f, "kai", line, 1.5))
+	f.waters.add_work(WorksBuild.wall(f, "mauer", line, 1.5))
+	var poly := PackedVector2Array(
+		[Vector2(96, 100), Vector2(160, 100), Vector2(160, 140), Vector2(96, 140)]
 	)
+	f.waters.add_work(WorksBuild.basin(f, poly, 2.0, 3.0))
+	_check_round_trip(f, 3)
+	var v := _valley()
+	v.waters.add_work(WorksBuild.dam(v, Vector2(100, 200), Vector2(220, 200), 14.0, true))
+	_check_round_trip(v, 1)
+
+
+func _check_round_trip(f: HeightField, n: int) -> void:
 	var m := MapData.new()
 	m.map_name = "Wasserbau"
 	m.terrain = TerrainCodec.encode(f)
-	assert_true(MapStore.to_text(m) != "", "Validator: %s" % str(MapStore.last_errors))
+	var text := MapStore.to_text(m)
+	assert_true(text != "", "Validator: %s" % str(MapStore.last_errors))
 	var d := MapCodec.to_dict(m)
-	var g: Dictionary = d.get("gelaende", {})
-	assert_true(g.has("wasserbau"), "gelaende.wasserbau geschrieben: %s" % str(g.keys()))
-	assert_true(
-		(d.get("braucht", []) as Array).has("wasserbau"), "braucht: %s" % str(d.get("braucht"))
-	)
+	assert_true((d.get("gelaende", {}) as Dictionary).has("wasserbau"), "gelaende.wasserbau")
+	assert_true((d.get("braucht", []) as Array).has("wasserbau"), "braucht: %s" % d.get("braucht"))
 	var back := MapCodec.from_dict(JSON.parse_string(JSON.stringify(d)))
 	var h := TerrainCodec.decode(back.terrain)
-	assert_true(h != null and h.waters.works.list.size() == 1, "nach Laden 1 Bauwerk")
+	assert_true(h != null and h.waters.works.list.size() == n, "nach Laden %d Bauwerke" % n)
