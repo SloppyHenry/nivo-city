@@ -101,9 +101,14 @@ func menu_pad(key_name: String) -> bool:
 		await joy(JOY_BUTTON_START)
 	if menu == null or not menu.get_popup().visible:
 		return false
-	# Start focuses the first entry already ([method BuildDock.open_map_menu]).
-	for i: int in entry_index(key_name):
+	var popup := menu.get_popup()
+	var want := entry_index(key_name)
+	for i: int in 2 * BuildDockFrame.MAP_MENU.size():
+		if popup.get_focused_item() == want:
+			break
 		await joy(JOY_BUTTON_DPAD_DOWN, 6)
+	if popup.get_focused_item() != want:
+		return false
 	await joy(JOY_BUTTON_A)
 	await frames(6)
 	return true
