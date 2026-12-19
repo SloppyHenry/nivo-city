@@ -4,6 +4,7 @@ extends SceneTree
 ## Output "B6 PAD ok|FEHLER <Name>", final line "B6 PAD ERGEBNIS n/m".
 
 const PadFrame := preload("res://tools/dev/abnahme/b6_pad_frame.gd")
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
 var _bm: Node = null
 var _b6: Object = null
 var _pad: Object = null
@@ -281,7 +282,7 @@ func _shot() -> void:
 
 ## D-pad right in a dialog moves the focus by exactly one element (BuildPad, not ui_right too).
 func _one_step(root: Control) -> void:
-	var list: Array = PadMath.focus_list(root)
+	var list: Array = Spaet.of("PadMath").focus_list(root)
 	var at := list.find(root.get_viewport().gui_get_focus_owner())
 	await _button(JOY_BUTTON_DPAD_RIGHT)
 	var now := list.find(root.get_viewport().gui_get_focus_owner())
