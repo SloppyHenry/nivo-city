@@ -26,6 +26,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			return _change(core, msg, player)
 		HomeMessage.MOEBEL_NUTZEN:
 			return HomeUseDesk.answer(core, msg, player)
+		HomeMessage.BESUCH:
+			return HomeVisitDesk.answer(core, msg, player)
 		HomeMessage.MOEBEL_KATALOG_HOLEN, HomeMessage.WOHNUNGEN_HOLEN, HomeMessage.WOHNUNG_PRUEFEN:
 			return [HomePhone.answer(core, msg, player)]
 	return [GameMessage.error(ERR_HOME, "Unbekannte Anfrage", msg)]
@@ -39,6 +41,8 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_HOME, "Ungültige Wohnungs-ID", msg)]
 	if core.record(owner) == null:
 		return [GameMessage.error(ERR_HOME, "Diese Wohnung gibt es nicht", msg)]
+	if not HomeVisitDesk.may_enter(core, player, owner):
+		return [GameMessage.error(ERR_HOME, "Klingel erst: du bist nicht eingeladen", msg)]
 	var home := where(core, core.record(owner), msg)
 	if not str(home["fehler"]).is_empty():
 		return [GameMessage.error(ERR_HOME, str(home["fehler"]), msg)]

@@ -42,6 +42,7 @@ const ALLOWED := [
 	HomeMessage.WOHNUNGEN_HOLEN,
 	HomeMessage.WOHNUNG_PRUEFEN,
 	HomeMessage.MOEBEL_NUTZEN,
+	HomeMessage.BESUCH,
 ]
 ## Answers only for the asking app.
 const PRIVATE := [
@@ -55,6 +56,7 @@ const PRIVATE := [
 ## Taxi requests need the player in the world: the taxi comes to the figure.
 const TAXI := [MobilMessage.TAXI_ANGEBOT, MobilMessage.TAXI_FAHRT]
 const EVENTS := [
+	HomeMessage.BESUCH_STAND,
 	LifeMessage.LEBEN_GEAENDERT,
 	LifeMessage.HANDY_GEAENDERT,
 	GameMessage.GELD_GEAENDERT,

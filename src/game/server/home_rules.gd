@@ -164,6 +164,27 @@ static func home_value(homes: Dictionary, key: String, player: String) -> Dictio
 	return _parse(ClassDB.class_call_static(NATIVE, &"home_value", raw, key, player))
 
 
+## Visit [param action] on [param owner]'s home (`einrichtung_besuch.rs`):
+## `{wohnungen, stand, herein, erste, fehler}`.
+static func visit(
+	homes: Dictionary,
+	owner: String,
+	action: String,
+	visitor: String,
+	contact: bool,
+	value: String,
+	now: int
+) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"visit"):
+		return {"fehler": "Auf diesem Server nicht verfügbar"}
+	var raw := JSON.stringify(homes)
+	return _parse(
+		ClassDB.class_call_static(
+			NATIVE, &"visit", raw, owner, action, owner, visitor, contact, value, now
+		)
+	)
+
+
 ## `{teil: nutzung}` of every usable piece (`sitzen`, `schlafen`, `lampe`, …).
 static func usage_table() -> Dictionary:
 	if not available() or not ClassDB.class_has_method(NATIVE, &"usage_table"):

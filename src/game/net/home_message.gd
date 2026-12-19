@@ -32,6 +32,12 @@ const WOHNUNG_PRUEFUNG := "wohnung_pruefung"
 const MOEBEL_NUTZEN := "moebel_nutzen"
 const MOEBEL_GENUTZT := "moebel_genutzt"
 
+## Visits ([HomeVisitDesk]): `aktion` klingeln / einlassen / recht / bewerten, and the news
+## [constant BESUCH_STAND] `{besuch: {besitzer, besitzer_name, haus, ergebnis, besucher,
+## besucher_name, recht}}` to visitor and owner.
+const BESUCH := "besuch"
+const BESUCH_STAND := "besuch_stand"
+
 const REQUESTS: Array[String] = [
 	WOHNUNG_HOLEN,
 	WOHNUNG_AENDERN,
@@ -42,6 +48,7 @@ const REQUESTS: Array[String] = [
 	WOHNUNGEN_HOLEN,
 	WOHNUNG_PRUEFEN,
 	MOEBEL_NUTZEN,
+	BESUCH,
 ]
 
 const W := GameMessage.Kind.WHOLE
@@ -65,6 +72,8 @@ const FIELDS: Dictionary = {
 	WOHNUNG_PRUEFEN: {"anfrage_id": W, "spieler_id": T, "aktion": M},
 	WOHNUNG_PRUEFUNG: {"spieler_id": T, "ergebnis": M},
 	MOEBEL_NUTZEN: {"anfrage_id": W, "spieler_id": T, "besitzer": T, "uid": T},
+	BESUCH: {"anfrage_id": W, "spieler_id": T, "aktion": T},
+	BESUCH_STAND: {"spieler_id": T, "besuch": M},
 	MOEBEL_GENUTZT: {"spieler_id": T, "besitzer": T, "uid": T, "wirkung": T, "text": T},
 }
 const OPTIONAL: Dictionary = {
@@ -82,6 +91,8 @@ const OPTIONAL: Dictionary = {
 	WOHNUNG_PRUEFUNG: {"anfrage_id": W},
 	MOEBEL_NUTZEN: {"adresse": T, "sender": T},
 	MOEBEL_GENUTZT: {"anfrage_id": W},
+	BESUCH: {"besitzer": T, "besucher": T, "wert": T},
+	BESUCH_STAND: {"anfrage_id": W},
 }
 
 
@@ -164,3 +175,15 @@ static func used(
 		"wirkung": effect,
 		"text": text,
 	}
+
+
+static func visit(
+	request_id: int, player_id: String, action: String, fields: Dictionary = {}
+) -> Dictionary:
+	var out := {"typ": BESUCH, "anfrage_id": request_id, "spieler_id": player_id, "aktion": action}
+	out.merge(fields)
+	return out
+
+
+static func visit_state(to_player: String, visit_info: Dictionary) -> Dictionary:
+	return {"typ": BESUCH_STAND, "spieler_id": to_player, "besuch": visit_info}

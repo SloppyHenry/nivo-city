@@ -123,6 +123,7 @@ pub fn bewerten(
 }
 
 /// Rings still waiting at `jetzt`: visitor → until.
+#[cfg(test)]
 pub fn offene_klingeln(stand: &WohnungStand, jetzt: i64) -> BTreeMap<String, i64> {
     stand
         .klingeln

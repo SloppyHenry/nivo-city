@@ -17,6 +17,7 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 	)
 	interiors.home.left.connect(interiors.editor.close)
 	var use := _use(interiors, client, hud)
+	_visit(interiors, client, hud)
 	client.home_received.connect(
 		func(owner: String, stand: Dictionary) -> void:
 			interiors.home.apply_state(owner, stand)
@@ -67,6 +68,24 @@ static func _use(interiors: InteriorGame, client: GameClient, hud: Node) -> Home
 			)
 	)
 	return use
+
+
+## Visits: the bell, the door opener, going to a home one was let into, rating it.
+static func _visit(interiors: InteriorGame, client: GameClient, hud: Node) -> void:
+	var visit := HomeVisit.new()
+	visit.name = "Besuch"
+	visit.home = interiors.home
+	visit.avatar_source = func() -> AvatarController: return interiors.avatar()
+	interiors.add_child(visit)
+	(hud if hud != null else interiors).add_child(visit.notice)
+	client.taxi_answered.connect(visit.take)
+	visit.request_wanted.connect(
+		func(action: String, fields: Dictionary) -> void:
+			client.request(
+				func(id: int, me: String) -> Dictionary:
+					return HomeMessage.visit(id, me, action, fields)
+			)
+	)
 
 
 ## Apartments of all buildings: house states, actions, and their errors.

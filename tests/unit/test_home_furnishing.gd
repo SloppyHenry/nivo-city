@@ -59,6 +59,7 @@ func test_a_visit_stores_nothing() -> void:
 	var core := ServerCore.new()
 	core.handle(GameMessage.hello(1, "anna", "Anna"))
 	core.handle(GameMessage.hello(2, "ben", "Ben"))
+	(core.record("anna").leben["kontakte"] as Array).append({"id": "ben", "art": "spieler"})
 	var out := core.handle(HomeMessage.fetch(3, "ben", "anna", "innen/wohnen/penthouse"))
 	assert_eq(str(out[0]["typ"]), HomeMessage.WOHNUNG_STAND, "the visitor sees an apartment")
 	assert_true(core.homes_state.is_empty(), "only the owner creates it")
