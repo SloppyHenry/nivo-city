@@ -23,6 +23,7 @@ var stroke := TerrainStroke.new()
 var view := TerrainView.new()
 var follow := TerrainFollow.new()
 var gen := TerrainGenerator.new()
+var landscape := LandscapeFlow.new()
 var queue := TerrainQueue.new()
 var encoder := TerrainEncodeJob.new()
 var bar := TerrainBar.new()
@@ -66,6 +67,7 @@ func setup(
 	scene.add_child(view)
 	dock.add_extra(bar)
 	bar.generate_pressed.connect(generate)
+	landscape.setup(self, roads, houses, dock)
 	bar.save_pressed.connect(roads.save)
 	roads.editor.rebuilt.connect(func(_t: Array, lines: Array) -> void: on_roads_rebuilt(lines))
 	bar.brush_changed.connect(brush.configure)
@@ -170,16 +172,13 @@ func _after_stamp() -> void:
 	last_stamp_ms = stroke.last_ms + float(Time.get_ticks_usec() - t0) / 1000.0
 
 
-## Starts the generator for the whole map (background, with progress).
+## Starts the generator for the whole map (background, with progress); [param params]
+## see [LandscapeParams].
 func generate(params: Dictionary) -> void:
 	if gen.is_running() or _down:
 		return
 	_gen_before = MapState.capture(_map)
-	gen.seed_value = int(params.get("seed", 1))
-	gen.hills = float(params.get("huegel", 0.5))
-	gen.mountains = float(params.get("berge", 0.3))
-	gen.valleys = float(params.get("taeler", 0.4))
-	gen.start(field)
+	landscape.start(gen, params)
 
 
 func _finish_generate() -> void:

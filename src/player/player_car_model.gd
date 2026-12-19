@@ -174,3 +174,10 @@ func _show_lights() -> void:
 		_blink_l.visible = steer_input < -BLINK_STEER and on
 	if _blink_r != null:
 		_blink_r.visible = steer_input > BLINK_STEER and on
+
+
+## Both indicators on or off (a parked car: found again, locked).
+func hazard(on: bool) -> void:
+	for blink: Node3D in [_blink_l, _blink_r]:
+		if blink != null:
+			blink.visible = on

@@ -34,6 +34,9 @@ pub struct Fahrzeug {
     pub wh: i64,
     /// Left at `x`, `z`; false while driven or never parked.
     pub abgestellt: bool,
+    /// Facing when parked (Godot yaw, radians).
+    #[serde(default)]
+    pub yaw: f64,
 }
 
 /// Something a player can own.
@@ -123,6 +126,7 @@ mod tests {
             akku_max: 0,
             wh: 0,
             abgestellt: false,
+            yaw: 0.0,
         }
     }
 

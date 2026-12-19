@@ -1,11 +1,11 @@
 class_name MapData
 extends RefCounted
-## Map in map format v1 (`docs/tech/MAP_FORMAT.md`): pure data, no code.
+## Map in map format v3 (`docs/tech/MAP_FORMAT.md`): pure data, no code.
 ## Content is JSON-safe (numbers, strings, lists); [MapCodec] converts to/from
 ## `karte.json`, [MapValidator] checks foreign files, [MapStore] reads/writes.
 
-## Current format version; newer files are rejected.
-const VERSION := 2
+## Current format version; newer files are rejected (features: [MapFeatures]).
+const VERSION := 3
 ## File name of the map in the map folder.
 const FILE := "karte.json"
 ## Maximum size of a `karte.json` in bytes (guard against huge files).
@@ -15,6 +15,8 @@ const LIMIT := 20000.0
 
 ## Format version of the loaded file.
 var version: int = VERSION
+## Features the file lists in `braucht` (format v3, [MapFeatures]).
+var needs: Array[String] = []
 ## Display name of the map.
 var map_name: String = ""
 ## Size of the map in meters (width x, depth z).
