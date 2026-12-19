@@ -164,7 +164,9 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	if UiFonts.mono() != null:
 		debug.add_theme_font_override("font", UiFonts.mono())
 		spot.add_theme_font_override("font", UiFonts.mono())
-	var out := {"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "row": row}
+	var out := {
+		"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "row": row
+	}
 	if mini_cb.is_valid():
 		var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
 		mini.name = "Uebersicht"
