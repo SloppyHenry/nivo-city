@@ -66,10 +66,10 @@ static func settings(t: Object) -> void:
 		"Pad: Start öffnet das Menü, Eintrag mit A", await t.menu_pad("settings") and dlg.visible
 	)
 	await t.frames(4)
-	var list := Spaet.of("PadMath").focus_list(dlg)
-	var first := list.find(t.root.gui_get_focus_owner())
+	var list: Variant = Spaet.of("PadMath").focus_list(dlg)
+	var first: int = list.find(t.root.gui_get_focus_owner())
 	await t.joy(JOY_BUTTON_DPAD_RIGHT)
-	var next := list.find(t.root.gui_get_focus_owner())
+	var next: int = list.find(t.root.gui_get_focus_owner())
 	t.check(
 		"Pad: D-Pad rechts genau ein Element",
 		first >= 0 and next == first + 1,
@@ -99,10 +99,10 @@ static func _apply_edge(t: Object, kind_steps: int, pad: bool) -> void:
 static func border(t: Object) -> void:
 	var bm: Node = t.bm
 	var field: Object = bm.get("terrain").get("field")
-	var area := field.area()
+	var area: Variant = field.area()
 	var edge_x := area.position.x + field.cell
 	var mid := area.get_center()
-	var before := field.height_at(edge_x, mid.y)
+	var before: Variant = field.height_at(edge_x, mid.y)
 	await _apply_edge(t, 1, false)
 	var view: MapEdgeView = t.root.find_child("Kartenrand", true, false)
 	t.check("Maus: Rand Meer", Spaet.of("MapEdge").kind(bm.get("map").get("edge")) == "meer")
@@ -166,7 +166,7 @@ static func _soft_border(t: Object, area: Rect2) -> void:
 static func here(t: Object) -> void:
 	var bm: Node = t.bm
 	var map: MapData = bm.get("map")
-	var s := Spaet.of("MapGeometry").nearest_street(map, map.bounds.get_center(), true)
+	var s: Variant = Spaet.of("MapGeometry").nearest_street(map, map.bounds.get_center(), true)
 	var on_street: Vector2 = s["pos"]
 	await t.look(on_street + Vector2(3.0, 0.0), 140.0)
 	await t.key(KEY_B, true)
@@ -188,13 +188,13 @@ static func here(t: Object) -> void:
 	var off := _off_street(map, field)
 	for dx: int in range(-2, 3):
 		for dz: int in range(-2, 3):
-			var c := field.cell_of(off.x + dx * field.cell, off.y + dz * field.cell)
+			var c: Variant = field.cell_of(off.x + dx * field.cell, off.y + dz * field.cell)
 			field.water[field.idx(c.x, c.y)] = 1
 	await t.look(off, 140.0)
 	# The test run rebuilds the terrain from the map, so the water cells set here are checked
 	# right away against the live grid.
-	var c := Spaet.of("ProbeStart").checks(map, field, null)
-	var dry := Spaet.of("ProbeStart").choose(off, c["blocked"], c["street"])
+	var c: Variant = Spaet.of("ProbeStart").checks(map, field, null)
+	var dry: Variant = Spaet.of("ProbeStart").choose(off, c["blocked"], c["street"])
 	var dry_pos: Vector2 = dry["pos"]
 	t.check(
 		"Hier: aus dem Wasser verschoben",
@@ -213,10 +213,10 @@ static func here(t: Object) -> void:
 
 ## A dry point at least 60 m from every street inside the map.
 static func _off_street(map: MapData, field: HeightField) -> Vector2:
-	var area := field.area().grow(-300.0)
+	var area: Variant = field.area().grow(-300.0)
 	for i: int in 900:
 		var p := area.position + Vector2(fmod(i * 97.0, area.size.x), fmod(i * 61.0, area.size.y))
-		var s := Spaet.of("MapGeometry").nearest_street(map, p, true)
+		var s: Variant = Spaet.of("MapGeometry").nearest_street(map, p, true)
 		if s.is_empty() or (s["pos"] as Vector2).distance_to(p) > 60.0:
 			return p
 	return area.position
