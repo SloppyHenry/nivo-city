@@ -284,11 +284,10 @@ func _process(delta: float) -> void:
 		BuildWiring.status(self, _sv)
 
 
-## Ctrl/Cmd+Z/Y/S before a focused number field ([method BuildWiring.early_shortcut]).
+## Before the GUI: gamepad in the context bar, Ctrl/Cmd+Z/Y/S ([method BuildWiring.early]).
 func _input(event: InputEvent) -> void:
-	if mode == BuildSwitch.Mode.BAUEN and BuildWiring.early_shortcut(event, get_viewport()):
-		if input_handler.handle(event, mode):
-			get_viewport().set_input_as_handled()
+	if mode == BuildSwitch.Mode.BAUEN and BuildWiring.early(self, event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

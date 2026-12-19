@@ -1,8 +1,11 @@
 extends SceneTree
+
 ## Send real input events for the features taken over from the browser editor
 ## (draw paths, move nodes, place furniture). Needs a window:
 ##   godot --path . --audio-driver Dummy --script tools/dev/abnahme/b8_input_test.gd
 ## Output "B8 INPUT ok|FEHLER <Name>"; final line "B8 INPUT ERGEBNIS n/m". Untyped (--script).
+
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
 
 var _bm: Node = null
 var _roads: Object = null
@@ -21,7 +24,7 @@ func _run() -> void:
 	_bm = current_scene.get_node("BuildMode")
 	_roads = _bm.get("roads")
 	_map = _bm.get("map")
-	TestKarte.setup(_bm, "b8")
+	Spaet.of("TestKarte").setup(_bm, "b8")
 	while not _roads.store.is_ready():
 		await process_frame
 	_bm.get("cam").call("jump_to", Vector2(0.0, 0.0), 120.0)
@@ -31,7 +34,7 @@ func _run() -> void:
 	await _test_path()
 	await _test_move()
 	await _test_furniture()
-	TestKarte.cleanup()
+	Spaet.of("TestKarte").cleanup()
 	print("B8 INPUT ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -61,7 +64,7 @@ func _test_move() -> void:
 	_check("Taste 6 wählt Verschieben", _roads.tool.mode == 5)
 	var seg: Dictionary = _map.segments[-1]
 	var id := int(seg["b"])
-	var from: Vector2 = RoadEdit.node_pos(_map, id)
+	var from: Vector2 = Spaet.of("RoadEdit").node_pos(_map, id)
 	var cam: Camera3D = _bm.get("cam")
 	var a := _screen(cam, from)
 	await _click(a)
@@ -76,16 +79,16 @@ func _test_move() -> void:
 	_check("Vorschau gültig", bool(_roads.tool.current.get("valid", false)))
 	await _click(b)
 	await _wait_idle()
-	var to: Variant = RoadEdit.node_pos(_map, id)
+	var to: Variant = Spaet.of("RoadEdit").node_pos(_map, id)
 	_check("Knoten verschoben", to != null and from.distance_to(to) > 3.0, "%s -> %s" % [from, to])
 	await _key(KEY_Z, true)
 	await _wait_idle()
-	var back: Variant = RoadEdit.node_pos(_map, id)
+	var back: Variant = Spaet.of("RoadEdit").node_pos(_map, id)
 	_check("Strg+Z stellt Lage her", back != null and from.distance_to(back) < 0.1)
 	await _key(KEY_Y, true)
 	await _wait_idle()
 	_roads.save()
-	var map: Object = MapStore.load_map(TestKarte.dir())
+	var map: Object = Spaet.of("MapStore").load_map(Spaet.of("TestKarte").dir())
 	_check("Speichern + Laden", map != null and map.segments.size() == _map.segments.size())
 
 
@@ -130,7 +133,7 @@ func _test_furniture() -> void:
 	_check("Strg+Z nimmt Bank zurück", _map.greenery_objects.size() == n0)
 	await _key(KEY_Y, true)
 	_roads.save()
-	var map: Object = MapStore.load_map(TestKarte.dir())
+	var map: Object = Spaet.of("MapStore").load_map(Spaet.of("TestKarte").dir())
 	var kept := false
 	for e: Dictionary in map.greenery_objects:
 		kept = kept or e["key"] == "strasse/parkbank"

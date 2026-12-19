@@ -86,11 +86,6 @@ func _fill(img: Image, poly: PackedVector2Array, color: Color) -> void:
 				img.set_pixel(x, y, color)
 
 
-## "Districts" info view: area colors on/off (subtle, opacity ≤ 0.2).
-func set_areas_visible(on: bool) -> void:
-	_mat.set_shader_parameter("area_mix", 1.0 if on else 0.0)
-
-
 ## Lays the overlay onto [param f]: grid mesh on the cell centers, heights from a texture.
 func set_ground(f: HeightField) -> void:
 	_field = f

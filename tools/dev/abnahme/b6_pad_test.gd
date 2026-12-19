@@ -4,6 +4,7 @@ extends SceneTree
 ## Output "B6 PAD ok|FEHLER <Name>", final line "B6 PAD ERGEBNIS n/m".
 
 const PadFrame := preload("res://tools/dev/abnahme/b6_pad_frame.gd")
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
 var _bm: Node = null
 var _b6: Object = null
 var _pad: Object = null
@@ -224,21 +225,18 @@ func _test_ready() -> void:
 	var jump: Button = null
 	if index >= 0:
 		jump = (
-			_panel.get_node_or_null(
-				(
-					"Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d/BtnHinspringen_%d"
-					% [index, index]
-				)
-			)
+			_panel.get_node_or_null("Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % index)
 			as Button
 		)
-	_check("Hinspringen-Knopf vorhanden", jump != null)
+	_check("Fund-Zeile vorhanden", jump != null)
 	if jump != null:
 		jump.grab_focus()
-		_check("Hinspringen hat Fokus", root.gui_get_focus_owner() == jump)
+		_check("Fund-Zeile hat Fokus", root.gui_get_focus_owner() == jump)
+		await _one_step(_panel as Control)
+		jump.grab_focus()
 		var status := await _button(JOY_BUTTON_A)
 		await _frames(30)
-		_check("A löst Hinspringen aus", before.distance_to(_cam.get("target")) > 0.5, status)
+		_check("A fährt zum Fund", before.distance_to(_cam.get("target")) > 0.5, status)
 	await _button(JOY_BUTTON_B)
 	_check("B schließt Prüfpanel", not bool(_panel.get("visible")))
 	B6Island.remove(_map)
@@ -280,3 +278,14 @@ func _shot() -> void:
 		print("B6 PAD hinweis: headless ohne Bild, kein Screenshot")
 		return
 	img.save_png("res://.tmp/shots/b6_gamepad.png")
+
+
+## D-pad right in a dialog moves the focus by exactly one element (BuildPad, not ui_right too).
+func _one_step(root: Control) -> void:
+	var list: Array = Spaet.of("PadMath").focus_list(root)
+	var at := list.find(root.get_viewport().gui_get_focus_owner())
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	var now := list.find(root.get_viewport().gui_get_focus_owner())
+	_check(
+		"D-Pad rechts im Dialog = ein Schritt", now == (at + 1) % list.size(), "%d→%d" % [at, now]
+	)

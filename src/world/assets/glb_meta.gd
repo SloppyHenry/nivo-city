@@ -37,6 +37,41 @@ static func lod(root: Node) -> Dictionary:
 	return parsed as Dictionary if parsed is Dictionary else {}
 
 
+## Widest cornice overhang of the cozy buildings past their plot (m).
+const PLOT_TRIM := 1.125
+
+
+## [param box] cut to the generator plot: the bounds of [param foot] (`grundriss_json`, Blender xy)
+## if given, else the root extras `links_m`, `breite_m`, `vorne_m`, `tiefe_m`. Cornices and other
+## trim may reach past it; each side is cut back by at most [constant PLOT_TRIM], never inside the plot
+## (older overhangs such as pagoda roofs keep their room). [param box] unchanged without either.
+static func plot(root: Node, box: AABB, foot: PackedVector2Array) -> AABB:
+	var lo := Vector2.ZERO
+	var hi := Vector2.ZERO
+	if foot.size() >= 3:
+		lo = Vector2(INF, INF)
+		hi = -lo
+		for p: Vector2 in foot:
+			var g := Vector2(p.x, -p.y)
+			lo = lo.min(g)
+			hi = hi.max(g)
+	else:
+		var e := extras(root)
+		var w := float(e.get(&"breite_m", 0.0))
+		var d := float(e.get(&"tiefe_m", 0.0))
+		if w <= 0.0 or d <= 0.0:
+			return box
+		lo = Vector2(float(e.get(&"links_m", -w * 0.5)), -float(e.get(&"vorne_m", d * 0.5)))
+		hi = lo + Vector2(w, d)
+	var x0 := box.position.x + clampf(lo.x - box.position.x, 0.0, PLOT_TRIM)
+	var x1 := box.end.x - clampf(box.end.x - hi.x, 0.0, PLOT_TRIM)
+	var z0 := box.position.z + clampf(lo.y - box.position.z, 0.0, PLOT_TRIM)
+	var z1 := box.end.z - clampf(box.end.z - hi.y, 0.0, PLOT_TRIM)
+	if x1 <= x0 or z1 <= z0:
+		return box
+	return AABB(Vector3(x0, box.position.y, z0), Vector3(x1 - x0, box.size.y, z1 - z0))
+
+
 ## Blender coordinates [x, y, z] to Godot: Vector3(x, z, -y).
 static func to_godot(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[2]), -float(v[1]))

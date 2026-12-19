@@ -74,6 +74,7 @@ static func lake(f: HeightField, seed: Vector2, level: float) -> Dictionary:
 static func carve(
 	f: HeightField, hs: PackedFloat32Array, w: int, start: Vector2, step: float
 ) -> PackedFloat32Array:
+	hs = WorksBuild.carve(f, hs, w, start, step)
 	if f.waters.rivers.is_empty() or not available():
 		return hs
 	var area := Rect2(start, Vector2.ONE * step * (w - 1))
@@ -85,6 +86,8 @@ static func carve(
 
 ## Fine subdivision for tile [param t]: finer where a river runs.
 static func fine_sub(f: HeightField, t: Vector2i, base: int) -> int:
+	if f.waters.works.touches(f.tile_rect(t)):
+		return maxi(base, RIVER_SUB)
 	if f.waters.rivers.is_empty():
 		return base
 	for i: int in f.waters.rivers.size():

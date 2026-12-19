@@ -70,8 +70,10 @@ func _finish() -> void:
 	if target.is_empty() or not _write(target, raw):
 		error = "Die Karte ließ sich nicht speichern"
 	elif MapStore.load_map(target) == null:
+		error = (
+			"Die Karte des Servers ist ungültig: %s" % "; ".join(MapStore.last_errors.slice(0, 2))
+		)
 		MapLibrary.delete_map(target.get_file())
-		error = "Die Karte des Servers ist ungültig"
 	else:
 		dir = target
 

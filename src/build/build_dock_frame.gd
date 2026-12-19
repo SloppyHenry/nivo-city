@@ -11,7 +11,12 @@ const MAP_MENU: Array = [
 	["Speichern", "Strg+S", "save"],
 	["Speichern unter …", "", "save_as"],
 	["Karte prüfen", "P", "check"],
+	["Ältere Stände …", "", "versions"],
+	["Karteneinstellungen …", "", "settings"],
+	["Hier starten", "Umschalt+B", "here"],
+	["Veröffentlichen …", "", "publish"],
 	["Tag / Nacht", "T", "daylight"],
+	["Ansicht …", "V", "views"],
 ]
 
 
@@ -51,6 +56,10 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	var play := BuildDockLayout.pill(&"play", "Spiel starten", true, cb["play"] as Callable)
 	play.tooltip_text = "Spielen (B)"
 	row.add_child(play)
+	var here := BuildDockLayout.pill(&"play", "Hier", false, cb["here"] as Callable)
+	here.name = "HierStarten"
+	here.tooltip_text = "Hier starten: Probefahrt unter der Kamera (Umschalt+B)"
+	row.add_child(here)
 	return {"menu": menu, "title": title, "undo": undo, "redo": redo}
 
 
@@ -134,16 +143,28 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	p.add_child(row)
+	var tool_lbl := BuildDockLayout.label(
+		row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.NEON_CYAN, true
+	)
+	tool_lbl.name = "Werkzeug"
+	var hints := HintBar.new(NeonMenuStyle.SIZE_SMALL, 6)
+	hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hints.clip_contents = true
+	row.add_child(hints)
 	var hint := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON)
 	hint.name = "Status"
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.clip_text = true
-	var debug := BuildDockLayout.label(row, "", 5, NeonPalette.NEON_GREEN)
+	hint.visible = false
+	var debug := BuildDockLayout.label(row, "", 6, NeonPalette.NEON_GREEN)
 	debug.name = "Debug"
 	debug.visible = false
-	var spot := BuildDockLayout.label(row, "", 5, NeonPalette.UI_TEXT_DIM)
+	var spot := BuildDockLayout.label(row, "", 6, NeonPalette.UI_TEXT_DIM)
 	spot.name = "Position"
-	var out := {"hint": hint, "debug": debug, "spot": spot, "row": row}
+	if UiFonts.mono() != null:
+		debug.add_theme_font_override("font", UiFonts.mono())
+		spot.add_theme_font_override("font", UiFonts.mono())
+	var out := {"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "row": row}
 	if mini_cb.is_valid():
 		var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
 		mini.name = "Uebersicht"
@@ -165,3 +186,43 @@ static func minimap(root: Control) -> PanelContainer:
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.visible = false
 	return p
+
+
+## Frame the gamepad draws around its control in a bar ([BuildDockPad]); on top, no mouse.
+static func pad_ring(root: BuildDock) -> void:
+	if root.has_node(^"PadRahmen"):
+		return
+	var ring := Panel.new()
+	var tree := root.get_tree()
+	var follow := func() -> void: sync_pad_ring(root, ring)
+	tree.process_frame.connect(follow)
+	ring.tree_exiting.connect(func() -> void: tree.process_frame.disconnect(follow))
+	ring.name = "PadRahmen"
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.visible = false
+	ring.z_index = 10
+	# same rim as a focused Nivo Glass button ([method NeonMenuStyle.style_button])
+	var sb := NeonMenuStyle.box(
+		Color(0, 0, 0, 0), NeonMenuStyle.rim, NeonMenuStyle.RADIUS, 4.0, 6.0, 3.0, 2
+	)
+	ring.add_theme_stylebox_override("panel", sb)
+	root.add_child(ring)
+
+
+## Moves [param ring] around the control the pad stands on; hidden while a dialog on top
+## holds the GUI focus (SpinBoxes give their focus up, so no focus owner is fine too).
+static func sync_pad_ring(dock: BuildDock, ring: Panel) -> void:
+	var item := dock.pad_item
+	var f := dock.get_viewport().gui_get_focus_owner()
+	var mine := f == null or (dock.pad_focus != null and dock.pad_focus.is_ancestor_of(f))
+	ring.visible = (
+		dock.pad_focus != null
+		and item != null
+		and is_instance_valid(item)
+		and item.is_visible_in_tree()
+		and mine
+	)
+	if ring.visible:
+		var r := item.get_global_rect().grow(1.5 * dock.ui_scale)
+		ring.position = (r.position - dock.global_position) / dock.ui_scale
+		ring.size = r.size / dock.ui_scale

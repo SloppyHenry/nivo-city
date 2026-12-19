@@ -51,14 +51,18 @@ func _ready() -> void:
 	main.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(main)
 	var left := PanelContainer.new()
+	left.add_theme_stylebox_override("panel", NeonMenuStyle.panel(6.0))
 	main.add_child(left)
+	NeonMenuStyle.glass_panel(left)
 	panel = AvatarCategoryPanel.new()
 	left.add_child(panel)
 	panel.setup(AvatarCheck.catalog())
 	main.add_child(_build_preview())
 	var foot := PanelContainer.new()
+	foot.add_theme_stylebox_override("panel", NeonMenuStyle.panel(6.0))
 	foot.add_child(_build_bar())
 	root.add_child(foot)
+	NeonMenuStyle.glass_panel(foot)
 	_connect_panel()
 	_stage.avatar.apply(config)
 	_select(FIRST_SLOT, true)
@@ -107,13 +111,16 @@ func _build_frame() -> VBoxContainer:
 func _build_header() -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
-	head.add_child(AvatarUiStyle.title("CHARAKTER"))
+	head.add_child(AvatarUiStyle.title("Charakter"))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
-	var help := AvatarUiStyle.caption("", NeonPalette.UI_TEXT_DIM)
-	InputHint.attach(help, HELP.to_upper(), PAD_HELP.to_upper())
-	head.add_child(help)
+	var hints := HintBar.new(6, 7)
+	hints.set_hints(
+		[["Q/E", "Kategorie"], ["Ziehen", "Drehen"], ["Esc", "Zurück"]],
+		[["LB/RB", "Kategorie"], ["R-Stick", "Drehen"], ["Start", "Fertig"], ["B", "Zurück"]]
+	)
+	head.add_child(hints)
 	var fps_gap := Control.new()  # Room for the frame rate display in the top right
 	fps_gap.custom_minimum_size.x = 34.0
 	head.add_child(fps_gap)

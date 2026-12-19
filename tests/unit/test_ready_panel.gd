@@ -59,14 +59,30 @@ func test_broken_map_builds_one_control_per_issue() -> void:
 	assert_true(p.last_check_ms >= 0.0)
 
 
-func test_play_button_disabled_on_errors() -> void:
+func test_errors_never_block_play() -> void:
 	var m := _map()
 	m.player_start = {"x": 100.0, "z": 100.0, "rot": 0.0}
 	var p := _panel(m)
 	p.refresh()
 	var btn := p.get_node("Inhalt/BtnZeile/BtnSpielen") as Button
 	assert_false(p.playable)
-	assert_true(btn.disabled)
+	assert_false(btn.disabled)
+	assert_eq(btn.text, "Trotzdem spielen")
+
+
+func test_choosing_a_finding_marks_it() -> void:
+	var m := _map()
+	m.player_start = {"x": 100.0, "z": 100.0, "rot": 0.0}
+	var p := _panel(m)
+	p.refresh()
+	var at := -1
+	for i: int in p.issues.size():
+		if is_finite((p.issues[i]["where"] as Vector2).x):
+			at = i
+	assert_true(at >= 0)
+	var row := p.get_node("Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % at) as Button
+	row.pressed.emit()
+	assert_eq(p.selected, at)
 
 
 func test_clean_map_enables_play_and_shows_budget() -> void:

@@ -4,15 +4,30 @@ extends RefCounted
 ## the keys do. Sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
 
 const TEXTS := {
-	&"select": "Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom",
+	&"select":
+	"Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom · V: Ansicht",
 	&"street":
-	"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe · Esc: abbrechen",
+	(
+		"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe"
+		+ " (Umschalt: Start) · O: Untergrund · Esc: abbrechen"
+	),
 	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
 	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
-	&"green": "Klick: setzen · Ziehen: Pinsel · Umschalt+1–4: Einzeln, Pinsel, Entfernen, Linie",
+	&"green":
+	"Ziehen: malen · Umschalt+1–6: Einzeln, Pinsel, Radierer, Linie, Bewuchs, Fläche, F: Karte",
 	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
 	&"water": "Fluss: Klick setzt Punkte, Enter fertig · See: Klick in Mulde · Umschalt+1–3",
-	&"start": "Klick auf eine befahrbare Straße: dort startet das Spiel",
+	&"zones":
+	(
+		"Vieleck: Klick setzt Punkte, Enter fertig · Pinsel: ziehen · Bearbeiten: Punkt ziehen,"
+		+ " Entf löscht · Umschalt+1–3"
+	),
+	&"places": "Art unten wählen · Klick: Marke setzen · Flächen: Punkte, Enter fertig",
+	&"start":
+	(
+		"Klick auf eine Straße: Start · „Weiterer Start“ setzt zusätzliche · Klick auf"
+		+ " eine Marke wählt sie"
+	),
 	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
 	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
 }
@@ -25,12 +40,14 @@ const PAD_ACTION := {
 	&"district": "Block füllen",
 	&"green": "setzen",
 	&"terrain": "formen",
+	&"zones": "Punkt / malen",
+	&"places": "Marke setzen",
 	&"start": "Start setzen",
 	&"stop": "Haltestelle",
 	&"demolish": "abreißen",
 }
 ## Pad line in Xbox names ([PadGlyphs] shows the pad in use).
-const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte · L3: Übersicht"
+const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte, Ansicht · L3: Übersicht"
 
 
 static func pad_of(id: StringName) -> String:

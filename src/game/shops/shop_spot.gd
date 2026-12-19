@@ -8,9 +8,7 @@ extends Node
 
 signal adoption_requested(shop_id: String)
 
-const HINT: Array[String] = ["F / E: %s", "X: %s"]
 ## Hint line above the key bar and the music line of the HUD (640 × 360 grid).
-const HINT_RECT := Rect2(170, 270, 300, 12)
 ## The menu is offered this close to the counter spot (m).
 const REACH := 2.5
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
@@ -24,10 +22,11 @@ var hud: CanvasLayer
 var client: GameClient
 var sounds: ShopSounds
 var _site: Dictionary = {}
-var _hint: Label
+var _prompt: ActionPrompt
 var _ui: ShopUi
 var _furniture: FurnitureShopUi
 var _pending: Dictionary = {}
+var _cart_queue: Array = []
 var _mouse := Input.MOUSE_MODE_VISIBLE
 
 
@@ -41,11 +40,13 @@ func setup(
 	for k: Variant in ShopRules.catalog():
 		if k is Dictionary:
 			kinds[str(k["id"])] = k
-	_hint = WorkshopWidgets.label(hud, "", 7, WorkshopWidgets.TEXT, true)
-	_hint.position = HINT_RECT.position
-	_hint.size = HINT_RECT.size
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.visible = false
+	_prompt = ActionPrompt.new()
+	_prompt.name = "ShopPrompt"
+	_prompt.keys = "E"
+	_prompt.pad_key = "X"
+	_prompt.action = &"interact"
+	_prompt.text_source = _prompt_verb
+	hud.add_child(_prompt)
 	sounds = ShopSounds.new()
 	sounds.name = "LadenToene"
 	add_child(sounds)
@@ -53,12 +54,14 @@ func setup(
 	client.rejected.connect(_on_rejected)
 
 
+func _prompt_verb() -> String:
+	if _ui != null or _furniture != null or _site.is_empty():
+		return ""
+	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
+
+
 func _physics_process(_delta: float) -> void:
 	_site = {} if MouseCapture.blocked(get_tree()) else nearest()
-	_hint.visible = _ui == null and _furniture == null and not _site.is_empty()
-	if _hint.visible:
-		var what := "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
-		_hint.text = HINT[1 if InputHint.pad_active else 0] % what
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -110,6 +113,7 @@ func _open() -> void:
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
+	_ui.cart_buy_requested.connect(_buy_cart)
 	_ui.closed.connect(close_menu)
 	_ui.adoption_requested.connect(_adopt)
 	_ui.open(kind, client.state.cash, client.state.life)
@@ -128,6 +132,7 @@ func close_menu() -> void:
 		_furniture.queue_free()
 		_furniture = null
 	_pending = {}
+	_cart_queue.clear()
 	freeze(false)
 
 
@@ -145,11 +150,29 @@ func _buy(ware: String, count: int) -> void:
 	if not _pending.is_empty():
 		return
 	var shop_id := str(_site.get("id", ""))
-	_pending = {"ware": ware, "menge": count, "name": str(_ui.ware().get("name", ware))}
+	var label := ware
+	if _ui != null:
+		for item: Variant in _ui.goods():
+			if item is Dictionary and str((item as Dictionary).get("id", "")) == ware:
+				label = str((item as Dictionary).get("name", ware))
+				break
+	_pending = {"ware": ware, "menge": count, "name": label}
 	client.request(
 		func(id: int, player: String) -> Dictionary:
 			return ShopMessage.buy(id, player, shop_id, ware, count)
 	)
+
+
+func _buy_cart(entries: Array) -> void:
+	_cart_queue = entries.duplicate(true)
+	_next_cart()
+
+
+func _next_cart() -> void:
+	if not _pending.is_empty() or _cart_queue.is_empty():
+		return
+	var next := _cart_queue.pop_front() as Dictionary
+	_buy(str(next["ware"]), int(next["menge"]))
 
 
 ## Opens the pet panel of the pets package (`Hud/Tierpanel`, `open()`) if the game has it,
@@ -177,6 +200,7 @@ func _on_state(state: ClientState) -> void:
 	_ui.toast("Gekauft: %s%s" % ["" if count == 1 else "%d × " % count, _pending["name"]], true)
 	sounds.play(ShopSounds.CLUNK if _is_vending() else ShopSounds.TILL)
 	_pending = {}
+	_next_cart()
 
 
 func _on_rejected(code: String, text: String) -> void:
@@ -184,4 +208,5 @@ func _on_rejected(code: String, text: String) -> void:
 		_furniture.toast(text, false)
 	if code == ShopDesk.ERR_SHOP and _ui != null:
 		_pending = {}
+		_cart_queue.clear()
 		_ui.toast(text, false)

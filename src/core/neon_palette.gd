@@ -272,8 +272,28 @@ const STAIRS_GLOW := Color("ff4fd8")
 ## Bridges: dark concrete, light strip on the parapet.
 const BRIDGE := Color("2a2638")
 const BRIDGE_GLOW := Color("22e7ff")
+## Tunnels: tube walls, amber light band, portal concrete, highlight in the underground view.
+const TUNNEL_WALL := Color("17161d")
+const TUNNEL_LIGHT := Color("ffc46b")
+const TUNNEL_PORTAL := Color("4a4458")
+const TUNNEL_SHOW := Color("ffb347")
 ## Tracks: ballast bed, sleepers, rails, neon edge of the bed.
 const TRACK_BED := Color("1c1a26")
 const TRACK_SLEEPER := Color("3a3442")
 const TRACK_RAIL := Color("8c88a8")
 const TRACK_GLOW := Color("ffd38a")
+## Editor views ([BuildViews]): stages light up from dark blue over cyan and yellow to
+## near white, so they stay apart by brightness alone (red-green weakness, dark ground).
+const VIEW_STEPS: Array[Color] = [
+	Color("1d3f86"), Color("1fb4d8"), Color("ffd23a"), Color("f6efff")
+]
+const VIEW_OVER := Color("ff4fd8")
+const VIEW_SINK := NEON_VIOLET
+const VIEW_FLOW_LOW := Color("16346e")
+const VIEW_FLOW_HIGH := Color("c8f8ff")
+const VIEW_CONTOUR := Color("6fd8ff")
+const VIEW_CONTOUR_MAJOR := Color("eae4ff")
+const VIEW_WATERLINE := WATER_SPARK
+const VIEW_NONE := Color("4a4560")
+## Quarter view: no red or orange, neighbours differ in brightness ([method ViewCatalog.quarter_color]).
+const VIEW_QUARTER_HEX := "2f5fd0 ffe14a 6a3fb0 7cff4f 1f8f8a e8e4ff a05cff 8fe8ff 3c4fa0 c8ff8a d8b0ff"

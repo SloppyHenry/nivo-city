@@ -3,134 +3,134 @@
     "aemter/abendschule.glb": {
       "file": "abendschule.glb",
       "group": "aemter",
-      "sha256": "4bb4f270398c3f9e803ef7bed63f9f085f01cf4fd8af5b3a8eb73f50d694918b",
-      "source_package": "neonpixel-aemter"
+      "sha256": "56a27e06db6997b97508d147f77d1764465fb9060c9095d0b2bcb9ec94fc968c",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "aemter/arbeitsamt.glb": {
       "file": "arbeitsamt.glb",
       "group": "aemter",
-      "sha256": "2dd8c4c0f922e257c0b1130343d7cbf12bae79b5707eff0e1d9e7ffbcf76f98d",
-      "source_package": "neonpixel-aemter"
+      "sha256": "baa25346f68125879f49e86a6fdb962ce6baadaf9e8c1749334b2990fff1fcc5",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "aemter/buergeramt.glb": {
       "file": "buergeramt.glb",
       "group": "aemter",
-      "sha256": "6fa936947580e2d000a65be4ecfd59ee5faa0f879e80340dc2dafa4f33cce0bc",
-      "source_package": "neonpixel-aemter"
+      "sha256": "cdfbcbf86572b1c7b69e095bad98f6244f160c3f3a34863a8f3416b6604e2a06",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "aemter/maklerbuero.glb": {
       "file": "maklerbuero.glb",
       "group": "aemter",
-      "sha256": "2d30af4f58e2eb90f93cd49dd793f01e8ce3c0fe37fff164023a1080c1465293",
-      "source_package": "neonpixel-aemter"
+      "sha256": "bbe1317d58a82d6934fe1f8503cb9ce4ed220bd95a7a4daf525e0bc368e57da1",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "aemter/notunterkunft.glb": {
       "file": "notunterkunft.glb",
       "group": "aemter",
-      "sha256": "fe140aa0dc367fb5abe25766adaee945fcbfcdc8b5c6f79194d664db2126432f",
-      "source_package": "neonpixel-aemter"
+      "sha256": "8f709bd8d0060c00d9bf5ecb00a3142b18f34e0bb3092b0eff23288dde7b3f98",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "aemter/suppenkueche.glb": {
       "file": "suppenkueche.glb",
       "group": "aemter",
-      "sha256": "91f60ea59089f90ffcb2867643f30d0e8182cada2414afc4ddb7a7585a702ac0",
-      "source_package": "neonpixel-aemter"
+      "sha256": "83db8666b36314124dd9c3a2344262c374c54e36d5ad666c8745011a97036234",
+      "source_package": "neonpixel-aemter-cozy"
     },
     "altstadt/eckhaus_63.glb": {
       "file": "eckhaus_63.glb",
       "group": "altstadt",
-      "sha256": "f671eca8b08788ab978912aa8796b230c19727505e80843f3c3e254185c961f4",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "c5c51927e4d1751bbe3da9b050972d333d7a1e09e92d6ab9f16f06711f52ef7a",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/eckhaus_90.glb": {
       "file": "eckhaus_90.glb",
       "group": "altstadt",
-      "sha256": "c6fe3a8878eaa620e2fdbbd93b22154bc4282ec5a577f59ae2309d3e28ffa8d8",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "ef93084538b5def96284eb8d198d21604e41383fc008ce80dfd59aaa799e1641",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_baecker.glb": {
       "file": "haus_baecker.glb",
       "group": "altstadt",
-      "sha256": "0863d0e86c5ff86cc39c4464bbad70b6cf58fde2e98004d4fff8f094a0879513",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "f2806f417e8e0d0a68e1c5148e751bd4c8d9562fac2cac3a694a5436fceaaeba",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_bar.glb": {
       "file": "haus_bar.glb",
       "group": "altstadt",
-      "sha256": "ab99d8f12ea0830b48632016ce5d22dee820f21a12cace3b61c71e4f8baf065e",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "ceb08317e13223084c82c17da8e0608329377c0f233991a85ce80f56f69982b4",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_buch.glb": {
       "file": "haus_buch.glb",
       "group": "altstadt",
-      "sha256": "bc3837e4acd030aeb5bbcb0576f0b209a0229850fcc7a20e3a2a46b97cc04ea2",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "94b66a0778b324559536bc060e7420d0d88048f9ba7f05d816360cd71f143fc6",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_durchfahrt.glb": {
       "file": "haus_durchfahrt.glb",
       "group": "altstadt",
-      "sha256": "7d3b2b024f31f43f269f4a99482d1e186f6e10087c57523e6dca2984984d7b18",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "39b4abdc44a7568a434457973f2e50e6629b1d53426507e318fa53b28bb017e4",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_erker.glb": {
       "file": "haus_erker.glb",
       "group": "altstadt",
-      "sha256": "83ca4f4c109c3aa5e69524ace88d79c494752ad3a1700a9a12471c762c04eea0",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "c0fb3d25bfdfd3d6bf39359eb0c66f8bd55c4dec25242a5655509791f8104bb8",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_fachwerk.glb": {
       "file": "haus_fachwerk.glb",
       "group": "altstadt",
-      "sha256": "c4ee6419526c0ce786a1912721d47f568992836407ee609353039ffe165ea45e",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "c9b8852cb46d3956bc8d6d6f4f17fce754b1baf58dc0ce241122bd6f7ca7d890",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_hoch.glb": {
       "file": "haus_hoch.glb",
       "group": "altstadt",
-      "sha256": "81f05e8448af7a1ef0a5ad894564f4bf9111d70401090fb42836424fe580f9fb",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "ca1e171ba241d62687aae43dbcdc8708a33ffa83e907a27ecd615066d389bd49",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_mansard.glb": {
       "file": "haus_mansard.glb",
       "group": "altstadt",
-      "sha256": "4c83dc6df9158c0272ff7ed612618f87cc058cdbb1c5ed5787ea7965ab933247",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "cdc3fb6c77d89f77a3e6e2d2736bba679a178f66adc3b849b7f5fd1169f154eb",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_schmal.glb": {
       "file": "haus_schmal.glb",
       "group": "altstadt",
-      "sha256": "ab611df5d744666a2c1996feaf53a9e84d2a5918f5b20b687510f5b78a1ad567",
-      "source_package": "neonpixel-altstadt"
+      "sha256": "5e9bc3cfba8f30e167708f4c240f882569128137e6fb65434badc5d67e6b6993",
+      "source_package": "neonpixel-altstadt-cozy"
     },
     "arbeit/rack_gang_modul.glb": {
       "file": "rack_gang_modul.glb",
       "group": "arbeit",
-      "sha256": "b1c80ee0ecc4bd9f4f3602b57550213b6282da5031090843fac4c6dcf725d5a7",
-      "source_package": "neonpixel-arbeit"
+      "sha256": "6e1498cbba8deb3b7232bcb8180d1c1c3906713a622c26987bdfaf25cac945c0",
+      "source_package": "neonpixel-arbeit-cozy"
     },
     "arbeit/rechenzentrum.glb": {
       "file": "rechenzentrum.glb",
       "group": "arbeit",
-      "sha256": "206cdfd529ebfa7092df92c952b5f4bd33747df686ef5438f6c75be188cea06c",
-      "source_package": "neonpixel-arbeit"
+      "sha256": "7f69df201661b4b83d8369ddfd17016fd438adf06c29d5412526a0aa67f0ab78",
+      "source_package": "neonpixel-arbeit-cozy"
     },
     "arbeit/waschsalon.glb": {
       "file": "waschsalon.glb",
       "group": "arbeit",
-      "sha256": "d806ea33e87e7235087b38a6d787c80ac62217e14e268a0b9034a22260ddde90",
-      "source_package": "neonpixel-arbeit"
+      "sha256": "8836b43a75be5bf86d8d3e35c1ac94a0e1e05cf4facab367be139b0259baccb0",
+      "source_package": "neonpixel-arbeit-cozy"
     },
     "arbeit/wertstoffhof.glb": {
       "file": "wertstoffhof.glb",
       "group": "arbeit",
-      "sha256": "028f7f4144012c124508a68768e01f76fffacac3e8d7982d5ef238a80db15d7a",
-      "source_package": "neonpixel-arbeit"
+      "sha256": "376238dd431045f24d824da51cc27a7274f2e024a504d2699a27c022e6bd8eb1",
+      "source_package": "neonpixel-arbeit-cozy"
     },
     "arbeit/windkraftanlage.glb": {
       "file": "windkraftanlage.glb",
       "group": "arbeit",
-      "sha256": "1c76d96302dad2ff53e3c28b2b9035bb13351ed29f22635584705871a05d0b71",
-      "source_package": "neonpixel-arbeit"
+      "sha256": "e9368e50d3284232ee8ab94f8a032826824ae3203b96c30384d28f3f7c1d54ee",
+      "source_package": "neonpixel-arbeit-cozy"
     },
     "baeume/ahorn.glb": {
       "file": "ahorn.glb",
@@ -243,56 +243,56 @@
     "bahnhofsviertel/hotel_komet.glb": {
       "file": "hotel_komet.glb",
       "group": "bahnhofsviertel",
-      "sha256": "8ec74e8f900ff593389f577eb7385a0b51fc0eba30782d7550824fc4ddadd6c4",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "4cf78adc78ffe181720950a2869a89b19c9dc494502139f826c70301fe649624",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/hotel_luna.glb": {
       "file": "hotel_luna.glb",
       "group": "bahnhofsviertel",
-      "sha256": "905f57561583ac8f92922691ee8b85009fdad312079a507811ef2809d49a1753",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "6cc88b9f14e917fb1d8ac6341b59428148bdb777f4793300d8cec6fa55c7e556",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/hotel_orbit.glb": {
       "file": "hotel_orbit.glb",
       "group": "bahnhofsviertel",
-      "sha256": "ca7b1d6f5ac1870603066e3d29ccf441a02aa74b97019b43e0c5f14a91051b16",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "0e5504129b48081352477d043afb45eafc98c47db65b90675755cdf393944a93",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/imbiss_zeile.glb": {
       "file": "imbiss_zeile.glb",
       "group": "bahnhofsviertel",
-      "sha256": "a30d8fa2ca18b8e31565b1173390fd3176e0e900a8ccb3f3613f55336a8fdc82",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "9634e410481cc4c6090ba34587f08e96f54e028d44dce7b6845d4cf642beb9dc",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/motel.glb": {
       "file": "motel.glb",
       "group": "bahnhofsviertel",
-      "sha256": "918b7f5f5ad48fd7ded3f50380c5e8a7daf63f82df663bcec5882f492dd1e804",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "4e252c7ba7a33b0be11defd85e41e1edab66b455bd2850e80c757f553946ca14",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/pfandhaus.glb": {
       "file": "pfandhaus.glb",
       "group": "bahnhofsviertel",
-      "sha256": "9e6554e9df9b9c3cacc1230e9db66f317fe9156429d4482e0be79dc61380f9fe",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "90cd62b3fb229b5350f353267ebc2ea073382f2a7993c7265f835f72a6c612fc",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/spielhalle.glb": {
       "file": "spielhalle.glb",
       "group": "bahnhofsviertel",
-      "sha256": "3f324d67f4558cbdeed86acc38038c0045ddec748ef4b0f294008305c81c9586",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "d43b2f694b9be18cd08fa253292e813e53c73ef242b68d56448e2de67405d157",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/taxistand.glb": {
       "file": "taxistand.glb",
       "group": "bahnhofsviertel",
-      "sha256": "5016b33860ddda6112c7e0f235a205211c8686344a5becc0bf3cd4550e7e49a7",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "acdd3d5f52ebdd15440aef5b958c766d2326fe8986ce0a5ead87b47fe8f6f3a9",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/ubahn_eingang.glb": {
       "file": "ubahn_eingang.glb",
       "group": "bahnhofsviertel",
-      "sha256": "94a059ee4df207d0286b6617f2928fa197768eb27001581d1acf9e0d95d563a0",
-      "source_package": "neonpixel-bahnhofsviertel"
+      "sha256": "a3454c090b678bc8f6007676b6dd84b535fff2ffbdf0f6bec16e75f1e486dcb4",
+      "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
@@ -1005,206 +1005,206 @@
     "broadway/insel_flach.glb": {
       "file": "insel_flach.glb",
       "group": "broadway",
-      "sha256": "858c6b8b7bcbd42a35a8b2688725813d2b40d7733b2beb28e2fd9496bf995d37",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "19abaac8cf139db4d4f7ca3d92c9d42013170be67368dec13528c6e835d1a6e6",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_flach_l.glb": {
       "file": "insel_flach_l.glb",
       "group": "broadway",
-      "sha256": "e048be475f19517181fae980b91de235684d04e5ef3b2a0c1a430409ad18e572",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "45f1672c3263d44df92f76fd5ec240443ab5fb9ee67d7d385c7ac644a3b1e87b",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_flach_s.glb": {
       "file": "insel_flach_s.glb",
       "group": "broadway",
       "sha256": "1e0f8b9fe3937120129df278bf83152da76d658fd7e4e8c8b3517345a3fa1f15",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_flach_s_l.glb": {
       "file": "insel_flach_s_l.glb",
       "group": "broadway",
       "sha256": "dd499218024efad8979d669ab0cefb3d317991595e725ebd67ad1c37b8509e9a",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_l.glb": {
       "file": "insel_keil_l.glb",
       "group": "broadway",
       "sha256": "81e7484afdeafefddbd18dd0ae5945949590d82f5732ef2eb527e9731bad3286",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_l_l.glb": {
       "file": "insel_keil_l_l.glb",
       "group": "broadway",
       "sha256": "1ef2b137397d15b188dbb3378d7f10d587dbf099524bff512010dd92489d1902",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_m.glb": {
       "file": "insel_keil_m.glb",
       "group": "broadway",
-      "sha256": "2f52dad9ae26d4bb24980332c0de2881ecb9c26e665ee4c10da6b6cb409fb671",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "1ceea2f21580d15151fb94201cf5399e50db6b87df9d195a0d63a889a746b593",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_m_l.glb": {
       "file": "insel_keil_m_l.glb",
       "group": "broadway",
-      "sha256": "5cdadcfdd2636fc5d428dae994405ebffdc83e239acbc98a77c9895352bc1429",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "b03885f79cf919f930f42fa2f532adbd1c7f00b68beab4a8ee0dc5db583e8550",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_s.glb": {
       "file": "insel_keil_s.glb",
       "group": "broadway",
-      "sha256": "f867bdaaf9bd6e95f30295054c2dcae401fa8e9422b9c607abba80d78b6fa456",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "c86f44bdeb18afe18c3659d2a94dc8ef78e04a2a8cd7649b589366296693c7ed",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_keil_s_l.glb": {
       "file": "insel_keil_s_l.glb",
       "group": "broadway",
-      "sha256": "818ec027951db66da94320771cc4904792dbae3c8f417589bbd5c06237924075",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "44d1a76c53b4fa46849a024f60c7a88d34fd55d12123e1d54e25f407d4f8293f",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_a.glb": {
       "file": "insel_spitze_a.glb",
       "group": "broadway",
       "sha256": "d6adb10fb086c65d9d1dd7104437537e5e288e6514ca97522d3d8d7a44c07bf8",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_a_l.glb": {
       "file": "insel_spitze_a_l.glb",
       "group": "broadway",
       "sha256": "2f595c5fd7356786678c7fa41907eba8de50a909a4b6d56e2d7994d60879a6de",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_b.glb": {
       "file": "insel_spitze_b.glb",
       "group": "broadway",
       "sha256": "8a6c627bc42b4685bd105ec6b78b2c5deab518eeb7606cdc81acd1632ef2aa9d",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_b_l.glb": {
       "file": "insel_spitze_b_l.glb",
       "group": "broadway",
       "sha256": "ed1c8d811c9c38f9673d06f5ef9582309fe6b9b8ede4322fd19f1696f6382cc3",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_c.glb": {
       "file": "insel_spitze_c.glb",
       "group": "broadway",
       "sha256": "06ee0788b7f773c553f319117b6dadb31e18fee51d0df054c536c0a8b8e81caf",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_c_l.glb": {
       "file": "insel_spitze_c_l.glb",
       "group": "broadway",
       "sha256": "948b668a3d6638f37dfa85225d990cb1da98385e4a463a62fe6ddaea38397123",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_d.glb": {
       "file": "insel_spitze_d.glb",
       "group": "broadway",
       "sha256": "3bdb1bd2f01bef83dacc5159adb1e2785aa8910061e5ca5c46acdcc852aa6b07",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_d_l.glb": {
       "file": "insel_spitze_d_l.glb",
       "group": "broadway",
       "sha256": "34abbe8eb1a28498bf6ace6899e2878085a378aa38a804ca602ae8a700f57b57",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_e.glb": {
       "file": "insel_spitze_e.glb",
       "group": "broadway",
       "sha256": "28ae51a97317b7a219ac6885757b9ce9740a69c4b2fd3cdfb35c7c74c021c8a0",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_e_l.glb": {
       "file": "insel_spitze_e_l.glb",
       "group": "broadway",
       "sha256": "9b7791dd6050a34a61d1c7287671a4ca2a85308f3875e414b782101b627bb1f7",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_f.glb": {
       "file": "insel_spitze_f.glb",
       "group": "broadway",
       "sha256": "b42b324015ece12d28b18f2913e2165fee2222659b7dfa25a0a8758e53614014",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_spitze_f_l.glb": {
       "file": "insel_spitze_f_l.glb",
       "group": "broadway",
       "sha256": "5fd0f258cc65bcfe1c003bf0f67ea546757bd51c5565cf8a7b72439b1fe74e6b",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_l.glb": {
       "file": "insel_trapez_l.glb",
       "group": "broadway",
       "sha256": "8ebdcde848469403e07ecd0a1e0dc13d7a7d8f7d32caa6b0c08c674aa18ce169",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_l_l.glb": {
       "file": "insel_trapez_l_l.glb",
       "group": "broadway",
       "sha256": "65161ebaa8ea3d676abdeccc36069a3902848fdf8d131637a1fc1d09a779506b",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_m.glb": {
       "file": "insel_trapez_m.glb",
       "group": "broadway",
       "sha256": "a17ed6cc46c54537ae3175a073dc2d6d3cb7ffaefe981c7df6b2c3d9ac3f750c",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_m_l.glb": {
       "file": "insel_trapez_m_l.glb",
       "group": "broadway",
       "sha256": "9f4f9c788223e0a8c97188ab619138f2d06e7984452d06ed75cd92c0902bc4c4",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_ms.glb": {
       "file": "insel_trapez_ms.glb",
       "group": "broadway",
-      "sha256": "f44530a6635365bd86bd2e0cf6c1e15506e8608ed9bd088aff53cbdef1de389b",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "67f96519ae00b501ff26b5f0b45b3742a225a09cfb2779eaf4a41a3183b3284f",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_ms_l.glb": {
       "file": "insel_trapez_ms_l.glb",
       "group": "broadway",
-      "sha256": "21ec3e7bd81fa4ed74ca52ea6547e38ca02426a84421ac578eea99dc8dd199a0",
-      "source_package": "neonpixel-broadway-inseln"
+      "sha256": "a5d6e8a2f535d5521aa6e609342d6c098d47f4fe8a194e379cf82b1c6e971f5e",
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_s.glb": {
       "file": "insel_trapez_s.glb",
       "group": "broadway",
       "sha256": "7a7c2815e99a0f7e566882e148e315181a60f8c59f2b969d0a3cdc0e68095488",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/insel_trapez_s_l.glb": {
       "file": "insel_trapez_s_l.glb",
       "group": "broadway",
       "sha256": "b58c74b0922b9c0b3eb2a0581f28cd52cb7e252b6f0799f910265f96ba5b0394",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/werbetafel_10x6.glb": {
       "file": "werbetafel_10x6.glb",
       "group": "broadway",
       "sha256": "d24407cf8d8459110e5a226c086d5aadf3e991030b4df05290d79ec73a9e7f09",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/werbetafel_16x9.glb": {
       "file": "werbetafel_16x9.glb",
       "group": "broadway",
       "sha256": "263baa713df5c6b5193b533d55e3ae3dd4ab9cae181a4f904304664346ae21fa",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/werbetafel_24x12.glb": {
       "file": "werbetafel_24x12.glb",
       "group": "broadway",
       "sha256": "209c7d06098401f70746c45500315617399561686127d475472c85d6b5839a36",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "broadway/werbetafel_6x4.glb": {
       "file": "werbetafel_6x4.glb",
       "group": "broadway",
       "sha256": "b678d47496e8b45df902979b01e460b5a7b5d4371b619aa498a882c9d4a79734",
-      "source_package": "neonpixel-broadway-inseln"
+      "source_package": "neonpixel-broadway-inseln-cozy"
     },
     "bruecke/velabruecke.glb": {
       "file": "velabruecke.glb",
@@ -1335,86 +1335,86 @@
     "campus/campus_tor.glb": {
       "file": "campus_tor.glb",
       "group": "campus",
-      "sha256": "cf8bc10e592b35c7f604687442ae5c48d291abbd2acf230174aba63100fc0749",
-      "source_package": "neonpixel-campus"
+      "sha256": "f7fc0ed1233b4d7994eb59e966cae8b03ec06adfd8847b9535436fc9343886cc",
+      "source_package": "neonpixel-campus-cozy"
     },
     "campus/hoersaal.glb": {
       "file": "hoersaal.glb",
       "group": "campus",
-      "sha256": "252c3fe25ed4d00c8025e9f35552da6cf4c0ffb0825508d0bcc924d2c4386bf3",
-      "source_package": "neonpixel-campus"
+      "sha256": "388b7d4f76f5c2a8053176ea91ec9abe49bba160a05e52cc82c2daaa87aa8f54",
+      "source_package": "neonpixel-campus-cozy"
     },
     "campus/institut.glb": {
       "file": "institut.glb",
       "group": "campus",
-      "sha256": "f49ba9241249ce6711b70adf80fa1d1db80d447fb84128ad8d5ae53fcf845ec8",
-      "source_package": "neonpixel-campus"
+      "sha256": "cd7d42a0f8681a4ae6ca9b391c05d4eaf7a63373fc1b3cf27d59247b4bf3300b",
+      "source_package": "neonpixel-campus-cozy"
     },
     "campus/mensa.glb": {
       "file": "mensa.glb",
       "group": "campus",
-      "sha256": "2cfb0959ec0ca7fb59bfdcdb8b26df8e186e2c092232aede96891290dd971742",
-      "source_package": "neonpixel-campus"
+      "sha256": "c493f97f7d91dc654dd47179e8a90dc632d37364dfcee8a00f92f9f5ad16c860",
+      "source_package": "neonpixel-campus-cozy"
     },
     "campus/wohnheim.glb": {
       "file": "wohnheim.glb",
       "group": "campus",
-      "sha256": "2e96cbe4e4a3b780d219db5f700c244a490635c34094ac568c658d7d784603b5",
-      "source_package": "neonpixel-campus"
+      "sha256": "3f5ff111bc3a0bcf3e30a75b38670b2b447ccf3a37ff11fc32601898c7c0c189",
+      "source_package": "neonpixel-campus-cozy"
     },
     "chinatown/dimsum.glb": {
       "file": "dimsum.glb",
       "group": "chinatown",
-      "sha256": "6dfffc33968e931b9b836297102ba3bf2bee18865486023ec87df48ee177dfc2",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "a9d655ea884587fe3e3d8cbcc366bb24d5a97be3d4420da8716f9e88593eff89",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/kraeuterladen.glb": {
       "file": "kraeuterladen.glb",
       "group": "chinatown",
-      "sha256": "34b21678315d47f021b34edfbef2f771049b327db3a42fd1c403db23c5fedd43",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "a7cc9049de42a6f16ddef74a32d2224cb59541e359c0eb9687eae8d904cbb4da",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/laternenkette.glb": {
       "file": "laternenkette.glb",
       "group": "chinatown",
-      "sha256": "c63e82af245067786920b941bf6e90ac7aaa7f349eed808be5864e0e38be56fd",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "c4dba26d8928d4de3c027658b080f2608f7375463b5de82561e0cc3593a79dd9",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/marktzeile.glb": {
       "file": "marktzeile.glb",
       "group": "chinatown",
-      "sha256": "ab970ac2895b66c19ae17d7643a10ae89d914bb8b1032e3003745d302a9b32f7",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "e90b830bc769a2fa191c6859e28b5ba247bfd0029a10820162cbcfb14b961b0e",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/pagodenhaus.glb": {
       "file": "pagodenhaus.glb",
       "group": "chinatown",
-      "sha256": "1076fb3fa75f533f332558d6a2c6973bccbf61b10b99cdcd4ceee5889e549e68",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "5d439050955d7df23e5a7f30f68bdb36d492c35558fb2d4774931445312e06bc",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/pagodenhaus_hoch.glb": {
       "file": "pagodenhaus_hoch.glb",
       "group": "chinatown",
-      "sha256": "5283624c5152979f453a5241a157caffd591ec04377f5d83e60bd8f76e4be64f",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "ce622ce2ee25754d90aa16b087d203c70d80a04c147710a56d723c3196b93e72",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/paifang.glb": {
       "file": "paifang.glb",
       "group": "chinatown",
-      "sha256": "1947424fd378689636f7640802a193b51ab647774624e3a99d5d4e6f582b225c",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "505707a259b49172f5c3e83f7a8895f847ebc3dea5be9471b8c0b0bde45d2be5",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/teehaus.glb": {
       "file": "teehaus.glb",
       "group": "chinatown",
-      "sha256": "c0946d07ab95a1cb77e9a0f550f9c0b1cb4ca55d442d58124f01aae4a2a5cbc5",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "443925c5d57dbd0934d8a9e84896fd3ba1c8a802bb22cfb5274f132521d94352",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/wohnhaus_schilder.glb": {
       "file": "wohnhaus_schilder.glb",
       "group": "chinatown",
-      "sha256": "b4c6f9618e4d01016aa7e75a1658aa8d59a69efcec312e33902e4f98ec41bd07",
-      "source_package": "neonpixel-chinatown"
+      "sha256": "f8d87f6d2ed17ba3e99c5b51cede5758dfac398b2bfa52b205c85db0d1763943",
+      "source_package": "neonpixel-chinatown-cozy"
     },
     "dachbausatz/antennenwald.glb": {
       "file": "antennenwald.glb",
@@ -1557,26 +1557,26 @@
     "freizeit/boxhalle.glb": {
       "file": "boxhalle.glb",
       "group": "freizeit",
-      "sha256": "070445438ca71e81d31b2fa164c8b007fcb6bce97e0f5d4fb5eb511ec280552e",
-      "source_package": "neonpixel-freizeit"
+      "sha256": "b2fcad466d5c0f44c174f50ea98e6b63bd00e5d2152b0e1a0577d4074e3b92fd",
+      "source_package": "neonpixel-freizeit-cozy"
     },
     "freizeit/fitnessstudio.glb": {
       "file": "fitnessstudio.glb",
       "group": "freizeit",
-      "sha256": "5e3f67a684677c43dc24310a5e2736a9927293ccdc40bc1b123d677504bbbdf5",
-      "source_package": "neonpixel-freizeit"
+      "sha256": "3e6774d8f6cb6ff56316c0df46ec2f90a704c3e358cf2f71cf117f1e4b96c553",
+      "source_package": "neonpixel-freizeit-cozy"
     },
     "freizeit/hallenbad.glb": {
       "file": "hallenbad.glb",
       "group": "freizeit",
-      "sha256": "562e68ab40b9d6aca782a9945a08615775e5723edad16cac79b3528d8e371bfa",
-      "source_package": "neonpixel-freizeit"
+      "sha256": "0b826c63d32686d531d55d5d017f206fa50b329440864eba4856db4e961772cb",
+      "source_package": "neonpixel-freizeit-cozy"
     },
     "freizeit/spielhalle.glb": {
       "file": "spielhalle.glb",
       "group": "freizeit",
-      "sha256": "0c95bd94d20314d0e95f1edf591531955558cef099fa2ce98951dad7f0dc6454",
-      "source_package": "neonpixel-freizeit"
+      "sha256": "9a4f1ed415ae16b4c922d7167fa731a90bbe3179cebf2de8aed531602a7addc3",
+      "source_package": "neonpixel-freizeit-cozy"
     },
     "gras/grasbuechel_kurz.glb": {
       "file": "grasbuechel_kurz.glb",
@@ -1665,110 +1665,110 @@
     "haeuser/bungalow_modern.glb": {
       "file": "bungalow_modern.glb",
       "group": "haeuser",
-      "sha256": "619830e9d48ff52be3e299a8f9a5c0d45ddeadd08ce7d01972a7e39fa2e9c2ef",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "feac8395018bb8a1194a800472b2a9b6bec43dde7ec6c1e42130eea248aa87f8",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/flachbau_backstein.glb": {
       "file": "flachbau_backstein.glb",
       "group": "haeuser",
-      "sha256": "b4defd09d860311af7f32e8358777975792262698ee444d2ea44318b585f522b",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "894dbec037c567403da6229d11b8f127b625b3f7dc5f6ef0c52c7e1a5a0f6c2e",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/flachbau_holz.glb": {
       "file": "flachbau_holz.glb",
       "group": "haeuser",
-      "sha256": "30b9ae6b289f86aee67d478f83a5c0e1d421fe3913217396f29a96d4b1eaaad0",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "e6a542f411ae29a99a703326024c1e1f1f09971e73e97111e1bbcef2122d92fb",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/flachbau_neon.glb": {
       "file": "flachbau_neon.glb",
       "group": "haeuser",
-      "sha256": "c6a4a9dc943c7ecd4c47ce2b4719188859d0007b29383e9abad9a595f77286c8",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "b79cde0935caf716cfa27d0c9366d689fa538b0999d3757ba808925eaf019c4d",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/holzhaus_klein.glb": {
       "file": "holzhaus_klein.glb",
       "group": "haeuser",
-      "sha256": "d70d956d60279f891059139e05d4bb4dbd227f54762324b97eb94e3b2c53f8a2",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "bb3a8a398626f00ba8ca853ad5bbc45b7a69d1e8a6238e17c41cc38b646563f0",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/landhaus_holz.glb": {
       "file": "landhaus_holz.glb",
       "group": "haeuser",
-      "sha256": "b3dd4f6e409b9297edec477747be5365bf17d93b9b29dda675e4680ea5425131",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "6a3641e80ff7d008452441b37fc39724ce6bd9e2aa5dc6685f78057374452dd7",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/landhaus_stein.glb": {
       "file": "landhaus_stein.glb",
       "group": "haeuser",
-      "sha256": "01ed4c91f60a7ecc20a91c7647356363d7e537cc2c7084400f362abc5155d621",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "7b70b194ddd105f1a33265156afb1def57d74fd8af8ae537ef7c156445c3a261",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus2_1.glb": {
       "file": "reihenhaus2_1.glb",
       "group": "haeuser",
-      "sha256": "d0e2202785964ef28393bcf504137c0edab71102ad305ff8e84ed26c1f1e9658",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "3bed7731cd3f8991eb3157fd1ea2726230d6f9ee97e1058ba1989a086685d0a0",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus2_2.glb": {
       "file": "reihenhaus2_2.glb",
       "group": "haeuser",
-      "sha256": "d70fe50d8f5fdf17c0db92cf75a033cfd68a0d6a7db7e3390e88ed8169d3bff9",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "c5e4f4b8bf3494d9ee7b3e2d074216f2e9c756913b2ca2e0212321d02546aa10",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus2_3.glb": {
       "file": "reihenhaus2_3.glb",
       "group": "haeuser",
-      "sha256": "9f4ba522a60d5fbf7358b073529930d573bd6dbcb70ee84df3d1a38d2e8f14cc",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "45dfed512b338c8235acc1f1263cfd1767039bf8f0a698990ebb02697183b3d9",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus2_4.glb": {
       "file": "reihenhaus2_4.glb",
       "group": "haeuser",
-      "sha256": "c375146b1187e159e6c88ac3be88a2983f77f79d1878e96cdd231adff3c924f4",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "e5fc58cc333fa7539636d98e860eb5e3ea7d4d5312f649e0dce28a58b048cfeb",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus3_1.glb": {
       "file": "reihenhaus3_1.glb",
       "group": "haeuser",
-      "sha256": "0d06dd1bb14deadb090a5e2d57e75d095e49dd4cb80dc8f452c67a67749ed5c3",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "58daac3775541067537aa774d1d90c234b8ac78d76dbda0d5c2a069dc19c5d1f",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus3_2.glb": {
       "file": "reihenhaus3_2.glb",
       "group": "haeuser",
-      "sha256": "d2584b356b7dcf1efd4e2f82fb474e88ebdb75194fe72bab82e70097329ae31f",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "1f946536574bc6b6b26e2163c22f4f0076d1270933f4ed11034d6692ae694587",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus3_3.glb": {
       "file": "reihenhaus3_3.glb",
       "group": "haeuser",
-      "sha256": "677ed48ddb3a27defe30380a84d1c6aad6f852f2251ca2ba3a8e96f2ca079456",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "831631aee1ef581f1faaaca3d0ee652a3f9c4192bab16219a060588bb894c9f1",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus3_4.glb": {
       "file": "reihenhaus3_4.glb",
       "group": "haeuser",
-      "sha256": "bde5439a97b7055c11b4b237459f5d03a1fb8b3d9501d373a8fcff67cbb41e8c",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "9e6e235e9ed823317fc8c8b14f7ca133a284013d27b3778bc716a7e70d46650d",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus5_1.glb": {
       "file": "reihenhaus5_1.glb",
       "group": "haeuser",
-      "sha256": "ea586b4e628433476be39f958836611d027cab75d9992552bc095a3d7c88237c",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "19ef48684fb19427521994ba51af86d3441ba3ff05bf711fd39a083afcbd602b",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus5_2.glb": {
       "file": "reihenhaus5_2.glb",
       "group": "haeuser",
-      "sha256": "754b51779e810a0233c26b4571797389ccda52e76df0b5b05653e03cae1774ea",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "7a4c45d1d6e8e16663eaf5346a7727b090c84dcc4463e60922bb3cc86678a625",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus5_3.glb": {
       "file": "reihenhaus5_3.glb",
       "group": "haeuser",
-      "sha256": "213865b6bdd1d9713a805de927aaaf850b006e44ce737b043fcd5ce3e93c3640",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "5538d40d5c8cac27cd598645c064b0992dd1a676be459ce4baea1a43f2d54c0d",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/reihenhaus_1.glb": {
       "file": "reihenhaus_1.glb",
@@ -1797,212 +1797,212 @@
     "haeuser/stadthaus_laden.glb": {
       "file": "stadthaus_laden.glb",
       "group": "haeuser",
-      "sha256": "b4c721408934d5527cb9ea15d0d8727bc3413b36157474160e46512a687f6f45",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "0d04d202266776e78ec2b7462deb930eb89a8080c127a531ea0c8d5d1acf9827",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/stadthaus_wohnen.glb": {
       "file": "stadthaus_wohnen.glb",
       "group": "haeuser",
-      "sha256": "bf24cf889bcbe82363da618313524f016735f1a39f1d71a5fd5bdf214744a7f9",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "80617df94eaedc338d9d2dae43a50d82a7b7971249e52de6a8c3d313eb1f38d6",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/veranda_backstein.glb": {
       "file": "veranda_backstein.glb",
       "group": "haeuser",
-      "sha256": "6217413c83b1abda32e27b9566e49b8c7df84226ab951cd2631d496a21302d91",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "426865405897b0ea2ace68c96261860847da39f45829970ccf8fca1dfbda03ea",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/veranda_holz.glb": {
       "file": "veranda_holz.glb",
       "group": "haeuser",
-      "sha256": "a68e15a1243950e8eb1fbe397442b1bb2f4d2cee8cfed8b96b9a5321b65c4d98",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "fc844149857d584ab53ae06e26edec5662f289f28f50cf97f77cc3dca1ff5d25",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/vorstadt_garage.glb": {
       "file": "vorstadt_garage.glb",
       "group": "haeuser",
-      "sha256": "f31a9e9789131e09913e4faca2a240a52a58df813d1ddc94078950d07c5ae5c9",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "b9bdaa147913f76c8438456b22c76e0620cb1ff9e96e9cbf741b64215aa4e7b7",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "haeuser/vorstadt_wintergarten.glb": {
       "file": "vorstadt_wintergarten.glb",
       "group": "haeuser",
-      "sha256": "9df4f58b5758330037f42ce80d4371aba326c1a4efd537a747697a3d7dd62746",
-      "source_package": "neonpixel-haeuser"
+      "sha256": "9aa7a39dd53fcb9c992d4f10d638091bff77310c90861bcea17a91ed3ca29274",
+      "source_package": "neonpixel-haeuser-cozy"
     },
     "hafen/container_20.glb": {
       "file": "container_20.glb",
       "group": "hafen",
       "sha256": "74c99d0389bdac170d81a41a6aba29c37d7745cb7b64e4f3292922eee87dadd2",
-      "source_package": "neonpixel-hafen"
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/container_40.glb": {
       "file": "container_40.glb",
       "group": "hafen",
       "sha256": "36f1bf3df07050f3c22199914a6a4aeae247e38108901ffaafc6e264af979b83",
-      "source_package": "neonpixel-hafen"
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/container_40_kuehl.glb": {
       "file": "container_40_kuehl.glb",
       "group": "hafen",
-      "sha256": "c23d0707e07bbf1dbe5f9dbb179d7ae61c4d6d5903ea034892476aac19ab5c7f",
-      "source_package": "neonpixel-hafen"
+      "sha256": "83c520e6a71421d1700dbea7a6efdf0c2c6fa75ab9257ef523e803c78c2bdc79",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/fischmarkt.glb": {
       "file": "fischmarkt.glb",
       "group": "hafen",
-      "sha256": "a1badca2b6da75b5541259bf6d680d2ef2b463cf8569f7a290713ccc1b4cf56f",
-      "source_package": "neonpixel-hafen"
+      "sha256": "42b84985f1b17254990912e853a243bfee86db5f40c819abdc3a51738e4dce79",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/hafenkran.glb": {
       "file": "hafenkran.glb",
       "group": "hafen",
-      "sha256": "8c7ff4ba57e9273076510c729c9f4ed6f9f872200816f9d316325980c003ce2d",
-      "source_package": "neonpixel-hafen"
+      "sha256": "2d8866cb6b772fc1d4f46bba12a7bfadc42ecb75ba2d009a45fcb6438b16262d",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/hafenmeisterei.glb": {
       "file": "hafenmeisterei.glb",
       "group": "hafen",
-      "sha256": "bf2c50f9abca0e2a167e3316d09bad43ee36ff163b00f04a34c85d91b1f01df3",
-      "source_package": "neonpixel-hafen"
+      "sha256": "1eaeb9a18b8759ace6b03df7cf1fe5e4993eb93d0e208c6c14982dffe62eeedb",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/kai_modul.glb": {
       "file": "kai_modul.glb",
       "group": "hafen",
-      "sha256": "a6c7bd5c81868b633aa73d081fe3170a6d371f555e628ba4da6a2358dceb9b95",
-      "source_package": "neonpixel-hafen"
+      "sha256": "72bf5b0ecf0c551ca33b59b7b20a8ca75b14a832690aec9671d85b87d62d8ec7",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/kuehlhaus.glb": {
       "file": "kuehlhaus.glb",
       "group": "hafen",
-      "sha256": "94ed22137ca71031320f16f0761462432938c3a426ab780c25ca03da287b2398",
-      "source_package": "neonpixel-hafen"
+      "sha256": "1dfd8dcf158c09081658695c3abdc813b252992ad2e4d9a479103101c691d0eb",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/lagerhaus.glb": {
       "file": "lagerhaus.glb",
       "group": "hafen",
-      "sha256": "aa0aa677a67d1a736594bca0d83e5cce0a67468773ce75fe0d491f2ed1c8c6f8",
-      "source_package": "neonpixel-hafen"
+      "sha256": "edc38bb76ab75bc7e1e205e33b562411343969fe491d1839e40cca788a91d3e8",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hafen/schmuggelboot.glb": {
       "file": "schmuggelboot.glb",
       "group": "hafen",
-      "sha256": "748333e14c56697425e9e7ed15a781ab90e4c838a8af0a2703e526654a651f59",
-      "source_package": "neonpixel-hafen"
+      "sha256": "0174e583c5f49e1d466c2c57b03fc2f3a937d2bb52966f45024a22593f99027f",
+      "source_package": "neonpixel-hafen-cozy"
     },
     "hinterhoefe/garage_box.glb": {
       "file": "garage_box.glb",
       "group": "hinterhoefe",
       "sha256": "761db01a0b5edbf8b6e9a16ff25d754ad8482c84aa14b09d33737d2b733ebeff",
-      "source_package": "neonpixel-hinterhoefe"
+      "source_package": "neonpixel-hinterhoefe-cozy"
     },
     "hinterhoefe/hinterhaus.glb": {
       "file": "hinterhaus.glb",
       "group": "hinterhoefe",
-      "sha256": "92b6ac77616c0ac95fcd95326c03edd3ef4107d17d35ac2c5129fa3735144838",
-      "source_package": "neonpixel-hinterhoefe"
+      "sha256": "0f4ca003bef524f4c9de22468b9be943b03ea46cd7da6e9f9ff71921f85a11c2",
+      "source_package": "neonpixel-hinterhoefe-cozy"
     },
     "hinterhoefe/hof.glb": {
       "file": "hof.glb",
       "group": "hinterhoefe",
       "sha256": "d1dd78b79126adefdb7bd8793c4903628a3f26e25109b0cde0a19cdae4eb1462",
-      "source_package": "neonpixel-hinterhoefe"
+      "source_package": "neonpixel-hinterhoefe-cozy"
     },
     "hinterhoefe/werkhof.glb": {
       "file": "werkhof.glb",
       "group": "hinterhoefe",
       "sha256": "de23981d657051f9ed5e8be757e693659080742a9585ffd5592376502ed1e7a8",
-      "source_package": "neonpixel-hinterhoefe"
+      "source_package": "neonpixel-hinterhoefe-cozy"
     },
     "hochhaeuser/artdeco.glb": {
       "file": "artdeco.glb",
       "group": "hochhaeuser",
-      "sha256": "4f1a418ae391bfd38e8265edd7e09097651ffbe177c376da099b521b645c2e3c",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "b0d030404ed871049d9bceadd646ff3252b29ab7b1522d465ae1718cd379edec",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/buero_glas.glb": {
       "file": "buero_glas.glb",
       "group": "hochhaeuser",
-      "sha256": "d59705a3ea570c9f690f74568d5dd7754a55ff76e00accc9d3cd8fb091998dd0",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "953a8c22e4ae64badc0cff44fa7bf5c18f6a624570093745447396ed1f8385f3",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/hotel_neon.glb": {
       "file": "hotel_neon.glb",
       "group": "hochhaeuser",
-      "sha256": "e5f5d7ee93f19107a4945aa0b3f7907ce8b1b1fa8b8156c52572c0245a935859",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "b6af56c84318010980fd8c9ad5cdf2d174f2c1b591de89e401059fb85ecad7ee",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_eck.glb": {
       "file": "mt_eck.glb",
       "group": "hochhaeuser",
-      "sha256": "a500fac0449287aad11e92022baeb837778b580886ed364bef4e139ec5e6bfe9",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "c80cbf82e3815008e987663a1ff39d1f39cfcfd6ba3e0f0889f282b9dbc2c154",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_kasten.glb": {
       "file": "mt_kasten.glb",
       "group": "hochhaeuser",
-      "sha256": "3a3c32922083cadea57e72dc841bbc91ea08206c2baaa15d0e1ebe011321b1ab",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "0b6d9ce3d3535c25c128499d51d8dd93250b099e787be5d615337e0cd87a3891",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_loft.glb": {
       "file": "mt_loft.glb",
       "group": "hochhaeuser",
-      "sha256": "8b99c5e605bdf9ee6c07ace63f5a42c545923a0d6d34ddcdccbf54c7aac116d8",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "73727e97f58448a5e77ea23f542bc891f582a591eb335fc924b1ec9f5daa2e3d",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_nadel.glb": {
       "file": "mt_nadel.glb",
       "group": "hochhaeuser",
-      "sha256": "27acb321796c0d0802b2e74d9b74a9e8e12e086e0a8914b76ff35c16aaf29b1b",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "54b4fd4bc7ed41cc4f7ffb65f4b847c926ee2efc885f011bbae788a2b2cdeda7",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_scheibe.glb": {
       "file": "mt_scheibe.glb",
       "group": "hochhaeuser",
-      "sha256": "3ad5dabc22fd64dde32bcd7eaf2616e1b06fb741dc67259dab0f0dcf0ce8f1a6",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "5aee30335bc8b8bdeae22b14016b49e2cadfa70be955747416a8f7dca631f0c6",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_schmal.glb": {
       "file": "mt_schmal.glb",
       "group": "hochhaeuser",
-      "sha256": "f012ead88d685f7a5f2ca05212f0d55ad6c0586c0e6f770a3f0cf0a75349fd8c",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "4b8096615958ec43465f160b3d3555c5511f93cddfb51b383f5459f753e9dee4",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_stufe.glb": {
       "file": "mt_stufe.glb",
       "group": "hochhaeuser",
-      "sha256": "8458dc171536f27e23a4683122deb5c9385327338dd270d376d89ccefd29c69e",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "1db2ca2af17e3a1d39f29c2319b3a1f3114ca62a3044480267d8886eab1e75bc",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/mt_wohn.glb": {
       "file": "mt_wohn.glb",
       "group": "hochhaeuser",
-      "sha256": "d7d460a312cbc13c43e24534e885e4cdac2653f35c4d88fa8c4596dbf74e6023",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "f38ca520d98100f2f2ed4ba981ea971d93de0f6bdc31260bf9e39390d33ee15b",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/podium.glb": {
       "file": "podium.glb",
       "group": "hochhaeuser",
-      "sha256": "c01f7686fbb3157728bc22d01a9b82c6af7dabb410e20a0ea64b3b70d3337246",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "3c372473b670dd0d0cb5729f5a58b0d7d80041bf475e78959f9e0ac02295d560",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/schlank.glb": {
       "file": "schlank.glb",
       "group": "hochhaeuser",
-      "sha256": "5bff1e489b530b7964b81c4f5f09f190b1147b9c5ef31827658319ca94d051b4",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "9d86f5e530f7897be32874456b53e83033702e21cb71ce03322790f4d10948c9",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/versetzt.glb": {
       "file": "versetzt.glb",
       "group": "hochhaeuser",
-      "sha256": "d62a697d19f918985d8b7375666a4494325ea51527cd9a924ce4e053e61abf32",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "6d4c636e62f81cadd0dde44cea1738b5c7892f18b1bf370e56e1884b9e30d5a8",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "hochhaeuser/wohnturm.glb": {
       "file": "wohnturm.glb",
       "group": "hochhaeuser",
-      "sha256": "200854c718d0c64fd9543274472f12243faa3174217e9ce28b8df4c05c73b627",
-      "source_package": "neonpixel-hochhaeuser"
+      "sha256": "047739c28953524b6e218e15c39a83263143905f8ddfbcaeeeb34742847882b2",
+      "source_package": "neonpixel-hochhaeuser-cozy"
     },
     "industrie/chemiewerk.glb": {
       "file": "chemiewerk.glb",
@@ -3867,176 +3867,176 @@
     "koreatown/bbq.glb": {
       "file": "bbq.glb",
       "group": "koreatown",
-      "sha256": "a1e1b2a3a9cc535a8d1818c86d0b09ee3e9ab49a21cd859bd00442f67b32d201",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "681ea7884d2438f025070e2840f0c3e20367558a2efaa0ddf5662e9f2947e8c9",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/hanok_tor.glb": {
       "file": "hanok_tor.glb",
       "group": "koreatown",
-      "sha256": "e401c479ee4f3835fbbfebdee2c0da5cd1b2965ab3a4da8ed0fe6501718098cf",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "7ec34674443ffc0aff9583bf63d6101eb1aeae8f8d154b79744a99941b53cfb8",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/kosmetik.glb": {
       "file": "kosmetik.glb",
       "group": "koreatown",
-      "sha256": "7b7490cb770c437ce36e771a995bd1489d8573e4c5d9b110b5e810320a02bd70",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "e2790f9b21c8de9f29dd5aef6924cfad95da7e224a90d886cfdb3a1ea9b912bb",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/noraebang.glb": {
       "file": "noraebang.glb",
       "group": "koreatown",
-      "sha256": "e26c87b07a8bbbd72873dfde224286b9e031d90a459fd46a7e7bb9c6fead4b9b",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "47d7a14bbaa661a5ff211d487b252a9509cc8ca86026508614a80867847aa0f4",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/pc_bang.glb": {
       "file": "pc_bang.glb",
       "group": "koreatown",
-      "sha256": "e59ac1853832cb54d101f6c298ff10690b8163bef76880c7e53e1f89e2970312",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "22097e1ff5a6e0ade68809ad8a83777235fb5c324bde2798d3cd896a837af353",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/wohnturm.glb": {
       "file": "wohnturm.glb",
       "group": "koreatown",
-      "sha256": "6e0058a7ea4d6cb0f6b43236291069ad42a6fa77013bd5b5d5fb8b7affbcec84",
-      "source_package": "neonpixel-koreatown"
+      "sha256": "8b420bb8f73b30d466e53f5e132c6810b13b2bcee7f6a39943103e6c77507091",
+      "source_package": "neonpixel-koreatown-cozy"
     },
     "kulturmeile/cafe.glb": {
       "file": "cafe.glb",
       "group": "kulturmeile",
-      "sha256": "14b7f50f595b869ff724ca2552e48c84fbcd7e50af1607b49b6e263957f8253f",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "29c10a40812996510d04f21ae37f8745359ced211bd7712250b5a3599aab7019",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/galerie.glb": {
       "file": "galerie.glb",
       "group": "kulturmeile",
-      "sha256": "730d2e4b6d024c00768c1b28136f5b8e5ad5bcf0a3d3f3bdad8fdee9918e7f61",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "3a3923f9688df20ff935ca00e7c54f8cfacced9d9e5892012c1b551eae405073",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/jazzclub.glb": {
       "file": "jazzclub.glb",
       "group": "kulturmeile",
-      "sha256": "e10590542c05141d42a69298345d40246a1bbde1db3fbdd63d559e055eca85b8",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "1bf5b46c1d6dc5f8164ea3f648110484ff7e4a7f5e32483d2da4bb8242058017",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/kunstschule.glb": {
       "file": "kunstschule.glb",
       "group": "kulturmeile",
-      "sha256": "eb654d92f5ac0ff355a5f91bab1d361a0681b9dc90fc1b273d640b0e4d1e6bd9",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "8b4d39a26812dc5d1050345008b6197002646127aa302cf906a435c572bb7004",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/oper_klein.glb": {
       "file": "oper_klein.glb",
       "group": "kulturmeile",
-      "sha256": "39e4bb56ea3f3871eabce8b519877d5cedbdf66f44f8533f88ec50a3b97f284c",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "b42a839e5bc7ee0aa8e55e2fde2a3e689726d658fb7c7fb4a977332836a297c6",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/plattenladen.glb": {
       "file": "plattenladen.glb",
       "group": "kulturmeile",
-      "sha256": "02427c26a0d012615680cbe878ba91e5856077c4637c49c52cf298287298788d",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "1aca3b9c7772cd226a17b13157b87dfbebe56c3590ea9a07ad935577ea4a7c81",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/rathaus_klein.glb": {
       "file": "rathaus_klein.glb",
       "group": "kulturmeile",
-      "sha256": "35d498fae61d2705ab11135d969ae1f5776eb967dcd41b952b53842fc89177a9",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "51bf58a004fb7d0f3a50f9897f0f907bc281316d636385da7e1ab80dcef00562",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "kulturmeile/theater.glb": {
       "file": "theater.glb",
       "group": "kulturmeile",
-      "sha256": "7129fd1f36a408dfff99b150c94b3b903c86b9f511e2db2ffadf378f5c7fcebb",
-      "source_package": "neonpixel-kulturmeile"
+      "sha256": "e256cb5b7f7b2661683a46023c154d581201f3c632cfece4c46711b7b1b1ea58",
+      "source_package": "neonpixel-kulturmeile-cozy"
     },
     "laeden/elektronik.glb": {
       "file": "elektronik.glb",
       "group": "laeden",
-      "sha256": "b6c3f79ff1267bfbbd9d466192a391743c6eb3854dbcc3f272ebcf519b53a2ac",
-      "source_package": "neonpixel-laeden"
+      "sha256": "490f31c2d1194c6897e9acc69294823ebaa9be0f41d42358af32808664194a18",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/friseur.glb": {
       "file": "friseur.glb",
       "group": "laeden",
-      "sha256": "fad1579afcc41f68e5a9a5de83f6b6b2cca01407cb09f3c94da5f0a6f38164e7",
-      "source_package": "neonpixel-laeden"
+      "sha256": "a9445469ae413c669d51f9e343f36e30f62d3d3cce66b8817ef05ad0784725e8",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/kleidung_billig.glb": {
       "file": "kleidung_billig.glb",
       "group": "laeden",
-      "sha256": "d2622d56b0db378ae42b7725f7bac159626c02219337fb43728ff5f50f94393c",
-      "source_package": "neonpixel-laeden"
+      "sha256": "f2fcb9dc37ebaf5ee817c234cebc5b06d6bb6b6345c91cea5ea55854837aee65",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/kleidung_luxus.glb": {
       "file": "kleidung_luxus.glb",
       "group": "laeden",
-      "sha256": "1f101ed76c1e805580553c3bf62fc31fafbcd939126b0abf266d3e87be5f6129",
-      "source_package": "neonpixel-laeden"
+      "sha256": "9fd05e3973e46cdb3c902a6afa7d2501a3dcbe34adeb642f297f453cff1de7bf",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/kleidung_solide.glb": {
       "file": "kleidung_solide.glb",
       "group": "laeden",
-      "sha256": "e1a4534d488038eb8b4439dff2700ad974e86293eae7b48bb3e1acb276ac5cdc",
-      "source_package": "neonpixel-laeden"
+      "sha256": "91906218188bb0ad48da1085dfcd2cc3a38c23329793a9f213019934b6ca8311",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/moebelhaus.glb": {
       "file": "moebelhaus.glb",
       "group": "laeden",
-      "sha256": "08385679d61286ba2674eca8c2fc1021b67a580e663594371376233844ab7941",
-      "source_package": "neonpixel-laeden"
+      "sha256": "c4adc797e1910b7b90533172e54f2f69db658904f65f247ac093c9b3b180c9fc",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "laeden/tattoo_studio.glb": {
       "file": "tattoo_studio.glb",
       "group": "laeden",
-      "sha256": "01724402d47bbdf5a7de2eae01c321fed773868361daa309df4c6a5cb90e1d58",
-      "source_package": "neonpixel-laeden"
+      "sha256": "33d3f256c6901cc1a177156ad8f91a3a55704a9c1a287f6c7794df634ff76c1d",
+      "source_package": "neonpixel-laeden-cozy"
     },
     "little_italy/gelateria.glb": {
       "file": "gelateria.glb",
       "group": "little_italy",
-      "sha256": "2dc0c1f562eaf19481e80a922ffd2cea7aa12713ea5ab62f6fff2afe6bac13a0",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "e180c25de404b75b661489e1e161fb9bc7d40fd761885448b794f02e5e7004a0",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/kirche_klein.glb": {
       "file": "kirche_klein.glb",
       "group": "little_italy",
-      "sha256": "490a70d23071e80111d8f892cac5af695e73f2e7ae873e6f147fb9f1fe777e70",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "f3b6543d152f3177cbd6bc788380de88766625ebf99a5acea8fece68d0743e78",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/lichterkette_strasse.glb": {
       "file": "lichterkette_strasse.glb",
       "group": "little_italy",
-      "sha256": "5b10039153a682a9de29b903117adaf12c8478176bf08ae7511b24b134e12ece",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "ac83cb271f6b71082a1289a71b61a3bcbf87a27df62b23572a33c460ba0eb285",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/pizzeria.glb": {
       "file": "pizzeria.glb",
       "group": "little_italy",
-      "sha256": "faf06f0e4ba448da2e3eb930887486c5b169e85150688259bf679e9d0a1d13c4",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "8e796c1012c0e1b8fdb8993adedaa998d0782c367e19c5d6a28bf818879dd179",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/tenement_breit.glb": {
       "file": "tenement_breit.glb",
       "group": "little_italy",
-      "sha256": "249355fd4c89b97b09f9f3ddc741f64ba463da4998ac3e9a4bf670197b654c56",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "0b4e4f5093f2b8dc141768b03b9395890db19590a9f687f8a3e0ad45e3ab6130",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/tenement_eck.glb": {
       "file": "tenement_eck.glb",
       "group": "little_italy",
-      "sha256": "c6d87bdfa743f5bb0e06481fcf3c9ea8838723a0132945a9c956d2cce67aa2a2",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "e9896b466a06e41def39d68633e336ad5e7c0c4d05d4788dc6f516cb6e71a935",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/tenement_schmal.glb": {
       "file": "tenement_schmal.glb",
       "group": "little_italy",
-      "sha256": "ea20e95b49728cf395b5f62a9688c0d312312964984eeca1222a1dacea4a3599",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "ea17095ee13538184b69b0699d306d1d226265d513baed64d7af18141d7ff58b",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "little_italy/trattoria.glb": {
       "file": "trattoria.glb",
       "group": "little_italy",
-      "sha256": "a107d3ec1275ff06cc5e63a2cd6a3f2dff49c64cf10471156d7bf88f057a7b5a",
-      "source_package": "neonpixel-little-italy"
+      "sha256": "e817b3b84147f35a1001e1e8f4db04577a8a91eca903f520573bbdf59c1c3f9c",
+      "source_package": "neonpixel-little-italy-cozy"
     },
     "menschen/anwalt.glb": {
       "file": "anwalt.glb",
@@ -6994,38 +6994,38 @@
     "oeffentlich/feuerwache.glb": {
       "file": "feuerwache.glb",
       "group": "oeffentlich",
-      "sha256": "df6037c4b4bde3d9988d8157d6b54d6a85f4d39d847189ff6f42c980fa426054",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "1839c0b24ba8ff2518e002e5ee2aa2734fa64fe4b354c2641b283a1a5e00ea89",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/kirche.glb": {
       "file": "kirche.glb",
       "group": "oeffentlich",
-      "sha256": "138a11ba1c922888951472323c52a4f6180f89ea707a18677ed3d5c62170df1e",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "8e94e5df1a90d3329a5f0bf611d0d1955bf33b2da74478345da2dd844048a167",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/krankenhaus.glb": {
       "file": "krankenhaus.glb",
       "group": "oeffentlich",
-      "sha256": "52e03babb707a6dd36f9aa4057b7a1b46d4c1e41e752926855c9383c4eef56a1",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "209c81ab1c972c015994fb0e9fc5d35f57e383691ad5e22719fb22be49cc6cf6",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/polizei.glb": {
       "file": "polizei.glb",
       "group": "oeffentlich",
-      "sha256": "3fd452e0b4f458dd0032141fc88aa21e0cfa8718c07590e734f2fc72f9341613",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "79924e7d92326ab509ee79ac02fa5e356a52ad91665633386a8eadc1e380fbcc",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/post.glb": {
       "file": "post.glb",
       "group": "oeffentlich",
-      "sha256": "938711d6b4ed136135578bee64a5b347b2ee0f360d5871ef6becb4769374048e",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "5ad41cd759494acff691772a410616d3d3149fab402a241505dd1e08a72ec114",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "oeffentlich/schule.glb": {
       "file": "schule.glb",
       "group": "oeffentlich",
-      "sha256": "f38e5cfc7ca79b8c12cf6f44c09e7392de9822f47ff3f849109190f7c3f66098",
-      "source_package": "neonpixel-oeffentlich"
+      "sha256": "2cf52a2a9ba3c9e6bcf70c778216cc4eaaa043bdf3f1903c0f0c2d72e024809e",
+      "source_package": "neonpixel-oeffentlich-cozy"
     },
     "park/basketball_feld.glb": {
       "file": "basketball_feld.glb",
@@ -7156,140 +7156,140 @@
     "slums/budenzeile.glb": {
       "file": "budenzeile.glb",
       "group": "slums",
-      "sha256": "bdb6edd0154ce4595ba4ed0e65376c5d9b0c8f6e73011da1eaf388416f085fd0",
-      "source_package": "neonpixel-slums"
+      "sha256": "17dbaa6ec99f9e88491f765081bcc0c3338723eead0c9d63fb56142ba2ec8647",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/container_2.glb": {
       "file": "container_2.glb",
       "group": "slums",
-      "sha256": "dbeca632d870da89f4318ab33d886a1e4ee1dc2b67af0f12b382898b1fc7892d",
-      "source_package": "neonpixel-slums"
+      "sha256": "362637f01b5cfc5473576fd39fd23e3ff129b7a0bd5561f4a1d9b5974caba83c",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/container_3.glb": {
       "file": "container_3.glb",
       "group": "slums",
-      "sha256": "e3de93c87e6e3fe018843203597215841274169695058f7d793ce39a8097ee29",
-      "source_package": "neonpixel-slums"
+      "sha256": "db5f151e765fa714599ca4649d3f95ff1a858605702f8a7276a7b9ef83feb517",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/container_4.glb": {
       "file": "container_4.glb",
       "group": "slums",
-      "sha256": "985e8616507f3185ffa3a68c0568eacfc24f798ce5341bf85c66b0b730807c7b",
-      "source_package": "neonpixel-slums"
+      "sha256": "1d52beed954ecac6f4b1ed0eee81da2f593e7a8edfe5610868fc5edd8d605307",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/garkueche.glb": {
       "file": "garkueche.glb",
       "group": "slums",
-      "sha256": "34ccb9e7810bd686d34bc9c907f506d3b9551b9c64d1e4b3148fc42a235135fb",
-      "source_package": "neonpixel-slums"
+      "sha256": "bfc5df902cfd369208a95d9ce30981bebb6b199565807cdb0e686625539595e4",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/huette_anbau.glb": {
       "file": "huette_anbau.glb",
       "group": "slums",
-      "sha256": "07298030726fb002b8bc43c5e122ce4c72a232fb9c493d3ce9ff14603217f180",
-      "source_package": "neonpixel-slums"
+      "sha256": "46e0e90f441f7a3d225c8cedc8223ae4d90fa59f218c96942083ebe27652e6af",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/huette_klein.glb": {
       "file": "huette_klein.glb",
       "group": "slums",
-      "sha256": "3ff9783d8fd3e28fde897e7b824c29278901e0c0276098a8d7c640ae97cd70c7",
-      "source_package": "neonpixel-slums"
+      "sha256": "ccaabbfb36e05c2fda6e7f23d510db3b8e498101d3802c2bb5cb5a246df1545e",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/huette_laden.glb": {
       "file": "huette_laden.glb",
       "group": "slums",
-      "sha256": "0e5f40a83b1507c3772ad5df7e1bbc19ba6f268ecac72bab06e4dbe4163f2e76",
-      "source_package": "neonpixel-slums"
+      "sha256": "91ca1133edf768a8dada55a4c1a44e5264d5fd59fa6caee968ade02f1080b0fd",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/huette_zwei.glb": {
       "file": "huette_zwei.glb",
       "group": "slums",
-      "sha256": "46058f2540aaf64ad7017075bd8cf3779fc86e340850ff27de2c40d0f637b7be",
-      "source_package": "neonpixel-slums"
+      "sha256": "1df067b73407f8f5a283cbe24cd29a4d293d62ec48d30e9e1ef1393f3c024dda",
+      "source_package": "neonpixel-slums-cozy"
     },
     "slums/marktstand.glb": {
       "file": "marktstand.glb",
       "group": "slums",
-      "sha256": "3ff4fbe275941cc61fe81e4c7a8c52e516cfa68e5f95ba5fe8e179034c2b9226",
-      "source_package": "neonpixel-slums"
+      "sha256": "0bfb735e8753058f3acd9c76077d52a3c05c6c9a3e1e2cd08e45b57f8b18942a",
+      "source_package": "neonpixel-slums-cozy"
     },
     "stadtbauten/altbau_eck.glb": {
       "file": "altbau_eck.glb",
       "group": "stadtbauten",
-      "sha256": "e7bcfb147728c67a524e0148b1dfeb9ef3ae6c659c9607a3176af0dff3d7e73d",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "7b5543bac20235d7dfdc01265b8496eb0ffca59966504377a9ceb999b5a71da3",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/buero_flach.glb": {
       "file": "buero_flach.glb",
       "group": "stadtbauten",
-      "sha256": "45037a3401cfb5aa5cd6f8401bc5c89603b0bba37cc64b9295dd5e6d63b0a080",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "c001e56578f86ef1dc9df73bce25f6fca855537a65005f5f2b64c26644e96dad",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/buero_mittel.glb": {
       "file": "buero_mittel.glb",
       "group": "stadtbauten",
-      "sha256": "10ad29e03dd368968b98ba4e1d6cdc7d4112b35298ba2238c835c5ac9c48d8a7",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "52ada554f36e164a1906490074b82075e10b87dca19c6bede134c12bcb12dfcd",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/diner.glb": {
       "file": "diner.glb",
       "group": "stadtbauten",
-      "sha256": "aaaf592e8a6fc5ff6fa0133d134d26678bae44509db8332c17eeb8c4789e636f",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "7d7406b817744487de6e72a11c57b182d322de4d8c0ec3e0470637e221f81525",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/gruenderzeit.glb": {
       "file": "gruenderzeit.glb",
       "group": "stadtbauten",
-      "sha256": "6411982f2668212f5c1419700f2ed517675c4283fb26c3d9140c626fe2ee7f9d",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "64f4da02eeb1308fab7c409bfbee6c96368fad8b6a58ad2fb4f8529c57056638",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/halle_kuehl.glb": {
       "file": "halle_kuehl.glb",
       "group": "stadtbauten",
-      "sha256": "489a307049b9558d3afbc4bf0230d62a2ba5e2f568f7ba7fa413bef22cfe806f",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "24a86cbb561a590109e9b554e2045ac0dcf7392f27acc0fcb04e763c62cb6240",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/halle_werkstatt.glb": {
       "file": "halle_werkstatt.glb",
       "group": "stadtbauten",
-      "sha256": "8c67c38cc501b5aee8422268db6e1dd259a164eb03553a92318eb3bcf572b6bf",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "b91ad301fdef005c7e978f60b10483195ba31a75c0ce6de6496b3ec2229bbcda",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/kaufhaus.glb": {
       "file": "kaufhaus.glb",
       "group": "stadtbauten",
-      "sha256": "daa9ebaa0ccce1e21f5d2f43c3570621dcbe2126eaa769bea6e6c303000b9b44",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "471e5c6354879b4f2cb85686b6607f518f040a38341c34c9149e20205d1137cb",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/kino.glb": {
       "file": "kino.glb",
       "group": "stadtbauten",
-      "sha256": "2c120317c8ae46b92f49fef4e5867ccf733d56c9b77f2076b9262f23b9edafa4",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "7a7c7c5f01d02394dbb25ee27a5284165d5c08160858a95ca764541f00ce5306",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/lagerhalle.glb": {
       "file": "lagerhalle.glb",
       "group": "stadtbauten",
-      "sha256": "67de2f3cc30f0219cb0f0a94da4e84c79e0ab0d606e7abf5fd36da2f6608a5ee",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "12e5f37c4162405d69c9274419ac2da957dd1aa28e8dbfc333f649f6ae98efe9",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/parkhaus.glb": {
       "file": "parkhaus.glb",
       "group": "stadtbauten",
-      "sha256": "3e8651c266e96cbc67e4cbbf12df3c435b818bf9f0dba923b6326f8871435529",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "faeefe90a7148c6aaeec772c297ab5e09dfb02a080c77115571be80c826eb826",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/supermarkt.glb": {
       "file": "supermarkt.glb",
       "group": "stadtbauten",
-      "sha256": "3f1f0c596b512bc7acb60e841b932a9ebfed8dd021a06fc2dcc4af22beddc900",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "dd1ea53298c9a3d43cec5305c7df20570f7615d9ba035532559c038f2dbd33e2",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "stadtbauten/tankstelle.glb": {
       "file": "tankstelle.glb",
       "group": "stadtbauten",
-      "sha256": "c747f7076906884eba85338700366024820282bf8246f8b8accc8467315c90d6",
-      "source_package": "neonpixel-stadtbauten"
+      "sha256": "96a0c6fc1339619d45d42f0fa1e384d1155b5a492a2d1116d63207264c3fca57",
+      "source_package": "neonpixel-stadtbauten-cozy"
     },
     "strasse/ampel.glb": {
       "file": "ampel.glb",
@@ -7504,62 +7504,62 @@
     "vergnuegen/bowling.glb": {
       "file": "bowling.glb",
       "group": "vergnuegen",
-      "sha256": "2c46fbf42692856f6bf99299d693a2ee65362e92eaa66e73174176133f4e6a03",
-      "source_package": "neonpixel-vergnuegen"
+      "sha256": "a8cbda8cf8934115d9025d633dd5870ea754dde852f59f9436cede4a89b2de9c",
+      "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/cocktailbar.glb": {
       "file": "cocktailbar.glb",
       "group": "vergnuegen",
-      "sha256": "3a4537a9ecccd82f4b28f7407fedc09ff77173f00581fb54aaec425fb2a87c83",
-      "source_package": "neonpixel-vergnuegen"
+      "sha256": "25d5e7b2c8be6160574ab4d7a41e0142d545daff9602468977c0dade9d8db442",
+      "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/karaoke.glb": {
       "file": "karaoke.glb",
       "group": "vergnuegen",
-      "sha256": "b8f8ba3aa29e98874ae696629a631ea56cb98b127fa97b9caca56e74cf7e3b5d",
-      "source_package": "neonpixel-vergnuegen"
+      "sha256": "d4aa18407cd774571c47aad313a69505dacebebf37b30d8e8ec44e4e4a9f5131",
+      "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/nachtclub.glb": {
       "file": "nachtclub.glb",
       "group": "vergnuegen",
-      "sha256": "daa7b30748463539c6c1a9327f0c1d899d9b7bb6104a87637363f472c4b49ecf",
-      "source_package": "neonpixel-vergnuegen"
+      "sha256": "43333aac4fb6c89a98d44f630a6220967ea0136bbed213b662a70d4db4f18382",
+      "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/variete.glb": {
       "file": "variete.glb",
       "group": "vergnuegen",
-      "sha256": "c2d4ec14dfa230c8f99d05368b83af15f19391e8da13621ab002feddfb1df162",
-      "source_package": "neonpixel-vergnuegen"
+      "sha256": "a9ff16c6e4b39d4323db4d99eed605af8360468e65e24c92ef28c736e896bb99",
+      "source_package": "neonpixel-vergnuegen-cozy"
     },
     "villen/bootshaus.glb": {
       "file": "bootshaus.glb",
       "group": "villen",
-      "sha256": "2523b51ee4be68cb4a15283b2402ef32d3aaaba9b8f95595c5f49d10ac612e2f",
-      "source_package": "neonpixel-villen"
+      "sha256": "2320eb8f17137dce96ad5c6ccf8ceb2488707f26a99c86b9e302019ab4f14e03",
+      "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_artdeco.glb": {
       "file": "villa_artdeco.glb",
       "group": "villen",
-      "sha256": "721a09ae4eda996c15060ec307bca3983da81174841e8e772be25e6ea9bd63e8",
-      "source_package": "neonpixel-villen"
+      "sha256": "2e29a5d5202425b6a89b015c83244bd989de3d09534c3224c980a394dbf395a3",
+      "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_backstein.glb": {
       "file": "villa_backstein.glb",
       "group": "villen",
-      "sha256": "5f8948359c95b8fc3f2162ab6ff2329a9ec4fe2753a644593a72d0064e82fa2f",
-      "source_package": "neonpixel-villen"
+      "sha256": "f4b420ecf8235a61fc0393a1490e87b622eebe1dff456528a3c5a3d87c91623d",
+      "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_lodge.glb": {
       "file": "villa_lodge.glb",
       "group": "villen",
-      "sha256": "8975553ec7fcdd77869bbcf24f1c3810655e46c80f2d57434955a5c616fc4cd8",
-      "source_package": "neonpixel-villen"
+      "sha256": "eceb90f98f248b6961575c3465ebffda0cfbb3b8d6c7f88e8b295f9649625393",
+      "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_modern.glb": {
       "file": "villa_modern.glb",
       "group": "villen",
-      "sha256": "153d2d50894edd029becabe2e892ce6422480100e23ec5b619faa1394c29c3f7",
-      "source_package": "neonpixel-villen"
+      "sha256": "632ba26b1eb8dbf8dac428c1ca286a933ace1e7cebb00c9aa0f11facaa7e84b5",
+      "source_package": "neonpixel-villen-cozy"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",
@@ -7636,68 +7636,68 @@
     "werkviertel/fabrik_shed.glb": {
       "file": "fabrik_shed.glb",
       "group": "werkviertel",
-      "sha256": "cce5190ca9f416603c0c8bc1c8d49604ed8d39f6bb3ae42da112d173cb0dadf6",
-      "source_package": "neonpixel-werkviertel"
+      "sha256": "e0bfeb0749196288306f7c466beeb296c19651a8ba64bfde337fc6941ca568fc",
+      "source_package": "neonpixel-werkviertel-cozy"
     },
     "werkviertel/gasometer.glb": {
       "file": "gasometer.glb",
       "group": "werkviertel",
-      "sha256": "e16f71108252b6b756789f5498601d02503cffec46eaa0c3dd45bf54ee60527e",
-      "source_package": "neonpixel-werkviertel"
+      "sha256": "fc6c5fdb52bea717b7d8c47eea3caefbfc6fb971e9652c6e5f6d5bb78386657d",
+      "source_package": "neonpixel-werkviertel-cozy"
     },
     "werkviertel/schornstein.glb": {
       "file": "schornstein.glb",
       "group": "werkviertel",
-      "sha256": "16f006315f65f1102a935891474f58ee2da893bb6d0c67cc02be7248c8ac9736",
-      "source_package": "neonpixel-werkviertel"
+      "sha256": "7ca5356cd982abf9f0e238c0a9ae3d5abd44c2f5c187e69905d500b3bac743b2",
+      "source_package": "neonpixel-werkviertel-cozy"
     },
     "werkviertel/silos.glb": {
       "file": "silos.glb",
       "group": "werkviertel",
-      "sha256": "0dcd5b9404d871baee20f7167306062965bc720dde1a127f499666e58403318b",
-      "source_package": "neonpixel-werkviertel"
+      "sha256": "5a2e83728857d45f4ece7f9295a686163249890e618d9a0fa298529adb57b990",
+      "source_package": "neonpixel-werkviertel-cozy"
     },
     "werkviertel/umspannwerk.glb": {
       "file": "umspannwerk.glb",
       "group": "werkviertel",
-      "sha256": "25430ca635f285521ba4d3ece49fa1048aca5ac74fdb118a38e0cc96360dff9a",
-      "source_package": "neonpixel-werkviertel"
+      "sha256": "0b2809e660c4858751e15c761b17733543164576c044e441a4ec8fcf835e82a7",
+      "source_package": "neonpixel-werkviertel-cozy"
     },
     "wolkenkratzer/wk_antenne.glb": {
       "file": "wk_antenne.glb",
       "group": "wolkenkratzer",
-      "sha256": "b1387f1e50b7fe809fd85126b450c088156ad01f87375609359658ab0e4ec49d",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "6b831e739c1be59e4da1cf7a83137e501bd2df13f474247cde8605ab9af7ac45",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     },
     "wolkenkratzer/wk_glas.glb": {
       "file": "wk_glas.glb",
       "group": "wolkenkratzer",
-      "sha256": "135a14c7b8ea2575d119cd1de01e88956aded5f69baec92667f3076950d9f772",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "b7f0b05c86f80f0d96e5589a68062144cf76e1d59b0d8374c880d2e9df94b2d5",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     },
     "wolkenkratzer/wk_nadel.glb": {
       "file": "wk_nadel.glb",
       "group": "wolkenkratzer",
-      "sha256": "a466bfb5c397f034c472d25d8a81ec8426907b343609c67850f98ae973a5ca50",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "ae6713ec709d9df1568c3ecba6f344cd1720b683c34c86828033e9f5a41592c0",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     },
     "wolkenkratzer/wk_schlank.glb": {
       "file": "wk_schlank.glb",
       "group": "wolkenkratzer",
-      "sha256": "fe614a54fcfaec8d5fb8d182bbe53660415d31cc3c1b4741611f06d5715250d8",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "6f0b0c14ea10b6543636fa22c49215d8f48730d584a3a9beb22b80fbf353f49f",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     },
     "wolkenkratzer/wk_staffel.glb": {
       "file": "wk_staffel.glb",
       "group": "wolkenkratzer",
-      "sha256": "64f46c0830970d894fca43d28f73694e100f1ec3130325b8f0bc506a070c6bfb",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "99f2a771e05f2e510d5b24f3b4c5307abeb43428019dfc19699f155db03b57e8",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     },
     "wolkenkratzer/wk_zwilling.glb": {
       "file": "wk_zwilling.glb",
       "group": "wolkenkratzer",
-      "sha256": "d67d72e9e3b3d983e3c389b33a4e63520470b28e4f05af83db48fdde42748b03",
-      "source_package": "neonpixel-wolkenkratzer"
+      "sha256": "4d2fe22c5ad50a8df970cd4a820985dc71d2174f396e5688cb2897f013ade9fb",
+      "source_package": "neonpixel-wolkenkratzer-cozy"
     }
   }
 }

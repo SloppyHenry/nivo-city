@@ -43,10 +43,11 @@ func build() -> void:
 	if ground is TerrainHeight:
 		ground = ConformedHeight.create(plan, ground)
 	var surf := StreetMeshCache.load_or_build(plan, plan_path, ground)
-	graph = surf["graph"]
 	lamp_layout = surf["lamps"]
 	LoadReport.step("Straßenflächen", 0.16)
-	var plazas := StreetPlazas.build(graph, plan)
+	# Mesh first, publish the graph after: traffic never sees it inside the sweep scope.
+	var plazas := StreetPlazas.build(surf["graph"], plan)
+	graph = surf["graph"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var slabs := RoadTextures.wet_slabs()

@@ -8,6 +8,8 @@ const SHADER: Shader = preload("res://src/world/terrain/water/water.gdshader")
 var field: HeightField
 ## Number of bodies shown.
 var body_count := 0
+## Structures and falls ([WorksView]), rebuilt with the bodies.
+var works_view: WorksView
 
 var _seen: WaterSet
 var _seen_version := -1
@@ -49,6 +51,9 @@ func rebuild() -> void:
 		_add(WaterMesh.river(r), _mat_river)
 	for l: Dictionary in field.waters.lakes:
 		_add(WaterMesh.lake(field, l), _mat_lake)
+	works_view = WorksView.new()
+	add_child(works_view)
+	works_view.rebuild(field, _mat_lake)
 
 
 func _add(arrays: Array, mat: ShaderMaterial) -> void:

@@ -117,6 +117,18 @@ func _draw() -> void:
 		&"tree":
 			_poly(o, s, c, w, [[0.5, 0.08], [0.84, 0.64], [0.16, 0.64]], 1)
 			_line(o, s, c, w, Vector4(0.5, 0.64, 0.5, 0.92))
+		&"back":
+			_poly(o, s, c, w * 1.1, [[0.56, 0.2], [0.24, 0.5], [0.56, 0.8]], 0)
+			_line(o, s, c, w * 1.1, Vector4(0.28, 0.5, 0.82, 0.5))
+		&"bag":
+			draw_rect(
+				Rect2(o + Vector2(s * 0.18, s * 0.34), Vector2(s * 0.64, s * 0.54)),
+				c,
+				false,
+				w,
+				true
+			)
+			draw_arc(o + Vector2(s * 0.5, s * 0.34), s * 0.18, PI, TAU, 12, c, w, true)
 		_:
 			super._draw()
 

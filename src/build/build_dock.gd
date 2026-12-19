@@ -1,10 +1,9 @@
 class_name BuildDock
 extends Control
-## Map editor HUD in the violet glass look of the main menu ([BuildDockFrame] places it):
-## top bar with the "Karte" menu, map name, undo/redo, preview and play; a narrow tool
-## rail on the left as the only tool choice; a context bar bottom centre with only what
-## the active tool needs; properties on the right only while something is selected;
-## a status line with the tool's hint and the pointer position; a foldable overview map.
+## Map editor HUD in the violet glass look ([BuildDockFrame] places it): top bar with "Karte",
+## map name, undo/redo, preview and play; a tool rail on the left; a context bar bottom centre
+## for the active tool; properties on the right while something is selected; a status line
+## with hint and pointer position; a foldable overview map.
 
 signal tool_selected(tool_id: StringName)
 signal catalog_item_chosen(tool_id: StringName, item_key: String)
@@ -16,8 +15,11 @@ signal new_map_pressed
 signal save_pressed
 signal save_as_pressed
 signal check_pressed
+signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
+signal map_action(key: String)  ## "Karte" entries `settings`, `here`, `publish`
+signal views_pressed
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
 ## [PadMath] cycles through it. A new group starts a block in the rail. A planned tool
@@ -31,6 +33,8 @@ const TOOLS: Array = [
 	[&"green", "Grün & Deko", &"tree", 0, false],
 	[&"terrain", "Gelände", &"terrain", 1, false],
 	[&"water", "Wasser", &"water", 1, true],
+	[&"zones", "Zonen", &"layers", 1, true],
+	[&"places", "Orte", &"map", 2, true],
 	[&"start", "Spielerstart", &"flag", 2, false],
 	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
 	[&"demolish", "Abreißen", &"trash", 2, false],
@@ -48,6 +52,9 @@ var props: BuildPropsPanel
 var minimap: PanelContainer
 ## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
 var pad_focus: Control
+var pad_item: Control  # control the pad stands on in pad_focus; BuildDockFrame frames it
+## "Ansicht" menu of the top bar ([ViewsPanel]); its popup takes the gamepad like the map menu.
+var views_menu: MenuButton
 ## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
 var ui_scale := 1.0
 var _current_tool: StringName = &"select"
@@ -98,7 +105,12 @@ func _menu_callbacks() -> Dictionary:
 		"save": save_pressed.emit,
 		"save_as": save_as_pressed.emit,
 		"check": check_pressed.emit,
+		"versions": versions_pressed.emit,
+		"settings": map_action.emit.bind("settings"),
+		"here": map_action.emit.bind("here"),
+		"publish": map_action.emit.bind("publish"),
 		"daylight": daylight_toggled.emit,
+		"views": views_pressed.emit,
 		"undo": undo_pressed.emit,
 		"redo": redo_pressed.emit,
 		"preview": preview_pressed.emit,
@@ -123,6 +135,7 @@ func _fit() -> void:
 	var w := size.x - 2.0 * BuildDockLayout.MARGIN
 	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
 	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
+	tools.fit(size.y - BuildDockLayout.SIDE_TOP - BuildDockLayout.BOTTOM - 8.0)
 
 
 func _on_card(tool_id: StringName, key: String) -> void:
@@ -152,23 +165,43 @@ func choose_index(index: int) -> bool:
 func set_status(text: String) -> void:
 	if _bar.is_empty():
 		return
-	InputHint.attach(_bar["hint"] as Label, text, text)
+	var lbl := _bar["hint"] as Label
+	InputHint.attach(lbl, text, text)
+	lbl.visible = true
+	(_bar["hints"] as HintBar).visible = false
+	(_bar["tool"] as Label).visible = false
 	_message_ttl = MESSAGE_TIME
 
 
 ## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
 func _show_hint() -> void:
-	var head := tool_name(_current_tool) + "  ·  "
+	var head := tool_name(_current_tool)
+	(_bar["tool"] as Label).text = head
+	(_bar["tool"] as Label).visible = true
+	var hb := _bar["hints"] as HintBar
+	hb.set_text_hints(BuildHelp.text_of(_current_tool), BuildHelp.pad_of(_current_tool))
+	hb.visible = true
+	var lbl := _bar["hint"] as Label
 	InputHint.attach(
-		_bar["hint"] as Label,
-		head + BuildHelp.text_of(_current_tool),
-		head + BuildHelp.pad_of(_current_tool)
+		lbl,
+		head + " · " + BuildHelp.text_of(_current_tool),
+		head + " · " + BuildHelp.pad_of(_current_tool)
 	)
+	lbl.visible = false
 
 
 ## Popup of the "Karte" menu in the top bar.
 func map_popup() -> PopupMenu:
 	return (_top["menu"] as MenuButton).get_popup()
+
+
+## Row of the top bar and the place of the "Karte" menu in it (more menus go after it).
+func top_row() -> HBoxContainer:
+	return (_top["menu"] as Control).get_parent() as HBoxContainer
+
+
+func map_menu_index() -> int:
+	return (_top["menu"] as Control).get_index()
 
 
 func open_map_menu() -> void:

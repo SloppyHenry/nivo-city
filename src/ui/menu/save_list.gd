@@ -50,11 +50,12 @@ static func _describe(d: Dictionary) -> String:
 	var karte: Dictionary = d["karte"]
 	var when := str(d["datum"]).replace("T", " ").left(16)
 	var seconds := float(d["uhr"]["sekunden"])
+	var rule: Dictionary = d["uhr"].get("tag", {})
 	return (
 		"%s · %s · %s · %s"
 		% [
 			MapSource.display_name(str(karte["name"])),
-			SaveGame.clock_text(SaveGame.clock_hours(seconds)),
+			SaveGame.clock_text(SaveGame.clock_hours(seconds, rule)),
 			SaveGame.duration_text(seconds),
 			when,
 		]

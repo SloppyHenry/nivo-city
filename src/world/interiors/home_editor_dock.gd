@@ -101,6 +101,7 @@ func _build_context() -> void:
 func _build_hint() -> void:
 	_hint_src = _bar["hint"] as Label
 	_hint_src.visible = false
+	(_bar["hints"] as HintBar).visible = false
 	_hint = RichTextLabel.new()
 	_hint.name = "Tasten"
 	_hint.bbcode_enabled = true

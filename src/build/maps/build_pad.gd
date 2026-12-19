@@ -98,8 +98,8 @@ func _use_mouse() -> void:
 func _button(joy: InputEventJoypadButton) -> bool:
 	var index := joy.button_index
 	var pressed := joy.pressed
-	if _buttons_down.get(index, false) == pressed:
-		return false
+	if not pressed and not _buttons_down.get(index, false):
+		return false  # a press always counts: its release may have gone to a popup
 	_buttons_down[index] = pressed
 	if not pressed:
 		if index == JOY_BUTTON_A and _root() == null:
@@ -167,6 +167,8 @@ func _move_focus(root: Control, dir: Vector2i) -> void:
 	if _focus_repeat > 0.0:
 		return
 	_focus_repeat = 0.35
+	if root.has_method(&"pad_move") and bool(root.call(&"pad_move", dir)):
+		return
 	var list := PadMath.focus_list(root)
 	if list.is_empty():
 		return
@@ -190,17 +192,12 @@ func _root() -> Control:
 
 
 func _press_focused() -> bool:
-	var root := _root()
-	if root == null:
-		return false
-	var focused: Control = root.get_viewport().gui_get_focus_owner() as Control
-	if focused == null or not root.is_ancestor_of(focused):
-		focus_first(root)
-		focused = root.get_viewport().gui_get_focus_owner()
-	if focused is Button and not (focused as Button).disabled:
-		(focused as Button).pressed.emit()
-		return true
-	return false
+	return PadDialog.press(_root())
+
+
+## True for a pad button an open dialog takes before the GUI ([method PadDialog.owns]).
+func owns(event: InputEvent) -> bool:
+	return active and PadDialog.owns(event, _root())
 
 
 func _cycle_tool(step: int) -> void:

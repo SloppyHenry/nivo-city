@@ -9,10 +9,12 @@
 
 use godot::prelude::*;
 
+mod alignment;
 mod ambience;
 mod car_gaps;
 mod editor_fast;
 mod fern;
+mod greenery;
 pub(crate) mod interior;
 mod interior_slice;
 mod iroh_lan;
@@ -20,16 +22,23 @@ mod iroh_link;
 mod iroh_server;
 mod json_check;
 mod junction_gate;
+mod landscape;
 mod leben;
+mod map_check;
+mod map_edge;
 mod mobil;
 mod namen;
 mod qr_code;
 mod sim;
 mod street_clip;
 mod street_height;
+mod street_kind;
 mod street_profile;
-mod terrain_tools;
-mod water;
+mod street_seams;
+mod street_sweep;
+pub(crate) mod terrain_tools;
+mod terrain_views;
+pub(crate) mod water;
 mod wetter;
 mod world_fast;
 

@@ -42,6 +42,9 @@ var _scan := InteriorCityScan.new()
 var _buildings: Node = null
 var _next_scan := 0
 var _hint := Label.new()
+var _prompt: ActionPrompt = null
+var _panel_hints: HintBar = null
+var _prompt_verb := ""
 var _panel: InteriorLiftPanel = null
 ## Visible while the keypad is open: as a menu overlay it frees the mouse and stops the figure.
 var _panel_lock := Control.new()
@@ -72,15 +75,22 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	hud.add_child(_panel_lock)
 	_buildings = buildings
 	_hint.visible = false
-	_hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
-	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	_hint.add_theme_constant_override("outline_size", 4)
-	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.position.y -= 80
 	hud.add_child(_hint)
+	_prompt = ActionPrompt.new()
+	_prompt.name = "InteriorPrompt"
+	_prompt.keys = "F"
+	_prompt.pad_key = "X"
+	_prompt.action = &"interact"
+	_prompt.text_source = func() -> String: return _prompt_verb
+	hud.add_child(_prompt)
+	_panel_hints = HintBar.new(7, 8)
+	_panel_hints.visible = false
+	_panel_hints.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel_hints.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel_hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel_hints.offset_bottom = -46.0
+	_panel_hints.set_text_hints(HINT_PANEL[0], HINT_PANEL[1])
+	hud.add_child(_panel_hints)
 
 
 ## Registers a building if it is enterable; returns the location index (-1 otherwise).
@@ -190,13 +200,19 @@ func _show_hint(site: int) -> void:
 		texts = HINT_FLAT
 	else:
 		texts = flats.hint_here(site, _ids[site] if site >= 0 else "", _avatar.position)
-	_hint.visible = (
+	var can_show := (
 		not texts.is_empty()
 		and not home.busy
 		and not editor.active
 		and not flats.busy
 		and not look_open
 	)
+	_panel_hints.visible = can_show and _panel != null
+	if can_show and _panel == null:
+		var pairs := KeyCap.split(texts[0])
+		_prompt_verb = str(pairs[0][1]) if not pairs.is_empty() else texts[0]
+	else:
+		_prompt_verb = ""
 	if not texts.is_empty() and str(_hint.get_meta("text", "")) != texts[0]:
 		_hint.set_meta("text", texts[0])
 		InputHint.attach(_hint, texts[0], texts[1])

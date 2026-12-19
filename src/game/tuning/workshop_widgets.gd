@@ -16,11 +16,12 @@ const SLOT_SIZE := Vector2(74, 34)
 ## A glass panel at [param rect] under [param parent].
 static func panel(parent: Control, rect: Rect2) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", NeonGlassStyle.glass(Color(TEXT, 0.35), 6, 6, 4))
+	p.add_theme_stylebox_override("panel", NeonMenuStyle.panel(6.0))
 	p.position = rect.position
 	p.size = rect.size
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(p)
+	NeonMenuStyle.glass_panel(p, NeonMenuBg.Kind.PANEL, 6.0)
 	return p
 
 
@@ -74,7 +75,7 @@ static func row(choice: Dictionary, price: int, owned: bool, chosen: bool) -> Co
 		line.add_child(sw)
 	var name := label(line, str(choice["name"]), 7, TEXT if chosen else DIM, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tag := "eingebaut" if owned else ("◎ " + money(price) if price > 0 else "kostenlos")
+	var tag := "eingebaut" if owned else (money(price) if price > 0 else UiFormat.free_label())
 	label(line, tag, 6, GOOD if owned else MONEY)
 	return box
 
@@ -109,23 +110,17 @@ static func stat(parent: Control, title: String, old: float, now: float) -> void
 	)
 
 
-## A pill button.
+## A pill button in unified Nivo-Glass look.
 static func button(parent: Control, text: String, strong: bool, pressed: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	var edge := Color(ACCENT, 0.9) if strong else Color(TEXT, 0.7)
-	b.add_theme_stylebox_override("normal", NeonGlassStyle.glass(edge, 8, 6, 2))
-	b.add_theme_stylebox_override("hover", NeonGlassStyle.glass(ACCENT, 8, 6, 2))
-	b.add_theme_stylebox_override("pressed", NeonGlassStyle.glass(ACCENT, 8, 6, 2))
-	b.add_theme_font_override("font", UiFonts.sans_medium())
+	NeonMenuStyle.style_button(b, strong)
 	b.add_theme_font_size_override("font_size", 7)
-	b.add_theme_color_override("font_color", TEXT)
-	b.add_theme_color_override("font_hover_color", ACCENT)
 	b.pressed.connect(pressed)
 	parent.add_child(b)
 	return b
 
 
 static func money(n: int) -> String:
-	return NeonGlassStyle.format_num(n)
+	return UiFormat.money(n)

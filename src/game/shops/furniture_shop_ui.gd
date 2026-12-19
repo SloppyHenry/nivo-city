@@ -80,6 +80,8 @@ func _ready() -> void:
 	var bar := BuildDockFrame.status_bar(self, Callable())
 	_status = bar["hint"] as Label
 	_status.text = HINT
+	_status.visible = true
+	(bar["hints"] as HintBar).visible = false
 	context.set_max_width(size.x - 4.0 * BuildDockLayout.MARGIN)
 	_place_stage()
 	_show()

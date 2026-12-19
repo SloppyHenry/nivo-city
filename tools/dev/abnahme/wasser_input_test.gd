@@ -1,10 +1,10 @@
 extends SceneTree
-## Water bodies with real input: generate mountains, draw a river from a slope into the
-## valley and a mountain lake with the "Gewässer" tool, undo/redo, save, reload the map and
-## take pictures (wide and close) into .tmp/shots/. Needs a window:
-##   godot --path . --script tools/dev/abnahme/wasser_input_test.gd
+
+## Water with real input: mountains, a river into the valley and a mountain lake, undo/redo,
+## save, reload, pictures into .tmp/shots/. Window: godot --path . --script <this file>
 ## Output "WASSER ok|FEHLER <Name>"; final line "WASSER ERGEBNIS n/m". Untyped (--script).
 
+const Spaet := preload("res://tools/dev/abnahme/spaet_klasse.gd")
 const SHOTS := "res://.tmp/shots/wasser_%s.png"
 
 var _bm: Node = null
@@ -22,9 +22,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _boot()
-	TestKarte.setup(_bm, "wasser")
+	Spaet.of("TestKarte").setup(_bm, "wasser")
 	await _generate()
-	_path = WasserPfad.downhill(_t().field, 140)
+	_path = Spaet.of("WasserPfad").downhill(_t().field, 140)
 	_check("Hang gefunden", _path.size() >= 4, "%d Punkte" % _path.size())
 	await _tool(&"water")
 	_check("Gewässer-Leiste sichtbar", _w().bar.visible and _w().active)
@@ -33,7 +33,7 @@ func _run() -> void:
 	await _undo_redo()
 	await _shots("")
 	await _save_and_reload()
-	TestKarte.cleanup()
+	Spaet.of("TestKarte").cleanup()
 	print("WASSER ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -156,16 +156,17 @@ func _draw_river() -> void:
 	var b: Vector2 = _path[_path.size() - 1]
 	_cam().call("jump_to", (a + b) * 0.5, maxf(a.distance_to(b) * 1.3, 500.0))
 	await _frames(10)
+	var had: int = _t().field.waters.rivers.size()  # the generator makes rivers, too
 	for i: int in _path.size():
 		await _click_world(_path[i])
 	await _frames(2)
 	await _shot("fluss_vorschau")
 	await _key(KEY_ENTER)
 	var f: Object = _t().field
-	_check("Fluss angelegt", f.waters.rivers.size() == 1)
-	if f.waters.rivers.is_empty():
+	_check("Fluss angelegt", f.waters.rivers.size() == had + 1)
+	if f.waters.rivers.size() <= had:
 		return
-	var r: PackedFloat32Array = f.waters.rivers[0]
+	var r: PackedFloat32Array = f.waters.rivers[had]
 	var n := r.size() / 5
 	var rising := 0
 	for i: int in range(1, n):
@@ -182,16 +183,17 @@ func _draw_river() -> void:
 	var mid := Vector2(r[(n / 2) * 5], r[(n / 2) * 5 + 1])
 	_check("is_water_at im Fluss", f.is_water_at(mid.x, mid.y))
 	_check("Wasserhöhe = Spiegel", absf(f.water_height_at(mid.x, mid.y) - r[(n / 2) * 5 + 4]) < 0.5)
-	_check("Wasser-Mesh da", _w().view.body_count == 1)
-	for line: String in WasserPfad.crossings(f, _bm.get("roads").editor.plan, r):
+	var bodies: int = f.waters.rivers.size() + f.waters.lakes.size()
+	_check("Wasser-Mesh da", _w().view.body_count == bodies, "%d" % _w().view.body_count)
+	for line: String in Spaet.of("WasserPfad").crossings(f, _bm.get("roads").editor.plan, r):
 		print("WASSER KREUZUNG " + line)
 
 
 func _place_lake() -> void:
-	_lake_at = WasserPfad.basin(_t().field, 4.0)
+	_lake_at = Spaet.of("WasserPfad").basin(_t().field, 4.0)
 	if _lake_at == Vector2.INF:
 		# No basin in the generated mountains: dig one with the brush like a player.
-		_lake_at = WasserPfad.high_flat(_t().field)
+		_lake_at = Spaet.of("WasserPfad").high_flat(_t().field)
 		await _dig(_lake_at)
 	await _tool(&"water")
 	_w().bar.select_mode(1)
@@ -254,7 +256,7 @@ func _undo_redo() -> void:
 
 
 func _look(p: Vector2, above: float) -> void:
-	WasserPfad.look(_cam(), _t().field, p, above)
+	Spaet.of("WasserPfad").look(_cam(), _t().field, p, above)
 
 
 func _shots(tag: String) -> void:
@@ -276,8 +278,8 @@ func _save_and_reload() -> void:
 	var rivers: Array = _t().field.waters.rivers.duplicate()
 	var lakes: int = _t().field.waters.lakes.size()
 	_t().bar.emit_signal("save_pressed")
-	var back: Object = MapStore.load_map(TestKarte.dir())
-	var g: Object = TerrainCodec.decode(back.terrain) if back != null else null
+	var back: Object = Spaet.of("MapStore").load_map(Spaet.of("TestKarte").dir())
+	var g: Object = Spaet.of("TerrainCodec").decode(back.terrain) if back != null else null
 	_check("Gespeichert mit gewaesser", back != null and back.terrain.has("gewaesser"))
 	_check(
 		"Datei: Flüsse und Seen gleich",

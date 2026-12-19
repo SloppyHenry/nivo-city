@@ -5,8 +5,8 @@
 //! follow the terrain, the street lies above or below it (embankment/cut via
 //! `ConformedHeight`). Lines with a stored profile stay as they are and fix their nodes.
 
-mod field;
-mod line;
+pub(crate) mod field;
+pub(crate) mod line;
 mod network;
 mod split;
 #[cfg(test)]
@@ -14,7 +14,7 @@ mod tests;
 
 use godot::prelude::*;
 
-use field::Field;
+use field::{Field, Water};
 use line::LineSpec;
 use network::NetLine;
 
@@ -26,9 +26,12 @@ pub struct StreetProfileNative;
 #[godot_api]
 impl StreetProfileNative {
     /// Profiles for all `lines` on the height grid (`heights`, `size` = cells x/z,
-    /// `origin`, `cell`; empty = flat). `fixed[i]` != 0 keeps line i as given.
+    /// `origin`, `cell`; empty = flat). `fixed[i]` bit 1 keeps line i as given, bit 2
+    /// marks a forced bridge or tunnel (no junctions where it crosses other lines).
     /// `params`: three values per line (grade limit, band half width, rounding half window).
+    /// `water`: see [`water_of`]; streets keep their clearance over it.
     #[func]
+    #[allow(clippy::too_many_arguments)]
     fn network(
         heights: PackedFloat32Array,
         size: Vector2i,
@@ -37,8 +40,11 @@ impl StreetProfileNative {
         lines: Array<PackedVector3Array>,
         fixed: PackedByteArray,
         params: PackedFloat32Array,
+        water: VarDictionary,
     ) -> Array<PackedVector3Array> {
-        let field = make_field(heights.as_slice(), size, origin, cell);
+        let w = water_of(heights.as_slice(), size, &water);
+        let mut field = make_field(heights.as_slice(), size, origin, cell);
+        field.water = w.as_ref();
         let p = params.as_slice();
         let f = fixed.as_slice();
         let net: Vec<NetLine> = lines
@@ -46,7 +52,8 @@ impl StreetProfileNative {
             .enumerate()
             .map(|(i, l)| NetLine {
                 pts: l.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect(),
-                fixed: f.get(i).is_some_and(|b| *b != 0),
+                fixed: f.get(i).is_some_and(|b| b & 1 != 0),
+                separate: f.get(i).is_some_and(|b| b & 2 != 0),
                 limit: p.get(3 * i).copied().unwrap_or(0.06),
                 half: p.get(3 * i + 1).copied().unwrap_or(0.0),
                 round: p.get(3 * i + 2).copied().unwrap_or(0.0),
@@ -63,6 +70,7 @@ impl StreetProfileNative {
     /// Profile of one line between the heights of its first and last point.
     /// `params`: grade limit, plateau at start, plateau at end, rounding half window.
     #[func]
+    #[allow(clippy::too_many_arguments)]
     fn line(
         heights: PackedFloat32Array,
         size: Vector2i,
@@ -70,12 +78,15 @@ impl StreetProfileNative {
         cell: f32,
         pts: PackedVector3Array,
         params: PackedFloat32Array,
+        water: VarDictionary,
     ) -> PackedVector3Array {
         let s = pts.as_slice();
         if s.len() < 2 {
             return pts;
         }
-        let field = make_field(heights.as_slice(), size, origin, cell);
+        let w = water_of(heights.as_slice(), size, &water);
+        let mut field = make_field(heights.as_slice(), size, origin, cell);
+        field.water = w.as_ref();
         let xz: Vec<[f32; 2]> = s.iter().map(|v| [v.x, v.z]).collect();
         let p = params.as_slice();
         let get = |i: usize| p.get(i).copied().unwrap_or(0.0);
@@ -92,14 +103,57 @@ impl StreetProfileNative {
     }
 }
 
-fn make_field(heights: &[f32], size: Vector2i, origin: Vector2, cell: f32) -> Field<'_> {
+pub(crate) fn make_field(heights: &[f32], size: Vector2i, origin: Vector2, cell: f32) -> Field<'_> {
     Field {
         heights,
         cols: size.x.max(0) as usize,
         rows: size.y.max(0) as usize,
         origin: [origin.x, origin.y],
         cell: cell.max(0.01),
+        water: None,
     }
+}
+
+/// Sea level (`HeightField.SEA_LEVEL`).
+const SEA: f32 = -0.4;
+
+/// Water from GDScript (`TerrainFollowNative.water`): "wasser" = water flag per cell (sea,
+/// canal, painted), "see_zellen"/"see_pegel" = lake cells and their level, "fluesse" =
+/// packed rivers (`WaterSet.rivers`). Cells below sea level count as sea. None if dry.
+pub(crate) fn water_of(heights: &[f32], size: Vector2i, d: &VarDictionary) -> Option<Water> {
+    let flags: PackedByteArray = d.get("wasser").and_then(|v| v.try_to().ok())?;
+    let n = (size.x.max(0) * size.y.max(0)) as usize;
+    let mut cells = vec![f32::NAN; n];
+    let fl = flags.as_slice();
+    for (i, c) in cells.iter_mut().enumerate() {
+        let below = heights.get(i).is_some_and(|h| *h < SEA);
+        if fl.get(i).is_some_and(|b| *b != 0) || below {
+            *c = SEA;
+        }
+    }
+    let lc: PackedInt32Array = d
+        .get("see_zellen")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
+    let ll: PackedFloat32Array = d
+        .get("see_pegel")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
+    for (ci, lv) in lc.as_slice().iter().zip(ll.as_slice()) {
+        if let Some(c) = cells.get_mut(*ci as usize) {
+            *c = *lv;
+        }
+    }
+    let rs: Array<PackedFloat32Array> = d
+        .get("fluesse")
+        .and_then(|v| v.try_to().ok())
+        .unwrap_or_default();
+    let rivers = rs
+        .iter_shared()
+        .map(|r| crate::water::unpack(r.as_slice()))
+        .collect();
+    let w = Water::new(cells, rivers);
+    (!w.is_empty()).then_some(w)
 }
 
 fn to_packed(pts: &[[f32; 3]]) -> PackedVector3Array {
