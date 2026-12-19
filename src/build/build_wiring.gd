@@ -98,6 +98,14 @@ static func ground_hit(cam: Camera3D, screen: Vector2) -> Vector2:
 	return Vector2(g.x, g.z)
 
 
+## Input that must come before the GUI: the gamepad inside the context bar ([BuildDockPad])
+## and the shortcuts of [method early_shortcut]. True if used up.
+static func early(m: BuildMode, event: InputEvent) -> bool:
+	if BuildDockPad.capture(m.dock, event):
+		return true
+	return early_shortcut(event, m.get_viewport()) and m.input_handler.handle(event, m.mode)
+
+
 ## Ctrl/Cmd+Z, +Y, +S before the GUI: a focused number field (radius, strength) would
 ## otherwise swallow them. Free text fields (map name) keep their own undo. True if one of
 ## them should go to the build input now.

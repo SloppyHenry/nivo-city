@@ -48,6 +48,9 @@ var props: BuildPropsPanel
 var minimap: PanelContainer
 ## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
 var pad_focus: Control
+## Control the pad stands on inside [member pad_focus]; a frame marks it.
+var pad_item: Control
+var _pad_ring := Panel.new()
 ## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
 var ui_scale := 1.0
 var _current_tool: StringName = &"select"
@@ -82,6 +85,7 @@ func _ready() -> void:
 	props = BuildDockFrame.properties(self)
 	minimap = BuildDockFrame.minimap(self)
 	_bar = BuildDockFrame.status_bar(self, toggle_minimap)
+	BuildDockFrame.pad_ring(self, _pad_ring)
 	for t: Array in TOOLS:
 		tools.set_enabled(t[0] as StringName, not bool(t[4]))
 	tool_selected.connect(func(_id: StringName) -> void: context.refit.call_deferred())
@@ -107,10 +111,21 @@ func _menu_callbacks() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	_sync_pad_ring()
 	if _message_ttl > 0.0:
 		_message_ttl -= delta
 		if _message_ttl <= 0.0:
 			_show_hint()
+
+
+## Frame around the control the pad stands on (moves with the bar's layout).
+func _sync_pad_ring() -> void:
+	var on := pad_focus != null and pad_item != null and is_instance_valid(pad_item)
+	_pad_ring.visible = on and pad_item.is_visible_in_tree()
+	if _pad_ring.visible:
+		var r := pad_item.get_global_rect().grow(1.5 * ui_scale)
+		_pad_ring.position = (r.position - global_position) / ui_scale
+		_pad_ring.size = r.size / ui_scale
 
 
 ## Covers the screen (scaled by [member ui_scale]); the context bar leaves the overview free.

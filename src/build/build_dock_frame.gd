@@ -161,3 +161,18 @@ static func minimap(root: Control) -> PanelContainer:
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.visible = false
 	return p
+
+
+## Frame the gamepad draws around its control in a bar ([BuildDockPad]); on top, no mouse.
+static func pad_ring(root: Control, ring: Panel) -> void:
+	ring.name = "PadRahmen"
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.visible = false
+	ring.z_index = 10
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(NeonPalette.NEON_CYAN, 0.08)
+	sb.border_color = NeonPalette.NEON_CYAN
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(3)
+	ring.add_theme_stylebox_override("panel", sb)
+	root.add_child(ring)

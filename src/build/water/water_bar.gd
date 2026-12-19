@@ -1,9 +1,9 @@
 class_name WaterBar
-extends HBoxContainer
+extends HFlowContainer
 ## Slim water bar for the context bar: one row with the kinds (Fluss, See, Entfernen; also
 ## Shift+1–3), steppers for river width and depth and the lake level above the clicked ground,
 ## buttons to finish the river or take its last point back (reachable with the gamepad), and
-## a status line.
+## a status line. Wraps when the context bar is narrow (Steam Deck profile).
 
 signal changed(mode: int, width: float, depth: float, rise: float)
 signal finish_pressed
@@ -31,7 +31,8 @@ var _status: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 6)
+	add_theme_constant_override("h_separation", 6)
+	add_theme_constant_override("v_separation", 3)
 	_modes = HBoxContainer.new()
 	_modes.add_theme_constant_override("separation", 1)
 	add_child(_modes)

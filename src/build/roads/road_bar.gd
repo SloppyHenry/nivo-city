@@ -12,12 +12,20 @@ signal spacing_changed(meters: float)
 signal lift_step(direction: int)
 
 const MODES: Array = [
-	[RoadTool.Mode.STRAIGHT, "Gerade", "Gerade, verkettet (1)"],
-	[RoadTool.Mode.CURVE, "Kurve", "Start · Richtung · Ende, danach tangential weiter (2)"],
-	[RoadTool.Mode.GRID, "Raster", "Rechteck aufziehen, Abstand rechts einstellen (3)"],
-	[RoadTool.Mode.REBUILD, "Umbauen", "Typ einer Straße wechseln (4)"],
-	[RoadTool.Mode.DEMOLISH, "Abriss", "Straße abreißen (5)"],
-	[RoadTool.Mode.MOVE, "Verschieben", "Kreuzung oder Ende anklicken, bewegen, klicken (6)"],
+	[RoadTool.Mode.STRAIGHT, "Gerade", "Gerade, verkettet (Umschalt+1)"],
+	[
+		RoadTool.Mode.CURVE,
+		"Kurve",
+		"Start · Richtung · Ende, danach tangential weiter (Umschalt+2)"
+	],
+	[RoadTool.Mode.GRID, "Raster", "Rechteck aufziehen, Abstand rechts einstellen (Umschalt+3)"],
+	[RoadTool.Mode.REBUILD, "Umbauen", "Typ einer Straße wechseln (Umschalt+4)"],
+	[RoadTool.Mode.DEMOLISH, "Abriss", "Straße abreißen (Umschalt+5)"],
+	[
+		RoadTool.Mode.MOVE,
+		"Verschieben",
+		"Kreuzung oder Ende anklicken, bewegen, klicken (Umschalt+6)"
+	],
 ]
 
 var _buttons := {}

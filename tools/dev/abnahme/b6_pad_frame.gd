@@ -1,7 +1,8 @@
 extends RefCounted
 ## Part of `b6_pad_test.gd`: the editor frame with the gamepad only. "Karte" menu (Start,
 ## D-pad, A, B), context bar (D-pad down, A on a card, B back), properties (B closes) and
-## the overview map (L3). Untyped like the test.
+## the overview map (L3); in the street bar a dropdown (↓ steps, A opens) and a number
+## field (↑ raises). Untyped like the test.
 
 
 static func run(test: Object) -> void:
@@ -9,6 +10,7 @@ static func run(test: Object) -> void:
 	var dock: Node = bm.get("dock")
 	await _menu(test, bm, dock)
 	await _context(test, bm, dock)
+	await _street_bar(test, dock)
 	dock.get("props").call("open", "Test", [["Art", "Probe"]], [])
 	await test.call("_button", JOY_BUTTON_B)
 	test.call("_check", "B schließt Eigenschaften", not dock.get("props").visible)
@@ -57,6 +59,43 @@ static func _context(test: Object, bm: Node, dock: Node) -> void:
 	test.call("_check", "B verlässt die Leiste", dock.get("pad_focus") == null)
 	dock.call("set_tool", &"select")
 	dock.emit_signal("tool_selected", &"select")
+
+
+## Street bar: "Raster" with A, the type dropdown with ↓ and A, the spacing field with ↑.
+static func _street_bar(test: Object, dock: Node) -> void:
+	dock.call("set_tool", &"street")
+	dock.emit_signal("tool_selected", &"street")
+	await test.call("_frames", 10)
+	await test.call("_button", JOY_BUTTON_DPAD_DOWN)
+	await _to(test, dock, func(c: Control) -> bool: return c is Button and c.text == "Raster")
+	await test.call("_button", JOY_BUTTON_A)
+	var types: OptionButton = await _to(
+		test, dock, func(c: Control) -> bool: return c is OptionButton
+	)
+	var before := types.selected if types != null else -1
+	await test.call("_button", JOY_BUTTON_DPAD_DOWN)
+	test.call("_check", "↓ wechselt Straßentyp", types != null and types.selected != before)
+	await test.call("_button", JOY_BUTTON_A)
+	test.call("_check", "A öffnet Auswahlliste", types != null and types.get_popup().visible)
+	await _tap(test, JOY_BUTTON_B)
+	var spin: SpinBox = await _to(test, dock, func(c: Control) -> bool: return c is SpinBox)
+	var v0 := spin.value if spin != null else 0.0
+	await test.call("_button", JOY_BUTTON_DPAD_UP)
+	test.call("_check", "↑ erhöht Zahlenfeld", spin != null and spin.value > v0)
+	await test.call("_button", JOY_BUTTON_B)
+	test.call("_check", "B verlässt Straßenleiste", dock.get("pad_focus") == null)
+	dock.call("set_tool", &"select")
+	dock.emit_signal("tool_selected", &"select")
+
+
+## D-pad right until the pad stands on a control [param is_it] accepts; null if never.
+static func _to(test: Object, dock: Node, is_it: Callable) -> Control:
+	for i: int in 16:
+		var c: Control = dock.get("pad_item")
+		if c != null and is_it.call(c):
+			return c
+		await test.call("_button", JOY_BUTTON_DPAD_RIGHT)
+	return null
 
 
 ## Short press like a thumb (holding a button repeats inside the popup).
