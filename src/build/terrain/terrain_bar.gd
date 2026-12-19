@@ -11,7 +11,6 @@ signal generate_pressed(params: Dictionary)
 signal save_pressed
 
 const MODES: Array[String] = TerrainBrush.NAMES
-const AGAIN_MS := 400
 
 var _mode := TerrainModeRow.new()
 var _soil: OptionButton
@@ -22,7 +21,6 @@ var _vals: Dictionary = {
 var _val_lbls: Dictionary = {}
 var _sliders: Dictionary = {}
 var _status_text := ""
-var _press_ms := -100000
 var _progress: ProgressBar
 var _warn: Label
 var _status: Label
@@ -92,18 +90,7 @@ func select_mode(i: int) -> void:
 
 
 func _toggle_gen() -> void:
-	if _again():
-		return
 	_gen_row.visible = not _gen_row.visible
-
-
-## True for a second press right after the first: the gamepad's A presses the focused button
-## through BuildPad (on press) and again through ui_accept (on release); that counts once.
-func _again() -> bool:
-	var now := Time.get_ticks_msec()
-	var twice := now - _press_ms < AGAIN_MS
-	_press_ms = now
-	return twice
 
 
 func set_progress(v: float) -> void:
@@ -237,8 +224,6 @@ func _add_stepper_pill(
 
 
 func _nudge(key: String, delta: float, lo: float, hi: float, is_int: bool) -> void:
-	if _again():
-		return
 	var nv := clampf(float(_vals[key]) + delta, lo, hi)
 	_vals[key] = roundf(nv) if is_int else snappedf(nv, 0.1)
 	(_val_lbls[key] as Label).text = _fmt(float(_vals[key]), is_int)

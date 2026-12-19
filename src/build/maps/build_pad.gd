@@ -194,9 +194,10 @@ func _press_focused() -> bool:
 	if root == null:
 		return false
 	var focused: Control = root.get_viewport().gui_get_focus_owner() as Control
-	if focused == null or not root.is_ancestor_of(focused):
-		focus_first(root)
-		focused = root.get_viewport().gui_get_focus_owner()
+	if focused != null and root.is_ancestor_of(focused):
+		return true  # Godot presses it itself through ui_accept (A), once
+	focus_first(root)
+	focused = root.get_viewport().gui_get_focus_owner()
 	if focused is Button and not (focused as Button).disabled:
 		(focused as Button).pressed.emit()
 		return true
