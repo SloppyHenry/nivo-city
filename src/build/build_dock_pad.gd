@@ -89,7 +89,10 @@ static func ate_a(dock: BuildDock) -> void:
 ## True once for the A release after [method ate_a]; it then skips the GUI.
 static func eats_release(dock: BuildDock, event: InputEvent) -> bool:
 	var joy := event as InputEventJoypadButton
-	if joy == null or joy.pressed or joy.button_index != JOY_BUTTON_A:
+	if joy == null or joy.button_index != JOY_BUTTON_A:
+		return false
+	if joy.pressed:
+		dock.remove_meta(&"pad_ate_a")  # a new press: an older mark must not eat its release
 		return false
 	if not dock.get_meta(&"pad_ate_a", false):
 		return false
