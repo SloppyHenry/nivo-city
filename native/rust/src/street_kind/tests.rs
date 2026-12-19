@@ -214,4 +214,9 @@ fn low_street_over_water_is_reported() {
     assert!((st - 10.0).abs() < 1e-3 && (miss - (WATER_CLEAR - 1.4)).abs() < 1e-3);
     v[5].road = 5.0;
     assert!(super::lowest_over_water(&v).is_none());
+    v[5].road = 4.4;
+    assert!(
+        super::lowest_over_water(&v).is_none(),
+        "chord sag stays valid"
+    );
 }

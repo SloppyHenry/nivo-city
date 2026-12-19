@@ -105,12 +105,17 @@ impl StreetKindNative {
     }
 }
 
-/// Station and missing height of the place lowest below the water clearance (from 0.1 m).
+/// Shortfalls up to this height count as met: the check samples straight chords between
+/// profile points, which sag a little below a lifted hump near the banks.
+pub const WATER_TOL: f32 = 0.5;
+
+/// Station and missing height of the place lowest below the water clearance (beyond
+/// [`WATER_TOL`]).
 pub fn lowest_over_water(samples: &[Sample]) -> Option<(f32, f32)> {
     samples
         .iter()
         .filter_map(|p| p.water.map(|w| (p.s, w + WATER_CLEAR - p.road)))
-        .filter(|(_, miss)| *miss > 0.1)
+        .filter(|(_, miss)| *miss > WATER_TOL)
         .max_by(|a, b| a.1.total_cmp(&b.1))
 }
 
