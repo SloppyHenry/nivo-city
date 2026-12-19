@@ -185,10 +185,9 @@ static func pad_ring(root: Control, ring: Panel) -> void:
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.visible = false
 	ring.z_index = 10
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(NeonPalette.NEON_CYAN, 0.08)
-	sb.border_color = NeonPalette.NEON_CYAN
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
+	# same rim as a focused Nivo Glass button ([method NeonMenuStyle.style_button])
+	var sb := NeonMenuStyle.box(
+		Color(0, 0, 0, 0), NeonMenuStyle.rim, NeonMenuStyle.RADIUS, 4.0, 6.0, 3.0, 2
+	)
 	ring.add_theme_stylebox_override("panel", sb)
 	root.add_child(ring)
