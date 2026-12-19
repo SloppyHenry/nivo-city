@@ -6,7 +6,10 @@ extends RefCounted
 const TEXTS := {
 	&"select": "Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom",
 	&"street":
-	"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe · Esc: abbrechen",
+	(
+		"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe"
+		+ " (Umschalt: Start) · O: Untergrund · Esc: abbrechen"
+	),
 	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
 	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
 	&"green": "Klick: setzen · Ziehen: Pinsel · Umschalt+1–4: Einzeln, Pinsel, Entfernen, Linie",

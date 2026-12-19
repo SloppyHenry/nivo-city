@@ -167,6 +167,8 @@ func _move_focus(root: Control, dir: Vector2i) -> void:
 	if _focus_repeat > 0.0:
 		return
 	_focus_repeat = 0.35
+	if root.has_method(&"pad_move") and bool(root.call(&"pad_move", dir)):
+		return
 	var list := PadMath.focus_list(root)
 	if list.is_empty():
 		return

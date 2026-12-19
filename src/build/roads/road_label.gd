@@ -29,14 +29,23 @@ static func describe(info: Dictionary) -> String:
 		parts.append("%d°" % roundi(float(info["angle_deg"])))
 	if is_finite(info["radius"]):
 		parts.append("Radius %d m" % roundi(info["radius"]))
+	if info.has("start_height") and absf(float(info["start_height"])) >= 0.5:
+		parts.append("Start %+d m" % roundi(float(info["start_height"])))
 	if info.has("end_height"):
 		parts.append("Höhe %+d m" % roundi(float(info["end_height"])))
+	for kind: int in [StreetKind.BRIDGE, StreetKind.TUNNEL]:
+		var l := float(info.get("len_%d" % kind, 0.0))
+		if l >= 1.0:
+			parts.append("%s %d m" % [StreetKind.NAMES[kind], roundi(l)])
+	if int(info.get("over", 0)) > 0:
+		parts.append("%d kreuzungsfrei" % int(info["over"]))
 	parts.append("Steigung %d %%" % roundi(info["grade"] * 100.0))
-	if int(info["crossings"]) > 0:
-		parts.append("%d Kreuzung(en)" % info["crossings"])
+	var junctions := int(info["crossings"]) - int(info.get("over", 0))
+	if junctions > 0:
+		parts.append("%d Kreuzung(en)" % junctions)
 	if int(info["blocked"]) > 0:
 		parts.append("%d weichen" % info["blocked"])
-	if info["bridge"]:
+	if info["bridge"] and float(info.get("len_%d" % StreetKind.BRIDGE, 0.0)) < 1.0:
 		parts.append("Brücke")
 	var text := " · ".join(parts)
 	if not str(info["reason"]).is_empty():

@@ -224,21 +224,16 @@ func _test_ready() -> void:
 	var jump: Button = null
 	if index >= 0:
 		jump = (
-			_panel.get_node_or_null(
-				(
-					"Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d/BtnHinspringen_%d"
-					% [index, index]
-				)
-			)
+			_panel.get_node_or_null("Inhalt/ScrollMaengel/ListeMaengel/EintragMangel_%d" % index)
 			as Button
 		)
-	_check("Hinspringen-Knopf vorhanden", jump != null)
+	_check("Fund-Zeile vorhanden", jump != null)
 	if jump != null:
 		jump.grab_focus()
-		_check("Hinspringen hat Fokus", root.gui_get_focus_owner() == jump)
+		_check("Fund-Zeile hat Fokus", root.gui_get_focus_owner() == jump)
 		var status := await _button(JOY_BUTTON_A)
 		await _frames(30)
-		_check("A löst Hinspringen aus", before.distance_to(_cam.get("target")) > 0.5, status)
+		_check("A fährt zum Fund", before.distance_to(_cam.get("target")) > 0.5, status)
 	await _button(JOY_BUTTON_B)
 	_check("B schließt Prüfpanel", not bool(_panel.get("visible")))
 	B6Island.remove(_map)

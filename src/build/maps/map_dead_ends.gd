@@ -11,7 +11,7 @@ static func find(map: MapData, idx: Dictionary) -> Array[Vector2]:
 	var degree: Dictionary = {}
 	var lines: Array[Dictionary] = []
 	for seg: Dictionary in map.segments:
-		if not MapCheck._drivable(seg):
+		if not MapCheckLegacy._drivable(seg):
 			continue
 		for key: String in ["a", "b"]:
 			var a := int(seg.get(key, -1))

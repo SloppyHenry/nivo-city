@@ -25,6 +25,8 @@ pub struct NetLine {
     /// Points (x, y, z); y only counts for `fixed` lines.
     pub pts: Vec<[f32; 3]>,
     pub fixed: bool,
+    /// Forced bridge or tunnel: crossings with other lines are no junctions.
+    pub separate: bool,
     pub limit: f32,
     /// Half width of street plus sidewalk in m.
     pub half: f32,
@@ -135,7 +137,8 @@ fn node_heights(
         let ps = [l.pts[0], l.pts[l.pts.len() - 1]];
         for k in 0..2 {
             if target[e[k]].is_nan() {
-                target[e[k]] = field.target(ps[k][0], ps[k][2]);
+                let (x, z) = (ps[k][0], ps[k][2]);
+                target[e[k]] = field.target(x, z).max(field.floor(x, z));
             }
             if l.fixed && fixed[e[k]].is_nan() {
                 fixed[e[k]] = ps[k][1];
