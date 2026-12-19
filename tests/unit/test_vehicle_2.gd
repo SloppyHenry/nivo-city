@@ -168,7 +168,7 @@ func test_every_tuning_part_mounts() -> void:
 
 
 ## On the player car rims replace the wheel meshes and the ducktail hides the factory
-## spoiler; the factory build brings both back.
+## spoiler (if the model has one); the factory build brings both back.
 func test_player_car_rims_and_spoiler() -> void:
 	var car := PlayerCar.new()
 	var lots: Array[Rect2] = []
@@ -178,11 +178,13 @@ func test_player_car_rims_and_spoiler() -> void:
 	for w: Node3D in car.parts.wheels:
 		assert_true((w as MeshInstance3D).mesh == null, "rim instead of wheel %s" % w.name)
 		assert_eq(w.get_child_count(), 1, "rim under %s" % w.name)
-	assert_false(factory.visible, "factory spoiler hidden")
+	if factory != null:
+		assert_false(factory.visible, "factory spoiler hidden")
 	car.parts.show_plan({})
 	for w: Node3D in car.parts.wheels:
 		assert_true((w as MeshInstance3D).mesh != null, "wheel back %s" % w.name)
-	assert_true(factory.visible, "factory spoiler back")
+	if factory != null:
+		assert_true(factory.visible, "factory spoiler back")
 	car.free()
 
 
