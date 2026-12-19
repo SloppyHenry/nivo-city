@@ -3,8 +3,8 @@
 
 pub(crate) mod bed;
 mod dry;
-mod grid;
-mod lake;
+pub(crate) mod grid;
+pub(crate) mod lake;
 pub(crate) mod river;
 
 use godot::prelude::*;
