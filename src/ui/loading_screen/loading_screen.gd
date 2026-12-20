@@ -20,6 +20,8 @@ const BUILD_SHARE: float = 0.6
 const CALM_MS: float = 25.0
 const CALM_FRAMES: int = 20
 const SETTLE_LIMIT_MS: int = 10000
+## Exponential smoothing speed for the progress bar fill.
+const BAR_FOLLOW: float = 8.0
 
 enum LoadState { LOADING, READY, FAILED, SWITCHING }
 
@@ -32,6 +34,8 @@ var _state: LoadState = LoadState.LOADING
 var _elapsed: float = 0.0
 var _error_message: String = ""
 var _progress_values: Array[float] = [0.0]
+var _target: float = 0.0
+var _shown: float = 0.0
 
 
 ## Builds the theme, colors the UI from the palette and starts loading.
@@ -39,11 +43,11 @@ func _ready() -> void:
 	theme = UiTheme.build()
 	_apply_colors()
 	if Engine.is_editor_hint():
-		_set_progress(0.45)
+		_show_progress(0.45)
 		set_process(false)
 		return
 	_start_title_pulse()
-	_set_progress(0.0)
+	_show_progress(0.0)
 	var error: Error = ResourceLoader.load_threaded_request(SceneRouter.MAIN_MENU)
 	if error != OK:
 		_fail("Ladeanfrage fehlgeschlagen: %s" % error_string(error))
@@ -51,7 +55,10 @@ func _ready() -> void:
 
 ## Counts the display time, polls the loading status and switches if needed.
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or _state == LoadState.SWITCHING:
+	if Engine.is_editor_hint():
+		return
+	_smooth_bar(delta)
+	if _state == LoadState.SWITCHING:
 		return
 	_elapsed += delta
 	if _state == LoadState.LOADING:
@@ -112,12 +119,24 @@ func _poll_loading() -> void:
 			pass
 
 
-## Updates the bar and status text.
+## Advances the target progress (never goes backward).
 func _set_progress(fraction: float) -> void:
-	var clamped: float = clampf(fraction, 0.0, 1.0)
-	var percent: int = progress_percent(clamped)
-	_bar.value = float(percent)
-	_status.text = format_progress(clamped)
+	_target = maxf(_target, clampf(fraction, 0.0, 1.0))
+
+
+## Smoothly eases the visible bar toward [_target].
+func _smooth_bar(delta: float) -> void:
+	if _shown < _target:
+		var alpha := 1.0 - exp(-delta * BAR_FOLLOW)
+		var next := _shown + (_target - _shown) * alpha + delta * 0.02
+		_show_progress(minf(_target, next))
+
+
+## Updates the bar and status text directly to [param fraction].
+func _show_progress(fraction: float) -> void:
+	_shown = clampf(fraction, 0.0, 1.0)
+	_bar.value = _shown * float(PERCENT_FACTOR)
+	_status.text = format_progress(_shown)
 
 
 ## Reports an error and schedules the fallback for the minimum time.
@@ -160,6 +179,9 @@ func _build_behind(packed: PackedScene) -> void:
 		var by_time := float(Time.get_ticks_msec() - t0) / SETTLE_LIMIT_MS
 		_set_progress(lerpf(BUILD_SHARE, 1.0, maxf(float(calm) / CALM_FRAMES, by_time)))
 	_set_progress(1.0)
+	var finish_t := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	finish_t.tween_method(_show_progress, _shown, 1.0, 0.16)
+	await finish_t.finished
 	get_tree().current_scene = menu
 	queue_free()
 

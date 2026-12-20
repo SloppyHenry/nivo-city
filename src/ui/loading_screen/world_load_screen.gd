@@ -9,8 +9,12 @@ const FADE_TIME := 0.35
 const BAR_SIZE := Vector2(320.0, 6.0)
 const LOGO := "res://assets/logo/nivo_logo_660.png"
 const LOGO_HEIGHT := 96.0
-## How fast the shown bar follows the target (per second, fraction of the gap).
-const FOLLOW := 6.0
+## How fast the shown bar follows the target (exponential damping per second).
+const FOLLOW := 8.0
+## Smooth glide to 100 % before fading out.
+const FINISH_GLIDE := 0.2
+## Micro-steps used to visibly glide across jumps during blocking build steps.
+const GLIDE_STEPS := 5
 
 ## Der offene Ladebildschirm; null = keiner.
 static var current: WorldLoadScreen = null
@@ -58,8 +62,20 @@ func _init() -> void:
 ## Shows a step and draws immediately (even in the middle of a blocking build).
 func report(text: String, value: float) -> void:
 	set_step(text, value)
-	_show(_target)  # no frame runs in between: show the target directly
-	if is_inside_tree() and DisplayServer.get_name() != "headless":
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		_show(_target)
+		return
+	var start := shown
+	var gap := _target - start
+	if gap > 0.02:
+		for i: int in range(1, GLIDE_STEPS + 1):
+			var u := float(i) / float(GLIDE_STEPS)
+			var eased := 1.0 - pow(1.0 - u, 3.0)
+			_show(start + gap * eased)
+			DisplayServer.process_events()
+			RenderingServer.force_draw()
+	else:
+		_show(_target)
 		DisplayServer.process_events()
 		RenderingServer.force_draw()
 
@@ -73,15 +89,15 @@ func set_step(text: String, value: float) -> void:
 		steps.append(text)
 		step_ms.append(Time.get_ticks_msec())
 	_step.text = text
-	# Blocking steps draw only here: jump straight to the target then.
-	if value >= 1.0 or not is_inside_tree():
+	if not is_inside_tree():
 		_show(_target)
 
 
 func _process(delta: float) -> void:
 	_target = maxf(_target, _timeline.expected(fraction))
 	if shown < _target:
-		_show(minf(_target, shown + (_target - shown) * minf(1.0, delta * FOLLOW) + delta * 0.01))
+		var alpha := 1.0 - exp(-delta * FOLLOW)
+		_show(minf(_target, shown + (_target - shown) * alpha + delta * 0.01))
 
 
 func _show(value: float) -> void:
@@ -97,6 +113,12 @@ func finish() -> void:
 	if steps.has("Häuser aufstellen"):
 		_timeline.save()
 	LoadReport.sink = Callable()
+	if shown < 0.999 and DisplayServer.get_name() != "headless":
+		var glide := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		glide.tween_method(_show, shown, 1.0, FINISH_GLIDE)
+		await glide.finished
+	else:
+		_show(1.0)
 	var tween := create_tween()
 	tween.tween_property(_root, "modulate:a", 0.0, FADE_TIME)
 	await tween.finished
