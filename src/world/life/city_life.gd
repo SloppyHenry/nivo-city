@@ -64,6 +64,7 @@ func build(
 	lamps.name = "StreetLamps"
 	add_child(lamps)
 	var layout := lamp_layout if lamp_layout != null else GraphLampLayout.build(graph)
+	layout = GraphLampLayout.clear_of_doors(layout, _doors)
 	if server:
 		lamps.layout = layout  # only the positions; poles, heads and light for the image
 	else:

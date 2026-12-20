@@ -183,3 +183,17 @@ func test_far_rod_inside_pole() -> void:
 			foot.has_area() and foot.encloses(rect),
 			"Stab %d neben dem Mast: %s / %s" % [kind, rect, foot]
 		)
+
+
+## Lamps never stand in front of an entrance: they move along the sidewalk or drop out.
+func test_lamps_clear_of_doors() -> void:
+	var layout := LampLayout.new()
+	layout.add(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), LampLayout.Kind.STANDARD)
+	layout.add(Vector3(40.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), LampLayout.Kind.STANDARD)
+	var doors := DoorClearance.new()
+	doors.add_zone(Vector2(0.0, 0.5), Vector2(0.0, -1.0), 1.6)
+	var out := GraphLampLayout.clear_of_doors(layout, doors)
+	assert_eq(out.count(), 2)
+	for p: Vector3 in out.positions:
+		assert_false(doors.blocks(p, GraphLampLayout.DOOR_RADIUS), "Laterne vor Eingang: %s" % p)
+	assert_eq(out.positions[1], Vector3(40.0, 0.0, 0.0))

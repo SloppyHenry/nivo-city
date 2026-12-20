@@ -20,6 +20,8 @@ const END_CLEAR := 5.0
 const MIN_SPACING := 8.0
 ## Distance of the pole from the outer (building-side) edge of the sidewalk.
 const OUTER_INSET := 0.5
+## Pole radius kept out of door zones (m).
+const DOOR_RADIUS := 0.4
 
 
 ## All lamps of the graph.
@@ -72,3 +74,23 @@ static func _on_road(graph: StreetGraph, at: Vector3) -> bool:
 	var i := graph.nearest_edge(p)
 	var half := StreetGraph.road_half(graph.edges[i].cls) + StreetRules.CURB_WIDTH
 	return StreetGraph.polyline_distance(p, graph.edges[i].points) <= half
+
+
+## Copy of [param layout] without poles in front of entrances ([DoorClearance]): a pole
+## moves along the sidewalk (perpendicular to its arm) or is dropped.
+static func clear_of_doors(layout: LampLayout, doors: DoorClearance) -> LampLayout:
+	if doors.count() == 0:
+		return layout
+	var out := LampLayout.new()
+	for i: int in layout.positions.size():
+		var p := layout.positions[i]
+		var f := layout.facings[i]
+		var along := Vector3(-f.z, 0.0, f.x).normalized()
+		var at := func(ds: float) -> Vector3: return p + along * ds
+		var ds := doors.shifted(at, DOOR_RADIUS)
+		if is_nan(ds):
+			continue
+		var q: Vector3 = at.call(ds)
+		if ds == 0.0 or not out.has_near(q, MIN_SPACING):
+			out.add(q, f, layout.kinds[i])
+	return out
