@@ -26,17 +26,19 @@ const FEATURES: Array = [
 	"park/picknicktisch",
 	"park/trinkbrunnen",
 ]
-## Tree species with weight (neon tree rare).
+## Tree species with weight (`neonpixel-baeume-stil`; neon accents rare).
 const TREES: Dictionary = {
-	"baeume/linde_s0": 3.0,
-	"baeume/ahorn_s0": 3.0,
-	"baeume/platane_s0": 2.0,
-	"baeume/kirsche_s0": 2.0,
-	"baeume/birke_s0": 2.0,
-	"baeume/schirmkiefer_s0": 1.0,
-	"baeume/eiche_s0": 1.0,
-	"baeume/linde_jung_s0": 1.0,
-	"baeume/neonbaum_s0": 0.4,
+	"baeume/astbaum_gruen": 3.0,
+	"baeume/hochbaum_gruen": 3.0,
+	"baeume/schirmbaum_gruen": 2.0,
+	"baeume/saeulenbaum_gruen": 2.0,
+	"baeume/faecherbaum_gruen": 1.5,
+	"baeume/nadelbaum_klassisch_gruen": 1.5,
+	"baeume/nadelbaum_bauchig_gruen": 1.0,
+	"baeume/nadelbaum_schlank_gruen": 1.0,
+	"baeume/kahlbaum": 0.5,
+	"baeume/astbaum_neon_cyan": 0.3,
+	"baeume/astbaum_neon_pink": 0.3,
 }
 const BUSHES: Array = [
 	"buesche/kugelbusch_s0", "buesche/rhododendron_s0", "buesche/flieder_s0", "buesche/hortensie_s0"
@@ -199,7 +201,7 @@ static func _put(ctx: Ctx, key: String, c: Vector2, forward: Vector2, clear_path
 
 static func _in_park(ctx: Ctx, foot: PackedVector2Array) -> bool:
 	for park: PackedVector2Array in ctx.parks:
-		if GlbPlacement.outside_area(foot, park) < 0.05:
+		if GlbPlacement.outside_area(foot, park) < 0.001:
 			return true
 	return false
 

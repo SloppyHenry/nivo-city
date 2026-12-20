@@ -12,11 +12,11 @@ const PRESETS: Dictionary = {
 		"min_dist": 4.0,
 		"mix":
 		{
-			"baeume/ahorn_s0": 1.0,
-			"baeume/birke_s0": 1.0,
-			"baeume/linde_s0": 1.0,
-			"baeume/platane_s0": 1.0,
-			"baeume/eiche_s0": 1.0,
+			"baeume/astbaum_gruen": 1.0,
+			"baeume/saeulenbaum_gruen": 1.0,
+			"baeume/hochbaum_gruen": 1.0,
+			"baeume/schirmbaum_gruen": 1.0,
+			"baeume/faecherbaum_gruen": 1.0,
 			"buesche/kugelbusch_s0": 1.0,
 			"buesche/flieder_s0": 1.0,
 			"gras/grasbuechel_wild_s0": 1.0
@@ -30,10 +30,10 @@ const PRESETS: Dictionary = {
 		"min_dist": 3.0,
 		"mix":
 		{
-			"baeume/tanne_mittel_s0": 1.0,
-			"baeume/schirmkiefer_s0": 1.0,
-			"baeume/birke_s0": 1.0,
-			"baeume/tanne_gross_s0": 0.5
+			"baeume/nadelbaum_klassisch_gruen": 1.0,
+			"baeume/nadelbaum_bauchig_gruen": 1.0,
+			"baeume/nadelbaum_schlank_gruen": 1.0,
+			"baeume/schirmbaum_gruen": 0.5
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -59,7 +59,12 @@ const PRESETS: Dictionary = {
 	{
 		"density": 0.0,
 		"min_dist": 10.0,
-		"mix": {"baeume/linde_s0": 1.0, "baeume/platane_s0": 1.0, "baeume/ahorn_s0": 1.0},
+		"mix":
+		{
+			"baeume/hochbaum_gruen": 1.0,
+			"baeume/saeulenbaum_gruen": 1.0,
+			"baeume/astbaum_gruen": 1.0
+		},
 		"ground": "keiner",
 		"shape": "line"
 	},

@@ -36,7 +36,9 @@ func test_lamps_and_benches_along_path() -> void:
 	var out := _plan()
 	assert_eq(_count(out, ParkPlanner.LAMP), 4, "100 m Weg -> 4 Laternen")
 	assert_eq(_count(out, ParkPlanner.BENCH), 2, "Bank jede zweite Laterne")
-	assert_true(_count(out, "baeume/linde_s0") + _count(out, "baeume/ahorn_s0") > 5, "Bäume")
+	assert_true(
+		_count(out, "baeume/hochbaum_gruen") + _count(out, "baeume/astbaum_gruen") > 5, "Bäume"
+	)
 
 
 func test_inside_park_and_free() -> void:

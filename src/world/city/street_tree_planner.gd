@@ -12,18 +12,18 @@ const CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Slim macro-voxel street trees (`_s0`, no snow; snow cushions come from [SnowCaps]).
+## Stylized street trees (`neonpixel-baeume-stil`; snow cushions come from [SnowCaps]).
 const TREES: Array[String] = [
-	"baeume/linde_jung_s0",
-	"baeume/birke_jung_s0",
-	"baeume/kugelbaum_s0",
-	"baeume/strassenbaum_s0",
+	"baeume/hochbaum_gruen",
+	"baeume/saeulenbaum_gruen",
+	"baeume/astbaum_gruen",
+	"baeume/nadelbaum_schlank_gruen",
 ]
-const MEDIAN_TREE := "baeume/linde_jung_s0"
+const MEDIAN_TREE := "baeume/hochbaum_gruen"
 const MEDIAN_BUSH := "buesche/kugelbusch_s0"
 ## Compact urban tree scaling so crowns stay clear of facades, balconies and lanes.
-const SIDEWALK_SCALE := Vector3(0.62, 0.72, 0.62)
-const MEDIAN_SCALE := Vector3(0.75, 0.80, 0.75)
+const SIDEWALK_SCALE := Vector3(0.85, 0.90, 0.85)
+const MEDIAN_SCALE := Vector3(0.95, 1.00, 0.95)
 ## Median: tree spacing (m) and free space at the ends (m).
 const MEDIAN_STEP := 12.0
 const MEDIAN_CLEAR := 10.0

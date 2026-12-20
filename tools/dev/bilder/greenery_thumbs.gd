@@ -10,15 +10,21 @@ const SIZE := 96
 var _view: SubViewport
 var _cam: Camera3D
 var _holder: Node3D
+var _assets: GDScript
+var _started := false
 
 
 static func thumb_path(key: String) -> String:
 	return OUT_DIR + key.replace("/", "__") + ".png"
 
 
-func _initialize() -> void:
+func _process(_delta: float) -> bool:
+	if _started:
+		return false
+	_started = true
 	_setup()
-	_run.call_deferred()
+	_run()
+	return false
 
 
 func _setup() -> void:
@@ -65,8 +71,10 @@ func _run() -> void:
 func _shoot(key: String) -> void:
 	for c: Node in _holder.get_children():
 		c.free()
+	if _assets == null:
+		_assets = load("res://src/world/assets/building_assets.gd") as GDScript
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = BuildingAssets.near_mesh(key)
+	mesh.mesh = _assets.call(&"near_mesh", key)
 	_holder.add_child(mesh)
 	var box := mesh.mesh.get_aabb()
 	var center := box.get_center()
