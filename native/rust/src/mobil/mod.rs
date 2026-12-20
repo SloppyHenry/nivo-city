@@ -6,6 +6,7 @@
 
 pub mod netz;
 pub mod parken;
+pub mod parken_sperre;
 #[cfg(test)]
 mod parken_tests;
 pub mod plan;
@@ -33,6 +34,8 @@ pub struct MobilNative {
     /// Kerbside spots, built on first use; points they keep clear of.
     parkplaetze: Option<Vec<parken::Stellplatz>>,
     frei: Vec<netz::Punkt>,
+    /// Points no parked car may cover ([`Self::set_kerb_blocked`]).
+    gesperrt: Vec<netz::Punkt>,
 }
 
 #[godot_api]
@@ -167,10 +170,28 @@ impl MobilNative {
         parken::STANDARD_DICHTE
     }
 
+    /// Points no parked car may cover (lamps, trees, benches, signal poles, doorways; xz),
+    /// the same on the server and every client.
+    #[func]
+    fn set_kerb_blocked(&mut self, points: PackedVector2Array) {
+        self.gesperrt = points
+            .as_slice()
+            .iter()
+            .map(|v| (f64::from(v.x), f64::from(v.y)))
+            .collect();
+        self.parkplaetze = None;
+    }
+
     fn parkplaetze(&mut self, seed: i64) -> &Vec<parken::Stellplatz> {
-        let (netz, frei) = (&self.netz, &self.frei);
-        self.parkplaetze
-            .get_or_insert_with(|| parken::plaetze(netz, frei, seed as u64))
+        let (netz, frei, gesperrt) = (&self.netz, &self.frei, &self.gesperrt);
+        self.parkplaetze.get_or_insert_with(|| {
+            let mut alle = parken::plaetze(netz, frei, seed as u64);
+            if !gesperrt.is_empty() {
+                let sperre = parken_sperre::Sperre::neu(gesperrt);
+                alle.retain(|p| !sperre.versperrt(p));
+            }
+            alle
+        })
     }
 
     fn als_text(r: Option<taxi_weg::Weg>) -> GString {
