@@ -107,7 +107,7 @@ func _rebuild_tabs() -> void:
 
 func _fill_options(slot: String, cfg: AvatarConfig) -> void:
 	if slot == "koerper":
-		_height_slider(cfg.height)
+		_height_slider(cfg)
 		_content.add_child(AvatarUiStyle.caption("Körperform"))
 		var form_now := cfg.v2_form if not cfg.v2_form.is_empty() else "mittel_kurvig"
 		_option_grid("form", V2Mapping.FORMS, [form_now])
@@ -197,14 +197,23 @@ func _swatches(role: String, selected: int) -> void:
 		row.add_child(b)
 
 
-func _height_slider(value: float) -> void:
-	_content.add_child(AvatarUiStyle.caption("Größe"))
+func _height_slider(cfg: AvatarConfig) -> void:
+	var cap := AvatarUiStyle.caption(_height_text(cfg, cfg.height))
+	_content.add_child(cap)
 	var s := HSlider.new()
 	s.min_value = 0.85
 	s.max_value = 1.15
 	s.step = 0.01
-	s.value = value
+	s.value = cfg.height
+	s.value_changed.connect(func(v: float) -> void: cap.text = _height_text(cfg, v).to_upper())
 	s.custom_minimum_size = Vector2(170, 16)
 	s.set_meta(KEY_META, "groesse")
 	s.value_changed.connect(func(v: float) -> void: height_changed.emit(v))
 	_content.add_child(s)
+
+
+## "Größe 1,78 m" for [param cfg] at slider value [param value] (with the height cap).
+static func _height_text(cfg: AvatarConfig, value: float) -> String:
+	var probe := cfg.duplicate() as AvatarConfig
+	probe.height = value
+	return "Größe %s m" % ("%.2f" % V2Rig.height_m(probe)).replace(".", ",")

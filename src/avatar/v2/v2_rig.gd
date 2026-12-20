@@ -43,6 +43,24 @@ var _attachments: Dictionary = {}
 var _acc_nodes: Array[Node] = []
 var _arm_scale: float = 0.58
 
+## Total height (feet to top of the monitor head) of the default form at size 1.0 (m, measured).
+const BASE_HEIGHT_M := 1.70
+## Tallest avatar of any form and size: fits interior doors (2.10 m) and street doors (2.25 m).
+const MAX_HEIGHT_M := 1.95
+
+
+## Scale for [param cfg]: body form times size, shrunk evenly so no avatar is taller than
+## [constant MAX_HEIGHT_M].
+static func scale_for(cfg: AvatarConfig) -> Vector3:
+	var s := V2Mapping.form_scale(cfg.v2_form) * cfg.height
+	var cap := MAX_HEIGHT_M / BASE_HEIGHT_M
+	return s * (cap / s.y) if s.y > cap else s
+
+
+## Total height of [param cfg] in metres (with the cap of [method scale_for]).
+static func height_m(cfg: AvatarConfig) -> float:
+	return BASE_HEIGHT_M * scale_for(cfg).y
+
 
 ## Rebuilds or updates body, head, hair/hat, accessories, colors and scale for [param cfg].
 ## Returns true if the body skeleton/player was recreated (so Avatar rebinds motion/phone).
@@ -57,7 +75,7 @@ func apply(cfg: AvatarConfig) -> bool:
 		V2Materials.apply_body(_body_scene, cfg.colors, outfit_id)
 	_apply_head(cfg)
 	_apply_accessories(cfg)
-	scale = V2Mapping.form_scale(cfg.v2_form) * cfg.height
+	scale = scale_for(cfg)
 	return rebuilt_body
 
 
