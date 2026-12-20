@@ -53,6 +53,7 @@ pub mod rng;
 pub mod road;
 pub mod router;
 pub mod steer;
+pub mod swerve;
 pub mod traffic;
 pub mod traffic_node;
 pub mod traffic_wreck;

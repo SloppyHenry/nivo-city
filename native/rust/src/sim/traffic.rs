@@ -14,6 +14,7 @@ use super::lights::Lights;
 use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
+use super::swerve::{self, Scene};
 use super::traffic_wreck::Wreck;
 use crate::car_gaps::{gap, pair_gap};
 
@@ -52,6 +53,8 @@ pub struct TrafficSim {
     pub player_damage: Damage,
     /// Building walls sliding wrecks stop at.
     pub walls: super::walls::Walls,
+    /// Parked cars at the kerb (passed around, [`super::swerve`]).
+    pub parked: super::swerve::Parked,
     next_id: i64,
     frame: u64,
     pub shifts: i64,
@@ -75,6 +78,7 @@ impl TrafficSim {
             damage: Vec::new(),
             player_damage: Damage::default(),
             walls: Default::default(),
+            parked: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -149,20 +153,33 @@ impl TrafficSim {
     /// obstacles (player and guest cars).
     pub fn step(&mut self, delta: f64, levels: &[u8], extra: &[[f32; 2]], now_ms: i64) {
         let net = self.net.clone();
-        let pos: Vec<[f32; 2]> = (self.drivers.iter().enumerate())
-            .map(|(i, d)| match self.wrecks[i] {
-                Some(_) => self.pose(i).at,
-                None => d.position(&net),
-            })
-            .collect();
         let head: Vec<[f32; 2]> = self.drivers.iter().map(|d| d.heading(&net)).collect();
+        let wreck: Vec<bool> = self.wrecks.iter().map(Option::is_some).collect();
+        let pos = self.positions(&net);
+        let scene = Scene {
+            pos: &pos,
+            head: &head,
+            wreck: &wreck,
+            parked: &self.parked,
+            extra,
+        };
+        swerve::plan(&mut self.drivers, &scene, &net, delta);
+        let pos = self.positions(&net);
         let tick = self.frame.is_multiple_of(COARSE_EVERY);
         if self.frame.is_multiple_of(SHIFT_EVERY) {
             self.shifts += self.lane_shift(&net);
         }
         let lens: Vec<f32> = self.drivers.iter().map(|d| d.length as f32).collect();
         let mut gaps = gaps(&pos, &head, &lens, extra);
-        super::lane_gaps::apply(&self.drivers, &net, &mut gaps);
+        let scene = Scene {
+            pos: &pos,
+            head: &head,
+            wreck: &wreck,
+            parked: &self.parked,
+            extra,
+        };
+        swerve::parked_gaps(&scene, &lens, &mut gaps);
+        super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         let mut w = World {
             net: &net,
             router: &self.router,
@@ -188,6 +205,16 @@ impl TrafficSim {
         }
         self.step_wrecks(delta as f32);
         self.frame += 1;
+    }
+
+    /// Centre per car as driven, or where a wreck lies.
+    fn positions(&self, net: &LaneNet) -> Vec<[f32; 2]> {
+        (self.drivers.iter().enumerate())
+            .map(|(i, d)| match self.wrecks[i] {
+                Some(_) => self.pose(i).at,
+                None => d.position(net),
+            })
+            .collect()
     }
 
     /// `LaneShift.run`: slowed-down cars change to a free neighbouring lane.

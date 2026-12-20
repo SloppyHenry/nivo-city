@@ -108,6 +108,15 @@ impl TrafficSimNative {
         }
     }
 
+    /// Centres (x, z) of the cars parked at the kerb; driven around ([`super::swerve`]).
+    #[func]
+    fn set_parked(&mut self, points: PackedVector2Array) {
+        if let Some(sim) = self.sim.as_mut() {
+            let p: Vec<[f32; 2]> = points.as_slice().iter().map(|v| [v.x, v.y]).collect();
+            sim.parked = super::swerve::Parked::new(&p);
+        }
+    }
+
     #[func]
     fn count(&self) -> i64 {
         self.sim.as_ref().map_or(0, |s| s.drivers.len() as i64)

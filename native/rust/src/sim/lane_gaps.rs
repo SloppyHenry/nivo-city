@@ -10,10 +10,14 @@ use super::lanes::LaneNet;
 /// Lowers `gaps[i]` to the bumper gap to the next car on the same piece, at the start of
 /// the next piece, or ahead of it at a merge (zipper: the car closer to the merge goes
 /// first). Of two cars at the same spot the one with the higher index waits.
-pub fn apply(drivers: &[Driver], net: &LaneNet, gaps: &mut [f32]) {
+/// Wrecks (`wreck[j]`) lie off their lane and are seen only by the look-ahead cone.
+pub fn apply(drivers: &[Driver], wreck: &[bool], net: &LaneNet, gaps: &mut [f32]) {
     let mut on: HashMap<i32, Vec<(f64, usize)>> = HashMap::new();
     let mut into: HashMap<i32, Vec<(f64, usize)>> = HashMap::new();
     for (j, d) in drivers.iter().enumerate() {
+        if wreck.get(j).copied().unwrap_or(false) {
+            continue;
+        }
         on.entry(d.piece).or_default().push((d.s, j));
         if d.next_piece >= 0 {
             let rest = net.pieces[d.piece as usize].length as f64 - d.s;
