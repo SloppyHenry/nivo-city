@@ -65,6 +65,7 @@ func build() -> void:
 		ground = ConformedHeight.create(plan, ground)
 	var surf := StreetMeshCache.load_or_build(plan, plan_path, ground)
 	lamp_layout = surf["lamps"]
+	lamp_layout.lift_to(ground)
 	LoadReport.step("Straßenflächen", 0.16)
 	# Mesh first, publish the graph after: traffic never sees it inside the sweep scope.
 	var plazas := StreetPlazas.build(surf["graph"], plan)

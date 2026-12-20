@@ -213,7 +213,7 @@ func _build_cones(layout: LampLayout) -> QuarterBatchNode:
 	return node
 
 
-## Light points of all lamps: world position (y = 0), color and height per
+## Light points of all lamps: world position (y = pole foot), color and height per
 ## point — the height comes from the GLB extras of the lamp type.
 func _light_sources(layout: LampLayout) -> Dictionary:
 	var points: Array[Vector3] = []
@@ -223,8 +223,9 @@ func _light_sources(layout: LampLayout) -> Dictionary:
 		var placement := StreetLampAssets.glb_placement(layout.positions[i], layout.facings[i])
 		for offset: Vector3 in StreetLampAssets.light_offsets(layout.kinds[i]):
 			var w: Vector3 = placement * offset
-			points.append(Vector3(w.x, 0.0, w.z))
-			heights.append(w.y)
+			var base: float = layout.positions[i].y
+			points.append(Vector3(w.x, base, w.z))
+			heights.append(w.y - base)
 			colors.append(layout.colors[i])
 	return {"points": points, "colors": colors, "heights": heights}
 
