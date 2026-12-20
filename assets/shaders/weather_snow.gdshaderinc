@@ -90,10 +90,10 @@ float snow_amount(vec3 world_pos, vec3 world_normal) {
 	if (up <= 0.0 || weather.y <= 0.001) {
 		return 0.0;
 	}
-	// Same 0.25 m voxel grid as the snow columns near the camera (SnowVoxels),
+	// Same 0.5 m voxel grid as the snow columns near the camera (SnowVoxels),
 	// so the far snow has the same blocky borders.
 	float t = ws_threshold();
-	float f = ws_field((floor(world_pos.xz * 4.0) + 0.5) * 0.25);
+	float f = ws_field((floor(world_pos.xz * 2.0) + 0.5) * 0.5);
 	float s = step(t, f) * up;
 	return s * (1.0 - snow_trail(world_pos) * 0.35) * snow_open(world_pos);
 }

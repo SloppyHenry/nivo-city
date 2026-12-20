@@ -7,12 +7,14 @@ extends MeshInstance3D
 ## stairs; ruts of wheels and feet cut steps into it. Farther away the flat
 ## snow shading of the ground materials takes over.
 
-const CELLS := 128
-const CELL := 0.25
+const CELLS := 160
+const CELL := 0.5
 ## The field moves along once the camera is this far from its centre.
-const RECENTER_M := 4.0
+const RECENTER_M := 6.0
+## Shift the field ahead of the camera so snow reaches much further down the street.
+const FORWARD_SHIFT_M := 16.0
 ## Height samples baked per frame (one sample costs about 8 µs).
-const BAKE_PER_FRAME := 256
+const BAKE_PER_FRAME := 512
 const SHADER: Shader = preload("res://assets/shaders/snow_voxels.gdshader")
 
 ## Snow cover 0..1, set by [WeatherView].
@@ -55,8 +57,11 @@ func _process(_delta: float) -> void:
 	if _bake_at >= 0:
 		_bake_step()
 		return
-	var want := Vector2i((Vector2(cam.global_position.x, cam.global_position.z) / CELL).floor())
-	want -= Vector2i(CELLS / 2, CELLS / 2)
+	var fwd := -cam.global_basis.z
+	var look_xz := Vector2(fwd.x, fwd.z)
+	var shift := look_xz.normalized() * FORWARD_SHIFT_M if look_xz.length() > 0.05 else Vector2.ZERO
+	var focus := Vector2(cam.global_position.x, cam.global_position.z) + shift
+	var want := Vector2i((focus / CELL).floor()) - Vector2i(CELLS / 2, CELLS / 2)
 	if not _has_field or (want - _origin).length() * CELL > RECENTER_M:
 		_start_bake(want)
 

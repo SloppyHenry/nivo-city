@@ -292,7 +292,6 @@ func _set_mode(from: Mode, target: Mode) -> void:
 	mode_changed.emit(mode)
 
 
-## Car started from outside (editor start, tools): the figure goes, the mode follows.
 func _on_driving_changed(active: bool) -> void:
 	if active and mode == Mode.FUSS and avatar != null:
 		_remove_avatar()

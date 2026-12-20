@@ -12,12 +12,18 @@ const CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Macro-voxel street trees (`_s0`, no snow; snow cushions come from [SnowCaps]).
+## Slim macro-voxel street trees (`_s0`, no snow; snow cushions come from [SnowCaps]).
 const TREES: Array[String] = [
-	"baeume/linde_s0", "baeume/platane_s0", "baeume/ahorn_s0", "baeume/strassenbaum_s0"
+	"baeume/linde_jung_s0",
+	"baeume/birke_jung_s0",
+	"baeume/kugelbaum_s0",
+	"baeume/strassenbaum_s0",
 ]
-const MEDIAN_TREE := "baeume/linde_s0"
+const MEDIAN_TREE := "baeume/linde_jung_s0"
 const MEDIAN_BUSH := "buesche/kugelbusch_s0"
+## Compact urban tree scaling so crowns stay clear of facades, balconies and lanes.
+const SIDEWALK_SCALE := Vector3(0.62, 0.72, 0.62)
+const MEDIAN_SCALE := Vector3(0.75, 0.80, 0.75)
 ## Distance of the tree axis from the curb (m), a bit farther than the lamps.
 const CURB_INSET := 1.0
 ## Median: tree spacing (m) and free space at the ends (m).
@@ -63,7 +69,7 @@ static func _sidewalks(
 			if is_nan(ds):
 				continue
 			var at: Vector3 = at_s.call(ds)
-			out.append(_place(TREES[_hash(at) % TREES.size()], at))
+			out.append(_place(TREES[_hash(at) % TREES.size()], at, SIDEWALK_SCALE))
 
 
 static func _median(
@@ -77,17 +83,24 @@ static func _median(
 			s += MEDIAN_STEP * 0.5
 			i += 1
 			continue
-		out.append(_place(MEDIAN_TREE if i % 2 == 0 else MEDIAN_BUSH, at))
+		var is_tree := i % 2 == 0
+		out.append(
+			_place(
+				MEDIAN_TREE if is_tree else MEDIAN_BUSH,
+				at,
+				MEDIAN_SCALE if is_tree else Vector3.ONE
+			)
+		)
 		s += MEDIAN_STEP * 0.5
 		i += 1
 
 
-static func _place(key: String, at: Vector3) -> GlbPlacement:
+static func _place(key: String, at: Vector3, tree_scale: Vector3 = Vector3.ONE) -> GlbPlacement:
 	var p := GlbPlacement.new()
 	p.group = key.get_slice("/", 0)
 	p.model = key.get_slice("/", 1)
 	var yaw := float(_hash(at) % 360) * PI / 180.0
-	p.transform = Transform3D(Basis(Vector3.UP, yaw), at)
+	p.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(tree_scale), at)
 	p.area_name = AREA
 	return p
 

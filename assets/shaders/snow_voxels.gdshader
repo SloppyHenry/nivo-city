@@ -12,15 +12,15 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 
 uniform sampler2D base_tex : filter_nearest;
 uniform vec2 origin;
-uniform float cells = 128.0;
-uniform float cell = 0.25;
+uniform float cells = 160.0;
+uniform float cell = 0.5;
 uniform bool ready = false;
 
 // Height of one layer and number of layers at full cover.
 const float STEP = 0.08;
 const float LAYERS = 5.0;
 // The outer ring fades to zero layers, so the field meets the flat shading.
-const float RIM_CELLS = 10.0;
+const float RIM_CELLS = 14.0;
 // Ground jumps larger than this between neighbours are walls: no snow wall.
 const float MAX_JUMP = 0.4;
 // Smaller height differences are no edge (m).
