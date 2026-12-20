@@ -11,8 +11,11 @@ extends Node
 
 const CARS := &"snow_trail_cars"
 const FEET := &"snow_trail_feet"
-const SIZE := 512
-const METERS_PER_PX := 0.25
+const SIZE := 1024
+const METERS_PER_PX := 0.125
+## Width of a wheel rut and radius of a footprint, in pixels.
+const RUT_PX := 2.6
+const FOOT_PX := 1.1
 const UPDATE_S := 0.05
 ## Only actors this close to the camera draw (the map repeats every 128 m).
 const REACH_M := 56.0
@@ -23,8 +26,8 @@ const HALF_TRACK := 0.8
 const HALF_STEP := 0.13
 const STEP_M := 0.65
 ## Strength per pass of a wheel and of a foot (0..1).
-const WHEEL_PRESS := 0.35
-const FOOT_PRESS := 0.5
+const WHEEL_PRESS := 0.2
+const FOOT_PRESS := 0.3
 ## At full snowfall a track is filled up again after this many seconds.
 const REFILL_S := 240.0
 ## Below this snow cover the map is cleared.
@@ -43,7 +46,8 @@ var _cam_at := Vector2.ZERO
 
 class _Painter:
 	extends Node2D
-	var stamps: Array = []  # [Vector2 pixel, float strength]
+	# [Vector2 from, Vector2 to, float strength]; from == to: a footprint.
+	var stamps: Array = []
 	var veil := 0.0
 	var wipe := false
 
@@ -54,9 +58,17 @@ class _Painter:
 		elif veil > 0.0:
 			draw_rect(full, Color(0.0, 0.0, 0.0, veil))
 		for s: Array in stamps:
-			var p: Vector2 = s[0]
-			var at := Vector2(posmod(int(floor(p.x)), SIZE), posmod(int(floor(p.y)), SIZE))
-			draw_rect(Rect2(at, Vector2.ONE), Color(1.0, 1.0, 1.0, s[1]))
+			var a: Vector2 = s[0]
+			var b: Vector2 = s[1]
+			# The map repeats: move the stroke into it as a whole.
+			var off := Vector2(posmod(int(floor(a.x)), SIZE), posmod(int(floor(a.y)), SIZE))
+			off -= a.floor()
+			var col := Color(1.0, 1.0, 1.0, s[2])
+			if a == b:
+				draw_circle(a + off, FOOT_PX, col, true, -1.0, true)
+			else:
+				# Anti-aliased strokes: no pixel stairs on lines at an angle to the map.
+				draw_line(a + off, b + off, col, RUT_PX, true)
 		stamps.clear()
 		veil = 0.0
 		wipe = false
@@ -163,11 +175,10 @@ func _track_feet(body: Node3D, seen: Dictionary) -> void:
 	var foot: int = prev[1]
 	var dir := d.normalized()
 	var side := Vector2(-dir.y, dir.x) * (HALF_STEP if foot == 0 else -HALF_STEP)
-	_painter.stamps.append([pixel_of(p + Vector3(side.x, 0.0, side.y)), FOOT_PRESS])
+	var at := pixel_of(p + Vector3(side.x, 0.0, side.y))
+	_painter.stamps.append([at, at, FOOT_PRESS])
 	_last[id] = [p, 1 - foot]
 
 
 func _line(a: Vector2, b: Vector2, amount: float) -> void:
-	var n := maxi(int(ceil(a.distance_to(b))), 1)
-	for i: int in range(1, n + 1):
-		_painter.stamps.append([a.lerp(b, float(i) / n), amount])
+	_painter.stamps.append([a, b, amount])

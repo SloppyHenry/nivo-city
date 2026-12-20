@@ -1,13 +1,13 @@
 // Snow from the weather (global `weather`, y = snow cover 0..1).
-// Ground: the snow lies in soft, rounded drifts. A smooth noise field in world
-// space is cut at a threshold that sinks as the cover grows, so the patches
-// grow together until the ground is closed (from about 55 % cover). Each patch
-// has a rounded height profile; snow_world_normal() bends the normal along it,
-// so the rims catch light and shadow and the snow reads as lying on top.
+// Ground: a calm, closed cover. A smooth noise field in world space is cut
+// with a soft edge at a threshold that sinks as the cover grows: thin snow
+// starts as soft patches that flow together, from about 40 % cover the ground
+// is closed. Large, gentle drifts (snow_world_normal) keep it from looking
+// painted; wheel and foot tracks (snow_trail) are soft grey-blue ruts.
 global uniform vec4 weather;
 // Tracks of wheels and feet (SnowTrails): world-anchored map that repeats
 // every rect.z m, used within rect.z / 2 of the camera at rect.xy (w = 1: valid).
-global uniform sampler2D snow_trail_map : filter_nearest, repeat_enable;
+global uniform sampler2D snow_trail_map : filter_linear, repeat_enable;
 global uniform vec4 snow_trail_rect;
 // Height of the topmost surface from above (SnowShelter): map of rect.z m from
 // (rect.x, rect.y); red = distance below the camera at height rect.w / 600 m.
@@ -29,11 +29,13 @@ float snow_open(vec3 world_pos) {
 	return step(top, world_pos.y + SNOW_SHELTER_M);
 }
 
-const vec3 SNOW_WHITE = vec3(0.8, 0.83, 0.9);
+const vec3 SNOW_WHITE = vec3(0.82, 0.86, 0.94);
+// Packed snow in ruts and footprints: cooler and darker.
+const vec3 SNOW_SLUSH = vec3(0.5, 0.55, 0.64);
 // Field range of the rounded rim (field units 0..1).
 const float SNOW_RIM = 0.16;
 // Slope of the rim normal.
-const float SNOW_BUMP = 1.4;
+const float SNOW_BUMP = 0.5;
 
 float ws_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -48,7 +50,14 @@ float snow_trail(vec3 world_pos) {
 	if (max(d.x, d.y) > snow_trail_rect.z * 0.45) {
 		return 0.0;
 	}
-	return textureLod(snow_trail_map, fract(world_pos.xz / snow_trail_rect.z), 0.0).r;
+	// Four bilinear taps half a pixel apart: soft rut edges, no pixel stairs.
+	vec2 uv = fract(world_pos.xz / snow_trail_rect.z);
+	float px = 0.5 / float(textureSize(snow_trail_map, 0).x);
+	float t = textureLod(snow_trail_map, uv + vec2(px, px), 0.0).r
+		+ textureLod(snow_trail_map, uv + vec2(-px, px), 0.0).r
+		+ textureLod(snow_trail_map, uv + vec2(px, -px), 0.0).r
+		+ textureLod(snow_trail_map, uv + vec2(-px, -px), 0.0).r;
+	return smoothstep(0.0, 0.8, t * 0.25);
 }
 
 // Smooth value noise 0..1.
@@ -73,7 +82,7 @@ float ws_field(vec2 xz) {
 }
 
 float ws_threshold() {
-	return 1.0 - ws_cover() * 1.8;
+	return 1.0 - ws_cover() * 2.6;
 }
 
 // Rounded height of the snow (0 at the rim, 1 on the body) plus gentle
@@ -81,7 +90,7 @@ float ws_threshold() {
 float ws_height(vec2 xz) {
 	float t = ws_threshold();
 	float body = smoothstep(t, t + SNOW_RIM, ws_field(xz));
-	return body * (0.85 + 0.15 * ws_noise(xz * 0.9 + 5.0));
+	return body * (0.8 + 0.2 * ws_noise(xz * 0.22 + 5.0));
 }
 
 // 0..1 snow on this fragment (soft, anti-aliased rim).
@@ -90,12 +99,9 @@ float snow_amount(vec3 world_pos, vec3 world_normal) {
 	if (up <= 0.0 || weather.y <= 0.001) {
 		return 0.0;
 	}
-	// Same 0.5 m voxel grid as the snow columns near the camera (SnowVoxels),
-	// so the far snow has the same blocky borders.
 	float t = ws_threshold();
-	float f = ws_field((floor(world_pos.xz * 2.0) + 0.5) * 0.5);
-	float s = step(t, f) * up;
-	return s * (1.0 - snow_trail(world_pos) * 0.35) * snow_open(world_pos);
+	float s = smoothstep(t - 0.05, t + 0.07, ws_field(world_pos.xz)) * up;
+	return s * (1.0 - snow_trail(world_pos) * 0.3) * snow_open(world_pos);
 }
 
 // Dark contact band on the bare ground right next to a patch (shadow of the
@@ -104,9 +110,10 @@ float snow_contact(vec3 world_pos, vec3 world_normal) {
 	if (weather.y <= 0.001 || world_normal.y < 0.55) {
 		return 0.0;
 	}
+	// Kept soft and faint: a hard dark ring made the patches look dirty.
 	float t = ws_threshold();
 	float f = ws_field(world_pos.xz);
-	return smoothstep(t - 0.05, t, f) * (1.0 - step(t, f));
+	return smoothstep(t - 0.12, t, f) * (1.0 - smoothstep(t, t + 0.05, f)) * 0.3;
 }
 
 // World-space normal of the snow surface.
@@ -120,11 +127,11 @@ vec3 snow_world_normal(vec3 world_pos, vec3 world_normal) {
 	return normalize(mix(world_normal, n, 0.85));
 }
 
-// The thin rim is greyer (packed, thin snow), the rounded body white; ruts
-// and footprints are grey, slushy and let the ground show through.
+// Thin snow at the soft rim is a touch greyer, the body white; ruts and
+// footprints turn into cool grey-blue packed snow.
 vec3 snow_color(vec3 world_pos) {
-	vec3 c = SNOW_WHITE * mix(0.74, 1.0, ws_height(world_pos.xz));
-	return c * mix(1.0, 0.5, snow_trail(world_pos));
+	vec3 c = SNOW_WHITE * mix(0.88, 1.0, ws_height(world_pos.xz));
+	return mix(c, SNOW_SLUSH, snow_trail(world_pos) * 0.75);
 }
 
 // Snow throws back the night sky and city glow: a little own light keeps

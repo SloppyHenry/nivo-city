@@ -43,6 +43,7 @@ func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: fl
 		)
 		batch.disable_shadows()
 		add_child(batch)
+		SnowCapCover.cover_multimesh(batch)
 
 
 ## Placement of a GLB furniture piece: the display side (local -Z) faces [facing].
