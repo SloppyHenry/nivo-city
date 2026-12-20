@@ -11,6 +11,10 @@ extends RefCounted
 const END_CLEAR := 7.0
 ## Distance of the furniture from the curb.
 const CURB_OFFSET := 0.5
+## Benches stand at the outer (building-side) edge, seat toward the roadway: distance of the
+## bench center from that edge.
+const BENCH_OUTER_INSET := 0.5
+const OUTER_PROPS: Array[String] = ["parkbank"]
 ## Cell size of the blocking point grid (m).
 const CELL := 4.0
 ## Classes with core density.
@@ -127,14 +131,15 @@ static func _walk(
 			prop = ""  # street name signs at the junction corners, see [method _junction_signs]
 		elif prop == StreetStops.BUS_PROP and table_marked[1]:
 			prop = ""  # the map marks its bus stops ([StreetStops])
+		var lat := lateral
+		if OUTER_PROPS.has(prop):
+			lat = side * (StreetGraph.band_half(e.cls) - BENCH_OUTER_INSET)
 		var lo := sp.s0 + END_CLEAR
 		var hi := sp.s1 - END_CLEAR
 		var at_s := func(ds: float) -> Vector3:
-			return StreetSpans.frame_at(e, clampf(s + ds, lo, hi), lateral)[0]
+			return StreetSpans.frame_at(e, clampf(s + ds, lo, hi), lat)[0]
 		var ds := doors.shifted(at_s, DOOR_RADIUS) if prop != "" else 0.0
-		var f: Array = StreetSpans.frame_at(
-			e, clampf(s + (0.0 if is_nan(ds) else ds), lo, hi), lateral
-		)
+		var f: Array = StreetSpans.frame_at(e, clampf(s + (0.0 if is_nan(ds) else ds), lo, hi), lat)
 		var p: Vector3 = f[0]
 		if prop != "" and not is_nan(ds) and not _blocked(grid, p):
 			var spec := StreetFurniturePlanner.FurnitureSpec.new()
