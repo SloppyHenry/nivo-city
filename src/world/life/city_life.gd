@@ -290,3 +290,8 @@ static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
 			r = r.expand(q)
 		out.append(r)
 	return out
+
+
+## Kept-free zones in front of the entrances (parked cars keep out of them too).
+func door_zones() -> DoorClearance:
+	return _doors

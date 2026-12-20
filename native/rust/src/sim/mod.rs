@@ -11,6 +11,7 @@
 pub mod car_damage;
 pub mod crowd;
 pub mod crowd_budget;
+pub mod crowd_cars;
 pub mod crowd_chat;
 pub mod crowd_classify;
 pub mod crowd_crowding;
