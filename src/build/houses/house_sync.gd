@@ -36,7 +36,7 @@ static func house_sig(e: Dictionary) -> String:
 
 
 static func green_sig(o: Dictionary) -> String:
-	return "%s|%.2f|%.2f" % [o["key"], float(o["x"]), float(o["z"])]
+	return "%s|%.2f|%.2f" % [TreeModels.current(str(o["key"])), float(o["x"]), float(o["z"])]
 
 
 static func green_sig_of(p: GlbPlacement) -> String:
@@ -44,7 +44,7 @@ static func green_sig_of(p: GlbPlacement) -> String:
 
 
 static func make_green(o: Dictionary) -> GlbPlacement:
-	var key := str(o["key"])
+	var key := TreeModels.current(str(o["key"]))
 	if not ResourceLoader.exists(BuildingAssets.path(key)):
 		return null
 	var p := GlbPlacement.new()

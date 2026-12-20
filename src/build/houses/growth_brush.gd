@@ -11,17 +11,17 @@ const KIND_NAMES: Array[String] = ["Wald", "Wiese", "Büsche", "Fels", "Schilf"]
 ## Species per kind (first existing ones are used).
 const SPECIES: Array = [
 	[
-		"baeume/tanne_mittel_s0",
-		"baeume/schirmkiefer_s0",
-		"baeume/birke_s0",
-		"baeume/eiche_s0",
-		"baeume/tanne_gross_s0"
+		"baeume/nadelbaum_klassisch_gruen",
+		"baeume/schirmbaum_gruen",
+		"baeume/saeulenbaum_gruen",
+		"baeume/hochbaum_gruen",
+		"baeume/astbaum_gruen",
 	],
 	[
-		"gras/grasbuechel_wild_s0",
-		"gras/grasbuechel_kurz_s0",
+		"gras/gras_bueschel_gruen",
+		"gras/gras_cluster_gruen",
 		"gras/klee_s0",
-		"blumen/margeriten_s0"
+		"blumen/margeriten_s0",
 	],
 	["buesche/kugelbusch_s0", "buesche/winterbusch_s0"],
 	["gras/fels_klein_s0", "gras/fels_mittel_s0", "gras/fels_gross_s0", "gras/fels_riese_s0"],
