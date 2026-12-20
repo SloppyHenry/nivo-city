@@ -28,14 +28,14 @@ static func grid(points: PackedVector2Array) -> Dictionary:
 	var out := {}
 	for p: Vector2 in points:
 		var c := Vector2i(floori(p.x / CELL), floori(p.y / CELL))
-		if not out.has(c):
-			out[c] = PackedVector2Array()
-		(out[c] as PackedVector2Array).append(p)
+		var list: PackedVector2Array = out.get(c, PackedVector2Array())
+		list.append(p)
+		out[c] = list
 	return out
 
 
 ## Is the car at [param at] (xz in x, z) facing [param yaw] clear of all points in [param cells]?
-static func free(cells: Dictionary, at: Vector3, yaw: float) -> bool:
+static func is_clear(cells: Dictionary, at: Vector3, yaw: float) -> bool:
 	var dir := Vector2(sin(yaw), cos(yaw))
 	var c := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
 	for dx: int in range(-1, 2):

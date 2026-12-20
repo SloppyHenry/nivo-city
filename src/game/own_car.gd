@@ -178,6 +178,6 @@ func _clear_of_doors(spots: Array) -> Array:
 			var at := Vector3(float(s["x"]), 0.0, float(s["z"]))
 			return (
 				not doors.blocks(at, CAR_HALF)
-				and ParkedSpotFilter.free(things, at, float(s["yaw"]))
+				and ParkedSpotFilter.is_clear(things, at, float(s["yaw"]))
 			)
 	)
