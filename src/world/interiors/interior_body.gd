@@ -9,8 +9,8 @@ const RADIUS := 0.3
 ## Sphere center above the feet: edges below 0.25 m (threshold, ramp) don't block.
 const HIP := 0.55
 ## The ray searches for the floor from this far above the feet (step height).
-## Higher than a stair riser, low enough not to climb onto stair flights from below.
-const STEP := 0.35
+## Stair risers in the building models are up to 0.5 m.
+const STEP := 0.5
 const DROP := 2.0
 ## Without a floor within [const DROP], the figure falls up to this far.
 const FALL := 60.0
@@ -32,8 +32,11 @@ static func move(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -
 	var at := from
 	if step.length() > 0.0001:
 		at = _slide(space, from, step)
-	var sunk: Variant = _sunk_floor(space, at)
-	if sunk != null:  # feet inside a floor slab (teleport to an estimated height): lift out
+	# Feet already stuck inside a floor slab (teleport to an estimated height): lift
+	# out. Checked at the old position only: after a step the new point may sit in a
+	# stair flight or wall edge, and lifting there would climb it.
+	var sunk: Variant = null if _stands(space, from) else _sunk_floor(space, from)
+	if sunk != null:
 		at.y = sunk
 		return at
 	var hit := _floor_hit(space, at, from.y)
@@ -90,6 +93,12 @@ static func _sunk_floor(space: PhysicsDirectSpaceState3D, p: Vector3) -> Variant
 	if (down["normal"] as Vector3).y < MAX_SLOPE_Y or _covered(space, down["position"]):
 		return null
 	return y_up
+
+
+## True if there is floor right at the feet (also under a thin landing above).
+static func _stands(space: PhysicsDirectSpaceState3D, p: Vector3) -> bool:
+	var hit := _floor_hit(space, p, p.y)
+	return not hit.is_empty() and absf((hit["position"] as Vector3).y - p.y) < 0.05
 
 
 static func _covered(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
