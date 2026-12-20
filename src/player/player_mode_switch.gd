@@ -45,6 +45,7 @@ var board: Callable = Callable()
 var car_plan: Dictionary = {}
 ## Distance from a point to the nearest locked car (parked city and other players' cars).
 var locked_near: Callable = Callable()
+var indoors := false  # Inside a building/apartment: cars outside are unreachable.
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
 ## Start and editor camera: only the spot until the first figure stands.
@@ -273,13 +274,13 @@ func can_enter() -> bool:
 	return mode == Mode.FUSS and near_car() not in [NO_CAR, LOCKED_CAR]
 
 
-## Index of the nearest AI car within the figure's reach, or [constant PARKED_CAR],
-## [constant OWN_CAR], [constant LOCKED_CAR], [constant NO_CAR] ([CarReach]).
+## Nearest reachable AI car index, or PARKED_CAR / OWN_CAR / LOCKED_CAR / NO_CAR ([CarReach]).
 func near_car() -> int:
-	if avatar == null or _city.vehicles == null:
+	if indoors or avatar == null or _city.vehicles == null:
 		return NO_CAR
-	var at := Vector2(avatar.position.x, avatar.position.z)
-	return CarReach.near(at, _city.vehicles.vehicles, _drive, locked_near, ENTER_RADIUS)
+	var p := avatar.position
+	var g := _ground_at(p.x, p.z, p.y) if _city.road != null else NAN
+	return CarReach.near_at(p, g, _city.vehicles.vehicles, _drive, locked_near, ENTER_RADIUS)
 
 
 ## Takes over the target mode; a failed get-in (no car) stays in the starting mode.

@@ -11,6 +11,10 @@ const PULSE_RATE := 2.2
 const FLASH := 0.25
 ## Below the centre, where the figure stands in the third-person view.
 const BELOW_CENTRE := 42.0
+## Vertical spacing (px) when multiple prompts are visible at the same time.
+const ROW_STEP := 26.0
+
+static var _active: Array[ActionPrompt] = []
 
 ## Returns true while the action is possible.
 var source: Callable
@@ -26,8 +30,13 @@ var _box: StyleBoxFlat
 var _key: Label
 var _verb_label: Label
 var _shown := 0.0
+var _stack_y := 0.0
 var _time := 0.0
 var _flash := 0.0
+
+
+func _exit_tree() -> void:
+	_active.erase(self)
 
 
 func _ready() -> void:
@@ -56,12 +65,17 @@ func _process(delta: float) -> void:
 	else:
 		want = source.is_valid() and bool(source.call())
 	_shown = move_toward(_shown, 1.0 if want else 0.0, delta / FADE)
+	var slot := _slot(want or _shown > 0.01)
+	var target_y := float(slot) * ROW_STEP
+	_stack_y = (
+		target_y if _shown <= 0.01 else move_toward(_stack_y, target_y, delta * ROW_STEP * 8.0)
+	)
 	_time += delta
 	_flash = maxf(0.0, _flash - delta / FLASH)
 	_key.text = PadMode.text(pad_key) if PadMode.active() else keys
 	var ease_in := _shown * _shown * (3.0 - 2.0 * _shown)
 	modulate.a = ease_in
-	offset_top = BELOW_CENTRE + (1.0 - ease_in) * RISE
+	offset_top = BELOW_CENTRE + _stack_y + (1.0 - ease_in) * RISE
 	offset_bottom = offset_top
 	var pulse := 0.5 + 0.5 * sin(_time * PULSE_RATE)
 	_box.shadow_color = Color(KeyCap.EDGE, 0.15 + 0.2 * pulse + 0.5 * _flash)
@@ -72,3 +86,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if modulate.a > 0.5 and event.is_action_pressed(action):
 		_flash = 1.0
+
+
+## Keeps visible prompts ordered in a vertical stack so no two ever overlap.
+func _slot(visible_now: bool) -> int:
+	_active = _active.filter(func(p: ActionPrompt) -> bool: return is_instance_valid(p))
+	if visible_now:
+		if not _active.has(self):
+			_active.append(self)
+		return _active.find(self)
+	_active.erase(self)
+	return 0

@@ -62,7 +62,11 @@ static func attach(world: Node) -> void:
 	surface.name = "FootSurface"
 	surface.interiors = interiors
 	scene.add_child(surface)
-	interiors.place_changed.connect(func(p: Dictionary) -> void: client.place = p)
+	interiors.place_changed.connect(
+		func(p: Dictionary) -> void:
+			client.place = p
+			modes.indoors = not p.is_empty()
+	)
 	var workshop := WorkshopSpot.new()
 	workshop.name = "Werkstatt"
 	world.add_child(workshop)
