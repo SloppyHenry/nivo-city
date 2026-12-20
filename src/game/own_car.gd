@@ -87,6 +87,8 @@ func show_state(state: ClientState) -> void:
 		var hour := fmod(state.clock_seconds / 3600.0, 24.0)
 		var density := float(_built["dichte"]) if int(_built["an"]) == 1 else 0.0
 		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density))
+		if _life != null:
+			NativeTraffic.set_parked(_life.vehicles, city.poses)
 	var spot := OwnCarRules.parked_spot(state.life)
 	if spot.is_empty():
 		return
