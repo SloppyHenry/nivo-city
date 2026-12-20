@@ -24,7 +24,7 @@ func sync(mouths: Array) -> void:
 		if scene != null:
 			var inst := place(scene.instantiate() as Node3D, m)
 			add_child(inst)
-			SnowCaps.cover_scene(inst)
+			SnowCapCover.cover_scene(inst)
 
 
 ## [param inst] at mouth [param m]: origin on the roadway, the tunnel (model -Z) along "dir".

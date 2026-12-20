@@ -60,7 +60,10 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	for child: Node in get_children():
 		child.queue_free()
 	self.layout = layout
-	add_child(_build_poles(layout))
+	var poles := _build_poles(layout)
+	add_child(poles)
+	# A light layer of snow on the lamp heads and arms.
+	SnowCapCover.cover_multimesh(poles)
 	add_child(_build_heads(layout))
 	add_child(_build_ground(layout))
 	add_child(_build_cones(layout))

@@ -87,4 +87,4 @@ func _add(path: String, at: Transform3D) -> void:
 	for n: Node in inst.find_children("*_fern", "Node3D", true, false):
 		(n as Node3D).visible = false
 	add_child(inst)
-	SnowCaps.cover_scene(inst)
+	SnowCapCover.cover_scene(inst)

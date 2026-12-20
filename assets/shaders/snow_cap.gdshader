@@ -16,6 +16,8 @@ uniform float overhang = 0.22;
 uniform float droop = 0.14;
 // Number of voxel steps the cap grows in (wide caps).
 uniform float steps = 4.0;
+// Soft (snow banks): grows smoothly, edges strongly rounded, no voxel steps.
+uniform bool soft = false;
 // true: thickness scales with the face size (narrow ledges stay thin);
 // false: always full (plants).
 uniform bool by_size = true;
@@ -36,7 +38,7 @@ void vertex() {
 	float smooth_cover = smoothstep(0.03, 0.6, ws_cover()) * snow_keep;
 	float stepped = ceil(smooth_cover * steps - 0.001) / steps;
 	float size = by_size ? clamp(UV.y * 2.0 / full_width, 0.0, 1.0) : 1.0;
-	float cover = mix(smooth_cover, stepped, step(0.6, size)) * size;
+	float cover = (soft ? smooth_cover : mix(smooth_cover, stepped, step(0.6, size))) * size;
 	float thick = max_thickness * cover;
 	float border = clamp(length(UV2), 0.0, 1.0);
 	bool wall = NORMAL.y < 0.5;
@@ -54,6 +56,9 @@ void vertex() {
 	if (wall) {
 		vec3 out_dir = normalize(vec3(NORMAL.x, 0.0, NORMAL.z));
 		float up = UV.x > 0.99 ? 2.2 : (UV.x > SHOULDER - 0.01 ? 0.55 : 0.0);
+		if (soft) {
+			up = UV.x > 0.99 ? 4.0 : (UV.x > SHOULDER - 0.01 ? 1.4 : 0.35);
+		}
 		NORMAL = normalize(out_dir + vec3(0.0, up, 0.0));
 	}
 	v_edge = wall ? 1.0 : 0.0;
@@ -70,7 +75,8 @@ void fragment() {
 	}
 	// Flat top white; walls a little darker towards the foot (contact shade).
 	vec3 c = snow_color(v_world);
-	float shade = mix(mix(0.72, 1.0, smoothstep(0.0, SHOULDER, v_top)), 1.0, 1.0 - v_edge);
+	float foot = soft ? 0.88 : 0.72;
+	float shade = mix(mix(foot, 1.0, smoothstep(0.0, SHOULDER, v_top)), 1.0, 1.0 - v_edge);
 	ALBEDO = c * shade;
 	EMISSION = c * SNOW_FILL * shade;
 	ROUGHNESS = mix(0.85, 0.6, v_edge * step(SHOULDER, v_top));

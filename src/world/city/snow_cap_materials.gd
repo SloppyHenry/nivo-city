@@ -8,6 +8,8 @@ const SHADER: Shader = preload("res://assets/shaders/snow_cap.gdshader")
 static var _building: ShaderMaterial
 static var _car: ShaderMaterial
 static var _plant: ShaderMaterial
+static var _bank: ShaderMaterial
+static var _prop: ShaderMaterial
 
 
 ## Material for a [SnowCaps] mode.
@@ -16,6 +18,10 @@ static func for_mode(mode: int) -> ShaderMaterial:
 		return car()
 	if mode == SnowCaps.PLANT:
 		return plant()
+	if mode == SnowCaps.BANK:
+		return bank()
+	if mode == SnowCaps.PROP:
+		return prop()
 	return building()
 
 
@@ -54,3 +60,31 @@ static func car() -> ShaderMaterial:
 		_car.set_shader_parameter("droop", 0.0)
 		_car.set_shader_parameter("steps", 3.0)
 	return _car
+
+
+## Snow banks on the kerbs: a soft, rounded ridge that grows smoothly and
+## leans out over the street side.
+static func bank() -> ShaderMaterial:
+	if _bank == null:
+		_bank = ShaderMaterial.new()
+		_bank.shader = SHADER
+		_bank.set_shader_parameter("max_thickness", 0.18)
+		_bank.set_shader_parameter("overhang", 0.22)
+		_bank.set_shader_parameter("droop", 0.12)
+		_bank.set_shader_parameter("by_size", false)
+		_bank.set_shader_parameter("soft", true)
+	return _bank
+
+
+## Light snow on street furniture and lamps (benches, bins, lamp heads): a few
+## centimetres, soft, far thinner than the kerb banks.
+static func prop() -> ShaderMaterial:
+	if _prop == null:
+		_prop = ShaderMaterial.new()
+		_prop.shader = SHADER
+		_prop.set_shader_parameter("max_thickness", 0.04)
+		_prop.set_shader_parameter("overhang", 0.015)
+		_prop.set_shader_parameter("droop", 0.01)
+		_prop.set_shader_parameter("by_size", false)
+		_prop.set_shader_parameter("soft", true)
+	return _prop
