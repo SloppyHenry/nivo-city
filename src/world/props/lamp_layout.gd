@@ -9,6 +9,8 @@ enum Kind { STANDARD, DOUBLE, OLD, BOX }
 
 ## Cell size of the neighbour grid (m); must be at least the largest checked distance.
 const CELL := 8.0
+## Largest lift of a pole foot onto the terrain (m); deeper = tunnel.
+const MAX_LIFT := 2.5
 
 ## Base points of the poles.
 var positions: Array[Vector3] = []
@@ -55,6 +57,17 @@ func has_near(point: Vector3, dist: float) -> bool:
 
 func _cell(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+
+
+## Lifts sunken pole feet onto [ground] (the sidewalk lies higher than the
+## centerline on a cross slope); bridges stay, tunnels deeper than
+## [constant MAX_LIFT] stay too.
+func lift_to(ground: GroundHeight) -> void:
+	for i: int in positions.size():
+		var p := positions[i]
+		var g := ground.height_at(p.x, p.z)
+		if g > p.y and g - p.y < MAX_LIFT:
+			positions[i] = Vector3(p.x, g, p.z)
 
 
 ## Anzahl aller Laternen.
