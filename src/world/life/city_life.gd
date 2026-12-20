@@ -20,7 +20,9 @@ var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
 ## Citizens; null as long as there are none.
 ## Street furniture as planned (benches, stops …), for the places people visit.
-var _furniture: Array[StreetFurniturePlanner.FurnitureSpec] = []
+var furniture_plan: Array[StreetFurniturePlanner.FurnitureSpec] = []
+## Lamps and street trees (xz).
+var posts := PackedVector2Array()
 ## Kept-free zones in front of entrances (trees and furniture stay out).
 var _doors: DoorClearance = DoorClearance.new()
 var citizens: CitizenSpawner = null
@@ -74,7 +76,7 @@ func build(
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
 	var furniture := _build_decor(graph, blocked, rng)
-	_furniture = furniture
+	furniture_plan = furniture
 	var places := CityPlaces.collect(_with_kit(buildings), furniture)
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
@@ -85,7 +87,8 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	_deferred.append(_build_citizens.bind(people, _dog_posts(graph), places))
+	posts = _dog_posts(graph)
+	_deferred.append(_build_citizens.bind(people, posts, places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
@@ -230,9 +233,9 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Citizens on the sidewalk graph; number by population density.
-func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array, places: Array) -> void:
+func _build_citizens(rng: RandomNumberGenerator, dog_posts: PackedVector2Array, places: Array) -> void:
 	citizens = CitizenSpawner.new()
-	citizens.posts = posts
+	citizens.posts = dog_posts
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
@@ -256,7 +259,7 @@ func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 func refresh_places(placed: Array[GlbPlacement]) -> void:
 	if citizens == null:
 		return
-	var places := CityPlaces.collect(placed, _furniture)
+	var places := CityPlaces.collect(placed, furniture_plan)
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
