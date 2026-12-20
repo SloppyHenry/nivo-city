@@ -89,7 +89,14 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
         } else {
             to_walk
         };
+        let front = (d[2] * d[2] + d[3] * d[3]).sqrt();
         let (spot, face) = match (kind, rule(kind).pose) {
+            // Buildings know their entrance (just outside the facade): go there, not
+            // straight at the middle of the building and into its wall.
+            (_, Pose::Inside) if front >= 0.5 => (
+                [pos[0] + d[2], pos[1] + d[3]],
+                [-d[2] / front, -d[3] / front],
+            ),
             (_, Pose::Inside) => {
                 let s = dist.min(3.0) * 0.5;
                 (
