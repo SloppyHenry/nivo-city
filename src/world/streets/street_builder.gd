@@ -106,6 +106,19 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 	inst.mesh = mesh
 	inst.material_override = mat
 	add_child(inst)
+	if label == "Kantstein":
+		# Soft snow banks along the kerbs (built in the background).
+		SnowCaps.request(
+			mesh,
+			func(caps: ArrayMesh) -> void:
+				if caps != null and is_instance_valid(inst):
+					var bank := MeshInstance3D.new()
+					bank.name = "Schneewall"
+					bank.mesh = caps
+					bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					inst.add_child(bank),
+			SnowCaps.BANK
+		)
 
 
 func _flat(color: Color) -> StandardMaterial3D:

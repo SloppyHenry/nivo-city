@@ -28,6 +28,8 @@ const SHOULDER := 0.78
 const BUILDING := 0
 const VEHICLE := 1
 const PLANT := 2
+const BANK := 3
+const PROP := 4
 
 static var _cache: Dictionary = {}
 ## Main-thread time spent on caps since start (µs), for the load report.
@@ -60,24 +62,6 @@ static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
 			var arrays := build_arrays(surfaces, mode)
 			(func() -> void: _finish(id, arrays, mode)).call_deferred()
 	)
-
-
-## Snow caps on every visible model mesh under [param root] (scene instances
-## such as bridge parts and tunnel portals); each cap hangs under its mesh.
-static func cover_scene(root: Node3D) -> void:
-	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		if mi.mesh == null or String(mi.name).ends_with("_fern") or not mi.is_visible_in_tree():
-			continue
-		request(
-			mi.mesh,
-			func(caps: ArrayMesh) -> void:
-				if caps != null and is_instance_valid(mi):
-					var cap := MeshInstance3D.new()
-					cap.name = "Schnee"
-					cap.mesh = caps
-					mi.add_child(cap)
-		)
 
 
 static func _finish(id: int, arrays: Array, mode: int) -> void:

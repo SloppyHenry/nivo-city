@@ -50,17 +50,17 @@ var _sound: WeatherSound
 ## Ambient light and exposure factors under a closed snow cover.
 const SNOW_AMBIENT := 0.7
 const SNOW_EXPOSURE := 0.85
+## Fog share of full snowfall (haze in the distance).
+const SNOW_HAZE := 0.55
 
 var _trails := SnowTrails.new()
 var _cool := -1.0
-var _voxels := SnowVoxels.new()
 var _shelter := SnowShelter.new()
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_child(_trails)
-	add_child(_voxels)
 	add_child(_shelter)
 	if Engine.has_meta(&"weather_forced"):
 		forced = str(Engine.get_meta(&"weather_forced"))
@@ -119,7 +119,6 @@ func _apply() -> void:
 	)
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
-	_voxels.cover = float(now["schneedecke"])
 	_shelter.cover = float(now["schneedecke"])
 	_grade_for_snow(float(now["schneedecke"]))
 	var clouds := float(now["wolken"])
@@ -129,7 +128,8 @@ func _apply() -> void:
 		_sky.set_shader_parameter(&"flash", flash)
 	if _env != null and _env.fog_enabled:
 		var graphics: GraphicsSettings = Settings.data.graphics
-		var mist := float(now["nebel"])
+		# Falling snow hazes the distance like light fog.
+		var mist := maxf(float(now["nebel"]), float(now["schnee"]) * SNOW_HAZE)
 		var fog := NightEnvironment.fog_amount(graphics.fog) * lerpf(FOG_CLEAR, FOG_FULL, mist)
 		_env.fog_density = minf(fog, 1.0)
 		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
