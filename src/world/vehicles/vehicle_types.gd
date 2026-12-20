@@ -27,13 +27,13 @@ const AI_TRAFFIC: Array[StringName] = [
 	&"util_post_van",
 ]
 
-## Buses, lorries, emergency, service and special vehicles, two-wheelers and trailers:
+## Player own-car model (also loaded via [constant VehicleModels.PLAYER_TYPE]).
+const PLAYER: StringName = &"car_jdm_coupe"
+
+## Lorries, emergency, service and special vehicles, two-wheelers and trailers:
 ## loadable with [method VehicleModels.model], but no game logic uses them yet.
+## (Active buses live in `assets/models/busse/` via [BusModels].)
 const LATER: Array[StringName] = [
-	&"bus_articulated",
-	&"bus_city",
-	&"bus_doubledecker",
-	&"bus_shuttle",
 	&"emg_ambulance",
 	&"emg_fire_truck",
 	&"emg_paramedic_suv",

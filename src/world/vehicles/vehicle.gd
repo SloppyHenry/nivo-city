@@ -68,6 +68,7 @@ func setup(
 		body_rear = _part(model.body_rear, paint)
 		body_rear.name = "BodyRear"
 		body_rear.visibility_range_end = model.far_from_m
+		SnowCarCap.attach(body_rear, model.body_rear, model.far_from_m)
 	SnowCarCap.attach(self, model.body_near, model.far_from_m)
 	apply_pose()
 
@@ -86,7 +87,7 @@ func show_damage(st: PackedFloat32Array, k: int) -> void:
 	if is_equal_approx(st[k], damage):
 		return
 	damage = st[k]
-	for mi: MeshInstance3D in [body, body_near]:
+	for mi: MeshInstance3D in [body, body_near, body_rear]:
 		if mi == null:
 			continue
 		mi.set_instance_shader_parameter(&"schaden", damage)

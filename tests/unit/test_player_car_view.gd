@@ -11,8 +11,8 @@ func _car(typ: StringName = VehicleModels.PLAYER_TYPE) -> PlayerCar:
 
 ## A taken-over car keeps its type instead of turning into the tuned player car.
 func test_keeps_vehicle_type() -> void:
-	var car := _car(&"kleinwagen")
-	assert_eq(car.model.typ, &"kleinwagen", "Typ des übernommenen Autos")
+	var car := _car(&"car_city_compact")
+	assert_eq(car.model.typ, &"car_city_compact", "Typ des übernommenen Autos")
 	car.free()
 
 
@@ -35,7 +35,7 @@ func test_every_type_has_steering_wheel() -> void:
 ## Driver's view: camera on the seat behind the wheel, looking ahead; back outside
 ## it is behind the car again.
 func test_inside_view_sits_behind_wheel() -> void:
-	var car := _car(&"suv")
+	var car := _car(&"car_city_suv")
 	car.place(Vector2.ZERO, 0.0)
 	car.set_inside(true)
 	var eye := car.eye_local()

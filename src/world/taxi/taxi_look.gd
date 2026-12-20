@@ -3,7 +3,7 @@ extends RefCounted
 ## What makes a car a taxi: the model, the neon yellow paint and the lit sign on the roof.
 ## Display only.
 
-const TYPE: StringName = &"limousine"
+const TYPE: StringName = &"car_city_taxi"
 const COLOR := NeonPalette.NEON_YELLOW
 ## Roof sign in m and its distance above the roof.
 const SIGN := Vector3(0.7, 0.22, 0.3)
