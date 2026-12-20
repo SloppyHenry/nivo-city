@@ -178,3 +178,15 @@ func test_new_game_flow_starts_in_editor() -> void:
 	flow.editor._ready()
 	assert_true(flow.editor != null and flow.editor.visible, "Editor öffnet sofort")
 	flow.free()
+
+
+## No body form and size makes an avatar taller than V2Rig.MAX_HEIGHT_M; small ones keep their size.
+func test_height_is_capped() -> void:
+	for form: String in V2Mapping.FORMS:
+		var c := AvatarConfig.new()
+		c.v2_form = form
+		c.height = 1.15
+		assert_true(V2Rig.height_m(c) <= V2Rig.MAX_HEIGHT_M + 0.001, "%s zu groß" % form)
+	var small := AvatarConfig.new()
+	small.height = 1.0
+	assert_almost_eq(V2Rig.height_m(small), V2Rig.BASE_HEIGHT_M, 0.001)
