@@ -42,7 +42,7 @@ func setup(
 			kinds[str(k["id"])] = k
 	_prompt = ActionPrompt.new()
 	_prompt.name = "ShopPrompt"
-	_prompt.keys = "E"
+	_prompt.keys = "F"
 	_prompt.pad_key = "X"
 	_prompt.action = &"interact"
 	_prompt.text_source = _prompt_verb
@@ -67,9 +67,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _ui != null or _furniture != null or _site.is_empty():
 		return
-	var k := event as InputEventKey
-	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
-	if event.is_action_pressed("interact") or e_key:
+	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		_open()
 

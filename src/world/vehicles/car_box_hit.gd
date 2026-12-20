@@ -63,3 +63,11 @@ static func push_circle(p: Vector2, radius: float, box: Vector3) -> Vector2:
 ## True if the two car bodies overlap.
 static func overlaps(a: Vector3, b: Vector3) -> bool:
 	return push(a, b) != Vector2.ZERO
+
+
+## Distance (m) from point [param p] to the closest edge of box [param box] (0 inside).
+static func distance_to(p: Vector2, box: Vector3) -> float:
+	var ax := _axes(box.z)
+	var d := p - Vector2(box.x, box.y)
+	var local := Vector2(d.dot(ax[0]), d.dot(ax[1]))
+	return (local - local.clamp(-HALF, HALF)).length()

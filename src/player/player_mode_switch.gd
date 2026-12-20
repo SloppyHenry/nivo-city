@@ -19,8 +19,8 @@ enum Mode { FUSS = 1, AUTO = 2, TAXI = 3 }
 ## Wish from a key.
 enum Wish { NONE, CAR }
 
-## Largest figure–car distance for getting in, in m.
-const ENTER_RADIUS: float = 6.0
+## Largest figure–car body-edge distance for getting in, in m.
+const ENTER_RADIUS: float = 2.4
 ## Return values of [method near_car] without an AI car index.
 const NO_CAR := -1
 const PARKED_CAR := -2
@@ -280,7 +280,8 @@ func near_car() -> int:
 		return NO_CAR
 	var p := avatar.position
 	var g := _ground_at(p.x, p.z, p.y) if _city.road != null else NAN
-	return CarReach.near_at(p, g, _city.vehicles.vehicles, _drive, locked_near, ENTER_RADIUS)
+	var v := _city.vehicles.vehicles
+	return CarReach.near_at(p, g, v, _drive, locked_near, ENTER_RADIUS, avatar.yaw)
 
 
 ## Takes over the target mode; a failed get-in (no car) stays in the starting mode.

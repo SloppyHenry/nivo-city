@@ -59,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 	hint.visible = not text.is_empty() and _seat_uid.is_empty() and not _busy(av)
 	if hint.visible and str(hint.get_meta("text", "")) != text:
 		hint.set_meta("text", text)
-		InputHint.attach(hint, "F / E: " + text, "X: " + text)
+		InputHint.attach(hint, "F: " + text, "X: " + text)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -70,9 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		or not hint.visible and _seat_uid.is_empty()
 	):
 		return
-	var k := event as InputEventKey
-	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
-	if not event.is_action_pressed("interact") and not e_key:
+	if not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
 	use_requested.emit(_seat_uid if not _seat_uid.is_empty() else str(target["uid"]))

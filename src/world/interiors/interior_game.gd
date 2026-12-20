@@ -22,7 +22,7 @@ const HINT_DOOR: Array[String] = ["F: Wohnung verlassen", "X: Wohnung verlassen"
 const HINT_DOWN: Array[String] = ["F: Mit dem Aufzug nach unten", "X: Mit dem Aufzug nach unten"]
 const HINT_FLAT: Array[String] = ["F: Wohnung betreten", "X: Wohnung betreten"]
 const HINT_MIRROR: Array[String] = ["F: Aussehen ändern", "X: Aussehen ändern"]
-const HINT_EDITOR: Array[String] = ["F / E: Wohnung einrichten", "X: Wohnung einrichten"]
+const HINT_EDITOR: Array[String] = ["F: Wohnung einrichten", "X: Wohnung einrichten"]
 
 var streamer := InteriorStreamer.new()
 var home := InteriorHome.new()
@@ -310,21 +310,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if editor.active or look_open or _avatar == null:
 		return
-	var k := event as InputEventKey
-	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
 	if _flat_input(event):
 		get_viewport().set_input_as_handled()
 		return
-	if not event.is_action_pressed("interact") and not e_key:
+	if not event.is_action_pressed("interact"):
 		return
 	if home.is_inside():
-		if event.is_action_pressed("interact") and home.at_door(_avatar.position):
+		if home.at_door(_avatar.position):
 			get_viewport().set_input_as_handled()
 			home.leave(_avatar, home.entrance_door(_avatar.global_position))
-		elif (
-			event.is_action_pressed("interact")
-			and HomeMirror.near(get_tree(), _avatar.global_position) != null
-		):
+		elif HomeMirror.near(get_tree(), _avatar.global_position) != null:
 			get_viewport().set_input_as_handled()
 			look_wanted.emit()
 		elif home.at_editor_trigger(_avatar.position, _avatar.yaw):
@@ -332,8 +327,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			editor.open(
 				home.room(), _avatar, _hud, home.furnishing.state(), int(cash_source.call())
 			)
-		return
-	if not event.is_action_pressed("interact"):
 		return
 	var site := _closest(_avatar.position, false)
 	if site >= 0 and _lift_of(site) >= 0:

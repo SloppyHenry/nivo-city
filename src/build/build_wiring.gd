@@ -3,7 +3,7 @@ extends RefCounted
 ## Helpers of [BuildMode] that keep its file short: the input wiring, the editor preview's
 ## ground pick and the shortcuts that must win over a focused number field.
 
-const PREVIEW_HINT := "VORSCHAU · G: Ich/3. Person · Esc/B: zurück zum Editor"
+const PREVIEW_HINT := "VORSCHAU · V: Ich/3. Person · Esc/B: zurück zum Editor"
 
 
 ## Connects [member BuildMode.input_handler] with the tools and actions of [param m].

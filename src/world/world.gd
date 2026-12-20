@@ -7,12 +7,12 @@ extends Node
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 ## Hints as [key, verb] pairs ([KeyCap]); the pad texts are written in Xbox names.
-const HINT: Array = [["WASD", "laufen"], ["G", "Ich/3. Person"], ["ESC", "Menü"]]
+const HINT: Array = [["WASD", "laufen"], ["V", "Ich/3. Person"], ["ESC", "Menü"]]
 const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
 	["Leertaste", "Bremse"],
-	["G/V", "Innen/Außen"],
+	["V", "Innen/Außen"],
 	["E", "aussteigen"]
 ]
 const WALK_HINT: Array = [
@@ -20,7 +20,7 @@ const WALK_HINT: Array = [
 	["Shift", "rennen"],
 	["E", "einsteigen"],
 	["X", "Taxi rufen"],
-	["G", "Ich/3. Person"],
+	["V", "Ich/3. Person"],
 	["ESC", "Pause"]
 ]
 const PAD_HINT: Array = [["L-Stick", "laufen"], ["View", "Ich/3. Person"], ["Start", "Menü"]]
@@ -31,7 +31,7 @@ const PAD_DRIVE_HINT: Array = [
 	["View", "Innen/Außen"],
 	["Y", "aussteigen"]
 ]
-const TAXI_HINT: Array = [["G/V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
+const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
 	["L-Stick", "laufen"],

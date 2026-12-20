@@ -138,9 +138,15 @@ func _zoom_by(steps: float) -> void:
 			camera.zoom(steps)
 
 
-## The car's view key (V) also switches on foot; on the pad its button runs, so keys only.
+## The view key (V) also switches on foot; on the pad its button runs, so keys only.
 static func _is_view_key(event: InputEvent) -> bool:
-	return event is InputEventKey and event.is_action_pressed("car_view")
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo:
+		return false
+	return (
+		k.is_action_pressed("car_view")
+		or (k.physical_keycode == KEY_V and not k.ctrl_pressed and not k.meta_pressed)
+	)
 
 
 ## Switches the camera between first and third person.

@@ -4,7 +4,7 @@ extends Node
 ## F / E (pad X) opens the workshop ([WorkshopUi]). Buying goes to the server
 ## ([TuningMessage]); the bought build comes back with the next state.
 
-const HINT: Array[String] = ["F / E: Auto tunen", "X: Auto tunen"]
+const HINT: Array[String] = ["F: Auto tunen", "X: Auto tunen"]
 ## Picture beside the door: sideways from the door centre, height, size.
 const SIDE_M := 2.0
 const HEIGHT_M := 1.5
@@ -33,7 +33,7 @@ func setup(
 	client = p_client
 	_prompt = ActionPrompt.new()
 	_prompt.name = "WorkshopPrompt"
-	_prompt.keys = "E"
+	_prompt.keys = "F"
 	_prompt.pad_key = "X"
 	_prompt.verb = "Auto tunen"
 	_prompt.action = &"interact"
@@ -53,9 +53,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _ui != null or not _near():
 		return
-	var k := event as InputEventKey
-	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
-	if event.is_action_pressed("interact") or e_key:
+	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		_open()
 

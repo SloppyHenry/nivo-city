@@ -4,7 +4,7 @@ extends Node
 ## shelter beside the door, basket and bowl where pets live, the pets at home sitting there,
 ## and F / E (pad X) in front of the notice, the basket, a pet at home or the pet along.
 
-const HINT: Array[String] = ["F / E: %s", "X: %s"]
+const HINT: Array[String] = ["F: %s", "X: %s"]
 ## Notice stand beside the basket (m along the door wall), basket inside the room.
 const NOTICE_SIDE := -1.1
 const NOTICE_SIZE := Vector2(0.7, 0.5)
@@ -40,7 +40,7 @@ func setup(
 	client = p_client
 	_prompt = ActionPrompt.new()
 	_prompt.name = "PetPrompt"
-	_prompt.keys = "E"
+	_prompt.keys = "F"
 	_prompt.pad_key = "X"
 	_prompt.action = &"interact"
 	_prompt.text_source = _prompt_verb
@@ -70,9 +70,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if panel.visible:
 		return
-	var k := event as InputEventKey
-	var e_key := k != null and k.pressed and not k.echo and k.physical_keycode == KEY_E
-	if not (event.is_action_pressed("interact") or e_key):
+	if not event.is_action_pressed("interact"):
 		return
 	var target := _target()
 	if target.is_empty():
