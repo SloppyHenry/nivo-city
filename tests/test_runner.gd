@@ -9,6 +9,8 @@ const TEST_DIR := "res://tests/unit"
 
 
 func _initialize() -> void:
+	# Expectations are German ("Gelt"); CI machines run with an English system locale.
+	TranslationServer.set_locale("de")
 	var passed: int = 0
 	var failed: int = 0
 	var t_start: int = Time.get_ticks_msec()
