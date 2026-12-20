@@ -167,13 +167,17 @@ func _on_answer(msg: Dictionary) -> void:
 		drive.own.horn.play()
 
 
-## [param spots] without the cars that would stand in front of an entrance.
+## [param spots] without the cars in front of an entrance or on a lamp, tree or bench.
 func _clear_of_doors(spots: Array) -> Array:
 	var doors := _life.door_zones()
+	var things := ParkedSpotFilter.grid(ParkedSpotFilter.obstacles(_life))
 	return spots.filter(
 		func(s: Variant) -> bool:
-			return not (
-				s is Dictionary
-				and doors.blocks(Vector3(float(s["x"]), 0.0, float(s["z"])), CAR_HALF)
+			if not s is Dictionary:
+				return false
+			var at := Vector3(float(s["x"]), 0.0, float(s["z"]))
+			return (
+				not doors.blocks(at, CAR_HALF)
+				and ParkedSpotFilter.free(things, at, float(s["yaw"]))
 			)
 	)
