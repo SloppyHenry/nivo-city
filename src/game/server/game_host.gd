@@ -30,6 +30,8 @@ var _since_save: float = 0.0
 var service: ServiceBridge
 ## Traffic and people for the guests; null without a source.
 var _traffic: TrafficFeed
+## Points parked cars keep off ([ParkedSpotFilter]), from [method share_traffic].
+var _kerb := PackedVector2Array()
 
 
 func _init() -> void:
@@ -92,6 +94,7 @@ func load_world(
 ## The server computes traffic and people from [param life] for all guests.
 func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
+	_kerb = ParkedSpotFilter.points(life)
 	share_homes()
 
 
@@ -108,6 +111,8 @@ func share_homes() -> void:
 func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
 	var buildings := CityPlan.load_or_plan(CityBuildings.PLAN).placements
 	_core.mobil = MobilNet.of(graph, buildings, plan)
+	# Parked cars keep off furniture and doorways, as on the clients.
+	_core.mobil.set_kerb_blocked(_kerb)
 
 
 ## Like [method share_streets] with a network that is already built.

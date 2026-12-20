@@ -22,6 +22,8 @@ const SHIFTS: Array[float] = [1.5, -1.5, 3.0, -3.0, 4.5, -4.5, 6.0, -6.0]
 ## Cell -> Array of zones {"c": Vector2, "u": Vector2 (along facade), "v": Vector2 (out), "h": half width}.
 var _grid: Dictionary = {}
 var _count := 0
+## All zones once (for [method sample_points]).
+var _zones: Array[Dictionary] = []
 
 
 ## Zones of all entrances of [param buildings] (models without entrance data have none).
@@ -50,6 +52,7 @@ func add_zone(center: Vector2, outward: Vector2, width: float) -> void:
 	if v.length_squared() < 0.5:
 		return
 	var zone := {"c": center, "u": Vector2(-v.y, v.x), "v": v, "h": width * 0.5 + SIDE_MARGIN}
+	_zones.append(zone)
 	var reach := zone["h"] as float + DEPTH
 	var lo := Vector2i(floori((center.x - reach) / CELL), floori((center.y - reach) / CELL))
 	var hi := Vector2i(floori((center.x + reach) / CELL), floori((center.y + reach) / CELL))
@@ -86,6 +89,23 @@ func shifted(at: Callable, radius: float = 0.0) -> float:
 		if not blocks(at.call(ds), radius):
 			return ds
 	return NAN
+
+
+## Points covering every zone about [param step] m apart (xz), for checks done elsewhere.
+func sample_points(step: float = 1.0) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for zone: Dictionary in _zones:
+		var h: float = zone["h"]
+		var u: Vector2 = zone["u"]
+		var v: Vector2 = zone["v"]
+		var a := -h
+		while a <= h:
+			var d := 0.0
+			while d <= DEPTH:
+				out.append((zone["c"] as Vector2) + u * a + v * d)
+				d += step
+			a += step
+	return out
 
 
 func _add(xf: Transform3D, e: Dictionary) -> void:

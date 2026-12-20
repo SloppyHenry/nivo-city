@@ -206,6 +206,11 @@ func parked_cars(hour: float, seed: int, density: float) -> Array:
 	return data if data is Array else []
 
 
+## Points no parked car may cover ([ParkedSpotFilter]); drops the cached spots.
+func set_kerb_blocked(points: PackedVector2Array) -> void:
+	_native.call(&"set_kerb_blocked", points)
+
+
 ## The kerb spot that stays free at [param density] nearest [param at] within
 ## [param range_m]: Vector3(x, z, yaw), or Vector3.INF if there is none.
 func free_kerb_spot(at: Vector2, range_m: float, seed: int, density: float) -> Vector3:
