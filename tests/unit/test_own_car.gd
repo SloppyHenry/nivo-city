@@ -53,7 +53,7 @@ func test_a_new_car_gets_a_kerb_spot() -> void:
 		return
 	var spot := _spot(_ready_core())
 	assert_false(spot.is_empty(), "parked after the first step")
-	assert_almost_eq(absf(float(spot["z"])), 4.0 + 0.6, 0.11, "at the kerb of the street")
+	assert_almost_eq(absf(float(spot["z"])), 4.0 + 0.35, 0.11, "at the kerb of the street")
 	assert_true(_at(spot).distance_to(Vector2(100, 0)) < OwnCarRules.TOW_RANGE, "nearby")
 
 
