@@ -12,9 +12,9 @@ const SHADER: Shader = preload("res://assets/shaders/vehicle_beam_volume.gdshade
 ## road; must match the shader uniforms box_size and box_drop.
 const SIZE := Vector3(14.0, 6.0, 18.0)
 const DROP: float = 0.6
-## Opacity and energy of the light.
-const OPACITY: float = 0.6
-const ENERGY: float = 1.0
+## Opacity and energy of the light (kept gentle so additive beams never blow out snow or cars).
+const OPACITY: float = 0.22
+const ENERGY: float = 0.65
 const HALF: float = 0.5
 
 

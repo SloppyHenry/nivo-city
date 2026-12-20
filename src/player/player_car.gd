@@ -14,10 +14,12 @@ const EYE_FALLBACK := Vector3(0.38, 1.15, 0.0)
 ## Near plane in the driver's view (dashboard right in front) and behind the car.
 const NEAR_INSIDE: float = 0.03
 const NEAR_OUTSIDE: float = 0.05
-## Headlights: range, cone angle and energy.
-const LIGHT_RANGE: float = 30.0
-const LIGHT_ANGLE: float = 38.0
-const LIGHT_ENERGY: float = 3.0
+## Headlights: range, cone angle, energy and specular (soft enough not to blow out snow/cars).
+const LIGHT_RANGE: float = 26.0
+const LIGHT_ANGLE: float = 36.0
+const LIGHT_ENERGY: float = 1.0
+const LIGHT_SPECULAR: float = 0.15
+const LIGHT_ATTENUATION: float = 1.4
 ## Engine sound: base pitch and rise with speed, idle volume.
 const ENGINE_PITCH_MIN: float = 0.6
 const ENGINE_PITCH_GAIN: float = 2.2
@@ -102,7 +104,9 @@ func setup(
 	light.position = parts.light_pos(LIGHT_POS)
 	light.spot_range = LIGHT_RANGE
 	light.spot_angle = LIGHT_ANGLE
+	light.spot_attenuation = LIGHT_ATTENUATION
 	light.light_energy = LIGHT_ENERGY
+	light.light_specular = LIGHT_SPECULAR
 	light.light_color = NeonPalette.HEADLIGHT
 	add_child(light)
 	camera = Camera3D.new()

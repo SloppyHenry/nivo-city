@@ -25,10 +25,12 @@ const PLAIN_ENERGY: float = 1.0
 const HALF_CAR_LENGTH: float = 2.0
 ## Height of the light surfaces above the roadway.
 const BEAM_Y: float = 0.05
-## Real headlights: range, angle, energy, height, and downward tilt (radians).
-const SPOT_RANGE: float = 30.0
-const SPOT_ANGLE: float = 38.0
-const SPOT_ENERGY: float = 3.0
+## Real headlights: range, angle, energy, specular, height, and downward tilt (radians).
+const SPOT_RANGE: float = 22.0
+const SPOT_ANGLE: float = 36.0
+const SPOT_ENERGY: float = 0.85
+const SPOT_SPECULAR: float = 0.15
+const SPOT_ATTENUATION: float = 1.6
 const SPOT_HEIGHT: float = 0.7
 const SPOT_PITCH: float = 0.07
 ## Number of real headlights per light_quality level (LOW … ULTRA).
@@ -174,7 +176,9 @@ func _rebuild_spots() -> void:
 		var light := SpotLight3D.new()
 		light.spot_range = SPOT_RANGE
 		light.spot_angle = SPOT_ANGLE
+		light.spot_attenuation = SPOT_ATTENUATION
 		light.light_energy = 0.0
+		light.light_specular = SPOT_SPECULAR
 		light.light_color = NeonPalette.HEADLIGHT
 		light.shadow_enabled = false
 		add_child(light)
