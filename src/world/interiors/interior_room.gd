@@ -147,9 +147,10 @@ func floor_node() -> Node3D:
 	return _floor_node
 
 
-## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)?
+## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)
+## and past any recessed entrance porch?
 func contains(world_pos: Vector3) -> bool:
-	if model == null:
+	if model == null or at_entrance(world_pos):
 		return false
 	var p := to_local(world_pos)
 	var b := model.bounds.grow(-0.3)
