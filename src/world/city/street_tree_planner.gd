@@ -24,8 +24,6 @@ const MEDIAN_BUSH := "buesche/kugelbusch_s0"
 ## Compact urban tree scaling so crowns stay clear of facades, balconies and lanes.
 const SIDEWALK_SCALE := Vector3(0.62, 0.72, 0.62)
 const MEDIAN_SCALE := Vector3(0.75, 0.80, 0.75)
-## Distance of the tree axis from the curb (m), a bit farther than the lamps.
-const CURB_INSET := 1.0
 ## Median: tree spacing (m) and free space at the ends (m).
 const MEDIAN_STEP := 12.0
 const MEDIAN_CLEAR := 10.0
@@ -58,7 +56,11 @@ static func _sidewalks(
 		return
 	var n := maxi(1, roundi((s1 - s0) / step))
 	var seg := (s1 - s0) / float(n)
-	var off := StreetGraph.road_half(e.cls) + CURB_INSET
+	# Centered on the walkable sidewalk (between curb and outer edge).
+	var off := (
+		StreetGraph.road_half(e.cls)
+		+ 0.5 * (StreetRules.CURB_WIDTH + StreetGraph.SIDEWALK_WIDTH[e.cls])
+	)
 	for side: float in [-1.0, 1.0]:
 		var phase := 0.75 if side < 0.0 else 0.25
 		for k: int in n:
