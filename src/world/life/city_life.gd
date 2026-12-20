@@ -86,7 +86,7 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	posts = _dogposts(graph)
+	posts = _dog_posts(graph)
 	_deferred.append(_build_citizens.bind(people, posts, places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
@@ -232,9 +232,9 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Citizens on the sidewalk graph; number by population density.
-func _build_citizens(rng: RandomNumberGenerator, posts: PackedVector2Array, places: Array) -> void:
+func _build_citizens(rng: RandomNumberGenerator, dog_posts: PackedVector2Array, places: Array) -> void:
 	citizens = CitizenSpawner.new()
-	citizens.posts = posts
+	citizens.posts = dog_posts
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
@@ -267,7 +267,7 @@ func refresh_places(placed: Array[GlbPlacement]) -> void:
 
 
 ## Lamps and street trees (xz) the dogs can mark.
-func _dogposts(graph: StreetGraph) -> PackedVector2Array:
+func _dog_posts(graph: StreetGraph) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Vector3 in lamps.layout.positions:
 		out.append(Vector2(p.x, p.z))
