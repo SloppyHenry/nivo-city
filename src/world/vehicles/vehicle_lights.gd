@@ -154,6 +154,7 @@ func _build_beams() -> MultiMeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = BEAM_SHADER
 	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# No visibility range on the collecting node: it would apply from its center, not per car.
 	return node
 

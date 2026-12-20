@@ -102,6 +102,7 @@ func _batch(typ: StringName) -> MultiMeshInstance3D:
 	mm.mesh = VehicleModels.model(typ).wheel
 	node.multimesh = mm
 	node.top_level = true
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_batches[typ] = node
 	return node

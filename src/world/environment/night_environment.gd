@@ -237,6 +237,9 @@ func _create_moon() -> DirectionalLight3D:
 	# Two shadow cascades instead of four: enough for 60 m, and every cascade
 	# draws the building cells completely.
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	light.directional_shadow_blend_splits = true
+	light.shadow_bias = 0.05
+	light.shadow_normal_bias = 1.5
 	_sync_moon(light, _active_look())
 	return light
 
