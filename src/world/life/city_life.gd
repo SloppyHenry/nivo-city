@@ -93,15 +93,14 @@ func build(
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
 
-## Street furniture: for the image only, after the first frame. The server plans
-## them anyway so that [param rng] has the same state afterwards as in the game. Returns
-## the furniture plan (people stop by benches, stops …).
+## Street furniture (visuals only, planned on server too to keep RNG in sync).
 func _build_decor(
 	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	if server:
 		return specs
+	GrassField.attach(self, road, walls)
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
@@ -109,8 +108,7 @@ func _build_decor(
 	return specs
 
 
-## Only lights, lane network and cars anew (build mode after street changes). Lamps, furniture,
-## and the citizens (with their old light control) stay in place.
+## Rebuilds only lights, lane network and cars (build mode after street changes).
 func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	for c: Node in get_children():
 		if c is TrafficLights or c == vehicles:
@@ -233,7 +231,9 @@ func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Citizens on the sidewalk graph; number by population density.
-func _build_citizens(rng: RandomNumberGenerator, dog_posts: PackedVector2Array, places: Array) -> void:
+func _build_citizens(
+	rng: RandomNumberGenerator, dog_posts: PackedVector2Array, places: Array
+) -> void:
 	citizens = CitizenSpawner.new()
 	citizens.posts = dog_posts
 	citizens.place_models = places[0]

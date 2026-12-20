@@ -43,7 +43,7 @@ const TREES: Dictionary = {
 const BUSHES: Array = [
 	"buesche/kugelbusch_s0", "buesche/rhododendron_s0", "buesche/flieder_s0", "buesche/hortensie_s0"
 ]
-const GRASS: Array = ["gras/grasbuechel_wild_s0", "gras/grasbuechel_lang_s0", "gras/ziergras_s0"]
+const GRASS: Array = ["gras/gras_bueschel_gruen", "gras/gras_cluster_gruen", "gras/ziergras_s0"]
 ## Spacings (m): lamps along the paths, a bench every two lamps,
 ## side offset from the path center, trees, bushes at the edge, free strip at the path.
 const LAMP_STEP := 24.0

@@ -19,7 +19,7 @@ const PRESETS: Dictionary = {
 			"baeume/faecherbaum_gruen": 1.0,
 			"buesche/kugelbusch_s0": 1.0,
 			"buesche/flieder_s0": 1.0,
-			"gras/grasbuechel_wild_s0": 1.0
+			"gras/gras_bueschel_gruen": 1.0
 		},
 		"ground": "wiese",
 		"shape": "polygon"
@@ -44,8 +44,8 @@ const PRESETS: Dictionary = {
 		"min_dist": 2.0,
 		"mix":
 		{
-			"gras/grasbuechel_wild_s0": 1.0,
-			"gras/grasbuechel_lang_s0": 1.0,
+			"gras/gras_bueschel_gruen": 1.0,
+			"gras/gras_cluster_gruen": 1.0,
 			"gras/ziergras_s0": 1.0,
 			"gras/klee_s0": 1.0,
 			"blumen/margeriten_s0": 1.0,

@@ -17,7 +17,7 @@ const MODELS: Array = [
 	"blumen/rosen_s0",
 	"blumen/margeriten_s0",
 	"blumen/pflanzkuebel_s0",
-	"gras/grasbuechel_wild_s0",
+	"gras/gras_bueschel_gruen",
 	"gras/ziergras_s0",
 ]
 
