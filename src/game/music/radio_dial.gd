@@ -7,10 +7,12 @@ extends Control
 ## The wish to tune into [param station] (radio mode).
 signal tune(station: String)
 
-const SHOW_SECONDS := 4.0
+const SHOW_SECONDS := 3.0
 const FADE_SECONDS := 0.5
 ## The wheel has to rest this long before the station is tuned in.
 const SETTLE_SECONDS := 0.45
+## Kept subtle: the dial never shows fully opaque.
+const MAX_ALPHA := 0.8
 const LOGO_DIR := "res://assets/ui/radio"
 const LOGO_SIZE := Vector2(24.0, 24.0)
 
@@ -19,6 +21,8 @@ var _shown := ""
 var _playing := ""
 var _track := ""
 var _in_car := false
+## In the own home the radio plays too: keys tune it, the dial only shows on a key press.
+var _at_home := false
 var _left := 0.0
 var _settle := -1.0
 var _pill := PanelContainer.new()
@@ -67,7 +71,7 @@ func _build_shell() -> void:
 	head.add_child(_genre)
 	_style_label(_now, UiFonts.sans(), 6, NeonPalette.WINDOW_WARM)
 	col.add_child(_now)
-	row.add_child(KeyCap.cap("Rad", 6))
+	row.add_child(KeyCap.cap(", .", 6))
 
 
 ## Follows the server's music: which station plays, the track, in a vehicle or not.
@@ -77,8 +81,10 @@ func show_music(music: Dictionary) -> void:
 	var station := str(music.get("sender", "")) if radio else ""
 	var track: Dictionary = music.get("laeuft", {})
 	var title := "%s – %s" % [track.get("titel", ""), track.get("kuenstler", "")]
-	var changed := station != _playing or (in_car and not _in_car) or title != _track
+	# Only on getting in and on a station change, not on every new track.
+	var changed := station != _playing or (in_car and not _in_car)
 	_in_car = in_car
+	_at_home = str(music.get("ort", "")) == "wohnung"
 	_playing = station
 	_track = title if not track.is_empty() else ""
 	if _settle < 0.0:
@@ -89,14 +95,19 @@ func show_music(music: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var wheel := event as InputEventMouseButton
-	if not _in_car or wheel == null or not wheel.pressed or _stations.is_empty():
+	if not (_in_car or _at_home) or _stations.is_empty():
 		return
 	var step := 0
-	if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+	if event.is_action_pressed("radio_prev"):
 		step = -1
-	elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+	elif event.is_action_pressed("radio_next"):
 		step = 1
+	var wheel := event as InputEventMouseButton
+	if _in_car and wheel != null and wheel.pressed:
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			step = -1
+		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			step = 1
 	if step == 0:
 		return
 	_shown = MusicRules.station_step(_shown if not _shown.is_empty() else _playing, step)
@@ -111,10 +122,10 @@ func _process(delta: float) -> void:
 		_settle -= delta
 		if _settle < 0.0 and _shown != _playing:
 			tune.emit(_shown)
-	if not _in_car:
+	if not (_in_car or _at_home):
 		_left = 0.0
 	_left = maxf(_left - delta, 0.0)
-	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0)
+	modulate.a = clampf(_left / FADE_SECONDS, 0.0, 1.0) * MAX_ALPHA
 
 
 func _refresh() -> void:

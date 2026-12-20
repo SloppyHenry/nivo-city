@@ -140,8 +140,8 @@ func _on_track_ready(url: String, path: String) -> void:
 
 func _show_note() -> void:
 	var track: Dictionary = _playing.get("laeuft", {})
-	# In a vehicle the radio dial ([RadioDial]) shows it.
-	if track.is_empty() or str(_music.get("ort", "")) == "fahrzeug":
+	# In a vehicle the radio dial ([RadioDial]) shows it; at home no note at all.
+	if track.is_empty() or str(_music.get("ort", "")) in ["fahrzeug", "wohnung"]:
 		return
 	var station := str(_playing.get("sender_name", ""))
 	_note.text = "♪ %s – %s   (%s)" % [track.get("titel", ""), track.get("kuenstler", ""), station]
