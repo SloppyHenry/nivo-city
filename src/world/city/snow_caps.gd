@@ -35,6 +35,11 @@ static var build_usec := 0
 static var _waiting: Dictionary = {}
 
 
+## True while worker threads are still building snow cap meshes.
+static func is_busy() -> bool:
+	return not _waiting.is_empty()
+
+
 ## Calls [param done] with the cap mesh of [param mesh] (null if it has no
 ## snowy faces; callers check). The caps are built on a worker thread, so loading does not
 ## wait for them; they appear a moment later. Cached per mesh.

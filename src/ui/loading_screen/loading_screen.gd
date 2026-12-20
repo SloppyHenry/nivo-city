@@ -17,9 +17,10 @@ const PULSE_DURATION: float = 0.9
 const FILE_SHARE: float = 0.5
 const BUILD_SHARE: float = 0.6
 ## Frame time (ms) below which a frame counts as calm, and how many in a row release.
-const CALM_MS: float = 25.0
-const CALM_FRAMES: int = 20
-const SETTLE_LIMIT_MS: int = 10000
+const CALM_MS: float = 36.0
+const CALM_FRAMES: int = 30
+const MIN_SETTLE_MS: int = 1200
+const SETTLE_LIMIT_MS: int = 12000
 ## Exponential smoothing speed for the progress bar fill.
 const BAR_FOLLOW: float = 8.0
 
@@ -171,13 +172,21 @@ func _build_behind(packed: PackedScene) -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := Time.get_ticks_usec()
 	var calm := 0
-	while calm < CALM_FRAMES and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
+	while Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
-		calm = calm + 1 if float(now - last) / 1000.0 < CALM_MS else 0
+		var ms := float(now - last) / 1000.0
 		last = now
-		var by_time := float(Time.get_ticks_msec() - t0) / SETTLE_LIMIT_MS
-		_set_progress(lerpf(BUILD_SHARE, 1.0, maxf(float(calm) / CALM_FRAMES, by_time)))
+		var elapsed := Time.get_ticks_msec() - t0
+		if SnowCaps.is_busy():
+			calm = 0
+			continue
+		calm = calm + 1 if ms < CALM_MS else 0
+		var by_calm := minf(float(calm) / CALM_FRAMES, float(elapsed) / MIN_SETTLE_MS)
+		var by_time := float(elapsed) / SETTLE_LIMIT_MS
+		_set_progress(lerpf(BUILD_SHARE, 1.0, maxf(by_calm, by_time)))
+		if calm >= CALM_FRAMES and elapsed >= MIN_SETTLE_MS:
+			break
 	_set_progress(1.0)
 	var finish_t := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	finish_t.tween_method(_show_progress, _shown, 1.0, 0.16)

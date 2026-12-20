@@ -4,11 +4,13 @@ extends Node
 ## (furniture, signs, lane network, cars, citizens, street tiles, terrain), warms up the
 ## shaders and only releases after [constant STABLE_FRAMES] calm frames.
 
-## Frame time (ms) below which a frame counts as calm.
-const STABLE_MS := 20.0
-const STABLE_FRAMES := 40
+## Frame time (ms) below which a frame counts as calm (catches real stutters even at 30+ FPS).
+const STABLE_MS := 36.0
+const STABLE_FRAMES := 30
+## Minimum settle time (ms) behind the loading screen so delayed GPU/LOD work finishes.
+const MIN_SETTLE_MS := 1200
 ## Released anyway after this many ms at the latest.
-const SETTLE_LIMIT_MS := 8000
+const SETTLE_LIMIT_MS := 12000
 const BUILD_LIMIT_MS := 60000
 ## Work time per frame behind the loading screen (ms).
 const BUDGET_MS := 50
@@ -58,6 +60,7 @@ func _switch_to_play(build: BuildMode) -> void:
 	await get_tree().process_frame
 	build.enter_play()
 	await _finish_world(build)
+	await _warm_up(build)
 	await _settle()
 	screen.finish()
 
@@ -142,17 +145,26 @@ func _warm_up(build: BuildMode) -> void:
 		await get_tree().process_frame
 
 
-## Releases only once frames run smoothly.
+## Releases only once background snow-cap builds and frames have settled smoothly.
 func _settle() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := Time.get_ticks_usec()
 	var calm := 0
-	while calm < STABLE_FRAMES and Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
+	while Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
-		calm = calm + 1 if float(now - last) / 1000.0 < STABLE_MS else 0
+		var ms := float(now - last) / 1000.0
 		last = now
-		screen.set_step("Bildrate wird geprüft", lerpf(0.96, 0.99, float(calm) / STABLE_FRAMES))
+		var elapsed := Time.get_ticks_msec() - t0
+		if SnowCaps.is_busy():
+			calm = 0
+			screen.set_step("Details werden fertiggestellt", 0.96)
+			continue
+		calm = calm + 1 if ms < STABLE_MS else 0
+		var ratio := minf(float(calm) / STABLE_FRAMES, float(elapsed) / MIN_SETTLE_MS)
+		screen.set_step("Bildrate wird geprüft", lerpf(0.96, 0.99, clampf(ratio, 0.0, 1.0)))
+		if calm >= STABLE_FRAMES and elapsed >= MIN_SETTLE_MS:
+			break
 
 
 static func _life(build: BuildMode) -> CityLife:
@@ -166,11 +178,15 @@ static func _settle_build(build: BuildMode) -> bool:
 	return build.roads.is_settled() and not build.terrain.is_busy()
 
 
-## Center of the warm-up circles: player car, otherwise the camera target.
+## Center of the warm-up circles: player car or avatar on foot, otherwise the camera target.
 static func _focus_point(build: BuildMode) -> Vector3:
-	var drive := build.get_parent().get_node("DriveController") as DriveController
-	if build.mode == BuildSwitch.Mode.SPIELEN and drive.car != null:
+	var parent := build.get_parent()
+	var drive := parent.get_node_or_null("DriveController") as DriveController
+	if build.mode == BuildSwitch.Mode.SPIELEN and drive != null and drive.car != null:
 		return drive.car.global_position
+	var modes := parent.get_node_or_null("PlayerModeSwitch") as PlayerModeSwitch
+	if build.mode == BuildSwitch.Mode.SPIELEN and modes != null and modes.avatar != null:
+		return modes.avatar.global_position
 	var at := build.cam.target
 	return Vector3(at.x, 0.0, at.y)
 
