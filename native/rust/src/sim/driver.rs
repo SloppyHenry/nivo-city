@@ -83,6 +83,11 @@ pub struct Driver {
     pub length: f64,
     /// Time (s) still to react before pulling away from standing.
     pub react: f64,
+    /// Sideways offset from the lane centre (m, positive = right of the heading) and its
+    /// speed; eased towards `swerve` around obstacles ([`super::swerve`]).
+    pub nudge: f64,
+    pub nudge_v: f64,
+    pub swerve: f32,
 }
 
 /// `Math::move_toward`.
@@ -125,6 +130,9 @@ impl Driver {
             last_gap: f64::INFINITY,
             length: CAR_LENGTH,
             react: 0.0,
+            nudge: 0.0,
+            nudge_v: 0.0,
+            swerve: 0.0,
         }
     }
 
@@ -159,6 +167,9 @@ impl Driver {
             last_gap: f64::INFINITY,
             length: CAR_LENGTH,
             react: 0.0,
+            nudge: 0.0,
+            nudge_v: 0.0,
+            swerve: 0.0,
         };
         d.factor = crowd_traits::driver(id).desire;
         d.enter(lane, start_s, r, net);
@@ -195,8 +206,19 @@ impl Driver {
         self.held = -1;
     }
 
-    /// Vehicle centre (xz), between the old and the new lane during a lane change.
+    /// Vehicle centre (xz) as driven: [`Self::lane_position`] plus the sideways offset.
     pub fn position(&self, net: &LaneNet) -> [f32; 2] {
+        let c = self.lane_position(net);
+        if self.nudge == 0.0 {
+            return c;
+        }
+        let h = self.heading(net);
+        let n = self.nudge as f32;
+        [c[0] - h[1] * n, c[1] + h[0] * n]
+    }
+
+    /// Vehicle centre (xz) on the lane, between the old and the new lane during a lane change.
+    pub fn lane_position(&self, net: &LaneNet) -> [f32; 2] {
         let mut v = net.point_at(self.piece as usize, self.s);
         if self.shift_t < 1.0 {
             let ratio = net.pieces[self.shift_from as usize].length as f64

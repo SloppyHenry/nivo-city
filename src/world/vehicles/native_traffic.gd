@@ -84,3 +84,13 @@ static func remove(t: VehicleTraffic, vehicle: Vehicle) -> bool:
 		(t.vehicles[i].driver as NativeDriver).index = i
 	vehicle.queue_free()
 	return true
+
+
+## Kerbside parked cars (centres x, z) that the Rust cars drive around.
+static func set_parked(t: VehicleTraffic, poses: Array[Vector3]) -> void:
+	if t == null or t.sim == null:
+		return
+	var points := PackedVector2Array()
+	for p: Vector3 in poses:
+		points.append(Vector2(p.x, p.y))
+	t.sim.call(&"set_parked", points)
