@@ -38,6 +38,8 @@ var bodiless := false
 var bumper: Node3D = null
 ## Gehirne in Rust ([NativeCrowd]); null = GDScript ([CitizenBrain]).
 var crowd: RefCounted = null
+## Parked cars Vector3(x, z, yaw) people walk around ([method set_parked_cars]).
+var parked_cars := PackedVector3Array()
 ## Places people stop by ([method CityPlaces.collect]): model names and
 ## `x, z, facing x, facing z` per model; handed to the crowd sim.
 var place_models := PackedStringArray()
@@ -78,6 +80,7 @@ func spawn_spread(
 	if crowd == null and citizens.is_empty():
 		crowd = NativeCrowd.create(graph, traffic, rng)
 		crowd.call(&"set_posts", posts)
+		crowd.call(&"set_parked_cars", parked_cars)
 		NativeCrowd.send_hours(self)
 		crowd.call(&"set_places", place_models, place_data)
 		lights_controller = traffic
@@ -222,3 +225,10 @@ func step(delta: float) -> void:
 		return
 	for c: Citizen in citizens:
 		c.advance(delta)
+
+
+## Parked cars as obstacles for the people (also before the crowd exists).
+func set_parked_cars(poses: PackedVector3Array) -> void:
+	parked_cars = poses
+	if crowd != null:
+		crowd.call(&"set_parked_cars", poses)

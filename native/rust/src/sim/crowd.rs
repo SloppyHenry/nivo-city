@@ -101,6 +101,8 @@ pub struct Crowd {
     pub bumpers: Vec<([f32; 2], [f32; 2])>,
     /// Trees and lamps the dogs mark.
     pub posts: Posts,
+    /// Edge points of parked cars on the sidewalk side: people walk around them.
+    pub cars: Posts,
     /// Shops, pubs, benches … people stop by ([`crowd_places`]).
     pub places: Places,
     /// People per patch, damping the draw of crowded spots.
@@ -123,6 +125,7 @@ impl Crowd {
             walkers: Vec::new(),
             bumpers: Vec::new(),
             posts: Posts::default(),
+            cars: Posts::default(),
             places: Places::default(),
             crowding: Crowding::default(),
             car: None,

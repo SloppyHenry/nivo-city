@@ -367,6 +367,17 @@ impl CrowdSimNative {
         }
     }
 
+    /// Parked cars as Vector3(x, z, yaw) (kerb on the right of the facing, `parken.rs`):
+    /// people walk around the part on the sidewalk.
+    #[func]
+    fn set_parked_cars(&mut self, poses: PackedVector3Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.cars = crowd_dogs::Posts::new(super::crowd_cars::edge_points(
+                poses.as_slice().iter().map(|v| [v.x, v.y, v.z]),
+            ));
+        }
+    }
+
     /// Players on foot who bump people aside: positions and velocities (xz).
     #[func]
     fn set_bumpers(&mut self, pos: PackedVector2Array, vel: PackedVector2Array) {

@@ -16,6 +16,8 @@ const LOCK_TIME := 1.0
 const OBSTACLE_EVERY := 0.5
 ## Located from the phone: the horn sounds only this close to the player (m).
 const HORN_RANGE := 80.0
+## Half length of a parked car for the door check, in m.
+const CAR_HALF := 2.3
 
 var client: GameClient
 var modes: PlayerModeSwitch
@@ -86,7 +88,10 @@ func show_state(state: ClientState) -> void:
 		_built = state.parking.duplicate()
 		var hour := fmod(state.clock_seconds / 3600.0, 24.0)
 		var density := float(_built["dichte"]) if int(_built["an"]) == 1 else 0.0
-		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density))
+		city.build(_clear_of_doors(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density)))
+	var people := _life.citizens
+	if people != null and people.parked_cars.size() != city.poses.size():
+		people.set_parked_cars(PackedVector3Array(city.poses))
 	var spot := OwnCarRules.parked_spot(state.life)
 	if spot.is_empty():
 		return
@@ -160,3 +165,15 @@ func _on_answer(msg: Dictionary) -> void:
 	var at := Vector2(drive.own.position.x, drive.own.position.z)
 	if at.distance_to(modes.spot()) <= HORN_RANGE and drive.own.horn != null:
 		drive.own.horn.play()
+
+
+## [param spots] without the cars that would stand in front of an entrance.
+func _clear_of_doors(spots: Array) -> Array:
+	var doors := _life.door_zones()
+	return spots.filter(
+		func(s: Variant) -> bool:
+			return not (
+				s is Dictionary
+				and doors.blocks(Vector3(float(s["x"]), 0.0, float(s["z"])), CAR_HALF)
+			)
+	)

@@ -185,5 +185,20 @@ fn others<'a>(
         };
         (None, seen)
     });
-    people.chain(dogs).chain(players)
+    // Parked cars: still points along their kerb-side edge.
+    let cars = c
+        .cars
+        .within(seen[i].at, super::crowd_social::LOOK)
+        .map(|at| {
+            let seen = Seen {
+                at,
+                head: [0.0, 0.0],
+                moving: false,
+                rank: (usize::MAX, 0),
+                leader: false,
+                vel: [0.0, 0.0],
+            };
+            (None, seen)
+        });
+    people.chain(dogs).chain(players).chain(cars)
 }

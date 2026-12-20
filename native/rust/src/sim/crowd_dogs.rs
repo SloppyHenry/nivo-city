@@ -133,6 +133,19 @@ impl Posts {
         }
         best.0
     }
+
+    /// All points within `range` (at most [`CELL`]) of `at`.
+    pub fn within(&self, at: [f32; 2], range: f32) -> impl Iterator<Item = [f32; 2]> + '_ {
+        let (cx, cz) = cell(at);
+        (-1..=1)
+            .flat_map(move |dx| (-1..=1).map(move |dz| (cx + dx, cz + dz)))
+            .flat_map(move |c| self.cells.get(&c).into_iter().flatten())
+            .map(move |&k| self.points[k as usize])
+            .filter(move |&p| {
+                let d = sub(p, at);
+                dot(d, d) < range * range
+            })
+    }
 }
 
 fn cell(p: [f32; 2]) -> (i32, i32) {
