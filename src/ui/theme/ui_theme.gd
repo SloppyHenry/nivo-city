@@ -189,6 +189,18 @@ static func _slider(theme: Theme) -> void:
 	hi.content_margin_top = 3.0
 	hi.content_margin_bottom = 3.0
 	theme.set_stylebox("grabber_area_highlight", "HSlider", hi)
+	theme.set_stylebox(
+		"fill",
+		"ProgressBar",
+		NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 3, 4.0, 0.0, 0.0)
+	)
+	theme.set_stylebox(
+		"background",
+		"ProgressBar",
+		NeonMenuStyle.box(
+			Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), 3, 0.0, 0.0, 0.0
+		)
+	)
 
 
 static func _tabs(theme: Theme) -> void:

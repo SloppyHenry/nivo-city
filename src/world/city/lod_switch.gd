@@ -19,6 +19,7 @@ var _limits: PackedFloat32Array = []
 var _inner: PackedFloat32Array = []
 var _fresh: Array[int] = []
 var _last := Vector3.INF
+var _locked_far := false
 
 
 ## Registers [node]: [param far] = far half, limit [param limit] around [param center].
@@ -55,6 +56,17 @@ static func wants_far(distance: float, limit: float, was_far: bool) -> bool:
 	if distance < limit - HYSTERESIS:
 		return false
 	return was_far
+
+
+## Locks all stacks to the far stage (e.g. map editor, avoiding near/far popping while flying).
+func lock_far(on: bool) -> void:
+	if _locked_far == on:
+		return
+	_locked_far = on
+	if on:
+		force(true)
+	else:
+		_last = Vector3.INF
 
 
 ## Shows the far ([param far]) or near half everywhere, until the next [method update]
@@ -126,6 +138,9 @@ func _apply(i: int, eye: Vector3, initial: bool) -> void:
 		return
 	var node := _nodes[i]
 	var far: bool = node.get_meta(META_FAR)
+	if _locked_far:
+		node.visible = _inner[i] < 0.0 and far
+		return
 	var d := eye.distance_to(_centers[i])
 	var now_far := d > _limits[i]
 	if not initial:

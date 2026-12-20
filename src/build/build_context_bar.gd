@@ -215,6 +215,10 @@ func refit() -> void:
 					_fit_flow(n as Control, max_width)
 	slot.visible = slot.get_children().any(func(n: Node) -> bool: return (n as Control).visible)
 	visible = any
+	reset_size()
+	var strip := get_parent() as Control
+	if strip != null:
+		strip.reset_size()
 
 
 ## A flow is as wide as its row, at most [param w]; flows inside it first.

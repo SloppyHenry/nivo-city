@@ -33,12 +33,12 @@ mouse_filter = 2
 
 [node name="Panel" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 0)
-theme_override_constants/separation = 16
+custom_minimum_size = Vector2(320, 0)
+theme_override_constants/separation = 10
 
 [node name="Title" type="TextureRect" parent="Center/Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 texture = ExtResource("2_logo")
 expand_mode = 1
@@ -47,7 +47,7 @@ stretch_mode = 5
 [node name="ProgressBar" type="ProgressBar" parent="Center/Panel"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(320, 6)
 max_value = 100.0
 step = 1.0
 show_percentage = false
@@ -55,6 +55,6 @@ show_percentage = false
 [node name="StatusLabel" type="Label" parent="Center/Panel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "LADE ... 0 %"
 horizontal_alignment = 1

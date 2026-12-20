@@ -28,22 +28,15 @@ static func label(
 	return out
 
 
-## A thin bar from 0 to 1 in [param color] on a dark track.
-static func bar(color: Color, height := 3.0) -> ProgressBar:
+## A thin glowing Nivo-Glass pill bar from 0 to 1 in [param color].
+static func bar(color: Color, height := 4.0) -> ProgressBar:
 	var out := ProgressBar.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	out.show_percentage = false
 	out.max_value = 1.0
 	out.step = 0.0
-	out.custom_minimum_size = Vector2(0.0, height)
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(NeonPalette.AMBIENT, 0.6)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	out.add_theme_stylebox_override("background", track)
-	out.add_theme_stylebox_override("fill", fill)
+	NeonMenuStyle.style_progress_bar(out, height, color)
 	return out
 
 

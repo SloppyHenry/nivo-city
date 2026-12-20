@@ -167,6 +167,21 @@ static func _refresh_glass(b: Button, bg: NeonMenuBg) -> void:
 		bg.kind = kind
 
 
+## Styles a ProgressBar in the glowing violet Nivo-Glass pill look of [WorldLoadScreen].
+static func style_progress_bar(
+	bar: ProgressBar, height: float = 6.0, fill_color: Color = accent
+) -> void:
+	var r := maxi(2, ceili(height * 0.5))
+	var edge := rim if fill_color == accent else fill_color.lerp(NeonPalette.MOON, 0.55)
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = height
+	bar.add_theme_stylebox_override("fill", box(fill_color, edge, r, 4.0, 0.0, 0.0))
+	bar.add_theme_stylebox_override(
+		"background",
+		box(Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), r, 0.0, 0.0, 0.0)
+	)
+
+
 ## Glass panel behind [param c] (keeps the spacing of its current panel box).
 static func glass_panel(
 	c: Control, kind: NeonMenuBg.Kind = NeonMenuBg.Kind.PANEL, r: float = 7.0

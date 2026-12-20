@@ -53,6 +53,12 @@ func handle_input(event: InputEvent) -> void:
 			zoom(1.0)
 		elif wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom(-1.0)
+	var mag := event as InputEventMagnifyGesture
+	if mag != null and mag.factor > 0.01:
+		zoom((1.0 - mag.factor) * 6.0)
+	var pg := event as InputEventPanGesture
+	if pg != null and absf(pg.delta.y) > 0.01:
+		zoom(pg.delta.y * 0.6)
 	var motion := event as InputEventMouseMotion
 	if motion and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		drag(motion.relative.x)

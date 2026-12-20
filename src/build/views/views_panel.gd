@@ -55,9 +55,9 @@ func _legend(dock: BuildDock) -> void:
 	box.add_child(_rows)
 	_note = BuildDockLayout.label(box, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)
 	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(70.0, 5.0)
-	_progress.show_percentage = false
+	_progress.custom_minimum_size = Vector2(70.0, 6.0)
 	_progress.max_value = 1.0
+	NeonMenuStyle.style_progress_bar(_progress, 6.0)
 	box.add_child(_progress)
 	_cancel = BuildDockLayout.chip("Abbrechen (Esc)", false, cancel_pressed.emit)
 	box.add_child(_cancel)

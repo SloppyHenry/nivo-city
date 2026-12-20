@@ -83,13 +83,13 @@ static func _map_menu(cb: Dictionary) -> MenuButton:
 	return m
 
 
-## Left: the tool rail in a narrow glass panel.
+## Left: the tool rail vertically centred in a narrow glass panel.
 static func rail(root: Control, list: BuildToolList) -> PanelContainer:
 	var p := BuildDockLayout.panel(root)
 	p.name = "Schiene"
-	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE)
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	p.offset_left = BuildDockLayout.MARGIN
-	p.offset_top = BuildDockLayout.SIDE_TOP
 	var sb := p.get_theme_stylebox("panel") as StyleBoxFlat
 	for side: int in 4:
 		sb.set_content_margin(side as Side, 3.0)
@@ -139,7 +139,7 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	p.offset_right = -BuildDockLayout.MARGIN
 	p.offset_bottom = -BuildDockLayout.MARGIN
 	p.offset_top = p.offset_bottom - BuildDockLayout.STATUS_H
-	BuildDockLayout.slim(p, 1.0)
+	BuildDockLayout.slim(p, 1.5)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	p.add_child(row)
@@ -147,20 +147,24 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 		row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.NEON_CYAN, true
 	)
 	tool_lbl.name = "Werkzeug"
+	tool_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var hints := HintBar.new(NeonMenuStyle.SIZE_SMALL, 6)
 	hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hints.clip_contents = true
+	hints.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(hints)
 	var hint := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON)
 	hint.name = "Status"
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.clip_text = true
 	hint.visible = false
 	var debug := BuildDockLayout.label(row, "", 6, NeonPalette.NEON_GREEN)
 	debug.name = "Debug"
+	debug.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	debug.visible = false
 	var spot := BuildDockLayout.label(row, "", 6, NeonPalette.UI_TEXT_DIM)
 	spot.name = "Position"
+	spot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if UiFonts.mono() != null:
 		debug.add_theme_font_override("font", UiFonts.mono())
 		spot.add_theme_font_override("font", UiFonts.mono())
@@ -168,8 +172,9 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 		"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "row": row
 	}
 	if mini_cb.is_valid():
-		var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 11.0)
+		var mini := BuildDockLayout.square(&"map", "Übersichtskarte (U)", false, mini_cb, 12.0)
 		mini.name = "Uebersicht"
+		mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(mini)
 		out["mini"] = mini
 	return out

@@ -45,5 +45,5 @@ func _rebuild() -> void:
 	_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.offset_bottom = -ABOVE_HOTBAR
-	_row.offset_top = _row.offset_bottom - SIZE * 2
+	_row.offset_top = _row.offset_bottom
 	_label.get_parent().add_child.call_deferred(_row)

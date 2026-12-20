@@ -2,7 +2,7 @@
 ; Bauen (nach tools/release/build_client.sh windows):
 ;   iscc /DAppVersion=0.1.0 installer\windows\nivo-city.iss
 #ifndef AppVersion
-  #define AppVersion "0.6.4.2"
+  #define AppVersion "0.7.2.1"
 #endif
 
 [Setup]

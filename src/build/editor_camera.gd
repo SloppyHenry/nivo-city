@@ -87,6 +87,12 @@ func handle_input(event: InputEvent) -> void:
 			_zoom_to_cursor(mb.position, 1.0 / 1.15)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_zoom_to_cursor(mb.position, 1.15)
+	var mag := event as InputEventMagnifyGesture
+	if mag != null and mag.factor > 0.01:
+		_zoom_to_cursor(mag.position, 1.0 / mag.factor)
+	var pg := event as InputEventPanGesture
+	if pg != null and absf(pg.delta.y) > 0.01:
+		_zoom_to_cursor(pg.position, pow(1.15, pg.delta.y * 0.5))
 	var mm := event as InputEventMouseMotion
 	if mm != null and mm.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 		var scale := height / 400.0

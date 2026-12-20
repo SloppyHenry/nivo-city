@@ -36,7 +36,7 @@ var _progress_values: Array[float] = [0.0]
 
 ## Builds the theme, colors the UI from the palette and starts loading.
 func _ready() -> void:
-	theme = NeonThemeBuilder.build()
+	theme = UiTheme.build()
 	_apply_colors()
 	if Engine.is_editor_hint():
 		_set_progress(0.45)
@@ -81,15 +81,8 @@ static func format_progress(fraction: float) -> String:
 func _apply_colors() -> void:
 	_background.color = NeonPalette.NIGHT_SKY
 	_status.add_theme_font_override("font", UiFonts.mono())
-	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	var fill: StyleBoxFlat = NeonMenuStyle.box(
-		NeonMenuStyle.accent, NeonMenuStyle.rim, 3, 4.0, 0.0, 0.0
-	)
-	var track: StyleBoxFlat = NeonMenuStyle.box(
-		Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), 3, 0.0, 0.0, 0.0
-	)
-	_bar.add_theme_stylebox_override("fill", fill)
-	_bar.add_theme_stylebox_override("background", track)
+	_status.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	NeonMenuStyle.style_progress_bar(_bar, 6.0)
 
 
 ## Starts the soft flicker of the neon logo.

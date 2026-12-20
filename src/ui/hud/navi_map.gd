@@ -170,6 +170,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	var mag := event as InputEventMagnifyGesture
+	if mag != null and mag.factor > 0.01:
+		range_m = clampf(range_m / mag.factor, MIN_RANGE_M, MAX_RANGE_M)
+		accept_event()
+		return
+	var pg := event as InputEventPanGesture
+	if pg != null and absf(pg.delta.y) > 0.01:
+		range_m = clampf(range_m * pow(1.15, pg.delta.y * 0.5), MIN_RANGE_M, MAX_RANGE_M)
+		accept_event()
+		return
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed:
 		match button.button_index:

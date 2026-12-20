@@ -27,7 +27,7 @@ static func split(text: String) -> Array:
 		if s.is_empty():
 			continue
 		var colon := s.find(": ")
-		if colon <= 0 or colon > 14:
+		if colon <= 0 or colon > 16:
 			out.append(["", s])
 		else:
 			out.append([s.substr(0, colon), s.substr(colon + 2)])
@@ -44,7 +44,7 @@ static func cap(key: String, size := 7, edge := EDGE) -> PanelContainer:
 	label.text = key
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(size * 0.9, size * 1.5)
+	label.custom_minimum_size = Vector2(size * 1.1, 0.0)
 	out.add_child(label)
 	return out
 
@@ -59,10 +59,10 @@ static func cap_box(edge: Color, size := 7) -> StyleBoxFlat:
 	box.set_corner_radius_all(maxi(2, size / 3))
 	box.anti_aliasing = true
 	box.anti_aliasing_size = 0.6
-	box.content_margin_left = maxf(3.0, size * 0.5)
+	box.content_margin_left = maxf(3.5, size * 0.55)
 	box.content_margin_right = box.content_margin_left
-	box.content_margin_top = 1.0
-	box.content_margin_bottom = 0.0
+	box.content_margin_top = 1.5
+	box.content_margin_bottom = 1.5
 	box.shadow_color = Color(edge, 0.18)
 	box.shadow_size = 2
 	return box

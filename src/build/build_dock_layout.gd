@@ -11,7 +11,7 @@ const SIDE_TOP := MARGIN + TOP_H + GAP
 const RAIL_W := 22.0
 const RAIL_BTN := 16.0
 const PROPS_W := 112.0
-const STATUS_H := 14.0
+const STATUS_H := 19.0
 ## Distance of the context bar and the overview map from the bottom edge.
 const BOTTOM := MARGIN + STATUS_H + GAP
 const MINI_SIZE := Vector2(76.0, 50.0)

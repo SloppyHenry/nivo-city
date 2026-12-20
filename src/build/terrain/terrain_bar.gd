@@ -40,17 +40,19 @@ func _ready() -> void:
 	more.name = "Generator"
 	row.add_child(more)
 	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(30.0, 8.0)
+	_progress.custom_minimum_size = Vector2(36.0, 6.0)
 	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_progress.show_percentage = false
+	NeonMenuStyle.style_progress_bar(_progress, 6.0)
 	_progress.visible = false
 	row.add_child(_progress)
 	_warn = NeonGlassStyle.lbl(row, "", 6, NeonPalette.SIGNAL_YELLOW)
+	_warn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_warn.visible = false
 	_status = NeonGlassStyle.lbl(row, "", 6, NeonPalette.UI_TEXT_DIM)
+	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_status.clip_text = true
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_status.custom_minimum_size.x = 120.0
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.visible = false
 	visible = false
 
 
@@ -79,18 +81,34 @@ func set_progress(v: float) -> void:
 
 func set_warning(lines: Array[String]) -> void:
 	_warn.text = "" if lines.is_empty() else "⚠ %d" % lines.size()
+	_warn.visible = not lines.is_empty()
 	_warn.tooltip_text = "\n".join(lines.slice(0, 12))
 	_warn.mouse_filter = Control.MOUSE_FILTER_PASS
+	_refit_context()
 
 
 func set_status(text: String) -> void:
 	_status_text = text
 	_status.text = text
+	_status.visible = not text.is_empty()
+	_refit_context()
 
 
 ## Description of the focused brush in the status (empty: back to the normal status).
 func _show_hint(text: String) -> void:
-	_status.text = text if not text.is_empty() else _status_text
+	var shown := text if not text.is_empty() else _status_text
+	_status.text = shown
+	_status.visible = not shown.is_empty()
+	_refit_context()
+
+
+func _refit_context() -> void:
+	var p := get_parent()
+	while p != null:
+		if p is BuildContextBar:
+			(p as BuildContextBar).refit.call_deferred()
+			return
+		p = p.get_parent()
 
 
 ## Name of the brush the bar shows (chosen, focused or under the mouse).

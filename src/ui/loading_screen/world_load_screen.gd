@@ -133,16 +133,7 @@ func _build() -> void:
 	center.add_child(column)
 	column.add_child(_title())
 	_bar.custom_minimum_size = BAR_SIZE
-	_bar.show_percentage = false
-	_bar.add_theme_stylebox_override(
-		"fill", NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 3, 4.0, 0.0, 0.0)
-	)
-	_bar.add_theme_stylebox_override(
-		"background",
-		NeonMenuStyle.box(
-			Color(NeonPalette.FOG, 0.85), Color(NeonPalette.NEON_VIOLET, 0.45), 3, 0.0, 0.0, 0.0
-		)
-	)
+	NeonMenuStyle.style_progress_bar(_bar, BAR_SIZE.y)
 	column.add_child(_bar)
 	var row := HBoxContainer.new()
 	column.add_child(row)
