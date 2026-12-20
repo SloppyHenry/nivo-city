@@ -19,11 +19,14 @@ var _hover_sound: AudioStreamPlayer
 var _click_sound: AudioStreamPlayer
 
 
+func _init() -> void:
+	alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
 ## Takes over the base text and connects the signals for focus and mouse hover.
 func _ready() -> void:
 	_base_text = text
 	theme_type_variation = UiTheme.MENU_ENTRY
-	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if Engine.is_editor_hint():
 		_dress.call_deferred()
 		return

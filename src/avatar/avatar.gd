@@ -57,8 +57,13 @@ func apply(cfg: AvatarConfig) -> void:
 		phone.rebind(skeleton)
 		headphones.rebind(skeleton)
 		motion.setup(player, _v2_rig.look, face)
-	# V2 heads bring their face as geometry; the atlas shader would tile over it.
-	face.detach()
+	# V2 heads get a face quad over their baked pixel face ([V2Face]).
+	if _v2_rig.face_mesh != null:
+		face.attach(
+			_v2_rig.face_mesh, AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
+		)
+	else:
+		face.detach()
 	face.set_expression(cfg.expression)
 	rebuilt.emit()
 

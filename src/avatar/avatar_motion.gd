@@ -123,7 +123,7 @@ func react(slot: String) -> void:
 	var r: Dictionary = REACTIONS.get(slot, REACTIONS["accessoires"])
 	if str(r["face"]) != "":
 		_face.flash(str(r["face"]), 1.0 + float(r["hold"]))
-	else:
+	elif slot != "gesicht":
 		_face.talk(0.8)
 	var look: Array = r["look"]
 	_new_tween()

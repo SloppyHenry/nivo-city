@@ -70,6 +70,9 @@ func detach() -> void:
 
 func set_expression(cell: String) -> void:
 	expression = cell
+	_temp_until = 0.0
+	_talk_until = 0.0
+	_blink = maxf(_blink, 1.5)
 	_show(expression)
 
 
