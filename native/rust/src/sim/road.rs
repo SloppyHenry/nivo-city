@@ -1,6 +1,6 @@
 //! Road height and posing of the cars like `RoadHeight.height_at` and `CarPose.solve`
 //! (src/world/vehicles/road_height.gd, car_pose.gd). The triangles come once from the
-//! street meshes; in build mode (road surface changes) GDScript still does the posing.
+//! street meshes; in build mode cell by cell ([`RoadGrid::set_cell`]), again after each change.
 
 use std::collections::HashMap;
 
@@ -20,6 +20,8 @@ type Tri = [[f32; 3]; 3];
 #[derive(Default)]
 pub struct RoadGrid {
     buckets: HashMap<(i32, i32), Vec<Tri>>,
+    /// Still being filled cell by cell: counts as empty.
+    pub open: bool,
 }
 
 fn bucket(v: f64) -> i32 {
@@ -46,11 +48,39 @@ impl RoadGrid {
                 }
             }
         }
-        Self { buckets }
+        Self {
+            buckets,
+            open: false,
+        }
+    }
+
+    /// Without a surface yet, filled by [`Self::set_cell`] until `open` is cleared.
+    pub fn opened() -> Self {
+        Self {
+            open: true,
+            ..Default::default()
+        }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.buckets.is_empty()
+        self.open || self.buckets.is_empty()
+    }
+
+    /// Replaces square cell `c` of `size` m (a multiple of the grid size) by the triangles
+    /// `indices` of `verts`, which count only inside the cell.
+    pub fn set_cell(&mut self, c: [i32; 2], size: f64, verts: &[[f32; 3]], indices: &[i32]) {
+        let side = (size / BUCKET) as i32;
+        let (x0, z0) = (c[0] * side, c[1] * side);
+        for z in z0..z0 + side {
+            for x in x0..x0 + side {
+                self.buckets.remove(&(x, z));
+            }
+        }
+        for (key, tris) in Self::new(verts, indices).buckets {
+            if (x0..x0 + side).contains(&key.0) && (z0..z0 + side).contains(&key.1) {
+                self.buckets.insert(key, tris);
+            }
+        }
     }
 
     /// Topmost driving surface at (x, z) near `near` (INF = topmost at all); NAN if none.
@@ -120,6 +150,29 @@ fn on_triangle(t: &Tri, x: f64, z: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cells_replace_only_themselves() {
+        let floor = |y: f32| {
+            [
+                [-9.0, y, -9.0],
+                [73.0, y, -9.0],
+                [73.0, y, 73.0],
+                [-9.0, y, 73.0],
+            ]
+        };
+        let mut g = RoadGrid::opened();
+        let quad = [0, 1, 2, 0, 2, 3];
+        g.set_cell([0, 0], 32.0, &floor(1.0), &quad);
+        g.set_cell([1, 0], 32.0, &floor(2.0), &quad);
+        assert!(g.is_empty());
+        g.open = false;
+        assert!(!g.is_empty());
+        g.set_cell([0, 0], 32.0, &floor(3.0), &quad);
+        let y = |x: f64| g.height_at(x, 5.0, f64::INFINITY);
+        assert_eq!((y(31.0), y(33.0)), (3.0, 2.0));
+        assert!(y(-1.0).is_nan() && y(65.0).is_nan());
+    }
 
     #[test]
     fn flat_and_tilted() {
