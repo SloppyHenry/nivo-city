@@ -89,6 +89,7 @@ func _part(mesh: ArrayMesh, paint: Color) -> MeshInstance3D:
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.set_instance_shader_parameter(&"lack_farbe", paint)
+	SnowShelter.skip(mi)
 	add_child(mi)
 	return mi
 

@@ -15,8 +15,13 @@ extends RefCounted
 
 ## Faces whose normal points up at least this much carry snow.
 const MIN_UP := 0.9
+## Crown boxes of trees stand askew: their tops carry snow too.
+const MIN_UP_PLANT := 0.62
 ## Faces smaller than this (m²) are skipped (details, noise).
 const MIN_AREA := 0.01
+## Ledges narrower than this (m) with the building above them stay bare: dozens of thin
+## white lines made the facades look striped.
+const MIN_LEDGE := 0.35
 ## Faces at least this wide (m) carry the full cap; narrower ones (sills,
 ## ledges, curbs) get a proportionally thinner, smooth cap.
 const FULL_WIDTH := 2.0
@@ -109,6 +114,8 @@ static func build_arrays(surfaces: Array, mode := BUILDING) -> Array:
 		if vehicle and k > 0:
 			break
 		_collect(surfaces[k], tris, mode)
+	if mode == BUILDING:
+		tris = _open_only(tris, SnowCapRoof.new(surfaces))
 	if tris.is_empty():
 		return []
 	# Point ids (snapped) and edge keys as integers: string keys cost seconds.
@@ -131,9 +138,7 @@ static func build_arrays(surfaces: Array, mode := BUILDING) -> Array:
 		var a := tris[i]
 		var b := tris[i + 1]
 		var c := tris[i + 2]
-		var longest := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
-		var width := (b - a).cross(c - a).length() / maxf(longest, 0.001)
-		var s := clampf(width / FULL_WIDTH, 0.08, 1.0)
+		var s := clampf(_width(a, b, c) / FULL_WIDTH, 0.08, 1.0)
 		for j: int in 3:
 			scale[pid[i + j]] = minf(scale[pid[i + j]], s)
 	var count := {}
@@ -229,7 +234,7 @@ static func _collect(arrays: Array, tris: PackedVector3Array, mode := BUILDING) 
 		if area < MIN_AREA:
 			continue
 		var nrm := cr / (area * 2.0)
-		if absf(nrm.y) < MIN_UP:
+		if absf(nrm.y) < (MIN_UP_PLANT if mode == PLANT else MIN_UP):
 			continue
 		if mode != PLANT and col != null and _skip_color((col as PackedColorArray)[i0]):
 			continue
@@ -242,6 +247,25 @@ static func _collect(arrays: Array, tris: PackedVector3Array, mode := BUILDING) 
 			tris.append_array([a, b, c])
 		else:
 			tris.append_array([a, c, b])
+
+
+## The faces of [param tris] that are not under [param roof] (no snow in lobbies), without
+## thin ledges on the facade.
+static func _open_only(tris: PackedVector3Array, roof: SnowCapRoof) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i: int in range(0, tris.size(), 3):
+		var a := tris[i]
+		var b := tris[i + 1]
+		var c := tris[i + 2]
+		if not roof.covers(a, b, c) and not (_width(a, b, c) < MIN_LEDGE and roof.beside(a, b, c)):
+			out.append_array([a, b, c])
+	return out
+
+
+## Narrowest extent of a triangle (m).
+static func _width(a: Vector3, b: Vector3, c: Vector3) -> float:
+	var longest := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
+	return (b - a).cross(c - a).length() / maxf(longest, 0.001)
 
 
 ## Foliage (green dominant) stays free; neon strips on roof edges get covered

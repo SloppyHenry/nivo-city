@@ -1,7 +1,10 @@
 class_name WeatherPrecipitation
 extends Node3D
 ## Rain streaks and voxel snow flakes in a box around the camera (GPU particles
-## that move with the camera, so fast travel never leaves the weather behind).
+## that move with the camera, so fast travel never leaves the weather behind). The shader drops
+## what would fall below a roof ([SnowShelter]).
+
+const SHADER: Shader = preload("res://assets/shaders/precipitation.gdshader")
 
 const BOX := Vector3(46.0, 1.0, 46.0)
 ## Snow falls closer around the camera: small flakes far away drop below a pixel.
@@ -16,9 +19,13 @@ const SNOW_SPEED := 2.2
 const NEAR_FADE := Vector2(1.5, 5.0)
 ## Sideways drift at full wind (m/s).
 const WIND_DRIFT := 9.0
+## A new game starts with the air full of flakes; later the weather comes up slowly by itself,
+## and computing a whole fall at once would only cost a long frame.
+const HEAD_START_S := 5.0
 
 var _rain: GPUParticles3D
 var _snow: GPUParticles3D
+var _age := 0.0
 
 
 func _ready() -> void:
@@ -30,7 +37,12 @@ func _ready() -> void:
 	add_child(_snow)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _age <= HEAD_START_S:
+		_age += delta
+		if _age > HEAD_START_S:
+			_rain.preprocess = 0.0
+			_snow.preprocess = 0.0
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		global_position = cam.global_position + Vector3.UP * HEIGHT
@@ -88,17 +100,10 @@ static func _snow_mesh() -> Mesh:
 	return m
 
 
-static func _material(color: Color, alpha: float, billboard: bool) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(color, alpha)
-	if billboard:
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-		mat.billboard_keep_scale = true
-	mat.disable_receive_shadows = true
-	# Flakes and drops right in front of the lens would read as big blocks.
-	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = NEAR_FADE.x
-	mat.distance_fade_max_distance = NEAR_FADE.y
+static func _material(color: Color, alpha: float, streak: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter("tint", Color(color, alpha))
+	mat.set_shader_parameter("streak", streak)
+	mat.set_shader_parameter("near_fade", NEAR_FADE)
 	return mat

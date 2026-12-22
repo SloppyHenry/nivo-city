@@ -113,6 +113,7 @@ func _build_car(taxi: bool) -> void:
 	car = Node3D.new()
 	car.name = "Auto"
 	car.visible = false
+	car.add_to_group(SnowTrails.CARS)
 	add_child(car)
 	car_model = PlayerCarModel.new()
 	if taxi:

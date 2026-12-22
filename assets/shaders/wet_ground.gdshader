@@ -50,12 +50,13 @@ void fragment() {
 	// Wetness from the weather (x): dry streets lose puddles and shine.
 	float wet = clamp(weather.x, 0.0, 1.0);
 	puddle *= smoothstep(0.25, 0.8, wet);
-	float snow = snow_amount(world_pos, world_normal);
+	SnowGround ground = snow_ground(world_pos, world_normal);
+	float snow = ground.amount;
 	puddle *= 1.0 - snow;
-	base *= 1.0 - snow_contact(world_pos, world_normal) * 0.45;
-	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), snow_color(world_pos), snow);
+	base *= 1.0 - ground.contact * 0.45;
+	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), ground.color, snow);
 	if (snow > 0.0) {
-		vec3 sn = (VIEW_MATRIX * vec4(snow_world_normal(world_pos, world_normal), 0.0)).xyz;
+		vec3 sn = (VIEW_MATRIX * vec4(ground.normal, 0.0)).xyz;
 		NORMAL = normalize(mix(NORMAL, sn, snow));
 	}
 	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);

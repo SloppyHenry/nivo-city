@@ -32,6 +32,7 @@ static func attach(car: Node3D, body: Mesh, far_m: float, parked := false) -> vo
 			cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cap.keep = 1.0 if parked else REST
 			cap.set_process(not parked)
+			SnowShelter.skip(cap)
 			car.add_child(cap)
 			cap.set_instance_shader_parameter(&"snow_keep", cap.keep),
 		SnowCaps.VEHICLE
@@ -78,6 +79,7 @@ static func _merge_into(cell: Node3D, parts: Array, caps: Dictionary, far_m: flo
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.keep = 1.0
 	mi.set_process(false)
+	SnowShelter.skip(mi)
 	cell.add_child(mi)
 
 

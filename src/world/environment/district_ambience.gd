@@ -83,6 +83,8 @@ func on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 ## The player entered ({gebaeude, stock}) or left ({}) a building.
 func on_place_changed(where: Dictionary) -> void:
 	_indoors = not where.is_empty()
+	if is_inside_tree():
+		get_tree().call_group(WeatherView.GROUP, &"set_indoors", _indoors)
 	_update_place()
 
 
