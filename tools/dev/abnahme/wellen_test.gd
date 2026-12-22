@@ -94,7 +94,7 @@ func _field_lab() -> void:
 	var grew: bool = prof[1].x > prof[0].x and prof[3].x > prof[2].x
 	check("feld: Ring breitet sich aus", grew, "%s" % [prof])
 	print("WELLEN MAUER mit=%.5f ohne=%.5f" % [walled, free])
-	check("feld: läuft an der Mauer zurück", walled > free * 1.3, "")
+	check("feld: läuft an der Mauer zurück", walled > free * 1.5, "")
 	var img: Image = await _lab_steps(f, 240, [])
 	var e_late := _energy(img)
 	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [_e_early, e_late])
@@ -122,10 +122,17 @@ func _lab_run(f: Node, wall: bool, prof: Array) -> float:
 		img = await _lab_steps(f, 6, [])
 		prof.append(_ring(img, f))
 	_e_early = _energy(img)
-	var sum := 0.0
-	for k: int in 24:
-		img = await _lab_steps(f, 4, [])
-		sum += absf(_h(img, f, LAB + Vector2(WALL * 0.5, 0)))
+	# Highest wave at x = WALL / 2 after the first ring has passed (no loss in the lab).
+	f.call("set_damping", 1.0)
+	await _lab_steps(f, 26, [])
+	var peak := 0.0
+	for k: int in 50:
+		img = await _lab_steps(f, 2, [])
+		peak = maxf(peak, absf(_h(img, f, LAB + Vector2(WALL * 0.5, 0))))
+		if wall and k == 35:
+			field_view(f).save_png(SHOTS % "labor_ring_trifft_mauer_feld")
+	f.call("set_damping", WaveField.DAMPING)
+	var sum := peak
 	field_view(f).save_png(SHOTS % ("labor_mauer_feld" if wall else "labor_frei_feld"))
 	return sum
 

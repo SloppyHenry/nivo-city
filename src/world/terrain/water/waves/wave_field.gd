@@ -19,6 +19,8 @@ const QUIET_S := 10.0
 ## How often the mask may be built anew at most (s) and how often to look for water at all.
 const MASK_EVERY := 0.4
 const LOOK_EVERY := 1.0
+## Loss per step (step shader `damping`).
+const DAMPING := 0.985
 
 var grid := WaveGrid.new(FULL.x, FULL.y, FULL.z)
 var sources := WaveSources.new()
@@ -241,6 +243,12 @@ func _player_spot() -> Variant:
 ## Rain on the water 0..1: none while it snows.
 static func _rain() -> float:
 	return clampf(WeatherView.rain_now * (1.0 - WeatherView.snow_now * 2.0), 0.0, 1.0)
+
+
+## Loss per step; 1.0 = none (lab measurements).
+func set_damping(v: float) -> void:
+	for m: ShaderMaterial in _mats:
+		m.set_shader_parameter(&"damping", v)
 
 
 ## The state texture last computed (tests read it back).
