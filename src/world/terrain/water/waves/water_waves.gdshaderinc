@@ -32,7 +32,7 @@ vec3 field_wave(vec3 w) {
 	if (fade <= 0.0) {
 		return vec3(0.0);
 	}
-	float px = 1.0 / textureSize(wave_map, 0).x;
+	float px = 1.0 / float(textureSize(wave_map, 0).x);
 	float hx = textureLod(wave_map, uv + vec2(px, 0.0), 0.0).r
 		- textureLod(wave_map, uv - vec2(px, 0.0), 0.0).r;
 	float hz = textureLod(wave_map, uv + vec2(0.0, px), 0.0).r

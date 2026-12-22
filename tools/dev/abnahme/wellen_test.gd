@@ -118,15 +118,20 @@ func _field_lab() -> void:
 	f.set_process(true)
 
 
-## Distance (m) and height of the strongest wave west of LAB along the row through it.
+## Front of the ring west of LAB: (farthest distance in m where the wave is above a fifth of
+## its highest point on the row, that highest point).
 func _ring(img: Image, f: Node) -> Vector2:
-	var best := Vector2.ZERO
 	var t: float = f.get("grid").call("texel")
+	var hs := []
+	var top := 0.0
 	for i: int in int(18.0 / t):
-		var h := absf(_h(img, f, LAB - Vector2(i * t, 0)))
-		if h > best.y:
-			best = Vector2(i * t, h)
-	return best
+		hs.append(absf(_h(img, f, LAB - Vector2(i * t, 0))))
+		top = maxf(top, hs[i])
+	var front := 0.0
+	for i: int in hs.size():
+		if hs[i] > top * 0.2:
+			front = i * t
+	return Vector2(front, top)
 
 
 func _energy(img: Image) -> float:
@@ -171,6 +176,11 @@ func sv() -> SubViewport:
 
 func cam() -> Camera3D:
 	return _cam
+
+
+## Name used by schwimmen_part.gd.
+func _frames(n: int) -> void:
+	await frames(n)
 
 
 func frames(n: int) -> void:

@@ -54,15 +54,15 @@ func test_mask_keeps_other_levels_out() -> void:
 	var bytes := g.build_mask(_samples(g, focus + Vector2(3, 0), wet), S, focus + Vector2(3, 0))
 	assert_almost_eq(g.level, 0.0, 1e-4, "Pegel des nächsten Wassers")
 	var n := g.mask_size
+	var pts := g.mask_points(focus + Vector2(3, 0))
 	var east := 0
 	var west := 0
-	for z: int in n:
-		for x: int in n:
-			if bytes[z * n + x] == 255:
-				if x > n / 2:
-					east += 1
-				else:
-					west += 1
+	for i: int in n * n:
+		if bytes[i] == 255:
+			if pts[i].x > 0.0:
+				east += 1
+			else:
+				west += 1
 	assert_true(east > n * n / 3, "See ist Wasser: %d" % east)
 	assert_eq(west, 0, "Becken anderen Pegels ist Rand")
 
