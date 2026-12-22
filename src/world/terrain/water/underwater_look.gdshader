@@ -72,7 +72,7 @@ void fragment() {
 	vec3 scene = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
 	// Rays that reach the plane of the surface before they hit anything see its underside.
 	float to_top = dir.y > 0.001 ? (level - cam.y) / dir.y : 1e6;
-	if (to_top > 0.0 && to_top < dist + 0.05) {
+	if (to_top > 0.0 && to_top < dist + 0.2) {
 		vec3 hit = cam + dir * to_top;
 		vec2 slope = surface_slope(hit.xz, TIME);
 		vec2 bent = SCREEN_UV + slope * 0.04;

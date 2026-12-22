@@ -66,9 +66,9 @@ func _apply(on: bool) -> void:
 		if at >= 0:
 			AudioServer.set_bus_effect_enabled(index, at, on)
 			AudioServer.set_bus_effect_enabled(index, at + 1, on)
-	if on and _player == null:
+	if on and _player == null and is_inside_tree():
 		_make_player()
-	if _player != null:
+	if _player != null and _player.is_inside_tree():
 		if on:
 			_player.play()
 			_playback = _player.get_stream_playback() as AudioStreamGeneratorPlayback
