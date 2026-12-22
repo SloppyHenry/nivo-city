@@ -8,6 +8,8 @@ extends RefCounted
 ## pedestrian light. [member crossings] maps (node, edge) to the crossing.
 ## Corners never cut over the asphalt: two sidewalks meet at the corner point of their
 ## lines, arms without a sidewalk are not walked around, and dead ends are not crossed.
+## Alleys (class LANE: no kerb, no AI cars) are walked along both house fronts; at their ends
+## the two sides meet, so a sidewalk passing the mouth of an alley goes on behind it.
 
 const STEP := 12.0
 ## A corner point further back than this (m) from an arm end is not used (sharp angles).
@@ -28,14 +30,14 @@ var roads: RoadCover
 
 static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
 	var out := GraphSidewalks.new()
-	out.roads = RoadCover.new(sg)
+	out.roads = RoadCover.new(sg, true)
 	out.graph.roads = out.roads.data()
 	out.graph.sidewalk_y = StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
 	var zebras := _zebras(sg, layout)
 	var groups := LaneNet.group_of_nodes(sg)
 	for sp: StreetSpans.Span in StreetSpans.all(sg):
 		var e := sg.edges[sp.edge]
-		if StreetGraph.SIDEWALK_WIDTH[e.cls] > 0.0 and sp.s1 - sp.s0 > 2.0:
+		if walk_width(e.cls) > 0.0 and sp.s1 - sp.s0 > 2.0:
 			out._edge(sg, sp, zebras, groups)
 		else:
 			out._block(groups, sg, sp)
@@ -43,6 +45,22 @@ static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
 	# A short piece between two merging streets can lie on asphalt completely.
 	out.graph.drop_lonely()
 	return out
+
+
+## Width (m) of the strip people walk on along each side of a street: its sidewalk, or the
+## edge of an alley. 0 = nobody walks there.
+static func walk_width(cls: int) -> float:
+	if cls == StreetGraph.Class.LANE:
+		return RoadCover.ALLEY_EDGE
+	return StreetGraph.SIDEWALK_WIDTH[cls]
+
+
+## Middle of that strip from the middle of the street (m).
+static func _offset(cls: int) -> float:
+	var half := StreetGraph.road_half(cls)
+	if cls == StreetGraph.Class.LANE:
+		return half - RoadCover.ALLEY_EDGE * 0.5
+	return half + StreetRules.CURB_WIDTH + StreetGraph.SIDEWALK_WIDTH[cls] * 0.5
 
 
 ## Zebra centers per arm: Vector2i(node, edge) -> [light axis, junction].
@@ -75,25 +93,26 @@ func _edge(
 	for s: float in zebra_at.values():
 		marks.append(s)
 	marks.sort()
-	var off := (
-		StreetGraph.road_half(e.cls)
-		+ StreetRules.CURB_WIDTH
-		+ StreetGraph.SIDEWALK_WIDTH[e.cls] * 0.5
-	)
+	var off := _offset(e.cls)
 	var left := _line(e, marks, off)
 	var right := _line(e, marks, -off)
 	for n: int in zebra_at:
 		var j := marks.find(float(zebra_at[n]))
 		_crossing(left[j], right[j], n, sp.edge, zebras[Vector2i(n, sp.edge)])
+	if e.cls == StreetGraph.Class.LANE:
+		_link(left[0], right[0])
+		_link(left[left.size() - 1], right[right.size() - 1])
 	_end(groups[e.a], sg, e, e.a, left[0], right[0])
 	_end(groups[e.b], sg, e, e.b, left[left.size() - 1], right[right.size() - 1])
 
 
 func _line(e: StreetGraph.Edge, marks: PackedFloat64Array, lateral: float) -> PackedInt32Array:
 	var ids := PackedInt32Array()
+	# People stand a kerb above the node height; alleys have none.
+	var drop := StreetMesher.SIDEWALK_LIFT if e.cls == StreetGraph.Class.LANE else 0.0
 	for s: float in marks:
 		var p: Vector3 = StreetSpans.frame_at(e, s, lateral)[0]
-		var id := graph.add_node(Vector2(p.x, p.z), p.y, StreetGraph.SIDEWALK_WIDTH[e.cls] * 0.5)
+		var id := graph.add_node(Vector2(p.x, p.z), p.y - drop, walk_width(e.cls) * 0.5)
 		if not ids.is_empty():
 			_link(ids[ids.size() - 1], id)
 		ids.append(id)

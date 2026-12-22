@@ -9,17 +9,45 @@ const SAMPLE := 0.75
 const MARGIN := 0.15
 ## Height difference (m) from which a road is another level.
 const LEVEL := 2.5
+## Alleys (class LANE) have no AI cars and no kerb: people walk along the house fronts on a
+## strip this wide (m); only the middle is a roadway for them.
+const ALLEY_EDGE := 1.4
+## Where an alley opens into a street the sidewalk leads across: no roadway within this (m)
+## of the end of the alley.
+const ALLEY_MOUTH := 1.5
+## Longest straight piece (m) an alley's middle is cut into.
+const ALLEY_STEP := 6.0
 
 ## Road pieces: [from, to, half width, height].
 var _segs: Array = []
 var _grid := {}
 
 
-func _init(sg: StreetGraph) -> void:
+## [param walkers]: as people on foot see it, alleys only with their middle.
+func _init(sg: StreetGraph, walkers := false) -> void:
+	if walkers:
+		_add_alleys(sg)
 	for e: StreetGraph.Edge in sg.edges:
+		if walkers and e.cls == StreetGraph.Class.LANE:
+			continue
 		var half := StreetGraph.road_half(e.cls) - MARGIN
 		for j: int in e.points.size() - 1:
 			_add(e.points[j], e.points[j + 1], half)
+
+
+func _add_alleys(sg: StreetGraph) -> void:
+	for sp: StreetSpans.Span in StreetSpans.all(sg):
+		var e := sg.edges[sp.edge]
+		var from := sp.s0 + ALLEY_MOUTH
+		var to := sp.s1 - ALLEY_MOUTH
+		if e.cls != StreetGraph.Class.LANE or to <= from:
+			continue
+		var n := maxi(1, ceili((to - from) / ALLEY_STEP))
+		var last: Vector3 = StreetSpans.frame_at(e, from, 0.0)[0]
+		for j: int in range(1, n + 1):
+			var p: Vector3 = StreetSpans.frame_at(e, lerpf(from, to, float(j) / n), 0.0)[0]
+			_add(last, p, StreetGraph.road_half(e.cls) - ALLEY_EDGE)
+			last = p
 
 
 func _add(a: Vector3, b: Vector3, half: float) -> void:

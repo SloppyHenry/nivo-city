@@ -7,7 +7,7 @@ func test_no_walking_link_leads_over_asphalt() -> void:
 	var layout := GraphTrafficLayout.build(basis.graph, basis.plan)
 	var walks := GraphSidewalks.build(basis.graph, layout)
 	var sg := walks.graph
-	var roads := RoadCover.new(basis.graph)
+	var roads := walks.roads
 	assert_true(not walks.crosswalks.is_empty(), "there are crossings")
 	assert_eq(sg.heights.size(), sg.nodes.size())
 	assert_eq(sg.room.size(), sg.nodes.size())
@@ -19,3 +19,39 @@ func test_no_walking_link_leads_over_asphalt() -> void:
 				if roads.over(sg.nodes[a], sg.nodes[b], h) > 1.0:
 					bad += 1
 	assert_eq(bad, 0)
+
+
+func test_alleys_are_walked_along_the_houses() -> void:
+	var lane := StreetGraph.Class.LANE
+	var grid := StreetGraph.Class.GRID
+	var street: Array[Vector3] = [Vector3(-60, 0, 0), Vector3(0, 0, 0), Vector3(60, 0, 0)]
+	var alley: Array[Vector3] = [Vector3(0, 0, 0), Vector3(0, 0, 80)]
+	var g := StreetGraph.build_from_polys(
+		[{"cls": grid, "points": street}, {"cls": lane, "points": alley}]
+	)
+	var walks := GraphSidewalks.build(g, TrafficLayout.new())
+	var sg := walks.graph
+	var west := sg.nearest_node(Vector2(-1.5, 50.0))
+	var east := sg.nearest_node(Vector2(1.5, 50.0))
+	assert_true(west != east, "one way along each side")
+	assert_true(sg.nodes[west].x < -1.0 and sg.nodes[east].x > 1.0)
+	assert_true(walks.roads.over(sg.nodes[west], sg.nodes[east], 0.0) > 0.8, "middle stays road")
+	assert_true(not sg.neighbors[west].has(east))
+	# The sidewalk passing the mouth goes on behind it.
+	var from := sg.nearest_node(Vector2(-40.0, 6.0))
+	var to := sg.nearest_node(Vector2(40.0, 6.0))
+	assert_true(_joined(sg, from, to), "sidewalk goes on past the alley")
+	var full := RoadCover.new(g)
+	assert_true(full.on_road(Vector2(0.0, 40.0), 0.0) and full.on_road(Vector2(2.0, 40.0), 0.0))
+	assert_true(not walks.roads.on_road(Vector2(2.0, 40.0), 0.0))
+
+
+func _joined(sg: SidewalkGraph, from: int, to: int) -> bool:
+	var seen := {from: true}
+	var todo: Array[int] = [from]
+	while not todo.is_empty():
+		for nb: int in sg.neighbors[todo.pop_back()]:
+			if not seen.has(nb):
+				seen[nb] = true
+				todo.append(nb)
+	return seen.has(to)
