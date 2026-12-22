@@ -7,12 +7,14 @@ extends RefCounted
 
 ## A start changed (main start marker of [PlayerStartTool] must follow).
 signal starts_changed
+## Mode, selection or data changed; the bars show the new state.
+signal refreshed
 
 var zones := ZoneTool.new()
 var places := PlaceTool.new()
 var starts := StartsTool.new()
 ## Button actions of the bars ([AreaActions]).
-var act := AreaActions.new()
+var act_bar := AreaActions.new()
 var view := AreaView.new()
 var zone_bar := AreaBar.new("ZonenLeiste")
 var place_bar := AreaBar.new("OrteLeiste")
@@ -31,7 +33,7 @@ var _build_visible := true
 
 func setup(ctx: BuildB6Context, ground: Callable) -> void:
 	map = ctx.map
-	act.a = self
+	act_bar.a = self
 	_cam = ctx.cam
 	_sv = ctx.sv
 	_dock = ctx.dock
@@ -60,7 +62,7 @@ func set_tool(id: StringName) -> void:
 	zone_bar.visible = id == &"zones"
 	place_bar.visible = id == &"places"
 	start_bar.visible = id == &"start"
-	status = str(BuildHelp.TEXTS.get(id, ""))
+	status = ""
 	refresh()
 
 
@@ -91,15 +93,10 @@ func handle_input(event: InputEvent) -> bool:
 			_draw_draft()
 		return false
 	var mb := event as InputEventMouseButton
-	if mb != null:
-		return _button(mb)
-	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and _key(key)
+	return mb != null and _button(mb)
 
 
 func _button(mb: InputEventMouseButton) -> bool:
-	if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
-		return finish()
 	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return false
 	if not mb.pressed:
@@ -123,37 +120,54 @@ func _button(mb: InputEventMouseButton) -> bool:
 	return true
 
 
-func _key(key: InputEventKey) -> bool:
-	if key.shift_pressed:
-		return _shift_key(key.physical_keycode - KEY_1)
-	match key.physical_keycode:
-		KEY_ENTER, KEY_KP_ENTER:
-			return finish()
-		KEY_BACKSPACE:
+## Tool actions of [ToolKeys].
+func act(name: StringName, arg: int) -> bool:
+	match name:
+		&"mode":
+			return _choose_mode(arg)
+		&"finish":
+			return _is_drawing() and (finish() or true)
+		&"back":
 			return back()
-		KEY_DELETE:
+		&"delete":
 			return delete()
-		KEY_ESCAPE:
-			return _escape()
-	return false
+	var brush := tool == &"zones" and zones.mode == ZoneTool.Mode.PINSEL
+	if name == &"size" and brush:
+		act_bar.nudge_brush(5.0 * arg)
+	elif name == &"cancel" and _is_drawing():
+		zones.cancel()
+		places.cancel()
+	else:
+		return name == &"turn" and _turn()
+	return true
 
 
-## Shift+1–3 zone modes, Shift+1–6 place kinds.
-func _shift_key(i: int) -> bool:
-	if tool == &"zones" and i >= 0 and i < ZoneTool.MODE_NAMES.size():
-		act.zone_mode(i)
+## Shift+1–3 zone modes, Shift+1–6 place kinds, Shift+1–2 main or further start.
+func _choose_mode(i: int) -> bool:
+	if tool == &"zones" and i < ZoneTool.MODE_NAMES.size():
+		act_bar.zone_mode(i)
+	elif tool == &"places" and i < MapPlaces.KINDS.size():
+		act_bar.place_kind(MapPlaces.KINDS[i])
+	elif tool == &"start" and i < 2:
+		act_bar.start_add(i == 1)
+	else:
+		return false
+	return true
+
+
+## R: turns the selected parking lot or start by 45°.
+func _turn() -> bool:
+	if tool == &"places" and places.selected().has("richtung"):
+		act_bar.place_turn()
 		return true
-	if tool == &"places" and i >= 0 and i < MapPlaces.KINDS.size():
-		act.place_kind(MapPlaces.KINDS[i])
-		return true
-	return false
+	return tool == &"start" and starts.turn()
 
 
-func _escape() -> bool:
-	var drawing := not zones.draft.is_empty() or not places.draft.is_empty()
-	zones.cancel()
-	places.cancel()
-	return drawing
+func _is_drawing() -> bool:
+	return (
+		(tool == &"zones" and not zones.draft.is_empty())
+		or (tool == &"places" and not places.draft.is_empty())
+	)
 
 
 ## Pick distances grow with the camera height (a corner stays clickable from far above).
@@ -203,6 +217,7 @@ func refresh() -> void:
 	view.visible = _build_visible
 	_draw_draft()
 	_props()
+	refreshed.emit()
 
 
 func _props() -> void:
@@ -214,7 +229,7 @@ func _props() -> void:
 			_dock.props.close()
 		return
 	var title: String = {&"zones": "Zone", &"places": "Ort", &"start": "Spielerstart"}[tool]
-	_dock.props.open(title, rows, [["Löschen", delete]])
+	_dock.props.open(title, rows, [])
 
 
 func finish() -> bool:

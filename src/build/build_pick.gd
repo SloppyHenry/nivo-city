@@ -67,13 +67,13 @@ static func _open_street(dock: BuildDock, roads: BuildRoads, seg: Dictionary) ->
 
 
 static func _edit_house(dock: BuildDock, houses: BuildHouses, key: String) -> void:
-	_choose(dock, &"house")
+	dock.take_tool(&"house")
 	houses.bar.select_key(key)
 	dock.context.mark(key)
 
 
 static func _edit_street(dock: BuildDock, roads: BuildRoads, cls: String) -> void:
-	_choose(dock, &"street")
+	dock.take_tool(&"street")
 	roads.bar.select_mode(RoadTool.Mode.REBUILD)
 	roads.bar.select_class(cls)
 
@@ -92,8 +92,3 @@ static func _area(poly: PackedVector2Array) -> float:
 		var q := poly[(i + 1) % poly.size()]
 		a += p.x * q.y - q.x * p.y
 	return a * 0.5
-
-
-static func _choose(dock: BuildDock, id: StringName) -> void:
-	dock.set_tool(id)
-	dock.tool_selected.emit(id)

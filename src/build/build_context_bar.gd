@@ -19,6 +19,8 @@ const ALL := "Alle"
 
 ## Widest allowed width (set by [BuildDock] from the screen size).
 var max_width := 400.0
+## Free strip of the screen (left and right inset) the bar is centred in; negative = unset.
+var span := Vector2(-1.0, -1.0)
 var slot := VBoxContainer.new()
 ## Without a keyboard at hand (Steam Deck) the search field stays hidden; the kind chips stay.
 var search_field := true
@@ -107,13 +109,22 @@ func refresh() -> void:
 	_render_cards()
 
 
-## New widest width (screen size or overview map changed).
+## Keeps the bar between [param left] and [param right] (insets from the screen edges, e.g.
+## beside the tool rail); [param width] is the free width.
+func place(left: float, right: float, width: float) -> void:
+	span = Vector2(left, right)
+	var sb := get_theme_stylebox("panel")
+	var pad := sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
+	set_max_width(width - pad)
+
+
 ## Forgets the entries of every tool (their source changed) and redraws the current one.
 func reload_all() -> void:
 	_items_cache.clear()
 	refresh()
 
 
+## New widest width (screen size or overview map changed).
 func set_max_width(w: float) -> void:
 	max_width = maxf(w, card_size.x)
 	_render_cards()
@@ -209,6 +220,9 @@ func refit() -> void:
 	var strip := get_parent() as Control
 	if strip != null:
 		strip.reset_size()
+		if span.x >= 0.0:  # the reset also shrinks the width: back to the whole free strip
+			strip.offset_left = span.x
+			strip.offset_right = -span.y
 
 
 ## A flow is as wide as its row, at most [param w]; flows inside it first.

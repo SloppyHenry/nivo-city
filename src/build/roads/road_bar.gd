@@ -12,6 +12,10 @@ signal class_selected(cls_name: String)
 signal spacing_changed(meters: float)
 ## Height stepper: -1 lowers, +1 raises the next point by one step.
 signal lift_step(direction: int)
+signal finish_pressed
+signal back_pressed
+## Buttons came or went: the context bar measures again.
+signal resized_content
 
 const MODES: Array = [
 	[RoadTool.Mode.STRAIGHT, "Gerade", "Gerade, verkettet (Umschalt+1)"],
@@ -33,7 +37,9 @@ var _buttons := {}
 var _types: OptionButton
 var _status: Label
 var _lift: Label
-var _spacing_box: Array[Control] = []
+## Grid spacing in m.
+var spacing := ToolStepper.new("Abstand", 16.0, 200.0, 8.0, 48.0, " m")
+var _draw_btns: Array[Button] = []
 ## Height stepper, only for the forms that use it.
 var _height_box: Array[Control] = []
 ## Construction kind and underground view.
@@ -76,6 +82,7 @@ func _ready() -> void:
 	_height()
 	add_child(kind_row)
 	_spacing()
+	_actions()
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 6)
 	_status.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
@@ -88,21 +95,29 @@ func _lit_modes(active_mode: int) -> void:
 
 
 func _spacing() -> void:
-	var lab := Label.new()
-	lab.text = "Abstand"
-	lab.add_theme_font_size_override("font_size", 6)
-	lab.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	add_child(lab)
-	var box := SpinBox.new()
-	box.min_value = 16.0
-	box.max_value = 200.0
-	box.step = 8.0
-	box.value = 48.0
-	box.suffix = "m"
-	box.value_changed.connect(func(v: float) -> void: spacing_changed.emit(v))
-	add_child(box)
-	_spacing_box = [lab, box]
+	spacing.changed.connect(spacing_changed.emit)
+	add_child(spacing)
 	_show_options(RoadTool.Mode.STRAIGHT)
+
+
+## "Fertig" and "Zurück", only while something is being drawn.
+func _actions() -> void:
+	var tips := ["Straße beenden (Rechtsklick, Enter)", "Letzten Punkt zurück (Rücktaste)"]
+	_draw_btns = [
+		ToolModes.action(&"check", "Fertig", tips[0], finish_pressed.emit),
+		ToolModes.action(&"undo", "Zurück", tips[1], back_pressed.emit),
+	]
+	for b: Button in _draw_btns:
+		b.visible = false
+		add_child(b)
+
+
+func show_drawing(on: bool) -> void:
+	if _draw_btns[0].visible == on:
+		return
+	for b: Button in _draw_btns:
+		b.visible = on
+	resized_content.emit()
 
 
 ## Height stepper "Höhe − [Boden] +": height of the next clicked point above the terrain.
@@ -150,11 +165,17 @@ static func lift_text(offset: float) -> String:
 
 
 func _show_options(mode: int) -> void:
-	for c: Control in _spacing_box:
-		c.visible = mode == RoadTool.Mode.GRID
+	spacing.visible = mode == RoadTool.Mode.GRID
 	for c: Control in _height_box:
 		c.visible = RoadTool.HEIGHT_MODES.has(mode)
 	kind_row.show_kinds(RoadTool.HEIGHT_MODES.has(mode))
+
+
+## Shift+digit: the [param i]-th form; false if there is none.
+func pick(i: int) -> bool:
+	if i < MODES.size():
+		select_mode(int(MODES[i][0]))
+	return i < MODES.size()
 
 
 ## Selects the tool from outside (keys 1–5).

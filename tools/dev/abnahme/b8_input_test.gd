@@ -60,8 +60,8 @@ func _test_path() -> void:
 
 
 func _test_move() -> void:
-	await _key(KEY_6, false, true)
-	_check("Taste 6 wählt Verschieben", _roads.tool.mode == 5)
+	await _key(KEY_5, false, true)
+	_check("Taste 5 wählt Verschieben", _roads.tool.mode == 4)
 	var seg: Dictionary = _map.segments[-1]
 	var id := int(seg["b"])
 	var from: Vector2 = Spaet.of("RoadEdit").node_pos(_map, id)
@@ -97,11 +97,8 @@ func _test_furniture() -> void:
 	_bm.get("dock").emit_signal("tool_selected", &"green")
 	await _frames(4)
 	var bar: Node = _bm.get("houses").bar
-	var pick: OptionButton = bar.get("_object")
-	var index: int = bar.get("_objects").find("strasse/parkbank")
-	_check("Parkbank wählbar", index > 0)
-	pick.select(index)
-	pick.item_selected.emit(index)
+	bar.select_green("strasse/parkbank")
+	_check("Parkbank wählbar", bar.green_key() == "strasse/parkbank")
 	var actions: Object = _bm.get("houses").actions
 	var bands: Array = actions.band_cache.get_bands(true)
 	var band: Object = null

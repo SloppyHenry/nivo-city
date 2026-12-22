@@ -143,6 +143,7 @@ static func item_card(title: String, tex: Texture2D, active: bool, cb: Callable)
 	var l := label(col, title, 5, NeonPalette.UI_TEXT, active)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.pressed.connect(cb)
 	return b
 

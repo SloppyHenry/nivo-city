@@ -8,6 +8,9 @@ extends RefCounted
 ## carries its lake cells ("zellen") and every structure its box ("box"), both derived.
 
 const KINDS: Array[String] = ["mauer", "kai", "becken", "staumauer"]
+const LABELS := {
+	"mauer": "Ufermauer", "kai": "Kai", "becken": "Hafenbecken", "staumauer": "Staumauer"
+}
 const MAX_WORKS := 256
 const MAX_POINTS := 500
 ## Default step height of a waterfall in m.
@@ -34,24 +37,30 @@ func add(w: Dictionary) -> void:
 
 ## Removes the structure whose box contains [param p] and whose line is nearest; true if one.
 func remove_near(p: Vector2, reach: float) -> bool:
+	var best := index_near(p, reach)
+	if best < 0:
+		return false
+	list.remove_at(best)
+	_reset()
+	return true
+
+
+## Index of the structure at [param p] (nearest line within [param reach] m, or inside a
+## basin); -1 if none.
+func index_near(p: Vector2, reach: float) -> int:
 	var best := -1
 	var best_d := reach
 	for i: int in list.size():
 		var pts: PackedVector2Array = list[i]["punkte"]
 		var closed := str(list[i]["art"]) == "becken"
 		if closed and Geometry2D.is_point_in_polygon(p, pts):
-			best = i
-			break
+			return i
 		for k: int in pts.size() - (0 if closed else 1):
 			var q := Geometry2D.get_closest_point_to_segment(p, pts[k], pts[(k + 1) % pts.size()])
 			if q.distance_to(p) < best_d:
 				best_d = q.distance_to(p)
 				best = i
-	if best < 0:
-		return false
-	list.remove_at(best)
-	_reset()
-	return true
+	return best
 
 
 ## Water level of a basin or dam lake at (x, z) on grid [param f]; NAN if none.

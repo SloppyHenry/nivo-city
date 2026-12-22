@@ -58,8 +58,9 @@ func set_class(c: String) -> void:
 	refresh()
 
 
-## Cancels the running input (right click, Esc, tool change).
-func cancel() -> void:
+## Cancels the running input (right click, Esc, tool change); false if there was none.
+func cancel() -> bool:
+	var was := is_drawing()
 	_anchor = null
 	curve.reset()
 	_designed = {}
@@ -69,6 +70,16 @@ func cancel() -> void:
 		preview.clear()
 	if label != null:
 		label.visible = false
+	return was
+
+
+## Takes the last point back: the corner of a curve, else the point the next street starts from.
+func back() -> bool:
+	if mode != Mode.CURVE or curve.corner == null:
+		return cancel()
+	curve.corner = null
+	refresh()
+	return true
 
 
 ## true while the next street runs below the terrain: the underground view shows it.
@@ -161,7 +172,7 @@ func _candidate_lines() -> Array:
 		return []
 	var pos: Vector2 = _snap["pos"]
 	if mode == Mode.REBUILD:
-		return _segment_lines(pos)
+		return RoadCandidates.segment_lines(editor.map, pos, cls_name)
 	if mode == Mode.CURVE:
 		_designed = curve.design(pos, cls_name)
 		return [] if _designed.is_empty() else [_designed]
@@ -172,15 +183,6 @@ func _candidate_lines() -> Array:
 		Mode.GRID:
 			return RoadCandidates.grid_lines(a, pos, grid_spacing, cls_name)
 	return [{"line": PackedVector2Array([a, pos]), "cls": cls_name}]
-
-
-func _segment_lines(pos: Vector2) -> Array:
-	var hit := RoadEdit.nearest_segment(editor.map, pos, 3.0)
-	if hit.is_empty():
-		return []
-	var seg: Dictionary = hit["seg"]
-	var line := MapGeometry.polyline(seg, MapGeometry.node_index(editor.map))
-	return [{"line": line, "cls": cls_name}]
 
 
 func refresh() -> void:
@@ -197,7 +199,7 @@ func refresh() -> void:
 	var lf := lift if HEIGHT_MODES.has(mode) else null
 	current = RoadCandidates.evaluate(editor.map, lines, houses, kit, hidden_skip(), lf)
 	if mode == Mode.CURVE:
-		_curve_info(current)
+		RoadCurveTool.add_info(current, _designed)
 	preview.show_lines(current["lines"], current["valid"], editor.ground, current["found"])
 	preview.show_guides(_guide_segments())
 	var info: Dictionary = current["info"]
@@ -218,17 +220,6 @@ func _guide_segments() -> Array:
 	if mode == Mode.CURVE and _snap.has("pos"):
 		out.append_array(curve.guides(_snap["pos"]))
 	return out
-
-
-## Exact radius of the designed curve and its minimum radius as a hard limit.
-func _curve_info(ev: Dictionary) -> void:
-	var info: Dictionary = ev["info"]
-	if _designed.has("radius"):
-		info["radius"] = _designed["radius"]
-	var why := str(_designed.get("reason", ""))
-	if not why.is_empty() and str(info["reason"]).is_empty():
-		info["reason"] = why
-		ev["valid"] = false
 
 
 ## Houses and things already hidden (no longer obstacles).
