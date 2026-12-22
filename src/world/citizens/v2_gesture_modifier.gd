@@ -4,9 +4,15 @@ extends SkeletonModifier3D
 ## have none): talking hands and eating (hand to mouth now and then). Runs after the
 ## AnimationPlayer has posed the skeleton.
 
-## Reactions with raised arms.
-const RAISED: Array[int] = [
-	CitizenReact.FILM, CitizenReact.SHOUT, CitizenReact.SCARED, CitizenReact.HOP, CitizenReact.BACK
+## Reactions that move the arms.
+const ARM_REACTIONS: Array[int] = [
+	CitizenReact.FILM,
+	CitizenReact.SHOUT,
+	CitizenReact.PLAY,
+	CitizenReact.HAIL,
+	CitizenReact.SCARED,
+	CitizenReact.HOP,
+	CitizenReact.BACK
 ]
 
 ## 0 none, else [constant CitizenBody.TALK], [constant CitizenBody.EAT] or
@@ -30,9 +36,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	var arms := gesture != 0 or react in RAISED
+	var arms := gesture != 0 or react in ARM_REACTIONS
 	_blend = move_toward(
-		_blend, 1.0 if arms else 0.0, (8.0 if react >= CitizenReact.SCARED else 3.0) * delta
+		_blend, 1.0 if arms else 0.0, (8.0 if CitizenReact.frightened(react) else 3.0) * delta
 	)
 	_turn = move_toward(_turn, head_turn, 4.0 * delta)
 	if absf(_turn) > 0.01:
@@ -44,7 +50,17 @@ func _process_modification_with_delta(delta: float) -> void:
 	var lower_r := 0.0
 	var upper_l := 0.0
 	var lower_l := 0.0
-	if gesture == CitizenBody.TALK:
+	if react == CitizenReact.PLAY:
+		# Left hand on the neck, right hand strumming.
+		upper_l = 0.75
+		lower_l = 1.5 + sin(t * 1.1) * 0.12
+		upper_r = 0.3
+		lower_r = 1.25 + sin(t * 9.0) * 0.18
+	elif react == CitizenReact.HAIL:
+		# One arm high, waving.
+		upper_r = 2.6 + sin(t * 5.0) * 0.12
+		lower_r = 0.35 + sin(t * 5.0) * 0.45
+	elif gesture == CitizenBody.TALK:
 		upper_r = 0.2 + sin(t * 3.1) * 0.15
 		lower_r = 0.8 + sin(t * 4.3) * 0.3
 		upper_l = 0.15 + sin(t * 2.3 + 1.0) * 0.1

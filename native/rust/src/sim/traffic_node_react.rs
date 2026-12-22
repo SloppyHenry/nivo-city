@@ -28,6 +28,45 @@ impl TrafficSimNative {
         }
     }
 
+    /// A breakdown or quarrel at `at`: the nearest car stands still for `left` s with hazard
+    /// lights on (0 = the one there drives on). Where it stands, `Vector2.INF` if none is near.
+    #[func]
+    fn street_event(&mut self, at: Vector2, left: f32) -> Vector2 {
+        let none = Vector2::new(f32::INFINITY, f32::INFINITY);
+        let Some(sim) = self.sim.as_mut() else {
+            return none;
+        };
+        if left <= 0.0 {
+            super::traffic_events::end(sim, [at.x, at.y]);
+            return none;
+        }
+        super::traffic_events::start(sim, [at.x, at.y], left)
+            .map_or(none, |p| Vector2::new(p[0], p[1]))
+    }
+
+    /// Open emergency calls, three values each: unit (1 ambulance, 2 police), x, z. Returns
+    /// the cars on their way, four values each: unit, x, z, arrived.
+    #[func]
+    fn emergency(&mut self, calls: PackedFloat32Array) -> PackedFloat32Array {
+        let Some(sim) = self.sim.as_mut() else {
+            return PackedFloat32Array::new();
+        };
+        let calls: Vec<(u8, [f32; 2])> = (calls.as_slice().as_chunks::<3>().0.iter())
+            .map(|c| (c[0] as u8, [c[1], c[2]]))
+            .collect();
+        super::traffic_services::set_calls(sim, &calls);
+        super::traffic_services::units(sim)
+            .into_iter()
+            .flat_map(|(u, p, there)| [u as f32, p[0], p[1], there as u8 as f32])
+            .collect()
+    }
+
+    /// Unit of car number `id`: 0 none, 1 ambulance, 2 police.
+    #[func]
+    fn unit_of(id: i64) -> i64 {
+        super::traffic_services::unit_of(id) as i64
+    }
+
     /// Whether the player drove against the lane of an AI car in the last step.
     #[func]
     fn wrong_way(&self) -> bool {

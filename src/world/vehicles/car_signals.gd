@@ -15,6 +15,11 @@ const LAMP_RANGE := 7.0
 const LAMP_ENERGY := 2.5
 const HORN_DB := -6.0
 
+## The siren carries further than the horn (m).
+const SIREN_M := 160.0
+const SIREN_DB := -4.0
+
+var _siren: AudioStreamPlayer3D
 var _horns: Array[AudioStreamPlayer3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _was: Dictionary[int, bool] = {}
@@ -41,6 +46,12 @@ func _ready() -> void:
 		p.max_distance = HEAR_M
 		add_child(p)
 		_horns.append(p)
+	_siren = AudioStreamPlayer3D.new()
+	_siren.stream = load(SoundPaths.SIREN) as AudioStream
+	_siren.volume_db = SIREN_DB
+	_siren.max_distance = SIREN_M
+	_siren.bus = &"SFX"
+	add_child(_siren)
 	for _i: int in LAMPS:
 		var l := OmniLight3D.new()
 		l.omni_range = LAMP_RANGE
@@ -59,6 +70,7 @@ func show_flags(cars: Array[Vehicle], flags: PackedByteArray, delta: float) -> v
 	var eye := cam.global_position if cam != null else Vector3.ZERO
 	var honking: Array[Vehicle] = []
 	var lit: Array[Vehicle] = []
+	_wail(cars, flags, eye)
 	for i: int in mini(cars.size(), flags.size()):
 		var f := flags[i]
 		var v := cars[i]
@@ -72,6 +84,24 @@ func show_flags(cars: Array[Vehicle], flags: PackedByteArray, delta: float) -> v
 			lit.append(v)
 	_play(honking)
 	_light(lit, cars, flags)
+
+
+## The siren of the nearest emergency car still driving; at the scene only the light goes on.
+func _wail(cars: Array[Vehicle], flags: PackedByteArray, eye: Vector3) -> void:
+	var best: Vehicle = null
+	var near := SIREN_M
+	for i: int in mini(cars.size(), flags.size()):
+		if flags[i] & TrafficCodec.SIREN == 0 or flags[i] & TrafficCodec.HAZARD != 0:
+			continue
+		if is_instance_valid(cars[i]) and cars[i].global_position.distance_to(eye) < near:
+			near = cars[i].global_position.distance_to(eye)
+			best = cars[i]
+	if best != null:
+		_siren.global_position = best.global_position
+		if not _siren.playing:
+			_siren.play()
+	elif _siren.playing:
+		_siren.stop()
 
 
 func _play(honking: Array[Vehicle]) -> void:

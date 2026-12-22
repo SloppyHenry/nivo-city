@@ -53,7 +53,8 @@ impl Crowd {
         let Some(w) = self.walkers.get(i) else {
             return false;
         };
-        if w.parked || w.follow.is_some() || w.resident.is_some() || w.state == State::Cross {
+        let held = w.parked || w.follow.is_some() || w.resident.is_some() || !w.mood.free();
+        if held || w.state == State::Cross {
             return false;
         }
         crowd_visits::cancel(self, i);

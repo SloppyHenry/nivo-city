@@ -10,6 +10,7 @@ use super::crowd_social::{
     CORRIDOR, GREET_RANGE, LOOK, MAX_SIDE, SIDE_RATE, Seen, dot, right, sub,
 };
 use super::crowd_traits;
+use super::crowd_visits::{Stage, Visit};
 use super::orca::{self, Line};
 
 /// Time horizon (s): collisions further ahead do not matter yet.
@@ -51,7 +52,8 @@ pub(crate) fn steer(
 ) -> Option<usize> {
     let me = seen[i];
     let w = &c.walkers[i];
-    let walking = matches!(w.state, State::Walk | State::Cross) && me.moving;
+    let held = w.soc.hold > 0.0;
+    let walking = matches!(w.state, State::Walk | State::Cross) && me.moving && !held;
     let dt = (delta as f32).max(1e-3);
     let (h, r) = (me.head, right(me.head));
     let speed = w.speed as f32;
@@ -110,8 +112,10 @@ pub(crate) fn steer(
     let fwd = dot(v, h);
     let last = dot(w.soc.vel, r);
     let lat = last + (dot(v, r) - last) * (1.0 - libm::expf(-SIDE_EASE * dt));
-    // Queueing or heading for a place: waiting there is meant, no squeezing.
-    let free = walking && c.walkers[i].visit.is_none();
+    // Queueing at a counter: waiting there is meant, no squeezing. At doors people coming
+    // out and going in squeeze past each other, otherwise they block it for good.
+    let queues = |v: &Visit| v.stage == Stage::Line;
+    let free = walking && !c.walkers[i].visit.as_ref().is_some_and(queues);
     let car = walking && !on_way && super::crowd_cars::ahead(&c.traffic, me.at, h);
     let s = &mut c.walkers[i].soc;
     s.pace = if s.stumble_left > 0.0 || speed <= 0.0 {

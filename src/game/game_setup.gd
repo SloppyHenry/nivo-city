@@ -88,6 +88,15 @@ static func attach(world: Node) -> void:
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
 	ShopSetup.attach(world, client)
+	var talk := ResidentTalk.new()
+	talk.name = "Ansprechen"
+	world.add_child(talk)
+	talk.setup(
+		scene.get_node_or_null("CityLife") as CityLife,
+		modes,
+		world.get_node("Hud") as CanvasLayer,
+		client
+	)
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.
@@ -131,7 +140,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		)
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
-		host.share_mobil(view.net)
+		host.share_mobil(view.net, scene.get_node_or_null("CityLife") as CityLife)
 	OwnCar.wire(world, view.net, client)
 
 

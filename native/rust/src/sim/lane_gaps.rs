@@ -26,7 +26,12 @@ pub fn apply(drivers: &[Driver], wreck: &[bool], net: &LaneNet, gaps: &mut [f32]
     }
     for (i, d) in drivers.iter().enumerate() {
         let mut best = f64::INFINITY;
-        let mut keep = |dist: f64, j: usize| best = best.min(dist - half_sum(d, &drivers[j]));
+        let mut keep = |dist: f64, j: usize| {
+            // A siren passes the cars that made way; their bodies are still seen by the cone.
+            if !(d.siren && drivers[j].aside > 0.0) {
+                best = best.min(dist - half_sum(d, &drivers[j]));
+            }
+        };
         for &(s, j) in on.get(&d.piece).into_iter().flatten() {
             if j != i && (s > d.s || (s == d.s && j < i)) {
                 keep(s - d.s, j);
@@ -59,7 +64,7 @@ pub fn half_sum(a: &Driver, b: &Driver) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::super::traffic::gaps;
+    use super::super::traffic_gaps::gaps;
 
     #[test]
     fn longer_leader_shortens_the_gap() {

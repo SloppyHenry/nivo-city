@@ -95,7 +95,7 @@ func _land() -> void:
 	if av == null or _impact == null or not _impact.people_live():
 		return
 	var crowd: Object = _city.citizens.crowd
-	_impact.hand_walls(crowd)
+	CarImpact.hand_walls(_city, crowd)
 	last = crowd.call(&"strike", Vector2(av.position.x, av.position.z), av.forward(), _kind)
 	if last != MISSED:
 		var hard := 0.7 if last == KNOCKED_OUT else 0.35

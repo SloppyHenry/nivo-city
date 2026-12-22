@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::car_damage::Damage;
-use super::driver::{CAR_LENGTH, Driver, LEAD_RANGE, LEAD_WIDTH, Route, World};
+use super::driver::{Driver, Route, World};
 use super::follow::Follow;
 use super::gate::Gate;
 use super::lanes::LaneNet;
@@ -15,8 +15,8 @@ use super::rng::GodotRng;
 use super::road::RoadGrid;
 use super::router::LaneRouter;
 use super::swerve::{self, Scene};
+use super::traffic_gaps::gaps;
 use super::traffic_wreck::Wreck;
-use crate::car_gaps::{gap, pair_gap};
 
 pub const MIN_SPAWN_DISTANCE: f32 = 8.0;
 pub const SPAWN_TRIES: usize = 40;
@@ -64,6 +64,10 @@ pub struct TrafficSim {
     pub signals: Vec<super::traffic_react::Signal>,
     /// Whether some car met the player driving against its lane in the last step.
     pub wrong_way: bool,
+    /// Cars standing still on purpose: breakdowns ([`super::traffic_events`]).
+    pub stalls: Vec<super::traffic_events::Stall>,
+    /// Ambulance and police on their way ([`super::traffic_services`]).
+    pub services: super::traffic_services::Services,
     next_id: i64,
     frame: u64,
     pub shifts: i64,
@@ -93,6 +97,8 @@ impl TrafficSim {
             player: None,
             signals: Vec::new(),
             wrong_way: false,
+            stalls: Vec::new(),
+            services: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -172,6 +178,7 @@ impl TrafficSim {
     /// obstacles (player and guest cars).
     pub fn step(&mut self, delta: f64, levels: &[u8], extra: &[[f32; 2]], now_ms: i64) {
         let net = self.net.clone();
+        super::traffic_services::step(self, delta as f32);
         let head: Vec<[f32; 2]> = self.drivers.iter().map(|d| d.heading(&net)).collect();
         let wreck: Vec<bool> = self.wrecks.iter().map(Option::is_some).collect();
         let pos = self.positions(&net);
@@ -225,6 +232,7 @@ impl TrafficSim {
         }
         let blocked = super::traffic_react::extra_gaps(&pos, &head, &lens, extra);
         super::traffic_react::step(self, delta as f32, &blocked);
+        super::traffic_events::step(self, delta as f32);
         self.step_wrecks(delta as f32);
         self.step_builds(delta);
         self.frame += 1;
@@ -276,31 +284,4 @@ impl TrafficSim {
         }
         started
     }
-}
-
-/// Gap per car to the next other car or obstacle ahead (like `CarGapsNative`); `lens` are
-/// the body lengths (an obstacle counts as one [`CAR_LENGTH`] car).
-pub fn gaps(pos: &[[f32; 2]], head: &[[f32; 2]], lens: &[f32], extra: &[[f32; 2]]) -> Vec<f32> {
-    use godot::builtin::Vector2;
-    let v = |p: [f32; 2]| Vector2::new(p[0], p[1]);
-    let (range, width, car) = (LEAD_RANGE as f32, LEAD_WIDTH as f32, CAR_LENGTH as f32);
-    (0..pos.len())
-        .map(|i| {
-            let me = (v(pos[i]), v(head[i]));
-            let cars = pos
-                .iter()
-                .enumerate()
-                .filter(|(j, _)| *j != i)
-                .map(|(j, o)| {
-                    let length = 0.5 * (lens[i] + lens[j]);
-                    pair_gap(i, j, me.0, me.1, v(*o), range, width, length)
-                });
-            let obstacle = 0.5 * (lens[i] + car);
-            extra
-                .iter()
-                .map(|o| gap(me.0, me.1, v(*o), range, width, obstacle))
-                .chain(cars)
-                .fold(f32::INFINITY, f32::min)
-        })
-        .collect()
 }

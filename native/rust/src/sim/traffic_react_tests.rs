@@ -82,3 +82,32 @@ fn wrong_way_player_is_met_with_brakes_horn_and_room() {
         sim.drivers[0].speed
     );
 }
+
+#[test]
+fn breakdown_stands_with_hazard_lights_then_drives_on() {
+    let mut sim = one_car();
+    for k in 0..40 {
+        sim.step(0.05, &[], &[], k * 50);
+    }
+    let at = sim.drivers[0].position(&sim.net);
+    assert!(super::super::traffic_events::start(&mut sim, at, 10.0).is_some());
+    assert!(
+        !super::super::traffic_events::start(&mut sim, at, 10.0).is_some(),
+        "same car twice"
+    );
+    for k in 0..100 {
+        sim.step(0.05, &[], &[], 3000 + k * 50);
+    }
+    assert_eq!(sim.drivers[0].speed, 0.0);
+    assert!(
+        super::super::traffic_signals::flags(&sim, 0) & super::super::traffic_signals::HAZARD != 0
+    );
+    for k in 0..400 {
+        sim.step(0.05, &[], &[], 9000 + k * 50);
+    }
+    assert!(sim.drivers[0].speed > 1.0, "never drove on");
+    assert_eq!(
+        super::super::traffic_signals::flags(&sim, 0) & super::super::traffic_signals::HAZARD,
+        0
+    );
+}

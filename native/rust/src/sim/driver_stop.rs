@@ -21,6 +21,9 @@ impl Driver {
         if p.kind != Kind::Lane || p.light < 0 || self.to_line(net) < -PAST_LINE {
             return false;
         }
+        if self.siren {
+            return Self::occupied(w, p.cw_in);
+        }
         let light = w.lights.vehicle(p.light);
         if light == Light::Red {
             return true;

@@ -72,6 +72,8 @@ pub struct Social {
     /// ([`super::crowd_steer`]).
     pub stuck: f32,
     pub squeeze: f32,
+    /// Staying back from a full corner ([`super::crowd_hold`]).
+    pub hold: f32,
     /// Time (s) spent waiting beside a car standing on the crossing.
     pub car_wait: f32,
 }
@@ -94,6 +96,7 @@ impl Default for Social {
             slot: 0,
             stuck: 0.0,
             squeeze: 0.0,
+            hold: 0.0,
             car_wait: 0.0,
         }
     }
@@ -150,7 +153,7 @@ pub fn offset(c: &Crowd, i: usize) -> [f32; 2] {
     let lead = w.follow.map_or(i, |(l, _)| l);
     let l = &c.walkers[lead];
     let r = right(l.heading);
-    let s = l.soc.side;
+    let s = l.soc.side + w.mood.sway;
     let (mut o, p) = (w.soc.stumble_off, w.soc.spread);
     if lead != i {
         // Companions sway along when their leader is bumped, so he doesn't slide into them.
@@ -198,7 +201,7 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32;
         .collect();
     let mut grid: HashMap<(i32, i32), Vec<usize>> = HashMap::new();
     for (i, s) in seen.iter().enumerate() {
-        if c.walkers[i].parked {
+        if c.walkers[i].parked || c.walkers[i].mood.rides() {
             continue; // invisible: nobody makes room for them
         }
         grid.entry(cell(s.at)).or_default().push(i);

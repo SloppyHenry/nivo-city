@@ -6,6 +6,8 @@ const MUSIC: String = "res://assets/audio/music/chill_lofi.wav"
 const AMBIENCE: String = "res://assets/audio/sfx/ambience_city.wav"
 const ENGINE: String = "res://assets/audio/sfx/engine_loop.wav"
 const HORN: String = "res://assets/audio/sfx/horn.wav"
+## Two-tone siren of ambulance and police (synthetic, tools/gen_siren_audio.py).
+const SIREN: String = "res://assets/audio/sfx/siren_loop.wav"
 ## Dog barks by size class: small, medium, large.
 const DOG_BARKS: Array[String] = [
 	"res://assets/audio/sfx/dog_bark_small.wav",

@@ -121,7 +121,10 @@ pub fn plan(drivers: &mut [Driver], scene: &Scene, net: &LaneNet, dt: f64) {
             continue;
         }
         let d = &drivers[i];
-        let target = if net.pieces[d.piece as usize].kind == Kind::Lane {
+        let on_lane = net.pieces[d.piece as usize].kind == Kind::Lane;
+        let target = if on_lane && d.aside != 0.0 {
+            d.aside // making way for a siren, or passing those who do
+        } else if on_lane {
             near.clear();
             scene
                 .parked

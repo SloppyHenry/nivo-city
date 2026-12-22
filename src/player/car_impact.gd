@@ -46,12 +46,12 @@ func step(car: PlayerCar, delta: float) -> void:
 	var physics := car.physics
 	var vel := physics.forward() * physics.speed
 	if cars_live():
-		hand_walls(_city.vehicles.sim)
+		hand_walls(_city, _city.vehicles.sim)
 		_cars(car, vel, delta)
 	var crowd: Object = _city.citizens.crowd if people_live() else null
 	_stimuli.step(car, crowd, _city.vehicles.sim if cars_live() else null, delta)
 	if crowd != null:
-		hand_walls(crowd)
+		hand_walls(_city, crowd)
 		crowd.call(&"set_car", physics.position, physics.yaw, vel)
 		var down: int = crowd.call(&"take_knocked")
 		if down > 0:
@@ -92,10 +92,10 @@ func _cars(car: PlayerCar, vel: Vector2, delta: float) -> void:
 
 
 ## Hands the building footprints to [param sim] once; Rust keeps bodies out of them.
-func hand_walls(sim: Object) -> void:
+static func hand_walls(city: CityLife, sim: Object) -> void:
 	if bool(sim.call(&"has_walls")):
 		return
-	for poly: PackedVector2Array in _city.walls.polys(WALL_MIN_TOP):
+	for poly: PackedVector2Array in city.walls.polys(WALL_MIN_TOP):
 		sim.call(&"add_wall", poly)
 
 

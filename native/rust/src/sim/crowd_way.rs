@@ -219,7 +219,7 @@ impl Crowd {
     pub fn road_people(&self) -> Vec<[f32; 2]> {
         let mut out = Vec::new();
         for (i, w) in self.walkers.iter().enumerate() {
-            if w.parked {
+            if w.parked || w.mood.rides() {
                 continue;
             }
             let lead = w.follow.map_or(i, |(l, _)| l);

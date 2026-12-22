@@ -86,7 +86,7 @@ fn in_front(c: &Crowd, at: [f32; 2], dir: [f32; 2], reach: f32) -> Option<usize>
     (0..c.walkers.len())
         .filter_map(|i| {
             let w = &c.walkers[i];
-            if w.parked || matches!(w.hit.phase, Phase::Out(_) | Phase::Rise(_)) {
+            if w.parked || w.mood.rides() || matches!(w.hit.phase, Phase::Out(_) | Phase::Rise(_)) {
                 return None;
             }
             let o = offset(c, i);

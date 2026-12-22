@@ -35,6 +35,8 @@ pub enum Kind {
     Building,
     /// In front of a building or home: people linger and chat ([`super::crowd_doorstep`]).
     Doorstep,
+    /// In front of a pub: groups stand and talk at night ([`super::crowd_night`]).
+    PubDoor,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -81,7 +83,7 @@ pub fn rule(k: Kind) -> Rule {
     match k {
         Kind::Shop => r(3.0, [0.05, 0.7, 1.0, 0.6], 6, (25.0, 80.0), Pose::Inside),
         Kind::Food => r(3.0, [0.4, 0.6, 1.0, 1.3], 8, (40.0, 140.0), Pose::Inside),
-        Kind::Bar => r(3.0, [1.0, 0.0, 0.2, 1.3], 10, (60.0, 180.0), Pose::Inside),
+        Kind::Bar => r(3.0, [1.8, 0.0, 0.2, 1.3], 10, (60.0, 180.0), Pose::Inside),
         Kind::Bench => r(1.0, [0.2, 0.8, 1.0, 0.7], 2, (15.0, 60.0), Pose::Sit),
         Kind::Table => r(1.0, [0.1, 0.6, 1.0, 0.6], 4, (20.0, 70.0), Pose::Sit),
         Kind::Stop => r(0.8, [0.3, 1.0, 0.8, 0.8], 4, (10.0, 40.0), Pose::Stand),
@@ -97,6 +99,7 @@ pub fn rule(k: Kind) -> Rule {
             ..r(0.0, [0.3, 0.8, 0.6, 1.0], 255, (1.0, 1.0), Pose::Inside)
         },
         Kind::Doorstep => r(0.4, [0.1, 0.7, 1.0, 0.9], 2, (12.0, 45.0), Pose::Stand),
+        Kind::PubDoor => r(2.0, [3.2, 0.0, 0.0, 0.7], 4, (30.0, 110.0), Pose::Talk),
         // Passers-by go in at the end of an errand ([`super::crowd_trip`]).
         Kind::Building => Rule {
             presence: BUILDING_PRESENCE,
@@ -137,6 +140,8 @@ impl Place {
     }
 }
 
+/// Share of the draw places in the open lose at full rain.
+const RAIN_KEEPS_OFF: f32 = 0.95;
 /// Pull of the places reaches this far (m).
 const PULL_RANGE: f32 = 40.0;
 const CELL: f32 = 8.0;
@@ -151,6 +156,8 @@ pub struct Places {
     part: usize,
     /// People on their way to each place (booked when they decided, not on arrival).
     pub coming: Vec<u8>,
+    /// Rain now (0..1): fewer people stop at places in the open.
+    pub rain: f32,
     /// The roadways nobody walks over on the way to a place.
     pub roads: super::crowd_roads::Roads,
 }
@@ -168,6 +175,7 @@ impl Places {
             hours,
             part: day_part(hours),
             coming: Vec::new(),
+            rain: 0.0,
             roads: Default::default(),
         };
         out.update_pull(graph);
@@ -231,7 +239,13 @@ impl Places {
     /// How much place `k` draws people right now.
     pub fn weight(&self, k: usize) -> f32 {
         let r = rule(self.list[k].kind);
-        r.pull * r.day[self.part]
+        let wet = super::crowd_weather::outdoors(self.list[k].kind);
+        let dry = if wet {
+            1.0 - RAIN_KEEPS_OFF * self.rain
+        } else {
+            1.0
+        };
+        r.pull * r.day[self.part] * dry
     }
 
     /// How much place `k` livens up the sidewalk around it right now (stopping by or

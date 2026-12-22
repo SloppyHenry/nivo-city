@@ -4,7 +4,8 @@
 
 use super::crowd::Crowd;
 
-/// Chance that a person joins the group before them, and the largest group.
+/// Chance that a person joins the person before them (half as likely to join a pair, so
+/// groups of three stay the exception), and the largest group.
 pub const FOLLOW_CHANCE: f64 = 0.3;
 pub const MAX_GROUP: usize = 3;
 /// Side by side: gap to the leader (m); in a row: gap between people (m).
@@ -19,7 +20,7 @@ pub fn plan(c: &mut Crowd, count: usize) -> Vec<i32> {
     let mut out = Vec::with_capacity(count);
     let (mut leader, mut members) = (0usize, 1usize);
     for i in 0..count {
-        if i > 0 && members < MAX_GROUP && c.rng.randf() < FOLLOW_CHANCE {
+        if i > 0 && members < MAX_GROUP && c.rng.randf() < FOLLOW_CHANCE / members as f64 {
             out.push(leader as i32);
             members += 1;
         } else {

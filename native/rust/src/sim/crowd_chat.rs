@@ -27,6 +27,10 @@ pub enum Kind {
     Gawk,
     /// Running off from danger: fast to the spot, then on without walking back.
     Flee,
+    /// Taking part in a street event ([`super::street_cast`]), which ends it.
+    Cast,
+    /// Waiting for the rain to ease off, close to a wall ([`super::crowd_weather`]).
+    Shelter,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

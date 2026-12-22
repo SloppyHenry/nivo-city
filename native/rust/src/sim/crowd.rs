@@ -15,7 +15,6 @@ use super::crowd_routine;
 use super::crowd_social::{self, Social};
 use super::crowd_visits;
 use super::crowd_walker::Ctx;
-use super::crowd_way::ground;
 use super::rng::GodotRng;
 
 pub const ARRIVE_EPSILON: f64 = 0.001;
@@ -54,6 +53,11 @@ pub struct Crowd {
     pub senses: super::crowd_senses::Senses,
     /// Players' relationships with residents ([`super::bewohner`]).
     pub regards: super::bewohner::Regards,
+    /// Rare street events around the players ([`super::street_events`]).
+    pub events: super::street_events::Planner,
+    /// Jobs players do for people ([`super::wishes`]) and emergency calls.
+    pub wishes: super::wishes::Wishes,
+    pub services: super::services::Services,
     /// The sidewalk as an area: heights and width ([`super::crowd_way`]).
     pub way: super::crowd_way::Walkway,
     frame: u64,
@@ -78,6 +82,9 @@ impl Crowd {
             walls: Default::default(),
             senses: Default::default(),
             regards: Default::default(),
+            events: Default::default(),
+            wishes: Default::default(),
+            services: Default::default(),
             way: Default::default(),
             frame: 0,
         }
@@ -97,7 +104,7 @@ impl Crowd {
         let Some(old) = self.walkers.get(i) else {
             return false;
         };
-        if old.resident.is_some() {
+        if old.resident.is_some() || !old.mood.free() {
             return false; // residents live their day; they are not recycled
         }
         self.reset(i, start)
@@ -113,13 +120,15 @@ impl Crowd {
             return false;
         }
         let (id, speed, dog) = (old.id, old.speed, old.dog.is_some());
-        let resident = old.resident.clone();
+        let (resident, opens_at, party) = (old.resident.clone(), old.mood.opens_at, old.party);
         crowd_visits::cancel(self, i);
         self.free_kerb(i);
         super::crowd_chat::cancel(self, i);
         self.walkers[i] = self.fresh(id, speed, start);
         self.walkers[i].dog = dog.then(Dog::new);
         self.walkers[i].resident = resident;
+        self.walkers[i].mood.opens_at = opens_at;
+        self.walkers[i].party = party;
         true
     }
 
@@ -160,6 +169,7 @@ impl Crowd {
             parked: false,
             hit: Hit::default(),
             react: Default::default(),
+            mood: Default::default(),
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -188,82 +198,6 @@ impl Crowd {
         }
     }
 
-    /// Person `i` follows `leader` with offset `off` (`Citizen.follow` + `advance(0)`).
-    pub fn follow(&mut self, i: usize, leader: usize, off: [f32; 2]) {
-        crowd_visits::cancel(self, i);
-        self.free_kerb(i);
-        if self.walkers[i].follow.is_none() {
-            self.walkers[leader].party = self.walkers[leader].party.saturating_add(1);
-        }
-        self.walkers[i].follow = Some((leader, off));
-        self.walkers[i].speed = self.walkers[leader].speed;
-        if self.walkers[i].dog.is_some() {
-            self.walkers[i].dog = Some(Dog::new());
-        }
-        self.advance(i, 0.0);
-    }
-
-    /// `Citizen.advance` for person `i`.
-    pub fn advance(&mut self, i: usize, delta: f64) {
-        let sidewalk_y = self.graph.sidewalk_y;
-        if let Some((leader, off)) = self.walkers[i].follow {
-            let l = self.walkers[leader].clone();
-            let w = &mut self.walkers[i];
-            let h = l.heading;
-            let side = [h[1], -h[0]];
-            let before = w.pos;
-            w.pos = [
-                l.pos[0] + side[0] * off[0] + h[0] * off[1],
-                l.pos[1] + side[1] * off[0] + h[1] * off[1],
-            ];
-            w.heading = h;
-            w.moving = l.moving;
-            if self.places.roads.is_empty() {
-                w.ground_y = l.ground_y;
-                w.present(delta, before, sidewalk_y, 0.0);
-                return;
-            }
-            // Companions stand on their own ground: at a kerb the leader may be on the road.
-            let base = ground(&self.way, &self.graph, w.pos);
-            let kerb = l.state == State::Cross && self.places.roads.on(w.pos, base as f32);
-            w.present(delta, before, if kerb { 0.0 } else { sidewalk_y }, base);
-            return;
-        }
-        if self.walkers[i].stop.is_some() {
-            let w = &mut self.walkers[i];
-            let before = w.pos;
-            super::crowd_chat::walk(w, delta, &self.graph);
-            let base = ground(&self.way, &self.graph, w.pos);
-            w.present(delta, before, sidewalk_y, base);
-            return;
-        }
-        if self.walkers[i].visit.is_some() {
-            let w = &mut self.walkers[i];
-            let before = w.pos;
-            crowd_visits::walk(w, delta, &mut self.places, &self.graph);
-            let base = ground(&self.way, &self.graph, w.pos);
-            w.present(delta, before, sidewalk_y, base);
-            return;
-        }
-        let mut c = Ctx {
-            graph: &self.graph,
-            cw: &mut self.cw,
-            lights: &self.lights,
-            rng: &mut self.rng,
-            pull: draw(&self.crowding, &self.places, &self.graph),
-        };
-        let w = &mut self.walkers[i];
-        let before = w.pos;
-        w.think(delta, &mut c);
-        let mut base = ground(&self.way, &self.graph, w.pos);
-        // A crossing starts and ends on the sidewalk: only the asphalt lies lower.
-        let roads = &self.places.roads;
-        if w.state == State::Cross && !roads.is_empty() && !roads.on(w.pos, base as f32) {
-            base += sidewalk_y;
-        }
-        w.present(delta, before, sidewalk_y, base);
-    }
-
     /// One step of all people according to their level (if one is missing: full level).
     pub fn step(&mut self, delta: f64, levels: &[u8]) {
         if self.frame.is_multiple_of(CROWDING_EVERY) {
@@ -280,7 +214,10 @@ impl Crowd {
         crowd_hit::step(self, delta, &run);
         super::crowd_fight::recover(self, delta as f32);
         super::crowd_react::step(self, delta as f32, &run);
+        super::crowd_weather::step(self, delta as f32, &run);
+        super::crowd_night::step(self, delta as f32, &run);
         let bumpers = std::mem::take(&mut self.bumpers);
+        super::crowd_hold::step(self, delta as f32, &run);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
         crowd_groups::shape(self, delta as f32, &run);
@@ -307,20 +244,5 @@ impl Crowd {
             }
         }
         self.frame += 1;
-    }
-
-    /// One of `nodes` for someone to appear at ([`Crowding::pick`]); -1 if empty.
-    pub fn pick_busy(&mut self, nodes: &[i32]) -> i32 {
-        let (graph, pull) = (&self.graph, &self.places.pull);
-        self.crowding.pick(nodes, graph, pull, &mut self.rng)
-    }
-
-    /// Per crossing: occupied?
-    pub fn occupied(&self) -> Vec<u8> {
-        self.cw
-            .occupants
-            .iter()
-            .map(|o| !o.is_empty() as u8)
-            .collect()
     }
 }

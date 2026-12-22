@@ -64,6 +64,7 @@ pub fn has_reason(c: &Crowd, i: usize) -> bool {
         || w.state == State::Wait
         || crowd_dogs::busy(c, l)
         || w.soc.greet_left > 0.0
+        || w.soc.hold > 0.0
         || c.walkers[i].hit.holds()
         || super::crowd_chat::reason(c, l)
 }
@@ -166,7 +167,7 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
                 super::crowd_chat::Kind::Chat => s.chat += 1,
                 super::crowd_chat::Kind::Look => s.look += 1,
                 super::crowd_chat::Kind::Dog => s.dog += 1,
-                super::crowd_chat::Kind::Gawk | super::crowd_chat::Kind::Flee => {}
+                _ => {}
             }
         }
         let w = &c.walkers[i];
@@ -227,9 +228,21 @@ mod tests {
     #[test]
     #[ignore]
     fn measure_quarter() {
-        for (hours, seed) in [(8.0, 1), (16.0, 2)] {
-            let m = measure(260, 10.0, hours, seed);
-            println!("from {hours}h seed {seed}: {m:#?}");
-        }
+        let runs = [
+            (8.0, 1),
+            (16.0, 2),
+            (12.0, 3),
+            (21.0, 4),
+            (8.0, 5),
+            (16.0, 6),
+        ];
+        std::thread::scope(|s| {
+            for (hours, seed) in runs {
+                s.spawn(move || {
+                    let m = measure(260, 10.0, hours, seed);
+                    println!("from {hours}h seed {seed}: {m:#?}");
+                });
+            }
+        });
     }
 }

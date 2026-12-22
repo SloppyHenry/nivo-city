@@ -130,7 +130,8 @@ pub fn meet(c: &mut Crowd) {
             };
             let d = (w.pos[0] - at[0]).hypot(w.pos[1] - at[1]);
             let tag = -2 - k as i64; // -1 is "nobody" in last_met
-            if d > MEET || w.soc.last_met == tag || w.hit.holds() || w.parked {
+            let busy = w.hit.holds() || w.parked || !w.mood.free();
+            if d > MEET || w.soc.last_met == tag || busy {
                 continue;
             }
             let face = [

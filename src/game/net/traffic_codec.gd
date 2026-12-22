@@ -14,6 +14,7 @@ const STEP := 0.02
 const STEP_XZ := 0.1
 const CAR_BYTES := 10
 const PERSON_BYTES := 9
+const DOG_BYTES := 6
 ## Flags per car (version 3): horn, hazard lights, blue light with siren, police, ambulance.
 const HONK := 1
 const HAZARD := 2
@@ -70,8 +71,22 @@ static func pack(cars: Array, people: Array) -> PackedByteArray:
 	return buf.data_array
 
 
+## Loose dogs behind the people (optional last section, Rust `pack_dogs`): {id: Vector2}.
+static func _dogs(buf: StreamPeerBuffer) -> Dictionary:
+	var out := {}
+	var n := buf.get_u8() if buf.get_available_bytes() > 0 else 0
+	if buf.get_available_bytes() < n * DOG_BYTES:
+		return out
+	for _i: int in n:
+		var id := buf.get_u16()
+		var x := _f(buf.get_16(), STEP_XZ)
+		out[id] = Vector2(x, _f(buf.get_16(), STEP_XZ))
+	return out
+
+
 ## Counterpart of [method pack]: {"autos": {id: Vector4(x, y, z, heading)},
-## "leute": {id: Vector4(x, z, heading, flags)}, "autoflags": {id: flags}}; {} on broken data
+## "leute": {id: Vector4(x, z, heading, flags)}, "autoflags": {id: flags},
+## "hunde": {id: Vector2}}; {} on broken data
 ## or an unknown version. Version 2 (one byte less each) is read with the extra bytes 0.
 static func unpack(data: PackedByteArray) -> Dictionary:
 	var buf := StreamPeerBuffer.new()
@@ -104,7 +119,7 @@ static func unpack(data: PackedByteArray) -> Dictionary:
 		if extra == 1:
 			flags |= buf.get_u8() << ACT_SHIFT
 		people[id] = Vector4(x, z, yaw, flags)
-	return {"autos": cars, "leute": people, "autoflags": car_flags}
+	return {"autos": cars, "leute": people, "autoflags": car_flags, "hunde": _dogs(buf)}
 
 
 static func to_text(data: PackedByteArray) -> String:

@@ -6,6 +6,7 @@
 
 use super::crowd::{Crowd, State};
 use super::crowd_crowding::damp_at;
+use super::crowd_night;
 use super::crowd_places::{Kind, Pose, rule};
 use super::crowd_traits::{self, Tempo};
 use super::crowd_visits::{self, Phase};
@@ -20,6 +21,21 @@ const INSIDE: (f64, f64) = (40.0, 150.0);
 const EMERGE: (f64, f64) = (0.5, 3.0);
 /// Doors and stops this far (m) from a start node are used to appear at.
 const DOOR_RANGE: f32 = 25.0;
+/// Rush hours: in the morning people come out of homes and off the bus and go straight to
+/// work, in the evening the other way round. This share of passers-by takes part.
+const MORNING: (f32, f32) = (6.5, 9.5);
+const EVENING: (f32, f32) = (16.5, 19.0);
+const COMMUTERS: f64 = 0.65;
+
+/// Where commuters come from and go to at `hours`; `None` outside the rush hours.
+pub fn commute(hours: f32) -> Option<(Kind, Kind)> {
+    let within = |r: (f32, f32)| (r.0..r.1).contains(&hours);
+    match () {
+        _ if within(MORNING) => Some((Kind::Home, Kind::Building)),
+        _ if within(EVENING) => Some((Kind::Building, Kind::Home)),
+        _ => None,
+    }
+}
 
 /// Places still to go to (the next one last) and whether the person is at it now.
 #[derive(Clone, Debug, Default)]
@@ -47,7 +63,7 @@ fn taste(kind: Kind, tempo: Tempo) -> f32 {
 }
 
 /// Weighted pick among `opts`; `None` if empty.
-fn pick(c: &mut Crowd, opts: &[(usize, f32)]) -> Option<usize> {
+pub(super) fn pick(c: &mut Crowd, opts: &[(usize, f32)]) -> Option<usize> {
     let total: f32 = opts.iter().map(|o| o.1).sum();
     if total <= 0.0 {
         return None;
@@ -78,10 +94,11 @@ pub(super) fn errand(c: &mut Crowd, from: [f32; 2], tempo: Tempo, skip: &[usize]
     Some(k)
 }
 
-/// A building or home near `from` to go into at the end.
-fn end(c: &mut Crowd, from: [f32; 2]) -> Option<usize> {
+/// A building or home near `from` to go into at the end; only of kind `only` if given.
+fn end(c: &mut Crowd, from: [f32; 2], only: Option<Kind>) -> Option<usize> {
     let opts: Vec<(usize, f32)> = (0..c.places.list.len())
-        .filter(|&k| matches!(c.places.list[k].kind, Kind::Building | Kind::Home))
+        .filter(|&k| is_end(c.places.list[k].kind))
+        .filter(|&k| only.is_none_or(|o| c.places.list[k].kind == o))
         .map(|k| {
             let d = dist(c.places.list[k].spot, from) / END_RANGE;
             (k, 1.0 / (1.0 + d * d))
@@ -92,6 +109,14 @@ fn end(c: &mut Crowd, from: [f32; 2]) -> Option<usize> {
 
 /// A new errand for person `i`; `None` in a city without places.
 pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
+    if let Some((_, to)) = commute(c.places.hours).filter(|_| c.rng.randf() < COMMUTERS)
+        && let Some(k) = end(c, c.walkers[i].pos, Some(to))
+    {
+        return Some(Trip {
+            legs: vec![k],
+            at: false,
+        });
+    }
     let t = crowd_traits::of(c.walkers[i].id);
     let most = match t.tempo {
         Tempo::Hurried => 1,
@@ -101,7 +126,12 @@ pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
     let n = 1 + (c.rng.randf() * most as f64) as usize;
     let mut at = c.walkers[i].pos;
     let mut legs = Vec::new();
-    for _ in 0..n.min(most) {
+    let pub_first = crowd_night::outing(c, at, c.walkers[i].party);
+    if let Some(k) = pub_first {
+        at = c.places.list[k].spot;
+        legs.push(k);
+    }
+    for _ in legs.len()..n.min(most) {
         if t.hurried() && c.rng.randf() < 0.5 {
             break; // straight there
         }
@@ -111,7 +141,7 @@ pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
         at = c.places.list[k].spot;
         legs.push(k);
     }
-    if let Some(k) = end(c, at) {
+    if let Some(k) = end(c, at, None) {
         legs.push(k);
     }
     if legs.is_empty() {
@@ -216,6 +246,10 @@ pub fn step(c: &mut Crowd, run: &[bool]) {
 /// or stand at a stop as if just off the bus.
 pub fn emerge(c: &mut Crowd, i: usize, start: i32) {
     let at = c.graph.nodes[start as usize];
+    if crowd_night::appear(c, i, at) {
+        return;
+    }
+    let from = commute(c.places.hours).map(|r| r.0);
     let y = c.walkers[i].ground_y as f32;
     let door = c
         .places
@@ -227,7 +261,12 @@ pub fn emerge(c: &mut Crowd, i: usize, start: i32) {
             ) && !c.places.roads.blocked(at, c.places.list[k].spot, y)
         })
         .min_by(|&a, &b| {
-            let d = |k: usize| dist(c.places.list[k].spot, at);
+            // In the rush hours rather out of the doors people leave then, or off the bus.
+            let d = |k: usize| {
+                let kind = c.places.list[k].kind;
+                let fits = kind == Kind::Stop || from.is_none_or(|f| f == kind);
+                dist(c.places.list[k].spot, at) + if fits { 0.0 } else { DOOR_RANGE }
+            };
             d(a).total_cmp(&d(b))
         });
     let Some(k) = door else {

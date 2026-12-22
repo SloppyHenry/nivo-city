@@ -60,6 +60,13 @@ static func pay_note(
 		if str((def as Dictionary).get("id", "")) == job:
 			title = str(def["name"])
 	var text := "Dein Lohn ist da: %d Gelt (%s)." % [pay, title]
+	return note(core, player, from, text)
+
+
+## Message [param text] from [param from] (contact or resident id) into the mailbox.
+static func note(
+	core: ServerCore, player: PlayerRecord, from: String, text: String
+) -> Array[Dictionary]:
 	var done := PhoneRules.system_mail(player.post, from, text, core.wall_clock.call())
 	if done.is_empty():
 		return []

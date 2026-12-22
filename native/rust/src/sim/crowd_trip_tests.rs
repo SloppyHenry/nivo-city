@@ -51,3 +51,19 @@ fn errands_end_inside_and_start_again() {
         );
     }
 }
+
+/// In the morning most new errands lead straight to work, in the evening straight home.
+#[test]
+fn rush_hours_send_people_to_work_and_home() {
+    for (hours, to) in [(8.0, Kind::Building), (17.5, Kind::Home)] {
+        let mut c = city(60, hours, 3);
+        c.step(0.05, &[0u8; 60]);
+        let mut straight = 0;
+        for i in 0..60 {
+            let t = plan(&mut c, i).unwrap();
+            straight += (t.legs.len() == 1 && c.places.list[t.legs[0]].kind == to) as usize;
+        }
+        assert!(straight > 30, "{hours}: only {straight} of 60");
+    }
+    assert!(commute(12.0).is_none());
+}

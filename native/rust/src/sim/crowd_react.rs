@@ -21,6 +21,12 @@ pub enum Act {
     Shout = 4,
     Flee = 5,
     Startle = 6,
+    /// Plays an instrument (busker).
+    Play = 7,
+    /// Waves for help or a ride.
+    Hail = 14,
+    /// Walks unsteadily ([`super::crowd_night`]).
+    Drunk = 15,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -72,7 +78,10 @@ pub fn gawkers(c: &Crowd, id: u32) -> usize {
 /// Whether person `i` can react at all (sees it, is free to move).
 fn can_react(c: &Crowd, i: usize) -> bool {
     let w = &c.walkers[i];
-    !w.parked && !w.hit.holds() && super::crowd_visits::pose(c, i).0 != Pose::Inside
+    !w.parked
+        && w.mood.free()
+        && !w.hit.holds()
+        && super::crowd_visits::pose(c, i).0 != Pose::Inside
 }
 
 /// Person `i` notices event `s`.
@@ -242,12 +251,18 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
         tick(c, i, dt);
     }
     super::bewohner::meet(c);
+    super::street_events::step(c, dt);
+    super::wishes::step(c, dt);
+    super::services::step(c, dt);
 }
 
 fn tick(c: &mut Crowd, i: usize, dt: f32) {
     let seen = c.walkers[i].react.seen;
     let over = c.senses.stimuli.get(seen).is_none();
     let w = &mut c.walkers[i];
+    if !w.mood.free() {
+        return; // shown by the event ([`super::street_cast`])
+    }
     match w.react.act {
         Act::None => {}
         Act::Gawk | Act::Film | Act::Flee => {

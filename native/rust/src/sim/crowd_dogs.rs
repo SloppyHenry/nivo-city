@@ -63,6 +63,8 @@ pub enum Act {
     Walk = 0,
     Sniff = 1,
     Mark = 2,
+    /// Got away from its owner ([`super::lost_dog`] moves it).
+    Loose = 3,
 }
 
 /// Dog of one person.
@@ -105,7 +107,13 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         })
         .collect();
     let owners: Vec<usize> = (0..c.walkers.len())
-        .filter(|&i| run[i] && c.walkers[i].dog.is_some() && c.walkers[i].follow.is_none())
+        .filter(|&i| run[i] && c.walkers[i].follow.is_none())
+        .filter(|&i| {
+            c.walkers[i]
+                .dog
+                .as_ref()
+                .is_some_and(|d| d.act != Act::Loose)
+        })
         .collect();
     for &i in &owners {
         let busy = tick(c, i, dt);
@@ -179,7 +187,8 @@ fn meet(c: &mut Crowd, i: usize, owners: &[usize], at: &[[f32; 2]]) -> bool {
         if c.walkers[i].dog.as_ref().unwrap().met == id_j || dj.act != Act::Walk || dj.rest > 0.0 {
             continue;
         }
-        if c.walkers[j].state != State::Walk || c.walkers[j].stop.is_some() {
+        // Not at street corners, where the owners would stand in everybody's way.
+        if [i, j].iter().any(|&k| !super::crowd_meet::free_here(c, k)) {
             continue;
         }
         c.walkers[i].dog.as_mut().unwrap().met = id_j;

@@ -30,6 +30,8 @@ var _since_save: float = 0.0
 var service: ServiceBridge
 ## Traffic and people for the guests; null without a source.
 var _traffic: TrafficFeed
+## What happens between players and people in the street; null without a city.
+var _street: StreetDesk
 ## Points parked cars keep off ([ParkedSpotFilter]), from [method share_traffic].
 var _kerb := PackedVector2Array()
 
@@ -63,6 +65,8 @@ func _process(delta: float) -> void:
 		ServerProfil.begin("f.senden")
 		_hub.deliver(msgs)
 		ServerProfil.end("f.senden")
+	if _street != null:
+		_hub.deliver(_street.tick(delta, _core))
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
@@ -94,6 +98,7 @@ func load_world(
 ## The server computes traffic and people from [param life] for all guests.
 func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
+	_street = StreetDesk.new(life)
 	_kerb = ParkedSpotFilter.points(life)
 	share_homes()
 
@@ -115,9 +120,12 @@ func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
 	_core.mobil.set_kerb_blocked(_kerb)
 
 
-## Like [method share_streets] with a network that is already built.
-func share_mobil(net: MobilNet) -> void:
+## Like [method share_streets] with a network that is already built; people and cars of
+## [param life] take part in the game ([StreetDesk]).
+func share_mobil(net: MobilNet, life: CityLife = null) -> void:
 	_core.mobil = net
+	if life != null:
+		_street = StreetDesk.new(life)
 
 
 ## Pass the map from [param dir] on to guests who lack it.

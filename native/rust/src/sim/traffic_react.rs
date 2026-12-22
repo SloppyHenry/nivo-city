@@ -112,7 +112,7 @@ fn honk(s: &mut Signal, id: i64) {
 }
 
 /// Gap per car to the nearest obstacle ahead only (not other cars), as in
-/// [`super::traffic::gaps`].
+/// [`super::traffic_gaps::gaps`].
 pub fn extra_gaps(
     pos: &[[f32; 2]],
     head: &[[f32; 2]],

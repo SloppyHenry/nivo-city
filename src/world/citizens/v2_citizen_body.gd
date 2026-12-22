@@ -17,6 +17,7 @@ const UMBRELLA_RAIN := Vector2(0.08, 0.45)
 var _player: AnimationPlayer
 var _current_clip: String = ""
 var _gesture: V2GestureModifier
+var _guitar: BuskerGuitar
 ## Way of dodging shown right now ([CitizenReact]) and the time (s) its clip still runs.
 var _dodge: int = 0
 var _dodge_left: float = 0.0
@@ -56,7 +57,8 @@ func setup(profile: CitizenProfile) -> void:
 
 ## Drives Walk vs Idle based on whether the citizen is moving.
 func animate(delta: float, moved: float, walking: bool) -> void:
-	_show_umbrella()
+	if _umbrella != null:
+		_umbrella.open_in(WeatherView.rain_now, _opens_at, self)
 	if _player == null:
 		return
 	_dodge_left = maxf(_dodge_left - delta, 0.0)
@@ -90,6 +92,8 @@ func react(code: int, turn: float) -> void:
 	if _gesture != null:
 		_gesture.react = code
 		_gesture.head_turn = CitizenReact.head_turn(code, turn)
+	rotation.z = CitizenReact.lean(code, float(get_instance_id() % 7))
+	_guitar = BuskerGuitar.show_on(self, _guitar, code == CitizenReact.PLAY)
 	if code == _dodge:
 		return
 	_dodge = code
@@ -162,11 +166,8 @@ func _attach_accessory(
 	sk: Skeleton3D, arm_scale: float, profile: CitizenProfile, _colors: Dictionary
 ) -> void:
 	var h := _profile_hash(profile)
-	var none := profile.accessory == CitizenProfile.Accessory.NONE
-	if (
-		profile.accessory == CitizenProfile.Accessory.UMBRELLA
-		or (none and h % 100 < UMBRELLA_SHARE)
-	):
+	_opens_at = opens_at(profile)
+	if _opens_at <= 1.0:
 		var hand := BoneAttachment3D.new()
 		hand.bone_name = V2Mapping.bone_name("RightHand")
 		sk.add_child(hand)
@@ -174,22 +175,19 @@ func _attach_accessory(
 		_umbrella.hand = hand
 		_umbrella.visible = false
 		add_child(_umbrella)
-		var t := float((h / 100) % 100) / 99.0
-		_opens_at = lerpf(UMBRELLA_RAIN.x, UMBRELLA_RAIN.y, t)
 	elif profile.accessory == CitizenProfile.Accessory.PHONE:
 		_hold(sk, arm_scale, "handy")
 
 
-## Umbrellas open and close with the rain ([member WeatherView.rain_now]).
-func _show_umbrella() -> void:
-	if _umbrella != null:
-		var rain := WeatherView.rain_now
-		if _umbrella.head_top < 0.0 and is_inside_tree():
-			_umbrella.head_top = UmbrellaProp.top_of(self)
-		if _umbrella.visible:
-			_umbrella.visible = rain > _opens_at * 0.7
-		else:
-			_umbrella.visible = rain > _opens_at
+## Rain (0 to 1) at which [param profile] opens an umbrella; 2 without one. The crowd sim
+## knows it too ([NativeCrowd]): without an umbrella people hurry and take shelter.
+static func opens_at(profile: CitizenProfile) -> float:
+	var h := _profile_hash(profile)
+	var none := profile.accessory == CitizenProfile.Accessory.NONE
+	if profile.accessory != CitizenProfile.Accessory.UMBRELLA:
+		if not none or h % 100 >= UMBRELLA_SHARE:
+			return 2.0
+	return lerpf(UMBRELLA_RAIN.x, UMBRELLA_RAIN.y, float((h / 100) % 100) / 99.0)
 
 
 ## Shows expression [param cell] of [constant MonitorFace.CELLS]. The shader blinks on its own,

@@ -2,6 +2,9 @@ class_name VehicleTypes
 extends RefCounted
 ## Vehicle type lists of the Nivo City models (GLBs in `assets/models/fahrzeuge/`).
 
+## Fixed cars by number: ambulance and patrol car (numbers as in Rust `traffic_services`).
+const SERVICE: Dictionary[int, StringName] = {7: &"emg_ambulance", 11: &"emg_police_patrol"}
+
 ## AI traffic types: the Nivo City cars and two vans (paintable or not); one car in
 ## [constant BusModels.EVERY] is a bus instead.
 const AI_TRAFFIC: Array[StringName] = [

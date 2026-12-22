@@ -94,6 +94,9 @@ func test_native_pack_matches_gdscript_pack() -> void:
 			var v: Vector4 = people[id]
 			v.w = float(int(v.w) & (TrafficCodec.MOVING | TrafficCodec.CROSSING))
 			people[id] = v
+		# Horn, lights and the marks of ambulance and police only come from Rust.
+		for id: int in rs["autoflags"]:
+			rs["autoflags"][id] = 0
 		assert_true((gd["leute"] as Dictionary).size() > 0, "Leute in der Nähe")
 		assert_eq(rs, gd, "Rust packt wie GDScript (alle=%s)" % all)
 	MapSource.reset()

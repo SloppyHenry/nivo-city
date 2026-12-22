@@ -153,6 +153,13 @@ impl Hit {
         }
     }
 
+    /// Lies at least a moment longer (waiting for the ambulance).
+    pub fn stay_down(&mut self) {
+        if let Phase::Out(t) = self.phase {
+            self.down = self.down.max(t + 1.0);
+        }
+    }
+
     /// Sitting on the ground: against a wall, or for a while when getting up.
     pub fn sits(&self) -> bool {
         match self.phase {
@@ -534,7 +541,7 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
     let dt = delta as f32;
     for (i, &awake) in run.iter().enumerate().take(c.walkers.len()) {
         let w = &c.walkers[i];
-        if w.parked || !(awake || w.hit.holds()) {
+        if w.parked || w.mood.rides() || !(awake || w.hit.holds()) {
             continue;
         }
         let mut h = w.hit;

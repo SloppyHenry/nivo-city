@@ -24,6 +24,7 @@ const ROUTE_COLOR := NeonPalette.NEON_CYAN
 const ROAD_COLOR := NeonPalette.UI_TEXT_DIM
 const GOAL_COLOR := NeonPalette.NEON_PINK
 const PLAYER_COLOR := NeonPalette.UI_TEXT
+const ERRAND_COLOR := NeonPalette.NEON_ORANGE
 ## Least time between two lookups of the next step while moving (ms).
 const STEP_MS := 250
 ## Arrow per step kind ([code]route.rs[/code]).
@@ -49,6 +50,8 @@ var route := PackedVector2Array()
 var goal := Vector2.INF
 ## The own apartment ([HomeMarker]), INF without one.
 var home := Vector2.INF
+## Where a small job from the street leads ([ResidentTalk]), INF without one.
+var errand := Vector2.INF
 var center := Vector2.ZERO
 var yaw := 0.0
 ## The next step {art, x, z, bei_m, in_m}, {} without one.
@@ -291,6 +294,9 @@ func draw_map(
 	if goal != Vector2.INF:
 		var g := on_edge(to_map(goal, view, heading, scale), edge)
 		canvas.draw_circle(mid + g, 5.0, GOAL_COLOR)
+	if errand != Vector2.INF:
+		var e := on_edge(to_map(errand, view, heading, scale), edge)
+		canvas.draw_circle(mid + e, 4.0, ERRAND_COLOR)
 	# The player: an arrow in the direction of travel.
 	var me := mid + to_map(center, view, heading, scale)
 	var ahead := to_map(center + Vector2(sin(yaw), cos(yaw)), center, heading, 1.0)

@@ -29,6 +29,13 @@ func _init(color_index: int) -> void:
 	mesh = build(posmod(color_index, variants()))
 
 
+## Opens above rain [param at] and closes when it is clearly less; [param body] carries it.
+func open_in(rain: float, at: float, body: Node3D) -> void:
+	if head_top < 0.0 and body.is_inside_tree():
+		head_top = top_of(body)
+	visible = rain > (at * 0.7 if visible else at)
+
+
 ## Number of looks: canopy color × neon color × pattern.
 static func variants() -> int:
 	return NeonPalette.UMBRELLAS.size() * NeonPalette.NEON_COLORS.size() * Pattern.size()

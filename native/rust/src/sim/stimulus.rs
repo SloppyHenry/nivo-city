@@ -17,6 +17,8 @@ pub enum Cause {
     WrongWay,
     OnSidewalk,
     NearMiss,
+    /// A street musician: people gather around.
+    Busker,
 }
 
 impl Cause {
@@ -24,7 +26,7 @@ impl Cause {
     pub fn from_code(code: i64) -> Option<Self> {
         use Cause::*;
         [
-            Crash, KnockOut, Horn, Loud, Speeding, WrongWay, OnSidewalk, NearMiss,
+            Crash, KnockOut, Horn, Loud, Speeding, WrongWay, OnSidewalk, NearMiss, Busker,
         ]
         .get(code as usize)
         .copied()
@@ -41,6 +43,7 @@ impl Cause {
             Cause::WrongWay => 20.0,
             Cause::OnSidewalk => 16.0,
             Cause::NearMiss => 10.0,
+            Cause::Busker => 24.0,
         }
     }
 
@@ -49,6 +52,7 @@ impl Cause {
         match self {
             Cause::Crash | Cause::KnockOut => 20.0,
             Cause::OnSidewalk | Cause::WrongWay => 3.0,
+            Cause::Busker => 4.0,
             _ => 1.5,
         }
     }
@@ -63,7 +67,7 @@ impl Cause {
 
     /// Whether there is something lying there to stand around and look at.
     pub fn scene(self) -> bool {
-        matches!(self, Cause::Crash | Cause::KnockOut)
+        matches!(self, Cause::Crash | Cause::KnockOut | Cause::Busker)
     }
 }
 

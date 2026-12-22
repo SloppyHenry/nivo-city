@@ -21,9 +21,12 @@ impl CrowdSimNative {
         }
         let names: Vec<String> = models.as_slice().iter().map(|m| m.to_string()).collect();
         let list = crowd_visits::places(&names, data.as_slice(), &c.graph);
+        super::wishes::drop_rides(c);
+        let rain = c.places.rain;
         let roads = std::mem::take(&mut c.places.roads);
         let list = super::crowd_roads::reachable(list, &c.graph, &c.way, &roads);
         c.places = crowd_places::Places::new(list, &c.graph, c.places.hours);
+        c.places.rain = rain;
         c.places.roads = roads;
         // New map or city changed: homes and jobs anew from what stands there now.
         for i in 0..c.walkers.len() {
@@ -72,7 +75,7 @@ impl CrowdSimNative {
     /// Per place kind (order of `Kind`): number of places, then people at them now.
     #[func]
     fn place_stats(&self) -> PackedInt32Array {
-        const KINDS: usize = crowd_places::Kind::Doorstep as usize + 1;
+        const KINDS: usize = crowd_places::Kind::PubDoor as usize + 1;
         let mut out = vec![0; KINDS * 2];
         if let Some(c) = self.crowd.as_ref() {
             for p in &c.places.list {

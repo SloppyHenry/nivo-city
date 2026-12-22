@@ -7,6 +7,7 @@ use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_crowding::damp_at;
 use super::crowd_dogs;
 use super::crowd_doorstep;
+use super::crowd_night;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
 use super::crowd_routine;
 
@@ -127,6 +128,9 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
         if matches!(kind, Kind::Building | Kind::Home) {
             out.extend(crowd_doorstep::make(pos, [d[2], d[3]], graph));
         }
+        if kind == Kind::Bar && front >= 0.5 {
+            out.extend(out.last().and_then(|bar| crowd_night::door(bar, graph)));
+        }
     }
     out
 }
@@ -171,7 +175,8 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
                     RANGE
                 };
                 let d = [p.spot[0] - at[0], p.spot[1] - at[1]];
-                c.places.room(k)
+                (p.kind != Kind::PubDoor || crowd_night::room(c, k, c.walkers[i].party))
+                    && c.places.room(k)
                     && (!p.counter() || p.line.len() < LINE_MAX)
                     && d[0] * d[0] + d[1] * d[1] <= reach * reach
                     && !c
@@ -256,6 +261,12 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
     });
     if let (Kind::Doorstep, Some(b)) = (c.places.list[k].kind, bit) {
         crowd_doorstep::arrange(c, i, k, b);
+    }
+    if let (Kind::PubDoor, Some(b)) = (c.places.list[k].kind, bit) {
+        let (spot, face) = crowd_night::in_ring(&c.places.list[k], b);
+        if let Some(v) = c.walkers[i].visit.as_mut() {
+            (v.spot, v.face) = (spot, face);
+        }
     }
     true
 }
@@ -403,7 +414,7 @@ pub fn walk(w: &mut Walker, delta: f64, places: &mut Places, graph: &Graph) {
         return;
     };
     let dt = delta as f32;
-    let speed = (w.speed * w.soc.pace) as f32 * dt;
+    let speed = (w.speed * w.soc.pace * w.mood.rush) as f32 * dt;
     if v.stage == Stage::Line {
         queue(w, &mut v, dt, speed, places);
         w.visit = Some(v);
@@ -508,6 +519,9 @@ fn step(w: &mut Walker, to: [f32; 2], speed: f32) -> bool {
 
 /// Pose and facing of person `i` (companions stand beside a seated leader).
 pub fn pose(c: &Crowd, i: usize) -> (Pose, [f32; 2]) {
+    if c.walkers[i].mood.rides() {
+        return (Pose::Inside, [0.0, 1.0]);
+    }
     if let Some(p) = super::crowd_chat::pose(c, i) {
         return p;
     }

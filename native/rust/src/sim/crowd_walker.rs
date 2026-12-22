@@ -99,7 +99,7 @@ impl Walker {
         if dist > ARRIVE_EPSILON {
             self.heading = norm(dir);
         }
-        let travel = self.speed * self.soc.pace * self.hurry * delta;
+        let travel = self.speed * self.soc.pace * self.hurry * self.mood.rush * delta;
         let early = self.cut(c);
         if dist <= travel.max(early) {
             if dist <= travel {

@@ -72,4 +72,6 @@ pub struct Walker {
     pub hit: Hit,
     /// Reaction to something happening in the street ([`super::crowd_react`]).
     pub react: super::crowd_react::React,
+    /// Role in a street event, umbrella, rain and drink ([`super::crowd_mood`]).
+    pub mood: super::crowd_mood::Mood,
 }

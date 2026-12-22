@@ -40,7 +40,7 @@ impl Posts {
         best.0
     }
 
-    /// All points within `range` (at most [`CELL`]) of `at`.
+    /// All points within `range` (at most the cell size) of `at`.
     pub fn within(&self, at: [f32; 2], range: f32) -> impl Iterator<Item = [f32; 2]> + '_ {
         let (cx, cz) = cell(at);
         (-1..=1)

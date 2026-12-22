@@ -64,6 +64,7 @@ pub fn detect(c: &mut Crowd) {
         if code == 2 && was != 2 {
             c.senses.stimuli.add(Cause::KnockOut, at, 1.0, PLAYER);
             c.senses.log.push((Cause::KnockOut, at, c.walkers[i].id));
+            super::services::down(c, i);
         } else if code == 1 && was == 0 && !c.walkers[i].hit.blame {
             c.senses.stimuli.add(Cause::NearMiss, at, 0.4, -1);
         } else if code == 1 && was == 0 {

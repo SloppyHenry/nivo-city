@@ -16,6 +16,8 @@ const SHOUT := 4
 const FLEE := 5
 ## Jumps with fright.
 const STARTLE := 6
+## Plays the guitar in the street.
+const PLAY := 7
 ## Frightened and getting out of the way (Rust `crowd_dodge`): noticing the danger, hopping
 ## aside, backing off, diving with a roll, running; pushed or punched by a player.
 const SCARED := 8
@@ -24,6 +26,10 @@ const BACK := 10
 const ROLL := 11
 const RUN := 12
 const STAGGER := 13
+## Waves an arm for help or a ride.
+const HAIL := 14
+## Walks unsteadily after a night at the pub.
+const DRUNK := 15
 ## Clip and playback speed while getting out of the way in the V2 body; as long as the
 ## movement of the simulation lasts (s, Rust `crowd_dodge::way`).
 const DODGE_CLIPS := {
@@ -33,20 +39,27 @@ const DODGE_CLIPS := {
 	RUN: ["Run", 1.5, 0.75],
 	STAGGER: ["RecieveHit", 1.2, 0.6],
 }
+## Sideways lean of an unsteady walk (rad).
+const DRUNK_LEAN := 0.13
 ## Head turn at most (rad) while walking or standing.
 const HEAD_MAX := 1.1
 
 
 ## Head turn for the display: [param turn] relative to the body (rad), limited.
 static func head_turn(code: int, turn: float) -> float:
-	if code == NONE or frightened(code):
+	if code in [NONE, PLAY, DRUNK] or frightened(code):
 		return 0.0
 	return clampf(wrapf(turn, -PI, PI), -HEAD_MAX, HEAD_MAX)
 
 
+## Sideways lean (rad) of the body right now; [param phase] differs per person.
+static func lean(code: int, phase: float) -> float:
+	return sin(Time.get_ticks_msec() * 0.002 + phase) * DRUNK_LEAN if code == DRUNK else 0.0
+
+
 ## Whether someone with this reaction shows a frightened face ([CitizenFright]).
 static func frightened(code: int) -> bool:
-	return code == FLEE or code == STARTLE or code >= SCARED
+	return code in [FLEE, STARTLE] or (code >= SCARED and code <= STAGGER)
 
 
 ## Code and head turn (rad) from the guest's reaction byte (flags >> 8).

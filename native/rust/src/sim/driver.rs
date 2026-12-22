@@ -85,6 +85,12 @@ pub struct Driver {
     pub nudge: f64,
     pub nudge_v: f64,
     pub swerve: f32,
+    /// Stands still on purpose: breakdown, or an emergency car at the scene.
+    pub halt: bool,
+    /// Emergency run: goes through red lights ([`super::traffic_services`]).
+    pub siren: bool,
+    /// Offset to make way for (or squeeze past the cars making way), 0 = none.
+    pub aside: f32,
     /// How much quicker this vehicle pulls away and brakes than an average car
     /// ([`crate::vehicle_dynamics::spec::Spec::accel_scale`]); 1 = average.
     pub perf: [f64; 2],
@@ -100,8 +106,7 @@ fn move_toward(from: f64, to: f64, delta: f64) -> f64 {
 }
 
 impl Driver {
-    /// A standing driver without a route (tests).
-    #[cfg(test)]
+    /// A standing driver without a route.
     pub fn idle(id: i64) -> Self {
         Driver {
             id,
@@ -127,6 +132,9 @@ impl Driver {
             nudge: 0.0,
             nudge_v: 0.0,
             swerve: 0.0,
+            halt: false,
+            siren: false,
+            aside: 0.0,
             perf: [1.0, 1.0],
         }
     }
@@ -141,32 +149,8 @@ impl Driver {
         r: &mut Route,
         net: &LaneNet,
     ) -> Self {
-        let mut d = Driver {
-            id,
-            s: 0.0,
-            speed: 0.0,
-            braking: false,
-            cruise: 0.0,
-            stuck: 0.0,
-            ghost: false,
-            piece: 0,
-            next_piece: -1,
-            factor: 1.0,
-            pieces_done: 0,
-            goal,
-            respawns: 0,
-            watched: false,
-            held: -1,
-            shift_from: -1,
-            shift_t: 1.0,
-            last_gap: f64::INFINITY,
-            length: CAR_LENGTH,
-            react: 0.0,
-            nudge: 0.0,
-            nudge_v: 0.0,
-            swerve: 0.0,
-            perf: [1.0, 1.0],
-        };
+        let mut d = Driver::idle(id);
+        d.goal = goal;
         d.factor = crowd_traits::driver(id).desire;
         d.enter(lane, start_s, r, net);
         d.speed = d.cruise;
@@ -206,6 +190,10 @@ impl Driver {
     /// ([`driver_idm`]), with minimum gap and stop line as hard limits.
     pub fn update(&mut self, delta: f64, lead_gap: f64, w: &mut World) {
         let net = w.net;
+        if self.halt {
+            (self.speed, self.stuck, self.braking) = (0.0, 0.0, true);
+            return;
+        }
         let mut drive = crowd_traits::driver(self.id);
         drive.accel *= self.perf[0];
         drive.brake *= self.perf[1];

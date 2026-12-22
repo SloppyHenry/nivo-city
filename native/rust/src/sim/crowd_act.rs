@@ -14,6 +14,9 @@ pub fn of(c: &Crowd, i: usize) -> (u8, f32) {
         Phase::Dodge(_) => return (h.style, h.yaw),
         _ => {}
     }
+    if super::crowd_night::shows(c, i) {
+        return (Act::Drunk as u8, c.walkers[i].yaw);
+    }
     let r = &c.walkers[i].react;
     let code = r.act as u8;
     let yaw = if r.act == Act::None {
