@@ -87,9 +87,9 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 
 func _make_fish() -> MultiMeshInstance3D:
 	var body := PrismMesh.new()
-	body.size = Vector3(0.08, 0.11, 0.3)
+	body.size = Vector3(0.1, 0.14, 0.38)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.STONE.lightened(0.3)
+	mat.albedo_color = NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.5)
 	mat.metallic = 0.7
 	mat.roughness = 0.35
 	body.material = mat

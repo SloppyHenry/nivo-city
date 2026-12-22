@@ -62,7 +62,7 @@ func _colors() -> void:
 	_mat.set_shader_parameter(&"silt", NeonPalette.SAND.lightened(0.15))
 	_mat.set_shader_parameter(&"window_tint", NeonPalette.WATER_SPARK)
 	_mat.set_shader_parameter(&"moon_tint", NeonPalette.MOON)
-	_mat.set_shader_parameter(&"night_tint", NeonPalette.HORIZON_GLOW.lerp(NeonPalette.WATER, 0.5))
+	_mat.set_shader_parameter(&"night_tint", NeonPalette.WATER.lerp(NeonPalette.MOON, 0.12))
 	_mat.set_shader_parameter(&"city_warm", NeonPalette.WINDOW_WARM)
 	_mat.set_shader_parameter(&"city_neon", NeonPalette.WINDOW_MAGENTA)
 
