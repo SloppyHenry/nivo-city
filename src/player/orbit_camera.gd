@@ -40,6 +40,10 @@ var _current: float = DIST_START
 var walls: FootprintGrid = null
 ## First person: eyes of the figure instead of the camera behind it.
 var first_person: bool = false
+## The camera stays [constant MIN_HEIGHT] above this (the water surface while swimming) and
+## never rises above [member ceiling_y] (below the surface while diving).
+var floor_y := 0.0
+var ceiling_y := INF
 
 
 ## Turns by [param turn] (right positive) and raises the view by [param up].
@@ -89,7 +93,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	var below := pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
 	var indoors := below or (walls != null and walls.blocks(pivot))
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
-	var free := wanted if indoors else free_distance(pivot, back, wanted, lots)
+	var free := wanted if indoors else free_distance(pivot, back, wanted, lots, floor_y)
 	if not indoors:
 		free = minf(
 			free, maxf(wanted * grid_share(walls, pivot, pivot + back * wanted), MIN_CLIPPED)
@@ -102,6 +106,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	else:
 		_current = lerpf(_current, free, 1.0 - exp(-GROW_RATE * delta))
 	var at := pivot + back * _current
+	at.y = minf(at.y, ceiling_y)
 	if is_inside_tree():
 		global_position = at
 		look_at(at - back, Vector3.UP)
@@ -119,12 +124,12 @@ func _follow_eyes(pivot: Vector3) -> void:
 
 ## Free distance from [param pivot] in direction [param back], at most [param wanted].
 static func free_distance(
-	pivot: Vector3, back: Vector3, wanted: float, lots: Array[Rect2]
+	pivot: Vector3, back: Vector3, wanted: float, lots: Array[Rect2], floor_at := 0.0
 ) -> float:
 	var share := 1.0
 	var end := pivot + back * wanted
-	if end.y < MIN_HEIGHT:
-		share = (pivot.y - MIN_HEIGHT) / (pivot.y - end.y)
+	if end.y < floor_at + MIN_HEIGHT and pivot.y > end.y:
+		share = maxf(pivot.y - floor_at - MIN_HEIGHT, 0.0) / (pivot.y - end.y)
 	var from := Vector2(pivot.x, pivot.z)
 	var to := Vector2(end.x, end.z)
 	var span := Rect2(from, Vector2.ZERO).expand(to).grow(WALL_GAP)

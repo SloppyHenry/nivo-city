@@ -89,6 +89,8 @@ func bone_position(bone: String) -> Vector3:
 	return _v2_rig.bone_position(bone)
 
 
-## Feet leave prints in the snow ([SnowTrails]).
+## Feet leave prints in the snow ([SnowTrails]); figures stay out of the water's mirror
+## pictures ([method CityMirror.leave_out]).
 func _enter_tree() -> void:
 	add_to_group(SnowTrails.FEET)
+	CityMirror.leave_out(self)

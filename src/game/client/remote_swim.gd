@@ -1,0 +1,67 @@
+class_name RemoteSwim
+extends RefCounted
+## Another player's figure in the water: height and posture from the server's `mitspieler`
+## list (`hoehe`, `haltung`); from an older server, which sends neither, the water here
+## decides (wading on the bed, swimming at the surface).
+
+## How quickly the shown height follows (1/s).
+const RATE := 8.0
+
+## Reported posture ([enum AvatarSwim.Posture]); -1 = not reported.
+var posture := -1
+## Reported height of the feet; NAN = not reported.
+var reported_y := NAN
+## Posture shown now.
+var shown: int = AvatarSwim.Posture.DRY
+var _pose := SwimPose.new()
+var _y := NAN
+var _water := WaterSample.new()
+
+
+func report(p_posture: int, y: float) -> void:
+	posture = p_posture
+	reported_y = y
+
+
+## Height of the feet at [param at] (its y is the ground on land) after [param delta] s;
+## [param road] tells a bridge over the water from the water itself.
+func height(at: Vector3, delta: float, road: RoadHeight) -> float:
+	var target := at.y
+	var w := WaterQuery.at(at)
+	_water = w
+	if posture > AvatarSwim.Posture.DRY and not is_nan(reported_y):
+		shown = posture
+		target = reported_y
+	elif posture == -1 and w.wet() and not _on_bridge(road, at, w):
+		shown = _guess(w)
+		target = w.level - AvatarSwim.FLOAT if shown == AvatarSwim.Posture.SWIM else w.bed
+	else:
+		shown = AvatarSwim.Posture.DRY
+	if is_nan(_y) or delta <= 0.0 or absf(target - _y) > 4.0:
+		_y = target
+	else:
+		_y = lerpf(_y, target, 1.0 - exp(-RATE * delta))
+	return _y
+
+
+## Tilts the body of [param figure] for the shown posture and lists it among the bodies in
+## the water ([member WaterQuery.bodies]).
+func pose(figure: Node3D, body: Node3D, speed: float, delta: float) -> void:
+	if body != null and (shown >= AvatarSwim.Posture.SWIM or _pose.tilt != 0.0):
+		_pose.update(body, shown, speed, 0.0, delta)
+	var w := _water
+	var deep := w.immersion(figure.position.y) if shown != AvatarSwim.Posture.DRY else 0.0
+	var under := shown == AvatarSwim.Posture.DIVE and figure.position.y + 1.7 < w.level
+	var vel := Vector3(0.0, 0.0, speed).rotated(Vector3.UP, figure.rotation.y)
+	WaterQuery.bodies.report(figure, figure.position, vel, deep, w.level, under)
+
+
+static func _on_bridge(road: RoadHeight, at: Vector3, w: WaterSample) -> bool:
+	var h := road.height_at(at.x, at.z) if road != null else NAN
+	return not is_nan(h) and h >= w.level
+
+
+static func _guess(w: WaterSample) -> AvatarSwim.Posture:
+	if w.depth > AvatarSwim.CHEST:
+		return AvatarSwim.Posture.SWIM
+	return AvatarSwim.Posture.WADE if w.depth > 0.12 else AvatarSwim.Posture.DRY

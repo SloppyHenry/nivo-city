@@ -107,6 +107,14 @@ func _setup_driving() -> void:
 	modes.setup(camera, city, drive)
 	add_child(PlayerStrike.new(modes, city, drive.impact))
 	modes.mode_changed.connect(_on_mode_changed)
+	var swim_hint := SwimHint.new()
+	swim_hint.name = "SwimHint"
+	swim_hint.setup(modes, _hint)
+	swim_hint.dry_again.connect(func() -> void: _on_mode_changed(modes.mode))
+	add_child(swim_hint)
+	var car_exit := CarWaterExit.new()
+	car_exit.setup(modes, drive)
+	add_child(car_exit)
 	var prompt := ActionPrompt.new()
 	prompt.name = "ActionPrompt"
 	prompt.source = modes.can_enter

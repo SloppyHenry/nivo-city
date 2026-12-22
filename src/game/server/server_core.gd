@@ -182,6 +182,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
+	out[SwimRules.FLAG] = 1
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 
@@ -280,13 +281,12 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	if not no.is_empty():
 		return _reject(msg, player, no)
 	var known := MovementRules.checked(player, msg, free_jumps(player.id))
-	if known and not MovementCheck.allow(player, pos, mode, _time):
+	if known and not MovementCheck.allow(player, pos, mode, _time, SwimRules.posture_of(msg)):
 		var way := player.position.distance_to(pos)
 		return _reject(msg, player, "Sprung um %.1f m" % way)
-	# The larger budget after joining only applies to the first report.
-	if not player.has_position:
+	if not player.has_position:  # the larger join budget only holds for the first report
 		player.budget = minf(player.budget, MovementRules.SLACK)
-	player.move_to(pos, float(msg["yaw"]), mode, _time)
+	SwimRules.move(player, msg, pos, mode, _time)
 	player.place = ServerPlace.of_player(msg.get("ort"), player.id)
 	dirty = true
 	return MobilDesk.moved(self, player, _time)

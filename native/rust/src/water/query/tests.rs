@@ -1,0 +1,168 @@
+use super::city::{City, CityLake, CityRiver};
+use super::*;
+
+fn city() -> Scene {
+    // River along +x, 40 m wide, map heights falling 1 m per 100 m; lake around (0, 500).
+    let river = CityRiver {
+        pts: vec![(0.0, 0.0, 10.0), (100.0, 0.0, 9.0)],
+        half: 20.0,
+        depth: 3.5,
+    };
+    let lake = CityLake::new(
+        vec![(-50.0, 450.0), (50.0, 450.0), (50.0, 550.0), (-50.0, 550.0)],
+        4.0,
+    );
+    Scene {
+        city: City::new(vec![river], vec![lake], -0.2, -0.38),
+        ..Default::default()
+    }
+}
+
+fn flat_field(h: f32) -> Field {
+    Field {
+        heights: vec![h; 64 * 64],
+        water: vec![0; 64 * 64],
+        cols: 64,
+        rows: 64,
+        ox: -256.0,
+        oz: -256.0,
+        cell: 8.0,
+    }
+}
+
+#[test]
+fn dry_city_ground_is_flat() {
+    let s = city().sample(50.0, 30.0);
+    assert!(!s.wet());
+    assert_eq!(s.bed, 0.0);
+    assert_eq!(s.depth(), 0.0);
+}
+
+#[test]
+fn city_river_has_a_gentle_shore_and_deep_middle() {
+    let sc = city();
+    let mid = sc.sample(50.0, 0.0);
+    assert_eq!(mid.level, -0.2);
+    assert!((mid.bed - (-3.7)).abs() < 1e-3, "{mid:?}");
+    assert!((mid.depth() - 3.5).abs() < 1e-3);
+    let edge = sc.sample(50.0, 19.9);
+    assert!(edge.depth() < 0.3, "{edge:?}");
+    // Deeper the further in, never steps.
+    let mut last = edge.bed;
+    for i in 1..=20 {
+        let b = sc.sample(50.0, 19.9 - i as f32).bed;
+        assert!(
+            b <= last + 1e-4 && last - b < 0.6,
+            "step at {i}: {last} -> {b}"
+        );
+        last = b;
+    }
+}
+
+#[test]
+fn city_river_flows_downhill_fastest_in_the_middle() {
+    let sc = city();
+    let mid = sc.sample(50.0, 0.0);
+    let side = sc.sample(50.0, 15.0);
+    assert!(mid.flow.0 > 0.2 && mid.flow.1.abs() < 1e-4, "{mid:?}");
+    assert!(side.flow.0 < mid.flow.0);
+}
+
+#[test]
+fn city_lake_is_still_and_deep_inside() {
+    let s = city().sample(0.0, 500.0);
+    assert_eq!(s.flow, (0.0, 0.0));
+    assert!((s.depth() - 4.0).abs() < 1e-3, "{s:?}");
+    assert!(!city().sample(0.0, 560.0).wet());
+}
+
+#[test]
+fn map_river_level_bed_and_flow() {
+    let mut sc = Scene {
+        field: flat_field(5.0),
+        ..Default::default()
+    };
+    let r = |x: f32, l: f32| RiverPoint {
+        x,
+        z: 0.0,
+        width: 12.0,
+        depth: 2.0,
+        level: l,
+    };
+    sc.set_rivers(vec![vec![r(-100.0, 4.5), r(0.0, 4.0), r(100.0, 3.5)]]);
+    let s = sc.sample(0.0, 0.0);
+    assert!((s.level - 4.0).abs() < 1e-3);
+    assert!((s.bed - 2.0).abs() < 1e-3, "{s:?}");
+    assert!(s.flow.0 > 0.35);
+    let bank = sc.sample(0.0, 8.0);
+    assert!(!bank.wet() && bank.bed <= 5.0 && bank.bed > 4.0, "{bank:?}");
+    let far = sc.sample(0.0, 100.0);
+    assert!(!far.wet() && far.bed == 5.0);
+}
+
+#[test]
+fn lake_cells_and_sea() {
+    let mut f = flat_field(2.0);
+    f.heights[0] = -3.0;
+    let mut sc = Scene {
+        field: f,
+        ..Default::default()
+    };
+    sc.lake_cells.insert(32 * 64 + 32, 3.0);
+    let lake = sc.sample(4.0, 4.0);
+    assert_eq!(lake.level, 3.0);
+    assert!((lake.depth() - 1.0).abs() < 1e-3);
+    let sea = sc.sample(-252.0, -252.0);
+    assert_eq!(sea.level, SEA);
+}
+
+#[test]
+fn basin_and_quay_shape_the_ground() {
+    let mut sc = Scene {
+        field: flat_field(1.0),
+        ..Default::default()
+    };
+    let pts = vec![(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)];
+    sc.works.push(Work {
+        kind: shape::BASIN,
+        crest: 1.0,
+        level: 0.0,
+        depth: 3.0,
+        side: 1.0,
+        open: vec![false; 4],
+        pts,
+    });
+    let s = sc.sample(20.0, 20.0);
+    assert_eq!(s.level, 0.0);
+    assert!((s.bed + 3.0).abs() < 1e-3, "{s:?}");
+    assert!(!sc.sample(60.0, 20.0).wet());
+}
+
+#[test]
+fn many_lookups_are_fast() {
+    let sc = city();
+    let t = std::time::Instant::now();
+    let mut acc = 0.0;
+    for i in 0..10_000 {
+        acc += sc.sample(i as f32 * 0.01, (i % 50) as f32).bed;
+    }
+    assert!(acc.is_finite());
+    assert!(t.elapsed().as_millis() < 200, "{:?}", t.elapsed());
+}
+
+#[test]
+fn grow_widens_the_mask_by_one_cell() {
+    let mut m = vec![0u8; 25];
+    m[12] = 1;
+    let g = grow(&m, 5, 5);
+    assert_eq!(g.iter().filter(|v| **v == 1).count(), 9);
+    assert_eq!(g[0], 0);
+}
+
+#[test]
+fn tiles_mark_where_any_cell_is_set() {
+    let mut m = vec![0u8; 6 * 4];
+    m[6 + 4] = 1;
+    let t = super::tiles(&m, 6, 4, 3);
+    assert_eq!(t, vec![0, 1, 0, 0]);
+}

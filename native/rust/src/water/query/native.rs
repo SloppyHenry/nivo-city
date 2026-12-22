@@ -1,0 +1,180 @@
+//! GDScript side of the lookup (`WaterQuery` in `src/world/terrain/water/`).
+
+use super::city::{City, CityLake, CityRiver, depth_for};
+use super::{Field, Sample, Scene};
+use crate::water::unpack;
+use crate::water::works::decode;
+use godot::prelude::*;
+
+/// Floats per sample in the packed results: level, bed, depth, flow x, flow z.
+pub const SAMPLE: usize = 5;
+
+/// A water lookup filled once per map (or city) and asked many times per frame.
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct WaterQueryNative {
+    scene: Scene,
+}
+
+#[godot_api]
+impl WaterQueryNative {
+    /// Height grid `heights` (`size`, `origin`, `cell`) with its painted water cells `water`.
+    #[func]
+    fn set_field(
+        &mut self,
+        heights: PackedFloat32Array,
+        water: PackedByteArray,
+        size: Vector2i,
+        origin: Vector2,
+        cell: f32,
+    ) {
+        self.scene.field = Field {
+            heights: heights.to_vec(),
+            water: water.to_vec(),
+            cols: size.x,
+            rows: size.y,
+            ox: origin.x,
+            oz: origin.y,
+            cell,
+        };
+    }
+
+    /// Map rivers, packed as in `WaterNative.river_build`.
+    #[func]
+    fn set_rivers(&mut self, rivers: Array<PackedFloat32Array>) {
+        let rs = rivers.iter_shared().map(|r| unpack(r.as_slice())).collect();
+        self.scene.set_rivers(rs);
+    }
+
+    /// Lake cells (grid indices) and their levels; dam lakes too.
+    #[func]
+    fn set_lakes(&mut self, cells: PackedInt32Array, levels: PackedFloat32Array) {
+        self.scene.lake_cells = cells
+            .as_slice()
+            .iter()
+            .zip(levels.as_slice())
+            .map(|(c, l)| (*c, *l))
+            .collect();
+    }
+
+    /// Water structures, packed as in `WaterWorks.packed`.
+    #[func]
+    fn set_works(&mut self, works: Array<PackedFloat32Array>) {
+        self.scene.works = works
+            .iter_shared()
+            .filter_map(|p| decode(p.as_slice()))
+            .collect();
+    }
+
+    /// City water of the world map: river lines (x, natural height, z) with their `widths`,
+    /// lake outlines (xz), all at `level`; `edge` is the bed height at the shore.
+    #[func]
+    fn set_city(
+        &mut self,
+        rivers: Array<PackedVector3Array>,
+        widths: PackedFloat32Array,
+        lakes: Array<PackedVector2Array>,
+        level: f32,
+        edge: f32,
+    ) {
+        let ws = widths.as_slice();
+        let rs = rivers
+            .iter_shared()
+            .enumerate()
+            .map(|(i, r)| {
+                let w = ws.get(i).copied().unwrap_or(8.0);
+                CityRiver {
+                    pts: r.as_slice().iter().map(|p| (p.x, p.z, p.y)).collect(),
+                    half: w * 0.5,
+                    depth: depth_for(w),
+                }
+            })
+            .collect();
+        let ls = lakes
+            .iter_shared()
+            .map(|l| CityLake::new(l.as_slice().iter().map(|p| (p.x, p.y)).collect(), 4.0))
+            .collect();
+        self.scene.city = City::new(rs, ls, level, edge);
+    }
+
+    /// Ground of a map without a grid.
+    #[func]
+    fn set_flat(&mut self, y: f32) {
+        self.scene.flat = y;
+    }
+
+    /// [level (NAN = dry), bed, depth, flow x, flow z] at `p` (xz).
+    #[func]
+    fn sample(&self, p: Vector2) -> PackedFloat32Array {
+        PackedFloat32Array::from(pack(self.scene.sample(p.x, p.y)).as_slice())
+    }
+
+    /// [`Self::sample`] for every point of `ps`, [`SAMPLE`] floats each.
+    #[func]
+    fn sample_many(&self, ps: PackedVector2Array) -> PackedFloat32Array {
+        let v: Vec<f32> = ps
+            .as_slice()
+            .iter()
+            .flat_map(|p| pack(self.scene.sample(p.x, p.y)))
+            .collect();
+        PackedFloat32Array::from(v.as_slice())
+    }
+
+    /// Grid `cols` x `rows` of `cell` m from `origin`: 1 where the water is deeper than the
+    /// ground `below` (center sample), grown by one cell so a coarse mask never shows land
+    /// over a deep bed.
+    #[func]
+    fn deep_mask(
+        &self,
+        origin: Vector2,
+        cell: f32,
+        cols: i32,
+        rows: i32,
+        below: f32,
+    ) -> PackedByteArray {
+        let (c, r) = (cols.max(0) as usize, rows.max(0) as usize);
+        let mut deep = vec![0u8; c * r];
+        for k in 0..r {
+            for j in 0..c {
+                let x = origin.x + (j as f32 + 0.5) * cell;
+                let z = origin.y + (k as f32 + 0.5) * cell;
+                let s = self.scene.sample(x, z);
+                if s.wet() && s.bed < below {
+                    deep[k * c + j] = 1;
+                }
+            }
+        }
+        PackedByteArray::from(super::grow(&deep, c, r).as_slice())
+    }
+
+    /// Tiles of `per` × `per` cells of a [`Self::deep_mask`] result with any hole (1 byte each,
+    /// row by row): the ground keeps its cheap material outside them.
+    #[func]
+    fn mask_tiles(mask: PackedByteArray, cols: i32, rows: i32, per: i32) -> PackedByteArray {
+        let (c, r) = (cols.max(0) as usize, rows.max(0) as usize);
+        if mask.len() != c * r {
+            return PackedByteArray::new();
+        }
+        let t = super::tiles(mask.as_slice(), c, r, per.max(1) as usize);
+        PackedByteArray::from(t.as_slice())
+    }
+
+    /// true if anything wet is known.
+    #[func]
+    fn has_water(&self) -> bool {
+        let s = &self.scene;
+        !s.city.is_empty()
+            || !s.rivers.is_empty()
+            || !s.lake_cells.is_empty()
+            || !s.works.is_empty()
+            || s.field.water.iter().any(|w| *w != 0)
+            || s.field
+                .heights
+                .iter()
+                .any(|h| *h < crate::water::river::SEA)
+    }
+}
+
+fn pack(s: Sample) -> [f32; SAMPLE] {
+    [s.level, s.bed, s.depth(), s.flow.0, s.flow.1]
+}

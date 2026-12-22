@@ -68,6 +68,8 @@ var ped_centers: Array[Vector2] = []
 var parts: PlayerCarModel = null
 ## Model data of the car type.
 var model: VehicleModels.Model = null
+## Shallows, flooded engine and sinking ([CarWater]).
+var water: CarWater = null
 
 
 ## Gets the roadway from the city and registers the car with [PlantMotion].
@@ -122,6 +124,7 @@ func setup(
 	add_child(camera)
 	_apply_view_options(&"graphics")
 	Settings.changed.connect(_apply_view_options)
+	water = CarWater.attach(self)
 	sound = CarSound.new()
 	sound.name = "Klang"
 	add_child(sound)
@@ -204,6 +207,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## One driving step with given controls (also for tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
+	if water != null and water.engine_dead():
+		throttle = 0.0
+		steer = 0.0
 	var before := physics.speed
 	physics.ground = VehicleBuild.ground(road, model, physics.position, physics.yaw, position.y)
 	physics.step(delta, throttle, steer, brake)
@@ -221,6 +227,8 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	physics.collide_cars(car_poses)
 	physics.collide_pedestrians(ped_centers)
 	apply_pose()
+	if water != null:
+		water.after_drive(delta)
 
 
 ## Half width and half length of the car (m).

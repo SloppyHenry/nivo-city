@@ -64,6 +64,7 @@ func setup(p_traffic: VehicleTraffic) -> void:
 	traffic = p_traffic
 	var beams := _build_beams()
 	_beams = beams
+	beams.layers = 1 << (CityMirror.MOVER_LAYER - 1)
 	add_child(beams)
 	_volumes = VehicleBeamVolumes.new()
 	add_child(_volumes)

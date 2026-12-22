@@ -126,7 +126,7 @@ func test_moving_things_stay_out_of_the_roof_map() -> void:
 	SnowShelter.skip(bus)
 	var shelter := SnowShelter.new()
 	assert_eq(body.layers, 1 << (SnowShelter.MOVING_LAYER - 1))
-	assert_true(body.layers & CityMirror.SEEN != 0, "still in the water's mirror")
+	assert_eq(body.layers & CityMirror.SEEN, 0, "the water's rarely renewed mirror leaves it out")
 	shelter.free()
 	bus.free()
 

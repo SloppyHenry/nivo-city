@@ -47,6 +47,11 @@ var camera_clip: Callable = Callable()
 var _profile: Dictionary = {}
 ## The jump (Space / pad A), an offset of the visible body above the ground.
 var jump := AvatarJump.new()
+## Wading, swimming and diving ([AvatarSwim]); keys {"down", "up", "jump"} of this frame.
+var swim := AvatarSwim.new()
+var swim_keys := {}
+var pose := SwimPose.new()
+var last_position := Vector3.ZERO
 
 
 ## Creates figure and camera; [param profile] like [member ClientState.avatar].
@@ -58,6 +63,7 @@ func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
 	camera = OrbitCamera.new()
 	camera.top_level = true
 	add_child(camera)
+	UnderwaterHaze.attach(camera)
 	add_child(MouseCapture.new())
 
 
@@ -106,16 +112,19 @@ func _physics_process(delta: float) -> void:
 		input = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 		if Input.is_action_just_pressed("jump"):
 			try_jump()
+	swim_keys = AvatarWaterFrame.keys(MouseCapture.blocked(get_tree()))
 	var dir := wish_direction(input, camera.yaw)
+	last_position = position
 	step(delta, dir, Input.is_action_pressed("avatar_run"))
 	_air(delta)
+	AvatarWaterFrame.run(self, delta, dir, position.distance_to(last_position))
 	_follow(delta)
 
 
 ## Jumps if the figure stands on the ground (not sitting, not in the air); true if it did.
 func try_jump() -> bool:
 	var sitting := body != null and body.motion.is_sitting()
-	if not jump.start(not sitting):
+	if not jump.start(not sitting and swim.can_jump()):
 		return false
 	if body != null:
 		body.motion.jump()
@@ -208,10 +217,11 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	elif dir.length() > 0.01:
 		var turn := 1.0 - exp(-TURN_RATE * delta)
 		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
-	var speed: float = RUN_SPEED if run else WALK_SPEED
+	var speed := swim.speed(RUN_SPEED if run else WALK_SPEED, run)
 	var before: Vector3 = position
 	var f: Vector2 = dir * speed * delta
-	position = _move(position, position + Vector3(f.x, 0.0, f.y))
+	var to := _move(position, position + Vector3(f.x, 0.0, f.y))
+	position = swim.resolve(before, to, dir, swim_keys, delta)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if body != null:
 		# Against a wall the figure stands still.
