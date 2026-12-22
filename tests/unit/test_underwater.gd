@@ -42,13 +42,13 @@ func test_cells_near_only_in_radius() -> void:
 
 
 func test_water_line_bends_and_is_soft() -> void:
-	var mid := UnderwaterLine.height(2.0, 0.0)
-	var edge := UnderwaterLine.height(2.0, 0.5)
+	var mid := UnderwaterLine.height(2.0, 0.0, 0.03)
+	var edge := UnderwaterLine.height(2.0, 0.5, 0.03)
 	assert_almost_eq(edge, 2.0, 0.0001)
 	assert_true(mid < edge, "line bends down in the middle")
-	assert_eq(UnderwaterLine.cover(mid - 0.1, 2.0, 0.0), 1.0)
-	assert_eq(UnderwaterLine.cover(mid + 0.1, 2.0, 0.0), 0.0)
-	assert_almost_eq(UnderwaterLine.cover(mid, 2.0, 0.0), 0.5, 0.001)
+	assert_eq(UnderwaterLine.cover(mid - 0.1, 2.0, 0.0, 0.03), 1.0)
+	assert_eq(UnderwaterLine.cover(mid + 0.1, 2.0, 0.0, 0.03), 0.0)
+	assert_almost_eq(UnderwaterLine.cover(mid, 2.0, 0.0, 0.03), 0.5, 0.001)
 
 
 func test_look_needed_only_near_or_below_surface() -> void:
@@ -86,7 +86,10 @@ func test_sound_back_when_node_leaves() -> void:
 		AudioServer.set_bus_name(sfx, &"SFX")
 	s._apply(true)
 	var at := UnderwaterSound._effect_index(sfx)
-	assert_true(at >= 0 and AudioServer.is_bus_effect_enabled(sfx, at), "muffled")
+	assert_true(
+		at >= 0 and AudioServer.is_bus_effect_enabled(sfx, at),
+		"muffled bus=%d at=%d n=%d" % [sfx, at, AudioServer.get_bus_effect_count(sfx)]
+	)
 	s.queue_free()
 	tree.root.remove_child(s)
 	assert_false(AudioServer.is_bus_effect_enabled(sfx, at), "clear again after leaving")

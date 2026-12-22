@@ -12,8 +12,8 @@ const CITY := {
 	"neontal_nach_oben": [Vector3(0, -2.0, -515), Vector3(0.3, 6.0, -515.2)],
 	"neontal_wasserlinie": [Vector3(-10, 0.0, -505), Vector3(-10, -0.1, -470)],
 	"neontal_grund": [Vector3(10, -1.0, -515), Vector3(16, -2.6, -525)],
-	"neontal_ufermauer": [Vector3(-30, -1.2, -500), Vector3(-30, -1.0, -470)],
-	"neontal_pfeiler": [Vector3(205, -1.2, -500), Vector3(231, -1.0, -515)],
+	"neontal_ufermauer": [Vector3(-30, -1.2, -482), Vector3(-30, -1.0, -466)],
+	"neontal_pfeiler": [Vector3(222, -1.2, -506), Vector3(231, -1.0, -515)],
 }
 const EDITOR := {
 	"editor_fluss": [Vector3(-250, -1.0, 0), Vector3(-240, -1.4, 12)],
@@ -64,6 +64,9 @@ func _run() -> void:
 	UnderwaterHaze.attach(_cam)
 	_bm.call("enter_play")
 	await _frames(240)
+	# The water query of a map is set up by the figure (the play mode starts in the car).
+	root.find_child("PlayerModeSwitch", true, false).call("put", Vector2(0, -440), 0.0, 1)
+	await _frames(60)
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	for v: String in views:
 		await _shot(views[v], v + _tag)

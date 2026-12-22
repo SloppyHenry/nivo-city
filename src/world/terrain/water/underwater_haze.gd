@@ -11,7 +11,7 @@ const SHADER := preload("res://src/world/terrain/water/underwater_look.gdshader"
 ## Distance of the quad in front of the camera (just past the near plane).
 const AHEAD := 0.06
 ## Lighter than the surface, so a figure stands out against the haze.
-const LIFT := 0.22
+const LIFT := 0.12
 ## Drawn after the water surface and everything else see-through.
 const PRIORITY := 100
 
@@ -83,7 +83,8 @@ func _process(delta: float) -> void:
 	var p := cam.global_position
 	var s := WaterQuery.at(p)
 	_level = s.level
-	var low := p.y - cam.near * tan(deg_to_rad(cam.fov * 0.5)) * 1.2
+	var half := cam.near * tan(deg_to_rad(cam.fov * 0.5))
+	var low := p.y - half * 1.2
 	var seen := cam.current and cam.is_visible_in_tree()
 	var target := 1.0 if seen and UnderwaterLine.needed(p.y, low, _level) else 0.0
 	under = UnderwaterLine.ease(under, target, delta)
@@ -91,6 +92,7 @@ func _process(delta: float) -> void:
 	if visible:
 		_mat.set_shader_parameter(&"level", _level)
 		_mat.set_shader_parameter(&"under", under)
+		_mat.set_shader_parameter(&"near_half", half)
 		_mat.set_shader_parameter(&"full", 1.0 if full_quality() else 0.0)
 	var now := seen and s.wet() and p.y < _level
 	if now != submerged:

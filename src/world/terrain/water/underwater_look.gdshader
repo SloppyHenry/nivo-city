@@ -19,8 +19,9 @@ uniform float under = 0.0;
 // Range of sight: about a third lost at 7 m, nearly all gone at 22 m.
 uniform float reach = 11.0;
 uniform float reach_power = 1.8;
-// Bend of the water line across the picture (metres at the picture's edge).
-uniform float bend = 0.035;
+// Bend of the water line across the picture, as a share of the near plane's half height.
+uniform float bend = 0.12;
+uniform float near_half = 0.03;
 // 1 at full quality: second caustic layer and light shafts.
 uniform float full = 1.0;
 // Wave field of the surface: a height texture can be hung in here later (0 = own ripples).
@@ -56,8 +57,9 @@ void fragment() {
 	vec3 near_p = world_at(SCREEN_UV, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	float side = SCREEN_UV.x - 0.5;
 	float wobble = ripple_height(near_p.xz, TIME) * 0.4;
-	float line = level - bend * (1.0 - 4.0 * side * side) + wobble * 0.01;
-	float below = smoothstep(line + 0.004, line - 0.004, near_p.y) * under;
+	float line = level - bend * near_half * (1.0 - 4.0 * side * side) + wobble * near_half * 0.05;
+	float edge = near_half * 0.02;
+	float below = smoothstep(line + edge, line - edge, near_p.y) * under;
 	if (below <= 0.0) {
 		discard;
 	}
@@ -76,9 +78,11 @@ void fragment() {
 		vec2 bent = SCREEN_UV + slope * 0.04;
 		vec3 through = textureLod(screen_tex, bent, 2.0).rgb;
 		float window = smoothstep(0.58, 0.72, dir.y + dot(slope, dir.xz) * 0.5);
-		vec3 sky = window_tint.rgb * 0.16 + moon_tint.rgb * 0.06 * pow(window, 4.0);
+		float glint = smoothstep(0.55, 1.0, ripple_height(hit.xz * 1.3, TIME * 1.4) * 0.67);
+		float rim = smoothstep(0.5, 0.65, dir.y) * (1.0 - smoothstep(0.65, 0.8, dir.y));
+		vec3 sky = window_tint.rgb * (0.35 + 0.4 * rim) + moon_tint.rgb * (0.12 + 0.5 * glint);
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
-		scene = mix(mirror, sky + through * 1.4, window);
+		scene = mix(mirror, sky + through * 3.0, window);
 		dist = to_top;
 	} else if (p.y < level) {
 		// Lit from above: things in the upper metres catch wandering light, more where lamps
@@ -88,7 +92,8 @@ void fragment() {
 		float lum = dot(scene, vec3(0.3, 0.5, 0.2));
 		scene = mix(scene, silt.rgb * (0.5 + lum * 2.0), wet * 0.45);
 		float c = caustics(p.xz, TIME, full) * exp(-below_top * 0.35);
-		scene *= 1.0 + c * (0.35 + lum * 3.0) * wet;
+		scene *= 1.0 + c * (0.8 + lum * 4.0) * wet;
+		scene += moon_tint.rgb * c * 0.015 * wet;
 	}
 	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
 	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
