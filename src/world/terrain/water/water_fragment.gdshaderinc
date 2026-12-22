@@ -14,6 +14,10 @@ void fragment() {
 	vec3 along = vec3(-side.z, 0.0, side.x);
 	vec3 up = normalize(vec3(0.0, 1.0, 0.0)
 		+ (side * slope.x + along * slope.y) * wave_strength * mix(1.0, 0.12, calm));
+	// Waves from movement and rain rings (water_waves.gdshaderinc), slopes in world space.
+	vec3 moved = field_wave(world);
+	vec2 stir = moved.xy + rain_rings(world.xz, dist);
+	up = normalize(up - vec3(stir.x, 0.0, stir.y));
 	vec3 n = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 
 	// Depth straight down below this pixel, in m.
@@ -37,6 +41,7 @@ void fragment() {
 	float seam = has_bed ? smoothstep(0.0, 0.06, deep) * (1.0 - smoothstep(0.08, 0.3, deep)) : 0.0;
 	float white = grade * smoothstep(0.45, 0.85, froth);
 	float foam = clamp(seam * smoothstep(0.3, 0.8, froth) * 0.35 * (1.0 - calm) + white, 0.0, 0.8);
+	foam = max(foam, smoothstep(0.15, 0.9, moved.z) * 0.45);
 
 	NORMAL = n;
 	ALBEDO = mix(deep_color * 0.5, foam_color, foam);
