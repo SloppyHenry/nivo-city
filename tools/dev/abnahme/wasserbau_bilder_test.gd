@@ -51,6 +51,7 @@ func _run() -> void:
 	_check_glow()
 	_bm.get("visuals").overlay.visible = false
 	await _basin("1_kai")
+	await _glow_near()
 	await _kink()
 	await _dam()
 	await _growth()
@@ -127,6 +128,19 @@ func _basin(name: String) -> void:
 	await _shot(name, _v(eye, lv + 25.0), _v(back, lv + 1.0))
 
 
+## Glowing quay edge from the water: 3 m and 30 m in front of the back edge of the basin.
+func _glow_near() -> void:
+	var w := _work("becken")
+	var pts: PackedVector2Array = w["punkte"]
+	var back := (pts[2] + pts[3]) * 0.5
+	var out := WorksMesh.water_dir(w, pts[2], pts[3])
+	var y := float(w["krone"]) - TerrainMesh.SINK
+	var along := (pts[3] - pts[2]).normalized()
+	var at := back + along * 9.0
+	await _shot("glow_3m", _v(at + out * 3.0, y + 0.3), _v(at - out * 0.5, y - 0.4))
+	await _shot("glow_30m", _v(at + out * 30.0, y + 3.0), _v(at, y - 0.4))
+
+
 ## Kinked shore wall seen slanting from the river.
 func _kink() -> void:
 	var w := _work("mauer")
@@ -164,6 +178,10 @@ func _growth() -> void:
 	var n := 0
 	for z: float in [-180.0, -150.0, -120.0]:
 		n += GrowthBrush.fill(green, Vector2(WasserbauMap.LAKE.position.x, z), 16.0)
+	var keys := {}
+	for o: Dictionary in green.get("actions").map.greenery_objects:
+		keys[str(o["key"])] = int(keys.get(str(o["key"]), 0)) + 1
+	print("WASSERBILD MESSUNG bewuchs_modelle=%s" % keys)
 	var reed := []
 	var rock := Vector2.INF
 	var f: HeightField = _t().field
@@ -178,6 +196,7 @@ func _growth() -> void:
 			rock = p
 	print("WASSERBILD MESSUNG bewuchs=%d schilf_im_wasser=%d fels=%s" % [n, reed.size(), rock])
 	_check("Schilf im Flachwasser und Fels", reed.size() > 0 and rock != Vector2.INF)
+	print("WASSERBILD MESSUNG schilf_orte=%s" % [reed.slice(0, 4)])
 	reed.sort_custom(
 		func(a: Vector2, b: Vector2) -> bool: return a.distance_to(rock) < b.distance_to(rock)
 	)
