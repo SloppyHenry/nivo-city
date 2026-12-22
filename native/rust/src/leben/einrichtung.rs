@@ -65,6 +65,8 @@ pub struct Stueck {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct WohnungStand {
     pub typ: String,
+    /// Room sizes the positions belong to (`umbau.rs`).
+    pub masse: u64,
     pub wand: String,
     pub boden: String,
     pub rev: u64,
@@ -161,6 +163,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
     }
     WohnungStand {
         typ: spec.typ.to_string(),
+        masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
         rev: 1,
@@ -188,6 +191,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
 fn leerer_stand(typ: &str) -> WohnungStand {
     WohnungStand {
         typ: typ.to_string(),
+        masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
         rev: 1,
@@ -211,7 +215,8 @@ fn leerer_stand(typ: &str) -> WohnungStand {
     }
 }
 
-/// Sanitizes stored `wohnungen` JSON; broken entries are skipped.
+/// Sanitizes stored `wohnungen` JSON; broken entries are skipped, furnishings stored for
+/// the smaller rooms of before are converted (`umbau.rs`).
 pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen {
         vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
@@ -247,10 +252,8 @@ pub fn lesen(raw: &Value) -> Wohnungen {
             out.ziele.insert(spieler.clone(), ids);
         }
     }
-    let Some(map) = raw.get("eintraege").and_then(Value::as_object) else {
-        return out;
-    };
-    for (owner, val) in map {
+    let eintraege = raw.get("eintraege").and_then(Value::as_object);
+    for (owner, val) in eintraege.into_iter().flatten() {
         if owner.is_empty() || owner.len() > 200 {
             continue;
         }
@@ -258,6 +261,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
             out.eintraege.insert(owner.clone(), stand);
         }
     }
+    super::umbau::umrechnen(&mut out);
     out
 }
 
@@ -318,6 +322,7 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
     let next = as_u64(obj.get("naechste_id")).unwrap_or(max_id + 1);
     Some(WohnungStand {
         typ: typ.to_string(),
+        masse: as_u64(obj.get("masse")).unwrap_or(1),
         wand,
         boden,
         rev,
@@ -1079,6 +1084,21 @@ mod tests {
     }
 
     #[test]
+    fn starter_keeps_the_middle_free() {
+        // Starter pieces stand against the walls; the centre of larger rooms stays walkable.
+        for r in kat::RAEUME.iter().filter(|r| r.tiefe >= 6.0) {
+            for (teil, x, _, z, _, _) in kat::start_spilunke(r.typ) {
+                assert!(
+                    (x * x + z * z).sqrt() > 1.2,
+                    "{} in the middle of {}",
+                    teil,
+                    r.typ
+                );
+            }
+        }
+    }
+
+    #[test]
     fn buy_move_sell_and_surface_work() {
         let mut w = Wohnungen::default();
         let res = anwenden(
@@ -1129,14 +1149,14 @@ mod tests {
                 &mut w,
                 "p1",
                 "innen/wohnen/einzimmer",
-                &json!({"art": "setzen", "teil": "stuhl_billig", "x": -1.5, "z": -3.1, "rot": 0}),
+                &json!({"art": "setzen", "teil": "stuhl_billig", "x": -2.5, "z": -4.1, "rot": 0}),
                 500,
             )
             .is_err()
         );
         assert!(anwenden(
             &mut w, "p1", "innen/wohnen/einzimmer",
-            &json!({"art": "setzen", "teil": "wandbild_billig", "x": -2.46, "y": 2.4, "z": 0.0, "rot": 1, "wand": "-x"}),
+            &json!({"art": "setzen", "teil": "wandbild_billig", "x": -3.46, "y": 3.4, "z": 0.0, "rot": 1, "wand": "-x"}),
             500,
         ).is_err());
     }
@@ -1155,6 +1175,7 @@ mod tests {
             "eintraege": {
                 "anna": {
                     "typ": "innen/wohnen/einzimmer",
+                    "masse": 2.0,
                     "wand": "wand_spilunke",
                     "boden": "boden_spilunke",
                     "rev": 2.0,

@@ -134,6 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") and not SceneRouter.is_busy():
 		get_viewport().set_input_as_handled()
+		if EscapeChain.take(get_tree()):
+			return
 		EventBus.returned_to_menu.emit()
 		SceneRouter.go_to(SceneRouter.MAIN_MENU)
 

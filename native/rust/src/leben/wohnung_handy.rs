@@ -13,7 +13,7 @@ pub fn fuer_handy(stand: &Value) -> Value {
     let mut out = stand.clone();
     let raum = kat::raum(stand["typ"].as_str().unwrap_or(""));
     out["raum"] = json!({
-        "breite": raum.breite, "tiefe": raum.tiefe, "tuer_x": raum.tuer_x, "tuer_z": raum.tuer_z,
+        "breite": raum.breite, "tiefe": raum.tiefe, "hoehe": raum.hoehe, "tuer_x": raum.tuer_x, "tuer_z": raum.tuer_z,
     });
     if let Some(moebel) = out["moebel"].as_array_mut() {
         for m in moebel {
@@ -113,7 +113,7 @@ mod tests {
             ],
         });
         let h = fuer_handy(&stand);
-        assert_eq!(h["raum"]["breite"], 5.0);
+        assert_eq!(h["raum"]["breite"], 7.0);
         assert_eq!(h["moebel"][0]["name"], "Aquarium Neon");
         assert_eq!(h["moebel"][0]["erloes"], 590 * VERKAUF_PROZENT / 100);
         assert_eq!(h["moebel"][1]["name"], "raumschiff");

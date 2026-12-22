@@ -69,6 +69,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
 		_floor_node.add_child(_light(l))
+	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
 	stats = {

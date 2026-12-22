@@ -8,6 +8,8 @@ extends RefCounted
 const ERR_CAR := "auto"
 const TOW_REASON := "abschleppen"
 const NO_SPOT_TEXT := "Kein freier Stellplatz in der Nähe"
+## Distance (m) to the player where no kerb spot exists.
+const NO_KERB_ASIDE := 5.0
 const _AUTO := PlayerModeSwitch.Mode.AUTO
 const REQUESTS := [
 	MobilMessage.AUTO_EINSTEIGEN,
@@ -56,7 +58,9 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 		return []
 	var spot := _free_spot(core, player, core.wall_clock.call())
 	if spot == Vector3.INF:
-		spot = Vector3(player.position.x, player.position.y, player.yaw)
+		# A map without streets: beside the player, not on top of them.
+		var side := Vector2(cos(player.yaw), -sin(player.yaw)) * NO_KERB_ASIDE
+		spot = Vector3(player.position.x + side.x, player.position.y + side.y, player.yaw)
 	var result := OwnCarRules.settle_parked(player.leben, spot, core.wall_clock.call())
 	# With the next tick: an accepted movement itself stays without an answer.
 	core.profiles.add(LifeDesk.take(core, player, result))

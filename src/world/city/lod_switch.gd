@@ -12,6 +12,10 @@ const HYSTERESIS := 15.0
 const STEP := 3.0
 const META_FAR := &"lod_far"
 
+## Someone looks at the city from here instead of from the player's camera, which is then far
+## away below the map (windows of the own apartment); INF = the player's camera counts.
+static var watch_from := Vector3.INF
+
 var _nodes: Array[Node3D] = []
 var _centers: PackedVector3Array = []
 var _limits: PackedFloat32Array = []
@@ -111,7 +115,9 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	var cam := get_viewport().get_camera_3d()
-	if cam != null:
+	if watch_from != Vector3.INF:
+		update(watch_from)
+	elif cam != null:
 		update(cam.global_position)
 
 

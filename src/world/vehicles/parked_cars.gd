@@ -7,6 +7,8 @@ extends Node3D
 
 ## Edge of a cell in m.
 const CELL := 64.0
+## The map editor hides them through this group.
+const GROUP := &"parked_cars"
 ## Distance from the cell middle where the far mesh takes over, in m.
 const NEAR_END := 60.0
 ## Cells built per frame (no stutter while the city appears).
@@ -26,6 +28,10 @@ var _grid: Dictionary[Vector2i, PackedInt32Array] = {}
 ## Cell -> list of [car index, type, paint] still to build.
 var _todo: Dictionary[Vector2i, Array] = {}
 var _far_end := 400.0
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
 
 
 ## Shows [param spots] [{x, z, yaw, art}] (replaces what was there).

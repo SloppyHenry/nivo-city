@@ -11,7 +11,7 @@ signal entered(owner_id: String, model_key: String)
 signal left
 
 const DATA := "res://resources/interiors/wohnungen.json"
-const FADE := 0.3
+const FADE := 0.2
 const LOAD_TIMEOUT_MS := 15000
 ## The interaction works this close to the apartment door.
 const DOOR_REACH := 1.6
@@ -40,11 +40,11 @@ var _streamer: InteriorStreamer = null
 var _fade := ColorRect.new()
 ## Way back: {site, lift}; empty = to the door of the nearest entrance.
 var _back: Dictionary = {}
+## House of the own primary apartment (from the save); its hallway door works like an entrance's.
+var own_house := ""
 ## House of the open apartment ("group/model@x,z").
 var _house := ""
 var _pending_state: Dictionary = {}
-## Building whose shell is hidden while the apartment stands in it.
-var _shown_site := -1
 
 
 func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
@@ -122,6 +122,30 @@ func kind_for(house_id: String) -> String:
 	return str(kinds.get(house_id.get_slice("/", 0), start_key))
 
 
+## Game start at home in house [param house_id] ([param site_index] its building, -1 unknown):
+## the door leads into the hallway of the building; only a house without hallways leads
+## straight to the street.
+func start_in(body: Node3D, site_index: int, house_id: String) -> void:
+	if busy or site >= 0:
+		return
+	own_house = house_id
+	if site_index < 0:
+		go_home(body, {}, house_id)
+		return
+	busy = true
+	var r := await HomePlace.load_site(self, _streamer, site_index)
+	busy = false
+	var back := {"site": site_index}
+	if not is_direct(house_id) and HomeDoors.door_of(r, house_id).is_empty():
+		back["door"] = HomePlace.entrance_door(_streamer, site_index, body.global_position)
+	go_home(body, back, house_id)
+
+
+## Loads the apartment of [param house_id] in the background while the figure is at its door.
+func preload_for(house_id: String) -> void:
+	_streamer.loader.request(kind_for(house_id), 0, true)
+
+
 ## Fade out, load the apartment of house [param house_id], put [body] in, fade in.
 ## [back]: way back.
 func go_home(body: Node3D, back: Dictionary, house_id: String = "", owner: String = "") -> void:
@@ -138,12 +162,9 @@ func go_home(body: Node3D, back: Dictionary, house_id: String = "", owner: Strin
 	if back.is_empty() and body.global_position.y > InteriorStreamer.INSTANCE_Y * 0.5:
 		_back = {"door": body.global_position}
 	await _fade_to(1.0)
-	var spot := HomePlace.of(_streamer, back, house_id, model_key, body.global_position)
-	_shown_site = int(spot["site"])
-	if _shown_site >= 0:
-		_streamer.hide_building(_shown_site, true)
-		_streamer.close(_shown_site)  # its hallway walls would stand in the apartment
-	site = _streamer.open_at(model_key, spot["xf"])
+	var at := body.global_position
+	var view := HomePlace.view(_streamer, _site_of_house(), house_id, at, direct.has(model_key))
+	site = _streamer.open_at(model_key, HomePlace.below(at))
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
 	while room() == null and Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame
@@ -151,8 +172,11 @@ func go_home(body: Node3D, back: Dictionary, house_id: String = "", owner: Strin
 	if r != null:
 		if not _pending_state.is_empty():
 			furnishing.apply(r, _pending_state)
+		HomeWindow.attach(r, view)
 		if direct.has(model_key):
 			HomeDoors.add_lift(r)
+		else:
+			HomeDoors.add_leaf(r)
 		body.global_position = r.to_global(r.arrival() - r.door_outward() * 1.6)
 		# Facing the door: the camera is then inside the room, not in front of the open door.
 		var out := r.global_basis * r.door_outward()
@@ -169,7 +193,7 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	busy = true
 	var own := room().get_node_or_null("EigenerAufzug") as InteriorLift
 	if own != null:
-		own.move_doors(false)
+		own.ride_doors(false)
 		await own.doors_moved
 	await _fade_to(1.0)
 	furnishing.clear()
@@ -177,7 +201,7 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	if not _back.has("door") and direct.has(model_key):
 		# Own elevator: down into the building's elevator (or the nearest one).
 		var at := _way_back_site(fallback)
-		var lr := await _load_site(at)
+		var lr := await HomePlace.load_site(self, _streamer, at)
 		var lift := (
 			clampi(int(_back.get("lift", 0)), 0, maxi(lr.lift_count() - 1, 0)) if lr != null else 0
 		)
@@ -189,7 +213,7 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 		# Into the hallway in front of the own apartment door; started at home:
 		# the same door in the nearest apartment building.
 		var at := _way_back_site(fallback)
-		var spot := await _hallway_spot(at)
+		var spot := await HomePlace.hallway_spot(self, _streamer, at, _house_of(at))
 		if spot != Vector3.INF:
 			body.global_position = spot
 			var r := _streamer.room_of(at)
@@ -206,8 +230,6 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 	else:
 		body.global_position = _back["door"]
 	_streamer.close(site)
-	if _shown_site >= 0:
-		_streamer.hide_building(_shown_site, false)
 	site = -1
 	_house = ""
 	owner_id = ""
@@ -219,24 +241,18 @@ func leave(body: Node3D, fallback: Vector3) -> void:
 
 ## Building to leave into: the one we came from, else the apartment's house, else the nearest.
 func _way_back_site(fallback: Vector3) -> int:
+	var at := _site_of_house()
+	return at if at >= 0 else _nearest_entrance(fallback)
+
+
+## Building of the open apartment, -1 unknown.
+func _site_of_house() -> int:
 	if _back.has("site"):
 		return int(_back["site"])
 	for i: int in _streamer.site_count():
 		if not _house.is_empty() and _house_of(i) == _house:
 			return i
-	return _nearest_entrance(fallback)
-
-
-## Room of [site_index], loaded if needed (any floor); null if none or too slow.
-func _load_site(site_index: int) -> InteriorRoom:
-	if site_index < 0:
-		return null
-	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
-	if _streamer.room_of(site_index) == null:
-		_streamer.request_floor(site_index, 0)
-	while _streamer.room_of(site_index) == null and Time.get_ticks_msec() < t_end:
-		await get_tree().process_frame
-	return _streamer.room_of(site_index)
+	return -1
 
 
 ## In front of the door of the nearest apartment entrance (way back without a known elevator).
@@ -246,7 +262,9 @@ func entrance_door(from: Vector3) -> Vector3:
 
 ## Is [p] in the hallway at the own apartment door of [site]?
 func at_flat_door(site_index: int, house_id: String, p: Vector3) -> bool:
-	if site_index < 0 or not is_entrance(_streamer.site_key(site_index)):
+	if site_index < 0:
+		return false
+	if not is_entrance(_streamer.site_key(site_index)) and house_id != own_house:
 		return false
 	var r := _streamer.room_of(site_index)
 	var d := HomeDoors.door_of(r, house_id)
@@ -258,26 +276,6 @@ func at_flat_door(site_index: int, house_id: String, p: Vector3) -> bool:
 
 func _house_of(site_index: int) -> String:
 	return str(house_ids.call(site_index))
-
-
-## Loads the floor of the own door in [site_index]; world point in the hallway
-## in front of it, INF if there is none or loading takes too long.
-func _hallway_spot(site_index: int) -> Vector3:
-	if site_index < 0:
-		return Vector3.INF
-	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
-	var r := await _load_site(site_index)
-	var d := HomeDoors.door_of(r, _house_of(site_index))
-	if d.is_empty():
-		return Vector3.INF
-	var stock := int(d["stock"])
-	if r.current_floor != stock:
-		_streamer.request_floor(site_index, stock)
-	while r.current_floor != stock and Time.get_ticks_msec() < t_end:
-		await get_tree().process_frame
-	if r.current_floor != stock:
-		return Vector3.INF
-	return r.to_global((d["pos"] as Vector3) + Vector3(0, r.floor_y(stock), 0))
 
 
 func _nearest_entrance(from: Vector3) -> int:

@@ -23,6 +23,7 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = UiTheme.build()
 	add_to_group(MouseCapture.OVERLAY_GROUP)
+	add_to_group(EscapeChain.GROUP)
 
 
 func _ready() -> void:
@@ -42,6 +43,14 @@ func _on_look(player_name: String, avatar: Dictionary) -> void:
 		AvatarStore.save(player_name, avatar)
 	client.request_avatar(avatar)
 	_close()
+
+
+## Esc / pad B: leaves without taking over the look ([EscapeChain]).
+func escape_close() -> bool:
+	if is_queued_for_deletion():
+		return false
+	_close()
+	return true
 
 
 func _close() -> void:

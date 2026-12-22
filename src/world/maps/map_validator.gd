@@ -9,6 +9,7 @@ const MAX_POINTS := 5000
 const MAX_ITEMS := 300000
 const MAX_TEXT := 200
 const MAX_ERRORS := 20
+const MAX_SEED := 4294967295.0
 const KINDS: Array[String] = ["strasse", "parkweg", "gleis", "bruecke"]
 const PLAZA_KINDS: Array[String] = ["bw", "rund"]
 const KEY_PATTERN := "^[a-z0-9_]+(/[a-z0-9_]+)+$"
@@ -27,7 +28,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	_dict_num(err, d.get("groesse"), ["breite", "tiefe"], "groesse")
 	_nums(err, d.get("grenzen"), 4, "grenzen")
 	_num(err, d.get("kern_halb"), "kern_halb")
-	_num(err, d.get("startwert"), "startwert")
+	_seed(err, d.get("startwert"), "startwert")
 	_dict_num(err, d.get("spieler_start"), ["x", "z", "rot"], "spieler_start")
 	if (
 		d.get("spieler_start") is Dictionary
@@ -74,6 +75,12 @@ static func _is_num(v: Variant) -> bool:
 
 static func _num(err: Array[String], v: Variant, what: String) -> void:
 	if not _is_num(v):
+		err.append("%s: keine Zahl im erlaubten Bereich" % what)
+
+
+## A seed is no coordinate: any 32-bit number, not only ±[constant MapData.LIMIT].
+static func _seed(err: Array[String], v: Variant, what: String) -> void:
+	if not (v is float or v is int) or not absf(float(v)) <= MAX_SEED:
 		err.append("%s: keine Zahl im erlaubten Bereich" % what)
 
 
@@ -261,7 +268,7 @@ static func _buildings(err: Array[String], v: Variant) -> void:
 	var b: Dictionary = v
 	_list(err, b.get("gesetzt"), "gebaeude.gesetzt", _placed)
 	_list(err, b.get("entfernt"), "gebaeude.entfernt", _removed)
-	_num(err, b.get("startwert"), "gebaeude.startwert")
+	_seed(err, b.get("startwert"), "gebaeude.startwert")
 
 
 static func _object(o: Dictionary) -> Array[String]:

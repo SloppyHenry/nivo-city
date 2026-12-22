@@ -55,6 +55,20 @@ const SNOW_EXPOSURE := 0.85
 ## Fog share of full snowfall (haze in the distance).
 const SNOW_HAZE := 0.55
 
+## Map editor: clear and dry, no fog of its own ([method set_calm]).
+const CALM := {
+	"lage": "klar",
+	"wolken": 0.05,
+	"regen": 0.0,
+	"schnee": 0.0,
+	"wind": 0.1,
+	"nebel": 0.0,
+	"blitze": 0.0,
+	"naesse": 0.0,
+	"schneedecke": 0.0,
+}
+
+var _calm := false
 var _trails := SnowTrails.new()
 var _cool := -1.0
 var _shelter := SnowShelter.new()
@@ -80,7 +94,7 @@ func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = SAMPLE_INTERVAL
-		_target = WeatherSettings.sample(_seconds(), _settings())
+		_target = _sample()
 	var k := 1.0 - exp(-FOLLOW * delta)
 	for key: String in _target:
 		if _target[key] is float:
@@ -88,6 +102,25 @@ func _process(delta: float) -> void:
 	now["lage"] = _target["lage"]
 	_update_flash(delta)
 	_apply()
+
+
+func _sample() -> Dictionary:
+	return CALM.duplicate() if _calm else WeatherSettings.sample(_seconds(), _settings())
+
+
+## Map editor: [param on] switches to clear, dry weather at once (no rain or snow in the
+## way, no fog of its own: the editor sets its view range itself); off jumps back to the
+## real weather. Called through the group [constant GROUP].
+func set_calm(on: bool) -> void:
+	if on == _calm:
+		return
+	_calm = on
+	_target = _sample()
+	now = _target.duplicate()
+	_flash = 0.0
+	_timer = SAMPLE_INTERVAL
+	if is_inside_tree() and _precip != null:
+		_apply()
 
 
 func _seconds() -> float:
@@ -128,7 +161,7 @@ func _apply() -> void:
 		_sky.set_shader_parameter(&"cloud_cover", lerpf(CLOUD_CLEAR, CLOUD_FULL, clouds))
 		_sky.set_shader_parameter(&"veil", clouds)
 		_sky.set_shader_parameter(&"flash", flash)
-	if _env != null and _env.fog_enabled:
+	if _env != null and _env.fog_enabled and not _calm:
 		var graphics: GraphicsSettings = Settings.data.graphics
 		# Falling snow hazes the distance like light fog.
 		var mist := maxf(float(now["nebel"]), float(now["schnee"]) * SNOW_HAZE)
@@ -139,6 +172,7 @@ func _apply() -> void:
 	rain_now = float(now["regen"])
 	snow_now = maxf(float(now["schnee"]), float(now["schneedecke"]))
 	var wind := float(now["wind"])
+	_precip.visible = not _calm  # flakes already in the air vanish too
 	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
 	_sound.show_weather(float(now["regen"]), wind)
 	_drive_plants(wind)

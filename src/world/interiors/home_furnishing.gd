@@ -251,12 +251,7 @@ func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> vo
 		var art := str(w.get("art", "voll"))
 		if art != "tuer" and art != "fenster":
 			continue
-		var x0 := minf(float(w["x0"]), float(w["x1"]))
-		var x1 := maxf(float(w["x0"]), float(w["x1"]))
-		var z0 := minf(float(w["z0"]), float(w["z1"]))
-		var z1 := maxf(float(w["z0"]), float(w["z1"]))
-		var pad := 0.22
-		rects.append(Vector4(x0 - pad, z0 - pad, x1 + pad, z1 + pad))
+		rects.append(_opening_rect(w))
 	var count := rects.size()
 	while rects.size() < 16:
 		rects.append(Vector4.ZERO)
@@ -273,6 +268,20 @@ func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> vo
 				sm.set_shader_parameter("cutouts", rects)
 
 
+## Cut in the room's own walls for the door or window of wall [w]: only its opening. The whole
+## wall line would also cut the outer wall it ends at.
+func _opening_rect(w: Dictionary) -> Vector4:
+	var a := Vector2(float(w["x0"]), float(w["z0"]))
+	var b := Vector2(float(w["x1"]), float(w["z1"]))
+	var mid := (a + b) * 0.5
+	var horiz := absf(b.x - a.x) >= absf(b.y - a.y)
+	var fallback := 1.8 if str(w.get("tuer", "")) == "tuer_doppel" else 1.0
+	var def: Dictionary = _defs.get(str(w.get("tuer", "")), {})
+	var half := minf(float(def.get("breite", fallback)), (b - a).length()) * 0.5
+	var box := Vector2(half, 0.22) if horiz else Vector2(0.22, half)
+	return Vector4(mid.x - box.x, mid.y - box.y, mid.x + box.x, mid.y + box.y)
+
+
 func _spawn_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody3D) -> void:
 	var x0 := float(w["x0"])
 	var z0 := float(w["z0"])
@@ -287,8 +296,10 @@ func _spawn_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody
 		_spawn_window_wall(w, wall_id, room_h, body)
 		return
 	var h := 1.15 if art == "halb" else room_h
-	var sx := maxf(absf(x1 - x0), CUSTOM_WALL_THICK)
-	var sz := maxf(absf(z1 - z0), CUSTOM_WALL_THICK)
+	# Half a thickness past both ends, so two walls meeting in a corner close it.
+	var horiz := absf(x1 - x0) >= absf(z1 - z0)
+	var sx := absf(x1 - x0) + CUSTOM_WALL_THICK if horiz else CUSTOM_WALL_THICK
+	var sz := CUSTOM_WALL_THICK if horiz else absf(z1 - z0) + CUSTOM_WALL_THICK
 	_add_wall_box(
 		"Wand_%s" % uid,
 		Vector3((x0 + x1) * 0.5, HomeEditorSnap.FLOOR_Y + h * 0.5, (z0 + z1) * 0.5),
@@ -314,25 +325,7 @@ func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: Stati
 	var cx := (x0 + x1) * 0.5
 	var cz := (z0 + z1) * 0.5
 	if side > 0.04:
-		var lo := minf(x0, x1) if horiz else minf(z0, z1)
-		var hi := maxf(x0, x1) if horiz else maxf(z0, z1)
-		var sz_l := (
-			Vector3(side, room_h, CUSTOM_WALL_THICK)
-			if horiz
-			else Vector3(CUSTOM_WALL_THICK, room_h, side)
-		)
-		var p_a := (
-			Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
-			if horiz
-			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
-		)
-		var p_b := (
-			Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
-			if horiz
-			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
-		)
-		_add_wall_box("Wand_%s_a" % uid, p_a, sz_l, wall_id, uid, body)
-		_add_wall_box("Wand_%s_b" % uid, p_b, sz_l, wall_id, uid, body)
+		_add_side_walls(w, side, room_h, wall_id, body)
 	var top_h := room_h - door_h
 	if top_h > 0.05:
 		var sz_t := (
@@ -373,25 +366,7 @@ func _spawn_window_wall(w: Dictionary, wall_id: String, room_h: float, body: Sta
 	var cx := (x0 + x1) * 0.5
 	var cz := (z0 + z1) * 0.5
 	if side > 0.04:
-		var lo := minf(x0, x1) if horiz else minf(z0, z1)
-		var hi := maxf(x0, x1) if horiz else maxf(z0, z1)
-		var sz_l := (
-			Vector3(side, room_h, CUSTOM_WALL_THICK)
-			if horiz
-			else Vector3(CUSTOM_WALL_THICK, room_h, side)
-		)
-		var p_a := (
-			Vector3(lo + side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
-			if horiz
-			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, lo + side * 0.5)
-		)
-		var p_b := (
-			Vector3(hi - side * 0.5, HomeEditorSnap.FLOOR_Y + room_h * 0.5, cz)
-			if horiz
-			else Vector3(cx, HomeEditorSnap.FLOOR_Y + room_h * 0.5, hi - side * 0.5)
-		)
-		_add_wall_box("Wand_%s_a" % uid, p_a, sz_l, wall_id, uid, body)
-		_add_wall_box("Wand_%s_b" % uid, p_b, sz_l, wall_id, uid, body)
+		_add_side_walls(w, side, room_h, wall_id, body)
 	var sz_bot := (
 		Vector3(win_w, sill_h, CUSTOM_WALL_THICK)
 		if horiz
@@ -427,6 +402,32 @@ func _spawn_window_wall(w: Dictionary, wall_id: String, room_h: float, body: Sta
 		win_node.position = Vector3(cx, HomeEditorSnap.FLOOR_Y + sill_h, cz)
 		win_node.rotation.y = 0.0 if horiz else PI * 0.5
 		_holder.add_child(win_node)
+
+
+## The two wall pieces beside a door or window, [side] m each, in wall [w] ({x0, z0, x1, z1,
+## uid}); each reaches half a thickness past its wall end, so corners close.
+func _add_side_walls(
+	w: Dictionary, side: float, room_h: float, wall_id: String, body: StaticBody3D
+) -> void:
+	var a := Vector2(float(w["x0"]), float(w["z0"]))
+	var b := Vector2(float(w["x1"]), float(w["z1"]))
+	var horiz := absf(b.x - a.x) >= absf(b.y - a.y)
+	var lo := minf(a.x, b.x) if horiz else minf(a.y, b.y)
+	var hi := maxf(a.x, b.x) if horiz else maxf(a.y, b.y)
+	var mid := (a + b) * 0.5
+	var half := CUSTOM_WALL_THICK * 0.5
+	var length := side + half
+	var y := HomeEditorSnap.FLOOR_Y + room_h * 0.5
+	var size := (
+		Vector3(length, room_h, CUSTOM_WALL_THICK)
+		if horiz
+		else Vector3(CUSTOM_WALL_THICK, room_h, length)
+	)
+	var uid := str(w["uid"])
+	for i: int in 2:
+		var m := lo - half + length * 0.5 if i == 0 else hi + half - length * 0.5
+		var pos := Vector3(m, y, mid.y) if horiz else Vector3(mid.x, y, m)
+		_add_wall_box("Wand_%s_%s" % [uid, "ab"[i]], pos, size, wall_id, uid, body)
 
 
 func _add_wall_box(

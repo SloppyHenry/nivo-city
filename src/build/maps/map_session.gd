@@ -12,6 +12,8 @@ var map: MapData
 var map_id: String = ""
 ## The map was changed since the last save.
 var dirty: bool = false
+## Why the last [method new_map] failed (empty after success).
+var last_errors: Array[String] = []
 
 
 func _init(active_map: MapData) -> void:
@@ -70,20 +72,36 @@ func save_as(display_name: String) -> String:
 	return id
 
 
-## Creates map [kind], saves it and (except in tests) reloads the world.
+## Creates map [kind], saves it and (except in tests) reloads the world. On failure the
+## open map stays as it was and [member last_errors] says why.
 func new_map(
 	kind: StringName, size_km: int, seed: int, display_name: String, reload: bool = true
 ) -> String:
+	last_errors = []
 	var created := MapTemplates.create(kind, size_km, seed, display_name)
-	map = created
-	map_id = MapLibrary.save_as(created, display_name)
-	if map_id.is_empty():
+	var id := MapLibrary.save_as(created, display_name)
+	if id.is_empty():
+		last_errors.assign(MapStore.last_errors)
+		if last_errors.is_empty():
+			last_errors.append("Ordner unter %s nicht beschreibbar" % MapLibrary.root)
 		return ""
+	map = created
+	map_id = id
 	MapPreview.save(created, MapLibrary.user_dir(map_id))
 	_set_saved()
 	if reload:
 		to_game(MapLibrary.user_dir(map_id))
 	return map_id
+
+
+## Map [param id] was deleted: if it is the open one it has no folder any more. Without this
+## the next autosave would bring the folder back without its `karte.json`.
+func forget(id: String) -> void:
+	if id.is_empty() or id != map_id:
+		return
+	map_id = ""
+	dirty = true
+	changed.emit()
 
 
 ## Loads saved map [id] into game and build mode; "" = Neontal.

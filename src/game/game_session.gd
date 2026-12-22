@@ -2,9 +2,8 @@ class_name GameSession
 extends Node
 ## Session in play mode: pause, save, load, autosave, hints. The server holds game time, money and
 ## profile; the session fetches and hands them over through [member host].
-## Runs as a child of the world; [BuildMode] creates it and passes in the building blocks.
-## While playing, ESC opens the pause menu (instead of going back to the main menu); F5/F9 are
-## quick save and quick load.
+## Child of the world, set up by [BuildMode]. ESC opens the pause menu (editor preview: back
+## to the editor); F5/F9 = quick save and load.
 
 const BOOT_TIMEOUT := 1800
 const NOTICE_SECONDS := 6.0
@@ -67,8 +66,7 @@ func is_paused() -> bool:
 	return _menu != null
 
 
-## Starts play mode only once traffic is up (it appears in the first frames);
-## without cars (map without streets) anyway after [constant BOOT_TIMEOUT] frames.
+## Starts play once traffic is up, without streets after [constant BOOT_TIMEOUT] frames.
 func start_when_ready(life: CityLife) -> void:
 	_life = life
 	_boot_frames = 1
@@ -200,8 +198,7 @@ func quick_load() -> bool:
 	return load_slot(SaveGame.QUICK)
 
 
-## Applies the saved state after the world has loaded (server part, position, mode).
-## [param data] must have gone through [method SaveGame.sanitize].
+## Applies the sanitized ([method SaveGame.sanitize]) save after the world has loaded.
 func apply(data: Dictionary) -> void:
 	host.restore(data)
 	place(data["spieler"])
@@ -280,7 +277,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var back := event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_menu")
 	if _menu == null and back:
 		get_viewport().set_input_as_handled()
-		open_pause()
+		if EscapeChain.take(get_tree()):  # an open mode (pet screen, seat, ...) closes first
+			pass
+		elif _build.preview:  # the editor preview has no pause menu: straight back
+			_build.enter_build()
+		else:
+			open_pause()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or _menu != null:

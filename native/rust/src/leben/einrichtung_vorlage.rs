@@ -29,6 +29,8 @@ pub struct Vorlage {
     pub boden: String,
     pub moebel: Vec<Stueck>,
     pub waende: Vec<WandSegment>,
+    /// Room sizes the positions belong to (`umbau.rs`).
+    pub masse: u64,
 }
 
 /// Template of `stand` named `name`.
@@ -44,6 +46,7 @@ pub fn aus(stand: &WohnungStand, name: &str, von: &str) -> Result<Vorlage, &'sta
         boden: stand.boden.clone(),
         moebel: stand.moebel.clone(),
         waende: stand.waende.clone(),
+        masse: stand.masse,
     })
 }
 
@@ -179,6 +182,7 @@ fn setzen(
         "wand": m.wand, "auf": auf,
     });
     let mut aus_lager = false;
+    let a = super::einrichtung_ort::an_seine_wand(spec, a);
     match el::setzen(stand, spec, &a, bar, l, &mut aus_lager) {
         Ok((k, _)) => {
             if let Some(neu) = stand.moebel.last() {
@@ -244,6 +248,7 @@ pub(super) fn lesen_eine(v: &Value) -> Option<Vorlage> {
             .filter_map(e::lesen_wand)
             .take(e::MAX_WAENDE)
             .collect(),
+        masse: v.get("masse").and_then(Value::as_u64).unwrap_or(1),
     })
 }
 

@@ -18,7 +18,7 @@ signal check_pressed
 signal versions_pressed
 signal preview_pressed
 signal daylight_toggled
-signal map_action(key: String)  ## "Karte" entries `settings`, `here`, `publish`
+signal map_action(key: String)  ## "Karte" entries `settings`, `here`, `publish`, `weather`
 signal views_pressed
 
 ## Rail entries: id, name, icon, group, planned. Digits 1…0 follow this order and
@@ -99,16 +99,13 @@ func _ready() -> void:
 
 
 func _menu_callbacks() -> Dictionary:
-	return {
+	var cb := {
 		"new": new_map_pressed.emit,
 		"open": map_menu_pressed.emit,
 		"save": save_pressed.emit,
 		"save_as": save_as_pressed.emit,
 		"check": check_pressed.emit,
 		"versions": versions_pressed.emit,
-		"settings": map_action.emit.bind("settings"),
-		"here": map_action.emit.bind("here"),
-		"publish": map_action.emit.bind("publish"),
 		"daylight": daylight_toggled.emit,
 		"views": views_pressed.emit,
 		"undo": undo_pressed.emit,
@@ -116,6 +113,9 @@ func _menu_callbacks() -> Dictionary:
 		"preview": preview_pressed.emit,
 		"play": play_pressed.emit,
 	}
+	for key: String in ["settings", "here", "publish", "weather"]:
+		cb[key] = map_action.emit.bind(key)
+	return cb
 
 
 func _process(delta: float) -> void:

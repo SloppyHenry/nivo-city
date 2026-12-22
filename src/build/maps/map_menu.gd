@@ -31,6 +31,16 @@ func _ready() -> void:
 	_new = MapNewDialog.new()
 	add_child(_new)
 	_new.created.connect(_on_created)
+	_new.visibility_changed.connect(_cover_for_new)
+
+
+## The "Neue Karte" dialog covers the whole menu; the list behind it stays out of sight.
+func _cover_for_new() -> void:
+	var content := get_node_or_null(^"Inhalt") as Control
+	if content != null:
+		content.visible = not _new.visible
+	if not _new.visible and visible:
+		_focus.call_deferred()
 
 
 func _connect(node_name: StringName, cb: Callable) -> void:
@@ -42,6 +52,7 @@ func _connect(node_name: StringName, cb: Callable) -> void:
 ## Opens the menu and resets confirmations.
 func open() -> void:
 	_clear_confirm()
+	_new.visible = false
 	super.open()
 	_focus.call_deferred()
 
@@ -77,6 +88,8 @@ func _on_yes() -> void:
 	var text := _input.text.strip_edges()
 	if action == &"loeschen":
 		var ok := MapLibrary.delete_map(id)
+		if ok and session != null:
+			session.forget(id)
 		_hint.text = "Karte gelöscht." if ok else "Löschen fehlgeschlagen."
 		_clear_confirm()
 		refresh()
@@ -148,8 +161,7 @@ func _on_export() -> void:
 
 
 func _on_new() -> void:
-	var suggestion := str(_selected().get("name", "Neue Karte"))
-	_new.open(suggestion)
+	_new.open()
 
 
 func _on_created(kind: StringName, size_km: int, seed: int, display_name: String) -> void:
@@ -159,8 +171,11 @@ func _on_created(kind: StringName, size_km: int, seed: int, display_name: String
 		autosave_now.emit()
 	var id := session.new_map(kind, size_km, seed, display_name)
 	if id.is_empty():
-		_hint.text = "Neue Karte konnte nicht gespeichert werden."
+		_new.show_error(
+			"Die Karte konnte nicht gespeichert werden: %s" % "; ".join(session.last_errors)
+		)
 		return
+	_new.visible = false
 	closed.emit()
 
 

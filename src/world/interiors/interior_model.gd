@@ -14,9 +14,11 @@ const MAX_LIGHTS := 8
 ## Fill light per room, so unlit corners aren't black.
 const FILL_ENERGY := 0.4
 const FILL_RANGE := 7.0
-## Apartment slots: small rooms, so weaker and shorter.
+## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
+const CEILING_ENERGY := 1.5
+const CEILING_RANGE := 8.0
 ## Fill lights of a whole house with stairs.
 const MAX_FILL := 20
 
@@ -36,6 +38,8 @@ var lifts: Array[Vector3] = []
 var lift_cab: ArrayMesh = null
 var lift_door: ArrayMesh = null
 var lift_facing: Array[Vector3] = []
+## Inner door leaves ([method InteriorLeaves.read]).
+var leaves: Array[Dictionary] = []
 var _inner: ArrayMesh = null
 var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
@@ -90,6 +94,8 @@ static func from_scene(
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
 	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
 	m._face_lifts()
+	if not m._unsplit:
+		m.leaves = InteriorLeaves.read(root)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
@@ -283,14 +289,14 @@ func _read_slots(slots: Variant, ceiling: float) -> void:
 	for sl: Variant in slots:
 		var d := sl as Dictionary
 		var z: Variant = d.get("z_m")
-		var y := float(z) if z != null else ceiling - 0.35
+		var y := float(z) if z != null else ceiling - 0.6
 		var pos := Vector3(float(d.get("x_m", 0.0)), y, -float(d.get("y_m", 0.0)))
 		_lights.append(
 			{
 				"pos": pos,
 				"farbe": NeonPalette.LAMP_WARM,
-				"energie": SLOT_ENERGY,
-				"weite": SLOT_RANGE
+				"energie": CEILING_ENERGY,
+				"weite": CEILING_RANGE
 			}
 		)
 

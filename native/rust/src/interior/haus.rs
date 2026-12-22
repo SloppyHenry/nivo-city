@@ -4,14 +4,15 @@
 //! directions: the even ones start in the front band and arrive at the back, the odd
 //! ones the other way round, so one never stands in the stairwell of the other.
 
-use super::grundriss::{Grundriss, INNENTUER, KUECHE, MOEBEL, P, T, TUER};
+use super::grundriss::{Grundriss, KUECHE, MOEBEL, P, T};
 use super::layout::{CEILING, FLOOR, GLASS, PARTITION, SLAB, WALL};
+use super::masse::Masse;
 use super::wohnung::{Stil, Zuschnitt};
 
-/// Width of a flight, depth of a tread, highest riser.
-const TREPPE: f64 = 1.0;
+/// Depth of a tread, highest riser.
 const AUFTRITT: f64 = 0.27;
 const STUFE: f64 = 0.19;
+/// Nominal depths of the front and back band.
 const VORNE: f64 = 2.4;
 const HINTEN: f64 = 3.4;
 const GELAENDER: f64 = 1.0;
@@ -22,45 +23,49 @@ struct Treppe {
     rise: f64,
     s0: f64,
     s1: f64,
+    /// Width of a flight.
+    breit: f64,
 }
 
 impl Treppe {
     /// x range of the flight leaving level [lv] (even: left wall, odd: right wall).
-    fn seite(lv: usize, w: f64) -> (f64, f64) {
+    fn seite(&self, lv: usize, w: f64) -> (f64, f64) {
         if lv.is_multiple_of(2) {
-            (T, T + TREPPE)
+            (T, T + self.breit)
         } else {
-            (w - T - TREPPE, w - T)
+            (w - T - self.breit, w - T)
         }
     }
 }
 
-pub fn plan(z: &Zuschnitt, min_b: f64, min_t: f64) -> Grundriss {
-    let h = z.stil.hoehe();
+pub fn plan(z: &Zuschnitt, min_b: f64, min_t: f64, m: &Masse) -> Grundriss {
+    let h = m.hoehe(z.stil);
+    let (vorne, hinten) = (VORNE * m.raum, HINTEN * m.raum);
     let n = (h / STUFE).ceil() as usize;
     let run = n as f64 * AUFTRITT;
-    let w = z.breite.max(min_b).clamp(5.6, 30.0);
-    let d = z
-        .tiefe
+    let w = (z.breite * m.raum).max(min_b).clamp(5.6, 30.0);
+    let d = (z.tiefe * m.raum)
         .max(min_t)
-        .max(2.0 * T + VORNE + run + HINTEN)
+        .max(2.0 * T + vorne + run + hinten)
         .min(30.0);
-    let s0 = T + VORNE.max((d - 2.0 * T - run) * 0.4);
+    let s0 = T + vorne.max((d - 2.0 * T - run) * 0.4);
     let t = Treppe {
         n,
         rise: h / n as f64,
         s0,
         s1: s0 + run,
+        breit: m.treppe,
     };
     let mut g = Grundriss {
         breite: w,
         tiefe: d,
         hoehe: h,
         etagen: z.etagen,
+        m: *m,
         ..Grundriss::default()
     };
-    let half = TUER * 0.5 + T + 0.3;
-    g.tuer_x = (w * z.tuer).clamp(T + TREPPE + half, w - T - TREPPE - half);
+    let half = m.tuer * 0.5 + T + 0.3;
+    g.tuer_x = (w * z.tuer).clamp(T + m.treppe + half, w - T - m.treppe - half);
     for lv in 0..z.etagen {
         g.oy = lv as f64 * h;
         ebene(&mut g, z, &t, lv);
@@ -75,7 +80,7 @@ fn ebene(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe, lv: usize) {
     if lv == 0 {
         g.b([0.0, 0.0, 0.0], [w, SLAB, d], FLOOR);
     } else {
-        let (h0, h1) = Treppe::seite(lv - 1, w);
+        let (h0, h1) = t.seite(lv - 1, w);
         g.b([0.0, oy, 0.0], [w, oy + SLAB, t.s0], FLOOR);
         g.b([0.0, oy, t.s1], [w, oy + SLAB, d], FLOOR);
         g.b([0.0, oy, t.s0], [h0, oy + SLAB, t.s1], FLOOR);
@@ -93,7 +98,7 @@ fn ebene(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe, lv: usize) {
     if hoch {
         lauf(g, t, lv);
     }
-    let mx = (T + TREPPE, w - T - TREPPE);
+    let mx = (T + t.breit, w - T - t.breit);
     g.raum("Flur", [mx.0, t.s0, mx.1, t.s1]);
     if lv == 0 {
         erdgeschoss(g, z, t);
@@ -116,12 +121,13 @@ fn erdgeschoss(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe) {
     g.raum("Diele & Küche", [T, T, w - T, t.s0]);
     let links = g.tuer_x > w * 0.5;
     let (k0, k1) = if links {
-        (T + TREPPE + 0.2, g.tuer_x - TUER)
+        (T + t.breit + 0.2, g.tuer_x - g.m.tuer)
     } else {
-        (g.tuer_x + TUER, w - T - 0.1)
+        (g.tuer_x + g.m.tuer, w - T - 0.1)
     };
     if k1 - k0 > 1.2 {
-        g.moebel((k0 + k1) * 0.5, T + 0.35, k1 - k0, 0.6, 0.9, KUECHE);
+        let lang = (k1 - k0).min(g.m.kueche);
+        g.moebel((k0 + k1) * 0.5, T + 0.35, lang, 0.6, 0.9, KUECHE);
     }
     g.raum("Wohnen", [T, t.s1, w - T, d - T]);
     let mid = w * 0.5;
@@ -140,7 +146,9 @@ fn band(g: &mut Grundriss, r: [f64; 4], kante: f64, names: [&'static str; 2], mx
         return;
     }
     let mid = (r[0] + r[2]) * 0.5;
-    let doors = [(mx.0 + 0.6, INNENTUER), (mx.1 - 0.6, INNENTUER)];
+    let breit = g.m.innentuer;
+    let rand = breit * 0.5 + 0.15;
+    let doors = [(mx.0 + rand, breit), (mx.1 - rand, breit)];
     g.wand_x(kante, r[0], r[2], P, &doors, PARTITION);
     g.wand_z(mid, r[1], r[3], P, PARTITION);
     g.raum(names[0], [r[0], r[1], mid, r[3]]);
@@ -167,7 +175,7 @@ fn band(g: &mut Grundriss, r: [f64; 4], kante: f64, names: [&'static str; 2], mx
 
 /// The flight from level [lv] up to the next: solid steps along one side wall.
 fn lauf(g: &mut Grundriss, t: &Treppe, lv: usize) {
-    let (x0, x1) = Treppe::seite(lv, g.breite);
+    let (x0, x1) = t.seite(lv, g.breite);
     let base = g.oy + SLAB;
     for i in 0..t.n {
         let top = base + (i + 1) as f64 * t.rise;
@@ -207,10 +215,10 @@ fn gelaender(g: &mut Grundriss, t: &Treppe, lv: usize, h0: f64, h1: f64) {
 fn fenster(g: &mut Grundriss, stil: Stil, z: f64, tuer: Option<f64>) {
     let (y0, y1) = (g.y0(), g.y1());
     let (bruestung, sturz, breit, abstand): (f64, f64, f64, f64) = match stil {
-        Stil::Kammer => (1.1, 2.0, 0.8, 2.6),
-        Stil::Altbau => (0.8, 2.6, 1.1, 1.9),
-        Stil::Glas => (0.1, 2.6, 2.4, 2.8),
-        _ => (0.8, 2.2, 1.3, 2.3),
+        Stil::Kammer => (1.1, 2.4, 1.1, 3.0),
+        Stil::Altbau => (0.8, 3.0, 1.3, 2.3),
+        Stil::Glas => (0.1, 3.0, 2.9, 3.4),
+        _ => (0.8, 2.6, 1.6, 2.8),
     };
     let (sill, head) = (y0 + bruestung, (y0 + sturz).min(y1 - 0.1));
     let (a, c) = (T, g.breite - T);
@@ -222,7 +230,7 @@ fn fenster(g: &mut Grundriss, stil: Stil, z: f64, tuer: Option<f64>) {
         })
         .collect();
     if let Some(tx) = tuer {
-        let (l, r) = (tx - TUER * 0.5, tx + TUER * 0.5);
+        let (l, r) = (tx - g.m.tuer * 0.5, tx + g.m.tuer * 0.5);
         cuts.retain(|c| c.1 < l - 0.3 || c.0 > r + 0.3);
         cuts.push((l, r, true));
         cuts.sort_by(|p, q| p.0.total_cmp(&q.0));
@@ -231,7 +239,7 @@ fn fenster(g: &mut Grundriss, stil: Stil, z: f64, tuer: Option<f64>) {
     for (l, r, door) in cuts {
         g.b([at, y0, z], [l, y1, z + T], WALL);
         if door {
-            g.b([l, y0 + 2.2, z], [r, y1, z + T], WALL);
+            g.b([l, y0 + g.m.tuer_h, z], [r, y1, z + T], WALL);
         } else {
             g.b([l, y0, z], [r, sill, z + T], WALL);
             g.b([l, sill, z], [r, head, z + T], GLASS);
@@ -244,6 +252,7 @@ fn fenster(g: &mut Grundriss, stil: Stil, z: f64, tuer: Option<f64>) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::masse::MASSE;
     use super::super::wohnung::{adresse, zuschnitt};
     use super::*;
 
@@ -252,7 +261,7 @@ mod tests {
         for text in ["altstadt/h@1,2#0.2", "haeuser/h@5,5#0.3", "slums/h@0,9#0.2"] {
             let z = zuschnitt(&adresse(text).unwrap());
             assert!(z.ganz && z.etagen >= 2, "{text}");
-            let g = plan(&z, 6.5, 11.5);
+            let g = plan(&z, 6.5, 11.5, &MASSE);
             assert!(g.breite >= 6.5 && g.tiefe >= 11.5);
             for lv in 1..z.etagen {
                 let floor = lv as f64 * g.hoehe + SLAB;

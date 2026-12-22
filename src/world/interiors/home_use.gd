@@ -41,6 +41,7 @@ func _init() -> void:
 	hint = ActionPrompt.use_key("MoebelHinweis", func() -> String: return _verb)
 	_marker = HomeUseAim.marker()
 	add_child(_marker)
+	add_to_group(EscapeChain.GROUP)
 
 
 func _physics_process(_delta: float) -> void:
@@ -194,3 +195,11 @@ func _stand_up(av: AvatarController, tell: bool) -> void:
 			av.global_position = HomeUseLook.stand_point(node)
 	if tell:
 		use_requested.emit(uid)
+
+
+## Esc / pad B while seated: stands up like F ([EscapeChain]).
+func escape_close() -> bool:
+	if _seat_uid.is_empty():
+		return false
+	_stand_up(avatar_source.call(), true)
+	return true

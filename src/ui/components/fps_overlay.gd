@@ -7,6 +7,7 @@ extends Label
 const INTERVAL: float = 0.25
 const GOOD_FPS: int = 55
 const OK_FPS: int = 30
+const GROUP := &"fps_overlay"
 
 var _elapsed: float = 0.0
 
@@ -21,7 +22,15 @@ func _ready() -> void:
 	add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
 	add_theme_constant_override("outline_size", 3)
 	Settings.changed.connect(_on_settings_changed)
+	add_to_group(GROUP)
 	_update_visibility()
+
+
+## Moves the display down by [param top] px, below a bar that sits in the top right
+## (map editor); 0 = back to the corner. Called through the group [constant GROUP].
+func dodge(top: float) -> void:
+	offset_top = 4.0 + top
+	offset_bottom = 16.0 + top
 
 
 ## Reapplies visibility only when the display section changed.

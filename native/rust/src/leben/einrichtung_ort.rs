@@ -51,6 +51,24 @@ fn teil_von(stand: &WohnungStand, aktion: &Value) -> String {
         .unwrap_or_default()
 }
 
+/// A wall piece from another room (template, package) moved onto the wall it names.
+pub fn an_seine_wand(spec: RaumSpec, mut a: Value) -> Value {
+    let teil = a["teil"].as_str().unwrap_or("");
+    let Some(def) = kat::moebel_by_id(teil).filter(|d| d.montage == "wand") else {
+        return a;
+    };
+    let abstand = (def.tiefe * 0.5 + WAND_ABSTAND).max(0.03);
+    let (rx, rz) = (spec.breite * 0.5 - abstand, spec.tiefe * 0.5 - abstand);
+    match a["wand"].as_str().unwrap_or("") {
+        "-x" => a["x"] = json!(-rx),
+        "+x" => a["x"] = json!(rx),
+        "-z" => a["z"] = json!(-rz),
+        "+z" => a["z"] = json!(rz),
+        _ => {}
+    }
+    a
+}
+
 /// Side, turn and spot on the wall nearest to (`x`, `z`).
 fn an_wand(def: &MoebelDef, spec: RaumSpec, x: f64, z: f64) -> Vec<(&'static str, Value)> {
     let (rx, rz) = (spec.breite * 0.5, spec.tiefe * 0.5);

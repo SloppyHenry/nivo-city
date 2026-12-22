@@ -27,7 +27,7 @@ var daylight := BuildDaylight.new()
 var generated_count := 0
 var game: GameSession
 var last_switch_ms := 0.0
-## Editor preview: on foot at the camera point instead of in a car; B/Esc goes back.
+## Editor preview ([BuildPreview]): on foot or from above at the edit spot; B/Esc go back.
 var preview := false
 
 var _world: World
@@ -81,6 +81,7 @@ func _setup() -> void:
 
 func _build_nodes() -> void:
 	cam = BuildCamera.new()
+	cam.fit_map(map)
 	BuildSceneNodes.add(_scene3d, cam, "BuildCamera")
 	var buildings := _scene3d.get_node("Buildings") as CityBuildings
 	generated_count = buildings.placements.size()
@@ -189,7 +190,7 @@ func enter_play() -> void:
 	if mode == BuildSwitch.Mode.SPIELEN:
 		return
 	var t0 := Time.get_ticks_usec()
-	var spot := cam.target
+	var spot := BuildPreview.spot(self) if preview else cam.target
 	terrain.flush()
 	maps.save_now()
 	daylight.set_on(false)
@@ -208,8 +209,7 @@ func enter_play() -> void:
 	_start_cam.jump_to(Vector3(spot.x, 0.0, spot.y))
 	_start_cam.make_current()
 	if preview:
-		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.FUSS)
-		_hint.text = BuildWiring.PREVIEW_HINT
+		BuildPreview.start(self, spot)
 	else:
 		BuildPlayer.put_car(map, _life, _drive, _modes, spot)
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -225,6 +225,7 @@ func _set_play_processing(on: bool) -> void:
 func _set_play_hud(on: bool) -> void:
 	if _world == null:
 		return
+	BuildCalm.apply(self, not on)
 	var mm := _world.find_child("Minimap", true, false) as CanvasItem
 	if mm != null:
 		mm.visible = on
@@ -261,6 +262,7 @@ func _process(delta: float) -> void:
 	terrain.process()
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
+	BuildCalm.rest(self, _life)
 	roads.process()
 	houses.process()
 	visuals.update(cam.height)

@@ -17,6 +17,7 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 	)
 	interiors.home.left.connect(interiors.editor.close)
 	var use := _use(interiors, client, hud)
+	EscapeChain.hook(interiors.editor, _editor_escape.bind(interiors.editor))
 	_visit(interiors, client, hud)
 	client.home_received.connect(
 		func(owner: String, stand: Dictionary) -> void:
@@ -148,3 +149,15 @@ static func _wire_flats(flats: InteriorFlats, client: GameClient) -> void:
 			if code == FlatDesk.ERR_FLAT:
 				flats.show_message(text)
 	)
+
+
+## Esc / pad B in the editor (or its photo mode) does what the editor's own Esc does.
+static func _editor_escape(editor: HomeEditor) -> bool:
+	if not editor.active:
+		return false
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	editor.input.handle(esc)
+	return true

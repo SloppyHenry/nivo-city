@@ -4,8 +4,8 @@ extends InteriorGeneratedModel
 ## ([code]InteriorPlanNative.flat[/code], `interior/grundriss.rs`). Local frame: entrance
 ## door in the front wall at z = 0 (outward -z), the windows at the back.
 
-const FLAT_FILL := 1.4
-const FLAT_REACH := 7.5
+const FLAT_FILL := 1.6
+const FLAT_REACH := 9.5
 ## Role of the ceiling slab (`layout::CEILING`); kept apart so the furnishing editor can hide it.
 const ROLE_CEILING := 2
 

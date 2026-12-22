@@ -59,16 +59,23 @@ static func door_of(r: InteriorRoom, house_id: String) -> Dictionary:
 	var upper := r.floors() - 1
 	for step: int in upper:
 		var stock := 1 + (h + step) % upper
-		var doors := unit_doors(r.model, stock)
+		var doors := FlatDoors.of(r.model, stock)
 		if doors.is_empty():
 			continue
-		doors.sort_custom(
-			func(a: Dictionary, b: Dictionary) -> bool: return str(a["einheit"]) < str(b["einheit"])
-		)
 		var d: Dictionary = doors[(h / upper) % doors.size()].duplicate()
 		d["stock"] = stock
 		return d
 	return {}
+
+
+## The closed entrance door of apartment [r], seen from inside; it also blocks the opening.
+static func add_leaf(r: InteriorRoom) -> void:
+	var into := -r.door_outward()
+	var at := r.door_point() + into * 0.1
+	at.y = 0.0  # apartment models have their floor at the origin, unlike buildings
+	var leaf := FlatDoors.home_leaf(at, into)
+	leaf.name = "Wohnungstuer"
+	r.add_child(leaf)
 
 
 ## The apartment's own elevator: a cabin in the door opening, doors facing the room.

@@ -32,6 +32,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_to_group(MouseCapture.OVERLAY_GROUP)
+	add_to_group(EscapeChain.GROUP)
 	var dim := ColorRect.new()
 	dim.color = Color(NeonPalette.NIGHT_SKY, 0.60)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -91,6 +92,14 @@ func close() -> void:
 		return
 	visible = false
 	closed.emit()
+
+
+## Esc / pad B while open: closes ([EscapeChain]).
+func escape_close() -> bool:
+	if not visible:
+		return false
+	close()
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:

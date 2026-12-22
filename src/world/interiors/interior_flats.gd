@@ -12,15 +12,12 @@ signal house_wanted(house_id: String)
 signal flat_changed(address: String, plan_min: Vector2)
 
 const REACH := 1.6
-const FADE := 0.3
+const FADE := 0.2
 const LOAD_TIMEOUT_MS := 15000
 ## The plan reaches this far beyond the unit, so the windows sit outside the facade.
 const DEPTH_EXTRA := 1.2
 ## Arrival this far behind the door, so the camera has room between figure and door.
 const STEP_IN := 1.2
-const PLATE_FREE := NeonPalette.NEON_CYAN
-const PLATE_MINE := NeonPalette.NEON_GREEN
-const PLATE_TAKEN := NeonPalette.NEON_PINK
 
 var my_id := ""
 ## House id -> the server's `wohnungen` of that house.
@@ -192,7 +189,7 @@ func key(code: String, d: Dictionary, body: Node3D) -> bool:
 func enter(d: Dictionary, body: Node3D) -> void:
 	busy = true
 	var r := _streamer.room_of(int(d["site"]))
-	var leaf := _leaf_of(r, int(d["nr"])) if not d.has("welt") else null
+	var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) if not d.has("welt") else null
 	if leaf != null:
 		await FlatDoors.swing(leaf, true).finished
 	await _fade_to(1.0)
@@ -222,10 +219,7 @@ func enter(d: Dictionary, body: Node3D) -> void:
 		await get_tree().process_frame
 	var flat := _streamer.room_of(site)
 	if flat != null:
-		var inner := FlatDoors.leaf(
-			door_local + Vector3(0, 0.25, 0.1), Vector3.BACK, 1.0, "", PLATE_FREE
-		)
-		flat.add_child(inner)
+		flat.add_child(FlatDoors.home_leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK))
 		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
 		InteriorHome._face(body, atan2(rein.x, rein.z))
 	flat_changed.emit(address, entry["min"] as Vector2)
@@ -261,34 +255,30 @@ func leave(body: Node3D) -> void:
 	busy = false
 
 
-## Door leaves with number plates on a floor of a generated building (towers have their own).
+## Number plates on the current floor in the colour of their owner: on the leaves of an
+## authored tower, on leaves of their own in a generated building.
 func _decorate(r: InteriorRoom, house_id: String, doors: Array[Dictionary]) -> void:
-	var node_name := "Wohnungstueren%d" % r.current_floor
-	if not r.model is InteriorGeneratedModel or r.has_node(node_name):
+	var generated := r.model is InteriorGeneratedModel
+	var holder_name := "Wohnungstueren%d" % r.current_floor
+	if generated and r.has_node(holder_name):
 		return
-	for n: Node in r.find_children("Wohnungstueren*", "", false, false):
-		n.queue_free()
-	var holder := Node3D.new()
-	holder.name = node_name
-	var flats: Dictionary = houses.get(house_id, {})
+	var holder := Node3D.new() if generated else null
 	for d: Dictionary in doors:
-		var addr := FlatDoors.address(house_id, r.current_floor, int(d["nr"]))
-		var plate := PLATE_FREE
-		if flats.has(addr):
-			var mine := str((flats[addr] as Dictionary).get("besitzer_id", "")) == my_id
-			plate = PLATE_MINE if mine else PLATE_TAKEN
-		var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
 		var label := "%d.%d" % [r.current_floor, int(d["nr"])]
-		holder.add_child(FlatDoors.leaf(pos, d["rein"], 1.25, label, plate))
-	r.add_child(holder)
-
-
-func _leaf_of(r: InteriorRoom, nr: int) -> Node3D:
-	var holder := r.get_node_or_null("Wohnungstueren%d" % r.current_floor) if r != null else null
-	if holder == null:
-		return null
-	var label := "%d.%d" % [r.current_floor, nr]
-	return holder.get_node_or_null("Tuer_" + label.replace(".", "_")) as Node3D
+		var addr := FlatDoors.address(house_id, r.current_floor, int(d["nr"]))
+		var plate := FlatInfo.plate(houses.get(house_id, {}), addr, my_id)
+		if generated:
+			var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
+			holder.add_child(FlatDoors.leaf(pos, d["rein"], FlatDoors.HALL_WIDTH, label, plate))
+			continue
+		var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
+		if leaf != null:
+			leaf.set_plate(plate)
+	if generated:
+		for n: Node in r.find_children("Wohnungstueren*", "", false, false):
+			n.queue_free()
+		holder.name = holder_name
+		r.add_child(holder)
 
 
 func _fade_to(alpha: float) -> void:

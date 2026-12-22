@@ -54,38 +54,41 @@ pub struct RaumSpec {
     pub tuer_z: f64,
 }
 
+/// The authored homes, built larger than real rooms like the generated flats
+/// (`interior/masse.rs`). Their models carry the same numbers (`tests/unit/test_room_scale.gd`);
+/// after a change stored furnishings need a new step in `umbau.rs`.
 pub const RAEUME: &[RaumSpec] = &[
     RaumSpec {
         typ: "innen/wohnen/einzimmer",
-        breite: 5.0,
-        tiefe: 7.0,
-        hoehe: 2.6,
-        tuer_x: -1.5,
-        tuer_z: -3.5,
+        breite: 7.0,
+        tiefe: 9.0,
+        hoehe: 3.6,
+        tuer_x: -2.5,
+        tuer_z: -4.5,
     },
     RaumSpec {
         typ: "innen/wohnen/wg_zimmer",
-        breite: 4.0,
-        tiefe: 4.0,
-        hoehe: 2.6,
-        tuer_x: 1.0,
-        tuer_z: -2.0,
+        breite: 5.5,
+        tiefe: 5.5,
+        hoehe: 3.6,
+        tuer_x: 1.75,
+        tuer_z: -2.75,
     },
     RaumSpec {
         typ: "innen/wohnen/loft",
-        breite: 8.0,
-        tiefe: 10.0,
+        breite: 11.0,
+        tiefe: 13.0,
         hoehe: 4.0,
-        tuer_x: 3.0,
-        tuer_z: -5.0,
+        tuer_x: 4.5,
+        tuer_z: -6.5,
     },
     RaumSpec {
         typ: "innen/wohnen/penthouse",
-        breite: 10.0,
-        tiefe: 15.0,
-        hoehe: 3.0,
-        tuer_x: 4.0,
-        tuer_z: -7.5,
+        breite: 13.0,
+        tiefe: 18.0,
+        hoehe: 3.8,
+        tuer_x: 5.5,
+        tuer_z: -9.0,
     },
 ];
 
@@ -759,7 +762,8 @@ pub fn raum(typ: &str) -> RaumSpec {
 
 /// Starter "ranzige Spilunke" items as `(teil, x, y, z, rot, wand)`: only the shabbiest
 /// `_schrott` pieces, with a small bathroom (see [`start_waende`]) and a mirror over the sink.
-/// Everything sits on the side away from the entrance (`s`), the kitchen on the other wall.
+/// Everything sits on the side away from the entrance (`s`), the kitchen on the other wall;
+/// only the bare minimum, all against the walls, so the room has clear walkways.
 pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'static str)> {
     let r = raum(typ);
     let (rx, rz) = (r.breite * 0.5, r.tiefe * 0.5);
@@ -770,7 +774,14 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
     } else {
         (3, "-x", 1, "+x")
     };
+    // The lamp stands by the kitchen wall; in the smallest room that spot belongs to the door.
+    let lampe = if rz >= 3.0 {
+        (-s * (rx - 0.3), -0.65)
+    } else {
+        (s * (rx - 1.6), -rz + 1.0)
+    };
     let mut out = vec![
+        ("lampe_schrott", lampe.0, BODEN_Y, lampe.1, 0, ""),
         (
             "toilette_schrott",
             s * (rx - 0.35),
@@ -804,7 +815,6 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
             2,
             "",
         ),
-        ("lampe_schrott", s * (rx - 1.6), BODEN_Y, -rz + 1.0, 0, ""),
         ("herd_schrott", -s * (rx - 0.33), BODEN_Y, 0.0, rot_o, ""),
         ("spuele_schrott", -s * (rx - 0.33), BODEN_Y, 0.66, rot_o, ""),
         (
@@ -827,24 +837,9 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
         ),
     ];
     if rz >= 3.0 {
+        // Larger rooms get a sofa and a bin in the corner; the middle stays free to walk.
         out.extend([
             ("sofa_schrott", s * (rx - 0.45), BODEN_Y, 0.2, rot_s, ""),
-            (
-                "pc_monitor_crt_schrott",
-                s * (rx - 2.0),
-                BODEN_Y,
-                0.2,
-                rot_o,
-                "",
-            ),
-            (
-                "pizzakarton_bier_schrott",
-                s * (rx - 1.2),
-                BODEN_Y,
-                0.9,
-                0,
-                "",
-            ),
             (
                 "muelleimer_schrott",
                 -s * (rx - 0.3),
@@ -858,13 +853,19 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
     out
 }
 
-/// Inner walls of the starter bathroom as `(x0, z0, x1, z1, art, tuer)`: a corner of 1.5 m by
-/// 1.9 m at the far end, on the side away from the entrance, with a shabby door.
+/// Inner walls of the starter bathroom as `(x0, z0, x1, z1, art, tuer)`: a corner at the
+/// far end, on the side away from the entrance, with a shabby door.
 pub fn start_waende(typ: &str) -> Vec<(f64, f64, f64, f64, &'static str, &'static str)> {
     let r = raum(typ);
     let (rx, rz) = (r.breite * 0.5, r.tiefe * 0.5);
     let s = if r.tuer_x > 0.0 { -1.0 } else { 1.0 };
-    let (bx, bz) = (s * (rx - 1.5), rz - 1.9);
+    // The one-room flat has its own niche of 2 m by 2 m around the bathroom.
+    let (breit, tief) = if typ.ends_with("einzimmer") {
+        (1.5, 1.9)
+    } else {
+        (2.1, 2.5)
+    };
+    let (bx, bz) = (s * (rx - breit), rz - tief);
     vec![
         (bx, bz, bx, rz, "voll", ""),
         (bx, bz, s * rx, bz, "tuer", "tuer_schrott"),

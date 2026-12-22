@@ -17,7 +17,8 @@ const EYE_AHEAD := 0.12
 const DIST_MIN := 2.0
 const DIST_MAX := 8.0
 const DIST_START := 4.5
-const INDOOR_DIST_MAX := 2.5
+## Rooms are built larger than life (`interior/masse.rs`), so this fits between the walls.
+const INDOOR_DIST_MAX := 3.2
 const ZOOM_STEP := 0.5
 ## Look-at point above the figure's feet.
 const PIVOT_HEIGHT := 1.4
@@ -84,7 +85,9 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 		_follow_eyes(pivot)
 		return
 	var back := -view_direction()
-	var indoors := walls != null and walls.blocks(pivot)
+	# Apartments lie below the map: the houses above them are no walls there.
+	var below := pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
+	var indoors := below or (walls != null and walls.blocks(pivot))
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
 	var free := wanted if indoors else free_distance(pivot, back, wanted, lots)
 	if not indoors:

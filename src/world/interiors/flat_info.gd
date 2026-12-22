@@ -31,6 +31,14 @@ static func of(address: String, house_flats: Dictionary, my_id: String) -> Dicti
 	return out
 
 
+## Colour of the number plate of apartment [param address]: free, own or somebody else's.
+static func plate(house_flats: Dictionary, address: String, my_id: String) -> Color:
+	if not house_flats.has(address):
+		return NeonPalette.NEON_CYAN
+	var owner_id := str((house_flats[address] as Dictionary).get("besitzer_id", ""))
+	return NeonPalette.NEON_GREEN if owner_id == my_id else NeonPalette.NEON_PINK
+
+
 ## May the player walk in? NPC homes can be viewed, own ones once nobody else lives there.
 static func can_enter(info: Dictionary) -> bool:
 	match str(info.get("wer", NPC)):

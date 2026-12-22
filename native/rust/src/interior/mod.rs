@@ -6,5 +6,6 @@ mod grid;
 pub mod grundriss;
 mod haus;
 pub mod layout;
+pub mod masse;
 mod node;
 pub mod wohnung;

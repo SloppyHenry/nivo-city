@@ -41,17 +41,6 @@ impl Stil {
         }
     }
 
-    /// Room height (m).
-    pub fn hoehe(self) -> f64 {
-        match self {
-            Stil::Kammer => 2.6,
-            Stil::Platte => 2.75,
-            Stil::Altbau => 3.4,
-            Stil::Haus => 2.9,
-            Stil::Glas => 3.2,
-        }
-    }
-
     /// CR per square metre.
     fn qm_preis(self) -> f64 {
         match self {
@@ -126,7 +115,7 @@ pub fn adresse(text: &str) -> Option<Adresse> {
     })
 }
 
-/// The cut of an apartment, before it is fitted to the real space.
+/// The nominal cut of an apartment, before it is scaled (`masse.rs`) and fitted to the space.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Zuschnitt {
     pub stil: Stil,
@@ -147,7 +136,8 @@ pub struct Zuschnitt {
     pub teilung: Vec<f64>,
 }
 
-pub const FLUR: f64 = 1.3;
+/// Nominal depth of the cross hall (built: `masse.rs`).
+const FLUR: f64 = 1.3;
 
 pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
     let stil = Stil::von_gruppe(a.gruppe());

@@ -16,6 +16,7 @@ const MAP_MENU: Array = [
 	["Hier starten", "Umschalt+B", "here"],
 	["Veröffentlichen …", "", "publish"],
 	["Tag / Nacht", "T", "daylight"],
+	["Wetter im Editor", "", "weather"],
 	["Ansicht …", "V", "views"],
 ]
 
@@ -51,7 +52,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	row.add_child(redo)
 	BuildDockLayout.spacer(row)
 	var prev := BuildDockLayout.pill(&"video", "Vorschau", false, cb["preview"] as Callable)
-	prev.tooltip_text = "Vorschau aus der Vogelsicht (F5)"
+	prev.tooltip_text = "Vorschau an der Bearbeitungsstelle (F5) · Tab: Avatar oder Vogelperspektive"
 	row.add_child(prev)
 	var play := BuildDockLayout.pill(&"play", "Spiel starten", true, cb["play"] as Callable)
 	play.tooltip_text = "Spielen (B)"

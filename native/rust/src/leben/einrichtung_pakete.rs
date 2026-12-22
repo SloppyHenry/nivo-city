@@ -86,6 +86,7 @@ pub fn vorlage(id: &str) -> Option<Vorlage> {
         boden: p.3.to_string(),
         moebel,
         waende: Vec::new(),
+        masse: super::umbau::STAND_MASSE,
     })
 }
 
