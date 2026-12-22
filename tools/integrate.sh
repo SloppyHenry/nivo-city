@@ -8,6 +8,7 @@
 #                                     .claude/worktrees/_integration, regenerate data, run the checks
 #   tools/integrate.sh live [br...]   build, and if everything is green ship at once (the normal way)
 #   tools/integrate.sh ship [--yes]   main = last green integration, push, clean up
+#   tools/integrate.sh clean          delete finished ready/* branches and folders (ship does it too)
 #   tools/integrate.sh play           optional: start the game from the integration folder
 #
 # Works the same for any agent or person: plain git, plain shell.
@@ -205,6 +206,32 @@ cmd_build() {
   esac
 }
 
+# Deletes every ready/* branch that is completely in origin/main, with its folder. Left alone:
+# task/* (may just have started), folders with uncommitted files, folders a program works in
+# (the next run gets them). Name and commit go to a log, so a branch can be restored.
+cmd_clean() {
+  local b d sha cwds log="$TREES/_cleaned.log"
+  cwds="$(lsof -a -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"
+  [ -n "$cwds" ] || { echo "NOTE: cannot see running programs, nothing cleaned"; return 0; }
+  while read -r b; do
+    [ -n "$b" ] || continue
+    sha="$(git rev-parse "refs/heads/$b")"
+    git merge-base --is-ancestor "$sha" origin/main || continue
+    d="$(tree_of "$b")"
+    if [ -n "$d" ]; then
+      case "$d" in "$TREES"/*) ;; *) echo "NOTE: $b kept, checked out in $d"; continue ;; esac
+      if dirty "$d"; then echo "NOTE: $b kept, uncommitted files in $d"; continue; fi
+      if awk -v d="$d" '$0==d || index($0, d "/")==1 {f=1} END {exit !f}' <<<"$cwds"; then
+        echo "NOTE: $b kept, a program works in $d"; continue
+      fi
+      git worktree remove "$d" || { echo "NOTE: $b kept, folder not removable"; continue; }
+    fi
+    echo "$(date '+%F %T') $b $sha" >>"$log"
+    git branch -q -D "$b" && say "cleaned $b"
+  done < <(git for-each-ref --format='%(refname:short)' refs/heads/ready/)
+  return 0
+}
+
 cmd_live() {
   cmd_build "$@"  # ends the script if not green
   grep -q '^merged:  none' "$REPORT" && die "nothing to ship"
@@ -248,13 +275,7 @@ cmd_ship() {
   else
     git branch -f main "$INT_BRANCH"
   fi
-  local b d
-  for b in $(awk '/^merged:/{for(i=2;i<=NF;i++)print $i}' "$REPORT"); do
-    case "$b" in ready/*) ;; *) continue ;; esac
-    d="$(tree_of "$b")"
-    [ -n "$d" ] && git worktree remove --force "$d"
-    git branch -q -D "$b"
-  done
+  cmd_clean
   git worktree remove --force "$INT"
   say "shipped $(git rev-parse --short main)"
 }
@@ -265,7 +286,8 @@ case "${1:-status}" in
   status) cmd_status ;;
   build) shift; cmd_build "$@" ;;
   live) shift; cmd_live "$@" ;;
+  clean) fetch; cmd_clean ;;
   play) cmd_play ;;
   ship) shift; cmd_ship "$@" ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
