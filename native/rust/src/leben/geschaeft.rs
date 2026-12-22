@@ -284,8 +284,8 @@ pub fn kaufen_bei(
     }
     let text = match (ware.art.as_str(), kosten) {
         ("kleidung", 0) => format!("{} angezogen", ware.name),
-        ("gegenstand", _) => format!("{} × {} für {} CR", menge, ware.name, kosten),
-        _ => format!("{} für {} CR", ware.name, kosten),
+        ("gegenstand", _) => format!("{} × {} für {} Gelt", menge, ware.name, kosten),
+        _ => format!("{} für {} Gelt", ware.name, kosten),
     };
     Ok(Kauf {
         kosten,

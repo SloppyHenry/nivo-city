@@ -206,7 +206,7 @@ pub fn einstellen(
         return Err("Diese Art von Auftrag gibt es nicht");
     }
     if !(MIN_LOHN..=MAX_LOHN).contains(&lohn) {
-        return Err("Der Lohn muss zwischen 1 und 100000 CR liegen");
+        return Err("Der Lohn muss zwischen 1 und 100000 Gelt liegen");
     }
     if !(1..=MAX_TAGE).contains(&tage) {
         return Err("Die Laufzeit muss zwischen 1 und 14 Tagen liegen");
@@ -330,7 +330,7 @@ fn bestaetigen(m: &mut Markt, id: &str, wer: &str) -> Result<Vec<Folge>, &'stati
 fn lohn_auszahlen(a: &Auftrag, wie: &str) -> Folge {
     let netto = nach_gebuehr(a.lohn);
     let text = format!(
-        "„{}“ {wie}: {netto} CR für dich ({} CR Marktgebühr).",
+        "„{}“ {wie}: {netto} Gelt für dich ({} Gelt Marktgebühr).",
         a.titel,
         a.lohn - netto
     );
@@ -369,13 +369,13 @@ fn teilen(a: &Auftrag) -> Vec<Folge> {
         "auftrag_geteilt",
         0,
         format!(
-            "„{}“ wurde zweimal abgelehnt: der Lohn wird geteilt, {nehmer} CR für dich.",
+            "„{}“ wurde zweimal abgelehnt: der Lohn wird geteilt, {nehmer} Gelt für dich.",
             a.titel
         ),
     )];
     let zurueck = a.lohn / 2;
     let text = format!(
-        "„{}“ ist nach der zweiten Ablehnung geschlossen: {zurueck} CR sind wieder bei dir.",
+        "„{}“ ist nach der zweiten Ablehnung geschlossen: {zurueck} Gelt sind wieder bei dir.",
         a.titel
     );
     out.push(if zurueck > 0 {
@@ -413,7 +413,7 @@ fn zurueckziehen(
         "treuhand_zurueck",
         0,
         format!(
-            "„{}“ ist zurückgezogen, {} CR sind wieder bei dir.",
+            "„{}“ ist zurückgezogen, {} Gelt sind wieder bei dir.",
             a.titel, a.lohn
         ),
     )];
@@ -438,7 +438,7 @@ pub fn aufraeumen(m: &mut Markt, jetzt: i64) -> Vec<Folge> {
                 "treuhand_zurueck",
                 0,
                 format!(
-                    "„{}“ ist abgelaufen, {} CR sind wieder bei dir.",
+                    "„{}“ ist abgelaufen, {} Gelt sind wieder bei dir.",
                     a.titel, a.lohn
                 ),
             ));
