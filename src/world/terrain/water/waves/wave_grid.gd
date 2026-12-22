@@ -97,11 +97,14 @@ func mask_points(focus: Vector2) -> PackedVector2Array:
 ## Mask bytes (255 = water of the field's level, 0 = edge) from packed water samples
 ## ([WaterQuery.at_many], [param stride] floats each). Sets [member level] from the sample
 ## nearest to [param focus]; NaN without water.
-func build_mask(samples: PackedFloat32Array, stride: int, focus: Vector2) -> PackedByteArray:
+## A known [param at_level] (water right at the player) wins over the samples.
+func build_mask(
+	samples: PackedFloat32Array, stride: int, focus: Vector2, at_level := NAN
+) -> PackedByteArray:
 	var n := mask_size * mask_size
 	var out := PackedByteArray()
 	out.resize(n)
-	level = _level_near(samples, stride, focus)
+	level = at_level if not is_nan(at_level) else _level_near(samples, stride, focus)
 	if is_nan(level) or samples.size() < n * stride:
 		return out
 	for i: int in n:

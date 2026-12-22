@@ -69,3 +69,15 @@ vec2 rain_rings(vec2 p, float dist) {
 	vec2 s = rain_layer(p, rain * 0.8, 0.0) + rain_layer(p + 0.27, rain * 0.6, 17.0);
 	return s * near;
 }
+
+// Foam of splashes broken into flakes: a threshold on fine noise, never more than a quarter
+// of the surface covered, so it never lies on the water like a sheet.
+float foam_flakes(vec2 p, float foam) {
+	if (foam <= 0.02) {
+		return 0.0;
+	}
+	vec2 c = floor(p * 16.0);
+	float n = wave_hash(c) * 0.6 + wave_hash(floor(p * 5.0) + 7.3) * 0.4;
+	float cover = min(foam * 0.35, 0.25);
+	return n < cover ? 0.5 : 0.0;
+}

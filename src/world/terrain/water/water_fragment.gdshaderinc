@@ -41,7 +41,7 @@ void fragment() {
 	float seam = has_bed ? smoothstep(0.0, 0.06, deep) * (1.0 - smoothstep(0.08, 0.3, deep)) : 0.0;
 	float white = grade * smoothstep(0.45, 0.85, froth);
 	float foam = clamp(seam * smoothstep(0.3, 0.8, froth) * 0.35 * (1.0 - calm) + white, 0.0, 0.8);
-	foam = max(foam, smoothstep(0.35, 1.0, moved.z) * 0.25);
+	foam = max(foam, foam_flakes(world.xz, moved.z));
 
 	NORMAL = n;
 	ALBEDO = mix(deep_color * 0.5, foam_color, foam);

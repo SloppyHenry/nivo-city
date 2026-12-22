@@ -44,6 +44,8 @@ var _quiet := QUIET_S
 var _mask_wait := 0.0
 var _look_wait := 0.0
 var _drift := Vector2.ZERO
+var _modes: Node = null
+var _modes_next := 0
 
 
 func _ready() -> void:
@@ -166,7 +168,11 @@ func refresh_mask(focus: Vector2) -> void:
 	var samples: PackedFloat32Array = (
 		sample_fn.call(pts) if sample_fn.is_valid() else WaterQuery.at_many(pts)
 	)
-	var bytes := grid.build_mask(samples, WaterQuery.STRIDE, focus)
+	var here := NAN
+	if not sample_fn.is_valid():
+		var w := WaterQuery.at(focus)
+		here = w.level if w.wet() else NAN
+	var bytes := grid.build_mask(samples, WaterQuery.STRIDE, focus, here)
 	var img := Image.create_from_data(grid.mask_size, grid.mask_size, false, Image.FORMAT_L8, bytes)
 	mask_img = img
 	if _mask.get_width() == grid.mask_size:
@@ -184,9 +190,13 @@ func refresh_mask(focus: Vector2) -> void:
 		_quiet = 0.0
 
 
+## The own figure or car while it is in or near the water, else the camera.
 func _focus() -> Variant:
 	if focus_override != null:
 		return focus_override
+	var own: Variant = _player_spot()
+	if own != null and WaterQuery.at(own as Vector2).wet():
+		return own
 	var vp := get_viewport()
 	var cam := vp.get_camera_3d() if vp != null else null
 	if cam == null:
@@ -212,6 +222,20 @@ func _publish_rain() -> void:
 		RenderingServer.global_shader_parameter_set(
 			&"wave_info", Vector4(0.0, _rain(), grid.texel(), 0.0)
 		)
+
+
+func _player_spot() -> Variant:
+	if _modes == null or not is_instance_valid(_modes):
+		# Searching the tree is dear: at most once a second.
+		var now := Time.get_ticks_msec()
+		var vp := get_viewport()
+		if vp == null or now < _modes_next:
+			return null
+		_modes_next = now + 1000
+		_modes = vp.find_child("PlayerModeSwitch", true, false) as Node
+		if _modes == null:
+			return null
+	return _modes.call(&"spot")
 
 
 ## Rain on the water 0..1: none while it snows.

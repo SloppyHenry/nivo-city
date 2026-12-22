@@ -15,7 +15,8 @@ uniform float texels = 256.0;
 // c² of the wave equation (≤ 0.5 stays stable) and loss per step.
 uniform float speed = 0.45;
 uniform float damping = 0.985;
-uniform float foam_fade = 0.97;
+// About 1 s of foam at 30 steps per second.
+uniform float foam_fade = 0.9;
 uniform vec4 drops[16];
 uniform int drop_count = 0;
 
@@ -56,7 +57,8 @@ void fragment() {
 			vec2 off = (UV - d.xy) / max(d.z, px.x);
 			float g = exp(-dot(off, off) * 2.0);
 			next -= d.w * g;
-			foam = max(foam, clamp(abs(d.w) * 6.0, 0.0, 1.0) * g);
+			// Only real splashes foam (bursts, not the steady push of a body).
+			foam = max(foam, clamp((abs(d.w) - 0.04) * 10.0, 0.0, 1.0) * g);
 		}
 		// Waves fade out towards the edge of the field instead of bouncing off it.
 		vec2 e = min(UV, 1.0 - UV);
