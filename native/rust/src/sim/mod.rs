@@ -28,6 +28,7 @@ pub mod crowd_groups;
 pub mod crowd_hit;
 pub mod crowd_hold;
 pub mod crowd_kerb;
+pub mod crowd_kinds;
 pub mod crowd_math;
 pub mod crowd_meet;
 #[cfg(test)]

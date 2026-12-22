@@ -25,9 +25,10 @@ const KINDS: Array[String] = [
 	"Wohnhaus",
 	"Gebäude",
 	"Tür",
-	"Kneipentür"
+	"Kneipentür",
+	"Club"
 ]
-const WANTED: Array[int] = [0, 1, 2, 12, 13, 14]
+const WANTED: Array[int] = [0, 1, 2, 17, 12, 13, 14]
 const CLASSES: Array[String] = [
 	"MAIN",
 	"BOULEVARD",
@@ -81,7 +82,7 @@ func _process(_delta: float) -> bool:
 		var reason := _reason(spot, Vector2(at[0], at[1]))
 		var key := "%s: %s" % [KINDS[kind], reason]
 		why[key] = int(why.get(key, 0)) + 1
-		if "alle" in OS.get_cmdline_user_args() or kind == 2:
+		if "alle" in OS.get_cmdline_user_args() or kind in [2, 17]:
 			print("  %s %s: %s | %s" % [models[i], spot.round(), reason, _streets(spot)])
 	var keys: Array = why.keys()
 	keys.sort()

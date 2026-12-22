@@ -3,7 +3,7 @@
 //! them, and the queue at a club.
 
 use super::crowd::Crowd;
-use super::crowd_places::{Kind, Place};
+use super::crowd_places::{Kind, Place, Places};
 use super::crowd_visits::{Phase, Stage, Visit};
 
 /// Model groups whose names may contain such words without being a house.
@@ -76,6 +76,48 @@ pub fn busy(kind: Kind, hours: f32) -> Option<f32> {
         return Some(0.0);
     }
     steps.iter().rev().find(|s| h >= s.0).map(|s| s.1)
+}
+
+/// People wanted in the open per group spot and per club queue at the busiest hour.
+const AT_DOOR: f32 = 2.5;
+const IN_LINE: f32 = 3.0;
+/// Most people the night life adds within the budget radius (the city centre).
+const MOST_OUT: f32 = 30.0;
+/// How much more likely than an ordinary sidewalk node somebody appears at a venue.
+const APPEAR: f32 = 8.0;
+
+/// People place `k` wants in front of it right now (none in the rain).
+fn guests(p: &Places, k: usize) -> f32 {
+    let kind = p.list[k].kind;
+    let most = match kind {
+        Kind::PubDoor => AT_DOOR,
+        Kind::Club => IN_LINE,
+        _ => return 0.0,
+    };
+    most * busy(kind, p.hours).unwrap_or(0.0) * (1.0 - p.rain).max(0.0)
+}
+
+/// People the night life within `radius` of `at` adds to the budget there.
+pub fn budget(p: &Places, at: [f32; 2], radius: f32) -> f32 {
+    p.near(at, radius)
+        .map(|k| guests(p, k))
+        .sum::<f32>()
+        .min(MOST_OUT)
+}
+
+/// Extra weight per sidewalk node for people to appear at: next to a venue that still has
+/// room in front.
+pub fn appear_weights(p: &Places, nodes: usize) -> Vec<f32> {
+    let mut out = vec![0.0; nodes];
+    for k in 0..p.list.len() {
+        let missing = guests(p, k) - p.list[k].users as f32;
+        if missing > 0.0
+            && let Some(w) = out.get_mut(p.list[k].node as usize)
+        {
+            *w += APPEAR * missing;
+        }
+    }
+    out
 }
 
 /// The times of day (h) at which [`busy`] changes, as the number passed since noon.
@@ -189,6 +231,27 @@ mod tests {
         assert_eq!(busy(Kind::Club, 2.0), Some(1.0));
         assert!(busy(Kind::PubDoor, 19.5) < busy(Kind::PubDoor, 22.0));
         assert_eq!(busy(Kind::Shop, 23.0), None);
+    }
+
+    /// At night a venue wants people in front of it, by day and in the rain it does not.
+    #[test]
+    fn venues_add_to_the_budget_at_night() {
+        let c = super::super::crowd_testcity::city(20, 23.5, 4);
+        let club = c.places.list.iter().find(|p| p.kind == Kind::Club).unwrap();
+        let (at, node) = (club.spot, club.node as usize);
+        let mut p = c.places;
+        assert!(budget(&p, at, 60.0) >= 5.0);
+        assert!(appear_weights(&p, c.graph.nodes.len())[node] > 0.0);
+        p.rain = 1.0;
+        assert_eq!(budget(&p, at, 60.0), 0.0);
+        p.rain = 0.0;
+        p.set_hours(12.0, &c.graph);
+        assert_eq!(budget(&p, at, 60.0), 0.0);
+        assert!(
+            appear_weights(&p, c.graph.nodes.len())
+                .iter()
+                .all(|&w| w == 0.0)
+        );
     }
 
     /// Whenever a venue gets busier or quieter, the stage changes too (the pull of the

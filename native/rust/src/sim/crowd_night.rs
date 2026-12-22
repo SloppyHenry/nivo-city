@@ -35,7 +35,7 @@ pub fn is_night(hours: f32) -> bool {
 
 /// Share of passers-by who go out at night, how far (m) a pub may be before distance
 /// matters, and how much more a door draws per person already there.
-const OUTINGS: f64 = 0.5;
+const OUTINGS: f64 = 0.6;
 const PUB_RANGE: f32 = 60.0;
 const COMPANY: f32 = 3.0;
 /// People appear as guests of a pub this near (m).

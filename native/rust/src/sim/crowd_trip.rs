@@ -6,7 +6,6 @@
 
 use super::crowd::{Crowd, State};
 use super::crowd_crowding::damp_at;
-use super::crowd_night;
 use super::crowd_places::{Kind, Pose, rule};
 use super::crowd_traits::{self, Tempo};
 use super::crowd_visits::{self, Phase};
@@ -126,11 +125,11 @@ pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
     let n = 1 + (c.rng.randf() * most as f64) as usize;
     let mut at = c.walkers[i].pos;
     let mut legs = Vec::new();
-    let pub_first = crowd_night::outing(c, at, c.walkers[i].party);
+    let pub_first = super::crowd_night::outing(c, at, c.walkers[i].party);
     if let Some(k) = pub_first {
         at = c.places.list[k].spot;
         legs.push(k);
-        legs.extend(crowd_night::rounds(c, k));
+        legs.extend(super::crowd_night::rounds(c, k));
     }
     for _ in legs.len()..n.min(most) {
         if t.hurried() && c.rng.randf() < 0.5 {
@@ -247,7 +246,7 @@ pub fn step(c: &mut Crowd, run: &[bool]) {
 /// or stand at a stop as if just off the bus.
 pub fn emerge(c: &mut Crowd, i: usize, start: i32) {
     let at = c.graph.nodes[start as usize];
-    if crowd_night::appear(c, i, at) {
+    if super::crowd_night::appear(c, i, at) {
         return;
     }
     let from = commute(c.places.hours).map(|r| r.0);

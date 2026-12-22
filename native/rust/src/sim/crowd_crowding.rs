@@ -56,14 +56,22 @@ impl Crowding {
 
     /// One of `nodes` for someone to appear at: busy ones (buildings, places) more likely,
     /// crowded ones less. The pick counts at once, so a batch of people spreads out.
-    pub fn pick(&mut self, nodes: &[i32], graph: &Graph, pull: &[f32], rng: &mut GodotRng) -> i32 {
+    /// `draw`: pull and extra weight per node.
+    pub fn pick(
+        &mut self,
+        nodes: &[i32],
+        graph: &Graph,
+        (pull, extra): (&[f32], &[f32]),
+        rng: &mut GodotRng,
+    ) -> i32 {
         let Some(&last) = nodes.last() else {
             return -1;
         };
         let at = |n: i32| graph.nodes.get(n as usize).map_or((0, 0), |&p| cell(p));
         let weight = |n: i32, occ: &HashMap<(i32, i32), u16>| {
             let p = pull.get(n as usize).copied().unwrap_or(0.0).max(0.0);
-            (SPOT_BASE + p.sqrt()) * damp(occ.get(&at(n)).copied().unwrap_or(0))
+            let more = extra.get(n as usize).copied().unwrap_or(0.0);
+            (SPOT_BASE + p.sqrt() + more) * damp(occ.get(&at(n)).copied().unwrap_or(0))
         };
         let total: f32 = nodes.iter().map(|&n| weight(n, &self.occ)).sum();
         let mut pick = rng.randf() as f32 * total;
@@ -113,7 +121,7 @@ mod tests {
         let nodes: Vec<i32> = (0..10).collect();
         let mut at_hot = 0;
         for _ in 0..40 {
-            at_hot += (c.pick(&nodes, &graph, &pull, &mut rng) == 0) as usize;
+            at_hot += (c.pick(&nodes, &graph, (&pull, &[]), &mut rng) == 0) as usize;
         }
         // Without damping almost all 40 would land on node 0.
         assert!(at_hot <= 12, "{at_hot} of 40 at the hot spot");

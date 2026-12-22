@@ -32,8 +32,7 @@ func run(root: Window) -> void:
 	s.spawn(PEOPLE, graph, controller, rng)
 	var crowd: RefCounted = s.crowd
 	var stats: PackedInt32Array = crowd.call(&"place_stats")
-	var kinds := stats.size() / 2
-	print("Orte: Gebäude %d, Eingänge %d" % [stats[kinds - 2], stats[kinds - 1]])
+	print("Orte: Gebäude %d, Eingänge %d" % [stats[14], stats[15]])
 	var best := _survey(crowd, graph)
 	crowd.call(&"set_hours", hours)
 	var at: Vector2 = graph.nodes[best]

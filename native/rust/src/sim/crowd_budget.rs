@@ -30,7 +30,7 @@ impl Crowd {
             .filter(|(_, n)| (n[0] - at[0]).powi(2) + (n[1] - at[1]).powi(2) <= r2)
             .map(|(i, _)| BUDGET_BASE + PEOPLE_PER_PULL * pull.get(i).copied().unwrap_or(0.0))
             .sum();
-        sum.round() as usize
+        (sum + super::crowd_venue::budget(&self.places, at, radius)).round() as usize
     }
 
     /// People (companions included) out and about within `radius` of `at`. Who stays in

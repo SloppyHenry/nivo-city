@@ -16,7 +16,7 @@ const SMOKE := 16
 ## State values per person: reaction code.
 const ACT := 25
 ## Time (s) at a venue before the picture, and the distance (m) between two of them.
-const SETTLE := 25.0
+const SETTLE := 40.0
 const APART := 60.0
 
 var _f := 0
@@ -50,6 +50,9 @@ func _run() -> void:
 	var clock: Object = current_scene.get_node("GameHost").call("server_core").get("clock")
 	var hour := float(args[0]) if args.size() > 0 else 23.5
 	clock.set("seconds", fposmod(hour - 21.0, 24.0) * 60.0)
+	var w: Dictionary = (clock.get("weather") as Dictionary).duplicate(true)
+	w["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}  # nobody stands outside in the snow
+	clock.set("weather", w)
 	var list := _venues(int(args[1]) if args.size() > 1 else 4)
 	for i: int in list.size():
 		await _venue(i, list[i])

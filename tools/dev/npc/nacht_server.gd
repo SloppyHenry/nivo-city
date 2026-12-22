@@ -24,6 +24,9 @@ func _go() -> void:
 		await process_frame
 	var core: Object = current_scene.get("host").call("server_core")
 	core.get("clock").set("seconds", (HOURS - 21.0) * 60.0)
+	var w: Dictionary = (core.get("clock").get("weather") as Dictionary).duplicate(true)
+	w["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
+	core.get("clock").set("weather", w)
 	(core.get("homes") as Array).clear()
 	var at := _venue(city.get("life").get("citizens").get("crowd"))
 	var start: Vector2 = at[1] + at[2] * 3.0 + at[3] * 9.0
