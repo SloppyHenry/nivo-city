@@ -123,6 +123,11 @@ func set_calm(on: bool) -> void:
 		_apply()
 
 
+## Inside a building or apartment the weather falls silent. Called through the group.
+func set_indoors(on: bool) -> void:
+	_sound.indoors = on
+
+
 func _seconds() -> float:
 	var s := float(clock.call()) if clock.is_valid() else 0.0
 	# A forced situation looks as if it had lasted for hours (wetness, snow cover).
@@ -154,7 +159,9 @@ func _apply() -> void:
 	)
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
-	_shelter.cover = float(now["schneedecke"])
+	_shelter.weather = maxf(
+		float(now["schneedecke"]), maxf(float(now["schnee"]), float(now["regen"]))
+	)
 	_grade_for_snow(float(now["schneedecke"]))
 	var clouds := float(now["wolken"])
 	if _sky != null:

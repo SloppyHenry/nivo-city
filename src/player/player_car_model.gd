@@ -76,6 +76,7 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 	car.set_meta(&"handy_anker", model.handy_anker)
 	look = CarLook.new()
 	look.setup(self, car)
+	SnowShelter.skip(car)
 	_show_lights()
 
 

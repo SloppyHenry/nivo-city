@@ -18,7 +18,6 @@ var walks: GraphSidewalks = null
 var lanes: LaneNet = null
 var router: LaneRouter = null
 var vehicles: VehicleTraffic = null
-## Citizens; null as long as there are none.
 ## Street furniture as planned (benches, stops …), for the places people visit.
 var furniture_plan: Array[StreetFurniturePlanner.FurnitureSpec] = []
 ## Lamps and street trees (xz).
@@ -191,6 +190,7 @@ func _process(_delta: float) -> void:
 ## AI cars on the lane network; number by traffic density.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
 	lanes = LaneNet.build(graph, plan, traffic_layout, walks.crossings)
+	SnowTrails.lanes = lanes
 	router = LaneRouter.create(lanes, rng)
 	vehicles = VehicleTraffic.new()
 	vehicles.bodiless = server

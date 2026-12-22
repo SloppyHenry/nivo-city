@@ -106,6 +106,7 @@ func _batch(typ: StringName) -> MultiMeshInstance3D:
 	node.multimesh = mm
 	node.top_level = true
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	SnowShelter.skip(node)
 	add_child(node)
 	_batches[typ] = node
 	return node

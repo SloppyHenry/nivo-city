@@ -21,14 +21,15 @@ void vertex() {
 }
 
 void fragment() {
-	float snow = snow_amount(world_pos, world_normal);
-	float contact = snow_contact(world_pos, world_normal) * 0.45;
+	SnowGround ground = snow_ground(world_pos, world_normal);
+	float snow = ground.amount;
+	float contact = ground.contact * 0.45;
 	if (snow + contact <= 0.002) {
 		discard;
 	}
-	ALBEDO = snow_color(world_pos) * snow;
+	ALBEDO = ground.color * snow;
 	ALPHA = max(snow, contact);
-	NORMAL = normalize((VIEW_MATRIX * vec4(snow_world_normal(world_pos, world_normal), 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(ground.normal, 0.0)).xyz);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.35 * snow;
 }

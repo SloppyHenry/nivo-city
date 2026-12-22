@@ -127,7 +127,6 @@ func _release_farthest(pos: Vector3, keep: PackedInt32Array) -> bool:
 
 ## If the figure is inside the building, its city shell is off and the room shows
 ## the shell of the current floor only (clear windows). Nothing changes from outside.
-## (A material swap on the whole city shell cost up to 230 ms per frame.)
 func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
@@ -260,6 +259,7 @@ func _show(s: Dictionary, data: Dictionary) -> void:
 		room.home_key = bool(s.get("wohnung", false))
 		add_child(room)
 		s["room"] = room
+		SnowShelter.cover_room(room, loader.model(s["key"]), s["key"] if s["shell"] != null else "")
 	var before := room.current_floor
 	room.show_floor(loader.model(s["key"]), data)
 	var body: Node3D = _ride.get("body")

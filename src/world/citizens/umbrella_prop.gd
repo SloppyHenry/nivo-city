@@ -27,6 +27,7 @@ func _init(color_index: int) -> void:
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh = build(posmod(color_index, variants()))
+	SnowShelter.skip(self)
 
 
 ## Opens above rain [param at] and closes when it is clearly less; [param body] carries it.

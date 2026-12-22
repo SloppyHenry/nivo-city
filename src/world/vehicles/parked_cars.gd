@@ -128,6 +128,7 @@ func _add(mesh: ArrayMesh, label: String, begin: float, end: float) -> MeshInsta
 	mi.visibility_range_begin = begin
 	mi.visibility_range_end = end
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	SnowShelter.skip(mi)
 	add_child(mi)
 	return mi
 
