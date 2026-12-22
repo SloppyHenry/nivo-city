@@ -184,6 +184,8 @@ func _growth() -> void:
 	var n := 0
 	for z: float in [-160.0, -140.0, -125.0, -110.0]:
 		n += GrowthBrush.fill(green, Vector2(WasserbauMap.LAKE.position.x, z), 16.0)
+	# Like the tool after a stroke: bring the new plants into the drawn cells.
+	green.get("cells").flush()
 	var keys := {}
 	for o: Dictionary in green.get("actions").map.greenery_objects:
 		keys[str(o["key"])] = int(keys.get(str(o["key"]), 0)) + 1
