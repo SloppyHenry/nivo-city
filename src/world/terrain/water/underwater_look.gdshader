@@ -1,0 +1,102 @@
+shader_type spatial;
+// What the camera sees below the water surface, in one pass over the screen: haze by distance
+// and depth, the water line across the picture, the surface from below (bright window
+// overhead, dark mirror further out), wandering light patterns on things in the upper metres
+// and, at full quality, light shafts. Only drawn while the camera is at or below the surface.
+render_mode unshaded, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+
+#include "res://src/world/terrain/water/underwater_light.gdshaderinc"
+
+uniform vec4 tint : source_color = vec4(0.04, 0.13, 0.2, 1.0);
+uniform vec4 deep_tint : source_color = vec4(0.01, 0.03, 0.05, 1.0);
+uniform vec4 silt : source_color = vec4(0.17, 0.14, 0.09, 1.0);
+uniform vec4 window_tint : source_color = vec4(0.42, 0.78, 0.85, 1.0);
+uniform vec4 moon_tint : source_color = vec4(0.9, 0.88, 1.0, 1.0);
+// Height of the surface over the camera and the camera's own world position.
+uniform float level = 0.0;
+// 0 above water, 1 fully below: eased in and out by the script (no hard cut).
+uniform float under = 0.0;
+// Range of sight: about a third lost at 7 m, nearly all gone at 22 m.
+uniform float reach = 11.0;
+uniform float reach_power = 1.8;
+// Bend of the water line across the picture (metres at the picture's edge).
+uniform float bend = 0.035;
+// 1 at full quality: second caustic layer and light shafts.
+uniform float full = 1.0;
+// Wave field of the surface: a height texture can be hung in here later (0 = own ripples).
+uniform sampler2D wave_field : filter_linear, repeat_enable;
+uniform float wave_field_on = 0.0;
+uniform vec2 wave_field_scale = vec2(0.05);
+
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+
+vec3 world_at(vec2 uv, float d, mat4 inv_proj, mat4 inv_view) {
+	vec4 v = inv_proj * vec4(uv * 2.0 - 1.0, d, 1.0);
+	return (inv_view * vec4(v.xyz / v.w, 1.0)).xyz;
+}
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+vec2 surface_slope(vec2 xz, float t) {
+	vec2 s = ripple_slope(xz, t);
+	if (wave_field_on > 0.5) {
+		vec2 e = vec2(0.02, 0.0);
+		vec2 uv = xz * wave_field_scale;
+		float h = texture(wave_field, uv).r;
+		s += vec2(texture(wave_field, uv + e.xy).r - h, texture(wave_field, uv + e.yx).r - h) * 8.0;
+	}
+	return s;
+}
+
+void fragment() {
+	vec3 cam = INV_VIEW_MATRIX[3].xyz;
+	vec3 near_p = world_at(SCREEN_UV, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+	float side = SCREEN_UV.x - 0.5;
+	float wobble = ripple_height(near_p.xz, TIME) * 0.4;
+	float line = level - bend * (1.0 - 4.0 * side * side) + wobble * 0.01;
+	float below = smoothstep(line + 0.004, line - 0.004, near_p.y) * under;
+	if (below <= 0.0) {
+		discard;
+	}
+	float d = texture(depth_tex, SCREEN_UV).r;
+	vec3 p = world_at(SCREEN_UV, d, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+	vec3 ray = p - cam;
+	float dist = length(ray);
+	vec3 dir = ray / max(dist, 0.001);
+	float cam_depth = max(level - cam.y, 0.0);
+	vec3 scene = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
+	// Rays that reach the plane of the surface before they hit anything see its underside.
+	float to_top = dir.y > 0.001 ? (level - cam.y) / dir.y : 1e6;
+	if (to_top > 0.0 && to_top < dist + 0.05) {
+		vec3 hit = cam + dir * to_top;
+		vec2 slope = surface_slope(hit.xz, TIME);
+		vec2 bent = SCREEN_UV + slope * 0.04;
+		vec3 through = textureLod(screen_tex, bent, 2.0).rgb;
+		float window = smoothstep(0.58, 0.72, dir.y + dot(slope, dir.xz) * 0.5);
+		vec3 sky = window_tint.rgb * 0.16 + moon_tint.rgb * 0.06 * pow(window, 4.0);
+		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
+		scene = mix(mirror, sky + through * 1.4, window);
+		dist = to_top;
+	} else if (p.y < level) {
+		// Lit from above: things in the upper metres catch wandering light, more where lamps
+		// already light them; grass and soil turn to silt under water.
+		float below_top = level - p.y;
+		float wet = smoothstep(0.1, 0.6, below_top);
+		float lum = dot(scene, vec3(0.3, 0.5, 0.2));
+		scene = mix(scene, silt.rgb * (0.5 + lum * 2.0), wet * 0.45);
+		float c = caustics(p.xz, TIME, full) * exp(-below_top * 0.35);
+		scene *= 1.0 + c * (0.35 + lum * 3.0) * wet;
+	}
+	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
+	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
+	water *= 0.75 + 0.45 * clamp(dir.y + 0.4, 0.0, 1.0);
+	water += shafts(cam, dir, TIME, min(dist, 25.0)) * full * moon_tint.rgb * 0.05
+		* exp(-cam_depth * 0.15);
+	vec3 col = mix(scene * exp(-cam_depth * 0.03), water, lost);
+	col += (hash(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * (2.0 / 255.0);
+	ALBEDO = col;
+	ALPHA = below;
+}

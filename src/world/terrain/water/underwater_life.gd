@@ -1,0 +1,124 @@
+class_name UnderwaterLife
+extends Node3D
+## Drifting specks around the camera, bubbles from the diving figure and a few small fish
+## schools that swerve away from the camera. Only looks, nothing goes over the network; the
+## schools' homes come from the position ([UnderwaterScatter.hash01]).
+
+const SCHOOL_CELL := 30.0
+const SCHOOL_SIZE := 14
+const SCHOOL_SHARE := 0.45
+const SHY := 2.5
+const SPECKS_FULL := 400
+const SPECKS_SIMPLE := 140
+
+var _specks: GPUParticles3D
+var _bubbles: GPUParticles3D
+var _fish: MultiMeshInstance3D
+var _t := 0.0
+
+
+func _ready() -> void:
+	top_level = true
+	var full := UnderwaterHaze.full_quality()
+	_specks = _particles(SPECKS_FULL if full else SPECKS_SIMPLE, 0.025, 6.0, Vector3(8, 5, 8))
+	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12))
+	var pm := _bubbles.process_material as ParticleProcessMaterial
+	pm.gravity = Vector3(0.0, 1.4, 0.0)
+	_fish = _make_fish()
+
+
+func follow(cam: Camera3D, s: WaterSample, diver: Node3D, delta: float) -> void:
+	_t += delta
+	_specks.global_position = cam.global_position
+	var diving := diver != null and diver.global_position.y + 1.5 < s.level
+	_bubbles.emitting = diving
+	if diver != null:
+		_bubbles.global_position = diver.global_position + Vector3(0.0, 1.6, 0.0)
+	_move_fish(cam.global_position)
+
+
+func _move_fish(cam: Vector3) -> void:
+	var mm := _fish.multimesh
+	var home := Vector2i(floori(cam.x / SCHOOL_CELL), floori(cam.z / SCHOOL_CELL))
+	var n := 0
+	for dz: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var c := home + Vector2i(dx, dz)
+			if UnderwaterScatter.hash01(c, 9) > SCHOOL_SHARE:
+				continue
+			n = _school(mm, n, c, cam)
+	mm.visible_instance_count = n
+
+
+func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
+	var mid := (Vector2(c) + Vector2(0.5, 0.5)) * SCHOOL_CELL
+	var w := WaterQuery.at(mid)
+	if not w.wet() or w.depth < 1.2:
+		return n
+	var y := lerpf(w.bed + 0.5, w.level - 0.6, UnderwaterScatter.hash01(c, 10))
+	var phase := UnderwaterScatter.hash01(c, 11) * TAU + _t * 0.25
+	var center := Vector3(mid.x + cos(phase) * 5.0, y, mid.y + sin(phase) * 5.0)
+	var heading := Vector3(-sin(phase), 0.0, cos(phase))
+	for i: int in SCHOOL_SIZE:
+		if n >= mm.instance_count:
+			return n
+		var o := Vector3(
+			sin(i * 2.3 + _t) * 0.9, sin(i * 1.7 + _t * 1.3) * 0.3, cos(i * 3.1 + _t) * 0.9
+		)
+		var p := center + o
+		var away := p - cam
+		if away.length() < SHY:
+			p = cam + away.normalized() * SHY
+		mm.set_instance_transform(n, Transform3D(Basis.looking_at(heading), p))
+		n += 1
+	return n
+
+
+func _make_fish() -> MultiMeshInstance3D:
+	var body := PrismMesh.new()
+	body.size = Vector3(0.06, 0.08, 0.22)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.STONE.lightened(0.3)
+	mat.metallic = 0.7
+	mat.roughness = 0.35
+	body.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = body
+	mm.instance_count = SCHOOL_SIZE * 9
+	mm.visible_instance_count = 0
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))
+	add_child(node)
+	return node
+
+
+func _particles(amount: int, size: float, life: float, box: Vector3) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = life
+	p.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = box
+	pm.gravity = Vector3(0.0, -0.02, 0.0)
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.05
+	pm.direction = Vector3.UP
+	pm.spread = 180.0
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(NeonPalette.WATER_SPARK, 0.35)
+	m.render_priority = 127  # after the under-water look, which redraws the screen
+	q.material = m
+	p.draw_pass_1 = q
+	p.visibility_aabb = AABB(-box - Vector3.ONE * 4.0, box * 2.0 + Vector3.ONE * 8.0)
+	add_child(p)
+	return p

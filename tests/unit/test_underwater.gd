@@ -1,0 +1,89 @@
+extends "res://tests/test_case.gd"
+## Under water: fixed spread of the ground's things, the water line and the sound state.
+
+
+func test_spread_is_fixed_by_position() -> void:
+	for x: int in range(-20, 20, 3):
+		var c := Vector2i(x, x * 7 - 11)
+		assert_eq(UnderwaterScatter.kind_of(c, true), UnderwaterScatter.kind_of(c, true))
+		assert_eq(UnderwaterScatter.spot(c), UnderwaterScatter.spot(c))
+
+
+func test_spread_shares_and_simple_stage() -> void:
+	var counts := {}
+	var plants_simple := 0
+	for z: int in 60:
+		for x: int in 60:
+			var c := Vector2i(x - 30, z - 30)
+			var k := UnderwaterScatter.kind_of(c, true)
+			counts[k] = int(counts.get(k, 0)) + 1
+			if UnderwaterScatter.kind_of(c, false) == UnderwaterScatter.Kind.PLANT:
+				plants_simple += 1
+	var plants := int(counts.get(UnderwaterScatter.Kind.PLANT, 0))
+	assert_true(plants > 600 and plants < 1000, "plants %d" % plants)
+	assert_true(plants_simple < plants, "simple stage has fewer plants")
+	assert_true(int(counts.get(UnderwaterScatter.Kind.FIND, 0)) < 90, "finds are rare")
+
+
+func test_spot_stays_inside_its_cell() -> void:
+	var c := Vector2i(5, -3)
+	var s := UnderwaterScatter.spot(c)
+	var cell := UnderwaterScatter.CELL
+	assert_true(s.x > c.x * cell and s.x < (c.x + 1) * cell)
+	assert_true(s.y > c.y * cell and s.y < (c.y + 1) * cell)
+
+
+func test_cells_near_only_in_radius() -> void:
+	var cells := UnderwaterScatter.cells_near(Vector2(10, 10), 24.0)
+	for c: Vector2i in cells:
+		var mid := (Vector2(c) + Vector2(0.5, 0.5)) * UnderwaterScatter.CELL
+		assert_true(mid.distance_to(Vector2(10, 10)) <= 24.0)
+	assert_true(cells.size() > 250)
+
+
+func test_water_line_bends_and_is_soft() -> void:
+	var mid := UnderwaterLine.height(2.0, 0.0)
+	var edge := UnderwaterLine.height(2.0, 0.5)
+	assert_almost_eq(edge, 2.0, 0.0001)
+	assert_true(mid < edge, "line bends down in the middle")
+	assert_eq(UnderwaterLine.cover(mid - 0.1, 2.0, 0.0), 1.0)
+	assert_eq(UnderwaterLine.cover(mid + 0.1, 2.0, 0.0), 0.0)
+	assert_almost_eq(UnderwaterLine.cover(mid, 2.0, 0.0), 0.5, 0.001)
+
+
+func test_look_needed_only_near_or_below_surface() -> void:
+	assert_false(UnderwaterLine.needed(5.0, 4.9, NAN), "dry land")
+	assert_false(UnderwaterLine.needed(3.0, 2.9, 2.0), "well above")
+	assert_true(UnderwaterLine.needed(2.1, 2.05, 2.0), "on the line")
+	assert_true(UnderwaterLine.needed(1.0, 0.9, 2.0), "below")
+
+
+func test_ease_in_and_out_without_jump() -> void:
+	var u := 0.0
+	u = UnderwaterLine.ease(u, 1.0, 0.05)
+	assert_true(u > 0.0 and u < 1.0, "eases in")
+	for i: int in 10:
+		u = UnderwaterLine.ease(u, 1.0, 0.05)
+	assert_eq(u, 1.0)
+	u = UnderwaterLine.ease(u, 0.0, 0.05)
+	assert_true(u > 0.0 and u < 1.0, "eases out")
+
+
+func test_sound_muffled_only_under_water_and_not_in_pause() -> void:
+	assert_true(UnderwaterSound.should_muffle(true, false))
+	assert_false(UnderwaterSound.should_muffle(true, true), "pause menu sounds clear")
+	assert_false(UnderwaterSound.should_muffle(false, false))
+
+
+func test_sound_back_when_node_leaves() -> void:
+	var s := UnderwaterSound.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(s)
+	s._apply(true)
+	var sfx := AudioServer.get_bus_index(&"SFX")
+	var at := UnderwaterSound._effect_index(sfx)
+	assert_true(at >= 0 and AudioServer.is_bus_effect_enabled(sfx, at), "muffled")
+	s.queue_free()
+	tree.root.remove_child(s)
+	assert_false(AudioServer.is_bus_effect_enabled(sfx, at), "clear again after leaving")
+	assert_false(s.muffled)

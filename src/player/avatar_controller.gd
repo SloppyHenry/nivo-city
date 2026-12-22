@@ -63,7 +63,7 @@ func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
 	camera = OrbitCamera.new()
 	camera.top_level = true
 	add_child(camera)
-	UnderwaterHaze.attach(camera)
+	UnderwaterHaze.attach(camera, body)
 	add_child(MouseCapture.new())
 
 
