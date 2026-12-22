@@ -7,6 +7,7 @@ extends SceneTree
 
 const SHOTS := "res://.tmp/shots/wasserbau_%s.png"
 const Modelle := preload("res://tools/dev/abnahme/wasserbau_modelle_part.gd")
+const Front := preload("res://tools/dev/abnahme/wasserbau_front_part.gd")
 
 var _bm: Node = null
 var _ok := 0
@@ -34,6 +35,8 @@ func _run() -> void:
 	await _dam()
 	await _fall()
 	await Modelle.run(self)
+	var fr: Vector2i = Front.check(_t().field)
+	_check("kein Gelände vor der Mauerfront", fr.x > 50 and fr.y == 0, "%d/%d" % [fr.y, fr.x])
 	await _save_and_reload()
 	TestKarte.cleanup()
 	print("WASSERBAU ERGEBNIS %d/%d" % [_ok, _total])
