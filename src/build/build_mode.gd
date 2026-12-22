@@ -220,7 +220,7 @@ func enter_play() -> void:
 
 func _set_play_processing(on: bool) -> void:
 	BuildPlayer.set_processing(
-		on, _life, [_drive, _modes, _start_cam] + BuildPlayer.pad_huds(_world)
+		on, _life, [_drive, _modes, _start_cam] + BuildPlayer.pad_readers(_world)
 	)
 
 

@@ -73,13 +73,18 @@ static func set_processing(on: bool, life: CityLife, nodes: Array) -> void:
 		n.process_mode = m
 
 
-## Play-HUD nodes that read the gamepad themselves ([PadHud]): they would turn LB/RB into
-## window keys while building, so they rest with the rest of the play mode.
-static func pad_huds(world: Node) -> Array:
+## Play nodes that read the gamepad themselves: [PadHud] would turn LB/RB into window keys,
+## [TaxiService] takes RB (taxi_call) while the player stands on foot, which he always does
+## since the bird view is gone. While building they rest with the rest of the play mode.
+static func pad_readers(world: Node) -> Array:
+	var out: Array = []
 	var hud := world.get_node_or_null("Hud")
-	return (
-		[] if hud == null else hud.get_children().filter(func(n: Node) -> bool: return n is PadHud)
-	)
+	if hud != null:
+		out.append_array(hud.get_children().filter(func(n: Node) -> bool: return n is PadHud))
+	var taxi := world.get_node_or_null("TaxiService")
+	if taxi != null:
+		out.append(taxi)
+	return out
 
 
 ## "Hier starten" at camera point [param spot]; false if the car could not be taken.

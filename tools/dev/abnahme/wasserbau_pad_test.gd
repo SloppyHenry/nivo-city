@@ -32,6 +32,9 @@ func _run() -> void:
 			break
 		await _button(JOY_BUTTON_RIGHT_SHOULDER)
 	_check("RB erreicht Wasser", str(_dock.call("current_tool")) == "water")
+	if str(_dock.call("current_tool")) != "water":
+		_finish()  # without the water tool the rest has nothing to work on
+		return
 	var w: Object = _bm.get("input_handler").water
 	var bar: Control = w.get("bar")
 	_check("Leiste sichtbar", bar.is_visible_in_tree())
@@ -44,6 +47,10 @@ func _run() -> void:
 	await _build_quay(w)
 	await _frames(10)
 	root.get_texture().get_image().save_png("res://.tmp/shots/wasserbau_deck_pad.png")
+	_finish()
+
+
+func _finish() -> void:
 	TestKarte.cleanup()
 	print("WASSERBAU PAD ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
