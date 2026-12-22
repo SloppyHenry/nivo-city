@@ -24,11 +24,22 @@ pub struct Raum {
     pub ebene: usize,
 }
 
+/// A doorway inside the home, for its frame and door leaf (always in a wall along x).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Oeffnung {
+    /// Middle of the opening on the floor (x, y, z).
+    pub pos: [f64; 3],
+    pub breite: f64,
+    /// Thickness of the wall.
+    pub wand: f64,
+}
+
 #[derive(Default, Debug)]
 pub struct Grundriss {
     pub blocks: Vec<Block>,
     pub lights: Vec<[f64; 3]>,
     pub raeume: Vec<Raum>,
+    pub oeffnungen: Vec<Oeffnung>,
     pub breite: f64,
     pub tiefe: f64,
     pub hoehe: f64,
@@ -77,6 +88,13 @@ impl Grundriss {
                 [r, y1, z + t * 0.5],
                 role,
             );
+            if role == PARTITION {
+                self.oeffnungen.push(Oeffnung {
+                    pos: [c, y0, z],
+                    breite: w,
+                    wand: t,
+                });
+            }
             at = r;
         }
         self.b([at, y0, z - t * 0.5], [x1, y1, z + t * 0.5], role);
@@ -429,6 +447,31 @@ mod tests {
                     assert!(reachable(&g), "{} {nr} {mb}", a.text());
                     assert!(g.blocks.iter().any(|b| b.role == GLASS));
                     assert!(g.raeume.len() >= 2);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn inner_doorways_are_listed_and_open() {
+        for nr in 1..25 {
+            for haus in ["hochhaeuser/h@3,4#5", "haeuser/h@3,4#5"] {
+                let z = zuschnitt(&adresse(&format!("{haus}.{nr}")).unwrap());
+                let g = plan(&z, 0.0, 0.0);
+                assert!(!g.oeffnungen.is_empty(), "{haus}.{nr}");
+                for o in &g.oeffnungen {
+                    let (x, y, tz) = (o.pos[0], o.pos[1] + 1.0, o.pos[2]);
+                    let inside = |b: &Block, x: f64| {
+                        x > b.min[0]
+                            && x < b.max[0]
+                            && y > b.min[1]
+                            && y < b.max[1]
+                            && tz > b.min[2]
+                            && tz < b.max[2]
+                    };
+                    for at in [x, x - o.breite * 0.5 + 0.02, x + o.breite * 0.5 - 0.02] {
+                        assert!(!g.blocks.iter().any(|b| inside(b, at)), "{haus}.{nr} {o:?}");
+                    }
                 }
             }
         }
