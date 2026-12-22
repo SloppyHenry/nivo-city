@@ -1,0 +1,189 @@
+extends SceneTree
+## Acceptance of the waves made by movement ([WaveField]), night, play mode.
+##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/wellen_test.gd <args>
+## Args: `feld` (measures one ring on the field: spreads, dies down, runs back from a wall),
+## `messen` (GPU and CPU time at the Neontal river with and without the field, same run),
+## `neontal` (pictures: swimmer, wading, car, rain), `editor` (test map: jump into the basin,
+## quay wall, waterfall foot). Pictures: .tmp/shots/wellen/. Untyped (--script).
+
+const SHOTS := "res://.tmp/shots/wellen/%s.png"
+## Field measurement far off the map: water everywhere, a wall from x = WALL on.
+const LAB := Vector2(5000, 5000)
+const WALL := 6.0
+
+var _args: PackedStringArray
+var _bm: Node = null
+var _cam := Camera3D.new()
+var _fails := 0
+var _part: GDScript = load("res://tools/dev/abnahme/wellen_part.gd")
+
+
+func _initialize() -> void:
+	_args = OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots/wellen"))
+	Engine.set_meta(&"weather_forced", "klar")
+	if _args.has("editor"):
+		load("res://src/build/maps/map_library.gd").set("root", "user://karten_wellen_test")
+		var src: Variant = load("res://src/world/maps/map_source.gd")
+		src.set("active_dir", load("res://tools/dev/abnahme/wasserbau_map.gd").call("create"))
+		src.call("reset")
+	change_scene_to_file("res://src/build/build_world.tscn")
+	_run()
+
+
+func _run() -> void:
+	while current_scene == null or current_scene.get_node_or_null("BuildMode") == null:
+		await process_frame
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
+	_bm = current_scene.get_node("BuildMode")
+	while not _bm.get("roads").store.is_ready():
+		await process_frame
+	await frames(90)
+	_bm.get("visuals").overlay.visible = false
+	_cam.fov = 60.0
+	_cam.far = 3000.0
+	sv().get_node("Scene3D").add_child(_cam)
+	_bm.call("enter_play")
+	await frames(240)
+	if _args.has("feld"):
+		await _field_lab()
+	if _args.has("messen"):
+		await _measure()
+	if _args.has("neontal"):
+		await _part.call("neontal", self)
+	if _args.has("editor"):
+		await _part.call("editor", self)
+	print("WELLEN FERTIG fehler=%d" % _fails)
+	quit()
+
+
+func field() -> Node:
+	return root.find_children("*", "WaveField", true, false)[0]
+
+
+func _lab_samples(pts: PackedVector2Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for p: Vector2 in pts:
+		var wet := p.x - LAB.x < WALL
+		out.append_array([0.0 if wet else NAN, -2.0, 2.0 if wet else 0.0, 0.0, 0.0])
+	return out
+
+
+## Height of the field at world point p (lab), read back from the GPU.
+func _h(img: Image, f: Node, p: Vector2) -> float:
+	var uv: Vector2 = f.get("grid").call("uv_of", p)
+	var n := img.get_width()
+	return img.get_pixel(clampi(int(uv.x * n), 0, n - 1), clampi(int(uv.y * n), 0, n - 1)).r
+
+
+func _lab_steps(f: Node, n: int, drops: Array[Vector4]) -> Image:
+	for i: int in n:
+		f.call("step", LAB, drops if i == 0 else ([] as Array[Vector4]))
+		await RenderingServer.frame_post_draw
+	return f.call("current_texture").get_image()
+
+
+## Ring from one drop at LAB: radius grows, energy falls, the wall sends it back.
+func _field_lab() -> void:
+	var f := field()
+	f.set_process(false)
+	f.set("sample_fn", _lab_samples)
+	f.call("refresh_mask", LAB)
+	f.get("grid").call("place", LAB)
+	await _lab_steps(f, 40, [])
+	var drop: Array[Vector4] = [Vector4(LAB.x, LAB.y, 0.5, 0.3)]
+	var prof := []
+	var img: Image = await _lab_steps(f, 1, drop)
+	for k: int in 4:
+		img = await _lab_steps(f, 10, [])
+		prof.append(_ring(img, f))
+	var e_early := _energy(img)
+	print("WELLEN RING radius_m=%s" % [prof])
+	var grew: bool = prof[1].x > prof[0].x and prof[3].x > prof[2].x
+	check("feld: Ring breitet sich aus", grew, "%s" % [prof])
+	# Reflection: when the ring has gone 9 m, the wall (6 m east) sends a second front back to
+	# x = +3, while west at x = -3 it has long passed.
+	var speed: float = (prof[3].x - prof[0].x) / 30.0
+	var t9 := int(9.0 / maxf(speed, 0.01)) - 41
+	img = await _lab_steps(f, maxi(t9, 1), [])
+	var east := absf(_h(img, f, LAB + Vector2(3, 0)))
+	var west := absf(_h(img, f, LAB + Vector2(-3, 0)))
+	print("WELLEN MAUER ost=%.5f west=%.5f m_je_schritt=%.3f" % [east, west, speed])
+	check("feld: läuft an der Mauer zurück", east > west * 2.0, "ost=%.5f west=%.5f" % [east, west])
+	img = await _lab_steps(f, 240, [])
+	var e_late := _energy(img)
+	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [e_early, e_late])
+	check("feld: klingt ab", e_late < e_early * 0.1, "")
+	f.set("sample_fn", Callable())
+	f.set_process(true)
+
+
+## Distance (m) and height of the strongest wave west of LAB along the row through it.
+func _ring(img: Image, f: Node) -> Vector2:
+	var best := Vector2.ZERO
+	var t: float = f.get("grid").call("texel")
+	for i: int in int(18.0 / t):
+		var h := absf(_h(img, f, LAB - Vector2(i * t, 0)))
+		if h > best.y:
+			best = Vector2(i * t, h)
+	return best
+
+
+func _energy(img: Image) -> float:
+	var s := 0.0
+	for y: int in range(0, img.get_height(), 2):
+		for x: int in range(0, img.get_width(), 2):
+			s += img.get_pixel(x, y).r ** 2
+	return s
+
+
+## Same view of the Neontal river with the field resting and running, GPU time of the 3D view
+## and of the field's own viewports, CPU time of the field.
+func _measure() -> void:
+	var at := Vector3(-20, 0, -490)
+	_cam.look_at_from_position(Vector3(-30, 1.7, -470), Vector3(20, 0, -540), Vector3.UP)
+	_cam.make_current()
+	var f := field()
+	for run: String in ["ohne", "mit", "ohne2", "mit2"]:
+		var on := run.begins_with("mit")
+		f.set_process(on)
+		if not on:
+			f.call("_rest")
+		await frames(30)
+		var ms: Array = await _part.call("gpu_ms", self, f, on, at)
+		print(
+			(
+				"WELLEN MESSEN %s gpu_ms=%.3f feld_gpu_ms=%.3f cpu_ms=%.3f last=%s"
+				% [run, ms[0], ms[1], ms[2], _load()]
+			)
+		)
+	f.set_process(true)
+
+
+func _load() -> String:
+	var fa := FileAccess.open("/proc/loadavg", FileAccess.READ)
+	return fa.get_line().get_slice(" ", 0) if fa != null else "?"
+
+
+func sv() -> SubViewport:
+	return _bm.get("_sv")
+
+
+func cam() -> Camera3D:
+	return _cam
+
+
+func frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	sv().get_texture().get_image().save_png(SHOTS % name)
+
+
+func check(what: String, ok: bool, info: String) -> void:
+	print("WELLEN %s %s  %s" % ["OK" if ok else "FEHLER", what, info])
+	if not ok:
+		_fails += 1

@@ -28,6 +28,8 @@ var running := false
 var steps := 0
 ## Camera stand-in for tests; else the viewport's camera.
 var focus_override: Variant = null
+## Tests: Callable(points: PackedVector2Array) -> samples instead of [method WaterQuery.at_many].
+var sample_fn := Callable()
 ## Measured CPU time of the last frame in µs (abnahme).
 var cpu_us := 0
 
@@ -110,7 +112,7 @@ func _tick(delta: float) -> void:
 	_look_wait -= delta
 	_mask_wait -= delta
 	if _mask_wait <= 0.0 and (grid.mask_stale(focus) or _look_wait <= 0.0):
-		_refresh_mask(focus)
+		refresh_mask(focus)
 	if is_nan(grid.level):
 		_rest()
 		return
@@ -153,18 +155,24 @@ func _rest() -> void:
 		_publish(false)
 
 
-func _refresh_mask(focus: Vector2) -> void:
+## Builds the edge mask around [param focus] anew and picks the field's water level.
+func refresh_mask(focus: Vector2) -> void:
 	_mask_wait = MASK_EVERY
 	_look_wait = LOOK_EVERY
 	var was := grid.level
-	var samples := WaterQuery.at_many(grid.mask_points(focus))
+	var pts := grid.mask_points(focus)
+	var samples: PackedFloat32Array = (
+		sample_fn.call(pts) if sample_fn.is_valid() else WaterQuery.at_many(pts)
+	)
 	var bytes := grid.build_mask(samples, WaterQuery.STRIDE, focus)
 	var img := Image.create_from_data(grid.mask_size, grid.mask_size, false, Image.FORMAT_L8, bytes)
 	if _mask.get_width() == grid.mask_size:
 		_mask.update(img)
 	else:
 		_mask.set_image(img)
-	_drift = WaterQuery.at(focus).flow if not is_nan(grid.level) else Vector2.ZERO
+	_drift = Vector2.ZERO
+	if not is_nan(grid.level) and not sample_fn.is_valid():
+		_drift = WaterQuery.at(focus).flow
 	if is_nan(was) and not is_nan(grid.level):
 		grid.place(focus)
 		_quiet = 0.0
