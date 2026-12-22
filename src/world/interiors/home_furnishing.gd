@@ -43,6 +43,12 @@ static var TINTS: Dictionary = {
 }
 
 static var _scenes: Dictionary = {}
+## Doors in own walls; their models are 1.0 m (double: 1.8 m) wide and 2.1 m high.
+const DOOR_WIDTH := 1.4
+const DOOR_HEIGHT := 2.4
+const DOOR_MODEL_HEIGHT := 2.1
+const DOOR_DOUBLE := "tuer_doppel"
+
 static var _defs: Dictionary = {}
 static var _zones: Dictionary = {}
 static var _zones_loaded := false
@@ -275,9 +281,11 @@ func _opening_rect(w: Dictionary) -> Vector4:
 	var b := Vector2(float(w["x1"]), float(w["z1"]))
 	var mid := (a + b) * 0.5
 	var horiz := absf(b.x - a.x) >= absf(b.y - a.y)
-	var fallback := 1.8 if str(w.get("tuer", "")) == "tuer_doppel" else 1.0
-	var def: Dictionary = _defs.get(str(w.get("tuer", "")), {})
-	var half := minf(float(def.get("breite", fallback)), (b - a).length()) * 0.5
+	var id := str(w.get("tuer", ""))
+	var width := float((_defs.get(id, {}) as Dictionary).get("breite", 1.0))
+	if str(w.get("art", "")) == "tuer":
+		width = door_width(id, (b - a).length())
+	var half := minf(width, (b - a).length()) * 0.5
 	var box := Vector2(half, 0.22) if horiz else Vector2(0.22, half)
 	return Vector4(mid.x - box.x, mid.y - box.y, mid.x + box.x, mid.y + box.y)
 
@@ -310,6 +318,16 @@ func _spawn_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody
 	)
 
 
+## Opening of door [param id] in a wall segment [param span] long: as wide as the inner doors
+## of the rooms (`interior/masse.rs`), in a shorter segment as wide as fits.
+static func door_width(id: String, span: float) -> float:
+	return _model_width(id) if id == DOOR_DOUBLE else clampf(span, 1.0, DOOR_WIDTH)
+
+
+static func _model_width(id: String) -> float:
+	return 1.8 if id == DOOR_DOUBLE else 1.0
+
+
 func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: StaticBody3D) -> void:
 	var x0 := float(w["x0"])
 	var z0 := float(w["z0"])
@@ -317,10 +335,10 @@ func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: Stati
 	var z1 := float(w["z1"])
 	var uid := str(w["uid"])
 	var tuer_id := str(w.get("tuer", "tuer_holz_glatt"))
-	var door_w := 1.8 if tuer_id == "tuer_doppel" else 1.0
-	var door_h := minf(2.1, room_h - 0.1)
 	var horiz := absf(x1 - x0) >= absf(z1 - z0)
 	var span := absf(x1 - x0) if horiz else absf(z1 - z0)
+	var door_w := door_width(tuer_id, span)
+	var door_h := minf(DOOR_HEIGHT, room_h - 0.1)
 	var side := maxf((span - door_w) * 0.5, 0.0)
 	var cx := (x0 + x1) * 0.5
 	var cz := (z0 + z1) * 0.5
@@ -346,6 +364,7 @@ func _spawn_door_wall(w: Dictionary, wall_id: String, room_h: float, body: Stati
 		door_node.name = "Tuer_%s" % uid
 		door_node.position = Vector3(cx, HomeEditorSnap.FLOOR_Y, cz)
 		door_node.rotation.y = 0.0 if horiz else PI * 0.5
+		door_node.scale = Vector3(door_w / _model_width(tuer_id), door_h / DOOR_MODEL_HEIGHT, 1.0)
 		_holder.add_child(door_node)
 
 

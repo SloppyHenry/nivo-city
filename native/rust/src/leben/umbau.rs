@@ -127,9 +127,10 @@ fn strecke(alle: &[Umzug], p: [f64; 4]) -> [f64; 4] {
 }
 
 fn bauteile(alle: &[Umzug], waende: &mut [WandSegment], abriss: &mut [AbrissBox]) {
-    for w in waende {
+    for w in waende.iter_mut() {
         [w.x0, w.z0, w.x1, w.z1] = strecke(alle, [w.x0, w.z0, w.x1, w.z1]);
     }
+    super::umbau_tueren::verbreitern(waende);
     for a in abriss {
         [a.x0, a.z0, a.x1, a.z1] = strecke(alle, [a.x0, a.z0, a.x1, a.z1]);
     }

@@ -69,6 +69,7 @@ pub mod tuning;
 mod tuning_node;
 pub mod umbau;
 mod umbau_raeume;
+mod umbau_tueren;
 pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;

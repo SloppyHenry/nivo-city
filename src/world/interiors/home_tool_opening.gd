@@ -37,6 +37,8 @@ func _mode() -> String:
 
 ## Half of the opening along the wall, in the steps the rules know.
 func _half() -> float:
+	if _mode() == "tuer":  # the opening and its frame ([method HomeFurnishing.door_width])
+		return 1.0 if teil == HomeFurnishing.DOOR_DOUBLE else 0.75
 	var raw_w := float(ctx.def_of(teil).get("breite", 1.0))
 	return 1.0 if raw_w > 1.4 else (0.75 if raw_w > 1.05 else 0.5)
 

@@ -82,6 +82,33 @@ func test_leaves_open_for_the_figure_and_never_block() -> void:
 	root.queue_free()
 
 
+func test_stair_doors_open_for_other_players() -> void:
+	var m := _model(HOTEL)
+	var root := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(root)
+	InteriorLeaves.hang(m, 2, root)
+	var before := RevolvingDoors.focus
+	RevolvingDoors.focus = Vector3(INF, INF, INF)
+	var leaf := (
+		root.get_node(InteriorLeaves.NODE_NAME + "/hotel_komet_tuer_treppe_e2") as InteriorLeaf
+	)
+	RevolvingDoors.others = PackedVector3Array([leaf.to_global(leaf._middle)])
+	leaf._process(0.0)
+	assert_true(leaf.is_open, "opens for another player")
+	RevolvingDoors.others = PackedVector3Array([leaf.to_global(leaf._middle) + Vector3(0, 3, 0)])
+	leaf._process(0.0)
+	assert_false(leaf.is_open, "not for one on the next floor")
+	RevolvingDoors.others = PackedVector3Array()
+	RevolvingDoors.focus = before
+	root.queue_free()
+
+
+func test_doors_in_own_walls_are_as_wide_as_the_others() -> void:
+	assert_almost_eq(HomeFurnishing.door_width("tuer_holz_glatt", 1.5), 1.4, 0.001)
+	assert_almost_eq(HomeFurnishing.door_width("tuer_holz_glatt", 1.0), 1.0, 0.001, "short wall")
+	assert_almost_eq(HomeFurnishing.door_width("tuer_doppel", 2.0), 1.8, 0.001)
+
+
 func test_near_stage_leaves_inner_doors_out() -> void:
 	var root := (load(BuildingAssets.path(HOTEL)) as PackedScene).instantiate() as Node3D
 	var names := InteriorLeaves.names(root)

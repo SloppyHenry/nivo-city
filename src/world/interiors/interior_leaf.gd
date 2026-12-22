@@ -1,7 +1,7 @@
 class_name InteriorLeaf
 extends Node3D
 ## One door leaf of an authored building interior, hung on its hinge as in the model.
-## Room and stairwell doors swing open when the walking figure comes near and never block.
+## Room and stairwell doors swing open when anybody on foot comes near and never block.
 ## Apartment doors ([method lock]) stay shut with a number plate: their way in is the
 ## interaction ([InteriorFlats]).
 
@@ -68,17 +68,23 @@ func set_plate(color: Color) -> void:
 
 func _process(_delta: float) -> void:
 	var f := RevolvingDoors.focus
-	if not f.is_finite():
-		return
-	var p := to_local(f) - _middle
 	if _inward != Vector3.ZERO:
 		# Whoever stands inside anyway must be able to walk out.
-		_shape.disabled = is_open or p.dot(_inward) > 0.0
+		_shape.disabled = is_open or (f.is_finite() and (to_local(f) - _middle).dot(_inward) > 0.0)
 		return
-	var level := p.y > -1.0 and p.y < 2.0
-	var near := level and Vector2(p.x, p.z).length() < (FAR if is_open else NEAR)
+	var near := _reaches(f)
+	for other: Vector3 in RevolvingDoors.others:
+		near = near or _reaches(other)
 	if near != is_open:
 		swing(near)
+
+
+## Is the figure at [param at] (world) close enough to hold the door open?
+func _reaches(at: Vector3) -> bool:
+	if not at.is_finite():
+		return false
+	var p := to_local(at) - _middle
+	return p.y > -1.0 and p.y < 2.0 and Vector2(p.x, p.z).length() < (FAR if is_open else NEAR)
 
 
 ## Swings the leaf open or shut.

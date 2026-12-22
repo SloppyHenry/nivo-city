@@ -19,6 +19,8 @@ const WALK_FACTOR := 2.0
 
 ## Position of the figure on foot (world); far away when nobody walks.
 static var focus := Vector3(INF, INF, INF)
+## Other players on foot (world), for doors that open for everybody ([InteriorLeaf]).
+static var others := PackedVector3Array()
 ## Push of the turning wings on the figure, collected until the figure is moved (then zero).
 static var nudge := Vector3.ZERO
 static var _parts: Dictionary = {}

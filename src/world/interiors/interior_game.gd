@@ -188,6 +188,7 @@ func _physics_process(_delta: float) -> void:
 	var at := _closest(_avatar.position, false)
 	if others != null:
 		others.ground_y = _avatar.position.y if at >= 0 or _in_flat() else 0.0
+	RevolvingDoors.others = others.walkers() if others != null else PackedVector3Array()
 	_show_hint(at)
 	if flats.is_inside():
 		_set_place(flats.place())
