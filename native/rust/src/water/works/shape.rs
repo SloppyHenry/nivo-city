@@ -175,6 +175,7 @@ pub fn carve(works: &[Work], hs: &mut [f32], w: usize, start: (f32, f32), step: 
             }
         }
     }
+    super::front::hold(works, hs, w, start, step, cut);
 }
 
 #[cfg(test)]

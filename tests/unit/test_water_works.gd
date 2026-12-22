@@ -50,7 +50,10 @@ func test_quay_has_vertical_edge_flat_land_and_dredged_water() -> void:
 		hs[row + 15], float(d["krone"]) - 0.1, 0.001, "6 m landeinwärts eben knapp unter der Krone"
 	)
 	assert_true(hs[row + 11] < -2.5, "vor der Kante ausgebaggert: %.2f" % hs[row + 11])
-	assert_true(hs[row + 12] - hs[row + 11] > 3.0, "senkrechte Kante statt Böschung")
+	# The mesh stays dredged one cell diagonal behind the line (no terrain in front of the
+	# wall); the edge up to the land lies there, under the deck plate.
+	assert_true(hs[row + 13] < -2.5, "Zelle an der Linie ausgebaggert: %.2f" % hs[row + 13])
+	assert_true(hs[row + 14] - hs[row + 13] > 3.0, "senkrechte Kante statt Böschung")
 	assert_true(f.waters.works.touches(Rect2(100, 100, 4, 4)))
 
 
