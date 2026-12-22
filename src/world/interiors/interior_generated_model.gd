@@ -88,7 +88,6 @@ func floor_data(index: int, _with_shell: bool) -> Dictionary:
 	var doors: Array = entry["tueren"] if index == 0 else []
 	faces.append_array(InteriorCollision.faces_of([], doors, InteriorFurniture.FLOOR))
 	var furniture := _furniture if index == 0 else []
-	faces.append_array(InteriorFurniture.faces(furniture))
 	return {
 		"etage": index,
 		"meshes": [_mesh(by_role)] as Array[ArrayMesh],

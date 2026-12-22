@@ -65,6 +65,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		var cs := CollisionShape3D.new()
 		cs.shape = shape
 		body.add_child(cs)
+	InteriorFurniture.add_shapes(data.get("moebel", []), body)
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
