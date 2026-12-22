@@ -94,6 +94,7 @@ func _field_lab() -> void:
 	var drop: Array[Vector4] = [Vector4(LAB.x, LAB.y, 0.5, 0.3)]
 	var prof := []
 	var img: Image = await _lab_steps(f, 1, drop)
+	field_view(f).save_png(SHOTS % "labor_start_feld")
 	for k: int in 4:
 		img = await _lab_steps(f, 10, [])
 		prof.append(_ring(img, f))
@@ -111,6 +112,7 @@ func _field_lab() -> void:
 		img = await _lab_steps(f, 5, [])
 		east += absf(_h(img, f, LAB + Vector2(3, 0)))
 		west += absf(_h(img, f, LAB + Vector2(-3, 0)))
+	field_view(f).save_png(SHOTS % "labor_mauer_feld")
 	print("WELLEN MAUER ost=%.5f west=%.5f" % [east, west])
 	check("feld: läuft an der Mauer zurück", east > west * 1.5, "ost=%.5f west=%.5f" % [east, west])
 	img = await _lab_steps(f, 240, [])
