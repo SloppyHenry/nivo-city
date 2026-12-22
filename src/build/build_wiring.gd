@@ -33,7 +33,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.close_props = m.dock.props.close
 	h.toggle_debug = m.dock.toggle_debug
 	h.toggle_minimap = m.dock.toggle_minimap
-	h.daylight = m.daylight.toggle
+	h.daylight = toggle_light.bind(m)
 	h.preview = m.enter_preview
 	h.in_preview = func() -> bool: return m.preview
 	h.preview_view = BuildPreview.toggle.bind(m)
@@ -54,11 +54,16 @@ static func dock(m: BuildMode) -> void:
 	# Before BuildTerrain.setup connects the generator: the backup comes first.
 	m.terrain.bar.generate_pressed.connect(m.maps.backup_before_terrain)
 	m.dock.preview_pressed.connect(m.enter_preview)
-	m.dock.daylight_toggled.connect(m.daylight.toggle)
+	m.dock.daylight_toggled.connect(toggle_light.bind(m))
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
 	)
+
+
+## "Arbeitslicht / Spiellicht" (menu "Karte", key T).
+static func toggle_light(m: BuildMode) -> void:
+	m.dock.set_status(m.daylight.toggle())
 
 
 ## Pointer position, terrain height and the F3 numbers into the status line of [param m].

@@ -66,7 +66,6 @@ func _setup() -> void:
 	_hint = _world.get_node("Hud/HintLabel") as Label
 	_env = (_scene3d.get_node("NightEnvironment") as WorldEnvironment).environment
 	_fog_end = _env.fog_depth_end
-	daylight.env = _env
 	map = MapSource.map_for(MapSource.LEGACY_PLAN)
 	_build_nodes()
 	maps.setup(map, history, _layer, dock)
@@ -128,6 +127,8 @@ func _build_nodes() -> void:
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam, dock.minimap)
 	_setup_input()
+	daylight.setup(cam, _scene3d)
+	daylight.add_ground(terrain.view, input_handler.water.view, visuals)
 	_sync_plans()
 
 
@@ -165,6 +166,7 @@ func enter_build(first: bool = false) -> void:
 	preview = false
 	_set_play_processing(false)
 	_env.fog_depth_end = FOG_END
+	daylight.set_on(BuildDaylight.work_light)
 	cam.active = true
 	cam.make_current()
 	cam.jump_to(spot, height)

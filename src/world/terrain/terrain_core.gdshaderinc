@@ -6,6 +6,9 @@
 uniform vec3 line_color : source_color = vec3(0.13, 0.9, 1.0);
 uniform vec3 slope_color : source_color = vec3(0.6, 0.57, 0.5);
 uniform float gain = 2.6;
+// Extra color of the ground kinds against the pale tint of high ground, full from 12 m
+// (map editor); 0 = as painted.
+uniform float vivid = 0.0;
 uniform float interval = 4.0;
 uniform float slope_interval = 0.5;
 // Tunnel mouths: a = (x, z, dir x, dir z), b = (half width, depth in front, depth behind,
@@ -45,6 +48,8 @@ vec3 terrain_albedo(vec4 col) {
 	line *= smoothstep(0.6, 1.6, h);
 	float steep = col.a;
 	vec3 base = pow(col.rgb, vec3(2.2)) * gain;
+	float grey = dot(base, vec3(0.2126, 0.7152, 0.0722));
+	base = max(base + (base - vec3(grey)) * vivid * clamp(h / 12.0, 0.0, 1.0), vec3(0.0));
 	base = mix(base, slope_color * 0.45, steep * 0.8);
 	float hatch = contour(h / slope_interval) * steep;
 	vec3 albedo = mix(base, line_color * 0.5, line * 0.55);

@@ -30,6 +30,11 @@ func _ready() -> void:
 	_mat_lake.set_shader_parameter(&"flow", 0.0)
 
 
+## Water materials: rivers and lakes (the map editor brightens them).
+func materials() -> Array[ShaderMaterial]:
+	return [_mat_river, _mat_lake]
+
+
 func _process(_delta: float) -> void:
 	sync()
 

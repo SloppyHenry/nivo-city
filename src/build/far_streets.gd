@@ -22,6 +22,7 @@ var tile_count := 0
 var triangle_count := 0
 ## Build only these tiles (empty = all).
 var _only := {}
+var _mat: ShaderMaterial
 var _line := PackedVector2Array()
 var _nrm := PackedVector2Array()
 ## Street heights along [member _line] of a raised or lowered street (empty: on the terrain).
@@ -30,8 +31,7 @@ var _ys := PackedFloat32Array()
 
 ## Builds the tile meshes from the segments of [map]; returns the number of tiles.
 func build(map: MapData) -> int:
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	var mat := _material()
 	var idx := MapGeometry.node_index(map)
 	var tiles := {}
 	for seg: Dictionary in map.segments:
@@ -60,6 +60,11 @@ static func colors_of(seg: Dictionary) -> Array[Color]:
 		"bruecke":
 			return [NeonPalette.ASPHALT.lightened(0.2), NeonPalette.NEON_CYAN]
 	return [NeonPalette.ASPHALT.lightened(0.38), NeonPalette.NEON_CYAN.darkened(0.2)]
+
+
+## Material of the tiles (the working light dims its glow).
+func materials() -> Array[ShaderMaterial]:
+	return [_material()]
 
 
 ## Lateral offset per polyline point (averaged normal, length 1).
@@ -96,10 +101,12 @@ func rebuild_tiles(map: MapData, only: Array) -> void:
 	tile_count = get_child_count()
 
 
+## The one material of all tiles.
 func _material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
-	return mat
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+	return _mat
 
 
 func _add_tile(t: Vector2i, arrays: Array, mat: ShaderMaterial) -> void:

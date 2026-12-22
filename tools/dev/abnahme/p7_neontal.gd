@@ -48,7 +48,6 @@ func run(scene_tree: SceneTree, tag: String) -> int:
 				"P7 NEONTAL STELLE %s %s %.3f bei (%.1f, %.1f)" % [tag, n, spot.y, spot.x, spot.z]
 			)
 	var cam: Node = bm.get("cam")
-	_day()
 	var places := PLACES.duplicate()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("@"):
@@ -60,17 +59,6 @@ func run(scene_tree: SceneTree, tag: String) -> int:
 	cam.call("jump_to", PLACES[0], 45.0)
 	await _shot("%s_neontal_deck" % tag, Vector2i(1280, 800))
 	return 0 if StreetSeamCheck.clean(res) else 1
-
-
-## Work light on (key T in the editor).
-func _day() -> void:
-	for pressed: bool in [true, false]:
-		var ev := InputEventKey.new()
-		ev.keycode = KEY_T
-		ev.physical_keycode = KEY_T
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
-		await tree.process_frame
 
 
 func _shot(name: String, size: Vector2i) -> void:

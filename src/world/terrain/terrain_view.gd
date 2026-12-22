@@ -220,6 +220,11 @@ func set_underground(on: bool) -> void:
 	TunnelLooks.show_underground(on)
 
 
+## Terrain materials: normal and see-through (the map editor brightens them).
+func materials() -> Array[ShaderMaterial]:
+	return [_mat, _layers.ghost]
+
+
 func is_underground() -> bool:
 	return _layers.underground
 

@@ -15,7 +15,7 @@ const MAP_MENU: Array = [
 	["Karteneinstellungen …", "", "settings"],
 	["Hier starten", "Umschalt+B", "here"],
 	["Veröffentlichen …", "", "publish"],
-	["Tag / Nacht", "T", "daylight"],
+	["Arbeitslicht / Spiellicht", "T", "daylight"],
 	["Wetter im Editor", "", "weather"],
 	["Ansicht …", "V", "views"],
 ]
