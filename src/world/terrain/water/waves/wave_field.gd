@@ -169,7 +169,10 @@ func refresh_mask(focus: Vector2) -> void:
 	if _mask.get_width() == grid.mask_size:
 		_mask.update(img)
 	else:
+		# A new texture underneath: hand it to the step shaders again.
 		_mask.set_image(img)
+		for m: ShaderMaterial in _mats:
+			m.set_shader_parameter(&"mask", _mask)
 	_drift = Vector2.ZERO
 	if not is_nan(grid.level) and not sample_fn.is_valid():
 		_drift = WaterQuery.at(focus).flow

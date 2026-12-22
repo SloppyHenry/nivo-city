@@ -19,7 +19,8 @@ static func look(t: Object, eye: Vector3, at: Vector3, n := 1) -> void:
 
 ## Follows [param a] with the test camera from [param off] for [param secs].
 static func follow(t: Object, a: Node3D, off: Vector3, secs: float) -> void:
-	await look(t, a.global_position + off, a.global_position, int(secs * 60.0))
+	for i: int in int(secs * 60.0):
+		await look(t, a.global_position + off, a.global_position)
 
 
 static func neontal(t: SceneTree) -> void:
@@ -90,7 +91,7 @@ static func rain(t: SceneTree) -> void:
 	await look(t, Vector3(-30, 1.7, -470), Vector3(20, 0, -540), 600)
 	t.call("check", "regen: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
 	await t.call("shot", "regen_fluss")
-	await look(t, Vector3(-12, 3.0, -474), Vector3(-6, -0.3, -486), 30)
+	await look(t, Vector3(-20, 2.2, -478), Vector3(-17, -0.3, -488), 30)
 	await t.call("shot", "regen_nah")
 	wv.set("forced", "klar")
 
@@ -122,7 +123,7 @@ static func editor(t: SceneTree) -> void:
 	t.call("check", "becken: Sprung ins Wasser", hit[0] != Vector3.INF, SWIM.line(a))
 	var p: Vector3 = hit[0] if hit[0] != Vector3.INF else a.global_position
 	for k: int in 5:
-		await look(t, p + Vector3(4.5, 2.2, 3.5), p, 1 if k == 0 else 12)
+		await look(t, p + Vector3(1.5, 3.5, -6.0), p, 1 if k == 0 else 12)
 		await t.call("shot", "sprung_%d" % k)
 	await wall(t, m)
 	await fall_foot(t)
