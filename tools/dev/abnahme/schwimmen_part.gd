@@ -74,9 +74,13 @@ static func clip_shot(test: Object, a: Node3D, clip: StringName, pos: float, nam
 	var cam: Camera3D = test.get("_cam")
 	cam.make_current()
 	var ok := false
+	# From the side and a little behind: over the water, not in the quay ahead.
+	var yaw: float = a.get("yaw")
+	var off := Vector3(-cos(yaw), 0.0, sin(yaw)) * 3.6 - Vector3(sin(yaw), 0.0, cos(yaw)) * 0.8
+	off.y = 1.3
 	for i: int in 120:
 		var at := a.global_position
-		cam.look_at_from_position(at + Vector3(3.6, 1.3, 1.0), at + Vector3(0, 0.6, 0), Vector3.UP)
+		cam.look_at_from_position(at + off, at + Vector3(0, 0.6, 0), Vector3.UP)
 		var ap: AnimationPlayer = a.get("body").get("player")
 		if ap.current_animation == clip and ap.current_animation_position >= pos:
 			ok = true
@@ -86,6 +90,14 @@ static func clip_shot(test: Object, a: Node3D, clip: StringName, pos: float, nam
 	var view: SubViewport = test.call("_sv")
 	view.get_texture().get_image().save_png("res://.tmp/shots/schwimmen/%s.png" % name)
 	test.call("check", "%s: Clip %s" % [name, clip], ok, line(a))
+
+
+## The play camera must see the figure: above bed and bank, not in the ground behind a quay.
+static func camera_free(test: Object, a: Node3D, name: String) -> void:
+	var at: Vector3 = (a.get("camera") as Node3D).global_position
+	var w: WaterSample = WaterQuery.at(at)
+	var info := "kamera=%s boden=%.2f" % [at, w.bed]
+	test.call("check", "%s: Kamera nicht im Boden" % name, at.y > w.bed, info)
 
 
 ## Into the water from [param from] facing [param yaw]: wade, swim, dive, come up, and back out
@@ -107,22 +119,27 @@ static func swim_cycle(
 		)
 		test.call("check", "%s: waten" % tag, waded, line(a))
 		if waded:
-			await test.call("_shot_side", a, "%s_waten" % tag)
+			press("vor", true, pad)
+			await clip_shot(test, a, &"Wade_Walk", 0.3, "%s_waten" % tag)
+			press("vor", false, pad)
 	var swam: bool = await walk(test, a, pad, 20.0, func(n: Node3D) -> bool: return posture(n) == 2)
 	await walk(test, a, pad, 1.5, func(_n: Node3D) -> bool: return false)
 	test.call("check", "%s: schwimmen" % tag, swam, line(a))
 	if swam:
 		press("vor", true, pad)
 		await test.call("_frames", 40)
-		await test.call("_shot_side", a, "%s_schwimmen_seite" % tag)
-		press("vor", false, pad)
+		await clip_shot(test, a, &"Swim_Crawl", 0.3, "%s_schwimmen_seite" % tag)
 		await test.call("_shot_play", a, "%s_schwimmen_spiel" % tag)
+		camera_free(test, a, "%s_schwimmen_spiel" % tag)
+		press("vor", false, pad)
+		await clip_shot(test, a, &"Swim_Tread", 0.5, "%s_treten" % tag)
 	press("ab", true, pad)
 	await clip_shot(test, a, &"Dive_Down", 0.45, "%s_abtauchen" % tag)
 	await test.call("_frames", 60)
 	test.call("check", "%s: tauchen" % tag, posture(a) == 3, line(a))
 	await test.call("_shot_side", a, "%s_tauchen" % tag)
 	await test.call("_shot_play", a, "%s_tauchen_spiel" % tag)
+	camera_free(test, a, "%s_tauchen_spiel" % tag)
 	press("ab", false, pad)
 	var up := false
 	for i: int in 900:

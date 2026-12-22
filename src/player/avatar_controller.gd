@@ -241,7 +241,7 @@ func _look_with_stick(delta: float) -> void:
 func _follow(delta: float) -> void:
 	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0)
 	camera.walls = walls
-	camera.follow(pivot, lots, delta, camera_clip)
+	camera.follow(pivot, lots, delta, AvatarWaterFrame.camera_clip(self))
 	if body != null and camera.is_inside_tree():
 		var near := camera.global_position.distance_to(pivot) < 0.65
 		body.visible = not (near or camera.first_person)

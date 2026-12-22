@@ -115,3 +115,44 @@ func test_other_players_climb_when_the_reported_feet_rise() -> void:
 	r.height(at, DT, null)
 	assert_true(r._climbs(), "steigt über die Schwimmhöhe")
 	WaterQuery.reset()
+
+
+func test_camera_stays_out_of_bed_and_bank() -> void:
+	WaterQuery.use_city(
+		{"rivers": [{"width": 40, "points": [[-500, 0, 10], [500, 0, 9]]}], "lakes": []}, 8.0
+	)
+	var pivot := Vector3(0, -0.8, 8)
+	var free := AvatarWaterFrame.clip_to_water(pivot, pivot + Vector3(0, 0, -4), INF)
+	assert_almost_eq(free.z, 4.0, 0.01, "zur Flussmitte frei")
+	var clipped := AvatarWaterFrame.clip_to_water(pivot, pivot + Vector3(0, 0, 20), INF)
+	var bed := WaterQuery.at(clipped).bed
+	assert_true(clipped.z > 8.0 and clipped.z < 20.0, "vor dem Ufer: %.1f" % clipped.z)
+	assert_true(clipped.y > bed, "über dem Grund: %.2f" % bed)
+	# Looking down from above the bank, but pressed under the surface by the dive.
+	var high := AvatarWaterFrame.clip_to_water(pivot, pivot + Vector3(0, 6, 20), -0.5)
+	assert_true(high.z < 20.0, "unter Wasser gedrückt: %.1f" % high.z)
+	WaterQuery.reset()
+
+
+## In the game the interiors always set a clip of their own; it must not switch this one off.
+func test_camera_clip_holds_with_the_rooms_clip_set() -> void:
+	WaterQuery.use_city(
+		{"rivers": [{"width": 40, "points": [[-500, 0, 10], [500, 0, 9]]}], "lakes": []}, 8.0
+	)
+	var a := AvatarController.new()
+	a.camera = OrbitCamera.new()
+	a.camera.ceiling_y = -0.5
+	a.camera_clip = func(_pivot: Vector3, at: Vector3) -> Vector3: return at
+	var pivot := Vector3(0, -0.8, 8)
+	var far := pivot + Vector3(0, 6, 20)
+	var dry: Vector3 = AvatarWaterFrame.camera_clip(a).call(pivot, far)
+	assert_eq(dry, far, "an Land nur die Räume")
+	a.swim.posture = P.DIVE
+	var wet: Vector3 = AvatarWaterFrame.camera_clip(a).call(pivot, far)
+	assert_true(wet.z < 20.0, "im Wasser vor dem Ufer: %.1f" % wet.z)
+	a.camera_clip = func(p: Vector3, _at: Vector3) -> Vector3: return p
+	var room: Vector3 = AvatarWaterFrame.camera_clip(a).call(pivot, far)
+	assert_eq(room, pivot, "die Räume gelten weiter")
+	a.camera.free()
+	a.free()
+	WaterQuery.reset()
