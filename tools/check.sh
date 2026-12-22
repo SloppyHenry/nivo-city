@@ -50,9 +50,27 @@ grep "Geprüft" "$LOG"
 echo "    ok"
 
 echo "==> 2/3 Unit tests"
-limited "$GODOT" --headless --path . -s res://tests/test_runner.gd >"$LOG" 2>&1
-TEST_EXIT=$?
-grep -E "  OK |  FAIL|        - |Tests:|SCRIPT ERROR|ERROR:" "$LOG"
+# Several processes, each with its own share of the test files and its own user:// folder.
+JOBS="${CHECK_JOBS:-4}"
+PARTS="$(mktemp -d)"
+trap 'rm -f "$LOG"; rm -rf "$LOCK" "$PARTS"' EXIT
+pids=()
+for i in $(seq 1 "$JOBS"); do
+  mkdir -p "$PARTS/home$i"
+  (
+    if [ "$(uname -s)" = Darwin ]; then export HOME="$PARTS/home$i"; else export XDG_DATA_HOME="$PARTS/home$i"; fi
+    limited "$GODOT" --headless --path . -s res://tests/test_runner.gd -- "teil=$i/$JOBS" >"$PARTS/$i.log" 2>&1
+  ) &
+  pids+=($!)
+done
+TEST_EXIT=0
+for i in $(seq 1 "$JOBS"); do
+  wait "${pids[$((i - 1))]}" || TEST_EXIT=1
+  # A process that dies early must not pass for a green one.
+  grep -q "^Tests: " "$PARTS/$i.log" || { echo "ERROR: test process $i ended without a result."; TEST_EXIT=1; }
+done
+cat "$PARTS"/*.log >"$LOG"
+grep -E "  OK |  FAIL|        - |Tests:|^ +[0-9]+ ms|SCRIPT ERROR|ERROR:" "$LOG"
 if [ $TEST_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error" "$LOG"; then
   echo "ERROR: tests failed."
   exit 1

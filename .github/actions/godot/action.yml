@@ -3,7 +3,7 @@ description: Downloads Godot and the export templates (version from env.GODOT_VE
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v4
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       id: cache
       with:
         path: |
@@ -15,9 +15,12 @@ runs:
       run: |
         base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
         mkdir -p ~/godot "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+        # Fixed checksums: a changed download stops the build. Update them with the version.
         curl -fsSL -o /tmp/g.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+        echo "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b  /tmp/g.zip" | sha512sum -c
         unzip -q /tmp/g.zip -d ~/godot && mv ~/godot/Godot_v* ~/godot/godot
         curl -fsSL -o /tmp/t.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+        echo "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307  /tmp/t.tpz" | sha512sum -c
         unzip -q /tmp/t.tpz -d /tmp/t
         mv /tmp/t/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
     - shell: bash

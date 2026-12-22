@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Integration workflow: every task in its own worktree, a human tests before main moves.
+# Integration workflow: every task in its own worktree, only a green build moves main.
 #
 #   tools/integrate.sh start <name>   new branch task/<name> from origin/main in .claude/worktrees/<name>
 #   tools/integrate.sh ready <name>   all committed? then task/<name> -> ready/<name>
 #   tools/integrate.sh status         ready branches, open tasks, loose changes
 #   tools/integrate.sh build [br...]  origin/main + all ready/* (or the given branches) into
 #                                     .claude/worktrees/_integration, regenerate data, run the checks
-#   tools/integrate.sh play           start the game from the integration folder
-#   tools/integrate.sh ship [--yes]   after testing: main = integration, push, clean up
+#   tools/integrate.sh live [br...]   build, and if everything is green ship at once (the normal way)
+#   tools/integrate.sh ship [--yes]   main = last green integration, push, clean up
+#   tools/integrate.sh play           optional: start the game from the integration folder
 #
 # Works the same for any agent or person: plain git, plain shell.
 set -uo pipefail
@@ -102,6 +103,7 @@ lint_of() {
 # Only one build or ship at a time (they share the integration folder).
 lock() {
   local l="$TREES/_integration.lock"
+  [ "$(cat "$l/pid" 2>/dev/null)" = "$$" ] && return 0  # live: build and ship in one run
   mkdir -p "$TREES"
   if ! mkdir "$l" 2>/dev/null; then
     kill -0 "$(cat "$l/pid" 2>/dev/null)" 2>/dev/null && die "another build/ship runs (PID $(cat "$l/pid")): wait"
@@ -109,6 +111,21 @@ lock() {
   fi
   echo $$ >"$l/pid"
   trap 'rm -rf "$TREES/_integration.lock"' EXIT
+}
+
+# The repository is public: no keys and no private words in new lines or commit texts.
+# Private words (names, hosts, home paths) stay local: one regular expression per line in
+# .git/info/private-patterns.
+leaks_of() {
+  local range="$1" words="$ROOT/.git/info/private-patterns" text
+  local keys='BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{20,}'
+  text="$(mktemp)"
+  # Every commit counts (all of them become public), plus the sum for merge resolutions.
+  { git log -p --no-color --format='+%s%n%b' "$range"; git diff --no-color "${range/../...}"; } |
+    grep -a -E '^[^ @-]' >"$text"
+  grep -a -n -E "$keys" "$text" | cut -c1-60 | sed 's/^/key: /'
+  [ -s "$words" ] && grep -a -n -i -E -f "$words" "$text" | cut -c1-160 | sed 's/^/private: /'
+  rm -f "$text"
 }
 
 cmd_build() {
@@ -137,8 +154,12 @@ cmd_build() {
     skipped+=("$b (conflict: $(echo "$bad" | tr '\n' ' '))")
   done
 
-  say "import and regenerate building meta"
-  run_heavy bash -c '"${GODOT:-godot}" --headless --path . --import >/dev/null 2>&1 && "${GODOT:-godot}" --headless --path . -s res://tools/dev/building_meta.gd 2>&1' | grep BUILDING_META
+  say "library, import and building meta"
+  # The first import after a merge is the only one that reports broken models; keep its errors.
+  local imp="$TREES/_integration_import.log" import_errors
+  run_heavy bash -c 'tools/native_build.sh && "${GODOT:-godot}" --headless --path . --import && "${GODOT:-godot}" --headless --path . -s res://tools/dev/building_meta.gd' >"$imp" 2>&1
+  grep BUILDING_META "$imp"
+  import_errors="$(grep -a -E 'SCRIPT ERROR|Parse Error|Compile Error|ERROR:' "$imp" | sort | uniq -c | sort -rn | head -10)"
   if ! git -C "$INT" diff --quiet -- "$META"; then
     git -C "$INT" commit -q -m "Regenerate building meta after integration" -- "$META"
   fi
@@ -146,22 +167,26 @@ cmd_build() {
   say "checks (tools/check.sh)"
   local log="$TREES/_integration_check.log" result="FAILED"
   run_heavy ./tools/check.sh >"$log" 2>&1
-  if grep -q '^ALL GREEN' "$log"; then
-    result="GREEN"
-  elif grep -q '==> 3/3' "$log"; then
-    # Tests passed; only lint/format stopped. Allowed if nothing new compared to origin/main.
+  local new_lint="" fmt="" leaks
+  if grep -q '==> 3/3' "$log"; then
+    # Tests passed. Lint always runs here: build hosts may lack gdtoolkit and skip it.
+    # Old findings are allowed, new ones compared to origin/main are not.
     local base; base="$(mktemp -d)"
     git archive origin/main src tests tools gdlintrc | tar -x -C "$base"
-    local new_lint; new_lint="$(comm -13 <(lint_of "$base") <(lint_of "$INT"))"
-    local fmt; fmt="$(cd "$INT" && gdformat --check src tests tools 2>&1 | grep 'would reformat')"
+    new_lint="$(comm -13 <(lint_of "$base") <(lint_of "$INT"))"
+    fmt="$(cd "$INT" && gdformat --check src tests tools 2>&1 | grep 'would reformat')"
     rm -rf "$base"
-    if [ -z "$new_lint" ] && [ -z "$fmt" ]; then
-      result="GREEN (old lint findings only)"
-    else
+    result="GREEN"
+    if ! command -v gdlint >/dev/null || ! command -v gdformat >/dev/null; then
+      result="FAILED: gdtoolkit missing on this machine"
+    elif [ -n "$new_lint$fmt" ]; then
       result="FAILED: new lint/format findings"
       printf '%s\n%s\n' "$fmt" "$new_lint" >>"$log"
     fi
   fi
+  [ -n "$import_errors" ] && result="FAILED: import errors"
+  leaks="$(leaks_of "origin/main..$INT_BRANCH")"
+  [ -n "$leaks" ] && result="FAILED: private words or keys in the new commits"
 
   {
     echo "built:   $(date '+%F %T') from origin/main $base_sha"
@@ -172,11 +197,18 @@ cmd_build() {
     echo "log:     $log"
   } >"$REPORT"
   cat "$REPORT"
-  case "$result" in GREEN*) say "test it: tools/integrate.sh play" ;; *)
-      if [ "${new_lint:-}${fmt:-}" != "" ]; then printf '%s\n%s\n' "$fmt" "$new_lint" | grep .
+  case "$result" in GREEN*) ;; *)
+      if [ -n "$leaks$import_errors" ]; then printf '%s\n%s\n' "$leaks" "$import_errors" | grep . | head -30
+      elif [ -n "$new_lint$fmt" ]; then printf '%s\n%s\n' "$fmt" "$new_lint" | grep .
       else grep -E -A2 '  FAIL |^ERROR: [A-Z].*(does not build|reports|tests failed|time limit)' "$log" | head -30; fi
       exit 1 ;;
   esac
+}
+
+cmd_live() {
+  cmd_build "$@"  # ends the script if not green
+  grep -q '^merged:  none' "$REPORT" && die "nothing to ship"
+  cmd_ship --yes
 }
 
 cmd_play() {
@@ -232,7 +264,8 @@ case "${1:-status}" in
   ready) shift; cmd_ready "$@" ;;
   status) cmd_status ;;
   build) shift; cmd_build "$@" ;;
+  live) shift; cmd_live "$@" ;;
   play) cmd_play ;;
   ship) shift; cmd_ship "$@" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
