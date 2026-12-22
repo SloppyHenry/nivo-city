@@ -30,11 +30,8 @@ func _init(start: Kind, radius: float = 5.0) -> void:
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_left = -PAD
-	offset_top = -PAD
-	offset_right = PAD
-	offset_bottom = PAD
+	# Fixed anchors: [method _sync] sets the size, stretched anchors would warn each time.
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var p := get_parent() as Control
 	if p != null:
 		p.resized.connect(_sync)
