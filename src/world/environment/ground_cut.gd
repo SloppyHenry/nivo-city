@@ -1,0 +1,80 @@
+class_name GroundCut
+extends RefCounted
+## Where the flat surroundings ([WorldGround]) must open for the beds of map waters: they lie
+## lower than its layers and would hide behind them. The fine terrain mesh marks the grid
+## squares per tile ([method TerrainTileMesher.build]); here they become one mask.
+
+## Mask texels per terrain tile and direction (2 m).
+const PER := HeightField.TILE * WaterBed.RIVER_SUB
+## Blocks per terrain tile and direction for [member GroundTiles] flags (64 m).
+const BLOCKS := 4
+
+## Mask of the shown map, for a [WorldGround] built later; empty = no openings.
+static var current := {}
+
+var _tiles := {}
+var _changed := false
+
+
+## Squares [param marks] (n², 1 = open) of terrain tile [param t]; empty = none.
+func set_tile(t: Vector2i, marks: PackedByteArray) -> void:
+	if marks == _tiles.get(t, PackedByteArray()):
+		return
+	if marks.is_empty():
+		_tiles.erase(t)
+	else:
+		_tiles[t] = marks
+	_changed = true
+
+
+## Hands a changed mask to the surroundings in the tree of [param node].
+func publish(node: Node, f: HeightField) -> void:
+	if not _changed or not node.is_inside_tree():
+		return
+	_changed = false
+	current = mask(f)
+	node.get_tree().call_group(WorldGround.GROUP, &"cut_for_map", current)
+
+
+## {"texture", "origin", "size", "blocks": Array[Rect2]} over all marked tiles; empty if none.
+func mask(f: HeightField) -> Dictionary:
+	if _tiles.is_empty():
+		return {}
+	var box := Rect2i(_tiles.keys()[0] as Vector2i, Vector2i.ONE)
+	for t: Vector2i in _tiles:
+		box = box.merge(Rect2i(t, Vector2i.ONE))
+	var img := Image.create_empty(box.size.x * PER, box.size.y * PER, false, Image.FORMAT_L8)
+	var blocks: Array[Rect2] = []
+	var first := f.center_of(0, 0)
+	var edge := HeightField.TILE * f.cell
+	for t: Vector2i in _tiles:
+		var part := _image(_tiles[t])
+		img.blit_rect(part, Rect2i(0, 0, PER, PER), (t - box.position) * PER)
+		_add_blocks(blocks, part, first + Vector2(t) * edge, edge / BLOCKS)
+	return {
+		"texture": ImageTexture.create_from_image(img),
+		"origin": first + Vector2(box.position) * edge,
+		"size": Vector2(box.size) * edge,
+		"blocks": blocks,
+	}
+
+
+static func _image(marks: PackedByteArray) -> Image:
+	var n := roundi(sqrt(marks.size()))
+	var bytes := marks.duplicate()
+	for i: int in bytes.size():
+		bytes[i] *= 255
+	var img := Image.create_from_data(n, n, false, Image.FORMAT_L8, bytes)
+	if n != PER:
+		img.resize(PER, PER, Image.INTERPOLATE_NEAREST)
+	return img
+
+
+## Blocks of the tile at [param at] with an opening ([param size] m each).
+static func _add_blocks(out: Array[Rect2], img: Image, at: Vector2, size: float) -> void:
+	var px := PER / BLOCKS
+	for z: int in BLOCKS:
+		for x: int in BLOCKS:
+			var used := img.get_region(Rect2i(x * px, z * px, px, px))
+			if used.get_data().find(255) >= 0:
+				out.append(Rect2(at + Vector2(x, z) * size, Vector2.ONE * size))
