@@ -5,8 +5,8 @@ extends Node3D
 ## schools' homes come from the position ([UnderwaterScatter.hash01]).
 
 const SCHOOL_CELL := 30.0
-const SCHOOL_SIZE := 14
-const SCHOOL_SHARE := 0.45
+const SCHOOL_SIZE := 18
+const SCHOOL_SHARE := 0.6
 const SHY := 2.5
 const SPECKS_FULL := 400
 const SPECKS_SIMPLE := 140
@@ -20,8 +20,8 @@ var _t := 0.0
 func _ready() -> void:
 	top_level = true
 	var full := UnderwaterHaze.full_quality()
-	_specks = _particles(SPECKS_FULL if full else SPECKS_SIMPLE, 0.025, 6.0, Vector3(8, 5, 8))
-	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12))
+	_specks = _particles(SPECKS_FULL if full else SPECKS_SIMPLE, 0.012, 6.0, Vector3(8, 5, 8), 0.16)
+	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12), 0.6)
 	var pm := _bubbles.process_material as ParticleProcessMaterial
 	pm.gravity = Vector3(0.0, 1.4, 0.0)
 	_fish = _make_fish()
@@ -76,7 +76,7 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 
 func _make_fish() -> MultiMeshInstance3D:
 	var body := PrismMesh.new()
-	body.size = Vector3(0.06, 0.08, 0.22)
+	body.size = Vector3(0.08, 0.11, 0.3)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.STONE.lightened(0.3)
 	mat.metallic = 0.7
@@ -95,7 +95,9 @@ func _make_fish() -> MultiMeshInstance3D:
 	return node
 
 
-func _particles(amount: int, size: float, life: float, box: Vector3) -> GPUParticles3D:
+func _particles(
+	amount: int, size: float, life: float, box: Vector3, alpha: float
+) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = amount
 	p.lifetime = life
@@ -115,7 +117,11 @@ func _particles(amount: int, size: float, life: float, box: Vector3) -> GPUParti
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(NeonPalette.WATER_SPARK, 0.35)
+	m.albedo_color = Color(NeonPalette.WATER_SPARK, alpha)
+	# Fades out with distance (inverted fade: full near, gone at 7 m).
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 7.0
+	m.distance_fade_max_distance = 2.0
 	m.render_priority = 127  # after the under-water look, which redraws the screen
 	q.material = m
 	p.draw_pass_1 = q

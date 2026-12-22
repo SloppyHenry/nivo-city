@@ -11,10 +11,10 @@ const CELL := 2.5
 ## Water shallower than this stays bare (wading zone).
 const MIN_DEPTH := 0.6
 ## Share of cells with a stone, a plant (full and simple stage) and a find.
-const STONE_SHARE := 0.10
+const STONE_SHARE := 0.18
 const PLANT_SHARE := 0.22
 const PLANT_SHARE_SIMPLE := 0.1
-const FIND_SHARE := 0.012
+const FIND_SHARE := 0.02
 
 
 ## Stable number 0 … 1 for a cell and a salt.

@@ -12,6 +12,9 @@ uniform vec4 deep_tint : source_color = vec4(0.01, 0.03, 0.05, 1.0);
 uniform vec4 silt : source_color = vec4(0.17, 0.14, 0.09, 1.0);
 uniform vec4 window_tint : source_color = vec4(0.42, 0.78, 0.85, 1.0);
 uniform vec4 moon_tint : source_color = vec4(0.9, 0.88, 1.0, 1.0);
+uniform vec4 night_tint : source_color = vec4(0.05, 0.04, 0.1, 1.0);
+uniform vec4 city_warm : source_color = vec4(1.0, 0.8, 0.5, 1.0);
+uniform vec4 city_neon : source_color = vec4(1.0, 0.5, 0.9, 1.0);
 // Height of the surface over the camera and the camera's own world position.
 uniform float level = 0.0;
 // 0 above water, 1 fully below: eased in and out by the script (no hard cut).
@@ -75,14 +78,19 @@ void fragment() {
 	if (to_top > 0.0 && to_top < dist + 0.2) {
 		vec3 hit = cam + dir * to_top;
 		vec2 slope = surface_slope(hit.xz, TIME);
-		vec2 bent = SCREEN_UV + slope * 0.04;
-		vec3 through = textureLod(screen_tex, bent, 2.0).rgb;
+		// The surface itself is drawn opaque from above, so what lies behind it is not on the
+		// screen: the window shows night sky, moon glints and blurred city lights from the side
+		// where the city lies (soft coloured patches that wander with the ripples).
+		vec2 bent = hit.xz + slope * 6.0;
 		float window = smoothstep(0.58, 0.72, dir.y + dot(slope, dir.xz) * 0.5);
-		float glint = smoothstep(0.55, 1.0, ripple_height(hit.xz * 1.3, TIME * 1.4) * 0.67);
+		float glint = smoothstep(0.6, 1.0, ripple_height(bent * 1.3, TIME * 1.4) * 0.67);
 		float rim = smoothstep(0.5, 0.65, dir.y) * (1.0 - smoothstep(0.65, 0.8, dir.y));
-		vec3 sky = window_tint.rgb * (0.35 + 0.4 * rim) + moon_tint.rgb * (0.12 + 0.5 * glint);
+		float warm = smoothstep(0.55, 0.9, uw_noise(bent * 0.25 + 3.0));
+		float neon = smoothstep(0.65, 0.95, uw_noise(bent * 0.3 - 11.0));
+		vec3 sky = night_tint.rgb + window_tint.rgb * 0.18 * rim + moon_tint.rgb * 0.22 * glint
+			+ city_warm.rgb * 0.16 * warm + city_neon.rgb * 0.12 * neon;
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
-		scene = mix(mirror, sky + through * 3.0, window);
+		scene = mix(mirror, sky, window);
 		dist = to_top;
 	} else if (p.y < level) {
 		// Lit from above: things in the upper metres catch wandering light, more where lamps
@@ -90,14 +98,18 @@ void fragment() {
 		float below_top = level - p.y;
 		float wet = smoothstep(0.1, 0.6, below_top);
 		float lum = dot(scene, vec3(0.3, 0.5, 0.2));
-		scene = mix(scene, silt.rgb * (0.5 + lum * 2.0), wet * 0.45);
-		float c = caustics(p.xz, TIME, full) * exp(-below_top * 0.35);
-		scene *= 1.0 + c * (0.8 + lum * 4.0) * wet;
-		scene += moon_tint.rgb * c * 0.015 * wet;
+		float grain = 0.8 + 0.4 * uw_noise(p.xz * 0.6) + 0.08 * sin(p.x * 4.0 + uw_noise(p.xz) * 6.0);
+		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55);
+		float c = caustics(p.xz, TIME, full) * exp(-below_top * 0.3);
+		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet;
+		scene += window_tint.rgb * c * 0.03 * wet;
 	}
 	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
 	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
 	water *= 0.75 + 0.45 * clamp(dir.y + 0.4, 0.0, 1.0);
+	// City and neon light falling in from above: a very soft, coloured spill of the bright parts.
+	vec3 spill = textureLod(screen_tex, vec2(SCREEN_UV.x, SCREEN_UV.y * 0.5), 6.0).rgb;
+	water += spill * 0.18 * exp(-cam_depth * 0.35) * clamp(dir.y + 0.6, 0.0, 1.0);
 	water += shafts(cam, dir, TIME, min(dist, 25.0)) * full * moon_tint.rgb * 0.05
 		* exp(-cam_depth * 0.15);
 	vec3 col = mix(scene * exp(-cam_depth * 0.03), water, lost);

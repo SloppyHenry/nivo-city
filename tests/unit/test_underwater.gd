@@ -22,7 +22,7 @@ func test_spread_shares_and_simple_stage() -> void:
 	var plants := int(counts.get(UnderwaterScatter.Kind.PLANT, 0))
 	assert_true(plants > 600 and plants < 1000, "plants %d" % plants)
 	assert_true(plants_simple < plants, "simple stage has fewer plants")
-	assert_true(int(counts.get(UnderwaterScatter.Kind.FIND, 0)) < 90, "finds are rare")
+	assert_true(int(counts.get(UnderwaterScatter.Kind.FIND, 0)) < 120, "finds are rare")
 
 
 func test_spot_stays_inside_its_cell() -> void:

@@ -10,7 +10,7 @@ const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
 const CITY := {
 	"neontal_blick_stadt": [Vector3(-10, -1.4, -505), Vector3(-10, -0.6, -470)],
 	"neontal_nach_oben": [Vector3(0, -2.0, -515), Vector3(0.3, 6.0, -515.2)],
-	"neontal_wasserlinie": [Vector3(-10, 0.0, -505), Vector3(-10, -3.0, -485)],
+	"neontal_wasserlinie": [Vector3(-10, 0.0, -505), Vector3(-10, -6.0, -493)],
 	"neontal_grund": [Vector3(10, -1.0, -515), Vector3(16, -2.6, -525)],
 	"neontal_ufermauer": [Vector3(-30, -1.2, -482), Vector3(-30, -1.0, -466)],
 	"neontal_pfeiler": [Vector3(222, -1.2, -506), Vector3(231, -1.0, -515)],
