@@ -1,7 +1,7 @@
 class_name SettingsChrome
 extends RefCounted
 ## Builds the frame parts of [SettingsMenu]: header with close button, pill tab
-## row, preview picture with info box and the footer buttons.
+## row, comparison pictures with info box and the footer buttons.
 
 ## Icon per tab (same order as the TabContainer's children).
 const TAB_ICONS: Array[StringName] = [&"monitor", &"video", &"speaker", &"keyboard", &"phone"]
@@ -80,29 +80,20 @@ static func mark_tabs(pills: Array[Button], current: int) -> void:
 		b.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ENTRY - 1)
 
 
-## Left column: framed preview picture and the info box. Returns {title, text}.
-static func side_column(parent: Control, preview: Texture2D) -> Dictionary:
+## Left column: comparison pictures ([SettingsCompare]) and the info box.
+## Returns {title, text, compare}.
+static func side_column(parent: Control) -> Dictionary:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size.x = 150.0
 	col.add_theme_constant_override("separation", 6)
 	parent.add_child(col)
-	var frame := PanelContainer.new()
-	var fb := NeonMenuStyle.box(
-		Color(NeonPalette.NIGHT_SKY, 1.0), NeonMenuStyle.rim, 5, 4.0, 1.0, 1.0
-	)
-	frame.add_theme_stylebox_override("panel", fb)
-	col.add_child(frame)
-	var pic := TextureRect.new()
-	pic.texture = preview
-	pic.custom_minimum_size = Vector2(148.0, 98.0)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	frame.add_child(pic)
 	var info := PanelContainer.new()
 	info.add_theme_stylebox_override("panel", NeonMenuStyle.card(6.0))
-	info.custom_minimum_size.y = 44.0
+	info.custom_minimum_size.y = 54.0
 	NeonMenuStyle.glass_panel(info, NeonMenuBg.Kind.CARD, 5.0)
 	col.add_child(info)
+	var compare := SettingsCompare.new()
+	col.add_child(compare)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	info.add_child(row)
@@ -116,7 +107,7 @@ static func side_column(parent: Control, preview: Texture2D) -> Dictionary:
 	var title := GlassLabel.make(texts, NeonPalette.MOON, NeonMenuStyle.SIZE_ENTRY, true)
 	var text := GlassLabel.make(texts, NeonMenuStyle.heading_color, NeonMenuStyle.SIZE_SMALL, false)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return {"title": title, "text": text}
+	return {"title": title, "text": text, "compare": compare}
 
 
 ## Footer: reset on the left, cancel and apply on the right. Returns the buttons.

@@ -150,7 +150,9 @@ func test_round_trip_display_and_graphics() -> void:
 	assert_eq(reloaded.display.hud_style, SettingsOptions.HudStyle.SCHLICHT)
 	assert_eq(reloaded.display.language, "en")
 	assert_almost_eq(reloaded.display.brightness, 1.2)
-	assert_eq(reloaded.graphics.preset, SettingsOptions.Preset.ULTRA)
+	assert_eq(
+		reloaded.graphics.preset, SettingsOptions.Preset.CUSTOM, "Die Werte passen zu keiner Stufe."
+	)
 	assert_eq(reloaded.graphics.render_height, 540)
 	assert_eq(reloaded.graphics.light_quality, SettingsOptions.Quality.ULTRA)
 	assert_eq(reloaded.graphics.shadows, SettingsOptions.Shadows.HIGH)

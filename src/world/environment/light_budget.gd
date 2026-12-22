@@ -28,6 +28,8 @@ const BUCKET_SIZE: float = 32.0
 const BUCKET_RANGE: int = 3
 ## Time in which a light fades out and back in when its source changes.
 const FADE_SECONDS: float = 0.3
+## Lights with shadows at option `shadows` = HIGH: the ones nearest to the camera.
+const SHADOW_LIGHTS: int = 4
 
 ## Source points of the lamps (same index as [member _colors]).
 var _sources: Array[Vector3] = []
@@ -92,7 +94,7 @@ func _rebuild_pool() -> void:
 		var light := OmniLight3D.new()
 		light.omni_range = LIGHT_RANGE
 		light.light_energy = LIGHT_ENERGY
-		light.shadow_enabled = false
+		light.shadow_bias = 0.08
 		add_child(light)
 		_pool.append(light)
 		_assigned.append(-1)
@@ -102,6 +104,14 @@ func _rebuild_pool() -> void:
 		last.queue_free()
 		_assigned.pop_back()
 		_pending.pop_back()
+	var shadows := shadow_lights(Settings.data.graphics.shadows)
+	for i: int in _pool.size():
+		_pool[i].shadow_enabled = i < shadows
+
+
+## Number of lamps that cast shadows for the option `shadows`.
+static func shadow_lights(option: int) -> int:
+	return SHADOW_LIGHTS if option == SettingsOptions.Shadows.HIGH else 0
 
 
 ## Fades running changes and updates the distribution every few seconds.

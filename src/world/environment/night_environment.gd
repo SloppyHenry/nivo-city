@@ -36,11 +36,6 @@ const GLOW_TINT_STRENGTH: float = 0.85
 ## Godot's glow is a multi-level blur and blends the result as "Mix" by default
 ## – that darkens the bright cores. Additive as in the reference.
 const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
-## Depth fog instead of exponential fog: the old value (0.0084 at 0.4) left
-## only 8 % visibility after 300 m. The fog rises from the camera to the
-## clipping plane ([method ViewRanges.camera_far]) and is full there if
-## [code]fog[/code] is at least 0.4 (default); smaller values cap it.
-const FOG_AMOUNT_PER_SETTING: float = 2.5
 ## Depth fog curve (< 1 rises faster up close): city haze within a few
 ## hundred meters, distant mountains stay readable as a silhouette.
 const FOG_DEPTH_CURVE: float = 0.2
@@ -50,14 +45,12 @@ const FOG_DEPTH_CURVE: float = 0.2
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
 const AMBIENT_ENERGY: float = 0.6
-const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
 ## the same values below 1.0. The cores in "street_lamps" are
 ## therefore brighter than in the reference – only then does the glow share reach its value.
 const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 1.0
-## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
 const MOON_ENERGY: float = 0.14
 ## Strength of the warm city glow band at the horizon (sky shader).
@@ -107,7 +100,6 @@ const SSR_DEPTH_TOLERANCE: float = 0.3
 var _moon: DirectionalLight3D
 
 
-## Create the environment, connect signals and apply the options.
 func _ready() -> void:
 	environment = _create_environment()
 	var existing := get_node_or_null("MoonLight") as DirectionalLight3D
@@ -127,7 +119,6 @@ func _ready() -> void:
 	apply_settings()
 
 
-## Active look resource (falls back to [constant DEFAULT_LOOK] if cleared in the Inspector).
 func _active_look() -> NightLookConfig:
 	return look if look != null else DEFAULT_LOOK
 
@@ -184,7 +175,6 @@ func _create_environment() -> Environment:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 0.0
-	env.fog_sky_affect = 0.0
 	env.ssr_max_steps = SSR_STEPS
 	env.ssr_fade_in = SSR_FADE_IN
 	env.ssr_fade_out = SSR_FADE_OUT
@@ -253,26 +243,21 @@ func _sync_moon(light: DirectionalLight3D, cfg: NightLookConfig) -> void:
 	light.transform = Transform3D.IDENTITY.looking_at(-dir, Vector3.UP)
 
 
-## Cap of the depth fog for option [code]fog[/code] (0..1).
+## Cap of the depth fog for option [code]fog[/code]: 0..1 up to the default, then up to
+## 1 + [constant HazeOptions.FOG_AMOUNT_EXTRA]. The caller limits the density itself to 1.
 static func fog_amount(fog: float) -> float:
-	return clampf(fog * FOG_AMOUNT_PER_SETTING, 0.0, 1.0)
+	return HazeOptions.fog_amount(fog)
 
 
-## Brightness etc. live in "display", so apply on every section.
 func _on_settings_changed(_section: StringName) -> void:
 	apply_settings()
 
 
-## Write the graphics and display options to the environment.
 func apply_settings() -> void:
 	var graphics: GraphicsSettings = Settings.data.graphics
 	var display: DisplaySettings = Settings.data.display
 	var env: Environment = environment
-	env.glow_enabled = graphics.glow > 0.0
-	env.glow_intensity = _active_look().glow_intensity * graphics.glow
-	env.fog_enabled = graphics.fog > 0.0
-	env.fog_density = fog_amount(graphics.fog)
-	env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance)
+	HazeOptions.apply(env, graphics, _active_look())
 	env.volumetric_fog_enabled = graphics.volumetric_fog
 	env.ssao_enabled = graphics.ssao
 	env.ssr_enabled = graphics.ssr

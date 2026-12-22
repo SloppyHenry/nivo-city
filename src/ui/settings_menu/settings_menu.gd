@@ -1,8 +1,8 @@
 @tool
 class_name SettingsMenu
 extends Control
-## Settings dialog in the violet glass look: header with "×", pill tabs, preview
-## picture with an info box on the left, rows on the right, footer with reset,
+## Settings dialog in the violet glass look: header with "×", pill tabs, info box and
+## comparison pictures ([SettingsCompare]) on the left, rows on the right, footer with reset,
 ## cancel and apply. Changes apply live; cancel restores the state at opening.
 ##
 ## Tabs switch via `ui_tab_previous`/`ui_tab_next`; the focus then
@@ -22,6 +22,7 @@ const TAB_INFO: PackedStringArray = [
 var _pills: Array[Button] = []
 var _info_title: Label
 var _info_text: Label
+var _compare: SettingsCompare
 var _snapshot: ConfigFile
 var _shown_row: Control = null
 
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_tabs.tab_changed.connect(_on_tab_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	SettingsChrome.mark_tabs(_pills, _tabs.current_tab)
+	Settings.changed.connect(func(_section: StringName) -> void: _show_compare())
 	_show_info(null)
 	_focus_current_tab.call_deferred()
 
@@ -66,10 +68,11 @@ func _build_frame() -> void:
 	# Header and tabs above the body, side column left of the tabs.
 	for i: int in 4:
 		_layout.move_child(_layout.get_child(_layout.get_child_count() - 1), 0)
-	var info := SettingsChrome.side_column(_body, _capture_preview())
+	var info := SettingsChrome.side_column(_body)
 	_body.move_child(_body.get_child(_body.get_child_count() - 1), 0)
 	_info_title = info["title"] as Label
 	_info_text = info["text"] as Label
+	_compare = info["compare"] as SettingsCompare
 	var foot := SettingsChrome.footer(_layout)
 	(foot["reset"] as Button).pressed.connect(_on_defaults_pressed)
 	(foot["cancel"] as Button).pressed.connect(cancel)
@@ -84,19 +87,6 @@ func dock_beside_menu() -> void:
 	_panel.offset_right = -20.0
 	_panel.offset_bottom = -24.0
 	_dim.color = Color(NeonPalette.NIGHT_SKY, 0.0)
-
-
-## Picture of the scene behind the dialog, for the preview frame.
-func _capture_preview() -> Texture2D:
-	if DisplayServer.get_name() == "headless":
-		return null
-	var img := get_viewport().get_texture().get_image()
-	if img == null:
-		return null
-	# Right part only: the city, without the menu column on the left.
-	var w := img.get_width()
-	img = img.get_region(Rect2i(int(w * 0.3), 0, w - int(w * 0.3), img.get_height()))
-	return ImageTexture.create_from_image(img)
 
 
 ## Switch tabs and Esc: the dialog first, otherwise close the overlay.
@@ -173,9 +163,22 @@ func _row_of(c: Control) -> Control:
 	return null
 
 
+## Pictures for the shown row: rows with a picture carry their option as meta `option`.
+func _show_compare() -> void:
+	var option: StringName = &""
+	if is_instance_valid(_shown_row):
+		option = _shown_row.get_meta(&"option", &"")
+	var tab := _current_tab()
+	var value: Variant = null
+	if tab != null and tab.has_method("section_name"):
+		value = (Settings.data.get(tab.call("section_name")) as Object).get(option)
+	_compare.show_option(option if value != null else &"", value)
+
+
 ## Title and text of the info box from the row's label and tooltip.
 func _show_info(row: Control) -> void:
 	_shown_row = row
+	_show_compare()
 	var label := row.get_node_or_null("%Label") as Label if row != null else null
 	if label == null:
 		_info_title.text = _tabs.get_tab_title(_tabs.current_tab)

@@ -71,6 +71,7 @@ func _build_life() -> void:
 	var life: CityLife = scene.get_node("CityLife") as CityLife
 	life.defer_traffic = true
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
+	DensityControl.attach(life)
 
 
 ## Debug: rebuild the streets as soon as the street editor saves the overrides.

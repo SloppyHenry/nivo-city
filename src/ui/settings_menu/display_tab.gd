@@ -58,10 +58,13 @@ func _build_rows() -> void:
 	_language_row = _add_option("Sprache (Neustart)")
 	_language_row.value_changed.connect(_on_language)
 	_brightness_row = _add_slider("Helligkeit")
+	_brightness_row.set_meta(&"option", &"brightness")
 	_brightness_row.value_changed.connect(_on_slider.bind(&"brightness"))
 	_contrast_row = _add_slider("Kontrast")
+	_contrast_row.set_meta(&"option", &"contrast")
 	_contrast_row.value_changed.connect(_on_slider.bind(&"contrast"))
 	_saturation_row = _add_slider("Sättigung")
+	_saturation_row.set_meta(&"option", &"saturation")
 	_saturation_row.value_changed.connect(_on_slider.bind(&"saturation"))
 
 

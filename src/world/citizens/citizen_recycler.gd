@@ -57,7 +57,8 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	_wait = EVERY
 	var at := Vector2(origin.x, origin.z)
 	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
-	b.x = roundi(b.x * minf(1.0, s.citizens.size() / float(BUDGET_PEOPLE)))
+	var people := s.citizens.size() if s.wanted < 0 else s.wanted
+	b.x = roundi(b.x * minf(1.0, people / float(BUDGET_PEOPLE)))
 	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
 	if b.y > b.x + leeway:
 		return -_park(s, origin, b.y - b.x)

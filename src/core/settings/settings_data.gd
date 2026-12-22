@@ -25,6 +25,8 @@ static func from_config(cfg: ConfigFile) -> SettingsData:
 	var data := SettingsData.new()
 	data.display.read_from(cfg)
 	data.graphics.read_from(cfg)
+	# The stored name may be out of date: the values decide which preset is shown.
+	data.graphics.preset = GraphicsPresets.detect(data.graphics)
 	data.audio.read_from(cfg)
 	data.network.read_from(cfg)
 	data.controls.read_from(cfg)

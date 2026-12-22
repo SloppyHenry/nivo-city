@@ -62,9 +62,14 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	self.layout = layout
 	var poles := _build_poles(layout)
 	add_child(poles)
+	# The light sits inside the housing: its own lamp must not shadow it (option `shadows` HIGH).
+	for batch: Node in poles.get_children():
+		batch.call(&"disable_shadows")
 	# A light layer of snow on the lamp heads and arms.
 	SnowCapCover.cover_multimesh(poles)
-	add_child(_build_heads(layout))
+	var heads := _build_heads(layout)
+	heads.disable_shadows()
+	add_child(heads)
 	add_child(_build_ground(layout))
 	add_child(_build_cones(layout))
 	budget = LightBudget.new()

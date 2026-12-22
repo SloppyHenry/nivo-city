@@ -78,6 +78,9 @@ func set_items(labels: PackedStringArray, selected: int) -> void:
 func _build_segments(labels: PackedStringArray) -> void:
 	if _segment_box == null:
 		return
+	if _segment_box.get_child_count() == mini(_segments, labels.size()):
+		_mark_segments()  # same buttons: rebuilding would drop the keyboard focus
+		return
 	for c: Node in _segment_box.get_children():
 		_segment_box.remove_child(c)
 		c.queue_free()
