@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## separate water levels, packing of drops, and what bodies in the water set off.
 
 const S := 5
+const REF: GDScript = preload("res://tests/helpers/wave_reference.gd")
 
 
 func after_each() -> void:
@@ -161,3 +162,42 @@ func test_waterfall_feet_ring_on_own_level() -> void:
 	WaveSources.falls.append(Vector4(-2, 2, 3, 5.0))
 	var drops := src.gather(WaveField.STEP, g)
 	assert_eq(drops.size(), WaveSources.FALL_DROPS, "nur der Fall auf dem eigenen Pegel")
+
+
+## Reference step on the CPU (same formula as the shader): a wall 8 cells east of a drop sends
+## the ring back, the open west side does not.
+func test_reference_wall_reflects() -> void:
+	var ref: RefCounted = REF.new(48)
+	for y: int in 48:
+		for x: int in range(32, 48):
+			ref.wet[y * 48 + x] = 0
+	var drop: Array[Vector4] = [Vector4(24, 24, 1.5, 0.3)]
+	ref.step(drop)
+	var east := 0.0
+	var west := 0.0
+	for k: int in 70:
+		ref.step()
+		if k > 15:
+			east += absf(ref.at(29, 24))
+			west += absf(ref.at(19, 24))
+	assert_true(east > west * 1.5, "Mauer wirft zurück: ost=%.4f west=%.4f" % [east, west])
+	assert_eq(ref.at(40, 24), 0.0, "trocken bleibt 0")
+
+
+func test_reference_ring_spreads_and_fades() -> void:
+	var ref: RefCounted = REF.new(48)
+	var drop: Array[Vector4] = [Vector4(24, 24, 1.5, 0.3)]
+	ref.step(drop)
+	for k: int in 8:
+		ref.step()
+	var near_early := absf(ref.at(27, 24))
+	var e1 := 0.0
+	for v: float in ref.h:
+		e1 += v * v
+	for k: int in 200:
+		ref.step()
+	var e2 := 0.0
+	for v: float in ref.h:
+		e2 += v * v
+	assert_true(near_early > 0.001, "Ring nach 8 Schritten 3 Zellen weit: %.4f" % near_early)
+	assert_true(e2 < e1 * 0.1, "klingt ab")

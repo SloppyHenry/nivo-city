@@ -191,9 +191,49 @@ func frames(n: int) -> void:
 		await process_frame
 
 
-func shot(name: String) -> void:
+## Picture [param name], the field next to it ([method field_view]) and, with
+## [param bare], the same picture without waves and rain rings.
+func shot(name: String, bare := false) -> void:
 	await RenderingServer.frame_post_draw
 	sv().get_texture().get_image().save_png(SHOTS % name)
+	var f := field()
+	field_view(f).save_png(SHOTS % (name + "_feld"))
+	if not bare:
+		return
+	f.set_process(false)
+	RenderingServer.global_shader_parameter_set(&"wave_info", Vector4.ZERO)
+	await frames(2)
+	await RenderingServer.frame_post_draw
+	sv().get_texture().get_image().save_png(SHOTS % (name + "_ohne"))
+	f.set_process(true)
+
+
+## The field as a picture: height grey (0.5 = rest), mask red (water), foam green, the
+## field's middle as a white cross.
+func field_view(f: Node) -> Image:
+	var st: Image = f.call("current_texture").get_image()
+	var mask: Image = f.get("mask_img")
+	var g: Object = f.get("grid")
+	var r: Vector4 = g.call("mask_rect")
+	var n := st.get_width()
+	var out := Image.create(n, n, false, Image.FORMAT_RGB8)
+	for y: int in n:
+		for x: int in n:
+			var c := st.get_pixel(x, y)
+			var w := 0.0
+			if mask != null:
+				var mu := (
+					(Vector2(x, y) + Vector2.ONE * 0.5) / n * Vector2(r.z, r.w) + Vector2(r.x, r.y)
+				)
+				var mx := clampi(int(mu.x * mask.get_width()), 0, mask.get_width() - 1)
+				var my := clampi(int(mu.y * mask.get_height()), 0, mask.get_height() - 1)
+				w = mask.get_pixel(mx, my).r
+			var grey := clampf(0.5 + c.r * 3.0, 0.0, 1.0)
+			out.set_pixel(x, y, Color(grey * 0.7 + w * 0.3, grey * 0.7 + c.b * 0.3, grey * 0.7))
+	for k: int in range(-6, 7):
+		out.set_pixel(n / 2 + k, n / 2, Color.WHITE)
+		out.set_pixel(n / 2, n / 2 + k, Color.WHITE)
+	return out
 
 
 func check(what: String, ok: bool, info: String) -> void:

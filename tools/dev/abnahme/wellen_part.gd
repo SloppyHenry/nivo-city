@@ -41,21 +41,23 @@ static func neontal(t: SceneTree) -> void:
 	t.call("check", "neontal: waten", waded, SWIM.line(a))
 	SWIM.press("vor", true, false)
 	await follow(t, a, Vector3(3.5, 1.8, 2.5), 0.8)
-	await t.call("shot", "waten")
+	await t.call("shot", "waten", true)
 	var swam: bool = await SWIM.walk(
 		t, a, false, 15.0, func(n: Node3D) -> bool: return SWIM.posture(n) == 2
 	)
 	t.call("check", "neontal: schwimmt", swam, SWIM.line(a))
+	# Turn back towards the north bank and the city: seen from behind and above, the wake lies
+	# between the camera and the swimmer, the city lights behind.
+	a.call("place", Vector2(a.position.x, a.position.z), 0.0)
+	a.get("camera").call("reset_behind", 0.0)
 	SWIM.press("vor", true, false)
-	await follow(t, a, Vector3(1.5, 9.0, 5.0), 3.0)
-	await t.call("shot", "schwimmer_oben")
-	SWIM.press("schnell", true, false)
-	await follow(t, a, Vector3(1.5, 9.0, 5.0), 2.0)
-	await t.call("shot", "schwimmer_schnell_kielwasser")
-	SWIM.press("schnell", false, false)
+	await follow(t, a, Vector3(1.2, 3.2, -6.5), 2.5)
+	await t.call("shot", "schwimmer_kielwasser", true)
+	await follow(t, a, Vector3(0.5, 8.0, -3.0), 0.6)
+	await t.call("shot", "schwimmer_oben", true)
 	SWIM.press("vor", false, false)
-	await follow(t, a, Vector3(1.0, 6.0, 3.0), 2.5)
-	await t.call("shot", "schwimmer_steht")
+	await follow(t, a, Vector3(1.0, 3.0, -4.5), 2.5)
+	await t.call("shot", "schwimmer_steht", true)
 	await rain(t)
 
 
@@ -78,7 +80,7 @@ static func car_in(t: SceneTree, m: Node) -> void:
 			break
 	t.call("check", "auto: meldet sich im Wasser", hit[0], "%s" % car.global_position)
 	await look(t, car.global_position + Vector3(7, 3.0, 3.0), car.global_position, 18)
-	await t.call("shot", "auto_hinein")
+	await t.call("shot", "auto_hinein", true)
 	await look(t, car.global_position + Vector3(7, 3.0, 3.0), car.global_position, 60)
 	Input.action_release("car_forward")
 	await t.call("shot", "auto_treibt")
@@ -90,9 +92,10 @@ static func rain(t: SceneTree) -> void:
 	wv.set("forced", "regen")
 	await look(t, Vector3(-30, 1.7, -470), Vector3(20, 0, -540), 600)
 	t.call("check", "regen: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
-	await t.call("shot", "regen_fluss")
-	await look(t, Vector3(-20, 2.2, -478), Vector3(-17, -0.3, -488), 30)
-	await t.call("shot", "regen_nah")
+	await t.call("shot", "regen_fluss", true)
+	# Flat over the river towards the city lights on the north bank.
+	await look(t, Vector3(-20, 0.7, -492), Vector3(-15, 1.5, -440), 30)
+	await t.call("shot", "regen_nah", true)
 	wv.set("forced", "klar")
 
 
@@ -122,9 +125,10 @@ static func editor(t: SceneTree) -> void:
 	WaterQuery.bodies.entered.disconnect(on_in)
 	t.call("check", "becken: Sprung ins Wasser", hit[0] != Vector3.INF, SWIM.line(a))
 	var p: Vector3 = hit[0] if hit[0] != Vector3.INF else a.global_position
-	for k: int in 5:
+	# 0.0 to 1.2 s after going in, 0.2 s apart.
+	for k: int in 7:
 		await look(t, p + Vector3(1.5, 3.5, -6.0), p, 1 if k == 0 else 12)
-		await t.call("shot", "sprung_%d" % k)
+		await t.call("shot", "sprung_%d" % k, k == 2)
 	await wall(t, m)
 	await fall_foot(t)
 
@@ -139,7 +143,7 @@ static func wall(t: SceneTree, m: Node) -> void:
 	for i: int in 3:
 		w.get("sources").call("burst", at + Vector3(-1.5, 0, i * 1.5), Vector3(0, -5, 0), 1.0)
 	await look(t, at + Vector3(-2.0, 10.0, 4.0), at + Vector3(-2.5, 0, 0), 50)
-	await t.call("shot", "kaimauer_ringe")
+	await t.call("shot", "kaimauer_ringe", true)
 
 
 static func fall_foot(t: SceneTree) -> void:
@@ -150,7 +154,7 @@ static func fall_foot(t: SceneTree) -> void:
 	var f := falls[0]
 	var foot := Vector3(f.x, f.w, f.y)
 	await look(t, foot + Vector3(7, 4.5, 7), foot, 150)
-	await t.call("shot", "wasserfall_fuss")
+	await t.call("shot", "wasserfall_fuss", true)
 
 
 ## [GPU ms of the 3D view, GPU ms of the field viewports, CPU ms of the field] over 120 frames;

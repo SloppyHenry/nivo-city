@@ -88,5 +88,7 @@ void fragment() {
 	SPECULAR *= (1.0 - seen.a) * edge;
 	ALPHA = 1.0;
 #endif
-	EMISSION = glow + sheen + lights;
+	// A faint bright ridge on steep crests of the moved water.
+	float crest = smoothstep(0.35, 0.9, length(stir)) * edge * (1.0 - calm);
+	EMISSION = glow + sheen + lights + foam_color * crest * 0.07;
 }

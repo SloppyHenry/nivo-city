@@ -12,8 +12,8 @@ const STEP_SHADER: Shader = preload("res://src/world/terrain/water/waves/wave_st
 const STEP := 1.0 / 30.0
 const CATCH_UP := 3
 ## Full and simple level: texels, metres, mask texels.
-const FULL := Vector3i(256, 40, 64)
-const SIMPLE := Vector3i(128, 30, 32)
+const FULL := Vector3i(512, 32, 64)
+const SIMPLE := Vector3i(256, 20, 32)
 ## After this long without a drop the field rests (s); the waves have died down by then.
 const QUIET_S := 10.0
 ## How often the mask may be built anew at most (s) and how often to look for water at all.
@@ -36,6 +36,8 @@ var cpu_us := 0
 var _views: Array[SubViewport] = []
 var _mats: Array[ShaderMaterial] = []
 var _mask := ImageTexture.new()
+## Last mask picture (debug view).
+var mask_img: Image = null
 var _turn := 0
 var _acc := 0.0
 var _quiet := QUIET_S
@@ -166,6 +168,7 @@ func refresh_mask(focus: Vector2) -> void:
 	)
 	var bytes := grid.build_mask(samples, WaterQuery.STRIDE, focus)
 	var img := Image.create_from_data(grid.mask_size, grid.mask_size, false, Image.FORMAT_L8, bytes)
+	mask_img = img
 	if _mask.get_width() == grid.mask_size:
 		_mask.update(img)
 	else:
