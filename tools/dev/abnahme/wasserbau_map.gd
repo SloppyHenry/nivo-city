@@ -21,7 +21,14 @@ const RISE := 0.08
 ## Creates and saves the map; returns its folder. Empty without the native library.
 static func create() -> String:
 	var m := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 7, "Wasserbau")
-	var f := HeightField.create(m.bounds.grow(MapTemplates.MARGIN))
+	m.terrain = TerrainCodec.encode(field(m.bounds.grow(MapTemplates.MARGIN)))
+	var id := MapLibrary.save_as(m, "Wasserbau")
+	return MapLibrary.user_dir(id)
+
+
+## The terrain with all waters and structures on [param area].
+static func field(area: Rect2) -> HeightField:
+	var f := HeightField.create(area)
 	var lake := PackedInt32Array()
 	for iz: int in f.rows:
 		for ix: int in f.cols:
@@ -37,9 +44,7 @@ static func create() -> String:
 	f.waters.add_river(r)
 	for w: Dictionary in works(f):
 		f.waters.works.add(w)
-	m.terrain = TerrainCodec.encode(f)
-	var id := MapLibrary.save_as(m, "Wasserbau")
-	return MapLibrary.user_dir(id)
+	return f
 
 
 ## Basin, kinked wall and dam on [param f].
