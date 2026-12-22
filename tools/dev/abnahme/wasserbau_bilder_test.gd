@@ -211,6 +211,11 @@ func _growth() -> void:
 
 ## Picture of the 3D view from [param eye] towards [param at] with a camera of its own.
 func _shot(name: String, eye: Vector3, at: Vector3) -> void:
+	# The editor camera decides which cells (models, greenery) are streamed in: bring it
+	# over the target first, then take the picture with a camera of its own.
+	WasserPfad.look(_bm.get("cam"), _t().field, Vector2(at.x, at.z), 40.0)
+	await _idle()
+	await _frames(30)
 	var sv: SubViewport = _bm.get("_sv")
 	var old: Camera3D = sv.get_camera_3d()
 	var cam := Camera3D.new()
