@@ -72,7 +72,7 @@ func apply(cfg: AvatarConfig) -> bool:
 		rebuilt_body = true
 	var outfit_id := V2Mapping.outfit_id_for(cfg)
 	if _body_scene != null:
-		V2Materials.apply_body(_body_scene, cfg.colors, outfit_id)
+		V2Materials.apply_body(_body_scene, V2Jackets.colors_of(cfg), outfit_id)
 	_apply_head(cfg)
 	_apply_accessories(cfg)
 	scale = scale_for(cfg)
