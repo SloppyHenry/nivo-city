@@ -79,8 +79,12 @@ func test_sound_back_when_node_leaves() -> void:
 	var s := UnderwaterSound.new()
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.root.add_child(s)
-	s._apply(true)
 	var sfx := AudioServer.get_bus_index(&"SFX")
+	if sfx < 0:
+		AudioServer.add_bus()
+		sfx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(sfx, &"SFX")
+	s._apply(true)
 	var at := UnderwaterSound._effect_index(sfx)
 	assert_true(at >= 0 and AudioServer.is_bus_effect_enabled(sfx, at), "muffled")
 	s.queue_free()

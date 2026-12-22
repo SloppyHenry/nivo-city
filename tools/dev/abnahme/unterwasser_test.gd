@@ -1,0 +1,174 @@
+extends SceneTree
+## Acceptance of the world under water (night, play mode): pictures from fixed cameras below the
+## surface, a dive of the own figure, mode change and pause under water, GPU time above/below.
+##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
+## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
+## `einfach`: simple graphics stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
+
+const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
+## Neontal: name -> [eye (x, below surface, z), target (x, y offset to the surface, z)].
+const CITY := {
+	"neontal_blick_stadt": [Vector3(-10, -1.4, -505), Vector3(-10, -0.6, -470)],
+	"neontal_nach_oben": [Vector3(0, -2.0, -515), Vector3(0.3, 6.0, -515.2)],
+	"neontal_wasserlinie": [Vector3(-10, 0.0, -505), Vector3(-10, -0.1, -470)],
+	"neontal_grund": [Vector3(10, -1.0, -515), Vector3(16, -2.6, -525)],
+	"neontal_ufermauer": [Vector3(-30, -1.2, -500), Vector3(-30, -1.0, -470)],
+	"neontal_pfeiler": [Vector3(205, -1.2, -500), Vector3(231, -1.0, -515)],
+}
+const EDITOR := {
+	"editor_fluss": [Vector3(-250, -1.0, 0), Vector3(-240, -1.4, 12)],
+	"editor_mauer": [Vector3(-244, -1.0, -350), Vector3(-236, -0.8, -350)],
+	"kai_von_unten": [Vector3(230, -1.2, 5), Vector3(230, -0.4, 19)],
+	"stausee_damm": [Vector3(-225, -1.5, 440), Vector3(-225, -1.5, 422)],
+}
+
+var _args: PackedStringArray
+var _bm: Node = null
+var _cam := Camera3D.new()
+var _fails := 0
+var _tag := ""
+
+
+func _initialize() -> void:
+	_args = OS.get_cmdline_user_args()
+	_tag = "_einfach" if _args.has("einfach") else ""
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://.tmp/shots/unterwasser")
+	)
+	Engine.set_meta(&"weather_forced", "regen")
+	if _args.has("editor"):
+		load("res://src/build/maps/map_library.gd").set("root", "user://karten_unterwasser_test")
+		var src: Variant = load("res://src/world/maps/map_source.gd")
+		src.set("active_dir", load("res://tools/dev/abnahme/wasserbau_map.gd").call("create"))
+		src.call("reset")
+	change_scene_to_file("res://src/build/build_world.tscn")
+	_run()
+
+
+func _run() -> void:
+	while current_scene == null or current_scene.get_node_or_null("BuildMode") == null:
+		await process_frame
+	if _args.has("einfach"):
+		var g: Object = Settings.data.graphics
+		g.set("light_quality", SettingsOptions.Quality.LOW)
+		g.set("ssr", false)
+		Settings.changed.emit(&"graphics")
+	_bm = current_scene.get_node("BuildMode")
+	while not _bm.get("roads").store.is_ready():
+		await process_frame
+	await _frames(90)
+	_bm.get("visuals").overlay.visible = false
+	_cam.fov = 70.0
+	_cam.far = 3000.0
+	_sv().get_node("Scene3D").add_child(_cam)
+	UnderwaterHaze.attach(_cam)
+	_bm.call("enter_play")
+	await _frames(240)
+	var views: Dictionary = EDITOR if _args.has("editor") else CITY
+	for v: String in views:
+		await _shot(views[v], v + _tag)
+	if not _args.has("editor"):
+		await _gpu_above_below()
+		await _dive_and_switch()
+	print("UNTERWASSER FERTIG fehler=%d" % _fails)
+	quit()
+
+
+func _surface(at: Vector3) -> float:
+	var s: WaterSample = WaterQuery.at(at)
+	check("wasser bei %s" % at, s.wet(), "tiefe=%.2f" % s.depth)
+	return s.level if s.wet() else 0.0
+
+
+func _place(view: Array) -> void:
+	var lv := _surface(view[0])
+	var eye: Vector3 = view[0] + Vector3(0, lv, 0)
+	var to: Vector3 = view[1] + Vector3(0, lv, 0)
+	_cam.look_at_from_position(
+		eye, to, Vector3.UP if absf((to - eye).normalized().y) < 0.95 else Vector3.FORWARD
+	)
+	_cam.make_current()
+
+
+func _shot(view: Array, name: String) -> void:
+	_place(view)
+	await _frames(45)
+	await RenderingServer.frame_post_draw
+	_sv().get_texture().get_image().save_png(SHOTS % name)
+	print("UNTERWASSER BILD %s aktiv=%s" % [name, UnderwaterWorld.active])
+
+
+## GPU time at the same spot, eye 1 m above and 1.4 m below the surface.
+func _gpu_above_below() -> void:
+	var rid := _sv().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var view: Array = CITY["neontal_blick_stadt"]
+	for dy: float in [2.4, 0.0]:
+		_place([view[0] + Vector3(0, dy, 0), view[1] + Vector3(0, dy, 0)])
+		await _frames(60)
+		var sum := 0.0
+		for i: int in 120:
+			await process_frame
+			sum += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		print(
+			(
+				"UNTERWASSER GPU %s ms=%.3f last=%s"
+				% ["ueber" if dy > 0.0 else "unter", sum / 120.0, _load()]
+			)
+		)
+
+
+## The own figure dives in Neontal; pause and mode change under water must clear the sound.
+func _dive_and_switch() -> void:
+	var modes := root.find_child("PlayerModeSwitch", true, false)
+	var part: GDScript = load("res://tools/dev/abnahme/schwimmen_part.gd")
+	modes.call("put", Vector2(-20, -490), PI, 1)
+	await _frames(60)
+	var a: Node3D = modes.get("avatar")
+	part.call("press", "ab", true, false)
+	await _frames(150)
+	var cam: Camera3D = a.get("camera")
+	cam.make_current()
+	await _frames(30)
+	await RenderingServer.frame_post_draw
+	_sv().get_texture().get_image().save_png(SHOTS % ("tauchen_spiel" + _tag))
+	part.call("press", "ab", false, false)
+	var snd := _sound(cam)
+	check("klang gedämpft unter wasser", snd != null and snd.muffled, "")
+	paused = true
+	await _frames(5)
+	check("pause: klang frei", snd != null and not snd.muffled, "")
+	paused = false
+	await _frames(5)
+	check("nach pause wieder gedämpft", snd != null and snd.muffled, "")
+	modes.call("put", Vector2(-20, -440), 0.0, 2)
+	await _frames(60)
+	check(
+		"moduswechsel: klang frei", snd == null or not is_instance_valid(snd) or not snd.muffled, ""
+	)
+	check("moduswechsel: welt aus", not UnderwaterWorld.active, "")
+
+
+func _sound(cam: Camera3D) -> UnderwaterSound:
+	var h := cam.get_node_or_null("Unterwasser") as UnderwaterHaze
+	return h.world.sound if h != null and h.world != null else null
+
+
+func _load() -> String:
+	var f := FileAccess.open("/proc/loadavg", FileAccess.READ)
+	return f.get_line().get_slice(" ", 0) if f != null else "?"
+
+
+func _sv() -> SubViewport:
+	return _bm.get("_sv")
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func check(what: String, ok: bool, info: String) -> void:
+	print("UNTERWASSER %s %s  %s" % ["OK" if ok else "FEHLER", what, info])
+	if not ok:
+		_fails += 1

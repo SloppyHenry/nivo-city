@@ -84,14 +84,15 @@ func _process(delta: float) -> void:
 	var s := WaterQuery.at(p)
 	_level = s.level
 	var low := p.y - cam.near * tan(deg_to_rad(cam.fov * 0.5)) * 1.2
-	var target := 1.0 if UnderwaterLine.needed(p.y, low, _level) else 0.0
+	var seen := cam.current and cam.is_visible_in_tree()
+	var target := 1.0 if seen and UnderwaterLine.needed(p.y, low, _level) else 0.0
 	under = UnderwaterLine.ease(under, target, delta)
 	visible = under > 0.0
 	if visible:
 		_mat.set_shader_parameter(&"level", _level)
 		_mat.set_shader_parameter(&"under", under)
 		_mat.set_shader_parameter(&"full", 1.0 if full_quality() else 0.0)
-	var now := s.wet() and p.y < _level
+	var now := seen and s.wet() and p.y < _level
 	if now != submerged:
 		submerged = now
 		submerged_changed.emit(now)
