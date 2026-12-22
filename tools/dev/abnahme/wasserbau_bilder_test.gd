@@ -1,0 +1,196 @@
+extends SceneTree
+## Acceptance pictures of the water structures on an own test map ([WasserbauMap]): quay basin
+## with bollards and stair from 25 m over the water, kinked shore wall from the water side,
+## dam overflow from below on the air side, dam crest at walking height, rock and reed at the
+## lake shore, the quay in snow. Camera set from the structure coordinates, night, no overlay,
+## no editor bars (3D view only). Also checks the wall front and the dimmed glow.
+##   godot --path . --script tools/dev/abnahme/wasserbau_bilder_test.gd
+## Output "WASSERBILD ok|FEHLER <Name>", last line "WASSERBILD ERGEBNIS n/m". Untyped (--script).
+
+const LIB := "user://karten_wasserbau_test"
+const SHOTS := "res://.tmp/shots/wasserbau_bild_%s.png"
+const Front := preload("res://tools/dev/abnahme/wasserbau_front_part.gd")
+
+var _bm: Node = null
+var _ok := 0
+var _total := 0
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots"))
+	var lib: Variant = load("res://src/build/maps/map_library.gd")
+	lib.set("root", LIB)
+	var make: Variant = load("res://tools/dev/abnahme/wasserbau_map.gd")
+	var dir: String = make.call("create")
+	var src: Variant = load("res://src/world/maps/map_source.gd")
+	src.set("active_dir", dir)
+	src.call("reset")
+	change_scene_to_file("res://src/build/build_world.tscn")
+	_run()
+
+
+func _run() -> void:
+	while current_scene == null or current_scene.get_node_or_null("BuildMode") == null:
+		await process_frame
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
+	_bm = current_scene.get_node("BuildMode")
+	while not _bm.get("roads").store.is_ready():
+		await process_frame
+	await _frames(30)
+	await _idle()
+	var f: HeightField = _t().field
+	var kinds := _works().map(func(w: Dictionary) -> String: return str(w["art"]))
+	_check(
+		"Bauwerke geladen",
+		kinds.has("becken") and kinds.has("mauer") and kinds.has("staumauer"),
+		str(kinds)
+	)
+	var fr: Vector2i = Front.check(f)
+	_check("kein Gelände vor der Mauerfront", fr.x > 100 and fr.y == 0, "%d/%d" % [fr.y, fr.x])
+	_check_glow()
+	_bm.get("visuals").overlay.visible = false
+	await _basin("1_kai")
+	await _kink()
+	await _dam()
+	await _growth()
+	RenderingServer.global_shader_parameter_set(&"weather", Vector4(0.0, 1.0, 0.0, 0.0))
+	await _frames(200)
+	var pieces: Node = root.find_child("Wasserbaumodelle", true, false)
+	_check("Winterteile stehen", pieces != null and bool(pieces.get("winter")))
+	await _basin("6_kai_schnee")
+	RenderingServer.global_shader_parameter_set(&"weather", Vector4.ZERO)
+	print("WASSERBILD ERGEBNIS %d/%d" % [_ok, _total])
+	quit(0 if _ok == _total else 1)
+
+
+func _t() -> Object:
+	return _bm.get("terrain")
+
+
+func _works() -> Array:
+	return _t().field.waters.works.list
+
+
+func _work(art: String) -> Dictionary:
+	for w: Dictionary in _works():
+		if w["art"] == art:
+			return w
+	return {}
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _idle() -> void:
+	var n := 0
+	while (_t().is_busy() or _t().view.is_busy() or _bm.get("roads").editor.is_busy()) and n < 3600:
+		await process_frame
+		n += 1
+
+
+func _check(name: String, cond: bool, info: String = "") -> void:
+	_total += 1
+	if cond:
+		_ok += 1
+	print("WASSERBILD %s %s %s" % ["ok" if cond else "FEHLER", name, info])
+
+
+## The quay models carry a dimmed copy of `glow` (energy · GLOW_DIM), shared by all instances.
+func _check_glow() -> void:
+	var energies := {}
+	var copies := {}
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		for i: int in mi.get_surface_override_material_count():
+			var m := mi.get_surface_override_material(i) as BaseMaterial3D
+			if m != null and m.resource_name.contains("glow"):
+				energies[snappedf(m.emission_energy_multiplier, 0.01)] = true
+				copies[m.get_instance_id()] = true
+	print("WASSERBILD MESSUNG glow energie=%s kopien=%d" % [energies.keys(), copies.size()])
+	var want := snappedf(3.0 * WorksPieces.GLOW_DIM, 0.01)
+	_check("Leuchtkante gedämpft", energies.keys() == [want], str(energies.keys()))
+	_check("Leuchtkante: wenige geteilte Kopien", copies.size() in range(1, 5), str(copies.size()))
+
+
+## Back edge of the basin (stair, bollards) from 25 m over the water at its mouth.
+func _basin(name: String) -> void:
+	var w := _work("becken")
+	var pts: PackedVector2Array = w["punkte"]
+	var mouth := (pts[0] + pts[1]) * 0.5
+	var back := (pts[2] + pts[3]) * 0.5
+	var lv := float(w["pegel"]) - TerrainMesh.SINK
+	var eye := mouth + (mouth - back).normalized() * 20.0 + (pts[0] - pts[1]).normalized() * 8.0
+	await _shot(name, _v(eye, lv + 25.0), _v(back, lv + 1.0))
+
+
+## Kinked shore wall seen slanting from the river.
+func _kink() -> void:
+	var w := _work("mauer")
+	var pts: PackedVector2Array = w["punkte"]
+	var out := WorksMesh.water_dir(w, pts[0], pts[1])
+	var y := float(w["krone"]) - TerrainMesh.SINK
+	var along := (pts[1] - pts[0]).normalized()
+	var eye := pts[1] + out * 14.0 - along * 22.0
+	await _shot("2_mauer_knick", _v(eye, y + 3.0), _v(pts[1] + along * 6.0, y - 1.5))
+
+
+## Overflow from below on the air side, then the crest at walking height.
+func _dam() -> void:
+	var w := _work("staumauer")
+	var pts: PackedVector2Array = w["punkte"]
+	var mid := (pts[0] + pts[1]) * 0.5
+	var d := (pts[1] - pts[0]).normalized()
+	var down := Vector2(-d.y, d.x)
+	if w.has("see") and down.dot((w["see"] as Vector2) - mid) > 0.0:
+		down = -down
+	var f: HeightField = _t().field
+	var y := float(w["krone"]) - TerrainMesh.SINK
+	var eye := mid + down * 55.0 + d * 20.0
+	var g := f.height_at(eye.x, eye.y) - TerrainMesh.SINK
+	await _shot("3_ueberlauf", _v(eye, g + 3.0), _v(mid, y - 4.0))
+	var walk := mid - down * WorksMesh.DAM_TOP * 0.25 + d * 40.0
+	await _shot("4_dammkrone", _v(walk, y + 1.7), _v(walk - d * 30.0, y + 1.0))
+
+
+## Growth brush (meadow: rock and reed among it) on the west shore of the lake, seen from the
+## water close up.
+func _growth() -> void:
+	var green: Object = _bm.get("houses").green
+	var shore := Vector2(WasserbauMap.LAKE.position.x, -140.0)
+	green.set("preset", "wiese")
+	var n := GrowthBrush.fill(green, shore + Vector2(2.0, 0.0), 18.0)
+	print("WASSERBILD MESSUNG bewuchs_ufer=%d" % n)
+	_check("Bewuchs gesetzt", n > 0, str(n))
+	await _idle()
+	await _frames(20)
+	var y := HeightField.SEA_LEVEL - TerrainMesh.SINK
+	await _shot(
+		"5_fels_schilf",
+		_v(shore + Vector2(16.0, 6.0), y + 3.0),
+		_v(shore + Vector2(-3.0, 0.0), y + 0.5)
+	)
+
+
+## Picture of the 3D view from [param eye] towards [param at] with a camera of its own.
+func _shot(name: String, eye: Vector3, at: Vector3) -> void:
+	var sv: SubViewport = _bm.get("_sv")
+	var old: Camera3D = sv.get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = 55.0
+	cam.far = 4000.0
+	sv.get_node("Scene3D").add_child(cam)
+	cam.look_at_from_position(eye, at, Vector3.UP)
+	cam.make_current()
+	await _idle()
+	await _frames(20)
+	sv.get_texture().get_image().save_png(SHOTS % name)
+	if old != null:
+		old.make_current()
+	cam.queue_free()
+	await _frames(2)
+
+
+func _v(p: Vector2, y: float) -> Vector3:
+	return Vector3(p.x, y, p.y)

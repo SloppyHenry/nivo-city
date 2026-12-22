@@ -77,8 +77,8 @@ fn assert_front_dry(w: Work) {
 fn wall_with_a_kink_has_no_terrain_in_front() {
     // Odd angles so the grid cuts the line everywhere; 15° kink in the middle.
     let k = 15f32.to_radians();
-    let (a, b) = ((-31.3, -37.1), (-3.7, -2.9));
-    let dir = ((b.0 - a.0) as f32, (b.1 - a.1) as f32);
+    let (a, b): ((f32, f32), (f32, f32)) = ((-31.3, -37.1), (-3.7, -2.9));
+    let dir: (f32, f32) = (b.0 - a.0, b.1 - a.1);
     let l = (dir.0 * dir.0 + dir.1 * dir.1).sqrt();
     let r = (
         dir.0 * k.cos() - dir.1 * k.sin(),
