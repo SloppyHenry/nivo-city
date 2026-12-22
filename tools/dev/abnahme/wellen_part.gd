@@ -32,7 +32,7 @@ static func flat(t: Object, a: Node3D, secs: float) -> void:
 
 ## Picture of a swimmer; red if the figure does not swim or is too near the bank.
 static func swim_shot(t: Object, a: Node3D, name: String) -> void:
-	var ok := SWIM.posture(a) == 2 and a.global_position.z < -478.0
+	var ok: bool = SWIM.posture(a) == 2 and a.global_position.z < -478.0
 	t.call(
 		"check", "%s: schwimmt im Fluss" % name, ok, SWIM.line(a) + " z=%.1f" % a.global_position.z
 	)
