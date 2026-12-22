@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `trasse`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -315,6 +315,7 @@ driving along or away from it is never braked.
 | `orte` | `orte` | no mission, shop and parking marks; AI in no-go areas |
 | `starts` | `starts`, `spieler_start.modus`, `spieler_start.name` | only the main start, always by car |
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
+| `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
@@ -328,6 +329,11 @@ builds that already stored `profil` or `gewaesser` stay loadable.
 
 - `Die Karte hat Format 4, dieses Spiel kann nur bis 3. Bitte das Spiel aktualisieren.`
 - `Die Karte braucht ubahn; das kann dieses Spiel noch nicht. Bitte das Spiel aktualisieren.`
+
+A server adds `spielstand_<n>` to the `braucht` it tells its guests (`MapFeatures.for_guests`,
+never written to a map): it stands for the state of the game itself, e.g. room sizes and the
+traffic codec. A game too old for the server so refuses to join with the message above. Raise the
+number whenever older games no longer fit.
 
 The same check runs on opening a map, on server start (`SERVER Fehler: Karte „…“ nicht ladbar: …`)
 and after a download from a server.

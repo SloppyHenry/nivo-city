@@ -13,7 +13,7 @@ TLS="${1:-}"
 OUT=".tmp/g1b_e2e"
 USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Nivo City"
 [ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nivo City"
-SAVE="${SAVE:-$USERDATA/server/$WORLD/welt.json}"
+SAVE="${SAVE:-$USERDATA/server/$WORLD/welt.sqlite}"
 ACCOUNTS="g1b_e2e_konten"
 rm -rf "$OUT" "$USERDATA/server/$WORLD" "$USERDATA/server/$ACCOUNTS.json"
 mkdir -p "$OUT"
@@ -61,8 +61,10 @@ perl -e 'select(undef,undef,undef,1.0)'
 stop_server
 
 python3 - "$SAVE" "$USERDATA/server/$ACCOUNTS.json" <<'PY' || FAILED=1
-import json, sys
-world = json.load(open(sys.argv[1]))
+import json, sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+world = {name: json.loads(text) for name, text in db.execute("SELECT name, json FROM teil")}
+world["spieler"] = {id: json.loads(text) for id, text in db.execute("SELECT id, json FROM spieler")}
 accounts = open(sys.argv[2]).read()
 players = {p["profil"]["name"].lower(): p for p in world["spieler"].values()}
 checks = {

@@ -133,7 +133,8 @@ Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections pe
 
 The apps get `{besitzer, stand}` of the own apartment after `wohnung_holen` and after every
 change, also changes made on the PC. For the apps `stand` carries more than for the game:
-`raum` `{breite, tiefe, tuer_x, tuer_z}`, per piece in `moebel` `name`, `breite`, `tiefe`,
+`raum` `{breite, tiefe, hoehe, tuer_x, tuer_z}` (`hoehe` since the larger rooms; always take
+the sizes from here), per piece in `moebel` `name`, `breite`, `tiefe`,
 `montage` and `erloes` (sale value), `wand_name`, `boden_name` and the choosable
 `oberflaechen` `[{id, name, art, preis}]` (Rust `leben/wohnung_handy.rs`). The PC sees a
 change from the phone live while the player is inside the apartment. Answers to the own

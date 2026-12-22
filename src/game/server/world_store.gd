@@ -13,6 +13,8 @@ const LEGACY_DONE := "welt.json.alt"
 ## An unreadable file is renamed to this so it doesn't get overwritten.
 const BROKEN := "welt.sqlite.defekt"
 const VERSION := 1
+## Copy of the state from before stored homes were converted to other room sizes (`masse`).
+const BEFORE_REBUILD := "welt.sqlite.vor_masse_%d"
 const MAX_BYTES := 8 * 1024 * 1024
 
 ## Root folder; tests set their own.
@@ -93,10 +95,41 @@ static func read(world: String) -> Dictionary:
 		return _migrate(world)
 	var data: Variant = JSON.parse_string(raw)
 	if data is Dictionary and int(str(data.get("version", 0))) == VERSION:
+		_keep_before_rebuild(target, data)
 		return data
 	push_warning("Weltstand unlesbar, beiseitegelegt: %s" % target)
 	DirAccess.rename_absolute(target, target.get_base_dir().path_join(BROKEN))
 	return {}
+
+
+## Loading converts homes stored for other room sizes for good, and an older game can't read
+## them back: the file as it was stays next to the world, once per conversion.
+static func _keep_before_rebuild(target: String, data: Dictionary) -> void:
+	var size := _rebuild_to(data.get("wohnungen"))
+	if size == 0:
+		return
+	var copy := target.get_base_dir().path_join(BEFORE_REBUILD % size)
+	if FileAccess.file_exists(copy):
+		return
+	if DirAccess.copy_absolute(target, copy) == OK:
+		print("SERVER Sicherung vor dem Umbau der Wohnungen: %s" % copy)
+	else:
+		push_warning("Sicherung vor dem Umbau der Wohnungen fehlgeschlagen: %s" % copy)
+
+
+## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.
+static func _rebuild_to(homes: Variant) -> int:
+	if not homes is Dictionary:
+		return 0
+	var old: Variant = (homes as Dictionary).get("eintraege")
+	if not old is Dictionary:
+		return 0
+	var fresh: Dictionary = HomeRules.sanitize(homes).get("eintraege", {})
+	for key: String in fresh:
+		var size := int((fresh[key] as Dictionary).get("masse", 1))
+		if size > int(((old as Dictionary)[key] as Dictionary).get("masse", 1)):
+			return size
+	return 0
 
 
 ## Reads a legacy `welt.json`, stores it as SQLite and renames the file; {} if none.

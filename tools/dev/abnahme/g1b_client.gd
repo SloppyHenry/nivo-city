@@ -7,14 +7,14 @@ extends Node
 
 const WINDOW := 10.0  # Length of the measuring window in s
 const Konto := preload("res://tools/dev/abnahme/e2e_konto_netz.gd")
+const Verkehr := preload("res://tools/dev/abnahme/e2e_verkehr.gd")
 
 var _args: Dictionary = {"host": "127.0.0.1"}
 ## Map the client joins with.
 var _map_dir := MapSource.NEONTAL_DIR
 var _client: GameClient
 var _link: NetLink
-## Zuletzt gemeldete Mitspieler je ID.
-var _others: Dictionary = {}
+var _others: Dictionary = {}  # Last reported players per ID
 var _lists := 0
 ## Figures received per ID, in order of arrival.
 var _figures: Dictionary = {}
@@ -26,6 +26,7 @@ var _walking := false
 var _origin := Vector2.ZERO
 var _base := Vector2.INF
 var _failed := 0
+var _traffic := Verkehr.new()
 
 
 func _ready() -> void:
@@ -77,7 +78,7 @@ func _join(name: String) -> bool:
 	var account: Dictionary = await _account(name)
 	if account.is_empty():
 		return false
-	_link = _dial()
+	_link = NetLink.dial(_url(), 0)
 	_client = GameClient.new()
 	_client.setup(_link, str(account["konto"]), str(account["nick"]))
 	_client.token = str(account["sitzung"])
@@ -87,6 +88,7 @@ func _join(name: String) -> bool:
 	_client.rejected.connect(func(code: String, _t: String) -> void: _rejected.append(code))
 	_client.disconnected.connect(func(reason: String) -> void: _gone = reason)
 	_client.profile_received.connect(_on_profile)
+	_client.traffic_received.connect(_traffic.take)
 	if str(_args.get("role", "a")) != "pruefe":
 		_client.avatar_wish = _look(name)
 	var started := Time.get_ticks_msec()
@@ -146,7 +148,7 @@ func _fetch_map(name: String) -> void:
 	probe.progressed.connect(func(r: float) -> void: shares.append(r))
 	var from := Time.get_ticks_msec()
 	get_tree().root.add_child(probe)
-	probe.ask(_dial(), name, "e2e")
+	probe.ask(NetLink.dial(_url(), 0), name, "e2e")
 	await _wait(60.0, func() -> bool: return not got.is_empty())
 	probe.queue_free()
 	var ok := not got.is_empty() and got[0].begins_with(MapLibrary.root + "/server_")
@@ -155,10 +157,6 @@ func _fetch_map(name: String) -> void:
 		_map_dir = got[0]
 		var spent := Time.get_ticks_msec() - from
 		print("E2E MESSUNG Karte ms: %d, Fortschrittsmeldungen: %d" % [spent, shares.size()])
-
-
-func _dial() -> NetLink:
-	return NetLink.dial(_url(), 0)
 
 
 ## On foot 1 m/s back and forth; the heading carries the send time for the latency measurement.
@@ -195,6 +193,7 @@ func _role_a(name: String) -> void:
 	_check("Annas Figur beim Server", _wears(name))
 	_check("Bens Figur erhalten", await _wait(10.0, func() -> bool: return _got("ben", "Ben")))
 	await _measure(name)
+	_check("Anna: Verkehr vom Server", _traffic.ok(), str(_traffic))
 	_client.request_test_booking()
 	var refused := await _wait(5.0, func() -> bool: return _rejected.has("verboten"))
 	_check("Testbuchung als Gast abgelehnt", refused and _client.state.cash == 200)
@@ -223,6 +222,7 @@ func _role_b() -> void:
 	_check("sieht Anna gehen", moved)
 	_check("Annas Figur erhalten", await _wait(10.0, func() -> bool: return _got("anna", "Anna")))
 	await _measure("Ben")
+	_check("Ben: Verkehr vom Server", _traffic.ok(), str(_traffic))
 	_client.request_avatar(_look("Ben neu"))
 	var dressed := await _wait(5.0, func() -> bool: return _wears("Ben neu"))
 	_check("Aussehen geändert", dressed)
@@ -240,7 +240,7 @@ func _second_login(name: String) -> void:
 	var wrong: Dictionary = await Konto.wrong_password(self, _url(), name)
 	_check("falsches Passwort abgelehnt", str(wrong.get("feld", "")) == "passwort", str(wrong))
 	var other := GameClient.new()
-	other.setup(_dial(), _client.state.player_id, name)
+	other.setup(NetLink.dial(_url(), 0), _client.state.player_id, name)
 	other.token = "erfunden"
 	var reason: Array[String] = []
 	other.disconnected.connect(func(text: String) -> void: reason.append(text))

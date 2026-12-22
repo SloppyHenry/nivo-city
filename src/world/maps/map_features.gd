@@ -23,6 +23,13 @@ const STARTS := "starts"
 const ENVIRONMENT := "umgebung"
 ## How the world ends at the map border (`rand`, [MapEdge]).
 const EDGE := "rand"
+## A seed (`startwert`, `gebaeude.startwert`) beyond [constant MapData.LIMIT]: older games took
+## it for a coordinate and refused the map without a helpful reason.
+const SEED := "startwert"
+## Not a map content but the state of the game: a server adds it to the needs it tells guests
+## ([method for_guests]). Raise the number when older games no longer fit a server.
+## 2: larger homes, traffic codec 3.
+const GAME_STATE := "spielstand_2"
 ## Features this game understands; new content adds a name here.
 const KNOWN: Array[String] = [
 	PROFILE,
@@ -35,6 +42,8 @@ const KNOWN: Array[String] = [
 	EDGE,
 	SegmentTrasse.FEATURE,
 	WATER_WORKS,
+	SEED,
+	GAME_STATE,
 ]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3
@@ -63,6 +72,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(EDGE)
 	if _filled(d.get("starts")) or _start_extra(d.get("spieler_start")):
 		out.append(STARTS)
+	if _big_seed(d) or _big_seed(d.get("gebaeude")):
+		out.append(SEED)
 	if SegmentTrasse.used(d):
 		out.append(SegmentTrasse.FEATURE)
 	if d.get(MapEnvironment.KEY) is Dictionary:
@@ -112,6 +123,22 @@ static func needs_of(map: MapData) -> Dictionary:
 	return {"version": map.version, "braucht": map.needs.duplicate()}
 
 
+## The map reference [param karte] as guests get it: [constant GAME_STATE] is among the needs, so
+## a game too old for this server refuses to join and asks for an update. The original stays.
+static func for_guests(karte: Dictionary) -> Dictionary:
+	if karte.is_empty():
+		return karte
+	var out := karte.duplicate(true)
+	var fmt: Variant = out.get("format")
+	var needs: Dictionary = fmt if fmt is Dictionary else {"version": 1}
+	var list: Array = (needs.get("braucht", []) as Array).duplicate()
+	if not GAME_STATE in list:
+		list.append(GAME_STATE)
+	needs["braucht"] = list
+	out["format"] = needs
+	return out
+
+
 ## German reason why this game can't show the server's map from reference [param karte]
 ## (`format` = [method needs_of]); "" if it can or the server doesn't say.
 static func refusal(karte: Dictionary) -> String:
@@ -134,6 +161,13 @@ static func missing(need: Array, known: Array[String]) -> Array[String]:
 		if not n is String or not name in known:
 			out.append(name)
 	return out
+
+
+static func _big_seed(v: Variant) -> bool:
+	if not v is Dictionary:
+		return false
+	var seed_value: Variant = (v as Dictionary).get("startwert")
+	return (seed_value is float or seed_value is int) and absf(float(seed_value)) > MapData.LIMIT
 
 
 static func _has_water(t: Variant) -> bool:

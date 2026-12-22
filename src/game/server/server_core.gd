@@ -83,7 +83,8 @@ func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 			var reason: String = JoinRules.refusal(_players, player_id, player_id, max_guests).get(
 				"text", ""
 			)
-			return [GameMessage.query_reply(msg, map_info, connected_ids().size(), reason)]
+			var map := MapFeatures.for_guests(map_info)
+			return [GameMessage.query_reply(msg, map, connected_ids().size(), reason)]
 		GameMessage.KARTE_HOLEN:
 			return _map_part(msg)
 		_:
@@ -236,7 +237,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 		state["lage"] = player.spot_dict()
 	var out := GameMessage.welcome(int(msg["anfrage_id"]), player_id, state)
 	if not map_info.is_empty():
-		out["karte"] = map_info
+		out["karte"] = MapFeatures.for_guests(map_info)
 	var replies: Array[Dictionary] = [out]
 	replies.append_array(ProfileBroadcast.refusal(msg))
 	return replies

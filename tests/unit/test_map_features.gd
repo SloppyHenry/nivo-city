@@ -88,3 +88,31 @@ func test_full_map_travels_byte_for_byte() -> void:
 	assert_eq(back.needs, ["bauart", "gewaesser", "profil"])
 	assert_eq(str(back.segments[2][StreetKind.KEY]), "tunnel")
 	assert_eq((back.terrain["gewaesser"] as Array).size(), 2)
+
+
+func test_server_asks_guests_for_its_game_state() -> void:
+	var info := {"name": "Neontal", "format": {"version": 3, "braucht": ["profil"]}}
+	var told := MapFeatures.for_guests(info)
+	assert_eq(told["format"]["braucht"], ["profil", MapFeatures.GAME_STATE])
+	assert_eq(info["format"]["braucht"], ["profil"], "Original bleibt")
+	assert_eq(MapFeatures.refusal(told), "", "dieses Spiel passt")
+	var older: Array[String] = ["profil"]
+	assert_eq(MapFeatures.missing(told["format"]["braucht"], older), [MapFeatures.GAME_STATE])
+	assert_eq(MapFeatures.refusal(MapFeatures.for_guests({"name": "X"})), "", "ohne format")
+	assert_eq(MapFeatures.for_guests({}), {})
+
+
+func test_core_tells_game_state_on_query_and_welcome() -> void:
+	var core := ServerCore.new()
+	core.map_info = {"name": "Neontal", "format": {"version": 2, "braucht": []}}
+	var reply := core.handle(GameMessage.query(1, "anna"))[0]
+	assert_eq(reply["karte"]["format"]["braucht"], [MapFeatures.GAME_STATE])
+	var welcome := core.handle(GameMessage.hello(2, "anna", "Anna"))[0]
+	assert_eq(welcome["karte"]["format"]["braucht"], [MapFeatures.GAME_STATE])
+	assert_eq(core.map_info["format"]["braucht"], [], "Weltstand ohne Spielstand")
+
+
+func test_big_seed_is_a_feature() -> void:
+	assert_eq(MapFeatures.used({"startwert": 20000.0, "gebaeude": {"startwert": 7}}), [])
+	assert_eq(MapFeatures.used({"startwert": 999999.0}), [MapFeatures.SEED])
+	assert_eq(MapFeatures.used({"gebaeude": {"startwert": 20001}}), [MapFeatures.SEED])
