@@ -8,7 +8,7 @@ extends Node3D
 ## light points sit at the GLB extras (lichthoehe_m/ausleger_m), the
 ## real lights are handled by a [LightBudget] child with its own height per source.
 
-## Up to here (m) the pole shows its GLB model, beyond that a rod.
+## Up to here (m) the pole shows its GLB model, beyond that only the rod inside its shaft.
 const POLE_DETAIL_END := 140.0
 ## Edge length of the far rod (m), at most the shaft minus [constant STICK_INSET].
 const POLE_STICK_WIDTH := 0.2
@@ -112,7 +112,15 @@ static func _pole_stick(mesh: Mesh, kind: int) -> Mesh:
 	return st.commit()
 
 
-## GLB poles: one quarter batch per lamp type with the GLB pole mesh.
+## View end of poles and rods. The engine measures to the middle of a quarter of [param cells]
+## block cells, so its corner is added: otherwise the pole in front of the player fades out at
+## the edge of a quarter.
+static func pole_end(spacing: float, cells: int) -> float:
+	return POLE_DETAIL_END + spacing * cells * sqrt(0.5)
+
+
+## GLB poles: one quarter batch per lamp type with the GLB pole mesh. The rods inside the
+## shafts are always drawn, so no pole is missing between the near and the far stage.
 func _build_poles(layout: LampLayout) -> Node3D:
 	var parent := Node3D.new()
 	parent.name = "Poles"
@@ -135,11 +143,11 @@ func _build_poles(layout: LampLayout) -> Node3D:
 				QuarterBatchNode.EMPTY_CUSTOMS,
 				null,
 				_spacing,
-				QuarterBatchNode.ROLE_NEAR
+				QuarterBatchNode.ROLE_MID
 			)
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
-		near.end_override = POLE_DETAIL_END
+		near.end_override = pole_end(_spacing, QuarterBatchNode.CELLS)
 		var stick := _pole_stick(mesh, kind)
 		parent.add_child(
 			FarBatchNode.build(
@@ -147,8 +155,9 @@ func _build_poles(layout: LampLayout) -> Node3D:
 				stick,
 				transforms,
 				_spacing,
-				POLE_DETAIL_END,
-				QuarterBatchNode.ROLE_NEAR
+				0.0,
+				QuarterBatchNode.ROLE_MID,
+				pole_end(_spacing, FarBatchNode.CELLS)
 			)
 		)
 	return parent

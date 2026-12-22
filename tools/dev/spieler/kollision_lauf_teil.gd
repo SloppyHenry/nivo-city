@@ -12,8 +12,9 @@ func start() -> void:
 	var own := _drive.own
 	var car := Vector2(own.position.x, own.position.z)
 	await _walk("1_laufen_auto", car, own.position.y, 0.6)
-	var lamp := _open_spot(_drawn_lamps())
+	var lamp := _open_spot(_edge_lamps())
 	var tree := _open_spot(_trees())
+	print("  Laterne %s, %.0f m neben der Viertelmitte" % [lamp, _middle_of(lamp)])
 	await _walk("2_laufen_laterne", Vector2(lamp.x, lamp.z), lamp.y, 0.25)
 	await _walk("3_laufen_baum", Vector2(tree.x, tree.z), tree.y, 0.25)
 	await _crash("4_fahren_laterne", lamp)
@@ -22,10 +23,10 @@ func start() -> void:
 	print("KOLLISION ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
-## Lamps whose pole is drawn in full (far from the middle of its batch it fades out).
-func _drawn_lamps() -> Array[Vector3]:
+## Lamps far from the middle of their batch: there the pole once faded out in front of the player.
+func _edge_lamps() -> Array[Vector3]:
 	return SolidWorld.poles(_life.lamps.layout).filter(
-		func(p: Vector3) -> bool: return _middle_of(p) < 60.0
+		func(p: Vector3) -> bool: return _middle_of(p) > 85.0
 	)
 
 
