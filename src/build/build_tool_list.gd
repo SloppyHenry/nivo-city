@@ -22,14 +22,22 @@ func _init(tools: Array) -> void:
 			BuildDockLayout.hline(self)
 		group = int(t[3])
 		_names[id] = str(t[1])
-		var b := _button(id, t[2] as StringName, key_label(i))
+		var b := _button(id, t[2] as StringName, _key_of(id, i))
 		add_child(b)
 		buttons[id] = b
+
+
+## Key of a tool beyond the ten digits.
+const EXTRA_KEYS := {&"demolish": "X"}
 
 
 ## Digit shown for the [param index]-th tool: 1…9, then 0; "" beyond ten.
 static func key_label(index: int) -> String:
 	return str((index + 1) % 10) if index < 10 else ""
+
+
+static func _key_of(id: StringName, index: int) -> String:
+	return str(EXTRA_KEYS.get(id, key_label(index)))
 
 
 func _button(id: StringName, icon: StringName, key: String) -> Button:
@@ -64,7 +72,7 @@ func set_enabled(id: StringName, on: bool) -> void:
 		return
 	b.disabled = not on
 	b.modulate.a = 1.0 if on else 0.35
-	var key := key_label(buttons.keys().find(id))
+	var key := _key_of(id, buttons.keys().find(id))
 	b.tooltip_text = _tip(id, key) + ("" if on else " – folgt")
 
 

@@ -145,7 +145,7 @@ func _setup_view() -> void:
 
 func _test_demolish() -> void:
 	await _tool(&"demolish")
-	_check("Abreißen ohne Leiste unten", not _h.bar.visible and _h.active)
+	_check("Abreißen aktiv", not _h.bar.visible and _bm.input_handler.demolish.active)
 	var n0: int = _map.buildings_removed.size()
 	await _click(_screen(_spot))
 	_check("Abriss: Haus weg", _h.cells.house_at(_spot) == null)
@@ -170,7 +170,7 @@ func _test_place() -> void:
 	print("B4 MESSUNG haus_setzen_ms=%.1f" % _h.actions.last_ms)
 	await _shot("haus_gesetzt")
 	await _key(KEY_R)
-	_check("R dreht um 90°", is_equal_approx(_h.house.turn, 90.0))
+	_check("R dreht um 45°", is_equal_approx(_h.house.turn, 45.0))
 
 
 func _test_history() -> void:
@@ -225,7 +225,7 @@ func _test_district() -> void:
 
 func _test_green() -> void:
 	await _tool(&"green")
-	_h.bar.select_green_mode(1)
+	_h.bar.pick_mode(&"green", 1)
 	await _frames(2)
 	var c := _spot
 	_cam.call("jump_to", c, 90.0)

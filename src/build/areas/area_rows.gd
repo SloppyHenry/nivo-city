@@ -10,12 +10,13 @@ static func zone(a: BuildAreas) -> void:
 	var t := a.zones
 	var top: Array = []
 	for i: int in ZoneTool.MODE_NAMES.size():
-		top.append(["Modus%d" % i, ZoneTool.MODE_NAMES[i], t.mode == i, a.act.zone_mode.bind(i)])
-	top.append(["ArtNeu", "Art: %s" % MapZones.LABELS[t.kind], false, a.act.cycle_new_kind])
+		top.append(
+			["Modus%d" % i, ZoneTool.MODE_NAMES[i], t.mode == i, a.act_bar.zone_mode.bind(i)]
+		)
+	top.append(["ArtNeu", "Art: %s" % MapZones.LABELS[t.kind], false, a.act_bar.cycle_new_kind])
 	if t.mode == ZoneTool.Mode.PINSEL:
-		top.append(["PinselKleiner", "Pinsel −", false, a.act.nudge_brush.bind(-5.0)])
-		top.append(["Pinselgroesse", "%d m" % roundi(t.brush), false, Callable()])
-		top.append(["PinselGroesser", "Pinsel +", false, a.act.nudge_brush.bind(5.0)])
+		var step := func(d: int) -> void: a.act_bar.nudge_brush(5.0 * d)
+		top.append(_value("Radius", "%d m" % roundi(t.brush), step))
 	top.append_array(_draft(a, t.draft))
 	var z := t.selected()
 	var sel: Array = []
@@ -26,20 +27,24 @@ static func zone(a: BuildAreas) -> void:
 				"Art",
 				"Art ▸ %s" % MapZones.LABELS.get(str(z["art"]), ""),
 				false,
-				a.act.zone_cycle_kind
+				a.act_bar.zone_cycle_kind
 			],
-			["Stil", "Stil ▸ %s" % _style(z), false, a.act.zone_cycle_style],
-			["MinWeniger", "min −", false, a.act.zone_floors.bind(0, -1)],
-			["Geschosse", "%d–%d Gesch." % [r["min"], r["max"]], false, Callable()],
-			["MinMehr", "min +", false, a.act.zone_floors.bind(0, 1)],
-			["MaxWeniger", "max −", false, a.act.zone_floors.bind(1, -1)],
-			["MaxMehr", "max +", false, a.act.zone_floors.bind(1, 1)],
-			["DichteWeniger", "Dichte −", false, a.act.zone_density.bind(-STEP_DENSITY)],
-			["Dichte", "%d %%" % roundi(float(r["density"]) * 100.0), false, Callable()],
-			["DichteMehr", "Dichte +", false, a.act.zone_density.bind(STEP_DENSITY)],
+			["Stil", "Stil ▸ %s" % _style(z), false, a.act_bar.zone_cycle_style],
+			_value(
+				"Von", "%d Gesch." % r["min"], func(d: int) -> void: a.act_bar.zone_floors(0, d)
+			),
+			_value(
+				"Bis", "%d Gesch." % r["max"], func(d: int) -> void: a.act_bar.zone_floors(1, d)
+			),
+			_value(
+				"Dichte",
+				"%d %%" % roundi(float(r["density"]) * 100.0),
+				func(d: int) -> void: a.act_bar.zone_density(STEP_DENSITY * d)
+			),
 			["NameFeld", "Name", false, a.focus_name],
-			["Loeschen", "Punkt löschen" if t.corner >= 0 else "Zone löschen", false, a.delete],
 		]
+		if t.corner >= 0:
+			sel.append(["PunktWeg", "Punkt löschen (Entf)", false, a.delete])
 	a.zone_bar.show_rows(top, sel, z.get("name") if not z.is_empty() else null, a.status)
 
 
@@ -47,25 +52,24 @@ static func place(a: BuildAreas) -> void:
 	var t := a.places
 	var top: Array = []
 	for k: String in MapPlaces.KINDS:
-		top.append(["Art_" + k, MapPlaces.LABELS[k], t.kind == k, a.act.place_kind.bind(k)])
+		top.append(["Art_" + k, MapPlaces.LABELS[k], t.kind == k, a.act_bar.place_kind.bind(k)])
 	top.append_array(_draft(a, t.draft))
 	var p := t.selected()
 	var sel: Array = []
 	if not p.is_empty():
 		sel.append(["Gewaehlt", MapPlaces.LABELS.get(str(p["art"]), ""), false, Callable()])
 		if p.has("richtung"):
-			sel.append(["Richtung", "Richtung +45°", false, a.act.place_turn])
+			sel.append(["Drehen", "Drehen", false, a.act_bar.place_turn, &"rotate"])
 		sel.append(["NameFeld", "Name", false, a.focus_name])
-		sel.append(["Loeschen", "Löschen", false, a.delete])
 	a.place_bar.show_rows(top, sel, p.get("name") if not p.is_empty() else null, a.status)
 
 
 static func start(a: BuildAreas) -> void:
 	var t := a.starts
 	var top: Array = [
-		["Hauptstart", "Hauptstart setzen", not t.add_mode, a.act.start_add.bind(false)],
-		["WeitererStart", "Weiterer Start", t.add_mode, a.act.start_add.bind(true)],
-		["ModusNeu", "Neu: %s" % MapStarts.MODE_LABELS[t.mode], false, a.act.start_new_mode],
+		["Hauptstart", "Hauptstart setzen", not t.add_mode, a.act_bar.start_add.bind(false)],
+		["WeitererStart", "Weiterer Start", t.add_mode, a.act_bar.start_add.bind(true)],
+		["ModusNeu", "Neu: %s" % MapStarts.MODE_LABELS[t.mode], false, a.act_bar.start_new_mode],
 		["Anzahl", "%d Start(s)" % MapStarts.all(a.map).size(), false, Callable()],
 	]
 	var s := t.selected()
@@ -74,13 +78,12 @@ static func start(a: BuildAreas) -> void:
 		var what := "Hauptstart" if bool(s["haupt"]) else "Start %d" % (t.sel + 1)
 		sel.append(["Gewaehlt", what, false, Callable()])
 		if not bool(s["haupt"]):
-			sel.append(["ZumHauptstart", "Zum Hauptstart", false, a.act.start_main])
+			sel.append(["ZumHauptstart", "Zum Hauptstart", false, a.act_bar.start_main])
 		sel.append(
-			["Modus", "Modus ▸ %s" % MapStarts.MODE_LABELS[s["modus"]], false, a.act.start_mode]
+			["Modus", "Modus ▸ %s" % MapStarts.MODE_LABELS[s["modus"]], false, a.act_bar.start_mode]
 		)
-		sel.append(["Drehen", "Blick +45°", false, a.act.start_turn])
+		sel.append(["Drehen", "Drehen", false, a.act_bar.start_turn, &"rotate"])
 		sel.append(["NameFeld", "Name", false, a.focus_name])
-		sel.append(["Loeschen", "Löschen", false, a.delete])
 	a.start_bar.show_rows(top, sel, s.get("name") if not s.is_empty() else null, a.status)
 
 
@@ -88,9 +91,14 @@ static func _draft(a: BuildAreas, draft: PackedVector2Array) -> Array:
 	if draft.is_empty():
 		return []
 	return [
-		["Fertig", "Fertig (%d)" % draft.size(), false, a.finish],
-		["Zurueck", "Punkt zurück", false, a.back],
+		["Fertig", "Fertig", false, a.finish, &"check"],
+		["Zurück", "Zurück", false, a.back, &"undo"],
 	]
+
+
+## Value with − and + for [method AreaBar.show_rows].
+static func _value(title: String, text: String, on_step: Callable) -> Array:
+	return [title, title, text, on_step, AreaBar.VALUE]
 
 
 static func _style(z: Dictionary) -> String:

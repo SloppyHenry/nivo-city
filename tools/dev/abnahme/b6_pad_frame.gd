@@ -88,7 +88,10 @@ static func _street_bar(test: Object, dock: Node) -> void:
 	await test.call("_button", JOY_BUTTON_A)
 	test.call("_check", "A öffnet Auswahlliste", types != null and types.get_popup().visible)
 	await _tap(test, JOY_BUTTON_B)
-	var spin: SpinBox = await _to(test, dock, func(c: Control) -> bool: return c is SpinBox)
+	var plus: Control = await _to(
+		test, dock, func(c: Control) -> bool: return c is Button and c.text == "+"
+	)
+	var spin: ToolStepper = ToolStepper.of(plus) if plus != null else null
 	var v0 := spin.value if spin != null else 0.0
 	await test.call("_button", JOY_BUTTON_DPAD_UP)
 	test.call("_check", "↑ erhöht Zahlenfeld", spin != null and spin.value > v0)

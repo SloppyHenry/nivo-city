@@ -8,7 +8,6 @@ const GREENERY_DIR := "res://assets/textures/greenery_thumbs"
 const BUILDING_DIR := "res://assets/textures/building_thumbs"
 
 static var _cache: Dictionary = {}
-static var _greenery_list: Array = []
 static var _building_list: Array = []
 
 
@@ -17,13 +16,36 @@ static func building(key: String) -> Texture2D:
 	return BuildHelp.thumb_of(key)
 
 
-## Real 3D greenery/furniture thumbnail ("group/name" or "group__name").
+## Real 3D greenery/furniture thumbnail of model "group/name"; null if missing.
 static func greenery(key: String) -> Texture2D:
-	var file := key.replace("/", "__")
-	if not file.ends_with(".png"):
-		file += ".png"
-	var path := "%s/%s" % [GREENERY_DIR, file]
+	var path := greenery_path(key)
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+static func greenery_path(key: String) -> String:
+	return "%s/%s.png" % [GREENERY_DIR, key.replace("/", "__")]
+
+
+## Picture of a plant mix: three of its [param keys] side by side.
+static func mix(preset: String, keys: Array) -> Texture2D:
+	var id := "mix_" + preset
+	if _cache.has(id):
+		return _cache[id] as Texture2D
+	var out := Image.create(SIZE * 2, SIZE * 2, false, Image.FORMAT_RGBA8)
+	var spots: Array[Vector2i] = [Vector2i(0, 4), Vector2i(48, 4), Vector2i(24, 44)]
+	for i: int in mini(spots.size(), keys.size()):
+		var tex := greenery(str(keys[i * (keys.size() - 1) / (spots.size() - 1)]))
+		if tex == null:
+			continue
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		img.resize(80, 80)
+		out.blend_rect(img, Rect2i(0, 0, 80, 80), spots[i])
+	var made := ImageTexture.create_from_image(out)
+	_cache[id] = made
+	return made
 
 
 ## Scans all 142 building thumbnails: [label, quarter, key, tex_path].
@@ -34,21 +56,12 @@ static func all_buildings() -> Array:
 	return _building_list
 
 
-## Scans all 70 greenery/tree/furniture thumbnails: [label, group, key, tex_path].
-static func all_greenery() -> Array:
-	if not _greenery_list.is_empty():
-		return _greenery_list
-	_greenery_list = _scan_dir(GREENERY_DIR)
-	return _greenery_list
-
-
+## [method ResourceLoader.list_directory] also works in the exported game, where only the
+## imported files exist and a plain directory listing finds no `.png`.
 static func _scan_dir(dir_path: String) -> Array:
 	var out: Array = []
-	var d := DirAccess.open(dir_path)
-	if d == null:
-		return out
 	var files: Array[String] = []
-	for f: String in d.get_files():
+	for f: String in ResourceLoader.list_directory(dir_path):
 		if f.ends_with(".png"):
 			files.append(f)
 	files.sort()
