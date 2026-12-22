@@ -24,6 +24,7 @@ const PLACE := {"gebaeude": "wohnung:", "stock": 0}
 var site := -1
 ## Set by [HomeUse] while it aims at a piece nearer than the editor trigger: F uses it.
 var use_aimed := false
+var pets_aimed := false  ## Set by [PetHome] while F opens the pet screen, not the door.
 var start_key := ""
 ## Building group -> apartment model (e.g. "wolkenkratzer" -> penthouse).
 var kinds: Dictionary = {}
@@ -86,11 +87,14 @@ func room() -> InteriorRoom:
 
 ## Is [p] at the apartment door (inside)?
 func at_door(p: Vector3) -> bool:
+	return not pets_aimed and door_gap(p) <= DOOR_REACH
+
+
+## Distance (m) from [param p] to the apartment door inside, INF without an apartment.
+func door_gap(p: Vector3) -> float:
 	var r := room()
-	if r == null or r.model == null:
-		return false
-	var door := r.to_global(r.door_point())
-	return Vector2(door.x - p.x, door.z - p.z).length() <= DOOR_REACH
+	var d := r.to_global(r.door_point()) - p if r != null and r.model != null else Vector3.INF
+	return Vector2(d.x, d.z).length()
 
 
 ## Is [p] facing the wall editor trigger inside the apartment?

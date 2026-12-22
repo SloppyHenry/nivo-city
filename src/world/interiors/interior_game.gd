@@ -333,7 +333,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _panel.handle_input(event, InteriorLiftPanel.view_point(view, event)):
 			get_viewport().set_input_as_handled()
 		return
-	if editor.active or look_open or _avatar == null:
+	if editor.active or look_open or _avatar == null or MouseCapture.blocked(get_tree()):
 		return
 	if _flat_input(event):
 		get_viewport().set_input_as_handled()
