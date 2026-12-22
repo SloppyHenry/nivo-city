@@ -84,6 +84,37 @@ func connect_nodes(a: int, b: int) -> void:
 	_link(a, b)
 
 
+## Removes nodes without any neighbor and renumbers the rest: nobody could walk on from there.
+func drop_lonely() -> void:
+	var fresh := PackedInt32Array()
+	fresh.resize(nodes.size())
+	var kept := 0
+	for i: int in nodes.size():
+		fresh[i] = -1 if (neighbors[i] as Array).is_empty() else kept
+		if fresh[i] < 0:
+			continue
+		nodes[kept] = nodes[i]
+		neighbors[kept] = neighbors[i]
+		heights[kept] = heights[i]
+		room[kept] = room[i]
+		kept += 1
+	if kept == nodes.size():
+		return
+	nodes.resize(kept)
+	neighbors.resize(kept)
+	heights.resize(kept)
+	room.resize(kept)
+	for list: Array[int] in neighbors:
+		for j: int in list.size():
+			list[j] = fresh[list[j]]
+	var crossings := {}
+	for key: int in _crossings:
+		@warning_ignore("integer_division")
+		var a: int = fresh[key / KEY_BASE]
+		crossings[_key(a, fresh[key % KEY_BASE])] = _crossings[key]
+	_crossings = crossings
+
+
 ## Crossing index of edge a-b, or -1 if there is no crossing on the edge.
 func crossing_between(a: int, b: int) -> int:
 	var index: Variant = _crossings.get(_key(a, b), -1)

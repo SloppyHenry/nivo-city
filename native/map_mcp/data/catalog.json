@@ -4352,7 +4352,9 @@
 			"umgebung",
 			"rand",
 			"trasse",
-			"wasserbau"
+			"wasserbau",
+			"startwert",
+			"spielstand_2"
 		],
 		"format_version": 3,
 		"key_pattern": "^[a-z0-9_]+(/[a-z0-9_]+)+$",

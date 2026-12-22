@@ -40,6 +40,8 @@ static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
 		else:
 			out._block(groups, sg, sp)
 	out._corners()
+	# A short piece between two merging streets can lie on asphalt completely.
+	out.graph.drop_lonely()
 	return out
 
 

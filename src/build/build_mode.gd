@@ -1,8 +1,7 @@
 class_name BuildMode
 extends Node
-## Build mode in the running game: B toggles between building and playing. While building,
-## traffic and citizens rest and the build camera takes over; far stage, 2D plan,
-## ground overlay and dock are active, plus the check panel and the start tool.
+## Build mode in the running game: B toggles between building and playing. While building, traffic
+## and citizens rest; build camera, far stage, 2D plan, ground overlay and dock are active.
 
 signal mode_changed(mode: BuildSwitch.Mode)
 
