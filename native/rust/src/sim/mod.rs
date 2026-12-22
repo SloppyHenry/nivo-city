@@ -57,6 +57,7 @@ pub mod crowd_steer;
 pub(crate) mod crowd_testcity;
 pub mod crowd_traits;
 pub mod crowd_trip;
+pub mod crowd_venue;
 pub mod crowd_visits;
 pub mod crowd_walker;
 pub mod crowd_way;

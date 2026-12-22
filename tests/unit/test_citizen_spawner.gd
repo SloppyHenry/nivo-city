@@ -228,5 +228,17 @@ func test_activity_coarse_skips_the_other_frames() -> void:
 	root.free()
 	controller.free()
 
+
 ## Summary: checked are target count, creation, movement with
 ## ground height, facing and companion distance; plus the activity levels.
+
+
+## On the server people appear around a guest only where nobody sees them pop up: at a
+## distance from every guest, but close enough to walk into the picture.
+func test_guest_nodes_keep_their_distance_from_all_guests() -> void:
+	var graph := SidewalkGraph.new()
+	for x: int in 40:
+		graph.nodes.append(Vector2(x * 10.0, 0.0))
+	var guests: Array[Vector3] = [Vector3.ZERO, Vector3(200.0, 0.0, 0.0)]
+	var got := CitizenRecycler.guest_nodes(graph, Vector2.ZERO, guests)
+	assert_eq(got, PackedInt32Array([8, 9, 10, 11, 12]), "80 m von beiden Gästen")

@@ -71,6 +71,7 @@ fn kind_by_name(s: &str) -> Option<Kind> {
         "Shop" => Kind::Shop,
         "Food" => Kind::Food,
         "Bar" => Kind::Bar,
+        "Club" => Kind::Club,
         "Bench" => Kind::Bench,
         "Table" => Kind::Table,
         "Stop" => Kind::Stop,

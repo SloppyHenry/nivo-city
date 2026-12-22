@@ -1,0 +1,211 @@
+//! Venues of the night: which models are bars and clubs (by the words in their names, so new
+//! houses of these kinds work at once), when they are open, where people stand in front of
+//! them, and the queue at a club.
+
+use super::crowd::Crowd;
+use super::crowd_places::{Kind, Place};
+use super::crowd_visits::{Phase, Stage, Visit};
+
+/// Model groups whose names may contain such words without being a house.
+const NO_VENUES: [&str; 5] = [
+    "dachbausatz",
+    "innen",
+    "fahrzeuge",
+    "menschen",
+    "strassenkehren",
+];
+const CLUBS: [&str; 4] = ["club", "disco", "disko", "party"];
+const BARS: [&str; 8] = [
+    "kneipe",
+    "shisha",
+    "lounge",
+    "karaoke",
+    "taverne",
+    "brauhaus",
+    "biergarten",
+    "irish_pub",
+];
+
+/// Groups in front of a venue stand this far (m) beside the door; the second one of a club
+/// further on, since the queue takes the other side.
+const BESIDE: f32 = 2.7;
+const FURTHER: f32 = 6.4;
+/// ... and this far (m) out from the facade.
+const OUT: f32 = 0.9;
+/// Queue at a club: beside the door, gap between people and distance from the facade (m).
+const LINE_FROM: f32 = 1.2;
+const LINE_GAP: f32 = 0.8;
+const LINE_OUT: f32 = 0.35;
+/// People in it at most, and how much longer than at a counter each waits at the front.
+pub const LINE_MAX: usize = 6;
+pub const DOORMAN: f32 = 2.0;
+
+/// Kind of the venue `model` ("group/name" or just the name), if it is one.
+pub fn classify(model: &str) -> Option<Kind> {
+    let (group, name) = model.rsplit_once('/').unwrap_or(("", model));
+    if NO_VENUES.contains(&group) {
+        return None;
+    }
+    let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
+    let word = |w: &str| name.split('_').any(|part| part == w);
+    if has(&CLUBS) {
+        Some(Kind::Club)
+    } else if has(&BARS) || word("pub") || name.split('_').any(|part| part.ends_with("bar")) {
+        Some(Kind::Bar)
+    } else {
+        None
+    }
+}
+
+/// A place of the night life (inside or in front).
+pub fn is_venue(k: Kind) -> bool {
+    matches!(k, Kind::Bar | Kind::Club | Kind::PubDoor)
+}
+
+/// How busy a venue of `kind` is at `hours` (0..1); `None` for other places.
+pub fn busy(kind: Kind, hours: f32) -> Option<f32> {
+    // Counted from noon on, so the night is one stretch.
+    let h = (hours - 12.0).rem_euclid(24.0);
+    let steps: &[(f32, f32)] = match kind {
+        Kind::Bar => &[(0.0, 0.1), (5.0, 0.4), (7.0, 0.7), (9.0, 1.0), (14.0, 0.5)],
+        Kind::PubDoor => &[(0.0, 0.0), (6.0, 0.3), (7.0, 0.6), (9.0, 1.0), (14.0, 0.5)],
+        Kind::Club => &[(0.0, 0.0), (10.0, 0.6), (11.0, 1.0), (16.0, 0.4)],
+        _ => return None,
+    };
+    if h >= 17.5 || (h >= 17.0 && kind != Kind::Club) {
+        return Some(0.0);
+    }
+    steps.iter().rev().find(|s| h >= s.0).map(|s| s.1)
+}
+
+/// The times of day (h) at which [`busy`] changes, as the number passed since noon.
+pub fn stage_of_night(hours: f32) -> usize {
+    let h = (hours - 12.0).rem_euclid(24.0);
+    [5.0, 6.0, 7.0, 9.0, 10.0, 11.0, 14.0, 16.0, 17.0, 17.5]
+        .iter()
+        .filter(|&&t| h >= t)
+        .count()
+}
+
+/// The spots in front of `venue` where groups stand and talk.
+pub fn doors(venue: &Place) -> Vec<Place> {
+    let (f, s) = (venue.face, [venue.face[1], -venue.face[0]]);
+    let along = match venue.kind {
+        Kind::Club => [-BESIDE, -FURTHER],
+        _ => [-BESIDE, BESIDE],
+    };
+    let door = |a: f32| Place {
+        kind: Kind::PubDoor,
+        spot: [
+            venue.spot[0] + s[0] * a - f[0] * OUT,
+            venue.spot[1] + s[1] * a - f[1] * OUT,
+        ],
+        face: f,
+        users: 0,
+        node: venue.node,
+        line: Vec::new(),
+        hang: 0,
+    };
+    along.map(door).into()
+}
+
+/// Spot `j` in the queue at club `p`: along the facade.
+pub fn line_spot(p: &Place, j: usize) -> [f32; 2] {
+    let (f, s) = (p.face, [p.face[1], -p.face[0]]);
+    let a = LINE_FROM + j as f32 * LINE_GAP;
+    [
+        p.spot[0] + s[0] * a - f[0] * LINE_OUT,
+        p.spot[1] + s[1] * a - f[1] * LINE_OUT,
+    ]
+}
+
+/// Let in at the front of the queue: through the door and inside.
+pub fn let_in(v: &mut Visit, p: &mut Place) {
+    p.line.retain(|&j| j != v.me);
+    v.stage = Stage::Plain;
+    v.phase = Phase::Go;
+}
+
+/// Person `i` has been at the club `k` for a while already (put there out of sight): in the
+/// queue at its end, or inside.
+pub fn already_there(c: &mut Crowd, i: usize, k: usize, waits: bool) {
+    let p = &mut c.places.list[k];
+    let Some(v) = c.walkers[i].visit.as_mut() else {
+        return;
+    };
+    let at = match p.line.iter().position(|&j| j == i) {
+        Some(j) if waits => line_spot(p, j),
+        _ => {
+            let_in(v, p);
+            v.spot
+        }
+    };
+    v.phase = Phase::Stay;
+    c.walkers[i].pos = at;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn venues_are_found_by_their_words() {
+        for bar in [
+            "altstadt/haus_bar",
+            "vergnuegen/cocktailbar",
+            "nachtleben/kneipe_schmal",
+            "nachtleben/strandbar",
+            "nachtleben/shisha_lounge",
+            "nachtleben/pub_gross",
+        ] {
+            assert_eq!(classify(bar), Some(Kind::Bar), "{bar}");
+        }
+        for club in [
+            "vergnuegen/nachtclub",
+            "kulturmeile/jazzclub",
+            "nachtleben/disco",
+            "nachtleben/partyschiff",
+        ] {
+            assert_eq!(classify(club), Some(Kind::Club), "{club}");
+        }
+        for other in [
+            "dachbausatz/neonfahne_bar",
+            "innen/barhocker",
+            "aemter/republik",
+            "haeuser/barbier",
+            "haeuser/stadthaus_laden",
+        ] {
+            assert_eq!(classify(other), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn quiet_by_day_busy_at_night() {
+        for h in 6..17 {
+            assert_eq!(busy(Kind::PubDoor, h as f32), Some(0.0), "{h} h");
+            assert_eq!(busy(Kind::Club, h as f32), Some(0.0), "{h} h");
+        }
+        assert_eq!(busy(Kind::Bar, 23.0), Some(1.0));
+        assert_eq!(busy(Kind::Club, 2.0), Some(1.0));
+        assert!(busy(Kind::PubDoor, 19.5) < busy(Kind::PubDoor, 22.0));
+        assert_eq!(busy(Kind::Shop, 23.0), None);
+    }
+
+    /// Whenever a venue gets busier or quieter, the stage changes too (the pull of the
+    /// sidewalks is computed anew then).
+    #[test]
+    fn stages_cover_every_change() {
+        let at = |m: i32| m as f32 / 60.0;
+        for m in 1..24 * 60 {
+            for k in [Kind::Bar, Kind::Club, Kind::PubDoor] {
+                if busy(k, at(m)) != busy(k, at(m - 1)) {
+                    assert_ne!(
+                        stage_of_night(at(m)),
+                        stage_of_night(at(m - 1)),
+                        "{k:?} {m}"
+                    );
+                }
+            }
+        }
+    }
+}

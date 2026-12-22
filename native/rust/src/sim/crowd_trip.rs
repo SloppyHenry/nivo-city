@@ -130,6 +130,7 @@ pub fn plan(c: &mut Crowd, i: usize) -> Option<Trip> {
     if let Some(k) = pub_first {
         at = c.places.list[k].spot;
         legs.push(k);
+        legs.extend(crowd_night::rounds(c, k));
     }
     for _ in legs.len()..n.min(most) {
         if t.hurried() && c.rng.randf() < 0.5 {

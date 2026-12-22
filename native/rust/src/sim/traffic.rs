@@ -206,6 +206,14 @@ impl TrafficSim {
         };
         swerve::parked_gaps(&scene, &lens, &mut gaps);
         super::traffic_people::gaps(&pos, &head, &lens, &self.people, &mut gaps);
+        super::traffic_people::on_the_way(
+            &self.drivers,
+            &net,
+            &pos,
+            &head,
+            &self.people,
+            &mut gaps,
+        );
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         let mut w = World {
             net: &net,

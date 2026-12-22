@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use super::crowd::Graph;
 pub use super::crowd_classify::classify;
+use super::crowd_venue;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -37,6 +38,8 @@ pub enum Kind {
     Doorstep,
     /// In front of a pub: groups stand and talk at night ([`super::crowd_night`]).
     PubDoor,
+    /// Clubs: a queue at the door ([`super::crowd_venue`]), then people go inside.
+    Club,
 }
 
 /// What people do at a place: go inside, sit down, stand and look, bend down.
@@ -83,7 +86,8 @@ pub fn rule(k: Kind) -> Rule {
     match k {
         Kind::Shop => r(3.0, [0.05, 0.7, 1.0, 0.6], 6, (25.0, 80.0), Pose::Inside),
         Kind::Food => r(3.0, [0.4, 0.6, 1.0, 1.3], 8, (40.0, 140.0), Pose::Inside),
-        Kind::Bar => r(3.0, [1.8, 0.0, 0.2, 1.3], 10, (60.0, 180.0), Pose::Inside),
+        // Venues of the night: times the opening hours ([`super::crowd_venue::busy`]).
+        Kind::Bar => r(3.0, [1.8; 4], 12, (60.0, 180.0), Pose::Inside),
         Kind::Bench => r(1.0, [0.2, 0.8, 1.0, 0.7], 2, (15.0, 60.0), Pose::Sit),
         Kind::Table => r(1.0, [0.1, 0.6, 1.0, 0.6], 4, (20.0, 70.0), Pose::Sit),
         Kind::Stop => r(0.8, [0.3, 1.0, 0.8, 0.8], 4, (10.0, 40.0), Pose::Stand),
@@ -99,7 +103,8 @@ pub fn rule(k: Kind) -> Rule {
             ..r(0.0, [0.3, 0.8, 0.6, 1.0], 255, (1.0, 1.0), Pose::Inside)
         },
         Kind::Doorstep => r(0.4, [0.1, 0.7, 1.0, 0.9], 2, (12.0, 45.0), Pose::Stand),
-        Kind::PubDoor => r(2.0, [3.2, 0.0, 0.0, 0.7], 4, (30.0, 110.0), Pose::Talk),
+        Kind::PubDoor => r(1.4, [3.2; 4], 4, (30.0, 110.0), Pose::Talk),
+        Kind::Club => r(3.0, [2.2; 4], 30, (80.0, 220.0), Pose::Inside),
         // Passers-by go in at the end of an errand ([`super::crowd_trip`]).
         Kind::Building => Rule {
             presence: BUILDING_PRESENCE,
@@ -138,6 +143,20 @@ impl Place {
     pub fn counter(&self) -> bool {
         matches!(self.kind, Kind::Snack | Kind::Stall)
     }
+
+    /// People queue here first; the most who do, 0 for no queue.
+    pub fn queue_max(&self) -> usize {
+        match self.kind {
+            Kind::Club => crowd_venue::LINE_MAX,
+            _ if self.counter() => super::crowd_visits::LINE_MAX,
+            _ => 0,
+        }
+    }
+
+    /// The queue, if there is one, is as long as it gets.
+    pub fn queue_full(&self) -> bool {
+        self.queue_max() > 0 && self.line.len() >= self.queue_max()
+    }
 }
 
 /// Share of the draw places in the open lose at full rain.
@@ -153,7 +172,7 @@ pub struct Places {
     /// Pull per sidewalk node at the current time of day.
     pub pull: Vec<f32>,
     pub hours: f32,
-    part: usize,
+    part: (usize, usize),
     /// People on their way to each place (booked when they decided, not on arrival).
     pub coming: Vec<u8>,
     /// Rain now (0..1): fewer people stop at places in the open.
@@ -173,7 +192,7 @@ impl Places {
             grid,
             pull: Vec::new(),
             hours,
-            part: day_part(hours),
+            part: (day_part(hours), crowd_venue::stage_of_night(hours)),
             coming: Vec::new(),
             rain: 0.0,
             roads: Default::default(),
@@ -185,8 +204,9 @@ impl Places {
     /// New time of day; the pull is recomputed when the part of the day changes.
     pub fn set_hours(&mut self, hours: f32, graph: &Graph) {
         self.hours = hours;
-        if day_part(hours) != self.part || self.pull.len() != graph.nodes.len() {
-            self.part = day_part(hours);
+        let part = (day_part(hours), crowd_venue::stage_of_night(hours));
+        if part != self.part || self.pull.len() != graph.nodes.len() {
+            self.part = part;
             self.update_pull(graph);
         }
     }
@@ -245,14 +265,19 @@ impl Places {
         } else {
             1.0
         };
-        r.pull * r.day[self.part] * dry
+        r.pull * self.now(self.list[k].kind) * dry
+    }
+
+    /// Factor of the time of day for places of `kind`.
+    fn now(&self, kind: Kind) -> f32 {
+        rule(kind).day[self.part.0] * crowd_venue::busy(kind, self.hours).unwrap_or(1.0)
     }
 
     /// How much place `k` livens up the sidewalk around it right now (stopping by or
     /// just coming and going).
     fn density(&self, k: usize) -> f32 {
         let r = rule(self.list[k].kind);
-        (r.pull + r.presence) * r.day[self.part]
+        (r.pull + r.presence) * self.now(self.list[k].kind)
     }
 
     fn update_pull(&mut self, graph: &Graph) {
@@ -291,8 +316,8 @@ mod tests {
 
     #[test]
     fn bars_draw_at_night_shops_by_day() {
-        let (bar, shop) = (rule(Kind::Bar), rule(Kind::Shop));
-        assert!(bar.day[day_part(23.0)] > shop.day[day_part(23.0)]);
-        assert!(shop.day[day_part(14.0)] > bar.day[day_part(14.0)]);
+        let now = |k, h| Places::new(Vec::new(), &Graph::default(), h).now(k);
+        assert!(now(Kind::Bar, 23.0) > now(Kind::Shop, 23.0));
+        assert!(now(Kind::Shop, 14.0) > now(Kind::Bar, 14.0));
     }
 }

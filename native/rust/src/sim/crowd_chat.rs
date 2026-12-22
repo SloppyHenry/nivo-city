@@ -14,6 +14,10 @@ const ARRIVE: f32 = 0.06;
 const STEP_PACE: f32 = 0.75;
 /// Pace while running off ([`Kind::Flee`]).
 const FLEE_PACE: f32 = 2.2;
+/// Nobody stops where more than this many people are within this distance (m), themselves
+/// included ([`full`]).
+const MOST_AROUND: usize = 4;
+const ROOM_AROUND: f32 = 4.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -167,6 +171,12 @@ pub fn sync(c: &mut Crowd) {
 /// Ends whatever person `i` stands aside for at once (moved, knocked over, parked).
 pub fn cancel(c: &mut Crowd, i: usize) {
     c.walkers[i].stop = None;
+}
+
+/// Whether more people than a small group are around `at` already: nobody else stops there.
+pub fn full(c: &Crowd, at: [f32; 2]) -> bool {
+    let close = |w: &&Walker| !w.parked && (w.pos[0] - at[0]).hypot(w.pos[1] - at[1]) < ROOM_AROUND;
+    c.walkers.iter().filter(close).count() > MOST_AROUND
 }
 
 /// Number of chats and dog meetings within `r` m of `at`.

@@ -24,6 +24,11 @@ pub struct Metrics {
     /// Most people within [`BUNCH`] of one person outside queues (max and mean of samples).
     pub bunch_max: usize,
     pub bunch_mean: f32,
+    /// Wanted groups, not counted in the bunches: longest queue, most spectators within
+    /// [`BUNCH`] of one of them, most people standing in front of one venue at night.
+    pub queue_max: usize,
+    pub watch_max: usize,
+    pub venue_max: usize,
     /// Share of person-samples standing without a reason.
     pub idle: f32,
     /// Squeeze-throughs per person and minute.
@@ -81,6 +86,46 @@ fn queued(c: &Crowd, i: usize) -> bool {
         .is_some_and(|v| v.stage == Stage::Line)
 }
 
+/// Watches something that happened.
+fn watches(c: &Crowd, i: usize) -> bool {
+    let stop = c.walkers[lead(c, i)].stop.as_ref();
+    stop.is_some_and(|s| s.kind == super::crowd_chat::Kind::Gawk)
+}
+
+/// Most of the people `of` within [`BUNCH`] of one of them, and who.
+fn biggest(of: &[usize], at: &[[f32; 2]]) -> Vec<usize> {
+    let near = |i: usize| -> Vec<usize> {
+        let close = |j: &usize| (at[i][0] - at[*j][0]).hypot(at[i][1] - at[*j][1]) <= BUNCH;
+        of.iter().copied().filter(close).collect()
+    };
+    let all = of.iter().map(|&i| near(i));
+    all.reduce(|a, b| if b.len() > a.len() { b } else { a })
+        .unwrap_or_default()
+}
+
+/// Sizes of the wanted groups into `m`.
+fn wanted(c: &Crowd, shown: &[usize], at: &[[f32; 2]], m: &mut Metrics) {
+    let watching: Vec<usize> = shown.iter().copied().filter(|&i| watches(c, i)).collect();
+    m.watch_max = m.watch_max.max(biggest(&watching, at).len());
+    let mut lines: HashMap<usize, usize> = HashMap::new();
+    let mut venues: HashMap<i32, usize> = HashMap::new();
+    for &i in shown {
+        let Some(v) = c.walkers[lead(c, i)].visit.as_ref() else {
+            continue;
+        };
+        if v.stage == Stage::Line {
+            *lines.entry(v.place).or_default() += 1;
+        }
+        let p = &c.places.list[v.place];
+        if p.kind == super::crowd_places::Kind::PubDoor {
+            *venues.entry(p.node).or_default() += 1;
+        }
+    }
+    let most = |of: Option<usize>, before: usize| of.unwrap_or(0).max(before);
+    m.queue_max = most(lines.into_values().max(), m.queue_max);
+    m.venue_max = most(venues.into_values().max(), m.venue_max);
+}
+
 /// Passer-by `i` (leader, no day plan) has a place to go to.
 pub fn purposeful(c: &Crowd, i: usize) -> bool {
     c.walkers[i].visit.is_some() || super::crowd_trip::heading(c, i)
@@ -110,24 +155,12 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
         .filter(|&i| !c.walkers[i].parked && crowd_visits::pose(c, i).0 != Pose::Inside)
         .collect();
     let at: Vec<[f32; 2]> = (0..n).map(|i| seen_at(c, i)).collect();
-    let free: Vec<usize> = shown.iter().copied().filter(|&i| !queued(c, i)).collect();
-    let mut most = 0;
-    let mut biggest = Vec::new();
-    for &i in &free {
-        let near: Vec<usize> = free
-            .iter()
-            .copied()
-            .filter(|&j| {
-                let d = [at[i][0] - at[j][0], at[i][1] - at[j][1]];
-                d[0] * d[0] + d[1] * d[1] <= BUNCH * BUNCH
-            })
-            .collect();
-        if near.len() > most {
-            most = near.len();
-            biggest = near;
-        }
-    }
-    super::crowd_metrics_why::explain(c, &biggest, &at, &mut m.why);
+    let plain = |&i: &usize| !queued(c, i) && !watches(c, i);
+    let free: Vec<usize> = shown.iter().copied().filter(plain).collect();
+    wanted(c, &shown, &at, m);
+    let bunch = biggest(&free, &at);
+    let most = bunch.len();
+    super::crowd_metrics_why::explain(c, &bunch, &at, &mut m.why);
     m.bunch_max = m.bunch_max.max(most);
     s.bunch += most;
     s.samples += 1;
@@ -235,6 +268,12 @@ mod tests {
             (21.0, 4),
             (8.0, 5),
             (16.0, 6),
+            (23.0, 7),
+            (21.5, 8),
+            (8.0, 9),
+            (12.0, 10),
+            (18.0, 11),
+            (0.5, 12),
         ];
         std::thread::scope(|s| {
             for (hours, seed) in runs {

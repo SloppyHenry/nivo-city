@@ -221,6 +221,8 @@ func _process_people(delta: float) -> void:
 		_activity_wait -= delta
 		if _activity_wait <= 0.0 or _levels.size() != citizens.size():
 			_activity_wait = headless_activity_every
+			if recycle and _pending.is_empty():
+				_recycler.process_guests(self, _graph)
 			_apply_activity(Vector3.INF)
 	if crowd != null:
 		if _frame % HOURS_EVERY == 0:

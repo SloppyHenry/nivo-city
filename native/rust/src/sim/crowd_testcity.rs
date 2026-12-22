@@ -166,6 +166,8 @@ fn furniture() -> (Vec<String>, Vec<f32>, Vec<[f32; 2]>) {
                         let z = c[1] + side * CORNER;
                         let name = if gx == 1 && gz == 1 && t == 0.5 && side > 0.0 {
                             "imbiss/pommesbude_aussen"
+                        } else if gx == 1 && gz == 2 && t == 0.5 && side > 0.0 {
+                            "vergnuegen/nachtclub"
                         } else {
                             HOUSES[n % HOUSES.len()]
                         };

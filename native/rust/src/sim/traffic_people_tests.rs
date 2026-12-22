@@ -102,3 +102,58 @@ fn poses_carry_position_facing_and_speed() {
     assert_eq!(p.len(), 5);
     assert!((p[1] - 20.0).abs() < 1e-3 && p[2].abs() < 1e-4 && (p[4] - 8.0).abs() < 1e-4);
 }
+
+/// Someone lies behind the middle of the car, between its bumpers: it does not drive on.
+#[test]
+fn a_car_does_not_drive_on_over_someone_lying_under_it() {
+    let mut s = sim(50.0, 0.0);
+    s.people = vec![[0.3, 49.2]];
+    let from = front(&s);
+    for _ in 0..(20.0 / DT) as usize {
+        s.step(DT, &[], &[], 0);
+    }
+    assert!(front(&s) - from < 0.05, "moved {} m", front(&s) - from);
+    s.people.clear();
+    for _ in 0..(4.0 / DT) as usize {
+        s.step(DT, &[], &[], 0);
+    }
+    assert!(front(&s) - from > 3.0, "drives on afterwards");
+}
+
+/// A quarter circle to the side: the straight look ahead misses who lies behind the bend.
+#[test]
+fn cars_stop_for_someone_lying_around_a_bend() {
+    let (r, n) = (14.0f32, 24);
+    let mut points: Vec<[f32; 3]> = vec![[0.0, 0.0, 0.0], [0.0, 0.0, 40.0]];
+    for k in 1..=n {
+        let a = k as f32 / n as f32 * std::f32::consts::FRAC_PI_2;
+        points.push([r - r * a.cos(), 0.0, 40.0 + r * a.sin()]);
+    }
+    points.push([80.0, 0.0, 40.0 + r]);
+    let bend = Piece::new(Kind::Lane, points, 13.0);
+    let net = Arc::new(LaneNet { pieces: vec![bend] });
+    let mut s = sim(5.0, 9.0);
+    s.router = LaneRouter::with_goals(net.clone(), Vec::new());
+    s.net = net;
+    let body = [
+        [r - 1.0, 40.0 + r - 0.4],
+        [r - 0.2, 40.0 + r],
+        [r + 0.6, 40.0 + r + 0.4],
+    ];
+    s.people = body.to_vec();
+    let mut nearest = f32::INFINITY;
+    for _ in 0..(14.0 / DT) as usize {
+        s.step(DT, &[], &[], 0);
+        let at = s.drivers[0].position(&s.net);
+        for p in body {
+            nearest = nearest.min((p[0] - at[0]).hypot(p[1] - at[1]));
+        }
+    }
+    let half = 0.5 * s.drivers[0].length as f32;
+    assert!(s.drivers[0].speed < 0.2, "stands: {}", s.drivers[0].speed);
+    assert!(
+        nearest > half + 0.5,
+        "front {} m from the body",
+        nearest - half
+    );
+}

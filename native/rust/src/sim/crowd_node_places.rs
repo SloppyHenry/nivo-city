@@ -75,7 +75,7 @@ impl CrowdSimNative {
     /// Per place kind (order of `Kind`): number of places, then people at them now.
     #[func]
     fn place_stats(&self) -> PackedInt32Array {
-        const KINDS: usize = crowd_places::Kind::PubDoor as usize + 1;
+        const KINDS: usize = crowd_places::Kind::Club as usize + 1;
         let mut out = vec![0; KINDS * 2];
         if let Some(c) = self.crowd.as_ref() {
             for p in &c.places.list {

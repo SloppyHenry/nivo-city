@@ -16,6 +16,9 @@ const KEEP_M := 140.0
 ## Ring of the new start nodes (m).
 const RING_MIN := 45.0
 const RING_MAX := 110.0
+## The same around a guest (dedicated server): their view is not known, so people appear only
+## where they are too small to notice.
+const GUEST_RING := Vector2(80.0, 135.0)
 ## The budget of the crowd sim is meant for this many people; fewer (density setting)
 ## scale it down.
 const BUDGET_PEOPLE := 320
@@ -40,6 +43,8 @@ var camera: Camera3D = null
 var sight: SightBlockers = null
 var _wait := 0.0
 var _last := Vector3.INF
+## The guest whose surroundings are looked at next.
+var _guest := 0
 
 
 ## One frame; [param origin]: camera position. Returns the number of leaders brought in
@@ -70,6 +75,35 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	if spots.is_empty():
 		return 0
 	return _bring(s, spots, origin, b.x - b.y)
+
+
+## The dedicated server's share: people far from all guests appear around one guest after
+## the other where too few are. Nobody is parked (far from everybody they sleep anyway).
+func process_guests(s: CitizenSpawner, graph: SidewalkGraph) -> int:
+	if s.crowd == null or graph == null or s.extra_origins.is_empty():
+		return 0
+	_guest = (_guest + 1) % s.extra_origins.size()
+	var origin := s.extra_origins[_guest]
+	var at := Vector2(origin.x, origin.z)
+	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
+	b.x = roundi(b.x * minf(1.0, s.citizens.size() / float(BUDGET_PEOPLE)))
+	if b.y >= b.x - maxi(SLACK_MIN, roundi(b.x * SLACK)):
+		return 0
+	var spots := guest_nodes(graph, at, s.extra_origins)
+	return 0 if spots.is_empty() else _bring(s, spots, origin, b.x - b.y)
+
+
+## Sidewalk nodes in the ring around the guest at [param at], not too near any of [param all].
+static func guest_nodes(graph: SidewalkGraph, at: Vector2, all: Array[Vector3]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i: int in graph.nodes.size():
+		var p := graph.nodes[i]
+		if p.distance_to(at) > GUEST_RING.y:
+			continue
+		var near := func(o: Vector3) -> bool: return Vector2(o.x, o.z).distance_to(p) < GUEST_RING.x
+		if not all.any(near):
+			out.append(i)
+	return out
 
 
 ## Indices of the sidewalk nodes in the ring around [param at]; with [param dir] only ahead.

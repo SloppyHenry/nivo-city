@@ -22,9 +22,14 @@ const ACROSS: f32 = 13.0;
 /// At most this long (s), then they go on anyway and don't stop again for a while (s).
 const LONGEST: f32 = 35.0;
 /// Even then not while more than this would stand there, up to this time (s).
-const CAP: usize = 7;
+const CAP: usize = 6;
 const AT_LAST: f32 = 80.0;
 const PAUSE: f32 = 6.0;
+/// On the way, away from corners: with more than this many people this far (m) ahead one
+/// lets them pass first, for a while at most (s); after that only a real crowd holds.
+const TIGHT: usize = 5;
+const AHEAD: f32 = 5.0;
+const LET_PASS: f32 = 20.0;
 /// Whoever leaves a building within this time (s) looks outside first.
 const SOON: f32 = 0.5;
 
@@ -108,6 +113,35 @@ fn comes(c: &Crowd, i: usize) -> Option<(Spot, Comer)> {
     Some(((false, node), (kind, far(c.graph.nodes[node]), i))).filter(|x| x.1.1 < reach)
 }
 
+/// Whether leader `i`, walking along a sidewalk, would add to a crowd ahead. `coming`: where
+/// those who may walk on will be, so that not several groups head for the last free room.
+fn tight_ahead(c: &Crowd, i: usize, grid: &Grid, coming: &mut Grid) -> bool {
+    let w = &c.walkers[i];
+    let walks = w.follow.is_none() && !w.parked && w.moving && w.state == State::Walk;
+    if !walks || w.visit.is_some() || w.stop.is_some() {
+        return false;
+    }
+    let h = w.soc.hold;
+    let p = [
+        w.pos[0] + w.heading[0] * AHEAD,
+        w.pos[1] + w.heading[1] * AHEAD,
+    ];
+    let party = w.party as usize;
+    let there = around(grid, p) + around(coming, p) + party;
+    let room = if (0.0..LET_PASS).contains(&h) {
+        TIGHT
+    } else {
+        CAP
+    };
+    // Those in the middle of it walk on, otherwise it would never thin out.
+    let patient = (-PAUSE..AT_LAST).contains(&h);
+    let holds = patient && there > room && around(grid, w.pos) < there;
+    if !holds {
+        coming.entry(cell(p)).or_default().extend(vec![p; party]);
+    }
+    holds
+}
+
 /// Who has to stay back now: those on the crossing take their room first, then the nearest.
 fn held(c: &Crowd) -> Vec<bool> {
     let mut coming: HashMap<Spot, Vec<Comer>> = HashMap::new();
@@ -128,8 +162,8 @@ fn held(c: &Crowd) -> Vec<bool> {
             let w = &c.walkers[i];
             let party = w.party as usize;
             let room = match w.soc.hold {
-                h if h < 0.0 || h >= AT_LAST => usize::MAX,
-                h if h >= LONGEST => CAP,
+                h if h < -PAUSE || h >= AT_LAST => usize::MAX,
+                h if h < 0.0 || h >= LONGEST => CAP,
                 _ => FULL,
             };
             let can = kind == LEAVING || (kind == WALKING && d >= BACK.0);
@@ -139,6 +173,10 @@ fn held(c: &Crowd) -> Vec<bool> {
                 n += party; // those nearer are counted already
             }
         }
+    }
+    let mut coming = Grid::new();
+    for (i, o) in out.iter_mut().enumerate() {
+        *o = *o || tight_ahead(c, i, &grid, &mut coming);
     }
     out
 }
@@ -153,7 +191,9 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
         let w = &mut c.walkers[i];
         let hold = &mut w.soc.hold;
         *hold = match held[i] {
+            true if *hold < 0.0 => LONGEST + dt, // only a real crowd holds them again
             true => *hold + dt,
+            false if *hold >= AT_LAST => -2.0 * PAUSE,
             false if *hold > 0.0 => -PAUSE,
             false => (*hold + dt).min(0.0),
         };
@@ -193,5 +233,21 @@ mod tests {
             c.walkers[20].soc.hold < 0.0
         });
         assert!(goes, "goes on after a while");
+    }
+
+    #[test]
+    fn people_let_a_crowd_on_the_way_pass() {
+        let mut c = city(30, 12.0, 1);
+        for i in 0..30 {
+            let w = &mut c.walkers[i];
+            (w.follow, w.visit, w.stop, w.party) = (None, None, None, 1);
+            (w.state, w.moving, w.target) = (State::Walk, true, -1);
+            w.heading = [0.0, 1.0];
+            w.pos = [500.0 + (i % 3) as f32, if i < 7 { 500.0 } else { 600.0 }];
+        }
+        c.walkers[20].pos = [500.0, 495.0];
+        step(&mut c, 0.1, &[true; 30]);
+        assert!(c.walkers[20].soc.hold > 0.0, "lets them pass");
+        assert_eq!(c.walkers[0].soc.hold, 0.0, "the crowd itself walks on");
     }
 }
