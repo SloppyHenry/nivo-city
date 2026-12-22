@@ -5,7 +5,7 @@ extends RefCounted
 
 const TEXT := NeonPalette.UI_TEXT
 const DIM := NeonPalette.UI_TEXT_DIM
-const ACCENT := NeonPalette.UI_ACCENT
+static var accent: Color = NeonMenuStyle.rim
 const MONEY := NeonPalette.NEON_YELLOW
 const GOOD := NeonPalette.NEON_GREEN
 const BAD := NeonPalette.NEON_ORANGE
@@ -33,11 +33,11 @@ static func label(parent: Node, text: String, sz: int, col: Color, medium := fal
 static func slot(content: Dictionary, middle: bool, far: bool, changed: bool) -> Control:
 	var box := PanelContainer.new()
 	box.custom_minimum_size = SLOT_SIZE
-	var edge := Color(ACCENT, 0.9) if middle else Color(0, 0, 0, 0)
+	var edge := Color(accent, 0.9) if middle else Color(0, 0, 0, 0)
 	var style := NeonGlassStyle.glass(edge, 5, 2, 2, 0.35 if middle else 0.0)
 	if middle:
 		style.border_width_bottom = 2
-		style.shadow_color = Color(ACCENT, 0.35)
+		style.shadow_color = Color(accent, 0.35)
 		style.shadow_size = 4
 	box.add_theme_stylebox_override("panel", style)
 	box.modulate.a = 1.0 if middle else (0.22 if far else 0.5)
@@ -59,7 +59,7 @@ static func slot(content: Dictionary, middle: bool, far: bool, changed: bool) ->
 ## One choice of the left list: optional colour swatch, name, price or "eingebaut".
 static func row(choice: Dictionary, price: int, owned: bool, chosen: bool) -> Control:
 	var box := PanelContainer.new()
-	var edge := Color(ACCENT, 0.9) if chosen else Color(0, 0, 0, 0)
+	var edge := Color(accent, 0.9) if chosen else Color(0, 0, 0, 0)
 	box.add_theme_stylebox_override(
 		"panel", NeonGlassStyle.glass(edge, 4, 5, 3, 0.3 if chosen else 0.0)
 	)

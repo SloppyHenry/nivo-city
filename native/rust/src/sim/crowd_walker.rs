@@ -3,6 +3,7 @@
 use super::crowd::*;
 use super::crowd_groups;
 use super::crowd_kerb;
+pub(super) use super::crowd_math::{len, lerp_angle, move_toward, norm};
 use super::crowd_route;
 use super::crowd_traits;
 use super::rng::GodotRng;
@@ -15,36 +16,6 @@ const MIN_TURN: f32 = 0.35;
 const FULL_TURN: f32 = 1.2;
 /// Pace while stepping to the waiting spot at a light.
 const TO_SPOT: f64 = 0.8;
-
-pub(super) fn norm(v: [f32; 2]) -> [f32; 2] {
-    let l2 = v[0] * v[0] + v[1] * v[1];
-    if l2 != 0.0 {
-        let l = l2.sqrt();
-        [v[0] / l, v[1] / l]
-    } else {
-        v
-    }
-}
-
-pub(super) fn len(v: [f32; 2]) -> f32 {
-    (v[0] * v[0] + v[1] * v[1]).sqrt()
-}
-
-pub(super) fn move_toward(from: f64, to: f64, delta: f64) -> f64 {
-    if (to - from).abs() <= delta {
-        to
-    } else {
-        from + (to - from).signum() * delta
-    }
-}
-
-/// `lerp_angle` as in Godot (f64), result as f32 (node rotation).
-pub(super) fn lerp_angle(from: f64, to: f64, w: f64) -> f32 {
-    let tau = std::f64::consts::TAU;
-    let diff = (to - from) % tau;
-    let dist = (2.0 * diff) % tau - diff;
-    (from + dist * w) as f32
-}
 
 /// What one person's step needs from the city.
 pub(super) struct Ctx<'a> {
@@ -128,7 +99,7 @@ impl Walker {
         if dist > ARRIVE_EPSILON {
             self.heading = norm(dir);
         }
-        let travel = self.speed * self.soc.pace * self.hurry * delta;
+        let travel = self.speed * self.soc.pace * self.hurry * self.mood.rush * delta;
         let early = self.cut(c);
         if dist <= travel.max(early) {
             if dist <= travel {
@@ -285,13 +256,15 @@ impl Walker {
     }
 
     /// `Citizen._present` without body and dog.
-    pub(super) fn present(&mut self, delta: f64, before: [f32; 2], sidewalk_y: f64) {
+    /// `base` is the height of the street surface below (0 on flat ground).
+    pub(super) fn present(&mut self, delta: f64, before: [f32; 2], sidewalk_y: f64, base: f64) {
         self.moved = len([before[0] - self.pos[0], before[1] - self.pos[1]]);
-        let ziel = if self.state == State::Cross {
-            0.0
-        } else {
-            sidewalk_y
-        };
+        let ziel = base
+            + if self.state == State::Cross {
+                0.0
+            } else {
+                sidewalk_y
+            };
         self.ground_y = move_toward(self.ground_y, ziel, LIFT_SPEED * delta);
         let to = libm::atan2(self.heading[0] as f64, self.heading[1] as f64);
         self.yaw = lerp_angle(self.yaw as f64, to, (TURN_SPEED * delta).min(1.0));
@@ -299,46 +272,5 @@ impl Walker {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::super::crowd::Crowd;
-    use super::*;
-    use std::collections::{HashMap, HashSet};
-
-    /// A street 22 m wide: too wide for the 12 s green at normal pace.
-    #[test]
-    fn wide_street_is_crossed_not_waited_at_forever() {
-        let graph = Graph {
-            nodes: vec![[0.0, 0.0], [22.0, 0.0]],
-            neighbors: vec![vec![1], vec![0]],
-            crossings: HashMap::from([((0, 1), 0)]),
-            sidewalk_y: 0.15,
-        };
-        let mut crowd = Crowd::new(graph, GodotRng::new(7));
-        crowd.cw = Crosswalks {
-            intersection: vec![0],
-            road_axis: vec![0],
-            occupants: vec![HashSet::new()],
-            ..Default::default()
-        };
-        crowd.lights = PedLights {
-            flash: 4.0,
-            times: vec![0.0],
-            ..Default::default()
-        };
-        crowd.add(0, 1.3, 0);
-        assert_eq!(crowd.walkers[0].state, State::Wait);
-        let t = crowd.lights.timing;
-        let cycle = 2.0 * (t.green + t.yellow + t.all_red);
-        let dt = 0.05;
-        let mut time = 0.0;
-        while time < 2.0 * cycle && crowd.walkers[0].current != 1 {
-            crowd.lights.times[0] = time % cycle;
-            crowd.step(dt, &[]);
-            time += dt;
-        }
-        assert_eq!(
-            crowd.walkers[0].current, 1,
-            "still at the kerb after two cycles"
-        );
-    }
-}
+#[path = "crowd_walker_tests.rs"]
+mod tests;

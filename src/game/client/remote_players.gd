@@ -87,6 +87,15 @@ func figure(player_id: String) -> RemotePlayer:
 	return _figures.get(player_id)
 
 
+## Where the other players walk right now (world); drivers and hidden figures left out.
+func walkers() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for figure_node: RemotePlayer in _figures.values():
+		if figure_node.visible and figure_node.body != null and figure_node.body.visible:
+			out.append(figure_node.global_position)
+	return out
+
+
 func count() -> int:
 	return _figures.size()
 

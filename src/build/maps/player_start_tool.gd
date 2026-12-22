@@ -158,8 +158,9 @@ func _material(color: Color, alpha: float) -> StandardMaterial3D:
 	var c := Color(color.r, color.g, color.b, alpha)
 	mat.albedo_color = c
 	mat.emission_enabled = true
-	mat.emission = NeonPalette.hdr(color, 2.0)
-	mat.emission_energy_multiplier = 2.0
+	# Only a little glow: the light has to shape it, or column and ring melt into one patch.
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.4
 	if alpha < 1.0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return mat

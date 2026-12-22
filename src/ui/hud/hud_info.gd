@@ -5,9 +5,11 @@ extends RefCounted
 ##
 ## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street`
 ## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`
-## (next goal, then battery and navigation, one per line), `date` ("Di, 10. Dez. 2030"),
-## `day` (true by day), `place` (where the player is), `slots` (first [constant SLOTS] item
-## stacks {name, count}).
+## (the taken order, "" without one), `offers` (ids of the open offers), `car` (battery text,
+## "" without a car), `navi` (route text), `sky` (icon of the clock: sun, moon, cloud, rain,
+## snow), `date` ("Di, 10. Dez. 2030"), `day` (true by day), `place` (where the player is),
+## `slots` (first [constant SLOTS] item stacks {name, count}). [HudView] adds `lamp` (unseen
+## offers) and `driving` (in the own car).
 
 ## Item slots in the hotbar.
 const SLOTS := 8
@@ -31,7 +33,8 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"shown": true,
 		"clock": SaveGame.clock_text(hours),
 		"date": date_text(state.clock_seconds),
-		"day": hours >= 6.0 and hours < 20.0,
+		"day": is_day(hours),
+		"sky": sky(hours, WeatherSettings.sample(state.clock_seconds, state.weather)),
 		"place": place(state.spot),
 		"slots": slots(state.life.get("inventar", [])),
 		"cash": cr(state.cash),
@@ -40,15 +43,30 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"has_rep": not rep.is_empty(),
 		"standing": int(rep.get("ansehen", 0)),
 		"street": int(rep.get("strassenruf", 0)),
-		"goal":
-		"\n".join(
-			[goal(state.life), car_text(state), navi_text(state.navi)].filter(
-				func(l: String) -> bool: return not l.is_empty()
-			)
-		),
+		"goal": goal(state.life),
+		"offers": offers(state.life),
+		"car": car_text(state),
+		"navi": navi_text(state.navi),
 	}
 	info.merge(shift(state.life, now))
 	return info
+
+
+## True from 6:00 to 20:00 (game hours).
+static func is_day(hours: float) -> bool:
+	return hours >= 6.0 and hours < 20.0
+
+
+## Icon of the clock: the weather (rain, snow, cloud) wins over sun or moon.
+## [param weather] is a [method WeatherSettings.sample] result.
+static func sky(hours: float, weather: Dictionary) -> StringName:
+	if float(weather.get("schnee", 0.0)) > 0.1:
+		return &"snow"
+	if float(weather.get("regen", 0.0)) > 0.1:
+		return &"rain"
+	if float(weather.get("wolken", 0.0)) > 0.7:
+		return &"cloud"
+	return &"sun" if is_day(hours) else &"moon"
 
 
 ## "Di, 10. Dez. 2030" for the game day of [param play_seconds] (the clock starts at 21:00).
@@ -105,15 +123,22 @@ static func shift(life: Dictionary, now: int) -> Dictionary:
 	return out
 
 
-## The next goal: the taken order, otherwise a hint at open offers, otherwise "".
+## The taken order ("Auftrag: …"), "" without one. Open offers are no goal: the HUD only
+## blinks a lamp at the orders button ([method offers]).
 static func goal(life: Dictionary) -> String:
 	var taken: Variant = life.get("npc_auftrag")
 	if taken is Dictionary:
 		return "Auftrag: %s" % taken.get("titel", "?")
-	var offers: Array = life.get("npc_angebot", [])
-	if offers.is_empty():
-		return ""
-	return "%d %s [J]" % [offers.size(), "Angebot" if offers.size() == 1 else "Angebote"]
+	return ""
+
+
+## Ids of the open order offers.
+static func offers(life: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for def: Variant in life.get("npc_angebot", []):
+		if def is Dictionary:
+			out.append(str(def.get("id", "")))
+	return out
 
 
 ## Battery and range of the electric car, "" without one.

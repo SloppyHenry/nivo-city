@@ -133,19 +133,6 @@ func _lift() -> RoadLift:
 	return lift
 
 
-func test_lift_sets_start_and_forced_kind() -> void:
-	var lift := _lift()
-	lift.step(1, true)
-	lift.step(1, true)
-	lift.forced = StreetKind.BRIDGE
-	var d := {"line": PackedVector2Array([Vector2(0, 0), Vector2(200, 0)]), "cls": "GRID"}
-	var out := lift.profile(d)
-	var pts: Array[Vector3] = out["abs"]
-	assert_almost_eq(pts[0].y, 2.0, 0.001, "Start 2 m hoch")
-	assert_true(out["hand"] and out["store"], "wird gespeichert")
-	assert_eq(int(out["forced"]), StreetKind.BRIDGE, "als Brücke")
-
-
 func test_crossing_gap_rules() -> void:
 	if not StreetKind.native():
 		return

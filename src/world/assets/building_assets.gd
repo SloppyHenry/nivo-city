@@ -187,7 +187,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 		FurnitureMeshFix.apply(root, key.get_file())
 	var out := BuildingMeshCache.new()
 	out.entrances = BuildingEntrances.read(root)
-	var doors := BuildingEntrances.door_suffixes(out.entrances)
+	var doors := BuildingEntrances.door_suffixes(out.entrances) + InteriorLeaves.names(root)
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)

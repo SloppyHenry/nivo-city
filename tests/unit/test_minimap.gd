@@ -89,6 +89,22 @@ func test_navi_map_is_north_up_and_sets_goals() -> void:
 	mini.free()
 
 
+func test_key_prompts_sit_below_the_map() -> void:
+	var mini := Minimap.new()
+	var big := NaviMap.new(mini)
+	big.position = Vector2(190, 34)
+	big.size = Vector2(260, 260)
+	var bar := MapHintBar.new(5, 5)
+	bar.map = big
+	bar.place()
+	assert_true(bar.position.y >= big.position.y + big.size.y, "Prompts liegen unter der Karte")
+	assert_almost_eq(bar.position.x, big.position.x)
+	assert_true(bar.size.x >= big.size.x, "so breit wie die Karte")
+	bar.free()
+	big.free()
+	mini.free()
+
+
 func test_nearest_station() -> void:
 	var list := [{"x": 0, "z": 0, "name": "A"}, {"x": 50, "z": 0, "name": "B"}, "kaputt"]
 	assert_eq(str(NaviMap.nearest_station(list, Vector2(40, 5))["name"]), "B")

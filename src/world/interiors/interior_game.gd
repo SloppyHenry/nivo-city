@@ -13,6 +13,8 @@ signal look_wanted
 ## This close to a door or footprint the floor collision applies instead of the lots.
 const NEAR_DOOR := 2.5
 const SCAN_MS := 3000
+## Largest distance between a model's origin and the middle of its footprint (m).
+const HOUSE_REACH := 30.0
 const HINT_LIFT: Array[String] = ["F: Tastenfeld", "X: Tastenfeld"]
 const HINT_PANEL: Array[String] = [
 	"Klick/Zahl: fahren · Pfeile: wählen · F/Esc: zurück",
@@ -76,12 +78,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_buildings = buildings
 	_hint.visible = false
 	hud.add_child(_hint)
-	_prompt = ActionPrompt.new()
-	_prompt.name = "InteriorPrompt"
-	_prompt.keys = "F"
-	_prompt.pad_key = "X"
-	_prompt.action = &"interact"
-	_prompt.text_source = func() -> String: return _prompt_verb
+	_prompt = ActionPrompt.use_key("InteriorPrompt", func() -> String: return _prompt_verb)
 	hud.add_child(_prompt)
 	_panel_hints = HintBar.new(7, 8)
 	_panel_hints.visible = false
@@ -148,17 +145,41 @@ func site_count() -> int:
 	return _ids.size()
 
 
+## Building of house [param id]. The server names a house by the middle of its footprint, the
+## game by the model's origin: without an exact match the nearest building of that model.
+func site_of_house(id: String) -> int:
+	if _by_id.has(id):
+		return _by_id[id]
+	var at := id.get_slice("@", 1).split(",")
+	if at.size() != 2:
+		return -1
+	var best := -1
+	var best_d := HOUSE_REACH
+	for i: int in _ids.size():
+		if _ids[i].get_slice("@", 0) != id.get_slice("@", 0):
+			continue
+		var p := streamer.site_transform(i).origin
+		var d := Vector2(p.x - float(at[0]), p.z - float(at[1])).length()
+		if d < best_d:
+			best = i
+			best_d = d
+	return best
+
+
 func _physics_process(_delta: float) -> void:
 	if Time.get_ticks_msec() >= _next_scan:
 		_next_scan = Time.get_ticks_msec() + SCAN_MS
 		scan_city()
 	var avatar := _modes.avatar if _modes != null else null
-	if avatar != _avatar:
+	if not is_same(avatar, _avatar):  # `!=` takes a freed figure (now in a car) for null
 		_attach(avatar)
 	if _avatar == null:
 		RevolvingDoors.focus = Vector3(INF, INF, INF)
 		_set_place({})
 		return
+	if RevolvingDoors.nudge != Vector3.ZERO:
+		_avatar.global_position += RevolvingDoors.nudge
+		RevolvingDoors.nudge = Vector3.ZERO
 	RevolvingDoors.focus = _avatar.global_position
 	if not _pending.is_empty():
 		_settle_pending()
@@ -167,6 +188,7 @@ func _physics_process(_delta: float) -> void:
 	var at := _closest(_avatar.position, false)
 	if others != null:
 		others.ground_y = _avatar.position.y if at >= 0 or _in_flat() else 0.0
+	RevolvingDoors.others = others.walkers() if others != null else PackedVector3Array()
 	_show_hint(at)
 	if flats.is_inside():
 		_set_place(flats.place())
@@ -198,6 +220,7 @@ func _show_hint(site: int) -> void:
 		texts = HINT_LIFT
 	elif site >= 0 and home.at_flat_door(site, _ids[site], _avatar.position):
 		texts = HINT_FLAT
+		home.preload_for(_ids[site])
 	else:
 		texts = flats.hint_here(site, _ids[site] if site >= 0 else "", _avatar.position)
 	var can_show := (
@@ -223,7 +246,8 @@ func enter_saved(p: Dictionary) -> void:
 	if ServerPlace.is_home(p) and _modes.avatar != null:
 		var house := str(p.get("haus", ""))
 		var id := _nearest_id(_modes.avatar.global_position) if house.is_empty() else house
-		home.go_home(_modes.avatar, {}, id)
+		var at := site_of_house(id)
+		home.start_in(_modes.avatar, at, _ids[at] if at >= 0 else id)
 		return
 	var site: int = _by_id.get(str(p.get("gebaeude", "")), -1)
 	if site < 0:
@@ -266,7 +290,8 @@ func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	if not _in_flat() and site < 0:
 		return at
 	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
-	return cam if site < 0 else _keep_inside(site, pivot, cam)
+	# An apartment has walls of its own; the street door of the house does not count there.
+	return cam if _in_flat() or site < 0 else _keep_inside(site, pivot, cam)
 
 
 func _keep_inside(site: int, pivot: Vector3, cam: Vector3) -> Vector3:
@@ -343,9 +368,10 @@ func door_house(p: Vector3) -> String:
 	return _ids[site] if site >= 0 and home.at_flat_door(site, _ids[site], p) else ""
 
 
-## The walking figure, null while driving.
+## The walking figure, null while driving (also right after getting in, when the freed figure
+## has not been noticed here yet: a freed object equals null).
 func avatar() -> AvatarController:
-	return _avatar
+	return _avatar if is_instance_valid(_avatar) else null
 
 
 func _in_flat() -> bool:

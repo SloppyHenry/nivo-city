@@ -35,7 +35,7 @@ asks whether to keep the new display settings. Without confirmation the old valu
 | `light_quality` | Beleuchtung | `LOW` (8), `MEDIUM` (16), `HIGH` (24), `ULTRA` (40) = max. real lights at once | `HIGH` | `LightBudget` only enables the N lights closest to the camera, the rest use emission only |
 | `shadows` | Schatten | `OFF`, `LOW`, `HIGH` | `LOW` | Moonlight shadows (LOW), plus shadows of the 4 nearest street lamps (HIGH); shadow atlas size |
 | `ssao` | Umgebungsverdeckung | bool | `true` | `Environment.ssao_enabled` |
-| `ssr` | Spiegelungen | bool | `true` | `Environment.ssr_enabled` (neon reflections on the wet streets) |
+| `ssr` | Spiegelungen | bool | `true` | `Environment.ssr_enabled` (neon reflections on the wet streets); with `light_quality` `ULTRA` also the traced water reflections |
 | `view_distance` | Sichtweite | `NEAR`, `MEDIUM`, `FAR` | `FAR` | `Camera3D.far` and LOD distances |
 | `citizen_density` | Bevölkerung | float 0.25–1.0 (UI in %) | `1.0` | Active pedestrians = `roundi(CityConfig.max_citizens × value)` |
 | `traffic_density` | Verkehr | float 0.25–1.0 | `1.0` | Active AI cars |

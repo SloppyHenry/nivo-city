@@ -36,8 +36,8 @@ func _init() -> void:
 	col.add_theme_constant_override("separation", 0)
 	row.add_child(col)
 	_title = _label(col, UiFonts.sans_medium(), UiFonts.SIZE, NeonPalette.UI_TEXT)
-	_sub = _label(col, UiFonts.mono(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
-	_sub2 = _label(col, UiFonts.mono(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
+	_sub = _label(col, UiFonts.sans(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
+	_sub2 = _label(col, UiFonts.sans(), UiFonts.SIZE_SMALL - 1, NeonPalette.UI_TEXT_DIM)
 
 
 func _label(parent: Node, font: Font, size: int, color: Color) -> Label:

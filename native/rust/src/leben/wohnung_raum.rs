@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use super::eigentum;
 use super::moebel_katalog::RaumSpec;
+use crate::interior::masse::{ALTE_MASSE, MASSE, Masse};
 use crate::interior::{grundriss, layout, wohnung};
 
 /// Room model prefix of a bought apartment.
@@ -54,10 +55,19 @@ fn teile(typ: &str) -> Option<(&str, f64, f64)> {
 }
 
 /// The floor plan of a bought-apartment room model (`interior/grundriss.rs`).
-fn plan(typ: &str) -> Option<grundriss::Grundriss> {
+pub(super) fn plan(typ: &str) -> Option<grundriss::Grundriss> {
+    plan_mit(typ, &MASSE)
+}
+
+/// The floor plan as it was before the rooms grew (`umbau.rs`).
+pub(super) fn plan_alt(typ: &str) -> Option<grundriss::Grundriss> {
+    plan_mit(typ, &ALTE_MASSE)
+}
+
+fn plan_mit(typ: &str, m: &Masse) -> Option<grundriss::Grundriss> {
     let (adresse, b, t) = teile(typ)?;
     let a = wohnung::adresse(adresse)?;
-    Some(grundriss::plan(&wohnung::zuschnitt(&a), b, t))
+    Some(grundriss::plan_mit(&wohnung::zuschnitt(&a), b, t, m))
 }
 
 /// Room of model `typ` when it names a bought apartment: the floor inside the outer walls

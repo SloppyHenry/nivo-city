@@ -55,3 +55,20 @@ func test_controls_settings_round_trip() -> void:
 	var back := SettingsData.from_config(data.to_config())
 	assert_eq(back.controls.look_sensitivity, ControlsSettings.MAX_LOOK_SENSITIVITY)
 	assert_true(back.controls.invert_y)
+
+
+func test_houses_above_an_apartment_are_no_walls_for_the_camera() -> void:
+	var grid := FootprintGrid.new()
+	var house := PackedVector2Array(
+		[Vector2(-9, -3), Vector2(9, -3), Vector2(9, -1), Vector2(-9, -1)]
+	)
+	grid.add(house)
+	var cam := OrbitCamera.new()
+	cam.walls = grid
+	cam.pitch = 0.0
+	var none: Array[Rect2] = []
+	cam.follow(Vector3(0, 1.4, 0), none, 0.0)
+	assert_true(cam._current < 1.5, "in the street the house stops it")
+	cam.follow(Vector3(0, InteriorStreamer.INSTANCE_Y + 1.4, 0), none, 0.0)
+	assert_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, "below the map it does not")
+	cam.free()

@@ -22,6 +22,8 @@ static func spawn(t: VehicleTraffic, count: int) -> void:
 		var v := t.add_driver(NativeDriver.new(t, i), VehicleParts.BODY_COLORS[c])
 		if BusModels.is_bus(v.typ):
 			t.sim.call(&"set_length", i, BusModels.length_of(v.typ))
+		if t.sim.has_method(&"set_build"):
+			t.sim.call(&"set_build", i, String(v.typ), VehicleBuild.size(v.model))
 
 
 ## One step with the levels [param levels]; then brake light, speed and pose of the
@@ -38,10 +40,21 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 		times = lights.cycle_times()
 		occupied = lights.occupied_crosswalks()
 	var extra := t.obstacle_points()
+	var crowd: RefCounted = lights.crowd if lights != null else null
+	var people := crowd != null and t.sim.has_method(&"set_people")
+	if people:
+		t.sim.call(&"set_people", crowd.call(&"road_people"))
 	t.sim.call(&"step", delta, times, occupied, lv, extra, Time.get_ticks_msec())
+	if people:
+		crowd.call(&"set_traffic", t.sim.call(&"car_poses"))
 	t.native_state = t.sim.call(&"state")
+	if DisplayServer.get_name() != "headless":
+		CarSignals.of(t).show_flags(t.vehicles, t.sim.call(&"signal_flags"), delta)
 	var st := t.native_state
 	var n := t.native_stride
+	var tilt: PackedFloat32Array = (
+		t.sim.call(&"tilts") if t.sim.has_method(&"tilts") else PackedFloat32Array()
+	)
 	for i: int in t.vehicles.size():
 		var d := t.vehicles[i].driver
 		d.speed = st[i * n + 5]
@@ -54,10 +67,16 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 		var v := t.vehicles[i]
 		var y := st[i * n + 10]
 		if is_nan(y):
+			v.lean = Vector2.ZERO
 			v.apply_pose()
 		else:
 			v.position = Vector3(st[i * n], y, st[i * n + 2])
 			v.rotation = Vector3(st[i * n + 11], st[i * n + 9], st[i * n + 12])
+			if tilt.size() > i * 2 + 1:
+				# Body on its springs: dives when braking, leans out of curves.
+				v.lean = Vector2(tilt[i * 2], tilt[i * 2 + 1])
+				v.rotation += Vector3(v.lean.x, 0.0, v.lean.y)
+		v.roll()
 		v.follow_rear()
 
 

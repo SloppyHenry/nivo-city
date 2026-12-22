@@ -87,7 +87,7 @@ func _build_sliders(parent: Node) -> void:
 
 func _stepper(grid: GridContainer, key: String, title: String, step: float) -> void:
 	NeonGlassStyle.lbl(grid, title, 6, NeonPalette.UI_TEXT_DIM)
-	var v := NeonGlassStyle.lbl(grid, "", 6, NeonPalette.UI_TEXT, true, true)
+	var v := NeonGlassStyle.lbl(grid, "", 6, NeonPalette.UI_TEXT, true)
 	v.custom_minimum_size.x = 26.0
 	_labels[key] = v
 	_pair(grid, key, step)

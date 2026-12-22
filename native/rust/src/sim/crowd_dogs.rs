@@ -6,11 +6,10 @@
 //! it while the owner waits. Only owners who lead themselves; their group waits with
 //! them. The dog's body follows in GDScript (`Dog`), this decides.
 
-use std::collections::HashMap;
-
 use super::crowd::{Crowd, State};
 use super::crowd_chat::Kind as Aside;
 use super::crowd_places::Pose;
+pub use super::crowd_posts::Posts;
 use super::crowd_social::{dot, norm, offset, sub};
 use super::crowd_traits::{self, DogKind};
 
@@ -30,28 +29,24 @@ pub const MARK_CHANCE: f64 = 0.2;
 pub const MARK_TIME: f32 = 2.5;
 /// Chance to sniff another dog, to bark at one passing by, to sniff a post not marked or
 /// a person sitting nearby.
-fn sniff_chance(k: DogKind) -> f64 {
+fn chances(k: DogKind) -> (f64, f64, f64) {
     match k {
-        DogKind::Curious => 0.6,
-        DogKind::Calm => 0.12,
-        DogKind::Yapper => 0.35,
+        DogKind::Curious => (0.6, 0.1, 0.25),
+        DogKind::Calm => (0.12, 0.02, 0.03),
+        DogKind::Yapper => (0.35, 0.6, 0.08),
     }
+}
+
+fn sniff_chance(k: DogKind) -> f64 {
+    chances(k).0
 }
 
 fn pass_bark(k: DogKind) -> f64 {
-    match k {
-        DogKind::Yapper => 0.6,
-        DogKind::Curious => 0.1,
-        DogKind::Calm => 0.02,
-    }
+    chances(k).1
 }
 
 fn nose_chance(k: DogKind) -> f64 {
-    match k {
-        DogKind::Curious => 0.25,
-        DogKind::Yapper => 0.08,
-        DogKind::Calm => 0.03,
-    }
+    chances(k).2
 }
 
 /// Rest after sniffing or marking (s), so it stays an occasional sight.
@@ -60,7 +55,6 @@ pub const MARK_REST: f32 = 30.0;
 /// Nose distance from the meeting point, distance of the dog from the marked post (m).
 const NOSE: f32 = 0.3;
 const POST: f32 = 0.35;
-const CELL: f32 = 4.0;
 
 /// What a dog is doing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -69,6 +63,8 @@ pub enum Act {
     Walk = 0,
     Sniff = 1,
     Mark = 2,
+    /// Got away from its owner ([`super::lost_dog`] moves it).
+    Loose = 3,
 }
 
 /// Dog of one person.
@@ -101,57 +97,6 @@ impl Dog {
     }
 }
 
-/// Trees and lamps the dogs can mark, in cells for a quick search.
-#[derive(Default)]
-pub struct Posts {
-    pub points: Vec<[f32; 2]>,
-    cells: HashMap<(i32, i32), Vec<i32>>,
-}
-
-impl Posts {
-    pub fn new(points: Vec<[f32; 2]>) -> Self {
-        let mut cells: HashMap<(i32, i32), Vec<i32>> = HashMap::new();
-        for (k, p) in points.iter().enumerate() {
-            cells.entry(cell(*p)).or_default().push(k as i32);
-        }
-        Self { points, cells }
-    }
-
-    /// Nearest post within `range` of `at`; -1 if none.
-    fn near(&self, at: [f32; 2], range: f32) -> i32 {
-        let (cx, cz) = cell(at);
-        let mut best = (-1, range * range);
-        for dx in -1..=1 {
-            for dz in -1..=1 {
-                for &k in self.cells.get(&(cx + dx, cz + dz)).into_iter().flatten() {
-                    let d = sub(self.points[k as usize], at);
-                    if dot(d, d) < best.1 {
-                        best = (k, dot(d, d));
-                    }
-                }
-            }
-        }
-        best.0
-    }
-
-    /// All points within `range` (at most [`CELL`]) of `at`.
-    pub fn within(&self, at: [f32; 2], range: f32) -> impl Iterator<Item = [f32; 2]> + '_ {
-        let (cx, cz) = cell(at);
-        (-1..=1)
-            .flat_map(move |dx| (-1..=1).map(move |dz| (cx + dx, cz + dz)))
-            .flat_map(move |c| self.cells.get(&c).into_iter().flatten())
-            .map(move |&k| self.points[k as usize])
-            .filter(move |&p| {
-                let d = sub(p, at);
-                dot(d, d) < range * range
-            })
-    }
-}
-
-fn cell(p: [f32; 2]) -> (i32, i32) {
-    ((p[0] / CELL).floor() as i32, (p[1] / CELL).floor() as i32)
-}
-
 /// Runs after making room: dogs decide, owners in an act stand still.
 pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
     let dt = delta as f32;
@@ -162,7 +107,13 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         })
         .collect();
     let owners: Vec<usize> = (0..c.walkers.len())
-        .filter(|&i| run[i] && c.walkers[i].dog.is_some() && c.walkers[i].follow.is_none())
+        .filter(|&i| run[i] && c.walkers[i].follow.is_none())
+        .filter(|&i| {
+            c.walkers[i]
+                .dog
+                .as_ref()
+                .is_some_and(|d| d.act != Act::Loose)
+        })
         .collect();
     for &i in &owners {
         let busy = tick(c, i, dt);
@@ -236,7 +187,8 @@ fn meet(c: &mut Crowd, i: usize, owners: &[usize], at: &[[f32; 2]]) -> bool {
         if c.walkers[i].dog.as_ref().unwrap().met == id_j || dj.act != Act::Walk || dj.rest > 0.0 {
             continue;
         }
-        if c.walkers[j].state != State::Walk || c.walkers[j].stop.is_some() {
+        // Not at street corners, where the owners would stand in everybody's way.
+        if [i, j].iter().any(|&k| !super::crowd_meet::free_here(c, k)) {
             continue;
         }
         c.walkers[i].dog.as_mut().unwrap().met = id_j;
@@ -352,51 +304,5 @@ fn mark(c: &mut Crowd, i: usize, at: [f32; 2]) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Two curious dogs whose owners meet sniff each other; the owners step aside and
-    /// stand facing each other, then walk on.
-    #[test]
-    fn owners_step_aside_while_dogs_sniff() {
-        use super::super::crowd::Graph;
-        use super::super::rng::GodotRng;
-        let graph = Graph {
-            nodes: (0..5).map(|k| [0.0, k as f32 * 15.0]).collect(),
-            neighbors: (0..5i32)
-                .map(|k| {
-                    [k - 1, k + 1]
-                        .into_iter()
-                        .filter(|n| (0..5).contains(n))
-                        .collect()
-                })
-                .collect(),
-            ..Default::default()
-        };
-        let mut c = Crowd::new(graph, GodotRng::new(5));
-        let ids: Vec<i64> = (0..400)
-            .filter(|&id| crowd_traits::dog(id) == DogKind::Curious)
-            .take(2)
-            .collect();
-        for (k, &id) in ids.iter().enumerate() {
-            c.add(id, 1.3, if k == 0 { 1 } else { 3 });
-            c.walkers[k].dog = Some(Dog::new());
-        }
-        let (mut sniffed, mut aside) = (0, 0);
-        for _ in 0..60 * 40 {
-            c.step(1.0 / 60.0, &[0, 0]);
-            let both = (0..2).all(|k| busy(&c, k));
-            sniffed += both as usize;
-            aside += (both && c.walkers[0].stop.is_some() && c.walkers[1].stop.is_some()) as usize;
-        }
-        assert!(sniffed > 60, "dogs never sniffed ({sniffed})");
-        assert!(aside > 30, "owners did not step aside ({aside})");
-    }
-
-    #[test]
-    fn nearest_post_in_range() {
-        let posts = Posts::new(vec![[0.0, 0.0], [5.0, 0.0], [1.5, 0.0]]);
-        assert_eq!(posts.near([1.0, 0.0], 2.0), 2);
-        assert_eq!(posts.near([20.0, 0.0], 2.0), -1);
-    }
-}
+#[path = "crowd_dogs_tests.rs"]
+mod tests;

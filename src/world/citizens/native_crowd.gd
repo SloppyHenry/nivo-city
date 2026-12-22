@@ -27,6 +27,9 @@ static func create(
 	var crowd: RefCounted = ClassDB.instantiate(NATIVE)
 	var nodes := PackedVector2Array(graph.nodes)
 	crowd.call(&"setup", nodes, neighbors, crossings, graph.sidewalk_y)
+	if crowd.has_method(&"set_walkway"):
+		crowd.call(&"set_walkway", graph.heights, graph.room)
+		crowd.call(&"set_roads", graph.roads)
 	var inter := PackedInt32Array()
 	var axes := PackedInt32Array()
 	var timing := PackedFloat64Array([12.0, 2.5, 2.0, 4.0])
@@ -60,6 +63,8 @@ static func spawn_one(
 	citizen.native_spawner = s
 	s.crowd.call(&"add", i, profile.walk_speed, start_node)
 	s.crowd.call(&"set_dog", i, profile.has_dog)
+	if s.crowd.has_method(&"set_umbrella"):
+		s.crowd.call(&"set_umbrella", i, V2CitizenBody.opens_at(profile))
 	return citizen
 
 

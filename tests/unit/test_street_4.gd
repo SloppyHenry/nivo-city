@@ -95,6 +95,7 @@ func test_paved_never_covers_car_edges() -> void:
 	var plan := StreetPlanData.load_file(PLAN, GroundHeight.new())
 	var graph := StreetGraph.build(plan)
 	var pset := StreetPlazas.build(graph, plan)
+	var asphalt := StreetMesher.build(graph, plan).asphalt
 	printerr("S2.3 tri_counts: ", pset.tri_counts)
 	# 99 since the kink nodes (2026-11-21, round plaza 4 triangles fewer).
 	assert_true(pset.paved.tris > 90, "Pflaster vorhanden: %d" % pset.paved.tris)
@@ -107,9 +108,24 @@ func test_paved_never_covers_car_edges() -> void:
 		for p: Vector2 in [(a + b + c) / 3.0, (a + b) * 0.5, (b + c) * 0.5, (c + a) * 0.5]:
 			for e: StreetGraph.Edge in graph.edges:
 				assert_true(
-					_lateral(p, e) >= StreetGraph.road_half(e.cls) - 0.05,
+					# Rounded junction corners leave a strip of the straight roadway to the paving.
+					(
+						_lateral(p, e) >= StreetGraph.road_half(e.cls) - 0.05
+						or not _covers(asphalt, p)
+					),
 					"Pflaster auf Fahrbahn bei %s" % str(p)
 				)
+
+
+func _covers(surf: StreetMesher.Surface, p: Vector2) -> bool:
+	for t: int in range(0, surf.indices.size(), 3):
+		var tri := PackedVector2Array()
+		for k: int in 3:
+			var v := surf.verts[surf.indices[t + k]]
+			tri.append(Vector2(v.x, v.z))
+		if Geometry2D.point_is_inside_triangle(p, tri[0], tri[1], tri[2]):
+			return true
+	return false
 
 
 func test_grid_ends_at_broadway_plaza() -> void:

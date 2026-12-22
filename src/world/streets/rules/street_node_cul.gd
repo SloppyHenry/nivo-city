@@ -26,7 +26,7 @@ static func disc(
 	var d := fposmod(tb - ta, TAU)
 	if absf(angle_difference(ta + d * 0.5, (at - center).angle())) < PI * 0.5:
 		d -= TAU
-	var n := maxi(4, ceili(absf(d) / (TAU / StreetRules.CUL_SEGMENTS)))
+	var n := maxi(4, ceili(absf(d) / deg_to_rad(StreetCurbCurve.STEP_DEG)))
 	for k: int in range(1, n):
 		pts.append(center + Vector2.from_angle(ta + d * float(k) / n) * radius)
 	if fillet:
@@ -53,7 +53,7 @@ static func _spaced(pts: PackedVector2Array) -> PackedVector2Array:
 static func _arc(c: Vector2, u0: Vector2, u1: Vector2, r: float) -> PackedVector2Array:
 	var a0 := u0.angle()
 	var d := angle_difference(a0, u1.angle())
-	var n := maxi(2, ceili(absf(d) / deg_to_rad(StreetRules.ARC_STEP_DEG)))
+	var n := maxi(2, ceili(absf(d) / deg_to_rad(StreetCurbCurve.STEP_DEG)))
 	var out := PackedVector2Array()
 	for k: int in n + 1:
 		out.append(c + Vector2.from_angle(a0 + d * float(k) / n) * r)

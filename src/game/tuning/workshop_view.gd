@@ -187,7 +187,7 @@ static func _plate_edit(ui: WorkshopUi, col: BoxContainer, text: String) -> Line
 	edit.text = text
 	edit.max_length = WorkshopUi.PLATE_MAX
 	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit.add_theme_font_override("font", UiFonts.mono_medium())
+	edit.add_theme_font_override("font", UiFonts.sans_medium())
 	edit.add_theme_font_size_override("font_size", 12)
 	edit.add_theme_color_override("font_color", NeonPalette.NIGHT_SKY)
 	var bg := NeonGlassStyle.glass(NeonPalette.NIGHT_SKY, 3, 4, 2, 1.0)

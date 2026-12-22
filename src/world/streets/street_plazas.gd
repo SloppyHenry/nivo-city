@@ -95,7 +95,8 @@ static func _pieces(graph: StreetGraph, p: StreetPlanData.Plaza, jd: Dictionary)
 			continue
 		for poly: PackedVector2Array in jd.get(n, {}).get("hull", []):
 			parts = _subtract(parts, poly)
-	return StreetPolygons.open_parts(parts)
+	# Cutting splits the paving; joined again, no part is dropped as too small a leftover.
+	return StreetPolygons.open_parts(StreetPolygons.union(parts) if swept else parts)
 
 
 ## Subtracts the edge's band (±band_half) from the areas as one polygon —

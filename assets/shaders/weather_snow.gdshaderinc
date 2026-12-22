@@ -29,9 +29,11 @@ float snow_open(vec3 world_pos) {
 	return step(top, world_pos.y + SNOW_SHELTER_M);
 }
 
-const vec3 SNOW_WHITE = vec3(0.82, 0.86, 0.94);
+// Night white: a full white turns every roof and square into the brightest thing
+// around, brighter than the windows. Lamps still lift it to white.
+const vec3 SNOW_WHITE = vec3(0.52, 0.55, 0.62);
 // Packed snow in ruts and footprints: cooler and darker.
-const vec3 SNOW_SLUSH = vec3(0.5, 0.55, 0.64);
+const vec3 SNOW_SLUSH = vec3(0.34, 0.38, 0.45);
 // Field range of the rounded rim (field units 0..1).
 const float SNOW_RIM = 0.16;
 // Slope of the rim normal.
@@ -136,7 +138,7 @@ vec3 snow_color(vec3 world_pos) {
 
 // Snow throws back the night sky and city glow: a little own light keeps
 // caps on crowns and roofs readable where no lamp shines from above.
-const float SNOW_FILL = 0.14;
+const float SNOW_FILL = 0.05;
 
 vec3 snow_on(vec3 albedo, vec3 world_pos, vec3 world_normal) {
 	return mix(albedo, snow_color(world_pos), snow_amount(world_pos, world_normal));

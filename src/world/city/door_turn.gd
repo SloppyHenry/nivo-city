@@ -4,6 +4,8 @@ extends RefCounted
 ## radius, keeps turning for the run-on time and then stops on the next snap angle.
 
 var angle := 0.0
+## Settings the door was made with (`speed`, `radius`, `after`, `snap`, more allowed).
+var cfg: Dictionary
 var _speed: float
 var _radius: float
 var _after: float
@@ -11,7 +13,8 @@ var _snap: float
 var _until := -INF
 
 
-func _init(cfg: Dictionary) -> void:
+func _init(settings: Dictionary) -> void:
+	cfg = settings
 	_speed = cfg["speed"]
 	_radius = cfg["radius"]
 	_after = cfg["after"]

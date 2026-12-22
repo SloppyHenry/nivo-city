@@ -14,13 +14,13 @@ const CLIP_ALIASES: Dictionary = {
 	"springen": "Jump",
 	"jubeln": "Victory",
 	"nicken": "Victory",
-	"strecken": "Victory",
 	"umschauen": "Idle",
 	"warten": "Idle",
 	"sitzen": "SitDown",
 	"hinsetzen": "SitDown",
 	"aufstehen": "StandUp",
 	"ko_fallen": "Death",
+	"enttaeuscht": "Defeat",
 	"tragen": "Walk_Carry",
 	"fegen": "Walk",
 	"haende_hoch": "Victory",
@@ -32,9 +32,8 @@ static var _anim_cache: Dictionary = {}
 var skeleton: Skeleton3D
 var player: AnimationPlayer
 var look: LookModifier
+## Monitor head; [MonitorFace] draws on its "bildschirm" surface. Null without a head.
 var head_mesh: MeshInstance3D
-## Expression face quad over the screen ([V2Face]); null without a head.
-var face_mesh: MeshInstance3D
 
 var _body_path: String = ""
 var _body_scene: Node3D
@@ -42,6 +41,7 @@ var _head_holder: Node3D
 var _attachments: Dictionary = {}
 var _acc_nodes: Array[Node] = []
 var _arm_scale: float = 0.58
+var _headphones: bool = false
 
 ## Total height (feet to top of the monitor head) of the default form at size 1.0 (m, measured).
 const BASE_HEIGHT_M := 1.70
@@ -158,7 +158,6 @@ func _attachment(bone: String) -> BoneAttachment3D:
 
 func _apply_head(cfg: AvatarConfig) -> void:
 	head_mesh = null
-	face_mesh = null
 	if _head_holder == null:
 		return
 	for c: Node in _head_holder.get_children():
@@ -169,38 +168,52 @@ func _apply_head(cfg: AvatarConfig) -> void:
 	if head_node != null:
 		_head_holder.add_child(head_node)
 		V2Materials.apply_head(head_node, cfg.colors)
-		face_mesh = V2Face.attach(head_node)
 		head_mesh = head_node.find_child("*", true, false) as MeshInstance3D
 		if head_mesh == null:
 			for n: Node in head_node.find_children("*", "MeshInstance3D", true, false):
 				head_mesh = n as MeshInstance3D
 				break
-	var anchor := V2Mapping.head_anchor(gehaeuse)
+	var top_y := float(V2Mapping.head_anchor(gehaeuse)["top_z"])
 	var frisur: String = str(cfg.parts.get("frisur", "glatze"))
 	var hut: String = str(cfg.parts.get("kopfbedeckung", "keine"))
-	var top_y: float = float(anchor["top_z"])
 	var hair_path := V2Mapping.hair_glb_for(gehaeuse, frisur, hut)
 	_attach_head_part(hair_path, "Hair", top_y, Vector3.ONE, cfg.colors)
-	var recolor_hat := not V2Mapping.FIXED_COLOR_HATS.has(hut)
-	var hat_path := V2Mapping.hat_glb(hut, gehaeuse)
-	var tailored := hat_path.get_file().begins_with("hut_%s_" % V2Mapping.head_key(gehaeuse))
-	var hat_scale: float = 1.0 if tailored else float(anchor["hat_scale"])
-	_attach_head_part(hat_path, "Hat", top_y, Vector3.ONE * hat_scale, cfg.colors, recolor_hat)
+	_attach_hat(hut, "Hat", cfg)
+	set_headphones(_headphones, cfg)
+
+
+## Headphones besides the own headwear: the band runs over hair and flat hats, the cups sit at
+## the sides of the head.
+func set_headphones(on: bool, cfg: AvatarConfig) -> void:
+	_headphones = on
+	if _head_holder == null:
+		return
+	var old := _head_holder.get_node_or_null("Headphones")
+	if old != null:
+		_head_holder.remove_child(old)
+		old.queue_free()
+	if on and str(cfg.parts.get("kopfbedeckung", "")) != "kopfhoerer":
+		_attach_hat("kopfhoerer", "Headphones", cfg)
+
+
+func _attach_hat(hut: String, node_name: String, cfg: AvatarConfig) -> void:
+	var gehaeuse: String = str(cfg.parts.get("kopf", "crt"))
+	var anchor := V2Mapping.head_anchor(gehaeuse)
+	var path := V2Mapping.hat_glb(hut, gehaeuse)
+	var tailored := path.get_file().begins_with("hut_%s_" % V2Mapping.head_key(gehaeuse))
+	var size := Vector3.ONE * (1.0 if tailored else float(anchor["hat_scale"]))
+	var recolor := not V2Mapping.FIXED_COLOR_HATS.has(hut)
+	_attach_head_part(path, node_name, float(anchor["top_z"]), size, cfg.colors, recolor)
 
 
 func _attach_head_part(
-	path: String,
-	node_name: String,
-	top_y: float,
-	part_scale: Vector3,
-	colors: Dictionary,
-	recolor: bool = true
+	path: String, label: String, top_y: float, size: Vector3, colors: Dictionary, recolor := true
 ) -> void:
-	var node := _spawn_glb(path, node_name)
+	var node := _spawn_glb(path, label)
 	if node == null:
 		return
 	node.position = Vector3(0.0, top_y, 0.0)
-	node.scale = part_scale
+	node.scale = size
 	_head_holder.add_child(node)
 	if recolor:
 		V2Materials.apply_headwear(node, colors)

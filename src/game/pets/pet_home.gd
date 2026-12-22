@@ -1,15 +1,17 @@
 class_name PetHome
 extends Node
 ## Pets in the own apartment and the way to the pet screen ([PetPanel]): a notice of the animal
-## shelter beside the door, basket and bowl where pets live, the pets at home sitting there,
-## and F / E (pad X) in front of the notice, the basket, a pet at home or the pet along.
+## shelter on the wall beside the door, basket and bowl below it where pets live, the pets at
+## home sitting there, and F (pad X) in front of the notice, the basket, a pet at home or the
+## pet along.
 
-const HINT: Array[String] = ["F: %s", "X: %s"]
-## Notice stand beside the basket (m along the door wall), basket inside the room.
-const NOTICE_SIDE := -1.1
+## Notice on the door wall: this far beside the door opening (m), its middle this high.
+const NOTICE_GAP := 0.35
+const NOTICE_HEIGHT := 1.45
 const NOTICE_SIZE := Vector2(0.7, 0.5)
-const BASKET_IN := 2.2
-const BASKET_SIDE := 1.2
+## The basket sits below the notice, this far out from the wall.
+const BASKET_OFF_WALL := 0.5
+const DOOR_HALF := 0.5
 const REACH := 1.4
 const PET_REACH := 1.6
 const FACING := 0.3
@@ -38,12 +40,7 @@ func setup(
 	home = p_home
 	modes = p_modes
 	client = p_client
-	_prompt = ActionPrompt.new()
-	_prompt.name = "PetPrompt"
-	_prompt.keys = "F"
-	_prompt.pad_key = "X"
-	_prompt.action = &"interact"
-	_prompt.text_source = _prompt_verb
+	_prompt = ActionPrompt.use_key("PetPrompt", _prompt_verb)
 	hud.add_child(_prompt)
 	client.state_changed.connect(func(_s: ClientState) -> void: _show_pets())
 
@@ -131,24 +128,40 @@ func _build_props() -> void:
 	_props.name = "Tierecke"
 	_room.add_child(_props)
 	var out := _room.door_outward()
-	var along := Vector3(-out.z, 0.0, out.x)
+	var wall := _wall_spot(out)
+	# The notice hangs on the door wall, the basket stands below it: both off the walkway.
+	_notice = PetProps.notice(NOTICE_SIZE, true)
+	_props.add_child(_notice)
+	_notice.position = wall + Vector3.UP * NOTICE_HEIGHT
+	_notice.basis = Basis.looking_at(out, Vector3.UP)
 	_basket = PetProps.basket()
 	_props.add_child(_basket)
-	_basket.position = _basket_spot(out, along)
-	# A free-standing notice beside the basket, its writing facing the door.
-	_notice = PetProps.notice(NOTICE_SIZE)
-	_props.add_child(_notice)
-	_notice.position = _basket.position + along * NOTICE_SIDE
-	_notice.basis = Basis.looking_at(-out, Vector3.UP)
+	_basket.position = wall - out * BASKET_OFF_WALL
 
 
-## Basket spot inside the room, kept off the walls.
-func _basket_spot(out: Vector3, along: Vector3) -> Vector3:
-	var p := _room.door_point() - out * BASKET_IN + along * BASKET_SIDE
+## Point on the floor at the inner face of the door wall, beside the door on its roomier side.
+func _wall_spot(out: Vector3) -> Vector3:
+	var along := Vector3(-out.z, 0.0, out.x)
+	var door := _room.door_point()
 	var b := _room.model.bounds.grow(-0.6)
+	var side := 1.0 if HomePlace.reach(b, door, along) >= HomePlace.reach(b, door, -along) else -1.0
+	var p := door + along * side * (DOOR_HALF + NOTICE_GAP + NOTICE_SIZE.x * 0.5)
 	p.x = clampf(p.x, b.position.x, b.end.x)
 	p.z = clampf(p.z, b.position.z, b.end.z)
-	return p
+	return _wall_face(p, out)
+
+
+## [param p] moved onto the wall in direction [param out] (ray against the room at notice
+## height); unchanged without a hit.
+func _wall_face(p: Vector3, out: Vector3) -> Vector3:
+	var space := _room.get_world_3d().direct_space_state
+	var from := _room.to_global(p - out + Vector3.UP * NOTICE_HEIGHT)
+	var to := _room.to_global(p + out * 1.5 + Vector3.UP * NOTICE_HEIGHT)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to))
+	if hit.is_empty():
+		return p
+	var at := _room.to_local(hit["position"] as Vector3)
+	return Vector3(at.x, p.y, at.z)
 
 
 ## The pets at home that live in the apartment, sitting around the basket.

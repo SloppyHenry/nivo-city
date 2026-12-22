@@ -14,15 +14,18 @@ const BOWL_OFFSET := Vector3(0.6, 0.0, 0.0)
 const FOOD_GLOW := 0.6
 
 
-## A notice on a post with glowing writing, readable from +z; stands on the floor.
-static func notice(size: Vector2) -> Node3D:
+## A notice with glowing writing, readable from +z. On a post standing on the floor, or with
+## [param on_wall] a flat board to hang on a wall: its back at z 0, its middle at the origin.
+static func notice(size: Vector2, on_wall := false) -> Node3D:
 	var root := Node3D.new()
 	root.name = "TierheimAushang"
-	var post := _disc(POST_RADIUS, POST_HEIGHT, _mat(NeonPalette.METAL_DARK, 0.0))
-	root.add_child(post)
 	var board := Node3D.new()
-	board.position.y = POST_HEIGHT + size.y * 0.5
 	root.add_child(board)
+	if on_wall:
+		board.position.z = FRAME_DEPTH * 0.5
+	else:
+		root.add_child(_disc(POST_RADIUS, POST_HEIGHT, _mat(NeonPalette.METAL_DARK, 0.0)))
+		board.position.y = POST_HEIGHT + size.y * 0.5
 	var frame := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(size.x + 0.08, size.y + 0.08, FRAME_DEPTH)

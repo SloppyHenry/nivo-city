@@ -1,9 +1,9 @@
 class_name InteriorLift
 extends Node3D
-## Visible elevator of a floor: cabin from the GLB and two
-## sliding doors. Riding means: doors close, the floor is swapped behind the closed
-## doors, doors open. Lives in the [InteriorRoom] (model local), stands
-## on the floor of the current floor level, the door faces [member facing].
+## Visible elevator of a floor: cabin from the GLB and two sliding doors. The doors stay
+## closed until the figure walks up to them or stands in the cabin. Riding means: doors close,
+## the floor is swapped behind the closed doors, doors open. Lives in the [InteriorRoom]
+## (model local), stands on the floor of the current floor level, the door faces [member facing].
 
 signal doors_moved(open: bool)
 
@@ -16,11 +16,15 @@ const FRONT := 0.72
 const SIGNAL_SIZE := Vector3(0.5, 0.08, 0.04)
 ## In front of the cabin's neon cube (x 0.5–0.75), which would otherwise cover the keypad.
 const PANEL_POS := Vector3(0.48, 1.35, -0.375)
+## The doors open for a figure this far in front of them (m) or in the cabin.
+const CALL_RANGE := 1.8
 
 var facing := Vector3.FORWARD
 ## Keypad on the right inner wall.
 var panel: InteriorLiftPanel = null
-var is_open := true
+var is_open := false
+## Set while riding: the doors stay as they were moved, whoever stands in front.
+var hold := false
 var _leaves: Array[Node3D] = []
 var _signal: MeshInstance3D = null
 var _tween: Tween = null
@@ -57,7 +61,7 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false,
 	_signal.position = Vector3(0, 2.4, -FRONT - 0.05)
 	_signal.material_override = _signal_material(false)
 	add_child(_signal)
-	_place_leaves(1.0)
+	_place_leaves(1.0 if is_open else 0.0)
 	_add_walls()
 	panel = InteriorLiftPanel.new()
 	panel.name = "Tastenfeld"
@@ -65,6 +69,30 @@ func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false,
 	panel.rotation.y = -PI / 2  # front faces into the cabin (-X)
 	add_child(panel)
 	panel.build(floor_count, home, art)
+
+
+func _process(_delta: float) -> void:
+	if hold or (_tween != null and _tween.is_running()):
+		return
+	var near := _figure_near()
+	if near != is_open:
+		move_doors(near)
+
+
+## Is the walking figure ([member RevolvingDoors.focus]) in the cabin or just in front of it?
+func _figure_near() -> bool:
+	var f := RevolvingDoors.focus
+	if not f.is_finite() or not is_inside_tree():
+		return false
+	var p := to_local(f)
+	var level := p.y > -1.0 and p.y < 2.5
+	return level and absf(p.x) <= LEAF * 2.0 and p.z <= FRONT and p.z >= -FRONT - CALL_RANGE
+
+
+## Doors for a ride: closed ones stay closed ([member hold]) until opened again this way.
+func ride_doors(open: bool) -> void:
+	hold = not open
+	move_doors(open)
 
 
 ## Doors open ([open] = true) or closed; [signal doors_moved] after the movement.

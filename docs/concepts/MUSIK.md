@@ -52,7 +52,16 @@ milliseconds; nothing ticks.
 - `MusicClock` starts the next track when the running one ends and sends `musik_stand` again.
 - `musik_stand.musik` carries the section plus `laeuft` (the track), `url`, `position_ms`,
   `rest_ms`, `jetzt_ms` and `sender_name`. Clients count the position on from the moment it
-  arrived.
+  arrived. Elapsed time is settled before every state, also after a move: while nothing is
+  heard the clock rests, and a stale track would never be followed by a next one.
+- `traegt_kopfhoerer`: the figure wears headphones, i.e. music runs for it on the PC or the
+  phone and no loudspeaker (vehicle, own apartment, room radio) plays it. Others get it with
+  the `profil`.
+- The PC tries a failed or stuck download three times, then skips the track (own list) or tries
+  again later (live radio) and says so. If nothing sounds although something should, it asks
+  for the state again.
+- `,` / `.` (pad: LB) tune what is heard: the own radio in a vehicle and at home, or the radio
+  standing in the room (`moebel_nutzen` with `sender`).
 - Without the Rust library there is no radio; the game keeps its built-in music.
 
 ### Actions (`aenderung.aktion`)

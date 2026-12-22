@@ -7,9 +7,15 @@ extends Node3D
 
 const FALLS_SHADER: Shader = preload("res://src/world/terrain/water/falls.gdshader")
 
+## The sheet of the lake reaches into a harbour basin. The basin lies this much higher (m) and
+## is drawn first, so exactly one of the two is seen.
+const BASIN_LIFT := 0.02
+
 ## Number of structures shown and of falls found.
 var work_count := 0
 var fall_count := 0
+## Water of the harbour basins.
+var basin_material := WaterMaterial.new(WaterMaterial.Kind.BASIN)
 
 var _stone := StandardMaterial3D.new()
 var _glow := StandardMaterial3D.new()
@@ -95,7 +101,7 @@ func _add_work(f: HeightField, w: Dictionary, lake_mat: Material) -> void:
 			_add_tool(surfaces[1], _glow)
 	_parts.append_array(pieces)
 	if kind == "becken":
-		_add(WorksMesh.basin_water(w), lake_mat)
+		_add(WorksMesh.basin_water(w), basin_material, BASIN_LIFT)
 
 
 ## Direction from the lake of dam [param w] to its air side.
@@ -152,7 +158,7 @@ func _add_tool(st: SurfaceTool, mat: Material) -> void:
 		_add(m.surface_get_arrays(0), mat)
 
 
-func _add(arrays: Array, mat: Material) -> void:
+func _add(arrays: Array, mat: Material, lift: float = 0.0) -> void:
 	if arrays.is_empty():
 		return
 	var mesh := ArrayMesh.new()
@@ -160,5 +166,8 @@ func _add(arrays: Array, mat: Material) -> void:
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.material_override = mat
+	inst.position.y = lift
+	if mat is WaterMaterial:
+		inst.layers = 1 << (CityMirror.WATER_LAYER - 1)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)

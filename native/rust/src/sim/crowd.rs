@@ -9,10 +9,11 @@ use super::crowd_dogs::{self, Dog, Posts};
 pub use super::crowd_graph::{Crosswalks, Graph, PedLights};
 use super::crowd_groups;
 use super::crowd_hit::{self, Car, Hit};
+pub use super::crowd_person::{State, Walker};
 use super::crowd_places::Places;
-use super::crowd_routine::{self, Resident};
+use super::crowd_routine;
 use super::crowd_social::{self, Social};
-use super::crowd_visits::{self, Visit};
+use super::crowd_visits;
 use super::crowd_walker::Ctx;
 use super::rng::GodotRng;
 
@@ -24,72 +25,6 @@ const SLEEP: u8 = 2;
 const COARSE_EVERY: u64 = 4;
 /// Every this many frames the people are counted for [`Crowding`].
 const CROWDING_EVERY: u64 = 30;
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum State {
-    Walk,
-    Wait,
-    Cross,
-    /// Kept for the numbering of `brain_info`; people no longer stop at nodes on a whim.
-    Pause,
-}
-
-#[derive(Clone, Debug)]
-pub struct Walker {
-    pub id: i64,
-    pub pos: [f32; 2],
-    pub heading: [f32; 2],
-    pub moving: bool,
-    pub speed: f64,
-    pub state: State,
-    pub current: i32,
-    pub target: i32,
-    pub previous: i32,
-    pub pending: i32,
-    /// Waiting at a light: time (s) still to let the row ahead go first once it is green.
-    pub pause_left: f64,
-    /// Kerb node whose waiting spot this person holds (-1 none), and the spot.
-    pub kerb: i32,
-    pub wait_spot: [f32; 2],
-    /// Point across the street walked to instead of the node ([`super::crowd_kerb::aim`]).
-    pub aim: Option<[f32; 2]>,
-    /// People in the group this person leads (1 = alone).
-    pub party: u8,
-    /// Walking faster over a crossing too wide for the green (1 = normal).
-    pub hurry: f64,
-    pub cw_id: i32,
-    /// Companion: leader and offset (sideways, forward).
-    pub follow: Option<(usize, [f32; 2])>,
-    pub ground_y: f64,
-    /// `rotation.y` of the node (stored as f32).
-    pub yaw: f32,
-    /// Distance walked in the last step (for the walk animation).
-    pub moved: f32,
-    pub updated: bool,
-    /// Making room, greeting, stumbling ([`crowd_social`]).
-    pub soc: Social,
-    /// The dog on the leash, if any ([`crowd_dogs`]).
-    pub dog: Option<Dog>,
-    /// Stopping by a place ([`crowd_visits`]) and the time until looking around again.
-    pub visit: Option<Visit>,
-    pub visit_rest: f32,
-    /// Nodes still to walk to the destination, last one next ([`super::crowd_route`]).
-    pub route: Vec<i32>,
-    /// Node the person is heading for (-1 = picks one freely).
-    pub goal: i32,
-    /// Standing aside for a chat, a look or the dog ([`super::crowd_chat`]), and the time
-    /// (s) until looking around for something to look at again.
-    pub stop: Option<super::crowd_chat::Stop>,
-    pub look_rest: f32,
-    /// Errand of a passer-by ([`super::crowd_trip`]); `None` until planned.
-    pub trip: Option<super::crowd_trip::Trip>,
-    /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
-    pub resident: Option<Resident>,
-    /// Beyond the budget around the player ([`super::crowd_budget`]): not simulated.
-    pub parked: bool,
-    /// Jumping aside or knocked over by the player's car ([`super::crowd_hit`]).
-    pub hit: Hit,
-}
 
 pub struct Crowd {
     pub graph: Graph,
@@ -110,8 +45,21 @@ pub struct Crowd {
     /// The player's car while they drive, and the people it knocked out since last asked.
     pub car: Option<Car>,
     pub knocked: i64,
+    /// The AI cars near by ([`super::traffic_people::poses`]); they brake for people.
+    pub traffic: Vec<Car>,
     /// Building walls thrown and dodging people stay out of.
     pub walls: super::walls::Walls,
+    /// Events in the street people react to ([`super::crowd_react`]).
+    pub senses: super::crowd_senses::Senses,
+    /// Players' relationships with residents ([`super::bewohner`]).
+    pub regards: super::bewohner::Regards,
+    /// Rare street events around the players ([`super::street_events`]).
+    pub events: super::street_events::Planner,
+    /// Jobs players do for people ([`super::wishes`]) and emergency calls.
+    pub wishes: super::wishes::Wishes,
+    pub services: super::services::Services,
+    /// The sidewalk as an area: heights and width ([`super::crowd_way`]).
+    pub way: super::crowd_way::Walkway,
     frame: u64,
 }
 
@@ -130,7 +78,14 @@ impl Crowd {
             crowding: Crowding::default(),
             car: None,
             knocked: 0,
+            traffic: Vec::new(),
             walls: Default::default(),
+            senses: Default::default(),
+            regards: Default::default(),
+            events: Default::default(),
+            wishes: Default::default(),
+            services: Default::default(),
+            way: Default::default(),
             frame: 0,
         }
     }
@@ -149,7 +104,7 @@ impl Crowd {
         let Some(old) = self.walkers.get(i) else {
             return false;
         };
-        if old.resident.is_some() {
+        if old.resident.is_some() || !old.mood.free() {
             return false; // residents live their day; they are not recycled
         }
         self.reset(i, start)
@@ -165,13 +120,15 @@ impl Crowd {
             return false;
         }
         let (id, speed, dog) = (old.id, old.speed, old.dog.is_some());
-        let resident = old.resident.clone();
+        let (resident, opens_at, party) = (old.resident.clone(), old.mood.opens_at, old.party);
         crowd_visits::cancel(self, i);
         self.free_kerb(i);
         super::crowd_chat::cancel(self, i);
         self.walkers[i] = self.fresh(id, speed, start);
         self.walkers[i].dog = dog.then(Dog::new);
         self.walkers[i].resident = resident;
+        self.walkers[i].mood.opens_at = opens_at;
+        self.walkers[i].party = party;
         true
     }
 
@@ -195,7 +152,7 @@ impl Crowd {
             hurry: 1.0,
             cw_id: -1,
             follow: None,
-            ground_y: self.graph.sidewalk_y,
+            ground_y: self.graph.sidewalk_y + self.base(self.graph.nodes[start as usize]),
             yaw: 0.0,
             moved: 0.0,
             updated: true,
@@ -211,6 +168,8 @@ impl Crowd {
             resident: None,
             parked: false,
             hit: Hit::default(),
+            react: Default::default(),
+            mood: Default::default(),
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -239,67 +198,6 @@ impl Crowd {
         }
     }
 
-    /// Person `i` follows `leader` with offset `off` (`Citizen.follow` + `advance(0)`).
-    pub fn follow(&mut self, i: usize, leader: usize, off: [f32; 2]) {
-        crowd_visits::cancel(self, i);
-        self.free_kerb(i);
-        if self.walkers[i].follow.is_none() {
-            self.walkers[leader].party = self.walkers[leader].party.saturating_add(1);
-        }
-        self.walkers[i].follow = Some((leader, off));
-        self.walkers[i].speed = self.walkers[leader].speed;
-        if self.walkers[i].dog.is_some() {
-            self.walkers[i].dog = Some(Dog::new());
-        }
-        self.advance(i, 0.0);
-    }
-
-    /// `Citizen.advance` for person `i`.
-    pub fn advance(&mut self, i: usize, delta: f64) {
-        let sidewalk_y = self.graph.sidewalk_y;
-        if let Some((leader, off)) = self.walkers[i].follow {
-            let l = self.walkers[leader].clone();
-            let w = &mut self.walkers[i];
-            let h = l.heading;
-            let side = [h[1], -h[0]];
-            let before = w.pos;
-            w.pos = [
-                l.pos[0] + side[0] * off[0] + h[0] * off[1],
-                l.pos[1] + side[1] * off[0] + h[1] * off[1],
-            ];
-            w.heading = h;
-            w.moving = l.moving;
-            w.ground_y = l.ground_y;
-            w.present(delta, before, sidewalk_y);
-            return;
-        }
-        if self.walkers[i].stop.is_some() {
-            let w = &mut self.walkers[i];
-            let before = w.pos;
-            super::crowd_chat::walk(w, delta, &self.graph);
-            w.present(delta, before, sidewalk_y);
-            return;
-        }
-        if self.walkers[i].visit.is_some() {
-            let w = &mut self.walkers[i];
-            let before = w.pos;
-            crowd_visits::walk(w, delta, &mut self.places, &self.graph);
-            w.present(delta, before, sidewalk_y);
-            return;
-        }
-        let mut c = Ctx {
-            graph: &self.graph,
-            cw: &mut self.cw,
-            lights: &self.lights,
-            rng: &mut self.rng,
-            pull: draw(&self.crowding, &self.places, &self.graph),
-        };
-        let w = &mut self.walkers[i];
-        let before = w.pos;
-        w.think(delta, &mut c);
-        w.present(delta, before, sidewalk_y);
-    }
-
     /// One step of all people according to their level (if one is missing: full level).
     pub fn step(&mut self, delta: f64, levels: &[u8]) {
         if self.frame.is_multiple_of(CROWDING_EVERY) {
@@ -314,7 +212,12 @@ impl Crowd {
             })
             .collect();
         crowd_hit::step(self, delta, &run);
+        super::crowd_fight::recover(self, delta as f32);
+        super::crowd_react::step(self, delta as f32, &run);
+        super::crowd_weather::step(self, delta as f32, &run);
+        super::crowd_night::step(self, delta as f32, &run);
         let bumpers = std::mem::take(&mut self.bumpers);
+        super::crowd_hold::step(self, delta as f32, &run);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);
         crowd_groups::shape(self, delta as f32, &run);
@@ -341,20 +244,5 @@ impl Crowd {
             }
         }
         self.frame += 1;
-    }
-
-    /// One of `nodes` for someone to appear at ([`Crowding::pick`]); -1 if empty.
-    pub fn pick_busy(&mut self, nodes: &[i32]) -> i32 {
-        let (graph, pull) = (&self.graph, &self.places.pull);
-        self.crowding.pick(nodes, graph, pull, &mut self.rng)
-    }
-
-    /// Per crossing: occupied?
-    pub fn occupied(&self) -> Vec<u8> {
-        self.cw
-            .occupants
-            .iter()
-            .map(|o| !o.is_empty() as u8)
-            .collect()
     }
 }

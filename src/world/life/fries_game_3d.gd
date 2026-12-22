@@ -19,10 +19,12 @@ const STOOL_OFFSETS: Array[Vector3] = [
 	Vector3(0.62, 0.30, -1.92),
 ]
 const SIT_DIST := 2.0
+## Seat top of the bar stools above the ground (m).
+const STOOL_TOP := 0.76
 
 var _scene: Node3D
 var _modes: PlayerModeSwitch
-var _hint := Label.new()
+var _verb := ""
 var _active := false
 var _stand: Node3D
 var _tray: Array[Node3D] = []
@@ -33,13 +35,7 @@ var _stand_up_pos := Vector3.ZERO
 func setup(scene: Node3D, modes: PlayerModeSwitch, hud: CanvasLayer) -> void:
 	_scene = scene
 	_modes = modes
-	_hint.visible = false
-	_hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
-	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	_hint.add_theme_constant_override("outline_size", 4)
-	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.position.y -= 145
-	hud.add_child(_hint)
+	hud.add_child(ActionPrompt.use_key("PommesHinweis", func() -> String: return _verb))
 
 
 func show_state(state: ClientState) -> void:
@@ -61,23 +57,21 @@ func show_state(state: ClientState) -> void:
 func _process(_delta: float) -> void:
 	var av := _modes.avatar if _modes != null else null
 	if av == null:
-		_hint.visible = false
+		_verb = ""
 		return
 	if _stand == null:
 		_spawn_stand()
 	if _sitting:
-		_hint.text = "F: Aufstehen"
-		_hint.visible = true
+		_verb = "Aufstehen"
 		var move_in := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 		if move_in.length() > 0.25:
 			_stand_up()
 		return
 	var seat := _nearest_stool(av)
 	if seat >= 0 and not _active:
-		_hint.text = "F: Hinsetzen"
-		_hint.visible = true
+		_verb = "Hinsetzen"
 	else:
-		_hint.visible = false
+		_verb = ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -147,10 +141,12 @@ func _sit_on(av: AvatarController, seat_idx: int) -> void:
 	_sitting = true
 	_stand_up_pos = av.global_position
 	var world_seat := _stand.to_global(STOOL_OFFSETS[seat_idx])
-	av.global_position = world_seat
+	# The figure stays on the ground (it snaps there every step); the body sits on the stool.
+	av.global_position = Vector3(world_seat.x, av.global_position.y, world_seat.z)
 	av.yaw = _stand.rotation.y
 	av.rotation = Vector3(0.0, av.yaw, 0.0)
 	if av.body != null and av.body.motion != null:
+		av.body.position = SitFit.offset(av.body, STOOL_TOP)
 		av.body.motion.set_sitting(true)
 
 
@@ -159,8 +155,9 @@ func _stand_up() -> void:
 	var av := _modes.avatar if _modes != null else null
 	if av == null:
 		return
-	av.global_position = Vector3(_stand_up_pos.x, 0.0, _stand_up_pos.z)
+	av.global_position = Vector3(_stand_up_pos.x, av.global_position.y, _stand_up_pos.z)
 	if av.body != null and av.body.motion != null:
+		av.body.position = Vector3.ZERO
 		av.body.motion.set_sitting(false)
 
 

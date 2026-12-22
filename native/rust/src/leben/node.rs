@@ -227,6 +227,15 @@ impl LifeNative {
         })
     }
 
+    /// Changes standing and street cred at once (jobs in the street, the police).
+    #[func]
+    fn change_reputation(raw: GString, standing: i64, cred: i64, now: i64) -> GString {
+        change(&raw, now, |leben| {
+            leben.ruf.aendern(standing, cred);
+            Ok(None)
+        })
+    }
+
     /// `action`: "annehmen" takes order `id`, "abgeben" hands the taken one in, anything else
     /// gives it up.
     #[func]

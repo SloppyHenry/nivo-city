@@ -38,6 +38,8 @@ const PED_HIT_DISTANCE: float = 1.6
 const PED_SPEED_KEEP: float = 0.2
 ## Small distance for determining the direction when pushing out.
 const HIT_EPSILON: float = 0.0001
+## Rust class of the typed driving ([method use_type]).
+const NATIVE := &"CarDynamicsNative"
 
 ## Position of the car in the xz plane.
 ## Current top speed forward (m/s); lower with an empty battery.
@@ -53,6 +55,54 @@ var yaw: float = 0.0
 var speed: float = 0.0
 ## Aktueller Lenkwinkel (rad), positiv = rechts.
 var steer_angle: float = 0.0
+## Road heights under the wheels (front +x, front -x, rear +x, rear -x) for the next step;
+## only the typed driving ([method use_type]) reads them.
+var ground := PackedFloat32Array()
+## Typed driving in Rust ([code]CarDynamicsNative[/code]); null = the arcade model here.
+var native: RefCounted = null
+
+
+## Drives like vehicle type [param typ] with the model's [param size] (length, width,
+## wheelbase, track in m): mass, power, brakes, grip, body springs, flying and tipping.
+## Without the Rust library the arcade model stays.
+func use_type(typ: StringName, size: PackedFloat32Array) -> void:
+	if not ClassDB.class_exists(NATIVE):
+		return
+	if native == null:
+		native = ClassDB.instantiate(NATIVE) as RefCounted
+	native.call(&"configure", String(typ), size)
+	native.call(&"place", position, yaw)
+
+
+## Body pose from the typed driving: Vector3(height, rotation.x, rotation.z); NAN without it.
+func body_pose() -> Vector3:
+	return native.call(&"pose") if native != null else Vector3(NAN, NAN, NAN)
+
+
+## Part of [method body_pose] from the springs (rotation.x, rotation.z), without the wheels.
+func springs() -> Vector2:
+	return native.call(&"springs") if native != null else Vector2.ZERO
+
+
+## Skid, wheel spin, braking, airborne, rolled over, landing speed, forward acceleration
+## ([code]CarDynamicsNative.feel[/code]); empty without the typed driving.
+func feel() -> PackedFloat32Array:
+	return native.call(&"feel") if native != null else PackedFloat32Array()
+
+
+## A crash: velocity change [param dv] (xz) and turn rate change [param spin].
+func knock(dv: Vector2, spin: float) -> void:
+	if native == null:
+		speed = maxf(0.0, speed + dv.dot(forward()))
+		return
+	native.call(&"sync", position, yaw, speed)
+	native.call(&"knock", dv, spin)
+	_take_native()
+
+
+## Mass (kg) and half width and half length (m) for crashes.
+func hitter() -> Vector3:
+	return native.call(&"hitter") if native != null else Vector3(1400.0, 0.95, 2.05)
 
 
 ## Facing as a vector from the yaw.
@@ -70,6 +120,12 @@ func forward() -> Vector2:
 ## Simulates one step: throttle -1..1 (positive = gas, negative =
 ## brake/reverse), steer_input -1..1 (positive = right), brake = full brake.
 func step(delta: float, throttle: float, steer_input: float, brake: bool) -> void:
+	if native != null:
+		native.call(&"sync", position, yaw, speed)
+		native.call(&"set_limits", limit, accel_factor, brake_factor, steer_factor)
+		native.call(&"step", delta, throttle, steer_input, brake, ground)
+		_take_native()
+		return
 	_update_speed(delta, throttle, brake)
 	_update_steer(delta, steer_input)
 	yaw -= speed / WHEELBASE * tan(steer_angle) * delta
@@ -197,3 +253,14 @@ func place(p_position: Vector2, p_yaw: float) -> void:
 	yaw = p_yaw
 	speed = 0.0
 	steer_angle = 0.0
+	if native != null:
+		native.call(&"place", position, yaw)
+
+
+## Takes position, yaw, speed and wheel angle from the typed driving.
+func _take_native() -> void:
+	var st: PackedFloat64Array = native.call(&"state")
+	position = Vector2(st[0], st[1])
+	yaw = st[2]
+	speed = st[3]
+	steer_angle = st[4]

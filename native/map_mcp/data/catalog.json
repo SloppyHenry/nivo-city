@@ -1,0 +1,5058 @@
+{
+	"buildings": {
+		"cities": {
+			"Bonn": {
+				"Kirchen": [
+					"bonn_kirchen/beispiel_gross",
+					"bonn_kirchen/beispiel_klein",
+					"bonn_kirchen/gross_chor",
+					"bonn_kirchen/gross_joch_350",
+					"bonn_kirchen/gross_joch_400",
+					"bonn_kirchen/gross_joch_450",
+					"bonn_kirchen/gross_ostgiebel",
+					"bonn_kirchen/gross_westbau",
+					"bonn_kirchen/klein_chor",
+					"bonn_kirchen/klein_joch_350",
+					"bonn_kirchen/klein_joch_400",
+					"bonn_kirchen/klein_joch_450",
+					"bonn_kirchen/klein_joch_dachreiter",
+					"bonn_kirchen/klein_westgiebel"
+				],
+				"Kleinbauten": [
+					"bonn_kleinbau/carport",
+					"bonn_kleinbau/garage",
+					"bonn_kleinbau/garagenzeile_ende",
+					"bonn_kleinbau/garagenzeile_modul",
+					"bonn_kleinbau/gewaechshaus",
+					"bonn_kleinbau/kiosk",
+					"bonn_kleinbau/muellhaus",
+					"bonn_kleinbau/schuppen",
+					"bonn_kleinbau/trafohaus",
+					"bonn_kleinbau/wartehaeuschen"
+				],
+				"Villen": [
+					"bonn_villen/villa_backstein",
+					"bonn_villen/villa_ocker",
+					"bonn_villen/villa_putz"
+				],
+				"Wahrzeichen": [
+					"bonn_wahrzeichen/altes_rathaus",
+					"bonn_wahrzeichen/bundeskunsthalle",
+					"bonn_wahrzeichen/godesburg",
+					"bonn_wahrzeichen/godesburg_bergfried",
+					"bonn_wahrzeichen/hauptbahnhof",
+					"bonn_wahrzeichen/kurfuerstliches_schloss",
+					"bonn_wahrzeichen/langer_eugen",
+					"bonn_wahrzeichen/muenster",
+					"bonn_wahrzeichen/poppelsdorfer_schloss",
+					"bonn_wahrzeichen/post_tower",
+					"bonn_wahrzeichen/redoute",
+					"bonn_wahrzeichen/stadthalle_godesberg",
+					"bonn_wahrzeichen/stadthaus",
+					"bonn_wahrzeichen/uniklinikum_bau_1133017465",
+					"bonn_wahrzeichen/uniklinikum_bau_114250702",
+					"bonn_wahrzeichen/uniklinikum_bau_114250703",
+					"bonn_wahrzeichen/uniklinikum_bau_114252627",
+					"bonn_wahrzeichen/uniklinikum_bau_165433340",
+					"bonn_wahrzeichen/uniklinikum_bau_473850853",
+					"bonn_wahrzeichen/uniklinikum_bau_51756006",
+					"bonn_wahrzeichen/uniklinikum_bau_803014741",
+					"bonn_wahrzeichen/uniklinikum_hauptgebaeude",
+					"bonn_wahrzeichen/uniklinikum_inz",
+					"bonn_wahrzeichen2/akademisches_kunstmuseum",
+					"bonn_wahrzeichen2/altes_stadthaus",
+					"bonn_wahrzeichen2/arithmeum",
+					"bonn_wahrzeichen2/bismarckturm_bad_godesberg",
+					"bonn_wahrzeichen2/burg_endenich",
+					"bonn_wahrzeichen2/haus_carstanjen",
+					"bonn_wahrzeichen2/kanzlerbungalow",
+					"bonn_wahrzeichen2/lvr_landesmuseum_bonn",
+					"bonn_wahrzeichen2/parkhaus_sued_uk_bonn",
+					"bonn_wahrzeichen2/rheinhotel_dreesen",
+					"bonn_wahrzeichen2/sankt_marien_nordstadt",
+					"bonn_wahrzeichen2/sankt_sebastian_poppelsdorf",
+					"bonn_wahrzeichen2/volkssternwarte",
+					"bonn_wahrzeichen_p2/alte_sternwarte",
+					"bonn_wahrzeichen_p2/alter_zoll",
+					"bonn_wahrzeichen_p2/bahnhof_godesberg",
+					"bonn_wahrzeichen_p2/beethoven_haus",
+					"bonn_wahrzeichen_p2/beethovenhalle",
+					"bonn_wahrzeichen_p2/bundestag",
+					"bonn_wahrzeichen_p2/climate_tower",
+					"bonn_wahrzeichen_p2/haus_der_geschichte",
+					"bonn_wahrzeichen_p2/koblenzer_tor",
+					"bonn_wahrzeichen_p2/konferenzzentrum",
+					"bonn_wahrzeichen_p2/kreuzbergkirche",
+					"bonn_wahrzeichen_p2/kreuzkirche",
+					"bonn_wahrzeichen_p2/kunstmuseum",
+					"bonn_wahrzeichen_p2/michaelskapelle",
+					"bonn_wahrzeichen_p2/museum_koenig",
+					"bonn_wahrzeichen_p2/namen_jesu_kirche",
+					"bonn_wahrzeichen_p2/opernhaus",
+					"bonn_wahrzeichen_p2/palais_schaumburg",
+					"bonn_wahrzeichen_p2/rathaus_godesberg",
+					"bonn_wahrzeichen_p2/rheinpavillon",
+					"bonn_wahrzeichen_p2/rigal_kapelle",
+					"bonn_wahrzeichen_p2/schloss_rigal",
+					"bonn_wahrzeichen_p2/schuermann_bau",
+					"bonn_wahrzeichen_p2/schuermann_bau_ost",
+					"bonn_wahrzeichen_p2/schuermann_bau_sued",
+					"bonn_wahrzeichen_p2/schuermann_bau_west",
+					"bonn_wahrzeichen_p2/sterntor",
+					"bonn_wahrzeichen_p2/telekom_zentrale",
+					"bonn_wahrzeichen_p2/telekom_zentrale_halle",
+					"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_ost",
+					"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_west",
+					"bonn_wahrzeichen_p2/telekom_zentrale_kammbau",
+					"bonn_wahrzeichen_p2/telekom_zentrale_kopfbau",
+					"bonn_wahrzeichen_p2/telekom_zentrale_parkhaus",
+					"bonn_wahrzeichen_p2/telekom_zentrale_riegel",
+					"bonn_wahrzeichen_p2/telekom_zentrale_rundbau",
+					"bonn_wahrzeichen_p2/telekom_zentrale_u_block",
+					"bonn_wahrzeichen_p2/uniklinik_augen",
+					"bonn_wahrzeichen_p2/villa_hammerschmidt"
+				]
+			},
+			"Köln": {
+				"Kirchen": [
+					"koeln_kirchen/gross_st_martin",
+					"koeln_kirchen/koelner_dom",
+					"koeln_kirchen/kolumba",
+					"koeln_kirchen/st_andreas",
+					"koeln_kirchen/st_aposteln",
+					"koeln_kirchen/st_gereon",
+					"koeln_kirchen/st_kunibert",
+					"koeln_kirchen/st_maria_im_kapitol",
+					"koeln_kirchen/st_pantaleon",
+					"koeln_kirchen/st_severin"
+				],
+				"Wahrzeichen": [
+					"koeln_wahrzeichen/colonius",
+					"koeln_wahrzeichen/deutzer_bruecke",
+					"koeln_wahrzeichen/deutzer_hafen_muehlen",
+					"koeln_wahrzeichen/eigelsteintorburg",
+					"koeln_wahrzeichen/hahnentorburg",
+					"koeln_wahrzeichen/hohenzollernbruecke",
+					"koeln_wahrzeichen/koelntriangle",
+					"koeln_wahrzeichen/koelnturm",
+					"koeln_wahrzeichen/kranhaus_mitte",
+					"koeln_wahrzeichen/kranhaus_nord",
+					"koeln_wahrzeichen/kranhaus_sued",
+					"koeln_wahrzeichen/malakoffturm",
+					"koeln_wahrzeichen/rheinseilbahn",
+					"koeln_wahrzeichen/schokoladenmuseum",
+					"koeln_wahrzeichen/seilbahn_kabine",
+					"koeln_wahrzeichen/seilbahn_pylon",
+					"koeln_wahrzeichen/seilbahn_pylon_20",
+					"koeln_wahrzeichen/seilbahn_pylon_30",
+					"koeln_wahrzeichen/seilbahn_pylon_40",
+					"koeln_wahrzeichen/seilbahn_station",
+					"koeln_wahrzeichen/unicenter"
+				]
+			},
+			"Nivo": {
+				"ALTSTADT": [
+					"altstadt/haus_baecker",
+					"altstadt/haus_bar",
+					"altstadt/haus_buch",
+					"altstadt/haus_durchfahrt",
+					"altstadt/haus_erker",
+					"altstadt/haus_fachwerk",
+					"altstadt/haus_hoch",
+					"altstadt/haus_mansard",
+					"altstadt/haus_schmal",
+					"haeuser/stadthaus_laden",
+					"haeuser/stadthaus_wohnen",
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hinterhaus",
+					"hinterhoefe/hof",
+					"industrie/containerstapel",
+					"industrie/portalkran",
+					"oeffentlich/kirche",
+					"oeffentlich/schule",
+					"stadtbauten/gruenderzeit",
+					"stadtbauten/lagerhalle"
+				],
+				"BAHNHOFSVIERTEL": [
+					"bahnhofsviertel/hotel_komet",
+					"bahnhofsviertel/hotel_luna",
+					"bahnhofsviertel/hotel_orbit",
+					"bahnhofsviertel/imbiss_zeile",
+					"bahnhofsviertel/motel",
+					"bahnhofsviertel/pfandhaus",
+					"bahnhofsviertel/spielhalle",
+					"haeuser/stadthaus_laden",
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hinterhaus",
+					"hinterhoefe/hof",
+					"hochhaeuser/hotel_neon",
+					"hochhaeuser/mt_loft",
+					"hochhaeuser/mt_wohn",
+					"oeffentlich/polizei",
+					"oeffentlich/post",
+					"stadtbauten/buero_mittel",
+					"stadtbauten/diner",
+					"stadtbauten/kaufhaus",
+					"stadtbauten/parkhaus",
+					"wahrzeichen/bahnsteige",
+					"wahrzeichen/hauptbahnhof"
+				],
+				"BLECHVIERTEL": [
+					"slums/budenzeile",
+					"slums/container_2",
+					"slums/container_3",
+					"slums/container_4",
+					"slums/garkueche",
+					"slums/huette_anbau",
+					"slums/huette_klein",
+					"slums/huette_laden",
+					"slums/huette_zwei",
+					"slums/marktstand"
+				],
+				"BRUECKENVIERTEL": [
+					"slums/budenzeile",
+					"slums/container_2",
+					"slums/container_3",
+					"slums/container_4",
+					"slums/garkueche",
+					"slums/huette_anbau",
+					"slums/huette_klein",
+					"slums/huette_laden",
+					"slums/huette_zwei",
+					"slums/marktstand"
+				],
+				"INDUSTRIE": [
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hinterhaus",
+					"hinterhoefe/hof",
+					"hinterhoefe/werkhof",
+					"industrie/chemiewerk",
+					"industrie/containerstapel",
+					"industrie/giesserei",
+					"industrie/lkw_umschlag",
+					"industrie/schrottplatz",
+					"industrie/tanklager",
+					"industrie/walzwerk",
+					"oeffentlich/feuerwache",
+					"stadtbauten/halle_kuehl",
+					"stadtbauten/halle_werkstatt",
+					"stadtbauten/lagerhalle",
+					"werkviertel/fabrik_shed",
+					"werkviertel/gasometer",
+					"werkviertel/schornstein",
+					"werkviertel/silos",
+					"werkviertel/umspannwerk"
+				],
+				"INDUSTRIE_OST": [
+					"hinterhoefe/garage_box",
+					"hinterhoefe/werkhof",
+					"industrie/chemiewerk",
+					"industrie/containerstapel",
+					"industrie/giesserei",
+					"industrie/kuehlturm",
+					"industrie/lkw_umschlag",
+					"industrie/schrottplatz",
+					"industrie/tanklager",
+					"industrie/walzwerk",
+					"stadtbauten/halle_kuehl",
+					"stadtbauten/halle_werkstatt",
+					"stadtbauten/lagerhalle",
+					"werkviertel/gasometer",
+					"werkviertel/schornstein",
+					"werkviertel/silos"
+				],
+				"KULTURMEILE": [
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hinterhaus",
+					"hinterhoefe/hof",
+					"kulturmeile/cafe",
+					"kulturmeile/galerie",
+					"kulturmeile/jazzclub",
+					"kulturmeile/kunstschule",
+					"kulturmeile/oper_klein",
+					"kulturmeile/plattenladen",
+					"kulturmeile/rathaus_klein",
+					"kulturmeile/theater",
+					"stadtbauten/buero_mittel",
+					"stadtbauten/diner",
+					"stadtbauten/gruenderzeit",
+					"stadtbauten/kino",
+					"wahrzeichen/bibliothek",
+					"wahrzeichen/konzerthaus",
+					"wahrzeichen/museum"
+				],
+				"SLUMS": [
+					"slums/budenzeile",
+					"slums/container_2",
+					"slums/container_3",
+					"slums/container_4",
+					"slums/garkueche",
+					"slums/huette_anbau",
+					"slums/huette_klein",
+					"slums/huette_laden",
+					"slums/huette_zwei",
+					"slums/marktstand"
+				],
+				"SUEDSTADT": [
+					"haeuser/stadthaus_wohnen",
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hof",
+					"hochhaeuser/mt_loft",
+					"hochhaeuser/mt_wohn",
+					"hochhaeuser/wohnturm",
+					"stadtbauten/supermarkt"
+				],
+				"TÜRMEVIERTEL": [
+					"hochhaeuser/artdeco",
+					"hochhaeuser/buero_glas",
+					"hochhaeuser/hotel_neon",
+					"hochhaeuser/mt_eck",
+					"hochhaeuser/mt_kasten",
+					"hochhaeuser/mt_loft",
+					"hochhaeuser/mt_nadel",
+					"hochhaeuser/mt_scheibe",
+					"hochhaeuser/mt_schmal",
+					"hochhaeuser/mt_stufe",
+					"hochhaeuser/mt_wohn",
+					"hochhaeuser/podium",
+					"hochhaeuser/schlank",
+					"hochhaeuser/versetzt",
+					"hochhaeuser/wohnturm",
+					"oeffentlich/krankenhaus",
+					"stadtbauten/kaufhaus",
+					"wahrzeichen/oper",
+					"wahrzeichen/rathaus",
+					"wolkenkratzer/wk_antenne",
+					"wolkenkratzer/wk_glas",
+					"wolkenkratzer/wk_nadel",
+					"wolkenkratzer/wk_schlank",
+					"wolkenkratzer/wk_staffel",
+					"wolkenkratzer/wk_zwilling"
+				],
+				"VELAHAFEN": [
+					"hinterhoefe/werkhof",
+					"industrie/containerstapel",
+					"industrie/lkw_umschlag",
+					"industrie/portalkran",
+					"stadtbauten/halle_kuehl",
+					"stadtbauten/lagerhalle"
+				],
+				"WEITERE": [
+					"aemter/abendschule",
+					"aemter/arbeitsamt",
+					"aemter/buergeramt",
+					"aemter/maklerbuero",
+					"aemter/notunterkunft",
+					"aemter/suppenkueche",
+					"altstadt/eckhaus_63",
+					"altstadt/eckhaus_90",
+					"arbeit/rack_gang_modul",
+					"arbeit/rechenzentrum",
+					"arbeit/waschsalon",
+					"arbeit/wertstoffhof",
+					"arbeit/windkraftanlage",
+					"bahnhofsviertel/taxistand",
+					"bahnhofsviertel/ubahn_eingang",
+					"broadway/insel_flach",
+					"broadway/insel_flach_l",
+					"broadway/insel_flach_s",
+					"broadway/insel_flach_s_l",
+					"broadway/insel_keil_l",
+					"broadway/insel_keil_l_l",
+					"broadway/insel_keil_m",
+					"broadway/insel_keil_m_l",
+					"broadway/insel_keil_s",
+					"broadway/insel_keil_s_l",
+					"broadway/insel_spitze_a",
+					"broadway/insel_spitze_a_l",
+					"broadway/insel_spitze_b",
+					"broadway/insel_spitze_b_l",
+					"broadway/insel_spitze_c",
+					"broadway/insel_spitze_c_l",
+					"broadway/insel_spitze_d",
+					"broadway/insel_spitze_d_l",
+					"broadway/insel_spitze_e",
+					"broadway/insel_spitze_e_l",
+					"broadway/insel_spitze_f",
+					"broadway/insel_spitze_f_l",
+					"broadway/insel_trapez_l",
+					"broadway/insel_trapez_l_l",
+					"broadway/insel_trapez_m",
+					"broadway/insel_trapez_m_l",
+					"broadway/insel_trapez_ms",
+					"broadway/insel_trapez_ms_l",
+					"broadway/insel_trapez_s",
+					"broadway/insel_trapez_s_l",
+					"broadway/werbetafel_10x6",
+					"broadway/werbetafel_16x9",
+					"broadway/werbetafel_24x12",
+					"broadway/werbetafel_6x4",
+					"bruecke/velabruecke",
+					"campus/campus_tor",
+					"campus/hoersaal",
+					"campus/institut",
+					"campus/mensa",
+					"campus/wohnheim",
+					"chinatown/dimsum",
+					"chinatown/kraeuterladen",
+					"chinatown/laternenkette",
+					"chinatown/marktzeile",
+					"chinatown/pagodenhaus",
+					"chinatown/pagodenhaus_hoch",
+					"chinatown/paifang",
+					"chinatown/teehaus",
+					"chinatown/wohnhaus_schilder",
+					"fahrzeughandel/autohaus",
+					"fahrzeughandel/gebrauchtwagenplatz",
+					"fahrzeughandel/schrottplatz",
+					"fahrzeughandel/werkstatt",
+					"freizeit/bowlingcenter",
+					"freizeit/boxhalle",
+					"freizeit/fitnessstudio",
+					"freizeit/hallenbad",
+					"freizeit/spielhalle",
+					"haeuser/bungalow_modern",
+					"haeuser/flachbau_backstein",
+					"haeuser/flachbau_holz",
+					"haeuser/flachbau_neon",
+					"haeuser/holzhaus_klein",
+					"haeuser/landhaus_holz",
+					"haeuser/landhaus_stein",
+					"haeuser/reihenhaus2_1",
+					"haeuser/reihenhaus2_2",
+					"haeuser/reihenhaus2_3",
+					"haeuser/reihenhaus2_4",
+					"haeuser/reihenhaus3_1",
+					"haeuser/reihenhaus3_2",
+					"haeuser/reihenhaus3_3",
+					"haeuser/reihenhaus3_4",
+					"haeuser/reihenhaus5_1",
+					"haeuser/reihenhaus5_2",
+					"haeuser/reihenhaus5_3",
+					"haeuser/reihenhaus_1",
+					"haeuser/reihenhaus_2",
+					"haeuser/reihenhaus_3",
+					"haeuser/reihenhaus_4",
+					"haeuser/veranda_backstein",
+					"haeuser/veranda_holz",
+					"haeuser/vorstadt_garage",
+					"haeuser/vorstadt_wintergarten",
+					"hafen/container_20",
+					"hafen/container_40",
+					"hafen/container_40_kuehl",
+					"hafen/fischmarkt",
+					"hafen/hafenkran",
+					"hafen/hafenmeisterei",
+					"hafen/kai_modul",
+					"hafen/kuehlhaus",
+					"hafen/lagerhaus",
+					"hafen/schmuggelboot",
+					"industrie/ladekai",
+					"industrie/rohrbruecke",
+					"industrie/werkstor",
+					"justiz/bank",
+					"justiz/gefaengnis_besucherraum",
+					"justiz/gefaengnis_hof_gewichte",
+					"justiz/gefaengnis_hof_sport",
+					"justiz/gefaengnis_kantine",
+					"justiz/gefaengnis_mauer",
+					"justiz/gefaengnis_mauer_turm",
+					"justiz/gefaengnis_tor",
+					"justiz/gefaengnis_werkstatt",
+					"justiz/gericht",
+					"justiz/juwelier",
+					"justiz/pfandhaus",
+					"justiz/polizeiwache",
+					"justiz/zellenblock",
+					"koreatown/bbq",
+					"koreatown/hanok_tor",
+					"koreatown/kosmetik",
+					"koreatown/noraebang",
+					"koreatown/pc_bang",
+					"koreatown/wohnturm",
+					"laeden/elektronik",
+					"laeden/friseur",
+					"laeden/kleidung_billig",
+					"laeden/kleidung_luxus",
+					"laeden/kleidung_solide",
+					"laeden/moebelhaus",
+					"laeden/tattoo_studio",
+					"little_italy/gelateria",
+					"little_italy/kirche_klein",
+					"little_italy/lichterkette_strasse",
+					"little_italy/pizzeria",
+					"little_italy/tenement_breit",
+					"little_italy/tenement_eck",
+					"little_italy/tenement_schmal",
+					"little_italy/trattoria",
+					"oeffentlich/kirche_2",
+					"stadtbauten/altbau_eck",
+					"stadtbauten/buero_flach",
+					"stadtbauten/tankstelle",
+					"unterwelt/faelscher_hinterzimmer",
+					"unterwelt/hehlerlager",
+					"unterwelt/versteck_garage",
+					"unterwelt/wettbuero",
+					"vergnuegen/bowling",
+					"vergnuegen/cocktailbar",
+					"vergnuegen/karaoke",
+					"vergnuegen/nachtclub",
+					"vergnuegen/variete",
+					"villen/bootshaus",
+					"villen/villa_artdeco",
+					"villen/villa_backstein",
+					"villen/villa_lodge",
+					"villen/villa_modern",
+					"wahrzeichen/broadway_bruecke",
+					"weltwahrzeichen/himmelsspindel",
+					"weltwahrzeichen/lumenbluete",
+					"weltwahrzeichen/lumenwaechterin",
+					"weltwahrzeichen/sternentor"
+				],
+				"WOHNBLOCKS": [
+					"haeuser/stadthaus_wohnen",
+					"hinterhoefe/garage_box",
+					"hinterhoefe/hof",
+					"hochhaeuser/mt_loft",
+					"hochhaeuser/mt_wohn",
+					"hochhaeuser/wohnturm",
+					"stadtbauten/supermarkt"
+				]
+			}
+		},
+		"home": "Nivo",
+		"models": {
+			"aemter/abendschule": {
+				"height": 7.25,
+				"rect": [
+					-7.5,
+					-6.0,
+					15.0,
+					12.5
+				]
+			},
+			"aemter/arbeitsamt": {
+				"height": 7.25,
+				"rect": [
+					-8.0,
+					-6.5,
+					16.0,
+					13.5
+				]
+			},
+			"aemter/buergeramt": {
+				"height": 7.25,
+				"rect": [
+					-9.0,
+					-7.0,
+					18.0,
+					14.5
+				]
+			},
+			"aemter/maklerbuero": {
+				"height": 7.25,
+				"rect": [
+					-5.5,
+					-4.5,
+					11.0,
+					9.5
+				]
+			},
+			"aemter/notunterkunft": {
+				"height": 6.75,
+				"rect": [
+					-8.0,
+					-7.0,
+					16.0,
+					14.5
+				]
+			},
+			"aemter/suppenkueche": {
+				"height": 6.75,
+				"rect": [
+					-7.0,
+					-6.5,
+					14.0,
+					13.5
+				]
+			},
+			"altstadt/eckhaus_63": {
+				"height": 15.25,
+				"rect": [
+					-5.0,
+					-5.0,
+					10.0,
+					10.5
+				]
+			},
+			"altstadt/eckhaus_90": {
+				"height": 19.5,
+				"rect": [
+					-4.57,
+					-4.62,
+					9.14,
+					10.19
+				]
+			},
+			"altstadt/haus_baecker": {
+				"height": 15.75,
+				"rect": [
+					-3.0,
+					-4.87,
+					6.0,
+					10.49
+				]
+			},
+			"altstadt/haus_bar": {
+				"height": 12.25,
+				"rect": [
+					-2.5,
+					-4.37,
+					5.0,
+					9.38
+				]
+			},
+			"altstadt/haus_buch": {
+				"height": 19.75,
+				"rect": [
+					-3.5,
+					-5.37,
+					7.0,
+					11.49
+				]
+			},
+			"altstadt/haus_durchfahrt": {
+				"height": 15.25,
+				"rect": [
+					-4.5,
+					-5.25,
+					9.0,
+					11.49
+				]
+			},
+			"altstadt/haus_erker": {
+				"height": 20.25,
+				"rect": [
+					-4.0,
+					-5.87,
+					8.0,
+					12.49
+				]
+			},
+			"altstadt/haus_fachwerk": {
+				"height": 12.25,
+				"rect": [
+					-3.0,
+					-4.37,
+					6.0,
+					9.49
+				]
+			},
+			"altstadt/haus_hoch": {
+				"height": 21.25,
+				"rect": [
+					-4.5,
+					-6.37,
+					9.0,
+					13.38
+				]
+			},
+			"altstadt/haus_mansard": {
+				"height": 15.25,
+				"rect": [
+					-4.0,
+					-5.37,
+					8.0,
+					11.38
+				]
+			},
+			"altstadt/haus_schmal": {
+				"height": 18.25,
+				"rect": [
+					-2.5,
+					-5.25,
+					5.0,
+					11.25
+				]
+			},
+			"arbeit/rack_gang_modul": {
+				"height": 3.25,
+				"rect": [
+					-3.0,
+					-6.0,
+					6.0,
+					12.0
+				]
+			},
+			"arbeit/rechenzentrum": {
+				"height": 6.75,
+				"rect": [
+					-12.0,
+					-8.5,
+					24.0,
+					17.5
+				]
+			},
+			"arbeit/waschsalon": {
+				"height": 7.25,
+				"rect": [
+					-6.0,
+					-5.0,
+					12.0,
+					10.5
+				]
+			},
+			"arbeit/wertstoffhof": {
+				"height": 3.5,
+				"rect": [
+					-12.5,
+					-10.0,
+					25.0,
+					20.0
+				]
+			},
+			"arbeit/windkraftanlage": {
+				"height": 85.5,
+				"rect": [
+					-19.5,
+					-4.87,
+					39.0,
+					9.75
+				]
+			},
+			"bahnhofsviertel/hotel_komet": {
+				"height": 48.25,
+				"rect": [
+					-7.25,
+					-5.75,
+					14.5,
+					14.25
+				]
+			},
+			"bahnhofsviertel/hotel_luna": {
+				"height": 33.25,
+				"rect": [
+					-7.25,
+					-5.75,
+					14.5,
+					14.25
+				]
+			},
+			"bahnhofsviertel/hotel_orbit": {
+				"height": 44.25,
+				"rect": [
+					-7.25,
+					-5.75,
+					14.5,
+					14.25
+				]
+			},
+			"bahnhofsviertel/imbiss_zeile": {
+				"height": 4.5,
+				"rect": [
+					-4.5,
+					-2.0,
+					9.0,
+					4.0
+				]
+			},
+			"bahnhofsviertel/motel": {
+				"height": 15.0,
+				"rect": [
+					-15.38,
+					-3.75,
+					30.75,
+					10.25
+				]
+			},
+			"bahnhofsviertel/pfandhaus": {
+				"height": 12.25,
+				"rect": [
+					-3.75,
+					-4.12,
+					7.5,
+					10.24
+				]
+			},
+			"bahnhofsviertel/spielhalle": {
+				"height": 8.5,
+				"rect": [
+					-8.25,
+					-5.0,
+					16.5,
+					12.25
+				]
+			},
+			"bahnhofsviertel/taxistand": {
+				"height": 5.25,
+				"rect": [
+					-6.0,
+					-1.87,
+					12.0,
+					3.75
+				]
+			},
+			"bahnhofsviertel/ubahn_eingang": {
+				"height": 9.0,
+				"rect": [
+					-2.87,
+					-4.25,
+					5.63,
+					8.37
+				]
+			},
+			"bonn_kirchen/beispiel_gross": {
+				"height": 55.25,
+				"rect": [
+					-19.12,
+					-13.25,
+					38.25,
+					26.5
+				]
+			},
+			"bonn_kirchen/beispiel_klein": {
+				"height": 18.25,
+				"rect": [
+					-9.5,
+					-5.75,
+					19.0,
+					11.5
+				]
+			},
+			"bonn_kirchen/gross_chor": {
+				"height": 15.75,
+				"rect": [
+					-3.5,
+					-6.0,
+					7.0,
+					12.0
+				]
+			},
+			"bonn_kirchen/gross_joch_350": {
+				"height": 23.0,
+				"rect": [
+					-1.75,
+					-13.25,
+					3.5,
+					26.5
+				]
+			},
+			"bonn_kirchen/gross_joch_400": {
+				"height": 23.0,
+				"rect": [
+					-2.0,
+					-13.25,
+					4.0,
+					26.5
+				]
+			},
+			"bonn_kirchen/gross_joch_450": {
+				"height": 23.0,
+				"rect": [
+					-2.25,
+					-13.25,
+					4.5,
+					26.5
+				]
+			},
+			"bonn_kirchen/gross_ostgiebel": {
+				"height": 23.0,
+				"rect": [
+					-0.62,
+					-12.5,
+					1.25,
+					25.0
+				]
+			},
+			"bonn_kirchen/gross_westbau": {
+				"height": 55.25,
+				"rect": [
+					-4.75,
+					-12.5,
+					9.5,
+					25.0
+				]
+			},
+			"bonn_kirchen/klein_chor": {
+				"height": 9.0,
+				"rect": [
+					-2.62,
+					-3.75,
+					5.25,
+					7.5
+				]
+			},
+			"bonn_kirchen/klein_joch_350": {
+				"height": 11.5,
+				"rect": [
+					-1.75,
+					-5.75,
+					3.5,
+					11.5
+				]
+			},
+			"bonn_kirchen/klein_joch_400": {
+				"height": 11.5,
+				"rect": [
+					-2.0,
+					-5.75,
+					4.0,
+					11.5
+				]
+			},
+			"bonn_kirchen/klein_joch_450": {
+				"height": 11.5,
+				"rect": [
+					-2.25,
+					-5.75,
+					4.5,
+					11.5
+				]
+			},
+			"bonn_kirchen/klein_joch_dachreiter": {
+				"height": 18.25,
+				"rect": [
+					-2.0,
+					-5.75,
+					4.0,
+					11.5
+				]
+			},
+			"bonn_kirchen/klein_westgiebel": {
+				"height": 11.5,
+				"rect": [
+					-0.87,
+					-5.75,
+					1.75,
+					11.5
+				]
+			},
+			"bonn_kleinbau/carport": {
+				"height": 3.0,
+				"rect": [
+					-1.75,
+					-2.75,
+					3.5,
+					5.5
+				]
+			},
+			"bonn_kleinbau/garage": {
+				"height": 3.0,
+				"rect": [
+					-1.5,
+					-4.25,
+					3.0,
+					8.5
+				]
+			},
+			"bonn_kleinbau/garagenzeile_ende": {
+				"height": 2.75,
+				"rect": [
+					-0.12,
+					-3.12,
+					0.25,
+					6.25
+				]
+			},
+			"bonn_kleinbau/garagenzeile_modul": {
+				"height": 2.75,
+				"rect": [
+					-1.5,
+					-3.25,
+					3.0,
+					6.5
+				]
+			},
+			"bonn_kleinbau/gewaechshaus": {
+				"height": 2.75,
+				"rect": [
+					-1.5,
+					-1.0,
+					3.0,
+					2.0
+				]
+			},
+			"bonn_kleinbau/kiosk": {
+				"height": 2.75,
+				"rect": [
+					-1.75,
+					-2.12,
+					3.5,
+					4.25
+				]
+			},
+			"bonn_kleinbau/muellhaus": {
+				"height": 2.0,
+				"rect": [
+					-1.75,
+					-1.0,
+					3.5,
+					2.0
+				]
+			},
+			"bonn_kleinbau/schuppen": {
+				"height": 3.0,
+				"rect": [
+					-1.5,
+					-1.37,
+					3.0,
+					2.75
+				]
+			},
+			"bonn_kleinbau/trafohaus": {
+				"height": 3.0,
+				"rect": [
+					-1.5,
+					-1.5,
+					3.0,
+					3.0
+				]
+			},
+			"bonn_kleinbau/wartehaeuschen": {
+				"height": 4.0,
+				"rect": [
+					-1.87,
+					-1.0,
+					3.75,
+					2.0
+				]
+			},
+			"bonn_villen/villa_backstein": {
+				"height": 20.75,
+				"rect": [
+					-10.0,
+					-10.25,
+					20.0,
+					20.5
+				]
+			},
+			"bonn_villen/villa_ocker": {
+				"height": 20.75,
+				"rect": [
+					-10.0,
+					-10.25,
+					20.0,
+					20.5
+				]
+			},
+			"bonn_villen/villa_putz": {
+				"height": 20.75,
+				"rect": [
+					-10.0,
+					-10.25,
+					20.0,
+					20.5
+				]
+			},
+			"bonn_wahrzeichen/altes_rathaus": {
+				"height": 21.75,
+				"rect": [
+					-20.5,
+					-8.37,
+					41.0,
+					24.0
+				]
+			},
+			"bonn_wahrzeichen/bundeskunsthalle": {
+				"height": 26.25,
+				"rect": [
+					-48.5,
+					-51.62,
+					97.0,
+					103.88
+				]
+			},
+			"bonn_wahrzeichen/godesburg": {
+				"height": 14.0,
+				"rect": [
+					-26.12,
+					-35.25,
+					52.25,
+					70.5
+				]
+			},
+			"bonn_wahrzeichen/godesburg_bergfried": {
+				"height": 36.5,
+				"rect": [
+					-5.75,
+					-5.75,
+					11.5,
+					11.5
+				]
+			},
+			"bonn_wahrzeichen/hauptbahnhof": {
+				"height": 15.5,
+				"rect": [
+					-46.25,
+					-12.12,
+					92.5,
+					24.88
+				]
+			},
+			"bonn_wahrzeichen/kurfuerstliches_schloss": {
+				"height": 38.75,
+				"rect": [
+					-115.37,
+					-7.75,
+					230.75,
+					16.88
+				]
+			},
+			"bonn_wahrzeichen/langer_eugen": {
+				"height": 110.0,
+				"rect": [
+					-27.37,
+					-11.5,
+					54.63,
+					33.0
+				]
+			},
+			"bonn_wahrzeichen/muenster": {
+				"height": 81.75,
+				"rect": [
+					-39.37,
+					-18.62,
+					77.88,
+					37.25
+				]
+			},
+			"bonn_wahrzeichen/poppelsdorfer_schloss": {
+				"height": 23.25,
+				"rect": [
+					-35.5,
+					-36.0,
+					71.0,
+					72.13
+				]
+			},
+			"bonn_wahrzeichen/post_tower": {
+				"height": 162.25,
+				"rect": [
+					-43.87,
+					-19.75,
+					87.75,
+					43.25
+				]
+			},
+			"bonn_wahrzeichen/redoute": {
+				"height": 17.25,
+				"rect": [
+					-17.12,
+					-14.12,
+					35.38,
+					28.25
+				]
+			},
+			"bonn_wahrzeichen/stadthalle_godesberg": {
+				"height": 13.25,
+				"rect": [
+					-43.0,
+					-53.0,
+					86.0,
+					105.88
+				]
+			},
+			"bonn_wahrzeichen/stadthaus": {
+				"height": 83.25,
+				"rect": [
+					-48.87,
+					1.63,
+					97.75,
+					27.88
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_1133017465": {
+				"height": 18.5,
+				"rect": [
+					-37.37,
+					35.63,
+					75.88,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_114250702": {
+				"height": 18.5,
+				"rect": [
+					-45.62,
+					59.38,
+					92.13,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_114250703": {
+				"height": 18.75,
+				"rect": [
+					-38.62,
+					44.63,
+					78.38,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_114252627": {
+				"height": 18.5,
+				"rect": [
+					-29.37,
+					34.13,
+					59.63,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_165433340": {
+				"height": 24.0,
+				"rect": [
+					-31.12,
+					16.38,
+					63.38,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_473850853": {
+				"height": 18.75,
+				"rect": [
+					-43.37,
+					54.13,
+					87.63,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_51756006": {
+				"height": 28.0,
+				"rect": [
+					-25.62,
+					62.13,
+					52.63,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_bau_803014741": {
+				"height": 21.0,
+				"rect": [
+					-16.37,
+					39.63,
+					33.88,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_hauptgebaeude": {
+				"height": 26.25,
+				"rect": [
+					-80.62,
+					113.38,
+					162.5,
+					26.0
+				]
+			},
+			"bonn_wahrzeichen/uniklinikum_inz": {
+				"height": 36.75,
+				"rect": [
+					-28.87,
+					29.63,
+					59.13,
+					0.0
+				]
+			},
+			"bonn_wahrzeichen2/akademisches_kunstmuseum": {
+				"height": 13.25,
+				"rect": [
+					-32.62,
+					-30.5,
+					65.25,
+					62.5
+				]
+			},
+			"bonn_wahrzeichen2/altes_stadthaus": {
+				"height": 21.0,
+				"rect": [
+					-46.5,
+					-19.87,
+					93.0,
+					41.25
+				]
+			},
+			"bonn_wahrzeichen2/arithmeum": {
+				"height": 21.5,
+				"rect": [
+					-30.87,
+					-8.12,
+					61.75,
+					18.0
+				]
+			},
+			"bonn_wahrzeichen2/bismarckturm_bad_godesberg": {
+				"height": 21.0,
+				"rect": [
+					-5.0,
+					-4.12,
+					10.0,
+					9.75
+				]
+			},
+			"bonn_wahrzeichen2/burg_endenich": {
+				"height": 12.75,
+				"rect": [
+					-20.0,
+					-17.87,
+					40.0,
+					37.25
+				]
+			},
+			"bonn_wahrzeichen2/haus_carstanjen": {
+				"height": 22.5,
+				"rect": [
+					-68.25,
+					-32.25,
+					136.5,
+					66.25
+				]
+			},
+			"bonn_wahrzeichen2/kanzlerbungalow": {
+				"height": 4.25,
+				"rect": [
+					-23.12,
+					-17.25,
+					46.25,
+					36.25
+				]
+			},
+			"bonn_wahrzeichen2/lvr_landesmuseum_bonn": {
+				"height": 24.0,
+				"rect": [
+					-25.87,
+					-22.75,
+					51.75,
+					47.25
+				]
+			},
+			"bonn_wahrzeichen2/parkhaus_sued_uk_bonn": {
+				"height": 18.0,
+				"rect": [
+					-40.5,
+					-17.5,
+					81.0,
+					36.75
+				]
+			},
+			"bonn_wahrzeichen2/rheinhotel_dreesen": {
+				"height": 27.25,
+				"rect": [
+					-27.87,
+					-15.87,
+					55.75,
+					33.25
+				]
+			},
+			"bonn_wahrzeichen2/sankt_marien_nordstadt": {
+				"height": 73.0,
+				"rect": [
+					-29.12,
+					-11.62,
+					58.25,
+					24.75
+				]
+			},
+			"bonn_wahrzeichen2/sankt_sebastian_poppelsdorf": {
+				"height": 62.5,
+				"rect": [
+					-25.25,
+					-16.5,
+					50.5,
+					34.5
+				]
+			},
+			"bonn_wahrzeichen2/volkssternwarte": {
+				"height": 12.0,
+				"rect": [
+					-6.75,
+					-4.12,
+					13.5,
+					9.75
+				]
+			},
+			"bonn_wahrzeichen_p2/alte_sternwarte": {
+				"height": 21.25,
+				"rect": [
+					-25.12,
+					-15.5,
+					49.88,
+					33.38
+				]
+			},
+			"bonn_wahrzeichen_p2/alter_zoll": {
+				"height": 16.75,
+				"rect": [
+					-7.25,
+					-26.0,
+					15.13,
+					56.38
+				]
+			},
+			"bonn_wahrzeichen_p2/bahnhof_godesberg": {
+				"height": 17.25,
+				"rect": [
+					-15.37,
+					-27.0,
+					24.63,
+					54.0
+				]
+			},
+			"bonn_wahrzeichen_p2/beethoven_haus": {
+				"height": 14.75,
+				"rect": [
+					-4.37,
+					-13.12,
+					6.88,
+					25.38
+				]
+			},
+			"bonn_wahrzeichen_p2/beethovenhalle": {
+				"height": 28.0,
+				"rect": [
+					-60.87,
+					-58.87,
+					114.88,
+					102.88
+				]
+			},
+			"bonn_wahrzeichen_p2/bundestag": {
+				"height": 32.5,
+				"rect": [
+					-71.0,
+					-44.0,
+					152.13,
+					121.88
+				]
+			},
+			"bonn_wahrzeichen_p2/climate_tower": {
+				"height": 67.5,
+				"rect": [
+					-17.0,
+					-13.37,
+					34.0,
+					25.38
+				]
+			},
+			"bonn_wahrzeichen_p2/haus_der_geschichte": {
+				"height": 21.0,
+				"rect": [
+					-63.87,
+					-25.75,
+					125.88,
+					85.63
+				]
+			},
+			"bonn_wahrzeichen_p2/koblenzer_tor": {
+				"height": 23.75,
+				"rect": [
+					-10.0,
+					-11.25,
+					20.0,
+					22.5
+				]
+			},
+			"bonn_wahrzeichen_p2/konferenzzentrum": {
+				"height": 28.0,
+				"rect": [
+					-51.12,
+					-47.0,
+					70.63,
+					94.63
+				]
+			},
+			"bonn_wahrzeichen_p2/kreuzbergkirche": {
+				"height": 29.0,
+				"rect": [
+					-32.12,
+					-10.12,
+					56.13,
+					17.38
+				]
+			},
+			"bonn_wahrzeichen_p2/kreuzkirche": {
+				"height": 72.0,
+				"rect": [
+					-26.0,
+					-17.25,
+					53.38,
+					36.38
+				]
+			},
+			"bonn_wahrzeichen_p2/kunstmuseum": {
+				"height": 15.0,
+				"rect": [
+					-72.12,
+					-51.87,
+					102.13,
+					92.63
+				]
+			},
+			"bonn_wahrzeichen_p2/michaelskapelle": {
+				"height": 17.5,
+				"rect": [
+					-6.37,
+					-11.12,
+					12.63,
+					20.88
+				]
+			},
+			"bonn_wahrzeichen_p2/museum_koenig": {
+				"height": 26.5,
+				"rect": [
+					-35.5,
+					-47.5,
+					91.38,
+					94.5
+				]
+			},
+			"bonn_wahrzeichen_p2/namen_jesu_kirche": {
+				"height": 50.5,
+				"rect": [
+					-17.25,
+					-16.25,
+					34.5,
+					37.38
+				]
+			},
+			"bonn_wahrzeichen_p2/opernhaus": {
+				"height": 31.0,
+				"rect": [
+					-58.87,
+					-37.0,
+					91.88,
+					82.88
+				]
+			},
+			"bonn_wahrzeichen_p2/palais_schaumburg": {
+				"height": 26.0,
+				"rect": [
+					-22.25,
+					-14.25,
+					51.38,
+					34.38
+				]
+			},
+			"bonn_wahrzeichen_p2/rathaus_godesberg": {
+				"height": 17.0,
+				"rect": [
+					-6.87,
+					-36.37,
+					14.57,
+					68.88
+				]
+			},
+			"bonn_wahrzeichen_p2/rheinpavillon": {
+				"height": 6.5,
+				"rect": [
+					-7.0,
+					-11.75,
+					19.38,
+					24.5
+				]
+			},
+			"bonn_wahrzeichen_p2/rigal_kapelle": {
+				"height": 16.0,
+				"rect": [
+					-11.87,
+					-8.25,
+					17.63,
+					16.5
+				]
+			},
+			"bonn_wahrzeichen_p2/schloss_rigal": {
+				"height": 15.5,
+				"rect": [
+					-11.0,
+					-20.0,
+					22.25,
+					43.13
+				]
+			},
+			"bonn_wahrzeichen_p2/schuermann_bau": {
+				"height": 24.5,
+				"rect": [
+					-37.0,
+					-169.37,
+					74.0,
+					338.75
+				]
+			},
+			"bonn_wahrzeichen_p2/schuermann_bau_ost": {
+				"height": 17.5,
+				"rect": [
+					-11.75,
+					-86.75,
+					23.63,
+					173.5
+				]
+			},
+			"bonn_wahrzeichen_p2/schuermann_bau_sued": {
+				"height": 18.5,
+				"rect": [
+					-20.0,
+					-67.12,
+					40.0,
+					134.13
+				]
+			},
+			"bonn_wahrzeichen_p2/schuermann_bau_west": {
+				"height": 24.5,
+				"rect": [
+					-25.0,
+					-169.37,
+					50.13,
+					338.63
+				]
+			},
+			"bonn_wahrzeichen_p2/sterntor": {
+				"height": 13.25,
+				"rect": [
+					-14.87,
+					-3.62,
+					27.38,
+					6.88
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale": {
+				"height": 40.0,
+				"rect": [
+					-199.0,
+					-132.62,
+					398.0,
+					265.25
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_halle": {
+				"height": 13.25,
+				"rect": [
+					-12.5,
+					-90.0,
+					25.0,
+					180.0
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_ost": {
+				"height": 21.0,
+				"rect": [
+					-45.0,
+					-30.12,
+					90.0,
+					60.13
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_west": {
+				"height": 21.0,
+				"rect": [
+					-45.0,
+					-30.12,
+					90.0,
+					60.13
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_kammbau": {
+				"height": 26.0,
+				"rect": [
+					-96.0,
+					-45.0,
+					192.0,
+					90.0
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_kopfbau": {
+				"height": 40.0,
+				"rect": [
+					-51.5,
+					-65.75,
+					103.13,
+					131.5
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_parkhaus": {
+				"height": 12.5,
+				"rect": [
+					-12.0,
+					-64.0,
+					24.13,
+					128.0
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_riegel": {
+				"height": 13.0,
+				"rect": [
+					-40.0,
+					-25.0,
+					80.0,
+					50.0
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_rundbau": {
+				"height": 13.0,
+				"rect": [
+					-18.0,
+					-18.12,
+					36.13,
+					36.13
+				]
+			},
+			"bonn_wahrzeichen_p2/telekom_zentrale_u_block": {
+				"height": 21.0,
+				"rect": [
+					-45.0,
+					-30.12,
+					90.0,
+					60.13
+				]
+			},
+			"bonn_wahrzeichen_p2/uniklinik_augen": {
+				"height": 18.25,
+				"rect": [
+					-112.62,
+					-63.0,
+					130.13,
+					131.38
+				]
+			},
+			"bonn_wahrzeichen_p2/villa_hammerschmidt": {
+				"height": 21.75,
+				"rect": [
+					-33.0,
+					-29.87,
+					66.5,
+					45.13
+				]
+			},
+			"broadway/insel_flach": {
+				"height": 17.5,
+				"rect": [
+					-2.0,
+					-26.5,
+					11.0,
+					16.5
+				]
+			},
+			"broadway/insel_flach_l": {
+				"height": 17.5,
+				"rect": [
+					-2.0,
+					10.0,
+					11.0,
+					16.5
+				]
+			},
+			"broadway/insel_flach_s": {
+				"height": 12.5,
+				"rect": [
+					-2.0,
+					-18.0,
+					4.0,
+					18.0
+				]
+			},
+			"broadway/insel_flach_s_l": {
+				"height": 12.5,
+				"rect": [
+					-2.0,
+					0.0,
+					4.0,
+					18.0
+				]
+			},
+			"broadway/insel_keil_l": {
+				"height": 125.0,
+				"rect": [
+					-1.87,
+					-33.25,
+					12.38,
+					24.13
+				]
+			},
+			"broadway/insel_keil_l_l": {
+				"height": 125.0,
+				"rect": [
+					-1.87,
+					9.13,
+					12.38,
+					24.13
+				]
+			},
+			"broadway/insel_keil_m": {
+				"height": 70.0,
+				"rect": [
+					-1.87,
+					-33.25,
+					12.38,
+					23.25
+				]
+			},
+			"broadway/insel_keil_m_l": {
+				"height": 70.0,
+				"rect": [
+					-1.87,
+					10.0,
+					12.38,
+					23.25
+				]
+			},
+			"broadway/insel_keil_s": {
+				"height": 45.0,
+				"rect": [
+					-2.0,
+					-26.5,
+					11.0,
+					16.5
+				]
+			},
+			"broadway/insel_keil_s_l": {
+				"height": 45.0,
+				"rect": [
+					-2.0,
+					10.0,
+					11.0,
+					16.5
+				]
+			},
+			"broadway/insel_spitze_a": {
+				"height": 30.0,
+				"rect": [
+					0.0,
+					-21.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_a_l": {
+				"height": 30.0,
+				"rect": [
+					0.0,
+					10.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_b": {
+				"height": 20.0,
+				"rect": [
+					0.0,
+					-21.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_b_l": {
+				"height": 20.0,
+				"rect": [
+					0.0,
+					10.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_c": {
+				"height": 40.0,
+				"rect": [
+					0.0,
+					-21.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_c_l": {
+				"height": 40.0,
+				"rect": [
+					0.0,
+					10.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_d": {
+				"height": 16.0,
+				"rect": [
+					0.0,
+					-21.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_d_l": {
+				"height": 16.0,
+				"rect": [
+					0.0,
+					10.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_e": {
+				"height": 24.0,
+				"rect": [
+					0.0,
+					-20.5,
+					9.5,
+					10.0
+				]
+			},
+			"broadway/insel_spitze_e_l": {
+				"height": 24.0,
+				"rect": [
+					0.0,
+					10.5,
+					9.5,
+					10.0
+				]
+			},
+			"broadway/insel_spitze_f": {
+				"height": 12.25,
+				"rect": [
+					0.0,
+					-21.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_spitze_f_l": {
+				"height": 12.25,
+				"rect": [
+					0.0,
+					10.0,
+					10.25,
+					11.0
+				]
+			},
+			"broadway/insel_trapez_l": {
+				"height": 100.5,
+				"rect": [
+					-2.0,
+					-33.25,
+					22.12,
+					39.75
+				]
+			},
+			"broadway/insel_trapez_l_l": {
+				"height": 100.5,
+				"rect": [
+					-2.0,
+					-6.5,
+					22.12,
+					39.75
+				]
+			},
+			"broadway/insel_trapez_m": {
+				"height": 66.5,
+				"rect": [
+					-1.87,
+					-33.25,
+					22.0,
+					39.75
+				]
+			},
+			"broadway/insel_trapez_m_l": {
+				"height": 66.5,
+				"rect": [
+					-1.87,
+					-6.5,
+					22.0,
+					39.75
+				]
+			},
+			"broadway/insel_trapez_ms": {
+				"height": 81.5,
+				"rect": [
+					-2.0,
+					-28.75,
+					21.23,
+					35.25
+				]
+			},
+			"broadway/insel_trapez_ms_l": {
+				"height": 81.5,
+				"rect": [
+					-2.0,
+					-6.5,
+					21.23,
+					35.25
+				]
+			},
+			"broadway/insel_trapez_s": {
+				"height": 40.0,
+				"rect": [
+					-2.0,
+					-22.0,
+					19.89,
+					28.5
+				]
+			},
+			"broadway/insel_trapez_s_l": {
+				"height": 40.0,
+				"rect": [
+					-2.0,
+					-6.5,
+					19.89,
+					28.5
+				]
+			},
+			"broadway/werbetafel_10x6": {
+				"height": 6.0,
+				"rect": [
+					-5.0,
+					-0.3,
+					10.0,
+					0.3
+				]
+			},
+			"broadway/werbetafel_16x9": {
+				"height": 9.0,
+				"rect": [
+					-8.0,
+					-0.3,
+					16.0,
+					0.3
+				]
+			},
+			"broadway/werbetafel_24x12": {
+				"height": 12.0,
+				"rect": [
+					-12.0,
+					-0.3,
+					24.0,
+					0.3
+				]
+			},
+			"broadway/werbetafel_6x4": {
+				"height": 4.0,
+				"rect": [
+					-3.0,
+					-0.3,
+					6.0,
+					0.3
+				]
+			},
+			"bruecke/velabruecke": {
+				"height": 100.5,
+				"rect": [
+					-120.0,
+					-28.0,
+					240.0,
+					66.0
+				]
+			},
+			"campus/campus_tor": {
+				"height": 24.5,
+				"rect": [
+					-8.25,
+					-3.37,
+					16.5,
+					6.75
+				]
+			},
+			"campus/hoersaal": {
+				"height": 15.75,
+				"rect": [
+					-12.0,
+					-13.37,
+					24.0,
+					27.49
+				]
+			},
+			"campus/institut": {
+				"height": 15.75,
+				"rect": [
+					-10.0,
+					-7.25,
+					20.0,
+					15.49
+				]
+			},
+			"campus/mensa": {
+				"height": 9.25,
+				"rect": [
+					-11.0,
+					-8.5,
+					22.0,
+					17.5
+				]
+			},
+			"campus/wohnheim": {
+				"height": 21.75,
+				"rect": [
+					-7.0,
+					-5.25,
+					14.0,
+					11.49
+				]
+			},
+			"chinatown/dimsum": {
+				"height": 21.5,
+				"rect": [
+					-6.37,
+					-6.62,
+					12.75,
+					14.38
+				]
+			},
+			"chinatown/kraeuterladen": {
+				"height": 16.75,
+				"rect": [
+					-3.37,
+					-5.12,
+					6.75,
+					11.38
+				]
+			},
+			"chinatown/laternenkette": {
+				"height": 7.0,
+				"rect": [
+					-8.0,
+					-0.25,
+					16.0,
+					0.5
+				]
+			},
+			"chinatown/marktzeile": {
+				"height": 4.0,
+				"rect": [
+					-6.25,
+					-2.37,
+					12.5,
+					4.75
+				]
+			},
+			"chinatown/pagodenhaus": {
+				"height": 18.25,
+				"rect": [
+					-4.37,
+					-5.62,
+					8.75,
+					12.38
+				]
+			},
+			"chinatown/pagodenhaus_hoch": {
+				"height": 21.5,
+				"rect": [
+					-5.37,
+					-5.62,
+					10.75,
+					12.38
+				]
+			},
+			"chinatown/paifang": {
+				"height": 11.25,
+				"rect": [
+					-10.25,
+					-1.25,
+					20.5,
+					2.5
+				]
+			},
+			"chinatown/teehaus": {
+				"height": 12.25,
+				"rect": [
+					-4.87,
+					-4.5,
+					9.75,
+					10.38
+				]
+			},
+			"chinatown/wohnhaus_schilder": {
+				"height": 21.25,
+				"rect": [
+					-5.0,
+					-5.5,
+					10.0,
+					12.49
+				]
+			},
+			"fahrzeughandel/autohaus": {
+				"height": 8.25,
+				"rect": [
+					-11.07,
+					-6.5,
+					22.44,
+					13.5
+				]
+			},
+			"fahrzeughandel/gebrauchtwagenplatz": {
+				"height": 7.75,
+				"rect": [
+					-14.0,
+					-10.0,
+					28.0,
+					20.0
+				]
+			},
+			"fahrzeughandel/schrottplatz": {
+				"height": 11.0,
+				"rect": [
+					-14.0,
+					-12.0,
+					28.0,
+					24.0
+				]
+			},
+			"fahrzeughandel/werkstatt": {
+				"height": 7.75,
+				"rect": [
+					-8.0,
+					-6.12,
+					16.0,
+					12.63
+				]
+			},
+			"freizeit/bowlingcenter": {
+				"height": 14.2,
+				"rect": [
+					-13.05,
+					-39.87,
+					26.1,
+					40.53
+				]
+			},
+			"freizeit/boxhalle": {
+				"height": 7.75,
+				"rect": [
+					-7.0,
+					-6.5,
+					14.0,
+					13.5
+				]
+			},
+			"freizeit/fitnessstudio": {
+				"height": 7.25,
+				"rect": [
+					-8.0,
+					-6.5,
+					16.0,
+					13.5
+				]
+			},
+			"freizeit/hallenbad": {
+				"height": 9.25,
+				"rect": [
+					-10.5,
+					-8.0,
+					21.0,
+					16.5
+				]
+			},
+			"freizeit/spielhalle": {
+				"height": 7.25,
+				"rect": [
+					-7.0,
+					-6.0,
+					14.0,
+					12.5
+				]
+			},
+			"haeuser/bungalow_modern": {
+				"height": 3.65,
+				"rect": [
+					-7.75,
+					-4.87,
+					14.88,
+					10.19
+				]
+			},
+			"haeuser/flachbau_backstein": {
+				"height": 4.15,
+				"rect": [
+					-6.37,
+					-3.37,
+					11.88,
+					7.5
+				]
+			},
+			"haeuser/flachbau_holz": {
+				"height": 3.9,
+				"rect": [
+					-5.0,
+					-3.5,
+					10.0,
+					8.0
+				]
+			},
+			"haeuser/flachbau_neon": {
+				"height": 4.15,
+				"rect": [
+					-8.87,
+					-3.25,
+					16.88,
+					7.5
+				]
+			},
+			"haeuser/holzhaus_klein": {
+				"height": 7.5,
+				"rect": [
+					-3.5,
+					-2.87,
+					7.0,
+					8.0
+				]
+			},
+			"haeuser/landhaus_holz": {
+				"height": 12.0,
+				"rect": [
+					-8.37,
+					-3.87,
+					15.88,
+					8.5
+				]
+			},
+			"haeuser/landhaus_stein": {
+				"height": 11.25,
+				"rect": [
+					-5.5,
+					-3.75,
+					11.0,
+					9.0
+				]
+			},
+			"haeuser/reihenhaus2_1": {
+				"height": 10.75,
+				"rect": [
+					-3.0,
+					-4.12,
+					6.0,
+					9.0
+				]
+			},
+			"haeuser/reihenhaus2_2": {
+				"height": 10.75,
+				"rect": [
+					-3.5,
+					-4.0,
+					7.0,
+					9.0
+				]
+			},
+			"haeuser/reihenhaus2_3": {
+				"height": 10.75,
+				"rect": [
+					-3.0,
+					-4.0,
+					6.0,
+					9.0
+				]
+			},
+			"haeuser/reihenhaus2_4": {
+				"height": 10.75,
+				"rect": [
+					-4.0,
+					-5.62,
+					8.0,
+					11.19
+				]
+			},
+			"haeuser/reihenhaus3_1": {
+				"height": 12.0,
+				"rect": [
+					-3.5,
+					-3.75,
+					7.0,
+					8.5
+				]
+			},
+			"haeuser/reihenhaus3_2": {
+				"height": 12.0,
+				"rect": [
+					-3.0,
+					-4.0,
+					6.0,
+					8.5
+				]
+			},
+			"haeuser/reihenhaus3_3": {
+				"height": 12.0,
+				"rect": [
+					-4.0,
+					-4.0,
+					8.0,
+					8.5
+				]
+			},
+			"haeuser/reihenhaus3_4": {
+				"height": 12.0,
+				"rect": [
+					-3.0,
+					-3.87,
+					6.0,
+					8.5
+				]
+			},
+			"haeuser/reihenhaus5_1": {
+				"height": 15.9,
+				"rect": [
+					-3.0,
+					-4.5,
+					6.0,
+					10.0
+				]
+			},
+			"haeuser/reihenhaus5_2": {
+				"height": 15.9,
+				"rect": [
+					-3.5,
+					-4.5,
+					7.0,
+					10.0
+				]
+			},
+			"haeuser/reihenhaus5_3": {
+				"height": 15.9,
+				"rect": [
+					-3.0,
+					-4.5,
+					6.0,
+					10.0
+				]
+			},
+			"haeuser/reihenhaus_1": {
+				"height": 10.75,
+				"rect": [
+					-3.25,
+					-4.87,
+					6.5,
+					9.75
+				]
+			},
+			"haeuser/reihenhaus_2": {
+				"height": 10.75,
+				"rect": [
+					-3.25,
+					-5.25,
+					6.5,
+					10.5
+				]
+			},
+			"haeuser/reihenhaus_3": {
+				"height": 10.75,
+				"rect": [
+					-3.25,
+					-5.25,
+					6.5,
+					10.5
+				]
+			},
+			"haeuser/reihenhaus_4": {
+				"height": 10.75,
+				"rect": [
+					-3.25,
+					-6.25,
+					6.5,
+					12.5
+				]
+			},
+			"haeuser/stadthaus_laden": {
+				"height": 9.9,
+				"rect": [
+					-3.5,
+					-4.5,
+					7.0,
+					10.0
+				]
+			},
+			"haeuser/stadthaus_wohnen": {
+				"height": 12.9,
+				"rect": [
+					-3.0,
+					-4.5,
+					6.0,
+					10.0
+				]
+			},
+			"haeuser/veranda_backstein": {
+				"height": 11.25,
+				"rect": [
+					-6.75,
+					-3.12,
+					12.88,
+					8.5
+				]
+			},
+			"haeuser/veranda_holz": {
+				"height": 11.5,
+				"rect": [
+					-4.75,
+					-2.87,
+					10.13,
+					8.0
+				]
+			},
+			"haeuser/vorstadt_garage": {
+				"height": 11.0,
+				"rect": [
+					-7.87,
+					-4.0,
+					14.88,
+					9.0
+				]
+			},
+			"haeuser/vorstadt_wintergarten": {
+				"height": 10.5,
+				"rect": [
+					-5.0,
+					-4.0,
+					10.88,
+					8.5
+				]
+			},
+			"hafen/container_20": {
+				"height": 2.5,
+				"rect": [
+					-3.0,
+					-1.37,
+					6.0,
+					2.63
+				]
+			},
+			"hafen/container_40": {
+				"height": 2.5,
+				"rect": [
+					-6.0,
+					-1.37,
+					12.0,
+					2.63
+				]
+			},
+			"hafen/container_40_kuehl": {
+				"height": 2.5,
+				"rect": [
+					-6.12,
+					-1.37,
+					12.24,
+					2.63
+				]
+			},
+			"hafen/fischmarkt": {
+				"height": 25.0,
+				"rect": [
+					-14.0,
+					-9.87,
+					28.0,
+					19.88
+				]
+			},
+			"hafen/hafenkran": {
+				"height": 28.25,
+				"rect": [
+					-5.25,
+					-12.12,
+					10.5,
+					24.24
+				]
+			},
+			"hafen/hafenmeisterei": {
+				"height": 17.0,
+				"rect": [
+					-6.0,
+					-4.25,
+					12.16,
+					9.25
+				]
+			},
+			"hafen/kai_modul": {
+				"height": 7.25,
+				"rect": [
+					-6.0,
+					-2.12,
+					12.0,
+					4.24
+				]
+			},
+			"hafen/kuehlhaus": {
+				"height": 9.75,
+				"rect": [
+					-12.0,
+					-7.5,
+					24.0,
+					15.5
+				]
+			},
+			"hafen/lagerhaus": {
+				"height": 15.75,
+				"rect": [
+					-12.0,
+					-8.12,
+					24.0,
+					17.49
+				]
+			},
+			"hafen/schmuggelboot": {
+				"height": 3.0,
+				"rect": [
+					-1.5,
+					-5.0,
+					3.0,
+					10.0
+				]
+			},
+			"hinterhoefe/garage_box": {
+				"height": 3.0,
+				"rect": [
+					-1.5,
+					-3.25,
+					3.0,
+					6.5
+				]
+			},
+			"hinterhoefe/hinterhaus": {
+				"height": 12.25,
+				"rect": [
+					-5.25,
+					-3.25,
+					10.5,
+					8.25
+				]
+			},
+			"hinterhoefe/hof": {
+				"height": 5.0,
+				"rect": [
+					-8.0,
+					-8.0,
+					16.0,
+					16.0
+				]
+			},
+			"hinterhoefe/werkhof": {
+				"height": 20.25,
+				"rect": [
+					-12.0,
+					-10.0,
+					24.0,
+					20.0
+				]
+			},
+			"hochhaeuser/artdeco": {
+				"height": 70.0,
+				"rect": [
+					-7.5,
+					-5.5,
+					15.0,
+					13.25
+				]
+			},
+			"hochhaeuser/buero_glas": {
+				"height": 63.25,
+				"rect": [
+					-9.0,
+					-7.25,
+					18.0,
+					16.0
+				]
+			},
+			"hochhaeuser/hotel_neon": {
+				"height": 53.25,
+				"rect": [
+					-7.0,
+					-4.75,
+					14.0,
+					11.0
+				]
+			},
+			"hochhaeuser/mt_eck": {
+				"height": 87.25,
+				"rect": [
+					-7.0,
+					-6.25,
+					14.0,
+					14.0
+				]
+			},
+			"hochhaeuser/mt_kasten": {
+				"height": 83.25,
+				"rect": [
+					-8.0,
+					-7.25,
+					16.0,
+					16.0
+				]
+			},
+			"hochhaeuser/mt_loft": {
+				"height": 63.25,
+				"rect": [
+					-5.5,
+					-5.0,
+					11.0,
+					11.0
+				]
+			},
+			"hochhaeuser/mt_nadel": {
+				"height": 86.75,
+				"rect": [
+					-5.0,
+					-5.25,
+					10.0,
+					12.0
+				]
+			},
+			"hochhaeuser/mt_scheibe": {
+				"height": 93.5,
+				"rect": [
+					-12.0,
+					-5.25,
+					24.0,
+					12.0
+				]
+			},
+			"hochhaeuser/mt_schmal": {
+				"height": 74.25,
+				"rect": [
+					-5.0,
+					-6.25,
+					10.0,
+					14.0
+				]
+			},
+			"hochhaeuser/mt_stufe": {
+				"height": 110.25,
+				"rect": [
+					-9.0,
+					-7.25,
+					18.0,
+					16.25
+				]
+			},
+			"hochhaeuser/mt_wohn": {
+				"height": 90.25,
+				"rect": [
+					-7.0,
+					-8.5,
+					14.0,
+					18.0
+				]
+			},
+			"hochhaeuser/podium": {
+				"height": 56.25,
+				"rect": [
+					-9.49,
+					-7.5,
+					18.99,
+					15.49
+				]
+			},
+			"hochhaeuser/schlank": {
+				"height": 44.25,
+				"rect": [
+					-5.5,
+					-4.5,
+					11.0,
+					10.0
+				]
+			},
+			"hochhaeuser/versetzt": {
+				"height": 62.25,
+				"rect": [
+					-7.99,
+					-5.62,
+					15.99,
+					12.24
+				]
+			},
+			"hochhaeuser/wohnturm": {
+				"height": 50.25,
+				"rect": [
+					-7.5,
+					-5.5,
+					15.0,
+					12.0
+				]
+			},
+			"industrie/chemiewerk": {
+				"height": 41.0,
+				"rect": [
+					-20.0,
+					-15.12,
+					40.0,
+					30.12
+				]
+			},
+			"industrie/containerstapel": {
+				"height": 10.25,
+				"rect": [
+					-6.87,
+					-4.5,
+					13.75,
+					9.0
+				]
+			},
+			"industrie/giesserei": {
+				"height": 31.0,
+				"rect": [
+					-20.25,
+					-12.0,
+					40.5,
+					24.12
+				]
+			},
+			"industrie/kuehlturm": {
+				"height": 40.25,
+				"rect": [
+					-15.0,
+					-15.0,
+					30.0,
+					30.0
+				]
+			},
+			"industrie/ladekai": {
+				"height": 14.25,
+				"rect": [
+					-10.0,
+					-4.37,
+					20.0,
+					8.63
+				]
+			},
+			"industrie/lkw_umschlag": {
+				"height": 10.25,
+				"rect": [
+					-23.0,
+					-19.0,
+					46.0,
+					38.0
+				]
+			},
+			"industrie/portalkran": {
+				"height": 31.5,
+				"rect": [
+					-12.25,
+					-6.5,
+					24.5,
+					13.0
+				]
+			},
+			"industrie/rohrbruecke": {
+				"height": 8.75,
+				"rect": [
+					-20.37,
+					-1.87,
+					40.75,
+					3.75
+				]
+			},
+			"industrie/schrottplatz": {
+				"height": 12.0,
+				"rect": [
+					-16.0,
+					-14.0,
+					32.0,
+					28.0
+				]
+			},
+			"industrie/tanklager": {
+				"height": 12.5,
+				"rect": [
+					-25.0,
+					-9.12,
+					50.0,
+					18.12
+				]
+			},
+			"industrie/walzwerk": {
+				"height": 23.25,
+				"rect": [
+					-30.25,
+					-15.0,
+					60.5,
+					30.25
+				]
+			},
+			"industrie/werkstor": {
+				"height": 13.5,
+				"rect": [
+					-10.0,
+					-5.0,
+					20.0,
+					10.0
+				]
+			},
+			"justiz/bank": {
+				"height": 9.0,
+				"rect": [
+					-10.0,
+					-9.87,
+					20.0,
+					20.49
+				]
+			},
+			"justiz/gefaengnis_besucherraum": {
+				"height": 7.25,
+				"rect": [
+					-6.0,
+					-4.87,
+					12.0,
+					10.49
+				]
+			},
+			"justiz/gefaengnis_hof_gewichte": {
+				"height": 3.5,
+				"rect": [
+					-7.0,
+					-4.5,
+					14.0,
+					9.0
+				]
+			},
+			"justiz/gefaengnis_hof_sport": {
+				"height": 6.0,
+				"rect": [
+					-14.0,
+					-7.5,
+					28.0,
+					15.0
+				]
+			},
+			"justiz/gefaengnis_kantine": {
+				"height": 7.25,
+				"rect": [
+					-7.0,
+					-4.87,
+					14.0,
+					10.49
+				]
+			},
+			"justiz/gefaengnis_mauer": {
+				"height": 7.0,
+				"rect": [
+					-4.0,
+					-0.87,
+					8.0,
+					1.75
+				]
+			},
+			"justiz/gefaengnis_mauer_turm": {
+				"height": 17.75,
+				"rect": [
+					-3.37,
+					-3.37,
+					6.75,
+					6.75
+				]
+			},
+			"justiz/gefaengnis_tor": {
+				"height": 9.5,
+				"rect": [
+					-5.75,
+					-1.25,
+					11.5,
+					2.5
+				]
+			},
+			"justiz/gefaengnis_werkstatt": {
+				"height": 7.25,
+				"rect": [
+					-7.0,
+					-5.37,
+					14.0,
+					11.49
+				]
+			},
+			"justiz/gericht": {
+				"height": 6.75,
+				"rect": [
+					-11.0,
+					-8.87,
+					22.0,
+					19.49
+				]
+			},
+			"justiz/juwelier": {
+				"height": 8.25,
+				"rect": [
+					-5.0,
+					-5.0,
+					10.0,
+					10.5
+				]
+			},
+			"justiz/pfandhaus": {
+				"height": 6.75,
+				"rect": [
+					-5.5,
+					-5.5,
+					11.0,
+					11.5
+				]
+			},
+			"justiz/polizeiwache": {
+				"height": 7.5,
+				"rect": [
+					-9.5,
+					-7.37,
+					19.0,
+					15.49
+				]
+			},
+			"justiz/zellenblock": {
+				"height": 13.75,
+				"rect": [
+					-6.2,
+					-13.75,
+					12.39,
+					28.49
+				]
+			},
+			"koeln_kirchen/gross_st_martin": {
+				"height": 78.0,
+				"rect": [
+					-28.5,
+					-13.75,
+					57.0,
+					27.5
+				]
+			},
+			"koeln_kirchen/koelner_dom": {
+				"height": 157.5,
+				"rect": [
+					-73.62,
+					-44.5,
+					147.25,
+					89.0
+				]
+			},
+			"koeln_kirchen/kolumba": {
+				"height": 29.0,
+				"rect": [
+					-23.75,
+					-32.5,
+					47.5,
+					65.0
+				]
+			},
+			"koeln_kirchen/st_andreas": {
+				"height": 46.5,
+				"rect": [
+					-41.0,
+					-14.25,
+					82.0,
+					28.5
+				]
+			},
+			"koeln_kirchen/st_aposteln": {
+				"height": 67.5,
+				"rect": [
+					-32.5,
+					-14.25,
+					65.0,
+					28.5
+				]
+			},
+			"koeln_kirchen/st_gereon": {
+				"height": 52.5,
+				"rect": [
+					-28.75,
+					-13.25,
+					57.5,
+					26.5
+				]
+			},
+			"koeln_kirchen/st_kunibert": {
+				"height": 74.5,
+				"rect": [
+					-31.75,
+					-14.25,
+					63.5,
+					28.5
+				]
+			},
+			"koeln_kirchen/st_maria_im_kapitol": {
+				"height": 44.5,
+				"rect": [
+					-35.25,
+					-16.25,
+					70.5,
+					32.5
+				]
+			},
+			"koeln_kirchen/st_pantaleon": {
+				"height": 55.0,
+				"rect": [
+					-31.75,
+					-16.25,
+					63.5,
+					32.5
+				]
+			},
+			"koeln_kirchen/st_severin": {
+				"height": 72.5,
+				"rect": [
+					-31.75,
+					-10.75,
+					63.5,
+					21.5
+				]
+			},
+			"koeln_wahrzeichen/colonius": {
+				"height": 266.0,
+				"rect": [
+					-23.0,
+					-24.0,
+					46.0,
+					48.0
+				]
+			},
+			"koeln_wahrzeichen/deutzer_bruecke": {
+				"height": 24.25,
+				"rect": [
+					-224.75,
+					-15.0,
+					449.5,
+					30.0
+				]
+			},
+			"koeln_wahrzeichen/deutzer_hafen_muehlen": {
+				"height": 49.0,
+				"rect": [
+					-109.25,
+					-136.12,
+					218.5,
+					272.25
+				]
+			},
+			"koeln_wahrzeichen/eigelsteintorburg": {
+				"height": 30.0,
+				"rect": [
+					-17.25,
+					-10.0,
+					34.5,
+					20.0
+				]
+			},
+			"koeln_wahrzeichen/hahnentorburg": {
+				"height": 28.5,
+				"rect": [
+					-9.25,
+					-16.75,
+					18.5,
+					33.5
+				]
+			},
+			"koeln_wahrzeichen/hohenzollernbruecke": {
+				"height": 30.75,
+				"rect": [
+					-204.0,
+					-24.0,
+					408.0,
+					48.0
+				]
+			},
+			"koeln_wahrzeichen/koelntriangle": {
+				"height": 107.25,
+				"rect": [
+					-82.37,
+					-42.25,
+					164.75,
+					84.5
+				]
+			},
+			"koeln_wahrzeichen/koelnturm": {
+				"height": 165.5,
+				"rect": [
+					-16.62,
+					-17.87,
+					33.25,
+					35.75
+				]
+			},
+			"koeln_wahrzeichen/kranhaus_mitte": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"koeln_wahrzeichen/kranhaus_nord": {
+				"height": 64.25,
+				"rect": [
+					-35.0,
+					-15.0,
+					70.0,
+					30.0
+				]
+			},
+			"koeln_wahrzeichen/kranhaus_sued": {
+				"height": 64.25,
+				"rect": [
+					-35.0,
+					-15.0,
+					70.0,
+					30.0
+				]
+			},
+			"koeln_wahrzeichen/malakoffturm": {
+				"height": 28.5,
+				"rect": [
+					-7.25,
+					-6.62,
+					14.5,
+					13.25
+				]
+			},
+			"koeln_wahrzeichen/rheinseilbahn": {
+				"height": 54.0,
+				"rect": [
+					-467.5,
+					-9.5,
+					935.0,
+					19.0
+				]
+			},
+			"koeln_wahrzeichen/schokoladenmuseum": {
+				"height": 18.0,
+				"rect": [
+					-21.25,
+					-52.62,
+					42.5,
+					105.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_kabine": {
+				"height": 4.43,
+				"rect": [
+					-1.87,
+					-0.12,
+					0.83,
+					0.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_pylon": {
+				"height": 54.0,
+				"rect": [
+					-3.5,
+					-7.12,
+					7.0,
+					14.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_pylon_20": {
+				"height": 24.0,
+				"rect": [
+					-3.5,
+					-7.12,
+					7.0,
+					14.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_pylon_30": {
+				"height": 34.0,
+				"rect": [
+					-3.5,
+					-7.12,
+					7.0,
+					14.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_pylon_40": {
+				"height": 44.0,
+				"rect": [
+					-3.5,
+					-7.12,
+					7.0,
+					14.25
+				]
+			},
+			"koeln_wahrzeichen/seilbahn_station": {
+				"height": 46.0,
+				"rect": [
+					-17.12,
+					-9.5,
+					34.25,
+					19.0
+				]
+			},
+			"koeln_wahrzeichen/unicenter": {
+				"height": 146.25,
+				"rect": [
+					-57.5,
+					-49.0,
+					115.0,
+					98.19
+				]
+			},
+			"koreatown/bbq": {
+				"height": 12.25,
+				"rect": [
+					-5.0,
+					-6.0,
+					10.0,
+					12.5
+				]
+			},
+			"koreatown/hanok_tor": {
+				"height": 5.75,
+				"rect": [
+					-6.5,
+					-3.75,
+					13.0,
+					7.5
+				]
+			},
+			"koreatown/kosmetik": {
+				"height": 9.25,
+				"rect": [
+					-3.0,
+					-4.5,
+					6.0,
+					9.5
+				]
+			},
+			"koreatown/noraebang": {
+				"height": 21.5,
+				"rect": [
+					-4.0,
+					-4.5,
+					8.0,
+					10.49
+				]
+			},
+			"koreatown/pc_bang": {
+				"height": 16.5,
+				"rect": [
+					-4.5,
+					-5.5,
+					9.0,
+					11.5
+				]
+			},
+			"koreatown/wohnturm": {
+				"height": 35.5,
+				"rect": [
+					-7.0,
+					-6.62,
+					14.0,
+					13.63
+				]
+			},
+			"kulturmeile/cafe": {
+				"height": 5.88,
+				"rect": [
+					-5.0,
+					-2.5,
+					10.0,
+					7.49
+				]
+			},
+			"kulturmeile/galerie": {
+				"height": 9.0,
+				"rect": [
+					-6.0,
+					-4.5,
+					12.0,
+					9.5
+				]
+			},
+			"kulturmeile/jazzclub": {
+				"height": 14.0,
+				"rect": [
+					-4.0,
+					-5.0,
+					8.0,
+					10.5
+				]
+			},
+			"kulturmeile/kunstschule": {
+				"height": 12.5,
+				"rect": [
+					-7.0,
+					-4.25,
+					14.0,
+					9.25
+				]
+			},
+			"kulturmeile/oper_klein": {
+				"height": 24.75,
+				"rect": [
+					-15.0,
+					-13.75,
+					30.0,
+					29.2
+				]
+			},
+			"kulturmeile/plattenladen": {
+				"height": 12.25,
+				"rect": [
+					-3.0,
+					-4.5,
+					6.0,
+					9.5
+				]
+			},
+			"kulturmeile/rathaus_klein": {
+				"height": 34.0,
+				"rect": [
+					-22.0,
+					-13.75,
+					44.0,
+					29.2
+				]
+			},
+			"kulturmeile/theater": {
+				"height": 18.0,
+				"rect": [
+					-15.0,
+					-16.75,
+					30.0,
+					35.2
+				]
+			},
+			"laeden/elektronik": {
+				"height": 6.75,
+				"rect": [
+					-8.0,
+					-6.0,
+					16.0,
+					12.5
+				]
+			},
+			"laeden/friseur": {
+				"height": 6.0,
+				"rect": [
+					-5.0,
+					-4.5,
+					10.0,
+					9.5
+				]
+			},
+			"laeden/kleidung_billig": {
+				"height": 6.0,
+				"rect": [
+					-7.0,
+					-6.0,
+					14.0,
+					12.5
+				]
+			},
+			"laeden/kleidung_luxus": {
+				"height": 5.4,
+				"rect": [
+					-7.0,
+					-6.0,
+					14.0,
+					12.5
+				]
+			},
+			"laeden/kleidung_solide": {
+				"height": 6.75,
+				"rect": [
+					-7.0,
+					-6.0,
+					14.0,
+					12.5
+				]
+			},
+			"laeden/moebelhaus": {
+				"height": 7.25,
+				"rect": [
+					-10.0,
+					-7.62,
+					20.0,
+					15.63
+				]
+			},
+			"laeden/tattoo_studio": {
+				"height": 6.0,
+				"rect": [
+					-5.0,
+					-4.5,
+					10.0,
+					9.5
+				]
+			},
+			"little_italy/gelateria": {
+				"height": 9.25,
+				"rect": [
+					-3.0,
+					-4.0,
+					6.0,
+					8.5
+				]
+			},
+			"little_italy/kirche_klein": {
+				"height": 30.16,
+				"rect": [
+					-7.0,
+					-10.5,
+					14.0,
+					21.5
+				]
+			},
+			"little_italy/lichterkette_strasse": {
+				"height": 7.0,
+				"rect": [
+					-10.25,
+					-1.62,
+					20.5,
+					3.24
+				]
+			},
+			"little_italy/pizzeria": {
+				"height": 12.75,
+				"rect": [
+					-3.5,
+					-5.0,
+					7.0,
+					10.5
+				]
+			},
+			"little_italy/tenement_breit": {
+				"height": 21.25,
+				"rect": [
+					-6.0,
+					-6.5,
+					12.0,
+					13.5
+				]
+			},
+			"little_italy/tenement_eck": {
+				"height": 18.25,
+				"rect": [
+					-5.0,
+					-5.5,
+					10.0,
+					11.5
+				]
+			},
+			"little_italy/tenement_schmal": {
+				"height": 18.25,
+				"rect": [
+					-3.5,
+					-5.5,
+					7.0,
+					11.5
+				]
+			},
+			"little_italy/trattoria": {
+				"height": 12.25,
+				"rect": [
+					-4.5,
+					-5.25,
+					9.0,
+					11.49
+				]
+			},
+			"oeffentlich/feuerwache": {
+				"height": 18.5,
+				"rect": [
+					-18.0,
+					-9.62,
+					36.0,
+					24.49
+				]
+			},
+			"oeffentlich/kirche": {
+				"height": 35.0,
+				"rect": [
+					-10.0,
+					-14.62,
+					20.0,
+					29.63
+				]
+			},
+			"oeffentlich/kirche_2": {
+				"height": 29.25,
+				"rect": [
+					-10.0,
+					-14.62,
+					20.0,
+					29.63
+				]
+			},
+			"oeffentlich/krankenhaus": {
+				"height": 23.25,
+				"rect": [
+					-15.0,
+					-7.62,
+					30.0,
+					20.49
+				]
+			},
+			"oeffentlich/polizei": {
+				"height": 20.25,
+				"rect": [
+					-12.0,
+					-8.25,
+					24.0,
+					17.49
+				]
+			},
+			"oeffentlich/post": {
+				"height": 13.0,
+				"rect": [
+					-9.0,
+					-6.25,
+					18.0,
+					13.49
+				]
+			},
+			"oeffentlich/schule": {
+				"height": 14.0,
+				"rect": [
+					-15.0,
+					-8.25,
+					30.0,
+					19.2
+				]
+			},
+			"slums/budenzeile": {
+				"height": 4.0,
+				"rect": [
+					-6.25,
+					-2.25,
+					12.5,
+					4.5
+				]
+			},
+			"slums/container_2": {
+				"height": 6.5,
+				"rect": [
+					-7.25,
+					-3.25,
+					14.5,
+					6.5
+				]
+			},
+			"slums/container_3": {
+				"height": 9.0,
+				"rect": [
+					-7.25,
+					-3.25,
+					14.5,
+					6.5
+				]
+			},
+			"slums/container_4": {
+				"height": 11.5,
+				"rect": [
+					-7.25,
+					-2.0,
+					14.5,
+					4.0
+				]
+			},
+			"slums/garkueche": {
+				"height": 4.0,
+				"rect": [
+					-2.25,
+					-2.12,
+					4.5,
+					4.24
+				]
+			},
+			"slums/huette_anbau": {
+				"height": 7.0,
+				"rect": [
+					-4.0,
+					-3.37,
+					8.0,
+					8.13
+				]
+			},
+			"slums/huette_klein": {
+				"height": 5.0,
+				"rect": [
+					-3.0,
+					-3.12,
+					6.0,
+					7.13
+				]
+			},
+			"slums/huette_laden": {
+				"height": 9.25,
+				"rect": [
+					-5.0,
+					-4.87,
+					10.0,
+					11.13
+				]
+			},
+			"slums/huette_zwei": {
+				"height": 9.25,
+				"rect": [
+					-4.0,
+					-4.37,
+					8.0,
+					9.38
+				]
+			},
+			"slums/marktstand": {
+				"height": 4.0,
+				"rect": [
+					-2.25,
+					-2.12,
+					4.5,
+					4.24
+				]
+			},
+			"stadtbauten/altbau_eck": {
+				"height": 18.25,
+				"rect": [
+					-6.0,
+					-5.25,
+					12.0,
+					12.0
+				]
+			},
+			"stadtbauten/buero_flach": {
+				"height": 18.25,
+				"rect": [
+					-9.0,
+					-5.25,
+					18.0,
+					12.0
+				]
+			},
+			"stadtbauten/buero_mittel": {
+				"height": 21.25,
+				"rect": [
+					-7.0,
+					-4.25,
+					14.0,
+					10.0
+				]
+			},
+			"stadtbauten/diner": {
+				"height": 7.0,
+				"rect": [
+					-6.0,
+					-3.0,
+					12.0,
+					7.0
+				]
+			},
+			"stadtbauten/gruenderzeit": {
+				"height": 18.25,
+				"rect": [
+					-9.0,
+					-4.87,
+					18.0,
+					11.0
+				]
+			},
+			"stadtbauten/halle_kuehl": {
+				"height": 13.5,
+				"rect": [
+					-12.0,
+					-7.12,
+					24.0,
+					16.0
+				]
+			},
+			"stadtbauten/halle_werkstatt": {
+				"height": 9.9,
+				"rect": [
+					-10.0,
+					-7.5,
+					20.0,
+					16.0
+				]
+			},
+			"stadtbauten/kaufhaus": {
+				"height": 15.5,
+				"rect": [
+					-10.0,
+					-7.5,
+					20.0,
+					16.0
+				]
+			},
+			"stadtbauten/kino": {
+				"height": 12.25,
+				"rect": [
+					-8.0,
+					-8.75,
+					16.0,
+					20.0
+				]
+			},
+			"stadtbauten/lagerhalle": {
+				"height": 8.41,
+				"rect": [
+					-12.0,
+					-8.5,
+					24.0,
+					18.0
+				]
+			},
+			"stadtbauten/parkhaus": {
+				"height": 16.75,
+				"rect": [
+					-10.0,
+					-8.87,
+					20.0,
+					18.0
+				]
+			},
+			"stadtbauten/supermarkt": {
+				"height": 9.75,
+				"rect": [
+					-12.0,
+					-7.5,
+					24.0,
+					16.0
+				]
+			},
+			"stadtbauten/tankstelle": {
+				"height": 14.25,
+				"rect": [
+					-9.82,
+					1.38,
+					19.57,
+					7.0
+				]
+			},
+			"unterwelt/faelscher_hinterzimmer": {
+				"height": 3.75,
+				"rect": [
+					-5.5,
+					-4.5,
+					11.0,
+					9.5
+				]
+			},
+			"unterwelt/hehlerlager": {
+				"height": 4.25,
+				"rect": [
+					-8.0,
+					-6.37,
+					16.0,
+					13.38
+				]
+			},
+			"unterwelt/versteck_garage": {
+				"height": 3.75,
+				"rect": [
+					-5.5,
+					-4.87,
+					11.0,
+					10.38
+				]
+			},
+			"unterwelt/wettbuero": {
+				"height": 4.25,
+				"rect": [
+					-7.5,
+					-6.5,
+					15.0,
+					13.5
+				]
+			},
+			"vergnuegen/bowling": {
+				"height": 15.25,
+				"rect": [
+					-12.0,
+					-13.5,
+					24.0,
+					27.5
+				]
+			},
+			"vergnuegen/cocktailbar": {
+				"height": 12.75,
+				"rect": [
+					-4.0,
+					-5.0,
+					8.0,
+					10.5
+				]
+			},
+			"vergnuegen/karaoke": {
+				"height": 20.75,
+				"rect": [
+					-5.0,
+					-5.0,
+					10.0,
+					11.49
+				]
+			},
+			"vergnuegen/nachtclub": {
+				"height": 14.0,
+				"rect": [
+					-8.0,
+					-8.5,
+					16.0,
+					17.5
+				]
+			},
+			"vergnuegen/variete": {
+				"height": 8.9,
+				"rect": [
+					-9.0,
+					-11.0,
+					18.0,
+					23.49
+				]
+			},
+			"villen/bootshaus": {
+				"height": 9.25,
+				"rect": [
+					-4.0,
+					-6.0,
+					8.0,
+					12.0
+				]
+			},
+			"villen/villa_artdeco": {
+				"height": 13.0,
+				"rect": [
+					-10.0,
+					-6.0,
+					20.0,
+					21.0
+				]
+			},
+			"villen/villa_backstein": {
+				"height": 12.25,
+				"rect": [
+					-10.0,
+					-5.5,
+					20.0,
+					20.5
+				]
+			},
+			"villen/villa_lodge": {
+				"height": 12.75,
+				"rect": [
+					-10.0,
+					-5.0,
+					20.0,
+					20.0
+				]
+			},
+			"villen/villa_modern": {
+				"height": 9.25,
+				"rect": [
+					-10.0,
+					-5.0,
+					20.0,
+					20.0
+				]
+			},
+			"wahrzeichen/bahnsteige": {
+				"height": 7.25,
+				"rect": [
+					-22.0,
+					-10.0,
+					44.0,
+					20.0
+				]
+			},
+			"wahrzeichen/bibliothek": {
+				"height": 22.75,
+				"rect": [
+					-30.0,
+					-21.37,
+					60.0,
+					44.0
+				]
+			},
+			"wahrzeichen/broadway_bruecke": {
+				"height": 14.75,
+				"rect": [
+					-25.62,
+					-16.0,
+					51.25,
+					32.0
+				]
+			},
+			"wahrzeichen/hauptbahnhof": {
+				"height": 30.0,
+				"rect": [
+					-60.0,
+					-25.25,
+					120.0,
+					52.0
+				]
+			},
+			"wahrzeichen/konzerthaus": {
+				"height": 16.5,
+				"rect": [
+					-35.0,
+					-24.25,
+					70.0,
+					50.0
+				]
+			},
+			"wahrzeichen/museum": {
+				"height": 19.5,
+				"rect": [
+					-40.0,
+					-19.37,
+					80.0,
+					44.0
+				]
+			},
+			"wahrzeichen/oper": {
+				"height": 24.25,
+				"rect": [
+					-40.0,
+					-25.62,
+					80.0,
+					56.0
+				]
+			},
+			"wahrzeichen/rathaus": {
+				"height": 36.0,
+				"rect": [
+					-30.0,
+					-18.12,
+					60.0,
+					40.0
+				]
+			},
+			"weltwahrzeichen/himmelsspindel": {
+				"height": 338.0,
+				"rect": [
+					-54.0,
+					-54.0,
+					108.0,
+					108.0
+				]
+			},
+			"weltwahrzeichen/lumenbluete": {
+				"height": 143.0,
+				"rect": [
+					-34.25,
+					-34.25,
+					68.5,
+					68.5
+				]
+			},
+			"weltwahrzeichen/lumenwaechterin": {
+				"height": 136.0,
+				"rect": [
+					-22.0,
+					-22.19,
+					44.0,
+					44.19
+				]
+			},
+			"weltwahrzeichen/sternentor": {
+				"height": 60.25,
+				"rect": [
+					-47.0,
+					-9.0,
+					94.0,
+					18.06
+				]
+			},
+			"werkviertel/fabrik_shed": {
+				"height": 14.13,
+				"rect": [
+					-20.25,
+					-11.5,
+					40.5,
+					24.25
+				]
+			},
+			"werkviertel/gasometer": {
+				"height": 26.0,
+				"rect": [
+					-16.12,
+					-16.12,
+					32.24,
+					32.24
+				]
+			},
+			"werkviertel/schornstein": {
+				"height": 60.5,
+				"rect": [
+					-3.25,
+					-3.37,
+					6.5,
+					6.75
+				]
+			},
+			"werkviertel/silos": {
+				"height": 39.25,
+				"rect": [
+					-15.5,
+					-4.12,
+					31.0,
+					8.24
+				]
+			},
+			"werkviertel/umspannwerk": {
+				"height": 18.0,
+				"rect": [
+					-15.0,
+					-12.12,
+					30.0,
+					24.24
+				]
+			},
+			"wolkenkratzer/wk_antenne": {
+				"height": 210.0,
+				"rect": [
+					-14.0,
+					-14.0,
+					28.0,
+					28.0
+				]
+			},
+			"wolkenkratzer/wk_glas": {
+				"height": 239.0,
+				"rect": [
+					-14.0,
+					-14.0,
+					28.0,
+					28.0
+				]
+			},
+			"wolkenkratzer/wk_nadel": {
+				"height": 340.5,
+				"rect": [
+					-14.0,
+					-14.0,
+					28.0,
+					28.0
+				]
+			},
+			"wolkenkratzer/wk_schlank": {
+				"height": 159.5,
+				"rect": [
+					-10.0,
+					-14.5,
+					20.0,
+					29.0
+				]
+			},
+			"wolkenkratzer/wk_staffel": {
+				"height": 199.0,
+				"rect": [
+					-14.0,
+					-14.0,
+					28.0,
+					28.0
+				]
+			},
+			"wolkenkratzer/wk_zwilling": {
+				"height": 179.5,
+				"rect": [
+					-14.0,
+					-14.0,
+					28.0,
+					28.0
+				]
+			}
+		}
+	},
+	"check": {
+		"kinds": [
+			{
+				"id": "lose_enden",
+				"severity": "hinweis",
+				"text": "Loses Straßenende ohne Anschluss."
+			},
+			{
+				"id": "getrennte_teile",
+				"severity": "fehler",
+				"text": "Netzteil mit %d Abschnitt(en) hängt nicht am Hauptnetz."
+			},
+			{
+				"id": "zu_steil",
+				"severity": "fehler",
+				"text": "Steigung %s %% über der Grenze von %s %% der Straßenklasse."
+			},
+			{
+				"id": "kurve_eng",
+				"severity": "hinweis",
+				"text": "Kurve zu eng: Radius %d m, nötig sind %d m."
+			},
+			{
+				"id": "haus_ohne_strasse",
+				"severity": "hinweis",
+				"text": "Gebäude ohne Straßenanschluss (keine Straße in %d m)."
+			},
+			{
+				"id": "haus_im_wasser",
+				"severity": "fehler",
+				"text": "Gebäude steht im Wasser."
+			},
+			{
+				"id": "strasse_im_wasser",
+				"severity": "fehler",
+				"text": "Straße liegt im Wasser ohne Brücke."
+			},
+			{
+				"id": "kein_start",
+				"severity": "fehler",
+				"text": "Spielerstart fehlt oder liegt nicht an einer Straße."
+			},
+			{
+				"id": "start_im_wasser",
+				"severity": "fehler",
+				"text": "Spielerstart liegt im Wasser."
+			},
+			{
+				"id": "start_im_haus",
+				"severity": "fehler",
+				"text": "Spielerstart liegt in einem Gebäude."
+			},
+			{
+				"id": "halt_ohne_strasse",
+				"severity": "fehler",
+				"text": "Haltepunkt ohne Straße (keine in %d m)."
+			},
+			{
+				"id": "tunnel_ohne_ausgang",
+				"severity": "fehler",
+				"text": "Tunnel ohne Ausgang."
+			},
+			{
+				"id": "portal_unter_wasser",
+				"severity": "fehler",
+				"text": "Tunnelportal liegt unter Wasser."
+			},
+			{
+				"id": "start_in_sperrzone",
+				"severity": "fehler",
+				"text": "Spielerstart liegt in einer Sperrzone."
+			},
+			{
+				"id": "zone_ohne_strasse",
+				"severity": "hinweis",
+				"text": "Zone ohne Straßenanschluss (keine Straße in %d m)."
+			},
+			{
+				"id": "zonen_ueberlappen",
+				"severity": "hinweis",
+				"text": "Zonen %d und %d überlappen sich."
+			}
+		],
+		"steep_factor": 1.5
+	},
+	"landscape": {
+		"default_template": 3,
+		"presets": [
+			{
+				"erosion": 0.3,
+				"fluss": 0.3,
+				"huegel": 0.2,
+				"meer": 0.0,
+				"rauheit": 0.2,
+				"relief": 0.1,
+				"stadt": 700.0,
+				"taeler": 0.1,
+				"terrassen": 0.0
+			},
+			{
+				"erosion": 1.0,
+				"fluss": 1.0,
+				"huegel": 0.5,
+				"meer": 0.0,
+				"rauheit": 0.5,
+				"relief": 1.0,
+				"stadt": 500.0,
+				"taeler": 0.3,
+				"terrassen": 0.0
+			},
+			{
+				"erosion": 0.8,
+				"fluss": 0.7,
+				"huegel": 0.5,
+				"meer": 0.6,
+				"rauheit": 0.4,
+				"relief": 0.8,
+				"stadt": 500.0,
+				"taeler": 0.4,
+				"terrassen": 0.3
+			},
+			{
+				"erosion": 0.6,
+				"fluss": 0.5,
+				"huegel": 1.0,
+				"meer": 0.0,
+				"rauheit": 0.5,
+				"relief": 0.4,
+				"stadt": 400.0,
+				"taeler": 0.5,
+				"terrassen": 0.6
+			},
+			{
+				"erosion": 1.1,
+				"fluss": 0.8,
+				"huegel": 0.4,
+				"meer": 0.0,
+				"rauheit": 0.6,
+				"relief": 1.2,
+				"stadt": 450.0,
+				"taeler": 0.3,
+				"terrassen": 0.4
+			}
+		],
+		"sliders": [
+			{
+				"key": "relief",
+				"max": 1.5,
+				"min": 0.0,
+				"title": "Relief"
+			},
+			{
+				"key": "rauheit",
+				"max": 1.0,
+				"min": 0.0,
+				"title": "Rauheit"
+			},
+			{
+				"key": "huegel",
+				"max": 1.5,
+				"min": 0.0,
+				"title": "Hügel"
+			},
+			{
+				"key": "taeler",
+				"max": 1.5,
+				"min": 0.0,
+				"title": "Täler"
+			},
+			{
+				"key": "fluss",
+				"max": 1.5,
+				"min": 0.0,
+				"title": "Flüsse"
+			},
+			{
+				"key": "meer",
+				"max": 1.0,
+				"min": 0.0,
+				"title": "Meer"
+			},
+			{
+				"key": "stadt",
+				"max": 1500.0,
+				"min": 0.0,
+				"title": "Stadtfläche"
+			},
+			{
+				"key": "terrassen",
+				"max": 1.0,
+				"min": 0.0,
+				"title": "Terrassen"
+			},
+			{
+				"key": "erosion",
+				"max": 1.5,
+				"min": 0.0,
+				"title": "Erosion"
+			}
+		],
+		"templates": [
+			"Flach mit Kanal",
+			"Flusstal",
+			"Küstenstadt",
+			"Hügelstadt",
+			"Bergkessel"
+		]
+	},
+	"limits": {
+		"features": [
+			"profil",
+			"bauart",
+			"gewaesser",
+			"zonen",
+			"orte",
+			"starts",
+			"umgebung",
+			"rand",
+			"trasse",
+			"wasserbau",
+			"startwert",
+			"spielstand_2"
+		],
+		"format_version": 3,
+		"key_pattern": "^[a-z0-9_]+(/[a-z0-9_]+)+$",
+		"max_bytes": 16777216,
+		"max_items": 300000,
+		"max_nodes": 100000,
+		"max_points": 5000,
+		"max_text": 200,
+		"name_pattern": "^[a-zA-Z0-9_-]{1,40}$",
+		"world_limit": 20000.0
+	},
+	"places": {
+		"areas": [
+			"parkplatz",
+			"sperrzone"
+		],
+		"points": [
+			"mission",
+			"laden",
+			"tankstelle",
+			"aussicht"
+		]
+	},
+	"plants": {
+		"aliases": {
+			"baeume/ahorn": "baeume/astbaum_gruen",
+			"baeume/ahorn_s0": "baeume/astbaum_gruen",
+			"baeume/birke": "baeume/saeulenbaum_gruen",
+			"baeume/birke_jung": "baeume/saeulenbaum_gruen",
+			"baeume/birke_jung_s0": "baeume/saeulenbaum_gruen",
+			"baeume/birke_s0": "baeume/saeulenbaum_gruen",
+			"baeume/eiche": "baeume/schirmbaum_gruen",
+			"baeume/eiche_s0": "baeume/schirmbaum_gruen",
+			"baeume/fichte": "baeume/nadelbaum_klassisch_gruen",
+			"baeume/fichte_klein": "baeume/nadelbaum_bauchig_gruen",
+			"baeume/fichte_s0": "baeume/nadelbaum_klassisch_gruen",
+			"baeume/ginkgo": "baeume/faecherbaum_gruen",
+			"baeume/ginkgo_s0": "baeume/faecherbaum_gruen",
+			"baeume/haengebirke_s0": "baeume/saeulenbaum_gruen",
+			"baeume/hohe_kiefer_s0": "baeume/schirmbaum_gruen",
+			"baeume/jungbaum_s0": "baeume/hochbaum_gruen",
+			"baeume/kiefer": "baeume/schirmbaum_gruen",
+			"baeume/kirsche": "baeume/astbaum_neon_pink",
+			"baeume/kirsche_s0": "baeume/astbaum_neon_pink",
+			"baeume/knorriger_baum_s0": "baeume/schirmbaum_gruen",
+			"baeume/kuebelbaum": "baeume/astbaum_gruen",
+			"baeume/kuebelbaum_s0": "baeume/astbaum_gruen",
+			"baeume/kugelahorn_s0": "baeume/astbaum_gruen",
+			"baeume/kugelbaum_s0": "baeume/astbaum_gruen",
+			"baeume/laubeiche_s0": "baeume/schirmbaum_gruen",
+			"baeume/linde": "baeume/hochbaum_gruen",
+			"baeume/linde_jung": "baeume/hochbaum_gruen",
+			"baeume/linde_jung_s0": "baeume/hochbaum_gruen",
+			"baeume/linde_s0": "baeume/hochbaum_gruen",
+			"baeume/neonbaum": "baeume/astbaum_neon_cyan",
+			"baeume/neonbaum_s0": "baeume/astbaum_neon_cyan",
+			"baeume/palme": "baeume/faecherbaum_gruen",
+			"baeume/palme_s0": "baeume/faecherbaum_gruen",
+			"baeume/platane": "baeume/schirmbaum_gruen",
+			"baeume/platane_s0": "baeume/schirmbaum_gruen",
+			"baeume/saeulenpappel_s0": "baeume/nadelbaum_schlank_gruen",
+			"baeume/schirmkiefer_s0": "baeume/schirmbaum_gruen",
+			"baeume/stadtlinde_s0": "baeume/hochbaum_gruen",
+			"baeume/stadtplatane_s0": "baeume/schirmbaum_gruen",
+			"baeume/strassenbaum": "baeume/hochbaum_gruen",
+			"baeume/strassenbaum_s0": "baeume/hochbaum_gruen",
+			"baeume/tanne_breit_s0": "baeume/nadelbaum_klassisch_gruen",
+			"baeume/tanne_gross_s0": "baeume/nadelbaum_klassisch_gruen",
+			"baeume/tanne_klein_s0": "baeume/nadelbaum_bauchig_gruen",
+			"baeume/tanne_mittel_s0": "baeume/nadelbaum_klassisch_gruen",
+			"baeume/trauerweide": "baeume/schirmbaum_gruen",
+			"baeume/trauerweide_s0": "baeume/schirmbaum_gruen",
+			"baeume/zierkirsche_s0": "baeume/astbaum_neon_pink",
+			"baeume/zypresse": "baeume/nadelbaum_schlank_gruen",
+			"baeume/zypresse_s0": "baeume/nadelbaum_schlank_gruen",
+			"blumen/balkonkasten": "blumen/balkonkasten_s0",
+			"blumen/beet_lang": "blumen/beet_lang_s0",
+			"blumen/beet_neon": "blumen/beet_neon_s0",
+			"blumen/beet_rund": "blumen/beet_rund_s0",
+			"blumen/blumenampel": "blumen/blumenampel_s0",
+			"blumen/gluehwuermchen": "blumen/gluehwuermchen_s0",
+			"blumen/kaktus_topf": "blumen/kaktus_topf_s0",
+			"blumen/lavendel": "blumen/lavendel_s0",
+			"blumen/leuchtpilze": "blumen/leuchtpilze_s0",
+			"blumen/margeriten": "blumen/margeriten_s0",
+			"blumen/nachtbluete": "blumen/nachtbluete_s0",
+			"blumen/neon_lilie": "blumen/neon_lilie_s0",
+			"blumen/pflanzkuebel": "blumen/pflanzkuebel_s0",
+			"blumen/rosen": "blumen/rosen_s0",
+			"blumen/sonnenblumen": "blumen/sonnenblumen_s0",
+			"blumen/tulpen": "blumen/tulpen_s0",
+			"buesche/bambus": "buesche/bambus_s0",
+			"buesche/buchs_kegel": "buesche/buchs_kegel_s0",
+			"buesche/buchs_kugel": "buesche/buchs_kugel_s0",
+			"buesche/efeu_lichternetz": "buesche/efeu_lichternetz_s0",
+			"buesche/efeu_wand": "buesche/efeu_wand_s0",
+			"buesche/farn": "buesche/farn_s0",
+			"buesche/flieder": "buesche/flieder_s0",
+			"buesche/hecke_durchgang": "buesche/hecke_durchgang_s0",
+			"buesche/hecke_ecke": "buesche/hecke_ecke_s0",
+			"buesche/hecke_ende": "buesche/hecke_ende_s0",
+			"buesche/hecke_gerade": "buesche/hecke_gerade_s0",
+			"buesche/hecke_neon": "buesche/hecke_neon_s0",
+			"buesche/hortensie": "buesche/hortensie_s0",
+			"buesche/kugelbusch": "buesche/kugelbusch_s0",
+			"buesche/leuchtbusch": "buesche/leuchtbusch_s0",
+			"buesche/rhododendron": "buesche/rhododendron_s0",
+			"gras/grasbuechel_kurz": "gras/gras_cluster_gruen",
+			"gras/grasbuechel_kurz_s0": "gras/gras_cluster_gruen",
+			"gras/grasbuechel_lang": "gras/gras_bueschel_gruen",
+			"gras/grasbuechel_lang_s0": "gras/gras_bueschel_gruen",
+			"gras/grasbuechel_neon": "gras/gras_bueschel_neon_cyan",
+			"gras/grasbuechel_neon_s0": "gras/gras_bueschel_neon_cyan",
+			"gras/grasbuechel_wild": "gras/gras_bueschel_gruen",
+			"gras/grasbuechel_wild_s0": "gras/gras_bueschel_gruen",
+			"gras/kies_platte": "gras/kies_platte_s0",
+			"gras/klee": "gras/klee_s0",
+			"gras/moos_platte": "gras/moos_platte_s0",
+			"gras/pflaster_platte": "gras/pflaster_platte_s0",
+			"gras/pusteblumen": "gras/pusteblumen_s0",
+			"gras/rasen_platte": "gras/rasen_platte_s0",
+			"gras/rasen_wild_platte": "gras/rasen_wild_platte_s0",
+			"gras/rasenkante_led": "gras/rasenkante_led_s0",
+			"gras/trittsteine_platte": "gras/trittsteine_platte_s0",
+			"gras/ziergras": "gras/ziergras_s0"
+		},
+		"labels": {
+			"baeume/astbaum_gruen": "Astbaum Gruen",
+			"baeume/astbaum_neon_cyan": "Astbaum Neon Cyan",
+			"baeume/astbaum_neon_gelb": "Astbaum Neon Gelb",
+			"baeume/astbaum_neon_orange": "Astbaum Neon Orange",
+			"baeume/astbaum_neon_pink": "Astbaum Neon Pink",
+			"baeume/astbaum_neon_violett": "Astbaum Neon Violett",
+			"baeume/faecherbaum_gruen": "Faecherbaum Gruen",
+			"baeume/faecherbaum_neon_cyan": "Faecherbaum Neon Cyan",
+			"baeume/faecherbaum_neon_gelb": "Faecherbaum Neon Gelb",
+			"baeume/faecherbaum_neon_orange": "Faecherbaum Neon Orange",
+			"baeume/faecherbaum_neon_pink": "Faecherbaum Neon Pink",
+			"baeume/faecherbaum_neon_violett": "Faecherbaum Neon Violett",
+			"baeume/hochbaum_gruen": "Hochbaum Gruen",
+			"baeume/hochbaum_neon_cyan": "Hochbaum Neon Cyan",
+			"baeume/hochbaum_neon_gelb": "Hochbaum Neon Gelb",
+			"baeume/hochbaum_neon_orange": "Hochbaum Neon Orange",
+			"baeume/hochbaum_neon_pink": "Hochbaum Neon Pink",
+			"baeume/hochbaum_neon_violett": "Hochbaum Neon Violett",
+			"baeume/kahlbaum": "Kahlbaum",
+			"baeume/kahlbaum_hoch": "Kahlbaum Hoch",
+			"baeume/nadelbaum_bauchig_gruen": "Nadelbaum Bauchig Gruen",
+			"baeume/nadelbaum_bauchig_neon_cyan": "Nadelbaum Bauchig Neon Cyan",
+			"baeume/nadelbaum_bauchig_neon_gelb": "Nadelbaum Bauchig Neon Gelb",
+			"baeume/nadelbaum_bauchig_neon_orange": "Nadelbaum Bauchig Neon Orange",
+			"baeume/nadelbaum_bauchig_neon_pink": "Nadelbaum Bauchig Neon Pink",
+			"baeume/nadelbaum_bauchig_neon_violett": "Nadelbaum Bauchig Neon Violett",
+			"baeume/nadelbaum_klassisch_gruen": "Nadelbaum Klassisch Gruen",
+			"baeume/nadelbaum_klassisch_neon_cyan": "Nadelbaum Klassisch Neon Cyan",
+			"baeume/nadelbaum_klassisch_neon_gelb": "Nadelbaum Klassisch Neon Gelb",
+			"baeume/nadelbaum_klassisch_neon_orange": "Nadelbaum Klassisch Neon Orange",
+			"baeume/nadelbaum_klassisch_neon_pink": "Nadelbaum Klassisch Neon Pink",
+			"baeume/nadelbaum_klassisch_neon_violett": "Nadelbaum Klassisch Neon Violett",
+			"baeume/nadelbaum_schlank_gruen": "Nadelbaum Schlank Gruen",
+			"baeume/nadelbaum_schlank_neon_cyan": "Nadelbaum Schlank Neon Cyan",
+			"baeume/nadelbaum_schlank_neon_gelb": "Nadelbaum Schlank Neon Gelb",
+			"baeume/nadelbaum_schlank_neon_orange": "Nadelbaum Schlank Neon Orange",
+			"baeume/nadelbaum_schlank_neon_pink": "Nadelbaum Schlank Neon Pink",
+			"baeume/nadelbaum_schlank_neon_violett": "Nadelbaum Schlank Neon Violett",
+			"baeume/saeulenbaum_gruen": "Saeulenbaum Gruen",
+			"baeume/saeulenbaum_neon_cyan": "Saeulenbaum Neon Cyan",
+			"baeume/saeulenbaum_neon_gelb": "Saeulenbaum Neon Gelb",
+			"baeume/saeulenbaum_neon_orange": "Saeulenbaum Neon Orange",
+			"baeume/saeulenbaum_neon_pink": "Saeulenbaum Neon Pink",
+			"baeume/saeulenbaum_neon_violett": "Saeulenbaum Neon Violett",
+			"baeume/schirmbaum_gruen": "Schirmbaum Gruen",
+			"baeume/schirmbaum_neon_cyan": "Schirmbaum Neon Cyan",
+			"baeume/schirmbaum_neon_gelb": "Schirmbaum Neon Gelb",
+			"baeume/schirmbaum_neon_orange": "Schirmbaum Neon Orange",
+			"baeume/schirmbaum_neon_pink": "Schirmbaum Neon Pink",
+			"baeume/schirmbaum_neon_violett": "Schirmbaum Neon Violett",
+			"blumen/balkonkasten_s0": "Balkonkasten S 0",
+			"blumen/beet_lang_s0": "Beet Lang S 0",
+			"blumen/beet_neon_s0": "Beet Neon S 0",
+			"blumen/beet_rund_s0": "Beet Rund S 0",
+			"blumen/blumenampel_s0": "Blumenampel S 0",
+			"blumen/fliegenpilze_s0": "Fliegenpilze S 0",
+			"blumen/gluehwuermchen_s0": "Gluehwuermchen S 0",
+			"blumen/kaktus_topf_s0": "Kaktus Topf S 0",
+			"blumen/lavendel_s0": "Lavendel S 0",
+			"blumen/leuchtpilze_s0": "Leuchtpilze S 0",
+			"blumen/margeriten_s0": "Margeriten S 0",
+			"blumen/nachtbluete_s0": "Nachtbluete S 0",
+			"blumen/neon_lilie_s0": "Neon Lilie S 0",
+			"blumen/pflanzkuebel_s0": "Pflanzkuebel S 0",
+			"blumen/rosen_s0": "Rosen S 0",
+			"blumen/sonnenblumen_s0": "Sonnenblumen S 0",
+			"blumen/tulpen_s0": "Tulpen S 0",
+			"buesche/bambus_s0": "Bambus S 0",
+			"buesche/buchs_kegel_s0": "Buchs Kegel S 0",
+			"buesche/buchs_kugel_s0": "Buchs Kugel S 0",
+			"buesche/efeu_lichternetz_s0": "Efeu Lichternetz S 0",
+			"buesche/efeu_wand_s0": "Efeu Wand S 0",
+			"buesche/farn_s0": "Farn S 0",
+			"buesche/flieder_s0": "Flieder S 0",
+			"buesche/hecke_durchgang_s0": "Hecke Durchgang S 0",
+			"buesche/hecke_ecke_s0": "Hecke Ecke S 0",
+			"buesche/hecke_ende_s0": "Hecke Ende S 0",
+			"buesche/hecke_gerade_s0": "Hecke Gerade S 0",
+			"buesche/hecke_neon_s0": "Hecke Neon S 0",
+			"buesche/hortensie_s0": "Hortensie S 0",
+			"buesche/kugelbusch_s0": "Kugelbusch S 0",
+			"buesche/leuchtbusch_s0": "Leuchtbusch S 0",
+			"buesche/rhododendron_s0": "Rhododendron S 0",
+			"buesche/winterbusch_s0": "Winterbusch S 0",
+			"gras/fels_gross_s0": "Fels Gross S 0",
+			"gras/fels_klein_s0": "Fels Klein S 0",
+			"gras/fels_mittel_s0": "Fels Mittel S 0",
+			"gras/fels_riese_s0": "Fels Riese S 0",
+			"gras/gras_bueschel_gruen": "Gras Bueschel Gruen",
+			"gras/gras_bueschel_neon_cyan": "Gras Bueschel Neon Cyan",
+			"gras/gras_bueschel_neon_gelb": "Gras Bueschel Neon Gelb",
+			"gras/gras_bueschel_neon_orange": "Gras Bueschel Neon Orange",
+			"gras/gras_bueschel_neon_pink": "Gras Bueschel Neon Pink",
+			"gras/gras_bueschel_neon_violett": "Gras Bueschel Neon Violett",
+			"gras/gras_cluster_gruen": "Gras Cluster Gruen",
+			"gras/gras_cluster_neon_cyan": "Gras Cluster Neon Cyan",
+			"gras/gras_cluster_neon_gelb": "Gras Cluster Neon Gelb",
+			"gras/gras_cluster_neon_orange": "Gras Cluster Neon Orange",
+			"gras/gras_cluster_neon_pink": "Gras Cluster Neon Pink",
+			"gras/gras_cluster_neon_violett": "Gras Cluster Neon Violett",
+			"gras/gras_kachel_1m_gruen": "Gras Kachel 1m Gruen",
+			"gras/gras_kachel_1m_neon_cyan": "Gras Kachel 1m Neon Cyan",
+			"gras/gras_kachel_1m_neon_gelb": "Gras Kachel 1m Neon Gelb",
+			"gras/gras_kachel_1m_neon_orange": "Gras Kachel 1m Neon Orange",
+			"gras/gras_kachel_1m_neon_pink": "Gras Kachel 1m Neon Pink",
+			"gras/gras_kachel_1m_neon_violett": "Gras Kachel 1m Neon Violett",
+			"gras/gras_kachel_2m_gruen": "Gras Kachel 2m Gruen",
+			"gras/gras_kachel_2m_neon_cyan": "Gras Kachel 2m Neon Cyan",
+			"gras/gras_kachel_2m_neon_gelb": "Gras Kachel 2m Neon Gelb",
+			"gras/gras_kachel_2m_neon_orange": "Gras Kachel 2m Neon Orange",
+			"gras/gras_kachel_2m_neon_pink": "Gras Kachel 2m Neon Pink",
+			"gras/gras_kachel_2m_neon_violett": "Gras Kachel 2m Neon Violett",
+			"gras/kies_platte_s0": "Kies Platte S 0",
+			"gras/klee_s0": "Klee S 0",
+			"gras/moos_platte_s0": "Moos Platte S 0",
+			"gras/pflaster_platte_s0": "Pflaster Platte S 0",
+			"gras/pusteblumen_s0": "Pusteblumen S 0",
+			"gras/rasen_platte_s0": "Rasen Platte S 0",
+			"gras/rasen_wild_platte_s0": "Rasen Wild Platte S 0",
+			"gras/rasenkante_led_s0": "Rasenkante Led S 0",
+			"gras/schilf_gross_s0": "Schilf Gross S 0",
+			"gras/schilf_hoch_s0": "Schilf Hoch S 0",
+			"gras/schilf_klein_s0": "Schilf Klein S 0",
+			"gras/schilf_mittel_s0": "Schilf Mittel S 0",
+			"gras/trittsteine_platte_s0": "Trittsteine Platte S 0",
+			"gras/ziergras_s0": "Ziergras S 0",
+			"park/pavillon": "Pavillon",
+			"park/picknicktisch": "Picknicktisch",
+			"park/rutsche": "Rutsche",
+			"park/sandkasten": "Sandkasten",
+			"park/schaukel": "Schaukel",
+			"park/tischtennis": "Tischtennis",
+			"park/trinkbrunnen": "Trinkbrunnen",
+			"park/wippe": "Wippe",
+			"plaetze/brunnen": "Brunnen",
+			"plaetze/denkmal": "Denkmal",
+			"plaetze/marktstand": "Marktstand",
+			"plaetze/musikpavillon": "Musikpavillon",
+			"plaetze/nachtmarkt_dach": "Nachtmarkt Dach",
+			"plaetze/uhrensaeule": "Uhrensaeule",
+			"plaetze/zeitungskiosk": "Zeitungskiosk",
+			"strasse/bushaltestelle": "Bushaltestelle",
+			"strasse/doppellaterne": "Doppellaterne",
+			"strasse/fahrradstaender": "Fahrradstaender",
+			"strasse/hydrant": "Hydrant",
+			"strasse/laterne_alt": "Laterne Alt",
+			"strasse/litfasssaeule": "Litfasssaeule",
+			"strasse/muelleimer": "Muelleimer",
+			"strasse/parkbank": "Parkbank",
+			"strasse/poller": "Poller",
+			"strasse/telefonzelle": "Telefonzelle"
+		},
+		"presets": {
+			"allee": {
+				"density": 0.0,
+				"ground": "keiner",
+				"min_dist": 10.0,
+				"mix": {
+					"baeume/astbaum_gruen": 1.0,
+					"baeume/hochbaum_gruen": 1.0,
+					"baeume/saeulenbaum_gruen": 1.0
+				},
+				"points": [],
+				"preset": "allee",
+				"scale_jitter": 0.15,
+				"seed": 1,
+				"shape": "line"
+			},
+			"hecke": {
+				"density": 0.0,
+				"ground": "keiner",
+				"min_dist": 2.0,
+				"mix": {
+					"buesche/hecke_gerade_s0": 1.0
+				},
+				"points": [],
+				"preset": "hecke",
+				"scale_jitter": 0.15,
+				"seed": 1,
+				"shape": "line"
+			},
+			"park": {
+				"density": 2.0,
+				"ground": "wiese",
+				"min_dist": 4.0,
+				"mix": {
+					"baeume/astbaum_gruen": 1.0,
+					"baeume/faecherbaum_gruen": 1.0,
+					"baeume/hochbaum_gruen": 1.0,
+					"baeume/saeulenbaum_gruen": 1.0,
+					"baeume/schirmbaum_gruen": 1.0,
+					"buesche/flieder_s0": 1.0,
+					"buesche/kugelbusch_s0": 1.0,
+					"gras/gras_bueschel_gruen": 1.0
+				},
+				"points": [],
+				"preset": "park",
+				"scale_jitter": 0.15,
+				"seed": 1,
+				"shape": "polygon"
+			},
+			"wald": {
+				"density": 4.0,
+				"ground": "gras",
+				"min_dist": 3.0,
+				"mix": {
+					"baeume/nadelbaum_bauchig_gruen": 1.0,
+					"baeume/nadelbaum_klassisch_gruen": 1.0,
+					"baeume/nadelbaum_schlank_gruen": 1.0,
+					"baeume/schirmbaum_gruen": 0.5
+				},
+				"points": [],
+				"preset": "wald",
+				"scale_jitter": 0.15,
+				"seed": 1,
+				"shape": "polygon"
+			},
+			"wiese": {
+				"density": 1.0,
+				"ground": "gras",
+				"min_dist": 2.0,
+				"mix": {
+					"blumen/lavendel_s0": 1.0,
+					"blumen/margeriten_s0": 1.0,
+					"blumen/tulpen_s0": 1.0,
+					"gras/gras_bueschel_gruen": 1.0,
+					"gras/gras_cluster_gruen": 1.0,
+					"gras/klee_s0": 1.0,
+					"gras/ziergras_s0": 1.0
+				},
+				"points": [],
+				"preset": "wiese",
+				"scale_jitter": 0.15,
+				"seed": 1,
+				"shape": "polygon"
+			}
+		},
+		"tabs": {
+			"Blumen & Wiese": [
+				"blumen/balkonkasten_s0",
+				"blumen/beet_lang_s0",
+				"blumen/beet_neon_s0",
+				"blumen/beet_rund_s0",
+				"blumen/blumenampel_s0",
+				"blumen/fliegenpilze_s0",
+				"blumen/gluehwuermchen_s0",
+				"blumen/kaktus_topf_s0",
+				"blumen/lavendel_s0",
+				"blumen/leuchtpilze_s0",
+				"blumen/margeriten_s0",
+				"blumen/nachtbluete_s0",
+				"blumen/neon_lilie_s0",
+				"blumen/pflanzkuebel_s0",
+				"blumen/rosen_s0",
+				"blumen/sonnenblumen_s0",
+				"blumen/tulpen_s0",
+				"gras/fels_gross_s0",
+				"gras/fels_klein_s0",
+				"gras/fels_mittel_s0",
+				"gras/fels_riese_s0",
+				"gras/gras_bueschel_gruen",
+				"gras/gras_bueschel_neon_cyan",
+				"gras/gras_bueschel_neon_gelb",
+				"gras/gras_bueschel_neon_orange",
+				"gras/gras_bueschel_neon_pink",
+				"gras/gras_bueschel_neon_violett",
+				"gras/gras_cluster_gruen",
+				"gras/gras_cluster_neon_cyan",
+				"gras/gras_cluster_neon_gelb",
+				"gras/gras_cluster_neon_orange",
+				"gras/gras_cluster_neon_pink",
+				"gras/gras_cluster_neon_violett",
+				"gras/gras_kachel_1m_gruen",
+				"gras/gras_kachel_1m_neon_cyan",
+				"gras/gras_kachel_1m_neon_gelb",
+				"gras/gras_kachel_1m_neon_orange",
+				"gras/gras_kachel_1m_neon_pink",
+				"gras/gras_kachel_1m_neon_violett",
+				"gras/gras_kachel_2m_gruen",
+				"gras/gras_kachel_2m_neon_cyan",
+				"gras/gras_kachel_2m_neon_gelb",
+				"gras/gras_kachel_2m_neon_orange",
+				"gras/gras_kachel_2m_neon_pink",
+				"gras/gras_kachel_2m_neon_violett",
+				"gras/kies_platte_s0",
+				"gras/klee_s0",
+				"gras/moos_platte_s0",
+				"gras/pflaster_platte_s0",
+				"gras/pusteblumen_s0",
+				"gras/rasen_platte_s0",
+				"gras/rasen_wild_platte_s0",
+				"gras/rasenkante_led_s0",
+				"gras/schilf_gross_s0",
+				"gras/schilf_hoch_s0",
+				"gras/schilf_klein_s0",
+				"gras/schilf_mittel_s0",
+				"gras/trittsteine_platte_s0",
+				"gras/ziergras_s0"
+			],
+			"Bäume": [
+				"baeume/astbaum_gruen",
+				"baeume/astbaum_neon_cyan",
+				"baeume/astbaum_neon_gelb",
+				"baeume/astbaum_neon_orange",
+				"baeume/astbaum_neon_pink",
+				"baeume/astbaum_neon_violett",
+				"baeume/faecherbaum_gruen",
+				"baeume/faecherbaum_neon_cyan",
+				"baeume/faecherbaum_neon_gelb",
+				"baeume/faecherbaum_neon_orange",
+				"baeume/faecherbaum_neon_pink",
+				"baeume/faecherbaum_neon_violett",
+				"baeume/hochbaum_gruen",
+				"baeume/hochbaum_neon_cyan",
+				"baeume/hochbaum_neon_gelb",
+				"baeume/hochbaum_neon_orange",
+				"baeume/hochbaum_neon_pink",
+				"baeume/hochbaum_neon_violett",
+				"baeume/kahlbaum",
+				"baeume/kahlbaum_hoch",
+				"baeume/nadelbaum_bauchig_gruen",
+				"baeume/nadelbaum_bauchig_neon_cyan",
+				"baeume/nadelbaum_bauchig_neon_gelb",
+				"baeume/nadelbaum_bauchig_neon_orange",
+				"baeume/nadelbaum_bauchig_neon_pink",
+				"baeume/nadelbaum_bauchig_neon_violett",
+				"baeume/nadelbaum_klassisch_gruen",
+				"baeume/nadelbaum_klassisch_neon_cyan",
+				"baeume/nadelbaum_klassisch_neon_gelb",
+				"baeume/nadelbaum_klassisch_neon_orange",
+				"baeume/nadelbaum_klassisch_neon_pink",
+				"baeume/nadelbaum_klassisch_neon_violett",
+				"baeume/nadelbaum_schlank_gruen",
+				"baeume/nadelbaum_schlank_neon_cyan",
+				"baeume/nadelbaum_schlank_neon_gelb",
+				"baeume/nadelbaum_schlank_neon_orange",
+				"baeume/nadelbaum_schlank_neon_pink",
+				"baeume/nadelbaum_schlank_neon_violett",
+				"baeume/saeulenbaum_gruen",
+				"baeume/saeulenbaum_neon_cyan",
+				"baeume/saeulenbaum_neon_gelb",
+				"baeume/saeulenbaum_neon_orange",
+				"baeume/saeulenbaum_neon_pink",
+				"baeume/saeulenbaum_neon_violett",
+				"baeume/schirmbaum_gruen",
+				"baeume/schirmbaum_neon_cyan",
+				"baeume/schirmbaum_neon_gelb",
+				"baeume/schirmbaum_neon_orange",
+				"baeume/schirmbaum_neon_pink",
+				"baeume/schirmbaum_neon_violett"
+			],
+			"Deko": [
+				"park/pavillon",
+				"park/rutsche",
+				"park/sandkasten",
+				"park/schaukel",
+				"park/tischtennis",
+				"park/wippe",
+				"plaetze/brunnen",
+				"plaetze/denkmal",
+				"plaetze/marktstand",
+				"plaetze/musikpavillon",
+				"plaetze/nachtmarkt_dach",
+				"plaetze/uhrensaeule",
+				"plaetze/zeitungskiosk"
+			],
+			"Möbel": [
+				"park/picknicktisch",
+				"park/trinkbrunnen",
+				"strasse/bushaltestelle",
+				"strasse/doppellaterne",
+				"strasse/fahrradstaender",
+				"strasse/hydrant",
+				"strasse/laterne_alt",
+				"strasse/litfasssaeule",
+				"strasse/muelleimer",
+				"strasse/parkbank",
+				"strasse/poller",
+				"strasse/telefonzelle"
+			],
+			"Sträucher & Hecken": [
+				"buesche/bambus_s0",
+				"buesche/buchs_kegel_s0",
+				"buesche/buchs_kugel_s0",
+				"buesche/efeu_lichternetz_s0",
+				"buesche/efeu_wand_s0",
+				"buesche/farn_s0",
+				"buesche/flieder_s0",
+				"buesche/hecke_durchgang_s0",
+				"buesche/hecke_ecke_s0",
+				"buesche/hecke_ende_s0",
+				"buesche/hecke_gerade_s0",
+				"buesche/hecke_neon_s0",
+				"buesche/hortensie_s0",
+				"buesche/kugelbusch_s0",
+				"buesche/leuchtbusch_s0",
+				"buesche/rhododendron_s0",
+				"buesche/winterbusch_s0"
+			]
+		}
+	},
+	"segment_kinds": [
+		"strasse",
+		"parkweg",
+		"gleis",
+		"bruecke"
+	],
+	"stops": [
+		"taxi",
+		"bus"
+	],
+	"street_classes": [
+		{
+			"index": 0,
+			"max_grade": 0.06,
+			"min_radius": 10.0,
+			"name": "MAIN",
+			"road_width": 16.0,
+			"round": 24.0,
+			"sidewalk": 8.0
+		},
+		{
+			"index": 1,
+			"max_grade": 0.06,
+			"min_radius": 10.0,
+			"name": "BOULEVARD",
+			"road_width": 22.0,
+			"round": 24.0,
+			"sidewalk": 5.0
+		},
+		{
+			"index": 2,
+			"max_grade": 0.08,
+			"min_radius": 12.0,
+			"name": "COLLECTOR",
+			"road_width": 9.0,
+			"round": 14.0,
+			"sidewalk": 3.0
+		},
+		{
+			"index": 3,
+			"max_grade": 0.08,
+			"min_radius": 8.0,
+			"name": "GRID",
+			"road_width": 8.0,
+			"round": 14.0,
+			"sidewalk": 3.0
+		},
+		{
+			"index": 4,
+			"max_grade": 0.1,
+			"min_radius": 8.0,
+			"name": "RESIDENTIAL",
+			"road_width": 6.0,
+			"round": 14.0,
+			"sidewalk": 1.5
+		},
+		{
+			"index": 5,
+			"max_grade": 0.1,
+			"min_radius": 8.0,
+			"name": "LANE",
+			"road_width": 4.5,
+			"round": 14.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 6,
+			"max_grade": 0.12,
+			"min_radius": 4.0,
+			"name": "FOOTPATH",
+			"road_width": 3.0,
+			"round": 14.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 7,
+			"max_grade": 0.14,
+			"min_radius": 4.0,
+			"name": "GRAVEL",
+			"road_width": 3.5,
+			"round": 14.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 8,
+			"max_grade": 0.25,
+			"min_radius": 3.0,
+			"name": "FOREST",
+			"road_width": 2.0,
+			"round": 14.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 9,
+			"max_grade": 0.05,
+			"min_radius": 250.0,
+			"name": "HIGHWAY",
+			"road_width": 24.0,
+			"round": 24.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 10,
+			"max_grade": 0.06,
+			"min_radius": 30.0,
+			"name": "RAMP",
+			"road_width": 8.0,
+			"round": 14.0,
+			"sidewalk": 0.0
+		},
+		{
+			"index": 11,
+			"max_grade": 0.7,
+			"min_radius": 3.0,
+			"name": "STAIRS",
+			"road_width": 3.0,
+			"round": 0.0,
+			"sidewalk": 0.0
+		}
+	],
+	"street_heights": {
+		"even_from": 1.9,
+		"hand_tol": 0.3,
+		"max_offset": 24.0,
+		"min_gap": 5.0,
+		"min_offset": -16.0,
+		"step": 2.0,
+		"track_grade": 0.035,
+		"track_half": 3.0,
+		"track_round": 40.0
+	},
+	"templates": {
+		"axis_nodes": 5,
+		"generated": {
+			"berge": 0.3,
+			"huegel": 0.5,
+			"taeler": 0.4
+		},
+		"half_extent_max": 452.0,
+		"sizes_km": {
+			"1": [
+				1100.0,
+				1100.0
+			],
+			"2": [
+				2100.0,
+				2100.0
+			],
+			"3": [
+				2890.0,
+				1870.0
+			]
+		}
+	},
+	"terrain": {
+		"cell": 8.0,
+		"margin": 400.0,
+		"max_cells": 1000000,
+		"max_height": 300.0,
+		"min_height": -8.0,
+		"sea_level": -0.4
+	},
+	"version": 1,
+	"zones": [
+		"wohnen",
+		"gewerbe",
+		"industrie",
+		"park",
+		"altstadt",
+		"hafen",
+		"frei"
+	]
+}

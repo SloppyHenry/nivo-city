@@ -10,6 +10,7 @@ use super::crowd_social::{
     CORRIDOR, GREET_RANGE, LOOK, MAX_SIDE, SIDE_RATE, Seen, dot, right, sub,
 };
 use super::crowd_traits;
+use super::crowd_visits::{Stage, Visit};
 use super::orca::{self, Line};
 
 /// Time horizon (s): collisions further ahead do not matter yet.
@@ -31,6 +32,14 @@ const STUCK_PACE: f64 = 0.15;
 const STUCK_TIME: f32 = 2.0;
 const SQUEEZE_TIME: f32 = 2.5;
 const SQUEEZE_PACE: f64 = 0.55;
+/// Two people already too close part within this time (s), not within one frame: a hard
+/// push every frame against the pull back to the own lane made one of them jitter.
+const PART_TIME: f32 = 0.6;
+/// The sideways speed follows the avoidance with this rate (1/s), so it does not flip
+/// from frame to frame.
+const SIDE_EASE: f32 = 6.0;
+/// Longest wait (s) beside a car standing on the crossing.
+const CAR_WAIT: f32 = 6.0;
 
 /// Pace and sideways shift of leader `i`; returns someone met head-on (for a greeting).
 pub(crate) fn steer(
@@ -43,12 +52,19 @@ pub(crate) fn steer(
 ) -> Option<usize> {
     let me = seen[i];
     let w = &c.walkers[i];
-    let walking = matches!(w.state, State::Walk | State::Cross) && me.moving;
+    let held = w.soc.hold > 0.0;
+    let walking = matches!(w.state, State::Walk | State::Cross) && me.moving && !held;
     let dt = (delta as f32).max(1e-3);
     let (h, r) = (me.head, right(me.head));
     let speed = w.speed as f32;
     let side = w.soc.side;
-    let mut lines = edges(h, r, side);
+    let on_way = w.state == State::Walk && w.visit.is_none();
+    let room = if on_way {
+        c.way.side_room(w.current, w.target)
+    } else {
+        MAX_SIDE
+    };
+    let mut lines = edges(h, r, side, room);
     let hard = lines.len();
     let members: Vec<[f32; 2]> = near
         .iter()
@@ -67,7 +83,8 @@ pub(crate) fn steer(
         }
         let steers = j.is_some_and(|j| o.leader && o.moving && !crowd_dogs::busy(c, j));
         let share = if steers { 0.5 } else { 1.0 };
-        lines.push(orca::line(rel, w.soc.vel, o.vel, RADIUS, TAU, dt, share));
+        let part = dt.max(PART_TIME);
+        lines.push(orca::line(rel, w.soc.vel, o.vel, RADIUS, TAU, part, share));
         let ahead = dot(rel, h);
         if o.moving
             && dot(h, o.head) < -0.3
@@ -80,8 +97,8 @@ pub(crate) fn steer(
         }
     }
     // Everybody keeps to their own lane on the sidewalk, so the way is not one line.
-    let want = if w.state == State::Walk && w.visit.is_none() {
-        crowd_traits::of(w.id).lane
+    let want = if on_way {
+        crowd_traits::of(w.id).lane.clamp(-room * 0.7, room * 0.7)
     } else {
         0.0
     };
@@ -92,9 +109,14 @@ pub(crate) fn steer(
     } else {
         [0.0, 0.0]
     };
-    let (fwd, lat) = (dot(v, h), dot(v, r));
-    // Queueing or heading for a place: waiting there is meant, no squeezing.
-    let free = walking && c.walkers[i].visit.is_none();
+    let fwd = dot(v, h);
+    let last = dot(w.soc.vel, r);
+    let lat = last + (dot(v, r) - last) * (1.0 - libm::expf(-SIDE_EASE * dt));
+    // Queueing at a counter: waiting there is meant, no squeezing. At doors people coming
+    // out and going in squeeze past each other, otherwise they block it for good.
+    let queues = |v: &Visit| v.stage == Stage::Line;
+    let free = walking && !c.walkers[i].visit.as_ref().is_some_and(queues);
+    let car = walking && !on_way && super::crowd_cars::ahead(&c.traffic, me.at, h);
     let s = &mut c.walkers[i].soc;
     s.pace = if s.stumble_left > 0.0 || speed <= 0.0 {
         0.0
@@ -102,8 +124,13 @@ pub(crate) fn steer(
         f64::from((fwd / speed).clamp(0.0, 1.0))
     };
     unstick(s, free, dt);
+    // Not through a car standing on the crossing, but not forever either.
+    s.car_wait = if car { s.car_wait + dt } else { 0.0 };
+    if car && s.car_wait < CAR_WAIT {
+        s.pace = 0.0;
+    }
     s.side = if walking {
-        (side + lat * dt).clamp(-MAX_SIDE, MAX_SIDE)
+        (side + lat * dt).clamp(-room, room)
     } else {
         super::crowd_social::move_toward(side, 0.0, SETTLE * dt)
     };
@@ -132,10 +159,11 @@ fn unstick(s: &mut super::crowd_social::Social, walking: bool, dt: f32) {
     }
 }
 
-/// Never walk back, never shift faster than [`SIDE_RATE`] or past the sidewalk.
-fn edges(h: [f32; 2], r: [f32; 2], side: f32) -> Vec<Line> {
-    let to_right = ((MAX_SIDE - side) / EDGE_TIME).clamp(0.0, SIDE_RATE);
-    let to_left = ((MAX_SIDE + side) / EDGE_TIME).clamp(0.0, SIDE_RATE);
+/// Never walk back, never shift faster than [`SIDE_RATE`] or past the sidewalk (`room`
+/// to either side of the path).
+fn edges(h: [f32; 2], r: [f32; 2], side: f32, room: f32) -> Vec<Line> {
+    let to_right = ((room - side) / EDGE_TIME).clamp(0.0, SIDE_RATE);
+    let to_left = ((room + side) / EDGE_TIME).clamp(0.0, SIDE_RATE);
     vec![
         orca::limit([-h[0], -h[1]], 0.0),
         orca::limit(r, to_right),

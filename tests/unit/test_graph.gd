@@ -60,6 +60,21 @@ func test_nodes_and_crossings() -> void:
 		assert_true(cw.area.size.length() > 6.0, "Überweg %d zu kurz" % k)
 
 
+## Lonely nodes go, links and crossings keep pointing at the same places.
+func test_lonely_nodes_are_dropped() -> void:
+	var g := SidewalkGraph.new()
+	for x: int in 5:
+		g.add_node(Vector2(x, 0.0), float(x), 1.0)
+	g.connect_nodes(1, 2)
+	g.set_crossing(2, 4, 7)
+	g.drop_lonely()
+	assert_eq(g.nodes, [Vector2(1, 0), Vector2(2, 0), Vector2(4, 0)] as Array[Vector2])
+	assert_eq(g.neighbors[1], [0, 2] as Array[int])
+	assert_eq(g.heights, PackedFloat32Array([1.0, 2.0, 4.0]))
+	assert_eq(g.crossing_between(1, 2), 7)
+	assert_eq(g.crossing_between(0, 1), -1)
+
+
 ## The largest connected part covers more than half of the nodes.
 func test_mostly_connected() -> void:
 	var w := _walks()

@@ -3,9 +3,9 @@
 //! companions on the side away from the leader's dog.
 
 use super::crowd::Crowd;
-use super::crowd_social::MAX_SIDE;
 
-/// Chance that a person joins the group before them, and the largest group.
+/// Chance that a person joins the person before them (half as likely to join a pair, so
+/// groups of three stay the exception), and the largest group.
 pub const FOLLOW_CHANCE: f64 = 0.3;
 pub const MAX_GROUP: usize = 3;
 /// Side by side: gap to the leader (m); in a row: gap between people (m).
@@ -20,7 +20,7 @@ pub fn plan(c: &mut Crowd, count: usize) -> Vec<i32> {
     let mut out = Vec::with_capacity(count);
     let (mut leader, mut members) = (0usize, 1usize);
     for i in 0..count {
-        if i > 0 && members < MAX_GROUP && c.rng.randf() < FOLLOW_CHANCE {
+        if i > 0 && members < MAX_GROUP && c.rng.randf() < FOLLOW_CHANCE / members as f64 {
             out.push(leader as i32);
             members += 1;
         } else {
@@ -65,6 +65,12 @@ pub fn place(slot: u8, row: f32, dog: bool) -> [f32; 2] {
     ]
 }
 
+/// Below this sideways room (m) a group starts to fall into a row, fully at
+/// `NARROW - NARROW_SPAN`; a parked car this close (m) to the leader does it at once.
+const NARROW: f32 = 0.85;
+const NARROW_SPAN: f32 = 0.35;
+const CAR_NEAR: f32 = 3.0;
+
 /// Moves companions toward the formation that fits: in a row when busy or while the
 /// leader makes room for someone.
 pub fn shape(c: &mut Crowd, dt: f32, run: &[bool]) {
@@ -76,10 +82,16 @@ pub fn shape(c: &mut Crowd, dt: f32, run: &[bool]) {
             continue;
         }
         let lead = &c.walkers[l];
+        // Narrow sidewalk or a parked car alongside: one behind the other.
+        let room = c.way.side_room(lead.current, lead.target);
+        let narrow = ((NARROW - room) / NARROW_SPAN).clamp(0.0, 1.0);
+        let car = c.cars.within(lead.pos, CAR_NEAR).next().is_some();
         let row = lead
             .soc
             .busy
-            .max(lead.soc.side.abs() / MAX_SIDE)
+            .max(lead.soc.side.abs() / room.max(0.1))
+            .max(narrow)
+            .max(if car { 1.0 } else { 0.0 })
             .clamp(0.0, 1.0);
         let slot = c.walkers[i].soc.slot;
         let chatting = lead.stop.as_ref().is_some_and(|s| {

@@ -2,9 +2,8 @@ class_name GameSession
 extends Node
 ## Session in play mode: pause, save, load, autosave, hints. The server holds game time, money and
 ## profile; the session fetches and hands them over through [member host].
-## Runs as a child of the world; [BuildMode] creates it and passes in the building blocks.
-## While playing, ESC opens the pause menu (instead of going back to the main menu); F5/F9 are
-## quick save and quick load.
+## Child of the world, set up by [BuildMode]. ESC opens the pause menu (editor preview: back
+## to the editor); F5/F9 = quick save and load.
 
 const BOOT_TIMEOUT := 1800
 const NOTICE_SECONDS := 6.0
@@ -24,8 +23,7 @@ var _drive: DriveController
 var _modes: PlayerModeSwitch
 var _sv: SubViewport
 var _layer := CanvasLayer.new()
-var _toast := Label.new()
-var _toast_left := 0.0
+var _toast := HudToast.new("Hinweis")
 var _menu: PauseMenu
 var _active_dir: String = ""
 var _life: CityLife
@@ -52,10 +50,6 @@ func setup(
 	_layer.layer = 30
 	_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_layer)
-	_toast.theme = UiTheme.build()
-	_toast.position = Vector2(8.0, 8.0)
-	_toast.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
-	_toast.visible = false
 	_layer.add_child(_toast)
 
 
@@ -67,8 +61,7 @@ func is_paused() -> bool:
 	return _menu != null
 
 
-## Starts play mode only once traffic is up (it appears in the first frames);
-## without cars (map without streets) anyway after [constant BOOT_TIMEOUT] frames.
+## Starts play once traffic is up, without streets after [constant BOOT_TIMEOUT] frames.
 func start_when_ready(life: CityLife) -> void:
 	_life = life
 	_boot_frames = 1
@@ -102,7 +95,7 @@ func _boot_step() -> void:
 	GameContext.notice = ""
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if _boot_frames > 0:
 		_boot_step()
 		return
@@ -111,9 +104,6 @@ func _process(delta: float) -> void:
 		var paused := net == null and get_tree().paused
 		host.set_clock_running(is_playing() and not loading and not paused)
 	WeatherLink.share(self)
-	if _toast_left > 0.0:
-		_toast_left -= delta
-		_toast.visible = _toast_left > 0.0
 
 
 ## The traffic lights follow [param clock] (also after a street network rebuild).
@@ -125,9 +115,7 @@ func share_light_clock(clock: Callable) -> void:
 func show_notice(text: String) -> void:
 	if text.is_empty():
 		return
-	_toast.text = text
-	_toast.visible = true
-	_toast_left = NOTICE_SECONDS
+	_toast.say(text, NOTICE_SECONDS)
 
 
 ## Current state in the [SaveGame] file format.
@@ -200,8 +188,7 @@ func quick_load() -> bool:
 	return load_slot(SaveGame.QUICK)
 
 
-## Applies the saved state after the world has loaded (server part, position, mode).
-## [param data] must have gone through [method SaveGame.sanitize].
+## Applies the sanitized ([method SaveGame.sanitize]) save after the world has loaded.
 func apply(data: Dictionary) -> void:
 	host.restore(data)
 	place(data["spieler"])
@@ -280,7 +267,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var back := event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause_menu")
 	if _menu == null and back:
 		get_viewport().set_input_as_handled()
-		open_pause()
+		if EscapeChain.take(get_tree()):  # an open mode (pet screen, seat, ...) closes first
+			pass
+		elif _build.preview:  # the editor preview has no pause menu: straight back
+			_build.enter_build()
+		else:
+			open_pause()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or _menu != null:

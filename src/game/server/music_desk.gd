@@ -26,20 +26,21 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var result := MusicRules.change(player.musik, msg["aenderung"], now_ms(core))
 	if not str(result.get("fehler", "")).is_empty():
 		return [GameMessage.error(ERR_MUSIC, str(result["fehler"]), msg)]
-	var worn := bool(player.musik.get("kopfhoerer", false))
 	player.musik = result["musik"]
 	core.dirty = true
-	if bool(player.musik.get("kopfhoerer", false)) != worn:
-		# Everyone else sees the headphones with the next `profil`.
-		core.profiles.changed(player, core.online())
-	var out := stand(core, player)
-	out["anfrage_id"] = int(msg["anfrage_id"])
-	return [out]
+	# Without `anfrage_id`: `musik_stand` does not have it, and the link drops unknown fields.
+	return [stand(core, player)]
 
 
-## `musik_stand` of [param player] at this moment; also sets when the track ends.
+## `musik_stand` of [param player] at this moment; also sets when the track ends. Settles the
+## elapsed time first: while nothing was heard the clock did not run, and a track past its end
+## would have no time left, so no next one would ever start.
 static func stand(core: ServerCore, player: PlayerRecord) -> Dictionary:
 	player.music_place = place_of(player, core)
+	var settled := MusicRules.settle(player.musik, now_ms(core))
+	if bool(settled.get("geaendert", false)):
+		player.musik = settled["musik"]
+		core.dirty = true
 	var view := MusicRules.view(player.musik, now_ms(core), player.music_place)
 	var rest := int(view.get("rest_ms", 0)) if bool(view.get("hoerbar", false)) else 0
 	var background: Dictionary = view.get("hintergrund", {})
@@ -47,6 +48,11 @@ static func stand(core: ServerCore, player: PlayerRecord) -> Dictionary:
 	if rest <= 0 or (other > 0 and other < rest):
 		rest = other
 	player.music_due_ms = now_ms(core) + rest if rest > 0 else 0
+	var worn := bool(view.get("traegt_kopfhoerer", false))
+	if worn != player.headphones_worn:
+		# Everyone else sees the headphones with the next `profil`.
+		player.headphones_worn = worn
+		core.profiles.changed(player, core.online())
 	return MusicMessage.stand(player.id, view)
 
 

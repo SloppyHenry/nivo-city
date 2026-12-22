@@ -50,16 +50,12 @@ static func _swatch(tip: String, col: Color, active: bool, cb: Callable) -> Butt
 	b.focus_mode = Control.FOCUS_ALL
 	b.tooltip_text = tip
 	b.custom_minimum_size = Vector2(SIDE, SIDE)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = col
-	sb.border_color = NeonPalette.MOON if active else Color(NeonPalette.NEON_VIOLET, 0.45)
-	sb.set_border_width_all(2 if active else 1)
-	sb.set_corner_radius_all(3)
-	sb.anti_aliasing = true
+	var edge := NeonPalette.MOON if active else Color(NeonMenuColors.violet, 0.55)
+	var sb := NeonMenuStyle.box(col, edge, 3, 0.0, 0.0, 0.0, 2 if active else 1)
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(state, sb)
 	var hover := sb.duplicate() as StyleBoxFlat
-	hover.border_color = NeonPalette.NEON_CYAN
+	hover.border_color = NeonMenuStyle.rim
 	b.add_theme_stylebox_override("hover", hover)
 	b.add_theme_stylebox_override("focus", hover)
 	b.pressed.connect(cb)

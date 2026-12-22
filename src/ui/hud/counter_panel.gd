@@ -44,9 +44,9 @@ func _build_ui() -> void:
 	col.add_child(head)
 	_head_lbl = InventoryHoloView._lbl(head, "Theke", 8, NeonPalette.MOON, true)
 	_head_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status_lbl = InventoryHoloView._lbl(head, "", 7, NeonPalette.NEON_YELLOW, true, true)
+	_status_lbl = InventoryHoloView._lbl(head, "", 7, NeonPalette.NEON_YELLOW, true)
 	col.add_child(NeonMenuStyle.divider())
-	_want_lbl = InventoryHoloView._lbl(col, "", 7, NeonPalette.NEON_CYAN, true)
+	_want_lbl = InventoryHoloView._lbl(col, "", 7, NeonMenuStyle.heading_color, true)
 	_want_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tray_lbl = InventoryHoloView._lbl(col, "", 7, NeonPalette.UI_TEXT)
 	_tray_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -79,6 +79,7 @@ func show_state(state: ClientState) -> void:
 
 
 func _process(_delta: float) -> void:
+	_stay_below_column()
 	if visible and running(_round):
 		_refresh()
 

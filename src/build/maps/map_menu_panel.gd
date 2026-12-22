@@ -33,6 +33,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_placeholder = ImageTexture.create_from_image(_placeholder_image())
 	var box := VBoxContainer.new()
+	box.name = "Inhalt"
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
 	var head := HBoxContainer.new()
@@ -285,6 +286,8 @@ func _autosave_newer(dir: String) -> bool:
 		return false
 	var main := dir.path_join(MapData.FILE)
 	var backup := dir.path_join(MapAutosave.BACKUP_DIR).path_join(MapData.FILE)
-	if not FileAccess.file_exists(main) or not FileAccess.file_exists(backup):
+	if not FileAccess.file_exists(backup):
 		return false
+	if not FileAccess.file_exists(main):
+		return true  # the map file is lost, its backup is the only copy
 	return FileAccess.get_modified_time(backup) > FileAccess.get_modified_time(main)

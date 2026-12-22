@@ -31,6 +31,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return MusicDesk.answer(core, msg, player)
 	if PetDesk.handles(type):
 		return PetDesk.answer(core, msg, player)
+	if ResidentDesk.handles(type):
+		return ResidentDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:
 		return _change_phone(core, msg, player)
 	var now: int = core.wall_clock.call()
@@ -112,7 +114,9 @@ static func view(core: ServerCore, player: PlayerRecord) -> Dictionary:
 			var shown := {"name": other.name}
 			shown.merge(shown_to_others(other))
 			names[other.id] = shown
-	return ShopDesk.with_view(core, LifeRules.view(player.leben, names, core.wall_clock.call()))
+	var out := LifeRules.view(player.leben, names, core.wall_clock.call())
+	ResidentDesk.add_contacts(out, player)
+	return ShopDesk.with_view(core, out)
 
 
 ## What the privacy settings of [param player] let others see: {online?, ansehen?}.

@@ -249,7 +249,7 @@ func _open_dialog() -> void:
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dialog_layer.add_child(blocker)
 	_dialog = DIALOG.instantiate() as ConfirmDisplayDialog
-	_dialog.theme = NeonThemeBuilder.build()
+	_dialog.theme = UiTheme.build()
 	_dialog_layer.add_child(_dialog)
 	_dialog.confirmed.connect(_on_dialog_confirmed)
 	_dialog.reverted.connect(_on_dialog_reverted)

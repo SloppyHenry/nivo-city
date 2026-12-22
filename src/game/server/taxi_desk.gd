@@ -10,7 +10,7 @@ const FOOT_TEXT := "Ein Taxi nimmt dich nur zu Fuß mit"
 const KERB_TEXT := "Stell dich an den Straßenrand"
 const NO_ROAD_TEXT := "Dorthin führt keine Straße"
 const NEAR_TEXT := "Das Ziel ist zu nah für ein Taxi"
-const CASH_TEXT := "Dafür reicht dein Bargeld nicht (%d CR)"
+const CASH_TEXT := "Dafür reicht dein Bargeld nicht (%d Gelt)"
 ## Shorter rides are refused, in m.
 const MIN_METER := 40
 const MAX_NAME := 40

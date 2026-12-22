@@ -9,6 +9,8 @@ const LIFT := 0.35
 ## Width of the glowing edge and center line in m.
 ## Extra height above the terrain in m (street embankments and cuttings).
 const TERRAIN_AIR := 2.5
+## Extra height above a raised or lowered street in m (its height is known exactly).
+const ROAD_AIR := 0.6
 const EDGE := 1.6
 const CENTER := 0.9
 ## From this roadway width (m) on there are edge lines and a center line.
@@ -20,14 +22,16 @@ var tile_count := 0
 var triangle_count := 0
 ## Build only these tiles (empty = all).
 var _only := {}
+var _mat: ShaderMaterial
 var _line := PackedVector2Array()
 var _nrm := PackedVector2Array()
+## Street heights along [member _line] of a raised or lowered street (empty: on the terrain).
+var _ys := PackedFloat32Array()
 
 
 ## Builds the tile meshes from the segments of [map]; returns the number of tiles.
 func build(map: MapData) -> int:
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	var mat := _material()
 	var idx := MapGeometry.node_index(map)
 	var tiles := {}
 	for seg: Dictionary in map.segments:
@@ -37,6 +41,7 @@ func build(map: MapData) -> int:
 	for t: Vector2i in tiles:
 		var arrays: Array = tiles[t]
 		var inst := MeshInstance3D.new()
+		inst.layers = 1 << (CityMirror.EDITOR_LAYER - 1)
 		inst.name = "Strasse_%d_%d" % [t.x, t.y]
 		inst.mesh = _mesh(arrays)
 		inst.material_override = mat
@@ -56,6 +61,11 @@ static func colors_of(seg: Dictionary) -> Array[Color]:
 		"bruecke":
 			return [NeonPalette.ASPHALT.lightened(0.2), NeonPalette.NEON_CYAN]
 	return [NeonPalette.ASPHALT.lightened(0.38), NeonPalette.NEON_CYAN.darkened(0.2)]
+
+
+## Material of the tiles (the working light dims its glow).
+func materials() -> Array[ShaderMaterial]:
+	return [_material()]
 
 
 ## Lateral offset per polyline point (averaged normal, length 1).
@@ -92,14 +102,17 @@ func rebuild_tiles(map: MapData, only: Array) -> void:
 	tile_count = get_child_count()
 
 
+## The one material of all tiles.
 func _material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
-	return mat
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+	return _mat
 
 
 func _add_tile(t: Vector2i, arrays: Array, mat: ShaderMaterial) -> void:
 	var inst := MeshInstance3D.new()
+	inst.layers = 1 << (CityMirror.EDITOR_LAYER - 1)
 	inst.name = "Strasse_%d_%d" % [t.x, t.y]
 	inst.mesh = _mesh(arrays)
 	inst.material_override = mat
@@ -110,10 +123,9 @@ func _add_tile(t: Vector2i, arrays: Array, mat: ShaderMaterial) -> void:
 func _add_segment(tiles: Dictionary, line: PackedVector2Array, seg: Dictionary) -> void:
 	var width := MapGeometry.width_of(seg)
 	var cols := colors_of(seg)
-	_line = line
-	_nrm = normals(line)
-	for i: int in range(line.size() - 1):
-		var t := BuildTiles.tile_of((line[i] + line[i + 1]) * 0.5)
+	_take_line(line, seg)
+	for i: int in range(_line.size() - 1):
+		var t := BuildTiles.tile_of((_line[i] + _line[i + 1]) * 0.5)
 		if not _only.is_empty() and not _only.has(t):
 			continue
 		if not tiles.has(t):
@@ -126,6 +138,23 @@ func _add_segment(tiles: Dictionary, line: PackedVector2Array, seg: Dictionary) 
 			_strip(arr, i, half - EDGE * 0.5, EDGE, cols[1], 1.0)
 			if width >= MIN_LINES and str(seg.get("kind", "")) == "strasse":
 				_strip(arr, i, 0.0, CENTER, NeonPalette.NEON_YELLOW.darkened(0.3), 1.0)
+
+
+## Line of [param seg] for the strips; a street set by hand (bridge, tunnel, ramp) brings
+## its profile, so its lines lie on the roadway and not on the ground below or above.
+func _take_line(line: PackedVector2Array, seg: Dictionary) -> void:
+	_line = line
+	_ys = PackedFloat32Array()
+	var prof: Variant = seg.get(SegmentProfile.KEY)
+	if (
+		seg.get(SegmentProfile.HAND, false) == true
+		and SegmentProfile.valid(prof, SegmentProfile.length(line))
+	):
+		_line = PackedVector2Array()
+		for p: Vector3 in SegmentProfile.apply(line, prof):
+			_line.append(Vector2(p.x, p.z))
+			_ys.append(p.y + ROAD_AIR)
+	_nrm = normals(_line)
 
 
 func _lift_at(q: Vector2) -> float:
@@ -145,7 +174,8 @@ func _strip(arr: Array, i: int, offset: float, width: float, color: Color, glow:
 		var n := _nrm[i + k]
 		for side: float in [-1.0, 1.0]:
 			var q := p + n * (offset + side * width * 0.5)
-			v.append(Vector3(q.x, y + _lift_at(q), q.y))
+			var h := _lift_at(q) if _ys.is_empty() else _ys[i + k]
+			v.append(Vector3(q.x, y + h, q.y))
 			c.append(color)
 			uv.append(Vector2(glow, 0.0))
 	ix.append_array([base, base + 1, base + 2, base + 1, base + 3, base + 2])

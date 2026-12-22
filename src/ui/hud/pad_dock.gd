@@ -17,12 +17,14 @@ const ENTRIES := [
 var _look: HudLook
 var _keys: Array[Label] = []
 var _family := -1
+var _lamp: HudLamp
 
 
 ## [param chat]: the chat exists (multiplayer), so ↑ gets a cell.
 func _init(look: HudLook, chat: bool) -> void:
 	name = "PadDock"
 	_look = look
+	_lamp = HudLamp.new(look.alert, 5.0)
 	columns = 3
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -46,6 +48,11 @@ func _init(look: HudLook, chat: bool) -> void:
 		add_child(_cell(cells.get(i, []), i == 4))
 
 
+## Shows the blinking lamp at the orders cell while there are unseen offers.
+func show_lamp(on: bool) -> void:
+	_lamp.set_lit(on)
+
+
 func _process(_delta: float) -> void:
 	var shown := PadMode.family() * 100000 + PadBinds.revision
 	if visible and shown != _family:
@@ -60,8 +67,7 @@ func _cell(entry: Array, centre: bool) -> Control:
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gap.custom_minimum_size = CELL
 		return gap
-	var edge := _look.active if centre else _look.tile
-	var chip := HudParts.glass(_look, edge, 5, Vector2(4, 1))
+	var chip := HudParts.glass(_look, 5, Vector2(4, 1))
 	chip.custom_minimum_size = CELL
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -75,6 +81,9 @@ func _cell(entry: Array, centre: bool) -> Control:
 	key.text = str(entry[1])
 	_keys.append(key)
 	row.add_child(key)
-	row.add_child(HudParts.label(_look.dim, HudParts.SIZE_SMALL - 1, not _look.framed, false, true))
+	row.add_child(HudParts.label(_look.dim, HudParts.SIZE_SMALL - 1, not _look.framed))
 	(row.get_child(1) as Label).text = str(entry[2])
+	if entry[2] == "Aufträge":
+		_lamp.custom_minimum_size = Vector2(5.0, 5.0)
+		row.add_child(_lamp)
 	return chip

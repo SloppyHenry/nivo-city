@@ -12,7 +12,7 @@ signal fetch_wanted(address: String, typ: String)
 const RAISE := 0.2
 ## Outer wall thickness of the plan (`grundriss::T`).
 const WALL := 0.2
-const HINT := "F: Wohnung einrichten"
+const VERB := "Wohnung einrichten"
 
 var flats: InteriorFlats
 var editor: HomeEditor
@@ -25,20 +25,17 @@ var furnishing := HomeFurnishing.new()
 var address := ""
 var typ := ""
 var editing := false
-var hint := Label.new()
+## The prompt ([ActionPrompt.use_key]); shows while [member _verb] is set.
+var hint: ActionPrompt
+var _verb := ""
 var _frame: Node3D
 
 
+func _init() -> void:
+	hint = ActionPrompt.use_key("EinrichtenHinweis", func() -> String: return _verb)
+
+
 func _ready() -> void:
-	hint.visible = false
-	hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
-	hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	hint.add_theme_constant_override("outline_size", 4)
-	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.position.y -= 140
 	editor.closed.connect(func() -> void: editing = false)
 
 
@@ -130,21 +127,18 @@ static func _size(room: InteriorRoom) -> Vector3:
 
 func _process(_delta: float) -> void:
 	var av: AvatarController = avatar_source.call()
-	hint.visible = (
+	var can := (
 		not address.is_empty()
 		and _frame != null
 		and not editing
 		and av != null
 		and not flats.at_exit(av.position)
 	)
-	if hint.visible and str(hint.get_meta("text", "")) != HINT:
-		hint.set_meta("text", HINT)
-		InputHint.attach(hint, HINT, "X: Wohnung einrichten")
+	_verb = VERB if can else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var k := event as InputEventKey
-	if not hint.visible or k == null or not k.pressed or k.echo or k.physical_keycode != KEY_F:
+	if _verb.is_empty() or not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
 	open_editor()

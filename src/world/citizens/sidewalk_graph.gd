@@ -15,6 +15,12 @@ var nodes: Array[Vector2] = []
 var neighbors: Array = []
 ## Curb height at which the figures stand.
 var sidewalk_y: float = 0.0
+## Per node: height of the street surface there (slopes) and the free half width of the
+## sidewalk (m); 0 where unknown.
+var heights := PackedFloat32Array()
+var room := PackedFloat32Array()
+## Roadways, six numbers per piece ([method RoadCover.data]); empty where unknown.
+var roads := PackedFloat32Array()
 ## Crossing index per edge, key as described above.
 var _crossings: Dictionary = {}
 
@@ -27,15 +33,17 @@ static func _key(a: int, b: int) -> int:
 
 
 ## Adds a node and returns its index.
-func _add_node(point: Vector2) -> int:
+func _add_node(point: Vector2, height: float = 0.0, half: float = 0.0) -> int:
 	nodes.append(point)
 	neighbors.append([] as Array[int])
+	heights.append(height)
+	room.append(half)
 	return nodes.size() - 1
 
 
-## Creates a node from outside ([GraphSidewalks]).
-func add_node(point: Vector2) -> int:
-	return _add_node(point)
+## Creates a node from outside ([GraphSidewalks]) with street height and sidewalk half width.
+func add_node(point: Vector2, height: float = 0.0, half: float = 0.0) -> int:
+	return _add_node(point, height, half)
 
 
 ## Registers edge a-b as crossing [k] (connects both nodes).
@@ -74,6 +82,37 @@ func _link(a: int, b: int) -> void:
 ## Connects two nodes both ways (public variant of [method]_link).
 func connect_nodes(a: int, b: int) -> void:
 	_link(a, b)
+
+
+## Removes nodes without any neighbor and renumbers the rest: nobody could walk on from there.
+func drop_lonely() -> void:
+	var fresh := PackedInt32Array()
+	fresh.resize(nodes.size())
+	var kept := 0
+	for i: int in nodes.size():
+		fresh[i] = -1 if (neighbors[i] as Array).is_empty() else kept
+		if fresh[i] < 0:
+			continue
+		nodes[kept] = nodes[i]
+		neighbors[kept] = neighbors[i]
+		heights[kept] = heights[i]
+		room[kept] = room[i]
+		kept += 1
+	if kept == nodes.size():
+		return
+	nodes.resize(kept)
+	neighbors.resize(kept)
+	heights.resize(kept)
+	room.resize(kept)
+	for list: Array[int] in neighbors:
+		for j: int in list.size():
+			list[j] = fresh[list[j]]
+	var crossings := {}
+	for key: int in _crossings:
+		@warning_ignore("integer_division")
+		var a: int = fresh[key / KEY_BASE]
+		crossings[_key(a, fresh[key % KEY_BASE])] = _crossings[key]
+	_crossings = crossings
 
 
 ## Crossing index of edge a-b, or -1 if there is no crossing on the edge.

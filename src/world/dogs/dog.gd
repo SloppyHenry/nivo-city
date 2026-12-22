@@ -20,8 +20,11 @@ const MOVING_MIN: float = 0.0001
 const REST_SPEED: float = 6.0
 ## Minimum length for the leash to be aligned.
 const ALIGN_MIN: float = 0.001
-## Actions from the crowd sim (Rust): walking, sniffing another dog, marking a post.
-enum Act { WALK, SNIFF, MARK }
+## Actions from the crowd sim (Rust): walking, sniffing another dog, marking a post,
+## off the leash.
+enum Act { WALK, SNIFF, MARK, LOOSE }
+## A guest's runaway dog glides to the last known place this fast (m/s).
+const LOOSE_SPEED: float = 6.5
 ## Nose dip while sniffing, in rad, and the wiggle of the sniffing body.
 const SNIFF_DIP: float = 0.35
 const SNIFF_WAG: float = 0.12
@@ -154,6 +157,15 @@ func act(p_action: int, p_spot: Vector2, p_bark: float) -> void:
 	set_bark(p_bark)
 
 
+## Guest: the dog ran off and is at [param at]; [constant Vector2.INF] = on the leash.
+func mirror_loose(at: Vector2, delta: float) -> void:
+	if at != Vector2.INF:
+		act(Act.LOOSE, pos.move_toward(at, LOOSE_SPEED * delta), bark_left)
+	elif action == Act.LOOSE:
+		action = Act.WALK
+		from_sim = false
+
+
 ## Bark time left; a new bark plays the sound once.
 func set_bark(p_bark: float) -> void:
 	if p_bark > bark_left + ALIGN_MIN:
@@ -178,7 +190,7 @@ func _bark() -> void:
 ## the back legs, barking bobs the head.
 func _animate_pose(delta: float) -> void:
 	clock += delta
-	var want: float = 0.0 if action == Act.WALK else 1.0
+	var want: float = 1.0 if action in [Act.SNIFF, Act.MARK] else 0.0
 	pose = move_toward(pose, want, POSE_SPEED * delta)
 	var sniff: float = pose if action == Act.SNIFF else 0.0
 	var mark: float = pose if action == Act.MARK else 0.0
@@ -211,6 +223,7 @@ func collar_world() -> Vector3:
 ## Leash: centered between hand and collar, aligned toward the collar side.
 func _update_leash(hand: Vector3) -> void:
 	last_hand = hand
+	leash.visible = action != Act.LOOSE
 	var to: Vector3 = collar_world()
 	var from: Vector3 = hand
 	var length: float = from.distance_to(to)

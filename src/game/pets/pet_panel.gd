@@ -32,6 +32,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_to_group(MouseCapture.OVERLAY_GROUP)
+	add_to_group(EscapeChain.GROUP)
 	var dim := ColorRect.new()
 	dim.color = Color(NeonPalette.NIGHT_SKY, 0.60)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -93,6 +94,14 @@ func close() -> void:
 	closed.emit()
 
 
+## Esc / pad B while open: closes ([EscapeChain]).
+func escape_close() -> bool:
+	if not visible:
+		return false
+	close()
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -129,7 +138,7 @@ func _pet_rows(pet: Dictionary) -> void:
 	_button(_list, PetTexts.pet_line(pet), "tier:" + id, func() -> void: _pick(id))
 	if id != _selected:
 		return
-	NeonGlassStyle.lbl(_list, PetTexts.needs_line(pet), 7, NeonPalette.UI_TEXT_DIM, false, true)
+	NeonGlassStyle.lbl(_list, PetTexts.needs_line(pet), 7, NeonPalette.UI_TEXT_DIM)
 	var row := HBoxContainer.new()
 	_list.add_child(row)
 	var life := _state.life if _state != null else {}

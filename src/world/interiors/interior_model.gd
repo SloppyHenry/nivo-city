@@ -14,9 +14,11 @@ const MAX_LIGHTS := 8
 ## Fill light per room, so unlit corners aren't black.
 const FILL_ENERGY := 0.4
 const FILL_RANGE := 7.0
-## Apartment slots: small rooms, so weaker and shorter.
+## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
+const CEILING_ENERGY := 1.5
+const CEILING_RANGE := 8.0
 ## Fill lights of a whole house with stairs.
 const MAX_FILL := 20
 
@@ -26,6 +28,8 @@ var floors := 1
 var _levels := 1
 ## Footprint box of the interior (model local).
 var bounds := AABB()
+## Box of the walkable inside; signs, canopies and door parts in front of the wall don't count.
+var inside := AABB()
 var floor_height := 3.0
 ## Cabin centers of the elevators (Godot local, y = 0).
 var lifts: Array[Vector3] = []
@@ -34,6 +38,8 @@ var lifts: Array[Vector3] = []
 var lift_cab: ArrayMesh = null
 var lift_door: ArrayMesh = null
 var lift_facing: Array[Vector3] = []
+## Inner door leaves ([method InteriorLeaves.read]).
+var leaves: Array[Dictionary] = []
 var _inner: ArrayMesh = null
 var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
@@ -63,15 +69,9 @@ static func from_scene(
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
 	m._read_meta(GlbMeta.extras(root))
-	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
-		if not String(mesh.resource_name).ends_with("_fern"):
-			m.bounds = (
-				mesh.get_aabb()
-				if m.bounds.size == Vector3.ZERO
-				else m.bounds.merge(mesh.get_aabb())
-			)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
+	m.bounds = InteriorMesh.bounds_in(root, m._inner != null)
 	if m._inner == null and m._shell == null and not m.is_instance():
 		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
 		m._extra_s = [
@@ -85,6 +85,7 @@ static func from_scene(
 				m._ceiling = mesh
 			else:
 				m._extra.append(mesh)
+	m.inside = m._inner.get_aabb() if m._inner != null else m.bounds
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
@@ -93,6 +94,8 @@ static func from_scene(
 	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
 	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
 	m._face_lifts()
+	if not m._unsplit:
+		m.leaves = InteriorLeaves.read(root)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
@@ -286,14 +289,14 @@ func _read_slots(slots: Variant, ceiling: float) -> void:
 	for sl: Variant in slots:
 		var d := sl as Dictionary
 		var z: Variant = d.get("z_m")
-		var y := float(z) if z != null else ceiling - 0.35
+		var y := float(z) if z != null else ceiling - 0.6
 		var pos := Vector3(float(d.get("x_m", 0.0)), y, -float(d.get("y_m", 0.0)))
 		_lights.append(
 			{
 				"pos": pos,
 				"farbe": NeonPalette.LAMP_WARM,
-				"energie": SLOT_ENERGY,
-				"weite": SLOT_RANGE
+				"energie": CEILING_ENERGY,
+				"weite": CEILING_RANGE
 			}
 		)
 

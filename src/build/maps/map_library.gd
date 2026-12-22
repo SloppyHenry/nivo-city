@@ -14,9 +14,16 @@ static func list() -> Array[Dictionary]:
 	if not _valid_root() or not DirAccess.dir_exists_absolute(root):
 		return out
 	for folder: String in DirAccess.get_directories_at(root):
-		if MapStore.is_valid_name(folder):
+		if MapStore.is_valid_name(folder) and _listed(folder):
 			out.append(_entry(folder))
 	return out
+
+
+## A temporary backup folder that holds only versions (no map of its own) is no map.
+static func _listed(folder: String) -> bool:
+	if not folder.begins_with(MapAutosave.TEMP_PREFIX):
+		return true
+	return FileAccess.file_exists(root.path_join(folder).path_join(MapData.FILE))
 
 
 static func _entry(id: String) -> Dictionary:
@@ -62,7 +69,7 @@ static func make_id(display_name: String) -> String:
 		base = "karte"
 	var candidate := base
 	var n := 2
-	while DirAccess.dir_exists_absolute(user_dir(candidate)):
+	while _valid_root() and DirAccess.dir_exists_absolute(user_dir(candidate)):
 		candidate = _with_suffix(base, n)
 		n += 1
 	return candidate
@@ -135,21 +142,33 @@ static func delete_map(id: String) -> bool:
 	return _remove_dir(dir)
 
 
+## Removes [dir] with all files and subfolders (autosave, versions). Links are removed,
+## never followed; odd names abort the run.
 static func _remove_dir(dir: String) -> bool:
 	if not DirAccess.dir_exists_absolute(dir):
 		return false
+	var da := DirAccess.open(dir)
+	if da == null:
+		return false
+	for sub: String in DirAccess.get_directories_at(dir):
+		if not _plain_name(sub):
+			return false
+		var path := dir.path_join(sub)
+		var gone := DirAccess.remove_absolute(path) == OK if da.is_link(sub) else _remove_dir(path)
+		if not gone:
+			return false
 	for file: String in DirAccess.get_files_at(dir):
-		if (
-			file.is_empty()
-			or file == "."
-			or file == ".."
-			or file.contains("/")
-			or file.contains("\\")
-		):
+		if not _plain_name(file):
 			return false
 		if DirAccess.remove_absolute(dir.path_join(file)) != OK:
 			return false
 	return DirAccess.remove_absolute(dir) == OK
+
+
+static func _plain_name(file: String) -> bool:
+	return not (
+		file.is_empty() or file == "." or file == ".." or file.contains("/") or file.contains("\\")
+	)
 
 
 ## Saves the map under a new ID ("Save as"); "" on error.
@@ -192,7 +211,7 @@ static func _copy_file(src: String, dst: String) -> bool:
 
 ## Stores [map] under a new display name; sets [member MapData.map_name].
 static func save_as(map: MapData, display_name: String) -> String:
-	if map == null or display_name.is_empty():
+	if map == null or display_name.is_empty() or not _valid_root():
 		return ""
 	map.map_name = display_name
 	var id := make_id(display_name)

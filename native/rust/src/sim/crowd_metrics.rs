@@ -42,6 +42,8 @@ pub struct Metrics {
     pub chatting: f32,
     pub looking: f32,
     pub dogs: f32,
+    /// What people in big bunches do ([`super::crowd_metrics_why`]).
+    pub why: HashMap<String, usize>,
 }
 
 fn lead(c: &Crowd, i: usize) -> usize {
@@ -62,6 +64,7 @@ pub fn has_reason(c: &Crowd, i: usize) -> bool {
         || w.state == State::Wait
         || crowd_dogs::busy(c, l)
         || w.soc.greet_left > 0.0
+        || w.soc.hold > 0.0
         || c.walkers[i].hit.holds()
         || super::crowd_chat::reason(c, l)
 }
@@ -109,16 +112,22 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
     let at: Vec<[f32; 2]> = (0..n).map(|i| seen_at(c, i)).collect();
     let free: Vec<usize> = shown.iter().copied().filter(|&i| !queued(c, i)).collect();
     let mut most = 0;
+    let mut biggest = Vec::new();
     for &i in &free {
-        let k = free
+        let near: Vec<usize> = free
             .iter()
-            .filter(|&&j| {
+            .copied()
+            .filter(|&j| {
                 let d = [at[i][0] - at[j][0], at[i][1] - at[j][1]];
                 d[0] * d[0] + d[1] * d[1] <= BUNCH * BUNCH
             })
-            .count();
-        most = most.max(k);
+            .collect();
+        if near.len() > most {
+            most = near.len();
+            biggest = near;
+        }
     }
+    super::crowd_metrics_why::explain(c, &biggest, &at, &mut m.why);
     m.bunch_max = m.bunch_max.max(most);
     s.bunch += most;
     s.samples += 1;
@@ -158,6 +167,7 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
                 super::crowd_chat::Kind::Chat => s.chat += 1,
                 super::crowd_chat::Kind::Look => s.look += 1,
                 super::crowd_chat::Kind::Dog => s.dog += 1,
+                _ => {}
             }
         }
         let w = &c.walkers[i];
@@ -218,9 +228,21 @@ mod tests {
     #[test]
     #[ignore]
     fn measure_quarter() {
-        for (hours, seed) in [(8.0, 1), (16.0, 2)] {
-            let m = measure(260, 10.0, hours, seed);
-            println!("from {hours}h seed {seed}: {m:#?}");
-        }
+        let runs = [
+            (8.0, 1),
+            (16.0, 2),
+            (12.0, 3),
+            (21.0, 4),
+            (8.0, 5),
+            (16.0, 6),
+        ];
+        std::thread::scope(|s| {
+            for (hours, seed) in runs {
+                s.spawn(move || {
+                    let m = measure(260, 10.0, hours, seed);
+                    println!("from {hours}h seed {seed}: {m:#?}");
+                });
+            }
+        });
     }
 }

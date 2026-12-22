@@ -79,17 +79,7 @@ func _init() -> void:
 
 
 static func _search_box(focused: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(NeonPalette.NIGHT_SKY, 0.78 if focused else 0.62)
-	sb.border_color = NeonPalette.NEON_CYAN if focused else Color(NeonPalette.NEON_VIOLET, 0.5)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.anti_aliasing = true
-	sb.content_margin_left = 5.0
-	sb.content_margin_right = 5.0
-	sb.content_margin_top = 1.0
-	sb.content_margin_bottom = 1.0
-	return sb
+	return NeonMenuStyle.field(focused, 5.0, 1.0)
 
 
 ## Adds a tool bar to the slot; the bar keeps switching its own visibility.

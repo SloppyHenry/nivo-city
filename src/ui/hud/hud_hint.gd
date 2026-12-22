@@ -10,7 +10,7 @@ const SIZE := 7
 const ABOVE_HOTBAR := 44.0
 
 var _label: Label
-var _row: HBoxContainer
+var _row: PanelContainer
 var _text := ""
 var _since := 0.0
 
@@ -34,14 +34,17 @@ func _process(delta: float) -> void:
 	var alpha := clampf((SHOW_SECONDS + FADE_SECONDS - _since) / FADE_SECONDS, 0.0, 1.0)
 	_label.modulate.a = alpha
 	if _row != null:
-		_row.modulate.a = alpha if _label.is_visible_in_tree() else 0.0
+		var free := _label.is_visible_in_tree() and not MouseCapture.blocked(get_tree())
+		_row.modulate.a = alpha if free else 0.0
 
 
 func _rebuild() -> void:
 	if _row != null:
 		_row.queue_free()
-	_row = KeyCap.row(_text, SIZE)
-	_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	_row = HudParts.glass(HudLook.of(Settings.data.display.hud_style), 6, Vector2(6, 3))
+	_row.add_child(KeyCap.row(_text, SIZE))
+	# Zero size: it grows to its content once in the tree (sizes measured before are wrong).
+	_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.offset_bottom = -ABOVE_HOTBAR

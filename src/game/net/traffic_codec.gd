@@ -4,13 +4,26 @@ extends RefCounted
 ## ID, ground position on a 10 cm grid, height on a 2 cm grid and heading in 256 steps.
 
 ## 2: ground grid 10 cm (was 2 cm, which cut maps off at ±655 m).
-const VERSION := 2
+## 3: one more byte per car (horn, hazard lights, blue light) and per person (reaction).
+const VERSION := 3
+## Older stand still read (the extra bytes then count as 0).
+const OLD_VERSION := 2
 ## Grid size of the height in m (i16: ±655 m).
 const STEP := 0.02
 ## Grid size of x and z in m; i16 then reaches ±3276 m (a 3 km map off centre).
 const STEP_XZ := 0.1
-const CAR_BYTES := 9
-const PERSON_BYTES := 8
+const CAR_BYTES := 10
+const PERSON_BYTES := 9
+const DOG_BYTES := 6
+## Flags per car (version 3): horn, hazard lights, blue light with siren, police, ambulance.
+const HONK := 1
+const HAZARD := 2
+const SIREN := 4
+const POLICE := 8
+const AMBULANCE := 16
+## The person's second byte sits above the first in the flags (bits 8 to 15): reaction code in
+## the low five bits ([CitizenReact]), head turn in eighths of a turn in the top three.
+const ACT_SHIFT := 8
 ## Flags je Person.
 const MOVING := 1
 const CROSSING := 2
@@ -32,8 +45,8 @@ const KNOCKED_OUT := 192
 const LOOK := 224
 
 
-## Packs [param cars] (each [id, Vector3 position, heading]) and [param people]
-## (each [id, Vector2 position, heading, flags]).
+## Packs [param cars] (each [id, Vector3 position, heading] and optionally flags) and
+## [param people] (each [id, Vector2 position, heading, flags with the act byte above]).
 static func pack(cars: Array, people: Array) -> PackedByteArray:
 	var buf := StreamPeerBuffer.new()
 	buf.put_u8(VERSION)
@@ -45,6 +58,7 @@ static func pack(cars: Array, people: Array) -> PackedByteArray:
 		buf.put_16(_q(p.z, STEP_XZ))
 		buf.put_16(_q(p.y))
 		buf.put_u8(_yaw(float(c[2])))
+		buf.put_u8(int(c[3]) if c.size() > 3 else 0)
 	buf.put_u16(people.size())
 	for e: Array in people:
 		var q: Vector2 = e[1]
@@ -52,37 +66,60 @@ static func pack(cars: Array, people: Array) -> PackedByteArray:
 		buf.put_16(_q(q.x, STEP_XZ))
 		buf.put_16(_q(q.y, STEP_XZ))
 		buf.put_u8(_yaw(float(e[2])))
-		buf.put_u8(int(e[3]))
+		buf.put_u8(int(e[3]) & 255)
+		buf.put_u8((int(e[3]) >> ACT_SHIFT) & 255)
 	return buf.data_array
 
 
+## Loose dogs behind the people (optional last section, Rust `pack_dogs`): {id: Vector2}.
+static func _dogs(buf: StreamPeerBuffer) -> Dictionary:
+	var out := {}
+	var n := buf.get_u8() if buf.get_available_bytes() > 0 else 0
+	if buf.get_available_bytes() < n * DOG_BYTES:
+		return out
+	for _i: int in n:
+		var id := buf.get_u16()
+		var x := _f(buf.get_16(), STEP_XZ)
+		out[id] = Vector2(x, _f(buf.get_16(), STEP_XZ))
+	return out
+
+
 ## Counterpart of [method pack]: {"autos": {id: Vector4(x, y, z, heading)},
-## "leute": {id: Vector4(x, z, heading, flags)}}; {} on broken data.
+## "leute": {id: Vector4(x, z, heading, flags)}, "autoflags": {id: flags},
+## "hunde": {id: Vector2}}; {} on broken data
+## or an unknown version. Version 2 (one byte less each) is read with the extra bytes 0.
 static func unpack(data: PackedByteArray) -> Dictionary:
 	var buf := StreamPeerBuffer.new()
 	buf.data_array = data
-	if data.size() < 5 or buf.get_u8() != VERSION:
+	var version := buf.get_u8() if data.size() >= 5 else -1
+	if version != VERSION and version != OLD_VERSION:
 		return {}
+	var extra := 1 if version == VERSION else 0
 	var cars := {}
+	var car_flags := {}
 	var n := buf.get_u16()
-	if buf.get_available_bytes() < n * CAR_BYTES + 2:
+	if buf.get_available_bytes() < n * (CAR_BYTES - 1 + extra) + 2:
 		return {}
 	for _i: int in n:
 		var id := buf.get_u16()
 		var x := _f(buf.get_16(), STEP_XZ)
 		var z := _f(buf.get_16(), STEP_XZ)
 		cars[id] = Vector4(x, _f(buf.get_16()), z, _unyaw(buf.get_u8()))
+		car_flags[id] = buf.get_u8() if extra == 1 else 0
 	var people := {}
 	var m := buf.get_u16()
-	if buf.get_available_bytes() < m * PERSON_BYTES:
+	if buf.get_available_bytes() < m * (PERSON_BYTES - 1 + extra):
 		return {}
 	for _i: int in m:
 		var id := buf.get_u16()
 		var x := _f(buf.get_16(), STEP_XZ)
 		var z := _f(buf.get_16(), STEP_XZ)
 		var yaw := _unyaw(buf.get_u8())
-		people[id] = Vector4(x, z, yaw, buf.get_u8())
-	return {"autos": cars, "leute": people}
+		var flags := buf.get_u8()
+		if extra == 1:
+			flags |= buf.get_u8() << ACT_SHIFT
+		people[id] = Vector4(x, z, yaw, flags)
+	return {"autos": cars, "leute": people, "autoflags": car_flags, "hunde": _dogs(buf)}
 
 
 static func to_text(data: PackedByteArray) -> String:

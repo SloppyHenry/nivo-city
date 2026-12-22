@@ -21,6 +21,8 @@ const MARK_COLORS := {
 	"length": NeonPalette.NEON_GREEN,
 }
 
+## Terrain under marker and guides (null = flat at 0 m).
+var ground: GroundHeight
 var _ghost := RoadProvisional.new()
 var _blocks := MeshInstance3D.new()
 var _guides := MeshInstance3D.new()
@@ -90,7 +92,7 @@ func clear() -> void:
 	_mark.mesh = null
 
 
-static func _add_dashed_ribbon(st: SurfaceTool, a: Vector2, b: Vector2) -> void:
+func _add_dashed_ribbon(st: SurfaceTool, a: Vector2, b: Vector2) -> void:
 	var v := b - a
 	var total := v.length()
 	if total < 0.5:
@@ -102,10 +104,12 @@ static func _add_dashed_ribbon(st: SurfaceTool, a: Vector2, b: Vector2) -> void:
 		var d1 := minf(d + 3.0, total)
 		var p0 := a + dir * d
 		var p1 := a + dir * d1
-		var v0 := Vector3(p0.x - side.x, GUIDE_Y, p0.y - side.y)
-		var v1 := Vector3(p0.x + side.x, GUIDE_Y, p0.y + side.y)
-		var v2 := Vector3(p1.x + side.x, GUIDE_Y, p1.y + side.y)
-		var v3 := Vector3(p1.x - side.x, GUIDE_Y, p1.y - side.y)
+		var y0 := _y(p0)
+		var y1 := _y(p1)
+		var v0 := Vector3(p0.x - side.x, y0, p0.y - side.y)
+		var v1 := Vector3(p0.x + side.x, y0, p0.y + side.y)
+		var v2 := Vector3(p1.x + side.x, y1, p1.y + side.y)
+		var v3 := Vector3(p1.x - side.x, y1, p1.y - side.y)
 		st.add_vertex(v0)
 		st.add_vertex(v1)
 		st.add_vertex(v2)
@@ -113,6 +117,11 @@ static func _add_dashed_ribbon(st: SurfaceTool, a: Vector2, b: Vector2) -> void:
 		st.add_vertex(v2)
 		st.add_vertex(v3)
 		d += 5.5
+
+
+## Height of marker and guides at [param p]: just above the terrain.
+func _y(p: Vector2) -> float:
+	return GUIDE_Y + (ground.height_at(p.x, p.y) if ground != null else 0.0)
 
 
 func _show_blocks(found: Dictionary) -> void:
@@ -124,7 +133,7 @@ func _show_blocks(found: Dictionary) -> void:
 	if polys.is_empty():
 		_blocks.mesh = null
 		return
-	_blocks.mesh = prisms(polys)
+	_blocks.mesh = prisms(polys, ground)
 	_blocks.material_override = RoadProvisional._ghost_material(BLOCK)
 
 
@@ -143,16 +152,20 @@ static func _square(c: Vector2) -> PackedVector2Array:
 	)
 
 
-## One mesh of prisms (roof and walls) over the outlines [polys].
-static func prisms(polys: Array[PackedVector2Array]) -> ArrayMesh:
+## One mesh of prisms (roof and walls) over the outlines [polys], standing on
+## [param on] (null = height 0); the roof is level above the highest corner.
+static func prisms(polys: Array[PackedVector2Array], on: GroundHeight = null) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for poly: PackedVector2Array in polys:
 		var base := v.size()
+		var top := -INF
 		for q: Vector2 in poly:
-			v.append(Vector3(q.x, 0.2, q.y))
+			var y := on.height_at(q.x, q.y) if on != null else 0.0
+			top = maxf(top, y)
+			v.append(Vector3(q.x, y + 0.2, q.y))
 		for q: Vector2 in poly:
-			v.append(Vector3(q.x, HEIGHT, q.y))
+			v.append(Vector3(q.x, top + HEIGHT, q.y))
 		var n := poly.size()
 		for i: int in n:
 			var j := (i + 1) % n

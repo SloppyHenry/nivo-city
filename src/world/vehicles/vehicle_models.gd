@@ -14,8 +14,7 @@ extends RefCounted
 const PATH := "res://assets/models/fahrzeuge/%s.glb"
 const BODY_SHADER: Shader = preload("res://assets/shaders/vehicle_body.gdshader")
 
-## AI traffic types ([constant VehicleTypes.AI_TRAFFIC]); one car in
-## [constant BusModels.EVERY] is a bus instead ([constant BusModels.TYPES]).
+## AI traffic types; some cars are buses instead ([method ai_type_for]).
 const AI_TYPES: Array[StringName] = VehicleTypes.AI_TRAFFIC
 ## The player's car (A3.2).
 const PLAYER_TYPE: StringName = &"car_jdm_coupe"
@@ -40,8 +39,7 @@ const AI_SKIP: PackedStringArray = [
 const WHEEL_MARK := "_rad_"
 ## Fallback far-LOD distance when the GLB has none.
 const FAR_DEFAULT: float = 55.0
-## Phone holder relative to the steering wheel (car frame, +x = driver side):
-## toward the middle, a little up and toward the windscreen (vent).
+## Phone holder (vent) relative to the steering wheel (+x = driver side): inward and up.
 const PHONE_FROM_WHEEL := Vector3(-0.32, 0.12, 0.12)
 ## Brake light size when a model has no `bremslicht` part.
 const BRAKE_FALLBACK_SIZE := Vector3(1.2, 0.08, 0.05)
@@ -89,7 +87,7 @@ class Model:
 		return sum / maxf(1.0, float(rad_radius.size()))
 
 
-## GLB position (front −Z) to the car frame (front +Z): 180° around y.
+## GLB position (front −Z) to the car frame (front +Z).
 static func to_car(v: Vector3) -> Vector3:
 	return Vector3(-v.x, v.y, -v.z)
 
@@ -112,6 +110,8 @@ static func model(typ: StringName) -> Model:
 
 ## Deterministic AI type for the [param n]-th car (same on server and guests).
 static func ai_type_for(n: int) -> StringName:
+	if VehicleTypes.SERVICE.has(n):
+		return VehicleTypes.SERVICE[n]
 	var h: int = absi(hash(n * 7919 + 17))
 	if h % BusModels.EVERY == 0:
 		return BusModels.TYPES[(h / BusModels.EVERY) % BusModels.TYPES.size()]

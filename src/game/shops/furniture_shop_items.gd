@@ -63,4 +63,4 @@ static func rows(offer: Dictionary, count: int, cash: int, stock: int) -> Array:
 
 
 static func _cr(n: int) -> String:
-	return "%s CR" % NeonGlassStyle.format_num(n)
+	return UiFormat.money(n)

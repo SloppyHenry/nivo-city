@@ -27,6 +27,8 @@ const CLICK_PX := 6.0
 ## In pixels of the 640×360 base viewport (the window shows it scaled).
 const SIDE_PX := 260.0
 const SIDE_SHARE := 0.8
+## So far above the middle that the key prompts below stay clear of the hotbar.
+const RAISED := 16.0
 
 var minimap: Minimap
 ## World point in the middle of the map and metres from there to the shorter edge.
@@ -41,7 +43,7 @@ var _pressed_at := Vector2.INF
 var _dragged := false
 var _followed := true
 var _drawn: Array = []
-var _hint_bar: HintBar = null
+var _hint_bar: MapHintBar = null
 
 
 func _init(source: Minimap) -> void:
@@ -56,41 +58,25 @@ func _init(source: Minimap) -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_paint)
 	add_child(_canvas)
-	_hint_bar = HintBar.new(5, 5)
-	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	_hint_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hint_bar.offset_bottom = -3.0
-	_hint_bar.offset_top = -15.0
-	_hint_bar.set_hints(
-		[["Klick", "Ziel"], ["A", "Auto"], ["H", "Zuhause"], ["L", "Laden"], ["Entf", "Weg"]],
-		[["A", "Auto"], ["Y", "Laden"], ["X", "Weg"], ["RB", "Zu mir"], ["B", "Zu"]]
-	)
-	add_child(_hint_bar)
 	_restyle()
 	_update_text()
 
 
+func _enter_tree() -> void:
+	if not is_instance_valid(_hint_bar):
+		_hint_bar = MapHintBar.attach(
+			self,
+			[["Klick", "Ziel"], ["A", "Auto"], ["H", "Zuhause"], ["L", "Laden"], ["Entf", "Weg"]],
+			[["A", "Auto"], ["Y", "Laden"], ["X", "Weg"], ["RB", "Zu mir"], ["B", "Zu"]]
+		)
+
+
 func _ready() -> void:
-	Settings.changed.connect(_on_settings_changed)
 	_restyle()
 
 
 func _restyle() -> void:
-	var style: int = Settings.data.display.hud_style
-	if style == SettingsOptions.HudStyle.SCHLICHT:
-		style = SettingsOptions.HudStyle.GEDAEMPFT
-	var look := HudLook.of(style)
-	var box := HudParts.glass_box(look, look.profile, 8, Vector2.ZERO)
-	box.bg_color = Color(NeonPalette.SIGN_PANEL, 0.94)
-	box.shadow_size = 0
-	add_theme_stylebox_override("panel", box)
-	HudSheen.attach(self, look.profile, 8, look.glow > 0)
-
-
-func _on_settings_changed(section: StringName) -> void:
-	if section == &"display":
-		_restyle()
+	add_theme_stylebox_override("panel", Minimap.map_box(8, 0.94))
 
 
 ## Takes the parked car from [param state] and redraws the route.
@@ -113,8 +99,8 @@ func _fit(screen: Vector2) -> void:
 	var side := minf(SIDE_PX, minf(screen.x, screen.y) * SIDE_SHARE)
 	offset_left = -side * 0.5
 	offset_right = side * 0.5
-	offset_top = -side * 0.5
-	offset_bottom = side * 0.5
+	offset_top = -side * 0.5 - RAISED
+	offset_bottom = side * 0.5 - RAISED
 
 
 func _process(_delta: float) -> void:
@@ -256,13 +242,12 @@ func _paint() -> void:
 			mid + Minimap.to_map(car, view, NORTH, scale), 5.0, NeonPalette.NEON_YELLOW
 		)
 	minimap.draw_map(_canvas, mid, scale, view, NORTH, minf(size.x, size.y) * 0.5 - 8.0)
-	# Title and route above the bottom amber KeyCap HintBar.
+	# Title and route in a strip at the bottom; the key prompts sit below the panel.
 	var line_h := FONT_SIZE + 3.0
-	var foot_h := 18.0
-	var top := size.y - foot_h - line_h * _text.size() - 4.0
+	var top := size.y - line_h * _text.size() - 6.0
 	_canvas.draw_rect(Rect2(0, top, size.x, size.y - top), Color(NeonPalette.SIGN_PANEL, 0.88))
 	for i: int in _text.size():
-		var color := NeonPalette.NEON_CYAN if i == 0 else NeonPalette.UI_TEXT
+		var color := NeonMenuStyle.heading_color if i == 0 else NeonPalette.UI_TEXT
 		Minimap.text_at(_canvas, _text[i], Vector2(0, top + line_h * (i + 1)), size.x, color)
 
 

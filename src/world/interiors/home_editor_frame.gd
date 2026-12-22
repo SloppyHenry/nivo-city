@@ -30,7 +30,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
-	BuildDockLayout.icon(row, &"home", 11.0, NeonPalette.NEON_PINK)
+	BuildDockLayout.icon(row, &"home", 11.0, NeonMenuStyle.heading_color)
 	BuildDockLayout.label(row, "EINRICHTEN", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	var title := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)
 	title.name = "Wohnung"
@@ -45,7 +45,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	)
 	row.add_child(redo)
 	BuildDockLayout.spacer(row)
-	BuildDockLayout.icon(row, &"coins", 9.0, NeonPalette.SIGNAL_YELLOW)
+	BuildDockLayout.icon(row, &"coins", 9.0, NeonPalette.NEON_YELLOW)
 	var cash := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	cash.name = "Guthaben"
 	cash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -114,7 +114,7 @@ static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var price_col := NeonPalette.NEON_CYAN if stored else NeonPalette.SIGNAL_YELLOW
+	var price_col := NeonMenuStyle.heading_color if stored else NeonPalette.NEON_YELLOW
 	var price_l := BuildDockLayout.label(col, price, 5, price_col)
 	price_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if bool(it.get("fav", false)):

@@ -34,7 +34,10 @@ static func needs_line(pet: Dictionary) -> String:
 static func kind_line(kind: Dictionary) -> String:
 	var mode := str(MODES.get(str(kind.get("mitnahme", "")), ""))
 	var home := "" if bool(kind.get("wohnung", true)) else " · wohnt im Hof"
-	return "%s · %d CR · %s%s" % [str(kind.get("name", "")), int(kind.get("preis", 0)), mode, home]
+	return (
+		"%s · %s · %s%s"
+		% [str(kind.get("name", "")), UiFormat.money(int(kind.get("preis", 0))), mode, home]
+	)
 
 
 ## Count of [param item] in section `leben`.

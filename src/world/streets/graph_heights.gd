@@ -8,6 +8,9 @@ extends RefCounted
 const CELL := 32.0
 ## Largest distance to a plan line within which its height is taken, in m.
 const MAX_DIST := 2.0
+## Distances this close count as equal: of streets above each other the one nearer in
+## height wins.
+const SAME := 0.05
 
 var _grid := {}
 
@@ -82,6 +85,7 @@ func _index(plan: StreetPlanData) -> void:
 func _height(p: Vector3) -> float:
 	var best := MAX_DIST
 	var y := p.y
+	var found := false
 	for seg: Array in _grid.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), []):
 		var a: Vector3 = seg[0]
 		var b: Vector3 = seg[1]
@@ -89,7 +93,10 @@ func _height(p: Vector3) -> float:
 		var ap := Vector2(p.x - a.x, p.z - a.z)
 		var t := clampf(ap.dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
 		var d := (ap - ab * t).length()
-		if d < best:
+		var h := lerpf(a.y, b.y, t)
+		var level := found and absf(d - best) < SAME
+		if (absf(h - p.y) < absf(y - p.y)) if level else (d < best):
+			found = true
 			best = d
-			y = lerpf(a.y, b.y, t)
+			y = h
 	return y

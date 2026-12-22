@@ -36,6 +36,8 @@ var daylight: Callable
 var preview: Callable
 ## True while the editor preview runs.
 var in_preview: Callable
+## Tab in the preview: avatar ↔ bird's-eye view ([method BuildPreview.toggle]).
+var preview_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
@@ -83,7 +85,7 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	return _frame_key(key) or _build_key(key)
 
 
-## M (maps), F5 (preview), Esc out of the preview, B (build/play); true if handled.
+## M (maps), F5 (preview), Esc and Tab in the preview, B (build/play); true if handled.
 func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	if key.physical_keycode == KEY_M and mode == BuildSwitch.Mode.BAUEN:
 		if maps.handle_key(key):
@@ -91,13 +93,14 @@ func _switch_key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 	if key.physical_keycode == KEY_F5 and mode == BuildSwitch.Mode.BAUEN:
 		preview.call()
 		return true
-	if (
-		key.physical_keycode == KEY_ESCAPE
-		and mode != BuildSwitch.Mode.BAUEN
-		and in_preview.is_valid()
-		and in_preview.call()
-	):
+	var previewing := (
+		mode != BuildSwitch.Mode.BAUEN and in_preview.is_valid() and bool(in_preview.call())
+	)
+	if previewing and key.physical_keycode == KEY_ESCAPE:
 		to_build.call()
+		return true
+	if previewing and key.physical_keycode == KEY_TAB and preview_view.is_valid():
+		preview_view.call()
 		return true
 	if key.physical_keycode == KEY_B:
 		if BuildSwitch.toggled(mode) == BuildSwitch.Mode.SPIELEN:

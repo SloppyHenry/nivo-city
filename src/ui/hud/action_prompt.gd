@@ -1,7 +1,7 @@
 class_name ActionPrompt
 extends Control
 ## The one thing to do right here, as a larger key cap with a verb below the screen centre
-## ("[E] Einsteigen"). Fades and slides in, glows softly in window amber and flashes on press.
+## ("[E] Einsteigen"). Fades and slides in, glows softly in the violet of the menus and flashes on press.
 ## [member source] answers whether the action is possible now.
 
 const SIZE := 10
@@ -35,6 +35,23 @@ var _time := 0.0
 var _flash := 0.0
 
 
+## The one prompt style for the use key (F, pad X): [param verb_source] returns the verb
+## while the action is possible, "" otherwise. Every "press F to …" in the world uses this.
+static func use_key(prompt_name: String, verb_source: Callable) -> ActionPrompt:
+	var out := ActionPrompt.new()
+	out.name = prompt_name
+	out.keys = "F"
+	out.pad_key = "X"
+	out.action = &"interact"
+	out.text_source = verb_source
+	return out
+
+
+## Whether the prompt is on screen right now (faded in at least halfway).
+func showing() -> bool:
+	return modulate.a > 0.5
+
+
 func _exit_tree() -> void:
 	_active.erase(self)
 
@@ -43,7 +60,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	var line := KeyCap.entry(keys, verb, SIZE, NeonPalette.WINDOW_CREAM)
+	var line := KeyCap.entry(keys, verb, SIZE, NeonPalette.MOON)
 	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	line.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	line.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -80,7 +97,7 @@ func _process(delta: float) -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * PULSE_RATE)
 	_box.shadow_color = Color(KeyCap.EDGE, 0.15 + 0.2 * pulse + 0.5 * _flash)
 	_box.shadow_size = 2 + int(round(2.0 * pulse + 3.0 * _flash))
-	_box.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(KeyCap.EDGE, 0.35 * _flash), 0.9)
+	_box.bg_color = Color(NeonMenuColors.deep.lerp(KeyCap.EDGE, 0.6 * _flash), 0.95)
 
 
 func _input(event: InputEvent) -> void:

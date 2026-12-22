@@ -102,40 +102,33 @@ static func from_points(pts: Array[Vector3]) -> Array:
 	return out
 
 
-## Splits [param prof] at station [param s]: [first part, second part (starting at 0)].
-static func split(prof: Array, s: float) -> Array:
-	var y := y_at(prof, s)
-	var first: Array = []
-	var second: Array = [[0.0, y]]
-	for e: Array in prof:
-		var es := float(e[0])
-		if es < s - 1e-3:
-			first.append(e.duplicate())
-		elif es > s + 1e-3:
-			second.append([snappedf(es - s, ROUND), e[1]])
-	first.append([snappedf(s, ROUND), snappedf(y, ROUND)])
-	return [first, second]
+## Profile of [param seg] as station, height, station, … (empty without one).
+static func flat(seg: Dictionary) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	if seg.get(KEY) is Array:
+		for e: Variant in seg[KEY]:
+			if not e is Array or (e as Array).size() < 2:
+				return PackedFloat64Array()
+			out.append_array([float(e[0]), float(e[1])])
+	return out
 
 
-## A segment with profile [param seg] (polyline [param line]) is split at [param q] on its
-## piece [param j]: [param parts] (first, second) get their profile parts and [param node]
-## the height at [param q]. Without a valid profile the parts have none either.
-static func split_segment(
-	seg: Dictionary, parts: Array, line: PackedVector2Array, j: int, q: Vector2, node: Dictionary
-) -> void:
-	for d: Dictionary in parts:
-		d.erase(KEY)
-	var total := length(line)
-	if not valid(seg.get(KEY), total):
-		return
-	var s := length(line.slice(0, j + 1)) + line[j].distance_to(q)
-	var prof: Array = seg[KEY]
-	s *= float(prof[prof.size() - 1][0]) / maxf(total, 1e-6)
-	var cut := split(prof, s)
-	parts[0][KEY] = cut[0]
-	parts[1][KEY] = cut[1]
-	if not node.is_empty():
-		node["y"] = float(cut[1][0][1])
+## The two parts of a split segment ([param parts]) get their profile halves
+## ([param halves], flat lists) and [param node] the height there. No halves: the segment had
+## no valid profile, so the parts have none either.
+static func set_halves(parts: Array, halves: Array, node: Dictionary) -> void:
+	for i: int in parts.size():
+		var part: Dictionary = parts[i]
+		part.erase(KEY)
+		if halves.is_empty():
+			continue
+		var half: PackedFloat64Array = halves[i]
+		var prof: Array = []
+		for k: int in half.size() / 2:
+			prof.append([half[2 * k], half[2 * k + 1]])
+		part[KEY] = prof
+		if i == 1 and not node.is_empty():
+			node["y"] = half[1]
 
 
 ## Removes all computed profiles of [param map] (new terrain); those set by hand stay.

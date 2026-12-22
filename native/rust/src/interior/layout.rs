@@ -14,6 +14,8 @@ pub const SLAB: f64 = 0.25;
 pub const DOOR_WIDTH: f64 = 1.5;
 const WALL_T: f64 = 0.2;
 const DOOR_HEIGHT: f64 = 2.3;
+/// Apartment and room doors along the hallway.
+const UNIT_DOOR: f64 = 1.5;
 const SILL: f64 = 1.0;
 const HEAD: f64 = 2.3;
 /// Half width of the lift cabin and its distance to the back wall.
@@ -238,7 +240,7 @@ fn rooms(p: &Plan, base: f64, index: i64, out: &mut Floor) {
 /// Corridor wall of one room with a doorway in its middle.
 fn partition(p: &Plan, base: f64, x: f64, z: [f64; 2], out: &mut Floor) {
     let mid = (z[0] + z[1]) * 0.5;
-    let half = 0.65;
+    let half = UNIT_DOOR * 0.5;
     let (y0, y1) = (base + SLAB, base + p.height - 0.1);
     for (a, b) in [(z[0], mid - half), (mid + half, z[1])] {
         block(out, [x - 0.05, y0, a], [x + 0.05, y1, b], PARTITION);

@@ -16,7 +16,11 @@ var _tag: Label
 func _ready() -> void:
 	layer = 127
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for file: String in DirAccess.get_files_at(DIR):
+	# The pictures are not in the repository; without them there is nothing to show.
+	var files := PackedStringArray()
+	if DirAccess.dir_exists_absolute(DIR):
+		files = DirAccess.get_files_at(DIR)
+	for file: String in files:
 		var path := DIR.path_join(file.trim_suffix(".import"))
 		if file.ends_with(".import") and ResourceLoader.exists(path):
 			_pics.append(load(path) as Texture2D)

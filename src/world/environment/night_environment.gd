@@ -46,11 +46,10 @@ const FOG_AMOUNT_PER_SETTING: float = 2.5
 const FOG_DEPTH_CURVE: float = 0.2
 ## Godot has no hemisphere light. The ambient light is the sum of the
 ## sky share (0.55 as in the reference) and the fill color (0.35 as in the reference).
-## The energy 1.6 brightens the unlit facades next to the lamps,
-## which the real lights don't reach.
+## Kept low: unlit facades stay dark, windows, neon and lamps carry the light.
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 0.95
+const AMBIENT_ENERGY: float = 0.6
 const VOLUMETRIC_DENSITY: float = 0.02
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
@@ -60,7 +59,7 @@ const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 1.0
 ## Moon position; the light comes from there toward the origin.
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
-const MOON_ENERGY: float = 0.22
+const MOON_ENERGY: float = 0.14
 ## Strength of the warm city glow band at the horizon (sky shader).
 const CITY_GLOW_ENERGY: float = 0.35
 ## Specular share of the moonlight: on the wet ground a full share mirrors the

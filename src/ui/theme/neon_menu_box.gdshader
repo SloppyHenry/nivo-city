@@ -21,6 +21,12 @@ float sd_box(vec2 p, vec2 b, float r) {
 	return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
 
+// "top" over "below"; weighted by alpha, so the glow colour does not tint see-through glass.
+vec4 over(vec4 below, vec4 top) {
+	float a = top.a + below.a * (1.0 - top.a);
+	return vec4((top.rgb * top.a + below.rgb * below.a * (1.0 - top.a)) / max(a, 0.0001), a);
+}
+
 void fragment() {
 	vec2 total = box_size + vec2(pad * 2.0);
 	vec2 pos = UV * total - total * 0.5;
@@ -43,10 +49,8 @@ void fragment() {
 		* (1.0 - smoothstep(pad * 0.6, pad, outer));
 	vec4 col = vec4(glow.rgb, glow.a * g);
 	float fa = fill.a * inside;
-	col.rgb = mix(col.rgb, rgb, fa);
-	col.a = max(col.a, fa);
+	col = over(col, vec4(rgb, fa));
 	float ba = edge.a * bmask;
-	col.rgb = mix(col.rgb, edge.rgb, ba);
-	col.a = max(col.a, ba);
+	col = over(col, vec4(edge.rgb, ba));
 	COLOR = col;
 }

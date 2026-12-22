@@ -20,6 +20,10 @@ var _cars: Dictionary[int, Dictionary] = {}
 var _people: Dictionary[int, Dictionary] = {}
 var _car_nodes: Dictionary[int, Vehicle] = {}
 var _car_count: int = -1
+## Signal byte per car id from the last state (horn, hazard lights, blue light).
+var _car_flags: Dictionary = {}
+## Runaway dogs by person from the last state: {id: Vector2}.
+var _dogs: Dictionary = {}
 
 
 func setup(p_life: CityLife) -> void:
@@ -33,7 +37,9 @@ func receive(text: String) -> void:
 		return
 	active = true
 	_merge(_cars, state["autos"])
+	_car_flags = state["autoflags"]
 	_merge(_people, state["leute"])
+	_dogs = state["hunde"]
 
 
 func _merge(into: Dictionary[int, Dictionary], fresh: Dictionary) -> void:
@@ -87,8 +93,14 @@ func _show_cars(delta: float) -> void:
 		var to: Vector4 = e["to"]
 		var from: Vector4 = e["from"]
 		var yaw := lerp_angle(from.w, to.w, minf(1.0, float(e["age"]) / float(e["span"])))
+		v.lean = Vector2.ZERO
 		v.place(Vector2(s.x, s.z), yaw, s.y)
+		v.roll(true)
 		v.follow_rear()
+	var flags := PackedByteArray()
+	for v: Vehicle in list:
+		flags.append(int(_car_flags.get(TrafficFeed.car_id(v), 0)))
+	CarSignals.of(life.vehicles).show_flags(list, flags, delta)
 
 
 func _show_people(delta: float) -> void:
@@ -105,4 +117,6 @@ func _show_people(delta: float) -> void:
 		var to: Vector4 = e["to"]
 		var from: Vector4 = e["from"]
 		var yaw := lerp_angle(from.z, to.z, minf(1.0, float(e["age"]) / float(e["span"])))
+		if c.dog != null:
+			c.dog.mirror_loose(_dogs.get(i, Vector2.INF), delta)
 		c.mirror(delta, Vector2(s.x, s.y), yaw, int(to.w))

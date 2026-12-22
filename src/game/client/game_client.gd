@@ -24,13 +24,12 @@ signal corrected(spot: Dictionary)
 signal chat_received(id: int, from_name: String, text: String)
 ## The admin service deleted chat line [param id].
 signal chat_removed(id: int)
-## The network connection has ended; once.
-signal disconnected(reason: String)
+signal disconnected(reason: String)  # the network connection has ended; once
 ## Traffic state from the server ([TrafficCodec], Base64).
 signal traffic_received(data: String)
-## Furnished apartment state from the server ([HomeMessage]).
+## Apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
-## Answers for one player: taxi price/ride, car located, visit news, bought-flat states.
+## Answers for one player: taxi price/ride, car located, visit news, bought-flat states, a resident.
 signal taxi_answered(msg: Dictionary)
 ## Who owns which apartment of a house (`haus_stand`).
 signal house_received(house_id: String, flats: Dictionary)
@@ -68,7 +67,6 @@ var _next_id: int = 0
 var _hello_frame: int = 0
 var _silence: float = 0.0
 var _until_ping: float = PING_SECONDS
-## Offene Pings: anfrage_id -> Sendezeit in µs.
 var _pings: Dictionary[int, int] = {}
 var _lost: bool = false
 var _last_error: String = ""  # last server error, in case it closes without a reason
@@ -86,7 +84,6 @@ func setup(
 	_link.closed.connect(_on_closed)
 
 
-## Logs in to the server.
 func _ready() -> void:
 	join()
 
@@ -252,6 +249,9 @@ func _on_message(msg: Dictionary) -> void:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
 		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
+			if str(msg["spieler_id"]) == state.player_id:
+				taxi_answered.emit(msg)
+		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:

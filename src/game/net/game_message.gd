@@ -1,7 +1,6 @@
 class_name GameMessage
 extends RefCounted
 ## Messages between client and server: types, build and validation helpers.
-##
 ## A message is a dictionary of JSON base types with the required field `typ`;
 ## requests also carry `anfrage_id`. [method encode] and [method decode] are the
 ## way over the wire: anything that doesn't fit gives "" or {}.
@@ -226,7 +225,7 @@ static func _extra_of(type: String) -> Dictionary:
 	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, shop))
 	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
-	var pet: Dictionary = PetMessage.FIELDS.get(type, life)
+	var pet: Dictionary = PetMessage.FIELDS.get(type, ResidentMessage.FIELDS.get(type, life))
 	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, pet))
 
 
@@ -239,6 +238,7 @@ static func optional_of(type: String) -> Dictionary:
 	out.merge(HomeMessage.OPTIONAL.get(type, {}))
 	out.merge(WeatherMessage.OPTIONAL.get(type, {}))
 	out.merge(PetMessage.OPTIONAL.get(type, {}))
+	out.merge(ResidentMessage.OPTIONAL.get(type, {}))
 	return out
 
 

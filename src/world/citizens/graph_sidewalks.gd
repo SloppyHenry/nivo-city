@@ -6,19 +6,30 @@ extends RefCounted
 ## Zebra crossings at traffic light nodes become crossings with [Crosswalk]: nodes on both
 ## sidewalks at the zebra center, the edge as the crossing, axis and junction like the
 ## pedestrian light. [member crossings] maps (node, edge) to the crossing.
+## Corners never cut over the asphalt: two sidewalks meet at the corner point of their
+## lines, arms without a sidewalk are not walked around, and dead ends are not crossed.
 
 const STEP := 12.0
+## A corner point further back than this (m) from an arm end is not used (sharp angles).
+const CORNER_REACH := 20.0
+## Links with more asphalt than this (m) under them do not exist.
+const ASPHALT_MAX := 0.8
 
 var graph := SidewalkGraph.new()
 var crosswalks: Array[Crosswalk] = []
 ## Vector2i(street node, edge) -> crossing index.
 var crossings := {}
-## Arm ends per cluster: list of [angle position (Vector2), edge, left, right, node].
+## Arm ends per cluster: list of [angle position (Vector2), direction, left, right];
+## arms without a sidewalk have left = right = -1 (nobody walks around them).
 var _ends := {}
+## The asphalt the links keep off.
+var roads: RoadCover
 
 
 static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
 	var out := GraphSidewalks.new()
+	out.roads = RoadCover.new(sg)
+	out.graph.roads = out.roads.data()
 	out.graph.sidewalk_y = StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
 	var zebras := _zebras(sg, layout)
 	var groups := LaneNet.group_of_nodes(sg)
@@ -26,7 +37,11 @@ static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
 		var e := sg.edges[sp.edge]
 		if StreetGraph.SIDEWALK_WIDTH[e.cls] > 0.0 and sp.s1 - sp.s0 > 2.0:
 			out._edge(sg, sp, zebras, groups)
+		else:
+			out._block(groups, sg, sp)
 	out._corners()
+	# A short piece between two merging streets can lie on asphalt completely.
+	out.graph.drop_lonely()
 	return out
 
 
@@ -78,9 +93,9 @@ func _line(e: StreetGraph.Edge, marks: PackedFloat64Array, lateral: float) -> Pa
 	var ids := PackedInt32Array()
 	for s: float in marks:
 		var p: Vector3 = StreetSpans.frame_at(e, s, lateral)[0]
-		var id := graph.add_node(Vector2(p.x, p.z))
+		var id := graph.add_node(Vector2(p.x, p.z), p.y, StreetGraph.SIDEWALK_WIDTH[e.cls] * 0.5)
 		if not ids.is_empty():
-			graph.connect_nodes(ids[ids.size() - 1], id)
+			_link(ids[ids.size() - 1], id)
 		ids.append(id)
 	return ids
 
@@ -105,8 +120,20 @@ func _end(g: int, sg: StreetGraph, e: StreetGraph.Edge, n: int, l: int, r: int) 
 	(_ends[g] as Array).append([mid, t, l if at_a else r, r if at_a else l])
 
 
-## Corners: arms sorted around the cluster center; the right side of one arm
-## joins the left of the next (dead end: left with right).
+## An arm without a sidewalk (or too short for one): it stops the corners around it.
+func _block(groups: PackedInt32Array, sg: StreetGraph, sp: StreetSpans.Span) -> void:
+	var e := sg.edges[sp.edge]
+	for n: int in [e.a, e.b]:
+		var g := groups[n]
+		var s := sp.s0 if n == e.a else sp.s1
+		var p: Vector3 = StreetSpans.frame_at(e, clampf(s, 0.0, sp.s1), 0.0)[0]
+		if not _ends.has(g):
+			_ends[g] = []
+		(_ends[g] as Array).append([Vector2(p.x, p.z), Vector2.ZERO, -1, -1])
+
+
+## Corners: arms sorted around the cluster center; the right side of one arm joins the
+## left of the next, unless one of them has no sidewalk. Dead ends stay open.
 func _corners() -> void:
 	for g: int in _ends:
 		var arms: Array = _ends[g]
@@ -118,9 +145,38 @@ func _corners() -> void:
 			func(x: Array, y: Array) -> bool:
 				return ((x[0] as Vector2) - c).angle() < ((y[0] as Vector2) - c).angle()
 		)
-		if arms.size() == 1:
-			graph.connect_nodes(arms[0][2], arms[0][3])
+		if arms.size() < 2:
 			continue
 		for k: int in arms.size():
+			var cur: Array = arms[k]
 			var nxt: Array = arms[(k + 1) % arms.size()]
-			graph.connect_nodes(arms[k][3], nxt[2])
+			if int(cur[3]) >= 0 and int(nxt[2]) >= 0:
+				_join(int(cur[3]), cur[1], int(nxt[2]), nxt[1])
+
+
+## Joins arm ends [a] and [b] (directions [ta], [tb] away from the junction) over the
+## point where their sidewalk lines meet, if that lies behind both ends; else directly.
+func _join(a: int, ta: Vector2, b: int, tb: Vector2) -> void:
+	var pa := graph.nodes[a]
+	var pb := graph.nodes[b]
+	var det := ta.cross(tb)
+	if absf(det) > 0.15:
+		var d := pb - pa
+		var s := d.cross(tb) / det
+		var u := d.cross(ta) / det
+		if s < -0.5 and u < -0.5 and s > -CORNER_REACH and u > -CORNER_REACH:
+			var h := (graph.heights[a] + graph.heights[b]) * 0.5
+			var p := pa + ta * s
+			if roads.over(pa, p, h) + roads.over(p, pb, h) <= ASPHALT_MAX:
+				var k := graph.add_node(p, h, minf(graph.room[a], graph.room[b]))
+				graph.connect_nodes(a, k)
+				graph.connect_nodes(k, b)
+				return
+	_link(a, b)
+
+
+## Connects two nodes unless the way between them leads over a roadway.
+func _link(a: int, b: int) -> void:
+	var h := (graph.heights[a] + graph.heights[b]) * 0.5
+	if roads.over(graph.nodes[a], graph.nodes[b], h) <= ASPHALT_MAX:
+		graph.connect_nodes(a, b)

@@ -18,6 +18,8 @@ class Poly:
 	var points: Array[Vector3] = []
 	## Index of the map segment (-1 = not from a map).
 	var seg: int = -1
+	## Map nodes at both ends (-1 = not from a map): lines sharing one meet at one height.
+	var ends := Vector2i(-1, -1)
 	## true: heights are a stored profile ([SegmentProfile]) and stay as they are.
 	var fixed: bool = false
 	## Kind the street was built as ([StreetKind]: 0 automatic, BRIDGE, TUNNEL).

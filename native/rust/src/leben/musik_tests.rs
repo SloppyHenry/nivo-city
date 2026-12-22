@@ -333,3 +333,36 @@ fn a_room_radio_plays_its_station_for_everyone() {
         "the room radio wins over the own music"
     );
 }
+
+#[test]
+fn headphones_show_only_while_listening_on_foot() {
+    let k = kat();
+    let mut m = musik(&k);
+    assert!(!traegt_kopfhoerer(&m, ""), "the silent default radio");
+    let phone = |m: &mut Musik, a: Value| {
+        let mut a = a;
+        a["vom_handy"] = json!(true);
+        aendern(m, &k, &a, T0).unwrap();
+    };
+    phone(&mut m, json!({"aktion": "spielen"}));
+    let shown = |m: &Musik, ort: &str| ansicht(m, &k, T0, ort)["traegt_kopfhoerer"] == true;
+    assert!(shown(&m, "") && shown(&m, "altstadt/haus_bar@10,20"));
+    // Loudspeakers: car, own apartment, a room radio.
+    assert!(!shown(&m, FAHRZEUG) && !shown(&m, WOHNUNG) && !shown(&m, "radio:b"));
+    // Paused on the PC (keeps the wish for headphones): off all the same.
+    aendern(&mut m, &k, &json!({"aktion": "pause"}), T0).unwrap();
+    assert!(m.kopfhoerer && !shown(&m, ""));
+}
+
+#[test]
+fn music_playing_on_the_phone_is_heard_with_headphones() {
+    let k = kat();
+    let mut m = musik(&k);
+    let a = json!({"aktion": "ausgabe", "ausgabe": "handy", "vom_handy": true});
+    aendern(&mut m, &k, &a, T0).unwrap();
+    assert!(traegt_kopfhoerer(&m, ""));
+    // Back to the PC on foot: goes on in the headphones instead of falling silent.
+    let a = json!({"aktion": "ausgabe", "ausgabe": "pc", "vom_handy": true});
+    aendern(&mut m, &k, &a, T0).unwrap();
+    assert!(hoerbar(&m, "") && traegt_kopfhoerer(&m, ""));
+}

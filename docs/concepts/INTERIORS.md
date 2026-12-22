@@ -40,7 +40,7 @@ Measured on the GLBs (Godot import, near triangles):
 |---|---|---|
 | **Ground floor** (shops, restaurants, police station, lobbies) | **seamless** | When the figure gets close to a door (≤ 25 m, roughly facing it), a background thread loads the GLB and floor 0 (`ResourceLoader.load_threaded_request`, then slicing and collision in the `WorkerThreadPool`). Once ready, `_innen` appears in place; the city's outer shell stays, and you walk in without a loading screen. Inside: interior lights on, the camera's spring arm moves in close to walls. More than 35 m away: released after 5 s. |
 | **Upper floors** of towers | **elevator** | Interacting in the cabin closes the doors (floor selection). The target floor is built in the background; the doors open on the new floor after at least 1 s of travel and only once it is ready. Never more than one floor in the tree. |
-| **Special places**: prison, courtroom, own apartment | **instance with a fade** | Door → fade (0.3 s, loading in the background) → separate place below the map (`y = −400 m`, one spot per instance) with its outer shell → fade in. The city is hidden and throttled meanwhile. |
+| **Special places**: prison, courtroom, own apartment | **instance with a fade** | Door → fade (0.2 s, loading in the background) → separate place below the map (`y = −400 m`, one spot per instance) with its outer shell → fade in. The city is hidden and throttled meanwhile. |
 
 Common to all: floor data (partial meshes, trimesh shapes, light list) is **always** built on a
 background thread; the main thread only attaches finished resources to nodes. A small LRU cache
@@ -151,7 +151,12 @@ client always agree:
   or sell (90 % of the price). One apartment belongs to at most one player (`FlatDesk`).
 - **Keys at a door:** F view / enter, E main action (buy, own use, rent out), R sell.
   Plates: cyan NPC, green yours, pink another player's.
-- The own primary apartment (section 8) now also opens at its real door in the hallway.
+- The own primary apartment (section 8) stays a place below the map, because its models are larger
+  than a unit. Its real place in the city decides two things: the window panes show a picture
+  taken there twice a second (`home_window.gd`: in front of the facade, at the height of the own
+  floor), and the door leads into the hallway at the own apartment door (then elevator and house
+  door), also after a game start at home. A house without hallways leads back to its street door.
+  The model is loaded in the background while the figure stands at the door.
 
 ## 9. Code
 
@@ -177,7 +182,8 @@ client always agree:
 | `interior_game.gd` | Integration into the game (buildings from the city batches, figure, interaction, place) |
 | `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
 | `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
-| `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), placed at its real door |
+| `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), its place in the city |
+| `home_window.gd` | View out of the windows of the own apartment |
 | `interior_flats.gd`, `flat_doors.gd`, `flat_info.gd`, `interior_flat_model.gd` | Apartments of all buildings: doors, plates, offer, entering at the real place |
 | `src/game/server/flat_desk.gd` | Buying, own use, renting out, selling; who owns what in a house |
 | `src/game/server/server_place.gd` | Checks the place per player, same place, own apartment |
@@ -187,4 +193,9 @@ Rule: never create or change materials on a thread (deadlocks with the main thre
 Test: `tools/dev/innenraum/innen_stadt.gd` walks into one building of every house model in the
 real game (`--ohne-innen` for the baseline).
 
-Still open: a coarser city while inside (activity level); closed door leaves are walked through.
+Elevator doors stay closed until the figure walks up to them or stands in the cabin (held
+closed while riding). Revolving doors collide: the drum walls stand still, the four wings turn
+with the wing mesh and push the figure along (`src/world/city/revolving_door_body.gd`).
+
+Still open: a coarser city while inside (activity level); closed door leaves are walked through;
+the stair core of the cozy models has no door yet (needs the Blender pipeline).

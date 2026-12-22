@@ -18,6 +18,16 @@ without rings and nodes) and `street_rules.txt` (count per rule, violations with
 figures). The tool uses the **technical check** (`StreetChecker.check_technical`, all rules in the
 table below).
 
+**Smoothness** of the drawn surfaces: `street_smooth.gd` prints the largest kink of the curb lines,
+the sidewalk width against its nominal width and the seams (`StreetSmoothCheck`), with pictures;
+`street_obstacles.gd` counts houses, furniture, lanes and walkways that do not fit the surfaces.
+`tests/unit/test_street_smooth.gd` holds the limits.
+
+```bash
+godot --headless --path . --script tools/dev/start.gd -- res://tools/dev/karten/street_smooth.gd tag:now crop:0:22:80
+godot --headless --path . --script tools/dev/start.gd -- res://tools/dev/karten/street_obstacles.gd
+```
+
 **Editor check** (`StreetChecker.check_built` → `StreetNetCheck`): the network is built by hand, so
 the street editor only reports what matters for the city:
 
@@ -48,6 +58,8 @@ overrides); hand-made changes show their findings in the editor.
 | Ends | `END_CLEAR` | 1.5 m | Points right at the end of an edge are dropped. |
 | Node types | `NodeType`, `node_type()` | END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI | Control markings and junction shape. |
 | Junction shape (`triangulation`) | `MITER_LIMIT`, `ARC_STEP_DEG` | 3 half widths; 12° | One polygon per cluster with corner radii; outer corners pointed or beveled. |
+| Smooth curbs at junctions (drawn surfaces) | `StreetCurbCurve`: `SOFT_CUT`, `SOFT_CUT_BARE`, `SOFT_TANGENT`, `SHARP_TANGENT`, `STEP_DEG`; `StreetNodeSwept` | 1.5 m, 0.4 m, 18 m, 10 m, 5° | From mouth to mouth the curb is one curve. The flatter the turn, the larger the radius (the 27° turn of the Broadway: 52 m instead of 10 m); almost straight runs with a width change are an S-curve. From 42° on the class radius applies, otherwise the sidewalk would reach into the corner houses. |
+| Sidewalk width at junctions (drawn surfaces) | `StreetJunctionChain.walks` | nominal width of the arm | Measured at right angles to the curb. Between arms of different width each arm keeps its own up to the corner; the change follows the outer outline. |
 | Curb / sidewalk | `CURB_WIDTH` | 0.3 m | The curb stone lies at the roadway edge and follows corners; the sidewalk joins it. |
 | Turning circle | `CUL_RADIUS`, `CUL_SEGMENTS` | 11 m, 32 | Disc at the dead end, as in the plan. |
 | Markings per node type | `CROSSING_TYPES`, `CROSSING_GAP`, `SIGNAL_CLASSES` | T, CROSS, Y, MULTI; 1 m; MAIN/BOULEVARD/COLLECTOR | Zebra crossings and stop lines only at real junctions of signalized classes, never in clusters or turning circles (`marking_off` checks that everything lies on asphalt). |

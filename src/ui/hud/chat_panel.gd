@@ -13,6 +13,7 @@ const SHOW_SECONDS := 12.0
 const FADE_SECONDS := 2.0
 const WIDTH := 260.0
 const MARGIN := 10.0
+const FONT_SIZE := 8
 
 var _lines := VBoxContainer.new()
 var _edit := LineEdit.new()
@@ -44,13 +45,10 @@ func _init() -> void:
 
 ## New line; empty [param name] = message from the server.
 func add_line(id: int, name_text: String, text: String) -> void:
-	var label := Label.new()
+	var color := NeonPalette.NEON_YELLOW if name_text.is_empty() else NeonPalette.UI_TEXT
+	var label := HudParts.label(color, FONT_SIZE, true)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.text = text if name_text.is_empty() else "%s: %s" % [name_text, text]
-	var color := NeonPalette.NEON_YELLOW if name_text.is_empty() else NeonPalette.UI_TEXT
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	label.add_theme_constant_override("outline_size", 4)
 	_lines.add_child(label)
 	_by_id[id] = label
 	while _lines.get_child_count() > MAX_LINES:

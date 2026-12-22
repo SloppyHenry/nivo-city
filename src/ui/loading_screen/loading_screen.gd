@@ -88,8 +88,8 @@ static func format_progress(fraction: float) -> String:
 ## Sets all colors exclusively from NeonPalette.
 func _apply_colors() -> void:
 	_background.color = NeonPalette.NIGHT_SKY
-	_status.add_theme_font_override("font", UiFonts.mono())
-	_status.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	_status.add_theme_font_override("font", UiFonts.sans())
+	_status.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 	NeonMenuStyle.style_progress_bar(_bar, 6.0)
 
 

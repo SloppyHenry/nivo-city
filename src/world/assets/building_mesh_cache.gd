@@ -6,6 +6,8 @@ extends Resource
 ## Key: [constant PlanCache.CACHE_VERSION], model path, GLB size and far match.
 
 const DIR := "user://cache/modelle"
+## Raise when flattening or merging changes, so stored meshes are built anew.
+const MESH_VERSION := 1
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -49,10 +51,11 @@ static func _path(glb: String, language: String = "") -> String:
 	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
 	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
 	var far := FileAccess.get_md5(FarMatch.generated(key))
-	var leaves := ",".join(BuildingAssets.LEAVES)
+	var leaves := ",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN
 	var lang: String = language if not language.is_empty() else AssetLanguage.active()
 	var id := (
-		"%d|%s|%d|%s|%s|%s|%s" % [PlanCache.CACHE_VERSION, glb, size, table, far, leaves, lang]
+		"%d.%d|%s|%d|%s|%s|%s|%s"
+		% [PlanCache.CACHE_VERSION, MESH_VERSION, glb, size, table, far, leaves, lang]
 	)
 	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
 

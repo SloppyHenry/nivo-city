@@ -1,16 +1,21 @@
 class_name RadioDial
 extends Control
 ## Compact Nivo-Glass car radio pill at the top centre: shows the active station logo,
-## station name, genre, current track and mouse-wheel key cap. Shown on a change or when
-## getting into a car, then fades out smoothly without colliding with hotbar or prompts.
+## station name, genre, current track and the keys. Shown on a change or when getting into a car,
+## then fades out smoothly without colliding with hotbar or prompts. Tunes what is heard: the own
+## radio in a vehicle and at home, or the radio standing in the room.
 
-## The wish to tune into [param station] (radio mode).
+## The wish to tune into [param station] (radio mode, or the room's radio).
 signal tune(station: String)
 
 const SHOW_SECONDS := 3.0
 const FADE_SECONDS := 0.5
 ## The wheel has to rest this long before the station is tuned in.
 const SETTLE_SECONDS := 0.45
+## So long the chosen station stays on show while the server has not answered yet.
+const ANSWER_SECONDS := 3.0
+## Place of a home whose radio is on: `radio:<station>` (`musik.rs`).
+const ROOM := "radio:"
 ## Kept subtle: the dial never shows fully opaque.
 const MAX_ALPHA := 0.8
 const LOGO_DIR := "res://assets/ui/radio"
@@ -25,6 +30,8 @@ var _in_car := false
 var _at_home := false
 var _left := 0.0
 var _settle := -1.0
+## > 0: tuned in, the answer is still to come.
+var _waiting := 0.0
 var _pill := PanelContainer.new()
 var _logo_slot := PanelContainer.new()
 var _title := Label.new()
@@ -67,36 +74,53 @@ func _build_shell() -> void:
 	col.add_child(head)
 	_style_label(_title, UiFonts.sans_medium(), 8, NeonPalette.UI_TEXT)
 	head.add_child(_title)
-	_style_label(_genre, UiFonts.mono(), 6, NeonPalette.UI_TEXT_DIM)
+	_style_label(_genre, UiFonts.sans(), 6, NeonPalette.UI_TEXT_DIM)
 	head.add_child(_genre)
-	_style_label(_now, UiFonts.sans(), 6, NeonPalette.WINDOW_WARM)
+	_style_label(_now, UiFonts.sans(), 6, NeonPalette.UI_TEXT)
 	col.add_child(_now)
-	row.add_child(KeyCap.cap(", .", 6))
+	var keys := KeyCap.cap(", .", 6)
+	row.add_child(keys)
+	InputHint.attach(keys.get_child(0) as Label, ", .", "LB")
 
 
 ## Follows the server's music: which station plays, the track, in a vehicle or not.
 func show_music(music: Dictionary) -> void:
 	var in_car := str(music.get("ort", "")) == "fahrzeug"
-	var radio := str(music.get("modus", "")) == "radio"
-	var station := str(music.get("sender", "")) if radio else ""
-	var track: Dictionary = music.get("laeuft", {})
+	var room := is_room_radio(music)
+	var radio := room or str(music.get("modus", "")) == "radio"
+	var heard: Dictionary = music.get("hintergrund", {}) if room else music
+	var station := str(heard.get("sender", "")) if radio else ""
+	var track: Dictionary = heard.get("laeuft", {})
 	var title := "%s – %s" % [track.get("titel", ""), track.get("kuenstler", "")]
 	# Only on getting in and on a station change, not on every new track.
 	var changed := station != _playing or (in_car and not _in_car)
 	_in_car = in_car
-	_at_home = str(music.get("ort", "")) == "wohnung"
+	_at_home = room or str(music.get("ort", "")) == "wohnung"
 	_playing = station
 	_track = title if not track.is_empty() else ""
-	if _settle < 0.0:
+	if station == _shown:
+		_waiting = 0.0
+	if _settle < 0.0 and _waiting <= 0.0:
 		_shown = station
-	if changed and in_car and not station.is_empty():
+	if changed and not station.is_empty() and (in_car or _left > 0.0):
 		_refresh()
 		_left = SHOW_SECONDS
 
 
+## The radio standing in the room is what is heard, not the own music.
+static func is_room_radio(music: Dictionary) -> bool:
+	return str(music.get("ort", "")).begins_with(ROOM) and not bool(music.get("hoerbar", false))
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if turn(event):
+		get_viewport().set_input_as_handled()
+
+
+## Turns the dial if [param event] is one of its keys; true if it was.
+func turn(event: InputEvent) -> bool:
 	if not (_in_car or _at_home) or _stations.is_empty():
-		return
+		return false
 	var step := 0
 	if event.is_action_pressed("radio_prev"):
 		step = -1
@@ -109,19 +133,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			step = 1
 	if step == 0:
-		return
+		return false
 	_shown = MusicRules.station_step(_shown if not _shown.is_empty() else _playing, step)
 	_settle = SETTLE_SECONDS
 	_left = SHOW_SECONDS
 	_refresh()
-	get_viewport().set_input_as_handled()
+	return true
 
 
 func _process(delta: float) -> void:
 	if _settle >= 0.0:
 		_settle -= delta
 		if _settle < 0.0 and _shown != _playing:
+			_waiting = ANSWER_SECONDS
 			tune.emit(_shown)
+	elif _waiting > 0.0:
+		_waiting -= delta
+		if _waiting <= 0.0:
+			_shown = _playing
 	if not (_in_car or _at_home):
 		_left = 0.0
 	_left = maxf(_left - delta, 0.0)
@@ -153,7 +182,7 @@ func _refresh() -> void:
 		initials.text = str(s.get("name", "?")).left(2).to_upper()
 		initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		initials.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_style_label(initials, UiFonts.mono_medium(), 8, color)
+		_style_label(initials, UiFonts.sans_medium(), 8, color)
 		_logo_slot.add_child(initials)
 
 

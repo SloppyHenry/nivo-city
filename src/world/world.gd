@@ -18,8 +18,10 @@ const DRIVE_HINT: Array = [
 const WALK_HINT: Array = [
 	["WASD", "laufen"],
 	["Shift", "rennen"],
+	["Leertaste", "springen"],
 	["E", "einsteigen"],
 	["X", "Taxi rufen"],
+	["Maus L/R", "schlagen/schubsen"],
 	["V", "Ich/3. Person"],
 	["ESC", "Pause"]
 ]
@@ -35,8 +37,10 @@ const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
 	["L-Stick", "laufen"],
-	["A", "rennen"],
+	["A", "springen"],
+	["L3", "rennen"],
 	["Y", "einsteigen"],
+	["RT/LT", "schlagen/schubsen"],
 	["View", "Ich/3. Person"],
 	["Start", "Pause"]
 ]
@@ -49,7 +53,7 @@ var _overlay: SettingsMenu = null
 
 ## Create theme and hint; the city and the camera control themselves.
 func _ready() -> void:
-	_hint.theme = NeonThemeBuilder.build()
+	_hint.theme = UiTheme.build()
 	InputHint.attach(_hint, KeyCap.join(HINT), KeyCap.join(PAD_HINT))
 	HudHint.attach(_hint)
 	_build_life()
@@ -100,6 +104,7 @@ func _setup_driving() -> void:
 	modes.name = "PlayerModeSwitch"
 	add_child(modes)
 	modes.setup(camera, city, drive)
+	add_child(PlayerStrike.new(modes, city, drive.impact))
 	modes.mode_changed.connect(_on_mode_changed)
 	var prompt := ActionPrompt.new()
 	prompt.name = "ActionPrompt"
@@ -129,6 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") and not SceneRouter.is_busy():
 		get_viewport().set_input_as_handled()
+		if EscapeChain.take(get_tree()):
+			return
 		EventBus.returned_to_menu.emit()
 		SceneRouter.go_to(SceneRouter.MAIN_MENU)
 

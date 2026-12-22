@@ -66,6 +66,7 @@ func adopt(streets: StreetBuilder) -> void:
 		materials[label] = mi.material_override
 		surfs[label] = _surface_of(mi.mesh)
 		_originals.append(mi)
+	RoadLooks.fill(materials)
 	_pending = [surfs]
 	_task = WorkerThreadPool.add_task(_split_all.bind(surfs))
 

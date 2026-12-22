@@ -3,6 +3,7 @@
 // flat snow (bench seats, bin lids); tree crowns (green dominant vertex
 // colors) get no painted snow, their cushions come from SnowCaps.
 shader_type spatial;
+render_mode cull_disabled;
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 
 varying vec3 v_world;

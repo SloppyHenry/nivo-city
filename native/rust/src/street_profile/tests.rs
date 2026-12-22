@@ -133,6 +133,7 @@ fn net_line(a: [f32; 2], b: [f32; 2]) -> NetLine {
         pts: vec![[a[0], 0.0, a[1]], [b[0], 0.0, b[1]]],
         fixed: false,
         separate: false,
+        nodes: [-1, -1],
         limit: 0.08,
         half: 6.0,
         round: 12.0,
@@ -191,7 +192,10 @@ fn fixed_line_stays_and_pins_its_node() {
     let mut bridge = net_line([300.0, 400.0], [350.0, 400.0]);
     bridge.fixed = true;
     bridge.pts = vec![[300.0, 9.0, 400.0], [350.0, 9.5, 400.0]];
-    let lines = vec![bridge, net_line([350.0, 400.0], [450.0, 400.0])];
+    bridge.nodes = [1, 2];
+    let mut next = net_line([350.0, 400.0], [450.0, 400.0]);
+    next.nodes = [2, 3];
+    let lines = vec![bridge, next];
     let out = network::solve(&field(&h), &lines);
     assert_eq!(out[0], lines[0].pts, "stored profile unchanged");
     assert!(
@@ -211,7 +215,7 @@ fn impossible_grade_keeps_ends() {
 }
 
 fn solve_cut(f: &Field, lines: &[NetLine]) -> Vec<Vec<[f32; 3]>> {
-    let (pieces, ranges) = split::cut(lines);
+    let (pieces, ranges) = split::cut(f, lines);
     split::join(&network::solve(f, &pieces), &ranges)
 }
 
@@ -272,9 +276,45 @@ fn forced_bridge_crossing_is_no_junction() {
     let mut bridge = net_line([300.0, 380.0], [500.0, 380.0]);
     bridge.separate = true;
     let lines = vec![bridge, net_line([420.0, 280.0], [420.0, 480.0])];
-    let (pieces, ranges) = split::cut(&lines);
+    let (pieces, ranges) = split::cut(&field(&h), &lines);
     assert_eq!(pieces.len(), 2, "no cut at the crossing");
     assert_eq!(ranges[0].len(), 1);
     let out = solve_cut(&field(&h), &lines);
     assert_eq!(out.len(), 2);
+}
+
+/// A tunnel under a junction or street end leaves the streets above on the ground, also
+/// where the tunnel itself has a node; streets sharing a map node still meet.
+#[test]
+fn tunnel_below_a_node_does_not_pull_it_down() {
+    let h = grid(|_, _| 0.0);
+    let deep = |a: f32, b: f32, nodes| {
+        let mut t = net_line([a, 400.0], [b, 400.0]);
+        t.fixed = true;
+        t.pts = vec![[a, -10.0, 400.0], [b, -10.0, 400.0]];
+        t.nodes = nodes;
+        t
+    };
+    let arm = |z: f32, id| {
+        let mut l = net_line([400.0, 400.0], [400.0, z]);
+        l.nodes = [5, id];
+        l
+    };
+    for tunnel in [
+        vec![deep(300.0, 500.0, [1, 2])],
+        vec![deep(300.0, 400.0, [1, 3]), deep(400.0, 500.0, [3, 2])],
+    ] {
+        let n = tunnel.len();
+        let mut lines = tunnel;
+        lines.push(arm(300.0, 6));
+        lines.push(arm(500.0, 7));
+        let out = solve_cut(&field(&h), &lines);
+        for l in &out[n..] {
+            assert!(l.iter().all(|p| p[1].abs() < 0.01), "stays up: {l:?}");
+        }
+    }
+    let mut joined = net_line([500.0, 400.0], [700.0, 400.0]);
+    joined.nodes = [2, 8];
+    let out = solve_cut(&field(&h), &[deep(300.0, 500.0, [1, 2]), joined]);
+    assert!((out[1][0][1] + 10.0).abs() < 1e-4, "same node: one height");
 }

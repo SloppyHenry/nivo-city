@@ -1,0 +1,22 @@
+[package]
+name = "nivo_map_mcp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.94"
+description = "MCP server that builds Nivo City maps (karte.json) with the game's own rules"
+publish = false
+
+[[bin]]
+name = "nivo-map-mcp"
+path = "src/main.rs"
+
+[dependencies]
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+flate2 = "1"
+base64 = "0.22"
+png = "0.17"
+
+[profile.release]
+codegen-units = 4

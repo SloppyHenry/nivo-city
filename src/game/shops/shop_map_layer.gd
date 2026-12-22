@@ -5,7 +5,7 @@ extends Control
 
 const SIZE_PX := 3.5
 ## The navigation map's text strip at the bottom (title, route, help) stays free.
-const TEXT_STRIP_PX := (NaviMap.FONT_SIZE + 3.0) * 3.0 + 4.0
+const TEXT_STRIP_PX := (NaviMap.FONT_SIZE + 3.0) * 3.0 + 6.0
 
 var navi: NaviMap
 var sites: Array[Dictionary] = []

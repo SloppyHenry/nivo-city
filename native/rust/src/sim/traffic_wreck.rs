@@ -102,10 +102,18 @@ fn dot(a: [f32; 2], b: [f32; 2]) -> f32 {
     a[0] * b[0] + a[1] * b[1]
 }
 
-/// Normal from box `b` to box `a` and the overlap depth (separating axis test).
-pub fn overlap(a: [f32; 2], a_yaw: f32, b: [f32; 2], b_yaw: f32) -> Option<([f32; 2], f32)> {
+/// Normal from box `b` to box `a` and the overlap depth (separating axis test); `ha`, `hb`
+/// half width and half length of each box.
+pub fn overlap_sized(
+    a: [f32; 2],
+    a_yaw: f32,
+    ha: [f32; 2],
+    b: [f32; 2],
+    b_yaw: f32,
+    hb: [f32; 2],
+) -> Option<([f32; 2], f32)> {
     let d = [a[0] - b[0], a[1] - b[1]];
-    if len(d) > 2.0 * len(HALF) {
+    if len(d) > len(ha) + len(hb) {
         return None;
     }
     let axes = |yaw: f32| {
@@ -113,12 +121,12 @@ pub fn overlap(a: [f32; 2], a_yaw: f32, b: [f32; 2], b_yaw: f32) -> Option<([f32
         [[f[1], -f[0]], f]
     };
     let (aa, ab) = (axes(a_yaw), axes(b_yaw));
-    let radius = |ax: &[[f32; 2]; 2], n: [f32; 2]| {
-        HALF[0] * dot(ax[0], n).abs() + HALF[1] * dot(ax[1], n).abs()
+    let radius = |ax: &[[f32; 2]; 2], h: [f32; 2], n: [f32; 2]| {
+        h[0] * dot(ax[0], n).abs() + h[1] * dot(ax[1], n).abs()
     };
     let mut best = (f32::INFINITY, [0.0, 0.0]);
     for n in [aa[0], aa[1], ab[0], ab[1]] {
-        let depth = radius(&aa, n) + radius(&ab, n) - dot(d, n).abs();
+        let depth = radius(&aa, ha, n) + radius(&ab, hb, n) - dot(d, n).abs();
         if depth <= 0.0 {
             return None;
         }
@@ -128,6 +136,37 @@ pub fn overlap(a: [f32; 2], a_yaw: f32, b: [f32; 2], b_yaw: f32) -> Option<([f32
         }
     }
     Some((best.1, best.0))
+}
+
+/// [`overlap_sized`] of two average cars.
+pub fn overlap(a: [f32; 2], a_yaw: f32, b: [f32; 2], b_yaw: f32) -> Option<([f32; 2], f32)> {
+    overlap_sized(a, a_yaw, HALF, b, b_yaw, HALF)
+}
+
+/// The body that drives into others: its half size and mass.
+#[derive(Clone, Copy, Debug)]
+pub struct Hitter {
+    pub half: [f32; 2],
+    pub mass: f32,
+}
+
+impl Default for Hitter {
+    fn default() -> Self {
+        Hitter {
+            half: HALF,
+            mass: super::traffic_build::MASS,
+        }
+    }
+}
+
+/// What the hitter got back from all cars it hit in one step.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Rebound {
+    /// Hardest closing speed (m/s), 0 without a hit.
+    pub closing: f32,
+    /// Change of the hitter's velocity (xz, m/s) and turn rate (rad/s, yaw sign).
+    pub dv: [f32; 2],
+    pub spin: f32,
 }
 
 impl TrafficSim {
@@ -167,16 +206,37 @@ impl TrafficSim {
         [h[0] * s, h[1] * s]
     }
 
-    /// Knocks every car away that a body at `at` moving with `vel` drives into, except
-    /// `skip`. Returns the hardest closing speed (m/s), 0 without a hit.
+    /// Knocks every car away that an average car at `at` moving with `vel` drives into,
+    /// except `skip`. Returns the hardest closing speed (m/s), 0 without a hit.
     pub fn ram(&mut self, at: [f32; 2], yaw: f32, vel: [f32; 2], skip: Option<usize>) -> f32 {
-        let mut hardest = 0.0f32;
+        let hitter = match skip {
+            Some(k) => Hitter {
+                half: self.builds[k].half,
+                mass: self.builds[k].mass,
+            },
+            None => Hitter::default(),
+        };
+        self.ram_by(at, yaw, vel, skip, hitter).closing
+    }
+
+    /// Like [`Self::ram`] for a body of size and mass `hitter`: momentum is shared by mass,
+    /// so a light car bounces off a bus and a bus throws a car far.
+    pub fn ram_by(
+        &mut self,
+        at: [f32; 2],
+        yaw: f32,
+        vel: [f32; 2],
+        skip: Option<usize>,
+        hitter: Hitter,
+    ) -> Rebound {
+        let mut out = Rebound::default();
         for i in 0..self.drivers.len() {
             if Some(i) == skip {
                 continue;
             }
             let p = self.pose(i);
-            let Some((n, depth)) = overlap(p.at, p.yaw, at, yaw) else {
+            let (half, mass) = (self.builds[i].half, self.builds[i].mass);
+            let Some((n, depth)) = overlap_sized(p.at, p.yaw, half, at, yaw, hitter.half) else {
                 continue;
             };
             let own = self.velocity(i);
@@ -184,30 +244,34 @@ impl TrafficSim {
             if dot(vel, n) < RAM_SPEED || closing < RAM_SPEED {
                 continue;
             }
-            // Off-centre hits turn the car: lever arm along its own length.
+            // Momentum shared by mass, with some bounce (KICK keeps equal cars as before).
+            let total = hitter.mass + mass;
+            let throw = closing * KICK * 2.0 * hitter.mass / total;
+            let back = closing * KICK * 2.0 * mass / total;
             let f = [p.yaw.sin(), p.yaw.cos()];
-            let arm = dot([at[0] - p.at[0], at[1] - p.at[1]], f).clamp(-2.0, 2.0);
+            let arm = dot([at[0] - p.at[0], at[1] - p.at[1]], f).clamp(-half[1], half[1]);
             let side = dot(n, [f[1], -f[0]]);
-            let spin = (arm * side * closing * 0.22).clamp(-MAX_SPIN, MAX_SPIN);
+            let spin = (arm * side * throw * 0.22).clamp(-MAX_SPIN, MAX_SPIN);
             let tilt = if side >= 0.0 { -1.0 } else { 1.0 };
-            self.damage[i].hit(p.at, p.yaw, at, closing);
+            self.damage[i].hit(p.at, p.yaw, at, throw);
             match skip {
-                None => self.player_damage.hit(at, yaw, p.at, closing * 0.6),
-                Some(k) => self.damage[k].hit(at, yaw, p.at, closing * 0.6),
+                None => self.player_damage.hit(at, yaw, p.at, back * 0.6),
+                Some(k) => self.damage[k].hit(at, yaw, p.at, back * 0.6),
             }
             let written_off = self.damage[i].written_off();
+            let drag = DRAG_ALONG * (hitter.mass / mass).min(2.0);
             self.wrecks[i] = Some(Wreck {
                 pos: [p.at[0] + n[0] * depth, p.at[1] + n[1] * depth],
                 yaw: p.yaw,
                 vel: [
-                    own[0] + n[0] * closing * KICK + vel[0] * DRAG_ALONG,
-                    own[1] + n[1] * closing * KICK + vel[1] * DRAG_ALONG,
+                    own[0] + n[0] * throw + vel[0] * drag,
+                    own[1] + n[1] * throw + vel[1] * drag,
                 ],
                 spin,
                 lift: p.lift,
-                vy: (closing * 0.22).min(MAX_HOP),
+                vy: (throw * 0.22).min(MAX_HOP),
                 roll: p.roll,
-                roll_rate: tilt * closing * 0.09 * side.abs(),
+                roll_rate: tilt * throw * 0.09 * side.abs(),
                 age: 0.0,
                 rest: if written_off { REST_WRITTEN_OFF } else { REST },
             });
@@ -217,9 +281,14 @@ impl TrafficSim {
             }
             self.drivers[i].speed = 0.0;
             self.moved[i] = true;
-            hardest = hardest.max(closing);
+            // The hitter is pushed back along the normal and turned about its centre.
+            let lever = [p.at[0] - at[0], p.at[1] - at[1]];
+            let cross = lever[0] * n[1] - lever[1] * n[0];
+            out.dv = [out.dv[0] - n[0] * back * 0.5, out.dv[1] - n[1] * back * 0.5];
+            out.spin += (cross * back * 0.08).clamp(-3.0, 3.0);
+            out.closing = out.closing.max(closing);
         }
-        hardest
+        out
     }
 
     /// Moves all knocked cars; fast ones knock over what they slide into.
@@ -296,6 +365,7 @@ mod tests {
         s.moved.push(false);
         s.wrecks.push(None);
         s.damage.push(Damage::default());
+        s.builds.push(Default::default());
         s
     }
 

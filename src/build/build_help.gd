@@ -8,8 +8,8 @@ const TEXTS := {
 	"Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom · V: Ansicht",
 	&"street":
 	(
-		"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–6: Form · Bild auf/ab: Höhe"
-		+ " (Umschalt: Start) · O: Untergrund · Esc: abbrechen"
+		"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–5: Form · Bild auf/ab: Höhe des"
+		+ " nächsten Punkts (darüber Brücke, darunter Tunnel) · O: Untergrund · Esc: abbrechen"
 	),
 	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
 	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
@@ -29,7 +29,7 @@ const TEXTS := {
 		+ " eine Marke wählt sie"
 	),
 	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
-	&"demolish": "Klick auf ein Haus: entfernen · freie Stelle im Block: Block leeren",
+	&"demolish": "Klick auf Haus oder Straße: entfernen · freie Stelle im Block: Block leeren",
 }
 
 ## What A does per tool on the gamepad (the rest of the pad line is the same everywhere).

@@ -4,7 +4,9 @@ extends ColorRect
 ## Glass background behind a [Control] drawn by `neon_menu_box.gdshader`:
 ## violet-to-blue fill, border and glow. [member kind] picks the look.
 
-enum Kind { PANEL, CARD, IDLE, HOVER, ACTIVE, DISABLED }
+## HUD, HUD_GLOW: panels over the running game (calm and neon HUD style); SELECTED: a chosen
+## tile that keeps its dark fill.
+enum Kind { PANEL, CARD, IDLE, HOVER, ACTIVE, DISABLED, HUD, HUD_GLOW, SELECTED }
 
 const SHADER := preload("res://src/ui/theme/neon_menu_box.gdshader")
 ## Space outside the control for the glow.

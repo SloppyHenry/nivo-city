@@ -191,7 +191,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
-	_set_mist(inst, mesh, arrays[0])
+	_set_mist(inst, mesh, arrays[0], t)
 
 
 ## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain; modelled portals stand
@@ -220,12 +220,19 @@ func set_underground(on: bool) -> void:
 	TunnelLooks.show_underground(on)
 
 
+## Terrain materials: normal and see-through (the map editor brightens them).
+func materials() -> Array[ShaderMaterial]:
+	return [_mat, _layers.ghost]
+
+
 func is_underground() -> bool:
 	return _layers.underground
 
 
-## Ground mist over the water parts of a tile; tiles without water get none.
-func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array) -> void:
+## Ground mist over the sea and canal parts of a tile; tiles without them get none. A river or
+## lake bed lies at sea height too, but such water has its own mist: a second one would lie
+## in the same plane as its surface and flicker through it in patches.
+func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array, t: Vector2i) -> void:
 	var water_y := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
 	var mist: WaterMist = inst.get_node_or_null(^"WasserNebel")
 	var wet := false
@@ -233,6 +240,8 @@ func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array) -> v
 		if absf(v.y - water_y) < 0.01:
 			wet = true
 			break
+	if wet and field.waters.touches(field.tile_rect(t)) and not _has_sea(t):
+		wet = false
 	if not wet:
 		if mist != null:
 			mist.queue_free()
@@ -242,3 +251,13 @@ func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array) -> v
 		mist.name = "WasserNebel"
 		inst.add_child(mist)
 	mist.add_layers(mesh, water_y)
+
+
+## true if tile [param t] has painted sea or canal cells.
+func _has_sea(t: Vector2i) -> bool:
+	for iz: int in HeightField.TILE:
+		for ix: int in HeightField.TILE:
+			var c := t * HeightField.TILE + Vector2i(ix, iz)
+			if c.x < field.cols and c.y < field.rows and field.water[field.idx(c.x, c.y)] != 0:
+				return true
+	return false

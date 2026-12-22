@@ -1,0 +1,31 @@
+{
+  "_doc": "Driving data per vehicle type (game and server). mass_kg, power_kw, brake = strongest braking in m/s2, grip = tyre friction, cg_m = centre of gravity height above the ground, top_kmh = real top speed (the game scales it), drive = rear|front|all, motor = petrol|diesel|electric, cylinders for the engine sound, susp_hz = body bounce frequency, eye = optional nudge of the driver's eye in m (x right, y up, z forward).",
+  "default": {"mass_kg": 1400, "power_kw": 90, "brake": 9.0, "grip": 0.95, "cg_m": 0.55, "top_kmh": 180, "drive": "front", "motor": "petrol", "cylinders": 4, "susp_hz": 1.5},
+  "types": {
+    "car_city_compact": {"mass_kg": 1150, "power_kw": 70, "brake": 8.5, "grip": 0.93, "cg_m": 0.53, "top_kmh": 165, "drive": "front", "motor": "petrol", "cylinders": 3, "susp_hz": 1.6},
+    "car_ev_sedan": {"mass_kg": 1950, "power_kw": 230, "brake": 9.5, "grip": 1.0, "cg_m": 0.46, "top_kmh": 210, "drive": "all", "motor": "electric", "susp_hz": 1.4},
+    "car_station_wagon": {"mass_kg": 1650, "power_kw": 110, "brake": 9.0, "grip": 0.95, "cg_m": 0.56, "top_kmh": 200, "drive": "front", "motor": "diesel", "cylinders": 4, "susp_hz": 1.4},
+    "car_city_suv": {"mass_kg": 1800, "power_kw": 125, "brake": 8.5, "grip": 0.9, "cg_m": 0.68, "top_kmh": 185, "drive": "all", "motor": "petrol", "cylinders": 4, "susp_hz": 1.3},
+    "util_pickup_truck": {"mass_kg": 2400, "power_kw": 200, "brake": 7.5, "grip": 0.85, "cg_m": 0.8, "top_kmh": 175, "drive": "all", "motor": "petrol", "cylinders": 8, "susp_hz": 1.2},
+    "util_delivery_van": {"mass_kg": 3300, "power_kw": 110, "brake": 6.5, "grip": 0.8, "cg_m": 1.0, "top_kmh": 140, "drive": "rear", "motor": "diesel", "cylinders": 4, "susp_hz": 1.2, "eye": [0.0, -0.05, 0.08]},
+    "car_retro_bulli": {"mass_kg": 1500, "power_kw": 50, "brake": 6.5, "grip": 0.82, "cg_m": 0.85, "top_kmh": 125, "drive": "rear", "motor": "petrol", "cylinders": 4, "susp_hz": 1.1},
+    "car_hatchback": {"mass_kg": 1250, "power_kw": 85, "brake": 9.0, "grip": 0.95, "cg_m": 0.52, "top_kmh": 185, "drive": "front", "motor": "petrol", "cylinders": 4, "susp_hz": 1.6},
+    "car_minivan": {"mass_kg": 1950, "power_kw": 130, "brake": 8.0, "grip": 0.9, "cg_m": 0.7, "top_kmh": 185, "drive": "front", "motor": "petrol", "cylinders": 6, "susp_hz": 1.3},
+    "car_ev_crossover": {"mass_kg": 2150, "power_kw": 200, "brake": 9.0, "grip": 0.95, "cg_m": 0.58, "top_kmh": 190, "drive": "all", "motor": "electric", "susp_hz": 1.4},
+    "car_luxury_sedan": {"mass_kg": 2050, "power_kw": 290, "brake": 9.8, "grip": 1.0, "cg_m": 0.5, "top_kmh": 250, "drive": "rear", "motor": "petrol", "cylinders": 8, "susp_hz": 1.2},
+    "car_micro_city": {"mass_kg": 850, "power_kw": 45, "brake": 8.0, "grip": 0.9, "cg_m": 0.56, "top_kmh": 130, "drive": "front", "motor": "electric", "susp_hz": 1.8},
+    "car_retro_classic": {"mass_kg": 1300, "power_kw": 80, "brake": 7.0, "grip": 0.85, "cg_m": 0.55, "top_kmh": 165, "drive": "rear", "motor": "petrol", "cylinders": 6, "susp_hz": 1.1},
+    "car_offroad_4x4": {"mass_kg": 2250, "power_kw": 165, "brake": 7.5, "grip": 0.85, "cg_m": 0.86, "top_kmh": 170, "drive": "all", "motor": "diesel", "cylinders": 6, "susp_hz": 1.1, "eye": [0.0, -0.08, 0.0]},
+    "car_convertible": {"mass_kg": 1550, "power_kw": 185, "brake": 9.5, "grip": 1.0, "cg_m": 0.46, "top_kmh": 235, "drive": "rear", "motor": "petrol", "cylinders": 6, "susp_hz": 1.6},
+    "car_roadster": {"mass_kg": 1100, "power_kw": 160, "brake": 10.0, "grip": 1.05, "cg_m": 0.43, "top_kmh": 230, "drive": "rear", "motor": "petrol", "cylinders": 4, "susp_hz": 1.8},
+    "car_muscle_v8": {"mass_kg": 1750, "power_kw": 330, "brake": 8.8, "grip": 0.92, "cg_m": 0.5, "top_kmh": 250, "drive": "rear", "motor": "petrol", "cylinders": 8, "susp_hz": 1.3},
+    "car_neon_coupe": {"mass_kg": 1400, "power_kw": 240, "brake": 10.0, "grip": 1.05, "cg_m": 0.45, "top_kmh": 250, "drive": "all", "motor": "electric", "susp_hz": 1.8},
+    "car_city_taxi": {"mass_kg": 1600, "power_kw": 110, "brake": 9.0, "grip": 0.95, "cg_m": 0.56, "top_kmh": 190, "drive": "front", "motor": "petrol", "cylinders": 4, "susp_hz": 1.4},
+    "util_post_van": {"mass_kg": 2700, "power_kw": 90, "brake": 7.0, "grip": 0.85, "cg_m": 0.95, "top_kmh": 120, "drive": "front", "motor": "electric", "susp_hz": 1.3, "eye": [0.0, -0.05, 0.05]},
+    "car_jdm_coupe": {"mass_kg": 1300, "power_kw": 210, "brake": 10.0, "grip": 1.05, "cg_m": 0.46, "top_kmh": 240, "drive": "rear", "motor": "electric", "susp_hz": 1.7},
+    "stadtbus": {"mass_kg": 13000, "power_kw": 220, "brake": 5.0, "grip": 0.75, "cg_m": 1.2, "top_kmh": 85, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 1.0},
+    "gelenkbus": {"mass_kg": 18000, "power_kw": 260, "brake": 4.5, "grip": 0.75, "cg_m": 1.2, "top_kmh": 80, "drive": "rear", "motor": "electric", "susp_hz": 1.0},
+    "doppeldecker": {"mass_kg": 15000, "power_kw": 230, "brake": 4.5, "grip": 0.75, "cg_m": 1.6, "top_kmh": 75, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 0.9},
+    "shuttle": {"mass_kg": 3000, "power_kw": 80, "brake": 6.0, "grip": 0.85, "cg_m": 0.9, "top_kmh": 50, "drive": "all", "motor": "electric", "susp_hz": 1.3}
+  }
+}

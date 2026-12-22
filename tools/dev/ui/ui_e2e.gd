@@ -276,8 +276,10 @@ func _neu() -> void:
 		return
 	var dlg: Control = root.find_child("NeuDialog", true, false)
 	_check("Neue-Karte-Dialog offen", dlg != null and dlg.visible)
-	(dlg.find_child("FeldName", true, false) as LineEdit).text = "E2E Karte"
-	(dlg.find_child("FeldVorlage", true, false) as OptionButton).select(1)
+	var field := dlg.find_child("FeldName", true, false) as LineEdit
+	field.text = "E2E Karte"
+	field.text_changed.emit(field.text)
+	dlg.call(&"step", "vorlage", 1)
 	await _click_node(dlg.find_child("BtnErstellen", true, false))
 	ok = await _wait_world(false)
 	_check("neue Karte geladen", ok and _bm().get("map").get("map_name") == "E2E Karte")

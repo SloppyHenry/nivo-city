@@ -46,6 +46,7 @@ func setup(
 	sync.changed.connect(roads.places_changed.bind(cells))
 	actions.setup(map, history, cells, sync, editor)
 	preview.name = "HousePreview"
+	preview.cells = cells
 	scene.add_child(preview)
 	layer.add_child(label)
 	for t: Object in [house, green]:
@@ -54,6 +55,8 @@ func setup(
 		t.set("preview", preview)
 		t.set("label", label)
 	house.blocks = blocks
+	house.streets = RoadDemolish.new()
+	house.streets.editor = editor
 	green.set_preset("park")
 	bar.visible = false
 	bar.config_changed.connect(_on_config)

@@ -8,5 +8,5 @@ void fragment() {
 	if (in_portal(wpos)) {
 		discard;
 	}
-	ALBEDO = terrain_albedo(COLOR);
+	ALBEDO = terrain_albedo(COLOR, CAMERA_VISIBLE_LAYERS);
 }

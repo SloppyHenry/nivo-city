@@ -39,18 +39,22 @@ static func show_on(body: CitizenBody, tilt: float, out: bool) -> void:
 			body.remove_meta(&"ko")
 	var screen := body.find_child(NODE_NAME, true, false) as MeshInstance3D
 	if out and screen == null:
-		_attach(body)
+		attach(body, NODE_NAME, material())
 	elif not out and screen != null:
+		var glass := screen.get_parent() as MeshInstance3D
+		if glass != null:
+			MonitorFace.set_lit(glass, true)
 		screen.queue_free()
 
 
-static func _attach(body: CitizenBody) -> void:
+## Puts a screen with [param mat] over the face of [param body].
+static func attach(body: CitizenBody, label: String, mat: Material) -> MeshInstance3D:
 	var head := body.find_child("Head*", true, false) as Node3D
 	var smooth := body.get_node_or_null("V2Body") as Node3D
 	var mi := MeshInstance3D.new()
-	mi.name = NODE_NAME
+	mi.name = label
 	var quad := QuadMesh.new()
-	quad.material = material()
+	quad.material = mat
 	mi.mesh = quad
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if smooth != null and smooth.visible:
@@ -59,12 +63,14 @@ static func _attach(body: CitizenBody) -> void:
 			var box: AABB = glass[1]
 			quad.size = Vector2(box.size.x, minf(box.size.y, box.size.x * 0.55))
 			(glass[0] as Node3D).add_child(mi)
+			MonitorFace.set_lit(glass[0] as MeshInstance3D, false)
 			mi.position = box.get_center() + Vector3(0.0, 0.0, box.size.z * 0.5 + 0.012)
-			return
+			return mi
 	quad.size = VOXEL_SIZE
 	var parent: Node3D = body.upper if head == null else body
 	parent.add_child(mi)
 	mi.position = VOXEL_AT - parent.position
+	return mi
 
 
 ## [mesh instance, box of its "bildschirm" surface] of the monitor head, or [].

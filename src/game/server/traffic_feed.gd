@@ -51,6 +51,7 @@ func pack_for(at: Vector2, all: bool) -> PackedByteArray:
 	var data := PackedByteArray([TrafficCodec.VERSION])
 	data.append_array(sim.call(&"pack_near", at, CAR_NEAR_M, all))
 	data.append_array(crowd.call(&"pack_near", at, PERSON_NEAR_M))
+	data.append_array(crowd.call(&"pack_dogs", at, PERSON_NEAR_M))
 	return data
 
 

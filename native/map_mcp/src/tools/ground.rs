@@ -1,0 +1,206 @@
+//! Terrain and water tools.
+
+use super::*;
+use crate::geo;
+use crate::sculpt::{self, Brush};
+use crate::water::river;
+
+pub fn specs() -> Vec<Value> {
+    vec![
+        spec(
+            "terrain_generate",
+            "Generate the terrain with the game's landscape generator (same as the editor's 'Landschaft erzeugen'). Heights under existing streets and houses are kept. Templates: 0 Flach mit Kanal, 1 Flusstal, 2 Küstenstadt, 3 Hügelstadt (default), 4 Bergkessel. Sliders override the template values.",
+            json!({
+                "map": p_map(),
+                "template": {"type": "integer", "minimum": 0, "maximum": 4},
+                "seed": {"type": "integer"},
+                "relief": p_num("Mountain height 0-1.5."), "rauheit": p_num("Ruggedness 0-1."),
+                "huegel": p_num("Hills 0-1.5."), "taeler": p_num("Valleys 0-1.5."),
+                "fluss": p_num("Rivers 0-1.5 (0 = none)."), "meer": p_num("Sea share 0-1."),
+                "stadt": p_num("Radius of the flat town core in m (0-1500)."),
+                "terrassen": p_num("Terraces 0-1."), "erosion": p_num("Erosion 0-1.5."),
+            }),
+            &["map"],
+        ),
+        spec(
+            "terrain_brush",
+            "Terrain brush along a stroke (one point = one dab). raise/lower by 'amount' m, flatten to 'height', smooth, or ramp (even slope from the first to the last point, 'height' to 'height_end', 'radius' = half width). Cells under streets are not changed.",
+            json!({
+                "map": p_map(),
+                "op": p_enum("Brush.", &["raise", "lower", "flatten", "smooth", "ramp"]),
+                "points": p_points("Stroke [[x, z], ...]."),
+                "radius": p_num("Brush radius in m (4-400, default 40)."),
+                "strength": p_num("0-1 (default 1; smooth: per dab)."),
+                "amount": p_num("raise/lower: meters at the centre (default 5)."),
+                "height": p_num("flatten / ramp start: target height in m."),
+                "height_end": p_num("ramp: height at the last point."),
+            }),
+            &["map", "op", "points"],
+        ),
+        spec(
+            "water_sea",
+            "Paint sea inside a polygon: cells become sea water (level -0.4 m), ground lowered to 'depth' below.",
+            json!({"map": p_map(), "polygon": p_points("Polygon [[x, z], ...]."), "depth": p_num("Ground below sea level in m (default 3)."),
+                "remove": {"type": "boolean", "description": "Make the cells land again instead (ground at 0.5 m)."}}),
+            &["map", "polygon"],
+        ),
+        spec(
+            "water_river",
+            "Add a river along a line (the game computes bed and banks; the level never rises downstream).",
+            json!({"map": p_map(), "points": p_points("River line [[x, z], ...], at least 2."),
+                "width": p_num("Width in m (2-200, default 12)."), "depth": p_num("Depth below the level in m (0.5-20, default 2.5).")}),
+            &["map", "points"],
+        ),
+        spec(
+            "water_lake",
+            "Add a lake: the depression around (x, z) below 'level' fills with water (needs a hollow in the terrain; lower the ground first with terrain_brush).",
+            json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"), "level": p_num("Water level in m.")}),
+            &["map", "x", "z", "level"],
+        ),
+        spec(
+            "water_remove",
+            "Remove rivers and lakes that come within 'radius' of (x, z).",
+            json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"), "radius": p_num("m (default 20)")}),
+            &["map", "x", "z"],
+        ),
+    ]
+}
+
+pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
+    let id = match id_arg(a) {
+        Ok(id) => id.to_string(),
+        Err(e) => {
+            return matches!(
+                name,
+                "terrain_generate"
+                    | "terrain_brush"
+                    | "water_sea"
+                    | "water_river"
+                    | "water_lake"
+                    | "water_remove"
+            )
+            .then_some(Err(e));
+        }
+    };
+    Some(match name {
+        "terrain_generate" => {
+            let mut d = a.clone();
+            if let Some(t) = a.get("template") {
+                d["vorlage"] = t.clone();
+            }
+            s.edit(&id, |m| sculpt::generate(m, &d)).and_then(text)
+        }
+        "terrain_brush" => brush(s, &id, a),
+        "water_sea" => sea(s, &id, a),
+        "water_river" => river_add(s, &id, a),
+        "water_lake" => lake(s, &id, a),
+        "water_remove" => water_remove(s, &id, a),
+        _ => return None,
+    })
+}
+
+fn brush(s: &mut Session, id: &str, a: &Value) -> Out {
+    let pts = points(a, "points", 1)?;
+    let radius = f_or(a, "radius", 40.0)?.clamp(4.0, 400.0);
+    let strength = f_or(a, "strength", 1.0)?.clamp(0.0, 1.0);
+    let op = match super::s(a, "op")? {
+        "raise" => Brush::Raise(f_or(a, "amount", 5.0)?.abs()),
+        "lower" => Brush::Raise(-f_or(a, "amount", 5.0)?.abs()),
+        "flatten" => Brush::Flatten(f(a, "height")?),
+        "smooth" => Brush::Smooth,
+        "ramp" => {
+            if pts.len() < 2 {
+                return Err("ramp needs two points".into());
+            }
+            Brush::Ramp {
+                from: f(a, "height")?,
+                to: f(a, "height_end")?,
+            }
+        }
+        o => return Err(format!("unknown op {o}")),
+    };
+    let n = s.edit(id, |m| sculpt::brush(m, &pts, radius, strength, op))?;
+    text(json!({"ok": true, "cells_changed": n}))
+}
+
+fn sea(s: &mut Session, id: &str, a: &Value) -> Out {
+    let poly = points(a, "polygon", 3)?;
+    let depth = f_or(a, "depth", 3.0)?.clamp(0.5, 8.0);
+    let remove = b_or(a, "remove", false);
+    let n = s.edit(id, |m| {
+        let t = m.terrain_mut(sculpt::margin())?;
+        let mut n = 0;
+        for i in 0..t.cols * t.rows {
+            let c = t.center(i);
+            if geo::inside(&poly, [c.0, c.1]) {
+                if remove {
+                    t.water[i] = 0;
+                    t.heights[i] = t.heights[i].max(0.5);
+                } else {
+                    t.water[i] = 1;
+                    t.heights[i] = t.heights[i].min(-0.4 - depth);
+                }
+                n += 1;
+            }
+        }
+        sculpt::refit_streets(m);
+        Ok(n)
+    })?;
+    text(json!({"ok": true, "cells": n}))
+}
+
+fn river_add(s: &mut Session, id: &str, a: &Value) -> Out {
+    let pts = points(a, "points", 2)?;
+    let width = f_or(a, "width", 12.0)?.clamp(2.0, 200.0);
+    let depth = f_or(a, "depth", 2.5)?.clamp(0.5, 20.0);
+    let n = s.edit(id, |m| {
+        let t = m.terrain_mut(sculpt::margin())?;
+        let line: Vec<(f32, f32)> = pts.iter().map(|p| (p[0], p[1])).collect();
+        let r = river::build(&t.grid(), &line, width, depth, 6.0);
+        if r.len() < 2 {
+            return Err("river could not be built (line too short or outside the terrain)".into());
+        }
+        if t.rivers.len() + t.lakes.len() >= 256 {
+            return Err("at most 256 rivers and lakes".into());
+        }
+        let n = r.len();
+        t.rivers.push(r);
+        Ok(n)
+    })?;
+    text(json!({"ok": true, "river_points": n}))
+}
+
+fn lake(s: &mut Session, id: &str, a: &Value) -> Out {
+    let (x, z, level) = (f(a, "x")?, f(a, "z")?, f(a, "level")?);
+    let cells = s.edit(id, |m| {
+        let t = m.terrain_mut(sculpt::margin())?;
+        t.lakes.push(([x, z], level));
+        let (cells, lv) = t.lake_cells().pop().unwrap_or_default();
+        if cells.is_empty() {
+            return Err(format!(
+                "no hollow below {level} m at ({x}, {z}); ground there is {:.1} m",
+                t.height_at(x, z)
+            ));
+        }
+        Ok((cells.len(), lv))
+    })?;
+    text(json!({"ok": true, "cells": cells.0, "level": cells.1}))
+}
+
+fn water_remove(s: &mut Session, id: &str, a: &Value) -> Out {
+    let p = [f(a, "x")?, f(a, "z")?];
+    let r = f_or(a, "radius", 20.0)?;
+    let n = s.edit(id, |m| {
+        let Some(t) = m.terrain.as_mut() else {
+            return Ok(0);
+        };
+        let before = t.rivers.len() + t.lakes.len();
+        t.rivers.retain(|rv| {
+            rv.iter()
+                .all(|q| geo::dist([q.x, q.z], p) > r + q.width * 0.5)
+        });
+        t.lakes.retain(|(q, _)| geo::dist(*q, p) > r);
+        Ok(before - t.rivers.len() - t.lakes.len())
+    })?;
+    text(json!({"ok": true, "removed": n}))
+}

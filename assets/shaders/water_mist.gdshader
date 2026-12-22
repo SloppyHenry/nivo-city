@@ -15,8 +15,13 @@ uniform float mask_y = -1000.0;
 varying vec3 world_pos;
 varying float wet;
 
+// Integer hash: with fract(sin()) the graphics compiler rounds the two sides of a cell border
+// differently, neighboring cells then disagree about their shared corner (hard straight edges).
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	uvec2 q = uvec2(ivec2(p));
+	uint h = q.x * 1597334677u ^ q.y * 3812015801u;
+	h = (h ^ (h >> 15u)) * 2246822519u;
+	return float((h ^ (h >> 13u)) & 0xffffu) / 65535.0;
 }
 
 float noise(vec2 p) {
@@ -30,7 +35,8 @@ float noise(vec2 p) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wet = mask_y < -999.0 ? 1.0 : 1.0 - smoothstep(0.02, 0.2, abs(VERTEX.y - mask_y));
+	// Terrain tiles keep other things in COLOR, all other meshes the share of the mist.
+	wet = mask_y < -999.0 ? COLOR.a : 1.0 - smoothstep(0.02, 0.2, abs(VERTEX.y - mask_y));
 }
 
 void fragment() {

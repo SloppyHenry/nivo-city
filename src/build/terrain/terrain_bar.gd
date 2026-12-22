@@ -134,7 +134,7 @@ func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
 	var sb := NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 5, 5.0, 2.0, 0.85)
 	ob.add_theme_stylebox_override("normal", sb)
 	ob.add_theme_stylebox_override(
-		"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.6), 5, 5.0, 2.0, 0.9)
+		"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.9), 5, 5.0, 2.0, 0.9)
 	)
 	ob.add_theme_stylebox_override("pressed", sb)
 	for it: Variant in items:
@@ -157,9 +157,7 @@ func _add_slider_pill(
 	h.add_theme_constant_override("separation", 4)
 	p.add_child(h)
 	NeonGlassStyle.lbl(h, title, 6, NeonPalette.UI_TEXT_DIM)
-	var vl := NeonGlassStyle.lbl(
-		h, _fmt(float(_vals[key]), is_int), 6, NeonPalette.UI_TEXT, true, true
-	)
+	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 6, NeonPalette.UI_TEXT, true)
 	vl.custom_minimum_size.x = 18.0
 	_val_lbls[key] = vl
 	h.add_child(_tiny_btn("−", func() -> void: _nudge(key, -step, lo, hi, is_int)))
@@ -177,17 +175,7 @@ func _slider(key: String, lo: float, hi: float, step: float, is_int: bool) -> HS
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sl.custom_minimum_size = Vector2(40.0, 10.0)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(NeonPalette.SIDEWALK_JOINT, 0.45)
-	track.set_corner_radius_all(2)
-	track.content_margin_top = 1.5
-	track.content_margin_bottom = 1.5
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = NeonPalette.NEON_CYAN
-	fill.set_corner_radius_all(2)
-	sl.add_theme_stylebox_override("slider", track)
-	sl.add_theme_stylebox_override("grabber_area", fill)
-	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	UiTheme.thin_slider(sl)
 	sl.value_changed.connect(
 		func(v: float) -> void:
 			_vals[key] = v
@@ -213,10 +201,10 @@ func _tiny_btn(txt: String, cb: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(11.0, 12.0)
 	b.add_theme_font_size_override("font_size", 5)
-	b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
+	b.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 	b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
 	b.add_theme_stylebox_override(
-		"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5)
+		"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.8), 3, 1.0, 0.0, 0.5)
 	)
 	b.pressed.connect(cb)
 	return b

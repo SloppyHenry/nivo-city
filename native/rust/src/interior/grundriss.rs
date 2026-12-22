@@ -4,16 +4,14 @@
 //! real unit (the game places it at the real door and hides the building around it).
 
 use super::layout::{Block, CEILING, FLOOR, GLASS, PARTITION, SLAB, WALL};
-use super::wohnung::{FLUR, Stil, Zuschnitt};
+use super::masse::{MASSE, Masse};
+use super::wohnung::{Stil, Zuschnitt};
 
 pub const MOEBEL: i64 = 6;
 pub const KUECHE: i64 = 7;
 
 pub const T: f64 = 0.2;
 pub(super) const P: f64 = 0.1;
-pub(super) const TUER: f64 = 1.0;
-pub(super) const INNENTUER: f64 = 0.9;
-const TUER_H: f64 = 2.2;
 /// Most distance between two ceiling lights.
 const LICHT_ABSTAND: f64 = 5.5;
 
@@ -39,6 +37,7 @@ pub struct Grundriss {
     /// Height of the level being built (houses stack several).
     pub oy: f64,
     pub etagen: usize,
+    pub m: Masse,
 }
 
 impl Grundriss {
@@ -73,7 +72,11 @@ impl Grundriss {
         for (c, w) in sorted {
             let (l, r) = (c - w * 0.5, c + w * 0.5);
             self.b([at, y0, z - t * 0.5], [l, y1, z + t * 0.5], role);
-            self.b([l, y0 + TUER_H, z - t * 0.5], [r, y1, z + t * 0.5], role);
+            self.b(
+                [l, y0 + self.m.tuer_h, z - t * 0.5],
+                [r, y1, z + t * 0.5],
+                role,
+            );
             at = r;
         }
         self.b([at, y0, z - t * 0.5], [x1, y1, z + t * 0.5], role);
@@ -122,10 +125,10 @@ fn fensterwand(g: &mut Grundriss, stil: Stil, spans: &[[f64; 2]]) {
     let z0 = g.tiefe - T;
     let z1 = g.tiefe;
     let (bruestung, sturz, breit, abstand): (f64, f64, f64, f64) = match stil {
-        Stil::Kammer => (1.1, 2.0, 0.9, 2.4),
-        Stil::Platte => (0.9, 2.2, 1.8, 2.6),
-        Stil::Altbau => (0.8, 2.9, 1.1, 1.9),
-        Stil::Haus => (0.7, 2.3, 1.5, 2.4),
+        Stil::Kammer => (1.1, 2.4, 1.2, 2.8),
+        Stil::Platte => (0.9, 2.7, 2.2, 3.2),
+        Stil::Altbau => (0.8, 3.2, 1.3, 2.3),
+        Stil::Haus => (0.7, 2.7, 1.9, 3.0),
         Stil::Glas => (0.05, y1 - 0.15 - y0, 99.0, 0.0),
     };
     let (sill, head) = (y0 + bruestung, (y0 + sturz).min(y1));
@@ -157,24 +160,30 @@ fn fensterwand(g: &mut Grundriss, stil: Stil, spans: &[[f64; 2]]) {
 
 /// The plan of cut [z], at least [min_b] wide and [min_t] deep.
 pub fn plan(z: &Zuschnitt, min_b: f64, min_t: f64) -> Grundriss {
+    plan_mit(z, min_b, min_t, &MASSE)
+}
+
+/// [`plan`] with the sizes [m].
+pub fn plan_mit(z: &Zuschnitt, min_b: f64, min_t: f64, m: &Masse) -> Grundriss {
     if z.etagen > 1 {
-        return super::haus::plan(z, min_b, min_t);
+        return super::haus::plan(z, min_b, min_t, m);
     }
-    let w = z.breite.max(min_b).min(40.0);
-    let d = z.tiefe.max(min_t).min(40.0);
+    let w = (z.breite * m.raum).max(min_b).min(40.0);
+    let d = (z.tiefe * m.raum).max(min_t).min(40.0);
     let mut g = Grundriss {
         breite: w,
         tiefe: d,
-        hoehe: z.stil.hoehe(),
+        hoehe: m.hoehe(z.stil),
         etagen: 1,
+        m: *m,
         ..Grundriss::default()
     };
-    let half = TUER * 0.5 + T + 0.6;
+    let half = m.tuer * 0.5 + T + 0.6;
     g.tuer_x = (w * z.tuer).clamp(half, w - half);
     g.b([0.0, 0.0, 0.0], [w, SLAB, d], FLOOR);
     g.b([0.0, g.hoehe - 0.1, 0.0], [w, g.hoehe, d], CEILING);
     let tx = g.tuer_x;
-    g.wand_x(T * 0.5, 0.0, w, T, &[(tx, TUER)], WALL);
+    g.wand_x(T * 0.5, 0.0, w, T, &[(tx, m.tuer)], WALL);
     g.wand_z(T * 0.5, T, d - T, T, WALL);
     g.wand_z(w - T * 0.5, T, d - T, T, WALL);
     if z.zimmer <= 1 {
@@ -189,21 +198,36 @@ pub fn plan(z: &Zuschnitt, min_b: f64, min_t: f64) -> Grundriss {
 fn einraum(g: &mut Grundriss, z: &Zuschnitt) {
     let (w, d) = (g.breite, g.tiefe);
     let links = g.tuer_x >= w * 0.5;
+    let neben = g.m.tuer * 0.5 + 0.3;
     let frei = if links {
-        g.tuer_x - 0.8 - T
+        g.tuer_x - neben - T
     } else {
-        w - T - g.tuer_x - 0.8
+        w - T - g.tuer_x - neben
     };
-    let (bw, bd) = (frei.min(2.2), 2.3);
+    let (bw, bd) = (frei.min(2.2 * g.m.raum), 2.3 * g.m.raum);
     let (b0, b1) = if links {
         (T, T + bw)
     } else {
         (w - T - bw, w - T)
     };
     g.wand_z(if links { b1 } else { b0 }, T, T + bd, P, PARTITION);
-    g.wand_x(T + bd, b0, b1, P, &[((b0 + b1) * 0.5, 0.8)], PARTITION);
+    g.wand_x(
+        T + bd,
+        b0,
+        b1,
+        P,
+        &[((b0 + b1) * 0.5, g.m.badtuer.min(bw - 0.3))],
+        PARTITION,
+    );
     g.raum("Bad", [b0, T, b1, T + bd]);
-    g.moebel((b0 + b1) * 0.5, T + 0.45, bw - 0.3, 0.75, 0.55, KUECHE);
+    g.moebel(
+        (b0 + b1) * 0.5,
+        T + 0.45,
+        (bw - 0.3).min(1.9),
+        0.75,
+        0.55,
+        KUECHE,
+    );
     // Kitchen on the other side wall, behind the entrance zone.
     let kx = if links { w - T - 0.3 } else { T + 0.3 };
     let kz0 = T + 1.6;
@@ -228,9 +252,10 @@ fn einraum(g: &mut Grundriss, z: &Zuschnitt) {
 /// Front band (bath, kitchen, entrance), a cross hall, rooms along the windows.
 fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
     let (w, d, tx) = (g.breite, g.tiefe, g.tuer_x);
-    let front = T + z.vorne;
-    let hall = front + FLUR;
-    let gang = 0.75;
+    let m = g.m;
+    let front = T + z.vorne * m.vorne;
+    let hall = front + m.flur;
+    let gang = m.gang;
     let (l0, l1, r0, r1) = (T, tx - gang, tx + gang, w - T);
     let (bad, kueche) = if z.bad_links {
         ((l0, l1), (r0, r1))
@@ -239,9 +264,11 @@ fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
     };
     g.wand_z(l1, T, front, P, PARTITION);
     g.wand_z(r0, T, front, P, PARTITION);
-    let mut hall_doors = vec![(tx, gang * 2.0)];
-    if bad.1 - bad.0 >= 1.4 {
-        hall_doors.push(((bad.0 + bad.1) * 0.5, 0.8));
+    // The passage is open up to the ceiling and has a lamp of its own.
+    g.lights.push([tx, g.hoehe - 0.45, (T + front) * 0.5]);
+    let mut hall_doors = Vec::new();
+    if bad.1 - bad.0 >= m.band_min {
+        hall_doors.push(((bad.0 + bad.1) * 0.5, m.badtuer.min(bad.1 - bad.0 - 0.3)));
         g.raum("Bad", [bad.0, T, bad.1, front]);
         g.moebel(
             bad.0 + (bad.1 - bad.0) * 0.5,
@@ -252,20 +279,28 @@ fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
             KUECHE,
         );
     }
-    if kueche.1 - kueche.0 >= 1.4 {
+    if kueche.1 - kueche.0 >= m.band_min {
         let mitte = (kueche.0 + kueche.1) * 0.5;
         hall_doors.push((
             mitte,
             if z.offen {
                 kueche.1 - kueche.0 - 0.2
             } else {
-                INNENTUER
+                m.innentuer.min(kueche.1 - kueche.0 - 0.3)
             },
         ));
         g.raum("Küche", [kueche.0, T, kueche.1, front]);
-        g.moebel(mitte, T + 0.4, kueche.1 - kueche.0 - 0.3, 0.6, 0.9, KUECHE);
+        let lang = (kueche.1 - kueche.0 - 0.3).min(m.kueche);
+        g.moebel(mitte, T + 0.4, lang, 0.6, 0.9, KUECHE);
     }
-    g.wand_x(front, T, w - T, P, &hall_doors, PARTITION);
+    for (a, b) in [(l0, l1), (r0, r1)] {
+        let doors: Vec<_> = hall_doors
+            .iter()
+            .copied()
+            .filter(|t| t.0 > a && t.0 < b)
+            .collect();
+        g.wand_x(front, a, b, P, &doors, PARTITION);
+    }
     // Back rooms.
     let inner = w - 2.0 * T;
     let mut at = T;
@@ -290,16 +325,16 @@ fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
         let mid = (at + end) * 0.5;
         let room = [at, hall, end, d - T];
         if i == wohnen {
-            let wide = if z.offen { end - at - 0.3 } else { 1.8 };
+            let wide = if z.offen { end - at - 0.3 } else { m.durchgang };
             doors.push((mid, wide));
             g.raum("Wohnen", room);
             g.moebel(mid, d - T - 2.4, 2.0, 0.85, 0.45, MOEBEL);
             g.moebel(mid, d - T - 1.3, 1.0, 0.55, 0.4, MOEBEL);
         } else {
-            let tuer = if mid < at + 0.9 { at + 0.6 } else { at + 0.7 };
-            doors.push((tuer, INNENTUER));
+            let tuer = at + m.innentuer * 0.5 + 0.25;
+            doors.push((tuer, m.innentuer));
             let breit = end - at;
-            let name = if doors.len() <= 2 || breit > 3.6 {
+            let name = if doors.len() <= 2 || breit > 3.6 * m.raum {
                 "Schlafen"
             } else {
                 "Arbeiten"

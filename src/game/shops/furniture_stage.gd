@@ -65,7 +65,6 @@ func show_offer(offer: Dictionary, stock: int, affordable: bool) -> void:
 		. replace(".", ",")
 	)
 	_info.text = (
-		"%s · %s CR · im Lager: %d"
-		% [size_text, NeonGlassStyle.format_num(int(offer["preis"])), stock]
+		"%s · %s · im Lager: %d" % [size_text, UiFormat.money(int(offer["preis"])), stock]
 	)
 	_buy.disabled = not affordable

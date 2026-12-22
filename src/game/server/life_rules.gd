@@ -100,6 +100,16 @@ static func gain_standing(life: Dictionary, amount: int, now: int) -> Dictionary
 	return _parse(ClassDB.class_call_static(NATIVE, &"gain_standing", text, amount, now))
 
 
+## {leben, abrechnung, fehler} with standing and street cred changed.
+static func change_reputation(life: Dictionary, standing: int, cred: int, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(
+		ClassDB.class_call_static(NATIVE, &"change_reputation", text, standing, cred, now)
+	)
+
+
 ## {leben, abrechnung, fehler} after [param action] on an NPC order.
 static func npc_order(life: Dictionary, action: String, order: String, now: int) -> Dictionary:
 	if not available():

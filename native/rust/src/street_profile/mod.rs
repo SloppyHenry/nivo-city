@@ -9,6 +9,7 @@ pub(crate) mod field;
 pub(crate) mod line;
 mod network;
 mod split;
+mod straight;
 #[cfg(test)]
 mod tests;
 
@@ -29,6 +30,7 @@ impl StreetProfileNative {
     /// `origin`, `cell`; empty = flat). `fixed[i]` bit 1 keeps line i as given, bit 2
     /// marks a forced bridge or tunnel (no junctions where it crosses other lines).
     /// `params`: three values per line (grade limit, band half width, rounding half window).
+    /// `nodes`: map node at both ends of every line (-1 unknown).
     /// `water`: see [`water_of`]; streets keep their clearance over it.
     #[func]
     #[allow(clippy::too_many_arguments)]
@@ -40,6 +42,7 @@ impl StreetProfileNative {
         lines: Array<PackedVector3Array>,
         fixed: PackedByteArray,
         params: PackedFloat32Array,
+        nodes: PackedInt32Array,
         water: VarDictionary,
     ) -> Array<PackedVector3Array> {
         let w = water_of(heights.as_slice(), size, &water);
@@ -47,6 +50,8 @@ impl StreetProfileNative {
         field.water = w.as_ref();
         let p = params.as_slice();
         let f = fixed.as_slice();
+        let n = nodes.as_slice();
+        let node = |i: usize| n.get(i).copied().unwrap_or(-1);
         let net: Vec<NetLine> = lines
             .iter_shared()
             .enumerate()
@@ -54,12 +59,13 @@ impl StreetProfileNative {
                 pts: l.as_slice().iter().map(|v| [v.x, v.y, v.z]).collect(),
                 fixed: f.get(i).is_some_and(|b| b & 1 != 0),
                 separate: f.get(i).is_some_and(|b| b & 2 != 0),
+                nodes: [node(2 * i), node(2 * i + 1)],
                 limit: p.get(3 * i).copied().unwrap_or(0.06),
                 half: p.get(3 * i + 1).copied().unwrap_or(0.0),
                 round: p.get(3 * i + 2).copied().unwrap_or(0.0),
             })
             .collect();
-        let (pieces, ranges) = split::cut(&net);
+        let (pieces, ranges) = split::cut(&field, &net);
         let solved = network::solve(&field, &pieces);
         split::join(&solved, &ranges)
             .iter()
@@ -100,6 +106,25 @@ impl StreetProfileNative {
             round: get(3),
         };
         to_packed(&line::profile(&field, &spec))
+    }
+
+    /// Profile of a raised or lowered line: evenly from the height of its first to that of
+    /// its last point, off the terrain, rounded over `round` m at both ends (see
+    /// [`straight`]). `limit`: grade limit of the class.
+    #[func]
+    fn straight(pts: PackedVector3Array, limit: f32, round: f32) -> PackedVector3Array {
+        let s = pts.as_slice();
+        if s.len() < 2 {
+            return pts;
+        }
+        let xz: Vec<[f32; 2]> = s.iter().map(|v| [v.x, v.z]).collect();
+        to_packed(&straight::straight(
+            &xz,
+            s[0].y,
+            s[s.len() - 1].y,
+            limit,
+            round,
+        ))
     }
 }
 

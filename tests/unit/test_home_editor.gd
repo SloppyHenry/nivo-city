@@ -100,13 +100,17 @@ func test_rail_sorts_the_catalog_into_tools() -> void:
 	assert_eq(HomeEditorItems.tool_of({"id": "x", "untergruppe": "pflanze"}), &"deko", "plants")
 	assert_eq(HomeEditorItems.tool_of({"id": "x", "untergruppe": "sofa"}), &"moebel", "sofas")
 	assert_eq(HomeEditorItems.TOOLS.size(), 9, "nine tools on digits 1–9")
-	assert_eq(HomeEditorItems.price_text("tuer_x", 0), "45 CR/m", "doors per metre")
+	assert_eq(HomeEditorItems.price_text("tuer_x", 0), "45 Gelt/m", "doors per metre")
 
 
-func test_status_markup_lights_keys_and_warns_in_red() -> void:
-	var m := HomeEditorHelp.markup("Klick: setzen · R: drehen", "Dort steht schon etwas")
-	assert_true(m.find("Klick") > m.find("Dort"), "the reason comes first")
-	assert_true(m.contains("[b][color=#"), "keys are lit")
+func test_status_line_puts_the_warning_first() -> void:
+	var line := KeyLine.new()
+	line.show_text(HomeEditorHelp.keys_of(&"piece_on"), "Dort steht schon etwas")
+	var row := line.get_child(0)
+	assert_eq((row.get_child(0) as Label).text, "Dort steht schon etwas")
+	assert_eq(row.get_child(1).get_child_count(), 2, "Taste und Wirkung")
+	assert_eq(row.get_child(2).get_child_count(), 4, "drei Tasten, eine Wirkung")
+	line.free()
 
 
 func test_undo_through_the_server_keeps_the_money_and_reaches_visitors() -> void:

@@ -50,40 +50,33 @@ func _init() -> void:
 ## Builds (or rebuilds) the avatar from [param cfg].
 func apply(cfg: AvatarConfig) -> void:
 	config = cfg
-	var body_rebuilt := _v2_rig.apply(_shown(cfg))
+	var body_rebuilt := _v2_rig.apply(cfg)
 	skeleton = _v2_rig.skeleton
 	player = _v2_rig.player
 	if body_rebuilt:
 		phone.rebind(skeleton)
 		headphones.rebind(skeleton)
 		motion.setup(player, _v2_rig.look, face)
-	# V2 heads get a face quad over their baked pixel face ([V2Face]).
-	if _v2_rig.face_mesh != null:
-		face.attach(
-			_v2_rig.face_mesh, AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
-		)
-	else:
-		face.detach()
+	_bind_face()
 	face.set_expression(cfg.expression)
 	rebuilt.emit()
 
 
-## Shows headphones on the head instead of the own headwear, or the own headwear again.
+## The rig rebuilds the head on every change, so the face needs the new mesh.
+func _bind_face() -> void:
+	if _v2_rig.head_mesh != null:
+		face.attach(_v2_rig.head_mesh)
+	else:
+		face.detach()
+
+
+## Shows headphones on the head, besides the own headwear; the head itself stays.
 func set_headphones(on: bool) -> void:
 	if on == _headphones_on:
 		return
 	_headphones_on = on
 	if config != null:
-		_v2_rig.apply(_shown(config))
-
-
-## [param cfg] with headphones as headwear while they are on.
-func _shown(cfg: AvatarConfig) -> AvatarConfig:
-	if not _headphones_on:
-		return cfg
-	var out := AvatarConfig.from_dict(cfg.to_dict())
-	out.parts["kopfbedeckung"] = "kopfhoerer"
-	return out
+		_v2_rig.set_headphones(on, config)
 
 
 ## Plays the matching reaction to a change in [param slot].

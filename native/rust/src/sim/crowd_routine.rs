@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use serde::Deserialize;
 
 use super::crowd::{Crowd, State};
-use super::crowd_places::{Kind, rule};
+use super::crowd_places::Kind;
 use super::crowd_visits::{self, Phase};
 
 /// Not run for this long (s) and the plan moved on: put the person there directly.
@@ -216,7 +216,7 @@ fn place_for(c: &mut Crowd, i: usize, what: &Act) -> i32 {
                         return None; // full, counting those already on their way
                     }
                     let d = ((p.spot[0] - at[0]).powi(2) + (p.spot[1] - at[1]).powi(2)).sqrt();
-                    Some((k, rule(p.kind).pull.max(0.1) / (1.0 + d / ERRAND_RANGE)))
+                    Some((k, c.places.weight(k).max(0.1) / (1.0 + d / ERRAND_RANGE)))
                 })
                 .collect();
             let total: f32 = opts.iter().map(|o| o.1).sum();

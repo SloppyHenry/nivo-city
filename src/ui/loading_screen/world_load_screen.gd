@@ -162,8 +162,8 @@ func _build() -> void:
 	_step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_step.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	row.add_child(_step)
-	_percent.add_theme_font_override("font", UiFonts.mono())
-	_percent.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	_percent.add_theme_font_override("font", UiFonts.sans())
+	_percent.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 	row.add_child(_percent)
 	set_step("Karte wird geöffnet", 0.0)
 

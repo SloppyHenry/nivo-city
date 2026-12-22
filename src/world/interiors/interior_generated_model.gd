@@ -39,6 +39,7 @@ static func from_entry(model_key: String, catalog_entry: Dictionary) -> Interior
 	var r := m._rect
 	var height := m.floors * HEIGHT
 	m.bounds = AABB(Vector3(r.position.x, 0.0, r.position.y), Vector3(r.size.x, height, r.size.y))
+	m.inside = m.bounds
 	var ground := m._plan(0)
 	if bool(ground.get("has_lift", false)):
 		m.lifts = [ground["lift"]]

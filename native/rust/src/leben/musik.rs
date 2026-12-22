@@ -317,8 +317,8 @@ fn schritt(m: &mut Musik, k: &Katalog, vor: bool, jetzt_ms: i64) -> Result<(), &
 }
 
 /// Applies a change `{aktion, …}` from the PC or the phone (`vom_handy` true, set by the
-/// server); invalid changes leave `m` as it was. Starting music on the phone puts the
-/// headphones on, pausing it there takes them off.
+/// server); invalid changes leave `m` as it was. Starting music on the phone (or skipping and
+/// moving running music) puts the headphones on, pausing it there takes them off.
 pub fn aendern(m: &mut Musik, k: &Katalog, a: &Value, jetzt_ms: i64) -> Result<(), &'static str> {
     fortschreiben(m, k, jetzt_ms);
     let mut neu = m.clone();
@@ -326,6 +326,8 @@ pub fn aendern(m: &mut Musik, k: &Katalog, a: &Value, jetzt_ms: i64) -> Result<(
     if a["vom_handy"] == json!(true) {
         match aktion {
             "spielen" | "sender" | "titel" => neu.kopfhoerer = true,
+            // Skipping or moving running music to the other device: still listening.
+            "weiter" | "zurueck" | "springen" | "ausgabe" if neu.spielt => neu.kopfhoerer = true,
             "pause" => neu.kopfhoerer = false,
             _ => {}
         }
@@ -451,6 +453,16 @@ pub fn hoerbar(m: &Musik, ort: &str) -> bool {
     m.spielt && m.ausgabe == "pc" && (ort == FAHRZEUG || ort == WOHNUNG || m.kopfhoerer)
 }
 
+/// true when the figure wears headphones: music runs for it, on this PC or on the phone, and
+/// no loudspeaker plays it (vehicle, own apartment, a room radio).
+pub fn traegt_kopfhoerer(m: &Musik, ort: &str) -> bool {
+    m.spielt
+        && (m.kopfhoerer || m.ausgabe == "handy")
+        && ort != FAHRZEUG
+        && ort != WOHNUNG
+        && !ort.starts_with(RADIO)
+}
+
 #[derive(Deserialize)]
 struct Innenraum {
     #[serde(default)]
@@ -509,13 +521,14 @@ fn hintergrund(k: &Katalog, ort: &str, jetzt_ms: i64) -> Option<Value> {
 }
 
 /// What PC and phone need to play and show: the stored section plus the running track,
-/// its position at `jetzt_ms`, the ms until it ends (0 while paused), `hoerbar` and, in a
-/// public building while the own music is not heard, `hintergrund` (its quiet music).
+/// its position at `jetzt_ms`, the ms until it ends (0 while paused), `hoerbar`,
+/// `traegt_kopfhoerer` and, in a public building while the own music is not heard, `hintergrund` (its quiet music).
 pub fn ansicht(m: &Musik, k: &Katalog, jetzt_ms: i64, ort: &str) -> Value {
     let mut out = json!(m);
     let eigene = hoerbar(m, ort);
     out["hoerbar"] = json!(eigene);
     out["ort"] = json!(ort);
+    out["traegt_kopfhoerer"] = json!(traegt_kopfhoerer(m, ort));
     if !eigene && let Some(h) = hintergrund(k, ort, jetzt_ms) {
         out["hintergrund"] = h;
     }

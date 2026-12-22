@@ -73,7 +73,6 @@ func setup(
 	bar.class_selected.connect(tool.set_class)
 	bar.spacing_changed.connect(func(v: float) -> void: tool.grid_spacing = v)
 	bar.lift_step.connect(_lift_step)
-	bar.kind_row.start_step.connect(func(d: int) -> void: _lift_step(d, true))
 	bar.kind_row.kind_selected.connect(_set_kind)
 
 
@@ -87,6 +86,7 @@ func set_active(on: bool) -> void:
 	bar.visible = on
 	if not on:
 		tool.cancel()
+		bar.kind_row.auto_underground(false)
 
 
 ## true when street tiles are in place and no graph is computing in the background anymore.
@@ -99,6 +99,8 @@ func is_settled() -> bool:
 func process() -> void:
 	store.poll()
 	editor.process()
+	if active:
+		bar.kind_row.auto_underground(tool.goes_below())
 	if _graph == null and _graph_task < 0 and store.is_ready():
 		prepare_graph()  # prepare early: later terrain changes only update heights
 	if _graph_task >= 0 and _graph_edits != editor.life_stamp() and not editor.is_busy():
@@ -170,7 +172,7 @@ func _key(key: InputEventKey) -> bool:
 	if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
 		tool.cancel()
 		return true
-	if tool.lift.key(key.physical_keycode, key.shift_pressed):
+	if RoadTool.HEIGHT_MODES.has(tool.mode) and tool.lift.key(key.physical_keycode):
 		_lift_step(0)
 		return true
 	var i := key.physical_keycode - KEY_1
@@ -223,11 +225,10 @@ static func _save_error() -> String:
 	return "Speichern fehlgeschlagen: %s" % str(MapStore.last_errors[0])
 
 
-## Height of the street end (or start) one step up/down ([param direction] 0: only show).
-func _lift_step(direction: int, at_start := false) -> void:
-	tool.lift.step(direction, at_start)
+## Height of the next point one step up/down ([param direction] 0: only show).
+func _lift_step(direction: int) -> void:
+	tool.lift.step(direction)
 	bar.show_lift(tool.lift.offset)
-	bar.kind_row.show_start(tool.lift.start_offset)
 	tool.refresh()
 
 

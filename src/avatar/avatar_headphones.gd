@@ -1,7 +1,7 @@
 class_name AvatarHeadphones
 extends Node
-## Headphones of a figure: both hands go to the ears, the headphones appear on the head (the
-## figure's hat model for headphones), the hands come down. Taking them off runs the same way.
+## Headphones of a figure: both hands go to the ears, the headphones appear on the head (over
+## hair and hat), the hands come down. Taking them off runs the same way.
 ## A figure whose look already has headphones keeps them and does not move.
 
 ## Seconds of the whole move; the headphones switch at the middle.

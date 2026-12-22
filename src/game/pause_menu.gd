@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_button("Einstellungen", _open_settings)
 	add_button("Beenden", session.quit_game)
 	set_list_width(LIST_WIDTH)
+	limit_height(10000.0)
 	_add_phone_card()
 	focus_first()
 

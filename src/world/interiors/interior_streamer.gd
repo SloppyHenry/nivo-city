@@ -168,7 +168,7 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 		return
 	_ride = {"site": site, "body": body, "ziel": floor_index}
 	var cab := room.lifts[lift]
-	cab.move_doors(false)
+	cab.ride_doors(false)
 	await cab.doors_moved
 	var target := -1
 	var chosen := -1
@@ -187,7 +187,7 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 		await get_tree().process_frame
 	_ride = {}
 	cab.panel.set_state(room.current_floor, -1)
-	cab.move_doors(true)
+	cab.ride_doors(true)
 	await cab.doors_moved
 	lift_arrived.emit(site, target)
 

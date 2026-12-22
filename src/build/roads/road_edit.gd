@@ -9,6 +9,7 @@ extends RefCounted
 const NODE_TOL := 0.75
 ## Street kinds that road building edits.
 const KINDS: Array[String] = ["strasse", "parkweg"]
+const CUT := &"StreetCutNative"
 
 
 ## Segment kind (`kind`) for the class: paths are "parkweg", everything else "strasse".
@@ -24,13 +25,13 @@ static func node_pos(map: MapData, id: int) -> Variant:
 	return null
 
 
-## ID of the node at [p] (within [tol]); -1 if none.
-static func node_at(map: MapData, p: Vector2, tol: float = NODE_TOL) -> int:
+## ID of the node at [p] (within [tol]); -1 if none. [param skip]: node ids to ignore.
+static func node_at(map: MapData, p: Vector2, tol: float = NODE_TOL, skip := {}) -> int:
 	var best := -1
 	var best_d := tol
 	for n: Dictionary in map.nodes:
 		var d := Vector2(float(n["x"]), float(n["z"])).distance_to(p)
-		if d <= best_d:
+		if d <= best_d and not skip.has(int(n["id"])):
 			best_d = d
 			best = int(n["id"])
 	return best
@@ -43,9 +44,9 @@ static func _next_id(list: Array[Dictionary]) -> int:
 	return m + 1
 
 
-## New node at [p] (or the existing one there); returns the ID.
-static func add_node(map: MapData, p: Vector2) -> int:
-	var have := node_at(map, p)
+## New node at [p] (or the existing one there, unless [param fresh]); returns the ID.
+static func add_node(map: MapData, p: Vector2, fresh := false) -> int:
+	var have := -1 if fresh else node_at(map, p)
 	if have >= 0:
 		return have
 	var id := _next_id(map.nodes)
@@ -68,34 +69,28 @@ static func segment_by_id(map: MapData, id: int) -> Dictionary:
 
 
 ## Splits segment [seg_id] at [p] (foot point on its line) and returns the ID of the
-## node there. If [p] is at an end, it is that node; otherwise two segments result.
-static func split_at(map: MapData, seg_id: int, p: Vector2) -> int:
+## node there. If [p] is at an end, it is that node; otherwise two segments result
+## (`native/rust/src/street_cut`, shared with the map server).
+## [param fresh]: a node lying there belongs to another level and is not reused.
+static func split_at(map: MapData, seg_id: int, p: Vector2, fresh := false) -> int:
 	var seg := segment_by_id(map, seg_id)
 	if seg.is_empty():
 		return -1
-	var idx := MapGeometry.node_index(map)
-	var line := MapGeometry.polyline(seg, idx)
-	var found := _foot(line, p)
-	var j: int = found[1]
-	var q: Vector2 = found[0]
-	if q.distance_to(line[0]) <= NODE_TOL:
-		return int(seg["a"])
-	if q.distance_to(line[line.size() - 1]) <= NODE_TOL:
-		return int(seg["b"])
+	var line := MapGeometry.polyline(seg, MapGeometry.node_index(map))
+	var prof := SegmentProfile.flat(seg)
+	var cut: Dictionary = ClassDB.class_call_static(CUT, &"cut", line, prof, p, NODE_TOL)
+	if cut.has("end"):
+		return int(seg["a"] if int(cut["end"]) == 0 else seg["b"])
+	var n := add_node(map, cut["pos"], fresh)
 	var inner: Array = seg["points"]
-	var skip := 0  # 1: q falls on inner point j and becomes the node
-	if j + 1 < line.size() - 1 and q.distance_to(line[j + 1]) <= NODE_TOL:
-		q = line[j + 1]
-		skip = 1
-	var n := add_node(map, q)
 	var first := seg.duplicate(true)
 	var second := seg.duplicate(true)
 	first["b"] = n
-	first["points"] = inner.slice(0, j)
+	first["points"] = inner.slice(0, int(cut["first"]))
 	second["id"] = _next_id(map.segments)
 	second["a"] = n
-	second["points"] = inner.slice(j + skip, inner.size())
-	SegmentProfile.split_segment(seg, [first, second], line, j, q, node_by_id(map, n))
+	second["points"] = inner.slice(int(cut["second"]), inner.size())
+	SegmentProfile.set_halves([first, second], cut.get("profiles", []), node_by_id(map, n))
 	first.erase(SegmentTrasse.KEY)  # the parts keep their sampled points as polylines
 	second.erase(SegmentTrasse.KEY)
 	map.segments[map.segments.find(seg)] = first
@@ -140,19 +135,22 @@ static func add_segment(
 
 ## Inserts a polyline [line] (xz, ends snapped) as a segment: ends on
 ## nodes or on streets (which are split there). Returns {"seg": ID, "lines": [lines]}
-## with all changed lines (for the partial rebuild); empty if too short.
+## with all changed lines (for the partial rebuild); empty if too short. With [param level]
+## the ends only join streets at the heights [param lifts] (start, end) above the terrain.
 static func add_polyline(
 	map: MapData,
 	line: PackedVector2Array,
 	cls: String,
-	ys: PackedFloat32Array = PackedFloat32Array()
+	ys: PackedFloat32Array = PackedFloat32Array(),
+	level: RoadLevel = null,
+	lifts: Array = [0.0, 0.0]
 ) -> Dictionary:
 	if line.size() < 2:
 		return {}
 	var lines: Array = [line]
 	var ends: Array[int] = []
-	for p: Vector2 in [line[0], line[line.size() - 1]]:
-		ends.append(_end_node(map, p, lines))
+	ends.append(_end_node(map, line[0], lines, level, float(lifts[0])))
+	ends.append(_end_node(map, line[line.size() - 1], lines, level, float(lifts[1])))
 	if ends[0] == ends[1]:
 		return {}
 	var inner := line.slice(1, line.size() - 1)
@@ -170,26 +168,28 @@ static func add_polyline(
 
 
 ## Node for a line end: existing node, split of a street or a new node.
-static func _end_node(map: MapData, p: Vector2, lines: Array) -> int:
-	var have := node_at(map, p)
+static func _end_node(map: MapData, p: Vector2, lines: Array, level: RoadLevel, lift: float) -> int:
+	var have := node_at(map, p) if level == null else level.node_at(p, NODE_TOL, lift)
 	if have >= 0:
 		return have
-	var hit := nearest_segment(map, p, NODE_TOL * 2.0)
+	var near := NODE_TOL * 2.0
+	var hit := nearest_segment(map, p, near) if level == null else level.segment_at(p, near, lift)
 	if hit.is_empty():
-		return add_node(map, p)
+		return add_node(map, p, level != null)
 	var idx := MapGeometry.node_index(map)
 	lines.append(MapGeometry.polyline(hit["seg"], idx))
-	return split_at(map, int(hit["seg"]["id"]), p)
+	return split_at(map, int(hit["seg"]["id"]), p, level != null)
 
 
 ## Nearest street segment (kind strasse/parkweg) to [p] within [max_d]:
 ## {"seg": segment, "pos": foot point, "dist": distance}; empty without a hit.
-static func nearest_segment(map: MapData, p: Vector2, max_d: float) -> Dictionary:
+## [param skip]: segment ids to ignore.
+static func nearest_segment(map: MapData, p: Vector2, max_d: float, skip := {}) -> Dictionary:
 	var idx := MapGeometry.node_index(map)
 	var best := {}
 	var best_d := max_d
 	for seg: Dictionary in map.segments:
-		if not KINDS.has(str(seg["kind"])):
+		if not KINDS.has(str(seg["kind"])) or skip.has(int(seg["id"])):
 			continue
 		var line := MapGeometry.polyline(seg, idx)
 		for j: int in line.size() - 1:

@@ -1,8 +1,7 @@
 class_name BuildMode
 extends Node
-## Build mode in the running game: B toggles between building and playing. While building,
-## traffic and citizens rest and the build camera takes over; far stage, 2D plan,
-## ground overlay and dock are active, plus the check panel and the start tool.
+## Build mode in the running game: B toggles between building and playing. While building, traffic
+## and citizens rest; build camera, far stage, 2D plan, ground overlay and dock are active.
 
 signal mode_changed(mode: BuildSwitch.Mode)
 
@@ -27,7 +26,7 @@ var daylight := BuildDaylight.new()
 var generated_count := 0
 var game: GameSession
 var last_switch_ms := 0.0
-## Editor preview: on foot at the camera point instead of in a car; B/Esc goes back.
+## Editor preview ([BuildPreview]): on foot or from above at the edit spot; B/Esc go back.
 var preview := false
 
 var _world: World
@@ -66,7 +65,6 @@ func _setup() -> void:
 	_hint = _world.get_node("Hud/HintLabel") as Label
 	_env = (_scene3d.get_node("NightEnvironment") as WorldEnvironment).environment
 	_fog_end = _env.fog_depth_end
-	daylight.env = _env
 	map = MapSource.map_for(MapSource.LEGACY_PLAN)
 	_build_nodes()
 	maps.setup(map, history, _layer, dock)
@@ -76,11 +74,13 @@ func _setup() -> void:
 		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
 	)
 	enter_build(true)
+	MapLive.attach(self)
 	_attach_game()
 
 
 func _build_nodes() -> void:
 	cam = BuildCamera.new()
+	cam.fit_map(map)
 	BuildSceneNodes.add(_scene3d, cam, "BuildCamera")
 	var buildings := _scene3d.get_node("Buildings") as CityBuildings
 	generated_count = buildings.placements.size()
@@ -127,6 +127,8 @@ func _build_nodes() -> void:
 	pointer.setup(cam, _sv, roads, houses, terrain, visuals.overlay)
 	plans.setup(map, _layer, cam, dock.minimap)
 	_setup_input()
+	daylight.setup(cam, _scene3d)
+	daylight.add_ground(terrain.view, input_handler.water.view, visuals)
 	_sync_plans()
 
 
@@ -164,6 +166,7 @@ func enter_build(first: bool = false) -> void:
 	preview = false
 	_set_play_processing(false)
 	_env.fog_depth_end = FOG_END
+	daylight.set_on(BuildDaylight.work_light)
 	cam.active = true
 	cam.make_current()
 	cam.jump_to(spot, height)
@@ -189,7 +192,7 @@ func enter_play() -> void:
 	if mode == BuildSwitch.Mode.SPIELEN:
 		return
 	var t0 := Time.get_ticks_usec()
-	var spot := cam.target
+	var spot := BuildPreview.spot(self) if preview else cam.target
 	terrain.flush()
 	maps.save_now()
 	daylight.set_on(false)
@@ -208,8 +211,7 @@ func enter_play() -> void:
 	_start_cam.jump_to(Vector3(spot.x, 0.0, spot.y))
 	_start_cam.make_current()
 	if preview:
-		_modes.put(spot, 0.0, PlayerModeSwitch.Mode.FUSS)
-		_hint.text = BuildWiring.PREVIEW_HINT
+		BuildPreview.start(self, spot)
 	else:
 		BuildPlayer.put_car(map, _life, _drive, _modes, spot)
 	last_switch_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -218,13 +220,14 @@ func enter_play() -> void:
 
 func _set_play_processing(on: bool) -> void:
 	BuildPlayer.set_processing(
-		on, _life, [_drive, _modes, _start_cam] + BuildPlayer.pad_huds(_world)
+		on, _life, [_drive, _modes, _start_cam] + BuildPlayer.pad_readers(_world)
 	)
 
 
 func _set_play_hud(on: bool) -> void:
 	if _world == null:
 		return
+	BuildCalm.apply(self, not on)
 	var mm := _world.find_child("Minimap", true, false) as CanvasItem
 	if mm != null:
 		mm.visible = on
@@ -241,6 +244,12 @@ func undo() -> void:
 
 func redo() -> void:
 	_apply_state(history.redo())
+
+
+## Shows map state [param state] as one new history step [param label].
+func replace_state(label: String, state: Dictionary) -> void:
+	history.record(label, MapState.capture(map), state)
+	_apply_state(state)
 
 
 func _apply_state(state: Dictionary) -> void:
@@ -261,6 +270,7 @@ func _process(delta: float) -> void:
 	terrain.process()
 	if mode != BuildSwitch.Mode.BAUEN or cam == null:
 		return
+	BuildCalm.rest(self, _life)
 	roads.process()
 	houses.process()
 	visuals.update(cam.height)

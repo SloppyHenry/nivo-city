@@ -136,7 +136,7 @@ func back() -> void:
 func toast(text: String) -> void:
 	var hint := _view["hinweis"] as Label
 	hint.text = text
-	hint.add_theme_color_override("font_color", NeonPalette.UI_ACCENT)
+	hint.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 	get_tree().create_timer(2.0).timeout.connect(_render)
 
 

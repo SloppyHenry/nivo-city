@@ -43,6 +43,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 		out["post"] = PhoneRules.sanitize_mail(d["post"])
 	if d.get("tiere") is Dictionary:
 		out["tiere"] = PetRules.sanitize(d["tiere"])
+	if d.get("beziehungen") is Dictionary:
+		out["beziehungen"] = RelationRules.sanitize(d["beziehungen"])
 	return out
 
 

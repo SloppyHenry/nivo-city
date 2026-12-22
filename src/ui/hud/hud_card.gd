@@ -4,7 +4,7 @@ extends PanelContainer
 ## in the look of the chosen HUD style. The panels write all their text into [member label];
 ## its first line ("INVENTAR  [I]") is shown as a title with a key chip. Hidden until opened.
 
-const MARGIN := 10.0
+const MARGIN := HudBody.EDGE
 const PAD := Vector2(9, 6)
 ## Below the profile card in the top left, below the mission card in the top right.
 const TOP := 56.0
@@ -23,6 +23,7 @@ var _body := Label.new()
 var _shown := ""
 ## [member PadBinds.revision] shown last.
 var _binds := -1
+var _right := false
 
 
 ## [param right]: in the top right corner instead of the top left.
@@ -39,6 +40,7 @@ func _init(card_name: String, width: float, _top: float, right := false) -> void
 	else:
 		offset_left = MARGIN
 		offset_right = MARGIN + width
+	_right = right
 	offset_top = TOP_RIGHT if right else TOP
 	# The panels fill this label; it is not drawn, [method _sync] splits it up.
 	label.visible = false
@@ -55,7 +57,7 @@ func _init(card_name: String, width: float, _top: float, right := false) -> void
 	head.add_child(_key)
 	box.add_child(head)
 	box.add_child(HudParts.bar(Color(NeonPalette.NEON_VIOLET, 0.5), 1.0))
-	_style_label(_body, UiFonts.mono(), HudParts.SIZE, NeonPalette.UI_TEXT)
+	_style_label(_body, UiFonts.sans(), HudParts.SIZE, NeonPalette.UI_TEXT)
 	box.add_child(_body)
 	add_child(box)
 
@@ -71,6 +73,13 @@ func _process(_delta: float) -> void:
 		and (label.text != _shown or PadMode.active() != _pad or _binds != PadBinds.revision)
 	):
 		_sync()
+	_stay_below_column()
+
+
+## A card on the right opens below the boxes of the right column.
+func _stay_below_column() -> void:
+	if _right:
+		offset_top = maxf(TOP_RIGHT, HudRightColumn.bottom + 5.0)
 
 
 ## Title, key and body of [param text]: "INVENTAR  [I]\n…" -> ["Inventar", "I", "…"].
@@ -103,13 +112,7 @@ func _sync() -> void:
 
 
 func _restyle() -> void:
-	var style: int = Settings.data.display.hud_style
-	# Cards always need a background, also in the frameless style.
-	if style == SettingsOptions.HudStyle.SCHLICHT:
-		style = SettingsOptions.HudStyle.GEDAEMPFT
-	var look := HudLook.of(style)
-	add_theme_stylebox_override("panel", HudParts.glass_box(look, look.profile, 6, PAD))
-	HudSheen.attach(self, look.profile, 6, look.glow > 0)
+	HudParts.set_glass(self, HudLook.framed_of(Settings.data.display.hud_style), 6, PAD)
 
 
 func _on_settings_changed(section: StringName) -> void:

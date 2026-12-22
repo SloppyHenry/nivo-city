@@ -156,13 +156,13 @@ static func card_text(it: Dictionary) -> String:
 	return price_text(str(it["key"]), int(it.get("price", 0)))
 
 
-## Price as shown on cards: "Frei" or "120 CR"; doors and windows per metre of wall.
+## Price as shown on cards: "Frei" or "120 Gelt"; doors and windows per metre of wall.
 static func price_text(key: String, price: int) -> String:
 	if key.begins_with("tuer_"):
-		return "45 CR/m"
+		return UiFormat.money(45) + "/m"
 	if key.begins_with("fenster_"):
-		return "40 CR/m"
-	return "Frei" if price == 0 else "%s CR" % NeonGlassStyle.format_num(price)
+		return UiFormat.money(40) + "/m"
+	return "Frei" if price == 0 else UiFormat.money(price)
 
 
 static func is_fav(key: String) -> bool:

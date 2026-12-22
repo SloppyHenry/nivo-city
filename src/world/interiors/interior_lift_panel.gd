@@ -267,6 +267,18 @@ func open(view: Viewport = null) -> void:
 	_refresh()
 
 
+func _init() -> void:
+	add_to_group(EscapeChain.GROUP)
+
+
+## Esc / pad B while open: closes ([EscapeChain]).
+func escape_close() -> bool:
+	if not is_open:
+		return false
+	close()
+	return true
+
+
 func close() -> void:
 	if not is_open:
 		return

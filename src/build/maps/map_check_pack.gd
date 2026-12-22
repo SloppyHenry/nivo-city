@@ -177,7 +177,8 @@ static func _houses(map: MapData) -> PackedFloat32Array:
 			half = Vector2(box.size.x, box.size.z) * 0.5
 		var x := float(h.get("x", 0.0))
 		var z := float(h.get("z", 0.0))
-		out.append_array([x, z, float(h.get("rot", 0.0)), half.x, half.y])
+		var turn := deg_to_rad(float(h.get("rot", 0.0)))
+		out.append_array([x, z, turn, half.x, half.y])
 	return out
 
 

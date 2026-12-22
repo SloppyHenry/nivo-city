@@ -78,3 +78,18 @@ The unit is meters (glTF has no export scale).
    entry with a comparison figure that has the same body.
 5. Add display names to `namen.json`.
 6. `./tools/check.sh` must pass (`tests/unit/test_avatar.gd`).
+
+## Monitor heads of the V2 figures
+
+`assets/models/nivopixelv2/koepfe/kopf_*.glb` have no modeled face. `monitor_gesicht.gdshader`
+draws a cell of `menschen/monitor_atlas_maske.png` directly on their `bildschirm` surface:
+
+- UV 0..1 is the centered face area (4:3, upright, (0, 0) top left); everything outside is only glass.
+- `V2Materials.apply_head*` puts the shared screen material on the head. All per-figure values
+  (cell, colors, blinking, glitch, screen on/off) are instance parameters.
+- The player avatar is driven by `MonitorFace` (blinking, talking, short expressions). Pedestrians
+  have no driving node: `V2CitizenBody.show_face(cell, blink)` sets the cell once and the shader blinks.
+- `MonitorFrightCells` adds a fifth atlas row with four frightened faces (`angst_1` to `angst_4`) when
+  the material is made; the atlas file stays as delivered.
+- The surface `neon` only holds status LEDs and home buttons (crt, tablet, terminal).
+- Check picture: `tools/dev/bilder/gesichter_shot.gd`.

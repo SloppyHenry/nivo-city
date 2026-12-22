@@ -35,6 +35,7 @@ static func build(compact: bool = false) -> Theme:
 	_panels(theme)
 	_inputs(theme, pad)
 	_slider(theme)
+	_scrollbars(theme)
 	_tabs(theme)
 	_popups(theme)
 	_menu_entries(theme)
@@ -136,23 +137,12 @@ static func _panels(theme: Theme) -> void:
 
 
 static func _inputs(theme: Theme, pad: float) -> void:
-	var field := NeonMenuStyle.box(
-		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.45), 0.92),
-		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.55),
-		4,
-		0.0,
-		pad + 2.0,
-		pad
-	)
-	theme.set_stylebox("normal", "LineEdit", field)
-	var focus := NeonMenuStyle.box(
-		Color(NeonPalette.FOG, 0.94), NeonPalette.NEON_CYAN, 4, 3.0, pad + 2.0, pad
-	)
-	theme.set_stylebox("focus", "LineEdit", focus)
+	theme.set_stylebox("normal", "LineEdit", NeonMenuStyle.field(false, pad + 2.0, pad))
+	theme.set_stylebox("focus", "LineEdit", NeonMenuStyle.field(true, pad + 2.0, pad))
 	theme.set_color("font_color", "LineEdit", NeonPalette.UI_TEXT)
 	theme.set_color("font_placeholder_color", "LineEdit", NeonPalette.UI_TEXT_DIM)
-	theme.set_color("caret_color", "LineEdit", NeonPalette.UI_ACCENT)
-	theme.set_font("font", "LineEdit", UiFonts.mono())
+	theme.set_color("caret_color", "LineEdit", NeonMenuStyle.rim)
+	theme.set_font("font", "LineEdit", UiFonts.sans())
 
 
 static func _popups(theme: Theme) -> void:
@@ -162,7 +152,7 @@ static func _popups(theme: Theme) -> void:
 		"PopupMenu",
 		NeonMenuStyle.box(
 			Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.35), 0.92),
-			Color(NeonPalette.NEON_CYAN, 0.8),
+			Color(NeonMenuStyle.rim, 0.8),
 			4,
 			0.0,
 			5.0,
@@ -172,6 +162,23 @@ static func _popups(theme: Theme) -> void:
 	theme.set_color("font_color", "PopupMenu", NeonPalette.UI_TEXT)
 	theme.set_color("font_hover_color", "PopupMenu", NeonPalette.MOON)
 	theme.set_color("font_disabled_color", "PopupMenu", NeonPalette.UI_TEXT_DIM)
+
+
+## Round bright knob of the sliders, like the one of the switches.
+static func _knob() -> Texture2D:
+	var shade := Gradient.new()
+	shade.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
+	shade.colors = PackedColorArray(
+		[NeonPalette.MOON, NeonPalette.MOON, Color(NeonPalette.MOON, 0.0)]
+	)
+	var knob := GradientTexture2D.new()
+	knob.gradient = shade
+	knob.fill = GradientTexture2D.FILL_RADIAL
+	knob.fill_from = Vector2(0.5, 0.5)
+	knob.fill_to = Vector2(1.0, 0.5)
+	knob.width = 10
+	knob.height = 10
+	return knob
 
 
 static func _slider(theme: Theme) -> void:
@@ -189,6 +196,8 @@ static func _slider(theme: Theme) -> void:
 	hi.content_margin_top = 3.0
 	hi.content_margin_bottom = 3.0
 	theme.set_stylebox("grabber_area_highlight", "HSlider", hi)
+	for state: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		theme.set_icon(state, "HSlider", _knob())
 	theme.set_stylebox(
 		"fill",
 		"ProgressBar",
@@ -203,14 +212,42 @@ static func _slider(theme: Theme) -> void:
 	)
 
 
+## Slim slider for the narrow bars of the editor, in the colours of the big one.
+static func thin_slider(slider: HSlider) -> void:
+	var track := NeonMenuStyle.box(
+		NeonMenuColors.navy, Color(NeonMenuColors.violet, 0.45), 2, 0.0, 0.0, 1.5
+	)
+	var fill := NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 2, 0.0, 0.0, 1.5)
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
+
+
+## Thin violet scroll bar with a bright grabber, set apart from the content.
+static func _scrollbars(theme: Theme) -> void:
+	var track := NeonMenuStyle.box(
+		Color(NeonPalette.FOG, 0.6), Color(NeonPalette.NEON_VIOLET, 0.25), 2, 0.0, 2.0, 0.0
+	)
+	theme.set_stylebox("scroll", "VScrollBar", track)
+	var grab := NeonMenuStyle.box(
+		Color(NeonPalette.NEON_VIOLET, 0.7), Color(NeonPalette.NEON_VIOLET, 0.9), 2, 0.0, 2.0, 0.0
+	)
+	theme.set_stylebox("grabber", "VScrollBar", grab)
+	var hot := NeonMenuStyle.box(NeonMenuStyle.accent, NeonMenuStyle.rim, 2, 0.0, 2.0, 0.0)
+	theme.set_stylebox("grabber_highlight", "VScrollBar", hot)
+	theme.set_stylebox("grabber_pressed", "VScrollBar", hot)
+	theme.set_constant("scrollbar_h_separation", "ScrollContainer", 8)
+	theme.set_constant("scrollbar_v_separation", "ScrollContainer", 8)
+
+
 static func _tabs(theme: Theme) -> void:
 	var clear := Color(NeonPalette.NIGHT_SKY, 0.0)
 	theme.set_stylebox("panel", "TabContainer", box(clear, NeonPalette.AMBIENT))
-	theme.set_stylebox("tab_selected", "TabContainer", underline(NeonPalette.UI_ACCENT))
+	theme.set_stylebox("tab_selected", "TabContainer", underline(NeonMenuStyle.rim))
 	theme.set_stylebox("tab_unselected", "TabContainer", underline(NeonPalette.AMBIENT))
 	theme.set_stylebox("tab_hovered", "TabContainer", underline(NeonPalette.UI_TEXT_DIM))
-	theme.set_stylebox("tab_focus", "TabContainer", underline(NeonPalette.UI_FOCUS))
-	theme.set_color("font_selected_color", "TabContainer", NeonPalette.UI_ACCENT)
+	theme.set_stylebox("tab_focus", "TabContainer", underline(NeonPalette.MOON))
+	theme.set_color("font_selected_color", "TabContainer", NeonPalette.MOON)
 	theme.set_color("font_unselected_color", "TabContainer", NeonPalette.UI_TEXT_DIM)
 	theme.set_color("font_hovered_color", "TabContainer", NeonPalette.UI_TEXT)
 

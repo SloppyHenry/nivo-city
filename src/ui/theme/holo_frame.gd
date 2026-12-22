@@ -49,7 +49,7 @@ func _build_panel(left_share: float) -> void:
 	_scan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var mat := ShaderMaterial.new()
 	mat.shader = SCAN_SHADER
-	mat.set_shader_parameter("tint", NeonPalette.NEON_CYAN)
+	mat.set_shader_parameter("tint", NeonMenuColors.blue)
 	_scan.material = mat
 	_panel.add_child(_scan)
 	body.name = "HoloBody"
@@ -73,24 +73,20 @@ func _draw_beam() -> void:
 	)
 	var cols := PackedColorArray(
 		[
-			Color(NeonPalette.NEON_CYAN, 0.16),
+			Color(NeonMenuColors.blue, 0.16),
 			Color(NeonPalette.NEON_VIOLET, 0.04),
 			Color(NeonPalette.NEON_VIOLET, 0.04),
-			Color(NeonPalette.NEON_CYAN, 0.16),
+			Color(NeonMenuColors.blue, 0.16),
 		]
 	)
 	_beam.draw_polygon(pts, cols)
 
 
-## Builds a compact colored card with a left category accent strip (Division-inspired).
+## Card of a list or shelf with a category stripe in [param accent] on the left; the chosen one
+## has the rim and glow of a selected menu entry.
 static func tile_card(accent: Color, selected: bool, pad: float = 4.0) -> StyleBoxFlat:
-	var bg := (
-		Color(NeonPalette.FOG.lerp(NeonMenuStyle.accent, 0.42), 0.92)
-		if selected
-		else Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.35), 0.84)
-	)
-	var edge := NeonMenuStyle.rim if selected else Color(NeonPalette.SCHEME_VIOLET_COOL, 0.34)
-	var sb := NeonMenuStyle.box(bg, edge, 5, 4.0 if selected else 0.0, pad, pad, 1)
+	var bg := NeonMenuColors.deep.lerp(NeonMenuColors.violet, 0.3 if selected else 0.0)
+	var sb := NeonMenuStyle.box(Color(bg, 0.94), accent, 5, 4.0 if selected else 0.0, pad, pad)
+	sb.border_color = NeonMenuStyle.rim if selected else Color(accent.lerp(bg, 0.35), 0.75)
 	sb.border_width_left = 3
-	sb.border_color = accent if not selected else NeonMenuStyle.rim
 	return sb

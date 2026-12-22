@@ -36,6 +36,7 @@ static func fill(
 	ctx.area = area
 	ctx.rects = rects
 	ctx.bands = bands
+	ctx.packed = BuildingSnap.pack(bands)
 	ctx.taken = taken
 	ctx.grid.add_all(taken)
 	ctx.out = out
@@ -149,7 +150,7 @@ static func _place(ctx: BuildingFillContext, key: String, pos: Vector2, rot: flo
 	var poly := BuildingSnap.footprint(pos, rot, rect)
 	if (
 		not Geometry2D.is_point_in_polygon(pos, ctx.area)
-		or BuildingSnap.collides(poly, ctx.bands)
+		or BuildingSnap.collides_packed(poly, ctx.packed)
 		or ctx.grid.overlaps(poly)
 		or ctx.twins.clashes(key, poly)
 	):
@@ -262,7 +263,7 @@ static func _fill_inner(ctx: BuildingFillContext, box: Rect2) -> void:
 			x += INNER_STEP
 			if rng.randf() < INNER_SKIP or not Geometry2D.is_point_in_polygon(p, ctx.area):
 				continue
-			var n := BuildingSnap.nearest(p, bands)
+			var n := BuildingSnap.nearest_packed(p, ctx.packed)
 			if float(n["dist"]) - bands[int(n["index"])].half < INNER_MARGIN:
 				continue
 			var away := (p - Vector2(n["foot"])).normalized()

@@ -40,8 +40,10 @@ pub fn walk(c: &mut Crowd, dt: f32, run: &[bool]) {
         }
     }
     for (i, &go) in run.iter().enumerate().take(n) {
-        let placed = c.walkers[i].dog.as_ref().is_some_and(|d| d.placed);
-        if c.walkers[i].dog.is_some() && (go || !placed) {
+        let Some(d) = c.walkers[i].dog.as_ref().filter(|d| d.act != Act::Loose) else {
+            continue;
+        };
+        if go || !d.placed {
             step_dog(c, i, dt, &at, &grid);
         }
     }

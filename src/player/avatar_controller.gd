@@ -44,6 +44,8 @@ var ground: Callable = Callable()
 var camera_clip: Callable = Callable()
 ## Profile the figure is built from.
 var _profile: Dictionary = {}
+## The jump (Space / pad A), an offset of the visible body above the ground.
+var jump := AvatarJump.new()
 
 
 ## Creates figure and camera; [param profile] like [member ClientState.avatar].
@@ -97,9 +99,31 @@ func _physics_process(delta: float) -> void:
 	else:
 		_look_with_stick(delta)
 		input = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+		if Input.is_action_just_pressed("jump"):
+			try_jump()
 	var dir := wish_direction(input, camera.yaw)
 	step(delta, dir, Input.is_action_pressed("avatar_run"))
+	_air(delta)
 	_follow(delta)
+
+
+## Jumps if the figure stands on the ground (not sitting, not in the air); true if it did.
+func try_jump() -> bool:
+	var sitting := body != null and body.motion.is_sitting()
+	if not jump.start(not sitting):
+		return false
+	if body != null:
+		body.motion.jump()
+	return true
+
+
+func _air(delta: float) -> void:
+	var landed := jump.step(delta)
+	if body == null or (jump.grounded() and not landed):
+		return
+	body.position.y = jump.height
+	if landed:
+		body.motion.land()
 
 
 ## The mouse rotates the captured camera, the wheel changes the distance; zoomed all the way

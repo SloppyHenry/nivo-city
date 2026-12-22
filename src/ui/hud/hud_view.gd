@@ -13,6 +13,8 @@ const MENU_BUTTONS := &"MenuButtons"
 
 ## The values shown last (see [method HudInfo.of]).
 var info: Dictionary = {"shown": false}
+## Tells whether the driven car is the player's own; the battery only shows then.
+var own_car := Callable()
 
 var _state: ClientState = null
 var _style := -1
@@ -22,6 +24,9 @@ var _dock: PadDock = null
 var _pad := -1
 var _left := 0.0
 var _pos := Vector2.INF
+var _lamp := OfferLamp.new()
+var _driving := false
+var _orders: Control = null
 
 
 func _init() -> void:
@@ -48,6 +53,16 @@ func show_state(state: ClientState) -> void:
 	_refresh()
 
 
+## The lamp at the orders button goes out while [param panel] (the orders menu) is open.
+func watch_orders(panel: Control) -> void:
+	_orders = panel
+	panel.visibility_changed.connect(
+		func() -> void:
+			if panel.visible and _state != null:
+				_refresh()
+	)
+
+
 ## Switches to [param style] ([enum SettingsOptions.HudStyle]); same style: nothing happens.
 func use_style(style: int) -> void:
 	if style == _style and _body != null:
@@ -63,12 +78,20 @@ func use_style(style: int) -> void:
 	add_child(_dock)
 	_pad = -1
 	_body.show_info(info)
+	_dock.show_lamp(bool(info.get("lamp", false)))
 	if _pos != Vector2.INF:
 		_body.show_pose(_pos)
 
 
 ## Player position ([signal PlayerModeSwitch.pose_changed]); the coordinates in the HUD.
-func show_pose(pos: Vector2, _heading: float, _mode: int) -> void:
+func show_pose(pos: Vector2, _heading: float, mode: int) -> void:
+	var driving: bool = (
+		mode == PlayerModeSwitch.Mode.AUTO and own_car.is_valid() and bool(own_car.call())
+	)
+	if driving != _driving:
+		_driving = driving
+		if _state != null:
+			_refresh()
 	if pos.distance_to(_pos) < 0.05:
 		return
 	_pos = pos
@@ -113,7 +136,13 @@ func _on_settings_changed(section: StringName) -> void:
 
 func _refresh() -> void:
 	info = HudInfo.of(_state, LifeRules.unix_now())
-	if PadMode.active() and info.has("goal"):
-		info["goal"] = str(info["goal"]).replace("[J]", PadMode.text("[←]"))
+	if info["shown"]:
+		_lamp.show_offers(info["offers"], not str(info["goal"]).is_empty())
+	if _orders != null and _orders.visible:
+		_lamp.acknowledge()
+	info["lamp"] = _lamp.is_lit()
+	info["driving"] = _driving
 	if _body != null:
 		_body.show_info(info)
+	if _dock != null:
+		_dock.show_lamp(_lamp.is_lit())

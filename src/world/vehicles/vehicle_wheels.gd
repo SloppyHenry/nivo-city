@@ -8,6 +8,9 @@ extends Node3D
 var traffic: VehicleTraffic = null
 ## Floats per instance in the MultiMesh buffer (3×4 transform).
 const FLOATS: int = 12
+const PLAIN_SHADER: Shader = preload("res://assets/shaders/vehicle_plain.gdshader")
+
+static var _plain: Dictionary[bool, ShaderMaterial] = {}
 
 ## Type -> MultiMeshInstance3D.
 var _batches: Dictionary = {}
@@ -45,7 +48,7 @@ func _process(_delta: float) -> void:
 		if eye.x != INF and eye.distance_squared_to(at) > m.far_from_m * m.far_from_m:
 			continue
 		var buf: PackedFloat32Array = bufs.get(car.typ, PackedFloat32Array())
-		var xf := car.global_transform
+		var xf := car.wheel_frame()
 		for i: int in m.rad_pos.size():
 			_append(buf, xf * wheel_transform(m, i, car.wheel_spin, car.steer_angle, car.bend))
 		bufs[car.typ] = buf
@@ -99,10 +102,30 @@ func _batch(typ: StringName) -> MultiMeshInstance3D:
 	node.name = "Raeder_%s" % typ
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = VehicleModels.model(typ).wheel
+	mm.mesh = plain_mesh(VehicleModels.model(typ).wheel)
 	node.multimesh = mm
 	node.top_level = true
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	_batches[typ] = node
 	return node
+
+
+## Material without values per instance (paint, damage, dents), [param glow] for lit parts.
+static func plain(glow: bool) -> ShaderMaterial:
+	if not _plain.has(glow):
+		var mat := ShaderMaterial.new()
+		mat.shader = PLAIN_SHADER
+		mat.set_shader_parameter(&"leuchtend", glow)
+		_plain[glow] = mat
+	return _plain[glow]
+
+
+## Copy of [param mesh] (body materials of [VehicleModels]) with the plain material.
+static func plain_mesh(mesh: ArrayMesh) -> ArrayMesh:
+	var out := mesh.duplicate() as ArrayMesh
+	for s: int in out.get_surface_count():
+		out.surface_set_material(
+			s, plain(mesh.surface_get_material(s) == VehicleModels.material(true))
+		)
+	return out

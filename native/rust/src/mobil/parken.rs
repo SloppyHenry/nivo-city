@@ -13,9 +13,9 @@ use super::taxi::yaw_von;
 
 /// Spacing of the spots along the kerb in m.
 pub const ABSTAND_PLATZ: f64 = 6.5;
-/// Centre of a parked car beyond the roadway edge in m (about a third on the kerb, so people pass):
-/// the inner side stays clear of the outer lane.
-pub const AM_RAND: f64 = 0.35;
+/// Centre of a parked car beyond the roadway edge in m: as little on the sidewalk as the
+/// outer lane allows (on an 8 m street cars still pass without swerving, `swerve::CLEAR`).
+pub const AM_RAND: f64 = 0.1;
 /// Clearance to a junction node (beyond the widest crossing road's half width) in m.
 const KREUZUNG: f64 = 9.0;
 /// Clearance to a dead end or a plain bend node in m.

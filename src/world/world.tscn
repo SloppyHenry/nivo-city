@@ -38,7 +38,7 @@ script = ExtResource("12_life")
 [node name="CityLight" type="DirectionalLight3D" parent="PixelViewport/SubViewport/Scene3D"]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 50, 0)
 light_color = Color(1, 0.93, 0.82, 1)
-light_energy = 0.3
+light_energy = 0.1
 
 [node name="PlantMotion" type="Node" parent="PixelViewport/SubViewport/Scene3D" groups=["plant_motion"]]
 script = ExtResource("11_motion")

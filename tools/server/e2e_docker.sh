@@ -19,6 +19,6 @@ exec docker run --rm --init -p 127.0.0.1:$PORT:$PORT -v "$DATA:/data" "$IMAGE" "
 RUN
 chmod +x "$RUNNER"
 export SERVER_CMD="$RUNNER"
-export SAVE="$DATA/godot/app_userdata/Nivo City/server/g1b_e2e/welt.json"
+export SAVE="$DATA/godot/app_userdata/Nivo City/server/g1b_e2e/welt.sqlite"
 tools/dev/abnahme/g1b_e2e.sh
 docker image ls "$IMAGE"

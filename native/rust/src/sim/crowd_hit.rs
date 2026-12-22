@@ -9,12 +9,13 @@
 //! dazed first steps differ a little from person to person.
 
 use super::crowd::Crowd;
+use super::crowd_dodge::{self, pick, target, way};
 use super::crowd_social;
 use super::crowd_visits;
 use super::walls::Walls;
 
 /// Half width and half length of the car plus the room a person takes (m).
-const REACH: [f32; 2] = [1.2, 2.3];
+pub const REACH: [f32; 2] = [1.2, 2.3];
 /// From this speed (m/s) a touch knocks a person out; below it they only step aside.
 pub const KO_SPEED: f32 = 3.5;
 /// From this speed (m/s) people take the car for a threat.
@@ -22,17 +23,17 @@ const THREAT_SPEED: f32 = 3.0;
 /// They watch this far ahead of the car: metres plus seconds of driving.
 const THREAT_AHEAD: (f32, f32) = (3.0, 0.9);
 const THREAT_SIDE: f32 = 1.6;
+/// An AI car brakes for people ([`super::traffic_people`]); it is only a threat if it
+/// would need more than this (m/s²) to stop before them, and only within this range (m).
+const AI_BRAKE: f32 = 4.5;
+const AI_NEAR: f32 = 25.0;
 /// Time to react (s): from, plus up to; and the share that does not look at all.
 const REACT: (f32, f32) = (0.08, 0.32);
 const OBLIVIOUS: f32 = 0.12;
-/// The jump: duration (s), height (m), how far from the car's path it ends (m).
-const JUMP_TIME: f32 = 0.38;
-const JUMP_HEIGHT: f32 = 0.45;
+/// How far from the car's path a jump ends at least (m); its shape: [`super::crowd_dodge`].
 const JUMP_CLEAR: f32 = 2.2;
 /// A jump shorter than this (m) on one side goes to the other side if there is more room.
 const JUMP_MIN: f32 = 1.0;
-/// Standing there after the jump before walking on (s).
-const CATCH_BREATH: f32 = 1.1;
 /// Seconds lying on the ground (the middle; each person 65 % to 135 %) and to get up.
 pub const KO_TIME: f32 = 7.0;
 pub const RISE_TIME: f32 = 0.9;
@@ -103,7 +104,18 @@ pub struct Hit {
     /// Where the person is shown (xz) while [`Hit::holds`].
     pub at: [f32; 2],
     from: [f32; 2],
-    to: [f32; 2],
+    pub(super) to: [f32; 2],
+    /// Way of jumping aside ([`super::crowd_dodge`]), pace of it, jumps so far.
+    pub style: u8,
+    tempo: f32,
+    pub(super) dodges: u8,
+    /// Facing they turn to while jumping (rad).
+    turn: f32,
+    /// Blows taken so far (count) and how worn out they are ([`super::crowd_fight`]).
+    pub(super) hits: u8,
+    pub(super) hurt: f32,
+    /// A player caused this (not an AI car).
+    pub blame: bool,
     vel: [f32; 2],
     vy: f32,
     spin: f32,
@@ -138,6 +150,13 @@ impl Hit {
             Phase::Dodge(_) => 1,
             Phase::Out(_) => 2,
             Phase::Rise(_) | Phase::Back => 3,
+        }
+    }
+
+    /// Lies at least a moment longer (waiting for the ambulance).
+    pub fn stay_down(&mut self) {
+        if let Phase::Out(t) = self.phase {
+            self.down = self.down.max(t + 1.0);
         }
     }
 
@@ -181,7 +200,7 @@ impl Hit {
 
     /// Jump from `from` towards `to`; with walls in the way only as far as there is room,
     /// or to the other side of `from` when that has more.
-    fn jump(&mut self, from: [f32; 2], to: [f32; 2], walls: &Walls) {
+    pub(super) fn jump(&mut self, from: [f32; 2], to: [f32; 2], style: u8, walls: &Walls) {
         let d = [to[0] - from[0], to[1] - from[1]];
         let room = |t: [f32; 2]| walls.reach(from, t, BODY) * len(d);
         let mut to = to;
@@ -198,11 +217,33 @@ impl Hit {
             from[0] + (to[0] - from[0]) * k,
             from[1] + (to[1] - from[1]) * k,
         ];
+        let to = walls.push_out(to, BODY).at;
         self.phase = Phase::Dodge(0.0);
+        self.style = style;
+        self.dodges = self.dodges.wrapping_add(1);
+        self.tempo = 0.85 + 0.35 * chance(self.dodges as i64, (from[0] * 97.0) as i64 as u64);
         (self.at, self.from, self.to) = (from, from, to);
-        if len([to[0] - from[0], to[1] - from[1]]) > 0.05 {
-            self.yaw = (to[0] - from[0]).atan2(to[1] - from[1]);
-        }
+        let go = [to[0] - from[0], to[1] - from[1]];
+        self.turn = if len(go) < 0.05 {
+            self.yaw
+        } else if super::crowd_dodge::way(style).faces {
+            (-go[0]).atan2(-go[1])
+        } else {
+            go[0].atan2(go[1])
+        };
+    }
+
+    /// Knocked down by a blow with velocity `vel` (xz, m/s): falls on the back, away from it.
+    pub(super) fn floor(&mut self, id: i64, from: [f32; 2], vel: [f32; 2]) {
+        let car = Car {
+            at: from,
+            yaw: vel[0].atan2(vel[1]),
+            vel,
+        };
+        let side = if chance(id, 10) < 0.5 { -1.0 } else { 1.0 };
+        self.knock(id, from, &car, side);
+        self.vel = vel;
+        self.vy = 1.4;
     }
 
     fn knock(&mut self, id: i64, from: [f32; 2], car: &Car, side: f32) {
@@ -300,14 +341,18 @@ impl Hit {
             Phase::Free | Phase::Alert(_) => {}
             Phase::Dodge(t) => {
                 let t = t + dt;
-                let k = (t / JUMP_TIME).min(1.0);
+                let way = super::crowd_dodge::way(self.style);
+                let time = way.time * self.tempo;
+                let k = (t / time).min(1.0);
                 let e = 1.0 - (1.0 - k) * (1.0 - k);
                 self.at = [
                     self.from[0] + (self.to[0] - self.from[0]) * e,
                     self.from[1] + (self.to[1] - self.from[1]) * e,
                 ];
-                self.lift = (k * std::f32::consts::PI).sin() * JUMP_HEIGHT;
-                self.phase = if t > JUMP_TIME + CATCH_BREATH {
+                let arc = (k * way.hops * std::f32::consts::PI).sin().abs();
+                self.lift = if k < 1.0 { arc * way.height } else { 0.0 };
+                self.yaw = turn_to(self.yaw, self.turn, 12.0 * dt);
+                self.phase = if t > time + way.breath * self.tempo {
                     self.back = DAZED_LONG;
                     Phase::Back
                 } else {
@@ -398,7 +443,7 @@ fn turn_to(yaw: f32, goal: f32, step: f32) -> f32 {
 }
 
 /// A fixed number in 0..1 per person and purpose (keeps the shared random generator untouched).
-fn chance(id: i64, salt: u64) -> f32 {
+pub(super) fn chance(id: i64, salt: u64) -> f32 {
     let mut x = (id as u64)
         .wrapping_add(salt)
         .wrapping_mul(0x9E3779B97F4A7C15);
@@ -409,7 +454,9 @@ fn chance(id: i64, salt: u64) -> f32 {
 }
 
 /// What the car means for one person shown at `p`.
-fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls) -> bool {
+/// `ai`: an AI car, which never knocks anyone out (it shoves them aside) and is only a
+/// threat if it cannot stop in time.
+fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls, ai: bool) -> bool {
     if matches!(h.phase, Phase::Out(_) | Phase::Rise(_)) {
         return false;
     }
@@ -419,14 +466,22 @@ fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls) ->
     let speed = len(car.vel);
     let side = if lat < 0.0 { -1.0 } else { 1.0 };
     let in_air = matches!(h.phase, Phase::Dodge(_)) && h.lift > 0.25;
+    let out = |least: f32, way: f32| (least + way - lat.abs()).max(0.4) * side;
     if along.abs() < REACH[1] && lat.abs() < REACH[0] && !in_air {
-        if speed >= KO_SPEED {
+        if speed >= KO_SPEED && !ai {
             h.knock(id, p, car, side);
+            h.blame = true;
             return true;
         }
         if speed > 0.3 && !matches!(h.phase, Phase::Dodge(_)) {
-            let out = (REACH[0] + 0.5 - lat.abs()) * side;
-            h.jump(p, [p[0] + f[1] * out, p[1] - f[0] * out], walls);
+            let style = if speed < THREAT_SPEED {
+                super::crowd_dodge::BACK
+            } else {
+                super::crowd_dodge::HOP
+            };
+            h.blame = !ai;
+            let to = target(id, h.dodges, p, f, out(REACH[0], 0.5));
+            h.jump(p, to, style, walls);
         }
         return false;
     }
@@ -440,15 +495,23 @@ fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls) ->
         1.0
     };
     let ahead = along * dir;
+    let stops = ai && speed * speed / (2.0 * (ahead - REACH[1]).max(0.1)) < AI_BRAKE;
     let threat = speed > THREAT_SPEED
         && ahead > 0.0
         && ahead < THREAT_AHEAD.0 + speed * THREAT_AHEAD.1
-        && lat.abs() < THREAT_SIDE;
+        && lat.abs() < THREAT_SIDE
+        && !stops;
+    let left = (ahead - REACH[1]) / speed.max(0.1);
+    let aside = |h: &mut Hit| {
+        let style = pick(id, h.dodges, left);
+        let to = target(id, h.dodges, p, f, out(JUMP_CLEAR, way(style).far));
+        h.blame = !ai;
+        h.jump(p, to, style, walls);
+    };
     match h.phase {
         Phase::Alert(_) if !threat => h.phase = Phase::Free,
         Phase::Alert(wait) if wait <= dt => {
-            let out = (JUMP_CLEAR - lat.abs()) * side;
-            h.jump(p, [p[0] + f[1] * out, p[1] - f[0] * out], walls);
+            aside(h);
         }
         Phase::Alert(wait) => h.phase = Phase::Alert(wait - dt),
         Phase::Free | Phase::Back if threat => {
@@ -460,8 +523,7 @@ fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls) ->
             if h.phase == Phase::Free {
                 h.phase = Phase::Alert(wait);
             } else if wait.is_finite() {
-                let out = (JUMP_CLEAR - lat.abs()) * side;
-                h.jump(p, [p[0] + f[1] * out, p[1] - f[0] * out], walls);
+                aside(h);
             }
         }
         _ => {}
@@ -469,12 +531,17 @@ fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls) ->
     false
 }
 
+fn near(a: [f32; 2], b: [f32; 2]) -> bool {
+    let d = [a[0] - b[0], a[1] - b[1]];
+    d[0] * d[0] + d[1] * d[1] < AI_NEAR * AI_NEAR
+}
+
 /// One step for everyone who is computed; runs before the brains.
 pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
     let dt = delta as f32;
     for (i, &awake) in run.iter().enumerate().take(c.walkers.len()) {
         let w = &c.walkers[i];
-        if w.parked || !(awake || w.hit.holds()) {
+        if w.parked || w.mood.rides() || !(awake || w.hit.holds()) {
             continue;
         }
         let mut h = w.hit;
@@ -486,12 +553,29 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
             [w.pos[0] + o[0], w.pos[1] + o[1]]
         };
         let home = w.pos;
+        if !was {
+            h.yaw = w.yaw;
+        }
         h.advance(dt, home, &c.walls);
+        let begun = h.dodges;
         let inside = crowd_visits::pose(c, i).0 == super::crowd_places::Pose::Inside;
-        if let Some(car) = c.car.filter(|_| !inside)
-            && meet(&mut h, c.walkers[i].id, p, &car, dt, &c.walls)
-        {
-            c.knocked += 1;
+        let id = c.walkers[i].id;
+        if let Some(car) = c.car.filter(|_| !inside) {
+            if meet(&mut h, id, p, &car, dt, &c.walls, false) {
+                c.knocked += 1;
+            }
+            if h.dodges != begun {
+                crowd_dodge::keep(&mut h, &c.way, &c.graph, &car, &c.walls);
+            }
+        }
+        if !inside {
+            for car in c.traffic.iter().filter(|t| near(t.at, p)) {
+                let begun = h.dodges;
+                meet(&mut h, id, p, car, dt, &c.walls, true);
+                if h.dodges != begun {
+                    crowd_dodge::keep(&mut h, &c.way, &c.graph, car, &c.walls);
+                }
+            }
         }
         if h.holds() && !was {
             crowd_visits::cancel(c, i);
@@ -509,6 +593,10 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "crowd_hit_ai_tests.rs"]
+mod ai_tests;
 
 #[cfg(test)]
 mod tests {
