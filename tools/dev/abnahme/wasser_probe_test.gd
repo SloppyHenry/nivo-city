@@ -78,7 +78,7 @@ func _run() -> void:
 	if _args.has("messen"):
 		await _measure()
 	if _args.has("fahrt"):
-		await Ride.new().run(self, _bm, _cam)
+		await Ride.new().run(self, _bm, _cam, _args.has("ohnezuerst"))
 	print("WASSERPROBE FERTIG")
 	quit()
 
