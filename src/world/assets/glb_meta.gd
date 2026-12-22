@@ -23,8 +23,7 @@ static func json_extra(node: Node, key: StringName) -> Variant:
 	var raw: Variant = extras(node).get(key, "")
 	if typeof(raw) != TYPE_STRING:
 		return raw
-	var parsed: Variant = JSON.parse_string(str(raw))
-	return parsed if parsed != null else null
+	return null if str(raw).is_empty() else JSON.parse_string(str(raw))
 
 
 ## The GLB's LOD table: {"nah": …, "fern": …, "fern_ab_m": …,
