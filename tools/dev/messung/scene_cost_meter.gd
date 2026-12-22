@@ -6,6 +6,8 @@ const KEYS: Array[String] = [
 	"frame", "p95", "script", "draw", "render_cpu", "gpu", "calls", "tris", "vram", "people"
 ]
 
+static var _frames := 0
+
 var last_ms := 16.0
 
 var _tree: SceneTree
@@ -56,6 +58,8 @@ func begin() -> void:
 	_calls = 0.0
 	_tris = 0.0
 	_last = Time.get_ticks_usec()
+	ServerProfil._sum.clear()
+	_frames = 0
 
 
 func frame() -> void:
@@ -63,6 +67,7 @@ func frame() -> void:
 	last_ms = float(now - _last) / 1000.0
 	_last = now
 	_times.append(last_ms)
+	_frames += 1
 	_cpu += RenderingServer.get_frame_setup_time_cpu()
 	for rid: RID in [_view, _root]:
 		_cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
@@ -98,6 +103,14 @@ func _visible_people() -> float:
 		for c: Node in holder.get_children():
 			n += int(c is Node3D and (c as Node3D).visible)
 	return n
+
+
+## Parts timed with [ServerProfil] since [method begin], in ms per frame.
+static func profile_line() -> String:
+	var out: PackedStringArray = []
+	for part: String in ServerProfil._sum:
+		out.append("%s=%.2f" % [part, ServerProfil._sum[part] / 1000.0 / maxi(_frames, 1)])
+	return " ".join(out)
 
 
 static func add(sum: Dictionary, one: Dictionary) -> void:

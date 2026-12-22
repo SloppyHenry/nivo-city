@@ -3,12 +3,14 @@ extends SceneTree
 ## single parts are switched off. Starts a real new game behind the loading screen; needs a window.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 --script tools/dev/start.gd \
 ##     -- res://tools/dev/messung/scene_cost.gd [view:<name>]... [part:<name>|parts|scripts]... \
-##        [preset:<0-3>] [shot:<prefix>] [sec:<s>] [tree]
+##        [preset:<0-3>] [shot:<prefix>] [sec:<s>] [tree] [profil] [tris]
 ## Without preset: the settings of the user folder. Parts are measured in turns with the full
 ## picture (off, on, off, on), so slow drift does not count as gain. Result: lines "COST ...".
+## profil: also ms per frame of the parts timed with [ServerProfil].
 
 const Views := preload("res://tools/dev/messung/scene_cost_views.gd")
 const Parts := preload("res://tools/dev/messung/scene_cost_parts.gd")
+const Tris := preload("res://tools/dev/messung/scene_cost_tris.gd")
 const Meter := preload("res://tools/dev/messung/scene_cost_meter.gd")
 ## Times each part is switched off and on again.
 const ROUNDS := 2
@@ -20,6 +22,7 @@ var _wanted: PackedStringArray = []
 var _all_parts := false
 var _scripts := false
 var _tree := false
+var _tris := false
 var _shot := ""
 var _seconds := 6.0
 var _preset := -1
@@ -45,6 +48,10 @@ func _initialize() -> void:
 				_scripts = true
 			"tree":
 				_tree = true
+			"tris":
+				_tris = true
+			"profil":
+				ServerProfil.on = true
 	if _views.is_empty():
 		_views = PackedStringArray(Views.NAMES)
 	_run()
@@ -103,6 +110,10 @@ func _measure_view(views: Views, parts: Parts, view: String) -> void:
 	var meter := Meter.new(self, current_scene)
 	var base := await _sample(meter, views, _seconds)
 	print("COST view=%s %s" % [view, Meter.line(base)])
+	if _tris:
+		Tris.dump(current_scene.get_node("PixelViewport/SubViewport/Scene3D") as Node3D)
+	if ServerProfil.on:
+		print("COST profil=%s %s" % [view, Meter.profile_line()])
 	if not _shot.is_empty():
 		_save(view)
 	var names := PackedStringArray(parts.names()) if _all_parts else _wanted
