@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use super::crowd::Graph;
 pub use super::crowd_classify::classify;
-pub use super::crowd_kinds::{Kind, Pose, Rule, rule};
+pub use super::crowd_kinds::{Kind, Pose, rule};
 use super::crowd_venue;
 
 /// Time of day (hours) as index into [`Rule::day`].
