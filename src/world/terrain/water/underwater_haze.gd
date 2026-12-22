@@ -12,6 +12,8 @@ const SHADER := preload("res://src/world/terrain/water/underwater_look.gdshader"
 const AHEAD := 0.06
 ## Lighter than the surface, so a figure stands out against the haze.
 const LIFT := 0.12
+## The camera leaves the water layer out up to this far above the surface (m).
+const HIDE_ABOVE := 0.03
 ## Drawn after the water surface and everything else see-through.
 const PRIORITY := 100
 
@@ -98,6 +100,11 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter(&"near_half", half)
 		_mat.set_shader_parameter(&"full", 1.0 if full_quality() else 0.0)
 	var now := seen and s.wet() and p.y < _level
+	# The surface is drawn by the look from below; the camera leaves the water meshes (and the
+	# mist on them) out from the line down, or they would cover the view under water.
+	var hide := seen and s.wet() and p.y < _level + HIDE_ABOVE
+	if cam.get_cull_mask_value(CityMirror.WATER_LAYER) == hide:
+		cam.set_cull_mask_value(CityMirror.WATER_LAYER, not hide)
 	if now != submerged:
 		submerged = now
 		submerged_changed.emit(now)

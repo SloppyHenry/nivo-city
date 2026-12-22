@@ -107,9 +107,11 @@ void fragment() {
 	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
 	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
 	water *= 0.75 + 0.45 * clamp(dir.y + 0.4, 0.0, 1.0);
-	// City and neon light falling in from above: a very soft, coloured spill of the bright parts.
-	vec3 spill = textureLod(screen_tex, vec2(SCREEN_UV.x, SCREEN_UV.y * 0.5), 6.0).rgb;
-	water += spill * 0.18 * exp(-cam_depth * 0.35) * clamp(dir.y + 0.6, 0.0, 1.0);
+	// City and neon light falling in from above near the surface: soft coloured patches.
+	vec2 far_xz = cam.xz + dir.xz * 6.0;
+	float up_glow = clamp(dir.y + 0.3, 0.0, 1.0) * exp(-cam_depth * 0.4);
+	water += (city_warm.rgb * 0.05 * smoothstep(0.6, 0.95, uw_noise(far_xz * 0.15 + 3.0))
+		+ city_neon.rgb * 0.04 * smoothstep(0.7, 0.95, uw_noise(far_xz * 0.2 - 11.0))) * up_glow;
 	water += shafts(cam, dir, TIME, min(dist, 25.0)) * full * moon_tint.rgb * 0.05
 		* exp(-cam_depth * 0.15);
 	vec3 col = mix(scene * exp(-cam_depth * 0.03), water, lost);
