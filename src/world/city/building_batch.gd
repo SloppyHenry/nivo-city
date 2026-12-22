@@ -48,9 +48,9 @@ static func add(
 			near,
 			func(caps: ArrayMesh) -> void:
 				if caps != null and is_instance_valid(inst):
-					InteriorCityShell.follow(
-						inst.multimesh, _add(inst, label + SCHNEE, caps, xfs).multimesh
-					)
+					var cap := _add(inst, label + SCHNEE, caps, xfs)
+					InteriorCityShell.follow(inst.multimesh, cap.multimesh)
+					SnowCapSwitch.add(cap)
 		)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
@@ -138,7 +138,9 @@ static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Tran
 		mesh,
 		func(caps: ArrayMesh) -> void:
 			if caps != null and is_instance_valid(near):
-				_range(_add(near, label + SCHNEE, caps, xfs), 0.0, minf(switch, end)),
+				var cap := _add(near, label + SCHNEE, caps, xfs)
+				_range(cap, 0.0, minf(switch, end))
+				SnowCapSwitch.add(cap),
 		SnowCaps.PLANT
 	)
 	if switch < end:
