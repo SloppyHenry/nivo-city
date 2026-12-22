@@ -27,6 +27,11 @@ const PEAK_SLIP: f64 = 0.13;
 const KINEMATIC: (f64, f64) = (1.5, 4.0);
 /// Seconds a car slides freely after a crash.
 const LOOSE_S: f64 = 1.2;
+/// Running into fixed things: bounce share, fastest turn afterwards (rad/s), and the speed
+/// (m/s) from which the tyres slide.
+const BOUNCE: f64 = 0.12;
+const MAX_BUMP_TURN: f64 = 2.5;
+const HARD_BUMP: f64 = 2.5;
 /// Sliding on the side or roof (m/s² deceleration).
 const SCRAPE: f64 = 6.0;
 /// Physics substeps per frame.
@@ -127,6 +132,28 @@ impl Body {
         self.loose = 1.0;
         self.lift.kick(&self.spec, push);
         self.chassis.kick(0.0, -push.clamp(-6.0, 6.0) * 0.15);
+    }
+
+    /// Ran into something that does not move (lamp, trunk, wall): `n` points out of it, `at`
+    /// is where it touched. The speed into it is lost up to a small bounce, a hit off the
+    /// middle turns the car around the thing; the car stays on its wheels. Returns the speed
+    /// into it (m/s), 0 when moving away.
+    pub fn bump(&mut self, n: [f64; 2], at: [f64; 2]) -> f64 {
+        let vel = self.velocity();
+        let into = -(vel[0] * n[0] + vel[1] * n[1]);
+        if into <= 0.0 {
+            return 0.0;
+        }
+        let lever = [at[0] - self.pos[0], at[1] - self.pos[1]];
+        let cross = lever[0] * n[1] - lever[1] * n[0];
+        let gyr = self.spec.yaw_inertia() / self.spec.mass;
+        let push = (1.0 + BOUNCE) * into / (1.0 + cross * cross / gyr);
+        self.set_velocity([vel[0] + n[0] * push, vel[1] + n[1] * push]);
+        self.r = (self.r + cross * push / gyr).clamp(-MAX_BUMP_TURN, MAX_BUMP_TURN);
+        if into > HARD_BUMP {
+            self.loose = 1.0;
+        }
+        into
     }
 
     /// Puts the car standing at `pos` facing `yaw`.

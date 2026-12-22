@@ -67,3 +67,15 @@ static func _front(b: GlbPlacement, at: Vector2) -> Vector2:
 	for p: Vector2 in b.footprint:
 		depth = maxf(depth, (p - at).dot(fwd))
 	return fwd * depth
+
+
+## Lamps and street trees (xz) the dogs can mark.
+static func dog_posts(
+	lamps: LampLayout, graph: StreetGraph, doors: DoorClearance
+) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in lamps.positions:
+		out.append(Vector2(p.x, p.z))
+	for t: GlbPlacement in StreetTreePlanner.plan(graph, doors):
+		out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
+	return out

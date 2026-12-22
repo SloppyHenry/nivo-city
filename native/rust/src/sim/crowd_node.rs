@@ -249,6 +249,16 @@ impl CrowdSimNative {
         }
     }
 
+    /// Lamps, trunks, benches … as Vector3(x, z, radius): people walk around them.
+    #[func]
+    fn set_props(&mut self, points: PackedVector3Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            let v = points.as_slice();
+            c.props = crowd_dogs::Posts::new(v.iter().map(|p| [p.x, p.y]).collect());
+            c.prop_radii = v.iter().map(|p| p.z).collect();
+        }
+    }
+
     /// Players on foot who bump people aside: positions and velocities (xz).
     #[func]
     fn set_bumpers(&mut self, pos: PackedVector2Array, vel: PackedVector2Array) {

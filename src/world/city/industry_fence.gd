@@ -35,12 +35,13 @@ static func plan_gates(
 
 
 ## Fence lines around [lots], open at the [gates] (width from [gate]) and in front of
-## building entrances ([param doors], optional).
+## building entrances ([param doors], optional) and where a street runs ([param roads], optional).
 static func lines(
 	lots: Array[PackedVector2Array],
 	gates: Array[GlbPlacement],
 	gate: Rect2,
-	doors: DoorClearance = null
+	doors: DoorClearance = null,
+	roads: RoadCover = null
 ) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for poly: PackedVector2Array in lots:
@@ -60,6 +61,11 @@ static func lines(
 			for part: PackedVector2Array in parts:
 				free.append_array(_cut(part, _in_door.bind(doors)))
 			parts = free
+		if roads != null:
+			var beside: Array[PackedVector2Array] = []
+			for part: PackedVector2Array in parts:
+				beside.append_array(_cut(part, roads.on_road.bind(0.0)))
+			parts = beside
 		out.append_array(parts)
 	return out
 

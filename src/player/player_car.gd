@@ -56,6 +56,8 @@ var road: RoadHeight = null
 var lots: Array[Rect2] = []
 ## Real building footprints; when set they replace [member lots] for collision.
 var walls: FootprintGrid = null
+## Lamps, trunks, furniture, railings … the car runs into; null without the Rust library.
+var solids: SolidWorld = null
 ## Half the edge length of the map.
 var half_extent: float = 100.0
 ## Centers of the other cars (xz) as obstacles for the player car.
@@ -207,9 +209,17 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		physics.collide_walls(walls, half_extent)
 	else:
 		physics.collide(lots, half_extent)
+	if solids != null:
+		physics.collide_solids(solids, position.y)
 	physics.collide_cars(car_poses)
 	physics.collide_pedestrians(ped_centers)
 	apply_pose()
+
+
+## Half width and half length of the car (m).
+func half_size() -> Vector2:
+	var who := physics.hitter()
+	return Vector2(who.y, who.z)
 
 
 ## Transfers the physics to the node transform and puts the car on the roadway or

@@ -75,12 +75,41 @@ func _car_poses() -> Array[Vector3]:
 		if i < flying.size() and flying[i] == 2:
 			continue
 		out.append_array(list[i].hit_boxes())
+	if car != null:
+		out.append_array(standing_boxes(Vector2(car.position.x, car.position.z)))
+	return out
+
+
+## Standing cars near [param at] as Vector3(x, z, yaw): the own and the borrowed one, parked
+## city cars and those of other players.
+func standing_boxes(at: Vector2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
 	for other: PlayerCar in [own, parked]:
 		if other != null:
 			out.append(Vector3(other.position.x, other.position.z, other.physics.yaw))
-	if more_boxes.is_valid() and car != null:
-		out.append_array(more_boxes.call(Vector2(car.position.x, car.position.z)))
+	if more_boxes.is_valid():
+		out.append_array(more_boxes.call(at))
 	return out
+
+
+## Where the player stands after getting out of the car left at [param at] facing
+## [param yaw]: beside the door if there is room, never in a wall or another car.
+func exit_spot(at: Vector2, yaw: float) -> Vector2:
+	var usual := at + Vector2(cos(yaw), -sin(yaw)) * PlayerModeSwitch.EXIT_SIDE
+	if _city == null or _city.solids == null:
+		return usual
+	var half := Vector2.ZERO
+	var y := 0.0
+	var boxes := PackedVector3Array()
+	for other: PlayerCar in [own, parked]:
+		if other != null and other.physics.position.distance_to(at) < 0.5:
+			half = other.half_size()
+			y = other.position.y
+	for box: Vector3 in CarReach.boxes_near(_city.vehicles, standing_boxes, at):
+		if Vector2(box.x, box.y).distance_to(at) > 0.5:
+			boxes.append(box)
+	var pose := Vector3(at.x, at.y, yaw)
+	return _city.solids.exit_spot(pose, half, PlayerModeSwitch.EXIT_SIDE, y, boxes)
 
 
 ## Centers of the citizens and their dogs in the xz plane; empty without a city.
@@ -128,6 +157,7 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 	_city.get_parent().add_child(made)
 	made.setup(color, _city.lots, MAP_HALF, typ)
 	made.walls = _city.walls
+	made.solids = _city.solids
 	made.place(pos, yaw)
 	return made
 

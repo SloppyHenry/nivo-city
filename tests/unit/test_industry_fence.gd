@@ -59,3 +59,14 @@ func test_fence_open_at_building_entrance() -> void:
 	for line: PackedVector2Array in lines:
 		for v: Vector2 in line:
 			assert_false(doors.blocks(Vector3(v.x, 0.0, v.y)), "kein Gitter im Eingang")
+
+
+func test_fence_open_where_a_street_runs() -> void:
+	var none: Array[GlbPlacement] = []
+	var g := TestRealCity.graph()
+	var roads := RoadCover.new(g)
+	var on := g.edges[0].points[0].lerp(g.edges[0].points[1], 0.5)
+	var lot: Array[PackedVector2Array] = [Transform2D(0.0, Vector2(on.x - 40.0, on.z)) * _lot()[0]]
+	for line: PackedVector2Array in IndustryFence.lines(lot, none, GATE, null, roads):
+		for v: Vector2 in line:
+			assert_false(roads.on_road(v, 0.0), "kein Zaun auf der Fahrbahn")

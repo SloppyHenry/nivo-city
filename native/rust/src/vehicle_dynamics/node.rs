@@ -105,6 +105,14 @@ impl CarDynamicsNative {
         self.b().knock([dv.x as f64, dv.y as f64], spin);
     }
 
+    /// Ran into a fixed thing: `n` points out of it, `at` is where it touched (xz). Returns
+    /// the speed into it (m/s).
+    #[func]
+    fn bump(&mut self, n: Vector2, at: Vector2) -> f64 {
+        self.b()
+            .bump([n.x as f64, n.y as f64], [at.x as f64, at.y as f64])
+    }
+
     /// Position (xz), yaw, speed forward, front wheel angle.
     #[func]
     fn state(&mut self) -> PackedFloat64Array {
