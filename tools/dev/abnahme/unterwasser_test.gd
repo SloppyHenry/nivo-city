@@ -79,6 +79,7 @@ func _run() -> void:
 			var on := Vector3(0, -eye.y, 0)
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	await _debug_and_fish(views)
+	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	if not _args.has("editor"):
 		await _gpu_above_below()
 		await _dive_and_switch()
@@ -129,6 +130,27 @@ func _debug_and_fish(views: Dictionary) -> void:
 		await RenderingServer.frame_post_draw
 		_sv().get_texture().get_image().save_png(
 			SHOTS % ("fischschwarm" + ("_editor" if _args.has("editor") else "") + _tag)
+		)
+
+
+## Camera stepped through the drawn surface: every height must show water from above or the
+## look from below, never neither (false colours mark the look).
+func _line_series(at: Vector3) -> void:
+	var s: WaterSample = WaterQuery.at(at)
+	var surf := s.level - WaterQuery.surface_drop()
+	var h := _cam.get_node("Unterwasser") as UnderwaterHaze
+	for dy: float in [0.05, 0.01, 0.0, -0.01, -0.05, -0.3]:
+		var eye := Vector3(at.x, surf + dy, at.z)
+		_cam.look_at_from_position(eye, eye + Vector3(0, -0.15, -1), Vector3.UP)
+		await _frames(20)
+		await RenderingServer.frame_post_draw
+		var name := "linie_%+d_cm%s" % [roundi(dy * 100.0), _tag]
+		_sv().get_texture().get_image().save_png(SHOTS % name)
+		print(
+			(
+				"UNTERWASSER LINIE %s pegel=%.3f gezeichnet=%.3f kamera=%.3f under=%.2f"
+				% [name, s.level, surf, eye.y, h.under]
+			)
 		)
 
 
