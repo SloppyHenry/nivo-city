@@ -76,15 +76,22 @@ static func date_text(play_seconds: float) -> String:
 	return "%s, %d. %s %d" % [WEEKDAYS[d["weekday"]], d["day"], MONTHS[d["month"] - 1], d["year"]]
 
 
-## Where the player is: inside a home or building, otherwise the city.
+## Where the player is: inside a home or building, otherwise the city or the name of the own map.
 static func place(spot: Dictionary) -> String:
 	var where: Variant = spot.get("ort")
 	if not where is Dictionary:
-		return CITY
+		return _map_name()
 	if ServerPlace.is_home(where):
 		return "Zuhause"
 	var stock := int((where as Dictionary).get("stock", 0))
 	return "Gebäude · %d. OG" % stock if stock > 0 else "Gebäude"
+
+
+static func _map_name() -> String:
+	if MapSource.active_dir.is_empty():
+		return CITY
+	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+	return CITY if map == null or map.map_name.is_empty() else map.map_name.left(24)
 
 
 ## The first [constant SLOTS] stacks of [param items] as {id, name, count}.

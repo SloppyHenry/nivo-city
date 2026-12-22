@@ -55,6 +55,14 @@ func test_date_place_and_slots() -> void:
 	assert_eq(HudInfo.date_text(0.0), "Di, 10. Dez. 2030")
 	assert_eq(HudInfo.date_text(180.0), "Mi, 11. Dez. 2030", "ab Mitternacht der nächste Tag")
 	assert_eq(HudInfo.place({}), HudInfo.CITY)
+	var own := MapData.new()
+	own.map_name = "Hafenstadt"
+	var dir_before := MapSource.active_dir
+	MapSource.active_dir = "user://karten/hud_test"
+	MapSource._cache[MapSource.active_dir] = own
+	assert_eq(HudInfo.place({}), "Hafenstadt", "eigene Karte zeigt ihren Namen")
+	MapSource._cache.erase(MapSource.active_dir)
+	MapSource.active_dir = dir_before
 	var items := []
 	for i: int in 10:
 		items.append({"id": "x%d" % i, "anzahl": i + 1})
