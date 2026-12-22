@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/wasser_probe_test.gd <args>
 ## Args: `neontal` (d, e instead of a-c), `ursache` (switch mist, streaks and ground off one by
 ## one), `messen` (GPU time per look), `spiel` (play mode),
+## `kurz` (only b or d, old against simple, fewer rounds),
 ## `fahrt` (ride along the river), `folge` (5 pictures 0.5 s apart at b), `bilder`.
 ## Pictures: .tmp/shots/wasser_probe/. Untyped (--script).
 
@@ -31,6 +32,8 @@ var _args: PackedStringArray
 var _bm: Node = null
 var _cam := Camera3D.new()
 var _views := {}
+var _looks: Array = LOOKS.keys()
+var _rounds := ROUNDS
 
 
 func _initialize() -> void:
@@ -66,6 +69,11 @@ func _run() -> void:
 	_sv().get_node("Scene3D").add_child(_cam)
 	_cam.make_current()
 	_views = Views.plan(_args.has("neontal"), _bm.get("terrain").field.waters.works.list)
+	if _args.has("kurz"):
+		var v := "d" if _args.has("neontal") else "b"
+		_views = {v: _views[v]}
+		_looks = ["vorher", "einfach"]
+		_rounds = 4
 	if _args.has("spiel"):
 		_bm.call("enter_play")
 		await _frames(240)
@@ -84,7 +92,7 @@ func _run() -> void:
 
 
 func _pictures() -> void:
-	for look: String in LOOKS:
+	for look: String in _looks:
 		_look(look)
 		for v: String in _views:
 			await _shot(v, "%s_%s%s" % [v, look, "_spiel" if _args.has("spiel") else ""])
@@ -170,8 +178,8 @@ func _measure() -> void:
 		await _frames(30)
 		var gpu := {}
 		var ms := {}
-		for r: int in ROUNDS:
-			for look: String in LOOKS:
+		for r: int in _rounds:
+			for look: String in _looks:
 				_look(look)
 				_sv().size = MEASURE_SIZE
 				await _frames(10)
@@ -182,7 +190,7 @@ func _measure() -> void:
 						RenderingServer.viewport_get_measured_render_time_gpu(rid)
 					)
 				ms.get_or_add(look, []).append((Time.get_ticks_usec() - t0) / 1000.0 / FRAMES)
-		for look: String in LOOKS:
+		for look: String in _looks:
 			var g: Array = gpu[look]
 			var m: Array = ms[look]
 			g.sort()
@@ -197,8 +205,9 @@ func _measure() -> void:
 
 
 func _load() -> String:
-	var f := FileAccess.open("/proc/loadavg", FileAccess.READ)
-	return f.get_line().get_slice(" ", 0) if f != null else "?"
+	var out := []
+	OS.execute("uptime", [], out)
+	return str(out[0]).get_slice("average", 1).trim_prefix("s").trim_prefix(":").strip_edges()
 
 
 func _look(look: String) -> void:
