@@ -52,3 +52,41 @@ func test_foreign_emission_stays_separate() -> void:
 	odd.emission = NeonPalette.NEON_YELLOW
 	_tri(mesh, odd)
 	assert_eq(FarMerger.merge(mesh).get_surface_count(), 2)
+
+
+func _part(mat: Material, painted: bool) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.BACK)
+	if painted:
+		st.set_color(NeonPalette.NEON_YELLOW)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]:
+		st.add_vertex(at)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	var out := MeshInstance3D.new()
+	out.mesh = mesh
+	return out
+
+
+## Panes share a material across parts with and without vertex colors: wall and panes both
+## survive flattening, and after the merge only the panes glow.
+func test_near_merge_keeps_wall_dark_and_panes_lit() -> void:
+	var wall := _flat(NeonPalette.NEON_PINK, 0.0)
+	var pane := _flat(NeonPalette.NEON_YELLOW, 2.0)
+	pane.vertex_color_use_as_albedo = true
+	for first: bool in [true, false]:
+		var root := Node3D.new()
+		root.add_child(_part(wall, true))
+		root.add_child(_part(pane, first))
+		root.add_child(_part(pane, not first))
+		var flat := GlbFlattener.flatten(root, PackedStringArray(), true)
+		root.free()
+		assert_eq(flat.get_surface_count(), 2, "Wand und Scheiben")
+		var out := SurfaceMerger.merge(flat)
+		assert_eq(out.get_surface_count(), 1)
+		var cols: PackedColorArray = out.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		assert_eq(cols.size(), 9)
+		assert_almost_eq(cols[0].a, 0.0, 0.01, "Wand leuchtet nicht")
+		for i: int in range(3, 9):
+			assert_almost_eq(cols[i].a, 2.0 / SurfaceMerger.ENERGY_SCALE, 0.01, "Scheibe")

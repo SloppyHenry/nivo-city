@@ -2,7 +2,7 @@ class_name SurfaceMerger
 extends RefCounted
 ## Merges all surfaces of a building's near mesh into one (one draw call per
 ## model and cell instead of 2–13). The emission strength sits in the vertex alpha
-## (energy / ENERGY_SCALE); the main surface has alpha 0.
+## (energy / ENERGY_SCALE); plain walls have 0.
 
 const ENERGY_SCALE := 4.0
 const SHADER_PATH := "res://src/world/assets/building_merged.gdshader"
@@ -22,10 +22,11 @@ static func merge(mesh: ArrayMesh) -> ArrayMesh:
 		ArrayMesh.ARRAY_INDEX: PackedInt32Array(),
 	}
 	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or mat.albedo_texture != null:
+		var mat := mesh.surface_get_material(i)
+		var std := mat as StandardMaterial3D
+		if mat != GlbFlattener.plain_material() and (std == null or std.albedo_texture != null):
 			return mesh
-		_append(out, mesh.surface_get_arrays(i), mat)
+		_append(out, mesh.surface_get_arrays(i), std)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	for k: int in out:
@@ -44,6 +45,7 @@ static func material() -> ShaderMaterial:
 	return _material
 
 
+## Appends a surface; [param mat] null = the plain surface with its colors per vertex.
 static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var all_v: PackedVector3Array = out[ArrayMesh.ARRAY_VERTEX]
@@ -52,13 +54,17 @@ static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 	var all_n: PackedVector3Array = out[ArrayMesh.ARRAY_NORMAL]
 	all_n.append_array(a[Mesh.ARRAY_NORMAL])
 	var cols: PackedColorArray = out[ArrayMesh.ARRAY_COLOR]
-	if a[Mesh.ARRAY_COLOR] != null and mat.vertex_color_use_as_albedo:
+	var lit: bool = mat != null and mat.emission_enabled
+	var painted: bool = mat == null or mat.vertex_color_use_as_albedo
+	if a[Mesh.ARRAY_COLOR] != null and painted and not lit:
 		var src: PackedColorArray = a[Mesh.ARRAY_COLOR]
 		for c: Color in src:
 			cols.append(Color(c.r, c.g, c.b, 0.0))
 	else:
-		var energy := mat.emission_energy_multiplier if mat.emission_enabled else 0.0
-		var col := Color(mat.albedo_color, energy / ENERGY_SCALE)
+		var energy := mat.emission_energy_multiplier if lit else 0.0
+		# Vertex colors reach the shader as they are: glow needs linear values to stay saturated.
+		var tone := mat.emission.srgb_to_linear() if lit else mat.albedo_color
+		var col := Color(tone, energy / ENERGY_SCALE)
 		for i: int in verts.size():
 			cols.append(col)
 	var idx: PackedInt32Array = out[ArrayMesh.ARRAY_INDEX]

@@ -253,18 +253,30 @@ static func _append_surface(
 	else:
 		for _i: int in verts.size():
 			out[Mesh.ARRAY_NORMAL].append(Vector3.UP)
+	_pad(out, offset, not uvs.is_empty(), fill.a >= 0.0 or not colors.is_empty())
 	out[Mesh.ARRAY_TEX_UV].append_array(uvs)
 	if fill.a >= 0.0:
 		for _i: int in verts.size():
 			out[Mesh.ARRAY_COLOR].append(fill)
 	else:
 		out[Mesh.ARRAY_COLOR].append_array(colors)
+	var uv: bool = not out[Mesh.ARRAY_TEX_UV].is_empty()
+	_pad(out, offset + verts.size(), uv, not out[Mesh.ARRAY_COLOR].is_empty())
 	if indices.is_empty():
 		for i: int in verts.size():
 			out[Mesh.ARRAY_INDEX].append(offset + i)
 	else:
 		for i: int in indices:
 			out[Mesh.ARRAY_INDEX].append(offset + i)
+
+
+## Surfaces of one bucket may differ in their columns: fills [param uv] and [param color]
+## with defaults up to [param count] vertices, else the engine rejects the whole surface.
+static func _pad(out: Array, count: int, uv: bool, color: bool) -> void:
+	if uv and out[Mesh.ARRAY_TEX_UV].size() < count:
+		out[Mesh.ARRAY_TEX_UV].resize(count)
+	while color and out[Mesh.ARRAY_COLOR].size() < count:
+		out[Mesh.ARRAY_COLOR].append(Color.WHITE)
 
 
 ## A typed array column; a missing column counts as empty.

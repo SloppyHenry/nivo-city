@@ -47,6 +47,7 @@ static func for_flat(model_key: String, catalog_entry: Dictionary) -> InteriorFl
 	m.floors = 1
 	m.floor_height = size.y
 	m.bounds = AABB(Vector3.ZERO, size)
+	m.inside = m.bounds
 	return m
 
 

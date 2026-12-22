@@ -4,5 +4,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 instance uniform float snow_keep = 1.0;
-#define SNOW_KEEP snow_keep
+// Clamped: a stray value would blow the cap up into beams.
+#define SNOW_KEEP clamp(snow_keep, 0.0, 1.0)
 #include "res://assets/shaders/snow_cap.gdshaderinc"

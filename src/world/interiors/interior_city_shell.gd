@@ -9,6 +9,8 @@ extends RefCounted
 ## Placements of a city MultiMesh ([CityBuildings]), so finding an instance needs no
 ## [method MultiMesh.get_instance_transform] (a read back from the GPU).
 const META_XFS := &"platzierungen"
+## Indices of the instances that are switched off right now (index -> true).
+const META_OFF := &"ausgeblendet"
 ## A hidden instance moves this far away (below the map).
 const AWAY := Vector3(0.0, -2000.0, 0.0)
 
@@ -46,6 +48,10 @@ func _find() -> void:
 	# Name matching in the engine: a script loop over all stacks cost about 7 ms.
 	for child: Node in _buildings.find_children(prefix + "*", "MultiMeshInstance3D", false, false):
 		_scan((child as MultiMeshInstance3D).multimesh, _xf)
+		# The snow caps hang under the near stage: left behind they float in the air.
+		for part: Node in child.get_children():
+			if part is MultiMeshInstance3D:
+				_scan((part as MultiMeshInstance3D).multimesh, _xf)
 	var islands: Array = _buildings.get(&"islands") if &"islands" in _buildings else []
 	for n: Variant in islands:
 		if is_instance_valid(n) and (n as Node3D).transform.origin.distance_to(_xf.origin) < 0.05:
@@ -65,8 +71,27 @@ func set_shown(on: bool) -> void:
 		if not on:
 			xf = Transform3D(Basis.from_scale(Vector3.ONE * 0.001), AWAY)
 		(h[0] as MultiMesh).set_instance_transform(int(h[1]), xf)
+		_note(h[0], int(h[1]), on)
 	for n: Node3D in _nodes:
 		n.visible = on
+
+
+## Remembers on [param mm] which instances are switched off.
+static func _note(mm: MultiMesh, index: int, on: bool) -> void:
+	var off: Dictionary = mm.get_meta(META_OFF, {})
+	if on:
+		off.erase(index)
+	else:
+		off[index] = true
+	mm.set_meta(META_OFF, off)
+
+
+## Switches off in [param to] what is off in [param from]: snow caps are built in the
+## background and may arrive while the player already stands inside.
+static func follow(from: MultiMesh, to: MultiMesh) -> void:
+	for index: int in from.get_meta(META_OFF, {}):
+		to.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), AWAY))
+		_note(to, index, false)
 
 
 func _scan(mm: MultiMesh, xf: Transform3D) -> void:

@@ -26,6 +26,8 @@ var floors := 1
 var _levels := 1
 ## Footprint box of the interior (model local).
 var bounds := AABB()
+## Box of the walkable inside; signs, canopies and door parts in front of the wall don't count.
+var inside := AABB()
 var floor_height := 3.0
 ## Cabin centers of the elevators (Godot local, y = 0).
 var lifts: Array[Vector3] = []
@@ -63,15 +65,9 @@ static func from_scene(
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
 	m._read_meta(GlbMeta.extras(root))
-	for mesh: ArrayMesh in InteriorMesh.all_meshes(root):
-		if not String(mesh.resource_name).ends_with("_fern"):
-			m.bounds = (
-				mesh.get_aabb()
-				if m.bounds.size == Vector3.ZERO
-				else m.bounds.merge(mesh.get_aabb())
-			)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
+	m.bounds = InteriorMesh.bounds_in(root, m._inner != null)
 	if m._inner == null and m._shell == null and not m.is_instance():
 		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
 		m._extra_s = [
@@ -85,6 +81,7 @@ static func from_scene(
 				m._ceiling = mesh
 			else:
 				m._extra.append(mesh)
+	m.inside = m._inner.get_aabb() if m._inner != null else m.bounds
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)

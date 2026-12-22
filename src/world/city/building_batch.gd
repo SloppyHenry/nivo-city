@@ -48,7 +48,9 @@ static func add(
 			near,
 			func(caps: ArrayMesh) -> void:
 				if caps != null and is_instance_valid(inst):
-					_add(inst, label + SCHNEE, caps, xfs)
+					InteriorCityShell.follow(
+						inst.multimesh, _add(inst, label + SCHNEE, caps, xfs).multimesh
+					)
 		)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)

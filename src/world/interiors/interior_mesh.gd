@@ -99,6 +99,30 @@ static func bounds_of(surfs: Array) -> AABB:
 	return out
 
 
+## Box around all meshes under [param root] except the far stage. [param placed]: the parts
+## sit at their nodes (revolving door, entrance trim); apartments draw every mesh at the origin.
+static func bounds_in(root: Node3D, placed: bool) -> AABB:
+	var out := AABB()
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh
+		if mesh == null or mesh.resource_name.ends_with("_fern"):
+			continue
+		var box := mesh.get_aabb()
+		if placed:
+			box = _place_in(root, node as Node3D) * box
+		out = box if out.size == Vector3.ZERO else out.merge(box)
+	return out
+
+
+## Transform of [param node] relative to [param root] (works outside the tree).
+static func _place_in(root: Node3D, node: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	while node != null and node != root:
+		xf = node.transform * xf
+		node = node.get_parent() as Node3D
+	return xf
+
+
 static func to_mesh(surfs: Array) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for surf: Array in surfs:

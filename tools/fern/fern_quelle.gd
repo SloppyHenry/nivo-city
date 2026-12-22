@@ -26,6 +26,9 @@ func _add_surface(a: Array, mat: Material) -> void:
 	if idx.is_empty():
 		idx = PackedInt32Array(range(verts.size()))
 	var std := mat as StandardMaterial3D
+	# Only the merged material keeps its glow in the vertex alpha; plain voxel walls have alpha 1.
+	var shader := (mat as ShaderMaterial).shader if mat is ShaderMaterial else null
+	var glow_in_alpha: bool = shader != null and shader.resource_path == SurfaceMerger.SHADER_PATH
 	var painted: bool = a[Mesh.ARRAY_COLOR] != null
 	if std != null:
 		painted = painted and std.vertex_color_use_as_albedo
@@ -34,7 +37,7 @@ func _add_surface(a: Array, mat: Material) -> void:
 		var energy := 0.0
 		if painted:
 			c = (a[Mesh.ARRAY_COLOR] as PackedColorArray)[idx[t]]
-			if std == null:
+			if glow_in_alpha:
 				energy = c.a * SurfaceMerger.ENERGY_SCALE
 		elif std != null:
 			c = std.albedo_color.srgb_to_linear()
