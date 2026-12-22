@@ -1,0 +1,98 @@
+class_name SeatPoint
+extends RefCounted
+## Seat and lying points of the furniture models: empty nodes `<teil>_sitz` / `<teil>_liege`,
+## numbered from 1 on pieces with several places. They lie on top of the cushion or mattress.
+## A piece takes one person, so the place nearest to its middle counts; it always faces the
+## front (-z), only the arms of corner sofas have turned places.
+
+const SEAT := "sitz"
+const BED := "liege"
+const MAX_PLACES := 8
+## The front edge is searched up to this far (m) from the point, in steps of [constant STEP];
+## there the cushion drops by more than [constant DROP]. Both shins ([constant KNEES] m beside
+## the middle) must clear it.
+const EDGE_MAX := 0.6
+const STEP := 0.02
+const DROP := 0.1
+const KNEES := 0.12
+
+static var _edges: Dictionary = {}
+
+
+## Point of [param kind] on [param piece] (catalogue id [param teil]) in the piece's space;
+## [constant Vector3.INF] if the model has none.
+static func of(piece: Node3D, teil: String, kind: String) -> Vector3:
+	var best := Vector3.INF
+	var best_d := INF
+	for node: Node3D in _places(piece, "%s_%s" % [teil, kind]):
+		var at := _local(node, piece)
+		var d := Vector2(at.x, at.z).length()
+		if d < best_d - 0.001:
+			best_d = d
+			best = at
+	return best
+
+
+## Distance (m) from the seat [param at] to the edge of the cushion towards [param way]
+## (piece space); INF if it goes on for more than [constant EDGE_MAX]. Measured once per model.
+static func edge(piece: Node3D, teil: String, at: Vector3, way: Vector3) -> float:
+	var key := "%s|%s" % [teil, way]
+	if not _edges.has(key):
+		_edges[key] = _measure_edge(piece, at, way)
+	return float(_edges[key])
+
+
+static func _measure_edge(piece: Node3D, at: Vector3, way: Vector3) -> float:
+	var solids: Array = []
+	for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var tris := mi.mesh.generate_triangle_mesh() if mi.mesh != null else null
+		if tris != null:
+			solids.append([tris, _frame(mi, piece).affine_inverse()])
+	var side := way.cross(Vector3.UP) * KNEES
+	var reach := 0.0
+	while reach < EDGE_MAX:
+		reach += STEP
+		var spot := at + way * reach
+		if not _carries(solids, spot + side) and not _carries(solids, spot - side):
+			return reach
+	return INF
+
+
+## Is there cushion at the height of [param spot]?
+static func _carries(solids: Array, spot: Vector3) -> bool:
+	for solid: Array in solids:
+		var to_mesh := solid[1] as Transform3D
+		var from := to_mesh * (spot + Vector3.UP * DROP)
+		var to := to_mesh * (spot + Vector3.DOWN * DROP)
+		if not (solid[0] as TriangleMesh).intersect_segment(from, to).is_empty():
+			return true
+	return false
+
+
+## On swivel chairs `<teil>_sitz` is the turning mesh itself and its point is `_sitz_1`.
+static func _places(piece: Node3D, stem: String) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for i: int in range(1, MAX_PLACES + 1):
+		var node := piece.find_child("%s_%d" % [stem, i], true, false) as Node3D
+		if node == null:
+			break
+		out.append(node)
+	var single := piece.find_child(stem, true, false) as Node3D
+	if out.is_empty() and single != null and not single is MeshInstance3D:
+		out.append(single)
+	return out
+
+
+static func _local(node: Node3D, piece: Node3D) -> Vector3:
+	return _frame(node, piece).origin
+
+
+## Transform of [param node] in the space of [param piece].
+static func _frame(node: Node3D, piece: Node3D) -> Transform3D:
+	var frame := Transform3D.IDENTITY
+	var up := node
+	while up != null and up != piece:
+		frame = up.transform * frame
+		up = up.get_parent() as Node3D
+	return frame
