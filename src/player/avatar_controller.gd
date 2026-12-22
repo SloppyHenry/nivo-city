@@ -50,7 +50,7 @@ var jump := AvatarJump.new()
 ## Wading, swimming and diving ([AvatarSwim]); keys {"down", "up", "jump"} of this frame.
 var swim := AvatarSwim.new()
 var swim_keys := {}
-var pose := SwimPose.new()
+var pose := SwimMotion.new()
 var last_position := Vector3.ZERO
 
 

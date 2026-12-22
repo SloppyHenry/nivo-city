@@ -68,6 +68,26 @@ static func line(a: Node3D) -> String:
 	)
 
 
+## Picture from the side once the figure shows [param clip] past [param pos] s; a check that it
+## does at all.
+static func clip_shot(test: Object, a: Node3D, clip: StringName, pos: float, name: String) -> void:
+	var cam: Camera3D = test.get("_cam")
+	cam.make_current()
+	var ok := false
+	for i: int in 120:
+		var at := a.global_position
+		cam.look_at_from_position(at + Vector3(3.6, 1.3, 1.0), at + Vector3(0, 0.6, 0), Vector3.UP)
+		var ap: AnimationPlayer = a.get("body").get("player")
+		if ap.current_animation == clip and ap.current_animation_position >= pos:
+			ok = true
+			break
+		await test.call("_frames", 1)
+	await RenderingServer.frame_post_draw
+	var view: SubViewport = test.call("_sv")
+	view.get_texture().get_image().save_png("res://.tmp/shots/schwimmen/%s.png" % name)
+	test.call("check", "%s: Clip %s" % [name, clip], ok, line(a))
+
+
 ## Into the water from [param from] facing [param yaw]: wade, swim, dive, come up, and back out
 ## the way it came (turned round). [param tag] names the pictures.
 static func swim_cycle(
@@ -98,7 +118,8 @@ static func swim_cycle(
 		press("vor", false, pad)
 		await test.call("_shot_play", a, "%s_schwimmen_spiel" % tag)
 	press("ab", true, pad)
-	await test.call("_frames", 90)
+	await clip_shot(test, a, &"Dive_Down", 0.45, "%s_abtauchen" % tag)
+	await test.call("_frames", 60)
 	test.call("check", "%s: tauchen" % tag, posture(a) == 3, line(a))
 	await test.call("_shot_side", a, "%s_tauchen" % tag)
 	await test.call("_shot_play", a, "%s_tauchen_spiel" % tag)
@@ -110,8 +131,14 @@ static func swim_cycle(
 			up = true
 			break
 	test.call("check", "%s: taucht von selbst auf" % tag, up, line(a))
+	await clip_shot(test, a, &"Dive_Up", 0.6, "%s_auftauchen" % tag)
 	a.call("place", Vector2(a.position.x, a.position.z), yaw + PI)
 	a.get("camera").call("reset_behind", yaw + PI)
+	var climbs := func(n: Node3D) -> bool:
+		return n.get("swim").call("is_climbing") or posture(n) == 0
+	await walk(test, a, pad, 40.0, climbs)
+	if a.get("swim").call("is_climbing"):
+		await clip_shot(test, a, &"Climb_Out", 0.3, "%s_hochziehen" % tag)
 	var out: bool = await walk(test, a, pad, 40.0, func(n: Node3D) -> bool: return posture(n) == 0)
 	test.call("check", "%s: Ausstieg" % tag, out, line(a) + " ufer_y=%.2f" % a.position.y)
 	if out and not wade:

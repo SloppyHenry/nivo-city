@@ -7,18 +7,27 @@ extends RefCounted
 ## How quickly the shown height follows (1/s).
 const RATE := 8.0
 
+## Up to this speed (m/s) another swimmer may only be drifting with the flow.
+const DRIFT := 0.65
+## Reported rise (m) from one report to the next that means pulling up an edge, and how far
+## above the swimming height it counts.
+const CLIMB_RISE := 0.05
+const CLIMB_ABOVE := 0.2
+
 ## Reported posture ([enum AvatarSwim.Posture]); -1 = not reported.
 var posture := -1
 ## Reported height of the feet; NAN = not reported.
 var reported_y := NAN
 ## Posture shown now.
 var shown: int = AvatarSwim.Posture.DRY
-var _pose := SwimPose.new()
+var _pose := SwimMotion.new()
+var _rising := false
 var _y := NAN
 var _water := WaterSample.new()
 
 
 func report(p_posture: int, y: float) -> void:
+	_rising = p_posture >= AvatarSwim.Posture.WADE and y > reported_y + CLIMB_RISE
 	posture = p_posture
 	reported_y = y
 
@@ -44,16 +53,24 @@ func height(at: Vector3, delta: float, road: RoadHeight) -> float:
 	return _y
 
 
-## Tilts the body of [param figure] for the shown posture and lists it among the bodies in
+## Water clip of [param body] for the shown posture; lists [param figure] among the bodies in
 ## the water ([member WaterQuery.bodies]).
-func pose(figure: Node3D, body: Node3D, speed: float, delta: float) -> void:
-	if body != null and (shown >= AvatarSwim.Posture.SWIM or _pose.tilt != 0.0):
-		_pose.update(body, shown, speed, 0.0, delta)
+func pose(figure: Node3D, body: Avatar, speed: float, delta: float) -> void:
 	var w := _water
+	if body != null:
+		var own := speed if speed > DRIFT or shown == AvatarSwim.Posture.WADE else 0.0
+		_pose.update(body.motion, shown, own, w.depth, _climbs(), delta)
 	var deep := w.immersion(figure.position.y) if shown != AvatarSwim.Posture.DRY else 0.0
 	var under := shown == AvatarSwim.Posture.DIVE and figure.position.y + 1.7 < w.level
 	var vel := Vector3(0.0, 0.0, speed).rotated(Vector3.UP, figure.rotation.y)
 	WaterQuery.bodies.report(figure, figure.position, vel, deep, w.level, under)
+
+
+## Pulling up an edge is not reported: the feet rise above the swimming height.
+func _climbs() -> bool:
+	if not _rising or shown < AvatarSwim.Posture.SWIM:
+		return false
+	return not _water.wet() or reported_y > _water.level - AvatarSwim.FLOAT + CLIMB_ABOVE
 
 
 static func _on_bridge(road: RoadHeight, at: Vector3, w: WaterSample) -> bool:

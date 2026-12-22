@@ -42,8 +42,10 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 		vel = (c.position - c.last_position) / delta
 	WaterQuery.bodies.report(c, c.position, vel, feet_depth, w.level, under)
 	if c.body != null:
-		if swim.is_swimming() or c.pose.tilt != 0.0:
-			c.pose.update(c.body, swim.posture, Vector2(vel.x, vel.z).length(), vel.y, delta)
+		# Drifting along is not swimming: without a wish the figure treads water.
+		var speed := Vector2(vel.x, vel.z).length() if dir.length() > 0.1 else 0.0
+		var climbing := swim.is_climbing()
+		c.pose.update(c.body.motion, swim.posture, speed, w.depth, climbing, delta)
 		if c.body.footsteps != null:
 			c.body.footsteps.process_mode = (
 				Node.PROCESS_MODE_DISABLED if swim.is_swimming() else Node.PROCESS_MODE_INHERIT
