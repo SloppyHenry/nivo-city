@@ -13,7 +13,7 @@ const LOOK_S := 0.15
 ## A swimmer throws small drops this often (s), from this depth (m) and speed (m/s) on.
 const STROKE_S := 0.6
 const STROKE_DEEP := 0.7
-const STROKE_SPEED := 0.6
+const STROKE_SPEED := 0.3
 ## Only near the camera (m).
 const REACH := 45.0
 
@@ -116,13 +116,14 @@ func _process(delta: float) -> void:
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
 		if e.body is PlayerCar or e.under or e.immersion < STROKE_DEEP:
 			continue
-		if Vector2(e.velocity.x, e.velocity.z).length() < STROKE_SPEED:
+		var v := Vector2(e.velocity.x, e.velocity.z).length()
+		if v < STROKE_SPEED:
 			continue
 		var id := e.body.get_instance_id()
 		seen[id] = true
 		var t := float(_strokes.get(id, randf() * STROKE_S)) - LOOK_S
 		if t <= 0.0:
-			t = STROKE_S
+			t = WaveSources.stroke_period(v)
 			var side := Vector3(e.velocity.z, 0.0, -e.velocity.x).normalized() * 0.35
 			side *= 1.0 if randf() < 0.5 else -1.0
 			splash(Vector3(e.pos.x, e.level, e.pos.z) + side, 0.12, 0.35)

@@ -12,7 +12,6 @@ const LOOK_S := 0.1
 ## Shallower than this (m) is wading, deeper swimming.
 const WADE_DEEP := 0.9
 const STEP_M := 0.75
-const STROKE_S := 0.6
 
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next := 0
@@ -77,7 +76,7 @@ func _process(delta: float) -> void:
 	var seen := {}
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
 		var v := Vector2(e.velocity.x, e.velocity.z).length()
-		if e.under or v < 0.4:
+		if e.under or v < 0.3:
 			continue
 		var id := e.body.get_instance_id()
 		seen[id] = true
@@ -100,4 +99,4 @@ func _sound_of(e: WaterOccupants.Entry, v: float) -> float:
 		play(WaterTones.Kind.WADE, at, clampf(0.2 + v * 0.1, 0.2, 0.6))
 		return clampf(STEP_M / v, 0.3, 0.9)
 	play(WaterTones.Kind.STROKE, at, 0.35)
-	return STROKE_S
+	return WaveSources.stroke_period(v)

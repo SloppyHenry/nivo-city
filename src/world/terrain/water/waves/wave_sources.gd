@@ -44,6 +44,11 @@ func _init() -> void:
 	b.dived.connect(_on_dived)
 
 
+## Time between two arm strokes (s) at swimming speed [param v] (m/s), as the crawl clip plays.
+static func stroke_period(v: float) -> float:
+	return 0.6 / clampf(v / 1.2, 0.6, 2.2)
+
+
 static func size_of(body: Object) -> float:
 	if body == null:
 		return 1.0
