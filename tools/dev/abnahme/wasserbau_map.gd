@@ -14,6 +14,8 @@ const LAKE := Rect2(100.0, -260.0, 320.0, 240.0)
 ## Valley of the dam (north of this z the river runs between hills).
 const VALLEY_Z := 200.0
 const DAM_Z := 420.0
+## Slope of the valley floor upstream of the dam.
+const RISE := 0.08
 
 
 ## Creates and saves the map; returns its folder. Empty without the native library.
@@ -28,9 +30,10 @@ static func create() -> String:
 			if LAKE.has_point(c):
 				lake.append(f.idx(ix, iz))
 	f.waters.add_lake(f, LAKE.get_center(), LAKE_LEVEL, lake)
+	# Flows south: from the head of the valley (rising floor) past the dam into the plain.
 	var r := PackedFloat32Array()
-	for z: float in [-700.0, -350.0, 0.0, 350.0, 700.0]:
-		r.append_array(PackedFloat32Array([RIVER_X, z, 26.0, 2.5, RIVER_LEVEL]))
+	for z: float in [700.0, 560.0, DAM_Z, 350.0, 0.0, -350.0, -700.0]:
+		r.append_array(PackedFloat32Array([RIVER_X, z, 26.0, 2.5, RIVER_LEVEL + _rise(z)]))
 	f.waters.add_river(r)
 	for w: Dictionary in works(f):
 		f.waters.works.add(w)
@@ -65,6 +68,11 @@ static func works(f: HeightField) -> Array:
 	return out.filter(func(w: Dictionary) -> bool: return not w.is_empty())
 
 
+## Rise of the valley floor upstream of the dam (closes the valley, so the dam holds a lake).
+static func _rise(z: float) -> float:
+	return maxf(0.0, z - DAM_Z - 20.0) * RISE
+
+
 ## Ground: flat land, shallow lake bed, river valley in the north.
 static func _height(c: Vector2) -> float:
 	if LAKE.has_point(c):
@@ -85,6 +93,7 @@ static func _height(c: Vector2) -> float:
 		h = maxf(h, GROUND + clampf((LAKE.position.x - c.x - 2.0) * 0.7, 0.0, 14.0))
 	# Trench of the river, so its natural ground is lower than the banks.
 	h = lerpf(-1.5, h, smoothstep(8.0, 20.0, absf(c.x - RIVER_X)))
+	h += _rise(c.y)
 	if c.y > VALLEY_Z:
 		var rise := smoothstep(VALLEY_Z, VALLEY_Z + 80.0, c.y)
 		h += rise * minf(30.0, maxf(0.0, absf(c.x - RIVER_X) - 25.0) * 0.4)

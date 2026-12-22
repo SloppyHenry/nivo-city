@@ -46,6 +46,10 @@ func _run() -> void:
 		kinds.has("becken") and kinds.has("mauer") and kinds.has("staumauer"),
 		str(kinds)
 	)
+	var dam := _work("staumauer")
+	var lake: PackedInt32Array = dam.get("zellen", PackedInt32Array())
+	print("WASSERBILD MESSUNG stausee_zellen=%d pegel=%.1f" % [lake.size(), dam.get("pegel", 0.0)])
+	_check("Stausee gefüllt", lake.size() > 50, str(lake.size()))
 	var fr: Vector2i = Front.check(f)
 	_check("kein Gelände vor der Mauerfront", fr.x > 100 and fr.y == 0, "%d/%d" % [fr.y, fr.x])
 	_check_glow()
@@ -167,7 +171,9 @@ func _dam() -> void:
 	var g := f.height_at(eye.x, eye.y) - TerrainMesh.SINK
 	await _shot("3_ueberlauf", _v(eye, g + 3.0), _v(mid, y - 4.0))
 	var walk := mid - down * WorksMesh.DAM_TOP * 0.25 + d * 40.0
-	await _shot("4_dammkrone", _v(walk, y + 1.7), _v(walk - d * 30.0, y + 1.0))
+	# Along the crest, turned a little towards the lake (opposite the air side).
+	var ahead := walk - d * 30.0 - down * 14.0
+	await _shot("4_dammkrone", _v(walk, y + 1.7), _v(ahead, y - 0.5))
 
 
 ## Growth brush (meadow: rock and reed among it) along the west shore of the lake, seen from
