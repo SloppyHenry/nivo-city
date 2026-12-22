@@ -31,7 +31,8 @@ const OTHER: Array[String] = [
 	"hud",
 	"alles_sim",
 	"halbe_aufloesung",
-	"bild3d"
+	"bild3d",
+	"verdeckung"
 ]
 
 var _scene: Node
@@ -91,6 +92,8 @@ func _set_other(part: String, off: bool) -> void:
 			_swap(_sv, &"size", _sv.size / 2, off)
 		"bild3d":
 			_swap(_sv, &"render_target_update_mode", SubViewport.UPDATE_DISABLED, off)
+		"verdeckung":
+			_swap(_sv, &"use_occlusion_culling", false, off)
 		_:
 			printerr("COST unknown part ", part)
 
