@@ -1,0 +1,95 @@
+extends "res://tests/test_case.gd"
+## Occluders of the city houses: solid cores, left out where someone looks into a house.
+
+const KEY := "test/house"
+
+var _nodes: Array[Node] = []
+
+
+func before_each() -> void:
+	BuildingAssets._cache[KEY] = {
+		"cores": PackedVector3Array([Vector3(-4, 0, -3), Vector3(4, 9, 3)])
+	}
+
+
+func after_each() -> void:
+	BuildingAssets._cache.erase(KEY)
+	for n: Node in _nodes:
+		if is_instance_valid(n):
+			n.free()
+	_nodes.clear()
+
+
+func _add(node: Node) -> Node:
+	_nodes.append(node)
+	return node
+
+
+func _stack() -> HouseOccluder:
+	var xfs: Array[Transform3D] = [
+		Transform3D(Basis(), Vector3.ZERO), Transform3D(Basis(), Vector3(40, 2, 0))
+	]
+	return _add(HouseOccluder.of("a", KEY, xfs)) as HouseOccluder
+
+
+func _corners(node: HouseOccluder) -> PackedVector3Array:
+	if node.occluder == null:
+		return PackedVector3Array()
+	return (node.occluder as ArrayOccluder3D).vertices
+
+
+func test_every_house_hides_what_is_behind() -> void:
+	var node := _stack()
+	assert_eq(_corners(node).size(), 16)
+	assert_true(_corners(node).has(Vector3(44, 11, 3)))
+
+
+func test_house_someone_looks_into_is_left_out() -> void:
+	var node := _stack()
+	var room := _add(Node3D.new())
+	var area := AABB(Vector3(-2, 0, -2), Vector3(4, 4, 4))
+	HouseOccluder.open(room, area)
+	HouseOccluder.open(room, area)
+	assert_eq(_corners(node).size(), 8)
+	assert_false(_corners(node).has(Vector3(4, 9, 3)))
+	assert_eq(_corners(_stack()).size(), 8, "a rebuilt stack knows the open house")
+	HouseOccluder.close(room)
+	assert_eq(_corners(node).size(), 16)
+
+
+func test_all_open_leaves_nothing() -> void:
+	var node := _stack()
+	var who := RefCounted.new()
+	HouseOccluder.open(who, AABB(Vector3(-50, 0, -50), Vector3(200, 20, 100)))
+	assert_true(node.occluder == null)
+	HouseOccluder.close(who)
+	assert_eq(_corners(node).size(), 16)
+
+
+func test_no_cores_no_occluder() -> void:
+	BuildingAssets._cache[KEY] = {}
+	assert_true(HouseOccluder.of("a", KEY, [] as Array[Transform3D]) == null)
+
+
+func test_cores_of_real_houses_stay_inside() -> void:
+	var with := 0
+	var houses := 0
+	for key: String in BuildingMeta.keys():
+		var box := BuildingAssets.aabb(key)
+		if minf(box.size.x, minf(box.size.y, box.size.z)) < 6.0 or BuildingBatch.is_plant(key):
+			continue
+		houses += 1
+		var cores := BuildingAssets.cores(key)
+		with += int(not cores.is_empty())
+		var shell := BuildingAssets.near_mesh(key).get_aabb()
+		for c: Vector3 in cores:
+			c.y = maxf(c.y, shell.position.y)  # what lies below the ground hides nothing
+			assert_true(shell.grow(0.01).has_point(c), "%s: %s outside %s" % [key, c, shell])
+	print("houses with cores: %d of %d" % [with, houses])
+	assert_true(with > houses / 2, "only %d of %d houses have cores" % [with, houses])
+
+
+func test_small_models_get_none() -> void:
+	var small := BoxMesh.new()
+	small.size = Vector3(2, 12, 10)
+	assert_true(HouseOccluder.bake(small, small).is_empty())

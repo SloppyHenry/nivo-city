@@ -35,6 +35,9 @@ func hide(p: GlbPlacement) -> void:
 					i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), xf.origin)
 				)
 	_hidden[p] = rec
+	var key := "%s/%s" % [p.group, p.model]
+	if BuildingAssets.exists(key):
+		HouseOccluder.open(p, p.transform * BuildingAssets.aabb(key))
 
 
 ## Hides [p] again after its stack was rebuilt (old references are invalid).
@@ -45,6 +48,7 @@ func rebind(p: GlbPlacement) -> void:
 
 
 func show(p: GlbPlacement) -> void:
+	HouseOccluder.close(p)
 	for r: Array in _hidden.get(p, []):
 		(r[0] as MultiMesh).set_instance_transform(int(r[1]), r[2])
 	_hidden.erase(p)

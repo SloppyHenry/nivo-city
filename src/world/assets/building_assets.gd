@@ -167,6 +167,7 @@ static func _load(key: String) -> Dictionary:
 		"foot": raw.foot,
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
+		"cores": raw.cores,
 	}
 
 
@@ -174,6 +175,11 @@ static func _load(key: String) -> Dictionary:
 static func clear_cache() -> void:
 	_cache.clear()
 	_tints.clear()
+
+
+## Boxes inside the shell for [HouseOccluder]: low corner, high corner, low corner ...
+static func cores(key: String) -> PackedVector3Array:
+	return _entry(key).get("cores", PackedVector3Array())
 
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
@@ -201,9 +207,10 @@ static func _raw(key: String) -> BuildingMeshCache:
 		out.far = FarMerger.merge(far)
 	out.far = FarMatch.stage(key, out.near, out.mid, out.far)
 	out.lod = GlbMeta.lod(root)
-	out.foot = _footprint(root)
+	out.foot = GlbMeta.footprint(root)
 	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
-	out.anchor = _anchor(root)
+	out.anchor = GlbMeta.anchor(root)
+	out.cores = HouseOccluder.bake(GlbFlattener.flatten(root, SKIP, true, lang), out.far)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
 	return out
@@ -216,30 +223,6 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 		return null
 	brighten_windows(mid, key)
 	return MeshLods.auto(SurfaceMerger.merge(mid))
-
-
-static func _footprint(root: Node) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var raw: Variant = _json(root, &"grundriss_json")
-	if raw is Array:
-		for v: Variant in raw:
-			out.append(Vector2(float(v[0]), float(v[1])))
-	return out
-
-
-static func _anchor(root: Node) -> Variant:
-	var raw: Variant = _json(root, &"spitze_anschluss_json")
-	if not raw is Dictionary:
-		return null
-	var d: Dictionary = raw
-	return Vector3(float(d["x_m"]), float(d["z_m"]), -float(d["y_m"]))
-
-
-## Extra [key] as JSON; null if the GLB doesn't have it.
-static func _json(root: Node, key: StringName) -> Variant:
-	if not GlbMeta.extras(root).has(key):
-		return null
-	return GlbMeta.json_extra(root, key)
 
 
 ## Window light bright and opaque: otherwise near is much darker than the far texture

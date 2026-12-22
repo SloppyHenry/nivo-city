@@ -22,7 +22,15 @@ const PLANT_PART := 80.0
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
 static func names(label: String) -> PackedStringArray:
-	return [label, label + FERN, label + SCHATTEN, label + MITTE, label + DREHTUER, label + TUEREN]
+	return [
+		label,
+		label + FERN,
+		label + SCHATTEN,
+		label + MITTE,
+		label + DREHTUER,
+		label + TUEREN,
+		label + HouseOccluder.SUFFIX
+	]
 
 
 ## Adds the near ([param far] false) or far half of [param batch] ("group/model@zx,zz")
@@ -66,6 +74,9 @@ static func add(
 	if not Engine.is_editor_hint():
 		_add_doors(city, label + DREHTUER, key, xfs)
 		_add_leaves(city, label + TUEREN, key, xfs)
+		var occluder := HouseOccluder.of(label, key, xfs)
+		if occluder != null:
+			city.add_child(occluder)
 
 
 ## Sliding entrance door leaves of the stack (only for models that have them).

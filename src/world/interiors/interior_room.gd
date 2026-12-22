@@ -71,6 +71,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		_floor_node.add_child(_light(l))
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
+	HouseOccluder.open(self, global_transform * m.bounds)
 	_place_lifts()
 	stats = {
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
