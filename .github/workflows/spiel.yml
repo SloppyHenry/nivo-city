@@ -24,13 +24,22 @@ jobs:
   # or a list compiled into it changed; the Linux library is built by "pruefen" anyway.
   umfang:
     runs-on: ubuntu-latest
-    outputs: { native: "${{ steps.diff.outputs.native }}" }
+    outputs:
+      native: "${{ steps.diff.outputs.native }}"
+      systems: "${{ steps.diff.outputs.systems }}"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0, filter: "blob:none", sparse-checkout: .github }
       - id: diff
         env: { BASE: "${{ github.event.pull_request.base.sha || github.event.before }}" }
         run: |
+          windows='{"os":"windows-latest","target":"x86_64-pc-windows-msvc","out":"nivo_city_native.dll","lib":"nivo_city_native.dll"}'
+          # Both macOS targets on one runner. Packages only: GitHub is often out of macOS runners
+          # and drops the job after 15 minutes, which turned pushes to main red.
+          macos='{"os":"macos-latest","target":"aarch64-apple-darwin x86_64-apple-darwin","out":"arm64.dylib x86_64.dylib","lib":"libnivo_city_native.dylib","name":"apple-darwin"}'
+          systems="[$windows]"
+          [[ "$GITHUB_REF" == refs/tags/* || "$GITHUB_EVENT_NAME" == workflow_dispatch ]] && systems="[$windows,$macos]"
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
           native=true
           if [[ "$GITHUB_REF" != refs/tags/* && "$GITHUB_EVENT_NAME" != workflow_dispatch ]] &&
             files=$(git diff --name-only "$BASE" HEAD -- native resources/musik resources/interiors .github) &&
@@ -74,10 +83,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       matrix:
-        include:
-          - { os: windows-latest, target: x86_64-pc-windows-msvc, out: nivo_city_native.dll, lib: nivo_city_native.dll }
-          # Both macOS targets on one runner: arm64 runners are often short, one job waits once.
-          - { os: macos-latest, target: aarch64-apple-darwin x86_64-apple-darwin, out: arm64.dylib x86_64.dylib, lib: libnivo_city_native.dylib, name: apple-darwin }
+        include: ${{ fromJSON(needs.umfang.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
