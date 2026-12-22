@@ -54,6 +54,7 @@ Y is the special action, Start pauses.**
 | D-pad ↑ | chat (multiplayer) | | |
 | D-pad ← / → / ↓ | orders (J) / inventory (I) / map (M) | | |
 | RB | shift mini-game (K) | | |
+| LB | – | next radio station (at home) | next radio station |
 
 ### In an open HUD window (`PadHud`)
 

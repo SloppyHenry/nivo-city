@@ -171,7 +171,7 @@ func _physics_process(_delta: float) -> void:
 		_next_scan = Time.get_ticks_msec() + SCAN_MS
 		scan_city()
 	var avatar := _modes.avatar if _modes != null else null
-	if avatar != _avatar:
+	if not is_same(avatar, _avatar):  # `!=` takes a freed figure (now in a car) for null
 		_attach(avatar)
 	if _avatar == null:
 		RevolvingDoors.focus = Vector3(INF, INF, INF)

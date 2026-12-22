@@ -151,7 +151,7 @@ func test_v2_head_screen_uvs() -> void:
 		scene.free()
 
 
-## Headphones rebuild the head; the face must follow to the new mesh.
+## Headphones must not cost the head its face.
 func test_face_survives_headphones() -> void:
 	var fig := Avatar.new()
 	var cfg := AvatarConfig.new()
@@ -159,7 +159,7 @@ func test_face_survives_headphones() -> void:
 	fig.apply(cfg)
 	fig.set_headphones(true)
 	var mi: MeshInstance3D = fig._v2_rig.head_mesh
-	assert_eq(fig.face._mesh, mi, "Gesicht am neuen Kopf")
+	assert_eq(fig.face._mesh, mi, "Gesicht am Kopf")
 	assert_eq(mi.get_instance_shader_parameter("zelle"), MonitorFace.CELLS.find("cool"))
 	fig.free()
 
@@ -251,3 +251,21 @@ func test_height_is_capped() -> void:
 	var small := AvatarConfig.new()
 	small.height = 1.0
 	assert_almost_eq(V2Rig.height_m(small), V2Rig.BASE_HEIGHT_M, 0.001)
+
+
+## Headphones for music sit on every monitor head besides the own hat ([AvatarHeadphones]).
+func test_headphones_fit_every_head_and_keep_the_hat() -> void:
+	for head: String in V2Mapping.anker()["koepfe"]:
+		var cfg := AvatarConfig.new()
+		cfg.parts["kopf"] = head
+		cfg.parts["kopfbedeckung"] = "cap"
+		var avatar := Avatar.new()
+		(Engine.get_main_loop() as SceneTree).root.add_child(avatar)
+		avatar.apply(cfg)
+		avatar.headphones.wear(true, false)
+		var holder := avatar.find_child("HeadHolder", true, false)
+		assert_true(holder.has_node("Headphones") and holder.has_node("Hat"), "both on " + head)
+		avatar.headphones.wear(false, false)
+		assert_false(holder.has_node("Headphones"), "off again on " + head)
+		assert_true(holder.has_node("Hat"), "hat stays on " + head)
+		avatar.queue_free()

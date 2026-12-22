@@ -17,6 +17,8 @@ var handy: Dictionary = {}
 var musik: Dictionary = {}
 ## Where the last `musik_stand` was made for ([method MusicDesk.place_of]). Not saved.
 var music_place: String = ""
+## Whether others see headphones on the figure ([method MusicDesk.stand]). Not saved.
+var headphones_worn: bool = false
 ## Wall clock (ms) at which the running track ends, 0 = nothing due ([MusicClock]). Not saved.
 var music_due_ms: int = 0
 ## Messages ([PhoneRules]); saved with the world, never part of the game state.

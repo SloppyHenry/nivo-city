@@ -50,7 +50,7 @@ func _init() -> void:
 ## Builds (or rebuilds) the avatar from [param cfg].
 func apply(cfg: AvatarConfig) -> void:
 	config = cfg
-	var body_rebuilt := _v2_rig.apply(_shown(cfg))
+	var body_rebuilt := _v2_rig.apply(cfg)
 	skeleton = _v2_rig.skeleton
 	player = _v2_rig.player
 	if body_rebuilt:
@@ -70,23 +70,13 @@ func _bind_face() -> void:
 		face.detach()
 
 
-## Shows headphones on the head instead of the own headwear, or the own headwear again.
+## Shows headphones on the head, besides the own headwear; the head itself stays.
 func set_headphones(on: bool) -> void:
 	if on == _headphones_on:
 		return
 	_headphones_on = on
 	if config != null:
-		_v2_rig.apply(_shown(config))
-		_bind_face()
-
-
-## [param cfg] with headphones as headwear while they are on.
-func _shown(cfg: AvatarConfig) -> AvatarConfig:
-	if not _headphones_on:
-		return cfg
-	var out := AvatarConfig.from_dict(cfg.to_dict())
-	out.parts["kopfbedeckung"] = "kopfhoerer"
-	return out
+		_v2_rig.set_headphones(on, config)
 
 
 ## Plays the matching reaction to a change in [param slot].
