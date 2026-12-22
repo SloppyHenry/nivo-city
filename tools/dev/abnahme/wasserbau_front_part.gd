@@ -28,11 +28,19 @@ static func check(f: HeightField) -> Vector2i:
 				if bad <= 3:
 					print(
 						(
-							"WASSERBAU MESSUNG front %s %.1f über %.1f bei %s"
-							% [w["art"], top, w["pegel"], q]
+							"WASSERBAU MESSUNG front %s %.1f über %.1f bei %s, Ende %.1f m, Punkte %s"
+							% [w["art"], top, w["pegel"], q, _to_end(w, q), w["punkte"]]
 						)
 					)
 	return Vector2i(n, bad)
+
+
+## Distance from [param q] to the nearer free end of the line of [param w] (INF for basins).
+static func _to_end(w: Dictionary, q: Vector2) -> float:
+	var pts: PackedVector2Array = w["punkte"]
+	if str(w["art"]) == "becken":
+		return INF
+	return minf(q.distance_to(pts[0]), q.distance_to(pts[pts.size() - 1]))
 
 
 static func _samples(w: Dictionary) -> PackedVector2Array:

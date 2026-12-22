@@ -176,40 +176,37 @@ func _growth() -> void:
 	var green: Object = _bm.get("houses").green
 	green.set("preset", "wiese")
 	var n := 0
-	for z: float in [-180.0, -150.0, -120.0]:
+	for z: float in [-160.0, -140.0, -125.0, -110.0]:
 		n += GrowthBrush.fill(green, Vector2(WasserbauMap.LAKE.position.x, z), 16.0)
 	var keys := {}
 	for o: Dictionary in green.get("actions").map.greenery_objects:
 		keys[str(o["key"])] = int(keys.get(str(o["key"]), 0)) + 1
 	print("WASSERBILD MESSUNG bewuchs_modelle=%s" % keys)
-	var reed := []
-	var rock := Vector2.INF
+	var reed: Array[Vector2] = []
+	var rocks: Array[Vector2] = []
 	var f: HeightField = _t().field
 	for o: Dictionary in green.get("actions").map.greenery_objects:
 		var p := Vector2(float(o["x"]), float(o["z"]))
 		if str(o["key"]).contains("schilf") and f.is_water_at(p.x, p.y):
 			reed.append(p)
-		if (
-			str(o["key"]).contains("fels")
-			and p.distance_to(Vector2(100, -125)) < rock.distance_to(Vector2(100, -125))
-		):
-			rock = p
-	print("WASSERBILD MESSUNG bewuchs=%d schilf_im_wasser=%d fels=%s" % [n, reed.size(), rock])
-	_check("Schilf im Flachwasser und Fels", reed.size() > 0 and rock != Vector2.INF)
-	print("WASSERBILD MESSUNG schilf_orte=%s" % [reed.slice(0, 4)])
-	reed.sort_custom(
-		func(a: Vector2, b: Vector2) -> bool: return a.distance_to(rock) < b.distance_to(rock)
-	)
+		if str(o["key"]).contains("fels"):
+			rocks.append(p)
+	print("WASSERBILD MESSUNG bewuchs=%d schilf_im_wasser=%s fels=%s" % [n, reed, rocks])
+	_check("Schilf im Flachwasser und Fels", not reed.is_empty() and not rocks.is_empty())
 	await _idle()
 	await _frames(20)
-	var at: Vector2 = (
-		reed[0] if not reed.is_empty() else Vector2(WasserbauMap.LAKE.position.x, -150)
-	)
-	if rock != Vector2.INF:
-		at = (at + rock) * 0.5
+	# Closest pair of reed and rock, seen from the water 8 m off.
+	var at := Vector2(WasserbauMap.LAKE.position.x, -130.0)
+	var best := INF
+	for a: Vector2 in reed:
+		for b: Vector2 in rocks:
+			if a.distance_to(b) < best:
+				best = a.distance_to(b)
+				at = (a + b) * 0.5
+	print("WASSERBILD MESSUNG bild5_ziel=%s abstand_schilf_fels=%.1f" % [at, best])
 	var y := WasserbauMap.LAKE_LEVEL - TerrainMesh.SINK
-	var eye := _v(at + Vector2(13.0, 6.0), y + 3.0)
-	await _shot("5_fels_schilf", eye, _v(at + Vector2(-2.0, 0.0), y + 1.0))
+	var eye := _v(at + Vector2(7.0, -4.0), y + 2.0)
+	await _shot("5_fels_schilf", eye, _v(at, y + 0.4))
 
 
 ## Picture of the 3D view from [param eye] towards [param at] with a camera of its own.

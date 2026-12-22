@@ -10,7 +10,7 @@ const SNOW_FROM := 0.4
 const INTERVAL := 2.0
 ## Emission of the glowing edge (materials named `glow`) is scaled by this factor so the line
 ## stays cyan near the camera instead of burning out to white. Colour stays as modelled.
-const GLOW_DIM := 0.4
+const GLOW_DIM := 0.15
 
 ## Dimmed copies per model file: {path: {original material: copy}}, made once and shared by
 ## all instances, so the imported materials (maybe used elsewhere) stay untouched.
