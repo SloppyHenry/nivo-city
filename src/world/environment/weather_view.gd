@@ -72,12 +72,17 @@ var _calm := false
 var _trails := SnowTrails.new()
 var _cool := -1.0
 var _shelter := SnowShelter.new()
+## Waves, drops and sounds of bodies in the water ([WaveField]).
+var waves := WaveField.new()
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_child(_trails)
 	add_child(_shelter)
+	add_child(waves)
+	add_child(WaterSplash.new())
+	add_child(WaterSounds.new())
 	if Engine.has_meta(&"weather_forced"):
 		forced = str(Engine.get_meta(&"weather_forced"))
 	var world_env := get_parent() as WorldEnvironment
