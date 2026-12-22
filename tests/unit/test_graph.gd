@@ -181,18 +181,23 @@ func test_lamps_keep_min_spacing() -> void:
 		(cells[c] as Array).append(p)
 
 
-## The lamp pole mesh holds only the near model, not the shifted far copy.
+## Near the camera the lamp pole draws only the near model, not the far part as well.
 func test_lamp_pole_without_far_part() -> void:
-	var box := StreetLampAssets.housing_mesh(LampLayout.Kind.STANDARD).get_aabb()
-	assert_true(box.position.z > -0.9, "Fernteil im Mast: %s" % box)
+	var mesh := StreetLampAssets.housing_mesh(LampLayout.Kind.STANDARD)
+	var front := INF
+	for s: int in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			front = minf(front, verts[i].z)
+	assert_true(front > -0.9, "Fernteil im Mast: %s" % front)
 
 
 ## The far rod of every lamp type stands inside the GLB shaft, not beside it.
 func test_far_rod_inside_pole() -> void:
 	for kind: int in StreetLampAssets.GLB_PATHS.size():
-		var mesh := StreetLampAssets.housing_mesh(kind)
 		var foot := StreetLampAssets.pole_foot(kind)
-		var rod := StreetLamps._pole_stick(mesh, kind).get_aabb()
+		var rod := StreetLamps._pole_stick(kind).get_aabb()
 		var rect := Rect2(rod.position.x, rod.position.z, rod.size.x, rod.size.z)
 		assert_true(
 			foot.has_area() and foot.encloses(rect),

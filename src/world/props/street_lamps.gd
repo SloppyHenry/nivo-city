@@ -102,8 +102,8 @@ func _ground_material() -> ShaderMaterial:
 ## Far rod of lamp type [kind]: inside the GLB shaft ([method StreetLampAssets.pole_foot]),
 ## which does not stand at the lamp origin; so rod and pole never show as two poles
 ## where near and far stage overlap.
-static func _pole_stick(mesh: Mesh, kind: int) -> Mesh:
-	var top := mesh.get_aabb().end.y
+static func _pole_stick(kind: int) -> Mesh:
+	var top := StreetLampAssets.pole_top(kind)
 	var foot := StreetLampAssets.pole_foot(kind)
 	var width := minf(POLE_STICK_WIDTH, minf(foot.size.x, foot.size.y) - STICK_INSET)
 	var box := BoxMesh.new()
@@ -153,7 +153,7 @@ func _build_poles(layout: LampLayout) -> Node3D:
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
 		near.end_override = pole_end(_spacing, QuarterBatchNode.CELLS)
-		var stick := _pole_stick(mesh, kind)
+		var stick := _pole_stick(kind)
 		parent.add_child(
 			FarBatchNode.build(
 				"PoleSticks%d" % kind,

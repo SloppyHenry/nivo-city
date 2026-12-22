@@ -10,6 +10,8 @@ const MIN_TRIS := 60
 ## Angle (degrees) up to which the simplifier may join neighbouring normals.
 const MERGE_ANGLE := 60.0
 const SPLIT_ANGLE := 25.0
+## Suffix of the coarse part in the street GLBs.
+const FERN := "_fern"
 
 
 ## Copy of [param mesh] with coarser stages per surface; the mesh itself if none is worth it.
@@ -28,6 +30,62 @@ static func auto(mesh: ArrayMesh) -> ArrayMesh:
 		)
 	tool.generate_lods(MERGE_ANGLE, SPLIT_ANGLE, [])
 	return tool.get_mesh()
+
+
+## Copy of the flattened street model [param near] whose plain surface switches to the coarse
+## `_fern` part of [param root] as soon as one of its voxels is smaller than a pixel. Both live in
+## one mesh, so no shifted second copy can show up. Glowing surfaces keep their shape.
+static func with_fern(root: Node3D, near: ArrayMesh) -> ArrayMesh:
+	var voxel := float(GlbMeta.lod(root).get("voxel_fern_m", 0.0))
+	if voxel <= 0.0:
+		return near
+	return combine(near, GlbFlattener.flatten_suffix(root, FERN, true), voxel)
+
+
+## [param near] with the plain surface of [param coarse] as its stage for errors up to
+## [param error] m.
+static func combine(near: ArrayMesh, coarse: ArrayMesh, error: float) -> ArrayMesh:
+	var far := _plain_surface(coarse)
+	var own := _plain_surface(near)
+	if far < 0 or own < 0 or triangles(coarse, far) >= triangles(near, own):
+		return near
+	var out := ArrayMesh.new()
+	for s: int in near.get_surface_count():
+		var arrays := near.surface_get_arrays(s)
+		var lods := {}
+		if s == own:
+			var first := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			var extra := coarse.surface_get_arrays(far)
+			lods[error] = _shifted(extra[Mesh.ARRAY_INDEX], first)
+			arrays = _joined(arrays, extra)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+		out.surface_set_material(s, near.surface_get_material(s))
+	return out
+
+
+## Index of the shared surface with vertex colors; -1 without one.
+static func _plain_surface(mesh: ArrayMesh) -> int:
+	for s: int in mesh.get_surface_count():
+		if mesh.surface_get_material(s) == GlbFlattener.plain_material():
+			return s
+	return -1
+
+
+## Vertices of both surfaces, indices of [param a] only.
+static func _joined(a: Array, b: Array) -> Array:
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR]:
+		out[slot] = a[slot] + b[slot]
+	out[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
+	return out
+
+
+static func _shifted(indices: PackedInt32Array, by: int) -> PackedInt32Array:
+	var out := indices.duplicate()
+	for i: int in out.size():
+		out[i] += by
+	return out
 
 
 static func _heaviest(mesh: ArrayMesh) -> int:

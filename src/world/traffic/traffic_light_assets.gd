@@ -86,20 +86,24 @@ static func _cache(
 	kind: String, glb: String, skip: PackedStringArray, lamps: PackedStringArray
 ) -> void:
 	var inst: Node3D = load(glb).instantiate()
-	_housing[kind] = GlbFlattener.flatten(inst, skip, true)
+	var near := GlbFlattener.flatten(inst, skip, true)
+	var coarse := GlbFlattener.flatten_suffix(inst, MeshLods.FERN, true)
+	var voxel := float(GlbMeta.lod(inst).get("voxel_fern_m", 0.0))
 	var offsets: Array[Vector3] = []
 	for suffix: String in lamps:
 		offsets.append(GlbFlattener.part_transform(inst, suffix).origin)
 	_lamp_offsets[kind] = offsets
 	if kind == "vehicle" and TrafficLightLegacyBoom.needed(inst):
-		_adapt_legacy(kind)
+		near = TrafficLightLegacyBoom.adapt_mesh(near)
+		coarse = TrafficLightLegacyBoom.adapt_mesh(coarse)
+		_adapt_lamps(kind)
+	_housing[kind] = MeshLods.combine(near, coarse, voxel)
 	inst.free()
 
 
-## Reshape housing and lamps of the old model to the mounting rule; the
-## vehicle lamps all sit at the head at the end of the arm.
-static func _adapt_legacy(kind: String) -> void:
-	_housing[kind] = TrafficLightLegacyBoom.adapt_mesh(_housing[kind])
+## Moves the lamps of the old model to the mounting rule; the vehicle lamps all sit at
+## the head at the end of the arm.
+static func _adapt_lamps(kind: String) -> void:
 	var moved: Array[Vector3] = []
 	for v: Vector3 in _lamp_offsets[kind]:
 		moved.append(TrafficLightLegacyBoom.move(v, TrafficLightLegacyBoom.Part.HEAD))

@@ -55,3 +55,19 @@ func test_plant_parts_follow_the_far_stage() -> void:
 	assert_eq(plants, xfs.size())
 	city.free()
 	lod.free()
+
+
+func test_street_models_switch_inside_one_mesh() -> void:
+	var root := (load("res://assets/models/strasse/hydrant.glb") as PackedScene).instantiate()
+	var near := GlbFlattener.flatten(root, PackedStringArray([MeshLods.FERN]), true)
+	var out := MeshLods.with_fern(root, near)
+	assert_eq(out.get_surface_count(), near.get_surface_count())
+	var staged := 0
+	for s: int in out.get_surface_count():
+		assert_eq(MeshLods.triangles(out, s), MeshLods.triangles(near, s))
+		assert_eq(out.surface_get_material(s), near.surface_get_material(s))
+		staged += (
+			(RenderingServer.mesh_get_surface(out.get_rid(), s).get("lods", []) as Array).size()
+		)
+	assert_eq(staged, 1, "nur die unbeleuchtete Fläche bekommt die grobe Stufe")
+	root.free()
