@@ -45,6 +45,9 @@ func _ready() -> void:
 	current = true
 	far = FAR_PLANE
 	fov = float(Settings.data.graphics.fov)
+	Settings.changed.connect(
+		func(_section: StringName) -> void: fov = float(Settings.data.graphics.fov)
+	)
 
 
 ## Takes over the path from closed waypoints (xz) ([method LaneRouter.loop_points]).

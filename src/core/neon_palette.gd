@@ -20,6 +20,7 @@ const MOON := Color("e8e2ff")
 const CITY_AMBIENT := Color("3c3026")
 const CITY_AMBIENT_SKY := Color("5c4636")
 const CITY_FOG := Color("2a1a12")
+const FOG_LIT := Color("2a2520")  # option `fog` above its default
 ## Moonlight in the city: neutral cream instead of the cool UI color MOON.
 const CITY_MOON := Color("f0ebe0")
 ## Warm look (WarmGrade): cream tint of the glow haze (nearly neutral, so pink

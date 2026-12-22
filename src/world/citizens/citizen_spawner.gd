@@ -53,6 +53,8 @@ var recycle := true
 ## Buildings hiding what is behind them, for the recycler ([CityPlaces.collect]).
 var sight: SightBlockers = null
 var _recycler := CitizenRecycler.new()
+## People the density option asks for ([method set_wanted]); -1 = all that were spawned.
+var wanted := -1
 var _graph: SidewalkGraph = null
 
 
@@ -86,6 +88,17 @@ func spawn_spread(
 		lights_controller = traffic
 	if per_frame > 0:
 		_pending_step(per_frame)
+
+
+## New target in the running game ([DensityControl]): missing people are added alone (groups
+## are formed at the start), too many are parked by [CitizenRecycler].
+func set_wanted(count: int) -> void:
+	wanted = count
+	if count > citizens.size() and crowd != null and _pending.is_empty() and _graph != null:
+		var rng := RandomNumberGenerator.new()
+		_pending = {
+			"count": count, "graph": _graph, "traffic": lights_controller, "rng": rng, "alone": true
+		}
 
 
 ## true while citizens are still waiting to appear.
@@ -124,8 +137,10 @@ func _pending_step(n: int) -> void:
 		citizen.setup(profile, graph, _pending["traffic"], rng, i, start_node)
 		citizens.append(citizen)
 	if citizens.size() >= count:
+		var alone: bool = _pending.get("alone", false)
 		_pending = {}
-		_group(count, rng)
+		if not alone:
+			_group(count, rng)
 
 
 func _group(count: int, rng: RandomNumberGenerator) -> void:

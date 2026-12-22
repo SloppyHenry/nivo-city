@@ -9,7 +9,6 @@ extends VBoxContainer
 const OPTION_ROW: PackedScene = preload("res://src/ui/components/setting_rows/option_row.tscn")
 const SLIDER_ROW: PackedScene = preload("res://src/ui/components/setting_rows/slider_row.tscn")
 const TOGGLE_ROW: PackedScene = preload("res://src/ui/components/setting_rows/toggle_row.tscn")
-const LATER: String = "Wirkt, sobald die Stadt da ist"
 
 var _preset_row: OptionRow
 var _render_row: OptionRow
@@ -38,65 +37,102 @@ func _ready() -> void:
 func _build_rows_a() -> void:
 	add_child(NeonMenuStyle.heading("Grafikqualität"))
 	_preset_row = _add_option(
-		"Qualitätsprofil", "Bestimmt die allgemeine Grafikqualität des Spiels."
+		&"preset", "Qualitätsprofil", "Bestimmt die allgemeine Grafikqualität des Spiels."
 	)
 	_preset_row.set_segmented(SettingsOptions.Preset.CUSTOM)
 	_preset_row.value_changed.connect(_on_preset)
-	_render_row = _add_option("Pixelgröße")
+	_render_row = _add_option(
+		&"render_height",
+		"Pixelgröße",
+		"Kleinere Werte zeichnen gröbere Pixel und laufen schneller."
+	)
 	_render_row.value_changed.connect(_on_render_height)
-	_glow_row = _add_slider("Neon-Glow")
+	_glow_row = _add_slider(
+		&"glow",
+		"Neon-Glow",
+		"Wie weit Neon, Lampen und Fenster strahlen. 0 schaltet das Strahlen ab."
+	)
 	_glow_row.value_changed.connect(_on_slider.bind(&"glow"))
-	_fog_row = _add_slider("Nebel")
+	_fog_row = _add_slider(
+		&"fog", "Nebel", "Dunst in der Ferne. Das Wetter verstärkt ihn; 0 % schaltet ihn ab."
+	)
 	_fog_row.value_changed.connect(_on_slider.bind(&"fog"))
-	_volumetric_row = _add_toggle("Volumetrischer Nebel")
+	_volumetric_row = _add_toggle(
+		&"volumetric_fog",
+		"Volumetrischer Nebel",
+		"Lichtkegel leuchten im Dunst. Kostet viel Leistung."
+	)
 	_volumetric_row.toggled.connect(_on_toggle.bind(&"volumetric_fog"))
-	_light_row = _add_option("Beleuchtung", LATER)
+	_light_row = _add_option(
+		&"light_quality",
+		"Beleuchtung",
+		"So viele Lampen werfen gleichzeitig echtes Licht. Ultra spiegelt auch das Wasser."
+	)
 	_light_row.value_changed.connect(_on_enum.bind(&"light_quality"))
-	_shadows_row = _add_option("Schatten", LATER)
+	_shadows_row = _add_option(
+		&"shadows",
+		"Schatten",
+		"Niedrig: Mondschatten. Hoch: weiter reichend, dazu die nächsten Laternen."
+	)
 	_shadows_row.value_changed.connect(_on_enum.bind(&"shadows"))
 
 
 ## Rows 8–14: SSAO, SSR, view distance, population, traffic, field of view, scanlines.
 func _build_rows_b() -> void:
 	add_child(NeonMenuStyle.heading("Anzeigeoptionen"))
-	_ssao_row = _add_toggle("Umgebungsverdeckung")
+	_ssao_row = _add_toggle(
+		&"ssao", "Umgebungsverdeckung", "Dunklere Ecken und Kanten, wo wenig Licht hinkommt."
+	)
 	_ssao_row.toggled.connect(_on_toggle.bind(&"ssao"))
-	_ssr_row = _add_toggle("Spiegelungen (nasse Straße)", LATER)
+	_ssr_row = _add_toggle(
+		&"ssr", "Spiegelungen (nasse Straße)", "Lichter spiegeln sich auf nassem Boden."
+	)
 	_ssr_row.toggled.connect(_on_toggle.bind(&"ssr"))
 	add_child(NeonMenuStyle.heading("Stadt & Kamera"))
-	_view_row = _add_option("Sichtweite", LATER)
+	_view_row = _add_option(&"view_distance", "Sichtweite", "Bis wohin die Stadt gezeichnet wird.")
 	_view_row.value_changed.connect(_on_enum.bind(&"view_distance"))
-	_citizen_row = _add_slider("Bevölkerung", LATER)
+	_citizen_row = _add_slider(
+		&"citizen_density",
+		"Bevölkerung",
+		"Menschen auf den Gehwegen. Als Gast bestimmt der Gastgeber."
+	)
 	_citizen_row.value_changed.connect(_on_slider.bind(&"citizen_density"))
-	_traffic_row = _add_slider("Verkehr", LATER)
+	_traffic_row = _add_slider(
+		&"traffic_density", "Verkehr", "Autos auf den Straßen. Als Gast bestimmt der Gastgeber."
+	)
 	_traffic_row.value_changed.connect(_on_slider.bind(&"traffic_density"))
-	_fov_row = _add_slider("Sichtfeld")
+	_fov_row = _add_slider(&"fov", "Sichtfeld", "Wie viel links und rechts ins Bild passt.")
 	_fov_row.value_changed.connect(_on_fov)
-	_scanlines_row = _add_toggle("Scanlines (Retro)")
+	_scanlines_row = _add_toggle(
+		&"scanlines", "Scanlines (Retro)", "Dunkle Bildzeilen wie auf einem Röhrenbildschirm."
+	)
 	_scanlines_row.toggled.connect(_on_toggle.bind(&"scanlines"))
 
 
 ## Attaches an option row and labels it with a tooltip.
-func _add_option(label: String, tooltip: String = "") -> OptionRow:
+func _add_option(option: StringName, label: String, tooltip: String) -> OptionRow:
 	var row: OptionRow = OPTION_ROW.instantiate() as OptionRow
 	add_child(row)
 	row.setup(label, tooltip)
+	row.set_meta(&"option", option)
 	return row
 
 
 ## Attaches a slider row and labels it with a tooltip.
-func _add_slider(label: String, tooltip: String = "") -> SliderRow:
+func _add_slider(option: StringName, label: String, tooltip: String) -> SliderRow:
 	var row: SliderRow = SLIDER_ROW.instantiate() as SliderRow
 	add_child(row)
 	row.setup(label, tooltip)
+	row.set_meta(&"option", option)
 	return row
 
 
 ## Attaches a toggle row and labels it with a tooltip.
-func _add_toggle(label: String, tooltip: String = "") -> ToggleRow:
+func _add_toggle(option: StringName, label: String, tooltip: String) -> ToggleRow:
 	var row: ToggleRow = TOGGLE_ROW.instantiate() as ToggleRow
 	add_child(row)
 	row.setup(label, tooltip)
+	row.set_meta(&"option", option)
 	return row
 
 

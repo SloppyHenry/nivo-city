@@ -37,6 +37,7 @@ func _ready() -> void:
 	life = CityLife.new()
 	scene3d.add_child(life)
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
+	DensityControl.attach(life)
 	camera.avoid = FootprintGrid.from([] as Array[PackedVector2Array], buildings.placements)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = LOOP_SEED

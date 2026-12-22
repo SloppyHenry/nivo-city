@@ -32,6 +32,22 @@ var _far_end := 400.0
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+
+
+## A new view distance moves the end of the far stage.
+func _on_settings_changed(section: StringName) -> void:
+	if section != &"graphics":
+		return
+	_far_end = far_end()
+	for child: Node in get_children():
+		if child.name.begins_with("Fern_"):
+			(child as MeshInstance3D).visibility_range_end = _far_end
+
+
+static func far_end() -> float:
+	return ViewRanges.end(Settings.data.graphics.view_distance, 0) * FAR_SHARE
 
 
 ## Shows [param spots] [{x, z, yaw, art}] (replaces what was there).
@@ -41,8 +57,7 @@ func build(spots: Array) -> void:
 	poses.clear()
 	_grid.clear()
 	_todo.clear()
-	var stage := int(Settings.data.graphics.view_distance) if Settings.data != null else 1
-	_far_end = ViewRanges.end(stage, 0) * FAR_SHARE
+	_far_end = far_end()
 	var kinds := ParkedCarBake.types()
 	for s: Variant in spots:
 		if not s is Dictionary:

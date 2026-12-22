@@ -8,6 +8,10 @@ extends RefCounted
 ## Base size of the UI; in a smaller window the edges (and menu entries) would be cut off.
 const MIN_WINDOW := Vector2i(640, 360)
 
+## Window mode, screen and size applied last. The colour sliders come through here on every
+## step and must not move or resize the window each time.
+static var _window: Array = []
+
 
 ## Screen change: only if the request is valid and the index exists.
 static func _apply_screen(settings: DisplaySettings) -> void:
@@ -106,8 +110,11 @@ static func apply(settings: DisplaySettings) -> void:
 		_apply_max_fps(settings)
 		return
 	DisplayServer.window_set_min_size(MIN_WINDOW)
-	_apply_screen(settings)
-	_apply_window_mode(settings)
-	_apply_size(settings)
+	var window: Array = [settings.screen, settings.window_mode, settings.resolution]
+	if window != _window:
+		_window = window
+		_apply_screen(settings)
+		_apply_window_mode(settings)
+		_apply_size(settings)
 	_apply_vsync(settings)
 	_apply_max_fps(settings)

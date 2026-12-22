@@ -117,9 +117,9 @@ func setup(
 	add_child(light)
 	camera = Camera3D.new()
 	camera.top_level = true
-	camera.far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
-	camera.fov = float(Settings.data.graphics.fov)
 	add_child(camera)
+	_apply_view_options(&"graphics")
+	Settings.changed.connect(_apply_view_options)
 	sound = CarSound.new()
 	sound.name = "Klang"
 	add_child(sound)
@@ -173,6 +173,13 @@ func is_parked() -> bool:
 
 
 ## Reads the controls and drives.
+## View distance and field of view, also when they change during the ride.
+func _apply_view_options(section: StringName) -> void:
+	if section == &"graphics":
+		camera.far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
+		camera.fov = float(Settings.data.graphics.fov)
+
+
 func _physics_process(delta: float) -> void:
 	var throttle: float = Input.get_axis("car_back", "car_forward")
 	var steer: float = Input.get_axis("car_left", "car_right")
