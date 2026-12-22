@@ -1,4 +1,4 @@
-# Check on every push/PR; packages for Linux (AppImage, tar.gz), Windows (setup, zip)
+# Check on every push/PR (libraries for all platforms only if native/ changed); packages for Linux (AppImage, tar.gz), Windows (setup, zip)
 # and macOS (dmg, zip) on a v* tag or manually. Tag runs attach them to the release.
 name: Spiel
 
@@ -12,12 +12,39 @@ on:
 env:
   GODOT_VERSION: "4.8"
 
+permissions: { contents: read }
+
+# A newer push to main or a PR replaces the older run; tag runs always finish.
+concurrency:
+  group: spiel-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
+  # Are the libraries for all platforms needed? Packages: always. Otherwise only when native/
+  # or a list compiled into it changed; the Linux library is built by "pruefen" anyway.
+  umfang:
+    runs-on: ubuntu-latest
+    outputs: { native: "${{ steps.diff.outputs.native }}" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, filter: "blob:none", sparse-checkout: .github }
+      - id: diff
+        env: { BASE: "${{ github.event.pull_request.base.sha || github.event.before }}" }
+        run: |
+          native=true
+          if [[ "$GITHUB_REF" != refs/tags/* && "$GITHUB_EVENT_NAME" != workflow_dispatch ]] &&
+            files=$(git diff --name-only "$BASE" HEAD -- native resources/musik resources/interiors .github) &&
+            [ -z "$files" ]; then native=false; fi
+          echo "native=$native" | tee -a "$GITHUB_OUTPUT"
+
   # Rust extension (native/) per target platform; export and server-image put the
   # libraries into native/bin so Godot includes them in the packages.
   # Linux targets build in Debian Bookworm (glibc 2.36) so the binaries run on
   # debian:bookworm-slim (dedicated server), Raspberry Pi OS and SteamOS.
   native-linux:
+    needs: umfang
+    if: needs.umfang.outputs.native == 'true'
+    timeout-minutes: 40
     strategy:
       matrix:
         include:
@@ -27,10 +54,10 @@ jobs:
     container: rust:1-bookworm
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         # The music and interior lists are compiled into the library (include_str!).
         with: { sparse-checkout: "native\nresources/musik\nresources/interiors" }
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with: { workspaces: native/rust, key: "bookworm-${{ matrix.target }}" }
       - name: Build
         env: { TARGET: "${{ matrix.target }}", OUT: "${{ matrix.out }}" }
@@ -38,10 +65,13 @@ jobs:
           mkdir -p out
           cargo build --release --locked --target "$TARGET"
           cp "target/$TARGET/release/libnivo_city_native.so" "out/$OUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: "native-${{ matrix.target }}", path: native/rust/out/* }
 
   native:
+    needs: umfang
+    if: needs.umfang.outputs.native == 'true'
+    timeout-minutes: 60
     strategy:
       matrix:
         include:
@@ -51,11 +81,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: native/rust } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         # The music and interior lists are compiled into the library (include_str!).
         with: { sparse-checkout: "native\nresources/musik\nresources/interiors" }
       - run: rustup target add ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with: { workspaces: native/rust, key: "${{ matrix.name || matrix.target }}" }
       - name: Build
         env: { TARGETS: "${{ matrix.target }}", OUTS: "${{ matrix.out }}", LIB: "${{ matrix.lib }}" }
@@ -65,29 +95,33 @@ jobs:
             cargo build --release --locked --target "${t[$i]}"
             cp "target/${t[$i]}/release/$LIB" "out/${o[$i]}"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: "native-${{ matrix.name || matrix.target }}", path: native/rust/out/* }
 
   # macOS needs a universal library (arm64 + x86_64) under one name.
   native-bin:
     needs: [native, native-linux]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { pattern: "native-*", path: bin, merge-multiple: true }
       - run: |
           lipo -create bin/arm64.dylib bin/x86_64.dylib -output bin/libnivo_city_native.dylib
           rm bin/arm64.dylib bin/x86_64.dylib
           ls -l bin
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: native-bin, path: bin/* }
 
   pruefen:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { lfs: true }
       - uses: ./.github/actions/godot
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with: { workspaces: native/rust, key: pruefen }
       - run: ./tools/check.sh
 
   export:
@@ -95,22 +129,22 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { lfs: true }
       - uses: ./.github/actions/godot
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: native-bin, path: native/bin }
       - name: Version aus dem Tag
         if: startsWith(github.ref, 'refs/tags/v')
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - run: tools/release/build_client.sh linux windows macos
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: linux, path: "build/dist/*linux*\nbuild/dist/*.AppImage" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: windows-roh, path: build/client/windows }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: macos-roh, path: build/client/macos/NivoCity.zip }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: zips, path: "build/dist/*-windows.zip\nbuild/dist/*-macos.zip" }
 
   # Dedicated server as a Docker image (amd64, arm64) on ghcr.io; the installer in the
@@ -121,23 +155,24 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, packages: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { lfs: true }
       - uses: ./.github/actions/godot
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: native-bin, path: native/bin }
       - run: tools/server/export.sh amd64 arm64
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - name: Tags
         run: |
           t="ghcr.io/sloppyhenry/nivo-city-spielserver"
-          tags="$t:latest"
-          [[ "$GITHUB_REF" == refs/tags/v* ]] && tags="$tags,$t:${GITHUB_REF_NAME#v}"
+          # Servers install "latest": only a version tag may move it.
+          tags="$t:probe"
+          [[ "$GITHUB_REF" == refs/tags/v* ]] && tags="$t:latest,$t:${GITHUB_REF_NAME#v}"
           echo "TAGS=$tags" >> "$GITHUB_ENV"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: deploy/Dockerfile
@@ -149,30 +184,30 @@ jobs:
     needs: export
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { sparse-checkout: "installer\nassets/icons\nproject.godot" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: windows-roh, path: build/client/windows }
       - shell: bash
         run: |
           v="${GITHUB_REF_NAME#v}"
           [[ "$GITHUB_REF" == refs/tags/v* ]] || v=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
           MSYS2_ARG_CONV_EXCL="*" iscc "/DAppVersion=$v" installer/windows/nivo-city.iss
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: windows-setup, path: build/dist/*-setup.exe }
 
   macos-dmg:
     needs: export
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { sparse-checkout: "tools/release\nassets/icons\nassets/logo\nproject.godot" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: macos-roh, path: build/client/macos }
       - run: |
           [[ "$GITHUB_REF" == refs/tags/v* ]] && export VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p build/dist && tools/release/macos_dmg.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: macos-dmg, path: build/dist/*.dmg }
 
   release:
@@ -181,17 +216,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { path: dist, pattern: "{linux,zips,windows-setup,macos-dmg}", merge-multiple: true }
       # Release text: docs/patchnotes/<tag>.en.md if present, otherwise GitHub's
       # generated list of merged pull requests. The website shows it, plus <tag>.de.md.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { sparse-checkout: docs/patchnotes, path: repo }
       - id: notes
         run: |
           f="repo/docs/patchnotes/${GITHUB_REF_NAME}.en.md"
           if [ -f "$f" ]; then echo "body=$f" >> "$GITHUB_OUTPUT"; fi
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: "dist/*"
           body_path: ${{ steps.notes.outputs.body }}

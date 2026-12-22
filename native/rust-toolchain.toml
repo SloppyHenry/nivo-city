@@ -1,0 +1,4 @@
+[toolchain]
+# Same compiler and Clippy everywhere (this machine, build hosts, GitHub). Raise on purpose.
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
