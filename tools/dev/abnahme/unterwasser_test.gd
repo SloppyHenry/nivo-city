@@ -124,7 +124,7 @@ func _debug_and_fish(views: Dictionary) -> void:
 	check("fische in der nähe", fish != null, "")
 	if fish != null:
 		var f: Vector3 = fish
-		_cam.look_at_from_position(f + Vector3(3.5, 0.6, 2.0), f, Vector3.UP)
+		_cam.look_at_from_position(f + Vector3(3.5, 0.3, 1.5), f, Vector3.UP)
 		print("UNTERWASSER FISCH bei %s" % f)
 		await _frames(45)
 		await RenderingServer.frame_post_draw

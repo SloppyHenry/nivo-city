@@ -17,9 +17,13 @@ func test_spread_shares_and_simple_stage() -> void:
 			var c := Vector2i(x - 30, z - 30)
 			var k := UnderwaterScatter.kind_of(c, true)
 			counts[k] = int(counts.get(k, 0)) + 1
-			if UnderwaterScatter.kind_of(c, false) == UnderwaterScatter.Kind.PLANT:
+			var simple := UnderwaterScatter.kind_of(c, false)
+			if simple in [UnderwaterScatter.Kind.PLANT, UnderwaterScatter.Kind.LOW_PLANT]:
 				plants_simple += 1
-	var plants := int(counts.get(UnderwaterScatter.Kind.PLANT, 0))
+	var plants := (
+		int(counts.get(UnderwaterScatter.Kind.PLANT, 0))
+		+ int(counts.get(UnderwaterScatter.Kind.LOW_PLANT, 0))
+	)
 	assert_true(plants > 600 and plants < 1000, "plants %d" % plants)
 	assert_true(plants_simple < plants, "simple stage has fewer plants")
 	assert_true(int(counts.get(UnderwaterScatter.Kind.FIND, 0)) < 120, "finds are rare")

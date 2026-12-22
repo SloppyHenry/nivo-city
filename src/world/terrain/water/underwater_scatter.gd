@@ -4,7 +4,7 @@ extends RefCounted
 ## position alone (a hash of the cell), so every player sees the same, and only cells near the
 ## camera are asked. Height and depth come from [WaterQuery].
 
-enum Kind { NONE, STONE, PLANT, FIND }
+enum Kind { NONE, STONE, PLANT, FIND, LOW_PLANT }
 
 ## Cell edge (m); one thing at most per cell.
 const CELL := 2.5
@@ -15,6 +15,8 @@ const STONE_SHARE := 0.18
 const PLANT_SHARE := 0.22
 const PLANT_SHARE_SIMPLE := 0.1
 const FIND_SHARE := 0.02
+## Share of the plants that are low and broad-leaved instead of tall blades.
+const LOW_SHARE := 0.4
 
 
 ## Stable number 0 … 1 for a cell and a salt.
@@ -34,7 +36,7 @@ static func kind_of(cell: Vector2i, full: bool) -> Kind:
 	if r < FIND_SHARE + STONE_SHARE:
 		return Kind.STONE
 	if r < FIND_SHARE + STONE_SHARE + plants:
-		return Kind.PLANT
+		return Kind.LOW_PLANT if hash01(cell, 6) < LOW_SHARE else Kind.PLANT
 	return Kind.NONE
 
 
@@ -60,7 +62,7 @@ static func cells_near(center: Vector2, radius: float) -> Array[Vector2i]:
 
 ## Things near [param center]: per kind a list of transforms on the wet ground.
 static func place(center: Vector2, radius: float, full: bool) -> Dictionary:
-	var out := {Kind.STONE: [], Kind.PLANT: [], Kind.FIND: []}
+	var out := {Kind.STONE: [], Kind.PLANT: [], Kind.FIND: [], Kind.LOW_PLANT: []}
 	var cells := cells_near(center, radius)
 	var spots := PackedVector2Array()
 	var kinds: Array[int] = []

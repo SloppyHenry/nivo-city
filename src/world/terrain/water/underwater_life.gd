@@ -5,7 +5,7 @@ extends Node3D
 ## schools' homes come from the position ([UnderwaterScatter.hash01]).
 
 const SCHOOL_CELL := 30.0
-const SCHOOL_SIZE := 18
+const SCHOOL_SIZE := 22
 const SCHOOL_SHARE := 0.6
 const SHY := 2.5
 const SPECKS_FULL := 400
@@ -48,6 +48,16 @@ func nearest_fish(from: Vector3) -> Variant:
 	return best
 
 
+## Fish inside the view of [param cam] (for the acceptance log).
+func fish_in_view(cam: Camera3D) -> int:
+	var mm := _fish.multimesh
+	var n := 0
+	for i: int in mm.visible_instance_count:
+		if cam.is_position_in_frustum(mm.get_instance_transform(i).origin):
+			n += 1
+	return n
+
+
 func _move_fish(cam: Vector3) -> void:
 	var mm := _fish.multimesh
 	var home := Vector2i(floori(cam.x / SCHOOL_CELL), floori(cam.z / SCHOOL_CELL))
@@ -87,11 +97,15 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 
 func _make_fish() -> MultiMeshInstance3D:
 	var body := PrismMesh.new()
-	body.size = Vector3(0.1, 0.14, 0.38)
+	body.size = Vector3(0.05, 0.08, 0.2)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.5)
-	mat.metallic = 0.7
-	mat.roughness = 0.35
+	mat.metallic = 0.5
+	mat.roughness = 0.3
+	# Light flank that still reads in the dark haze.
+	mat.emission_enabled = true
+	mat.emission = NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.4)
+	mat.emission_energy_multiplier = 0.25
 	body.material = mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

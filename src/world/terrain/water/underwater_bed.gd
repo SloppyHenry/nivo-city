@@ -9,6 +9,7 @@ const STONES: Array[String] = [
 	"res://assets/models/gras/fels_klein_s0.glb", "res://assets/models/gras/fels_mittel_s0.glb"
 ]
 const PLANT := "res://assets/models/gras/schilf_mittel_s0.glb"
+const LOW_PLANT := "res://assets/models/gras/schilf_klein_s0.glb"
 const SWAY: Shader = preload("res://src/world/terrain/water/underwater_plant.gdshader")
 
 var _sets := {}
@@ -18,7 +19,8 @@ var _full := true
 
 func _ready() -> void:
 	_sets[UnderwaterScatter.Kind.STONE] = _make(_mesh_of(STONES[0]), null)
-	_sets[UnderwaterScatter.Kind.PLANT] = _make(_mesh_of(PLANT), _plant_material())
+	_sets[UnderwaterScatter.Kind.PLANT] = _make(_mesh_of(PLANT), _plant_material(false))
+	_sets[UnderwaterScatter.Kind.LOW_PLANT] = _make(_mesh_of(LOW_PLANT), _plant_material(true))
 	var box := BoxMesh.new()
 	box.size = Vector3(0.9, 0.5, 0.6)
 	var find := StandardMaterial3D.new()
@@ -58,9 +60,11 @@ func _make(mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 	return node
 
 
-func _plant_material() -> ShaderMaterial:
+## Tall blades or a low, broad-leaved kind ([param low]).
+func _plant_material(low: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SWAY
+	m.set_shader_parameter(&"spread", Vector2(2.4, 0.45) if low else Vector2(0.35, 1.0))
 	m.set_shader_parameter(&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER, 0.5))
 	m.set_shader_parameter(&"tip", NeonPalette.FOREST.lerp(NeonPalette.WATER_SPARK, 0.25))
 	return m

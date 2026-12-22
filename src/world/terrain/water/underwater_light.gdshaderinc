@@ -40,8 +40,10 @@ vec2 ripple_slope(vec2 xz, float t) {
 }
 
 // One layer of the light net: soft bright lines where cells meet, brighter knots, uneven.
-float caustic_layer(vec2 p, vec2 drift) {
+float caustic_layer(vec2 p, vec2 drift, float soft) {
 	p += drift;
+	// Bend the cell walls, so no straight polygon edges show up close by.
+	p += (vec2(uw_noise(p * 0.8), uw_noise(p * 0.8 + 17.0)) - 0.5) * 0.7;
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	float d1 = 8.0;
@@ -61,17 +63,19 @@ float caustic_layer(vec2 p, vec2 drift) {
 		}
 	}
 	float edge = sqrt(d2) - sqrt(d1);
-	return exp(-edge * 9.0) * (0.6 + 0.4 * uw_noise(p * 0.7));
+	return exp(-edge * mix(11.0, 4.0, soft)) * (0.6 + 0.4 * uw_noise(p * 0.7)) * (1.0 - 0.5 * soft);
 }
 
-// Two layers drifting against each other (mesh about 0.6 m); where both are bright, knots glow.
-float caustics(vec2 xz, float t, float full) {
-	vec2 p = xz * 1.7;
-	float a = caustic_layer(p, vec2(t * 0.21, t * 0.13));
+// Two layers drifting against each other; where both are bright, knots glow.
+// Mesh about 0.4 m; softer and weaker with [param depth] below the surface.
+float caustics(vec2 xz, float t, float full, float depth) {
+	float soft = clamp(depth / 4.0, 0.0, 1.0);
+	vec2 p = xz * 2.5;
+	float a = caustic_layer(p, vec2(t * 0.21, t * 0.13), soft);
 	if (full < 0.5) {
 		return a * a * 0.9;
 	}
-	float b = caustic_layer(p * 1.13 + 7.3, vec2(-t * 0.17, t * 0.19));
+	float b = caustic_layer(p * 1.13 + 7.3, vec2(-t * 0.17, t * 0.19), soft);
 	return a * b * 1.8 + (a + b) * 0.08;
 }
 
