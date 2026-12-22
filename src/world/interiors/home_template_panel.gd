@@ -58,9 +58,7 @@ func show_for(ctx: HomeEditorCtx) -> void:
 		_button("Löschen", {"art": "vorlage_loeschen", "name": n}, row)
 	_label("Stil-Pakete (−10 %)", NeonPalette.UI_TEXT_DIM)
 	for p: Dictionary in HomeRules.offers().get("pakete", []):
-		_label(
-			"%s · %s CR" % [p["name"], NeonGlassStyle.format_num(int(p["preis"]))], NeonPalette.MOON
-		)
+		_label("%s · %s" % [p["name"], UiFormat.money(int(p["preis"]))], NeonPalette.MOON)
 		var row := _row()
 		_button("Kaufen", {"art": "paket_kaufen", "paket": p["id"]}, row)
 		_button("Anwenden", {"art": "vorlage_anwenden", "paket": p["id"], "kaufen": true}, row)
@@ -77,7 +75,9 @@ func _report(raw: Variant) -> void:
 	if not missing.is_empty():
 		var names := missing.map(func(m: Dictionary) -> String: return str(m["teil"]))
 		var price := int(r.get("fehlend_preis", 0))
-		_label("Fehlt (%d CR): %s" % [price, ", ".join(names)], NeonPalette.NEON_ORANGE)
+		_label(
+			"Fehlt (%s): %s" % [UiFormat.money(price), ", ".join(names)], NeonPalette.NEON_ORANGE
+		)
 	var misfit: Array = r.get("passt_nicht", [])
 	if not misfit.is_empty():
 		_label("Passt nicht: " + ", ".join(misfit), NeonPalette.NEON_ORANGE)

@@ -158,7 +158,7 @@ func _refresh_grid() -> void:
 			var ruf: Dictionary = _state.life.get("ruf", {})
 			var pairs := [
 				["Bargeld", UiFormat.money(_state.cash), NeonPalette.NEON_YELLOW],
-				["Bankkonto", UiFormat.money(_state.bank), NeonPalette.NEON_CYAN],
+				["Bankkonto", UiFormat.money(_state.bank), NeonMenuStyle.heading_color],
 				["Ansehen", str(int(ruf.get("ansehen", 0))), NeonPalette.NEON_GREEN],
 				["Straßenruf", str(int(ruf.get("strassenruf", 0))), NeonPalette.NEON_PINK],
 			]
@@ -184,7 +184,7 @@ func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -
 		)
 		if not estate and int(e.get("akku_max", 0)) > 0:
 			sub += " · Akku %d %%" % int(e.get("akku", 0))
-		var col := NeonPalette.NEON_CYAN if estate else NeonPalette.NEON_VIOLET
+		var col := NeonMenuStyle.heading_color if estate else NeonPalette.NEON_VIOLET
 		grid.add_child(InventoryHoloView.info_tile(_label(e.get("typ", "?")), sub, col))
 
 

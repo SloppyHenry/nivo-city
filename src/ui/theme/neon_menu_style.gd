@@ -47,25 +47,21 @@ static func box(
 	return b
 
 
-## Large dialog panel: dark violet glass with a glowing violet rim.
+## Large dialog panel: dark violet glass with a glowing violet rim. The flat boxes below take
+## the colors of the shader glass ([NeonMenuColors]), so both kinds look alike side by side.
 static func panel(pad: float = 8.0) -> StyleBoxFlat:
 	var b := box(
-		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.45), 0.9),
-		Color(accent.lerp(NeonPalette.NEON_CYAN, 0.15), 0.85),
-		7,
-		7.0,
-		pad,
-		pad
+		Color(NeonMenuColors.deep, 0.97), Color(NeonMenuColors.violet, 0.9), 7, 7.0, pad, pad
 	)
-	b.shadow_color = Color(accent, 0.35)
+	b.shadow_color = Color(NeonMenuColors.violet, 0.3)
 	return b
 
 
 ## Inner card (info box, player card): slightly lighter glass, thin rim.
 static func card(pad: float = 5.0) -> StyleBoxFlat:
 	return box(
-		Color(NeonPalette.FOG, 0.55),
-		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.55),
+		Color(NeonMenuColors.deep.lightened(0.04), 0.75),
+		Color(NeonMenuColors.violet, 0.45),
 		RADIUS,
 		0.0,
 		pad,
@@ -75,13 +71,13 @@ static func card(pad: float = 5.0) -> StyleBoxFlat:
 
 ## Menu entry / button states: idle glass, hover lighter, selected violet with glow.
 static func entry_idle() -> StyleBoxFlat:
-	return box(Color(NeonPalette.FOG, 0.72), Color(NeonPalette.NEON_VIOLET, 0.38))
+	return box(Color(NeonMenuColors.deep, 0.94), Color(NeonMenuColors.violet, 0.55))
 
 
 static func entry_hover() -> StyleBoxFlat:
 	return box(
-		Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.22), 0.88),
-		Color(NeonPalette.NEON_VIOLET, 0.8)
+		Color(NeonMenuColors.deep.lerp(NeonMenuColors.violet, 0.18), 0.94),
+		Color(NeonMenuColors.violet, 0.9)
 	)
 
 
@@ -92,21 +88,18 @@ static func entry_active() -> StyleBoxFlat:
 
 
 static func entry_disabled() -> StyleBoxFlat:
-	return box(Color(NeonPalette.NIGHT_SKY, 0.6), Color(NeonPalette.AMBIENT, 0.6))
+	return box(Color(NeonMenuColors.deep, 0.5), Color(NeonMenuColors.violet, 0.25))
+
+
+## Input field: like an idle entry, the rim lights up while typing.
+static func field(focused: bool, pad_x := 6.0, pad_y := 3.0) -> StyleBoxFlat:
+	var edge := rim if focused else Color(NeonMenuColors.violet, 0.45)
+	return box(Color(NeonMenuColors.deep, 0.95), edge, 4, 3.0 if focused else 0.0, pad_x, pad_y)
 
 
 ## Value box of a stepper row ("‹ Hoch ›").
 static func stepper_box(focused: bool) -> StyleBoxFlat:
-	if focused:
-		return box(Color(NeonPalette.FOG.lerp(accent, 0.25), 0.9), rim, 4, 3.0, 14.0, 1.0)
-	return box(
-		Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.5), 0.85),
-		Color(NeonPalette.SCHEME_VIOLET_COOL, 0.35),
-		4,
-		0.0,
-		14.0,
-		1.0
-	)
+	return field(focused, 14.0, 1.0)
 
 
 ## Applies all button states to [param b] (overrides, independent of the theme).
@@ -239,7 +232,7 @@ static func heading(text: String) -> Control:
 ## Thin violet line.
 static func divider() -> ColorRect:
 	var line := ColorRect.new()
-	line.color = Color(NeonPalette.SCHEME_VIOLET_COOL, 0.22)
+	line.color = Color(NeonMenuColors.violet, 0.3)
 	line.custom_minimum_size = Vector2(0.0, 1.0)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line

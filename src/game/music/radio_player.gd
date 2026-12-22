@@ -14,12 +14,9 @@ signal state_wanted
 ## The running track cannot be fetched: go on with the next one.
 signal skip_wanted
 
-## Place of the track line at the top left.
-const NOTE_AT := Vector2(12.0, 54.0)
 ## Further apart than this (ms), the running track is moved to the reported position.
 const DRIFT_MS := 1500
 const NOTE_SECONDS := 6.0
-const FADE_SECONDS := 0.6
 ## The music of a public building plays this much quieter (dB).
 const BACKGROUND_DB := -8.0
 ## Silent for this long although something should sound: [signal state_wanted].
@@ -34,8 +31,7 @@ var modes: PlayerModeSwitch
 
 var _cache := MusicCache.new()
 var _player := AudioStreamPlayer.new()
-var _note := Label.new()
-var _note_left: float = 0.0
+var _note := HudToast.new("MusikHinweis")
 ## The view being played; {} = none.
 var _music: Dictionary = {}
 var _url: String = ""
@@ -90,12 +86,6 @@ func _ready() -> void:
 	add_child(_player)
 	add_child(_cache)
 	_cache.fetched.connect(_on_track_ready)
-	_note.theme = UiTheme.build()
-	_note.add_theme_color_override("font_color", NeonPalette.WINDOW_WARM)
-	# Below the player card; the bottom left belongs to the minimap and the chat.
-	_note.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_note.position = NOTE_AT
-	_note.visible = false
 	add_child(_note)
 
 
@@ -104,10 +94,6 @@ func _process(delta: float) -> void:
 	if not _music.is_empty():
 		_wear(_headphones(), false)
 	_watch_silence(delta)
-	if _note_left > 0.0:
-		_note_left -= delta
-		_note.modulate.a = clampf(_note_left / FADE_SECONDS, 0.0, 1.0)
-		_note.visible = _note_left > 0.0
 
 
 func _exit_tree() -> void:
@@ -220,10 +206,7 @@ func _show_note() -> void:
 
 
 func _say(text: String) -> void:
-	_note.text = text
-	_note_left = NOTE_SECONDS
-	_note.modulate.a = 1.0
-	_note.visible = true
+	_note.say(text, NOTE_SECONDS)
 
 
 ## Whether the figure wears headphones now (`musik.rs`); older servers only send the wish.

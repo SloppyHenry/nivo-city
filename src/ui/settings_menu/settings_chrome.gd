@@ -31,7 +31,7 @@ static func header(parent: Control, title: String) -> Button:
 	var clear := StyleBoxEmpty.new()
 	var hover := NeonMenuStyle.box(
 		Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.3), 0.85),
-		Color(NeonPalette.NEON_CYAN, 0.8),
+		Color(NeonMenuStyle.rim, 0.8),
 		4,
 		0.0,
 		0.0,
@@ -88,12 +88,7 @@ static func side_column(parent: Control, preview: Texture2D) -> Dictionary:
 	parent.add_child(col)
 	var frame := PanelContainer.new()
 	var fb := NeonMenuStyle.box(
-		Color(NeonPalette.NIGHT_SKY, 1.0),
-		NeonPalette.NEON_CYAN.lerp(NeonMenuStyle.accent, 0.4),
-		5,
-		4.0,
-		1.0,
-		1.0
+		Color(NeonPalette.NIGHT_SKY, 1.0), NeonMenuStyle.rim, 5, 4.0, 1.0, 1.0
 	)
 	frame.add_theme_stylebox_override("panel", fb)
 	col.add_child(frame)

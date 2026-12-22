@@ -6,7 +6,7 @@ extends RefCounted
 
 
 static func glass(
-	border: Color = Color(NeonPalette.NEON_CYAN, 0.44),
+	border: Color = Color(NeonMenuColors.violet, 0.55),
 	radius: int = 7,
 	pad_x: float = 6.0,
 	pad_y: float = 4.0,
@@ -14,7 +14,7 @@ static func glass(
 	_glow_alpha: float = 0.0
 ) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.24), fill_alpha)
+	sb.bg_color = Color(NeonMenuColors.deep, fill_alpha)
 	sb.border_color = border
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(radius)
@@ -57,55 +57,40 @@ static func attach_sdf(
 	var gl: Color
 	var sheen := 0.06
 	var bw := 1.0
+	# The colours of the menu entries; [param accent] only tints a selection that means
+	# something else than "chosen" (sell, warning).
+	var look := NeonMenuColors.of(
+		(
+			(NeonMenuBg.Kind.SELECTED if is_card else NeonMenuBg.Kind.ACTIVE)
+			if active
+			else (NeonMenuBg.Kind.CARD if is_card else NeonMenuBg.Kind.IDLE)
+		)
+	)
+	fl = look["fill_a"]
+	fr = look["fill_b"]
+	bd = look["border_a"]
+	gl = look["glow_a"]
 	if active:
-		if is_card:
-			fl = Color(NeonPalette.FOG.lerp(accent, 0.34), 0.90)
-			fr = Color(NeonPalette.NIGHT_SKY.lerp(accent, 0.28), 0.90)
-			bd = accent.lerp(NeonPalette.NEON_PINK, 0.45)
-			gl = Color(bd, 0.48)
-			bw = 1.35
-			sheen = 0.09
-		else:
-			var hi := (
-				accent.lerp(NeonPalette.NEON_PINK, 0.40)
-				if accent == NeonPalette.NEON_VIOLET
-				else accent
-			)
-			fl = Color(NeonPalette.FOG.lerp(hi, 0.62), 0.94)
-			fr = Color(NeonPalette.FOG.lerp(accent, 0.46), 0.94)
-			bd = hi.lerp(NeonPalette.UI_TEXT, 0.28)
-			gl = Color(hi, 0.46)
-			bw = 1.15
-			sheen = 0.11
-	elif is_card:
-		fl = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.NEON_VIOLET, 0.10), 0.86)
-		fr = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.NEON_VIOLET, 0.05), 0.86)
-		bd = Color(NeonPalette.NEON_VIOLET, 0.30)
-		gl = Color(NeonPalette.NEON_CYAN, 0.0)
-		sheen = 0.03
-	elif pill_idle:
-		fl = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.26), 0.80)
+		bw = 1.2
+		if accent != NeonPalette.NEON_VIOLET:
+			fl = Color(NeonMenuColors.deep.lerp(accent, 0.45), 0.95)
+			fr = Color(NeonMenuColors.deep.lerp(accent, 0.3), 0.95)
+			bd = accent.lerp(NeonPalette.MOON, 0.35)
+			gl = Color(accent, 0.4)
+	elif not is_card and not pill_idle:
+		fl = Color(NeonMenuColors.deep, 0.0)
 		fr = fl
-		bd = Color(NeonPalette.NEON_VIOLET, 0.36)
-		gl = Color(NeonPalette.NEON_VIOLET, 0.0)
-		sheen = 0.03
-	else:
-		fl = Color(0.0, 0.0, 0.0, 0.0)
-		fr = fl
-		bd = Color(0.0, 0.0, 0.0, 0.0)
-		gl = Color(0.0, 0.0, 0.0, 0.0)
+		bd = Color(NeonMenuColors.violet, 0.0)
+		gl = bd
 		sheen = 0.0
 	var bg := NeonSdfBg.new(fl, fr, bd, gl, radius, bw, 5.0 if active else 2.0, 2.3, sheen)
 	b.add_child(bg)
 	b.mouse_entered.connect(
 		func() -> void:
 			if not active:
+				var hover := NeonMenuColors.of(NeonMenuBg.Kind.HOVER)
 				bg.set_colors(
-					Color(NeonPalette.ASPHALT.lerp(NeonPalette.FOG, 0.45), 0.78),
-					Color(NeonPalette.ASPHALT.lerp(NeonPalette.FOG, 0.30), 0.78),
-					Color(NeonPalette.NEON_CYAN, 0.65),
-					Color(NeonPalette.NEON_CYAN, 0.20),
-					0.05
+					hover["fill_a"], hover["fill_b"], hover["border_a"], hover["glow_a"], 0.05
 				)
 	)
 	b.mouse_exited.connect(
@@ -116,16 +101,10 @@ static func attach_sdf(
 	return bg
 
 
-static func lbl(
-	parent: Node, text: String, sz: int, col: Color, medium: bool = false, mono: bool = false
-) -> Label:
+static func lbl(parent: Node, text: String, sz: int, col: Color, medium: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	var f: Font = (
-		(UiFonts.mono_medium() if medium else UiFonts.mono())
-		if mono
-		else (UiFonts.sans_medium() if medium else UiFonts.sans())
-	)
+	var f := UiFonts.sans_medium() if medium else UiFonts.sans()
 	if f != null:
 		l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", sz)

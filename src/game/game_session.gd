@@ -23,8 +23,7 @@ var _drive: DriveController
 var _modes: PlayerModeSwitch
 var _sv: SubViewport
 var _layer := CanvasLayer.new()
-var _toast := Label.new()
-var _toast_left := 0.0
+var _toast := HudToast.new("Hinweis")
 var _menu: PauseMenu
 var _active_dir: String = ""
 var _life: CityLife
@@ -51,10 +50,6 @@ func setup(
 	_layer.layer = 30
 	_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_layer)
-	_toast.theme = UiTheme.build()
-	_toast.position = Vector2(8.0, 8.0)
-	_toast.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
-	_toast.visible = false
 	_layer.add_child(_toast)
 
 
@@ -100,7 +95,7 @@ func _boot_step() -> void:
 	GameContext.notice = ""
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if _boot_frames > 0:
 		_boot_step()
 		return
@@ -109,9 +104,6 @@ func _process(delta: float) -> void:
 		var paused := net == null and get_tree().paused
 		host.set_clock_running(is_playing() and not loading and not paused)
 	WeatherLink.share(self)
-	if _toast_left > 0.0:
-		_toast_left -= delta
-		_toast.visible = _toast_left > 0.0
 
 
 ## The traffic lights follow [param clock] (also after a street network rebuild).
@@ -123,9 +115,7 @@ func share_light_clock(clock: Callable) -> void:
 func show_notice(text: String) -> void:
 	if text.is_empty():
 		return
-	_toast.text = text
-	_toast.visible = true
-	_toast_left = NOTICE_SECONDS
+	_toast.say(text, NOTICE_SECONDS)
 
 
 ## Current state in the [SaveGame] file format.

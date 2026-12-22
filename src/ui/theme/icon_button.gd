@@ -38,9 +38,9 @@ func _color() -> Color:
 	if disabled:
 		return Color(NeonPalette.UI_TEXT_DIM, 0.4)
 	if button_pressed:
-		return NeonPalette.UI_FOCUS
+		return NeonPalette.MOON
 	if is_hovered():
-		return NeonPalette.UI_ACCENT
+		return NeonMenuStyle.rim
 	return NeonPalette.UI_TEXT
 
 

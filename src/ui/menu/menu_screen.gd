@@ -5,6 +5,9 @@ extends Control
 
 signal closed
 
+## Margin kept free above and below the panel.
+const WINDOW_MARGIN := 12.0
+
 var panel: PanelContainer
 var list: VBoxContainer
 var _title: Label
@@ -51,6 +54,7 @@ func _init(
 	list.add_theme_constant_override("separation", 3)
 	_scroll.add_child(list)
 	list.minimum_size_changed.connect(_fit)
+	resized.connect(_fit)
 	_hint = Label.new()
 	_hint.visible = false
 	col.add_child(_hint)
@@ -70,13 +74,25 @@ func set_list_width(pixels: float) -> void:
 
 
 ## Maximum height of the list area (screen height 360); below that it grows with the content.
+## The list never gets taller than the window allows, so it scrolls in a flat window.
 func limit_height(pixels: float) -> void:
 	_max_height = pixels
 	_fit()
 
 
+## Height of the list area: the content, but at most [param max_height] and at most what is
+## left of [param window] after [param chrome] (title, hints, padding) and the margins.
+static func list_height(content: float, max_height: float, window: float, chrome: float) -> float:
+	var room := maxf(window - chrome - 2.0 * WINDOW_MARGIN, 40.0)
+	return minf(content, minf(max_height, room))
+
+
 func _fit() -> void:
-	_scroll.custom_minimum_size.y = minf(list.get_combined_minimum_size().y, _max_height)
+	var chrome := panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var window := size.y if size.y > 0.0 else 360.0
+	_scroll.custom_minimum_size.y = list_height(
+		list.get_combined_minimum_size().y, _max_height, window, chrome
+	)
 
 
 ## Scrolls entry [param c] into the visible area.

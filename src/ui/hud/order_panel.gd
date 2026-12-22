@@ -102,7 +102,7 @@ func _refresh() -> void:
 func _build_taken(taken: Dictionary, offer: Array) -> void:
 	var def := _def(offer, str(taken.get("id", "")))
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", HoloFrame.tile_card(NeonPalette.NEON_CYAN, true, 6.0))
+	card.add_theme_stylebox_override("panel", HoloFrame.tile_card(NeonMenuStyle.rim, true, 6.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	card.add_child(col)
@@ -113,7 +113,7 @@ func _build_taken(taken: Dictionary, offer: Array) -> void:
 		"Bringen: %s · %s"
 		% [_items(def.get("braucht", [])), UiFormat.money(int(def.get("lohn", 0)))]
 	)
-	InventoryHoloView._lbl(col, req, 6, NeonPalette.NEON_YELLOW, true, true)
+	InventoryHoloView._lbl(col, req, 6, NeonPalette.NEON_YELLOW, true)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	col.add_child(row)
@@ -133,8 +133,8 @@ func _build_offer(i: int, def: Dictionary) -> void:
 	b.add_theme_stylebox_override(
 		"normal", HoloFrame.tile_card(NeonPalette.NEON_VIOLET, false, 4.0)
 	)
-	b.add_theme_stylebox_override("hover", HoloFrame.tile_card(NeonPalette.NEON_CYAN, true, 4.0))
-	b.add_theme_stylebox_override("pressed", HoloFrame.tile_card(NeonPalette.NEON_CYAN, true, 4.0))
+	b.add_theme_stylebox_override("hover", HoloFrame.tile_card(NeonMenuStyle.rim, true, 4.0))
+	b.add_theme_stylebox_override("pressed", HoloFrame.tile_card(NeonMenuStyle.rim, true, 4.0))
 	b.pressed.connect(_emit_order.bind("annehmen", str(def.get("id", ""))))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,7 +145,7 @@ func _build_offer(i: int, def: Dictionary) -> void:
 	var t := InventoryHoloView._lbl(row, str(def.get("titel", "?")), 7, NeonPalette.MOON, true)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	InventoryHoloView._lbl(
-		row, UiFormat.money(int(def.get("lohn", 0))), 7, NeonPalette.NEON_YELLOW, true, true
+		row, UiFormat.money(int(def.get("lohn", 0))), 7, NeonPalette.NEON_YELLOW, true
 	)
 	_list.add_child(b)
 

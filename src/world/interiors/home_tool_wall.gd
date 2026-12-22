@@ -74,7 +74,7 @@ func motion(screen: Vector2) -> void:
 	var len_m := a.distance_to(_end)
 	var text := ("%.2f m" % len_m).replace(".", ",")
 	if ok and int(_verdict.get("kosten", 0)) > 0:
-		text += " · %d CR" % int(_verdict["kosten"])
+		text += " · " + UiFormat.money(int(_verdict["kosten"]))
 	elif not ok:
 		text += " · " + str(_verdict["fehler"])
 	var col := NeonPalette.MOON if ok else NeonPalette.SIGNAL_RED

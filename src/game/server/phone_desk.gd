@@ -59,7 +59,7 @@ static func pay_note(
 	for def: Variant in PhoneRules.jobs():
 		if str((def as Dictionary).get("id", "")) == job:
 			title = str(def["name"])
-	var text := "Dein Lohn ist da: %d CR (%s)." % [pay, title]
+	var text := "Dein Lohn ist da: %d Gelt (%s)." % [pay, title]
 	var done := PhoneRules.system_mail(player.post, from, text, core.wall_clock.call())
 	if done.is_empty():
 		return []

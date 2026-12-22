@@ -43,6 +43,22 @@ static func of(kind: NeonMenuBg.Kind) -> Dictionary:
 			d["border_b"] = blue.lerp(NeonPalette.MOON, 0.55)
 			d["sheen"] = 0.06
 			return d
+		NeonMenuBg.Kind.HUD:
+			return _look(Color(deep, 0.84), Color(navy, 0.84), 0.6, 0.0, 2.0, 1.0)
+		NeonMenuBg.Kind.HUD_GLOW:
+			return _look(Color(deep, 0.85), Color(navy, 0.85), 0.95, 0.3, 3.0, 1.1)
+		NeonMenuBg.Kind.SELECTED:
+			var s := _look(
+				Color(deep.lerp(violet, 0.2), 0.9),
+				Color(navy.lerp(blue, 0.16), 0.9),
+				1.0,
+				0.3,
+				3.0,
+				1.2
+			)
+			s["border_a"] = violet.lerp(NeonPalette.MOON, 0.4)
+			s["border_b"] = blue.lerp(NeonPalette.MOON, 0.35)
+			return s
 		NeonMenuBg.Kind.DISABLED:
 			return _look(Color(deep, 0.5), Color(navy, 0.5), 0.25, 0.0, 2.0, 1.0)
 		_:

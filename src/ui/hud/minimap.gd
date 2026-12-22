@@ -97,10 +97,12 @@ func _init() -> void:
 	zoom.alignment = BoxContainer.ALIGNMENT_END
 	zoom.add_theme_constant_override("separation", 3)
 	for step_by: float in [1.0 / 1.5, 1.5]:
-		var b := Button.new()
-		b.name = "ZoomIn" if step_by < 1.0 else "ZoomOut"
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(ZOOM_BUTTON, ZOOM_BUTTON)
+		var inward := step_by < 1.0
+		var b := HudParts.icon_button(
+			&"plus" if inward else &"minus", NeonPalette.UI_TEXT, ZOOM_BUTTON, 7.0
+		)
+		b.name = "ZoomIn" if inward else "ZoomOut"
+		b.tooltip_text = "Reinzoomen" if inward else "Rauszoomen"
 		b.pressed.connect(zoom_by.bind(step_by))
 		zoom.add_child(b)
 	row.add_child(zoom)
@@ -119,30 +121,20 @@ func use_style(style: int) -> void:
 		return
 	_style = style
 	var look := HudLook.of(style)
-	var plain := not look.framed
-	add_theme_stylebox_override(
-		"panel",
-		StyleBoxEmpty.new() if plain else HudParts.glass_box(look, look.profile, 7, Vector2(5, 3))
+	HudParts.set_glass(self, look, 7, Vector2(5, 3))
+	_map.add_theme_stylebox_override("panel", map_box(5, 0.94 if look.framed else 0.6))
+
+
+## Dark ground of a drawn map, the rim of a menu card; flat, because it masks the drawing.
+static func map_box(radius: int, alpha: float) -> StyleBoxFlat:
+	return NeonMenuStyle.box(
+		Color(NeonPalette.SIGN_PANEL, alpha),
+		Color(NeonMenuColors.violet, 0.45),
+		radius,
+		0.0,
+		0.0,
+		0.0
 	)
-	HudSheen.attach(self, look.profile, 7, look.glow > 0)
-	var inner := HudParts.glass_box(look, Color(look.goals, 0.5), 5, Vector2.ZERO)
-	inner.bg_color = Color(NeonPalette.SIGN_PANEL, 0.6 if plain else 0.9)
-	inner.shadow_size = 0
-	_map.add_theme_stylebox_override("panel", inner)
-	var idle_box := HudParts.glass_box(look, look.tile, 4, Vector2.ZERO)
-	var hover_box := HudParts.glass_box(look, NeonPalette.NEON_CYAN, 4, Vector2.ZERO)
-	var active_box := HudParts.glass_box(look, look.active, 4, Vector2.ZERO)
-	for b: Button in find_children("Zoom*", "Button", true, false):
-		b.tooltip_text = "Reinzoomen" if b.name == "ZoomIn" else "Rauszoomen"
-		b.add_theme_stylebox_override("normal", idle_box)
-		b.add_theme_stylebox_override("hover", hover_box)
-		b.add_theme_stylebox_override("pressed", active_box)
-		b.add_theme_stylebox_override("focus", hover_box)
-		for old: Node in b.get_children():
-			old.free()
-		var icon := HudParts.icon(&"plus" if b.name == "ZoomIn" else &"minus", look.text, 7.0)
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		b.add_child(icon)
 
 
 ## Zooms in (factor < 1) or out; the range stays within [MIN_RANGE_M, MAX_RANGE_M].
@@ -265,7 +257,7 @@ static func text_at(
 ) -> void:
 	if text.is_empty():
 		return
-	var font: Font = UiFonts.mono()
+	var font: Font = UiFonts.sans_medium()
 	if font == null:
 		font = ThemeDB.fallback_font
 	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, FONT_SIZE, color)

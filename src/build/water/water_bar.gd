@@ -124,7 +124,12 @@ func _build_modes() -> void:
 	for i: int in BuildWater.NAMES.size():
 		var tip := "%s (Umschalt+%d)\n%s" % [BuildWater.NAMES[i], i + 1, HINTS[i]]
 		var b := NeonGlassStyle.icon_tool_btn(
-			ICONS[i], tip, i == mode, NeonPalette.NEON_CYAN, select_mode.bind(i), Vector2(14, 14)
+			ICONS[i],
+			tip,
+			i == mode,
+			NeonMenuStyle.heading_color,
+			select_mode.bind(i),
+			Vector2(14, 14)
 		)
 		b.name = "Art%d" % i
 		_modes.add_child(b)
@@ -143,7 +148,7 @@ func _stepper(s: Array) -> void:
 	var key := str(s[0])
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.3), 5, 5.0, 1.0, 0.78)
+		"panel", NeonGlassStyle.glass(Color(NeonMenuColors.violet, 0.45), 5, 5.0, 1.0, 0.78)
 	)
 	add_child(p)
 	_pills[key] = p
@@ -151,17 +156,17 @@ func _stepper(s: Array) -> void:
 	h.add_theme_constant_override("separation", 3)
 	p.add_child(h)
 	NeonGlassStyle.lbl(h, str(s[1]), 6, NeonPalette.UI_TEXT_DIM)
-	_lbls[key] = NeonGlassStyle.lbl(h, _fmt(float(s[5])), 6, NeonPalette.UI_TEXT, true, true)
+	_lbls[key] = NeonGlassStyle.lbl(h, _fmt(float(s[5])), 6, NeonPalette.UI_TEXT, true)
 	for d: float in [-float(s[4]), float(s[4])]:
 		var b := Button.new()
 		b.text = "−" if d < 0.0 else "+"
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(12.0, 13.0)
 		b.add_theme_font_size_override("font_size", 6)
-		b.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
+		b.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 		b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
 		b.add_theme_stylebox_override(
-			"hover", NeonGlassStyle.glass(Color(NeonPalette.NEON_CYAN, 0.5), 3, 1.0, 0.0, 0.5)
+			"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.8), 3, 1.0, 0.0, 0.5)
 		)
 		b.pressed.connect(_nudge.bind(key, d, float(s[2]), float(s[3])))
 		h.add_child(b)

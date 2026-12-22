@@ -138,7 +138,7 @@ func _pet_rows(pet: Dictionary) -> void:
 	_button(_list, PetTexts.pet_line(pet), "tier:" + id, func() -> void: _pick(id))
 	if id != _selected:
 		return
-	NeonGlassStyle.lbl(_list, PetTexts.needs_line(pet), 7, NeonPalette.UI_TEXT_DIM, false, true)
+	NeonGlassStyle.lbl(_list, PetTexts.needs_line(pet), 7, NeonPalette.UI_TEXT_DIM)
 	var row := HBoxContainer.new()
 	_list.add_child(row)
 	var life := _state.life if _state != null else {}

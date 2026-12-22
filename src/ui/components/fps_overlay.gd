@@ -1,6 +1,6 @@
 class_name FpsOverlay
 extends Label
-## FPS display in the top right; 4× per second, color by frame rate.
+## FPS display in the margin above the HUD, top right; 4× per second, color by frame rate.
 ##
 ## Only visible when `display.show_fps` is enabled in the settings.
 
@@ -15,10 +15,10 @@ var _elapsed: float = 0.0
 ## Sets theme, font size, settings signal and visibility.
 func _ready() -> void:
 	theme = UiTheme.build()
-	var mono := UiFonts.mono_medium()
+	var mono := UiFonts.sans_medium()
 	if mono != null:
 		add_theme_font_override("font", mono)
-	add_theme_font_size_override("font_size", 8)
+	add_theme_font_size_override("font_size", 7)
 	add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
 	add_theme_constant_override("outline_size", 3)
 	Settings.changed.connect(_on_settings_changed)

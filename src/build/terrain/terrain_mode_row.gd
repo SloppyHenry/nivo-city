@@ -75,7 +75,7 @@ func _build() -> void:
 			if c is NeonVectorIcon:
 				b.remove_child(c)
 				c.queue_free()
-		var col := NeonPalette.UI_TEXT if i == mode else NeonPalette.NEON_CYAN
+		var col := NeonPalette.UI_TEXT if i == mode else NeonMenuStyle.heading_color
 		var ic := TerrainToolIcon.new(i, col)
 		ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		b.add_child(ic)
@@ -98,7 +98,7 @@ func _hint(i: int) -> void:
 	var at := mode if i < 0 else i
 	_name.text = TerrainBrush.NAMES[at]
 	_name.add_theme_color_override(
-		"font_color", NeonPalette.UI_TEXT if at == mode else NeonPalette.NEON_CYAN
+		"font_color", NeonPalette.UI_TEXT if at == mode else NeonMenuStyle.heading_color
 	)
 	hint_changed.emit("" if i < 0 else TIPS[i])
 

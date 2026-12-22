@@ -52,7 +52,7 @@ static func _build_head(parent: Control, ui: ShopUi, v: Dictionary) -> void:
 	v["tier"] = NeonMenuStyle.icon_button(&"heart", "Tier adoptieren", false)
 	(v["tier"] as Button).pressed.connect(ui.adoption_requested.emit)
 	head.add_child(v["tier"])
-	v["geld"] = InventoryHoloView._lbl(head, "", 8, NeonPalette.NEON_YELLOW, true, true)
+	v["geld"] = InventoryHoloView._lbl(head, "", 8, NeonPalette.NEON_YELLOW, true)
 	var close := NeonMenuStyle.icon_button(&"close", "", false)
 	close.custom_minimum_size = Vector2(16.0, 15.0)
 	close.pressed.connect(ui.closed.emit)
@@ -75,7 +75,9 @@ static func _build_cart_column(parent: Control, ui: ShopUi, v: Dictionary) -> vo
 	v["sel_meta"] = InventoryHoloView._lbl(sel_txt, "", 6, NeonPalette.UI_TEXT_DIM)
 	col.add_child(NeonMenuStyle.divider())
 	var cart_head := _box(col, true, 3)
-	v["cart_title"] = InventoryHoloView._lbl(cart_head, "Warenkorb", 7, NeonPalette.NEON_CYAN, true)
+	v["cart_title"] = InventoryHoloView._lbl(
+		cart_head, "Warenkorb", 7, NeonMenuStyle.heading_color, true
+	)
 	(v["cart_title"] as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v["cart_clear"] = _mini_btn("Leeren", false, ui.clear_cart)
 	cart_head.add_child(v["cart_clear"])
@@ -83,8 +85,8 @@ static func _build_cart_column(parent: Control, ui: ShopUi, v: Dictionary) -> vo
 	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v["cart_list"] = items
 	col.add_child(NeonMenuStyle.divider())
-	v["summe"] = InventoryHoloView._lbl(col, "", 7, NeonPalette.NEON_YELLOW, true, true)
-	v["rest"] = InventoryHoloView._lbl(col, "", 6, NeonPalette.NEON_GREEN, false, true)
+	v["summe"] = InventoryHoloView._lbl(col, "", 7, NeonPalette.NEON_YELLOW, true)
+	v["rest"] = InventoryHoloView._lbl(col, "", 6, NeonPalette.NEON_GREEN)
 	v["pay"] = NeonMenuStyle.icon_button(&"check", "Bezahlen", true)
 	(v["pay"] as Button).pressed.connect(ui.buy)
 	col.add_child(v["pay"])
@@ -150,7 +152,7 @@ static func _shelf_card(ui: ShopUi, w: Dictionary, idx: int, selected: bool) -> 
 		if is_locked
 		else (NeonPalette.NEON_GREEN if owned else NeonPalette.UI_TEXT_DIM)
 	)
-	InventoryHoloView._lbl(info, _stock_text(ui, w, is_locked, owned), 5, scol, false, true)
+	InventoryHoloView._lbl(info, _stock_text(ui, w, is_locked, owned), 5, scol)
 	var bot := _box(col, true, 3)
 	var price := ui.price_of(w, 1)
 	var plbl := InventoryHoloView._lbl(
@@ -158,7 +160,6 @@ static func _shelf_card(ui: ShopUi, w: Dictionary, idx: int, selected: bool) -> 
 		UiFormat.money(price) if price > 0 else UiFormat.free_label(),
 		6,
 		NeonPalette.NEON_GREEN if owned else NeonPalette.NEON_YELLOW,
-		true,
 		true
 	)
 	plbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -175,7 +176,7 @@ static func _card_buttons(
 		return
 	if in_cart > 0:
 		row.add_child(_mini_btn("−", false, ui.add_to_cart.bind(id, -1)))
-		InventoryHoloView._lbl(row, str(in_cart), 6, NeonPalette.MOON, true, true)
+		InventoryHoloView._lbl(row, str(in_cart), 6, NeonPalette.MOON, true)
 		var plus := _mini_btn("+", false, ui.add_to_cart.bind(id, 1))
 		plus.disabled = in_cart >= maxi(1, int(w.get("max", 1)))
 		row.add_child(plus)
@@ -237,7 +238,7 @@ static func _cart_row(list: VBoxContainer, ui: ShopUi, w: Dictionary, id: String
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
 	row.add_child(_mini_btn("−", false, ui.add_to_cart.bind(id, -1)))
-	InventoryHoloView._lbl(row, str(qty), 5, NeonPalette.MOON, true, true)
+	InventoryHoloView._lbl(row, str(qty), 5, NeonPalette.MOON, true)
 	var plus := _mini_btn("+", false, ui.add_to_cart.bind(id, 1))
 	plus.disabled = qty >= maxi(1, int(w.get("max", 1)))
 	row.add_child(plus)

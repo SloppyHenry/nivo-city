@@ -16,7 +16,9 @@ body when the setting changes; `HudInfo` turns the snapshot into display values;
 all three styles in one layout (colours and panels from `HudLook`; Schlicht draws no panels and
 outlines the text). Layout since 2026-12 (reference screenshot): profile card top left (avatar,
 name, "Ansehen · Street", bar) with cash and bank chips beside it; top right clock with game date,
-place with coordinates and the "Aktive Mission" card (goal, shift with time and bar); minimap
+place with coordinates and, only while one is running, the "Aktive Mission" card (order, shift with
+time and bar) and the route, all in one width (`HudRightColumn`). New offers only blink a lamp at the
+orders button (`OfferLamp`) until the menu is opened; the battery shows in the own e-car only; minimap
 bottom left as a rounded square with "N" and +/− zoom, chat above it; hotbar with the first 8
 item stacks bottom centre; menu buttons bottom right (J orders, I inventory, O settings, ESC).
 The I/J/K cards (`HudCard`) and the big map use the same glass panels; the key hint is a glass
@@ -44,7 +46,7 @@ the code in `src/ui/hud/`.
 | Hosting code bar | built | `FernBar` | small network badge, details on hover / pause menu |
 | FPS | built | `FpsOverlay` | unchanged (debug, settings) |
 | Speedometer, indicators | built (car) | in the car model | vehicle cluster bottom right |
-| Battery / fuel | planned (NivOS 4: e-car) | – | ring in the vehicle cluster |
+| Battery / fuel | built (own e-car) | `HudFramed` | chip above the menu buttons, later a ring in the vehicle cluster |
 | Navigation / minimap | built | `Minimap`, `NaviMap` (M) | round minimap bottom right, route in cyan |
 | Heat 0–5 sirens | planned | – | row of sirens under the wallet, blinks during a chase |
 | Needs: hunger, energy, mood | planned | – | three mini icons in the profile block, only loud when low |
@@ -76,11 +78,18 @@ Rules:
    mini-game may sit near it.
 2. **Quiet by default, loud when it matters.** Values that are fine are dim (`UI_TEXT_DIM`);
    a change flashes in its neon colour for 1.5 s. Needs only appear when below 30 %.
-3. **One colour per meaning** (from `NeonPalette`): cyan = navigation/system, yellow = money,
-   green = standing/legal, pink = street cred/shady, orange/red = heat and danger, violet = social
-   (chat, contacts, NivOS).
-4. **One frame style:** rounded glass panel (`HudParts.glass`), 1 px violet border, glow only in
-   Neon. Fonts as in the menus: IBM Plex Sans for words, IBM Plex Mono for numbers.
+3. **One colour per meaning** (from `NeonPalette`): yellow = money and "look here", green =
+   standing/legal, pink = street cred/shady, orange/red = heat and danger, cyan = the route on maps.
+   Symbols and headings are bluish violet (`NeonMenuStyle.heading_color`). Frames never carry a
+   colour of their own.
+4. **One style with the menus:** every panel is the violet-to-blue glass of `NeonMenuBg`
+   (`HudParts.set_glass`; kinds `HUD` and, in Neon, `HUD_GLOW`), every button comes from
+   `NeonMenuStyle`. Flat boxes (`NeonMenuStyle.box/panel/card/field`, `NeonGlassStyle.glass`) take
+   the same colours from `NeonMenuColors`; hover and "chosen" are always violet, never cyan. No own
+   `StyleBoxFlat` in feature code. Font is IBM Plex Sans; Plex Mono only on key caps.
+   Keys are always `KeyCap`s (square for single letters, the letter centred by its cap height,
+   `KeyCapLabel`); what the game says in passing is a `HudToast`; "press E" is an `ActionPrompt`.
+   `tools/dev/bilder/stiltafel_shot.tscn` shows all building blocks on one picture.
 5. **Situational blocks:** vehicle cluster only in the car, shift bar only during a shift, heat only
    above 0, network badge only when hosting or connected.
 6. **Display only.** Every block reads from `ClientState`, no logic in GDScript beyond formatting
@@ -93,9 +102,9 @@ Rules:
 1. Done: `HudView` with three styles, setting `display.hud_style`.
 2. Floating "+CR" labels; the I/J/K cards drawn in the chosen style.
 3. Goal list with more than one line (next purchase goal, rent).
-4. `InteractionPrompt` as one shared component for all features.
+4. Done: `ActionPrompt` as one shared component for all features, `HudToast` for notices.
 5. `VehicleCluster` (speed, indicators, battery) and `Minimap` (top view render or road graph).
-6. `ToastStack` for notifications, `HeatMeter` once heat exists.
+6. `HeatMeter` once heat exists.
 7. Windows (I/J/K) moved onto `HudFrame` with tabs and gamepad navigation.
 
 ## 4. Controller mode

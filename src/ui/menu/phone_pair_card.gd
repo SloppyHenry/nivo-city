@@ -22,7 +22,7 @@ func _init() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	add_child(col)
-	var title := _label("HANDY KOPPELN", NeonPalette.NEON_CYAN, UiFonts.mono_medium())
+	var title := _label("Handy koppeln", NeonMenuStyle.heading_color, UiFonts.sans_medium())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var frame := PanelContainer.new()
@@ -74,34 +74,22 @@ func _refresh(delta: float) -> void:
 		else "Wartet auf Handy …"
 	)
 	_time = fmod(_time + delta, PULSE_SECONDS)
-	var color := NeonPalette.SIGNAL_GREEN if on else NeonPalette.NEON_CYAN
+	var color := NeonPalette.SIGNAL_GREEN if on else NeonMenuStyle.rim
 	# Waiting pulses softly, connected glows steady.
 	var alpha := 1.0 if on else 0.45 + 0.55 * absf(sin(_time / PULSE_SECONDS * PI))
-	var dot := StyleBoxFlat.new()
-	dot.bg_color = Color(color, alpha)
-	dot.set_corner_radius_all(3)
-	dot.shadow_color = Color(color, 0.5 * alpha)
-	dot.shadow_size = 3
+	var dot := NeonMenuStyle.box(Color(color, alpha), Color(color, alpha), 3, 3.0)
 	_dot.add_theme_stylebox_override("panel", dot)
 
 
-## Light, rounded frame with a cyan glow: the code itself needs a light quiet zone.
+## Light, rounded frame with the glow of the menus: the code itself needs a light quiet zone.
 static func _frame_style() -> StyleBoxFlat:
-	var b := StyleBoxFlat.new()
-	b.bg_color = NeonPalette.UI_TEXT
-	b.set_corner_radius_all(6)
-	b.set_content_margin_all(4)
-	b.border_color = Color(NeonPalette.NEON_CYAN, 0.9)
-	b.set_border_width_all(1)
-	b.shadow_color = Color(NeonPalette.NEON_CYAN, 0.35)
-	b.shadow_size = 6
-	return b
+	return NeonMenuStyle.box(NeonPalette.UI_TEXT, NeonMenuStyle.rim, 6, 6.0, 4.0, 4.0)
 
 
 func _label(text: String, color: Color, font: Font = null) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", UiFonts.mono() if font == null else font)
+	l.add_theme_font_override("font", UiFonts.sans() if font == null else font)
 	l.add_theme_font_size_override("font_size", UiFonts.SIZE_SMALL)
 	l.add_theme_color_override("font_color", color)
 	return l

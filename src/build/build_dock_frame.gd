@@ -4,6 +4,8 @@ extends RefCounted
 ## top bar, tool rail, context bar, properties, status line and overview map.
 ## Callbacks come in as a Dictionary; the nodes [BuildDock] fills go back in one.
 
+## The tool rail sits this far above the middle.
+const RAIL_RAISED := 32.0
 ## "Karte" menu: label, shortcut text, callback key in the Dictionary of [method top_bar].
 const MAP_MENU: Array = [
 	["Neue Karte …", "", "new"],
@@ -35,7 +37,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
-	BuildDockLayout.icon(row, &"skyline", 11.0, NeonPalette.NEON_PINK)
+	BuildDockLayout.icon(row, &"skyline", 11.0, NeonMenuStyle.heading_color)
 	BuildDockLayout.label(row, "NIVO CITY", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	var menu := _map_menu(cb)
 	row.add_child(menu)
@@ -92,6 +94,9 @@ static func rail(root: Control, list: BuildToolList) -> PanelContainer:
 	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE)
 	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	p.offset_left = BuildDockLayout.MARGIN
+	# Above the middle: the open catalogue at the bottom must not cover the last tools.
+	p.offset_top = -RAIL_RAISED
+	p.offset_bottom = -RAIL_RAISED
 	var sb := p.get_theme_stylebox("panel") as StyleBoxFlat
 	for side: int in 4:
 		sb.set_content_margin(side as Side, 3.0)
@@ -146,7 +151,7 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	row.add_theme_constant_override("separation", 6)
 	p.add_child(row)
 	var tool_lbl := BuildDockLayout.label(
-		row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.NEON_CYAN, true
+		row, "", NeonMenuStyle.SIZE_SMALL, NeonMenuStyle.heading_color, true
 	)
 	tool_lbl.name = "Werkzeug"
 	tool_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -167,9 +172,9 @@ static func status_bar(root: Control, mini_cb: Callable) -> Dictionary:
 	var spot := BuildDockLayout.label(row, "", 6, NeonPalette.UI_TEXT_DIM)
 	spot.name = "Position"
 	spot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if UiFonts.mono() != null:
-		debug.add_theme_font_override("font", UiFonts.mono())
-		spot.add_theme_font_override("font", UiFonts.mono())
+	if UiFonts.sans() != null:
+		debug.add_theme_font_override("font", UiFonts.sans())
+		spot.add_theme_font_override("font", UiFonts.sans())
 	var out := {
 		"tool": tool_lbl, "hints": hints, "hint": hint, "debug": debug, "spot": spot, "row": row
 	}

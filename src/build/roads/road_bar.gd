@@ -118,8 +118,8 @@ func _height() -> void:
 	_lift.custom_minimum_size = Vector2(34.0, 0.0)
 	_lift.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lift.add_theme_font_size_override("font_size", 6)
-	if UiFonts.mono() != null:
-		_lift.add_theme_font_override("font", UiFonts.mono())
+	if UiFonts.sans() != null:
+		_lift.add_theme_font_override("font", UiFonts.sans())
 	add_child(_lift)
 	var plus := _step_button("+", "Nächster Punkt höher (Bild auf): über dem Gelände Brücke", 1)
 	add_child(plus)

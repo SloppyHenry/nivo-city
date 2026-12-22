@@ -1,7 +1,7 @@
 class_name HomeEditorHelp
 extends RefCounted
 ## Status line hints of the apartment editor: per tool and step what the mouse and the keys
-## do. "Taste: Wirkung" parts are joined by " · "; [method markup] lights the keys.
+## do. "Taste: Wirkung" parts are joined by " · "; [KeyLine] shows the keys as caps.
 
 const KEYS := {
 	&"select":
@@ -43,34 +43,3 @@ static func keys_of(step: StringName) -> String:
 
 static func pad_of(step: StringName) -> String:
 	return str(PAD.get(step, ""))
-
-
-## BBCode with lit keys: in every " · " part the text before the first ": " is the key;
-## [param warn] comes first in red.
-static func markup(text: String, warn: String = "") -> String:
-	var parts: Array[String] = []
-	if not warn.is_empty():
-		var red := NeonPalette.SIGNAL_RED.to_html(false)
-		parts.append("[b][color=#%s]%s[/color][/b]" % [red, warn.replace("[", "[lb]")])
-	for part: String in text.split(" · "):
-		var at := part.find(": ")
-		var safe := part.replace("[", "[lb]")
-		if at <= 0:
-			parts.append(safe)
-			continue
-		var key := safe.substr(0, safe.find(": "))
-		var rest := safe.substr(safe.find(": ") + 2)
-		parts.append("[b][color=#%s]%s[/color][/b] %s" % [_key_hex(), key, rest])
-	return _join(parts)
-
-
-static func _join(parts: Array[String]) -> String:
-	return ("  [color=#%s]·[/color]  " % _dot_hex()).join(parts)
-
-
-static func _key_hex() -> String:
-	return NeonPalette.NEON_CYAN.to_html(false)
-
-
-static func _dot_hex() -> String:
-	return NeonPalette.SCHEME_VIOLET_COOL.to_html(false)

@@ -53,7 +53,7 @@ var _overlay: SettingsMenu = null
 
 ## Create theme and hint; the city and the camera control themselves.
 func _ready() -> void:
-	_hint.theme = NeonThemeBuilder.build()
+	_hint.theme = UiTheme.build()
 	InputHint.attach(_hint, KeyCap.join(HINT), KeyCap.join(PAD_HINT))
 	HudHint.attach(_hint)
 	_build_life()

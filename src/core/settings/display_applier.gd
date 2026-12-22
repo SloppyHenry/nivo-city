@@ -5,6 +5,9 @@ extends RefCounted
 ##
 ## Pure helper class (static), without its own state.
 
+## Base size of the UI; in a smaller window the edges (and menu entries) would be cut off.
+const MIN_WINDOW := Vector2i(640, 360)
+
 
 ## Screen change: only if the request is valid and the index exists.
 static func _apply_screen(settings: DisplaySettings) -> void:
@@ -102,6 +105,7 @@ static func apply(settings: DisplaySettings) -> void:
 	if DisplayServer.get_name() == "headless":
 		_apply_max_fps(settings)
 		return
+	DisplayServer.window_set_min_size(MIN_WINDOW)
 	_apply_screen(settings)
 	_apply_window_mode(settings)
 	_apply_size(settings)

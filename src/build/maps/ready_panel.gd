@@ -75,8 +75,8 @@ func _ready() -> void:
 	_hint.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT_DIM)
 	_budget = _label(box, "Budget", "")
 	_budget.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT)
-	if UiFonts.mono() != null:
-		_budget.add_theme_font_override(&"font", UiFonts.mono())
+	if UiFonts.sans() != null:
+		_budget.add_theme_font_override(&"font", UiFonts.sans())
 	box.add_child(NeonMenuStyle.divider())
 	var row := HBoxContainer.new()
 	row.name = "BtnZeile"

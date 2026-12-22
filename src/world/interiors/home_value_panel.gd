@@ -57,7 +57,10 @@ func show_value(value: Dictionary) -> void:
 		_line("› " + str(tip), NeonPalette.NEON_ORANGE)
 	for goal: Dictionary in value.get("ziele", []):
 		var done := bool(goal["erreicht"])
-		var text := "%s %s (%d CR)" % ["✓" if done else "○", goal["name"], int(goal["belohnung"])]
+		var text := (
+			"%s %s (%s)"
+			% ["✓" if done else "○", goal["name"], UiFormat.money(int(goal["belohnung"]))]
+		)
 		_line(text, NeonPalette.NEON_GREEN if done else NeonPalette.UI_TEXT_DIM)
 
 

@@ -13,7 +13,7 @@ var home: InteriorHome
 ## Gives the house of a player-apartment door at a point ([method InteriorGame.door_house]).
 var door_house: Callable = func(_p: Vector3) -> String: return ""
 var avatar_source: Callable = func() -> AvatarController: return null
-var notice := Label.new()
+var notice := HudToast.new("BesuchHinweis")
 var _ttl := 0.0
 ## What T does now: {"oeffnen": visitor id} or {"hingehen": {besitzer, haus}}.
 var _pending: Dictionary = {}
@@ -22,17 +22,10 @@ var _rate_owner := ""
 var _visiting := ""
 ## House of the apartment door the figure stands at ("" for none).
 var _door := ""
+var _ring_shown := false
 
 
 func _ready() -> void:
-	notice.visible = false
-	notice.add_theme_color_override("font_color", NeonPalette.NEON_PINK)
-	notice.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	notice.add_theme_constant_override("outline_size", 4)
-	notice.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	notice.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	notice.position.y += 70
 	home.entered.connect(func(owner: String, _key: String) -> void: _visiting = owner)
 	home.left.connect(_on_left)
 
@@ -59,13 +52,12 @@ func _on_left() -> void:
 	if not _visiting.is_empty():
 		_rate_owner = _visiting
 		_pending = {}
-		_show("Wie war der Besuch? 1–5: Sterne vergeben")
+		_show("Wie war der Besuch? · 1–5: Sterne vergeben")
 	_visiting = ""
 
 
 func _show(text: String) -> void:
-	notice.text = text
-	notice.visible = true
+	notice.say_keys(text, SHOW_SECONDS)
 	_ttl = SHOW_SECONDS
 
 
@@ -73,14 +65,17 @@ func _process(delta: float) -> void:
 	var av: AvatarController = avatar_source.call()
 	_door = door_house.call(av.position) if av != null and not home.is_inside() else ""
 	if not _door.is_empty() and _ttl <= 0.0:
-		notice.text = "K: klingeln"
-		notice.visible = true
-	elif _door.is_empty() and _ttl <= 0.0:
-		notice.visible = false
+		if not _ring_shown:
+			notice.say_keys("K: klingeln", INF)
+		_ring_shown = true
+	elif _ring_shown:
+		_ring_shown = false
+		if _ttl <= 0.0:
+			notice.dismiss()
 	if _ttl > 0.0:
 		_ttl -= delta
 		if _ttl <= 0.0:
-			notice.visible = false
+			notice.dismiss()
 			_pending = {}
 			_rate_owner = ""
 
@@ -111,5 +106,5 @@ func _act() -> void:
 		var av: AvatarController = avatar_source.call()
 		if av != null and not home.is_inside():
 			home.go_home(av, {}, str(v["haus"]), str(v["besitzer"]))
-		notice.visible = false
+		notice.dismiss()
 	_pending = {}

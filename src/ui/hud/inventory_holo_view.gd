@@ -87,12 +87,12 @@ static func _build_spine(parent: Control) -> Dictionary:
 	var ring := RepRing.new()
 	col.add_child(ring)
 	col.add_child(NeonMenuStyle.divider())
-	var rep := _lbl(col, "", 6, NeonPalette.NEON_GREEN, false, true)
-	var street := _lbl(col, "", 6, NeonPalette.NEON_PINK, false, true)
-	var slots := _lbl(col, "", 6, NeonPalette.NEON_CYAN, false, true)
+	var rep := _lbl(col, "", 6, NeonPalette.NEON_GREEN)
+	var street := _lbl(col, "", 6, NeonPalette.NEON_PINK)
+	var slots := _lbl(col, "", 6, NeonMenuStyle.heading_color)
 	col.add_child(NeonMenuStyle.divider())
-	var cash := _lbl(col, "", 7, NeonPalette.NEON_YELLOW, true, true)
-	var bank := _lbl(col, "", 6, NeonPalette.NEON_CYAN, false, true)
+	var cash := _lbl(col, "", 7, NeonPalette.NEON_YELLOW, true)
+	var bank := _lbl(col, "", 6, NeonMenuStyle.heading_color)
 	return {
 		"name": name_lbl,
 		"ring": ring,
@@ -112,7 +112,7 @@ static func _build_inspector(parent: Control) -> Dictionary:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	card.add_child(col)
-	var cat := _lbl(col, "", 6, NeonPalette.NEON_CYAN, true)
+	var cat := _lbl(col, "", 6, NeonMenuStyle.heading_color, true)
 	var title := _lbl(col, "", 8, NeonPalette.MOON, true)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var thumb_box := CenterContainer.new()
@@ -120,7 +120,7 @@ static func _build_inspector(parent: Control) -> Dictionary:
 	col.add_child(thumb_box)
 	var thumb := ItemThumb.new("", "", 36.0)
 	thumb_box.add_child(thumb)
-	var details := _lbl(col, "", 6, NeonPalette.UI_TEXT_DIM, false, true)
+	var details := _lbl(col, "", 6, NeonPalette.UI_TEXT_DIM)
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var actions := VBoxContainer.new()
@@ -139,7 +139,7 @@ static func item_tile(entry: Dictionary, selected: bool, on_pick: Callable) -> B
 	b.custom_minimum_size = Vector2(0.0, 34.0)
 	var sb := HoloFrame.tile_card(accent, selected, 4.0)
 	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", HoloFrame.tile_card(NeonPalette.NEON_CYAN, true, 4.0))
+	b.add_theme_stylebox_override("hover", HoloFrame.tile_card(NeonMenuStyle.rim, true, 4.0))
 	b.add_theme_stylebox_override("pressed", HoloFrame.tile_card(accent, true, 4.0))
 	b.pressed.connect(on_pick)
 	var row := HBoxContainer.new()
@@ -160,13 +160,11 @@ static func item_tile(entry: Dictionary, selected: bool, on_pick: Callable) -> B
 	var sub := HBoxContainer.new()
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(sub)
-	var qty := _lbl(sub, "×%d" % int(entry.get("anzahl", 1)), 6, NeonPalette.UI_TEXT, true, true)
+	var qty := _lbl(sub, "×%d" % int(entry.get("anzahl", 1)), 6, NeonPalette.UI_TEXT, true)
 	qty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var price := int(entry.get("preis", 0))
 	var ptxt := UiFormat.money(price) if price > 0 else "Auftrag"
-	_lbl(
-		sub, ptxt, 6, NeonPalette.NEON_YELLOW if price > 0 else NeonPalette.UI_TEXT_DIM, true, true
-	)
+	_lbl(sub, ptxt, 6, NeonPalette.NEON_YELLOW if price > 0 else NeonPalette.UI_TEXT_DIM, true)
 	return b
 
 
@@ -178,7 +176,7 @@ static func info_tile(title_text: String, sub_text: String, accent: Color) -> Pa
 	col.add_theme_constant_override("separation", 2)
 	card.add_child(col)
 	_lbl(col, title_text, 7, NeonPalette.MOON, true)
-	_lbl(col, sub_text, 6, NeonPalette.UI_TEXT_DIM, false, true)
+	_lbl(col, sub_text, 6, NeonPalette.UI_TEXT_DIM)
 	return card
 
 
@@ -198,17 +196,11 @@ static func fill_spine(sp: Dictionary, state: ClientState) -> void:
 	(sp["bank"] as Label).text = "Konto %s" % UiFormat.money(state.bank) if state.bank != 0 else ""
 
 
-static func _lbl(
-	parent: Node, text: String, sz: int, col: Color, med: bool = false, mono: bool = false
-) -> Label:
+static func _lbl(parent: Node, text: String, sz: int, col: Color, med: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var f: Font = (
-		(UiFonts.mono_medium() if med else UiFonts.mono())
-		if mono
-		else (UiFonts.sans_medium() if med else UiFonts.sans())
-	)
+	var f := UiFonts.sans_medium() if med else UiFonts.sans()
 	if f != null:
 		l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", sz)
@@ -254,7 +246,7 @@ class RepRing:
 			2.0,
 			true
 		)
-		var f := UiFonts.mono_medium()
+		var f := UiFonts.sans_medium()
 		if f != null:
 			draw_string(
 				f,

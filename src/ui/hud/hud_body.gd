@@ -6,8 +6,6 @@ extends Control
 const MARGIN := 8.0
 ## Distance of the corner blocks from the screen edge.
 const EDGE := 10.0
-## Room at the top right for the FPS display.
-const TOP_RIGHT := 18.0
 
 
 func _init() -> void:

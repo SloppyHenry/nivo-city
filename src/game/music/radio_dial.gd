@@ -74,9 +74,9 @@ func _build_shell() -> void:
 	col.add_child(head)
 	_style_label(_title, UiFonts.sans_medium(), 8, NeonPalette.UI_TEXT)
 	head.add_child(_title)
-	_style_label(_genre, UiFonts.mono(), 6, NeonPalette.UI_TEXT_DIM)
+	_style_label(_genre, UiFonts.sans(), 6, NeonPalette.UI_TEXT_DIM)
 	head.add_child(_genre)
-	_style_label(_now, UiFonts.sans(), 6, NeonPalette.WINDOW_WARM)
+	_style_label(_now, UiFonts.sans(), 6, NeonPalette.UI_TEXT)
 	col.add_child(_now)
 	var keys := KeyCap.cap(", .", 6)
 	row.add_child(keys)
@@ -182,7 +182,7 @@ func _refresh() -> void:
 		initials.text = str(s.get("name", "?")).left(2).to_upper()
 		initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		initials.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_style_label(initials, UiFonts.mono_medium(), 8, color)
+		_style_label(initials, UiFonts.sans_medium(), 8, color)
 		_logo_slot.add_child(initials)
 
 

@@ -100,7 +100,7 @@ static func _draw_dots(dots: Control) -> void:
 		dots.draw_circle(c, DOT, Color(colour, 1.0 if i == at else 0.55))
 		if i == at:
 			var r := Rect2(c - Vector2(FRAME, FRAME), Vector2(FRAME, FRAME) * 2.0)
-			dots.draw_rect(r, WorkshopWidgets.ACCENT, false, 1.0)
+			dots.draw_rect(r, WorkshopWidgets.accent, false, 1.0)
 
 
 static func _dot_click(event: InputEvent, dots: Control, ui: WorkshopUi) -> void:

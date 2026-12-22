@@ -75,8 +75,8 @@ func _offer(o: Dictionary) -> void:
 	row.add_theme_constant_override("separation", 2)
 	_col.add_child(row)
 	var price := (
-		"%s CR (statt %s)"
-		% [NeonGlassStyle.format_num(int(o["preis"])), NeonGlassStyle.format_num(int(o["normal"]))]
+		"%s (statt %s)"
+		% [UiFormat.money(int(o["preis"])), NeonGlassStyle.format_num(int(o["normal"]))]
 	)
 	row.add_child(BuildDockLayout.label(row, price, NeonMenuStyle.SIZE_SMALL, NeonPalette.MOON))
 	var buy := BuildDockLayout.pill(

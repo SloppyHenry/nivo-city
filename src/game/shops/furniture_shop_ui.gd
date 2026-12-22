@@ -25,6 +25,7 @@ var _items: Array = []
 var _max := 1
 var _cash_l: Label
 var _status: Label
+var _keys := KeyLine.new()
 var _toast_ttl := 0.0
 
 
@@ -51,6 +52,8 @@ func refresh(money: int, storage: Array) -> void:
 
 
 func toast(text: String, good: bool) -> void:
+	_keys.visible = false
+	_status.visible = true
 	_status.text = text
 	_status.add_theme_color_override(
 		"font_color", NeonPalette.NEON_GREEN if good else NeonPalette.NEON_ORANGE
@@ -79,8 +82,9 @@ func _ready() -> void:
 	context.resized.connect(_place_stage)
 	var bar := BuildDockFrame.status_bar(self, Callable())
 	_status = bar["hint"] as Label
-	_status.text = HINT
-	_status.visible = true
+	_status.get_parent().add_child(_keys)
+	_status.get_parent().move_child(_keys, 0)
+	_keys.show_text(HINT)
 	(bar["hints"] as HintBar).visible = false
 	context.set_max_width(size.x - 4.0 * BuildDockLayout.MARGIN)
 	_place_stage()
@@ -102,12 +106,12 @@ func _top_bar() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
-	BuildDockLayout.icon(row, &"sofa", 11.0, NeonPalette.NEON_PINK)
+	BuildDockLayout.icon(row, &"sofa", 11.0, NeonMenuStyle.heading_color)
 	BuildDockLayout.label(row, "MÖBELHAUS", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	var sub := "Lieferung ins Möbellager"
 	BuildDockLayout.label(row, sub, NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)
 	BuildDockLayout.spacer(row)
-	BuildDockLayout.icon(row, &"coins", 9.0, NeonPalette.SIGNAL_YELLOW)
+	BuildDockLayout.icon(row, &"coins", 9.0, NeonPalette.NEON_YELLOW)
 	_cash_l = BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	_cash_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	BuildDockLayout.vline(row)
@@ -117,7 +121,7 @@ func _top_bar() -> void:
 
 
 func _show() -> void:
-	_cash_l.text = "%s CR" % NeonGlassStyle.format_num(cash)
+	_cash_l.text = UiFormat.money(cash)
 	context.show_tool(TOOL, true, true)
 
 
@@ -131,7 +135,7 @@ func _choose(key: String) -> void:
 
 
 func _show_piece() -> void:
-	_cash_l.text = "%s CR" % NeonGlassStyle.format_num(cash)
+	_cash_l.text = UiFormat.money(cash)
 	if chosen.is_empty():
 		props.visible = false
 		stage.visible = false
@@ -168,8 +172,8 @@ func _process(delta: float) -> void:
 	if _toast_ttl > 0.0:
 		_toast_ttl -= delta
 		if _toast_ttl <= 0.0:
-			_status.text = HINT
-			_status.add_theme_color_override("font_color", NeonPalette.MOON)
+			_status.visible = false
+			_keys.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:

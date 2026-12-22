@@ -45,6 +45,7 @@ var _preview := MapNewPreviewView.new()
 
 
 func _ready() -> void:
+	theme = UiTheme.build()
 	name = "NeuDialog"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP

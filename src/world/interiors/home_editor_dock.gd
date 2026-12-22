@@ -38,8 +38,7 @@ var _top: Dictionary
 var _bar: Dictionary
 var _right: Dictionary
 var _hint_src: Label
-var _hint: RichTextLabel
-var _hint_shown := ""
+var _hint := KeyLine.new()
 var _toast: Label
 var _toast_ttl := 0.0
 var _warn := ""
@@ -96,41 +95,19 @@ func _build_context() -> void:
 	wall_bar.kind_chosen.connect(wall_kind_chosen.emit)
 
 
-## The status hint is rich text: keys before ":" are lit; a hidden [InputHint] label
+## The status hint shows its keys as caps ([KeyLine]); a hidden [InputHint] label
 ## picks the keyboard or the pad text.
 func _build_hint() -> void:
 	_hint_src = _bar["hint"] as Label
 	_hint_src.visible = false
 	(_bar["hints"] as HintBar).visible = false
-	_hint = RichTextLabel.new()
-	_hint.name = "Tasten"
-	_hint.bbcode_enabled = true
-	_hint.fit_content = true
-	_hint.scroll_active = false
-	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_hint.clip_contents = true
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_hint.add_theme_font_size_override("normal_font_size", NeonMenuStyle.SIZE_SMALL)
-	_hint.add_theme_font_size_override("bold_font_size", NeonMenuStyle.SIZE_SMALL)
-	_hint.add_theme_color_override("default_color", NeonPalette.UI_TEXT_DIM)
-	var f := UiFonts.sans()
-	if f != null:
-		_hint.add_theme_font_override("normal_font", f)
-	var fb := UiFonts.sans_medium()
-	if fb != null:
-		_hint.add_theme_font_override("bold_font", fb)
 	var row := _hint_src.get_parent()
 	row.add_child(_hint)
 	row.move_child(_hint, 0)
 
 
 func _process(delta: float) -> void:
-	var want := _warn + "\n" + _hint_src.text
-	if want != _hint_shown:
-		_hint_shown = want
-		_hint.text = HomeEditorHelp.markup(_hint_src.text, _warn)
+	_hint.show_text(_hint_src.text, _warn)
 	if _toast_ttl > 0.0:
 		_toast_ttl -= delta
 		if _toast_ttl <= 0.0:
@@ -199,11 +176,8 @@ func set_marquee(rect: Rect2, sell: bool = false) -> void:
 		return
 	_marquee.position = rect.position / ui_scale
 	_marquee.size = rect.size / ui_scale
-	var col := NeonPalette.SIGNAL_RED if sell else NeonPalette.NEON_CYAN
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(col, 0.12)
-	sb.border_color = Color(col, 0.9)
-	sb.set_border_width_all(1)
+	var col := NeonPalette.SIGNAL_RED if sell else NeonMenuStyle.rim
+	var sb := NeonMenuStyle.box(Color(col, 0.12), Color(col, 0.9), 0)
 	_marquee.add_theme_stylebox_override("panel", sb)
 
 
@@ -232,7 +206,7 @@ func set_history(can_undo: bool, can_redo: bool) -> void:
 ## (red when the money does not reach), < 0 shows a refund.
 ## [param stored] > 0: the step places a piece from the storage (nothing is paid).
 func set_money(cash: int, cost: int, stored: int = 0) -> void:
-	(_top["cash"] as Label).text = "%s CR" % NeonGlassStyle.format_num(cash)
+	(_top["cash"] as Label).text = UiFormat.money(cash)
 	var cost_l := _right["cost"] as Label
 	var rest_l := _right["rest"] as Label
 	cost_l.visible = cost != 0 or stored > 0
@@ -240,15 +214,15 @@ func set_money(cash: int, cost: int, stored: int = 0) -> void:
 	if stored > 0:
 		cost_l.text = "aus dem Lager (noch %d)" % stored
 	if cost > 0:
-		cost_l.text = "Kosten %s CR" % NeonGlassStyle.format_num(cost)
-		rest_l.text = "Rest %s CR" % NeonGlassStyle.format_num(cash - cost)
+		cost_l.text = "Kosten %s" % UiFormat.money(cost)
+		rest_l.text = "Rest %s" % UiFormat.money(cash - cost)
 		var short := cash < cost
 		rest_l.add_theme_color_override(
 			"font_color", NeonPalette.SIGNAL_RED if short else NeonPalette.UI_TEXT_DIM
 		)
 	elif cost < 0:
-		cost_l.text = "Erstattung %s CR" % NeonGlassStyle.format_num(-cost)
-		rest_l.text = "danach %s CR" % NeonGlassStyle.format_num(cash - cost)
+		cost_l.text = "Erstattung %s" % UiFormat.money(-cost)
+		rest_l.text = "danach %s" % UiFormat.money(cash - cost)
 		rest_l.add_theme_color_override("font_color", NeonPalette.NEON_GREEN)
 
 

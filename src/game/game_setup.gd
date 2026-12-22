@@ -31,7 +31,10 @@ static func attach(world: Node) -> void:
 	world.get_node("Hud").add_child(PadHud.new())
 	_add_mobil(world, client)
 	_add_hud(world.get_node("Hud"), client)
-	modes.pose_changed.connect((world.get_node("Hud/HudView") as HudView).show_pose)
+	var hud_view := world.get_node("Hud/HudView") as HudView
+	var drive := world.get_node("DriveController") as DriveController
+	hud_view.own_car = func() -> bool: return drive.driving_own
+	modes.pose_changed.connect(hud_view.show_pose)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()
 		world.get_node("Hud").add_child(chat)
@@ -144,6 +147,7 @@ static func _add_hud(hud: Node, client: GameClient) -> void:
 	inventory.requested.connect(client.request)
 	var orders := OrderPanel.new()
 	hud.add_child(orders)
+	view.watch_orders(orders)
 	client.state_changed.connect(orders.show_state)
 	client.rejected.connect(orders.show_refusal)
 	orders.requested.connect(client.request)

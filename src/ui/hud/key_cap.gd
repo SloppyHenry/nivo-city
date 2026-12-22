@@ -1,11 +1,13 @@
 class_name KeyCap
 extends RefCounted
-## Key prompts as small glass key caps: the key in Plex Mono on a dark cap with a warm amber
-## edge (lit like a window), the verb next to it in calm Plex Sans. Used by the control bar
-## ([HudHint]) and the action prompt ([ActionPrompt]).
+## Key prompts as small glass key caps in the look of the menus ([NeonMenuStyle]): the key in
+## Plex Mono, optically centred ([KeyCapLabel]), on a dark cap with a violet edge, the verb next
+## to it in calm Plex Sans. Every key shown anywhere in the game is one of these.
 
-## Edge and key colour: the warm window light of the city.
-const EDGE := NeonPalette.WINDOW_WARM
+## Edge and glow colour, the violet of the menus.
+const EDGE := NeonPalette.NEON_VIOLET
+## Line height of IBM Plex Mono as a share of the font size.
+const LINE := 1.3
 ## Separator between entries in hint texts ("WASD: laufen · Q/E: drehen").
 const SEP := " · "
 
@@ -19,15 +21,16 @@ static func join(pairs: Array) -> String:
 	return SEP.join(parts)
 
 
-## Splits a hint text back into [key, verb] pairs; parts without "key: " become ["", text].
-static func split(text: String) -> Array:
+## Splits a hint text back into [key, verb] pairs; parts without "key: " (at most [param limit]
+## letters) become ["", text].
+static func split(text: String, limit := 16) -> Array:
 	var out: Array = []
 	for part in text.split("·", false):
 		var s := part.strip_edges()
 		if s.is_empty():
 			continue
 		var colon := s.find(": ")
-		if colon <= 0 or colon > 16:
+		if colon <= 0 or colon > limit:
 			out.append(["", s])
 		else:
 			out.append([s.substr(0, colon), s.substr(colon + 2)])
@@ -35,36 +38,36 @@ static func split(text: String) -> Array:
 
 
 ## A key cap with [param key]; [param size] is the font size, [param edge] its rim colour.
+## Caps are at least as wide as high, so single letters sit on square keys.
 static func cap(key: String, size := 7, edge := EDGE) -> PanelContainer:
 	var out := PanelContainer.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	out.add_theme_stylebox_override("panel", cap_box(edge, size))
-	var label := HudParts.label(NeonPalette.WINDOW_CREAM, size, false, true)
+	var box := cap_box(edge, size)
+	if key.length() == 1:
+		box.content_margin_left = 1.0
+		box.content_margin_right = 1.0
+	out.add_theme_stylebox_override("panel", box)
+	var label := KeyCapLabel.new(size)
 	label.text = key
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(size * 1.1, 0.0)
 	out.add_child(label)
+	# From the font, not measured: outside the scene tree a label reports a default size.
+	var side := ceilf(size * LINE) + 3.0
+	out.custom_minimum_size = Vector2(side, side)
 	return out
 
 
-## Dark cap with a 1 px rim, a slightly brighter lower edge (the cap's "depth") and padding.
+## Dark glass cap: 1 px rim, a lower edge twice as thick (the cap's "depth") and padding.
 static func cap_box(edge: Color, size := 7) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.CITY_FOG, 0.5), 0.9)
-	box.border_color = Color(edge, 0.75)
-	box.set_border_width_all(1)
+	var box := NeonMenuStyle.box(
+		Color(NeonMenuColors.deep.lightened(0.05), 0.95),
+		Color(edge.lerp(NeonPalette.MOON, 0.35), 0.8),
+		maxi(2, size / 3),
+		0.0,
+		maxf(3.0, size * 0.5),
+		0.0
+	)
 	box.border_width_bottom = 2
-	box.set_corner_radius_all(maxi(2, size / 3))
-	box.anti_aliasing = true
-	box.anti_aliasing_size = 0.6
-	box.content_margin_left = maxf(3.5, size * 0.55)
-	box.content_margin_right = box.content_margin_left
-	box.content_margin_top = 1.5
-	box.content_margin_bottom = 1.5
-	box.shadow_color = Color(edge, 0.18)
-	box.shadow_size = 2
 	return box
 
 
@@ -74,11 +77,11 @@ static func entry(
 ) -> HBoxContainer:
 	var out := HBoxContainer.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	out.add_theme_constant_override("separation", maxi(2, size / 3))
+	out.add_theme_constant_override("separation", maxi(3, size / 2))
 	if not key.is_empty():
 		for k in key.split("/", false):
-			out.add_child(cap(k, size))
-	var label := HudParts.label(verb_color, size, true, false, true)
+			out.add_child(cap(k.strip_edges(), size))
+	var label := HudParts.label(verb_color, size, true)
 	label.text = verb
 	label.add_theme_constant_override("outline_size", 3)
 	out.add_child(label)
@@ -86,12 +89,12 @@ static func entry(
 
 
 ## A row of entries for a hint text, [param gap] pixels apart.
-static func row(text: String, size := 7, gap := 9) -> HBoxContainer:
+static func row(text: String, size := 7, gap := 9, limit := 16) -> HBoxContainer:
 	var out := HBoxContainer.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	out.alignment = BoxContainer.ALIGNMENT_CENTER
 	out.add_theme_constant_override("separation", gap)
-	for p: Array in split(text):
+	for p: Array in split(text, limit):
 		var keyless: bool = str(p[0]).is_empty()
 		out.add_child(
 			entry(p[0], p[1], size, NeonPalette.UI_TEXT if keyless else NeonPalette.UI_TEXT_DIM)

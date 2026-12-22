@@ -52,7 +52,9 @@ static func can_enter(info: Dictionary) -> bool:
 ## Main action on key E: {aktion, text}; {} if none.
 static func main_action(info: Dictionary) -> Dictionary:
 	if info.get("wer") == NPC and bool(info.get("zu_verkaufen", true)):
-		return {"aktion": "kaufen", "text": "Kaufen (%s CR)" % _cr(int(info.get("preis", 0)))}
+		return {
+			"aktion": "kaufen", "text": "Kaufen (%s)" % UiFormat.money(int(info.get("preis", 0)))
+		}
 	if info.get("wer") != MINE:
 		return {}
 	match str(info.get("stand", "")):
@@ -60,7 +62,10 @@ static func main_action(info: Dictionary) -> Dictionary:
 			return {"aktion": "eigenbedarf", "text": "Eigenbedarf anmelden"}
 		"kuendigung":
 			return {"aktion": "vermieten", "text": "Kündigung zurücknehmen"}
-	return {"aktion": "vermieten", "text": "Vermieten (%s CR/h)" % _cr(int(info.get("miete", 0)))}
+	return {
+		"aktion": "vermieten",
+		"text": "Vermieten (%s/h)" % UiFormat.money(int(info.get("miete", 0)))
+	}
 
 
 ## One line about the apartment: cut, size and who lives there.
@@ -114,19 +119,10 @@ static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Arra
 	if not act.is_empty():
 		keys.append("E: " + str(act["text"]))
 	if info.get("wer") == MINE:
-		keys.append("R: Verkaufen (%s CR)" % _cr(int(info.get("preis", 0)) * 9 / 10))
+		keys.append("R: Verkaufen (%s)" % UiFormat.money(int(info.get("preis", 0)) * 9 / 10))
 	var head := summary(info, unit, now)
 	var out: Array[String] = [
 		head + ("\n" + " · ".join(keys) if not keys.is_empty() else ""),
 		head + ("\n" + " · ".join(pad) if not pad.is_empty() else ""),
 	]
 	return out
-
-
-static func _cr(amount: int) -> String:
-	var text := str(amount)
-	var out := ""
-	while text.length() > 3:
-		out = "." + text.right(3) + out
-		text = text.left(text.length() - 3)
-	return text + out

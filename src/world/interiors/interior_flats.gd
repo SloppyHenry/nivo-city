@@ -29,7 +29,7 @@ var address := ""
 var busy := false
 var _streamer: InteriorStreamer = null
 var _fade := ColorRect.new()
-var _message := Label.new()
+var _message := HudToast.new("WohnungHinweis")
 ## Door we came through: {site, stock, pos, rein, haus, adresse}.
 var _from: Dictionary = {}
 
@@ -41,19 +41,12 @@ func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(_fade)
-	_message.add_theme_color_override("font_color", NeonPalette.NEON_PINK)
-	_message.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	_message.add_theme_constant_override("outline_size", 4)
-	_message.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_message.position.y -= 130
 	hud.add_child(_message)
 
 
 ## Shows a refusal of the server for a few seconds.
 func show_message(text: String) -> void:
-	_message.text = text
-	_message.visible = true
-	get_tree().create_timer(3.0).timeout.connect(func() -> void: _message.visible = false)
+	_message.say(text, 3.0)
 
 
 ## The open apartment, null outside.

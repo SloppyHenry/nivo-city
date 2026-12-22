@@ -6,18 +6,12 @@ const SIZE := UiFonts.SIZE
 const SIZE_SMALL := 8
 
 
-## A label; mono for numbers, [param sans] for words like the menus (IBM Plex Sans).
+## A label in IBM Plex Sans like the menus (its digits are all equally wide).
 ## [param outline] gives a dark edge for frameless styles.
-static func label(
-	color: Color, size := SIZE, outline := false, medium := false, sans := false
-) -> Label:
+static func label(color: Color, size := SIZE, outline := false, medium := false) -> Label:
 	var out := Label.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font: Font
-	if sans:
-		font = UiFonts.sans_medium() if medium else UiFonts.sans()
-	else:
-		font = UiFonts.mono_medium() if medium else UiFonts.mono()
+	var font := UiFonts.sans_medium() if medium else UiFonts.sans()
 	if font != null:
 		out.add_theme_font_override("font", font)
 	out.add_theme_font_size_override("font_size", size)
@@ -40,59 +34,39 @@ static func bar(color: Color, height := 4.0) -> ProgressBar:
 	return out
 
 
-## A dark panel with a 1 px edge in [param edge] and a cut top-left corner like a neon sign.
-static func frame(look: HudLook, edge: Color) -> PanelContainer:
+## A glass panel like those of the menus; only the padding in SCHLICHT. [param radius] and
+## [param pad] in UI pixels.
+static func glass(look: HudLook, radius := 5, pad := Vector2(5, 3)) -> PanelContainer:
 	var out := PanelContainer.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(NeonPalette.SIGN_PANEL, look.panel_alpha)
-	box.border_color = edge
-	box.set_border_width_all(1)
-	box.corner_radius_top_left = 4
-	box.corner_detail = 1
-	box.content_margin_left = 6
-	box.content_margin_right = 6
-	box.content_margin_top = 3
-	box.content_margin_bottom = 4
-	if look.glow > 0:
-		box.shadow_color = Color(edge, 0.35)
-		box.shadow_size = look.glow
-	out.add_theme_stylebox_override("panel", box)
+	set_glass(out, look, radius, pad)
 	return out
 
 
-## A rounded glass panel (the look of the reference HUD): dark violet fill, 1 px edge in
-## [param edge], a soft glow in NEON; nothing visible in SCHLICHT (only the padding). [param radius] and [param pad] in UI pixels.
-static func glass(look: HudLook, edge: Color, radius := 5, pad := Vector2(5, 3)) -> PanelContainer:
-	var out := PanelContainer.new()
-	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	out.add_theme_stylebox_override("panel", glass_box(look, edge, radius, pad))
-	HudSheen.attach(out, edge, radius, look.glow > 0)
-	return out
+## Puts the glass of [param look] behind [param panel]; safe to call again on a style change.
+static func set_glass(
+	panel: PanelContainer, look: HudLook, radius := 5, pad := Vector2(5, 3)
+) -> void:
+	panel.add_theme_stylebox_override("panel", NeonGlassStyle.empty_box(pad.x, pad.y))
+	var bg := panel.get_node_or_null("NeonMenuBg") as NeonMenuBg
+	if bg == null:
+		bg = NeonMenuBg.new(look.kind, radius)
+		panel.add_child(bg)
+	bg.kind = look.kind
+	bg.visible = look.framed
 
 
-## The style box of [method glass].
-static func glass_box(
-	look: HudLook, edge: Color, radius := 5, pad := Vector2(5, 3)
-) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.22), look.panel_alpha)
-	box.border_color = edge
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(radius)
-	box.anti_aliasing = true
-	box.anti_aliasing_size = 0.6
-	box.content_margin_left = pad.x
-	box.content_margin_right = pad.x
-	box.content_margin_top = pad.y
-	box.content_margin_bottom = pad.y
-	if not look.framed:
-		box.bg_color = Color(0, 0, 0, 0)
-		box.set_border_width_all(0)
-	elif look.glow > 0:
-		box.shadow_color = Color(edge, 0.35)
-		box.shadow_size = look.glow
-	return box
+## A square menu button with [param id] as its symbol, for the mouse.
+static func icon_button(id: StringName, color: Color, side: float, icon_side: float) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	NeonMenuStyle.style_button(b)
+	b.custom_minimum_size = Vector2(side, side)
+	var symbol := HudParts.icon(id, color, icon_side)
+	symbol.name = "Icon"
+	symbol.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	b.add_child(symbol)
+	return b
 
 
 ## A vector icon ([HudIcon]) of [param side] pixels.
