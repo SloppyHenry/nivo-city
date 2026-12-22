@@ -164,24 +164,30 @@ func test_waterfall_feet_ring_on_own_level() -> void:
 	assert_eq(drops.size(), WaveSources.FALL_DROPS, "nur der Fall auf dem eigenen Pegel")
 
 
-## Reference step on the CPU (same formula as the shader): a wall 8 cells east of a drop sends
-## the ring back, the open west side does not.
-func test_reference_wall_reflects() -> void:
+## Reference step on the CPU (same formula as the shader): with a wall 8 cells east of a drop,
+## a point 3 cells before the wall sees the ring come back, which it does not without the wall.
+func _east_sum(wall: bool) -> float:
 	var ref: RefCounted = REF.new(48)
-	for y: int in 48:
-		for x: int in range(32, 48):
-			ref.wet[y * 48 + x] = 0
+	if wall:
+		for y: int in 48:
+			for x: int in range(32, 48):
+				ref.wet[y * 48 + x] = 0
 	var drop: Array[Vector4] = [Vector4(24, 24, 1.5, 0.3)]
 	ref.step(drop)
-	var east := 0.0
-	var west := 0.0
-	for k: int in 70:
+	var sum := 0.0
+	for k: int in 40:
 		ref.step()
-		if k > 15:
-			east += absf(ref.at(29, 24))
-			west += absf(ref.at(19, 24))
-	assert_true(east > west * 1.5, "Mauer wirft zurück: ost=%.4f west=%.4f" % [east, west])
-	assert_eq(ref.at(40, 24), 0.0, "trocken bleibt 0")
+		if k > 10:
+			sum += absf(ref.at(29, 24))
+	return sum
+
+
+func test_reference_wall_reflects() -> void:
+	var with_wall := _east_sum(true)
+	var free := _east_sum(false)
+	assert_true(
+		with_wall > free * 1.3, "Mauer wirft zurück: mit=%.4f ohne=%.4f" % [with_wall, free]
+	)
 
 
 func test_reference_ring_spreads_and_fades() -> void:

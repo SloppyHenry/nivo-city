@@ -13,7 +13,7 @@ uniform vec2 shift = vec2(0.0);
 uniform vec2 drift = vec2(0.0);
 uniform float texels = 256.0;
 // c² of the wave equation (≤ 0.5 stays stable) and loss per step.
-uniform float speed = 0.2;
+uniform float speed = 0.45;
 uniform float damping = 0.985;
 uniform float foam_fade = 0.97;
 uniform vec4 drops[16];

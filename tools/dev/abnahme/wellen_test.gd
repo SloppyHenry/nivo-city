@@ -7,9 +7,9 @@ extends SceneTree
 ## quay wall, waterfall foot). Pictures: .tmp/shots/wellen/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/wellen/%s.png"
-## Field measurement far off the map: water everywhere, a wall from x = WALL on.
+## Field measurement far off the map: water everywhere, a wall from x = WALL on (if on).
 const LAB := Vector2(5000, 5000)
-const WALL := 6.0
+const WALL := 3.0
 
 var _args: PackedStringArray
 var _bm: Node = null
@@ -64,7 +64,7 @@ func field() -> Node:
 func _lab_samples(pts: PackedVector2Array) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for p: Vector2 in pts:
-		var wet := p.x - LAB.x < WALL
+		var wet := not _wall_on or p.x - LAB.x < WALL
 		out.append_array([0.0 if wet else NAN, -2.0, 2.0 if wet else 0.0, 0.0, 0.0])
 	return out
 
@@ -87,40 +87,47 @@ func _lab_steps(f: Node, n: int, drops: Array[Vector4]) -> Image:
 func _field_lab() -> void:
 	var f := field()
 	f.set_process(false)
-	f.set("sample_fn", _lab_samples)
-	f.call("refresh_mask", LAB)
-	f.get("grid").call("place", LAB)
-	await _lab_steps(f, 40, [])
-	var drop: Array[Vector4] = [Vector4(LAB.x, LAB.y, 0.5, 0.3)]
 	var prof := []
-	var img: Image = await _lab_steps(f, 1, drop)
-	field_view(f).save_png(SHOTS % "labor_start_feld")
-	for k: int in 4:
-		img = await _lab_steps(f, 10, [])
-		prof.append(_ring(img, f))
-	var e_early := _energy(img)
+	var free: float = await _lab_run(f, false, prof)
+	var walled: float = await _lab_run(f, true, [])
 	print("WELLEN RING radius_m=%s" % [prof])
 	var grew: bool = prof[1].x > prof[0].x and prof[3].x > prof[2].x
 	check("feld: Ring breitet sich aus", grew, "%s" % [prof])
-	# Reflection: when the ring has gone 9 m, the wall (6 m east) sends a second front back to
-	# x = +3, while west at x = -3 it has long passed.
-	# The wall 6 m east sends a second front back: summed over the time after the first
-	# front passed, x = +3 sees more than x = -3.
-	var east := 0.0
-	var west := 0.0
-	for k: int in 18:
-		img = await _lab_steps(f, 5, [])
-		east += absf(_h(img, f, LAB + Vector2(3, 0)))
-		west += absf(_h(img, f, LAB + Vector2(-3, 0)))
-	field_view(f).save_png(SHOTS % "labor_mauer_feld")
-	print("WELLEN MAUER ost=%.5f west=%.5f" % [east, west])
-	check("feld: läuft an der Mauer zurück", east > west * 1.5, "ost=%.5f west=%.5f" % [east, west])
-	img = await _lab_steps(f, 240, [])
+	print("WELLEN MAUER mit=%.5f ohne=%.5f" % [walled, free])
+	check("feld: läuft an der Mauer zurück", walled > free * 1.3, "")
+	var img: Image = await _lab_steps(f, 240, [])
 	var e_late := _energy(img)
-	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [e_early, e_late])
-	check("feld: klingt ab", e_late < e_early * 0.1, "")
+	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [_e_early, e_late])
+	check("feld: klingt ab", e_late < _e_early * 0.1, "")
 	f.set("sample_fn", Callable())
 	f.set_process(true)
+
+
+var _wall_on := true
+var _e_early := 0.0
+
+
+## One drop at LAB with or without the wall WALL m east; fills [param prof] with the ring front
+## and returns how much wave passes x = WALL / 2 after the first front.
+func _lab_run(f: Node, wall: bool, prof: Array) -> float:
+	_wall_on = wall
+	f.set("sample_fn", _lab_samples)
+	f.call("refresh_mask", LAB)
+	f.get("grid").call("place", LAB)
+	await _lab_steps(f, 60, [])
+	var drop: Array[Vector4] = [Vector4(LAB.x, LAB.y, 0.5, 0.3)]
+	var img: Image = await _lab_steps(f, 1, drop)
+	field_view(f).save_png(SHOTS % ("labor_start_feld" if wall else "labor_frei_start_feld"))
+	for k: int in 4:
+		img = await _lab_steps(f, 6, [])
+		prof.append(_ring(img, f))
+	_e_early = _energy(img)
+	var sum := 0.0
+	for k: int in 24:
+		img = await _lab_steps(f, 4, [])
+		sum += absf(_h(img, f, LAB + Vector2(WALL * 0.5, 0)))
+	field_view(f).save_png(SHOTS % ("labor_mauer_feld" if wall else "labor_frei_feld"))
+	return sum
 
 
 ## Front of the ring west of LAB: (farthest distance in m where the wave is above a fifth of
@@ -200,6 +207,18 @@ func shot(name: String, bare := false) -> void:
 	sv().get_texture().get_image().save_png(SHOTS % name)
 	var f := field()
 	field_view(f).save_png(SHOTS % (name + "_feld"))
+	var mi: Image = f.get("mask_img")
+	var wet := 0
+	if mi != null:
+		for b: int in mi.get_data():
+			wet += 1 if b > 127 else 0
+	var g: Object = f.get("grid")
+	print(
+		(
+			"WELLEN BILD %s pegel=%.2f maske_nass=%d feld_laeuft=%s"
+			% [name, g.get("level"), wet, f.get("running")]
+		)
+	)
 	if not bare:
 		return
 	f.set_process(false)

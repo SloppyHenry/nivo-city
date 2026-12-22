@@ -10,7 +10,7 @@ var h := PackedFloat32Array()
 var prev := PackedFloat32Array()
 ## true = water.
 var wet := PackedByteArray()
-var speed := 0.2
+var speed := 0.45
 var damping := 0.985
 
 

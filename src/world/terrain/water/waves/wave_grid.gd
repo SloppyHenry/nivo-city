@@ -13,6 +13,8 @@ const SAME_LEVEL := 0.25
 const SHORE := 0.03
 ## Most drops per step (array size in the step shader).
 const MAX_DROPS := 16
+## Radius (m) around the focus whose water decides the field's level.
+const LEVEL_REACH := 8.0
 
 var size := 256
 var meters := 40.0
@@ -110,21 +112,28 @@ func build_mask(samples: PackedFloat32Array, stride: int, focus: Vector2) -> Pac
 	return out
 
 
-## Level of the wet sample nearest to [param focus] (NaN if none is wet).
+## Level of the water around [param focus]: the median of the wet samples within
+## [constant LEVEL_REACH] m, else the nearest wet sample (NaN if none is wet).
 func _level_near(samples: PackedFloat32Array, stride: int, focus: Vector2) -> float:
 	var c := mask_cell()
 	var best := INF
 	var lv := NAN
+	var near := PackedFloat32Array()
 	for i: int in mini(mask_size * mask_size, samples.size() / maxi(stride, 1)):
 		var l := samples[i * stride]
 		if is_nan(l) or samples[i * stride + 2] <= SHORE:
 			continue
 		var p := mask_origin + (Vector2(i % mask_size, i / mask_size) + Vector2.ONE * 0.5) * c
 		var d := p.distance_squared_to(focus)
+		if d < LEVEL_REACH * LEVEL_REACH:
+			near.append(l)
 		if d < best:
 			best = d
 			lv = l
-	return lv
+	if near.is_empty():
+		return lv
+	near.sort()
+	return near[near.size() / 2]
 
 
 ## Mask uv rectangle relative to the field: (offset, scale) so that mask_uv = uv * z + xy.
