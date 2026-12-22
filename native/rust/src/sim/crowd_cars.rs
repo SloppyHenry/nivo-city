@@ -25,8 +25,38 @@ pub fn edge_points(cars: impl Iterator<Item = [f32; 3]>) -> Vec<[f32; 2]> {
     out
 }
 
+/// Half size (m) of a car with room for a person, and the next step looked at (m).
+const BOX: [f32; 2] = [1.25, 2.6];
+const NEXT: f32 = 0.7;
+
+/// Whether the next step from `p` along `h` runs into one of `cars` (someone already
+/// inside the box walks on out of it).
+pub fn ahead(cars: &[super::crowd_hit::Car], p: [f32; 2], h: [f32; 2]) -> bool {
+    let next = [p[0] + h[0] * NEXT, p[1] + h[1] * NEXT];
+    cars.iter().any(|c| inside(c, next) && !inside(c, p))
+}
+
+fn inside(c: &super::crowd_hit::Car, p: [f32; 2]) -> bool {
+    let rel = [p[0] - c.at[0], p[1] - c.at[1]];
+    let f = [c.yaw.sin(), c.yaw.cos()];
+    (rel[0] * f[1] - rel[1] * f[0]).abs() < BOX[0] && (rel[0] * f[0] + rel[1] * f[1]).abs() < BOX[1]
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_standing_car_on_the_crossing_blocks_the_next_step() {
+        let car = crate::sim::crowd_hit::Car {
+            at: [3.0, 0.0],
+            yaw: 0.0,
+            vel: [0.0, 0.0],
+        };
+        assert!(ahead(&[car], [1.5, 0.0], [1.0, 0.0]));
+        assert!(!ahead(&[car], [1.5, 0.0], [-1.0, 0.0]));
+        assert!(!ahead(&[car], [1.5, 4.0], [1.0, 0.0]));
+        assert!(!ahead(&[car], [3.0, 0.0], [1.0, 0.0]), "out of it again");
+    }
+
     use super::*;
 
     #[test]

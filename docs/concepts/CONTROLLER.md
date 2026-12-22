@@ -43,8 +43,9 @@ Y is the special action, Start pauses.**
 | Left stick | move camera | walk | steer |
 | Right stick | orbit | look around | – |
 | Gyro (if available) | – | fine look around | – |
-| LT / RT | zoom | – | brake/reverse / throttle |
-| A | – | run (hold) | – |
+| LT / RT | zoom | shove / punch (only outdoors) | brake/reverse / throttle |
+| A | – | jump (Space on the keyboard) | – |
+| L3 | – | run (hold) | – |
 | X | – | interact | handbrake |
 | Y | take car | get in | get out |
 | R3 | – | – | horn |

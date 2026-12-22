@@ -34,6 +34,9 @@ fn catalog_pieces_get_their_use() {
     assert_eq!(n("fernseher_wand_luxus"), FERNSEHER);
     assert_eq!(n("plattenspieler_neon"), RADIO);
     assert_eq!(n("stehlampe_bogen"), LAMPE);
+    assert_eq!(n("herd_freistehend"), HERD);
+    assert_eq!(n("kueche_unterschrank_ofen"), HERD);
+    assert_eq!(n("kuehlschrank_mini"), KUEHLSCHRANK);
     assert_eq!(n("esstisch_rund"), "");
     assert_eq!(n("tv_board_klein"), "");
     assert!(tabelle()["bett_einzel"] == SCHLAFEN);
@@ -67,6 +70,21 @@ fn lamps_switch_and_switch_off_when_stored() {
     let a = json!({"art": "einlagern", "uid": u[0]});
     let res = einrichtung::anwenden(&mut w, "a", TYP, &a, 0).expect("stored");
     assert!(res.stand.an.is_empty());
+}
+
+#[test]
+fn stove_switches_on_and_off() {
+    let (mut w, u) = mit(&["herd_freistehend"]);
+    let st = stand(&mut w);
+    assert_eq!(
+        nutzen(st, &u[0], "anna", 0),
+        Ok(Wirkung::Schalter { an: true })
+    );
+    assert!(st.an.contains(&u[0]));
+    assert_eq!(
+        nutzen(st, &u[0], "anna", 0),
+        Ok(Wirkung::Schalter { an: false })
+    );
 }
 
 #[test]

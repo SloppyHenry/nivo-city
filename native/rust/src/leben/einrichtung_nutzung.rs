@@ -1,5 +1,5 @@
 //! Using furniture in an apartment (not in the editor): sitting, sleeping, switching lamps,
-//! TV and radio, taking a snack from the fridge, the mirror. The server decides every use and
+//! TV, radio and stove, taking a snack from the fridge, the mirror. The server decides every use and
 //! keeps it in the apartment state, so everyone in the room sees the same: what is switched
 //! on (`an`, stored), who sits or lies where (`belegt`, only while the server runs).
 
@@ -17,6 +17,7 @@ pub const RADIO: &str = "radio";
 pub const FERNSEHER: &str = "fernseher";
 pub const KUEHLSCHRANK: &str = "kuehlschrank";
 pub const SPIEGEL: &str = "spiegel";
+pub const HERD: &str = "herd";
 /// Station of a radio switched on without one chosen.
 pub const START_SENDER: &str = "nachtschicht";
 /// Snacks of the fridge (items of `gegenstaende.json`), one after another.
@@ -63,6 +64,8 @@ pub fn nutzung(def: &MoebelDef) -> &'static str {
         SITZEN
     } else if hat(&["kuehlschrank"]) {
         KUEHLSCHRANK
+    } else if hat(&["herd", "kochnische", "ofen"]) {
+        HERD
     } else if hat(&["spiegel"]) {
         SPIEGEL
     } else if hat(&["fernseher"]) {
@@ -93,7 +96,7 @@ pub fn nutzen(
     let def = kat::moebel_by_id(&teil).ok_or("Das Möbel gibt es nicht mehr")?;
     let w = match nutzung(def) {
         SITZEN | SCHLAFEN => belegen(stand, uid, spieler, nutzung(def) == SCHLAFEN)?,
-        LAMPE | RADIO | FERNSEHER => schalten(stand, uid)?,
+        LAMPE | RADIO | FERNSEHER | HERD => schalten(stand, uid)?,
         KUEHLSCHRANK => snack(stand, uid, spieler, jetzt)?,
         SPIEGEL => Wirkung::Spiegel,
         _ => return Err("Damit kann man nichts machen"),

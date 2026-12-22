@@ -35,6 +35,23 @@ var _time := 0.0
 var _flash := 0.0
 
 
+## The one prompt style for the use key (F, pad X): [param verb_source] returns the verb
+## while the action is possible, "" otherwise. Every "press F to …" in the world uses this.
+static func use_key(prompt_name: String, verb_source: Callable) -> ActionPrompt:
+	var out := ActionPrompt.new()
+	out.name = prompt_name
+	out.keys = "F"
+	out.pad_key = "X"
+	out.action = &"interact"
+	out.text_source = verb_source
+	return out
+
+
+## Whether the prompt is on screen right now (faded in at least halfway).
+func showing() -> bool:
+	return modulate.a > 0.5
+
+
 func _exit_tree() -> void:
 	_active.erase(self)
 

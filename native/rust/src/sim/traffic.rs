@@ -50,11 +50,20 @@ pub struct TrafficSim {
     pub wrecks: Vec<Option<Wreck>>,
     /// Per car and for the player's car: dents and how wrecked it is.
     pub damage: Vec<Damage>,
+    /// Per car: size, mass, driving data and body springs ([`super::traffic_build`]).
+    pub builds: Vec<super::traffic_build::Build>,
     pub player_damage: Damage,
     /// Building walls sliding wrecks stop at.
     pub walls: super::walls::Walls,
     /// Parked cars at the kerb (passed around, [`super::swerve`]).
     pub parked: super::swerve::Parked,
+    /// People on the roadway the cars brake for ([`super::traffic_people`]).
+    pub people: Vec<[f32; 2]>,
+    /// The player's car and what each car signals ([`super::traffic_react`]).
+    pub player: Option<super::traffic_react::PlayerCar>,
+    pub signals: Vec<super::traffic_react::Signal>,
+    /// Whether some car met the player driving against its lane in the last step.
+    pub wrong_way: bool,
     next_id: i64,
     frame: u64,
     pub shifts: i64,
@@ -76,9 +85,14 @@ impl TrafficSim {
             follow: Vec::new(),
             wrecks: Vec::new(),
             damage: Vec::new(),
+            builds: Vec::new(),
             player_damage: Damage::default(),
             walls: Default::default(),
             parked: Default::default(),
+            people: Vec::new(),
+            player: None,
+            signals: Vec::new(),
+            wrong_way: false,
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -123,6 +137,7 @@ impl TrafficSim {
                 self.moved.push(true);
                 self.wrecks.push(None);
                 self.damage.push(Damage::default());
+                self.builds.push(Default::default());
                 out.push(self.rng.randi_range(0, colors - 1));
                 self.next_id += 1;
             }
@@ -147,6 +162,10 @@ impl TrafficSim {
         self.follow.remove(i);
         self.wrecks.remove(i);
         self.damage.remove(i);
+        if i < self.signals.len() {
+            self.signals.remove(i);
+        }
+        self.builds.remove(i);
     }
 
     /// `VehicleTraffic.step`. `levels` per car (if one is missing: full level), `extra` further
@@ -179,6 +198,7 @@ impl TrafficSim {
             extra,
         };
         swerve::parked_gaps(&scene, &lens, &mut gaps);
+        super::traffic_people::gaps(&pos, &head, &lens, &self.people, &mut gaps);
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         let mut w = World {
             net: &net,
@@ -203,12 +223,15 @@ impl TrafficSim {
                 self.follow[i].update(&net, d.position(&net), d.piece, d.next_piece, d.s);
             }
         }
+        let blocked = super::traffic_react::extra_gaps(&pos, &head, &lens, extra);
+        super::traffic_react::step(self, delta as f32, &blocked);
         self.step_wrecks(delta as f32);
+        self.step_builds(delta);
         self.frame += 1;
     }
 
     /// Centre per car as driven, or where a wreck lies.
-    fn positions(&self, net: &LaneNet) -> Vec<[f32; 2]> {
+    pub(super) fn positions(&self, net: &LaneNet) -> Vec<[f32; 2]> {
         (self.drivers.iter().enumerate())
             .map(|(i, d)| match self.wrecks[i] {
                 Some(_) => self.pose(i).at,

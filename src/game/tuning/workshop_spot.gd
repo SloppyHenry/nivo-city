@@ -4,7 +4,6 @@ extends Node
 ## F / E (pad X) opens the workshop ([WorkshopUi]). Buying goes to the server
 ## ([TuningMessage]); the bought build comes back with the next state.
 
-const HINT: Array[String] = ["F: Auto tunen", "X: Auto tunen"]
 ## Picture beside the door: sideways from the door centre, height, size.
 const SIDE_M := 2.0
 const HEIGHT_M := 1.5
@@ -31,13 +30,9 @@ func setup(
 	modes = p_modes
 	hud = p_hud
 	client = p_client
-	_prompt = ActionPrompt.new()
-	_prompt.name = "WorkshopPrompt"
-	_prompt.keys = "F"
-	_prompt.pad_key = "X"
-	_prompt.verb = "Auto tunen"
-	_prompt.action = &"interact"
-	_prompt.source = func() -> bool: return _ui == null and _near()
+	_prompt = ActionPrompt.use_key(
+		"WorkshopPrompt", func() -> String: return "Auto tunen" if _ui == null and _near() else ""
+	)
 	hud.add_child(_prompt)
 	client.state_changed.connect(_on_state)
 	client.rejected.connect(_on_rejected)

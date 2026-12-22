@@ -59,13 +59,15 @@ func test_prompts_follow_the_layout() -> void:
 
 func test_input_map_follows_the_layout() -> void:
 	ControlsApplier.apply_buttons({A: Y, Y: A})
-	assert_eq(_buttons(&"avatar_run"), [Y, JOY_BUTTON_LEFT_STICK])
+	assert_eq(_buttons(&"jump"), [Y])
+	assert_eq(_buttons(&"avatar_run"), [JOY_BUTTON_LEFT_STICK])
 	assert_eq(_buttons(&"toggle_drive"), [A])
 	assert_eq(_buttons(&"ui_accept"), [Y])
 	ControlsApplier.apply_buttons({L4: A})
-	assert_eq(_buttons(&"avatar_run"), [A, JOY_BUTTON_LEFT_STICK, L4])
+	assert_eq(_buttons(&"jump"), [A, L4])
 	ControlsApplier.apply_buttons({})
-	assert_eq(_buttons(&"avatar_run"), [A, JOY_BUTTON_LEFT_STICK])
+	assert_eq(_buttons(&"jump"), [A])
+	assert_eq(_buttons(&"avatar_run"), [JOY_BUTTON_LEFT_STICK])
 	assert_eq(_buttons(&"toggle_drive"), [Y])
 
 

@@ -78,8 +78,7 @@ func step(delta: float, others: Array[Vehicle], points := PackedVector2Array()) 
 		car.parts.animate(car.physics, delta)
 	car.apply_pose()
 	car.follow_camera(delta)
-	var ratio := absf(car.physics.speed) / CarPhysics.MAX_SPEED
-	car.engine.pitch_scale = PlayerCar.ENGINE_PITCH_MIN + PlayerCar.ENGINE_PITCH_GAIN * ratio
+	car.sound.drive(car.physics.speed, CarPhysics.MAX_SPEED, 0.4, false)
 
 
 ## Free road ahead of the taxi in m (bumper to bumper), INF without a car in front.

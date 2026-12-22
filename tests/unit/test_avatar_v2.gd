@@ -102,24 +102,73 @@ func test_avatar_builds_v2_figure() -> void:
 	fig.free()
 
 
-func test_v2_heads_keep_their_own_screen_material() -> void:
+## Every head draws the atlas face on its own glass: shared screen material, no extra nodes.
+func test_v2_heads_show_the_atlas_face_on_the_glass() -> void:
 	var fig := Avatar.new()
 	for head: String in V2Mapping.HEADS:
 		var cfg := AvatarConfig.new()
 		cfg.parts["kopf"] = head
+		cfg.expression = "froh"
 		fig.apply(cfg)
 		var mi: MeshInstance3D = fig._v2_rig.head_mesh
-		var screens: int = 0
-		for i: int in mi.mesh.get_surface_count():
-			if V2Materials._surface_name(mi.mesh, i) != "bildschirm":
-				continue
-			screens += 1
-			assert_true(
-				mi.get_surface_override_material(i) is StandardMaterial3D,
-				"%s: kein Atlas-Shader auf dem Bildschirm" % head
-			)
-		assert_true(screens > 0, head + " hat einen Bildschirm")
+		var screen := _surface(mi.mesh, "bildschirm")
+		assert_true(screen >= 0, head + " hat einen Bildschirm")
+		assert_eq(
+			mi.get_surface_override_material(screen), MonitorFace.material(), head + " Gesicht"
+		)
+		assert_eq(mi.get_instance_shader_parameter("zelle"), MonitorFace.CELLS.find("froh"), head)
+		assert_eq(mi.get_child_count(), 0, head + " ohne Hilfsflächen")
 	fig.free()
+
+
+## UV 0..1 of the glass is an upright, centered 4:3 area that lies fully on the glass.
+func test_v2_head_screen_uvs() -> void:
+	for head: String in V2Mapping.HEADS:
+		var scene := (load(V2Mapping.head_glb(head)) as PackedScene).instantiate()
+		var mi := scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var arrays := mi.mesh.surface_get_arrays(_surface(mi.mesh, "bildschirm"))
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var left := 0
+		var right := 0
+		var top := 0
+		var bottom := 0
+		for i: int in uvs.size():
+			left = i if uvs[i].x < uvs[left].x else left
+			right = i if uvs[i].x > uvs[right].x else right
+			top = i if uvs[i].y < uvs[top].y else top
+			bottom = i if uvs[i].y > uvs[bottom].y else bottom
+		assert_true(points[right].x > points[left].x, head + " nicht gespiegelt")
+		assert_true(points[top].y > points[bottom].y, head + " steht aufrecht")
+		assert_true(uvs[left].x < 0.0 and uvs[right].x > 1.0, head + " passt in der Breite")
+		assert_true(uvs[top].y < 0.0 and uvs[bottom].y > 1.0, head + " passt in der Höhe")
+		assert_almost_eq((uvs[left].x + uvs[right].x) / 2.0, 0.5, 0.01, head + " mittig")
+		assert_almost_eq((uvs[top].y + uvs[bottom].y) / 2.0, 0.5, 0.01, head + " mittig hoch")
+		var width := (points[right].x - points[left].x) / (uvs[right].x - uvs[left].x)
+		var up := points[top] - points[bottom]
+		var height := Vector2(up.y, up.z).length() / (uvs[bottom].y - uvs[top].y)
+		assert_almost_eq(width / height, 4.0 / 3.0, 0.02, head + " unverzerrt")
+		scene.free()
+
+
+## Headphones rebuild the head; the face must follow to the new mesh.
+func test_face_survives_headphones() -> void:
+	var fig := Avatar.new()
+	var cfg := AvatarConfig.new()
+	cfg.expression = "cool"
+	fig.apply(cfg)
+	fig.set_headphones(true)
+	var mi: MeshInstance3D = fig._v2_rig.head_mesh
+	assert_eq(fig.face._mesh, mi, "Gesicht am neuen Kopf")
+	assert_eq(mi.get_instance_shader_parameter("zelle"), MonitorFace.CELLS.find("cool"))
+	fig.free()
+
+
+static func _surface(mesh: Mesh, wanted: String) -> int:
+	for i: int in mesh.get_surface_count():
+		if V2Materials._surface_name(mesh, i) == wanted:
+			return i
+	return -1
 
 
 func test_config_and_check_accept_v2_fields() -> void:
@@ -155,6 +204,18 @@ func test_citizen_body_is_v2() -> void:
 		body.find_children("*", "MeshInstance3D", false, false).is_empty(), "keine Voxel-Teile"
 	)
 	body.animate(0.1, 0.2, true)
+	var head: MeshInstance3D = body._v2._head
+	assert_eq(
+		head.get_surface_override_material(_surface(head.mesh, "bildschirm")),
+		MonitorFace.material(),
+		"Passant zeigt das Atlas-Gesicht"
+	)
+	assert_true(float(head.get_instance_shader_parameter("lidschlag")) > 0.0, "Passant blinzelt")
+	CitizenKo.show_on(body, 1.0, true)
+	assert_eq(head.get_instance_shader_parameter("bild"), 0.0, "K.O. verdeckt das Gesicht")
+	assert_true(head.has_node(CitizenKo.NODE_NAME), "K.O.-Anzeige sitzt am Kopf")
+	CitizenKo.show_on(body, 0.0, false)
+	assert_eq(head.get_instance_shader_parameter("bild"), 1.0, "Gesicht kommt zurück")
 	body.free()
 
 

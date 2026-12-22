@@ -74,15 +74,21 @@ changing the principle.
 
 | Part | Bytes |
 |---|---|
-| Version (2) | 1 |
+| Version (3) | 1 |
 | Number of cars | 2 |
-| per car: id u16, x i16, z i16 (10 cm), y i16 (2 cm), heading u8 | 9 |
+| per car: id u16, x i16, z i16 (10 cm), y i16 (2 cm), heading u8, signals u8 | 10 |
 | Number of people | 2 |
-| per person: id u16, x i16, z i16 (10 cm), heading u8, flags u8 (walking, crossing) | 8 |
+| per person: id u16, x i16, z i16 (10 cm), heading u8, flags u8, reaction u8 | 9 |
+
+Car signals: 1 horn, 2 hazard lights, 4 blue light and siren, 8 police, 16 ambulance.
+Person flags: 1 walking, 2 crossing, 4 greeting, 8 stumbling, 16 dog barks, bits 5-7 the pose
+(32 inside, 64 seated, 96 bent; with 128: talking, eating, knocked out, looking). Reaction: low
+five bits the code (`CitizenReact`), top three bits the head turn in eighths of a turn.
 
 Ground positions use a 10 cm grid and reach ±3276 m, which covers maps of 3 km off centre
 (Neontal reaches past 1 km). Heights keep a 2 cm grid. Version 1 used 2 cm for x and z and cut
-everything beyond ±655 m; a guest drops packets of another version.
+everything beyond ±655 m. Version 2 had no signal and reaction bytes; a guest still reads it
+(both then count as 0) and drops packets of any other version.
 
 ### Client (guest)
 - `GameClient` emits `traffic_received(daten)`.
@@ -103,9 +109,9 @@ Density in Neontal: 150 cars and 400 people on about 0.8 km² of city.
 
 | Part | Figures | Bytes | Rate | B/s |
 |---|---|---|---|---|
-| Cars nearby (≤ 200 m, ≈ 0.13 km²) | ≈ 25 | 225 | 5/s | 1125 |
-| All cars (distant rate) | 150 | 1350 | 1/s | 1350 |
-| People nearby (≤ 180 m) | ≈ 60 | 480 | 5/s | 2400 |
+| Cars nearby (≤ 200 m, ≈ 0.13 km²) | ≈ 25 | 250 | 5/s | 1125 |
+| All cars (distant rate) | 150 | 1500 | 1/s | 1500 |
+| People nearby (≤ 180 m) | ≈ 60 | 540 | 5/s | 2700 |
 | Header, base64 (+33 %), JSON wrapper | | | | ≈ 1700 |
 | **per guest** | | | | **≈ 6.5 kB/s** |
 

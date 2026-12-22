@@ -12,6 +12,8 @@ use super::crowd_social::GREET_TIME;
 const ARRIVE: f32 = 0.06;
 /// Pace while stepping aside or back.
 const STEP_PACE: f32 = 0.75;
+/// Pace while running off ([`Kind::Flee`]).
+const FLEE_PACE: f32 = 2.2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -21,6 +23,10 @@ pub enum Kind {
     Look,
     /// Waiting while the dog sniffs another dog; `pose` says whether the owners talk.
     Dog,
+    /// Standing around something that happened ([`super::crowd_react`]).
+    Gawk,
+    /// Running off from danger: fast to the spot, then on without walking back.
+    Flee,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -92,7 +98,12 @@ pub fn walk(w: &mut Walker, delta: f64, graph: &Graph) {
         return;
     };
     let dt = delta as f32;
-    let speed = w.speed as f32 * STEP_PACE * dt;
+    let pace = if s.kind == Kind::Flee {
+        FLEE_PACE
+    } else {
+        STEP_PACE
+    };
+    let speed = w.speed as f32 * pace * dt;
     match s.phase {
         Phase::Go => {
             if step(w, s.spot, speed) {
@@ -107,7 +118,7 @@ pub fn walk(w: &mut Walker, delta: f64, graph: &Graph) {
             s.left -= dt;
             if s.left <= 0.0 {
                 s.phase = Phase::Back;
-                if s.kind != Kind::Look {
+                if matches!(s.kind, Kind::Chat | Kind::Dog) {
                     // Goodbye wave.
                     w.soc.greet_left = GREET_TIME;
                     w.soc.greet_dir = s.face;

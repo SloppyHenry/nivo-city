@@ -151,6 +151,8 @@ pub struct Places {
     part: usize,
     /// People on their way to each place (booked when they decided, not on arrival).
     pub coming: Vec<u8>,
+    /// The roadways nobody walks over on the way to a place.
+    pub roads: super::crowd_roads::Roads,
 }
 
 impl Places {
@@ -166,6 +168,7 @@ impl Places {
             hours,
             part: day_part(hours),
             coming: Vec::new(),
+            roads: Default::default(),
         };
         out.update_pull(graph);
         out

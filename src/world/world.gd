@@ -18,8 +18,10 @@ const DRIVE_HINT: Array = [
 const WALK_HINT: Array = [
 	["WASD", "laufen"],
 	["Shift", "rennen"],
+	["Leertaste", "springen"],
 	["E", "einsteigen"],
 	["X", "Taxi rufen"],
+	["Maus L/R", "schlagen/schubsen"],
 	["V", "Ich/3. Person"],
 	["ESC", "Pause"]
 ]
@@ -35,8 +37,10 @@ const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
 	["L-Stick", "laufen"],
-	["A", "rennen"],
+	["A", "springen"],
+	["L3", "rennen"],
 	["Y", "einsteigen"],
+	["RT/LT", "schlagen/schubsen"],
 	["View", "Ich/3. Person"],
 	["Start", "Pause"]
 ]
@@ -100,6 +104,7 @@ func _setup_driving() -> void:
 	modes.name = "PlayerModeSwitch"
 	add_child(modes)
 	modes.setup(camera, city, drive)
+	add_child(PlayerStrike.new(modes, city, drive.impact))
 	modes.mode_changed.connect(_on_mode_changed)
 	var prompt := ActionPrompt.new()
 	prompt.name = "ActionPrompt"

@@ -9,6 +9,8 @@ const SCREEN := "NutzBild"
 const LAMP_ENERGY := 1.6
 const LAMP_RANGE := 5.5
 const RADIO_ENERGY := 0.5
+## A stove switched on: a small warm glow over the hob.
+const HOB_ENERGY := 0.7
 ## Seat height above the piece's foot (m); beds a little higher.
 const SEAT_Y := 0.0
 
@@ -22,6 +24,8 @@ static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> 
 			_light(node, color, energy, LAMP_RANGE, on)
 		"radio":
 			_light(node, NeonPalette.NEON_PINK, RADIO_ENERGY, 1.5, on)
+		"herd":
+			_light(node, NeonPalette.NEON_ORANGE, HOB_ENERGY, 1.2, on)
 		"fernseher":
 			_screen(node, on)
 
@@ -67,20 +71,69 @@ static func _screen(node: Node3D, on: bool) -> void:
 
 ## Lying on the back on a bed: lifted onto the mattress.
 const LYING_LIFT := 0.62
+## Seat height (m) by the first word found in the piece id; [constant SEAT_DEFAULT] otherwise.
+const SEAT_HEIGHTS: Array = [
+	["barhocker", 0.74],
+	["hocker", 0.46],
+	["gaming", 0.5],
+	["buerostuhl", 0.48],
+	["stuhl", 0.47],
+	["egg_pod", 0.45],
+	["sessel", 0.43],
+	["sofa", 0.43],
+	["bank", 0.45],
+]
+const SEAT_DEFAULT := 0.45
+## The knees reach this far (m) past the seat's front edge.
+const KNEE_CLEAR := 0.06
+## The hips keep this far (m) from the back edge (the back rest).
+const BACK_REST := 0.14
+## ... and stay within this share of the half depth in front of the centre.
+const SEAT_FRONT := 0.5
+## Standing up puts the figure this far (m) in front of the piece's front edge.
+const STAND_GAP := 0.35
 
 
-## Pose of figure [param body] (an [Avatar]): `sitzen` sits, `schlafen` lies on its back
-## on the bed [param piece], "" stands again.
+## Pose of figure [param body] (an [Avatar]): `sitzen` sits on [param piece] with the hips on
+## its seat, `schlafen` lies on its back on the bed, "" stands again.
 static func pose(body: Node3D, kind: String, piece: Node3D) -> void:
 	if body == null:
 		return
 	var avatar := body as Avatar
-	if avatar != null and avatar.motion != null:
-		avatar.motion.set_sitting(kind == "sitzen")
 	var lying := kind == "schlafen"
 	body.rotation.x = -PI * 0.5 if lying else 0.0
-	body.position.y = (minf(_top(piece), LYING_LIFT) if lying and piece != null else 0.0)
-	body.position.z = 0.85 if lying else 0.0
+	body.position = Vector3.ZERO
+	if lying:
+		body.position = Vector3(0.0, minf(_top(piece), LYING_LIFT) if piece != null else 0.0, 0.85)
+	elif kind == "sitzen" and avatar != null and piece != null:
+		body.position = seat_offset(avatar, teil_of(piece))
+	if avatar != null and avatar.motion != null:
+		avatar.motion.set_sitting(kind == "sitzen")
+
+
+## Body offset (figure-local) that puts the hips of the seated end pose onto the seat of
+## catalogue piece [param teil]; the figure itself stands at the piece centre facing out.
+static func seat_offset(avatar: Avatar, teil: String) -> Vector3:
+	# The figure faces the piece's front (-z), so its +z is the piece's -z: the front edge is
+	# at +depth/2 here. The knees go just past it (the shins hang in front, not through the
+	# cushion), but the hips never into the back rest.
+	var half := HomeUseAim.footprint(teil).y * 0.5
+	var hips_z := half + KNEE_CLEAR - SitFit.knee_reach(avatar)
+	hips_z = clampf(hips_z, -half + BACK_REST, half * SEAT_FRONT)
+	return SitFit.offset(avatar, seat_height(teil), hips_z)
+
+
+## Seat height of catalogue piece [param teil] in m.
+static func seat_height(teil: String) -> float:
+	for pair: Array in SEAT_HEIGHTS:
+		if teil.contains(str(pair[0])):
+			return float(pair[1])
+	return SEAT_DEFAULT
+
+
+## Catalogue id of the piece node [param node] ("" if unknown).
+static func teil_of(node: Node3D) -> String:
+	return str((node.get_meta("piece", {}) as Dictionary).get("teil", ""))
 
 
 ## Global point where a figure sits or lies on piece [param node].
@@ -88,9 +141,17 @@ static func seat_point(node: Node3D) -> Vector3:
 	return node.global_position + Vector3(0.0, SEAT_Y, 0.0)
 
 
+## Global point in front of piece [param node] where a figure stands up to.
+static func stand_point(node: Node3D) -> Vector3:
+	var depth := HomeUseAim.footprint(teil_of(node)).y
+	var xf := HomeUseAim.placement(node)
+	return xf.origin - xf.basis.z.normalized() * (depth * 0.5 + STAND_GAP)
+
+
 ## Facing of a figure sitting or lying on piece [param node] (away from its back).
 static func seat_yaw(node: Node3D) -> float:
-	return node.global_rotation.y + PI
+	var back := HomeUseAim.placement(node).basis.z
+	return atan2(back.x, back.z) + PI
 
 
 static func _top(node: Node3D) -> float:

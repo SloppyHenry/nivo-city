@@ -24,6 +24,8 @@ var braking: bool = false
 var steer_input: float = 0.0
 ## Moving parts of the GLB (null if the model lacks one).
 var wheels: Array[Node3D] = []
+## Height of each wheel without the body's lean; empty = read again.
+var _wheel_rest: Array[float] = []
 var steering: Node3D = null
 var brake_light: Node3D = null
 var _blink_l: Node3D = null
@@ -81,6 +83,7 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 func show_plan(plan: Dictionary) -> void:
 	if look != null:
 		look.apply(plan, TuningRules.values(plan))
+		_wheel_rest.clear()
 
 
 ## Caps the GLB's own lights to a soft glow without shadows.
@@ -151,6 +154,7 @@ func animate(physics: CarPhysics, delta: float) -> void:
 		if w.name.contains(VehicleModels.WHEEL_MARK + "v"):
 			steer = -physics.steer_angle
 		w.rotation = Vector3(_spin, steer, 0.0)
+	_ground_wheels(physics.springs())
 	if steering != null:
 		# Left lock (negative angle) turns the wheel counter-clockwise for the driver.
 		var norm := -physics.steer_angle / CarPhysics.MAX_STEER
@@ -163,6 +167,18 @@ func animate(physics: CarPhysics, delta: float) -> void:
 		_needle.rotation.z = deg_to_rad(lerpf(lo, hi, clampf(kmh / top, 0.0, 1.0)))
 	_blink_t = fmod(_blink_t + delta, BLINK_S)
 	_show_lights()
+
+
+## The body leans on its springs ([param lean]: rotation.x, rotation.z), the wheels stay on
+## the road: each moves up or down against the lean.
+func _ground_wheels(lean: Vector2) -> void:
+	if _wheel_rest.size() != wheels.size():
+		_wheel_rest.clear()
+		for w: Node3D in wheels:
+			_wheel_rest.append(w.position.y)
+	for i: int in wheels.size():
+		var at := VehicleModels.to_car(wheels[i].position)
+		wheels[i].position.y = _wheel_rest[i] + at.z * lean.x - at.x * lean.y
 
 
 ## Brake light while braking; indicator on the steering side blinks.

@@ -3,7 +3,7 @@ extends MeshInstance3D
 ## Snow on a car ([SnowCaps] in vehicle mode: roof, bonnet, boot; no glass,
 ## lights or wheels). While the car drives the snow blows off down to a thin
 ## rest; standing still it settles again slowly. Sets the instance parameter
-## snow_keep of snow_cap.gdshader.
+## snow_keep of snow_cap_car.gdshader.
 
 ## Above this speed (m/s) the snow blows off.
 const MOVING := 1.5

@@ -22,8 +22,11 @@ var model: VehicleModels.Model = null
 var wheel_spin: float = 0.0
 ## Front wheel turn in radians, yaw sign (from the Rust sim, [code]steer::steer_angle[/code]).
 var steer_angle: float = 0.0
+## Lean of the body on its springs (rotation.x, rotation.z), part of the node's rotation.
+var lean := Vector2.ZERO
 ## Position at the last roll step (xz).
 var _rolled_from := Vector2.INF
+var _rolled_yaw: float = 0.0
 ## How wrecked the car is, 0 to 1 ([method show_damage]).
 var damage: float = 0.0
 ## Die Karosseriefarbe dieses Autos.
@@ -37,6 +40,13 @@ var _road_stamp := -1
 
 ## Only after this much travel (m or rad) is it posed anew.
 const REPOSE := 0.12
+## A longer way in one frame (m) is a jump, not rolling; below the shorter one no steering.
+const ROLL_JUMP := 8.0
+const ROLL_MIN := 0.01
+## Steering read from the driven curve: wheelbase (m), limit (rad), easing per frame.
+const STEER_BASE := 2.7
+const STEER_MAX := 0.6
+const STEER_EASE := 0.15
 
 
 ## Stores driver and colour, builds the body as a child and sets the pose.
@@ -150,7 +160,7 @@ func tail_origin() -> Vector3:
 func advance(delta: float, lead_gap: float) -> void:
 	driver.update(delta, lead_gap)
 	apply_pose()
-	_roll()
+	roll()
 	follow_rear()
 
 
@@ -168,16 +178,34 @@ func follow_rear() -> void:
 	body_rear.transform = BusModels.bent(Transform3D.IDENTITY, model.gelenk, bend)
 
 
-## Wheel roll from the distance driven since the last frame.
-func _roll() -> void:
+## Frame of the wheels: the car without the lean of its body, so they stay on the road.
+func wheel_frame() -> Transform3D:
+	var xf := global_transform if is_inside_tree() else transform
+	if lean != Vector2.ZERO:
+		var flat := Basis.from_euler(rotation - Vector3(lean.x, 0.0, lean.y))
+		xf.basis = xf.basis * basis.inverse() * flat
+	return xf
+
+
+## Wheel roll from the way the node moved since the last frame, backwards when reversing.
+## Every path that poses the node calls it: GDScript, Rust and mirrored traffic. With
+## [param steer] the front wheels follow the driven curve (the server sends no steering).
+func roll(steer := false) -> void:
 	if model == null:
 		return
-	var p: Vector2 = driver.position()
-	if _rolled_from.x != INF:
-		var moved := p.distance_to(_rolled_from)
-		var direction := signf(driver.speed) if driver.speed != 0.0 else 1.0
-		wheel_spin = fmod(wheel_spin + direction * moved / model.radius(), TAU)
+	var p := Vector2(position.x, position.z)
+	var way := p - _rolled_from
+	var turned := angle_difference(_rolled_yaw, rotation.y)
+	var known := _rolled_from.x != INF
 	_rolled_from = p
+	_rolled_yaw = rotation.y
+	if not known or way.length() > ROLL_JUMP:
+		return
+	var moved := way.dot(Vector2(sin(rotation.y), cos(rotation.y)))
+	wheel_spin = fmod(wheel_spin + moved / model.radius(), TAU)
+	if steer and absf(moved) > ROLL_MIN:
+		var angle := clampf(atan(STEER_BASE * turned / moved), -STEER_MAX, STEER_MAX)
+		steer_angle = lerpf(steer_angle, angle, STEER_EASE)
 
 
 ## Transfers driver position and heading to the node and poses the car on the road surface.

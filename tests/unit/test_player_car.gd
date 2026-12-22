@@ -129,7 +129,7 @@ func test_walls_follow_rotated_building() -> void:
 		PackedVector2Array([Vector2(0, 10), Vector2(10, 20), Vector2(0, 30), Vector2(-10, 20)])
 	)
 	car.place(Vector2(7.0, 10.0), 0.0)
-	for _i: int in 10:
+	for _i: int in 14:
 		car.drive(DT, 1.0, 0.0, false)
 	assert_true(car.position.z > 13.0, "fährt in die freie Ecke des Hüllrechtecks")
 	car.free()

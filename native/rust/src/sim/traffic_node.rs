@@ -12,17 +12,17 @@ use super::road::RoadGrid;
 use super::router::LaneRouter;
 use super::traffic::TrafficSim;
 
-use super::node::{near, net_from, q, q_xz, q_yaw};
+use super::node::net_from;
 
 /// All AI cars in Rust (`VehicleTraffic` with [code]TrafficSim[/code]).
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct TrafficSimNative {
-    sim: Option<TrafficSim>,
+    pub(super) sim: Option<TrafficSim>,
 }
 
 /// Werte je Auto in [`TrafficSimNative::state`].
-const STRIDE: usize = 24;
+pub(super) const STRIDE: usize = 24;
 
 #[godot_api]
 impl TrafficSimNative {
@@ -108,6 +108,49 @@ impl TrafficSimNative {
         }
     }
 
+    /// Vehicle type of car `i` and its model's length, width, wheelbase and track (m):
+    /// sets its mass, size for crashes, how quickly it pulls away and brakes.
+    #[func]
+    fn set_build(&mut self, i: i64, typ: GString, size: PackedFloat32Array) {
+        let v = size.as_slice();
+        if v.len() < 4 {
+            return;
+        }
+        if let Some(s) = self.sim.as_mut() {
+            let size = [v[0] as f64, v[1] as f64, v[2] as f64, v[3] as f64];
+            s.set_build(i as usize, &typ.to_string(), size);
+        }
+    }
+
+    /// Per car: pitch and roll of the body on its springs (`rotation.x`, `rotation.z`).
+    #[func]
+    fn tilts(&self) -> PackedFloat32Array {
+        self.sim.as_ref().map_or(PackedFloat32Array::new(), |s| {
+            PackedFloat32Array::from(s.tilts())
+        })
+    }
+
+    /// Like `ram` for a body of `half` (half width, half length in m) and `mass` (kg):
+    /// returns closing speed, the hitter's velocity change (x, z) and turn rate change.
+    #[func]
+    fn ram_by(
+        &mut self,
+        at: Vector2,
+        yaw: f32,
+        vel: Vector2,
+        half: Vector2,
+        mass: f32,
+    ) -> PackedFloat32Array {
+        let hitter = super::traffic_wreck::Hitter {
+            half: [half.x, half.y],
+            mass: mass.max(100.0),
+        };
+        let r = self.sim.as_mut().map_or(Default::default(), |s| {
+            s.ram_by([at.x, at.y], yaw, [vel.x, vel.y], None, hitter)
+        });
+        PackedFloat32Array::from(vec![r.closing, r.dv[0], r.dv[1], r.spin])
+    }
+
     /// Centres (x, z) of the cars parked at the kerb; driven around ([`super::swerve`]).
     #[func]
     fn set_parked(&mut self, points: PackedVector2Array) {
@@ -156,97 +199,6 @@ impl TrafficSimNative {
         let v: Vec<[f32; 3]> = verts.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
         sim.road = RoadGrid::new(&v, indices.as_slice());
         sim.road_offset = offset;
-    }
-
-    /// [`STRIDE`] values per car: x, lane height, z, heading x, heading z, speed, brake, computed,
-    /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN),
-    /// front wheel steering angle (`follow::Follow`), damage and dents ([`Damage::values`]).
-    #[func]
-    fn state(&self) -> PackedFloat32Array {
-        let Some(sim) = &self.sim else {
-            return PackedFloat32Array::new();
-        };
-        let net = &sim.net;
-        let mut out = Vec::with_capacity(sim.drivers.len() * STRIDE);
-        for (i, ((d, &moved), f)) in
-            (sim.drivers.iter().zip(&sim.moved).zip(&sim.follow)).enumerate()
-        {
-            let (mut p, mut h) = (f.center(), f.heading());
-            let mut yaw = libm::atan2(h[0] as f64, h[1] as f64);
-            let knocked = sim.wrecks[i].is_some().then(|| sim.pose(i));
-            if let Some(k) = knocked {
-                (p, h, yaw) = (k.at, [k.yaw.sin(), k.yaw.cos()], k.yaw as f64);
-            }
-            let lane = d.height(net) as f64;
-            let mut pose = if sim.road.is_empty() {
-                [f64::NAN; 3]
-            } else {
-                sim.road.pose(p, yaw, lane, lane + sim.road_offset)
-            };
-            if let Some(k) = knocked {
-                if sim.road.is_empty() {
-                    pose = [lane, 0.0, 0.0];
-                }
-                pose[0] += k.lift as f64;
-                pose[2] += k.roll as f64;
-            }
-            out.extend_from_slice(&[
-                p[0],
-                d.height(net),
-                p[1],
-                h[0],
-                h[1],
-                d.speed as f32,
-                d.braking as u8 as f32,
-                moved as u8 as f32,
-                d.ghost as u8 as f32,
-                yaw as f32,
-                pose[0] as f32,
-                pose[1] as f32,
-                pose[2] as f32,
-                f.steer,
-            ]);
-            out.extend_from_slice(&sim.damage[i].values());
-        }
-        PackedFloat32Array::from(out)
-    }
-
-    /// Cars for `TrafficFeed` in the format of `TrafficCodec.pack` (count u16, 9 bytes
-    /// per car): all within `radius` of `at` (xz), with `all` every one.
-    #[func]
-    fn pack_near(&self, at: Vector2, radius: f32, all: bool) -> PackedByteArray {
-        let Some(sim) = &self.sim else {
-            return PackedByteArray::from(vec![0u8, 0]);
-        };
-        let net = &sim.net;
-        let mut body = Vec::new();
-        let mut n: u16 = 0;
-        for (i, (d, f)) in sim.drivers.iter().zip(&sim.follow).enumerate() {
-            let (mut p, h) = (f.center(), f.heading());
-            let mut yaw = libm::atan2(h[0] as f64, h[1] as f64) as f32;
-            if sim.wrecks[i].is_some() {
-                let k = sim.pose(i);
-                (p, yaw) = (k.at, k.yaw);
-            }
-            if !all && !near(at, p[0], p[1], radius) {
-                continue;
-            }
-            let lane = d.height(net) as f64;
-            let y = if sim.road.is_empty() {
-                lane
-            } else {
-                sim.road.pose(p, yaw as f64, lane, lane + sim.road_offset)[0]
-            } as f32;
-            body.extend_from_slice(&(d.id as u16).to_le_bytes());
-            for v in [q_xz(p[0]), q_xz(p[1]), q(y)] {
-                body.extend_from_slice(&v.to_le_bytes());
-            }
-            body.push(q_yaw(yaw));
-            n += 1;
-        }
-        let mut out = n.to_le_bytes().to_vec();
-        out.extend(body);
-        PackedByteArray::from(out)
     }
 
     /// The player's car at `at` (xz) facing `yaw`, moving with `vel` (m/s): knocks every AI car

@@ -4,9 +4,18 @@ extends SkeletonModifier3D
 ## have none): talking hands and eating (hand to mouth now and then). Runs after the
 ## AnimationPlayer has posed the skeleton.
 
+## Reactions with raised arms.
+const RAISED: Array[int] = [
+	CitizenReact.FILM, CitizenReact.SHOUT, CitizenReact.SCARED, CitizenReact.HOP, CitizenReact.BACK
+]
+
 ## 0 none, else [constant CitizenBody.TALK], [constant CitizenBody.EAT] or
 ## [constant CitizenBody.LOOK].
 var gesture: int = 0
+## Reaction on top ([CitizenReact]): fist or phone up, head turned by [member head_turn] (rad).
+var react: int = 0
+var head_turn: float = 0.0
+var _turn: float = 0.0
 ## Fades the gesture in and out (0 to 1).
 var _blend: float = 0.0
 var _seed: float = 0.0
@@ -21,7 +30,13 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	_blend = move_toward(_blend, 1.0 if gesture != 0 else 0.0, 3.0 * delta)
+	var arms := gesture != 0 or react in RAISED
+	_blend = move_toward(
+		_blend, 1.0 if arms else 0.0, (8.0 if react >= CitizenReact.SCARED else 3.0) * delta
+	)
+	_turn = move_toward(_turn, head_turn, 4.0 * delta)
+	if absf(_turn) > 0.01:
+		_twist(sk, "Head", _turn)
 	if _blend <= 0.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001 + _seed
@@ -47,6 +62,28 @@ func _process_modification_with_delta(delta: float) -> void:
 		upper_l = 0.05
 		lower_l = 0.3 + sin(t * 0.7) * 0.05
 		_bend(sk, "Head", 0.3)
+	elif react == CitizenReact.FILM:
+		# Phone held up high in both hands.
+		upper_r = 1.2
+		lower_r = 1.4
+		upper_l = 1.1
+		lower_l = 1.3
+	elif react == CitizenReact.SHOUT:
+		# Fist raised and shaken.
+		upper_r = 2.4 + sin(t * 14.0) * 0.25
+		lower_r = 1.2 + sin(t * 14.0 + 1.0) * 0.3
+	elif react == CitizenReact.SCARED or react == CitizenReact.HOP:
+		# Both hands thrown up.
+		upper_r = 1.9 + sin(t * 17.0) * 0.12
+		lower_r = 0.9
+		upper_l = 1.7 + sin(t * 15.0) * 0.12
+		lower_l = 1.1
+	elif react == CitizenReact.BACK:
+		# Hands held out in front, warding off.
+		upper_r = 1.3
+		lower_r = 0.5
+		upper_l = 1.2
+		lower_l = 0.6
 	_bend(sk, "UpperArm.R", upper_r)
 	_bend(sk, "LowerArm.R", lower_r)
 	_bend(sk, "UpperArm.L", upper_l)
@@ -62,3 +99,14 @@ func _bend(sk: Skeleton3D, bone: String, angle: float) -> void:
 		return
 	var q := sk.get_bone_pose_rotation(i)
 	sk.set_bone_pose_rotation(i, q * Quaternion(Vector3.RIGHT, angle * _blend))
+
+
+## Turns bone [param bone] around the up axis by [param angle] (rad), not blended.
+func _twist(sk: Skeleton3D, bone: String, angle: float) -> void:
+	if not _bones.has(bone):
+		_bones[bone] = sk.find_bone(bone)
+	var i: int = _bones[bone]
+	if i < 0:
+		return
+	var q := sk.get_bone_pose_rotation(i)
+	sk.set_bone_pose_rotation(i, q * Quaternion(Vector3.UP, angle))

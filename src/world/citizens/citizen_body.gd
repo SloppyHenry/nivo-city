@@ -166,6 +166,20 @@ func pose_at(delta: float, pose: int) -> void:
 	position.y = 0.0
 
 
+## Reaction to something in the street ([CitizenReact]) with the head turn [param turn]
+## (rad, relative to the body).
+func react(code: int, turn: float) -> void:
+	if _v2 != null:
+		_v2.react(code, turn)
+	CitizenFright.show_on(self, code)
+
+
+## Expression on the monitor head ([method V2CitizenBody.show_face]).
+func show_face(cell: String, blink: bool = true) -> void:
+	if _v2 != null:
+		_v2.show_face(cell, blink)
+
+
 ## Total height of the person in meters, from sole to crown.
 func total_height() -> float:
 	return (

@@ -76,12 +76,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_buildings = buildings
 	_hint.visible = false
 	hud.add_child(_hint)
-	_prompt = ActionPrompt.new()
-	_prompt.name = "InteriorPrompt"
-	_prompt.keys = "F"
-	_prompt.pad_key = "X"
-	_prompt.action = &"interact"
-	_prompt.text_source = func() -> String: return _prompt_verb
+	_prompt = ActionPrompt.use_key("InteriorPrompt", func() -> String: return _prompt_verb)
 	hud.add_child(_prompt)
 	_panel_hints = HintBar.new(7, 8)
 	_panel_hints.visible = false
@@ -343,9 +338,10 @@ func door_house(p: Vector3) -> String:
 	return _ids[site] if site >= 0 and home.at_flat_door(site, _ids[site], p) else ""
 
 
-## The walking figure, null while driving.
+## The walking figure, null while driving (also right after getting in, when the freed figure
+## has not been noticed here yet: a freed object equals null).
 func avatar() -> AvatarController:
-	return _avatar
+	return _avatar if is_instance_valid(_avatar) else null
 
 
 func _in_flat() -> bool:

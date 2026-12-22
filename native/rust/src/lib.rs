@@ -38,6 +38,7 @@ mod street_seams;
 mod street_sweep;
 pub(crate) mod terrain_tools;
 mod terrain_views;
+pub(crate) mod vehicle_dynamics;
 pub(crate) mod water;
 mod wetter;
 mod world_fast;

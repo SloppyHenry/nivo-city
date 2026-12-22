@@ -35,6 +35,8 @@ var settings: Callable
 static var forced: String = ""
 ## Current rain 0..1 for citizens (umbrellas) without a reference to this node.
 static var rain_now: float = 0.0
+## Current falling snow or snow cover 0..1 (the figure shivers in it) without a reference.
+static var snow_now: float = 0.0
 
 ## Current, smoothed values (keys as in [method WeatherSettings.sample]).
 var now: Dictionary = WeatherSettings.sample(0.0, {})
@@ -135,6 +137,7 @@ func _apply() -> void:
 		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
 		_env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance) * reach
 	rain_now = float(now["regen"])
+	snow_now = maxf(float(now["schnee"]), float(now["schneedecke"]))
 	var wind := float(now["wind"])
 	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
 	_sound.show_weather(float(now["regen"]), wind)

@@ -1,14 +1,16 @@
 class_name HomeUse
 extends Node
-## Using furniture in a home (not in the editor): near a sofa, bed, lamp, TV, radio or fridge
+## Using furniture in a home (not in the editor): near a sofa, bed, lamp, TV, radio, stove or fridge
 ## a hint shows the action, F / E asks the server ([signal use_requested]). The server's room
 ## state (`an`, `belegt`) drives what everyone sees: lamps glow, TVs show a picture, players
 ## sit or lie on their seat. Walking off a seat stands up. Mirrors stay with [HomeMirror].
 
 signal use_requested(uid: String)
 
-const REACH := 1.1
-const STAND_OFF := 0.45
+## Largest distance (m) from the figure to a piece's footprint edge, plus the facing bias.
+const REACH := 0.9
+## Stick or keys beyond this while seated: the figure stands up and walks off.
+const WALK_OFF := 0.25
 const ACTIONS := {
 	"sitzen": "Hinsetzen",
 	"schlafen": "Schlafen",
@@ -16,6 +18,7 @@ const ACTIONS := {
 	"fernseher": "Fernseher an/aus",
 	"radio": "Radio an/aus",
 	"kuehlschrank": "Snack nehmen",
+	"herd": "Herd an/aus",
 }
 
 var home: InteriorHome
@@ -23,63 +26,78 @@ var editor: HomeEditor
 var others: RemotePlayers
 var my_id := ""
 var avatar_source: Callable = func() -> AvatarController: return null
-var hint := Label.new()
+## The prompt ([ActionPrompt.use_key]); its verb is [member _verb].
+var hint: ActionPrompt
 var target: Dictionary = {}
+var _verb := ""
+var _marker: MeshInstance3D
 var _seat_uid := ""
 var _seat_at := Vector3.INF
 var _state: Dictionary = {}
 var _remote_sat: Array[String] = []
 
 
-func _ready() -> void:
-	hint.visible = false
-	hint.add_theme_color_override("font_color", NeonPalette.NEON_CYAN)
-	hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	hint.add_theme_constant_override("outline_size", 4)
-	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.position.y -= 110
+func _init() -> void:
+	hint = ActionPrompt.use_key("MoebelHinweis", func() -> String: return _verb)
+	_marker = HomeUseAim.marker()
+	add_child(_marker)
 
 
 func _physics_process(_delta: float) -> void:
 	var av: AvatarController = avatar_source.call()
 	if av == null or home == null or not home.is_inside() or editor.active:
-		target = {}
-		hint.visible = false
+		if home != null:
+			home.use_aimed = false
+		_aim({})
 		return
-	if not _seat_uid.is_empty() and av.global_position.distance_to(_seat_at) > STAND_OFF:
-		var uid := _seat_uid
-		_seat_uid = ""
-		HomeUseLook.pose(av.body, "", null)
-		use_requested.emit(uid)
-	target = nearest(av.global_position)
-	var text := action_text(target)
-	hint.visible = not text.is_empty() and _seat_uid.is_empty() and not _busy(av)
-	if hint.visible and str(hint.get_meta("text", "")) != text:
-		hint.set_meta("text", text)
-		InputHint.attach(hint, "F: " + text, "X: " + text)
+	if not _seat_uid.is_empty():
+		var walk := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+		if walk.length() > WALK_OFF and not MouseCapture.blocked(get_tree()):
+			_stand_up(av, true)
+		else:
+			av.global_position = _seat_at
+			_aim({})
+			_verb = "Aufstehen"
+			return
+	home.use_aimed = false
+	var t := {} if home.at_door(av.position) else nearest(av.global_position, av.yaw)
+	if not t.is_empty() and home.at_editor_trigger(av.position, av.yaw):
+		# The editor trigger only wins when it is nearer than the piece (the wall TV itself).
+		var trg := home.room().to_global(home.furnishing.trigger_local_pos(home.room()))
+		var to_trg := Vector2(trg.x - av.position.x, trg.z - av.position.z).length()
+		var node := t["node"] as Node3D
+		var edge := HomeUseAim.edge_distance(
+			av.global_position, node, HomeUseAim.footprint(str(t["teil"]))
+		)
+		if edge + 0.05 < to_trg:
+			home.use_aimed = true
+		else:
+			t = {}
+	_aim(t)
+
+
+## Takes [param t] as the target: prompt verb and floor ring follow it.
+func _aim(t: Dictionary) -> void:
+	target = t
+	_verb = action_text(t)
+	var node := t.get("node") as Node3D
+	HomeUseAim.show_marker(_marker, node, HomeUseAim.footprint(str(t.get("teil", ""))))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		target.is_empty()
-		or home == null
-		or editor.active
-		or not hint.visible and _seat_uid.is_empty()
-	):
+	if home == null or editor.active or not event.is_action_pressed("interact"):
 		return
-	if not event.is_action_pressed("interact"):
+	if _seat_uid.is_empty() and (target.is_empty() or _verb == "Besetzt"):
 		return
 	get_viewport().set_input_as_handled()
 	use_requested.emit(_seat_uid if not _seat_uid.is_empty() else str(target["uid"]))
 
 
-## Closest usable piece within reach of [param at] (global): `{uid, teil, nutzung, node}`.
-func nearest(at: Vector3) -> Dictionary:
+## The usable piece meant from [param at] (global) facing [param yaw]: the nearest footprint
+## edge within [constant REACH], pieces in front preferred. `{uid, teil, nutzung, node}`.
+func nearest(at: Vector3, yaw: float = NAN) -> Dictionary:
 	var best: Dictionary = {}
-	var best_d := REACH
+	var best_score := INF
 	var usage := HomeUseDesk.usage()
 	for uid: String in home.furnishing.piece_nodes:
 		var node := home.furnishing.piece_nodes[uid] as Node3D
@@ -89,12 +107,9 @@ func nearest(at: Vector3) -> Dictionary:
 		var use := str(usage.get(str(piece.get("teil", "")), ""))
 		if not ACTIONS.has(use):
 			continue
-		var d := Vector2(at.x, at.z).distance_to(
-			Vector2(node.global_position.x, node.global_position.z)
-		)
-		var reach := best_d + _half(str(piece["teil"]))
-		if d < reach:
-			best_d = d - _half(str(piece["teil"]))
+		var score := HomeUseAim.score(at, yaw, node, HomeUseAim.footprint(str(piece["teil"])))
+		if score < REACH and score < best_score:
+			best_score = score
 			best = {"uid": uid, "teil": piece["teil"], "nutzung": use, "node": node}
 	return best
 
@@ -111,6 +126,8 @@ func action_text(t: Dictionary) -> String:
 			return "Fernseher aus" if on else "Fernseher an"
 		"radio":
 			return "Radio aus" if on else "Radio an"
+		"herd":
+			return "Herd aus" if on else "Herd an"
 	var who := str((_state.get("belegt", {}) as Dictionary).get(str(t["uid"]), ""))
 	return "Besetzt" if not who.is_empty() and who != my_id else str(ACTIONS[use])
 
@@ -163,17 +180,17 @@ func _poses(belegt: Dictionary) -> void:
 			HomeUseLook.pose(others.figure(who).body, kind, node)
 			_remote_sat.append(who)
 	if mine.is_empty() and not _seat_uid.is_empty():
-		_seat_uid = ""
-		if av != null:
-			HomeUseLook.pose(av.body, "", null)
+		_stand_up(av, false)
 
 
-func _busy(av: AvatarController) -> bool:
-	return home.at_door(av.position) or home.at_editor_trigger(av.position, av.yaw)
-
-
-static func _half(teil: String) -> float:
-	for d: Dictionary in HomeRules.catalog().get("moebel", []):
-		if str(d.get("id", "")) == teil:
-			return maxf(float(d.get("breite", 0.5)), float(d.get("tiefe", 0.5))) * 0.5
-	return 0.3
+## Off the seat: the figure stands in front of the piece; [param tell] asks the server too.
+func _stand_up(av: AvatarController, tell: bool) -> void:
+	var uid := _seat_uid
+	_seat_uid = ""
+	if av != null:
+		HomeUseLook.pose(av.body, "", null)
+		var node := home.furnishing.piece_nodes.get(uid) as Node3D
+		if node != null and is_instance_valid(node):
+			av.global_position = HomeUseLook.stand_point(node)
+	if tell:
+		use_requested.emit(uid)

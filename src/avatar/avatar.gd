@@ -57,15 +57,17 @@ func apply(cfg: AvatarConfig) -> void:
 		phone.rebind(skeleton)
 		headphones.rebind(skeleton)
 		motion.setup(player, _v2_rig.look, face)
-	# V2 heads get a face quad over their baked pixel face ([V2Face]).
-	if _v2_rig.face_mesh != null:
-		face.attach(
-			_v2_rig.face_mesh, AvatarColors.color_of("gesicht", int(cfg.colors.get("gesicht", 0)))
-		)
-	else:
-		face.detach()
+	_bind_face()
 	face.set_expression(cfg.expression)
 	rebuilt.emit()
+
+
+## The rig rebuilds the head on every change, so the face needs the new mesh.
+func _bind_face() -> void:
+	if _v2_rig.head_mesh != null:
+		face.attach(_v2_rig.head_mesh)
+	else:
+		face.detach()
 
 
 ## Shows headphones on the head instead of the own headwear, or the own headwear again.
@@ -75,6 +77,7 @@ func set_headphones(on: bool) -> void:
 	_headphones_on = on
 	if config != null:
 		_v2_rig.apply(_shown(config))
+		_bind_face()
 
 
 ## [param cfg] with headphones as headwear while they are on.

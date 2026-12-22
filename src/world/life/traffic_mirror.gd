@@ -20,6 +20,8 @@ var _cars: Dictionary[int, Dictionary] = {}
 var _people: Dictionary[int, Dictionary] = {}
 var _car_nodes: Dictionary[int, Vehicle] = {}
 var _car_count: int = -1
+## Signal byte per car id from the last state (horn, hazard lights, blue light).
+var _car_flags: Dictionary = {}
 
 
 func setup(p_life: CityLife) -> void:
@@ -33,6 +35,7 @@ func receive(text: String) -> void:
 		return
 	active = true
 	_merge(_cars, state["autos"])
+	_car_flags = state["autoflags"]
 	_merge(_people, state["leute"])
 
 
@@ -87,8 +90,14 @@ func _show_cars(delta: float) -> void:
 		var to: Vector4 = e["to"]
 		var from: Vector4 = e["from"]
 		var yaw := lerp_angle(from.w, to.w, minf(1.0, float(e["age"]) / float(e["span"])))
+		v.lean = Vector2.ZERO
 		v.place(Vector2(s.x, s.z), yaw, s.y)
+		v.roll(true)
 		v.follow_rear()
+	var flags := PackedByteArray()
+	for v: Vehicle in list:
+		flags.append(int(_car_flags.get(TrafficFeed.car_id(v), 0)))
+	CarSignals.of(life.vehicles).show_flags(list, flags, delta)
 
 
 func _show_people(delta: float) -> void:

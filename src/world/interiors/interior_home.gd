@@ -22,6 +22,8 @@ const PLACE := {"gebaeude": "wohnung:", "stock": 0}
 
 ## Index of the open apartment in the streamer, -1 if none.
 var site := -1
+## Set by [HomeUse] while it aims at a piece nearer than the editor trigger: F uses it.
+var use_aimed := false
 var start_key := ""
 ## Building group -> apartment model (e.g. "wolkenkratzer" -> penthouse).
 var kinds: Dictionary = {}
@@ -94,7 +96,7 @@ func at_door(p: Vector3) -> bool:
 ## Is [p] facing the wall editor trigger inside the apartment?
 func at_editor_trigger(p: Vector3, yaw: float) -> bool:
 	var r := room()
-	if r == null or r.model == null:
+	if use_aimed or r == null or r.model == null:
 		return false
 	var trg := r.to_global(furnishing.trigger_local_pos(r))
 	var delta := Vector2(trg.x - p.x, trg.z - p.z)

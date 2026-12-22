@@ -65,6 +65,8 @@ const LINE_MAX: usize = 5;
 const ORDER: (f32, f32) = (4.0, 9.0);
 /// Standing spots around a counter: pairs (two bits each) facing each other.
 const HANG_PAIRS: u8 = 3;
+/// Distance between people standing at a counter (m).
+const COUNTER_GAP: f32 = 1.1;
 /// Benches and tables this near (m) a counter are used to eat at.
 const SEAT_RANGE: f32 = 16.0;
 
@@ -172,6 +174,10 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
                 c.places.room(k)
                     && (!p.counter() || p.line.len() < LINE_MAX)
                     && d[0] * d[0] + d[1] * d[1] <= reach * reach
+                    && !c
+                        .places
+                        .roads
+                        .blocked(at, p.spot, c.walkers[i].ground_y as f32)
             })
             // Crowded spots draw less, so a few benches don't gather everybody.
             .map(|k| {
@@ -207,6 +213,10 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
     if full && !force {
         return false;
     }
+    let w = &c.walkers[i];
+    if c.places.roads.blocked(w.pos, p.spot, w.ground_y as f32) {
+        return false; // never straight over a road, not even home
+    }
     let left = c.rng.randf_range(r.stay.0 as f64, r.stay.1 as f64) as f32;
     let rest_after = c.rng.randf_range(REST.0 as f64, REST.1 as f64) as f32;
     let p = &mut c.places.list[k];
@@ -215,7 +225,12 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
     if seated && bit.is_none() && !force {
         return false; // every seat and spot taken: nobody sits on anybody's lap
     }
-    let spot = seat_spot(p, bit.unwrap_or(p.users));
+    // Everybody uses the same door; only seats and standing spots lie side by side.
+    let spot = if r.pose == Pose::Inside {
+        p.spot
+    } else {
+        seat_spot(p, bit.unwrap_or(p.users))
+    };
     p.users += 1;
     let counter = p.counter();
     if counter {
@@ -267,7 +282,12 @@ fn take_seat(p: &mut Place) -> Option<u8> {
 fn seat_spot(p: &Place, n: u8) -> [f32; 2] {
     let r = rule(p.kind);
     let n = n as f32 - (r.cap as f32 - 1.0) * 0.5;
-    let gap = if r.pose == Pose::Sit { 0.5 } else { 0.4 };
+    // At a counter the ones who have ordered stand apart, not in one tight row.
+    let gap = match (r.pose, p.counter()) {
+        (Pose::Sit, _) => 0.5,
+        (_, true) => COUNTER_GAP,
+        _ => 0.4,
+    };
     let s = side(p.face);
     [p.spot[0] + s[0] * n * gap, p.spot[1] + s[1] * n * gap]
 }
@@ -326,7 +346,9 @@ fn served(w: &mut Walker, v: &mut Visit, places: &mut Places) {
             .near(at, SEAT_RANGE)
             .filter(|&s| {
                 let p = &places.list[s];
-                matches!(p.kind, Kind::Bench | Kind::Table) && p.users < rule(p.kind).cap
+                matches!(p.kind, Kind::Bench | Kind::Table)
+                    && p.users < rule(p.kind).cap
+                    && !places.roads.blocked(w.pos, p.spot, w.ground_y as f32)
             })
             .min_by(|&a, &b| {
                 let d = |s: usize| {

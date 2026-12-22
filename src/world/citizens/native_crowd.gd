@@ -27,6 +27,9 @@ static func create(
 	var crowd: RefCounted = ClassDB.instantiate(NATIVE)
 	var nodes := PackedVector2Array(graph.nodes)
 	crowd.call(&"setup", nodes, neighbors, crossings, graph.sidewalk_y)
+	if crowd.has_method(&"set_walkway"):
+		crowd.call(&"set_walkway", graph.heights, graph.room)
+		crowd.call(&"set_roads", graph.roads)
 	var inter := PackedInt32Array()
 	var axes := PackedInt32Array()
 	var timing := PackedFloat64Array([12.0, 2.5, 2.0, 4.0])

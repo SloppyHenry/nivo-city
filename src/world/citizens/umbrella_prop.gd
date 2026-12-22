@@ -113,3 +113,13 @@ static func _material(color: Color, neon: bool) -> StandardMaterial3D:
 		mat.emission = color
 		mat.emission_energy_multiplier = GLOW
 	return mat
+
+
+## Highest point of all meshes under [param root] (head, hair, hat) above its origin.
+static func top_of(root: Node3D) -> float:
+	var top := 0.0
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var box := root.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		top = maxf(top, box.end.y)
+	return top

@@ -7,6 +7,8 @@
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
+pub mod beziehung;
+mod beziehung_node;
 pub mod eauto;
 pub mod eigenes_auto;
 mod eigenes_auto_node;
@@ -57,7 +59,7 @@ pub mod moebel_katalog;
 pub mod moebel_lager;
 pub mod musik;
 mod musik_node;
-mod node;
+pub(super) mod node;
 pub mod npc_auftrag;
 pub mod post;
 mod post_node;

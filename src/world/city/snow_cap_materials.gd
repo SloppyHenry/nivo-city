@@ -4,6 +4,8 @@ extends RefCounted
 ## and plants differ in thickness, overhang and how they scale with the face size.
 
 const SHADER: Shader = preload("res://assets/shaders/snow_cap.gdshader")
+## Cars only: with the instance parameter snow_keep.
+const CAR_SHADER: Shader = preload("res://assets/shaders/snow_cap_car.gdshader")
 
 static var _building: ShaderMaterial
 static var _car: ShaderMaterial
@@ -53,7 +55,7 @@ static func plant() -> ShaderMaterial:
 static func car() -> ShaderMaterial:
 	if _car == null:
 		_car = ShaderMaterial.new()
-		_car.shader = SHADER
+		_car.shader = CAR_SHADER
 		_car.set_shader_parameter("max_thickness", 0.18)
 		_car.set_shader_parameter("full_width", 1.0)
 		_car.set_shader_parameter("overhang", 0.03)

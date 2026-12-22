@@ -16,7 +16,6 @@ signal car_left(own: bool, at: Vector2, yaw: float)
 
 ## The numbers are in saves and messages; 0 was the removed bird view.
 enum Mode { FUSS = 1, AUTO = 2, TAXI = 3 }
-## Wish from a key.
 enum Wish { NONE, CAR }
 
 ## Largest figure–car body-edge distance for getting in, in m.
@@ -158,7 +157,7 @@ func put(pos: Vector2, yaw: float, wanted: int) -> void:
 		_city.citizens.bumper = avatar
 
 
-## Translates keys (C or E: in and out) into wishes and switches the mode.
+## Keys C or E: in and out.
 func _unhandled_input(event: InputEvent) -> void:
 	var car_key := event.is_action_pressed("toggle_drive") or event.is_action_pressed("enter_car")
 	var wish: Wish = Wish.CAR if car_key else Wish.NONE
@@ -166,6 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var near := near_car() not in [NO_CAR, LOCKED_CAR]
+	PlayerMood.locked(self)
 	if mode == Mode.FUSS and wish == Wish.CAR and not near and board.is_valid() and board.call():
 		return
 	var target: Mode = next(mode, wish, near)
@@ -242,6 +242,7 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.camera.set_first_person(first_person)
 	avatar.perspective_changed.connect(func(on: bool) -> void: first_person = on)
 	avatar.place(pos, yaw)
+	PlayerMood.wire(self)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	avatar.camera.make_current()
 
@@ -262,7 +263,6 @@ func _ground_at(x: float, z: float, near: float) -> float:
 	return _city.road.ground_at(x, z) if is_nan(h) else h
 
 
-## Figur entfernen.
 func _remove_avatar() -> void:
 	if avatar != null:
 		avatar.queue_free()

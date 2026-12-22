@@ -15,6 +15,12 @@ var nodes: Array[Vector2] = []
 var neighbors: Array = []
 ## Curb height at which the figures stand.
 var sidewalk_y: float = 0.0
+## Per node: height of the street surface there (slopes) and the free half width of the
+## sidewalk (m); 0 where unknown.
+var heights := PackedFloat32Array()
+var room := PackedFloat32Array()
+## Roadways, six numbers per piece ([method RoadCover.data]); empty where unknown.
+var roads := PackedFloat32Array()
 ## Crossing index per edge, key as described above.
 var _crossings: Dictionary = {}
 
@@ -27,15 +33,17 @@ static func _key(a: int, b: int) -> int:
 
 
 ## Adds a node and returns its index.
-func _add_node(point: Vector2) -> int:
+func _add_node(point: Vector2, height: float = 0.0, half: float = 0.0) -> int:
 	nodes.append(point)
 	neighbors.append([] as Array[int])
+	heights.append(height)
+	room.append(half)
 	return nodes.size() - 1
 
 
-## Creates a node from outside ([GraphSidewalks]).
-func add_node(point: Vector2) -> int:
-	return _add_node(point)
+## Creates a node from outside ([GraphSidewalks]) with street height and sidewalk half width.
+func add_node(point: Vector2, height: float = 0.0, half: float = 0.0) -> int:
+	return _add_node(point, height, half)
 
 
 ## Registers edge a-b as crossing [k] (connects both nodes).

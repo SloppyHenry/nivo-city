@@ -11,6 +11,8 @@ signal adoption_requested(shop_id: String)
 ## Hint line above the key bar and the music line of the HUD (640 × 360 grid).
 ## The menu is offered this close to the counter spot (m).
 const REACH := 2.5
+## Largest height difference (m) between the figure and a shop door it can use.
+const MAX_DY := 2.5
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
 ## Node of the pet panel in the HUD (pets package), opened by the adoption dock.
 const PET_PANEL := ^"Tierpanel"
@@ -40,12 +42,7 @@ func setup(
 	for k: Variant in ShopRules.catalog():
 		if k is Dictionary:
 			kinds[str(k["id"])] = k
-	_prompt = ActionPrompt.new()
-	_prompt.name = "ShopPrompt"
-	_prompt.keys = "F"
-	_prompt.pad_key = "X"
-	_prompt.action = &"interact"
-	_prompt.text_source = _prompt_verb
+	_prompt = ActionPrompt.use_key("ShopPrompt", _prompt_verb)
 	hud.add_child(_prompt)
 	sounds = ShopSounds.new()
 	sounds.name = "LadenToene"
@@ -77,12 +74,20 @@ func nearest() -> Dictionary:
 	var avatar := modes.avatar if modes != null else null
 	if map == null or avatar == null or not avatar.is_inside_tree() or not avatar.visible:
 		return {}
+	return pick(map.sites, avatar.position)
+
+
+## The site in reach of [param at] on the same floor; {} if none. A home instance lies far
+## below the street, right under shop doors in xz: those must not catch the use key there.
+static func pick(sites: Array, at: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := REACH
-	for site: Dictionary in map.sites:
-		var d := Vector2(float(site["x"]) - avatar.position.x, float(site["z"]) - avatar.position.z)
-		if d.length() <= best_d:
-			best_d = d.length()
+	for site: Dictionary in sites:
+		if absf(float(site.get("y", at.y)) - at.y) > MAX_DY:
+			continue
+		var d := Vector2(float(site["x"]) - at.x, float(site["z"]) - at.z).length()
+		if d <= best_d:
+			best_d = d
 			best = site
 	return best
 

@@ -16,7 +16,7 @@ const PILE_MODELS: Array[String] = [
 
 var _scene: Node3D
 var _modes: PlayerModeSwitch
-var _hint := Label.new()
+var _verb := ""
 var _job := ""
 var _base_config: AvatarConfig
 var _avatar: AvatarController
@@ -27,14 +27,7 @@ var _round_orders: Array = []
 func setup(scene: Node3D, modes: PlayerModeSwitch, hud: CanvasLayer) -> void:
 	_scene = scene
 	_modes = modes
-	_hint.visible = false
-	_hint.add_theme_color_override("font_color", NeonPalette.NEON_YELLOW)
-	_hint.add_theme_color_override("font_outline_color", NeonPalette.NIGHT_SKY)
-	_hint.add_theme_constant_override("outline_size", 4)
-	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.position.y -= 115
-	_hint.text = "F: Gehweg kehren"
-	hud.add_child(_hint)
+	hud.add_child(ActionPrompt.use_key("KehrHinweis", func() -> String: return _verb))
 
 
 func show_state(state: ClientState) -> void:
@@ -67,7 +60,7 @@ func _process(_delta: float) -> void:
 			_apply_outfit(false)
 			if _job == JobOutfit.SWEEP_JOB and _piles.is_empty():
 				_spawn_piles()
-	_hint.visible = _avatar != null and _nearest_pile() >= 0
+	_verb = "Gehweg kehren" if _avatar != null and _nearest_pile() >= 0 else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:

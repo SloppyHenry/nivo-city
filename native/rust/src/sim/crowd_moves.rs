@@ -16,6 +16,9 @@ pub const ROOM_TIGHT: f32 = 0.5;
 const BUSY_RADIUS: f32 = 3.0;
 const BUSY_FROM: f32 = 2.0;
 const BUSY_FULL: f32 = 7.0;
+/// Room times this counts as clear again; share of overlap to parting speed.
+const CLEAR: f32 = 1.2;
+const PART_GAIN: f32 = 4.0;
 
 /// Greeting between `i` and `j`, rolled once per encounter.
 pub(crate) fn greet(c: &mut Crowd, i: usize, j: usize, seen: &[Seen]) {
@@ -77,7 +80,15 @@ pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[us
         let d = sub(me.at, seen[j].at);
         j != i && dot(d, d) < personal * personal
     });
+    // Between "too close" and "far enough" the offset rests, so it does not flutter.
+    let clear = !near.iter().any(|&j| {
+        let d = sub(me.at, seen[j].at);
+        j != i && dot(d, d) < (personal * CLEAR) * (personal * CLEAR)
+    });
     let s = &mut c.walkers[i].soc;
+    if me.moving && !me.leader && !crowded && !clear {
+        return;
+    }
     if me.moving && (me.leader || !crowded) {
         let l = dot(s.spread, s.spread).sqrt();
         let k = if l > 1e-4 {
@@ -108,7 +119,10 @@ pub(crate) fn spread(c: &mut Crowd, i: usize, dt: f32, seen: &[Seen], near: &[us
         let k = (personal - d) / personal;
         push = [push[0] + dir[0] * k, push[1] + dir[1] * k];
     }
-    let step = norm(push);
+    // The deeper they stand in each other's space the faster they part: no overshooting.
+    let dir = norm(push);
+    let ease = (dot(push, push).sqrt() * PART_GAIN).min(1.0);
+    let step = [dir[0] * ease, dir[1] * ease];
     let mut next = [
         s.spread[0] + step[0] * SPREAD_RATE * dt,
         s.spread[1] + step[1] * SPREAD_RATE * dt,

@@ -33,6 +33,7 @@ fn add(s: &mut TrafficSim, piece: i32, at: f64, speed: f64) -> usize {
     s.moved.push(true);
     s.wrecks.push(None);
     s.damage.push(Damage::default());
+    s.builds.push(Default::default());
     s.drivers.len() - 1
 }
 

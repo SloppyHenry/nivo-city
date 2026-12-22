@@ -6,9 +6,9 @@ extends RefCounted
 ## Camera distance behind the car in m.
 const CAM_BACK: float = 9.0
 ## Camera height above the ground in m.
-const CAM_HEIGHT: float = 3.6
+const CAM_HEIGHT: float = 2.4
 ## Look-at point above the car in m.
-const LOOK_HEIGHT: float = 1.2
+const LOOK_HEIGHT: float = 1.0
 ## Look-at point in front of the car in m.
 const LOOK_AHEAD: float = 4.0
 ## Camera follow speed.
@@ -88,7 +88,7 @@ func target() -> Vector3:
 	var f: Vector2 = car.physics.forward().rotated(-car.look.x)
 	return Vector3(
 		car.position.x - f.x * CAM_BACK,
-		car.position.y + CAM_HEIGHT,
+		car.position.y + CAM_HEIGHT - sin(car.look.y) * CAM_BACK,
 		car.position.z - f.y * CAM_BACK
 	)
 

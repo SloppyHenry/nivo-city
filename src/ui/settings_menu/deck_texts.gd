@@ -4,7 +4,7 @@ extends RefCounted
 
 ## Jobs of the default buttons, short enough for the columns.
 const JOBS := {
-	JOY_BUTTON_A: "Rennen · OK",
+	JOY_BUTTON_A: "Springen · OK",
 	JOY_BUTTON_B: "Zurück",
 	JOY_BUTTON_X: "Benutzen · Handbremse",
 	JOY_BUTTON_Y: "Einsteigen",

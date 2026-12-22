@@ -14,13 +14,13 @@ const CLIP_ALIASES: Dictionary = {
 	"springen": "Jump",
 	"jubeln": "Victory",
 	"nicken": "Victory",
-	"strecken": "Victory",
 	"umschauen": "Idle",
 	"warten": "Idle",
 	"sitzen": "SitDown",
 	"hinsetzen": "SitDown",
 	"aufstehen": "StandUp",
 	"ko_fallen": "Death",
+	"enttaeuscht": "Defeat",
 	"tragen": "Walk_Carry",
 	"fegen": "Walk",
 	"haende_hoch": "Victory",
@@ -32,9 +32,8 @@ static var _anim_cache: Dictionary = {}
 var skeleton: Skeleton3D
 var player: AnimationPlayer
 var look: LookModifier
+## Monitor head; [MonitorFace] draws on its "bildschirm" surface. Null without a head.
 var head_mesh: MeshInstance3D
-## Expression face quad over the screen ([V2Face]); null without a head.
-var face_mesh: MeshInstance3D
 
 var _body_path: String = ""
 var _body_scene: Node3D
@@ -158,7 +157,6 @@ func _attachment(bone: String) -> BoneAttachment3D:
 
 func _apply_head(cfg: AvatarConfig) -> void:
 	head_mesh = null
-	face_mesh = null
 	if _head_holder == null:
 		return
 	for c: Node in _head_holder.get_children():
@@ -169,7 +167,6 @@ func _apply_head(cfg: AvatarConfig) -> void:
 	if head_node != null:
 		_head_holder.add_child(head_node)
 		V2Materials.apply_head(head_node, cfg.colors)
-		face_mesh = V2Face.attach(head_node)
 		head_mesh = head_node.find_child("*", true, false) as MeshInstance3D
 		if head_mesh == null:
 			for n: Node in head_node.find_children("*", "MeshInstance3D", true, false):

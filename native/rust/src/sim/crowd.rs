@@ -9,11 +9,13 @@ use super::crowd_dogs::{self, Dog, Posts};
 pub use super::crowd_graph::{Crosswalks, Graph, PedLights};
 use super::crowd_groups;
 use super::crowd_hit::{self, Car, Hit};
+pub use super::crowd_person::{State, Walker};
 use super::crowd_places::Places;
-use super::crowd_routine::{self, Resident};
+use super::crowd_routine;
 use super::crowd_social::{self, Social};
-use super::crowd_visits::{self, Visit};
+use super::crowd_visits;
 use super::crowd_walker::Ctx;
+use super::crowd_way::ground;
 use super::rng::GodotRng;
 
 pub const ARRIVE_EPSILON: f64 = 0.001;
@@ -24,72 +26,6 @@ const SLEEP: u8 = 2;
 const COARSE_EVERY: u64 = 4;
 /// Every this many frames the people are counted for [`Crowding`].
 const CROWDING_EVERY: u64 = 30;
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum State {
-    Walk,
-    Wait,
-    Cross,
-    /// Kept for the numbering of `brain_info`; people no longer stop at nodes on a whim.
-    Pause,
-}
-
-#[derive(Clone, Debug)]
-pub struct Walker {
-    pub id: i64,
-    pub pos: [f32; 2],
-    pub heading: [f32; 2],
-    pub moving: bool,
-    pub speed: f64,
-    pub state: State,
-    pub current: i32,
-    pub target: i32,
-    pub previous: i32,
-    pub pending: i32,
-    /// Waiting at a light: time (s) still to let the row ahead go first once it is green.
-    pub pause_left: f64,
-    /// Kerb node whose waiting spot this person holds (-1 none), and the spot.
-    pub kerb: i32,
-    pub wait_spot: [f32; 2],
-    /// Point across the street walked to instead of the node ([`super::crowd_kerb::aim`]).
-    pub aim: Option<[f32; 2]>,
-    /// People in the group this person leads (1 = alone).
-    pub party: u8,
-    /// Walking faster over a crossing too wide for the green (1 = normal).
-    pub hurry: f64,
-    pub cw_id: i32,
-    /// Companion: leader and offset (sideways, forward).
-    pub follow: Option<(usize, [f32; 2])>,
-    pub ground_y: f64,
-    /// `rotation.y` of the node (stored as f32).
-    pub yaw: f32,
-    /// Distance walked in the last step (for the walk animation).
-    pub moved: f32,
-    pub updated: bool,
-    /// Making room, greeting, stumbling ([`crowd_social`]).
-    pub soc: Social,
-    /// The dog on the leash, if any ([`crowd_dogs`]).
-    pub dog: Option<Dog>,
-    /// Stopping by a place ([`crowd_visits`]) and the time until looking around again.
-    pub visit: Option<Visit>,
-    pub visit_rest: f32,
-    /// Nodes still to walk to the destination, last one next ([`super::crowd_route`]).
-    pub route: Vec<i32>,
-    /// Node the person is heading for (-1 = picks one freely).
-    pub goal: i32,
-    /// Standing aside for a chat, a look or the dog ([`super::crowd_chat`]), and the time
-    /// (s) until looking around for something to look at again.
-    pub stop: Option<super::crowd_chat::Stop>,
-    pub look_rest: f32,
-    /// Errand of a passer-by ([`super::crowd_trip`]); `None` until planned.
-    pub trip: Option<super::crowd_trip::Trip>,
-    /// Home, job and day plan ([`crowd_routine`]); `None` for passers-by.
-    pub resident: Option<Resident>,
-    /// Beyond the budget around the player ([`super::crowd_budget`]): not simulated.
-    pub parked: bool,
-    /// Jumping aside or knocked over by the player's car ([`super::crowd_hit`]).
-    pub hit: Hit,
-}
 
 pub struct Crowd {
     pub graph: Graph,
@@ -110,8 +46,16 @@ pub struct Crowd {
     /// The player's car while they drive, and the people it knocked out since last asked.
     pub car: Option<Car>,
     pub knocked: i64,
+    /// The AI cars near by ([`super::traffic_people::poses`]); they brake for people.
+    pub traffic: Vec<Car>,
     /// Building walls thrown and dodging people stay out of.
     pub walls: super::walls::Walls,
+    /// Events in the street people react to ([`super::crowd_react`]).
+    pub senses: super::crowd_senses::Senses,
+    /// Players' relationships with residents ([`super::bewohner`]).
+    pub regards: super::bewohner::Regards,
+    /// The sidewalk as an area: heights and width ([`super::crowd_way`]).
+    pub way: super::crowd_way::Walkway,
     frame: u64,
 }
 
@@ -130,7 +74,11 @@ impl Crowd {
             crowding: Crowding::default(),
             car: None,
             knocked: 0,
+            traffic: Vec::new(),
             walls: Default::default(),
+            senses: Default::default(),
+            regards: Default::default(),
+            way: Default::default(),
             frame: 0,
         }
     }
@@ -195,7 +143,7 @@ impl Crowd {
             hurry: 1.0,
             cw_id: -1,
             follow: None,
-            ground_y: self.graph.sidewalk_y,
+            ground_y: self.graph.sidewalk_y + self.base(self.graph.nodes[start as usize]),
             yaw: 0.0,
             moved: 0.0,
             updated: true,
@@ -211,6 +159,7 @@ impl Crowd {
             resident: None,
             parked: false,
             hit: Hit::default(),
+            react: Default::default(),
         };
         let mut c = Ctx {
             graph: &self.graph,
@@ -269,22 +218,31 @@ impl Crowd {
             ];
             w.heading = h;
             w.moving = l.moving;
-            w.ground_y = l.ground_y;
-            w.present(delta, before, sidewalk_y);
+            if self.places.roads.is_empty() {
+                w.ground_y = l.ground_y;
+                w.present(delta, before, sidewalk_y, 0.0);
+                return;
+            }
+            // Companions stand on their own ground: at a kerb the leader may be on the road.
+            let base = ground(&self.way, &self.graph, w.pos);
+            let kerb = l.state == State::Cross && self.places.roads.on(w.pos, base as f32);
+            w.present(delta, before, if kerb { 0.0 } else { sidewalk_y }, base);
             return;
         }
         if self.walkers[i].stop.is_some() {
             let w = &mut self.walkers[i];
             let before = w.pos;
             super::crowd_chat::walk(w, delta, &self.graph);
-            w.present(delta, before, sidewalk_y);
+            let base = ground(&self.way, &self.graph, w.pos);
+            w.present(delta, before, sidewalk_y, base);
             return;
         }
         if self.walkers[i].visit.is_some() {
             let w = &mut self.walkers[i];
             let before = w.pos;
             crowd_visits::walk(w, delta, &mut self.places, &self.graph);
-            w.present(delta, before, sidewalk_y);
+            let base = ground(&self.way, &self.graph, w.pos);
+            w.present(delta, before, sidewalk_y, base);
             return;
         }
         let mut c = Ctx {
@@ -297,7 +255,13 @@ impl Crowd {
         let w = &mut self.walkers[i];
         let before = w.pos;
         w.think(delta, &mut c);
-        w.present(delta, before, sidewalk_y);
+        let mut base = ground(&self.way, &self.graph, w.pos);
+        // A crossing starts and ends on the sidewalk: only the asphalt lies lower.
+        let roads = &self.places.roads;
+        if w.state == State::Cross && !roads.is_empty() && !roads.on(w.pos, base as f32) {
+            base += sidewalk_y;
+        }
+        w.present(delta, before, sidewalk_y, base);
     }
 
     /// One step of all people according to their level (if one is missing: full level).
@@ -314,6 +278,8 @@ impl Crowd {
             })
             .collect();
         crowd_hit::step(self, delta, &run);
+        super::crowd_fight::recover(self, delta as f32);
+        super::crowd_react::step(self, delta as f32, &run);
         let bumpers = std::mem::take(&mut self.bumpers);
         crowd_social::step(self, delta, &run, &bumpers);
         crowd_dogs::step(self, delta, &run);

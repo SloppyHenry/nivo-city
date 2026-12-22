@@ -60,7 +60,7 @@ static func merge(parts: Array) -> ArrayMesh:
 		st.append_from(p[0] as ArrayMesh, 0, p[1] as Transform3D)
 	var mesh := st.commit()
 	if mesh.get_surface_count() > 0:
-		mesh.surface_set_material(0, VehicleModels.material(false))
+		mesh.surface_set_material(0, VehicleWheels.plain(false))
 	return mesh
 
 

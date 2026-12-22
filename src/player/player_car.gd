@@ -9,8 +9,9 @@ extends Node3D
 
 ## Driver's eye relative to the steering wheel centre (car frame, +z front), and the
 ## fallback eye for models without a steering wheel.
-const EYE_FROM_WHEEL := Vector3(0.0, 0.42, -0.42)
-const EYE_FALLBACK := Vector3(0.38, 1.15, 0.0)
+## Lowered for better view.
+const EYE_FROM_WHEEL := Vector3(0.0, 0.35, -0.42)
+const EYE_FALLBACK := Vector3(0.38, 1.05, 0.0)
 ## Near plane in the driver's view (dashboard right in front) and behind the car.
 const NEAR_INSIDE: float = 0.03
 const NEAR_OUTSIDE: float = 0.05
@@ -20,10 +21,6 @@ const LIGHT_ANGLE: float = 36.0
 const LIGHT_ENERGY: float = 1.0
 const LIGHT_SPECULAR: float = 0.15
 const LIGHT_ATTENUATION: float = 1.4
-## Engine sound: base pitch and rise with speed, idle volume.
-const ENGINE_PITCH_MIN: float = 0.6
-const ENGINE_PITCH_GAIN: float = 2.2
-const ENGINE_IDLE_DB: float = -22.0
 ## Position of the headlight on the car.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 ## Effect radius of the player car for plant touches.
@@ -42,8 +39,15 @@ var seat := Vector3.INF
 var look := Vector2.ZERO
 ## Follow and seat camera logic.
 var _cam := PlayerCarCamera.new(self)
-## Engine sound (loop, pitch follows speed).
-var engine: LoopPlayer
+## Car sound ([CarSound]) and its player (kept as [member engine] for park/unpark).
+var sound: CarSound
+var engine: AudioStreamPlayer
+## Mouse and Q/E looking around ([CarHead]).
+var head := CarHead.new()
+## The last step was driven here ([method drive]): the body pose comes from the physics.
+var _driven: bool = false
+## Top speed of the type (m/s), for the engine revs.
+var _top: float = CarPhysics.MAX_SPEED
 ## Hupe.
 var horn: AudioStreamPlayer
 ## Drawn roadway and terrain; without them everything is flat (y = 0).
@@ -99,6 +103,8 @@ func setup(
 	parts = PlayerCarModel.new()
 	parts.build(self, color, typ)
 	model = parts.model
+	physics.use_type(model.typ, VehicleBuild.size(model))
+	_top = float(VehicleBuild.spec(model.typ).get("top", CarPhysics.MAX_SPEED))
 	var light := SpotLight3D.new()
 	light.name = "Scheinwerfer"
 	light.position = parts.light_pos(LIGHT_POS)
@@ -114,9 +120,11 @@ func setup(
 	camera.far = ViewRanges.camera_far(Settings.data.graphics.view_distance)
 	camera.fov = float(Settings.data.graphics.fov)
 	add_child(camera)
-	engine = LoopPlayer.new()
-	add_child(engine)
-	engine.start_loop(SoundPaths.ENGINE, &"SFX", SoundPaths.ENGINE_DB)
+	sound = CarSound.new()
+	sound.name = "Klang"
+	add_child(sound)
+	sound.start(model.typ)
+	engine = sound.player
 	horn = AudioStreamPlayer.new()
 	horn.stream = load(SoundPaths.HORN) as AudioStream
 	horn.bus = &"SFX"
@@ -168,17 +176,29 @@ func is_parked() -> bool:
 func _physics_process(delta: float) -> void:
 	var throttle: float = Input.get_axis("car_back", "car_forward")
 	var steer: float = Input.get_axis("car_left", "car_right")
+	head.step(delta, Input.get_axis("camera_orbit_right", "camera_orbit_left"), inside)
+	look = head.look
 	var before := physics.speed
 	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
 	PadRumble.car_step(before, physics.speed)
 	follow_camera(delta)
-	_update_sound()
+	_update_sound(throttle)
+
+
+## The mouse turns the view while driving; it swings back once the mouse rests.
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null or is_parked() or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	head.mouse(motion.screen_relative * AvatarController.MOUSE_SPEED, inside)
 
 
 ## One driving step with given controls (also for tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	var before := physics.speed
+	physics.ground = VehicleBuild.ground(road, model, physics.position, physics.yaw, position.y)
 	physics.step(delta, throttle, steer, brake)
+	_driven = physics.native != null
 	if parts != null:
 		parts.braking = PlayerCarModel.is_braking(brake, throttle, before)
 		parts.steer_input = steer
@@ -198,6 +218,12 @@ func apply_pose(near: float = NAN) -> void:
 	var from := position.y if is_nan(near) else near
 	position = Vector3(physics.position.x, 0.0, physics.position.y)
 	rotation = Vector3(0.0, physics.yaw, 0.0)
+	if _driven:
+		var body := physics.body_pose()
+		position.y = body.x
+		rotation = Vector3(body.y, physics.yaw, body.z)
+		_driven = false
+		return
 	if road == null:
 		return
 	var pose := CarPose.solve(road, physics.position, physics.yaw, from)
@@ -208,6 +234,8 @@ func apply_pose(near: float = NAN) -> void:
 ## Switches between driver's view ([param on]) and follow camera; the camera jumps at once.
 func set_inside(on: bool) -> void:
 	inside = on
+	head.reset()
+	look = head.look
 	camera.near = NEAR_INSIDE if on else NEAR_OUTSIDE
 	_snap_camera()
 
@@ -216,6 +244,12 @@ func set_inside(on: bool) -> void:
 func eye_local() -> Vector3:
 	if seat != Vector3.INF:
 		return seat
+	var spec := VehicleBuild.spec(model.typ) if model != null else {}
+	var own := VehicleBuild.eye(
+		parts.scene if parts != null else null, spec.get("eye", Vector3.ZERO)
+	)
+	if own != Vector3.INF:
+		return own
 	if model == null or model.lenkrad_m == Vector3.INF:
 		return EYE_FALLBACK
 	return model.lenkrad_m + EYE_FROM_WHEEL
@@ -231,10 +265,11 @@ func follow_camera(delta: float) -> void:
 	_cam.follow(delta)
 
 
-## Engine sound by speed; horn on key press.
-func _update_sound() -> void:
-	var ratio: float = absf(physics.speed) / CarPhysics.MAX_SPEED
-	engine.pitch_scale = ENGINE_PITCH_MIN + ENGINE_PITCH_GAIN * ratio
-	engine.volume_db = lerpf(ENGINE_IDLE_DB, SoundPaths.ENGINE_DB, clampf(ratio * 2.0, 0.0, 1.0))
+## Engine, tyres and brakes by what the car does; horn on key press.
+func _update_sound(throttle: float) -> void:
+	var feel := physics.feel()
+	var top := minf(physics.limit, _top)
+	var braking := feel[2] > 0.5 if feel.size() > 2 else false
+	sound.drive(physics.speed, top, throttle, braking, feel)
 	if Input.is_action_just_pressed("car_horn"):
 		horn.play()

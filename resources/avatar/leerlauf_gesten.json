@@ -1,0 +1,19 @@
+{
+	"_info": "Idle gestures of the figure standing still (IdleGestures). wenn: situation key that must be true ('' = always). ab: seconds standing before it may play. gewicht: relative chance. clip: body clip (AvatarMotion names). zittern: seconds of shivering. gesicht: face. blick: steps [chest, neck, head, roll, yaw, seconds to get there, seconds to hold].",
+	"gesten": [
+		{"id": "bibbern", "wenn": "kalt", "ab": 2.0, "gewicht": 6.0, "zittern": 2.8, "gesicht": "ueberrascht",
+			"blick": [[0.28, 0.2, 0.15, 0.0, 0.0, 0.3, 2.2], [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]]},
+		{"id": "aufstampfen", "wenn": "abgeschlossen", "ab": 0.5, "gewicht": 8.0, "clip": "enttaeuscht", "gesicht": "wuetend",
+			"blick": [[0.15, 0.1, 0.25, 0.0, 0.0, 0.2, 0.9], [0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.0]]},
+		{"id": "umschauen", "wenn": "", "ab": 5.0, "gewicht": 3.0,
+			"blick": [[0.0, 0.0, 0.0, 0.0, 0.7, 0.6, 0.8], [0.0, 0.0, 0.0, 0.0, -0.7, 0.9, 0.8], [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]]},
+		{"id": "auf_die_uhr", "wenn": "", "ab": 10.0, "gewicht": 2.0, "gesicht": "cool",
+			"blick": [[0.2, 0.3, 0.45, 0.15, 0.25, 0.4, 1.2], [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]]},
+		{"id": "kopf_kippen", "wenn": "", "ab": 8.0, "gewicht": 2.0,
+			"blick": [[0.0, 0.0, -0.05, 0.3, 0.0, 0.5, 0.9], [0.0, 0.0, -0.05, -0.3, 0.0, 0.7, 0.9], [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]]},
+		{"id": "strecken", "wenn": "", "ab": 25.0, "gewicht": 1.0, "gesicht": "froh",
+			"blick": [[-0.3, -0.2, -0.35, 0.0, 0.0, 0.8, 0.8], [0.0, 0.0, 0.0, 0.0, 0.0, 0.7, 0.0]]},
+		{"id": "himmel", "wenn": "", "ab": 40.0, "gewicht": 1.0,
+			"blick": [[-0.1, -0.35, -0.5, 0.0, 0.2, 1.0, 1.6], [0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.0]]}
+	]
+}
