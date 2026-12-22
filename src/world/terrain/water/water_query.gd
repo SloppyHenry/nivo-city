@@ -95,6 +95,12 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
+## How far the drawn surface lies below [member WaterSample.level]: map water is drawn
+## [constant TerrainMesh.SINK] lower, the city water at its level.
+static func surface_drop() -> float:
+	return TerrainMesh.SINK if _field != null else 0.0
+
+
 ## Forgets map and city water (world closed).
 static func reset() -> void:
 	_field = null

@@ -27,6 +27,8 @@ uniform float bend = 0.12;
 uniform float near_half = 0.03;
 // 1 at full quality: second caustic layer and light shafts.
 uniform float full = 1.0;
+// 1: false colours of what each pixel hits (checking the surface test).
+uniform float debug_view = 0.0;
 // Wave field of the surface: a height texture can be hung in here later (0 = own ripples).
 uniform sampler2D wave_field : filter_linear, repeat_enable;
 uniform float wave_field_on = 0.0;
@@ -73,9 +75,13 @@ void fragment() {
 	vec3 dir = ray / max(dist, 0.001);
 	float cam_depth = max(level - cam.y, 0.0);
 	vec3 scene = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
-	// Rays that reach the plane of the surface before they hit anything see its underside.
+	// Rays going up that end at the drawn surface (or pass it into the sky) see its underside.
+	// Compared by height, not by ray length: at a flat angle the mesh lies far ahead of the plane.
 	float to_top = dir.y > 0.001 ? (level - cam.y) / dir.y : 1e6;
-	if (to_top > 0.0 && to_top < dist + 0.2) {
+	bool sky_hit = d <= 0.0000001;
+	int kind = 0;
+	if (dir.y > 0.001 && (sky_hit || p.y > level - 0.12)) {
+		kind = 1;
 		vec3 hit = cam + dir * to_top;
 		vec2 slope = surface_slope(hit.xz, TIME);
 		// The surface itself is drawn opaque from above, so what lies behind it is not on the
@@ -83,16 +89,18 @@ void fragment() {
 		// where the city lies (soft coloured patches that wander with the ripples).
 		vec2 bent = hit.xz + slope * 6.0;
 		float window = smoothstep(0.58, 0.72, dir.y + dot(slope, dir.xz) * 0.5);
-		float glint = smoothstep(0.6, 1.0, ripple_height(bent * 1.3, TIME * 1.4) * 0.67);
-		float rim = smoothstep(0.5, 0.65, dir.y) * (1.0 - smoothstep(0.65, 0.8, dir.y));
-		float warm = smoothstep(0.55, 0.9, uw_noise(bent * 0.25 + 3.0));
-		float neon = smoothstep(0.65, 0.95, uw_noise(bent * 0.3 - 11.0));
-		vec3 sky = night_tint.rgb + window_tint.rgb * 0.18 * rim + moon_tint.rgb * 0.22 * glint
-			+ city_warm.rgb * 0.16 * warm + city_neon.rgb * 0.12 * neon;
+		float glint = smoothstep(0.82, 1.0, ripple_height(bent * 1.3, TIME * 1.4) * 0.67);
+		float rim = smoothstep(0.55, 0.66, dir.y) * (1.0 - smoothstep(0.66, 0.78, dir.y));
+		float warm = smoothstep(0.4, 0.9, uw_noise(bent * 0.06 + 3.0));
+		float neon = smoothstep(0.55, 0.95, uw_noise(bent * 0.05 - 11.0));
+		vec3 sky = night_tint.rgb * (0.8 + 0.4 * uw_noise(bent * 0.1))
+			+ window_tint.rgb * 0.07 * rim + moon_tint.rgb * 0.1 * glint
+			+ city_warm.rgb * 0.05 * warm + city_neon.rgb * 0.035 * neon;
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
 		scene = mix(mirror, sky, window);
 		dist = to_top;
 	} else if (p.y < level) {
+		kind = 2;
 		// Lit from above: things in the upper metres catch wandering light, more where lamps
 		// already light them; grass and soil turn to silt under water.
 		float below_top = level - p.y;
@@ -107,6 +115,7 @@ void fragment() {
 	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
 	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
 	water *= 0.75 + 0.45 * clamp(dir.y + 0.4, 0.0, 1.0);
+	water *= 1.0 + 0.6 * exp(-cam_depth * 0.5);  // brighter in the upper metres
 	// City and neon light falling in from above near the surface: soft coloured patches.
 	vec2 far_xz = cam.xz + dir.xz * 6.0;
 	float up_glow = clamp(dir.y + 0.3, 0.0, 1.0) * exp(-cam_depth * 0.4);
@@ -116,6 +125,11 @@ void fragment() {
 		* exp(-cam_depth * 0.15);
 	vec3 col = mix(scene * exp(-cam_depth * 0.03), water, lost);
 	col += (hash(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * (2.0 / 255.0);
+	if (debug_view > 0.5) {
+		// False colours: surface blue, solid things green, sky red, rest grey.
+		col = kind == 1 ? (sky_hit ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.3, 1.0))
+			: (kind == 2 ? vec3(0.0, 1.0, 0.2) : vec3(0.4));
+	}
 	ALBEDO = col;
 	ALPHA = below;
 }

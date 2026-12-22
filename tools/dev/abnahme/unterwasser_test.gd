@@ -78,6 +78,7 @@ func _run() -> void:
 			await _shot([eye + up, to + up], v + "_ueber" + _tag)
 			var on := Vector3(0, -eye.y, 0)
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
+	await _debug_and_fish(views)
 	if not _args.has("editor"):
 		await _gpu_above_below()
 		await _dive_and_switch()
@@ -107,6 +108,25 @@ func _shot(view: Array, name: String) -> void:
 	await RenderingServer.frame_post_draw
 	_sv().get_texture().get_image().save_png(SHOTS % name)
 	print("UNTERWASSER BILD %s aktiv=%s" % [name, UnderwaterWorld.active])
+
+
+## False-colour picture of the first two views (surface / solid / sky) and a fish school seen
+## from 4 m.
+func _debug_and_fish(views: Dictionary) -> void:
+	var h := _cam.get_node("Unterwasser") as UnderwaterHaze
+	var mat := h.material_override as ShaderMaterial
+	mat.set_shader_parameter(&"debug_view", 1.0)
+	for v: String in views.keys().slice(0, 3):
+		await _shot(views[v], v + "_falschfarben" + _tag)
+	mat.set_shader_parameter(&"debug_view", 0.0)
+	var fish: Variant = h.world.life.nearest_fish(_cam.global_position) if h.world.life else null
+	check("fische in der nähe", fish != null, "")
+	if fish != null:
+		var f: Vector3 = fish
+		_cam.look_at_from_position(f + Vector3(3.5, 0.6, 2.0), f, Vector3.UP)
+		await _frames(45)
+		await RenderingServer.frame_post_draw
+		_sv().get_texture().get_image().save_png(SHOTS % ("fischschwarm" + _tag))
 
 
 ## GPU time at the same spot, eye 1 m above and 1.4 m below the surface.

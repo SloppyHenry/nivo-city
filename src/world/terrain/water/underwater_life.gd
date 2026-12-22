@@ -37,6 +37,17 @@ func follow(cam: Camera3D, s: WaterSample, diver: Node3D, delta: float) -> void:
 	_move_fish(cam.global_position)
 
 
+## Centre of the nearest fish shown now (for pictures); null without fish.
+func nearest_fish(from: Vector3) -> Variant:
+	var mm := _fish.multimesh
+	var best: Variant = null
+	for i: int in mm.visible_instance_count:
+		var o := mm.get_instance_transform(i).origin
+		if best == null or o.distance_to(from) < (best as Vector3).distance_to(from):
+			best = o
+	return best
+
+
 func _move_fish(cam: Vector3) -> void:
 	var mm := _fish.multimesh
 	var home := Vector2i(floori(cam.x / SCHOOL_CELL), floori(cam.z / SCHOOL_CELL))

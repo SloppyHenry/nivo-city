@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 		return
 	var p := cam.global_position
 	var s := WaterQuery.at(p)
-	_level = s.level
+	_level = s.level - WaterQuery.surface_drop()
 	var half := cam.near * tan(deg_to_rad(cam.fov * 0.5))
 	var low := p.y - half * 1.2
 	var seen := cam.current and cam.is_visible_in_tree()

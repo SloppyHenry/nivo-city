@@ -1,14 +1,30 @@
 // Light under water: small ripples of the surface seen from below, the wandering light pattern
 // (caustics) they throw on the ground, and soft light shafts. Own code, no shared include.
 
+// Integer hash (pcg2d): exact also far from the origin, where sin-based hashes break into blocks.
+uvec2 uw_pcg(uvec2 v) {
+	v = v * 1664525u + 1013904223u;
+	v.x += v.y * 1664525u;
+	v.y += v.x * 1664525u;
+	v = v ^ (v >> 16u);
+	v.x += v.y * 1664525u;
+	v.y += v.x * 1664525u;
+	v = v ^ (v >> 16u);
+	return v;
+}
+
+vec2 uw_hash2(vec2 cell) {
+	return vec2(uw_pcg(uvec2(ivec2(cell) + ivec2(1 << 20)))) / 4294967295.0;
+}
+
 float uw_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
-	float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
-	float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
-	float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+	float a = uw_hash2(i).x;
+	float b = uw_hash2(i + vec2(1.0, 0.0)).x;
+	float c = uw_hash2(i + vec2(0.0, 1.0)).x;
+	float d = uw_hash2(i + vec2(1.0, 1.0)).x;
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
@@ -33,8 +49,7 @@ float caustic_layer(vec2 p, vec2 drift) {
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
 			vec2 g = vec2(float(x), float(y));
-			vec2 h = fract(sin(vec2(dot(i + g, vec2(127.1, 311.7)), dot(i + g, vec2(269.5, 183.3))))
-				* 43758.5453);
+			vec2 h = uw_hash2(i + g);
 			vec2 o = g + 0.5 + 0.35 * sin(drift.yx * 1.7 + 6.2831 * h) - f;
 			float dd = dot(o, o);
 			if (dd < d1) {
