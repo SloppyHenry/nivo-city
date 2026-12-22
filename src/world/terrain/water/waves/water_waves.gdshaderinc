@@ -7,7 +7,7 @@ global uniform vec4 wave_area;
 global uniform vec4 wave_info;
 
 // Height of the field turned into slope, and foam.
-const float WAVE_GAIN = 1.0;
+const float WAVE_GAIN = 5.0;
 // Rain: cell size in m, rings per cell and second, ring life, distance where they fade (m).
 const float RAIN_CELL = 0.55;
 const float RAIN_RATE = 0.7;

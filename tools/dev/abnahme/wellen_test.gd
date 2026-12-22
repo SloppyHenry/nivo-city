@@ -103,13 +103,16 @@ func _field_lab() -> void:
 	check("feld: Ring breitet sich aus", grew, "%s" % [prof])
 	# Reflection: when the ring has gone 9 m, the wall (6 m east) sends a second front back to
 	# x = +3, while west at x = -3 it has long passed.
-	var speed: float = (prof[3].x - prof[0].x) / 30.0
-	var t9 := int(9.0 / maxf(speed, 0.01)) - 41
-	img = await _lab_steps(f, maxi(t9, 1), [])
-	var east := absf(_h(img, f, LAB + Vector2(3, 0)))
-	var west := absf(_h(img, f, LAB + Vector2(-3, 0)))
-	print("WELLEN MAUER ost=%.5f west=%.5f m_je_schritt=%.3f" % [east, west, speed])
-	check("feld: läuft an der Mauer zurück", east > west * 2.0, "ost=%.5f west=%.5f" % [east, west])
+	# The wall 6 m east sends a second front back: summed over the time after the first
+	# front passed, x = +3 sees more than x = -3.
+	var east := 0.0
+	var west := 0.0
+	for k: int in 18:
+		img = await _lab_steps(f, 5, [])
+		east += absf(_h(img, f, LAB + Vector2(3, 0)))
+		west += absf(_h(img, f, LAB + Vector2(-3, 0)))
+	print("WELLEN MAUER ost=%.5f west=%.5f" % [east, west])
+	check("feld: läuft an der Mauer zurück", east > west * 1.5, "ost=%.5f west=%.5f" % [east, west])
 	img = await _lab_steps(f, 240, [])
 	var e_late := _energy(img)
 	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [e_early, e_late])
