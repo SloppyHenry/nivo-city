@@ -47,6 +47,8 @@ var camera_clip: Callable = Callable()
 var _profile: Dictionary = {}
 ## The jump (Space / pad A), an offset of the visible body above the ground.
 var jump := AvatarJump.new()
+## Body and camera follow steps of a stair smoothly.
+var stairs := StairEase.new()
 
 
 ## Creates figure and camera; [param profile] like [member ClientState.avatar].
@@ -78,6 +80,9 @@ func place(pos: Vector2, p_yaw: float) -> void:
 		var free := solids.free_spot(pos, near, CarReach.boxes_near(cars, standing, pos))
 		at = Vector3(free.x, near, free.y)
 	position = _move(at, at)  # Jump: no wall check along the way
+	stairs.reset()
+	if stairs.moved and body != null:
+		body.position.y = jump.height
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
 		camera.reset_behind(yaw)
@@ -126,7 +131,7 @@ func _air(delta: float) -> void:
 	var landed := jump.step(delta)
 	if body == null or (jump.grounded() and not landed):
 		return
-	body.position.y = jump.height
+	body.position.y = jump.height + stairs.offset
 	if landed:
 		body.motion.land()
 
@@ -212,10 +217,13 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	var before: Vector3 = position
 	var f: Vector2 = dir * speed * delta
 	position = _move(position, position + Vector3(f.x, 0.0, f.y))
+	stairs.step(position - before, delta)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if body != null:
-		# Against a wall the figure stands still.
-		var moved: float = position.distance_to(before)
+		if stairs.moved:
+			body.position.y = jump.height + stairs.offset
+		# Against a wall the figure stands still; the height of a step is no walking speed.
+		var moved: float = Vector2(position.x - before.x, position.z - before.z).length()
 		body.motion.move(moved / delta if delta > 0.0 else 0.0)
 
 
@@ -229,7 +237,7 @@ func _look_with_stick(delta: float) -> void:
 
 
 func _follow(delta: float) -> void:
-	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0)
+	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT + stairs.offset, 0.0)
 	camera.walls = walls
 	camera.follow(pivot, lots, delta, camera_clip)
 	if body != null and camera.is_inside_tree():
