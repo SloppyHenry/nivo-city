@@ -24,6 +24,8 @@ static func follow(t: Object, a: Node3D, off: Vector3, secs: float) -> void:
 
 static func neontal(t: SceneTree) -> void:
 	var m := modes(t)
+	# First, while play mode still starts in the car.
+	await car_in(t, m)
 	m.call("put", Vector2(-20, -466), PI, 1)
 	await t.call("frames", 40)
 	var a: Node3D = m.get("avatar")
@@ -53,7 +55,6 @@ static func neontal(t: SceneTree) -> void:
 	SWIM.press("vor", false, false)
 	await follow(t, a, Vector3(1.0, 6.0, 3.0), 2.5)
 	await t.call("shot", "schwimmer_steht")
-	await car_in(t, m)
 	await rain(t)
 
 
