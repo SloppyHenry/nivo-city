@@ -16,6 +16,8 @@ var body: PetBody
 var _walk: RefCounted
 var _last := Vector2.INF
 var _on_shoulder := false
+var _water := PetWater.new()
+var _size := 1.0
 
 
 ## Whether pets can walk here (the Rust library is loaded).
@@ -29,6 +31,7 @@ func setup(p_shown: Dictionary, seed: int) -> void:
 	var kind := PetRules.kind(str(shown.get("art", "")))
 	var mode := str(kind.get("mitnahme", "leine"))
 	_on_shoulder = mode == "schulter"
+	_size = float(kind.get("groesse", 1.0))
 	body = PetBody.new()
 	body.name = "Tier"
 	add_child(body)
@@ -65,7 +68,9 @@ func follow(feet: Vector3, yaw: float, speed: float, delta: float) -> void:
 		body.position = feet + basis * Vector3(-SHOULDER.x, SHOULDER.y, SHOULDER.z)
 		body.face(yaw)
 	else:
-		body.show_at(Vector2(out[0], out[1]), feet.y, int(out[2]), delta)
+		var art := str(shown.get("art", ""))
+		var at := _water.place(Vector2(out[0], out[1]), feet, art, _size, delta)
+		body.show_at(Vector2(at.x, at.z), at.y, int(out[2]), delta)
 		body.update_leash(feet + basis * HAND)
 	if out[3] > 0.5:
 		body.speak()

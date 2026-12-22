@@ -17,7 +17,7 @@ uniform int portal_count = 0;
 uniform vec4 portal_a[32];
 uniform vec4 portal_b[32];
 // Render layers of the cameras behind the mirrored pictures (CityMirror.SEEN).
-const uint MIRROR_LAYERS = 0xFFFFu;
+const uint MIRROR_LAYERS = 0x7FFFu;
 varying float h;
 varying vec3 wpos;
 

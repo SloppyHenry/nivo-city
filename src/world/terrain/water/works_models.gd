@@ -64,6 +64,26 @@ static func wall(w: Dictionary) -> Array:
 	return out
 
 
+## Foot of the stairs of quay or basin [param w] (middle of its longest closed side, like
+## [method wall] places them), or null for walls and quays without a closed side.
+static func stairs_at(w: Dictionary) -> Variant:
+	if str(w.get("art", "")) not in ["kai", "becken"]:
+		return null
+	var pts: PackedVector2Array = w["punkte"]
+	var closed := str(w["art"]) == "becken"
+	var open: PackedByteArray = w.get("offen", PackedByteArray())
+	var segs := pts.size() if closed else pts.size() - 1
+	var best := -1
+	for i: int in segs:
+		if i < open.size() and open[i]:
+			continue
+		if best < 0 or _seg_len(pts, i) > _seg_len(pts, best):
+			best = i
+	if best < 0:
+		return null
+	return (pts[best] + pts[(best + 1) % pts.size()]) * 0.5
+
+
 ## Dam [param w]: pieces with an overflow in the middle and the road on every piece if wanted.
 ## [param down] points from the lake to the air side. Empty if the dam model is missing.
 static func dam(w: Dictionary, f: HeightField, down: Vector2) -> Array:

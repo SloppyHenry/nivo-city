@@ -35,6 +35,8 @@ var pets: Dictionary = {}
 var spot: Dictionary = {}
 ## Own furniture storage `[{teil, farbe, anzahl}]` (`wohnung_stand` of the own apartment).
 var storage: Array = []
+## The server takes swimming and diving (`haltung`, `hoehe`; [SwimRules]).
+var swim_net := false
 
 
 ## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
@@ -91,6 +93,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	clock_seconds = float(sections["uhr"]["sekunden"])
 	weather = sections["uhr"]["wetter"]
 	day = sections["uhr"].get("tag", {})
+	swim_net = int(snapshot.get(SwimRules.FLAG, 0)) == 1
 	GameClock.current_day = day
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:

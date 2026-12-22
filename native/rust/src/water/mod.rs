@@ -2,10 +2,13 @@
 //! in `src/world/terrain/water/`: river profile, bed cross-section and lake fill.
 
 pub(crate) mod bed;
+pub(crate) mod car;
 mod dry;
 pub(crate) mod grid;
 pub(crate) mod lake;
+pub(crate) mod query;
 pub(crate) mod river;
+pub(crate) mod swim;
 pub(crate) mod works;
 
 use godot::prelude::*;

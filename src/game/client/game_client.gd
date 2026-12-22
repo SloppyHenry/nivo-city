@@ -52,6 +52,8 @@ var token: String = ""
 var holding: bool = false
 ## The next report is a placement (loading, back from the editor), not a walk.
 var jump_next: bool = false
+## Swim fields of the own figure for the next report ([MovementExtras.of]); unset = none.
+var swim: Callable = Callable()
 ## Checksum of the own map; "" = don't check (same process).
 var map_checksum: String = ""
 ## Figure requested with `hallo`; {} = the one the server knows.
@@ -114,11 +116,7 @@ func _process(delta: float) -> void:
 		var msg := GameMessage.movement(
 			_request_id(), state.player_id, report["pos"], report["yaw"], report["mode"]
 		)
-		if not place.is_empty():
-			msg["ort"] = place
-		if report.get("jump", false):
-			msg["sprung"] = 1
-		_link.send_request(msg)
+		_link.send_request(MovementExtras.add(msg, report, place, state))
 
 
 ## Sends a chat line to the server.
@@ -131,7 +129,7 @@ func send_chat(text: String) -> void:
 func report_movement(pos: Vector2, yaw: float, mode: int) -> void:
 	if holding:
 		return
-	_movement.offer(pos, yaw, mode, jump_next)
+	_movement.offer(pos, yaw, mode, jump_next, swim.call() if swim.is_valid() else {})
 	jump_next = false
 
 

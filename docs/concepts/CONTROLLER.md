@@ -44,11 +44,11 @@ Y is the special action, Start pauses.**
 | Right stick | orbit | look around | – |
 | Gyro (if available) | – | fine look around | – |
 | LT / RT | zoom | shove / punch (only outdoors) | brake/reverse / throttle |
-| A | – | jump (Space on the keyboard) | – |
+| A | – | jump (Space on the keyboard); in the water: rise, pull up at an edge, hold when stuck: to the shore | – |
 | L3 | – | run (hold) | – |
 | X | – | interact | handbrake |
 | Y | take car | get in | get out |
-| R3 | – | – | horn |
+| R3 | – | dive (hold, in the water; Ctrl on the keyboard) | horn |
 | View | on foot | bird's eye | bird's eye |
 | Start | pause menu (settings live there) | | |
 | D-pad ↑ | chat (multiplayer) | | |
