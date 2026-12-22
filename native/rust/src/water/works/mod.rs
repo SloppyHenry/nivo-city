@@ -3,6 +3,9 @@
 
 pub(crate) mod dam;
 pub(crate) mod falls;
+pub(crate) mod front;
+#[cfg(test)]
+mod front_tests;
 pub(crate) mod shape;
 
 use crate::water::grid::Grid;

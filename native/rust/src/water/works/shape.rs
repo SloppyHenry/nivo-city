@@ -26,6 +26,14 @@ pub const TOP_GAP: f32 = 0.1;
 /// Fade of a wall beyond its ends, in m.
 pub const END_FADE: f32 = 10.0;
 
+/// Land-side band of a mesh grid with spacing `step` that stays dredged: every point of a cell
+/// the wall line crosses lies within one cell diagonal of it. The rise to the land then sits
+/// completely behind the wall (the game covers it with a deck plate), so no transition
+/// triangle reaches over the water in front. Single-point queries (`step` 0) keep the profile.
+pub fn cut_band(step: f32) -> f32 {
+    step.max(0.0) * std::f32::consts::SQRT_2
+}
+
 /// One structure: kind, crest (top of wall / dam), water level and depth below it, land side
 /// of a wall line (+1 = left of the drawing direction), and its points (`open` = the edge from
 /// this point to the next is left without a wall, for a basin's mouth).
@@ -71,10 +79,14 @@ pub fn near(pts: &[(f32, f32)], closed: bool, x: f32, z: f32) -> (f32, f32, usiz
     (best.0, best.1, best.2)
 }
 
-/// Ground across a wall: `sd` = signed distance (+ = land side).
-pub fn wall_profile(nat: f32, sd: f32, crest: f32, level: f32, depth: f32) -> f32 {
+/// Ground across a wall: `sd` = signed distance (+ = land side); points closer than `cut`
+/// behind the line stay dredged (see [`cut_band`]).
+pub fn wall_profile(nat: f32, sd: f32, crest: f32, level: f32, depth: f32, cut: f32) -> f32 {
     let dredged = nat.min(level - depth);
     let land = crest - TOP_GAP;
+    if sd >= 0.0 && sd < cut {
+        return dredged;
+    }
     if sd >= 0.0 {
         let e = sd - LAND;
         if e <= 0.0 {
@@ -102,20 +114,20 @@ pub fn inside(pts: &[(f32, f32)], x: f32, z: f32) -> bool {
     c
 }
 
-/// Ground at (x, z) under structure `w` (natural ground `nat`).
-pub fn ground(w: &Work, nat: f32, x: f32, z: f32) -> f32 {
+/// Ground at (x, z) under structure `w` (natural ground `nat`), `cut` as in [`wall_profile`].
+pub fn ground(w: &Work, nat: f32, x: f32, z: f32, cut: f32) -> f32 {
     match w.kind {
         WALL | QUAY => {
             let (sd, over, _) = near(&w.pts, false, x, z);
-            let h = wall_profile(nat, sd * w.side, w.crest, w.level, w.depth);
+            let h = wall_profile(nat, sd * w.side, w.crest, w.level, w.depth, cut);
             lerp(h, nat, smoothstep(over / END_FADE))
         }
-        BASIN => basin(w, nat, x, z),
+        BASIN => basin(w, nat, x, z, cut),
         _ => nat,
     }
 }
 
-fn basin(w: &Work, nat: f32, x: f32, z: f32) -> f32 {
+fn basin(w: &Work, nat: f32, x: f32, z: f32, cut: f32) -> f32 {
     let bed = nat.min(w.level - w.depth);
     if inside(&w.pts, x, z) {
         return bed;
@@ -124,7 +136,7 @@ fn basin(w: &Work, nat: f32, x: f32, z: f32) -> f32 {
     if w.open[i] {
         return nat;
     }
-    wall_profile(nat, sd.abs(), w.crest, w.level, w.depth)
+    wall_profile(nat, sd.abs(), w.crest, w.level, w.depth, cut)
 }
 
 /// Box (min, max) of a structure including everything it shapes.
@@ -143,8 +155,10 @@ pub fn reach(w: &Work) -> ((f32, f32), (f32, f32)) {
 }
 
 /// Applies all structures to the grid `hs` (`w * w`, point (j, k) at `start + (j, k) * step`);
-/// later structures win where they overlap.
+/// later structures win where they overlap. A grid wider than one point keeps the land-side
+/// [`cut_band`] dredged.
 pub fn carve(works: &[Work], hs: &mut [f32], w: usize, start: (f32, f32), step: f32) {
+    let cut = if w > 1 { cut_band(step) } else { 0.0 };
     let end = (start.0 + step * w as f32, start.1 + step * w as f32);
     for wk in works {
         let (lo, hi) = reach(wk);
@@ -156,11 +170,12 @@ pub fn carve(works: &[Work], hs: &mut [f32], w: usize, start: (f32, f32), step: 
                 let (x, z) = (start.0 + j as f32 * step, start.1 + k as f32 * step);
                 if x >= lo.0 && x <= hi.0 && z >= lo.1 && z <= hi.1 {
                     let i = k * w + j;
-                    hs[i] = ground(wk, hs[i], x, z);
+                    hs[i] = ground(wk, hs[i], x, z, cut);
                 }
             }
         }
     }
+    super::front::hold(works, hs, w, start, step, cut);
 }
 
 #[cfg(test)]
@@ -184,21 +199,33 @@ mod tests {
     fn wall_is_vertical_with_flat_land_and_dredged_water() {
         let w = wall();
         assert_eq!(
-            ground(&w, 1.0, 5.0, 50.0),
+            ground(&w, 1.0, 5.0, 50.0, 0.0),
             3.0 - TOP_GAP,
             "flat land behind, just under the crest"
         );
         assert_eq!(
-            ground(&w, 1.0, 0.2, 50.0),
+            ground(&w, 1.0, 0.2, 50.0, 0.0),
             3.0 - TOP_GAP,
             "land just under the wall top"
         );
-        assert_eq!(ground(&w, 1.0, -1.0, 50.0), -2.5, "dredged right in front");
-        let jump = ground(&w, 1.0, 0.0, 50.0) - ground(&w, 1.0, -0.6, 50.0);
+        assert_eq!(
+            ground(&w, 1.0, -1.0, 50.0, 0.0),
+            -2.5,
+            "dredged right in front"
+        );
+        let jump = ground(&w, 1.0, 0.0, 50.0, 0.0) - ground(&w, 1.0, -0.6, 50.0, 0.0);
         assert!(jump > 5.0, "vertical edge, not a slope: {jump}");
-        assert_eq!(ground(&w, 1.0, 40.0, 50.0), 1.0, "untouched far behind");
-        assert_eq!(ground(&w, 1.0, -30.0, 50.0), 1.0, "untouched far out");
-        assert_eq!(ground(&w, 1.0, 5.0, 130.0), 1.0, "fades out beyond the end");
+        assert_eq!(
+            ground(&w, 1.0, 40.0, 50.0, 0.0),
+            1.0,
+            "untouched far behind"
+        );
+        assert_eq!(ground(&w, 1.0, -30.0, 50.0, 0.0), 1.0, "untouched far out");
+        assert_eq!(
+            ground(&w, 1.0, 5.0, 130.0, 0.0),
+            1.0,
+            "fades out beyond the end"
+        );
     }
 
     #[test]
@@ -212,14 +239,18 @@ mod tests {
             pts: vec![(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)],
             open: vec![false, false, false, true],
         };
-        assert_eq!(ground(&w, 1.0, 20.0, 15.0), -3.4, "dug below the level");
         assert_eq!(
-            ground(&w, 1.0, 20.0, -3.0),
+            ground(&w, 1.0, 20.0, 15.0, 0.0),
+            -3.4,
+            "dug below the level"
+        );
+        assert_eq!(
+            ground(&w, 1.0, 20.0, -3.0, 0.0),
             2.0 - TOP_GAP,
             "quay behind a closed edge"
         );
         assert_eq!(
-            ground(&w, -2.0, -3.0, 15.0),
+            ground(&w, -2.0, -3.0, 15.0, 0.0),
             -2.0,
             "mouth (open edge) untouched"
         );
@@ -230,7 +261,11 @@ mod tests {
         let mut w = wall();
         w.kind = DAM;
         for x in [-30.0, -4.0, 0.0, 3.0, 20.0] {
-            assert_eq!(ground(&w, 7.0, x, 50.0), 7.0, "free-standing dam at {x}");
+            assert_eq!(
+                ground(&w, 7.0, x, 50.0, 0.0),
+                7.0,
+                "free-standing dam at {x}"
+            );
         }
     }
 

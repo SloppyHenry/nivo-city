@@ -14,6 +14,7 @@ var fall_count := 0
 var _stone := StandardMaterial3D.new()
 var _glow := StandardMaterial3D.new()
 var _road := StandardMaterial3D.new()
+var _deck := ShaderMaterial.new()
 var _sheet := ShaderMaterial.new()
 var _spray := ShaderMaterial.new()
 var _parts: Array = []
@@ -38,6 +39,11 @@ func _ready() -> void:
 			&"foam_color", NeonPalette.WATER_SPARK.lerp(NeonPalette.MARKING_WHITE, 0.4)
 		)
 	_spray.set_shader_parameter(&"spray", 1.0)
+	# Deck plate behind walls: drawn like the terrain (same shader, palette and snow).
+	_deck.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
+	_deck.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
+	_deck.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
+	_deck.next_pass = RoadTextures.snow_pass()
 	add_child(_pieces)
 
 
@@ -80,6 +86,7 @@ func _add_work(f: HeightField, w: Dictionary, lake_mat: Material) -> void:
 		_add(WaterMesh.lake(f, w), lake_mat)
 		_overflow(f, w, down, placed)
 		return
+	_add_tool(WorksDeck.build(w, f), _deck)
 	var surfaces := WorksMesh.wall(w)
 	var pieces := WorksModels.wall(w)
 	if pieces.is_empty():

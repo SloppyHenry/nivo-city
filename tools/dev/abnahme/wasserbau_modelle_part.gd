@@ -102,6 +102,7 @@ static func _growth(t: Object) -> void:
 	var out := (p - q).normalized()
 	green.set("preset", "wiese")
 	var n := GrowthBrush.fill(green, p - out * 6.0, 22.0)
+	green.get("cells").flush()
 	print("WASSERBAU MESSUNG bewuchs_ufer=%d" % n)
 	await t.call("_idle")
 	var f: HeightField = t.call("_t").field

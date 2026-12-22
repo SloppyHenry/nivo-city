@@ -8,6 +8,13 @@ extends Node3D
 const SNOW_FROM := 0.4
 ## Seconds between looks at the weather.
 const INTERVAL := 2.0
+## Emission of the glowing edge (materials named `glow`) is scaled by this factor so the line
+## stays cyan near the camera instead of burning out to white. Colour stays as modelled.
+const GLOW_DIM := 0.15
+
+## Dimmed copies per model file: {path: {original material: copy}}, made once and shared by
+## all instances, so the imported materials (maybe used elsewhere) stay untouched.
+static var _dimmed := {}
 
 var winter := false
 var _parts: Array = []
@@ -46,6 +53,7 @@ func _add(path: String, at: Transform3D, free_end: bool) -> void:
 		return
 	var inst := scene.instantiate() as Node3D
 	inst.transform = at
+	_dim_glow(path, inst)
 	for n: Node in inst.find_children("*_fern", "Node3D", true, false):
 		(n as Node3D).visible = false
 	if free_end:
@@ -54,13 +62,34 @@ func _add(path: String, at: Transform3D, free_end: bool) -> void:
 	add_child(inst)
 
 
+func _dim_glow(path: String, inst: Node3D) -> void:
+	if not _dimmed.has(path):
+		_dimmed[path] = {}
+	var copies: Dictionary = _dimmed[path]
+	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if m == null or not m.emission_enabled or not m.resource_name.contains("glow"):
+				continue
+			if not copies.has(m):
+				var c := m.duplicate() as BaseMaterial3D
+				c.emission_energy_multiplier = m.emission_energy_multiplier * GLOW_DIM
+				copies[m] = c
+			mi.set_surface_override_material(i, copies[m])
+
+
 func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0 or _parts.is_empty():
 		return
 	_wait = INTERVAL
-	var w: Variant = RenderingServer.global_shader_parameter_get(&"weather")
-	var snowy := (w as Vector4).y >= SNOW_FROM if w is Vector4 else false
+	# Snow cover from the weather view (the global shader parameter cannot be read back
+	# outside the editor).
+	var view := get_tree().get_first_node_in_group(WeatherView.GROUP) as WeatherView
+	var snowy := view != null and float(view.now.get("schneedecke", 0.0)) >= SNOW_FROM
 	if snowy != winter:
 		winter = snowy
 		_show()
