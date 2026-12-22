@@ -5,13 +5,14 @@
 use super::shape::{BASIN, DREDGE, QUAY, WALL, Work, inside, near, reach};
 
 /// true if (x, z) lies in the front band of `w`: on the water side within [`DREDGE`] or on the
-/// land side within `cut`, beside the line (not beyond its ends); inside a basin always.
+/// land side within `cut`, beside the line and up to `cut` beyond its free ends (the cells
+/// that straddle an end); inside a basin always.
 pub fn in_front(w: &Work, x: f32, z: f32, cut: f32) -> bool {
     match w.kind {
         WALL | QUAY => {
             let (sd, over, _) = near(&w.pts, false, x, z);
             let s = sd * w.side;
-            over == 0.0 && s > -DREDGE && s < cut
+            over < cut && s > -DREDGE && s < cut
         }
         BASIN => {
             if inside(&w.pts, x, z) {
@@ -50,6 +51,28 @@ pub fn hold(works: &[Work], hs: &mut [f32], w: usize, start: (f32, f32), step: f
 mod tests {
     use super::super::shape::{TOP_GAP, carve};
     use super::*;
+
+    #[test]
+    fn the_front_holds_a_little_beyond_a_free_end() {
+        let w = Work {
+            kind: WALL,
+            crest: 3.0,
+            level: 0.0,
+            depth: 2.5,
+            side: -1.0,
+            pts: vec![(0.0, 0.0), (0.0, 40.0)],
+            open: vec![false; 2],
+        };
+        assert!(
+            in_front(&w, -0.3, -1.0, 2.83),
+            "water side just beyond the end"
+        );
+        assert!(
+            in_front(&w, 1.0, -1.0, 2.83),
+            "land side just beyond the end"
+        );
+        assert!(!in_front(&w, 1.0, -4.0, 2.83), "not further out");
+    }
 
     #[test]
     fn a_later_wall_does_not_lift_the_front_of_an_earlier_one() {

@@ -14,7 +14,12 @@ const LIFT := 0.02
 ## Width of the plate from the wall line landwards for the mesh of [param f]: the dredged band
 ## (one cell diagonal) plus the cell that rises behind it.
 static func width(f: HeightField) -> float:
-	return 2.0 * sqrt(2.0) * f.cell / WaterBed.RIVER_SUB + 0.2
+	return 2.0 * cut(f) + 0.2
+
+
+## Band the mesh keeps dredged behind the line and beyond its free ends (Rust `cut_band`).
+static func cut(f: HeightField) -> float:
+	return sqrt(2.0) * f.cell / WaterBed.RIVER_SUB
 
 
 ## Plate along the closed edges of wall, quay or basin [param w]; mitred in kinks, cut square
@@ -43,6 +48,10 @@ static func build(w: Dictionary, f: HeightField) -> SurfaceTool:
 		var n := _land(w, pts, i)
 		var oa := _miter(n, _land(w, pts, i - 1), shut.call(i - 1)) * wide
 		var ob := _miter(n, _land(w, pts, i + 1), shut.call(i + 1)) * wide
+		# Free ends: the mesh stays dredged one cell diagonal beyond them, the plate covers it.
+		var d := (b - a).normalized() * cut(f)
+		a -= Vector2.ZERO if shut.call(i - 1) else d
+		b += Vector2.ZERO if shut.call(i + 1) else d
 		var mid := (a + b) * 0.5 + n * wide * 0.5
 		var c := TerrainTileMesher._color(_soil(f, mid), false, y, Vector3.UP)
 		st.set_color(c)
