@@ -111,7 +111,9 @@ func _measure_view(views: Views, parts: Parts, view: String) -> void:
 	var base := await _sample(meter, views, _seconds)
 	print("COST view=%s %s" % [view, Meter.line(base)])
 	if _tris:
-		Tris.dump(current_scene.get_node("PixelViewport/SubViewport/Scene3D") as Node3D)
+		var world := current_scene.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
+		Tris.dump(world)
+		Tris.dump_lamps(world)
 	if ServerProfil.on:
 		print("COST profil=%s %s" % [view, Meter.profile_line()])
 	if not _shot.is_empty():

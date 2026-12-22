@@ -44,6 +44,34 @@ static func dump(world: Node3D) -> void:
 		)
 
 
+## Prints what casts shadows in the reach of the lamps with shadows, heaviest first. A lamp draws
+## its shadow anew in every frame in which one of these moves.
+static func dump_lamps(world: Node3D) -> void:
+	var sums := {}
+	var lamps := 0
+	for l: Node in world.find_children("*", "OmniLight3D", true, false):
+		var lamp := l as OmniLight3D
+		if not lamp.shadow_enabled or not lamp.is_visible_in_tree():
+			continue
+		lamps += 1
+		var reach := AABB(lamp.global_position, Vector3.ZERO).grow(lamp.omni_range)
+		for n: Node in world.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			var off := gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if off or not gi.is_visible_in_tree():
+				continue
+			if (gi.global_transform * gi.get_aabb()).intersects(reach):
+				var s: Array = sums.get_or_add(_key(world, gi), [0, 0, 0])
+				s[0] += _tris(gi)
+				s[1] += _surfaces(gi)
+				s[2] += 1
+	var keys := sums.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return sums[a][0] > sums[b][0])
+	print("COST lamps with shadows=%d" % lamps)
+	for k: String in keys.slice(0, LINES):
+		print("COST lamp %-60s tris=%d surfaces=%d nodes=%d" % ([k] + sums[k]))
+
+
 static func _key(world: Node3D, n: Node) -> String:
 	var path := String(world.get_path_to(n)).split("/")
 	return _digits.sub("%s/%s" % ["/".join(path.slice(0, 2)), n.name], "", true)
