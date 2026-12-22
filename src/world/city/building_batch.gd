@@ -16,6 +16,8 @@ const SCHNEE := "_schnee"
 const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
 ## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
 const PLANT_TILE := 240.0
+## Edge length (m) of the parts of a tile's near stage.
+const PLANT_PART := 80.0
 
 
 ## Node names of all parts of a stack labelled [param label] (build mode removes them).
@@ -125,26 +127,53 @@ static func plant_tile(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / PLANT_TILE), floori(p.z / PLANT_TILE))
 
 
+## Plants of one tile: the far stage as a whole, the near stage in parts of [constant PLANT_PART]
+## m, so only plants close to the camera draw all their triangles ([MeshLods] goes by the
+## distance to the whole MultiMesh). The parts show exactly while the far stage is hidden.
 static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
 	var c := LodSwitch.center_of(xfs)
 	var spread := LodSwitch.radius_of(xfs, c)
 	var switch := BuildingAssets.fern_ab(key) + spread * 0.5
 	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
+	var far: MultiMeshInstance3D = null
+	if switch < end:
+		far = _add(city, label + FERN, BuildingAssets.far_mesh(key), xfs)
+		_range(far, switch, end)
+	var holder := Node3D.new()
+	holder.name = label
+	city.add_child(holder)
+	var parts := {}
+	for x: Transform3D in xfs:
+		var at := Vector2i(floori(x.origin.x / PLANT_PART), floori(x.origin.z / PLANT_PART))
+		(parts.get_or_add(at, [] as Array[Transform3D]) as Array[Transform3D]).append(x)
+	for at: Vector2i in parts:
+		_add_plant_part(holder, far, key, parts[at], end)
+
+
+static func _add_plant_part(
+	holder: Node3D, far: MultiMeshInstance3D, key: String, xfs: Array[Transform3D], end: float
+) -> void:
 	var mesh := BuildingAssets.near_mesh(key)
-	var near := _add(city, label, mesh, xfs)
-	_range(near, 0.0, minf(switch, end))
+	var near := _add(holder, "Teil", mesh, xfs)
+	_until(near, far, end)
 	# Snow cushions on the crown tiers, shown with the near stage.
 	SnowCaps.request(
 		mesh,
 		func(caps: ArrayMesh) -> void:
 			if caps != null and is_instance_valid(near):
-				var cap := _add(near, label + SCHNEE, caps, xfs)
-				_range(cap, 0.0, minf(switch, end))
+				var cap := _add(near, "Teil" + SCHNEE, caps, xfs)
+				_until(cap, far, end)
 				SnowCapSwitch.add(cap),
 		SnowCaps.PLANT
 	)
-	if switch < end:
-		_range(_add(city, label + FERN, BuildingAssets.far_mesh(key), xfs), switch, end)
+
+
+## Shows [param inst] while [param far] is too close to be drawn; without one up to [param end].
+static func _until(inst: GeometryInstance3D, far: GeometryInstance3D, end: float) -> void:
+	if far == null:
+		_range(inst, 0.0, end)
+	elif is_instance_valid(far):
+		inst.visibility_parent = inst.get_path_to(far)
 
 
 static func _range(inst: GeometryInstance3D, begin: float, end: float) -> void:

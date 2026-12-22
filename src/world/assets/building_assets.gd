@@ -191,7 +191,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)
-	out.near = SurfaceMerger.merge(out.near)
+	out.near = MeshLods.auto(SurfaceMerger.merge(out.near))
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = box_mesh(out.near.get_aabb())
@@ -199,7 +199,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
 		warm_windows(far, key)
 		out.far = FarMerger.merge(far)
-	out.far = FarMatch.apply(key, out.near, out.far)
+	out.far = FarMatch.stage(key, out.near, out.mid, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = _footprint(root)
 	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
@@ -215,7 +215,7 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	if mid.get_surface_count() == 0:
 		return null
 	brighten_windows(mid, key)
-	return SurfaceMerger.merge(mid)
+	return MeshLods.auto(SurfaceMerger.merge(mid))
 
 
 static func _footprint(root: Node) -> PackedVector2Array:

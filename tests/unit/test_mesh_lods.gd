@@ -1,0 +1,57 @@
+extends "res://tests/test_case.gd"
+## Coarser stages of meshes built at load time ([MeshLods]) and the near parts of plant tiles.
+
+const TREE := "baeume/hochbaum_gruen"
+
+
+func test_trees_have_coarser_stages() -> void:
+	var near := BuildingAssets.near_mesh(TREE)
+	var arrays := RenderingServer.mesh_get_surface(near.get_rid(), near.get_surface_count() - 1)
+	assert_false((arrays.get("lods", []) as Array).is_empty(), "Baum ohne gröbere Stufen")
+
+
+func test_stages_keep_shape_material_and_detail() -> void:
+	var ball := SphereMesh.new()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ball.get_mesh_arrays())
+	var mat := StandardMaterial3D.new()
+	mesh.surface_set_material(0, mat)
+	var out := MeshLods.auto(mesh)
+	assert_true(out != mesh)
+	assert_eq(MeshLods.triangles(out, 0), MeshLods.triangles(mesh, 0))
+	assert_eq(out.surface_get_material(0), mat)
+	assert_true(out.get_aabb().is_equal_approx(mesh.get_aabb()))
+
+
+func test_small_meshes_stay() -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+	assert_eq(MeshLods.auto(mesh), mesh)
+
+
+func test_far_stage_prefers_the_mid_stage_over_the_near_mesh() -> void:
+	var key := "kulturmeile/jazzclub"
+	var far := BuildingAssets.far_mesh(key) as ArrayMesh
+	assert_true(
+		MeshLods.triangles(far, 0) < MeshLods.triangles(BuildingAssets.near_mesh(key), 0) / 4
+	)
+
+
+func test_plant_parts_follow_the_far_stage() -> void:
+	var city := Node3D.new()
+	var lod := LodSwitch.new()
+	var xfs: Array[Transform3D] = []
+	for x: float in [5.0, 60.0, 200.0]:
+		xfs.append(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 5.0)))
+	BuildingBatch.add(city, lod, TREE + "@0,0", xfs, false)
+	var far := city.get_node("baeume_hochbaum_gruen_0_0" + BuildingBatch.FERN)
+	var near := city.get_node("baeume_hochbaum_gruen_0_0")
+	assert_eq(near.get_child_count(), 2, "Bäume nicht nach Teilen getrennt")
+	var plants := 0
+	for part: Node in near.get_children():
+		var mmi := part as MultiMeshInstance3D
+		plants += mmi.multimesh.instance_count
+		assert_eq(mmi.get_node(mmi.visibility_parent), far)
+	assert_eq(plants, xfs.size())
+	city.free()
+	lod.free()
