@@ -93,3 +93,11 @@ draws a cell of `menschen/monitor_atlas_maske.png` directly on their `bildschirm
   the material is made; the atlas file stays as delivered.
 - The surface `neon` only holds status LEDs and home buttons (crt, tablet, terminal).
 - Check picture: `tools/dev/bilder/gesichter_shot.gd`.
+
+## Swimming clips of the 3D figures
+
+`assets/models/nivopixelv2/clips/schwimmclips.glb` holds seven clips on the base body: `Swim_Crawl`,
+`Swim_Tread`, `Dive_Swim` and `Wade_Walk` loop, `Dive_Down`, `Dive_Up` and `Climb_Out` play once.
+`SwimClips` copies them into the library of every body and rewrites the track paths, because each
+body has its own armature name. `SwimMotion` picks the clip from posture, speed and depth. The root
+bone never moves; the game moves the figure, and the water surface lies 0.95 m above the origin.
