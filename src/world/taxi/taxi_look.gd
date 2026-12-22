@@ -8,6 +8,8 @@ const COLOR := NeonPalette.NEON_YELLOW
 ## Roof sign in m and its distance above the roof.
 const SIGN := Vector3(0.7, 0.22, 0.3)
 const SIGN_LIFT := 0.1
+## Beyond this (m) the lettering is smaller than a pixel.
+const TEXT_END := 200.0
 
 
 ## A parked taxi: the GLB with wheels, without its own lights, posed on the road.
@@ -18,9 +20,31 @@ static func parked(road: RoadHeight, at: Vector2, yaw: float) -> Node3D:
 	parts.build(car, COLOR, TYPE)
 	for light: Light3D in car.find_children("*", "Light3D", true, false):
 		light.visible = false
+	_stage(parts)
 	dress(car, parts.model)
 	place(car, road, at, yaw)
 	return car
+
+
+## Same distance stages as the cars in traffic ([method Vehicle.setup]): all parts close by, then
+## only the model's coarse part.
+static func _stage(parts: PlayerCarModel) -> void:
+	var far := GlbMeta.find_part(parts.scene, "_fern")
+	if far == null:
+		return
+	var from := parts.model.far_from_m
+	for part: GeometryInstance3D in parts.scene.find_children(
+		"*", "GeometryInstance3D", true, false
+	):
+		part.visibility_range_end = from
+	far.visible = true
+	var coarse: Array[Node] = [far]
+	coarse.append_array(far.find_children("*", "GeometryInstance3D", true, false))
+	for node: Node in coarse:
+		var part := node as GeometryInstance3D
+		if part != null:
+			VisibilityFade.apply(part, VisibilityFade.CAR_END, VisibilityFade.CAR_FADE)
+			part.visibility_range_begin = from
 
 
 ## Puts the roof sign on [param car] of [param model].
@@ -41,6 +65,7 @@ static func dress(car: Node3D, model: VehicleModels.Model) -> void:
 	label.font_size = 28
 	label.pixel_size = 0.006
 	label.modulate = NeonPalette.SIGN_PANEL
+	label.visibility_range_end = TEXT_END
 	label.position = Vector3(0.0, 0.0, SIGN.z * 0.5 + 0.01)
 	sign.add_child(label)
 	var back := label.duplicate() as Label3D
