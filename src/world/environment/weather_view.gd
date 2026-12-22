@@ -176,6 +176,9 @@ func _apply() -> void:
 		_sky.set_shader_parameter(&"cloud_cover", lerpf(CLOUD_CLEAR, CLOUD_FULL, clouds))
 		_sky.set_shader_parameter(&"veil", clouds)
 		_sky.set_shader_parameter(&"flash", flash)
+		var mode := Sky.PROCESS_MODE_QUALITY if flash > 0.0 else Sky.PROCESS_MODE_INCREMENTAL
+		if _env.sky.process_mode != mode:
+			_env.sky.process_mode = mode
 	if _env != null and _env.fog_enabled and not _calm:
 		var graphics: GraphicsSettings = Settings.data.graphics
 		# Falling snow hazes the distance like light fog.

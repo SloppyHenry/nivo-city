@@ -1,6 +1,6 @@
 // Night sky: navy zenith, violet blue horizon, blocky voxel clouds drifting
 // slowly around the city, pixel stars and a small moon disc. The clouds use
-// TIME, so the (tiny, 32 px) radiance map is rendered again every frame.
+// TIME, so the (tiny, 32 px) radiance map is renewed all the time, spread over frames.
 shader_type sky;
 
 uniform vec4 sky_color : source_color;
