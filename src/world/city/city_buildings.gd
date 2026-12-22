@@ -19,9 +19,10 @@ const PARK_AREAS: Array = ["STADTPARK"]
 ## Half width of the building-free strip around a track (m).
 const TRACK_CLEAR := 4.0
 
-## After [method build]: placements, kit, screen count, island roots, internal LOD.
+## After [method build]: placements, kit, fence lines, screens, island roots, internal LOD.
 var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
+var fences: Array[PackedVector2Array] = []
 var screen_surfaces: int = 0
 var islands: Array[Node3D] = []
 var _lod := LodSwitch.new()
@@ -62,6 +63,7 @@ func build() -> void:
 	var result := CityPlan.load_or_plan(PLAN)
 	placements = result.placements
 	kit = result.kit
+	fences = result.fences
 	if GAME_USES_EDITOR_DATA:
 		add_child(GreeneryPlacements.ground_node(PLAN))
 	var fence_node := MeshInstance3D.new()
@@ -230,13 +232,13 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 static func plan_fences(
 	plan_path: String, buildings: Array[GlbPlacement]
 ) -> Array[PackedVector2Array]:
-	var blocks := PlanBasis.of(plan_path).blocks()
-	var gates: Array[GlbPlacement] = []
-	for p: GlbPlacement in buildings:
-		if p.group + "/" + p.model == IndustryFence.GATE:
-			gates.append(p)
+	var basis := PlanBasis.of(plan_path)
+	var gates := buildings.filter(
+		func(p: GlbPlacement) -> bool: return p.group + "/" + p.model == IndustryFence.GATE
+	)
 	var doors := DoorClearance.build(buildings)
-	return IndustryFence.lines(_lots(blocks), gates, _gate_rect(), doors)
+	var roads := RoadCover.new(basis.graph)
+	return IndustryFence.lines(_lots(basis.blocks()), gates, _gate_rect(), doors, roads)
 
 
 ## Front yards in front of set-back buildings ([FrontYardPlanner]).

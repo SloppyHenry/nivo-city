@@ -97,6 +97,8 @@ static func hand_walls(city: CityLife, sim: Object) -> void:
 		return
 	for poly: PackedVector2Array in city.walls.polys(WALL_MIN_TOP):
 		sim.call(&"add_wall", poly)
+	if city.solids != null and sim.has_method(&"add_props"):
+		sim.call(&"add_props", city.solids.points())
 
 
 ## A new car is not damaged.

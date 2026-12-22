@@ -33,6 +33,7 @@ mod namen;
 mod plan_geo;
 mod qr_code;
 mod sim;
+mod solid;
 mod street_clip;
 #[allow(dead_code)] // the map server uses the rest
 mod street_cut;

@@ -10,6 +10,24 @@ extends RefCounted
 const MAX_DY := 2.5
 ## Extra score (m) added when a vehicle is directly behind the figure instead of in front.
 const FACING_BIAS := 0.35
+## Only cars closer than this (m, centre) are checked for collision; a bus is 15 m long.
+const CAR_NEAR := 10.0
+
+
+## Collision boxes Vector3(x, z, yaw) of the AI cars in [param traffic] (may be null) and the
+## [param standing] cars (`func(at: Vector2) -> Array[Vector3]`) near [param at].
+static func boxes_near(
+	traffic: VehicleTraffic, standing: Callable, at: Vector2
+) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if standing.is_valid():
+		out.append_array(PackedVector3Array(standing.call(at) as Array[Vector3]))
+	if traffic == null:
+		return out
+	for v: Vehicle in traffic.vehicles:
+		if Vector2(v.position.x, v.position.z).distance_squared_to(at) < CAR_NEAR * CAR_NEAR:
+			out.append_array(PackedVector3Array(v.hit_boxes()))
+	return out
 
 
 ## Returns [constant PlayerModeSwitch.NO_CAR] if [param pos] is far above/below street level.

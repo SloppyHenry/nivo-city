@@ -16,6 +16,7 @@ var life: CityLife
 ## linger at doorsteps as for the players.
 var buildings: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
+var fences: Array[PackedVector2Array] = []
 ## true: no guest online, cars and people stand still (saves CPU, e.g. on the Pi).
 var idle := false
 
@@ -44,6 +45,7 @@ func build(dir: String, clock: Callable) -> void:
 	var city := CityPlan.load_or_plan(CityBuildings.PLAN)
 	buildings = city.placements
 	kit = city.kit
+	fences = city.fences
 	life.build(streets.graph, streets.plan, buildings, streets.lamp_layout)
 	life.controller.clock = clock
 

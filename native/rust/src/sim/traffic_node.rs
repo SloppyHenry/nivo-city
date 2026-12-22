@@ -246,6 +246,22 @@ impl TrafficSimNative {
         }
     }
 
+    /// Lamps, trunks, benches … as Vector3(x, z, radius): sliding wrecks stop at them.
+    #[func]
+    fn add_props(&mut self, points: PackedVector3Array) {
+        if let Some(s) = self.sim.as_mut() {
+            for p in points.as_slice() {
+                let (x, z, r) = (p.x, p.y, p.z);
+                s.walls.add(&[
+                    [x - r, z - r],
+                    [x + r, z - r],
+                    [x + r, z + r],
+                    [x - r, z + r],
+                ]);
+            }
+        }
+    }
+
     /// true once walls were handed in.
     #[func]
     fn has_walls(&self) -> bool {

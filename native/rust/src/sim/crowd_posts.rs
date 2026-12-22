@@ -42,13 +42,18 @@ impl Posts {
 
     /// All points within `range` (at most the cell size) of `at`.
     pub fn within(&self, at: [f32; 2], range: f32) -> impl Iterator<Item = [f32; 2]> + '_ {
+        self.ids_within(at, range).map(|k| self.points[k as usize])
+    }
+
+    /// Like [`Self::within`], the numbers of the points.
+    pub fn ids_within(&self, at: [f32; 2], range: f32) -> impl Iterator<Item = i32> + '_ {
         let (cx, cz) = cell(at);
         (-1..=1)
             .flat_map(move |dx| (-1..=1).map(move |dz| (cx + dx, cz + dz)))
             .flat_map(move |c| self.cells.get(&c).into_iter().flatten())
-            .map(move |&k| self.points[k as usize])
-            .filter(move |&p| {
-                let d = sub(p, at);
+            .copied()
+            .filter(move |&k| {
+                let d = sub(self.points[k as usize], at);
                 dot(d, d) < range * range
             })
     }

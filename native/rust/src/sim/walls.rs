@@ -14,6 +14,8 @@ const CELL: f32 = 8.0;
 pub struct Walls {
     segs: Vec<([f32; 2], [f32; 2], u32)>,
     polys: Vec<Vec<[f32; 2]>>,
+    /// Bounds of each footprint: min x, min z, max x, max z.
+    boxes: Vec<[f32; 4]>,
     cells: HashMap<(i32, i32), Vec<u32>>,
 }
 
@@ -82,6 +84,15 @@ impl Walls {
         }
         let pid = self.polys.len() as u32;
         self.polys.push(poly.to_vec());
+        let start = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+        self.boxes.push(poly.iter().fold(start, |b, p| {
+            [
+                b[0].min(p[0]),
+                b[1].min(p[1]),
+                b[2].max(p[0]),
+                b[3].max(p[1]),
+            ]
+        }));
         for i in 0..poly.len() {
             let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
             let id = self.segs.len() as u32;
@@ -108,6 +119,13 @@ impl Walls {
                 }
             }
         }
+    }
+
+    /// Whether `p` lies inside a footprint, however deep.
+    pub fn inside(&self, p: [f32; 2]) -> bool {
+        self.polys.iter().zip(&self.boxes).any(|(poly, b)| {
+            p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3] && in_poly(p, poly)
+        })
     }
 
     /// The nearest wall to `p` within `r`: (outward normal, distance; negative inside).

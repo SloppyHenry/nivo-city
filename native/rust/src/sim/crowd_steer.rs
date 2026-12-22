@@ -96,6 +96,9 @@ pub(crate) fn steer(
             met = j;
         }
     }
+    if on_way && walking {
+        props(c, me.at, side, room, &mut lines, (w.soc.vel, h, dt));
+    }
     // Everybody keeps to their own lane on the sidewalk, so the way is not one line.
     let want = if on_way {
         crowd_traits::of(w.id).lane.clamp(-room * 0.7, room * 0.7)
@@ -137,6 +140,32 @@ pub(crate) fn steer(
     let along = speed * s.pace as f32;
     s.vel = [h[0] * along + r[0] * lat, h[1] * along + r[1] * lat];
     met
+}
+
+/// Half width (m) of a person passing a lamp or trunk, and how far ahead those count (m).
+const PASS: f32 = 0.3;
+const PROP_LOOK: f32 = 3.0;
+
+/// Walk around lamps, trunks and benches as far as the sidewalk leaves room for it: what
+/// blocks the whole band (and what lies behind) does not count, so nobody gets stuck.
+fn props(
+    c: &Crowd,
+    at: [f32; 2],
+    side: f32,
+    room: f32,
+    lines: &mut Vec<Line>,
+    (vel, h, dt): ([f32; 2], [f32; 2], f32),
+) {
+    for k in c.props.ids_within(at, PROP_LOOK) {
+        let rel = sub(c.props.points[k as usize], at);
+        let r = c.prop_radii[k as usize] + PASS;
+        let lat = side + dot(rel, right(h));
+        let fits = lat + r < room || lat - r > -room;
+        if fits && dot(rel, h) > 0.0 {
+            let part = dt.max(PART_TIME);
+            lines.push(orca::line(rel, vel, [0.0, 0.0], r, TAU, part, 1.0));
+        }
+    }
 }
 
 /// Counts how long `s` walks without getting anywhere and lets them squeeze through.

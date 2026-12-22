@@ -189,6 +189,22 @@ func collide_walls(walls: FootprintGrid, half_extent: float) -> void:
 	_limit_bounds(half_extent)
 
 
+## Stops the car at lamps, trunks, furniture and railings ([SolidWorld]); [param y]: height
+## of the car. A hit off the middle turns it around the thing.
+func collide_solids(solids: SolidWorld, y: float) -> void:
+	var who := hitter()
+	var hit := solids.bump(Vector3(position.x, position.y, yaw), Vector2(who.y, who.z), y)
+	if hit.is_empty():
+		return
+	position += Vector2(hit[0], hit[1])
+	if native == null:
+		speed *= HIT_SPEED_KEEP
+		return
+	native.call(&"sync", position, yaw, speed)
+	native.call(&"bump", Vector2(hit[2], hit[3]), Vector2(hit[4], hit[5]))
+	_take_native()
+
+
 ## Pushes the car away from all centers [centers] to [min_distance]
 ## distance and damps the speed by the factor [keep].
 func collide_circles(centers: Array[Vector2], min_distance: float, keep: float) -> void:

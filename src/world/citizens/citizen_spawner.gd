@@ -46,6 +46,8 @@ var place_models := PackedStringArray()
 var place_data := PackedFloat32Array()
 ## Lamps and trees (xz) the dogs can mark; handed to the crowd sim.
 var posts := PackedVector2Array()
+## Lamps, trunks, benches … as (x, z, radius): people walk around them.
+var props := PackedVector3Array()
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
 ## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
@@ -83,6 +85,7 @@ func spawn_spread(
 		crowd = NativeCrowd.create(graph, traffic, rng)
 		crowd.call(&"set_posts", posts)
 		crowd.call(&"set_parked_cars", parked_cars)
+		crowd.call(&"set_props", props)
 		NativeCrowd.send_hours(self)
 		crowd.call(&"set_places", place_models, place_data)
 		lights_controller = traffic

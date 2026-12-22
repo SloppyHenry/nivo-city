@@ -191,8 +191,7 @@ func _enter(target: Mode) -> void:
 		yaw = avatar.yaw
 	match target:
 		Mode.FUSS:
-			var side: float = EXIT_SIDE if from == Mode.AUTO else 0.0
-			_spawn_avatar(spot + Vector2(cos(yaw), -sin(yaw)) * side, yaw)
+			_spawn_avatar(_drive.exit_spot(spot, yaw) if from == Mode.AUTO else spot, yaw)
 		Mode.AUTO:
 			_enter_car(from)
 	_set_mode(from, target)
@@ -237,6 +236,8 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.setup(_city.lots, _profile)
 	avatar.walls = _city.walls
 	avatar.cars = _city.vehicles
+	avatar.solids = _city.solids
+	avatar.standing = _drive.standing_boxes
 	avatar.ground = _ground_at
 	_city.get_parent().add_child(avatar)
 	avatar.camera.set_first_person(first_person)
@@ -278,10 +279,9 @@ func can_enter() -> bool:
 func near_car() -> int:
 	if indoors or avatar == null or _city.vehicles == null:
 		return NO_CAR
-	var p := avatar.position
-	var g := _ground_at(p.x, p.z, p.y) if _city.road != null else NAN
-	var v := _city.vehicles.vehicles
-	return CarReach.near_at(p, g, v, _drive, locked_near, ENTER_RADIUS, avatar.yaw)
+	var g := _ground_at(avatar.position.x, avatar.position.z, avatar.position.y)
+	var all := _city.vehicles.vehicles
+	return CarReach.near_at(avatar.position, g, all, _drive, locked_near, ENTER_RADIUS, avatar.yaw)
 
 
 ## Takes over the target mode; a failed get-in (no car) stays in the starting mode.

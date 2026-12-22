@@ -263,3 +263,31 @@ fn a_standing_car_hit_from_the_side_slides_and_turns() {
     }
     assert!(b.velocity()[0].abs() < 0.1, "stops {:?}", b.velocity());
 }
+
+#[test]
+fn a_post_stops_the_car_without_lifting_or_tipping_it() {
+    let mut b = Body::new(Spec::default());
+    b.place([0.0, 0.0], 0.0);
+    b.u = 15.0;
+    assert!((b.bump([0.0, -1.0], [0.0, 2.0]) - 15.0).abs() < 1e-9);
+    assert!(b.u < 0.0 && b.u > -3.0, "{}", b.u);
+    for _ in 0..60 {
+        b.step(1.0 / 60.0, Controls::default(), [0.0; 4]);
+        assert!(b.lift.y.abs() < 0.1 && b.lift.tip.abs() < 0.02);
+    }
+    assert_eq!(
+        b.bump([0.0, 1.0], [0.0, -2.0]),
+        0.0f64.max(-b.u),
+        "only the speed into it"
+    );
+}
+
+#[test]
+fn hit_at_a_corner_the_car_turns_around_the_post() {
+    let mut b = Body::new(Spec::default());
+    b.u = 10.0;
+    // Post at the front +x corner (left of the car): the nose swings to +x.
+    b.bump([0.0, -1.0], [0.9, 2.0]);
+    assert!(b.u > 0.5 && b.u < 9.0, "keeps part of the speed: {}", b.u);
+    assert!(b.r < -0.3, "{}", b.r);
+}

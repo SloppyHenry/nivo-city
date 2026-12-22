@@ -27,6 +27,10 @@ var _doors: DoorClearance = DoorClearance.new()
 var citizens: CitizenSpawner = null
 ## Building footprints (also rotated ones) for the collision of player car and figure.
 var walls := FootprintGrid.new()
+## Everything solid (figure, car, people); null without the Rust library.
+var solids: SolidWorld = null
+## What [member solids] was built from ([CitySolids]).
+var solid_source: Array = []
 var lots: Array[Rect2] = []
 var _spread_left := 0
 var _spread_rng: RandomNumberGenerator = null
@@ -76,6 +80,7 @@ func build(
 	blocked.append_array(traffic_layout.ped_positions)
 	var furniture := _build_decor(graph, blocked, rng)
 	furniture_plan = furniture
+	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	var places := CityPlaces.collect(_with_kit(buildings), furniture)
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
@@ -86,7 +91,7 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	posts = _dog_posts(graph)
+	posts = CityPlaces.dog_posts(lamps.layout, graph, _doors)
 	_deferred.append(_build_citizens.bind(people, posts, places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
@@ -123,6 +128,7 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	_build_traffic_lights(graph, plan)
 	walks = GraphSidewalks.build(graph, traffic_layout)
 	controller.crosswalks = walks.crosswalks
+	CitySolids.refresh(self, null, graph, plan)
 	_build_vehicles(graph, plan, rng)
 
 
@@ -236,6 +242,7 @@ func _build_citizens(
 ) -> void:
 	citizens = CitizenSpawner.new()
 	citizens.posts = dog_posts
+	citizens.props = solids.points() if solids != null else PackedVector3Array()
 	citizens.place_models = places[0]
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
@@ -257,6 +264,7 @@ func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 
 ## The city changed in build mode: people learn the places anew ([CityPlaces]).
 func refresh_places(placed: Array[GlbPlacement]) -> void:
+	CitySolids.refresh(self, placed)
 	if citizens == null:
 		return
 	var places := CityPlaces.collect(placed, furniture_plan)
@@ -265,16 +273,6 @@ func refresh_places(placed: Array[GlbPlacement]) -> void:
 	citizens.sight = places[2]
 	if citizens.crowd != null:
 		citizens.crowd.call(&"set_places", places[0], places[1])
-
-
-## Lamps and street trees (xz) the dogs can mark.
-func _dog_posts(graph: StreetGraph) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for p: Vector3 in lamps.layout.positions:
-		out.append(Vector2(p.x, p.z))
-	for t: GlbPlacement in StreetTreePlanner.plan(graph, _doors):
-		out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
-	return out
 
 
 ## City settings (number of cars and citizens; perf_driver sets them).

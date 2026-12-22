@@ -4,8 +4,7 @@ extends Node3D
 ##
 ## WASD or left stick walk relative to the camera, the figure turns into the walking direction
 ## (in first person it always faces the view); mouse or right stick rotate the camera, Shift
-## runs, G / View button switch the perspective. The figure stays at y = 0 and is pushed out
-## of the building lots [member lots].
+## runs, G / View button switch the perspective. Solid things ([member solids]) stop it.
 
 ## First or third person switched (key G / View button, or the wheel at the ends).
 signal perspective_changed(first_person: bool)
@@ -17,8 +16,6 @@ const RUN_SPEED: float = 5.0
 const TURN_RATE: float = 10.0
 ## Body radius for collision in m.
 const RADIUS: float = 0.4
-## Only cars closer than this (m, centre) are checked for collision; a bus is 15 m long.
-const CAR_NEAR: float = 10.0
 ## Camera: rad per mouse pixel and rad/s at full stick (sensitivity 1).
 const MOUSE_SPEED: float = 0.0035
 const STICK_SPEED: float = 2.8
@@ -29,6 +26,10 @@ var yaw: float = 0.0
 var lots: Array[Rect2] = []
 ## Real building footprints; when set they replace [member lots] while walking.
 var walls: FootprintGrid = null
+## Everything solid outdoors ([SolidWorld]); null: only [member walls] and cars.
+var solids: SolidWorld = null
+## Standing cars near a point as Vector3(x, z, yaw): `func(at: Vector2) -> Array[Vector3]`.
+var standing: Callable = Callable()
 ## AI traffic the figure bumps into; null without a city.
 var cars: VehicleTraffic = null
 ## The follow camera (doesn't rotate with the figure).
@@ -72,6 +73,10 @@ func show_profile(profile: Dictionary) -> void:
 func place(pos: Vector2, p_yaw: float) -> void:
 	yaw = p_yaw
 	var at := Vector3(pos.x, position.y, pos.y)
+	if solids != null and not _indoors(at):
+		var near := _ground_y(pos, at.y)
+		var free := solids.free_spot(pos, near, CarReach.boxes_near(cars, standing, pos))
+		at = Vector3(free.x, near, free.y)
 	position = _move(at, at)  # Jump: no wall check along the way
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
@@ -238,24 +243,22 @@ func _move(from: Vector3, to: Vector3) -> Vector3:
 		var inside: Variant = blocker.call(from, to)
 		if inside != null:
 			return inside as Vector3
-	return _collide(to)
+	return _collide(from, to)
 
 
-## Pushes the point out of the AI cars and buses near it ([member cars]).
-func _off_cars(q: Vector2) -> Vector2:
-	if cars == null:
-		return q
-	for v: Vehicle in cars.vehicles:
-		if Vector2(v.position.x, v.position.z).distance_squared_to(q) > CAR_NEAR * CAR_NEAR:
-			continue
-		for box: Vector3 in v.hit_boxes():
-			q += CarBoxHit.push_circle(q, RADIUS, box)
-	return q
+func _indoors(at: Vector3) -> bool:
+	return blocker.is_valid() and blocker.call(at, at) != null
 
 
-## Pushes the point out of all building lots and keeps it on the ground.
-func _collide(p: Vector3) -> Vector3:
-	var q := _off_cars(Vector2(p.x, p.z))
+## Walks to [param p] as far as solid things and cars allow and stays on the ground.
+func _collide(from: Vector3, p: Vector3) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	var boxes := CarReach.boxes_near(cars, standing, q)
+	if solids != null:
+		q = solids.walk(Vector2(from.x, from.z), q, from.y, boxes)
+		return Vector3(q.x, _ground_y(q, p.y), q.y)
+	for box: Vector3 in boxes:
+		q += CarBoxHit.push_circle(q, RADIUS, box)
 	if walls != null:
 		q = walls.push_out(q, RADIUS)
 		return Vector3(q.x, _ground_y(q, p.y), q.y)

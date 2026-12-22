@@ -38,6 +38,9 @@ pub struct Crowd {
     pub posts: Posts,
     /// Edge points of parked cars on the sidewalk side: people walk around them.
     pub cars: Posts,
+    /// Lamps, trunks, benches … on the sidewalk and the radius (m) of each point.
+    pub props: Posts,
+    pub prop_radii: Vec<f32>,
     /// Shops, pubs, benches … people stop by ([`crowd_places`]).
     pub places: Places,
     /// People per patch, damping the draw of crowded spots.
@@ -74,6 +77,8 @@ impl Crowd {
             bumpers: Vec::new(),
             posts: Posts::default(),
             cars: Posts::default(),
+            props: Posts::default(),
+            prop_radii: Vec::new(),
             places: Places::default(),
             crowding: Crowding::default(),
             car: None,
