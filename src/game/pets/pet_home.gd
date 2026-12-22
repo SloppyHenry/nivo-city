@@ -62,6 +62,7 @@ func _physics_process(_delta: float) -> void:
 		_room = room
 		_build_props()
 		_show_pets()
+	home.pets_aimed = not _target().is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -93,25 +94,46 @@ func _target() -> Dictionary:
 	var avatar := modes.avatar
 	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS:
 		return {}
-	if companion != null and companion.follower != null and companion.follower.body.visible:
+	# At the apartment door F leaves; only what is nearer than the door and faced comes first.
+	var gap := home.door_gap(avatar.position)
+	var at_door := gap <= InteriorHome.DOOR_REACH
+	if (
+		not at_door
+		and companion != null
+		and companion.follower != null
+		and companion.follower.body.visible
+	):
 		if _near(companion.follower.body.global_position, PET_REACH, false):
 			return {"text": str(companion.along["name"]), "id": str(companion.along["id"])}
 	for i: int in _pets.size():
-		if is_instance_valid(_pets[i]) and _near(_pets[i].global_position, PET_REACH, false):
+		if is_instance_valid(_pets[i]) and _beside_door(_pets[i].global_position, PET_REACH, gap):
 			return {"text": _pet_names[i], "id": _pet_ids[i]}
 	if _props != null:
 		for node: Node3D in [_notice, _basket]:
-			if _near(node.global_position, REACH, true):
+			if _near(node.global_position, minf(REACH, gap), true):
 				return {"text": "Tiere", "id": ""}
 	return {}
 
 
+## In reach; at the apartment door only if faced and nearer than the door ([param gap] m away).
+func _beside_door(at: Vector3, reach: float, gap: float) -> bool:
+	return before_door(modes.avatar.position, modes.avatar.yaw, at, reach, gap)
+
+
+static func before_door(figure: Vector3, yaw: float, at: Vector3, reach: float, gap: float) -> bool:
+	return in_reach(figure, yaw, at, minf(reach, gap), gap <= InteriorHome.DOOR_REACH)
+
+
 func _near(at: Vector3, reach: float, facing: bool) -> bool:
-	var avatar := modes.avatar
-	var delta := Vector2(at.x - avatar.position.x, at.z - avatar.position.z)
-	if delta.length() > reach or absf(at.y - avatar.position.y) > 2.0:
+	return in_reach(modes.avatar.position, modes.avatar.yaw, at, reach, facing)
+
+
+## Is [param at] within [param reach] of a figure, and in front of it if [param facing]?
+static func in_reach(figure: Vector3, yaw: float, at: Vector3, reach: float, facing: bool) -> bool:
+	var delta := Vector2(at.x - figure.x, at.z - figure.z)
+	if delta.length() > reach or absf(at.y - figure.y) > 2.0:
 		return false
-	return not facing or Vector2(sin(avatar.yaw), cos(avatar.yaw)).dot(delta.normalized()) >= FACING
+	return not facing or Vector2(sin(yaw), cos(yaw)).dot(delta.normalized()) >= FACING
 
 
 func _build_props() -> void:
