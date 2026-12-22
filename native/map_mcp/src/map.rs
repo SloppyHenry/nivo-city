@@ -199,6 +199,9 @@ impl Map {
     }
 }
 
+/// Largest seed older games and servers accept.
+const MAX_OLD_SEED: f64 = 20_000.0;
+
 /// `MapFeatures.used`: sorted feature names the content needs.
 pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     let segs = d.get("segmente").and_then(Value::as_array);
@@ -238,6 +241,14 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     if filled("starts") || start_extra {
         out.push("starts");
     }
+    // Same rule as `MapFeatures` in the game: older versions refuse larger seeds.
+    let big = |v: Option<&Value>| {
+        v.and_then(Value::as_f64)
+            .is_some_and(|x| x.abs() > MAX_OLD_SEED)
+    };
+    if big(d.get("startwert")) || big(d.get("gebaeude").and_then(|g| g.get("startwert"))) {
+        out.push("startwert");
+    }
     if any_seg(&|s| s.get("trasse").is_some()) {
         out.push("trasse");
     }
@@ -254,4 +265,20 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
         out.push("zonen");
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn large_seeds_need_a_feature() {
+        let used = |v: Value| features(v.as_object().unwrap());
+        assert!(used(json!({"startwert": 20000})).is_empty());
+        assert_eq!(used(json!({"startwert": 20001})), ["startwert"]);
+        assert_eq!(
+            used(json!({"startwert": 7, "gebaeude": {"startwert": -999_999}})),
+            ["startwert"]
+        );
+    }
 }
