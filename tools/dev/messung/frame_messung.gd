@@ -136,7 +136,7 @@ func _watch_switch() -> void:
 	var screen := WorldLoadScreen.current
 	if _phase_t > 0:
 		if screen == null and Time.get_ticks_msec() - _phase_t > 1000:
-			current_scene.get_node("BuildMode").call("_request_play")
+			WorldLoader.play(current_scene.get_node("BuildMode") as BuildMode)
 			_t0 = Time.get_ticks_msec()
 			_phase_t = 0
 		return
