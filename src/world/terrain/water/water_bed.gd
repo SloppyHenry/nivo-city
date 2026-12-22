@@ -70,18 +70,17 @@ static func lake(f: HeightField, seed: Vector2, level: float) -> Dictionary:
 
 
 ## Height grid [param hs] ([param w]², point (j, k) at [param start] + (j, k) · [param step])
-## with all river beds of [param f] carved in.
+## with all river beds of [param f] carved in, then the water structures on top (a wall's
+## dredged front must not be lifted again by a river bank).
 static func carve(
 	f: HeightField, hs: PackedFloat32Array, w: int, start: Vector2, step: float
 ) -> PackedFloat32Array:
-	hs = WorksBuild.carve(f, hs, w, start, step)
-	if f.waters.rivers.is_empty() or not available():
-		return hs
-	var area := Rect2(start, Vector2.ONE * step * (w - 1))
-	if not f.waters.touches(area):
-		return hs
-	var rs: Array[PackedFloat32Array] = f.waters.rivers
-	return ClassDB.class_call_static(&"WaterNative", &"carve_grid", rs, hs, w, start, step)
+	if not f.waters.rivers.is_empty() and available():
+		var area := Rect2(start, Vector2.ONE * step * (w - 1))
+		if f.waters.touches(area):
+			var rs: Array[PackedFloat32Array] = f.waters.rivers
+			hs = ClassDB.class_call_static(&"WaterNative", &"carve_grid", rs, hs, w, start, step)
+	return WorksBuild.carve(f, hs, w, start, step)
 
 
 ## Fine subdivision for tile [param t]: finer where a river runs.

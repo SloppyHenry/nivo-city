@@ -1,13 +1,14 @@
 class_name WasserbauMap
 extends RefCounted
-## Test map of the water structure pictures: 1 km of flat land at 2 m, a lake (sea cells, shallow
-## shore) in the east, a river along x = -250 that runs through a valley in the north. Built on
+## Test map of the water structure pictures: 1 km of flat land at 2 m, a lake (level 0.8 m,
+## shallow shore) in the east, a river along x = -250 that runs through a valley in the north. Built on
 ## it with the native kernels: a harbour basin on the lake, a shore wall with a 15° kink on the
 ## river, a dam with road across the valley. Saved below [member MapLibrary.root].
 
 const GROUND := 2.0
 const RIVER_X := -250.0
 const RIVER_LEVEL := 0.5
+const LAKE_LEVEL := 0.8
 ## Lake rectangle (x0, z0, x1, z1).
 const LAKE := Rect2(100.0, -260.0, 320.0, 240.0)
 ## Valley of the dam (north of this z the river runs between hills).
@@ -19,12 +20,14 @@ const DAM_Z := 420.0
 static func create() -> String:
 	var m := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 7, "Wasserbau")
 	var f := HeightField.create(m.bounds.grow(MapTemplates.MARGIN))
+	var lake := PackedInt32Array()
 	for iz: int in f.rows:
 		for ix: int in f.cols:
 			var c := f.center_of(ix, iz)
 			f.heights[f.idx(ix, iz)] = _height(c)
 			if LAKE.has_point(c):
-				f.water[f.idx(ix, iz)] = 1
+				lake.append(f.idx(ix, iz))
+	f.waters.add_lake(f, LAKE.get_center(), LAKE_LEVEL, lake)
 	var r := PackedFloat32Array()
 	for z: float in [-700.0, -350.0, 0.0, 350.0, 700.0]:
 		r.append_array(PackedFloat32Array([RIVER_X, z, 26.0, 2.5, RIVER_LEVEL]))
@@ -49,7 +52,7 @@ static func works(f: HeightField) -> Array:
 			Vector2(x0 + 60, shore + 40)
 		]
 	)
-	out.append(WorksBuild.basin(f, basin, GROUND - HeightField.SEA_LEVEL, 3.0))
+	out.append(WorksBuild.basin(f, basin, GROUND - LAKE_LEVEL, 3.0))
 	var bank := RIVER_X + 13.0 + 1.0
 	var a := Vector2(bank, -380.0)
 	var b := Vector2(bank, -320.0)
@@ -69,14 +72,16 @@ static func _height(c: Vector2) -> float:
 			minf(c.x - LAKE.position.x, LAKE.end.x - c.x),
 			minf(c.y - LAKE.position.y, LAKE.end.y - c.y)
 		)
-		return HeightField.SEA_LEVEL - minf(5.0, 0.3 + d * 0.12)
+		return LAKE_LEVEL - minf(5.0, 0.3 + d * 0.12)
 	var h := GROUND
 	var out := LAKE.grow(10.0)
 	if out.has_point(c):
 		var e := minf(
 			minf(c.x - out.position.x, out.end.x - c.x), minf(c.y - out.position.y, out.end.y - c.y)
 		)
-		h = lerpf(HeightField.SEA_LEVEL + 0.2, GROUND, clampf(1.0 - e / 10.0, 0.0, 1.0))
+		h = lerpf(LAKE_LEVEL + 0.2, GROUND, clampf(1.0 - e / 10.0, 0.0, 1.0))
+	# Trench of the river, so its natural ground is lower than the banks.
+	h = lerpf(-1.5, h, smoothstep(8.0, 20.0, absf(c.x - RIVER_X)))
 	if c.y > VALLEY_Z:
 		var rise := smoothstep(VALLEY_Z, VALLEY_Z + 80.0, c.y)
 		h += rise * minf(30.0, maxf(0.0, absf(c.x - RIVER_X) - 25.0) * 0.4)

@@ -20,6 +20,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots"))
 	var lib: Variant = load("res://src/build/maps/map_library.gd")
 	lib.set("root", LIB)
+	Engine.set_meta(&"weather_forced", "klar")
 	var make: Variant = load("res://tools/dev/abnahme/wasserbau_map.gd")
 	var dir: String = make.call("create")
 	var src: Variant = load("res://src/world/maps/map_source.gd")
@@ -53,12 +54,13 @@ func _run() -> void:
 	await _kink()
 	await _dam()
 	await _growth()
-	RenderingServer.global_shader_parameter_set(&"weather", Vector4(0.0, 1.0, 0.0, 0.0))
-	await _frames(200)
+	WeatherView.forced = "schnee"
+	await _frames(300)
 	var pieces: Node = root.find_child("Wasserbaumodelle", true, false)
 	_check("Winterteile stehen", pieces != null and bool(pieces.get("winter")))
 	await _basin("6_kai_schnee")
-	RenderingServer.global_shader_parameter_set(&"weather", Vector4.ZERO)
+	WeatherView.forced = "klar"
+	Engine.remove_meta(&"weather_forced")
 	print("WASSERBILD ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
 
@@ -160,12 +162,12 @@ func _growth() -> void:
 	var green: Object = _bm.get("houses").green
 	var shore := Vector2(WasserbauMap.LAKE.position.x, -140.0)
 	green.set("preset", "wiese")
-	var n := GrowthBrush.fill(green, shore + Vector2(2.0, 0.0), 18.0)
+	var n := GrowthBrush.fill(green, shore, 25.0)
 	print("WASSERBILD MESSUNG bewuchs_ufer=%d" % n)
 	_check("Bewuchs gesetzt", n > 0, str(n))
 	await _idle()
 	await _frames(20)
-	var y := HeightField.SEA_LEVEL - TerrainMesh.SINK
+	var y := WasserbauMap.LAKE_LEVEL - TerrainMesh.SINK
 	await _shot(
 		"5_fels_schilf",
 		_v(shore + Vector2(16.0, 6.0), y + 3.0),

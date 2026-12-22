@@ -86,8 +86,10 @@ func _process(delta: float) -> void:
 	if _wait > 0.0 or _parts.is_empty():
 		return
 	_wait = INTERVAL
-	var w: Variant = RenderingServer.global_shader_parameter_get(&"weather")
-	var snowy := (w as Vector4).y >= SNOW_FROM if w is Vector4 else false
+	# Snow cover from the weather view (the global shader parameter cannot be read back
+	# outside the editor).
+	var view := get_tree().get_first_node_in_group(WeatherView.GROUP) as WeatherView
+	var snowy := view != null and float(view.now.get("schneedecke", 0.0)) >= SNOW_FROM
 	if snowy != winter:
 		winter = snowy
 		_show()
