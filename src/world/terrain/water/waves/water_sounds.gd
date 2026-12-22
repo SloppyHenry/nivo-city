@@ -12,7 +12,7 @@ const LOOK_S := 0.1
 ## Shallower than this (m) is wading, deeper swimming.
 const WADE_DEEP := 0.9
 const STEP_M := 0.75
-const STROKE_S := 0.95
+const STROKE_S := 0.6
 
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next := 0

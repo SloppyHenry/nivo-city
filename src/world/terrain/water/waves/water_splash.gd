@@ -11,7 +11,7 @@ const DROPS_FULL := 28
 const DROPS_SIMPLE := 12
 const LOOK_S := 0.15
 ## A swimmer throws small drops this often (s), from this depth (m) and speed (m/s) on.
-const STROKE_S := 0.8
+const STROKE_S := 0.6
 const STROKE_DEEP := 0.7
 const STROKE_SPEED := 0.6
 ## Only near the camera (m).
