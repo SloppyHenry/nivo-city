@@ -12,9 +12,16 @@ const DOOR_TIME := 0.45
 const LEAF := 0.5
 const LEAF_HEIGHT := 2.25
 const FRONT := 0.72
-## Display above the door: lit while the cabin is moving.
-const SIGNAL_SIZE := Vector3(0.5, 0.08, 0.04)
-## In front of the cabin's neon cube (x 0.5–0.75), which would otherwise cover the keypad.
+## Door plane of the authored buildings: the middle of the shaft wall, so open wings vanish in
+## it; and that wall's hallway face, where display and call button sit.
+const SHAFT_DOOR := 0.875
+const SHAFT_FACE := 1.0
+## The authored cabins start at the bottom of the floor slab, 0.25 m below the hallway floor.
+const SLAB := 0.25
+## Display and call button from the middle of the door on the hallway floor (m).
+const DISPLAY_AT := Vector2(0, 2.42)
+const CALL_AT := Vector2(0.67, 1.125)
+## On the column on the right side of the cabin.
 const PANEL_POS := Vector3(0.48, 1.35, -0.375)
 ## The doors open for a figure this far in front of them (m) or in the cabin.
 const CALL_RANGE := 1.8
@@ -32,35 +39,24 @@ var _tween: Tween = null
 var _door_shape: CollisionShape3D = null
 
 
-## Builds cabin and doors. [cab]/[door] may be missing (then stand-in bodies).
+## Builds cabin and doors from [param parts] of the building (`kabine`, `tuer_l`, `tuer_r`,
+## `anzeige`, `ruf`, see [member InteriorModel.lift_parts]); empty: the single models.
 ## [home]: keypad with key W (your own apartment); [art]: building kind, picks the keypad style.
-func build(cab: Mesh, door: Mesh, dir: Vector3, floor_count := 1, home := false, art := "") -> void:
+func build(parts: Dictionary, dir: Vector3, floor_count := 1, home := false, art := "") -> void:
 	facing = dir
 	basis = Basis.looking_at(dir, Vector3.UP)
-	if cab != null:
-		var mi := MeshInstance3D.new()
-		mi.mesh = cab
-		InteriorLook.apply(mi)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+	if parts.is_empty():
+		_add_single_models()
 	else:
-		_add_plain_cab()
-	for side: float in [-1.0, 1.0]:
-		var leaf := Node3D.new()
-		leaf.position = Vector3(side * LEAF * 0.5, 0, -FRONT)
-		var mi := MeshInstance3D.new()
-		mi.mesh = door if door != null else _plain_leaf()
-		mi.position.y = 0.0 if door != null else LEAF_HEIGHT * 0.5
-		leaf.add_child(mi)
-		add_child(leaf)
-		_leaves.append(leaf)
-	_signal = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = SIGNAL_SIZE
-	_signal.mesh = box
-	_signal.position = Vector3(0, 2.4, -FRONT - 0.05)
-	_signal.material_override = _signal_material(false)
-	add_child(_signal)
+		_add_mesh(parts["kabine"], Vector3(0, -SLAB, 0))
+		for side: String in ["l", "r"]:
+			_add_leaf(_add_mesh(parts["tuer_" + side], Vector3(0, 0, -SHAFT_DOOR)))
+		if parts.has("anzeige"):
+			_signal = _add_mesh(parts["anzeige"], Vector3(DISPLAY_AT.x, DISPLAY_AT.y, -SHAFT_FACE))
+		if parts.has("ruf"):
+			_add_mesh(parts["ruf"], Vector3(CALL_AT.x, CALL_AT.y, -SHAFT_FACE))
+	if _signal != null:
+		_signal.material_override = _signal_material(false)
 	_place_leaves(1.0 if is_open else 0.0)
 	_add_walls()
 	panel = InteriorLiftPanel.new()
@@ -102,7 +98,8 @@ func move_doors(open: bool) -> void:
 	is_open = open
 	if not open and _door_shape != null:
 		_door_shape.disabled = false
-	_signal.material_override = _signal_material(not open)
+	if _signal != null:
+		_signal.material_override = _signal_material(not open)
 	_tween = create_tween()
 	_tween.tween_method(_place_leaves, 0.0 if open else 1.0, 1.0 if open else 0.0, DOOR_TIME)
 	_tween.tween_callback(
@@ -153,48 +150,31 @@ func _add_walls() -> void:
 	_door_shape.disabled = is_open
 
 
-## Stand-in cabin without a GLB cabin: back, side walls, ceiling and a door frame.
-func _add_plain_cab() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.METAL
-	mat.metallic = 0.5
-	mat.roughness = 0.4
-	var h := LEAF_HEIGHT + 0.3
-	var w := FRONT * 2.0
-	var parts: Array[Array] = [
-		[Vector3(w, h, 0.06), Vector3(0, h * 0.5, FRONT)],
-		[Vector3(0.06, h, w), Vector3(-FRONT, h * 0.5, 0)],
-		[Vector3(0.06, h, w), Vector3(FRONT, h * 0.5, 0)],
-		[Vector3(w, 0.06, w), Vector3(0, h, 0)],
-		[Vector3(w, 0.3, 0.08), Vector3(0, h - 0.15, -FRONT)],
-		[
-			Vector3((w - LEAF * 2.0) * 0.5, h, 0.08),
-			Vector3(-(LEAF + (w - LEAF * 2.0) * 0.25), h * 0.5, -FRONT)
-		],
-		[
-			Vector3((w - LEAF * 2.0) * 0.5, h, 0.08),
-			Vector3(LEAF + (w - LEAF * 2.0) * 0.25, h * 0.5, -FRONT)
-		],
-	]
-	for part: Array in parts:
-		var box := BoxMesh.new()
-		box.size = part[0]
-		box.material = mat
-		var mi := MeshInstance3D.new()
-		mi.mesh = box
-		mi.position = part[1]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+## Cabin, door frame and wings for elevators the game generates (`innen/tueren`).
+func _add_single_models() -> void:
+	var cab := DoorModels.make(DoorModels.CABIN)
+	cab.position.y = -SLAB
+	add_child(cab)
+	var door := DoorModels.make(DoorModels.LIFT)
+	door.position.z = -FRONT - 0.1
+	add_child(door)
+	for side: String in ["_l", "_r"]:
+		_add_leaf(DoorModels.part(door, side))
+	_signal = DoorModels.part(door, "_anzeige")
 
 
-static func _plain_leaf() -> Mesh:
-	var box := BoxMesh.new()
-	box.size = Vector3(LEAF, LEAF_HEIGHT, 0.06)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.METAL
-	mat.metallic = 0.6
-	box.material = mat
-	return box
+func _add_mesh(mesh: Mesh, at: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = at
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	InteriorLook.apply(mi)
+	add_child(mi)
+	return mi
+
+
+func _add_leaf(leaf: Node3D) -> void:
+	_leaves.append(leaf)
 
 
 static func _signal_material(riding: bool) -> StandardMaterial3D:

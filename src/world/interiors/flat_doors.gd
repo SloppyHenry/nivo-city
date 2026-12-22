@@ -9,10 +9,8 @@ extends RefCounted
 ## the authored home models.
 const HOME_WIDTH := 1.5
 const HOME_HEIGHT := 2.42
-## Leaf in the hallway of a generated building (`interior/layout.rs`, `UNIT_DOOR`).
-const HALL_WIDTH := 1.45
-const LEAF_HEIGHT := 2.25
-const LEAF_THICK := 0.05
+## The number stands this far in front of its plate field.
+const PLATE_OUT := 0.004
 const UNITS := "res://resources/interiors/einheiten.json"
 ## Most storeys of a house plan.
 const HOUSE_LEVELS := 6
@@ -98,62 +96,51 @@ static func nearest(doors: Array[Dictionary], p: Vector3, reach: float) -> Dicti
 	return best
 
 
-## A closed door leaf [param width] wide at [param pos] (floor point in the opening),
-## opening along [param inward], with the number plate [param label] outside.
-static func leaf(
-	pos: Vector3, inward: Vector3, width: float, label: String, plate: Color, height := LEAF_HEIGHT
-) -> Node3D:
-	var root := Node3D.new()
+## A closed door with its frame at [param pos] (floor point in the opening), opening along
+## [param inward], with the number plate [param label] outside.
+static func hall_leaf(pos: Vector3, inward: Vector3, label: String, color: Color) -> Node3D:
+	var root := _door(DoorModels.HALL, pos, inward)
 	root.name = node_name(label)
-	root.position = pos
-	root.rotation.y = atan2(inward.x, inward.z)
-	var hinge := Node3D.new()
-	hinge.name = "Angel"
-	hinge.position = Vector3(-width * 0.5, 0, 0)
-	root.add_child(hinge)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.TREE_TRUNK
-	mat.roughness = 0.7
-	var box := BoxMesh.new()
-	box.size = Vector3(width - 0.04, height, LEAF_THICK)
-	box.material = mat
-	var slab := MeshInstance3D.new()
-	slab.mesh = box
-	slab.position = Vector3(width * 0.5, height * 0.5, 0)
-	hinge.add_child(slab)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.035
-	sphere.height = 0.07
-	sphere.material = mat
-	var knob := MeshInstance3D.new()
-	knob.mesh = sphere
-	knob.position = Vector3(width - 0.12, 1.0, -LEAF_THICK)
-	hinge.add_child(knob)
-	if label.is_empty():  # the inner leaf stays shut: the camera must not look out into nothing
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var b := BoxShape3D.new()
-		b.size = Vector3(width + 0.2, height + 0.3, 0.12)
-		shape.shape = b
-		shape.position = Vector3(0, height * 0.5, -0.08)
-		body.add_child(shape)
-		root.add_child(body)
-	else:
-		var text := Label3D.new()
-		text.text = label
-		text.font_size = 40
-		text.pixel_size = 0.004
-		text.modulate = plate
-		text.outline_modulate = NeonPalette.NIGHT_SKY
-		text.position = Vector3(0, 1.75, -LEAF_THICK - 0.01)
-		text.rotation.y = PI
-		root.add_child(text)
+	var hinge := root.get_node("Angel")
+	var text := DoorModels.plate(label, color, Vector3.FORWARD)
+	text.position = hinge.get_meta(&"schild") as Vector3 + Vector3(0, 0, -PLATE_OUT)
+	hinge.add_child(text)
 	return root
 
 
-## The shut entrance of an apartment seen from inside, at floor point [param pos].
+## The shut entrance of an apartment seen from inside, at floor point [param pos]. It stays
+## shut and blocks the opening: the camera must not look out into nothing.
 static func home_leaf(pos: Vector3, inward: Vector3) -> Node3D:
-	return leaf(pos, inward, HOME_WIDTH, "", NeonPalette.NEON_GREEN, HOME_HEIGHT)
+	var root := _door(DoorModels.HOME, pos, inward)
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(HOME_WIDTH + 0.2, HOME_HEIGHT + 0.3, 0.12)
+	shape.shape = box
+	shape.position = Vector3(0, HOME_HEIGHT * 0.5, -0.08)
+	body.add_child(shape)
+	root.add_child(body)
+	return root
+
+
+## Door model [param id] turned to open along [param inward]; its leaf hangs on node "Angel".
+static func _door(id: String, pos: Vector3, inward: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = atan2(inward.x, inward.z)
+	var model := DoorModels.make(id)
+	root.add_child(model)
+	var leaf := DoorModels.part(model, "_tuer")
+	var hinge := Node3D.new()
+	hinge.name = "Angel"
+	hinge.position = leaf.position
+	hinge.set_meta(&"schild", DoorModels.plate_of(leaf))
+	root.add_child(hinge)
+	leaf.get_parent().remove_child(leaf)
+	leaf.owner = null
+	leaf.position = Vector3.ZERO
+	hinge.add_child(leaf)
+	return root
 
 
 ## Swings [param leaf_node] open into the apartment (or shut).

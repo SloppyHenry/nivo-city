@@ -6,6 +6,13 @@ extends RefCounted
 
 const INNEN := "_innen"
 const AUSSEN := "_aussen"
+const LIFT_PARTS := {
+	"kabine": "_kabine_1",
+	"tuer_l": "_lifttuer_e0_1_l",
+	"tuer_r": "_lifttuer_e0_1_r",
+	"anzeige": "_liftanzeige_1",
+	"ruf": "_liftruf_1",
+}
 ## Tolerance at the band edges (m), so floor and ceiling faces are included.
 const EPS := 0.01
 const ATTRS: Array[int] = [
@@ -24,6 +31,17 @@ static func part(root: Node, suffix: String) -> ArrayMesh:
 		if String(node.name).ends_with(suffix):
 			return (node as MeshInstance3D).mesh as ArrayMesh
 	return null
+
+
+## Meshes of the first elevator of a building: {kabine, tuer_l, tuer_r, anzeige, ruf}; {}
+## without a cabin and door.
+static func lift_parts(root: Node) -> Dictionary:
+	var out := {}
+	for id: String in LIFT_PARTS:
+		var mesh := part(root, LIFT_PARTS[id])
+		if mesh != null:
+			out[id] = mesh
+	return out if out.has_all(["kabine", "tuer_l", "tuer_r"]) else {}
 
 
 ## Interior-only model (apartments, `aufteilung="innen"`): all meshes together.

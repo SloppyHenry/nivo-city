@@ -9,7 +9,6 @@ const TIME := 0.35
 ## Opens for a figure this close to the middle of the opening (m), shuts a bit further out.
 const NEAR := 1.7
 const FAR := 2.1
-const PLATE_HEIGHT := 1.75
 
 var is_open := false
 var _hinge := Node3D.new()
@@ -21,6 +20,8 @@ var _tween: Tween = null
 var _inward := Vector3.ZERO
 var _shape: CollisionShape3D = null
 var _plate: Label3D = null
+## Middle of the plate field on the hallway side, from the hinge.
+var _field := Vector3.INF
 
 
 ## [param data] from [method InteriorLeaves.read]; call before entering the tree.
@@ -32,25 +33,21 @@ func build(data: Dictionary) -> void:
 	add_child(_hinge)
 	var mi := MeshInstance3D.new()
 	mi.mesh = data["mesh"]
+	mi.scale = data.get("streckung", Vector3.ONE)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	InteriorLook.apply(mi)
 	_hinge.add_child(mi)
+	_field = data.get("schild", Vector3.INF)
+	if data.get("treppe", false) and _field.is_finite():  # the floor number, on both sides
+		for side: float in [1.0, -1.0]:
+			_add_plate(_floor_name(int(data["etage"])), NeonPalette.UI_TEXT, side)
 
 
 ## Makes this the shut door of apartment [param label], opening along [param inward].
 func lock(label: String, inward: Vector3, color: Color) -> void:
 	_inward = inward
-	_plate = Label3D.new()
-	_plate.text = label
-	_plate.font_size = 40
-	_plate.pixel_size = 0.004
-	_plate.modulate = color
-	_plate.outline_modulate = NeonPalette.NIGHT_SKY
+	_plate = _add_plate(label, color, 1.0)
 	var box := (_hinge.get_child(0) as MeshInstance3D).mesh.get_aabb()
-	var thick := minf(box.size.x, box.size.z)
-	_plate.position = _middle + Vector3(0, PLATE_HEIGHT, 0) - inward * (thick * 0.5 + 0.02)
-	_plate.rotation.y = atan2(-inward.x, -inward.z)
-	_hinge.add_child(_plate)
 	var body := StaticBody3D.new()
 	_shape = CollisionShape3D.new()
 	var b := BoxShape3D.new()
@@ -59,6 +56,21 @@ func lock(label: String, inward: Vector3, color: Color) -> void:
 	_shape.position = box.get_center()
 	body.add_child(_shape)
 	add_child(body)
+
+
+## Text on the plate field of the leaf: hallway side ([param side] 1) or the back (-1).
+func _add_plate(text: String, color: Color, side: float) -> Label3D:
+	var along_x := absf(_middle.x) > absf(_middle.z)
+	var face := Vector3(0, 0, _field.z) if along_x else Vector3(_field.x, 0, 0)
+	var out := face.normalized() * side
+	var label := DoorModels.plate(text, color, out)
+	label.position = _field - face + face * side + out * FlatDoors.PLATE_OUT
+	_hinge.add_child(label)
+	return label
+
+
+static func _floor_name(index: int) -> String:
+	return "EG" if index == 0 else str(index)
 
 
 func set_plate(color: Color) -> void:

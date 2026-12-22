@@ -213,6 +213,7 @@ func enter(d: Dictionary, body: Node3D) -> void:
 	var flat := _streamer.room_of(site)
 	if flat != null:
 		flat.add_child(FlatDoors.home_leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK))
+		FlatRoomDoors.hang(flat)
 		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
 		InteriorHome._face(body, atan2(rein.x, rein.z))
 	flat_changed.emit(address, entry["min"] as Vector2)
@@ -262,7 +263,7 @@ func _decorate(r: InteriorRoom, house_id: String, doors: Array[Dictionary]) -> v
 		var plate := FlatInfo.plate(houses.get(house_id, {}), addr, my_id)
 		if generated:
 			var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
-			holder.add_child(FlatDoors.leaf(pos, d["rein"], FlatDoors.HALL_WIDTH, label, plate))
+			holder.add_child(FlatDoors.hall_leaf(pos, d["rein"], label, plate))
 			continue
 		var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
 		if leaf != null:
