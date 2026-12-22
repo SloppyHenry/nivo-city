@@ -156,6 +156,8 @@ static func map_action(m: BuildMode, key: String) -> void:
 		m.input_handler.edge.attach(m.maps.settings)
 	elif key == "here":
 		play_here(m)
+	elif key == "live":
+		m.dock.set_status(MapLive.toggle(m))
 	elif key == "weather":
 		m.dock.set_status(BuildCalm.toggle_weather(m))
 	elif key == "publish":

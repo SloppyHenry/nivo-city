@@ -31,6 +31,7 @@ limited() {
 
 echo "==> 0/3 Rust extension (native/)"
 tools/native_build.sh --check || { echo "ERROR: Rust extension does not build."; exit 1; }
+tools/map_mcp/check.sh || { echo "ERROR: map server (native/map_mcp) fails its checks."; exit 1; }
 
 echo "==> 1/3 Import & Parse"
 limited "$GODOT" --headless --path . --import >"$LOG" 2>&1

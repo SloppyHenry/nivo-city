@@ -9,6 +9,7 @@ extends RefCounted
 const NODE_TOL := 0.75
 ## Street kinds that road building edits.
 const KINDS: Array[String] = ["strasse", "parkweg"]
+const CUT := &"StreetCutNative"
 
 
 ## Segment kind (`kind`) for the class: paths are "parkweg", everything else "strasse".
@@ -68,35 +69,28 @@ static func segment_by_id(map: MapData, id: int) -> Dictionary:
 
 
 ## Splits segment [seg_id] at [p] (foot point on its line) and returns the ID of the
-## node there. If [p] is at an end, it is that node; otherwise two segments result.
+## node there. If [p] is at an end, it is that node; otherwise two segments result
+## (`native/rust/src/street_cut`, shared with the map server).
 ## [param fresh]: a node lying there belongs to another level and is not reused.
 static func split_at(map: MapData, seg_id: int, p: Vector2, fresh := false) -> int:
 	var seg := segment_by_id(map, seg_id)
 	if seg.is_empty():
 		return -1
-	var idx := MapGeometry.node_index(map)
-	var line := MapGeometry.polyline(seg, idx)
-	var found := _foot(line, p)
-	var j: int = found[1]
-	var q: Vector2 = found[0]
-	if q.distance_to(line[0]) <= NODE_TOL:
-		return int(seg["a"])
-	if q.distance_to(line[line.size() - 1]) <= NODE_TOL:
-		return int(seg["b"])
+	var line := MapGeometry.polyline(seg, MapGeometry.node_index(map))
+	var prof := SegmentProfile.flat(seg)
+	var cut: Dictionary = ClassDB.class_call_static(CUT, &"cut", line, prof, p, NODE_TOL)
+	if cut.has("end"):
+		return int(seg["a"] if int(cut["end"]) == 0 else seg["b"])
+	var n := add_node(map, cut["pos"], fresh)
 	var inner: Array = seg["points"]
-	var skip := 0  # 1: q falls on inner point j and becomes the node
-	if j + 1 < line.size() - 1 and q.distance_to(line[j + 1]) <= NODE_TOL:
-		q = line[j + 1]
-		skip = 1
-	var n := add_node(map, q, fresh)
 	var first := seg.duplicate(true)
 	var second := seg.duplicate(true)
 	first["b"] = n
-	first["points"] = inner.slice(0, j)
+	first["points"] = inner.slice(0, int(cut["first"]))
 	second["id"] = _next_id(map.segments)
 	second["a"] = n
-	second["points"] = inner.slice(j + skip, inner.size())
-	SegmentProfile.split_segment(seg, [first, second], line, j, q, node_by_id(map, n))
+	second["points"] = inner.slice(int(cut["second"]), inner.size())
+	SegmentProfile.set_halves([first, second], cut.get("profiles", []), node_by_id(map, n))
 	first.erase(SegmentTrasse.KEY)  # the parts keep their sampled points as polylines
 	second.erase(SegmentTrasse.KEY)
 	map.segments[map.segments.find(seg)] = first

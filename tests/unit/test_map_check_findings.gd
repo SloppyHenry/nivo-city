@@ -2,6 +2,9 @@ extends "res://tests/test_case.gd"
 ## One small map per kind of finding of the map check: once with exactly this fault,
 ## once without it.
 
+## Longer than wide, so a wrong rotation shows.
+const LONG_HOUSE := "bahnhofsviertel/motel"
+
 
 ## A ring of four streets around (0..100, 0..100), start set on it.
 func _ring() -> MapData:
@@ -154,6 +157,21 @@ func test_start_in_water_and_in_house() -> void:
 	h.buildings_placed = [{"key": "test/unbekannt", "x": 50.0, "z": 3.0, "rot": 0.0}]
 	assert_true(_ids(h).has("start_im_haus"))
 	assert_false(_ids(_ring()).has("start_im_haus"))
+
+
+## Houses are stored in degrees: a long house (about 31 x 10 m) covers the start beside it when
+## it lies along the way there (0, 180), not when it stands across (90).
+func test_start_in_a_turned_house() -> void:
+	if not _native():
+		return
+	var box: AABB = BuildingMeta.entry(LONG_HOUSE)["aabb"]
+	var away := (box.size.x + box.size.z) * 0.25
+	assert_true(box.size.x > box.size.z + 10.0, "Testhaus ist nicht länglich")
+	for rot: float in [0.0, 90.0, 180.0]:
+		var m := _ring()
+		m.player_start = {"x": 50.0, "z": 3.0, "rot": 0.0, "gesetzt": true}
+		m.buildings_placed = [{"key": LONG_HOUSE, "x": 50.0 - away, "z": 3.0, "rot": rot}]
+		assert_eq(_ids(m).has("start_im_haus"), rot != 90.0, "rot %.0f" % rot)
 
 
 func test_stop_without_street() -> void:

@@ -75,6 +75,7 @@ func _setup() -> void:
 		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
 	)
 	enter_build(true)
+	MapLive.attach(self)
 	_attach_game()
 
 
@@ -244,6 +245,12 @@ func undo() -> void:
 
 func redo() -> void:
 	_apply_state(history.redo())
+
+
+## Shows map state [param state] as one new history step [param label].
+func replace_state(label: String, state: Dictionary) -> void:
+	history.record(label, MapState.capture(map), state)
+	_apply_state(state)
 
 
 func _apply_state(state: Dictionary) -> void:

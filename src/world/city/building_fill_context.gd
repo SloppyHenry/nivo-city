@@ -10,6 +10,8 @@ var area: PackedVector2Array
 var rects: Dictionary
 ## Nearby street bands.
 var bands: Array[BuildingSnap.Band]
+## The same bands for the placement rules ([method BuildingSnap.pack]).
+var packed: PackedFloat32Array
 ## Occupied footprints; new houses are added.
 var taken: Array[PackedVector2Array]
 ## The same footprints with a grid index for fast overlap tests.

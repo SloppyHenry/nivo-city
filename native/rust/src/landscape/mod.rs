@@ -9,6 +9,7 @@ mod canal;
 mod course;
 mod erode;
 mod flow;
+mod generate;
 mod lakes;
 mod noise;
 mod params;
@@ -22,6 +23,7 @@ mod town;
 
 use crate::terrain_tools::grid::Field;
 use crate::water::river::RiverPoint;
+pub(crate) use generate::run;
 use godot::prelude::*;
 use params::Params;
 
@@ -47,22 +49,6 @@ fn pack(r: &[RiverPoint]) -> PackedFloat32Array {
         .flat_map(|p| [p.x, p.z, p.width, p.depth, p.level])
         .collect();
     PackedFloat32Array::from(v.as_slice())
-}
-
-/// Everything at once (preview, tests): heights and water.
-pub(crate) fn run(
-    f: &Field,
-    p: &Params,
-    keep: &[u8],
-    ground: &[f32],
-) -> (Vec<f32>, pipeline::Output) {
-    let base = pipeline::shape(f, p, keep, ground);
-    let mut h = base.clone();
-    for k in 0..erode::PASSES {
-        pipeline::erode(&mut h, &base, f, p, keep, k);
-    }
-    let out = pipeline::water(&h, f, p, keep);
-    (h, out)
 }
 
 fn water_dict(out: &pipeline::Output, f: &Field) -> VarDictionary {

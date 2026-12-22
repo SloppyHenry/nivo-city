@@ -15,6 +15,7 @@ mod car_gaps;
 mod editor_fast;
 mod fern;
 mod greenery;
+mod house_snap;
 pub(crate) mod interior;
 mod interior_slice;
 mod iroh_lan;
@@ -28,9 +29,13 @@ mod map_check;
 mod map_edge;
 mod mobil;
 mod namen;
+#[allow(dead_code)] // the map server uses the rest
+mod plan_geo;
 mod qr_code;
 mod sim;
 mod street_clip;
+#[allow(dead_code)] // the map server uses the rest
+mod street_cut;
 mod street_height;
 mod street_kind;
 mod street_profile;
