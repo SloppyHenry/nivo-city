@@ -78,6 +78,8 @@ func _run_up(p: Vector3) -> Vector2:
 			var pose := Vector3(at.x, at.y, atan2(dir.x, dir.y))
 			var boxes := _drive.standing_boxes(at)
 			free = free and _life.solids.bump(pose, Vector2(1.0, 2.3), p.y).is_empty()
+			for box: Vector3 in boxes:
+				free = free and not CarBoxHit.overlaps(pose, box)
 			free = free and _life.solids.is_open(at, p.y, PackedVector3Array(boxes))
 			free = free and _life.walls.push_out(at, 2.4) == at
 		if free:
@@ -151,7 +153,8 @@ func _crash(label: String, p: Vector3) -> void:
 		var ph := _drive.car.physics
 		top = maxf(top, absf(ph.speed))
 		lift = maxf(lift, absf(_drive.car.position.y - p.y))
-		jump = maxf(jump, before.distance_to(ph.position) - absf(ph.speed) / 60.0)
+		if top > 2.0:  # traffic at the start may push the car that was just put there
+			jump = maxf(jump, before.distance_to(ph.position) - absf(ph.speed) / 60.0)
 		before = ph.position
 		near = minf(near, ph.position.distance_to(Vector2(p.x, p.z)))
 		if near < 3.2:
