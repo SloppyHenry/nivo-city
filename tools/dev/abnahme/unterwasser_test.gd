@@ -70,6 +70,14 @@ func _run() -> void:
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	for v: String in views:
 		await _shot(views[v], v + _tag)
+		if _args.has("editor"):
+			# Above, exactly on and below the level at every place of the map.
+			var eye: Vector3 = views[v][0]
+			var to: Vector3 = views[v][1]
+			var up := Vector3(0, 1.2 - eye.y, 0)
+			await _shot([eye + up, to + up], v + "_ueber" + _tag)
+			var on := Vector3(0, -eye.y, 0)
+			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	if not _args.has("editor"):
 		await _gpu_above_below()
 		await _dive_and_switch()
