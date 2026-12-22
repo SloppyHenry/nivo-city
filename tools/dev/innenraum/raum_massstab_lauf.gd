@@ -132,7 +132,7 @@ func _flat(site: int, r: InteriorRoom, stock: int, label: String) -> void:
 	var rein: Vector3 = d["rein"]
 	await _view(
 		r,
-		pos - rein * 0.3 + Vector3(2.2, 1.6, 0),
+		pos - rein * 1.1 + Vector3(2.2, 1.6, 0),
 		pos + rein * 0.7 + Vector3.UP * 1.1,
 		label + "_wohnungstuer"
 	)
