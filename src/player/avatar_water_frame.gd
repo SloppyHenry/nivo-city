@@ -71,7 +71,8 @@ static func _clip_both(pivot: Vector3, at: Vector3, ceiling: float, rooms: Calla
 
 ## Last point from [param pivot] towards [param at] above bed, bank and quay: diving next to a
 ## wall the camera must not end up in the ground behind it. The camera is pressed below
-## [param ceiling] afterwards ([member OrbitCamera.ceiling_y]), so that height counts.
+## [param ceiling] afterwards ([member OrbitCamera.ceiling_y]), so that height counts; with
+## such a ceiling it also stays in the water (dry gap between river and wall).
 static func clip_to_water(pivot: Vector3, at: Vector3, ceiling: float) -> Vector3:
 	var steps := maxi(ceili(pivot.distance_to(at) / CLIP_STEP), 1)
 	var pts := PackedVector2Array()
@@ -81,7 +82,8 @@ static func clip_to_water(pivot: Vector3, at: Vector3, ceiling: float) -> Vector
 	var s := WaterQuery.at_many(pts)
 	for i: int in s.size() / WaterQuery.STRIDE:
 		var y := minf(lerpf(pivot.y, at.y, float(i + 1) / steps), ceiling)
-		if y < s[i * WaterQuery.STRIDE + 1] + GROUND_GAP:
+		var dry := ceiling != INF and is_nan(s[i * WaterQuery.STRIDE])
+		if dry or y < s[i * WaterQuery.STRIDE + 1] + GROUND_GAP:
 			return pivot.lerp(at, float(i) / steps)
 	return at
 

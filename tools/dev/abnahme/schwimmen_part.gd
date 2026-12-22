@@ -48,6 +48,10 @@ static func walk(test: Object, a: Node3D, pad: bool, secs: float, until: Callabl
 	var ok := false
 	for i: int in int(secs / DT):
 		await test.call("_frames", 1)
+		if not pad and not Input.is_physical_key_pressed(KEY_W):
+			# Another window took the focus: the engine then releases every key.
+			print("SCHWIMMEN MESSUNG Taste verloren bei %s, Bild %d" % [a.position, i])
+			press("vor", true, pad)
 		if until.call(a):
 			ok = true
 			break
@@ -98,6 +102,8 @@ static func camera_free(test: Object, a: Node3D, name: String) -> void:
 	var w: WaterSample = WaterQuery.at(at)
 	var info := "kamera=%s boden=%.2f" % [at, w.bed]
 	test.call("check", "%s: Kamera nicht im Boden" % name, at.y > w.bed, info)
+	if posture(a) == 3:
+		test.call("check", "%s: Kamera im Wasser" % name, w.wet() and at.y < w.level, info)
 
 
 ## Into the water from [param from] facing [param yaw]: wade, swim, dive, come up, and back out
