@@ -61,6 +61,7 @@ var _step_at := -1000000
 ## Metres from the centre to the edge of the map (+/− change it).
 var range_m := RANGE_M
 var _canvas := Control.new()
+var _streets := MinimapRoads.new(self)
 var _map := PanelContainer.new()
 var _step_text := ""
 var _style := -1
@@ -92,6 +93,7 @@ func _init() -> void:
 	_map.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_paint)
+	_canvas.add_child(_streets)
 	_map.add_child(_canvas)
 	column.add_child(_map)
 	row.add_child(column)
@@ -170,6 +172,7 @@ func set_plan(plan: Dictionary) -> void:
 		road_wide.append(k <= StreetGraph.Class.COLLECTOR)
 		road_path.append(k >= StreetGraph.Class.LANE and k <= StreetGraph.Class.FOREST)
 	visible = not roads.is_empty()
+	_streets.renew()
 	_canvas.queue_redraw()
 
 
@@ -249,7 +252,9 @@ static func on_edge(at: Vector2, radius: float) -> Vector2:
 func _paint() -> void:
 	var mid := SIZE * 0.5
 	var r := minf(mid.x, mid.y)
-	draw_map(_canvas, mid, r / range_m, center, yaw, r - 5.0)
+	var scale := r / range_m
+	_streets.show_view(center, mid, yaw, scale, (r - 5.0) / scale * 1.5)
+	draw_marks(_canvas, mid, scale, center, yaw, r - 5.0)
 	# The next step at the top, above the player arrow.
 	text_at(_canvas, _step_text, Vector2(0, 11), SIZE.x, ROUTE_COLOR)
 
@@ -277,12 +282,24 @@ func draw_map(
 	for i: int in roads.size():
 		if not seen.intersects(road_box[i], true):
 			continue
-		var line := _project(roads[i], mid, scale, view, heading, INF)
-		if line.size() >= 2:
-			if road_path[i]:
-				canvas.draw_polyline(line, Color(ROAD_COLOR, 0.45), 1.0, true)
-			else:
-				canvas.draw_polyline(line, ROAD_COLOR, 3.0 if road_wide[i] else 1.5, true)
+		draw_road(canvas, i, _project(roads[i], mid, scale, view, heading, INF))
+	draw_marks(canvas, mid, scale, view, heading, edge)
+
+
+## Street [param i] along the projected points [param line].
+func draw_road(canvas: CanvasItem, i: int, line: PackedVector2Array) -> void:
+	if line.size() < 2:
+		return
+	if road_path[i]:
+		canvas.draw_polyline(line, Color(ROAD_COLOR, 0.45), 1.0, true)
+	else:
+		canvas.draw_polyline(line, ROAD_COLOR, 3.0 if road_wide[i] else 1.5, true)
+
+
+## Everything of [method draw_map] above the streets.
+func draw_marks(
+	canvas: CanvasItem, mid: Vector2, scale: float, view: Vector2, heading: float, edge: float
+) -> void:
 	var way := _project(route, mid, scale, view, heading, INF)
 	if way.size() >= 2:
 		canvas.draw_polyline(way, ROUTE_COLOR, 3.5, true)
