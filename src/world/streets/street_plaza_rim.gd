@@ -15,12 +15,16 @@ const GROW := 0.5
 
 
 ## [parts] plus the ring of width [constant GROW] around them where it touches a street
-## band (edges within [reach] of [c]).
+## band or junction (edges within [reach] of [c]).
 static func grown(parts: Array, graph: StreetGraph, c: Vector2, reach: float) -> Array:
 	var near: Array = []
 	for e: StreetGraph.Edge in graph.edges:
 		if StreetGraph.polyline_distance(c, e.points) <= reach:
 			near.append(StreetCluster.strip(e, StreetGraph.band_half(e.cls) + GROW))
+	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
+		if StreetGraph.polyline_distance(c, graph.edges[cl.edges[0]].points) <= reach:
+			for hull: PackedVector2Array in cl.hull:
+				near.append_array(Geometry2D.offset_polygon(hull, GROW))
 	if near.is_empty():
 		return parts
 	var out: Array = parts.duplicate()

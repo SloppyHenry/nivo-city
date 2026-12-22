@@ -78,6 +78,7 @@ static func _ensure(graph: StreetGraph) -> void:
 			data[n] = _node_entry(shapes[n], cl, list.size() - 1, gone)
 	if StreetSweep.active(graph):
 		StreetClusterMouths.fix(graph, list, shapes)
+		StreetClusterMouths.smooth(graph, list, data)
 	var cache := cache_of(graph)  # fetched late: the rules may have reset the cache
 	cache["data"] = data
 	cache["clusters"] = list

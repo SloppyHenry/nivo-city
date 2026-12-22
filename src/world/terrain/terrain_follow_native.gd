@@ -16,16 +16,19 @@ static func apply(plan: StreetPlanData, f: HeightField) -> void:
 	var lines: Array[PackedVector3Array] = []
 	var fixed := PackedByteArray()
 	var params := PackedFloat32Array()
+	var nodes := PackedInt32Array()
 	for r: StreetPlanData.Poly in polys:
 		lines.append(PackedVector3Array(r.points))
 		fixed.append((1 if r.fixed else 0) | (2 if r.forced != 0 else 0))
 		params.append(TerrainFollow.limit_of(plan, r.cls))
 		params.append(TRACK_HALF if r.cls < 0 else StreetGraph.band_half(r.cls))
 		params.append(TerrainFollow.round_of(r.cls))
+		nodes.append(r.ends.x)
+		nodes.append(r.ends.y)
 	var g := grid(f)
 	var w := StreetKind.water(f)
 	var out: Array = ClassDB.class_call_static(
-		TerrainFollow.NATIVE, &"network", g[0], g[1], g[2], g[3], lines, fixed, params, w
+		TerrainFollow.NATIVE, &"network", g[0], g[1], g[2], g[3], lines, fixed, params, nodes, w
 	)
 	for i: int in polys.size():
 		if polys[i].fixed:
@@ -53,6 +56,21 @@ static func line(
 		PackedVector3Array(pts),
 		params,
 		StreetKind.water(f)
+	)
+	var out: Array[Vector3] = []
+	out.assign(res)
+	return out
+
+
+## Raised or lowered line [param pts]: evenly between the heights of its ends, off the
+## terrain, rounded at both ends ([param limit], [param cls] as in [method line]).
+static func straight(pts: Array[Vector3], limit: float, cls: int) -> Array[Vector3]:
+	var res: PackedVector3Array = ClassDB.class_call_static(
+		TerrainFollow.NATIVE,
+		&"straight",
+		PackedVector3Array(pts),
+		limit,
+		2.0 * TerrainFollow.round_of(cls)
 	)
 	var out: Array[Vector3] = []
 	out.assign(res)

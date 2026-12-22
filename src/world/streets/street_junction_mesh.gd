@@ -34,12 +34,34 @@ static func build(
 ) -> void:
 	var mouths := mouths_of(graph, cl, jd)
 	for poly: PackedVector2Array in _untangled(cl.asphalt):
-		var ring := StreetPolygons.clean(poly)
+		var ring := outline(poly, mouths)
 		var tags := _snap(ring, mouths)
 		var ys := _heights(graph, cl, ring, tags, mouths)
 		_roadway(meshes.asphalt, ring, ys)
 		for chain: PackedInt32Array in _chains(ring, tags):
-			_sweep(meshes, ring, ys, chain, tags, mouths)
+			_sweep(meshes, ring, ys, chain, tags, mouths, cl.hull)
+
+
+## Outline [param poly] ready for the sweep: runs whose sidewalk changes its width get
+## stations every [constant StreetJunctionChain.WALK_STEP] m on their straight pieces.
+static func outline(poly: PackedVector2Array, mouths: Array) -> PackedVector2Array:
+	var ring := StreetPolygons.clean(poly)
+	var tags := _snap(ring, mouths)
+	var parts := {}
+	for chain: PackedInt32Array in _chains(ring, tags):
+		var ends := StreetJunctionChain.end_profiles(chain, tags, mouths)
+		if absf(ends[1] - ends[3]) > 1e-3:
+			for q: int in chain.size() - 1:
+				var len := ring[chain[q]].distance_to(ring[chain[q + 1]])
+				parts[chain[q]] = ceili(len / StreetJunctionChain.WALK_STEP)
+	if parts.is_empty():
+		return ring
+	var out := PackedVector2Array()
+	for j: int in ring.size():
+		var n: int = parts.get(j, 1)
+		for k: int in maxi(n, 1):
+			out.append(ring[j].lerp(ring[(j + 1) % ring.size()], float(k) / maxi(n, 1)))
+	return out
 
 
 ## Counterclockwise outlines without self-crossings (a fillet computed along the straight
@@ -134,19 +156,34 @@ static func _roadway(
 			surf.add_tri(v[0], v[1], v[2])
 
 
-## Outline vertices that are real corners (more than [constant FLAT] off the line through
-## their neighbors); the others only carry the curb and stay out of the triangulation.
+## Outline vertices that are real corners: a vertex is left out while it and all others left
+## out since the last kept one lie within [constant FLAT] of the line to the next vertex.
+## Those only carry the curb and stay out of the triangulation.
 static func _corners(ring: PackedVector2Array) -> PackedInt32Array:
 	var keep := PackedInt32Array()
 	var n := ring.size()
+	var last := n - 1
 	for j: int in n:
-		var a := ring[keep[keep.size() - 1]] if not keep.is_empty() else ring[(j + n - 1) % n]
-		var c := ring[(j + 1) % n]
-		var d := c - a
-		var off := absf(d.cross(ring[j] - a)) / maxf(d.length(), 1e-9)
-		if off > FLAT or d.length() < 1e-6:
+		if not _straight(ring, last, j, (j + 1) % n):
 			keep.append(j)
+			last = j
 	return keep if keep.size() >= 3 else PackedInt32Array(range(n))
+
+
+## Do all vertices after [param last] up to [param j] lie on the line from it to [param next]?
+static func _straight(ring: PackedVector2Array, last: int, j: int, next: int) -> bool:
+	var a := ring[last]
+	var d := ring[next] - a
+	if d.length() < 1e-6:
+		return false
+	var q := (last + 1) % ring.size()
+	while true:
+		if absf(d.cross(ring[q] - a)) / d.length() > FLAT:
+			return false
+		if q == j:
+			return true
+		q = (q + 1) % ring.size()
+	return true
 
 
 ## Vertex index runs between mouth edges (an edge whose two ends are the two ends of one
@@ -189,16 +226,17 @@ static func _sweep(
 	ys: PackedFloat64Array,
 	chain: PackedInt32Array,
 	tags: PackedInt32Array,
-	mouths: Array
+	mouths: Array,
+	hull: Array
 ) -> void:
 	var sign := 1.0 if StreetJunctionChain.area_signed(ring) > 0.0 else -1.0
 	var ends := StreetJunctionChain.end_profiles(chain, tags, mouths)
-	var blend := StreetJunctionChain.blend(ring, chain)
+	var walks := StreetJunctionChain.walks(ring, chain, ends, sign, hull)
 	var st := PackedFloat64Array()
 	for q: int in chain.size():
 		var j := chain[q]
 		var s := maxf(ends[0], ends[2])
-		var w := StreetJunctionChain.walk_at(ends, blend[q])
+		var w := walks[q]
 		var b := ring[j]
 		if tags[j] >= 0 and (q == 0 or q == chain.size() - 1):
 			var m: Mouth = mouths[tags[j] / 2]

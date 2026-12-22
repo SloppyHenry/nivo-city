@@ -5,7 +5,8 @@ extends RefCounted
 ## over long distances, merged or cut away any more, only leftovers are cleaned up:
 ##   1. stubs (dead-end edges < [constant StreetRules.MIN_STUB]) are dropped,
 ##   1b. ends just next to another edge or just before its edge
-##       snap onto it (T node, like snapping in Cities: Skylines),
+##       snap onto it (T node, like snapping in Cities: Skylines) unless it is a bridge
+##       above or a tunnel below,
 ##   1c. grid leftovers at the edge of a Broadway square (dead end < DEAD_END_MAX
 ##       at a junction with 4 arms) are dropped, + becomes T,
 ##   2. nodes with two edges of the same class dissolve into a polyline,
@@ -70,7 +71,7 @@ static func _end_target(graph: StreetGraph, n: int) -> Array:
 			own = i
 			continue
 		var d := StreetGraph.polyline_distance(p, e.points)
-		if d < best_d:
+		if d < best_d and _same_level(graph.nodes[n], e):
 			best_d = d
 			best = i
 	if own < 0:
@@ -80,6 +81,17 @@ static func _end_target(graph: StreetGraph, n: int) -> Array:
 	if graph.anchored_ends.has(n):
 		return []  # endet gewollt (Platzrand, Tor, Wendehammer)
 	return _extension_hit(graph, n, own, p)
+
+
+## false if [param edge] runs far above or below [param end] at its nearest point (bridge,
+## tunnel): the end doesn't snap onto it.
+static func _same_level(end: Vector3, edge: StreetGraph.Edge) -> bool:
+	var at := StreetGraph.closest_point_on_polyline(Vector2(end.x, end.z), edge.points)
+	var a := edge.points[at[1]]
+	var b := edge.points[at[1] + 1]
+	var run := Vector2(b.x - a.x, b.z - a.z).length()
+	var t := Vector2(a.x, a.z).distance_to(at[0]) / maxf(run, 1e-6)
+	return absf(lerpf(a.y, b.y, minf(t, 1.0)) - end.y) < StreetKind.MIN_GAP
 
 
 ## Extends end [n] straight up to the first other edge.
@@ -92,7 +104,7 @@ static func _extension_hit(graph: StreetGraph, n: int, own: int, p: Vector2) -> 
 	var best_t := INF
 	for i: int in graph.edges.size():
 		var t_edge := graph.edges[i]
-		if i == own:
+		if i == own or not _same_level(graph.nodes[n], t_edge):
 			continue
 		var pts := t_edge.points
 		for k: int in pts.size() - 1:

@@ -30,7 +30,7 @@ func motion(world: Vector2, radius: float, screen: Vector2) -> void:
 		else:
 			tool.label.visible = false
 		return
-	_target = RoadMove.snap(map, node, world, radius)
+	_target = RoadMove.snap(map, node, world, radius, tool.lift.level)
 	var ev := RoadMove.evaluate(map, node, _target["pos"])
 	var found := RoadBlockers.find(
 		map, tool.houses, tool.kit, tool.hidden_skip(), RoadBlockers.zones(ev["lines"])

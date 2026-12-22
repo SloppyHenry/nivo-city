@@ -40,13 +40,18 @@ static func segments_at(map: MapData, id: int) -> Array[Dictionary]:
 
 
 ## Target point for moved node [id]: {"pos", "node", "seg"} (another node, a foreign
-## street or free).
-static func snap(map: MapData, id: int, p: Vector2, radius: float) -> Dictionary:
+## street or free). With [param level] only streets at the height of node [param id].
+static func snap(
+	map: MapData, id: int, p: Vector2, radius: float, level: RoadLevel = null
+) -> Dictionary:
+	var lift := level.lift_of(id) if level != null else 0.0
 	var best := -1
 	var best_d := radius
 	for n: Dictionary in map.nodes:
 		var d := Vector2(float(n["x"]), float(n["z"])).distance_to(p)
-		if int(n["id"]) != id and d <= best_d:
+		if int(n["id"]) == id or d > best_d:
+			continue
+		if level == null or level.joins(int(n["id"]), lift):
 			best_d = d
 			best = int(n["id"])
 	if best >= 0:
@@ -60,7 +65,9 @@ static func snap(map: MapData, id: int, p: Vector2, radius: float) -> Dictionary
 		var line := MapGeometry.polyline(s, idx)
 		for j: int in line.size() - 1:
 			var q := Geometry2D.get_closest_point_to_segment(p, line[j], line[j + 1])
-			if q.distance_to(p) <= seg_d:
+			if q.distance_to(p) > seg_d:
+				continue
+			if level == null or not level.apart(s, q, lift):
 				seg_d = q.distance_to(p)
 				out = {"pos": q, "node": -1, "seg": int(s["id"])}
 	return out

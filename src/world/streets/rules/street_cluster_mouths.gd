@@ -8,6 +8,9 @@ extends RefCounted
 ## Search step along the arm (m) and the furthest the mouth may move (share of the edge).
 const STEP := 0.25
 const MAX_SHARE := 0.45
+## The area must also stay this far (m) from the roadway edge at the mouth, so the kink where
+## the merged outlines meet has room to be rounded ([method smooth]).
+const SIDE_ROOM := 3.0
 
 
 ## Fixes all clusters of [list] (shapes: node -> [StreetNodeShape]).
@@ -34,6 +37,7 @@ static func _move(
 		c += STEP
 	if c == c0 or c >= len * MAX_SHARE:
 		return
+	c = minf(c + SIDE_ROOM, len * MAX_SHARE)
 	sh.cut_sw_of[i] = c
 	var s0 := c0 if e.a == n else len - c
 	var s1 := c if e.a == n else len - c0
@@ -43,8 +47,8 @@ static func _move(
 	cl.hull = StreetPolygons.union(cl.hull + [band])
 
 
-## Does edge [e]'s roadway 0.1 m beyond its cross-section [c] m from node [n] lie inside
-## the area?
+## Does edge [e]'s roadway (or the strip [constant SIDE_ROOM] beside it) lie inside the area
+## 0.1 m beyond its cross-section [c] m from node [n]?
 static func _swallowed(
 	cl: StreetJunction.Cluster, e: StreetGraph.Edge, n: int, len: float, c: float, half: float
 ) -> bool:
@@ -52,7 +56,9 @@ static func _swallowed(
 	var at := StreetMesher.point_at(e.points, probe if e.a == n else len - probe)
 	var p: Vector3 = at[0]
 	var left := Vector2(-at[1].y, at[1].x) * (half - 0.05)
-	for q: Vector2 in [Vector2(p.x, p.z) + left, Vector2(p.x, p.z) - left]:
+	var beside := left * ((half + SIDE_ROOM) / (half - 0.05))
+	var mid := Vector2(p.x, p.z)
+	for q: Vector2 in [mid + left, mid - left, mid + beside, mid - beside]:
 		for poly: PackedVector2Array in cl.asphalt:
 			if (
 				Geometry2D.is_point_in_polygon(q, poly)
@@ -60,3 +66,21 @@ static func _swallowed(
 			):
 				return true
 	return false
+
+
+## Rounds the kinks of merged outlines ([method StreetCurbCurve.smooth_ring]); the arms'
+## mouths stay exactly where they are.
+static func smooth(graph: StreetGraph, list: Array, data: Dictionary) -> void:
+	for cl: StreetJunction.Cluster in list:
+		if cl.nodes.size() < 2:
+			continue
+		var mouths := StreetJunctionMesh.mouths_of(graph, cl, data)
+		for k: int in cl.asphalt.size():
+			var poly: PackedVector2Array = cl.asphalt[k]
+			if poly.size() < 3 or Geometry2D.is_polygon_clockwise(poly):
+				continue
+			var ring := StreetPolygons.clean(poly)
+			var fixed: Array[bool] = []
+			for tag: int in StreetJunctionMesh._snap(ring, mouths):
+				fixed.append(tag >= 0)
+			cl.asphalt[k] = StreetCurbCurve.smooth_ring(ring, fixed)

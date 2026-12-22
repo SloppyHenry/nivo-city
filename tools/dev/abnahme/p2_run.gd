@@ -85,19 +85,17 @@ func curve(a: Vector2, c: Vector2, b: Vector2, cls: String) -> void:
 	await idle()
 
 
-## Builds a straight street a–b: start and end [param up] m above the terrain (Page Up, with
-## Shift for the start), construction kind from the bar ([param kind]).
+## Builds a straight street a–b: start and end [param up] m above the terrain (the one
+## height, set before each click), construction kind from the bar ([param kind]).
 func build(a: Vector2, b: Vector2, up_a: int, up_b: int, kind: int) -> void:
 	var tool: RoadTool = roads.tool
 	await bar_button(
 		["Auto", "Brücke", "Tunnel"][[0, StreetKind.BRIDGE, StreetKind.TUNNEL].find(kind)]
 	)
-	tool.lift.offset = 0.0
-	tool.lift.start_offset = 0.0
-	await key(KEY_PAGEUP, up_b)
-	await key(KEY_PAGEUP, up_a, true)
+	tool.lift.offset = float(up_a)
 	tool.motion(a, false, 300.0, Vector2(640, 400))
 	tool.press()
+	tool.lift.offset = float(up_b)
 	tool.motion(b, false, 300.0, Vector2(640, 400))
 	await frames(2)
 	var valid := bool(tool.current.get("valid", false))
@@ -114,8 +112,7 @@ func _deck() -> void:
 	roads.tool.press()
 	roads.tool.motion(Vector2(60, 50), false, 300.0, Vector2(640, 400))
 	await bar_button("Brücke")
-	await key(KEY_PAGEUP, 8)
-	await key(KEY_PAGEUP, 8, true)
+	await key(KEY_PAGEUP, 4)
 	var bar: Control = roads.bar
 	var inside := root.get_visible_rect().encloses(bar.get_global_rect())
 	check("Deck: Straßenleiste im Bild", inside, str(bar.get_global_rect()))

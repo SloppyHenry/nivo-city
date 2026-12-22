@@ -45,13 +45,23 @@ static func _add_dir(dirs: Dictionary, id: int, d: Vector2) -> void:
 
 ## Snapped point for pointer [raw]: {"pos", "kind", "node", "seg"}.
 ## [kind]: node, street, guide, angle, length or free. [anchor]: last point (null = none).
+## With [param lift] only streets on the level being built at ([RoadLevel]).
 static func snap(
-	map: MapData, index: Array, raw: Vector2, anchor: Variant, shift: bool, radius: float
+	map: MapData,
+	index: Array,
+	raw: Vector2,
+	anchor: Variant,
+	shift: bool,
+	radius: float,
+	lift: RoadLift = null
 ) -> Dictionary:
-	var node := RoadEdit.node_at(map, raw, radius)
+	var lv: RoadLevel = lift.level if lift != null else null
+	var h := lift.offset if lift != null else 0.0
+	var node := RoadEdit.node_at(map, raw, radius) if lv == null else lv.node_at(raw, radius, h)
 	if node >= 0:
 		return {"pos": RoadEdit.node_pos(map, node), "kind": "node", "node": node, "seg": -1}
-	var hit := RoadEdit.nearest_segment(map, raw, radius * 0.8)
+	var r := radius * 0.8
+	var hit := RoadEdit.nearest_segment(map, raw, r) if lv == null else lv.segment_at(raw, r, h)
 	if not hit.is_empty():
 		var seg: Dictionary = hit["seg"]
 		return {"pos": hit["pos"], "kind": "street", "node": -1, "seg": int(seg["id"])}

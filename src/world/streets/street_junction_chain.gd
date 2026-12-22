@@ -2,8 +2,12 @@ class_name StreetJunctionChain
 extends RefCounted
 ## Stations of the curb/sidewalk sweep along a junction outline run ([StreetJunctionMesh]).
 
+## The sidewalk between two different widths is at most this many times the wider one.
+const MAX_WALK := 1.6
 ## Sidewalks narrower than this (m) end instead of tapering further.
 const MIN_WALK := 0.5
+## Spacing of the stations along straight pieces of a run whose sidewalk changes (m).
+const WALK_STEP := 1.5
 
 
 ## Profile scale and sidewalk width at both ends of a run: [s0, w0, s1, w1]. Ends that
@@ -20,28 +24,53 @@ static func end_profiles(chain: PackedInt32Array, tags: PackedInt32Array, mouths
 	return out
 
 
-## Blend factor 0..1 per station: the profile of the first end holds up to the first
-## turning vertex, the second end's from the last one on; in between by arc length.
-static func blend(ring: PackedVector2Array, chain: PackedInt32Array) -> PackedFloat64Array:
+## Sidewalk width per station of a run ([param ends]: [method end_profiles]). Between two
+## different widths each arm keeps its own up to the corner; there the outer edge follows
+## the outer outline [param hull] of the cluster, a smooth curve from one arm's edge to the
+## other's. At an arm without sidewalk that is the straight building line up to its roadway.
+static func walks(
+	ring: PackedVector2Array, chain: PackedInt32Array, ends: Array, sign: float, hull: Array
+) -> PackedFloat64Array:
 	var n := chain.size()
-	var acc := PackedFloat64Array([0.0])
-	for q: int in range(1, n):
-		acc.append(acc[q - 1] + ring[chain[q - 1]].distance_to(ring[chain[q]]))
-	var first := n - 1
-	var last := 0
-	for q: int in range(1, n - 1):
-		var d1 := ring[chain[q]] - ring[chain[q - 1]]
-		var d2 := ring[chain[q + 1]] - ring[chain[q]]
-		if absf(d1.angle_to(d2)) > deg_to_rad(1.0):
-			first = mini(first, q)
-			last = maxi(last, q)
+	var lo := minf(ends[1], ends[3])
+	var hi := maxf(ends[1], ends[3])
 	var out := PackedFloat64Array()
-	for q: int in n:
-		if last <= first:
-			out.append(0.0 if q <= n / 2 else 1.0)
-		else:
-			out.append(clampf((acc[q] - acc[first]) / maxf(acc[last] - acc[first], 1e-6), 0.0, 1.0))
+	out.resize(n)
+	out.fill(hi)
+	if hi - lo < 1e-3:
+		return out
+	out[0] = ends[1]
+	out[n - 1] = ends[3]
+	for q: int in range(1, n - 1):
+		var b := ring[chain[q]]
+		var d1 := (b - ring[chain[q - 1]]).normalized()
+		var d2 := (ring[chain[q + 1]] - b).normalized()
+		var t := (d1 + d2).normalized()
+		var ray := Vector2(t.y, -t.x) * sign
+		var reach := (hi + StreetRules.CURB_WIDTH) * MAX_WALK
+		var w := INF
+		for poly: PackedVector2Array in hull:
+			for k: int in poly.size():
+				var hit: Variant = Geometry2D.segment_intersects_segment(
+					b + ray * (lo - 0.2), b + ray * reach, poly[k], poly[(k + 1) % poly.size()]
+				)
+				if hit != null:
+					w = minf(w, b.distance_to(hit))
+		if lo <= 0.0 and not _inside(hull, b + ray * (StreetRules.CURB_WIDTH + 0.05)):
+			w = 0.0
+		if is_inf(w):  # beyond the outline: the building line of an arm without sidewalk
+			w = hi + StreetRules.CURB_WIDTH if lo > 0.0 else 0.0
+		w = maxf(lo, w - StreetRules.CURB_WIDTH)
+		out[q] = w if w >= MIN_WALK else 0.0
 	return out
+
+
+## true if [param p] lies in one of the outlines [param hull] (else the block starts there).
+static func _inside(hull: Array, p: Vector2) -> bool:
+	for poly: PackedVector2Array in hull:
+		if Geometry2D.is_point_in_polygon(p, poly):
+			return true
+	return false
 
 
 ## Stations at an outline corner [b] between directions [d1] and [d2]; [sign] +1 for a
@@ -92,13 +121,6 @@ static func mouth(
 		corner(st, b, y, d1, d2, sign, s, w)
 	else:
 		StreetSweep.station(st, b, y, Vector2(along.y, -along.x) * sign, 1.0, s, w)
-
-
-## Sidewalk width at blend [f] between the run's ends ([method end_profiles]): narrower
-## than [constant MIN_WALK] means none (the sidewalk ends at one station, no taper slivers).
-static func walk_at(ends: Array, f: float) -> float:
-	var w := lerpf(ends[1], ends[3], f)
-	return w if w >= MIN_WALK else 0.0
 
 
 ## Signed area (> 0: counterclockwise in x/z as plane coordinates).

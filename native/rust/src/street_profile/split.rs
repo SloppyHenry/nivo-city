@@ -4,12 +4,13 @@
 //!
 //! Crossings are cut only between two computed lines: a stored profile or a forced
 //! bridge or tunnel crossing another street is an over- or underpass. A line end on the inside of another line
-//! (T junction) is always cut.
+//! (T junction) is cut unless a stored profile keeps both on different levels.
 
 use std::collections::HashMap;
 
+use super::field::Field;
 use super::line::dist;
-use super::network::{NetLine, SNAP};
+use super::network::{CUT, Level, NO_NODE, NetLine, SNAP};
 
 /// Edge length of the search cells in m.
 const CELL: f32 = 32.0;
@@ -17,17 +18,24 @@ const CELL: f32 = 32.0;
 const MIN_GAP: f32 = 1.5;
 
 /// Pieces of all lines (cut at junctions) and per original line the range of its pieces.
-pub fn cut(lines: &[NetLine]) -> (Vec<NetLine>, Vec<std::ops::Range<usize>>) {
-    let stations = cut_stations(lines);
+pub fn cut(field: &Field, lines: &[NetLine]) -> (Vec<NetLine>, Vec<std::ops::Range<usize>>) {
+    let stations = cut_stations(field, lines);
     let mut pieces = Vec::new();
     let mut ranges = Vec::with_capacity(lines.len());
     for (l, cuts) in lines.iter().zip(stations) {
         let start = pieces.len();
-        for pts in split_at(&l.pts, &cuts) {
+        let parts = split_at(&l.pts, &cuts);
+        let last = parts.len().saturating_sub(1);
+        let inner = if l.nodes[0] == NO_NODE { NO_NODE } else { CUT };
+        for (k, pts) in parts.into_iter().enumerate() {
             pieces.push(NetLine {
                 pts,
                 fixed: l.fixed,
                 separate: l.separate,
+                nodes: [
+                    if k == 0 { l.nodes[0] } else { inner },
+                    if k == last { l.nodes[1] } else { inner },
+                ],
                 limit: l.limit,
                 half: l.half,
                 round: l.round,
@@ -82,7 +90,7 @@ fn simplify(pts: &[[f32; 3]]) -> Vec<[f32; 3]> {
 }
 
 /// Stations (m along the line) where each line is cut.
-fn cut_stations(lines: &[NetLine]) -> Vec<Vec<f32>> {
+fn cut_stations(field: &Field, lines: &[NetLine]) -> Vec<Vec<f32>> {
     let acc: Vec<Vec<f32>> = lines.iter().map(|l| stations(&l.pts)).collect();
     let mut grid: HashMap<(i32, i32), Vec<(usize, usize)>> = HashMap::new();
     for (i, l) in lines.iter().enumerate() {
@@ -115,9 +123,11 @@ fn cut_stations(lines: &[NetLine]) -> Vec<Vec<f32>> {
                 if j == i {
                     continue;
                 }
-                let (p, q) = (xz(lines[j].pts[m]), xz(lines[j].pts[m + 1]));
+                let (from, to) = (lines[j].pts[m], lines[j].pts[m + 1]);
+                let (p, q) = (xz(from), xz(to));
                 let (d, u) = foot(e, p, q);
-                if d < SNAP {
+                let there = Level::of(field, &lines[j], lerp3(from, to, u));
+                if d < SNAP && !Level::of(field, l, end).apart(there) {
                     cuts[j].push(acc[j][m] + u * dist(p, q));
                 }
             }

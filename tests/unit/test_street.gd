@@ -59,10 +59,14 @@ func test_acute_crossing_no_gaps_or_overlaps() -> void:
 		)
 	)
 	var meshes := StreetMesher.build(graph, StreetPlanData.new())
+	# The drawn (swept) shape: its curbs run as smooth curves from mouth to mouth.
+	var was := StreetSweep.begin(graph, StreetSweep.wanted())
 	var jd := StreetJunction.junction_data(graph)
 	var n := _center_node(graph)
 	assert_eq(graph.degree_of(n), 4, "Kreuzung mit vier Armen")
 	var polys: Array = jd[n]["polys"]
+	var pulls: Dictionary = jd[n]["pull"]
+	StreetSweep.finish(graph, was)
 	for gx in range(-30, 31):
 		for gy in range(-30, 31):
 			var p := Vector2(gx + 0.37, gy + 0.53)
@@ -70,7 +74,7 @@ func test_acute_crossing_no_gaps_or_overlaps() -> void:
 			for arm: Dictionary in StreetJunction.arms_of(graph, n):
 				var dir: Vector2 = arm["dir"]
 				var lat := absf(p.x * dir.y - p.y * dir.x)
-				if p.dot(dir) >= 0.0 and lat <= float(arm["half"]):
+				if p.dot(dir) >= float(pulls[arm["i"]]) and lat <= float(arm["half"]):
 					expected = true
 			var cover := _count_strict(meshes.asphalt, p)
 			assert_eq(cover >= 1, expected, "Deckung bei %s" % str(p))

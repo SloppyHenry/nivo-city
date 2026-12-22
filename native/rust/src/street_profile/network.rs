@@ -1,6 +1,7 @@
 //! Profiles for a whole street network.
 //!
-//! Line ends closer than [`SNAP`] m are one node with exactly one height. Node heights
+//! Line ends closer than [`SNAP`] m are one node with exactly one height, unless a stored
+//! profile keeps them [`LEVEL_GAP`] m apart (street end above a tunnel). Node heights
 //! come from the terrain and are made to keep every edge's grade limit at once:
 //! `hi` = lowest and `lo` = highest cone over all nodes (shortest paths with edge
 //! weight limit × usable length); their mean keeps all limits. Nodes on lines with a
@@ -17,8 +18,16 @@ use super::line::{self, LineSpec, MARGIN};
 /// Line ends within this distance in m share a node (maps have junctions where an arm
 /// ends up to ≈ 1.5 m beside the other street; the street graph joins those too).
 pub const SNAP: f32 = 2.0;
+/// From this height gap on (`StreetKind.MIN_GAP`) a stored line passes over or under another
+/// line's end instead of meeting it, in m.
+pub const LEVEL_GAP: f32 = 5.0;
 /// Plateau beyond the band half width at junctions, in m.
 pub const JUNCTION_MARGIN: f32 = 4.0;
+
+/// Map node of a line that has none.
+pub const NO_NODE: i32 = -1;
+/// Map node of an end made by cutting a map line.
+pub const CUT: i32 = -2;
 
 /// One line of the network.
 pub struct NetLine {
@@ -27,6 +36,9 @@ pub struct NetLine {
     pub fixed: bool,
     /// Forced bridge or tunnel: crossings with other lines are no junctions.
     pub separate: bool,
+    /// Map nodes at both ends; lines with the same node always meet. [`NO_NODE`]: not from
+    /// a map, meets everything at its ends; [`CUT`]: end of a piece cut from a map line.
+    pub nodes: [i32; 2],
     pub limit: f32,
     /// Half width of street plus sidewalk in m.
     pub half: f32,
@@ -36,7 +48,7 @@ pub struct NetLine {
 
 /// Heights for all lines: fixed lines unchanged, the others with a fresh profile.
 pub fn solve(field: &Field, lines: &[NetLine]) -> Vec<Vec<[f32; 3]>> {
-    let (ends, count) = cluster_ends(lines);
+    let (ends, count) = cluster_ends(field, lines);
     let mut degree = vec![0usize; count];
     let mut plateau = vec![0.0f32; count];
     for (l, e) in lines.iter().zip(&ends) {
@@ -73,50 +85,99 @@ pub fn solve(field: &Field, lines: &[NetLine]) -> Vec<Vec<[f32; 3]>> {
         .collect()
 }
 
-/// Line ends per 1 m cell: (node index, position).
-type EndGrid = HashMap<(i64, i64), Vec<(usize, [f32; 2])>>;
+/// Height of a line at one point.
+#[derive(Clone, Copy)]
+pub struct Level {
+    y: f32,
+    /// From a stored profile (otherwise the terrain there).
+    given: bool,
+    /// The line comes from a map, so shared nodes are known.
+    mapped: bool,
+}
+
+impl Level {
+    /// Level of `l` at its point `p`.
+    pub fn of(field: &Field, l: &NetLine, p: [f32; 3]) -> Self {
+        let y = if l.fixed {
+            p[1]
+        } else {
+            field.target(p[0], p[2]).max(field.floor(p[0], p[2]))
+        };
+        Self {
+            y,
+            given: l.fixed,
+            mapped: l.nodes[0] != NO_NODE,
+        }
+    }
+
+    /// true if two points above each other belong to different streets.
+    pub fn apart(self, o: Self) -> bool {
+        self.mapped && o.mapped && (self.given || o.given) && (self.y - o.y).abs() >= LEVEL_GAP
+    }
+}
+
+/// Nodes found so far: position, level and cells of [`SNAP`] m, and the index per map node.
+#[derive(Default)]
+struct Nodes {
+    list: Vec<([f32; 2], Level)>,
+    grid: HashMap<(i64, i64), Vec<usize>>,
+    by_id: HashMap<i32, usize>,
+}
+
+impl Nodes {
+    /// Index of the node for a line end at `q` on `level` with map node `id`.
+    fn index_of(&mut self, q: [f32; 2], level: Level, id: i32) -> usize {
+        let known = self.by_id.get(&id).copied().filter(|_| id >= 0);
+        let n = known.or_else(|| self.find(q, level)).unwrap_or_else(|| {
+            self.list.push((q, level));
+            self.grid
+                .entry(cell(q))
+                .or_default()
+                .push(self.list.len() - 1);
+            self.list.len() - 1
+        });
+        if id >= 0 {
+            self.by_id.insert(id, n);
+        }
+        if level.given && !self.list[n].1.given {
+            self.list[n].1 = level;
+        }
+        n
+    }
+
+    fn find(&self, q: [f32; 2], level: Level) -> Option<usize> {
+        let (cx, cz) = cell(q);
+        let mut best: Option<(f32, usize)> = None;
+        for dx in -1..=1 {
+            for dz in -1..=1 {
+                for &i in self.grid.get(&(cx + dx, cz + dz)).into_iter().flatten() {
+                    let (p, other) = self.list[i];
+                    let d = line::dist(p, q);
+                    if d < SNAP && !level.apart(other) && best.is_none_or(|b| d < b.0) {
+                        best = Some((d, i));
+                    }
+                }
+            }
+        }
+        best.map(|b| b.1)
+    }
+}
 
 /// Node index of both ends per line, and the node count.
-fn cluster_ends(lines: &[NetLine]) -> (Vec<[usize; 2]>, usize) {
-    let mut grid: EndGrid = HashMap::new();
-    let mut count = 0;
+fn cluster_ends(field: &Field, lines: &[NetLine]) -> (Vec<[usize; 2]>, usize) {
+    let mut nodes = Nodes::default();
     let mut out = Vec::with_capacity(lines.len());
     for l in lines {
-        let mut pair = [0usize; 2];
         let first = l.pts.first().copied().unwrap_or_default();
         let last = l.pts.last().copied().unwrap_or_default();
-        for (k, p) in [first, last].iter().enumerate() {
-            let q = [p[0], p[2]];
-            pair[k] = find(&grid, q).unwrap_or_else(|| {
-                let key = cell(q);
-                grid.entry(key).or_default().push((count, q));
-                count += 1;
-                count - 1
-            });
-        }
-        out.push(pair);
+        let mut at = |p: [f32; 3], id| nodes.index_of([p[0], p[2]], Level::of(field, l, p), id);
+        out.push([at(first, l.nodes[0]), at(last, l.nodes[1])]);
     }
-    (out, count)
+    (out, nodes.list.len())
 }
 
 fn cell(q: [f32; 2]) -> (i64, i64) {
     ((q[0] / SNAP).floor() as i64, (q[1] / SNAP).floor() as i64)
-}
-
-fn find(grid: &EndGrid, q: [f32; 2]) -> Option<usize> {
-    let (cx, cz) = cell(q);
-    let mut best: Option<(f32, usize)> = None;
-    for dx in -1..=1 {
-        for dz in -1..=1 {
-            for (id, p) in grid.get(&(cx + dx, cz + dz)).into_iter().flatten() {
-                let d = line::dist(*p, q);
-                if d < SNAP && best.is_none_or(|b| d < b.0) {
-                    best = Some((d, *id));
-                }
-            }
-        }
-    }
-    best.map(|b| b.1)
 }
 
 /// One height per node within all edge limits (see module text).

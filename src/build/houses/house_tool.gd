@@ -16,6 +16,8 @@ var blocks: HouseBlocks
 var preview: HousePreview
 var label: RoadLabel
 var juice: BuildJuice
+## Streets under the pointer for "Demolish" (houses first, then streets, then the block).
+var streets: RoadDemolish
 ## Base rotation of the house in degrees (R rotates 45°, Shift+R rotates 15°).
 var turn := 0.0
 
@@ -80,6 +82,8 @@ func press() -> bool:
 		Tool.HOUSE:
 			return _press_house()
 		Tool.DEMOLISH:
+			if cells.house_at(_pos) == null and _press_street():
+				return true
 			_bulldozing = true
 			actions.begin_group()
 			return _press_demolish()
@@ -113,6 +117,16 @@ func _press_house() -> bool:
 		juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
 	_refresh()
 	return ok
+
+
+## Demolishes the street under the pointer (one history step of its own).
+func _press_street() -> bool:
+	if streets == null or streets.remove_at(_pos).is_empty():
+		return false
+	if juice != null:
+		juice.pulse(_pos, NeonPalette.NEON_PINK, 12.0, true)
+	_refresh()
+	return true
 
 
 func _press_demolish() -> bool:
@@ -202,6 +216,11 @@ func _show_demolish() -> void:
 	if h != null:
 		preview.show_polys([h.footprint], false)
 		_say("Haus entfernen", true)
+		return
+	var street := streets.hit(_pos) if streets != null else {}
+	if not street.is_empty():
+		preview.show_street(streets.path(street), 2.0 * float(street["half"]))
+		_say("Straße abreißen", true)
 		return
 	_show_block("Block leeren")
 

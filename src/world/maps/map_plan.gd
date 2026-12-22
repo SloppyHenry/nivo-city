@@ -21,6 +21,7 @@ static func to_plan(map: MapData, ground: GroundHeight) -> StreetPlanData:
 		var s := map.segments[i]
 		var poly := _poly(s, pos)
 		poly.seg = i
+		poly.ends = Vector2i(int(s["a"]), int(s["b"]))
 		match str(s["kind"]):
 			"gleis":
 				plan.tracks.append(poly)
