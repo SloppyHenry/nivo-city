@@ -156,23 +156,41 @@ func _dam() -> void:
 	await _shot("4_dammkrone", _v(walk, y + 1.7), _v(walk - d * 30.0, y + 1.0))
 
 
-## Growth brush (meadow: rock and reed among it) on the west shore of the lake, seen from the
-## water close up.
+## Growth brush (meadow: rock and reed among it) along the west shore of the lake, seen from
+## the water close up, aimed at a reed that stands in the water.
 func _growth() -> void:
 	var green: Object = _bm.get("houses").green
-	var shore := Vector2(WasserbauMap.LAKE.position.x, -140.0)
 	green.set("preset", "wiese")
-	var n := GrowthBrush.fill(green, shore, 25.0)
-	print("WASSERBILD MESSUNG bewuchs_ufer=%d" % n)
-	_check("Bewuchs gesetzt", n > 0, str(n))
+	var n := 0
+	for z: float in [-180.0, -150.0, -120.0]:
+		n += GrowthBrush.fill(green, Vector2(WasserbauMap.LAKE.position.x, z), 16.0)
+	var reed := []
+	var rock := Vector2.INF
+	var f: HeightField = _t().field
+	for o: Dictionary in green.get("actions").map.greenery_objects:
+		var p := Vector2(float(o["x"]), float(o["z"]))
+		if str(o["key"]).contains("schilf") and f.is_water_at(p.x, p.y):
+			reed.append(p)
+		if (
+			str(o["key"]).contains("fels")
+			and p.distance_to(Vector2(100, -125)) < rock.distance_to(Vector2(100, -125))
+		):
+			rock = p
+	print("WASSERBILD MESSUNG bewuchs=%d schilf_im_wasser=%d fels=%s" % [n, reed.size(), rock])
+	_check("Schilf im Flachwasser und Fels", reed.size() > 0 and rock != Vector2.INF)
+	reed.sort_custom(
+		func(a: Vector2, b: Vector2) -> bool: return a.distance_to(rock) < b.distance_to(rock)
+	)
 	await _idle()
 	await _frames(20)
-	var y := WasserbauMap.LAKE_LEVEL - TerrainMesh.SINK
-	await _shot(
-		"5_fels_schilf",
-		_v(shore + Vector2(16.0, 6.0), y + 3.0),
-		_v(shore + Vector2(-3.0, 0.0), y + 0.5)
+	var at: Vector2 = (
+		reed[0] if not reed.is_empty() else Vector2(WasserbauMap.LAKE.position.x, -150)
 	)
+	if rock != Vector2.INF:
+		at = (at + rock) * 0.5
+	var y := WasserbauMap.LAKE_LEVEL - TerrainMesh.SINK
+	var eye := _v(at + Vector2(13.0, 6.0), y + 3.0)
+	await _shot("5_fels_schilf", eye, _v(at + Vector2(-2.0, 0.0), y + 1.0))
 
 
 ## Picture of the 3D view from [param eye] towards [param at] with a camera of its own.

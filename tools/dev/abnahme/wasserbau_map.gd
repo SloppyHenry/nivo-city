@@ -80,6 +80,9 @@ static func _height(c: Vector2) -> float:
 			minf(c.x - out.position.x, out.end.x - c.x), minf(c.y - out.position.y, out.end.y - c.y)
 		)
 		h = lerpf(LAKE_LEVEL + 0.2, GROUND, clampf(1.0 - e / 10.0, 0.0, 1.0))
+	# Steep bank on the west shore of the lake (rock grows only on slopes).
+	if c.y > -150.0 and c.y < -100.0 and c.x < LAKE.position.x:
+		h = maxf(h, GROUND + clampf((LAKE.position.x - c.x - 2.0) * 0.7, 0.0, 14.0))
 	# Trench of the river, so its natural ground is lower than the banks.
 	h = lerpf(-1.5, h, smoothstep(8.0, 20.0, absf(c.x - RIVER_X)))
 	if c.y > VALLEY_Z:
