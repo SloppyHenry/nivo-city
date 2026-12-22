@@ -3,8 +3,6 @@ extends Node3D
 ## Visible rivers and lakes of a [HeightField]: one mesh per body with the water shader and
 ## the ground mist ([WaterMist]) over it. Rebuilds whenever the field's [WaterSet] changes.
 
-const SHADER: Shader = preload("res://src/world/terrain/water/water.gdshader")
-
 var field: HeightField
 ## Number of bodies shown.
 var body_count := 0
@@ -13,21 +11,12 @@ var works_view: WorksView
 
 var _seen: WaterSet
 var _seen_version := -1
-var _mat_river := ShaderMaterial.new()
-var _mat_lake := ShaderMaterial.new()
+var _mat_river := WaterMaterial.new(WaterMaterial.Kind.RIVER)
+var _mat_lake := WaterMaterial.new(WaterMaterial.Kind.LAKE)
 
 
 func _ready() -> void:
 	name = "Gewaesser"
-	for m: ShaderMaterial in [_mat_river, _mat_lake]:
-		m.shader = SHADER
-		m.set_shader_parameter(&"deep_color", NeonPalette.WATER)
-		m.set_shader_parameter(
-			&"shallow_color", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.12)
-		)
-		m.set_shader_parameter(&"spark_color", NeonPalette.WATER_SPARK)
-		m.set_shader_parameter(&"glow_color", NeonPalette.WATER_SPARK)
-	_mat_lake.set_shader_parameter(&"flow", 0.0)
 
 
 ## Water materials: rivers and lakes (the map editor brightens them).
@@ -59,6 +48,9 @@ func rebuild() -> void:
 	works_view = WorksView.new()
 	add_child(works_view)
 	works_view.rebuild(field, _mat_lake)
+	if is_inside_tree():
+		var mats: Array[WaterMaterial] = [_mat_river, _mat_lake, works_view.basin_material]
+		CityMirror.of(get_parent() as Node3D).serve(self, WaterMesh.places(field), mats)
 
 
 func _add(arrays: Array, mat: ShaderMaterial) -> void:
@@ -69,7 +61,10 @@ func _add(arrays: Array, mat: ShaderMaterial) -> void:
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.material_override = mat
+	inst.layers = 1 << (CityMirror.WATER_LAYER - 1)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
-	inst.add_child(WaterMist.create(WaterMesh.triangles(arrays)))
+	inst.add_child(
+		WaterMist.create(WaterMesh.triangles(arrays), WaterMesh.mist_colors(arrays, field))
+	)
 	body_count += 1

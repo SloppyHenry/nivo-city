@@ -91,6 +91,7 @@ static func basin_water(w: Dictionary) -> Array:
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
+	a[Mesh.ARRAY_TANGENT] = WaterMesh.flat_tangents(verts.size())
 	a[Mesh.ARRAY_TEX_UV] = uvs
 	a[Mesh.ARRAY_COLOR] = cols
 	a[Mesh.ARRAY_INDEX] = idx

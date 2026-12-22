@@ -41,6 +41,7 @@ func build(map: MapData) -> int:
 	for t: Vector2i in tiles:
 		var arrays: Array = tiles[t]
 		var inst := MeshInstance3D.new()
+		inst.layers = 1 << (CityMirror.EDITOR_LAYER - 1)
 		inst.name = "Strasse_%d_%d" % [t.x, t.y]
 		inst.mesh = _mesh(arrays)
 		inst.material_override = mat
@@ -111,6 +112,7 @@ func _material() -> ShaderMaterial:
 
 func _add_tile(t: Vector2i, arrays: Array, mat: ShaderMaterial) -> void:
 	var inst := MeshInstance3D.new()
+	inst.layers = 1 << (CityMirror.EDITOR_LAYER - 1)
 	inst.name = "Strasse_%d_%d" % [t.x, t.y]
 	inst.mesh = _mesh(arrays)
 	inst.material_override = mat
