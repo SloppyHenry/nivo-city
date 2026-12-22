@@ -1,5 +1,5 @@
 extends SceneTree
-## Shops in a real single player game: walks to one shop of every kind, opens the menu with E,
+## Shops in a real single player game: walks to one shop of every kind, opens the menu with F,
 ## buys the first good with Enter and closes with Esc. Prints cash, inventory, collection and
 ## hair afterwards.
 ##   godot --path . --resolution 1280x720 --script tools/dev/bilder/laden_shot.gd
@@ -85,7 +85,7 @@ func _visit(kind: String, site: Dictionary) -> void:
 	await _wait(1.5)
 	await _shot(kind + "_1_tuer")
 	var cash: int = _client.state.cash
-	await _keys([KEY_E])
+	await _keys([KEY_F])
 	await _wait(0.6)
 	await _shot(kind + "_2_menue")
 	if kind == "kleidung" or kind == "friseur":
