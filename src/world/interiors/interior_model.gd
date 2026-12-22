@@ -33,10 +33,10 @@ var inside := AABB()
 var floor_height := 3.0
 ## Cabin centers of the elevators (Godot local, y = 0).
 var lifts: Array[Vector3] = []
-## Elevator: cabin and one door wing from the GLB (they sit at the origin there),
-## facing of the cabin door per elevator (toward the nearest room, xz).
-var lift_cab: ArrayMesh = null
-var lift_door: ArrayMesh = null
+## Meshes of an elevator from the GLB (`kabine`, `tuer_l`, `tuer_r`, `anzeige`, `ruf`), the
+## same for all of them; {} if the model has none.
+var lift_parts: Dictionary = {}
+## Facing of the cabin door per elevator (toward the nearest room, xz).
 var lift_facing: Array[Vector3] = []
 ## Inner door leaves ([method InteriorLeaves.read]).
 var leaves: Array[Dictionary] = []
@@ -91,8 +91,7 @@ static func from_scene(
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
-	m.lift_cab = InteriorMesh.part(root, "_kabine_1")
-	m.lift_door = InteriorMesh.part(root, "_lifttuer_e0_1_l")
+	m.lift_parts = InteriorMesh.lift_parts(root)
 	m._face_lifts()
 	if not m._unsplit:
 		m.leaves = InteriorLeaves.read(root)

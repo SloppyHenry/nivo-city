@@ -136,7 +136,8 @@ impl InteriorPlanNative {
     }
 
     /// Plan of apartment `address`, at least `min_size` (width, depth):
-    /// {blocks, roles, lights, rooms: Array of {name, rect: Rect2}, size: Vector3, door_x}.
+    /// {blocks, roles, lights, rooms: Array of {name, rect: Rect2}, size: Vector3, door_x,
+    /// stil, openings: Array of {pos: Vector3, breite, wand}} (doorways between the rooms).
     #[func]
     fn flat(address: GString, min_size: Vector2) -> VarDictionary {
         let Some(a) = wohnung::adresse(&address.to_string()) else {
@@ -174,6 +175,14 @@ impl InteriorPlanNative {
                 .to_variant()
             })
             .collect();
+        let openings: VarArray = g
+            .oeffnungen
+            .iter()
+            .map(|o| {
+                vdict! { "pos" => v3(o.pos), "breite" => o.breite, "wand" => o.wand }.to_variant()
+            })
+            .collect();
+        let zuschnitt = wohnung::zuschnitt(&a);
         vdict! {
             "blocks" => &blocks,
             "roles" => &roles,
@@ -181,6 +190,8 @@ impl InteriorPlanNative {
             "rooms" => &rooms,
             "size" => v3([g.breite, g.hoehe * g.etagen as f64, g.tiefe]),
             "door_x" => g.tuer_x,
+            "openings" => &openings,
+            "stil" => zuschnitt.stil as i64,
             "etagen" => g.etagen as i64,
             "ebene" => g.hoehe,
         }

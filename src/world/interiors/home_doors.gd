@@ -83,7 +83,7 @@ static func add_lift(r: InteriorRoom) -> void:
 	var lift := InteriorLift.new()
 	lift.name = "EigenerAufzug"
 	var out := r.door_outward()
-	lift.build(null, null, -out, 1)
+	lift.build({}, -out, 1)
 	lift.position = r.door_point() + out * InteriorLift.FRONT
 	lift.position.y = r.floor_y(0) - 0.05
 	r.add_child(lift)

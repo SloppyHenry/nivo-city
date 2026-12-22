@@ -1,0 +1,101 @@
+extends "res://tests/test_case.gd"
+## Door leaves, frames and elevator parts inside: authored houses, bought homes, generated ones.
+
+const HOTEL := "bahnhofsviertel/hotel_komet"
+const POST := "oeffentlich/post"
+const FLAT := "hochhaeuser/h@3,4#5.1"
+
+var _nodes: Array[Node] = []
+
+
+func after_each() -> void:
+	for node: Node in _nodes:
+		node.free()
+	_nodes.clear()
+
+
+func _in_tree(node: Node3D) -> Node3D:
+	(Engine.get_main_loop() as SceneTree).root.add_child(node)
+	_nodes.append(node)
+	return node
+
+
+func _model(key: String) -> InteriorModel:
+	var scene := load(BuildingAssets.path(key)) as PackedScene
+	return InteriorModel.from_scene(key, scene, InteriorCatalog.load_file().entry(key))
+
+
+func test_frame_fits_the_opening() -> void:
+	for width: float in [0.9, 1.4, 3.0]:
+		var node := DoorModels.frame(width, 2.45, 0.1)
+		var left := DoorModels.part(node, "_pfosten_l")
+		var right := DoorModels.part(node, "_pfosten_r")
+		assert_almost_eq(right.position.x - left.position.x, width, 0.001)
+		var gap := width
+		for post: MeshInstance3D in [left, right]:
+			var box := post.transform * post.mesh.get_aabb()
+			assert_true(box.position.y < 0.02, "stands on the floor")
+			assert_true(box.end.y > 2.45, "covers the joint at the top")
+			gap = minf(gap, absf(box.end.x if post == left else box.position.x) * 2.0)
+		assert_true(gap > width - 0.15, "the way stays free")
+		node.free()
+
+
+func test_stair_door_shows_its_floor() -> void:
+	var root := _in_tree(Node3D.new())
+	InteriorLeaves.hang(_model(HOTEL), 3, root)
+	var leaf := root.get_node(InteriorLeaves.NODE_NAME + "/hotel_komet_tuer_treppe_e3")
+	var plates := leaf.find_children("*", "Label3D", true, false)
+	assert_eq(plates.size(), 2, "on both sides")
+	for plate: Node in plates:
+		assert_eq((plate as Label3D).text, "3")
+
+
+func test_flat_door_carries_its_number_on_the_hallway_side() -> void:
+	var m := _model(HOTEL)
+	var root := _in_tree(Node3D.new())
+	InteriorLeaves.hang(m, 3, root)
+	for d: Dictionary in FlatDoors.of(m, 3):
+		var id := FlatDoors.node_name("3.%d" % int(d["nr"]))
+		var leaf := root.get_node(InteriorLeaves.NODE_NAME + "/" + id) as InteriorLeaf
+		var plate := leaf.find_children("*", "Label3D", true, false)[0] as Label3D
+		var out := (plate.basis * Vector3.BACK).normalized()
+		assert_true(out.dot(d["rein"]) < -0.9, id)
+
+
+func test_post_office_has_a_room_before_the_stairs() -> void:
+	var names := _model(POST).leaves.map(func(l: Dictionary) -> String: return l["name"])
+	for id: String in ["post_tuer_treppe_e0", "post_tuer_e0_schalter", "post_tuer_e0_sortierung"]:
+		assert_true(names.has(id), id)
+
+
+func test_lift_parts_stay_out_of_the_near_stage() -> void:
+	var root := (load(BuildingAssets.path(HOTEL)) as PackedScene).instantiate() as Node3D
+	var names := InteriorLeaves.names(root)
+	for id: String in ["kabine_1", "lifttuer_e0_1_l", "liftanzeige_1", "liftruf_1"]:
+		assert_true(names.has("hotel_komet_" + id), id)
+	root.free()
+
+
+func test_doors_of_a_bought_flat_open_for_others_too() -> void:
+	var room := _in_tree(InteriorRoom.new()) as InteriorRoom
+	var entry := InteriorFlatModel.entry_for(FLAT, Vector2(9, 9))
+	var m := InteriorFlatModel.for_flat("wohnung:" + FLAT, entry)
+	room.model = m
+	FlatRoomDoors.hang(room)
+	var holder := room.get_node(FlatRoomDoors.NODE_NAME)
+	assert_eq(holder.get_child_count(), (m.plan["openings"] as Array).size())
+	var leaves := holder.find_children("*", "InteriorLeaf", true, false)
+	assert_true(leaves.size() > 0)
+	assert_eq(holder.find_children("*", "CollisionShape3D", true, false).size(), 0, "never block")
+	var leaf := leaves[0] as InteriorLeaf
+	var before := RevolvingDoors.focus
+	RevolvingDoors.focus = Vector3.INF
+	var middle := leaf.to_global(leaf._middle)
+	RevolvingDoors.others = PackedVector3Array([middle + Vector3(0, 0, 1.0)])
+	leaf._process(0.0)
+	assert_true(leaf.is_open)
+	RevolvingDoors.others = PackedVector3Array()
+	leaf._process(0.0)
+	assert_false(leaf.is_open)
+	RevolvingDoors.focus = before

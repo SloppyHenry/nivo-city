@@ -1,15 +1,22 @@
 class_name InteriorLeaves
 extends RefCounted
-## Inner door leaves of an authored building: stairwell doors (`_tuer_treppe_e<n>`) and the
-## doors along the hallways (`_tuer_e<n>_vorn0`, `_tuer_e<n>_hinten_l0`). They are nodes of
+## Inner door leaves of an authored building: stairwell doors (`_tuer_treppe_e<n>`), the
+## doors along the hallways (`_tuer_e<n>_vorn0`, `_tuer_e<n>_hinten_l0`) and those between
+## the rooms of public buildings (`_tuer_e<n>_saal`, `_schalter`, …). They are nodes of
 ## their own in the model; [InteriorRoom] hangs those of its floor as [InteriorLeaf], the
 ## city's near stage leaves them out.
 
-const PATTERN := "_tuer_(?:treppe_e(\\d+)|e(\\d+)_(?:vorn\\d+|hinten_[lr]\\d+))$"
+const PATTERN := (
+	"_tuer_(?:treppe_e(\\d+)|e(\\d+)_(?:vorn\\d+|hinten_[lr]\\d+|haupt|saal|schalter|sortierung"
+	+ "|gericht|wache|halle|ambulanz|notaufnahme))$"
+)
+## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
+const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
 static var _pattern := RegEx.create_from_string(PATTERN)
+static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
 
 
 ## All inner leaves below [param root]:
@@ -35,17 +42,21 @@ static func read(root: Node3D) -> Array[Dictionary]:
 					"mitte": Vector3(center.x, 0.0, center.z),
 					"winkel": deg_to_rad(angle),
 					"mesh": mi.mesh,
+					"schild": DoorModels.plate_of(mi),
 				}
 			)
 		)
 	return out
 
 
-## Names of the inner leaves below [param root] (kept out of the near stage).
+## Names of the inner leaves and elevator parts below [param root] (kept out of the near stage).
 static func names(root: Node3D) -> PackedStringArray:
 	var out := PackedStringArray()
 	for d: Dictionary in read(root):
 		out.append(d["name"])
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		if _lift_pattern.search(node.name) != null:
+			out.append(String(node.name))
 	return out
 
 
