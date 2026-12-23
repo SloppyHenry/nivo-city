@@ -40,7 +40,7 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
 	var front := v.xf * Vector3(0.0, 0.0, -14.0)
 	_put(front, v)
-	_look(v.xf * Vector3(6.0, 4.0, -19.0), v.xf * Vector3(0.0, 2.2, 0.0))
+	_look(v.xf * Vector3(4.5, 2.6, -12.5), v.xf * Vector3(-0.5, 2.4, 0.0))
 	await _wait(3.5)
 	await _shot(label + "_aussen")
 	await _measure(label + " aussen")
@@ -56,8 +56,9 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 	await _enter(v)
 	var mid := box.get_center()
 	for k: int in 2:
-		var corner := box.position if k == 0 else box.end
-		var eye := Vector3(corner.x, box.position.y + 2.2, corner.z)
+		# Both from the street side; the back corners are store rooms and toilets.
+		var x := box.position.x if k == 0 else box.end.x
+		var eye := Vector3(x, box.position.y + 2.2, box.position.z)
 		_look(v.xf * eye, v.xf * Vector3(mid.x, box.position.y + 0.8, mid.z))
 		await _wait(2.5)
 		await _shot("%s_innen_%d" % [label, k])
