@@ -49,18 +49,23 @@ func _car_round() -> void:
 	await _shot("1_nach_ausstieg")
 
 
-## After the car: a shop door still answers F.
+## After the car: a vending machine still answers F.
 func _shop_after_car() -> void:
 	var spot := get_tree().current_scene.find_child("*", true, false)
 	for n: Node in get_tree().current_scene.find_children("*", "ShopSpot", true, false):
 		spot = n
 	var shop := spot as ShopSpot
-	if shop == null or shop.map == null or shop.map.sites.is_empty():
+	if shop == null or shop.map == null:
 		print("  (kein Laden in der Karte)")
 		return
 	var me := _modes.spot()
-	var best: Dictionary = shop.map.sites[0]
-	for s: Dictionary in shop.map.sites:
+	var is_machine := func(s: Dictionary) -> bool: return str(s["art"]) == ShopRules.VENDING
+	var machines := shop.map.sites.filter(is_machine)
+	if machines.is_empty():
+		print("  (kein Automat in der Karte)")
+		return
+	var best: Dictionary = machines[0]
+	for s: Dictionary in machines:
 		if (
 			Vector2(float(s["x"]), float(s["z"])).distance_to(me)
 			< Vector2(float(best["x"]), float(best["z"])).distance_to(me)
@@ -70,14 +75,12 @@ func _shop_after_car() -> void:
 	await _wait(1.0)
 	_report("am Laden")
 	_check(not shop.nearest().is_empty(), "nach dem Auto: Laden erkannt")
-	_check(_prompt("ShopPrompt"), "Laden-Hinweis als Tastenkappe sichtbar")
+	_check(_prompt("KartenHinweis"), "Laden-Hinweis als Tastenkappe sichtbar")
 	await _shot("2_laden_hinweis")
 	await _key(KEY_F)
 	await _wait(0.8)
-	var open := shop.get("_ui") != null or shop.get("_furniture") != null
-	_check(open, "F öffnet den Laden")
-	shop.close_menu()
-	await _wait(0.5)
+	var card := (get_tree().current_scene.get_node("Bestellkarte") as ShopOrder).card
+	_check(card.visible, "Karte des Automaten sichtbar")
 
 
 ## Space: the body rises about half a metre and lands.

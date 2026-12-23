@@ -58,6 +58,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_modes = modes
 	streamer.name = "Innenraeume"
 	streamer.loader.catalog = InteriorCatalog.load_file()
+	StoreRooms.fix_doors(streamer.loader.catalog)
 	scene.add_child(streamer)
 	streamer.lift_arrived.connect(func(_s: int, _f: int) -> void: _close_panel())
 	home.name = "Wohnung"

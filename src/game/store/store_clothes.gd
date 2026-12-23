@@ -1,0 +1,52 @@
+class_name StoreClothes
+extends RefCounted
+## Clothes on the rail and shoes on the shelf as simple shapes. Clothes hang from their
+## origin, shoes and small pieces stand on it; front −Z.
+
+const HANGER := 0.06
+## Slots of the figure that do not hang.
+const STANDING: PackedStringArray = ["schuhe", "accessoire", "kopf", "frisur"]
+
+
+## Mesh for a piece of the slot [param part] (`teil` in the catalog) in [param c].
+static func mesh_of(part: String, c: Color) -> Mesh:
+	var m := StoreMesh.new()
+	match part:
+		"schuhe":
+			for x: float in [-0.055, 0.055]:
+				m.taper(Vector3(x, 0.05, 0.02), Vector3(0.085, 0.09, 0.2), 0.6, c)
+				m.box(Vector3(x, 0.01, 0.0), Vector3(0.09, 0.02, 0.26), NeonPalette.SNOW)
+				m.box(Vector3(x, 0.035, -0.09), Vector3(0.08, 0.04, 0.08), c)
+		"accessoire", "kopf":
+			m.ball(Vector3(0, 0.07, 0), Vector3(0.2, 0.14, 0.2), c)
+			m.box(Vector3(0, 0.03, -0.11), Vector3(0.16, 0.015, 0.1), c.darkened(0.2))
+		"hose":
+			_hanger(m)
+			for x: float in [-0.085, 0.085]:
+				m.taper(Vector3(x, -0.48, 0), Vector3(0.13, 0.7, 0.05), 1.15, c)
+			m.box(Vector3(0, -0.12, 0), Vector3(0.32, 0.08, 0.055), c.darkened(0.2))
+		"outfit":
+			_hanger(m)
+			_top(m, c, 0.46)
+			for x: float in [-0.075, 0.075]:
+				m.box(Vector3(x, -0.82, 0), Vector3(0.12, 0.5, 0.045), c.darkened(0.25))
+		"jacke":
+			_hanger(m)
+			_top(m, c, 0.62)
+			m.box(Vector3(0, -0.36, -0.035), Vector3(0.025, 0.5, 0.01), NeonPalette.METAL)
+		_:
+			_hanger(m)
+			_top(m, c, 0.5)
+	return m.build()
+
+
+static func _hanger(m: StoreMesh) -> void:
+	m.box(Vector3(0, -0.01, 0), Vector3(0.012, HANGER, 0.012), NeonPalette.METAL)
+
+
+## Body with shoulders and sleeves, [param length] long.
+static func _top(m: StoreMesh, c: Color, length: float) -> void:
+	m.taper(Vector3(0, -HANGER - length * 0.5, 0), Vector3(0.4, length, 0.06), 0.9, c)
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(side * 0.22, -HANGER - 0.2, 0)
+		m.box(at, Vector3(0.09, 0.36, 0.05), c.darkened(0.12))

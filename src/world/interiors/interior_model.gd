@@ -93,8 +93,21 @@ static func from_scene(
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
 	root.free()
-	m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
+	if not m._clear_shop():
+		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
+
+
+## A house with a sales room is furnished by its shop ([StoreView]): the shelves baked into
+## the model go. False for all other houses.
+func _clear_shop() -> bool:
+	var box := StoreRooms.cleared(key)
+	if not box.has_volume():
+		return false
+	for list: Array in [_inner_s] + _extra_s:
+		for surf: Array in list:
+			surf[0] = InteriorSliceRust.clear(surf[0], box)
+	return true
 
 
 ## Special location with a fade (prison, court, apartment) instead of seamless.
