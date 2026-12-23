@@ -35,6 +35,7 @@ static func names(label: String) -> PackedStringArray:
 		label + MITTE,
 		label + DREHTUER,
 		label + TUEREN,
+		label + StreetPrints.SUFFIX,
 		label + HouseOccluder.SUFFIX
 	]
 
@@ -80,6 +81,9 @@ static func add(
 	if not Engine.is_editor_hint():
 		_add_doors(city, label + DREHTUER, key, xfs)
 		_add_leaves(city, label + TUEREN, key, xfs)
+		var prints := StreetPrints.batch(label, key, xfs)
+		if prints != null:
+			city.add_child(prints)
 		# Through the open gate of a station one looks into the hall.
 		var solid := StationCars.gate_names(key).is_empty()
 		var occluder := HouseOccluder.of(label, key, xfs) if solid else null
