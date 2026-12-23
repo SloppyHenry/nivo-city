@@ -152,7 +152,7 @@ func _build_props() -> void:
 	var out := _room.door_outward()
 	var wall := _wall_spot(out)
 	# The notice hangs on the door wall, the basket stands below it: both off the walkway.
-	_notice = PetProps.notice(NOTICE_SIZE, true)
+	_notice = PetProps.notice()
 	_props.add_child(_notice)
 	_notice.position = wall + Vector3.UP * NOTICE_HEIGHT
 	_notice.basis = Basis.looking_at(out, Vector3.UP)

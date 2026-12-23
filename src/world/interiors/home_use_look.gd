@@ -71,7 +71,11 @@ static func _screen(node: Node3D, on: bool) -> void:
 
 ## Lying on the back on a bed: lifted onto the mattress.
 const LYING_LIFT := 0.62
-## Seat height (m) by the first word found in the piece id; [constant SEAT_DEFAULT] otherwise.
+## A lying figure: its middle above the mattress and its feet from the middle of the bed (m).
+const LYING_BACK := 0.12
+const LYING_FEET := 0.85
+## Models without a [SeatPoint]: seat height (m) by the first word found in the piece id;
+## [constant SEAT_DEFAULT] otherwise.
 const SEAT_HEIGHTS: Array = [
 	["barhocker", 0.74],
 	["hocker", 0.46],
@@ -86,6 +90,8 @@ const SEAT_HEIGHTS: Array = [
 const SEAT_DEFAULT := 0.45
 ## The knees reach this far (m) past the seat's front edge.
 const KNEE_CLEAR := 0.06
+## Sliding forward, the hips stay this far (m) behind the edge.
+const HIPS_ON := 0.1
 ## The hips keep this far (m) from the back edge (the back rest).
 const BACK_REST := 0.14
 ## ... and stay within this share of the half depth in front of the centre.
@@ -101,19 +107,54 @@ static func pose(body: Node3D, kind: String, piece: Node3D) -> void:
 		return
 	var avatar := body as Avatar
 	var lying := kind == "schlafen"
-	body.rotation.x = -PI * 0.5 if lying else 0.0
+	body.rotation = Vector3(-PI * 0.5 if lying else 0.0, 0.0, 0.0)
 	body.position = Vector3.ZERO
 	if lying:
-		body.position = Vector3(0.0, minf(_top(piece), LYING_LIFT) if piece != null else 0.0, 0.85)
+		body.position = _lying_offset(piece)
 	elif kind == "sitzen" and avatar != null and piece != null:
-		body.position = seat_offset(avatar, teil_of(piece))
+		body.transform = seat_place(avatar, piece)
 	if avatar != null and avatar.motion != null:
 		avatar.motion.set_sitting(kind == "sitzen")
 
 
-## Body offset (figure-local) that puts the hips of the seated end pose onto the seat of
-## catalogue piece [param teil]; the figure itself stands at the piece centre facing out.
-static func seat_offset(avatar: Avatar, teil: String) -> Vector3:
+## Body offset (figure-local) of a figure lying on [param piece], its head at the head end.
+static func _lying_offset(piece: Node3D) -> Vector3:
+	if piece == null:
+		return Vector3(0.0, 0.0, LYING_FEET)
+	var at := SeatPoint.of(piece, teil_of(piece), SeatPoint.BED)
+	if at == Vector3.INF:
+		return Vector3(0.0, minf(_top(piece), LYING_LIFT), LYING_FEET)
+	return Vector3(-at.x, at.y + LYING_BACK, LYING_FEET - at.z)
+
+
+## Place of the body (figure-local) with the hips of the seated end pose on the seat of
+## [param piece]; the figure itself stands at the piece centre facing out. It slides forward
+## until the knees clear the cushion; on a lounger it sits sideways.
+static func seat_place(avatar: Avatar, piece: Node3D) -> Transform3D:
+	var teil := teil_of(piece)
+	var at := SeatPoint.of(piece, teil, SeatPoint.SEAT)
+	if at == Vector3.INF:
+		return _placed(avatar, Basis.IDENTITY, _table_offset(avatar, teil))
+	var edge := SeatPoint.edge(piece, teil, at, Vector3.FORWARD)
+	var turn := Basis.IDENTITY
+	if is_inf(edge):
+		edge = SeatPoint.edge(piece, teil, at, Vector3.LEFT)
+		turn = Basis(Vector3.UP, PI * 0.5)
+	var slide := 0.0
+	if not is_inf(edge):
+		slide = clampf(
+			edge + KNEE_CLEAR - SitFit.knee_reach(avatar), 0.0, maxf(edge - HIPS_ON, 0.0)
+		)
+	var seat := Vector3(-at.x, 0.0, -at.z)
+	return _placed(avatar, turn, seat + turn * SitFit.offset(avatar, at.y, slide))
+
+
+static func _placed(avatar: Avatar, turn: Basis, at: Vector3) -> Transform3D:
+	return Transform3D(turn.scaled(avatar.scale), at)
+
+
+## Offset for models without a seat point, from the height table and the footprint.
+static func _table_offset(avatar: Avatar, teil: String) -> Vector3:
 	# The figure faces the piece's front (-z), so its +z is the piece's -z: the front edge is
 	# at +depth/2 here. The knees go just past it (the shins hang in front, not through the
 	# cushion), but the hips never into the back rest.

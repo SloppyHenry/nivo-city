@@ -2442,6 +2442,24 @@
       "sha256": "d69c647a74ff0cf912c66c8bdb56f4c670224b98f2d35c7aab6115868ef86544",
       "source_package": "neonpixel-moebel"
     },
+    "innen/tierecke/tierheim_schild.glb": {
+      "file": "tierheim_schild.glb",
+      "group": "innen/tierecke",
+      "sha256": "1472b9e8dcf39f67b8cfd638d448353174009cc1c7f66ef62aa8230438ddb584",
+      "source_package": "neonpixel-tierecke"
+    },
+    "innen/tierecke/tierkoerbchen.glb": {
+      "file": "tierkoerbchen.glb",
+      "group": "innen/tierecke",
+      "sha256": "3f6210f96f01ecc07798d4d1ff54434b512a8184b012c56ba649f2ac487fb685",
+      "source_package": "neonpixel-tierecke"
+    },
+    "innen/tierecke/tiernapf.glb": {
+      "file": "tiernapf.glb",
+      "group": "innen/tierecke",
+      "sha256": "c80dd8146888a5070b0b222c96e41154d0e4b36400819e73b12f67c8221ecb5b",
+      "source_package": "neonpixel-tierecke"
+    },
     "innen/tueren/aufzugkabine.glb": {
       "file": "aufzugkabine.glb",
       "group": "innen/tueren",
@@ -2547,13 +2565,13 @@
     "innen/wohnungsmoebel/barhocker.glb": {
       "file": "barhocker.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "5af6ba90e9cf29b3cc6b363fd6be69dff59613ae2c632ed6b38538274009d379",
+      "sha256": "03b5b8e6f6819d4325d016c48c9a2ff112239ac692abc4fdd02f24620ab08305",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/barhocker_helix_neon.glb": {
       "file": "barhocker_helix_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "615cf5aaf4834854b187ca033822164b8cb9a3852320ea9a28a755cc68be7d61",
+      "sha256": "21afe901d2d242295cc531ab6f3de9dfbb0d3ce68810eb5fdff1e9f2c30a1015",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/beistelltisch_rund.glb": {
@@ -2565,37 +2583,37 @@
     "innen/wohnungsmoebel/bett_doppel.glb": {
       "file": "bett_doppel.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "8f9479840c0e0dc23fe94176e5a6edd308c22082ab54c6397698f863345f409d",
+      "sha256": "d4bd93bed57d24c705f728dfbbd255aade1a241992120e3b4674bbb57b78dc0c",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bett_einzel.glb": {
       "file": "bett_einzel.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "17cd345b5956973bd410a54301ee08643e5141431b33a032d6fe7bfe61b89bd3",
+      "sha256": "bf3e0a08e8ac03cf5221202aae0f536d55d1c7b9b9875969e604173c824cbc41",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bett_kapsel_neon.glb": {
       "file": "bett_kapsel_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "4c19518e98381e939038496f205424ec53e2bf21c86ce0d3aa3346f714acffae",
+      "sha256": "6763f7787d5dc3801f3d614d9ff889ddb428693b271dd1bfcee20d061a4a4a04",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bett_luxus.glb": {
       "file": "bett_luxus.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "f5cd2f5db4e01433d457eabe749e63727f204325d904e1a926104b97fec76f2a",
+      "sha256": "f7685fe7b9f74629f58d602cb460ef02ab386996d4b52b7c9d177b10d6c20a31",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bett_rund_neon.glb": {
       "file": "bett_rund_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "0ab5468dcd096cd1451ae0a6270de9fde2a38433908802984165f82d319966cf",
+      "sha256": "5c074b49d4b4d369b56e99b7819ba26df1bff885a93ec5b10a8e085e8c63d1dc",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bett_schrott.glb": {
       "file": "bett_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "42a307b3bee173c432af6f2de4d9f5fd9bed836408ab0d9198ecf78cad265307",
+      "sha256": "40943496fd7b9020c5110404b7a14dd42d7173a12205931482b2bd41567b20e2",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bild_poster_neon.glb": {
@@ -2637,7 +2655,7 @@
     "innen/wohnungsmoebel/buerostuhl_einfach.glb": {
       "file": "buerostuhl_einfach.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "fe31d0acc37123dab4dc4b91a0320f8e9b83e628d5002f7a7e51733163b8c296",
+      "sha256": "66751bdbb6500aae4d741ca26562f16e02134726a7b97182601aeda8b6ff5af5",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/cafetisch_hoch.glb": {
@@ -2763,7 +2781,7 @@
     "innen/wohnungsmoebel/gaming_stuhl_neon.glb": {
       "file": "gaming_stuhl_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "3d19695acb6743a566e56ec45170e2975a786080979e8ea1d6bc16a1314ace40",
+      "sha256": "9e0da8fe4cd0b443339e7c0d53c8bc64a71e9d93f3f64b25017733a47eb6fbe3",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/garderobe_staender.glb": {
@@ -2823,7 +2841,7 @@
     "innen/wohnungsmoebel/hochbett.glb": {
       "file": "hochbett.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "69d9254ef44e2d45b3ec95b4f21b9a36b1b1ee2dfb0d4738720fbcda1d82758c",
+      "sha256": "45483ab28611cc9b835e8ec166f41aaf83e9686f19b0fecfdaa5747aaf9cd2f1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/holo_projektor_tisch.glb": {
@@ -3033,7 +3051,7 @@
     "innen/wohnungsmoebel/liege_schwebe_neon.glb": {
       "file": "liege_schwebe_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "bc5fa0f003e4e0f52c4269a9e3c1f330ba8edaca7e37266ee0e4fe1fede0c755",
+      "sha256": "deb688ebf789992caa551b63c3183be2bc0659df9ffcfa52ce755853384891c1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/mikrowelle_neon.glb": {
@@ -3363,19 +3381,19 @@
     "innen/wohnungsmoebel/sessel_blau.glb": {
       "file": "sessel_blau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "dc084b095842e356e4d00b9fe6b2aed0baae886f3c0e3d8ea3390cb68797dc74",
+      "sha256": "a3c159a9cc5a958aa7f02ab89e1159e05d50aaf7106568ef4437e241a6b1153c",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sessel_egg_pod.glb": {
       "file": "sessel_egg_pod.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "e057f6a141c0baff38c781f2e349282d05e3682022ced5cabeb23d990739862b",
+      "sha256": "422c9dadb2249c8e7745de3e4df9b8b06004aee7393f69af1da5ad5023813ff9",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sessel_grau.glb": {
       "file": "sessel_grau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "b35a2a8f558a86a9d50ebfe34788398359d12934f2c4df79a3b1805b53f1048b",
+      "sha256": "bcc6e84e5652bd49bc221bb5f3840dd487af297d48652804b0fc5948751b5655",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sideboard_lang.glb": {
@@ -3387,55 +3405,55 @@
     "innen/wohnungsmoebel/sofa_2sitzer_blau.glb": {
       "file": "sofa_2sitzer_blau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "942d4a0f128230d7e55e511238edb25cda5d65b923f98e77a36bfc8f77e1450c",
+      "sha256": "a19d360801081e387ce044c97576fbccd3c9dc27dea871aeabdaae71161149df",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_2sitzer_senf.glb": {
       "file": "sofa_2sitzer_senf.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "6db6d8721b36798561145bbb119fa4071666c1c0c601596a67c791168af6037e",
+      "sha256": "f5fe1c2d822f49265e1cc415fb082086e52f0bb557ec66a2d1627130bead3584",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_grau.glb": {
       "file": "sofa_3sitzer_grau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "6964fb1c44f072fe31e8863da40ebe71f11e931d7b8dfd68a6958ce34fe0470b",
+      "sha256": "8d75d089255dc068abbf48f6b3c7e6f01706aa00e8fb908b0a9039674721cc29",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_terrakotta.glb": {
       "file": "sofa_3sitzer_terrakotta.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "06d479d76b9e711d3f01727b6cd35c52b555a641c4417bbb23f9c25e00e0ecf6",
+      "sha256": "c7a85d3bb90952fc664604897c699a539ce0ce287e7b0381f8f7b13a5356b766",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_l_grau.glb": {
       "file": "sofa_l_grau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "2589dd24e13fd19bef767cbdc9ca3b4e45d43708fb4c727c8735c9fa15ca0abb",
+      "sha256": "670836e060aa55e0b660a1bdb57c672fb27f13834dcdae0bda0c63da786d5fdd",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_l_gruen.glb": {
       "file": "sofa_l_gruen.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "55d8763ce2c74be7572fe34d5ba7bd8f435ed478ae475b5651393a0b00e4c974",
+      "sha256": "dedea13fba3bb1a2505b023d2f5d31203ec7a0bf12a8615625b1fcffeab49918",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_luxus_lounge.glb": {
       "file": "sofa_luxus_lounge.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "e23633f76896dd142d3341bea715f26dd0a8b99cd1a59b692e8599e620326980",
+      "sha256": "3a1ab402c3ea80bf98a0e84aa261e0a10e4d8346b34f3d40c8c6f097d7c47dcc",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_schrott.glb": {
       "file": "sofa_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "6a891feae18cf0437e4014ad1d7e7b4c46406c0e4a5c2f1c953b21215701f0cc",
+      "sha256": "94c2be0ccb203085767440fc9e2c61a8c35b5e8728e15ad599a693f4c775c038",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_welle_neon.glb": {
       "file": "sofa_welle_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "f259f9737ee3aa606a66d65c4d1fc84a7a9f6a23bba8f24d4ef015cec6dc2498",
+      "sha256": "69ae05c99f5bb6a08e474a631d28c028c0a99c67eb1ad93d899721e345cc16f6",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/spiegel_schrott.glb": {
@@ -3489,25 +3507,25 @@
     "innen/wohnungsmoebel/stuhl_holz.glb": {
       "file": "stuhl_holz.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "42e98d13359c23ab8d5665ecfbc8a61326686276907cbeb4d39d93f5768ee626",
+      "sha256": "c76ec39a69b97cfa146ef396709bc98ca18445f75fe40202314b986ab13723a5",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/stuhl_polster.glb": {
       "file": "stuhl_polster.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "3265d6df1cd19cbfbf1196e9056f4db31a829ae7ea64e6b4ceae2ac23ebf22a9",
+      "sha256": "a15849e1003067688f3ab982240b6126d40eaf11bc792ed33786f56ef8c9ea6e",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/stuhl_schrott.glb": {
       "file": "stuhl_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "6c06e2f90d6c431c67dbb01800db1896abd96b4eb49b4dc237ada5f333428d57",
+      "sha256": "e1d732d9c2f160db1d91c9f21717ce4f1cae076ad2b0da7d420bf928da09e023",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/stuhl_tulpe_neon.glb": {
       "file": "stuhl_tulpe_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "0fb921563b07bdd9eefcb93aa00ba4b323ff96c90631610cde2fb6578a852a8c",
+      "sha256": "03c3b72193a97145741e0941f96a2a864028e14bd3585a3c6ece9d52c7bdb252",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/teppich_rot.glb": {
@@ -3561,19 +3579,19 @@
     "innen/wohnungsmoebel/toilette_modern.glb": {
       "file": "toilette_modern.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "0d53b93b0ab5fe0d0057efca07becbf0118e539087949889c0b7e1a671d2ad87",
+      "sha256": "f84e3f70adc470eb2cd0f41630d9a7922ff294af8e22aff5cdbd821c5a4646f2",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/toilette_schrott.glb": {
       "file": "toilette_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "4bd8cabd2177efc1f0bd55f191fcb65c162768728c719eaf53d389fc4aa183c1",
+      "sha256": "c2b24a1bd1756192803ce47e22697418a8e60a1d72c971b961d130d0d684855c",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/toilette_spuelkasten.glb": {
       "file": "toilette_spuelkasten.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "2dc3d92c462d768ab30369cb7f86fa73985cf832981c39ba30b551c09c2e9110",
+      "sha256": "16ae3762f27f163424589c7d97de339370d5bd750ac78c9916793a1f603efdd2",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/tuer_doppel.glb": {
@@ -7758,6 +7776,18 @@
       "group": "wahrzeichen",
       "sha256": "b23428ed259fb9105b86223d0fa2cdd582f3c38f1303cc96960a0be2c14ccc05",
       "source_package": "neonpixel-wahrzeichen"
+    },
+    "waren/leine.glb": {
+      "file": "leine.glb",
+      "group": "waren",
+      "sha256": "64f391db2c5ae2846c9ab6e68e92e3d37397714e009cf0d9803b903da628e39c",
+      "source_package": "neonpixel-waren"
+    },
+    "waren/pommes.glb": {
+      "file": "pommes.glb",
+      "group": "waren",
+      "sha256": "a913dd3ebfe59fe1c391a253321ab163a03270449e243262e419d08679963882",
+      "source_package": "neonpixel-waren"
     },
     "weltwahrzeichen/himmelsspindel.glb": {
       "file": "himmelsspindel.glb",
