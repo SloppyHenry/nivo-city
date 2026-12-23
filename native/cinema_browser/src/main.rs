@@ -16,6 +16,7 @@ mod mac;
 mod output;
 mod page;
 mod pipe;
+#[allow(dead_code)] // the game also reads links
 #[path = "../../rust/src/cinema/video_id.rs"]
 mod video_id;
 // Shared with the game, which uses the other half of it.
