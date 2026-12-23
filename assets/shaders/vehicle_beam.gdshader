@@ -6,6 +6,9 @@ shader_type spatial;
 // fog_disabled: fog on an additive plane would show the whole plane as a box.
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
 
+// 0 = straight falloff with a visible rim, 1 = runs out softly.
+uniform float soft = 0.0;
+
 varying float energy;
 varying float opacity;
 
@@ -20,6 +23,7 @@ void vertex() {
 
 void fragment() {
 	float d = clamp(length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);
-	float fade = clamp(1.0 - 1.3 * d, 0.0, 1.0);
+	float round_edge = (1.0 - d * d) * (1.0 - d * d) * (1.0 - 0.45 * d);
+	float fade = mix(clamp(1.0 - 1.3 * d, 0.0, 1.0), round_edge, soft);
 	ALBEDO = srgb_to_linear(COLOR.rgb) * fade * opacity * energy;
 }
