@@ -13,7 +13,9 @@ const SCHNEE := "_schnee"
 ## Plant groups: per tile and model ([constant PLANT_TILE] m) a near and a far MultiMesh, no
 ## shadow or mid node, snow cushions ([SnowCaps]) on the near stage; drawn up to this
 ## distance (m, plus the tile spread).
-const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
+const PLANT_END := {
+	"baeume": 1100.0, "buesche": 450.0, "pflanzen": 450.0, "blumen": 260.0, "gras": 260.0
+}
 ## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
 const PLANT_TILE := 240.0
 ## Edge length (m) of the parts of a tile's near stage.

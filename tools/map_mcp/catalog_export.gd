@@ -129,7 +129,7 @@ static func _plants() -> Dictionary:
 		"presets": presets,
 		"tabs": tabs,
 		"labels": labels,
-		"aliases": TreeModels.REPLACED.duplicate(),
+		"aliases": TreeModels.REPLACED.merged(PropModels.REPLACED),
 	}
 
 

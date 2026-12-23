@@ -113,13 +113,14 @@ const REPLACED: Dictionary = {
 
 ## Current key for [param key] (old tree keys map to their macro-voxel successor).
 static func current(key: String) -> String:
-	return String(REPLACED.get(key, key))
+	var now := String(REPLACED.get(key, key))
+	return String(PropModels.REPLACED.get(now, now))
 
 
 ## True if [param key] belongs in an editor catalog: no replaced old tree and
 ## no snow stage other than `_s0`.
 static func offered(key: String) -> bool:
-	if REPLACED.has(key):
+	if REPLACED.has(key) or PropModels.REPLACED.has(key) or PropModels.RETIRED.has(key):
 		return false
 	var n := key.length()
 	return not (n > 3 and key[n - 3] == "_" and key[n - 2] == "s" and key[n - 1] in "123")

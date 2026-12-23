@@ -32,10 +32,25 @@ const BLOCKS: Array[String] = [
 	"park/brunnen",
 	"park/picknicktisch",
 	"bruecke/fuss",
+	"props/parkbank_klassisch_neon",
+	"props/muelleimer_stadt_neon",
+	"props/hydrant_neon",
+	"props/stromkasten_neon",
+	"props/bushaltestelle_neon",
+	"props/litfasssaeule_neon",
+	"props/steinmauer_gerade",
+	"props/fels_gross",
+	"pflanzen/hecke_gerade",
 ]
 ## Things one walks over.
 const FLAT: Array[String] = [
-	"strasse/gully", "strasse/gehweg_platte", "strasse/strasse_gerade", "strasse/kreuzung"
+	"strasse/gully",
+	"strasse/gehweg_platte",
+	"strasse/strasse_gerade",
+	"strasse/kreuzung",
+	"props/trittsteine_flach",
+	"props/stein_wegsegment",
+	"props/kiesel_fleck",
 ]
 
 

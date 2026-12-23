@@ -1,7 +1,7 @@
 class_name FrontYardPlanner
 extends RefCounted
 ## Front yards: in front of buildings with a setback ([member GlbPlacement.setback])
-## stand one to three plants from the buesche, blumen and gras packages,
+## stand one to three plants from the pflanzen, blumen and gras packages,
 ## centered in the strip between facade and sidewalk. Pure: data only.
 
 ## Smallest setback from which a front yard is created (m).
@@ -9,16 +9,18 @@ const MIN_SETBACK := 1.6
 ## Spacing of the plants along the facade (m).
 const SPACING := 4.0
 const MODELS: Array = [
-	"buesche/hortensie_s0",
-	"buesche/kugelbusch_s0",
-	"buesche/flieder_s0",
-	"buesche/buchs_kugel_s0",
+	"pflanzen/busch_blueten",
+	"pflanzen/busch_rund",
+	"pflanzen/busch_beeren",
+	"pflanzen/formschnitt_kugel",
+	"pflanzen/formschnitt_kugel_neon",
 	"blumen/beet_rund_s0",
 	"blumen/rosen_s0",
-	"blumen/margeriten_s0",
+	"pflanzen/wildblumen",
+	"pflanzen/lavendel",
 	"blumen/pflanzkuebel_s0",
 	"gras/gras_bueschel_gruen",
-	"gras/ziergras_s0",
+	"pflanzen/wildgras_hoch",
 ]
 
 
