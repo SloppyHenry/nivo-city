@@ -4,6 +4,8 @@ extends Node3D
 ## sounds with slight pitch variation.
 
 const DURATION := 0.24
+## The ring around something the AI built stays longer and is silent ([method glow]).
+const GLOW_DURATION := 0.9
 
 var _pulses: Array[Dictionary] = []
 var _place_sound: AudioStream
@@ -25,6 +27,19 @@ func _ready() -> void:
 func pulse(
 	pos: Vector2, color: Color = NeonPalette.NEON_CYAN, radius: float = 7.0, demolish: bool = false
 ) -> void:
+	_ring(Vector3(pos.x, 0.55, pos.y), color, radius, DURATION)
+	if _player != null and is_inside_tree():
+		_player.stream = _demolish_sound if demolish else _place_sound
+		_player.pitch_scale = _rng.randf_range(0.94, 1.08)
+		_player.play()
+
+
+## A slow ring without a sound at [param pos].
+func glow(pos: Vector3, radius: float, color: Color = NeonPalette.NEON_CYAN) -> void:
+	_ring(pos, color, radius, GLOW_DURATION)
+
+
+func _ring(pos: Vector3, color: Color, radius: float, time: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _ring_mesh(1.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -34,14 +49,13 @@ func pulse(
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_color = color
 	mi.material_override = mat
-	mi.position = Vector3(pos.x, 0.55, pos.y)
+	mi.position = pos
 	mi.scale = Vector3(0.4, 1.0, 0.4)
 	add_child(mi)
-	_pulses.append({"node": mi, "mat": mat, "color": color, "target": maxf(2.0, radius), "t": 0.0})
-	if _player != null and is_inside_tree():
-		_player.stream = _demolish_sound if demolish else _place_sound
-		_player.pitch_scale = _rng.randf_range(0.94, 1.08)
-		_player.play()
+	var target := maxf(2.0, radius)
+	_pulses.append(
+		{"node": mi, "mat": mat, "color": color, "target": target, "t": 0.0, "time": time}
+	)
 
 
 func _process(delta: float) -> void:
@@ -49,7 +63,7 @@ func _process(delta: float) -> void:
 	while i >= 0:
 		var p: Dictionary = _pulses[i]
 		p["t"] = float(p["t"]) + delta
-		var u := clampf(float(p["t"]) / DURATION, 0.0, 1.0)
+		var u := clampf(float(p["t"]) / float(p["time"]), 0.0, 1.0)
 		var mi := p["node"] as MeshInstance3D
 		if u >= 1.0:
 			mi.queue_free()

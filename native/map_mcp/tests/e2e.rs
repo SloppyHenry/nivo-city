@@ -285,7 +285,7 @@ fn the_editor_has_words_for_every_tool() {
     let mut c = Client::start(&temp("words"));
     let tools = c.request("tools/list", json!({}));
     let files = ["catalog", "map_list", "map_create", "map_copy", "map_set"];
-    for t in tools["result"]["tools"].as_array().expect("tools") {
+    for t in tools["tools"].as_array().expect("tools") {
         let name = t["name"].as_str().expect("name");
         let known = files.contains(&name) || words.contains(&format!("\"{name}\": "));
         assert!(known, "{name} is missing in map_live_words.gd");

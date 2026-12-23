@@ -89,6 +89,7 @@ static func dock(m: BuildMode) -> void:
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(toggle_light.bind(m))
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
+	MapLiveControls.attach(m)
 	_green_cards(m)
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
@@ -222,7 +223,7 @@ static func map_action(m: BuildMode, key: String) -> void:
 	elif key == "here":
 		play_here(m)
 	elif key == "live":
-		m.dock.set_status(MapLive.toggle(m))
+		m.maps.open_live()
 	elif key == "weather":
 		m.dock.set_status(BuildCalm.toggle_weather(m))
 	elif key == "publish":

@@ -51,13 +51,19 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 |---|---|
 | Maps | `map_list`, `map_create`, `map_copy`, `map_open`, `map_save`, `map_undo` (also redo), `map_set` |
 | Look | `catalog`, `map_overview`, `map_region`, `terrain_profile`, `street_network`, `map_check`, `map_preview` (PNG) |
-| Terrain, water | `terrain_generate`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `water_remove` |
-| Streets | `street_add`, `street_grid`, `street_remove` |
-| Things | `houses_place`, `houses_along_street`, `plants_place`, `plants_scatter`, `green_area_add`, `items_remove` |
-| Places | `stop_add`, `player_start_set`, `zone_add`, `place_add` |
+| Terrain, water | `terrain_generate`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `shore_wall`, `harbour_basin`, `dam`, `waterfall`, `water_remove` |
+| Streets | `street_add`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
+| Things | `houses_place`, `houses_along_street`, `zone_fill`, `plants_place`, `plants_scatter`, `plants_grow`, `green_area_add`, `furniture_place`, `furniture_along_street` |
+| Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add` |
+| Change | `items_change` (move, turn, rename, retype any placed thing), `items_remove`, `map_options` |
 
 Coordinates are metres (x east, z south, y up), rotations are degrees. `tools/list` returns the
 full schemas.
+
+**Changing instead of removing:** `items_change` and `items_remove` find things by `index` (as
+listed by `map_region`), by a point or area, or take `all`. `street_change` retypes or renames
+segments; `street_node_move` moves a junction with all its streets, and dropped on another street
+or node it joins them.
 
 **Street heights** follow the street tools of the editor. Without `heights` a street follows the
 terrain. With `heights` (metres above or below the terrain per point, `null` for a point that only
@@ -66,9 +72,43 @@ height: embankment, bridge or tunnel; `bauart` forces one kind for the whole str
 at least 5 m between the streets pass over or under, the others become junctions. A street that is
 too steep for its class or too low over water is refused with the reason.
 
+## Editor and server compared
+
+| Editor | Server | |
+|---|---|---|
+| New, open, copy, save, undo | `map_*` | same |
+| Name, seed, size | `map_create`, `map_set` | not on `@editor`: they belong to the file |
+| Map settings (time, weather, season, border) | `map_options` | same values and rules |
+| Terrain generator | `terrain_generate` | same Rust code |
+| All terrain brushes, ground types | `terrain_brush` | same kernels; a stroke is a list of points |
+| Sea, river, lake | `water_sea`, `water_river`, `water_lake` | same |
+| Shore wall, quay, basin, dam, waterfall | `shore_wall`, `harbour_basin`, `dam`, `waterfall` | same rules |
+| Streets, grid, heights, bridge, tunnel, track | `street_add`, `street_grid` | same rules; curves are given as points |
+| Change type, move junction | `street_change`, `street_node_move` | same |
+| (none) | `roundabout_add` | only here: builds the ring the game knows from round squares |
+| Houses, swap | `houses_place`, `houses_along_street`, `items_change` | same snapping |
+| Fill district | `zone_fill` | works on zones instead of painted blocks |
+| Paint zones | `zone_add`, `items_change` | outline instead of a brush |
+| Plants, scatter, areas, natural growth | `plants_*`, `green_area_add` | same growth rules |
+| Street furniture | `furniture_place`, `furniture_along_street` | same snapping, plus whole rows |
+| Shops, car parks, missions, no-go areas | `place_add` | same |
+| Stops, player starts | `stop_add`, `player_start_*` | same |
+| Demolish | `items_remove`, `street_remove`, `water_remove` | same |
+| Check, preview | `map_check`, `map_preview` | the check is the same Rust code |
+
+Left out on purpose:
+
+- **Traffic lights** cannot be placed in the editor either: the game puts them at every junction of
+  larger streets by itself. The way to get one is the street class (`street_change`).
+- **Painted districts** (`viertel`) are the older form of zones; zones with a style do the same.
+- **Free props** (`props`) come from the Godot plugin and have no tool in the editor.
+- **Publishing**, older versions and test runs stay with the player.
+
 ## Live connection to the editor
 
-In the map editor switch on "Karte" > "KI-Verbindung an/aus". From then on every tool also takes
+The switch "KI aus / wartet / verbunden" in the top bar of the map editor (also key K, or
+"Karte" > "KI-Verbindung …" with the gamepad) opens a dialog. It says what the AI may do, copies the
+client setup to the clipboard and turns the connection on. From then on every tool also takes
 the map id `@editor`: the map that is open there. Changes show up at once, each one is a single step
 of the editor's own history (Ctrl+Z), and the player can go on building meanwhile: the server reads
 the map again before every call and never overwrites a newer state.
@@ -82,10 +122,34 @@ the map again before every call and never overwrites a newer state.
 - `map_undo` runs the editor's undo or redo. `map_save` lets the editor save its map; a map without a
   file of its own (the bundled one) first needs "Speichern unter".
 - While the editor is busy (terrain, block filling, mouse button held) the server waits up to 30 s.
-  In play mode changes are refused.
 
-Editor side: `src/build/live` (`MapLive` is the socket, `MapLiveDesk` answers). Server side:
-`native/map_mcp/src/live.rs`. One request per connection, one line of JSON each way.
+### Watching
+
+- The panel "Was die KI gerade tut" beside the tool rail lists the last steps with what they changed.
+- "Kamera folgt" takes the camera to each building site. It rests for 6 s after the player moved
+  the view and can be switched off.
+- New houses appear one after another, other new things get a ring of light. This is only the
+  picture; the map itself is complete at once, so saving and undo are never half done.
+- **Pause** (Shift+K): the server waits up to 40 s, then tells the AI to try again later.
+  **Stopp**: every change is refused until "Weiter". Looking at the map stays possible.
+- **Alles zurücknehmen** restores the map as it was before the first change of the AI, as one step
+  that Ctrl+Z brings back, and stops the AI. If the player built in between, it asks first, because
+  those steps go too.
+
+### Why not in play mode
+
+Changes are refused while playing. The map data would allow it, but the running game keeps its own
+copies: lanes, cars and citizens on their way, parked cars, walls for collision, interiors and, in
+multiplayer, the server's state. Each change would have to rebuild traffic and citizens, which
+makes everyone start anew and can put a house on the player. For a look around, the preview (F5)
+starts and ends within the editor.
+
+Editor side: `src/build/live` (`MapLive` is the socket, `MapLiveDesk` answers, `MapLiveLog` keeps
+what happened, `MapLiveShow` lets the player watch, `MapLiveControls` has the actions). Server side:
+`native/map_mcp/src/live.rs`. One request per connection, one line of JSON each way. Requests carry
+the tool, its place and the client's name for the panel. While it runs, the server says hello every
+4 s; the switch shows "verbunden" as long as it hears that. A new tool needs German words in
+`map_live_words.gd` (a test checks it).
 
 ## Safety
 
@@ -114,5 +178,7 @@ Editor side: `src/build/live` (`MapLive` is the socket, `MapLiveDesk` answers). 
   over MCP. `check.sh update` rewrites the sample map `tests/data/map_mcp_sample/karte.json`.
   `tools/check.sh` runs it too.
 - `tests/unit/test_map_live.gd`: editor side of the live connection. The window run
-  `tools/dev/abnahme/map_live_run.gd` lets the built server work in the open editor.
+  `tools/dev/abnahme/map_live_run.gd` lets the built server build a town in the open editor, uses
+  pause, stop and take-back with real mouse, keyboard and gamepad input, loads the saved map from
+  disk and drives through it.
 - `tools/map_mcp/run_godot_checks.sh`: loads that map in the game and checks it there.

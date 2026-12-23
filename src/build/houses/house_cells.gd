@@ -39,6 +39,11 @@ func setup(city: CityBuildings, far: FarTiles) -> void:
 		_built[c] = _batches(c)
 
 
+## The scene node with the MultiMeshes (for a [BuildingHider] of one's own).
+func city() -> CityBuildings:
+	return _city
+
+
 ## Everything standing now (houses and small stuff), e.g. for the places people visit.
 func all_placed() -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []

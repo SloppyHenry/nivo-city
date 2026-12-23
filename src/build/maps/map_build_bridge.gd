@@ -14,6 +14,7 @@ var versions: MapVersionsDialog
 var recover: MapRecoverDialog
 var settings: MapSettingsDialog
 var publish: MapPublishDialog
+var live: MapLiveDialog
 
 var _dock: BuildDock
 
@@ -56,6 +57,8 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	layer.add_child(settings)
 	publish = MapPublishDialog.new()
 	layer.add_child(publish)
+	live = MapLiveDialog.new()
+	layer.add_child(live)
 	if not dock.map_action.is_connected(map_action):
 		dock.map_action.connect(map_action)
 	_guard_start()
@@ -83,6 +86,12 @@ func map_action(key: String) -> void:
 	if key == "settings":
 		close()
 		settings.open(session.map.environment, session.map.edge)
+
+
+## "KI-Verbindung …": switch, help and pause for an AI that builds along ([MapLive]).
+func open_live() -> void:
+	close()
+	live.open()
 
 
 ## "Veröffentlichen …" for the saved map with the check [param findings]; false without an ID.
@@ -145,7 +154,7 @@ func open_new() -> void:
 func close() -> void:
 	if menu != null:
 		menu.visible = false
-	for d: Control in [versions, recover, settings, publish]:
+	for d: Control in [versions, recover, settings, publish, live]:
 		if d != null:
 			d.visible = false
 
@@ -156,7 +165,7 @@ func blocking() -> bool:
 
 ## The open dialog of the map management (gamepad focus), or null.
 func focus_control() -> Control:
-	for d: Control in [menu, start, versions, recover, settings, publish]:
+	for d: Control in [menu, start, versions, recover, settings, publish, live]:
 		if d != null and d.visible:
 			return d
 	return null
@@ -191,7 +200,7 @@ func handle_key(event: InputEvent) -> bool:
 
 ## Esc in the versions or recovery dialog; true while one of them is open.
 func _dialog_key(key: InputEventKey) -> bool:
-	var open := [versions, recover, settings, publish].filter(
+	var open := [versions, recover, settings, publish, live].filter(
 		func(d: Control) -> bool: return d != null
 	)
 	if not open.any(func(d: Control) -> bool: return d.visible):
