@@ -164,7 +164,10 @@ func _line_series(at: Vector3) -> void:
 		_cam.look_at_from_position(eye, eye + Vector3(0, -0.15, -1), Vector3.UP)
 		await _frames(20)
 		await RenderingServer.frame_post_draw
-		var name := "linie_%+d_cm%s" % [roundi(dy * 100.0), _tag]
+		var name := (
+			"linie_%+d_cm%s%s"
+			% [roundi(dy * 100.0), "_editor" if _args.has("editor") else "", _tag]
+		)
 		_sv().get_texture().get_image().save_png(SHOTS % name)
 		print(
 			(
