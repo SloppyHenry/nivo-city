@@ -36,5 +36,7 @@ void fragment() {
 	float flake = smoothstep(cover, cover - 0.12, n);
 	ALBEDO = foam;
 	EMISSION = foam * 0.18;
-	ALPHA = flake * (0.25 + 0.35 * life);
+	// A soft churned stripe right behind the stern that runs out backwards, flakes on top.
+	float stripe = life * life * (1.0 - smoothstep(0.2, 1.0, across)) * 0.3;
+	ALPHA = max(stripe, flake * (0.25 + 0.35 * life));
 }

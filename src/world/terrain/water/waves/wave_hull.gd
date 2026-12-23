@@ -54,17 +54,19 @@ static func drops(pos: Vector3, dir: Vector2, hull: Vector3, v: float) -> Array[
 	for i: int in n:
 		var along := (float(i) / float(n - 1) - 0.5) * hull.x
 		var p := c + dir * along
-		out.append(Vector4(p.x, p.y, beam, push))
+		out.append(Vector4(p.x, p.y, beam * 0.6, push))
 	if s < 0.25:
 		return out
+	# Slow: a small bow wave and a little unrest at the stern; both grow with the speed.
+	var fast := smoothstep(1.5, 5.0, s)
 	var side := Vector2(-dir.y, dir.x)
 	var bow := c + dir * hull.x * 0.5
-	var lift := -BOW * PUSH * s * size
+	var lift := -BOW * PUSH * s * size * (0.25 + 0.75 * fast)
 	for k: float in [-1.0, 1.0]:
 		var b := bow + side * k * beam * 0.8 - dir * beam * 0.3
-		out.append(Vector4(b.x, b.y, beam * 0.7, lift))
+		out.append(Vector4(b.x, b.y, beam * (0.35 + 0.35 * fast), lift))
 	var stern := c - dir * hull.x * 0.55
-	out.append(Vector4(stern.x, stern.y, beam * 0.8, STERN * PUSH * s * size))
+	out.append(Vector4(stern.x, stern.y, beam * 0.6, STERN * PUSH * s * size * fast))
 	return out
 
 
