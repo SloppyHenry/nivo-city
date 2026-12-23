@@ -7,9 +7,14 @@ extends Node3D
 ## Up to here (m) from the lamps the show runs; seen through door and windows from outside.
 const REACH := 24.0
 const TICK_S := 0.5
+## Off from the music heard by more than this (ms), the light moves over to it.
+const SLACK_MS := 40
 
 var life: NightLife
 var client: GameClient
+## Position (ms) at which this PC hears a track, -1 if it doesn't ([method RadioPlayer.heard_ms]):
+## players start the same programme some 100 ms apart, but the light must hit the beat.
+var heard: Callable = func(_title: String) -> int: return -1
 ## Scene shown now, "" without a show.
 var scene := ""
 var _rig: LightRig
@@ -77,7 +82,12 @@ func _tune() -> void:
 	var now := MusicRules.server_ms(client.state.music)
 	var programme: Dictionary = MusicRules.view(_idle, now, _venue.id).get("hintergrund", {})
 	_title = str((programme.get("laeuft", {}) as Dictionary).get("id", ""))
-	_offset = int(programme.get("position_ms", 0)) - Time.get_ticks_msec()
+	var offset := int(programme.get("position_ms", 0)) - Time.get_ticks_msec()
+	var ear: int = heard.call(_title)
+	if ear >= 0:
+		offset = ear - Time.get_ticks_msec()
+	if absi(offset - _offset) > SLACK_MS:
+		_offset = offset
 
 
 func _drop() -> void:

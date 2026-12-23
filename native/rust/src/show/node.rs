@@ -7,6 +7,7 @@ use super::frame::{self, Frame};
 use super::lamp::PALETTE;
 use super::rig::{Hall, Kind, Rig, Vec3};
 use super::scene::Scene;
+use super::space;
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -98,7 +99,7 @@ impl LightShowNative {
     fn bases(&self, name: GString) -> PackedFloat32Array {
         let mut out = Vec::new();
         for l in kind(&name).into_iter().flat_map(|k| self.rig.of(k)) {
-            frame::push(&mut out, &l.basis, l.pos);
+            space::push(&mut out, &l.basis, l.pos);
         }
         packed(Some(&out))
     }

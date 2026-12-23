@@ -1,9 +1,10 @@
 use super::beat;
 use super::desk::Desk;
-use super::frame::{self, Frame, hit, pack};
+use super::frame::{self, Frame, pack};
 use super::lamp::PALETTE;
 use super::rig::{Hall, Kind, Rig};
 use super::scene::{self, Scene};
+use super::space::hit;
 use crate::leben::musik::KATALOG;
 
 const CLUBS: [(&str, &str); 2] = [
@@ -82,7 +83,7 @@ fn beats_run_on_evenly() {
         let m = beat::at(id, ms);
         let step = m.beats - last.beats;
         assert!((0.0..0.1).contains(&step), "{ms}: {step}");
-        assert!((0.0..4.0).contains(&m.in_bar()));
+        assert!((0.0..4.0).contains(&(m.beats - m.bar as f64 * 4.0)));
         last = m;
     }
     // A track nobody measured still gets a beat.

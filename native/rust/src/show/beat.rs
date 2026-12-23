@@ -58,13 +58,6 @@ pub struct Moment {
     pub beat_s: f64,
 }
 
-impl Moment {
-    /// 0..4 within the bar.
-    pub fn in_bar(&self) -> f64 {
-        self.beats - self.bar as f64 * BEATS
-    }
-}
-
 /// The moment `pos_ms` into the track `id`; without measured bars an even slow beat.
 pub fn at(id: &str, pos_ms: i64) -> Moment {
     let bars = track(id).map_or(&[][..], |t| &t.takte);

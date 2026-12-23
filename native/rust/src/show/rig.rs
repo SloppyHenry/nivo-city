@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
+use super::space::dot;
+
 pub type Vec3 = [f32; 3];
 /// Columns x, y, z.
 pub type Basis = [Vec3; 3];
@@ -47,10 +49,6 @@ impl Kind {
         (Kind::Co2, "co2_duese"),
         (Kind::Fog, "nebelmaschine"),
     ];
-
-    pub fn name(self) -> &'static str {
-        Kind::ALL[self as usize].1
-    }
 
     pub fn is_head(self) -> bool {
         self <= Kind::Wash
@@ -161,10 +159,6 @@ fn basis(rot: Vec3) -> Basis {
         turn([0.0, 0.0, 1.0]),
         turn([0.0, -1.0, 0.0]),
     ]
-}
-
-pub fn dot(a: Vec3, b: Vec3) -> f32 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 impl Rig {

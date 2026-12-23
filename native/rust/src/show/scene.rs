@@ -62,7 +62,7 @@ fn plan(t: Option<&Track>, phrase: usize, draw: u64, beat_s: f64) -> Vec<(Scene,
     let power = t.map_or(0.5, |t| t.mean(phrase * PHRASE, PHRASE));
     let base = if power < CALM {
         Scene::Ruhig
-    } else if power >= STRONG && draw % 3 != 0 {
+    } else if power >= STRONG && !draw.is_multiple_of(3) {
         Scene::Drop
     } else {
         Scene::Flaechen

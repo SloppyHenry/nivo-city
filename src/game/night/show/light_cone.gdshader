@@ -3,7 +3,7 @@ render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled, 
 // Beam of a lamp in the haze: a cylinder along +y, narrowed to the lens at its start.
 // Instance color = light, alpha = brightness; custom x = radius at the lens / at the end.
 
-uniform float strength = 0.5;
+uniform float strength = 0.75;
 
 varying vec3 outward;
 varying float along;
