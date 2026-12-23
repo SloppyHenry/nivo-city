@@ -55,7 +55,7 @@ pub fn mauer(g: &mut Grundriss, wand: usize, loecher: &[(Strecke, Strecke)]) {
     } else {
         (T, len - T)
     };
-    let (y0, y1) = (g.y0(), g.y1());
+    let (y0, y1) = (g.y0(), g.oben());
     let mut kanten: Vec<f64> = loecher.iter().flat_map(|l| l.0).collect();
     kanten.extend([a, c]);
     kanten.sort_by(f64::total_cmp);

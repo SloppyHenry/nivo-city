@@ -8,6 +8,9 @@ const FLATS := {
 	"stadtbauten/gruenderzeit": [3, 2],
 	"hochhaeuser/mt_wohn": [5, 1],
 	"hochhaeuser/mt_loft": [4, 1],
+	"hochhaeuser/wohnturm": [4, 4],
+	"hochhaeuser/schlank": [4, 3],
+	"wolkenkratzer/wk_glas": [5, 1],
 	"altstadt/haus_erker": [0, 0],
 	"haeuser/stadthaus_wohnen": [0, 0],
 }
@@ -103,11 +106,22 @@ func _rooms(flat: InteriorRoom, plan: Dictionary, label: String) -> void:
 func _facade(door: Vector3, rein: Vector3, depth: float, label: String) -> void:
 	if depth > 0.0:
 		var wall := door + rein * depth + Vector3.UP * 1.4
-		_place_cam(wall + rein * 9.0 + Vector3.UP * 0.6, wall)
+		_place_cam(_clear(wall + Vector3.UP * 0.6, rein, 9.0), wall)
 	else:
-		_place_cam(door - rein * 15.0 + Vector3.UP * 3.0, door + Vector3.UP * 6.5)
+		_place_cam(_clear(door + Vector3.UP * 3.0, -rein, 15.0), door + Vector3.UP * 4.5)
 	await _wait(0.6)
 	await _shot("%s_aussen" % label)
+
+
+## The point up to [param far] metres from [param wall] towards [param out], in front of
+## whatever stands there.
+func _clear(wall: Vector3, out: Vector3, far: float) -> Vector3:
+	var from := wall + out * 1.8
+	var query := PhysicsRayQueryParameters3D.create(from, wall + out * (far + 0.6))
+	var hit := _cam.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return wall + out * far
+	return (hit["position"] as Vector3) - out * 0.6
 
 
 func _shot(label: String) -> void:

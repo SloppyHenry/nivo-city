@@ -10,6 +10,8 @@ use super::layout::PARTITION;
 
 /// Least wall between a window and a corner, an inner wall or the next window.
 const RAND: f64 = 0.1;
+/// Wall between windows that had to move together, if there is room.
+const ABSTAND: f64 = 0.5;
 /// Shortest piece of wall that takes a window, and its least width there.
 const KLEIN: f64 = 0.35;
 /// Width of the balcony door in a window band.
@@ -169,7 +171,7 @@ fn verteilen(g: &Grundriss, wand: usize, liste: &[&Fassadenfenster], zu: &[Strec
 fn strecke_fuer(frei: &[Strecke], saeulen: &[Vec<Saeule>], mitte: f64, breite: f64) -> usize {
     let kosten = |i: usize| {
         let s = frei[i];
-        let voll: f64 = saeulen[i].iter().map(|s| s.breite + RAND).sum();
+        let voll: f64 = saeulen[i].iter().map(|s| s.breite + ABSTAND).sum();
         let weg = (s[0] - mitte).max(mitte - s[1]).max(0.0);
         let eng = (breite + voll - (s[1] - s[0])).max(0.0);
         weg + 2.0 * eng
@@ -183,19 +185,27 @@ fn strecke_fuer(frei: &[Strecke], saeulen: &[Vec<Saeule>], mitte: f64, breite: f
 fn ruecken([l, r]: Strecke, mut s: Vec<Saeule>) -> Vec<Platz> {
     s.sort_by(|a, b| a.mitte.total_cmp(&b.mitte));
     let summe: f64 = s.iter().map(|s| s.breite).sum();
-    let platz = r - l - RAND * s.len().saturating_sub(1) as f64;
+    let weit = ((r - l - summe) / (s.len() + 1) as f64).clamp(RAND, ABSTAND);
+    // Windows that would touch get a visible piece of wall between them.
+    let luecken: Vec<f64> = s
+        .windows(2)
+        .map(|p| (p[1].mitte - p[1].breite * 0.5) - (p[0].mitte + p[0].breite * 0.5))
+        .map(|frei| if frei < RAND { weit } else { RAND })
+        .chain([0.0])
+        .collect();
+    let platz = r - l - luecken.iter().sum::<f64>();
     let k = (platz / summe.max(0.01)).clamp(0.05, 1.0);
     let mut links: Vec<f64> = Vec::new();
     let mut at = l;
-    for s in &s {
+    for (s, luecke) in s.iter().zip(&luecken) {
         let x = (s.mitte - s.breite * k * 0.5).max(at);
         links.push(x);
-        at = x + s.breite * k + RAND;
+        at = x + s.breite * k + luecke;
     }
     let mut bis = r;
-    for (x, s) in links.iter_mut().zip(&s).rev() {
-        *x = x.min(bis - s.breite * k);
-        bis = *x - RAND;
+    for (i, x) in links.iter_mut().enumerate().rev() {
+        *x = x.min(bis - s[i].breite * k);
+        bis = *x - if i > 0 { luecken[i - 1] } else { 0.0 };
     }
     links
         .into_iter()

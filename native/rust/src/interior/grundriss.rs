@@ -70,6 +70,12 @@ impl Grundriss {
         self.oy + self.hoehe - 0.1
     }
 
+    /// Top of the walls: under a further level they reach its floor.
+    pub(super) fn oben(&self) -> f64 {
+        let weiter = self.oy + self.hoehe * 1.5 < self.hoehe * self.etagen as f64;
+        self.y1() + if weiter { 0.1 } else { 0.0 }
+    }
+
     /// Wall along x at depth z from x0 to x1 with doorways [(centre, width)].
     pub(super) fn wand_x(
         &mut self,
@@ -80,7 +86,7 @@ impl Grundriss {
         tueren: &[(f64, f64)],
         role: i64,
     ) {
-        let (y0, y1) = (self.y0(), self.y1());
+        let (y0, y1) = (self.y0(), self.oben());
         let mut at = x0;
         let mut sorted = tueren.to_vec();
         sorted.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -106,7 +112,7 @@ impl Grundriss {
 
     /// Wall along z at x from z0 to z1 (no doorways).
     pub(super) fn wand_z(&mut self, x: f64, z0: f64, z1: f64, t: f64, role: i64) {
-        let (y0, y1) = (self.y0(), self.y1());
+        let (y0, y1) = (self.y0(), self.oben());
         self.b([x - t * 0.5, y0, z0], [x + t * 0.5, y1, z1], role);
     }
 
