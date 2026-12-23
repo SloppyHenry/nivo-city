@@ -27,6 +27,9 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	use.modes = spot.modes
 	use.others = scene.get_node_or_null("RemotePlayers") as RemotePlayers
 	use.counter_far = spot.distance
+	if interiors != null:
+		use.elsewhere = func() -> bool:
+			return interiors.home.is_inside() or interiors.flats.is_inside()
 	world.add_child(use)
 	var order := NightOrder.new()
 	order.name = "NachtKarte"

@@ -6,6 +6,8 @@ extends Node
 
 const REACH := 1.0
 const MAX_DY := 1.3
+## Most that [method NightVenues.Venue.slack] gives (m).
+const MAX_SLACK := 0.6
 const WALK_OFF := 0.25
 const VERBS: Dictionary = {
 	"liege": "Hinlegen",
@@ -22,6 +24,9 @@ var others: RemotePlayers
 var prompt: ActionPrompt
 ## Shop counter in reach: distance to it, INF without one.
 var counter_far: Callable = func() -> float: return INF
+## Whether the player is in a flat of their own or on a visit: the furniture of the house around
+## it is not there then.
+var elsewhere: Callable = func() -> bool: return false
 var _venue: NightVenues.Venue
 var _stand := -1
 var _far := INF
@@ -111,8 +116,9 @@ func take(msg: Dictionary) -> void:
 ## The stand meant from [param at]: near, free, for guests, and nobody there.
 func _aim(at: Vector3) -> void:
 	_far = REACH
-	for v: NightVenues.Venue in venues.list:
-		if v.at.distance_to(Vector2(at.x, at.z)) > v.reach + REACH:
+	for v: NightVenues.Venue in venues.near(Vector2(at.x, at.z), REACH + MAX_SLACK):
+		var close := _in_reach(v, at)
+		if close.is_empty():
 			continue
 		var busy := {}
 		for i: int in life.taken_in(v):
@@ -121,17 +127,27 @@ func _aim(at: Vector3) -> void:
 		for k: int in range(0, guests.size(), 4):
 			busy[int(guests[k])] = true
 		var shut := v.open(life.hours.call()) <= 0.0
-		for i: int in v.stands.size():
-			if busy.has(i) or not bool(v.stands[i]["frei"]):
+		for i: int in close:
+			if busy.has(i) or shut and str(v.stands[i]["art"]) == NightDesk.DANCE:
 				continue
-			if shut and str(v.stands[i]["art"]) == NightDesk.DANCE:
-				continue
-			var p := v.spot(i)
-			var far := Vector2(p.x - at.x, p.z - at.z).length()
-			if far < _far and absf(p.y - at.y) < MAX_DY:
-				_far = far
+			if close[i] < _far:
+				_far = close[i]
 				_venue = v
 				_stand = i
+
+
+## The stands of [param v] for guests within [constant REACH] of [param at]: {stand: distance}.
+func _in_reach(v: NightVenues.Venue, at: Vector3) -> Dictionary[int, float]:
+	var out: Dictionary[int, float] = {}
+	if v is HouseSeats and bool(elsewhere.call()):
+		return out
+	var here := v.xf.affine_inverse() * at
+	for i: int in v.stands.size():
+		var p: Vector3 = v.stands[i]["pos"]
+		var far := Vector2(p.x - here.x, p.z - here.z).length() - v.slack(i)
+		if far < REACH and absf(p.y - here.y) < MAX_DY and bool(v.stands[i]["frei"]):
+			out[i] = far
+	return out
 
 
 ## At the stand: stays there until the player walks off.
@@ -144,7 +160,8 @@ func _hold(av: AvatarController) -> void:
 	var p := pose.venue.spot(pose.stand)
 	av.position = Vector3(p.x, av.position.y, p.z)
 	if float(counter_far.call()) == INF:
-		_verb = "Aufhören" if VERBS.has(str(pose.venue.stands[pose.stand]["art"])) else "Aufstehen"
+		var art := str(pose.venue.stands[pose.stand]["art"])
+		_verb = "Aufhören" if VERBS.has(art) and art != BuildingPlaces.BED else "Aufstehen"
 
 
 func _leave() -> void:

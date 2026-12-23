@@ -127,6 +127,19 @@ static func _lying_offset(piece: Node3D) -> Vector3:
 	return Vector3(-at.x, at.y + LYING_BACK, LYING_FEET - at.z)
 
 
+## Place of the body on a cushion at the origin whose front faces +z: the hips of the seated end
+## pose are on it ([HouseSeats]).
+static func sitting(avatar: Avatar) -> Transform3D:
+	return _placed(avatar, Basis.IDENTITY, SitFit.offset(avatar, 0.0))
+
+
+## Place of the body lying on its back, the feet towards +z, on a mattress whose middle is the
+## origin.
+static func lying(avatar: Avatar) -> Transform3D:
+	var turn := Basis(Vector3.RIGHT, -PI * 0.5)
+	return _placed(avatar, turn, Vector3(0.0, LYING_BACK, LYING_FEET))
+
+
 ## Place of the body (figure-local) with the hips of the seated end pose on the seat of
 ## [param piece]; the figure itself stands at the piece centre facing out. It slides forward
 ## until the knees clear the cushion; on a lounger it sits sideways.

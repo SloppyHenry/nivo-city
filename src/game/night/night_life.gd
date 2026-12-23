@@ -91,9 +91,7 @@ func _nearest(eye: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var rooms := open_rooms()
 	var flat := Vector2(eye.x, eye.z)
-	for v: NightVenues.Venue in venues.list:
-		if v.at.distance_to(flat) > OUTSIDE_M + v.reach:
-			continue
+	for v: NightVenues.Venue in venues.near(flat, OUTSIDE_M):
 		var list := people(v)
 		for k: int in range(0, list.size(), 4):
 			var w := _one(v, list, k, eye, rooms)

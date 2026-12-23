@@ -73,6 +73,7 @@ mod driver_tests;
 pub mod follow;
 pub mod gate;
 pub mod heap;
+pub mod house_seats;
 pub mod lane_gaps;
 pub mod lanes;
 pub mod lights;

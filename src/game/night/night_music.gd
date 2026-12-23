@@ -67,9 +67,9 @@ func _process(delta: float) -> void:
 static func heard(venues: NightVenues, ear: Vector3, hours: float) -> NightVenues.Venue:
 	var best: NightVenues.Venue = null
 	var best_d := REACH
-	for v: NightVenues.Venue in venues.list:
+	for v: NightVenues.Venue in venues.near(Vector2(ear.x, ear.z), REACH):
 		var d := v.at.distance_to(Vector2(ear.x, ear.z))
-		if d < best_d and v.open(hours) > 0.0:
+		if d < best_d and not v is HouseSeats and v.open(hours) > 0.0:
 			best_d = d
 			best = v
 	return best
