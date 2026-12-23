@@ -1,10 +1,10 @@
 class_name GrassField
 extends MultiMeshInstance3D
 ## Camera-following grass on real green only (parks, lawns, yards, meadows, planted medians),
-## never on paving, streets or in houses: patches ([LawnMesh]) that close to a lawn, one
-## MultiMeshInstance3D draw call, no shadows, wind in the shader. Where it grows and how tall it
-## is decides Rust ([method CityGround.field]); the patches stand on a fixed world grid, so
-## they never slide when moving.
+## never on paving, streets or in houses: patches ([LawnMesh]) that close to a lawn, dense ones
+## close by and plain ones further off, two draw calls, no shadows, wind in the shader. Cars and
+## people press it down ([GrassPress]). Where it grows and how tall it is decides Rust
+## ([method CityGround.field]); the patches stand on a fixed world grid, so they never slide.
 
 const SHADER: Shader = preload("res://assets/shaders/cozy_voxel_grass.gdshader")
 const ALBEDO_TEX := "res://assets/textures/grass/gras_gruen.png"
@@ -12,7 +12,9 @@ const EMIT_TEX := "res://assets/textures/grass/gras_gruen_emit.png"
 
 ## Radius around the camera (m), recenter threshold (m) and instance cap (a full lawn).
 const RADIUS := 26.0
-const RECENTER_M := 6.0
+const RECENTER_M := 3.0
+## The additional blades close by are gone at this distance from the camera (m).
+const DENSE_M := 12.0
 ## A camera further above the ground (map editor) would see the round edge of the field.
 const HIGH := 16.0
 const MAX_INSTANCES := 3900
@@ -24,6 +26,11 @@ const Y_AT := 7
 
 var road: RoadHeight = null
 var _field: RefCounted = null
+## Dense patches; this node itself holds those further off.
+var _near: MultiMeshInstance3D = null
+var _press := GrassPress.new()
+## Ground under the camera (m).
+var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
 var _ready_mesh := false
 
@@ -48,22 +55,33 @@ func grows_at(p: Vector2) -> bool:
 
 func _ready() -> void:
 	name = "GrassField"
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visibility_range_end = HIGH
-	visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	_setup_mesh()
-
-
-func _setup_mesh() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or not ClassDB.class_exists(CityGround.NATIVE):
 		visible = false
 		return
+	_near = MultiMeshInstance3D.new()
+	_near.name = "Nah"
+	add_child(_near)
+	var mat := _material()
+	_setup(self, mat, LawnMesh.FAR)
+	_setup(_near, mat, LawnMesh.NEAR)
+	_press.setup(mat, ClassDB.class_call_static(CityGround.NATIVE, &"press_size"))
+	_ready_mesh = true
+
+
+static func _setup(node: MultiMeshInstance3D, mat: Material, blades: int) -> void:
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = HIGH
+	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	node.material_override = mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = LawnMesh.build()
+	mm.mesh = LawnMesh.build(blades)
 	mm.instance_count = MAX_INSTANCES
 	mm.visible_instance_count = 0
-	multimesh = mm
+	node.multimesh = mm
+
+
+static func _material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	if ResourceLoader.exists(ALBEDO_TEX):
@@ -71,18 +89,21 @@ func _setup_mesh() -> void:
 	if ResourceLoader.exists(EMIT_TEX):
 		mat.set_shader_parameter("emission_tex", load(EMIT_TEX))
 	mat.set_shader_parameter("reach", RADIUS)
-	material_override = mat
-	_ready_mesh = true
+	mat.set_shader_parameter("dense_reach", DENSE_M)
+	return mat
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _ready_mesh or road == null or _field == null:
 		return
 	var vp := get_viewport()
 	var cam := vp.get_camera_3d() if vp != null else null
 	if cam == null:
 		return
-	var center := Vector2(cam.global_position.x, cam.global_position.z)
+	var at := cam.global_position
+	var center := Vector2(at.x, at.z)
+	if multimesh.visible_instance_count + _near.multimesh.visible_instance_count > 0:
+		_press.update(delta, _field, get_tree(), Vector3(at.x, _ground_y, at.z), RADIUS)
 	if _last_center.distance_to(center) < RECENTER_M:
 		return
 	_last_center = center
@@ -96,13 +117,19 @@ func _rebuild(center: Vector2) -> void:
 	var water := WaterQuery.has_water()
 	if sloped or water:
 		rows = _settled(rows, water)
-	multimesh.visible_instance_count = rows.size() / ROW
-	rows.resize(MAX_INSTANCES * ROW)
-	multimesh.buffer = rows
 	# The visibility range counts from the middle of this box, so it moves along.
 	var y := road.ground_at(center.x, center.y)
-	var middle := Vector3(center.x, 0.0 if is_nan(y) else y, center.y)
-	custom_aabb = AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
+	_ground_y = 0.0 if is_nan(y) else y
+	var middle := Vector3(center.x, _ground_y, center.y)
+	var box := AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
+	for node: MultiMeshInstance3D in [self, _near]:
+		var part: PackedFloat32Array = ClassDB.class_call_static(
+			CityGround.NATIVE, &"part", rows, center, DENSE_M + RECENTER_M, node == _near
+		)
+		node.multimesh.visible_instance_count = part.size() / ROW
+		part.resize(MAX_INSTANCES * ROW)
+		node.multimesh.buffer = part
+		node.custom_aabb = box
 
 
 ## [param rows] lifted onto the terrain, without the tufts in water.

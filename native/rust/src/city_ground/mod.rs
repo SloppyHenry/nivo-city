@@ -2,6 +2,7 @@
 //! paved with ([`plan`]) and where grass grows ([`tufts`]).
 
 pub mod plan;
+pub mod press;
 #[cfg(test)]
 mod tests;
 pub mod tufts;
@@ -9,6 +10,7 @@ pub mod tufts;
 use crate::plan_geo::P;
 use godot::prelude::*;
 use plan::Ring;
+use press::{Body, Press};
 use tufts::Field;
 
 /// Floats per tuft in a `MultiMesh` buffer (3 × 4 transform).
@@ -29,6 +31,7 @@ fn pt(v: Vector2) -> P {
 #[class(init, base = RefCounted)]
 pub struct CityGroundNative {
     field: Field,
+    press: Press,
 }
 
 #[godot_api]
@@ -112,6 +115,50 @@ impl CityGroundNative {
             Some((tufts::Grass::Lawn, _)) => 1,
             Some((tufts::Grass::Meadow, _)) => 2,
         }
+    }
+
+    /// Edge of the map of [`Self::pressed`] in cells and in metres.
+    #[func]
+    fn press_size() -> Vector2 {
+        Vector2::new(press::N as f32, press::N as f32 * press::CELL)
+    }
+
+    /// `bodies` (x, z, forwards x and z, half width, half length) press the grass for `dt` s.
+    /// The map as RGBA8, see [`Press::picture`]; empty = as before.
+    #[func]
+    fn pressed(&mut self, dt: f32, center: Vector2, bodies: PackedFloat32Array) -> PackedByteArray {
+        let list: Vec<Body> = bodies
+            .as_slice()
+            .chunks_exact(6)
+            .map(|b| Body {
+                at: [b[0], b[1]],
+                ahead: [b[2], b[3]],
+                half: [b[4], b[5]],
+            })
+            .collect();
+        if self.press.step(dt, pt(center), &list) {
+            PackedByteArray::from(self.press.picture())
+        } else {
+            PackedByteArray::new()
+        }
+    }
+
+    /// The `MultiMesh` rows of [`Self::tufts`] within `inner` m of `center`, or all others.
+    #[func]
+    fn part(
+        rows: PackedFloat32Array,
+        center: Vector2,
+        inner: f32,
+        near: bool,
+    ) -> PackedFloat32Array {
+        let (rows, _) = rows.as_slice().as_chunks::<ROW>();
+        let mut out = Vec::with_capacity(rows.len() * ROW);
+        for r in rows {
+            if ((r[3] - center.x).hypot(r[11] - center.y) <= inner) == near {
+                out.extend(r);
+            }
+        }
+        PackedFloat32Array::from(out)
     }
 
     /// Tufts within `radius` as `MultiMesh` rows (12 floats, heights above the ground).
