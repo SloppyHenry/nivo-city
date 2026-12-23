@@ -22,7 +22,7 @@ func _initialize() -> void:
 	_args = OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots/wellen"))
 	Engine.set_meta(&"weather_forced", "klar")
-	if _args.has("editor") or _args.has("boote"):
+	if _args.has("editor") or _args.has("boote") or _args.has("bahn"):
 		load("res://src/build/maps/map_library.gd").set("root", "user://karten_wellen_test")
 		var src: Variant = load("res://src/world/maps/map_source.gd")
 		src.set("active_dir", load("res://tools/dev/abnahme/wasserbau_map.gd").call("create"))
@@ -53,10 +53,16 @@ func _run() -> void:
 		await _part.call("neontal", self)
 	if _args.has("editor"):
 		await _part.call("editor", self)
+	if _args.has("bahn"):
+		await _boats().call("scout", self)
 	if _args.has("boote"):
-		await load("res://tools/dev/abnahme/boote_part.gd").call("boats", self)
+		await _boats().call("boats", self)
 	print("WELLEN FERTIG fehler=%d" % _fails)
 	quit()
+
+
+func _boats() -> GDScript:
+	return load("res://tools/dev/abnahme/boote_part.gd")
 
 
 func field() -> Node:

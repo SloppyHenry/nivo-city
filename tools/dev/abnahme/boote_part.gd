@@ -3,6 +3,7 @@ extends RefCounted
 ## standing, slow, fast, in a curve and along the shore wall, each from above and at water level.
 
 const PART: GDScript = preload("res://tools/dev/abnahme/wellen_part.gd")
+const BAHN: GDScript = preload("res://tools/dev/abnahme/boote_bahn.gd")
 const BOAT := "res://assets/models/fahrzeuge/boat_smuggler.glb"
 const WALL := Vector2(-236.0, -350.0)
 const BASIN := Vector2(212.0, 26.0)
@@ -46,10 +47,12 @@ static func boats(t: SceneTree) -> void:
 	# Curve in the harbour basin.
 	m.call("put", BASIN + Vector2(0, 6), PI, 1)
 	await t.call("frames", 60)
-	var mid := _circle(BASIN, 6.0)
-	_at = mid + Vector2(6.0, 0)
-	_yaw = 0.0
-	await _run(t, boat, 3.0, 5.0, -3.0 / 6.0, "kurve")
+	var c: Dictionary = BAHN.call("find", BASIN, boat.get_meta(WaveHull.META))
+	t.call("check", "boote: Kurve gefunden", not c.is_empty(), "%s" % c)
+	if not c.is_empty():
+		_at = c["start"]
+		_yaw = c["yaw"]
+		await _run(t, boat, BAHN.SPEED, c["secs"], c["turn"], "kurve")
 	t.process_frame.disconnect(_report)
 	t.call("field").set("focus_override", null)
 	boat.queue_free()
@@ -89,29 +92,6 @@ static func _lane(p: Vector2) -> Vector2:
 	return p
 
 
-## Centre near [param p] of a circle of radius [param r] that lies wholly on deep water.
-static func _circle(p: Vector2, r: float) -> Vector2:
-	for k: int in 49:
-		var c := p + Vector2((k % 7 - 3) * 4.0, (k / 7 - 3) * 4.0)
-		var ok := true
-		for i: int in 16:
-			var q := c + Vector2.from_angle(i * TAU / 16.0) * (r + 2.0)
-			var w := WaterQuery.at(Vector3(q.x, 0, q.y))
-			ok = ok and w.wet() and w.level - w.bed > 1.0
-		if ok:
-			return c
-	# No circle: print where the deep water is, for the next try.
-	var rows := PackedStringArray()
-	for y: int in range(-20, 21, 4):
-		var row := ""
-		for x: int in range(-20, 21, 4):
-			var w := WaterQuery.at(Vector3(p.x + x, 0, p.y + y))
-			row += "#" if w.wet() and w.level - w.bed > 1.0 else ("~" if w.wet() else ".")
-		rows.append(row)
-	print("WELLEN BECKEN kein Kreis um %s: %s" % [p, " | ".join(rows)])
-	return p
-
-
 ## Drives the boat [param secs] s at [param v] m/s, turning [param turn] rad/s, reporting it to
 ## the water; pictures from above and at water level at the end.
 static func _run(
@@ -148,3 +128,14 @@ static func _run(
 	eye.y = WaterQuery.at(p2).level + 0.6
 	await PART.look(t, eye, p2 + fwd * 3.0, 2)
 	await t.call("shot", "boot_%s_flach" % name, false)
+
+
+## Without a picture (`bahn`): the water map around the basin and the curve that fits.
+static func scout(t: SceneTree) -> void:
+	var m: Node = PART.modes(t)
+	m.call("put", BASIN + Vector2(0, 6), PI, 1)
+	await t.call("frames", 60)
+	var hull := Vector3(8.4, 3.15, 0.735)
+	print("WELLEN KARTE um %s:\n%s" % [BASIN, BAHN.call("map", BASIN)])
+	var c: Dictionary = BAHN.call("find", BASIN, hull)
+	t.call("check", "bahn: Kurve auf tiefem Wasser", not c.is_empty(), "%s" % c)
