@@ -1,6 +1,6 @@
 # ADR: Browser for the cinema screen
 
-Status: proposed. macOS (Apple M1) works. Linux loses the video after about 30 s on a virtual display; a real Linux desktop, Windows and Steam Deck are not yet run.
+Status: proposed. macOS (Apple M1) works. On Linux the extension is not usable so far: the game hangs on a real desktop and loses the video after about 30 s on a virtual display. Windows and Steam Deck are not yet run.
 
 ## Decision so far
 
@@ -30,6 +30,20 @@ Use [Godot CEF](https://github.com/dsh0416/godot-cef) 2.2.1 (MIT, Rust, Chromium
 | Requests | All video requests are answered with status 200, so the allow list is not the cause. The cause is unknown; YouTube may not accept this environment as a normal viewer. |
 | GPU path | The video plays, but the screen stays empty: the virtual display has no DRI3. |
 | First import | The first headless import of the test project aborted with a core dump. It matters for CI and needs its own check. |
+
+## Measured on a Linux desktop (KDE, Wayland session, NVIDIA)
+
+Two runs of two minutes, GPU and CPU path. Both hung while Chromium was being initialised, before any page was created. Chromium is initialised on the main thread of the game, so the whole game froze. The cause is unknown.
+
+## Proposal: browser in its own program
+
+Not built yet. A small helper program in Rust runs Chromium and hands finished pictures and sound to the game through shared memory. The game starts it when a player enters a hall and stops it afterwards.
+
+- A hang or crash of the browser no longer stops the game.
+- The game loads no foreign extension, so there is no Vulkan hook, no import crash and no rule that it must be present at start.
+- The helper sets its own switches, so the Chromium sandbox and a block for local files become possible. This has to be proven per platform.
+- The helper can be an optional download.
+- Cost: more own code, and pictures always go through main memory. On macOS that is already the only working path.
 
 ## Compressed size per platform
 
