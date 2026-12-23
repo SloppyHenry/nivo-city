@@ -22,9 +22,9 @@ const FULL_AREA := 480.0
 ## Pink weighs heavier than the other colors: on brick and wood it turns red.
 const PINK_SHARE := 0.6
 ## Neon along the walls: one light and one tube per this many meters.
-const WALL_STEP := 9.0
+const WALL_STEP := 10.5
 const WALL_ENERGY := 2.4
-const WALL_REACH := 7.5
+const WALL_REACH := 8.5
 const WALL_Y := 2.8
 const TUBE_Y := 3.6
 const TUBE_SIZE := 0.07
