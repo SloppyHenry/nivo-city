@@ -93,7 +93,9 @@ impl Crowd {
     /// One of `nodes` for someone to appear at ([`Crowding::pick`]); -1 if empty.
     pub fn pick_busy(&mut self, nodes: &[i32]) -> i32 {
         let (graph, pull) = (&self.graph, &self.places.pull);
-        self.crowding.pick(nodes, graph, pull, &mut self.rng)
+        let venues = super::crowd_venue::appear_weights(&self.places, graph.nodes.len());
+        self.crowding
+            .pick(nodes, graph, (pull, &venues), &mut self.rng)
     }
 
     /// Per crossing: occupied?

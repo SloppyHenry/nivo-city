@@ -66,10 +66,7 @@ func build() -> void:
 	fences = result.fences
 	if GAME_USES_EDITOR_DATA:
 		add_child(GreeneryPlacements.ground_node(PLAN))
-	var fence_node := MeshInstance3D.new()
-	fence_node.name = "Industriezaun"
-	fence_node.mesh = IndustryFenceMesh.build(result.fences, GroundHeight.new())
-	add_child(fence_node)
+	IndustryFenceMesh.add(self, "Industriezaun", result.fences, GroundHeight.new())
 	var apron := BuildingApron.mesh(placements)
 	if apron != null:
 		var apron_node := MeshInstance3D.new()

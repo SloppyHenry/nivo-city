@@ -47,6 +47,8 @@ var camera_clip: Callable = Callable()
 var _profile: Dictionary = {}
 ## The jump (Space / pad A), an offset of the visible body above the ground.
 var jump := AvatarJump.new()
+## Body and camera follow steps of a stair smoothly.
+var stairs := StairEase.new()
 ## Wading, swimming and diving ([AvatarSwim]); keys {"down", "up", "jump"} of this frame.
 var swim := AvatarSwim.new()
 var swim_keys := {}
@@ -84,6 +86,8 @@ func place(pos: Vector2, p_yaw: float) -> void:
 		var free := solids.free_spot(pos, near, CarReach.boxes_near(cars, standing, pos))
 		at = Vector3(free.x, near, free.y)
 	position = _move(at, at)  # Jump: no wall check along the way
+	stairs.reset()
+	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
 		camera.reset_behind(yaw)
@@ -135,7 +139,7 @@ func _air(delta: float) -> void:
 	var landed := jump.step(delta)
 	if body == null or (jump.grounded() and not landed):
 		return
-	body.position.y = jump.height
+	body.position.y = jump.height + stairs.offset
 	if landed:
 		body.motion.land()
 
@@ -169,11 +173,10 @@ func _zoom_by(steps: float) -> void:
 		if camera.distance <= OrbitCamera.DIST_MIN and not camera.first_person:
 			set_first_person(true)
 		camera.zoom(steps)
+	elif steps > 0.0 and camera.first_person:
+		set_first_person(false)
 	elif steps > 0.0:
-		if camera.first_person:
-			set_first_person(false)
-		else:
-			camera.zoom(steps)
+		camera.zoom(steps)
 
 
 ## The view key (V) also switches on foot; on the pad its button runs, so keys only.
@@ -219,14 +222,15 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
 	var speed := swim.speed(RUN_SPEED if run else WALK_SPEED, run)
 	var before: Vector3 = position
-	var f: Vector2 = dir * speed * delta
-	var to := _move(position, position + Vector3(f.x, 0.0, f.y))
+	var to := _move(position, position + Vector3(dir.x, 0.0, dir.y) * speed * delta)
 	position = swim.resolve(before, to, dir, swim_keys, delta)
+	var way := position - before
+	stairs.step(way, delta, swim.in_water())
+	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if body != null:
-		# Against a wall the figure stands still.
-		var moved: float = position.distance_to(before)
-		body.motion.move(moved / delta if delta > 0.0 else 0.0)
+		# Against a wall the figure stands still; the height of a step is no walking speed.
+		body.motion.move(Vector2(way.x, way.z).length() / delta if delta > 0.0 else 0.0)
 
 
 func _look_with_stick(delta: float) -> void:
@@ -239,7 +243,7 @@ func _look_with_stick(delta: float) -> void:
 
 
 func _follow(delta: float) -> void:
-	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT, 0.0)
+	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT + stairs.offset, 0.0)
 	camera.walls = walls
 	camera.follow(pivot, lots, delta, AvatarWaterFrame.camera_clip(self))
 	if body != null and camera.is_inside_tree():
@@ -293,6 +297,4 @@ func _collide(from: Vector3, p: Vector3) -> Vector3:
 
 
 func _ground_y(q: Vector2, near: float) -> float:
-	if not ground.is_valid():
-		return 0.0
-	return float(ground.call(q.x, q.y, near))
+	return float(ground.call(q.x, q.y, near)) if ground.is_valid() else 0.0

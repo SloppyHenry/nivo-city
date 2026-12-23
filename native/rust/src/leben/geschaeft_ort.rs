@@ -14,13 +14,14 @@ const GEBAEUDE_JE_AUTOMAT: usize = 20;
 const MIN_AUTOMATEN: usize = 2;
 const MAX_AUTOMATEN: usize = 24;
 /// Buildings a vending machine may stand at (no fountains, monuments …).
-const HAEUSER: [Kind; 6] = [
+const HAEUSER: [Kind; 7] = [
     Kind::Building,
     Kind::Home,
     Kind::Shop,
     Kind::Snack,
     Kind::Food,
     Kind::Bar,
+    Kind::Club,
 ];
 /// The counter spot lies this far in front of the door (m).
 const VOR_DER_TUER: f64 = 1.5;

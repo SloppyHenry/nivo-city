@@ -30,6 +30,8 @@ const STAGGER := 13
 const HAIL := 14
 ## Walks unsteadily after a night at the pub.
 const DRUNK := 15
+## Smokes in front of a pub or club ([CigaretteProp]).
+const SMOKE := 16
 ## Clip and playback speed while getting out of the way in the V2 body; as long as the
 ## movement of the simulation lasts (s, Rust `crowd_dodge::way`).
 const DODGE_CLIPS := {
@@ -47,7 +49,7 @@ const HEAD_MAX := 1.1
 
 ## Head turn for the display: [param turn] relative to the body (rad), limited.
 static func head_turn(code: int, turn: float) -> float:
-	if code in [NONE, PLAY, DRUNK] or frightened(code):
+	if code in [NONE, PLAY, DRUNK, SMOKE] or frightened(code):
 		return 0.0
 	return clampf(wrapf(turn, -PI, PI), -HEAD_MAX, HEAD_MAX)
 

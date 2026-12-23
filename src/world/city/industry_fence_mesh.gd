@@ -5,14 +5,26 @@ extends RefCounted
 ## [GroundHeight].
 
 const RAIL := 0.08
+## Edge length (m) of a cell.
+const CELL := 60.0
 
 
-static func build(lines: Array[PackedVector2Array], ground: GroundHeight) -> ArrayMesh:
-	var panel := SurfaceTool.new()
-	var glow := SurfaceTool.new()
-	var post := SurfaceTool.new()
-	for st: SurfaceTool in [panel, glow, post]:
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+## The fence below [param parent], one mesh per cell: a single one reached over the whole city
+## and so was drawn in every picture and in the shadow of every lamp.
+static func add(
+	parent: Node3D, node_name: String, lines: Array[PackedVector2Array], ground: GroundHeight
+) -> void:
+	var cells := build(lines, ground)
+	for cell: Vector2i in cells:
+		var part := MeshInstance3D.new()
+		part.name = "%s_%d_%d" % [node_name, cell.x, cell.y]
+		part.mesh = cells[cell]
+		parent.add_child(part)
+
+
+## Cell (of [constant CELL] m) -> [ArrayMesh] of the fence pieces that start in it.
+static func build(lines: Array[PackedVector2Array], ground: GroundHeight) -> Dictionary:
+	var tools := {}
 	for line: PackedVector2Array in lines:
 		var run := 0.0
 		for i: int in line.size() - 1:
@@ -20,21 +32,40 @@ static func build(lines: Array[PackedVector2Array], ground: GroundHeight) -> Arr
 			var b := line[i + 1]
 			var ya := ground.height_at(a.x, a.y)
 			var yb := ground.height_at(b.x, b.y)
-			_quad(panel, a, b, ya + 0.1, yb + 0.1, IndustryFence.HEIGHT - 0.2)
-			_quad(
-				glow, a, b, ya + IndustryFence.HEIGHT - RAIL, yb + IndustryFence.HEIGHT - RAIL, RAIL
-			)
+			var st := _tools(tools, a)
+			_quad(st[0], a, b, ya + 0.1, yb + 0.1, IndustryFence.HEIGHT - 0.2)
+			var rail := IndustryFence.HEIGHT - RAIL
+			_quad(st[2], a, b, ya + rail, yb + rail, RAIL)
 			if i == 0 or run >= IndustryFence.POST_STEP:
-				_post(post, a, ya)
+				_post(st[1], a, ya)
 				run = 0.0
 			run += a.distance_to(b)
 		var e := line[line.size() - 1]
-		_post(post, e, ground.height_at(e.x, e.y))
-	var mesh := ArrayMesh.new()
-	_commit(mesh, panel, _mat(NeonPalette.METAL, 0.45, false))
-	_commit(mesh, post, _mat(NeonPalette.METAL_DARK, 1.0, false))
-	_commit(mesh, glow, _mat(NeonPalette.NEON_ORANGE, 1.0, true))
-	return mesh
+		_post(_tools(tools, e)[1], e, ground.height_at(e.x, e.y))
+	var mats: Array[Material] = [
+		_mat(NeonPalette.METAL, 0.45, false),
+		_mat(NeonPalette.METAL_DARK, 1.0, false),
+		_mat(NeonPalette.NEON_ORANGE, 1.0, true)
+	]
+	var out := {}
+	for cell: Vector2i in tools:
+		var mesh := ArrayMesh.new()
+		for k: int in mats.size():
+			_commit(mesh, tools[cell][k], mats[k])
+		out[cell] = mesh
+	return out
+
+
+## Surface tools (panel, posts, handrail) of the cell [param at] lies in.
+static func _tools(cells: Dictionary, at: Vector2) -> Array[SurfaceTool]:
+	var cell := Vector2i((at / CELL).floor())
+	if not cells.has(cell):
+		var made: Array[SurfaceTool] = []
+		for k: int in 3:
+			made.append(SurfaceTool.new())
+			made[k].begin(Mesh.PRIMITIVE_TRIANGLES)
+		cells[cell] = made
+	return cells[cell]
 
 
 static func _quad(st: SurfaceTool, a: Vector2, b: Vector2, ya: float, yb: float, h: float) -> void:

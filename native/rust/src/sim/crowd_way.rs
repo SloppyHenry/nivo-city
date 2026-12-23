@@ -233,9 +233,8 @@ impl Crowd {
             let o = super::crowd_social::offset(self, i);
             let p = [w.pos[0] + o[0], w.pos[1] + o[1]];
             let thrown = w.hit.holds() && !self.way.active();
-            if crossing || thrown || self.way.off_by(&self.graph, p) > ROAD_FROM {
-                out.push(p);
-            }
+            let on_road = |q| crossing || thrown || self.way.off_by(&self.graph, q) > ROAD_FROM;
+            out.extend(w.hit.body(p).into_iter().filter(|&q| on_road(q)));
         }
         out
     }

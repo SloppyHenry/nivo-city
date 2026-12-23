@@ -72,6 +72,7 @@ var _calm := false
 var _trails := SnowTrails.new()
 var _cool := -1.0
 var _shelter := SnowShelter.new()
+var _caps := SnowCapSwitch.new()
 
 
 func _ready() -> void:
@@ -88,6 +89,10 @@ func _ready() -> void:
 	add_child(_precip)
 	_sound = WeatherSound.new()
 	add_child(_sound)
+
+
+func _exit_tree() -> void:
+	SnowCapSwitch.shown = true
 
 
 func _process(delta: float) -> void:
@@ -165,6 +170,9 @@ func _apply() -> void:
 	)
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
+	if is_inside_tree():
+		var all := get_tree().get_nodes_in_group.bind(SnowCapSwitch.GROUP)
+		_caps.update(float(now["schneedecke"]), all)
 	_shelter.weather = maxf(
 		float(now["schneedecke"]), maxf(float(now["schnee"]), float(now["regen"]))
 	)
@@ -174,6 +182,9 @@ func _apply() -> void:
 		_sky.set_shader_parameter(&"cloud_cover", lerpf(CLOUD_CLEAR, CLOUD_FULL, clouds))
 		_sky.set_shader_parameter(&"veil", clouds)
 		_sky.set_shader_parameter(&"flash", flash)
+		var mode := Sky.PROCESS_MODE_QUALITY if flash > 0.0 else Sky.PROCESS_MODE_INCREMENTAL
+		if _env.sky.process_mode != mode:
+			_env.sky.process_mode = mode
 	if _env != null and _env.fog_enabled and not _calm:
 		var graphics: GraphicsSettings = Settings.data.graphics
 		# Falling snow hazes the distance like light fog.

@@ -138,11 +138,9 @@ func _attach_game() -> void:
 	_set_play_processing(mode == BuildSwitch.Mode.SPIELEN)
 
 
-## B: cancels the running tool (like Esc); BuildB6Wiring closes panels first.
+## Gamepad B: like Esc; BuildB6Wiring closes panels first.
 func _cancel_tool() -> void:
-	roads.set_active(false)
-	roads.set_active(true)
-	houses.set_tool(&"select")
+	input_handler.cancel_step()
 
 
 func _on_tool(id: StringName) -> void:

@@ -185,7 +185,8 @@ func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -
 		if not estate and int(e.get("akku_max", 0)) > 0:
 			sub += " · Akku %d %%" % int(e.get("akku", 0))
 		var col := NeonMenuStyle.heading_color if estate else NeonPalette.NEON_VIOLET
-		grid.add_child(InventoryHoloView.info_tile(_label(e.get("typ", "?")), sub, col))
+		var image := "" if estate else str(e.get("modell", ""))
+		grid.add_child(InventoryHoloView.info_tile(_label(e.get("typ", "?")), sub, col, image))
 
 
 func _refresh_inspector() -> void:

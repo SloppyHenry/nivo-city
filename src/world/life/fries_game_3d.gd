@@ -1,12 +1,12 @@
 class_name FriesGame3D
 extends Node
 ## 3D Pommesbude stands in the city, interactive bar stools (`F: Hinsetzen` / `F` or `WASD` to
-## stand up), and 3D food props (`pommes_tuete`, `currywurst`, `getraenk_becher`) on the counter
+## stand up), and 3D food props (`pommes`, `currywurst`, `getraenk_becher`) on the counter
 ## during `pommesbude` shifts.
 
 const STAND_MODEL := "res://assets/models/pommesbude/pommesbude_aussen.glb"
 const ITEM_MODELS: Array[String] = [
-	"res://assets/models/pommesbude/pommes_tuete.glb",
+	"res://assets/models/waren/pommes.glb",
 	"res://assets/models/pommesbude/currywurst.glb",
 	"res://assets/models/pommesbude/getraenk_becher.glb",
 ]
@@ -179,10 +179,7 @@ func _stand_up() -> void:
 func _add_prop(item_idx: int) -> void:
 	if _stand == null or item_idx < 0 or item_idx >= ITEM_MODELS.size() or _tray.size() >= 6:
 		return
-	var packed := load(ITEM_MODELS[item_idx]) as PackedScene
-	if packed == null:
-		return
-	var prop := packed.instantiate() as Node3D
+	var prop := NearModel.spawn(ITEM_MODELS[item_idx])
 	if prop == null:
 		return
 	var slot := _tray.size()

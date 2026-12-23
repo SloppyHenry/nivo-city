@@ -46,17 +46,32 @@ var rng: RandomNumberGenerator
 ## Distance covered in the current piece (m).
 var s: float = 0.0
 ## Aktuelles Tempo (m/s).
-var speed: float = 0.0
+var speed: float = 0.0:
+	get = read_speed
 ## True while the car decelerates: the target speed is below the current one.
-var braking: bool = false
+var braking: bool = false:
+	get = read_braking
 ## Wunschtempo (m/s).
 var cruise: float = 0.0
 ## Standstill time in seconds.
 var stuck: float = 0.0
 ## True if the car gets stuck in traffic and ignores the car ahead.
-var ghost: bool = false
+var ghost: bool = false:
+	get = read_ghost
 ## Kennnummer dieses Autos.
 var id: int = 0
+
+
+func read_speed() -> float:
+	return speed
+
+
+func read_braking() -> bool:
+	return braking
+
+
+func read_ghost() -> bool:
+	return ghost
 
 
 ## Vehicle center in the xz plane.

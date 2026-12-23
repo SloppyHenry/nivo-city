@@ -1,6 +1,8 @@
 //! Groups in front of the pub, unsteady walkers at night.
 
 use super::super::crowd_testcity::{city, tick_lights};
+use super::super::crowd_venue::LINE_MAX;
+use super::super::crowd_visits::Stage;
 use super::*;
 
 /// Runs a quarter for `s` seconds: most people at once at pub doors, whether anybody drank.
@@ -49,8 +51,55 @@ fn people_appear_as_guests_of_a_pub_close_by() {
         .collect();
     let guests = alone.iter().filter(|&&i| appear(&mut c, i, at)).count();
     assert!(guests > 3, "only {guests}");
-    let there: usize = (c.walkers.iter())
-        .filter(|w| w.visit.as_ref().is_some_and(|v| v.place == door))
-        .count();
-    assert_eq!(there, GROUP as usize, "a full group at the door");
+    let doors: Vec<usize> = c.places.near(at, SAME_VENUE).collect();
+    let fullest = (doors.into_iter())
+        .filter(|&k| c.places.list[k].kind == Kind::PubDoor)
+        .map(|k| c.places.list[k].users)
+        .max();
+    assert_eq!(fullest, Some(GROUP), "a full group at a door");
+}
+
+/// At night a club has a queue, and those in front are let in one after the other.
+#[test]
+fn clubs_have_a_queue_that_moves() {
+    let mut c = city(140, 23.5, 4);
+    let club = (c.places.list.iter())
+        .position(|p| p.kind == Kind::Club)
+        .unwrap();
+    let node = c.places.list[club].node;
+    for i in 0..60 {
+        if c.walkers[i].follow.is_none() && c.walkers[i].resident.is_none() {
+            c.bring(i, node);
+        }
+    }
+    let (mut longest, mut inside, mut smoking) = (0, 0, 0);
+    for _ in 0..3000 {
+        tick_lights(&mut c, 0.1);
+        c.step(0.1, &[]);
+        let line = c.places.list[club].line.clone();
+        longest = longest.max(line.len());
+        let v = |i: usize| c.walkers[i].visit.as_ref();
+        let within = |i: usize| {
+            v(i).is_some_and(|v| {
+                v.place == club && v.phase == Phase::Stay && v.stage == Stage::Plain
+            })
+        };
+        inside = inside.max((0..c.walkers.len()).filter(|&i| within(i)).count());
+        smoking = smoking.max((0..c.walkers.len()).filter(|&i| smokes(&c, i)).count());
+    }
+    assert!((2..=LINE_MAX).contains(&longest), "queue of {longest}");
+    assert!(inside >= 3, "only {inside} got in");
+    assert!(smoking >= 1, "nobody smokes outside");
+}
+
+/// Guests of a pub go in and out a few times before they walk home.
+#[test]
+fn an_evening_has_rounds() {
+    let mut c = city(20, 23.0, 4);
+    let bar = (c.places.list.iter())
+        .position(|p| p.kind == Kind::Bar)
+        .unwrap();
+    let after = rounds(&mut c, bar);
+    assert!(!after.is_empty());
+    assert_eq!(c.places.list[after[0]].kind, Kind::PubDoor);
 }

@@ -193,8 +193,9 @@ func _create_sky() -> Sky:
 	sky.sky_material = mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	# The drifting clouds use TIME: AUTOMATIC would switch to REALTIME, which
-	# needs a 256 px radiance map. QUALITY re-renders the 32 px map instead.
-	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	# needs a 256 px radiance map. INCREMENTAL renews the 32 px map over a few frames:
+	# invisible with clouds this slow. [WeatherView] asks for every frame during lightning.
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	return sky
 
 

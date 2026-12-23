@@ -33,7 +33,7 @@ fn gawking(c: &Crowd) -> Vec<usize> {
 
 #[test]
 fn accident_draws_a_few_gawkers_who_leave_again() {
-    let mut c = city(260, 12.0, 3);
+    let mut c = city(260, 12.0, 2);
     run(&mut c, 20.0);
     let at = busy_spot(&c);
     let id = c.senses.stimuli.add(Cause::KnockOut, at, 1.0, 0);

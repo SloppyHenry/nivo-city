@@ -32,6 +32,7 @@ fn to_place(c: &Crowd, i: usize, place: usize) -> &'static str {
         Some(Place::Shop | Place::Stall) => "zum Einkaufen",
         Some(Place::Food | Place::Snack | Place::Table) => "zum Essen",
         Some(Place::Bar | Place::PubDoor) => "in die Kneipe",
+        Some(Place::Club) => "in den Club",
         Some(Place::Home) => "zu Freunden",
         Some(Place::Building) => "zu einem Termin",
         Some(Place::Stop) => "zur Haltestelle",

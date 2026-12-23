@@ -7,6 +7,10 @@ extends RefCounted
 const NATIVE := &"CrowdSimNative"
 ## Share of the people living a daily routine; the rest are passers-by.
 const RESIDENT_SHARE: float = 0.35
+## People this far (m) outside the picture still count as seen: their shadows reach into it, and
+## they are back in step before they enter it.
+const VIEW_MARGIN: float = 8.0
+const REST_EVERY: int = 8
 
 
 ## Rust counterpart for [param graph] with the crossings of [param traffic]; takes over the
@@ -117,16 +121,34 @@ static func _send_bumpers(s: CitizenSpawner, delta: float) -> void:
 	s.crowd.call(&"set_bumpers", pos, vel)
 
 
-## Transfers the state of all computed people ([param all]: all) to the nodes.
+## Transfers the state of all computed people ([param all]: all) to the nodes. Whoever is out
+## of the picture moves on, but animates only every [constant REST_EVERY]th frame.
 static func apply(s: CitizenSpawner, delta: float, all: bool, levels: Array[int] = []) -> void:
 	var st: PackedFloat32Array = s.crowd.call(&"state")
 	var n: int = ClassDB.class_get_integer_constant(NATIVE, &"STRIDE")
 	var animate := not s.headless
+	var seen := PackedByteArray() if all else _in_view(s)
 	for i: int in s.citizens.size():
 		if not all and st[i * n + 9] < 0.5:
 			continue
 		var lvl := levels[i] if i < levels.size() else ActivityLevel.FULL
-		s.citizens[i].apply_native(st, i * n, ActivityLevel.scaled_delta(lvl, delta), animate)
+		var rests := lvl == ActivityLevel.FULL and i < seen.size() and seen[i] == 0
+		if rests and (i + s._frame) % REST_EVERY != 0:
+			s.citizens[i].move_native(st, i * n)
+			continue
+		var frames := float(REST_EVERY) if rests else 1.0
+		var time := ActivityLevel.scaled_delta(lvl, delta) * frames
+		s.citizens[i].apply_native(st, i * n, time, animate, frames)
+		if animate:
+			s.citizens[i].rest(rests)
+
+
+## Per person: 1 if the camera sees them or nearly does; empty without a camera.
+static func _in_view(s: CitizenSpawner) -> PackedByteArray:
+	var cam := s._camera() if s.is_inside_tree() else null
+	if cam == null or not s.crowd.has_method(&"in_view"):
+		return PackedByteArray()
+	return s.crowd.call(&"in_view", cam.get_frustum(), VIEW_MARGIN)
 
 
 ## Only person [param i] takes a step ([method Citizen.advance] from outside, tests).
@@ -146,6 +168,8 @@ static func send_hours(s: CitizenSpawner) -> void:
 	if s.crowd == null:
 		return
 	var seconds := 0.0
-	if s.lights_controller != null and s.lights_controller.clock.is_valid():
+	if s.clock.is_valid():
+		seconds = s.clock.call()
+	elif s.lights_controller != null and s.lights_controller.clock.is_valid():
 		seconds = s.lights_controller.clock.call()
 	s.crowd.call(&"set_hours", SaveGame.clock_hours(seconds, GameClock.current_day))

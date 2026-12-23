@@ -27,6 +27,8 @@ var _ready_flag := false
 var last_flush_tris := 0
 ## Counts the rebuilds (see [RoadHeight]).
 var stamp := 0
+## Tile → [member stamp] of its last rebuild (see [RoadFeed]).
+var tile_stamps := {}
 
 
 func _exit_tree() -> void:
@@ -168,6 +170,7 @@ func flush(tiles: Array) -> void:
 	last_flush_tris = 0
 	stamp += 1
 	for t: Vector2i in tiles:
+		tile_stamps[t] = stamp
 		var merged := _merge_tile(t)
 		var have: Dictionary = _nodes.get(t, {})
 		for label: String in have.keys():

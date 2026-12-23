@@ -85,7 +85,8 @@ func build(controller: TrafficLightController) -> void:
 		_vehicle_parts(layout, k, vehicle_housings, lamps, lamp_colors)
 	for m: int in layout.ped_count():
 		_ped_parts(layout, m, ped_housings, lamps, lamp_colors)
-	var spacing: float = _controller.layout.block_spacing
+	# One batch per crossing: a whole quarter was drawn into the shadow of every street lamp.
+	var spacing: float = _controller.layout.block_spacing / QuarterBatchNode.CELLS
 	add_child(
 		TrafficLightAssets.housing_quarters(
 			"VehicleHousings", TrafficLightAssets.housing_mesh("vehicle"), vehicle_housings, spacing
@@ -97,6 +98,8 @@ func build(controller: TrafficLightController) -> void:
 		)
 	)
 	var lamp_inst := _instances("Lamps", mesh, lamps, lamp_colors, _lamp_material(), true)
+	# The lit discs sit flush in their housings, which cast the shadow.
+	lamp_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lamp_inst)
 	_lamps = lamp_inst.multimesh
 	_levels.resize(lamps.size())

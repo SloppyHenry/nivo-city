@@ -47,7 +47,7 @@ static func skipped(mi: Node3D, root: Node) -> bool:
 
 ## Whether [param mi] belongs to the rear section.
 static func on_rear(mi: Node3D, root: Node) -> bool:
-	return GlbFlattener._has_suffix(mi, root, REAR)
+	return GlbFlattener._skipped(mi, root, [REAR])
 
 
 ## The joint of the rear section in the car frame; null without one.

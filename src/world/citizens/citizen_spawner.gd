@@ -50,6 +50,9 @@ var posts := PackedVector2Array()
 var props := PackedVector3Array()
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
+## Game clock in seconds for the time of day the people live by; without it the clock of the
+## lights (multiplayer), without that the start time.
+var clock: Callable
 ## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
 var recycle := true
 ## Buildings hiding what is behind them, for the recycler ([CityPlaces.collect]).
@@ -188,12 +191,15 @@ func _apply_activity(origin: Vector3) -> void:
 		var lvl: int = ActivityLevel.level(ActivityLevel.nearest(at, origin, extra_origins))
 		if i < parked.size() and parked[i] == 1:
 			lvl = ActivityLevel.SLEEP  # beyond the budget around the player
+		var slept := _levels[i] == ActivityLevel.SLEEP
 		_levels[i] = lvl
 		if lvl == ActivityLevel.FULL:
 			citizens[i].process_mode = PROCESS_MODE_INHERIT
 		else:
 			citizens[i].process_mode = PROCESS_MODE_DISABLED
-		citizens[i].visible = lvl != ActivityLevel.SLEEP
+		# Awake people show or hide themselves (they go into buildings).
+		if lvl == ActivityLevel.SLEEP or slept:
+			citizens[i].visible = lvl != ActivityLevel.SLEEP
 
 
 ## By activity level: full citizens run in their own frame time,
@@ -221,6 +227,8 @@ func _process_people(delta: float) -> void:
 		_activity_wait -= delta
 		if _activity_wait <= 0.0 or _levels.size() != citizens.size():
 			_activity_wait = headless_activity_every
+			if recycle and _pending.is_empty():
+				_recycler.process_guests(self, _graph)
 			_apply_activity(Vector3.INF)
 	if crowd != null:
 		if _frame % HOURS_EVERY == 0:
