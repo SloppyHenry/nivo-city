@@ -13,19 +13,25 @@ const LARGE_M2 := 100.0
 const LAMP_STEP := 5.5
 const LAMP_ENERGY := 0.7
 const LAMP_REACH := 6.5
-## Soft white over the whole hall, so faces keep their color between the neon.
-const BASE_ENERGY := 0.7
+## Soft white over the whole hall of a club, so ways and faces show between the neon.
+const BASE_STEP := 11.0
+const BASE_ENERGY := 2.6
+const BASE_REACH := 11.0
+## Area (m²) of a hall that gets the energies below as they are; smaller ones get less.
+const FULL_AREA := 480.0
+## Pink weighs heavier than the other colors: on brick and wood it turns red.
+const PINK_SHARE := 0.6
 ## Neon along the walls: one light and one tube per this many meters.
 const WALL_STEP := 9.0
-const WALL_ENERGY := 1.6
+const WALL_ENERGY := 2.4
 const WALL_REACH := 7.5
 const WALL_Y := 2.8
 const TUBE_Y := 3.6
 const TUBE_SIZE := 0.07
 const COUNTER_STEP := 5.0
-const COUNTER_ENERGY := 1.6
-const STAGE_ENERGY := 2.2
-const FLOOR_ENERGY := 1.4
+const COUNTER_ENERGY := 2.0
+const STAGE_ENERGY := 4.0
+const FLOOR_ENERGY := 2.4
 const REACH := 6.5
 const WALL_COLORS: Array[Color] = [
 	NeonPalette.NEON_CYAN, NeonPalette.NEON_VIOLET, NeonPalette.NEON_YELLOW, NeonPalette.NEON_PINK
@@ -41,16 +47,18 @@ static func plan(ex: Dictionary, rooms: Array) -> Array[Dictionary]:
 	if hall.size == Vector3.ZERO:
 		return []
 	if str(ex.get("nutzung", "")) != CLUB:
-		return _lamps(hall) if hall.size.x * hall.size.z > LARGE_M2 else ([] as Array[Dictionary])
-	var out: Array[Dictionary] = []
-	var top := hall.get_center() + Vector3(0, hall.size.y * 0.5 - 1.5, 0)
-	var half := Vector2(hall.size.x, hall.size.z).length() * 0.5
-	out.append(InteriorLights.one(top, NeonPalette.LAMP_SOFT, BASE_ENERGY, half + 2.0))
+		if hall.size.x * hall.size.z <= LARGE_M2:
+			return []
+		return _grid(hall, LAMP_STEP, NeonPalette.LAMP_WARM, LAMP_ENERGY, LAMP_REACH)
+	var out := _grid(hall, BASE_STEP, NeonPalette.LAMP_SOFT, BASE_ENERGY, BASE_REACH)
 	for w: Dictionary in _walls(hall):
 		var pos: Vector3 = w["pos"] + w["innen"] * 1.2 + Vector3(0, WALL_Y, 0)
 		out.append(InteriorLights.one(pos, w["farbe"], WALL_ENERGY, WALL_REACH))
 	for spot: Dictionary in _spots(ex):
 		out.append_array(_spot_lights(spot, hall))
+	var share := clampf(hall.size.x * hall.size.z / FULL_AREA, 0.35, 1.0)
+	for l: Dictionary in out:
+		l["energie"] *= share * (PINK_SHARE if l["farbe"] == NeonPalette.NEON_PINK else 1.0)
 	return out
 
 
@@ -115,15 +123,17 @@ static func _hall(ex: Dictionary, rooms: Array) -> AABB:
 	return best
 
 
-## Warm lamps in a grid over a large pub.
-static func _lamps(hall: AABB) -> Array[Dictionary]:
+## Lamps below the ceiling, about one per [param step] meters.
+static func _grid(
+	hall: AABB, step: float, color: Color, energy: float, reach: float
+) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var nx := maxi(roundi(hall.size.x / LAMP_STEP), 1)
-	var nz := maxi(roundi(hall.size.z / LAMP_STEP), 1)
+	var nx := maxi(roundi(hall.size.x / step), 1)
+	var nz := maxi(roundi(hall.size.z / step), 1)
 	for i: int in nx * nz:
 		var at := Vector3((i % nx + 0.5) / nx, 0.0, (i / nx + 0.5) / nz) * hall.size
 		var pos := hall.position + at + Vector3(0, hall.size.y - 0.9, 0)
-		out.append(InteriorLights.one(pos, NeonPalette.LAMP_WARM, LAMP_ENERGY, LAMP_REACH))
+		out.append(InteriorLights.one(pos, color, energy, reach))
 	return out
 
 
