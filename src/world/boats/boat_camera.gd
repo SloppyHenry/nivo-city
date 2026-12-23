@@ -3,8 +3,8 @@ extends RefCounted
 ## Camera of the driven boat: smoothly behind it or at the helm, never under water and below a
 ## bridge the boat passes. The mouse looks around as in the car ([CarHead]).
 
-const BACK := 12.5
-const HEIGHT := 4.2
+const BACK := 9.5
+const HEIGHT := 3.6
 const LOOK_AHEAD := 5.0
 const LOOK_HEIGHT := 1.4
 const FOLLOW := 4.0
