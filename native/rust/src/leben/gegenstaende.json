@@ -15,5 +15,7 @@
 	{"id": "apfel", "name": "Apfel", "stapel": 10, "preis": 1},
 	{"id": "wasser", "name": "Wasserflasche", "stapel": 10, "preis": 1},
 	{"id": "limo", "name": "Neon-Limo", "stapel": 10, "preis": 1},
-	{"id": "schokoriegel", "name": "Schokoriegel", "stapel": 10, "preis": 1}
+	{"id": "schokoriegel", "name": "Schokoriegel", "stapel": 10, "preis": 1},
+	{"id": "bier", "name": "Bier", "stapel": 5, "preis": 2},
+	{"id": "cocktail", "name": "Cocktail", "stapel": 5, "preis": 4}
 ]

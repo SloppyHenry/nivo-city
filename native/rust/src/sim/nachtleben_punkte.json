@@ -1,0 +1,10489 @@
+{
+	"clips": {
+		"anlehnen_theke-loop": {
+			"dauer": 7.0,
+			"sitzt": false
+		},
+		"barhocker_sitzen-loop": {
+			"dauer": 6.0,
+			"sitzt": true
+		},
+		"barhocker_trinken": {
+			"dauer": 3.0,
+			"sitzt": true
+		},
+		"bedienen_kasse-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"billard_stossen": {
+			"dauer": 3.8,
+			"sitzt": false
+		},
+		"billard_warten-loop": {
+			"dauer": 6.0,
+			"sitzt": false
+		},
+		"cocktail_schuetteln-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"dart_werfen": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"dj_auflegen-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"einlass_abtasten": {
+			"dauer": 3.5,
+			"sitzt": false
+		},
+		"essen-loop": {
+			"dauer": 4.0,
+			"sitzt": true
+		},
+		"frittieren-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"gast_abtasten": {
+			"dauer": 3.5,
+			"sitzt": false
+		},
+		"gitarre_spielen-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"glas_polieren-loop": {
+			"dauer": 3.0,
+			"sitzt": false
+		},
+		"handy-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"jubeln": {
+			"dauer": 2.2,
+			"sitzt": false
+		},
+		"keyboard_spielen-loop": {
+			"dauer": 4.0,
+			"sitzt": true
+		},
+		"klatschen-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"musikbox_waehlen": {
+			"dauer": 3.0,
+			"sitzt": false
+		},
+		"rauchen-loop": {
+			"dauer": 7.0,
+			"sitzt": false
+		},
+		"reden-loop": {
+			"dauer": 6.0,
+			"sitzt": false
+		},
+		"schlagzeug_spielen-loop": {
+			"dauer": 2.0,
+			"sitzt": true
+		},
+		"servieren-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"shisha_rauchen-loop": {
+			"dauer": 7.0,
+			"sitzt": true
+		},
+		"singen_mikro-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"sitzen-loop": {
+			"dauer": 6.0,
+			"sitzt": true
+		},
+		"sofa_sitzen-loop": {
+			"dauer": 6.0,
+			"sitzt": true
+		},
+		"sonnenliege-loop": {
+			"dauer": 8.0,
+			"sitzt": true
+		},
+		"stehen_trinken-loop": {
+			"dauer": 7.0,
+			"sitzt": false
+		},
+		"tanzen-loop": {
+			"dauer": 1.333,
+			"sitzt": false
+		},
+		"tanzen_2-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"tanzen_3-loop": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"tanzen_paar_a-loop": {
+			"dauer": 2.667,
+			"sitzt": false
+		},
+		"tanzen_paar_b-loop": {
+			"dauer": 2.667,
+			"sitzt": false
+		},
+		"tanzen_techno-loop": {
+			"dauer": 3.733,
+			"sitzt": false
+		},
+		"tasche_greifen": {
+			"dauer": 2.0,
+			"sitzt": false
+		},
+		"tippen-loop": {
+			"dauer": 3.0,
+			"sitzt": false
+		},
+		"trinken": {
+			"dauer": 3.0,
+			"sitzt": false
+		},
+		"tuersteher-loop": {
+			"dauer": 8.0,
+			"sitzt": false
+		},
+		"warten-loop": {
+			"dauer": 7.0,
+			"sitzt": false
+		},
+		"winken": {
+			"dauer": 2.2,
+			"sitzt": false
+		},
+		"zapfen-loop": {
+			"dauer": 4.0,
+			"sitzt": false
+		},
+		"zeigen": {
+			"dauer": 1.8,
+			"sitzt": false
+		}
+	},
+	"haeuser": {
+		"nachtleben/billardkneipe": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 5.2,
+					"pos": [
+						-4.63,
+						0.25,
+						0.63
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-4.63,
+						0.25,
+						-1.56
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						-1.37
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						-0.57
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						0.23
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						1.03
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						1.83
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-3.21,
+						0.25,
+						2.62
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "billard",
+					"breite": 2.1,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.75,
+						1.04,
+						2.12
+					],
+					"rot": 0.0,
+					"tiefe": 1.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.0,
+						0.25,
+						2.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.5,
+						0.25,
+						2.12
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						3.33
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						3.33
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						0.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						0.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "billard",
+					"breite": 2.1,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.75,
+						1.04,
+						-0.82
+					],
+					"rot": 0.0,
+					"tiefe": 1.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.0,
+						0.25,
+						-0.82
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.5,
+						0.25,
+						-0.82
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						0.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						0.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						-2.03
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						-2.03
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "billard",
+					"breite": 2.1,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.75,
+						1.04,
+						-3.78
+					],
+					"rot": 0.0,
+					"tiefe": 1.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.0,
+						0.25,
+						-3.78
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.5,
+						0.25,
+						-3.78
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						-2.58
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						-2.58
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.15,
+						0.25,
+						-4.98
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "billard_stoss",
+					"clips": [
+						"billard_stossen",
+						"billard_warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.35,
+						0.25,
+						-4.98
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "queue_nehmen",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						4.9,
+						0.25,
+						0.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "queue_nehmen",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						4.9,
+						0.25,
+						-2.33
+					],
+					"rot": 270.0
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.95,
+						0.25,
+						-4.22
+					],
+					"rot": 90.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.95,
+						0.25,
+						-5.53
+					],
+					"rot": 90.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.4,
+						0.25,
+						2.08
+					],
+					"rot": 180.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"art": "musikbox",
+					"clips": [
+						"musikbox_waehlen"
+					],
+					"innen": true,
+					"pos": [
+						1.2,
+						0.25,
+						3.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-2.2,
+						1.35,
+						-6.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.84,
+						0.25,
+						-5.7
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.92,
+						0.25,
+						-6.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						4.8,
+						1.35,
+						-6.43
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						5.16,
+						0.25,
+						-5.8
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.08,
+						0.25,
+						-6.43
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.72,
+						0.25,
+						6.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						2.1,
+						0.25,
+						7.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						3.1,
+						0.25,
+						7.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						4.7,
+						0.25,
+						7.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-3.6,
+						1.1,
+						-8.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.24,
+						0.0,
+						-8.2
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.24,
+						0.0,
+						-9.45
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-4.32,
+						0.0,
+						-8.82
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						3.6,
+						1.1,
+						-8.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.96,
+						0.0,
+						-8.2
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.96,
+						0.0,
+						-9.45
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.88,
+						0.0,
+						-8.82
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.2,
+						0.0,
+						-8.12
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-7.625
+			],
+			"vorn": [
+				2.0,
+				-8.613
+			]
+		},
+		"nachtleben/brauhaus": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 6.0,
+					"pos": [
+						-7.63,
+						0.25,
+						-0.47
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-7.63,
+						0.25,
+						-2.99
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						-2.88
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						-2.07
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						-1.27
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						-0.47
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						0.33
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						1.13
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-6.21,
+						0.25,
+						1.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sudkessel",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.1,
+						0.25,
+						3.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						1.76,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						2.5,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						3.24,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						0.83
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						-0.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						-1.87
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						-3.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						-4.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						4.76,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						5.5,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						6.24,
+						0.23,
+						-5.67
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-7.04,
+						0.23,
+						-4.88
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-6.3,
+						0.23,
+						-4.88
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-5.56,
+						0.23,
+						-4.88
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-7.04,
+						0.23,
+						-6.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-6.3,
+						0.23,
+						-6.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.73,
+					"innen": true,
+					"pos": [
+						-5.56,
+						0.23,
+						-6.07
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-4.72,
+						0.25,
+						6.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						3.1,
+						0.25,
+						7.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.1,
+						0.25,
+						7.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						5.1,
+						0.25,
+						7.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						7.7,
+						0.25,
+						7.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.58,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.9,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-2.22,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-0.9,
+						0.0,
+						-15.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "heizpilz",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-4.6,
+						0.0,
+						-10.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-14.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.22,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						2.9,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.58,
+						-0.02,
+						-15.33
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.1,
+						0.0,
+						-15.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "heizpilz",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						4.6,
+						0.0,
+						-10.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.98,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.3,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.62,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.98,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.3,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.62,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.98,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.3,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.62,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.98,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-6.3,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.62,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.62,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.3,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.98,
+						-0.02,
+						-8.92
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.62,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.3,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.98,
+						-0.02,
+						-10.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.62,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.3,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.98,
+						-0.02,
+						-11.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.62,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.3,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						6.98,
+						-0.02,
+						-12.73
+					],
+					"rot": 180.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-7.625
+			],
+			"vorn": [
+				2.0,
+				-8.613
+			]
+		},
+		"nachtleben/grossraumdisco": {
+			"mitte": [
+				0.0,
+				0.622
+			],
+			"punkte": [
+				{
+					"art": "buehne",
+					"breite": 9.0,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						1.0,
+						8.73
+					],
+					"rot": 0.0,
+					"tiefe": 3.4
+				},
+				{
+					"art": "dj",
+					"clips": [
+						"dj_auflegen-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						1.02,
+						8.98
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tanzflaeche",
+					"breite": 12.0,
+					"clips": [
+						"tanzen-loop",
+						"tanzen_2-loop",
+						"tanzen_3-loop",
+						"tanzen_techno-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.25,
+						0.0
+					],
+					"rot": 0.0,
+					"tiefe": 11.0
+				},
+				{
+					"art": "discokugel",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						5.4,
+						0.0
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 13.5,
+					"pos": [
+						0.0,
+						5.8,
+						4.2
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 5.0,
+					"pos": [
+						-4.2,
+						5.8,
+						0.0
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 5.0,
+					"pos": [
+						4.2,
+						5.8,
+						0.0
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 13.5,
+					"pos": [
+						0.0,
+						5.8,
+						-4.2
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 8.0,
+					"pos": [
+						-11.63,
+						0.25,
+						2.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-11.63,
+						0.25,
+						-1.36
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						-1.26
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						-0.17
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						0.91
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						2.0
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						3.09
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						4.17
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-10.21,
+						0.25,
+						5.26
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-12.0,
+						0.25,
+						-6.7
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-12.0,
+						0.25,
+						-5.55
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-12.0,
+						0.25,
+						-9.3
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-12.0,
+						0.25,
+						-8.15
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 8.0,
+					"pos": [
+						11.63,
+						0.25,
+						2.0
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						11.63,
+						0.25,
+						5.36
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						5.26
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						4.17
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						3.09
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						2.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						0.91
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						-0.17
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						10.21,
+						0.25,
+						-1.26
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						12.0,
+						0.25,
+						-5.55
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						12.0,
+						0.25,
+						-6.7
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						12.0,
+						0.25,
+						-8.15
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						12.0,
+						0.25,
+						-9.3
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-3.0,
+						1.35,
+						-9.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.64,
+						0.25,
+						-9.0
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.64,
+						0.25,
+						-10.25
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.72,
+						0.25,
+						-9.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						3.0,
+						1.35,
+						-9.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.36,
+						0.25,
+						-9.0
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.36,
+						0.25,
+						-10.25
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.28,
+						0.25,
+						-9.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-4.9,
+						1.35,
+						-9.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-4.54,
+						0.25,
+						-9.0
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-4.54,
+						0.25,
+						-10.25
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-5.62,
+						0.25,
+						-9.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						4.9,
+						1.35,
+						-9.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						5.26,
+						0.25,
+						-9.0
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						5.26,
+						0.25,
+						-10.25
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.18,
+						0.25,
+						-9.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "garderobe",
+					"clips": [
+						"zeigen"
+					],
+					"innen": true,
+					"pos": [
+						3.6,
+						0.25,
+						-11.67
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-7.22,
+						0.25,
+						13.38
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						2.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						3.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						5.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						6.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						7.1,
+						0.25,
+						13.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						11.7,
+						0.25,
+						13.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.6,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.5,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-4.4,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-5.3,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-6.2,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-7.1,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-8.0,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-8.9,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						-9.8,
+						0.0,
+						-15.32
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "tuersteher",
+					"clips": [
+						"tuersteher-loop",
+						"einlass_abtasten"
+					],
+					"innen": false,
+					"pos": [
+						-1.9,
+						0.14,
+						-16.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tuersteher",
+					"clips": [
+						"tuersteher-loop",
+						"einlass_abtasten"
+					],
+					"innen": false,
+					"pos": [
+						1.9,
+						0.0,
+						-17.02
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						4.2,
+						1.1,
+						-15.73
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.56,
+						0.0,
+						-15.1
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.56,
+						0.0,
+						-16.35
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.48,
+						0.0,
+						-15.73
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						6.4,
+						1.1,
+						-16.52
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						6.76,
+						0.0,
+						-15.9
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						6.76,
+						0.0,
+						-17.15
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						5.68,
+						0.0,
+						-16.52
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						8.6,
+						1.1,
+						-15.73
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						8.96,
+						0.0,
+						-15.1
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						8.96,
+						0.0,
+						-16.35
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						7.88,
+						0.0,
+						-15.73
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "heizpilz",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						5.3,
+						0.0,
+						-14.43
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						5.97,
+						0.0,
+						-13.75
+					],
+					"rot": 45.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						5.97,
+						0.0,
+						-15.1
+					],
+					"rot": 135.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.63,
+						0.0,
+						-15.1
+					],
+					"rot": 225.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.63,
+						0.0,
+						-13.75
+					],
+					"rot": 315.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.6,
+						0.0,
+						-13.62
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						10.4,
+						0.0,
+						-13.62
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-13.125
+			],
+			"vorn": [
+				2.0,
+				-14.547
+			]
+		},
+		"nachtleben/irish_pub": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 6.0,
+					"pos": [
+						-2.78,
+						0.25,
+						-0.65
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.78,
+						0.25,
+						-3.17
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						-3.05
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						-2.25
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						-1.45
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						-0.65
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						0.15
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						0.95
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-1.41,
+						0.25,
+						1.75
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						1.97
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						1.08
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						0.17
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						-0.72
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						-1.63
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						2.95,
+						0.21,
+						-2.52
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "buehne",
+					"breite": 1.7,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.4,
+						0.45,
+						-5.12
+					],
+					"rot": 90.0,
+					"tiefe": 1.9
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.97,
+					"innen": true,
+					"pos": [
+						2.75,
+						0.47,
+						-4.68
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.97,
+					"innen": true,
+					"pos": [
+						2.75,
+						0.47,
+						-5.57
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "gitarre",
+					"clips": [
+						"gitarre_spielen-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.45,
+						0.47,
+						-5.12
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-1.1,
+						1.3,
+						-5.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.76,
+						0.25,
+						-5.04
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.78,
+						0.25,
+						-5.62
+					],
+					"rot": 270.0
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.25,
+						1.08
+					],
+					"rot": 180.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.69,
+						0.25,
+						5.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						0.6,
+						0.25,
+						6.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						2.7,
+						0.25,
+						6.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-2.5,
+						1.0,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.16,
+						0.0,
+						-7.24
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.16,
+						0.0,
+						-8.41
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 0.7,
+					"innen": false,
+					"pos": [
+						-3.1,
+						-0.08,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 0.7,
+					"innen": false,
+					"pos": [
+						-1.9,
+						-0.08,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						2.5,
+						1.0,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.84,
+						0.0,
+						-7.24
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.84,
+						0.0,
+						-8.41
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 0.7,
+					"innen": false,
+					"pos": [
+						1.9,
+						-0.08,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 0.7,
+					"innen": false,
+					"pos": [
+						3.1,
+						-0.08,
+						-7.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-0.7,
+						0.0,
+						-7.03
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-6.625
+			],
+			"vorn": [
+				1.5,
+				-7.613
+			]
+		},
+		"nachtleben/kneipe_altstadt": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 4.6,
+					"pos": [
+						-1.83,
+						0.25,
+						-0.7
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.83,
+						0.25,
+						-2.63
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.25,
+						-2.38
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.25,
+						-1.54
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.25,
+						-0.7
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.25,
+						0.14
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.25,
+						0.98
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						0.94
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						0.1
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						-0.81
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						-1.64
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						-2.55
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						1.95,
+						0.21,
+						-3.39
+					],
+					"rot": 180.0
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.25,
+						0.08
+					],
+					"rot": 180.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.0,
+						1.35,
+						-4.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.28,
+						0.25,
+						-4.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.79,
+						0.25,
+						4.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						0.6,
+						0.25,
+						5.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						1.7,
+						0.25,
+						5.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-2.25,
+						1.0,
+						-6.62
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.91,
+						0.0,
+						-6.04
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.91,
+						0.0,
+						-7.21
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.93,
+						0.0,
+						-6.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						2.25,
+						1.0,
+						-6.68
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.59,
+						0.0,
+						-6.09
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.59,
+						0.0,
+						-7.26
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						1.57,
+						0.0,
+						-6.68
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-0.65,
+						0.0,
+						-5.97
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-5.625
+			],
+			"vorn": [
+				1.5,
+				-6.613
+			]
+		},
+		"nachtleben/kneipe_ecke": {
+			"mitte": [
+				0.0,
+				0.375
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 5.0,
+					"pos": [
+						-4.03,
+						0.25,
+						-0.55
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-4.03,
+						0.25,
+						-2.65
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						-2.47
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						-1.7
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						-0.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						-0.17
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						0.6
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.66,
+						0.25,
+						1.37
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.25,
+						0.25,
+						1.47
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.87,
+						0.25,
+						0.85
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.25,
+						0.25,
+						0.23
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						1.63,
+						0.25,
+						0.85
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.25,
+						0.25,
+						-0.53
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.87,
+						0.25,
+						-1.15
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						2.25,
+						0.25,
+						-1.77
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						1.63,
+						0.25,
+						-1.15
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-0.75,
+						1.35,
+						-1.65
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.39,
+						0.25,
+						-1.03
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.39,
+						0.25,
+						-2.27
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.47,
+						0.25,
+						-1.65
+					],
+					"rot": 270.0
+				},
+				{
+					"abstand": 2.37,
+					"art": "dart",
+					"clips": [
+						"dart_werfen",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.75,
+						0.25,
+						0.2
+					],
+					"rot": 180.0,
+					"scheibe_z": 1.73
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						-0.17,
+						0.21,
+						-3.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						-0.82,
+						0.21,
+						-3.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						-1.48,
+						0.21,
+						-3.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						-2.12,
+						0.21,
+						-3.92
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.89,
+						0.25,
+						4.75
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-0.15,
+						0.25,
+						5.33
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						2.45,
+						0.25,
+						5.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-3.85,
+						0.0,
+						-5.43
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-3.85,
+						0.0,
+						-6.57
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-1.25,
+						0.0,
+						-5.43
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-1.25,
+						0.0,
+						-6.57
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						5.32,
+						0.0,
+						-1.55
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						4.18,
+						0.0,
+						-1.55
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						5.32,
+						0.0,
+						1.65
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						4.18,
+						0.0,
+						1.65
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.75,
+						0.0,
+						-3.05
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				2.25,
+				-4.75
+			],
+			"vorn": [
+				3.75,
+				-5.925
+			]
+		},
+		"nachtleben/livemusik": {
+			"mitte": [
+				0.0,
+				0.125
+			],
+			"punkte": [
+				{
+					"art": "buehne",
+					"breite": 4.9,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.94,
+						0.75,
+						3.8
+					],
+					"rot": 0.0,
+					"tiefe": 3.2
+				},
+				{
+					"art": "schlagzeug",
+					"clips": [
+						"schlagzeug_spielen-loop"
+					],
+					"hoehe": 1.27,
+					"innen": true,
+					"pos": [
+						0.94,
+						0.77,
+						4.85
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "mikro",
+					"clips": [
+						"singen_mikro-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.94,
+						0.77,
+						3.05
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "gitarre",
+					"clips": [
+						"gitarre_spielen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.51,
+						0.77,
+						3.25
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "gitarre",
+					"clips": [
+						"gitarre_spielen-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.34,
+						0.77,
+						3.25
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "band",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.94,
+						0.77,
+						3.4
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 5.4,
+					"pos": [
+						0.94,
+						3.5,
+						1.9
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tanzflaeche",
+					"breite": 6.0,
+					"clips": [
+						"tanzen-loop",
+						"tanzen_2-loop",
+						"tanzen_3-loop",
+						"tanzen_techno-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.25,
+						-0.1
+					],
+					"rot": 0.0,
+					"tiefe": 3.2
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 5.0,
+					"pos": [
+						-5.63,
+						0.25,
+						-1.9
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-5.63,
+						0.25,
+						-4.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						-3.82
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						-3.05
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						-2.28
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						-1.52
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						-0.75
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-4.21,
+						0.25,
+						0.02
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						0.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.92,
+						0.25,
+						-0.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						-1.12
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						4.68,
+						0.25,
+						-0.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						-2.08
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.92,
+						0.25,
+						-2.7
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						-3.32
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						4.68,
+						0.25,
+						-2.7
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						-4.28
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.92,
+						0.25,
+						-4.9
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.3,
+						0.25,
+						-5.52
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						4.68,
+						0.25,
+						-4.9
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-1.9,
+						1.3,
+						-2.7
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.56,
+						0.25,
+						-2.11
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.56,
+						0.25,
+						-3.29
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.58,
+						0.25,
+						-2.7
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						1.9,
+						1.3,
+						-2.7
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.24,
+						0.25,
+						-2.11
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.24,
+						0.25,
+						-3.29
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.22,
+						0.25,
+						-2.7
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "klavier",
+					"clips": [
+						"keyboard_spielen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						5.55,
+						0.25,
+						2.1
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.97,
+						0.25,
+						7.75
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						2.6,
+						0.25,
+						8.33
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						3.6,
+						0.25,
+						8.33
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						5.7,
+						0.25,
+						8.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.28,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-4.6,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.92,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-5.28,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-4.6,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						-3.92,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-2.0,
+						1.0,
+						-9.3
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.66,
+						0.0,
+						-8.71
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.66,
+						0.0,
+						-9.89
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.92,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						4.6,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.28,
+						-0.02,
+						-9.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						3.92,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						4.6,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.48,
+					"innen": false,
+					"pos": [
+						5.28,
+						-0.02,
+						-10.95
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						2.0,
+						1.0,
+						-9.3
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.34,
+						0.0,
+						-8.71
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.34,
+						0.0,
+						-9.89
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						1.32,
+						0.0,
+						-9.3
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.4,
+						0.0,
+						-9.25
+					],
+					"rot": 270.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-8.75
+			],
+			"vorn": [
+				2.0,
+				-9.675
+			]
+		},
+		"nachtleben/rooftop_bar": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 3.6,
+					"pos": [
+						-3.78,
+						0.25,
+						-3.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.78,
+						0.25,
+						-4.64
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.36,
+						0.25,
+						-4.32
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.36,
+						0.25,
+						-3.52
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.36,
+						0.25,
+						-2.72
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.36,
+						0.25,
+						-1.92
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						3.4,
+						0.25,
+						-1.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						3.4,
+						0.25,
+						-2.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						3.4,
+						0.25,
+						-3.41
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": true,
+					"pos": [
+						3.4,
+						0.25,
+						-4.64
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": false,
+					"laenge": 4.2,
+					"pos": [
+						-1.6,
+						12.25,
+						-0.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.36,
+						12.25,
+						-0.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 13.03,
+					"innen": false,
+					"pos": [
+						-3.12,
+						12.25,
+						-2.17
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 13.03,
+					"innen": false,
+					"pos": [
+						-2.36,
+						12.25,
+						-2.17
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 13.03,
+					"innen": false,
+					"pos": [
+						-1.6,
+						12.25,
+						-2.17
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 13.03,
+					"innen": false,
+					"pos": [
+						-0.84,
+						12.25,
+						-2.17
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 13.03,
+					"innen": false,
+					"pos": [
+						-0.08,
+						12.25,
+						-2.17
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						2.2,
+						12.25,
+						-1.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						3.2,
+						12.25,
+						-1.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						-2.4,
+						12.25,
+						-5.22
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						-3.4,
+						12.25,
+						-5.22
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						3.4,
+						12.25,
+						-5.22
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 12.67,
+					"innen": false,
+					"pos": [
+						2.4,
+						12.25,
+						-5.22
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						0.0,
+						13.35,
+						-5.43
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.36,
+						12.25,
+						-4.8
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.36,
+						12.25,
+						-6.05
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-0.72,
+						12.25,
+						-5.43
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "heizpilz",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						1.3,
+						12.25,
+						-4.22
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						1.97,
+						12.25,
+						-3.55
+					],
+					"rot": 45.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.63,
+						12.25,
+						-4.9
+					],
+					"rot": 225.0
+				},
+				{
+					"art": "waerme",
+					"clips": [
+						"warten-loop",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.63,
+						12.25,
+						-3.55
+					],
+					"rot": 315.0
+				},
+				{
+					"art": "dachterrasse",
+					"breite": 8.4,
+					"clips": [],
+					"innen": false,
+					"pos": [
+						0.0,
+						12.25,
+						-2.97
+					],
+					"rot": 0.0,
+					"tiefe": 5.9
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-3.3,
+						1.1,
+						-7.72
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.94,
+						0.0,
+						-7.1
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.94,
+						0.0,
+						-8.35
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-4.02,
+						0.0,
+						-7.72
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						3.3,
+						1.1,
+						-7.72
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.66,
+						0.0,
+						-7.1
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.66,
+						0.0,
+						-8.35
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.58,
+						0.0,
+						-7.72
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.9,
+						0.0,
+						-7.03
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-6.625
+			],
+			"vorn": [
+				2.0,
+				-7.613
+			]
+		},
+		"nachtleben/shisha_lounge": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 3.4,
+					"pos": [
+						-3.63,
+						0.25,
+						1.23
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.63,
+						0.25,
+						-0.2
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.21,
+						0.25,
+						0.1
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.21,
+						0.25,
+						0.85
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.21,
+						0.25,
+						1.6
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": true,
+					"pos": [
+						-2.21,
+						0.25,
+						2.35
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						1.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						0.35
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						1.87
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						-0.03
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						3.0,
+						0.25,
+						0.92
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						-1.1
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						-2.25
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						-0.73
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						-2.62
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						3.0,
+						0.25,
+						-1.68
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						-3.7
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.0,
+						0.25,
+						-4.85
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						-3.33
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						2.55,
+						0.23,
+						-5.23
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						3.0,
+						0.25,
+						-4.28
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-4.0,
+						0.25,
+						-2.65
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-4.0,
+						0.25,
+						-1.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						-2.55,
+						0.23,
+						-3.02
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						-2.55,
+						0.23,
+						-1.12
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-3.0,
+						0.25,
+						-2.08
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-4.0,
+						0.25,
+						-5.15
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						-4.0,
+						0.25,
+						-4.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						-2.55,
+						0.23,
+						-5.52
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"shisha_rauchen-loop",
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.65,
+					"innen": true,
+					"pos": [
+						-2.55,
+						0.23,
+						-3.62
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-3.0,
+						0.25,
+						-4.57
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.47,
+						0.25,
+						5.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						1.6,
+						0.25,
+						6.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						2.6,
+						0.25,
+						6.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						3.7,
+						0.25,
+						6.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-3.4,
+						0.0,
+						-7.93
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-4.25,
+						0.0,
+						-7.93
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						-2.55,
+						0.0,
+						-7.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "shisha",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						3.4,
+						0.0,
+						-7.93
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						2.55,
+						0.0,
+						-7.93
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.5,
+					"innen": false,
+					"pos": [
+						4.25,
+						0.0,
+						-7.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.05,
+						0.0,
+						-7.03
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-6.625
+			],
+			"vorn": [
+				2.0,
+				-7.613
+			]
+		},
+		"nachtleben/strandbar": {
+			"mitte": [
+				0.0,
+				-3.883
+			],
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": false,
+					"laenge": 7.6,
+					"pos": [
+						0.0,
+						0.25,
+						2.26
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.19,
+						0.25,
+						2.26
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						-3.2,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						-2.4,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						-1.6,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						-0.8,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						0.0,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						0.8,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						1.6,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						2.4,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 1.03,
+					"innen": false,
+					"pos": [
+						3.2,
+						0.25,
+						0.84
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-4.4,
+						0.25,
+						-0.96
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-3.78,
+						0.25,
+						-1.58
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-4.4,
+						0.25,
+						-2.2
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-5.02,
+						0.25,
+						-1.58
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						4.4,
+						0.25,
+						-0.96
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						5.02,
+						0.25,
+						-1.58
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						4.4,
+						0.25,
+						-2.2
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						3.78,
+						0.25,
+						-1.58
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-4.3,
+						0.25,
+						-4.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-3.68,
+						0.25,
+						-5.57
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-4.3,
+						0.25,
+						-6.19
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						-4.92,
+						0.25,
+						-5.57
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						4.3,
+						0.25,
+						-4.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						4.92,
+						0.25,
+						-5.57
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						4.3,
+						0.25,
+						-6.19
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.75,
+					"innen": false,
+					"pos": [
+						3.68,
+						0.25,
+						-5.57
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-1.6,
+						1.35,
+						-5.28
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.24,
+						0.25,
+						-4.65
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-1.24,
+						0.25,
+						-5.9
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.32,
+						0.25,
+						-5.28
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						1.6,
+						1.35,
+						-5.28
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						1.96,
+						0.25,
+						-4.65
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						1.96,
+						0.25,
+						-5.9
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.88,
+						0.25,
+						-5.28
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						-5.4,
+						0.0,
+						-11.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						-4.4,
+						0.0,
+						-11.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						-3.0,
+						0.0,
+						-11.77
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						-2.0,
+						0.0,
+						-11.77
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						2.0,
+						0.0,
+						-11.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						3.0,
+						0.0,
+						-11.38
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						4.4,
+						0.0,
+						-11.77
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 0.3,
+					"innen": false,
+					"pos": [
+						5.4,
+						0.0,
+						-11.77
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "feuer",
+					"clips": [
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						0.0,
+						0.0,
+						-10.98
+					],
+					"rot": 0.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-11.266
+			],
+			"vorn": [
+				0.0,
+				-7.383
+			]
+		},
+		"nachtleben/techno_club": {
+			"mitte": [
+				0.0,
+				0.188
+			],
+			"punkte": [
+				{
+					"art": "buehne",
+					"breite": 7.0,
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.75,
+						8.43
+					],
+					"rot": 0.0,
+					"tiefe": 3.0
+				},
+				{
+					"art": "dj",
+					"clips": [
+						"dj_auflegen-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.77,
+						8.68
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tanzflaeche",
+					"breite": 11.0,
+					"clips": [
+						"tanzen-loop",
+						"tanzen_2-loop",
+						"tanzen_3-loop",
+						"tanzen_techno-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						0.25,
+						-1.9
+					],
+					"rot": 0.0,
+					"tiefe": 10.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 12.0,
+					"pos": [
+						0.0,
+						4.55,
+						1.7
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 12.0,
+					"pos": [
+						0.0,
+						4.55,
+						-1.9
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 12.0,
+					"pos": [
+						0.0,
+						4.55,
+						-5.5
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 8.5,
+					"pos": [
+						-9.63,
+						0.25,
+						-1.4
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						-9.63,
+						0.25,
+						-4.97
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						3.55
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						2.65
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						1.15
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						0.25
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-1.25
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-2.15
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-3.65
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-4.55
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-6.05
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.71,
+					"innen": true,
+					"pos": [
+						10.05,
+						0.21,
+						-6.95
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-5.4,
+						1.3,
+						-10.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-5.06,
+						0.25,
+						-9.54
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-5.06,
+						0.25,
+						-10.71
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-6.08,
+						0.25,
+						-10.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-2.4,
+						1.3,
+						-10.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.06,
+						0.25,
+						-9.54
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.06,
+						0.25,
+						-10.71
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-3.08,
+						0.25,
+						-10.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						2.4,
+						1.3,
+						-10.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.74,
+						0.25,
+						-9.54
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.74,
+						0.25,
+						-10.71
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.72,
+						0.25,
+						-10.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						5.4,
+						1.3,
+						-10.12
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						5.74,
+						0.25,
+						-9.54
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						5.74,
+						0.25,
+						-10.71
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						4.72,
+						0.25,
+						-10.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "koch",
+					"clips": [
+						"frittieren-loop"
+					],
+					"innen": true,
+					"pos": [
+						-6.22,
+						0.25,
+						12.88
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						2.1,
+						0.25,
+						13.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						3.1,
+						0.25,
+						13.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						4.1,
+						0.25,
+						13.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						5.1,
+						0.25,
+						13.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "wc",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						6.1,
+						0.25,
+						13.45
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "waschbecken",
+					"clips": [
+						"tasche_greifen"
+					],
+					"innen": true,
+					"pos": [
+						9.7,
+						0.25,
+						13.12
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						2.8,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						3.7,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						4.6,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						5.5,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						6.4,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						7.3,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						8.2,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						9.1,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "schlange",
+					"clips": [
+						"warten-loop",
+						"handy-loop"
+					],
+					"innen": false,
+					"pos": [
+						10.0,
+						0.0,
+						-14.43
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "tuersteher",
+					"clips": [
+						"tuersteher-loop",
+						"einlass_abtasten"
+					],
+					"innen": false,
+					"pos": [
+						1.8,
+						0.14,
+						-17.02
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tuersteher",
+					"clips": [
+						"tuersteher-loop",
+						"einlass_abtasten"
+					],
+					"innen": false,
+					"pos": [
+						-1.8,
+						0.0,
+						-17.02
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-3.6,
+						1.0,
+						-16.02
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.26,
+						0.0,
+						-15.44
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-3.26,
+						0.0,
+						-16.61
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-4.28,
+						0.0,
+						-16.02
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-6.0,
+						1.0,
+						-16.73
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-5.66,
+						0.0,
+						-16.14
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-5.66,
+						0.0,
+						-17.31
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-6.68,
+						0.0,
+						-16.73
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": false,
+					"pos": [
+						-8.4,
+						1.0,
+						-16.02
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-8.06,
+						0.0,
+						-15.44
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-8.06,
+						0.0,
+						-16.61
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": false,
+					"pos": [
+						-9.08,
+						0.0,
+						-16.02
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.43,
+					"innen": false,
+					"pos": [
+						-6.7,
+						-0.07,
+						-14.48
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.43,
+					"innen": false,
+					"pos": [
+						-6.0,
+						-0.07,
+						-14.48
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 0.43,
+					"innen": false,
+					"pos": [
+						-5.3,
+						-0.07,
+						-14.48
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-2.0,
+						0.0,
+						-14.12
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": false,
+					"pos": [
+						-8.0,
+						0.0,
+						-14.12
+					],
+					"rot": 90.0
+				}
+			],
+			"tuer": [
+				0.0,
+				-13.625
+			],
+			"vorn": [
+				2.0,
+				-14.613
+			]
+		},
+		"partyschiff/partyschiff": {
+			"punkte": [
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 4.8,
+					"pos": [
+						2.78,
+						1.75,
+						6.3
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.78,
+						1.75,
+						8.32
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 2.53,
+					"innen": true,
+					"pos": [
+						1.46,
+						1.75,
+						8.06
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 2.53,
+					"innen": true,
+					"pos": [
+						1.46,
+						1.75,
+						7.18
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 2.53,
+					"innen": true,
+					"pos": [
+						1.46,
+						1.75,
+						6.3
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 2.53,
+					"innen": true,
+					"pos": [
+						1.46,
+						1.75,
+						5.42
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 2.53,
+					"innen": true,
+					"pos": [
+						1.46,
+						1.75,
+						4.54
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 2.17,
+					"innen": true,
+					"pos": [
+						-2.95,
+						1.75,
+						6.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 2.17,
+					"innen": true,
+					"pos": [
+						-2.95,
+						1.75,
+						7.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 2.17,
+					"innen": true,
+					"pos": [
+						-2.95,
+						1.75,
+						4.2
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 2.17,
+					"innen": true,
+					"pos": [
+						-2.95,
+						1.75,
+						5.2
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-1.0,
+						2.85,
+						5.9
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.64,
+						1.75,
+						6.52
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.64,
+						1.75,
+						5.28
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.72,
+						1.75,
+						5.9
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						-0.6,
+						2.85,
+						9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.24,
+						1.75,
+						10.22
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.24,
+						1.75,
+						8.98
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-1.32,
+						1.75,
+						9.6
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						1.4,
+						2.85,
+						10.4
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.76,
+						1.75,
+						11.02
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.76,
+						1.75,
+						9.78
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.68,
+						1.75,
+						10.4
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "tanzflaeche",
+					"breite": 4.8,
+					"clips": [
+						"tanzen-loop",
+						"tanzen_2-loop",
+						"tanzen_3-loop",
+						"tanzen_techno-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						1.75,
+						-2.2
+					],
+					"rot": 0.0,
+					"tiefe": 5.0
+				},
+				{
+					"art": "discokugel",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						4.27,
+						-2.2
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 5.6,
+					"pos": [
+						0.0,
+						4.41,
+						-0.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "traverse",
+					"clips": [],
+					"innen": true,
+					"laenge": 5.6,
+					"pos": [
+						0.0,
+						4.41,
+						-3.9
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "dj",
+					"clips": [
+						"dj_auflegen-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						1.75,
+						-7.35
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-1.67
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-1.0
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-0.33
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-4.27
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-3.6
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-3.12,
+						1.71,
+						-2.93
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-0.33
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-1.0
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-1.67
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-2.93
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-3.6
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						3.12,
+						1.71,
+						-4.27
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-1.65,
+						1.71,
+						14.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						-0.75,
+						1.71,
+						14.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						0.87,
+						1.71,
+						14.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						1.6,
+						1.71,
+						14.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sitz",
+					"clips": [
+						"sitzen-loop",
+						"essen-loop"
+					],
+					"hoehe": 2.21,
+					"innen": true,
+					"pos": [
+						2.33,
+						1.71,
+						14.32
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "raucher",
+					"clips": [
+						"rauchen-loop",
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						3.6,
+						1.75,
+						12.4
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 2.05,
+					"innen": true,
+					"pos": [
+						-1.9,
+						1.75,
+						-9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 2.05,
+					"innen": true,
+					"pos": [
+						-0.75,
+						1.75,
+						-9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 2.05,
+					"innen": true,
+					"pos": [
+						0.75,
+						1.75,
+						-9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "liege",
+					"clips": [
+						"sonnenliege-loop"
+					],
+					"hoehe": 2.05,
+					"innen": true,
+					"pos": [
+						1.9,
+						1.75,
+						-9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "theke",
+					"clips": [
+						"zapfen-loop",
+						"cocktail_schuetteln-loop",
+						"glas_polieren-loop",
+						"servieren-loop"
+					],
+					"innen": true,
+					"laenge": 3.8,
+					"pos": [
+						0.0,
+						5.0,
+						-2.78
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "kasse",
+					"clips": [
+						"bedienen_kasse-loop",
+						"tippen-loop"
+					],
+					"innen": true,
+					"pos": [
+						1.6,
+						5.0,
+						-2.78
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 5.78,
+					"innen": true,
+					"pos": [
+						1.27,
+						5.0,
+						-1.46
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 5.78,
+					"innen": true,
+					"pos": [
+						0.42,
+						5.0,
+						-1.46
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 5.78,
+					"innen": true,
+					"pos": [
+						-0.43,
+						5.0,
+						-1.46
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "barhocker",
+					"clips": [
+						"barhocker_sitzen-loop",
+						"barhocker_trinken"
+					],
+					"hoehe": 5.78,
+					"innen": true,
+					"pos": [
+						-1.28,
+						5.0,
+						-1.46
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						-2.85,
+						5.0,
+						5.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						-2.85,
+						5.0,
+						6.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						-2.85,
+						5.0,
+						0.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						-2.85,
+						5.0,
+						1.5
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						10.1
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						9.1
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						6.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						5.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						1.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 5.42,
+					"innen": true,
+					"pos": [
+						2.85,
+						5.0,
+						0.5
+					],
+					"rot": 90.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						6.1,
+						9.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						10.22
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						8.98
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.72,
+						5.0,
+						9.6
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						6.1,
+						6.8
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						7.42
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						6.18
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.72,
+						5.0,
+						6.8
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "stehtisch",
+					"clips": [],
+					"innen": true,
+					"pos": [
+						0.0,
+						6.1,
+						3.6
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						4.22
+					],
+					"rot": 30.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.36,
+						5.0,
+						2.98
+					],
+					"rot": 150.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-0.72,
+						5.0,
+						3.6
+					],
+					"rot": 270.0
+				},
+				{
+					"art": "steuerstand",
+					"clips": [
+						"warten-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						5.0,
+						-5.75
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "tanzflaeche",
+					"breite": 2.4,
+					"clips": [
+						"tanzen-loop",
+						"tanzen_2-loop",
+						"tanzen_3-loop",
+						"tanzen_techno-loop"
+					],
+					"innen": true,
+					"pos": [
+						0.0,
+						5.0,
+						1.6
+					],
+					"rot": 0.0,
+					"tiefe": 2.0
+				}
+			]
+		}
+	}
+}

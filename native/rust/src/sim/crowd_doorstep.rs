@@ -39,6 +39,7 @@ pub fn make(centre: [f32; 2], front: [f32; 2], graph: &Graph) -> Option<Place> {
         node: node as i32,
         line: Vec::new(),
         hang: 0,
+        queue: Vec::new(),
     })
 }
 
