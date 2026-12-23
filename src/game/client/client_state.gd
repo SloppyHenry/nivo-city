@@ -37,6 +37,8 @@ var spot: Dictionary = {}
 var storage: Array = []
 ## The server takes swimming and diving (`haltung`, `hoehe`; [SwimRules]).
 var swim_net := false
+## The map has boats and the server hands them out ([BoatMessage]).
+var boats := false
 
 
 ## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
@@ -94,6 +96,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	weather = sections["uhr"]["wetter"]
 	day = sections["uhr"].get("tag", {})
 	swim_net = int(snapshot.get(SwimRules.FLAG, 0)) == 1
+	boats = int(snapshot.get(BoatMessage.FLAG, 0)) == 1
 	GameClock.current_day = day
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:

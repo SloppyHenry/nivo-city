@@ -249,7 +249,7 @@ func _on_message(msg: Dictionary) -> void:
 		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
-		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG:
+		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, BoatMessage.LIST:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:

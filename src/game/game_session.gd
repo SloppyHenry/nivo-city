@@ -125,7 +125,7 @@ func capture() -> Dictionary:
 		"karte": SaveGame.map_ref(_active_dir, _build.map.map_name),
 		"spieler":
 		{
-			"modus": int(_modes.mode),
+			"modus": PlayerModeRules.saved(_modes.mode),
 			"x": spot.x,
 			"z": spot.y,
 			"yaw": _modes.heading(),

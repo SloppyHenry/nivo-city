@@ -116,6 +116,23 @@ func height_at(x: float, z: float, near: float = INF) -> float:
 	return best
 
 
+## Surface triangles (three corners each) whose 4 m cells touch [param rect].
+func triangles_in(rect: Rect2) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var lo := Vector2i((rect.position / BUCKET).floor())
+	var hi := Vector2i((rect.end / BUCKET).floor())
+	for bx: int in range(lo.x, hi.x + 1):
+		for bz: int in range(lo.y, hi.y + 1):
+			var p := (Vector2(bx, bz) + Vector2(0.5, 0.5)) * BUCKET
+			var c := RoadStore.cell_of(p)
+			var grid := _grid(c)
+			if grid.is_empty():
+				continue
+			var local := (p - RoadStore.cell_rect(c).position) / BUCKET
+			out.append_array(grid[int(local.y) * SIDE + int(local.x)] as PackedVector3Array)
+	return out
+
+
 ## Height of the triangle plane at (x, z); NAN outside.
 static func _on_triangle(a: Vector3, b: Vector3, c: Vector3, x: float, z: float) -> float:
 	var det := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
