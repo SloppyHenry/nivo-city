@@ -12,6 +12,7 @@ var face: MonitorFace
 var motion: AvatarMotion
 var phone: AvatarPhone
 var gear: JobGear
+var dive: DiveGear
 var headphones: AvatarHeadphones
 var footsteps: Footsteps
 var _v2_rig: V2Rig
@@ -37,6 +38,9 @@ func _init() -> void:
 	gear.name = "JobGear"
 	add_child(gear)
 	gear.setup(self, null)
+	dive = DiveGear.new()
+	dive.name = "DiveGear"
+	add_child(dive)
 	headphones = AvatarHeadphones.new()
 	headphones.name = "Headphones"
 	add_child(headphones)
@@ -57,6 +61,7 @@ func apply(cfg: AvatarConfig) -> void:
 		phone.rebind(skeleton)
 		headphones.rebind(skeleton)
 		motion.setup(player, _v2_rig.look, face)
+	dive.mount(skeleton, motion, cfg)
 	_bind_face()
 	face.set_expression(cfg.expression)
 	rebuilt.emit()

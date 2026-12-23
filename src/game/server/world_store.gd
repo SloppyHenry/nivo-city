@@ -15,6 +15,8 @@ const BROKEN := "welt.sqlite.defekt"
 const VERSION := 1
 ## Copy of the state from before stored homes were converted to other room sizes (`masse`).
 const BEFORE_REBUILD := "welt.sqlite.vor_masse_%d"
+## Copy of the state from before homes moved to other houses ([HomeMove]), one per day.
+const BEFORE_MOVE := "welt.sqlite.vor_umzug_%s"
 const MAX_BYTES := 8 * 1024 * 1024
 
 ## Root folder; tests set their own.
@@ -115,6 +117,21 @@ static func _keep_before_rebuild(target: String, data: Dictionary) -> void:
 		print("SERVER Sicherung vor dem Umbau der Wohnungen: %s" % copy)
 	else:
 		push_warning("Sicherung vor dem Umbau der Wohnungen fehlgeschlagen: %s" % copy)
+
+
+## Keeps the file of [param world] as it was before homes moved ([HomeMove]).
+static func keep_before_move(world: String) -> void:
+	var target := path(world)
+	if target.is_empty() or not FileAccess.file_exists(target):
+		return
+	var day := Time.get_date_string_from_system()
+	var copy := target.get_base_dir().path_join(BEFORE_MOVE % day)
+	if FileAccess.file_exists(copy):
+		return
+	if DirAccess.copy_absolute(target, copy) == OK:
+		print("SERVER Sicherung vor dem Umzug von Wohnungen: %s" % copy)
+	else:
+		push_warning("Sicherung vor dem Umzug von Wohnungen fehlgeschlagen: %s" % copy)
 
 
 ## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.

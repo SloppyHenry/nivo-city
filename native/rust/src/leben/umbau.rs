@@ -192,7 +192,7 @@ fn ausweichen(stand: &mut WohnungStand) -> Vec<Stueck> {
 }
 
 /// Offsets around a spot, nearest first.
-fn ringe() -> impl Iterator<Item = (f64, f64)> {
+pub(super) fn ringe() -> impl Iterator<Item = (f64, f64)> {
     let n = (REICHWEITE / SCHRITT) as i64;
     let mut alle: Vec<(i64, i64)> = (-n..=n)
         .flat_map(|i| (-n..=n).map(move |k| (i, k)))

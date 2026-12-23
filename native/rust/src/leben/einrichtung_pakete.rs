@@ -2,6 +2,8 @@
 //! whole in the furniture store and the Nivo Shop with a discount into the storage, and then
 //! applied like an own template (`einrichtung_vorlage.rs`).
 
+use std::collections::BTreeMap;
+
 use serde_json::{Value, json};
 
 use super::einrichtung::Stueck;
@@ -84,6 +86,9 @@ pub fn vorlage(id: &str) -> Option<Vorlage> {
         von: "Möbelhaus".to_string(),
         wand: p.2.to_string(),
         boden: p.3.to_string(),
+        decke: String::new(),
+        flaechen: BTreeMap::new(),
+        typ: String::new(),
         moebel,
         waende: Vec::new(),
         masse: super::umbau::STAND_MASSE,

@@ -21,6 +21,8 @@ pub struct Haus {
     pub z: f64,
     /// Apartments in the building (at least 1).
     pub plaetze: u32,
+    /// Room model of its apartments ("" = unknown).
+    pub raum: String,
 }
 
 /// Houses from JSON `[{"id", "x", "z", "plaetze"}]`; broken entries are skipped.
@@ -41,6 +43,11 @@ pub fn haeuser(v: &Value) -> Vec<Haus> {
                 x,
                 z,
                 plaetze: plaetze.clamp(1, 999) as u32,
+                raum: h
+                    .get("raum")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string(),
             })
         })
         .collect()
@@ -51,10 +58,18 @@ pub fn wohnung(leben: &Leben) -> Option<&Immobilie> {
     leben.immobilien.iter().find(|i| i.typ == TYP)
 }
 
-/// House id of an apartment entry (only the tests read it back so far).
-#[cfg(test)]
+/// House id of an apartment entry.
 pub fn haus_von(i: &Immobilie) -> &str {
     i.id.strip_prefix(PREFIX).unwrap_or(&i.id)
+}
+
+/// The primary apartment is in `haus` from now on (`umzug.rs`); everything else stays.
+pub fn umschreiben(leben: &mut Leben, haus: &Haus) {
+    if let Some(i) = leben.immobilien.iter_mut().find(|i| i.typ == TYP) {
+        i.id = format!("{PREFIX}{}", haus.id);
+        i.x = haus.x;
+        i.z = haus.z;
+    }
 }
 
 /// Gives the player an apartment if they have none yet. `belegt`: house ids of the
@@ -105,6 +120,7 @@ mod tests {
             x,
             z: 0.0,
             plaetze,
+            raum: String::new(),
         }
     }
 
@@ -156,7 +172,8 @@ mod tests {
                 id: "a".into(),
                 x: 1.0,
                 z: 2.0,
-                plaetze: 4
+                plaetze: 4,
+                raum: String::new(),
             }]
         );
     }

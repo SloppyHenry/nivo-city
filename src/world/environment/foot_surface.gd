@@ -34,7 +34,8 @@ func kind_at(p: Vector3) -> String:
 	var y := road.height_at(p.x, p.z, p.y)
 	if not is_nan(y) and absf(y - p.y) <= STREET_REACH:
 		return CONCRETE
-	return GRASS
+	var life := _life()
+	return GRASS if life.ground == null or life.ground.is_green(p) else CONCRETE
 
 
 func _indoors(p: Vector3) -> bool:
@@ -56,7 +57,11 @@ func _snow_cover() -> float:
 	return 0.0 if view == null else float(view.now.get("schneedecke", 0.0))
 
 
-func _road() -> RoadHeight:
+func _life() -> CityLife:
 	var scene := get_parent()
-	var life := null if scene == null else scene.get_node_or_null("CityLife") as CityLife
+	return null if scene == null else scene.get_node_or_null("CityLife") as CityLife
+
+
+func _road() -> RoadHeight:
+	var life := _life()
 	return null if life == null else life.road

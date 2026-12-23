@@ -32,8 +32,9 @@ func test_neontal_writes_byte_for_byte_as_before() -> void:
 	var raw := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join(MapData.FILE))
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	var d := MapCodec.to_dict(m)
-	assert_false(d.has("zonen") or d.has("orte") or d.has("starts"), "keine neuen Schlüssel")
-	assert_eq(int(d["version"]), 2)
+	assert_false(d.has("zonen") or d.has("starts"), "nur die Pommesbude als neuer Schlüssel")
+	assert_eq(d["braucht"], ["orte"])
+	assert_eq(int(d["version"]), 3)
 	var parsed: Variant = JSON.parse_string(raw)
 	# The file predates stops; the writer has always added the empty list, nothing else.
 	assert_eq(d["haltepunkte"], [])
@@ -51,16 +52,16 @@ func test_new_keys_round_trip_without_loss() -> void:
 	assert_eq(_text(back), text, "zweimal geschrieben = gleiche Bytes")
 	assert_eq(back.zones.size(), 1)
 	assert_eq(str(back.zones[0]["stil"]), "ALTSTADT")
-	assert_eq(back.places.size(), 3)
+	assert_eq(back.places.size(), 4)
 	assert_eq(MapStarts.all(back).size(), 2)
 
 
 func test_single_start_with_mode_needs_feature() -> void:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	MapStarts.set_at(m, 0, {"x": 1.0, "z": 2.0, "rot": 0.0, "modus": "auto"})
-	assert_false(MapCodec.to_dict(m).has("braucht"), "Auto ohne Namen = altes Format")
+	assert_eq(MapCodec.to_dict(m)["braucht"], ["orte"], "Auto ohne Namen = altes Format")
 	MapStarts.set_at(m, 0, {"x": 1.0, "z": 2.0, "rot": 0.0, "modus": "fuss"})
-	assert_eq(MapCodec.to_dict(m)["braucht"], ["starts"])
+	assert_eq(MapCodec.to_dict(m)["braucht"], ["orte", "starts"])
 
 
 func test_validator_refuses_broken_entries() -> void:
