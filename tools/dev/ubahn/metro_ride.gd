@@ -144,6 +144,7 @@ func _leave(train: Object) -> void:
 	await _shot("7_ausgestiegen", car.origin)
 	var hall: Object = _metro.layout.hall(train.line.stops[train.stop])
 	var side := signf((hall.xf.affine_inverse() * _at()).x)
+	await _stand_in_door(train, hall, car * Vector3(train.side * 1.85, 0.95, z))
 	var stairs: Object = null
 	for s: Object in _metro.layout.shafts:
 		if s.station == hall.id and s.used:
@@ -155,12 +156,40 @@ func _leave(train: Object) -> void:
 	await _walk(stairs.xf * Vector3(0, 0, -5.5), 15.0)
 	_check("wieder oben auf der Straße", not _metro.walk.below() and _at().y > -0.1, _at())
 	await _shot("8_oben", stairs.xf * Vector3(0, 0, -20))
+	await _load_saved()
 
 
 ## From the foot of the stairs straight through the opening onto the platform.
 func _into_hall(hall: Object, foot: Vector3, side: float) -> void:
 	var at: Vector3 = hall.xf.affine_inverse() * foot
 	await _walk(hall.xf * Vector3(side * 5.5, 0.95, at.z), 6.0)
+
+
+## The closing door pushes a figure in the doorway gently to the nearer side.
+func _stand_in_door(train: Object, hall: Object, door: Vector3) -> void:
+	await _walk(door, 5.0)
+	var fastest := 0.0
+	var before: float = absf((hall.xf.affine_inverse() * _at()).x)
+	var until := Time.get_ticks_msec() + 40000
+	while train.door > 0.0 and Time.get_ticks_msec() < until:
+		var old := _at()
+		await physics_frame
+		fastest = maxf(fastest, _at().distance_to(old))
+	var after: float = absf((hall.xf.affine_inverse() * _at()).x)
+	_check("stand in der Tür", before < 3.7, before)
+	_check("Tür schiebt auf den Bahnsteig", after >= 3.7 and _metro.walk.below(), after)
+	_check("ohne Sprung", fastest < 0.15, "%.2f m je Schritt" % fastest)
+
+
+## A game saved in the train goes on at a platform.
+func _load_saved() -> void:
+	var game: Node = _world.get_node("InteriorGame")
+	game.enter_saved(MetroPlace.in_train(1, 0, 1, Vector3(0.3, 0.95, 2.0)))
+	await _seconds(1.0)
+	var hall: Object = _metro.layout.nearest(Vector2(_at().x, _at().z))
+	var at: Vector3 = hall.xf.affine_inverse() * _at()
+	var fits := absf(at.y - 0.95) < 0.05 and absf(at.x) > 3.6 and absf(at.x) < 7.7
+	_check("Spielstand aus dem Zug beginnt am Bahnsteig", fits, at)
 
 
 func _left(t: Object) -> float:
