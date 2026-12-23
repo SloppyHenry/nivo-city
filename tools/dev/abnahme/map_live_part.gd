@@ -105,7 +105,8 @@ static func _pause(t: Object) -> void:
 static func _pad_action(t: Object, button: String) -> void:
 	await t.pad(JOY_BUTTON_START)
 	var pop: PopupMenu = t.bm.dock.map_popup()
-	for i: int in pop.item_count:
+	await t.frames(6)
+	for i: int in 4 * pop.item_count:
 		if pop.get_item_text(pop.get_focused_item()).begins_with("KI-Verbindung"):
 			break
 		await t.pad(JOY_BUTTON_DPAD_DOWN)
@@ -114,7 +115,7 @@ static func _pad_action(t: Object, button: String) -> void:
 	await t.frames(6)
 	t.check("Pad: Dialog offen", _dialog(t).visible, info)
 	var goal: Control = _dialog(t).find_child(button, true, false)
-	for i: int in 12:
+	for i: int in 30:
 		if t.root.gui_get_focus_owner() == goal:
 			break
 		await t.pad(JOY_BUTTON_DPAD_RIGHT)

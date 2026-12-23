@@ -28,7 +28,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "houses_along_street",
-            "Fill street sides with rows of houses, fronts to the street on the sidewalk edge (like the editor's snapping). Skips raised or lowered streets and spots on streets, in water, on other houses and outside the bounds.",
+            "Fill street sides with rows of houses, fronts to the street on the sidewalk edge (like the editor's snapping). Skips raised or lowered parts of streets and spots on streets, in water, on other houses and outside the bounds.",
             json!({"map": p_map(),
                 "segments": {"type": "array", "items": {"type": "integer"}, "description": "Segment ids (default: every street)."},
                 "keys": {"type": "array", "items": {"type": "string"}, "description": "Models to choose from at random."},

@@ -41,7 +41,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "terrain_profile",
-            "Ground height, water level and grade along a line, sampled every 'step' m (plan streets and bridges with it).",
+            "Ground height, water level and grade along a line, sampled every 'step' m; where 'water' is set the spot is under water, whatever 'ground' says (plan streets and bridges with it).",
             json!({"map": p_map(), "points": p_points("Line [[x, z], ...]."), "step": p_num("m (default 10).")}),
             &["map", "points"],
         ),

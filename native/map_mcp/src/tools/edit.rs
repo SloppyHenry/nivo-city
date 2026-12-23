@@ -24,14 +24,14 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "street_node_move",
-            "Move a junction or street end (node id, or the node nearest to x/z within 15 m); all streets there follow. Within 4 m of another node or street it joins it.",
+            "Move a junction or street end (node id, or the node nearest to x/z within 15 m); all streets there follow. Inner curve points are no nodes. Within 4 m of another node or street it joins it.",
             json!({"map": p_map(), "node": {"type": "integer"}, "x": p_num("Instead of node."), "z": p_num("Instead of node."),
                 "to_x": p_num("New x."), "to_z": p_num("New z."), "join": {"type": "boolean", "description": "Default true."}}),
             &["map", "to_x", "to_z"],
         ),
         spec(
             "roundabout_add",
-            "Turn a junction into a roundabout: the streets end at the rim and traffic circles one way. Needs at least two streets on the ground and no houses inside. Traffic lights need no tool: the game puts them on larger junctions by itself.",
+            "Turn a junction into a roundabout: the streets end at the rim and traffic circles one way. Needs at least two streets on the ground and no houses inside. Draw all streets through the junction first; 'arms' in the answer counts the joined ones. Traffic lights need no tool: the game puts them on larger junctions by itself.",
             json!({"map": p_map(), "x": p_num("Centre x."), "z": p_num("Centre z."), "radius": p_num("m (12-24, default 16)."), "name": p_str("Name of the square.")}),
             &["map", "x", "z"],
         ),

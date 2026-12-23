@@ -22,7 +22,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "player_start_set",
-            "Set the main player start on the nearest street to (x, z) (direction = street direction), or add a further start (extra=true, mode auto/fuss, on foot anywhere).",
+            "Set the main player start on the nearest street to (x, z) (direction = street direction; 'rot' in the answer: 0 looks to +z, 90 to +x), or add a further start (extra=true, mode auto/fuss, on foot anywhere).",
             json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"), "extra": {"type": "boolean"},
                 "mode": p_enum("auto = by car (default), fuss = on foot.", &["auto", "fuss"]), "name": p_str("Optional label.")}),
             &["map", "x", "z"],

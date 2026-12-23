@@ -29,6 +29,27 @@ fn cross(c: &mut Client) {
 }
 
 #[test]
+fn rows_follow_the_flat_part_of_a_raised_street() {
+    let mut c = open("runs");
+    c.ok(
+        "street_add",
+        json!({"map": M, "points": [[-300, 0], [0, 0], [150, 0], [300, 0]],
+            "heights": [0, 0, 6, 6], "class": "MAIN"}),
+    );
+    c.ok("houses_along_street", json!({"map": M}));
+    c.ok(
+        "furniture_along_street",
+        json!({"map": M, "key": "strasse/parkbank", "spacing": 20}),
+    );
+    let r = region(&mut c);
+    for k in ["houses", "plants"] {
+        let l = r[k].as_array().expect("list");
+        assert!(l.len() > 5, "{k}: {}", l.len());
+        assert!(l.iter().all(|h| h["x"].as_f64() < Some(35.0)), "{k}: {l:?}");
+    }
+}
+
+#[test]
 fn streets_change_in_place() {
     let mut c = open("streets");
     cross(&mut c);

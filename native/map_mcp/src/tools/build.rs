@@ -20,7 +20,7 @@ pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "street_add",
-            "Draw a street, path or rail as a polyline. Ends within 4 m of a street join it at its height. Without 'heights' it follows the terrain (embankments/cuts within the class grade limit). With 'heights' it runs evenly from one given height to the next; the construction follows by itself: over 3 m above the ground or over water a bridge, over 6 m below it a tunnel. Crossings with at least 5 m height difference pass over or under, all others become junctions. A bridge over a street: start at 0, go up to 6 or more before it, down to 0 after it, with ramps long enough for the grade limit of the class (6 m at 8 % need about 80-100 m).",
+            "Draw a street, path or rail as a polyline. Ends within 4 m of a street join it at its height. Without 'heights' it follows the terrain (embankments/cuts within the class grade limit). With 'heights' it runs evenly from one given height to the next; the construction follows by itself: over 3 m above the ground or over water a bridge (over water it must be at least about 4.5 m high), over 6 m below it a tunnel. Crossings with at least 5 m height difference pass over or under, all others become junctions. A bridge over a street: start at 0, go up to 6 or more before it, down to 0 after it, with ramps long enough for the grade limit of the class (6 m at 8 % need about 80-100 m).",
             json!({
                 "map": p_map(),
                 "points": p_points("Polyline [[x, z], ...], at least 2 points; put a point every 20-50 m on curves."),

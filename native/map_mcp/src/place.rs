@@ -7,7 +7,7 @@ use crate::check;
 use crate::geo::{self, P};
 use crate::house_snap::rules::{self, Band};
 use crate::map::Map;
-use crate::streets::{id, node_index, polyline, r2};
+use crate::streets::{ground_runs, id, node_index, polyline, r2};
 use serde_json::{Value, json};
 
 /// Small deterministic random numbers (xorshift), so a seed gives the same result.
@@ -122,10 +122,7 @@ pub fn houses_along(map: &mut Map, row: &Row) -> Result<usize, String> {
     let mut blk = Blockers::of(map);
     let mut edges: Vec<(P, P, f32, f32)> = Vec::new();
     for seg in map.list("segmente") {
-        // Raised and lowered streets have no fronts at ground level.
-        if seg.get("kind").and_then(Value::as_str) != Some("strasse")
-            || seg.get("bauart").is_some()
-            || seg.get("profil_hand").and_then(Value::as_bool) == Some(true)
+        if seg.get("kind").and_then(Value::as_str) != Some("strasse") || seg.get("bauart").is_some()
         {
             continue;
         }
@@ -137,7 +134,8 @@ pub fn houses_along(map: &mut Map, row: &Row) -> Result<usize, String> {
             continue;
         }
         let half = cat.band_half(seg);
-        for w in polyline(seg, &nodes).windows(2) {
+        // Where it is raised or lowered it has no fronts at ground level.
+        for w in ground_runs(map, seg, &polyline(seg, &nodes)) {
             edges.extend(row.sides.iter().map(|side| (w[0], w[1], half, *side)));
         }
     }

@@ -20,6 +20,8 @@ const START: Rgb = [250, 250, 235];
 const STOP: Rgb = [90, 170, 240];
 const ERROR: Rgb = [255, 120, 40];
 const ZONE: Rgb = [200, 190, 120];
+const PLAZA: Rgb = [170, 165, 185];
+const AREA: Rgb = [220, 90, 200];
 
 pub struct Image {
     pub w: usize,
@@ -134,6 +136,25 @@ impl Image {
     }
 }
 
+/// Outline of a square or roundabout.
+fn ring(img: &mut Image, p: &Value) {
+    let r = num(p, "radius");
+    let (rx, ry) = (num(p, "rx").max(r), num(p, "ry").max(r));
+    let turn = num(p, "angle_deg").to_radians();
+    let at = |i: u8| {
+        let (s, c) = (f32::from(i) * std::f32::consts::TAU / 32.0).sin_cos();
+        let (x, z) = (c * rx * 0.8, s * ry * 0.8);
+        [
+            num(p, "x") + x * turn.cos() - z * turn.sin(),
+            num(p, "z") + x * turn.sin() + z * turn.cos(),
+        ]
+    };
+    let w = (rx.min(ry) * 0.35).max(2.0 * img.mpp);
+    for i in 0..32 {
+        img.line(at(i), at(i + 1), w, PLAZA);
+    }
+}
+
 /// Whole map box: terrain grid, else the bounds.
 pub fn default_box(map: &Map) -> [f32; 4] {
     match &map.terrain {
@@ -162,6 +183,17 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
         }
     }
     preview_streets::draw(map, &mut img);
+    for p in map.list("plaetze") {
+        ring(&mut img, p);
+    }
+    for o in map.list("orte") {
+        let mut poly = crate::pack::poly(o.get("punkte"));
+        if poly.len() >= 3 {
+            poly.push(poly[0]);
+            let w = 1.5 * img.mpp;
+            poly.windows(2).for_each(|e| img.line(e[0], e[1], w, AREA));
+        }
+    }
     for (_, poly) in check::house_polys(map) {
         img.poly(&poly, HOUSE_EDGE, 1.0);
         let c = geo::lerp(poly[0], poly[2], 0.5);

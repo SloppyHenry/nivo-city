@@ -3,6 +3,8 @@ extends RefCounted
 ## with the W key from the player start over the bridge; then "Hier starten" (Shift+B) in
 ## front of the roundabout and through it.
 
+const STUCK := 30000
+
 
 static func run(t: Object) -> void:
 	await t.open_map()
@@ -48,7 +50,8 @@ static func _roundabout(t: Object, p: Dictionary) -> void:
 	t.check("Fahrt durch den Kreisverkehr", far[0] > 75.0, "%.0f m, bis %.1f m hoch" % far)
 
 
-## Holds W for up to 25 s or [param goal] m; [distance, highest point].
+## Holds W for [param goal] m or until the car makes no way for [constant STUCK] ms;
+## [distance, highest point]. Half resolution, so that a slow renderer gets there too.
 static func _drive(t: Object, car: Node3D, name: String, goal: float) -> Array:
 	var from: Vector2 = car.physics.position
 	var e := InputEventKey.new()
@@ -58,15 +61,20 @@ static func _drive(t: Object, car: Node3D, name: String, goal: float) -> Array:
 	Input.parse_input_event(e)
 	var far := 0.0
 	var top := 0.0
-	var until := Time.get_ticks_msec() + 25000
+	var until := Time.get_ticks_msec() + STUCK
+	t.root.scaling_3d_scale = 0.5
 	var shots := 0
 	while Time.get_ticks_msec() < until and far < goal:
 		await t.frames(1)
-		far = maxf(far, from.distance_to(car.physics.position))
+		var now := from.distance_to(car.physics.position)
+		if now > far + 1.0:
+			far = now
+			until = Time.get_ticks_msec() + STUCK
 		top = maxf(top, car.global_position.y)
 		if far > goal * (0.4 + 0.25 * shots):
 			shots += 1
 			await t.shot("fahrt_%s_%d" % [name, shots], 1)
+	t.root.scaling_3d_scale = 1.0
 	var up := e.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)

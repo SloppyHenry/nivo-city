@@ -6,7 +6,7 @@ use crate::check::{self, house_polys};
 use crate::geo::{self, P};
 use crate::greenery::scatter::{Area, Ground, KINDS, scatter};
 use crate::map::Map;
-use crate::streets::{id, node_index, num, polyline, r2};
+use crate::streets::{id, node_index, num, on_ground, polyline, r2};
 use crate::water::grid::Grid;
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -98,11 +98,9 @@ pub fn along(map: &mut Map, al: &Along) -> usize {
     let houses = house_polys(map);
     let mut out = Vec::new();
     for s in map.list("segmente") {
-        let raised = s.get("profil_hand").and_then(Value::as_bool) == Some(true);
         let wanted = |l: &Vec<i64>| id(s).is_some_and(|i| l.contains(&i));
         if s["kind"] != json!("strasse")
             || s.get("bauart").is_some()
-            || raised
             || !al.segments.as_ref().is_none_or(wanted)
         {
             continue;
@@ -118,7 +116,11 @@ pub fn along(map: &mut Map, al: &Along) -> usize {
                 let n = [-d[1] * side, d[0] * side];
                 let at = [q[0] + n[0] * o, q[1] + n[1] * o];
                 let wet = map.terrain.is_some() && map.ground(at[0], at[1]) < -0.4;
-                if !wet && off_road(at, &bands) && !houses.iter().any(|(_, h)| geo::inside(h, at)) {
+                if !wet
+                    && on_ground(map, s, t, q)
+                    && off_road(at, &bands)
+                    && !houses.iter().any(|(_, h)| geo::inside(h, at))
+                {
                     out.push(entry(al.key, at, n));
                 }
                 t += al.spacing;

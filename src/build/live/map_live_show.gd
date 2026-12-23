@@ -9,6 +9,8 @@ const SPREAD := 2.4
 const MAX_STEP := 0.22
 const MAX_HOUSES := 120
 const MAX_RINGS := 40
+## A slow frame counts at most this much, or everything would appear at once, in s.
+const SLOWEST := 0.1
 const RING_RADIUS := 9.0
 ## The camera leaves the player alone for this long after their own move, in s.
 const REST := 6.0
@@ -39,8 +41,9 @@ func setup(m: BuildMode) -> void:
 ## Shows change [param d] ([method MapLiveDiff.compare]); [param at] is the place the tool named.
 func play(d: Dictionary, at: Vector2) -> void:
 	finish()
-	var houses: Array = d["houses"]
-	for e: Dictionary in houses.slice(0, MAX_HOUSES):
+	var spots: Array[Vector2] = d["spots"]
+	_travel(d["box"], at, not spots.is_empty())
+	for e: Dictionary in _nearest(d["houses"]):
 		var p := _m.houses.sync.placed(e)
 		if p == null:
 			continue
@@ -49,7 +52,6 @@ func play(d: Dictionary, at: Vector2) -> void:
 		for one: GlbPlacement in list:
 			_hider.hide(one)
 		_queue.append({"spot": Vector2(float(e["x"]), float(e["z"])), "list": list})
-	var spots: Array[Vector2] = d["spots"]
 	if _queue.is_empty():
 		var each := maxi(1, ceili(float(spots.size()) / MAX_RINGS))
 		for i: int in range(0, spots.size(), each):
@@ -58,7 +60,16 @@ func play(d: Dictionary, at: Vector2) -> void:
 		_queue.append({"spot": at, "list": [] as Array[GlbPlacement]})
 	_step = clampf(SPREAD / maxf(1.0, _queue.size()), 0.02, MAX_STEP)
 	_wait = 0.3
-	_travel(d["box"], at, not spots.is_empty())
+
+
+## The houses closest to the middle of the picture, from there outwards.
+func _nearest(houses: Array) -> Array:
+	var eye := _goal if _m.cam.is_flying() else _m.cam.target
+	var far := func(e: Dictionary) -> float:
+		return Vector2(float(e["x"]), float(e["z"])).distance_squared_to(eye)
+	var list := houses.duplicate()
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return far.call(a) < far.call(b))
+	return list.slice(0, MAX_HOUSES)
 
 
 func _travel(box: Rect2, at: Vector2, known: bool) -> void:
@@ -79,7 +90,7 @@ func finish() -> void:
 
 func _process(delta: float) -> void:
 	_watch_player(delta)
-	_wait -= delta
+	_wait -= minf(delta, SLOWEST)
 	while _wait <= 0.0 and not _queue.is_empty():
 		_wait += _step
 		var q: Dictionary = _queue.pop_front()

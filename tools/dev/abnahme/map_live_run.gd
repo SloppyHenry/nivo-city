@@ -14,6 +14,8 @@ const SERVER := "res://native/rust/target/map_mcp/release/nivo-map-mcp"
 const TOWN := "res://tools/dev/abnahme/map_live_town.json"
 
 var bm: Node = null
+## Start of the picture names; a run with an AI client has its own.
+var prefix := "ml"
 ## Answers of the last [method calls]: [name, failed, text] each.
 var out: Array = []
 var _ok := 0
@@ -52,6 +54,7 @@ func open_map() -> void:
 
 ## An AI client builds; ends with .tmp/live_stop or after the time.
 func _hold() -> void:
+	prefix = "mlki"
 	bm.maps.live.action.emit(&"toggle")
 	var until := Time.get_ticks_msec() + int(OS.get_environment("NIVO_LIVE_HOLD")) * 1000
 	print("ML bereit")
@@ -59,8 +62,9 @@ func _hold() -> void:
 	while Time.get_ticks_msec() < until and not FileAccess.file_exists("res://.tmp/live_stop"):
 		await create_timer(20.0).timeout
 		n += 1
-		root.get_texture().get_image().save_png("res://.tmp/shots/ml_ki_%02d.png" % n)
+		root.get_texture().get_image().save_png("res://.tmp/shots/mlki_%02d.png" % n)
 	bm.roads.save()
+	DirAccess.copy_absolute(MapSource.active_dir + "/karte.json", "res://.tmp/ki_karte.json")
 	bm.maps.live.action.emit(&"toggle")
 	await frames(30)
 
@@ -123,7 +127,7 @@ func check(name: String, cond: bool, info: Variant = "") -> void:
 
 func shot(name: String, wait: int = 60) -> void:
 	await frames(wait)
-	root.get_texture().get_image().save_png("res://.tmp/shots/ml_%s.png" % name)
+	root.get_texture().get_image().save_png("res://.tmp/shots/%s_%s.png" % [prefix, name])
 
 
 # --- real input ---------------------------------------------------------------------------
