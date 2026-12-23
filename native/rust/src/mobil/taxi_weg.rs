@@ -8,8 +8,7 @@ use super::route::Route;
 
 /// Half the median of a boulevard (`StreetMarkings.MEDIAN_HALF`).
 const MEDIAN_HALF: f64 = 1.5;
-/// Classes with two lanes per direction (`LaneNet.LANES`): main road and boulevard.
-const ZWEISPURIG: [i64; 2] = [0, 1];
+/// The only class with two lanes per direction (`LaneNet.LANES`).
 const BOULEVARD: i64 = 1;
 /// A taxi stopped at the kerb keeps its middle this far inside the roadway edge.
 const HALT_INNEN: f64 = 1.1;
@@ -31,15 +30,10 @@ pub struct Weg {
 
 /// Middle of the outer right-hand lane from the roadway line (`LaneNet.lane_offset`).
 pub fn spur(klasse: i64, breite: f64) -> f64 {
-    let n = if ZWEISPURIG.contains(&klasse) {
-        2.0
+    let (n, innen) = if klasse == BOULEVARD {
+        (2.0, MEDIAN_HALF)
     } else {
-        1.0
-    };
-    let innen = if klasse == BOULEVARD {
-        MEDIAN_HALF
-    } else {
-        0.0
+        (1.0, 0.0)
     };
     innen + (breite / 2.0 - innen) * (n - 0.5) / n
 }
@@ -90,8 +84,8 @@ mod tests {
             "grid: middle of the half"
         );
         assert!(
-            (spur(0, 16.0) - 6.0).abs() < 1e-9,
-            "main road: outer of two lanes"
+            (spur(0, 16.0) - 4.0).abs() < 1e-9,
+            "main road: middle of its one lane"
         );
         assert!(
             (spur(1, 22.0) - (1.5 + 9.5 * 0.75)).abs() < 1e-9,

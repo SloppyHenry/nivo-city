@@ -15,9 +15,10 @@ const CAR_CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Lanes per direction per class.
+## Lanes per direction per class, as painted ([StreetMarkings]): only the boulevard has a
+## line between two lanes, the main road just its centre and edge lines.
 const LANES := {
-	StreetGraph.Class.MAIN: 2,
+	StreetGraph.Class.MAIN: 1,
 	StreetGraph.Class.BOULEVARD: 2,
 	StreetGraph.Class.COLLECTOR: 1,
 	StreetGraph.Class.GRID: 1,
