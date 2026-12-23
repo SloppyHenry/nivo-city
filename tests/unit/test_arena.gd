@@ -1,0 +1,170 @@
+extends "res://tests/test_case.gd"
+## The concert arena: its place on the map, sections by distance, LED walls and the audience.
+## The hall here is a stand-in made of boxes with the node names of the model.
+
+const SIZE := Vector3(100.0, 30.0, 120.0)
+
+
+static func _mesh(root: Node3D, label: String) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = SIZE
+	mesh.mesh = box
+	root.add_child(mesh)
+	return mesh
+
+
+static func _model() -> Node3D:
+	var root := Node3D.new()
+	for part: String in ["huelle", "huelle_fern", "bogen", "bogen_fern", "vorplatz", "foyer"]:
+		_mesh(root, "arena_" + part)
+	for part: String in ["foyer_glas", "umgang", "rang", "vip", "saal", "backstage"]:
+		_mesh(root, "arena_" + part)
+	var list := []
+	for wall: String in ["led_aussen_front", "led_platz_links_cover", "led_buehne"]:
+		_mesh(root, wall)
+		var kind := "cover" if wall.ends_with("cover") else "led"
+		list.append({"knoten": wall, "motiv": kind + "_neonkutter"})
+	var seats := [{"art": "sitz", "e": 0, "x": -18.5, "y": 4.0, "z": 1.2, "grad": 270.0}]
+	seats.append({"art": "liege", "e": 0, "x": 0.0, "y": 0.0, "z": 0.0, "grad": 0.0})
+	root.set_meta(&"led_json", JSON.stringify(list))
+	root.set_meta(&"plaetze_json", JSON.stringify(seats))
+	return root
+
+
+static func _hall(xf := Transform3D.IDENTITY) -> ArenaHall:
+	var hall := ArenaHall.new()
+	hall.transform = xf
+	hall.build(_model())
+	return hall
+
+
+static func _seen(hall: ArenaHall, section: String) -> bool:
+	return (hall.sections[section][0] as MeshInstance3D).visible
+
+
+func test_a_map_prop_places_the_arena() -> void:
+	var props := [{"typ": "ampel", "x": 1.0, "z": 2.0, "rot": 0.0}]
+	props.append({"typ": Arena.PROP, "x": 100.0, "z": -50.0, "rot": 90.0})
+	var list := Arena.spots_in(props, func(_x: float, _z: float) -> float: return 3.5)
+	assert_eq(list.size(), 1)
+	assert_eq(list[0].origin, Vector3(100.0, 3.5, -50.0))
+	# Turned by 90 degrees the forecourt (-z) lies towards -x.
+	assert_true((list[0] * Vector3(0.0, 0.0, -80.0)).is_equal_approx(Vector3(20.0, 3.5, -50.0)))
+
+
+func test_cars_and_pedestrians_stay_outside() -> void:
+	var solids := SolidWorld.create()
+	solids.add_outline(Arena.outline(Transform3D(Basis(), Vector3(200.0, 0.0, 0.0))))
+	var from := Vector2(200.0, -75.0)
+	var at := solids.walk(from, from + Vector2(0.0, 9.5), 0.0, PackedVector3Array())
+	assert_true(at.y < -66.0, "stopped at the glass front, at z %.1f" % at.y)
+
+
+func test_the_player_walks_on_the_floors_of_the_lot_only() -> void:
+	var hall := _hall()
+	(Engine.get_main_loop() as SceneTree).root.add_child(hall)
+	hall.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(300.0, 2.0, 10.0))
+	assert_true(hall.holds(hall.to_global(Vector3(0.0, 0.0, -80.0))), "forecourt")
+	assert_true(hall.holds(hall.to_global(Vector3(30.0, 12.0, 0.0))), "boxes")
+	assert_false(hall.holds(hall.to_global(Vector3(0.0, 0.0, -95.0))), "street")
+	assert_true(hall.is_inside(hall.to_global(Vector3(0.0, 0.0, -60.0))), "foyer")
+	assert_false(hall.is_inside(hall.to_global(Vector3(0.0, 0.0, -80.0))), "forecourt")
+	var halls: Array[ArenaHall] = [hall]
+	assert_eq(ArenaHall.at(halls, hall.global_position), hall)
+	assert_true(ArenaHall.at(halls, Vector3.ZERO) == null)
+	hall.queue_free()
+
+
+func test_sections_follow_the_camera() -> void:
+	var hall := _hall()
+	hall.show_for(Vector3(0.0, 2.0, -500.0))
+	assert_true(_seen(hall, "huelle_fern") and not _seen(hall, "huelle"), "far away")
+	assert_false(_seen(hall, "foyer") or _seen(hall, "rang") or _seen(hall, "led_innen"))
+	hall.show_for(Vector3(0.0, 2.0, -90.0))
+	assert_true(_seen(hall, "huelle") and not _seen(hall, "huelle_fern"), "forecourt")
+	assert_true(_seen(hall, "foyer") and _seen(hall, "umgang") and _seen(hall, "led_platz"))
+	assert_false(_seen(hall, "saal"), "the hall itself is hidden behind walls")
+	hall.show_for(Vector3(0.0, 2.0, 0.0))
+	for part: String in ["huelle", "foyer", "umgang", "saal", "rang", "vip", "led_innen"]:
+		assert_true(_seen(hall, part), part)
+	hall.free()
+
+
+## At the limit nothing flips back and forth.
+func test_far_stage_has_slack() -> void:
+	var hall := _hall()
+	var flips := 0
+	var last := false
+	for k: int in 100:
+		var gap := ArenaHall.FAR_M + (3.0 if k % 2 == 0 else -3.0)
+		hall.show_for(Vector3(0.0, 2.0, ArenaHall.HULL.position.y - gap))
+		flips += int(k > 0 and _seen(hall, "huelle") != last)
+		last = _seen(hall, "huelle")
+	assert_eq(flips, 0)
+	hall.free()
+
+
+func test_seats_come_from_the_list() -> void:
+	var hall := _hall()
+	assert_eq(hall.seats.size(), 1, "seats only, no beds")
+	assert_true(hall.seats[0].is_equal_approx(Vector4(-18.5, 1.2, -4.0, 270.0)))
+	hall.free()
+
+
+func test_every_band_has_all_its_pictures() -> void:
+	var bands: PackedStringArray = ClassDB.class_call_static(ArenaShow.NATIVE, &"bands")
+	assert_eq(bands.size(), 8)
+	for band: String in bands:
+		for kind: String in ["led", "cover", "plakat"]:
+			for path: String in LedWall.files(kind, band).values():
+				assert_true(ResourceLoader.exists(path), path)
+
+
+func test_walls_show_the_bands_of_the_programme() -> void:
+	var hall := _hall()
+	var show := ArenaShow.of(hall)
+	show.hours = func() -> float: return 44.5
+	show._process(1.0)
+	assert_eq(str(show.moment["phase"]), "vorband")
+	assert_true(show.moment["buehne"] != show.moment["aussen"], "support act")
+	for wall: LedWall in hall.walls:
+		var inside := wall.node.name == &"led_buehne"
+		assert_eq(wall.band, str(show.moment["buehne" if inside else "aussen"]))
+		assert_eq(wall.kind, "cover" if String(wall.node.name).ends_with("cover") else "led")
+	for k: int in 400:
+		for wall: LedWall in hall.walls:
+			wall.advance(0.1)
+		if hall.walls.all(func(w: LedWall) -> bool: return w._shown >= 1.0):
+			break
+		OS.delay_msec(20)
+	assert_true(hall.walls.all(func(w: LedWall) -> bool: return w._shown >= 1.0), "faded in")
+	show.free()
+	hall.free()
+
+
+## Same clock, same audience on two computers; never more people than allowed.
+func test_audience_is_the_same_for_everybody() -> void:
+	var seats := PackedVector4Array()
+	for i: int in 3500:
+		seats.append(Vector4(19.0 + float(i / 60) * 0.8, 1.2, float(i % 60) * 0.5 - 15.0, 90.0))
+	var colors := ArenaAudience.colors()
+	assert_eq(colors.size(), 48)
+	var lists := []
+	for k: int in 2:
+		var rules := (
+			ClassDB.class_call_static(ArenaShow.NATIVE, &"create", 77, seats, colors) as RefCounted
+		)
+		assert_true(rules.call(&"tick", 46.0, 9000.0, Vector3(5.0, 1.7, 0.0), 1500, 18))
+		var far: PackedFloat32Array = rules.call(&"far")
+		assert_eq(far.size() / 20 + (rules.call(&"figures") as Array).size(), 1500)
+		assert_false(rules.call(&"tick", 46.0, 9000.4, Vector3(5.0, 1.7, 0.0), 1500, 18))
+		lists.append(far)
+	assert_eq(lists[0], lists[1])
+
+
+func test_figure_of_the_audience_is_cheap() -> void:
+	var mesh := AudienceFigure.mesh()
+	assert_true(mesh.get_faces().size() / 3 <= 72)
+	assert_almost_eq(mesh.get_aabb().size.y, 1.67, 0.1)

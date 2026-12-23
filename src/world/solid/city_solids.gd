@@ -26,6 +26,7 @@ static func build(
 	if fences is Array:
 		out.add_fences(fences as Array[PackedVector2Array], GroundHeight.new())
 	PartyShip.raise(out, life.road.ground_at)
+	Arena.raise(out, life.road.ground_at)
 	if life.citizens != null and life.citizens.crowd != null:
 		life.citizens.crowd.call(&"set_props", out.points())
 
