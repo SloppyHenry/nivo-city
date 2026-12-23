@@ -118,23 +118,36 @@ static func _street_heights() -> Dictionary:
 	}
 
 
+## Models of [NightlifeModels] are listed apart (`by_hand`): what fills streets and zones draws
+## from `cities`, and they need a terrace, a corner or the bank.
 static func _buildings() -> Dictionary:
 	var cities := {}
 	var models := {}
+	for k: String in NightlifeModels.all():
+		models[k] = _model(k)
 	for city: String in HouseCatalog.cities():
 		var tabs := {}
 		for tab: String in HouseCatalog.tabs_in(city):
 			var keys: Array[String] = HouseCatalog.keys_in(city, tab)
+			keys = keys.filter(func(k: String) -> bool: return not NightlifeModels.TERRACE_M.has(k))
+			if keys.is_empty():
+				continue
 			keys.sort()
 			tabs[tab] = keys
 			for k: String in keys:
 				models[k] = _model(k)
 		cities[city] = tabs
-	return {"home": CityCatalog.HOME, "cities": cities, "models": models}
+	return {
+		"home": CityCatalog.HOME,
+		"cities": cities,
+		"by_hand": NightlifeModels.AREAS.duplicate(true),
+		"models": models,
+	}
 
 
 static func _model(key: String) -> Dictionary:
-	var r := BuildingAssets.rect(key)
+	var terrace := NightlifeModels.TERRACE_M.has(key)
+	var r := NightlifeModels.lot(key) if terrace else BuildingAssets.rect(key)
 	var height := 10.0
 	var m := BuildingMeta.entry(key)
 	if not m.is_empty():

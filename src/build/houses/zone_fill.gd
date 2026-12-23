@@ -15,7 +15,7 @@ static func keys_for(map: MapData, poly: PackedVector2Array, keys: Array[String]
 	var r := MapZones.fill_rules(zone)
 	if bool(r["empty"]):
 		return [] as Array[String]
-	var pool := keys if str(r["style"]).is_empty() else HouseCatalog.keys_of(str(r["style"]))
+	var pool := keys if str(r["style"]).is_empty() else HouseCatalog.fill_keys(str(r["style"]))
 	if int(r["min"]) <= 1 and int(r["max"]) >= MapZones.MAX_FLOORS:
 		return pool
 	return MapZones.keys_in_floors(pool, heights(pool), int(r["min"]), int(r["max"]))

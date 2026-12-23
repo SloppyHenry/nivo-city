@@ -114,7 +114,10 @@ fn catalog_tool(a: &Value) -> Out {
         "street_classes" => raw["street_classes"].clone(),
         "buildings" => {
             let home = raw["buildings"]["home"].as_str().unwrap_or("");
-            json!({"quarters_of_home_city": raw["buildings"]["cities"][home], "models": keep(&raw["buildings"]["models"]),
+            json!({"quarters_of_home_city": raw["buildings"]["cities"][home],
+                "only_by_houses_place": raw["buildings"]["by_hand"],
+                "by_hand_note": "Pubs, bars and clubs: never drawn when streets or zones are filled. The rect includes the terrace, which must not lie on the sidewalk; kneipe_ecke needs a street corner (+x side on the second street), strandbar the water bank.",
+                "models": keep(&raw["buildings"]["models"]),
                 "note": "rect = [x, z, width, depth] of the footprint in local coordinates; the front is local -z."})
         }
         "plants" => {
