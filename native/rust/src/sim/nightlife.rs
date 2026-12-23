@@ -15,6 +15,21 @@ const DATA: &str = include_str!("nachtleben_punkte.json");
 pub const GROUP: &str = "nachtleben/";
 pub const SHIP: &str = "partyschiff/partyschiff";
 
+/// The radio station (`leben::musik`) that plays in the pub, bar or club `model`.
+pub fn station(model: &str) -> Option<&'static str> {
+    if model == SHIP {
+        return Some("neon84");
+    }
+    Some(match model.strip_prefix(GROUP)? {
+        "techno_club" => "untergrund",
+        "grossraumdisco" => "neon84",
+        "strandbar" | "shisha_lounge" => "orbit",
+        "rooftop_bar" | "billardkneipe" => "nachtschicht",
+        "irish_pub" => "klavierbar",
+        _ => "blaue_stunde",
+    })
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct Clip {
     pub dauer: f32,
