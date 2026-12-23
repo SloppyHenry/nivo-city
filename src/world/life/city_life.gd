@@ -79,11 +79,11 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	var furniture := _build_decor(graph, blocked, rng)
-	furniture_plan = furniture
+	furniture_plan = _build_decor(graph, blocked, rng)
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
-	var places := CityPlaces.collect(_with_kit(buildings), furniture)
-	walks = GraphSidewalks.build(graph, traffic_layout, solids)
+	PartyShipView.attach(self)
+	var places := CityPlaces.collect(_with_kit(buildings), furniture_plan)
+	walks = FootpathWalks.build(graph, traffic_layout, solids, plan)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
 	if defer_traffic:
@@ -128,7 +128,7 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	_spread_rng = rng
 	_build_traffic_lights(graph, plan)
 	CitySolids.refresh(self, null, graph, plan)
-	walks = GraphSidewalks.build(graph, traffic_layout, solids)
+	walks = FootpathWalks.build(graph, traffic_layout, solids, plan)
 	controller.crosswalks = walks.crosswalks
 	_build_vehicles(graph, plan, rng)
 

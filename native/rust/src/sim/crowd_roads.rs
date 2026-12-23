@@ -144,6 +144,7 @@ mod tests {
             node,
             line: Vec::new(),
             hang: 0,
+            queue: Vec::new(),
         }
     }
 

@@ -30,3 +30,9 @@ func count_map_part(parts: int) -> void:
 	map_parts += 1
 	if player_id.is_empty() and map_parts <= parts * 2:
 		age = 0.0
+
+
+## Whether [param reply] to a request of this connection is for this player; requests also
+## answer with news for others (somebody sat down).
+func gets(reply: Dictionary) -> bool:
+	return player_id.is_empty() or str(reply.get("spieler_id", player_id)) == player_id

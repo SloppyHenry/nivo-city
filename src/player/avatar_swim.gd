@@ -58,6 +58,9 @@ func wire(p_ground: Callable, road: RoadHeight) -> void:
 ## Street surface at (x, z) near [param near], else the terrain; in the water the bed, where a
 ## bridge only counts if it is no higher than a step above [param near] (swimming under it).
 static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> float:
+	var deck := WalkDecks.height_at(x, z, near)
+	if not is_nan(deck):
+		return deck
 	var h := road.height_at(x, z, near)
 	var w := WaterQuery.at(Vector2(x, z))
 	if w.wet() and (is_nan(h) or h > near + STEP_UP):

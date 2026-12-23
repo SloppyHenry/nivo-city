@@ -26,7 +26,8 @@ pub const MAX_SAMMLUNG: usize = 200;
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Ware {
     pub id: String,
-    /// `gegenstand`, `kleidung`, `friseur` or `platte`.
+    /// `gegenstand`, `verzehr` (eaten or drunk at the counter), `kleidung`, `friseur` or
+    /// `platte`.
     pub art: String,
     /// Filled from `gegenstaende.json` for items.
     #[serde(default)]
@@ -73,6 +74,9 @@ struct Datei {
 
 /// Kind of the vending machines.
 pub const AUTOMAT: &str = "automat";
+/// Kinds at the counters of the pubs and clubs (`sim/nightlife.rs`).
+pub const BAR: &str = "bar";
+pub const CLUB: &str = "club";
 /// Kind whose goods are the records of the radio stations.
 pub const PLATTEN: &str = "schallplatten";
 /// Kind whose goods are the furniture of the shop way (`moebel_angebot.rs`); bought
@@ -102,6 +106,12 @@ pub static ARTEN: LazyLock<Vec<Art>> = LazyLock::new(|| {
                 }
             } else {
                 w.max = 1;
+                if w.art == "verzehr"
+                    && w.name.is_empty()
+                    && let Some(def) = inventar::gegenstand(&w.id)
+                {
+                    w.name = def.name.clone();
+                }
             }
         }
     }
@@ -272,6 +282,8 @@ pub fn kaufen_bei(
             }],
         )
         .map_err(Weigerung::Leben)?,
+        // Consumed on the spot, nothing to carry.
+        "verzehr" => {}
         "platte" if besitzt => return Err(Weigerung::SchonGekauft),
         "platte" => sammeln(leben, &ware.id)?,
         _ => {
