@@ -80,7 +80,7 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 static func _art(ex: Dictionary) -> String:
 	var use := str(ex.get("nutzung", "wohnen"))
-	if use in ["cafe", "diner", "imbiss"]:
+	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
 		return "lokal"
 	if use in ["supermarkt", "kaufhaus", "galerie", "tankstelle"]:
 		return "laden"
@@ -93,6 +93,9 @@ func _doors(key: String, shell: Mesh) -> Array:
 		for d: Array in FIXED_DOORS[key]:
 			out.append(_door(d[0], d[1]))
 		return out
+	if key.begins_with(NightlifeModels.GROUP + "/"):
+		var known: Vector3 = BuildingAssets.entrances(key)[0]["pos"]
+		return [_door(known.x, known.z)]
 	var found := _front_opening(shell)
 	if found == Vector2.INF:
 		push_warning("%s: keine Türöffnung, Mitte der Front" % key)

@@ -1,7 +1,7 @@
 //! Reading the street network (`knoten`/`segmente`) and removing streets. Drawing is in
 //! `street_add`, splitting in `street_split`, heights in `street_line` and `levels`.
 
-use crate::geo::P;
+use crate::geo::{self, P};
 use crate::map::Map;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -73,6 +73,39 @@ pub fn profile_at(seg: &Value, s: f32) -> Option<f32> {
         0.0
     };
     Some(a.1 + (b.1 - a.1) * t.clamp(0.0, 1.0))
+}
+
+/// true if the street lies on the ground at station `s`: always without own heights, else
+/// where these stay within half a metre of the terrain at `p`.
+pub fn on_ground(map: &Map, seg: &Value, s: f32, p: P) -> bool {
+    seg.get("profil_hand").and_then(Value::as_bool) != Some(true)
+        || profile_at(seg, s).is_some_and(|y| (y - map.ground(p[0], p[1])).abs() < 0.5)
+}
+
+/// The straight parts of a street that lie on the ground.
+pub fn ground_runs(map: &Map, seg: &Value, line: &[P]) -> Vec<[P; 2]> {
+    let mut out = Vec::new();
+    let mut acc = 0.0;
+    for w in line.windows(2) {
+        let l = geo::dist(w[0], w[1]);
+        let n = (l / 5.0).ceil().max(1.0) as usize;
+        let mut from: Option<P> = None;
+        let mut last = w[0];
+        for k in 0..=n {
+            let t = k as f32 / n as f32;
+            let p = geo::lerp(w[0], w[1], t);
+            if on_ground(map, seg, acc + l * t, p) {
+                from.get_or_insert(p);
+                last = p;
+            } else if let Some(a) = from.take() {
+                out.push([a, last]);
+            }
+        }
+        out.extend(from.map(|a| [a, last]));
+        acc += l;
+    }
+    out.retain(|r| geo::dist(r[0], r[1]) > 0.1);
+    out
 }
 
 /// Removes segments by id and then every node no segment uses any more.

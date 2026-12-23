@@ -38,6 +38,8 @@ var posture: int = Posture.DRY
 var water := WaterSample.new()
 ## true while the figure is stuck in the water and holding jump brings it out.
 var help_offered := false
+## The figure holds an underwater scooter ([DiveGear]).
+var scooter := false
 ## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
 var ground: Callable = Callable()
 
@@ -58,6 +60,9 @@ func wire(p_ground: Callable, road: RoadHeight) -> void:
 ## Street surface at (x, z) near [param near], else the terrain; in the water the bed, where a
 ## bridge only counts if it is no higher than a step above [param near] (swimming under it).
 static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> float:
+	var deck := WalkDecks.height_at(x, z, near)
+	if not is_nan(deck):
+		return deck
 	var h := road.height_at(x, z, near)
 	var w := WaterQuery.at(Vector2(x, z))
 	if w.wet() and (is_nan(h) or h > near + STEP_UP):
@@ -85,6 +90,8 @@ func is_climbing() -> bool:
 func speed(walk: float, fast: bool) -> float:
 	if posture == Posture.DRY or not available():
 		return walk
+	if scooter and is_swimming():
+		return ClassDB.class_call_static(NATIVE, &"scooter_speed", fast)
 	return ClassDB.class_call_static(NATIVE, &"speed", posture, water.depth, walk, fast)
 
 

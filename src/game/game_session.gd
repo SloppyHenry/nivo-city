@@ -91,8 +91,6 @@ func _boot_step() -> void:
 		var home := ServerHomes.solo_start_of(get_parent(), _build.map, life)
 		if not home.is_empty():
 			place(home)
-	show_notice(GameContext.notice)
-	GameContext.notice = ""
 
 
 func _process(_delta: float) -> void:
@@ -104,6 +102,10 @@ func _process(_delta: float) -> void:
 		var paused := net == null and get_tree().paused
 		host.set_clock_running(is_playing() and not loading and not paused)
 	WeatherLink.share(self)
+	# Not behind the loading screen, its few seconds would be over unseen.
+	if not loading and not GameContext.notice.is_empty():
+		show_notice(GameContext.notice)
+		GameContext.notice = ""
 
 
 ## The traffic lights follow [param clock] (also after a street network rebuild).
@@ -191,7 +193,12 @@ func quick_load() -> bool:
 ## Applies the sanitized ([method SaveGame.sanitize]) save after the world has loaded.
 func apply(data: Dictionary) -> void:
 	host.restore(data)
-	place(data["spieler"])
+	var spot: Dictionary = data["spieler"]
+	var path := "PixelViewport/SubViewport/Scene3D/Buildings"
+	var city := get_parent().get_node_or_null(path) as CityBuildings
+	if city != null and SaveGame.map_state(data) != SaveGame.MapCheck.MISSING:
+		spot = HomeMove.run_solo(host, city.placements, _build.map, spot)
+	place(spot)
 
 
 ## Puts the player figure at spot [param s] {x, z, yaw, modus}.

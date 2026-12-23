@@ -6,6 +6,7 @@ extends RefCounted
 var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 var fences: Array[PackedVector2Array] = []
+var ground := CityGround.new()
 ## true if the result came from the cache.
 var from_cache: bool = false
 
@@ -30,25 +31,29 @@ static func load_or_plan(plan_path: String, use_cache: bool = true) -> CityPlan:
 static func plan_fresh(plan_path: String) -> CityPlan:
 	var out := CityPlan.new()
 	PlanBasis.begin()
+	var basis := PlanBasis.of(plan_path)
 	out.placements = CityBuildings.plan_all(plan_path, CityBuildings.GAME_USES_EDITOR_DATA)
 	var b := out.placements
-	out.kit = (
-		CityBuildings.plan_kit(b)
-		+ CityBuildings.plan_plaza_props(plan_path, b)
-		+ CityBuildings.plan_yards(b)
+	out.kit = CityBuildings.plan_kit(b)
+	out.kit += basis.cover().keep_off(
+		(
+			CityBuildings.plan_plaza_props(plan_path, b)
+			+ CityBuildings.plan_yards(b)
+			+ CityBuildings.plan_parks(plan_path, b)
+		)
 	)
-	out.kit += CityBuildings.plan_parks(plan_path, b)
-	out.kit += StreetTreePlanner.plan(PlanBasis.of(plan_path).graph, DoorClearance.build(b))
+	out.kit += StreetTreePlanner.plan(basis.graph, DoorClearance.build(b), basis.cover())
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.kit = WaterDry.drop_wet(out.kit, WaterDry.field_of(plan_path))  # plants, furniture
 	out.fences = CityBuildings.plan_fences(plan_path, b)
+	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
 	PlanBasis.finish()
 	return out
 
 
 func _encode() -> Dictionary:
-	return {"p": _pack(placements), "k": _pack(kit), "f": fences}
+	return {"p": _pack(placements), "k": _pack(kit), "f": fences, "g": ground.encode()}
 
 
 static func _pack(list: Array[GlbPlacement]) -> Array:
@@ -81,6 +86,9 @@ static func _decode(data: Dictionary) -> CityPlan:
 		if not poly is PackedVector2Array:
 			return null
 		out.fences.append(poly)
+	out.ground = CityGround.decode(data.get("g"))
+	if out.ground == null:
+		return null
 	out.from_cache = true
 	return out
 

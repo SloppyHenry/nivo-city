@@ -112,3 +112,82 @@ func test_refuses_broken_changes() -> void:
 	assert_false(_history.can_undo())
 	live.stop()
 	live.free()
+
+
+func _town() -> Dictionary:
+	var out := _street()
+	(out["knoten"] as Array).append({"id": 2, "x": 0.0, "z": 90.0, "y": 0.0})
+	out["plaetze"] = [
+		{
+			"name": "Rund",
+			"kind": "bw",
+			"x": 120.0,
+			"z": 0.0,
+			"radius": 16.0,
+			"rx": 16.0,
+			"ry": 16.0,
+			"angle_deg": 0.0
+		}
+	]
+	return out
+
+
+func _apply(live: MapLive, changes: Dictionary, extra: Dictionary = {}) -> Dictionary:
+	var rq := {"op": "apply", "revision": live.desk.revision(), "changes": changes}
+	return live.desk.handle(rq.merged(extra))
+
+
+func test_pause_and_stop_hold_changes_back() -> void:
+	var live := _live()
+	live.desk.log.set_paused(true)
+	assert_eq(_apply(live, _street())["error"], "paused")
+	assert_true(bool(live.desk.handle({"op": "info"})["ok"]), "ansehen geht weiter")
+	live.desk.log.stop()
+	assert_eq(_apply(live, _street())["error"], "stopped")
+	assert_eq(live.desk.handle({"op": "undo"})["error"], "stopped")
+	assert_eq(_map.segments.size(), 0)
+	live.desk.log.set_paused(false)
+	assert_true(bool(_apply(live, _street())["ok"]))
+	live.free()
+
+
+func test_take_back_returns_to_the_start_and_stops() -> void:
+	var live := _live()
+	assert_true(bool(_apply(live, _town(), {"tool": "street_add"})["ok"]))
+	assert_true(bool(_apply(live, {"haltepunkte": []}, {"tool": "stop_add"})["ok"]))
+	assert_eq(_map.plazas.size(), 1)
+	assert_eq(live.desk.log.steps, 2)
+	assert_false(live.desk.log.has_own_edits(live.desk.revision()))
+	live.desk.take_back()
+	assert_eq([_map.segments.size(), _map.plazas.size()], [0, 0])
+	assert_eq(live.desk.log.gate(), "stopped")
+	assert_eq(live.desk.log.steps, 0)
+	MapState.restore(_map, _history.undo())
+	assert_eq(_map.plazas.size(), 1, "Rückgängig holt alles wieder")
+	live.free()
+
+
+func test_own_edits_are_noticed() -> void:
+	var live := _live()
+	assert_true(bool(_apply(live, _street())["ok"]))
+	_map.stops.append({"art": "bus", "x": 1.0, "z": 1.0, "rot": 0.0})
+	assert_true(live.desk.log.has_own_edits(live.desk.revision()))
+	live.free()
+
+
+func test_log_says_what_happened() -> void:
+	var live := _live()
+	var got: Array = []
+	live.desk.applied.connect(func(d: Dictionary, at: Vector2) -> void: got.append([d, at]))
+	var extra := {"tool": "street_add", "client": "Klient\n", "at": [45, 0]}
+	assert_true(bool(_apply(live, _street(), extra)["ok"]))
+	var e: Dictionary = live.desk.log.entries[-1]
+	assert_eq(MapLivePanel.line(e), "Straße bauen: +1 Straße")
+	assert_eq(live.desk.log.client, "Klient")
+	assert_eq(got[0][1], Vector2(45, 0))
+	assert_eq((got[0][0]["spots"] as Array).size(), 2)
+	assert_true(live.desk.log.connected(Time.get_ticks_msec()))
+	assert_false(live.desk.log.connected(Time.get_ticks_msec() + MapLiveLog.ALIVE_MS))
+	assert_eq(live.desk._place([1.0e30, 0]).x, _map.bounds.end.x, "Ort bleibt auf der Karte")
+	assert_eq(live.desk._place("x"), Vector2.INF)
+	live.free()

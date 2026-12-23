@@ -168,7 +168,7 @@
     "laden_ort": {
       "type": "object", "required": ["id", "art", "name", "x", "z", "offen"],
       "properties": {"id": {"type": "string"},
-        "art": {"enum": ["ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"]},
+        "art": {"enum": ["ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "bar", "club", "tauchen", "automat"]},
         "name": {"type": "string"}, "x": {"type": "number"}, "z": {"type": "number"}, "offen": {"type": "boolean"},
         "oeffnet": {"type": "number"}, "schliesst": {"type": "number"}}
     },

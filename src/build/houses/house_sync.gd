@@ -55,6 +55,11 @@ static func make_green(o: Dictionary) -> GlbPlacement:
 	return p
 
 
+## Scene object of map house [param e]; null if it does not stand.
+func placed(e: Dictionary) -> GlbPlacement:
+	return _manual.get(house_sig(e)) as GlbPlacement
+
+
 ## Applies the difference between states [before] and [after] to the scene.
 func apply(before: Dictionary, after: Dictionary) -> void:
 	changed.emit()

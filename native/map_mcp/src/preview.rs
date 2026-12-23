@@ -5,13 +5,13 @@
 use crate::check::{self, Finding};
 use crate::geo::{self, P};
 use crate::map::Map;
-use crate::preview_streets;
 use crate::streets::num;
+use crate::{preview_ground, preview_streets};
 use serde_json::Value;
 
 pub type Rgb = [u8; 3];
-const GROUND: Rgb = [24, 28, 34];
-const WATER: Rgb = [16, 48, 62];
+pub const GROUND: Rgb = [24, 28, 34];
+pub const WATER: Rgb = [16, 48, 62];
 const GRID: Rgb = [40, 44, 50];
 const HOUSE: Rgb = [214, 168, 92];
 const HOUSE_EDGE: Rgb = [96, 70, 40];
@@ -20,6 +20,8 @@ const START: Rgb = [250, 250, 235];
 const STOP: Rgb = [90, 170, 240];
 const ERROR: Rgb = [255, 120, 40];
 const ZONE: Rgb = [200, 190, 120];
+const PLAZA: Rgb = [170, 165, 185];
+const AREA: Rgb = [220, 90, 200];
 
 pub struct Image {
     pub w: usize,
@@ -51,14 +53,14 @@ impl Image {
         )
     }
 
-    fn world(&self, x: usize, y: usize) -> P {
+    pub fn world(&self, x: usize, y: usize) -> P {
         [
             self.box_[0] + (x as f32 + 0.5) * self.mpp,
             self.box_[1] + (y as f32 + 0.5) * self.mpp,
         ]
     }
 
-    fn set(&mut self, x: i64, y: i64, c: Rgb, a: f32) {
+    pub fn set(&mut self, x: i64, y: i64, c: Rgb, a: f32) {
         if x < 0 || y < 0 || x >= self.w as i64 || y >= self.h as i64 {
             return;
         }
@@ -134,6 +136,25 @@ impl Image {
     }
 }
 
+/// Outline of a square or roundabout.
+fn ring(img: &mut Image, p: &Value) {
+    let r = num(p, "radius");
+    let (rx, ry) = (num(p, "rx").max(r), num(p, "ry").max(r));
+    let turn = num(p, "angle_deg").to_radians();
+    let at = |i: u8| {
+        let (s, c) = (f32::from(i) * std::f32::consts::TAU / 32.0).sin_cos();
+        let (x, z) = (c * rx * 0.8, s * ry * 0.8);
+        [
+            num(p, "x") + x * turn.cos() - z * turn.sin(),
+            num(p, "z") + x * turn.sin() + z * turn.cos(),
+        ]
+    };
+    let w = (rx.min(ry) * 0.35).max(2.0 * img.mpp);
+    for i in 0..32 {
+        img.line(at(i), at(i + 1), w, PLAZA);
+    }
+}
+
 /// Whole map box: terrain grid, else the bounds.
 pub fn default_box(map: &Map) -> [f32; 4] {
     match &map.terrain {
@@ -147,9 +168,16 @@ pub fn default_box(map: &Map) -> [f32; 4] {
     }
 }
 
-pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Finding]>) -> Image {
+/// `contours`: height between two contour lines, None for a picture without heights.
+pub fn render(
+    map: &Map,
+    box_: [f32; 4],
+    max_px: usize,
+    contours: Option<f32>,
+    findings: Option<&[Finding]>,
+) -> Image {
     let mut img = Image::new(box_, max_px.clamp(64, 2048));
-    ground(map, &mut img);
+    preview_ground::draw(map, &mut img, contours);
     grid_lines(&mut img);
     for z in map.list("zonen") {
         let poly = crate::pack::poly(z.get("punkte"));
@@ -162,6 +190,17 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
         }
     }
     preview_streets::draw(map, &mut img);
+    for p in map.list("plaetze") {
+        ring(&mut img, p);
+    }
+    for o in map.list("orte") {
+        let mut poly = crate::pack::poly(o.get("punkte"));
+        if poly.len() >= 3 {
+            poly.push(poly[0]);
+            let w = 1.5 * img.mpp;
+            poly.windows(2).for_each(|e| img.line(e[0], e[1], w, AREA));
+        }
+    }
     for (_, poly) in check::house_polys(map) {
         img.poly(&poly, HOUSE_EDGE, 1.0);
         let c = geo::lerp(poly[0], poly[2], 0.5);
@@ -174,6 +213,12 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
     let r = (1.2 / img.mpp).max(0.7);
     for o in map.sub("gruen", "objekte") {
         img.dot([num(o, "x"), num(o, "z")], r, PLANT);
+    }
+    for o in map.list("orte").iter().filter(|o| o.get("x").is_some()) {
+        img.dot([num(o, "x"), num(o, "z")], 2.5, AREA);
+    }
+    for v in map.list("props").iter().filter(|v| crate::ship::is_ship(v)) {
+        img.poly(&crate::ship::outline(v), AREA, 0.9);
     }
     for s in map.list("haltepunkte") {
         img.dot([num(s, "x"), num(s, "z")], 2.5, STOP);
@@ -199,35 +244,6 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
         );
     }
     img
-}
-
-fn ground(map: &Map, img: &mut Image) {
-    let Some(t) = &map.terrain else {
-        return;
-    };
-    let water = t.water_view(map.canal());
-    let (lo, hi) = t
-        .heights
-        .iter()
-        .fold((f32::MAX, f32::MIN), |a, h| (a.0.min(*h), a.1.max(*h)));
-    let span = (hi - lo).max(1.0);
-    for y in 0..img.h {
-        for x in 0..img.w {
-            let p = img.world(x, y);
-            if water.is_water(p[0], p[1]) {
-                img.px[y * img.w + x] = WATER;
-                continue;
-            }
-            let h = t.height_at(p[0], p[1]);
-            let e = img.mpp.max(2.0);
-            let gx = t.height_at(p[0] + e, p[1]) - t.height_at(p[0] - e, p[1]);
-            let gz = t.height_at(p[0], p[1] + e) - t.height_at(p[0], p[1] - e);
-            let shade = (1.0 - (gx + gz) / (2.0 * e) * 0.9).clamp(0.4, 1.6);
-            let k = 0.6 + 0.8 * ((h - lo) / span);
-            let c = GROUND.map(|v| (v as f32 * k * shade).clamp(0.0, 255.0) as u8);
-            img.px[y * img.w + x] = c;
-        }
-    }
 }
 
 fn grid_lines(img: &mut Image) {

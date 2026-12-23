@@ -1,7 +1,6 @@
 //! Terrain edits: the game's landscape generator (`landscape::generate::run`, same Rust
-//! code as the editor's "Landschaft erzeugen"), brushes from `terrain_tools`, sea cells,
-//! rivers (`water::river::build`) and lakes. Cells under streets stay as they are, like the
-//! editor's terrain brush.
+//! code as the editor's "Landschaft erzeugen") and what streets do after a terrain change. Cells under
+//! streets stay as they are, like the editor's terrain brush. Brushes: `brush`.
 
 use crate::catalog;
 use crate::check;
@@ -9,8 +8,6 @@ use crate::geo::{self, P};
 use crate::landscape::{generate, params::Params};
 use crate::map::Map;
 use crate::terrain::Terrain;
-use crate::terrain_tools::grid::{falloff, free};
-use crate::terrain_tools::kernels;
 use serde_json::{Value, json};
 
 /// Margin of the terrain grid around the bounds (`MapTemplates.MARGIN`).
@@ -49,7 +46,8 @@ pub fn keep_mask(map: &Map, t: &Terrain) -> Vec<u8> {
     keep
 }
 
-fn for_cells(t: &Terrain, r: [f32; 4], mut f: impl FnMut(usize, P)) {
+/// Calls `f` for every cell (index, centre) in the box (x0, z0, x1, z1).
+pub fn for_cells(t: &Terrain, r: [f32; 4], mut f: impl FnMut(usize, P)) {
     let cx0 = (((r[0] - t.ox) / t.cell).floor().max(0.0)) as usize;
     let cz0 = (((r[1] - t.oz) / t.cell).floor().max(0.0)) as usize;
     let cx1 = (((r[2] - t.ox) / t.cell).ceil().max(0.0) as usize).min(t.cols);
@@ -184,95 +182,4 @@ pub fn refit_streets(map: &mut Map) {
 
 fn num(v: &Value, k: &str) -> f32 {
     v.get(k).and_then(Value::as_f64).unwrap_or(0.0) as f32
-}
-
-pub enum Brush {
-    Raise(f32),
-    Flatten(f32),
-    Smooth,
-    Ramp { from: f32, to: f32 },
-}
-
-/// One brush stroke along `pts` (a single point for a dab).
-pub fn brush(
-    map: &mut Map,
-    pts: &[P],
-    radius: f32,
-    strength: f32,
-    op: Brush,
-) -> Result<usize, String> {
-    map.terrain_mut(margin())?;
-    let mut t = map.terrain.take().expect("terrain");
-    let locked = keep_mask(map, &t);
-    let f = t.field();
-    let mut touched = 0;
-    if let Brush::Ramp { from, to } = op {
-        let (a, b) = (pts[0], *pts.last().expect("points"));
-        kernels::slope(
-            &mut t.heights,
-            &f,
-            &locked,
-            (a[0], a[1]),
-            (b[0], b[1]),
-            from,
-            to,
-            radius,
-            strength,
-        );
-        touched = 1;
-    }
-    let step = (radius * 0.5).max(t.cell);
-    let mut dabs: Vec<P> = vec![pts[0]];
-    for w in pts.windows(2) {
-        let n = (geo::dist(w[0], w[1]) / step).ceil().max(1.0) as usize;
-        dabs.extend((1..=n).map(|k| geo::lerp(w[0], w[1], k as f32 / n as f32)));
-    }
-    let frame = t.clone_frame();
-    for p in dabs {
-        match op {
-            Brush::Smooth => {
-                kernels::smooth(&mut t.heights, &f, &locked, (p[0], p[1]), radius, strength)
-            }
-            Brush::Raise(_) | Brush::Flatten(_) => {
-                let r = [p[0] - radius, p[1] - radius, p[0] + radius, p[1] + radius];
-                let hs = &mut t.heights;
-                for_cells_raw(&frame, r, |i, c| {
-                    let w = falloff(geo::dist(c, p), radius, 0.5) * strength.clamp(0.0, 1.0);
-                    if w <= 0.0 || !free(&locked, i) {
-                        return;
-                    }
-                    hs[i] = match op {
-                        Brush::Raise(d) => hs[i] + d * w,
-                        Brush::Flatten(y) => hs[i] + (y - hs[i]) * w,
-                        _ => hs[i],
-                    }
-                    .clamp(f.lo, f.hi);
-                    touched += 1;
-                });
-            }
-            Brush::Ramp { .. } => {}
-        }
-    }
-    map.terrain = Some(t);
-    refit_streets(map);
-    Ok(touched)
-}
-
-/// Frame-only copy of the grid (no cell data) for cell loops while heights are borrowed.
-impl Terrain {
-    pub fn clone_frame(&self) -> Terrain {
-        Terrain {
-            heights: Vec::new(),
-            water: Vec::new(),
-            soil: Vec::new(),
-            rivers: Vec::new(),
-            lakes: Vec::new(),
-            rest: Default::default(),
-            ..*self
-        }
-    }
-}
-
-fn for_cells_raw(t: &Terrain, r: [f32; 4], f: impl FnMut(usize, P)) {
-    for_cells(t, r, f)
 }

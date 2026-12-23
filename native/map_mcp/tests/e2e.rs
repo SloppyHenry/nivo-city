@@ -272,3 +272,22 @@ fn stays_inside_the_maps_folder() {
         assert_eq!(std::fs::read_dir(&out).expect("dir").count(), 0);
     }
 }
+
+/// The editor shows the player what the AI does: every tool that reaches the open map needs
+/// German words there.
+#[test]
+fn the_editor_has_words_for_every_tool() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../src/build/live/map_live_words.gd"
+    );
+    let words = std::fs::read_to_string(path).expect("word list of the editor");
+    let mut c = Client::start(&temp("words"));
+    let tools = c.request("tools/list", json!({}));
+    let files = ["catalog", "map_list", "map_create", "map_copy", "map_set"];
+    for t in tools["tools"].as_array().expect("tools") {
+        let name = t["name"].as_str().expect("name");
+        let known = files.contains(&name) || words.contains(&format!("\"{name}\": "));
+        assert!(known, "{name} is missing in map_live_words.gd");
+    }
+}

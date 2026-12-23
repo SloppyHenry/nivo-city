@@ -17,6 +17,7 @@ const TAB_INFO: PackedStringArray = [
 	"Lautstärken von Musik, Effekten und Stadt.",
 	"Maus, Controller und Steam Deck: Kamera, Gyro, Vibration, Belegung.",
 	"Verbindet die Begleit-App auf dem Handy.",
+	"Version des Spiels, Mitwirkende und Lizenzen.",
 ]
 
 var _pills: Array[Button] = []
@@ -25,6 +26,7 @@ var _info_text: Label
 var _compare: SettingsCompare
 var _snapshot: ConfigFile
 var _shown_row: Control = null
+var _docked := false
 
 @onready var _dim: ColorRect = %Dim
 @onready var _panel: PanelContainer = %Panel
@@ -32,6 +34,7 @@ var _shown_row: Control = null
 @onready var _body: HBoxContainer = %Body
 @onready var _tabs: TabContainer = %Tabs
 @onready var _display_tab: DisplayTab = %DisplayTab
+@onready var _about_tab: AboutTab = %AboutTab
 
 
 ## Builds the frame, connects signals, grabs the focus.
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_build_frame()
 	_tabs.tab_changed.connect(_on_tab_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
+	_about_tab.licenses_wanted.connect(_open_licenses)
 	SettingsChrome.mark_tabs(_pills, _tabs.current_tab)
 	Settings.changed.connect(func(_section: StringName) -> void: _show_compare())
 	_show_info(null)
@@ -79,8 +83,23 @@ func _build_frame() -> void:
 	(foot["apply"] as Button).pressed.connect(close)
 
 
+## "Mitwirkende & Lizenzen" in place of the settings until it closes.
+func _open_licenses() -> void:
+	var screen := LicensesScreen.new()
+	add_child(screen)
+	if _docked:
+		screen.dock_beside_menu()
+	_panel.hide()
+	screen.closed.connect(
+		func() -> void:
+			_panel.show()
+			_focus_current_tab()
+	)
+
+
 ## Next to the main menu buttons instead of centered (main menu only).
 func dock_beside_menu() -> void:
+	_docked = true
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.offset_left = 150.0
 	_panel.offset_top = 28.0

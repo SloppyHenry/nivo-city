@@ -10,6 +10,9 @@ const TOW_REASON := "abschleppen"
 const NO_SPOT_TEXT := "Kein freier Stellplatz in der Nähe"
 ## Distance (m) to the player where no kerb spot exists.
 const NO_KERB_ASIDE := 5.0
+## Room (local xz, m) the car needs there, and how far it may move to find it.
+const CAR_ROOM := Rect2(-1.6, -3.2, 3.2, 6.4)
+const ASIDE_REACH := 40.0
 const _AUTO := PlayerModeSwitch.Mode.AUTO
 const REQUESTS := [
 	MobilMessage.AUTO_EINSTEIGEN,
@@ -58,14 +61,32 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 		return []
 	var spot := _free_spot(core, player, core.wall_clock.call())
 	if spot == Vector3.INF:
-		# A map without streets: beside the player, not on top of them.
-		var side := Vector2(cos(player.yaw), -sin(player.yaw)) * NO_KERB_ASIDE
-		spot = Vector3(player.position.x + side.x, player.position.y + side.y, player.yaw)
+		spot = _aside(core, player)
 	var result := OwnCarRules.settle_parked(player.leben, spot, core.wall_clock.call())
 	# With the next tick: an accepted movement itself stays without an answer.
 	core.profiles.add(LifeDesk.take(core, player, result))
 	core.profiles.changed(player, core.online())
 	return []
+
+
+## Without a kerb spot (a map without streets): beside the player, not on top of them and
+## never in a house.
+static func _aside(core: ServerCore, player: PlayerRecord) -> Vector3:
+	var side := Vector2(cos(player.yaw), -sin(player.yaw)) * NO_KERB_ASIDE
+	var at := player.position + side
+	if core.walls != null and ClassDB.class_exists(BuildingSnap.NATIVE):
+		var free: PackedVector2Array = ClassDB.class_call_static(
+			BuildingSnap.NATIVE,
+			&"free_spot",
+			at,
+			rad_to_deg(player.yaw),
+			CAR_ROOM,
+			PackedFloat32Array(),
+			core.walls.polys(),
+			ASIDE_REACH
+		)
+		at = at if free.is_empty() else free[0]
+	return Vector3(at.x, at.y, player.yaw)
 
 
 ## Tow service: to the free kerb spot nearest home (or the player), paid from cash.

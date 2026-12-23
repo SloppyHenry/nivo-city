@@ -101,8 +101,10 @@ func _field_lab() -> void:
 	print("WELLEN RING radius_m=%s" % [prof])
 	var grew: bool = prof[1].x > prof[0].x and prof[3].x > prof[2].x
 	check("feld: Ring breitet sich aus", grew, "%s" % [prof])
-	print("WELLEN MAUER mit=%.5f ohne=%.5f" % [walled, free])
-	check("feld: läuft an der Mauer zurück", walled > free * 1.5, "")
+	# Only printed: the sum past the midline cannot tell the reflected arc apart, the picture
+	# labor_ring_trifft_mauer_feld shows it. tests/unit/test_wave_field.gd checks the reflection
+	# on the CPU copy of the step (tests/helpers/wave_reference.gd).
+	print("WELLEN MAUER mit=%.5f ohne=%.5f (nur Angabe)" % [walled, free])
 	var img: Image = await _lab_steps(f, 240, [])
 	var e_late := _energy(img)
 	print("WELLEN ENERGIE frueh=%.4f spaet=%.6f" % [_e_early, e_late])

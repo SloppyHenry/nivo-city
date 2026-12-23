@@ -9,7 +9,7 @@ extends RefCounted
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props): no catalog, no far stage and no plan.
 const FIGURE_GROUPS: Array[String] = [
-	"menschen", "nivopixelv2", "pommesbude", "strassenkehren", "waren"
+	"menschen", "nivopixelv2", "partyschiff", "pommesbude", "strassenkehren", "waren"
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
@@ -26,6 +26,9 @@ const LEAVES: PackedStringArray = [
 	"_tuer_haus_l",
 	"_tuer_haus_r",
 	"_tuer_cafe",
+	"_tuer_lokal",
+	"_tuer_lokal_l",
+	"_tuer_lokal_r",
 ]
 const SKIP: PackedStringArray = ["_innen", "_fern", MITTE, "_schnee"]  # _schnee: seasonal layer
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
@@ -100,7 +103,8 @@ static func mid_mesh(key: String) -> ArrayMesh:
 
 ## Mid stage from this distance to the model center (m); only with [method mid_mesh].
 static func mitte_ab(key: String) -> float:
-	return _entry(key)["mitte_ab"]
+	var from: float = _entry(key)["mitte_ab"]
+	return maxf(from, NightlifeModels.NEAR_M) if key in NightlifeModels.TERRACE_M else from
 
 
 static func fern_ab(key: String) -> float:

@@ -146,6 +146,30 @@ func test_unknown_versions_are_refused() -> void:
 		assert_true(SaveGame.sanitize(data).is_empty(), str(version))
 
 
+## Furnished homes and the storage survive writing and reading, also many of them.
+func test_furnished_homes_survive_the_save() -> void:
+	if not HomeRules.available():
+		return
+	var homes := HomeRules.ensure({}, GameMessage.LOCAL_PLAYER)["wohnungen"] as Dictionary
+	var own: Dictionary = homes["eintraege"][GameMessage.LOCAL_PLAYER]
+	for i: int in 17:
+		homes["eintraege"]["%s|hochhaeuser/mt_wohn@1,%d#1.1" % [GameMessage.LOCAL_PLAYER, i]] = own
+	homes["lager"] = {
+		GameMessage.LOCAL_PLAYER: [{"teil": "bett_schrott", "farbe": "standard", "anzahl": 2}]
+	}
+	homes = HomeRules.sanitize(homes)
+	var host := GameHost.new()
+	host.restore({"wohnungen": homes})
+	var data := _sample()
+	data.merge(host.snapshot(), true)
+	assert_true(SaveGame.write("platz1", data))
+	var other := GameHost.new()
+	other.restore(SaveGame.read("platz1"))
+	assert_eq(other.server_core().homes_state, homes)
+	host.free()
+	other.free()
+
+
 func test_host_snapshot_roundtrip() -> void:
 	var host := GameHost.new()
 	host.restore({"geld": {"bar": 512, "konto": 4}, "uhr": {"sekunden": 321.0}})

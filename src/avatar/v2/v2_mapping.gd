@@ -75,6 +75,12 @@ const ACCESSORIES: Array[String] = [
 	"uhr_led",
 	"antenne",
 	"handschuhe",
+	"tauchermaske",
+	"schnorchel",
+	"tauchflasche",
+	"flossen",
+	"tauchlampe",
+	"unterwasser_scooter",
 ]
 const OUTFITS: Array[String] = [
 	"casual_m",
@@ -99,6 +105,18 @@ const OUTFITS: Array[String] = [
 	"soldier_f",
 	"ninja_m",
 	"ninja_f",
+	"bade_shorts",
+	"bade_boardshorts",
+	"bade_schwimmhose",
+	"bikini_sport",
+	"bikini_neckholder",
+	"bikini_tankini",
+	"badeanzug_klassisch",
+	"badeanzug_sport",
+	"badeanzug_streifen",
+	"neopren_lang",
+	"neopren_kurz",
+	"uv_shirt",
 ]
 const CASUAL_OUTFITS: Array[String] = [
 	"casual_m",

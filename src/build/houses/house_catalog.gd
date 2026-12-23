@@ -34,6 +34,14 @@ static func keys_of(quarter: String) -> Array[String]:
 	return out
 
 
+## Models that filling a block or strip may draw: [method keys_of] without the pubs, bars and
+## clubs, which need a terrace, a corner or the bank and are placed by hand ([NightlifeModels]).
+static func fill_keys(quarter: String) -> Array[String]:
+	return keys_of(quarter).filter(
+		func(k: String) -> bool: return not NightlifeModels.TERRACE_M.has(k)
+	)
+
+
 ## Model → Rect2 (footprint) for [keys].
 static func rects_of(keys: Array[String]) -> Dictionary:
 	var out := {}

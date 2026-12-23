@@ -32,8 +32,7 @@ var homes: Array[Dictionary] = []  # apartments with doors ([ServerHomes]); empt
 var flat_market: FlatMarket = null  # every apartment of the city ([FlatDesk])
 ## Map of the session {art, id, name, pruefsumme}; sent to the guests with `willkommen`.
 var map_info: Dictionary = {}
-## The same map for download; null = not shared.
-var map_share: MapShare
+var map_share: MapShare  # the same map for download; null = not shared
 var max_guests: int = MAX_GUESTS
 ## The server's accounts; null = guests join by name only (tests, old worlds).
 var accounts: AccountService
@@ -46,6 +45,7 @@ var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
+var walls: FootprintGrid = null  # footprints of the city's buildings; null = unknown
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
 var taxi := TaxiTariff.new()  # set by the admin ([ServerSettingsFile], [TaxiDesk])
 var market: Dictionary = {}  # order market, section `markt` ([MarketDesk])
@@ -240,7 +240,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	if not map_info.is_empty():
 		out["karte"] = MapFeatures.for_guests(map_info)
 	var replies: Array[Dictionary] = [out]
-	replies.append_array(ProfileBroadcast.refusal(msg))
+	replies.append_array(ProfileBroadcast.refusal(msg) + HomeMove.notices(player))
 	return replies
 
 

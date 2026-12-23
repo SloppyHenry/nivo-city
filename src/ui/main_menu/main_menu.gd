@@ -1,7 +1,7 @@
 @tool
 class_name MainMenu
 extends Control
-## The city's main menu: neon logo, hints, six buttons, skyline background.
+## The city's main menu: neon logo, hints, menu buttons, skyline background.
 ##
 ## The background is a separate node [member _background] and can be swapped via
 ## [method _setup_background]; the menu logic doesn't touch it otherwise.
@@ -16,6 +16,7 @@ const SCRIM_WIDTH := 0.55
 @onready var _multi: NeonButton = %MultiplayerButton
 @onready var _build: NeonButton = %BuildButton
 @onready var _settings: NeonButton = %SettingsButton
+@onready var _licenses: NeonButton = %LicensesButton
 @onready var _quit: NeonButton = %QuitButton
 @onready var _background: ColorRect = %Background
 @onready var _hint: Label = %Hint
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_multi.pressed.connect(_on_multiplayer_pressed)
 	_build.pressed.connect(_on_build_pressed)
 	_settings.pressed.connect(_on_settings_pressed)
+	_licenses.pressed.connect(func() -> void: _open_docked(LicensesScreen.new(), _licenses))
 	_quit.pressed.connect(_on_quit_pressed)
 	(_continue if _continue.visible else _start).grab_focus()
 	_show_notice()
@@ -151,7 +153,7 @@ func _add_scrim() -> void:
 
 ## ↑/↓ wrap around: the first entry is below the last and vice versa.
 func _setup_focus() -> void:
-	var order: Array[NeonButton] = [_start, _load, _multi, _build, _settings, _quit]
+	var order: Array[NeonButton] = [_start, _load, _multi, _build, _settings, _licenses, _quit]
 	if _continue.visible:
 		order.push_front(_continue)
 	for i: int in order.size():
@@ -262,26 +264,23 @@ func _on_build_pressed() -> void:
 	SceneRouter.go_to(SceneRouter.BUILD_WORLD)
 
 
-## Puts the settings menu over the main menu as an overlay.
 func _on_settings_pressed() -> void:
-	if not ResourceLoader.exists(SETTINGS_MENU):
-		return
-	var scene: PackedScene = load(SETTINGS_MENU) as PackedScene
-	var menu: Node = scene.instantiate()
-	add_child(menu)
-	if menu.has_method("dock_beside_menu"):
-		menu.call("dock_beside_menu")
+	_open_docked((load(SETTINGS_MENU) as PackedScene).instantiate() as Control, _settings)
+
+
+## Puts [param page] beside the buttons; [param b] stays lit until it closes.
+func _open_docked(page: Control, b: NeonButton) -> void:
+	add_child(page)
+	page.call(&"dock_beside_menu")
 	_set_buttons_disabled(true)
-	_show_active(_settings, true)
-	if menu.has_signal("closed"):
-		menu.connect("closed", _on_settings_closed)
-
-
-## Overlay gone: unlocks the buttons and focuses the settings button.
-func _on_settings_closed() -> void:
-	_show_active(_settings, false)
-	_set_buttons_disabled(false)
-	_settings.grab_focus()
+	_show_active(b, true)
+	page.connect(
+		&"closed",
+		func() -> void:
+			_show_active(b, false)
+			_set_buttons_disabled(false)
+			b.grab_focus()
+	)
 
 
 ## Keeps [param b] lit up while its overlay is open (it is disabled meanwhile).

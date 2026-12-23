@@ -41,6 +41,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 		out["musik"] = MusicRules.sanitize(d["musik"])
 	if d.get("post") is Dictionary:
 		out["post"] = PhoneRules.sanitize_mail(d["post"])
+	if d.get("hinweis") is String:
+		out["hinweis"] = (d["hinweis"] as String).left(HomeMove.MAX_NOTICE)
 	if d.get("tiere") is Dictionary:
 		out["tiere"] = PetRules.sanitize(d["tiere"])
 	if d.get("beziehungen") is Dictionary:
