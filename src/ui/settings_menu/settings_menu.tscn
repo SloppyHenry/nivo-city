@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/ui/settings_menu/audio_tab.gd" id="4_audio"]
 [ext_resource type="Script" path="res://src/ui/settings_menu/controls_tab.gd" id="6_controls"]
 [ext_resource type="Script" path="res://src/ui/settings_menu/app_tab.gd" id="7_app"]
+[ext_resource type="Script" path="res://src/ui/settings_menu/about_tab.gd" id="8_about"]
 
 [node name="SettingsMenu" type="Control"]
 layout_mode = 3
@@ -125,3 +126,16 @@ metadata/_tab_index = 4
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("7_app")
+
+[node name="Über" type="ScrollContainer" parent="Panel/Layout/Body/Tabs"]
+visible = false
+follow_focus = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 5
+
+[node name="AboutTab" type="VBoxContainer" parent="Panel/Layout/Body/Tabs/Über"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("8_about")
