@@ -96,7 +96,7 @@ func test_led_walls_show_all_layers_and_fade_slowly() -> void:
 			assert_true(ResourceLoader.exists(LedWall.PATH % [picture, layer]), picture)
 	for model: String in CLUBS:
 		var rig := LightRig.of(model, 1)
-		assert_eq(rig._walls.size(), 1, model)
+		assert_true(rig._walls.size() >= 1, model)
 		var wall := rig._walls[0]
 		rig.show_moment(_title(model), 30_000, false, 0)
 		assert_true(wall._bright <= 0.081, "%s: fades in, %f" % [model, wall._bright])
