@@ -26,19 +26,26 @@ const FEATURES: Array = [
 	"park/picknicktisch",
 	"park/trinkbrunnen",
 ]
-## Tree species with weight (`neonpixel-baeume-stil`; neon accents rare).
+## Tree species with weight (`neonpixel-blockbaeume`); about every fourth tree carries neon.
 const TREES: Dictionary = {
-	"baeume/astbaum_gruen": 3.0,
-	"baeume/hochbaum_gruen": 3.0,
-	"baeume/schirmbaum_gruen": 2.0,
-	"baeume/saeulenbaum_gruen": 2.0,
-	"baeume/faecherbaum_gruen": 1.5,
-	"baeume/nadelbaum_klassisch_gruen": 1.5,
-	"baeume/nadelbaum_bauchig_gruen": 1.0,
-	"baeume/nadelbaum_schlank_gruen": 1.0,
-	"baeume/kahlbaum": 0.5,
-	"baeume/astbaum_neon_cyan": 0.3,
-	"baeume/astbaum_neon_pink": 0.3,
+	"baeume/plattenbaum_gruen": 3.0,
+	"baeume/blockkrone_gruen": 2.5,
+	"baeume/dachbaum_gruen": 2.0,
+	"baeume/kippbaum_gruen": 1.5,
+	"baeume/blockbirke_gruen": 1.5,
+	"baeume/schwungbaum_gruen": 1.5,
+	"baeume/stufenbaum_breit_gruen": 1.5,
+	"baeume/stufenbaum_breit_luft_gruen": 1.0,
+	"baeume/schwungbaum_rosa": 1.0,
+	"baeume/wuerfelbaum_gelb": 0.8,
+	"baeume/kippbaum_orange": 0.7,
+	"baeume/plattenbaum_dunkelrot": 0.5,
+	"baeume/plattenbaum_neon_laub": 1.0,
+	"baeume/schwungbaum_neon_laub": 1.0,
+	"baeume/dachbaum_neon_laub": 1.0,
+	"baeume/blockkrone_neon_laub": 1.0,
+	"baeume/dachbaum_neon_holz": 1.0,
+	"baeume/wuerfelbaum_neon_laub": 0.8,
 }
 const BUSHES: Array = [
 	"buesche/kugelbusch_s0", "buesche/rhododendron_s0", "buesche/flieder_s0", "buesche/hortensie_s0"

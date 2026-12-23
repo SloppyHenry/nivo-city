@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Coarser stages of meshes built at load time ([MeshLods]) and the near parts of plant tiles.
 
-const TREE := "baeume/hochbaum_gruen"
+const TREE := "baeume/turmbaum_gruen"
 
 
 func test_trees_have_coarser_stages() -> void:
@@ -44,8 +44,8 @@ func test_plant_parts_follow_the_far_stage() -> void:
 	for x: float in [5.0, 60.0, 200.0]:
 		xfs.append(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 5.0)))
 	BuildingBatch.add(city, lod, TREE + "@0,0", xfs, false)
-	var far := city.get_node("baeume_hochbaum_gruen_0_0" + BuildingBatch.FERN)
-	var near := city.get_node("baeume_hochbaum_gruen_0_0")
+	var far := city.get_node("baeume_turmbaum_gruen_0_0" + BuildingBatch.FERN)
+	var near := city.get_node("baeume_turmbaum_gruen_0_0")
 	assert_eq(near.get_child_count(), 2, "Bäume nicht nach Teilen getrennt")
 	var plants := 0
 	for part: Node in near.get_children():

@@ -12612,98 +12612,98 @@
 		"flaechen": [],
 		"objekte": [
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/plattenbaum_gruen",
 				"x": -20.38,
 				"z": 108.91,
 				"rot": 39.5851900263347,
 				"scale": 1.10745682582453
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/schwungbaum_rosa",
 				"x": -19.71,
 				"z": 116.11,
 				"rot": 162.425110499236,
 				"scale": 1.05985035092213
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/plattenbaum_neon_laub",
 				"x": -25.41,
 				"z": 117.45,
 				"rot": 327.888234471114,
 				"scale": 1.09737899543525
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/dachbaum_gruen",
 				"x": -20.05,
 				"z": 122.48,
 				"rot": 42.3316882700419,
 				"scale": 0.952315181006237
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/blockkrone_gruen",
 				"x": -26.75,
 				"z": 122.65,
 				"rot": 49.9229929411887,
 				"scale": 1.04975664870278
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/schwungbaum_neon_laub",
 				"x": -28.43,
 				"z": 121.31,
 				"rot": 153.360520336803,
 				"scale": 1.08807263584106
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/plattenbaum_gruen",
 				"x": -23.9,
 				"z": 112.59,
 				"rot": 91.1057273119365,
 				"scale": 1.13896317175619
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/kippbaum_orange",
 				"x": -19.71,
 				"z": 103.71,
 				"rot": 20.0463848904533,
 				"scale": 1.05352071158692
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/dachbaum_neon_laub",
 				"x": -18.71,
 				"z": 100.86,
 				"rot": 323.760830614281,
 				"scale": 1.09754802614555
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/blockbirke_gruen",
 				"x": -18.87,
 				"z": 113.1,
 				"rot": 144.907745929897,
 				"scale": 0.995705394148406
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/plattenbaum_neon_holz",
 				"x": -21.05,
 				"z": 119.97,
 				"rot": 148.927347154407,
 				"scale": 1.09158972067248
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/blockkrone_gruen",
 				"x": -18.71,
 				"z": 120.3,
 				"rot": 162.111987685367,
 				"scale": 0.967030054438271
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/wuerfelbaum_neon_laub",
 				"x": -18.2,
 				"z": 124.66,
 				"rot": 238.479777053787,
 				"scale": 0.990241108782585
 			},
 			{
-				"key": "baeume/ahorn",
+				"key": "baeume/kippbaum_gruen",
 				"x": -17.7,
 				"z": 96.51,
 				"rot": 78.7038514803196,
