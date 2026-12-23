@@ -7,6 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::{Fehler, Leben};
+use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse};
 
 /// Most bought apartments per player.
@@ -77,6 +78,9 @@ fn lesbar(text: &str) -> Result<Adresse, Fehler> {
 /// Buys apartment `text` for its price; returns the price to book. `cash`: what may be paid.
 pub fn kaufen(leben: &mut Leben, text: &str, cash: i64, jetzt: i64) -> Result<i64, Fehler> {
     let a = lesbar(text)?;
+    if !nutzung::hat_wohnungen(&a.haus) {
+        return Err(Fehler::WohnungNichtZuVerkaufen);
+    }
     let text = a.text();
     if leben.eigentum.iter().any(|e| e.adresse == text) {
         return Err(Fehler::BesitzDoppelt);
@@ -268,6 +272,22 @@ mod tests {
             kaufen(&mut l, A_TEXT.as_str(), 1_000_000, 0),
             Err(Fehler::BesitzDoppelt)
         );
+    }
+
+    #[test]
+    fn a_hotel_room_is_not_for_sale_but_an_old_one_can_be_sold() {
+        let mut l = Leben::neu(0);
+        for nr in 1..=5 {
+            let text = format!("hochhaeuser/hotel_neon@10,20#4.{nr}");
+            assert_eq!(
+                kaufen(&mut l, &text, 1_000_000, 0),
+                Err(Fehler::WohnungNichtZuVerkaufen)
+            );
+        }
+        let (mut alt, preis) = gekauft();
+        umschreiben(&mut alt, &A_TEXT, "hochhaeuser/hotel_neon@10,20#4.1");
+        let erloes = verkaufen(&mut alt, "hochhaeuser/hotel_neon@10,20#4.1", 0);
+        assert_eq!(erloes, Ok(preis * VERKAUF_PROZENT / 100));
     }
 
     #[test]

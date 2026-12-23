@@ -149,6 +149,10 @@ client always agree:
   (settled when the server looks, like shifts). Own use gives the tenant notice
   (`FRIST`, 30 min), then the owner can move in. Owners can rent out again (a new NPC moves in)
   or sell (90 % of the price). One apartment belongs to at most one player (`FlatDesk`).
+- **No apartments** in hotels, the hospital, town halls and the Broadway blocks
+  (`interior/nutzung.rs`): their numbered rooms are not offered, sold or given to new players.
+  Homes that players still have there move out by the rule in section 8b; if no other house on
+  the map has room, the owner keeps the flat and its door.
 - **Keys at a door:** F view / enter, E main action (buy, own use, rent out), R sell.
   Plates: cyan NPC, green yours, pink another player's.
 - The own primary apartment (section 8) stays a place below the map, because its models are larger
