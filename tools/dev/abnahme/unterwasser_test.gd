@@ -127,8 +127,12 @@ func _debug_and_fish(views: Dictionary) -> void:
 	check("fische in der nähe", fish != null, "")
 	if fish != null:
 		var f: Vector3 = fish
-		_cam.look_at_from_position(f + Vector3(3.2, 0.3, 1.4), f, Vector3.UP)
-		await _frames(45)
+		# The school swims on with real time (seconds per frame on llvmpipe): follow it.
+		for i: int in 30:
+			_cam.look_at_from_position(f + Vector3(3.2, 0.3, 1.4), f, Vector3.UP)
+			await process_frame
+			var next: Variant = h.world.life.nearest_fish(f)
+			f = next if next != null else f
 		var seen: int = h.world.life.fish_in_view(_cam)
 		print("UNTERWASSER FISCH bei %s im_bild=%d" % [f, seen])
 		check("fische im bild", seen > 0, "n=%d" % seen)
