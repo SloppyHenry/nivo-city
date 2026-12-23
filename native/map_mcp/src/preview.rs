@@ -5,13 +5,13 @@
 use crate::check::{self, Finding};
 use crate::geo::{self, P};
 use crate::map::Map;
-use crate::preview_streets;
 use crate::streets::num;
+use crate::{preview_ground, preview_streets};
 use serde_json::Value;
 
 pub type Rgb = [u8; 3];
-const GROUND: Rgb = [24, 28, 34];
-const WATER: Rgb = [16, 48, 62];
+pub const GROUND: Rgb = [24, 28, 34];
+pub const WATER: Rgb = [16, 48, 62];
 const GRID: Rgb = [40, 44, 50];
 const HOUSE: Rgb = [214, 168, 92];
 const HOUSE_EDGE: Rgb = [96, 70, 40];
@@ -53,14 +53,14 @@ impl Image {
         )
     }
 
-    fn world(&self, x: usize, y: usize) -> P {
+    pub fn world(&self, x: usize, y: usize) -> P {
         [
             self.box_[0] + (x as f32 + 0.5) * self.mpp,
             self.box_[1] + (y as f32 + 0.5) * self.mpp,
         ]
     }
 
-    fn set(&mut self, x: i64, y: i64, c: Rgb, a: f32) {
+    pub fn set(&mut self, x: i64, y: i64, c: Rgb, a: f32) {
         if x < 0 || y < 0 || x >= self.w as i64 || y >= self.h as i64 {
             return;
         }
@@ -168,9 +168,16 @@ pub fn default_box(map: &Map) -> [f32; 4] {
     }
 }
 
-pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Finding]>) -> Image {
+/// `contours`: height between two contour lines, None for a picture without heights.
+pub fn render(
+    map: &Map,
+    box_: [f32; 4],
+    max_px: usize,
+    contours: Option<f32>,
+    findings: Option<&[Finding]>,
+) -> Image {
     let mut img = Image::new(box_, max_px.clamp(64, 2048));
-    ground(map, &mut img);
+    preview_ground::draw(map, &mut img, contours);
     grid_lines(&mut img);
     for z in map.list("zonen") {
         let poly = crate::pack::poly(z.get("punkte"));
@@ -234,35 +241,6 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
         );
     }
     img
-}
-
-fn ground(map: &Map, img: &mut Image) {
-    let Some(t) = &map.terrain else {
-        return;
-    };
-    let water = t.water_view(map.canal());
-    let (lo, hi) = t
-        .heights
-        .iter()
-        .fold((f32::MAX, f32::MIN), |a, h| (a.0.min(*h), a.1.max(*h)));
-    let span = (hi - lo).max(1.0);
-    for y in 0..img.h {
-        for x in 0..img.w {
-            let p = img.world(x, y);
-            if water.is_water(p[0], p[1]) {
-                img.px[y * img.w + x] = WATER;
-                continue;
-            }
-            let h = t.height_at(p[0], p[1]);
-            let e = img.mpp.max(2.0);
-            let gx = t.height_at(p[0] + e, p[1]) - t.height_at(p[0] - e, p[1]);
-            let gz = t.height_at(p[0], p[1] + e) - t.height_at(p[0], p[1] - e);
-            let shade = (1.0 - (gx + gz) / (2.0 * e) * 0.9).clamp(0.4, 1.6);
-            let k = 0.6 + 0.8 * ((h - lo) / span);
-            let c = GROUND.map(|v| (v as f32 * k * shade).clamp(0.0, 255.0) as u8);
-            img.px[y * img.w + x] = c;
-        }
-    }
 }
 
 fn grid_lines(img: &mut Image) {

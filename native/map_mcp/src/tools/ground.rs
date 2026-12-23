@@ -16,7 +16,7 @@ pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "terrain_generate",
-            "Generate the terrain with the game's landscape generator (same as the editor's 'Landschaft erzeugen'). Heights under existing streets and houses are kept. Templates: 0 Flach mit Kanal, 1 Flusstal, 2 Küstenstadt, 3 Hügelstadt (default), 4 Bergkessel. Sliders override the template values.",
+            "Generate the terrain with the game's landscape generator (same as the editor's 'Landschaft erzeugen'). Heights under existing streets and houses are kept. Templates: 0 Flach mit Kanal, 1 Flusstal, 2 Küstenstadt, 3 Hügelstadt (default), 4 Bergkessel. Sliders override the template values. Ground that ends up below -0.4 m becomes water, also with meer 0 and fluss 0; dry it with water_sea remove=true or lift it.",
             json!({
                 "map": p_map(),
                 "template": {"type": "integer", "minimum": 0, "maximum": 4},
@@ -31,7 +31,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "terrain_brush",
-            "Terrain brush along a stroke (one point = one dab). raise/lower by 'amount' m, flatten to 'height' (soft edge), level (like flatten, inner 70 % exactly at 'height'), smooth, ramp (even slope from the first to the last point, 'height' to 'height_end', 'radius' = half width), plateau (only lifts, up to 'height'), noise (natural unevenness of 'amount' m), erosion (gullies, 'amount' = passes), soil (paint the ground type 'soil', see catalog limits). Cells under streets keep their height.",
+            "Terrain brush along a stroke (one point = one dab). raise/lower by 'amount' m per dab (along a line the dabs overlap and add up to a multiple; one point gives exactly 'amount', plateau or ramp an exact height), flatten to 'height' (soft edge), level (like flatten, inner 70 % exactly at 'height'), smooth, ramp (even slope along the whole line, also with bends, 'height' to 'height_end', 'radius' = half width), plateau (only lifts, up to 'height'), noise (natural unevenness of 'amount' m), erosion (gullies, 'amount' = passes), soil (paint the ground type 'soil', see catalog limits). Cells under streets keep their height.",
             json!({
                 "map": p_map(),
                 "op": p_enum("Brush.", &OPS),

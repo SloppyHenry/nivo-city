@@ -61,11 +61,6 @@ impl Blockers {
     }
 
     pub fn house_free(&self, poly: &[P; 4]) -> bool {
-        self.house_ok(poly, None)
-    }
-
-    /// Like [`Self::house_free`], without comparing with house number `skip`.
-    pub fn house_ok(&self, poly: &[P; 4], skip: Option<usize>) -> bool {
         let b = self.bounds;
         poly.iter()
             .all(|p| p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
@@ -74,11 +69,7 @@ impl Blockers {
                 .chain([&geo::lerp(poly[0], poly[2], 0.5)])
                 .any(|p| self.water.is_water(p[0], p[1]))
             && !rules::collides(poly, &self.fronts)
-            && !self
-                .houses
-                .iter()
-                .enumerate()
-                .any(|(i, q)| skip != Some(i) && touches(poly, q))
+            && !self.houses.iter().any(|q| touches(poly, q))
     }
 
     pub fn spot_free(&self, p: P, clear: f32) -> bool {

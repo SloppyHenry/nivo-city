@@ -61,6 +61,9 @@ fn stroke(
 ) -> usize {
     let f = t.field();
     if let Brush::Ramp { from, to } = op {
+        if pts.len() > 2 {
+            return ramp(t, locked, pts, radius, strength, from, to);
+        }
         let (a, b) = (pts[0], *pts.last().expect("points"));
         let (a, b) = ((a[0], a[1]), (b[0], b[1]));
         kernels::slope(&mut t.heights, &f, locked, a, b, from, to, radius, strength);
@@ -117,6 +120,52 @@ fn stroke(
         let b = f.box_around(at, radius);
         touched += ((b.x1 - b.x0).max(0) * (b.z1 - b.z0).max(0)) as usize;
     }
+    touched
+}
+
+/// Even slope along the whole line, like `kernels::slope` for more than two points. Each cell
+/// follows the nearest part of the line, so the legs of a hairpin keep their own height.
+fn ramp(
+    t: &mut Terrain,
+    locked: &[u8],
+    pts: &[P],
+    half: f32,
+    strength: f32,
+    from: f32,
+    to: f32,
+) -> usize {
+    let f = t.field();
+    let frame = t.clone_frame();
+    let total = geo::length(pts).max(1e-3);
+    let mut b = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for p in pts {
+        b = [
+            b[0].min(p[0] - half),
+            b[1].min(p[1] - half),
+            b[2].max(p[0] + half),
+            b[3].max(p[1] + half),
+        ];
+    }
+    let hs = &mut t.heights;
+    let mut touched = 0;
+    for_cells(&frame, b, |i, c| {
+        let mut best = (f32::MAX, 0.0);
+        let mut acc = 0.0;
+        for w in pts.windows(2) {
+            let q = geo::closest(c, w[0], w[1]).0;
+            let d = geo::dist(q, c);
+            if d < best.0 {
+                best = (d, acc + geo::dist(w[0], q));
+            }
+            acc += geo::dist(w[0], w[1]);
+        }
+        let w = falloff(best.0, half, kernels::SLOPE_CORE) * strength.clamp(0.0, 1.0);
+        if w > 0.0 && free(locked, i) {
+            let goal = from + (to - from) * (best.1 / total);
+            hs[i] = (hs[i] + (goal - hs[i]) * w).clamp(f.lo, f.hi);
+            touched += 1;
+        }
+    });
     touched
 }
 

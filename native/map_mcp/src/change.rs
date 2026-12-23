@@ -3,8 +3,8 @@
 
 use crate::catalog::{self, valid_key};
 use crate::geo::{self, P};
+use crate::house_spot::Spots;
 use crate::map::Map;
-use crate::place::Blockers;
 use crate::streets::{num, r2};
 use crate::tools::{f, f_or, points, s};
 use serde_json::{Value, json};
@@ -57,10 +57,10 @@ pub fn change(
     }
     let mut out = json!({"changed": done.len()});
     if category == "houses" {
-        let bad = in_the_way(m, &done);
+        let bad = Spots::of(m).report(m, done.iter().copied());
         if !bad.is_empty() {
-            out["warning"] = json!("these houses stand on a street, a house, water or outside");
-            out["indices"] = json!(bad);
+            out["warning"] = json!("some houses stand badly, see problems");
+            out["problems"] = json!(bad);
         }
     }
     Ok((out, done))
@@ -202,15 +202,6 @@ fn place(v: &mut Value, a: &Value) -> Result<(), String> {
         v["richtung"] = json!(r2(f(a, "direction")?));
     }
     Ok(())
-}
-
-fn in_the_way(m: &Map, ids: &[usize]) -> Vec<usize> {
-    let blk = Blockers::of(m);
-    let polys = crate::check::house_polys(m);
-    ids.iter()
-        .copied()
-        .filter(|i| !blk.house_ok(&polys[*i].1, Some(*i)))
-        .collect()
 }
 
 /// Makes further start `i` the main start; the old main start takes its place.

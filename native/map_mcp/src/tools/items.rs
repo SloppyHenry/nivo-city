@@ -3,6 +3,7 @@
 use super::*;
 use crate::catalog::{self, valid_key};
 use crate::change;
+use crate::house_spot;
 use crate::place::{self, Row, Scatter};
 use crate::streets::r2;
 
@@ -20,10 +21,10 @@ pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "houses_place",
-            "Place houses at exact spots. rot = yaw in degrees; the model front (local -z) faces rot+180.",
+            "Place houses at exact spots. The answer lists for each house what is wrong with its place ('problems': roadway, sidewalk, water, overlap, slope, edge of the map); it is placed all the same unless skip_bad is true. rot = yaw in degrees; the model front (local -z) faces rot+180.",
             json!({"map": p_map(), "houses": {"type": "array", "items": {"type": "object", "properties": {
                 "key": p_str("Building model, see catalog buildings."), "x": p_num("x"), "z": p_num("z"), "rot": p_num("Degrees.")},
-                "required": ["key", "x", "z"]}}}),
+                "required": ["key", "x", "z"]}}, "skip_bad": {"type": "boolean", "description": "Leave out houses with a problem (default false)."}}),
             &["map", "houses"],
         ),
         spec(
@@ -90,21 +91,18 @@ fn houses_place(m: &mut Map, a: &Value) -> Result<Value, String> {
         .get("houses")
         .and_then(Value::as_array)
         .ok_or("houses missing")?;
-    let cat = catalog::get();
-    let mut n = 0;
+    let mut new = Vec::new();
     for h in list {
         let key = s(h, "key")?;
-        if !valid_key(key) || cat.building_rect(key).is_none() {
+        if !house_spot::known(key) {
             return Err(format!(
                 "unknown building model {key}; see catalog buildings"
             ));
         }
         let rot = f_or(h, "rot", 0.0)?.rem_euclid(360.0);
-        m.sub_mut("gebaeude", "gesetzt")
-            .push(json!({"key": key, "x": r2(f(h, "x")?), "z": r2(f(h, "z")?), "rot": r2(rot)}));
-        n += 1;
+        new.push(json!({"key": key, "x": r2(f(h, "x")?), "z": r2(f(h, "z")?), "rot": r2(rot)}));
     }
-    Ok(json!({"placed": n}))
+    Ok(house_spot::place(m, new, b_or(a, "skip_bad", false)))
 }
 
 fn keys_of(a: &Value, quarter_default: bool) -> Result<Vec<String>, String> {

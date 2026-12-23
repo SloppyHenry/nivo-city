@@ -65,6 +65,13 @@ listed by `map_region`), by a point or area, or take `all`. `street_change` rety
 segments; `street_node_move` moves a junction with all its streets, and dropped on another street
 or node it joins them.
 
+**Single houses:** `houses_place` answers for each house what is wrong with its place (roadway,
+sidewalk, water, overlap, ground rising more than 2.5 m under it, edge of the map). It is placed
+all the same, unless `skip_bad` is set.
+
+**Heights:** `terrain_brush` with `ramp` climbs evenly along the whole line, also around hairpins.
+`map_preview` draws contour lines (`heights: false` leaves them out).
+
 **Street heights** follow the street tools of the editor. Without `heights` a street follows the
 terrain. With `heights` (metres above or below the terrain per point, `null` for a point that only
 shapes the course) it runs evenly from one height to the next. The construction follows from the
