@@ -4,7 +4,7 @@ extends Node3D
 ## rules ([NightVenues]), the same for everybody; this node only builds the bodies: outside
 ## within [constant OUTSIDE_M], inside only once the room is there.
 
-const OUTSIDE_M := 45.0
+const OUTSIDE_M := 42.0
 ## Inside a house seen through door and windows, and from inside.
 const INSIDE_M := 24.0
 const TICK_S := 0.5
@@ -57,8 +57,8 @@ func taken_in(v: NightVenues.Venue) -> PackedInt32Array:
 ## The people in [param v] now ([method NightVenues.Venue.guests]).
 func people(v: NightVenues.Venue) -> PackedFloat32Array:
 	var seconds: float = clock.call()
-	var rain := float(WeatherSettings.sample(seconds, weather.call()).get("regen", 0.0))
-	return v.guests(seconds, hours.call(), rain, taken_in(v))
+	var wet := NightVenues.wet(WeatherSettings.sample(seconds, weather.call()))
+	return v.guests(seconds, hours.call(), wet, taken_in(v))
 
 
 func figure_count() -> int:

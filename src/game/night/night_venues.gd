@@ -78,6 +78,11 @@ func venue(id: String) -> Venue:
 	return _by_id.get(id)
 
 
+## Rain or snow (0..1) of [param weather]: people stay inside in both.
+static func wet(weather: Dictionary) -> float:
+	return maxf(float(weather.get("regen", 0.0)), float(weather.get("schnee", 0.0)))
+
+
 static func stands_of(model: String) -> Array:
 	if not _stands.has(model):
 		_stands[model] = ClassDB.class_call_static(NATIVE, &"stands", model)

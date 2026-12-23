@@ -105,7 +105,8 @@ static func mid_mesh(key: String) -> ArrayMesh:
 
 ## Mid stage from this distance to the model center (m); only with [method mid_mesh].
 static func mitte_ab(key: String) -> float:
-	return _entry(key)["mitte_ab"]
+	var from: float = _entry(key)["mitte_ab"]
+	return maxf(from, NightlifeModels.NEAR_M) if key in NightlifeModels.TERRACE_M else from
 
 
 static func fern_ab(key: String) -> float:

@@ -24,6 +24,9 @@ const AREAS: Dictionary = {
 	"INDUSTRIE": ["nachtleben/techno_club", "nachtleben/billardkneipe"],
 	"UFER": ["nachtleben/strandbar"],
 }
+## Up to here (m) the near stage shows: the mid stage has no terrace furniture, and guests
+## sit there ([NightLife]).
+const NEAR_M := 58.0
 ## Depth of the terrace in front of the entrance facade (m); it belongs to the lot and must
 ## not lie on the sidewalk.
 const TERRACE_M: Dictionary = {

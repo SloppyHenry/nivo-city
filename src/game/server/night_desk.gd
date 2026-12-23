@@ -64,7 +64,7 @@ static func refusal(
 	var used := PackedInt32Array()
 	for key: String in mine:
 		used.append(int(key))
-	var rain := float(core.clock.weather_now().get("regen", 0.0))
+	var rain := NightVenues.wet(core.clock.weather_now())
 	var guests := venue.guests(core.clock.seconds, core.clock.hours(), rain, used)
 	for k: int in range(0, guests.size(), 4):
 		if int(guests[k]) == i:
