@@ -20,6 +20,23 @@ static func lines(a: Dictionary, b: Dictionary) -> Array:
 	for id: int in sb:
 		if not sa.has(id):
 			out.append(_line(sb[id], ib))
+	out.append_array(_plazas(a, b))
+	return out
+
+
+## Outlines (boxes) of the squares and roundabouts that exist in only one state.
+static func _plazas(a: Dictionary, b: Dictionary) -> Array:
+	var out: Array = []
+	for pair: Array in [[a, b], [b, a]]:
+		var other: Array = (pair[1] as Dictionary).get("plazas", [])
+		for p: Dictionary in (pair[0] as Dictionary).get("plazas", []):
+			if not other.has(p):
+				var c := Vector2(float(p["x"]), float(p["z"]))
+				var r := Vector2(float(p["rx"]), float(p["ry"]))
+				var x := Vector2(r.x, 0.0)
+				var y := Vector2(0.0, r.y)
+				out.append(PackedVector2Array([c - x, c + x]))
+				out.append(PackedVector2Array([c - y, c + y]))
 	return out
 
 

@@ -36,9 +36,7 @@ impl Session {
     pub fn new(cfg: Config) -> Session {
         let dir = cfg.maps_dir.parent().unwrap_or(&cfg.maps_dir);
         Session {
-            live: Live {
-                file: dir.join(live::FILE),
-            },
+            live: Live::new(dir.join(live::FILE)),
             cfg,
             open: HashMap::new(),
         }

@@ -41,7 +41,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "terrain_profile",
-            "Ground height, water level and grade along a line, sampled every 'step' m (plan streets and bridges with it).",
+            "Ground height, water level and grade along a line, sampled every 'step' m; where 'water' is set the spot is under water, whatever 'ground' says (plan streets and bridges with it).",
             json!({"map": p_map(), "points": p_points("Line [[x, z], ...]."), "step": p_num("m (default 10).")}),
             &["map", "points"],
         ),
@@ -59,7 +59,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_preview",
-            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, stops blue, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
+            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, roundabouts and squares lilac, car parks and other places magenta, stops blue, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
             json!({"map": p_map(), "size": {"type": "integer", "description": "Longest side in px (64-2048, default 768)."},
                 "area": p_box("Optional box (default whole map)."), "findings": {"type": "boolean", "description": "Mark check findings (default true)."}}),
             &["map"],
@@ -125,7 +125,7 @@ fn catalog_tool(a: &Value) -> Out {
         }
         "landscape" => raw["landscape"].clone(),
         "limits" => {
-            json!({"limits": raw["limits"], "terrain": raw["terrain"], "templates": raw["templates"]})
+            json!({"limits": raw["limits"], "options": raw["options"], "soils": raw["soils"], "terrain": raw["terrain"], "templates": raw["templates"]})
         }
         _ => json!({
             "street_classes": raw["street_classes"], "segment_kinds": raw["segment_kinds"],
@@ -173,7 +173,7 @@ pub fn overview(m: &Map) -> Value {
             "houses": m.sub("gebaeude", "gesetzt").len(), "plants": m.sub("gruen", "objekte").len(),
             "green_areas": m.sub("gruen", "flaechen").len(), "stops": m.list("haltepunkte").len(),
             "zones": m.list("zonen").len(), "places": m.list("orte").len(), "starts": m.list("starts").len() + 1},
-        "street_length_m": lengths, "terrain": terrain,
+        "options": crate::options::current(m), "street_length_m": lengths, "terrain": terrain,
         "check": {"errors": errors, "hints": findings.len() - errors},
     })
 }
@@ -218,6 +218,9 @@ fn region(m: &Map, a: &Value) -> Out {
         "nodes": pick(m.list("knoten")), "segments": segs,
         "houses": pick(m.sub("gebaeude", "gesetzt")), "plants": pick(m.sub("gruen", "objekte")),
         "stops": pick(m.list("haltepunkte")), "zones": polys(m.list("zonen"), "punkte"), "places": polys(m.list("orte"), "punkte"),
+        "starts": pick(m.list("starts")), "roundabouts": pick(m.list("plaetze")),
+        "green_areas": polys(m.sub("gruen", "flaechen"), "points"),
+        "water_works": m.terrain.as_ref().map(|t| polys(crate::shore::list(t), "punkte")).unwrap_or_default(),
     }))
 }
 
