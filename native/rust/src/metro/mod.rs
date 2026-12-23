@@ -1,8 +1,9 @@
 //! Subway building: stations, tracks as one smooth line, snapping, depth and undo. The
-//! rules and shapes are plain Rust; only this file, `api_map` and `store` know Godot.
+//! rules and shapes are plain Rust; only this file, `api_*` and `store` know Godot.
 
 mod aboard;
 mod alter;
+mod api_edit;
 mod api_map;
 mod api_site;
 mod api_world;
@@ -66,6 +67,8 @@ use view::View;
 pub struct MetroNative {
     edit: Edit,
     view: View,
+    /// The subway of the map this session started from.
+    doc: doc::Doc,
 }
 
 fn xz(p: Vector2) -> [f64; 2] {
