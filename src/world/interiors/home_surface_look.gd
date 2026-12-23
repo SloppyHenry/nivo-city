@@ -18,11 +18,12 @@ const LOOKS: Dictionary = {
 	"boden_beton": ["beton_hell", 1.6, 0.6, 0.4, 0.6],
 	"boden_fliese": ["fliese_schachbrett", 1.6, 0.6, 0.4, 0.66],
 	"boden_teppich": ["teppich_creme", 1.6, 0.5, 0.5, 0.62],
-	"decke_weiss": ["wand_warmweiss", 1.6, 0.5, 0.3, 0.75],
-	"decke_beton": ["beton_hell", 1.6, 0.6, 0.4, 0.6],
-	"decke_holz": ["decke_holz", 1.6, 0.8, 0.5, 0.7],
-	"decke_kassette": ["kassettenwand_creme", 1.6, 0.8, 0.6, 0.72],
-	"decke_nacht": ["tapete_sterne_nacht", 1.6, 1.0, 0.2, 1.0],
+	# Lamps hang close below: a strong relief would turn half of it black.
+	"decke_weiss": ["wand_warmweiss", 1.6, 0.5, 0.1, 0.75],
+	"decke_beton": ["beton_hell", 1.6, 0.6, 0.1, 0.6],
+	"decke_holz": ["decke_holz", 1.6, 0.8, 0.12, 0.7],
+	"decke_kassette": ["kassettenwand_creme", 1.6, 0.8, 0.12, 0.72],
+	"decke_nacht": ["tapete_sterne_nacht", 1.6, 1.0, 0.05, 1.0],
 }
 
 ## The ceiling as the home was built.

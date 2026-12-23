@@ -73,10 +73,12 @@ func _choose(st: Dictionary, size: Vector3) -> void:
 	await _wait(1.5)
 	await _save("f_editor_0")
 	var tool := _editor_node.tool as HomeToolSurface
-	var middle := get_viewport().get_visible_rect().size * Vector2(0.5, 0.45)
+	var middle := _editor_node.ctx.cam.get_viewport().get_visible_rect().size * Vector2(0.42, 0.42)
 	for pair: Array in [["boden_neon", "boden"], ["wand_cyber", "wand"], ["decke_nacht", "decke"]]:
 		tool.choose(pair[0])
+		var from := Time.get_ticks_usec()
 		tool.motion(middle)
+		print("FLAECHEN Vorschau %.1f ms" % ((Time.get_ticks_usec() - from) / 1000.0))
 		print("FLAECHEN ", pair[1], " ", tool._spot, " ", tool.cost(), " ", tool.reason())
 		await _wait(0.6)
 		await _save("f_editor_%s" % pair[1])
@@ -97,8 +99,8 @@ func _start_home() -> void:
 	st["decke"] = "decke_holz"
 	home.furnishing.apply(room, st)
 	var box := room.model.inside
-	var goal := Vector3(box.position.x + 0.5, 1.9, 0.0)
-	_camera(room, Vector3(box.end.x - 0.5, 1.7, box.end.z - 0.5), goal).fov = 90.0
+	var goal := Vector3(box.position.x + 1.5, 1.9, box.end.z - 1.0)
+	_camera(room, Vector3(box.end.x - 1.5, 1.7, box.position.z + 1.0), goal).fov = 90.0
 	await _wait(0.8)
 	await _save("f_start")
 	room.set_ceiling_visible(false)

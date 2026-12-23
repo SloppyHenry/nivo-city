@@ -12,6 +12,7 @@ var _furnishing: HomeFurnishing
 func before_each() -> void:
 	if not HomeRules.available():
 		return
+	InteriorGeneratedModel.prepare()
 	var entry := InteriorFlatModel.entry_for(ADDRESS, MIN_SIZE)
 	var model := InteriorFlatModel.for_flat("probe", entry)
 	_room = InteriorRoom.new()
