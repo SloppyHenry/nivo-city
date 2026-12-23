@@ -179,15 +179,15 @@ static func wall(t: SceneTree, m: Node) -> void:
 	# Low over the river, looking at the wall: rings run against it and back.
 	await look(t, at + Vector3(-7.0, 2.0, 1.5), at + Vector3(1.0, 0.0, 1.5), 50)
 	await t.call("shot", "kaimauer_ringe", true)
-	await swim_rain(t, m, a)
+	await swim_rain(t, a)
 
 
 ## Turns away from the wall (east) and swims west over open water: the wake from behind, then
 ## rain rings on the same water, the camera at the wall looking out over the river.
-static func swim_rain(t: SceneTree, m: Node, a: Node3D) -> void:
-	var at := a.global_position
-	m.call("put", Vector2(at.x, at.z), PI / 2, 1)
-	await t.call("frames", 20)
+static func swim_rain(t: SceneTree, a: Node3D) -> void:
+	# put() would land the figure on the bank; turn it in the water instead.
+	a.global_rotation.y = PI / 2
+	await t.call("frames", 5)
 	SWIM.press("vor", true, false)
 	await follow(t, a, Vector3(4.5, 2.0, 0.6), 4.0)
 	SWIM.press("vor", false, false)

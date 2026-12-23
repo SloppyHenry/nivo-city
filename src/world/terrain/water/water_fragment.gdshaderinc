@@ -93,6 +93,6 @@ void fragment() {
 	ALPHA = 1.0;
 #endif
 	// A faint bright ridge on steep crests of the moved water.
-	float crest = smoothstep(0.18, 0.3, length(stir)) * edge * (1.0 - calm);
-	EMISSION = glow + sheen + lights + foam_color * crest * 0.07;
+	float crest = smoothstep(0.3, 0.4, length(stir)) * edge * (1.0 - calm);
+	EMISSION = glow + sheen + lights + foam_color * crest * 0.04;
 }
