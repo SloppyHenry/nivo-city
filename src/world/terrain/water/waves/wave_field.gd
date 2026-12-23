@@ -97,7 +97,7 @@ func _build(full: bool) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = STEP_SHADER
 		m.set_shader_parameter(&"texels", float(lv.x))
-		m.set_shader_parameter(&"smooth", SMOOTH)
+		m.set_shader_parameter(&"ripple_smooth", SMOOTH)
 		m.set_shader_parameter(&"break_at", Vector3(BREAK_FROM, BREAK_FULL, BREAK_LOSS))
 		m.set_shader_parameter(&"mask", _mask)
 		rect.material = m

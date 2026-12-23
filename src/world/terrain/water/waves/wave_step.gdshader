@@ -17,7 +17,7 @@ uniform float speed = 0.45;
 uniform float damping = 0.985;
 // Smoothing of the velocity (biharmonic: only the finest ripples) and breaking: from x m the
 // loss grows softly, at y m a step keeps 1 - z ([WaveField] SMOOTH, BREAK_*).
-uniform float smooth = 0.003;
+uniform float ripple_smooth = 0.003;
 uniform vec3 break_at = vec3(0.8, 1.5, 0.3);
 // About 1 s of foam at 30 steps per second.
 uniform float foam_fade = 0.9;
@@ -77,7 +77,7 @@ void fragment() {
 		float h = s.r;
 		float sum = side(src + vec2(px.x, 0.0), h) + side(src - vec2(px.x, 0.0), h)
 			+ side(src + vec2(0.0, px.y), h) + side(src - vec2(0.0, px.y), h);
-		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h) - smooth * bilap_q(src, px);
+		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h) - ripple_smooth * bilap_q(src, px);
 		next *= damping * (1.0 - break_at.z * smoothstep(break_at.x, break_at.y, abs(h)));
 		float foam = s.b * foam_fade;
 		for (int i = 0; i < 16; i++) {
