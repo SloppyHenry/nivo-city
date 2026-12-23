@@ -89,7 +89,6 @@ static func dock(m: BuildMode) -> void:
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(toggle_light.bind(m))
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
-	MapLiveControls.attach(m)
 	_green_cards(m)
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)

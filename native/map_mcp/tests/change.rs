@@ -89,6 +89,8 @@ fn roundabout_ends_the_streets_at_its_rim() {
     assert_eq!(ends.count(), 4, "{net}");
     let check = c.ok("map_check", json!({"map": M}));
     assert_eq!(check["by_kind"].get("insel"), None, "{check}");
+    let plants = region(&mut c)["plants"].as_array().expect("plants").len();
+    assert_eq!(plants, 8, "tree and bushes in the middle");
     c.err("roundabout_add", json!({"map": M, "x": 5, "z": 0}));
     c.err("roundabout_add", json!({"map": M, "x": 100, "z": 100}));
     assert_eq!(

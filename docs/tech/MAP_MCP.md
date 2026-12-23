@@ -106,7 +106,7 @@ Left out on purpose:
 
 ## Live connection to the editor
 
-The switch "KI aus / wartet / verbunden" in the top bar of the map editor (also key K, or
+The switch "KI aus / wartet / verbunden" in the top bar of the map editor (also key F6, or
 "Karte" > "KI-Verbindung …" with the gamepad) opens a dialog. It says what the AI may do, copies the
 client setup to the clipboard and turns the connection on. From then on every tool also takes
 the map id `@editor`: the map that is open there. Changes show up at once, each one is a single step
@@ -130,7 +130,7 @@ the map again before every call and never overwrites a newer state.
   the view and can be switched off.
 - New houses appear one after another, other new things get a ring of light. This is only the
   picture; the map itself is complete at once, so saving and undo are never half done.
-- **Pause** (Shift+K): the server waits up to 40 s, then tells the AI to try again later.
+- **Pause** (Shift+F6): the server waits up to 40 s, then tells the AI to try again later.
   **Stopp**: every change is refused until "Weiter". Looking at the map stays possible.
 - **Alles zurücknehmen** restores the map as it was before the first change of the AI, as one step
   that Ctrl+Z brings back, and stops the AI. If the player built in between, it asks first, because

@@ -2,7 +2,7 @@ class_name MapLiveControls
 extends Node
 ## Player's side of the live connection ([MapLive]): the switch in the top bar with its state,
 ## the panel that shows what the AI does, and the actions of panel and dialog. Mouse, keyboard
-## (K dialog, Shift+K pause) and gamepad (menu "Karte" > "KI-Verbindung …") all end in [method run].
+## (F6 dialog, Shift+F6 pause) and gamepad (menu "Karte" > "KI-Verbindung …") all end in [method run].
 
 const REFRESH := 0.25
 ## State ([method MapLive.state]) → [switch text, colour].
@@ -24,17 +24,19 @@ var _dot: Panel
 var _warned := false
 
 
+## At the end of the editor's setup; a connection that was on stays on with a new map.
 static func attach(m: BuildMode) -> void:
 	var c := MapLiveControls.new()
 	c.name = "MapLiveControls"
 	c._m = m
 	m.add_child(c)
+	MapLive.attach(m)
 
 
 func _ready() -> void:
 	button = BuildDockLayout.chip("KI aus", false, _m.maps.open_live)
 	button.name = "KISchalter"
-	button.tooltip_text = "KI-Verbindung (K): eine KI baut an dieser Karte mit"
+	button.tooltip_text = "KI-Verbindung (F6): eine KI baut an dieser Karte mit"
 	button.custom_minimum_size = Vector2(64.0, 13.0)
 	button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	button.add_theme_font_size_override("font_size", NeonMenuStyle.SIZE_ROW)
@@ -65,6 +67,7 @@ static func light(p: Panel, color: Color) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
 	sb.set_corner_radius_all(3)
+	sb.corner_detail = 8
 	p.add_theme_stylebox_override("panel", sb)
 
 
@@ -86,9 +89,9 @@ func refresh() -> void:
 	_m.maps.live.sync(state, null if live == null else live.desk.log)
 
 
-## Shift+K pauses or goes on, K opens the dialog; true if handled.
+## Shift+F6 pauses or goes on, F6 opens the dialog; true if handled.
 func key(event: InputEventKey) -> bool:
-	if event.physical_keycode != KEY_K or event.ctrl_pressed or event.meta_pressed:
+	if event.physical_keycode != KEY_F6 or event.ctrl_pressed or event.meta_pressed:
 		return false
 	if event.shift_pressed:
 		run(&"pause")

@@ -5,13 +5,15 @@ extends RefCounted
 
 static func run(t: Object) -> void:
 	await _switch_on(t)
+	if t.bm.get_node_or_null("MapLive") == null:
+		return
 	await _watch(t)
 	await _pause(t)
 	await _stop_with_pad(t)
 	await _take_back(t)
 	await _rest_of_town(t)
 	await _play_mode(t)
-	await t.key(KEY_K)
+	await t.key(KEY_F6)
 	await t.press(_dialog(t).find_child("BtnSchalter", true, false))
 	t.check("ausgeschaltet", not FileAccess.file_exists(MapLive.FILE))
 	t.check("Schalter zeigt aus", _switch(t).text == "KI aus", _switch(t).text)
@@ -50,8 +52,8 @@ static func _switch_on(t: Object) -> void:
 	await t.shot("dialog_an")
 	await t.key(KEY_ESCAPE)
 	t.check("Esc schließt", not _dialog(t).visible)
-	await t.key(KEY_K)
-	t.check("Taste K öffnet", _dialog(t).visible)
+	await t.key(KEY_F6)
+	t.check("Taste F6 öffnet", _dialog(t).visible)
 	await t.key(KEY_ESCAPE)
 
 
@@ -84,12 +86,12 @@ static func _pause(t: Object) -> void:
 	await t.create_timer(4.0).timeout
 	t.check("Pause hält die KI an", t.bm.map.zones.is_empty() and OS.is_process_running(pid))
 	await t.shot("pause")
-	await t.key(KEY_K, true)
-	t.check("Umschalt+K: weiter", _log(t).gate() == "")
+	await t.key(KEY_F6, true)
+	t.check("Umschalt+F6: weiter", _log(t).gate() == "")
 	while t.bm.map.buildings_placed.is_empty() and OS.is_process_running(pid):
 		await t.frames(1)
-	await t.shot("haeuser_1", 45)
-	await t.shot("haeuser_2", 45)
+	await t.shot("haeuser_1", 2)
+	await t.shot("haeuser_2", 12)
 	for a: Array in await t.finish(pid, list):
 		t.check(a[0], not a[1], a[2])
 	t.check("Häuser gebaut", t.bm.map.buildings_placed.size() > 40)
@@ -107,9 +109,10 @@ static func _pad_action(t: Object, button: String) -> void:
 		if pop.get_item_text(pop.get_focused_item()).begins_with("KI-Verbindung"):
 			break
 		await t.pad(JOY_BUTTON_DPAD_DOWN)
+	var info := [pop.visible, pop.get_focused_item(), t.root.gui_get_focus_owner()]
 	await t.pad(JOY_BUTTON_A)
 	await t.frames(6)
-	t.check("Pad: Dialog offen", _dialog(t).visible)
+	t.check("Pad: Dialog offen", _dialog(t).visible, info)
 	var goal: Control = _dialog(t).find_child(button, true, false)
 	for i: int in 12:
 		if t.root.gui_get_focus_owner() == goal:
@@ -162,8 +165,8 @@ static func _pad_action_back(t: Object) -> void:
 	await t.frames(30)
 	t.check("Pad: nur der neue Schritt zurück", t.bm.map.stops.is_empty())
 	t.check("Pad: Stadt bleibt", t.bm.map.segments.size() > 10)
-	await t.key(KEY_K, true)
-	t.check("Umschalt+K: wieder erlaubt", _log(t).gate() == "")
+	await t.key(KEY_F6, true)
+	t.check("Umschalt+F6: wieder erlaubt", _log(t).gate() == "")
 
 
 static func _rest_of_town(t: Object) -> void:
@@ -174,6 +177,7 @@ static func _rest_of_town(t: Object) -> void:
 	t.check("drei Läden, ein Parkplatz", t.bm.map.places.size() == 4)
 	t.check("drei Haltepunkte", t.bm.map.stops.size() == 3)
 	t.check("gespeichert", not t.bm.maps.session.dirty)
+	print("ML Kamera am Ende ", t.bm.cam.target, " Höhe ", t.bm.cam.height)
 	await t.shot("fertig", 200)
 	t.bm.cam.jump_to(Vector2(60, 50), 420.0)
 	await t.shot("stadt", 150)

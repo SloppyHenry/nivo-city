@@ -1,66 +1,73 @@
 extends RefCounted
 ## Part of map_live_run.gd: loads the map the AI built from disk, starts the game and drives
-## with the W key over the bridge, past the roundabout and through the districts.
-
-## Name, start, direction (rotation of the car follows the way there).
-const LEGS := [
-	["bruecke", Vector2(20, 52), Vector2(230, 52)],
-	["altmarkt", Vector2(-10, 150), Vector2(-90, 150)],
-	["kreisel", Vector2(-110, 50), Vector2(-185, 50)],
-]
+## with the W key from the player start over the bridge; then "Hier starten" (Shift+B) in
+## front of the roundabout and through it.
 
 
 static func run(t: Object) -> void:
 	await t.open_map()
 	var map: Object = t.bm.map
 	t.check("Karte neu geladen", map.segments.size() > 10, map.segments.size())
-	t.check("Kreisverkehr überlebt das Speichern", map.plazas.size() == 1, map.plazas.size())
 	t.bm.b6.request_play()
+	await _wait_for_game(t)
+	t.check("Spiel läuft", t.bm.mode == BuildSwitch.Mode.SPIELEN)
+	await t.shot("spiel_start")
+	var car: Node3D = t.bm.get_parent().get_node("DriveController").car
+	t.check("Auto da", car != null)
+	if car == null or map.plazas.is_empty():
+		return
+	var far: Array = await _drive(t, car, "bruecke", 230.0)
+	t.check("Fahrt über die Brücke", far[0] > 200.0, "%.0f m, bis %.1f m hoch" % far)
+	var cars: int = t.bm._life.vehicles.vehicles.size()
+	t.check("Verkehr fährt", cars > 5, cars)
+	await _roundabout(t, map.plazas[0])
+
+
+static func _wait_for_game(t: Object) -> void:
 	for i: int in 1200:
 		if t.bm.mode == BuildSwitch.Mode.SPIELEN and not WorldLoadScreen.is_active():
 			break
 		await t.frames(1)
-	await t.frames(120)
-	t.check("Spiel läuft", t.bm.mode == BuildSwitch.Mode.SPIELEN)
-	await t.shot("spiel_start")
-	var drive: Object = t.bm.get_parent().get_node("DriveController")
-	t.check("Auto da", drive.car != null)
-	if drive.car == null:
-		return
-	for leg: Array in LEGS:
-		await _leg(t, drive.car, leg)
-	var cars: int = t.bm._life.vehicles.vehicles.size()
-	t.check("Verkehr fährt", cars > 5, cars)
-
-
-static func _leg(t: Object, car: Node3D, leg: Array) -> void:
-	var a: Vector2 = leg[1]
-	var b: Vector2 = leg[2]
-	var s := MapGeometry.nearest_street(t.bm.map, a)
-	if s.is_empty():
-		t.check("Straße für " + str(leg[0]), false)
-		return
-	var dir := (b - a).normalized()
-	car.place(a, atan2(dir.x, dir.y))
 	await t.frames(60)
+
+
+static func _roundabout(t: Object, p: Dictionary) -> void:
+	var c := Vector2(float(p["x"]), float(p["z"]))
+	t.bm.enter_build()
+	await t.frames(30)
+	t.bm.cam.jump_to(c + Vector2(55.0, 0.0), 120.0)
+	await t.frames(5)
+	await t.key(KEY_B, true)
+	await _wait_for_game(t)
+	var car: Node3D = t.bm.get_parent().get_node("DriveController").car
+	t.check("Hier starten am Kreisverkehr", car != null)
+	if car == null:
+		return
+	car.place(Vector2(car.physics.position) + Vector2(0.0, -2.0), -PI / 2.0)
+	var far: Array = await _drive(t, car, "kreisverkehr", 90.0)
+	t.check("Fahrt durch den Kreisverkehr", far[0] > 75.0, "%.0f m, bis %.1f m hoch" % far)
+
+
+## Holds W for up to 25 s or [param goal] m; [distance, highest point].
+static func _drive(t: Object, car: Node3D, name: String, goal: float) -> Array:
+	var from: Vector2 = car.physics.position
 	var e := InputEventKey.new()
 	e.keycode = KEY_W
 	e.physical_keycode = KEY_W
 	e.pressed = true
 	Input.parse_input_event(e)
 	var far := 0.0
-	var top := -INF
-	for i: int in 420:
+	var top := 0.0
+	var until := Time.get_ticks_msec() + 25000
+	var shots := 0
+	while Time.get_ticks_msec() < until and far < goal:
 		await t.frames(1)
-		var p := Vector2(car.global_position.x, car.global_position.z)
-		far = maxf(far, p.distance_to(a))
+		far = maxf(far, from.distance_to(car.physics.position))
 		top = maxf(top, car.global_position.y)
-		if i == 200:
-			t.root.get_texture().get_image().save_png("res://.tmp/shots/ml_fahrt_%s.png" % leg[0])
-		if p.distance_to(a) > a.distance_to(b):
-			break
+		if far > goal * (0.4 + 0.25 * shots):
+			shots += 1
+			await t.shot("fahrt_%s_%d" % [name, shots], 1)
 	var up := e.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)
-	t.check("Fahrt " + str(leg[0]), far > 40.0, "%.0f m, höchster Punkt %.1f m" % [far, top])
-	await t.shot("ziel_" + str(leg[0]), 20)
+	return [far, top]

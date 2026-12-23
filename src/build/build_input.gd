@@ -45,7 +45,7 @@ var preview_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
-## K and Shift+K ([method MapLiveControls.key]); true if handled.
+## F6 and Shift+F6 ([method MapLiveControls.key]); true if handled.
 var live_key: Callable
 ## Underground view on/off (key O).
 var underground: Callable

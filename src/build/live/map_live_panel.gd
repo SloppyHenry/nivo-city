@@ -44,7 +44,7 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("v_separation", 3)
 	box.add_child(buttons)
 	_pause = _button(
-		buttons, "Pause", &"pause", "Die KI wartet, bis du sie weiterlässt (Umschalt+K)"
+		buttons, "Pause", &"pause", "Die KI wartet, bis du sie weiterlässt (Umschalt+F6)"
 	)
 	_button(buttons, "Stopp", &"stop", "Die KI darf nichts mehr ändern")
 	_follow = _button(buttons, "Kamera folgt", &"follow", "Kamera fährt zur Baustelle der KI")

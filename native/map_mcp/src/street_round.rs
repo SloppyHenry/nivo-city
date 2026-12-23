@@ -1,6 +1,7 @@
 //! Roundabouts: a round square (`plaetze`, kind `bw` with equal axes) whose street ends the
 //! game links to a one-way ring (`LaneLinks`). The streets end at its rim.
 
+use crate::catalog;
 use crate::check::house_polys;
 use crate::geo::{self, P};
 use crate::map::Map;
@@ -12,6 +13,8 @@ use serde_json::{Value, json};
 
 /// Ground around the roundabout blends back to the hillside over this width (m).
 const BLEND: f32 = 14.0;
+/// Radius of the planted middle (m); the lanes run outside of it (0.62 of the radius).
+const ISLAND: f32 = 3.2;
 
 /// Builds a roundabout of radius `r` at `c`, usually on a junction. Needs two streets.
 pub fn add(map: &mut Map, c: P, r: f32, name: &str) -> Result<Value, String> {
@@ -57,7 +60,26 @@ pub fn add(map: &mut Map, c: P, r: f32, name: &str) -> Result<Value, String> {
         "name": name, "x": r2(c[0]), "z": r2(c[1]), "kind": "bw", "radius": 0.0,
         "rx": f64::from(r), "ry": f64::from(r), "angle_deg": 0.0,
     }));
+    plant_island(map, c);
     Ok(json!({"arms": arms, "removed_segments": gone.len()}))
+}
+
+/// A tree with a ring of bushes in the middle, so that it reads as a roundabout.
+fn plant_island(map: &mut Map, c: P) {
+    let species = &catalog::get().raw["growth"]["species"];
+    let mut put = |key: &Value, p: P, scale: f64| {
+        if key.is_string() {
+            map.sub_mut("gruen", "objekte").push(json!({
+                "key": key, "x": r2(p[0]), "z": r2(p[1]), "rot": 0.0, "scale": scale,
+            }));
+        }
+    };
+    put(&species[0][0], c, 1.0);
+    for i in 0..7u8 {
+        let (s, k) = (f32::from(i) * std::f32::consts::TAU / 7.0).sin_cos();
+        let r = ISLAND - 0.4;
+        put(&species[2][0], [c[0] + k * r, c[1] + s * r], 0.9);
+    }
 }
 
 type Cuts = Vec<(f32, P)>;
@@ -126,8 +148,19 @@ fn flatten(map: &mut Map, c: P, r: f32) {
 
 /// Removes roundabouts and squares within `r` m of `p`; their number.
 pub fn remove_at(map: &mut Map, p: P, r: f32) -> usize {
+    let hit = |q: &Value| geo::dist([num(q, "x"), num(q, "z")], p) <= r.max(num(q, "rx"));
     let list = map.list_mut("plaetze");
-    let before = list.len();
-    list.retain(|q| geo::dist([num(q, "x"), num(q, "z")], p) > r.max(num(q, "rx")));
-    before - list.len()
+    let gone: Vec<P> = list
+        .iter()
+        .filter(|q| hit(q))
+        .map(|q| [num(q, "x"), num(q, "z")])
+        .collect();
+    list.retain(|q| !hit(q));
+    if !gone.is_empty() {
+        map.sub_mut("gruen", "objekte").retain(|o| {
+            let at = [num(o, "x"), num(o, "z")];
+            gone.iter().all(|c| geo::dist(at, *c) > ISLAND)
+        });
+    }
+    gone.len()
 }
