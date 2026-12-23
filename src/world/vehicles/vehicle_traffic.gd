@@ -50,6 +50,7 @@ var sim: RefCounted = null
 ## State of all cars from Rust after the last step ([NativeDriver] reads from it).
 var native_state := PackedFloat32Array()
 var native_stride: int = 24
+var driven_ms := 0.0  # Time the Rust traffic has driven (its clock).
 ## Articulated buses among [member vehicles] of the Rust traffic.
 var articulated: Array[Vehicle] = []
 ## Hands the streets of the build mode to [member sim].
