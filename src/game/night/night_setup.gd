@@ -42,6 +42,11 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	music.life = life
 	music.client = client
 	scene.add_child(music)
+	var show := LightShow.new()
+	show.name = "Lichtshow"
+	show.life = life
+	show.client = client
+	scene.add_child(show)
 	world.get_node("Hud").add_child(use.prompt)
 	client.taxi_answered.connect(use.take)
 	var ask := func(_s: ClientState) -> void:
