@@ -1,0 +1,60 @@
+{
+ "hinweis": "ort_m und drehung im Raum des Faustknochens (Y oben, Meter der fertigen Figur; der Halter braucht Maßstab massstab/0,58). Gleiches Format wie waffenclips/export/befestigung.json.",
+ "geraete": {
+  "tauchlampe": {
+   "knochen": "Fist.R",
+   "ort_m": [
+    0.00503,
+    0.11192,
+    0.00018
+   ],
+   "drehung_xyzw": [
+    0.028614,
+    0.707104,
+    0.706528,
+    0.001966
+   ],
+   "massstab": 1.0,
+   "clips": [
+    "Lamp_Dive",
+    "Swim_Tread"
+   ]
+  },
+  "unterwasser_scooter": {
+   "knochen": "Fist.R",
+   "ort_m": [
+    -0.2196,
+    0.12165,
+    0.00865
+   ],
+   "drehung_xyzw": [
+    0.028614,
+    0.707104,
+    0.706528,
+    0.001966
+   ],
+   "massstab": 1.0,
+   "clips": [
+    "Scooter_Dive",
+    "Scooter_Surface",
+    "Scooter_Idle"
+   ]
+  }
+ },
+ "kopf": {
+  "dateien": [
+   "maske_<kopf>",
+   "schnorchel_<kopf>"
+  ],
+  "knochen": "Head",
+  "hinweis": "an denselben Halter wie der Kopf (HeadHolder), ohne Versatz"
+ },
+ "gehaeutet": {
+  "dateien": [
+   "tauchflasche",
+   "atemregler_<kopf>",
+   "flossen"
+  ],
+  "hinweis": "Netze auf das Skelett der Figur umhängen"
+ }
+}
