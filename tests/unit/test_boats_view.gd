@@ -97,7 +97,9 @@ func test_draught_against_the_drawn_water() -> void:
 	for map_water: bool in [false, true]:
 		var what := "Kartenwasser" if map_water else "Stadtwasser"
 		if map_water:
-			WaterQuery.reset()
+			# The city water stays loaded on editor maps, elsewhere.
+			var city := [{"width": 40, "points": [[-500, 900, 0], [500, 900, 0]]}]
+			WaterQuery.use_city({"rivers": city, "lakes": []}, 8.0)
 			WaterQuery.use_field(_river_field())
 		var boat := BoatNode.new()
 		boat.setup(0, null)

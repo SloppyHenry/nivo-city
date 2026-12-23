@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Render layer of the water surfaces ([constant CityMirror.WATER_LAYER]).
 const LAYER := 1 << 16
+## Mist lies on the same layer above the water ([WaterMist]).
+const MIST := "WasserNebel"
 ## Bow and stern of the keel (m from the middle of the boat).
 const END := 3.2
 
@@ -35,12 +37,15 @@ static func _surface(scene: Node, p: Vector3) -> float:
 		var inst := node as MeshInstance3D
 		if inst.layers != LAYER or not inst.is_visible_in_tree() or inst.mesh == null:
 			continue
+		if str(inst.get_path()).contains(MIST):
+			continue
 		var at := inst.global_transform.affine_inverse() * p
 		var tris := inst.mesh.get_faces()
 		for i: int in range(0, tris.size(), 3):
 			var y := _height(tris[i], tris[i + 1], tris[i + 2], at)
+			y += inst.global_position.y
 			if not is_nan(y) and (is_nan(top) or y > top):
-				top = y + inst.global_position.y
+				top = y
 	return top
 
 

@@ -103,10 +103,18 @@ func show_pose(delta: float) -> void:
 	var water := WaterQuery.at(at)
 	if water.wet():
 		level = water.level
-	surface = level - WaterQuery.surface_drop()
+	surface = drawn_at(level)
 	var look := physics.attitude(_time, nr * SEED_STEP)
 	position = Vector3(at.x, surface - BoatPhysics.HULL.z + look.x, at.y)
 	rotation = Vector3(-look.y, physics.yaw, -look.z)
+
+
+## Height at which water of [param at_level] is drawn: map water [constant TerrainMesh.SINK]
+## lower, the city water at its one level. Maps of the editor have both, so each water decides.
+static func drawn_at(at_level: float) -> float:
+	return (
+		at_level if is_equal_approx(at_level, WorldGround.Y_WATER) else at_level - TerrainMesh.SINK
+	)
 
 
 ## Tells the water that the hull is in it (every physics step).
