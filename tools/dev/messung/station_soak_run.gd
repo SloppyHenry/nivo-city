@@ -100,7 +100,9 @@ func _one(which: int, at: Vector2) -> float:
 		if scene <= 0.0 and scene > -1.0 and fmod(t, 15.0) < DT:
 			var st := _life.vehicles.lane_state(_life.vehicles.vehicles.find(_car))
 			var goal := Vector2(last.x, last.z).distance_to(at)
-			print("   t=%.0f ort=%s ziel=%.0f stück=%d v=%.1f" % [t, last.round(), goal, st[0], st[2]])
+			print(
+				"   t=%.0f ort=%s ziel=%.0f stück=%d v=%.1f" % [t, last.round(), goal, st[0], st[2]]
+			)
 		if scene < 0.0 and _is_home(_car):
 			return t
 		if stands > JAM and not told and scene <= 0.0:
