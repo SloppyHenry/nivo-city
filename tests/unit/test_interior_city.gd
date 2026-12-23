@@ -80,3 +80,31 @@ func test_city_shell_takes_snow_caps_along() -> void:
 	shell.set_shown(true)
 	assert_true((caps.multimesh.get_meta(InteriorCityShell.META_OFF) as Dictionary).is_empty())
 	city.free()
+
+
+## An apartment larger than its unit hides the neighbour it reaches into, not the one it
+## only passes, and leaves alone what is hidden already.
+func test_apartment_hides_only_the_neighbours_it_reaches_into() -> void:
+	var city := Node3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(10, 40, 10)
+	mm.mesh = mesh
+	mm.instance_count = 3
+	var xfs: Array[Transform3D] = []
+	for x: float in [0.0, 11.0, 30.0]:
+		xfs.append(Transform3D(Basis(), Vector3(x, 0, 0)))
+		mm.set_instance_transform(xfs.size() - 1, xfs[-1])
+	mm.set_meta(InteriorCityShell.META_XFS, xfs)
+	InteriorCityShell._note(mm, 0, false)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	city.add_child(mmi)
+	var flat := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 10, 4))
+	var shell := InteriorCityShell.reaching_into(city, flat, AABB(Vector3.ZERO, Vector3(8, 3, 8)))
+	shell.set_shown(false)
+	assert_eq((mm.get_meta(InteriorCityShell.META_OFF) as Dictionary).keys(), [0, 1])
+	shell.set_shown(true)
+	assert_eq((mm.get_meta(InteriorCityShell.META_OFF) as Dictionary).keys(), [0])
+	city.free()
