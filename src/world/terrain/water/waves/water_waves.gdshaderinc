@@ -34,11 +34,18 @@ vec3 field_wave(vec3 w) {
 	if (fade <= 0.0) {
 		return vec3(0.0);
 	}
+	// Slope of the field smoothed over 3x3 texels (display only), so single texels of a fresh
+	// splash never marble the reflection.
 	float px = 1.0 / float(textureSize(wave_map, 0).x);
-	float hx = textureLod(wave_map, uv + vec2(px, 0.0), 0.0).r
-		- textureLod(wave_map, uv - vec2(px, 0.0), 0.0).r;
-	float hz = textureLod(wave_map, uv + vec2(0.0, px), 0.0).r
-		- textureLod(wave_map, uv - vec2(0.0, px), 0.0).r;
+	float hx = 0.0;
+	float hz = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		float o = float(i) * px;
+		hx += textureLod(wave_map, uv + vec2(px, o), 0.0).r - textureLod(wave_map, uv + vec2(-px, o), 0.0).r;
+		hz += textureLod(wave_map, uv + vec2(o, px), 0.0).r - textureLod(wave_map, uv + vec2(o, -px), 0.0).r;
+	}
+	hx /= 3.0;
+	hz /= 3.0;
 	float foam = textureLod(wave_map, uv, 0.0).b;
 	vec2 s = vec2(hx, hz) / (2.0 * wave_info.z) * WAVE_GAIN;
 	s *= WAVE_TOP / (WAVE_TOP + length(s));

@@ -161,27 +161,9 @@ static func editor(t: SceneTree) -> void:
 	for k: int in 7:
 		await look(t, p + Vector3(0.8, 2.0, -5.0), p + Vector3(0, 0.4, 20.0), 1 if k == 0 else 12)
 		await t.call("shot", "sprung_%d" % k, k == 2 or k == 4 or k == 6)
-		if k == 6:
-			await probes(t)
 	await rain_basin(t, p)
 	await wall(t, m)
 	await fall_foot(t)
-
-
-## sprung_6 again with parts of the shading off, to tell which part draws the marbling.
-static func probes(t: SceneTree) -> void:
-	var f: Node = t.call("field")
-	f.set_process(false)
-	for p: int in [1, 2, 3]:
-		f.set("probe", float(p))
-		f.call("_publish", true)
-		await t.call("frames", 2)
-		await RenderingServer.frame_post_draw
-		var names := ["", "ohne_flanke", "ohne_spiegelung", "ohne_spiegelung_brechung"]
-		t.call("sv").get_texture().get_image().save_png(SHOTS % ("sprung_6_" + names[p]))
-	f.set("probe", 0.0)
-	f.call("_publish", true)
-	f.set_process(true)
 
 
 static func wall(t: SceneTree, m: Node) -> void:
