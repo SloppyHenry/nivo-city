@@ -4,7 +4,8 @@ extends RefCounted
 
 const NAMES: Array[String] = ["Westtor", "Mitte", "Parkallee"]
 const HALLS: Array[Vector2] = [Vector2(-300, 0), Vector2(0, 0), Vector2(330, 90)]
-const HOUSES: Array[String] = ["hochhaeuser/artdeco", "hochhaeuser/schlank"]
+## Without homes, so that every game starts in the street.
+const HOUSES: Array[String] = ["laeden/friseur", "laeden/elektronik"]
 
 
 ## The map; trains every [param headway] s.
