@@ -11,9 +11,9 @@ const MOST := 4
 ## Disturbance points along the keel at most, and the speed (m/s) where push stops growing.
 const POINTS := 6
 const SOFT_SPEED := 6.0
-const PUSH := 0.006
-const BOW := 0.5
-const STERN := 0.35
+const PUSH := 0.003
+const BOW := 0.35
+const STERN := 0.2
 
 
 ## Hull size of [param body], or zero when it has none.

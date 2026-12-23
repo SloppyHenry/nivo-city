@@ -46,10 +46,10 @@ static func boats(t: SceneTree) -> void:
 	# Curve in the harbour basin.
 	m.call("put", BASIN + Vector2(0, 6), PI, 1)
 	await t.call("frames", 60)
-	var mid := _circle(BASIN, 9.0)
-	_at = mid + Vector2(9.0, 0)
+	var mid := _circle(BASIN, 6.0)
+	_at = mid + Vector2(6.0, 0)
 	_yaw = 0.0
-	await _run(t, boat, 4.0, 5.0, -4.0 / 9.0, "kurve")
+	await _run(t, boat, 3.0, 5.0, -3.0 / 6.0, "kurve")
 	t.process_frame.disconnect(_report)
 	t.call("field").set("focus_override", null)
 	boat.queue_free()
@@ -95,7 +95,7 @@ static func _circle(p: Vector2, r: float) -> Vector2:
 		var c := p + Vector2((k % 7 - 3) * 4.0, (k / 7 - 3) * 4.0)
 		var ok := true
 		for i: int in 16:
-			var q := c + Vector2.from_angle(i * TAU / 16.0) * (r + 3.0)
+			var q := c + Vector2.from_angle(i * TAU / 16.0) * (r + 2.0)
 			var w := WaterQuery.at(Vector3(q.x, 0, q.y))
 			ok = ok and w.wet() and w.level - w.bed > 1.0
 		if ok:
