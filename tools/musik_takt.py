@@ -24,6 +24,7 @@ HOP = 256
 EVEN_S = 0.045
 # Half width (beats) of the straight line that smooths an uneven tempo.
 SMOOTH = 8
+MEDIUM = 5
 
 
 def grid(beats: np.ndarray, length: float) -> np.ndarray:
@@ -67,6 +68,8 @@ def measure(path: Path) -> dict:
                       for a, b in zip(edges, edges[1:])])
     lo, hi = np.percentile(power, [8, 92])
     digits = np.clip((power - lo) / max(hi - lo, 0.8) * 9, 0, 9).round().astype(int)
+    # An even track counts as medium throughout, not as quiet.
+    digits = np.minimum(digits + max(MEDIUM - int(np.median(digits)), 0), 9)
     return {
         "takte": [int(round(b * 1000)) for b in bars],
         "kraft": "".join(map(str, digits)),

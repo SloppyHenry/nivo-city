@@ -5,10 +5,16 @@ const FILM := "res://.tmp/shots/lichtshow/"
 const FILM_FPS := 20
 const FILM_S := 16.0
 const ROUNDS := 6
+## Tracks with a clear drop.
+const FILM_TITLES := {
+	"grossraumdisco": "kevin_macleod_in_space_1990",
+	"techno_club": "kevin_macleod_in_ether_vox",
+}
 
 
 func start() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FILM))
+	AudioServer.set_bus_mute(0, true)
 	if not await _boot():
 		print("LICHTSHOW ERGEBNIS FEHLER: Welt nicht bereit")
 		return
@@ -42,14 +48,17 @@ func _hear(show: LightShow, v: NightVenues.Venue) -> void:
 	while not radio._player.playing and Time.get_ticks_msec() < end:
 		await _wait(0.5)
 	await _wait(3.0)
+	AudioServer.set_bus_mute(0, true)
 	if not radio._player.playing:
 		print("  TON %s: keine Musik geladen" % v.model)
 		return
-	var heard := radio.heard_ms(show._title)
-	var shown := Time.get_ticks_msec() + show._offset
 	var track := str((radio._playing.get("laeuft", {}) as Dictionary).get("id", ""))
 	_check(track == show._title, "gleicher Titel: " + track)
-	print("  TON %s: Show %d ms neben der Musik" % [v.model, shown - heard])
+	var off := PackedInt32Array()
+	for k: int in 12:
+		await _wait(0.33)
+		off.append(Time.get_ticks_msec() + show._offset - radio.heard_ms(show._title))
+	print("  TON %s: Show neben der Musik (ms) %s" % [v.model, off])
 
 
 func _has_lamps(model: String) -> bool:
@@ -90,7 +99,7 @@ func _compare(show: LightShow, label: String) -> void:
 ## Films from the build-up into the drop, frame by frame on the clock of the film.
 func _film(show: LightShow, label: String) -> void:
 	show.set_process(false)
-	var title := show._title
+	var title: String = FILM_TITLES.get(label, show._title)
 	var from := 0
 	for ms: int in range(20_000, 400_000, 200):
 		if show._rig.show_moment(title, ms, false, 3) == "Strobo":
