@@ -17,6 +17,8 @@ const WATER_WORKS := "wasserbau"
 const ZONES := "zonen"
 ## Special places: missions, shops, parking, no-go areas (`orte`).
 const PLACES := "orte"
+## Boat berths among the places (`orte` with `art` `liegeplatz`): older games refuse that kind.
+const BERTHS := "liegeplatz"
 ## Several player starts or a start with mode/name (`starts`, `spieler_start.modus`).
 const STARTS := "starts"
 ## Time of day and weather of the map (`umgebung`, [MapEnvironment]).
@@ -37,6 +39,7 @@ const KNOWN: Array[String] = [
 	WATER,
 	ZONES,
 	PLACES,
+	BERTHS,
 	STARTS,
 	ENVIRONMENT,
 	EDGE,
@@ -64,6 +67,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(BUILT_KIND)
 	if _has_water(d.get("gelaende")):
 		out.append(WATER)
+	if _has_berths(d.get("orte")):
+		out.append(BERTHS)
 	if _filled(d.get("orte")):
 		out.append(PLACES)
 	if profile:
@@ -182,6 +187,13 @@ static func _has_works(t: Variant) -> bool:
 		return false
 	var w: Variant = (t as Dictionary).get("wasserbau")
 	return w is Dictionary and not (w as Dictionary).is_empty()
+
+
+static func _has_berths(places: Variant) -> bool:
+	for p: Variant in places if places is Array else []:
+		if p is Dictionary and str((p as Dictionary).get("art", "")) == MapPlaces.BERTH:
+			return true
+	return false
 
 
 static func _filled(v: Variant) -> bool:
