@@ -6,6 +6,11 @@ extends RefCounted
 ## longest free edge; the fence stays open there. Pure; [IndustryFenceMesh] builds the mesh.
 
 const GATE := "industrie/werkstor"
+## Middle of the gate's two driveways left and right of the porter's lodge, their width and
+## how far the gate reaches in from its front (m, front at -Z).
+const LANES: Array[float] = [-5.0, 5.0]
+const LANE_WIDTH := 5.5
+const GATE_FRONT := -5.0
 const OUTSET := 0.5
 const HEIGHT := 2.4
 const POST_STEP := 3.0

@@ -93,6 +93,13 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-props-park": "props",
+    "nivocity-props-strasse": "props",
+    "nivocity-props-wasser": "props",
+    "nivocity-props-stadtrand": "props",
+    "nivocity-props-steine": "props",
+    "nivocity-props-hecken": "pflanzen",
+    "nivocity-props-vegetation": "pflanzen",
 }
 
 

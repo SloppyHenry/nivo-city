@@ -59,7 +59,7 @@ static func after_change(ctx: HomeEditorCtx, old: Dictionary) -> void:
 
 
 static func _moved(a: Dictionary, b: Dictionary) -> bool:
-	for k: String in ["x", "y", "z", "rot", "farbe"]:
+	for k: String in ["x", "y", "z", "rot", "farbe", "motiv"]:
 		if str(a.get(k, "")) != str(b.get(k, "")):
 			return true
 	return false

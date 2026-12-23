@@ -22,6 +22,12 @@ const HIGH := 16.0
 const MAX_INSTANCES := 3900
 ## Below this the ground is a river bank or sea floor.
 const MIN_GROUND_Y := -0.15
+## A patch only grows where its rim, this far from its middle (m), is dry as well.
+const RIM := LawnMesh.REACH * 1.15
+## Middle and rim of a patch: the spots asked for water.
+const SPOTS: Array[Vector2] = [
+	Vector2.ZERO, Vector2(RIM, 0.0), Vector2(-RIM, 0.0), Vector2(0.0, RIM), Vector2(0.0, -RIM)
+]
 ## Floats per instance in the buffer; the height stands at [constant Y_AT].
 const ROW := 12
 const Y_AT := 7
@@ -122,7 +128,10 @@ func _process(delta: float) -> void:
 
 ## One frame of the rebuild; the old patches stay until the new ones are complete.
 func _advance() -> void:
-	var sloped := road.terrain() is HeightField or road.terrain() is ConformedHeight
+	var field := road.terrain() as HeightField
+	if field != null:
+		WaterQuery.follow(field)
+	var sloped := field != null or road.terrain() is ConformedHeight
 	var water := WaterQuery.has_water()
 	if sloped or water:
 		_done.append_array(_settled(_todo.slice(0, BATCH * ROW), water))
@@ -152,20 +161,37 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 		node.custom_aabb = box
 
 
-## [param rows] lifted onto the terrain, without the tufts in water.
+## [param rows] lifted onto the terrain, without the tufts in water or reaching into it. On an
+## editor map the ground is the drawn one, with river beds and walls ([WaterQuery] knows it).
 func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
-	var spots := PackedVector2Array()
-	for i: int in range(0, rows.size(), ROW):
-		spots.append(Vector2(rows[i + 3], rows[i + 11]))
-	var wet := WaterQuery.at_many(spots) if water else PackedFloat32Array()
+	var wet := _water_at(rows) if water else PackedFloat32Array()
+	var drawn := water and road.terrain() is HeightField
 	var out := PackedFloat32Array()
-	for i: int in spots.size():
-		if water and wet[i * WaterQuery.STRIDE + 2] > 0.0:
+	for i: int in rows.size() / ROW:
+		var at := i * SPOTS.size() * WaterQuery.STRIDE
+		if water and _is_wet(wet, at):
 			continue
-		var y := road.ground_at(spots[i].x, spots[i].y)
+		var y := wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
 		if is_nan(y) or y < MIN_GROUND_Y:
 			continue
 		var row := rows.slice(i * ROW, (i + 1) * ROW)
 		row[Y_AT] += y
 		out.append_array(row)
 	return out
+
+
+## Water samples at all [constant SPOTS] of every patch in [param rows].
+static func _water_at(rows: PackedFloat32Array) -> PackedFloat32Array:
+	var spots := PackedVector2Array()
+	for i: int in range(0, rows.size(), ROW):
+		for off: Vector2 in SPOTS:
+			spots.append(Vector2(rows[i + 3], rows[i + 11]) + off)
+	return WaterQuery.at_many(spots)
+
+
+## Is any spot of the patch whose samples start at [param at] in the water?
+static func _is_wet(samples: PackedFloat32Array, at: int) -> bool:
+	for k: int in SPOTS.size():
+		if samples[at + k * WaterQuery.STRIDE + 2] > 0.0:
+			return true
+	return false

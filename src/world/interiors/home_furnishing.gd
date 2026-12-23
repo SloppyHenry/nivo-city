@@ -167,6 +167,7 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 	var node := instantiate_piece(teil, str(d.get("farbe", "standard")))
 	if node == null:
 		return
+	HomePictures.hang(node, str(d.get("motiv", "")))
 	node.name = "Moebel_%s" % uid
 	node.position = Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
 	node.rotation.y = int(d.get("rot", 0)) * PI * 0.5
