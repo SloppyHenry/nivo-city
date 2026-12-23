@@ -146,7 +146,7 @@ func _update_cut() -> void:
 		return
 	_cut_side = side
 	HomeFurnishing.apply_wall_cut(_room, wall_ratio(), _room_h)
-	HomeWallCut.apply(_room, side, _bounds, auto)
+	HomeWallCut.apply(_room, side, _bounds, auto, _frame)
 
 
 ## Sides of the room towards the camera: -1, 0 or +1 per axis (room-local x and z).
