@@ -8,7 +8,14 @@ extends SceneTree
 
 const SHOTS := "user://laden_shot/"
 const KINDS := [
-	"ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"
+	"ramen",
+	"lebensmittel",
+	"kleidung",
+	"schallplatten",
+	"friseur",
+	"tierbedarf",
+	"tauchen",
+	"automat"
 ]
 
 var _client: Node = null

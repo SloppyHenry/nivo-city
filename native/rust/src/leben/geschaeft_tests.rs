@@ -8,7 +8,7 @@ use super::geschaeft::{self, ARTEN, AUTOMAT, PLATTEN, Weigerung, kaufen, offen};
 use super::geschaeft_ort::{Gebaeude, verteilen};
 use super::{Fehler, Leben, inventar, lesen::lesen, musik};
 
-const OFFENE_ARTEN: [&str; 8] = [
+const OFFENE_ARTEN: [&str; 9] = [
     "ramen",
     "moebel",
     "kleidung",
@@ -16,6 +16,7 @@ const OFFENE_ARTEN: [&str; 8] = [
     "lebensmittel",
     "friseur",
     "tierbedarf",
+    "tauchen",
     AUTOMAT,
 ];
 
@@ -161,6 +162,32 @@ fn clothes_are_owned_worn_and_put_on_again_for_free() {
         &json!({"seed": 4}),
     );
     assert_eq!(kaputt, Err(Weigerung::FigurFehlt));
+}
+
+#[test]
+fn swimwear_is_a_whole_outfit_and_diving_gear_is_worn_beside_it() {
+    let mut leben = Leben::neu(0);
+    let mut kauf = |id: &str, geld: i64, figur: &Value| {
+        kaufen(&mut leben, "tauchen", id, 1, geld, 20.0, figur)
+    };
+    let anzug = kauf("neopren_lang", 999, &figur()).unwrap().avatar.unwrap();
+    assert_eq!(anzug["outfit"], "neopren_lang");
+    assert_eq!(anzug["farben"]["oberteil"], 8);
+    assert_eq!(anzug["farben"]["jacke"], 2, "the trim comes with it");
+    let k = kauf("tauchermaske", 999, &anzug).unwrap();
+    let maske = k.avatar.unwrap();
+    assert_eq!((k.kosten, &maske["outfit"]), (35, &json!("neopren_lang")));
+    assert_eq!(maske["accessoires"], json!(["tauchermaske"]));
+    let ab = kauf("tauchermaske", 0, &maske).unwrap();
+    assert_eq!((ab.kosten, ab.text.as_str()), (0, "Tauchermaske abgelegt"));
+    assert_eq!(ab.avatar.unwrap()["accessoires"], json!([]));
+    let mut fremd = figur();
+    fremd["accessoires"] = json!(["schnorchel"]);
+    assert_eq!(
+        kauf("schnorchel", 999, &fremd),
+        Err(Weigerung::TraegstDuSchon),
+        "worn but not owned: nothing to pay for"
+    );
 }
 
 #[test]

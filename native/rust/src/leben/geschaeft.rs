@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::geschaeft_figur::anziehen;
+use super::geschaeft_figur::{ablegen, anziehen, traegt};
 #[cfg(test)]
 use super::geschaeft_kasse::PROZENT_NORMAL;
 use super::geschaeft_kasse::{Kasse, stueckpreis};
@@ -33,12 +33,16 @@ pub struct Ware {
     pub name: String,
     /// CR per piece.
     pub preis: i64,
-    /// Avatar part `[slot, id]` to put on.
+    /// Avatar part `[slot, id]` to put on; the slots `outfit` (a whole 3D outfit) and
+    /// `accessoire` (worn beside the others) are no parts of their own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub teil: Option<(String, String)>,
     /// Avatar colour `[role, index]` to set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub farbe: Option<(String, i64)>,
+    /// Further colours that belong to it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub farben: Vec<(String, i64)>,
     /// Lowest standing that may buy it.
     #[serde(default)]
     pub ansehen: i64,
@@ -120,6 +124,7 @@ fn platten(preis: i64) -> Vec<Ware> {
             preis,
             teil: None,
             farbe: None,
+            farben: Vec::new(),
             ansehen: 0,
             max: 1,
         })
@@ -137,6 +142,7 @@ fn moebel() -> Vec<Ware> {
             preis: a.preis,
             teil: None,
             farbe: None,
+            farben: Vec::new(),
             ansehen: 0,
             max: moebel_angebot::max_menge(),
         })
@@ -263,6 +269,7 @@ pub fn kaufen_bei(
         return Err(Weigerung::Leben(Fehler::ZuWenigGeld));
     }
     let mut neu = None;
+    let mut abgelegt = false;
     match ware.art.as_str() {
         "gegenstand" => inventar::erhalten(
             leben,
@@ -275,7 +282,12 @@ pub fn kaufen_bei(
         "platte" if besitzt => return Err(Weigerung::SchonGekauft),
         "platte" => sammeln(leben, &ware.id)?,
         _ => {
-            let figur = anziehen(avatar, ware)?;
+            let figur = if besitzt && traegt(avatar, ware) {
+                abgelegt = true;
+                ablegen(avatar, ware)
+            } else {
+                anziehen(avatar, ware)?
+            };
             if ware.art == "kleidung" && !besitzt {
                 sammeln(leben, &ware.id)?;
             }
@@ -283,6 +295,7 @@ pub fn kaufen_bei(
         }
     }
     let text = match (ware.art.as_str(), kosten) {
+        ("kleidung", 0) if abgelegt => format!("{} abgelegt", ware.name),
         ("kleidung", 0) => format!("{} angezogen", ware.name),
         ("gegenstand", _) => format!("{} × {} für {} Gelt", menge, ware.name, kosten),
         _ => format!("{} für {} Gelt", ware.name, kosten),

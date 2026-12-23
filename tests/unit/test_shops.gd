@@ -3,7 +3,14 @@ extends "res://tests/test_case.gd"
 ## that clothes and haircuts of the catalog fit the avatar check.
 
 const KINDS: Array[String] = [
-	"ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"
+	"ramen",
+	"lebensmittel",
+	"kleidung",
+	"schallplatten",
+	"friseur",
+	"tierbedarf",
+	"tauchen",
+	"automat"
 ]
 const MODELS: Array[String] = [
 	"laeden/friseur",
@@ -121,9 +128,18 @@ func test_catalog_clothes_and_haircuts_fit_the_avatar_check() -> void:
 				continue
 			var look := base.duplicate(true)
 			if w.get("teil") is Array:
-				look["teile"][str(w["teil"][0])] = str(w["teil"][1])
+				var id := str(w["teil"][1])
+				match str(w["teil"][0]):
+					"outfit":
+						look["outfit"] = id
+					"accessoire":
+						look["accessoires"] = [id]
+					var slot:
+						look["teile"][slot] = id
 			if w.get("farbe") is Array:
 				look["farben"][str(w["farbe"][0])] = int(w["farbe"][1])
+			for c: Array in w.get("farben", []):
+				look["farben"][str(c[0])] = int(c[1])
 			assert_eq(AvatarCheck.problem(look), "", str(w["id"]))
 			count += 1
 	assert_true(count >= 10, "Kleidung und Friseur im Katalog")
