@@ -34,6 +34,8 @@ class Block:
 	## Buildable area: [member polygon] minus the real sidewalk (rounded
 	## junction corners, curved streets). Empty = same as [member polygon].
 	var clear: PackedVector2Array = PackedVector2Array()
+	## Outline along the middle of the streets ([BlockRing]).
+	var ring: PackedVector2Array = PackedVector2Array()
 
 
 ## Largest distance of a block to an area rectangle (m).
@@ -42,6 +44,7 @@ const AREA_REACH := 30.0
 
 ## All blocks of car graph [graph]; areas from [plan], heights from [ground].
 static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight) -> Array[Block]:
+	_lock.lock()  # the editor may look for blocks in two background jobs
 	_bands = StreetBandBoxes.new(graph)
 	var blocks: Array[Block] = []
 	var half := plan.half_extent
@@ -60,10 +63,12 @@ static func find(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight)
 			block.outer = true
 		if block.area < 1e-6:
 			continue
+		block.ring = BlockRing.of(graph, face)
 		block.area_name = _area_name(plan, _centroid(block.polygon))
 		block.base_height = _mean_height(block.polygon, ground)
 		blocks.append(block)
 	_bands = null
+	_lock.unlock()
 	blocks = BlockPlazaCut.apply(blocks, plan, graph)
 	BlockIslands.classify(blocks, graph)
 	return blocks
@@ -201,6 +206,7 @@ static func _offset_corner(pts: PackedVector2Array, i: int, b_prev: float, b_cur
 ## junctions): closer than band_half to an edge -> onto its band edge.
 ## Band pre-test, only set during [method find].
 static var _bands: StreetBandBoxes = null
+static var _lock := Mutex.new()
 
 
 static func _push_out(q: Vector2, graph: StreetGraph) -> Vector2:

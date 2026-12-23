@@ -1,0 +1,111 @@
+extends "res://tests/test_case.gd"
+## Nothing stands on the roadway: houses, plants and furniture on the shipped map and on a
+## generated one, measured against the street surfaces as built ([StreetCover]).
+
+## A works gate spans the drive into its yard and so stands over the sidewalk.
+const GATE := "werkstor"
+
+## Folder of the map -> its city, built once.
+static var _cities: Dictionary = {}
+
+
+class City:
+	var plan: CityPlan
+	var cover: StreetCover
+	var graph: StreetGraph
+	var furniture: Array[StreetFurniturePlanner.FurnitureSpec] = []
+	var map: MapData
+
+
+static func _city(dir: String) -> City:
+	if _cities.has(dir):
+		return _cities[dir]
+	var before := MapSource.active_dir
+	MapSource.active_dir = dir
+	MapSource.reset()
+	var c := City.new()
+	c.map = MapSource.map_for(CityBuildings.PLAN)
+	var basis := PlanBasis.of(CityBuildings.PLAN)
+	c.graph = basis.graph
+	c.cover = basis.cover()
+	c.plan = CityPlan.plan_fresh(CityBuildings.PLAN)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = CityLife.SEED
+	c.furniture = GraphFurniturePlanner.plan(c.graph, GraphLampLayout.build(c.graph).positions, rng)
+	MapSource.active_dir = before
+	MapSource.reset()
+	_cities[dir] = c
+	return c
+
+
+func _both() -> Dictionary:
+	if not ClassDB.class_exists(StreetCover.NATIVE):
+		return {}
+	var town := TestTownMap.save()
+	assert_false(town.is_empty(), "Teststadt gespeichert: %s" % str(MapStore.last_errors))
+	return {"Neontal": _city(""), "Teststadt": _city(town)}
+
+
+func test_no_house_on_a_street() -> void:
+	var cities := _both()
+	for name: String in cities:
+		var c: City = cities[name]
+		assert_true(c.plan.placements.size() > 50, "%s: %d" % [name, c.plan.placements.size()])
+		for p: GlbPlacement in c.plan.placements:
+			if p.footprint.size() < 3:
+				continue
+			var y := p.transform.origin.y
+			var at := "%s: %s %v" % [name, p.model, p.transform.origin]
+			var road := c.cover.overlap(StreetCover.Layer.ROAD, p.footprint, y)
+			assert_true(road <= StreetCover.TOUCH, at + " auf der Fahrbahn")
+			if p.model != GATE:
+				var walk := c.cover.overlap(StreetCover.Layer.WALK, p.footprint, y)
+				assert_true(walk <= StreetCover.TOUCH, at + " auf dem Gehweg")
+
+
+func test_no_plant_and_no_furniture_on_the_roadway() -> void:
+	var cities := _both()
+	for name: String in cities:
+		var c: City = cities[name]
+		for p: GlbPlacement in c.plan.kit:
+			var at := "%s: %s %v" % [name, p.model, p.transform.origin]
+			assert_false(c.cover.on_road(p.transform.origin, StreetCover.POST), at)
+		assert_true(c.furniture.size() > 20, name + ": Möbel")
+		for f: StreetFurniturePlanner.FurnitureSpec in c.furniture:
+			var at := "%s: %s %v" % [name, f.prop, f.position]
+			assert_false(c.cover.on_road(f.position, StreetCover.POST), at)
+
+
+## The turning circles of the shipped map lie clear of every other street.
+func test_turning_circles_do_not_reach_into_other_streets() -> void:
+	var c: City = _both().get("Neontal")
+	if c == null:
+		return
+	var r := StreetRules.CUL_RADIUS
+	for n: int in c.graph.cul_nodes:
+		var at := c.graph.nodes[n]
+		for e: StreetGraph.Edge in c.graph.edges:
+			if e.a == n or e.b == n:
+				continue
+			for i: int in e.points.size() - 1:
+				var q := Geometry3D.get_closest_point_to_segment(at, e.points[i], e.points[i + 1])
+				var gap := q.distance_to(at) - r - StreetGraph.road_half(e.cls)
+				assert_true(gap > 0.0, "Wendekreis %v ragt %.1f m in eine Straße" % [at, -gap])
+
+
+func test_the_fries_stand_has_a_free_place() -> void:
+	var c: City = _both().get("Neontal")
+	if c == null:
+		return
+	var houses: Array[PackedVector2Array] = []
+	for p: GlbPlacement in c.plan.placements:
+		houses.append(p.footprint)
+	var spot := FriesStand.spot(c.map, c.graph, houses)
+	assert_false(spot.is_empty(), "Neontal hat eine Pommesbude")
+	var xf := Transform2D(-float(spot["yaw"]), spot["pos"] as Vector2)
+	var feet: PackedVector2Array = xf * ParkPlanner.rect_polygon(FriesStand.RECT)
+	assert_false(c.cover.blocks(feet), "steht nicht auf der Straße")
+	assert_false(FootprintGrid.from([], c.plan.placements).overlaps(feet), "nicht im Haus")
+	var empty := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 3, "Leer")
+	var none: Array[PackedVector2Array] = []
+	assert_true(FriesStand.spot(empty, null, none).is_empty(), "leere Karte: keine Bude")

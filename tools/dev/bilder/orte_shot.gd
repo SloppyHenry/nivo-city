@@ -7,7 +7,8 @@ extends SceneTree
 ## `gfx=ultra` (default) takes the ultra preset with glow 2 and full fog, `gfx=normal` the
 ## defaults. `nur=a,b` limits the places, `rundum=1` shoots each place in four directions,
 ## `kamera=name:x:y:z:yaw:pitch` adds a free camera near the last place, `gesicht=0`
-## skips the monitor face from the front. Dynamically typed (autoloads).
+## skips the monitor face from the front, `licht=1` adds a work light that
+## shows the ground. Dynamically typed (autoloads).
 
 ## Name -> [x, z, yaw (degrees, 0 = north/-z, clockwise), pitch (degrees)].
 const PLACES := {
@@ -29,6 +30,7 @@ var _tag := "jetzt"
 var _around := false
 var _faces := true
 var _ultra := true
+var _light := 0.0
 var _only: PackedStringArray = []
 var _jobs: Array[Array] = []
 var _free: Array[Array] = []
@@ -55,6 +57,8 @@ func _initialize() -> void:
 				_faces = kv[1] == "1"
 			"gfx":
 				_ultra = kv[1] == "ultra"
+			"licht":
+				_light = float(kv[1])
 			"kamera":
 				var v := kv[1].split(":")
 				var at := Vector3(float(v[1]), float(v[2]), float(v[3]))
@@ -103,6 +107,11 @@ func _process(_delta: float) -> bool:
 		_cam.fov = 75.0
 		current_scene.find_child("Scene3D", true, false).add_child(_cam)
 		(current_scene.find_child("Hud", true, false) as CanvasLayer).visible = false
+		if _light > 0.0:
+			var sun := DirectionalLight3D.new()
+			sun.light_energy = _light
+			sun.rotation_degrees = Vector3(-70.0, 30.0, 0.0)
+			_cam.get_parent().add_child(sun)
 	if not _aimed:
 		_aim(_jobs[0])
 		_next = _frame + SETTLE

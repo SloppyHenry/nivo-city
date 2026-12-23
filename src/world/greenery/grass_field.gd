@@ -1,41 +1,56 @@
 class_name GrassField
 extends MultiMeshInstance3D
-## Lightweight camera-following cozy grass on all green map areas (parks, lawns,
-## yards, meadows): one MultiMeshInstance3D draw call, zero shadows, GPU wind sway,
-## deterministic world-space grid so tufts never slide when moving.
+## Camera-following grass on real green only (parks, lawns, yards, meadows, planted medians),
+## never on paving, streets or in houses: one MultiMeshInstance3D draw call, no shadows, wind in
+## the shader. Where it grows and how tall it is decides Rust ([method CityGround.field]); the
+## tufts stand on a fixed world grid, so they never slide when moving.
 
 const CLUSTER_GLB := "res://assets/models/gras/gras_cluster_gruen.glb"
 const SHADER: Shader = preload("res://assets/shaders/cozy_voxel_grass.gdshader")
 const ALBEDO_TEX := "res://assets/textures/grass/gras_gruen.png"
 const EMIT_TEX := "res://assets/textures/grass/gras_gruen_emit.png"
 
-## Radius around the camera (m), grid step (m), recenter threshold (m) and instance cap.
-const RADIUS := 32.0
-const STEP := 1.25
+## Radius around the camera (m), recenter threshold (m) and instance cap (a full lawn).
+const RADIUS := 26.0
 const RECENTER_M := 6.0
-const MAX_INSTANCES := 1400
+## A camera further above the ground (map editor) would see the round edge of the field.
+const HIGH := 16.0
+const MAX_INSTANCES := 3900
+## Below this the ground is a river bank or sea floor.
 const MIN_GROUND_Y := -0.15
+## Floats per instance in the buffer; the height stands at [constant Y_AT].
+const ROW := 12
+const Y_AT := 7
 
 var road: RoadHeight = null
-var walls: FootprintGrid = null
+var _field: RefCounted = null
 var _last_center := Vector2(INF, INF)
 var _ready_mesh := false
 
 
-static func attach(parent: Node, p_road: RoadHeight, p_walls: FootprintGrid) -> GrassField:
+static func attach(parent: Node, p_road: RoadHeight) -> GrassField:
 	var g := GrassField.new()
 	g.road = p_road
-	g.walls = p_walls
 	parent.add_child(g)
 	return g
+
+
+## [param field]: `CityGroundNative` with everything that is green or in the way; null = none.
+func use_field(field: RefCounted) -> void:
+	_field = field
+	_last_center = Vector2(INF, INF)
+
+
+## Does grass grow at [param p] (xz)?
+func grows_at(p: Vector2) -> bool:
+	return _field == null or int(_field.call(&"grass_at", p)) > 0
 
 
 func _ready() -> void:
 	name = "GrassField"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visibility_range_end = RADIUS + 8.0
+	visibility_range_end = HIGH
 	visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))
 	_setup_mesh()
 
 
@@ -75,7 +90,7 @@ func _setup_mesh() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _ready_mesh or road == null:
+	if not _ready_mesh or road == null or _field == null:
 		return
 	var vp := get_viewport()
 	var cam := vp.get_camera_3d() if vp != null else null
@@ -88,48 +103,36 @@ func _process(_delta: float) -> void:
 	_rebuild(center)
 
 
-## Fills the MultiMesh with deterministic grass clusters on all green ground cells.
+## Fills the MultiMesh with the tufts around [param center].
 func _rebuild(center: Vector2) -> void:
-	var half := int(ceil(RADIUS / STEP))
-	var cx := floori(center.x / STEP)
-	var cz := floori(center.y / STEP)
-	var r2 := RADIUS * RADIUS
-	var count := 0
-	for dz: int in range(-half, half + 1):
-		for dx: int in range(-half, half + 1):
-			if count >= MAX_INSTANCES:
-				break
-			var gx := cx + dx
-			var gz := cz + dz
-			var h := _hash(gx, gz)
-			var jx := (float(h & 255) / 255.0 - 0.5) * STEP * 0.75
-			var jz := (float((h >> 8) & 255) / 255.0 - 0.5) * STEP * 0.75
-			var x := (float(gx) + 0.5) * STEP + jx
-			var z := (float(gz) + 0.5) * STEP + jz
-			var d2 := (x - center.x) * (x - center.x) + (z - center.y) * (z - center.y)
-			if d2 > r2:
-				continue
-			if not is_nan(road.height_at(x, z)):
-				continue
-			var y := road.ground_at(x, z)
-			if is_nan(y) or y < MIN_GROUND_Y:
-				continue
-			if walls != null and walls.blocks(Vector3(x, y + 0.5, z)):
-				continue
-			var yaw := float((h >> 16) & 255) / 255.0 * TAU
-			var s := 0.9 + float((h >> 24) & 63) / 63.0 * 0.65
-			var sy := s * (0.85 + float((h >> 6) & 31) / 31.0 * 0.35)
-			var xf := Transform3D(
-				Basis(Vector3.UP, yaw).scaled(Vector3(s, sy, s)), Vector3(x, y - 0.02, z)
-			)
-			multimesh.set_instance_transform(count, xf)
-			count += 1
-		if count >= MAX_INSTANCES:
-			break
-	multimesh.visible_instance_count = count
+	var rows: PackedFloat32Array = _field.call(&"tufts", center, RADIUS, MAX_INSTANCES)
+	var sloped := road.terrain() is HeightField or road.terrain() is ConformedHeight
+	var water := WaterQuery.has_water()
+	if sloped or water:
+		rows = _settled(rows, water)
+	multimesh.visible_instance_count = rows.size() / ROW
+	rows.resize(MAX_INSTANCES * ROW)
+	multimesh.buffer = rows
+	# The visibility range counts from the middle of this box, so it moves along.
+	var y := road.ground_at(center.x, center.y)
+	var middle := Vector3(center.x, 0.0 if is_nan(y) else y, center.y)
+	custom_aabb = AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
 
 
-static func _hash(x: int, z: int) -> int:
-	var h := (x * 73856093) ^ (z * 19349663)
-	h = ((h >> 16) ^ h) * 0x45d9f3b
-	return absi((h >> 16) ^ h)
+## [param rows] lifted onto the terrain, without the tufts in water.
+func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
+	var spots := PackedVector2Array()
+	for i: int in range(0, rows.size(), ROW):
+		spots.append(Vector2(rows[i + 3], rows[i + 11]))
+	var wet := WaterQuery.at_many(spots) if water else PackedFloat32Array()
+	var out := PackedFloat32Array()
+	for i: int in spots.size():
+		if water and wet[i * WaterQuery.STRIDE + 2] > 0.0:
+			continue
+		var y := road.ground_at(spots[i].x, spots[i].y)
+		if is_nan(y) or y < MIN_GROUND_Y:
+			continue
+		var row := rows.slice(i * ROW, (i + 1) * ROW)
+		row[Y_AT] += y
+		out.append_array(row)
+	return out
