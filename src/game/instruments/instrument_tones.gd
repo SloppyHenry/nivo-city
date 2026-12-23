@@ -9,6 +9,7 @@ const ORGAN := "orgel"
 const PIANO := "klavier"
 ## Buses with the room: a church for the organ, a hall for the piano.
 const BUSES: Dictionary = {ORGAN: &"Orgel", PIANO: &"Klavier"}
+const CEILING_DB := -4.0
 const STOPS: PackedStringArray = ["Flöten", "Prinzipal", "Volles Werk"]
 
 static var _tones: Dictionary[String, AudioStreamWAV] = {}
@@ -87,6 +88,10 @@ static func bus(kind: String) -> StringName:
 		room.dry = 0.85
 		room.hipass = 0.1
 		AudioServer.add_bus_effect(i, room)
+		# Many keys at once must not clip.
+		var top := AudioEffectHardLimiter.new()
+		top.ceiling_db = CEILING_DB
+		AudioServer.add_bus_effect(i, top)
 	return title
 
 

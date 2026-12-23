@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 		_until = TICK_S
 		_choose()
 	var loud := SILENT_DB
-	if _venue != null:
+	if _venue != null and not InstrumentVoice.plays_near():
 		var part := maxf(int(client.state.music.get("lautstaerke", 80)) / 100.0, 0.001)
 		loud = SoundPaths.MUSIC_DB + LEVEL_DB + linear_to_db(part)
 	_player.volume_db = move_toward(_player.volume_db, loud, FADE_DB_S * delta)

@@ -9,8 +9,15 @@ const UNIT_SIZE: Dictionary = {InstrumentTones.ORGAN: 16.0, InstrumentTones.PIAN
 ## Time a released key takes to fall silent (s).
 const RELEASE: Dictionary = {InstrumentTones.ORGAN: 0.14, InstrumentTones.PIANO: 0.22}
 const MAX_TONES := 48
+const VOLUME_DB := -8.0
 const LOWEST_DB := -60.0
+## Music in the background steps back while an instrument plays within this distance (m), until
+## this long (ms) after its last tone.
+const NEAR := 25.0
+const PAUSE_MS := 3000
 const NONE := AudioStreamPlaybackPolyphonic.INVALID_ID
+
+static var _last_near := -PAUSE_MS
 
 var kind := InstrumentTones.ORGAN
 var stop := 0
@@ -34,9 +41,15 @@ func _ready() -> void:
 	_player.bus = InstrumentTones.bus(kind)
 	_player.max_distance = REACH[kind]
 	_player.unit_size = UNIT_SIZE[kind]
+	_player.volume_db = VOLUME_DB
 	_player.attenuation_filter_cutoff_hz = 20500.0
 	add_child(_player)
 	_player.play()
+
+
+## Whether somebody plays close to the camera, so other music should be quiet.
+static func plays_near() -> bool:
+	return Time.get_ticks_msec() - _last_near < PAUSE_MS
 
 
 ## Exactly these keys are down from now on.
@@ -91,6 +104,9 @@ func _playback() -> AudioStreamPlaybackPolyphonic:
 
 
 func _process(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if is_sounding() and cam != null and cam.global_position.distance_to(global_position) < NEAR:
+		_last_near = Time.get_ticks_msec()
 	var play := _playback()
 	for id: int in _fading.keys():
 		_fading[id] -= delta / float(RELEASE[kind])
