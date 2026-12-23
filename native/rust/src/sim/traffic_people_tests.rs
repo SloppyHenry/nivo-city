@@ -77,7 +77,7 @@ fn every_type_stops_for_a_person() {
     let types = [
         ("car_hatchback", [4.3, 1.8, 2.6, 1.5]),
         ("util_delivery_van", [6.0, 2.1, 3.7, 1.8]),
-        ("stadtbus", [12.0, 2.55, 6.5, 2.1]),
+        ("bus_city_normal", [12.0, 2.55, 6.5, 2.1]),
     ];
     for (typ, size) in types {
         let mut s = sim(10.0, 12.0);

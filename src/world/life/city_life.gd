@@ -42,8 +42,7 @@ var _hold := 0
 var road := RoadHeight.new()
 ## true: lane network and cars only in the first frame (game world; the menu needs them at once).
 var defer_traffic := false
-## Mesh build after the first image (furniture, signs): one per frame.
-var _deferred: Array[Callable] = []
+var _deferred: Array[Callable] = []  # mesh build after the first image, one per frame
 ## true: dedicated server without visuals; lamp, light and sign models as well as
 ## street furniture are omitted, positions and light control remain.
 var server := false
@@ -212,6 +211,7 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 		first = 0
 	_spread_left = 0 if lanes.pieces.is_empty() else count - first
 	vehicles.spawn_lanes(first, router, controller, rng)
+	StationCars.attach(self, solid_source[2])
 	var lights := VehicleLights.new()
 	lights.name = "VehicleLights"
 	vehicles.add_child(lights)
@@ -267,6 +267,7 @@ func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 ## The city changed in build mode: people learn the places anew ([CityPlaces]).
 func refresh_places(placed: Array[GlbPlacement]) -> void:
 	CitySolids.refresh(self, placed)
+	StationCars.attach(self, placed)
 	if citizens == null:
 		return
 	var places := CityPlaces.collect(placed, furniture_plan)
@@ -277,7 +278,6 @@ func refresh_places(placed: Array[GlbPlacement]) -> void:
 		citizens.crowd.call(&"set_places", places[0], places[1])
 
 
-## City settings (number of cars and citizens; perf_driver sets them).
 static func _config() -> CityConfig:
 	return load(CONFIG) as CityConfig
 
