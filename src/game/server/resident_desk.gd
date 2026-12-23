@@ -37,7 +37,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var fresh := RelationRules.know(player.beziehungen, key, core.wall_clock.call())
 	var state := RelationRules.state(player.beziehungen, key)
 	var wish := str(crowd.call(&"ask_wish", player.id, i))
-	return [
+	var out: Array[Dictionary] = [
 		{
 			"typ": ResidentMessage.BEWOHNER_ANTWORT,
 			"anfrage_id": int(msg["anfrage_id"]),
@@ -51,6 +51,15 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			"wunsch": wish,
 		}
 	]
+	if fresh:
+		out.append(contact_news(core, player))
+	return out
+
+
+## Tells the apps of [param player] about a new contact at once.
+static func contact_news(core: ServerCore, player: PlayerRecord) -> Dictionary:
+	core.dirty = true
+	return LifeMessage.changed(player.id, LifeDesk.view(core, player))
 
 
 ## True if the resident of [param card] stands within [constant REACH] of [param player].
