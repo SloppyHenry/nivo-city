@@ -8,6 +8,7 @@ mod api_map;
 mod api_site;
 mod api_world;
 mod bend;
+#[allow(dead_code)] // the map server uses the rest
 mod build;
 mod check;
 mod curve;
@@ -31,6 +32,7 @@ mod shafts;
 mod shift;
 mod site;
 mod snap;
+#[allow(dead_code)] // the map server uses the rest
 mod spots;
 mod store;
 #[cfg(test)]
