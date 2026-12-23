@@ -106,17 +106,17 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 
 
 func _make_fish() -> MultiMeshInstance3D:
-	var body := PrismMesh.new()
-	body.size = Vector3(0.05, 0.08, 0.2)
+	var body := _fish_mesh()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.5)
-	mat.metallic = 0.5
-	mat.roughness = 0.3
-	# Light flank that still reads in the dark haze.
+	mat.albedo_color = NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35)
+	mat.metallic = 0.6
+	mat.roughness = 0.35
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Muted blue-silver flank that still reads in the dark haze.
 	mat.emission_enabled = true
-	mat.emission = NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.4)
-	mat.emission_energy_multiplier = 0.25
-	body.material = mat
+	mat.emission = NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4)
+	mat.emission_energy_multiplier = 0.2
+	body.surface_set_material(0, mat)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = body
@@ -163,3 +163,53 @@ func _particles(
 	p.visibility_aabb = AABB(-box - Vector3.ONE * 4.0, box * 2.0 + Vector3.ONE * 8.0)
 	add_child(p)
 	return p
+
+
+## Slim fish of a few triangles: body as a flat diamond with a back ridge, forked tail. Nose
+## at -z (the instance looks along its heading), 0.2 m long.
+static func _fish_mesh() -> ArrayMesh:
+	var nose := Vector3(0, 0, -0.1)
+	var top := Vector3(0, 0.03, -0.02)
+	var low := Vector3(0, -0.025, -0.02)
+	var side_l := Vector3(-0.012, 0, -0.02)
+	var side_r := Vector3(0.012, 0, -0.02)
+	var root := Vector3(0, 0, 0.06)
+	var tail_up := Vector3(0, 0.03, 0.1)
+	var tail_dn := Vector3(0, -0.03, 0.1)
+	var tris := PackedVector3Array(
+		[
+			nose,
+			top,
+			side_r,
+			nose,
+			side_r,
+			low,
+			nose,
+			low,
+			side_l,
+			nose,
+			side_l,
+			top,
+			top,
+			root,
+			side_r,
+			side_r,
+			root,
+			low,
+			low,
+			root,
+			side_l,
+			side_l,
+			root,
+			top,
+			root,
+			tail_up,
+			tail_dn,
+		]
+	)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Vector3 in tris:
+		st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()

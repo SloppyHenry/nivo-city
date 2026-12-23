@@ -95,7 +95,7 @@ void fragment() {
 		float neon = smoothstep(0.55, 0.95, uw_noise(bent * 0.05 - 11.0));
 		vec3 sky = night_tint.rgb * (0.95 + 0.1 * uw_noise(bent * 0.1))
 			+ window_tint.rgb * 0.04 * rim + moon_tint.rgb * 0.03 * glint
-			+ city_warm.rgb * 0.05 * warm + city_neon.rgb * 0.035 * neon;
+			+ city_warm.rgb * 0.008 * warm + city_neon.rgb * 0.01 * neon;
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
 		scene = mix(mirror, sky, window);
 		dist = to_top;
@@ -121,7 +121,7 @@ void fragment() {
 	// City and neon light falling in from above near the surface: soft coloured patches.
 	vec2 far_xz = cam.xz + dir.xz * 6.0;
 	float up_glow = clamp(dir.y + 0.3, 0.0, 1.0) * exp(-cam_depth * 0.4);
-	water += (city_warm.rgb * 0.05 * smoothstep(0.6, 0.95, uw_noise(far_xz * 0.15 + 3.0))
+	water += (city_warm.rgb * 0.015 * smoothstep(0.6, 0.95, uw_noise(far_xz * 0.15 + 3.0))
 		+ city_neon.rgb * 0.04 * smoothstep(0.7, 0.95, uw_noise(far_xz * 0.2 - 11.0))) * up_glow;
 	water += shafts(cam, dir, TIME, min(dist, 25.0)) * full * moon_tint.rgb * 0.05
 		* exp(-cam_depth * 0.15);

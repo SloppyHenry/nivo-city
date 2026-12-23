@@ -3,7 +3,8 @@ extends SceneTree
 ## surface, a dive of the own figure, mode change and pause under water, GPU time above/below.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
-## `kurz`: first view and the line series only. `gpu`: also GPU time above/below (slow on llvmpipe).
+## `kurz`: water line, view up, fish and the line series only.
+## `gpu`: also GPU time above/below (slow on llvmpipe).
 ## `einfach`: simple graphics stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
@@ -70,7 +71,11 @@ func _run() -> void:
 	await _frames(60)
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	if _args.has("kurz"):
-		views = {views.keys()[0]: views.values()[0]}
+		var few := {}
+		for v: String in ["editor_fluss", "neontal_nach_oben", "neontal_wasserlinie"]:
+			if views.has(v):
+				few[v] = views[v]
+		views = few
 	for v: String in views:
 		await _shot(views[v], v + _tag)
 		if _args.has("editor") and not _args.has("kurz"):
@@ -81,8 +86,7 @@ func _run() -> void:
 			await _shot([eye + up, to + up], v + "_ueber" + _tag)
 			var on := Vector3(0, -eye.y, 0)
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
-	if not _args.has("kurz"):
-		await _debug_and_fish(views)
+	await _debug_and_fish({} if _args.has("kurz") else views)
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	if _args.has("kurz"):
 		print("UNTERWASSER FERTIG fehler=%d" % _fails)
