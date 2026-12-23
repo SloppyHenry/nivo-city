@@ -6,6 +6,7 @@ use super::furnish::furnish;
 use super::grid::Grid;
 use super::grundriss;
 use super::layout::Plan;
+use super::nutzung;
 use super::wohnung;
 
 fn rect4(rect: Rect2) -> [f64; 4] {
@@ -111,6 +112,13 @@ impl InteriorPlanNative {
     #[func]
     fn flat_offer(address: GString) -> VarDictionary {
         wohnung::adresse(&address.to_string()).map_or_else(VarDictionary::new, |a| offer(&a))
+    }
+
+    /// Whether house or model `house` has apartments to rent, buy or live in (hotels, the
+    /// hospital, town halls and the Broadway blocks have none).
+    #[func]
+    fn has_flats(house: GString) -> bool {
+        nutzung::hat_wohnungen(&house.to_string())
     }
 
     /// Offers of all apartments of `house`; `counts[floor]` = doors on that floor.

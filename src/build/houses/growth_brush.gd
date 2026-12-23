@@ -11,25 +11,35 @@ const KIND_NAMES: Array[String] = ["Wald", "Wiese", "Büsche", "Fels", "Schilf"]
 ## Species per kind (first existing ones are used).
 const SPECIES: Array = [
 	[
-		"baeume/nadelbaum_klassisch_gruen",
-		"baeume/schirmbaum_gruen",
-		"baeume/saeulenbaum_gruen",
-		"baeume/hochbaum_gruen",
-		"baeume/astbaum_gruen",
+		"baeume/stufenbaum_breit_gruen",
+		"baeume/stufenbaum_breit_luft_gruen",
+		"baeume/stufenbaum_mittel_gruen",
+		"baeume/plattenbaum_gruen",
+		"baeume/dachbaum_gruen",
+		"baeume/blockkrone_gruen",
+		"baeume/blockbirke_gruen",
 	],
 	[
 		"gras/gras_bueschel_gruen",
 		"gras/gras_cluster_gruen",
 		"gras/klee_s0",
-		"blumen/margeriten_s0",
+		"pflanzen/wildblumen",
+		"pflanzen/wildgras_hoch",
 	],
-	["buesche/kugelbusch_s0", "buesche/winterbusch_s0"],
+	[
+		"pflanzen/busch_rund",
+		"pflanzen/busch_beeren",
+		"pflanzen/busch_moos",
+		"pflanzen/strauch_wild",
+	],
 	["gras/fels_klein_s0", "gras/fels_mittel_s0", "gras/fels_gross_s0", "gras/fels_riese_s0"],
 	[
 		"gras/schilf_klein_s0",
 		"gras/schilf_mittel_s0",
 		"gras/schilf_gross_s0",
-		"gras/schilf_hoch_s0"
+		"gras/schilf_hoch_s0",
+		"pflanzen/schilf_rohrkolben",
+		"pflanzen/ufer_schilf",
 	],
 ]
 ## Kind weights per preset of the green bar (forest, meadow, bushes, rock, reed).
