@@ -31,7 +31,7 @@ pub struct BoatNative {
 }
 
 impl BoatNative {
-    fn around<R>(&self, boats: &PackedVector3Array, ask: impl Fn(&Around) -> R) -> Option<R> {
+    fn around<R>(&self, boats: &PackedVector3Array, ask: impl FnOnce(&Around) -> R) -> Option<R> {
         let water = self.water.as_ref()?.bind();
         let solids = self.solids.as_ref().map(|s| s.bind());
         let boats: Vec<[f32; 3]> = boats.as_slice().iter().map(|b| [b.x, b.y, b.z]).collect();
@@ -96,14 +96,8 @@ impl BoatNative {
         let flow = self.flow(boat.at);
         boat.drive(dt, gas, steer, brake, flow);
         self.knock = self
-            .around(&boats, |a| {
-                let hard = a.advance(&mut boat, dt);
-                (boat, hard)
-            })
-            .map_or(0.0, |(b, hard)| {
-                boat = b;
-                hard
-            });
+            .around(&boats, |a| a.advance(&mut boat, dt))
+            .unwrap_or(0.0);
         self.boat = boat;
         self.ahead = boat.way(flow)[0];
     }
