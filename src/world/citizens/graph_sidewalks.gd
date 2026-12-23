@@ -9,13 +9,21 @@ extends RefCounted
 ## Corners never cut over the asphalt: two sidewalks meet at the corner point of their
 ## lines, arms without a sidewalk are not walked around, and dead ends are not crossed.
 ## Alleys (class LANE: no kerb, no AI cars) are walked along both house fronts; at their ends
-## the two sides meet, so a sidewalk passing the mouth of an alley goes on behind it.
+## the two sides meet, so a sidewalk passing the mouth of an alley goes on behind it. Where a
+## house stands out into the alley the way leads around it, if there is room.
 
 const STEP := 12.0
 ## A corner point further back than this (m) from an arm end is not used (sharp angles).
 const CORNER_REACH := 20.0
 ## Links with more asphalt than this (m) under them do not exist.
 const ASPHALT_MAX := 0.8
+## In alleys somebody walks each way on trial: length (m) of a piece, how far aside they may
+## be pushed and how close to its end they must get (m).
+const LOOK := 2.0
+const ASIDE := 1.2
+const ARRIVED := 0.6
+## Steps (m) in which the way around a house moves away from the front.
+const DODGE := 0.4
 
 var graph := SidewalkGraph.new()
 var crosswalks: Array[Crosswalk] = []
@@ -26,10 +34,16 @@ var crossings := {}
 var _ends := {}
 ## The asphalt the links keep off.
 var roads: RoadCover
+## Everything solid (null: unknown), and the nodes along alleys.
+var _solids: SolidWorld
+var _alley := {}
 
 
-static func build(sg: StreetGraph, layout: TrafficLayout) -> GraphSidewalks:
+static func build(
+	sg: StreetGraph, layout: TrafficLayout, solids: SolidWorld = null
+) -> GraphSidewalks:
 	var out := GraphSidewalks.new()
+	out._solids = solids
 	out.roads = RoadCover.new(sg, true)
 	out.graph.roads = out.roads.data()
 	out.graph.sidewalk_y = StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
@@ -113,10 +127,44 @@ func _line(e: StreetGraph.Edge, marks: PackedFloat64Array, lateral: float) -> Pa
 	for s: float in marks:
 		var p: Vector3 = StreetSpans.frame_at(e, s, lateral)[0]
 		var id := graph.add_node(Vector2(p.x, p.z), p.y - drop, walk_width(e.cls) * 0.5)
+		if e.cls == StreetGraph.Class.LANE:
+			_alley[id] = true
 		if not ids.is_empty():
-			_link(ids[ids.size() - 1], id)
+			var last := ids[ids.size() - 1]
+			if not _link(last, id) and _alley.has(id) and _solids != null:
+				_around(e, marks[ids.size() - 1], s, lateral, last, id)
 		ids.append(id)
 	return ids
+
+
+## Way from [param a] to [param b] along an alley past a house standing out: every
+## [constant LOOK] m as far from the middle as there is room. No way if there is none.
+func _around(e: StreetGraph.Edge, s0: float, s1: float, lateral: float, a: int, b: int) -> void:
+	var n := maxi(2, ceili((s1 - s0) / LOOK))
+	var y := graph.heights[a]
+	var pts: Array[Vector2] = [graph.nodes[a]]
+	for j: int in range(1, n):
+		var spot := Vector2.INF
+		for k: int in ceili(absf(lateral) / DODGE) + 1:
+			var side := move_toward(lateral, 0.0, k * DODGE)
+			var p: Vector3 = StreetSpans.frame_at(e, lerpf(s0, s1, float(j) / n), side)[0]
+			if _solids.is_open(Vector2(p.x, p.z), y):
+				spot = Vector2(p.x, p.z)
+				break
+		if spot == Vector2.INF:
+			return
+		pts.append(spot)
+	pts.append(graph.nodes[b])
+	for j: int in n:
+		if not _free(pts[j], pts[j + 1], y):
+			return
+	var last := a
+	for j: int in range(1, n):
+		var id := graph.add_node(pts[j], y, DODGE)
+		_alley[id] = true
+		graph.connect_nodes(last, id)
+		last = id
+	graph.connect_nodes(last, b)
 
 
 func _crossing(a: int, b: int, n: int, edge: int, info: Array) -> void:
@@ -186,7 +234,10 @@ func _join(a: int, ta: Vector2, b: int, tb: Vector2) -> void:
 		if s < -0.5 and u < -0.5 and s > -CORNER_REACH and u > -CORNER_REACH:
 			var h := (graph.heights[a] + graph.heights[b]) * 0.5
 			var p := pa + ta * s
-			if roads.over(pa, p, h) + roads.over(p, pb, h) <= ASPHALT_MAX:
+			var clear := (
+				not (_alley.has(a) or _alley.has(b)) or (_free(pa, p, h) and _free(p, pb, h))
+			)
+			if clear and roads.over(pa, p, h) + roads.over(p, pb, h) <= ASPHALT_MAX:
 				var k := graph.add_node(p, h, minf(graph.room[a], graph.room[b]))
 				graph.connect_nodes(a, k)
 				graph.connect_nodes(k, b)
@@ -194,8 +245,32 @@ func _join(a: int, ta: Vector2, b: int, tb: Vector2) -> void:
 	_link(a, b)
 
 
-## Connects two nodes unless the way between them leads over a roadway.
-func _link(a: int, b: int) -> void:
+## Connects two nodes unless the way between them leads over a roadway, or in an alley
+## through a house.
+func _link(a: int, b: int) -> bool:
 	var h := (graph.heights[a] + graph.heights[b]) * 0.5
-	if roads.over(graph.nodes[a], graph.nodes[b], h) <= ASPHALT_MAX:
-		graph.connect_nodes(a, b)
+	var pa := graph.nodes[a]
+	var pb := graph.nodes[b]
+	if (_alley.has(a) or _alley.has(b)) and not _free(pa, pb, h):
+		return false
+	if roads.over(pa, pb, h) > ASPHALT_MAX:
+		return false
+	graph.connect_nodes(a, b)
+	return true
+
+
+## Whether somebody gets from [param a] to [param b] past everything solid.
+func _free(a: Vector2, b: Vector2, y: float) -> bool:
+	if _solids == null:
+		return true
+	var n := maxi(1, ceili(a.distance_to(b) / LOOK))
+	var at := _solids.free_spot(a, y)
+	if at.distance_to(a) > ASIDE:
+		return false
+	var none := PackedVector3Array()
+	for j: int in range(1, n + 1):
+		var p := a.lerp(b, float(j) / n)
+		at = _solids.walk(at, p, y, none)
+		if at.distance_to(p) > ASIDE:
+			return false
+	return at.distance_to(_solids.free_spot(b, y)) < ARRIVED

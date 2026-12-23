@@ -83,7 +83,7 @@ func build(
 	furniture_plan = furniture
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	var places := CityPlaces.collect(_with_kit(buildings), furniture)
-	walks = GraphSidewalks.build(graph, traffic_layout)
+	walks = GraphSidewalks.build(graph, traffic_layout, solids)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
 	if defer_traffic:
@@ -127,9 +127,9 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	rng.seed = SEED
 	_spread_rng = rng
 	_build_traffic_lights(graph, plan)
-	walks = GraphSidewalks.build(graph, traffic_layout)
-	controller.crosswalks = walks.crosswalks
 	CitySolids.refresh(self, null, graph, plan)
+	walks = GraphSidewalks.build(graph, traffic_layout, solids)
+	controller.crosswalks = walks.crosswalks
 	_build_vehicles(graph, plan, rng)
 
 

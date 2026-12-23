@@ -46,6 +46,31 @@ func test_alleys_are_walked_along_the_houses() -> void:
 	assert_true(not walks.roads.on_road(Vector2(2.0, 40.0), 0.0))
 
 
+func test_ways_in_alleys_lead_around_a_house() -> void:
+	var solids := SolidWorld.create()
+	if solids == null:
+		return
+	var alley: Array[Vector3] = [Vector3(0, 0, 0), Vector3(0, 0, 80)]
+	var g := StreetGraph.build_from_polys([{"cls": StreetGraph.Class.LANE, "points": alley}])
+	var half := StreetGraph.road_half(StreetGraph.Class.LANE)
+	# A wall from the west front almost to the middle, then one across the whole alley.
+	solids.add_line(PackedVector3Array([Vector3(-9, 0, 40), Vector3(-0.8, 0, 40)]), 3.0)
+	var sg := GraphSidewalks.build(g, TrafficLayout.new(), solids).graph
+	assert_true(_joined_west(sg, half), "around the house")
+	for a: int in sg.nodes.size():
+		for b: int in sg.neighbors[a]:
+			var p := sg.nodes[a].lerp(sg.nodes[b], 0.5)
+			assert_true(solids.free_spot(p, 0.0).distance_to(p) < 1.6, "free at %s" % p)
+	solids.add_line(PackedVector3Array([Vector3(-9, 0, 40), Vector3(9, 0, 40)]), 3.0)
+	sg = GraphSidewalks.build(g, TrafficLayout.new(), solids).graph
+	assert_true(not _joined_west(sg, half), "no way through a wall")
+
+
+func _joined_west(sg: SidewalkGraph, half: float) -> bool:
+	var x := 0.7 - half
+	return _joined(sg, sg.nearest_node(Vector2(x, 15.0)), sg.nearest_node(Vector2(x, 65.0)))
+
+
 func _joined(sg: SidewalkGraph, from: int, to: int) -> bool:
 	var seen := {from: true}
 	var todo: Array[int] = [from]
