@@ -25,6 +25,7 @@ var posts := PackedVector2Array()
 ## Kept-free zones in front of entrances (trees and furniture stay out).
 var _doors: DoorClearance = DoorClearance.new()
 var citizens: CitizenSpawner = null
+var people_clock: Callable  # game clock (s) the people live by
 ## Building footprints (also rotated ones) for the collision of player car and figure.
 var walls := FootprintGrid.new()
 ## Everything solid (figure, car, people); null without the Rust library.
@@ -247,6 +248,7 @@ func _build_citizens(
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
 	citizens.bodiless = server
+	citizens.clock = people_clock
 	citizens.name = "Citizens"
 	add_child(citizens)
 	var count := CitizenSpawner.target_count(

@@ -25,6 +25,7 @@ pub mod crowd_doorstep;
 pub mod crowd_fight;
 pub mod crowd_graph;
 pub mod crowd_groups;
+pub mod crowd_guests;
 pub mod crowd_hit;
 pub mod crowd_hold;
 pub mod crowd_kerb;

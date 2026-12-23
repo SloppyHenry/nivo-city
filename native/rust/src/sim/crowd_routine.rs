@@ -11,8 +11,8 @@ use std::sync::LazyLock;
 use serde::Deserialize;
 
 use super::crowd::{Crowd, State};
-use super::crowd_places::Kind;
-use super::crowd_visits::{self, Phase};
+use super::crowd_places::{Kind, Pose};
+use super::crowd_visits::{self, Phase, Stage};
 
 /// Not run for this long (s) and the plan moved on: put the person there directly.
 const SETTLE_AFTER: f32 = 20.0;
@@ -243,11 +243,15 @@ fn place_for(c: &mut Crowd, i: usize, what: &Act) -> i32 {
 
 /// Who is on a visit to some other place than the plan says leaves it now.
 fn leave_other(c: &mut Crowd, i: usize, place: i32) {
-    if c.walkers[i]
-        .visit
-        .as_ref()
-        .is_some_and(|v| v.place as i32 != place && v.phase != Phase::Back)
-    {
+    let Some(v) = c.walkers[i].visit.as_mut() else {
+        return;
+    };
+    if v.place as i32 == place || v.phase == Phase::Back {
+        return;
+    }
+    if v.phase == Phase::Stay && v.pose == Pose::Inside && v.stage == Stage::Plain {
+        v.left = v.left.min(0.1); // looks outside first ([`super::crowd_hold`])
+    } else {
         crowd_visits::leave(c, i);
     }
 }

@@ -50,6 +50,9 @@ var posts := PackedVector2Array()
 var props := PackedVector3Array()
 ## Lights for the brains in Rust (cycle times).
 var lights_controller: TrafficLightController = null
+## Game clock in seconds for the time of day the people live by; without it the clock of the
+## lights (multiplayer), without that the start time.
+var clock: Callable
 ## Moves far sleepers near the camera ([CitizenRecycler]); off in tests.
 var recycle := true
 ## Buildings hiding what is behind them, for the recycler ([CityPlaces.collect]).

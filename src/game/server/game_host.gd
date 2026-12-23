@@ -123,6 +123,10 @@ func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
 ## Like [method share_streets] with a network that is already built; people and cars of
 ## [param life] take part in the game ([StreetDesk]).
 func share_mobil(net: MobilNet, life: CityLife = null) -> void:
+	if life != null:
+		life.people_clock = clock_seconds
+		if life.citizens != null:
+			life.citizens.clock = clock_seconds
 	_core.mobil = net
 	if life != null:
 		_street = StreetDesk.new(life)

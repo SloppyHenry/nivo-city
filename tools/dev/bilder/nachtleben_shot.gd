@@ -16,7 +16,7 @@ const SMOKE := 16
 ## State values per person: reaction code.
 const ACT := 25
 ## Time (s) at a venue before the picture, and the distance (m) between two of them.
-const SETTLE := 40.0
+const SETTLE := 30.0
 const APART := 60.0
 
 var _f := 0
@@ -56,6 +56,11 @@ func _run() -> void:
 	var list := _venues(int(args[1]) if args.size() > 1 else 4)
 	for i: int in list.size():
 		await _venue(i, list[i])
+	if list.is_empty():  # only somebody drunk: wait where the pubs are
+		var v: Array = _venues(2)[1]
+		_switch.call("put", v[2], 0.0, PlayerModeSwitch.Mode.FUSS)
+		_cam.position = Vector3(v[2].x, 30.0, v[2].y)
+		_cam.make_current()
 	await _drunk()
 	print("NACHT fertig")
 	quit()
@@ -103,6 +108,7 @@ func _venue(i: int, v: Array) -> void:
 		at + o * 2.4 + s * 9.0 + Vector3.UP * 1.6, at + o * 6.0 - s * 6.0 + Vector3.UP * 2.0
 	]
 	for k: int in eyes.size():
+		_cam.make_current()
 		_cam.look_at_from_position(eyes[k], at + o * 0.8)
 		sheet.blit_rect(await _image(), Rect2i(0, 0, 1280, 720), Vector2i(0, 720 * k))
 	sheet.save_png("res://.tmp/shots/nacht_%d_%s.png" % [i, label])

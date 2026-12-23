@@ -25,11 +25,9 @@ const LONGEST: f32 = 35.0;
 const CAP: usize = 6;
 const AT_LAST: f32 = 80.0;
 const PAUSE: f32 = 6.0;
-/// On the way, away from corners: with more than this many people this far (m) ahead one
-/// lets them pass first, for a while at most (s); after that only a real crowd holds.
-const TIGHT: usize = 5;
+/// On the way, away from corners: with more than [`CAP`] people this far (m) ahead one lets
+/// them pass first. (Stricter makes it worse: then those who wait are the crowd.)
 const AHEAD: f32 = 5.0;
-const LET_PASS: f32 = 20.0;
 /// Whoever leaves a building within this time (s) looks outside first.
 const SOON: f32 = 0.5;
 
@@ -128,14 +126,9 @@ fn tight_ahead(c: &Crowd, i: usize, grid: &Grid, coming: &mut Grid) -> bool {
     ];
     let party = w.party as usize;
     let there = around(grid, p) + around(coming, p) + party;
-    let room = if (0.0..LET_PASS).contains(&h) {
-        TIGHT
-    } else {
-        CAP
-    };
     // Those in the middle of it walk on, otherwise it would never thin out.
     let patient = (-PAUSE..AT_LAST).contains(&h);
-    let holds = patient && there > room && around(grid, w.pos) < there;
+    let holds = patient && there > CAP && around(grid, w.pos) < there;
     if !holds {
         coming.entry(cell(p)).or_default().extend(vec![p; party]);
     }

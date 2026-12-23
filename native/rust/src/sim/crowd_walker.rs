@@ -28,7 +28,7 @@ pub(super) struct Ctx<'a> {
 }
 
 /// Groups on one crossing at a time.
-const MOST_CROSSING: usize = 5;
+const MOST_CROSSING: usize = 4;
 
 impl Walker {
     pub(super) fn choose_next(&mut self, c: &mut Ctx) {

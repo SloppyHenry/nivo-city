@@ -215,6 +215,23 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
     }
 }
 
+/// As the game does around the player: one venue short of people gets somebody.
+fn supply(c: &mut Crowd, k: usize) {
+    let short = c.short_venues([0.0, 0.0], 500.0);
+    if short.is_empty() {
+        return;
+    }
+    let venue = short[k / 10 % short.len()];
+    let free = |w: &super::crowd_person::Walker| w.visit.is_none() && w.stop.is_none();
+    let people = c.walkers.len();
+    let i = (0..people)
+        .map(|j| (j + k * 7) % people)
+        .find(|&j| free(&c.walkers[j]) && c.walkers[j].resident.is_none());
+    if let Some(i) = i {
+        c.bring_guest(i, venue, 0, true);
+    }
+}
+
 /// Runs the quarter for `minutes` from `hours` (one game hour per real minute) and
 /// measures every half second.
 pub fn measure(people: usize, minutes: f32, hours: f32, seed: u64) -> Metrics {
@@ -231,6 +248,9 @@ pub fn measure(people: usize, minutes: f32, hours: f32, seed: u64) -> Metrics {
         let h = hours + (k as f32 * dt as f32) / 60.0;
         c.places.set_hours(h.rem_euclid(24.0), &c.graph);
         c.step(dt, &levels);
+        if k % 10 == 0 {
+            supply(&mut c, k);
+        }
         for (i, w) in c.walkers.iter().enumerate() {
             let now = w.soc.squeeze > 0.0;
             squeezes += (now && !was[i]) as usize;
@@ -274,12 +294,23 @@ mod tests {
             (12.0, 10),
             (18.0, 11),
             (0.5, 12),
+            (16.0, 21),
+            (12.0, 22),
+            (21.0, 23),
+            (8.0, 24),
+            (16.0, 25),
+            (12.0, 26),
+            (18.0, 27),
+            (23.0, 28),
         ];
         std::thread::scope(|s| {
             for (hours, seed) in runs {
                 s.spawn(move || {
                     let m = measure(260, 10.0, hours, seed);
-                    println!("from {hours}h seed {seed}: {m:#?}");
+                    println!(
+                        "K {hours}/{seed} max {} idle {:.4} squeeze {:.3} q {} v {} why {:?}",
+                        m.bunch_max, m.idle, m.squeezes, m.queue_max, m.venue_max, m.why
+                    );
                 });
             }
         });

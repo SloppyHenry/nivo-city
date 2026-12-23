@@ -242,3 +242,15 @@ func test_guest_nodes_keep_their_distance_from_all_guests() -> void:
 	var guests: Array[Vector3] = [Vector3.ZERO, Vector3(200.0, 0.0, 0.0)]
 	var got := CitizenRecycler.guest_nodes(graph, Vector2.ZERO, guests)
 	assert_eq(got, PackedInt32Array([8, 9, 10, 11, 12]), "80 m von beiden Gästen")
+
+
+## The people live by the game clock (single player), not forever at the start time.
+func test_people_follow_the_game_clock() -> void:
+	var world := _world()
+	var spawner := CitizenSpawner.new()
+	spawner.spawn(COUNT, world["graph"], world["controller"], world["rng"])
+	if spawner.crowd != null:
+		spawner.clock = func() -> float: return 150.0
+		NativeCrowd.send_hours(spawner)
+		assert_almost_eq(spawner.crowd.call(&"hours"), 23.5, 0.01, "halb zwölf")
+	spawner.free()

@@ -54,7 +54,12 @@ impl Crowd {
             return false;
         };
         let held = w.parked || w.follow.is_some() || w.resident.is_some() || !w.mood.free();
-        if held || w.state == State::Cross {
+        // Who stands in front of a venue belongs there.
+        let guest = w.visit.as_ref().is_some_and(|v| {
+            v.stage == crowd_visits::Stage::Line
+                || self.places.list[v.place].kind == super::crowd_places::Kind::PubDoor
+        });
+        if held || guest || w.state == State::Cross {
             return false;
         }
         crowd_visits::cancel(self, i);
@@ -76,7 +81,7 @@ impl Crowd {
         true
     }
 
-    fn set_parked(&mut self, i: usize, on: bool) {
+    pub(super) fn set_parked(&mut self, i: usize, on: bool) {
         for j in 0..self.walkers.len() {
             if j == i || self.walkers[j].follow.is_some_and(|(l, _)| l == i) {
                 self.walkers[j].parked = on;

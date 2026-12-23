@@ -87,7 +87,7 @@ const MOST_OUT: f32 = 30.0;
 const APPEAR: f32 = 8.0;
 
 /// People place `k` wants in front of it right now (none in the rain).
-fn guests(p: &Places, k: usize) -> f32 {
+pub fn guests(p: &Places, k: usize) -> f32 {
     let kind = p.list[k].kind;
     let most = match kind {
         Kind::PubDoor => AT_DOOR,

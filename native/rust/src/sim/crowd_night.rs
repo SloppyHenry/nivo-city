@@ -6,7 +6,7 @@ use super::crowd_places::{Kind, Place};
 use super::crowd_react::Act;
 use super::crowd_traits::unit;
 use super::crowd_venue::{busy, is_venue};
-use super::crowd_visits::Phase;
+use super::crowd_visits::{Phase, Stage};
 
 /// Pub hours: from and until (h).
 const NIGHT: (f32, f32) = (22.0, 5.0);
@@ -17,6 +17,14 @@ const LONG: (f32, f32) = (90.0, 240.0);
 const PACE: f64 = 0.72;
 const SWAY: f32 = 0.38;
 const RATE: f32 = 1.3;
+/// Nobody steps out of a venue while more than this many people are this near (m) its door.
+const MOST_AT_DOOR: usize = 4;
+const DOORWAY: f32 = 3.5;
+/// They look again after this time (s); this share of them goes out all the same.
+const LOOK_AGAIN: f32 = 1.5;
+const PUSHES_OUT: f64 = 0.06;
+/// About to step out: within this time (s).
+const STEP: f32 = 0.2;
 /// A group stands on a circle of this radius (m).
 const RING: f32 = 0.62;
 /// Share of the people in front of a venue who smoke.
@@ -162,6 +170,7 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
             .visit
             .as_ref()
             .is_some_and(|v| v.phase == Phase::Stay && is_venue(c.places.list[v.place].kind));
+        wait_inside(c, i);
         let w = &mut c.walkers[i];
         if at_bar {
             if night && w.follow.is_none() && unit(w.id, 61) < SHARE {
@@ -174,6 +183,40 @@ pub fn step(c: &mut Crowd, dt: f32, run: &[bool]) {
             w.mood.sway = (w.mood.drunk * RATE).sin() * SWAY * fade;
             w.mood.rush *= PACE;
         }
+    }
+}
+
+/// Whoever is about to leave a venue lets the people crowding at its door pass first.
+fn wait_inside(c: &mut Crowd, i: usize) {
+    let Some(v) = c.walkers[i].visit.as_ref() else {
+        return;
+    };
+    let kind = c.places.list[v.place].kind;
+    let leaving = v.phase == Phase::Stay && v.left < STEP && v.stage == Stage::Plain;
+    if !leaving || !matches!(kind, Kind::Bar | Kind::Club) {
+        return;
+    }
+    let after = super::crowd_chat::around(c, v.spot, DOORWAY) + c.walkers[i].party as usize;
+    // Those who come out in the same moment, before them, and those about to go in.
+    let also = |(j, w): &(usize, &super::crowd_person::Walker)| {
+        let same = w
+            .visit
+            .as_ref()
+            .filter(|o| o.place == v.place && w.follow.is_none());
+        same.is_some_and(|o| match o.phase {
+            Phase::Stay => *j < i && o.left < STEP && o.stage == Stage::Plain,
+            _ => (w.pos[0] - v.spot[0]).hypot(w.pos[1] - v.spot[1]) >= DOORWAY,
+        })
+    };
+    let with_us: usize = (c.walkers.iter().enumerate())
+        .filter(also)
+        .map(|(_, w)| w.party as usize)
+        .sum();
+    if after + with_us > MOST_AT_DOOR
+        && c.rng.randf() >= PUSHES_OUT
+        && let Some(v) = c.walkers[i].visit.as_mut()
+    {
+        v.left = LOOK_AGAIN;
     }
 }
 

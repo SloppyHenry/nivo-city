@@ -59,7 +59,11 @@ func _watch(mirror: Node) -> void:
 	var life: Node = mirror.get("life")
 	life.add_child(_cam)
 	await create_timer(40.0).timeout  # time for the evening to get going, and for the other one
-	var y: float = root.find_child("PlayerModeSwitch", true, false).get("avatar").global_position.y
+	var modes := root.find_child("PlayerModeSwitch", true, false)
+	if modes == null or not mirror.get("active"):
+		print("NACHT FEHLER %s: Verbindung verloren" % _name)
+		return
+	var y: float = modes.get("avatar").global_position.y
 	var eye := Vector3(door.x, y + 2.8, door.y) + out * 5.0 + side * 6.0
 	_cam.look_at_from_position(eye, Vector3(door.x, y + 1.0, door.y) + out)
 	_cam.make_current()

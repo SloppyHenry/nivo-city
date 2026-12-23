@@ -175,8 +175,15 @@ pub fn cancel(c: &mut Crowd, i: usize) {
 
 /// Whether more people than a small group are around `at` already: nobody else stops there.
 pub fn full(c: &Crowd, at: [f32; 2]) -> bool {
-    let close = |w: &&Walker| !w.parked && (w.pos[0] - at[0]).hypot(w.pos[1] - at[1]) < ROOM_AROUND;
-    c.walkers.iter().filter(close).count() > MOST_AROUND
+    around(c, at, ROOM_AROUND) > MOST_AROUND
+}
+
+/// People in the open within `r` of `at`.
+pub fn around(c: &Crowd, at: [f32; 2], r: f32) -> usize {
+    let close = |w: &Walker| !w.parked && (w.pos[0] - at[0]).hypot(w.pos[1] - at[1]) < r;
+    (c.walkers.iter().enumerate())
+        .filter(|(i, w)| close(w) && !super::crowd_visits::indoors(c, *i, 0.0))
+        .count()
 }
 
 /// Number of chats and dog meetings within `r` m of `at`.

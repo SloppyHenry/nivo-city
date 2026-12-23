@@ -146,6 +146,8 @@ static func send_hours(s: CitizenSpawner) -> void:
 	if s.crowd == null:
 		return
 	var seconds := 0.0
-	if s.lights_controller != null and s.lights_controller.clock.is_valid():
+	if s.clock.is_valid():
+		seconds = s.clock.call()
+	elif s.lights_controller != null and s.lights_controller.clock.is_valid():
 		seconds = s.lights_controller.clock.call()
 	s.crowd.call(&"set_hours", SaveGame.clock_hours(seconds, GameClock.current_day))

@@ -56,6 +56,31 @@ impl CrowdSimNative {
         PackedInt32Array::from(out)
     }
 
+    /// Time of day the people live by (h).
+    #[func]
+    fn hours(&self) -> f32 {
+        self.crowd.as_ref().map_or(0.0, |c| c.places.hours)
+    }
+
+    /// Venues within `radius` of `at` short of people in front: index, x, z per place.
+    #[func]
+    fn short_venues(&self, at: Vector2, radius: f32) -> PackedFloat32Array {
+        let Some(c) = self.crowd.as_ref() else {
+            return PackedFloat32Array::new();
+        };
+        let short = c.short_venues([at.x, at.y], radius).into_iter();
+        let row = |k: usize| [k as f32, c.places.list[k].spot[0], c.places.list[k].spot[1]];
+        PackedFloat32Array::from_iter(short.flat_map(row))
+    }
+
+    /// Person `i` becomes a guest in front of place `k` ([`super::crowd_guests`]).
+    #[func]
+    fn bring_guest(&mut self, i: i64, k: i64, from: i32, seen: bool) -> bool {
+        self.crowd
+            .as_mut()
+            .is_some_and(|c| c.bring_guest(i as usize, k as usize, from, seen))
+    }
+
     /// Time of day in hours: shops by day, pubs at night.
     #[func]
     fn set_hours(&mut self, hours: f32) {
