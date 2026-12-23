@@ -9,10 +9,15 @@ extends RefCounted
 const ROOT := "user://spielstaende"
 const FILE := "stand.json"
 const PREVIEW := "vorschau.png"
+## Copy of a save from before its homes were converted to other room sizes (`masse`).
+const BEFORE_REBUILD := "stand.json.vor_masse_%d"
+## Copy of a save from before homes moved to other houses ([HomeMove]), one per day.
+const BEFORE_MOVE := "stand.json.vor_umzug_%s"
 const VERSION := 2
 ## Oldest version that is still read.
 const FIRST_VERSION := 1
-const MAX_BYTES := 64 * 1024
+## Room for every home a player can own, fully furnished (about 20 KB each).
+const MAX_BYTES := 2 * 1024 * 1024
 const SLOT_COUNT := 5
 const QUICK := "schnell"
 const AUTO := "auto"
@@ -130,6 +135,48 @@ static func read(slot: String) -> Dictionary:
 	return sanitize(raw)
 
 
+## Like [method read], for playing on: names the slot (`platz`) and, if loading converts the
+## homes, keeps the file as it was. To go back, rename the copy to [constant FILE].
+static func open(slot: String) -> Dictionary:
+	var data := read(slot)
+	if data.is_empty():
+		return data
+	data["platz"] = slot
+	var raw: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(slot_dir(slot).path_join(FILE))
+	)
+	var size := HomeRules.rebuild_to(raw.get("wohnungen"))
+	if size > 0:
+		_keep(slot, BEFORE_REBUILD % size)
+	return data
+
+
+## Keeps the save in [param slot] as it was before homes moved; call it before saving again.
+static func keep_before_move(slot: String) -> void:
+	_keep(slot, BEFORE_MOVE % Time.get_date_string_from_system())
+
+
+## Copies the save in [param slot] to [param name] next to it. An earlier copy stays; a
+## different save in the same slot gets a number.
+static func _keep(slot: String, name: String) -> void:
+	var dir := slot_dir(slot)
+	if dir.is_empty() or not FileAccess.file_exists(dir.path_join(FILE)):
+		return
+	var source := dir.path_join(FILE)
+	var sum := FileAccess.get_sha256(source)
+	var copy := dir.path_join(name)
+	var number := 1
+	while FileAccess.file_exists(copy):
+		if FileAccess.get_sha256(copy) == sum:
+			return
+		number += 1
+		copy = dir.path_join("%s_%d" % [name, number])
+	if DirAccess.copy_absolute(source, copy) == OK:
+		print("Spielstand vor dem Umbau der Wohnungen gesichert: %s" % copy)
+	else:
+		push_warning("Sicherung des Spielstands fehlgeschlagen: %s" % copy)
+
+
 ## Checks types and value ranges; returns {} on any defect.
 static func sanitize(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
@@ -168,6 +215,9 @@ static func sanitize(raw: Variant) -> Dictionary:
 	if not place.is_empty():
 		out["spieler"]["ort"] = place
 	out.merge(ServerSections.sanitize(d if int(version) == VERSION else _from_v1(d)))
+	# Furnished homes and the furniture storage; [method GameHost.restore] validates them.
+	if d.get("wohnungen") is Dictionary:
+		out["wohnungen"] = d["wohnungen"]
 	return out
 
 

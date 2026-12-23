@@ -74,7 +74,9 @@ static func add(
 	if not Engine.is_editor_hint():
 		_add_doors(city, label + DREHTUER, key, xfs)
 		_add_leaves(city, label + TUEREN, key, xfs)
-		var occluder := HouseOccluder.of(label, key, xfs)
+		# Through the open gate of a station one looks into the hall.
+		var solid := StationCars.gate_names(key).is_empty()
+		var occluder := HouseOccluder.of(label, key, xfs) if solid else null
 		if occluder != null:
 			city.add_child(occluder)
 

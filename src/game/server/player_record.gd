@@ -27,6 +27,8 @@ var post: Dictionary = {}
 var tiere: Dictionary = {}
 ## Relationships with residents (`beziehungen`, [RelationRules]).
 var beziehungen: Dictionary = {}
+## One-time text for the next login ([HomeMove]); saved until then.
+var notice: String = ""
 ## SHA-256 of the token ([PlayerToken]); "" as long as none is issued. Never sent to clients.
 var token_hash: String = ""
 ## true once the player has said `hallo`.
@@ -120,6 +122,8 @@ func to_dict(with_post: bool = false) -> Dictionary:
 	# The game state carries the music as [method MusicDesk.with_view] shows it.
 	if with_post and not musik.is_empty():
 		out["musik"] = musik.duplicate(true)
+	if with_post and not notice.is_empty():
+		out["hinweis"] = notice
 	if with_post and not post.is_empty():
 		out["post"] = post.duplicate(true)
 	if not tiere.is_empty():
@@ -140,6 +144,7 @@ func restore(sections: Dictionary) -> void:
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})
 	handy = sections["handy"] if sections.has("handy") else LifeRules.sanitize_phone({})
 	post = sections.get("post", {})
+	notice = str(sections.get("hinweis", ""))
 	musik = sections["musik"] if sections.has("musik") else MusicRules.sanitize({})
 	tiere = sections.get("tiere", {})
 	beziehungen = sections.get("beziehungen", {})

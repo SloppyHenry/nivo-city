@@ -15,12 +15,17 @@ const SEATS := {
 }
 ## The figure stands this far in front of the facade (m).
 const DOOR_GAP := 1.5
+## New players don't start among shacks or in a back yard if the map has other homes ...
+const POOR_START: Array[String] = ["slums", "hinterhoefe"]
+## ... and only where this much room (m) is free in front of the door.
+const DOOR_ROOM := 3.0
 
 
 ## Homes `[{"id", "x", "z", "plaetze", "tuer_x", "tuer_z", "yaw"}]` from [placements];
 ## the door faces the nearest street of [map].
 static func of(placements: Array[GlbPlacement], map: MapData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var walls := FootprintGrid.from([], placements)
 	for p: GlbPlacement in placements:
 		if not SEATS.has(p.group) or p.footprint.size() < 3:
 			continue
@@ -32,8 +37,25 @@ static func of(placements: Array[GlbPlacement], map: MapData) -> Array[Dictionar
 			"plaetze": int(SEATS[p.group]),
 		}
 		home.merge(door(p.footprint, c, map))
+		home["start"] = not POOR_START.has(p.group) and _door_free(home, walls)
 		out.append(home)
 	return out
+
+
+## Room in front of the door of [param home], or does a neighbour stand there?
+static func _door_free(home: Dictionary, walls: FootprintGrid) -> bool:
+	var out := Vector2.from_angle(PI * 0.5 - float(home["yaw"]))
+	var at := Vector2(float(home["tuer_x"]), float(home["tuer_z"])) + out * DOOR_ROOM * 0.5
+	var half := Vector2.ONE * DOOR_ROOM * 0.5
+	return not walls.overlaps(ParkPlanner.rect_polygon(Rect2(at - half, half * 2.0)))
+
+
+## The homes new players may get; all of them where none is good enough.
+static func starts(homes: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = homes.filter(
+		func(h: Dictionary) -> bool: return bool(h.get("start", true))
+	)
+	return homes if out.is_empty() else out
 
 
 ## Door point in front of the facade towards the nearest street: {tuer_x, tuer_z, yaw}.
@@ -98,6 +120,7 @@ static func solo_start(
 	if homes.is_empty():
 		return {}
 	if near == Vector2.INF:
+		homes = starts(homes)
 		near = random_near(homes)
 	var life := LifeRules.assign_home({}, homes, [], near)
 	var spot := spot_of(life, homes, player_id)
@@ -135,8 +158,8 @@ static func start_spot(
 			var id := home_id(other.leben)
 			if not id.is_empty():
 				taken.append(id)
-	var near := random_near(homes)
-	player.leben = LifeRules.assign_home(player.leben, homes, taken, near)
+	var good := starts(homes)
+	player.leben = LifeRules.assign_home(player.leben, good, taken, random_near(good))
 	var at := spot_of(player.leben, homes, player.id)
 	return ServerSpawn.choose(spawn if at.is_empty() else at, spawn)  # several starts: in turn
 

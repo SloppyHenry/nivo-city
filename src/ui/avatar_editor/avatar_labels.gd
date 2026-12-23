@@ -60,6 +60,12 @@ const WORK_NAMES: Dictionary = {
 	"hoergeraet": "Hörgerät",
 	"uhr_led": "LED-Uhr",
 	"antenne": "Antenne",
+	"tauchermaske": "Tauchermaske",
+	"schnorchel": "Schnorchel",
+	"tauchflasche": "Tauchflasche",
+	"flossen": "Flossen",
+	"tauchlampe": "Taucherlampe",
+	"unterwasser_scooter": "Unterwasser-Scooter",
 }
 const V2_OUTFIT_NAMES: Dictionary = {
 	"casual_m": "Casual 1 (M)",
@@ -84,6 +90,18 @@ const V2_OUTFIT_NAMES: Dictionary = {
 	"soldier_f": "Einsatz (W)",
 	"ninja_m": "Ninja (M)",
 	"ninja_f": "Ninja (W)",
+	"bade_shorts": "Badeshorts",
+	"bade_boardshorts": "Boardshorts",
+	"bade_schwimmhose": "Schwimmhose",
+	"bikini_sport": "Sport-Bikini",
+	"bikini_neckholder": "Neckholder-Bikini",
+	"bikini_tankini": "Tankini",
+	"badeanzug_klassisch": "Badeanzug",
+	"badeanzug_sport": "Sportbadeanzug",
+	"badeanzug_streifen": "Ringel-Badeanzug",
+	"neopren_lang": "Taucheranzug",
+	"neopren_kurz": "Taucheranzug kurz",
+	"uv_shirt": "UV-Shirt",
 }
 const V2_FORM_NAMES: Dictionary = {
 	"mittel_kurvig": "Normal",

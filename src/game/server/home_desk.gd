@@ -67,9 +67,11 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	reply["anfrage_id"] = int(msg["anfrage_id"])
 	reply["adresse"] = str(home["adresse"])
 	HomeValueDesk.attach(core, reply, str(home["schluessel"]), player.id)
+	var out: Array[Dictionary] = [reply]
 	if owner == player.id:
 		reply["lager"] = res.get("lager", [])
-	return [reply]
+		out.append_array(HomeMove.settle_rebuild(core, player, res))
+	return out
 
 
 static func _change(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
@@ -170,11 +172,12 @@ static func type_for(core: ServerCore, owner: String, wish: String) -> String:
 	if rec != null:
 		var house := ServerHomes.home_id(rec.leben)
 		if not house.is_empty():
-			return _kind_from_house(house)
+			return kind_of_house(house)
 	return HomeRules.DEFAULT_TYPE
 
 
-static func _kind_from_house(house_id: String) -> String:
+## Room model of the assigned apartments in house [param house_id].
+static func kind_of_house(house_id: String) -> String:
 	var group := house_id.get_slice("/", 0)
 	match group:
 		"haeuser":

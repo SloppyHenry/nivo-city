@@ -1,5 +1,30 @@
 {
 	"buildings": {
+		"by_hand": {
+			"ALTSTADT": [
+				"nachtleben/kneipe_altstadt",
+				"nachtleben/kneipe_ecke",
+				"nachtleben/brauhaus",
+				"nachtleben/irish_pub"
+			],
+			"BAHNHOFSVIERTEL": [
+				"nachtleben/billardkneipe",
+				"nachtleben/grossraumdisco",
+				"nachtleben/shisha_lounge"
+			],
+			"INDUSTRIE": [
+				"nachtleben/techno_club",
+				"nachtleben/billardkneipe"
+			],
+			"KULTURMEILE": [
+				"nachtleben/irish_pub",
+				"nachtleben/livemusik",
+				"nachtleben/rooftop_bar"
+			],
+			"UFER": [
+				"nachtleben/strandbar"
+			]
+		},
 		"cities": {
 			"Bonn": {
 				"Kirchen": [
@@ -3528,6 +3553,105 @@
 					11.49
 				]
 			},
+			"nachtleben/billardkneipe": {
+				"height": 6.91,
+				"rect": [
+					-6.0,
+					-9.62,
+					12.0,
+					17.63
+				]
+			},
+			"nachtleben/brauhaus": {
+				"height": 11.5,
+				"rect": [
+					-9.0,
+					-17.62,
+					18.0,
+					25.63
+				]
+			},
+			"nachtleben/grossraumdisco": {
+				"height": 11.5,
+				"rect": [
+					-13.0,
+					-19.12,
+					26.0,
+					33.49
+				]
+			},
+			"nachtleben/irish_pub": {
+				"height": 9.91,
+				"rect": [
+					-4.0,
+					-9.12,
+					8.0,
+					16.13
+				]
+			},
+			"nachtleben/kneipe_altstadt": {
+				"height": 12.26,
+				"rect": [
+					-3.0,
+					-7.62,
+					6.0,
+					13.63
+				]
+			},
+			"nachtleben/kneipe_ecke": {
+				"height": 15.51,
+				"rect": [
+					-4.5,
+					-7.25,
+					9.0,
+					12.75
+				]
+			},
+			"nachtleben/livemusik": {
+				"height": 8.26,
+				"rect": [
+					-7.0,
+					-11.75,
+					14.0,
+					20.75
+				]
+			},
+			"nachtleben/rooftop_bar": {
+				"height": 15.25,
+				"rect": [
+					-5.0,
+					-8.62,
+					10.0,
+					15.63
+				]
+			},
+			"nachtleben/shisha_lounge": {
+				"height": 6.9,
+				"rect": [
+					-5.0,
+					-9.12,
+					10.0,
+					16.13
+				]
+			},
+			"nachtleben/strandbar": {
+				"height": 5.25,
+				"rect": [
+					-6.0,
+					-22.27,
+					12.0,
+					25.77
+				]
+			},
+			"nachtleben/techno_club": {
+				"height": 14.5,
+				"rect": [
+					-11.0,
+					-19.62,
+					22.0,
+					33.63
+				]
+			},
 			"oeffentlich/feuerwache": {
 				"height": 18.5,
 				"rect": [
@@ -4218,6 +4342,74 @@
 		],
 		"steep_factor": 1.5
 	},
+	"furniture": {
+		"back_row": [
+			"strasse/parkbank",
+			"strasse/litfasssaeule",
+			"strasse/telefonzelle"
+		],
+		"curb_gap": 0.6,
+		"min_walk": 1.0,
+		"reach": 4.0
+	},
+	"growth": {
+		"margin": 1.5,
+		"mixes": {
+			"park": [
+				0.5,
+				1.0,
+				0.6,
+				0.1,
+				0.3
+			],
+			"wald": [
+				1.0,
+				0.15,
+				0.3,
+				0.4,
+				0.3
+			],
+			"wiese": [
+				0.05,
+				1.0,
+				0.2,
+				0.2,
+				0.5
+			]
+		},
+		"seed": 4711,
+		"species": [
+			[
+				"baeume/nadelbaum_klassisch_gruen",
+				"baeume/schirmbaum_gruen",
+				"baeume/saeulenbaum_gruen",
+				"baeume/hochbaum_gruen",
+				"baeume/astbaum_gruen"
+			],
+			[
+				"gras/gras_bueschel_gruen",
+				"gras/gras_cluster_gruen",
+				"gras/klee_s0",
+				"blumen/margeriten_s0"
+			],
+			[
+				"buesche/kugelbusch_s0",
+				"buesche/winterbusch_s0"
+			],
+			[
+				"gras/fels_klein_s0",
+				"gras/fels_mittel_s0",
+				"gras/fels_gross_s0",
+				"gras/fels_riese_s0"
+			],
+			[
+				"gras/schilf_klein_s0",
+				"gras/schilf_mittel_s0",
+				"gras/schilf_gross_s0",
+				"gras/schilf_hoch_s0"
+			]
+		]
+	},
 	"landscape": {
 		"default_template": 3,
 		"presets": [
@@ -4366,6 +4558,61 @@
 		"max_text": 200,
 		"name_pattern": "^[a-zA-Z0-9_-]{1,40}$",
 		"world_limit": 20000.0
+	},
+	"options": {
+		"defaults": {
+			"jahreszeit": "winter",
+			"tempo": 1.0,
+			"uhrzeit": 21.0,
+			"wetter": "wechselnd"
+		},
+		"edge_width": [
+			40.0,
+			160.0,
+			600.0
+		],
+		"edges": [
+			"meer",
+			"berge",
+			"dunst"
+		],
+		"hours": [
+			20,
+			21,
+			22,
+			23,
+			0,
+			1,
+			2,
+			3,
+			4,
+			5
+		],
+		"seasons": [
+			"fruehling",
+			"sommer",
+			"herbst",
+			"winter"
+		],
+		"speeds": [
+			0.0,
+			0.5,
+			1.0,
+			2.0
+		],
+		"weather": [
+			"wechselnd",
+			"klar",
+			"leicht_bewoelkt",
+			"bedeckt",
+			"nebel",
+			"niesel",
+			"regen",
+			"sturm",
+			"gewitter",
+			"schnee",
+			"schneesturm"
+		]
 	},
 	"places": {
 		"areas": [
@@ -4622,6 +4869,13 @@
 			"plaetze/denkmal": "Denkmal",
 			"plaetze/marktstand": "Marktstand",
 			"plaetze/musikpavillon": "Musikpavillon",
+			"plaetze/nacht_absperrkordel": "Nacht Absperrkordel",
+			"plaetze/nacht_aschenbecher": "Nacht Aschenbecher",
+			"plaetze/nacht_bierzeltgarnitur": "Nacht Bierzeltgarnitur",
+			"plaetze/nacht_billardkugeln": "Nacht Billardkugeln",
+			"plaetze/nacht_einlasspodest": "Nacht Einlasspodest",
+			"plaetze/nacht_heizpilz": "Nacht Heizpilz",
+			"plaetze/nacht_stehtisch": "Nacht Stehtisch",
 			"plaetze/nachtmarkt_dach": "Nachtmarkt Dach",
 			"plaetze/uhrensaeule": "Uhrensaeule",
 			"plaetze/zeitungskiosk": "Zeitungskiosk",
@@ -4846,6 +5100,13 @@
 				"plaetze/denkmal",
 				"plaetze/marktstand",
 				"plaetze/musikpavillon",
+				"plaetze/nacht_absperrkordel",
+				"plaetze/nacht_aschenbecher",
+				"plaetze/nacht_bierzeltgarnitur",
+				"plaetze/nacht_billardkugeln",
+				"plaetze/nacht_einlasspodest",
+				"plaetze/nacht_heizpilz",
+				"plaetze/nacht_stehtisch",
 				"plaetze/nachtmarkt_dach",
 				"plaetze/uhrensaeule",
 				"plaetze/zeitungskiosk"
@@ -4890,6 +5151,12 @@
 		"parkweg",
 		"gleis",
 		"bruecke"
+	],
+	"soils": [
+		"Wiese",
+		"Feld",
+		"Wald",
+		"Ödland"
 	],
 	"stops": [
 		"taxi",
@@ -5048,6 +5315,22 @@
 		"sea_level": -0.4
 	},
 	"version": 1,
+	"works": [
+		"mauer",
+		"kai",
+		"becken",
+		"staumauer"
+	],
+	"zone_fill": {
+		"floor_m": 3.0,
+		"styles": {
+			"altstadt": "ALTSTADT",
+			"gewerbe": "BAHNHOFSVIERTEL",
+			"hafen": "VELAHAFEN",
+			"industrie": "INDUSTRIE",
+			"wohnen": "WOHNBLOCKS"
+		}
+	},
 	"zones": [
 		"wohnen",
 		"gewerbe",

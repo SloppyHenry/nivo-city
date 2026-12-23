@@ -8,7 +8,13 @@ const V1_DIR := "res://tools/dev/data/neontal_v1"
 ## Distance in m up to which a street spot counts as present.
 const NEAR := 6.0
 ## This much network (m) in the core may be missing in v2 compared to v1 (loose pieces healed).
-const HEALED_MAX := 250.0
+const HEALED_MAX := 60.0
+## Taken out on purpose at the Fächerplatz: lines of the old plan across the square, of which
+## only dead ends were ever built (they stopped short of the Broadway). The last one now bends
+## off and joins the Broadway.
+const TAKEN_OUT: Array[Rect2] = [
+	Rect2(-132, 170, 132, 12), Rect2(-94, 132, 12, 140), Rect2(-176, 214, 66, 12)
+]
 const CORE := 452.0
 
 
@@ -92,12 +98,13 @@ func test_core_streets_in_shipped_map() -> void:
 	var ground := GroundHeight.new()
 	var v2 := MapPlan.to_plan(maps[0], ground)
 	var v1 := MapPlan.to_plan(maps[1], ground)
-	var lost := _missing(v1.roads, v2.roads, CORE)
+	var lost := _missing(v1.roads, v2.roads, CORE, TAKEN_OUT)
 	assert_true(lost <= HEALED_MAX, "im Kern fehlen %.0f m Straße" % lost)
 
 
-## Length (m) of the lines [from] within ±[core] that lie farther than [constant NEAR] from [to].
-static func _missing(from: Array, to: Array, core: float) -> float:
+## Length (m) of the lines [from] within ±[core] that lie farther than [constant NEAR] from [to],
+## not counting spots in the areas [but].
+static func _missing(from: Array, to: Array, core: float, but: Array[Rect2] = []) -> float:
 	var cells := {}
 	for p: StreetPlanData.Poly in to:
 		for i: int in p.points.size() - 1:
@@ -110,7 +117,9 @@ static func _missing(from: Array, to: Array, core: float) -> float:
 				p.points[i + 1],
 				2.0,
 				func(q: Vector2) -> void:
-					if absf(q.x) <= core and absf(q.y) <= core and not _found(cells, q):
+					var out := but.any(func(r: Rect2) -> bool: return r.has_point(q))
+					var inside := absf(q.x) <= core and absf(q.y) <= core
+					if inside and not out and not _found(cells, q):
 						lost[0] += 2.0
 			)
 	return lost[0]

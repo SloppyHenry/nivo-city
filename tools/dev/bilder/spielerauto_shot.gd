@@ -74,7 +74,7 @@ func _shoot(s: Array) -> void:
 	await process_frame
 	await process_frame
 	var parts: Object = _car.get("parts")
-	var brake: Node3D = parts.get("brake_light")
+	var brake: Node3D = (parts.get("brake_lights") as Array)[0]
 	print(
 		(
 			"SPIELERAUTO %s bremslicht=%s speed=%.1f"

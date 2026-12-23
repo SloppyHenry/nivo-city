@@ -57,16 +57,25 @@ pub fn an_seine_wand(spec: RaumSpec, mut a: Value) -> Value {
     let Some(def) = kat::moebel_by_id(teil).filter(|d| d.montage == "wand") else {
         return a;
     };
+    let wert = |k: &str| a[k].as_f64().unwrap_or(0.0);
+    let wand = a["wand"].as_str().unwrap_or("");
+    let (x, z) = an_der_wand(def, spec, wand, wert("x"), wert("z"));
+    a["x"] = json!(x);
+    a["z"] = json!(z);
+    a
+}
+
+/// (`x`, `z`) moved onto `wand` of the room, for the wall piece `def`.
+pub fn an_der_wand(def: &MoebelDef, spec: RaumSpec, wand: &str, x: f64, z: f64) -> (f64, f64) {
     let abstand = (def.tiefe * 0.5 + WAND_ABSTAND).max(0.03);
     let (rx, rz) = (spec.breite * 0.5 - abstand, spec.tiefe * 0.5 - abstand);
-    match a["wand"].as_str().unwrap_or("") {
-        "-x" => a["x"] = json!(-rx),
-        "+x" => a["x"] = json!(rx),
-        "-z" => a["z"] = json!(-rz),
-        "+z" => a["z"] = json!(rz),
-        _ => {}
+    match wand {
+        "-x" => (-rx, z),
+        "+x" => (rx, z),
+        "-z" => (x, -rz),
+        "+z" => (x, rz),
+        _ => (x, z),
     }
-    a
 }
 
 /// Side, turn and spot on the wall nearest to (`x`, `z`).

@@ -112,9 +112,7 @@ func close() -> void:
 	var room := ctx.room
 	if room != null:
 		room.set_ceiling_visible(true)
-		HomeFurnishing.preview_surfaces(
-			room, str(ctx.state.get("wand", "")), str(ctx.state.get("boden", ""))
-		)
+		HomeFurnishing.preview_surfaces(room, ctx.state)
 		HomeWallCut.restore(room, ctx.room_h)
 	if _avatar != null:
 		if _avatar.body != null:

@@ -148,6 +148,9 @@ static func apply(
 	var manual_footprints: Array[PackedVector2Array] = []
 	for m: GlbPlacement in manual:
 		manual_footprints.append(m.footprint)
+		var key := m.group + "/" + m.model
+		if NightlifeModels.TERRACE_M.has(key):  # its terrace stays free as well
+			manual_footprints.append(footprint_of(m.transform, NightlifeModels.lot(key)))
 	var out: Array[GlbPlacement] = []
 	for a: GlbPlacement in auto:
 		if is_removed(a.footprint, removed):

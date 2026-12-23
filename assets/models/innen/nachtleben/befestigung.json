@@ -1,0 +1,597 @@
+{
+ "hinweis": "ort_m und drehung im Raum des Faustknochens (Y oben, Meter der fertigen Figur); Halter braucht Maßstab massstab/0,58 und Ort ort_m/0,58",
+ "clips": {
+  "barhocker_sitzen-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.4
+    }
+   ]
+  },
+  "barhocker_trinken": {
+   "dauer_s": 3.0,
+   "schleife": false,
+   "sitzt": true,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.4
+    }
+   ]
+  },
+  "anlehnen_theke-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "stehen_trinken-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.4
+    }
+   ]
+  },
+  "trinken": {
+   "dauer_s": 3.0,
+   "schleife": false,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.4,
+     "sichtbar_ab_s": 0.5,
+     "sichtbar_bis_s": 2.6
+    }
+   ]
+  },
+  "zapfen-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      0.722106,
+      0.013036,
+      0.013612
+     ],
+     "massstab": 1.4
+    }
+   ]
+  },
+  "cocktail_schuetteln-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_shaker",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.25
+    }
+   ]
+  },
+  "glas_polieren-loop": {
+   "dauer_s": 3.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      0.722106,
+      0.013036,
+      0.013612
+     ],
+     "massstab": 1.4
+    },
+    {
+     "teil": "hand_poliertuch",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.519824,
+      0.498608,
+      0.479357,
+      0.501388
+     ],
+     "massstab": 1.3
+    }
+   ]
+  },
+  "bedienen_kasse-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "billard_stossen": {
+   "dauer_s": 3.8,
+   "schleife": false,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_queue",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.663696,
+      0.268781,
+      0.243941,
+      0.654031
+     ],
+     "massstab": 1.0
+    }
+   ],
+   "treffer_s": 2.489
+  },
+  "billard_warten-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_queue",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.663696,
+      0.268781,
+      0.243941,
+      0.654031
+     ],
+     "massstab": 1.0
+    }
+   ]
+  },
+  "dart_werfen": {
+   "dauer_s": 2.0,
+   "schleife": false,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_dartpfeil",
+     "knochen": "Fist.R",
+     "ort_m": [
+      0.00031,
+      0.17505,
+      -0.06005
+     ],
+     "drehung_xyzw": [
+      0.013036,
+      0.013612,
+      0.691526,
+      0.722106
+     ],
+     "massstab": 1.7,
+     "sichtbar_ab_s": 0.2,
+     "sichtbar_bis_s": 1.22
+    }
+   ],
+   "abwurf_s": 1.22
+  },
+  "dj_auflegen-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "singen_mikro-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "schlagzeug_spielen-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": [
+    {
+     "teil": "hand_trommelstock",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.682432,
+      -0.210756,
+      -0.185168,
+      0.674968
+     ],
+     "massstab": 1.15
+    },
+    {
+     "teil": "hand_trommelstock",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.682432,
+      0.210756,
+      0.185168,
+      0.674968
+     ],
+     "massstab": 1.15
+    }
+   ]
+  },
+  "keyboard_spielen-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": []
+  },
+  "gitarre_spielen-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "shisha_rauchen-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": [
+    {
+     "teil": "hand_shishaschlauch",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.519824,
+      0.498608,
+      0.479357,
+      0.501388
+     ],
+     "massstab": 1.3
+    }
+   ]
+  },
+  "rauchen-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_zigarette",
+     "knochen": "Fist.R",
+     "ort_m": [
+      0.00257,
+      0.17505,
+      -0.0001
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.6
+    }
+   ]
+  },
+  "sonnenliege-loop": {
+   "dauer_s": 8.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": []
+  },
+  "sitzen-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": []
+  },
+  "sofa_sitzen-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": []
+  },
+  "essen-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": [
+    {
+     "teil": "hand_gabel",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.519824,
+      0.498608,
+      0.479357,
+      0.501388
+     ],
+     "massstab": 1.3
+    }
+   ]
+  },
+  "tuersteher-loop": {
+   "dauer_s": 8.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "einlass_abtasten": {
+   "dauer_s": 3.5,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "gast_abtasten": {
+   "dauer_s": 3.5,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "musikbox_waehlen": {
+   "dauer_s": 3.0,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen_techno-loop": {
+   "dauer_s": 3.733,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen_paar_a-loop": {
+   "dauer_s": 2.667,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen_paar_b-loop": {
+   "dauer_s": 2.667,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen-loop": {
+   "dauer_s": 1.333,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen_2-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "tanzen_3-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "reden-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "warten-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "klatschen-loop": {
+   "dauer_s": 2.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "jubeln": {
+   "dauer_s": 2.2,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "winken": {
+   "dauer_s": 2.2,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "servieren-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_tablett",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00302,
+      0.10512,
+      -0.06793
+     ],
+     "drehung_xyzw": [
+      -0.001966,
+      0.706528,
+      -0.707104,
+      0.028614
+     ],
+     "massstab": 1.0
+    },
+    {
+     "teil": "hand_bierglas",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.4,
+     "sichtbar_ab_s": 1.0,
+     "sichtbar_bis_s": 2.4
+    }
+   ]
+  },
+  "handy-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_handy",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00302,
+      0.10512,
+      -0.06793
+     ],
+     "drehung_xyzw": [
+      -0.001966,
+      0.706528,
+      -0.707104,
+      0.028614
+     ],
+     "massstab": 1.2
+    }
+   ]
+  },
+  "tippen-loop": {
+   "dauer_s": 3.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "frittieren-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "zeigen": {
+   "dauer_s": 1.8,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  },
+  "tasche_greifen": {
+   "dauer_s": 2.0,
+   "schleife": false,
+   "sitzt": false,
+   "teile": []
+  }
+ }
+}

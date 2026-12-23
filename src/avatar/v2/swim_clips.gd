@@ -1,10 +1,13 @@
 @tool
 class_name SwimClips
 extends RefCounted
-## Swimming and diving clips of the NivopixelV2 figures: one GLB on the base body, its tracks
+## Swimming and diving clips of the NivopixelV2 figures: GLBs on the base body, their tracks
 ## rewritten to the skeleton path of the body that gets them ([V2Rig]).
 
-const GLB := "res://assets/models/nivopixelv2/clips/schwimmclips.glb"
+const GLBS: Array[String] = [
+	"res://assets/models/nivopixelv2/clips/schwimmclips.glb",
+	"res://assets/models/nivopixelv2/clips/tauchclips.glb",
+]
 const CRAWL := &"Swim_Crawl"
 const TREAD := &"Swim_Tread"
 const DIVE := &"Dive_Swim"
@@ -12,8 +15,18 @@ const DOWN := &"Dive_Down"
 const UP := &"Dive_Up"
 const CLIMB := &"Climb_Out"
 const WADE := &"Wade_Walk"
-const LOOPS: Array[StringName] = [CRAWL, TREAD, DIVE, WADE]
+const SCOOTER_DIVE := &"Scooter_Dive"
+const SCOOTER_SURFACE := &"Scooter_Surface"
+const SCOOTER_IDLE := &"Scooter_Idle"
+const LAMP_DIVE := &"Lamp_Dive"
+const LOOPS: Array[StringName] = [
+	CRAWL, TREAD, DIVE, WADE, SCOOTER_DIVE, SCOOTER_SURFACE, SCOOTER_IDLE, LAMP_DIVE
+]
 const ONCE: Array[StringName] = [DOWN, UP, CLIMB]
+## Clips of a swimming figure: fins on the feet, lamp or scooter in the hands ([DiveGear]).
+const WITH_GEAR: Array[StringName] = [
+	CRAWL, TREAD, DIVE, DOWN, UP, SCOOTER_DIVE, SCOOTER_SURFACE, SCOOTER_IDLE, LAMP_DIVE
+]
 
 static var _source: AnimationLibrary
 
@@ -40,12 +53,17 @@ static func add_to(lib: AnimationLibrary, ap: AnimationPlayer) -> void:
 static func _library() -> AnimationLibrary:
 	if _source != null:
 		return _source
-	var packed := load(GLB) as PackedScene
-	if packed == null:
-		return null
-	var scene := packed.instantiate()
-	var ap := scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if ap != null:
-		_source = ap.get_animation_library("")
-	scene.free()
+	var all := AnimationLibrary.new()
+	for file: String in GLBS:
+		var packed := load(file) as PackedScene
+		if packed == null:
+			return null
+		var scene := packed.instantiate()
+		var ap := scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var lib := ap.get_animation_library("") if ap != null else AnimationLibrary.new()
+		for n: StringName in lib.get_animation_list():
+			if LOOPS.has(n) or ONCE.has(n):
+				all.add_animation(n, lib.get_animation(n))
+		scene.free()
+	_source = all
 	return _source

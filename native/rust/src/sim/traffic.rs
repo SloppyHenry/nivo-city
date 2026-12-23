@@ -68,8 +68,10 @@ pub struct TrafficSim {
     pub stalls: Vec<super::traffic_events::Stall>,
     /// Ambulance and police on their way ([`super::traffic_services`]).
     pub services: super::traffic_services::Services,
+    /// Vehicles of buildings with bays ([`super::station_runs`]).
+    pub stations: super::station_runs::Stations,
     next_id: i64,
-    frame: u64,
+    pub(super) frame: u64,
     pub shifts: i64,
 }
 
@@ -99,6 +101,7 @@ impl TrafficSim {
             wrong_way: false,
             stalls: Vec::new(),
             services: Default::default(),
+            stations: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -138,12 +141,7 @@ impl TrafficSim {
             if let Some((d, true)) = fits {
                 let mut f = Follow::default();
                 f.update(&net, d.position(&net), d.piece, d.next_piece, d.s);
-                self.follow.push(f);
-                self.drivers.push(d);
-                self.moved.push(true);
-                self.wrecks.push(None);
-                self.damage.push(Damage::default());
-                self.builds.push(Default::default());
+                self.push_car(d, f);
                 out.push(self.rng.randi_range(0, colors - 1));
                 self.next_id += 1;
             }
@@ -160,27 +158,14 @@ impl TrafficSim {
         })
     }
 
-    /// Removes car `i` (a player takes it over); frees its turn path.
-    pub fn remove(&mut self, i: usize) {
-        let mut d = self.drivers.remove(i);
-        d.release_gate(&mut self.gate);
-        self.moved.remove(i);
-        self.follow.remove(i);
-        self.wrecks.remove(i);
-        self.damage.remove(i);
-        if i < self.signals.len() {
-            self.signals.remove(i);
-        }
-        self.builds.remove(i);
-    }
-
     /// `VehicleTraffic.step`. `levels` per car (if one is missing: full level), `extra` further
     /// obstacles (player and guest cars).
     pub fn step(&mut self, delta: f64, levels: &[u8], extra: &[[f32; 2]], now_ms: i64) {
         let net = self.net.clone();
         super::traffic_services::step(self, delta as f32);
-        let head: Vec<[f32; 2]> = self.drivers.iter().map(|d| d.heading(&net)).collect();
-        let wreck: Vec<bool> = self.wrecks.iter().map(Option::is_some).collect();
+        super::station_runs::step(self, delta as f32, extra);
+        let head = self.headings(&net);
+        let wreck: Vec<bool> = (0..self.drivers.len()).map(|i| self.off_lane(i)).collect();
         let pos = self.positions(&net);
         let scene = Scene {
             pos: &pos,
@@ -215,6 +200,7 @@ impl TrafficSim {
             &mut gaps,
         );
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
+        super::station_runs::gaps(self, &mut gaps);
         let mut w = World {
             net: &net,
             router: &self.router,
@@ -226,6 +212,9 @@ impl TrafficSim {
         };
         for (i, d) in self.drivers.iter_mut().enumerate() {
             let lvl = levels.get(i).copied().unwrap_or(FULL);
+            if wreck[i] && self.wrecks[i].is_none() {
+                continue; // between bay and lane, already moved
+            }
             let run = !(lvl == SLEEP || (lvl == COARSE && !tick)) && self.wrecks[i].is_none();
             self.moved[i] = run;
             if run {
@@ -246,16 +235,6 @@ impl TrafficSim {
         self.frame += 1;
     }
 
-    /// Centre per car as driven, or where a wreck lies.
-    pub(super) fn positions(&self, net: &LaneNet) -> Vec<[f32; 2]> {
-        (self.drivers.iter().enumerate())
-            .map(|(i, d)| match self.wrecks[i] {
-                Some(_) => self.pose(i).at,
-                None => d.position(net),
-            })
-            .collect()
-    }
-
     /// `LaneShift.run`: slowed-down cars change to a free neighbouring lane.
     fn lane_shift(&mut self, net: &LaneNet) -> i64 {
         let mut busy: HashMap<i32, Vec<f32>> = HashMap::new();
@@ -266,13 +245,14 @@ impl TrafficSim {
             }
         }
         let mut started = 0;
+        let off: Vec<bool> = (0..self.drivers.len()).map(|i| self.off_lane(i)).collect();
         let mut r = Route {
             router: &self.router,
             gate: &mut self.gate,
             rng: &mut self.rng,
         };
-        for (d, wreck) in self.drivers.iter_mut().zip(&self.wrecks) {
-            if wreck.is_some() || !d.wants_shift(net) {
+        for (d, off) in self.drivers.iter_mut().zip(off) {
+            if off || !d.wants_shift(net) {
                 continue;
             }
             let side = net.pieces[d.piece as usize].side;

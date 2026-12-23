@@ -45,7 +45,7 @@ fields:
 
 | Field | Meaning | Used by the generator |
 |---|---|---|
-| `type` | Street type: `autobahn` (HIGHWAY), `stadt_einspurig` (GRID/COLLECTOR/LANE), `stadt_mehrspurig` (MAIN/BOULEVARD, 2 lanes per direction), `auffahrt` (RAMP), `einbahn` (one-way) | classes yes; the type itself is informational |
+| `type` | Street type: `autobahn` (HIGHWAY), `stadt_einspurig` (MAIN/GRID/COLLECTOR/LANE), `stadt_mehrspurig` (BOULEVARD, 2 lanes per direction), `auffahrt` (RAMP), `einbahn` (one-way) | classes yes; the type itself is informational |
 | `oneway` | `forward` = drawing direction, `backward` = against it | no, reserved |
 | `tunnel`, `crossings` | Rail: tunnels, level crossings | no, reserved |
 | `{"op": "roundabout", "center": [x, z], "radius": r, "class": ...}` | Roundabout as its own element | no, reserved |

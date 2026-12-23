@@ -22,8 +22,7 @@ signal phone_shown(player_id: String, look: Dictionary)
 signal corrected(spot: Dictionary)
 ## Chat line from the server; empty [param from_name] = message from the server.
 signal chat_received(id: int, from_name: String, text: String)
-## The admin service deleted chat line [param id].
-signal chat_removed(id: int)
+signal chat_removed(id: int)  # the admin service deleted this chat line
 signal disconnected(reason: String)  # the network connection has ended; once
 ## Traffic state from the server ([TrafficCodec], Base64).
 signal traffic_received(data: String)
@@ -249,7 +248,10 @@ func _on_message(msg: Dictionary) -> void:
 		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
-		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, BoatMessage.LIST:
+		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, NightMessage.NACHT_STAND:
+			if str(msg["spieler_id"]) == state.player_id:
+				taxi_answered.emit(msg)
+		BoatMessage.LIST:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:

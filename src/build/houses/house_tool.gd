@@ -116,7 +116,7 @@ func _paint_here() -> bool:
 		return false
 	_stroke[b] = true
 	var q := quarter if not quarter.is_empty() else b.area_name
-	actions.fill_block_async(b, HouseCatalog.keys_of(q), _rng.randi(), q)
+	actions.fill_block_async(b, HouseCatalog.fill_keys(q), _rng.randi(), q)
 	return true
 
 
@@ -131,7 +131,7 @@ func _paint_strip() -> bool:
 			return false
 	_strips.append(c)
 	var q := quarter if not quarter.is_empty() else _quarter_or_default(s)
-	actions.fill_block_async(s, HouseCatalog.keys_of(q), _rng.randi())
+	actions.fill_block_async(s, HouseCatalog.fill_keys(q), _rng.randi())
 	return true
 
 
@@ -148,7 +148,7 @@ func _quarter_or_default(s: BlockFinder.Block) -> String:
 
 
 func _keys_for(b: BlockFinder.Block) -> Array[String]:
-	return HouseCatalog.keys_of(HouseBlocks.quarter_of(b, actions.map.districts))
+	return HouseCatalog.fill_keys(HouseBlocks.quarter_of(b, actions.map.districts))
 
 
 func _refresh() -> void:

@@ -2,7 +2,7 @@ class_name HomeEditorItems
 extends RefCounted
 ## Tools of the apartment editor rail and the catalog entries of their context bar:
 ## the furniture catalog from [HomeRules] sorted into Möbel, Deko & Pflanzen, Licht and
-## Türen & Fenster, plus wallpapers and floors. Favorites live in a small file of their own.
+## Türen & Fenster, plus wallpapers, floors and ceilings. Favorites live in a small file of their own.
 
 ## Rail entries: id, name, icon, group. Digits 1…9 follow this order.
 const TOOLS: Array = [
@@ -12,12 +12,13 @@ const TOOLS: Array = [
 	[&"licht", "Licht", &"bulb", 1],
 	[&"wand", "Wände", &"wall", 2],
 	[&"oeffnung", "Türen & Fenster", &"door", 2],
-	[&"flaeche", "Tapeten & Böden", &"floor", 2],
+	[&"flaeche", "Tapeten, Böden & Decken", &"floor", 2],
 	[&"pipette", "Pipette", &"pipette", 3],
 	[&"verkaufen", "Verkaufen", &"trash", 3],
 ]
 ## Tools that place catalog pieces.
 const PIECE_TOOLS: Array[StringName] = [&"moebel", &"deko", &"licht", &"oeffnung"]
+const SURFACE_KINDS := {"wand": "Tapeten", "boden": "Böden", "decke": "Decken"}
 const FAV := "Favoriten"
 ## Chip of the pieces lying in the own furniture storage.
 const OWNED := "Im Besitz"
@@ -108,7 +109,7 @@ static func items_for(tool: StringName) -> Array:
 			var s := raw as Dictionary
 			var sid := str(s["id"])
 			var spec: Array = HomeFurnishing.SURFACES.get(sid, [NeonPalette.STONE, 0.8])
-			var kind := "Tapeten" if str(s.get("art", "")) == "wand" else "Böden"
+			var kind := str(SURFACE_KINDS.get(str(s.get("art", "")), "Böden"))
 			(
 				out
 				. append(

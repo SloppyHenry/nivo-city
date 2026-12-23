@@ -12,6 +12,7 @@ use super::einrichtung::{
     MAX_MOEBEL, MAX_WAENDE, Stueck, WandSegment, WohnungStand, as_i64, lesen_stueck, lesen_wand,
     pruefen,
 };
+use super::einrichtung_flaechen as flaechen;
 use super::moebel_katalog::{self as kat, RaumSpec};
 use super::moebel_lager::{self as lager, Lager};
 
@@ -19,7 +20,8 @@ pub const MAX_BUCHUNGEN: usize = 24;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Buchung {
-    /// Uid of the piece, wall or break-through, or `"oberflaeche:wand"` / `"oberflaeche:boden"`.
+    /// Uid of the piece, wall or break-through, or `"oberflaeche:"` with the kind
+    /// (`wand`, `boden`, `decke`) or the area (`einrichtung_bereiche.rs`).
     pub ziel: String,
     /// `"kauf"`, `"verkauf"` or `"einlagern"` (pieces went into the storage).
     pub art: String,
@@ -34,12 +36,15 @@ pub struct Buchung {
     pub moebel: Vec<Stueck>,
     /// Sold wall.
     pub waende: Vec<WandSegment>,
+    /// The areas with a surface of their own before a deal that changed them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flaechen: Option<flaechen::Karte>,
 }
 
 /// Notes the deal of action `art` from the change `vorher` -> `stand`; `aus_lager`: the
 /// placed piece came from the storage.
 pub fn merken(
-    art: &str,
+    (art, aktion): (&str, &Value),
     vorher: &WohnungStand,
     stand: &mut WohnungStand,
     (kosten, erst): (i64, i64),
@@ -56,11 +61,8 @@ pub fn merken(
         }),
         "wand_bauen" => stand.waende.last().map(|w| kauf(&w.uid, kosten, "")),
         "wand_abreissen" => stand.abriss.last().map(|a| kauf(&a.uid, kosten, "")),
-        "oberflaeche" if stand.wand != vorher.wand => {
-            Some(kauf("oberflaeche:wand", kosten, &vorher.wand))
-        }
-        "oberflaeche" if stand.boden != vorher.boden => {
-            Some(kauf("oberflaeche:boden", kosten, &vorher.boden))
+        "oberflaeche" if flaechen::geaendert(vorher, stand) => {
+            flaechen::buchungsziel(vorher, aktion).map(|(ziel, alt)| kauf(&ziel, kosten, &alt))
         }
         "entfernen" => verkauf_moebel(vorher, stand, erst),
         "wand_entfernen" => vorher
@@ -73,7 +75,10 @@ pub fn merken(
             }),
         _ => None,
     };
-    if let Some(b) = b {
+    if let Some(mut b) = b {
+        if stand.flaechen != vorher.flaechen {
+            b.flaechen = Some(vorher.flaechen.clone());
+        }
         stand.buchungen.push(b);
         if stand.buchungen.len() > MAX_BUCHUNGEN {
             stand.buchungen.remove(0);
@@ -90,6 +95,7 @@ fn kauf(ziel: &str, betrag: i64, vorher: &str) -> Buchung {
         vorher: vorher.to_string(),
         moebel: Vec::new(),
         waende: Vec::new(),
+        flaechen: None,
     }
 }
 
@@ -159,15 +165,8 @@ fn kauf_zurueck(
     b: &Buchung,
     l: &mut Lager,
 ) -> Result<(i64, i64), &'static str> {
-    if let Some(art) = b.ziel.strip_prefix("oberflaeche:") {
-        let alt = kat::oberflaeche_by_id(&b.vorher)
-            .filter(|o| o.art == art)
-            .ok_or("Das lässt sich nicht mehr zurücknehmen")?;
-        if art == "wand" {
-            stand.wand = alt.id.to_string();
-        } else {
-            stand.boden = alt.id.to_string();
-        }
+    if let Some(ziel) = b.ziel.strip_prefix("oberflaeche:") {
+        flaechen::zurueck(stand, ziel, &b.vorher, b.flaechen.as_ref())?;
     } else if let Some(i) = stand.moebel.iter().position(|m| m.uid == b.ziel) {
         if stand.moebel.iter().any(|m| m.auf == b.ziel) {
             return Err("Erst die Sachen darauf wegnehmen");
@@ -211,6 +210,9 @@ fn verkauf_zurueck(
     }
     stand.moebel = neu;
     stand.waende.extend(b.waende.iter().cloned());
+    if let Some(f) = &b.flaechen {
+        stand.flaechen = f.clone();
+    }
     Ok((b.betrag, 0))
 }
 
@@ -247,6 +249,7 @@ fn lesen_eine(v: &Value) -> Option<Buchung> {
         vorher: text("vorher"),
         moebel: list("moebel").iter().filter_map(lesen_stueck).collect(),
         waende: list("waende").iter().filter_map(lesen_wand).collect(),
+        flaechen: v.get("flaechen").map(|f| flaechen::lesen(Some(f))),
     })
 }
 

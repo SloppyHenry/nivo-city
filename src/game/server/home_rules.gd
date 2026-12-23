@@ -18,6 +18,21 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", JSON.stringify(raw)))
 
 
+## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.
+static func rebuild_to(homes: Variant) -> int:
+	if not homes is Dictionary:
+		return 0
+	var old: Variant = (homes as Dictionary).get("eintraege")
+	if not old is Dictionary:
+		return 0
+	var fresh: Dictionary = sanitize(homes).get("eintraege", {})
+	for key: String in fresh:
+		var size := int((fresh[key] as Dictionary).get("masse", 1))
+		if size > int(((old as Dictionary)[key] as Dictionary).get("masse", 1)):
+			return size
+	return 0
+
+
 ## Full furniture, surface and color catalog `{moebel, oberflaechen, farben}`.
 static func catalog() -> Dictionary:
 	if not _catalog_cache.is_empty():
@@ -43,7 +58,7 @@ static func flat_room(
 
 
 ## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand, lager}`
-## (`lager`: the owner's furniture storage).
+## (`lager`: the owner's furniture storage) and, after a rebuild, `eingelagert`, `erstattung`.
 static func ensure(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -> Dictionary:
 	if not available():
 		return {"wohnungen": homes, "stand": {}}
@@ -81,6 +96,25 @@ static func check(stand: Dictionary, actions: Array, cash: int, store: Array = [
 	return _parse(
 		ClassDB.class_call_static(NATIVE, &"check", raw, acts, cash, JSON.stringify(store))
 	)
+
+
+## Rooms and walls of the home [param stand] that take a surface of their own:
+## `{raeume: [{nr, name, ebene, rects}], waende: [{key, raum, ebene, n, strecken}], etage}`.
+static func surface_areas(stand: Dictionary) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"surface_areas"):
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"surface_areas", JSON.stringify(stand)))
+
+
+## Sheets of kind [param kind] (`wand`, `boden`, `decke`) for the areas of [param stand] with a
+## surface of their own, cut from triangles in room coordinates: `{id: [corners, normals]}`.
+static func surface_sheets(
+	stand: Dictionary, kind: String, corners: PackedVector3Array, normals: PackedVector3Array
+) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"surface_sheets"):
+		return {}
+	var raw := JSON.stringify(stand)
+	return ClassDB.class_call_static(NATIVE, &"surface_sheets", raw, kind, corners, normals)
 
 
 ## Furniture in trade on the way [param way] (`geschaeft`, `online`, "" = all):

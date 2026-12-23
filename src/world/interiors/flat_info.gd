@@ -26,6 +26,9 @@ static func of(address: String, house_flats: Dictionary, my_id: String) -> Dicti
 		out["stand"] = str(d.get("stand", ""))
 		out["mieter"] = str(d.get("mieter", ""))
 		out["bis"] = int(d.get("bis", 0))
+		if d.has("preis"):
+			out["preis"] = int(d["preis"])
+			out["miete"] = int(d.get("miete", 0))
 	else:
 		out["wer"] = NPC
 	return out

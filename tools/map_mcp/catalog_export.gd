@@ -17,6 +17,7 @@ static func build() -> Dictionary:
 		"plants": _plants(),
 		"stops": StreetStops.KINDS.duplicate(),
 		"zones": MapZones.KINDS.duplicate(),
+		"zone_fill": {"styles": MapZones.DEFAULT_STYLE.duplicate(), "floor_m": MapZones.FLOOR_M},
 		"places": {"points": _point_places(), "areas": MapPlaces.AREA_KINDS.duplicate()},
 		"terrain":
 		{
@@ -27,10 +28,48 @@ static func build() -> Dictionary:
 			"max_cells": TerrainCodec.MAX_CELLS,
 			"margin": MapTemplates.MARGIN,
 		},
+		"soils": HeightField.SOIL_NAMES.duplicate(),
+		"works": WaterWorks.KINDS.duplicate(),
+		"options": _options(),
+		"growth": _growth(),
+		"furniture": _furniture(),
 		"landscape": _landscape(),
 		"templates": _templates(),
 		"limits": _limits(),
 		"check": _check(),
+	}
+
+
+## Map settings of the editor: time of day, weather and map border.
+static func _options() -> Dictionary:
+	return {
+		"hours": MapEnvironment.NIGHT_HOURS.duplicate(),
+		"speeds": MapEnvironment.SPEEDS.duplicate(),
+		"weather": [MapEnvironment.AUTO] + Array(WeatherSettings.SITUATIONS),
+		"seasons": Array(WeatherSettings.SEASONS),
+		"defaults": MapEnvironment.defaults(),
+		"edges": MapEdge.KINDS.slice(1),
+		"edge_width": [MapEdge.MIN_WIDTH, MapEdge.WIDTH, MapEdge.MAX_WIDTH],
+	}
+
+
+## Growth brush: kinds in the order of the native rules, their models and the mixes.
+static func _growth() -> Dictionary:
+	return {
+		"species": GrowthBrush.SPECIES.duplicate(true),
+		"mixes": GrowthBrush.MIXES.duplicate(true),
+		"seed": GrowthBrush.SEED,
+		"margin": GrowthBrush.MARGIN,
+	}
+
+
+## Where street furniture stands on the sidewalk ([StreetFurnitureSnap]).
+static func _furniture() -> Dictionary:
+	return {
+		"reach": StreetFurnitureSnap.REACH,
+		"curb_gap": StreetFurnitureSnap.CURB_GAP,
+		"min_walk": StreetFurnitureSnap.MIN_WALK,
+		"back_row": StreetFurnitureSnap.BACK_ROW.duplicate(),
 	}
 
 
@@ -79,23 +118,36 @@ static func _street_heights() -> Dictionary:
 	}
 
 
+## Models of [NightlifeModels] are listed apart (`by_hand`): what fills streets and zones draws
+## from `cities`, and they need a terrace, a corner or the bank.
 static func _buildings() -> Dictionary:
 	var cities := {}
 	var models := {}
+	for k: String in NightlifeModels.all():
+		models[k] = _model(k)
 	for city: String in HouseCatalog.cities():
 		var tabs := {}
 		for tab: String in HouseCatalog.tabs_in(city):
 			var keys: Array[String] = HouseCatalog.keys_in(city, tab)
+			keys = keys.filter(func(k: String) -> bool: return not NightlifeModels.TERRACE_M.has(k))
+			if keys.is_empty():
+				continue
 			keys.sort()
 			tabs[tab] = keys
 			for k: String in keys:
 				models[k] = _model(k)
 		cities[city] = tabs
-	return {"home": CityCatalog.HOME, "cities": cities, "models": models}
+	return {
+		"home": CityCatalog.HOME,
+		"cities": cities,
+		"by_hand": NightlifeModels.AREAS.duplicate(true),
+		"models": models,
+	}
 
 
 static func _model(key: String) -> Dictionary:
-	var r := BuildingAssets.rect(key)
+	var terrace := NightlifeModels.TERRACE_M.has(key)
+	var r := NightlifeModels.lot(key) if terrace else BuildingAssets.rect(key)
 	var height := 10.0
 	var m := BuildingMeta.entry(key)
 	if not m.is_empty():

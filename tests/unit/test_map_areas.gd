@@ -38,7 +38,7 @@ static func with_areas() -> MapData:
 func test_neontal_writes_byte_for_byte_as_before() -> void:
 	var raw := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join(MapData.FILE))
 	var now := JSON.parse_string(raw) as Dictionary
-	assert_eq(now["braucht"], ["liegeplatz", "orte"], "nur die Bootsliegeplätze sind neu")
+	assert_eq(now["braucht"], ["liegeplatz", "orte"], "Bootsliegeplätze und Pommesbude")
 	_writes_the_same(now, 3)
 	# The same map before it had berths: version 2 without the new keys.
 	var old := now.duplicate(true)
@@ -71,7 +71,7 @@ func test_new_keys_round_trip_without_loss() -> void:
 	assert_eq(_text(back), text, "zweimal geschrieben = gleiche Bytes")
 	assert_eq(back.zones.size(), 1)
 	assert_eq(str(back.zones[0]["stil"]), "ALTSTADT")
-	assert_eq(back.places.size(), 3)
+	assert_eq(back.places.size(), 4)
 	assert_eq(MapStarts.all(back).size(), 2)
 
 

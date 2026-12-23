@@ -149,6 +149,12 @@ static func _wire_flats(flats: InteriorFlats, client: GameClient) -> void:
 			if code == FlatDesk.ERR_FLAT:
 				flats.show_message(text)
 	)
+	# Single player has no chat for lines from the server ([method HomeMove.settle_rebuild]).
+	client.chat_received.connect(
+		func(_id: int, from_name: String, text: String) -> void:
+			if from_name.is_empty() and GameContext.net_mode == GameContext.Net.NONE:
+				flats.show_message(text)
+	)
 
 
 ## Esc / pad B in the editor (or its photo mode) does what the editor's own Esc does.

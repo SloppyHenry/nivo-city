@@ -13,6 +13,8 @@ signal adoption_requested(shop_id: String)
 const REACH := 2.5
 ## Largest height difference (m) between the figure and a shop door it can use.
 const MAX_DY := 2.5
+## Shop kinds at the counter of a pub or club: no menu, but the bar card ([NightOrder]).
+const COUNTERS: PackedStringArray = ["bar", "club"]
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
 ## Node of the pet panel in the HUD (pets package), opened by the adoption dock.
 const PET_PANEL := ^"Tierpanel"
@@ -52,7 +54,7 @@ func setup(
 
 
 func _prompt_verb() -> String:
-	if _ui != null or _furniture != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty() or not counter().is_empty():
 		return ""
 	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
 
@@ -62,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui != null or _furniture != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty() or not counter().is_empty():
 		return
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
@@ -92,6 +94,30 @@ static func pick(sites: Array, at: Vector3) -> Dictionary:
 	return best
 
 
+## The counter of a pub or club in reach; {} if none.
+func counter() -> Dictionary:
+	return _site if str(_site.get("art", "")) in COUNTERS else {}
+
+
+## The kind [param id] with the server's prices.
+func priced(id: String) -> Dictionary:
+	var settings: Dictionary = client.state.life.get("laeden", {})
+	for k: Variant in ShopRules.catalog(
+		int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
+	):
+		if k is Dictionary and str(k["id"]) == id:
+			return k
+	return kinds.get(id, {})
+
+
+## How far (m) the player is from the shop in reach; INF without one.
+func distance() -> float:
+	if _site.is_empty() or modes.avatar == null:
+		return INF
+	var at := modes.avatar.position
+	return Vector2(float(_site["x"]) - at.x, float(_site["z"]) - at.z).length()
+
+
 func _kind() -> Dictionary:
 	return kinds.get(str(_site.get("art", "")), {})
 
@@ -105,20 +131,18 @@ func _open() -> void:
 		return
 	# Prices and the switch as the server sets them (`leben.laeden`, [ShopSettings]).
 	var settings: Dictionary = client.state.life.get("laeden", {})
-	var percent := int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
 	var kind := _kind()
 	if str(kind["id"]) == ShopRules.FURNITURE:
 		_furniture = FurnitureCounter.open(self, settings)
 		return
-	for k: Variant in ShopRules.catalog(percent):
-		if k is Dictionary and str(k["id"]) == str(kind["id"]):
-			kind = k
+	kind = priced(str(kind["id"]))
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)
 	_ui.cart_buy_requested.connect(_buy_cart)
 	_ui.closed.connect(close_menu)
 	_ui.adoption_requested.connect(_adopt)
+	_ui.worn = client.state.avatar.get("accessoires", [])
 	_ui.open(kind, client.state.cash, client.state.life)
 	freeze(true)
 	if not bool(settings.get("an", true)):
@@ -196,11 +220,13 @@ func _adopt() -> void:
 func _on_state(state: ClientState) -> void:
 	if _ui == null:
 		return
+	var ware := _ui.ware_by_id(str(_pending.get("ware", "")))
+	var had := _ui.owns(ware)
+	_ui.worn = state.avatar.get("accessoires", [])
 	_ui.refresh(state.cash, state.life)
 	if _pending.is_empty():
 		return
-	var count := int(_pending["menge"])
-	_ui.toast("Gekauft: %s%s" % ["" if count == 1 else "%d × " % count, _pending["name"]], true)
+	_ui.toast(_ui.done_text(ware, int(_pending["menge"]), had), true)
 	sounds.play(ShopSounds.CLUNK if _is_vending() else ShopSounds.TILL)
 	_pending = {}
 	_next_cart()

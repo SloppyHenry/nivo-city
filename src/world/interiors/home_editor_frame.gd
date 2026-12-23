@@ -128,6 +128,8 @@ static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 
 
 static func _picture(it: Dictionary) -> Control:
+	if HomeSurfaceLook.has(str(it.get("key", ""))):
+		return _surface_picture(str(it["key"]))
 	if it.has("swatch"):
 		var sw := ColorRect.new()
 		sw.color = it["swatch"] as Color
@@ -138,6 +140,18 @@ static func _picture(it: Dictionary) -> Control:
 	pic.texture = BuildDockItems.tex(it)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
+
+
+## A piece of the wallpaper or floor as it looks in the room.
+static func _surface_picture(key: String) -> TextureRect:
+	var pic := TextureRect.new()
+	pic.texture = HomeSurfaceLook.texture(key)
+	pic.self_modulate = HomeSurfaceLook.tint(key)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return pic
