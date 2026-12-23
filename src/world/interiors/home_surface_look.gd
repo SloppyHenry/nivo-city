@@ -1,6 +1,6 @@
 class_name HomeSurfaceLook
 extends RefCounted
-## Pixel textures of the wallpapers and floors in [HomeFurnishing]: which tile a preset
+## Pixel textures of the wallpapers, floors and ceilings in [HomeFurnishing]: which tile a preset
 ## shows and how strongly. Presets without an entry stay plain colours.
 
 const DIR := "res://assets/textures/home_surfaces/%s_%s.png"
@@ -18,7 +18,15 @@ const LOOKS: Dictionary = {
 	"boden_beton": ["beton_hell", 1.6, 0.6, 0.4, 0.6],
 	"boden_fliese": ["fliese_schachbrett", 1.6, 0.6, 0.4, 0.66],
 	"boden_teppich": ["teppich_creme", 1.6, 0.5, 0.5, 0.62],
+	"decke_weiss": ["wand_warmweiss", 1.6, 0.5, 0.3, 0.75],
+	"decke_beton": ["beton_hell", 1.6, 0.6, 0.4, 0.6],
+	"decke_holz": ["decke_holz", 1.6, 0.8, 0.5, 0.7],
+	"decke_kassette": ["kassettenwand_creme", 1.6, 0.8, 0.6, 0.72],
+	"decke_nacht": ["tapete_sterne_nacht", 1.6, 1.0, 0.2, 1.0],
 }
+
+## The ceiling as the home was built.
+const PLAIN_CEILING := "decke_putz"
 
 ## Rugs whose model is one plain sheet -> its material that gets the carpet weave.
 const RUGS: Dictionary = {"teppich_billig": "vx_44566a"}
@@ -37,6 +45,11 @@ static func has(preset_id: String) -> bool:
 ## Painted texture of [param preset_id] (editor card, room).
 static func texture(preset_id: String) -> Texture2D:
 	return texture_of(LOOKS[preset_id][0], "albedo")
+
+
+## Tile edge of [param preset_id] (m).
+static func tile(preset_id: String) -> float:
+	return float(LOOKS[preset_id][1])
 
 
 static func tint(preset_id: String) -> Color:

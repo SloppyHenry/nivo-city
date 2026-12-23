@@ -34,8 +34,10 @@ pub fn blaetter(stand: &WohnungStand, art: &str, netz: &Blatt) -> BTreeMap<Strin
     let b = bereiche(stand);
     for (dreieck, n) in netz
         .ecken
-        .chunks_exact(3)
-        .zip(netz.normalen.chunks_exact(3))
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .zip(netz.normalen.as_chunks::<3>().0)
     {
         let n = n[0];
         for (key, schnitt) in fenster(&b, art, dreieck, n) {

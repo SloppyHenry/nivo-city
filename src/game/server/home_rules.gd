@@ -83,6 +83,25 @@ static func check(stand: Dictionary, actions: Array, cash: int, store: Array = [
 	)
 
 
+## Rooms and walls of the home [param stand] that take a surface of their own:
+## `{raeume: [{nr, name, ebene, rects}], waende: [{key, raum, ebene, n, strecken}], etage}`.
+static func surface_areas(stand: Dictionary) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"surface_areas"):
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"surface_areas", JSON.stringify(stand)))
+
+
+## Sheets of kind [param kind] (`wand`, `boden`, `decke`) for the areas of [param stand] with a
+## surface of their own, cut from triangles in room coordinates: `{id: [corners, normals]}`.
+static func surface_sheets(
+	stand: Dictionary, kind: String, corners: PackedVector3Array, normals: PackedVector3Array
+) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"surface_sheets"):
+		return {}
+	var raw := JSON.stringify(stand)
+	return ClassDB.class_call_static(NATIVE, &"surface_sheets", raw, kind, corners, normals)
+
+
 ## Furniture in trade on the way [param way] (`geschaeft`, `online`, "" = all):
 ## `{angebote: [{teil, name, kategorie, untergruppe, stil, montage, preis, erloes, breite,
 ## tiefe, hoehe, weg, selten}], max_menge, farben}`.

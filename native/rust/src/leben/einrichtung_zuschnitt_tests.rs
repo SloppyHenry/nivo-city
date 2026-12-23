@@ -25,7 +25,7 @@ fn flaeche_netz(a: Punkt, u: Punkt, v: Punkt, n: Punkt) -> Blatt {
 }
 
 fn groesse(b: &Blatt) -> f64 {
-    b.ecken.chunks_exact(3).map(flaeche).sum()
+    b.ecken.as_chunks::<3>().0.iter().map(|d| flaeche(d)).sum()
 }
 
 #[test]
