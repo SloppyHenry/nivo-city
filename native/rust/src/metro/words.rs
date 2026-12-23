@@ -204,6 +204,17 @@ fn of_track(doc: &Doc, f: &Finding, w: Make) -> Words {
     }
 }
 
+fn headway(doc: &Doc, f: &Finding) -> String {
+    let now = doc.services.iter().find(|l| l.id == f.id);
+    let now = n(now.map_or(0.0, |l| l.headway), 0);
+    let name = line(doc, f.id);
+    let next = match f.value {
+        v if v > 0.0 => format!(", ab {} s passt es", n(v, 0)),
+        _ => String::new(),
+    };
+    format!("{name}: Bei {now} s Takt kommen sich Züge zu nahe{next}.")
+}
+
 fn of_line(doc: &Doc, f: &Finding, w: Make) -> Words {
     let name = line(doc, f.id);
     match f.kind {
@@ -234,15 +245,7 @@ fn of_line(doc: &Doc, f: &Finding, w: Make) -> Words {
             ),
             "Weniger Wagen oder längere Bahnhöfe.",
         ),
-        Kind::Headway => w(
-            "ubahn_takt",
-            true,
-            format!(
-                "{name}: Bei {} s Takt kommen sich Züge zu nahe.",
-                n(f.value, 0)
-            ),
-            "Größeren Takt wählen.",
-        ),
+        Kind::Headway => w("ubahn_takt", true, headway(doc, f), "Größeren Takt wählen."),
         Kind::Switch => w(
             "ubahn_gleiswechsel",
             false,

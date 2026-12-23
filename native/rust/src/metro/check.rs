@@ -47,7 +47,7 @@ pub enum Kind {
     Turn = 11,
     /// Train longer than the platform; value = its length.
     LongTrain = 12,
-    /// Trains come too close to each other; value = headway.
+    /// Trains come too close to each other; value = next headway in s that works, 0 = none.
     Headway = 13,
     /// Curve where trains change lanes; value = radius.
     Switch = 14,
