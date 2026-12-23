@@ -69,6 +69,8 @@ func test_neontal_boats_are_ready() -> void:
 	(Engine.get_main_loop() as SceneTree).root.add_child(city)
 	city.build(MapSource.NEONTAL_DIR, func() -> float: return 12.0)
 	var map := MapStore.load_map(MapSource.NEONTAL_DIR)
+	# The test runner has no running tree: the ground never gets its _ready with the water.
+	WaterQuery.use_city(WorldGround.load_map(WorldGround.MAP), WorldGround.MIN_RIVER)
 	var core := ServerCore.new()
 	BoatDesk.share(core, map, city.life)
 	assert_true(map.places.size() >= 6)
@@ -80,7 +82,7 @@ func test_neontal_boats_are_ready() -> void:
 		probe.place(Vector2(at.x, at.y), at.z)
 		assert_eq(probe.exit_spot(Vector2(0.35, 0.3)).z, 1.0, "Ausstieg an Land: Boot %d" % nr)
 	MapSource.reset()
-	WaterQuery.use_field(null)
+	WaterQuery.reset()
 	city.free()
 
 
