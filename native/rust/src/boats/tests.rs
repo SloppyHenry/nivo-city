@@ -5,6 +5,7 @@ use super::*;
 use crate::solid::grid::{Figure, Solids};
 use crate::water::query::Scene;
 use crate::water::query::city::{City, CityLake, CityRiver};
+use std::f32::consts::{FRAC_PI_2, FRAC_PI_6};
 
 const DT: f32 = 1.0 / 60.0;
 const LEVEL: f32 = -0.2;
@@ -13,6 +14,12 @@ const FIGURE: Figure = Figure {
     thing: 0.3,
 };
 
+fn with_city(city: City) -> Scene {
+    let mut scene = Scene::default();
+    let _ = std::mem::replace(&mut scene.city, city);
+    scene
+}
+
 /// A river 60 m wide along x with flow towards +x; its bank at z = ±30 is flat land.
 fn river() -> Scene {
     let r = CityRiver {
@@ -20,20 +27,14 @@ fn river() -> Scene {
         half: 30.0,
         depth: 3.0,
     };
-    Scene {
-        city: City::new(vec![r], vec![], LEVEL, -0.38),
-        ..Scene::default()
-    }
+    with_city(City::new(vec![r], vec![], LEVEL, -0.38))
 }
 
 /// Still water, 400 m square.
 fn lake() -> Scene {
     let s = 200.0;
     let l = CityLake::new(vec![(-s, -s), (s, -s), (s, s), (-s, s)], 4.0);
-    Scene {
-        city: City::new(vec![], vec![l], LEVEL, -0.38),
-        ..Scene::default()
-    }
+    with_city(City::new(vec![], vec![l], LEVEL, -0.38))
 }
 
 struct World {
@@ -172,7 +173,7 @@ fn flow_takes_the_boat_along() {
 fn no_throttle_or_angle_gets_a_boat_ashore() {
     let w = World::of(river());
     for k in 0..12 {
-        let mut b = at(0.0, 0.0, k as f32 * 0.5236);
+        let mut b = at(0.0, 0.0, k as f32 * FRAC_PI_6);
         w.run(&mut b, 14.0, 1.0, if k % 3 == 0 { 0.4 } else { 0.0 });
         assert!(b.at[1].abs() < 30.0);
     }
@@ -200,7 +201,7 @@ fn stops_at_a_pier_and_at_another_boat() {
     let hard = w.run(&mut b, 10.0, 1.0, 0.0);
     assert!(hard > 2.0 && b.at[1] < 26.5, "pier stops it: {:?}", b.at);
     w.solids = Solids::default();
-    w.boats = vec![[0.0, 30.0, 1.5708]];
+    w.boats = vec![[0.0, 30.0, FRAC_PI_2]];
     let mut b = at(0.0, 0.0, 0.0);
     w.run(&mut b, 10.0, 1.0, 0.0);
     assert!(b.at[1] < 30.0 - HALF[0] - HALF[1] + 0.1, "{:?}", b.at);
@@ -256,7 +257,7 @@ fn falls() -> Scene {
 #[test]
 fn the_edge_of_a_waterfall_is_a_limit() {
     let w = World::of(falls());
-    for (x, yaw) in [(-60.0, 1.5708), (60.0, -1.5708)] {
+    for (x, yaw) in [(-60.0, FRAC_PI_2), (60.0, -FRAC_PI_2)] {
         let mut b = at(x, 0.0, yaw);
         w.run(&mut b, 15.0, 1.0, 0.0);
         assert!(b.at[0] * x > 0.0, "stays on its side: {:?}", b.at);
@@ -266,7 +267,7 @@ fn the_edge_of_a_waterfall_is_a_limit() {
 #[test]
 fn gets_out_on_land_in_reach_else_into_the_water() {
     let mut w = World::of(river());
-    let bank = at(0.0, 25.3, 1.5708);
+    let bank = at(0.0, 25.3, FRAC_PI_2);
     assert!(w.around().fits(bank.at, bank.yaw), "lies at the bank");
     let (p, land) = exit::spot(&w.water, Some(&w.solids), bank.at, bank.yaw, FIGURE);
     assert!(land && p[1] > 26.0, "{p:?}");
@@ -300,7 +301,7 @@ impl Fleet {
 
 fn fleet() -> Fleet {
     let mut f = Fleet::default();
-    f.moor(&[[0.0, 20.0, 1.5708], [40.0, 20.0, 1.5708]]);
+    f.moor(&[[0.0, 20.0, FRAC_PI_2], [40.0, 20.0, FRAC_PI_2]]);
     f
 }
 
@@ -327,7 +328,7 @@ fn server_wants_water_all_the_way() {
     assert_eq!(f.boats[0].at, [2.0, 18.0], "stays at the last good place");
     assert_eq!(f.drive(&w, "a", [40.0, 20.0], 1.5), Err(fleet::BLOCKED));
     let (w, mut f) = (falls(), Fleet::default());
-    f.moor(&[[-20.0, 0.0, 1.5708]]);
+    f.moor(&[[-20.0, 0.0, FRAC_PI_2]]);
     f.board("a", 0, [-20.0, 0.0]).unwrap();
     assert_eq!(f.drive(&w, "a", [12.0, 0.0], 1.5), Err(fleet::NO_WATER));
 }
@@ -354,7 +355,7 @@ fn an_abandoned_boat_returns_to_its_free_berth() {
     f.drive(&w, "a", [0.0, -10.0], 0.0).unwrap();
     f.leave("a", 0.0);
     f.board("b", 1, [40.0, 23.0]).unwrap();
-    f.drive(&w, "b", [0.0, 20.0], 1.5708).unwrap();
+    f.drive(&w, "b", [0.0, 20.0], FRAC_PI_2).unwrap();
     f.leave("b", later);
     assert!(!f.tick(later + 2.0, &[]));
 }

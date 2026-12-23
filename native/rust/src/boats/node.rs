@@ -118,9 +118,8 @@ impl BoatNative {
                 .sin()
                 .atan2((yaw - self.boat.yaw).cos())
                 / dt;
-            for i in 0..2 {
-                let goal = if jump { 0.0 } else { to[i] };
-                self.boat.vel[i] += (goal - self.boat.vel[i]) * k;
+            for (v, to) in self.boat.vel.iter_mut().zip(to) {
+                *v += (if jump { 0.0 } else { to } - *v) * k;
             }
             self.boat.spin += (if jump { 0.0 } else { turn } - self.boat.spin) * k;
         }
