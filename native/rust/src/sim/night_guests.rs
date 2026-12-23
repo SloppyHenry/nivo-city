@@ -280,10 +280,10 @@ mod tests {
     fn a_taken_stand_is_free_for_the_player_and_a_pair_stops() {
         let m = "nachtleben/techno_club";
         let stands = night_stands::of(m);
-        for i in 0..stands.len() {
+        for (i, stand) in stands.iter().enumerate() {
             let list = guests(m, 9, at(200.0), &[i]);
             assert!(list.iter().all(|g| g.stand != i));
-            if stands[i].role == Role::PairA {
+            if stand.role == Role::PairA {
                 assert!(list.iter().all(|g| g.stand != i + 1));
             }
         }

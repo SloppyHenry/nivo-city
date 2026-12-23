@@ -1,7 +1,14 @@
 class_name ItemThumb
 extends Control
-## Procedural neon-art thumbnails for inventory items, hotbar slots and shop goods.
+## Thumbnails for inventory items, hotbar slots, shop goods and vehicles: the rendered picture
+## of the thing if there is one, otherwise simple neon art.
 ## Uses exclusively [NeonPalette] colors so every item matches Nivo City's look.
+
+const IMAGES := "res://assets/textures/item_thumbs/%s.png"
+## All records share one picture.
+const VINYL_IMAGE := "schallplatte"
+
+static var _images: Dictionary = {}
 
 var item_id := ""
 var item_kind := ""
@@ -12,12 +19,23 @@ func _init(id: String = "", kind: String = "", side: float = 24.0) -> void:
 	item_kind = kind
 	custom_minimum_size = Vector2(side, side)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func set_item(id: String, kind: String = "") -> void:
 	item_id = id
 	item_kind = kind
 	queue_redraw()
+
+
+## Picture of item, garment or vehicle [param id]; null if there is none.
+static func image_of(id: String) -> Texture2D:
+	var file := VINYL_IMAGE if id.begins_with("platte_") else id
+	if not _images.has(file):
+		var path := IMAGES % file
+		var found := not file.is_empty() and ResourceLoader.exists(path)
+		_images[file] = load(path) if found else null
+	return _images[file] as Texture2D
 
 
 static func category_of(id: String, art: String = "") -> String:
@@ -86,6 +104,10 @@ func _draw() -> void:
 	var cat := category_of(item_id, item_kind)
 	var accent := category_color(cat)
 	draw_circle(o + Vector2(s, s) * 0.5, s * 0.44, Color(accent, 0.14))
+	var image := image_of(item_id)
+	if image != null:
+		draw_texture_rect(image, Rect2(o, Vector2(s, s)), false)
+		return
 	match item_id:
 		"currywurst":
 			_r(o, s, Vector4(0.14, 0.56, 0.72, 0.22), NeonPalette.MOON)
