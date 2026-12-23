@@ -29,6 +29,30 @@ fn cross(c: &mut Client) {
 }
 
 #[test]
+fn roundabout_takes_streets_with_heights_that_lie_flat() {
+    let mut c = open("flat");
+    for (p, h) in [
+        (
+            [[-300, 0], [100, 0], [200, 0], [300, 0]],
+            json!([0, 0, 6, 6]),
+        ),
+        (
+            [[0, -300], [0, -200], [0, -100], [0, 300]],
+            json!([0, 0, 0, 0]),
+        ),
+    ] {
+        c.ok(
+            "street_add",
+            json!({"map": M, "points": p, "heights": h, "class": "MAIN"}),
+        );
+    }
+    let r = c.ok("roundabout_add", json!({"map": M, "x": 0, "z": 0}));
+    assert_eq!(r["arms"], 4, "{r}");
+    let e = c.err("roundabout_add", json!({"map": M, "x": 200, "z": 0}));
+    assert!(e.contains("no street on the ground"), "{e}");
+}
+
+#[test]
 fn rows_follow_the_flat_part_of_a_raised_street() {
     let mut c = open("runs");
     c.ok(

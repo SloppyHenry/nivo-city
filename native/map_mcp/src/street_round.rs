@@ -8,7 +8,7 @@ use crate::map::Map;
 use crate::sculpt::{for_cells, refit_streets};
 use crate::street_add::Added;
 use crate::street_split::split;
-use crate::streets::{id, node_index, num, polyline, r2, remove};
+use crate::streets::{id, node_index, num, on_ground, polyline, r2, remove};
 use serde_json::{Value, json};
 
 /// Ground around the roundabout blends back to the hillside over this width (m).
@@ -25,10 +25,11 @@ pub fn add(map: &mut Map, c: P, r: f32, name: &str) -> Result<Value, String> {
         }
     }
     let near = |q: &[P; 4]| geo::inside(q, c) || geo::poly_near_seg(q, c, c, r + 4.0);
-    let houses = house_polys(map).iter().filter(|(_, q)| near(q)).count();
-    if houses > 0 {
+    let all = house_polys(map);
+    let way: Vec<usize> = (0..all.len()).filter(|i| near(&all[*i].1)).collect();
+    if !way.is_empty() {
         return Err(format!(
-            "{houses} houses stand in the way; remove them first"
+            "houses {way:?} (index) stand in the way; move or remove them first"
         ));
     }
     let mut out = Added::default();
@@ -96,9 +97,12 @@ fn rim_cuts(map: &Map, c: P, r: f32) -> Result<Vec<(i64, Cuts)>, String> {
         if !touches {
             continue;
         }
-        let hand = s.get("profil_hand").and_then(Value::as_bool) == Some(true);
-        if s["kind"] != json!("strasse") || s.get("bauart").is_some() || hand {
-            return Err("only streets on the ground can meet in a roundabout".into());
+        if s["kind"] != json!("strasse") || s.get("bauart").is_some() || !flat(map, s, &line, c, r)
+        {
+            let sid = id(s).unwrap_or(-1);
+            return Err(format!(
+                "segment {sid} is no street on the ground there; only those can meet in a roundabout"
+            ));
         }
         let mut cuts = Vec::new();
         let mut run = 0.0;
@@ -112,6 +116,16 @@ fn rim_cuts(map: &Map, c: P, r: f32) -> Result<Vec<(i64, Cuts)>, String> {
         all.push((id(s).ok_or("segment without id")?, cuts));
     }
     Ok(all)
+}
+
+/// true if the street lies on the ground wherever it is within the roundabout.
+fn flat(map: &Map, s: &Value, line: &[P], c: P, r: f32) -> bool {
+    let n = (geo::length(line) / 2.0).ceil() as usize;
+    (0..=n).all(|k| {
+        let at = k as f32 * 2.0;
+        let (p, _) = geo::at(line, at);
+        geo::dist(p, c) > r + 2.0 || on_ground(map, s, at.min(geo::length(line)), p)
+    })
 }
 
 /// Parameters 0..1 where a-b crosses the circle.

@@ -31,7 +31,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "roundabout_add",
-            "Turn a junction into a roundabout: the streets end at the rim and traffic circles one way. Needs at least two streets on the ground and no houses inside. Draw all streets through the junction first; 'arms' in the answer counts the joined ones. Traffic lights need no tool: the game puts them on larger junctions by itself.",
+            "Turn a junction into a roundabout: the streets end at the rim and traffic circles one way. Needs at least two streets on the ground and no houses inside. Build it before filling districts with houses. Draw all streets through the junction first; 'arms' in the answer counts the joined ones. Traffic lights need no tool: the game puts them on larger junctions by itself.",
             json!({"map": p_map(), "x": p_num("Centre x."), "z": p_num("Centre z."), "radius": p_num("m (12-24, default 16)."), "name": p_str("Name of the square.")}),
             &["map", "x", "z"],
         ),

@@ -59,7 +59,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_preview",
-            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, stops blue, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
+            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, roundabouts and squares lilac, car parks and other places magenta, stops blue, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
             json!({"map": p_map(), "size": {"type": "integer", "description": "Longest side in px (64-2048, default 768)."},
                 "area": p_box("Optional box (default whole map)."), "findings": {"type": "boolean", "description": "Mark check findings (default true)."}}),
             &["map"],

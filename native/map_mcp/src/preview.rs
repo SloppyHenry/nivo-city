@@ -207,6 +207,9 @@ pub fn render(map: &Map, box_: [f32; 4], max_px: usize, findings: Option<&[Findi
     for o in map.sub("gruen", "objekte") {
         img.dot([num(o, "x"), num(o, "z")], r, PLANT);
     }
+    for o in map.list("orte").iter().filter(|o| o.get("x").is_some()) {
+        img.dot([num(o, "x"), num(o, "z")], 2.5, AREA);
+    }
     for s in map.list("haltepunkte") {
         img.dot([num(s, "x"), num(s, "z")], 2.5, STOP);
     }

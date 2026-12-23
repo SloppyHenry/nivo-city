@@ -1,7 +1,8 @@
 extends RefCounted
 ## Part of map_live_run.gd: loads the map the AI built from disk, starts the game and drives
 ## with the W key from the player start over the bridge; then "Hier starten" (Shift+B) in
-## front of the roundabout and through it.
+## front of the roundabout and through it. The car only goes straight on: traffic in its way can
+## end a drive early.
 
 const STUCK := 30000
 
