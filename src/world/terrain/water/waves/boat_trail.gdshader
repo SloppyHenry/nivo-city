@@ -11,6 +11,18 @@ float trail_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(27.17, 113.91))) * 43758.5453);
 }
 
+// Smooth value noise, so flakes have soft round edges instead of square cells.
+float trail_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = trail_hash(i);
+	float b = trail_hash(i + vec2(1.0, 0.0));
+	float c = trail_hash(i + vec2(0.0, 1.0));
+	float d = trail_hash(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -19,10 +31,10 @@ void fragment() {
 	float across = abs(COLOR.r * 2.0 - 1.0);
 	float life = COLOR.g;
 	// Dense churn in the middle while young, flakes at the sides and when old.
-	float cover = life * (1.0 - across * across) * 0.85;
-	float n = trail_hash(floor(world.xz * 14.0)) * 0.6 + trail_hash(floor(world.xz * 4.0) + 3.7) * 0.4;
-	float flake = smoothstep(cover, cover - 0.08, n);
+	float cover = life * life * (1.0 - across * across) * 0.55;
+	float n = trail_noise(world.xz * 7.0) * 0.6 + trail_noise(world.xz * 2.0 + 3.7) * 0.4;
+	float flake = smoothstep(cover, cover - 0.12, n);
 	ALBEDO = foam;
 	EMISSION = foam * 0.18;
-	ALPHA = flake * (0.35 + 0.4 * life);
+	ALPHA = flake * (0.25 + 0.35 * life);
 }

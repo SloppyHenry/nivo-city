@@ -46,9 +46,10 @@ static func boats(t: SceneTree) -> void:
 	# Curve in the harbour basin.
 	m.call("put", BASIN + Vector2(0, 6), PI, 1)
 	await t.call("frames", 60)
-	_at = BASIN + Vector2(-8, -10)
+	var mid := _circle(BASIN, 9.0)
+	_at = mid + Vector2(9.0, 0)
 	_yaw = 0.0
-	await _run(t, boat, 4.0, 5.0, 0.5, "kurve")
+	await _run(t, boat, 4.0, 5.0, -4.0 / 9.0, "kurve")
 	t.process_frame.disconnect(_report)
 	t.call("field").set("focus_override", null)
 	boat.queue_free()
@@ -84,7 +85,21 @@ static func _lane(p: Vector2) -> Vector2:
 		var q := p + Vector2(-i * 0.5, 0)
 		var w := WaterQuery.at(Vector3(q.x, 0, q.y))
 		if w.wet() and w.level - w.bed > 1.2:
-			return q - Vector2(1.5, 0)
+			return q - Vector2(4.0, 0)
+	return p
+
+
+## Centre near [param p] of a circle of radius [param r] that lies wholly on deep water.
+static func _circle(p: Vector2, r: float) -> Vector2:
+	for k: int in 49:
+		var c := p + Vector2((k % 7 - 3) * 4.0, (k / 7 - 3) * 4.0)
+		var ok := true
+		for i: int in 16:
+			var q := c + Vector2.from_angle(i * TAU / 16.0) * (r + 3.0)
+			var w := WaterQuery.at(Vector3(q.x, 0, q.y))
+			ok = ok and w.wet() and w.level - w.bed > 1.0
+		if ok:
+			return c
 	return p
 
 
@@ -107,7 +122,7 @@ static func _run(
 		boat.rotation = Vector3(bob.x, atan2(-dir.x, -dir.y), bob.y)
 		_vel = Vector3(dir.x, 0, dir.y) * v
 		f.set("focus_override", _at)
-		var side := Vector3(dir.y, 0, -dir.x)
+		var side := Vector3(-dir.y, 0, dir.x)
 		var p := Vector3(_at.x, lv, _at.y)
 		await PART.look(t, p + side * 9.0 - Vector3(dir.x, 0, dir.y) * 6.0 + Vector3(0, 7, 0), p)
 	t.call(
@@ -119,7 +134,7 @@ static func _run(
 	await t.call("shot", "boot_%s_oben" % name, true)
 	var p2 := boat.position
 	var fwd := Vector3(sin(_yaw), 0, cos(_yaw))
-	var side2 := Vector3(fwd.z, 0, -fwd.x)
+	var side2 := Vector3(-fwd.z, 0, fwd.x)
 	var eye := p2 + side2 * 7.0 - fwd * 9.0
 	eye.y = WaterQuery.at(p2).level + 0.6
 	await PART.look(t, eye, p2 + fwd * 3.0, 2)
