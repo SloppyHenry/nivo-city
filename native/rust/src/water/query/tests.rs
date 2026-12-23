@@ -138,6 +138,51 @@ fn basin_and_quay_shape_the_ground() {
     assert!(!sc.sample(60.0, 20.0).wet());
 }
 
+/// A wall next to a river: the dredged strip up to it is water, the land behind it is not, and
+/// an ordinary bank stays dry right from the edge.
+#[test]
+fn water_reaches_up_to_a_wall_beside_the_river() {
+    let mut sc = Scene {
+        field: flat_field(1.0),
+        ..Default::default()
+    };
+    let r = |z: f32| RiverPoint {
+        x: 0.0,
+        z,
+        width: 24.0,
+        depth: 2.0,
+        level: 0.5,
+    };
+    sc.set_rivers(vec![vec![r(-200.0), r(200.0)]]);
+    sc.works.push(Work {
+        kind: shape::WALL,
+        crest: 2.0,
+        level: 0.5,
+        depth: 2.5,
+        side: -1.0,
+        open: vec![false; 2],
+        pts: vec![(14.0, -40.0), (14.0, 40.0)],
+    });
+    let strip = sc.sample(13.0, 0.0);
+    assert_eq!(strip.level, 0.5);
+    assert!((strip.depth() - 2.5).abs() < 1e-3, "{strip:?}");
+    assert!(!sc.sample(14.5, 0.0).wet(), "land behind the wall");
+    assert!(!sc.sample(12.5, 120.0).wet(), "bank without a wall");
+}
+
+#[test]
+fn lake_sheet_counts_where_the_ground_next_to_it_is_lower() {
+    let mut f = flat_field(2.0);
+    f.heights[32 * 64 + 33] = 0.0;
+    let mut sc = Scene {
+        field: f,
+        ..Default::default()
+    };
+    sc.lake_cells.insert(32 * 64 + 32, 1.5);
+    assert_eq!(sc.sample(12.0, 4.0).level, 1.5, "dip beside the lake cell");
+    assert!(!sc.sample(4.0, 14.0).wet(), "higher ground beside it");
+}
+
 #[test]
 fn many_lookups_are_fast() {
     let sc = city();

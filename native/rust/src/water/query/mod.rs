@@ -18,6 +18,10 @@ use std::collections::HashMap;
 const FLOW_PER_SLOPE: f32 = 40.0;
 const FLOW_BASE: f32 = 0.35;
 const FLOW_MAX: f32 = 2.0;
+/// The drawn band of a river reaches this many half widths from its line, under the banks
+/// (`WaterMesh.ACROSS`): where the ground there is dug out below the level, e.g. in front of a
+/// shore wall, the water shows and counts.
+const SPILL: f32 = 1.35;
 
 /// Water at a point. `level` is NAN on dry land; `bed` is always the ground there.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,14 +139,14 @@ impl Scene {
             };
         }
         let cell = self.field.cell_index(x, z);
-        if let Some(lv) = cell.and_then(|c| self.lake_cells.get(&c)) {
+        if let Some(lv) = self.lake_level(cell, bed) {
             return Sample {
-                level: *lv,
-                bed: bed.min(*lv),
+                level: lv,
+                bed: bed.min(lv),
                 flow: (0.0, 0.0),
             };
         }
-        if let Some((lv, flow)) = self.river_level(x, z) {
+        if let Some((lv, flow)) = self.river_level(x, z, bed) {
             return Sample {
                 level: lv,
                 bed,
@@ -191,16 +195,42 @@ impl Scene {
             .map(|w| w.level)
     }
 
-    /// Level and flow of the map river covering (x, z).
-    fn river_level(&self, x: f32, z: f32) -> Option<(f32, (f32, f32))> {
+    /// Level of the lake in `cell`, or of one next to it whose sheet (drawn one cell wider) lies
+    /// over the ground `bed`.
+    fn lake_level(&self, cell: Option<i32>, bed: f32) -> Option<f32> {
+        let c = cell?;
+        if self.lake_cells.is_empty() {
+            return None;
+        }
+        if let Some(lv) = self.lake_cells.get(&c) {
+            return Some(*lv);
+        }
+        let (cols, rows) = (self.field.cols, self.field.rows);
+        let (ix, iz) = (c % cols, c / cols);
+        let mut best: Option<f32> = None;
+        for k in (iz - 1).max(0)..=(iz + 1).min(rows - 1) {
+            for i in (ix - 1).max(0)..=(ix + 1).min(cols - 1) {
+                if let Some(lv) = self.lake_cells.get(&(k * cols + i))
+                    && bed < *lv
+                    && best.is_none_or(|b| *lv > b)
+                {
+                    best = Some(*lv);
+                }
+            }
+        }
+        best
+    }
+
+    /// Level and flow of the map river covering (x, z), where the ground is `bed`.
+    fn river_level(&self, x: f32, z: f32, bed: f32) -> Option<(f32, (f32, f32))> {
         for (r, b) in self.rivers.iter().zip(&self.boxes) {
             if !in_box(b, x, z) {
                 continue;
             }
             if let Some((n, dir, slope)) = nearest_flow(r, x, z)
-                && n.d <= n.half
+                && (n.d <= n.half || (n.d <= n.half * SPILL && bed < n.level))
             {
-                let rel = n.d / n.half.max(1e-3);
+                let rel = (n.d / n.half.max(1e-3)).min(1.0);
                 let speed = (FLOW_BASE + slope * FLOW_PER_SLOPE).min(FLOW_MAX) * (1.0 - rel * rel);
                 return Some((n.level, (dir.0 * speed, dir.1 * speed)));
             }
