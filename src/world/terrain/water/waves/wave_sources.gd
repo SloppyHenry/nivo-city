@@ -27,7 +27,7 @@ const SPLASH_PER_FALL := 0.03
 const SPLASH_TOP := 0.35
 ## Waterfall feet: drops per fall and step, and strength.
 const FALL_DROPS := 2
-const FALL_STRENGTH := 0.03
+const FALL_STRENGTH := 0.07
 
 ## Full level (more fall drops).
 var full := true

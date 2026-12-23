@@ -6,8 +6,10 @@ global uniform sampler2D wave_map : filter_linear, repeat_disable;
 global uniform vec4 wave_area;
 global uniform vec4 wave_info;
 
-// Height of the field turned into slope, and foam.
-const float WAVE_GAIN = 5.0;
+// Height of the field turned into slope; slopes are bent softly towards WAVE_TOP so a steep
+// ring never tilts the normal so far that the reflection sits at its limit everywhere.
+const float WAVE_GAIN = 2.0;
+const float WAVE_TOP = 0.32;
 // Rain: cell size in m, rings per cell and second, ring life, distance where they fade (m).
 const float RAIN_CELL = 0.55;
 const float RAIN_RATE = 0.7;
@@ -39,7 +41,8 @@ vec3 field_wave(vec3 w) {
 		- textureLod(wave_map, uv - vec2(0.0, px), 0.0).r;
 	float foam = textureLod(wave_map, uv, 0.0).b;
 	vec2 s = vec2(hx, hz) / (2.0 * wave_info.z) * WAVE_GAIN;
-	return vec3(clamp(s, -1.5, 1.5), foam) * fade;
+	s *= WAVE_TOP / (WAVE_TOP + length(s));
+	return vec3(s, foam) * fade;
 }
 
 // One layer of rain rings: world slope at p.
@@ -78,6 +81,6 @@ float foam_flakes(vec2 p, float foam) {
 	}
 	vec2 c = floor(p * 16.0);
 	float n = wave_hash(c) * 0.6 + wave_hash(floor(p * 5.0) + 7.3) * 0.4;
-	float cover = min(foam * 0.35, 0.25);
-	return n < cover ? 0.5 : 0.0;
+	float cover = min(foam * 0.6, 0.3);
+	return n < cover ? 0.7 : 0.0;
 }

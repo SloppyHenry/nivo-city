@@ -179,6 +179,23 @@ static func wall(t: SceneTree, m: Node) -> void:
 	# Low over the river, looking at the wall: rings run against it and back.
 	await look(t, at + Vector3(-7.0, 2.0, 1.5), at + Vector3(1.0, 0.0, 1.5), 50)
 	await t.call("shot", "kaimauer_ringe", true)
+	await swim_rain(t, a)
+
+
+## Swims on from the wall: wake in a flat view, then rain rings on the same water.
+static func swim_rain(t: SceneTree, a: Node3D) -> void:
+	SWIM.press("vor", true, false)
+	await follow(t, a, Vector3(0, 2.0, 5.0), 3.0)
+	await flat(t, a, 1.0)
+	SWIM.press("vor", false, false)
+	t.call("check", "editor: schwimmt weiter", SWIM.posture(a) == 2, SWIM.line(a))
+	await t.call("shot", "editor_kielwasser", true)
+	var wv: GDScript = load(WEATHER)
+	wv.set("forced", "regen")
+	await flat(t, a, 10.0)
+	t.call("check", "editor: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
+	await t.call("shot", "editor_regen", true)
+	wv.set("forced", "klar")
 
 
 static func fall_foot(t: SceneTree) -> void:
