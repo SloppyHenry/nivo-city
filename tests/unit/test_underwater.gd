@@ -45,11 +45,11 @@ func test_cells_near_only_in_radius() -> void:
 	assert_true(cells.size() > 250)
 
 
-func test_water_line_bends_and_is_soft() -> void:
+func test_water_line_straight_at_surface_and_soft() -> void:
 	var mid := UnderwaterLine.height(2.0, 0.0, 0.03)
 	var edge := UnderwaterLine.height(2.0, 0.5, 0.03)
 	assert_almost_eq(edge, 2.0, 0.0001)
-	assert_true(mid < edge, "line bends down in the middle")
+	assert_almost_eq(mid, 2.0, 0.0001, "one straight line, meets the drawn surface")
 	assert_eq(UnderwaterLine.cover(mid - 0.1, 2.0, 0.0, 0.03), 1.0)
 	assert_eq(UnderwaterLine.cover(mid + 0.1, 2.0, 0.0, 0.03), 0.0)
 	assert_almost_eq(UnderwaterLine.cover(mid, 2.0, 0.0, 0.03), 0.5, 0.001)
@@ -96,3 +96,12 @@ func test_sound_back_when_node_leaves() -> void:
 	assert_false(s.muffled)
 	s.free()
 	assert_false(AudioServer.is_bus_effect_enabled(sfx, at), "clear again after leaving")
+
+
+func test_surface_drop_only_for_editor_water() -> void:
+	WaterQuery.reset()
+	WaterQuery.use_field(HeightField.new())
+	assert_almost_eq(WaterQuery.surface_drop(), 0.25, 0.001, "editor map: drawn 0.25 m lower")
+	WaterQuery.use_city({"lakes": [{"polygon": [[0, 0], [10, 0], [10, 10]]}]}, 4.0)
+	assert_almost_eq(WaterQuery.surface_drop(), 0.0, 0.001, "city: drawn at its level")
+	WaterQuery.reset()

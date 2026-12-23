@@ -23,7 +23,7 @@ uniform float under = 0.0;
 uniform float reach = 11.0;
 uniform float reach_power = 1.8;
 // Bend of the water line across the picture, as a share of the near plane's half height.
-uniform float bend = 0.12;
+uniform float bend = 0.0;
 uniform float near_half = 0.03;
 // 1 at full quality: second caustic layer and light shafts.
 uniform float full = 1.0;
@@ -88,13 +88,13 @@ void fragment() {
 		// screen: the window shows night sky, moon glints and blurred city lights from the side
 		// where the city lies (soft coloured patches that wander with the ripples).
 		vec2 bent = hit.xz + slope * 6.0;
-		float window = smoothstep(0.58, 0.72, dir.y + dot(slope, dir.xz) * 0.5);
-		float glint = smoothstep(0.82, 1.0, ripple_height(bent * 1.3, TIME * 1.4) * 0.67);
+		float window = smoothstep(0.5, 0.78, dir.y + dot(slope, dir.xz) * 0.15);
+		float glint = smoothstep(0.92, 1.0, ripple_height(bent * 3.2, TIME * 1.4) * 0.67);
 		float rim = smoothstep(0.55, 0.66, dir.y) * (1.0 - smoothstep(0.66, 0.78, dir.y));
 		float warm = smoothstep(0.4, 0.9, uw_noise(bent * 0.06 + 3.0));
 		float neon = smoothstep(0.55, 0.95, uw_noise(bent * 0.05 - 11.0));
-		vec3 sky = night_tint.rgb * (0.8 + 0.4 * uw_noise(bent * 0.1))
-			+ window_tint.rgb * 0.07 * rim + moon_tint.rgb * 0.1 * glint
+		vec3 sky = night_tint.rgb * (0.95 + 0.1 * uw_noise(bent * 0.1))
+			+ window_tint.rgb * 0.04 * rim + moon_tint.rgb * 0.03 * glint
 			+ city_warm.rgb * 0.05 * warm + city_neon.rgb * 0.035 * neon;
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
 		scene = mix(mirror, sky, window);

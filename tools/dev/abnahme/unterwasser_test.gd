@@ -3,6 +3,7 @@ extends SceneTree
 ## surface, a dive of the own figure, mode change and pause under water, GPU time above/below.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
+## `gpu`: also GPU time above/below (slow on llvmpipe).
 ## `einfach`: simple graphics stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
@@ -80,8 +81,10 @@ func _run() -> void:
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	await _debug_and_fish(views)
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
+	await _probe_above(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	if not _args.has("editor"):
-		await _gpu_above_below()
+		if _args.has("gpu"):
+			await _gpu_above_below()
 		await _dive_and_switch()
 	print("UNTERWASSER FERTIG fehler=%d" % _fails)
 	quit()
@@ -124,9 +127,11 @@ func _debug_and_fish(views: Dictionary) -> void:
 	check("fische in der nähe", fish != null, "")
 	if fish != null:
 		var f: Vector3 = fish
-		_cam.look_at_from_position(f + Vector3(3.5, 0.3, 1.5), f, Vector3.UP)
-		print("UNTERWASSER FISCH bei %s" % f)
+		_cam.look_at_from_position(f + Vector3(3.2, 0.3, 1.4), f, Vector3.UP)
 		await _frames(45)
+		var seen: int = h.world.life.fish_in_view(_cam)
+		print("UNTERWASSER FISCH bei %s im_bild=%d" % [f, seen])
+		check("fische im bild", seen > 0, "n=%d" % seen)
 		await RenderingServer.frame_post_draw
 		_sv().get_texture().get_image().save_png(
 			SHOTS % ("fischschwarm" + ("_editor" if _args.has("editor") else "") + _tag)
@@ -152,6 +157,38 @@ func _line_series(at: Vector3) -> void:
 				% [name, s.level, surf, eye.y, h.under]
 			)
 		)
+
+
+## Which flat mesh lies above the eye at +5 cm over the drawn surface: lists them and takes a
+## picture with each one hidden (linie_+5_ohne_N).
+func _probe_above(at: Vector3) -> void:
+	var s: WaterSample = WaterQuery.at(at)
+	var eye := Vector3(at.x, s.level - WaterQuery.surface_drop() + 0.05, at.z)
+	var found: Array[GeometryInstance3D] = []
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree() or g.is_ancestor_of(_cam):
+			continue
+		var box: AABB = g.global_transform * g.get_aabb()
+		var inside := box.position.x <= eye.x and box.end.x >= eye.x
+		inside = inside and box.position.z <= eye.z and box.end.z >= eye.z
+		if inside and box.end.y > eye.y and box.position.y < eye.y + 3.0 and box.size.y < 1.5:
+			found.append(g)
+	for i: int in found.size():
+		var g := found[i]
+		var box: AABB = g.global_transform * g.get_aabb()
+		print(
+			(
+				"UNTERWASSER FLAECHE %d %s %s y=%.3f..%.3f ebenen=%d"
+				% [i, g.get_class(), g.get_path(), box.position.y, box.end.y, g.layers]
+			)
+		)
+		g.visible = false
+		_cam.look_at_from_position(eye, eye + Vector3(0, -0.15, -1), Vector3.UP)
+		await _frames(20)
+		await RenderingServer.frame_post_draw
+		_sv().get_texture().get_image().save_png(SHOTS % ("linie_+5_ohne_%d%s" % [i, _tag]))
+		g.visible = true
 
 
 ## GPU time at the same spot, eye 1 m above and 1.4 m below the surface.

@@ -3,8 +3,9 @@ extends RefCounted
 ## Water line through the picture and the eased under-water amount, in plain numbers so tests
 ## can check them (the shader `underwater_look.gdshader` draws the same line).
 
-## Bend of the line and its soft edge, as shares of the near plane's half height (shader alike).
-const BEND := 0.12
+## Bend of the line (none: it must meet the drawn surface) and its soft edge, as shares
+## of the near plane's half height (shader alike).
+const BEND := 0.0
 const EDGE := 0.02
 ## The look switches on this far above the surface: the near plane cuts the line from here on.
 const REACH_ABOVE := 0.35

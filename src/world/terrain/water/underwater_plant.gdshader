@@ -5,7 +5,7 @@ render_mode cull_disabled;
 
 uniform vec4 color : source_color;
 uniform vec4 tip : source_color;
-uniform float sway = 0.18;
+uniform float sway = 0.12;
 uniform vec2 spread = vec2(0.35, 1.0);
 
 varying float up;
@@ -16,7 +16,7 @@ void vertex() {
 		* 437.585);
 	up = clamp(VERTEX.y / 1.2, 0.0, 1.0);
 	VERTEX.y *= spread.y * (0.7 + 0.6 * h.x);
-	VERTEX.xz *= spread.x * (0.4 + up * 1.4);  // narrow root, open top
+	VERTEX.xz *= spread.x * (0.5 + up * 0.9);  // narrow root, open top
 	vec2 lean = (h - 0.5) * 0.5;
 	float phase = root.x * 0.7 + root.z * 0.4;
 	float bend = up * up;

@@ -42,10 +42,20 @@ func nearest_fish(from: Vector3) -> Variant:
 	var mm := _fish.multimesh
 	var best: Variant = null
 	for i: int in mm.visible_instance_count:
-		var o := mm.get_instance_transform(i).origin
+		var o := _fish.global_transform * mm.get_instance_transform(i).origin
 		if best == null or o.distance_to(from) < (best as Vector3).distance_to(from):
 			best = o
-	return best
+	if best == null:
+		return null
+	# Middle of the school around the nearest fish (the camera aims at the school, not a fish).
+	var sum := Vector3.ZERO
+	var n := 0
+	for i: int in mm.visible_instance_count:
+		var o := _fish.global_transform * mm.get_instance_transform(i).origin
+		if o.distance_to(best) < 3.0:
+			sum += o
+			n += 1
+	return sum / float(n)
 
 
 ## Fish inside the view of [param cam] (for the acceptance log).
@@ -53,7 +63,7 @@ func fish_in_view(cam: Camera3D) -> int:
 	var mm := _fish.multimesh
 	var n := 0
 	for i: int in mm.visible_instance_count:
-		if cam.is_position_in_frustum(mm.get_instance_transform(i).origin):
+		if cam.is_position_in_frustum(_fish.global_transform * mm.get_instance_transform(i).origin):
 			n += 1
 	return n
 

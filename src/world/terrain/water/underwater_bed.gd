@@ -64,9 +64,11 @@ func _make(mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 func _plant_material(low: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SWAY
-	m.set_shader_parameter(&"spread", Vector2(2.4, 0.45) if low else Vector2(0.35, 1.0))
-	m.set_shader_parameter(&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER, 0.5))
-	m.set_shader_parameter(&"tip", NeonPalette.FOREST.lerp(NeonPalette.WATER_SPARK, 0.25))
+	m.set_shader_parameter(&"spread", Vector2(1.5, 0.28) if low else Vector2(0.26, 0.5))
+	m.set_shader_parameter(
+		&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER, 0.65).lightened(0.08)
+	)
+	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.12))
 	return m
 
 
