@@ -55,9 +55,14 @@ static func run(core: ServerCore, placements: Array[GlbPlacement], map: MapData)
 
 
 ## Single player: [method run] on the restored save of [param host], whose player is at
-## [param spot] (section `spieler`); returns the spot of today.
+## [param spot] (section `spieler`); returns the spot of today. If homes moved, the file in
+## [param slot] is kept as it was ([method SaveGame.keep_before_move]).
 static func run_solo(
-	host: GameHost, placements: Array[GlbPlacement], map: MapData, spot: Dictionary
+	host: GameHost,
+	placements: Array[GlbPlacement],
+	map: MapData,
+	spot: Dictionary,
+	slot: String = ""
 ) -> Dictionary:
 	var core := host.server_core()
 	var me := core.ensure(GameMessage.LOCAL_PLAYER)
@@ -65,6 +70,7 @@ static func run_solo(
 	var done := run(core, placements, map)
 	if not done["geaendert"]:
 		return spot
+	SaveGame.keep_before_move(slot)
 	var news: Array[Dictionary] = [GameMessage.state(me.id, core.state_of(me.id))]
 	news.append_array(done["nachrichten"])
 	host.server_hub().deliver(news)

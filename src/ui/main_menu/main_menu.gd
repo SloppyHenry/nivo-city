@@ -246,7 +246,7 @@ func _on_build_new(profile: Dictionary) -> void:
 
 
 func _on_slot_picked(slot: String) -> void:
-	var data := SaveGame.read(slot)
+	var data := SaveGame.open(slot)
 	if data.is_empty():
 		return
 	_set_buttons_disabled(true)

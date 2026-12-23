@@ -177,7 +177,7 @@ func load_slot(slot: String) -> bool:
 	if net != null:
 		show_notice("Laden geht im Mehrspieler nicht")
 		return false
-	var data := SaveGame.read(slot)
+	var data := SaveGame.open(slot)
 	if data.is_empty():
 		show_notice("Spielstand nicht lesbar")
 		return false
@@ -197,7 +197,8 @@ func apply(data: Dictionary) -> void:
 	var path := "PixelViewport/SubViewport/Scene3D/Buildings"
 	var city := get_parent().get_node_or_null(path) as CityBuildings
 	if city != null and SaveGame.map_state(data) != SaveGame.MapCheck.MISSING:
-		spot = HomeMove.run_solo(host, city.placements, _build.map, spot)
+		var slot := str(data.get("platz", ""))
+		spot = HomeMove.run_solo(host, city.placements, _build.map, spot, slot)
 	place(spot)
 
 

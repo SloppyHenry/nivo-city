@@ -107,7 +107,7 @@ static func read(world: String) -> Dictionary:
 ## Loading converts homes stored for other room sizes for good, and an older game can't read
 ## them back: the file as it was stays next to the world, once per conversion.
 static func _keep_before_rebuild(target: String, data: Dictionary) -> void:
-	var size := _rebuild_to(data.get("wohnungen"))
+	var size := HomeRules.rebuild_to(data.get("wohnungen"))
 	if size == 0:
 		return
 	var copy := target.get_base_dir().path_join(BEFORE_REBUILD % size)
@@ -132,21 +132,6 @@ static func keep_before_move(world: String) -> void:
 		print("SERVER Sicherung vor dem Umzug von Wohnungen: %s" % copy)
 	else:
 		push_warning("Sicherung vor dem Umzug von Wohnungen fehlgeschlagen: %s" % copy)
-
-
-## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.
-static func _rebuild_to(homes: Variant) -> int:
-	if not homes is Dictionary:
-		return 0
-	var old: Variant = (homes as Dictionary).get("eintraege")
-	if not old is Dictionary:
-		return 0
-	var fresh: Dictionary = HomeRules.sanitize(homes).get("eintraege", {})
-	for key: String in fresh:
-		var size := int((fresh[key] as Dictionary).get("masse", 1))
-		if size > int(((old as Dictionary)[key] as Dictionary).get("masse", 1)):
-			return size
-	return 0
 
 
 ## Reads a legacy `welt.json`, stores it as SQLite and renames the file; {} if none.

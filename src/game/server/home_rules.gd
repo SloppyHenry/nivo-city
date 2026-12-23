@@ -18,6 +18,21 @@ static func sanitize(raw: Dictionary) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", JSON.stringify(raw)))
 
 
+## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.
+static func rebuild_to(homes: Variant) -> int:
+	if not homes is Dictionary:
+		return 0
+	var old: Variant = (homes as Dictionary).get("eintraege")
+	if not old is Dictionary:
+		return 0
+	var fresh: Dictionary = sanitize(homes).get("eintraege", {})
+	for key: String in fresh:
+		var size := int((fresh[key] as Dictionary).get("masse", 1))
+		if size > int(((old as Dictionary)[key] as Dictionary).get("masse", 1)):
+			return size
+	return 0
+
+
 ## Full furniture, surface and color catalog `{moebel, oberflaechen, farben}`.
 static func catalog() -> Dictionary:
 	if not _catalog_cache.is_empty():
