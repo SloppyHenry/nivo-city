@@ -84,8 +84,14 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		if raw_w is Dictionary:
 			_spawn_wall(raw_w as Dictionary, wall_id, room_h, body)
 	(parent if parent != null else room.floor_node()).add_child(_holder)
-	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array)
+	var shift := parent.position if parent != null else Vector3.ZERO
+	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array, shift)
 	apply_wall_cut(room, float(room.get_meta("wall_cut_ratio", 1.0)), room_h)
+
+
+## The node with all pieces and own walls of [param room], null without furnishing.
+static func holder_of(room: InteriorRoom) -> Node3D:
+	return room.find_child("Einrichtung", true, false) as Node3D
 
 
 func clear() -> void:
@@ -224,7 +230,7 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 		return
 	room.set_meta("wall_cut_ratio", ratio)
 	var cut_y := 100.0 if ratio >= 0.99 else HomeEditorSnap.FLOOR_Y + room_h * ratio
-	for n: Node in room.floor_node().find_children("*", "MeshInstance3D", true, false):
+	for n: Node in room.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.material_override is ShaderMaterial:
 			var sm := mi.material_override as ShaderMaterial
@@ -235,7 +241,7 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 				var ov := mi.get_surface_override_material(s) as ShaderMaterial
 				if ov != null and ov.shader == WALL_CUT_SHADER:
 					ov.set_shader_parameter("cut_y", cut_y)
-	var holder := room.floor_node().get_node_or_null("Einrichtung")
+	var holder := holder_of(room)
 	if holder != null:
 		for child: Node in holder.get_children():
 			if child is Node3D and child.has_meta("piece"):
@@ -244,7 +250,10 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 					(child as Node3D).visible = ratio > 0.15
 
 
-func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> void:
+## [param shift]: the pieces' frame in the room mesh (bought apartments start at a corner).
+func _apply_cutouts(
+	room: InteriorRoom, abriss: Array, waende: Array = [], shift: Vector3 = Vector3.ZERO
+) -> void:
 	var rects: Array[Vector4] = []
 	for raw: Variant in abriss:
 		if raw is Dictionary and rects.size() < 16:
@@ -259,6 +268,8 @@ func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> vo
 			continue
 		rects.append(_opening_rect(w))
 	var count := rects.size()
+	for i: int in count:
+		rects[i] += Vector4(shift.x, shift.z, shift.x, shift.z)
 	while rects.size() < 16:
 		rects.append(Vector4.ZERO)
 	for child: Node in room.floor_node().get_children():
