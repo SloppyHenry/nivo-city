@@ -93,6 +93,7 @@ func _run() -> void:
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	var help: GDScript = load("res://tools/dev/abnahme/unterwasser_hilfe.gd")
 	help.call("report", root)
+	help.call("editor_traces", _args.has("editor"))
 	await help.call(
 		"wave",
 		self,

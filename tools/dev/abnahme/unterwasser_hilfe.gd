@@ -43,3 +43,23 @@ static func wave(t: SceneTree, cam: Camera3D, at: Vector3, tag: String, sv: SubV
 	sv.get_texture().get_image().save_png("res://.tmp/shots/unterwasser/welle_linie%s.png" % tag)
 	print("UNTERWASSER WELLE an %s laeuft=%s" % [eye, wf.running])
 	wf.focus_override = null
+
+
+## Water along a line (editor map): at the quay wall the look must not end before the wall,
+## below the dam the level must be the river's. Lines UNTERWASSER SPUR name z=… pegel=… tief=….
+static func trace(name: String, x: float, z0: float, z1: float, step: float) -> void:
+	var out := PackedStringArray()
+	var z := z0
+	while (step > 0.0 and z <= z1) or (step < 0.0 and z >= z1):
+		var s: WaterSample = WaterQuery.at(Vector2(x, z))
+		out.append("%.0f:%s" % [z, "%.2f/%.1f" % [s.level, s.depth] if s.wet() else "trocken"])
+		z += step
+	print("UNTERWASSER SPUR %s x=%.0f %s" % [name, x, " ".join(out)])
+
+
+## Quay wall of the basin and the river below the dam of the water works map.
+static func editor_traces(on: bool) -> void:
+	if not on:
+		return
+	trace("kaimauer", 230.0, 5.0, 30.0, 1.0)
+	trace("damm", -225.0, 470.0, 400.0, -2.0)
