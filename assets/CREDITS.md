@@ -18,6 +18,7 @@ new file without an entry is noticed (`tests/unit/test_licenses.gd`).
 | `audio/sfx/shop_bell.wav`, `audio/sfx/shop_till.wav`, `audio/sfx/vending_clunk.wav` | Generated sounds: shop bell, till, vending machine | this project | free (generated) | `tools/gen_shop_audio.py` | |
 | `audio/sfx/siren_loop.wav` | Generated sound: siren | this project | free (generated) | `tools/gen_siren_audio.py` | |
 | `models/**` | All other 3D models, from the project's own Blender pipeline (`assets/models/manifest.json`) | this project | own license | `tools/dev/sync_assets.py` | |
+| `textures/labels/atlas.png` | Labels of invented drink and food brands (lettering in Inter, SIL Open Font License 1.1) | this project | own license | own Blender pipeline | linked with `tools/dev/labels.py` |
 
 ## Radio music
 
