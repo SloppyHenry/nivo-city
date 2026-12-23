@@ -77,6 +77,7 @@ pub mod lane_gaps;
 pub mod lanes;
 pub mod lights;
 pub mod lost_dog;
+pub mod nightlife;
 pub mod node;
 pub mod orca;
 pub mod passengers;

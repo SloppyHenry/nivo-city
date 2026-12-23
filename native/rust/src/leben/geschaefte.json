@@ -78,6 +78,26 @@
 			"sortiment": []
 		},
 		{
+			"id": "bar", "name": "Theke", "schild": "", "oeffnet": 12, "schliesst": 5, "anzahl": 0,
+			"modelle": [],
+			"sortiment": [
+				{"id": "bier", "art": "gegenstand", "preis": 4},
+				{"id": "cocktail", "art": "gegenstand", "preis": 9},
+				{"id": "limo", "art": "gegenstand", "preis": 3},
+				{"id": "wasser", "art": "gegenstand", "preis": 2}
+			]
+		},
+		{
+			"id": "club", "name": "Club-Bar", "schild": "", "oeffnet": 22, "schliesst": 5, "anzahl": 0,
+			"modelle": [],
+			"sortiment": [
+				{"id": "cocktail", "art": "gegenstand", "preis": 11},
+				{"id": "bier", "art": "gegenstand", "preis": 5},
+				{"id": "limo", "art": "gegenstand", "preis": 4},
+				{"id": "wasser", "art": "gegenstand", "preis": 3}
+			]
+		},
+		{
 			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,
 			"modelle": [],
 			"sortiment": [

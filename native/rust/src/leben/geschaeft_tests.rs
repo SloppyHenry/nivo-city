@@ -271,6 +271,30 @@ fn shops_take_fitting_buildings_and_every_kind_exists() {
     );
 }
 
+/// Pubs and clubs sell drinks at their own counters; the other shops stay where they were.
+#[test]
+fn pubs_have_counters_and_change_no_other_shop() {
+    let mut g = stadt();
+    let vorher: Vec<String> = verteilen(&g).into_iter().map(|o| o.id).collect();
+    g.push(haus("nachtleben/livemusik", 700.0));
+    g.push(haus("nachtleben/rooftop_bar", 760.0));
+    let orte = verteilen(&g);
+    let ids: Vec<String> = orte.iter().map(|o| o.id.clone()).collect();
+    assert_eq!(ids[..vorher.len()], vorher[..]);
+    let neu = &orte[vorher.len()..];
+    let arten: Vec<&str> = neu.iter().map(|o| o.art.as_str()).collect();
+    assert_eq!(arten, ["club", "bar", "bar"]);
+    // Facing +z the house is turned round: the counter on its left side lies at +x.
+    assert!(neu[0].x > 703.0 && neu[0].x < 705.0, "{:?}", neu[0]);
+    assert!(neu[0].z < -4.0 && neu[0].z > -14.0, "{:?}", neu[0]);
+    assert!(neu[2].hoch > 12.0, "the roof bar is on the roof");
+    let mut leben = Leben::neu(0);
+    let bier = |l: &mut Leben, h: f64| geschaeft::kaufen(l, "bar", "bier", 1, 50, h, &figur());
+    assert!(bier(&mut leben, 23.0).is_ok());
+    assert!(bier(&mut leben, 9.0).is_err(), "closed in the morning");
+    assert_eq!(inventar::anzahl(&leben, "bier"), 1);
+}
+
 #[test]
 fn the_order_of_buildings_does_not_matter() {
     let g = stadt();

@@ -73,6 +73,9 @@ struct Datei {
 
 /// Kind of the vending machines.
 pub const AUTOMAT: &str = "automat";
+/// Kinds at the counters of the pubs and clubs (`sim/nightlife.rs`).
+pub const BAR: &str = "bar";
+pub const CLUB: &str = "club";
 /// Kind whose goods are the records of the radio stations.
 pub const PLATTEN: &str = "schallplatten";
 /// Kind whose goods are the furniture of the shop way (`moebel_angebot.rs`); bought

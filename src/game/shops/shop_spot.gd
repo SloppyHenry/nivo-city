@@ -13,6 +13,8 @@ signal adoption_requested(shop_id: String)
 const REACH := 2.5
 ## Largest height difference (m) between the figure and a shop door it can use.
 const MAX_DY := 2.5
+## Shop kinds at the counter of a pub or club.
+const COUNTERS: PackedStringArray = ["bar", "club"]
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
 ## Node of the pet panel in the HUD (pets package), opened by the adoption dock.
 const PET_PANEL := ^"Tierpanel"
@@ -54,6 +56,8 @@ func setup(
 func _prompt_verb() -> String:
 	if _ui != null or _furniture != null or _site.is_empty():
 		return ""
+	if str(_site.get("art", "")) in COUNTERS:
+		return "Getränk bestellen"
 	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
 
 
