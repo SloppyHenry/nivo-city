@@ -162,6 +162,7 @@ static func editor(t: SceneTree) -> void:
 	for k: int in 7:
 		await look(t, p + Vector3(0.8, 2.0, -5.0), p + Vector3(0, 0.4, 20.0), 1 if k == 0 else 12)
 		await t.call("shot", "sprung_%d" % k, k == 2 or k == 4 or k == 6)
+	await swim_basin(t, a)
 	await rain_basin(t, p)
 	m.call("put", Vector2(212, 26), PI, 1)
 	await t.call("frames", 40)
@@ -188,6 +189,17 @@ static func wall(t: SceneTree, m: Node) -> void:
 
 
 ## Rain rings in the basin where the jump went in, the camera low over the water.
+## The swimmer's wake on deep water: 4 s on through the basin, seen from behind and above.
+static func swim_basin(t: SceneTree, a: Node3D) -> void:
+	SWIM.press("vor", true, false)
+	for i: int in int(4.0 / WaveField.STEP):
+		var q := a.global_position
+		await look(t, q + Vector3(0.6, 2.2, -5.0), q + Vector3(0, 0, 6.0))
+	t.call("check", "becken: schwimmt", SWIM.posture(a) == 2, SWIM.line(a))
+	await t.call("shot", "becken_kielwasser", true)
+	SWIM.press("vor", false, false)
+
+
 static func rain_basin(t: SceneTree, p: Vector3) -> void:
 	var wv: GDScript = load(WEATHER)
 	wv.set("forced", "regen")
