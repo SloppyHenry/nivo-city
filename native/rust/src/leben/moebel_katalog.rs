@@ -39,7 +39,7 @@ pub struct MoebelDef {
 pub struct OberflaecheDef {
     pub id: &'static str,
     pub name: &'static str,
-    /// `"wand"` or `"boden"`.
+    /// `"wand"`, `"boden"` or `"decke"`.
     pub art: &'static str,
     pub preis: i64,
 }
@@ -199,6 +199,42 @@ pub const OBERFLAECHEN: &[OberflaecheDef] = &[
         name: "Studio-Boden",
         art: "boden",
         preis: 210,
+    },
+    OberflaecheDef {
+        id: "decke_putz",
+        name: "Glatter Putz",
+        art: "decke",
+        preis: 0,
+    },
+    OberflaecheDef {
+        id: "decke_weiss",
+        name: "Heller Strukturputz",
+        art: "decke",
+        preis: 40,
+    },
+    OberflaecheDef {
+        id: "decke_beton",
+        name: "Betondecke",
+        art: "decke",
+        preis: 60,
+    },
+    OberflaecheDef {
+        id: "decke_holz",
+        name: "Holzbalken",
+        art: "decke",
+        preis: 90,
+    },
+    OberflaecheDef {
+        id: "decke_kassette",
+        name: "Kassettendecke",
+        art: "decke",
+        preis: 120,
+    },
+    OberflaecheDef {
+        id: "decke_nacht",
+        name: "Sternenhimmel",
+        art: "decke",
+        preis: 140,
     },
 ];
 

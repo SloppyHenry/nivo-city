@@ -11,6 +11,8 @@ pub struct Probe {
     pub fehler: String,
     pub kosten: i64,
     pub erstattung: i64,
+    /// Wallpapers, floors and ceilings afterwards.
+    pub flaechen: Value,
 }
 
 /// Applies `aktionen` (one action or an array) in order to a copy of `stand` with cash `bar`
@@ -37,6 +39,7 @@ pub fn probieren(stand: &Value, aktionen: &Value, bar: i64, lager: &Value) -> Pr
                 out.kosten += res.kosten;
                 out.erstattung += res.erstattung;
                 cash = cash - res.kosten + res.erstattung;
+                out.flaechen = super::einrichtung_flaechen::auszug(&res.stand);
             }
             Err(e) => {
                 out.fehler = e.to_string();

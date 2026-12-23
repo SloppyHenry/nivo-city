@@ -18,6 +18,12 @@ fn encode(v: &Value) -> GString {
     GString::from(&v.to_string())
 }
 
+fn lesen_eine(stand: &GString) -> Option<einrichtung::WohnungStand> {
+    einrichtung::lesen(&json!({"eintraege": {"x": value(stand)}}))
+        .eintraege
+        .remove("x")
+}
+
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
 pub struct HomeNative;
@@ -125,8 +131,8 @@ impl HomeNative {
     }
 
     /// Dry run of one action or an array of actions on `stand` with the player's storage
-    /// `store` (editor preview). Returns `{"fehler", "kosten", "erstattung"}`; `fehler` is
-    /// `""` when all would pass.
+    /// `store` (editor preview). Returns `{"fehler", "kosten", "erstattung", "flaechen"}`;
+    /// `fehler` is `""` when all would pass, `flaechen` the surfaces then.
     #[func]
     fn check(stand: GString, actions: GString, cash: i64, store: GString) -> GString {
         let p = super::einrichtung_probe::probieren(
@@ -135,7 +141,55 @@ impl HomeNative {
             cash,
             &value(&store),
         );
-        encode(&json!({"fehler": p.fehler, "kosten": p.kosten, "erstattung": p.erstattung}))
+        encode(&json!({
+            "fehler": p.fehler, "kosten": p.kosten, "erstattung": p.erstattung,
+            "flaechen": p.flaechen,
+        }))
+    }
+
+    /// Rooms and walls of the home `stand` that take a surface of their own
+    /// (`einrichtung_bereiche.rs`): `{"raeume", "waende", "etage"}`.
+    #[func]
+    fn surface_areas(stand: GString) -> GString {
+        encode(&lesen_eine(&stand).map_or(Value::Null, |s| {
+            json!(super::einrichtung_bereiche::bereiche(&s))
+        }))
+    }
+
+    /// Sheets for the areas of kind `kind` (`wand`, `boden`, `decke`) with a surface of their
+    /// own, cut from the triangles `corners` with `normals` in room coordinates, floor at
+    /// y = 0: surface id -> `[corners, normals]`.
+    #[func]
+    fn surface_sheets(
+        stand: GString,
+        kind: GString,
+        corners: PackedVector3Array,
+        normals: PackedVector3Array,
+    ) -> VarDictionary {
+        use super::einrichtung_zuschnitt::{Blatt, blaetter};
+        let ein = |a: &PackedVector3Array| {
+            a.as_slice()
+                .iter()
+                .map(|v| [v.x, v.y, v.z].map(f64::from))
+                .collect()
+        };
+        let aus = |a: &[[f64; 3]]| -> PackedVector3Array {
+            a.iter()
+                .map(|p| Vector3::new(p[0] as f32, p[1] as f32, p[2] as f32))
+                .collect()
+        };
+        let netz = Blatt {
+            ecken: ein(&corners),
+            normalen: ein(&normals),
+        };
+        let mut out = VarDictionary::new();
+        if let Some(s) = lesen_eine(&stand) {
+            for (id, b) in blaetter(&s, &kind.to_string(), &netz) {
+                let paar = varray![&aus(&b.ecken), &aus(&b.normalen)];
+                out.set(&GString::from(&id), &paar);
+            }
+        }
+        out
     }
 
     /// Applies an editor action (`setzen`, `bewegen`, `entfernen`, `oberflaeche`).
