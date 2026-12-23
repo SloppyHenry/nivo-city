@@ -53,6 +53,16 @@ func test_signs_tell_the_platform() -> void:
 	assert_eq(middle, ["U1 → Parkallee", "U1 → Westtor"] as Array[String])
 
 
+func test_panes_stay_clear() -> void:
+	var car := MetroKit.mesh("alt_mittelwagen")
+	var clear := 0
+	for i: int in car.get_surface_count():
+		var mat := car.surface_get_material(i) as BaseMaterial3D
+		if mat != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+			clear += 1
+	assert_eq(clear, 1)
+
+
 func test_ground_opens_at_the_stairs() -> void:
 	var m := Maps.make()
 	GroundOpenings.use(m)

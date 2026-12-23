@@ -6,7 +6,7 @@ use super::api_map::MetroMapNative;
 use super::line::Line;
 use super::mesh;
 use super::route::Route;
-use super::shafts::shafts;
+use super::shafts::{dead_ends, shafts};
 use super::to_mesh;
 use super::tube::{Path, Piece, change, open_spots, tube};
 use crate::mesh_cut;
@@ -79,6 +79,25 @@ impl MetroMapNative {
         let own = |id: u32| Some([f64::from(id), self.path(id)?.length()]);
         let ids = self.doc.stretches.iter().map(|t| t.track.id);
         ids.filter_map(own).flatten().collect()
+    }
+
+    /// Where rails end, at a station or in the open: x, rail top, z and `rotation.y` each.
+    #[func]
+    fn track_ends(&self) -> PackedFloat64Array {
+        let mut all = dead_ends(&self.doc);
+        for t in self.doc.stretches.iter().map(|t| &t.track) {
+            let Some(path) = self.path(t.id) else {
+                continue;
+            };
+            let free = [(t.a, 0.0), (t.b, path.length())];
+            for (_, s) in free.iter().filter(|(side, _)| side.is_none()) {
+                let q = path.at(*s);
+                all.push([q.x, q.y, q.z, q.h]);
+            }
+        }
+        all.iter()
+            .flat_map(|e| [e[0], e[1], e[2], -e[3] - std::f64::consts::FRAC_PI_2])
+            .collect()
     }
 
     /// Point (xz) and rail top of track `id` at the share `t` of its length.

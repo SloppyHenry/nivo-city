@@ -1,6 +1,6 @@
 //! Stairs of the stations: where the pavement opens and where one arrives.
 
-use super::doc::Hall;
+use super::doc::{Doc, Hall};
 use super::rooms::STATION;
 use std::f64::consts::FRAC_PI_2;
 
@@ -43,4 +43,20 @@ pub fn shafts(h: &Hall) -> [Shaft; 4] {
             used: h.exits.iter().any(|e| e == NAMES[i]),
         }
     })
+}
+
+/// Stations' ends without a track: x, rail top, z and heading out of the station.
+pub fn dead_ends(doc: &Doc) -> Vec<[f64; 4]> {
+    let used = |side: (u32, bool)| {
+        let t = doc.stretches.iter().map(|t| &t.track);
+        t.clone().any(|t| t.a == Some(side) || t.b == Some(side))
+    };
+    let all = doc.halls.iter().map(|h| &h.station);
+    all.flat_map(|s| [(s, false), (s, true)])
+        .filter(|(s, end)| !used((s.id, *end)))
+        .map(|(s, end)| {
+            let n = s.end(end);
+            [n.x, s.y, n.z, n.h]
+        })
+        .collect()
 }

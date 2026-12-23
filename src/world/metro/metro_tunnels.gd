@@ -11,6 +11,9 @@ const PER_CHUNK := 4
 ## Chunks are built this near and dropped this far away (m).
 const NEAR := 260.0
 const FAR := 340.0
+## Wall behind the last rail (m).
+const END_WALL := Vector3(10.4, 6.4, 0.3)
+const SHADER := preload("res://src/world/metro/metro_tunnel.gdshader")
 
 ## Track, piece range, middle and node of every chunk.
 var _chunks: Array[Dictionary] = []
@@ -28,6 +31,7 @@ static func create(layout: MetroLayout) -> MetroTunnels:
 		out._plan(int(t[i]), t[i + 1])
 	for line: MetroLayout.Line in layout.lines:
 		out._add_changes(line)
+	out._add_ends()
 	return out
 
 
@@ -69,8 +73,8 @@ func _plan(track: int, length: float) -> void:
 
 func _build(c: Dictionary) -> MeshInstance3D:
 	if _tube.is_empty():
-		_tube = InteriorMesh.surfaces(MetroKit.mesh("kasten_zweigleisig"))
-		_rails = InteriorMesh.surfaces(MetroKit.mesh("flach_mittel", Color.WHITE, MetroKit.RAILS))
+		_tube = _in_the_dark(MetroKit.mesh("kasten_zweigleisig"))
+		_rails = _in_the_dark(MetroKit.mesh("flach_mittel", Color.WHITE, MetroKit.RAILS))
 	var out := ArrayMesh.new()
 	_bend(out, c, _tube, 0.0, PIECE, 1)
 	_bend(out, c, _rails, RAIL_PIECE * 0.5, RAIL_PIECE, 2)
@@ -78,6 +82,42 @@ func _build(c: Dictionary) -> MeshInstance3D:
 	mi.mesh = out
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+## Surfaces of [param mesh] lit by the lamps of the tunnel only; the lamps themselves glow.
+static func _in_the_dark(mesh: ArrayMesh) -> Array:
+	var out := InteriorMesh.surfaces(mesh)
+	for surf: Array in out:
+		var uv := PackedVector2Array()
+		uv.resize((surf[0][Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		surf[0][Mesh.ARRAY_TEX_UV] = uv
+		if is_same(surf[1], MetroKit.plain()):
+			surf[1] = _dark()
+	return out
+
+
+static func _dark() -> ShaderMaterial:
+	var out := ShaderMaterial.new()
+	out.shader = SHADER
+	out.set_shader_parameter(&"lamp", NeonPalette.LAMP_SOFT)
+	return out
+
+
+## Walls where the track ends.
+func _add_ends() -> void:
+	var box := BoxMesh.new()
+	box.size = END_WALL
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.METAL_DARK
+	box.material = mat
+	var e: PackedFloat64Array = _layout.native.call(&"track_ends")
+	for i: int in range(0, e.size(), 4):
+		var mi := MeshInstance3D.new()
+		mi.mesh = box
+		mi.position = Vector3(e[i], e[i + 1] + END_WALL.y * 0.5 - 1.1, e[i + 2])
+		mi.rotation.y = e[i + 3]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 
 ## Bends the pieces [param surfs] ([param start] on their z axis, [param length] m long, each

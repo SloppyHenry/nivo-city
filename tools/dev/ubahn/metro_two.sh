@@ -34,6 +34,6 @@ A=$!
 guest Ben 1 &
 B=$!
 wait $A $B
-grep -hE "UBAHN|SCRIPT ERROR|lehnt ab" "$OUT/Anna.log" "$OUT/Ben.log"
+grep -hE "UBAHN|SCRIPT ERROR|lehnt ab" "$OUT/Anna.log" "$OUT/Ben.log" | uniq -c | head -40
 grep -E "SCRIPT ERROR|ERROR" "$OUT/server.log" | head
 python3 tools/dev/ubahn/metro_two.py "$OUT"

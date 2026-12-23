@@ -13,6 +13,8 @@ const FAR := "_fern"
 const DOOR := "_tuer_"
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}
+static var _panes: Dictionary[Color, ORMMaterial3D] = {}
+static var _plain: StandardMaterial3D = null
 static var _shapes: Dictionary[String, ConcavePolygonShape3D] = {}
 
 
@@ -72,6 +74,28 @@ static func shape(from: ArrayMesh) -> ConcavePolygonShape3D:
 	return _shapes[key]
 
 
+## Clear pane. Not a StandardMaterial3D: [GlbFlattener] would merge that into the solid parts.
+static func _glass(color: Color) -> ORMMaterial3D:
+	if not _panes.has(color):
+		var out := ORMMaterial3D.new()
+		out.albedo_color = Color(color, minf(color.a, InteriorLook.GLASS_ALPHA))
+		out.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		out.cull_mode = BaseMaterial3D.CULL_DISABLED
+		out.roughness = 0.1
+		_panes[color] = out
+	return _panes[color]
+
+
+## Material of the merged surfaces: like above the ground, but no snow falls here.
+static func plain() -> StandardMaterial3D:
+	if _plain == null:
+		_plain = StandardMaterial3D.new()
+		_plain.vertex_color_use_as_albedo = true
+		_plain.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_plain.roughness = 0.9
+	return _plain
+
+
 ## Forgets all meshes (tests).
 static func clear() -> void:
 	_meshes.clear()
@@ -103,11 +127,14 @@ static func _paint(mi: MeshInstance3D, color: Color) -> void:
 		if mat.resource_name == LINE:
 			own = mat.duplicate() as StandardMaterial3D
 			own.albedo_color = color.darkened(0.25)
-		if own == mat:
+		var pane: Material = own
+		if own.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			pane = _glass(own.albedo_color)
+		if pane == mat:
 			continue
 		if copy == null:
 			copy = mi.mesh.duplicate() as ArrayMesh
-		copy.surface_set_material(s, own)
+		copy.surface_set_material(s, pane)
 	if copy != null:
 		mi.mesh = copy
 
@@ -122,4 +149,7 @@ static func _drop(root: Node3D, rule: Callable) -> void:
 static func _flat(root: Node3D) -> ArrayMesh:
 	var out := GlbFlattener.flatten(root, [], true)
 	root.free()
+	for i: int in out.get_surface_count():
+		if is_same(out.surface_get_material(i), GlbFlattener.plain_material()):
+			out.surface_set_material(i, plain())
 	return out

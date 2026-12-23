@@ -106,6 +106,16 @@ fn place(c: &Corner, at: &Section) -> Corner {
     }
 }
 
+/// Wall lamps of a tunnel piece: beside the middle and above the rail top in m.
+const LAMP: [f64; 2] = [4.4, 3.3];
+
+/// What the light needs: distance to the rows of lamps and the way along the tunnel in m.
+fn lit(c: &Corner, k: usize, piece: &Piece) -> [f32; 2] {
+    let (x, y) = (f64::from(c.p[0]).abs(), f64::from(c.p[1]));
+    let way = k as f64 * f64::from(piece.len) + f64::from(piece.start - c.p[2]);
+    [(x - LAMP[0]).hypot(y - LAMP[1]) as f32, way as f32]
+}
+
 /// Pieces `range` of `count` that fill the whole path, stretched a little to fit. Around the
 /// points `open` (xz) there are no pillars.
 pub fn tube(
@@ -126,8 +136,10 @@ pub fn tube(
     for k in range {
         let base = out.corners.len() as i32;
         let along = |c: &Corner| (k as f64 + f64::from((piece.start - c.p[2]) / piece.len)) * len;
-        out.corners
-            .extend(own.corners.iter().map(|c| place(c, &path.at(along(c)))));
+        out.corners.extend(own.corners.iter().map(|c| Corner {
+            uv: lit(c, k, piece),
+            ..place(c, &path.at(along(c)))
+        }));
         for t in own.index.as_chunks::<3>().0 {
             let tri = t.map(|i| own.corners[i as usize]);
             if pillar(&tri) && !open.is_empty() {

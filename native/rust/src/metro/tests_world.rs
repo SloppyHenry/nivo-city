@@ -3,7 +3,7 @@
 use super::aboard::{Pose, aboard, calls};
 use super::line::Line;
 use super::route::{LANE, Route};
-use super::shafts::shafts;
+use super::shafts::{dead_ends, shafts};
 use super::tests_map::line_doc;
 use super::timetable::Timetable;
 use super::tube::{Path, Piece, change, open_spots, tube};
@@ -144,6 +144,23 @@ fn a_passenger_keeps_the_place_in_the_car() {
 }
 
 #[test]
+fn the_light_knows_the_way_along_the_tunnel() {
+    let doc = line_doc();
+    let t = &doc.stretches[0];
+    let path = Path::new(&Line::stored(&doc.net(), &t.track, &t.profile), 2.0);
+    let n = (path.length() / 8.0).round() as usize;
+    let part = tube(&path, &piece(), 2..3, n, &[]);
+    let ways = part.corners.iter().map(|c| c.uv[1]);
+    let (low, high) = ways.fold((f32::MAX, f32::MIN), |r, w| (r.0.min(w), r.1.max(w)));
+    assert!((low - 16.0).abs() < 1e-3 && (high - 24.0).abs() < 1e-3);
+    let top = part.corners.iter().find(|c| c.uv[0] < 0.8);
+    assert!(
+        top.is_some(),
+        "the upper edge of the wall is near the lamps"
+    );
+}
+
+#[test]
 fn signs_name_the_platform_the_train_really_uses() {
     let doc = line_doc();
     let line = &doc.services[0];
@@ -174,5 +191,22 @@ fn signs_name_the_platform_the_train_really_uses() {
         let fits = |c: &&super::aboard::Call| c.station == s.id && c.to == to;
         let call = all.iter().find(fits).expect("call");
         assert_eq!(call.side, across.signum(), "stop {k} at {second} s");
+    }
+}
+
+#[test]
+fn a_line_ends_at_its_two_last_stations() {
+    let doc = line_doc();
+    let ends = dead_ends(&doc);
+    assert_eq!(ends.len(), 2);
+    let outer = |e: &[f64; 4]| {
+        let far = doc
+            .halls
+            .iter()
+            .map(|h| (h.station.x - e[0]).hypot(h.station.z - e[2]));
+        far.fold(f64::MAX, f64::min)
+    };
+    for e in &ends {
+        assert!((outer(e) - 0.5 * doc.halls[0].station.len).abs() < 1e-6);
     }
 }

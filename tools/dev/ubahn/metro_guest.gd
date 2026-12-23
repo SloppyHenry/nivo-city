@@ -46,8 +46,10 @@ func _together() -> void:
 	client.rejected.connect(func(_c: String, text: String) -> void: refused.append(text))
 	for i: int in 1200:
 		await physics_frame
-		if client.state.welcomed and not client.holding and _modes.avatar != null:
+		if client.state.welcomed and not client.holding:
 			break
+	if _modes.avatar == null:
+		_modes.leave_car()
 	await _seconds(2.0)
 	var stairs: Object = _stairs(_metro.layout.halls[0])
 	await _walk(stairs.xf * Vector3(0, 0, -7.5), 60.0)
@@ -83,8 +85,9 @@ func _note(train: Object) -> void:
 	while Time.get_ticks_msec() < until:
 		var now := Time.get_unix_time_from_system()
 		var next := floorf(now * 2.0 + 1.0) / 2.0
+		# Only the finished picture counts: trains move before the figures do.
 		while Time.get_unix_time_from_system() < next:
-			await physics_frame
+			await RenderingServer.frame_post_draw
 		var car: Transform3D = train.cars[1]
 		var note := {"t": next, "train": train.index, "v": _speed(train)}
 		note["zug"] = [car.origin.x, car.origin.y, car.origin.z]
