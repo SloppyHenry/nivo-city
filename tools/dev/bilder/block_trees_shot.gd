@@ -3,7 +3,8 @@ extends SceneTree
 ## clear night and in snow (the game has no daylight). Needs a window. Writes
 ## `.tmp/shots/baum_<weather>_<model>.png`.
 ##   godot --path . --resolution 1280x720 --script tools/dev/start.gd \
-##     -- res://tools/dev/bilder/block_trees_shot.gd
+##     -- res://tools/dev/bilder/block_trees_shot.gd [schnee] [<model> …]
+## "schnee" takes only the snow pictures; names of models replace [constant MODELS].
 ## Dynamically typed (autoloads).
 
 const DIR := "res://.tmp/shots"
@@ -25,11 +26,19 @@ const WARM_SECONDS := 25.0
 
 var _cam := Camera3D.new()
 var _spots := {}
+var _models: Array[String] = MODELS
+var _snow_only := false
 
 
 func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # screen may be off
 	DirAccess.make_dir_recursive_absolute(DIR)
+	var named: Array[String] = []
+	named.assign(OS.get_cmdline_user_args().slice(1))  # the first one is this script
+	_snow_only = named.has("schnee")
+	named.erase("schnee")
+	if not named.is_empty():
+		_models = named
 	change_scene_to_file("res://src/world/world.tscn")
 	_run.call_deferred()
 
@@ -44,17 +53,18 @@ func _run() -> void:
 		if c is CanvasItem:
 			(c as CanvasItem).visible = false
 	_collect(root)
-	for model: String in MODELS:
+	for model: String in _models:
 		print("BAUM %s: %d Stück" % [model, (_spots.get(model, []) as Array).size()])
-	await _series("klar", "sommer")
-	await _series("schnee", "winter")
+	if not _snow_only:
+		await _series("klar")
+	await _series("schnee")
 	print("BAUM fertig")
 	quit()
 
 
 ## Positions of every planted block tree, from the near stages of the plant tiles.
 func _collect(node: Node) -> void:
-	for model: String in MODELS:
+	for model: String in _models:
 		if str(node.name).begins_with("baeume_%s_" % model):
 			for part: Node in node.get_children():
 				if part is MultiMeshInstance3D:
@@ -68,14 +78,12 @@ func _collect(node: Node) -> void:
 		_collect(c)
 
 
-func _series(weather: String, season: String) -> void:
-	var clock: Object = current_scene.get_node("GameHost").call("server_core").get("clock")
-	var w: Dictionary = (clock.get("weather") as Dictionary).duplicate(true)
-	w["jahreszeit"] = season
-	w["manuell"] = {"lage": weather, "ab": 0.0, "bis": -1.0}
-	clock.set("weather", w)
+func _series(weather: String) -> void:
+	WeatherView.forced = weather  # looks as if it had lasted for hours
 	await create_timer(20.0).timeout
-	for model: String in MODELS:
+	while SnowCaps.is_busy():  # the cushions come from worker threads, late on a busy machine
+		await create_timer(1.0).timeout
+	for model: String in _models:
 		var list: Array = _spots.get(model, [])
 		if list.is_empty():
 			continue
