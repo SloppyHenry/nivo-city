@@ -102,7 +102,11 @@ func test_fill_follows_zone_style_floors_and_density() -> void:
 	assert_true(ZoneFill.keys_for(m, block, keys).is_empty(), "kein Modell so hoch")
 	z["geschosse"] = [0.0, 60.0]
 	z["stil"] = "ALTSTADT"
-	assert_eq(ZoneFill.keys_for(m, block, keys), HouseCatalog.keys_of("ALTSTADT"))
+	var drawn := ZoneFill.keys_for(m, block, keys)
+	assert_eq(drawn, HouseCatalog.fill_keys("ALTSTADT"))
+	assert_true(HouseCatalog.keys_of("ALTSTADT").has("nachtleben/kneipe_ecke"), "von Hand setzbar")
+	for k: String in NightlifeModels.all():
+		assert_false(drawn.has(k), "%s nur von Hand" % k)
 	var made := _filled(block)
 	assert_true(made.size() > 6, "genug Häuser für den Dichtetest")
 	z["dichte"] = 0.3

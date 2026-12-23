@@ -169,7 +169,7 @@ func paint_block(b: BlockFinder.Block, quarter: String, seed: int) -> bool:
 		"Viertel malen",
 		func() -> void:
 			_set_district(b, quarter)
-			_refill(b, HouseCatalog.keys_of(quarter), seed)
+			_refill(b, HouseCatalog.fill_keys(quarter), seed)
 	)
 
 
