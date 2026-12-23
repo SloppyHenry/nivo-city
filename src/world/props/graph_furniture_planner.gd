@@ -55,10 +55,33 @@ static func plan(
 		var sign_rng := RandomNumberGenerator.new()
 		sign_rng.seed = hash([rng.seed, sp.edge])
 		_junction_signs(graph, e, sp, grid, doors, sign_rng, out)
+	out = _off_roads(graph, out)
 	if marked:
 		var lift := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
 		out.append_array(StreetStops.bus_specs(graph, StreetRules.CURB_WIDTH + 1.2, lift))
 	return out
+
+
+## [param list] without pieces on the roadway of another street (skewed junctions, squares).
+static func _off_roads(
+	graph: StreetGraph, list: Array[StreetFurniturePlanner.FurnitureSpec]
+) -> Array[StreetFurniturePlanner.FurnitureSpec]:
+	if not ClassDB.class_exists(BuildingSnap.NATIVE):
+		return list
+	var roads := PackedFloat32Array()
+	for e: StreetGraph.Edge in graph.edges:
+		var half := StreetGraph.road_half(e.cls)
+		for i: int in e.points.size() - 1:
+			var a := e.points[i]
+			var b := e.points[i + 1]
+			roads.append_array([a.x, a.z, b.x, b.z, half])
+	var half_size := Vector2.ONE * StreetCover.POST
+	return list.filter(
+		func(f: StreetFurniturePlanner.FurnitureSpec) -> bool:
+			var at := Vector2(f.position.x, f.position.z)
+			var feet := ParkPlanner.rect_polygon(Rect2(at - half_size, half_size * 2.0))
+			return not BuildingSnap.collides_packed(feet, roads)
+	)
 
 
 ## Traffic signs only before real junctions (3+ streets): on the right-hand side of the

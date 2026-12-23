@@ -1,8 +1,7 @@
 class_name CityLife
 extends Node3D
-## Everything that stands and lives on the new street network: lamps, traffic lights,
-## street furniture, neon signs; later traffic and citizens. The world calls
-## [method build] as soon as [StreetBuilder] and [CityBuildings] are done.
+## Everything that stands and lives on the street network: lamps, lights, furniture, traffic,
+## citizens. The world calls [method build] once [StreetBuilder] and [CityBuildings] are done.
 
 const SEED := 6161
 const CONFIG := "res://resources/config/city_config_default.tres"
@@ -33,6 +32,7 @@ var solids: SolidWorld = null
 ## What [member solids] was built from ([CitySolids]).
 var solid_source: Array = []
 var lots: Array[Rect2] = []
+var ground: CityGroundView = null  # paving, lawns and grass; null on the server
 var _spread_left := 0
 var _spread_rng: RandomNumberGenerator = null
 var _lights_pending: TrafficLights = null
@@ -79,6 +79,7 @@ func build(
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
 	furniture_plan = _build_decor(graph, blocked, rng)
+	ground = null if server else CityGroundView.attach(self, road, buildings)
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	PartyShipView.attach(self)
 	var places := CityPlaces.collect(_with_kit(buildings), furniture_plan)
@@ -91,7 +92,7 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	posts = CityPlaces.dog_posts(lamps.layout, graph, _doors)
+	posts = CityPlaces.dog_posts(lamps.layout, _with_kit(buildings))
 	_deferred.append(_build_citizens.bind(people, posts, places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
@@ -104,7 +105,6 @@ func _build_decor(
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	if server:
 		return specs
-	GrassField.attach(self, road, walls)
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
