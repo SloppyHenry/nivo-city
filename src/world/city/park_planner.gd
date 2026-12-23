@@ -7,24 +7,37 @@ extends RefCounted
 ## jittered grid, bushes at the edge and grass tufts. Everything as
 ## [GlbPlacement] (MultiMesh with far stage via [CityBuildings]). Pure.
 
-const LAMP := "strasse/laterne_alt"
-const BENCH := "strasse/parkbank"
-const BIN := "strasse/muelleimer"
+const LAMP := "props/parklaterne_neon"
+const BENCH := "props/parkbank_klassisch_neon"
+const BIN := "props/muelleimer_stadt_neon"
 const BEDS: Array = [
-	"blumen/beet_rund_s0", "blumen/beet_lang_s0", "blumen/rosen_s0", "blumen/tulpen_s0"
+	"blumen/beet_rund_s0",
+	"blumen/beet_lang_s0",
+	"blumen/rosen_s0",
+	"blumen/tulpen_s0",
+	"pflanzen/lavendel",
+	"pflanzen/wildblumen",
 ]
 const FEATURES: Array = [
-	"park/pavillon",
-	"park/picknicktisch",
-	"park/picknicktisch",
-	"park/trinkbrunnen",
-	"park/tischtennis",
+	"props/pavillon_neon",
+	"props/picknicktisch_neon",
+	"props/picknicktisch_neon",
+	"props/trinkbrunnen_neon",
+	"props/tischtennisplatte_neon",
 	"park/schaukel",
 	"park/rutsche",
-	"park/sandkasten",
+	"props/sandkasten_neon",
 	"park/wippe",
-	"park/picknicktisch",
-	"park/trinkbrunnen",
+	"props/picknicktisch_neon",
+	"props/trinkbrunnen_neon",
+	"props/springbrunnen_neon",
+	"props/infotafel_park_neon",
+	"props/wegweiser_park_neon",
+	"props/felsengruppe",
+	"props/moosfelsen_neon",
+	"props/stamm_umgefallen",
+	"props/baumstumpf_moos_neon",
+	"props/pilzgruppe_neon",
 ]
 ## Tree species with weight (`neonpixel-blockbaeume`); about every fourth tree carries neon.
 const TREES: Dictionary = {
@@ -48,9 +61,20 @@ const TREES: Dictionary = {
 	"baeume/wuerfelbaum_neon_laub": 0.8,
 }
 const BUSHES: Array = [
-	"buesche/kugelbusch_s0", "buesche/rhododendron_s0", "buesche/flieder_s0", "buesche/hortensie_s0"
+	"pflanzen/busch_rund",
+	"pflanzen/busch_beeren",
+	"pflanzen/busch_blueten",
+	"pflanzen/busch_moos",
+	"pflanzen/strauch_wild",
+	"pflanzen/busch_rund_neon",
 ]
-const GRASS: Array = ["gras/gras_bueschel_gruen", "gras/gras_cluster_gruen", "gras/ziergras_s0"]
+const GRASS: Array = [
+	"gras/gras_bueschel_gruen",
+	"gras/gras_cluster_gruen",
+	"pflanzen/grasbueschel",
+	"pflanzen/wildgras_hoch",
+	"pflanzen/farn",
+]
 ## Spacings (m): lamps along the paths, a bench every two lamps,
 ## side offset from the path center, trees, bushes at the edge, free strip at the path.
 const LAMP_STEP := 24.0

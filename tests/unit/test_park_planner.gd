@@ -44,10 +44,12 @@ func test_lamps_and_benches_along_path() -> void:
 
 func test_inside_park_and_free() -> void:
 	var out := _plan()
+	# The planner lets 0.001 m² stick out: at a turned corner that is up to 0.045 m.
+	var area := Rect2(0, 0, 100, 80).grow(0.05)
 	var taken: Array[PackedVector2Array] = []
 	for p: GlbPlacement in out:
 		for v: Vector2 in p.footprint:
-			assert_true(v.x >= -0.01 and v.x <= 100.01 and v.y >= -0.01 and v.y <= 80.01, "im Park")
+			assert_true(area.has_point(v), "im Park")
 			assert_true(absf(v.y - 40.0) > 1.0, "nicht auf dem Weg")
 		assert_true(not GlbPlacement.overlaps(p.footprint, taken), "frei")
 		taken.append(p.footprint)

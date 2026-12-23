@@ -38,7 +38,7 @@ const TREES: Array[String] = [
 	"baeume/stufenbaum_schmal_luft_neon_holz",
 ]
 const MEDIAN_TREE := "baeume/stufenbaum_breit_luft_neon_laub"
-const MEDIAN_BUSH := "buesche/kugelbusch_s0"
+const MEDIAN_BUSH := "pflanzen/busch_rund_neon"
 ## Compact urban tree scaling so crowns stay clear of facades, balconies and lanes.
 const SIDEWALK_SCALE := Vector3(0.85, 0.90, 0.85)
 const MEDIAN_SCALE := Vector3(0.95, 1.00, 0.95)
