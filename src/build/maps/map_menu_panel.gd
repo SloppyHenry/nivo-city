@@ -39,7 +39,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	box.add_child(head)
-	head.add_child(NeonMenuIcon.new(&"map", NeonMenuStyle.heading_color, 12.0))
+	head.add_child(UiIcon.new(&"map", NeonMenuStyle.heading_color, 12.0))
 	var title := _label(head, "Titel", "Karten verwalten")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_TITLE)

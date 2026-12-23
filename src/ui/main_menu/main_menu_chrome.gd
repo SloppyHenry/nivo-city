@@ -38,11 +38,11 @@ static func add_player_card(root: Control) -> PanelContainer:
 	card.offset_top = -60.0
 	card.offset_bottom = -30.0
 	root.add_child(card)
-	NeonMenuStyle.glass_panel(card, NeonMenuBg.Kind.CARD, 5.0)
+	NeonMenuStyle.glass_panel(card, NeonMenuBg.Kind.CARD, NeonMenuStyle.RADIUS)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	card.add_child(row)
-	var ring := NeonMenuIcon.new(&"user", NeonPalette.MOON, 18.0, 1.2)
+	var ring := UiIcon.new(&"user", NeonPalette.MOON, 18.0)
 	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(ring)
 	var col := VBoxContainer.new()
@@ -54,7 +54,7 @@ static func add_player_card(root: Control) -> PanelContainer:
 	var account: Dictionary = central if not central.is_empty() else LocalAccounts.current
 	var nick := String(account.get("nick", ""))
 	_line(col, nick if not nick.is_empty() else "Spieler", NeonPalette.UI_TEXT, 7)
-	var state := "Nivo-Konto" if not central.is_empty() else "Nicht angemeldet · Anmelden"
+	var state := "Nivo-Konto" if not central.is_empty() else "Nicht angemeldet"
 	_line(col, state, NeonPalette.UI_TEXT_DIM, 6)
 	card.tooltip_text = "" if not central.is_empty() else "Anmelden oder Konto anlegen"
 	return card

@@ -38,7 +38,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	box.add_child(head)
-	head.add_child(NeonMenuIcon.new(&"sparkle", NeonMenuStyle.heading_color, 11.0))
+	head.add_child(UiIcon.new(&"sparkle", NeonMenuStyle.heading_color, 11.0))
 	var title := NeonGlassStyle.lbl(head, "Landschaft erzeugen", 9, NeonPalette.MOON, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var hints := HintBar.new(6, 7)
