@@ -101,6 +101,8 @@ func restore_spot(spot: Dictionary) -> void:
 	position = Vector2(float(spot["x"]), float(spot["z"]))
 	yaw = float(spot["yaw"])
 	mode = int(spot["modus"])
+	if mode == PlayerModeSwitch.Mode.BOOT:
+		mode = PlayerModeSwitch.Mode.FUSS
 	place = ServerPlace.of(spot.get("ort"))
 	has_spot = true
 

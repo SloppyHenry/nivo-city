@@ -15,7 +15,7 @@ signal car_entered(own: bool)
 signal car_left(own: bool, at: Vector2, yaw: float)
 
 ## The numbers are in saves and messages; 0 was the removed bird view.
-enum Mode { FUSS = 1, AUTO = 2, TAXI = 3 }
+enum Mode { FUSS = 1, AUTO = 2, TAXI = 3, BOOT = 4 }
 enum Wish { NONE, CAR }
 
 ## Largest figure–car body-edge distance for getting in, in m.
@@ -36,7 +36,7 @@ var avatar: AvatarController = null
 var phone: Dictionary = {}
 ## Top speed of the driven car (m/s), lower with an empty battery.
 var car_limit: float = CarPhysics.MAX_SPEED
-## The taxi the player rides in (mode TAXI).
+## The taxi the player rides in (mode TAXI) or the boat they steer (BOOT, [BoatController]).
 var taxi_car: Node3D = null
 ## On foot without a car in reach, E asks this first; true = taken (a taxi to board).
 var board: Callable = Callable()
@@ -63,8 +63,7 @@ func setup(camera: DebugCamera, city: CityLife, drive: DriveController) -> void:
 	mode_changed.connect(func(_mode: Mode) -> void: report_pose.call_deferred())
 
 
-## Takes over the profile confirmed by the server. Without a figure it is prebuilt once
-## so the first switch to on-foot doesn't stutter (the parts stay in memory).
+## Takes over the server's profile; without a figure it is prebuilt once against stutter.
 func show_profile(profile: Dictionary) -> void:
 	if profile == _profile:
 		return
@@ -93,7 +92,7 @@ func spot() -> Vector2:
 		return Vector2(_drive.car.position.x, _drive.car.position.z)
 	if mode == Mode.FUSS and avatar != null:
 		return Vector2(avatar.position.x, avatar.position.z)
-	if mode == Mode.TAXI and taxi_car != null:
+	if mode >= Mode.TAXI and taxi_car != null:
 		return Vector2(taxi_car.position.x, taxi_car.position.z)
 	return Vector2(_camera.target.x, _camera.target.z)
 
@@ -104,7 +103,7 @@ func heading() -> float:
 		return _drive.car.physics.yaw
 	if mode == Mode.FUSS and avatar != null:
 		return avatar.yaw
-	if mode == Mode.TAXI and taxi_car != null:
+	if mode >= Mode.TAXI and taxi_car != null:
 		return taxi_car.rotation.y
 	return _camera.yaw
 
@@ -136,12 +135,14 @@ func _show_phone() -> void:
 		PhoneProp.mount(_drive.parked, {})
 
 
-## Puts the player at [param pos] facing [param yaw] in mode [param wanted]. Nobody is
-## put into a car this way.
+## Puts the player at [param pos] facing [param yaw] in mode [param wanted], never into a car.
 func put(pos: Vector2, yaw: float, wanted: int) -> void:
-	if not PlayerModeRules.is_mode(wanted) or wanted == Mode.TAXI:
-		wanted = Mode.FUSS
 	jumped.emit()
+	if wanted == Mode.BOOT and mode == Mode.BOOT:
+		taxi_car.call(&"place", pos, yaw)
+		return
+	if not PlayerModeRules.is_mode(wanted) or wanted >= Mode.TAXI:
+		wanted = Mode.FUSS
 	if _drive.car != null:
 		_drive.car.place(pos, yaw)
 	# A new figure appears at the start camera's look-at target.
@@ -161,7 +162,7 @@ func put(pos: Vector2, yaw: float, wanted: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var car_key := event.is_action_pressed("toggle_drive") or event.is_action_pressed("enter_car")
 	var wish: Wish = Wish.CAR if car_key else Wish.NONE
-	if wish == Wish.NONE or mode == Mode.TAXI:
+	if wish == Wish.NONE or mode >= Mode.TAXI:
 		return
 	get_viewport().set_input_as_handled()
 	var near := near_car() not in [NO_CAR, LOCKED_CAR]
@@ -202,16 +203,16 @@ func _enter(target: Mode) -> void:
 	_set_mode(from, target)
 
 
-## On foot into the taxi [param car]: the figure goes, its camera takes over.
-func start_ride(car: Node3D, camera: Camera3D) -> void:
+## On foot into the taxi or boat [param car]: the figure goes, its camera takes over.
+func start_ride(car: Node3D, camera: Camera3D, as_mode := Mode.TAXI) -> void:
 	_remove_avatar()
 	taxi_car = car
 	camera.make_current()
-	mode = Mode.TAXI
+	mode = as_mode
 	mode_changed.emit(mode)
 
 
-## Out of the taxi at [param pos] facing [param yaw], on foot.
+## Out of the taxi or boat at [param pos] facing [param yaw], on foot.
 func end_ride(pos: Vector2, yaw: float) -> void:
 	taxi_car = null
 	_spawn_avatar(pos, yaw)
@@ -254,8 +255,7 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.camera.make_current()
 
 
-## Takes the player out of the world (the editor takes over): gets out of the car
-## (it stays parked) and removes the figure. Afterwards [method put] places them anew.
+## The editor takes over: out of the (parked) car, no figure, until [method put] places them anew.
 func leave() -> void:
 	if mode == Mode.AUTO and _drive.car != null:
 		_drive.release(false)
