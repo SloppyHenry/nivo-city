@@ -1,8 +1,9 @@
 class_name WaterDry
 extends RefCounted
 ## Dry land for the city ([code]WaterNative[/code], Rust): houses, plants and furniture planned
-## for a map stay out of its rivers and lakes, and players spawn on a street at ground level
-## (no tunnel, no bridge, no water). Maps without `gelaende.gewaesser` stay untouched.
+## for a map stay out of its rivers, lakes, harbour basins and dam lakes, and players spawn on
+## a street at ground level (no tunnel, no bridge, no water). Maps without water of their own
+## (`gelaende.gewaesser`, `gelaende.wasserbau`) stay untouched.
 
 ## Room between a footprint and the water edge in m.
 const MARGIN := 1.0
@@ -26,7 +27,7 @@ static func field_of(plan_path: String) -> HeightField:
 	return _field
 
 
-## [param list] without the placements that reach into a river or lake of [param f];
+## [param list] without the placements that reach into water of [param f];
 ## [param list] itself when [param f] is null (nothing changes).
 static func drop_wet(list: Array[GlbPlacement], f: HeightField) -> Array[GlbPlacement]:
 	if f == null or list.is_empty() or not ClassDB.class_exists(&"WaterNative"):
@@ -45,9 +46,10 @@ static func drop_wet(list: Array[GlbPlacement], f: HeightField) -> Array[GlbPlac
 		shapes,
 		MARGIN
 	)
+	var basins := _basins(f)
 	var out: Array[GlbPlacement] = []
 	for i: int in list.size():
-		if wet[i] == 0:
+		if wet[i] == 0 and not _in_basin(shapes[i], basins):
 			out.append(list[i])
 	return out
 
@@ -101,18 +103,34 @@ static func street_lines(map: MapData) -> Array[PackedVector3Array]:
 	return out
 
 
-## All lake cells of [param f] (cell index row * cols + column); empty for null.
+## All lake cells of [param f], dam lakes too (cell index row * cols + column); empty for null.
 static func lake_cells(f: HeightField) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	if f != null:
-		for l: Dictionary in f.waters.lakes:
-			out.append_array(l["zellen"] as PackedInt32Array)
+		for l: Dictionary in f.waters.lakes + f.waters.works.list:
+			out.append_array(l.get("zellen", PackedInt32Array()) as PackedInt32Array)
 	return out
 
 
 static func _has_water(map: MapData) -> bool:
 	var w: Variant = map.terrain.get("gewaesser")
-	return w is Array and not (w as Array).is_empty()
+	return map.terrain.has("wasserbau") or (w is Array and not (w as Array).is_empty())
+
+
+## Outlines of the harbour basins of [param f], [constant MARGIN] wider.
+static func _basins(f: HeightField) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for w: Dictionary in f.waters.works.list:
+		if str(w["art"]) == "becken":
+			out.append_array(Geometry2D.offset_polygon(w["punkte"], MARGIN))
+	return out
+
+
+static func _in_basin(shape: PackedVector2Array, basins: Array[PackedVector2Array]) -> bool:
+	for b: PackedVector2Array in basins:
+		if not Geometry2D.intersect_polygons(shape, b).is_empty():
+			return true
+	return false
 
 
 static func _square(at: Vector3) -> PackedVector2Array:

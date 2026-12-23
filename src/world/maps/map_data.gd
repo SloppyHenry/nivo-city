@@ -74,5 +74,7 @@ var terrain: Dictionary = {}
 var environment: Dictionary = {}
 ## How the world ends at the border ([MapEdge], key `rand`: {art, breite}); {} = as before.
 var edge: Dictionary = {}
+## Subway ([MapMetro], key `ubahn`: {linien, bahnhoefe, strecken}); {} = none.
+var metro: Dictionary = {}
 ## Files next to `karte.json` that come later (height, districts, preview).
 const EXTRA_FILES: Array[String] = ["hoehe.png", "viertel.png", "vorschau.png"]

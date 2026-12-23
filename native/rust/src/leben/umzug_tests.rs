@@ -327,3 +327,48 @@ fn no_houses_known_changes_nothing() {
     let b = umziehen(&mut s, &mut Wohnungen::default(), &[], &[]);
     assert_eq!(b, Bericht::default());
 }
+
+/// Hotels hold no apartments any more, but the house still stands.
+#[test]
+fn homes_in_a_hotel_move_out_and_keep_everything() {
+    let hotel = "hochhaeuser/hotel_neon@0,0";
+    let alt = format!("{hotel}#4.2");
+    let mut anna = mieter_in(hotel, 1);
+    anna.leben.eigentum = besitzer_von(&[&alt]).leben.eigentum;
+    let vorher = anna.leben.eigentum[0].clone();
+    let mut s = leute(&[("anna", anna)]);
+    let mut w = Wohnungen::default();
+    let schluessel = wohnung_raum::schluessel("anna", &alt);
+    w.eintraege
+        .insert(schluessel.clone(), standard_stand("innen/wohnen/einzimmer"));
+    // The server does not list hotels among the homes; the building has no count (or an old one).
+    let haeuser = [haus(TURM, 9)];
+    let gebaeude = [bau(hotel, &[]), bau(TURM, &[0, 4, 4, 4, 4])];
+    let b = umziehen(&mut s, &mut w, &haeuser, &gebaeude);
+    assert_eq!(heim(&s, "anna"), TURM);
+    assert_eq!(b.folgen["anna"].gekauft, 1);
+    let e = &s["anna"].leben.eigentum[0];
+    assert_eq!(e.adresse, format!("{TURM}#4.2"));
+    assert_eq!(
+        (e.preis, e.miete, &e.mieter, &e.stand),
+        (vorher.preis, vorher.miete, &vorher.mieter, &vorher.stand)
+    );
+    assert!(!w.eintraege.contains_key(&schluessel));
+    assert!(
+        w.eintraege
+            .contains_key(&wohnung_raum::schluessel("anna", &e.adresse))
+    );
+    ruhig(&s, &w, &haeuser, &gebaeude);
+}
+
+/// Without another free apartment on the map nothing is lost.
+#[test]
+fn a_flat_in_a_hotel_stays_when_the_map_has_no_other() {
+    let hotel = "hochhaeuser/hotel_neon@0,0";
+    let alt = format!("{hotel}#4.2");
+    let mut s = leute(&[("anna", besitzer_von(&[&alt]))]);
+    let gebaeude = [bau(hotel, &[0, 5, 5, 5, 5])];
+    let b = umziehen(&mut s, &mut Wohnungen::default(), &[], &gebaeude);
+    assert_eq!(s["anna"].leben.eigentum[0].adresse, alt);
+    assert!(b.log[0].starts_with("FEHLER"));
+}
