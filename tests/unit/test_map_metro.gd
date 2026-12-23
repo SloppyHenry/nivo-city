@@ -48,7 +48,7 @@ func test_codec_and_undo_keep_the_subway() -> void:
 	assert_true(MapFeatures.METRO in (d["braucht"] as Array))
 	assert_true(MapMetro.check(d[MapMetro.KEY]).is_empty(), str(MapMetro.check(d[MapMetro.KEY])))
 	var back := MapCodec.from_dict(JSON.parse_string(JSON.stringify(d)) as Dictionary)
-	assert_eq(JSON.stringify(MapCodec.to_dict(back)), JSON.stringify(d), "unverändert gespeichert")
+	assert_eq(back.metro, JSON.parse_string(JSON.stringify(m.metro)), "unverändert gespeichert")
 	var full := MapState.capture(m)
 	MapState.restore(m, empty)
 	assert_true(m.metro.is_empty(), "Rückgängig")

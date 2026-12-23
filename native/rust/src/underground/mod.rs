@@ -161,7 +161,8 @@ impl UndergroundNative {
         true
     }
 
-    /// What disturbs a room of `kind` and `owner` here: kind, owner, bottom, top each.
+    /// What disturbs a room of `kind` and `owner` here: kind, owner, bottom, top each, one
+    /// entry per owner.
     /// Rooms of the same owner never disturb. Empty = it fits.
     #[func]
     fn in_the_way(
@@ -174,10 +175,16 @@ impl UndergroundNative {
         let Some(new) = to_room(&outline, y, kind, owner) else {
             return PackedFloat64Array::new();
         };
-        self.rooms
-            .in_the_way(&new, |r| r.kind == new.kind && r.owner == new.owner)
-            .flat_map(|r| [r.kind as i32 as f64, f64::from(r.owner), r.bottom, r.top])
-            .collect()
+        let mut out: Vec<[f64; 4]> = Vec::new();
+        let own = |r: &Room| r.kind == new.kind && r.owner == new.owner;
+        for r in self.rooms.in_the_way(&new, own) {
+            let of = [r.kind as i32 as f64, f64::from(r.owner)];
+            match out.iter_mut().find(|o| o[..2] == of) {
+                Some(o) => (o[2], o[3]) = (o[2].min(r.bottom), o[3].max(r.top)),
+                None => out.push([of[0], of[1], r.bottom, r.top]),
+            }
+        }
+        PackedFloat64Array::from(out.as_flattened())
     }
 
     /// Highest top at which the room fits below everything in its way; NAN if there is none
