@@ -39,6 +39,7 @@ fn of_line(line: &Line, owner: u32) -> Vec<Room> {
 }
 
 /// Whether a new track `t` leaves enough earth to everything that lies below the ground.
+#[allow(dead_code)] // only the map server
 pub fn is_free(doc: &Doc, net: &Net, t: &Track, site: &Site) -> bool {
     let own = of_line(&Line::new(net, t, Some(site)), t.id);
     let ends = [t.a, t.b];
