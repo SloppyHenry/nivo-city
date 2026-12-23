@@ -25,9 +25,12 @@ static func build(
 	var fences: Variant = (city if city != null else life.get_parent()).get(&"fences")
 	if fences is Array:
 		out.add_fences(fences as Array[PackedVector2Array], GroundHeight.new())
+	GroundOpenings.add_solids(out)
 	PartyShip.raise(out, life.road.ground_at)
 	if life.citizens != null and life.citizens.crowd != null:
-		life.citizens.crowd.call(&"set_props", out.points())
+		var points := out.points()
+		points.append_array(GroundOpenings.points())
+		life.citizens.crowd.call(&"set_props", points)
 
 
 ## Same streets with [param placed] (houses changed), or same houses with new streets.

@@ -43,6 +43,7 @@ static func build(buildings: Array[GlbPlacement]) -> DoorClearance:
 			out._add(b.transform, e)
 		for r: Dictionary in StationCars.rules(key):
 			out._add_gate(b.transform, r)
+	GroundOpenings.add_to(out)
 	return out
 
 

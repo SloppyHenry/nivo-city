@@ -1,0 +1,67 @@
+extends RefCounted
+## Small test map of the subway: two parallel main streets with cross streets and some houses,
+## three stations, the last one 90 m beside the axis of the others (curves, lane changes).
+
+const NAMES: Array[String] = ["Westtor", "Mitte", "Parkallee"]
+const HALLS: Array[Vector2] = [Vector2(-300, 0), Vector2(0, 0), Vector2(330, 90)]
+const HOUSES: Array[String] = ["hochhaeuser/artdeco", "hochhaeuser/schlank"]
+
+
+## The map; trains every [param headway] s.
+static func make(headway := 60.0) -> MapData:
+	var m := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 7, "U-Bahn-Probe")
+	var id := 0
+	var xs: Array[float] = [-480.0, -160.0, 160.0, 480.0]
+	for z: float in [0.0, 90.0]:
+		for x: float in xs:
+			m.nodes.append({"id": id, "x": x, "z": z, "y": 0.0})
+			id += 1
+	for row: int in 2:
+		for i: int in 3:
+			_street(m, row * 4 + i, row * 4 + i + 1, "MAIN")
+	for i: int in 4:
+		_street(m, i, i + 4, "COLLECTOR")
+	for i: int in 8:
+		var at := {"key": HOUSES[i % 2], "x": -390.0 + i * 110.0, "z": -32.0, "rot": 0.0}
+		m.buildings_placed.append(at)
+	m.player_start = {"x": -340.0, "z": 0.0, "rot": 90.0, "gesetzt": true}
+	m.metro = metro(headway)
+	return m
+
+
+## Saves the map and makes it the one the game loads; returns its folder.
+static func use(headway := 60.0) -> String:
+	var dir := MapStore.user_dir("ubahn_probe")
+	if not MapStore.save_map(make(headway), dir):
+		push_error("; ".join(MapStore.last_errors))
+		return ""
+	MapSource.active_dir = dir
+	MapSource.reset()
+	return dir
+
+
+static func metro(headway: float) -> Dictionary:
+	var edit: RefCounted = ClassDB.instantiate(&"MetroNative")
+	var streets := PackedFloat64Array([-480, 0, 480, 0, 8.0, -480, 90, 480, 90, 8.0])
+	edit.call(&"set_map", streets, PackedFloat64Array())
+	for p: Vector2 in HALLS:
+		edit.call(&"hall_to", p, 8.0, 64.0, 0.0, true, false)
+		edit.call(&"hall_click")
+	var d: Dictionary = JSON.parse_string(edit.call(&"map_json", "{}") as String)
+	var stops := []
+	for i: int in (d["bahnhoefe"] as Array).size():
+		var s: Dictionary = d["bahnhoefe"][i]
+		s["name"] = NAMES[i]
+		s["wand"] = ["fliesen", "beton", "glas"][i]
+		stops.append(int(s["id"]))
+	(d["bahnhoefe"][1] as Dictionary)["aufgaenge"] = [
+		{"platz": "a", "art": "treppe"}, {"platz": "d", "art": "treppe"}
+	]
+	var line := {"id": 1, "name": "U1", "farbe": "22e7ff", "halte": stops, "takt": headway}
+	d["linien"] = [line.merged({"wagen": 3, "zug": "alt"})]
+	return d
+
+
+static func _street(m: MapData, a: int, b: int, cls: String) -> void:
+	var s := {"id": m.segments.size(), "a": a, "b": b, "class": cls, "kind": "strasse"}
+	m.segments.append(s.merged({"name": "Straße %d" % m.segments.size(), "points": []}))

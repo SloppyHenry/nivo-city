@@ -20,9 +20,13 @@ var car: Node3D
 var car_model: PlayerCarModel
 ## Their phone while out; {} = put away.
 var phone: Dictionary = {}
+## Their place ([ServerPlace]); {} outdoors.
+var place: Dictionary = {}
 
 var _profile: Dictionary = {}
 var _color: Color
+## Last place below the ground, in the car or in the world.
+var _below := Vector3.ZERO
 ## Whether [member car] is built as a taxi.
 var _taxi := false
 ## Build plan of this player's car ([TuningRules]); shown while driving.
@@ -62,6 +66,47 @@ func show_profile(profile: Dictionary) -> void:
 	HouseOccluder.never_hide(body)
 	# Music on foot ([MusicDesk]): animated only for a figure already in view.
 	body.headphones.wear(int(profile.get("kopfhoerer", 0)) == 1, had and visible)
+
+
+## Takes over the report [param entry] ([method RemotePlayers.clean]) at [param time]. In a train
+## the place in the car is smoothed, not the one in the world.
+func report(time: float, entry: Dictionary, metro: MetroWorld) -> void:
+	var now: Dictionary = entry["place"]
+	var pos: Vector2 = entry["pos"]
+	var yaw: float = entry["yaw"]
+	if metro != null and MetroPlace.is_train(now):
+		var p := MetroPlace.spot(now)
+		pos = Vector2(p.x, p.z)
+		yaw -= metro.yaw_at(now)
+	if _frame_of(now) != _frame_of(place):
+		buffer = PoseBuffer.new()
+	place = now
+	buffer.add(time, pos, yaw)
+
+
+## Below the ground: on the stairs, the platform or in the moving car.
+func advance_below(time: float, delta: float, metro: MetroWorld) -> void:
+	var pose := buffer.sample(time)
+	if pose.is_empty():
+		return
+	_show_car(false)
+	body.phone.show_phone(phone)
+	var at: Vector2 = pose["pos"]
+	var y := MetroPlace.spot(place).y
+	if visible and absf(_below.y - y) < 1.0:
+		y = lerpf(_below.y, y, 1.0 - exp(-12.0 * delta))
+	var moved := Vector2(_below.x, _below.z).distance_to(at) if visible else 0.0
+	_below = Vector3(at.x, y, at.y)
+	var world := metro.pose_of(place, at, y, pose["yaw"])
+	position = world["at"]
+	rotation = Vector3(0.0, world["yaw"], 0.0)
+	visible = true
+	body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 and moved < 1.0 else 0.0)
+
+
+## Reports with the same frame can be smoothed into each other.
+static func _frame_of(p: Dictionary) -> String:
+	return str(p["gebaeude"], p["stock"]) if MetroPlace.is_train(p) else ""
 
 
 ## Places the figure at the smoothed position for time [param time]; [param road] gives the car height

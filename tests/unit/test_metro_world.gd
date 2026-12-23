@@ -1,0 +1,105 @@
+extends "res://tests/test_case.gd"
+## The subway one can enter: openings in the ground, places in stations and trains for server
+## and save game, the check of a passenger's way.
+
+const Maps := preload("res://tools/dev/ubahn/metro_map.gd")
+
+
+func _layout() -> MetroLayout:
+	return MetroLayout.of(Maps.make())
+
+
+func after_each() -> void:
+	MapSource.active_dir = ""
+	MapSource.reset()
+	MetroLayout.forget()
+	GroundOpenings.use(null)
+
+
+func _area(arrays: Array) -> float:
+	var p: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var out := 0.0
+	for i: int in range(0, idx.size(), 3):
+		out += (p[idx[i + 1]] - p[idx[i]]).cross(p[idx[i + 2]] - p[idx[i]]).length() * 0.5
+	return out
+
+
+func test_layout_of_the_map() -> void:
+	var l := _layout()
+	assert_true(l != null)
+	assert_eq(l.halls.size(), 3)
+	assert_eq(l.halls[0].name, "Westtor")
+	assert_eq(l.shafts.size(), 12)
+	assert_eq(l.shafts.filter(func(s: MetroLayout.Shaft) -> bool: return s.used).size(), 10)
+	assert_true(l.lines[0].trains >= 2)
+	for s: MetroLayout.Shaft in l.shafts:
+		assert_almost_eq(s.xf.origin.y, 0.0, 0.001)
+	var plain := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 7, "Leer")
+	assert_true(MetroLayout.of(plain) == null)
+
+
+func test_ground_opens_at_the_stairs() -> void:
+	var m := Maps.make()
+	GroundOpenings.use(m)
+	assert_eq(GroundOpenings.count(), 10)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[Vector3(-500, 0, -50), Vector3(500, 0, -50), Vector3(-500, 0, 150), Vector3(500, 0, 150)]
+	)
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 1, 3, 2])
+	var before := _area(arrays)
+	assert_almost_eq(before - _area(GroundOpenings.cut(arrays)), 10.0 * 2.5 * 7.5, 0.5)
+	var doors := DoorClearance.new()
+	GroundOpenings.add_to(doors)
+	var s := MetroLayout.of(m).shafts[0]
+	assert_true(doors.blocks(s.xf * Vector3(0, 0, -5)), "Weg zur Treppe bleibt frei")
+	assert_true(doors.blocks(s.xf * Vector3(1, 0, 3)))
+	assert_false(doors.blocks(s.xf * Vector3(6, 0, 0)))
+	GroundOpenings.use(null)
+	assert_eq(_area(GroundOpenings.cut(arrays)), before)
+
+
+func test_places_are_checked() -> void:
+	var train := MetroPlace.in_train(1, 0, 2, Vector3(0.5, 0.95, -5.0))
+	assert_eq(ServerPlace.of(JSON.parse_string(JSON.stringify(train))), train)
+	var hall := MetroPlace.in_station(Vector3(-300, -5.95, 0), Vector3(-280, -5, 5))
+	assert_eq(ServerPlace.of(JSON.parse_string(JSON.stringify(hall))), hall)
+	assert_true(ServerPlace.same(train, hall), "unten sieht man sich")
+	assert_true(ServerPlace.same(train, {}), "auch von der Treppe aus")
+	assert_false(ServerPlace.same(train, ServerPlace.home_of("a")))
+	assert_eq(ServerPlace.of({"gebaeude": train["gebaeude"], "stock": 2}), {}, "ohne Lage")
+	assert_eq(ServerPlace.of(train.merged({"lage": [90.0, 0.0, 0.0]}, true)), {}, "neben dem Wagen")
+	assert_eq(ServerPlace.of(train.merged({"lage": [NAN, 0.0, 0.0]}, true)), {})
+
+
+func test_server_follows_the_passenger() -> void:
+	assert_false(Maps.use().is_empty(), "; ".join(MapStore.last_errors))
+	var l := MetroLayout.active()
+	var p := PlayerRecord.new()
+	p.mode = PlayerModeSwitch.Mode.FUSS
+	p.budget = 1.5
+	var place := MetroPlace.in_train(1, 0, 1, Vector3(0.3, 0.95, 2.0))
+	var running := 0.0
+	var native := l.lines[0].native
+	while (native.call(&"trains", running) as PackedFloat64Array)[2] < 13.0:
+		running += 1.0
+	for i: int in 30:
+		var now := running + i * 0.1
+		var at: Vector3 = MetroRules.train_spot(l, place, now)
+		var pos := Vector2(at.x, at.z)
+		var msg := {"ort": place}
+		assert_eq(MetroRules.refusal(p, msg, pos, p.mode, now), "")
+		if i > 0:
+			assert_true(MovementCheck.allow(p, pos, p.mode, now, 0, place), "Schritt %d" % i)
+		p.position = pos
+		p.seen_at = now
+		p.place = place
+	var far := p.position + Vector2(0, 60)
+	assert_false(MetroRules.refusal(p, {"ort": place}, far, p.mode, running).is_empty())
+	assert_false(MovementCheck.allow(p, far, p.mode, running + 3.1, 0, {}), "Sprung aus dem Zug")
+	MetroRules.land(p)
+	assert_false(MetroPlace.is_train(p.place), "Wiederkommen am Bahnsteig")
+	var hall := l.nearest(p.position)
+	assert_almost_eq(MetroPlace.spot(p.place).y, hall.xf.origin.y + MetroLayout.PLATFORM, 0.02)
