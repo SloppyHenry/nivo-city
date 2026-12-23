@@ -32,7 +32,8 @@ const OTHER: Array[String] = [
 	"alles_sim",
 	"halbe_aufloesung",
 	"bild3d",
-	"verdeckung"
+	"verdeckung",
+	"ssr_kurz"
 ]
 
 var _scene: Node
@@ -92,6 +93,8 @@ func _set_other(part: String, off: bool) -> void:
 			_swap(_sv, &"size", _sv.size / 2, off)
 		"bild3d":
 			_swap(_sv, &"render_target_update_mode", SubViewport.UPDATE_DISABLED, off)
+		"ssr_kurz":
+			_swap(_env, &"ssr_max_steps", 24, off)
 		"verdeckung":
 			_swap(_sv, &"use_occlusion_culling", false, off)
 		_:

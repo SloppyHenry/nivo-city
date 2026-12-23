@@ -3,7 +3,7 @@ extends SceneTree
 ## single parts are switched off. Starts a real new game behind the loading screen; needs a window.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 --script tools/dev/start.gd \
 ##     -- res://tools/dev/messung/scene_cost.gd [view:<name>]... [part:<name>|parts|scripts]... \
-##        [preset:<0-3>] [shot:<prefix>] [sec:<s>] [tree] [profil] [tris]
+##        [preset:<0-3>] [weather:<name>] [shot:<prefix>] [sec:<s>] [tree] [profil] [tris]
 ## Without preset: the settings of the user folder. Parts are measured in turns with the full
 ## picture (off, on, off, on), so slow drift does not count as gain. Result: lines "COST ...".
 ## profil: also ms per frame of the parts timed with [ServerProfil].
@@ -26,6 +26,7 @@ var _tris := false
 var _shot := ""
 var _seconds := 6.0
 var _preset := -1
+var _weather := "klar"
 
 
 func _initialize() -> void:
@@ -40,6 +41,8 @@ func _initialize() -> void:
 				_all_parts = true
 			"preset":
 				_preset = int(value)
+			"weather":
+				_weather = value
 			"shot":
 				_shot = value
 			"sec":
@@ -60,7 +63,7 @@ func _initialize() -> void:
 func _run() -> void:
 	seed(1)
 	LocalAccounts.current = {"konto": "konto_dev", "nick": "Dev"}  # without the login form
-	Engine.set_meta(&"weather_forced", "klar")
+	Engine.set_meta(&"weather_forced", _weather)
 	AudioServer.set_bus_mute(0, true)
 	if _preset >= 0:
 		GraphicsPresets.apply(_preset as SettingsOptions.Preset, Settings.data.graphics)
