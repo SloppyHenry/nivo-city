@@ -1,0 +1,99 @@
+extends "res://tests/test_case.gd"
+## Buildings with bays: cars stand inside, the gate goes up on a call, and the same holds for
+## a guest who only sees where the cars are.
+
+const STATION := "oeffentlich/feuerwache"
+const STEP := 0.1
+
+
+## City life with the test city's lanes and a fire station facing the middle of a long lane.
+func _city() -> Dictionary:
+	var controller := TestRealCity.controller()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var life := CityLife.new()
+	life.vehicles = VehicleTraffic.new()
+	life.add_child(life.vehicles)
+	var lanes := TestRealCity.lanes()
+	life.vehicles.spawn_lanes(2, LaneRouter.create(lanes, rng), controller, rng)
+	return {"life": life, "controller": controller, "site": _site(lanes)}
+
+
+## Fire station right of the longest straight lane, gates towards it.
+func _site(lanes: LaneNet) -> GlbPlacement:
+	var best := -1
+	for i: int in lanes.pieces.size():
+		var p := lanes.pieces[i]
+		if p.kind == LaneNet.Kind.LANE and (best < 0 or p.length > lanes.pieces[best].length):
+			best = i
+	var mid := lanes.point_at(best, lanes.pieces[best].length * 0.4)
+	var h := lanes.heading_at(best, lanes.pieces[best].length * 0.4)
+	var right := Vector2(-h.y, h.x)
+	var out := GlbPlacement.new()
+	out.group = STATION.get_slice("/", 0)
+	out.model = STATION.get_slice("/", 1)
+	var at := Vector2(mid.x, mid.z) + right * 18.0
+	out.transform = GlbPlacement.frame(at, h, -right, mid.y)
+	return out
+
+
+func _free(city: Dictionary) -> void:
+	(city["life"] as Node).free()
+	(city["controller"] as TrafficLightController).free()
+
+
+func test_the_rules_name_gates_the_model_has() -> void:
+	for key: String in [STATION, "justiz/polizeiwache"]:
+		var names := StationCars.gate_names(key)
+		if not ClassDB.class_exists(StationCars.NATIVE):
+			return
+		assert_true(names.size() > 0, key)
+		var parts := StationGates._parts(key)
+		assert_true(parts["halle"] != null, "hall of %s" % key)
+		for n: String in names:
+			assert_true(parts.has(n), "%s without %s" % [key, n])
+	assert_true(StationCars.rules("hochhaeuser/mt_wohn").is_empty())
+
+
+func test_a_call_opens_the_gate_and_the_engine_leaves() -> void:
+	var city := _city()
+	var life: CityLife = city["life"]
+	var traffic := life.vehicles
+	if traffic.sim == null or not traffic.sim.has_method(&"set_stations"):
+		_free(city)
+		return
+	var before := traffic.vehicles.size()
+	var placed: Array[GlbPlacement] = [city["site"]]
+	StationCars.attach(life, placed)
+	assert_eq(traffic.vehicles.size(), before + 4)
+	assert_eq(StationCars.others(traffic), before)
+	var gates := traffic.get_node(StationCars.GATES) as StationGates
+	var car := traffic.vehicles[before + 2]
+	assert_eq(car.typ, &"emg_ambulance")
+	for _i: int in 35:
+		traffic.step(STEP)
+	var home := Vector2(car.position.x, car.position.z)
+	var far := home + Vector2(150.0, 0.0)
+	traffic.sim.call(&"emergency", PackedFloat32Array([1.0, far.x, far.y]))
+	for _i: int in 20:
+		traffic.step(STEP)
+		_show(traffic, gates)
+	assert_true(gates.shares()[3] > 0.3, "gate of the ambulance goes up")
+	assert_eq(gates.shares()[0], 0.0)
+	for _i: int in 80:
+		traffic.step(STEP)
+		_show(traffic, gates)
+	assert_true(home.distance_to(Vector2(car.position.x, car.position.z)) > 8.0, "has left")
+	# The same place again changes nothing, another one moves the cars.
+	StationCars.attach(life, placed)
+	assert_eq(traffic.vehicles.size(), before + 4)
+	StationCars.attach(life, [] as Array[GlbPlacement])
+	assert_eq(traffic.vehicles.size(), before)
+	assert_true(traffic.get_node_or_null(StationCars.GATES) == null)
+	_free(city)
+
+
+## What [CarSignals] would be told with a window.
+func _show(traffic: VehicleTraffic, gates: StationGates) -> void:
+	CarSignals.of(traffic).flags = traffic.sim.call(&"signal_flags")
+	gates._process(STEP)
