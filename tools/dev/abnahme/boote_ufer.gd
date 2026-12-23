@@ -1,6 +1,7 @@
 extends RefCounted
-## Part of boote_test.gd: every berth in turn, in from the bank with E and out again at the
-## bank, not into deep water. Untyped (--script).
+## Part of boote_test.gd: every berth in turn, in from the bank with E, from the third one on
+## against the bank or quay wall under power, and out again at the bank, not into deep water.
+## Untyped (--script).
 
 ## Water a figure still stands in at the bank (m), as in the exit rule of the boats.
 const SHALLOW := 0.5
@@ -22,6 +23,8 @@ static func _in_and_out(test: Object, boat: Node3D) -> void:
 	await test.call("_until", func() -> bool: return int(modes.get("mode")) == 4, 3.0)
 	test.call("check", what + " hinein", int(modes.get("mode")) == 4, "%s" % boat.position)
 	await test.call("_frames", 30)
+	if int(boat.get("nr")) > 1:
+		await _against_bank(test, boat, Vector2(bank.x, bank.y))
 	await test.call("_tap", KEY_E)
 	await test.call("_frames", 60)
 	var figure: Node3D = modes.get("avatar")
