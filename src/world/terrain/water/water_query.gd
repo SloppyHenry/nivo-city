@@ -104,12 +104,10 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
-## How far the drawn surface lies below [member WaterSample.level]: map water is drawn
-## [constant TerrainMesh.SINK] lower, the city water at its level. The city ground is a
-## height field too, so the city water decides, not the field. The build world loads the city
-## water as well: there the drawn surface lies at the level (checked in the picture series).
-static func surface_drop() -> float:
-	return TerrainMesh.SINK if _field != null and not has_city_water() else 0.0
+## Height at which water of [param level] is drawn: map water [constant TerrainMesh.SINK]
+## lower, the city water at its one level. Maps of the editor have both, so each water decides.
+static func drawn_at(level: float) -> float:
+	return level if is_equal_approx(level, WorldGround.Y_WATER) else level - TerrainMesh.SINK
 
 
 ## true if the world map brought rivers or lakes ([method use_city]).

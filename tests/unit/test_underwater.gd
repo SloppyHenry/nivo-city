@@ -98,13 +98,11 @@ func test_sound_back_when_node_leaves() -> void:
 	assert_false(AudioServer.is_bus_effect_enabled(sfx, at), "clear again after leaving")
 
 
-func test_surface_drop_only_for_editor_water() -> void:
-	WaterQuery.reset()
-	WaterQuery.use_field(HeightField.new())
-	assert_almost_eq(WaterQuery.surface_drop(), 0.25, 0.001, "editor map: drawn 0.25 m lower")
-	WaterQuery.use_city({"lakes": [{"polygon": [[0, 0], [10, 0], [10, 10]]}]}, 4.0)
-	assert_almost_eq(WaterQuery.surface_drop(), 0.0, 0.001, "city: drawn at its level")
-	WaterQuery.reset()
+func test_drawn_height_per_water() -> void:
+	# A map with city water and its own river: each water decides on its own.
+	assert_almost_eq(WaterQuery.drawn_at(WorldGround.Y_WATER), WorldGround.Y_WATER, 0.0001, "city")
+	assert_almost_eq(WaterQuery.drawn_at(0.5), 0.25, 0.0001, "map river 0.25 m lower")
+	assert_almost_eq(WaterQuery.drawn_at(-1.0), -1.25, 0.0001, "map water below the city level")
 
 
 func test_line_on_horizon_close_to_surface() -> void:
@@ -172,4 +170,27 @@ func test_terrain_tiles_keep_equal_edges_under_city_water() -> void:
 			assert_almost_eq(pa.y, pb.y, 0.0001, "same edge height at z=%.1f" % pa.z)
 			lowered += 1 if pa.y < -1.0 else 0
 	assert_true(lowered > 0, "the edge crosses the lake")
+	WaterQuery.reset()
+
+
+func test_map_with_city_and_own_water_draws_both_right() -> void:
+	WaterQuery.reset()
+	var f := HeightField.create(Rect2(-64, -64, 256, 256))
+	var c := f.cell_of(100, 100)
+	for dz: int in range(-3, 4):
+		for dx: int in range(-3, 4):
+			f.water[f.idx(c.x + dx, c.y + dz)] = 1  # painted sea of the map
+			f.heights[f.idx(c.x + dx, c.y + dz)] = -3.0
+	WaterQuery.use_field(f)
+	WaterQuery.use_city({"lakes": [{"polygon": [[-20, -20], [20, -20], [20, 20], [-20, 20]]}]}, 4.0)
+	var city := WaterQuery.at(Vector2(0, 0))
+	var own := WaterQuery.at(Vector2(100, 100))
+	assert_true(city.wet() and own.wet(), "both wet city=%s own=%s" % [city.wet(), own.wet()])
+	assert_almost_eq(WaterQuery.drawn_at(city.level), WorldGround.Y_WATER, 0.0001, "city")
+	assert_almost_eq(
+		WaterQuery.drawn_at(own.level),
+		TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK,
+		0.0001,
+		"own sea where the tile draws it"
+	)
 	WaterQuery.reset()

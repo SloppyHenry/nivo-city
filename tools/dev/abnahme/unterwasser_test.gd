@@ -93,7 +93,7 @@ func _run() -> void:
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	var help: GDScript = load("res://tools/dev/abnahme/unterwasser_hilfe.gd")
 	help.call("report", root)
-	help.call("editor_traces", _args.has("editor"))
+	help.call("checks", root, _args.has("editor"))
 	await help.call(
 		"wave",
 		self,
@@ -171,7 +171,7 @@ func _debug_and_fish(views: Dictionary) -> void:
 ## look from below, never neither (false colours mark the look).
 func _line_series(at: Vector3) -> void:
 	var s: WaterSample = WaterQuery.at(at)
-	var surf := s.level - WaterQuery.surface_drop()
+	var surf := WaterQuery.drawn_at(s.level)
 	var h := _cam.get_node("Unterwasser") as UnderwaterHaze
 	for dy: float in [0.05, 0.01, 0.0, -0.01, -0.05, -0.3]:
 		var eye := Vector3(at.x, surf + dy, at.z)
@@ -195,7 +195,7 @@ func _line_series(at: Vector3) -> void:
 ## picture with each one hidden (linie_+5_ohne_N).
 func _probe_above(at: Vector3) -> void:
 	var s: WaterSample = WaterQuery.at(at)
-	var eye := Vector3(at.x, s.level - WaterQuery.surface_drop() + 0.05, at.z)
+	var eye := Vector3(at.x, WaterQuery.drawn_at(s.level) + 0.05, at.z)
 	var found: Array[GeometryInstance3D] = []
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D

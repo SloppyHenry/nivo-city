@@ -63,3 +63,30 @@ static func editor_traces(on: bool) -> void:
 		return
 	trace("kaimauer", 230.0, 5.0, 30.0, 1.0)
 	trace("damm", -225.0, 470.0, 400.0, -2.0)
+
+
+## Height of the visible water surface at [param at] (flat meshes of the water layer, mist
+## left out) next to [method WaterQuery.drawn_at]: UNTERWASSER GEZEICHNET.
+static func drawn_check(root: Node, at: Vector3) -> void:
+	var s: WaterSample = WaterQuery.at(at)
+	var seen := PackedStringArray()
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.get_layer_mask_value(CityMirror.WATER_LAYER) or "Nebel" in str(g.get_path()):
+			continue
+		var box: AABB = g.global_transform * g.get_aabb()
+		var inside := box.position.x <= at.x and box.end.x >= at.x
+		if inside and box.position.z <= at.z and box.end.z >= at.z and box.size.y < 0.05:
+			seen.append("%s=%.3f" % [g.name, box.position.y])
+	print(
+		(
+			"UNTERWASSER GEZEICHNET pegel=%.3f drawn_at=%.3f flaechen=%s"
+			% [s.level, WaterQuery.drawn_at(s.level), ",".join(seen)]
+		)
+	)
+
+
+## Traces and the drawn height at the line series spot of the map.
+static func checks(root: Node, editor: bool) -> void:
+	editor_traces(editor)
+	drawn_check(root, Vector3(-250, 0, 0) if editor else Vector3(0, 0, -515))
