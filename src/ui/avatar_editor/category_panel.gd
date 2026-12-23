@@ -56,7 +56,7 @@ func show_category(slot: String, cfg: AvatarConfig) -> void:
 	for c: Node in _content.get_children():
 		_content.remove_child(c)
 		c.queue_free()
-	_content.add_child(AvatarUiStyle.heading(str(AvatarLabels.CATEGORIES[slot]).to_upper()))
+	_content.add_child(AvatarUiStyle.heading(str(AvatarLabels.CATEGORIES[slot])))
 	_fill_options(slot, cfg)
 	var roles: Array = COLOR_ROLES.get(slot, [])
 	var hat_id := str(cfg.parts.get("kopfbedeckung", "keine"))
@@ -95,9 +95,7 @@ func _rebuild_tabs() -> void:
 	_tabs.clear()
 	var group := ButtonGroup.new()
 	for slot: String in _active_slots():
-		var b: NeonButton = AvatarUiStyle.button(
-			str(AvatarLabels.CATEGORIES[slot]).to_upper(), true
-		)
+		var b: NeonButton = AvatarUiStyle.button(str(AvatarLabels.CATEGORIES[slot]), true)
 		b.button_group = group
 		b.custom_minimum_size.y = 18
 		b.pressed.connect(func() -> void: category_selected.emit(slot))
@@ -205,7 +203,7 @@ func _height_slider(cfg: AvatarConfig) -> void:
 	s.max_value = 1.15
 	s.step = 0.01
 	s.value = cfg.height
-	s.value_changed.connect(func(v: float) -> void: cap.text = _height_text(cfg, v).to_upper())
+	s.value_changed.connect(func(v: float) -> void: cap.text = _height_text(cfg, v))
 	s.custom_minimum_size = Vector2(170, 16)
 	s.set_meta(KEY_META, "groesse")
 	s.value_changed.connect(func(v: float) -> void: height_changed.emit(v))

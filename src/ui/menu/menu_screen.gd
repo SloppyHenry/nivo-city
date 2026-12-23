@@ -41,7 +41,7 @@ func _init(
 	col.add_theme_constant_override("separation", 5)
 	panel.add_child(col)
 	_title = Label.new()
-	_title.text = title_text.to_upper()
+	_title.text = title_text
 	_title.theme_type_variation = UiTheme.MENU_TITLE
 	col.add_child(_title)
 	_scroll = ScrollContainer.new()
@@ -65,7 +65,7 @@ func _init(
 
 
 func set_title(text: String) -> void:
-	_title.text = text.to_upper()
+	_title.text = text
 
 
 ## Width of the list area (screen width 640); the default fits long entries.

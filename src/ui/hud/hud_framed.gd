@@ -79,14 +79,14 @@ static func rep_text(info: Dictionary) -> String:
 
 
 func _build_profile() -> void:
-	var card := HudParts.glass(_look, 6, Vector2(4, 4))
+	var card := HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(4, 4))
 	card.custom_minimum_size = PROFILE_SIZE
 	HudParts.pin(card, Control.PRESET_TOP_LEFT, Vector2(EDGE, EDGE))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	var avatar := HudParts.glass(_look, 4, Vector2(2, 2))
+	var avatar := HudParts.glass(_look, int(AVATAR * 0.5), Vector2(6, 6))
 	avatar.custom_minimum_size = Vector2(AVATAR, AVATAR)
-	avatar.add_child(HudParts.icon(&"user", _look.icon, AVATAR - 6.0))
+	avatar.add_child(HudParts.icon(&"user", _look.icon, AVATAR - 12.0))
 	row.add_child(avatar)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 1)
@@ -111,14 +111,14 @@ func _build_chips() -> void:
 	row.add_theme_constant_override("separation", 6)
 	HudParts.pin(row, Control.PRESET_TOP_LEFT, Vector2(EDGE + PROFILE_SIZE.x + 8.0, EDGE))
 	_cash = _chip(row, &"coins", _look.money).get_meta(&"label")
-	_bank_chip = _chip(row, &"home", _look.text)
+	_bank_chip = _chip(row, &"bank", _look.text)
 	_bank = _bank_chip.get_meta(&"label")
 	add_child(row)
 
 
 ## A rounded chip with an icon and a value label (kept in meta `label`).
 func _chip(parent: Control, id: StringName, color: Color) -> PanelContainer:
-	var chip := HudParts.glass(_look, 6, Vector2(6, 4))
+	var chip := HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 4))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	row.add_child(HudParts.icon(id, color, 11.0))
@@ -133,7 +133,7 @@ func _chip(parent: Control, id: StringName, color: Color) -> PanelContainer:
 ## Battery and range of the car, bottom right above the menu buttons; only while driving.
 ## (The space above the hotbar belongs to the key hints, [HudHint].)
 func _build_battery() -> void:
-	_battery_chip = HudParts.glass(_look, 6, Vector2(6, 3))
+	_battery_chip = HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
 	_battery_chip.visible = false
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
@@ -151,7 +151,7 @@ func _build_hotbar() -> void:
 	row.add_theme_constant_override("separation", 3)
 	_pin_bottom(row, 0.5, -EDGE)
 	for i: int in HudInfo.SLOTS:
-		var slot := HudParts.glass(_look, 5, Vector2.ZERO)
+		var slot := HudParts.glass(_look, NeonMenuStyle.RADIUS, Vector2.ZERO)
 		slot.custom_minimum_size = Vector2(SLOT, SLOT)
 		var layer := Control.new()
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
