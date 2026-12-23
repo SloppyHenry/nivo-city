@@ -11,7 +11,7 @@ const SEEN_M := 30.0
 ## What a ware of the counters looks like in the hand; the glass without an entry.
 const WARES: Dictionary = {
 	"cocktail": DIR + "hand_cocktail.glb",
-	"limo": DIR + "hand_flasche.glb",
+	"limo": DIR + "hand_dose.glb",
 	"wasser": DIR + "hand_flasche.glb",
 	"pommes": "res://assets/models/waren/pommes.glb",
 	"currywurst": DIR + "hand_gabel.glb",

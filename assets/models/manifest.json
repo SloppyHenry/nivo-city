@@ -2451,25 +2451,31 @@
     "innen/nachtleben/hand_bierglas.glb": {
       "file": "hand_bierglas.glb",
       "group": "innen/nachtleben",
-      "sha256": "5729963a55358b99826cbfe92785498574df1e5ce76fef169d8ee974470c10b6",
+      "sha256": "3af9ff42aa04947a76b51a7a9a98dfe4901bcd10a477fe7068a07d1b3854b877",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_cocktail.glb": {
       "file": "hand_cocktail.glb",
       "group": "innen/nachtleben",
-      "sha256": "7e02149fadaa0ebd0de9c82181caeedc3f0eaaf0f83d0c28ae1b15b59a0409e2",
+      "sha256": "01b399af5f5a3eac13462901eeab08287242d8bdc58fa299ae56396d99fb9067",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_dartpfeil.glb": {
       "file": "hand_dartpfeil.glb",
       "group": "innen/nachtleben",
-      "sha256": "7b53b542026476581a3848f6d82ea996852a949f3a4abc889f4cdd42630ebdff",
+      "sha256": "15d1de0d2f42f1aa52d96ab55098339173ab4dcfc10903a386539a5ca1ef8366",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_dose.glb": {
+      "file": "hand_dose.glb",
+      "group": "innen/nachtleben",
+      "sha256": "2b2f8d72fea6589af10868876b3b712843db21cd2a707e4cff28c17cc5b4111e",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_flasche.glb": {
       "file": "hand_flasche.glb",
       "group": "innen/nachtleben",
-      "sha256": "ea37f8406999e8d2073cd3511dfb0e79b5c3cce3b474f8443fdaa3ea54e38f11",
+      "sha256": "cbaa294a023dc8e0b302f1aa85d6d2b07bcb7a8a96d1ee94f74a63fc04e368dc",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_gabel.glb": {
@@ -2487,7 +2493,7 @@
     "innen/nachtleben/hand_mikrofon.glb": {
       "file": "hand_mikrofon.glb",
       "group": "innen/nachtleben",
-      "sha256": "6b027cba86b2577d3a0f03432c6d500e69ecdb5051905fcfbdd4e7505cf66f71",
+      "sha256": "6274bffb97f380c76d9fa0d5b8ee14ef40674bdfbc6b559e5b169bc47fb9ac74",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_poliertuch.glb": {
@@ -2499,19 +2505,19 @@
     "innen/nachtleben/hand_queue.glb": {
       "file": "hand_queue.glb",
       "group": "innen/nachtleben",
-      "sha256": "979da69681e3429b20111dc4246f4f85b52ffa6f36d7b4099c9113cfd46814db",
+      "sha256": "f2e5383ceeb9b9292e47f46ddc06a245bccd597007cb2411accfcdd48ac1f0dd",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_shaker.glb": {
       "file": "hand_shaker.glb",
       "group": "innen/nachtleben",
-      "sha256": "63f7daaf4850a5f6833db7159d99ed03cf74aeb3b3ae21cd1de6f34e89462823",
+      "sha256": "69649e3d0e4bd300f6bb4dbc419d772d6356584f1c463abdae0bc3f1b1848762",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_shishaschlauch.glb": {
       "file": "hand_shishaschlauch.glb",
       "group": "innen/nachtleben",
-      "sha256": "53ad449127264e9f987fefa881625a21dd4cd1b914eb18035d2971b7852687a9",
+      "sha256": "309a6280fee2a70f259766d9b6b41e9d8f2b1c955a025cf4fb12595cfd09989d",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_tablett.glb": {
@@ -7246,67 +7252,67 @@
     "nachtleben/billardkneipe.glb": {
       "file": "billardkneipe.glb",
       "group": "nachtleben",
-      "sha256": "24875c9e603c0c11a255e6151a223773f31c3b1ab1180f57af215cf4ccc599a9",
+      "sha256": "4b9060b01a18052ed834593e8b1aea5412800da67f148ee53749686b3f9ac9a0",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/brauhaus.glb": {
       "file": "brauhaus.glb",
       "group": "nachtleben",
-      "sha256": "3aae84771db60112073ebc1bf207f07c41675631fbf0d3efc0ecc56381e35159",
+      "sha256": "4ad7933ab26e4e768dd67596f25cb07818f0d60776275e8e377e54d6559fd697",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/grossraumdisco.glb": {
       "file": "grossraumdisco.glb",
       "group": "nachtleben",
-      "sha256": "b0d8bb6b4a257f07c111495b741e8d1061997bb1c63c381d9c16cae8415303ed",
+      "sha256": "0303b7e084f37fb1dd436652c6fec730b9e384794e86b4246b10d91c4e60926d",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/irish_pub.glb": {
       "file": "irish_pub.glb",
       "group": "nachtleben",
-      "sha256": "7691d48668520eec0ceef2a708bad32299cf8b26bd968def9693a0eeadf1cdad",
+      "sha256": "9f5adcc2306979d7a5b0e52a366a6189c02f4edc75cfdea8e253a9cc4a57f979",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_altstadt.glb": {
       "file": "kneipe_altstadt.glb",
       "group": "nachtleben",
-      "sha256": "1e531bffa92c930c08a66b07aa37baa16c0918c01ce1aa49b40c1256a9114c2c",
+      "sha256": "e4455fb9c05b2d63237f5631d3ce706c989c8bf10dfd156e18e322cdf259c008",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_ecke.glb": {
       "file": "kneipe_ecke.glb",
       "group": "nachtleben",
-      "sha256": "d6184a4d6c3a544e0d943d79a889624aae50ca6b2bb7afad43c96fa983721838",
+      "sha256": "757b55e24ae4c550534325505c2371b92a8ea2eddc9245e07a043fa246dd1136",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/livemusik.glb": {
       "file": "livemusik.glb",
       "group": "nachtleben",
-      "sha256": "e13dea908d9c373f5ee16d0c6a163c7cde86c5b675e007bf9b2c9c697b828b45",
+      "sha256": "8f840bbba7b40b4824d7c3c5b582bd5ac2d8d41601ea0e742d6ff932344d5463",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/rooftop_bar.glb": {
       "file": "rooftop_bar.glb",
       "group": "nachtleben",
-      "sha256": "a3b47aadccd4d6b6d3823290c01145159409e6a43ce787e02eee71606c017141",
+      "sha256": "0b2ef051acc1a50b674c4fefaaf4f1badf2ccb01248c1f4fea32f11dbd688a0c",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/shisha_lounge.glb": {
       "file": "shisha_lounge.glb",
       "group": "nachtleben",
-      "sha256": "747ccff7b9827eea92b1d0923741b9cf22a04f2c21718c6429c77b032bac5d3a",
+      "sha256": "d81b3216dc62dd036bae2c1927794555541454b014269f6f6833d2c79e746d73",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/strandbar.glb": {
       "file": "strandbar.glb",
       "group": "nachtleben",
-      "sha256": "b708dbdd95b14f7cca3c7786ead68487ed993f5806759b36965045b99a4b8d74",
+      "sha256": "2a4c0a5a04ebd3d3263f4764863c940d78a8eb426753c280779071a640e4dcbe",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/techno_club.glb": {
       "file": "techno_club.glb",
       "group": "nachtleben",
-      "sha256": "5def4fa8cee737227088a20733bddd6464521cdc8ad81fced2cfa71396b6a239",
+      "sha256": "952f3484341790f8d95eac5eaf5cc7c2e522d1476845a5bb8cd801c191af7ab0",
       "source_package": "neonpixel-nachtleben"
     },
     "nivopixelv2/clips/nachtclips.glb": {
@@ -7462,7 +7468,7 @@
     "partyschiff/partyschiff.glb": {
       "file": "partyschiff.glb",
       "group": "partyschiff",
-      "sha256": "6eadc9c5fcdbbb92e5b8b67841f845277dc14bd0b4f2ea6adf2336358dbd4118",
+      "sha256": "2824065c0e6fab655b69f050c8ed78d8466a823ffce8906b4016dfb630cdbb7c",
       "source_package": "neonpixel-partyschiff"
     },
     "plaetze/brunnen.glb": {
@@ -7510,7 +7516,7 @@
     "plaetze/nacht_billardkugeln.glb": {
       "file": "nacht_billardkugeln.glb",
       "group": "plaetze",
-      "sha256": "7310f1a02cd52a792f6eff9cad31724a835eb6c0b6176862e55c7d94888ef4fe",
+      "sha256": "c175160dc2be7e602e5a7036ef7050d4a6ab65e9784badf11aa0629e8447a9a3",
       "source_package": "neonpixel-nachtleben"
     },
     "plaetze/nacht_einlasspodest.glb": {

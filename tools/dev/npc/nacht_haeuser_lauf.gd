@@ -48,7 +48,8 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 	var front := v.xf * Vector3(0.0, 0.0, -14.0)
 	_put(front, v)
 	# From across the street, seen from the door (the origin lies inside the large halls).
-	var door: Vector3 = BuildingAssets.entrances(v.model)[0]["pos"]
+	var doors := BuildingAssets.entrances(v.model)  # none at the open beach bar
+	var door: Vector3 = doors[0]["pos"] if not doors.is_empty() else Vector3.ZERO
 	_look(v.xf * (door + Vector3(4.5, 2.6, -12.0)), v.xf * (door + Vector3(-0.5, 2.6, 0.0)))
 	await _wait(3.5)
 	await _shot(label + "_aussen")
