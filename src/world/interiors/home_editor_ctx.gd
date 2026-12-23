@@ -126,6 +126,7 @@ static func move_action(p: Dictionary) -> Dictionary:
 		"rot": int(p.get("rot", 0)),
 		"farbe": str(p.get("farbe", "standard")),
 		"wand": str(p.get("wand", "")),
+		"motiv": str(p.get("motiv", "")),
 	}
 
 

@@ -79,6 +79,7 @@ pub fn vorlage(id: &str) -> Option<Vorlage> {
                 farbe: "standard".to_string(),
                 wand: (*wand).to_string(),
                 auf: String::new(),
+                motiv: String::new(),
             })
             .collect();
     Some(Vorlage {

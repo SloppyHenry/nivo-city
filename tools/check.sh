@@ -49,6 +49,14 @@ fi
 grep "Geprüft" "$LOG"
 echo "    ok"
 
+echo "==> Windows of the houses, inside against outside"
+if ! limited "$GODOT" --headless --path . -s res://tools/dev/innenraum/fenster_pruefen.gd >"$LOG" 2>&1; then
+  grep -E "  NEW |^Windows|SCRIPT ERROR|ERROR:" "$LOG" | head -60
+  echo "ERROR: new window defects. Repair the model or accept the state, see docs/concepts/INTERIORS.md."
+  exit 1
+fi
+grep -E "^Windows" "$LOG"
+
 echo "==> 2/3 Unit tests"
 # Several processes, each with its own share of the test files and its own user:// folder.
 JOBS="${CHECK_JOBS:-4}"

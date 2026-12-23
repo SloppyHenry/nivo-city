@@ -2,7 +2,8 @@ class_name HomeEditorProps
 extends RefCounted
 ## Contents of the properties panel of the apartment editor: name, price and sell value
 ## (from the Rust rules), size, place, colour and neon swatches, and the actions.
-## [param cb] holds the callbacks: turn, duplicate, store, sell, color(farbe), deselect.
+## [param cb] holds the callbacks: turn, duplicate, store, sell, color(farbe), picture(motiv),
+## deselect.
 
 
 ## Opens the panel for the current selection (or closes it without one).
@@ -46,6 +47,10 @@ static func _piece(ctx: HomeEditorCtx, panel: BuildPropsPanel, cb: Dictionary) -
 		["Ort", _place(ctx, p)],
 	]
 	var colors := HomeEditorColors.build(teil, str(p.get("farbe", "standard")), cb["color"])
+	var pictures := HomeEditorPictures.build(teil, str(p.get("motiv", "")), cb["picture"])
+	if pictures != null:
+		colors.add_child(pictures)
+		colors.move_child(pictures, 0)
 	var acts: Array = [
 		["Drehen (R)", cb["turn"]],
 		["Duplizieren (Strg+D)", cb["duplicate"]],

@@ -93,6 +93,24 @@ func test_market_lists_houses_and_their_flats() -> void:
 	assert_eq(str(flats[0]["wer"]), FlatInfo.NPC)
 
 
+func test_hotels_offer_no_apartments() -> void:
+	if not ClassDB.class_exists(FlatInfo.NATIVE):
+		return
+	var p := GlbPlacement.new()
+	p.group = "hochhaeuser"
+	p.model = "hotel_neon"
+	assert_true(FlatMarket.of([p] as Array[GlbPlacement]).houses.is_empty())
+	assert_false(FlatDoors.has_flats("oeffentlich/krankenhaus@1,2"))
+	assert_true(FlatDoors.has_flats("hochhaeuser/mt_wohn@1,2"))
+	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
+	for key: String in units:
+		assert_true(FlatDoors.has_flats(key), key)
+	for nr: int in range(1, 6):
+		var address := "hochhaeuser/hotel_neon@0,0#3.%d" % nr
+		var res := LifeRules.flat_action({}, "kaufen", address, 10_000_000, 1000)
+		assert_false(str(res["fehler"]).is_empty(), address)
+
+
 func test_whole_house_has_stairs_and_is_for_sale_whole() -> void:
 	if not ClassDB.class_exists(FlatInfo.NATIVE):
 		return

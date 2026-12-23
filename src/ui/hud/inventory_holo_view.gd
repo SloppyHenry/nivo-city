@@ -66,9 +66,7 @@ static func _build_top(parent: Control, on_tab: Callable, on_close: Callable) ->
 		b.pressed.connect(on_tab.bind(i))
 		row.add_child(b)
 		tabs.append(b)
-	var close := NeonMenuStyle.icon_button(&"close", "", false)
-	close.custom_minimum_size = Vector2(16.0, 15.0)
-	close.tooltip_text = "Schließen (Esc)"
+	var close := NeonMenuStyle.close_button()
 	close.pressed.connect(on_close)
 	row.add_child(close)
 	return {"tabs": tabs}

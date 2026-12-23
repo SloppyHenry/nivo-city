@@ -41,8 +41,7 @@ func _build_holo() -> void:
 	var title := InventoryHoloView._lbl(head, "Aufträge", 9, NeonPalette.MOON, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(KeyCap.cap("J", 6))
-	var close := NeonMenuStyle.icon_button(&"close", "", false)
-	close.custom_minimum_size = Vector2(16.0, 15.0)
+	var close := NeonMenuStyle.close_button()
 	close.pressed.connect(func() -> void: visible = false)
 	head.add_child(close)
 	holo.body.add_child(NeonMenuStyle.divider())

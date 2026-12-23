@@ -22,6 +22,7 @@ const KEYS: Array[String] = [
 	"terrain",
 	"environment",
 	"edge",
+	"metro",
 ]
 
 
