@@ -33,6 +33,7 @@ var solids: SolidWorld = null
 ## What [member solids] was built from ([CitySolids]).
 var solid_source: Array = []
 var lots: Array[Rect2] = []
+var ground: CityGroundView = null  # paving, lawns and grass; null on the server
 var _spread_left := 0
 var _spread_rng: RandomNumberGenerator = null
 var _lights_pending: TrafficLights = null
@@ -79,10 +80,10 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	var furniture := _build_decor(graph, blocked, rng)
-	furniture_plan = furniture
+	furniture_plan = _build_decor(graph, blocked, rng)
+	ground = null if server else CityGroundView.attach(self, road, buildings)
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
-	var places := CityPlaces.collect(_with_kit(buildings), furniture)
+	var places := CityPlaces.collect(_with_kit(buildings), furniture_plan)
 	walks = GraphSidewalks.build(graph, traffic_layout, solids)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
@@ -92,7 +93,7 @@ func build(
 		_build_vehicles(graph, plan, rng)
 	var people := RandomNumberGenerator.new()
 	people.seed = SEED + 1
-	posts = CityPlaces.dog_posts(lamps.layout, graph, _doors)
+	posts = CityPlaces.dog_posts(lamps.layout, _with_kit(buildings))
 	_deferred.append(_build_citizens.bind(people, posts, places))
 	_hold = 3
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
@@ -105,7 +106,6 @@ func _build_decor(
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	if server:
 		return specs
-	GrassField.attach(self, road, walls)
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
