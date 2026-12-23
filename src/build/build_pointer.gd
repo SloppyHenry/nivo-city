@@ -31,6 +31,7 @@ func setup(
 	cam.snap_ground()
 	overlay.set_ground(terrain.field)
 	terrain.heights_changed.connect(overlay.mark_ground)
+	terrain.heights_changed.connect(WaterQuery.field_changed)
 
 
 ## The brush circle follows the mouse on the terrain (the camera hits the terrain surface).

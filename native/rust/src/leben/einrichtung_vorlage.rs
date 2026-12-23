@@ -223,7 +223,7 @@ fn setzen(
     }
     let a = json!({
         "teil": m.teil, "x": m.x, "y": m.y, "z": m.z, "rot": m.rot, "farbe": m.farbe,
-        "wand": m.wand, "auf": auf,
+        "wand": m.wand, "auf": auf, "motiv": m.motiv,
     });
     let mut aus_lager = false;
     let a = super::einrichtung_ort::an_seine_wand(spec, a);

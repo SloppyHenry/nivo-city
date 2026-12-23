@@ -24,6 +24,9 @@ mod einrichtung_flaechen;
 pub mod einrichtung_haustier;
 mod einrichtung_lager;
 pub mod einrichtung_licht;
+mod einrichtung_motiv;
+#[cfg(test)]
+mod einrichtung_motiv_tests;
 mod einrichtung_node;
 pub mod einrichtung_nutzung;
 mod einrichtung_ort;

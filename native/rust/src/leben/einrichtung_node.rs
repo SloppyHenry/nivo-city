@@ -50,6 +50,7 @@ impl HomeNative {
         encode(&json!({
             "moebel": kat::katalog(),
             "oberflaechen": kat::OBERFLAECHEN,
+            "bilder": super::einrichtung_motiv::katalog(),
             "farben": kat::FARBEN,
         }))
     }

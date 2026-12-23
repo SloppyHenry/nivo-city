@@ -250,7 +250,8 @@ func _on_selection() -> void:
 			"duplicate": duplicate_selection,
 			"store": func() -> void: store(ctx.selection.duplicate()),
 			"sell": _sell_selected,
-			"color": _recolor,
+			"color": func(f: String) -> void: _change(HomeEditorDeals.recolor(ctx, f)),
+			"picture": func(m: String) -> void: _change(HomeEditorDeals.picture(ctx, m)),
 			"deselect": ctx.clear_selection,
 		}
 	)
@@ -264,8 +265,7 @@ func _sell_selected() -> void:
 		sell_wall()
 
 
-func _recolor(farbe: String) -> void:
-	var step := HomeEditorDeals.recolor(ctx, farbe)
+func _change(step: Array) -> void:
 	if not (step[0] as Array).is_empty():
 		send(step[0], step[1])
 
