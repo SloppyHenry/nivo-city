@@ -98,12 +98,10 @@ func _apply_paint(scene: Node3D, roles: Dictionary) -> void:
 
 
 func _toggle_parts(scene: Node3D) -> void:
-	var far := GlbMeta.find_part(scene, "_fern")
-	if far != null:
-		far.visible = show_far_lod
-	var brake := GlbMeta.find_part(scene, "_bremslicht")
-	if brake != null:
-		brake.visible = show_brake_light
+	for far: Node in scene.find_children("*_fern", "MeshInstance3D", true, false):
+		(far as Node3D).visible = show_far_lod
+	for brake: Node in scene.find_children("*_bremslicht", "MeshInstance3D", true, false):
+		(brake as Node3D).visible = show_brake_light
 
 
 func _set_info(text: String) -> void:

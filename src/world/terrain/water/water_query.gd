@@ -73,6 +73,12 @@ static func use_field(f: HeightField) -> void:
 	_field_dirty = true
 
 
+## Like [method use_field], but only if [param f] is not in use yet (cheap to ask often).
+static func follow(f: HeightField) -> void:
+	if f != _field:
+		use_field(f)
+
+
 ## The height grid changed (sculpting): the lookup reads it again on the next query.
 static func field_changed() -> void:
 	_field_dirty = true

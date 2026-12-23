@@ -21,14 +21,14 @@ func setup(p_traffic: VehicleTraffic) -> void:
 
 
 ## Transform of wheel [param i] of [param car] in the car frame, rolled by [param spin];
-## front wheels (+z) are turned by [param steer] (yaw sign).
+## steered wheels are turned by [param steer] (yaw sign).
 static func wheel_transform(
 	model: VehicleModels.Model, i: int, spin: float, steer: float = 0.0, bend: float = 0.0
 ) -> Transform3D:
 	# Wheel mesh is in GLB orientation (axle on x, front −Z): turn it into the car
 	# frame; the right side is turned once more so the hub faces outwards.
 	var turn := PI if not model.rad_rechts[i] else 0.0
-	var yaw := steer if model.rad_pos[i].z > 0.0 else 0.0
+	var yaw := steer if model.rad_lenkbar[i] else 0.0
 	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, spin) * Basis(Vector3.UP, turn)
 	var t := Transform3D(basis, model.rad_pos[i])
 	return BusModels.bent(t, model.gelenk, bend) if model.rad_hinten[i] else t

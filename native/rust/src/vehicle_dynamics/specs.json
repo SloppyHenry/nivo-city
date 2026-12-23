@@ -26,6 +26,17 @@
     "stadtbus": {"mass_kg": 13000, "power_kw": 220, "brake": 5.0, "grip": 0.75, "cg_m": 1.2, "top_kmh": 85, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 1.0},
     "gelenkbus": {"mass_kg": 18000, "power_kw": 260, "brake": 4.5, "grip": 0.75, "cg_m": 1.2, "top_kmh": 80, "drive": "rear", "motor": "electric", "susp_hz": 1.0},
     "doppeldecker": {"mass_kg": 15000, "power_kw": 230, "brake": 4.5, "grip": 0.75, "cg_m": 1.6, "top_kmh": 75, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 0.9},
-    "shuttle": {"mass_kg": 3000, "power_kw": 80, "brake": 6.0, "grip": 0.85, "cg_m": 0.9, "top_kmh": 50, "drive": "all", "motor": "electric", "susp_hz": 1.3}
+    "shuttle": {"mass_kg": 3000, "power_kw": 80, "brake": 6.0, "grip": 0.85, "cg_m": 0.9, "top_kmh": 50, "drive": "all", "motor": "electric", "susp_hz": 1.3},
+    "bus_city_normal": {"mass_kg": 13000, "power_kw": 220, "brake": 5.0, "grip": 0.75, "cg_m": 1.2, "top_kmh": 85, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 1.0},
+    "bus_articulated": {"mass_kg": 18000, "power_kw": 260, "brake": 4.5, "grip": 0.75, "cg_m": 1.2, "top_kmh": 80, "drive": "rear", "motor": "electric", "susp_hz": 1.0},
+    "bus_double_decker": {"mass_kg": 15000, "power_kw": 230, "brake": 4.5, "grip": 0.75, "cg_m": 1.6, "top_kmh": 75, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 0.9},
+    "bus_autonomous_shuttle": {"mass_kg": 3000, "power_kw": 80, "brake": 6.0, "grip": 0.85, "cg_m": 0.9, "top_kmh": 50, "drive": "all", "motor": "electric", "susp_hz": 1.3},
+    "bus_coach_tour": {"mass_kg": 15500, "power_kw": 310, "brake": 5.0, "grip": 0.78, "cg_m": 1.3, "top_kmh": 100, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 0.95},
+    "bus_school": {"mass_kg": 10500, "power_kw": 170, "brake": 5.2, "grip": 0.76, "cg_m": 1.2, "top_kmh": 90, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 1.0},
+    "bus_double_decker_open": {"mass_kg": 15000, "power_kw": 230, "brake": 4.5, "grip": 0.75, "cg_m": 1.6, "top_kmh": 75, "drive": "rear", "motor": "diesel", "cylinders": 6, "susp_hz": 0.9},
+    "emg_ambulance": {"mass_kg": 4200, "power_kw": 140, "brake": 7.0, "grip": 0.85, "cg_m": 1.0, "top_kmh": 160, "drive": "rear", "motor": "diesel", "cylinders": 4, "susp_hz": 1.2},
+    "emg_police_patrol": {"mass_kg": 1750, "power_kw": 200, "brake": 9.5, "grip": 1.0, "cg_m": 0.54, "top_kmh": 230, "drive": "all", "motor": "petrol", "cylinders": 6, "susp_hz": 1.5},
+    "emg_fire_truck": {"mass_kg": 14500, "power_kw": 240, "brake": 5.5, "grip": 0.78, "cg_m": 1.35, "top_kmh": 110, "drive": "all", "motor": "diesel", "cylinders": 6, "susp_hz": 1.0},
+    "emg_paramedic_suv": {"mass_kg": 2100, "power_kw": 180, "brake": 9.0, "grip": 0.95, "cg_m": 0.65, "top_kmh": 210, "drive": "all", "motor": "diesel", "cylinders": 6, "susp_hz": 1.4}
   }
 }

@@ -5,8 +5,8 @@ extends "res://tests/test_case.gd"
 const DT := 1.0 / 60.0
 ## Everything a figure must not walk through.
 const BLOCKS: Array[String] = [
-	"baeume/hochbaum_gruen",
-	"baeume/kahlbaum",
+	"baeume/turmbaum_neon_laub",
+	"baeume/plattenbaum_kahl",
 	"strasse/strassenlaterne",
 	"strasse/doppellaterne",
 	"strasse/laterne_alt",
@@ -32,10 +32,25 @@ const BLOCKS: Array[String] = [
 	"park/brunnen",
 	"park/picknicktisch",
 	"bruecke/fuss",
+	"props/parkbank_klassisch_neon",
+	"props/muelleimer_stadt_neon",
+	"props/hydrant_neon",
+	"props/stromkasten_neon",
+	"props/bushaltestelle_neon",
+	"props/litfasssaeule_neon",
+	"props/steinmauer_gerade",
+	"props/fels_gross",
+	"pflanzen/hecke_gerade",
 ]
 ## Things one walks over.
 const FLAT: Array[String] = [
-	"strasse/gully", "strasse/gehweg_platte", "strasse/strasse_gerade", "strasse/kreuzung"
+	"strasse/gully",
+	"strasse/gehweg_platte",
+	"strasse/strasse_gerade",
+	"strasse/kreuzung",
+	"props/trittsteine_flach",
+	"props/stein_wegsegment",
+	"props/kiesel_fleck",
 ]
 
 
@@ -58,7 +73,7 @@ func test_trunks_are_thin_and_flat_things_free() -> void:
 			continue
 		var s := SolidShapes.of(key)
 		assert_true(s.size() >= 5, "%s hat einen Stamm" % key)
-		for i: int in range(1, s.size(), 5):
+		for i: int in range(1, s.size(), 4):
 			var reach := maxf(s[i + 2], s[i + 3])
 			assert_true(reach < 0.7, "%s: nur der Stamm, nicht %.2f" % [key, reach])
 	for key: String in FLAT:

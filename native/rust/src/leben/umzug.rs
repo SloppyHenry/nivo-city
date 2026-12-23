@@ -8,6 +8,9 @@
 //! keep their tenant and, through `Eigentum::wert`, price and rent. Nothing is ever deleted:
 //! without a fitting house the entry stays as it is and the log says so.
 //!
+//! Homes in a house that holds no apartments any more (`interior/nutzung.rs`: hotels, the
+//! hospital, ...) move the same way, although the house itself still stands.
+//!
 //! A world whose ids are all known comes back unchanged, so a second load does nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,6 +22,7 @@ use super::einpassen;
 use super::einrichtung::Wohnungen;
 use super::wohnen::{self, Haus};
 use super::{Leben, wohnung_raum};
+use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse, Stil};
 
 /// A house of the same model this close to the old place is the same house, only moved (m).
@@ -34,6 +38,13 @@ pub struct Gebaeude {
     pub x: f64,
     pub z: f64,
     pub zaehlung: Vec<i64>,
+}
+
+impl Gebaeude {
+    /// Whether `a` names a unit of this building.
+    fn gibt_es(&self, a: &Adresse) -> bool {
+        nutzung::hat_wohnungen(&self.id) && gibt_es(&self.zaehlung, a)
+    }
 }
 
 /// One player: life and place (`ort.gebaeude`, "" outdoors).
@@ -262,6 +273,7 @@ fn gibt_es(zaehlung: &[i64], a: &Adresse) -> bool {
 fn einheit(g: &Gebaeude, alt: &Adresse, frei: &dyn Fn(&str) -> bool) -> Option<Adresse> {
     let neu = |stock: i64, nr: i64| wohnung::adresse(&format!("{}#{stock}.{nr}", g.id));
     let alle: Vec<Adresse> = match g.zaehlung.as_slice() {
+        _ if !nutzung::hat_wohnungen(&g.id) => Vec::new(),
         [n @ ..=-1] if alt.ganz() => neu(0, -n).into_iter().collect(),
         [] | [..=-1] => Vec::new(),
         _ if alt.ganz() => Vec::new(),
@@ -294,7 +306,7 @@ fn gekaufte(
             if haus.is_some() {
                 bewohnt.insert(a.haus.clone());
             }
-            if haus.is_some_and(|g| gibt_es(&g.zaehlung, &a)) {
+            if haus.is_some_and(|g| g.gibt_es(&a)) {
                 vergeben.insert(e.adresse.clone());
             } else {
                 offen.push((e.seit, id.clone(), a));

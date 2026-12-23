@@ -113,6 +113,7 @@ keeps it in `user://server_tokens.json`. Servers with an admin service can use a
 | Pedestrians | `Citizen` (Node3D), `CitizenProfile` (Resource), `CitizenBody` (voxel mesh), `CitizenBrain` (state machine) | SidewalkGraph, asks traffic lights/crosswalks through an interface | Cars directly |
 | Dogs | `Dog`, `DogProfile`, `Leash` | Their owner (target node) | Traffic |
 | Vehicles | `Vehicle`, `VehicleAI`, `PlayerCar` | Lanes, traffic lights, crosswalk occupancy | Pedestrian internals |
+| **Buildings with bays** | `native/rust/src/sim/station_bays.json` lists per building model the bays (place, direction, floor, gate, vehicle). `stations.rs` finds the way from each bay to the street for any map, `station_runs.rs` lets the vehicles stand, leave through the gate on a call, return and back in (server-led). `StationCars` and `StationGates` only show it. Endurance run: `tools/dev/messung/station_soak.gd`. |
 
 **Traffic rule interface** (prevents circular dependencies): pedestrians and cars only ask
 `TrafficLightController.can_pedestrian_start(crossing_id, needed_seconds) -> bool`,

@@ -32,7 +32,8 @@ fn fits(sim: &TrafficSim, i: usize) -> bool {
     let p = &sim.net.pieces[d.piece as usize];
     sim.wrecks.get(i).is_none_or(|w| w.is_none())
         && !sim.stalls.iter().any(|s| s.id == d.id)
-        && unit_of(d.id) == 0
+        && unit_of(sim, i) == 0
+        && sim.stations.dock(d.id).is_none()
         && p.kind == Kind::Lane
         && p.length as f64 - d.s > FREE_END
 }
@@ -67,7 +68,7 @@ pub fn step(sim: &mut TrafficSim, dt: f32) {
     sim.stalls.retain(|s| s.left > 0.0);
     for i in 0..sim.drivers.len() {
         let id = sim.drivers[i].id;
-        if unit_of(id) != 0 {
+        if unit_of(sim, i) != 0 || sim.stations.dock(id).is_some() {
             continue; // stands and drives by its orders
         }
         let stalled = sim.stalls.iter().any(|s| s.id == id);
