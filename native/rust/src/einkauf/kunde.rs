@@ -135,6 +135,23 @@ pub fn bezahlen(
     Ok(bon)
 }
 
+/// The figure `avatar` in the clothes `ids`, whatever they cost and whoever may buy them.
+pub fn anprobe(art: &Art, avatar: &Value, ids: impl Iterator<Item = String>) -> Option<Value> {
+    let mut leben = Leben::neu(0);
+    leben.ruf.ansehen = 100;
+    let posten: Vec<_> = ids.map(|id| (id, 1)).collect();
+    let bon = bezahlen(&leben, art, &posten, &reich(art), avatar).ok()?;
+    Some(bon.avatar.unwrap_or_else(|| avatar.clone()))
+}
+
+fn reich(art: &Art) -> Kasse {
+    Kasse {
+        bargeld: i64::MAX / 4,
+        stunde: art.oeffnet,
+        prozent: 100,
+    }
+}
+
 /// Whether the player could take all of `posten` home, money aside: room in the pockets,
 /// standing, nothing bought twice.
 pub fn probe(
@@ -143,10 +160,5 @@ pub fn probe(
     posten: &[(String, i64)],
     avatar: &Value,
 ) -> Result<(), Weigerung> {
-    let reich = Kasse {
-        bargeld: i64::MAX / 4,
-        stunde: art.oeffnet,
-        prozent: 100,
-    };
-    bezahlen(leben, art, posten, &reich, avatar).map(|_| ())
+    bezahlen(leben, art, posten, &reich(art), avatar).map(|_| ())
 }

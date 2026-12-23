@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 
 use super::ablauf::LIEGENGELASSEN_S;
 use super::absage::{Absage, Wer};
+use super::kunde;
 use super::laden::{Laden, NACHFUELLEN_S};
 use super::plan::{self, Plan};
 use super::wege::Wege;
@@ -55,6 +56,17 @@ fn the_data_is_readable_and_every_item_has_a_size() {
 fn a_plan_is_always_the_same() {
     let a = art("supermarkt").unwrap();
     assert_eq!(plan::plan(MARKT, a), plan::plan(MARKT, a));
+}
+
+/// The mirror shows several pieces at once, nothing is bought.
+#[test]
+fn the_fitting_room_shows_what_is_carried() {
+    let a = art("kleidung_guenstig").unwrap();
+    let ids = ["g_tshirt_rot", "g_shorts"].map(String::from);
+    let neu = kunde::anprobe(a, &figur(), ids.into_iter()).unwrap();
+    assert_eq!(neu["teile"]["hose"], "shorts");
+    assert_eq!(neu["teile"]["oberteil"], "tshirt");
+    assert!(kunde::anprobe(a, &figur(), ["brot".to_string()].into_iter()).is_none());
 }
 
 /// Every kind in every sales room: one can walk to all goods and to the till.

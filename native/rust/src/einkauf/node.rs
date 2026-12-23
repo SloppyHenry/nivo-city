@@ -7,7 +7,7 @@ use godot::prelude::*;
 use serde_json::{Value, json};
 
 use super::absage::Wer;
-use super::kunde::Bon;
+use super::kunde::{self, Bon};
 use super::laden::Laden;
 use super::{auslage, masse, plan, raeume};
 use crate::leben::geschaeft::art;
@@ -69,6 +69,29 @@ impl EinkaufNative {
         lagen
             .flat_map(|l| [l.x as f32, l.y as f32, l.z as f32, l.grad as f32])
             .collect()
+    }
+
+    /// Size and shape of one ware as JSON; "" if the shops do not know it.
+    #[func]
+    fn size(ware: GString) -> GString {
+        let id = ware.to_string();
+        if super::WAREN.contains_key(&id) {
+            text(&json!(masse(&id)))
+        } else {
+            GString::new()
+        }
+    }
+
+    /// How the figure `avatar` looks in the clothes `wares` of a shop of kind `kind` (fitting
+    /// room, nothing is bought); "" if they cannot be put on.
+    #[func]
+    fn try_on(kind: GString, avatar: GString, wares: PackedStringArray) -> GString {
+        let Some(a) = art(&kind.to_string()) else {
+            return GString::new();
+        };
+        let figur = value(&avatar);
+        let ids = wares.as_slice().iter().map(ToString::to_string);
+        kunde::anprobe(a, &figur, ids).map_or_else(GString::new, |v| text(&v))
     }
 
     /// Whether the shop `id` is known; opens it if the house has a sales room for `kind`.
@@ -178,6 +201,12 @@ impl EinkaufNative {
         }
         self.laeden.retain(|_, l| !l.ruht());
         out
+    }
+
+    /// The shops with customers or gaps on the shelves.
+    #[func]
+    fn shops(&self) -> PackedStringArray {
+        self.laeden.keys().map(GString::from).collect()
     }
 
     /// The players who carry something or a basket in `shop`.

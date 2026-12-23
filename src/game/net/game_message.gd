@@ -2,8 +2,7 @@ class_name GameMessage
 extends RefCounted
 ## Messages between client and server: types, build and validation helpers.
 ## A message is a dictionary of JSON base types with the required field `typ`;
-## requests also carry `anfrage_id`. [method encode] and [method decode] are the
-## way over the wire: anything that doesn't fit gives "" or {}.
+## requests also carry `anfrage_id`. [method encode] and [method decode] go over the wire.
 
 const HALLO := "hallo"
 const WILLKOMMEN := "willkommen"
@@ -221,7 +220,8 @@ static func required_of(type: String) -> Dictionary:
 
 
 static func _extra_of(type: String) -> Dictionary:
-	var shop: Dictionary = ShopMessage.FIELDS.get(type, NightMessage.FIELDS.get(type, {}))
+	var store: Dictionary = StoreMessage.FIELDS.get(type, NightMessage.FIELDS.get(type, {}))
+	var shop: Dictionary = ShopMessage.FIELDS.get(type, store)
 	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, shop))
 	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))

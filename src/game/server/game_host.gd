@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 		ServerProfil.end("f.senden")
 	if _street != null:
 		_hub.deliver(_street.tick(delta, _core))
+	_hub.deliver(StoreDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
