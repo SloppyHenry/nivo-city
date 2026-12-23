@@ -55,6 +55,7 @@ func _ready() -> void:
 
 ## Rebuilds everything for [param f]; [param lake_mat] draws the dam lakes.
 func rebuild(f: HeightField, lake_mat: Material) -> void:
+	WaveSources.clear_falls()
 	for c: Node in get_children():
 		if c != _pieces:
 			c.queue_free()

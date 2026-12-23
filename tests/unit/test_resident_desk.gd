@@ -49,3 +49,28 @@ func test_answer_text_names_the_person_and_the_new_contact() -> void:
 	var text := ResidentTalk.answer_text(msg)
 	assert_true(text.contains("Eva Lang") and text.contains("geht etwas essen"))
 	assert_true(text.contains("Neuer Kontakt"))
+
+
+func test_message_of_a_resident_carries_their_name() -> void:
+	if not RelationRules.available() or not PhoneRules.available():
+		return
+	var core := _core()
+	var player := core.record(ID)
+	RelationRules.know(player.beziehungen, KEY, 5)
+	var name := str(RelationRules.contacts(player.beziehungen)[0]["name"])
+	assert_false(name.is_empty() or name == KEY)
+	var out := PhoneDesk.note(core, player, KEY, "Hallo")
+	assert_eq(out[0]["nachricht"]["name"], name)
+	assert_eq(PhoneDesk.mailbox(core, player)["post"]["namen"][KEY], name)
+
+
+func test_a_new_contact_reaches_the_apps_at_once() -> void:
+	if not RelationRules.available():
+		return
+	var core := _core()
+	var player := core.record(ID)
+	RelationRules.know(player.beziehungen, KEY, 5)
+	var news := ResidentDesk.contact_news(core, player)
+	assert_eq(GameMessage.problem(news), "")
+	assert_eq(news["typ"], LifeMessage.LEBEN_GEAENDERT)
+	assert_true(JSON.stringify(news).contains(KEY))

@@ -86,3 +86,22 @@ func test_two_lane_roads_know_their_side() -> void:
 			net.heading_at(i, 0.0).dot(net.heading_at(p.side, 0.0)) > 0.9, "gleiche Richtung"
 		)
 	assert_true(pairs > 0, "es gibt zweispurige Straßen")
+
+
+## Cars use as many lanes per direction as are painted: one on the main road, in the middle
+## of its half, two only on the boulevard with its dashed line between them.
+func test_lanes_match_the_markings() -> void:
+	var c := StreetGraph.Class
+	for cls: int in LaneNet.CAR_CLASSES:
+		assert_eq(LaneNet.LANES[cls], 2 if cls == c.BOULEVARD else 1, "Klasse %d" % cls)
+	var points: Array[Vector3] = [Vector3(0, 0, 0), Vector3(100, 0, 0)]
+	var graph := StreetGraph.build_from_polys([{"cls": c.MAIN, "points": points}])
+	var net := LaneNet.build(graph, StreetPlanData.new(), null)
+	var lanes := 0
+	for p: LaneNet.Piece in net.pieces:
+		if p.kind != LaneNet.Kind.LANE:
+			continue
+		lanes += 1
+		assert_eq(p.side, -1, "keine Nachbarspur")
+		assert_almost_eq(absf(p.points[0].z), 4.0, 0.01, "Mitte der Fahrbahnhälfte")
+	assert_eq(lanes, 2, "eine Spur je Richtung")

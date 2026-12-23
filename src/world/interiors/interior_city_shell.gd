@@ -22,6 +22,8 @@ var _xf := Transform3D.IDENTITY
 var _hits: Array = []
 ## Islands are scene instances instead of MultiMesh.
 var _nodes: Array[Node3D] = []
+## With a size: everything reaching into this box at [member _xf] instead of one building.
+var _box := AABB()
 
 
 ## Shell of [model_key] ("group/model") at [xf] in [buildings], searched only when needed.
@@ -39,10 +41,21 @@ static func find(buildings: Node, model_key: String, xf: Transform3D) -> Interio
 	return shell
 
 
+## All city pieces still shown that reach into [param box] at [param xf]: an apartment is
+## larger than its unit and may stick out of its house into the neighbours.
+static func reaching_into(buildings: Node, xf: Transform3D, box: AABB) -> InteriorCityShell:
+	var shell := lazy(buildings, "", xf)
+	shell._box = box
+	return shell
+
+
 func _find() -> void:
 	_hits.clear()
 	_nodes.clear()
 	if _buildings == null or not is_instance_valid(_buildings):
+		return
+	if _box.has_volume():
+		_find_in_box()
 		return
 	var prefix := _key.replace("/", "_") + "_"
 	# Name matching in the engine: a script loop over all stacks cost about 7 ms.
@@ -56,6 +69,29 @@ func _find() -> void:
 	for n: Variant in islands:
 		if is_instance_valid(n) and (n as Node3D).transform.origin.distance_to(_xf.origin) < 0.05:
 			_nodes.append(n as Node3D)
+
+
+func _find_in_box() -> void:
+	for n: Node in _buildings.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm := (n as MultiMeshInstance3D).multimesh
+		if mm == null or mm.mesh == null or not mm.has_meta(META_XFS):
+			continue
+		var bounds := mm.mesh.get_aabb()
+		var reach := bounds.position.length() + bounds.size.length() + _box.size.length()
+		var known: Array = mm.get_meta(META_XFS)
+		var off: Dictionary = mm.get_meta(META_OFF, {})
+		for i: int in mini(known.size(), mm.instance_count):
+			var t: Transform3D = known[i]
+			if t.origin.distance_squared_to(_xf.origin) > reach * reach * 4.0 or off.has(i):
+				continue
+			if boxes_meet(_xf, _box, t, bounds):
+				_hits.append([mm, i, t])
+
+
+## Do box [param a] at [param xa] and box [param b] at [param xb] overlap (tested along the
+## axes of both)?
+static func boxes_meet(xa: Transform3D, a: AABB, xb: Transform3D, b: AABB) -> bool:
+	return a.intersects(xa.affine_inverse() * xb * b) and b.intersects(xb.affine_inverse() * xa * a)
 
 
 func found() -> bool:

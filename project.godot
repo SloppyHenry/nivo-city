@@ -325,6 +325,18 @@ environment/defaults/default_clear_color=Color(0.027, 0.016, 0.059, 1)
 
 [shader_globals]
 
+wave_map={
+"type": "sampler2D",
+"value": ""
+}
+wave_area={
+"type": "vec4",
+"value": Vector4(0, 0, 40, 0)
+}
+wave_info={
+"type": "vec4",
+"value": Vector4(0, 0, 0.15625, 0)
+}
 weather={
 "type": "vec4",
 "value": Vector4(0.6, 0, 0.1, 0)

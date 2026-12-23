@@ -118,6 +118,11 @@ pub fn ohne_masse(alt: &str, neu: &str) -> bool {
     teile(alt).is_some_and(|(a, b, _)| b == 0.0 && neu.starts_with(&format!("{PREFIX}{a}~")))
 }
 
+/// Whether `typ` is a bought apartment with the size the game builds it.
+pub fn mit_groesse(typ: &str) -> bool {
+    teile(typ).is_some_and(|(_, b, _)| b > 0.0) && ist_wohnung(typ)
+}
+
 /// Whether `typ` is a valid bought-apartment room model.
 pub fn ist_wohnung(typ: &str) -> bool {
     raum(typ).is_some()

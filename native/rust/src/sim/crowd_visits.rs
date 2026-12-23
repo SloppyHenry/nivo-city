@@ -11,6 +11,7 @@ use super::crowd_night;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
 use super::crowd_routine;
 use super::crowd_venue;
+use super::nightlife;
 
 /// How far away (m) a place catches the eye (a shop or pub from further), and how often
 /// (s) people look around.
@@ -125,12 +126,13 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
             node: ni as i32,
             line: Vec::new(),
             hang: 0,
+            queue: nightlife::queue(m, pos, [d[2], d[3]]),
         });
         if matches!(kind, Kind::Building | Kind::Home) {
             out.extend(crowd_doorstep::make(pos, [d[2], d[3]], graph));
         }
         if matches!(kind, Kind::Bar | Kind::Club) && front >= 0.5 {
-            out.extend(out.last().map(crowd_venue::doors).unwrap_or_default());
+            out.extend(crowd_venue::doors(m, &out[out.len() - 1]));
         }
     }
     out

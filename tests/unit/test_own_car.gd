@@ -168,3 +168,19 @@ func test_the_car_keeps_its_place_over_saving() -> void:
 	assert_almost_eq(float(spot["yaw"]), -0.5, 0.001, "same facing")
 	_go(next, Vector2(10, 0), M.FUSS)
 	assert_almost_eq(float(_spot(next)["x"]), 300.0, 0.01, "not moved by the first step")
+
+
+## Without a kerb spot the car waits beside the player, but never in a house.
+func test_without_a_kerb_spot_the_car_stays_out_of_houses() -> void:
+	if not OwnCarRules.available() or not ClassDB.class_exists(BuildingSnap.NATIVE):
+		return
+	var core := ServerCore.new()
+	core.handle(GameMessage.hello(1, ID))
+	core.walls = FootprintGrid.new()
+	core.walls.add(ParkPlanner.rect_polygon(Rect2(102.0, -10.0, 20.0, 20.0)))
+	_go(core, Vector2(100, 0), M.FUSS)
+	var at := _at(_spot(core))
+	var car := OwnCarDesk.CAR_ROOM
+	car.position += at
+	assert_false(core.walls.overlaps(ParkPlanner.rect_polygon(car)), "im Haus: %v" % at)
+	assert_true(at.distance_to(Vector2(100, 0)) < OwnCarDesk.ASIDE_REACH, "in der Nähe: %v" % at)
