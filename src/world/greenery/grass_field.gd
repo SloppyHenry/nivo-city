@@ -1,11 +1,11 @@
 class_name GrassField
 extends MultiMeshInstance3D
 ## Camera-following grass on real green only (parks, lawns, yards, meadows, planted medians),
-## never on paving, streets or in houses: one MultiMeshInstance3D draw call, no shadows, wind in
-## the shader. Where it grows and how tall it is decides Rust ([method CityGround.field]); the
-## tufts stand on a fixed world grid, so they never slide when moving.
+## never on paving, streets or in houses: patches ([LawnMesh]) that close to a lawn, one
+## MultiMeshInstance3D draw call, no shadows, wind in the shader. Where it grows and how tall it
+## is decides Rust ([method CityGround.field]); the patches stand on a fixed world grid, so
+## they never slide when moving.
 
-const CLUSTER_GLB := "res://assets/models/gras/gras_cluster_gruen.glb"
 const SHADER: Shader = preload("res://assets/shaders/cozy_voxel_grass.gdshader")
 const ALBEDO_TEX := "res://assets/textures/grass/gras_gruen.png"
 const EMIT_TEX := "res://assets/textures/grass/gras_gruen_emit.png"
@@ -55,27 +55,12 @@ func _ready() -> void:
 
 
 func _setup_mesh() -> void:
-	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(CLUSTER_GLB):
-		visible = false
-		return
-	var packed := load(CLUSTER_GLB) as PackedScene
-	if packed == null:
-		visible = false
-		return
-	var inst := packed.instantiate() as Node3D
-	var mesh: Mesh = null
-	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		if mi != null and mi.mesh != null:
-			mesh = mi.mesh
-			break
-	inst.free()
-	if mesh == null:
+	if DisplayServer.get_name() == "headless":
 		visible = false
 		return
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
+	mm.mesh = LawnMesh.build()
 	mm.instance_count = MAX_INSTANCES
 	mm.visible_instance_count = 0
 	multimesh = mm
@@ -85,6 +70,7 @@ func _setup_mesh() -> void:
 		mat.set_shader_parameter("albedo_tex", load(ALBEDO_TEX))
 	if ResourceLoader.exists(EMIT_TEX):
 		mat.set_shader_parameter("emission_tex", load(EMIT_TEX))
+	mat.set_shader_parameter("reach", RADIUS)
 	material_override = mat
 	_ready_mesh = true
 

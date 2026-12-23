@@ -6,9 +6,8 @@ use std::collections::HashMap;
 use super::plan::{LAWN, Ring, WILD};
 use crate::plan_geo::{P, closest, dist, inside};
 
-/// Grid of the tufts (m); a meadow keeps only `MEADOW_KEEP` of 16 of them.
+/// Grid of the tufts (m); each is a patch that reaches its neighbours.
 pub const STEP: f32 = 0.75;
-const MEADOW_KEEP: u32 = 10;
 /// Cell of the index (m).
 const CELL: f32 = 16.0;
 /// Room between a tuft and a wall, kerb or paving (m).
@@ -191,7 +190,7 @@ impl Field {
             for dx in -n..=n {
                 let (gx, gz) = (cx + dx, cz + dz);
                 let h = hash(gx, gz);
-                let jitter = |bits: u32| ((bits & 255) as f32 / 255.0 - 0.5) * STEP * 0.8;
+                let jitter = |bits: u32| ((bits & 255) as f32 / 255.0 - 0.5) * STEP * 0.3;
                 let at = [
                     (gx as f32 + 0.5) * STEP + jitter(h),
                     (gz as f32 + 0.5) * STEP + jitter(h >> 8),
@@ -202,20 +201,15 @@ impl Field {
                 let Some((kind, lift)) = self.grass_at(at) else {
                     continue;
                 };
-                if kind == Grass::Meadow && (h >> 5) % 16 >= MEADOW_KEEP {
-                    continue;
-                }
                 if out.len() >= max {
                     return out;
                 }
                 let r = ((h >> 24) & 63) as f32 / 63.0;
                 let q = ((h >> 18) & 31) as f32 / 31.0;
-                let (wide, tall) = match kind {
-                    Grass::Lawn => (1.15 + r * 0.4, 0.34 + q * 0.16),
-                    Grass::Meadow => {
-                        let s = 0.9 + r * 0.65;
-                        (s, s * (0.85 + q * 0.35))
-                    }
+                let wide = 1.0 + r * 0.15;
+                let tall = match kind {
+                    Grass::Lawn => 0.12 + q * 0.07,
+                    Grass::Meadow => 0.3 + q * 0.3,
                 };
                 out.push(Tuft {
                     at,

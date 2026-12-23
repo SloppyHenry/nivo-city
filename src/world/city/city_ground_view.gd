@@ -12,6 +12,8 @@ const Y_NEST := 0.02
 const FOLLOW_STEP := 4.0
 ## Heights up to this count as flat (m).
 const FLAT := 0.02
+## Glow of a lawn: as bright as the grass on it ([GrassField]) where that ends.
+const LAWN_GLOW := 0.3
 ## Node names by [enum CityGround.Kind].
 const LABELS: Array[String] = ["", "Rasen", "Platten", "Schotter", "Werkboden"]
 
@@ -156,7 +158,10 @@ func _material(kind: int) -> Material:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = StreetBuilder.SEED
 		var lawn := StandardMaterial3D.new()
-		lawn.albedo_color = NeonPalette.GRASS
+		lawn.albedo_color = NeonPalette.TREE_LEAF
+		lawn.emission_enabled = true
+		lawn.emission = NeonPalette.TREE_LEAF
+		lawn.emission_energy_multiplier = LAWN_GLOW
 		lawn.roughness = RoadTextures.ROUGHNESS
 		lawn.next_pass = RoadTextures.snow_pass()
 		var gravel := PathTextures.material(PathTextures.gravel(rng))

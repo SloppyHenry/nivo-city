@@ -89,20 +89,17 @@ fn strips_and_drawn_areas_come_first() {
 }
 
 #[test]
-fn city_lawns_are_lower_and_denser_than_meadows() {
+fn grass_closes_and_is_lower_in_the_city() {
     let f = town();
     let mut lawn = Field::default();
     lawn.add_block(rect(-100.0, -100.0, 200.0, 200.0), LAWN);
     let a = lawn.tufts([0.0, 0.0], 30.0, 9999);
     let b = Field::default().tufts([0.0, 0.0], 30.0, 9999);
-    assert!(
-        a.len() as f32 > b.len() as f32 * 1.4,
-        "{} {}",
-        a.len(),
-        b.len()
-    );
+    // Closed: more patches than square metres, in town and outside.
+    let ground = std::f32::consts::PI * 30.0 * 30.0;
+    assert!(a.len() as f32 > ground * 1.5 && b.len() == a.len());
     let top = |l: &[super::tufts::Tuft]| l.iter().map(|t| t.tall).fold(0.0, f32::max);
-    assert!(top(&a) < 0.6 && top(&b) > 1.0);
+    assert!(top(&a) < 0.25 && top(&b) > 0.5);
     // The same place grows the same tufts wherever the view stands.
     let near = f.tufts([90.0, 60.0], 10.0, 9999);
     let far = f.tufts([93.0, 62.0], 14.0, 9999);
