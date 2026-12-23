@@ -55,6 +55,8 @@ var _ceiling_s: Array = []
 var _rooms: Array = []
 var _furniture: Array = []
 var _lights: Array[Dictionary] = []
+## Furniture from the list of the house ([HouseList]).
+var pieces: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
 
@@ -102,7 +104,8 @@ static func from_scene(
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
 	root.free()
-	m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
+	if m.pieces.is_empty():
+		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
 
@@ -151,6 +154,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"moebel": furniture,
+		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
@@ -259,6 +263,7 @@ func _fill_order() -> Array:
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
 	_dug = ex.has(BuildingPlaces.WATER)
+	pieces = HouseList.read(ex)
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {

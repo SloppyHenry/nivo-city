@@ -1,0 +1,209 @@
+class_name HouseFurniture
+extends Node3D
+## Puts up the furniture list of one floor ([HouseList]) in an [InteriorRoom]. Same pieces of a
+## cell are one MultiMesh, with the coarse stage further away and nothing beyond that. Pieces
+## load in the background; what is near comes first, a few per frame, and cells far away wait
+## until the player gets there. So a house may be full without a full floor being drawn.
+
+## Up to here the near stage is drawn, measured from the edge of a cell (m).
+const NEAR := 10.0
+## Coarse stage: drawn as far as a piece is still this big (its size times this) (m).
+const FAR_PER_SIZE := 45.0
+const FAR_MIN := 18.0
+const FAR_MAX := 60.0
+## Pieces smaller than this have no coarse stage: they vanish where the near one ends (m).
+const SMALL := 0.45
+## Cells closer than this are put up (m).
+const REACH := 65.0
+## Time per frame for putting up (ms), and how often the waiting cells are sorted anew (s).
+const BUDGET_USEC := 1500
+const SORT_EVERY := 0.3
+## Pieces loading at once.
+const LOADS := 6
+## Lights of the pieces; only those within [constant LIGHT_FADE] (m) are lit.
+const MAX_LIGHTS := 48
+const LIGHT_FADE := 9.0
+## Brightness of a floor lamp in the models; a candle has less than half of it.
+const LAMP_POWER := 1000.0
+const LEAST_LIGHT := 0.25
+
+static var _told: Dictionary = {}
+
+## Cells put up / still waiting (pictures and tests).
+var hung := 0
+## Triangles of the near stages put up so far.
+var triangles := 0
+var _waiting: Array[Dictionary] = []
+var _pieces: Dictionary[String, InteriorPiece] = {}
+var _loading: Dictionary[String, bool] = {}
+var _shapes: Dictionary[String, BoxShape3D] = {}
+var _lights := 0
+var _sort_in := 0.0
+
+
+## New node with the [param groups] under [param parent], null without any.
+static func hang(groups: Array, parent: Node3D) -> HouseFurniture:
+	if groups.is_empty():
+		return null
+	var node := HouseFurniture.new()
+	node.name = "Moebel"
+	for g: Dictionary in groups:
+		if InteriorPiece.exists(str(g["teil"])):
+			node._waiting.append(g)
+		else:
+			_tell(str(g["teil"]))
+	parent.add_child(node)
+	return node
+
+
+func waiting() -> int:
+	return _waiting.size()
+
+
+## Whether everything within reach of the camera stands.
+func is_ready_here() -> bool:
+	return _waiting.is_empty() or float(_waiting[0].get("weit", 0.0)) > REACH
+
+
+func _process(delta: float) -> void:
+	_sort_in -= delta
+	if _sort_in <= 0.0:
+		_sort_in = SORT_EVERY
+		_sort()
+	step(BUDGET_USEC)
+	if _waiting.is_empty():
+		set_process(false)
+		_pieces.clear()
+
+
+## Puts up waiting cells for [param usec]; false when nothing is ready.
+func step(usec: int) -> bool:
+	var until := Time.get_ticks_usec() + usec
+	var done := false
+	var i := 0
+	while i < _waiting.size():
+		var g := _waiting[i]
+		if float(g.get("weit", 0.0)) > REACH:
+			break
+		var piece := _piece(str(g["teil"]))
+		if piece == null:
+			i += 1
+			continue
+		_waiting.remove_at(i)
+		_put(g, piece)
+		done = true
+		if Time.get_ticks_usec() > until:
+			break
+	return done
+
+
+## Nearest first; without a camera (tests) everything counts as near.
+func _sort() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var at := to_local(cam.global_position)
+	for g: Dictionary in _waiting:
+		g["weit"] = at.distance_to(g["mid"])
+	_waiting.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool: return float(a["weit"]) < float(b["weit"])
+	)
+
+
+## The loaded piece, or null while it is on its way.
+func _piece(part: String) -> InteriorPiece:
+	if _pieces.has(part):
+		return _pieces[part]
+	var file := InteriorPiece.path(part)
+	if not _loading.has(part):
+		if _loading.size() < LOADS:
+			_loading[part] = true
+			ResourceLoader.load_threaded_request(file)
+		return null
+	if ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return null
+	_loading.erase(part)
+	_pieces[part] = ResourceLoader.load_threaded_get(file) as InteriorPiece
+	if _pieces[part] == null:
+		_tell(part)
+		_pieces[part] = InteriorPiece.new()
+	return _pieces[part]
+
+
+func _put(g: Dictionary, piece: InteriorPiece) -> void:
+	hung += 1
+	triangles += piece.triangles * (g["xfs"] as Array).size()
+	var xfs: Array[Transform3D] = g["xfs"]
+	var size := piece.box.size
+	var biggest := maxf(size.x, maxf(size.y, size.z))
+	var cell := HouseList.CELL * 0.5
+	var ends := NEAR + cell
+	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, FAR_MAX)
+	var near_end := ends if piece.far != null else far_end
+	if piece.near != null:
+		_mesh(piece.near, InteriorPiece.material(), xfs, 0.0, near_end)
+	for i: int in piece.extras.size():
+		var look := piece.extra_material(i, str(g["motiv"]))
+		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
+	if piece.far != null and biggest >= SMALL:
+		_mesh(piece.far, InteriorPiece.material(), xfs, near_end, far_end)
+	if piece.is_solid():
+		_solid(str(g["teil"]), piece, xfs)
+	for xf: Transform3D in xfs:
+		_light(piece, xf)
+
+
+func _mesh(
+	mesh: ArrayMesh, look: Material, xfs: Array[Transform3D], from: float, to: float
+) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i: int in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_begin = from
+	node.visibility_range_end = to
+	node.ignore_occlusion_culling = true
+	add_child(node)
+
+
+## One box per piece, as with the furniture of an apartment ([HomeFurnishing]).
+func _solid(part: String, piece: InteriorPiece, xfs: Array[Transform3D]) -> void:
+	if not _shapes.has(part):
+		_shapes[part] = BoxShape3D.new()
+		_shapes[part].size = piece.box.size
+	var body := StaticBody3D.new()
+	for xf: Transform3D in xfs:
+		var owner_id := body.create_shape_owner(body)
+		body.shape_owner_add_shape(owner_id, _shapes[part])
+		body.shape_owner_set_transform(owner_id, xf.translated_local(piece.box.get_center()))
+	add_child(body)
+
+
+func _light(piece: InteriorPiece, xf: Transform3D) -> void:
+	for i: int in piece.light_at.size():
+		if _lights >= MAX_LIGHTS:
+			return
+		_lights += 1
+		var light := OmniLight3D.new()
+		light.position = xf * piece.light_at[i]
+		light.light_color = piece.light_color[i]
+		var share := clampf(piece.light_power[i] / LAMP_POWER, LEAST_LIGHT, 1.0)
+		light.light_energy = InteriorModel.SLOT_ENERGY * share
+		light.omni_range = InteriorModel.SLOT_RANGE * sqrt(share)
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = LIGHT_FADE
+		light.distance_fade_length = LIGHT_FADE * 0.5
+		add_child(light)
+
+
+## A piece the game lacks: its place stays empty, said once.
+static func _tell(part: String) -> void:
+	if not _told.has(part):
+		_told[part] = true
+		push_warning("Möbel fehlt im Spiel: %s" % part)
