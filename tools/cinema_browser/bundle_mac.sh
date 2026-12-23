@@ -36,6 +36,13 @@ cp -R "$SOURCE" "$APP/Contents/Frameworks/"
 for kind in "" " (GPU)" " (Renderer)" " (Plugin)" " (Alerts)"; do
 	make_app "$APP/Contents/Frameworks/$NAME Helper$kind.app" "$NAME Helper$kind" "$BIN/$NAME-helper" ".helper"
 done
+LICENSES="$APP/Contents/Resources/licenses"
+mkdir -p "$LICENSES"
+ARCHIVE="$(find "$BIN/build" -maxdepth 3 -name "cef_binary_*.tar.bz2" -print -quit)"
+[ -n "$ARCHIVE" ] || { echo "Chromium archive with the licenses not found" >&2; exit 1; }
+tar xjf "$ARCHIVE" -C "$LICENSES" --strip-components 1 --include '*/LICENSE.txt' --include '*/CREDITS.html'
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 "$ROOT/tools/gen_rust_licenses.py" "$ROOT/native/cinema_browser" "$LICENSES/rust_packages.json"
 for helper in "$APP/Contents/Frameworks/"*.app; do codesign --force --sign - "$helper"; done
 codesign --force --sign - "$APP/Contents/Frameworks/$FRAMEWORK"
 codesign --force --sign - "$APP"
