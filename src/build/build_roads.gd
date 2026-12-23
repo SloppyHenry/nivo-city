@@ -73,6 +73,8 @@ func setup(
 	bar.class_selected.connect(tool.set_class)
 	bar.spacing_changed.connect(func(v: float) -> void: tool.grid_spacing = v)
 	bar.lift_step.connect(_lift_step)
+	bar.finish_pressed.connect(func() -> void: act(&"finish", 0))
+	bar.back_pressed.connect(func() -> void: act(&"back", 0))
 	bar.kind_row.kind_selected.connect(_set_kind)
 
 
@@ -101,6 +103,7 @@ func process() -> void:
 	editor.process()
 	if active:
 		bar.kind_row.auto_underground(tool.goes_below())
+		bar.show_drawing(tool.is_drawing())
 	if _graph == null and _graph_task < 0 and store.is_ready():
 		prepare_graph()  # prepare early: later terrain changes only update heights
 	if _graph_task >= 0 and _graph_edits != editor.life_stamp() and not editor.is_busy():
@@ -157,28 +160,26 @@ func input(event: InputEvent) -> bool:
 	if not active:
 		return false
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed:
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			return tool.press()
-		if mb.button_index == MOUSE_BUTTON_RIGHT and tool.is_drawing():
-			tool.cancel()
-			return true
-	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and _key(key)
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	return tool.press()
 
 
-## Keys: Esc cancels, Page Up/Down sets the height, 1… pick the mode.
-func _key(key: InputEventKey) -> bool:
-	if key.physical_keycode == KEY_ESCAPE and tool.is_drawing():
-		tool.cancel()
-		return true
-	if RoadTool.HEIGHT_MODES.has(tool.mode) and tool.lift.key(key.physical_keycode):
-		_lift_step(0)
-		return true
-	var i := key.physical_keycode - KEY_1
-	if i >= 0 and i < RoadBar.MODES.size() and not key.ctrl_pressed:
-		bar.select_mode(int(RoadBar.MODES[i][0]))
-		return true
+## Tool actions of [ToolKeys].
+func act(name: StringName, arg: int) -> bool:
+	match name:
+		&"mode":
+			return bar.pick(arg)
+		&"finish", &"cancel":
+			return tool.cancel()
+		&"back":
+			return tool.back()
+		&"size":
+			if tool.mode == RoadTool.Mode.GRID:
+				bar.spacing.nudge(arg)
+			elif RoadTool.HEIGHT_MODES.has(tool.mode):
+				_lift_step(arg)
+			return tool.mode == RoadTool.Mode.GRID or RoadTool.HEIGHT_MODES.has(tool.mode)
 	return false
 
 

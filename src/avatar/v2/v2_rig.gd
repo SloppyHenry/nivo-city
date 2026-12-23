@@ -24,7 +24,7 @@ const CLIP_ALIASES: Dictionary = {
 	"tragen": "Walk_Carry",
 	"fegen": "Walk",
 	"haende_hoch": "Victory",
-	"schwimmen": "Walk",
+	"schwimmen": "Swim_Crawl",
 }
 
 static var _anim_cache: Dictionary = {}
@@ -277,6 +277,7 @@ static func _cached_library(path: String, ap: AnimationPlayer) -> AnimationLibra
 			if LOOP_CLIPS.has(String(n)):
 				anim.loop_mode = Animation.LOOP_LINEAR
 			lib.add_animation(n, anim)
+		SwimClips.add_to(lib, ap)
 		for alias: String in CLIP_ALIASES:
 			var target: String = CLIP_ALIASES[alias]
 			if lib.has_animation(target) and not lib.has_animation(alias):

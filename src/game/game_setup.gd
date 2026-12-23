@@ -25,6 +25,7 @@ static func attach(world: Node) -> void:
 	client.holding = net != GameContext.Net.NONE
 	modes.jumped.connect(func() -> void: client.jump_next = true)
 	modes.pose_changed.connect(client.report_movement)
+	client.swim = func() -> Dictionary: return MovementExtras.of(modes.avatar)
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_plan = s.car_plan)

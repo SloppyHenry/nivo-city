@@ -49,6 +49,11 @@ var _profile: Dictionary = {}
 var jump := AvatarJump.new()
 ## Body and camera follow steps of a stair smoothly.
 var stairs := StairEase.new()
+## Wading, swimming and diving ([AvatarSwim]); keys {"down", "up", "jump"} of this frame.
+var swim := AvatarSwim.new()
+var swim_keys := {}
+var pose := SwimMotion.new()
+var last_position := Vector3.ZERO
 
 
 ## Creates figure and camera; [param profile] like [member ClientState.avatar].
@@ -60,6 +65,7 @@ func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
 	camera = OrbitCamera.new()
 	camera.top_level = true
 	add_child(camera)
+	UnderwaterHaze.attach(camera)
 	add_child(MouseCapture.new())
 
 
@@ -81,8 +87,7 @@ func place(pos: Vector2, p_yaw: float) -> void:
 		at = Vector3(free.x, near, free.y)
 	position = _move(at, at)  # Jump: no wall check along the way
 	stairs.reset()
-	if stairs.moved and body != null:
-		body.position.y = jump.height
+	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
 		camera.reset_behind(yaw)
@@ -111,16 +116,19 @@ func _physics_process(delta: float) -> void:
 		input = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 		if Input.is_action_just_pressed("jump"):
 			try_jump()
+	swim_keys = AvatarWaterFrame.keys(MouseCapture.blocked(get_tree()))
 	var dir := wish_direction(input, camera.yaw)
+	last_position = position
 	step(delta, dir, Input.is_action_pressed("avatar_run"))
 	_air(delta)
+	AvatarWaterFrame.run(self, delta, dir, position.distance_to(last_position))
 	_follow(delta)
 
 
 ## Jumps if the figure stands on the ground (not sitting, not in the air); true if it did.
 func try_jump() -> bool:
 	var sitting := body != null and body.motion.is_sitting()
-	if not jump.start(not sitting):
+	if not jump.start(not sitting and swim.can_jump()):
 		return false
 	if body != null:
 		body.motion.jump()
@@ -165,11 +173,10 @@ func _zoom_by(steps: float) -> void:
 		if camera.distance <= OrbitCamera.DIST_MIN and not camera.first_person:
 			set_first_person(true)
 		camera.zoom(steps)
+	elif steps > 0.0 and camera.first_person:
+		set_first_person(false)
 	elif steps > 0.0:
-		if camera.first_person:
-			set_first_person(false)
-		else:
-			camera.zoom(steps)
+		camera.zoom(steps)
 
 
 ## The view key (V) also switches on foot; on the pad its button runs, so keys only.
@@ -213,18 +220,17 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	elif dir.length() > 0.01:
 		var turn := 1.0 - exp(-TURN_RATE * delta)
 		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
-	var speed: float = RUN_SPEED if run else WALK_SPEED
+	var speed := swim.speed(RUN_SPEED if run else WALK_SPEED, run)
 	var before: Vector3 = position
-	var f: Vector2 = dir * speed * delta
-	position = _move(position, position + Vector3(f.x, 0.0, f.y))
-	stairs.step(position - before, delta)
+	var to := _move(position, position + Vector3(dir.x, 0.0, dir.y) * speed * delta)
+	position = swim.resolve(before, to, dir, swim_keys, delta)
+	var way := position - before
+	stairs.step(way, delta, swim.in_water())
+	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if body != null:
-		if stairs.moved:
-			body.position.y = jump.height + stairs.offset
 		# Against a wall the figure stands still; the height of a step is no walking speed.
-		var moved: float = Vector2(position.x - before.x, position.z - before.z).length()
-		body.motion.move(moved / delta if delta > 0.0 else 0.0)
+		body.motion.move(Vector2(way.x, way.z).length() / delta if delta > 0.0 else 0.0)
 
 
 func _look_with_stick(delta: float) -> void:
@@ -239,7 +245,7 @@ func _look_with_stick(delta: float) -> void:
 func _follow(delta: float) -> void:
 	var pivot := position + Vector3(0.0, OrbitCamera.PIVOT_HEIGHT + stairs.offset, 0.0)
 	camera.walls = walls
-	camera.follow(pivot, lots, delta, camera_clip)
+	camera.follow(pivot, lots, delta, AvatarWaterFrame.camera_clip(self))
 	if body != null and camera.is_inside_tree():
 		var near := camera.global_position.distance_to(pivot) < 0.65
 		body.visible = not (near or camera.first_person)
@@ -291,6 +297,4 @@ func _collide(from: Vector3, p: Vector3) -> Vector3:
 
 
 func _ground_y(q: Vector2, near: float) -> float:
-	if not ground.is_valid():
-		return 0.0
-	return float(ground.call(q.x, q.y, near))
+	return float(ground.call(q.x, q.y, near)) if ground.is_valid() else 0.0

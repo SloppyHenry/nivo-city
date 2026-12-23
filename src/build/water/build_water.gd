@@ -1,18 +1,16 @@
 class_name BuildWater
 extends RefCounted
 ## Water tool of the map editor: "Fluss" (click points like a road; Enter, right click or
-## "Fertig" finishes, Backspace or "Punkt zurück" takes the last point back), "See" (click
+## "Fertig" finishes, Backspace or "Zurück" takes the last point back), "See" (click
 ## into a depression, it fills up to the chosen level above the clicked ground) and
-## structures ([WorksTool]: shore wall, quay, harbour basin, dam, waterfall) and "Entfernen".
-## Kinds also on Shift+1–8. The bodies live in the
+## structures ([WorksTool]: shore wall, quay, harbour basin, dam, waterfall).
+## Kinds also on Shift+1–7; removing is part of the demolish tool ([BuildDemolish]). The bodies live in the
 ## terrain ([member HeightField.waters]); every change is one undo step of the terrain.
 
-enum Mode { FLUSS, SEE, MAUER, KAI, BECKEN, STAUMAUER, WASSERFALL, ENTFERNEN }
+enum Mode { FLUSS, SEE, MAUER, KAI, BECKEN, STAUMAUER, WASSERFALL }
 const NAMES: Array[String] = [
-	"Fluss", "See", "Ufermauer", "Kai", "Hafenbecken", "Staumauer", "Wasserfall", "Entfernen"
+	"Fluss", "See", "Ufermauer", "Kai", "Hafenbecken", "Staumauer", "Wasserfall"
 ]
-## Reach of "Entfernen" around the click in m.
-const PICK := 30.0
 
 var bar := WaterBar.new()
 var view := WaterView.new()
@@ -44,7 +42,7 @@ func setup(m: BuildMode) -> void:
 	m.dock.tool_selected.connect(func(id: StringName) -> void: set_active(id == &"water"))
 	bar.changed.connect(_configure)
 	bar.finish_pressed.connect(finish)
-	bar.back_pressed.connect(func() -> void: _key(KEY_BACKSPACE))
+	bar.back_pressed.connect(func() -> void: act(&"back", 0))
 
 
 func set_active(on: bool) -> void:
@@ -77,44 +75,32 @@ func input(event: InputEvent) -> bool:
 		_motion(mm.position)
 		return false
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed:
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_click()
-			return true
-		if mb.button_index == MOUSE_BUTTON_RIGHT and points.size() >= 2:
-			finish()
-			return true
-	var key := event as InputEventKey
-	return key != null and _on_key(key)
-
-
-func _on_key(key: InputEventKey) -> bool:
-	if not key.pressed or key.echo or key.ctrl_pressed:
-		return false
-	var i := key.physical_keycode - KEY_1
-	if key.shift_pressed and i >= 0 and i < NAMES.size():
-		bar.select_mode(i)
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		_click()
 		return true
-	return _key(key.physical_keycode)
+	return false
 
 
-func _key(code: Key) -> bool:
-	match code:
-		KEY_ENTER, KEY_KP_ENTER:
+## Tool actions of [ToolKeys].
+func act(name: StringName, arg: int) -> bool:
+	match name:
+		&"mode":
+			return bar.pick(arg)
+		&"size":
+			return bar.nudge(arg)
+	if points.is_empty():
+		return false
+	match name:
+		&"finish":
 			finish()
-			return true
-		KEY_BACKSPACE:
-			if points.is_empty():
-				return false
+		&"back":
 			points.resize(points.size() - 1)
 			_update_preview()
-			return true
-		KEY_ESCAPE:
-			if points.is_empty():
-				return false
+		&"cancel":
 			_cancel()
-			return true
-	return false
+		_:
+			return false
+	return true
 
 
 func _motion(screen: Vector2) -> void:
@@ -136,8 +122,6 @@ func _click() -> void:
 	match mode:
 		Mode.SEE:
 			place_lake(_pos)
-		Mode.ENTFERNEN:
-			remove_at(_pos)
 		Mode.WASSERFALL:
 			WorksTool.fall_at(self, _pos)
 		_:
@@ -194,12 +178,12 @@ func place_lake(p: Vector2) -> bool:
 	return true
 
 
-## Removes the river or lake at [param p].
-func remove_at(p: Vector2) -> bool:
+## Removes the structure, lake or river within [param reach] m of [param p].
+func remove_at(p: Vector2, reach: float) -> bool:
 	if _m.terrain.is_busy():
 		return false
 	var before := begin()
-	var area := Rect2(p, Vector2.ZERO).grow(PICK)
+	var area := Rect2(p, Vector2.ZERO).grow(reach)
 	for w: Dictionary in field().waters.works.list:
 		if (w["box"] as Rect2).has_point(p):
 			area = area.merge(w["box"] as Rect2)
@@ -209,9 +193,9 @@ func remove_at(p: Vector2) -> bool:
 	for l: Dictionary in field().waters.lakes:
 		if (l["box"] as Rect2).has_point(p):
 			area = area.merge(l["box"] as Rect2)
-	if not field().waters.remove_near(field(), p, PICK):
+	if not field().waters.remove_near(field(), p, reach):
 		return false
-	commit("Entfernen", before, area)
+	commit("Gewässer entfernen", before, area)
 	return true
 
 

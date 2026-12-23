@@ -12,12 +12,17 @@ const SIZE := 256
 const WATER_LAYER := 17
 ## Render layer of what only the map editor shows (glowing far streets), left out as well.
 const EDITOR_LAYER := 18
+## Render layer of what moves (figures, the own car, traffic): the pictures are renewed
+## rarely, so a car caught right at the camera would hang in the mirror as a big frozen block.
+const MOVER_LAYER := SnowShelter.MOVING_LAYER
 ## Everything but the water and helpers on the upper layers (snow pass quad, mirror glass).
 ## terrain_core.gdshaderinc knows the pictures by this mask.
-const SEEN := 0xFFFF
+const SEEN := 0x7FFF
 ## Slope of the lower picture edge is LIFT - 1, of the upper one LIFT + 1.
 const LIFT := 0.7
-const NEAR := 0.5
+## Near plane in m: what stands closer to the picture's place (a parked truck at the bank)
+## cannot be mirrored right and would hang cut off at the picture edge; the view is the same.
+const NEAR := 6.0
 const FAR := 1200.0
 ## Height of the pictures above the water in m.
 const ABOVE := 1.0
@@ -52,6 +57,23 @@ static func of(node: Node3D) -> CityMirror:
 	m.add_to_group(GROUP)
 	node.add_child(m)
 	return m
+
+
+## Puts [param root] and everything added below it later on [constant MOVER_LAYER]: the
+## main camera still sees it, the pictures do not.
+static func leave_out(root: Node) -> void:
+	_mark(root)
+
+
+static func _mark(n: Node) -> void:
+	var g := n as GeometryInstance3D
+	if g != null:
+		g.layers = 1 << (MOVER_LAYER - 1)
+	if not n.has_meta(&"mirror_left_out"):
+		n.set_meta(&"mirror_left_out", true)
+		n.child_entered_tree.connect(func(c: Node) -> void: CityMirror._mark(c))
+	for c: Node in n.get_children():
+		_mark(c)
 
 
 ## Water of [param by]: places on it (at water height) and the materials that mirror.

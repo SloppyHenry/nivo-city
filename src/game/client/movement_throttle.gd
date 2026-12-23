@@ -13,9 +13,10 @@ var _waiting: Array[Dictionary] = []
 var _pause: float = 0.0
 
 
-## Records the position {pos, yaw, mode, jump}; [param jump] = the player was put there.
-func offer(pos: Vector2, yaw: float, mode: int, jump: bool = false) -> void:
-	var report := {"pos": pos, "yaw": yaw, "mode": mode, "jump": jump}
+## Records the position {pos, yaw, mode, jump, swim}; [param jump] = the player was put there,
+## [param swim] = {haltung, hoehe} in the water ([MovementExtras]).
+func offer(pos: Vector2, yaw: float, mode: int, jump: bool = false, swim := {}) -> void:
+	var report := {"pos": pos, "yaw": yaw, "mode": mode, "jump": jump, "swim": swim}
 	if not _waiting.is_empty() and int(_waiting[-1]["mode"]) == mode:
 		report["jump"] = jump or bool(_waiting[-1]["jump"])
 		_waiting[-1] = report

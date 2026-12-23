@@ -8,6 +8,8 @@ extends Node3D
 const TAG_HEIGHT := 2.45
 
 var buffer := PoseBuffer.new()
+## Swimming and diving as the server reports it (or as the water here suggests).
+var water := RemoteSwim.new()
 var body: Avatar
 var tag := Label3D.new()
 ## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
@@ -84,10 +86,13 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 		var tilt := CarPose.solve(road, at, yaw, near)
 		position.y = tilt.x
 		rotation = Vector3(tilt.y, yaw, tilt.z)
+	if not driving:
+		position.y = water.height(position, delta, road)
 	var moved := position.distance_to(before) if visible else 0.0
 	visible = true
 	if not driving:
 		body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
+		water.pose(self, body, moved / delta if delta > 0.0 else 0.0, delta)
 
 
 func _show_car(driving: bool) -> void:

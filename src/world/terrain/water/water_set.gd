@@ -75,15 +75,31 @@ func add_lake(f: HeightField, seed: Vector2, level: float, cells: PackedInt32Arr
 
 ## Removes the body under or nearest to [param p] within [param reach] m; true if one went.
 func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
-	if works.remove_near(p, reach):
-		_changed()
-		return true
+	var hit := find_near(f, p, reach)
+	if hit.is_empty():
+		return false
+	match str(hit["sort"]):
+		"works":
+			works.remove_near(p, reach)
+		"lake":
+			lakes.remove_at(int(hit["index"]))
+		_:
+			rivers.remove_at(int(hit["index"]))
+	_changed()
+	return true
+
+
+## What [method remove_near] would take at [param p]: {"sort", "index", "name"}; empty if
+## nothing is within [param reach] m.
+func find_near(f: HeightField, p: Vector2, reach: float) -> Dictionary:
+	var work := works.index_near(p, reach)
+	if work >= 0:
+		var kind := str(works.list[work]["art"])
+		return {"sort": "works", "index": work, "name": WaterWorks.LABELS.get(kind, "Bauwerk")}
 	var ci := f.idx(f.cell_of(p.x, p.y).x, f.cell_of(p.x, p.y).y)
 	_index()
 	if _lake_cells.has(ci):
-		lakes.remove_at(int(_lake_cells[ci]))
-		_changed()
-		return true
+		return {"sort": "lake", "index": int(_lake_cells[ci]), "name": "See"}
 	var best := -1
 	var best_d := reach
 	for i: int in rivers.size():
@@ -91,11 +107,7 @@ func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 		if not n.is_empty() and n[0] - n[1] < best_d:
 			best_d = n[0] - n[1]
 			best = i
-	if best < 0:
-		return false
-	rivers.remove_at(best)
-	_changed()
-	return true
+	return {} if best < 0 else {"sort": "river", "index": best, "name": "Fluss"}
 
 
 ## Water level at (x, z) from a river or lake; NAN if no body covers the point.

@@ -18,8 +18,12 @@ var offset := 0.0
 var moved := false
 
 
-## After a move by [param way] within [param delta] seconds.
-func step(way: Vector3, delta: float) -> void:
+## After a move by [param way] within [param delta] seconds. In the water ([param wet]) the
+## figure rises and sinks for real, nothing is smoothed.
+func step(way: Vector3, delta: float, wet := false) -> void:
+	if wet:
+		reset()
+		return
 	var before := offset
 	_ease(way, delta)
 	moved = offset != before
@@ -28,6 +32,12 @@ func step(way: Vector3, delta: float) -> void:
 func reset() -> void:
 	moved = offset != 0.0
 	offset = 0.0
+
+
+## Puts [param body] at [param base] plus the offset, if the last step changed that.
+func show_on(body: Node3D, base: float) -> void:
+	if moved and body != null:
+		body.position.y = base + offset
 
 
 func _ease(way: Vector3, delta: float) -> void:

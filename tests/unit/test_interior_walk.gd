@@ -167,3 +167,12 @@ func _ramp(lo: Vector3, hi: Vector3) -> void:
 func _add(shape: Shape3D, at: Vector3) -> void:
 	_shapes.append(shape)
 	PhysicsServer3D.body_add_shape(_body, shape.get_rid(), Transform3D(Basis(), at))
+
+
+func test_stair_ease_rests_in_the_water() -> void:
+	var e := StairEase.new()
+	e.step(Vector3(0.05, 0.25, 0.0), 1.0 / 60.0)
+	assert_true(e.offset < -0.1, "lags behind on a step")
+	e.step(Vector3(0.05, -0.2, 0.0), 1.0 / 60.0, true)
+	assert_eq(e.offset, 0.0, "diving is shown as it is")
+	assert_true(e.moved, "the body is put back once")

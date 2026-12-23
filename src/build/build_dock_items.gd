@@ -2,6 +2,10 @@ class_name BuildDockItems
 extends RefCounted
 ## Catalog entries and pictures of the map editor's context bar ([BuildContextBar]).
 
+## Card keys of the green tool's mixes: this prefix and the preset name.
+const MIX := "mix:"
+const MIX_LABELS := {"park": "Park", "wald": "Wald", "wiese": "Wiese"}
+
 
 ## Entries {name, key, kind, tool, tex | tex_path} of a catalog tool.
 static func items_for(cid: StringName) -> Array:
@@ -11,8 +15,7 @@ static func items_for(cid: StringName) -> Array:
 			for e: Array in CatalogThumbs.all_buildings():
 				out.append(_thumb_entry(e))
 		&"green":
-			for e: Array in CatalogThumbs.all_greenery():
-				out.append(_thumb_entry(e))
+			out = green_items(true, true)
 		&"street":
 			for t: Array in RoadRules.TYPES:
 				var cls := str(t[0])
@@ -33,6 +36,34 @@ static func items_for(cid: StringName) -> Array:
 				)
 	for it: Dictionary in out:
 		it["tool"] = cid
+	return out
+
+
+## Cards of the green tool: the mixes (picture put together from their plants) and every
+## model of [GreeneryCatalog] with its rendered preview, sorted by its categories.
+static func green_items(mixes: bool, models: bool) -> Array:
+	var out: Array = []
+	for preset: String in MIX_LABELS if mixes else {}:
+		var keys: Array = (GreeneryGenerator.PRESETS[preset]["mix"] as Dictionary).keys()
+		out.append(
+			{
+				"name": MIX_LABELS[preset],
+				"key": MIX + preset,
+				"kind": "Mischungen",
+				"tex": CatalogThumbs.mix(preset, keys)
+			}
+		)
+	var tabs := GreeneryCatalog.tabs() if models else {}
+	for tab: String in tabs:
+		for key: String in tabs[tab]:
+			out.append(
+				{
+					"name": _umlauts(GreeneryCatalog.label_of(key.trim_suffix("_s0"))),
+					"key": key,
+					"kind": tab,
+					"tex_path": CatalogThumbs.greenery_path(key)
+				}
+			)
 	return out
 
 

@@ -38,6 +38,7 @@ func show_players(list: Array) -> void:
 			_figures[id] = figure
 			add_child(figure)
 		_figures[id].mode = entry["mode"]
+		_figures[id].water.report(entry["posture"], entry["height"])
 		_figures[id].buffer.add(now, entry["pos"], entry["yaw"])
 	for id: String in _figures.keys():
 		if not seen.has(id):
@@ -116,6 +117,8 @@ static func clean(raw: Variant) -> Dictionary:
 		"pos": Vector2(spot["x"], spot["z"]),
 		"yaw": spot["yaw"],
 		"mode": spot["modus"],
+		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.DIVE),
+		"height": float(d["hoehe"]) if d.get("hoehe") is float or d.get("hoehe") is int else NAN,
 	}
 
 

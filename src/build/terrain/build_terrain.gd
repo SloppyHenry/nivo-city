@@ -112,15 +112,17 @@ func press() -> bool:
 	return true
 
 
-func release() -> void:
+## Ends the stroke; false if none was running.
+func release() -> bool:
 	if not _down:
-		return
+		return false
 	_down = false
 	var t0 := Time.get_ticks_usec()
 	encoder.start(field)
 	if stroke.has_touch:
 		_changed(stroke.touch, _pos)
 	last_follow_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	return true
 
 
 func input(event: InputEvent) -> bool:
@@ -131,14 +133,12 @@ func input(event: InputEvent) -> bool:
 		if mb.pressed:
 			return press()
 		release()
-		return false
-	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.shift_pressed and not key.ctrl_pressed:
-		var i := TerrainModeRow.mode_for_key(key.physical_keycode)
-		if i >= 0:
-			bar.select_mode(i)
-			return true
 	return false
+
+
+## Tool actions of [ToolKeys].
+func act(name: StringName, arg: int) -> bool:
+	return release() if name == &"cancel" else bar.act(name, arg)
 
 
 ## Every frame (also while playing): continues the stroke, inserts background tasks.
