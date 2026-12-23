@@ -15,6 +15,7 @@ mod car_gaps;
 mod editor_fast;
 mod fern;
 mod greenery;
+mod house_core;
 mod house_snap;
 pub(crate) mod interior;
 mod interior_slice;

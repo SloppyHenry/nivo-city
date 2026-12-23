@@ -19,6 +19,7 @@ use super::node::net_from;
 #[class(init, base = RefCounted)]
 pub struct TrafficSimNative {
     pub(super) sim: Option<TrafficSim>,
+    pub(super) show: super::traffic_node_show::Show,
 }
 
 /// Werte je Auto in [`TrafficSimNative::state`].
@@ -94,6 +95,7 @@ impl TrafficSimNative {
     #[func]
     fn remove(&mut self, i: i64) {
         self.sim.as_mut().unwrap().remove(i as usize);
+        self.show.remove(i as usize);
     }
 
     /// Body length of car `i` in m (buses), for gaps and stop lines.
@@ -163,15 +165,6 @@ impl TrafficSimNative {
     #[func]
     fn count(&self) -> i64 {
         self.sim.as_ref().map_or(0, |s| s.drivers.len() as i64)
-    }
-
-    /// Cars in the camera view do not jump (`LaneDriver.watched`).
-    #[func]
-    fn set_watched(&mut self, watched: PackedByteArray) {
-        let sim = self.sim.as_mut().unwrap();
-        for (d, &w) in sim.drivers.iter_mut().zip(watched.as_slice()) {
-            d.watched = w != 0;
-        }
     }
 
     /// One step: cycle time per junction, occupied crossings, level per car, obstacles.

@@ -17,7 +17,18 @@ const SLIDE_SHARE := 0.95
 
 static var _parts: Dictionary = {}
 
+## true while every leaf is shut and nobody stands near one ([DoorWatch]).
+var idle := true
 var _leaves: Array[Dictionary] = []
+
+
+## Rests until [param watch] sees the figure near one of the leaves.
+func watched_by(watch: DoorWatch) -> void:
+	var at: PackedVector3Array = []
+	for l: Dictionary in _leaves:
+		at.append(l["center"])
+	if not at.is_empty():
+		watch.add(self, at, RADIUS_M)
 
 
 ## Adds the leaves of model [key] once per transform in [xfs].
@@ -39,11 +50,13 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 
 func _process(delta: float) -> void:
 	var focus := RevolvingDoors.focus
+	idle = true
 	for l: Dictionary in _leaves:
 		var c: Vector3 = l["center"]
 		var near := Vector2(focus.x - c.x, focus.z - c.z).length() <= RADIUS_M
 		var open: float = l["open"]
 		var target := 1.0 if near else 0.0
+		idle = idle and not near and is_zero_approx(open)
 		if is_equal_approx(open, target):
 			continue
 		open = move_toward(open, target, SPEED * delta)

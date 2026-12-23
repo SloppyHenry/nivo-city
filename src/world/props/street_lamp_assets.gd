@@ -18,8 +18,8 @@ const GLB_PATHS: Array[String] = [
 const GLB_YAW := PI
 ## Name part of the switchable light parts in the GLB.
 const LAMP_PART: String = "lampe"
-## Suffix of the coarse far part: it overlaps the pole and would show a second,
-## slightly shifted lamp, so it never goes into the pole mesh.
+## Suffix of the coarse far part: it overlaps the pole and would show a second, slightly
+## shifted lamp, so it is only a stage of the pole mesh ([method MeshLods.with_fern]).
 const FERN_SUFFIX: String = "_fern"
 ## Height band (m) the shaft surface spans; its vertices below the band give the footprint.
 const SHAFT_BAND := Vector2(0.5, 1.4)
@@ -29,6 +29,7 @@ const BULB_PART: String = "licht_lampe"
 static var _housing: Array[ArrayMesh] = []
 static var _light_offsets: Array[Array] = []
 static var _feet: Array[Rect2] = []
+static var _tops: Array[float] = []
 static var _loaded := false
 
 
@@ -51,6 +52,12 @@ static func light_offsets(kind: int) -> Array[Vector3]:
 static func pole_foot(kind: int) -> Rect2:
 	_load()
 	return _feet[kind]
+
+
+## Height (m) of the pole of type [kind] without its coarse stage, which includes the lamp.
+static func pole_top(kind: int) -> float:
+	_load()
+	return _tops[kind]
 
 
 ## Placement of a GLB pole: the arm (local -Z) points to [facing]
@@ -76,7 +83,9 @@ static func _cache(_kind: int, glb: String) -> void:
 	for part: Node in inst.find_children("*", "", true, false):
 		if LAMP_PART in part.name:
 			skip.append(part.name)
-	_housing.append(GlbFlattener.flatten(inst, skip, true))
+	var pole := GlbFlattener.flatten(inst, skip, true)
+	_tops.append(pole.get_aabb().end.y)
+	_housing.append(MeshLods.with_fern(inst, pole))
 	_feet.append(_shaft(inst, skip))
 	var extra := GlbMeta.extras(inst)
 	var height: float = float(extra.get("lichthoehe_m", 0.0))

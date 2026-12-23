@@ -99,6 +99,7 @@ pub mod traffic_events;
 pub mod traffic_gaps;
 pub mod traffic_node;
 pub mod traffic_node_react;
+pub mod traffic_node_show;
 pub mod traffic_node_state;
 pub mod traffic_people;
 pub mod traffic_react;

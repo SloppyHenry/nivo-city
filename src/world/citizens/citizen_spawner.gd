@@ -191,12 +191,15 @@ func _apply_activity(origin: Vector3) -> void:
 		var lvl: int = ActivityLevel.level(ActivityLevel.nearest(at, origin, extra_origins))
 		if i < parked.size() and parked[i] == 1:
 			lvl = ActivityLevel.SLEEP  # beyond the budget around the player
+		var slept := _levels[i] == ActivityLevel.SLEEP
 		_levels[i] = lvl
 		if lvl == ActivityLevel.FULL:
 			citizens[i].process_mode = PROCESS_MODE_INHERIT
 		else:
 			citizens[i].process_mode = PROCESS_MODE_DISABLED
-		citizens[i].visible = lvl != ActivityLevel.SLEEP
+		# Awake people show or hide themselves (they go into buildings).
+		if lvl == ActivityLevel.SLEEP or slept:
+			citizens[i].visible = lvl != ActivityLevel.SLEEP
 
 
 ## By activity level: full citizens run in their own frame time,

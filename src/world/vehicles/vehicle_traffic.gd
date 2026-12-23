@@ -50,6 +50,10 @@ var sim: RefCounted = null
 ## State of all cars from Rust after the last step ([NativeDriver] reads from it).
 var native_state := PackedFloat32Array()
 var native_stride: int = 24
+## Articulated buses among [member vehicles] of the Rust traffic.
+var articulated: Array[Vehicle] = []
+## Hands the streets of the build mode to [member sim].
+var road_feed := RoadFeed.new()
 ## Lights for the Rust traffic (cycle times, occupied crossings).
 var lights_controller: TrafficLightController = null
 
@@ -118,17 +122,9 @@ func _fits(driver: VehicleDriver) -> bool:
 
 
 ## The level per car; 0 is the full level, so [resize] is enough.
-var _levels: Array[int] = []
+var _levels := PackedByteArray()
 ## Frame counter since the last update.
 var _frame: int = 0
-
-
-## The ID of [vehicle] in [member vehicles]; -1 if not contained.
-func _index_of(vehicle: Vehicle) -> int:
-	for i: int in vehicles.size():
-		if vehicles[i] == vehicle:
-			return i
-	return -1
 
 
 ## The frame positions of all cars, freshly collected.
@@ -181,6 +177,9 @@ func _camera() -> Camera3D:
 ## Grades all cars by their distance to [origin]. Cars never sleep: streets can be seen from afar,
 ## a hidden car would vanish in the middle of the picture; distant ones compute only coarsely.
 func _apply_activity(origin: Vector3) -> void:
+	if sim != null:
+		_levels = NativeTraffic.grade(self, origin)
+		return
 	_levels.resize(vehicles.size())
 	for i: int in vehicles.size():
 		var dist := ActivityLevel.nearest(vehicles[i].global_position, origin, extra_origins)
@@ -229,7 +228,9 @@ func _process_cars(delta: float) -> void:
 ## Progress: first collect the frame values of all cars, then each moves forward; coarse ones only
 ## every 4th frame with four times the time.
 func step(delta: float) -> void:
-	_levels.resize(vehicles.size())
+	if _levels.size() != vehicles.size():
+		_levels.resize(vehicles.size())
+		_levels.fill(ActivityLevel.FULL)
 	if sim != null:
 		NativeTraffic.step(self, _levels, delta)
 		_frame += 1
@@ -276,17 +277,11 @@ func _lane_drivers() -> Array[LaneDriver]:
 	return out
 
 
-## Free bumper distance to the next obstacle ahead of this car: the
-## smallest distance over all other cars and the optional obstacle;
-## [constant NO_GAP] if nothing lies ahead of the car. The frame values are
-## collected anew on each call.
+## Free bumper distance to the next car or obstacle ahead of this car ([constant NO_GAP]
+## if there is none), from freshly collected values.
 func lead_gap_of(vehicle: Vehicle) -> float:
-	var index: int = _index_of(vehicle)
-	if index < 0:
-		return NO_GAP
-	var pos: Array[Vector2] = _frame_positions()
-	var head: Array[Vector2] = _frame_headings()
-	return _gap_with(index, pos, head)
+	var index: int = vehicles.find(vehicle)
+	return NO_GAP if index < 0 else _gap_with(index, _frame_positions(), _frame_headings())
 
 
 ## Removes a car from the city (e.g. when the player takes it over).

@@ -10,10 +10,10 @@ const GLB_DIR := "res://assets/models/strasse/"
 ## Extra yaw for GLB furniture: the display side is local -Z (Blender +Y) and faces the
 ## street — hence a 180° turn per renderer.
 const GLB_YAW := PI
-## Suffix of the coarse far part of the GLBs; never shown. Furniture has no far
-## stage: near and far batches measure their view range to quarter centers of
-## different size, so next to the player the shifted coarse copy appeared on top
-## of the near model.
+## Suffix of the coarse far part of the GLBs. It is a stage inside the near mesh
+## ([method MeshLods.with_fern]), never a batch of its own: near and far batches measure
+## their view range to quarter centers of different size, so next to the player the
+## shifted coarse copy appeared on top of the near model.
 const FERN_SUFFIX := "_fern"
 
 ## Flattened GLB meshes per furniture type.
@@ -67,7 +67,7 @@ static func _load() -> void:
 		var inst: Node3D = load(GLB_DIR + glb + ".glb").instantiate()
 		FurnitureMeshFix.apply(inst, glb)
 		var fern := PackedStringArray([FERN_SUFFIX])
-		_meshes[glb] = GlbFlattener.flatten(inst, fern, true)
+		_meshes[glb] = MeshLods.with_fern(inst, GlbFlattener.flatten(inst, fern, true))
 		inst.free()
 
 

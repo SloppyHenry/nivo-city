@@ -228,7 +228,7 @@ static func _wheel_centre(root: Node3D) -> Vector3:
 static func _flatten(root: Node3D, lack: PackedStringArray, far: bool, rear := false) -> ArrayMesh:
 	var b := _buckets()
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		var is_far := GlbFlattener._has_suffix(mi, root, "_fern")
+		var is_far := GlbFlattener._skipped(mi, root, ["_fern"])
 		if far != is_far:
 			continue
 		if not far and (_is_wheel(mi.name) or GlbFlattener._skipped(mi, root, AI_SKIP)):

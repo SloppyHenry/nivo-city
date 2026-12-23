@@ -15,6 +15,7 @@ const SETTLE_S := 120.0
 
 var keep := REST
 var _last := Vector3.INF
+var _parked := false
 
 
 ## Adds the cap of [param body] (a car body mesh in the car frame) under
@@ -31,10 +32,11 @@ static func attach(car: Node3D, body: Mesh, far_m: float, parked := false) -> vo
 			cap.visibility_range_end = far_m
 			cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cap.keep = 1.0 if parked else REST
-			cap.set_process(not parked)
+			cap._parked = parked
 			SnowShelter.skip(cap)
 			car.add_child(cap)
-			cap.set_instance_shader_parameter(&"snow_keep", cap.keep),
+			cap.set_instance_shader_parameter(&"snow_keep", cap.keep)
+			SnowCapSwitch.add(cap),
 		SnowCaps.VEHICLE
 	)
 
@@ -78,9 +80,16 @@ static func _merge_into(cell: Node3D, parts: Array, caps: Dictionary, far_m: flo
 	mi.visibility_range_end = far_m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.keep = 1.0
-	mi.set_process(false)
+	mi._parked = true
 	SnowShelter.skip(mi)
 	cell.add_child(mi)
+	SnowCapSwitch.add(mi)
+
+
+## Stops following the car while the cap is hidden ([SnowCapSwitch]).
+func rest(on: bool) -> void:
+	_last = Vector3.INF
+	set_process(not on and not _parked)
 
 
 func _process(delta: float) -> void:

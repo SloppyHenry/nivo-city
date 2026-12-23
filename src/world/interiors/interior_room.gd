@@ -23,6 +23,12 @@ var shell_shown := false
 var _shell_node: Node3D = null
 var _ceiling_node: Node3D = null
 var _floor_node: Node3D = null
+## Stands in a house of the city that still looks closed from outside.
+var _walk_in := false
+
+
+func _init(walk_in: bool = false) -> void:
+	_walk_in = walk_in
 
 
 ## Shows [data] (from [method InteriorModel.floor_data]) of [m]; the old floor is dropped.
@@ -73,6 +79,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
+	_open_house()
 	stats = {
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 		"bau_ms": float(data["ms"]),
@@ -137,6 +144,17 @@ func show_shell(on: bool) -> void:
 	shell_shown = on
 	if _shell_node != null:
 		_shell_node.visible = on
+	_open_house()
+
+
+## From inside one looks out through the windows, so the house hides nothing. From outside only
+## the interior shows, through open doors: its parts are drawn, whatever the house hides.
+func _open_house() -> void:
+	if model != null and (shell_shown or not _walk_in):
+		HouseOccluder.open(self, transform * model.bounds)
+	else:
+		HouseOccluder.close(self)
+	HouseOccluder.never_hide(self)
 
 
 ## Shows or hides the apartment ceiling (off in the Sims-style furnishing editor).

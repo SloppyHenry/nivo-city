@@ -1,7 +1,7 @@
 class_name NativeDriver
 extends VehicleDriver
-## Driver of a car that drives in Rust ([code]TrafficSimNative[/code]): reads position, heading
-## and height from the state of [VehicleTraffic]. After removal the last state remains.
+## Driver of a car that drives in Rust ([code]TrafficSimNative[/code]): reads all values
+## from the state of [VehicleTraffic]. After removal the last state remains.
 
 var _traffic: VehicleTraffic
 ## Slot in [member VehicleTraffic.vehicles]; -1 after removal.
@@ -30,6 +30,18 @@ func height() -> float:
 
 func heading() -> Vector2:
 	return Vector2(_v(3), _v(4))
+
+
+func read_speed() -> float:
+	return _v(5)
+
+
+func read_braking() -> bool:
+	return _v(6) > 0.5
+
+
+func read_ghost() -> bool:
+	return _v(8) > 0.5
 
 
 ## Keeps the last state (car was removed, e.g. taken over by the player).

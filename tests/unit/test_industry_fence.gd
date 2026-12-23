@@ -45,8 +45,17 @@ func test_fence_open_at_gate() -> void:
 	assert_eq(lines.size(), 1, "ein Zaunzug mit Lücke")
 	var line := lines[0]
 	assert_true(line[0].distance_to(line[line.size() - 1]) > 18.0, "Lücke fürs Tor")
-	var mesh := IndustryFenceMesh.build(lines, GroundHeight.new())
-	assert_eq(mesh.get_surface_count(), 3, "Gitter, Pfosten, Handlauf")
+	var cells := IndustryFenceMesh.build(lines, GroundHeight.new())
+	assert_true(cells.size() > 1, "ein Netz je Feld")
+	var length := 0.0
+	for i: int in line.size() - 1:
+		length += line[i].distance_to(line[i + 1])
+	var area := 0.0
+	for mesh: ArrayMesh in cells.values():
+		var faces := mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		for k: int in range(0, faces.size(), 3):
+			area += (faces[k + 1] - faces[k]).cross(faces[k + 2] - faces[k]).length() * 0.5
+	assert_almost_eq(area, length * (IndustryFence.HEIGHT - 0.2), 0.5, "Gitter vollständig")
 
 
 func test_fence_open_at_building_entrance() -> void:

@@ -123,3 +123,15 @@ func test_home_marker_reads_apartment() -> void:
 	mini.show_state(state)
 	assert_eq(mini.home, Vector2(30, -4))
 	mini.free()
+
+
+## The streets drawn around an anchor land where every single point would be projected.
+func test_streets_turn_like_every_point() -> void:
+	var mid := Minimap.SIZE * 0.5
+	var view := Vector2(120.0, -40.0)
+	var anchor := Vector2(105.0, -52.0)
+	for heading: float in [0.0, 0.7, -2.4, PI]:
+		var frame := MinimapRoads.placement(anchor, view, mid, heading, 0.2)
+		for p: Vector2 in [Vector2(90.0, -10.0), Vector2(160.0, -75.0)]:
+			var want := mid + Minimap.to_map(p, view, heading, 0.2)
+			assert_true((frame * ((p - anchor) * 0.2)).distance_to(want) < 0.01)

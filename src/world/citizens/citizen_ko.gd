@@ -22,6 +22,8 @@ const SCREEN := Vector2i(15, 9)
 const VOXEL_AT := Vector3(0.0, 1.5, 0.225)
 const VOXEL_SIZE := Vector2(0.4, 0.19)
 const NODE_NAME := "KoScreen"
+## The screen while it is up, on the body.
+const SCREEN_META := &"ko_screen"
 
 static var _material: StandardMaterial3D = null
 
@@ -37,14 +39,18 @@ static func show_on(body: CitizenBody, tilt: float, out: bool) -> void:
 			body.set_meta(&"ko", true)
 		else:
 			body.remove_meta(&"ko")
-	var screen := body.find_child(NODE_NAME, true, false) as MeshInstance3D
-	if out and screen == null:
-		attach(body, NODE_NAME, material())
-	elif not out and screen != null:
-		var glass := screen.get_parent() as MeshInstance3D
+	if out == body.has_meta(SCREEN_META):
+		return
+	if out:
+		body.set_meta(SCREEN_META, attach(body, NODE_NAME, material()))
+		return
+	var screen: Variant = body.get_meta(SCREEN_META)
+	body.remove_meta(SCREEN_META)
+	if is_instance_valid(screen):
+		var glass := (screen as Node).get_parent() as MeshInstance3D
 		if glass != null:
 			MonitorFace.set_lit(glass, true)
-		screen.queue_free()
+		(screen as Node).queue_free()
 
 
 ## Puts a screen with [param mat] over the face of [param body].
