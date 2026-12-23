@@ -1,6 +1,6 @@
 extends SceneTree
-## Street lamps in the running game by day, at night and with snow: a row of all four types
-## on open ground, below it two lamps of the street. Needs a window.
+## Street lamps in the running game in clear weather and with snow: a row of all four types
+## at the edge of a street, below it two lamps of the city. Needs a window.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
 ##     --script tools/dev/start.gd -- res://tools/dev/bilder/laternen_shot.gd
 ## Result: `.tmp/shots/laternen_<name>.png` and "LATERNEN …" lines.
@@ -8,11 +8,13 @@ extends SceneTree
 const START := 300
 ## Distance of the camera to a lantern of the street (m).
 const NEAR := 4.5
+## The row of all types: distance in front of the lamps of the street, spacing (m).
+const ROW_OUT := 3.5
+const ROW_STEP := 4.4
 
 var _f := 0
 var _cam := Camera3D.new()
 var _city: Node
-var _host: Node
 var _row: StreetLamps
 
 
@@ -32,28 +34,15 @@ func _process(_delta: float) -> bool:
 
 func _run() -> void:
 	_city = current_scene.find_child("CityLife", true, false)
-	_host = current_scene.get_node("GameHost")
 	_city.add_child(_cam)
-	_set_clock(13.0, "klar", "sommer")
-	await _shoot("tag")
-	_set_clock(23.0, "klar", "sommer")
+	(current_scene.find_child("Hud", true, false) as CanvasLayer).visible = false
+	WeatherView.forced = "klar"
 	await _shoot("nacht")
-	_set_clock(23.0, "schnee", "winter")
-	await create_timer(25.0).timeout
+	WeatherView.forced = "schnee"
+	await create_timer(20.0).timeout
 	await _shoot("schnee")
 	print("LATERNEN fertig")
 	quit()
-
-
-func _set_clock(hour: float, weather: String, season: String) -> void:
-	var clock: Object = _host.call("server_core").get("clock")
-	clock.set("seconds", fposmod(hour - 21.0, 24.0) * 60.0)
-	var w: Dictionary = (clock.get("weather") as Dictionary).duplicate(true)
-	w["jahreszeit"] = season
-	w["manuell"] = {"lage": weather, "ab": 0.0, "bis": -1.0}
-	if season == "winter":
-		w["schneedecke"] = 1.0
-	clock.set("weather", w)
 
 
 ## Lamp of [param kind] in the middle of the list, so it stands inside the city.
@@ -70,9 +59,9 @@ func _lamp(kind: int) -> int:
 func _shoot(name: String) -> void:
 	var sheet := Image.create(1280, 1080, false, Image.FORMAT_RGBA8)
 	var row := await _go_to(LampLayout.Kind.DOUBLE)
-	var side := row[1].cross(Vector3.UP).normalized()
-	var center := row[0] - row[1] * 16.0 + Vector3.UP * 3.6
-	await _picture(sheet, center + side * 12.0, center, Rect2i(0, 0, 1280, 720), 0)
+	var along := row[1].cross(Vector3.UP).normalized()
+	var center := row[0] + row[1] * ROW_OUT + along * ROW_STEP * 2.5 + Vector3.UP * 3.4
+	await _picture(sheet, center + row[1] * 10.0, center, Rect2i(0, 0, 1280, 720), 0)
 	for k: int in 2:
 		var kind := LampLayout.Kind.STANDARD if k == 0 else LampLayout.Kind.BOX
 		var lamp := await _go_to(kind)
@@ -93,16 +82,17 @@ func _go_to(kind: int) -> Array[Vector3]:
 	var stand := foot + facing * 3.0
 	current_scene.get_node("PlayerModeSwitch").call("put", Vector2(stand.x, stand.z), 0.0, 0)
 	if _row == null:
-		_row = _build_row(foot - facing * 25.0, facing)
+		_row = _build_row(foot + facing * ROW_OUT, facing)
 	await create_timer(4.0).timeout
 	return [foot, facing]
 
 
-## One lamp of every type in a row along [param facing], built like the lamps of the city.
+## One lamp of every type in a row beside the street, built like the lamps of the city.
 func _build_row(start: Vector3, facing: Vector3) -> StreetLamps:
 	var layout := LampLayout.new()
+	var along := facing.cross(Vector3.UP).normalized()
 	for kind: int in StreetLampAssets.GLB_PATHS.size():
-		layout.add(start + facing * 6.0 * kind, facing, kind as LampLayout.Kind)
+		layout.add(start + along * ROW_STEP * (kind + 1), facing, kind as LampLayout.Kind)
 	var row := StreetLamps.new()
 	_city.add_child(row)
 	row.build_layout(layout)
