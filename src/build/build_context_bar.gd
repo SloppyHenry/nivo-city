@@ -12,9 +12,11 @@ signal item_hovered(tool_id: StringName, item_key: String)
 ## Right click on a card (e.g. mark as favorite).
 signal item_alt_pressed(tool_id: StringName, item_key: String)
 
+## Cards at most while no kind is chosen; a chosen kind shows all of its cards.
 const CARD_LIMIT := 60
-## More kinds than this: only the largest ones get a chip.
+## With more kinds than [constant FEW_KINDS] only the largest ones get a chip.
 const MAX_CHIPS := 6
+const FEW_KINDS := 9
 const ALL := "Alle"
 
 ## Widest allowed width (set by [BuildDock] from the screen size).
@@ -163,7 +165,7 @@ func _kinds() -> Array:
 	out.sort_custom(func(a: String, b: String) -> bool: return count[a] > count[b])
 	var front: Array = pinned_kinds.filter(func(k: String) -> bool: return count.has(k))
 	out = out.filter(func(k: String) -> bool: return not front.has(k))
-	return (front + out).slice(0, max_chips)
+	return front + out if count.size() <= FEW_KINDS else (front + out).slice(0, max_chips)
 
 
 ## Kinds of an entry: "kinds" (several) or "kind" (one).
@@ -182,7 +184,7 @@ func _render_cards() -> void:
 		return
 	var shown := 0
 	for it: Dictionary in _items():
-		if shown >= CARD_LIMIT:
+		if _kind == ALL and shown >= CARD_LIMIT:
 			break
 		if _kind != ALL and not _kinds_of(it).has(_kind):
 			continue

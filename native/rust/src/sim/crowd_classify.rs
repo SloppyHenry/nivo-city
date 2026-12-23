@@ -3,7 +3,7 @@
 use super::crowd_places::Kind;
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
-const NOT_BUILDINGS: [&str; 16] = [
+const NOT_BUILDINGS: [&str; 18] = [
     "baeume",
     "blumen",
     "buesche",
@@ -20,6 +20,8 @@ const NOT_BUILDINGS: [&str; 16] = [
     "plaetze",
     "props",
     "pflanzen",
+    "kleinkram",
+    "garten",
 ];
 
 /// Plants whose names may contain the words of a shop ("buchs", "buche").
