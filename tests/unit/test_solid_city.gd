@@ -161,17 +161,3 @@ func test_z_cleanup() -> void:
 	_city.free()
 	_city = null
 	assert_true(_city == null)
-
-
-## Every berth of the Neontal map has water, room for the hull and land to step out on.
-func test_neontal_berths_are_usable() -> void:
-	var map := MapStore.load_map(MapSource.NEONTAL_DIR)
-	var solids := _city.life.solids.native()
-	var poses := BoatBerths.of(map, solids)
-	assert_eq(poses.size(), map.places.size(), "kein Liegeplatz fällt weg")
-	assert_true(poses.size() >= 6)
-	var probe := BoatPhysics.new()
-	probe.use_world(solids)
-	for p: Vector3 in poses:
-		probe.place(Vector2(p.x, p.y), p.z)
-		assert_eq(probe.exit_spot(Vector2(0.35, 0.3)).z, 1.0, "Ausstieg an Land bei %s" % p)

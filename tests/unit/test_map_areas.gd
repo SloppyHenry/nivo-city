@@ -10,8 +10,15 @@ static func _text(m: MapData) -> String:
 	return JSON.stringify(MapCodec.to_dict(m), "\t", false)
 
 
-static func with_areas() -> MapData:
+## Neontal without its boat berths.
+static func plain_map() -> MapData:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	m.places.clear()
+	return m
+
+
+static func with_areas() -> MapData:
+	var m := plain_map()
 	var z := MapZones.make("wohnen", PackedVector2Array(), "Nordviertel")
 	z["punkte"] = SQUARE.duplicate(true)
 	z["stil"] = "ALTSTADT"
@@ -69,7 +76,7 @@ func test_new_keys_round_trip_without_loss() -> void:
 
 
 func test_single_start_with_mode_needs_feature() -> void:
-	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var m := plain_map()
 	MapStarts.set_at(m, 0, {"x": 1.0, "z": 2.0, "rot": 0.0, "modus": "auto"})
 	assert_false(MapCodec.to_dict(m).has("braucht"), "Auto ohne Namen = altes Format")
 	MapStarts.set_at(m, 0, {"x": 1.0, "z": 2.0, "rot": 0.0, "modus": "fuss"})
@@ -87,7 +94,7 @@ func test_validator_refuses_broken_entries() -> void:
 		["starts", {"x": 1.0, "z": 1.0, "rot": 0.0, "modus": "flug"}],
 	]
 	for c: Array in cases:
-		var d := MapCodec.to_dict(MapStore.load_map(MapSource.NEONTAL_DIR))
+		var d := MapCodec.to_dict(plain_map())
 		d[c[0]] = [c[1]]
 		d["braucht"] = ["orte", "starts", "zonen"]
 		d["version"] = 3.0

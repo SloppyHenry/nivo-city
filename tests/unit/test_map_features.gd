@@ -21,6 +21,7 @@ func after_each() -> void:
 ## Neontal plus one street with a profile, a bridge, a tunnel, a river and a lake.
 static func full_map() -> MapData:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	m.places.clear()
 	m.segments[0]["profil"] = [[0.0, 1.0], [5.0, 1.5]]
 	m.segments[0]["profil_hand"] = true
 	m.segments[1][StreetKind.KEY] = "bruecke"
