@@ -98,6 +98,7 @@ func load_world(
 ## The server computes traffic and people from [param life] for all guests.
 func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
+	_core.walls = life.walls
 	_street = StreetDesk.new(life)
 	_kerb = ParkedSpotFilter.points(life)
 	share_homes()
@@ -129,6 +130,7 @@ func share_mobil(net: MobilNet, life: CityLife = null) -> void:
 			life.citizens.clock = clock_seconds
 	_core.mobil = net
 	if life != null:
+		_core.walls = life.walls
 		_street = StreetDesk.new(life)
 
 

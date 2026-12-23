@@ -69,13 +69,12 @@ static func _front(b: GlbPlacement, at: Vector2) -> Vector2:
 	return fwd * depth
 
 
-## Lamps and street trees (xz) the dogs can mark.
-static func dog_posts(
-	lamps: LampLayout, graph: StreetGraph, doors: DoorClearance
-) -> PackedVector2Array:
+## Lamps and the street trees in [param kit] (xz) the dogs can mark.
+static func dog_posts(lamps: LampLayout, kit: Array[GlbPlacement]) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Vector3 in lamps.positions:
 		out.append(Vector2(p.x, p.z))
-	for t: GlbPlacement in StreetTreePlanner.plan(graph, doors):
-		out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
+	for t: GlbPlacement in kit:
+		if t.area_name == StreetTreePlanner.AREA:
+			out.append(Vector2(t.transform.origin.x, t.transform.origin.z))
 	return out
