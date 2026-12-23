@@ -8,8 +8,9 @@ extends RefCounted
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props): no catalog, no far stage and no plan.
-const FIGURE_GROUP := "menschen"
-const FIGURE_GROUPS: Array[String] = ["menschen", "nivopixelv2", "pommesbude", "strassenkehren"]
+const FIGURE_GROUPS: Array[String] = [
+	"menschen", "nivopixelv2", "pommesbude", "strassenkehren", "waren"
+]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
 ## Entrance door leaves: not merged into the near mesh; [EntranceDoors] shows them
@@ -39,12 +40,11 @@ const FERN_ENERGY := 0.6  # far facade emission (`vx_fern_*`), otherwise overexp
 
 static var _bright: Dictionary = {}
 static var _homely: Dictionary = {}
-
 static var _cache: Dictionary = {}
 static var _tints: Dictionary = {}
 
 
-## True for folders that hold character models rather than city buildings.
+## True for folders that hold characters or goods rather than city buildings.
 static func is_figure_group(group: String) -> bool:
 	return FIGURE_GROUPS.has(group)
 
