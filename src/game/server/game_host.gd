@@ -34,6 +34,8 @@ var _traffic: TrafficFeed
 var _street: StreetDesk
 ## Points parked cars keep off ([ParkedSpotFilter]), from [method share_traffic].
 var _kerb := PackedVector2Array()
+## The loaded world was last saved on this map ([method HomeMove.same_map]).
+var _same_map := true
 
 
 func _init() -> void:
@@ -91,6 +93,7 @@ func load_world(
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var data := WorldStore.read(world)
 	WorldStore.apply(_core, data)
+	_same_map = HomeMove.same_map(data.get("karte"), map_info)
 	if not data.has("uhr"):
 		_core.clock.start_with(env)
 
@@ -110,6 +113,8 @@ func share_homes() -> void:
 	_core.homes = ServerHomes.of(placements, map)
 	_core.flat_market = FlatMarket.of(placements)
 	ShopDesk.share(_core, ShopMap.of(placements))
+	if _same_map and HomeMove.run(_core, placements, map)["geaendert"]:
+		WorldStore.keep_before_move(_world)
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).

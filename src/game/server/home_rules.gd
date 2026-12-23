@@ -43,7 +43,7 @@ static func flat_room(
 
 
 ## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand, lager}`
-## (`lager`: the owner's furniture storage).
+## (`lager`: the owner's furniture storage) and, after a rebuild, `eingelagert`, `erstattung`.
 static func ensure(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -> Dictionary:
 	if not available():
 		return {"wohnungen": homes, "stand": {}}

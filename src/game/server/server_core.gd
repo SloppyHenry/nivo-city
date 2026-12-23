@@ -240,7 +240,7 @@ func _hello(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	if not map_info.is_empty():
 		out["karte"] = MapFeatures.for_guests(map_info)
 	var replies: Array[Dictionary] = [out]
-	replies.append_array(ProfileBroadcast.refusal(msg))
+	replies.append_array(ProfileBroadcast.refusal(msg) + HomeMove.notices(player))
 	return replies
 
 

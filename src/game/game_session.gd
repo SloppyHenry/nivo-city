@@ -191,7 +191,12 @@ func quick_load() -> bool:
 ## Applies the sanitized ([method SaveGame.sanitize]) save after the world has loaded.
 func apply(data: Dictionary) -> void:
 	host.restore(data)
-	place(data["spieler"])
+	var spot: Dictionary = data["spieler"]
+	var path := "PixelViewport/SubViewport/Scene3D/Buildings"
+	var city := get_parent().get_node_or_null(path) as CityBuildings
+	if city != null and SaveGame.map_state(data) != SaveGame.MapCheck.MISSING:
+		spot = HomeMove.run_solo(host, city.placements, _build.map, spot)
+	place(spot)
 
 
 ## Puts the player figure at spot [param s] {x, z, yaw, modus}.
