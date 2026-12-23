@@ -70,9 +70,31 @@ func test_other_driver_sits_at_the_helm() -> void:
 	ben.advance(Time.get_ticks_usec() / 1.0e6, 0.1)
 	_fleet._process(0.1)
 	assert_almost_eq(_fleet.boats[0].position.x, 5.0, 0.05, "Boot ist beim Fahrer")
-	var seat := _fleet.boats[0].transform * BoatNode.HELM
+	var seat := _fleet.boats[0].transform * _fleet.boats[0].helm(ben.body)
 	assert_true(ben.position.is_equal_approx(seat), "sitzt am Steuer")
 	assert_true(ben.body.visible and ben.body.motion.is_sitting(), "sichtbar, im Sitzen")
+
+
+## Keel at the waterline's draught and the driver on the seat, whatever origin the model has.
+func test_model_decides_keel_and_seat() -> void:
+	_fleet.show_list([_entry(0, 0.0)])
+	var boat := _fleet.boats[0]
+	var scene: Node3D = (boat.get("_model") as PlayerCarModel).scene
+	var hull := scene.find_child(String(BoatNode.TYPE), true, false) as MeshInstance3D
+	assert_true(hull != null, "Rumpf gefunden")
+	var bottom := func() -> float:
+		return scene.position.y + (hull.transform * hull.get_aabb()).position.y
+	assert_almost_eq(bottom.call(), 0.0, 0.01, "Kiel am Ursprung")
+	hull.position.y -= 0.48
+	var anchor := Node3D.new()
+	anchor.name = BoatNode.SEAT_ANCHOR
+	anchor.position = Vector3(0.48, 0.43, 0.2)
+	scene.add_child(anchor)
+	boat.call("_fit_model")
+	assert_almost_eq(bottom.call(), 0.0, 0.01, "Kiel eines Modells mit Ursprung am Wasser")
+	assert_almost_eq(boat.seat.x, -0.48, 0.01)
+	assert_almost_eq(boat.seat.z, -0.2, 0.01)
+	assert_almost_eq(boat.seat.y, 0.43 + scene.position.y, 0.01, "Sitz geht mit")
 
 
 ## A parked car beside the berth: E takes whatever is closer to the figure on foot.

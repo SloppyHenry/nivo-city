@@ -8,9 +8,12 @@ const TYPE := &"boat_smuggler"
 const COLOR := NeonPalette.NEON_CYAN
 ## Length, width and draught (m) for whoever draws the waves around the hull.
 const WAVE_META := &"wave_hull"
-## Feet of the driver at the helm (boat frame, +z bow), and the driver's eyes.
-const HELM := Vector3(-0.48, 0.5, -0.05)
-const EYE := Vector3(-0.48, 1.75, 0.0)
+## Anchor of the driver's seat in the model, and the seat of a model without one (surface of
+## the cushion in the boat frame, +z bow).
+const SEAT_ANCHOR := "seat_captain"
+const SEAT := Vector3(-0.48, 0.81, 0.0)
+## The driver's eyes above the seat.
+const EYE := Vector3(0.0, 0.72, 0.06)
 ## Shifts the rocking of neighbours against each other.
 const SEED_STEP := 1.7
 
@@ -21,6 +24,8 @@ var driver := ""
 var physics := BoatPhysics.new()
 ## Height of the water here (m).
 var level := 0.0
+## Where the driver sits (surface of the cushion, boat frame).
+var seat := SEAT
 
 var _model: PlayerCarModel
 var _time := 0.0
@@ -36,6 +41,33 @@ func setup(p_nr: int, solids: RefCounted) -> void:
 	_model.brake_light.visible = false
 	for plate: Node in _model.scene.find_children("Kennzeichen*", "Label3D", true, false):
 		(plate as Label3D).visible = false
+	_fit_model()
+
+
+## Keel at the boat's origin, wherever the model has its own; the seat from its anchor.
+func _fit_model() -> void:
+	var hull := _model.scene.find_child(String(TYPE), true, false) as MeshInstance3D
+	if hull != null:
+		_model.scene.position.y = 0.0
+		_model.scene.position.y = -(_in_boat(hull) * hull.get_aabb()).position.y
+	var anchor := _model.scene.find_child(SEAT_ANCHOR, true, false) as Node3D
+	if anchor != null:
+		seat = _in_boat(anchor).origin
+
+
+## Place of a part of the model in the boat frame (also outside the tree).
+func _in_boat(part: Node3D) -> Transform3D:
+	var out := part.transform
+	var up := part.get_parent() as Node3D
+	while up != null and up != self:
+		out = up.transform * out
+		up = up.get_parent() as Node3D
+	return out
+
+
+## Origin of [param figure] in the boat frame so that its hips are on the seat.
+func helm(figure: Avatar) -> Vector3:
+	return seat + SitFit.offset(figure, 0.0)
 
 
 ## Lies at [param pose] (x, z, yaw).

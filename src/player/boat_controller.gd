@@ -42,7 +42,7 @@ func setup(
 	_city = city
 	view.walls = city.walls
 	view.road = city.road
-	add_child(view.camera)
+	fleet.add_child(view.camera)  # in the 3D viewport, else it never becomes the current one
 	_horn.stream = load(SoundPaths.HORN) as AudioStream
 	_horn.bus = &"SFX"
 	add_child(_horn)
@@ -114,9 +114,9 @@ func _take_helm(boat: BoatNode) -> void:
 	view.start(boat, inside)
 	modes.start_ride(boat, view.camera, PlayerModeSwitch.Mode.BOOT)
 	_figure = Avatar.new()
-	_figure.position = BoatNode.HELM
 	boat.add_child(_figure)
 	_figure.apply(AvatarProfile.config(client.state.avatar))
+	_figure.position = boat.helm(_figure)
 	_figure.motion.set_sitting(true)
 	_figure.visible = not inside
 	_sound = CarSound.new()

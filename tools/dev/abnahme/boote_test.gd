@@ -79,6 +79,7 @@ func _berth(boat: Node3D) -> void:
 	print("BOOTE HELM wartet=%.2f" % helm.get("_wait"))
 	await _until(func() -> bool: return int(_modes().get("mode")) == BOOT, 3.0)
 	check("eingestiegen", int(_modes().get("mode")) == BOOT, "")
+	check("Bootskamera aktiv", _sv().get_camera_3d() == helm.view.camera, "")
 	await _side(boat, "fahrer_im_boot", Vector3(4.5, 2.6, 3.5))
 	await _side(boat, "fahrer_nah", Vector3(-2.8, 1.8, 1.6))
 

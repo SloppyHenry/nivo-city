@@ -123,4 +123,4 @@ func _process(delta: float) -> void:
 			continue
 		boat.follow(Vector2(figure.position.x, figure.position.z), figure.rotation.y, delta)
 		boat.show_pose(delta)
-		figure.transform = boat.transform.translated_local(BoatNode.HELM)
+		figure.transform = boat.transform.translated_local(boat.helm(figure.body))

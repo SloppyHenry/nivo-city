@@ -64,7 +64,7 @@ func step(delta: float) -> void:
 
 func _seat() -> void:
 	var turn := Basis(Vector3.UP, PI + head.look.x) * Basis(Vector3.RIGHT, head.look.y - 0.05)
-	camera.transform = boat.transform * Transform3D(turn, BoatNode.EYE)
+	camera.transform = boat.transform * Transform3D(turn, boat.seat + BoatNode.EYE)
 
 
 func _ahead() -> Vector2:
