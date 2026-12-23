@@ -252,6 +252,9 @@ func _on_message(msg: Dictionary) -> void:
 		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, NightMessage.NACHT_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				taxi_answered.emit(msg)
+		InstrumentMessage.NACHT_KLANG:
+			if str(msg["spieler_id"]) == state.player_id:
+				taxi_answered.emit(msg)
 		HomeMessage.HAUS_STAND:
 			house_received.emit(str(msg["haus"]), msg["wohnungen"])
 		HomeMessage.WOHNUNG_STAND:
@@ -285,8 +288,7 @@ func _apply(msg: Dictionary) -> void:
 
 
 func _on_closed(reason: String) -> void:
-	var generic := reason == NetLink.LOST and not _last_error.is_empty()
-	_end(_last_error if generic else reason)
+	_end(_last_error if reason == NetLink.LOST and not _last_error.is_empty() else reason)
 
 
 ## The connection is lost or unusable.

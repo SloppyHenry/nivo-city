@@ -9,13 +9,16 @@ const SEATS := "plaetze_json"
 const WATER := "wasser_json"
 const SEAT := "sitz"
 const BED := "liege"
+## What a seat can be played at (`instrument`), stored by number; 0 = a seat like any other.
+const INSTRUMENTS: PackedStringArray = ["", "orgel", "klavier"]
 
 static var _seats: Dictionary[String, Array] = {}
 static var _basins: Dictionary[String, Array] = {}
 
 
 ## Places to sit or lie in house [param key] ("group/model"), in Godot model space: {art, pos
-## (on the cushion), rot (degrees about y, 0 looks to -z; on beds from head to feet), etage}.
+## (on the cushion), rot (degrees about y, 0 looks to -z; on beds from head to feet), etage,
+## instrument ([constant INSTRUMENTS], only if it has one)}.
 static func seats(key: String) -> Array:
 	if not _seats.has(key):
 		_seats[key] = decode_seats(str(BuildingMeta.record_of(key).get("plaetze", "")))
@@ -51,7 +54,11 @@ static func encode(extras: Dictionary) -> Dictionary:
 		var d: Dictionary = v
 		var lies := int(str(d.get("art", SEAT)) == BED)
 		var at := [_cm(d["x"]), _cm(d["z"]), _cm(-float(d["y"]))]
-		places.append([lies] + at + [_cm(d.get("grad", 0.0)), int(d.get("e", 0))])
+		var rec := [lies] + at + [_cm(d.get("grad", 0.0)), int(d.get("e", 0))]
+		var plays := INSTRUMENTS.find(str(d.get("instrument", "")))
+		if plays > 0:
+			rec.append(plays)
+		places.append(rec)
 	if not places.is_empty():
 		out["plaetze"] = JSON.stringify(places)
 	var pools: Array = []
@@ -73,6 +80,8 @@ static func decode_seats(text: String) -> Array:
 		var rec := {"art": BED if int(p[0]) == 1 else SEAT, "etage": int(p[5])}
 		rec["pos"] = Vector3(float(p[1]), float(p[2]), float(p[3]))
 		rec["rot"] = float(p[4])
+		if p.size() > 6:
+			rec["instrument"] = INSTRUMENTS[clampi(int(p[6]), 0, INSTRUMENTS.size() - 1)]
 		out.append(rec)
 	return out
 

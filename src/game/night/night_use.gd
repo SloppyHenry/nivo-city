@@ -15,6 +15,9 @@ const VERBS: Dictionary = {
 	"billard_stoss": "Billard spielen",
 	"dart": "Dart spielen",
 }
+const INSTRUMENT_VERBS: Dictionary = {
+	InstrumentTones.ORGAN: "Orgel spielen", InstrumentTones.PIANO: "Klavier spielen"
+}
 
 var venues: NightVenues
 var life: NightLife
@@ -50,6 +53,28 @@ func is_seated() -> bool:
 	return _poses.has(client.state.player_id) and _poses[client.state.player_id].stand >= 0
 
 
+## The instrument the player sits at: {instrument, haus ([NightVenues.Venue]), platz}, else {}.
+func instrument_seat() -> Dictionary:
+	if not is_seated() or not sits_at_instrument(client.state.player_id):
+		return {}
+	var pose := _poses[client.state.player_id]
+	var kind := str(pose.venue.stands[pose.stand]["instrument"])
+	return {"instrument": kind, "haus": pose.venue, "platz": pose.stand}
+
+
+func sits_at_instrument(who: String) -> bool:
+	var pose: NightPose = _poses.get(who)
+	if pose == null or pose.stand < 0:
+		return false
+	return not str(pose.venue.stands[pose.stand].get("instrument", "")).is_empty()
+
+
+## Hands of [param who] on the keys, or in the lap.
+func set_playing(who: String, on: bool) -> void:
+	if _poses.has(who):
+		_poses[who].playing = on
+
+
 func _physics_process(_delta: float) -> void:
 	_verb = ""
 	_stand = -1
@@ -61,7 +86,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	_aim(av.global_position)
 	if wants_key():
-		_verb = str(VERBS.get(str(_venue.stands[_stand]["art"]), "Hinsetzen"))
+		var there: Dictionary = _venue.stands[_stand]
+		var plain := str(VERBS.get(str(there["art"]), "Hinsetzen"))
+		_verb = str(INSTRUMENT_VERBS.get(str(there.get("instrument", "")), plain))
 
 
 func _process(_delta: float) -> void:

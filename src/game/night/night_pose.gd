@@ -4,6 +4,7 @@ extends RefCounted
 ## the clip, the part in the hand and the place, the same for the own figure and others.
 
 const DRINK := "trinken"
+const PLAY_KEYS := "keyboard_spielen-loop"
 ## Drinking on a bar stool; other seats go on with their own clip.
 const STOOL := "barhocker"
 const STOOL_DRINK := "barhocker_trinken"
@@ -17,6 +18,8 @@ var until := INF
 ## What was ordered last, and the server second at which it is finished.
 var ware := ""
 var sip_until := 0.0
+## Plays the organ or piano it sits at right now.
+var playing := false
 var _clip := ""
 ## Another order while the clip still runs.
 var _again := false
@@ -86,6 +89,13 @@ func _start(clip: String, since: float) -> void:
 ## On a chair or bed of an ordinary house: like on the furniture at home ([HomeUseLook]).
 func _rest() -> void:
 	_pin()
+	if playing:
+		if _clip != PLAY_KEYS or _on != body.player:
+			_start(PLAY_KEYS, 0.0)
+		return
+	if _clip == PLAY_KEYS:
+		_clip = ""
+		body.motion.set_sitting(false)
 	if str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
 		body.motion.set_sitting(true)
 	else:

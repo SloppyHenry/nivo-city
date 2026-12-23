@@ -47,6 +47,7 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	scene.add_child(music)
 	world.get_node("Hud").add_child(use.prompt)
 	client.taxi_answered.connect(use.take)
+	_add_instruments(world, scene, client, use)
 	var ask := func(_s: ClientState) -> void:
 		client.request(
 			func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, "", -1)
@@ -54,3 +55,17 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	client.welcomed.connect(ask)
 	ask.call(client.state)
 	return use
+
+
+## Organs and pianos: playing the own one, hearing those of the others.
+static func _add_instruments(world: Node, scene: Node3D, client: GameClient, use: NightUse) -> void:
+	var band := InstrumentBand.new()
+	band.name = "Instrumente"
+	band.use = use
+	scene.add_child(band)
+	client.taxi_answered.connect(band.take)
+	var play := InstrumentPlay.new()
+	play.use = use
+	play.band = band
+	world.add_child(play)
+	world.get_node("Hud").add_child(play.card)

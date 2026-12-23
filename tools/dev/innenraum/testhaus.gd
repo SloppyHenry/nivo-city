@@ -1,5 +1,5 @@
 extends RefCounted
-## A small house with chairs round a table, two beds, a swimming basin with steps and a
+## A small house with chairs round a table, a bed, a piano, a swimming basin with steps and a
 ## whirlpool, built in memory: checks seats (`plaetze_json`) and basins (`wasser_json`) before
 ## the first house brings them. [method put] hands it to the game like a GLB under
 ## [constant KEY], or in place of another house of the city; the door faces -z.
@@ -30,6 +30,9 @@ const PIECES: Array = [
 	["bett_einzel", -2.4, 4.6, 0],
 	["sofa_2sitzer_blau", 3.0, -4.6, 2],
 ]
+## The piano comes from the list of the house (`einrichtung_json`): [piece, x, z, degrees].
+const LISTED: Array = [["klavier", 2.5, 5.3, 0], ["klavierhocker", 2.5, 4.55, 180]]
+const STOOL_TOP := 0.475
 
 
 ## The house as a scene for the game: load() gives it under its path from now on.
@@ -54,6 +57,7 @@ static func build() -> Node3D:
 	var inner := _inner()
 	for p: Array in PIECES:
 		_piece(inner, places, p)
+	places.append(_stool())
 	_part(root, "testhaus_innen", inner)
 	_part(root, "testhaus_aussen", _shell())
 	var water: Array = [
@@ -61,8 +65,25 @@ static func build() -> Node3D:
 	]
 	var ex := {"etagen": 1, "etagenhoehe_m": 3.0, "plaetze_json": JSON.stringify(places)}
 	ex["wasser_json"] = JSON.stringify(water)
+	ex["einrichtung_json"] = JSON.stringify(_list())
 	root.set_meta(&"extras", ex)
 	return root
+
+
+static func _list() -> Dictionary:
+	var out := {"teile": [], "orte": []}
+	for p: Array in LISTED:
+		(out["orte"] as Array).append([out["teile"].size(), 0, p[1], -float(p[2]), FLOOR, p[3]])
+		(out["teile"] as Array).append(p[0])
+	return out
+
+
+## The seat at the piano.
+static func _stool() -> Dictionary:
+	var p: Array = LISTED[1]
+	var rec := {"art": "sitz", "teil": p[0], "e": 0, "grad": p[3], "instrument": "klavier"}
+	rec.merge({"x": p[1], "y": -float(p[2]), "z": FLOOR + STOOL_TOP})
+	return rec
 
 
 static func _part(root: Node3D, part: String, mesh: ArrayMesh) -> void:

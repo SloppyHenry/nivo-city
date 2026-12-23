@@ -25,6 +25,7 @@ mod iroh_link;
 mod iroh_server;
 mod json_check;
 mod junction_gate;
+mod klang;
 mod landscape;
 mod leben;
 mod lizenzen;

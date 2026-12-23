@@ -29,6 +29,7 @@ static func stands_of(key: String) -> Array:
 		rec["pos"] = (s["pos"] as Vector3) - turn * hips
 		rec["clips"] = PackedStringArray()
 		rec["frei"] = true
+		rec["instrument"] = str(s.get("instrument", ""))
 		out.append(rec)
 	_stands_of[key] = out
 	return out
@@ -63,7 +64,7 @@ func guests(
 ) -> PackedFloat32Array:
 	if _kinds.is_empty():
 		for i: int in stands.size():
-			_kinds.append(int(not lies(i)))
+			_kinds.append(int(not lies(i) and str(stands[i]["instrument"]).is_empty()))
 	return ClassDB.class_call_static(
 		NightVenues.NATIVE, &"sitters", model, at, _kinds, seconds, hours, taken
 	)

@@ -46,6 +46,11 @@ func open_rooms() -> Dictionary:
 	return out
 
 
+## The interior model of [param v] if it is loaded, else null.
+func model_of(v: NightVenues.Venue) -> InteriorModel:
+	return streamer.loader.model(v.model) if streamer != null else null
+
+
 ## Stands of [param v] taken by players.
 func taken_in(v: NightVenues.Venue) -> PackedInt32Array:
 	var out := PackedInt32Array()

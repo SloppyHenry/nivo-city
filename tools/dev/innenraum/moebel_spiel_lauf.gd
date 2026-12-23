@@ -35,6 +35,7 @@ func start() -> void:
 		await _guests(v)
 		await _take_place(v, "sitz", Vector3(1.7, 1.5, -1.6))
 		await _take_place(v, "liege", Vector3(1.9, 1.7, -1.9))
+		await _play(v)
 		await _swim(v)
 	print("MOEBEL ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
@@ -127,6 +128,60 @@ func _take_place(v: NightVenues.Venue, art: String, eye: Vector3) -> void:
 	_check(_use.escape_close(), art + ": Esc steht auf")
 	await _wait(0.8)
 	_check(not _use.is_seated(), art + ": wieder frei")
+
+
+## At the piano of the list: keys sound, a piece plays by itself, standing up ends every tone.
+func _play(v: NightVenues.Venue) -> void:
+	var i := v.stands.size() - 1
+	var seat: Vector3 = v.stands[i]["polster"]
+	var play := (
+		get_tree().current_scene.find_child("InstrumentSpiel", true, false) as InstrumentPlay
+	)
+	_put(v.xf * Vector3(seat.x + 0.6, 0.25, seat.z - 0.2), v)
+	await _wait(0.5)
+	_check(_use._verb == "Klavier spielen", "Klavier: Hinweis „%s“" % _use._verb)
+	_key()
+	await _wait(2.0)
+	_check(play.is_open(), "Klavier: Tasten offen")
+	if not play.is_open():
+		return
+	for code: Key in [KEY_Q, KEY_E, KEY_T]:
+		_press(code, true)
+	await _wait(0.5)
+	_check(play._voice.held() == PackedInt32Array([60, 64, 67]), "C-Dur %s" % play._voice.held())
+	var loud := AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index(&"Klavier"), 0)
+	_check(loud > -50.0, "Klavier klingt (%.1f dB)" % loud)
+	for shot: Array in [["seite", 1.9, 1.5, -0.2], ["hinten", -1.1, 1.7, -1.7]]:
+		_look(
+			v.xf * (seat + Vector3(shot[1], shot[2] - 0.7, shot[3])),
+			v.xf * (seat + Vector3(0, 0.4, 0.3))
+		)
+		await _wait(0.4)
+		await _shot("3_klavier_" + str(shot[0]))
+	_modes.avatar.camera.make_current()
+	_hud(true)
+	await _wait(0.4)
+	await _shot("3_klavier_spielkamera")
+	for code: Key in [KEY_Q, KEY_E, KEY_T]:
+		_press(code, false)
+	_press(KEY_ENTER, true)
+	_press(KEY_ENTER, false)
+	await _wait(2.5)
+	_check(play._voice.is_sounding(), "Stück spielt")
+	await _shot("3_klavier_stueck")
+	var voice := play._voice
+	_press(KEY_F, true)
+	await _wait(1.0)
+	_check(not _use.is_seated() and not play.is_open(), "Klavier: aufgestanden")
+	_check(not is_instance_valid(voice), "kein Ton hängt")
+	_hud(false)
+
+
+func _press(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
 
 
 func _swim(v: NightVenues.Venue) -> void:
