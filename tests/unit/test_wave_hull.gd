@@ -26,8 +26,12 @@ func _entry(body: Object, pos: Vector3, v: Vector3) -> WaterOccupants.Entry:
 
 
 func _push(d: Array[Vector4]) -> Array[Vector4]:
+	# Keel points: the push along the hull, not the stern dip behind it.
+	var r := HULL.y * 0.5 * 0.6
+	var half := HULL.x * 0.5 + 1e-3
 	return d.filter(
-		func(x: Vector4) -> bool: return x.w > 0.0 and is_equal_approx(x.z, HULL.y * 0.5 * 0.6)
+		func(x: Vector4) -> bool:
+			return x.w > 0.0 and is_equal_approx(x.z, r) and Vector2(x.x, x.y).length() <= half
 	)
 
 
