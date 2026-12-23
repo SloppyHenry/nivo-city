@@ -37,6 +37,8 @@ ATLASES = {
     REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
 }
 PICTURE = "vx_bild_"
+# The game itself puts the pictures of the evening on the LED walls (src/world/arena/led_wall.gd).
+OWN_PICTURES = {"arena"}
 PICTURES = "res://assets/materials/pictures/%s.tres"
 PICTURE_MATERIAL = """[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
 
@@ -142,6 +144,7 @@ def main() -> int:
                 shutil.copyfile(source, atlas)
                 print("copied:", atlas.relative_to(REPO))
     models = {g: printed(g) for g in sorted((REPO / "assets" / "models").rglob("*.glb"))}
+    models = {g: names for g, names in models.items() if g.parent.name not in OWN_PICTURES}
     models = {g: names for g, names in models.items() if names}
     for glb, names in models.items():
         problem = link(glb, names, not args.check)
