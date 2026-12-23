@@ -94,6 +94,7 @@ PACKAGE_GROUPS = {
     "neonpixel-bruecke": "bruecke",
     "nivocity-props-park": "props",
     "nivocity-props-strasse": "props",
+    "nivocity-props-parken": "props",
     "nivocity-props-wasser": "props",
     "nivocity-props-stadtrand": "props",
     "nivocity-props-steine": "props",

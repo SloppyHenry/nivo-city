@@ -2130,6 +2130,132 @@
       "sha256": "d3d99007442229e8833d99fc84db4012518a4185d6413cb2244c7fe4ef7205f4",
       "source_package": "neonpixel-freizeit-cozy"
     },
+    "garten/gartenhaus.glb": {
+      "file": "gartenhaus.glb",
+      "group": "garten",
+      "sha256": "f39b35875e0fc12b1ed21e45ea18f1ca2604f11a6e0f1e915e4e37ab6ef88f0d",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/hintergarten_6.glb": {
+      "file": "hintergarten_6.glb",
+      "group": "garten",
+      "sha256": "8023b9188361603a35e31cba459387295b3bc43473655287dd35f5902d8cb797",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/hintergarten_7.glb": {
+      "file": "hintergarten_7.glb",
+      "group": "garten",
+      "sha256": "d32deb1c80aa3d337f444e68ef498291b2d271b57991f78404b803152d4a55e4",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/hintergarten_8.glb": {
+      "file": "hintergarten_8.glb",
+      "group": "garten",
+      "sha256": "acfe2675ad2497210f08d473ed1e2b28597f3296103b78bddf65f297cf430497",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/muelltonnen.glb": {
+      "file": "muelltonnen.glb",
+      "group": "garten",
+      "sha256": "8352392e65271df2557691c77b78df090209630b412dc88d026873feaa25b1c0",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/pergola.glb": {
+      "file": "pergola.glb",
+      "group": "garten",
+      "sha256": "1675c5c4b780147db965ea170fe7fe65464c26b2ca4e698a3edb90a118bdcdb6",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/teich_gross.glb": {
+      "file": "teich_gross.glb",
+      "group": "garten",
+      "sha256": "32deba35a8deab9c470444c75b6d90d62e04236be6e373467301e981192b9218",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/teich_klein.glb": {
+      "file": "teich_klein.glb",
+      "group": "garten",
+      "sha256": "e4f8df2f50555820436fac3c7a7d3af9391830e5dc54317f7eb3264518252dd2",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/tor_einfahrt.glb": {
+      "file": "tor_einfahrt.glb",
+      "group": "garten",
+      "sha256": "3b9ef5f73df8008c905d1add556587432762d2d2ead2555d74f774528fdf6789",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/tor_garten_latten.glb": {
+      "file": "tor_garten_latten.glb",
+      "group": "garten",
+      "sha256": "8666fbff67438c600a64e0cf7990e758b82f47c434bf246b19e0d3e381d0bf91",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/tor_garten_metall.glb": {
+      "file": "tor_garten_metall.glb",
+      "group": "garten",
+      "sha256": "587d2314075c0ad936f1c31f72293207a11b722f929f75afb74bbb59023a5d83",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/tor_latten.glb": {
+      "file": "tor_latten.glb",
+      "group": "garten",
+      "sha256": "b5bef959e6da4289d798ba06cef229b33f0fe22c47719d1ac366427ac02e073b",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/vorgarten_6.glb": {
+      "file": "vorgarten_6.glb",
+      "group": "garten",
+      "sha256": "084129fd3b2b6241c959403e3c143bddeb716fb20fdd4545caa6ccb7d4ca7e63",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/vorgarten_7.glb": {
+      "file": "vorgarten_7.glb",
+      "group": "garten",
+      "sha256": "d17653a1c96115f54b1aeb24c0a66aeec2823ee4293e515fdde5a280600b7bdf",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/vorgarten_8.glb": {
+      "file": "vorgarten_8.glb",
+      "group": "garten",
+      "sha256": "052197a9a01703565fa69753bb19ce8028b92f7d41bdcf2b00b6df92b9cc7dee",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_latten.glb": {
+      "file": "zaun_latten.glb",
+      "group": "garten",
+      "sha256": "7448352181e424264b13d15aa9c0efc5cd149d86bb5bb6377709409d84a0d14d",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_latten_hoch.glb": {
+      "file": "zaun_latten_hoch.glb",
+      "group": "garten",
+      "sha256": "bb4eb3a128fdfa088cf4c2b39d85da8051d0243ee20ff215b41be18255fa53e0",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_latten_niedrig.glb": {
+      "file": "zaun_latten_niedrig.glb",
+      "group": "garten",
+      "sha256": "076581650548219402819831587afdc69ac3655cadf41d7c2d7511bf94ab91ba",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_mauer.glb": {
+      "file": "zaun_mauer.glb",
+      "group": "garten",
+      "sha256": "cbfde67d714f9ef8b06f3dc0e26dcd3ade45441429b146783b898bb2c76d6f28",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_metall.glb": {
+      "file": "zaun_metall.glb",
+      "group": "garten",
+      "sha256": "2b72ffd9069d123d69b2a12b982e9ff9b3b680a3f104dc29d096eef56f7aeeb3",
+      "source_package": "neonpixel-zaeune"
+    },
+    "garten/zaun_neon.glb": {
+      "file": "zaun_neon.glb",
+      "group": "garten",
+      "sha256": "934264a5d09e427212a97398bac6094c85caa80c1d6a7131530c87501ce81530",
+      "source_package": "neonpixel-zaeune"
+    },
     "gras/grasbuechel_kurz.glb": {
       "file": "grasbuechel_kurz.glb",
       "group": "gras",
@@ -4463,6 +4589,60 @@
       "group": "justiz",
       "sha256": "bc73abfedc1ace36bae903de5dc55765c2d0986ac6810f1f9427b374d5276b3c",
       "source_package": "neonpixel-justiz-cozy"
+    },
+    "kleinkram/container.glb": {
+      "file": "container.glb",
+      "group": "kleinkram",
+      "sha256": "779865ea23aca8578ec4ee1552e719ad78d7b7e1c164b7bb1f8f0d30e49de8b8",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/getraenkeautomat.glb": {
+      "file": "getraenkeautomat.glb",
+      "group": "kleinkram",
+      "sha256": "5d8bdf83f27b8a8c1bb51a6177becc9f559563bc8a08680bf50eebc1622d2a25",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/imbisswagen.glb": {
+      "file": "imbisswagen.glb",
+      "group": "kleinkram",
+      "sha256": "a546990a3956ef193ebb156b82a1ca99b83b756f601ec282ff643f98588dc965",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/kartons.glb": {
+      "file": "kartons.glb",
+      "group": "kleinkram",
+      "sha256": "78c9a6704579dc10ff5d98c1ff5f0ac407ec0e45596551d6f6404366c2568607",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/kiosk.glb": {
+      "file": "kiosk.glb",
+      "group": "kleinkram",
+      "sha256": "84aa97053f80123ad905682b184246b3924d2d32bcf00deb5fb80da43b42ac61",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/muellsaecke.glb": {
+      "file": "muellsaecke.glb",
+      "group": "kleinkram",
+      "sha256": "9038e89e50717cb07b197882c86f77c936b161678f2b58714d978305e311db85",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/obststand.glb": {
+      "file": "obststand.glb",
+      "group": "kleinkram",
+      "sha256": "5489331fb594d1cba46f98223478e443935fa92c66f7cf9964752201d1a0aadf",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/paletten.glb": {
+      "file": "paletten.glb",
+      "group": "kleinkram",
+      "sha256": "0b8579db6541db62c69a9d9badb55fdc0486c568dce152598529894e1b051b4b",
+      "source_package": "neonpixel-kleinkram"
+    },
+    "kleinkram/snackautomat.glb": {
+      "file": "snackautomat.glb",
+      "group": "kleinkram",
+      "sha256": "9f5b5dfddf02c86d7f025eaa5ab73923b5ed574a52875cec765d2cb8d7f1075e",
+      "source_package": "neonpixel-kleinkram"
     },
     "koeln_kirchen/gross_st_martin.glb": {
       "file": "gross_st_martin.glb",
@@ -8563,6 +8743,18 @@
       "sha256": "b3cefb75fb28109880e694a3367efa5c6b7e8b394d19e8ef2aa0f35f8721c807",
       "source_package": "nivocity-props-steine"
     },
+    "props/flutlichtmast.glb": {
+      "file": "flutlichtmast.glb",
+      "group": "props",
+      "sha256": "52a8eb70e7d89df6546c7164a8066dcd8823339e9f6c4342554b02af19b44086",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/flutlichtmast_neon.glb": {
+      "file": "flutlichtmast_neon.glb",
+      "group": "props",
+      "sha256": "52c22c194d2574807e7a0c380de1f4ea5b80d03745a4d7d1f680428ef6c8412e",
+      "source_package": "nivocity-props-parken"
+    },
     "props/gartenlaube.glb": {
       "file": "gartenlaube.glb",
       "group": "props",
@@ -8586,6 +8778,42 @@
       "group": "props",
       "sha256": "fd16d152560c3f404050ae55c3bfad2ce24746c948e6d62405a587714a949c15",
       "source_package": "nivocity-props-stadtrand"
+    },
+    "props/gitterzaun_halb.glb": {
+      "file": "gitterzaun_halb.glb",
+      "group": "props",
+      "sha256": "814c0305615dae8b532ffb57c01be7d9ed0666206dc8c2318d27203a3aab566e",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/gitterzaun_halb_neon.glb": {
+      "file": "gitterzaun_halb_neon.glb",
+      "group": "props",
+      "sha256": "f306ff71c645ff6c6027686d432c5288351ff9907a798d8a347c0123f9df5188",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/gitterzaun_hoch.glb": {
+      "file": "gitterzaun_hoch.glb",
+      "group": "props",
+      "sha256": "3e3160e3dd8326260f6f40de2e3ff858ccf9c288c86cbd5cf441926ca6ba94ee",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/gitterzaun_hoch_neon.glb": {
+      "file": "gitterzaun_hoch_neon.glb",
+      "group": "props",
+      "sha256": "50271c5bbdab457ee228c1e5e185f03df601b8171101d731b4c338d16d737ab9",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/gitterzaun_pfosten.glb": {
+      "file": "gitterzaun_pfosten.glb",
+      "group": "props",
+      "sha256": "9a93469d916d3e2d97b37854c91dfeb2fdd56f436591d380e5bd07fff85f2103",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/gitterzaun_pfosten_neon.glb": {
+      "file": "gitterzaun_pfosten_neon.glb",
+      "group": "props",
+      "sha256": "8e43d29c2c160857dbf091ad5ab6eca95ccffccdf9d73c3c074443d969baa804",
+      "source_package": "nivocity-props-parken"
     },
     "props/hochbeet_gemuese.glb": {
       "file": "hochbeet_gemuese.glb",
@@ -8707,6 +8935,18 @@
       "sha256": "b657befb4a1c270eb714744c5f348c7a67a13692ad6af131b7e68e13739df331",
       "source_package": "nivocity-props-strasse"
     },
+    "props/lkw_terminal.glb": {
+      "file": "lkw_terminal.glb",
+      "group": "props",
+      "sha256": "a4c32076477c98756cc2939c9cdb8e35a7512b57ee28d05d653d43c4422e5fa3",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/lkw_terminal_neon.glb": {
+      "file": "lkw_terminal_neon.glb",
+      "group": "props",
+      "sha256": "03691c8cccc1a8b7c401101cfbe06fa7db38ba294e1029818e6af2166231dadd",
+      "source_package": "nivocity-props-parken"
+    },
     "props/metallzaun_gerade.glb": {
       "file": "metallzaun_gerade.glb",
       "group": "props",
@@ -8827,6 +9067,78 @@
       "sha256": "2a9c282f689e052a6bbb5bf2cb8682d3a8b7ba9947062b3a0e95aa818f03b02a",
       "source_package": "nivocity-props-strasse"
     },
+    "props/parkschild_frei.glb": {
+      "file": "parkschild_frei.glb",
+      "group": "props",
+      "sha256": "11d92197c7764903874e0b81a9d9f7df1205b54491a9cb6283785a641b16700d",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_frei_neon.glb": {
+      "file": "parkschild_frei_neon.glb",
+      "group": "props",
+      "sha256": "f63099aeb0649f8d1ce47a676662724e885ac1aeefc9d8540b78ddfaba7cdb33",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_laden.glb": {
+      "file": "parkschild_laden.glb",
+      "group": "props",
+      "sha256": "5cd9150c35301b951659ed967cda2b7a13d68754d1b3d04932798a10b581ce04",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_laden_neon.glb": {
+      "file": "parkschild_laden_neon.glb",
+      "group": "props",
+      "sha256": "177b7fa8ad62583ee81ae4830481887162a0929bfe6def030a62d312ce032764",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_lkw.glb": {
+      "file": "parkschild_lkw.glb",
+      "group": "props",
+      "sha256": "001aee1593eb0bb71d35ea7b6f7702c7058d8856500c201a9a0b55bdf778ab1e",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_lkw_neon.glb": {
+      "file": "parkschild_lkw_neon.glb",
+      "group": "props",
+      "sha256": "bb25626691fa83f791727585ecfaab1c546446abeaee4b445bc1d10f02c4f27b",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke.glb": {
+      "file": "parkschranke.glb",
+      "group": "props",
+      "sha256": "f70ef8fb73f12d4926066ccc4a2165e906931d6e58808ce70c322f583110635a",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke_kurz.glb": {
+      "file": "parkschranke_kurz.glb",
+      "group": "props",
+      "sha256": "ee48b9773845723e0b3ed070b2b7d917413ccdb01eee1a6f8196e50d4db48d77",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke_kurz_neon.glb": {
+      "file": "parkschranke_kurz_neon.glb",
+      "group": "props",
+      "sha256": "ea9f73d74bb189ae1a43a208a1898680f2419702054c95c7445b06203f9f6c07",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke_lang.glb": {
+      "file": "parkschranke_lang.glb",
+      "group": "props",
+      "sha256": "098951d68863c74bdf874efd52605b22e78efd3f2f07daa6f64850165e601d82",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke_lang_neon.glb": {
+      "file": "parkschranke_lang_neon.glb",
+      "group": "props",
+      "sha256": "88970dbc4808522432f2e9b40d3c00e50251d94d29867b2f6984bcdd97f0a069",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschranke_neon.glb": {
+      "file": "parkschranke_neon.glb",
+      "group": "props",
+      "sha256": "ee366e4e2f6286c324ce3fd8a7262bec858fe9d01237f36ffaf9d66b9d6eec87",
+      "source_package": "nivocity-props-parken"
+    },
     "props/pavillon.glb": {
       "file": "pavillon.glb",
       "group": "props",
@@ -8910,6 +9222,18 @@
       "group": "props",
       "sha256": "043e46f7621b26d3c876292cf34931ebc5afe5a7f8f9ee81e05ea9e3177fc6c6",
       "source_package": "nivocity-props-strasse"
+    },
+    "props/radstopper.glb": {
+      "file": "radstopper.glb",
+      "group": "props",
+      "sha256": "1b3ff062934cf29d427b02fae502ffb5969a1ef048759f64d8e9580e75c0c974",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/radstopper_neon.glb": {
+      "file": "radstopper_neon.glb",
+      "group": "props",
+      "sha256": "2fd92e4131bca42f5f6d19e7c39d3965344f237125f96c147a93f7fdf18f8f3f",
+      "source_package": "nivocity-props-parken"
     },
     "props/regentonne.glb": {
       "file": "regentonne.glb",
@@ -9054,6 +9378,18 @@
       "group": "props",
       "sha256": "457feda5327e7a1e9e4f67a1589df9aba84e2fdd3427c2e0fe24473eea8db2d2",
       "source_package": "nivocity-props-park"
+    },
+    "props/trafostation.glb": {
+      "file": "trafostation.glb",
+      "group": "props",
+      "sha256": "3fd57db0d21a480f9ae2264ccb43ac86001f2789795abd0f09bc08dbb78e49f7",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/trafostation_neon.glb": {
+      "file": "trafostation_neon.glb",
+      "group": "props",
+      "sha256": "0ceac344363b9a3c0087065fc2445ed37dfb3b9039ce882bce77837d600763a8",
+      "source_package": "nivocity-props-parken"
     },
     "props/trinkbrunnen.glb": {
       "file": "trinkbrunnen.glb",
