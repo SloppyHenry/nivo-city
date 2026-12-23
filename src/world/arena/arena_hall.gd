@@ -5,7 +5,8 @@ extends Node3D
 ##
 ## The model has one mesh per section `arena_<section>` with a collision mesh of its own,
 ## `_fern` meshes for the distance and one mesh per LED wall `led_<place>`. Lists at its root:
-## `led_json` [{knoten, motiv}], `plaetze_json` [{art, x, y, z, grad}] (Blender axes).
+## `led_json` [{knoten, motiv}], `plaetze_json` [{art, x, y, z, grad}] and `licht_json`
+## [{x, y, z, farbe, reichweite_m, abschnitt}] (Blender axes).
 
 signal built
 
@@ -29,17 +30,13 @@ const ROOF_Y := 48.0
 const OUTSIDE_BRIGHT := 1.5
 const INSIDE_BRIGHT := 1.15
 const LAMP_FADE_M := 90.0
-## Working light: place, reach (m), energy, color. The show is not part of the hall.
-const LAMPS: Array[Array] = [
-	[Vector3(-22, 9, -58), 20.0, 1.6, NeonPalette.LAMP_WARM],
-	[Vector3(0, 9, -60), 20.0, 1.6, NeonPalette.LAMP_WARM],
-	[Vector3(22, 9, -58), 20.0, 1.6, NeonPalette.LAMP_WARM],
-	[Vector3(-16, 15, -8), 30.0, 1.1, NeonPalette.LAMP_SOFT],
-	[Vector3(16, 15, -8), 30.0, 1.1, NeonPalette.LAMP_SOFT],
-	[Vector3(0, 12, 22), 26.0, 1.8, NeonPalette.NEON_CYAN],
-	[Vector3(0, 4, 47), 22.0, 1.4, NeonPalette.LAMP_SOFT],
-]
-
+const LAMP_ENERGY := 1.4
+## The list of seats gives the height one sits at, the figures stand on the floor (m).
+const SEAT_Y := 0.45
+## Where the audience sits: stands and boxes, not foyer, corridors or dressing rooms (x, z).
+const STANDS := Rect2(-37.0, -37.0, 74.0, 74.0)
+## Small parts without a section of their own.
+const PARTS_OF := {"aufzug": "backstage", "tuer": "huelle"}
 var walls: Array[LedWall] = []
 ## Seats: x, y, z in the hall and degrees about y (0 looks to -z).
 var seats := PackedVector4Array()
@@ -108,8 +105,8 @@ func build(root: Node3D) -> void:
 		var shape := (n as CollisionShape3D).shape as ConcavePolygonShape3D
 		if shape != null:
 			shape.backface_collision = true
-	for l: Array in LAMPS:
-		add_child(_lamp(l))
+	for l: Dictionary in _list(extras.get("licht_json", "")):
+		_add_to(str(l["abschnitt"]), _lamp(l))
 	built.emit()
 
 
@@ -185,9 +182,9 @@ static func distance_to(rect: Rect2, eye: Vector3) -> float:
 static func read_seats(raw: Variant) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for s: Dictionary in _list(raw):
-		if str(s.get("art", "sitz")) == "sitz":
-			var turn := float(s.get("grad", 0.0))
-			out.append(Vector4(float(s["x"]), float(s["z"]), -float(s["y"]), turn))
+		var at := Vector3(float(s["x"]), float(s["z"]) - SEAT_Y, -float(s["y"]))
+		if str(s.get("art", "sitz")) == "sitz" and STANDS.has_point(Vector2(at.x, at.z)):
+			out.append(Vector4(at.x, at.y, at.z, float(s.get("grad", 0.0))))
 	return out
 
 
@@ -207,10 +204,11 @@ func _sort_in(mesh: MeshInstance3D, motifs: Dictionary) -> void:
 		elif not outside:
 			_add_to("led_innen", mesh)
 	elif label.begins_with(PREFIX):
-		_add_to(label.trim_prefix(PREFIX), mesh)
+		var section := label.trim_prefix(PREFIX)
+		_add_to(PARTS_OF.get(section.get_slice("_", 0), section), mesh)
 
 
-func _add_to(section: String, mesh: MeshInstance3D) -> void:
+func _add_to(section: String, mesh: Node3D) -> void:
 	if not sections.has(section):
 		sections[section] = []
 	sections[section].append(mesh)
@@ -225,17 +223,19 @@ func _show(section: String, on: bool) -> void:
 	if _shown.get(section) == on:
 		return
 	_shown[section] = on
-	for mesh: MeshInstance3D in sections.get(section, []):
+	for mesh: Node3D in sections.get(section, []):
 		mesh.visible = on
 
 
-func _lamp(l: Array) -> OmniLight3D:
+## A real light from the list `licht_json` of the model (Blender axes).
+func _lamp(l: Dictionary) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
-	lamp.position = l[0]
-	lamp.omni_range = l[1]
-	lamp.light_energy = l[2]
-	lamp.light_color = l[3]
+	lamp.position = Vector3(float(l["x"]), float(l["z"]), -float(l["y"]))
+	lamp.omni_range = float(l["reichweite_m"])
+	lamp.light_energy = LAMP_ENERGY
+	lamp.light_color = Color.html(str(l["farbe"]))
 	lamp.distance_fade_enabled = true
 	lamp.distance_fade_begin = LAMP_FADE_M
 	lamp.distance_fade_length = 20.0
+	add_child(lamp)
 	return lamp

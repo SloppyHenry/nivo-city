@@ -28,6 +28,10 @@ static func _model() -> Node3D:
 		list.append({"knoten": wall, "motiv": kind + "_neonkutter"})
 	var seats := [{"art": "sitz", "e": 0, "x": -18.5, "y": 4.0, "z": 1.2, "grad": 270.0}]
 	seats.append({"art": "liege", "e": 0, "x": 0.0, "y": 0.0, "z": 0.0, "grad": 0.0})
+	seats.append({"art": "sitz", "e": 0, "x": 5.0, "y": 52.0, "z": 0.45, "grad": 0.0})
+	var lamp := {"x": 1.0, "y": 56.0, "z": 9.0, "farbe": "ffd9a0", "reichweite_m": 16.0}
+	lamp["abschnitt"] = "foyer"
+	root.set_meta(&"licht_json", JSON.stringify([lamp]))
 	root.set_meta(&"led_json", JSON.stringify(list))
 	root.set_meta(&"plaetze_json", JSON.stringify(seats))
 	return root
@@ -107,8 +111,10 @@ func test_far_stage_has_slack() -> void:
 
 func test_seats_come_from_the_list() -> void:
 	var hall := _hall()
-	assert_eq(hall.seats.size(), 1, "seats only, no beds")
-	assert_true(hall.seats[0].is_equal_approx(Vector4(-18.5, 1.2, -4.0, 270.0)))
+	assert_eq(hall.seats.size(), 1, "seats of the stands only")
+	assert_true(hall.seats[0].is_equal_approx(Vector4(-18.5, 0.75, -4.0, 270.0)))
+	var lamp := hall.sections["foyer"][-1] as OmniLight3D
+	assert_eq(lamp.position, Vector3(1.0, 9.0, -56.0), "light of the list")
 	hall.free()
 
 
