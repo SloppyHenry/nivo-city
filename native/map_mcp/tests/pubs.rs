@@ -27,4 +27,9 @@ fn pubs_are_placed_by_hand_only() {
         let at = json!([{"key": k, "x": i * 60, "z": 0}]);
         c.ok("houses_place", json!({"map": "p", "houses": at}));
     }
+    // The bank has nothing but the beach bar, so there is nothing to fill a street with.
+    c.err(
+        "houses_along_street",
+        json!({"map": "p", "quarter": "UFER"}),
+    );
 }
