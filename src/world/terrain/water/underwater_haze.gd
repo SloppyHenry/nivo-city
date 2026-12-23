@@ -67,13 +67,6 @@ func _colors() -> void:
 	_mat.set_shader_parameter(&"city_neon", NeonPalette.WINDOW_MAGENTA)
 
 
-## Wave field of the surface (height in red), e.g. from the wave simulation; null = own ripples.
-func set_wave_field(tex: Texture2D, scale: Vector2 = Vector2(0.05, 0.05)) -> void:
-	_mat.set_shader_parameter(&"wave_field", tex)
-	_mat.set_shader_parameter(&"wave_field_on", 1.0 if tex != null else 0.0)
-	_mat.set_shader_parameter(&"wave_field_scale", scale)
-
-
 func _ready() -> void:
 	world = UnderwaterWorld.new()
 	world.name = "Unterwasserwelt"

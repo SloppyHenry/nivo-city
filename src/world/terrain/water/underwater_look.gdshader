@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode unshaded, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://src/world/terrain/water/underwater_light.gdshaderinc"
+#include "res://src/world/terrain/water/waves/water_waves.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.04, 0.13, 0.2, 1.0);
 uniform vec4 deep_tint : source_color = vec4(0.01, 0.03, 0.05, 1.0);
@@ -29,11 +30,6 @@ uniform float near_half = 0.03;
 uniform float full = 1.0;
 // 1: false colours of what each pixel hits (checking the surface test).
 uniform float debug_view = 0.0;
-// Wave field of the surface: a height texture can be hung in here later (0 = own ripples).
-uniform sampler2D wave_field : filter_linear, repeat_enable;
-uniform float wave_field_on = 0.0;
-uniform vec2 wave_field_scale = vec2(0.05);
-
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 
@@ -46,15 +42,22 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// Slope of the surface from below: own ripples plus the shared wave field (boats, swimmers).
 vec2 surface_slope(vec2 xz, float t) {
-	vec2 s = ripple_slope(xz, t);
-	if (wave_field_on > 0.5) {
-		vec2 e = vec2(0.02, 0.0);
-		vec2 uv = xz * wave_field_scale;
-		float h = texture(wave_field, uv).r;
-		s += vec2(texture(wave_field, uv + e.xy).r - h, texture(wave_field, uv + e.yx).r - h) * 8.0;
+	return ripple_slope(xz, t) + field_wave(vec3(xz.x, level, xz.y)).xy;
+}
+
+// Height of the shared wave field at xz (m), 0 outside it: the water line follows the waves.
+float field_height(vec2 xz) {
+	if (wave_info.x < 0.5) {
+		return 0.0;
 	}
-	return s;
+	vec2 uv = (xz - wave_area.xy) / wave_area.z;
+	vec2 e = min(uv, 1.0 - uv);
+	float fade = smoothstep(0.0, 0.12, min(e.x, e.y));
+	float d = level - wave_area.w;
+	fade *= smoothstep(-0.55, -0.4, d) * (1.0 - smoothstep(0.1, 0.25, d));
+	return fade > 0.0 ? textureLod(wave_map, uv, 0.0).r * fade : 0.0;
 }
 
 void fragment() {
@@ -62,7 +65,7 @@ void fragment() {
 	vec3 near_p = world_at(SCREEN_UV, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	float side = SCREEN_UV.x - 0.5;
 	float wobble = ripple_height(near_p.xz, TIME) * 0.4;
-	float line = level - bend * near_half * (1.0 - 4.0 * side * side) + wobble * near_half * 0.05;
+	float line = level + field_height(near_p.xz) - bend * near_half * (1.0 - 4.0 * side * side) + wobble * near_half * 0.05;
 	float edge = near_half * 0.02;
 	float below = smoothstep(line + edge, line - edge, near_p.y) * under;
 	if (below <= 0.0) {
