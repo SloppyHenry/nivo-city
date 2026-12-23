@@ -8,6 +8,9 @@ import sys
 CLOCK_S = 0.3
 # The other figure is shown a moment late, so it counts once both stand still (m).
 PLACE_M = 0.15
+# After a hang of one game its clock lags and catches up within this time (s); such moments
+# are counted apart.
+CATCH_UP_S = 6.0
 
 
 def load(folder, name):
@@ -15,16 +18,26 @@ def load(folder, name):
         return {n["t"]: n for n in json.load(f)}
 
 
+def hangs(notes):
+    times = sorted(notes)
+    return [b for a, b in zip(times, times[1:]) if b - a > 0.75]
+
+
 def main(folder):
     anna, ben = load(folder, "Anna"), load(folder, "Ben")
     both = sorted(set(anna) & set(ben))
-    ok = len(both) > 20
-    gap = place = 0.0
+    late = hangs(anna) + hangs(ben)
+    calm = [t for t in both if not any(0 <= t - h < CATCH_UP_S for h in late)]
+    ok = len(calm) > 20
+    gap = worst = place = 0.0
     seen = 0
     for t in both:
         a, b = anna[t], ben[t]
         ok &= a["train"] == b["train"]
-        gap = max(gap, math.dist(a["zug"], b["zug"]) / max(a["v"], b["v"], 4.0))
+        off = math.dist(a["zug"], b["zug"]) / max(a["v"], b["v"], 4.0)
+        worst = max(worst, off)
+        if t in calm:
+            gap = max(gap, off)
         if a["v"] < 2.0:
             continue
         for me, you in ((a, b), (b, a)):
@@ -34,7 +47,8 @@ def main(folder):
     ok &= gap < CLOCK_S and place < PLACE_M and seen > 20
     print(
         f"UBAHN ZWEI {'ok' if ok else 'FEHLER'}: {len(both)} Zeitpunkte, Zug höchstens "
-        f"{gap:.2f} s versetzt, Mitspieler höchstens {place:.2f} m falsch ({seen} Mal gesehen)"
+        f"{gap:.2f} s versetzt, Mitspieler höchstens {place:.2f} m falsch ({seen} Mal gesehen); "
+        f"{len(late)} Hänger, danach höchstens {worst:.2f} s versetzt"
     )
     return 0 if ok else 1
 
