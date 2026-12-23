@@ -8491,6 +8491,30 @@
       "sha256": "3bcd34d2fed624c984bb2f0bcd21c2d35e76b7dfa34ca459da4f7201fe4c2544",
       "source_package": "neonpixel-villen-cozy"
     },
+    "wachen/bld_feuerwehr.glb": {
+      "file": "bld_feuerwehr.glb",
+      "group": "wachen",
+      "sha256": "4ec81d87c86bf3733de79c06f39e9c9f9ca2888a18bc48180bf0b43352a59a86",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_klinik.glb": {
+      "file": "bld_klinik.glb",
+      "group": "wachen",
+      "sha256": "edae6df455037af967e2c93338f0e84f2a44b90241fd799f0f5e227574e81d6e",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_polizei.glb": {
+      "file": "bld_polizei.glb",
+      "group": "wachen",
+      "sha256": "8b46688133589f43faaf54449dd1dbedbb739106e8e08c4b3bfa8bec4eba687f",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_rettungswache.glb": {
+      "file": "bld_rettungswache.glb",
+      "group": "wachen",
+      "sha256": "8210a2b9eabf8c05868ac15dcaba308bbf5027e1a519cde596f9a3533fcf2c22",
+      "source_package": "nivocity-wachen"
+    },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",
       "group": "wahrzeichen",

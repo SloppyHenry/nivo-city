@@ -92,6 +92,7 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-wachen": "wachen",
 }
 
 

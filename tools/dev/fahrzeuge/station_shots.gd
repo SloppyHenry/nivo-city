@@ -3,7 +3,7 @@ extends SceneTree
 ## leaves, comes back and parks. Prints where the cars are. Dynamically typed (autoloads).
 ##   godot --path . --resolution 1280x720 --script tools/dev/start.gd -- \
 ##     res://tools/dev/fahrzeuge/station_shots.gd [bau=oeffentlich/feuerwache] [dienst=1]
-## `dienst`: 0 police, 1 ambulance, 3 fire brigade. Output: .tmp/shots/wache_<name>.png
+## `dienst`: 2 police, 1 ambulance, 3 fire brigade. Output: .tmp/shots/wache_<name>.png
 
 const WARM := 700
 ## Seconds after the call -> picture.
@@ -19,6 +19,8 @@ var _cam: Camera3D
 var _traffic: Node
 var _car: Node3D
 var _home := Vector3.ZERO
+## All matching cars of the building -> their bay; the one that answers is followed.
+var _cars := {}
 var _was_away := false
 var _at_scene := 0.0
 var _over := false
@@ -74,10 +76,14 @@ func _setup() -> bool:
 	for v: Node3D in _traffic.vehicles:
 		if StationCars.is_bay_car(v):
 			print("WACHE Wagen ", v.typ, " ", v.position)
+	var sites := str(_traffic.get_meta(&"stations", "")).split("|")
 	for b: Dictionary in stations:
+		if not sites[int(b["building"])].begins_with(_key + " "):
+			continue
 		for v: Node3D in _traffic.vehicles:
 			if TrafficFeed.car_id(v) == int(b["car"]) and _fits(v):
 				_car = v
+				_cars[v] = v.position
 	if _car == null:
 		print("WACHE ohne passenden Wagen")
 		return false
@@ -92,8 +98,9 @@ func _setup() -> bool:
 
 
 func _fits(v: Node3D) -> bool:
-	var wanted := {0.0: "emg_police_patrol", 1.0: "emg_ambulance", 3.0: "emg_fire_truck"}
-	return String(v.typ) == wanted[_service]
+	var police := ["emg_police_patrol", "emg_swat_van"]
+	var wanted := {2.0: police, 1.0: ["emg_ambulance"], 3.0: ["emg_fire_truck"]}
+	return String(v.typ) in wanted[_service]
 
 
 ## Spot [param out] metres in front of the parked car and [param side] beside it.
@@ -127,6 +134,11 @@ func _call() -> void:
 
 
 func _follow() -> bool:
+	for v: Node3D in _cars:
+		if _car.position == _home and v.position.distance_to(_cars[v]) > 0.2:
+			_car = v
+			_home = _cars[v]
+			_outside()
 	if _clock >= _next_print:
 		_next_print += 2.0
 		var way := _car.position.distance_to(_home)

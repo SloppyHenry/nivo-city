@@ -4,6 +4,10 @@ extends "res://tests/test_case.gd"
 
 const STATION := "oeffentlich/feuerwache"
 const STEP := 0.1
+const NEW: Array[String] = [
+	"wachen/bld_feuerwehr", "wachen/bld_polizei", "wachen/bld_rettungswache"
+]
+const HOSPITAL := "wachen/bld_klinik"
 
 
 ## City life with the test city's lanes and a fire station facing the middle of a long lane.
@@ -43,7 +47,7 @@ func _free(city: Dictionary) -> void:
 
 
 func test_the_rules_name_gates_the_model_has() -> void:
-	for key: String in [STATION, "justiz/polizeiwache"]:
+	for key: String in NEW + ([STATION, "justiz/polizeiwache"] as Array[String]):
 		var names := StationCars.gate_names(key)
 		if not ClassDB.class_exists(StationCars.NATIVE):
 			return
@@ -53,6 +57,16 @@ func test_the_rules_name_gates_the_model_has() -> void:
 		for n: String in names:
 			assert_true(parts.has(n), "%s without %s" % [key, n])
 	assert_true(StationCars.rules("hochhaeuser/mt_wohn").is_empty())
+
+
+func test_a_hospital_has_bays_without_gates_inside_its_outline() -> void:
+	if not ClassDB.class_exists(StationCars.NATIVE):
+		return
+	assert_eq(StationCars.rules(HOSPITAL).size(), 2)
+	assert_true(StationCars.gate_names(HOSPITAL).is_empty())
+	# Its doors lie deep in the plot and must not cut the outline.
+	assert_eq(BuildingAssets.rect(HOSPITAL), Rect2(-17.0, -12.5, 30.75, 26.25))
+	assert_eq(BuildingAssets.entrances(HOSPITAL).size(), 4, "neither gates nor roof doors")
 
 
 func test_a_call_opens_the_gate_and_the_engine_leaves() -> void:
