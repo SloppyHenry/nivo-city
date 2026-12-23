@@ -23,8 +23,11 @@ def hangs(notes):
     return [b for a, b in zip(times, times[1:]) if b - a > 0.75]
 
 
-def main(folder):
+def main(folder, started=0.0):
     anna, ben = load(folder, "Anna"), load(folder, "Ben")
+    if min(*anna, *ben) < started:
+        print("UBAHN ZWEI FEHLER: Aufzeichnung stammt aus einem früheren Lauf")
+        return 1
     both = sorted(set(anna) & set(ben))
     late = hangs(anna) + hangs(ben)
     calm = [t for t in both if not any(0 <= t - h < CATCH_UP_S for h in late)]
@@ -54,4 +57,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], *map(float, sys.argv[2:3])))

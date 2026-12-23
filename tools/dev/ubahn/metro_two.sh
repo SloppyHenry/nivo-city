@@ -13,6 +13,7 @@ USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Nivo City"
 [ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nivo City"
 rm -rf "$OUT" "$USERDATA/server/$WORLD" "$USERDATA/server/$ACCOUNTS.json"
 mkdir -p "$OUT"
+STARTED="$(date +%s)"
 START=(--path . --script tools/dev/start.gd -- )
 "$GODOT" --headless "${START[@]}" res://tools/dev/ubahn/metro_map_run.gd | grep UBAHN
 "$GODOT" --headless --path . -- --server --port "$PORT" --karte ubahn_probe --welt "$WORLD" \
@@ -33,7 +34,11 @@ guest Anna 0 &
 A=$!
 guest Ben 1 &
 B=$!
-wait $A $B
+STATE=0
+wait $A || STATE=1
+wait $B || STATE=1
 grep -hE "UBAHN|SCRIPT ERROR|lehnt ab" "$OUT/Anna.log" "$OUT/Ben.log" | uniq -c | head -40
 grep -E "SCRIPT ERROR|ERROR" "$OUT/server.log" | head
-python3 tools/dev/ubahn/metro_two.py "$OUT"
+# A game that hung or failed leaves no notes worth comparing.
+[ "$STATE" = 0 ] || { echo "UBAHN ZWEI FEHLER: ein Spiel lief nicht bis zum Ende"; exit 1; }
+python3 tools/dev/ubahn/metro_two.py "$OUT" "$STARTED"
