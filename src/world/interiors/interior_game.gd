@@ -67,6 +67,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	flats.name = "Wohnungen"
 	add_child(flats)
 	flats.setup(streamer, hud)
+	flats.city = buildings
 	editor.name = "WohnungsEditor"
 	add_child(editor)
 	_hud = hud
@@ -184,7 +185,8 @@ func _physics_process(_delta: float) -> void:
 	if not _pending.is_empty():
 		_settle_pending()
 	var fwd := Vector3(sin(_avatar.yaw), 0.0, cos(_avatar.yaw))
-	streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
+	if not flats.is_inside():  # no interiors of the city around an open apartment
+		streamer.update(_avatar.position, fwd, Time.get_ticks_msec() / 1000.0)
 	var at := _closest(_avatar.position, false)
 	if others != null:
 		others.ground_y = _avatar.position.y if at >= 0 or _in_flat() else 0.0

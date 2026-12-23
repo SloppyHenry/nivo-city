@@ -49,10 +49,10 @@ stretch_mode = 5
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 1
 offset_left = 29.0
-offset_top = 104.0
+offset_top = 102.0
 offset_right = 133.0
-offset_bottom = 290.0
-theme_override_constants/separation = 4
+offset_bottom = 291.0
+theme_override_constants/separation = 3
 
 [node name="ContinueButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
@@ -95,6 +95,13 @@ custom_minimum_size = Vector2(104, 21)
 layout_mode = 2
 icon_id = &"gear"
 text = "Einstellungen"
+
+[node name="LicensesButton" parent="Buttons" instance=ExtResource("5_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 21)
+layout_mode = 2
+icon_id = &"info"
+text = "Mitwirkende"
 
 [node name="QuitButton" parent="Buttons" instance=ExtResource("5_button")]
 unique_name_in_owner = true
