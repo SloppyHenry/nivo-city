@@ -181,16 +181,19 @@ func test_lamps_keep_min_spacing() -> void:
 		(cells[c] as Array).append(p)
 
 
-## Near the camera the lamp pole draws only the near model, not the far part as well.
+## Near the camera pole and glass draw exactly the near model, not the far part as well.
 func test_lamp_pole_without_far_part() -> void:
-	var mesh := StreetLampAssets.housing_mesh(LampLayout.Kind.STANDARD)
-	var front := INF
-	for s: int in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-			front = minf(front, verts[i].z)
-	assert_true(front > -0.9, "Fernteil im Mast: %s" % front)
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		var inst: Node3D = load(StreetLampAssets.GLB_PATHS[kind]).instantiate()
+		var near := int(GlbMeta.extras(inst).get("dreiecke_nah", 0))
+		inst.free()
+		var drawn := 0
+		for mesh: ArrayMesh in [
+			StreetLampAssets.housing_mesh(kind), StreetLampAssets.glass_mesh(kind)
+		]:
+			for s: int in mesh.get_surface_count():
+				drawn += MeshLods.triangles(mesh, s)
+		assert_true(near > 0 and drawn <= near, "Art %d: %d statt %d" % [kind, drawn, near])
 
 
 ## The far rod of every lamp type stands inside the GLB shaft, not beside it.

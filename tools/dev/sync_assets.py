@@ -61,6 +61,7 @@ PACKAGE_GROUPS = {
     "neonpixel-stadtbauten": "stadtbauten",
     "neonpixel-strassen": "strasse",
     "neonpixel-strassenmoebel": "strasse",
+    "neonpixel-laternen": "strasse",
     "neonpixel-tiere": "tiere",
     "neonpixel-wahrzeichen": "wahrzeichen",
     "neonpixel-zaeune": "garten",
