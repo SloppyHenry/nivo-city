@@ -19,8 +19,14 @@ const GLOW_S := 1.2
 const FILL_S := 3.0
 ## An empty tub's water starts this far (m) below its full height.
 const FILL_DEPTH := 0.22
+## Plain water of the models gets a clear look; murky or coloured water keeps its own.
+const PLAIN_WATER: Array[String] = ["vx_neon_22e7ff", "vx_84b6cc", "vx_glas_5fb6dc"]
+const WATER_ALPHA := 0.45
+## Baskets stay in while the door before them is shut.
+const BASKET := "korb"
+const DOOR := "tuer"
 const HEAT_LIGHT := "GlutLicht"
-const HEAT_ENERGY := 0.5
+const HEAT_ENERGY := 0.3
 const HEAT_RANGE := 1.3
 const REST := &"ruhelage"
 const SHOWN := &"griffe"
@@ -28,6 +34,7 @@ const BRIGHT := &"hell"
 const TURNING := &"drehung"
 
 static var _table: Dictionary = {}
+static var _water: StandardMaterial3D
 
 
 ## Controls of catalogue piece [param teil]: `[{id, art, name, an, ort, bewegt?, zeigt?, …}]`.
@@ -58,11 +65,37 @@ static func rest(node: Node3D, teil: String) -> void:
 		var n := part_of(node, teil, part)
 		if n != null:
 			n.visible = false
+			_clear_water(n as MeshInstance3D)
+
+
+static func _clear_water(mi: MeshInstance3D) -> void:
+	if mi == null or mi.mesh == null:
+		return
+	var extras: Dictionary = mi.get_meta("extras", {})
+	if str(extras.get("effekt", "")) != "wasser":
+		return
+	for s: int in mi.mesh.get_surface_count():
+		var own := mi.mesh.surface_get_material(s)
+		if own != null and own.resource_name in PLAIN_WATER:
+			mi.set_surface_override_material(s, _water_look())
+
+
+static func _water_look() -> StandardMaterial3D:
+	if _water == null:
+		_water = StandardMaterial3D.new()
+		_water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_water.albedo_color = Color(NeonPalette.WATER_SPARK.lightened(0.35), WATER_ALPHA)
+		_water.roughness = 0.08
+		_water.emission_enabled = true
+		_water.emission = NeonPalette.WATER_SPARK
+		_water.emission_energy_multiplier = 0.12
+	return _water
 
 
 ## Shows the controls of piece [param node]; [param on] = `{id: bool}`. What changed since the last
 ## call moves, the first call puts everything at once.
-static func show(node: Node3D, teil: String, on: Dictionary) -> void:
+static func show(node: Node3D, teil: String, wanted: Dictionary) -> void:
+	var on := settled(wanted)
 	var first := not node.has_meta(SHOWN)
 	var before: Dictionary = node.get_meta(SHOWN, {})
 	var glide := not first and node.is_inside_tree()
@@ -71,9 +104,18 @@ static func show(node: Node3D, teil: String, on: Dictionary) -> void:
 		if not on.has(id) or before.get(id) == on[id]:
 			continue
 		_put(node, teil, c, bool(on[id]), glide)
-	node.set_meta(SHOWN, on.duplicate())
+	node.set_meta(SHOWN, on)
 	_heat_light(node, teil, on)
 	HomeGoods.uncover(node, teil, on, MOVE_S if glide else 0.0)
+
+
+## [param wanted] with the baskets in while the door is shut.
+static func settled(wanted: Dictionary) -> Dictionary:
+	var on := wanted.duplicate()
+	for id: String in on:
+		if id.begins_with(BASKET) and on.has(DOOR):
+			on[id] = bool(on[id]) and bool(on[DOOR])
+	return on
 
 
 static func _put(node: Node3D, teil: String, c: Dictionary, on: bool, glide: bool) -> void:
@@ -211,24 +253,38 @@ static func turn(part: Node3D, axis: Vector3, seconds: float, on: bool) -> void:
 	part.set_meta(TURNING, tween)
 
 
-## A warm shine over glowing plates, an oven or a fire.
+## A warm shine over glowing plates, a fire or in front of an oven.
 static func _heat_light(node: Node3D, teil: String, on: Dictionary) -> void:
 	var hot := Vector3.INF
+	var by_plate := false
 	for c: Dictionary in controls(teil):
-		var fire := str(c["art"]) == DEVICE and "feuer" in c.get("zeigt", [])
-		if bool(on.get(c["id"], false)) and (fire or str(c["art"]) in ["platte", "ofen"]):
-			hot = _axis(c["ort"])
+		var kind := str(c["art"])
+		var parts: Array = c.get("zeigt", [])
+		var fire := kind == DEVICE and parts.has("feuer")
+		if not bool(on.get(c["id"], false)) or by_plate:
+			continue
+		if kind == "platte":
+			hot = _axis(c["ort"]) + Vector3.UP * 0.25
+			by_plate = true
+		elif fire or kind == "ofen":
+			hot = _axis(c["ort"]) + Vector3(0.0, 0.0, -0.45)
 	var l := node.get_node_or_null(HEAT_LIGHT) as OmniLight3D
 	if l == null:
 		if hot == Vector3.INF:
 			return
-		l = OmniLight3D.new()
-		l.name = HEAT_LIGHT
-		l.light_color = NeonPalette.NEON_ORANGE
-		l.light_energy = HEAT_ENERGY
-		l.omni_range = HEAT_RANGE
-		l.shadow_enabled = false
+		l = _shine()
 		node.add_child(l)
 	l.visible = hot != Vector3.INF
 	if l.visible:
-		l.position = hot + Vector3(0.0, 0.15, -0.1)
+		l.position = hot
+
+
+static func _shine() -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = HEAT_LIGHT
+	l.light_color = NeonPalette.NEON_ORANGE
+	l.light_energy = HEAT_ENERGY
+	l.light_specular = 0.0
+	l.omni_range = HEAT_RANGE
+	l.shadow_enabled = false
+	return l

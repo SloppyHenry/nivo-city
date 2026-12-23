@@ -16,7 +16,6 @@ const PIECES: Array = [
 	["dusche_kabine", 0.6, 5.9, 0],
 	["badewanne", 1.9, 5.5, 0],
 	["waschmaschine", 2.9, 5.95, 0],
-	["waschbecken", 3.8, 5.95, 0],
 	["kleiderschrank_luxus", -4.9, 1.0, 3],
 	["esstisch_oval", 0.0, 1.0, 0],
 	["stehlampe_bogen", 3.6, 1.0, 0],
@@ -31,6 +30,8 @@ const PRESS: Array = [
 	["kueche_unterschrank_schubladen", "schublade_2"],
 	["kueche_unterschrank_schubladen", "schublade_3"],
 	["kueche_spuele", "wasser"],
+	["kueche_unterschrank_schubladen", "schublade_1"],
+	["badewanne", "wasser"],
 	["geschirrspueler", "tuer"],
 	["geschirrspueler", "korb_unten"],
 	["waschmaschine", "tuer"],
@@ -51,6 +52,8 @@ func _ready() -> void:
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT_DIR)
 	get_window().size = Vector2i(1280, 720)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # screen may be off
+	Engine.max_fps = 60
 	_add_env()
 	_build()
 	_cam.fov = 55.0
@@ -69,7 +72,7 @@ func _run() -> void:
 		_homes = res["wohnungen"]
 	_show()
 	_figures()
-	for _i: int in 260:
+	for _i: int in 330:
 		await get_tree().process_frame
 	await _view("bad_benutzt", Vector3(1.3, 1.9, 2.6), Vector3(1.3, 0.8, 5.7))
 	await _view("wanne_nah", Vector3(3.1, 1.7, 3.6), Vector3(1.9, 0.5, 5.4))
@@ -151,11 +154,12 @@ func _figures() -> void:
 
 
 func _views(tag: String) -> void:
-	await _view("kueche_" + tag, Vector3(-2.7, 1.9, 2.4), Vector3(-2.7, 0.8, 5.9))
+	await _view("kueche_" + tag, Vector3(-2.7, 2.0, 3.3), Vector3(-2.7, 0.7, 5.9))
 	await _view("kueche_nah_" + tag, Vector3(-3.4, 1.7, 4.0), Vector3(-3.6, 0.8, 5.9))
 	await _view("spuele_nah_" + tag, Vector3(-1.3, 1.7, 4.0), Vector3(-1.6, 0.7, 5.9))
 	await _view("bad_" + tag, Vector3(2.3, 1.9, 2.4), Vector3(2.3, 0.8, 5.9))
-	await _view("schrank_" + tag, Vector3(-1.6, 1.7, 1.0), Vector3(-4.9, 1.0, 1.0))
+	await _view("besteck_" + tag, Vector3(-2.6, 2.0, 5.0), Vector3(-2.6, 0.7, 5.4))
+	await _view("schrank_" + tag, Vector3(-2.6, 1.7, 0.4), Vector3(-4.9, 1.0, 1.0))
 
 
 func _switch_view(tag: String) -> void:

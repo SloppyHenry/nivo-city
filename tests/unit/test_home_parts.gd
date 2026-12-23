@@ -115,3 +115,24 @@ func test_the_view_picks_the_control() -> void:
 	assert_eq(str(open[0]["text"]), "Snack nehmen")
 	assert_eq(open.size(), 3)
 	node.free()
+
+
+func test_baskets_stay_in_behind_a_shut_door() -> void:
+	var out := HomeParts.settled({"korb_oben": true, "korb_unten": false, "tuer": false})
+	assert_false(bool(out["korb_oben"]), "door shut")
+	out = HomeParts.settled({"korb_oben": true, "tuer": true})
+	assert_true(bool(out["korb_oben"]), "door open")
+
+
+func test_the_switch_hangs_on_the_inside_of_the_wall_beside_the_door() -> void:
+	var cat := InteriorCatalog.load_file()
+	for type: String in ["einzimmer", "loft", "penthouse", "wg_zimmer"]:
+		var key := "innen/wohnen/" + type
+		var scene := load("res://assets/models/%s.glb" % key) as PackedScene
+		var model := InteriorModel.from_scene(key, scene, cat.entry(key))
+		var room := InteriorRoom.new()
+		room.model = model
+		var out := room.door_outward()
+		var gap := (HomeLights.on_wall(room, out) - room.door_point()).dot(out)
+		assert_true(gap < 0.0 and gap > -0.4, "%s: %.2f m inside of the door" % [type, gap])
+		room.free()

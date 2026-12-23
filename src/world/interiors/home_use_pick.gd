@@ -25,6 +25,8 @@ static func options(node: Node3D, teil: String, use: String, main: String) -> Ar
 	for c: Dictionary in controls:
 		if str(c["art"]) == HomeParts.DEVICE and use in HomeParts.MAIN_USES:
 			continue
+		if str(c["id"]).begins_with(HomeParts.BASKET) and not bool(shown.get(HomeParts.DOOR, true)):
+			continue
 		var on := bool(shown.get(c["id"], c["an"]))
 		has_door = has_door or str(c["art"]) == HomeParts.OPENS
 		open = open or (on and str(c["art"]) == HomeParts.OPENS)

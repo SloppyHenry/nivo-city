@@ -22,6 +22,7 @@ static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> 
 			var color := HomeMood.color_of(str(mood.get("farbe", "warm")))
 			var energy := LAMP_ENERGY * float(mood.get("hell", 70)) / 70.0
 			_light(node, color, energy, LAMP_RANGE, on)
+			_own_lights(node, on)
 		"radio":
 			_light(node, NeonPalette.NEON_PINK, RADIO_ENERGY, 1.5, on)
 		"herd":
@@ -29,6 +30,13 @@ static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> 
 		"fernseher":
 			if HomeParts.part_of(node, teil_of(node), "bildschirm") == null:
 				_screen(node, on)
+
+
+## The lights a lamp brings from its model go out with it.
+static func _own_lights(node: Node3D, on: bool) -> void:
+	for n: Node in node.find_children("*", "OmniLight3D", true, false):
+		if n.name != LIGHT:
+			(n as OmniLight3D).visible = on
 
 
 static func _light(node: Node3D, color: Color, energy: float, reach: float, on: bool) -> void:

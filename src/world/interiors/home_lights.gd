@@ -34,19 +34,33 @@ static func hang_switch(room: InteriorRoom, state: Dictionary, holder: Node3D) -
 		return null
 	var out := room.door_outward()
 	var side := Vector3(-out.z, 0.0, out.x)
+	var door := on_wall(room, out)
 	var spot := Vector3.INF
 	for way: float in BESIDE:
-		var at := room.door_point() + side * way - out * OFF_WALL
+		var at := door + side * way
 		if spot == Vector3.INF and _fits(room, state, at, out):
 			spot = at
 	if spot == Vector3.INF:
-		spot = room.door_point() + side * BESIDE[0] - out * OFF_WALL
+		spot = door + side * BESIDE[0]
 	node.name = "LichtschalterEingang"
 	node.position = Vector3(spot.x, HomeEditorSnap.FLOOR_Y + HEIGHT, spot.z)
 	node.rotation.y = atan2(out.x, out.z)
 	node.set_meta("piece", {"uid": DOOR, "teil": teil, "wand": _wall(out)})
 	holder.add_child(node)
 	return node
+
+
+## Middle of the door on the inner face of its wall. The door point itself is in the middle of
+## the wall or outside; the inner faces are where the furnishing editor hangs things, too.
+static func on_wall(room: InteriorRoom, out: Vector3) -> Vector3:
+	var at := room.door_point()
+	var wide := float(room.model.room_meta.get("breite_m", 0.0))
+	var deep := float(room.model.room_meta.get("tiefe_m", 0.0))
+	if absf(out.x) > absf(out.z) and wide > 0.4:
+		at.x = signf(out.x) * snappedf(wide - 0.2, 0.5) * 0.5
+	elif absf(out.z) >= absf(out.x) and deep > 0.4:
+		at.z = signf(out.z) * snappedf(deep - 0.2, 0.5) * 0.5
+	return at - out * OFF_WALL
 
 
 static func _wall(out: Vector3) -> String:
