@@ -151,8 +151,11 @@ impl Timetable {
 
     /// Bogies of car `n`; cars keep their order along the route, whatever the direction.
     pub fn car(&self, t: &Train, n: u32) -> [Spot; 2] {
-        let middle = t.s + CAR * (f64::from(n) - 0.5 * f64::from(self.cars - 1));
-        [middle - BOGIE, middle + BOGIE].map(|s| self.route.spot(s, t.forward))
+        let middle = CAR * (f64::from(n) - 0.5 * f64::from(self.cars - 1));
+        [middle - BOGIE, middle + BOGIE].map(|d| {
+            let s = self.route.further(t.s, d, t.forward);
+            self.route.spot(s, t.forward)
+        })
     }
 
     pub fn cars(&self) -> u32 {

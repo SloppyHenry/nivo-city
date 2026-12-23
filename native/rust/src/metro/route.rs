@@ -30,6 +30,8 @@ pub struct Route {
     pub stops: Vec<f64>,
     /// Stretches with a lane change: before the last and after the first stop.
     pub changes: [[f64; 2]; 2],
+    /// Length of the lane up to every section, going back and going forward.
+    along: [Vec<f64>; 2],
 }
 
 /// Point on a lane: position, rail top, heading of the route.
@@ -86,6 +88,7 @@ impl Route {
             sections: Vec::new(),
             stops: Vec::new(),
             changes: [[0.0; 2]; 2],
+            along: [Vec::new(), Vec::new()],
         };
         let mut came: Option<bool> = None;
         for w in service.stops.windows(2) {
@@ -111,7 +114,34 @@ impl Route {
             out.hall(hall, !to);
             out.changes = out.lane_changes(doc, service);
         }
+        out.along = [false, true].map(|forward| out.lane_lengths(forward));
         Ok(out)
+    }
+
+    fn lane_lengths(&self, forward: bool) -> Vec<f64> {
+        let mut out = vec![0.0];
+        let mut old = self.spot(0.0, forward);
+        for q in &self.sections[1..] {
+            let new = self.spot(q.s, forward);
+            out.push(out[out.len() - 1] + (new.x - old.x).hypot(new.z - old.z));
+            old = new;
+        }
+        out
+    }
+
+    /// Place on the route that lies `d` m further along the lane; in a curve the inner lane
+    /// is shorter than the middle, the outer one longer.
+    pub fn further(&self, s: f64, d: f64, forward: bool) -> f64 {
+        let along = &self.along[usize::from(forward)];
+        let last = along.len() - 1;
+        let i = self.sections.partition_point(|q| q.s <= s).clamp(1, last);
+        let (a, b) = (self.sections[i - 1].s, self.sections[i].s);
+        let from = along[i - 1] + (along[i] - along[i - 1]) * (s - a) / (b - a);
+        let to = from + d;
+        let j = along.partition_point(|l| *l <= to).clamp(1, last);
+        let t = (to - along[j - 1]) / (along[j] - along[j - 1]);
+        let (a, b) = (self.sections[j - 1].s, self.sections[j].s);
+        a + (b - a) * t
     }
 
     fn lane_changes(&self, doc: &Doc, service: &Service) -> [[f64; 2]; 2] {

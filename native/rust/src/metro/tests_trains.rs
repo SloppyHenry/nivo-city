@@ -28,7 +28,10 @@ fn trains_run_without_jumps_or_jerks() {
         }
         // Within a car the bogies stay their distance apart.
         let [a, b] = next;
-        assert!(((a.x - b.x).hypot(a.z - b.z) - 10.0).abs() < 0.12);
+        assert!(((a.x - b.x).hypot(a.z - b.z) - 10.0).abs() < 0.03);
+        // So do the cars, on the inner side of a curve as well.
+        let front = t.car(&now, 2)[1];
+        assert!(((a.x - front.x).hypot(a.z - front.z) - 5.0).abs() < 0.03);
         assert!(now.v == 0.0 || now.door == 0.0, "doors open while running");
         (old, cars) = (now, next);
     }
