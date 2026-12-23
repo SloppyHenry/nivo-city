@@ -92,6 +92,8 @@ func _rest() -> void:
 	if playing:
 		if _clip != PLAY_KEYS or _on != body.player:
 			_start(PLAY_KEYS, 0.0)
+		var to_seat := SitFit.shift(body, NightClips.library_name(PLAY_KEYS))
+		body.global_transform *= Transform3D(Basis(), to_seat)
 		return
 	if _clip == PLAY_KEYS:
 		_clip = ""

@@ -27,7 +27,7 @@ impl KlangNative {
     /// loop, -1 = none. `instrument`: "orgel" or "klavier". May run in a thread.
     #[func]
     fn tone(instrument: GString, note: i64, register: i64) -> VarDictionary {
-        let t: Ton = if instrument.to_string() == "klavier" {
+        let t: Ton = if instrument == "klavier" {
             ton::klavier(note as i32)
         } else {
             ton::orgel(note as i32, register.max(0) as usize)

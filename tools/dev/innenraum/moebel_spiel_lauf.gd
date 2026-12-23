@@ -149,6 +149,11 @@ func _play(v: NightVenues.Venue) -> void:
 		_press(code, true)
 	await _wait(0.5)
 	_check(play._voice.held() == PackedInt32Array([60, 64, 67]), "C-Dur %s" % play._voice.held())
+	print("MOEBEL Hörer %s" % _use.life.get_viewport().audio_listener_enable_3d)
+	var fig := _modes.avatar.body
+	for bone: String in ["Hips", "Hand.L", "Hand.R"]:
+		var at := v.xf.affine_inverse() * (fig.global_transform * fig.bone_position(bone))
+		print("MOEBEL %s zum Sitz %s" % [bone, at - seat])
 	var loud := AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index(&"Klavier"), 0)
 	_check(loud > -50.0, "Klavier klingt (%.1f dB)" % loud)
 	for shot: Array in [["seite", 1.9, 1.5, -0.2], ["hinten", -1.1, 1.7, -1.7]]:

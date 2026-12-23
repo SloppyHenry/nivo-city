@@ -83,7 +83,7 @@ static func letter(note: int) -> String:
 	if code == KEY_NONE:
 		return ""
 	var there := DisplayServer.keyboard_get_label_from_physical(code)
-	return OS.get_keycode_string(there if there != KEY_NONE else code).left(2)
+	return char(there if there > KEY_SPACE and there < KEY_SPECIAL else code)
 
 
 static func is_black(note: int) -> bool:

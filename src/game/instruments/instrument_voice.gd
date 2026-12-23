@@ -10,6 +10,7 @@ const UNIT_SIZE: Dictionary = {InstrumentTones.ORGAN: 16.0, InstrumentTones.PIAN
 const RELEASE: Dictionary = {InstrumentTones.ORGAN: 0.14, InstrumentTones.PIANO: 0.22}
 const MAX_TONES := 48
 const LOWEST_DB := -60.0
+const NONE := AudioStreamPlaybackPolyphonic.INVALID_ID
 
 var kind := InstrumentTones.ORGAN
 var stop := 0
@@ -71,21 +72,26 @@ func is_sounding() -> bool:
 
 
 func _press(note: int) -> void:
-	var play := _player.get_stream_playback() as AudioStreamPlaybackPolyphonic
-	if play == null:
-		return
-	var id := play.play_stream(InstrumentTones.tone(kind, note, stop))
-	_held[note] = id
+	var play := _playback()
+	var tone := InstrumentTones.tone(kind, note, stop)
+	_held[note] = play.play_stream(tone) if play != null else NONE
 
 
 func _release(note: int) -> void:
-	if _held[note] != AudioStreamPlaybackPolyphonic.INVALID_ID:
+	if _held[note] != NONE:
 		_fading[_held[note]] = 1.0
 	_held.erase(note)
 
 
+## null while the game has no sound.
+func _playback() -> AudioStreamPlaybackPolyphonic:
+	return (
+		_player.get_stream_playback() as AudioStreamPlaybackPolyphonic if _player.playing else null
+	)
+
+
 func _process(delta: float) -> void:
-	var play := _player.get_stream_playback() as AudioStreamPlaybackPolyphonic
+	var play := _playback()
 	for id: int in _fading.keys():
 		_fading[id] -= delta / float(RELEASE[kind])
 		if _fading[id] <= 0.0 or play == null or not play.is_stream_playing(id):

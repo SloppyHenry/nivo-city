@@ -108,7 +108,7 @@ func _notes() -> PackedInt32Array:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_open() or get_tree().paused:
+	if not is_open() or get_tree().paused or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	if _take_key(event as InputEventKey) or _take_button(event as InputEventJoypadButton):
 		get_viewport().set_input_as_handled()
