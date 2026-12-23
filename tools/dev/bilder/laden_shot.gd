@@ -66,6 +66,7 @@ func _run() -> void:
 	var plan: Variant = load("res://src/world/city/city_buildings.gd").call(
 		&"plan_all", load("res://src/world/maps/map_source.gd").get(&"LEGACY_PLAN")
 	)
+	plan = load("res://src/world/city/party_ship.gd").call(&"with_ships", plan)
 	var server_map: Variant = load("res://src/game/shops/shop_map.gd").call(&"of", plan)
 	var mine := _ids(_spot.map.sites)
 	var theirs := _ids(server_map.get(&"sites"))
