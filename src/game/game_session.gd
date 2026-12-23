@@ -91,8 +91,6 @@ func _boot_step() -> void:
 		var home := ServerHomes.solo_start_of(get_parent(), _build.map, life)
 		if not home.is_empty():
 			place(home)
-	show_notice(GameContext.notice)
-	GameContext.notice = ""
 
 
 func _process(_delta: float) -> void:
@@ -104,6 +102,10 @@ func _process(_delta: float) -> void:
 		var paused := net == null and get_tree().paused
 		host.set_clock_running(is_playing() and not loading and not paused)
 	WeatherLink.share(self)
+	# Not behind the loading screen, its few seconds would be over unseen.
+	if not loading and not GameContext.notice.is_empty():
+		show_notice(GameContext.notice)
+		GameContext.notice = ""
 
 
 ## The traffic lights follow [param clock] (also after a street network rebuild).
