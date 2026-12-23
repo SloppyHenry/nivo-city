@@ -1,11 +1,15 @@
 //! Finds missing or unusable credits; `tests/unit/test_licenses.gd` runs it on the project.
 
 use super::quellen::{Block, Zeile, bloecke, passt, tabelle};
-use super::sammeln::{KATALOG, feld};
+use super::sammeln::{KATALOG, PAKETBAU, feld};
 use super::{Quellen, lizenz};
 
-/// Problems in German, empty if all is well. `dateien`: the files below `assets/audio` and
-/// `assets/fonts` as paths below `assets/`.
+/// Folders whose own files must be named without `*`, otherwise a downloaded file could hide
+/// behind the pattern.
+const EINZELN: [&str; 4] = ["audio/", "icons/", "logo/", "ui/radio/"];
+
+/// Problems in German, empty if all is well. `dateien`: the sounds, fonts, logos, icons and
+/// menu pictures as paths below `assets/`.
 pub fn pruefen(q: &Quellen, dateien: &[String]) -> Vec<String> {
     let (zeilen, mut out) = tabelle(&q.credits_md);
     let (klaenge, fehler) = bloecke(&q.audio_toml);
@@ -40,8 +44,7 @@ pub fn pruefen(q: &Quellen, dateien: &[String]) -> Vec<String> {
     out
 }
 
-/// Every sound and font needs an entry. Our own files count only if named without `*`,
-/// otherwise a downloaded file could hide behind the pattern.
+/// Every file needs an entry, our own ones in the folders of `EINZELN` by name.
 fn fehlende_dateien(
     zeilen: &[Zeile],
     klaenge: &[Block],
@@ -51,7 +54,7 @@ fn fehlende_dateien(
     for d in dateien.iter().filter(|d| !d.ends_with(".txt")) {
         let in_tabelle = zeilen.iter().any(|z| {
             z.dateien.iter().any(|m| {
-                if z.eigen() && d.starts_with("audio/") {
+                if z.eigen() && EINZELN.iter().any(|o| d.starts_with(o)) {
                     m == d
                 } else {
                     passt(m, d)
@@ -101,6 +104,13 @@ fn angaben(wo: &str, felder: [&str; 5], out: &mut Vec<String>) {
 
 fn zeile(z: &Zeile, dateien: &[String], out: &mut Vec<String>) {
     let wo = format!("assets/CREDITS.md, {}", z.werk);
+    if z.dateien.iter().any(|d| d.starts_with(PAKETBAU)) {
+        // Software, not an asset: other licenses are allowed, but only with their text.
+        if z.lizenz_datei.is_empty() || !z.quelle.starts_with("https://") {
+            out.push(format!("{wo}: Lizenztext oder Quelle (https) fehlt"));
+        }
+        return;
+    }
     let url = lizenz(&z.lizenz).map_or("", |l| l.url);
     angaben(&wo, [&z.werk, &z.urheber, &z.lizenz, url, &z.quelle], out);
     let schrift = z.dateien.iter().any(|d| d.starts_with("fonts/"));
