@@ -7,7 +7,8 @@ const MIX := "mix:"
 const MIX_LABELS := {"park": "Park", "wald": "Wald", "wiese": "Wiese"}
 
 
-## Entries {name, key, kind, tool, tex | tex_path} of a catalog tool.
+## Entries {name, key, kind, tool, tex | tex_path} of a catalog tool; "words" is found by the
+## search as well.
 static func items_for(cid: StringName) -> Array:
 	var out: Array = []
 	match cid:
@@ -40,8 +41,9 @@ static func items_for(cid: StringName) -> Array:
 
 
 ## Cards of the green tool: the mixes (picture put together from their plants) and every
-## model of [GreeneryCatalog] with its rendered preview, sorted by its categories.
-static func green_items(mixes: bool, models: bool) -> Array:
+## model of [GreeneryCatalog] with its rendered preview, sorted by its categories. Trees have one
+## card per form, in the version [param chosen] (form -> key, see [TreeStyleRow]).
+static func green_items(mixes: bool, models: bool, chosen: Dictionary = {}) -> Array:
 	var out: Array = []
 	for preset: String in MIX_LABELS if mixes else {}:
 		var keys: Array = (GreeneryGenerator.PRESETS[preset]["mix"] as Dictionary).keys()
@@ -56,9 +58,15 @@ static func green_items(mixes: bool, models: bool) -> Array:
 	var tabs := GreeneryCatalog.tabs() if models else {}
 	for tab: String in tabs:
 		for key: String in tabs[tab]:
+			var form := BlockTrees.form_of(key)
+			if not form.is_empty() and key != str(chosen.get(form, BlockTrees.first_of(form))):
+				continue
+			var plain := key.trim_suffix("_s0") if form.is_empty() else form
+			var long := _umlauts(GreeneryCatalog.label_of(plain))
 			out.append(
 				{
-					"name": _umlauts(GreeneryCatalog.label_of(key.trim_suffix("_s0"))),
+					"name": str(BlockTrees.NAMES.get(form, long)),
+					"words": long,
 					"key": key,
 					"kind": tab,
 					"tex_path": CatalogThumbs.greenery_path(key)

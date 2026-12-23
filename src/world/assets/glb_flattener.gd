@@ -196,7 +196,8 @@ static func _merge_mesh(
 			material = mi.material_override
 		var key: Variant = material if material != null else &"__kein_material__"
 		var fill := Color(-1.0, -1.0, -1.0, -1.0)
-		if merge_plain and material is StandardMaterial3D and not material.emission_enabled:
+		var solid := material is StandardMaterial3D and not PropModels.is_clear_glass(material)
+		if merge_plain and solid and not (material as StandardMaterial3D).emission_enabled:
 			key = &"__plain__"
 			fill = material.albedo_color
 		if not buckets.has(key):

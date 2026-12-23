@@ -28,6 +28,7 @@ const FIELDS := {
 	"gelaende": ["terrain"],
 	"umgebung": ["environment"],
 	"rand": ["edge"],
+	"ubahn": ["metro"],
 }
 ## Follow from the content; ignored in a change.
 const DERIVED: Array[String] = ["version", "braucht"]

@@ -30,6 +30,7 @@ mod leben;
 mod lizenzen;
 mod map_check;
 mod map_edge;
+mod metro;
 mod mobil;
 mod namen;
 #[allow(dead_code)] // the map server uses the rest
@@ -49,6 +50,7 @@ mod street_seams;
 mod street_sweep;
 pub(crate) mod terrain_tools;
 mod terrain_views;
+mod underground;
 pub(crate) mod vehicle_dynamics;
 pub(crate) mod water;
 mod wetter;

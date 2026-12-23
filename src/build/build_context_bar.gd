@@ -187,7 +187,8 @@ func _render_cards() -> void:
 		if _kind != ALL and not _kinds_of(it).has(_kind):
 			continue
 		var title := str(it["name"])
-		if not _query.is_empty() and title.to_lower().find(_query) < 0:
+		var words := "%s %s" % [title, it.get("words", "")]
+		if not _query.is_empty() and words.to_lower().find(_query) < 0:
 			continue
 		_cards.add_child(_card(it, str(it["key"])))
 		shown += 1
