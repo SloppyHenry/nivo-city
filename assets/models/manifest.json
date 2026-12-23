@@ -3033,7 +3033,7 @@
     "innen/wohnungsmoebel/kueche_luxus_insel.glb": {
       "file": "kueche_luxus_insel.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "5b219fac69d35b4f007e0a57db24557d9110d3d4dbec2da7a3e07492ee702481",
+      "sha256": "e494a30a56f467d2742ae000ed76acf388ff8bd817e2e49b92e7c91360ed3c24",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kueche_oberschrank_breit.glb": {
@@ -3081,37 +3081,37 @@
     "innen/wohnungsmoebel/kuehlschrank.glb": {
       "file": "kuehlschrank.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "c37ce71d22b4d32a55a6ea464f29113ca3144678fc783c54dd8a7d168cdd8952",
+      "sha256": "dd2cc35aa933e36c0bd84f76192f8e6b634bb0890d61d368d35e2f5d627118cc",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kuehlschrank_kapsel_neon.glb": {
       "file": "kuehlschrank_kapsel_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "3849fe33bcf79c9099209768ab0593ac8fef3f7b4470b36011490a139eba3af3",
+      "sha256": "5185a9cb12c4058ce4ed4a6daece17d4add9c3f0eba73d12525b32741709b248",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kuehlschrank_mini.glb": {
       "file": "kuehlschrank_mini.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "1e46aeed2c20bae899b7fb66aaad470588f37635ff0f81aa89cbdc04640b525a",
+      "sha256": "fcd267b68ce9c67e93b38b45bf6a1e4f4d7f6c7d0eccd839d7a487f798f74ab0",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kuehlschrank_retro.glb": {
       "file": "kuehlschrank_retro.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "5ab89537562ec5b0bde5b3aa0edd740883974e17f0ff6edbd7effa32b0694ad3",
+      "sha256": "b22ecc5fa12d87d6d8eed0ebc47cde84f7b70c7cb707da2c3cc2b8b13618b83e",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kuehlschrank_schrott.glb": {
       "file": "kuehlschrank_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "977cc28ac0713d8640ab2a9301238a15262f08c06e0ea236b140104d6ee2d42a",
+      "sha256": "d494c08792d525f772c52bc6c8c5afc1ae27109ff3dcb05f03a4c38f27056e8c",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/kuehlschrank_sidebyside.glb": {
       "file": "kuehlschrank_sidebyside.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "53fa081af607e65ffc2ede779f41fea8ae30385e7a0de74974511f8dc4abb487",
+      "sha256": "a627d5bad046d631cdd54470a3c9b002c3a2d88bfcec723422571d4dbb9997f6",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/lampe_dna_helix.glb": {
@@ -3339,7 +3339,7 @@
     "innen/wohnungsmoebel/pizzakarton_bier_schrott.glb": {
       "file": "pizzakarton_bier_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "ba241a8943598ad5b6849a9ed4aac5584695192fe7f8ddd9001d10504b308f4e",
+      "sha256": "fcb5b92d209d2b8dcec35c2e083fa19ae5ed2e1128d30ddb350a43ced6ada87c",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/plattenspieler_neon.glb": {
