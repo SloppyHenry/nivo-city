@@ -24,7 +24,7 @@ static func make(headway := 60.0) -> MapData:
 	for i: int in 8:
 		var at := {"key": HOUSES[i % 2], "x": -390.0 + i * 110.0, "z": -32.0, "rot": 0.0}
 		m.buildings_placed.append(at)
-	m.player_start = {"x": -340.0, "z": 0.0, "rot": 90.0, "gesetzt": true}
+	m.player_start = {"x": -345.0, "z": -9.5, "rot": 90.0, "gesetzt": true, "modus": "fuss"}
 	m.metro = metro(headway)
 	return m
 

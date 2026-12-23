@@ -4,8 +4,6 @@ use super::doc::Hall;
 use super::rooms::STATION;
 use std::f64::consts::FRAC_PI_2;
 
-/// Opening in the pavement (across, along) in m.
-pub const SIZE: [f64; 2] = [2.4, 7.5];
 /// Middle of the opening beside the station's axis and before its end in m.
 const ACROSS: f64 = 9.4;
 const BEFORE_END: f64 = 4.25;
