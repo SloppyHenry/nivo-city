@@ -64,7 +64,8 @@ func test_push_grows_with_speed_but_stays_clean_when_fast() -> void:
 	assert_true(sum.call(4.0) > sum.call(1.0), "schneller drückt mehr")
 	var fast: float = sum.call(20.0)
 	assert_true(fast < sum.call(6.0) * 1.4, "über 6 m/s wächst es nur noch langsam: %f" % fast)
-	assert_true(fast < 0.2, "kein Ausreißer bei hohem Tempo")
+	for x: Vector4 in WaveHull.drops(Vector3.ZERO, Vector2(1, 0), HULL, 20.0):
+		assert_true(absf(x.w) < 0.12, "kein Ausreißer bei hohem Tempo: %f" % x.w)
 
 
 func test_bigger_hull_pushes_more() -> void:

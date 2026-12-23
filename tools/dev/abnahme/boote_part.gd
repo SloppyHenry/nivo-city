@@ -32,6 +32,10 @@ static func boats(t: SceneTree) -> void:
 		boat.get_meta(WaveHull.META).x > 2.0,
 		"%s" % boat.get_meta(WaveHull.META)
 	)
+	# Water is loaded around the player: the figure waits on the bank near each course.
+	var m := PART.modes(t)
+	m.call("put", WALL + Vector2(3, 0), -PI / 2, 1)
+	await t.call("frames", 60)
 	# Along the shore wall: standing, slow, fast.
 	_at = _lane(WALL)
 	_yaw = 0.0
@@ -40,6 +44,8 @@ static func boats(t: SceneTree) -> void:
 	_at = _lane(WALL) - Vector2(0, 30)
 	await _run(t, boat, 9.0, 4.0, 0.0, "schnell")
 	# Curve in the harbour basin.
+	m.call("put", BASIN + Vector2(0, 6), PI, 1)
+	await t.call("frames", 60)
 	_at = BASIN + Vector2(-8, -10)
 	_yaw = 0.0
 	await _run(t, boat, 4.0, 5.0, 0.5, "kurve")
@@ -72,7 +78,7 @@ static func _make(t: SceneTree) -> Node3D:
 	return root
 
 
-## A wet start near [param p]: walks west (away from the wall) until the water is at least 3 m deep for the hull.
+## A wet start near [param p]: walks west, away from the wall, to water deep enough for a hull.
 static func _lane(p: Vector2) -> Vector2:
 	for i: int in 30:
 		var q := p + Vector2(-i * 0.5, 0)
