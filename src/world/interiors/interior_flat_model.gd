@@ -8,6 +8,10 @@ const FLAT_FILL := 1.6
 const FLAT_REACH := 9.5
 ## Role of the ceiling slab (`layout::CEILING`); kept apart so the furnishing editor can hide it.
 const ROLE_CEILING := 2
+## Floor and ceiling slab of a storey together (m); the rest is the height of own walls.
+const SLABS := 0.35
+## Surfaces that take the wallpaper and floor of [HomeFurnishing]: material name -> part.
+const SURFACE_ROLES := {"erzeugt_0": "boden", "erzeugt_1": "wand", "erzeugt_4": "wand"}
 
 var plan: Dictionary = {}
 
@@ -48,6 +52,8 @@ static func for_flat(model_key: String, catalog_entry: Dictionary) -> InteriorFl
 	m.floor_height = size.y
 	m.bounds = AABB(Vector3.ZERO, size)
 	m.inside = m.bounds
+	var storey := float(m.plan.get("ebene", size.y))
+	m.room_meta = {"lichtrollen": SURFACE_ROLES, "hoehe_raum_m": storey - SLABS}
 	return m
 
 
