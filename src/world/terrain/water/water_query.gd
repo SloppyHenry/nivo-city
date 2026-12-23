@@ -58,6 +58,11 @@ static func deep_mask(
 	return n.call(&"deep_mask", origin, cell, cols, rows, below)
 
 
+## The lookup itself for other Rust classes ([BoatPhysics], [BoatDesk]); null without the library.
+static func native() -> RefCounted:
+	return _lookup()
+
+
 ## true if the current world has any water at all.
 static func has_water() -> bool:
 	var n := _lookup()

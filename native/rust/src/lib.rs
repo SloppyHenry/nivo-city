@@ -11,6 +11,7 @@ use godot::prelude::*;
 
 mod alignment;
 mod ambience;
+mod boats;
 mod car_gaps;
 mod editor_fast;
 mod fern;
