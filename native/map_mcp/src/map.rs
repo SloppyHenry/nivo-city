@@ -281,17 +281,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn large_seeds_need_a_feature() {
-        let used = |v: Value| features(v.as_object().unwrap());
-        assert!(used(json!({"startwert": 20000})).is_empty());
-        assert_eq!(used(json!({"startwert": 20001})), ["startwert"]);
-        assert_eq!(
-            used(json!({"startwert": 7, "gebaeude": {"startwert": -999_999}})),
-            ["startwert"]
-        );
-    }
-
-    #[test]
     fn a_subway_is_kept_and_needs_its_feature() {
         let used = |v: Value| features(v.as_object().unwrap());
         let metro = json!({"linien": [], "bahnhoefe": [{"id": 1}], "strecken": []});
@@ -300,5 +289,16 @@ mod tests {
             ["startwert", "ubahn", "umgebung"]
         );
         assert!(used(json!({"ubahn": {"bahnhoefe": []}})).is_empty());
+    }
+
+    #[test]
+    fn large_seeds_need_a_feature() {
+        let used = |v: Value| features(v.as_object().unwrap());
+        assert!(used(json!({"startwert": 20000})).is_empty());
+        assert_eq!(used(json!({"startwert": 20001})), ["startwert"]);
+        assert_eq!(
+            used(json!({"startwert": 7, "gebaeude": {"startwert": -999_999}})),
+            ["startwert"]
+        );
     }
 }

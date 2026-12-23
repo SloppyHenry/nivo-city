@@ -4,20 +4,20 @@ use super::check::{Kind, check};
 use super::doc::{Doc, Service};
 use super::line::Line;
 use super::snap::Way;
-use super::tests::{draw, hall, town};
+use super::tests::{R, draw, hall, town, wish};
 use crate::underground::{Kind as RoomKind, Room, Rooms};
 
 /// Three stations; the second track bends away and dives below the canal.
 pub fn line_doc() -> Doc {
     let mut e = town(Way::Magnet);
     hall(&mut e, [-400.0, 0.0], 0.0);
-    hall(&mut e, [-100.0, 0.0], 0.0);
-    draw(&mut e, &[[-432.0, 0.0], [-432.0, 0.0]]);
-    e.draft = None;
-    e.rest();
-    let from = e.net.tracks.len();
-    assert_eq!(from, 1, "stations link on their own");
-    draw(&mut e, &[[-68.0, 0.0], [60.0, 30.0], [200.0, 100.0]]);
+    e.hall_to([-100.0, 0.0], R, &wish(0.0, true));
+    e.hall_click();
+    assert_eq!(e.net.tracks.len(), 1, "stations link on their own");
+    draw(
+        &mut e,
+        &[[-68.0, 0.0], [60.0, 30.0], [200.0, 100.0], [420.0, 140.0]],
+    );
     let t = e.net.tracks.last().expect("track").clone();
     let end = t.points.last().expect("end").node;
     let len = 64.0;
