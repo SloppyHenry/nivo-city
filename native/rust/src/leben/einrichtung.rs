@@ -581,7 +581,7 @@ fn anwenden_mit(
         }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    if let Some(e) = hindernis(stand) {
+    if let Some(e) = hindernis(stand, &vorher) {
         *stand = vorher;
         return Err(e);
     }
@@ -599,11 +599,14 @@ fn anwenden_mit(
     Ok((stand.clone(), kosten, erstattung))
 }
 
-/// Floor pieces must stay clear of inner walls and built-in units (bought apartments).
-fn hindernis(stand: &WohnungStand) -> Option<&'static str> {
+/// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
+fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
     let rects = super::wohnung_raum::hindernisse(&stand.typ);
     let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
-    im_weg.then_some("Dort steht eine Wand")
+    if im_weg {
+        return Some("Dort steht eine Wand");
+    }
+    super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
 }
 
 /// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
