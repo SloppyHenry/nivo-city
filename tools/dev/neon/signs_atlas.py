@@ -1,0 +1,59 @@
+"""Packs the neon sign pictures into one atlas and writes the motif list for CityNeon.
+
+Usage: uv run --with pillow python tools/dev/neon/signs_atlas.py <folder with liste.json>
+"""
+
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ATLAS = Path("assets/textures/neon/signs.png")
+LIST = Path("resources/config/city_neon_signs.json")
+SIZE = 1024
+GAP = 2
+# In packing order: tall pictures first.
+KINDS = {"hoch": "blade", "tafel": "board", "dach": "roof", "quer": "band"}
+OLD_TOWNS = ["altstadt", "koreatown", "chinatown", "little_italy", "haeuser"]
+CENTER = ["bahnhofsviertel", "kulturmeile", "stadtbauten"]
+TOWERS = ["hochhaeuser", "wolkenkratzer"]
+# House groups per use; an empty list means every house.
+HOUSES = {
+    "lokal": OLD_TOWNS + CENTER,
+    "laden": OLD_TOWNS + CENTER,
+    "hotel": TOWERS + CENTER,
+    "buero": TOWERS + ["bahnhofsviertel", "stadtbauten", "industrie", "werkviertel", "hafen"],
+}
+
+
+def pack(folder: Path) -> None:
+    atlas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    motifs = []
+    x = y = row = 0
+    entries = json.loads((folder / "liste.json").read_text(encoding="utf-8"))
+    for entry in sorted(entries, key=lambda e: list(KINDS).index(e["art"])):
+        picture = Image.open(folder / entry["datei"]).convert("RGBA")
+        if x + picture.width > SIZE:
+            x, y, row = 0, y + row + GAP, 0
+        if y + picture.height > SIZE:
+            sys.exit(f"atlas full at {entry['datei']}")
+        atlas.paste(picture, (x, y))
+        motifs.append(
+            {
+                "name": Path(entry["datei"]).stem,
+                "kind": KINDS[entry["art"]],
+                "houses": [] if entry["art"] == "tafel" else HOUSES.get(entry["fuer"], []),
+                "rect": [x, y, picture.width, picture.height],
+            }
+        )
+        x += picture.width + GAP
+        row = max(row, picture.height)
+    atlas.save(ATLAS, optimize=True)
+    lines = ",\n".join("\t" + json.dumps(m) for m in motifs)
+    LIST.write_text(f"[\n{lines}\n]\n", encoding="utf-8")
+    print(f"{len(motifs)} signs, {y + row} of {SIZE} rows used")
+
+
+if __name__ == "__main__":
+    pack(Path(sys.argv[1]))
