@@ -58,6 +58,7 @@ static func prepare() -> void:
 		return
 	for role: int in COLORS.size():
 		var mat := StandardMaterial3D.new()
+		mat.resource_name = "erzeugt_%d" % role
 		mat.albedo_color = COLORS[role]
 		mat.roughness = 0.9
 		if role == GLASS:

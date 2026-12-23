@@ -18,6 +18,8 @@ const LOAD_TIMEOUT_MS := 15000
 const DEPTH_EXTRA := 1.2
 ## Arrival this far behind the door, so the camera has room between figure and door.
 const STEP_IN := 1.2
+## City pieces that only touch the apartment this far (m) stay.
+const TOUCH := 0.15
 
 var my_id := ""
 ## House id -> the server's `wohnungen` of that house.
@@ -27,6 +29,10 @@ var house_doors := HouseDoors.new()
 var site := -1
 var address := ""
 var busy := false
+## The city with its buildings ([CityBuildings]).
+var city: Node = null
+## Neighbours switched off because the open apartment reaches into them.
+var _neighbours: InteriorCityShell = null
 var _streamer: InteriorStreamer = null
 var _fade := ColorRect.new()
 var _message := HudToast.new("WohnungHinweis")
@@ -205,13 +211,16 @@ func enter(d: Dictionary, body: Node3D) -> void:
 	_from["welt_rein"] = rein
 	var xf := Transform3D(basis, at - basis * (door_local + Vector3(0, 0.3, 0)))
 	_streamer.hide_building(int(d["site"]), true)
-	_streamer.close(int(d["site"]))
+	for i: int in _streamer.loaded().duplicate():
+		_streamer.close(i)  # their lift shafts and lamps run through all storeys
 	site = _streamer.open_at(model_key, xf)
 	var t_end := Time.get_ticks_msec() + LOAD_TIMEOUT_MS
 	while _streamer.room_of(site) == null and Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame
 	var flat := _streamer.room_of(site)
 	if flat != null:
+		_neighbours = InteriorCityShell.reaching_into(city, xf, flat.model.bounds.grow(-TOUCH))
+		_neighbours.set_shown(false)
 		flat.add_child(FlatDoors.home_leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK))
 		FlatRoomDoors.hang(flat)
 		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
@@ -228,6 +237,9 @@ func leave(body: Node3D) -> void:
 	busy = true
 	await _fade_to(1.0)
 	_streamer.close(site)
+	if _neighbours != null:
+		_neighbours.set_shown(true)
+		_neighbours = null
 	site = -1
 	flat_changed.emit("", Vector2.ZERO)
 	var b_site := int(_from["site"])
