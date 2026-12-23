@@ -27,22 +27,19 @@ func _hold(r: RefCounted, pos: Vector2, dir: Vector2, base: PackedByteArray) -> 
 	r.set("prev", prev)
 
 
-func _drops(pos: Vector2, dir: Vector2, v: float, share: float) -> Array[Vector4]:
+func _drops(pos: Vector2, dir: Vector2, v: float) -> Array[Vector4]:
 	var k := CIRCLE.game_step() / WaveField.STEP
 	var out: Array[Vector4] = []
-	for d: Vector4 in WaveHull.drops(Vector3(pos.x, 0, pos.y), dir, HULL, v, share):
+	for d: Vector4 in WaveHull.drops(Vector3(pos.x, 0, pos.y), dir, HULL, v):
 		out.append(Vector4(d.x / CELL, d.y / CELL, maxf(d.z / CELL, 1.0), d.w * k))
 	return out
 
 
-## (highest, at the stop, 10 s after) for a boat at [param v] m/s; [param sonic] = weaker push
-## near the field's wave speed ([method WaveSources.sonic]).
-func _boat(v: float, sonic: bool) -> Vector3:
+## (highest, at the stop, 10 s after) for a boat at [param v] m/s.
+func _boat(v: float) -> Vector3:
 	var r: RefCounted = CIRCLE.basin()
 	var base: PackedByteArray = (r.get("wet") as PackedByteArray).duplicate()
 	var dt := CIRCLE.game_step()
-	var c := WaveSources.wave_speed(float(WaveField.FULL.y) / float(WaveField.FULL.x))
-	var share := WaveSources.sonic(v, c) if sonic else 1.0
 	var mid := Vector2(CIRCLE.BASIN, CIRCLE.BASIN) * 0.5
 	var top := 0.0
 	var t := 0.0
@@ -51,7 +48,7 @@ func _boat(v: float, sonic: bool) -> Vector3:
 		var pos := mid + Vector2(cos(ang), sin(ang)) * CIRCLE.RADIUS
 		var dir := Vector2(-sin(ang), cos(ang))
 		_hold(r, pos, dir, base)
-		r.call("step", _drops(pos, dir, v, share))
+		r.call("step", _drops(pos, dir, v))
 		top = maxf(top, CIRCLE.peak(r))
 		t += dt
 	r.set("wet", base)
@@ -59,13 +56,12 @@ func _boat(v: float, sonic: bool) -> Vector3:
 	for i: int in int(CIRCLE.REST_SECS / dt):
 		r.call("step")
 	var rest: float = CIRCLE.peak(r)
-	print("WELLEN BOOT v=%.1f sonic=%s hoch=%.3f halt=%.3f ruhe=%.3f" % [v, sonic, top, stop, rest])
+	print("WELLEN BOOT v=%.1f hoch=%.3f halt=%.3f ruhe=%.3f" % [v, top, stop, rest])
 	return Vector3(top, stop, rest)
 
 
 func test_circling_boat_stays_low_and_settles() -> void:
 	for v: float in [1.0, 1.3, 1.6, 3.0]:
-		_boat(v, false)
-		var b := _boat(v, true)
+		var b := _boat(v)
 		assert_true(b.x < 1.0, "boat at %.1f m/s under 1 m" % v)
 		assert_true(b.z < 0.15, "boat at %.1f m/s calm after 10 s" % v)

@@ -42,15 +42,12 @@ static func soft_speed(v: float) -> float:
 
 
 ## Drops (x, z, radius m, strength) of a hull [param hull] at [param pos] heading [param dir]
-## with speed [param v]: pushed water along the keel, a bow wave left and right, the stern dip;
-## all scaled by [param share] ([method WaveSources.sonic]).
-static func drops(
-	pos: Vector3, dir: Vector2, hull: Vector3, v: float, share := 1.0
-) -> Array[Vector4]:
+## with speed [param v]: pushed water along the keel, a bow wave left and right, the stern dip.
+static func drops(pos: Vector3, dir: Vector2, hull: Vector3, v: float) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	var s := soft_speed(v)
 	var beam := hull.y * 0.5
-	var size := sqrt(hull.x * hull.y) * minf(hull.z / 0.6, 1.5) * share
+	var size := sqrt(hull.x * hull.y) * minf(hull.z / 0.6, 1.5)
 	var n := clampi(ceili(hull.x / maxf(hull.y, 0.5)), 2, POINTS)
 	var c := Vector2(pos.x, pos.z)
 	var push := (0.002 + PUSH * s) * size / float(n)
