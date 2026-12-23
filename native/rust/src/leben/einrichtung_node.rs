@@ -3,8 +3,10 @@
 use godot::prelude::*;
 use serde_json::{Value, json};
 
+use super::einpassen;
 use super::einrichtung::{self, Wohnungen};
 use super::moebel_katalog as kat;
+use super::umzug;
 
 fn value(raw: &GString) -> Value {
     serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null)
@@ -105,22 +107,41 @@ impl HomeNative {
     }
 
     /// Ensures `owner` has a furnished apartment (starter Spilunke if new).
-    /// Returns `{"wohnungen": …, "stand": …, "lager": …}` (`lager`: the owner's storage).
+    /// Returns `{"wohnungen", "stand", "lager", "eingelagert", "erstattung"}` (`lager`: the
+    /// owner's storage; the last two: pieces put there and money back because the apartment
+    /// was rebuilt, `einpassen.rs`).
     #[func]
     fn ensure(raw: GString, owner: GString, typ: GString) -> GString {
         let mut w = parse(&raw);
-        let owner = owner.to_string();
-        let stand = einrichtung::sicherstellen(&mut w, &owner, &typ.to_string()).clone();
-        let lager = w.lager.get(&owner).cloned().unwrap_or_default();
-        encode(&json!({"wohnungen": w, "stand": stand, "lager": lager}))
+        let (owner, typ) = (owner.to_string(), typ.to_string());
+        let umbau = einpassen::beim_betreten(&mut w, &owner, &typ);
+        let stand = einrichtung::sicherstellen(&mut w, &owner, &typ).clone();
+        let spieler = super::wohnung_raum::spieler_von(&owner);
+        let lager = w.lager.get(spieler).cloned().unwrap_or_default();
+        let (weg, geld) = umbau.unwrap_or_default();
+        encode(&json!({
+            "wohnungen": w, "stand": stand, "lager": lager,
+            "eingelagert": weg, "erstattung": geld,
+        }))
+    }
+
+    /// Moves the homes of all players to the buildings of today (`umzug.rs`). `data`:
+    /// `{"spieler": {id: {"leben", "ort"}}, "wohnungen", "haeuser": [{"id", "x", "z",
+    /// "plaetze", "raum"}], "gebaeude": [{"haus", "x", "z", "zaehlung"}]}`. Returns
+    /// `{"spieler": {id: {"leben", "heim", "verschoben", "gekauft", "ort", "erstattung"}},
+    /// "wohnungen", "log": [text]}` with only the players something happened to.
+    #[func]
+    fn relocate(data: GString, now: i64) -> GString {
+        encode(&umzug::aus_json(&value(&data), now))
     }
 
     /// Current apartment state of `owner` (starter Spilunke if absent, without mutating).
     #[func]
     fn view(raw: GString, owner: GString, typ: GString) -> GString {
         let mut w = parse(&raw);
-        let stand =
-            einrichtung::sicherstellen(&mut w, &owner.to_string(), &typ.to_string()).clone();
+        let (owner, typ) = (owner.to_string(), typ.to_string());
+        einpassen::beim_betreten(&mut w, &owner, &typ);
+        let stand = einrichtung::sicherstellen(&mut w, &owner, &typ).clone();
         encode(&json!(stand))
     }
 
