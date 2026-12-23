@@ -13,6 +13,7 @@ var plan: StreetPlanData
 var graph: StreetGraph
 var _blocks: Array[BlockFinder.Block] = []
 var _has_blocks := false
+var _cover: StreetCover = null
 
 
 static func begin() -> void:
@@ -43,3 +44,10 @@ func blocks() -> Array[BlockFinder.Block]:
 		_blocks = BlockFinder.find(graph, plan, ground)
 		_has_blocks = true
 	return _blocks
+
+
+## The built street surfaces, for everything that must stay off them.
+func cover() -> StreetCover:
+	if _cover == null:
+		_cover = StreetCover.build(graph, plan)
+	return _cover

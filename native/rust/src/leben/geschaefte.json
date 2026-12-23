@@ -100,6 +100,30 @@
 			]
 		},
 		{
+			"id": "tauchen", "name": "Tauch- & Badeladen", "schild": "TAUCHEN", "oeffnet": 9, "schliesst": 24, "anzahl": 2,
+			"modelle": ["tauch", "bootshaus", "angel", "sport", "laden"],
+			"sortiment": [
+				{"id": "bade_shorts", "art": "kleidung", "name": "Badeshorts", "preis": 30, "teil": ["outfit", "bade_shorts"], "farbe": ["unterteil", 2], "farben": [["jacke", 7]]},
+				{"id": "bade_boardshorts", "art": "kleidung", "name": "Boardshorts", "preis": 35, "teil": ["outfit", "bade_boardshorts"], "farbe": ["unterteil", 6], "farben": [["jacke", 0]]},
+				{"id": "bade_schwimmhose", "art": "kleidung", "name": "Schwimmhose", "preis": 25, "teil": ["outfit", "bade_schwimmhose"], "farbe": ["unterteil", 0], "farben": [["jacke", 2]]},
+				{"id": "bikini_sport", "art": "kleidung", "name": "Sport-Bikini", "preis": 40, "teil": ["outfit", "bikini_sport"], "farbe": ["oberteil", 9], "farben": [["unterteil", 9], ["jacke", 7]]},
+				{"id": "bikini_neckholder", "art": "kleidung", "name": "Neckholder-Bikini", "preis": 40, "teil": ["outfit", "bikini_neckholder"], "farbe": ["oberteil", 5], "farben": [["unterteil", 5], ["jacke", 7]]},
+				{"id": "bikini_tankini", "art": "kleidung", "name": "Tankini", "preis": 45, "teil": ["outfit", "bikini_tankini"], "farbe": ["oberteil", 4], "farben": [["unterteil", 0], ["jacke", 7]]},
+				{"id": "badeanzug_klassisch", "art": "kleidung", "name": "Badeanzug", "preis": 45, "teil": ["outfit", "badeanzug_klassisch"], "farbe": ["oberteil", 9], "farben": [["jacke", 7]]},
+				{"id": "badeanzug_sport", "art": "kleidung", "name": "Sportbadeanzug", "preis": 55, "teil": ["outfit", "badeanzug_sport"], "farbe": ["oberteil", 0], "farben": [["jacke", 6]]},
+				{"id": "badeanzug_streifen", "art": "kleidung", "name": "Ringel-Badeanzug", "preis": 50, "teil": ["outfit", "badeanzug_streifen"], "farbe": ["oberteil", 0], "farben": [["jacke", 7]]},
+				{"id": "uv_shirt", "art": "kleidung", "name": "UV-Shirt mit Shorts", "preis": 50, "teil": ["outfit", "uv_shirt"], "farbe": ["oberteil", 2], "farben": [["unterteil", 0], ["jacke", 7]]},
+				{"id": "neopren_kurz", "art": "kleidung", "name": "Taucheranzug kurz", "preis": 120, "teil": ["outfit", "neopren_kurz"], "farbe": ["oberteil", 0], "farben": [["jacke", 6]]},
+				{"id": "neopren_lang", "art": "kleidung", "name": "Taucheranzug", "preis": 180, "teil": ["outfit", "neopren_lang"], "farbe": ["oberteil", 8], "farben": [["jacke", 2], ["schuhe", 8]]},
+				{"id": "tauchermaske", "art": "kleidung", "name": "Tauchermaske", "preis": 35, "teil": ["accessoire", "tauchermaske"]},
+				{"id": "schnorchel", "art": "kleidung", "name": "Schnorchel", "preis": 20, "teil": ["accessoire", "schnorchel"]},
+				{"id": "flossen", "art": "kleidung", "name": "Flossen", "preis": 45, "teil": ["accessoire", "flossen"]},
+				{"id": "tauchflasche", "art": "kleidung", "name": "Tauchflasche mit Atemregler", "preis": 260, "teil": ["accessoire", "tauchflasche"]},
+				{"id": "tauchlampe", "art": "kleidung", "name": "Taucherlampe", "preis": 75, "teil": ["accessoire", "tauchlampe"]},
+				{"id": "unterwasser_scooter", "art": "kleidung", "name": "Unterwasser-Scooter", "preis": 690, "teil": ["accessoire", "unterwasser_scooter"]}
+			]
+		},
+		{
 			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,
 			"modelle": [],
 			"sortiment": [

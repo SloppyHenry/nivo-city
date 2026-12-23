@@ -101,3 +101,19 @@ draws a cell of `menschen/monitor_atlas_maske.png` directly on their `bildschirm
 `SwimClips` copies them into the library of every body and rewrites the track paths, because each
 body has its own armature name. `SwimMotion` picks the clip from posture, speed and depth. The root
 bone never moves; the game moves the figure, and the water surface lies 0.95 m above the origin.
+`clips/tauchclips.glb` adds `Scooter_Dive`, `Scooter_Surface`, `Scooter_Idle` and `Lamp_Dive` (all loop).
+
+## Swimwear and diving gear of the 3D figures
+
+Swimwear and wetsuits are ordinary bodies (`koerper/koerper_bade_*`, `bikini_*`, `badeanzug_*`,
+`neopren_*`, `uv_shirt`). The diving gear in `tauchen/` is worn as accessories and put on by `DiveGear`:
+
+- `maske_<head>` and `schnorchel_<head>` hang on the head holder without offset. A mask replaces
+  the headwear; with a tank the snorkel gives way to the regulator.
+- `tauchflasche`, `atemregler_<head>` and `flossen` are skinned meshes moved onto the figure's
+  skeleton. The tank replaces accessories on the back, fins hide the `Schuh_*` meshes.
+- `tauchlampe` and `unterwasser_scooter` follow `Fist.R` as described in `tauchen/befestigung.json`.
+  Node `lichtpunkt` carries the beam (-Z forward), `scooter_propeller` turns around its own Z axis.
+- Fins, lamp and scooter only show while swimming and on the editor stage. The scooter also
+  raises the swimming speed (`SCOOTER_SPEED` in `water/swim.rs`); the server allows it only to
+  players who wear one.

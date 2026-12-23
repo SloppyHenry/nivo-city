@@ -49,3 +49,20 @@ fn overlap_needs_a_quarter_square_metre() {
     assert!(!overlaps(&a, &near) && overlaps(&a, &over));
     assert!(overlaps(&a, &inside) && overlaps(&inside, &a));
 }
+
+#[test]
+fn a_stand_moves_to_the_nearest_free_place() {
+    let road = [band([0.0, 0.0], [100.0, 0.0], 10.0)];
+    let house = vec![vec![[40.0, 10.0], [60.0, 10.0], [60.0, 30.0], [40.0, 30.0]]];
+    let stand = [-2.0, -2.0, 4.0, 4.0];
+    let free = [50.0, 60.0];
+    assert_eq!(free_spot(free, 0.0, stand, &road, &house, 20.0), Some(free));
+    for taken in [[50.0, 20.0], [20.0, 3.0]] {
+        let p = free_spot(taken, 30.0, stand, &road, &house, 20.0).unwrap();
+        assert!(is_free(&footprint(p, 30.0, stand), &road, &house));
+    }
+    assert_eq!(
+        free_spot([50.0, 20.0], 0.0, stand, &road, &house, 3.0),
+        None
+    );
+}

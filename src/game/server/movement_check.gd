@@ -23,8 +23,10 @@ static func join(player: PlayerRecord, time: float) -> void:
 ## true if the path to [param pos] in mode [param mode] is plausible; books it then.
 ## [param posture] is the reported one ([SwimRules]): swimmers are slower than runners.
 static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float, posture := 0) -> bool:
+	var tow := DiveGear.tows(player.avatar)
 	var speed := maxf(
-		SwimRules.max_speed(player.mode, player.posture), SwimRules.max_speed(mode, posture)
+		SwimRules.max_speed(player.mode, player.posture, tow),
+		SwimRules.max_speed(mode, posture, tow)
 	)
 	if is_inf(speed):
 		player.budget = MovementRules.SLACK

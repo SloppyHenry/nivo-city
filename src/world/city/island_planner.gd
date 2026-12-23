@@ -55,13 +55,14 @@ static func plan(
 	blocks: Array[BlockFinder.Block],
 	footprints: Dictionary,
 	anchors: Dictionary,
-	avoid: Array[PackedVector2Array]
+	avoid: Array[PackedVector2Array],
+	cover: StreetCover = null
 ) -> Array[GlbPlacement]:
 	var out: Array[GlbPlacement] = []
 	for b: BlockFinder.Block in blocks:
 		if b.island.is_empty():
 			continue
-		var p := place_block(b, footprints, avoid)
+		var p := place_block(b, footprints, avoid, cover)
 		if p == null:
 			continue
 		if anchors.has(p.model):
@@ -75,14 +76,17 @@ static func plan(
 
 ## Best fitting model for an island block; null if none fits.
 static func place_block(
-	b: BlockFinder.Block, footprints: Dictionary, avoid: Array[PackedVector2Array]
+	b: BlockFinder.Block,
+	footprints: Dictionary,
+	avoid: Array[PackedVector2Array],
+	cover: StreetCover = null
 ) -> GlbPlacement:
 	var start := CHAIN.find(b.island)
 	for i: int in range(maxi(start, 0), CHAIN.size()):
 		for model: String in [CHAIN[i], CHAIN[i] + MIRROR_SUFFIX]:
 			if not footprints.has(model) or (footprints[model] as PackedVector2Array).is_empty():
 				continue
-			var p := fit(b, model, footprints[model], avoid)
+			var p := fit(b, model, footprints[model], avoid, cover)
 			if p != null:
 				return p
 	return null
@@ -104,7 +108,11 @@ static func is_mirrored(model: String) -> bool:
 
 ## Placement of [model] with footprint [foot] in block [b]; null if it doesn't fit.
 static func fit(
-	b: BlockFinder.Block, model: String, foot: PackedVector2Array, avoid: Array[PackedVector2Array]
+	b: BlockFinder.Block,
+	model: String,
+	foot: PackedVector2Array,
+	avoid: Array[PackedVector2Array],
+	cover: StreetCover = null
 ) -> GlbPlacement:
 	var best: GlbPlacement = null
 	var best_d := INF
@@ -117,6 +125,8 @@ static func fit(
 			var xf := GlbPlacement.frame(start + e * t, frame[2], e, b.base_height)
 			var world := GlbPlacement.polygon_to_world(xf, foot)
 			var ok := GlbPlacement.outside_area(world, b.polygon) < TOL_AREA
+			if ok and cover != null:
+				ok = not cover.blocks(world, b.base_height)
 			if ok and not GlbPlacement.overlaps(world, avoid):
 				var d := (start + e * t).distance_to(b.tip)
 				if d < best_d:

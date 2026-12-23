@@ -11,6 +11,7 @@ const SIGN_COLORS: Dictionary = {
 	"schallplatten": NeonPalette.NEON_VIOLET,
 	"friseur": NeonPalette.WINDOW_MAGENTA,
 	"tierbedarf": NeonPalette.NEON_GREEN,
+	"tauchen": NeonPalette.NEON_YELLOW,
 }
 ## Blade sign beside the door, across the facade so it reads along the street and does not
 ## cover the model's own lettering: height, distance out, past the door edge (m).

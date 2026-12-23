@@ -239,8 +239,10 @@ with their `x`, `z`); it does not buy (buying happens in the game at the shop, `
 ```
 
 - `art`: `ramen`, `lebensmittel`, `kleidung`, `schallplatten`, `friseur`, `tierbedarf`,
-  `automat`. `offen` is computed from the game clock at the moment of the answer; `oeffnet`
-  equal to `schliesst` means always open, hours may run past midnight.
+  `bar`, `club`, `tauchen`, `automat`. `offen` is computed from the game clock at the moment of
+  the answer; `oeffnet` equal to `schliesst` means always open, hours may run past midnight.
+- Goods with `art` `verzehr` (bars and clubs) are eaten or drunk at once and never appear in
+  `inventar`.
 - `preis` in `arten` is already the server's price (`preis_prozent` applied).
 - `an: false`: the admin has closed the shops; the game refuses purchases.
 - The owner's `leben` (in `zustand` and `leben_geaendert`) carries `laeden` `{an,
