@@ -272,6 +272,9 @@ fn gets_out_on_land_in_reach_else_into_the_water() {
     assert!(w.around().fits(bank.at, bank.yaw), "lies at the bank");
     let (p, land) = exit::spot(&w.water, Some(&w.solids), bank.at, bank.yaw, FIGURE);
     assert!(land && p[1] > 26.0, "{p:?}");
+    // Dry ground starts just out of reach: the shallowest place, not the first one.
+    let depth = |z: f32| w.water.sample(0.0, z).depth();
+    assert!(depth(p[1]) < depth(27.17) - 0.05, "up the bank: {p:?}");
     let (p, land) = exit::spot(&w.water, Some(&w.solids), [0.0, 0.0], 0.0, FIGURE);
     assert!(!land && w.water.sample(p[0], p[1]).wet());
     assert!(distance([0.0, 0.0], 0.0, p) > 0.3, "beside the hull: {p:?}");

@@ -58,6 +58,8 @@ func _run() -> void:
 		await _berth(boats[0])
 		if int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
+		if DisplayServer.get_name() == "headless":
+			await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, boats.slice(1))
 		await _second_player(boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()

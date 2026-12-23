@@ -38,7 +38,8 @@ func setup(p_nr: int, solids: RefCounted) -> void:
 	set_meta(WAVE_META, BoatPhysics.HULL)
 	_model = PlayerCarModel.new()
 	_model.build(self, COLOR, TYPE)
-	_model.brake_light.visible = false
+	for light: Node3D in _model.brake_lights:
+		light.visible = false
 	for plate: Node in _model.scene.find_children("Kennzeichen*", "Label3D", true, false):
 		(plate as Label3D).visible = false
 	_fit_model()

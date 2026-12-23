@@ -73,8 +73,9 @@ func test_neontal_boats_are_ready() -> void:
 	WaterQuery.use_city(WorldGround.load_map(WorldGround.MAP), WorldGround.MIN_RIVER)
 	var core := ServerCore.new()
 	BoatDesk.share(core, map, city.life)
-	assert_true(map.places.size() >= 6)
-	assert_eq(core.boats.count(), map.places.size(), "kein Liegeplatz fällt weg")
+	var berths := MapPlaces.of_kind(map, MapPlaces.BERTH).size()
+	assert_true(berths >= 6)
+	assert_eq(core.boats.count(), berths, "kein Liegeplatz fällt weg")
 	var probe := BoatPhysics.new()
 	probe.use_world(city.life.solids.native())
 	for nr: int in core.boats.count():

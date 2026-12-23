@@ -1,5 +1,5 @@
-//! Where the driver gets out: on land if some is in reach, otherwise into the water beside the
-//! hull; never into a wall and never onto ground too high to climb.
+//! Where the driver gets out: on dry land if some is in reach, else to the shallowest place
+//! at the bank, otherwise into the water beside the hull; never into a wall and never onto ground too high to climb.
 
 use super::{HALF, REACH, V2, world};
 use crate::solid::grid::{Figure, Solids};
@@ -26,6 +26,7 @@ pub fn spot(water: &Scene, solids: Option<&Solids>, at: V2, yaw: f32, f: Figure)
             (q[0] - to[0]).hypot(q[1] - to[1]) < 0.2
         })
     };
+    let mut shallow: Option<(V2, f32)> = None;
     let mut wet = None;
     for i in 0..=((REACH - BESIDE) / 0.35) as usize {
         let d = BESIDE + 0.35 * i as f32;
@@ -34,15 +35,22 @@ pub fn spot(water: &Scene, solids: Option<&Solids>, at: V2, yaw: f32, f: Figure)
             let s = water.sample(p[0], p[1]);
             let from = world(at, yaw, [base[0] + dir[0] * 0.3, base[1] + dir[1] * 0.3]);
             if s.depth() < WET_FEET {
-                if s.bed - level <= CLIMB && open(p, s.bed) && reaches(from, p, s.bed) {
-                    return (p, true);
+                let better = shallow.is_none_or(|(_, d)| s.depth() < d - 0.05);
+                if better && s.bed - level <= CLIMB && open(p, s.bed) && reaches(from, p, s.bed) {
+                    if s.depth() <= 0.0 {
+                        return (p, true);
+                    }
+                    shallow = Some((p, s.depth()));
                 }
             } else if wet.is_none() && (s.level - level).abs() < 0.5 && open(p, level - 1.0) {
                 wet = Some(p);
             }
         }
     }
-    (wet.unwrap_or(at), false)
+    match shallow {
+        Some((p, _)) => (p, true),
+        None => (wet.unwrap_or(at), false),
+    }
 }
 
 /// Directions out of the hull with their starting points: beside the helm first.

@@ -85,16 +85,15 @@ func test_model_decides_keel_and_seat() -> void:
 	var bottom := func() -> float:
 		return scene.position.y + (hull.transform * hull.get_aabb()).position.y
 	assert_almost_eq(bottom.call(), 0.0, 0.01, "Kiel am Ursprung")
+	var anchor := scene.find_child(BoatNode.SEAT_ANCHOR, true, false) as Node3D
+	assert_true(anchor != null, "Modell hat den Sitzanker")
+	var cushion := scene.transform * anchor.position
+	assert_true(boat.seat.is_equal_approx(cushion), "Sitz am Anker: %s" % boat.seat)
+	assert_almost_eq(boat.seat.x, BoatNode.SEAT.x, 0.1, "links wie im alten Modell")
 	hull.position.y -= 0.48
-	var anchor := Node3D.new()
-	anchor.name = BoatNode.SEAT_ANCHOR
-	anchor.position = Vector3(0.48, 0.43, 0.2)
-	scene.add_child(anchor)
 	boat.call("_fit_model")
-	assert_almost_eq(bottom.call(), 0.0, 0.01, "Kiel eines Modells mit Ursprung am Wasser")
-	assert_almost_eq(boat.seat.x, -0.48, 0.01)
-	assert_almost_eq(boat.seat.z, -0.2, 0.01)
-	assert_almost_eq(boat.seat.y, 0.43 + scene.position.y, 0.01, "Sitz geht mit")
+	assert_almost_eq(bottom.call(), 0.0, 0.01, "Kiel, wenn der Ursprung höher liegt")
+	assert_almost_eq(boat.seat.y, cushion.y, 0.01, "Sitz bleibt am Rumpf")
 
 
 ## A parked car beside the berth: E takes whatever is closer to the figure on foot.
