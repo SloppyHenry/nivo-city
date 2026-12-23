@@ -29,8 +29,16 @@ const SPLASH_TOP := 0.35
 const FALL_DROPS := 2
 const FALL_STRENGTH := 0.07
 
+## c² of the step shader (`speed`): waves run sqrt(C2) texels per step.
+const C2 := 0.45
+## A source moving about as fast as the field's waves keeps feeding its own crest (the field has
+## no dispersion that would spread it): near that speed it pushes only this much.
+const SONIC_LEAST := 0.25
+
 ## Full level (more fall drops).
 var full := true
+## Wave speed of the field (m/s) at the last gather.
+var wave_c := 1.0
 ## Bursts waiting for the next step.
 var _bursts: Array[Vector4] = []
 ## Hull slots of the last gather ([method WaveHull.slot] pairs), for the step shader.
@@ -82,6 +90,7 @@ func gather(dt: float, grid: WaveGrid) -> Array[Vector4]:
 	var out: Array[Vector4] = _bursts.duplicate()
 	_bursts.clear()
 	hulls.clear()
+	wave_c = wave_speed(grid.texel())
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
 		if not grid.contains(Vector2(e.pos.x, e.pos.z), -WaveHull.of(e.body).x):
 			continue
@@ -91,6 +100,16 @@ func gather(dt: float, grid: WaveGrid) -> Array[Vector4]:
 			moving(out, e, dt)
 	_falls(out, grid)
 	return out
+
+
+## Speed (m/s) of waves in a field of [param texel] m.
+static func wave_speed(texel: float) -> float:
+	return sqrt(C2) * texel / WaveField.STEP
+
+
+## Share of the push of a source at [param v] m/s in a field whose waves run [param c] m/s.
+static func sonic(v: float, c: float) -> float:
+	return lerpf(SONIC_LEAST, 1.0, smoothstep(0.0, 0.5, absf(v / maxf(c, 0.01) - 1.0)))
 
 
 ## Drops of one body [param e]: pushing water aside while moving, fine rings while standing.
@@ -109,6 +128,7 @@ func moving(out: Array[Vector4], e: WaterOccupants.Entry, dt: float) -> void:
 		if calm <= 0.0:
 			return
 	var r := 0.18 + 0.28 * size
+	calm *= sonic(v, wave_c) if v >= 0.25 else 1.0
 	if v < 0.25:
 		_standing(out, body, pos, r, size * calm, dt)
 		return
@@ -131,7 +151,7 @@ func _hull(out: Array[Vector4], e: WaterOccupants.Entry, dt: float) -> void:
 		var p := e.pos + Vector3(dir.x, 0, dir.y) * hull.x * k
 		_standing(out, e.body, p, hull.y * 0.4, hull.y * 0.5, dt)
 		return
-	out.append_array(WaveHull.drops(e.pos, dir, hull, v))
+	out.append_array(WaveHull.drops(e.pos, dir, hull, v, sonic(v, wave_c)))
 
 
 func _standing(
