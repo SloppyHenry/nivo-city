@@ -9320,10 +9320,10 @@
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/doppellaterne.glb": {
-      "file": "doppellaterne.glb",
+      "file": "export/spiel/doppellaterne.glb",
       "group": "strasse",
-      "sha256": "24e32c284377c3f311f7393f4b934c88f0191e75a8bf67c545187bae8cb27cc3",
-      "source_package": "neonpixel-strassenmoebel"
+      "sha256": "269565036634240b1f7823517f18911a118ad93d8242963cd6eea02297eb9244",
+      "source_package": "neonpixel-laternen"
     },
     "strasse/einmuendung.glb": {
       "file": "einmuendung.glb",
@@ -9386,16 +9386,16 @@
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/laterne_alt.glb": {
-      "file": "laterne_alt.glb",
+      "file": "export/spiel/laterne_alt.glb",
       "group": "strasse",
-      "sha256": "46905dae9929148facd84cdd23769de9968a2435fc1dbd01c82c79d5b8482c6b",
-      "source_package": "neonpixel-strassenmoebel"
+      "sha256": "791772739f3e22563bfb03ab5d1748a78c52ca76e681cc38fe338549dc9173e5",
+      "source_package": "neonpixel-laternen"
     },
     "strasse/laterne_kasten.glb": {
-      "file": "laterne_kasten.glb",
+      "file": "export/spiel/laterne_kasten.glb",
       "group": "strasse",
-      "sha256": "3e80e89e9aceaade09ae22bcf007adfc79fee51b7dcc6abc46487acddea1253d",
-      "source_package": "neonpixel-strassenmoebel"
+      "sha256": "01281a01cf490537d00fed07d418488d28e1e60e071ab894fe07cc11f9b4fb96",
+      "source_package": "neonpixel-laternen"
     },
     "strasse/litfasssaeule.glb": {
       "file": "litfasssaeule.glb",
@@ -9470,10 +9470,10 @@
       "source_package": "neonpixel-strassen"
     },
     "strasse/strassenlaterne.glb": {
-      "file": "strassenlaterne.glb",
+      "file": "export/spiel/strassenlaterne.glb",
       "group": "strasse",
-      "sha256": "bcbf1f5c1e79cfdaaa49abe32e25143d4cad1dcc01cd9425ca5f2aae6c201ff9",
-      "source_package": "neonpixel-strassenmoebel"
+      "sha256": "efe6b3a7049ead4fa39f6f72626c6f8676ac4ca716b1ad5814e3979cf776e408",
+      "source_package": "neonpixel-laternen"
     },
     "strasse/strassenschild.glb": {
       "file": "strassenschild.glb",
