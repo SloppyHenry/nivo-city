@@ -2469,13 +2469,13 @@
     "innen/nachtleben/hand_dose.glb": {
       "file": "hand_dose.glb",
       "group": "innen/nachtleben",
-      "sha256": "14e556145059dd02e5a3421c882df31e0f2a8da1be7b229a3e4afd7f8ef4d48e",
+      "sha256": "2516551b1951067e5c5feede5e12e0c69aedbccb949c389ee3e9734f1dc452af",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_flasche.glb": {
       "file": "hand_flasche.glb",
       "group": "innen/nachtleben",
-      "sha256": "33006a2f1677bedee5f15cefa7174b10dc3c8e621f53faba9bb822a3e72e33ea",
+      "sha256": "eefd69c7b5cd90d2fd75a8ff165ed5266f3d5e951fc9073b86dffab5f23ae4e8",
       "source_package": "neonpixel-nachtleben"
     },
     "innen/nachtleben/hand_gabel.glb": {
@@ -7252,67 +7252,67 @@
     "nachtleben/billardkneipe.glb": {
       "file": "billardkneipe.glb",
       "group": "nachtleben",
-      "sha256": "9b953b6ec553f08bec578e60a0871935ef957cd52d68ac2bd4e18b4f4c8ddaec",
+      "sha256": "1224c9b414afaffdcf3230c9ba7f6143e6e05d07e61b6501ae2b3d1f436a4b9d",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/brauhaus.glb": {
       "file": "brauhaus.glb",
       "group": "nachtleben",
-      "sha256": "706f5c30f6f66d92828bcdf6bf4e2757a61b67988500a659f7b336fe127b5a30",
+      "sha256": "95a9b10a51ec72270e2a79a5cff57117d93801ccf21df37a077fb272796011fe",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/grossraumdisco.glb": {
       "file": "grossraumdisco.glb",
       "group": "nachtleben",
-      "sha256": "fd6c6a7dd36a9418b5f6b78b6e1160f34bf0ed5aa42ee02d808a994477778587",
+      "sha256": "c5f7539b996091283ce35f7657fcca9b998daff646e7df9bdf42ea65727e0cf2",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/irish_pub.glb": {
       "file": "irish_pub.glb",
       "group": "nachtleben",
-      "sha256": "97f9615f7ff550fb85406f382f55e60922fe305240803a1ca332cff044e0240b",
+      "sha256": "63304226f641c1c24168b9f68c5739b8dc4092186643d94547fac27ecb9e4dc9",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_altstadt.glb": {
       "file": "kneipe_altstadt.glb",
       "group": "nachtleben",
-      "sha256": "40ecf7e71ebb30d1af666eef37022d18a0ac2b4bb756021fd3f81859bfeeb029",
+      "sha256": "d7b049cc14345ecb0e54dcc946452ae14dd2ddcbdb588c1bc36709561144c264",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_ecke.glb": {
       "file": "kneipe_ecke.glb",
       "group": "nachtleben",
-      "sha256": "98ecfedbacf69755b5e0bfd2ca3bfe37c17ac03c5f5de08c959970510a473de5",
+      "sha256": "202c184db36f29ce45b32ccfac5533e681f106867f39d49590184e6dfb4c2fde",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/livemusik.glb": {
       "file": "livemusik.glb",
       "group": "nachtleben",
-      "sha256": "da3964354f9c666f748532cf0f777c9f7956575b1c52eb8d79c1ac6b5c0b2a78",
+      "sha256": "4a1e383b103ef93370189de98406034cca1ed842c7f7ed55ac6ace88fd9b1324",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/rooftop_bar.glb": {
       "file": "rooftop_bar.glb",
       "group": "nachtleben",
-      "sha256": "b8b6a5108b896b1838f94ee812519bbbca440a46e2575fea32547a47c57a2206",
+      "sha256": "170f65443c159e389e22fa24c39bb26e7257715010c1b9ade989a848e127dc21",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/shisha_lounge.glb": {
       "file": "shisha_lounge.glb",
       "group": "nachtleben",
-      "sha256": "1c0636f99383538b46e6a2b4f8ca80dddcd65b125c8b7bce845a0174fd2dd0f4",
+      "sha256": "a83eec34061122010a41a78602d5fb8bc3d36b06cc1dffcbf2fe2c5a899bf07d",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/strandbar.glb": {
       "file": "strandbar.glb",
       "group": "nachtleben",
-      "sha256": "5107866b8a37e5dc5663d69536ac8613bb3b503a08471680dae0b90ca61c3e0b",
+      "sha256": "a3fc726e3eee05324e0e8a85e6ef76d124fdb96e6048a3de20143e5492629785",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/techno_club.glb": {
       "file": "techno_club.glb",
       "group": "nachtleben",
-      "sha256": "e601f19fa873c25424d3755d4ab4fc4b9c1f5d2aa8e35c56504f43a3016cdfd2",
+      "sha256": "0b9e67d24e05c8db2188c2afe3ae1c66037cd84fd9011f8322dcb5557d610829",
       "source_package": "neonpixel-nachtleben"
     },
     "nivopixelv2/clips/nachtclips.glb": {
