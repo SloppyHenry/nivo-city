@@ -7279,6 +7279,282 @@
       "sha256": "58a414ea8a9d4b09c40d758f6aab1a1af53acb8f39bcabfa0109638ad5314df9",
       "source_package": "neonpixel-park"
     },
+    "pflanzen/busch_beeren.glb": {
+      "file": "busch_beeren.glb",
+      "group": "pflanzen",
+      "sha256": "1e0a29b358a27e4e2b31eec055d3a3f5288a7806bb433ea063fa8ed4b139e6a5",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_beeren_neon.glb": {
+      "file": "busch_beeren_neon.glb",
+      "group": "pflanzen",
+      "sha256": "45d1515635534b8268155e133657014aa0f740da450b912f2ce5aee69aafb6ff",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_blueten.glb": {
+      "file": "busch_blueten.glb",
+      "group": "pflanzen",
+      "sha256": "0491acb9eaa0960902537cbec5fad5bb2328b772bd40a30c18bf9676701b5011",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_blueten_neon.glb": {
+      "file": "busch_blueten_neon.glb",
+      "group": "pflanzen",
+      "sha256": "2ba1828fffa53a592394349f3bdb9ee4dba77ab8aad1bb90302a3be394d20e75",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_moos.glb": {
+      "file": "busch_moos.glb",
+      "group": "pflanzen",
+      "sha256": "73901691d223b1a59601c074d129cc616a608ef74519832f76562bfd92efe659",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_moos_neon.glb": {
+      "file": "busch_moos_neon.glb",
+      "group": "pflanzen",
+      "sha256": "db34cd5055a5c63cfd702085ef7a952e6558c80489662859be9e6087e37c1296",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_rund.glb": {
+      "file": "busch_rund.glb",
+      "group": "pflanzen",
+      "sha256": "7c168b46850cef47a2795fa5fc40ec3a50c2a6d7af5e4b650ad4769a26325ef7",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/busch_rund_neon.glb": {
+      "file": "busch_rund_neon.glb",
+      "group": "pflanzen",
+      "sha256": "178d8160b274a2153738207354e4dcfe26a4075d31ca269dbcabd1672025648e",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/farn.glb": {
+      "file": "farn.glb",
+      "group": "pflanzen",
+      "sha256": "a6c6ca0ee6393551ee408e092ce696edf85c5824f2328543edfb5fe129dec3ce",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/farn_neon.glb": {
+      "file": "farn_neon.glb",
+      "group": "pflanzen",
+      "sha256": "025508170aa1e428883e1f035dabae10b2e29b28cb442c21d6dab555eadeca8f",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/formschnitt_kugel.glb": {
+      "file": "formschnitt_kugel.glb",
+      "group": "pflanzen",
+      "sha256": "cced67bcfc14e420d628b20aea5b4bb1ef0f4275be47b4d0e5563c69b4c51664",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/formschnitt_kugel_neon.glb": {
+      "file": "formschnitt_kugel_neon.glb",
+      "group": "pflanzen",
+      "sha256": "580d780fc20b431ff7eb57f65e9b4b3ffacfaa9dbc7b2d713ecc82313453e04b",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/grasbueschel.glb": {
+      "file": "grasbueschel.glb",
+      "group": "pflanzen",
+      "sha256": "113372d5622b947db4921dbd818d2270441f363959de70f8f99daba0fba9fa12",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/grasbueschel_neon.glb": {
+      "file": "grasbueschel_neon.glb",
+      "group": "pflanzen",
+      "sha256": "a64cbdd568686c33768802022291a6400a5206e5a8541c1c54c7ed2957559cc8",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/hecke_bluehend.glb": {
+      "file": "hecke_bluehend.glb",
+      "group": "pflanzen",
+      "sha256": "e2d5fb5000e8652f49ef8bef86ae870b3ade64ed360bec1393fa9a81dc1b77cc",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_bluehend_neon.glb": {
+      "file": "hecke_bluehend_neon.glb",
+      "group": "pflanzen",
+      "sha256": "a7454fef8e10804c75a645d1382ac50fdcefc83beeb482d8541c73f0b4ad79ee",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_bogen.glb": {
+      "file": "hecke_bogen.glb",
+      "group": "pflanzen",
+      "sha256": "9d132122862b21fd0c8d5d94c3d9bf5f894bc3b23620b6d2f4544789eeccfac7",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_bogen_neon.glb": {
+      "file": "hecke_bogen_neon.glb",
+      "group": "pflanzen",
+      "sha256": "d35c2821fd9d1ed92fe48b606b915eec1bc3f95e45d5d2beabf790bda49aa773",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_ecke_90.glb": {
+      "file": "hecke_ecke_90.glb",
+      "group": "pflanzen",
+      "sha256": "275972dc5e328b53f79cbc8c4781bab2dfbe02250334da99c3a90d6383dc147f",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_ecke_90_neon.glb": {
+      "file": "hecke_ecke_90_neon.glb",
+      "group": "pflanzen",
+      "sha256": "7072d38f794c3b4eed90f1f31a29361dc53b4dda6f291ea01654e0757368b598",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_endstueck.glb": {
+      "file": "hecke_endstueck.glb",
+      "group": "pflanzen",
+      "sha256": "ad40ecf9b6f9b4481833642c3264ef3cc0038a6b7d0ef13f09ac9982d0ab0275",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_endstueck_neon.glb": {
+      "file": "hecke_endstueck_neon.glb",
+      "group": "pflanzen",
+      "sha256": "bc2b094b80c10ca40818d9787feec1d7ea993b2f9c85071ab3bed0b30c56ec60",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_gerade.glb": {
+      "file": "hecke_gerade.glb",
+      "group": "pflanzen",
+      "sha256": "1e3ec72a5557d1447b8ec3e5483b42f6da97b134d936cf9b3309582668af02fb",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_gerade_neon.glb": {
+      "file": "hecke_gerade_neon.glb",
+      "group": "pflanzen",
+      "sha256": "06774fab7719e74a1d04e63a161f423370c2ff6fa839553c7712cd9d5b29112c",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_hoch.glb": {
+      "file": "hecke_hoch.glb",
+      "group": "pflanzen",
+      "sha256": "5103bdb6d03011ca636fe2149915ddf87d2c9d2e08464327155c5f5eb63c84b9",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_hoch_neon.glb": {
+      "file": "hecke_hoch_neon.glb",
+      "group": "pflanzen",
+      "sha256": "37a1b755f98307698f89a3c66375e583de63ebe3f3b1638c876ae7d737873a66",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_niedrig.glb": {
+      "file": "hecke_niedrig.glb",
+      "group": "pflanzen",
+      "sha256": "374bc0f6913c83ff9a63ff83ccb3f22f6b9bf9c869d7a888095c4663a82460b6",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/hecke_niedrig_neon.glb": {
+      "file": "hecke_niedrig_neon.glb",
+      "group": "pflanzen",
+      "sha256": "be929a12d7fb71299e6d7a22c4348434ddcfcb09f8b9e7527338d3873f8c2445",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/kraeuter_fleck.glb": {
+      "file": "kraeuter_fleck.glb",
+      "group": "pflanzen",
+      "sha256": "a69e40212215a3a20ea0f96445b86901c07e773fc63f8a9afdbf1688cddf3302",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/kraeuter_fleck_neon.glb": {
+      "file": "kraeuter_fleck_neon.glb",
+      "group": "pflanzen",
+      "sha256": "988d2dac170f1f4f96f51cd020d92cc9620c3ae501ec0ecbfbd2bf5b67a1eaae",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/lavendel.glb": {
+      "file": "lavendel.glb",
+      "group": "pflanzen",
+      "sha256": "694a9fdefdad30401f4f85437dcf3b002f4b112639afe35f11fc0dabf9bde031",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/lavendel_neon.glb": {
+      "file": "lavendel_neon.glb",
+      "group": "pflanzen",
+      "sha256": "b1a64c7bb476bc28975785a4b70062550fb7b4983457224c1578158e95873667",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/schilf_rohrkolben.glb": {
+      "file": "schilf_rohrkolben.glb",
+      "group": "pflanzen",
+      "sha256": "4326a7dce1dffa9011eacbfca7f356ba1d5e759f5952f60ba9dc3432cc9492ca",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/schilf_rohrkolben_neon.glb": {
+      "file": "schilf_rohrkolben_neon.glb",
+      "group": "pflanzen",
+      "sha256": "fd3e75817e6c8054cacd12358d9c62b6c9b256062ce83abff30443fbf07943ca",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/seerosen.glb": {
+      "file": "seerosen.glb",
+      "group": "pflanzen",
+      "sha256": "cc9408ac77bbc451e36471a2a71489b1cf2aab0c65a0553796cd0d2e084ee984",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/seerosen_neon.glb": {
+      "file": "seerosen_neon.glb",
+      "group": "pflanzen",
+      "sha256": "e549e6a765dbd24303a4872306a08864d97f8628ea4b74b30e310a3b72e412f8",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/strauch_niedrig.glb": {
+      "file": "strauch_niedrig.glb",
+      "group": "pflanzen",
+      "sha256": "fab4dcbfeb065d126580dcaf4f120f60fb401e2d309f15ec9bb66b0a07d42fcd",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/strauch_niedrig_neon.glb": {
+      "file": "strauch_niedrig_neon.glb",
+      "group": "pflanzen",
+      "sha256": "1c9c0a4af484383742c073ab63ca5242e1c386cf6f30430f10adb570314f0eaa",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/strauch_wild.glb": {
+      "file": "strauch_wild.glb",
+      "group": "pflanzen",
+      "sha256": "b47b4f4c889efdf5ebdab1784faad563dac16d85017c180b39e257ba4b1bd51f",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/strauch_wild_neon.glb": {
+      "file": "strauch_wild_neon.glb",
+      "group": "pflanzen",
+      "sha256": "ea40dedfcc53110d5b762419ec56df02a0031a23bf72d81a002dbb1bf4eb3374",
+      "source_package": "nivocity-props-hecken"
+    },
+    "pflanzen/ufer_schilf.glb": {
+      "file": "ufer_schilf.glb",
+      "group": "pflanzen",
+      "sha256": "1eeb0b23429e1dde9705425377fb78860960c29b280889cfe549a82fcf0a9c7a",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/ufer_schilf_neon.glb": {
+      "file": "ufer_schilf_neon.glb",
+      "group": "pflanzen",
+      "sha256": "d71e50bbdf790ed1190f4d5d798184fbc9c40568be15223291e6fc2019942298",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/wildblumen.glb": {
+      "file": "wildblumen.glb",
+      "group": "pflanzen",
+      "sha256": "f76586614cfd7a184a284a5578e29b8613a8912c16d1223112191e17310da49a",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/wildblumen_neon.glb": {
+      "file": "wildblumen_neon.glb",
+      "group": "pflanzen",
+      "sha256": "15f57e37a670b31d422a0fd07132a4d841e8e8e8c37d9a8e0e29b10540c2b587",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/wildgras_hoch.glb": {
+      "file": "wildgras_hoch.glb",
+      "group": "pflanzen",
+      "sha256": "0623f7cc1a80db4e7a89c6e0be69bb00f0b9b8cf727d769daf73020815430054",
+      "source_package": "nivocity-props-vegetation"
+    },
+    "pflanzen/wildgras_hoch_neon.glb": {
+      "file": "wildgras_hoch_neon.glb",
+      "group": "pflanzen",
+      "sha256": "edc6ec45e23d9d2d31a3c1912275bf4ef921e7a87968f561059aaaeb768a998c",
+      "source_package": "nivocity-props-vegetation"
+    },
     "plaetze/brunnen.glb": {
       "file": "brunnen.glb",
       "group": "plaetze",
@@ -7320,6 +7596,810 @@
       "group": "plaetze",
       "sha256": "be84c0a98c8ef853b385a1fd4fc0701905f0c4f6fdd7931d227196c3a57ecb67",
       "source_package": "neonpixel-plaetze"
+    },
+    "props/ampel.glb": {
+      "file": "ampel.glb",
+      "group": "props",
+      "sha256": "06e17b0980f7dfa0728c1e1460b925fcb961a0f8622ed4bb63994269661d5e8b",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/ampel_neon.glb": {
+      "file": "ampel_neon.glb",
+      "group": "props",
+      "sha256": "2fba64368c47aca243e75dae5487b86ff2dfd1789a000dd527bb55572323181a",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/asthaufen.glb": {
+      "file": "asthaufen.glb",
+      "group": "props",
+      "sha256": "8e32ffd8cf36ae2773c39f2e88c3c74bb33acc911ebd79f2da5c5a35366ef287",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/asthaufen_neon.glb": {
+      "file": "asthaufen_neon.glb",
+      "group": "props",
+      "sha256": "8281f36510a4b1cf1378967edc76010b87d8a9e848343c715042a3138fba1f6d",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/baumbank_rund.glb": {
+      "file": "baumbank_rund.glb",
+      "group": "props",
+      "sha256": "122a400eef0446eabc0483fa2bff46e9095746c14d10ca7f841bbdaa2393630c",
+      "source_package": "nivocity-props-park"
+    },
+    "props/baumbank_rund_neon.glb": {
+      "file": "baumbank_rund_neon.glb",
+      "group": "props",
+      "sha256": "4f29a1bbec1daefb5c804b0099ce2fbcc54f0265171a8d18679e07c53a7b3852",
+      "source_package": "nivocity-props-park"
+    },
+    "props/baumstumpf_moos.glb": {
+      "file": "baumstumpf_moos.glb",
+      "group": "props",
+      "sha256": "a6beda28f1f40dda536b741afd5670ad3fc294b225702613a1102cc037bd9724",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/baumstumpf_moos_neon.glb": {
+      "file": "baumstumpf_moos_neon.glb",
+      "group": "props",
+      "sha256": "4277b5797f03a69947e7ae2e209d9656bc6e8dd61bce53369efe581e20e69ad7",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/baustelle_barke.glb": {
+      "file": "baustelle_barke.glb",
+      "group": "props",
+      "sha256": "3722bb14523918c8ea776f61e25fbd5eeac852d96f17b311d2d9705e0d042df3",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/baustelle_barke_neon.glb": {
+      "file": "baustelle_barke_neon.glb",
+      "group": "props",
+      "sha256": "177b23b8a745e667771c64fd2a7283f2304bb99a0abc4617c87d7e1286e656e5",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/baustelle_pylone.glb": {
+      "file": "baustelle_pylone.glb",
+      "group": "props",
+      "sha256": "9cc6208e9769e3e84b9f1f50015eaf6e22d662b02d1904d3c7f40e7e8f39d19d",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/baustelle_pylone_neon.glb": {
+      "file": "baustelle_pylone_neon.glb",
+      "group": "props",
+      "sha256": "fa6538871f379b4f698103d3421e72de85f1c4f71fadb4b64fd609d380012a1f",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/bauzaun_modul.glb": {
+      "file": "bauzaun_modul.glb",
+      "group": "props",
+      "sha256": "273139d3b907fd9d19bf3a901854bc0f69bd33eb8ab732cf3375ac5aade31170",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/bauzaun_modul_neon.glb": {
+      "file": "bauzaun_modul_neon.glb",
+      "group": "props",
+      "sha256": "7b3d8c6343f95730d994cc895bcc4e3f42363d17ae344ab87cdd618c47770c71",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/bootsanleger.glb": {
+      "file": "bootsanleger.glb",
+      "group": "props",
+      "sha256": "8f5666b06fabe1e254e18ed839c228765528bb6c22185e2f303429c578b73b82",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/bootsanleger_neon.glb": {
+      "file": "bootsanleger_neon.glb",
+      "group": "props",
+      "sha256": "a83df6af33d543e7afbe04c24276a07eb8bf427b248bd1f1856e95851237caf0",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/briefkasten.glb": {
+      "file": "briefkasten.glb",
+      "group": "props",
+      "sha256": "d68c4d60e1e16011e97ca841365b7e1edf5110b6feae25c5ea35543479e66681",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/briefkasten_neon.glb": {
+      "file": "briefkasten_neon.glb",
+      "group": "props",
+      "sha256": "bf8679e51f9120c563a1eae5997f45d439fa4c056ec8e06743366b60261bf55e",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/bushaltestelle.glb": {
+      "file": "bushaltestelle.glb",
+      "group": "props",
+      "sha256": "c18527c276bce7c3132e15392459ae04aea615c2d2a0169257c35ec021ad9132",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/bushaltestelle_neon.glb": {
+      "file": "bushaltestelle_neon.glb",
+      "group": "props",
+      "sha256": "729b9b93c868e7c30a414e7438c03096e2fabed0f7aec2058c7f5db97f6272f9",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/e_ladesaeule.glb": {
+      "file": "e_ladesaeule.glb",
+      "group": "props",
+      "sha256": "75152d48b09506880bcc810123f5b1af854f2cccfac72b46fc116a35afc8e14d",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/e_ladesaeule_neon.glb": {
+      "file": "e_ladesaeule_neon.glb",
+      "group": "props",
+      "sha256": "ca459b27ec688186690a16aa69de3e9f8aa530b7ec4c94ec35a4da9e8d30b8cf",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/enten_gruppe.glb": {
+      "file": "enten_gruppe.glb",
+      "group": "props",
+      "sha256": "a3599826ade06fb41f24ea49a1c16828b06bd3c8fcecd60e78a95cadd3b0eaf6",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/enten_gruppe_neon.glb": {
+      "file": "enten_gruppe_neon.glb",
+      "group": "props",
+      "sha256": "adb46f2bed94d8a8993e7c3a4d35c886785688d9294d9ba128bfa2479e5121f8",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/fahrradstaender_besetzt.glb": {
+      "file": "fahrradstaender_besetzt.glb",
+      "group": "props",
+      "sha256": "a3973f78951531b433f3a922c734ac96590b824a1094fc6bc7ba561dc8e51dc2",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/fahrradstaender_besetzt_neon.glb": {
+      "file": "fahrradstaender_besetzt_neon.glb",
+      "group": "props",
+      "sha256": "136fa2ad35809d49d86a76489499a51a07a8dab4c780e73ab0fb2a40a76b9ad3",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/fahrradstaender_leer.glb": {
+      "file": "fahrradstaender_leer.glb",
+      "group": "props",
+      "sha256": "f831c423b8528cd2de5685fc8fb0bfb3f6d6d4fa4e06143cca0f50ed129256d5",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/fahrradstaender_leer_neon.glb": {
+      "file": "fahrradstaender_leer_neon.glb",
+      "group": "props",
+      "sha256": "3781660367cc771f02de0360691da8bffcc11e60c7c3fd8ead57dfa9dd4e1e8c",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/fels_gross.glb": {
+      "file": "fels_gross.glb",
+      "group": "props",
+      "sha256": "5aef8c6d4666a4ed7cd81ae6bfac9500092a24690e9731a492c078f2067a74d1",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/fels_gross_neon.glb": {
+      "file": "fels_gross_neon.glb",
+      "group": "props",
+      "sha256": "570dc75cb1f25eae7062cd34c25d67facf9f6098a7f03dc79dc13c20ad0feaf3",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/felsengruppe.glb": {
+      "file": "felsengruppe.glb",
+      "group": "props",
+      "sha256": "0f8f46bc3e2f72ee3c1443e84c8d102fcdd8e781e296069c84339748265eeb08",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/felsengruppe_neon.glb": {
+      "file": "felsengruppe_neon.glb",
+      "group": "props",
+      "sha256": "f7390820272b5c636a33cdba4fac410e18ab2f95b5ae615b686f0589a5e3e30c",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/felskante.glb": {
+      "file": "felskante.glb",
+      "group": "props",
+      "sha256": "4e835d3aabd5d07115b5a6a15612b88fdb1c7bdf9fc18e101e35298979111d72",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/felskante_neon.glb": {
+      "file": "felskante_neon.glb",
+      "group": "props",
+      "sha256": "b3cefb75fb28109880e694a3367efa5c6b7e8b394d19e8ef2aa0f35f8721c807",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/gartenlaube.glb": {
+      "file": "gartenlaube.glb",
+      "group": "props",
+      "sha256": "eb29aebeda32ec9ebd3f53c86bad58ee60ca2474967e0e209aa7324044b359e4",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/gartenlaube_neon.glb": {
+      "file": "gartenlaube_neon.glb",
+      "group": "props",
+      "sha256": "a4dd52ac1ae4b167087234b9788cca15a468bc76637d5166dd7a323f5787d627",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/gewaechshaus.glb": {
+      "file": "gewaechshaus.glb",
+      "group": "props",
+      "sha256": "22c9408bd3c812d99a7070e0a15b3db7edc3831968c8c777c42296ae8a2d4783",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/gewaechshaus_neon.glb": {
+      "file": "gewaechshaus_neon.glb",
+      "group": "props",
+      "sha256": "fd16d152560c3f404050ae55c3bfad2ce24746c948e6d62405a587714a949c15",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/hochbeet_gemuese.glb": {
+      "file": "hochbeet_gemuese.glb",
+      "group": "props",
+      "sha256": "aa5f476e13180bf05eda2aa9c8e6342d038c53c3ecf61e4c1c5c4909f6aa78bb",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/hochbeet_gemuese_neon.glb": {
+      "file": "hochbeet_gemuese_neon.glb",
+      "group": "props",
+      "sha256": "b8da50e2ebf572d44d5516df8aa8fb8943f78fb8f982d374cf6b64c00a0a5614",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/hochsitz.glb": {
+      "file": "hochsitz.glb",
+      "group": "props",
+      "sha256": "7698f2555d369d4ea9c96045d8e8f1ed58b3f1be367681ef96ed97c02378e93a",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/hochsitz_neon.glb": {
+      "file": "hochsitz_neon.glb",
+      "group": "props",
+      "sha256": "12dbb29434cb42d1e690afa364a8572c27b8b5e55fabf329aee338ada1ab7991",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/holzstapel_dach.glb": {
+      "file": "holzstapel_dach.glb",
+      "group": "props",
+      "sha256": "d1f038c4aa5a5f5e8229ff5b4603d2b6241e2847601fc4b713dd5d66c2b0980b",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/holzstapel_dach_neon.glb": {
+      "file": "holzstapel_dach_neon.glb",
+      "group": "props",
+      "sha256": "b9a1fb1c216fbda7aa0333052b57b8504551883cc15757a51d1774f6925257fe",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/holzsteg.glb": {
+      "file": "holzsteg.glb",
+      "group": "props",
+      "sha256": "4dc1b05f11e7c738d941289f5b51f2d4df4950887e74662923ee0552b94eb03a",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/holzsteg_neon.glb": {
+      "file": "holzsteg_neon.glb",
+      "group": "props",
+      "sha256": "948b1e6a17dd15aa5e766a193c334c2b2f2e78b88e41997a25345355b0e2f336",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/hydrant.glb": {
+      "file": "hydrant.glb",
+      "group": "props",
+      "sha256": "55bb192170d546dcd80ca60fa651baf45def083d9a1b682aa792125a9640bb01",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/hydrant_neon.glb": {
+      "file": "hydrant_neon.glb",
+      "group": "props",
+      "sha256": "18fe2cf53364ab271d22d1105938f7f74db26f45e956316248a845a5d0b23e11",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/infotafel_park.glb": {
+      "file": "infotafel_park.glb",
+      "group": "props",
+      "sha256": "3fa2c62de5a04d1738ca78bbb165cd3cbe58ee51da3ab81ae60da164976055ef",
+      "source_package": "nivocity-props-park"
+    },
+    "props/infotafel_park_neon.glb": {
+      "file": "infotafel_park_neon.glb",
+      "group": "props",
+      "sha256": "de2ef4edb6626c1544a4ec611c5ba5b0ec7ba716e758c52a7fa6316ad78d460e",
+      "source_package": "nivocity-props-park"
+    },
+    "props/kiesel_fleck.glb": {
+      "file": "kiesel_fleck.glb",
+      "group": "props",
+      "sha256": "fac0849f108b02b0f855ff9cf2eb6e5bdc1072313c387f78e60ab422fcff60fc",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/kiesel_fleck_neon.glb": {
+      "file": "kiesel_fleck_neon.glb",
+      "group": "props",
+      "sha256": "bda8762613065748bf87cfd01e368788a5604e1cc35fb38969e3f5a513fa38bd",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/lattenzaun_gerade.glb": {
+      "file": "lattenzaun_gerade.glb",
+      "group": "props",
+      "sha256": "9be66857c873a8371b2775eaa395585dc1883098b2fe7faf592de196a9544569",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/lattenzaun_gerade_neon.glb": {
+      "file": "lattenzaun_gerade_neon.glb",
+      "group": "props",
+      "sha256": "bc2abe16a7f0282b337f710387eb09de83cbf9b6fb6d92c79e3a4ad1b055f964",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/lattenzaun_tor.glb": {
+      "file": "lattenzaun_tor.glb",
+      "group": "props",
+      "sha256": "d722371ecef233d2b9174145c2a29685397c964cf69dd49380b94975b66caf7e",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/lattenzaun_tor_neon.glb": {
+      "file": "lattenzaun_tor_neon.glb",
+      "group": "props",
+      "sha256": "de605f69d7d182bdcf47f2993fe8bc4be581c58f487b0cc7d83f6a2b0b377cd0",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/litfasssaeule.glb": {
+      "file": "litfasssaeule.glb",
+      "group": "props",
+      "sha256": "c0d7ced0ea19558022ac53fdde310da4d02d38c6186ab177f8e120abf5afa0fa",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/litfasssaeule_neon.glb": {
+      "file": "litfasssaeule_neon.glb",
+      "group": "props",
+      "sha256": "b657befb4a1c270eb714744c5f348c7a67a13692ad6af131b7e68e13739df331",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/metallzaun_gerade.glb": {
+      "file": "metallzaun_gerade.glb",
+      "group": "props",
+      "sha256": "74f07ca59cff834ef5599e37fdc055fe2e98a46ff45a2f30062b68cfa12310fa",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/metallzaun_gerade_neon.glb": {
+      "file": "metallzaun_gerade_neon.glb",
+      "group": "props",
+      "sha256": "80b64b7ebbf2ac358c151a63c967da3286d5145857ca8d24a10d8d04bfb2dc5f",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/moos_erdhuegel.glb": {
+      "file": "moos_erdhuegel.glb",
+      "group": "props",
+      "sha256": "a9d8cbe8ca5a84e08a6c400ae73afb432c7de218f0445891a7a108ce658755c8",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/moos_erdhuegel_neon.glb": {
+      "file": "moos_erdhuegel_neon.glb",
+      "group": "props",
+      "sha256": "8b50aaa5df643c9ae4e45eb16ecb1b5d9271556ee4595aa0662575ad40ff2a5d",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/moosfelsen.glb": {
+      "file": "moosfelsen.glb",
+      "group": "props",
+      "sha256": "a980e92b4f5fab6ce26c3937c495de94a00c6eb4fdf4b83a5aa42da63824b0a0",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/moosfelsen_neon.glb": {
+      "file": "moosfelsen_neon.glb",
+      "group": "props",
+      "sha256": "cf532d1ad3f265f92d4bf670169d5c51ac1ee0feec500c20b13424eff46770c2",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/muelleimer_stadt.glb": {
+      "file": "muelleimer_stadt.glb",
+      "group": "props",
+      "sha256": "97d701bae940cffb49405808c126e47056b791618ac106f5de435b0dd4663396",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/muelleimer_stadt_neon.glb": {
+      "file": "muelleimer_stadt_neon.glb",
+      "group": "props",
+      "sha256": "de275d72dd0771b7b77e14254cbb2400806b5660ceffdfecad235c73faaf0a95",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/naturzaun.glb": {
+      "file": "naturzaun.glb",
+      "group": "props",
+      "sha256": "4cc55207d5f6d5ba6c80bba81185da99b86ee90209b6fa2da6b619826aafff03",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/naturzaun_neon.glb": {
+      "file": "naturzaun_neon.glb",
+      "group": "props",
+      "sha256": "4179c60d551e5c49a13095315d5a82d95c00e914d10afc92146db9dcc4086882",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/parkbank_klassisch.glb": {
+      "file": "parkbank_klassisch.glb",
+      "group": "props",
+      "sha256": "901e623908993d8f8f880f49a55f052b9478a5c59cd04002f558236a3fde7dd0",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parkbank_klassisch_neon.glb": {
+      "file": "parkbank_klassisch_neon.glb",
+      "group": "props",
+      "sha256": "c516b312008e5368f76cae0f431dd169f33a53c4d6f0a749656a9bf93db719fc",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parkbank_modern.glb": {
+      "file": "parkbank_modern.glb",
+      "group": "props",
+      "sha256": "1210270f264685d944ea3522caef0c6ea644b4da5ef411354815a8d07f8c850d",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parkbank_modern_neon.glb": {
+      "file": "parkbank_modern_neon.glb",
+      "group": "props",
+      "sha256": "1351d2b74871e3427f594305e211cdb5f9c28b474456fe1c5aafc31072da2f69",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parkbruecke.glb": {
+      "file": "parkbruecke.glb",
+      "group": "props",
+      "sha256": "3cad5b977f4e471b693e6c30612b54724126d31aac6e3b02fed347150ce32252",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/parkbruecke_neon.glb": {
+      "file": "parkbruecke_neon.glb",
+      "group": "props",
+      "sha256": "8bef312a0c38c8ebd15b2870141c770799a976fa955d42ef5dee7950949822b4",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/parklaterne.glb": {
+      "file": "parklaterne.glb",
+      "group": "props",
+      "sha256": "4f754b7e355f9ddb6d8cd70695b343bec48fc1e0dd1717a798a728310ef1464c",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parklaterne_neon.glb": {
+      "file": "parklaterne_neon.glb",
+      "group": "props",
+      "sha256": "ade8942fe177bac2247d00e987c93e0fcf0ee97e0a82ed6b7e8b71351d324a3b",
+      "source_package": "nivocity-props-park"
+    },
+    "props/parkscheinautomat.glb": {
+      "file": "parkscheinautomat.glb",
+      "group": "props",
+      "sha256": "48759fbeeffd3aefec0d0939987c24381488c1c30b2b6fb0baf499ab09a1840c",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/parkscheinautomat_neon.glb": {
+      "file": "parkscheinautomat_neon.glb",
+      "group": "props",
+      "sha256": "2a9c282f689e052a6bbb5bf2cb8682d3a8b7ba9947062b3a0e95aa818f03b02a",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/pavillon.glb": {
+      "file": "pavillon.glb",
+      "group": "props",
+      "sha256": "a0b15a15f0e752855881a26e2dc43fd3534b12af1c8162b6fc816363581a1dec",
+      "source_package": "nivocity-props-park"
+    },
+    "props/pavillon_neon.glb": {
+      "file": "pavillon_neon.glb",
+      "group": "props",
+      "sha256": "aed15b635e88049a2923ef04452e95c8227048f7f2206d11e28cc7261bc7a9a0",
+      "source_package": "nivocity-props-park"
+    },
+    "props/pergola_modul.glb": {
+      "file": "pergola_modul.glb",
+      "group": "props",
+      "sha256": "015f34311d8ca0845bdb28e9ed278da0504f8e42e243fa49fa3e9e2b63d97f90",
+      "source_package": "nivocity-props-park"
+    },
+    "props/pergola_modul_neon.glb": {
+      "file": "pergola_modul_neon.glb",
+      "group": "props",
+      "sha256": "acbb81f968b70c3a51f02fec4f4cc45f8b109c9cf428ad0f6e7052ffab875999",
+      "source_package": "nivocity-props-park"
+    },
+    "props/picknicktisch.glb": {
+      "file": "picknicktisch.glb",
+      "group": "props",
+      "sha256": "5a3edae67893dc3d4e1474f85c06ee7175653fd96be1e242e0816b663d870bec",
+      "source_package": "nivocity-props-park"
+    },
+    "props/picknicktisch_neon.glb": {
+      "file": "picknicktisch_neon.glb",
+      "group": "props",
+      "sha256": "ed9c056ed3186b491f31d068d0fe38b724d924f9e4e983b78c9d39b398776354",
+      "source_package": "nivocity-props-park"
+    },
+    "props/pilzgruppe.glb": {
+      "file": "pilzgruppe.glb",
+      "group": "props",
+      "sha256": "65d6058788884b82da88e8c79f87ac66efd9fc08d01f84a00cece6a2fdd0772d",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/pilzgruppe_neon.glb": {
+      "file": "pilzgruppe_neon.glb",
+      "group": "props",
+      "sha256": "4c6185cadf95a33473e4e68abb654ffa6c4a1deb6f6914be4f31c46234aed348",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/poller_leuchte.glb": {
+      "file": "poller_leuchte.glb",
+      "group": "props",
+      "sha256": "5194a7f53378d6b4ca63b4b536e5ade46d77b886600dd88033608b6cb6422330",
+      "source_package": "nivocity-props-park"
+    },
+    "props/poller_leuchte_neon.glb": {
+      "file": "poller_leuchte_neon.glb",
+      "group": "props",
+      "sha256": "87f189d2306ff4f35d61c2043067b174b63fb9b985d33a6baceb0d45b2101c24",
+      "source_package": "nivocity-props-park"
+    },
+    "props/poller_metall.glb": {
+      "file": "poller_metall.glb",
+      "group": "props",
+      "sha256": "b0f26deed5aee9df9f757d0b9d4a406212003a38b5d4539f56889c04eb0bb4a5",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/poller_metall_neon.glb": {
+      "file": "poller_metall_neon.glb",
+      "group": "props",
+      "sha256": "8a306b7bb098c2c59561a0cba8f0d67d72129f8c780c43d69a3d93a1fc0b6536",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/poller_stein.glb": {
+      "file": "poller_stein.glb",
+      "group": "props",
+      "sha256": "9b5a2910a5b0a2cfcb7c1d66c838e461aa17ba07f74aac7c7a52be96b2875af3",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/poller_stein_neon.glb": {
+      "file": "poller_stein_neon.glb",
+      "group": "props",
+      "sha256": "043e46f7621b26d3c876292cf34931ebc5afe5a7f8f9ee81e05ea9e3177fc6c6",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/regentonne.glb": {
+      "file": "regentonne.glb",
+      "group": "props",
+      "sha256": "ce52b66fc35385c015544fa4dad82550f462d30cdb2fc00f3fbbe405a2fe5adb",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/regentonne_neon.glb": {
+      "file": "regentonne_neon.glb",
+      "group": "props",
+      "sha256": "84b4dc386ecd8a8da63c69e82350a0ab0a4cef971f60a40a9ab4e0dc9af386fb",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/ruderboot.glb": {
+      "file": "ruderboot.glb",
+      "group": "props",
+      "sha256": "a3c9e10d72a16d7f23aab5e0a2cb920e30811060a58195ae715662fadb8598f6",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ruderboot_neon.glb": {
+      "file": "ruderboot_neon.glb",
+      "group": "props",
+      "sha256": "b06fdd6546505e19384455d4565f9578d5f1ea3d0b15f6014685a88e0b5c80eb",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/sandkasten.glb": {
+      "file": "sandkasten.glb",
+      "group": "props",
+      "sha256": "9c566260a4d298f764c0c38aef13dbcd8296cc570ecbfca3daefd40d1184ffe1",
+      "source_package": "nivocity-props-park"
+    },
+    "props/sandkasten_neon.glb": {
+      "file": "sandkasten_neon.glb",
+      "group": "props",
+      "sha256": "d7fbc8f9f603ba9bcc22a870feeda0e9bb7adc02d0bd97eb918c8d88d407b57a",
+      "source_package": "nivocity-props-park"
+    },
+    "props/springbrunnen.glb": {
+      "file": "springbrunnen.glb",
+      "group": "props",
+      "sha256": "e73ec11fcab47bc6b92b1eafac8154f7124fc383dca5d063c9cd885d2779af65",
+      "source_package": "nivocity-props-park"
+    },
+    "props/springbrunnen_neon.glb": {
+      "file": "springbrunnen_neon.glb",
+      "group": "props",
+      "sha256": "5a95b258bd62a8ab676d7616187e367446f3887be493fa9c400624a3600c372a",
+      "source_package": "nivocity-props-park"
+    },
+    "props/stamm_hohl.glb": {
+      "file": "stamm_hohl.glb",
+      "group": "props",
+      "sha256": "4e95477bb6ec315ef7a452abd42fd63e909f9bcf7afcf486f391c8ebd27f4e38",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stamm_hohl_neon.glb": {
+      "file": "stamm_hohl_neon.glb",
+      "group": "props",
+      "sha256": "728d760c598a10e5f34c9cd94df26ba5143598b23adae014f04306ad5e4f0243",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stamm_umgefallen.glb": {
+      "file": "stamm_umgefallen.glb",
+      "group": "props",
+      "sha256": "63fc13df592b5e9e8b9c5e4a780a57aa7446a534ac88e91304555908827dacc0",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stamm_umgefallen_neon.glb": {
+      "file": "stamm_umgefallen_neon.glb",
+      "group": "props",
+      "sha256": "357ef4bc49e731aedbd5d269b233bb5256ac7b8b14df4a4ebc569a9106b5992d",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stein_mittel.glb": {
+      "file": "stein_mittel.glb",
+      "group": "props",
+      "sha256": "a39f8f09f41733b1f473718ab95112c8b3e040de7ec893b05b32bb31d657e42f",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stein_mittel_neon.glb": {
+      "file": "stein_mittel_neon.glb",
+      "group": "props",
+      "sha256": "a06e70bfe1c2ba13d43f86a8a5e9d02cc84b13a4e4ee33800321f81e23dc122c",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stein_wegsegment.glb": {
+      "file": "stein_wegsegment.glb",
+      "group": "props",
+      "sha256": "3551a5ee2a8e5f4171737b90e66ddd0f8c66dd2b71115f8691ac78a39ed228db",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/stein_wegsegment_neon.glb": {
+      "file": "stein_wegsegment_neon.glb",
+      "group": "props",
+      "sha256": "4f45bb9f2fb69c9288ee7be95a50dacf28f054f984e5f1eeeed8aa8851de4be0",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/steinmauer_gerade.glb": {
+      "file": "steinmauer_gerade.glb",
+      "group": "props",
+      "sha256": "2b2d1876794b7abbab6f8fa935e5dc5a552bb69e0521e22f9f0c9b5986e38451",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/steinmauer_gerade_neon.glb": {
+      "file": "steinmauer_gerade_neon.glb",
+      "group": "props",
+      "sha256": "df0c34f290f230cc8bbfde60fe7e084ad3473a112bd9e08d36ec62680a7964d8",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/strohballen_rund.glb": {
+      "file": "strohballen_rund.glb",
+      "group": "props",
+      "sha256": "7ac7984fd1cefa7dc4d12d93809119dc955f0be4ff90a8c7fec2d13d0e674844",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/strohballen_rund_neon.glb": {
+      "file": "strohballen_rund_neon.glb",
+      "group": "props",
+      "sha256": "d2f833c6e4afbdae70207f104ecca9057b0ae102d8a11993e018c8541f6beb49",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/stromkasten.glb": {
+      "file": "stromkasten.glb",
+      "group": "props",
+      "sha256": "38fb85b6d2925ee5df0af6573afb22765156a2e8ad851dda2f570a2a9f80057b",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/stromkasten_neon.glb": {
+      "file": "stromkasten_neon.glb",
+      "group": "props",
+      "sha256": "c7593c5e63e0227ba5721aeff101449c22e671ec7e8c600510acc7c21c98a5ee",
+      "source_package": "nivocity-props-strasse"
+    },
+    "props/tischtennisplatte.glb": {
+      "file": "tischtennisplatte.glb",
+      "group": "props",
+      "sha256": "dcab30d9fc263f3b92b1d8a904dd01db10ae3ca3c908561fdbb2dec4ca0d098e",
+      "source_package": "nivocity-props-park"
+    },
+    "props/tischtennisplatte_neon.glb": {
+      "file": "tischtennisplatte_neon.glb",
+      "group": "props",
+      "sha256": "457feda5327e7a1e9e4f67a1589df9aba84e2fdd3427c2e0fe24473eea8db2d2",
+      "source_package": "nivocity-props-park"
+    },
+    "props/trinkbrunnen.glb": {
+      "file": "trinkbrunnen.glb",
+      "group": "props",
+      "sha256": "07ca02d4ddc6f6077bd63f675d86bea5fd20abd42c0bab8bdef60d49b516b944",
+      "source_package": "nivocity-props-park"
+    },
+    "props/trinkbrunnen_neon.glb": {
+      "file": "trinkbrunnen_neon.glb",
+      "group": "props",
+      "sha256": "76fa36342fb176bbc8f1ff63628bdf58ae25fb1e5d442cecd5f41c63804bcc86",
+      "source_package": "nivocity-props-park"
+    },
+    "props/tritt_holzscheiben.glb": {
+      "file": "tritt_holzscheiben.glb",
+      "group": "props",
+      "sha256": "e3cf3697a0552937ae5dcf66453d1369a3f3250b3fc23ec96fd3dbf7e1a6e65e",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/tritt_holzscheiben_neon.glb": {
+      "file": "tritt_holzscheiben_neon.glb",
+      "group": "props",
+      "sha256": "b5cc84880d04f63fa44bfaa2bf4339828a50b5dd76e5f4d7836328cf21eee807",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/trittsteine_flach.glb": {
+      "file": "trittsteine_flach.glb",
+      "group": "props",
+      "sha256": "c1b39df29410a8c2d22ebdb2ce98ebd8ccaba633d9419d0b16fe5cf82d890621",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/trittsteine_flach_neon.glb": {
+      "file": "trittsteine_flach_neon.glb",
+      "group": "props",
+      "sha256": "fad91225e5f0606d004965f255fee2b60978938d5bc38a32d70b497927f8267c",
+      "source_package": "nivocity-props-steine"
+    },
+    "props/ufergelaender.glb": {
+      "file": "ufergelaender.glb",
+      "group": "props",
+      "sha256": "1f80cbf9aa2b75eed49583bbce4591e56b2b83e155b089359c9a4126a8d2984d",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufergelaender_neon.glb": {
+      "file": "ufergelaender_neon.glb",
+      "group": "props",
+      "sha256": "a08d36fd82bf41436b594443e736cd1be6bb11beaa933ce296603094c08b5a81",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_ecke.glb": {
+      "file": "ufermauer_ecke.glb",
+      "group": "props",
+      "sha256": "d7a0ed1ba1b719ea443e07c3c5a21a164cf961fa9c702453cb622b0055010e35",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_ecke_neon.glb": {
+      "file": "ufermauer_ecke_neon.glb",
+      "group": "props",
+      "sha256": "09d99f3160556c3d9c1055be0b32ac3026dd609228c2410167377f9c83237f3d",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_gerade.glb": {
+      "file": "ufermauer_gerade.glb",
+      "group": "props",
+      "sha256": "efa463dd215e82f1d3a0f4bc6dde99afc9588f5d3e33c6c7ec5c2d56c56281c0",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_gerade_neon.glb": {
+      "file": "ufermauer_gerade_neon.glb",
+      "group": "props",
+      "sha256": "74a9335d2e0d9bbbcce20bbc4bfb5199933a06783be5659e6915cc6846dfb466",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_treppe.glb": {
+      "file": "ufermauer_treppe.glb",
+      "group": "props",
+      "sha256": "3ab9a7cf4d29d1265b5ade472ff6700b13339ca9fac14dddeff9f28ceb6184eb",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/ufermauer_treppe_neon.glb": {
+      "file": "ufermauer_treppe_neon.glb",
+      "group": "props",
+      "sha256": "6d2a628b626c506dac41dc24a42278786d2a6b23362d86633670192df96be3b1",
+      "source_package": "nivocity-props-wasser"
+    },
+    "props/waeschespinne.glb": {
+      "file": "waeschespinne.glb",
+      "group": "props",
+      "sha256": "995317d6cf9f6501f498d032b79c4f0267dc30470b99bb710761c30db39b3526",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/waeschespinne_neon.glb": {
+      "file": "waeschespinne_neon.glb",
+      "group": "props",
+      "sha256": "9afe2a1de492f9aa2b46bb0fb0c50acff9a88fe008b68ebd45ef36c2f6ddde7f",
+      "source_package": "nivocity-props-stadtrand"
+    },
+    "props/wegweiser_park.glb": {
+      "file": "wegweiser_park.glb",
+      "group": "props",
+      "sha256": "97a13268e71d8305dd40315922f13e06852333bc24e296c4d419a8dacfadbf5a",
+      "source_package": "nivocity-props-park"
+    },
+    "props/wegweiser_park_neon.glb": {
+      "file": "wegweiser_park_neon.glb",
+      "group": "props",
+      "sha256": "fa1a5035485a8a2700e52b13fb61283ccb5fde085e8f9182bda7d6f80753444d",
+      "source_package": "nivocity-props-park"
     },
     "slums/budenzeile.glb": {
       "file": "budenzeile.glb",
