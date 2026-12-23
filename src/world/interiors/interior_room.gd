@@ -167,6 +167,11 @@ func floor_node() -> Node3D:
 	return _floor_node
 
 
+## Holds the ceiling of an apartment (null without a floor).
+func ceiling_node() -> Node3D:
+	return _ceiling_node
+
+
 ## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)
 ## and past any recessed entrance porch?
 func contains(world_pos: Vector3) -> bool:

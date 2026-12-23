@@ -25,6 +25,7 @@ var tools: BuildToolList
 var context: BuildContextBar
 var props: BuildPropsPanel
 var wall_bar := HomeWallBar.new()
+var area_bar := HomeAreaBar.new()
 var value_panel := HomeValuePanel.new()
 var template_panel := HomeTemplatePanel.new()
 var mood_panel := HomeMoodPanel.new()
@@ -92,6 +93,7 @@ func _build_context() -> void:
 	context.item_alt_pressed.connect(_on_fav)
 	BuildDockFrame.context(self, context)
 	context.add_bar(wall_bar)
+	context.add_bar(area_bar)
 	wall_bar.kind_chosen.connect(wall_kind_chosen.emit)
 
 
@@ -152,6 +154,7 @@ func set_tool(id: StringName) -> void:
 	_tool = id
 	tools.select(id)
 	wall_bar.visible = id == &"wand"
+	area_bar.visible = id == &"flaeche"
 	context.show_tool(id, CATALOG.has(id), bool(CATALOG.get(id, false)))
 	if pad_focus != null:
 		leave_pad_focus()

@@ -32,7 +32,7 @@ pub fn fuer_handy(stand: &Value) -> Value {
             }
         }
     }
-    for key in ["wand", "boden"] {
+    for key in ["wand", "boden", "decke"] {
         let id = stand[key].as_str().unwrap_or("");
         let name = kat::oberflaeche_by_id(id).map_or(id, |o| o.name);
         out[format!("{key}_name")] = json!(name);

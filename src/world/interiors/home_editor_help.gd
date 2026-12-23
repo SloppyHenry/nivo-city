@@ -17,7 +17,9 @@ const KEYS := {
 	&"demolish": "Klick: eigene Wand weg · Klick auf Außenwand-Stück: Durchbruch · Esc: zurück",
 	&"opening":
 	"Klick an eine Wand: einsetzen · richtet sich an der nächsten Wand aus · Esc: fertig",
-	&"flaeche": "Karte überfahren: Vorschau im Raum · Klick auf Karte: kaufen",
+	&"flaeche": "Karte überfahren: Vorschau · Klick auf Karte: nehmen, dann Raum oder Wand wählen",
+	&"flaeche_on":
+	"Klick: Raum oder Wand kaufen · Umschalt+Klick: alle Wände des Raums · Esc: Karte weglegen",
 	&"pipette": "Klick auf ein Möbel: Teil und Farbe übernehmen und weitersetzen",
 	&"verkaufen":
 	"Klick: verkaufen · Umschalt+Klick: einlagern · Rahmen ziehen: alles darin · Esc: zurück",
@@ -31,7 +33,8 @@ const PAD := {
 	&"wall": "A: Startpunkt · ↓: Art · LB/RB: Werkzeug",
 	&"demolish": "A: abreißen · B: zurück · LB/RB: Werkzeug",
 	&"opening": "A: einsetzen · ↓: Karten · B: fertig · LB/RB: Werkzeug",
-	&"flaeche": "↓: Karten · A: kaufen · B: zurück · LB/RB: Werkzeug",
+	&"flaeche": "↓: Karten · A: nehmen · B: zurück · LB/RB: Werkzeug",
+	&"flaeche_on": "A: kaufen · ↓: Karten und Umfang · B: weglegen · LB/RB: Werkzeug",
 	&"pipette": "A: übernehmen · B: zurück · LB/RB: Werkzeug",
 	&"verkaufen": "A: verkaufen · B: zurück · LB/RB: Werkzeug",
 }

@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 use super::moebel_lager::{self as lager, Lager};
@@ -69,6 +70,10 @@ pub struct WohnungStand {
     pub masse: u64,
     pub wand: String,
     pub boden: String,
+    pub decke: String,
+    /// Areas with a surface of their own (`einrichtung_flaechen.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub flaechen: flaechen::Karte,
     pub rev: u64,
     pub naechste_id: u64,
     pub moebel: Vec<Stueck>,
@@ -166,6 +171,8 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
+        decke: flaechen::DECKE.to_string(),
+        flaechen: BTreeMap::new(),
         rev: 1,
         naechste_id: next,
         moebel,
@@ -194,6 +201,8 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
+        decke: flaechen::DECKE.to_string(),
+        flaechen: BTreeMap::new(),
         rev: 1,
         naechste_id: 1,
         moebel: Vec::new(),
@@ -325,6 +334,12 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         masse: as_u64(obj.get("masse")).unwrap_or(1),
         wand,
         boden,
+        decke: clean_surface(
+            obj.get("decke").and_then(Value::as_str),
+            "decke",
+            flaechen::DECKE,
+        ),
+        flaechen: flaechen::lesen(obj.get("flaechen")),
         rev,
         naechste_id: next.max(max_id + 1),
         moebel,
@@ -540,7 +555,7 @@ fn anwenden_mit(
         "bewegen" => act_bewegen(stand, spec, aktion)?,
         "entfernen" => act_entfernen(stand, aktion)?,
         "einlagern" => el::einlagern(stand, aktion, l)?,
-        "oberflaeche" => act_oberflaeche(stand, aktion, bar)?,
+        "oberflaeche" => flaechen::anwenden(stand, aktion, bar)?,
         "wand_bauen" => act_wand_bauen(stand, spec, aktion, bar)?,
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
@@ -570,7 +585,14 @@ fn anwenden_mit(
         *stand = vorher;
         return Err(e);
     }
-    buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
+    flaechen::aufraeumen(stand);
+    buchung::merken(
+        (art, aktion),
+        &vorher,
+        stand,
+        (kosten, erstattung),
+        aus_lager,
+    );
     super::einrichtung_nutzung::aufraeumen(stand);
     super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
@@ -663,29 +685,6 @@ fn act_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64), &'st
         !weg
     });
     Ok((0, refund))
-}
-
-pub(super) fn act_oberflaeche(
-    stand: &mut WohnungStand,
-    a: &Value,
-    bar: i64,
-) -> Result<(i64, i64), &'static str> {
-    let id = a.get("oberflaeche").and_then(Value::as_str).unwrap_or("");
-    let def = kat::oberflaeche_by_id(id).ok_or("Unbekannte Oberfläche")?;
-    let same = (def.art == "wand" && stand.wand == def.id)
-        || (def.art == "boden" && stand.boden == def.id);
-    if same {
-        return Ok((0, 0));
-    }
-    if bar < def.preis {
-        return Err("Dafür reicht dein Bargeld nicht");
-    }
-    if def.art == "wand" {
-        stand.wand = def.id.to_string();
-    } else {
-        stand.boden = def.id.to_string();
-    }
-    Ok((def.preis, 0))
 }
 
 pub(super) fn act_wand_bauen(
