@@ -768,9 +768,13 @@ fn act_wand_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64),
         .position(|w| w.uid == uid)
         .ok_or("Wand nicht gefunden")?;
     let w = stand.waende.remove(idx);
+    Ok((0, (wand_preis(&w) * VERKAUF_PROZENT) / 100))
+}
+
+/// What building `w` cost.
+pub(super) fn wand_preis(w: &WandSegment) -> i64 {
     let len = (w.x1 - w.x0).abs().max((w.z1 - w.z0).abs());
-    let cost = (len.ceil() as i64).max(1) * wand_rate(&w.art);
-    Ok((0, (cost * VERKAUF_PROZENT) / 100))
+    (len.ceil() as i64).max(1) * wand_rate(&w.art)
 }
 
 fn act_wand_abreissen(
