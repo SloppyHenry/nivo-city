@@ -9,6 +9,8 @@ const STEP := 1.0
 const BEST := 6
 ## Free width beside the +x end of a corner pub up to the second street (m).
 const CORNER_TOL := 4.0
+## Free space in front of the house (m): no wall of another house right at the door.
+const FRONT := 9.0
 const AREAS_FOR: Dictionary = {
 	"nachtleben/kneipe_altstadt": ["ALTSTADT"],
 	"nachtleben/kneipe_ecke": ["ALTSTADT", "KULTURMEILE", "BAHNHOFSVIERTEL"],
@@ -126,7 +128,7 @@ func _edge(
 			):
 				continue
 		var gone := _gone(foot)
-		if gone.has(-1):
+		if gone.has(-1) or not _open_front(xf, lot):
 			continue
 		var names: Array = gone.map(func(j: int) -> String: return _houses[j].model)
 		var spot := {"key": key, "x": snappedf(o.x, 0.01), "z": snappedf(o.y, 0.01)}
@@ -147,6 +149,15 @@ static func _inside(foot: PackedVector2Array, area: PackedVector2Array) -> bool:
 		if not Geometry2D.is_point_in_polygon(p, area):
 			return false
 	return Geometry2D.clip_polygons(foot, area).is_empty()
+
+
+func _open_front(xf: Transform3D, lot: Rect2) -> bool:
+	var strip := Rect2(lot.position.x + 1.0, lot.position.y - FRONT, lot.size.x - 2.0, FRONT - 0.2)
+	var front := BuildingOverrides.footprint_of(xf, strip)
+	return not _houses.any(
+		func(h: GlbPlacement) -> bool:
+			return not h.footprint.is_empty() and GlbPlacement.overlaps_one(front, h.footprint)
+	)
 
 
 ## Buildings [param foot] would replace; contains -1 if one of them must stay.

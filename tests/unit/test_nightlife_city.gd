@@ -37,6 +37,22 @@ func test_nothing_stands_on_a_house_or_its_terrace() -> void:
 			assert_true(hit.is_empty(), "%s on %s" % [_key(other), _key(mine)])
 
 
+func test_no_wall_stands_right_in_front_of_a_door() -> void:
+	for mine: GlbPlacement in _houses():
+		if mine.group != NightlifeModels.GROUP:
+			continue
+		var door: Dictionary = ShopMap.entrance(mine)
+		var at := Vector2(door["pos"].x, door["pos"].z)
+		for other: GlbPlacement in _houses():
+			if other == mine or other.transform.origin.distance_to(mine.transform.origin) > 60.0:
+				continue
+			var walls := _world(other, BuildingAssets.rect(_key(other)))
+			for k: int in range(1, 7):
+				var p: Vector2 = at + door["dir"] * float(k)
+				var there := Geometry2D.is_point_in_polygon(p, walls)
+				assert_false(there, "%s %d m before %s" % [_key(other), k, _key(mine)])
+
+
 func test_every_house_has_a_counter() -> void:
 	var map := ShopMap.of(_houses())
 	var served := {}

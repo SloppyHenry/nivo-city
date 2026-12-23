@@ -10,7 +10,7 @@ const PLACES := {
 	"irish_pub": [-236.2, -175.9, -90.0],
 	"brauhaus": [-244.7, -30.7, -90.0],
 	"kneipe_ecke": [-190.4, -323.0, -90.0],
-	"livemusik": [138.9, 238.9, 0.0],
+	"livemusik": [48.0, -408.7, 0.0],
 	"rooftop_bar": [-72.3, -385.0, 90.0],
 	"shisha_lounge": [159.8, 446.0, -90.0],
 	"billardkneipe": [285.0, 148.7, 0.0],

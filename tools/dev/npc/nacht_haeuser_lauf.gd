@@ -49,8 +49,7 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 	_put(front, v)
 	# From across the street, seen from the door (the origin lies inside the large halls).
 	var door: Vector3 = BuildingAssets.entrances(v.model)[0]["pos"]
-	var far := 7.0 if "livemusik" in label else (9.5 if absf(door.z) < 4.0 else 12.0)
-	_look(v.xf * (door + Vector3(4.5, 2.6, -far)), v.xf * (door + Vector3(-0.5, 2.6, 0.0)))
+	_look(v.xf * (door + Vector3(4.5, 2.6, -12.0)), v.xf * (door + Vector3(-0.5, 2.6, 0.0)))
 	await _wait(3.5)
 	await _shot(label + "_aussen")
 	await _measure(label + " aussen")
