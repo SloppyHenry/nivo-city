@@ -1,25 +1,48 @@
 class_name BusModels
 extends RefCounted
-## Buses from the Blender package `neonpixel-busse` (GLBs in `assets/models/busse/`) in AI
+## Buses (GLBs in `assets/models/busse/`) in AI
 ## traffic. [VehicleModels] reads them like cars; this holds what differs: the path, the
 ## small share in traffic, the parts left out (interior, buttons, displays) and the rear
 ## section (`hinterwagen`) of the articulated bus, which bends behind the front car.
 
 const PATH := "res://assets/models/busse/%s.glb"
-const TYPES: Array[StringName] = [&"stadtbus", &"gelenkbus", &"doppeldecker", &"shuttle"]
+const TYPES: Array[StringName] = [
+	&"bus_city_normal",
+	&"bus_articulated",
+	&"bus_double_decker",
+	&"bus_autonomous_shuttle",
+	&"bus_coach_tour",
+	&"bus_school",
+	&"bus_double_decker_open",
+]
+## Bus names of earlier versions (saved cars) and what stands in for them.
+const FORMER: Dictionary[StringName, StringName] = {
+	&"stadtbus": &"bus_city_normal",
+	&"gelenkbus": &"bus_articulated",
+	&"doppeldecker": &"bus_double_decker",
+	&"shuttle": &"bus_autonomous_shuttle",
+}
 ## One AI car in this many is a bus.
 const EVERY: int = 24
 ## Name marks of parts that stay out of the AI body.
 const SKIP_MARKS: PackedStringArray = [
-	"_stopp_", "_tuerknopf_", "_anzeige_halt", "_licht_innen_", "_lenkrad", "_kol_"
+	"innen", "_stopp_", "_tuerknopf_", "_anzeige_halt", "_lenkrad", "_kol_"
 ]
+## Bellows ring between the sections; its extra `anteil` says how much it bends along.
+const BELLOWS := "_balg_"
 ## Suffix of the articulated rear section.
 const REAR := "_hinterwagen"
 ## Largest bend of the rear section (`knick_max_grad` 42° in the GLB).
 const BEND_MAX: float = 0.733
 ## Body lengths in m (as `laenge_m` in the GLBs), known without loading a model.
 const LENGTHS: Dictionary = {
-	&"stadtbus": 12.95, &"gelenkbus": 14.9, &"doppeldecker": 13.0, &"shuttle": 4.15
+	&"bus_city_normal": 11.39,
+	&"bus_articulated": 15.14,
+	&"bus_double_decker": 10.85,
+	&"bus_autonomous_shuttle": 4.94,
+	&"bus_coach_tour": 12.53,
+	&"bus_school": 10.74,
+	&"bus_double_decker_open": 10.85,
 }
 ## Length of every other AI car in the traffic sim (`CAR_LENGTH` in Rust).
 const CAR_LENGTH: float = 4.0
@@ -45,8 +68,10 @@ static func skipped(mi: Node3D, root: Node) -> bool:
 	return false
 
 
-## Whether [param mi] belongs to the rear section.
+## Whether [param mi] belongs to the rear section; the rear half of the bellows goes with it.
 static func on_rear(mi: Node3D, root: Node) -> bool:
+	if mi.name.contains(BELLOWS):
+		return float(GlbMeta.extras(mi).get("anteil", 0.0)) > 0.5
 	return GlbFlattener._skipped(mi, root, [REAR])
 
 

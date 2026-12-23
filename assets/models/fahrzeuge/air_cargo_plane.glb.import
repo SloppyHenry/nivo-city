@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c5pgc18t7qe8f"
-path="res://.godot/imported/gelenkbus.glb-17eb84a86c5fab57afe6fa08d4bf76b2.scn"
+uid="uid://cfwtwu6244at1"
+path="res://.godot/imported/air_cargo_plane.glb-54f4bdeac653984649639e5cd36a1c00.scn"
 
 [deps]
 
-source_file="res://assets/models/busse/gelenkbus.glb"
-dest_files=["res://.godot/imported/gelenkbus.glb-17eb84a86c5fab57afe6fa08d4bf76b2.scn"]
+source_file="res://assets/models/fahrzeuge/air_cargo_plane.glb"
+dest_files=["res://.godot/imported/air_cargo_plane.glb-54f4bdeac653984649639e5cd36a1c00.scn"]
 
 [params]
 

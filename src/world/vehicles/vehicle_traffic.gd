@@ -101,14 +101,18 @@ func spawn_lanes(
 			add_driver(driver, VehicleParts.random_color(rng))
 
 
-## Attaches a car with a finished driver.
-func add_driver(driver: VehicleDriver, color: Color) -> Vehicle:
+## Attaches a car with a finished driver. [param bay_id] and [param typ]: car of a bay.
+func add_driver(
+	driver: VehicleDriver, color: Color, bay_id: int = -1, typ: StringName = &""
+) -> Vehicle:
 	var vehicle := Vehicle.new()
-	vehicle.name = "Vehicle%d" % _next_id
+	var id := bay_id if bay_id >= 0 else _next_id
+	vehicle.name = "Vehicle%d" % id
 	add_child(vehicle)
-	vehicle.setup(driver, color, road, not bodiless, VehicleModels.ai_type_for(_next_id))
+	var type := typ if bay_id >= 0 else VehicleModels.ai_type_for(id)
+	vehicle.setup(driver, color, road, not bodiless, type)
 	vehicles.append(vehicle)
-	_next_id += 1
+	_next_id += int(bay_id < 0)
 	return vehicle
 
 

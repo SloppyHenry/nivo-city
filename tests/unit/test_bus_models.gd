@@ -29,13 +29,13 @@ func test_every_bus_loads() -> void:
 
 
 ## Only the articulated bus has a rear section, with its wheels behind the joint.
-func test_gelenkbus_has_rear_section() -> void:
-	var m := VehicleModels.model(&"gelenkbus")
+func test_articulated_bus_has_rear_section() -> void:
+	var m := VehicleModels.model(&"bus_articulated")
 	assert_true(m.body_rear != null and m.body_rear.get_surface_count() > 0)
 	assert_true(m.gelenk.z < 0.0, "joint behind the middle")
 	assert_true(m.rear_len > 1.0, "rear axle behind the joint")
 	assert_true(m.rad_hinten.has(true) and m.rad_hinten.has(false))
-	assert_true(VehicleModels.model(&"stadtbus").body_rear == null)
+	assert_true(VehicleModels.model(&"bus_city_normal").body_rear == null)
 
 
 ## Buses are a small share of AI traffic, but they do appear.
@@ -57,10 +57,10 @@ func test_rear_follows_and_is_limited() -> void:
 	assert_almost_eq(1.5 - sharp, BusModels.BEND_MAX, 0.0001)
 
 
-## A gelenkbus vehicle bends its rear section after a turn; rear wheels go with it.
+## A articulated bus vehicle bends its rear section after a turn; rear wheels go with it.
 func test_vehicle_rear_bends() -> void:
 	var car := Vehicle.new()
-	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"gelenkbus")
+	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"bus_articulated")
 	assert_true(car.body_rear != null)
 	car.follow_rear()
 	car.rotation.y = 0.3
@@ -74,10 +74,10 @@ func test_vehicle_rear_bends() -> void:
 	car.free()
 
 
-## The gelenkbus tail light sits at the end of the bent rear section.
+## The articulated bus tail light sits at the end of the bent rear section.
 func test_tail_light_follows_rear_section() -> void:
 	var car := Vehicle.new()
-	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"gelenkbus")
+	car.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"bus_articulated")
 	var half := car.half_length()
 	var straight := car.tail_origin() - Vector3(0, 0, 1) * half
 	car.bend = 0.4
@@ -93,9 +93,9 @@ func test_tail_light_follows_rear_section() -> void:
 ## A bus is covered by car-sized boxes along its whole length; a car by one.
 func test_hit_boxes_cover_the_bus() -> void:
 	var bus := Vehicle.new()
-	bus.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"stadtbus")
+	bus.setup(VehicleDriver.new(), NeonPalette.NEON_CYAN, null, true, &"bus_city_normal")
 	var boxes := bus.hit_boxes()
-	assert_eq(boxes.size(), 4)
+	assert_eq(boxes.size(), 3)
 	var player := Vector3(0.0, -5.5, 0.0)
 	var hit := false
 	for b: Vector3 in boxes:

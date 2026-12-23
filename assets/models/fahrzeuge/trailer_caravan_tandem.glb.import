@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cckcloahkija"
-path="res://.godot/imported/stadtbus.glb-6579fe6b39f4773f6a032208166e7122.scn"
+uid="uid://bnw0ooxfhnspi"
+path="res://.godot/imported/trailer_caravan_tandem.glb-5ffbe33c39c3b29358d45a459621c2f5.scn"
 
 [deps]
 
-source_file="res://assets/models/busse/stadtbus.glb"
-dest_files=["res://.godot/imported/stadtbus.glb-6579fe6b39f4773f6a032208166e7122.scn"]
+source_file="res://assets/models/fahrzeuge/trailer_caravan_tandem.glb"
+dest_files=["res://.godot/imported/trailer_caravan_tandem.glb-5ffbe33c39c3b29358d45a459621c2f5.scn"]
 
 [params]
 

@@ -22,6 +22,28 @@ pub struct Follow {
 }
 
 impl Follow {
+    /// A car with its axles at `front` and `rear` whose front wheels point to `ahead`.
+    pub fn between(front: [f32; 2], rear: [f32; 2], ahead: [f32; 2]) -> Self {
+        let mut f = Self {
+            front,
+            rear,
+            steer: 0.0,
+            ready: true,
+        };
+        let (v, w) = (f.heading(), [ahead[0] - front[0], ahead[1] - front[1]]);
+        if w[0].hypot(w[1]) > 0.05 {
+            let turn = (v[1] * w[0] - v[0] * w[1]).atan2(v[0] * w[0] + v[1] * w[1]);
+            f.steer = turn.clamp(-MAX_STEER as f32, MAX_STEER as f32);
+        }
+        f
+    }
+
+    /// A car standing at `c` facing `h`.
+    pub fn standing(c: [f32; 2], h: [f32; 2]) -> Self {
+        let at = |k: f32| [c[0] + h[0] * k, c[1] + h[1] * k];
+        Self::between(at(HALF_BASE), at(-HALF_BASE), at(HALF_BASE))
+    }
+
     /// A car standing at `c` facing `h` (tests).
     #[cfg(test)]
     pub fn at(c: [f32; 2], h: [f32; 2]) -> Self {

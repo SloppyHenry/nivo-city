@@ -24,6 +24,8 @@ var _horns: Array[AudioStreamPlayer3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _was: Dictionary[int, bool] = {}
 var _time := 0.0
+## The bits shown last, per car as in [member VehicleTraffic.vehicles].
+var flags := PackedByteArray()
 
 
 ## The signal node of [param traffic] (made on first use).
@@ -61,16 +63,17 @@ func _ready() -> void:
 		_lamps.append(l)
 
 
-## Shows [param flags] (one byte per car in the order of [param cars]).
-func show_flags(cars: Array[Vehicle], flags: PackedByteArray, delta: float) -> void:
+## Shows [param now] (one byte per car in the order of [param cars]).
+func show_flags(cars: Array[Vehicle], now: PackedByteArray, delta: float) -> void:
 	_time += delta
+	flags = now
 	if not is_inside_tree():
 		return
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3.ZERO
 	var honking: Array[Vehicle] = []
 	var lit: Array[Vehicle] = []
-	_wail(cars, flags, eye)
+	_wail(cars, eye)
 	for i: int in mini(cars.size(), flags.size()):
 		var f := flags[i]
 		var v := cars[i]
@@ -83,11 +86,11 @@ func show_flags(cars: Array[Vehicle], flags: PackedByteArray, delta: float) -> v
 		if f & (TrafficCodec.HAZARD | TrafficCodec.SIREN) != 0:
 			lit.append(v)
 	_play(honking)
-	_light(lit, cars, flags)
+	_light(lit, cars)
 
 
 ## The siren of the nearest emergency car still driving; at the scene only the light goes on.
-func _wail(cars: Array[Vehicle], flags: PackedByteArray, eye: Vector3) -> void:
+func _wail(cars: Array[Vehicle], eye: Vector3) -> void:
 	var best: Vehicle = null
 	var near := SIREN_M
 	for i: int in mini(cars.size(), flags.size()):
@@ -114,7 +117,7 @@ func _play(honking: Array[Vehicle]) -> void:
 				break
 
 
-func _light(lit: Array[Vehicle], cars: Array[Vehicle], flags: PackedByteArray) -> void:
+func _light(lit: Array[Vehicle], cars: Array[Vehicle]) -> void:
 	var on := fmod(_time * BLINK_HZ, 1.0) < 0.5
 	for k: int in _lamps.size():
 		var l := _lamps[k]
