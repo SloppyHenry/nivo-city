@@ -11,7 +11,7 @@ const JOBS := {
 	JOY_BUTTON_BACK: "Ansicht",
 	JOY_BUTTON_START: "Pause",
 	JOY_BUTTON_LEFT_STICK: "Rennen · Innensicht",
-	JOY_BUTTON_RIGHT_STICK: "Hupe",
+	JOY_BUTTON_RIGHT_STICK: "Hupe · Abtauchen",
 	JOY_BUTTON_LEFT_SHOULDER: "Radio · Reiter zurück",
 	JOY_BUTTON_RIGHT_SHOULDER: "Taxi · Schicht",
 	JOY_BUTTON_DPAD_UP: "Chat",

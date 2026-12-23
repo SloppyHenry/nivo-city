@@ -4,7 +4,7 @@ extends RefCounted
 ## top bar, tool rail, context bar, properties, status line and overview map.
 ## Callbacks come in as a Dictionary; the nodes [BuildDock] fills go back in one.
 
-## The tool rail sits this far above the middle.
+## The rail of the apartment editor sits this far above the middle.
 const RAIL_RAISED := 32.0
 ## "Karte" menu: label, shortcut text, callback key in the Dictionary of [method top_bar].
 const MAP_MENU: Array = [
@@ -88,15 +88,15 @@ static func _map_menu(cb: Dictionary) -> MenuButton:
 
 
 ## Left: the tool rail vertically centred in a narrow glass panel.
-static func rail(root: Control, list: BuildToolList) -> PanelContainer:
+## [param raised] lifts it above the middle (editors whose bottom bar reaches under it).
+static func rail(root: Control, list: BuildToolList, raised := RAIL_RAISED) -> PanelContainer:
 	var p := BuildDockLayout.panel(root)
 	p.name = "Schiene"
 	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE)
 	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	p.offset_left = BuildDockLayout.MARGIN
-	# Above the middle: the open catalogue at the bottom must not cover the last tools.
-	p.offset_top = -RAIL_RAISED
-	p.offset_bottom = -RAIL_RAISED
+	p.offset_top = -raised
+	p.offset_bottom = -raised
 	var sb := p.get_theme_stylebox("panel") as StyleBoxFlat
 	for side: int in 4:
 		sb.set_content_margin(side as Side, 3.0)

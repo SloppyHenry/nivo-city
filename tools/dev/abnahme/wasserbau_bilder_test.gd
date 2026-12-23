@@ -10,6 +10,7 @@ extends SceneTree
 const LIB := "user://karten_wasserbau_test"
 const SHOTS := "res://.tmp/shots/wasserbau_bild_%s.png"
 const Front := preload("res://tools/dev/abnahme/wasserbau_front_part.gd")
+const Grund := preload("res://tools/dev/abnahme/wasserbau_grund_part.gd")
 
 var _bm: Node = null
 var _ok := 0
@@ -54,20 +55,37 @@ func _run() -> void:
 	_check("kein Gelände vor der Mauerfront", fr.x > 100 and fr.y == 0, "%d/%d" % [fr.y, fr.x])
 	_check_glow()
 	_bm.get("visuals").overlay.visible = false
+	await Grund.run(self)
 	await _basin("1_kai")
 	await _glow_near()
 	await _kink()
 	await _dam()
 	await _growth()
-	WeatherView.forced = "schnee"
-	await _frames(300)
-	var pieces: Node = root.find_child("Wasserbaumodelle", true, false)
-	_check("Winterteile stehen", pieces != null and bool(pieces.get("winter")))
-	await _basin("6_kai_schnee")
+	await _snow()
 	WeatherView.forced = "klar"
 	Engine.remove_meta(&"weather_forced")
 	print("WASSERBILD ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
+
+
+## Snow lies only in the game: the map editor always shows clear, dry weather.
+func _snow() -> void:
+	WeatherView.forced = "schnee"
+	await _frames(300)
+	_check("Editor bleibt schneefrei", not _winter())
+	_bm.call("enter_play")
+	for i: int in 1800:
+		await process_frame
+		if _winter():
+			break
+	_check("Winterteile stehen im Spiel", _winter())
+	await _basin("6_kai_schnee")
+	await _dam("_schnee")
+
+
+func _winter() -> bool:
+	var pieces: Node = root.find_child("Wasserbaumodelle", true, false)
+	return pieces != null and bool(pieces.get("winter"))
 
 
 func _t() -> Object:
@@ -157,7 +175,7 @@ func _kink() -> void:
 
 
 ## Overflow from below on the air side, then the crest at walking height.
-func _dam() -> void:
+func _dam(suffix := "") -> void:
 	var w := _work("staumauer")
 	var pts: PackedVector2Array = w["punkte"]
 	var mid := (pts[0] + pts[1]) * 0.5
@@ -169,11 +187,11 @@ func _dam() -> void:
 	var y := float(w["krone"]) - TerrainMesh.SINK
 	var eye := mid + down * 55.0 + d * 20.0
 	var g := f.height_at(eye.x, eye.y) - TerrainMesh.SINK
-	await _shot("3_ueberlauf", _v(eye, g + 3.0), _v(mid, y - 4.0))
+	await _shot("3_ueberlauf" + suffix, _v(eye, g + 3.0), _v(mid, y - 4.0))
 	var walk := mid - down * WorksMesh.DAM_TOP * 0.25 + d * 40.0
 	# Along the crest, turned a little towards the lake (opposite the air side).
 	var ahead := walk - d * 30.0 - down * 14.0
-	await _shot("4_dammkrone", _v(walk, y + 1.7), _v(ahead, y - 0.5))
+	await _shot("4_dammkrone" + suffix, _v(walk, y + 1.7), _v(ahead, y - 0.5))
 
 
 ## Growth brush (meadow: rock and reed among it) along the west shore of the lake, seen from

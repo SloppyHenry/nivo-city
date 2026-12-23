@@ -14,6 +14,7 @@ const LAYOUT := (
 	+ "Auto: RT Gas · LT Bremse/Rückwärts · L-Stick lenken · X Handbremse · R3 Hupe\n"
 	+ "Auto: L3 Innen-/Außenansicht\n"
 	+ "Zu Fuß: RB Taxi rufen\n"
+	+ "Im Wasser: R3 abtauchen · A auftauchen, hochziehen (halten: ans Ufer)\n"
 	+ "Fenster: ← Aufträge · → Inventar · ↓ Karte · ↑ Chat (Mehrspieler) · RB Schicht-Spiel\n"
 	+ "Im Fenster: Steuerkreuz wählen · A bestätigen · X entfernen · Y Extra · B schließen\n"
 	+ "View: Ansicht wechseln · Start: Pause und Einstellungen"

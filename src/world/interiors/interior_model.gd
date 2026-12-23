@@ -127,7 +127,6 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
 	var furniture := _furniture if index == 0 else []
-	faces.append_array(InteriorFurniture.faces(furniture))
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
 		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell

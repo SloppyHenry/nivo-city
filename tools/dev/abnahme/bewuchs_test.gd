@@ -1,6 +1,6 @@
 extends SceneTree
 ## Growth brush with real input: generate mountains and a river, choose "Grün & Deko", mode
-## "Bewuchs" (Shift+5) and paint along the river, then "Fläche" (Shift+6) with two clicks, then
+## "Bewuchs" (Shift+4) and paint along the river, then "Fläche" (Shift+5) with two clicks, then
 ## F for the whole map; counts, timings, draw calls and fps of the overview; pictures into
 ## .tmp/shots/bewuchs_*. Window:
 ##   godot --path . --script tools/dev/abnahme/bewuchs_test.gd
@@ -49,8 +49,8 @@ func _run() -> void:
 	_tool(&"green")
 	await _frames(4)
 	var green: Object = _bm.get("houses").green
-	await _key(KEY_5)
-	_check("Taste 5 = Bewuchs", int(green.mode) == 4, str(green.mode))
+	await _key(KEY_4)
+	_check("Taste 4 = Bewuchs", int(green.mode) == 3, str(green.mode))
 	var mid: Vector2 = path[path.size() / 2]
 	WasserPfad.look(_bm.get("cam"), t.field, mid, 140.0)
 	await _frames(10)
@@ -61,7 +61,7 @@ func _run() -> void:
 	_check("Pinsel streut", n1 > n0, str(n1 - n0))
 	_check("kein Baum im Fluss", _none_in_water(t.field, n0))
 	await _shot("pinsel")
-	await _key(KEY_6)
+	await _key(KEY_5)
 	await _click(mid + Vector2(60, -60))
 	await _click(mid + Vector2(160, 40))
 	await _idle()

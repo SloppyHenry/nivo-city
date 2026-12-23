@@ -21,8 +21,11 @@ static func join(player: PlayerRecord, time: float) -> void:
 
 
 ## true if the path to [param pos] in mode [param mode] is plausible; books it then.
-static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float) -> bool:
-	var speed := maxf(MovementRules.max_speed(player.mode), MovementRules.max_speed(mode))
+## [param posture] is the reported one ([SwimRules]): swimmers are slower than runners.
+static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float, posture := 0) -> bool:
+	var speed := maxf(
+		SwimRules.max_speed(player.mode, player.posture), SwimRules.max_speed(mode, posture)
+	)
 	if is_inf(speed):
 		player.budget = MovementRules.SLACK
 		return true

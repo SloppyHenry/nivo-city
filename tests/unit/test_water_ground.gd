@@ -1,0 +1,108 @@
+extends "res://tests/test_case.gd"
+## The drawn ground below map water is the ground [WaterQuery] reports (figures stand on it):
+## river, lake, harbour basin and dam lake of the test map; the sea stays a flat sheet.
+
+const Karte := preload("res://tools/dev/abnahme/wasserbau_map.gd")
+const MOST := 0.1
+
+var _f: HeightField
+
+
+func after_each() -> void:
+	WaterQuery.reset()
+
+
+## Mesh points of the fine stage around [param p] (one tile).
+func _points(p: Vector2) -> PackedVector3Array:
+	var c := _f.cell_of(p.x, p.y)
+	var t := Vector2i(c.x / HeightField.TILE, c.y / HeightField.TILE)
+	var sub := WaterBed.fine_sub(_f, t, TerrainView.FINE_SUB)
+	return TerrainTileMesher.build(_f, t, sub, _f)[0]
+
+
+## Compares the points of the tile at [param at] that lie in [param area] with the lookup.
+func _compare(what: String, at: Vector2, area: Rect2, below: float) -> void:
+	var n := 0
+	var worst := 0.0
+	var deepest := INF
+	for v: Vector3 in _points(at):
+		if not area.has_point(Vector2(v.x, v.z)):
+			continue
+		var s := WaterQuery.at(v)
+		# Shore cells of a lake reach into the slope: ground over the level is no bed.
+		if not s.wet() or v.y + TerrainMesh.SINK >= s.level:
+			continue
+		n += 1
+		worst = maxf(worst, absf(v.y + TerrainMesh.SINK - s.bed))
+		deepest = minf(deepest, v.y + TerrainMesh.SINK)
+	assert_true(n > 50, "%s: %d Punkte im Wasser" % [what, n])
+	assert_true(worst <= MOST, "%s: gezeichnet = abgefragt, Abweichung %.2f m" % [what, worst])
+	assert_true(deepest < below, "%s: tiefster Punkt %.2f" % [what, deepest])
+
+
+func test_drawn_bed_is_the_bed_of_the_lookup() -> void:
+	_f = Karte.field(Rect2(-500, -500, 1000, 1200))
+	WaterQuery.use_field(_f)
+	_compare("Fluss", Vector2(-250, 0), Rect2(-263, -60, 26, 120), -1.5)
+	_compare("See", Vector2(260, -140), Rect2(120, -240, 280, 200), -3.0)
+	_compare("Becken", Vector2(230, 0), Rect2(200, -20, 60, 40), -2.0)
+	_compare("Mauerfront", Vector2(-240, -350), Rect2(-262, -378, 25, 56), -1.9)
+	var dam: Dictionary = {}
+	for w: Dictionary in _f.waters.works.list:
+		if w["art"] == "staumauer":
+			dam = w
+	var see: Vector2 = dam["see"]
+	_compare("Stausee", see, Rect2(see, Vector2.ZERO).grow(60.0), float(dam["pegel"]) - 2.0)
+
+
+func test_sea_beside_a_quay_stays_flat() -> void:
+	var f := HeightField.create(Rect2(0, 0, 320, 256))
+	for iz: int in f.rows:
+		for ix: int in f.cols:
+			var x := f.center_of(ix, iz).x
+			f.heights[f.idx(ix, iz)] = -2.0 if x < 100.0 else 1.5
+			f.water[f.idx(ix, iz)] = 1 if x < 100.0 else 0
+	var line := PackedVector2Array([Vector2(100, 40), Vector2(100, 200)])
+	f.waters.add_work(WorksBuild.wall(f, "kai", line, 2.0))
+	_f = f
+	var sheet := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
+	var n := 0
+	var off := 0
+	for v: Vector3 in _points(Vector2(60, 120)):
+		if v.x < 95.0:
+			n += 1
+			off += 0 if is_equal_approx(v.y, sheet) else 1
+	assert_true(n > 100 and off == 0, "Meer vor dem Kai flach: %d von %d daneben" % [off, n])
+
+
+## Flat layers of the surroundings lie higher than the beds: they are open over every bed point
+## and closed over dry land.
+func test_surroundings_open_over_the_beds() -> void:
+	_f = Karte.field(Rect2(-500, -500, 1000, 1200))
+	var cut := GroundCut.new()
+	var hidden := 0
+	var beds := 0
+	for t: Vector2i in _f.tiles_in(_f.area()):
+		if _f.waters.touches(_f.tile_rect(t)):
+			var sub := WaterBed.fine_sub(_f, t, TerrainView.FINE_SUB)
+			cut.set_tile(t, TerrainTileMesher.build(_f, t, sub, _f)[4])
+	var mask := cut.mask(_f)
+	var img := (mask["texture"] as ImageTexture).get_image()
+	for at: Vector2 in [Vector2(-250, 0), Vector2(260, -140), Vector2(230, 0)]:
+		for v: Vector3 in _points(at):
+			var uv: Vector2 = (Vector2(v.x, v.z) + Vector2.ONE - mask["origin"]) / mask["size"]
+			if v.y < WorldGround.Y_LAND and uv.x < 1.0 and uv.y < 1.0:
+				beds += 1
+				var px := Vector2i(uv * Vector2(img.get_size()))
+				hidden += 0 if img.get_pixelv(px).r > 0.5 else 1
+	assert_true(beds > 500 and hidden == 0, "Grund frei: %d von %d verdeckt" % [hidden, beds])
+	var dry: Vector2 = (Vector2(-200, 0) - mask["origin"]) / mask["size"]
+	assert_true(img.get_pixelv(Vector2i(dry * Vector2(img.get_size()))).r < 0.5, "Land zu")
+	var g := WorldGround.new()
+	g.build()
+	var before := int(g.tri_counts["GrundLoch"])
+	g.cut_for_map(mask)
+	assert_true(int(g.tri_counts["GrundLoch"]) > before, "Grundplatte am Wasser geteilt")
+	g.cut_for_map({})
+	assert_eq(int(g.tri_counts["GrundLoch"]), before, "ohne Kartengewässer wie vorher")
+	g.free()

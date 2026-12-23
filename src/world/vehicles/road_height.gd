@@ -83,6 +83,13 @@ func ground_at(x: float, z: float) -> float:
 	return 0.0 if _streets == null else _streets.ground.height_at(x, z)
 
 
+## The terrain object next to the road ([HeightField] on an editor map with terrain).
+func terrain() -> GroundHeight:
+	if _editor != null:
+		return _editor.ground
+	return null if _streets == null else _streets.ground
+
+
 ## Topmost driving surface at (x, z) near [param near]; NAN without a surface. [param near] = INF:
 ## the topmost surface at all.
 func height_at(x: float, z: float, near: float = INF) -> float:

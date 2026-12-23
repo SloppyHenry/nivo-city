@@ -44,19 +44,17 @@ func forget(player_id: String) -> void:
 static func _visible(players: Array[PlayerRecord]) -> Array:
 	var out: Array = []
 	for p: PlayerRecord in players:
-		if p.has_position:
-			(
-				out
-				. append(
-					{
-						"id": p.id,
-						"name": p.name,
-						"x": snappedf(p.position.x, 0.01),
-						"z": snappedf(p.position.y, 0.01),
-						"yaw": snappedf(p.yaw, 0.001),
-						"modus": p.mode,
-						"ort": p.place.duplicate(),
-					}
-				)
-			)
+		if not p.has_position:
+			continue
+		var entry := {
+			"id": p.id,
+			"name": p.name,
+			"x": snappedf(p.position.x, 0.01),
+			"z": snappedf(p.position.y, 0.01),
+			"yaw": snappedf(p.yaw, 0.001),
+			"modus": p.mode,
+			"ort": p.place.duplicate(),
+		}
+		entry.merge(SwimRules.entry_fields(p))
+		out.append(entry)
 	return out

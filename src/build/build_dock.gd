@@ -37,12 +37,10 @@ const TOOLS: Array = [
 	[&"places", "Orte", &"map", 2, true],
 	[&"start", "Spielerstart", &"flag", 2, false],
 	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
-	[&"demolish", "Abreißen", &"trash", 2, false],
+	[&"demolish", "Abreißen", &"trash", 3, true],
 ]
 ## Tools with catalog cards in the context bar; value: with search and kind chips.
 const CATALOG := {&"house": true, &"green": true, &"district": false, &"stop": false}
-## Seconds a message (start tool, gamepad) replaces the tool's hint.
-const MESSAGE_TIME := 3.0
 ## Steam Deck profile: the whole frame larger (7-inch screen, thumbs instead of a mouse).
 const DECK_SCALE := 1.5
 
@@ -57,12 +55,13 @@ var pad_item: Control  # control the pad stands on in pad_focus; BuildDockFrame 
 var views_menu: MenuButton
 ## Size factor of the frame: 1, or [constant DECK_SCALE] on a Steam Deck.
 var ui_scale := 1.0
+## Status line: hint of the tool, messages.
+var hints := BuildDockHints.new()
 var _current_tool: StringName = &"select"
 var _top: Dictionary
 var _bar: Dictionary
 var _map_name := "Karte"
 var _dirty := false
-var _message_ttl := 0.0
 
 
 ## Connects the signals in this order: play, undo, redo, tool, map menu, check.
@@ -80,8 +79,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top = BuildDockFrame.top_bar(self, _menu_callbacks())
 	tools = BuildToolList.new(TOOLS)
-	tools.tool_pressed.connect(_on_tool_pressed)
-	BuildDockFrame.rail(self, tools)
+	tools.tool_pressed.connect(take_tool)
+	BuildDockFrame.rail(self, tools, 0.0)
 	context = BuildContextBar.new()
 	context.search_field = ui_scale == 1.0
 	context.item_chosen.connect(_on_card)
@@ -89,6 +88,7 @@ func _ready() -> void:
 	props = BuildDockFrame.properties(self)
 	minimap = BuildDockFrame.minimap(self)
 	_bar = BuildDockFrame.status_bar(self, toggle_minimap)
+	hints.setup(self, _bar)
 	for t: Array in TOOLS:
 		tools.set_enabled(t[0] as StringName, not bool(t[4]))
 	tool_selected.connect(func(_id: StringName) -> void: context.refit.call_deferred())
@@ -119,34 +119,36 @@ func _menu_callbacks() -> Dictionary:
 
 
 func _process(delta: float) -> void:
-	if _message_ttl > 0.0:
-		_message_ttl -= delta
-		if _message_ttl <= 0.0:
-			_show_hint()
+	hints.process(delta)
 
 
-## Covers the screen (scaled by [member ui_scale]); the context bar leaves the overview free.
+## Covers the screen (scaled by [member ui_scale]); the context bar lies between the tool
+## rail and the overview map, so neither is ever covered.
 func _fit() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	position = Vector2.ZERO
 	scale = Vector2.ONE * ui_scale
 	size = vp / ui_scale
-	var w := size.x - 2.0 * BuildDockLayout.MARGIN
-	var side := BuildDockLayout.MINI_SIZE.x if minimap.visible else BuildDockLayout.RAIL_W
-	context.set_max_width(w - 2.0 * (side + BuildDockLayout.GAP))
+	var left := BuildDockLayout.MARGIN + BuildDockLayout.RAIL_W + BuildDockLayout.GAP
+	var right := BuildDockLayout.MARGIN
+	if minimap.visible:
+		right += BuildDockLayout.MINI_SIZE.x + BuildDockLayout.GAP
+	context.place(left, right, size.x - left - right)
 	tools.fit(size.y - BuildDockLayout.SIDE_TOP - BuildDockLayout.BOTTOM - 8.0)
 
 
 func _on_card(tool_id: StringName, key: String) -> void:
 	if _current_tool != tool_id:
-		_on_tool_pressed(tool_id)
+		take_tool(tool_id)
 	catalog_item_chosen.emit(tool_id, key)
 
 
-func _on_tool_pressed(id: StringName) -> void:
+## Takes tool [param id] (rail, keys, picked element); always true.
+func take_tool(id: StringName) -> bool:
 	set_tool(id)
 	tool_selected.emit(id)
+	return true
 
 
 ## Chooses the [param index]-th tool of the rail (digit keys); true if it exists and is usable.
@@ -157,37 +159,12 @@ func choose_index(index: int) -> bool:
 	var b := get_tool_button(id)
 	if b == null or b.disabled:
 		return false
-	_on_tool_pressed(id)
-	return true
+	return take_tool(id)
 
 
 ## Short message in the status line (replaces the tool's hint for a moment).
 func set_status(text: String) -> void:
-	if _bar.is_empty():
-		return
-	var lbl := _bar["hint"] as Label
-	InputHint.attach(lbl, text, text)
-	lbl.visible = true
-	(_bar["hints"] as HintBar).visible = false
-	(_bar["tool"] as Label).visible = false
-	_message_ttl = MESSAGE_TIME
-
-
-## Name of the tool and its hint, for the keyboard or the gamepad (no hover needed).
-func _show_hint() -> void:
-	var head := tool_name(_current_tool)
-	(_bar["tool"] as Label).text = head
-	(_bar["tool"] as Label).visible = true
-	var hb := _bar["hints"] as HintBar
-	hb.set_text_hints(BuildHelp.text_of(_current_tool), BuildHelp.pad_of(_current_tool))
-	hb.visible = true
-	var lbl := _bar["hint"] as Label
-	InputHint.attach(
-		lbl,
-		head + " · " + BuildHelp.text_of(_current_tool),
-		head + " · " + BuildHelp.pad_of(_current_tool)
-	)
-	lbl.visible = false
+	hints.message(text)
 
 
 ## Popup of the "Karte" menu in the top bar.
@@ -209,26 +186,6 @@ func open_map_menu() -> void:
 	map_popup().set_focused_item(0)
 
 
-## Ground point and terrain height under the pointer (null = pointer off the map).
-func set_pointer(spot: Variant, height: float) -> void:
-	var l := _bar["spot"] as Label
-	if spot == null:
-		l.text = ""
-		return
-	var p: Vector2 = spot
-	l.text = ("x %d · z %d · Höhe %.1f m" % [roundi(p.x), roundi(p.y), height]).replace(".", ",")
-
-
-## Frame rate and draw calls; only shown after F3.
-func set_debug(text: String) -> void:
-	(_bar["debug"] as Label).text = text
-
-
-func toggle_debug() -> void:
-	var l := _bar["debug"] as Label
-	l.visible = not l.visible
-
-
 func toggle_minimap() -> void:
 	minimap.visible = not minimap.visible
 	NeonMenuStyle.set_lit(_bar["mini"] as Button, minimap.visible)
@@ -247,8 +204,7 @@ func set_tool(id: StringName) -> void:
 		props.close()
 	if pad_focus != null:
 		BuildDockPad.leave(self)
-	_message_ttl = 0.0
-	_show_hint()
+	hints.show()
 
 
 ## Hangs the bar of a (new) tool into the context bar and makes the tool usable.

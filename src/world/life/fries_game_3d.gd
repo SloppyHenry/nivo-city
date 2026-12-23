@@ -107,20 +107,35 @@ func _unhandled_input(event: InputEvent) -> void:
 func _spawn_stand() -> void:
 	if _scene == null or _modes == null or _modes.avatar == null:
 		return
+	var av := _modes.avatar
+	var spot: Variant = _dry_spot(av, Vector3(sin(av.yaw), 0.0, cos(av.yaw)))
+	if spot == null:
+		return
 	var packed := load(STAND_MODEL) as PackedScene
 	if packed == null:
 		return
 	var inst := packed.instantiate() as Node3D
 	if inst == null:
 		return
-	var av := _modes.avatar
-	var fwd := Vector3(sin(av.yaw), 0.0, cos(av.yaw))
 	inst.name = "PommesbudeStand"
-	inst.position = av.global_position + fwd * 5.0
+	inst.position = spot
 	inst.rotation.y = av.yaw
 	PlayerCarModel.tame_lights(inst)
 	_scene.add_child(inst)
 	_stand = inst
+
+
+## 5 m ahead of the figure, else behind or beside it: never in a river or lake. null while
+## all four are wet (swimming); [method _process] tries again.
+static func _dry_spot(av: AvatarController, fwd: Vector3) -> Variant:
+	var at := av.global_position
+	for turn: float in [0.0, PI, PI * 0.5, -PI * 0.5]:
+		var p := at + fwd.rotated(Vector3.UP, turn) * 5.0
+		if not WaterQuery.at(p).wet():
+			if av.ground.is_valid():
+				p.y = float(av.ground.call(p.x, p.z, at.y))
+			return p
+	return null
 
 
 func _nearest_stool(av: AvatarController) -> int:

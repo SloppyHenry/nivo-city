@@ -53,6 +53,8 @@ var _idle_timer: float = 6.0
 var _moving: bool = false
 var _sitting: bool = false
 var _airborne: bool = false
+## Water clip shown instead of standing and walking ([SwimMotion]); empty = on land.
+var _water := &""
 ## Situation for the idle gestures ([IdleGestures]): `func() -> Dictionary`, e.g.
 ## `{"kalt": true}`; unset = none (other players' figures, the editor stage).
 var context: Callable = Callable()
@@ -68,6 +70,7 @@ func setup(player: AnimationPlayer, look: LookModifier, face: MonitorFace) -> vo
 		if _player.animation_finished.is_connected(_on_finished):
 			_player.animation_finished.disconnect(_on_finished)
 	_player = player
+	_water = &""
 	_look = look
 	_face = face
 	if _player != null:
@@ -101,6 +104,7 @@ func jump() -> void:
 	if _player == null or _sitting:
 		return
 	_airborne = true
+	_water = &""
 	_break_gesture()
 	_idle_timer = 8.0
 	_player.speed_scale = 1.0
@@ -120,7 +124,7 @@ func land() -> void:
 
 ## Moves at [param speed] m/s (negative = backwards); 0 makes the figure stand again.
 func move(speed: float) -> void:
-	if _player == null or _sitting or _airborne:
+	if _player == null or _sitting or _airborne or _water != &"":
 		return
 	if absf(speed) < STILL:
 		if _moving:
@@ -134,6 +138,20 @@ func move(speed: float) -> void:
 	if _player.current_animation != clip:
 		_player.play(clip, FADE)
 	_player.speed_scale = speed / (RUN_PACE if clip == RUN else WALK_PACE)
+
+
+## Shows the water clip [param clip] at playback speed [param pace]; empty gives standing and
+## walking back.
+func swim(clip: StringName, pace: float, fade := FADE) -> void:
+	if _player == null or _sitting or _airborne or (clip == &"" and _water == &""):
+		return
+	_player.speed_scale = pace
+	if clip == _water or (clip != &"" and not _player.has_animation(clip)):
+		return
+	_water = clip
+	_moving = false
+	_break_gesture()
+	_player.play(clip if clip != &"" else StringName(IDLE), fade)
 
 
 ## Whether the figure walks or runs right now.
@@ -186,7 +204,7 @@ func _mirror_moment() -> void:
 func _process(delta: float) -> void:
 	if _player == null:
 		return
-	var still := not _moving and not _sitting and not _airborne
+	var still := not (_moving or _sitting or _airborne or _water != &"")
 	_stood = _stood + delta if still else 0.0
 	_idle_timer -= delta
 	if _idle_timer <= 0.0 and still and not _gesturing and _player.current_animation == IDLE:
@@ -244,14 +262,14 @@ func _break_gesture() -> void:
 
 
 func _play_clip(clip: String) -> void:
-	if clip == "" or not _player.has_animation(clip):
+	if clip == "" or _water != &"" or not _player.has_animation(clip):
 		return
 	_player.play(clip, FADE)
 
 
 func _on_finished(_name: StringName) -> void:
-	# Sitting clips play once and must hold their last (seated) frame.
-	if _sitting:
+	# Sitting and water clips play once and must hold their last frame.
+	if _sitting or _water != &"":
 		return
 	_player.play(IDLE, FADE)
 

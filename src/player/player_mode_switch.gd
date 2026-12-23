@@ -173,6 +173,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_enter(target)
 
 
+## Out of the car on foot while driving (the car sank or stands in deep water).
+func leave_car() -> void:
+	_enter(Mode.FUSS)
+
+
 ## Switches to the target mode.
 func _enter(target: Mode) -> void:
 	var from: Mode = mode
@@ -238,7 +243,8 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	avatar.cars = _city.vehicles
 	avatar.solids = _city.solids
 	avatar.standing = _drive.standing_boxes
-	avatar.ground = _ground_at
+	avatar.ground = AvatarSwim.ground_at.bind(_city.road)
+	avatar.swim.wire(avatar.ground, _city.road)
 	_city.get_parent().add_child(avatar)
 	avatar.camera.set_first_person(first_person)
 	avatar.perspective_changed.connect(func(on: bool) -> void: first_person = on)
@@ -258,12 +264,6 @@ func leave() -> void:
 	mode_changed.emit(mode)
 
 
-## Street surface under the figure (bridges near [param near]), else the terrain.
-func _ground_at(x: float, z: float, near: float) -> float:
-	var h := _city.road.height_at(x, z, near)
-	return _city.road.ground_at(x, z) if is_nan(h) else h
-
-
 func _remove_avatar() -> void:
 	if avatar != null:
 		avatar.queue_free()
@@ -279,7 +279,7 @@ func can_enter() -> bool:
 func near_car() -> int:
 	if indoors or avatar == null or _city.vehicles == null:
 		return NO_CAR
-	var g := _ground_at(avatar.position.x, avatar.position.z, avatar.position.y)
+	var g: float = avatar.ground.call(avatar.position.x, avatar.position.z, avatar.position.y)
 	var all := _city.vehicles.vehicles
 	return CarReach.near_at(avatar.position, g, all, _drive, locked_near, ENTER_RADIUS, avatar.yaw)
 

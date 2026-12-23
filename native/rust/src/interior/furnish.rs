@@ -15,7 +15,7 @@ const COUNTER: (&str, [f64; 2], f64) = ("tisch", [1.6, 0.9], 0.8);
 const SHELF: (&str, [f64; 2], f64) = ("schrank", [1.2, 0.64], 2.15);
 const TABLE: (&str, [f64; 2], f64) = ("tisch", [1.6, 0.9], 0.8);
 const CHAIR: (&str, [f64; 2], f64) = ("stuhl", [0.4, 0.4], 1.0);
-/// Free width in front of the entrance.
+/// Free width to each side of the entrance and of the way to the hallway.
 const LANE: f64 = 0.7;
 const GAP: f64 = 0.05;
 
@@ -74,7 +74,11 @@ pub fn furnish(rect: [f64; 4], door_x: f64, pub_room: bool) -> Vec<Piece> {
         tables(&mut room, if s > 0.0 { x1 } else { x0 }, s);
     } else {
         for dx in [1.0, 2.3, 3.6] {
-            room.put(SHELF, [wall + s * (dx + 0.6), z1 - 0.32 - GAP], 0);
+            let x = wall + s * (dx + 0.6);
+            // The way to the hallway is in the middle of the back wall.
+            if (x - cx).abs() >= SHELF.1[0] * 0.5 + LANE {
+                room.put(SHELF, [x, z1 - 0.32 - GAP], 0);
+            }
         }
     }
     room.pieces
@@ -119,6 +123,23 @@ mod tests {
                         assert!(apart, "{p:?} overlaps {o:?}");
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn keeps_the_way_to_the_hallway_free() {
+        for (rect, door) in [
+            ([-3.0, -4.875, 3.0, -1.625], 2.0),
+            ([-3.0, -3.625, 3.0, -1.625], 2.0),
+            ([-6.0, -4.0, 6.0, 4.0], 2.0),
+        ] {
+            for p in furnish(rect, door, false) {
+                let beside = p.x.abs() >= p.size[0] * 0.5 + LANE;
+                assert!(
+                    beside || p.z + p.size[1] * 0.5 < rect[3] - 2.0 * LANE,
+                    "{p:?}"
+                );
             }
         }
     }

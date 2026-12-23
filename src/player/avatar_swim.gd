@@ -1,0 +1,223 @@
+class_name AvatarSwim
+extends RefCounted
+## The figure in the water: wading, swimming, diving, getting out (walking, pulling up or a
+## help to the next shore). The rules come from Rust (`SwimNative`); here they meet the
+## figure's position, its keys and the water lookup ([WaterQuery]).
+
+## Postures, the same numbers as in Rust and on the network (`haltung`).
+enum Posture { DRY, WADE, SWIM, DIVE }
+
+const NATIVE := &"SwimNative"
+## Feet below the surface while swimming, and the depth from which one swims (Rust `FLOAT`,
+## `CHEST`).
+const FLOAT := 0.95
+const CHEST := 1.25
+## Highest step a wader takes out of the water (Rust `STEP_UP`).
+const STEP_UP := 0.55
+## Probe ahead of the figure for edges (m).
+const AHEAD := 0.6
+## Pulling up takes this long (s), first up, then a step onto the edge.
+const CLIMB_TIME := 0.9
+## Pressing against an edge this long pulls up without the jump key (s).
+const PUSH_TO_CLIMB := 0.35
+## Pressing on without getting anywhere this long offers the help (s); holding jump this long
+## takes it.
+const STUCK_AFTER := 4.0
+const HELP_HOLD := 1.2
+## Search radius for the help (m) and its steps.
+const HELP_REACH := 80.0
+const HELP_STEP := 2.0
+
+## Changed posture (hints, network, pose).
+signal posture_changed(posture: int)
+## The help to the shore can be taken now ([member help_offered]).
+signal help_changed(offered: bool)
+
+var posture: int = Posture.DRY
+## Water at the figure in the last step.
+var water := WaterSample.new()
+## true while the figure is stuck in the water and holding jump brings it out.
+var help_offered := false
+## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
+var ground: Callable = Callable()
+
+var _climb_t := -1.0
+var _climb_from := Vector3.ZERO
+var _climb_to := Vector3.ZERO
+var _push := 0.0
+var _stuck := 0.0
+var _hold := 0.0
+
+
+## Hands the figure's ground to the swim and the map's terrain to the water lookup.
+func wire(p_ground: Callable, road: RoadHeight) -> void:
+	ground = p_ground
+	WaterQuery.use_field(road.terrain() as HeightField if road != null else null)
+
+
+## Street surface at (x, z) near [param near], else the terrain; in the water the bed, where a
+## bridge only counts if it is no higher than a step above [param near] (swimming under it).
+static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> float:
+	var h := road.height_at(x, z, near)
+	var w := WaterQuery.at(Vector2(x, z))
+	if w.wet() and (is_nan(h) or h > near + STEP_UP):
+		return w.bed
+	return road.ground_at(x, z) if is_nan(h) else h
+
+
+static func available() -> bool:
+	return ClassDB.class_exists(NATIVE)
+
+
+func in_water() -> bool:
+	return posture != Posture.DRY
+
+
+func is_swimming() -> bool:
+	return posture == Posture.SWIM or posture == Posture.DIVE
+
+
+func is_climbing() -> bool:
+	return _climb_t >= 0.0
+
+
+## Speed in m/s for walking speed [param walk] ([param fast] = run key).
+func speed(walk: float, fast: bool) -> float:
+	if posture == Posture.DRY or not available():
+		return walk
+	return ClassDB.class_call_static(NATIVE, &"speed", posture, water.depth, walk, fast)
+
+
+## May the figure jump now? Not swimming, not deeper than the hips.
+func can_jump() -> bool:
+	return posture == Posture.DRY or posture == Posture.WADE and water.depth < 0.6
+
+
+## Where the figure ends up after walking from [param from] to [param to] (`to.y` = ground
+## there): walls in the water, pulling up, floating and diving, drift.
+func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: float) -> Vector3:
+	if is_climbing():
+		return _climbing(delta)
+	var s := WaterQuery.at(to)
+	var dry_ahead := not s.wet() or to.y >= s.level
+	if (posture == Posture.DRY and dry_ahead) or not available():
+		return to
+	if in_water() and dry_ahead:
+		return _leave(from, to, s, dir, keys, delta)
+	_push = 0.0
+	return _float(to, from.y, s, keys, delta)
+
+
+## Dry ground ahead: walk on, pull up, or stay in the water at a wall.
+func _leave(
+	from: Vector3, to: Vector3, s: WaterSample, dir: Vector2, keys: Dictionary, delta: float
+) -> Vector3:
+	var stairs := WaterQuery.near_stairs(to)
+	var out: int = ClassDB.class_call_static(
+		NATIVE, &"exit", posture, from.y, water.level, to.y, stairs
+	)
+	if out == 1:
+		_set_posture(Posture.DRY)
+		water = s
+		return to
+	_against_edge(out == 2, from, to, dir, keys, delta)
+	return from if is_climbing() else _float(from, from.y, water, keys, delta)
+
+
+## Swimming or wading at [param at] (xz) with the feet now at [param y_now]: height from the
+## posture step (from the bank the figure settles into the water), drift of the flow.
+func _float(at: Vector3, y_now: float, s: WaterSample, keys: Dictionary, delta: float) -> Vector3:
+	water = s
+	var r: Vector2 = ClassDB.class_call_static(
+		NATIVE,
+		&"step",
+		y_now,
+		posture,
+		s.level,
+		s.bed,
+		bool(keys.get("down", false)),
+		bool(keys.get("up", false)),
+		delta
+	)
+	var d: Vector2 = ClassDB.class_call_static(NATIVE, &"drift", int(r.y), s.flow)
+	_set_posture(int(r.y))
+	return Vector3(at.x + d.x * delta, r.x, at.z + d.y * delta)
+
+
+func _against_edge(
+	climbable: bool, from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: float
+) -> void:
+	if dir.length() < 0.3:
+		_push = 0.0
+		return
+	_push += delta
+	if climbable and (bool(keys.get("jump", false)) or _push >= PUSH_TO_CLIMB):
+		_climb_from = from
+		var step := Vector2(to.x - from.x, to.z - from.z).normalized() * AHEAD
+		_climb_to = Vector3(to.x + step.x, to.y, to.z + step.y)
+		if ground.is_valid():
+			_climb_to.y = float(ground.call(_climb_to.x, _climb_to.z, to.y))
+		_climb_t = 0.0
+		_push = 0.0
+
+
+func _climbing(delta: float) -> Vector3:
+	_climb_t += delta / CLIMB_TIME
+	var t := minf(_climb_t, 1.0)
+	var up := Vector3(_climb_from.x, _climb_to.y, _climb_from.z)
+	var p := _climb_from.lerp(up, minf(t / 0.6, 1.0))
+	if t > 0.6:
+		p = up.lerp(_climb_to, (t - 0.6) / 0.4)
+	if _climb_t >= 1.0:
+		_climb_t = -1.0
+		_set_posture(Posture.DRY)
+		water = WaterQuery.at(_climb_to)
+	return p
+
+
+## Watches for being stuck: pressing on in the water without getting anywhere. Holding jump
+## then brings the figure to the nearest dry place; returns that place or null.
+func watch(moved: float, dir: Vector2, jump_held: bool, at: Vector3, delta: float) -> Variant:
+	var pressing := in_water() and dir.length() > 0.3 and moved < 0.05 * delta * 60.0
+	_stuck = _stuck + delta if pressing or (help_offered and in_water()) else 0.0
+	var offer := _stuck >= STUCK_AFTER
+	if offer != help_offered:
+		help_offered = offer
+		help_changed.emit(offer)
+	_hold = _hold + delta if offer and jump_held else 0.0
+	if _hold < HELP_HOLD:
+		return null
+	_hold = 0.0
+	_stuck = 0.0
+	help_offered = false
+	help_changed.emit(false)
+	var spot: Variant = nearest_dry(at)
+	if spot != null:
+		_set_posture(Posture.DRY)
+	return spot
+
+
+## Nearest dry place around [param at] (rings of [constant HELP_STEP] m), or null.
+func nearest_dry(at: Vector3) -> Variant:
+	var r := HELP_STEP
+	while r <= HELP_REACH:
+		var n := ceili(TAU * r / HELP_STEP)
+		var pts := PackedVector2Array()
+		for i: int in n:
+			pts.append(Vector2(at.x, at.z) + Vector2.from_angle(TAU * i / n) * r)
+		var s := WaterQuery.at_many(pts)
+		for i: int in n:
+			if is_nan(s[i * WaterQuery.STRIDE]):
+				var y := at.y
+				if ground.is_valid():
+					y = float(ground.call(pts[i].x, pts[i].y, INF))
+				return Vector3(pts[i].x, y, pts[i].y)
+		r += HELP_STEP
+	return null
+
+
+func _set_posture(p: int) -> void:
+	if p == posture:
+		return
+	posture = p
+	posture_changed.emit(p)
