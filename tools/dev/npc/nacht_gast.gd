@@ -75,7 +75,8 @@ func _watch(mirror: Node) -> void:
 		notes.append([now, _people(mirror, life, door)])
 		if int(now) / EVERY != shot:
 			shot = int(now) / EVERY
-			root.get_texture().get_image().save_png("%s%s_%d.png" % [DIR, _name, shot])
+			if DisplayServer.get_name() != "headless":
+				root.get_texture().get_image().save_png("%s%s_%d.png" % [DIR, _name, shot])
 		var next := floorf(now * 2.0 + 1.0) / 2.0
 		while Time.get_unix_time_from_system() < next:
 			await process_frame

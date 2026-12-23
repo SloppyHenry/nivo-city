@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Night in front of a club in multiplayer: a dedicated server and two real games (windows)
 # that stand at the same door; both have to show the same people doing the same.
-#   tools/dev/npc/nacht_zwei.sh
+#   [HEADLESS=1] tools/dev/npc/nacht_zwei.sh   (HEADLESS: compares without pictures)
 # End: "NACHT ERGEBNIS ok|FEHLER"; pictures in .tmp/nacht_zwei/.
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
@@ -13,7 +13,7 @@ USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Nivo City"
 [ "$(uname)" = "Darwin" ] || USERDATA="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Nivo City"
 rm -rf "$OUT" "$USERDATA/server/nacht_zwei" "$USERDATA/server/nacht_zwei_konten.json"
 mkdir -p "$OUT"
-timeout 420 godot --headless --path . --script tools/dev/npc/nacht_server.gd -- \
+timeout "$((${LONGEST:-330} + 90))" godot --headless --path . --script tools/dev/npc/nacht_server.gd -- \
 	--server --port "$PORT" --karte neontal --welt nacht_zwei --konten nacht_zwei_konten >"$OUT/server.log" 2>&1 &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null; rm -rf "$USERDATA/server/nacht_zwei" "$USERDATA/server/nacht_zwei_konten.json"' EXIT
@@ -24,7 +24,7 @@ for _ in $(seq 1 120); do
 done
 grep -E "NACHT|SERVER bereit|ERROR" "$OUT/server.log" | head
 for name in Anna Ben; do
-	timeout 330 godot --path . --audio-driver Dummy --resolution 1280x720 \
+	timeout "${LONGEST:-330}" godot ${HEADLESS:+--headless} --path . --audio-driver Dummy --resolution 1280x720 \
 		--script tools/dev/npc/nacht_gast.gd -- --port "$PORT" --name $name >"$OUT/$name.log" 2>&1 &
 	eval "$name=$!"
 done
