@@ -88,3 +88,17 @@ func test_flashing_is_allowed_by_default_and_survives_saving() -> void:
 	other.read_from(cfg)
 	assert_true(other.reduce_flashing)
 	assert_true(data.display.duplicate_settings().reduce_flashing)
+
+
+func test_led_walls_show_all_layers_and_fade_slowly() -> void:
+	for picture: String in LedWall.PICTURES:
+		for layer: String in ["1_grund", "2_muster"]:
+			assert_true(ResourceLoader.exists(LedWall.PATH % [picture, layer]), picture)
+	for model: String in CLUBS:
+		var rig := LightRig.of(model, 1)
+		assert_eq(rig._walls.size(), 1, model)
+		var wall := rig._walls[0]
+		rig.show_moment(_title(model), 30_000, false, 0)
+		assert_true(wall._bright <= 0.081, "%s: fades in, %f" % [model, wall._bright])
+		assert_true(wall._mat.get_shader_parameter(&"ground") is Texture2D, model)
+		rig.free()
