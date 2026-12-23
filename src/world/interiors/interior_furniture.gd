@@ -39,16 +39,18 @@ static func furnish(rect: Rect2, door_x: float, pub_room: bool) -> Array:
 	return ClassDB.class_call_static(NATIVE, &"furnish", rect, door_x, pub_room)
 
 
-## Collision triangles of the pieces (one box each).
-static func faces(pieces: Array) -> PackedVector3Array:
-	var out := PackedVector3Array()
+## Collision of the pieces on [param body]: one box each. Not part of the building mesh, as
+## the figure climbs steps there but no furniture ([InteriorWalk]).
+static func add_shapes(pieces: Array, body: StaticBody3D) -> void:
 	for p: Dictionary in pieces:
 		var at: Vector2 = p["pos"]
-		var half: Vector2 = (p["size"] as Vector2) * 0.5
-		var lo := Vector3(at.x - half.x, FLOOR, at.y - half.y)
-		var hi := Vector3(at.x + half.x, FLOOR + float(p["height"]), at.y + half.y)
-		out.append_array(InteriorBoxes.faces(lo, hi))
-	return out
+		var size: Vector2 = p["size"]
+		var box := BoxShape3D.new()
+		box.size = Vector3(size.x, float(p["height"]), size.y)
+		var cs := CollisionShape3D.new()
+		cs.shape = box
+		cs.position = Vector3(at.x, FLOOR + box.size.y * 0.5, at.y)
+		body.add_child(cs)
 
 
 ## Hangs the models of [pieces] under [parent].
