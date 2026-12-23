@@ -146,8 +146,9 @@ fn slides_sideways_in_turns() {
     assert!(b.way([0.0; 2])[1].abs() < 0.01);
     free(2.0, &mut b, 1.0, 1.0, false, [0.0; 2]);
     let [ahead, side] = b.way([0.0; 2]);
+    // A right turn: outwards is to the left, the hull's +x.
     assert!(
-        side < -1.0 && side > -ahead,
+        side > 1.0 && side < ahead,
         "slides outwards: {side} of {ahead}"
     );
     free(3.0, &mut b, 1.0, 0.0, false, [0.0; 2]);
