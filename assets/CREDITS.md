@@ -4,8 +4,9 @@ The page "Mitwirkende & Lizenzen" of the game reads this table, `assets/audio/CR
 (sounds and menu music), `resources/musik/katalog.json` (radio) and
 `resources/lizenzen/rust_pakete.json` (Rust packages, written by `tools/gen_rust_licenses.py`).
 Keep one row per work: paths below `assets/` in backticks (`*` within a folder, `**` across
-folders), author "this project" for our own work. Our own sounds are named one by one, so that a
-new file without an entry is noticed (`tests/unit/test_licenses.gd`).
+folders), author "this project" for our own work. Our own sounds, logos and icons are named one
+by one, so that a new file without an entry is noticed (`tests/unit/test_licenses.gd`). The row of
+`tools/release/linux_pakete.sh` is software that only the AppImage contains.
 
 | File | Work | Author | License | Source | Changes |
 |---|---|---|---|---|---|
@@ -17,7 +18,12 @@ new file without an entry is noticed (`tests/unit/test_licenses.gd`).
 | `audio/music/synthwave_loop.wav`, `audio/sfx/engine_loop.wav`, `audio/sfx/horn.wav` | Generated sounds: synthwave loop, engine, horn | this project | free (generated) | `tools/gen_audio.py` | |
 | `audio/sfx/shop_bell.wav`, `audio/sfx/shop_till.wav`, `audio/sfx/vending_clunk.wav` | Generated sounds: shop bell, till, vending machine | this project | free (generated) | `tools/gen_shop_audio.py` | |
 | `audio/sfx/siren_loop.wav` | Generated sound: siren | this project | free (generated) | `tools/gen_siren_audio.py` | |
-| `models/**` | All other 3D models, from the project's own Blender pipeline (`assets/models/manifest.json`) | this project | own license | `tools/dev/sync_assets.py` | |
+| `models/**`, `models_fern/**` | All other 3D models, from the project's own Blender pipeline (`assets/models/manifest.json`) | this project | MIT (`LICENSE`) | `tools/dev/sync_assets.py` | |
+| `ui/radio/sender_blaue_stunde.png`, `ui/radio/sender_kino.png`, `ui/radio/sender_klavierbar.png`, `ui/radio/sender_nachtschicht.png`, `ui/radio/sender_neon84.png`, `ui/radio/sender_orbit.png`, `ui/radio/sender_pixelpark.png`, `ui/radio/sender_untergrund.png` | Logos of the eight radio stations | this project | MIT (`LICENSE`) | generated for this project | |
+| `logo/nivo_logo.svg`, `logo/nivo_logo_660.png`, `logo/nivo_logo_1320.png` | Game logo | this project | MIT (`LICENSE`) | generated for this project | |
+| `logo/nivo_icon.svg`, `logo/nivo_icon_256.png`, `logo/nivo_icon_1024.png`, `icons/icon_1024.png`, `icons/icon.ico`, `icons/icon.icns`, `icon.svg` | Game icons | this project | MIT (`LICENSE`) | generated for this project | |
+| `ui/settings/*.webp` | Comparison pictures of the settings | this project | MIT (`LICENSE`) | screenshots of the game | |
+| `tools/release/linux_pakete.sh` | AppImage runtime with libfuse, squashfuse, musl libc, mimalloc, zstd and zlib | AppImage project and the authors named in the license text | MIT, LGPL-2.1, BSD-2-Clause, BSD-3-Clause, Zlib (`licenses/AppImage-runtime.txt`) | https://github.com/AppImage/type2-runtime | |
 
 ## Radio music
 

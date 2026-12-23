@@ -140,13 +140,11 @@ func _on_message(msg: Dictionary, peer: ServerPeer) -> void:
 	if not peer.local and not _admit(msg, peer):
 		return
 	if msg["typ"] == ChatMessage.CHAT_SENDEN:
-		var name := core.record(peer.player_id).name
-		deliver(chat.take(msg, peer.player_id, name, core.connected_ids()))
+		var id := peer.player_id
+		deliver(chat.take(msg, id, core.record(id).name, core.connected_ids()))
 		return
-	var hello: bool = (
-		not peer.local and peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO
-	)
-	if hello and not _hello_allowed(msg, peer):
+	var hello: bool = peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO
+	if hello and not peer.local and not _hello_allowed(msg, peer):
 		return
 	_handle(msg, peer)
 
@@ -206,7 +204,8 @@ func _handle(msg: Dictionary, peer: ServerPeer) -> void:
 	if peer.player_id.is_empty() and msg["typ"] == GameMessage.HALLO:
 		_bind(str(msg["spieler_id"]), replies, peer)
 		return
-	for reply: Dictionary in replies:
+	deliver(replies.filter(func(r: Dictionary) -> bool: return not peer.gets(r)))
+	for reply: Dictionary in replies.filter(peer.gets):
 		if reply["typ"] == GameMessage.KARTE_STUECK:
 			peer.count_map_part(core.map_share.parts())
 		elif reply["typ"] == GameMessage.AUSKUNFT_ANTWORT:

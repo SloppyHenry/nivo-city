@@ -114,7 +114,7 @@ func share_homes() -> void:
 		WorldStore.keep_before_move(_world)
 	_core.homes = ServerHomes.of(placements, map)
 	_core.flat_market = FlatMarket.of(placements)
-	ShopDesk.share(_core, ShopMap.of(placements))
+	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).

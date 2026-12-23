@@ -44,6 +44,11 @@ func fly_to(p: Vector2) -> void:
 	_anchor = null
 
 
+## True while travelling after [method fly_to].
+func is_flying() -> bool:
+	return _fly_to != null
+
+
 ## Fits zoom range and panning area to [param map]: up to about half its longer side.
 func fit_map(map: MapData) -> void:
 	bounds = map.bounds
