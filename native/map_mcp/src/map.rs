@@ -223,6 +223,11 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     {
         out.push("gewaesser");
     }
+    let berth = |p: &Value| p.get("art").and_then(Value::as_str) == Some("liegeplatz");
+    let places = d.get("orte").and_then(Value::as_array);
+    if places.is_some_and(|l| l.iter().any(berth)) {
+        out.push("liegeplatz");
+    }
     if filled("orte") {
         out.push("orte");
     }
@@ -280,5 +285,15 @@ mod tests {
             used(json!({"startwert": 7, "gebaeude": {"startwert": -999_999}})),
             ["startwert"]
         );
+    }
+
+    #[test]
+    fn berths_need_a_feature_of_their_own() {
+        let used = |art: &str| {
+            let v = json!({"orte": [{"art": art, "x": 1, "z": 2}]});
+            features(v.as_object().unwrap())
+        };
+        assert_eq!(used("aussicht"), ["orte"]);
+        assert_eq!(used("liegeplatz"), ["liegeplatz", "orte"]);
     }
 }

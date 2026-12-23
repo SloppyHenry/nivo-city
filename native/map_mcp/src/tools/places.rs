@@ -34,9 +34,9 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "place_add",
-            "Add a special place: a point (mission, laden, tankstelle, aussicht) or an area (parkplatz with direction, sperrzone).",
+            "Add a special place: a point (mission, laden, tankstelle, aussicht, or the boat berth liegeplatz in water at least 0.6 m deep, with direction) or an area (parkplatz with direction, sperrzone).",
             json!({"map": p_map(), "art": p_str("Kind, see catalog places."), "name": p_str("Label."), "x": p_num("Point x."), "z": p_num("Point z."),
-                "polygon": p_points("Area kinds: polygon."), "direction": p_num("parkplatz: parking direction in degrees.")}),
+                "polygon": p_points("Area kinds: polygon."), "direction": p_num("parkplatz: parking direction, liegeplatz: bow direction, in degrees (0 = south, 90 = east).")}),
             &["map", "art"],
         ),
     ]
@@ -168,7 +168,11 @@ fn place_add(m: &mut Map, a: &Value) -> Result<Value, String> {
         }
         e
     } else if cat.list_of(&["places", "points"]).iter().any(|k| k == art) {
-        json!({"art": art, "name": name, "x": r2(f(a, "x")?), "z": r2(f(a, "z")?)})
+        let mut e = json!({"art": art, "name": name, "x": r2(f(a, "x")?), "z": r2(f(a, "z")?)});
+        if art == "liegeplatz" {
+            e["richtung"] = json!(r2(f_or(a, "direction", 0.0)?));
+        }
+        e
     } else {
         return Err(format!("unknown place kind {art}; see catalog places"));
     };
