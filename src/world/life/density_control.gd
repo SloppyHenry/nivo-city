@@ -81,7 +81,7 @@ func _step_cars() -> bool:
 	var cars := _life.vehicles
 	if cars == null or cars.mirrored or _life.lanes == null or _life.lanes.pieces.is_empty():
 		return false
-	var diff := wanted_cars() - cars.vehicles.size()
+	var diff := wanted_cars() - StationCars.others(cars)
 	if diff > 0:
 		var before := cars.vehicles.size()
 		var rng := RandomNumberGenerator.new()
@@ -89,7 +89,7 @@ func _step_cars() -> bool:
 		return cars.vehicles.size() > before  # no more room on the lanes: enough
 	for vehicle: Vehicle in _unseen(cars, mini(-diff, CARS_PER_STEP)):
 		cars.remove_vehicle(vehicle)
-	return cars.vehicles.size() > wanted_cars()
+	return StationCars.others(cars) > wanted_cars()
 
 
 ## Up to [param count] cars nobody would miss, the farthest first.
@@ -101,6 +101,8 @@ func _unseen(cars: VehicleTraffic, count: int) -> Array[Vehicle]:
 	var eye := Vector3.INF if cam == null else cam.global_position
 	var far: Array = []  # [distance, vehicle]
 	for vehicle: Vehicle in cars.vehicles:
+		if StationCars.is_bay_car(vehicle):
+			continue
 		var at := vehicle.global_position
 		var d := ActivityLevel.nearest(at, eye, cars.extra_origins)
 		if d < KEEP_M or (cam != null and d < NOTICE_M and cam.is_position_in_frustum(at)):

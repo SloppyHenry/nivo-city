@@ -157,13 +157,15 @@ static func _meta_only(key: String) -> Dictionary:
 
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
+	var gates := not StationCars.gate_names(key).is_empty()
 	return {
 		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
 		"near": raw.near,
 		"far": raw.far,
-		"mid": raw.mid,
+		"mid": null if gates else raw.mid,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
-		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
+		"fern_ab":
+		StationGates.SHOW_M if gates else float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
 		"foot": raw.foot,
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
@@ -194,6 +196,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := BuildingEntrances.door_suffixes(out.entrances) + InteriorLeaves.names(root)
+	doors += StationCars.gate_names(key)  # they move, see [StationGates]
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)

@@ -51,6 +51,17 @@ fn the_ambulance_passes_the_cars_making_way_and_stops_at_the_scene() {
     set_calls(&mut sim, &[]);
     run(&mut sim, 3.0, &[]);
     assert!(sim.drivers[0].s > s && !sim.drivers[0].siren, "drives on");
+    let aside = sim.drivers.iter().any(|d| d.aside != 0.0);
+    assert!(!aside, "everybody is back in the middle of the lane");
+}
+
+#[test]
+fn a_scene_far_from_the_road_is_reached_from_the_road() {
+    let mut sim = street(AMBULANCE_CAR, &[10.0]);
+    let call = [(AMBULANCE, [40.0, 200.0])];
+    run(&mut sim, 60.0, &call);
+    let (_, at, there) = units(&sim)[0];
+    assert!(there && (at[1] - 200.0).abs() < 10.0, "stands at {at:?}");
 }
 
 #[test]
