@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn a_bus_is_bigger_and_heavier() {
-        let bus = Build::of("stadtbus", 12.0, 2.55, 6.5, 2.1);
+        let bus = Build::of("bus_city_normal", 12.0, 2.55, 6.5, 2.1);
         assert!(bus.half[1] > 5.0 && bus.mass > 10_000.0);
     }
 }
