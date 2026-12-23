@@ -230,8 +230,8 @@ func shot(name: String, bare := false) -> void:
 		for b: int in mi.get_data():
 			wet += 1 if b > 127 else 0
 	var g: Object = f.get("grid")
-	var top := 0.0
 	var st: Image = f.call("current_texture").get_image()
+	var top := 0.0
 	for y: int in range(0, st.get_height(), 2):
 		for x: int in range(0, st.get_width(), 2):
 			top = maxf(top, absf(st.get_pixel(x, y).r))

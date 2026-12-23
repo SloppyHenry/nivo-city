@@ -51,6 +51,17 @@ func test_houses_and_plants_leave_rivers_and_lakes() -> void:
 	assert_eq(kept[1].transform.origin, Vector3(30, 0, 44), "Baum neben dem See bleibt")
 
 
+func test_nothing_stands_in_a_harbour_basin() -> void:
+	var f := _field()
+	var box := PackedVector2Array([Vector2(0, 4), Vector2(40, 4), Vector2(40, 40), Vector2(0, 40)])
+	f.waters.add_work(WorksBuild.basin(f, box, 1.0, 3.0))
+	var list: Array[GlbPlacement] = [_at(20, 20, 0), _at(42, 20, 4), _at(-4, 20, 0), _at(50, 20, 4)]
+	var kept := WaterDry.drop_wet(list, f)
+	assert_eq(kept.size(), 2, "Baum und Haus im Becken weg")
+	assert_eq(kept[0].transform.origin.x, -4.0, "Baum am Kai bleibt")
+	assert_eq(kept[1].transform.origin.x, 50.0, "Haus am Kai bleibt")
+
+
 ## Small map: a street on the ground across the river (z = 0), a tunnel (z = 30) and a bridge
 ## (z = -30) by their stored heights, a street on the ground at z = 50.
 static func _map() -> MapData:

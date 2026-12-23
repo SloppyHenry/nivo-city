@@ -116,6 +116,8 @@ static func build_arrays(surfaces: Array, mode := BUILDING) -> Array:
 		_collect(surfaces[k], tris, mode)
 	if mode == BUILDING:
 		tris = _open_only(tris, SnowCapRoof.new(surfaces))
+	elif mode == PLANT:
+		tris = SnowCapPatches.solid(tris, MIN_AREA)
 	if tris.is_empty():
 		return []
 	# Point ids (snapped) and edge keys as integers: string keys cost seconds.
@@ -231,10 +233,11 @@ static func _collect(arrays: Array, tris: PackedVector3Array, mode := BUILDING) 
 		var c := v[i2]
 		var cr := (b - a).cross(c - a)
 		var area := cr.length() * 0.5
-		if area < MIN_AREA:
+		if area < (0.00001 if mode == PLANT else MIN_AREA):
 			continue
 		var nrm := cr / (area * 2.0)
-		if absf(nrm.y) < (MIN_UP_PLANT if mode == PLANT else MIN_UP):
+		# Up faces wind clockwise, so theirs is negative; plants carry none underneath.
+		if (-nrm.y if mode == PLANT else absf(nrm.y)) < (MIN_UP_PLANT if mode == PLANT else MIN_UP):
 			continue
 		if mode != PLANT and col != null and _skip_color((col as PackedColorArray)[i0]):
 			continue

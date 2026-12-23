@@ -3,7 +3,7 @@
 use super::crowd_places::Kind;
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
-const NOT_BUILDINGS: [&str; 14] = [
+const NOT_BUILDINGS: [&str; 16] = [
     "baeume",
     "blumen",
     "buesche",
@@ -18,10 +18,12 @@ const NOT_BUILDINGS: [&str; 14] = [
     "unterwelt",
     "park",
     "plaetze",
+    "props",
+    "pflanzen",
 ];
 
 /// Plants whose names may contain the words of a shop ("buchs", "buche").
-const PLANTS: [&str; 4] = ["baeume", "blumen", "buesche", "gras"];
+const PLANTS: [&str; 5] = ["baeume", "blumen", "buesche", "gras", "pflanzen"];
 
 /// Kind of a model ("group/name" or just the name); `None` for everything else.
 pub fn classify(model: &str) -> Option<Kind> {
@@ -114,5 +116,9 @@ mod tests {
         assert_eq!(classify("plaetze/zeitungskiosk"), Some(Kind::Stall));
         assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
         assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
+        assert_eq!(classify("props/parkbank_klassisch_neon"), Some(Kind::Bench));
+        assert_eq!(classify("props/baustelle_barke"), None);
+        assert_eq!(classify("props/e_ladesaeule_neon"), None);
+        assert_eq!(classify("pflanzen/busch_rund"), None);
     }
 }

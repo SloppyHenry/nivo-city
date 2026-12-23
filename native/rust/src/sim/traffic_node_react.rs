@@ -61,10 +61,10 @@ impl TrafficSimNative {
             .collect()
     }
 
-    /// Unit of car number `id`: 0 none, 1 ambulance, 2 police.
+    /// Unit of ordinary car number `id`: 0 none, 1 ambulance, 2 police.
     #[func]
     fn unit_of(id: i64) -> i64 {
-        super::traffic_services::unit_of(id) as i64
+        super::traffic_services::unit_of_number(id) as i64
     }
 
     /// Whether the player drove against the lane of an AI car in the last step.
@@ -101,9 +101,13 @@ impl TrafficSimNative {
         };
         let net = sim.net.clone();
         let pos = sim.positions(&net);
-        let head: Vec<[f32; 2]> = sim.drivers.iter().map(|d| d.heading(&net)).collect();
+        let head = sim.headings(&net);
         let speed: Vec<f32> = (sim.drivers.iter().zip(&sim.wrecks))
-            .map(|(d, w)| if w.is_some() { 0.0 } else { d.speed as f32 })
+            .map(|(d, w)| match w {
+                Some(_) => 0.0,
+                None if sim.stations.backing(d.id) => -d.speed as f32,
+                None => d.speed as f32,
+            })
             .collect();
         PackedFloat32Array::from(super::traffic_people::poses(&pos, &head, &speed).as_slice())
     }

@@ -4,6 +4,8 @@ extends RefCounted
 ## by its speed and size, bursts when something goes in, under or comes up, and the feet of
 ## waterfalls. Fast bodies push a bow wave ahead; the wake grows behind them by itself.
 ## A drop is Vector4(x, z, radius m, strength); positive strength pushes the water down.
+## A burst (going in, under, coming up) has a negative radius: the step never weakens it,
+## while the steady push of a body fades where the water already stands high.
 
 ## Feet of waterfalls: Vector4(x, z, half width, level), filled by [FallsMesh].
 static var falls := PackedVector4Array()
@@ -87,7 +89,9 @@ func burst(pos: Vector3, velocity: Vector3, size: float) -> void:
 
 ## The drops of one step of [param dt] s for the field [param grid].
 func gather(dt: float, grid: WaveGrid) -> Array[Vector4]:
-	var out: Array[Vector4] = _bursts.duplicate()
+	var out: Array[Vector4] = []
+	for b: Vector4 in _bursts:
+		out.append(Vector4(b.x, b.y, -b.z, b.w))
 	_bursts.clear()
 	hulls.clear()
 	wave_c = wave_speed(grid.texel())

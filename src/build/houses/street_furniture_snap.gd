@@ -11,12 +11,15 @@ const CURB_GAP := 0.6
 const MIN_WALK := 1.0
 ## These models stand at the house edge instead of the curb.
 const BACK_ROW: Array[String] = [
-	"strasse/parkbank", "strasse/litfasssaeule", "strasse/telefonzelle"
+	"strasse/telefonzelle",
+	"props/parkbank_klassisch",
+	"props/parkbank_modern",
+	"props/litfasssaeule",
 ]
 
 
 static func applies(key: String) -> bool:
-	return key.begins_with("strasse/")
+	return key.begins_with("strasse/") or PropModels.on_sidewalk(key)
 
 
 ## Placement for pointer [p]: {"pos", "rot" (degrees, NAN = any), "ok"}. [param free] turns
@@ -43,7 +46,7 @@ static func place(
 static func offset(key: String, band: BuildingSnap.Band) -> float:
 	if band.half - band.road < MIN_WALK:
 		return band.half + CURB_GAP
-	if BACK_ROW.has(key):
+	if BACK_ROW.has(key.trim_suffix("_neon")):
 		return band.half - CURB_GAP
 	return band.road + CURB_GAP
 

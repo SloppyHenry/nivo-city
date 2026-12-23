@@ -36,17 +36,20 @@ func test_lamps_and_benches_along_path() -> void:
 	var out := _plan()
 	assert_eq(_count(out, ParkPlanner.LAMP), 4, "100 m Weg -> 4 Laternen")
 	assert_eq(_count(out, ParkPlanner.BENCH), 2, "Bank jede zweite Laterne")
-	assert_true(
-		_count(out, "baeume/hochbaum_gruen") + _count(out, "baeume/astbaum_gruen") > 5, "Bäume"
-	)
+	var trees := 0
+	for key: String in ParkPlanner.TREES:
+		trees += _count(out, key)
+	assert_true(trees > 15, "Bäume")
 
 
 func test_inside_park_and_free() -> void:
 	var out := _plan()
+	# The planner lets 0.001 m² stick out: at a turned corner that is up to 0.045 m.
+	var area := Rect2(0, 0, 100, 80).grow(0.05)
 	var taken: Array[PackedVector2Array] = []
 	for p: GlbPlacement in out:
 		for v: Vector2 in p.footprint:
-			assert_true(v.x >= -0.01 and v.x <= 100.01 and v.y >= -0.01 and v.y <= 80.01, "im Park")
+			assert_true(area.has_point(v), "im Park")
 			assert_true(absf(v.y - 40.0) > 1.0, "nicht auf dem Weg")
 		assert_true(not GlbPlacement.overlaps(p.footprint, taken), "frei")
 		taken.append(p.footprint)

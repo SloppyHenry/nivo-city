@@ -147,14 +147,14 @@ func mask_rect() -> Vector4:
 
 
 ## Packs [param drops] (x, z world, radius m, strength) for the shader: field uv, radius in
-## uv, strength; drops outside the field are left out, at most [constant MAX_DROPS].
+## uv (negative for a burst), strength; drops outside the field are left out, at most [constant MAX_DROPS].
 func pack(drops: Array[Vector4]) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for d: Vector4 in drops:
 		if out.size() >= MAX_DROPS:
 			break
 		var p := Vector2(d.x, d.y)
-		if not contains(p, d.z):
+		if not contains(p, absf(d.z)):
 			continue
 		var uv := uv_of(p)
 		out.append(Vector4(uv.x, uv.y, d.z / meters, d.w))

@@ -7,7 +7,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 4
+const MESH_VERSION := 5
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -54,6 +54,7 @@ static func _path(glb: String, language: String = "") -> String:
 	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
 	var far := FileAccess.get_md5(FarMatch.generated(key))
 	var leaves := ",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN
+	leaves += ",".join(StationCars.gate_names(key))
 	var lang: String = language if not language.is_empty() else AssetLanguage.active()
 	var id := (
 		"%d.%d|%s|%d|%s|%s|%s|%s"

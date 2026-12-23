@@ -119,6 +119,28 @@ func test_askew_crowns_carry_snow() -> void:
 	assert_true(SnowCaps.build_arrays([arrays], SnowCaps.PROP).is_empty())
 
 
+## A crown cut into tiny faces gets one closed cushion on top, none underneath; a petal none.
+func test_plants_carry_one_closed_cushion() -> void:
+	var crown := PlaneMesh.new()
+	crown.size = Vector2(0.8, 0.8)
+	crown.subdivide_width = 7
+	crown.subdivide_depth = 7
+	var petal := PlaneMesh.new()
+	petal.size = Vector2(0.1, 0.1)
+	var top := crown.get_mesh_arrays()
+	var under := top.duplicate(true)
+	under[Mesh.ARRAY_VERTEX] = (
+		Transform3D(Basis(Vector3.RIGHT, PI), Vector3.DOWN)
+		* (top[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	)
+	var cap := SnowCaps.build_arrays([top], SnowCaps.PLANT)
+	var normals: PackedVector3Array = cap[Mesh.ARRAY_NORMAL]
+	assert_eq(normals.count(Vector3.UP), 8 * 8 * 6, "every small face")
+	assert_eq(normals.size() - normals.count(Vector3.UP), 4 * 8 * 12, "walls only at the rim")
+	assert_true(SnowCaps.build_arrays([under], SnowCaps.PLANT).is_empty(), "underneath")
+	assert_true(SnowCaps.build_arrays([petal.get_mesh_arrays()], SnowCaps.PLANT).is_empty())
+
+
 func test_moving_things_stay_out_of_the_roof_map() -> void:
 	var bus := Node3D.new()
 	var body := MeshInstance3D.new()

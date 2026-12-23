@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 
 const TOWER := "hochhaeuser/mt_wohn"
 const BLOCK := "hochhaeuser/mt_eck"
+const HOTEL := "hochhaeuser/hotel_neon"
 
 var _root_before: String = ""
 
@@ -123,6 +124,29 @@ func test_without_any_free_house_nothing_is_lost() -> void:
 	assert_eq(anna.leben["eigentum"], life["eigentum"])
 
 
+func test_hotel_guests_move_to_a_real_apartment() -> void:
+	if not HomeMove.available():
+		return
+	var core := _core(_city({Vector2(100, 100): TOWER}))
+	var anna := core.record("anna")
+	# An old world: home and flat are still in the hotel.
+	anna.leben["immobilien"][0]["id"] = "wohnung@" + HOTEL + "@0,0"
+	anna.leben["eigentum"][0]["adresse"] = HOTEL + "@0,0#3.2"
+	anna.leben = LifeRules.sanitize(anna.leben)
+	var before: Dictionary = anna.leben["eigentum"][0].duplicate()
+	var furniture: Dictionary = core.homes_state["eintraege"]["anna"]
+	var city := _city({Vector2(0, 0): HOTEL, Vector2(100, 100): TOWER})
+	assert_eq(ServerHomes.of(city, null).size(), 1, "Hotel ist kein Wohnhaus")
+	assert_true(HomeMove.run(core, city, null)["geaendert"])
+	assert_eq(ServerHomes.home_id(anna.leben), TOWER + "@100,100")
+	var flat: Dictionary = anna.leben["eigentum"][0]
+	assert_eq(flat["adresse"], TOWER + "@100,100#3.2")
+	for key: String in ["preis", "miete", "mieter", "stand"]:
+		assert_eq(flat[key], before[key], key)
+	assert_eq(core.homes_state["eintraege"]["anna"], furniture)
+	assert_false(HomeMove.run(core, city, null)["geaendert"], "zweites Laden")
+
+
 func test_another_map_is_no_rebuild() -> void:
 	var here := {"art": "neontal", "id": "", "name": "Nivo", "pruefsumme": "b"}
 	assert_true(HomeMove.same_map(null, here), "alter Stand ohne Karte")
@@ -141,10 +165,20 @@ func test_a_single_player_save_starts_at_the_new_door() -> void:
 	var spot := {
 		"x": 100.0, "z": 109.5, "yaw": 0.0, "modus": 1, "ort": {"gebaeude": "wohnung:", "stock": 0}
 	}
-	var same := HomeMove.run_solo(host, _city({Vector2(100, 100): TOWER}), null, spot)
+	SaveGame.root = "user://umzug_spielstaende_test"
+	assert_true(SaveGame.write("platz1", {"karte": SaveGame.map_ref("", "N"), "spieler": spot}))
+	var dir := SaveGame.slot_dir("platz1")
+	var before := FileAccess.get_file_as_bytes(dir.path_join(SaveGame.FILE))
+	var copy := dir.path_join(SaveGame.BEFORE_MOVE % Time.get_date_string_from_system())
+	var here := _city({Vector2(100, 100): TOWER})
+	var same := HomeMove.run_solo(host, here, null, spot, "platz1")
 	assert_eq(same, spot, "ohne Umbau unverändert")
+	assert_false(FileAccess.file_exists(copy), "ohne Umzug keine Sicherung")
 	GameContext.notice = "Karte geändert"
-	var out := HomeMove.run_solo(host, _city({Vector2(100, 200): BLOCK}), null, spot)
+	var out := HomeMove.run_solo(host, _city({Vector2(100, 200): BLOCK}), null, spot, "platz1")
+	assert_eq(FileAccess.get_file_as_bytes(copy), before)
+	SaveGame.delete("platz1")
+	SaveGame.root = SaveGame.ROOT
 	assert_eq(out["ort"]["haus"], BLOCK + "@100,200")
 	assert_almost_eq(float(out["z"]), 209.5)
 	assert_true(GameContext.notice.begins_with("Karte geändert\nDein Haus wurde umgebaut"))

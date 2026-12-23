@@ -15,6 +15,10 @@ uniform float texels = 256.0;
 // c² of the wave equation (≤ 0.5 stays stable) and loss per step.
 uniform float speed = 0.45;
 uniform float damping = 0.985;
+// Smoothing of the velocity (biharmonic: only the finest ripples) and breaking: from x m the
+// loss grows softly, at y m a step keeps 1 - z ([WaveField] SMOOTH, BREAK_*).
+uniform float ripple_smooth = 0.003;
+uniform vec3 break_at = vec3(0.8, 1.5, 0.3);
 // About 1 s of foam at 30 steps per second.
 uniform float foam_fade = 0.9;
 uniform vec4 drops[24];
@@ -60,6 +64,32 @@ float side(vec2 uv, float own) {
 	return wet(uv) ? at(uv).r : own;
 }
 
+// Change since the last step at uv; a dry neighbour mirrors `own`.
+float q_at(vec2 uv, float own) {
+	if (!wet(uv)) {
+		return own;
+	}
+	vec4 s = at(uv);
+	return s.r - s.g;
+}
+
+float lap_q(vec2 uv, vec2 px) {
+	float c = q_at(uv, 0.0);
+	return q_at(uv + vec2(px.x, 0.0), c) + q_at(uv - vec2(px.x, 0.0), c)
+		+ q_at(uv + vec2(0.0, px.y), c) + q_at(uv - vec2(0.0, px.y), c) - 4.0 * c;
+}
+
+// Laplace of the Laplace of the change; a dry neighbour mirrors the own Laplace.
+float bilap_q(vec2 uv, vec2 px) {
+	float c = lap_q(uv, px);
+	float sum = 0.0;
+	vec2 o[4] = vec2[](vec2(px.x, 0.0), vec2(-px.x, 0.0), vec2(0.0, px.y), vec2(0.0, -px.y));
+	for (int i = 0; i < 4; i++) {
+		sum += wet(uv + o[i]) ? lap_q(uv + o[i], px) : c;
+	}
+	return sum - 4.0 * c;
+}
+
 void fragment() {
 	vec2 px = vec2(1.0 / texels);
 	vec2 src = UV + (shift - drift) * px;
@@ -70,16 +100,20 @@ void fragment() {
 		float h = s.r;
 		float sum = side(src + vec2(px.x, 0.0), h) + side(src - vec2(px.x, 0.0), h)
 			+ side(src + vec2(0.0, px.y), h) + side(src - vec2(0.0, px.y), h);
-		float next = (2.0 * h - s.g + speed * (sum - 4.0 * h)) * damping;
+		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h) - ripple_smooth * bilap_q(src, px);
+		next *= damping * (1.0 - break_at.z * smoothstep(break_at.x, break_at.y, abs(h)));
 		float foam = s.b * foam_fade;
 		for (int i = 0; i < 24; i++) {
 			if (i >= drop_count) {
 				break;
 			}
 			vec4 d = drops[i];
-			vec2 off = (UV - d.xy) / max(d.z, px.x);
+			vec2 off = (UV - d.xy) / max(abs(d.z), px.x);
 			float g = exp(-dot(off, off) * 2.0);
-			next -= d.w * g;
+			// The steady push of a body (radius > 0) fades where it would lift or sink the water
+			// further than it already stands; bursts (radius < 0) always count.
+			float with_h = (d.z > 0.0 && -d.w * h > 0.0) ? 1.0 - smoothstep(0.3, 0.7, abs(h)) : 1.0;
+			next -= d.w * g * with_h;
 			// Only real splashes foam (bursts, not the steady push of a body).
 			foam = max(foam, clamp((abs(d.w) - 0.04) * 10.0, 0.0, 1.0) * g);
 		}
