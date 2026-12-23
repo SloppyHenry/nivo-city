@@ -44,6 +44,7 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 	if delta > 0.0:
 		vel = (c.position - c.last_position) / delta
 	WaterQuery.bodies.report(c, c.position, vel, feet_depth, w.level, under)
+	swim.scooter = c.body != null and c.body.motion.water_tool == DiveGear.SCOOTER
 	if c.body != null:
 		# Drifting along is not swimming: without a wish the figure treads water.
 		var speed := Vector2(vel.x, vel.z).length() if dir.length() > 0.1 else 0.0

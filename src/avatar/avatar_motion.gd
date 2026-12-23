@@ -55,6 +55,8 @@ var _sitting: bool = false
 var _airborne: bool = false
 ## Water clip shown instead of standing and walking ([SwimMotion]); empty = on land.
 var _water := &""
+## Tool in the hands while swimming ([DiveGear]): its id, "" for none.
+var water_tool := ""
 ## Situation for the idle gestures ([IdleGestures]): `func() -> Dictionary`, e.g.
 ## `{"kalt": true}`; unset = none (other players' figures, the editor stage).
 var context: Callable = Callable()
@@ -159,6 +161,11 @@ func swim(clip: StringName, pace: float, fade := FADE) -> void:
 	_moving = false
 	_break_gesture()
 	_player.play(clip if clip != &"" else StringName(IDLE), fade)
+
+
+## Water clip shown now; empty = on land.
+func water_clip() -> StringName:
+	return _water
 
 
 ## Whether the figure walks or runs right now.
