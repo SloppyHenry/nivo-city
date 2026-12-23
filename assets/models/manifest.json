@@ -2427,19 +2427,19 @@
     "innen/moebel/wandbild_billig.glb": {
       "file": "wandbild_billig.glb",
       "group": "innen/moebel",
-      "sha256": "20d812623ec2ce88ff3ce7ed1d2a958ee73eeb6f55f402fb06fd4d37182b8a86",
+      "sha256": "50c6bbfbbdef7149f923f780f5e2a1faff6aac8d0f3de25108d005cedcf6372a",
       "source_package": "neonpixel-moebel"
     },
     "innen/moebel/wandbild_luxus.glb": {
       "file": "wandbild_luxus.glb",
       "group": "innen/moebel",
-      "sha256": "d168eadcc76ae6712100e2faa23472caeeca3f03bd6c8cf691b783d0a3ea6631",
+      "sha256": "b0b378123044837a02e0ef6015c923ed0de25b4b114a19a44876263d4dcfed58",
       "source_package": "neonpixel-moebel"
     },
     "innen/moebel/wandbild_solide.glb": {
       "file": "wandbild_solide.glb",
       "group": "innen/moebel",
-      "sha256": "d69c647a74ff0cf912c66c8bdb56f4c670224b98f2d35c7aab6115868ef86544",
+      "sha256": "384bb17084b7e27229803f76bdbcb549948b03ee2882344df5bdcc619a9d7475",
       "source_package": "neonpixel-moebel"
     },
     "innen/nachtleben/befestigung.json": {
@@ -2715,13 +2715,13 @@
     "innen/wohnungsmoebel/bild_poster_neon.glb": {
       "file": "bild_poster_neon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "58177f0491c21aeffedad934fe0fbf198ccb4edf9620a6370448643cfed21734",
+      "sha256": "b3d19ad1fb5ad9a6689370d8116b2ab09aa2d2c28a0dcb1594e2f6b2d1c7eb53",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/bild_poster_schrott.glb": {
       "file": "bild_poster_schrott.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "5f66da3534ba29a83130c6a6d5c3a604950cdacd2f91d5c666c937b10ba9c12d",
+      "sha256": "815f03af5402ea9babddde8e34a10b52438458b293e6aa346c28f48f51f99591",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/buecher_deko_reihe.glb": {
@@ -2889,19 +2889,19 @@
     "innen/wohnungsmoebel/gemaelde_abstrakt.glb": {
       "file": "gemaelde_abstrakt.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "0b5e3b06dfbbc3af35aa58ec9f709230775d08c9881401e856e7381e583953f2",
+      "sha256": "7cb3b061bbde6be517a9c618e74d148bf608d177fa92fea936495879273a76c2",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/gemaelde_landschaft.glb": {
       "file": "gemaelde_landschaft.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "38ad58064ee59fe7a07492b4aab7bf6a202eb35ed251b3cc212655ea651ebfcf",
+      "sha256": "703189dff398c6e7b9960337939c023b25be4c9faeb89f6100cbb536ace24972",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/gemaelde_luxus_triptychon.glb": {
       "file": "gemaelde_luxus_triptychon.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "e57b09afe8943fba89f616e821e751a50440741e5b9d8b227f9c12e595a542aa",
+      "sha256": "3cfea213fa09026c89fcf5fe7d819924af4a70b057ee3e5d4eb8040a71655997",
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/geschirr_set.glb": {
