@@ -7,7 +7,7 @@ extends Node
 
 const SETTINGS_MENU: PackedScene = preload("res://src/ui/settings_menu/settings_menu.tscn")
 ## Hints as [key, verb] pairs ([KeyCap]); the pad texts are written in Xbox names.
-const HINT: Array = [["WASD", "laufen"], ["V", "Ich/3. Person"], ["ESC", "Menü"]]
+const HINT: Array = [["WASD", "laufen"], ["V", "Ich/3. Person"], ["Esc", "Menü"]]
 const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
@@ -23,7 +23,7 @@ const WALK_HINT: Array = [
 	["X", "Taxi rufen"],
 	["Maus L/R", "schlagen/schubsen"],
 	["V", "Ich/3. Person"],
-	["ESC", "Pause"]
+	["Esc", "Pause"]
 ]
 const PAD_HINT: Array = [["L-Stick", "laufen"], ["View", "Ich/3. Person"], ["Start", "Menü"]]
 const PAD_DRIVE_HINT: Array = [

@@ -38,7 +38,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
 	BuildDockLayout.icon(row, &"skyline", 11.0, NeonMenuStyle.heading_color)
-	BuildDockLayout.label(row, "NIVO CITY", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
+	BuildDockLayout.label(row, "Nivo City", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	var menu := _map_menu(cb)
 	row.add_child(menu)
 	var title := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)

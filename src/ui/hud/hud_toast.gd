@@ -46,7 +46,12 @@ func dismiss() -> void:
 
 
 func _show_content(content: Control, seconds: float) -> void:
-	HudParts.set_glass(self, HudLook.framed_of(Settings.data.display.hud_style), 6, Vector2(8, 4))
+	HudParts.set_glass(
+		self,
+		HudLook.framed_of(Settings.data.display.hud_style),
+		NeonMenuStyle.RADIUS_WINDOW,
+		Vector2(8, 4)
+	)
 	for old: Node in get_children():
 		if not old is NeonMenuBg:
 			remove_child(old)

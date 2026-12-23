@@ -72,7 +72,7 @@ static func service(url: String, address: String, port: int) -> LoginScreen:
 
 
 func _init() -> void:
-	super._init("ANMELDEN", HINT, PAD_HINT)
+	super._init("Anmelden", HINT, PAD_HINT)
 	name = "LoginScreen"
 	limit_height(250.0)
 	_build()
@@ -115,7 +115,7 @@ func _build() -> void:
 ## Switches between log in and register.
 func show_mode(registering: bool) -> void:
 	register_mode = registering
-	set_title("REGISTRIEREN" if registering else "ANMELDEN")
+	set_title("Registrieren" if registering else "Anmelden")
 	for key: String in KEYS:
 		var shown := key != "kennung" if registering else key in ["kennung", "passwort"]
 		shown = shown and (key != "einladung" or (not konten_url.is_empty() and not coordinator))
