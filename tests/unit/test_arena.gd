@@ -53,9 +53,16 @@ func test_a_map_prop_places_the_arena() -> void:
 	props.append({"typ": Arena.PROP, "x": 100.0, "z": -50.0, "rot": 90.0})
 	var list := Arena.spots_in(props, func(_x: float, _z: float) -> float: return 3.5)
 	assert_eq(list.size(), 1)
-	assert_eq(list[0].origin, Vector3(100.0, 3.5, -50.0))
+	assert_true(list[0].origin.is_equal_approx(Vector3(100.0, 3.55, -50.0)))
 	# Turned by 90 degrees the forecourt (-z) lies towards -x.
-	assert_true((list[0] * Vector3(0.0, 0.0, -80.0)).is_equal_approx(Vector3(20.0, 3.5, -50.0)))
+	assert_true((list[0] * Vector3(0.0, 0.0, -80.0)).is_equal_approx(Vector3(20.0, 3.55, -50.0)))
+
+
+func test_the_floor_lies_above_the_highest_ground_of_the_lot() -> void:
+	var props := [{"typ": Arena.PROP, "x": 0.0, "z": 0.0, "rot": 90.0}]
+	var slope := func(x: float, _z: float) -> float: return x * 0.01
+	# Turned by 90 degrees the lot reaches from x -92 to 78.
+	assert_almost_eq(Arena.spots_in(props, slope)[0].origin.y, 0.78 + Arena.LIFT, 0.001)
 
 
 func test_cars_and_pedestrians_stay_outside() -> void:

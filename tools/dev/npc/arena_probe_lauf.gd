@@ -6,7 +6,8 @@ const OUT := "res://.tmp/shots/arena/"
 const CONCERT := 60.0
 const SUPPORT := 1410.0
 const NOON := 900.0
-const LIFT := 0.05
+## Where the arena is tried out while the map has none.
+const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
 	"vorplatz": [Vector3(30, 5, -118), Vector3(0, 14, -40)],
@@ -46,44 +47,19 @@ func start() -> void:
 	print("ARENA ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
-## The arena of the map, or one more beside the city, just above the ground there.
+## The arena of the map, or one at [constant SPOT].
 func _place() -> void:
 	var world := get_tree().current_scene
 	var interiors := world.get_node("InteriorGame") as InteriorGame
-	if not interiors.halls.is_empty():
-		_hall = interiors.halls[0]
-		return
-	var life := world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
-	var spot := _level_spot(life)
-	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
-	map.props.append({"typ": Arena.PROP, "x": spot.x, "z": spot.z, "rot": 0.0})
-	ArenaSetup.attach(world, _use.client, interiors)
-	map.props.pop_back()
+	if interiors.halls.is_empty():
+		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+		map.props.append(SPOT)
+		ArenaSetup.attach(world, _use.client, interiors)
+		map.props.pop_back()
 	_hall = interiors.halls[0]
-	_hall.position.y = spot.y + LIFT
-	print("ARENA bei %s" % _hall.position)
-
-
-## Middle of the lot with the least slope; y is the highest ground on it.
-func _level_spot(life: CityLife) -> Vector3:
-	var best := Vector3.ZERO
-	var least := INF
-	for i: int in 41 * 41:
-		var at := Vector2(i % 41 - 20, i / 41 - 20) * 60.0
-		var lot := Rect2(Arena.LOT.position + at, Arena.LOT.size)
-		if life.lots.any(func(r: Rect2) -> bool: return r.intersects(lot)):
-			continue
-		var low := INF
-		var high := -INF
-		for k: int in 25:
-			var p := lot.position + lot.size * Vector2(k % 5, k / 5) / 4.0
-			var y := life.road.ground_at(p.x, p.y)
-			low = minf(low, y)
-			high = maxf(high, y)
-		if high - low < least:
-			least = high - low
-			best = Vector3(at.x, high, at.y)
-	return best
+	var life := world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
+	var ground := Arena.heights(_hall.transform, life.road.ground_at)
+	print("ARENA bei %s, Boden %.2f bis %.2f m" % [_hall.position, ground.x, ground.y])
 
 
 func _pictures() -> void:

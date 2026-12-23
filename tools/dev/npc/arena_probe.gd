@@ -1,7 +1,7 @@
 extends SceneTree
-## Puts a concert arena on a free, level spot of the map and looks at it: walks from the
-## forecourt to the floor, up to the gallery, takes pictures and frame times. Needs the model
-## `assets/models/arena/konzertarena.glb`; a prop on the map wins over the free spot.
+## Looks at the concert arena of the map, or at one put up for the test: walks from the
+## forecourt to the floor, takes pictures and frame times. Needs the model
+## `assets/models/arena/konzertarena.glb`.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/npc/arena_probe.gd
 ## Pictures: `.tmp/shots/arena/`. End: "ARENA ERGEBNIS ok|FEHLER".
 

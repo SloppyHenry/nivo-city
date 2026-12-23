@@ -8,6 +8,9 @@ const PROP := "konzertarena"
 const MODEL := "arena/konzertarena"
 ## The lot in the hall's space (x, z).
 const LOT := Rect2(-66.0, -92.0, 132.0, 170.0)
+## Height of the floors above the ground (m), and into how many parts the lot is measured.
+const LIFT := 0.05
+const STEPS := 12
 ## Outline of hall and foyer (x, z), for cars and pedestrians; players go in ([ArenaHall]).
 const OUTLINE: Array[Vector2] = [
 	Vector2(-15, -67),
@@ -38,8 +41,22 @@ static func spots_in(props: Array, ground: Callable) -> Array[Transform3D]:
 	for p: Dictionary in props:
 		if str(p["typ"]) == PROP:
 			var at := Vector3(float(p["x"]), 0.0, float(p["z"]))
-			at.y = float(ground.call(at.x, at.z))
-			out.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p["rot"]))), at))
+			var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(p["rot"]))), at)
+			xf.origin.y = heights(xf, ground).y + LIFT
+			out.append(xf)
+	return out
+
+
+## Lowest and highest ground on the lot at [param xf]. The floors lie above the highest point,
+## or the ground would show through them.
+static func heights(xf: Transform3D, ground: Callable) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for i: int in (STEPS + 1) * (STEPS + 1):
+		var part := Vector2(i % (STEPS + 1), i / (STEPS + 1)) / float(STEPS)
+		var on_lot := LOT.position + LOT.size * part
+		var p := xf * Vector3(on_lot.x, 0.0, on_lot.y)
+		var y := float(ground.call(p.x, p.z))
+		out = Vector2(minf(out.x, y), maxf(out.y, y))
 	return out
 
 
