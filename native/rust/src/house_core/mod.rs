@@ -33,8 +33,33 @@ pub struct HouseCoreNative;
 
 #[godot_api]
 impl HouseCoreNative {
-    /// Boxes inside every mesh of `shells` (each from `Mesh.get_faces`): low corner, high
-    /// corner, low corner and so on.
+    /// Triangle corners of a surface, moved by `by`; three points each. Much faster than
+    /// `Mesh.get_faces`, which also builds a search tree.
+    #[func]
+    fn corners(
+        verts: PackedVector3Array,
+        indices: PackedInt32Array,
+        by: Transform3D,
+    ) -> PackedVector3Array {
+        let verts = verts.as_slice();
+        if indices.is_empty() {
+            return verts.iter().map(|v| by * *v).collect();
+        }
+        indices
+            .as_slice()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .filter_map(|t| {
+                let [a, b, c] = t.map(|i| usize::try_from(i).ok().and_then(|i| verts.get(i)));
+                Some([by * *a?, by * *b?, by * *c?])
+            })
+            .flatten()
+            .collect()
+    }
+
+    /// Boxes inside all of `shells` (each from `corners`): low corner, high corner, low corner
+    /// and so on.
     #[func]
     fn boxes(shells: Array<PackedVector3Array>, max: i64) -> PackedVector3Array {
         let shells: Vec<Vec<V>> = shells

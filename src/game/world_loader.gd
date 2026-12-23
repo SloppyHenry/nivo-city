@@ -12,6 +12,9 @@ const MIN_SETTLE_MS := 1200
 ## Released anyway after this many ms at the latest.
 const SETTLE_LIMIT_MS := 12000
 const BUILD_LIMIT_MS := 60000
+## The first start after an update builds all models anew; giving up early would drop the
+## player into an unfinished world.
+const SCENE_LIMIT_MS := 240000
 ## Work time per frame behind the loading screen (ms).
 const BUDGET_MS := 50
 
@@ -68,7 +71,7 @@ func _switch_to_play(build: BuildMode) -> void:
 ## Waits for the new scene and the end of the build mode setup.
 func _wait_for_build() -> BuildMode:
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < BUILD_LIMIT_MS:
+	while Time.get_ticks_msec() - t0 < SCENE_LIMIT_MS:
 		var scene := get_tree().current_scene
 		var build := (null if scene == null else scene.get_node_or_null("BuildMode")) as BuildMode
 		if build != null and build.game != null:

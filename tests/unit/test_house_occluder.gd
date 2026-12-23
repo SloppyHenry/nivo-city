@@ -92,7 +92,21 @@ func test_cores_of_real_houses_stay_inside() -> void:
 func test_small_models_get_none() -> void:
 	var small := BoxMesh.new()
 	small.size = Vector3(2, 12, 10)
-	assert_true(HouseOccluder.bake(small, small).is_empty())
+	assert_true(HouseOccluder.bake(small, PackedVector3Array(), small).is_empty())
+
+
+func test_door_leaves_close_the_shell() -> void:
+	var root := _add(Node3D.new()) as Node3D
+	for part: String in ["wand", "a_tuer_laden", "innen_innen"]:
+		var mi := MeshInstance3D.new()
+		mi.name = part
+		mi.mesh = BoxMesh.new()
+		mi.position = Vector3(5, 0, 0)
+		root.add_child(mi)
+	var got := HouseOccluder.door_corners(root, BuildingAssets.LEAVES, BuildingAssets.SKIP)
+	assert_eq(got.size(), 36, "only the door leaf, two triangles per side")
+	for c: Vector3 in got:
+		assert_true(AABB(Vector3(4.4, -0.6, -0.6), Vector3.ONE * 1.2).has_point(c), str(c))
 
 
 func test_house_hides_until_someone_is_inside() -> void:

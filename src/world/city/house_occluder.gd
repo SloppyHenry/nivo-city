@@ -9,6 +9,8 @@ const SUFFIX := "_verdecker"
 const MOST := 4
 ## Smaller models (m) get no cores, they hide next to nothing.
 const LEAST := 5.0
+## Rust side of the boxes; missing without the native library.
+const NATIVE := &"HouseCoreNative"
 ## Triangles of a box by [method AABB.get_endpoint]; the bottom stands on the ground.
 const SIDES: Array[int] = [
 	0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 3, 7, 1, 7, 5
@@ -45,13 +47,44 @@ static func of(label: String, key: String, xfs: Array[Transform3D]) -> HouseOccl
 	return node
 
 
-## Cores for the mesh cache: boxes inside the near stage with closed doors and the far stage.
-static func bake(near: Mesh, far: Mesh) -> PackedVector3Array:
+## Cores for the mesh cache: boxes inside the near stage, closed by the corners [param doors]
+## ([method door_corners]), and inside the far stage.
+static func bake(near: Mesh, doors: PackedVector3Array, far: Mesh) -> PackedVector3Array:
 	var size := near.get_aabb().size
-	if minf(size.x, minf(size.y, size.z)) < LEAST or not ClassDB.class_exists(&"HouseCoreNative"):
+	if minf(size.x, minf(size.y, size.z)) < LEAST or not ClassDB.class_exists(NATIVE):
 		return PackedVector3Array()
-	var shells: Array[PackedVector3Array] = [near.get_faces(), far.get_faces()]
-	return ClassDB.class_call_static(&"HouseCoreNative", &"boxes", shells, MOST)
+	var closed := _corners(near, Transform3D.IDENTITY)
+	closed.append_array(doors)
+	var shells: Array[PackedVector3Array] = [closed, _corners(far, Transform3D.IDENTITY)]
+	return ClassDB.class_call_static(NATIVE, &"boxes", shells, MOST)
+
+
+## Triangle corners of the door leaves below [param root]: parts named with one of
+## [param leaves] that do not belong to a part named with one of [param skip].
+static func door_corners(
+	root: Node3D, leaves: PackedStringArray, skip: PackedStringArray
+) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if not ClassDB.class_exists(NATIVE):
+		return out
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if GlbFlattener._skipped(mi, root, leaves) and not GlbFlattener._skipped(mi, root, skip):
+			out.append_array(_corners(mi.mesh, GlbFlattener._relative(mi, root)))
+	return out
+
+
+static func _corners(mesh: Mesh, by: Transform3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for s: int in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var index: PackedInt32Array = (
+			a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		)
+		var part: PackedVector3Array = ClassDB.class_call_static(
+			NATIVE, &"corners", a[Mesh.ARRAY_VERTEX], index, by
+		)
+		out.append_array(part)
+	return out
 
 
 ## No occluder reaches into [param area] (world) until [method close] or until the node

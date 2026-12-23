@@ -23,6 +23,11 @@ static func flatten(
 			continue
 		var rel := _relative(mi, root)
 		_merge_mesh(buckets, mi, rel, merge_plain)
+	return _mesh_of(buckets)
+
+
+## One surface per bucket.
+static func _mesh_of(buckets: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	for key: Variant in buckets.keys():
 		var bucket: Dictionary = buckets[key]
@@ -66,22 +71,12 @@ static func flatten_suffix(
 	var lang: String = AssetLanguage.resolve(root, language) if not language.is_empty() else ""
 	var buckets := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if not _has_suffix(mi, root, suffix):
+		if not _skipped(mi, root, [suffix]):
 			continue
 		if not lang.is_empty() and AssetLanguage.is_other_language(mi, root, lang):
 			continue
 		_merge_mesh(buckets, mi, _relative(mi, root), merge_plain)
-	var mesh := ArrayMesh.new()
-	for key: Variant in buckets.keys():
-		var bucket: Dictionary = buckets[key]
-		var arrays: Array = bucket["arrays"]
-		_trim_empty(arrays)
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		if key is StringName and key == &"__plain__":
-			mesh.surface_set_material(mesh.get_surface_count() - 1, plain_material())
-		elif key is Material:
-			mesh.surface_set_material(mesh.get_surface_count() - 1, key as Material)
-	return mesh
+	return _mesh_of(buckets)
 
 
 ## Like [method flatten], but flexible parts (name ends with _gras/_bluehen/
@@ -178,16 +173,6 @@ static func _skipped(mi: Node3D, root: Node, skip_parts: PackedStringArray) -> b
 	return false
 
 
-## Whether [mi] (or an ancestor up to [root]) ends with [suffix].
-static func _has_suffix(mi: Node3D, root: Node, suffix: String) -> bool:
-	var node: Node = mi
-	while node != null and node != root:
-		if node.name.ends_with(suffix):
-			return true
-		node = node.get_parent()
-	return false
-
-
 ## Local transform of [node] relative to [root] (chain of local transforms).
 static func _relative(node: Node3D, root: Node3D) -> Transform3D:
 	var rel := node.transform
@@ -244,20 +229,15 @@ static func _append_surface(
 	var uvs := _packed2(arrays, Mesh.ARRAY_TEX_UV)
 	var colors := _packed_color(arrays, Mesh.ARRAY_COLOR)
 	var indices := _packed_i32(arrays, Mesh.ARRAY_INDEX)
-	var normal_basis := rel.basis.inverse().transposed()
-	for v: Vector3 in verts:
-		out[Mesh.ARRAY_VERTEX].append(rel * v)
-	if not normals.is_empty():
-		for n: Vector3 in normals:
-			out[Mesh.ARRAY_NORMAL].append((normal_basis * n).normalized())
-	else:
-		for _i: int in verts.size():
-			out[Mesh.ARRAY_NORMAL].append(Vector3.UP)
+	out[Mesh.ARRAY_VERTEX].append_array(rel * verts)
+	out[Mesh.ARRAY_NORMAL].append_array(_turned(normals, rel.basis, verts.size()))
 	_pad(out, offset, not uvs.is_empty(), fill.a >= 0.0 or not colors.is_empty())
 	out[Mesh.ARRAY_TEX_UV].append_array(uvs)
 	if fill.a >= 0.0:
-		for _i: int in verts.size():
-			out[Mesh.ARRAY_COLOR].append(fill)
+		var tint := PackedColorArray()
+		tint.resize(verts.size())
+		tint.fill(fill)
+		out[Mesh.ARRAY_COLOR].append_array(tint)
 	else:
 		out[Mesh.ARRAY_COLOR].append_array(colors)
 	var uv: bool = not out[Mesh.ARRAY_TEX_UV].is_empty()
@@ -265,9 +245,27 @@ static func _append_surface(
 	if indices.is_empty():
 		for i: int in verts.size():
 			out[Mesh.ARRAY_INDEX].append(offset + i)
+	elif offset == 0:
+		out[Mesh.ARRAY_INDEX].append_array(indices)
 	else:
 		for i: int in indices:
 			out[Mesh.ARRAY_INDEX].append(offset + i)
+
+
+## Normals of a part turned by [param basis]; without any, [param count] times up.
+static func _turned(normals: PackedVector3Array, basis: Basis, count: int) -> PackedVector3Array:
+	var out := normals
+	if normals.is_empty():
+		out.resize(count)
+		out.fill(Vector3.UP)
+		return out
+	if basis.is_equal_approx(Basis.IDENTITY):
+		return out
+	out = Transform3D(basis.inverse().transposed(), Vector3.ZERO) * normals
+	if not basis.is_conformal() or not is_equal_approx(basis.x.length_squared(), 1.0):
+		for i: int in out.size():
+			out[i] = out[i].normalized()
+	return out
 
 
 ## Surfaces of one bucket may differ in their columns: fills [param uv] and [param color]

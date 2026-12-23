@@ -69,8 +69,11 @@ static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 			cols.append(col)
 	var idx: PackedInt32Array = out[ArrayMesh.ARRAY_INDEX]
 	var src_idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	for j: int in src_idx:
-		idx.append(j + base)
+	if base == 0:
+		idx.append_array(src_idx)
+	else:
+		for j: int in src_idx:
+			idx.append(j + base)
 	out[ArrayMesh.ARRAY_VERTEX] = all_v
 	out[ArrayMesh.ARRAY_NORMAL] = all_n
 	out[ArrayMesh.ARRAY_COLOR] = cols

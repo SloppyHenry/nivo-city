@@ -210,7 +210,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.foot = GlbMeta.footprint(root)
 	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
 	out.anchor = GlbMeta.anchor(root)
-	out.cores = HouseOccluder.bake(GlbFlattener.flatten(root, SKIP, true, lang), out.far)
+	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
+	out.cores = HouseOccluder.bake(out.near, shut, out.far)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
 	return out
