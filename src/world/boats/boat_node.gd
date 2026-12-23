@@ -34,6 +34,8 @@ func setup(p_nr: int, solids: RefCounted) -> void:
 	_model = PlayerCarModel.new()
 	_model.build(self, COLOR, TYPE)
 	_model.brake_light.visible = false
+	for plate: Node in _model.scene.find_children("Kennzeichen*", "Label3D", true, false):
+		(plate as Label3D).visible = false
 
 
 ## Lies at [param pose] (x, z, yaw).

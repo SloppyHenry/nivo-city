@@ -16,6 +16,8 @@ var client: GameClient
 var modes: PlayerModeSwitch
 var fleet: BoatFleet
 var view := BoatCamera.new()
+## Distance from a point to a taxi E would board (`func(at: Vector2) -> float`).
+var taxi_near: Callable = Callable()
 ## Shows a refusal of the server.
 var say: Callable = Callable()
 
@@ -46,22 +48,33 @@ func setup(
 	add_child(_horn)
 	_next = modes.board
 	modes.board = board
+	modes.boat_near = distance
 	modes.mode_changed.connect(_on_mode)
 	Settings.changed.connect(func(_s: StringName) -> void: view.apply_settings())
 
 
-## A free boat is in reach (key hint).
+## E would take the helm: a free boat is in reach and no car or taxi is closer (key hint).
 func can_board() -> bool:
 	return _reachable() != null and not modes.can_enter()
+
+
+## Distance from the figure to the boat it reaches; INF without one.
+func distance() -> float:
+	var boat := _reachable()
+	return INF if boat == null else BoatPhysics.distance(boat.pose(), modes.spot())
 
 
 func _reachable() -> BoatNode:
 	if modes.mode != PlayerModeSwitch.Mode.FUSS or modes.avatar == null or modes.indoors:
 		return null
-	return fleet.free_near(modes.spot(), modes.avatar.position.y)
+	var at := modes.spot()
+	var boat := fleet.free_near(at, modes.avatar.position.y)
+	if boat == null or not taxi_near.is_valid():
+		return boat
+	return null if float(taxi_near.call(at)) < BoatPhysics.distance(boat.pose(), at) else boat
 
 
-## E on foot or swimming without a car in reach; true = taken.
+## E on foot or swimming without a closer car; true = taken.
 func board() -> bool:
 	var boat := _reachable()
 	if boat == null:
@@ -74,6 +87,7 @@ func board() -> bool:
 
 ## The server's list arrived: got the helm, or lost it.
 func on_list(list: Array) -> void:
+	fleet.own_id = client.state.player_id  # known only after the welcome
 	fleet.show_list(list)
 	var mine := fleet.mine()
 	if _boat != null and mine != _boat:

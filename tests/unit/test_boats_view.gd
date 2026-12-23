@@ -73,3 +73,42 @@ func test_other_driver_sits_at_the_helm() -> void:
 	var seat := _fleet.boats[0].transform * BoatNode.HELM
 	assert_true(ben.position.is_equal_approx(seat), "sitzt am Steuer")
 	assert_true(ben.body.visible and ben.body.motion.is_sitting(), "sichtbar, im Sitzen")
+
+
+## A parked car beside the berth: E takes whatever is closer to the figure on foot.
+func test_nearer_vehicle_is_offered() -> void:
+	_fleet.show_list([_entry(0, 0.0)])
+	var city := CityLife.new()
+	city.vehicles = VehicleTraffic.new()
+	var drive := DriveController.new()
+	drive.parked = PlayerCar.new()
+	drive.parked.physics.place(Vector2(0, 6), PI / 2)
+	drive.parked.position = Vector3(0, 0, 6)
+	var modes := PlayerModeSwitch.new()
+	modes.set("_city", city)
+	modes.set("_drive", drive)
+	modes.avatar = AvatarController.new()
+	modes.avatar.setup([] as Array[Rect2])
+	modes.avatar.ground = func(_x: float, _z: float, _near: float) -> float: return 0.0
+	var helm := BoatController.new()
+	helm.modes = modes
+	helm.fleet = _fleet
+	modes.boat_near = helm.distance
+	# Hull edge at z = 1.25, car edge at z = 5.05.
+	modes.avatar.place(Vector2(0, 2.8), 0.0)
+	assert_true(helm.can_board(), "näher am Boot: Boot")
+	assert_false(modes.can_enter(), "Auto wird nicht angeboten")
+	modes.avatar.place(Vector2(0, 3.6), 0.0)
+	assert_true(modes.can_enter(), "näher am Auto: Auto")
+	assert_false(helm.can_board(), "Boot wird nicht angeboten")
+	modes.avatar.place(Vector2(0, 2.8), 0.0)
+	helm.taxi_near = func(_at: Vector2) -> float: return 0.5
+	assert_false(helm.can_board(), "ein Taxi ist noch näher")
+	helm.taxi_near = Callable()
+	drive.parked.free()
+	drive.parked = null
+	assert_true(helm.can_board(), "ohne Auto das Boot")
+	helm.view.camera.free()
+	helm.get("_horn").free()
+	for n: Node in [helm, modes.avatar, modes, drive, city.vehicles, city]:
+		n.free()

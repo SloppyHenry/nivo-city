@@ -1,6 +1,7 @@
 extends SceneTree
 ## Acceptance pictures of the boats, played with real key events; night, play mode.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/boote_test.gd <args>
+## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
 ## The second player is a guest on the same server over a [LocalLink]. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
@@ -48,10 +49,12 @@ func _run() -> void:
 	_bm.call("enter_play")
 	await _frames(150)
 	var boats: Array = _fleet().get("boats")
+	print("BOOTE KARTE %s, %d Orte" % [_bm.get("map").map_name, _bm.get("map").places.size()])
 	check("Boote da", boats.size() >= 2, "%d" % boats.size())
 	if boats.size() >= 2:
 		await _berth(boats[0])
-		await _drive(boats[0])
+		if int(_modes().get("mode")) == BOOT:
+			await _drive(boats[0])
 		await _second_player(boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()
@@ -62,10 +65,18 @@ func _berth(boat: Node3D) -> void:
 	await _side(boat, "liegeplatz", Vector3(9, 4.5, 8))
 	var bank: Vector3 = boat.physics.exit_spot(Vector2(0.35, 0.3))
 	check("Liegeplatz am Ufer", bank.z == 1.0, "%s" % bank)
-	_modes().call("put", Vector2(bank.x, bank.y), 0.0, FUSS)
+	_stand(Vector2(bank.x, bank.y))
 	await _frames(60)
 	await _play_shot("vor_dem_einsteigen")
+	var helm := root.find_child("BoatController", true, false)
+	helm.client.rejected.connect(
+		func(code: String, text: String) -> void: print("BOOTE ABGELEHNT %s: %s" % [code, text])
+	)
+	var fig: Node3D = _modes().get("avatar")
+	var why := [helm.can_board(), helm.call("_reachable") != null, _modes().call("near_car")]
+	print("BOOTE HELM kann, Boot in Reichweite, Auto: %s figur=%s" % [why, fig.position])
 	await _tap(KEY_E)
+	print("BOOTE HELM wartet=%.2f" % helm.get("_wait"))
 	await _until(func() -> bool: return int(_modes().get("mode")) == BOOT, 3.0)
 	check("eingestiegen", int(_modes().get("mode")) == BOOT, "")
 	await _side(boat, "fahrer_im_boot", Vector3(4.5, 2.6, 3.5))
@@ -75,7 +86,7 @@ func _berth(boat: Node3D) -> void:
 ## Away from the bank, full throttle, a curve, under the bridge (editor map), out into water.
 func _drive(boat: Node3D) -> void:
 	var goal := Vector2(-250, 20) if _pre == "editor" else _middle(boat)
-	_modes().get("taxi_car").call("place", goal, 0.0 if _pre == "editor" else _along(goal))
+	_modes().call("put", goal, 0.0 if _pre == "editor" else _along(goal), BOOT)
 	_key(KEY_W, true)
 	await _wait(1.2)
 	await _play_shot("anfahren")
@@ -102,6 +113,8 @@ func _drive(boat: Node3D) -> void:
 	await _tap(KEY_E)
 	await _frames(60)
 	check("ausgestiegen", int(_modes().get("mode")) == FUSS, "")
+	var helm := root.find_child("BoatController", true, false)
+	check("kann wieder einsteigen", helm.can_board(), "%.2f m" % helm.distance())
 	var a: Node3D = _modes().get("avatar")
 	print("BOOTE AUSSTIEG boot=%s figur=%s" % [boat.position, a.position])
 	await _play_shot("ausgestiegen")
@@ -124,7 +137,7 @@ func _second_player(boat: Node3D) -> void:
 	_guest.call("send_request", board.call("board", 3, _guest_id, boat.nr))
 	await _frames(20)
 	check("Ben am Steuer", str(boat.driver) == _guest_id, str(boat.driver))
-	_modes().call("put", Vector2(bank.x, bank.y), 0.0, FUSS)
+	_stand(Vector2(bank.x, bank.y))
 	var yaw: float = boat.physics.yaw
 	var to := Vector2(-250, at.y) if _pre == "editor" else _middle(boat)
 	var way := Vector2(sin(yaw), cos(yaw))
@@ -148,6 +161,16 @@ func _second_player(boat: Node3D) -> void:
 	_send(at, yaw, FUSS)
 	await _frames(40)
 	check("Ben ist ausgestiegen", str(boat.driver).is_empty(), "")
+
+
+## The figure at [param at], on foot; its car stays where it was (`put` takes it along).
+func _stand(at: Vector2) -> void:
+	var car: Node3D = _modes().get("_drive").car
+	var was := Vector3.ZERO if car == null else car.position
+	_modes().call("put", at, 0.0, FUSS)
+	if car != null:
+		car.call("place", Vector2(was.x, was.z), 0.0)
+	_modes().get("avatar").call("place", at, 0.0)  # `put` made way for the car
 
 
 func _send(at: Vector2, yaw: float, mode: int) -> void:
@@ -203,8 +226,19 @@ func _play_shot(name: String) -> void:
 
 
 func _save(name: String) -> void:
+	print("BOOTE BILD %s boot=%s modus=%s" % [name, _boat_now(), _modes().get("mode")])
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	_sv().get_texture().get_image().save_png(SHOTS % ("%s_%s" % [_pre, name]))
+
+
+## Where the first boats are and who drives them (for the log).
+func _boat_now() -> String:
+	var out := ""
+	for b: Node3D in (_fleet().get("boats") as Array).slice(0, 2):
+		out += "%s/%s " % [b.position.snapped(Vector3.ONE * 0.1), b.get("driver")]
+	return out
 
 
 func _key(code: Key, on: bool) -> void:

@@ -21,19 +21,21 @@ static func create() -> String:
 		print("BOOTE LIEGEPLATZ %s -> %s" % [p, pose])
 		if pose != Vector3.INF:
 			m.places.append(BoatBerths.mark(pose))
-	return MapLibrary.user_dir(MapLibrary.save_as(m, "Boote"))
+	var id := MapLibrary.save_as(m, "Boote")
+	print("BOOTE KARTE gespeichert: '%s' %s" % [id, MapValidator.validate(MapCodec.to_dict(m))])
+	return MapLibrary.user_dir(id)
 
 
 ## A street across the river, rising to [constant BRIDGE_Y] over the water.
 static func _bridge(m: MapData) -> void:
 	var ends := [[-400.0, 2.0], [-100.0, 2.0]]
-	var ids: Array[String] = ["boot_a", "boot_b"]
+	var ids: Array[int] = [9001, 9002]
 	for i: int in 2:
 		m.nodes.append({"id": ids[i], "x": ends[i][0], "z": BRIDGE_Z, "y": ends[i][1]})
 	var points := []
 	for x: float in [-370.0, -290.0, -270.0, -230.0, -210.0, -130.0]:
 		var y := 2.0 if x < -360.0 or x > -140.0 else BRIDGE_Y
 		points.append([x, BRIDGE_Z, y])
-	var seg := {"id": "boot_s", "a": ids[0], "b": ids[1], "class": "GRID", "kind": "strasse"}
+	var seg := {"id": 9001, "a": ids[0], "b": ids[1], "class": "GRID", "kind": "strasse"}
 	seg.merge({"name": "Bootsbrücke", "points": points, "bauart": "bruecke"})
 	m.segments.append(seg)

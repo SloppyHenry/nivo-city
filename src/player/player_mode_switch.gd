@@ -42,8 +42,8 @@ var taxi_car: Node3D = null
 var board: Callable = Callable()
 ## Build plan of the own car ([TuningRules]).
 var car_plan: Dictionary = {}
-## Distance from a point to the nearest locked car (parked city and other players' cars).
-var locked_near: Callable = Callable()
+var locked_near: Callable = Callable()  # Distance from a point to the nearest locked car.
+var boat_near: Callable = Callable()  # Distance to a boat in reach: cars further off don't count.
 var indoors := false  # Inside a building/apartment: cars outside are unreachable.
 ## Own profile according to the server (see [method show_profile]).
 var _profile: Dictionary = {}
@@ -161,15 +161,14 @@ func put(pos: Vector2, yaw: float, wanted: int) -> void:
 ## Keys C or E: in and out.
 func _unhandled_input(event: InputEvent) -> void:
 	var car_key := event.is_action_pressed("toggle_drive") or event.is_action_pressed("enter_car")
-	var wish: Wish = Wish.CAR if car_key else Wish.NONE
-	if wish == Wish.NONE or mode >= Mode.TAXI:
+	if not car_key or mode >= Mode.TAXI:
 		return
 	get_viewport().set_input_as_handled()
 	var near := near_car() not in [NO_CAR, LOCKED_CAR]
 	PlayerMood.locked(self)
-	if mode == Mode.FUSS and wish == Wish.CAR and not near and board.is_valid() and board.call():
+	if mode == Mode.FUSS and not near and board.is_valid() and board.call():
 		return
-	var target: Mode = next(mode, wish, near)
+	var target: Mode = next(mode, Wish.CAR, near)
 	if target != mode:
 		_enter(target)
 
@@ -281,7 +280,8 @@ func near_car() -> int:
 		return NO_CAR
 	var g: float = avatar.ground.call(avatar.position.x, avatar.position.z, avatar.position.y)
 	var all := _city.vehicles.vehicles
-	return CarReach.near_at(avatar.position, g, all, _drive, locked_near, ENTER_RADIUS, avatar.yaw)
+	var reach := minf(ENTER_RADIUS, boat_near.call() if boat_near.is_valid() else INF)
+	return CarReach.near_at(avatar.position, g, all, _drive, locked_near, reach, avatar.yaw)
 
 
 ## Takes over the target mode; a failed get-in (no car) stays in the starting mode.

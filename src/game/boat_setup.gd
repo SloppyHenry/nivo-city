@@ -13,13 +13,15 @@ static func wire(world: Node, client: GameClient, others: RemotePlayers) -> void
 	var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	var fleet := BoatFleet.new()
 	fleet.name = "BoatFleet"
-	fleet.own_id = client.state.player_id
 	scene.add_child(fleet)
 	fleet.setup(null if life.solids == null else life.solids.native(), others)
 	var helm := BoatController.new()
 	helm.name = "BoatController"
 	world.add_child(helm)
 	helm.setup(client, modes, life, fleet)
+	helm.taxi_near = func(at: Vector2) -> float:
+		var taxi := world.get_node_or_null("TaxiService") as TaxiService
+		return INF if taxi == null else taxi.distance(at)
 	_connect(world, helm)
 	_bump(world, modes, fleet)
 	_share(world, client, life, fleet)
@@ -70,7 +72,7 @@ static func _share(world: Node, client: GameClient, life: CityLife, fleet: BoatF
 	if host == null:
 		return
 	BoatDesk.share(host.server_core(), MapSource.map_for(MapSource.LEGACY_PLAN), life)
-	var build := life.get_parent().get_node_or_null("BuildMode") as BuildMode
+	var build := world.get_node_or_null("BuildMode") as BuildMode
 	if build == null:
 		return
 	build.mode_changed.connect(
