@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes the baked mesh data of all enterable models (see [InteriorBake]).
-##   godot --path . --script tools/dev/innenraum/innen_backen.gd
+##   godot --path . --script tools/dev/innenraum/innen_backen.gd [-- <group>/…]
 ## Needs a window (reads the meshes from the graphics memory). Run it again after changing
 ## a house model.
 
@@ -18,9 +18,12 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(str(bake_class.get("DIR")))
 	var assets: GDScript = load("res://src/world/assets/building_assets.gd")
 	var path_of := func(k: String) -> String: return assets.call(&"path", k)
+	var only := OS.get_cmdline_user_args()
 	var done := 0
 	var bytes := 0
 	for key: String in catalog.keys():
+		if not only.is_empty() and not key.begins_with(only[0]):
+			continue
 		if (
 			bool(catalog.entry(key).get("erzeugt", false))
 			or not ResourceLoader.exists(str(path_of.call(key)))

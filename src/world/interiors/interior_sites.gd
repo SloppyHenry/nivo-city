@@ -15,6 +15,7 @@ const NOT_HOUSES: PackedStringArray = [
 	"industrie/schrottplatz",
 	"industrie/tanklager",
 	"industrie/werkstor",
+	"nachtleben/strandbar",
 	"slums/marktstand",
 	"wahrzeichen/bahnsteige",
 	"werkviertel/gasometer",
@@ -32,6 +33,7 @@ static func houses() -> PackedStringArray:
 	lists.append_array(CityModelLists.LANDMARKS.values())
 	lists.append(CityModelLists.FIXED.keys())
 	lists.append(CityQuarters.extra_models())
+	lists.append(NightlifeModels.all())
 	for q: Dictionary in CityQuarters.QUARTERS:
 		lists.append((q.get("weights", {}) as Dictionary).keys())
 	var islands: Array = []

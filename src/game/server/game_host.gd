@@ -110,7 +110,7 @@ func share_homes() -> void:
 	var placements := CityBuildings.plan_all(MapSource.LEGACY_PLAN)
 	_core.homes = ServerHomes.of(placements, map)
 	_core.flat_market = FlatMarket.of(placements)
-	ShopDesk.share(_core, ShopMap.of(placements))
+	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).

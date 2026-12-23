@@ -222,7 +222,7 @@ static func map_action(m: BuildMode, key: String) -> void:
 	elif key == "here":
 		play_here(m)
 	elif key == "live":
-		m.dock.set_status(MapLive.toggle(m))
+		m.maps.open_live()
 	elif key == "weather":
 		m.dock.set_status(BuildCalm.toggle_weather(m))
 	elif key == "publish":

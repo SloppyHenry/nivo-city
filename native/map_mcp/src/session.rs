@@ -36,9 +36,7 @@ impl Session {
     pub fn new(cfg: Config) -> Session {
         let dir = cfg.maps_dir.parent().unwrap_or(&cfg.maps_dir);
         Session {
-            live: Live {
-                file: dir.join(live::FILE),
-            },
+            live: Live::new(dir.join(live::FILE)),
             cfg,
             open: HashMap::new(),
         }
@@ -204,7 +202,7 @@ impl Session {
         };
         let path = self.cfg.write(id, store::FILE, text.as_bytes())?;
         let o = self.open.get_mut(id).expect("open map");
-        let img = preview::render(&o.map, preview::default_box(&o.map), 256, None);
+        let img = preview::render(&o.map, preview::default_box(&o.map), 256, None, None);
         self.cfg.write(id, store::PREVIEW, &img.png())?;
         let disk = self.fingerprint(id);
         let o = self.open.get_mut(id).expect("open map");

@@ -14,6 +14,7 @@ const RADIUS_M := 3.0
 const SPEED := 2.5
 ## Leaves slide this share of their width.
 const SLIDE_SHARE := 0.95
+const HANDLE := "_griff_"
 
 static var _parts: Dictionary = {}
 
@@ -92,9 +93,24 @@ static func _load(key: String) -> Array:
 			n = n.get_parent()
 		var box: AABB = xf * mi.mesh.get_aabb()
 		var center := box.get_center()
-		out.append({"mesh": mi.mesh, "xf": xf, "center": center, "slide": _slide(box, entrances)})
+		var part := {"mesh": mi.mesh, "xf": xf, "center": center, "name": String(mi.name)}
+		part["slide"] = _slide(box, entrances)
+		out.append(part)
+	_carry_handles(out)
 	root.free()
 	return out
+
+
+## Handles are nodes of their own (`…_griff_tuer_lokal`): they move exactly like their leaf.
+static func _carry_handles(list: Array) -> void:
+	for handle: Dictionary in list:
+		if not str(handle["name"]).contains(HANDLE):
+			continue
+		var leaf := str(handle["name"]).replace(HANDLE, "_")
+		for part: Dictionary in list:
+			if part["name"] == leaf:
+				handle["slide"] = part["slide"]
+				handle["center"] = part["center"]
 
 
 static func _is_leaf(node_name: String) -> bool:

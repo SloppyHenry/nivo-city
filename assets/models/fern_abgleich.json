@@ -616,6 +616,83 @@
 			1.6
 		]
 	},
+	"nachtleben/billardkneipe": {
+		"hell": [
+			1.0,
+			1.03,
+			1.05
+		]
+	},
+	"nachtleben/brauhaus": {
+		"hell": [
+			0.96,
+			0.98,
+			0.98
+		]
+	},
+	"nachtleben/grossraumdisco": {
+		"hell": [
+			1.04,
+			1.07,
+			1.1
+		]
+	},
+	"nachtleben/irish_pub": {
+		"hell": [
+			1.03,
+			1.08,
+			1.1
+		]
+	},
+	"nachtleben/kneipe_altstadt": {
+		"hell": [
+			0.99,
+			1.01,
+			1.03
+		]
+	},
+	"nachtleben/kneipe_ecke": {
+		"hell": [
+			0.96,
+			0.98,
+			1.0
+		]
+	},
+	"nachtleben/livemusik": {
+		"hell": [
+			1.02,
+			1.02,
+			1.0
+		]
+	},
+	"nachtleben/rooftop_bar": {
+		"hell": [
+			0.94,
+			0.96,
+			0.98
+		]
+	},
+	"nachtleben/shisha_lounge": {
+		"hell": [
+			1.01,
+			1.03,
+			1.04
+		]
+	},
+	"nachtleben/strandbar": {
+		"hell": [
+			1.0,
+			1.0,
+			1.0
+		]
+	},
+	"nachtleben/techno_club": {
+		"hell": [
+			0.98,
+			0.99,
+			0.97
+		]
+	},
 	"oeffentlich/feuerwache": {
 		"hell": [
 			1.16,

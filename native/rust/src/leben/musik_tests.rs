@@ -314,6 +314,16 @@ fn oeffentliche_gebaeude_haben_passende_musik() {
 }
 
 #[test]
+fn every_pub_and_club_has_a_station_that_exists() {
+    let k = &*KATALOG;
+    for m in crate::sim::nightlife::models() {
+        let id = ort_sender(&format!("{m}@1,2")).unwrap();
+        assert!(k.sender(id).is_some(), "{m}: {id}");
+    }
+    assert_eq!(ort_sender("nachtleben/techno_club@1,2"), Some("untergrund"));
+}
+
+#[test]
 fn sender_blaettern() {
     let k = kat();
     assert_eq!(nachbar_sender(&k, "a", 1).unwrap().id, "b");

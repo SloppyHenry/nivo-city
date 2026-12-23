@@ -76,6 +76,37 @@ func test_no_plant_and_no_furniture_on_the_roadway() -> void:
 			assert_false(c.cover.on_road(f.position, StreetCover.POST), at)
 
 
+## Terraces belong to the lot, the pier and its gangway to the bank.
+func test_no_terrace_and_no_pier_on_the_roadway() -> void:
+	var c: City = _both().get("Neontal")
+	if c == null:
+		return
+	var pubs := 0
+	for p: GlbPlacement in c.plan.placements:
+		if p.group == NightlifeModels.GROUP:
+			pubs += 1
+			_assert_clear(c, p.transform, NightlifeModels.lot(p.group + "/" + p.model), p.model)
+	assert_true(pubs >= NightlifeModels.all().size(), "Kneipen und Clubs: %d" % pubs)
+	var piers := PartyShip.piers()
+	assert_eq(piers.size(), 1, "Partyschiff")
+	for pier: Transform3D in piers:
+		for r: Rect2 in [PartyShip.JETTY, PartyShip.PLATFORM, PartyShip.RAMP]:
+			_assert_clear(c, pier, r, "Anleger")
+		_assert_clear(c, PartyShip.ship_at(pier), PartyShip.MAIN[0], "Partyschiff")
+
+
+## [param rect] in the space of [param xf] touches neither roadway nor sidewalk.
+func _assert_clear(c: City, xf: Transform3D, rect: Rect2, what: String) -> void:
+	var feet := PackedVector2Array()
+	for k: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+		var at := rect.position + rect.size * k
+		var w := xf * Vector3(at.x, 0.0, at.y)
+		feet.append(Vector2(w.x, w.z))
+	for layer: StreetCover.Layer in [StreetCover.Layer.ROAD, StreetCover.Layer.WALK]:
+		var area := c.cover.overlap(layer, feet, 0.0)
+		assert_true(area <= StreetCover.TOUCH, "%s: %.1f m² Straße" % [what, area])
+
+
 ## The turning circles of the shipped map lie clear of every other street.
 func test_turning_circles_do_not_reach_into_other_streets() -> void:
 	var c: City = _both().get("Neontal")

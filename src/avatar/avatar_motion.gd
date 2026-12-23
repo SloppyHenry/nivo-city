@@ -84,14 +84,21 @@ func setup(player: AnimationPlayer, look: LookModifier, face: MonitorFace) -> vo
 func set_sitting(sit: bool) -> void:
 	if _sitting == sit or _player == null:
 		return
+	hold(SIT if sit and _player.has_animation(SIT) else IDLE)
 	_sitting = sit
+
+
+## Holds [param clip] from second [param at] on instead of standing and walking: a seat in a pub,
+## a dance floor. [method set_sitting] with false lets go.
+func hold(clip: StringName, at := 0.0) -> void:
+	if _player == null or not _player.has_animation(clip):
+		return
+	_sitting = true
 	_moving = false
+	_water = &""
 	_player.speed_scale = 1.0
-	if _sitting:
-		var clip := SIT if _player.has_animation(SIT) else IDLE
-		_player.play(clip, FADE)
-	else:
-		_player.play(IDLE, FADE)
+	_player.play(clip, FADE)
+	_player.seek(at)
 
 
 ## Whether the figure sits (and may not jump or walk off with a gesture).

@@ -43,13 +43,22 @@ fn the_catalog_is_complete_and_sane() {
         for w in &art.sortiment {
             assert!(w.preis > 0 && !w.name.is_empty() && w.max >= 1, "{}", w.id);
             assert!(
-                ["gegenstand", "kleidung", "friseur", "platte", "moebel"].contains(&w.art.as_str())
+                [
+                    "gegenstand",
+                    "verzehr",
+                    "kleidung",
+                    "friseur",
+                    "platte",
+                    "moebel"
+                ]
+                .contains(&w.art.as_str())
             );
             if w.art == "gegenstand" {
                 // The shop never pays back more than it takes.
                 let def = inventar::gegenstand(&w.id).expect("item in gegenstaende.json");
                 assert!(w.preis > def.preis, "{} is cheaper than its resale", w.id);
-            } else {
+            } else if w.art != "verzehr" {
+                // Pubs and clubs pour the same drinks.
                 assert!(waren.insert(w.id.clone()), "{} twice", w.id);
             }
             if w.art == "kleidung" || w.art == "friseur" {
@@ -269,6 +278,38 @@ fn shops_take_fitting_buildings_and_every_kind_exists() {
         (0.0, 1.5),
         "the counter spot is in front of the door"
     );
+}
+
+/// Pubs and clubs sell drinks at their own counters; the other shops stay where they were.
+#[test]
+fn pubs_have_counters_and_change_no_other_shop() {
+    let mut g = stadt();
+    let vorher: Vec<String> = verteilen(&g).into_iter().map(|o| o.id).collect();
+    g.push(haus("nachtleben/livemusik", 700.0));
+    g.push(haus("nachtleben/rooftop_bar", 760.0));
+    let orte = verteilen(&g);
+    let ids: Vec<String> = orte.iter().map(|o| o.id.clone()).collect();
+    assert_eq!(ids[..vorher.len()], vorher[..]);
+    let neu = &orte[vorher.len()..];
+    let arten: Vec<&str> = neu.iter().map(|o| o.art.as_str()).collect();
+    assert_eq!(arten, ["club", "bar", "bar"]);
+    // Facing +z the house is turned round: the counter on its left side lies at +x.
+    assert!(neu[0].x > 703.0 && neu[0].x < 705.0, "{:?}", neu[0]);
+    assert!(neu[0].z < -4.0 && neu[0].z > -14.0, "{:?}", neu[0]);
+    assert!(neu[2].hoch > 12.0, "the roof bar is on the roof");
+    let mut leben = Leben::neu(0);
+    let bier = |l: &mut Leben, h: f64| geschaeft::kaufen(l, "bar", "bier", 1, 50, h, &figur());
+    assert!(bier(&mut leben, 23.0).is_ok());
+    assert!(bier(&mut leben, 9.0).is_err(), "closed in the morning");
+    assert_eq!(inventar::anzahl(&leben, "bier"), 0, "drunk at once");
+    for art in ["bar", "club"] {
+        let karte = &geschaeft::art(art).unwrap().sortiment;
+        assert!(
+            karte
+                .iter()
+                .all(|w| w.art == "verzehr" && !w.name.is_empty())
+        );
+    }
 }
 
 #[test]
