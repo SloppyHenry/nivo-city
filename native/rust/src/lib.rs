@@ -12,6 +12,7 @@ use godot::prelude::*;
 mod alignment;
 mod ambience;
 mod car_gaps;
+mod city_ground;
 mod editor_fast;
 mod fern;
 mod greenery;
@@ -36,6 +37,7 @@ mod qr_code;
 mod sim;
 mod solid;
 mod street_clip;
+mod street_cover;
 #[allow(dead_code)] // the map server uses the rest
 mod street_cut;
 mod street_height;

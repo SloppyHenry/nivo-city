@@ -22,6 +22,8 @@ const FRONT_GAP: f32 = 0.1;
 const BAND_TOL: f32 = 0.05;
 /// Shared area from which two footprints overlap (m²).
 const OVERLAP_AREA: f32 = 0.25;
+/// Search grid of [`free_spot`] (m).
+const SPOT_STEP: f32 = 1.0;
 
 /// Street section: centre line a-b, half width of roadway and sidewalk.
 #[derive(Clone, Copy, Debug)]
@@ -236,4 +238,36 @@ pub fn overlaps(foot: &[P; 4], other: &[P]) -> bool {
         }
     }
     geo::area(&part) > OVERLAP_AREA
+}
+
+/// Free place for something that stands by itself (stand, parked car): `at` or the nearest
+/// one around it within `reach` m, clear of streets with sidewalk and of `taken`.
+#[allow(dead_code)] // the map server only places houses
+pub fn free_spot(
+    at: P,
+    rot: f32,
+    rect: [f32; 4],
+    bands: &[Band],
+    taken: &[Vec<P>],
+    reach: f32,
+) -> Option<P> {
+    let span = rect[0].hypot(rect[1]) + rect[2].hypot(rect[3]);
+    let near: Vec<Vec<P>> = taken
+        .iter()
+        .filter(|t| t.len() >= 3 && geo::poly_near_seg(t, at, at, reach + span))
+        .cloned()
+        .collect();
+    let mut r = 0.0;
+    while r <= reach {
+        let n = ((std::f32::consts::TAU * r / SPOT_STEP) as usize).max(1);
+        for k in 0..n {
+            let a = std::f32::consts::TAU * k as f32 / n as f32;
+            let p = [at[0] + a.cos() * r, at[1] + a.sin() * r];
+            if is_free(&geo::footprint(p, rot, rect), bands, &near) {
+                return Some(p);
+            }
+        }
+        r += SPOT_STEP;
+    }
+    None
 }
