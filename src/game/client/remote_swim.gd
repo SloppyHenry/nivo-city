@@ -46,6 +46,8 @@ func height(at: Vector3, delta: float, road: RoadHeight) -> float:
 		target = w.level - AvatarSwim.FLOAT if shown == AvatarSwim.Posture.SWIM else w.bed
 	else:
 		shown = AvatarSwim.Posture.DRY
+		if posture == shown and not is_nan(reported_y):
+			target = reported_y  # on a deck ([WalkDecks])
 	if is_nan(_y) or delta <= 0.0 or absf(target - _y) > 4.0:
 		_y = target
 	else:

@@ -79,10 +79,10 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	var furniture := _build_decor(graph, blocked, rng)
-	furniture_plan = furniture
+	furniture_plan = _build_decor(graph, blocked, rng)
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
-	var places := CityPlaces.collect(_with_kit(buildings), furniture)
+	PartyShipView.attach(self)
+	var places := CityPlaces.collect(_with_kit(buildings), furniture_plan)
 	walks = FootpathWalks.build(graph, traffic_layout, solids, plan)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames

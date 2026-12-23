@@ -58,6 +58,9 @@ func site(id: String) -> Dictionary:
 ## model's entrance data, else the middle of the front facade (model −Z); {} without either.
 static func entrance(b: GlbPlacement) -> Dictionary:
 	var key := b.group + "/" + b.model
+	if key == PartyShip.MODEL:  # no front door: the rules count from its origin
+		var bow := -b.transform.basis.z
+		return {"pos": b.transform.origin, "dir": Vector2(bow.x, bow.z), "width": DEFAULT_WIDTH}
 	if BuildingAssets.exists(key):
 		for e: Dictionary in BuildingAssets.entrances(key):
 			var local: Vector2 = e["dir"]

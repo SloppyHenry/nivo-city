@@ -25,6 +25,7 @@ static func of(avatar: AvatarController) -> Dictionary:
 	if avatar == null:
 		return {}
 	var p := int(avatar.swim.posture)
-	if p == AvatarSwim.Posture.DRY:
+	var at := avatar.position
+	if p == AvatarSwim.Posture.DRY and not SwimRules.on_deck(at.y, Vector2(at.x, at.z)):
 		return {"haltung": p}
 	return {"haltung": p, "hoehe": avatar.position.y}

@@ -25,7 +25,10 @@ func start() -> void:
 	var only := Array(OS.get_cmdline_user_args())
 	for v: NightVenues.Venue in _use.venues.list:
 		var label := v.model.get_file()
-		if only.any(func(a: String) -> bool: return a in label) or only.size() <= 1:
+		if v.model == PartyShip.MODEL:
+			if only.size() <= 1 or "schiff" in only:
+				await _ship(v)
+		elif only.any(func(a: String) -> bool: return a in label) or only.size() <= 1:
 			await _house(v, "%s_%d" % [label, roundi(v.at.x)])
 	if only.size() <= 1 or "abend" in only:
 		await _evening()
@@ -60,6 +63,56 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 		await _shot("%s_innen_%d" % [label, k])
 	await _measure(label + " innen")
 	_check(_use.life.figure_count() > 0, label + ": Leute da")
+
+
+## The ship from the bank, over the pier and on both decks; walks on board on its own feet.
+func _ship(v: NightVenues.Venue) -> void:
+	_host.server_core().clock.seconds = LATE
+	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
+	var pier := PartyShip.piers()[0]
+	_put(pier * Vector3(0.0, 0.0, 6.0), v)
+	_look(pier * Vector3(14.0, 6.0, 12.0), v.xf * Vector3(0.0, 3.0, 0.0))
+	await _wait(5.0)
+	await _shot("schiff_ufer")
+	await _measure("schiff vom Ufer")
+	_look(pier * Vector3(3.0, 2.6, 8.0), pier * Vector3(0.0, 1.5, -8.0))
+	await _wait(1.0)
+	await _shot("schiff_gangway")
+	var gate := pier.affine_inverse() * (v.xf * Vector3(2.0, 0.0, 1.75))
+	for goal: Vector3 in [Vector3(0, 0, -12), Vector3(gate.x, 0, -13), gate]:
+		await _walk_to(pier * goal)
+	var y := _modes.avatar.position.y
+	_check(absf(y - v.xf.origin.y - PartyShip.MAIN_Y) < 0.05, "an Bord, Füße auf %.2f m" % y)
+	_look(v.xf * Vector3(2.6, 3.9, 12.0), v.xf * Vector3(-0.5, 2.6, 0.0))
+	await _wait(2.0)
+	await _shot("schiff_deck")
+	await _measure("schiff Hauptdeck")
+	_look(v.xf * Vector3(3.0, 7.4, 10.5), v.xf * Vector3(-0.5, 5.8, 0.0))
+	await _wait(1.0)
+	await _shot("schiff_oberdeck")
+	_check(_use.life.figure_count() > 0, "Leute auf dem Schiff")
+	for goal: Vector2 in [Vector2(0, 6.5), Vector2(-1.5, 13.6), Vector2(-2.65, 13.6)]:
+		await _walk_to(v.xf * Vector3(goal.x, 0.0, goal.y))
+	await _walk_to(v.xf * Vector3(-2.65, 0.0, 7.6))
+	y = _modes.avatar.position.y
+	_check(absf(y - v.xf.origin.y - PartyShip.UPPER_Y) < 0.05, "oben, Füße auf %.2f m" % y)
+	_modes.avatar.camera.make_current()
+	await _wait(0.5)
+	await _shot("schiff_spieler_oben")
+
+
+## Lets the figure walk to [param goal] step by step, as the keys would.
+func _walk_to(goal: Vector3) -> void:
+	var av := _modes.avatar
+	av.set_physics_process(false)
+	for k: int in 900:
+		var way := Vector2(goal.x - av.position.x, goal.z - av.position.z)
+		if way.length() < 0.08:
+			break
+		av.step(1.0 / 60.0, way.normalized(), false)
+		if k % 3 == 0:
+			await get_tree().process_frame
+	av.set_physics_process(true)
 
 
 ## In front of the door until the room is there.
