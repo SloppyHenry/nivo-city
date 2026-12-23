@@ -196,7 +196,7 @@ func _order() -> void:
 	var av := _modes.avatar
 	av.yaw += PI
 	_hud(false)
-	for ware: String in ["bier", "cocktail", "limo", "pommes", "currywurst"]:
+	for ware: String in ["bier", "cocktail", "limo", "wasser", "pommes", "currywurst"]:
 		_host._hub.deliver(NightDesk.drinks(core, core.record(_use.client.state.player_id), ware))
 		var way: Vector2 = av.forward()
 		var ahead := Vector3(way.x, 0.0, way.y) * 1.2 + Vector3(-way.y, 0.0, way.x) * 0.9
