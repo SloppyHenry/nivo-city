@@ -471,6 +471,7 @@ func _add_wall_box(
 	mi.position = pos
 	var wmat := _wall_cut_mat(wall_id, "wand")
 	wmat.set_shader_parameter("base_y", pos.y)
+	wmat.set_shader_parameter("surf_offset", pos)
 	mi.material_override = wmat
 	mi.set_meta("wall_uid", uid)
 	_holder.add_child(mi)
@@ -487,6 +488,8 @@ static func _surface_mat(preset_id: String, role: String) -> Material:
 	if role == "wand" or role == "rahmen" or role == "sockel":
 		return _wall_cut_mat(preset_id, role)
 	var spec: Array = SURFACES[preset_id]
+	if HomeSurfaceLook.has(preset_id):
+		return HomeSurfaceLook.floor_material(preset_id, float(spec[1]))
 	var mat := StandardMaterial3D.new()
 	var col: Color = spec[0]
 	mat.albedo_color = col.darkened(0.22) if role == "boden_fuge" else col
@@ -505,6 +508,8 @@ static func _wall_cut_mat(preset_id: String, role: String) -> ShaderMaterial:
 	sm.set_shader_parameter("rim_col", NeonPalette.NEON_CYAN)
 	sm.set_shader_parameter("rough", float(spec[1]))
 	sm.set_shader_parameter("cut_y", 100.0)
+	if role == "wand" and HomeSurfaceLook.has(preset_id):
+		HomeSurfaceLook.put(sm, preset_id)
 	return sm
 
 
