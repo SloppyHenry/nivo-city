@@ -66,13 +66,13 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	_last = origin
 	_wait = EVERY
 	var at := Vector2(origin.x, origin.z)
-	_supply_venues(s, _hidden(graph, origin, ring_nodes(graph, at)), origin)
 	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
 	var people := s.citizens.size() if s.wanted < 0 else s.wanted
 	b.x = roundi(b.x * minf(1.0, people / float(BUDGET_PEOPLE)))
 	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
 	if b.y > b.x + leeway:
 		return -_park(s, origin, b.y - b.x)
+	_supply_venues(s, _hidden(graph, origin, ring_nodes(graph, at)), origin)
 	if b.y >= b.x - leeway:
 		return 0
 	var spots := _hidden(graph, origin, ring_nodes(graph, at, dir))
@@ -92,10 +92,12 @@ func process_guests(s: CitizenSpawner, graph: SidewalkGraph) -> int:
 	var origin := s.extra_origins[_guest]
 	var at := Vector2(origin.x, origin.z)
 	var spots := guest_nodes(graph, at, s.extra_origins)
-	_supply_venues(s, spots, origin)
 	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
 	b.x = roundi(b.x * minf(1.0, s.citizens.size() / float(BUDGET_PEOPLE)))
-	if b.y >= b.x - maxi(SLACK_MIN, roundi(b.x * SLACK)):
+	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
+	if b.y <= b.x + leeway:
+		_supply_venues(s, spots, origin)
+	if b.y >= b.x - leeway:
 		return 0
 	return 0 if spots.is_empty() else _bring(s, spots, origin, b.x - b.y)
 

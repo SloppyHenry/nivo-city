@@ -15,7 +15,7 @@ const SAME_VENUE: f32 = 8.0;
 const SHORT: f32 = 0.7;
 /// Whoever is on the way counts within this distance (m) of the venue: those for a queue
 /// start from the ring around the player.
-const TO_QUEUE: f32 = 120.0;
+const TO_QUEUE: f32 = 200.0;
 const TO_GROUP: f32 = 50.0;
 /// Whoever leaves another place within this time (s) counts as on the way.
 const SOON: f32 = 5.0;

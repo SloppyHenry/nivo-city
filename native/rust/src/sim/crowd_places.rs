@@ -174,7 +174,11 @@ impl Places {
     /// How much place `k` livens up the sidewalk around it right now (stopping by or
     /// just coming and going).
     fn density(&self, k: usize) -> f32 {
-        let r = rule(self.list[k].kind);
+        let kind = self.list[k].kind;
+        if matches!(kind, Kind::PubDoor | Kind::Club) {
+            return 0.0; // counted by head ([`crowd_venue::budget`])
+        }
+        let r = rule(kind);
         (r.pull + r.presence) * self.now(self.list[k].kind)
     }
 

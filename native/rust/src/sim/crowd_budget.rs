@@ -13,6 +13,8 @@ use super::crowd_visits;
 /// (tools/dev/messung/crowd_budget.gd).
 const BUDGET_BASE: f32 = 0.016;
 const PEOPLE_PER_PULL: f32 = 0.08;
+/// Never more than this many, however many places there are: the frame rate.
+const MOST: f32 = 150.0;
 /// Someone inside who comes out within this many seconds counts as out and about.
 const OUT_SOON: f32 = 5.0;
 
@@ -30,7 +32,8 @@ impl Crowd {
             .filter(|(_, n)| (n[0] - at[0]).powi(2) + (n[1] - at[1]).powi(2) <= r2)
             .map(|(i, _)| BUDGET_BASE + PEOPLE_PER_PULL * pull.get(i).copied().unwrap_or(0.0))
             .sum();
-        (sum + super::crowd_venue::budget(&self.places, at, radius)).round() as usize
+        let guests = super::crowd_venue::budget(&self.places, at, radius);
+        (sum + guests).min(MOST).round() as usize
     }
 
     /// People (companions included) out and about within `radius` of `at`. Who stays in
@@ -54,12 +57,7 @@ impl Crowd {
             return false;
         };
         let held = w.parked || w.follow.is_some() || w.resident.is_some() || !w.mood.free();
-        // Who stands in front of a venue belongs there.
-        let guest = w.visit.as_ref().is_some_and(|v| {
-            v.stage == crowd_visits::Stage::Line
-                || self.places.list[v.place].kind == super::crowd_places::Kind::PubDoor
-        });
-        if held || guest || w.state == State::Cross {
+        if held || w.state == State::Cross {
             return false;
         }
         crowd_visits::cancel(self, i);
@@ -94,6 +92,7 @@ impl Crowd {
 mod tests {
     use super::super::crowd::{Crowd, Graph};
     use super::super::rng::GodotRng;
+    use super::MOST;
 
     fn street() -> Crowd {
         let graph = Graph {
@@ -117,6 +116,8 @@ mod tests {
         let bare = c.budget([50.0, 0.0], 200.0);
         c.places.pull = vec![20.0; 20];
         assert!(c.budget([50.0, 0.0], 200.0) > bare);
+        c.places.pull = vec![2000.0; 20];
+        assert_eq!(c.budget([50.0, 0.0], 200.0), MOST as usize);
     }
 
     #[test]

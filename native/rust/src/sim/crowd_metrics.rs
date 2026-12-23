@@ -11,7 +11,7 @@ use super::crowd::{Crowd, State};
 use super::crowd_dogs;
 use super::crowd_places::Pose;
 use super::crowd_social::offset;
-use super::crowd_testcity::{city, tick_lights};
+use super::crowd_testcity::{city, supply, tick_lights};
 use super::crowd_visits::{self, Stage};
 
 /// Radius (m) of a bunch.
@@ -212,23 +212,6 @@ fn sample(c: &Crowd, s: &mut Sums, m: &mut Metrics) {
     for p in &c.places.list {
         let cap = super::crowd_places::rule(p.kind).cap;
         m.overbooked += (p.users > cap && cap < 255) as usize;
-    }
-}
-
-/// As the game does around the player: one venue short of people gets somebody.
-fn supply(c: &mut Crowd, k: usize) {
-    let short = c.short_venues([0.0, 0.0], 500.0);
-    if short.is_empty() {
-        return;
-    }
-    let venue = short[k / 10 % short.len()];
-    let free = |w: &super::crowd_person::Walker| w.visit.is_none() && w.stop.is_none();
-    let people = c.walkers.len();
-    let i = (0..people)
-        .map(|j| (j + k * 7) % people)
-        .find(|&j| free(&c.walkers[j]) && c.walkers[j].resident.is_none());
-    if let Some(i) = i {
-        c.bring_guest(i, venue, 0, true);
     }
 }
 
