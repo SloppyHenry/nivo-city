@@ -106,3 +106,21 @@ fn grass_closes_and_is_lower_in_the_city() {
     assert!(near.iter().all(|t| far.iter().any(|q| q.at == t.at)));
     assert_eq!(f.tufts([90.0, 60.0], 10.0, 5).len(), 5);
 }
+
+#[test]
+fn a_narrow_lawn_has_no_gaps() {
+    let mut f = Field::default();
+    f.add_block(rect(-20.0, -20.0, 40.0, 40.0), LAWN);
+    // 1.7 m of grass between two pavings, across the grid.
+    f.add_poly(rect(-20.0, -20.0, 40.0, 20.13));
+    f.add_poly(rect(-20.0, 1.83, 40.0, 18.0));
+    let mut x: Vec<f32> = f
+        .tufts([0.0, 1.0], 10.0, 999)
+        .iter()
+        .map(|t| t.at[0])
+        .collect();
+    x.sort_by(f32::total_cmp);
+    assert!(x.len() > 20);
+    let gap = x.windows(2).map(|w| w[1] - w[0]).fold(0.0, f32::max);
+    assert!(gap < 1.2, "{gap}");
+}

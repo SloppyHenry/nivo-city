@@ -15,7 +15,7 @@ uniform float wind_scale : hint_range(0.1, 4.0) = 0.65;
 uniform float tone : hint_range(0.0, 1.0) = 0.6;
 // Blades sink into the ground towards this distance from the camera (m).
 uniform float reach = 26.0;
-uniform float dense_reach = 12.0;
+uniform float dense_reach = 9.0;
 // Pressed by cars and feet: lean in red and green, how far down in blue; repeats every span (m).
 uniform sampler2D press_map : filter_linear, repeat_enable;
 uniform float press_span = 54.4;

@@ -14,7 +14,9 @@ const EMIT_TEX := "res://assets/textures/grass/gras_gruen_emit.png"
 const RADIUS := 26.0
 const RECENTER_M := 3.0
 ## The additional blades close by are gone at this distance from the camera (m).
-const DENSE_M := 12.0
+const DENSE_M := 9.0
+## Patches one frame sets on the terrain.
+const BATCH := 700
 ## A camera further above the ground (map editor) would see the round edge of the field.
 const HIGH := 16.0
 const MAX_INSTANCES := 3900
@@ -29,6 +31,10 @@ var _field: RefCounted = null
 ## Dense patches; this node itself holds those further off.
 var _near: MultiMeshInstance3D = null
 var _press := GrassPress.new()
+## Rebuild under way, spread over frames: patches still to settle, settled ones, its middle.
+var _todo := PackedFloat32Array()
+var _done := PackedFloat32Array()
+var _middle := Vector2.INF
 ## Ground under the camera (m).
 var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
@@ -46,6 +52,7 @@ static func attach(parent: Node, p_road: RoadHeight) -> GrassField:
 func use_field(field: RefCounted) -> void:
 	_field = field
 	_last_center = Vector2(INF, INF)
+	_middle = Vector2.INF
 
 
 ## Does grass grow at [param p] (xz)?
@@ -104,19 +111,32 @@ func _process(delta: float) -> void:
 	var center := Vector2(at.x, at.z)
 	if multimesh.visible_instance_count + _near.multimesh.visible_instance_count > 0:
 		_press.update(delta, _field, get_tree(), Vector3(at.x, _ground_y, at.z), RADIUS)
-	if _last_center.distance_to(center) < RECENTER_M:
-		return
-	_last_center = center
-	_rebuild(center)
+	if _middle != Vector2.INF:
+		_advance()
+	elif _last_center.distance_to(center) >= RECENTER_M:
+		_last_center = center
+		_middle = center
+		_todo = _field.call(&"tufts", center, RADIUS, MAX_INSTANCES)
+		_done = PackedFloat32Array()
 
 
-## Fills the MultiMesh with the tufts around [param center].
-func _rebuild(center: Vector2) -> void:
-	var rows: PackedFloat32Array = _field.call(&"tufts", center, RADIUS, MAX_INSTANCES)
+## One frame of the rebuild; the old patches stay until the new ones are complete.
+func _advance() -> void:
 	var sloped := road.terrain() is HeightField or road.terrain() is ConformedHeight
 	var water := WaterQuery.has_water()
 	if sloped or water:
-		rows = _settled(rows, water)
+		_done.append_array(_settled(_todo.slice(0, BATCH * ROW), water))
+		_todo = _todo.slice(BATCH * ROW)
+		if not _todo.is_empty():
+			return
+	else:
+		_done = _todo
+	_show(_done, _middle)
+	_middle = Vector2.INF
+
+
+## Fills both MultiMeshes with [param rows] around [param center].
+func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 	# The visibility range counts from the middle of this box, so it moves along.
 	var y := road.ground_at(center.x, center.y)
 	_ground_y = 0.0 if is_nan(y) else y

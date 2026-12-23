@@ -127,9 +127,9 @@ impl CityGroundNative {
     /// The map as RGBA8, see [`Press::picture`]; empty = as before.
     #[func]
     fn pressed(&mut self, dt: f32, center: Vector2, bodies: PackedFloat32Array) -> PackedByteArray {
-        let list: Vec<Body> = bodies
-            .as_slice()
-            .chunks_exact(6)
+        let (rows, _) = bodies.as_slice().as_chunks::<6>();
+        let list: Vec<Body> = rows
+            .iter()
             .map(|b| Body {
                 at: [b[0], b[1]],
                 ahead: [b[2], b[3]],
