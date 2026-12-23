@@ -93,7 +93,7 @@ func _on_card_pressed(card: Control) -> void:
 func _show_notice() -> void:
 	if GameContext.menu_notice.is_empty():
 		return
-	var box := MenuScreen.new("HINWEIS", "Enter weiter", "A weiter")
+	var box := MenuScreen.new("Hinweis", "Enter weiter", "A weiter")
 	box.name = "Notice"
 	var text := Label.new()
 	text.text = GameContext.menu_notice

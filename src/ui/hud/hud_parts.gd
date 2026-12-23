@@ -36,7 +36,9 @@ static func bar(color: Color, height := 4.0) -> ProgressBar:
 
 ## A glass panel like those of the menus; only the padding in SCHLICHT. [param radius] and
 ## [param pad] in UI pixels.
-static func glass(look: HudLook, radius := 5, pad := Vector2(5, 3)) -> PanelContainer:
+static func glass(
+	look: HudLook, radius := NeonMenuStyle.RADIUS, pad := Vector2(5, 3)
+) -> PanelContainer:
 	var out := PanelContainer.new()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_glass(out, look, radius, pad)
@@ -45,7 +47,7 @@ static func glass(look: HudLook, radius := 5, pad := Vector2(5, 3)) -> PanelCont
 
 ## Puts the glass of [param look] behind [param panel]; safe to call again on a style change.
 static func set_glass(
-	panel: PanelContainer, look: HudLook, radius := 5, pad := Vector2(5, 3)
+	panel: PanelContainer, look: HudLook, radius := NeonMenuStyle.RADIUS, pad := Vector2(5, 3)
 ) -> void:
 	panel.add_theme_stylebox_override("panel", NeonGlassStyle.empty_box(pad.x, pad.y))
 	var bg := panel.get_node_or_null("NeonMenuBg") as NeonMenuBg
@@ -69,9 +71,9 @@ static func icon_button(id: StringName, color: Color, side: float, icon_side: fl
 	return b
 
 
-## A vector icon ([HudIcon]) of [param side] pixels.
-static func icon(id: StringName, color: Color, side := 10.0) -> NeonVectorIcon:
-	var out := HudIcon.new(id, color, side, 1.2)
+## A vector icon ([UiIcon]) of [param side] pixels.
+static func icon(id: StringName, color: Color, side := 10.0) -> UiIcon:
+	var out := UiIcon.new(id, color, side)
 	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return out
 

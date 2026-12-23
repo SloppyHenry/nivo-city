@@ -34,3 +34,14 @@ static func recolor(ctx: HomeEditorCtx, farbe: String) -> Array:
 	a["farbe"] = farbe
 	a["auf"] = str(p.get("auf", ""))
 	return [[a], [HomeEditorCtx.move_action(p)]]
+
+
+## Hangs picture [param motiv] into the one selected frame (free).
+static func picture(ctx: HomeEditorCtx, motiv: String) -> Array:
+	if ctx.selection.size() != 1:
+		return [[], []]
+	var p := ctx.piece(ctx.selection[0])
+	var a := {"art": "motiv", "uid": str(p["uid"]), "motiv": motiv}
+	var back := a.duplicate()
+	back["motiv"] = str(p.get("motiv", ""))
+	return [[a], [back]]
