@@ -10,6 +10,7 @@ use crate::metro::hall::{Wish, apart};
 use crate::metro::net::{Net, Station};
 use crate::metro::rooms::is_free;
 use crate::metro::site::Site;
+use crate::metro::snap::Way;
 use crate::metro::words::words;
 use crate::subway::{self, key};
 use crate::subway_words::{self, finding, reasons};
@@ -125,6 +126,8 @@ pub fn station_add(map: &mut Map, spot: &Spot, look: Look) -> Result<Value, Stri
     let mut e = Edit {
         net: old.clone(),
         site: w.site,
+        // Without a pointer nothing may stop half way to the street.
+        way: Way::Click,
         ..Edit::default()
     };
     e.rest();
