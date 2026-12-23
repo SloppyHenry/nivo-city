@@ -172,7 +172,7 @@ pub fn overview(m: &Map) -> Value {
         "counts": {"nodes": m.list("knoten").len(), "segments": m.list("segmente").len(),
             "houses": m.sub("gebaeude", "gesetzt").len(), "plants": m.sub("gruen", "objekte").len(),
             "green_areas": m.sub("gruen", "flaechen").len(), "stops": m.list("haltepunkte").len(),
-            "zones": m.list("zonen").len(), "places": m.list("orte").len(), "starts": m.list("starts").len() + 1},
+            "zones": m.list("zonen").len(), "places": m.list("orte").len(), "starts": m.list("starts").len() + 1, "props": m.list("props").len()},
         "options": crate::options::current(m), "street_length_m": lengths, "terrain": terrain,
         "check": {"errors": errors, "hints": findings.len() - errors},
     })
@@ -218,7 +218,7 @@ fn region(m: &Map, a: &Value) -> Out {
         "nodes": pick(m.list("knoten")), "segments": segs,
         "houses": pick(m.sub("gebaeude", "gesetzt")), "plants": pick(m.sub("gruen", "objekte")),
         "stops": pick(m.list("haltepunkte")), "zones": polys(m.list("zonen"), "punkte"), "places": polys(m.list("orte"), "punkte"),
-        "starts": pick(m.list("starts")), "roundabouts": pick(m.list("plaetze")),
+        "starts": pick(m.list("starts")), "props": pick(m.list("props")), "roundabouts": pick(m.list("plaetze")),
         "green_areas": polys(m.sub("gruen", "flaechen"), "points"),
         "water_works": m.terrain.as_ref().map(|t| polys(crate::shore::list(t), "punkte")).unwrap_or_default(),
     }))

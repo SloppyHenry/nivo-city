@@ -217,6 +217,9 @@ pub fn render(
     for o in map.list("orte").iter().filter(|o| o.get("x").is_some()) {
         img.dot([num(o, "x"), num(o, "z")], 2.5, AREA);
     }
+    for v in map.list("props").iter().filter(|v| crate::ship::is_ship(v)) {
+        img.poly(&crate::ship::outline(v), AREA, 0.9);
+    }
     for s in map.list("haltepunkte") {
         img.dot([num(s, "x"), num(s, "z")], 2.5, STOP);
     }

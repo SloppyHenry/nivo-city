@@ -14,6 +14,7 @@ const NAMES := {
 	"zones": ["Bezirk", "Bezirke"],
 	"places": ["Ort", "Orte"],
 	"starts": ["Start", "Starts"],
+	"props": ["Einzelobjekt", "Einzelobjekte"],
 }
 ## Fields without a list: only named.
 const WHOLE := {

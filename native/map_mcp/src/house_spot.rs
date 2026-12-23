@@ -14,10 +14,10 @@ use serde_json::{Value, json};
 const SLOPE: f32 = 2.5;
 
 pub struct Spots {
-    bands: Vec<(P, P, f32, f32)>,
-    houses: Vec<(String, [P; 4])>,
-    water: Water,
-    bounds: [f32; 4],
+    pub bands: Vec<(P, P, f32, f32)>,
+    pub houses: Vec<(String, [P; 4])>,
+    pub water: Water,
+    pub bounds: [f32; 4],
 }
 
 impl Spots {
@@ -97,7 +97,7 @@ impl Spots {
 }
 
 /// A grid of points over the footprint, at most 4 m apart.
-fn samples(q: &[P; 4]) -> Vec<P> {
+pub fn samples(q: &[P; 4]) -> Vec<P> {
     let steps = |a: P, b: P| (geo::dist(a, b) / 4.0).ceil().max(1.0) as usize;
     let (n, m) = (steps(q[0], q[1]), steps(q[0], q[3]));
     let mut out = Vec::with_capacity((n + 1) * (m + 1));

@@ -75,3 +75,28 @@ fn a_tunnel_that_follows_the_terrain_is_not_too_steep() {
     let p = c.raw("map_preview", json!({"map": M}));
     assert!(p.to_string().contains("contour_step_m"));
 }
+
+#[test]
+fn the_party_ship_finds_a_bank_with_room() {
+    let mut c = open("ship");
+    let sea = json!([[0, -200], [200, -200], [200, 200], [0, 200]]);
+    c.ok("water_sea", json!({"map": M, "polygon": sea}));
+    c.err("party_ship_moor", json!({"map": M, "x": -100, "z": 0}));
+    let e = c.err(
+        "party_ship_moor",
+        json!({"map": M, "x": 0, "z": 0, "rot": 90}),
+    );
+    assert!(e.contains("water"), "{e}");
+    let s = c.ok("party_ship_moor", json!({"map": M, "x": -20, "z": 0}));
+    assert_eq!(s["rot"], 270.0, "the pier runs out to +x: {s}");
+    assert!(s["x"].as_f64().expect("x").abs() < 6.0, "{s}");
+    c.err("party_ship_moor", json!({"map": M, "x": 0, "z": 10}));
+    let sel = json!({"map": M, "category": "props", "index": 0, "dx": -60});
+    let r = c.ok("items_change", sel);
+    assert!(r["problems"].is_array(), "{r}");
+    let r = c.ok(
+        "items_remove",
+        json!({"map": M, "category": "props", "index": 0}),
+    );
+    assert_eq!(r["removed"], 1);
+}

@@ -7,7 +7,7 @@ use crate::house_spot;
 use crate::place::{self, Row, Scatter};
 use crate::streets::r2;
 
-pub const CATEGORIES: [&str; 7] = [
+pub const CATEGORIES: [&str; 8] = [
     "houses",
     "plants",
     "green_areas",
@@ -15,6 +15,7 @@ pub const CATEGORIES: [&str; 7] = [
     "zones",
     "places",
     "starts",
+    "props",
 ];
 
 pub fn specs() -> Vec<Value> {

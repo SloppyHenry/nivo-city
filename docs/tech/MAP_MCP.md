@@ -54,7 +54,7 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 | Terrain, water | `terrain_generate`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `shore_wall`, `harbour_basin`, `dam`, `waterfall`, `water_remove` |
 | Streets | `street_add`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
 | Things | `houses_place`, `houses_along_street`, `zone_fill`, `plants_place`, `plants_scatter`, `plants_grow`, `green_area_add`, `furniture_place`, `furniture_along_street` |
-| Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add` |
+| Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add`, `party_ship_moor` |
 | Change | `items_change` (move, turn, rename, retype any placed thing), `items_remove`, `map_options` |
 
 Coordinates are metres (x east, z south, y up), rotations are degrees. `tools/list` returns the
@@ -108,7 +108,8 @@ Left out on purpose:
 - **Traffic lights** cannot be placed in the editor either: the game puts them at every junction of
   larger streets by itself. The way to get one is the street class (`street_change`).
 - **Painted districts** (`viertel`) are the older form of zones; zones with a style do the same.
-- **Free props** (`props`) come from the Godot plugin and have no tool in the editor.
+- **Free props** (`props`) come from the Godot plugin and have no tool in the editor. Only the party
+  ship among them can be placed here (`party_ship_moor`, which looks for a bank with enough water).
 - **Publishing**, older versions and test runs stay with the player.
 
 ## Live connection to the editor

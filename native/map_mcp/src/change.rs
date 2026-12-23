@@ -19,6 +19,7 @@ pub fn list_mut<'a>(m: &'a mut Map, c: &str) -> Result<&'a mut Vec<Value>, Strin
         "zones" => m.list_mut("zonen"),
         "places" => m.list_mut("orte"),
         "starts" => m.list_mut("starts"),
+        "props" => m.list_mut("props"),
         c => return Err(format!("unknown category {c}")),
     })
 }
@@ -60,6 +61,13 @@ pub fn change(
         let bad = Spots::of(m).report(m, done.iter().copied());
         if !bad.is_empty() {
             out["warning"] = json!("some houses stand badly, see problems");
+            out["problems"] = json!(bad);
+        }
+    }
+    if category == "props" {
+        let bad = crate::ship::report(m, &done);
+        if !bad.is_empty() {
+            out["warning"] = json!("the ship cannot lie there, see problems");
             out["problems"] = json!(bad);
         }
     }
@@ -196,8 +204,8 @@ fn place(v: &mut Value, a: &Value) -> Result<(), String> {
         v["art"] = json!(art);
     }
     if a.get("direction").is_some() {
-        if v["art"] != json!("parkplatz") {
-            return Err("only parking lots have a direction".into());
+        if v["art"] != json!("parkplatz") && v.get("richtung").is_none() {
+            return Err("this kind of place has no direction".into());
         }
         v["richtung"] = json!(r2(f(a, "direction")?));
     }

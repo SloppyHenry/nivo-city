@@ -3,6 +3,7 @@
 use super::*;
 use crate::catalog;
 use crate::geo;
+use crate::ship;
 use crate::streets::{node_index, num, polyline, r2};
 
 /// How far from a street a stop may be asked for, and the least distance of two (`StopTool`).
@@ -42,6 +43,13 @@ pub fn specs() -> Vec<Value> {
                 "polygon": p_points("Area kinds: polygon."), "direction": p_num("parkplatz: parking direction in degrees.")}),
             &["map", "art"],
         ),
+        spec(
+            "party_ship_moor",
+            "Moor the party ship (a club to walk on) with its pier. (x, z) = edge of the bank; without rot the nearest bank within 40 m with enough open water (about 30 m along and 22 m out) is taken. Change or remove it with items_change / items_remove, category props.",
+            json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"),
+                "rot": p_num("Degrees: 0 = the pier runs out to -z, 90 = to -x, 180 = to +z, 270 = to +x. Then (x, z) is taken exactly.")}),
+            &["map", "x", "z"],
+        ),
     ]
 }
 
@@ -51,6 +59,11 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
         "player_start_set" => edit(s, a, &|m| start(m, a)),
         "zone_add" => edit(s, a, &|m| zone(m, a)),
         "place_add" => edit(s, a, &|m| place_add(m, a)),
+        "party_ship_moor" => edit(s, a, &|m| {
+            let rot = a.get("rot").filter(|r| !r.is_null());
+            let rot = rot.map(|_| f(a, "rot")).transpose()?;
+            ship::moor(m, [f(a, "x")?, f(a, "z")?], rot)
+        }),
         _ => return None,
     })
 }

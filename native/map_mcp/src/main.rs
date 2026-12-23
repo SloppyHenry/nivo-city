@@ -23,6 +23,7 @@ mod preview_streets;
 mod rpc;
 mod sculpt;
 mod session;
+mod ship;
 mod shore;
 mod store;
 mod street_add;

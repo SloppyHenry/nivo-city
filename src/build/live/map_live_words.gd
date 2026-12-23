@@ -47,6 +47,7 @@ const TOOLS := {
 	"player_start_choose": "Spielerstart wählen",
 	"zone_add": "Bezirk festlegen",
 	"place_add": "Ort setzen",
+	"party_ship_moor": "Partyschiff anlegen",
 }
 
 
