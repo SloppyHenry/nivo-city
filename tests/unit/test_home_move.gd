@@ -141,10 +141,20 @@ func test_a_single_player_save_starts_at_the_new_door() -> void:
 	var spot := {
 		"x": 100.0, "z": 109.5, "yaw": 0.0, "modus": 1, "ort": {"gebaeude": "wohnung:", "stock": 0}
 	}
-	var same := HomeMove.run_solo(host, _city({Vector2(100, 100): TOWER}), null, spot)
+	SaveGame.root = "user://umzug_spielstaende_test"
+	assert_true(SaveGame.write("platz1", {"karte": SaveGame.map_ref("", "N"), "spieler": spot}))
+	var dir := SaveGame.slot_dir("platz1")
+	var before := FileAccess.get_file_as_bytes(dir.path_join(SaveGame.FILE))
+	var copy := dir.path_join(SaveGame.BEFORE_MOVE % Time.get_date_string_from_system())
+	var here := _city({Vector2(100, 100): TOWER})
+	var same := HomeMove.run_solo(host, here, null, spot, "platz1")
 	assert_eq(same, spot, "ohne Umbau unverändert")
+	assert_false(FileAccess.file_exists(copy), "ohne Umzug keine Sicherung")
 	GameContext.notice = "Karte geändert"
-	var out := HomeMove.run_solo(host, _city({Vector2(100, 200): BLOCK}), null, spot)
+	var out := HomeMove.run_solo(host, _city({Vector2(100, 200): BLOCK}), null, spot, "platz1")
+	assert_eq(FileAccess.get_file_as_bytes(copy), before)
+	SaveGame.delete("platz1")
+	SaveGame.root = SaveGame.ROOT
 	assert_eq(out["ort"]["haus"], BLOCK + "@100,200")
 	assert_almost_eq(float(out["z"]), 209.5)
 	assert_true(GameContext.notice.begins_with("Karte geändert\nDein Haus wurde umgebaut"))
