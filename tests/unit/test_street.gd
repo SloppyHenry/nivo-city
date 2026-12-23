@@ -205,11 +205,13 @@ func _bands() -> Array[BuildingSnap.Band]:
 
 
 func test_curb_and_back_row() -> void:
-	var lamp := StreetFurnitureSnap.place("strasse/laterne_alt", Vector2(3, 9), _bands())
+	var lamp := StreetFurnitureSnap.place("props/parklaterne_neon", Vector2(3, 9), _bands())
 	assert_true(lamp["ok"])
 	assert_true(Vector2(lamp["pos"]).distance_to(Vector2(3, 4.6)) < 0.01)
 	assert_true(absf(float(lamp["rot"])) < 0.01, "Front zur Fahrbahn")
-	var bench := StreetFurnitureSnap.place("strasse/parkbank", Vector2(3, -2), _bands())
+	var bench := StreetFurnitureSnap.place(
+		"props/parkbank_klassisch_neon", Vector2(3, -2), _bands()
+	)
 	assert_true(Vector2(bench["pos"]).distance_to(Vector2(3, -6.4)) < 0.01)
 
 

@@ -97,8 +97,8 @@ func _test_furniture() -> void:
 	_bm.get("dock").emit_signal("tool_selected", &"green")
 	await _frames(4)
 	var bar: Node = _bm.get("houses").bar
-	bar.select_green("strasse/parkbank")
-	_check("Parkbank wählbar", bar.green_key() == "strasse/parkbank")
+	bar.select_green("props/parkbank_klassisch_neon")
+	_check("Parkbank wählbar", bar.green_key() == "props/parkbank_klassisch_neon")
 	var actions: Object = _bm.get("houses").actions
 	var bands: Array = actions.band_cache.get_bands(true)
 	var band: Object = null
@@ -133,7 +133,7 @@ func _test_furniture() -> void:
 	var map: Object = Spaet.of("MapStore").load_map(Spaet.of("TestKarte").dir())
 	var kept := false
 	for e: Dictionary in map.greenery_objects:
-		kept = kept or e["key"] == "strasse/parkbank"
+		kept = kept or e["key"] == "props/parkbank_klassisch_neon"
 	_check("Bank gespeichert", kept)
 
 

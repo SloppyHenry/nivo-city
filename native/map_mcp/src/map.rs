@@ -257,6 +257,15 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     if any_seg(&|s| s.get("trasse").is_some()) {
         out.push("trasse");
     }
+    // Same rule as `MapMetro.used` in the game.
+    let metro = |k: &str| {
+        let list = d.get("ubahn").and_then(|u| u.get(k));
+        list.and_then(Value::as_array)
+            .is_some_and(|a| !a.is_empty())
+    };
+    if ["linien", "bahnhoefe", "strecken"].into_iter().any(metro) {
+        out.push("ubahn");
+    }
     if d.get("umgebung").is_some_and(Value::is_object) {
         out.push("umgebung");
     }
@@ -275,6 +284,17 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_subway_is_kept_and_needs_its_feature() {
+        let used = |v: Value| features(v.as_object().unwrap());
+        let metro = json!({"linien": [], "bahnhoefe": [{"id": 1}], "strecken": []});
+        assert_eq!(
+            used(json!({"ubahn": metro, "umgebung": {}, "startwert": 30000})),
+            ["startwert", "ubahn", "umgebung"]
+        );
+        assert!(used(json!({"ubahn": {"bahnhoefe": []}})).is_empty());
+    }
 
     #[test]
     fn large_seeds_need_a_feature() {

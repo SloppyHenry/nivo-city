@@ -25,6 +25,8 @@ const STARTS := "starts"
 const ENVIRONMENT := "umgebung"
 ## How the world ends at the map border (`rand`, [MapEdge]).
 const EDGE := "rand"
+## Subway (`ubahn`, [MapMetro]). Not in [constant KNOWN] until the game shows it.
+const METRO := "ubahn"
 ## A seed (`startwert`, `gebaeude.startwert`) beyond [constant MapData.LIMIT]: older games took
 ## it for a coordinate and refused the map without a helpful reason.
 const SEED := "startwert"
@@ -81,6 +83,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(SEED)
 	if SegmentTrasse.used(d):
 		out.append(SegmentTrasse.FEATURE)
+	if MapMetro.used(d.get(MapMetro.KEY)):
+		out.append(METRO)
 	if d.get(MapEnvironment.KEY) is Dictionary:
 		out.append(ENVIRONMENT)
 	if _has_works(d.get("gelaende")):

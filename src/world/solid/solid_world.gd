@@ -101,13 +101,9 @@ func add_lights(layout: TrafficLayout) -> void:
 
 
 func add_furniture(specs: Array[StreetFurniturePlanner.FurnitureSpec]) -> void:
-	var by_prop: Dictionary[String, Array] = {}
-	for s: StreetFurniturePlanner.FurnitureSpec in specs:
-		if not by_prop.has(s.prop):
-			by_prop[s.prop] = [] as Array[Transform3D]
-		by_prop[s.prop].append(StreetFurniture._placement(s.position, s.facing))
-	for prop: String in by_prop:
-		add_models("strasse/" + prop, by_prop[prop] as Array[Transform3D])
+	var by_model := StreetFurniture.placements_of(specs)
+	for key: String in by_model:
+		add_models(key, by_model[key] as Array[Transform3D])
 
 
 ## Industry fences ([IndustryFence]) on [param ground].
