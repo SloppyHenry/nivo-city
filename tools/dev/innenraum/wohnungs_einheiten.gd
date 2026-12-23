@@ -13,7 +13,7 @@ func _initialize() -> void:
 	var lines: PackedStringArray = []
 	for key: String in cat.keys():
 		var entry := cat.entry(key)
-		if bool(entry.get("instanz", false)):
+		if bool(entry.get("instanz", false)) or not FlatDoors.has_flats(key):
 			continue
 		var m := _model(key, entry)
 		if m != null and FlatDoors.is_house(entry, key):

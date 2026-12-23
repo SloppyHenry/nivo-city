@@ -107,6 +107,9 @@ func door_at(b_site: int, house_id: String, p: Vector3) -> Dictionary:
 	d["stock"] = floor_index
 	d["haus"] = house_id
 	d["adresse"] = FlatDoors.address(house_id, floor_index, int(d["nr"]))
+	# A hotel room is no apartment; whoever still owns one (no other house had room) keeps it.
+	if not FlatDoors.has_flats(house_id) and not (houses[house_id] as Dictionary).has(d["adresse"]):
+		return {}
 	return d
 
 

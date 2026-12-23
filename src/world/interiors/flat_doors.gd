@@ -46,6 +46,14 @@ static func of(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 	return out
 
 
+## Whether house or model [param house_id] has apartments at all (Rust `nutzung.rs`): hotels,
+## the hospital, town halls and the Broadway blocks only have rooms with numbers.
+static func has_flats(house_id: String) -> bool:
+	if not ClassDB.class_has_method(FlatInfo.NATIVE, &"has_flats"):
+		return true
+	return ClassDB.class_call_static(FlatInfo.NATIVE, &"has_flats", house_id)
+
+
 ## A house that is bought and rented whole: a plain home, entered at its street door.
 static func is_house(entry: Dictionary, model_key := "") -> bool:
 	return (

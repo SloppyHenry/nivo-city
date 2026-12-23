@@ -1,0 +1,226 @@
+//! A test house of 6 x 6 m with one storey and a window in the front wall (-z).
+
+use std::collections::BTreeMap;
+
+use serde_json::{Map, Value, json};
+
+use super::fenster::{self, Fenster, Status};
+use super::haus::{AUSSEN, Haus, INNEN, MOEBEL};
+use super::{V3, form, liste, tabelle};
+
+type Wand = ([V3; 3], u8);
+
+struct Bau {
+    fest: Vec<Wand>,
+    glas: Vec<[V3; 3]>,
+    extras: Map<String, Value>,
+}
+
+/// The twelve triangles of a box, corners counter-clockwise from outside.
+fn kasten(lo: V3, hi: V3) -> Vec<[V3; 3]> {
+    let e = |i: usize| [0, 1, 2].map(|k| if i >> k & 1 == 1 { hi[k] } else { lo[k] });
+    [
+        [0, 4, 6, 2],
+        [1, 3, 7, 5],
+        [0, 1, 5, 4],
+        [2, 6, 7, 3],
+        [0, 2, 3, 1],
+        [4, 5, 7, 6],
+    ]
+    .iter()
+    .flat_map(|[a, b, c, d]| [[e(*a), e(*b), e(*c)], [e(*a), e(*c), e(*d)]])
+    .collect()
+}
+
+impl Bau {
+    fn leer(etage: i64) -> Bau {
+        let raum = |e: i64, boden: f64| {
+            json!({"etage": e, "typ": "wohnen", "einheit": "vorn0", "boden_z": boden,
+                "x": [-2.75, 2.75], "y": [-2.75, 2.75]})
+        };
+        let mut raeume = vec![raum(etage, 0.25)];
+        if etage > 0 {
+            raeume.push(raum(0, -2.75));
+        }
+        let extras = json!({"raeume": Value::from(raeume).to_string()});
+        Bau {
+            fest: Vec::new(),
+            glas: Vec::new(),
+            extras: extras.as_object().unwrap().clone(),
+        }
+    }
+
+    /// Walls 0.25 m thick, front with an opening 1.5 x 1.25 m and a pane in it.
+    fn neu(etage: i64) -> Bau {
+        let mut b = Bau::leer(etage);
+        for (lo, hi) in [
+            ([-3.0, 0.0, 2.75], [3.0, 3.0, 3.0]),
+            ([-3.0, 0.0, -3.0], [-2.75, 3.0, 3.0]),
+            ([2.75, 0.0, -3.0], [3.0, 3.0, 3.0]),
+            ([-3.0, 3.0, -3.0], [3.0, 3.25, 3.0]),
+            ([-3.0, 0.0, -3.0], [3.0, 0.25, 3.0]),
+            ([-3.0, 0.0, -3.0], [-0.75, 3.0, -2.75]),
+            ([0.75, 0.0, -3.0], [3.0, 3.0, -2.75]),
+            ([-0.75, 0.0, -3.0], [0.75, 1.25, -2.75]),
+            ([-0.75, 2.5, -3.0], [0.75, 3.0, -2.75]),
+        ] {
+            b = b.mit(AUSSEN, lo, hi);
+        }
+        b.glas = kasten([-0.75, 1.25, -3.0], [0.75, 2.5, -2.75]);
+        b
+    }
+
+    fn mit(mut self, teil: u8, lo: V3, hi: V3) -> Bau {
+        self.fest
+            .extend(kasten(lo, hi).into_iter().map(|d| (d, teil)));
+        self
+    }
+
+    /// Bars in the opening between the depths `vorn` and `hinten`.
+    fn kreuz(self, vorn: f64, hinten: f64) -> Bau {
+        self.mit(AUSSEN, [-0.0625, 1.25, vorn], [0.0625, 2.5, hinten])
+            .mit(AUSSEN, [-0.75, 1.8125, vorn], [0.75, 1.9375, hinten])
+    }
+
+    fn gedreht(mut self, winkel: f64) -> Bau {
+        let (s, c) = winkel.sin_cos();
+        let drehen = |p: V3| [p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s];
+        for d in &mut self.fest {
+            d.0 = d.0.map(drehen);
+        }
+        for d in &mut self.glas {
+            *d = d.map(drehen);
+        }
+        self
+    }
+
+    fn haus(self) -> Haus {
+        Haus::neu(self.extras, &self.fest, &self.glas)
+    }
+
+    fn fenster(self) -> Vec<Fenster> {
+        fenster::alle(&self.haus())
+    }
+
+    fn design(self) -> Vec<&'static str> {
+        let h = self.haus();
+        let w = &fenster::alle(&h)[0];
+        form::vergleich(&h, w, &form::von_aussen(&h, w))
+    }
+}
+
+#[test]
+fn an_open_window_with_a_room_is_fine() {
+    let w = Bau::neu(0).fenster();
+    assert_eq!(w.len(), 1);
+    assert_eq!(w[0].status, Status::Ok);
+    assert!((w[0].hi[0] - w[0].lo[0] - 1.5).abs() < 0.01);
+    assert!((w[0].lo[1] - 1.25).abs() < 0.01);
+    let schraeg = Bau::neu(0).gedreht(0.4).fenster();
+    assert_eq!(schraeg.len(), 1);
+    assert!((schraeg[0].hi[0] - schraeg[0].lo[0] - 1.5).abs() < 0.14);
+}
+
+#[test]
+fn walls_and_furniture_behind_the_pane_are_found() {
+    let wand = ([-3.0, 0.25, -2.6], [3.0, 3.0, -2.4]);
+    let zu = Bau::neu(0).mit(INNEN, wand.0, wand.1).fenster();
+    assert_eq!((zu[0].status, zu[0].grund), (Status::Zu, INNEN));
+    let teils = Bau::neu(0)
+        .mit(MOEBEL, [-3.0, 0.25, -2.7], [0.0, 3.0, -2.4])
+        .fenster();
+    assert_eq!((teils[0].status, teils[0].grund), (Status::Teils, MOEBEL));
+    let mut blind = Bau::neu(0).mit(INNEN, wand.0, wand.1);
+    blind.extras["raeume"] = blind.extras["raeume"].clone();
+    blind
+        .extras
+        .insert("blind_json".into(), json!("[[0.1, 3.0, 2.0]]"));
+    assert_eq!(blind.fenster()[0].status, Status::Blind);
+}
+
+#[test]
+fn a_pane_closed_from_outside_and_a_missing_room_are_found() {
+    let w = Bau::neu(0)
+        .mit(AUSSEN, [-3.0, 0.0, -3.3], [3.0, 3.0, -3.1])
+        .fenster();
+    assert_eq!(w.len(), 1);
+    assert_eq!(w[0].status, Status::NurInnen);
+    let mut ohne = Bau::neu(0);
+    ohne.extras.clear();
+    let h = ohne.haus();
+    let (w, zahlen) = liste::messen(&h);
+    assert_eq!(w[0].status, Status::OhneRaum);
+    assert!(
+        zahlen.is_empty(),
+        "no rooms at all: an empty shell, not a defect"
+    );
+}
+
+#[test]
+fn a_narrow_jamb_is_no_window() {
+    let mut b = Bau::neu(0);
+    b.glas.extend(kasten([1.5, 1.0, -3.1], [1.75, 2.5, -3.0]));
+    assert_eq!(b.fenster().len(), 1);
+}
+
+#[test]
+fn bars_count_from_both_sides() {
+    assert!(Bau::neu(0).design().is_empty());
+    let aussen = Bau::neu(0).kreuz(-3.1, -3.0).haus();
+    let w = &fenster::alle(&aussen)[0];
+    assert_eq!(form::von_aussen(&aussen, w).sprossen, [1, 1]);
+    assert_eq!(form::von_innen(&aussen, w).sprossen, [1, 1]);
+    assert_eq!(Bau::neu(0).kreuz(-2.75, -2.65).design(), ["sprossen"]);
+    let schmal = Bau::neu(0).mit(INNEN, [-0.75, 1.25, -2.7], [-0.35, 2.5, -2.6]);
+    assert_eq!(schmal.design(), ["groesse"]);
+}
+
+#[test]
+fn a_balcony_needs_a_door_in_reach() {
+    let balkon = |b: Bau| b.mit(AUSSEN, [-3.0, 0.0, -4.2], [3.0, 0.25, -3.0]);
+    assert_eq!(balkon(Bau::neu(1)).design(), ["balkon_ohne_tuer"]);
+    let mut offen = balkon(Bau::leer(1))
+        .mit(AUSSEN, [-3.0, 0.0, -3.0], [3.0, 0.25, 3.0])
+        .mit(AUSSEN, [-3.0, 3.0, -3.0], [3.0, 3.25, 3.0])
+        .mit(AUSSEN, [-3.0, 0.0, 2.75], [3.0, 3.0, 3.0])
+        .mit(AUSSEN, [-3.0, 0.0, -3.0], [-2.75, 3.0, 3.0])
+        .mit(AUSSEN, [2.75, 0.0, -3.0], [3.0, 3.0, 3.0])
+        .mit(AUSSEN, [-3.0, 0.25, -3.1], [1.5, 1.25, -2.75]);
+    offen.glas = kasten([-0.75, 1.25, -3.1], [0.75, 2.5, -3.0]);
+    assert!(offen.design().is_empty(), "opening beside the window");
+}
+
+#[test]
+fn only_new_defects_are_errors() {
+    let stand = |v: Value| liste::lesen(&v);
+    let bekannt = stand(json!({"a/b": {"zu": 2.0, "teils": 1}, "a/weg": {"zu": 1}}));
+    let neu = stand(json!({"a/b": {"zu": 1, "teils": 2}, "a/neu": {"sprossen": 3}}));
+    let (fehler, hinweise) = liste::vergleichen(&neu, &bekannt);
+    assert_eq!(
+        fehler,
+        [
+            "a/b: windows partly covered from inside: 2 (known: 1)",
+            "a/neu: windows other bars inside: 3 (known: 0)"
+        ]
+    );
+    assert_eq!(hinweise.len(), 2);
+    assert!(liste::vergleichen(&bekannt, &bekannt).0.is_empty());
+    assert_eq!(liste::vergleichen(&BTreeMap::new(), &bekannt).1.len(), 2);
+}
+
+#[test]
+fn the_table_gives_the_windows_of_a_unit() {
+    let h = Bau::neu(1).kreuz(-3.1, -3.0).haus();
+    let zeile = tabelle::zeile(&h, &fenster::alle(&h));
+    let w = tabelle::fenster(&zeile, 1, "vorn0");
+    assert_eq!(w.len(), 1);
+    assert_eq!((w[0].n, w[0].ort), ([0.0, -1.0], [0.0, -3.0]));
+    assert_eq!((w[0].breite, w[0].hoehe, w[0].bruestung), (1.5, 1.25, 1.0));
+    assert_eq!(w[0].sprossen, [1, 1]);
+    assert!(!w[0].tuer && !w[0].bogen);
+    assert!(tabelle::fenster(&zeile, 1, "flur").is_empty());
+    assert!(tabelle::fenster(&zeile, 9, "vorn0").is_empty());
+    // Godot's JSON writes the number of an equal storey as a float.
+    let geteilt = json!([zeile[1], 0.0]);
+    assert_eq!(tabelle::fenster(&geteilt, 1, "vorn0"), w);
+}
