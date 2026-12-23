@@ -109,7 +109,9 @@ static func _run(
 		_lv = w.level if w.wet() else _lv
 		var lv := _lv
 		var bob := WaveHull.rock(i * dt, 7) if v < 0.25 else Vector2.ZERO
-		boat.position = Vector3(_at.x, lv - float(boat.get_meta(&"draft_drop")), _at.y)
+		# Map water is drawn TerrainMesh.SINK below the level WaterQuery reports.
+		var drawn := lv - TerrainMesh.SINK
+		boat.position = Vector3(_at.x, drawn - float(boat.get_meta(&"draft_drop")), _at.y)
 		boat.rotation = Vector3(bob.x, atan2(-dir.x, -dir.y), bob.y)
 		_vel = Vector3(dir.x, 0, dir.y) * v
 		f.set("focus_override", _at)
