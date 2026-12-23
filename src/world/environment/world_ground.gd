@@ -192,6 +192,8 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	normals.resize(tris.size())
 	normals.fill(Vector3.UP)
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	if label != "Wasser":
+		arrays = GroundOpenings.cut(arrays)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()

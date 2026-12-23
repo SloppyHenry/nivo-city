@@ -9487,6 +9487,78 @@
       "sha256": "5c2da90350b1e677d7d9a697c8323cbf7bf65a0a3c42a67d0c34688412d47186",
       "source_package": "neonpixel-strassenmoebel"
     },
+    "ubahn/alt_endwagen.glb": {
+      "file": "alt_endwagen.glb",
+      "group": "ubahn",
+      "sha256": "56a54767a85a09f6bcf7a4d63f4308ce16b4f94e3c2f9eb34f84339deead7584",
+      "source_package": "neonpixel-ubahnzug-v3"
+    },
+    "ubahn/alt_mittelwagen.glb": {
+      "file": "alt_mittelwagen.glb",
+      "group": "ubahn",
+      "sha256": "963232090f6bacbadf1a71eed35d73d1fa718712c64bf98a94284edbdab31791",
+      "source_package": "neonpixel-ubahnzug-v3"
+    },
+    "ubahn/flach_kopf.glb": {
+      "file": "flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "08d71a721ac74049c0fbca211a8df92ecf936683092d8f99cbb434a1c85703d0",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/flach_mittel.glb": {
+      "file": "flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "931b6f46f8b9489792c4030726c765e22aa2ef4f25a8a3e69c1327cf8b46173f",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/kasten_zweigleisig.glb": {
+      "file": "kasten_zweigleisig.glb",
+      "group": "ubahn",
+      "sha256": "1ab9c740d7e100fef2ec87d0ff342e02052ed4e246810ccd4e912fca96640f76",
+      "source_package": "neonpixel-ubahn-tunnel-v3"
+    },
+    "ubahn/treppe_fest.glb": {
+      "file": "treppe_fest.glb",
+      "group": "ubahn",
+      "sha256": "ed7b2e71d32d0f90efdc46f4669a1c523cc25a0ba731bf620bb7415da2be47e2",
+      "source_package": "neonpixel-ubahn-zugaenge-v3"
+    },
+    "ubahn/wand_beton_flach_kopf.glb": {
+      "file": "wand_beton_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "a48cb28445116a33f22b3bd7dd6077d41f881f1cacd44849be631338e32b0b3a",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_beton_flach_mittel.glb": {
+      "file": "wand_beton_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "915fec954983797dbbc054cc4c2b7acc5bcdfe8589977fe80bb7d24cd765fa79",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_fliesen_flach_kopf.glb": {
+      "file": "wand_fliesen_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "433d0d1095cbbb76831a9229eb9474b47d14f57c2ec33dc337d0d1286cc17eed",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_fliesen_flach_mittel.glb": {
+      "file": "wand_fliesen_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "00433bacab54171e2984cd46a0d832cf2d4f80c8b4a3924f274ab4072f48161d",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_glas_flach_kopf.glb": {
+      "file": "wand_glas_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "3cd3772a28f8cd86498a42b3dedc14bf4a537c2d683de36896aad12856ce9417",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_glas_flach_mittel.glb": {
+      "file": "wand_glas_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "9ab96acef58a4c6076e1f0d9e232eb876f071ceb8b1a2d71deda3738f6386f9d",
+      "source_package": "neonpixel-ubahn-v3"
+    },
     "unterwelt/faelscher_hinterzimmer.glb": {
       "file": "faelscher_hinterzimmer.glb",
       "group": "unterwelt",

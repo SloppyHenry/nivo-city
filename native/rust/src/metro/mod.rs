@@ -1,8 +1,10 @@
 //! Subway building: stations, tracks as one smooth line, snapping, depth and undo. The
 //! rules and shapes are plain Rust; only this file, `api_map` and `store` know Godot.
 
+mod aboard;
 mod alter;
 mod api_map;
+mod api_world;
 mod bend;
 mod check;
 mod curve;
@@ -20,6 +22,7 @@ mod profile;
 mod read;
 pub(crate) mod rooms;
 mod route;
+mod shafts;
 mod shift;
 mod snap;
 mod store;
@@ -33,7 +36,10 @@ mod tests_map;
 mod tests_smooth;
 #[cfg(test)]
 mod tests_trains;
+#[cfg(test)]
+mod tests_world;
 mod timetable;
+mod tube;
 mod view;
 mod write;
 

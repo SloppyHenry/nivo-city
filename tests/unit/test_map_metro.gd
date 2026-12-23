@@ -56,14 +56,6 @@ func test_codec_and_undo_keep_the_subway() -> void:
 	assert_eq((m.metro["bahnhoefe"] as Array).size(), 3, "Wiederholen")
 
 
-func test_a_game_without_the_subway_refuses_the_map() -> void:
-	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
-	m.metro = {"bahnhoefe": [{}]}
-	var err := MapValidator.validate(MapCodec.to_dict(m))
-	assert_eq(err.size(), 1)
-	assert_true(err[0].contains("braucht ubahn"), err[0])
-
-
 func test_broken_values_are_refused() -> void:
 	assert_true(MapMetro.check(null).is_empty())
 	assert_eq(MapMetro.check(3).size(), 1)

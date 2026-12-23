@@ -1,5 +1,6 @@
 //! The stored subway for GDScript: checking, tidying and the clockwork of a line.
 
+use super::aboard::Pose;
 use super::check::check;
 use super::doc::Doc;
 use super::route::Route;
@@ -11,8 +12,8 @@ use std::cell::{Cell, RefCell};
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct MetroMapNative {
-    doc: Doc,
-    times: Option<Timetable>,
+    pub(super) doc: Doc,
+    pub(super) times: Option<Timetable>,
 }
 
 #[godot_api]
@@ -120,15 +121,9 @@ impl MetroMapNative {
         let q = t.train(i.max(0) as usize, time);
         (0..t.cars())
             .flat_map(|n| {
-                let [a, b] = t.car(&q, n);
-                let (dx, dz) = (b.x - a.x, b.z - a.z);
-                [
-                    0.5 * (a.x + b.x),
-                    0.5 * (a.y + b.y),
-                    0.5 * (a.z + b.z),
-                    -dz.atan2(dx) - std::f64::consts::FRAC_PI_2,
-                    (b.y - a.y).atan2(dx.hypot(dz)),
-                ]
+                let p = Pose::new(t.car(&q, n));
+                let ([x, y, z], [turn, tilt]) = (p.at, p.angles());
+                [x, y, z, turn, tilt]
             })
             .collect()
     }
