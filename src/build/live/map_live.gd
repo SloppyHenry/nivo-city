@@ -16,6 +16,7 @@ const PATIENCE := 20.0
 static var wanted := false
 
 var desk: MapLiveDesk
+var show: MapLiveShow
 var file := FILE
 
 var _server := TCPServer.new()
@@ -24,9 +25,14 @@ var _token := ""
 var _clients: Array[Dictionary] = []
 
 
-## "Karte" menu: switches the connection of editor [param m] on or off; status text.
+## The running connection of editor [param m]; null while it is off.
+static func of(m: BuildMode) -> MapLive:
+	return m.get_node_or_null(^"MapLive") as MapLive
+
+
+## Switches the connection of editor [param m] on or off; status text.
 static func toggle(m: BuildMode) -> String:
-	var live := m.get_node_or_null(^"MapLive") as MapLive
+	var live := of(m)
 	wanted = live == null
 	if live != null:
 		live.stop()
@@ -34,7 +40,7 @@ static func toggle(m: BuildMode) -> String:
 		live.queue_free()
 		return "KI-Verbindung aus."
 	if attach(m):
-		return "KI-Verbindung an: Ein Karten-Server auf diesem Rechner darf diese Karte ändern."
+		return "KI-Verbindung an: Eine KI auf diesem Rechner darf diese Karte jetzt ändern."
 	wanted = false
 	return "KI-Verbindung nicht möglich."
 
@@ -51,7 +57,22 @@ static func attach(m: BuildMode) -> bool:
 		live.free()
 		return false
 	m.add_child(live)
+	live.show = MapLiveShow.new()
+	live.show.setup(m)
+	live.add_child(live.show)
+	live.desk.applied.connect(live.show.play)
 	return true
+
+
+## State for the switch: `off`, `waiting`, `connected`, `paused` or `stopped`.
+static func state(m: BuildMode) -> StringName:
+	var live := of(m)
+	if live == null:
+		return &"off"
+	var why := live.desk.log.gate()
+	if not why.is_empty():
+		return StringName(why)
+	return &"connected" if live.desk.log.connected(Time.get_ticks_msec()) else &"waiting"
 
 
 func start() -> bool:

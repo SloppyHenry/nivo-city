@@ -158,6 +158,27 @@ client always agree:
   door), also after a game start at home. A house without hallways leads back to its street door.
   The model is loaded in the background while the figure stands at the door.
 
+## 8b. Homes after a map change
+
+A house id holds model and rounded place, so a shifted, replaced or removed house would leave
+homes nobody can reach. When a world or save is loaded on its map, `HomeMove` hands all homes and
+today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
+
+- **Which house:** the same model within 25 m (the house only moved), otherwise the nearest one
+  with room; another kind of house counts as 300 m farther. Bought apartments keep floor and
+  door if free, else the nearest free unit; whole houses go to whole houses. A house rebuilt
+  under the same id only moves the units it no longer has.
+- **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
+  the address they come from).
+- **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free
+  spot, else the owner's storage; what a full storage does not take and own walls that no longer
+  fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
+  knows how big it is built, also if just its plan changed.
+- **No fitting house:** the entry stays, the log says `FEHLER`, and a player who was inside stands
+  in front of the nearest building. The next map with room solves it.
+- The player gets one short text at the next login and as mail. The server keeps the world file
+  from before the move as `welt.sqlite.vor_umzug_<date>`.
+
 ## 9. Code
 
 `src/world/interiors/`:

@@ -1,0 +1,34 @@
+{
+"land": [
+["terrain_brush", {"op": "raise", "points": [[-650, -550]], "radius": 220, "amount": 45}],
+["water_river", {"points": [[140, -1000], [100, -300], [130, 200], [90, 1000]], "width": 30, "depth": 3}]
+],
+"streets": [
+["street_grid", {"area": {"x0": -400, "z0": -250, "x1": 0, "z1": 250}, "spacing": 100, "border_class": "MAIN", "name": "Weststraße"}],
+["street_grid", {"area": {"x0": 250, "z0": -150, "x1": 550, "z1": 150}, "spacing": 100, "border_class": "MAIN", "name": "Oststraße"}],
+["street_add", {"points": [[0, 50], [75, 50], [165, 50], [250, 50]], "heights": [0, 4.4, 4.4, 0], "class": "MAIN", "name": "Flussbrücke"}],
+["roundabout_add", {"x": -200, "z": 50, "radius": 18, "name": "Sternplatz"}]
+],
+"town": [
+["zone_add", {"polygon": [[-395, -245], [-5, -245], [-5, -55], [-395, -55]], "art": "wohnen", "name": "Nordufer", "density": 0.8}],
+["zone_add", {"polygon": [[-395, -45], [-5, -45], [-5, 245], [-395, 245]], "art": "gewerbe", "name": "Altmarkt", "density": 0.8}],
+["zone_add", {"polygon": [[255, -145], [545, -145], [545, 145], [255, 145]], "art": "wohnen", "name": "Ostufer", "density": 0.6}],
+["zone_fill", {"seed": 4, "max": 45}],
+["place_add", {"art": "laden", "name": "Kiosk am Ring", "x": -108, "z": 40}],
+["place_add", {"art": "laden", "name": "Brückenladen", "x": -8, "z": 60}],
+["place_add", {"art": "laden", "name": "Ostmarkt", "x": 258, "z": 60}],
+["place_add", {"art": "parkplatz", "name": "Uferparkplatz", "polygon": [[20, 80], [60, 80], [60, 120], [20, 120]], "direction": 90}],
+["stop_add", {"art": "bus", "x": -150, "z": 45}],
+["stop_add", {"art": "bus", "x": 300, "z": 45}],
+["stop_add", {"art": "taxi", "x": 5, "z": -80}]
+],
+"finish": [
+["furniture_along_street", {"key": "strasse/laterne_alt", "spacing": 40, "max": 120}],
+["plants_grow", {"x": 60, "z": -350, "radius": 90, "preset": "wald"}],
+["plants_scatter", {"polygon": [[-380, 280], [-20, 280], [-20, 380], [-380, 380]], "preset": "park", "density": 0.6}],
+["player_start_set", {"x": -50, "z": 50}],
+["map_options", {"hour": 22, "weather": "klar"}],
+["map_check", {}],
+["map_save", {}]
+]
+}

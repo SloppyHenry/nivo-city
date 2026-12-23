@@ -255,8 +255,11 @@ static func _area(poly: PackedVector2Array) -> float:
 static func area_rect(plan: StreetPlanData, area_name: String) -> PackedVector2Array:
 	for a: StreetPlanData.Area in plan.areas:
 		if a.name == area_name:
-			var r := a.rect
-			return PackedVector2Array(
-				[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-			)
+			return rect_polygon(a.rect)
 	return PackedVector2Array()
+
+
+static func rect_polygon(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array(
+		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	)

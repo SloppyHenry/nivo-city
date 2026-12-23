@@ -25,9 +25,8 @@ func _initialize() -> void:
 	_index(_walk, meshes.curb)
 	var city := CityPlan.plan_fresh(PLAN)
 	_houses(city.placements)
-	_points(
-		"bepflanzung", city.kit.map(func(p: GlbPlacement) -> Vector3: return p.transform.origin)
-	)
+	_plants(city.kit, basis.cover())
+	_furniture(graph, basis)
 	_points("laternen", Array(GraphLampLayout.build(graph).positions))
 	var layout := GraphTrafficLayout.build(graph, basis.plan)
 	_points("ampeln", Array(layout.vehicle_positions))
@@ -101,6 +100,31 @@ func _houses(list: Array[GlbPlacement]) -> void:
 				)
 			)
 	print("HINDERNIS haeuser=%d auf_strasse=%d auf_gehweg=%d" % [list.size(), road, walk])
+
+
+## Plants and other kit parts whose trunk stands on the roadway (planted medians excepted).
+func _plants(list: Array[GlbPlacement], cover: StreetCover) -> void:
+	var road := 0
+	for p: GlbPlacement in list:
+		if cover.on_road(p.transform.origin, StreetCover.POST):
+			road += 1
+			var at := p.transform.origin
+			print("HINDERNIS PFLANZE %s (%.0f, %.0f)" % [p.model, at.x, at.z])
+	print("HINDERNIS bepflanzung=%d auf_strasse=%d" % [list.size(), road])
+
+
+func _furniture(graph: StreetGraph, basis: PlanBasis) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = CityLife.SEED
+	var blocked := GraphLampLayout.build(graph).positions
+	blocked.append_array(GraphTrafficLayout.build(graph, basis.plan).vehicle_positions)
+	var specs := GraphFurniturePlanner.plan(graph, blocked, rng)
+	var road := 0
+	for f: StreetFurniturePlanner.FurnitureSpec in specs:
+		if basis.cover().on_road(f.position, StreetCover.POST):
+			road += 1
+			print("HINDERNIS MOEBEL %s (%.0f, %.0f)" % [f.prop, f.position.x, f.position.z])
+	print("HINDERNIS moebel=%d auf_strasse=%d" % [specs.size(), road])
 
 
 func _points(name: String, list: Array) -> void:

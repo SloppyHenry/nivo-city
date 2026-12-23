@@ -55,7 +55,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_set",
-            "Change map settings: display name, seed, grade limits per street class.",
+            "Change map settings: display name, seed, grade limits per street class. Not on '@editor': there the player does it.",
             json!({"map": p_map(), "name": p_str("Display name."), "seed": {"type": "integer"},
                 "max_grade": {"type": "object", "description": "Street class name -> grade limit (0.01-0.7), e.g. {\"MAIN\": 0.08}.", "additionalProperties": {"type": "number"}}}),
             &["map"],

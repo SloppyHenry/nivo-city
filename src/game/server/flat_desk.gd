@@ -89,7 +89,8 @@ static func _market(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> 
 	}
 
 
-## {adresse: {besitzer, besitzer_id, stand, mieter, bis}} of the players' apartments in [param house].
+## {adresse: {besitzer, besitzer_id, stand, mieter, bis}} of the players' apartments in
+## [param house]; one that moved here also has its own `preis` and `miete`.
 static func sold_in(core: ServerCore, house: String) -> Dictionary:
 	var flats := {}
 	for rec: PlayerRecord in core.records():
@@ -106,6 +107,10 @@ static func sold_in(core: ServerCore, house: String) -> Dictionary:
 					"mieter": str(d.get("mieter", "")),
 					"bis": int(d.get("bis", 0)),
 				}
+				if not str(d.get("wert", "")).is_empty():
+					# Moved here from another house: price and rent stayed ([HomeMove]).
+					flats[address]["preis"] = int(d.get("preis", 0))
+					flats[address]["miete"] = int(d.get("miete", 0))
 	return flats
 
 

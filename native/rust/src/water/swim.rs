@@ -22,6 +22,9 @@ pub const SWIM_SPEED: f32 = 1.2;
 pub const SWIM_FAST: f32 = 2.0;
 pub const DIVE_SPEED: f32 = 1.0;
 pub const DIVE_FAST: f32 = 1.6;
+/// Pulled by an underwater scooter, at the surface and below, in m/s.
+pub const SCOOTER_SPEED: f32 = 2.8;
+pub const SCOOTER_FAST: f32 = 4.2;
 /// Vertical speeds in m/s: down while diving, up on purpose, up by itself.
 pub const SINK: f32 = 1.4;
 pub const RISE: f32 = 1.2;
@@ -106,6 +109,11 @@ pub fn speed(mode: i32, depth: f32, walk: f32, fast: bool) -> f32 {
     }
 }
 
+/// Speed of a swimmer or diver pulled by an underwater scooter.
+pub fn scooter_speed(fast: bool) -> f32 {
+    if fast { SCOOTER_FAST } else { SCOOTER_SPEED }
+}
+
 /// Fastest movement in posture `mode` (server check), running on land at `run` m/s.
 pub fn max_speed(mode: i32, run: f32) -> f32 {
     match mode {
@@ -183,6 +191,11 @@ impl SwimNative {
     #[func]
     fn speed(mode: i32, depth: f32, walk: f32, fast: bool) -> f32 {
         speed(mode, depth, walk, fast)
+    }
+
+    #[func]
+    fn scooter_speed(fast: bool) -> f32 {
+        scooter_speed(fast)
     }
 
     #[func]
