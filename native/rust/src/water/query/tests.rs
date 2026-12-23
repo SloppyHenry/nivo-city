@@ -183,6 +183,62 @@ fn lake_sheet_counts_where_the_ground_next_to_it_is_lower() {
     assert!(!sc.sample(4.0, 14.0).wet(), "higher ground beside it");
 }
 
+/// Below a dam the river keeps its own level, and the dry foot of the dam stays dry, although
+/// the lake behind it lies higher and in the next cell.
+#[test]
+fn dam_lake_does_not_reach_below_the_dam() {
+    let mut sc = Scene {
+        field: flat_field(1.0),
+        ..Default::default()
+    };
+    let r = |z: f32| RiverPoint {
+        x: 0.0,
+        z,
+        width: 10.0,
+        depth: 1.0,
+        level: 0.5,
+    };
+    sc.set_rivers(vec![vec![r(-200.0), r(200.0)]]);
+    for i in 24..40 {
+        sc.lake_cells.insert(32 * 64 + i, 8.0); // z 0 … 8, lake in the south of the dam
+    }
+    sc.works.push(Work {
+        kind: shape::DAM,
+        crest: 10.0,
+        level: 8.0,
+        depth: 0.0,
+        side: 1.0,
+        open: vec![false; 2],
+        pts: vec![(-60.0, -1.0), (60.0, -1.0)],
+    });
+    assert_eq!(sc.sample(0.0, 4.0).level, 8.0, "in the lake");
+    assert!(
+        (sc.sample(0.0, -4.0).level - 0.5).abs() < 1e-3,
+        "river below"
+    );
+    assert!(!sc.sample(30.0, -4.0).wet(), "foot of the dam beside it");
+}
+
+#[test]
+fn a_higher_river_nearby_does_not_lift_a_lower_one() {
+    let mut sc = Scene {
+        field: flat_field(1.0),
+        ..Default::default()
+    };
+    let r = |x: f32, z: f32, width: f32, level: f32| RiverPoint {
+        x,
+        z,
+        width,
+        depth: 2.0,
+        level,
+    };
+    let high = vec![r(0.0, -100.0, 40.0, 3.0), r(0.0, 100.0, 40.0, 3.0)];
+    let low = vec![r(28.0, -100.0, 10.0, 0.0), r(28.0, 100.0, 10.0, 0.0)];
+    sc.set_rivers(vec![high, low]);
+    assert_eq!(sc.sample(26.0, 0.0).level, 0.0, "inside the lower river");
+    assert_eq!(sc.sample(10.0, 0.0).level, 3.0, "inside the higher river");
+}
+
 #[test]
 fn many_lookups_are_fast() {
     let sc = city();

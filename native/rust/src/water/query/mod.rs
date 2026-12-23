@@ -138,29 +138,28 @@ impl Scene {
                 flow: (0.0, 0.0),
             };
         }
+        // Real hits first; the drawn rims only where nothing else holds water, so a dam lake
+        // never lifts the river below it and a high river never wins inside a lower one.
+        let still = |lv: f32| Sample {
+            level: lv,
+            bed: bed.min(lv),
+            flow: (0.0, 0.0),
+        };
         let cell = self.field.cell_index(x, z);
-        if let Some(lv) = self.lake_level(cell, bed) {
-            return Sample {
-                level: lv,
-                bed: bed.min(lv),
-                flow: (0.0, 0.0),
-            };
+        if let Some(lv) = cell.and_then(|c| self.lake_cells.get(&c)) {
+            return still(*lv);
         }
-        if let Some((lv, flow)) = self.river_level(x, z, bed) {
-            return Sample {
-                level: lv,
-                bed,
-                flow,
-            };
+        if let Some((level, flow)) = self.river_level(x, z) {
+            return Sample { level, bed, flow };
         }
-        let painted =
-            cell.is_some_and(|c| self.field.water.get(c as usize).is_some_and(|w| *w != 0));
-        if painted || g.height_at(x, z) < SEA {
-            return Sample {
-                level: SEA,
-                bed: bed.min(SEA),
-                flow: (0.0, 0.0),
-            };
+        if cell.is_some_and(|c| self.field.water.get(c as usize).is_some_and(|w| *w != 0)) {
+            return still(SEA);
+        }
+        if let Some(lv) = self.rim_level(x, z, bed) {
+            return still(lv);
+        }
+        if g.height_at(x, z) < SEA {
+            return still(SEA);
         }
         Sample::dry(bed)
     }
@@ -195,25 +194,60 @@ impl Scene {
             .map(|w| w.level)
     }
 
-    /// Level of the lake in `cell`, or of one next to it whose sheet (drawn one cell wider) lies
-    /// over the ground `bed`.
-    fn lake_level(&self, cell: Option<i32>, bed: f32) -> Option<f32> {
-        let c = cell?;
+    /// Level and flow of the map river covering (x, z).
+    fn river_level(&self, x: f32, z: f32) -> Option<(f32, (f32, f32))> {
+        for (r, b) in self.rivers.iter().zip(&self.boxes) {
+            if !in_box(b, x, z) {
+                continue;
+            }
+            if let Some((n, dir, slope)) = nearest_flow(r, x, z)
+                && n.d <= n.half
+            {
+                let rel = n.d / n.half.max(1e-3);
+                let speed = (FLOW_BASE + slope * FLOW_PER_SLOPE).min(FLOW_MAX) * (1.0 - rel * rel);
+                return Some((n.level, (dir.0 * speed, dir.1 * speed)));
+            }
+        }
+        None
+    }
+
+    /// Level of the drawn rim (still water) over the ground `bed` at (x, z): the nearest river
+    /// band ([`SPILL`]), otherwise the sheet of a lake in the next cell.
+    fn rim_level(&self, x: f32, z: f32, bed: f32) -> Option<f32> {
+        let river = self
+            .rivers
+            .iter()
+            .zip(&self.boxes)
+            .filter(|(_, b)| in_box(b, x, z))
+            .filter_map(|(r, _)| bed::nearest(r, x, z))
+            .filter(|n| n.d <= n.half * SPILL && bed < n.level)
+            .min_by(|a, b| (a.d - a.half).total_cmp(&(b.d - b.half)));
+        match river {
+            Some(n) => Some(n.level),
+            None => self.lake_rim(x, z, bed),
+        }
+    }
+
+    /// Highest level of the lakes one cell around (x, z) that lie over the ground `bed`, on
+    /// this side of dams and walls.
+    fn lake_rim(&self, x: f32, z: f32, bed: f32) -> Option<f32> {
+        let f = &self.field;
+        let c = f.cell_index(x, z)?;
         if self.lake_cells.is_empty() {
             return None;
         }
-        if let Some(lv) = self.lake_cells.get(&c) {
-            return Some(*lv);
-        }
-        let (cols, rows) = (self.field.cols, self.field.rows);
-        let (ix, iz) = (c % cols, c / cols);
+        let (ix, iz) = (c % f.cols, c / f.cols);
         let mut best: Option<f32> = None;
-        for k in (iz - 1).max(0)..=(iz + 1).min(rows - 1) {
-            for i in (ix - 1).max(0)..=(ix + 1).min(cols - 1) {
-                if let Some(lv) = self.lake_cells.get(&(k * cols + i))
-                    && bed < *lv
-                    && best.is_none_or(|b| *lv > b)
-                {
+        for k in (iz - 1).max(0)..=(iz + 1).min(f.rows - 1) {
+            for i in (ix - 1).max(0)..=(ix + 1).min(f.cols - 1) {
+                let Some(lv) = self.lake_cells.get(&(k * f.cols + i)) else {
+                    continue;
+                };
+                let mid = (
+                    f.ox + (i as f32 + 0.5) * f.cell,
+                    f.oz + (k as f32 + 0.5) * f.cell,
+                );
+                if bed < *lv && best.is_none_or(|b| *lv > b) && !self.walled_off(mid, (x, z)) {
                     best = Some(*lv);
                 }
             }
@@ -221,22 +255,21 @@ impl Scene {
         best
     }
 
-    /// Level and flow of the map river covering (x, z), where the ground is `bed`.
-    fn river_level(&self, x: f32, z: f32, bed: f32) -> Option<(f32, (f32, f32))> {
-        for (r, b) in self.rivers.iter().zip(&self.boxes) {
-            if !in_box(b, x, z) {
-                continue;
-            }
-            if let Some((n, dir, slope)) = nearest_flow(r, x, z)
-                && (n.d <= n.half || (n.d <= n.half * SPILL && bed < n.level))
-            {
-                let rel = (n.d / n.half.max(1e-3)).min(1.0);
-                let speed = (FLOW_BASE + slope * FLOW_PER_SLOPE).min(FLOW_MAX) * (1.0 - rel * rel);
-                return Some((n.level, (dir.0 * speed, dir.1 * speed)));
-            }
-        }
-        None
+    /// true if a dam or a shore wall runs between `a` and `b`.
+    fn walled_off(&self, a: (f32, f32), b: (f32, f32)) -> bool {
+        self.works
+            .iter()
+            .filter(|w| w.kind != shape::BASIN)
+            .any(|w| w.pts.windows(2).any(|s| crosses(a, b, s[0], s[1])))
     }
+}
+
+/// true if the segments `a`–`b` and `c`–`d` cross.
+fn crosses(a: (f32, f32), b: (f32, f32), c: (f32, f32), d: (f32, f32)) -> bool {
+    let side = |p: (f32, f32), q: (f32, f32), r: (f32, f32)| {
+        (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0) > 0.0
+    };
+    side(a, b, c) != side(a, b, d) && side(c, d, a) != side(c, d, b)
 }
 
 fn river_box(r: &[RiverPoint]) -> ((f32, f32), (f32, f32)) {
