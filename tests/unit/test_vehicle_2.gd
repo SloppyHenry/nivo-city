@@ -75,9 +75,9 @@ func test_player_car_brake_light_and_anchor() -> void:
 	assert_true(car.parts.scene != null, "GLB scene")
 	for _i: int in 5:
 		car.drive(0.1, 1.0, 0.0, false)
-	assert_false(car.parts.brake_light.visible, "no brake light while accelerating")
+	assert_false(car.parts.brake_lights[0].visible, "no brake light while accelerating")
 	car.drive(0.1, 0.0, 0.0, true)
-	assert_true(car.parts.brake_light.visible, "brake light while braking")
+	assert_true(car.parts.brake_lights[0].visible, "brake light while braking")
 	assert_eq(car.get_meta(&"handy_anker"), car.model.handy_anker)
 	PhoneProp.mount(car, {"modell": "smartphone", "farbe": "#223344"})
 	assert_eq((car.get_node("Handy") as Node3D).position, car.model.handy_anker)
@@ -129,16 +129,32 @@ func test_later_types_load() -> void:
 		assert_true(m.body_far.get_surface_count() <= MAX_SURFACES, "far surfaces %s" % typ)
 
 
-## Helicopters, boat and swap body load without wheels and stay off the road.
-func test_wheelless_types_load() -> void:
-	for typ: StringName in VehicleTypes.NO_ROAD:
+## Aircraft, boats and loads have a near and a far body and stay off the road.
+func test_types_off_the_road_load() -> void:
+	for typ: StringName in VehicleTypes.AIR + VehicleTypes.WATER + VehicleTypes.LOADS:
 		var m := VehicleModels.model(typ)
 		assert_true(m != null, "model %s" % typ)
-		assert_eq(m.rad_pos.size(), 0, "no wheels %s" % typ)
-		assert_true(m.wheel == null, "no wheel mesh %s" % typ)
+		assert_true(m.body_far.get_surface_count() > 0, "far body %s" % typ)
 		assert_true(is_finite(m.radius()), "radius %s" % typ)
 		assert_true(m.body_near.get_surface_count() > 0, "body %s" % typ)
 		assert_false(VehicleTypes.AI_TRAFFIC.has(typ), "not in traffic %s" % typ)
+
+
+## The interior stays out of the traffic body and is drawn only near the camera in a car of
+## its own; service cars keep the colours of their model.
+func test_interior_and_factory_paint() -> void:
+	var car := Node3D.new()
+	var parts := PlayerCarModel.new()
+	parts.build(car, NeonPalette.NEON_PINK, &"emg_police_patrol")
+	var inside := 0
+	for mi: MeshInstance3D in parts.scene.find_children("*", "MeshInstance3D", true, false):
+		if BusModels.skipped(mi, parts.scene):
+			inside += 1
+			assert_true(mi.visibility_range_end > 0.0, "interior ends %s" % mi.name)
+	assert_true(inside > 0, "has an interior")
+	assert_false(VehicleModels.paintable(&"emg_police_patrol", parts.scene), "keeps its paint")
+	assert_true(VehicleModels.model(&"stadtbus") != null, "former bus name still loads")
+	car.free()
 
 
 ## Every fitting part of every tunable car mounts at its socket in the game model.

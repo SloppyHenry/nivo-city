@@ -76,6 +76,8 @@ func test_native_pose_matches_car_pose() -> void:
 		if is_nan(st[i * n + 10]):
 			continue
 		posed += 1
+		if StationCars.is_bay_car(traffic.vehicles[i]):
+			continue  # stands on the floor of its hall, not on the road
 		var lane := st[i * n + 1]
 		var at := Vector2(st[i * n], st[i * n + 2])
 		var pose := CarPose.solve(

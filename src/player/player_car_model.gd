@@ -10,6 +10,8 @@ const WHEEL_MAX_DEG: float = 450.0
 ## Indicator rhythm in s and the steering input from which it blinks.
 const BLINK_S: float = 0.7
 const BLINK_STEER: float = 0.5
+## Farther from the camera than this (m) the interior is not drawn.
+const INTERIOR_RANGE: float = 30.0
 ## Speed (m/s) to km/h for the speedometer needle.
 const KMH: float = 3.6
 ## Imported GLB lights (underglow): Blender watts are far too bright in Godot.
@@ -27,9 +29,9 @@ var wheels: Array[Node3D] = []
 ## Height of each wheel without the body's lean; empty = read again.
 var _wheel_rest: Array[float] = []
 var steering: Node3D = null
-var brake_light: Node3D = null
-var _blink_l: Node3D = null
-var _blink_r: Node3D = null
+var brake_lights: Array[Node3D] = []
+var _blink_l: Array[Node3D] = []
+var _blink_r: Array[Node3D] = []
 var _needle: Node3D = null
 var _needle_meta: Dictionary = {}
 ## Wheel roll angle and indicator clock.
@@ -57,19 +59,20 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 	scene.name = "Modell"
 	scene.rotation.y = PI
 	car.add_child(scene)
-	_paint(VehicleModels.light_roles(scene), VehicleParts.paint_of(color))
+	if VehicleModels.paintable(typ, scene):
+		_paint(VehicleModels.light_roles(scene), VehicleParts.paint_of(color))
 	_tame_lights()
-	var far := GlbMeta.find_part(scene, "_fern")
-	if far != null:
+	for far: Node3D in _parts("_fern"):
 		far.visible = false
+	_limit_interior()
 	for part: Node in scene.find_children("*" + VehicleModels.WHEEL_MARK + "*", "Node3D"):
 		wheels.append(part as Node3D)
 	steering = GlbMeta.find_part(scene, "_lenkrad")
-	brake_light = GlbMeta.find_part(scene, "_bremslicht")
-	if brake_light == null:
-		brake_light = _fallback_brake(car)
-	_blink_l = GlbMeta.find_part(scene, "_blinker_l")
-	_blink_r = GlbMeta.find_part(scene, "_blinker_r")
+	brake_lights = _parts("_bremslicht")
+	if brake_lights.is_empty():
+		brake_lights.append(_fallback_brake(car))
+	_blink_l = _parts("_blinker_l")
+	_blink_r = _parts("_blinker_r")
 	_needle = GlbMeta.find_part(scene, "_zeiger_tacho")
 	if _needle != null:
 		_needle_meta = GlbMeta.extras(_needle)
@@ -85,6 +88,22 @@ func show_plan(plan: Dictionary) -> void:
 	if look != null:
 		look.apply(plan, TuningRules.values(plan))
 		_wheel_rest.clear()
+
+
+## All parts of the scene whose name ends with [param suffix].
+func _parts(suffix: String) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for part: Node in scene.find_children("*" + suffix, "MeshInstance3D", true, false):
+		out.append(part as Node3D)
+	return out
+
+
+## The interior is drawn only near the camera and casts no shadow of its own.
+func _limit_interior() -> void:
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if BusModels.skipped(mi, scene):
+			mi.visibility_range_end = INTERIOR_RANGE
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Caps the GLB's own lights to a soft glow without shadows.
@@ -178,23 +197,22 @@ func _ground_wheels(lean: Vector2) -> void:
 		for w: Node3D in wheels:
 			_wheel_rest.append(w.position.y)
 	for i: int in wheels.size():
-		var at := VehicleModels.to_car(wheels[i].position)
+		var at := VehicleModels.to_car(GlbFlattener._relative(wheels[i], scene).origin)
 		wheels[i].position.y = _wheel_rest[i] + at.z * lean.x - at.x * lean.y
 
 
 ## Brake light while braking; indicator on the steering side blinks.
 func _show_lights() -> void:
-	if brake_light != null:
-		brake_light.visible = braking
+	for part: Node3D in brake_lights:
+		part.visible = braking
 	var on := _blink_t < BLINK_S * 0.5
-	if _blink_l != null:
-		_blink_l.visible = steer_input < -BLINK_STEER and on
-	if _blink_r != null:
-		_blink_r.visible = steer_input > BLINK_STEER and on
+	for part: Node3D in _blink_l:
+		part.visible = steer_input < -BLINK_STEER and on
+	for part: Node3D in _blink_r:
+		part.visible = steer_input > BLINK_STEER and on
 
 
 ## Both indicators on or off (a parked car: found again, locked).
 func hazard(on: bool) -> void:
-	for blink: Node3D in [_blink_l, _blink_r]:
-		if blink != null:
-			blink.visible = on
+	for blink: Node3D in _blink_l + _blink_r:
+		blink.visible = on

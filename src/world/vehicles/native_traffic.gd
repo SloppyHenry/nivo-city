@@ -23,17 +23,43 @@ static func spawn(t: VehicleTraffic, count: int) -> void:
 	t.native_state = t.sim.call(&"state")
 	_style(t)
 	for c: int in colors:
-		var i := t.vehicles.size()
-		var v := t.add_driver(NativeDriver.new(t, i), VehicleParts.BODY_COLORS[c])
-		if BusModels.is_bus(v.typ):
-			t.sim.call(&"set_length", i, BusModels.length_of(v.typ))
-		if t.sim.has_method(&"set_build"):
-			t.sim.call(&"set_build", i, String(v.typ), VehicleBuild.size(v.model))
-		var lamps := VehicleLights.car_lamps(v)
-		var beam := VehicleBeamVolumes.volume_local(lamps.y)
-		t.sim.call(&"attach", v, beam, VehicleLights.rear_local(v.half_length()), lamps.x)
-		if v.body_rear != null:
-			t.articulated.append(v)
+		var driver := NativeDriver.new(t, t.vehicles.size())
+		_attach(t, t.add_driver(driver, VehicleParts.BODY_COLORS[c]))
+
+
+## Hands the measures and the node of the newest car [param v] to Rust.
+static func _attach(t: VehicleTraffic, v: Vehicle) -> void:
+	var i := t.vehicles.size() - 1
+	if BusModels.is_bus(v.typ):
+		t.sim.call(&"set_length", i, BusModels.length_of(v.typ))
+	if t.sim.has_method(&"set_build"):
+		t.sim.call(&"set_build", i, String(v.typ), VehicleBuild.size(v.model))
+	var lamps := VehicleLights.car_lamps(v)
+	var beam := VehicleBeamVolumes.volume_local(lamps.y)
+	t.sim.call(&"attach", v, beam, VehicleLights.rear_local(v.half_length()), lamps.x)
+	if v.body_rear != null:
+		t.articulated.append(v)
+
+
+## Puts the cars of all buildings with bays into the city ([code]stations.rs[/code]): model
+## [param keys], their transforms and footprints. Returns the numbers of the new cars.
+static func settle(
+	t: VehicleTraffic,
+	keys: PackedStringArray,
+	frames: Array[Transform3D],
+	foots: Array[PackedVector2Array]
+) -> PackedInt64Array:
+	var ids: PackedInt64Array = t.sim.call(&"set_stations", keys, frames, foots)
+	if ids.is_empty():
+		return ids
+	var types := {}
+	for b: Dictionary in t.sim.call(&"stations"):
+		types[int(b["car"])] = StringName(b["vehicle"])
+	t.native_state = t.sim.call(&"state")
+	for id: int in ids:
+		var driver := NativeDriver.new(t, t.vehicles.size())
+		_attach(t, t.add_driver(driver, Color.WHITE, id, types[id]))
+	return ids
 
 
 ## One step with the levels [param levels]. Rust moves the car nodes; details of the few cars

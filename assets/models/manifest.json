@@ -1308,29 +1308,47 @@
       "sha256": "e0a0eab2ec9a829619ae5c1e2bedcd1af45fd9b503508053b195f74fd0007c25",
       "source_package": "neonpixel-buesche"
     },
-    "busse/doppeldecker.glb": {
-      "file": "doppeldecker.glb",
+    "busse/bus_articulated.glb": {
+      "file": "export/spiel/bus_articulated.glb",
       "group": "busse",
-      "sha256": "f5711efdf125f015835cbf85bd5c3174c45825e78aebe2d0d1930271de7e5ba4",
-      "source_package": "neonpixel-busse"
+      "sha256": "dc7ae2c74e8aeff4fd325378328a21b5198d13709144d63eea52841c014173c5",
+      "source_package": "nivocity-bus-articulated"
     },
-    "busse/gelenkbus.glb": {
-      "file": "gelenkbus.glb",
+    "busse/bus_autonomous_shuttle.glb": {
+      "file": "export/spiel/bus_autonomous_shuttle.glb",
       "group": "busse",
-      "sha256": "568b1055b1c921e6298e2f290bbedab6956fe142b8e5dc390a19fdc42a1f159c",
-      "source_package": "neonpixel-busse"
+      "sha256": "a24baae47d5fd57dc599b5260e98b91bcbeca70824dd1694ecb490958ee1f819",
+      "source_package": "nivocity-bus-autonomous-shuttle"
     },
-    "busse/shuttle.glb": {
-      "file": "shuttle.glb",
+    "busse/bus_city_normal.glb": {
+      "file": "export/spiel/bus_city_normal.glb",
       "group": "busse",
-      "sha256": "e0f62cb522884142eeb21dbc7d23ec0cd22879a9aa38c7ab0a64fd1275708c08",
-      "source_package": "neonpixel-busse"
+      "sha256": "3082bdba3cf2a79f55d755d127c22d40bea02d1abcb929802dac5602aee77b9a",
+      "source_package": "nivocity-bus-city-normal"
     },
-    "busse/stadtbus.glb": {
-      "file": "stadtbus.glb",
+    "busse/bus_coach_tour.glb": {
+      "file": "export/spiel/bus_coach_tour.glb",
       "group": "busse",
-      "sha256": "4b21ff756c9a14aa42aa1ab893298fbc997bb7be26398b863f96132aef20965f",
-      "source_package": "neonpixel-busse"
+      "sha256": "baee60a35bf94c5877457d750d82a3473445f3f7f294a7fed67222002842dc18",
+      "source_package": "nivocity-bus-coach-tour"
+    },
+    "busse/bus_double_decker.glb": {
+      "file": "export/spiel/bus_double_decker.glb",
+      "group": "busse",
+      "sha256": "a78ea64d229f31cdb570460e8683ee06a35785a8326b16c491c99672b765ef64",
+      "source_package": "nivocity-bus-double-decker"
+    },
+    "busse/bus_double_decker_open.glb": {
+      "file": "export/spiel/bus_double_decker_open.glb",
+      "group": "busse",
+      "sha256": "e35342f1987398585ef654e2f55f2276b409233efd83b05dcc44978e38343b7a",
+      "source_package": "nivocity-bus-double-decker-open"
+    },
+    "busse/bus_school.glb": {
+      "file": "export/spiel/bus_school.glb",
+      "group": "busse",
+      "sha256": "eb20f69251b1a663dbf15c83597d6bc31ca28a2af2a3f0dca836a3bc68891986",
+      "source_package": "nivocity-bus-school"
     },
     "campus/campus_tor.glb": {
       "file": "campus_tor.glb",
@@ -1500,11 +1518,323 @@
       "sha256": "462554e056c7c0ef3b2833c547bcc7147fe50534b5a24865f317b54b91db093e",
       "source_package": "neonpixel-dachbausatz"
     },
+    "fahrzeuge/air_airliner.glb": {
+      "file": "export/spiel/air_airliner.glb",
+      "group": "fahrzeuge",
+      "sha256": "3746249782d316ccf8ec2ea41c49b4c18874cc657fd18eee49abe4ddf9d92627",
+      "source_package": "nivocity-air-airliner"
+    },
+    "fahrzeuge/air_biplane.glb": {
+      "file": "export/spiel/air_biplane.glb",
+      "group": "fahrzeuge",
+      "sha256": "5db4962a8d7344169b1183c302c674cc36cf5b9497f275e77b4e0e385c4747a1",
+      "source_package": "nivocity-air-biplane"
+    },
+    "fahrzeuge/air_cargo_plane.glb": {
+      "file": "export/spiel/air_cargo_plane.glb",
+      "group": "fahrzeuge",
+      "sha256": "f98b162c889c368ebae4157f588912a5cc05c5305a2746584d80f68e8569e645",
+      "source_package": "nivocity-air-cargo-plane"
+    },
+    "fahrzeuge/air_delivery_drone.glb": {
+      "file": "export/spiel/air_delivery_drone.glb",
+      "group": "fahrzeuge",
+      "sha256": "e462610ca9c185afb0a3f041c7c1eb1fd12a9c99f1921f89785d0df0d943ed1b",
+      "source_package": "nivocity-air-delivery-drone"
+    },
+    "fahrzeuge/air_glider.glb": {
+      "file": "export/spiel/air_glider.glb",
+      "group": "fahrzeuge",
+      "sha256": "77c9d103fad958213d57ef85ffad6f8550b07fd0e38b9574abeba23984003c72",
+      "source_package": "nivocity-air-glider"
+    },
+    "fahrzeuge/air_hot_air_balloon.glb": {
+      "file": "export/spiel/air_hot_air_balloon.glb",
+      "group": "fahrzeuge",
+      "sha256": "358441a725c2125d19aa0980732e6dc9ef320a01d584deb531d257ed6c608df7",
+      "source_package": "nivocity-air-hot-air-balloon"
+    },
+    "fahrzeuge/air_news_heli.glb": {
+      "file": "export/spiel/air_news_heli.glb",
+      "group": "fahrzeuge",
+      "sha256": "2087d2e346297cba389ae90c9ba3161065e14760dcd84ad20e8a75f36eea8485",
+      "source_package": "nivocity-air-news-heli"
+    },
+    "fahrzeuge/air_police_heli.glb": {
+      "file": "export/spiel/air_police_heli.glb",
+      "group": "fahrzeuge",
+      "sha256": "866888ff6394a83646b4d649b12616eaf38b21745bf14caff85cd2f3abee08b0",
+      "source_package": "nivocity-air-police-heli"
+    },
+    "fahrzeuge/air_private_jet.glb": {
+      "file": "export/spiel/air_private_jet.glb",
+      "group": "fahrzeuge",
+      "sha256": "6997ef1d49067bff2a3c3bb5a3c695fb9efb7f9e26a69a7af418f1f94cc08de8",
+      "source_package": "nivocity-air-private-jet"
+    },
+    "fahrzeuge/air_prop_cessna.glb": {
+      "file": "export/spiel/air_prop_cessna.glb",
+      "group": "fahrzeuge",
+      "sha256": "e9c487c42eed9069aa5de687404195f3f00b8be6eb2576b9436f68438848ab6a",
+      "source_package": "nivocity-air-prop-cessna"
+    },
+    "fahrzeuge/air_rescue_heli.glb": {
+      "file": "export/spiel/air_rescue_heli.glb",
+      "group": "fahrzeuge",
+      "sha256": "7875e6a614c336816b648199a17e14f45c17bcacab1706bd68b9c36e01191027",
+      "source_package": "nivocity-air-rescue-heli"
+    },
+    "fahrzeuge/air_seaplane.glb": {
+      "file": "export/spiel/air_seaplane.glb",
+      "group": "fahrzeuge",
+      "sha256": "970f43758b582116de4933e7245fa3031f3c5b22d5de6c556ba726f5b3a5fd3a",
+      "source_package": "nivocity-air-seaplane"
+    },
+    "fahrzeuge/air_vtol_taxi.glb": {
+      "file": "export/spiel/air_vtol_taxi.glb",
+      "group": "fahrzeuge",
+      "sha256": "6df53e421e81e43504f289122f11ff8178a77d3ab0b50c0a5faa64b5470c0c78",
+      "source_package": "nivocity-air-vtol-taxi"
+    },
+    "fahrzeuge/air_zeppelin.glb": {
+      "file": "export/spiel/air_zeppelin.glb",
+      "group": "fahrzeuge",
+      "sha256": "7f94a1037e9a602c7f4c802349eb9e0b1aa701f8d04efbc047fa5cc75e9e26af",
+      "source_package": "nivocity-air-zeppelin"
+    },
+    "fahrzeuge/boat_fireboat.glb": {
+      "file": "export/spiel/boat_fireboat.glb",
+      "group": "fahrzeuge",
+      "sha256": "4d45b55aa7de05d3efa08ca280126e5a0246c5f5f6444aee33bbeb17bafca8d2",
+      "source_package": "nivocity-boat-fireboat"
+    },
+    "fahrzeuge/boat_fishing_small.glb": {
+      "file": "export/spiel/boat_fishing_small.glb",
+      "group": "fahrzeuge",
+      "sha256": "fb3c42c673230337651b561569e22418e2097066afa50e2fa82a9cc8a9c3c117",
+      "source_package": "nivocity-boat-fishing-small"
+    },
+    "fahrzeuge/boat_houseboat.glb": {
+      "file": "export/spiel/boat_houseboat.glb",
+      "group": "fahrzeuge",
+      "sha256": "842b435045bc5a433d86cc25a80c0523cfb4e7ed91061afa3180adbe45d74e47",
+      "source_package": "nivocity-boat-houseboat"
+    },
+    "fahrzeuge/boat_motor_yacht.glb": {
+      "file": "export/spiel/boat_motor_yacht.glb",
+      "group": "fahrzeuge",
+      "sha256": "7c6c376824b7abb3e2ee5fce7fa18547759737cf30427f5d0df0da78446aa95a",
+      "source_package": "nivocity-boat-motor-yacht"
+    },
+    "fahrzeuge/boat_police_patrol.glb": {
+      "file": "export/spiel/boat_police_patrol.glb",
+      "group": "fahrzeuge",
+      "sha256": "3e022a2ec9275cf4e024b2b8c1745681e77ee7e3c05d3400d35ce70719a67088",
+      "source_package": "nivocity-boat-police-patrol"
+    },
+    "fahrzeuge/boat_sailboat.glb": {
+      "file": "export/spiel/boat_sailboat.glb",
+      "group": "fahrzeuge",
+      "sha256": "c3b024719cbb39ff7c9b83f78c0129b92d9993b5209e95db25cff9e2c89ad82a",
+      "source_package": "nivocity-boat-sailboat"
+    },
+    "fahrzeuge/boat_smuggler.glb": {
+      "file": "export/spiel/boat_smuggler.glb",
+      "group": "fahrzeuge",
+      "sha256": "1d266d1447ed831ac08edfe9d9afa7970bcd75303b23cd40d6cec32b4cd1eafe",
+      "source_package": "nivocity-boat-smuggler"
+    },
     "fahrzeuge/bully.glb": {
       "file": "bully.glb",
       "group": "fahrzeuge",
       "sha256": "3d73f33f9e621f51058d7a7eb73dfcc9def0de51a3ecda4fd0e0b6fa7a842025",
       "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/camper_motorhome.glb": {
+      "file": "export/spiel/camper_motorhome.glb",
+      "group": "fahrzeuge",
+      "sha256": "b628b0a58bd7137ef4b547c87adb0b4384147ad4eed228452553275ce1e40774",
+      "source_package": "nivocity-camper-motorhome"
+    },
+    "fahrzeuge/camper_sprinter_van.glb": {
+      "file": "export/spiel/camper_sprinter_van.glb",
+      "group": "fahrzeuge",
+      "sha256": "fc9d9710b1d499ec6fd5dae5c6550ae6d184d79a2aed0cc43b571e5ec0620e41",
+      "source_package": "nivocity-camper-sprinter-van"
+    },
+    "fahrzeuge/car_city_compact.glb": {
+      "file": "export/spiel/car_city_compact.glb",
+      "group": "fahrzeuge",
+      "sha256": "a70ab2acdb72c425fb192ac4e7ccf992e2ed92b4f8b111de3790bda946744ae3",
+      "source_package": "nivocity-car-city-compact"
+    },
+    "fahrzeuge/car_city_suv.glb": {
+      "file": "export/spiel/car_city_suv.glb",
+      "group": "fahrzeuge",
+      "sha256": "b346f714a6799e45c25d9d1ff01a6b0bfd6d912ffc7e27988e0722ef0c406814",
+      "source_package": "nivocity-car-city-suv"
+    },
+    "fahrzeuge/car_city_taxi.glb": {
+      "file": "export/spiel/car_city_taxi.glb",
+      "group": "fahrzeuge",
+      "sha256": "1444783d9b6ca907e4cf0060a7e3d2cd97e35e84e37f76fad2cd4a6aafb87cb1",
+      "source_package": "nivocity-car-city-taxi"
+    },
+    "fahrzeuge/car_convertible.glb": {
+      "file": "export/spiel/car_convertible.glb",
+      "group": "fahrzeuge",
+      "sha256": "a373a853e3202e45b8175fb1da85dbf57f60a03cd00196af41338fc4cedf9d86",
+      "source_package": "nivocity-car-convertible"
+    },
+    "fahrzeuge/car_ev_crossover.glb": {
+      "file": "export/spiel/car_ev_crossover.glb",
+      "group": "fahrzeuge",
+      "sha256": "eb3fbed2d396f5eba946ef09b9e4478955c8677df56b279b347aabf2ec3d2ea4",
+      "source_package": "nivocity-car-ev-crossover"
+    },
+    "fahrzeuge/car_ev_sedan.glb": {
+      "file": "export/spiel/car_ev_sedan.glb",
+      "group": "fahrzeuge",
+      "sha256": "c3852c1a3dbb857e9108295f4707472976dff3f6cd2847fe1309f6c82580935b",
+      "source_package": "nivocity-car-ev-sedan"
+    },
+    "fahrzeuge/car_hatchback.glb": {
+      "file": "export/spiel/car_hatchback.glb",
+      "group": "fahrzeuge",
+      "sha256": "e996199264cf494e1e51254d46e9656307aec23b585420eced8494686e77b99f",
+      "source_package": "nivocity-car-hatchback"
+    },
+    "fahrzeuge/car_jdm_coupe.glb": {
+      "file": "export/spiel/car_jdm_coupe.glb",
+      "group": "fahrzeuge",
+      "sha256": "5e516c79e15dd19efb34e04867b773dc8183522358d9756ab8c82ce3e130e712",
+      "source_package": "nivocity-car-jdm-coupe"
+    },
+    "fahrzeuge/car_luxury_damaged.glb": {
+      "file": "export/spiel/car_luxury_damaged.glb",
+      "group": "fahrzeuge",
+      "sha256": "58199b401e351998f70c213fda51a5571dbd49e68ee2d550bfbad2d0e4b87b5e",
+      "source_package": "nivocity-car-luxury-damaged"
+    },
+    "fahrzeuge/car_luxury_sedan.glb": {
+      "file": "export/spiel/car_luxury_sedan.glb",
+      "group": "fahrzeuge",
+      "sha256": "2dc7a881d784aa8dd119f1d55408d78196a0cffa693e12220a11d1b0e33b2f1b",
+      "source_package": "nivocity-car-luxury-sedan"
+    },
+    "fahrzeuge/car_micro_city.glb": {
+      "file": "export/spiel/car_micro_city.glb",
+      "group": "fahrzeuge",
+      "sha256": "b1bfec0ff632a35c7706147bf7c123109923b62463fe0dfc33b917b7c9de65f6",
+      "source_package": "nivocity-car-micro-city"
+    },
+    "fahrzeuge/car_minivan.glb": {
+      "file": "export/spiel/car_minivan.glb",
+      "group": "fahrzeuge",
+      "sha256": "51de04dc8f40f7b1da6e697f89cbe3c07bd115832bf64aeb2244ff5aa203e2bd",
+      "source_package": "nivocity-car-minivan"
+    },
+    "fahrzeuge/car_muscle_v8.glb": {
+      "file": "export/spiel/car_muscle_v8.glb",
+      "group": "fahrzeuge",
+      "sha256": "b814282d8cebba7f90cf05d5db095a57e4c45ecfb4c7bc05cfab5cf968899d12",
+      "source_package": "nivocity-car-muscle-v8"
+    },
+    "fahrzeuge/car_neon_coupe.glb": {
+      "file": "export/spiel/car_neon_coupe.glb",
+      "group": "fahrzeuge",
+      "sha256": "d956f1aaab094af5edab117d453b4f553fa1fcabeb142e91ff753aaf8c2e0b13",
+      "source_package": "nivocity-car-neon-coupe"
+    },
+    "fahrzeuge/car_offroad_4x4.glb": {
+      "file": "export/spiel/car_offroad_4x4.glb",
+      "group": "fahrzeuge",
+      "sha256": "0477e37e25f254484bd2d425f7125113d1a9c51aaa79ca715e4de4aed50d6f34",
+      "source_package": "nivocity-car-offroad-4x4"
+    },
+    "fahrzeuge/car_retro_bulli.glb": {
+      "file": "export/spiel/car_retro_bulli.glb",
+      "group": "fahrzeuge",
+      "sha256": "7a4822f28f24b37a95296f131f37170d38140151704915feddbde54bac3e42c7",
+      "source_package": "nivocity-car-retro-bulli"
+    },
+    "fahrzeuge/car_retro_classic.glb": {
+      "file": "export/spiel/car_retro_classic.glb",
+      "group": "fahrzeuge",
+      "sha256": "276210858ecb99d3117f91200c20fe94e6acbb717fc6bd3b4136f582e19b8061",
+      "source_package": "nivocity-car-retro-classic"
+    },
+    "fahrzeuge/car_roadster.glb": {
+      "file": "export/spiel/car_roadster.glb",
+      "group": "fahrzeuge",
+      "sha256": "521afc15bbf652e6ebca1dfcf50e32517c6b82eff9506d5b24efc7603cd66c81",
+      "source_package": "nivocity-car-roadster"
+    },
+    "fahrzeuge/car_sports_damaged.glb": {
+      "file": "export/spiel/car_sports_damaged.glb",
+      "group": "fahrzeuge",
+      "sha256": "84f9899edadc3b1376f2599fbc17cf03f1c2b7a12e5aeec4d79f6d80d54b1d1b",
+      "source_package": "nivocity-car-sports-damaged"
+    },
+    "fahrzeuge/car_station_wagon.glb": {
+      "file": "export/spiel/car_station_wagon.glb",
+      "group": "fahrzeuge",
+      "sha256": "0010f93dec1819f395615f8b5250b1393707f57eb9ba66c55cbf5cf8f86c2e1b",
+      "source_package": "nivocity-car-station-wagon"
+    },
+    "fahrzeuge/cargo_swap_body.glb": {
+      "file": "export/spiel/cargo_swap_body.glb",
+      "group": "fahrzeuge",
+      "sha256": "25f825aa44f9e5f9071ca522bf313bdf920a11dbb134a44688159b570c6edbe4",
+      "source_package": "nivocity-cargo-swap-body"
+    },
+    "fahrzeuge/emg_ambulance.glb": {
+      "file": "export/spiel/emg_ambulance.glb",
+      "group": "fahrzeuge",
+      "sha256": "78c6f8d703627bf4977ed7e437be826c627f7bf73f9fec817d63d0a2b1234dd5",
+      "source_package": "nivocity-emg-ambulance"
+    },
+    "fahrzeuge/emg_fire_truck.glb": {
+      "file": "export/spiel/emg_fire_truck.glb",
+      "group": "fahrzeuge",
+      "sha256": "8635722baf5540e29dd336aefa0327eeb05f90b1380c426d1f31262e7ccc180b",
+      "source_package": "nivocity-emg-fire-truck"
+    },
+    "fahrzeuge/emg_paramedic_suv.glb": {
+      "file": "export/spiel/emg_paramedic_suv.glb",
+      "group": "fahrzeuge",
+      "sha256": "8f18a5a528ac43689e898e070864f8dc2f5b5c3d677ffd0b742551776550bd61",
+      "source_package": "nivocity-emg-paramedic-suv"
+    },
+    "fahrzeuge/emg_police_moto.glb": {
+      "file": "export/spiel/emg_police_moto.glb",
+      "group": "fahrzeuge",
+      "sha256": "68225665c29e2946a18f45138d23b1e581534f8c85e73c8142ec769871c3d0bb",
+      "source_package": "nivocity-emg-police-moto"
+    },
+    "fahrzeuge/emg_police_patrol.glb": {
+      "file": "export/spiel/emg_police_patrol.glb",
+      "group": "fahrzeuge",
+      "sha256": "1a4e5f468b169d85d47352ca7114248517cb2319c12251196a93092b4bdf26fc",
+      "source_package": "nivocity-emg-police-patrol"
+    },
+    "fahrzeuge/emg_prison_bus.glb": {
+      "file": "export/spiel/emg_prison_bus.glb",
+      "group": "fahrzeuge",
+      "sha256": "bff59a9e58a49e7632eda1e606bf2838c110d5374d37181f8f1fe5dbb3dc131a",
+      "source_package": "nivocity-emg-prison-bus"
+    },
+    "fahrzeuge/emg_swat_van.glb": {
+      "file": "export/spiel/emg_swat_van.glb",
+      "group": "fahrzeuge",
+      "sha256": "62d33a3b355a7405963d3b6383285ab100be4eed635d793394a769fd75a3f6e3",
+      "source_package": "nivocity-emg-swat-van"
+    },
+    "fahrzeuge/emg_undercover_car.glb": {
+      "file": "export/spiel/emg_undercover_car.glb",
+      "group": "fahrzeuge",
+      "sha256": "f1de4c4fa1c619ebc97cfc6ba4026360370e40d711e354485cd33043dca6c095",
+      "source_package": "nivocity-emg-undercover-car"
     },
     "fahrzeuge/getunt.glb": {
       "file": "getunt.glb",
@@ -1530,11 +1860,89 @@
       "sha256": "239e30d935f62aee8b2b40e45b7914ea97f14c182f5206449c4374f801548508",
       "source_package": "neonpixel-fahrzeuge"
     },
+    "fahrzeuge/micro_ebike.glb": {
+      "file": "export/spiel/micro_ebike.glb",
+      "group": "fahrzeuge",
+      "sha256": "e3e55f09e782da176bae30ba18fd44e9da619d318f163ad12f3a81888408a13d",
+      "source_package": "nivocity-micro-ebike"
+    },
+    "fahrzeuge/micro_escooter.glb": {
+      "file": "export/spiel/micro_escooter.glb",
+      "group": "fahrzeuge",
+      "sha256": "0fb9c3f840bd5ab3ec16df234af5fb62b4996f64a04dac70dcabf6d2e2e5519b",
+      "source_package": "nivocity-micro-escooter"
+    },
     "fahrzeuge/pickup.glb": {
       "file": "pickup.glb",
       "group": "fahrzeuge",
       "sha256": "dcb47626e2095309378a476904b7d9649162b5c3805a82f7ca168ad1b5c19289",
       "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/ship_car_ferry.glb": {
+      "file": "export/spiel/ship_car_ferry.glb",
+      "group": "fahrzeuge",
+      "sha256": "5c4acd0195c67bb10bd364375d127ba87325b38140e3640493eeb88feb4d8fba",
+      "source_package": "nivocity-ship-car-ferry"
+    },
+    "fahrzeuge/ship_container.glb": {
+      "file": "export/spiel/ship_container.glb",
+      "group": "fahrzeuge",
+      "sha256": "535ba5c0a44c45783f3cbc4572442dd8af3201c9a5d63c6b2f019fc823691a01",
+      "source_package": "nivocity-ship-container"
+    },
+    "fahrzeuge/ship_cruise_club.glb": {
+      "file": "export/spiel/ship_cruise_club.glb",
+      "group": "fahrzeuge",
+      "sha256": "013380da554ec13e26b9189b6816a7b7922e4a27f13f9f5078504a38389024b6",
+      "source_package": "nivocity-ship-cruise-club"
+    },
+    "fahrzeuge/ship_oil_tanker.glb": {
+      "file": "export/spiel/ship_oil_tanker.glb",
+      "group": "fahrzeuge",
+      "sha256": "9c4b954faea6b7b0ca1869c6a8895e4229bf1d7b99f85eb34f5b315d9697eb6d",
+      "source_package": "nivocity-ship-oil-tanker"
+    },
+    "fahrzeuge/ship_passenger_ferry.glb": {
+      "file": "export/spiel/ship_passenger_ferry.glb",
+      "group": "fahrzeuge",
+      "sha256": "52fa2c1a2e56fd7871cac4e9d445ff636e7d18f1309ba5a863ec58afa8f3eb7f",
+      "source_package": "nivocity-ship-passenger-ferry"
+    },
+    "fahrzeuge/ship_tugboat.glb": {
+      "file": "export/spiel/ship_tugboat.glb",
+      "group": "fahrzeuge",
+      "sha256": "40fad4c3b95aebb8969f601aa6d3ba67f1de3e3f15c8801b8c93c101f229e325",
+      "source_package": "nivocity-ship-tugboat"
+    },
+    "fahrzeuge/spec_camper.glb": {
+      "file": "export/spiel/spec_camper.glb",
+      "group": "fahrzeuge",
+      "sha256": "7e1bde778465a7aae027deae5cf578a46e29b69d017bb81e270c63a099a8196e",
+      "source_package": "nivocity-spec-camper"
+    },
+    "fahrzeuge/spec_cargo_trike.glb": {
+      "file": "export/spiel/spec_cargo_trike.glb",
+      "group": "fahrzeuge",
+      "sha256": "46c6c1150b28260b055969036cb09ba91a2ffd23fc4d8b240de0805b2886c4b5",
+      "source_package": "nivocity-spec-cargo-trike"
+    },
+    "fahrzeuge/spec_excavator_loader.glb": {
+      "file": "export/spiel/spec_excavator_loader.glb",
+      "group": "fahrzeuge",
+      "sha256": "3855c2b28cd25b1532b636c711ce61bceafa94c60523aadbee0e3fcbb98dacbc",
+      "source_package": "nivocity-spec-excavator-loader"
+    },
+    "fahrzeuge/spec_food_truck.glb": {
+      "file": "export/spiel/spec_food_truck.glb",
+      "group": "fahrzeuge",
+      "sha256": "c2ef098d7dd19212414855160c1223e035fd18ff2d7a8dfc782766d5772301de",
+      "source_package": "nivocity-spec-food-truck"
+    },
+    "fahrzeuge/spec_stretch_limo.glb": {
+      "file": "export/spiel/spec_stretch_limo.glb",
+      "group": "fahrzeuge",
+      "sha256": "8cef3799f7e0c98d2d7b58d516344b7fc8322b3bd840f158acadfc62e3a9280e",
+      "source_package": "nivocity-spec-stretch-limo"
     },
     "fahrzeuge/suv.glb": {
       "file": "suv.glb",
@@ -1542,11 +1950,131 @@
       "sha256": "f974e0b7c6173a108a81cdb9b9e72d80406c48b7866b345aa1d4aa832fc0d8df",
       "source_package": "neonpixel-fahrzeuge"
     },
+    "fahrzeuge/trailer_beer_pavilion.glb": {
+      "file": "export/spiel/trailer_beer_pavilion.glb",
+      "group": "fahrzeuge",
+      "sha256": "5a85a63bcb0b24cdf04195e2c790247d61e7842be96e4524d83794f939791e8d",
+      "source_package": "nivocity-trailer-beer-pavilion"
+    },
+    "fahrzeuge/trailer_boat.glb": {
+      "file": "export/spiel/trailer_boat.glb",
+      "group": "fahrzeuge",
+      "sha256": "d84ad21eab1de722df1fc55ea1a416b617e373ecb52337d69bb3077e0b7d6e3d",
+      "source_package": "nivocity-trailer-boat"
+    },
+    "fahrzeuge/trailer_caravan.glb": {
+      "file": "export/spiel/trailer_caravan.glb",
+      "group": "fahrzeuge",
+      "sha256": "86d816e92e3fa249cf370b2696eb780cc302a440065d8232c88127bf174ac767",
+      "source_package": "nivocity-trailer-caravan"
+    },
+    "fahrzeuge/trailer_caravan_tandem.glb": {
+      "file": "export/spiel/trailer_caravan_tandem.glb",
+      "group": "fahrzeuge",
+      "sha256": "962ddf8a8a29b0b3b00115caca7e33186c5e673663a8eb85d770cc1c040071ff",
+      "source_package": "nivocity-trailer-caravan-tandem"
+    },
+    "fahrzeuge/trailer_flatbed.glb": {
+      "file": "export/spiel/trailer_flatbed.glb",
+      "group": "fahrzeuge",
+      "sha256": "4a3e402b8555a09aa6a3f7e9ffa8a4126520b810b674a68d1fe44ba3a4feaabe",
+      "source_package": "nivocity-trailer-flatbed"
+    },
+    "fahrzeuge/trailer_semi_box.glb": {
+      "file": "export/spiel/trailer_semi_box.glb",
+      "group": "fahrzeuge",
+      "sha256": "7bfbd09b67def0fdda64e2a3061efd53db6f7c297fb5addb9d96c486cadc08a8",
+      "source_package": "nivocity-trailer-semi-box"
+    },
+    "fahrzeuge/trailer_utility_box.glb": {
+      "file": "export/spiel/trailer_utility_box.glb",
+      "group": "fahrzeuge",
+      "sha256": "a01f9b05ec72d07fc7949d344ae7ce33be0d71876a55362fac375ada48be859f",
+      "source_package": "nivocity-trailer-utility-box"
+    },
     "fahrzeuge/transporter.glb": {
       "file": "transporter.glb",
       "group": "fahrzeuge",
       "sha256": "466072d2b21fb883d05eac0a4edd88061a203eaefef91d19fe2c99880334dc79",
       "source_package": "neonpixel-fahrzeuge"
+    },
+    "fahrzeuge/truck_box.glb": {
+      "file": "export/spiel/truck_box.glb",
+      "group": "fahrzeuge",
+      "sha256": "cbaeb52565bddbbda27092f94c65e439b34b15b7913d89f4759b6f2cba417df5",
+      "source_package": "nivocity-truck-box"
+    },
+    "fahrzeuge/truck_dump.glb": {
+      "file": "export/spiel/truck_dump.glb",
+      "group": "fahrzeuge",
+      "sha256": "88bee62d558de9834c45848eb3fe7654be64c92a8eccf81a84a25235d708142d",
+      "source_package": "nivocity-truck-dump"
+    },
+    "fahrzeuge/truck_semi_tractor.glb": {
+      "file": "export/spiel/truck_semi_tractor.glb",
+      "group": "fahrzeuge",
+      "sha256": "4fa709a963605a31e231fb18874d9e3cde65b69e003d3d340ef3e86f0a7663e6",
+      "source_package": "nivocity-truck-semi-tractor"
+    },
+    "fahrzeuge/truck_tanker.glb": {
+      "file": "export/spiel/truck_tanker.glb",
+      "group": "fahrzeuge",
+      "sha256": "d7dc8c544a8162b4f8f0aa7e4ea8d6536c01a2029b1416c1e162fdaedc15e033",
+      "source_package": "nivocity-truck-tanker"
+    },
+    "fahrzeuge/util_armored_cash_van.glb": {
+      "file": "export/spiel/util_armored_cash_van.glb",
+      "group": "fahrzeuge",
+      "sha256": "a7ed1aa9db1d89edc0e197e7fdd0031aafce1e9364dd37cfc1dbb35db43d31ec",
+      "source_package": "nivocity-util-armored-cash-van"
+    },
+    "fahrzeuge/util_cherry_picker.glb": {
+      "file": "export/spiel/util_cherry_picker.glb",
+      "group": "fahrzeuge",
+      "sha256": "09cb858abd38eeeda9d4296c96b0a74805722f467c58952ab78508d9f4a46a7a",
+      "source_package": "nivocity-util-cherry-picker"
+    },
+    "fahrzeuge/util_delivery_van.glb": {
+      "file": "export/spiel/util_delivery_van.glb",
+      "group": "fahrzeuge",
+      "sha256": "86d04a4b69d3804fdac1f25cc962dae74ad3ad2dec515033e42bc8cce1dec9e1",
+      "source_package": "nivocity-util-delivery-van"
+    },
+    "fahrzeuge/util_forklift.glb": {
+      "file": "export/spiel/util_forklift.glb",
+      "group": "fahrzeuge",
+      "sha256": "486fe2d9ba656f05d7d41e8d37b39c4dd5fd79c67c1f5ac0b1120a52eb34daf5",
+      "source_package": "nivocity-util-forklift"
+    },
+    "fahrzeuge/util_garbage_truck.glb": {
+      "file": "export/spiel/util_garbage_truck.glb",
+      "group": "fahrzeuge",
+      "sha256": "cdf510ed8cd50c22ec3f53483fa042e460fa7a094ee1657fad431adfec847d56",
+      "source_package": "nivocity-util-garbage-truck"
+    },
+    "fahrzeuge/util_pickup_truck.glb": {
+      "file": "export/spiel/util_pickup_truck.glb",
+      "group": "fahrzeuge",
+      "sha256": "699584355b73575187663d59d561837ce65fa00ea894644a2c80952a9e8d1af4",
+      "source_package": "nivocity-util-pickup-truck"
+    },
+    "fahrzeuge/util_post_van.glb": {
+      "file": "export/spiel/util_post_van.glb",
+      "group": "fahrzeuge",
+      "sha256": "f53b3c7ec82d55dc51fb70a9f50a4af68a95a6706a0becbdad5f5fa38274e6b8",
+      "source_package": "nivocity-util-post-van"
+    },
+    "fahrzeuge/util_street_sweeper.glb": {
+      "file": "export/spiel/util_street_sweeper.glb",
+      "group": "fahrzeuge",
+      "sha256": "39c754bfcf9205b1c271d808c770d9d3059f3e14addfbde3dadf50e2c6d8f258",
+      "source_package": "nivocity-util-street-sweeper"
+    },
+    "fahrzeuge/util_tow_truck.glb": {
+      "file": "export/spiel/util_tow_truck.glb",
+      "group": "fahrzeuge",
+      "sha256": "4eca6abab09a8aee08833594bc6e88ff413c0642e43611cd2d10c4d6058f8115",
+      "source_package": "nivocity-util-tow-truck"
     },
     "fahrzeughandel/autohaus.glb": {
       "file": "autohaus.glb",
