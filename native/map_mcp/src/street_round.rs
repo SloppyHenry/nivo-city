@@ -1,0 +1,133 @@
+//! Roundabouts: a round square (`plaetze`, kind `bw` with equal axes) whose street ends the
+//! game links to a one-way ring (`LaneLinks`). The streets end at its rim.
+
+use crate::check::house_polys;
+use crate::geo::{self, P};
+use crate::map::Map;
+use crate::sculpt::{for_cells, refit_streets};
+use crate::street_add::Added;
+use crate::street_split::split;
+use crate::streets::{id, node_index, num, polyline, r2, remove};
+use serde_json::{Value, json};
+
+/// Ground around the roundabout blends back to the hillside over this width (m).
+const BLEND: f32 = 14.0;
+
+/// Builds a roundabout of radius `r` at `c`, usually on a junction. Needs two streets.
+pub fn add(map: &mut Map, c: P, r: f32, name: &str) -> Result<Value, String> {
+    for p in map.list("plaetze") {
+        let reach = num(p, "radius").max(num(p, "rx")).max(num(p, "ry"));
+        if geo::dist([num(p, "x"), num(p, "z")], c) < reach + r + 10.0 {
+            return Err("too close to another square or roundabout".into());
+        }
+    }
+    let near = |q: &[P; 4]| geo::inside(q, c) || geo::poly_near_seg(q, c, c, r + 4.0);
+    let houses = house_polys(map).iter().filter(|(_, q)| near(q)).count();
+    if houses > 0 {
+        return Err(format!(
+            "{houses} houses stand in the way; remove them first"
+        ));
+    }
+    let mut out = Added::default();
+    for (seg, cuts) in rim_cuts(map, c, r)? {
+        split(map, seg, &cuts, &mut out)?;
+    }
+    let nodes = node_index(map);
+    let inside = |s: &&Value| {
+        let l = polyline(s, &nodes);
+        l.len() > 1 && geo::dist(geo::at(&l, geo::length(&l) * 0.5).0, c) < r - 0.2
+    };
+    let gone: Vec<i64> = map
+        .list("segmente")
+        .iter()
+        .filter(inside)
+        .filter_map(id)
+        .collect();
+    remove(map, &gone);
+    let arms = map
+        .list("knoten")
+        .iter()
+        .filter(|n| (geo::dist([num(n, "x"), num(n, "z")], c) - r).abs() < 2.5)
+        .count();
+    if arms < 2 {
+        return Err("a roundabout needs at least two street arms; put it on a junction".into());
+    }
+    flatten(map, c, r);
+    map.list_mut("plaetze").push(json!({
+        "name": name, "x": r2(c[0]), "z": r2(c[1]), "kind": "bw", "radius": 0.0,
+        "rx": f64::from(r), "ry": f64::from(r), "angle_deg": 0.0,
+    }));
+    Ok(json!({"arms": arms, "removed_segments": gone.len()}))
+}
+
+type Cuts = Vec<(f32, P)>;
+
+/// Where the streets cross the rim; refuses what cannot end there.
+fn rim_cuts(map: &Map, c: P, r: f32) -> Result<Vec<(i64, Cuts)>, String> {
+    let nodes = node_index(map);
+    let mut all = Vec::new();
+    for s in map.list("segmente") {
+        let line = polyline(s, &nodes);
+        let touches = line
+            .windows(2)
+            .any(|w| geo::dist(geo::closest(c, w[0], w[1]).0, c) < r);
+        if !touches {
+            continue;
+        }
+        let hand = s.get("profil_hand").and_then(Value::as_bool) == Some(true);
+        if s["kind"] != json!("strasse") || s.get("bauart").is_some() || hand {
+            return Err("only streets on the ground can meet in a roundabout".into());
+        }
+        let mut cuts = Vec::new();
+        let mut run = 0.0;
+        for w in line.windows(2) {
+            let l = geo::dist(w[0], w[1]);
+            cuts.extend(
+                crossings(w[0], w[1], c, r).map(|t| (run + l * t, geo::lerp(w[0], w[1], t))),
+            );
+            run += l;
+        }
+        all.push((id(s).ok_or("segment without id")?, cuts));
+    }
+    Ok(all)
+}
+
+/// Parameters 0..1 where a-b crosses the circle.
+fn crossings(a: P, b: P, c: P, r: f32) -> impl Iterator<Item = f32> {
+    let (d, f) = ([b[0] - a[0], b[1] - a[1]], [a[0] - c[0], a[1] - c[1]]);
+    let qa = (d[0] * d[0] + d[1] * d[1]).max(1e-9);
+    let qb = 2.0 * (f[0] * d[0] + f[1] * d[1]);
+    let disc = qb * qb - 4.0 * qa * (f[0] * f[0] + f[1] * f[1] - r * r);
+    let sq = disc.max(0.0).sqrt();
+    [(-qb - sq) / (2.0 * qa), (-qb + sq) / (2.0 * qa)]
+        .into_iter()
+        .filter(move |t| disc > 0.0 && *t > 0.0 && *t < 1.0)
+}
+
+/// The square is flat: the ground takes the height of its middle.
+fn flatten(map: &mut Map, c: P, r: f32) {
+    let y = map.ground(c[0], c[1]);
+    let Some(t) = map.terrain.as_mut() else {
+        return;
+    };
+    let frame = t.clone_frame();
+    let out = r + frame.cell + BLEND;
+    let hs = &mut t.heights;
+    for_cells(
+        &frame,
+        [c[0] - out, c[1] - out, c[0] + out, c[1] + out],
+        |i, p| {
+            let w = ((out - geo::dist(p, c)) / BLEND).clamp(0.0, 1.0);
+            hs[i] += (y - hs[i]) * w;
+        },
+    );
+    refit_streets(map);
+}
+
+/// Removes roundabouts and squares within `r` m of `p`; their number.
+pub fn remove_at(map: &mut Map, p: P, r: f32) -> usize {
+    let list = map.list_mut("plaetze");
+    let before = list.len();
+    list.retain(|q| geo::dist([num(q, "x"), num(q, "z")], p) > r.max(num(q, "rx")));
+    before - list.len()
+}

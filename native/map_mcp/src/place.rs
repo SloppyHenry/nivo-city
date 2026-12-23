@@ -61,6 +61,11 @@ impl Blockers {
     }
 
     pub fn house_free(&self, poly: &[P; 4]) -> bool {
+        self.house_ok(poly, None)
+    }
+
+    /// Like [`Self::house_free`], without comparing with house number `skip`.
+    pub fn house_ok(&self, poly: &[P; 4], skip: Option<usize>) -> bool {
         let b = self.bounds;
         poly.iter()
             .all(|p| p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
@@ -69,7 +74,11 @@ impl Blockers {
                 .chain([&geo::lerp(poly[0], poly[2], 0.5)])
                 .any(|p| self.water.is_water(p[0], p[1]))
             && !rules::collides(poly, &self.fronts)
-            && !self.houses.iter().any(|q| touches(poly, q))
+            && !self
+                .houses
+                .iter()
+                .enumerate()
+                .any(|(i, q)| skip != Some(i) && touches(poly, q))
     }
 
     pub fn spot_free(&self, p: P, clear: f32) -> bool {
@@ -91,7 +100,7 @@ fn touches(a: &[P; 4], b: &[P; 4]) -> bool {
         })
 }
 
-pub struct Row {
+pub struct Row<'a> {
     pub segments: Option<Vec<i64>>,
     pub keys: Vec<String>,
     pub sides: Vec<f32>,
@@ -99,6 +108,10 @@ pub struct Row {
     pub end_clear: f32,
     pub seed: i64,
     pub max: usize,
+    /// Only where this holds for the middle of the house.
+    pub within: Option<&'a dyn Fn(P) -> bool>,
+    /// Share of the free spots that get a house.
+    pub density: f32,
 }
 
 /// Houses along the street pieces; returns the number placed.
@@ -186,7 +199,14 @@ fn row_on_edge(
         let at = rules::front_at(&band, t + r[2] * 0.5 - off, beside, r);
         let (pos, rot) = (at.pos, at.rot);
         let poly = geo::footprint(pos, rot, r);
-        if blk.house_free(&poly) {
+        let mid = geo::lerp(poly[0], poly[2], 0.5);
+        if row.within.is_some_and(|w| !w(mid)) {
+            t += 4.0;
+        } else if blk.house_free(&poly) {
+            if row.density < 1.0 && rng.next() >= row.density {
+                t += r[2] + row.gap;
+                continue;
+            }
             out.push(json!({"key": key, "x": r2(pos[0]), "z": r2(pos[1]), "rot": r2(rot.rem_euclid(360.0))}));
             blk.houses.push(poly);
             t += r[2] + row.gap;

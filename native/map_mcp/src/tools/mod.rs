@@ -3,23 +3,29 @@
 //! model can read and fix them.
 
 mod build;
+mod edit;
 mod ground;
 mod inspect;
 mod items;
 mod maps;
 mod places;
+mod scene;
+mod shore;
 
 use crate::geo::P;
+use crate::map::Map;
 use crate::session::Session;
 use base64::Engine;
 use serde_json::{Value, json};
 
 pub const INSTRUCTIONS: &str = "Builds maps for the game Nivo City. Coordinates are meters in the xz \
 plane (x east, z south, y up), rotations are degrees. Typical flow: map_create (or map_copy), \
-terrain_generate, street_add / street_grid, houses_along_street, plants_scatter, player_start_set, \
-map_check, map_preview, then map_save. Nothing reaches the disk before map_save. The map id @editor is the map open in the running game's \
-map editor (only while the player has switched on the live connection): changes show up there at once \
-and the player can undo them. Use catalog to \
+terrain_generate or water tools, street_add / street_grid, zone_add and zone_fill, stops and places, \
+plants, player_start_set, map_check, map_preview, then map_save. To correct something, change it \
+(street_change, street_node_move, items_change) instead of removing it. Nothing reaches the disk before map_save. The map id @editor is the map open in the running game's \
+map editor (only while the player has switched on the live connection): changes show up there at once, \
+the player watches, can pause or stop you and can undo everything. Work there in many small steps, \
+so that the player can follow. Use catalog to \
 find street classes, building models and plants.";
 
 pub type Out = Result<Vec<Value>, String>;
@@ -31,16 +37,23 @@ pub fn list() -> Vec<Value> {
     v.extend(items::specs());
     v.extend(places::specs());
     v.extend(ground::specs());
+    v.extend(shore::specs());
+    v.extend(edit::specs());
+    v.extend(scene::specs());
     v
 }
 
 pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
+    s.live.begin(name, args);
     let r = maps::call(s, name, args)
         .or_else(|| inspect::call(s, name, args))
         .or_else(|| build::call(s, name, args))
         .or_else(|| items::call(s, name, args))
         .or_else(|| places::call(s, name, args))
         .or_else(|| ground::call(s, name, args))
+        .or_else(|| shore::call(s, name, args))
+        .or_else(|| edit::call(s, name, args))
+        .or_else(|| scene::call(s, name, args))
         .unwrap_or_else(|| Err(format!("unknown tool {name}")));
     match r {
         Ok(content) => json!({"content": content}),
@@ -49,11 +62,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
 }
 
 /// Runs one change on the map named in `a` (undoable, rolled back on an error).
-pub fn edit(
-    s: &mut Session,
-    a: &Value,
-    f: &dyn Fn(&mut crate::map::Map) -> Result<Value, String>,
-) -> Out {
+pub fn edit(s: &mut Session, a: &Value, f: &dyn Fn(&mut Map) -> Result<Value, String>) -> Out {
     let id = id_arg(a)?.to_string();
     s.edit(&id, |m| f(m)).and_then(text)
 }

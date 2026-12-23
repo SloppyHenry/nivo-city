@@ -3,8 +3,11 @@
 use super::*;
 use crate::catalog;
 use crate::geo;
-use crate::map::Map;
-use crate::streets::{node_index, polyline, r2};
+use crate::streets::{node_index, num, polyline, r2};
+
+/// How far from a street a stop may be asked for, and the least distance of two (`StopTool`).
+const STOP_REACH: f32 = 30.0;
+const STOP_GAP: f32 = 8.0;
 
 pub fn specs() -> Vec<Value> {
     let cat = catalog::get();
@@ -13,7 +16,7 @@ pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "stop_add",
-            "Mark a taxi stand or bus stop on the nearest street (within 12 m) at the kerb on the side of (x, z).",
+            "Mark a taxi stand or bus stop on the nearest street (within 30 m) at the kerb on the side of (x, z).",
             json!({"map": p_map(), "art": p_enum("Kind.", &["taxi", "bus"]), "x": p_num("x"), "z": p_num("z")}),
             &["map", "art", "x", "z"],
         ),
@@ -81,9 +84,21 @@ fn stop(m: &mut Map, a: &Value) -> Result<Value, String> {
     if !catalog::get().list_of(&["stops"]).iter().any(|k| k == art) {
         return Err("art: taxi or bus".into());
     }
+    let (on, rot) = kerb(m, p)?;
+    let taken = |h: &Value| geo::dist([num(h, "x"), num(h, "z")], on) < STOP_GAP;
+    if m.list("haltepunkte").iter().any(taken) {
+        return Err("there is already a stop within 8 m".into());
+    }
+    m.list_mut("haltepunkte")
+        .push(json!({"art": art, "x": r2(on[0]), "z": r2(on[1]), "rot": rot}));
+    Ok(json!({"x": r2(on[0]), "z": r2(on[1]), "rot": rot}))
+}
+
+/// Place on the nearest street and driving direction whose right-hand kerb is on the side of `p`.
+fn kerb(m: &Map, p: P) -> Result<(P, f32), String> {
     let (on, dir, d) = nearest_street(m, p).ok_or("no street on the map")?;
-    if d > 12.0 {
-        return Err(format!("no street within 12 m (nearest {d:.1} m)"));
+    if d > STOP_REACH {
+        return Err(format!("no street within 30 m (nearest {d:.1} m)"));
     }
     let right = [-dir[1], dir[0]];
     let dd = if (p[0] - on[0]) * right[0] + (p[1] - on[1]) * right[1] >= 0.0 {
@@ -91,10 +106,31 @@ fn stop(m: &mut Map, a: &Value) -> Result<Value, String> {
     } else {
         [-dir[0], -dir[1]]
     };
-    let rot = (dd[0].atan2(dd[1]).to_degrees() * 10.0).round() / 10.0;
-    m.list_mut("haltepunkte")
-        .push(json!({"art": art, "x": r2(on[0]), "z": r2(on[1]), "rot": rot}));
-    Ok(json!({"x": r2(on[0]), "z": r2(on[1]), "rot": rot}))
+    Ok((on, (dd[0].atan2(dd[1]).to_degrees() * 10.0).round() / 10.0))
+}
+
+/// Puts moved or retyped stops back to the kerb (`items_change`).
+pub fn settle_stops(m: &mut Map, ids: &[usize], a: &Value) -> Result<(), String> {
+    let moved = ["to_x", "to_z", "dx", "dz"]
+        .iter()
+        .any(|k| a.get(*k).is_some());
+    let art = a.get("art").and_then(Value::as_str);
+    if art.is_some_and(|k| !catalog::get().list_of(&["stops"]).iter().any(|s| s == k)) {
+        return Err("art: taxi or bus".into());
+    }
+    for i in ids {
+        let h = &m.list("haltepunkte")[*i];
+        let p = [num(h, "x"), num(h, "z")];
+        if moved {
+            let (on, rot) = kerb(m, p)?;
+            let h = &mut m.list_mut("haltepunkte")[*i];
+            (h["x"], h["z"], h["rot"]) = (json!(r2(on[0])), json!(r2(on[1])), json!(rot));
+        }
+        if let Some(k) = art {
+            m.list_mut("haltepunkte")[*i]["art"] = json!(k);
+        }
+    }
+    Ok(())
 }
 
 fn start(m: &mut Map, a: &Value) -> Result<Value, String> {

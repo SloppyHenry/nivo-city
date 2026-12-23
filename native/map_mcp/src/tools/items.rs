@@ -2,12 +2,11 @@
 
 use super::*;
 use crate::catalog::{self, valid_key};
-use crate::geo;
-use crate::map::Map;
+use crate::change;
 use crate::place::{self, Row, Scatter};
-use crate::streets::{num, r2};
+use crate::streets::r2;
 
-const CATEGORIES: [&str; 7] = [
+pub const CATEGORIES: [&str; 7] = [
     "houses",
     "plants",
     "green_areas",
@@ -65,9 +64,10 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "items_remove",
-            "Remove things of one category within 'radius' of (x, z), inside 'area', or all.",
+            "Remove things of one category by index (map_region), within 'radius' of (x, z), inside 'area', or all.",
             json!({"map": p_map(), "category": p_enum("What.", &CATEGORIES), "x": p_num("x"), "z": p_num("z"),
-                "radius": p_num("m (default 5)."), "area": p_box("Box."), "all": {"type": "boolean"}}),
+                "radius": p_num("m (default 5)."), "index": {"type": "integer"}, "indices": {"type": "array", "items": {"type": "integer"}},
+                "area": p_box("Box."), "all": {"type": "boolean"}}),
             &["map", "category"],
         ),
     ]
@@ -162,6 +162,8 @@ fn along(m: &mut Map, a: &Value) -> Result<Value, String> {
             .and_then(Value::as_u64)
             .unwrap_or(500)
             .min(5000) as usize,
+        within: None,
+        density: 1.0,
     };
     Ok(json!({"placed": place::houses_along(m, &row)?}))
 }
@@ -234,42 +236,13 @@ fn green_area(m: &mut Map, a: &Value) -> Result<Value, String> {
 }
 
 fn remove(m: &mut Map, a: &Value) -> Result<Value, String> {
-    let all = b_or(a, "all", false);
-    let b = area(a, "area")?;
-    let near = match (a.get("x"), a.get("z")) {
-        (Some(_), Some(_)) => Some(([f(a, "x")?, f(a, "z")?], f_or(a, "radius", 5.0)?)),
-        _ => None,
-    };
-    if !all && b.is_none() && near.is_none() {
-        return Err("give x/z, area or all".into());
-    }
-    let hit = |p: P| {
-        all || b.is_some_and(|b| p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
-            || near.is_some_and(|(q, r)| geo::dist(p, q) <= r)
-    };
-    let spot = |v: &Value| -> P {
-        let pts = crate::pack::poly(v.get("punkte").or(v.get("points")));
-        if pts.is_empty() {
-            [num(v, "x"), num(v, "z")]
-        } else {
-            let n = pts.len() as f32;
-            [
-                pts.iter().map(|p| p[0]).sum::<f32>() / n,
-                pts.iter().map(|p| p[1]).sum::<f32>() / n,
-            ]
-        }
-    };
-    let list = match s(a, "category")? {
-        "houses" => m.sub_mut("gebaeude", "gesetzt"),
-        "plants" => m.sub_mut("gruen", "objekte"),
-        "green_areas" => m.sub_mut("gruen", "flaechen"),
-        "stops" => m.list_mut("haltepunkte"),
-        "zones" => m.list_mut("zonen"),
-        "places" => m.list_mut("orte"),
-        "starts" => m.list_mut("starts"),
-        c => return Err(format!("unknown category {c}")),
-    };
+    let hit = change::selection(a)?;
+    let list = change::list_mut(m, s(a, "category")?)?;
     let before = list.len();
-    list.retain(|v| !hit(spot(v)));
+    let mut i = 0;
+    list.retain(|v| {
+        i += 1;
+        !hit(i - 1, change::spot(v))
+    });
     Ok(json!({"removed": before - list.len()}))
 }
