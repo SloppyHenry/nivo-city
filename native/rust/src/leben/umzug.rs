@@ -361,7 +361,7 @@ fn naechste_einheit(
 }
 
 /// Players inside a home that moved go to its new door, those inside a building that is gone
-/// onto the street.
+/// onto the street. Places of a group no building has (ships, tests) are not judged.
 fn orte(
     spieler: &BTreeMap<String, Akte>,
     haeuser: &[Haus],
@@ -380,8 +380,7 @@ fn orte(
                 _ if fehlt && !haeuser.is_empty() => STRASSE.to_string(),
                 _ => continue,
             }
-        } else if !a.ort.is_empty()
-            && !gebaeude.is_empty()
+        } else if gebaeude.iter().any(|g| gruppe(&g.id) == gruppe(&a.ort))
             && !gebaeude.iter().any(|g| g.id == a.ort)
         {
             STRASSE.to_string()

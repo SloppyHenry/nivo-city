@@ -278,10 +278,12 @@ fn a_full_target_house_and_an_old_furnishing_are_skipped() {
 #[test]
 fn players_in_a_building_that_is_gone_stand_on_the_street() {
     let mut a = mieter_in(TURM, 1);
-    a.ort = "broadway/insel_flach@7,7".into();
+    a.ort = "hochhaeuser/mt_eck@7,7".into();
     let mut b = mieter_in(TURM, 1);
     b.ort = TURM.into();
-    let mut s = leute(&[("a", a), ("b", b)]);
+    let mut c = mieter_in(TURM, 1);
+    c.ort = "schiffe/dampfer@7,7".into();
+    let mut s = leute(&[("a", a), ("b", b), ("c", c)]);
     let r = umziehen(
         &mut s,
         &mut Wohnungen::default(),
@@ -290,6 +292,7 @@ fn players_in_a_building_that_is_gone_stand_on_the_street() {
     );
     assert_eq!(r.folgen["a"].ort, STRASSE);
     assert!(!r.folgen.contains_key("b"));
+    assert!(!r.folgen.contains_key("c"), "not a building of the list");
 }
 
 #[test]
