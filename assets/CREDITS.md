@@ -1,11 +1,29 @@
 # Credits
 
-| File | Work | Author | License | Source |
-|---|---|---|---|---|
-| `fonts/PressStart2P-Regular.ttf` | Press Start 2P | CodeMan38 | SIL Open Font License 1.1 (`fonts/PressStart2P-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/pressstart2p |
-| `fonts/Silkscreen-Regular.ttf`, `fonts/Silkscreen-Bold.ttf` | Silkscreen | Jason Kottke | SIL Open Font License 1.1 (`fonts/Silkscreen-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/silkscreen |
-| `audio/music/*.wav`, `audio/sfx/*.wav` | Generated sounds (synthwave loop, engine, city ambience, horn, UI) | this project (`tools/gen_audio.py`) | free (generated) | `tools/gen_audio.py` |
-| `assets/models/**/*.glb` | Original 3D models from the project's own Blender pipeline | this project (synced with `tools/dev/sync_assets.py`) | own license | `assets/models/manifest.json` |
+The page "Mitwirkende & Lizenzen" of the game reads this table, `assets/audio/CREDITS.toml`
+(sounds and menu music), `resources/musik/katalog.json` (radio) and
+`resources/lizenzen/rust_pakete.json` (Rust packages, written by `tools/gen_rust_licenses.py`).
+Keep one row per work: paths below `assets/` in backticks (`*` within a folder, `**` across
+folders), author "this project" for our own work. Our own sounds, logos and icons are named one
+by one, so that a new file without an entry is noticed (`tests/unit/test_licenses.gd`). The row of
+`tools/release/linux_pakete.sh` is software that only the AppImage contains.
+
+| File | Work | Author | License | Source | Changes |
+|---|---|---|---|---|---|
+| `fonts/PressStart2P-Regular.ttf` | Press Start 2P | CodeMan38 | SIL Open Font License 1.1 (`fonts/PressStart2P-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/pressstart2p | |
+| `fonts/Silkscreen-Regular.ttf`, `fonts/Silkscreen-Bold.ttf` | Silkscreen | Jason Kottke | SIL Open Font License 1.1 (`fonts/Silkscreen-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/silkscreen | |
+| `fonts/IBMPlexSans-*.ttf`, `fonts/IBMPlexMono-*.ttf` | IBM Plex Sans, IBM Plex Mono | IBM Corp. | SIL Open Font License 1.1 (`fonts/IBMPlex-OFL.txt`) | https://github.com/IBM/plex | |
+| `models/nivopixelv2/koerper/*.glb` | Ultimate Animated Character Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimatedanimatedcharacter.html | bodies, outfits and animations of the 3D figures: heads removed, own shoes, materials and two own outfits added, scaled |
+| `resources/musik/katalog.json` | Radio music | see the catalog | CC0 1.0, CC BY 4.0 | https://nivo-game.de/musik/v1/ | loudness normalized to -18 LUFS, re-encoded as MP3 |
+| `audio/music/synthwave_loop.wav`, `audio/sfx/engine_loop.wav`, `audio/sfx/horn.wav` | Generated sounds: synthwave loop, engine, horn | this project | free (generated) | `tools/gen_audio.py` | |
+| `audio/sfx/shop_bell.wav`, `audio/sfx/shop_till.wav`, `audio/sfx/vending_clunk.wav` | Generated sounds: shop bell, till, vending machine | this project | free (generated) | `tools/gen_shop_audio.py` | |
+| `audio/sfx/siren_loop.wav` | Generated sound: siren | this project | free (generated) | `tools/gen_siren_audio.py` | |
+| `models/**`, `models_fern/**` | All other 3D models, from the project's own Blender pipeline (`assets/models/manifest.json`) | this project | MIT (`LICENSE`) | `tools/dev/sync_assets.py` | |
+| `ui/radio/sender_blaue_stunde.png`, `ui/radio/sender_kino.png`, `ui/radio/sender_klavierbar.png`, `ui/radio/sender_nachtschicht.png`, `ui/radio/sender_neon84.png`, `ui/radio/sender_orbit.png`, `ui/radio/sender_pixelpark.png`, `ui/radio/sender_untergrund.png` | Logos of the eight radio stations | this project | MIT (`LICENSE`) | generated for this project | |
+| `logo/nivo_logo.svg`, `logo/nivo_logo_660.png`, `logo/nivo_logo_1320.png` | Game logo | this project | MIT (`LICENSE`) | generated for this project | |
+| `logo/nivo_icon.svg`, `logo/nivo_icon_256.png`, `logo/nivo_icon_1024.png`, `icons/icon_1024.png`, `icons/icon.ico`, `icons/icon.icns`, `icon.svg` | Game icons | this project | MIT (`LICENSE`) | generated for this project | |
+| `ui/settings/*.webp` | Comparison pictures of the settings | this project | MIT (`LICENSE`) | screenshots of the game | |
+| `tools/release/linux_pakete.sh` | AppImage runtime with libfuse, squashfuse, musl libc, mimalloc, zstd and zlib | AppImage project and the authors named in the license text | MIT, LGPL-2.1, BSD-2-Clause, BSD-3-Clause, Zlib (`licenses/AppImage-runtime.txt`) | https://github.com/AppImage/type2-runtime | |
 
 ## Radio music
 
@@ -13,5 +31,5 @@ The radio stations play free music that is not part of this repository: it is st
 the music pack (`basis_url` in `resources/musik/katalog.json`). Every track there is CC0 or
 CC BY 4.0. Artists include HoliznaCC0, Komiku, Juhani Junkala (CC0), Kevin MacLeod
 (incompetech.com) and Scott Buckley (scottbuckley.com.au) (CC BY 4.0). The full list with titles,
-licences and sources is `CREDITS.md` of the pack and in the catalog itself; the phone app shows
-artist and licence of the running track.
+licences and sources is `CREDITS.md` of the pack and in the catalog itself; the game shows it
+under "Mitwirkende & Lizenzen", the phone app shows artist and licence of the running track.

@@ -10,6 +10,8 @@ const ZONES_PATH := "res://resources/interiors/farbzonen.json"
 const WALL_CUT_SHADER := preload("res://src/world/interiors/home_wall_cut.gdshader")
 const CUSTOM_WALL_THICK := 0.16
 const MAX_NEON_ENERGY := 4.2
+## Room meta: openings cut into the room's own walls.
+const CUTOUTS := &"durchbrueche"
 
 ## Surface presets -> [color from NeonPalette, roughness].
 static var SURFACES: Dictionary = {
@@ -29,6 +31,12 @@ static var SURFACES: Dictionary = {
 	"boden_teppich": [NeonPalette.SIDEWALK, 0.98],
 	"boden_marmor": [NeonPalette.METAL_DARK, 0.45],
 	"boden_neon": [NeonPalette.FOG, 0.55],
+	"decke_putz": [NeonPalette.SNOW.darkened(0.55), 0.95],
+	"decke_weiss": [NeonPalette.SNOW.darkened(0.35), 0.95],
+	"decke_beton": [NeonPalette.STONE, 0.92],
+	"decke_holz": [NeonPalette.TREE_TRUNK.lightened(0.2), 0.85],
+	"decke_kassette": [NeonPalette.SNOW.darkened(0.35), 0.85],
+	"decke_nacht": [NeonPalette.BUILDING_BASE[2], 0.9],
 }
 
 ## Optional furniture color tints (NeonPalette only).
@@ -59,7 +67,7 @@ var _holder: Node3D = null
 var _state: Dictionary = {}
 
 
-## Applies [param state] `{typ, wand, boden, moebel}` to [param room]; [param parent]: the
+## Applies [param state] `{typ, wand, boden, decke, flaechen, moebel}` to [param room]; [param parent]: the
 ## node at the room centre (default the room's floor; an offset node in a bought apartment).
 func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void:
 	if room == null or room.floor_node() == null or state.is_empty():
@@ -84,8 +92,15 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		if raw_w is Dictionary:
 			_spawn_wall(raw_w as Dictionary, wall_id, room_h, body)
 	(parent if parent != null else room.floor_node()).add_child(_holder)
-	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array)
+	HomeAreas.dress(room, state, _holder.get_parent() as Node3D)
+	var shift := parent.position if parent != null else Vector3.ZERO
+	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array, shift)
 	apply_wall_cut(room, float(room.get_meta("wall_cut_ratio", 1.0)), room_h)
+
+
+## The node with all pieces and own walls of [param room], null without furnishing.
+static func holder_of(room: InteriorRoom) -> Node3D:
+	return room.find_child("Einrichtung", true, false) as Node3D
 
 
 func clear() -> void:
@@ -142,6 +157,7 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	_tune_pbr(node)
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
+	HomeSurfaceLook.weave(node, teil)
 	return node
 
 
@@ -181,10 +197,16 @@ func _add_collision(d: Dictionary, body: StaticBody3D) -> void:
 	body.add_child(cs)
 
 
-## Shows wallpaper [param wall_id] and floor [param floor_id] in the room (editor preview).
-static func preview_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
-	if room != null and room.floor_node() != null:
-		_apply_surfaces(room, wall_id, floor_id)
+## Shows the wallpapers, floors and ceilings of [param state] in the room (editor preview).
+static func preview_surfaces(room: InteriorRoom, state: Dictionary) -> void:
+	if room == null or room.floor_node() == null:
+		return
+	_apply_surfaces(room, str(state.get("wand", "")), str(state.get("boden", "")))
+	var holder := holder_of(room)
+	if holder != null:
+		HomeAreas.dress(room, state, holder.get_parent() as Node3D)
+	if room.has_meta(CUTOUTS):
+		_put_cutouts(room, room.get_meta(CUTOUTS) as Array[Vector4])
 
 
 static func _apply_surfaces(room: InteriorRoom, wall_id: String, floor_id: String) -> void:
@@ -224,7 +246,7 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 		return
 	room.set_meta("wall_cut_ratio", ratio)
 	var cut_y := 100.0 if ratio >= 0.99 else HomeEditorSnap.FLOOR_Y + room_h * ratio
-	for n: Node in room.floor_node().find_children("*", "MeshInstance3D", true, false):
+	for n: Node in room.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.material_override is ShaderMaterial:
 			var sm := mi.material_override as ShaderMaterial
@@ -235,7 +257,7 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 				var ov := mi.get_surface_override_material(s) as ShaderMaterial
 				if ov != null and ov.shader == WALL_CUT_SHADER:
 					ov.set_shader_parameter("cut_y", cut_y)
-	var holder := room.floor_node().get_node_or_null("Einrichtung")
+	var holder := holder_of(room)
 	if holder != null:
 		for child: Node in holder.get_children():
 			if child is Node3D and child.has_meta("piece"):
@@ -244,7 +266,10 @@ static func apply_wall_cut(room: InteriorRoom, ratio: float, room_h: float) -> v
 					(child as Node3D).visible = ratio > 0.15
 
 
-func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> void:
+## [param shift]: the pieces' frame in the room mesh (bought apartments start at a corner).
+func _apply_cutouts(
+	room: InteriorRoom, abriss: Array, waende: Array = [], shift: Vector3 = Vector3.ZERO
+) -> void:
 	var rects: Array[Vector4] = []
 	for raw: Variant in abriss:
 		if raw is Dictionary and rects.size() < 16:
@@ -258,7 +283,16 @@ func _apply_cutouts(room: InteriorRoom, abriss: Array, waende: Array = []) -> vo
 		if art != "tuer" and art != "fenster":
 			continue
 		rects.append(_opening_rect(w))
-	var count := rects.size()
+	for i: int in rects.size():
+		rects[i] += Vector4(shift.x, shift.z, shift.x, shift.z)
+	room.set_meta(CUTOUTS, rects)
+	_put_cutouts(room, rects)
+
+
+## Sets the openings [param found] on all walls of the room itself.
+static func _put_cutouts(room: InteriorRoom, found: Array[Vector4]) -> void:
+	var count := found.size()
+	var rects := found.duplicate()
 	while rects.size() < 16:
 		rects.append(Vector4.ZERO)
 	for child: Node in room.floor_node().get_children():
@@ -458,9 +492,7 @@ func _add_wall_box(
 	box.size = sz
 	mi.mesh = box
 	mi.position = pos
-	var wmat := _wall_cut_mat(wall_id, "wand")
-	wmat.set_shader_parameter("base_y", pos.y)
-	mi.material_override = wmat
+	mi.material_override = own_wall_material(wall_id, pos)
 	mi.set_meta("wall_uid", uid)
 	_holder.add_child(mi)
 	if body != null:
@@ -472,10 +504,25 @@ func _add_wall_box(
 		body.add_child(cs)
 
 
+## Wallpaper [param wall_id] on a piece of an own wall centred at [param pos].
+static func own_wall_material(wall_id: String, pos: Vector3) -> ShaderMaterial:
+	var sm := _wall_cut_mat(wall_id, "wand")
+	sm.set_shader_parameter("base_y", pos.y)
+	sm.set_shader_parameter("surf_offset", pos)
+	return sm
+
+
+## Material of surface [param preset_id] on a [param kind] (wand, boden, decke).
+static func surface_material(preset_id: String, kind: String) -> Material:
+	return _surface_mat(preset_id, kind)
+
+
 static func _surface_mat(preset_id: String, role: String) -> Material:
 	if role == "wand" or role == "rahmen" or role == "sockel":
 		return _wall_cut_mat(preset_id, role)
 	var spec: Array = SURFACES[preset_id]
+	if HomeSurfaceLook.has(preset_id):
+		return HomeSurfaceLook.floor_material(preset_id, float(spec[1]))
 	var mat := StandardMaterial3D.new()
 	var col: Color = spec[0]
 	mat.albedo_color = col.darkened(0.22) if role == "boden_fuge" else col
@@ -494,6 +541,8 @@ static func _wall_cut_mat(preset_id: String, role: String) -> ShaderMaterial:
 	sm.set_shader_parameter("rim_col", NeonPalette.NEON_CYAN)
 	sm.set_shader_parameter("rough", float(spec[1]))
 	sm.set_shader_parameter("cut_y", 100.0)
+	if role == "wand" and HomeSurfaceLook.has(preset_id):
+		HomeSurfaceLook.put(sm, preset_id)
 	return sm
 
 

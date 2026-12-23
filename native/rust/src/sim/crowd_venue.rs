@@ -5,6 +5,7 @@
 use super::crowd::Crowd;
 use super::crowd_places::{Kind, Place, Places};
 use super::crowd_visits::{Phase, Stage, Visit};
+use super::nightlife;
 
 /// Model groups whose names may contain such words without being a house.
 const NO_VENUES: [&str; 5] = [
@@ -14,7 +15,7 @@ const NO_VENUES: [&str; 5] = [
     "menschen",
     "strassenkehren",
 ];
-const CLUBS: [&str; 4] = ["club", "disco", "disko", "party"];
+const CLUBS: [&str; 5] = ["club", "disco", "disko", "party", "livemusik"];
 const BARS: [&str; 8] = [
     "kneipe",
     "shisha",
@@ -129,8 +130,12 @@ pub fn stage_of_night(hours: f32) -> usize {
         .count()
 }
 
-/// The spots in front of `venue` where groups stand and talk.
-pub fn doors(venue: &Place) -> Vec<Place> {
+/// The spots in front of `venue` (model `model`) where groups stand and talk; houses with
+/// points of use of their own ([`nightlife`]) have their guests outside there.
+pub fn doors(model: &str, venue: &Place) -> Vec<Place> {
+    if nightlife::house(model).is_some() {
+        return Vec::new();
+    }
     let (f, s) = (venue.face, [venue.face[1], -venue.face[0]]);
     let along = match venue.kind {
         Kind::Club => [-BESIDE, -FURTHER],
@@ -147,12 +152,16 @@ pub fn doors(venue: &Place) -> Vec<Place> {
         node: venue.node,
         line: Vec::new(),
         hang: 0,
+        queue: Vec::new(),
     };
     along.map(door).into()
 }
 
-/// Spot `j` in the queue at club `p`: along the facade.
+/// Spot `j` in the queue at club `p`: between the ropes, else along the facade.
 pub fn line_spot(p: &Place, j: usize) -> [f32; 2] {
+    if let Some(&spot) = p.queue.get(j) {
+        return spot;
+    }
     let (f, s) = (p.face, [p.face[1], -p.face[0]]);
     let a = LINE_FROM + j as f32 * LINE_GAP;
     [

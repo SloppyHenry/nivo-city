@@ -99,6 +99,8 @@ static func _take(
 		player.avatar = look
 		core.profiles.changed(player, core.online())
 	out.append(GameMessage.state(player.id, core.state_of(player.id)))
+	if str(msg["laden"]).get_slice("@", 0) in NightDesk.COUNTERS:
+		out.append_array(NightDesk.drinks(core, player, str(msg["ware"])))
 	return out
 
 

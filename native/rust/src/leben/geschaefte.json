@@ -78,6 +78,28 @@
 			"sortiment": []
 		},
 		{
+			"id": "bar", "name": "Theke", "schild": "", "oeffnet": 12, "schliesst": 5, "anzahl": 0,
+			"modelle": [],
+			"sortiment": [
+				{"id": "bier", "art": "verzehr", "preis": 4},
+				{"id": "cocktail", "art": "verzehr", "preis": 9},
+				{"id": "limo", "art": "verzehr", "preis": 3},
+				{"id": "wasser", "name": "Wasser", "art": "verzehr", "preis": 2},
+				{"id": "pommes", "name": "Pommes", "art": "verzehr", "preis": 6},
+				{"id": "currywurst", "art": "verzehr", "preis": 8}
+			]
+		},
+		{
+			"id": "club", "name": "Club-Bar", "schild": "", "oeffnet": 22, "schliesst": 5, "anzahl": 0,
+			"modelle": [],
+			"sortiment": [
+				{"id": "bier", "art": "verzehr", "preis": 5},
+				{"id": "cocktail", "art": "verzehr", "preis": 11},
+				{"id": "limo", "art": "verzehr", "preis": 4},
+				{"id": "wasser", "name": "Wasser", "art": "verzehr", "preis": 3}
+			]
+		},
+		{
 			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,
 			"modelle": [],
 			"sortiment": [

@@ -11,7 +11,7 @@ pub const MIN_HEIGHT: f32 = -8.0;
 pub const MAX_HEIGHT: f32 = 300.0;
 pub const MAX_CELLS: usize = 1_000_000;
 /// Most cells one lake may fill (`WaterSet` in the game).
-const LAKE_CELLS: usize = 40_000;
+pub const LAKE_CELLS: usize = 40_000;
 
 #[derive(Clone)]
 pub struct Terrain {
@@ -26,7 +26,7 @@ pub struct Terrain {
     pub rivers: Vec<Vec<RiverPoint>>,
     /// Lakes as stored: seed point and level.
     pub lakes: Vec<([f32; 2], f32)>,
-    /// Further keys of `gelaende` this server does not edit (e.g. `wasserbau`), kept as read.
+    /// Further keys of `gelaende` in file form (`wasserbau`, see `shore`), unknown ones as read.
     pub rest: JMap<String, Value>,
 }
 
@@ -61,6 +61,7 @@ impl Terrain {
             && self.soil.iter().all(|s| *s == 0)
             && self.rivers.is_empty()
             && self.lakes.is_empty()
+            && self.rest.is_empty()
     }
 
     pub fn grid(&self) -> Grid<'_> {
@@ -113,6 +114,13 @@ impl Terrain {
             }
         }
         for (cells, lv) in self.lake_cells() {
+            for c in cells {
+                if let Some(l) = w.levels.get_mut(c as usize) {
+                    *l = lv;
+                }
+            }
+        }
+        for (cells, lv) in crate::shore::lakes(self) {
             for c in cells {
                 if let Some(l) = w.levels.get_mut(c as usize) {
                     *l = lv;

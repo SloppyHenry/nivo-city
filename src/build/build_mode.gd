@@ -74,7 +74,7 @@ func _setup() -> void:
 		func() -> void: dock.set_history(history.can_undo(), history.can_redo())
 	)
 	enter_build(true)
-	MapLive.attach(self)
+	MapLiveControls.attach(self)
 	_attach_game()
 
 

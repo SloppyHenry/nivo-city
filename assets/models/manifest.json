@@ -2442,6 +2442,102 @@
       "sha256": "d69c647a74ff0cf912c66c8bdb56f4c670224b98f2d35c7aab6115868ef86544",
       "source_package": "neonpixel-moebel"
     },
+    "innen/nachtleben/befestigung.json": {
+      "file": "export/befestigung.json",
+      "group": "innen/nachtleben",
+      "sha256": "75b2f53a77d1fb2dc3a31c718352543dcb92ac5e9a448245cb732c9fc3385b1c",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_bierglas.glb": {
+      "file": "hand_bierglas.glb",
+      "group": "innen/nachtleben",
+      "sha256": "3af9ff42aa04947a76b51a7a9a98dfe4901bcd10a477fe7068a07d1b3854b877",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_cocktail.glb": {
+      "file": "hand_cocktail.glb",
+      "group": "innen/nachtleben",
+      "sha256": "01b399af5f5a3eac13462901eeab08287242d8bdc58fa299ae56396d99fb9067",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_dartpfeil.glb": {
+      "file": "hand_dartpfeil.glb",
+      "group": "innen/nachtleben",
+      "sha256": "15d1de0d2f42f1aa52d96ab55098339173ab4dcfc10903a386539a5ca1ef8366",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_dose.glb": {
+      "file": "hand_dose.glb",
+      "group": "innen/nachtleben",
+      "sha256": "2b2f8d72fea6589af10868876b3b712843db21cd2a707e4cff28c17cc5b4111e",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_flasche.glb": {
+      "file": "hand_flasche.glb",
+      "group": "innen/nachtleben",
+      "sha256": "cbaa294a023dc8e0b302f1aa85d6d2b07bcb7a8a96d1ee94f74a63fc04e368dc",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_gabel.glb": {
+      "file": "export/hand_gabel.glb",
+      "group": "innen/nachtleben",
+      "sha256": "31d457ec3cf26925e4ed07c5d5bb2007ddf4186fcc20b94e486fbe87a47cb502",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_handy.glb": {
+      "file": "export/hand_handy.glb",
+      "group": "innen/nachtleben",
+      "sha256": "06e0d5ca259b017bd13f54950be0cc9bb0e5d4187bd287b45fbec00defe23b76",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_mikrofon.glb": {
+      "file": "hand_mikrofon.glb",
+      "group": "innen/nachtleben",
+      "sha256": "6274bffb97f380c76d9fa0d5b8ee14ef40674bdfbc6b559e5b169bc47fb9ac74",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_poliertuch.glb": {
+      "file": "export/hand_poliertuch.glb",
+      "group": "innen/nachtleben",
+      "sha256": "bd5264e4ecf17eaf1b26208f356bd7efee82ce754e32645015ab0ed2965629fc",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_queue.glb": {
+      "file": "hand_queue.glb",
+      "group": "innen/nachtleben",
+      "sha256": "f2e5383ceeb9b9292e47f46ddc06a245bccd597007cb2411accfcdd48ac1f0dd",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_shaker.glb": {
+      "file": "hand_shaker.glb",
+      "group": "innen/nachtleben",
+      "sha256": "69649e3d0e4bd300f6bb4dbc419d772d6356584f1c463abdae0bc3f1b1848762",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_shishaschlauch.glb": {
+      "file": "hand_shishaschlauch.glb",
+      "group": "innen/nachtleben",
+      "sha256": "309a6280fee2a70f259766d9b6b41e9d8f2b1c955a025cf4fb12595cfd09989d",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "innen/nachtleben/hand_tablett.glb": {
+      "file": "export/hand_tablett.glb",
+      "group": "innen/nachtleben",
+      "sha256": "276a233a4dcb87227de8fdbc1b697848dd3f721ac78d1043b5b1ecf8d40410ab",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_trommelstock.glb": {
+      "file": "export/hand_trommelstock.glb",
+      "group": "innen/nachtleben",
+      "sha256": "3ddae74af1e10fa6ac04e26f5746a2864dfc4218fe1bf18f3f0d2316370cd535",
+      "source_package": "nachtclips"
+    },
+    "innen/nachtleben/hand_zigarette.glb": {
+      "file": "export/hand_zigarette.glb",
+      "group": "innen/nachtleben",
+      "sha256": "ea54eed1213c6c84e21125188ef69848ba5889e3b5f9b909da7f2bf4c6974819",
+      "source_package": "nachtclips"
+    },
     "innen/tierecke/tierheim_schild.glb": {
       "file": "tierheim_schild.glb",
       "group": "innen/tierecke",
@@ -7153,6 +7249,78 @@
       "sha256": "b013a08288b6cbac003ed6b6259753c71c1c52f421022bc4d7b57bdd6ff25e11",
       "source_package": "neonpixel-menschen"
     },
+    "nachtleben/billardkneipe.glb": {
+      "file": "billardkneipe.glb",
+      "group": "nachtleben",
+      "sha256": "4b9060b01a18052ed834593e8b1aea5412800da67f148ee53749686b3f9ac9a0",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/brauhaus.glb": {
+      "file": "brauhaus.glb",
+      "group": "nachtleben",
+      "sha256": "4ad7933ab26e4e768dd67596f25cb07818f0d60776275e8e377e54d6559fd697",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/grossraumdisco.glb": {
+      "file": "grossraumdisco.glb",
+      "group": "nachtleben",
+      "sha256": "0303b7e084f37fb1dd436652c6fec730b9e384794e86b4246b10d91c4e60926d",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/irish_pub.glb": {
+      "file": "irish_pub.glb",
+      "group": "nachtleben",
+      "sha256": "9f5adcc2306979d7a5b0e52a366a6189c02f4edc75cfdea8e253a9cc4a57f979",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/kneipe_altstadt.glb": {
+      "file": "kneipe_altstadt.glb",
+      "group": "nachtleben",
+      "sha256": "e4455fb9c05b2d63237f5631d3ce706c989c8bf10dfd156e18e322cdf259c008",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/kneipe_ecke.glb": {
+      "file": "kneipe_ecke.glb",
+      "group": "nachtleben",
+      "sha256": "757b55e24ae4c550534325505c2371b92a8ea2eddc9245e07a043fa246dd1136",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/livemusik.glb": {
+      "file": "livemusik.glb",
+      "group": "nachtleben",
+      "sha256": "8f840bbba7b40b4824d7c3c5b582bd5ac2d8d41601ea0e742d6ff932344d5463",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/rooftop_bar.glb": {
+      "file": "rooftop_bar.glb",
+      "group": "nachtleben",
+      "sha256": "0b2ef051acc1a50b674c4fefaaf4f1badf2ccb01248c1f4fea32f11dbd688a0c",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/shisha_lounge.glb": {
+      "file": "shisha_lounge.glb",
+      "group": "nachtleben",
+      "sha256": "d81b3216dc62dd036bae2c1927794555541454b014269f6f6833d2c79e746d73",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/strandbar.glb": {
+      "file": "strandbar.glb",
+      "group": "nachtleben",
+      "sha256": "2a4c0a5a04ebd3d3263f4764863c940d78a8eb426753c280779071a640e4dcbe",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nachtleben/techno_club.glb": {
+      "file": "techno_club.glb",
+      "group": "nachtleben",
+      "sha256": "952f3484341790f8d95eac5eaf5cc7c2e522d1476845a5bb8cd801c191af7ab0",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "nivopixelv2/clips/nachtclips.glb": {
+      "file": "export/nachtclips.glb",
+      "group": "nivopixelv2/clips",
+      "sha256": "cc41674188ef7db7e5984244aee643ef8d28ec71ba149a96fdee15c0acf84277",
+      "source_package": "nachtclips"
+    },
     "oeffentlich/feuerwache.glb": {
       "file": "feuerwache.glb",
       "group": "oeffentlich",
@@ -7279,6 +7447,30 @@
       "sha256": "58a414ea8a9d4b09c40d758f6aab1a1af53acb8f39bcabfa0109638ad5314df9",
       "source_package": "neonpixel-park"
     },
+    "partyschiff/anleger.glb": {
+      "file": "anleger.glb",
+      "group": "partyschiff",
+      "sha256": "9b70da7447f634a336c7c75de347473bb89d880083cdc1431e3b93580cdde0b5",
+      "source_package": "neonpixel-partyschiff"
+    },
+    "partyschiff/anleger_gangway.glb": {
+      "file": "anleger_gangway.glb",
+      "group": "partyschiff",
+      "sha256": "d6475b447d1af4f9416bb5274989fa73fd3627ee76856a9c52356bf94a065b5f",
+      "source_package": "neonpixel-partyschiff"
+    },
+    "partyschiff/anleger_steg.glb": {
+      "file": "anleger_steg.glb",
+      "group": "partyschiff",
+      "sha256": "4ab79dbc5d992411a4cde7c9e169154b6cf33db053b5502d80ce76921be4540c",
+      "source_package": "neonpixel-partyschiff"
+    },
+    "partyschiff/partyschiff.glb": {
+      "file": "partyschiff.glb",
+      "group": "partyschiff",
+      "sha256": "2824065c0e6fab655b69f050c8ed78d8466a823ffce8906b4016dfb630cdbb7c",
+      "source_package": "neonpixel-partyschiff"
+    },
     "plaetze/brunnen.glb": {
       "file": "brunnen.glb",
       "group": "plaetze",
@@ -7302,6 +7494,48 @@
       "group": "plaetze",
       "sha256": "65000b4f3073c89fba4d587d015de7d01fde21157797ac26a39b263bef73d06a",
       "source_package": "neonpixel-plaetze"
+    },
+    "plaetze/nacht_absperrkordel.glb": {
+      "file": "nacht_absperrkordel.glb",
+      "group": "plaetze",
+      "sha256": "f2606cd6ed90d9dfe3d61152ea063acec3ecb3cea2d997ba8857d97ed3b68c32",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_aschenbecher.glb": {
+      "file": "nacht_aschenbecher.glb",
+      "group": "plaetze",
+      "sha256": "4c562b0f436ee5ce4019edab78f428251228c6ad1526bdbe884b484c6928709c",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_bierzeltgarnitur.glb": {
+      "file": "nacht_bierzeltgarnitur.glb",
+      "group": "plaetze",
+      "sha256": "7681db421e59a96bea3e2e33ba7adbc500bc585ef5fb51fe5268b9d3c7c5ca12",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_billardkugeln.glb": {
+      "file": "nacht_billardkugeln.glb",
+      "group": "plaetze",
+      "sha256": "c175160dc2be7e602e5a7036ef7050d4a6ab65e9784badf11aa0629e8447a9a3",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_einlasspodest.glb": {
+      "file": "nacht_einlasspodest.glb",
+      "group": "plaetze",
+      "sha256": "496bc0cb1c08626fce05642d9cc32b62946ccdc6af567800e255f569936e5064",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_heizpilz.glb": {
+      "file": "nacht_heizpilz.glb",
+      "group": "plaetze",
+      "sha256": "e2425f147429e1e9fa409e35ed6b40c9b4ae04f321d7e09e51ee5917323bb6e1",
+      "source_package": "neonpixel-nachtleben"
+    },
+    "plaetze/nacht_stehtisch.glb": {
+      "file": "nacht_stehtisch.glb",
+      "group": "plaetze",
+      "sha256": "d01fbb5397fffb126744d03ddc28a929b32c2c4e87725089ac558f281d15f600",
+      "source_package": "neonpixel-nachtleben"
     },
     "plaetze/nachtmarkt_dach.glb": {
       "file": "nachtmarkt_dach.glb",

@@ -5,9 +5,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::geschaeft::{ARTEN, AUTOMAT, Art};
+use super::geschaeft::{ARTEN, AUTOMAT, Art, BAR, CLUB};
 use crate::sim::crowd_classify::classify;
 use crate::sim::crowd_places::Kind;
+use crate::sim::nightlife;
 
 /// One vending machine per this many buildings, within the limits.
 const GEBAEUDE_JE_AUTOMAT: usize = 20;
@@ -59,6 +60,9 @@ pub struct Ort {
     /// Facing out of the building.
     pub ox: f64,
     pub oz: f64,
+    /// Height above the ground of the house (m) for a counter inside or on the roof, else 0.
+    #[serde(default)]
+    pub hoch: f64,
 }
 
 fn ort(art: &str, i: usize, g: &Gebaeude) -> Ort {
@@ -84,7 +88,42 @@ fn ort(art: &str, i: usize, g: &Gebaeude) -> Ort {
         pz,
         ox,
         oz,
+        hoch: 0.0,
     }
+}
+
+/// The counters of the pub, bar or club `g`, in front of its tills.
+fn theken(i: usize, g: &Gebaeude) -> Vec<Ort> {
+    let Some(haus) = nightlife::house(&g.modell) else {
+        return Vec::new();
+    };
+    let art = match nightlife::kind(&g.modell) {
+        Kind::Club => CLUB,
+        _ => BAR,
+    };
+    let frame = nightlife::Frame::new(
+        [0.0, -1.0],
+        [g.ox as f32, g.oz as f32],
+        haus.tuer,
+        [g.x as f32, g.z as f32],
+    );
+    let theke = |(p, d): ([f32; 3], [f32; 2])| {
+        let (at, out) = (frame.at([p[0], p[2]]), frame.turn(d));
+        let (x, z) = (f64::from(at[0]), f64::from(at[1]));
+        Ort {
+            id: format!("{art}@{}_{}", x.round() as i64, z.round() as i64),
+            art: art.to_string(),
+            gebaeude: i,
+            x,
+            z,
+            px: x,
+            pz: z,
+            ox: f64::from(out[0]),
+            oz: f64::from(out[1]),
+            hoch: f64::from(p[1]),
+        }
+    };
+    nightlife::tills(&g.modell).into_iter().map(theke).collect()
 }
 
 fn abstand(a: &Gebaeude, b: &Gebaeude) -> f64 {
@@ -109,8 +148,11 @@ fn weitester(g: &[Gebaeude], kandidaten: &[usize], schon: &[usize]) -> Option<us
 
 /// Shops and vending machines for the buildings `g`.
 pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
+    let da = |i: &usize| g[*i].x.is_finite() && g[*i].z.is_finite();
+    // Pubs and clubs sell at their own counters and take no other shop.
+    let nachts = |i: &usize| nightlife::house(&g[*i].modell).is_some();
     let mut reihe: Vec<usize> = (0..g.len())
-        .filter(|&i| g[i].x.is_finite() && g[i].z.is_finite() && classify(&g[i].modell).is_some())
+        .filter(|i| da(i) && !nachts(i) && classify(&g[*i].modell).is_some())
         .collect();
     reihe.sort_by(|&a, &b| {
         (g[a].modell.as_str(), g[a].x, g[a].z)
@@ -122,7 +164,10 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let mut out = Vec::new();
     let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
     let passt = |i: usize, art: &Art| art.modelle.iter().any(|w| name(i).contains(w.as_str()));
-    let arten: Vec<&Art> = ARTEN.iter().filter(|a| a.id != AUTOMAT).collect();
+    let arten: Vec<&Art> = ARTEN
+        .iter()
+        .filter(|a| ![AUTOMAT, BAR, CLUB].contains(&a.id.as_str()))
+        .collect();
     // First every kind takes the buildings whose model fits it ...
     let mut je_art: Vec<Vec<usize>> = Vec::new();
     for art in &arten {
@@ -182,6 +227,9 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
         frei[i] = false;
         alle.push(i);
         out.push(ort(AUTOMAT, i, &g[i]));
+    }
+    for i in (0..g.len()).filter(|i| da(i) && nachts(i)) {
+        out.extend(theken(i, &g[i]));
     }
     out
 }

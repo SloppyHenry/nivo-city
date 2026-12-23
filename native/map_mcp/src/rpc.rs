@@ -35,6 +35,10 @@ pub fn handle(s: &mut Session, msg: &Value) -> Option<Value> {
     let id = id?;
     let result = match method {
         "initialize" => {
+            let who = params["clientInfo"]["name"].as_str().unwrap_or("");
+            if let Ok(mut c) = s.live.client.lock() {
+                *c = who.chars().take(40).collect();
+            }
             let ver = params
                 .get("protocolVersion")
                 .and_then(Value::as_str)
