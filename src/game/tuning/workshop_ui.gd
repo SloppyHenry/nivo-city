@@ -16,7 +16,7 @@ const PLATE_MAX := 8
 var stage := WorkshopStage.new()
 var cash: int = 0
 var _typ: StringName = VehicleModels.PLAYER_TYPE
-var _cars: Array[String] = ["NIVO JDM-COUPÉ"]
+var _cars: Array[String] = ["Nivo JDM-Coupé"]
 var _color := Color.WHITE
 var _owned: Dictionary = {}
 var _plan: Dictionary = {}
@@ -191,7 +191,7 @@ func _group_changed(fields: Array) -> bool:
 ## Data the view needs for the left list, the stats and the titles.
 func view_state() -> Dictionary:
 	var out := {"phase": _phase, "plan": _plan, "owned": _owned, "cash": cash, "typ": _typ}
-	out["titel"] = ["FAHRZEUG WÄHLEN", "WERKSTATT", ""][_phase]
+	out["titel"] = ["Fahrzeug wählen", "Werkstatt", ""][_phase]
 	if _phase == Phase.UNTER:
 		out["feld"] = _field()
 		out["titel"] = WorkshopCatalog.GROUPS[_group][0]

@@ -16,7 +16,7 @@ var _sub: Control
 
 
 func _init() -> void:
-	super._init("PAUSE", "Esc weiter", "B weiter")
+	super._init("Pause", "Esc weiter", "B weiter")
 	name = "PauseMenu"
 
 

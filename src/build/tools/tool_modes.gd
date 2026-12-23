@@ -45,8 +45,8 @@ func count() -> int:
 static func action(icon: StringName, text: String, tip: String, cb: Callable) -> Button:
 	var b := NeonGlassStyle.nav_btn(icon, text, false, cb, true)
 	for part: Node in b.get_child(b.get_child_count() - 1).get_children():
-		if part is NeonVectorIcon:
-			(part as NeonVectorIcon).tint = NeonMenuStyle.heading_color
+		if part is UiIcon:
+			(part as UiIcon).tint = NeonMenuStyle.heading_color
 		elif part is Label:  # dim text would read as "switched off"
 			(part as Label).add_theme_color_override("font_color", NeonPalette.UI_TEXT)
 	b.name = text  # the label sits in a child: the pad and tests find the button by name
