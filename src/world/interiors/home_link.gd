@@ -16,12 +16,16 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 		func(owner: String, model_key: String) -> void: client.request_home(owner, model_key)
 	)
 	interiors.home.left.connect(interiors.editor.close)
+	interiors.editor.closed.connect(func() -> void: interiors.home.furnishing.edited = true)
 	var use := _use(interiors, client, hud)
 	EscapeChain.hook(interiors.editor, _editor_escape.bind(interiors.editor))
 	_visit(interiors, client, hud)
 	client.home_received.connect(
 		func(owner: String, stand: Dictionary) -> void:
+			var furnishing := interiors.home.furnishing
+			furnishing.edited = furnishing.edited or interiors.editor.active
 			interiors.home.apply_state(owner, stand)
+			furnishing.edited = interiors.editor.active
 			interiors.editor.update_state(stand, client.state.cash)
 			use.apply_state.call_deferred(stand)
 	)
@@ -97,11 +101,11 @@ static func _use(interiors: InteriorGame, client: GameClient, hud: Node) -> Home
 	(hud if hud != null else interiors).add_child(use.hint)
 	client.welcomed.connect(func(s: ClientState) -> void: use.my_id = s.player_id)
 	use.use_requested.connect(
-		func(uid: String) -> void:
+		func(uid: String, part: String) -> void:
 			var owner := interiors.home.owner_id
 			client.request(
 				func(id: int, me: String) -> Dictionary:
-					return HomeMessage.use_piece(id, me, owner, uid)
+					return HomeMessage.use_part(id, me, owner, uid, part)
 			)
 	)
 	return use

@@ -27,7 +27,8 @@ static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> 
 		"herd":
 			_light(node, NeonPalette.NEON_ORANGE, HOB_ENERGY, 1.2, on)
 		"fernseher":
-			_screen(node, on)
+			if HomeParts.part_of(node, teil_of(node), "bildschirm") == null:
+				_screen(node, on)
 
 
 static func _light(node: Node3D, color: Color, energy: float, reach: float, on: bool) -> void:

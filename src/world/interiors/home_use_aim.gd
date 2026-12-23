@@ -12,6 +12,7 @@ const FACING_BIAS := 0.5
 const DEFAULT_SIZE := Vector2(0.6, 0.6)
 
 static var _sizes: Dictionary = {}
+static var _heights: Dictionary = {}
 
 
 ## Width and depth of catalogue piece [param teil] in m.
@@ -21,7 +22,14 @@ static func footprint(teil: String) -> Vector2:
 			_sizes[str(d.get("id", ""))] = Vector2(
 				float(d.get("breite", DEFAULT_SIZE.x)), float(d.get("tiefe", DEFAULT_SIZE.y))
 			)
+			_heights[str(d.get("id", ""))] = float(d.get("hoehe", 1.0))
 	return _sizes.get(teil, DEFAULT_SIZE)
+
+
+## Height of catalogue piece [param teil] in m.
+static func height(teil: String) -> float:
+	footprint(teil)
+	return _heights.get(teil, 1.0)
 
 
 ## Distance (m, xz) from [param at] to the footprint [param size] of [param node].

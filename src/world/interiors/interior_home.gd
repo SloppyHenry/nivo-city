@@ -117,7 +117,7 @@ func apply_state(owner: String, stand: Dictionary) -> void:
 	_pending_state = stand.duplicate(true)
 	var r := room()
 	if r != null and r.floor_node() != null:
-		furnishing.apply(r, _pending_state)
+		furnishing.update(r, _pending_state)
 
 
 ## Apartment model for the house [param house_id] ("group/model@x,z"); start
