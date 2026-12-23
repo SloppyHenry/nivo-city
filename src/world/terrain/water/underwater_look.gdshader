@@ -99,6 +99,12 @@ void fragment() {
 		vec3 sky = night_tint.rgb * (0.95 + 0.1 * uw_noise(bent * 0.1))
 			+ window_tint.rgb * 0.04 * rim + moon_tint.rgb * 0.03 * glint
 			+ city_warm.rgb * 0.008 * warm + city_neon.rgb * 0.01 * neon;
+		// Light comes in through the window: brighter towards its middle, a soft moon spot,
+		// a breath of city light at its rim.
+		vec3 moon_dir = normalize(vec3(0.25, 0.95, 0.15));
+		float moon = exp(-pow(length(dir - moon_dir) / 0.18, 2.0));
+		sky *= 1.0 + 1.2 * smoothstep(0.6, 1.0, dir.y);
+		sky += moon_tint.rgb * 0.06 * moon + city_warm.rgb * 0.012 * rim;
 		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
 		scene = mix(mirror, sky, window);
 		dist = to_top;
@@ -121,6 +127,7 @@ void fragment() {
 	vec3 water = mix(tint.rgb, deep_tint.rgb, clamp(cam_depth / 14.0, 0.0, 1.0));
 	water *= 0.75 + 0.45 * clamp(dir.y + 0.4, 0.0, 1.0);
 	water *= 1.0 + 0.6 * exp(-cam_depth * 0.5);  // brighter in the upper metres
+	water += tint.rgb * 0.25 * clamp(dir.y, 0.0, 1.0) * exp(-cam_depth * 0.3);  // light from above
 	// City and neon light falling in from above near the surface: soft coloured patches.
 	vec2 far_xz = cam.xz + dir.xz * 6.0;
 	float up_glow = clamp(dir.y + 0.3, 0.0, 1.0) * exp(-cam_depth * 0.4);

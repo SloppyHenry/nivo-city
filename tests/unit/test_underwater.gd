@@ -148,3 +148,28 @@ func test_terrain_without_city_water_unchanged() -> void:
 	var pair := _city_tile(false)
 	assert_eq(pair[1], pair[0], "same arrays without city water")
 	WaterQuery.reset()
+
+
+func test_terrain_tiles_keep_equal_edges_under_city_water() -> void:
+	WaterQuery.reset()
+	var f := HeightField.create(Rect2(-512, -512, 1024, 1024))
+	f.heights[0] = 0.5
+	var t := f.cell_of(0, 0) / HeightField.TILE
+	var edge_x := f.tile_rect(t).end.x
+	# Lake across the shared edge, its shore line running along the tiles.
+	var lake := [[edge_x - 40, -30], [edge_x + 40, -30], [edge_x + 40, 30], [edge_x - 40, 34]]
+	WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
+	var a: PackedVector3Array = TerrainCityWater.apply(f, TerrainTileMesher.build(f, t, 1, f))[0]
+	var b: PackedVector3Array = (
+		TerrainCityWater.apply(f, TerrainTileMesher.build(f, t + Vector2i(1, 0), 1, f))[0]
+	)
+	var side := roundi(sqrt(float(a.size())))
+	var lowered := 0
+	for k: int in side:
+		var pa := a[k * side + side - 1]
+		var pb := b[k * side]
+		if absf(pa.x - pb.x) < 0.01 and absf(pa.z - pb.z) < 0.01:
+			assert_almost_eq(pa.y, pb.y, 0.0001, "same edge height at z=%.1f" % pa.z)
+			lowered += 1 if pa.y < -1.0 else 0
+	assert_true(lowered > 0, "the edge crosses the lake")
+	WaterQuery.reset()

@@ -66,9 +66,9 @@ func _plant_material(low: bool) -> ShaderMaterial:
 	m.shader = SWAY
 	m.set_shader_parameter(&"spread", Vector2(1.5, 0.28) if low else Vector2(0.26, 0.5))
 	m.set_shader_parameter(
-		&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER, 0.65).lightened(0.08)
+		&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER_SPARK, 0.35).lightened(0.1)
 	)
-	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.12))
+	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.35))
 	return m
 
 

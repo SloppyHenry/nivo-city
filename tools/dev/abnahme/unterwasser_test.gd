@@ -91,7 +91,16 @@ func _run() -> void:
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	await _debug_and_fish({} if _args.has("kurz") else views)
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
-	load("res://tools/dev/abnahme/unterwasser_gras.gd").call("report", root)
+	var help: GDScript = load("res://tools/dev/abnahme/unterwasser_hilfe.gd")
+	help.call("report", root)
+	await help.call(
+		"wave",
+		self,
+		_cam,
+		Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515),
+		_tag,
+		_sv()
+	)
 	if _args.has("kurz"):
 		print("UNTERWASSER FERTIG fehler=%d" % _fails)
 		quit()

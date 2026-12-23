@@ -27,15 +27,18 @@ static func apply(f: HeightField, arrays: Array) -> Array:
 		return arrays
 	var verts: PackedVector3Array = arrays[0]
 	var side := roundi(sqrt(float(verts.size())))
-	var beds := _city_beds(f, verts)
+	# Beds on a grid one point wider than the tile: a point on the shared edge of two tiles
+	# sees the same neighbours in both, so their edges keep the same heights.
+	var beds := _city_beds(f, verts, side)
 	if beds.is_empty():
 		return arrays
 	var out_v := verts.duplicate()
 	var norms: PackedVector3Array = (arrays[1] as PackedVector3Array).duplicate()
 	for i: int in verts.size():
-		if not _all_wet(beds, i, side):
+		var c := (i / side + 1) * (side + 2) + i % side + 1
+		if not _all_wet(beds, c, side + 2):
 			continue
-		out_v[i].y = minf(verts[i].y, beds[i] - RESERVE)
+		out_v[i].y = minf(verts[i].y, beds[c] - RESERVE)
 		norms[i] = Vector3.UP
 	var out := arrays.duplicate()
 	out[0] = out_v
@@ -43,26 +46,30 @@ static func apply(f: HeightField, arrays: Array) -> Array:
 	return out
 
 
-## Bed height per point in city water (NAN elsewhere); empty if no point is in it.
-static func _city_beds(f: HeightField, verts: PackedVector3Array) -> PackedFloat32Array:
+## Bed height in city water (NAN elsewhere) on the tile grid widened by one point on every
+## side ((side + 2)² values); empty if no point is in it.
+static func _city_beds(f: HeightField, verts: PackedVector3Array, side: int) -> PackedFloat32Array:
+	var step := verts[1].x - verts[0].x
+	var w := side + 2
+	var corner := Vector2(verts[0].x - step, verts[0].z - step)
 	var pts := PackedVector2Array()
-	pts.resize(verts.size())
-	for i: int in verts.size():
-		pts[i] = Vector2(verts[i].x, verts[i].z)
+	pts.resize(w * w)
+	for i: int in pts.size():
+		pts[i] = corner + Vector2(i % w, i / w) * step
 	var s := WaterQuery.at_many(pts)
 	var beds := PackedFloat32Array()
-	beds.resize(verts.size())
+	beds.resize(pts.size())
 	var any := false
-	for i: int in verts.size():
-		var w := WaterSample.from_packed(s, i * WaterQuery.STRIDE)
-		var city := w.wet() and absf(w.level - WorldGround.Y_WATER) < 0.001
+	for i: int in pts.size():
+		var ws := WaterSample.from_packed(s, i * WaterQuery.STRIDE)
+		var city := ws.wet() and absf(ws.level - WorldGround.Y_WATER) < 0.001
 		city = city and not f.is_water_at(pts[i].x, pts[i].y)
-		beds[i] = w.bed if city else NAN
+		beds[i] = ws.bed if city else NAN
 		any = any or city
 	return beds if any else PackedFloat32Array()
 
 
-## Point [param i] and its four grid neighbours (inside the tile) all lie in city water.
+## Point [param i] and its four grid neighbours all lie in city water (grid [param side] wide).
 static func _all_wet(beds: PackedFloat32Array, i: int, side: int) -> bool:
 	if is_nan(beds[i]):
 		return false

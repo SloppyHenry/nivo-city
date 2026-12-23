@@ -11,6 +11,7 @@ const SHY := 2.5
 const SPECKS_FULL := 400
 const SPECKS_SIMPLE := 140
 
+const SPECK_SHADER: Shader = preload("res://src/world/terrain/water/underwater_speck.gdshader")
 var _specks: GPUParticles3D
 var _bubbles: GPUParticles3D
 var _fish: MultiMeshInstance3D
@@ -21,6 +22,11 @@ func _ready() -> void:
 	top_level = true
 	var full := UnderwaterHaze.full_quality()
 	_specks = _particles(SPECKS_FULL if full else SPECKS_SIMPLE, 0.012, 6.0, Vector3(8, 5, 8), 0.16)
+	var speck := ShaderMaterial.new()
+	speck.shader = SPECK_SHADER
+	speck.set_shader_parameter(&"color", Color(NeonPalette.WATER_SPARK, 0.16))
+	speck.render_priority = 127
+	(_specks.draw_pass_1 as QuadMesh).material = speck
 	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12), 0.6)
 	var pm := _bubbles.process_material as ParticleProcessMaterial
 	pm.gravity = Vector3(0.0, 1.4, 0.0)
