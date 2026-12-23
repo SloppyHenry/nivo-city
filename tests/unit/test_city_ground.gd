@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const TestFree := preload("res://tests/unit/test_free_streets.gd")
 ## Radius of one probe and most tufts in it.
 const REACH := 40.0
-const MOST := 4000
+const MOST := 10000
 
 
 func _cities() -> Dictionary:

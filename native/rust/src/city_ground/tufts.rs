@@ -7,12 +7,14 @@ use super::plan::{LAWN, Ring, WILD};
 use crate::plan_geo::{P, closest, dist, inside};
 
 /// Grid of the tufts (m); a meadow keeps only `MEADOW_KEEP` of 16 of them.
-pub const STEP: f32 = 1.0;
+pub const STEP: f32 = 0.75;
 const MEADOW_KEEP: u32 = 10;
 /// Cell of the index (m).
 const CELL: f32 = 16.0;
 /// Room between a tuft and a wall, kerb or paving (m).
 const MARGIN: f32 = 0.45;
+/// Bare ends of a green strip (m).
+const STRIP_END: f32 = 0.15;
 
 /// Mown grass in the city and tall grass in the country.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,7 +137,10 @@ impl Field {
         let ids = self.strip_cells.get(&cell(p))?;
         ids.iter().find_map(|&i| {
             let (a, b, half, lift) = self.strips[i as usize];
-            (dist(closest(p, a, b).0, p) < half - 0.3).then_some(lift)
+            let q = closest(p, a, b).0;
+            // Not past the ends: the heads of a median are square, the street begins there.
+            let within = dist(q, a) > STRIP_END && dist(q, b) > STRIP_END;
+            (within && dist(q, p) < half - 0.3).then_some(lift)
         })
     }
 
@@ -206,7 +211,7 @@ impl Field {
                 let r = ((h >> 24) & 63) as f32 / 63.0;
                 let q = ((h >> 18) & 31) as f32 / 31.0;
                 let (wide, tall) = match kind {
-                    Grass::Lawn => (0.9 + r * 0.35, 0.34 + q * 0.16),
+                    Grass::Lawn => (1.15 + r * 0.4, 0.34 + q * 0.16),
                     Grass::Meadow => {
                         let s = 0.9 + r * 0.65;
                         (s, s * (0.85 + q * 0.35))

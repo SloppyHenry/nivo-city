@@ -11,9 +11,11 @@ const ALBEDO_TEX := "res://assets/textures/grass/gras_gruen.png"
 const EMIT_TEX := "res://assets/textures/grass/gras_gruen_emit.png"
 
 ## Radius around the camera (m), recenter threshold (m) and instance cap (a full lawn).
-const RADIUS := 32.0
+const RADIUS := 26.0
 const RECENTER_M := 6.0
-const MAX_INSTANCES := 3300
+## A camera further above the ground (map editor) would see the round edge of the field.
+const HIGH := 16.0
+const MAX_INSTANCES := 3900
 ## Below this the ground is a river bank or sea floor.
 const MIN_GROUND_Y := -0.15
 ## Floats per instance in the buffer; the height stands at [constant Y_AT].
@@ -47,9 +49,8 @@ func grows_at(p: Vector2) -> bool:
 func _ready() -> void:
 	name = "GrassField"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visibility_range_end = RADIUS + 8.0
+	visibility_range_end = HIGH
 	visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))
 	_setup_mesh()
 
 
@@ -112,6 +113,10 @@ func _rebuild(center: Vector2) -> void:
 	multimesh.visible_instance_count = rows.size() / ROW
 	rows.resize(MAX_INSTANCES * ROW)
 	multimesh.buffer = rows
+	# The visibility range counts from the middle of this box, so it moves along.
+	var y := road.ground_at(center.x, center.y)
+	var middle := Vector3(center.x, 0.0 if is_nan(y) else y, center.y)
+	custom_aabb = AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
 
 
 ## [param rows] lifted onto the terrain, without the tufts in water.

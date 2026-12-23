@@ -11,6 +11,8 @@ fn rect(x: f32, z: f32, w: f32, d: f32) -> Vec<P> {
 #[test]
 fn high_rises_stand_on_paving_parks_on_grass() {
     assert_eq!(ground_of("TÜRMEVIERTEL", 0.0, 5000.0).base, SLABS);
+    let huge = ground_of("BAHNHOFSVIERTEL", 0.1, 500_000.0);
+    assert_eq!((huge.base, huge.around), (LAWN, SLABS));
     assert_eq!(ground_of("STADTPARK", 0.3, 90_000.0).base, LAWN);
     let homes = ground_of("SUEDSTADT", 0.2, 5000.0);
     assert_eq!((homes.base, homes.around), (LAWN, SLABS));

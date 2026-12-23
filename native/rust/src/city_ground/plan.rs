@@ -24,6 +24,9 @@ const DENSE: f32 = 0.2;
 /// Empty blocks above this area (m²) are open country, not a lawn.
 const LAWN_MAX: f32 = 40_000.0;
 
+/// Paving around the houses of a core block above `LAWN_MAX` (m); its empty middle stays green.
+const CORE_REACH: f32 = 20.0;
+
 /// Ground of one block.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ground {
@@ -50,6 +53,9 @@ pub fn ground_of(district: &str, share: f32, area: f32) -> Ground {
     };
     if PARKS.contains(&district) {
         return ground(LAWN, WILD, 0.0);
+    }
+    if CORE.contains(&district) && area > LAWN_MAX {
+        return ground(LAWN, SLABS, CORE_REACH);
     }
     if CORE.contains(&district) || share >= DENSE && district.is_empty() {
         return ground(SLABS, WILD, 0.0);
