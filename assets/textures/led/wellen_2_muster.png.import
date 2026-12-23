@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv76lshexsplx"
-path="res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.ctex"
+path.s3tc="res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.s3tc.ctex"
+path.etc2="res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/led/wellen_2_muster.png"
-dest_files=["res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.ctex"]
+dest_files=["res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.s3tc.ctex", "res://.godot/imported/wellen_2_muster.png-16703dc4996eb0ec07ff6452c8dc538a.etc2.ctex"]
 
 [params]
 

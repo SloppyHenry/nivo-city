@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1sjaem6t1qy5"
-path="res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.ctex"
+path.s3tc="res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.s3tc.ctex"
+path.etc2="res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/led/tunnel_1_grund.png"
-dest_files=["res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.ctex"]
+dest_files=["res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.s3tc.ctex", "res://.godot/imported/tunnel_1_grund.png-dd4970072a0388d354f2dbb1cc6015d3.etc2.ctex"]
 
 [params]
 

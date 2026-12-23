@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds1seaij8xthn"
-path="res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.ctex"
+path.s3tc="res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.s3tc.ctex"
+path.etc2="res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/led/skyline_1_grund.png"
-dest_files=["res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.ctex"]
+dest_files=["res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.s3tc.ctex", "res://.godot/imported/skyline_1_grund.png-e1fd2d2a5199b64c7d9d588534746a7f.etc2.ctex"]
 
 [params]
 
