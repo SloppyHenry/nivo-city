@@ -1,19 +1,19 @@
 extends SceneTree
-## Street lamps in the running game: one lamp of every type by day, at night and with snow,
-## near and from the street. Needs a window.
+## Street lamps in the running game by day, at night and with snow: a row of all four types
+## on open ground, below it two lamps of the street. Needs a window.
 ##   godot --path . --audio-driver Dummy --resolution 1280x720 \
 ##     --script tools/dev/start.gd -- res://tools/dev/bilder/laternen_shot.gd
 ## Result: `.tmp/shots/laternen_<name>.png` and "LATERNEN …" lines.
 
 const START := 300
-## Distance of the camera (m): close to the lantern and down the street.
-const NEAR := 5.0
-const FAR := 26.0
+## Distance of the camera to a lantern of the street (m).
+const NEAR := 4.5
 
 var _f := 0
 var _cam := Camera3D.new()
 var _city: Node
 var _host: Node
+var _row: StreetLamps
 
 
 func _initialize() -> void:
@@ -66,38 +66,57 @@ func _lamp(kind: int) -> int:
 	return found[found.size() / 2] if not found.is_empty() else -1
 
 
-## Four lamp types above, the same four from further away below.
+## The row of all four types above, a standard lamp and a box lamp of the street below.
 func _shoot(name: String) -> void:
-	var switch: Node = current_scene.get_node("PlayerModeSwitch")
-	var layout: Object = _city.get("lamps").get("layout")
-	var sheet := Image.create(1920, 1080, false, Image.FORMAT_RGBA8)
-	for kind: int in 4:
-		var i := _lamp(kind)
-		if i < 0:
-			print("LATERNEN Art %d kommt nicht vor" % kind)
-			continue
-		var foot: Vector3 = layout.get("positions")[i]
-		var facing: Vector3 = layout.get("facings")[i]
-		var side := facing.cross(Vector3.UP).normalized()
-		var stand := foot + facing * 3.0
-		switch.call("put", Vector2(stand.x, stand.z), 0.0, 0)
-		await create_timer(4.0).timeout
-		var light: Vector3 = StreetLampAssets.light_offsets(kind)[0]
-		var head: Vector3 = StreetLampAssets.glb_placement(foot, facing) * light
-		var views: Array[Vector3] = [
-			head + side * NEAR * 0.8 + facing * NEAR * 0.35 + Vector3.DOWN * 1.2,
-			foot + side * FAR * 0.9 + facing * FAR * 0.3 + Vector3.UP * 2.6
-		]
-		for v: int in 2:
-			var target := head if v == 0 else foot.lerp(head, 0.6)
-			_cam.look_at_from_position(views[v], target)
-			_cam.make_current()
-			for _n: int in 30:
-				await process_frame
-			var img := root.get_texture().get_image()
-			img.convert(Image.FORMAT_RGBA8)
-			img.resize(960, 540)
-			var part := Rect2i(240, 0, 480, 540)
-			sheet.blit_rect(img, part, Vector2i(kind * 480, v * 540))
+	var sheet := Image.create(1280, 1080, false, Image.FORMAT_RGBA8)
+	var row := await _go_to(LampLayout.Kind.DOUBLE)
+	var side := row[1].cross(Vector3.UP).normalized()
+	var center := row[0] - row[1] * 16.0 + Vector3.UP * 3.6
+	await _picture(sheet, center + side * 12.0, center, Rect2i(0, 0, 1280, 720), 0)
+	for k: int in 2:
+		var kind := LampLayout.Kind.STANDARD if k == 0 else LampLayout.Kind.BOX
+		var lamp := await _go_to(kind)
+		var head := lamp[0] + Vector3.UP * StreetLampAssets.light_offsets(kind)[0].y
+		var out := lamp[1].cross(Vector3.UP).normalized()
+		var eye := head + out * NEAR + lamp[1] * 1.5 + Vector3.DOWN * 1.4
+		await _picture(sheet, eye, head, Rect2i(320, 180, 640, 360), k + 1)
 	sheet.save_png("res://.tmp/shots/laternen_%s.png" % name)
 	print("LATERNEN Bild %s" % name)
+
+
+## Moves the player to a street lamp of [param kind]: its foot and its facing.
+func _go_to(kind: int) -> Array[Vector3]:
+	var layout: Object = _city.get("lamps").get("layout")
+	var i := _lamp(kind)
+	var foot: Vector3 = layout.get("positions")[i]
+	var facing: Vector3 = layout.get("facings")[i]
+	var stand := foot + facing * 3.0
+	current_scene.get_node("PlayerModeSwitch").call("put", Vector2(stand.x, stand.z), 0.0, 0)
+	if _row == null:
+		_row = _build_row(foot - facing * 25.0, facing)
+	await create_timer(4.0).timeout
+	return [foot, facing]
+
+
+## One lamp of every type in a row along [param facing], built like the lamps of the city.
+func _build_row(start: Vector3, facing: Vector3) -> StreetLamps:
+	var layout := LampLayout.new()
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		layout.add(start + facing * 6.0 * kind, facing, kind as LampLayout.Kind)
+	var row := StreetLamps.new()
+	_city.add_child(row)
+	row.build_layout(layout)
+	return row
+
+
+## Picture [param slot] of the sheet: 0 the wide one above, 1 and 2 the halves below.
+func _picture(sheet: Image, eye: Vector3, target: Vector3, part: Rect2i, slot: int) -> void:
+	_cam.look_at_from_position(eye, target)
+	_cam.make_current()
+	for _n: int in 30:
+		await process_frame
+	var img := root.get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	img.resize(1280, 720)
+	var at := Vector2i.ZERO if slot == 0 else Vector2i((slot - 1) * 640, 720)
+	sheet.blit_rect(img, part, at)

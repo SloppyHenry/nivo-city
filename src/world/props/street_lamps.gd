@@ -27,6 +27,9 @@ const CONE_TOP := 0.18
 ## clip to white. Godot's tonemap pushes them down; 7.5 appears white as in the
 ## reference and its glow also reaches 260 m as a light point.
 const HEAD_ENERGY: float = 7.5
+## Glow of the lanterns whose glass is seen from all sides (old lantern, box): it is far
+## larger than the glass under an arm and would drown its own frame at [constant HEAD_ENERGY].
+const LANTERN_ENERGY: float = 2.6
 ## Radius of the light spot on the ground as in the look reference: r = 3.
 const GROUND_RADIUS: float = 3.0
 ## Position of the ground spot: just above the sidewalk (curb height 0.18).
@@ -75,11 +78,12 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	budget.setup(sources.points, sources.colors, sources.heights)
 
 
-## Glow ShaderMaterial for the lamp heads; without blinking.
-func _head_material() -> ShaderMaterial:
+## Glow ShaderMaterial for the glass of lamp type [param kind]; without blinking.
+static func _head_material(kind: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
-	mat.set_shader_parameter(&"energy", HEAD_ENERGY)
+	var lantern := kind == LampLayout.Kind.OLD or kind == LampLayout.Kind.BOX
+	mat.set_shader_parameter(&"energy", LANTERN_ENERGY if lantern else HEAD_ENERGY)
 	mat.set_shader_parameter(&"cycle", HEAD_CYCLE)
 	mat.set_shader_parameter(&"on_time", HEAD_ON_TIME)
 	return mat
@@ -168,7 +172,6 @@ func _build_poles(layout: LampLayout) -> Node3D:
 func _build_heads(layout: LampLayout) -> Node3D:
 	var parent := Node3D.new()
 	parent.name = "Heads"
-	var material := _head_material()
 	for kind: int in StreetLampAssets.GLB_PATHS.size():
 		var transforms: Array[Transform3D] = []
 		var colors: Array[Color] = []
@@ -186,7 +189,7 @@ func _build_heads(layout: LampLayout) -> Node3D:
 			transforms,
 			colors,
 			QuarterBatchNode.EMPTY_CUSTOMS,
-			material,
+			_head_material(kind),
 			_spacing,
 			QuarterBatchNode.ROLE_GLOW
 		)
