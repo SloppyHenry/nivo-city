@@ -5,21 +5,30 @@
 //!
 //! Usage: `nivo-map-mcp [--maps-dir <dir>] [--game-dir <repo>]` (see `docs/tech/MAP_MCP.md`).
 
+mod brush;
 mod catalog;
+mod change;
 mod check;
+mod furniture;
+mod house_spot;
 mod levels;
 mod live;
 mod map;
+mod options;
 mod pack;
 mod place;
 mod preview;
+mod preview_ground;
 mod preview_streets;
 mod rpc;
 mod sculpt;
 mod session;
+mod shore;
 mod store;
 mod street_add;
+mod street_edit;
 mod street_line;
+mod street_round;
 mod street_snap;
 mod street_split;
 mod streets;
@@ -51,6 +60,22 @@ mod water {
     pub mod grid;
     pub mod lake;
     pub mod river;
+    pub mod works {
+        pub mod dam;
+        pub mod falls;
+    }
+}
+
+#[allow(dead_code, clippy::all)]
+#[path = "../../rust/src/map_edge"]
+mod map_edge {
+    pub mod shape;
+}
+
+#[allow(dead_code, clippy::all)]
+#[path = "../../rust/src/greenery"]
+mod greenery {
+    pub mod scatter;
 }
 
 #[allow(dead_code, unused_imports, clippy::all)]
@@ -119,6 +144,7 @@ fn main() {
         }
     };
     let mut server = session::Session::new(cfg);
+    server.live.beat();
     rpc::serve(
         &mut server,
         std::io::stdin().lock(),

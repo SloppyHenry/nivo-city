@@ -15,7 +15,8 @@ struct Editor {
     doc: Value,
     revision: i64,
     applied: Vec<Value>,
-    busy: usize,
+    refuse: Vec<&'static str>,
+    asked: Vec<Value>,
 }
 
 fn answer(e: &mut Editor, rq: &Value) -> Value {
@@ -27,16 +28,15 @@ fn answer(e: &mut Editor, rq: &Value) -> Value {
             v["doc"] = e.doc.clone();
             v
         }
-        "apply" if e.busy > 0 => {
-            e.busy -= 1;
-            json!({"ok": false, "error": "busy"})
-        }
+        "hello" => json!({"ok": true}),
+        "apply" if !e.refuse.is_empty() => json!({"ok": false, "error": e.refuse.remove(0)}),
         "apply" if rq["revision"] != json!(e.revision) => json!({"ok": false, "error": "changed"}),
         "apply" => {
             for (k, v) in rq["changes"].as_object().expect("changes") {
                 e.doc[k] = v.clone();
             }
             e.applied.push(rq["changes"].clone());
+            e.asked.push(rq.clone());
             e.revision += 1;
             ok(e)
         }
@@ -87,14 +87,20 @@ fn changes_go_to_the_open_editor() {
         json!("@editor")
     );
 
-    editor.lock().expect("lock").busy = 2;
+    editor.lock().expect("lock").refuse = vec!["busy", "paused", "busy"];
     let road = json!({"map": "@editor", "points": [[-150, 0], [150, 0]]});
     c.ok("street_add", road);
     {
         let e = editor.lock().expect("lock");
         let keys: Vec<&String> = e.applied[0].as_object().expect("object").keys().collect();
         assert_eq!(keys, ["knoten", "segmente"], "only what changed is sent");
+        assert_eq!(e.asked[0]["tool"], "street_add");
+        assert_eq!(e.asked[0]["at"], json!([0.0, 0.0]));
     }
+    editor.lock().expect("lock").refuse = vec!["stopped"];
+    let road = json!({"map": "@editor", "points": [[0, 40], [150, 40]]});
+    let stopped = c.err("street_add", road);
+    assert!(stopped.contains("stopped the building"), "{stopped}");
     // The player builds meanwhile: the next call sees it.
     {
         let mut e = editor.lock().expect("lock");

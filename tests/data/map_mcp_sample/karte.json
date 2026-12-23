@@ -858,99 +858,75 @@
 				"rot": -0.0
 			},
 			{
-				"key": "stadtbauten/gruenderzeit",
-				"x": -172.0,
-				"z": 170.97,
-				"rot": -0.0
+				"key": "altstadt/haus_durchfahrt",
+				"x": -179.5,
+				"z": 128.65,
+				"rot": 180.0
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": -181.0,
-				"z": 129.4,
-				"rot": 180.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": -174.5,
-				"z": 130.65,
-				"rot": 180.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -224.35,
-				"z": -123.0,
+				"x": -220.6,
+				"z": -135.0,
 				"rot": 270.0
 			},
 			{
-				"key": "altstadt/haus_buch",
-				"x": -221.47,
-				"z": -102.5,
+				"key": "altstadt/haus_hoch",
+				"x": -177.53,
+				"z": -117.5,
+				"rot": 90.0
+			},
+			{
+				"key": "haeuser/stadthaus_laden",
+				"x": -220.6,
+				"z": -34.5,
 				"rot": 270.0
 			},
 			{
 				"key": "stadtbauten/lagerhalle",
 				"x": -175.4,
-				"z": -110.0,
+				"z": -12.0,
 				"rot": 90.0
 			},
 			{
-				"key": "altstadt/haus_buch",
-				"x": -178.53,
-				"z": -92.5,
-				"rot": 90.0
+				"key": "industrie/containerstapel",
+				"x": -220.6,
+				"z": 68.87,
+				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_bar",
-				"x": -220.47,
-				"z": -35.5,
-				"rot": 270.0
+				"x": -179.53,
+				"z": 72.5,
+				"rot": 90.0
 			},
 			{
 				"key": "altstadt/haus_buch",
-				"x": -178.53,
-				"z": -20.5,
-				"rot": 90.0
+				"x": -84.5,
+				"z": -128.53,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_buch",
+				"x": -84.5,
+				"z": -171.47,
+				"rot": 180.0
 			},
 			{
 				"key": "oeffentlich/schule",
-				"x": -224.35,
-				"z": 77.0,
-				"rot": 270.0
+				"x": -73.0,
+				"z": -34.65,
+				"rot": -0.0
 			},
 			{
 				"key": "altstadt/haus_erker",
-				"x": -178.03,
-				"z": 74.0,
-				"rot": 90.0
+				"x": -84.0,
+				"z": -62.97,
+				"rot": 180.0
 			},
 			{
 				"key": "altstadt/haus_bar",
 				"x": -85.5,
-				"z": -129.53,
-				"rot": -0.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -73.0,
-				"z": -174.35,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": -83.5,
-				"z": -37.65,
-				"rot": -0.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -73.0,
-				"z": -65.35,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": -83.5,
-				"z": 62.35,
+				"z": 61.47,
 				"rot": -0.0
 			},
 			{
@@ -960,39 +936,39 @@
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_mansard",
-				"x": -72.0,
-				"z": 171.47,
+				"key": "haeuser/stadthaus_wohnen",
+				"x": -77.0,
+				"z": 170.6,
 				"rot": -0.0
 			},
 			{
-				"key": "hinterhoefe/hinterhaus",
-				"x": -82.75,
-				"z": 130.65,
+				"key": "haeuser/stadthaus_wohnen",
+				"x": -85.0,
+				"z": 129.4,
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_bar",
-				"x": -111.47,
-				"z": -131.5,
+				"key": "stadtbauten/lagerhalle",
+				"x": -115.6,
+				"z": -122.0,
 				"rot": 270.0
 			},
 			{
-				"key": "altstadt/haus_hoch",
-				"x": -86.53,
-				"z": -119.5,
+				"key": "haeuser/stadthaus_laden",
+				"x": -88.4,
+				"z": -116.5,
 				"rot": 90.0
 			},
 			{
-				"key": "hinterhoefe/garage_box",
-				"x": -110.35,
-				"z": -36.5,
+				"key": "altstadt/haus_baecker",
+				"x": -111.97,
+				"z": -35.0,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_durchfahrt",
 				"x": -87.65,
-				"z": -25.5,
+				"z": -17.5,
 				"rot": 90.0
 			},
 			{
@@ -1002,261 +978,285 @@
 				"rot": 270.0
 			},
 			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": -88.4,
-				"z": 73.0,
+				"key": "altstadt/haus_erker",
+				"x": -87.03,
+				"z": 72.0,
 				"rot": 90.0
+			},
+			{
+				"key": "haeuser/stadthaus_wohnen",
+				"x": 15.0,
+				"z": -129.4,
+				"rot": -0.0
 			},
 			{
 				"key": "altstadt/haus_hoch",
 				"x": 16.5,
-				"z": -127.53,
-				"rot": -0.0
+				"z": -172.47,
+				"rot": 180.0
 			},
 			{
 				"key": "altstadt/haus_fachwerk",
 				"x": 15.0,
-				"z": -170.47,
-				"rot": 180.0
+				"z": -38.53,
+				"rot": -0.0
 			},
 			{
 				"key": "stadtbauten/lagerhalle",
 				"x": 24.0,
-				"z": -34.4,
-				"rot": -0.0
+				"z": -65.6,
+				"rot": 180.0
 			},
 			{
 				"key": "industrie/containerstapel",
-				"x": 18.88,
-				"z": -61.6,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": 16.5,
-				"z": 62.35,
-				"rot": -0.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 24.25,
-				"z": 36.4,
-				"rot": 180.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": 13.5,
-				"z": 169.35,
-				"rot": -0.0
-			},
-			{
-				"key": "altstadt/haus_schmal",
-				"x": 14.5,
-				"z": 128.65,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_hoch",
-				"x": -13.47,
-				"z": -129.5,
-				"rot": 270.0
-			},
-			{
-				"key": "industrie/containerstapel",
-				"x": 11.6,
-				"z": -113.12,
-				"rot": 90.0
-			},
-			{
-				"key": "stadtbauten/gruenderzeit",
-				"x": -11.97,
-				"z": -29.0,
-				"rot": 270.0
-			},
-			{
-				"key": "hinterhoefe/hof",
-				"x": 15.1,
-				"z": -16.0,
-				"rot": 90.0
-			},
-			{
-				"key": "industrie/containerstapel",
-				"x": -11.6,
-				"z": 68.87,
-				"rot": 270.0
-			},
-			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": 11.6,
-				"z": 73.0,
-				"rot": 90.0
-			},
-			{
-				"key": "altstadt/haus_baecker",
-				"x": 115.0,
-				"z": -129.03,
-				"rot": -0.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 124.25,
-				"z": -172.6,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_hoch",
-				"x": 116.5,
-				"z": -36.53,
-				"rot": -0.0
-			},
-			{
-				"key": "altstadt/haus_schmal",
-				"x": 114.5,
-				"z": -62.35,
-				"rot": 180.0
-			},
-			{
-				"key": "haeuser/stadthaus_laden",
-				"x": 115.5,
+				"x": 18.87,
 				"z": 61.6,
 				"rot": -0.0
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 116.0,
-				"z": 37.03,
+				"key": "altstadt/haus_durchfahrt",
+				"x": 16.5,
+				"z": 37.65,
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_hoch",
-				"x": 116.5,
-				"z": 172.47,
+				"key": "industrie/portalkran",
+				"x": 24.25,
+				"z": 172.6,
 				"rot": -0.0
 			},
 			{
-				"key": "industrie/portalkran",
-				"x": 124.25,
-				"z": 127.4,
+				"key": "hinterhoefe/garage_box",
+				"x": 13.5,
+				"z": 130.65,
+				"rot": 180.0
+			},
+			{
+				"key": "hinterhoefe/hinterhaus",
+				"x": -10.35,
+				"z": -128.75,
+				"rot": 270.0
+			},
+			{
+				"key": "oeffentlich/schule",
+				"x": 15.35,
+				"z": -107.0,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_bar",
+				"x": -11.47,
+				"z": -35.5,
+				"rot": 270.0
+			},
+			{
+				"key": "altstadt/haus_fachwerk",
+				"x": 11.47,
+				"z": -29.0,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_hoch",
+				"x": -13.47,
+				"z": 66.5,
+				"rot": 270.0
+			},
+			{
+				"key": "stadtbauten/gruenderzeit",
+				"x": 11.97,
+				"z": 77.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hinterhoefe/hof",
+				"x": 120.0,
+				"z": -125.9,
+				"rot": -0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": 118.88,
+				"z": -170.6,
+				"rot": 180.0
+			},
+			{
+				"key": "stadtbauten/gruenderzeit",
+				"x": 121.0,
+				"z": -38.03,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 115.0,
+				"z": -61.97,
+				"rot": 180.0
+			},
+			{
+				"key": "altstadt/haus_durchfahrt",
+				"x": 116.5,
+				"z": 62.35,
+				"rot": -0.0
+			},
+			{
+				"key": "oeffentlich/kirche",
+				"x": 122.0,
+				"z": 28.28,
 				"rot": 180.0
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": 88.4,
-				"z": -131.0,
+				"x": 115.0,
+				"z": 170.6,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 115.0,
+				"z": 129.03,
+				"rot": 180.0
+			},
+			{
+				"key": "altstadt/haus_schmal",
+				"x": 87.65,
+				"z": -131.5,
 				"rot": 270.0
 			},
 			{
-				"key": "industrie/portalkran",
-				"x": 113.6,
-				"z": -109.75,
+				"key": "altstadt/haus_hoch",
+				"x": 113.47,
+				"z": -111.5,
 				"rot": 90.0
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 87.03,
-				"z": -34.0,
+				"key": "altstadt/haus_buch",
+				"x": 87.53,
+				"z": -34.5,
 				"rot": 270.0
 			},
 			{
-				"key": "hinterhoefe/hinterhaus",
-				"x": 110.35,
-				"z": -22.75,
+				"key": "oeffentlich/schule",
+				"x": 115.35,
+				"z": -15.0,
 				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 88.03,
+				"z": 65.0,
+				"rot": 270.0
 			},
 			{
 				"key": "haeuser/stadthaus_laden",
-				"x": 88.4,
-				"z": 65.5,
+				"x": 111.6,
+				"z": 73.5,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_mansard",
+				"x": 178.53,
+				"z": -130.0,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_bar",
-				"x": 111.47,
-				"z": 70.5,
+				"x": 220.47,
+				"z": -135.5,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_erker",
+				"x": 178.03,
+				"z": -34.0,
+				"rot": 270.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": 220.6,
+				"z": -31.12,
 				"rot": 90.0
 			},
 			{
 				"key": "haeuser/stadthaus_laden",
 				"x": 179.4,
-				"z": -130.5,
+				"z": 65.5,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_erker",
 				"x": 221.97,
-				"z": -134.0,
-				"rot": 90.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": 175.65,
-				"z": -23.0,
-				"rot": 270.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": 219.35,
-				"z": -36.5,
+				"z": 66.0,
 				"rot": 90.0
 			},
 			{
 				"key": "industrie/containerstapel",
-				"x": 179.4,
-				"z": 68.87,
+				"x": 88.4,
+				"z": 172.87,
 				"rot": 270.0
+			},
+			{
+				"key": "oeffentlich/schule",
+				"x": 115.35,
+				"z": 193.0,
+				"rot": 90.0
 			},
 			{
 				"key": "hinterhoefe/hinterhaus",
-				"x": 219.35,
-				"z": 67.25,
-				"rot": 90.0
-			},
-			{
-				"key": "altstadt/haus_bar",
-				"x": 88.53,
-				"z": 168.5,
-				"rot": 270.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 113.6,
-				"z": 192.25,
-				"rot": 90.0
-			},
-			{
-				"key": "oeffentlich/kirche",
-				"x": -49.09,
-				"z": 211.07,
+				"x": -57.55,
+				"z": 220.03,
 				"rot": 113.96
 			},
 			{
-				"key": "stadtbauten/lagerhalle",
-				"x": -84.0,
-				"z": 224.4,
+				"key": "altstadt/haus_bar",
+				"x": -60.48,
+				"z": 210.67,
+				"rot": 113.96
+			},
+			{
+				"key": "altstadt/haus_hoch",
+				"x": -79.01,
+				"z": 230.39,
 				"rot": 293.96
 			},
 			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": 261.33,
-				"z": 221.08,
+				"key": "altstadt/haus_fachwerk",
+				"x": -81.04,
+				"z": 220.9,
+				"rot": 293.96
+			},
+			{
+				"key": "industrie/portalkran",
+				"x": 257.86,
+				"z": 212.28,
 				"rot": 123.69
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 234.79,
-				"z": 225.56,
+				"key": "oeffentlich/kirche",
+				"x": 251.17,
+				"z": 187.6,
+				"rot": 123.69
+			},
+			{
+				"key": "altstadt/haus_buch",
+				"x": 235.48,
+				"z": 225.7,
 				"rot": 303.69
 			},
 			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": 120.44,
-				"z": 332.67,
+				"key": "oeffentlich/schule",
+				"x": 221.71,
+				"z": 210.24,
+				"rot": 303.69
+			},
+			{
+				"key": "altstadt/haus_erker",
+				"x": 120.3,
+				"z": 333.46,
 				"rot": 29.36
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": 112.62,
-				"z": 309.59,
+				"x": 114.36,
+				"z": 308.61,
 				"rot": 209.36
 			}
 		],

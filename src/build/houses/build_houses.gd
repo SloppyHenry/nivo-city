@@ -186,7 +186,8 @@ func restore(roads: BuildRoads, state: Dictionary) -> void:
 	if state.is_empty():
 		return
 	var current := MapState.capture(_map)
-	if current["nodes"] != state["nodes"] or current["segments"] != state["segments"]:
+	var same := func(key: String) -> bool: return current[key] == state.get(key, current[key])
+	if not (same.call("nodes") and same.call("segments") and same.call("plazas")):
 		roads.restore(state)
 	else:
 		MapState.restore(_map, state)
