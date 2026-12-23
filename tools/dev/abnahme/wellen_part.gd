@@ -1,6 +1,7 @@
 extends RefCounted
 ## Scenes of wellen_test.gd: pictures in the Neontal and on the editor test map, GPU time.
 
+const KREIS := preload("res://tools/dev/abnahme/wellen_kreis.gd")
 const SWIM: GDScript = preload("res://tools/dev/abnahme/schwimmen_part.gd")
 const WEATHER := "res://src/world/environment/weather_view.gd"
 const SHOTS := "res://.tmp/shots/wellen/%s.png"
@@ -162,6 +163,9 @@ static func editor(t: SceneTree) -> void:
 		await look(t, p + Vector3(0.8, 2.0, -5.0), p + Vector3(0, 0.4, 20.0), 1 if k == 0 else 12)
 		await t.call("shot", "sprung_%d" % k, k == 2 or k == 4 or k == 6)
 	await rain_basin(t, p)
+	m.call("put", Vector2(212, 26), PI, 1)
+	await t.call("frames", 40)
+	await KREIS.run(t)
 	await wall(t, m)
 	await fall_foot(t)
 
