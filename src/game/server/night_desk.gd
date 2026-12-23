@@ -85,9 +85,9 @@ static func leave(core: ServerCore, player_id: String) -> Array[Dictionary]:
 	return _tell(core) if _clear(core, player_id) else none
 
 
-## [param player] has bought something at a counter: everybody sees them drink.
-static func drinks(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
-	return _tell(core, player.id)
+## [param player] has ordered [param ware] at a counter: everybody sees them drink or eat.
+static func drinks(core: ServerCore, player: PlayerRecord, ware: String) -> Array[Dictionary]:
+	return _tell(core, player.id, ware)
 
 
 static func _clear(core: ServerCore, player_id: String) -> bool:
@@ -114,8 +114,8 @@ static func _free_stale(core: ServerCore, venue: NightVenues.Venue) -> void:
 			_clear(core, who)
 
 
-static func _tell(core: ServerCore, drinker := "") -> Array[Dictionary]:
+static func _tell(core: ServerCore, drinker := "", ware := "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for p: PlayerRecord in core.online():
-		out.append(NightMessage.state(p.id, taken(core).duplicate(true), drinker))
+		out.append(NightMessage.state(p.id, taken(core).duplicate(true), drinker, ware))
 	return out

@@ -4,14 +4,22 @@ extends RefCounted
 ## the clip, the part in the hand and the place, the same for the own figure and others.
 
 const DRINK := "trinken"
+## Drinking on a bar stool; other seats go on with their own clip.
+const STOOL := "barhocker"
+const STOOL_DRINK := "barhocker_trinken"
 
 var body: Avatar
 var venue: NightVenues.Venue
 ## Stand in [member venue]; -1 = only drinking where the figure is.
 var stand := -1
-## Server second at which a drink is finished.
+## Server second at which a figure that only drinks is done.
 var until := INF
+## What was ordered last, and the server second at which it is finished.
+var ware := ""
+var sip_until := 0.0
 var _clip := ""
+## Another order while the clip still runs.
+var _again := false
 var _on: AnimationPlayer
 var _hands := NightHands.new()
 
@@ -21,17 +29,35 @@ func update(seconds: float) -> void:
 	if not is_instance_valid(body) or body.player == null:
 		return
 	var clip := DRINK
-	var since := float(NightHands.entry(DRINK).get("dauer_s", 3.0)) - (until - seconds)
+	var since := length_of(DRINK) - (until - seconds)
 	if stand >= 0:
 		var act := venue.act(stand, seconds)
 		if act.size() < 2:
 			return
 		clip = NightVenues.clip_name(int(act[0]))
 		since = act[1]
+		if seconds < sip_until and str(venue.stands[stand]["art"]) == STOOL:
+			clip = STOOL_DRINK
+			since = length_of(clip) - (sip_until - seconds)
 		_pin()
-	if clip != _clip or _on != body.player:
+	if clip != _clip or _on != body.player or _again:
 		_start(clip, maxf(since, 0.0))
 	_hands.at(body.player.current_animation_position)
+
+
+## Drinks or eats [param what] from server second [param now] on.
+func sip(what: String, now: float) -> void:
+	ware = what
+	_again = true
+	if stand >= 0:
+		sip_until = now + length_of(STOOL_DRINK)
+	else:
+		until = now + length_of(DRINK)
+
+
+## Seconds [param clip] takes.
+static func length_of(clip: String) -> float:
+	return float(NightHands.entry(clip).get("dauer_s", 3.0))
 
 
 ## The figure stands freely again.
@@ -44,13 +70,14 @@ func release() -> void:
 
 func _start(clip: String, since: float) -> void:
 	_clip = clip
+	_again = false
 	_on = body.player
 	var in_lib := NightClips.ensure(_on, clip)
 	if in_lib == &"":
 		return
 	var length := _on.get_animation(in_lib).length
 	body.motion.hold(in_lib, fmod(since, length) if clip.ends_with("-loop") else since)
-	_hands.show_clip(body.skeleton, clip)
+	_hands.show_clip(body.skeleton, clip, ware if clip in [DRINK, STOOL_DRINK] else "")
 
 
 ## The body is exactly at the stand, wherever walls push the player's own position.

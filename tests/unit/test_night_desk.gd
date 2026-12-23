@@ -91,3 +91,36 @@ func test_players_play_the_clip_of_their_stand() -> void:
 	for clip: String in ["trinken", "barhocker_trinken", "dart_werfen"]:
 		var parts: Array = NightHands.entry(clip)["teile"]
 		assert_true(ResourceLoader.exists(NightHands.DIR + str(parts[0]["teil"]) + ".glb"), clip)
+
+
+func test_an_order_at_the_counter_is_drunk_at_once_and_everybody_sees_it() -> void:
+	var core := ServerCore.new()
+	core.wall_clock = func() -> int: return 1_800_000_000
+	for i: int in 2:
+		core.handle(GameMessage.hello(1 + i, ["anna", "ben"][i], ["Anna", "Ben"][i]))
+	var none: Array[GlbPlacement] = []
+	var map := ShopMap.of(PartyShip.with_ships(none))
+	ShopDesk.share(core, map)
+	core.clock.seconds = 150.0
+	var site: Dictionary = map.sites[0]
+	assert_eq(str(site["art"]), "club")
+	var anna := core.record("anna")
+	anna.position = Vector2(float(site["x"]), float(site["z"]))
+	anna.has_position = true
+	var before := JSON.stringify(anna.leben.get("inventar", []))
+	var cash := anna.wallet.cash
+	var out := core.handle(ShopMessage.buy(9, "anna", str(site["id"]), "bier", 1))
+	assert_eq(anna.wallet.cash, cash - 5)
+	assert_eq(JSON.stringify(anna.leben.get("inventar", [])), before, "nothing to carry")
+	var seen := out.filter(func(m: Dictionary) -> bool: return m["typ"] == NightMessage.NACHT_STAND)
+	assert_eq(seen.size(), 2)
+	for m: Dictionary in seen:
+		assert_eq([m["trinkt"], m["was"]], ["anna", "bier"])
+
+
+func test_the_bar_card_offers_only_what_is_consumed_there() -> void:
+	for kind: Dictionary in ShopRules.catalog():
+		if str(kind["id"]) in ShopSpot.COUNTERS:
+			assert_true((kind["sortiment"] as Array).size() >= 4)
+			for w: Dictionary in kind["sortiment"]:
+				assert_eq(str(w["art"]), "verzehr")

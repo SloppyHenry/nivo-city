@@ -5,7 +5,8 @@ extends RefCounted
 
 ## `platz` -1 leaves the own stand; with an empty `haus` it only asks for the state.
 const NACHT_NUTZEN := "nacht_nutzen"
-## `belegt`: {house id: {stand: player id}}; `trinkt`: the player who has just been served.
+## `belegt`: {house id: {stand: player id}}; `trinkt`: the player who has just been served,
+## `was`: with what (ware id).
 const NACHT_STAND := "nacht_stand"
 
 const REQUESTS: Array[String] = [NACHT_NUTZEN]
@@ -23,6 +24,7 @@ const FIELDS: Dictionary = {
 		"spieler_id": GameMessage.Kind.TEXT,
 		"belegt": GameMessage.Kind.MAP,
 		"trinkt": GameMessage.Kind.TEXT,
+		"was": GameMessage.Kind.TEXT,
 	},
 }
 
@@ -37,5 +39,7 @@ static func use(request_id: int, player_id: String, house: String, stand: int) -
 	}
 
 
-static func state(player_id: String, taken: Dictionary, drinks := "") -> Dictionary:
-	return {"typ": NACHT_STAND, "spieler_id": player_id, "belegt": taken, "trinkt": drinks}
+static func state(player_id: String, taken: Dictionary, drinks := "", ware := "") -> Dictionary:
+	return {
+		"typ": NACHT_STAND, "spieler_id": player_id, "belegt": taken, "trinkt": drinks, "was": ware
+	}

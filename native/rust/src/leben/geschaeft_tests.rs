@@ -43,7 +43,15 @@ fn the_catalog_is_complete_and_sane() {
         for w in &art.sortiment {
             assert!(w.preis > 0 && !w.name.is_empty() && w.max >= 1, "{}", w.id);
             assert!(
-                ["gegenstand", "kleidung", "friseur", "platte", "moebel"].contains(&w.art.as_str())
+                [
+                    "gegenstand",
+                    "verzehr",
+                    "kleidung",
+                    "friseur",
+                    "platte",
+                    "moebel"
+                ]
+                .contains(&w.art.as_str())
             );
             if w.art == "gegenstand" {
                 // The shop never pays back more than it takes.
@@ -292,7 +300,15 @@ fn pubs_have_counters_and_change_no_other_shop() {
     let bier = |l: &mut Leben, h: f64| geschaeft::kaufen(l, "bar", "bier", 1, 50, h, &figur());
     assert!(bier(&mut leben, 23.0).is_ok());
     assert!(bier(&mut leben, 9.0).is_err(), "closed in the morning");
-    assert_eq!(inventar::anzahl(&leben, "bier"), 1);
+    assert_eq!(inventar::anzahl(&leben, "bier"), 0, "drunk at once");
+    for art in ["bar", "club"] {
+        let karte = &geschaeft::art(art).unwrap().sortiment;
+        assert!(
+            karte
+                .iter()
+                .all(|w| w.art == "verzehr" && !w.name.is_empty())
+        );
+    }
 }
 
 #[test]

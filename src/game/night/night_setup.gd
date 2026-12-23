@@ -27,8 +27,16 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	use.modes = spot.modes
 	use.others = scene.get_node_or_null("RemotePlayers") as RemotePlayers
 	use.counter_far = spot.distance
-	spot.yields = use.wants_key
 	world.add_child(use)
+	var order := NightOrder.new()
+	order.name = "NachtKarte"
+	order.spot = spot
+	order.use = use
+	world.add_child(order)
+	world.get_node("Hud").add_child(order.card)
+	world.get_node("Hud").add_child(order.prompt)
+	client.taxi_answered.connect(order.take)
+	client.rejected.connect(order.refuse)
 	var music := NightMusic.new()
 	music.name = "NachtMusik"
 	music.life = life

@@ -8,18 +8,35 @@ const FILE := DIR + "befestigung.json"
 ## Beyond this distance (m) nobody sees what is in the hand.
 const SEEN_M := 30.0
 
+## What a ware of the counters looks like in the hand; the glass without an entry.
+const WARES: Dictionary = {
+	"cocktail": DIR + "hand_cocktail.glb",
+	"limo": DIR + "hand_flasche.glb",
+	"wasser": DIR + "hand_flasche.glb",
+	"pommes": "res://assets/models/waren/pommes.glb",
+	"currywurst": DIR + "hand_gabel.glb",
+}
+
 static var _data: Dictionary = {}
 
 var _clip := ""
+## Ware in the hand instead of the glass ([constant WARES]).
+var _ware := ""
 ## {node, from, to}: visible between these seconds of the clip.
 var _parts: Array[Dictionary] = []
 
 
-## Puts the parts of [param clip] into the hands of [param sk]; "" empties them.
-func show_clip(sk: Skeleton3D, clip: String) -> void:
-	if clip == _clip and (_parts.is_empty() or is_instance_valid(_parts[0]["node"])):
+## Puts the parts of [param clip] into the hands of [param sk]; "" empties them. With [param ware]
+## the hand holds that instead of the glass.
+func show_clip(sk: Skeleton3D, clip: String, ware := "") -> void:
+	if (
+		clip == _clip
+		and ware == _ware
+		and (_parts.is_empty() or is_instance_valid(_parts[0]["node"]))
+	):
 		return
 	_clip = clip
+	_ware = ware
 	for p: Dictionary in _parts:
 		if is_instance_valid(p["node"]):
 			(p["node"] as Node).queue_free()
@@ -46,7 +63,8 @@ static func entry(clip: String) -> Dictionary:
 
 
 func _attach(sk: Skeleton3D, part: Dictionary) -> void:
-	var packed := load(DIR + str(part["teil"]) + ".glb") as PackedScene
+	var file := DIR + str(part["teil"]) + ".glb"
+	var packed := load(WARES.get(_ware, file)) as PackedScene
 	if packed == null or sk.find_bone(str(part["knochen"])) < 0:
 		return
 	var hand := BoneAttachment3D.new()

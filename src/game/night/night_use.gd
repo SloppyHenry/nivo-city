@@ -104,8 +104,8 @@ func take(msg: Dictionary) -> void:
 		if _poses[who].stand >= 0 and not there.has(who):
 			_end(who)
 	var drinker := str(msg["trinkt"])
-	if not drinker.is_empty() and not there.has(drinker):
-		_drink(drinker)
+	if not drinker.is_empty():
+		_drink(drinker, str(msg["was"]))
 
 
 ## The stand meant from [param at]: near, free, for guests, and nobody there.
@@ -176,17 +176,14 @@ func _place(who: String, v: NightVenues.Venue, stand: int) -> void:
 	_poses[who] = pose
 
 
-func _drink(who: String) -> void:
+func _drink(who: String, ware: String) -> void:
 	var body := _body(who)
 	if body == null:
 		return
-	_end(who)
-	var pose := NightPose.new()
-	pose.body = body
-	pose.until = (
-		float(life.clock.call()) + float(NightHands.entry(NightPose.DRINK).get("dauer_s", 3.0))
-	)
-	_poses[who] = pose
+	if not _poses.has(who):
+		_poses[who] = NightPose.new()
+		_poses[who].body = body
+	_poses[who].sip(ware, life.clock.call())
 
 
 ## Ends what [param who] does; the own figure goes back [param home] to where it came from.

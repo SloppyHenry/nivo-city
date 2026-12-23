@@ -13,7 +13,7 @@ signal adoption_requested(shop_id: String)
 const REACH := 2.5
 ## Largest height difference (m) between the figure and a shop door it can use.
 const MAX_DY := 2.5
-## Shop kinds at the counter of a pub or club.
+## Shop kinds at the counter of a pub or club: no menu, but the bar card ([NightOrder]).
 const COUNTERS: PackedStringArray = ["bar", "club"]
 const NO_ADOPTION_TEXT := "Hier kann man bald Tiere adoptieren"
 ## Node of the pet panel in the HUD (pets package), opened by the adoption dock.
@@ -25,8 +25,6 @@ var modes: PlayerModeSwitch
 var hud: CanvasLayer
 var client: GameClient
 var sounds: ShopSounds
-## True while a seat right here takes the use key ([NightUse]).
-var yields: Callable = func() -> bool: return false
 var _site: Dictionary = {}
 var _prompt: ActionPrompt
 var _ui: ShopUi
@@ -56,10 +54,8 @@ func setup(
 
 
 func _prompt_verb() -> String:
-	if _ui != null or _furniture != null or _site.is_empty() or bool(yields.call()):
+	if _ui != null or _furniture != null or _site.is_empty() or not counter().is_empty():
 		return ""
-	if str(_site.get("art", "")) in COUNTERS:
-		return "Getränk bestellen"
 	return "Automat benutzen" if _is_vending() else "%s betreten" % _kind().get("name", "")
 
 
@@ -68,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui != null or _furniture != null or _site.is_empty() or bool(yields.call()):
+	if _ui != null or _furniture != null or _site.is_empty() or not counter().is_empty():
 		return
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
@@ -98,6 +94,22 @@ static func pick(sites: Array, at: Vector3) -> Dictionary:
 	return best
 
 
+## The counter of a pub or club in reach; {} if none.
+func counter() -> Dictionary:
+	return _site if str(_site.get("art", "")) in COUNTERS else {}
+
+
+## The kind [param id] with the server's prices.
+func priced(id: String) -> Dictionary:
+	var settings: Dictionary = client.state.life.get("laeden", {})
+	for k: Variant in ShopRules.catalog(
+		int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
+	):
+		if k is Dictionary and str(k["id"]) == id:
+			return k
+	return kinds.get(id, {})
+
+
 ## How far (m) the player is from the shop in reach; INF without one.
 func distance() -> float:
 	if _site.is_empty() or modes.avatar == null:
@@ -119,14 +131,11 @@ func _open() -> void:
 		return
 	# Prices and the switch as the server sets them (`leben.laeden`, [ShopSettings]).
 	var settings: Dictionary = client.state.life.get("laeden", {})
-	var percent := int(settings.get("preis_prozent", ShopRules.NORMAL_PERCENT))
 	var kind := _kind()
 	if str(kind["id"]) == ShopRules.FURNITURE:
 		_furniture = FurnitureCounter.open(self, settings)
 		return
-	for k: Variant in ShopRules.catalog(percent):
-		if k is Dictionary and str(k["id"]) == str(kind["id"]):
-			kind = k
+	kind = priced(str(kind["id"]))
 	_ui = ShopUi.new()
 	hud.add_child(_ui)
 	_ui.buy_requested.connect(_buy)

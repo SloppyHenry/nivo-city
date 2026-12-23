@@ -32,6 +32,10 @@ func start() -> void:
 			await _house(v, "%s_%d" % [label, roundi(v.at.x)])
 	if only.size() <= 1 or "abend" in only:
 		await _evening()
+	elif "karte" in only:
+		(get_tree().current_scene.get_node("Hud") as CanvasLayer).visible = true
+		_modes.avatar.camera.make_current()
+		await _order()
 	print("NACHT ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
@@ -155,10 +159,50 @@ func _evening() -> void:
 		_check(_use.escape_close(), art + ": Esc steht auf")
 		await _wait(0.6)
 		_check(not _use.is_seated() and _use.life.taken.is_empty(), art + ": wieder frei")
+	await _order()
+
+
+## At a counter: number keys order from the bar card, the figure eats or drinks at once.
+func _order() -> void:
+	_host.server_core().clock.seconds = LATE
+	var order := get_tree().current_scene.get_node("NachtKarte") as NightOrder
+	var bars: Array = order.spot.map.sites.filter(
+		func(s: Dictionary) -> bool: return str(s["art"]) == "bar"
+	)
+	var site: Dictionary = bars[0]
+	for v: NightVenues.Venue in _use.venues.list:
+		if v.at.distance_to(Vector2(float(site["x"]), float(site["z"]))) < v.reach:
+			await _enter(v)
+			_put(Vector3(float(site["x"]), float(site["y"]), float(site["z"])), v)
+	await _wait(0.6)
+	_modes.avatar.yaw += PI
+	_check(order.card.visible, "Karte an der Theke")
+	print("  F: Karte %s, Platz %s" % [order.prompt.showing(), _use.prompt.showing()])
+	_check(not (order.prompt.showing() and _use.prompt.showing()), "nur ein F-Hinweis")
+	await _shot("karte")
+	for k: int in order.card.goods.size():
+		var cash := _use.client.state.cash
+		var event := InputEventKey.new()
+		event.physical_keycode = (KEY_1 + k) as Key
+		event.pressed = true
+		Input.parse_input_event(event)
+		await _wait(1.3)
+		var ware: Dictionary = order.card.goods[k]
+		_check(_use.client.state.cash == cash - int(ware["preis"]), "%s bezahlt" % ware["name"])
+		await _shot("karte_" + str(ware["id"]))
+	# What is in the hand, seen from beside the figure.
 	var core := _host.server_core()
-	_host._hub.deliver(NightDesk.drinks(core, core.record(_use.client.state.player_id)))
-	await _wait(1.2)
-	await _shot("spieler_trinken")
+	var me := core.record(_use.client.state.player_id)
+	var av := _modes.avatar
+	av.yaw += PI
+	(get_tree().current_scene.get_node("Hud") as CanvasLayer).visible = false
+	for ware: String in ["bier", "cocktail", "limo", "pommes", "currywurst"]:
+		_host._hub.deliver(NightDesk.drinks(core, me, ware))
+		var way: Vector2 = av.forward()
+		var ahead := Vector3(way.x, 0.0, way.y) * 1.2 + Vector3(-way.y, 0.0, way.x) * 0.9
+		_look(av.position + ahead + Vector3.UP * 1.5, av.position + Vector3.UP * 1.25)
+		await _wait(1.4)
+		await _shot("hand_" + ware)
 
 
 func _free(art: String) -> Array:
@@ -229,6 +273,10 @@ func _boot() -> bool:
 		_host = w.get_node_or_null("GameHost") as GameHost
 		if _modes == null or _use == null or not _use.client.state.welcomed:
 			continue
+		# Its stand appears in front of the figure, here in the middle of a pub.
+		for n: Node in w.find_children("*", "", true, false):
+			if n is FriesGame3D:
+				n.process_mode = Node.PROCESS_MODE_DISABLED
 		if _modes.avatar == null:
 			_modes.put(_modes.spot(), 0.0, PlayerModeSwitch.Mode.FUSS)
 		return true
