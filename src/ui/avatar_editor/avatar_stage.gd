@@ -88,6 +88,7 @@ func ensure_built() -> void:
 	floor_mesh.material_override = mat
 	add_child(floor_mesh)
 	avatar = Avatar.new()
+	avatar.dive.always = true
 	add_child(avatar)
 	cam = AvatarCamera.new()
 	add_child(cam)

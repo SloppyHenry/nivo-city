@@ -2,6 +2,7 @@ class_name SwimMotion
 extends RefCounted
 ## Picks the water clip ([SwimClips]) of a figure from its posture, speed and depth: wading,
 ## crawling, treading water, diving, the ways down and up between them and pulling up an edge.
+## With lamp or scooter in the hands ([member AvatarMotion.water_tool]) their own clips.
 ## Used by the own figure and by the other players' figures.
 
 ## Speeds (m/s) the clips match at playback speed 1.
@@ -27,6 +28,7 @@ var clip := &""
 
 var _posture: int = AvatarSwim.Posture.DRY
 var _climbing := false
+var _tool := ""
 ## Seconds left of a clip that plays once.
 var _left := 0.0
 
@@ -37,6 +39,7 @@ func update(
 	motion: AvatarMotion, posture: int, speed: float, depth: float, climbing: bool, delta: float
 ) -> void:
 	_left = maxf(_left - delta, 0.0)
+	_tool = motion.water_tool if motion != null else ""
 	var before := clip
 	var ended := LENGTHS.has(before) and _left == 0.0
 	clip = _next(posture, speed, depth, climbing)
@@ -53,7 +56,7 @@ static func pace(of: StringName, speed: float) -> float:
 	match of:
 		SwimClips.CRAWL:
 			return clampf(speed / CRAWL_PACE, PACE_MIN, PACE_MAX)
-		SwimClips.DIVE:
+		SwimClips.DIVE, SwimClips.LAMP_DIVE:
 			return clampf(speed / DIVE_PACE, PACE_MIN, PACE_MAX)
 		SwimClips.WADE:
 			return clampf(speed / WADE_PACE, PACE_MIN, PACE_MAX)
@@ -70,14 +73,26 @@ func _next(posture: int, speed: float, depth: float, climbing: bool) -> StringNa
 		AvatarSwim.Posture.SWIM:
 			return _at_surface(speed)
 		AvatarSwim.Posture.DIVE:
-			return SwimClips.DOWN if _posture == AvatarSwim.Posture.SWIM else SwimClips.DIVE
+			return _under()
 		AvatarSwim.Posture.WADE:
 			if depth > WADE_FROM and speed > AvatarMotion.STILL:
 				return SwimClips.WADE
 	return &""
 
 
+## Diving; pulled by the scooter both hands stay on its grips, also on the way down and up.
+func _under() -> StringName:
+	if _tool == DiveGear.SCOOTER:
+		return SwimClips.SCOOTER_DIVE
+	if _posture == AvatarSwim.Posture.SWIM:
+		return SwimClips.DOWN
+	return SwimClips.LAMP_DIVE if _tool == DiveGear.LAMP else SwimClips.DIVE
+
+
 func _at_surface(speed: float) -> StringName:
+	if _tool == DiveGear.SCOOTER:
+		var least := TREAD_BELOW if clip == SwimClips.SCOOTER_SURFACE else CRAWL_FROM
+		return SwimClips.SCOOTER_SURFACE if speed > least else SwimClips.SCOOTER_IDLE
 	if _posture == AvatarSwim.Posture.DIVE:
 		return SwimClips.UP
 	var from := TREAD_BELOW if clip == SwimClips.CRAWL else CRAWL_FROM

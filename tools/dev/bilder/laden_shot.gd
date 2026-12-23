@@ -2,13 +2,20 @@ extends SceneTree
 ## Shops in a real single player game: walks to one shop of every kind, opens the menu with F,
 ## buys the first good with Enter and closes with Esc. Prints cash, inventory, collection and
 ## hair afterwards.
-##   godot --path . --resolution 1280x720 --script tools/dev/bilder/laden_shot.gd
+##   godot --path . --resolution 1280x720 --script tools/dev/bilder/laden_shot.gd [-- <kind>…]
 ## Dynamically typed: game classes only exist after the first frame.
 ## Images: user://laden_shot/*.png. End: "LADEN SHOT fertig".
 
 const SHOTS := "user://laden_shot/"
 const KINDS := [
-	"ramen", "lebensmittel", "kleidung", "schallplatten", "friseur", "tierbedarf", "automat"
+	"ramen",
+	"lebensmittel",
+	"kleidung",
+	"schallplatten",
+	"friseur",
+	"tierbedarf",
+	"tauchen",
+	"automat"
 ]
 
 var _client: Node = null
@@ -38,7 +45,8 @@ func _run() -> void:
 	var core: Variant = current_scene.get_node("GameHost").get(&"_core")
 	core.call(&"record", _client.state.player_id).get(&"wallet").call(&"book", 2000, "test", 0.0)
 	print("LADEN SHOT: %d Orte" % sites.size())
-	for kind: String in KINDS:
+	var only := OS.get_cmdline_user_args()
+	for kind: String in only if not only.is_empty() else KINDS:
 		var site := _first(sites, kind)
 		if site.is_empty():
 			print("LADEN SHOT FEHLER: keine Art ", kind)
@@ -58,6 +66,7 @@ func _run() -> void:
 	var plan: Variant = load("res://src/world/city/city_buildings.gd").call(
 		&"plan_all", load("res://src/world/maps/map_source.gd").get(&"LEGACY_PLAN")
 	)
+	plan = load("res://src/world/city/party_ship.gd").call(&"with_ships", plan)
 	var server_map: Variant = load("res://src/game/shops/shop_map.gd").call(&"of", plan)
 	var mine := _ids(_spot.map.sites)
 	var theirs := _ids(server_map.get(&"sites"))

@@ -172,7 +172,9 @@ static func _card_buttons(
 	row: HBoxContainer, ui: ShopUi, w: Dictionary, id: String, owned: bool, in_cart: int
 ) -> void:
 	if owned:
-		row.add_child(_mini_btn("Anziehen", false, ui.buy_single.bind(id)))
+		row.add_child(
+			_mini_btn("Ablegen" if ui.wears(w) else "Anziehen", false, ui.buy_single.bind(id))
+		)
 		return
 	if in_cart > 0:
 		row.add_child(_mini_btn("−", false, ui.add_to_cart.bind(id, -1)))
