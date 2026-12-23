@@ -7,6 +7,9 @@ extends RefCounted
 ## of the near plane's half height (shader alike).
 const BEND := 0.0
 const EDGE := 0.02
+## Within this distance of the surface the line lies on the horizon (eye height): so close the
+## drawn surface drops out of the picture and would leave a strip between horizon and line.
+const SNAP := 0.02
 ## The look switches on this far above the surface: the near plane cuts the line from here on.
 const REACH_ABOVE := 0.35
 ## Seconds to ease in when diving and out when coming up.
@@ -18,6 +21,11 @@ const EASE_OUT := 0.12
 ## half height [param half].
 static func height(level: float, side: float, half: float) -> float:
 	return level - BEND * half * (1.0 - 4.0 * side * side)
+
+
+## Level the line is drawn at for an eye at [param cam_y].
+static func snap(level: float, cam_y: float) -> float:
+	return cam_y if absf(cam_y - level) < SNAP else level
 
 
 ## How much of a near-plane point at [param y] lies under water (0 … 1).

@@ -105,3 +105,9 @@ func test_surface_drop_only_for_editor_water() -> void:
 	WaterQuery.use_city({"lakes": [{"polygon": [[0, 0], [10, 0], [10, 10]]}]}, 4.0)
 	assert_almost_eq(WaterQuery.surface_drop(), 0.0, 0.001, "city: drawn at its level")
 	WaterQuery.reset()
+
+
+func test_line_on_horizon_close_to_surface() -> void:
+	assert_eq(UnderwaterLine.snap(1.0, 1.01), 1.01, "+1 cm: on the eye")
+	assert_eq(UnderwaterLine.snap(1.0, 0.99), 0.99, "-1 cm: on the eye")
+	assert_eq(UnderwaterLine.snap(1.0, 1.05), 1.0, "+5 cm: at the surface")

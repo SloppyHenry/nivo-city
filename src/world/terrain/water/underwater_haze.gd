@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 	under = UnderwaterLine.ease(under, target, delta)
 	visible = under > 0.0
 	if visible:
-		_mat.set_shader_parameter(&"level", _level)
+		_mat.set_shader_parameter(&"level", UnderwaterLine.snap(_level, p.y))
 		_mat.set_shader_parameter(&"under", under)
 		_mat.set_shader_parameter(&"near_half", half)
 		_mat.set_shader_parameter(&"full", 1.0 if full_quality() else 0.0)

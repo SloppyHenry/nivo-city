@@ -107,7 +107,9 @@ void fragment() {
 		float wet = smoothstep(0.1, 0.6, below_top);
 		float lum = dot(scene, vec3(0.3, 0.5, 0.2));
 		float grain = 0.8 + 0.4 * uw_noise(p.xz * 0.6) + 0.08 * sin(p.x * 4.0 + uw_noise(p.xz) * 6.0);
-		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55);
+		// Blue-green things (water plants) keep their colour, the rest turns to silt.
+		float teal = smoothstep(1.3, 1.8, scene.b / (scene.r + 0.002));
+		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55 * (1.0 - 0.85 * teal));
 		float c = caustics(p.xz, TIME, full, below_top) * exp(-below_top * 0.3);
 		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet;
 		scene += window_tint.rgb * c * 0.03 * wet;
