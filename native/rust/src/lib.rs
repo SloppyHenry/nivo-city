@@ -37,6 +37,7 @@ mod namen;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;
 mod qr_code;
+mod show;
 mod sim;
 mod solid;
 mod street_clip;

@@ -43,7 +43,7 @@ static var _tube_materials: Dictionary[Color, StandardMaterial3D] = {}
 ## Lights of a house with the model data [param ex] and its [param rooms]; [] if it is no
 ## night life house or small enough for its own lamps.
 static func plan(ex: Dictionary, rooms: Array) -> Array[Dictionary]:
-	var hall := _hall(ex, rooms)
+	var hall := hall_box(ex, rooms)
 	if hall.size == Vector3.ZERO:
 		return []
 	if str(ex.get("nutzung", "")) != CLUB:
@@ -65,7 +65,7 @@ static func plan(ex: Dictionary, rooms: Array) -> Array[Dictionary]:
 ## Neon tubes on the walls of a club: {box, farbe}; [] elsewhere.
 static func tubes(ex: Dictionary, rooms: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var hall := _hall(ex, rooms)
+	var hall := hall_box(ex, rooms)
 	if hall.size == Vector3.ZERO or str(ex.get("nutzung", "")) != CLUB:
 		return out
 	var y := minf(TUBE_Y, hall.size.y - 0.9)
@@ -104,7 +104,7 @@ static func _tube_material(color: Color) -> StandardMaterial3D:
 
 
 ## Box of the largest guest room on the ground floor (floor to ceiling); empty without one.
-static func _hall(ex: Dictionary, rooms: Array) -> AABB:
+static func hall_box(ex: Dictionary, rooms: Array) -> AABB:
 	var best := AABB()
 	if not ex.has(FIELD):
 		return best

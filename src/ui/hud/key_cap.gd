@@ -62,7 +62,7 @@ static func cap_box(edge: Color, size := 7) -> StyleBoxFlat:
 	var box := NeonMenuStyle.box(
 		Color(NeonMenuColors.deep.lightened(0.05), 0.95),
 		Color(edge.lerp(NeonPalette.MOON, 0.35), 0.8),
-		maxi(2, size / 3),
+		clampi(size / 2, 3, 6),
 		0.0,
 		maxf(3.0, size * 0.5),
 		0.0

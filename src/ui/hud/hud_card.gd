@@ -112,7 +112,9 @@ func _sync() -> void:
 
 
 func _restyle() -> void:
-	HudParts.set_glass(self, HudLook.framed_of(Settings.data.display.hud_style), 6, PAD)
+	HudParts.set_glass(
+		self, HudLook.framed_of(Settings.data.display.hud_style), NeonMenuStyle.RADIUS_WINDOW, PAD
+	)
 
 
 func _on_settings_changed(section: StringName) -> void:

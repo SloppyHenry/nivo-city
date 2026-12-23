@@ -28,7 +28,7 @@ func _init(data: Dictionary) -> void:
 
 
 func _box(state: String, bg: Color, edge: Color) -> void:
-	var box := NeonMenuStyle.box(bg, edge, 3, 0.0, 5.0, 1.0)
+	var box := NeonMenuStyle.box(bg, edge, NeonMenuStyle.RADIUS_SMALL, 0.0, 5.0, 1.0)
 	box.content_margin_right = LICENSE_WIDTH + 8.0
 	add_theme_stylebox_override(state, box)
 
