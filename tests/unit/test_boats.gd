@@ -118,7 +118,8 @@ func test_editor_sets_a_berth_only_on_water() -> void:
 	var t := PlaceTool.new()
 	t.map = MapData.new()
 	t.kind = MapPlaces.BERTH
-	t.berth_at = _boat(Vector2.ZERO, 0.0).berth
+	var probe := _boat(Vector2.ZERO, 0.0)
+	t.berth_at = probe.berth
 	t.press(Vector2(0, 80))
 	assert_eq(t.map.places.size(), 0, "an Land abgelehnt")
 	t.press(Vector2(0, 19))

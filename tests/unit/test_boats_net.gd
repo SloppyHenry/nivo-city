@@ -9,6 +9,8 @@ var _frame: int = 1
 var _core: ServerCore
 var _hub: ServerHub
 var _links: Dictionary = {}
+## Server side of each link.
+var _ends: Dictionary[String, LocalLink] = {}
 var _got: Dictionary = {}
 
 
@@ -22,6 +24,7 @@ func before_each() -> void:
 	_core.boats.moor(PackedVector3Array([Vector3(0, 10, PI / 2), Vector3(30, 10, PI / 2)]))
 	_hub = ServerHub.new(_core)
 	_links = {}
+	_ends = {}
 	_got = {}
 
 
@@ -40,6 +43,7 @@ func _join(name: String) -> String:
 	var id := PlayerName.id_of(name)
 	var ends := LocalLink.pair(func() -> int: return _frame)
 	_links[id] = ends[0]
+	_ends[id] = ends[1]
 	_got[id] = []
 	ends[0].message_received.connect(func(m: Dictionary) -> void: _got[id].append(m))
 	_hub.add_guest(ends[1])
@@ -133,7 +137,7 @@ func test_getting_out_frees_the_boat_where_it_is() -> void:
 func test_lost_connection_frees_the_boat() -> void:
 	var a := _aboard("Anna", 0)
 	_move(a, Vector2(1, 8), BOOT)
-	(_links[a] as LocalLink).close("weg")
+	_ends[a].closed.emit("weg")
 	_step()
 	_step(0.1)
 	assert_eq(_core.boats.driven_by(a), -1)

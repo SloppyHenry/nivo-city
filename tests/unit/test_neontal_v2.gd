@@ -21,7 +21,7 @@ func _map() -> MapData:
 func test_v2_has_terrain_and_flat_core() -> void:
 	var m := _map()
 	assert_true(m != null, str(MapStore.last_errors))
-	assert_eq(m.version, 2)
+	assert_eq(m.version, 3, "Bootsliegeplätze")
 	var f := TerrainCodec.decode(m.terrain)
 	assert_true(f != null, "Gelände lesbar")
 	assert_almost_eq(f.height_at(0.0, 0.0), 0.0, 0.001, "Kern eben")

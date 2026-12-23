@@ -30,15 +30,28 @@ static func with_areas() -> MapData:
 
 func test_neontal_writes_byte_for_byte_as_before() -> void:
 	var raw := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join(MapData.FILE))
-	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
-	var d := MapCodec.to_dict(m)
-	assert_false(d.has("zonen") or d.has("orte") or d.has("starts"), "keine neuen Schlüssel")
-	assert_eq(int(d["version"]), 2)
-	var parsed: Variant = JSON.parse_string(raw)
+	var now := JSON.parse_string(raw) as Dictionary
+	assert_eq(now["braucht"], ["liegeplatz", "orte"], "nur die Bootsliegeplätze sind neu")
+	_writes_the_same(now, 3)
+	# The same map before it had berths: version 2 without the new keys.
+	var old := now.duplicate(true)
+	old.erase("orte")
+	old.erase("braucht")
+	old["version"] = 2.0
+	_writes_the_same(old, 2)
+
+
+## The writer gives back map [param stored] unchanged, as format version [param version].
+func _writes_the_same(stored: Dictionary, version: int) -> void:
+	assert_true(MapValidator.validate(stored).is_empty(), str(MapValidator.validate(stored)))
+	var d := MapCodec.to_dict(MapCodec.from_dict(stored))
+	assert_false(d.has("zonen") or d.has("starts"), "keine neuen Schlüssel")
+	assert_eq(d.has("orte"), stored.has("orte"))
+	assert_eq(int(d["version"]), version)
 	# The file predates stops; the writer has always added the empty list, nothing else.
 	assert_eq(d["haltepunkte"], [])
 	d.erase("haltepunkte")
-	assert_eq(JSON.stringify(d, "\t", false), JSON.stringify(parsed, "\t", false))
+	assert_eq(JSON.stringify(d, "\t", false), JSON.stringify(stored, "\t", false))
 
 
 func test_new_keys_round_trip_without_loss() -> void:
