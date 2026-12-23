@@ -26,6 +26,7 @@ mod json_check;
 mod junction_gate;
 mod landscape;
 mod leben;
+mod lizenzen;
 mod map_check;
 mod map_edge;
 mod mobil;
