@@ -98,8 +98,10 @@ static func _run(
 	t: SceneTree, boat: Node3D, v: float, secs: float, turn: float, name: String
 ) -> void:
 	var f: Node = t.call("field")
-	var dt := 1.0 / 60.0
-	for i: int in int(secs * 60.0):
+	# One field step per frame on a slow machine: the boat moves by a step, not a 60 Hz frame,
+	# so its speed in the field's time is the one it reports.
+	var dt := WaveField.STEP
+	for i: int in int(secs / dt):
 		_yaw += turn * dt
 		var dir := Vector2(sin(_yaw), cos(_yaw))
 		_at += dir * v * dt
