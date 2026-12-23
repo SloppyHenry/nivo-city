@@ -100,6 +100,15 @@ static func _circle(p: Vector2, r: float) -> Vector2:
 			ok = ok and w.wet() and w.level - w.bed > 1.0
 		if ok:
 			return c
+	# No circle: print where the deep water is, for the next try.
+	var rows := PackedStringArray()
+	for y: int in range(-20, 21, 4):
+		var row := ""
+		for x: int in range(-20, 21, 4):
+			var w := WaterQuery.at(Vector3(p.x + x, 0, p.y + y))
+			row += "#" if w.wet() and w.level - w.bed > 1.0 else ("~" if w.wet() else ".")
+		rows.append(row)
+	print("WELLEN BECKEN kein Kreis um %s: %s" % [p, " | ".join(rows)])
 	return p
 
 
