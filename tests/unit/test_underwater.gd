@@ -111,3 +111,40 @@ func test_line_on_horizon_close_to_surface() -> void:
 	assert_eq(UnderwaterLine.snap(1.0, 1.01), 1.01, "+1 cm: on the eye")
 	assert_eq(UnderwaterLine.snap(1.0, 0.99), 0.99, "-1 cm: on the eye")
 	assert_eq(UnderwaterLine.snap(1.0, 1.05), 1.0, "+5 cm: at the surface")
+
+
+func _city_tile(with_city: bool) -> Array:
+	WaterQuery.reset()
+	if with_city:
+		var lake := [[-30, -30], [30, -30], [30, 30], [-30, 30]]
+		WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
+	var f := HeightField.create(Rect2(-64, -64, 256, 256))
+	f.heights[0] = 0.5  # painted somewhere: the tile is drawn
+	var t := f.cell_of(0, 0) / HeightField.TILE
+	var raw := TerrainTileMesher.build(f, t, 1, f)
+	return [raw, TerrainCityWater.apply(f, raw)]
+
+
+func test_terrain_below_city_water_lies_under_the_bed() -> void:
+	var pair := _city_tile(true)
+	var before: PackedVector3Array = pair[0][0]
+	var after: PackedVector3Array = pair[1][0]
+	var mid := -1
+	var shore := -1
+	for i: int in before.size():
+		var p := Vector2(before[i].x, before[i].z)
+		if mid < 0 and p.length() < 6.0:
+			mid = i
+		if shore < 0 and absf(p.x) < 6.0 and p.y > 34.0 and p.y < 50.0:
+			shore = i
+	assert_true(mid >= 0 and shore >= 0, "points found")
+	var bed := WaterQuery.at(Vector2(after[mid].x, after[mid].z)).bed
+	assert_true(after[mid].y <= bed - 0.1, "middle of the lake under the bed y=%.2f" % after[mid].y)
+	assert_eq(after[shore], before[shore], "shore point unchanged")
+	WaterQuery.reset()
+
+
+func test_terrain_without_city_water_unchanged() -> void:
+	var pair := _city_tile(false)
+	assert_eq(pair[1], pair[0], "same arrays without city water")
+	WaterQuery.reset()

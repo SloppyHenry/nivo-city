@@ -92,6 +92,8 @@ func refresh_all() -> void:
 
 ## Every frame: apply the finished fine stage, start the next one.
 func process() -> void:
+	if TerrainCityWater.changed() and field != null:
+		refresh_all()
 	if _prep >= 0 and WorkerThreadPool.is_task_completed(_prep):
 		_start_tiles()
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
@@ -182,6 +184,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			tile_count = _tiles.size()
 		_cut.set_tile(t, PackedByteArray())
 		return
+	arrays = TerrainCityWater.apply(field, arrays)
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = arrays[0]

@@ -16,6 +16,7 @@ const CITY := {
 	"neontal_grund": [Vector3(10, -1.0, -515), Vector3(16, -2.6, -525)],
 	"neontal_ufermauer": [Vector3(-30, -1.2, -482), Vector3(-30, -1.0, -466)],
 	"neontal_pfeiler": [Vector3(222, -1.2, -506), Vector3(231, -1.0, -515)],
+	"neontal_ufer_oben": [Vector3(-30, 30.0, -520), Vector3(-30, 0.0, -478)],
 }
 const EDITOR := {
 	"editor_fluss": [Vector3(-250, -1.0, 0), Vector3(-240, -1.4, 12)],
@@ -72,7 +73,9 @@ func _run() -> void:
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	if _args.has("kurz"):
 		var few := {}
-		for v: String in ["editor_fluss", "neontal_nach_oben", "neontal_wasserlinie"]:
+		for v: String in [
+			"editor_fluss", "neontal_nach_oben", "neontal_wasserlinie", "neontal_ufer_oben"
+		]:
 			if views.has(v):
 				few[v] = views[v]
 		views = few
@@ -88,6 +91,7 @@ func _run() -> void:
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	await _debug_and_fish({} if _args.has("kurz") else views)
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
+	load("res://tools/dev/abnahme/unterwasser_gras.gd").call("report", root)
 	if _args.has("kurz"):
 		print("UNTERWASSER FERTIG fehler=%d" % _fails)
 		quit()

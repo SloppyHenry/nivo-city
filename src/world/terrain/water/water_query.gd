@@ -15,6 +15,8 @@ const CITY_LAKE_DEPTH := 4.0
 
 ## Bodies in the water (figures, cars, pets report themselves).
 static var bodies := WaterOccupants.new()
+## Counts up whenever the city water changes ([TerrainCityWater] builds its tiles again).
+static var city_version := 0
 ## Feet of the quay stairs of the editor waters ([method WorksModels.stairs_at]).
 static var stairs := PackedVector2Array()
 
@@ -92,6 +94,7 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 		for p: Array in lake["polygon"]:
 			poly.append(Vector2(float(p[0]), float(p[1])))
 		_city_lakes.append(poly)
+	city_version += 1
 	_push_city()
 
 
