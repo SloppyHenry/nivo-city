@@ -35,8 +35,14 @@ static func street_types() -> Array:
 			2,
 			"ja (HIGHWAY ohne Gehweg; Anbindung nur über RAMP wird noch nicht geprüft)"
 		),
-		_type("stadt_einspurig", "Stadtstraße einspurig", [c.GRID, c.COLLECTOR, c.LANE], 1, "ja"),
-		_type("stadt_mehrspurig", "Stadtstraße mehrspurig", [c.MAIN, c.BOULEVARD], 2, "ja"),
+		_type(
+			"stadt_einspurig",
+			"Stadtstraße einspurig",
+			[c.MAIN, c.GRID, c.COLLECTOR, c.LANE],
+			1,
+			"ja"
+		),
+		_type("stadt_mehrspurig", "Stadtstraße mehrspurig", [c.BOULEVARD], 2, "ja"),
 		_type("auffahrt", "Auffahrt", [c.RAMP], 1, "ja"),
 		_type(
 			"einbahn",

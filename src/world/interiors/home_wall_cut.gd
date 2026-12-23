@@ -14,14 +14,17 @@ const INNER_REACH := 0.2
 const NEON_PREFIX := "vx_neon"
 
 
-## [param side]: -1/0/+1 per room axis (x, z) towards the camera; [param half]: half room size.
-static func apply(room: InteriorRoom, side: Vector2, half: Vector2, on: bool) -> void:
+## [param side]: -1/0/+1 per room axis (x, z) towards the camera; [param half]: half room size;
+## [param frame]: node at the room centre (default the room; a bought apartment has its own).
+static func apply(
+	room: InteriorRoom, side: Vector2, half: Vector2, on: bool, frame: Node3D = null
+) -> void:
 	if room == null or room.floor_node() == null:
 		return
-	var inv := room.global_transform.affine_inverse()
+	var inv := (frame if frame != null else room as Node3D).global_transform.affine_inverse()
 	var cut_half := Vector2(maxf(half.x - MARGIN, 0.0), maxf(half.y - MARGIN, 0.0))
-	var inner := room.floor_node().get_node_or_null("Einrichtung")
-	for sm: ShaderMaterial in _materials(room.floor_node()):
+	var inner := HomeFurnishing.holder_of(room)
+	for sm: ShaderMaterial in _materials(room):
 		sm.set_shader_parameter("auto_cut", on and side != Vector2.ZERO)
 		sm.set_shader_parameter("room_inv", Projection(inv))
 		sm.set_shader_parameter("cut_side", side)
@@ -86,7 +89,7 @@ static func _materials(root: Node) -> Array[ShaderMaterial]:
 
 ## Hides pieces on the cut walls (and shows those of the others again).
 static func _wall_pieces(room: InteriorRoom, side: Vector2) -> void:
-	var holder := room.floor_node().get_node_or_null("Einrichtung")
+	var holder := HomeFurnishing.holder_of(room)
 	if holder == null:
 		return
 	var hidden: Array[String] = []

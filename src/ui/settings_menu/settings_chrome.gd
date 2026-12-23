@@ -4,15 +4,17 @@ extends RefCounted
 ## row, comparison pictures with info box and the footer buttons.
 
 ## Icon per tab (same order as the TabContainer's children).
-const TAB_ICONS: Array[StringName] = [&"monitor", &"video", &"speaker", &"keyboard", &"phone"]
+const TAB_ICONS: Array[StringName] = [
+	&"monitor", &"video", &"speaker", &"keyboard", &"phone", &"info"
+]
 
 
-## Gear, title and an "×" on the right; returns the close button.
-static func header(parent: Control, title: String) -> Button:
+## Icon, title and an "×" on the right; returns the close button.
+static func header(parent: Control, title: String, icon: StringName = &"gear") -> Button:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	parent.add_child(row)
-	var gear := NeonMenuIcon.new(&"gear", NeonMenuStyle.heading_color, 13.0, 1.3)
+	var gear := NeonMenuIcon.new(icon, NeonMenuStyle.heading_color, 13.0, 1.3)
 	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(gear)
 	var l := Label.new()
