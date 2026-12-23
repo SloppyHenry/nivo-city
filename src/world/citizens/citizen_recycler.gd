@@ -16,6 +16,14 @@ const KEEP_M := 140.0
 ## Ring of the new start nodes (m).
 const RING_MIN := 45.0
 const RING_MAX := 110.0
+## The same around a guest (dedicated server): their view is not known, so people appear only
+## where they are too small to notice.
+const GUEST_RING := Vector2(80.0, 135.0)
+## Open venues this near (m) are kept supplied with people in front, at most so many
+## venues per check; nearer than [constant BESIDE_M] nobody is put there directly, seen or not.
+const VENUES_M := 80.0
+const VENUES := 2
+const BESIDE_M := 15.0
 ## The budget of the crowd sim is meant for this many people; fewer (density setting)
 ## scale it down.
 const BUDGET_PEOPLE := 320
@@ -40,6 +48,8 @@ var camera: Camera3D = null
 var sight: SightBlockers = null
 var _wait := 0.0
 var _last := Vector3.INF
+## The guest whose surroundings are looked at next.
+var _guest := 0
 
 
 ## One frame; [param origin]: camera position. Returns the number of leaders brought in
@@ -62,6 +72,7 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
 	if b.y > b.x + leeway:
 		return -_park(s, origin, b.y - b.x)
+	_supply_venues(s, _hidden(graph, origin, ring_nodes(graph, at)), origin)
 	if b.y >= b.x - leeway:
 		return 0
 	var spots := _hidden(graph, origin, ring_nodes(graph, at, dir))
@@ -70,6 +81,38 @@ func process(s: CitizenSpawner, graph: SidewalkGraph, origin: Vector3, delta: fl
 	if spots.is_empty():
 		return 0
 	return _bring(s, spots, origin, b.x - b.y)
+
+
+## The dedicated server's share: people far from all guests appear around one guest after
+## the other where too few are. Nobody is parked (far from everybody they sleep anyway).
+func process_guests(s: CitizenSpawner, graph: SidewalkGraph) -> int:
+	if s.crowd == null or graph == null or s.extra_origins.is_empty():
+		return 0
+	_guest = (_guest + 1) % s.extra_origins.size()
+	var origin := s.extra_origins[_guest]
+	var at := Vector2(origin.x, origin.z)
+	var spots := guest_nodes(graph, at, s.extra_origins)
+	var b: Vector2i = s.crowd.call(&"budget", at, KEEP_M)
+	b.x = roundi(b.x * minf(1.0, s.citizens.size() / float(BUDGET_PEOPLE)))
+	var leeway := maxi(SLACK_MIN, roundi(b.x * SLACK))
+	if b.y <= b.x + leeway:
+		_supply_venues(s, spots, origin)
+	if b.y >= b.x - leeway:
+		return 0
+	return 0 if spots.is_empty() else _bring(s, spots, origin, b.x - b.y)
+
+
+## Sidewalk nodes in the ring around the guest at [param at], not too near any of [param all].
+static func guest_nodes(graph: SidewalkGraph, at: Vector2, all: Array[Vector3]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i: int in graph.nodes.size():
+		var p := graph.nodes[i]
+		if p.distance_to(at) > GUEST_RING.y:
+			continue
+		var near := func(o: Vector3) -> bool: return Vector2(o.x, o.z).distance_to(p) < GUEST_RING.x
+		if not all.any(near):
+			out.append(i)
+	return out
 
 
 ## Indices of the sidewalk nodes in the ring around [param at]; with [param dir] only ahead.
@@ -148,6 +191,42 @@ func _park(s: CitizenSpawner, origin: Vector3, excess: int) -> int:
 ## Brings up to [param need] people onto the [param spots]: parked ones first, then the
 ## farthest away.
 func _bring(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3, need: int) -> int:
+	var moved := 0
+	for i: int in _spare(s, origin):
+		if moved >= mini(BATCH, need):
+			break
+		var start: int = s.crowd.call(&"pick_spot", spots)
+		if bool(s.crowd.call(&"relocate", i, start)):
+			_snap(s, i)
+			moved += 1
+	return moved
+
+
+## Puts people in front of the open venues around [param origin] that are short of them:
+## at once where nobody looks, otherwise out of the door or from one of the [param spots].
+func _supply_venues(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3) -> void:
+	var at := Vector2(origin.x, origin.z)
+	var short: PackedFloat32Array = s.crowd.call(&"short_venues", at, VENUES_M)
+	if short.is_empty() or spots.is_empty():
+		return
+	var spare := _spare(s, origin)
+	var supplied := 0
+	for v: int in short.size() / 3:
+		if supplied >= VENUES:
+			break
+		var spot := Vector2(short[v * 3 + 1], short[v * 3 + 2])
+		var seen := camera == null or spot.distance_to(at) < BESIDE_M or sees(spot)
+		var from: int = s.crowd.call(&"pick_spot", spots)
+		for k: int in spare.size():  # residents and people on a crossing refuse
+			if bool(s.crowd.call(&"bring_guest", spare[k], int(short[v * 3]), from, seen)):
+				_snap(s, spare[k])
+				spare.remove_at(k)
+				supplied += 1
+				break
+
+
+## Leaders to bring in: the parked ones first, then the farthest away.
+func _spare(s: CitizenSpawner, origin: Vector3) -> PackedInt32Array:
 	var flags: PackedByteArray = s.crowd.call(&"parked")
 	var spare: Array[Vector2] = []  # (rank, index); parked rank above every distance
 	for i: int in s.citizens.size():
@@ -161,16 +240,10 @@ func _bring(s: CitizenSpawner, spots: PackedInt32Array, origin: Vector3, need: i
 		if d > KEEP_M:
 			spare.append(Vector2(d, i))
 	spare.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
-	var moved := 0
+	var out := PackedInt32Array()
 	for e: Vector2 in spare:
-		if moved >= mini(BATCH, need):
-			break
-		var i := int(e.y)
-		var start: int = s.crowd.call(&"pick_spot", spots)
-		if bool(s.crowd.call(&"relocate", i, start)):
-			_snap(s, i)
-			moved += 1
-	return moved
+		out.append(int(e.y))
+	return out
 
 
 ## Near a guest (multiplayer): people there stay, the guest sees them.

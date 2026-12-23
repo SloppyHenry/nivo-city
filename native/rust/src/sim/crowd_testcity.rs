@@ -50,6 +50,31 @@ pub fn city(people: usize, hours: f32, seed: u64) -> Crowd {
     c
 }
 
+/// As the game does around the player: one venue short of people gets somebody.
+pub fn supply(c: &mut Crowd, k: usize) {
+    let short = c.short_venues([0.0, 0.0], 500.0);
+    if short.is_empty() {
+        return;
+    }
+    let venue = short[k / 10 % short.len()];
+    let free = |w: &super::crowd_person::Walker| w.visit.is_none() && w.stop.is_none();
+    let people = c.walkers.len();
+    let i = (0..people)
+        .map(|j| (j + k * 7) % people)
+        .find(|&j| free(&c.walkers[j]) && c.walkers[j].resident.is_none());
+    if let Some(i) = i {
+        // From out of sight, as far as in the game.
+        let at = c.places.list[venue].spot;
+        let far = |n: &[f32; 2]| (45.0..110.0).contains(&(n[0] - at[0]).hypot(n[1] - at[1]));
+        let ring: Vec<usize> = (0..c.graph.nodes.len())
+            .filter(|&n| far(&c.graph.nodes[n]))
+            .collect();
+        if !ring.is_empty() {
+            c.bring_guest(i, venue, ring[k * 13 % ring.len()] as i32, true);
+        }
+    }
+}
+
 /// Advances the light clocks by `dt`.
 pub fn tick_lights(c: &mut Crowd, dt: f64) {
     let t = c.lights.timing;
@@ -166,6 +191,8 @@ fn furniture() -> (Vec<String>, Vec<f32>, Vec<[f32; 2]>) {
                         let z = c[1] + side * CORNER;
                         let name = if gx == 1 && gz == 1 && t == 0.5 && side > 0.0 {
                             "imbiss/pommesbude_aussen"
+                        } else if gx == 1 && gz == 2 && t == 0.5 && side > 0.0 {
+                            "vergnuegen/nachtclub"
                         } else {
                             HOUSES[n % HOUSES.len()]
                         };

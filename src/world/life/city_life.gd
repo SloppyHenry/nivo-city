@@ -25,6 +25,7 @@ var posts := PackedVector2Array()
 ## Kept-free zones in front of entrances (trees and furniture stay out).
 var _doors: DoorClearance = DoorClearance.new()
 var citizens: CitizenSpawner = null
+var people_clock: Callable  # game clock (s) the people live by
 ## Building footprints (also rotated ones) for the collision of player car and figure.
 var walls := FootprintGrid.new()
 ## Everything solid (figure, car, people); null without the Rust library.
@@ -82,7 +83,7 @@ func build(
 	furniture_plan = furniture
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	var places := CityPlaces.collect(_with_kit(buildings), furniture)
-	walks = GraphSidewalks.build(graph, traffic_layout)
+	walks = GraphSidewalks.build(graph, traffic_layout, solids)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
 	if defer_traffic:
@@ -126,9 +127,9 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	rng.seed = SEED
 	_spread_rng = rng
 	_build_traffic_lights(graph, plan)
-	walks = GraphSidewalks.build(graph, traffic_layout)
-	controller.crosswalks = walks.crosswalks
 	CitySolids.refresh(self, null, graph, plan)
+	walks = GraphSidewalks.build(graph, traffic_layout, solids)
+	controller.crosswalks = walks.crosswalks
 	_build_vehicles(graph, plan, rng)
 
 
@@ -247,6 +248,7 @@ func _build_citizens(
 	citizens.place_data = places[1]
 	citizens.sight = places[2]
 	citizens.bodiless = server
+	citizens.clock = people_clock
 	citizens.name = "Citizens"
 	add_child(citizens)
 	var count := CitizenSpawner.target_count(

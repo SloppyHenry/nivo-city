@@ -5,6 +5,9 @@
 
 use godot::builtin::Vector2;
 
+use super::driver::Driver;
+use super::lanes::LaneNet;
+use super::swerve::local;
 use crate::car_gaps::gap;
 
 /// Half the width of the corridor ahead (m) in which a person stops the car: half a car,
@@ -43,6 +46,71 @@ pub fn gaps(
             }
         }
     }
+}
+
+/// Half the width of a car (m): whoever is within it and between the bumpers lies under or
+/// stands at the car, which then does not move on.
+const HALF_CAR: f32 = 1.0;
+/// Step (m) of the look along the lane, and half the width (m) a car needs there.
+const STEP: f32 = 1.0;
+const LANE_WIDTH: f32 = 1.4;
+
+/// Lowers `gaps` to people the straight look ahead misses: under the car already, or on the
+/// way it takes around a curve or a corner.
+pub fn on_the_way(
+    drivers: &[Driver],
+    net: &LaneNet,
+    pos: &[[f32; 2]],
+    head: &[[f32; 2]],
+    people: &[[f32; 2]],
+    gaps: &mut [f32],
+) {
+    for (i, d) in drivers.iter().enumerate().take(gaps.len()) {
+        let near: Vec<[f32; 2]> = (people.iter().copied())
+            .filter(|p| (p[0] - pos[i][0]).hypot(p[1] - pos[i][1]) < PERSON_RANGE)
+            .collect();
+        if near.is_empty() {
+            continue;
+        }
+        let half = 0.5 * d.length as f32;
+        let under = near.iter().any(|&p| {
+            let (ahead, side) = local(pos[i], head[i], p);
+            (-half..=0.0).contains(&ahead) && side.abs() < HALF_CAR
+        });
+        if under {
+            gaps[i] = gaps[i].min(-half);
+        } else if let Some(way) = along(d, net, &near) {
+            gaps[i] = gaps[i].min(way - half - PERSON_ROOM);
+        }
+    }
+}
+
+/// Metres along the lane (and the next one) of `d` to the first of `people` on it.
+fn along(d: &Driver, net: &LaneNet, people: &[[f32; 2]]) -> Option<f32> {
+    let length = net.pieces[d.piece as usize].length as f64;
+    (1..=(PERSON_RANGE / STEP) as usize)
+        .map(|k| k as f32 * STEP)
+        .find(|&way| {
+            let s = d.s + way as f64;
+            let (piece, s) = match s < length {
+                true => (d.piece, s),
+                false => (d.next_piece, s - length),
+            };
+            if piece < 0 || s > net.pieces[piece as usize].length as f64 {
+                return false;
+            }
+            let (c, h) = (
+                net.point_at(piece as usize, s),
+                net.heading_at(piece as usize, s),
+            );
+            // Beside the lane centre as the car drives now.
+            let n = d.nudge as f32;
+            let at = [c[0] - h[1] * n, c[2] + h[0] * n];
+            people.iter().any(|&p| {
+                let (ahead, side) = local(at, h, p);
+                ahead.abs() <= STEP && side.abs() < LANE_WIDTH
+            })
+        })
 }
 
 /// Pose per car for the people: x, z, yaw (0 faces +z), velocity x, z; wrecks lie still.

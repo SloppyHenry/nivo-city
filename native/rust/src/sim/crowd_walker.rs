@@ -27,6 +27,9 @@ pub(super) struct Ctx<'a> {
     pub(super) pull: &'a [f32],
 }
 
+/// Groups on one crossing at a time.
+const MOST_CROSSING: usize = 4;
+
 impl Walker {
     pub(super) fn choose_next(&mut self, c: &mut Ctx) {
         let next = self.next_on_route(c).unwrap_or_else(|| {
@@ -209,6 +212,9 @@ impl Walker {
             return;
         }
         // Stepping off soon: cars already see someone at the crossing.
+        if !claimed && c.cw.occupants[k].len() >= MOST_CROSSING {
+            return; // the others first, or both sides meet in one bunch in the middle
+        }
         c.cw.occupants[k].insert(self.id);
         self.pause_left -= delta;
         if self.pause_left <= 0.0 {

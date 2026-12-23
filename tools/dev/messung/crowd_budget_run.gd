@@ -4,6 +4,8 @@ extends RefCounted
 ## busiest spot (people out and about, parked, lingering at doorsteps, fullest patch).
 ## Started by crowd_budget.gd (loaded at run time, so the autoloads exist).
 
+## The quarter with the most pubs on the default map.
+const PUBS := Vector2(-300.0, 50.0)
 const DT := 0.1
 const PEOPLE := 320
 const KEEP := 140.0
@@ -32,8 +34,7 @@ func run(root: Window) -> void:
 	s.spawn(PEOPLE, graph, controller, rng)
 	var crowd: RefCounted = s.crowd
 	var stats: PackedInt32Array = crowd.call(&"place_stats")
-	var kinds := stats.size() / 2
-	print("Orte: Gebäude %d, Eingänge %d" % [stats[kinds - 2], stats[kinds - 1]])
+	print("Orte: Gebäude %d, Eingänge %d" % [stats[14], stats[15]])
 	var best := _survey(crowd, graph)
 	crowd.call(&"set_hours", hours)
 	var at: Vector2 = graph.nodes[best]
@@ -60,6 +61,11 @@ func _survey(crowd: RefCounted, graph: SidewalkGraph) -> int:
 				top = b.x
 				best = n
 		print("Budget %2.0f Uhr: %s" % [h, row])
+	var night := []
+	for h: float in [14.0, 21.0, 23.0, 1.0, 4.0]:
+		crowd.call(&"set_hours", h)
+		night.append((crowd.call(&"budget", PUBS, KEEP) as Vector2i).x)
+	print("Kneipenviertel 14, 21, 23, 1, 4 Uhr: %s" % [night])
 	return best
 
 

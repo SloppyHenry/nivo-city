@@ -56,6 +56,8 @@ const MAX_THROW: f32 = 10.0;
 /// A landing faster than this (m/s down) bounces once, keeping this share.
 const BOUNCE_FROM: f32 = 3.5;
 const BOUNCE_KEEP: f32 = 0.3;
+/// Length of someone lying flat, feet to head (m).
+const LYING: f32 = 1.6;
 /// Radius of a body against walls (m).
 pub const BODY: f32 = 0.3;
 /// Share of the speed into a wall that comes back, and of the speed along it that stays.
@@ -158,6 +160,18 @@ impl Hit {
         if let Phase::Out(t) = self.phase {
             self.down = self.down.max(t + 1.0);
         }
+    }
+
+    /// Points along the body of someone shown at `at`: lying flat it reaches from the feet
+    /// backwards, otherwise just the spot.
+    pub fn body(&self, at: [f32; 2]) -> Vec<[f32; 2]> {
+        if self.tilt < 0.5 || !matches!(self.phase, Phase::Out(_) | Phase::Rise(_)) {
+            return vec![at];
+        }
+        let back = [-self.yaw.sin(), -self.yaw.cos()];
+        [0.0, 0.5 * LYING, LYING]
+            .map(|l| [at[0] + back[0] * l, at[1] + back[1] * l])
+            .into()
     }
 
     /// Sitting on the ground: against a wall, or for a while when getting up.

@@ -172,6 +172,7 @@ func react(code: int, turn: float) -> void:
 	if _v2 != null:
 		_v2.react(code, turn)
 	CitizenFright.show_on(self, code)
+	CigaretteProp.show_on(_v2, code == CitizenReact.SMOKE)
 
 
 ## Expression on the monitor head ([method V2CitizenBody.show_face]).

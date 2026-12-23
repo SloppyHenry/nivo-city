@@ -27,6 +27,7 @@ pub enum Act {
     Hail = 14,
     /// Walks unsteadily ([`super::crowd_night`]).
     Drunk = 15,
+    Smoke = 16, // in front of a pub (crowd_night)
 }
 
 #[derive(Clone, Copy, Debug, Default)]

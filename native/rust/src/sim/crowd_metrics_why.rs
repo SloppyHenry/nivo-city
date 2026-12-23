@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use super::crowd::{Crowd, State};
 
 /// Bunches this big or bigger are explained.
-pub const BIG: usize = 8;
+pub const BIG: usize = 10;
 
 fn doing(c: &Crowd, i: usize) -> String {
     let l = c.walkers[i].follow.map_or(i, |(l, _)| l);

@@ -121,6 +121,9 @@ pub fn chat(c: &mut Crowd, i: usize, j: usize, kind: Kind, time: Option<f32>) ->
     if !free(i) || !free(j) || crowded {
         return false;
     }
+    if crowd_chat::full(c, c.walkers[i].pos) {
+        return false;
+    }
     let left = match time {
         Some(t) => t,
         None => {
@@ -187,7 +190,10 @@ pub fn look(c: &mut Crowd, dt: f32, run: &[bool]) {
             (None, Tempo::Stroller) => PHONE_CHANCE * 1.5,
             (None, _) => PHONE_CHANCE,
         };
-        if c.rng.randf() >= chance || crowd_chat::near(c, at, KERB_CLEAR) > 0 {
+        if c.rng.randf() >= chance
+            || crowd_chat::near(c, at, KERB_CLEAR) > 0
+            || crowd_chat::full(c, at)
+        {
             continue;
         }
         let r = right(h);

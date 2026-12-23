@@ -20,9 +20,21 @@ const NOT_BUILDINGS: [&str; 14] = [
     "plaetze",
 ];
 
+/// Plants whose names may contain the words of a shop ("buchs", "buche").
+const PLANTS: [&str; 4] = ["baeume", "blumen", "buesche", "gras"];
+
 /// Kind of a model ("group/name" or just the name); `None` for everything else.
 pub fn classify(model: &str) -> Option<Kind> {
     let name = model.rsplit('/').next().unwrap_or(model);
+    if model
+        .split_once('/')
+        .is_some_and(|(g, _)| PLANTS.contains(&g))
+    {
+        return None;
+    }
+    if let Some(venue) = super::crowd_venue::classify(model) {
+        return Some(venue);
+    }
     let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
     Some(
         if has(&["laden", "baecker", "buch", "galerie", "pfandhaus"]) {
@@ -31,8 +43,6 @@ pub fn classify(model: &str) -> Option<Kind> {
             Kind::Snack
         } else if has(&["cafe", "diner"]) {
             Kind::Food
-        } else if name.ends_with("_bar") || name == "bar" {
-            Kind::Bar
         } else if has(&["parkbank"]) {
             Kind::Bench
         } else if has(&["picknicktisch"]) {
@@ -96,6 +106,8 @@ mod tests {
         assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
         assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
         assert_eq!(classify("baeume/eiche"), None);
+        assert_eq!(classify("buesche/buchs_kugel_s0"), None);
+        assert_eq!(classify("altstadt/buchladen"), Some(Kind::Shop));
         assert_eq!(classify("strassenlaterne"), None);
         assert_eq!(classify("aemter/rathaus"), Some(Kind::Building));
         assert_eq!(classify("hochhaeuser/turm_3"), Some(Kind::Building));
