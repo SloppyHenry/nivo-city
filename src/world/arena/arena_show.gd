@@ -53,20 +53,21 @@ func _process(delta: float) -> void:
 	_until -= delta
 	if _until <= 0.0:
 		_until = TICK_S
-		moment = _rules.call(&"moment", hours.call())
-		_show_bands()
+		refresh()
 	var cam := get_viewport().get_camera_3d()
 	var inside := cam != null and hall.is_inside(cam.global_position)
 	if inside:
 		audience.seconds = clock.call()
 		audience.hours = hours.call()
-		audience.advance(delta, hall.to_local(cam.global_position), moment["energie"])
+		audience.advance(delta, hall.local(cam.global_position), moment["energie"])
 	elif audience.visible:
 		audience.clear()
 	audience.visible = inside
 
 
-func _show_bands() -> void:
+## Tonight's bands as of now on all walls.
+func refresh() -> void:
+	moment = _rules.call(&"moment", hours.call())
 	for wall: LedWall in hall.walls:
 		var label := String(wall.node.name)
 		var outside := label.begins_with("led_aussen") or label.begins_with("led_platz")

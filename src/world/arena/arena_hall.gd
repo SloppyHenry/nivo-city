@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 		return
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
-		show_for(to_local(cam.global_position))
+		show_for(local(cam.global_position))
 	for wall: LedWall in walls:
 		if wall.node.visible:
 			wall.advance(delta)
@@ -113,11 +113,16 @@ func build(root: Node3D) -> void:
 	built.emit()
 
 
+## [param p] (world) in the hall's space; the hall is a direct child of the scene.
+func local(p: Vector3) -> Vector3:
+	return transform.affine_inverse() * p
+
+
 ## Whether the player at [param p] (world) walks on the floors of the hall and its lot.
 func holds(p: Vector3) -> bool:
 	if not is_built():
 		return false
-	var at := to_local(p)
+	var at := local(p)
 	return Arena.LOT.grow(-RIM).has_point(Vector2(at.x, at.z)) and absf(at.y) < ROOF_Y
 
 
@@ -137,7 +142,7 @@ func floor_under(p: Vector3) -> float:
 
 ## Whether [param p] (world) is under the roof of hall or foyer.
 func is_inside(p: Vector3) -> bool:
-	var at := to_local(p)
+	var at := local(p)
 	return HOUSE.has_point(Vector2(at.x, at.z)) and absf(at.y) < ROOF_Y
 
 

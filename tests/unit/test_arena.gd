@@ -64,17 +64,16 @@ func test_cars_and_pedestrians_stay_outside() -> void:
 
 func test_the_player_walks_on_the_floors_of_the_lot_only() -> void:
 	var hall := _hall()
-	(Engine.get_main_loop() as SceneTree).root.add_child(hall)
-	hall.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(300.0, 2.0, 10.0))
-	assert_true(hall.holds(hall.to_global(Vector3(0.0, 0.0, -80.0))), "forecourt")
-	assert_true(hall.holds(hall.to_global(Vector3(30.0, 12.0, 0.0))), "boxes")
-	assert_false(hall.holds(hall.to_global(Vector3(0.0, 0.0, -95.0))), "street")
-	assert_true(hall.is_inside(hall.to_global(Vector3(0.0, 0.0, -60.0))), "foyer")
-	assert_false(hall.is_inside(hall.to_global(Vector3(0.0, 0.0, -80.0))), "forecourt")
+	hall.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(300.0, 2.0, 10.0))
+	assert_true(hall.holds(hall.transform * (Vector3(0.0, 0.0, -80.0))), "forecourt")
+	assert_true(hall.holds(hall.transform * (Vector3(30.0, 12.0, 0.0))), "boxes")
+	assert_false(hall.holds(hall.transform * (Vector3(0.0, 0.0, -95.0))), "street")
+	assert_true(hall.is_inside(hall.transform * (Vector3(0.0, 0.0, -60.0))), "foyer")
+	assert_false(hall.is_inside(hall.transform * (Vector3(0.0, 0.0, -80.0))), "forecourt")
 	var halls: Array[ArenaHall] = [hall]
-	assert_eq(ArenaHall.at(halls, hall.global_position), hall)
+	assert_eq(ArenaHall.at(halls, hall.position), hall)
 	assert_true(ArenaHall.at(halls, Vector3.ZERO) == null)
-	hall.queue_free()
+	hall.free()
 
 
 func test_sections_follow_the_camera() -> void:
@@ -126,7 +125,7 @@ func test_walls_show_the_bands_of_the_programme() -> void:
 	var hall := _hall()
 	var show := ArenaShow.of(hall)
 	show.hours = func() -> float: return 44.5
-	show._process(1.0)
+	show.refresh()
 	assert_eq(str(show.moment["phase"]), "vorband")
 	assert_true(show.moment["buehne"] != show.moment["aussen"], "support act")
 	for wall: LedWall in hall.walls:
