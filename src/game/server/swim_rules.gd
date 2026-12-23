@@ -43,13 +43,16 @@ static func plausible(p: int, y: float, pos: Vector2) -> bool:
 	return ClassDB.class_call_static(AvatarSwim.NATIVE, &"plausible", p, y, w.level, w.bed)
 
 
-## Fastest movement in [param mode] for a figure in posture [param p] (m/s).
-static func max_speed(mode: int, p: int) -> float:
+## Fastest movement in [param mode] for a figure in posture [param p] (m/s), [param scooter] =
+## with an underwater scooter.
+static func max_speed(mode: int, p: int, scooter := false) -> float:
 	var land := MovementRules.max_speed(mode)
 	if mode != PlayerModeSwitch.Mode.FUSS or p < AvatarSwim.Posture.SWIM:
 		return land
 	if not ClassDB.class_exists(AvatarSwim.NATIVE):
 		return land
+	if scooter:
+		return ClassDB.class_call_static(AvatarSwim.NATIVE, &"scooter_speed", true)
 	return ClassDB.class_call_static(AvatarSwim.NATIVE, &"max_speed", p, land)
 
 

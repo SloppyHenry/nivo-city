@@ -38,6 +38,8 @@ var posture: int = Posture.DRY
 var water := WaterSample.new()
 ## true while the figure is stuck in the water and holding jump brings it out.
 var help_offered := false
+## The figure holds an underwater scooter ([DiveGear]).
+var scooter := false
 ## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
 var ground: Callable = Callable()
 
@@ -85,6 +87,8 @@ func is_climbing() -> bool:
 func speed(walk: float, fast: bool) -> float:
 	if posture == Posture.DRY or not available():
 		return walk
+	if scooter and is_swimming():
+		return ClassDB.class_call_static(NATIVE, &"scooter_speed", fast)
 	return ClassDB.class_call_static(NATIVE, &"speed", posture, water.depth, walk, fast)
 
 

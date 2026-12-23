@@ -122,6 +122,8 @@ fn server_judges_heights_and_speeds() {
     assert!(!plausible(SWIM, -1.3, f32::NAN, 0.0));
     assert!(!plausible(DIVE, -6.0, 0.0, -3.5));
     assert!(max_speed(SWIM, 5.0) < 5.0);
+    assert!(scooter_speed(false) > max_speed(SWIM, 5.0));
+    assert!(scooter_speed(true) > scooter_speed(false));
 }
 
 #[test]
