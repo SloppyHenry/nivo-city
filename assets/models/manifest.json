@@ -2100,6 +2100,42 @@
       "sha256": "780453dab3fc3f741dc7a202130bfc3863ef944a59c4917a60c18b0008a46480",
       "source_package": "neonpixel-industrie"
     },
+    "innen/bowling/bowlingbahn.glb": {
+      "file": "bowlingbahn.glb",
+      "group": "innen/bowling",
+      "sha256": "3b070a42365fcb78993694595c3630a5aa30b3e19b7bdb69cd254691de4628b3",
+      "source_package": "neonpixel-bowlingbahn"
+    },
+    "innen/bowling/bowlingbahn_vip.glb": {
+      "file": "bowlingbahn_vip.glb",
+      "group": "innen/bowling",
+      "sha256": "1197f29b55764b939099dd7d5b9b1f06b93b1aadc8f64dc508f9e69722a487da",
+      "source_package": "neonpixel-bowlingbahn"
+    },
+    "innen/bowling/bowlingkegel.glb": {
+      "file": "bowlingkegel.glb",
+      "group": "innen/bowling",
+      "sha256": "dc5698839fd8b3349bda5c66239dcd7e60b525903be95f0ed91e27cfd3c81c39",
+      "source_package": "neonpixel-bowlingbahn"
+    },
+    "innen/bowling/bowlingkugel_cyan.glb": {
+      "file": "bowlingkugel_cyan.glb",
+      "group": "innen/bowling",
+      "sha256": "cea96c4769a50f09892c073a5b9ac737f2d8e8003700b0fd5a6cf091d1761c94",
+      "source_package": "neonpixel-bowlingbahn"
+    },
+    "innen/bowling/bowlingkugel_gruen.glb": {
+      "file": "bowlingkugel_gruen.glb",
+      "group": "innen/bowling",
+      "sha256": "feff04e016b190765b73f54f62ff7172ddb65e37e2c80001abc01edb47d9b6d2",
+      "source_package": "neonpixel-bowlingbahn"
+    },
+    "innen/bowling/bowlingkugel_pink.glb": {
+      "file": "bowlingkugel_pink.glb",
+      "group": "innen/bowling",
+      "sha256": "3ac2648135df6497ff124c325deb3703a2468d2f8e85f0cade215092e66be1e1",
+      "source_package": "neonpixel-bowlingbahn"
+    },
     "innen/gastro/nudelbar.glb": {
       "file": "nudelbar.glb",
       "group": "innen/gastro",
@@ -2207,6 +2243,228 @@
       "group": "innen/justiz",
       "sha256": "bc73abfedc1ace36bae903de5dc55765c2d0986ac6810f1f9427b374d5276b3c",
       "source_package": "neonpixel-justiz-cozy"
+    },
+    "innen/kino/anzeigetafel_kino.glb": {
+      "file": "anzeigetafel_kino.glb",
+      "group": "innen/kino",
+      "sha256": "a000b707fc2385723544fc3df629457ed3668ddca38830fd6d55e2b00f9b69cf",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/aufsteller_falke.glb": {
+      "file": "aufsteller_falke.glb",
+      "group": "innen/kino",
+      "sha256": "72516a02e94418fb8e844510dca5e1ee5e89394d56928b732bbbe33552c89c7c",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/aufsteller_koralle.glb": {
+      "file": "aufsteller_koralle.glb",
+      "group": "innen/kino",
+      "sha256": "478f6026c343401c45ad06caa44f51c452a2db8ce5f00f9b93496d4a0caad764",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/aufsteller_robo.glb": {
+      "file": "aufsteller_robo.glb",
+      "group": "innen/kino",
+      "sha256": "0ee1866900be12a70d417808af91c9bc8540e928c9020514a2fa780da809abb2",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/aufsteller_tante.glb": {
+      "file": "aufsteller_tante.glb",
+      "group": "innen/kino",
+      "sha256": "cf14f64264acfbe30c5d824bbfc2271f2a21300f8364d4b05486812068e4c7cb",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/einlasspult.glb": {
+      "file": "einlasspult.glb",
+      "group": "innen/kino",
+      "sha256": "cc3eb6ddfb27114ce94bd8b2d6f9b1322320e8e7c9e8cf72e9b08c68721e0a93",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/filmprojektor.glb": {
+      "file": "filmprojektor.glb",
+      "group": "innen/kino",
+      "sha256": "908fcb28c5eead99cb2c4b76c90702be2b7efde133580f860a1301f50af3f2f1",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/greifautomat.glb": {
+      "file": "greifautomat.glb",
+      "group": "innen/kino",
+      "sha256": "8a3c2b718438974d10bda8dfe6fe963bfec92cc0f1c5d2e8438a0f00cb22e8e3",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kartenautomat.glb": {
+      "file": "kartenautomat.glb",
+      "group": "innen/kino",
+      "sha256": "5432b8e0668f20e5175d18fd0c4f52c8ecf15009e3de3fc66db42b50c1d04904",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kartenschalter.glb": {
+      "file": "kartenschalter.glb",
+      "group": "innen/kino",
+      "sha256": "4f7a708863914ddb290277b37ea05e85bed624b23c6d46c55733c3241a0aedd7",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kino_becher.glb": {
+      "file": "kino_becher.glb",
+      "group": "innen/kino",
+      "sha256": "510ae0fb8ee1e0221f15b41b50a5e0e09e5dbe7aebb7d86c53e34bbad215a8a5",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kinositz_einzel.glb": {
+      "file": "kinositz_einzel.glb",
+      "group": "innen/kino",
+      "sha256": "1d32438616842c0a94a8cd5d65f2ea7eac9653870cee8ce654589eab5e155a77",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kinositz_reihe_3.glb": {
+      "file": "kinositz_reihe_3.glb",
+      "group": "innen/kino",
+      "sha256": "32962da2a1ac885542d6c611b0567561e90a86f6ff3007f99198ad0df6570e56",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/kinositz_reihe_5.glb": {
+      "file": "kinositz_reihe_5.glb",
+      "group": "innen/kino",
+      "sha256": "d5dda6a1bd18492c1ffd9f56712cb187df759fd04cd732246faf50e3573f3ca0",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/liegesitz_paar.glb": {
+      "file": "liegesitz_paar.glb",
+      "group": "innen/kino",
+      "sha256": "8bcc7ec8ecaa687c3e797b332891ef1eccda6a037a0d3bf29a0857224ed2521d",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/luxussitz_paar.glb": {
+      "file": "luxussitz_paar.glb",
+      "group": "innen/kino",
+      "sha256": "eda330afa53e32192ec7f8fa4a38af0a68470027c0f6fde4f13df0555f8fc6a1",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/paerchensitz.glb": {
+      "file": "paerchensitz.glb",
+      "group": "innen/kino",
+      "sha256": "950741b53c5fd50a15482a34bf626c848f204c32ad36d83e890c88ff0e788d40",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/plakatkasten_leucht.glb": {
+      "file": "plakatkasten_leucht.glb",
+      "group": "innen/kino",
+      "sha256": "57769b6ea4ce061ec229722ec6a33ca69c727fcc8b80aa29f8cb85d0522a850c",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/popcorneimer.glb": {
+      "file": "popcorneimer.glb",
+      "group": "innen/kino",
+      "sha256": "5468570480095cdd42daacf3c9f5fc7e48adb52d03829f312f2dc6967a4de555",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/popcornmaschine.glb": {
+      "file": "popcornmaschine.glb",
+      "group": "innen/kino",
+      "sha256": "e01dd71dffd6dfd9832819abe0696b0c3204d3a1403e9a47b4fd9010a55f15b6",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/sitzerhoehung_stapel.glb": {
+      "file": "sitzerhoehung_stapel.glb",
+      "group": "innen/kino",
+      "sha256": "faafbccb05dbfeab568dd5724a038e2dfb82b42513f9b707696f7c391b7b6139",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/snackregal_kino.glb": {
+      "file": "snackregal_kino.glb",
+      "group": "innen/kino",
+      "sha256": "d6151135dce487e83fb3290b50fef410ac555b3789b07fbbefc4ccda8a179c76",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/speisetafel_leucht.glb": {
+      "file": "speisetafel_leucht.glb",
+      "group": "innen/kino",
+      "sha256": "8542c36b4850da9fe12e07efee56dfe7f92b60b3b861657562ff362da4bac20d",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/theke_getraenke.glb": {
+      "file": "theke_getraenke.glb",
+      "group": "innen/kino",
+      "sha256": "5601364a86dedf3da34363214d83cfbb010c32073970453d0ca344d93aacb9d7",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/theke_kasse.glb": {
+      "file": "theke_kasse.glb",
+      "group": "innen/kino",
+      "sha256": "84231e4c529ec37cb39aa1f46860858c1e7f8dfe3c4cac555b434072d156c95b",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/theke_popcorn.glb": {
+      "file": "theke_popcorn.glb",
+      "group": "innen/kino",
+      "sha256": "b923a63db69bf0b7a9a733ce28f95fd6b0affedd3ae1fabd426435a5dd53c8f4",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/kino/tonsaeule.glb": {
+      "file": "tonsaeule.glb",
+      "group": "innen/kino",
+      "sha256": "e517b8575779d5d8d08486804048ddf50d68f385c47c7af3cb9a69dccf5cdb9b",
+      "source_package": "nivocity-kinomoebel"
+    },
+    "innen/laden/blumenstrauss.glb": {
+      "file": "blumenstrauss.glb",
+      "group": "innen/laden",
+      "sha256": "d34ff1af92ccb880f889ae46c9f9a2b16bee7ec4f79113262b4875dc84c54887",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/buch_stapel.glb": {
+      "file": "buch_stapel.glb",
+      "group": "innen/laden",
+      "sha256": "c878fa60f4259612f63d21caeae729998e89d76162b37fb9584c3b8c4f7e5684",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/burger.glb": {
+      "file": "burger.glb",
+      "group": "innen/laden",
+      "sha256": "641f10a0d6bad217b0f539ea23db760bb869a82883b376416016452e718685c9",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/croissant.glb": {
+      "file": "croissant.glb",
+      "group": "innen/laden",
+      "sha256": "cbac53ecb9844b2e70f71b6de23d252b6263e26e068c69b95b3fb889d0067d09",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/eis_waffel.glb": {
+      "file": "eis_waffel.glb",
+      "group": "innen/laden",
+      "sha256": "6366215a446491288639710cb690c7aa4ade3f6914efafd5baad4318d435c57a",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/kaffee_becher.glb": {
+      "file": "kaffee_becher.glb",
+      "group": "innen/laden",
+      "sha256": "392445b043ebfa1aaa78a1800e344f45255c0c9de8e0855039fbed0dc154f136",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/kuchen_stueck.glb": {
+      "file": "kuchen_stueck.glb",
+      "group": "innen/laden",
+      "sha256": "bd27f1a781f11c876250872b43c55b578e7b086ebe32bd4ff15b3c19caaf6cf3",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/milkshake.glb": {
+      "file": "milkshake.glb",
+      "group": "innen/laden",
+      "sha256": "174a9ca2d74daa6af7e4d3c24225aacc5cc07d4f25fd7011319cebfb4c9b3759",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/zeitschrift.glb": {
+      "file": "zeitschrift.glb",
+      "group": "innen/laden",
+      "sha256": "cdde16d9913c2e98b6c8c6a08fa39a8d67fa35d732f4c801afd5f11b82d33c3e",
+      "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/zeitung_stapel.glb": {
+      "file": "zeitung_stapel.glb",
+      "group": "innen/laden",
+      "sha256": "2c4b4f6c67efc15ab441bf15831520dce34d846c3d299bcd349df42acb6dbb96",
+      "source_package": "neonpixel-laden-props"
     },
     "innen/moebel/bad_billig.glb": {
       "file": "bad_billig.glb",
@@ -2538,6 +2796,846 @@
       "sha256": "ea54eed1213c6c84e21125188ef69848ba5889e3b5f9b909da7f2bf4c6974819",
       "source_package": "nachtclips"
     },
+    "innen/nachtleben/nacht_abhaengung_35.glb": {
+      "file": "nacht_abhaengung_35.glb",
+      "group": "innen/nachtleben",
+      "sha256": "ebd6236bac83d1968bab6fd741019fa8cb64818aa170661d36b626f984ffc8c1",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_abhaengung_55.glb": {
+      "file": "nacht_abhaengung_55.glb",
+      "group": "innen/nachtleben",
+      "sha256": "2063520476d546a542da4dd84a2db02577d0604fa1574bf0c8f12a33e8dc77c9",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_abhaengung_80.glb": {
+      "file": "nacht_abhaengung_80.glb",
+      "group": "innen/nachtleben",
+      "sha256": "9b09ac4cc8b66bb1810003d2c551f2996ff92c6e772c8877ac5fb14004522061",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_betonbank.glb": {
+      "file": "nacht_betonbank.glb",
+      "group": "innen/nachtleben",
+      "sha256": "3b432caa36bcc3cf5752990ef8733874e90d670cfde0fa8df35e56fac8504034",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_bierfass.glb": {
+      "file": "nacht_bierfass.glb",
+      "group": "innen/nachtleben",
+      "sha256": "e5822146fbfdbe35cdab4330ad8cc5252b74927507ebe93b0810ea5e873de2e0",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_biergarnitur.glb": {
+      "file": "nacht_biergarnitur.glb",
+      "group": "innen/nachtleben",
+      "sha256": "1e0c73c7f9bd39feb820cb54f7fdaaf3c1ecafcb74ce6278538b7c91169f8ec3",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_biergarnitur_gedeckt.glb": {
+      "file": "nacht_biergarnitur_gedeckt.glb",
+      "group": "innen/nachtleben",
+      "sha256": "cc9f47bf1fd3fd04d3ae1e06b974a993275a7182d8a430bc30717017cd102595",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_billardleuchte_78.glb": {
+      "file": "nacht_billardleuchte_78.glb",
+      "group": "innen/nachtleben",
+      "sha256": "37fcf264ebe507500139a43c1a74805d0b2042668963b4d1dd74de3aaa063576",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_billardtisch.glb": {
+      "file": "nacht_billardtisch.glb",
+      "group": "innen/nachtleben",
+      "sha256": "7e1f161157fe920bc5cc41d4376254a74822a0cfa5c54e768a7820892851a9f9",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_dartscheibe.glb": {
+      "file": "nacht_dartscheibe.glb",
+      "group": "innen/nachtleben",
+      "sha256": "806999cd68fd90605223ca0ced1d1c8a3e638b9046efcd716015030d20c82eec",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_dusche.glb": {
+      "file": "nacht_dusche.glb",
+      "group": "innen/nachtleben",
+      "sha256": "a562c841bd8e59f3a961a8ace22a99cb3817c7414e3f3a14ec3babc144d9f046",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_fasstisch.glb": {
+      "file": "nacht_fasstisch.glb",
+      "group": "innen/nachtleben",
+      "sha256": "21f810e99ce38eb12ccafc28734bc5c344ad88b46eea96e7678ea4405916ec95",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_garderobe.glb": {
+      "file": "nacht_garderobe.glb",
+      "group": "innen/nachtleben",
+      "sha256": "385ce2c23f3bc0fe1ae2d599c5610db16229a4f7a4d7bab1aa12603bef4010d6",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_gruen_170.glb": {
+      "file": "nacht_haengeleuchte_gruen_170.glb",
+      "group": "innen/nachtleben",
+      "sha256": "5b5efc8030408c5cb41592d551fe0716f666514ba46d84be051fc6cd4f2c0a32",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_gruen_50.glb": {
+      "file": "nacht_haengeleuchte_gruen_50.glb",
+      "group": "innen/nachtleben",
+      "sha256": "f446013b50ded0bb2f9079872915329f9aace15f18608f6605989c2660351dae",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_gruen_55.glb": {
+      "file": "nacht_haengeleuchte_gruen_55.glb",
+      "group": "innen/nachtleben",
+      "sha256": "a8fbbc9992031ff60e5ec52ea99dbd93a3dd0a63c4b2bf7bf58b36653bf4e414",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_hellholz_50.glb": {
+      "file": "nacht_haengeleuchte_hellholz_50.glb",
+      "group": "innen/nachtleben",
+      "sha256": "8530c293b68a4026f051e52eafcd63ba59656ab3627429ea560dd73a5b94a2a4",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_hellholz_60.glb": {
+      "file": "nacht_haengeleuchte_hellholz_60.glb",
+      "group": "innen/nachtleben",
+      "sha256": "61d4ee0ec6ae9623da91fb0aa5ad067ed32b1576972a848202ff6ad1d7c90b9e",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_kupfer_210.glb": {
+      "file": "nacht_haengeleuchte_kupfer_210.glb",
+      "group": "innen/nachtleben",
+      "sha256": "c089d6fc00d8fc16505f4cfba5a628bce7aed9aa45b408f9e4a7c4bbe71bff56",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_kupfer_415.glb": {
+      "file": "nacht_haengeleuchte_kupfer_415.glb",
+      "group": "innen/nachtleben",
+      "sha256": "4a82a2b815d8a69418b76d2e845466d32a9e06882bd157d90d891a0fc2d6cea2",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_kupfer_50.glb": {
+      "file": "nacht_haengeleuchte_kupfer_50.glb",
+      "group": "innen/nachtleben",
+      "sha256": "80dbe9e583bcd27e7539f6a5228e60d0ac3eae209222c23eff78f2ba3db56516",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_kupfer_65.glb": {
+      "file": "nacht_haengeleuchte_kupfer_65.glb",
+      "group": "innen/nachtleben",
+      "sha256": "f2be6b978e77a72b7611f76bf37e983796bc055de6174e302f24df90ded98e90",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_kupfer_70.glb": {
+      "file": "nacht_haengeleuchte_kupfer_70.glb",
+      "group": "innen/nachtleben",
+      "sha256": "f47ace0ca717933c722101cb69495d6df87616837ac789c70b5070a98e2ede36",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_haengeleuchte_stahl_310.glb": {
+      "file": "nacht_haengeleuchte_stahl_310.glb",
+      "group": "innen/nachtleben",
+      "sha256": "75fe5cbe894b80b9669e9376d6efbbc2e44b006e79547dc5424556fa02ee4f4b",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_kneipentisch_80.glb": {
+      "file": "nacht_kneipentisch_80.glb",
+      "group": "innen/nachtleben",
+      "sha256": "efef2f572f92c38dd582efce0ab924943ba96260486b05ef27e8fab79f292264",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_laterne_bernstein_30.glb": {
+      "file": "nacht_laterne_bernstein_30.glb",
+      "group": "innen/nachtleben",
+      "sha256": "09c918b3df8e1606f3a9711006fc4018d076be7d8ad140a8834e87ff2a5a0c64",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_laterne_bernstein_35.glb": {
+      "file": "nacht_laterne_bernstein_35.glb",
+      "group": "innen/nachtleben",
+      "sha256": "d4166375a1b2fbfffdcf5dd7c30ea91fde0ed892995ef4e3204e7631856709fa",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_laterne_orange_35.glb": {
+      "file": "nacht_laterne_orange_35.glb",
+      "group": "innen/nachtleben",
+      "sha256": "28155279dfed523fb1ad12bcdbed4ab6d6208986d3d8ecc8dfa7e2c698131c90",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_laterne_warm_20.glb": {
+      "file": "nacht_laterne_warm_20.glb",
+      "group": "innen/nachtleben",
+      "sha256": "c41eba31ede9961c43c06a2f246b7e38c62ddf754e887c2cfdcb339e0658feac",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_laterne_warm_35.glb": {
+      "file": "nacht_laterne_warm_35.glb",
+      "group": "innen/nachtleben",
+      "sha256": "11fceb6afa1050932be50625176b5c39768826b2627a3831ea6b21ab05b39d8c",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_lautsprecher_170.glb": {
+      "file": "nacht_lautsprecher_170.glb",
+      "group": "innen/nachtleben",
+      "sha256": "8d3d85a1578e8b322bb1940515601e37dde0211f4a2ea6c6559bd55f00692176",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_loungetisch.glb": {
+      "file": "nacht_loungetisch.glb",
+      "group": "innen/nachtleben",
+      "sha256": "2819e2f2e30de3e19ead06bf1eaf0c699ddf6ca6602110e4f7b08c4b32b8522c",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_musikbox.glb": {
+      "file": "nacht_musikbox.glb",
+      "group": "innen/nachtleben",
+      "sha256": "2f8528faab46df7ca5b5ca3d446fbbb9132233fd27913952b8c184d536033598",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_queuehalter.glb": {
+      "file": "nacht_queuehalter.glb",
+      "group": "innen/nachtleben",
+      "sha256": "f31b054d5545f6cd325626ab2f0dd8d4a98f171eb07fa4d80d68a205a17d55c9",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_shishatisch_blau.glb": {
+      "file": "nacht_shishatisch_blau.glb",
+      "group": "innen/nachtleben",
+      "sha256": "e0acf66abd618e4bffb1d274f2698bf6b4ab66b2d56b548e4e7dd6f974adb038",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_shishatisch_lila.glb": {
+      "file": "nacht_shishatisch_lila.glb",
+      "group": "innen/nachtleben",
+      "sha256": "23a7dc3e33b5d89e874adb172a130ad72b8131e88320cb01c68b32afa3a8c727",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_sitznische_gruen.glb": {
+      "file": "nacht_sitznische_gruen.glb",
+      "group": "innen/nachtleben",
+      "sha256": "16e8a65c227d0c159c350fa9b596a0161f481c492a794bc4ac75d73333cd3920",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_sitznische_leder.glb": {
+      "file": "nacht_sitznische_leder.glb",
+      "group": "innen/nachtleben",
+      "sha256": "da97bae10139ed8204abd6894fd7a1cf26ad3199e39792c4e6ece19a17d5964f",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_sudkessel.glb": {
+      "file": "nacht_sudkessel.glb",
+      "group": "innen/nachtleben",
+      "sha256": "8233348649d1aabb14c83d635ff1900dc4214b7431a7bc0c7c4d7c311f822fd6",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_hellholz_36.glb": {
+      "file": "nacht_theke_hellholz_36.glb",
+      "group": "innen/nachtleben",
+      "sha256": "aa810157aa27b2d5379ea82669d8c7a630abd1b266b7727026581bf5557c2778",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_hellholz_50.glb": {
+      "file": "nacht_theke_hellholz_50.glb",
+      "group": "innen/nachtleben",
+      "sha256": "411dbb8fc1f85f5a07f58b4e6754fbf08053f35c6697faba050a85aad25dc120",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_hellholz_76.glb": {
+      "file": "nacht_theke_hellholz_76.glb",
+      "group": "innen/nachtleben",
+      "sha256": "de43e9126a23d617899482c716941ea7c859944fc4d1489126f8f25580beea6f",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_holz_34.glb": {
+      "file": "nacht_theke_holz_34.glb",
+      "group": "innen/nachtleben",
+      "sha256": "fc619c12913e243aa524da8f765ba73f098003ec9bae393fc8d86596dea7b662",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_holz_36.glb": {
+      "file": "nacht_theke_holz_36.glb",
+      "group": "innen/nachtleben",
+      "sha256": "6d8a97de40bccfbb4be69b61eda19464b3b38e6f6cef67735c8f52c9cd44b259",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_holz_48.glb": {
+      "file": "nacht_theke_holz_48.glb",
+      "group": "innen/nachtleben",
+      "sha256": "4fc0a70eac0932aa374e4ecf2d4bafd4fbd704cb081cf5e63bcaa32541ba66cb",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_holz_60.glb": {
+      "file": "nacht_theke_holz_60.glb",
+      "group": "innen/nachtleben",
+      "sha256": "cb6d8d474ed7ba6c260cc00bd097c0f857d9aa0e1de68679e83c221dcc4dd203",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_petrol_36.glb": {
+      "file": "nacht_theke_petrol_36.glb",
+      "group": "innen/nachtleben",
+      "sha256": "3c9df820794d600ae3048c03522fe1e019bd426ebdd2161b1cc1ba8d02812b96",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_pubgruen_52.glb": {
+      "file": "nacht_theke_pubgruen_52.glb",
+      "group": "innen/nachtleben",
+      "sha256": "a8de647c739e0c14ed7ca6c0df7700dbb46af0de5530c3b65ed8efcef9662ca1",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_schwarz_80.glb": {
+      "file": "nacht_theke_schwarz_80.glb",
+      "group": "innen/nachtleben",
+      "sha256": "60aedbbb530ec9620107d7d3623cff74b59f68bfe713ba4948c17f4acd82e89d",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_theke_stahl_85.glb": {
+      "file": "nacht_theke_stahl_85.glb",
+      "group": "innen/nachtleben",
+      "sha256": "5b0cf1e3907b42fb71dfad24d4bdefbcf0d1d7d1d0e5407259100f13feb596f5",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_tisch_75.glb": {
+      "file": "nacht_tisch_75.glb",
+      "group": "innen/nachtleben",
+      "sha256": "e31da04f8792020afb5743e1438c0acf51123a7e69963f5c1e5556b859816970",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/nachtleben/nacht_wc_trennwand.glb": {
+      "file": "nacht_wc_trennwand.glb",
+      "group": "innen/nachtleben",
+      "sha256": "16340ae2735426959cd01dca37934346a88da397c81ef941e53f6c09f56a764a",
+      "source_package": "neonpixel-nachtleben-moebel"
+    },
+    "innen/requisiten/becher.glb": {
+      "file": "becher.glb",
+      "group": "innen/requisiten",
+      "sha256": "534e266d99971b1f0bd23cfb6084ad355a8d9a9306c50e05c78175673d0d0676",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/besen.glb": {
+      "file": "besen.glb",
+      "group": "innen/requisiten",
+      "sha256": "b518e99ed5a25354697d5f251382877f70047c3012445583ae5790e88785dba4",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/beweisbeutel.glb": {
+      "file": "beweisbeutel.glb",
+      "group": "innen/requisiten",
+      "sha256": "03b9e334bd3b38e3df26cb8e2f16a00d16e2b084014df98b02a973f0ce3dc52a",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/billardtisch.glb": {
+      "file": "billardtisch.glb",
+      "group": "innen/requisiten",
+      "sha256": "1b14178ba2c5ba3e426471d2bd519340dcf6e4f103f9145e24dc75578a4885b4",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/blaulicht.glb": {
+      "file": "blaulicht.glb",
+      "group": "innen/requisiten",
+      "sha256": "a87b8bfa7bf74e5d075ccc7118227693c9444e231e3fd2a75e94926da1ea581e",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/boxring.glb": {
+      "file": "boxring.glb",
+      "group": "innen/requisiten",
+      "sha256": "1b599b5f98f69c437e35dcd0c30fd7cf524cf86409ecff0bd699a8c0c5b1f422",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/boxsack.glb": {
+      "file": "boxsack.glb",
+      "group": "innen/requisiten",
+      "sha256": "61ff0faaef2b281035bdc9a42089fe6ea48112ae87d7ec2991573c3865ccc200",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/brechstange.glb": {
+      "file": "brechstange.glb",
+      "group": "innen/requisiten",
+      "sha256": "25aaf8acbf734c6237fcf44654ae7d1cfa9e8100a78bcf2b4f463892c41f627d",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/dietrich_set.glb": {
+      "file": "dietrich_set.glb",
+      "group": "innen/requisiten",
+      "sha256": "7b2336543dab3278a3a4603d1dff91fc7a6b0e35027cf5983d324e9dff89491f",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/einkaufswagen.glb": {
+      "file": "einkaufswagen.glb",
+      "group": "innen/requisiten",
+      "sha256": "f8554b4be7cb70ab4dc89abbf4bdcb67338c704ee6f57b86230830b7a9cab979",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/faelschertisch.glb": {
+      "file": "faelschertisch.glb",
+      "group": "innen/requisiten",
+      "sha256": "4553fad3d887ad8674f443d8131c66e847d20470f5f554daa12302b42d24f8e5",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/fritteuse.glb": {
+      "file": "fritteuse.glb",
+      "group": "innen/requisiten",
+      "sha256": "845358a3a9b284569c9f403fa0c622fc40105b5a8be320c827393a042ed6cb80",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/geldbuendel.glb": {
+      "file": "geldbuendel.glb",
+      "group": "innen/requisiten",
+      "sha256": "c4479b4bc446bf81557affb1d75af19605490c7b8ac8d2b9ef63cdfa792dd3ce",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/geldsack.glb": {
+      "file": "geldsack.glb",
+      "group": "innen/requisiten",
+      "sha256": "3ff1abebfb9b7e19b89e2bcab863979de60335897d23992285652d3ea86e4d5d",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/gitarre.glb": {
+      "file": "gitarre.glb",
+      "group": "innen/requisiten",
+      "sha256": "d8f2b7ce98fad4f6692a29b320904c17dcec182c2c1845f086744179575b5751",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/handschellen.glb": {
+      "file": "handschellen.glb",
+      "group": "innen/requisiten",
+      "sha256": "a8809cb92053a82b22810b0fc32884bf4a441c241c5c3e4da5de44a01afd2829",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/hantelbank.glb": {
+      "file": "hantelbank.glb",
+      "group": "innen/requisiten",
+      "sha256": "0dea2c16edb57481b73f1bc1a8e49614b69b72a7c510ef346631f9a05bbdc7c7",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/hut.glb": {
+      "file": "hut.glb",
+      "group": "innen/requisiten",
+      "sha256": "9623e08f21d6a3167b73a003a0c31c0dc1654155688a9b309b4fc71f8afa3a87",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/imbiss_tresen.glb": {
+      "file": "imbiss_tresen.glb",
+      "group": "innen/requisiten",
+      "sha256": "8ca9d88bdd716ab5c9be63b47fc08508d27255d228b80f0659576bdb90ceeb78",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/kabeltrommel.glb": {
+      "file": "kabeltrommel.glb",
+      "group": "innen/requisiten",
+      "sha256": "e1aa0b1d11509eeb8c300e3cdd3316f1c6640a16c66d3158b5346cc5af0e294b",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/keyboard.glb": {
+      "file": "keyboard.glb",
+      "group": "innen/requisiten",
+      "sha256": "9e590d8c758ddbf01bc10f88fba536ee3007980f7205938b42d18260f4b70fcd",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/laufband.glb": {
+      "file": "laufband.glb",
+      "group": "innen/requisiten",
+      "sha256": "7734d90341ffbd04a27060d26a13f789b93fcdf0daaf386428a206973f74a660",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/muellgreifer.glb": {
+      "file": "muellgreifer.glb",
+      "group": "innen/requisiten",
+      "sha256": "7dd124bda5901a009f004474d2d25d6f51ef15cad4191db70c81fa1b80a45cef",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/muelltonne_gross.glb": {
+      "file": "muelltonne_gross.glb",
+      "group": "innen/requisiten",
+      "sha256": "8dc5d5936e81cc120420a70f270cb483b67579dc455f792d0534c7000844faff",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/muelltonne_klein.glb": {
+      "file": "muelltonne_klein.glb",
+      "group": "innen/requisiten",
+      "sha256": "67205fe2f9dea1c142911f6f92292c1bbc637c34ac8d12d1eb520d443b894242",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/muelltonne_mittel.glb": {
+      "file": "muelltonne_mittel.glb",
+      "group": "innen/requisiten",
+      "sha256": "c02b8c452c1f7f3057f04a71db200bd968539dd6a08e424113ab3349ec6fb41c",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/pappschild.glb": {
+      "file": "pappschild.glb",
+      "group": "innen/requisiten",
+      "sha256": "2143a3d53df8ee220c1f3d76d189a5735cbe825c70fe68d580a9d73d4ae58e56",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/pfandflaschen.glb": {
+      "file": "pfandflaschen.glb",
+      "group": "innen/requisiten",
+      "sha256": "d1bc7c07dcd86a1b62e02c49808d64a18327e1cfad642852bebf44e3a8396de7",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/pommestuete.glb": {
+      "file": "pommestuete.glb",
+      "group": "innen/requisiten",
+      "sha256": "c8c18f32cc074fd94ec826e65540c8780cd6660525d1ff33abaa19543a256713",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/schlafsack.glb": {
+      "file": "schlafsack.glb",
+      "group": "innen/requisiten",
+      "sha256": "846e82d120abee4fd6d0f528630fac14843d864a8ce881df0d8cb4cbe9171f5a",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/schmuckvitrine.glb": {
+      "file": "schmuckvitrine.glb",
+      "group": "innen/requisiten",
+      "sha256": "e28be4b60731d499c88ae839e95883ba02d73b5b58863eb40b8f061847f26a27",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/serverrack.glb": {
+      "file": "serverrack.glb",
+      "group": "innen/requisiten",
+      "sha256": "757e7faa397f5f2e5d902ade74b0e3cc22ff2c8d9adf6a7b7b307722fbe89c8d",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/spielautomat_1.glb": {
+      "file": "spielautomat_1.glb",
+      "group": "innen/requisiten",
+      "sha256": "ab0722d6fa9a619b6b0e00c3b303217a6ba725dd9b35f0477ae4c443900da67f",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/spielautomat_2.glb": {
+      "file": "spielautomat_2.glb",
+      "group": "innen/requisiten",
+      "sha256": "4a3e803c43e0f411f95e774c53704341f891856ec9868103adca038414279c7b",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/spielautomat_3.glb": {
+      "file": "spielautomat_3.glb",
+      "group": "innen/requisiten",
+      "sha256": "ca18b2aad67425de3ac375b641d6271727fac8958d2148918e7cad88edcbdd37",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/tablett.glb": {
+      "file": "tablett.glb",
+      "group": "innen/requisiten",
+      "sha256": "445586edbe465ab69ab535db44a433f9957f98de2f966cc991e9aa67b2daaf00",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/tresor_gross.glb": {
+      "file": "tresor_gross.glb",
+      "group": "innen/requisiten",
+      "sha256": "394642833ad6b0d8e5971f834f8a5fcf59f74c261cb8a03fc16ced6c2afe01c1",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/tresor_klein.glb": {
+      "file": "tresor_klein.glb",
+      "group": "innen/requisiten",
+      "sha256": "e1648d78bf773ac5f0a80d322e89eebdd1fc950e7536a94edce1644bda10acc7",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/tresor_mittel.glb": {
+      "file": "tresor_mittel.glb",
+      "group": "innen/requisiten",
+      "sha256": "e6d2838f261a59b1ca6cd4d08141e20ddcc2392ac329e7a29c2f1b86d6a6b58c",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/trommel.glb": {
+      "file": "trommel.glb",
+      "group": "innen/requisiten",
+      "sha256": "136c2b478262b2fce3245c26401171df9a96c09375b66ad521b9cb963886cb14",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/ueberwachungskamera_mast.glb": {
+      "file": "ueberwachungskamera_mast.glb",
+      "group": "innen/requisiten",
+      "sha256": "892d1360f6546dd3916a19f174cdafe1b1a52e3b6839c1ffdcdba9aac9fca904",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/ueberwachungskamera_wand.glb": {
+      "file": "ueberwachungskamera_wand.glb",
+      "group": "innen/requisiten",
+      "sha256": "387cddc0cd1fe6e48aa5997ca2cdeb52b5d2dccbfb9764c84ec7dad750ecdfc9",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/requisiten/werkzeugkasten.glb": {
+      "file": "werkzeugkasten.glb",
+      "group": "innen/requisiten",
+      "sha256": "0036be158e9285fea85871b8de65fefd43fdcefe841c7ebc4974cec063ca090b",
+      "source_package": "neonpixel-requisiten"
+    },
+    "innen/spielgeraete/billard_spiel.glb": {
+      "file": "billard_spiel.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "66337fa291b44a747031428c6ba952a917ba2f3a5820a0a3d8bae9a2d8356177",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/billardtisch.glb": {
+      "file": "billardtisch.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "c5a6e074f423dbd5cb82c5e93392f9eae3e4521d37f072f1c8fbcb6a7760bf3d",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/einarmiger_bandit.glb": {
+      "file": "einarmiger_bandit.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "44592de693d152fcaa50f57eefba20a1da036dca461d702cc2d9155230889b39",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/flipper.glb": {
+      "file": "flipper.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "ed2deb2605915e892b15fd281306a830b9815600b16eb5438c424961a15dd0e8",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/flipper_spiel.glb": {
+      "file": "flipper_spiel.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "ea0d5f8e962af3685b8f56f009c4837f4e1e13d2ae66e3a33bc3e93569fad390",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/kicker.glb": {
+      "file": "kicker.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "bb6fbd01f5c46fcbd9942bb389ca3261f962eeae674b04fcac4326459a4b219e",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/kicker_spiel.glb": {
+      "file": "kicker_spiel.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "9179f769319d453e64e525bc31fbd78478ef0a277d46fb3bc877c0bec6f6ffcc",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/spielgeraete/spielautomat.glb": {
+      "file": "spielautomat.glb",
+      "group": "innen/spielgeraete",
+      "sha256": "b1b0d7957ccd034392b1881c7843fc43d145c54bd2a70ca19081f0cd8a893cef",
+      "source_package": "neonpixel-spielgeraete"
+    },
+    "innen/technik/technik_absperrgitter.glb": {
+      "file": "technik_absperrgitter.glb",
+      "group": "innen/technik",
+      "sha256": "67e5c22df9fb8623d959c7506ae87c7efdcfafd19390e5a4937083651bd5ba0d",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_bass_verstaerker.glb": {
+      "file": "technik_bass_verstaerker.glb",
+      "group": "innen/technik",
+      "sha256": "fe3ef08081397b363e561175393209e7e5a7e13e7b7665eccb54b09a4dd9f5f1",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_blinder.glb": {
+      "file": "technik_blinder.glb",
+      "group": "innen/technik",
+      "sha256": "40568f56cf3f2ef051583a0f53ea2dacf3b29c8fbc50672ec5b589e54ac957fc",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_box_turm.glb": {
+      "file": "technik_box_turm.glb",
+      "group": "innen/technik",
+      "sha256": "f295bc77c7c50e9ec58bbada42381d38117cf1b3d2e9db741e216759f4c9462e",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_buehnenmonitor.glb": {
+      "file": "technik_buehnenmonitor.glb",
+      "group": "innen/technik",
+      "sha256": "ff74023e4a3a0632febac3010473c753d94abbacf5ace543a279f2611d8a0d33",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_co2_duese.glb": {
+      "file": "technik_co2_duese.glb",
+      "group": "innen/technik",
+      "sha256": "e00fd7c71577d5539b7b7358e68712db4602e010534c5cf52fdad5dd071e930d",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_discokugel.glb": {
+      "file": "technik_discokugel.glb",
+      "group": "innen/technik",
+      "sha256": "f3a97c45b62e536c397074f6fd0add4da7e8bc84416e4ee35467ddd837e21da0",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_dj_pult.glb": {
+      "file": "technik_dj_pult.glb",
+      "group": "innen/technik",
+      "sha256": "f73b0afd2d9391ddbb28944b212e8705a0ad33ada6ddad474006fe74c0c42a2b",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_gitarre_verstaerker.glb": {
+      "file": "technik_gitarre_verstaerker.glb",
+      "group": "innen/technik",
+      "sha256": "acc2fe8bab8298362d7a141e57eb19f5b3fc36cc44b0b6180ba6817d6251a7cd",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_kabelbruecke.glb": {
+      "file": "technik_kabelbruecke.glb",
+      "group": "innen/technik",
+      "sha256": "81ca1723d1ca54660446f8e6780bb40ca1d08c18450848f01a9442612c21e72a",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_kettenzug.glb": {
+      "file": "technik_kettenzug.glb",
+      "group": "innen/technik",
+      "sha256": "d6f57af0bd433970ea7fed08f86004dc84e466ef84e9c340d024fc0be353b84f",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_keyboard.glb": {
+      "file": "technik_keyboard.glb",
+      "group": "innen/technik",
+      "sha256": "b40f50d6bb116000a7dbd64a27b3a65d0061d00868b565851bb62b97785199be",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_konfettikanone.glb": {
+      "file": "technik_konfettikanone.glb",
+      "group": "innen/technik",
+      "sha256": "38e488a312f285fe9ef74591fcf312c35d687bef2592bd75e23b562d1505ea60",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_laser.glb": {
+      "file": "technik_laser.glb",
+      "group": "innen/technik",
+      "sha256": "91a422e7f505433f0a78a45f9d13b9f01f210cb51170fb366eb29122a36b83e0",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_led_bar.glb": {
+      "file": "technik_led_bar.glb",
+      "group": "innen/technik",
+      "sha256": "e5c5aa60b481b7609b68979f0ec2e2491f4e978c6ae5d9d83cb4370f8fe828f1",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_led_boden.glb": {
+      "file": "technik_led_boden.glb",
+      "group": "innen/technik",
+      "sha256": "9b7fdf2ff9a49be55631d4dbbda564ecde340e3069bf3e4277244a644df84f6d",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_led_wand.glb": {
+      "file": "technik_led_wand.glb",
+      "group": "innen/technik",
+      "sha256": "263f440fbc851dc4b682bca56f2c56e572015817208fd5eb3b38f7b85964994a",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_lichtpult.glb": {
+      "file": "technik_lichtpult.glb",
+      "group": "innen/technik",
+      "sha256": "e6f1ec3c5641a1221b72775b84ed2b85d0cb3a75b48ac8e109741fdd38bcd4da",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_line_array.glb": {
+      "file": "technik_line_array.glb",
+      "group": "innen/technik",
+      "sha256": "079c206b67d24d7466cbce3bdbf3326deacdd7fc1e54d987ccbd6bc31cfaa3bf",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_line_array_element.glb": {
+      "file": "technik_line_array_element.glb",
+      "group": "innen/technik",
+      "sha256": "06f7ba5aade96fd60725ec72a43356171c53c4ccc30e9c0f241fafc580d1edba",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_mikrofonstaender.glb": {
+      "file": "technik_mikrofonstaender.glb",
+      "group": "innen/technik",
+      "sha256": "d59989dee4e8d971bd79a95f05ffaa07a6525e2c2d74af267d95c5fcbf67b585",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_moving_head_beam.glb": {
+      "file": "technik_moving_head_beam.glb",
+      "group": "innen/technik",
+      "sha256": "a495473f1dadf8f63cce5dbe837eb4b31680632006e02549202fdc0c953ba657",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_moving_head_spot.glb": {
+      "file": "technik_moving_head_spot.glb",
+      "group": "innen/technik",
+      "sha256": "571ec4ac74a0e53c52cf09391c3aeb66c1b3bbb151a1e950c7a300258aad8b29",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_moving_head_wash.glb": {
+      "file": "technik_moving_head_wash.glb",
+      "group": "innen/technik",
+      "sha256": "c855c6d9f2154a8ff3cd8cd02f6541d2598fa52a9436065fa3e3ae1cfabd787b",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_nebelmaschine.glb": {
+      "file": "technik_nebelmaschine.glb",
+      "group": "innen/technik",
+      "sha256": "4befb38a1a9e0f0723490553e61080bc9eeecc4b0ede270cb72cfb61eedb72b0",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_par.glb": {
+      "file": "technik_par.glb",
+      "group": "innen/technik",
+      "sha256": "778910834aa9de91c6620f052bfa839a5793eda72e7ce6b65d5b1931617c9c35",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_podest.glb": {
+      "file": "technik_podest.glb",
+      "group": "innen/technik",
+      "sha256": "860ac3a6db67f1b7a67b015eedd5569db75ca7a4c4a659e72fcc5e686d1e1b88",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_schlagzeug.glb": {
+      "file": "technik_schlagzeug.glb",
+      "group": "innen/technik",
+      "sha256": "ff758130df4d5b959c9c51d0d606fe12b7cb214d7e8acb1070f6dd485f52aeae",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_strobo.glb": {
+      "file": "technik_strobo.glb",
+      "group": "innen/technik",
+      "sha256": "c6eb9ec5d2dc3f0f9f48a98664133f04d2964f813a0cd4b526a8c26479325ae6",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_subwoofer.glb": {
+      "file": "technik_subwoofer.glb",
+      "group": "innen/technik",
+      "sha256": "d223c5052a42e47afde9358e10bb8bf119413564f97af94e0898b4eed49af55e",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_subwoofer_reihe.glb": {
+      "file": "technik_subwoofer_reihe.glb",
+      "group": "innen/technik",
+      "sha256": "fbcf70e752353275cb32e2134c5fd14f967d992f1cc779345eeaf8f5e7846586",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_tonpult.glb": {
+      "file": "technik_tonpult.glb",
+      "group": "innen/technik",
+      "sha256": "bebbc6f3bca901d2ce9c9c885828d04b0ea7ba9e19287de06a555be49da3cab3",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_traverse_1m.glb": {
+      "file": "technik_traverse_1m.glb",
+      "group": "innen/technik",
+      "sha256": "2bf52c56f297d29f3f45929b3571032bed267d0f5dd3b110069be7d11d0143cd",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_traverse_3m.glb": {
+      "file": "technik_traverse_3m.glb",
+      "group": "innen/technik",
+      "sha256": "cd1c7326878909c828f288aba5bcad2c565dd683ff13415173e9f3565e9d47a4",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_traverse_ecke.glb": {
+      "file": "technik_traverse_ecke.glb",
+      "group": "innen/technik",
+      "sha256": "15b8be795fde1ee62d0473e2ee8c3a8c903e7529df2ea42287e0ecdffcee8ff2",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_traverse_kreis.glb": {
+      "file": "technik_traverse_kreis.glb",
+      "group": "innen/technik",
+      "sha256": "ff6762cb1ace99738a02488e5938253465a6fb8b6bd8c169090bf157fd77faed",
+      "source_package": "neonpixel-technik"
+    },
+    "innen/technik/technik_verstaerkerrack.glb": {
+      "file": "technik_verstaerkerrack.glb",
+      "group": "innen/technik",
+      "sha256": "367348751b9f5246f62d8c4d412c8a548ae7b03fa3729ae5b7ed1c76cd88687e",
+      "source_package": "neonpixel-technik"
+    },
     "innen/tierecke/tierheim_schild.glb": {
       "file": "tierheim_schild.glb",
       "group": "innen/tierecke",
@@ -2591,6 +3689,102 @@
       "group": "innen/tueren",
       "sha256": "0e8016663483dfc7d5ef1e02e6c129eeb9c71e0720886266ef22fadb93779772",
       "source_package": "neonpixel-tueren"
+    },
+    "innen/waren/apfel.glb": {
+      "file": "apfel.glb",
+      "group": "innen/waren",
+      "sha256": "34c0bfe69229cf0cef48057153e539acb976e108f2ef78135e6cea1eef95d2da",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brot.glb": {
+      "file": "brot.glb",
+      "group": "innen/waren",
+      "sha256": "fde1745a07c670e42b8fdf09e0a03011e004f036ac61184f31de8d2304d71fc1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/eistee.glb": {
+      "file": "eistee.glb",
+      "group": "innen/waren",
+      "sha256": "50c49ba2d7dd3af84dd380a2fc5bb76d0567318bcd215f4810dbb599b7820352",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gutschein.glb": {
+      "file": "gutschein.glb",
+      "group": "innen/waren",
+      "sha256": "f07ff431d1454b867a1c2a4de44cf0b83509966ece3b0d918b206086855c6972",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gyoza.glb": {
+      "file": "gyoza.glb",
+      "group": "innen/waren",
+      "sha256": "f87af8d705a738ff9b01b218522dd02d5dffb7c6275aec177d1c26fd63bfe519",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/leckerli.glb": {
+      "file": "leckerli.glb",
+      "group": "innen/waren",
+      "sha256": "26f73e882a38fe2ccf4a28e08ab738b912cddaff4edf96e198bbae57a2d284e1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/leine.glb": {
+      "file": "leine.glb",
+      "group": "innen/waren",
+      "sha256": "64f391db2c5ae2846c9ab6e68e92e3d37397714e009cf0d9803b903da628e39c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/limo.glb": {
+      "file": "limo.glb",
+      "group": "innen/waren",
+      "sha256": "8c56c226f79e14f3b0002e7d05460ae4213e83deaf9c8cd3a83207ffbfbf2d41",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/paket.glb": {
+      "file": "paket.glb",
+      "group": "innen/waren",
+      "sha256": "fcc74701f5a2066d1444955dcf7d262094ebd18009c81e10d68e077753ac074e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pfandflasche.glb": {
+      "file": "pfandflasche.glb",
+      "group": "innen/waren",
+      "sha256": "b22930493069ba7f816e1a3ca747b4f19e2e15f336f861fec6b28736a96336ee",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pommes.glb": {
+      "file": "pommes.glb",
+      "group": "innen/waren",
+      "sha256": "a913dd3ebfe59fe1c391a253321ab163a03270449e243262e419d08679963882",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ramen.glb": {
+      "file": "ramen.glb",
+      "group": "innen/waren",
+      "sha256": "06b0e68b7584e3269f4744394bdcb24a5101764eaf209c7cb167dca91bbd7676",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schallplatte.glb": {
+      "file": "schallplatte.glb",
+      "group": "innen/waren",
+      "sha256": "776f40e1db1a6138b1ca43a73013e835c6a82f6b4a6c79f2c8d096ef6ac7f214",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schokoriegel.glb": {
+      "file": "schokoriegel.glb",
+      "group": "innen/waren",
+      "sha256": "8e006fdc266fe14cc993971f2bcd0a98523d65b4a817949e63fa11420e9e9c41",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tierfutter.glb": {
+      "file": "tierfutter.glb",
+      "group": "innen/waren",
+      "sha256": "c785475fb7715f9e746c391b17ccb67cb148a1c81de9f9fee27070b33f9cc961",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wasser.glb": {
+      "file": "wasser.glb",
+      "group": "innen/waren",
+      "sha256": "e2ffc13a3eac30a276c0eba9ef9949a25388b8cce82f793be8cc15cbc0c654e3",
+      "source_package": "neonpixel-waren"
     },
     "innen/wohnen/einzimmer.glb": {
       "file": "einzimmer.glb",
@@ -2952,6 +4146,90 @@
       "sha256": "676adc82d7d43f3129ddb1874689854ee26b81986ec202a9a4f1de850acbbc36",
       "source_package": "neonpixel-objektmoebel"
     },
+    "innen/wohnungsmoebel/fw_alarmmonitor.glb": {
+      "file": "fw_alarmmonitor.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "096693fb44ee8956e899c90864b8a15040f4ee7e565f32a4ea196aee9da01400",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_atemschutz_station.glb": {
+      "file": "fw_atemschutz_station.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "a738dc0ccd53f7851407939d7233122e36d30a49e547569b192d45063abd1dc2",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_ausruestungswand.glb": {
+      "file": "fw_ausruestungswand.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "4c0579b4b109560fa975cafde564815d99bdf25eb1690076615a81a027afea37",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_einsatzspind.glb": {
+      "file": "fw_einsatzspind.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "9b4484eb4a176762344add6cfce5027456fb001dac91b7d11015eb954fd2a077",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_etagenbett.glb": {
+      "file": "fw_etagenbett.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "ae0c73d56b2840519991e4f80e08f74916c8ecba8446b6e5f63e5b9a3cf304d0",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_hydrant_uebung.glb": {
+      "file": "fw_hydrant_uebung.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "bc35e4e8b21d46f5c9e663400a05e7403eea988ee7a062efa22afbb259ebba5f",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_leitstelle_pult.glb": {
+      "file": "fw_leitstelle_pult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "11477dbeb8e9ba1f884055e0bece4d8b29c283309b6ed8cba34a2323015f3d8d",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_mannschaftstisch.glb": {
+      "file": "fw_mannschaftstisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "8455697f3f48c83a2ee7fc59eb05f6bd07e3cd9e2a8173806f5e57e7af421f20",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_rutschstange.glb": {
+      "file": "fw_rutschstange.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b19eed28ab1b0dad3ecbf8c6d533c60bfae4a9b38c9ae3057415869111426e75",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_schlauchregal.glb": {
+      "file": "fw_schlauchregal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "9f08f9b12423f4b338d744626c918928e1f14dbc89a6fb59106ab7bd6e7bafce",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_schlauchwaschanlage.glb": {
+      "file": "fw_schlauchwaschanlage.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e82d5df5ef842d98bb96503d54607e735929bc0b03f9ed3e3873cdb1636e5ca3",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_torampel.glb": {
+      "file": "fw_torampel.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "20738e0ca4f6dda16388f50cd5886e292eab1dbbaa902a4d50bf160a4a65a740",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_wachkueche_modul.glb": {
+      "file": "fw_wachkueche_modul.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b4b6d16a96533c9e679e0a22240176144414aa29f3750d45180c440d6b954d7a",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/fw_werkbank.glb": {
+      "file": "fw_werkbank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "c0ff58f327eab8464b470336c8c624d07bfb3ee3d2fc1becee29d49c3c1c1e2d",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
     "innen/wohnungsmoebel/gaming_stuhl_neon.glb": {
       "file": "gaming_stuhl_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -3288,6 +4566,132 @@
       "sha256": "deb688ebf789992caa551b63c3183be2bc0659df9ffcfa52ce755853384891c1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/med_blutbank_kuehlschrank.glb": {
+      "file": "med_blutbank_kuehlschrank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "5c08a461054d9c19c5739a4b037a9a60aff5b24481f6d6c489cd59a3e54373b2",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_defibrillator_wagen.glb": {
+      "file": "med_defibrillator_wagen.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "8a11f91ad117c68ed8d1ea947f67d6d8f49fef182d64eec9cb566bd4afd949ee",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_desinfektionsstation.glb": {
+      "file": "med_desinfektionsstation.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "98625d020cc161626c8ec7a1a6f47d1cfc429ee3c548d2887e41a1c25e676ef1",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_infusionsstaender.glb": {
+      "file": "med_infusionsstaender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "7d7bf13c2effc79bfcc35cbb2a5e1475511e0dcd648f74e36c533e6628c4c92f",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_instrumententisch.glb": {
+      "file": "med_instrumententisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "a578d693c4fbffe076933588ce0d033eae9824dfff1ed7fb742725cabf99b164",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_intensivbett.glb": {
+      "file": "med_intensivbett.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "3abeb4daa70a9c5b518f865b9661fa2e47f00d4b88c671acf15dcb47c3202159",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_krankenbett.glb": {
+      "file": "med_krankenbett.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "dbf4582f40e815cc4ec1e2cc3f9e498163514b1956279ba0ecef88105e4166fb",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_laborbank.glb": {
+      "file": "med_laborbank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "f9295969989a71bfc86371c748d9804dc264b427eb7aedbebbe9575a32106112",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_medikamentenschrank.glb": {
+      "file": "med_medikamentenschrank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "ec0d47e005bc2cfe4a9627ba42e383b4f88aa0c3a29b9f98a0e83fb5f65cc1a3",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_mrt_scanner.glb": {
+      "file": "med_mrt_scanner.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "3bb1f4e382312e567664e0eac06d390f6b3065ca5751223f4e8691461f652276",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_narkosegeraet.glb": {
+      "file": "med_narkosegeraet.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "d767747480b62077e354640e7246a6defe817b78ad5d6da7c7471281f7c34d3e",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_notfallrucksack_regal.glb": {
+      "file": "med_notfallrucksack_regal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e889c79fb4b3b7a6ebab9c62e4669595e1095142fceaa51972776683d0540119",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_op_leuchte.glb": {
+      "file": "med_op_leuchte.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "372310fc8c6ae4539283302d5b1f206ced4f335994a9acc2309359accd8da6fc",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_op_tisch.glb": {
+      "file": "med_op_tisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "df79ffa0efaad3af0a9e4f37bd10fd4288d9555d515b0fd6bb8bf6004ffa43d6",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_rettungstrage.glb": {
+      "file": "med_rettungstrage.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "790395d6d93ac197766fc399ed15b0978b9a8c418de0aaaa65974e071d25288b",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_roentgengeraet.glb": {
+      "file": "med_roentgengeraet.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "8dd8f43b6ae76de04b4a8793437276e85a71ddf8f91f2cd76aea9a6265bdc84a",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_rollstuhl.glb": {
+      "file": "med_rollstuhl.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "747b2933bc5aa72f1f87e63b8c30af032c5ead26433583a481b78fe3ba1e3312",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_sichtschutz_paravent.glb": {
+      "file": "med_sichtschutz_paravent.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "cccab3703d2870395eb2c748fa6981c349f99afd2a7626a43afdbf090b5bb41c",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_ultraschall.glb": {
+      "file": "med_ultraschall.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6d170182d06ce79b6f6e2d37005fee440675139228d0d6d68a4867ff4dc73681",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_untersuchungsliege.glb": {
+      "file": "med_untersuchungsliege.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "ff2116c39bb77fc8649c80b92f0687a7b2e5d14a51c2fae7555f4b970fa23f31",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/med_vitalmonitor.glb": {
+      "file": "med_vitalmonitor.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "bcb9294bb946ddc91def374a662663a88238ed1fd7eb6930721ed1e14d95a6d4",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
     "innen/wohnungsmoebel/mikrowelle_neon.glb": {
       "file": "mikrowelle_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -3497,6 +4901,84 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "99138ee13b2d3946dc0cac6c2b74c9bbaea501707b79c53f0488651a1ecb1c79",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/polizei_asservatenregal.glb": {
+      "file": "polizei_asservatenregal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "284650d5b5595457fd141f0188182537b48a536ed6f5c18828852032a324cdee",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_beobachtungspult.glb": {
+      "file": "polizei_beobachtungspult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "ce9936f49839d5ca2679c4cb295214960fe0dde0acc59e31675f9400a361599f",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_fahndungswand.glb": {
+      "file": "polizei_fahndungswand.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e2c1db1ebbf2cf760a739c806609b2721aea9e1ff43414d021cf8c9dbec8a14b",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_leitstelle_pult.glb": {
+      "file": "polizei_leitstelle_pult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "92413dfe012e7e02c1c7aa1813f73142bc36da20550f1971be0087fa41fbbd3a",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_mugshot_wand.glb": {
+      "file": "polizei_mugshot_wand.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "52a54721675d12dc3af2e7994c267b7b678980eb131df7b099cd104e29fd1e4a",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_spiegelwand_modul.glb": {
+      "file": "polizei_spiegelwand_modul.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "7f0ae78182004984c3845f981cacc6b23b977f19cb6a0d1a48e9c07342f3705e",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_taktiktisch.glb": {
+      "file": "polizei_taktiktisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "5ea364a0384ce4577b9f7b74e76005c63fa3361f71471c39dfe795ec27106d90",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_verhoerstuhl.glb": {
+      "file": "polizei_verhoerstuhl.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "077fb20975704930f629651e798cd53847fb6b3517cc721668d16ba791410b8c",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_verhoertisch.glb": {
+      "file": "polizei_verhoertisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "a76d7b9db01977213d399665b655ad16e8bcd6f7fa16d0a17b6beaeeb7a6c39c",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_waffenschrank.glb": {
+      "file": "polizei_waffenschrank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "65ea3cdfc9d30d5429a484a350e8ce5d36b8fecf9f7dbc53e25fb6be4daa500f",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_zellen_wc.glb": {
+      "file": "polizei_zellen_wc.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "11c742cb7d9d6f28ded74c8b495216bb17532d12cebfd8b3221d769bbcbbc715",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_zellengitter_modul.glb": {
+      "file": "polizei_zellengitter_modul.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "02be9e8e7feaf34de3eb722eba13684945464e026492c8545d49ab6ffcd73f54",
+      "source_package": "neonpixel-einsatz-interieur-weich"
+    },
+    "innen/wohnungsmoebel/polizei_zellenpritsche.glb": {
+      "file": "polizei_zellenpritsche.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "17307f73637b737d3857c891a9444b172c84925c8b8b6665e8dc0a4fec57e468",
+      "source_package": "neonpixel-einsatz-interieur-weich"
     },
     "innen/wohnungsmoebel/prospektstaender.glb": {
       "file": "prospektstaender.glb",
