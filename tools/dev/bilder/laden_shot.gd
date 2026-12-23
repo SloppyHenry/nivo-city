@@ -2,7 +2,7 @@ extends SceneTree
 ## Shops in a real single player game: walks to one shop of every kind, opens the menu with F,
 ## buys the first good with Enter and closes with Esc. Prints cash, inventory, collection and
 ## hair afterwards.
-##   godot --path . --resolution 1280x720 --script tools/dev/bilder/laden_shot.gd
+##   godot --path . --resolution 1280x720 --script tools/dev/bilder/laden_shot.gd [-- <kind>…]
 ## Dynamically typed: game classes only exist after the first frame.
 ## Images: user://laden_shot/*.png. End: "LADEN SHOT fertig".
 
@@ -45,7 +45,8 @@ func _run() -> void:
 	var core: Variant = current_scene.get_node("GameHost").get(&"_core")
 	core.call(&"record", _client.state.player_id).get(&"wallet").call(&"book", 2000, "test", 0.0)
 	print("LADEN SHOT: %d Orte" % sites.size())
-	for kind: String in KINDS:
+	var only := OS.get_cmdline_user_args()
+	for kind: String in only if not only.is_empty() else KINDS:
 		var site := _first(sites, kind)
 		if site.is_empty():
 			print("LADEN SHOT FEHLER: keine Art ", kind)

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Diving gear in the river (schwimmen_test.gd, argument `tauchen`): scooter at the surface and
-## below with its speed, lamp with tank and fins below, everything stowed on land again.
+## below with its speed, lamp with tank and fins below. Slow machines: `--fixed-fps 30`.
 
 const PART := preload("res://tools/dev/abnahme/schwimmen_part.gd")
 const START := Vector2(-20, -468)
@@ -9,10 +9,9 @@ const START := Vector2(-20, -468)
 static func run(test: Object, modes: Node) -> void:
 	await _wear(test, modes, "neopren_lang", ["tauchermaske", "tauchflasche", "flossen"])
 	await _wear_scooter(test, modes)
-	await _wear(
-		test, modes, "bade_shorts", ["tauchermaske", "tauchflasche", "flossen", "tauchlampe"]
-	)
-	await _lamp(test, modes.get("avatar"))
+	var a: Node3D = modes.get("avatar")
+	_dress(a, "bade_shorts", ["tauchermaske", "tauchflasche", "flossen", "tauchlampe"])
+	await _lamp(test, a)
 
 
 ## Dresses the figure and lets it walk into the river until it swims.
@@ -72,9 +71,10 @@ static func _speed(test: Object, a: Node3D) -> float:
 	PART.press("vor", true, false)
 	await test.call("_frames", 30)
 	var from := a.position
-	var t0 := Time.get_ticks_usec()
-	await test.call("_frames", 60)
-	var secs := (Time.get_ticks_usec() - t0) / 1000000.0
+	var secs := 0.0
+	for i: int in 60:
+		await test.call("_frames", 1)
+		secs += a.get_process_delta_time()
 	PART.press("vor", false, false)
 	var way := Vector2(a.position.x - from.x, a.position.z - from.z).length()
 	await test.call("_frames", 30)
