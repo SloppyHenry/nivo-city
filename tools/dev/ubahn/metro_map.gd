@@ -43,8 +43,7 @@ static func use(headway := 60.0) -> String:
 
 static func metro(headway: float) -> Dictionary:
 	var edit: RefCounted = ClassDB.instantiate(&"MetroNative")
-	var streets := PackedFloat64Array([-480, 0, 480, 0, 8.0, -480, 90, 480, 90, 8.0])
-	edit.call(&"set_map", streets, PackedFloat64Array())
+	edit.call(&"set_map", surroundings([0.0, 90.0], 480.0))
 	for p: Vector2 in HALLS:
 		edit.call(&"hall_to", p, 8.0, 64.0, 0.0, true, false)
 		edit.call(&"hall_click")
@@ -61,6 +60,16 @@ static func metro(headway: float) -> Dictionary:
 	var line := {"id": 1, "name": "U1", "farbe": "22e7ff", "halte": stops, "takt": headway}
 	d["linien"] = [line.merged({"wagen": 3, "zug": "alt"})]
 	return d
+
+
+## What the subway knows of the map: main streets along x at every z of [param rows].
+static func surroundings(rows: Array[float], half: float) -> Dictionary:
+	var roads: Array[PackedVector3Array] = []
+	var info := PackedFloat32Array()
+	for z: float in rows:
+		roads.append(PackedVector3Array([Vector3(-half, 0, z), Vector3(half, 0, z)]))
+		info.append_array([8.0, 16.0, 0.0, 1.0, 1.0])
+	return {"roads": roads, "road_info": info}
 
 
 static func _street(m: MapData, a: int, b: int, cls: String) -> void:
