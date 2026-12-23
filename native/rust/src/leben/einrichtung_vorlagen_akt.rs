@@ -66,6 +66,8 @@ fn teilen(w: &mut Wohnungen, spieler: &str, name: &str, an: &str) -> Result<(), 
         .cloned()
         .ok_or("Diese Vorlage gibt es nicht")?;
     v.von = spieler.to_string();
+    // The model names the address of the home.
+    v.typ.clear();
     ablegen(w, an, v)
 }
 

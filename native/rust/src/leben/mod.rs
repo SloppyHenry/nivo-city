@@ -15,8 +15,10 @@ mod eigenes_auto_node;
 pub mod eigentum;
 pub mod einrichtung;
 mod einrichtung_auf;
+mod einrichtung_bereiche;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
+mod einrichtung_flaechen;
 pub mod einrichtung_haustier;
 mod einrichtung_lager;
 pub mod einrichtung_licht;
@@ -31,6 +33,7 @@ pub mod einrichtung_vorlage;
 pub mod einrichtung_vorlagen_akt;
 pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
+mod einrichtung_zuschnitt;
 // Handing out devices and cases is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod geraet;
