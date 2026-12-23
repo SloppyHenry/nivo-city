@@ -1,7 +1,7 @@
 //! Which scene runs: chosen per phrase of eight bars from the strength of the music. A rise
 //! gets a build-up, one dark beat, a short strobe and the drop.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::beat::{self, BEATS, Moment, Track};
 use super::desk::Desk;
@@ -17,7 +17,7 @@ const RISE: f32 = 0.16;
 /// The strobe runs at most this long (s), and never longer than two bars.
 pub const STROBE_S: f64 = 4.0;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum Scene {
     Ruhig,

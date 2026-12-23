@@ -6,6 +6,7 @@ use super::crowd_places::Kind;
 use super::crowd_venue::busy;
 use super::night_stands::{self, PAIR_CLIPS, Role, Stand, chance, mix};
 use super::nightlife;
+use crate::show::console::{Reach, reach};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Guest {
@@ -116,8 +117,12 @@ pub fn act(model: &str, seed: u64, i: usize, seconds: f64) -> Option<(&'static s
     Some((clip, since as f32))
 }
 
-/// Whether players may use stand `i` (nobody takes over the work there).
+/// Whether players may use stand `i`: nobody takes over the work there, except at a desk for
+/// light or sound.
 pub fn for_players(s: &Stand) -> bool {
+    if reach(s.art) != Reach::default() {
+        return true;
+    }
     !matches!(s.role, Role::Staff | Role::Band)
         && !matches!(s.art, "raucher" | "steh" | "waerme" | "feuer")
 }
