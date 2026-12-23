@@ -3,6 +3,7 @@ extends RefCounted
 
 const SWIM: GDScript = preload("res://tools/dev/abnahme/schwimmen_part.gd")
 const WEATHER := "res://src/world/environment/weather_view.gd"
+const SHOTS := "res://.tmp/shots/wellen/%s.png"
 
 
 static func modes(t: SceneTree) -> Node:
@@ -160,8 +161,27 @@ static func editor(t: SceneTree) -> void:
 	for k: int in 7:
 		await look(t, p + Vector3(0.8, 2.0, -5.0), p + Vector3(0, 0.4, 20.0), 1 if k == 0 else 12)
 		await t.call("shot", "sprung_%d" % k, k == 2 or k == 4 or k == 6)
+		if k == 6:
+			await probes(t)
+	await rain_basin(t, p)
 	await wall(t, m)
 	await fall_foot(t)
+
+
+## sprung_6 again with parts of the shading off, to tell which part draws the marbling.
+static func probes(t: SceneTree) -> void:
+	var f: Node = t.call("field")
+	f.set_process(false)
+	for p: int in [1, 2, 3]:
+		f.set("probe", float(p))
+		f.call("_publish", true)
+		await t.call("frames", 2)
+		await RenderingServer.frame_post_draw
+		var names := ["", "ohne_flanke", "ohne_spiegelung", "ohne_spiegelung_brechung"]
+		t.call("sv").get_texture().get_image().save_png(SHOTS % ("sprung_6_" + names[p]))
+	f.set("probe", 0.0)
+	f.call("_publish", true)
+	f.set_process(true)
 
 
 static func wall(t: SceneTree, m: Node) -> void:
@@ -179,26 +199,15 @@ static func wall(t: SceneTree, m: Node) -> void:
 	# Low over the river, looking at the wall: rings run against it and back.
 	await look(t, at + Vector3(-7.0, 2.0, 1.5), at + Vector3(1.0, 0.0, 1.5), 50)
 	await t.call("shot", "kaimauer_ringe", true)
-	await swim_rain(t, a)
 
 
-## Turns away from the wall (east) and swims west over open water: the wake from behind, then
-## rain rings on the same water, the camera at the wall looking out over the river.
-static func swim_rain(t: SceneTree, a: Node3D) -> void:
-	# put() would land the figure on the bank; turn it in the water instead.
-	a.global_rotation.y = PI / 2
-	await t.call("frames", 5)
-	SWIM.press("vor", true, false)
-	await follow(t, a, Vector3(4.5, 2.0, 0.6), 4.0)
-	SWIM.press("vor", false, false)
-	t.call("check", "editor: schwimmt weiter", SWIM.posture(a) == 2, SWIM.line(a))
-	await t.call("shot", "editor_kielwasser", true)
+## Rain rings in the basin where the jump went in, the camera low over the water.
+static func rain_basin(t: SceneTree, p: Vector3) -> void:
 	var wv: GDScript = load(WEATHER)
 	wv.set("forced", "regen")
-	var p := a.global_position
-	await look(t, p + Vector3(4.0, 1.8, 0.0), p + Vector3(-20.0, 0.0, 0.0), 600)
-	t.call("check", "editor: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
-	await t.call("shot", "editor_regen", true)
+	await look(t, p + Vector3(0.8, 1.6, -5.0), p + Vector3(0, 0.0, 15.0), 600)
+	t.call("check", "becken: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
+	await t.call("shot", "becken_regen", true)
 	wv.set("forced", "klar")
 
 

@@ -17,8 +17,12 @@ void fragment() {
 	// Waves from movement and rain rings (water_waves.gdshaderinc), slopes in world space.
 	vec3 moved = field_wave(world);
 	vec2 stir = moved.xy + rain_rings(world.xz, dist);
+	vec3 still = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	up = normalize(up - vec3(stir.x, 0.0, stir.y));
 	vec3 n = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
+	// PROBE: wave_info.w 1 = no flank, 2 = reflection without the moved normal, 3 = also no
+	// refraction bend.
+	vec3 nr = wave_info.w > 1.5 ? still : n;
 
 	// Depth straight down below this pixel, in m.
 	float deep = COLOR.r * 4.0;
@@ -38,6 +42,7 @@ void fragment() {
 	// the other darker, and the calm water shows between them.
 	vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	float flank = dot(stir, normalize(eye.xz + vec2(0.0001))) * 1.1;
+	flank *= abs(wave_info.w - 1.0) < 0.5 ? 0.0 : 1.0;
 	body *= 1.0 + (0.5 * (slope.x + slope.y) + flank) * (1.0 - calm);
 
 	// A narrow quiet seam at the edge, white water on rapids.
@@ -52,11 +57,11 @@ void fragment() {
 	ROUGHNESS = mix(0.13, 0.32, calm) + foam * 0.5;
 	ALPHA = max(murk, foam) * edge;
 	vec3 glow = mix(body, foam_color * 0.22, foam);
-	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
-	vec3 dir = reflect(-VIEW, n);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(nr, VIEW), 0.0, 1.0), 5.0);
+	vec3 dir = reflect(-VIEW, nr);
 	vec3 dir_world = (INV_VIEW_MATRIX * vec4(dir, 0.0)).xyz;
 	dir_world.y = abs(dir_world.y);
-	float flat_view = 1.0 - clamp(dot(n, VIEW), 0.0, 1.0);
+	float flat_view = 1.0 - clamp(dot(nr, VIEW), 0.0, 1.0);
 	vec3 sheen = sky_color * sky_glow * flat_view * flat_view * (0.7 + 0.9 * (slope.x + slope.y) + flank);
 	sheen = max(sheen, vec3(0.0));
 	vec4 city = vec4(0.0);
@@ -77,7 +82,7 @@ void fragment() {
 	// Below real water (0.36), so the violet horizon stays faint.
 	SPECULAR = 0.2 * (1.0 - city.a);
 #ifdef WATER_FULL
-	vec2 bend = n.xy - normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz).xy;
+	vec2 bend = (wave_info.w > 2.5 ? still : n).xy - normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz).xy;
 	vec2 uv = clamp(SCREEN_UV + bend * 0.12 * min(deep, 1.0) * (1.0 - calm), 0.001, 0.999);
 	// Never drag something in front of the water into it.
 	if (depth_at(uv, INV_PROJECTION_MATRIX) > VERTEX.z) {

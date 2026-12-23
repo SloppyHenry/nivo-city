@@ -30,6 +30,8 @@ var running := false
 var steps := 0
 ## Camera stand-in for tests; else the viewport's camera.
 var focus_override: Variant = null
+## PROBE (acceptance only): 1 = no flank shading, 2 = reflection without the moved normal.
+var probe := 0.0
 ## Tests: Callable(points: PackedVector2Array) -> samples instead of [method WaterQuery.at_many].
 var sample_fn := Callable()
 ## Measured CPU time of the last frame in µs (abnahme).
@@ -213,7 +215,7 @@ func _publish(on: bool) -> void:
 			grid.origin.x, grid.origin.y, grid.meters, 0.0 if is_nan(grid.level) else grid.level
 		)
 	)
-	var info := Vector4(1.0 if on else 0.0, _rain(), grid.texel(), 0.0)
+	var info := Vector4(1.0 if on else 0.0, _rain(), grid.texel(), probe)
 	RenderingServer.global_shader_parameter_set(&"wave_info", info)
 
 
