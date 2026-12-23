@@ -43,6 +43,8 @@ static func to_dict(m: MapData) -> Dictionary:
 		out[MapEnvironment.KEY] = MapEnvironment.sanitize(m.environment)
 	if not MapEdge.stored(m.edge).is_empty():
 		out[MapEdge.KEY] = MapEdge.stored(m.edge)
+	if MapMetro.used(m.metro):
+		out[MapMetro.KEY] = m.metro
 	out["version"] = float(MapFeatures.version_for(out))
 	if out["version"] >= MapFeatures.FEATURE_VERSION:
 		out["braucht"] = MapFeatures.used(out)
@@ -90,6 +92,7 @@ static func from_dict(d: Dictionary) -> MapData:
 	if d.get(MapEnvironment.KEY) is Dictionary:
 		m.environment = MapEnvironment.sanitize(d[MapEnvironment.KEY])
 	m.edge = MapEdge.stored(_dict(d.get(MapEdge.KEY, {})))
+	m.metro = MapMetro.stored(_dict(d.get(MapMetro.KEY, {})))
 	return m
 
 
