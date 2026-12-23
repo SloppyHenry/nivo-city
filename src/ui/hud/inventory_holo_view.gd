@@ -34,8 +34,24 @@ static func build(owner: Control, on_tab: Callable, on_close: Callable) -> Dicti
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var hints := HintBar.new(6, 7)
 	hints.set_hints(
-		[["Tab", "Tab"], ["↑/↓", "Wählen"], ["V", "Verkaufen"], ["Entf", "Weg"], ["Esc", "Zu"]],
-		[["LB/RB", "Tab"], ["↑/↓", "Wählen"], ["Y", "Verkaufen"], ["X", "Weg"], ["B", "Zu"]]
+		[
+			["Tab", "Tab"],
+			["↑/↓", "Wählen"],
+			["Enter", "Benutzen"],
+			["G", "Schenken"],
+			["V", "Verkaufen"],
+			["Entf", "Weg"],
+			["Esc", "Zu"]
+		],
+		[
+			["LB/RB", "Tab"],
+			["↑/↓", "Wählen"],
+			["A", "Benutzen"],
+			["←", "Schenken"],
+			["Y", "Verkaufen"],
+			["X", "Weg"],
+			["B", "Zu"]
+		]
 	)
 	foot.add_child(hints)
 	return {
