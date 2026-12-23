@@ -33,7 +33,7 @@ static func boats(t: SceneTree) -> void:
 		"%s" % boat.get_meta(WaveHull.META)
 	)
 	# Water is loaded around the player: the figure waits on the bank near each course.
-	var m := PART.modes(t)
+	var m: Node = PART.modes(t)
 	m.call("put", WALL + Vector2(3, 0), -PI / 2, 1)
 	await t.call("frames", 60)
 	# Along the shore wall: standing, slow, fast.
