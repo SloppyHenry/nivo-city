@@ -65,7 +65,7 @@ func _init(
 
 
 func set_title(text: String) -> void:
-	_title.text = text.to_upper()
+	_title.text = text
 
 
 ## Width of the list area (screen width 640); the default fits long entries.

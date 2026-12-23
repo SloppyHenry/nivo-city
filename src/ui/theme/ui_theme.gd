@@ -1,8 +1,6 @@
 class_name UiTheme
 extends RefCounted
-## Shared theme of all menus and the build mode: Plex font, neon edges,
-## dark semi-transparent panels; focus pink, hover and selection filled cyan.
-## Colors only from [NeonPalette].
+## Shared theme of all menus and the build mode: Plex font, violet edges, dark glass panels.
 ##
 ## Sharpness: the UI is at window resolution (stretch "canvas_items"), only the
 ## 3D world is rendered at 640×360. Plex is therefore rerasterized when scaling and
@@ -14,11 +12,8 @@ const STRONG_BORDER := 2
 const PANEL_ALPHA := 0.94
 ## Type variation for menu entries ("wayfinding"): no box, bar on the left, focus pink.
 const MENU_ENTRY := &"MenuEntry"
-## Type variation for headings in menus: Plex Medium in capitals, accent color.
+## Type variation for window titles in menus: Plex Medium, bright.
 const MENU_TITLE := &"MenuTitle"
-## Width of the bar on the left of menu entries (normal, focused).
-const BAR := 2
-const BAR_STRONG := 4
 
 
 ## Finished theme for Label, Button, Panel, Slider, tabs, tooltip, input fields.
@@ -42,7 +37,7 @@ static func build(compact: bool = false) -> Theme:
 	return theme
 
 
-## Panel color plus a thin border; little padding.
+## Panel color plus a thin border.
 static func box(bg: Color, edge: Color, pad: float = 4.0) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = bg
@@ -103,6 +98,7 @@ static func _buttons(theme: Theme, pad: float) -> void:
 		theme.set_stylebox("disabled", kind, disabled)
 		theme.set_font_size("font_size", kind, theme.default_font_size)
 		theme.set_constant("icon_max_width", kind, theme.default_font_size)
+	theme.set_icon("arrow", "OptionButton", UiIcon.theme_icon(&"chevron_d", 9))
 
 
 ## Sets the inner spacing of a menu style box to the theme's padding.
@@ -111,13 +107,6 @@ static func _padded(b: StyleBoxFlat, pad: float) -> StyleBoxFlat:
 	b.content_margin_right = pad + 3.0
 	b.content_margin_top = pad - 1.0
 	b.content_margin_bottom = pad - 1.0
-	return b
-
-
-## Like [method box], but with a wide edge.
-static func _strong(bg: Color, edge: Color, pad: float) -> StyleBoxFlat:
-	var b := box(bg, edge, pad)
-	b.set_border_width_all(STRONG_BORDER)
 	return b
 
 
@@ -176,9 +165,12 @@ static func _knob() -> Texture2D:
 	knob.fill = GradientTexture2D.FILL_RADIAL
 	knob.fill_from = Vector2(0.5, 0.5)
 	knob.fill_to = Vector2(1.0, 0.5)
-	knob.width = 9
-	knob.height = 9
-	return knob
+	knob.width = 36
+	knob.height = 36
+	# Drawn at a quarter of its pixels, so it stays round when the interface is scaled up.
+	var out := ImageTexture.create_from_image(knob.get_image())
+	out.set_size_override(Vector2i(9, 9))
+	return out
 
 
 static func _slider(theme: Theme) -> void:

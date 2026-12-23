@@ -52,7 +52,7 @@ func _ready() -> void:
 	if not _with_lan:
 		return
 	var lan_title := Label.new()
-	lan_title.text = "IM HEIMNETZ"
+	lan_title.text = "Im Heimnetz"
 	list.add_child(lan_title)
 	list.add_child(_lan_rows)
 	_start_lan()

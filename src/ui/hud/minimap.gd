@@ -1,10 +1,8 @@
 class_name Minimap
 extends PanelContainer
-## Minimap bottom left (docs/concepts/HUD.md): a round map in a glass rim with "N"
-## where north is and zoom buttons (+/−), all in [MinimapFrame], always on: every street
-## and path around the player, heading up; with a route also
-## the navigation route in cyan, the goal as a dot at the edge when it is far away, and the
-## next turn-by-turn step ([method MobilNet.next_step]) as an arrow with metres at the top.
+## Minimap bottom left (docs/concepts/HUD.md), heading up, in a round [MinimapFrame]: every
+## street and path around the player, the route in cyan, the goal as a dot at the edge and the
+## next step ([method MobilNet.next_step]) as an arrow with metres at the top.
 ## Display only: roads come from [method MobilNet.plan], the route from [member ClientState.navi].
 
 ## In pixels of the 640×360 base viewport (the window shows it scaled): the map itself.
@@ -45,8 +43,7 @@ var road_path: Array[bool] = []
 var road_box: Array[Rect2] = []
 var route := PackedVector2Array()
 var goal := Vector2.INF
-## The own apartment ([HomeMarker]), INF without one.
-var home := Vector2.INF
+var home := Vector2.INF  ## The own apartment ([HomeMarker]), INF without one.
 ## Where a small job from the street leads ([ResidentTalk]), INF without one.
 var errand := Vector2.INF
 var center := Vector2.ZERO
@@ -88,10 +85,9 @@ func _ready() -> void:
 
 ## Draws the frames in [param style] ([enum SettingsOptions.HudStyle]).
 func use_style(style: int) -> void:
-	if style == _style:
-		return
-	_style = style
-	_frame.use_look(HudLook.of(style))
+	if style != _style:
+		_style = style
+		_frame.use_look(HudLook.of(style))
 
 
 ## Zooms in (factor < 1) or out; the range stays within [MIN_RANGE_M, MAX_RANGE_M].

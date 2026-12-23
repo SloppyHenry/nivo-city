@@ -54,7 +54,7 @@ static func add_player_card(root: Control) -> PanelContainer:
 	var account: Dictionary = central if not central.is_empty() else LocalAccounts.current
 	var nick := String(account.get("nick", ""))
 	_line(col, nick if not nick.is_empty() else "Spieler", NeonPalette.UI_TEXT, 7)
-	var state := "Nivo-Konto" if not central.is_empty() else "Nicht angemeldet · Anmelden"
+	var state := "Nivo-Konto" if not central.is_empty() else "Nicht angemeldet"
 	_line(col, state, NeonPalette.UI_TEXT_DIM, 6)
 	card.tooltip_text = "" if not central.is_empty() else "Anmelden oder Konto anlegen"
 	return card

@@ -115,7 +115,7 @@ func _build() -> void:
 ## Switches between log in and register.
 func show_mode(registering: bool) -> void:
 	register_mode = registering
-	set_title("REGISTRIEREN" if registering else "Anmelden")
+	set_title("Registrieren" if registering else "Anmelden")
 	for key: String in KEYS:
 		var shown := key != "kennung" if registering else key in ["kennung", "passwort"]
 		shown = shown and (key != "einladung" or (not konten_url.is_empty() and not coordinator))

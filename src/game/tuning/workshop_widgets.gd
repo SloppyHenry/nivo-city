@@ -101,13 +101,16 @@ static func stat(parent: Control, title: String, old: float, now: float) -> void
 		func() -> void:
 			var w := bar.size.x
 			var f := func(v: float) -> float: return clampf(v / 2.5, 0.0, 1.0) * w
-			bar.draw_rect(Rect2(0, 0, w, 4), Color(NeonPalette.NIGHT_SKY, 0.9))
-			bar.draw_rect(Rect2(0, 0, f.call(minf(old, now)), 4), Color(TEXT, 0.8))
+			_bar(bar, w, NeonPalette.FOG)
 			if absf(d) > 0.005:
-				var a: float = f.call(minf(old, now))
-				var b: float = f.call(maxf(old, now))
-				bar.draw_rect(Rect2(a, 0, b - a, 4), GOOD if d > 0.0 else BAD)
+				_bar(bar, f.call(maxf(old, now)), GOOD if d > 0.0 else BAD)
+			_bar(bar, f.call(minf(old, now)), NeonMenuStyle.accent)
 	)
+
+
+static func _bar(item: Control, width: float, color: Color) -> void:
+	var box := NeonMenuStyle.box(color, color, 2, 0.0, 0.0, 0.0)
+	item.draw_style_box(box, Rect2(0.0, 0.0, width, 4.0))
 
 
 ## A pill button in unified Nivo-Glass look.

@@ -124,7 +124,10 @@ const IDS: Array[StringName] = [
 	&"ter_plateau",
 	&"ter_noise",
 	&"ter_erode",
+	&"chevron_d",
 ]
+
+static var _theme_icons: Dictionary[String, Texture2D] = {}
 
 var icon_id: StringName = &"home"
 var tint: Color = NeonPalette.NEON_CYAN:
@@ -164,6 +167,16 @@ static func texture(id: StringName) -> AtlasTexture:
 	out.atlas = SHEET
 	out.region = _cell(id)
 	return out
+
+
+## Icon [param id], [param side] pixels large, for the symbols of a [Theme].
+static func theme_icon(id: StringName, side: int) -> Texture2D:
+	var key := "%s:%d" % [id, side]
+	if not _theme_icons.has(key):
+		var out := ImageTexture.create_from_image(SHEET.get_image().get_region(Rect2i(_cell(id))))
+		out.set_size_override(Vector2i(side, side))
+		_theme_icons[key] = out
+	return _theme_icons[key]
 
 
 static func _cell(id: StringName) -> Rect2:

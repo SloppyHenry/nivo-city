@@ -117,7 +117,7 @@ static func chip(text: String, active: bool, cb: Callable) -> Button:
 
 ## Small caps label in front of a group of chips ("ART").
 static func caption(parent: Node, text: String) -> void:
-	var l := label(parent, text.to_upper(), 5, NeonPalette.UI_TEXT_DIM)
+	var l := label(parent, text, 5, NeonPalette.UI_TEXT_DIM)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
