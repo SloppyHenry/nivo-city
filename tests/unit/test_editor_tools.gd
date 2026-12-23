@@ -84,6 +84,7 @@ func test_hints_know_every_mode() -> void:
 		&"green": HouseBar.GREEN_MODES.size(),
 		&"water": BuildWater.NAMES.size(),
 		&"zones": ZoneTool.MODE_NAMES.size(),
+		&"metro": MetroBar.NAMES.size(),
 		&"demolish": BuildDemolish.NAMES.size(),
 	}
 	for id: StringName in counts:

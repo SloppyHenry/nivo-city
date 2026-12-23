@@ -52,13 +52,7 @@ impl Edit {
         let mut lines = self.street_lines();
         lines.retain(|_| !wish.free);
         self.hit = snap(self.way, p, &lines, radius, self.hit.target);
-        if let Some(t) = lines
-            .iter()
-            .min_by(|a, b| far(a, p).total_cmp(&far(b, p)))
-            .filter(|t| far(t, p) < radius)
-        {
-            s.h = along(t, wish.h);
-        }
+        s.h = street(&lines, p, radius, s.h).unwrap_or(s.h);
         let bad = |q: [f64; 2]| {
             let s = Station {
                 x: q[0],
@@ -246,6 +240,14 @@ pub fn apart(net: &Net, s: &Station, skip: Option<u32>) -> f64 {
 fn far(t: &Target, p: [f64; 2]) -> f64 {
     let q = t.nearest(p);
     (q[0] - p[0]).hypot(q[1] - p[1])
+}
+
+/// Direction of the nearest street within `radius` m of `p`, the one closer to `h`.
+pub fn street(lines: &[Target], p: [f64; 2], radius: f64, h: f64) -> Option<f64> {
+    let near = lines
+        .iter()
+        .min_by(|a, b| far(a, p).total_cmp(&far(b, p)))?;
+    (far(near, p) < radius).then(|| along(near, h))
 }
 
 /// Direction of a street line, the one closer to `h`.
