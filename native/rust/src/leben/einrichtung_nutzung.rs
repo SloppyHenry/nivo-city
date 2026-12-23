@@ -60,7 +60,7 @@ pub fn nutzung(def: &MoebelDef) -> &'static str {
     let hat = |teile: &[&str]| teile.iter().any(|t| id.contains(t));
     if def.untergruppe == "bett" || id.starts_with("bett") || id.contains("hochbett") {
         SCHLAFEN
-    } else if hat(&["sofa", "sessel", "stuhl", "hocker", "bank"]) && !id.contains("tisch") {
+    } else if hat(&["sofa", "sessel", "stuhl", "hocker", "bank"]) && !hat(&["tisch", "schulbank"]) {
         SITZEN
     } else if hat(&["kuehlschrank"]) {
         KUEHLSCHRANK

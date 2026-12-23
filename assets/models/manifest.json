@@ -2616,6 +2616,24 @@
       "sha256": "f366db038596a92aa009abaa54c248f4fd862b2ea8d0602e1cfab1c7a44b1207",
       "source_package": "neonpixel-wohnen"
     },
+    "innen/wohnungsmoebel/absperrstaender.glb": {
+      "file": "absperrstaender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "711abd80c6bc8f3d97bc1fb6a493e1fad7686a67cf6270fbea891b4e226ce400",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/aktenregal.glb": {
+      "file": "aktenregal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "829154ab163073b28c7fd01d0f9006c4fd1145bb18c31dc5fdc0b80db9b7d002",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/aktenschrank.glb": {
+      "file": "aktenschrank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6565830d363e01861f89ecd4ed4d4cfce77793c49d81fd6e726ccd4760ad5bde",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/aquarium_neon.glb": {
       "file": "aquarium_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -2627,6 +2645,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "0bcf38342c5da2a531cd042919177dd335a401bf177e726837fb38504e7101ef",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/aushangkasten.glb": {
+      "file": "aushangkasten.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "fb4682b39972f661bf5c9c9974ab690e8c3cb2ae937aaa11f39bbefbdc577304",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/bad_spiegel_eckig.glb": {
       "file": "bad_spiegel_eckig.glb",
@@ -2658,6 +2682,18 @@
       "sha256": "999ae8f568ab6e80fa19ab67b12a27c239a9958965f2932efb86ba1ae3634dfc",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/ballettstange.glb": {
+      "file": "ballettstange.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "4614f5f126e0e2a4d9c28ebd3800059882874496dcd761d0a80ca1204f7e98af",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/bank_halle.glb": {
+      "file": "bank_halle.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "c934d6ae91fb22303fd6b81ba9c21eb0d80b645db6b30e0456e889c6cbe38466",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/barhocker.glb": {
       "file": "barhocker.glb",
       "group": "innen/wohnungsmoebel",
@@ -2675,6 +2711,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "436a5226dca67d0316f62847e2f0b2a4e7e4077cd24bed4f276973afae480401",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/besprechungstisch.glb": {
+      "file": "besprechungstisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b3fb084634d46e07eda39f3d37c8937d914253e5ae9189e6709410ede866d629",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/bett_doppel.glb": {
       "file": "bett_doppel.glb",
@@ -2736,6 +2778,18 @@
       "sha256": "a44e2fc2f76d9733e22a05d88aa13808f431ba361a04240490b67f3737f1e9b1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/buecherregal_doppelt.glb": {
+      "file": "buecherregal_doppelt.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2c7b6d3b7a8444b65a90e9acfa4dcf1dd80aaaffec7fccda79a49c0cb8ea700d",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/buecherregal_halbhoch.glb": {
+      "file": "buecherregal_halbhoch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b8b2b55e12492a8a5393c26dd90c77f48b3f08f4e8530abaa845b4e2e3674ed2",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/buecherregal_schmal_hoch.glb": {
       "file": "buecherregal_schmal_hoch.glb",
       "group": "innen/wohnungsmoebel",
@@ -2747,6 +2801,18 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "5fdcfea591944d6d278e262d6c1ac8eac98ac02eef308054686b6f72199b21b6",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/buecherregal_voll.glb": {
+      "file": "buecherregal_voll.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "02cf5059e4e475f066a11f30163a6bab1ed7d96de6a5478e9179168b4bcbb5a2",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/buecherregal_voll_schmal.glb": {
+      "file": "buecherregal_voll_schmal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "22816c6fca5668d88dcd61dd7cb2bd3805d9cf2445f5761bdcfebc54647adbfe",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/buerostuhl_einfach.glb": {
       "file": "buerostuhl_einfach.glb",
@@ -2789,6 +2855,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "320faa321abe109fa5a2d2b68fa076295e2bb7ba4c5db984ab3b82e0300b538e",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/empfangstresen.glb": {
+      "file": "empfangstresen.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2245c096dd356eb5b2fbffd958a61579d5b9763e6ce94df0dd15d693a40e8677",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/esstisch_luxus.glb": {
       "file": "esstisch_luxus.glb",
@@ -2874,6 +2946,12 @@
       "sha256": "5f41d4c3f38ce04f2e3542dbb3620ef02a59dc3a8b140874c34169395c81ebb2",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/feuerloescher.glb": {
+      "file": "feuerloescher.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "676adc82d7d43f3129ddb1874689854ee26b81986ec202a9a4f1de850acbbc36",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/gaming_stuhl_neon.glb": {
       "file": "gaming_stuhl_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -2885,6 +2963,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "1f8fcd46e686718a403d43d609ed7be37bf5837a3e6f1b56f04d7dda59bb7e61",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/garderobenbank.glb": {
+      "file": "garderobenbank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "c53d1912259765176567e72cf8c65459ada9447747b90fb27f04d59d36ad1a80",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/gemaelde_abstrakt.glb": {
       "file": "gemaelde_abstrakt.glb",
@@ -2909,6 +2993,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "b8e6bd338526dcc81fa5ea101631b0bedb21702fca4892b95edc47c3a2280624",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/globus.glb": {
+      "file": "globus.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2ea32a1ec220ffa922ffb9aa7f3a11fe5111768779bba2bf193b5e431b83c863",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/handtuchhalter.glb": {
       "file": "handtuchhalter.glb",
@@ -2940,6 +3030,12 @@
       "sha256": "45483ab28611cc9b835e8ec166f41aaf83e9686f19b0fecfdaa5747aaf9cd2f1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/hocker_rund.glb": {
+      "file": "hocker_rund.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "d6a522a0b30ffcebe91c7a61c92437db8884d3797242ae65692d935c4560b003",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/holo_projektor_tisch.glb": {
       "file": "holo_projektor_tisch.glb",
       "group": "innen/wohnungsmoebel",
@@ -2964,11 +3060,35 @@
       "sha256": "b7c898c3c49d58dc27549752fdbfbbc39826288efc748aa05bc824c4c0158b96",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/kantinentisch.glb": {
+      "file": "kantinentisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "f8a537a3a9f546d42a7ca6a197943d27341fa78cdc3135374e87f30739734466",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/kirchenbank.glb": {
+      "file": "kirchenbank.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "7b82d9f8445b7905997a9ecb7bf6c87117b0904978209ab846d70748cd962a61",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/kissen_decke_deko.glb": {
       "file": "kissen_decke_deko.glb",
       "group": "innen/wohnungsmoebel",
       "sha256": "c6df8352a97b143bc77db5bca296ba334cd4016e59cc5b17657d097081663231",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/klavier.glb": {
+      "file": "klavier.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "98d3770812c1621b6f0bcd49af27f46deb3bf671ad4961db620300ac39809b54",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/klavierhocker.glb": {
+      "file": "klavierhocker.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "a735df77342b55afa2e1d9b635bc0e5658bb21a63c2299844b62b2b8a5bf67c5",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/kleiderschrank_luxus.glb": {
       "file": "kleiderschrank_luxus.glb",
@@ -3114,6 +3234,12 @@
       "sha256": "a627d5bad046d631cdd54470a3c9b002c3a2d88bfcec723422571d4dbb9997f6",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/lagerregal.glb": {
+      "file": "lagerregal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6e6454712726adcfda6dbdf6bd07d7da1e6064031b56c5e3dc0884ed52531a5a",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/lampe_dna_helix.glb": {
       "file": "lampe_dna_helix.glb",
       "group": "innen/wohnungsmoebel",
@@ -3143,6 +3269,18 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "b272ddcd3ccfa6e9a3abc06ac5396f300937fcd0efa6cc7c6731052a7d32d208",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/lehrerpult.glb": {
+      "file": "lehrerpult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "1446c27dddd0fe01d0527809a0f1b214473990c08c3d0210265c8cb6ecb825cd",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/lesetisch.glb": {
+      "file": "lesetisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e5f0bb0eca499140d6035b1b926e416fbca7a79aa9f4127a3f22c38edfdd3171",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/liege_schwebe_neon.glb": {
       "file": "liege_schwebe_neon.glb",
@@ -3197,6 +3335,18 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "46f9c5cd153b54dac24edeb9b977f3ff0b5a9c01be4a04ecda420121e747bb19",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/notenpult.glb": {
+      "file": "notenpult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "65f62381d0f4541ab3f3516f128f85adaf99e48b4c68351a34207469bfd2395e",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/papierkorb_rund.glb": {
+      "file": "papierkorb_rund.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6186c8d070dabe8503295f370305c37890ec402e32386a418870fb8b5c5aed75",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/pc_monitor_crt_schrott.glb": {
       "file": "pc_monitor_crt_schrott.glb",
@@ -3348,6 +3498,18 @@
       "sha256": "99138ee13b2d3946dc0cac6c2b74c9bbaea501707b79c53f0488651a1ecb1c79",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/prospektstaender.glb": {
+      "file": "prospektstaender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "34b40cbc646a4924d47c5686fa47e0d422e578ad84b6dfb318f7756adc9eccaa",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/rednerpult.glb": {
+      "file": "rednerpult.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b61ca16500ca719d75c3b2b08116fef39a3de87f9a98e3560ffd5354a68eb967",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/regal_niedrig_breit.glb": {
       "file": "regal_niedrig_breit.glb",
       "group": "innen/wohnungsmoebel",
@@ -3401,6 +3563,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "042f8c17de49ef32a394b71449acbc446e79c398273d69d56b651f9f95e7bb3f",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/schirmstaender.glb": {
+      "file": "schirmstaender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "ea7dd79bca2e0e1a682bf85ecfc03c86a0719da0b2ed969f8003857fad07e85b",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/schrank_schrott.glb": {
       "file": "schrank_schrott.glb",
@@ -3473,6 +3641,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "791ed593c89442a2b951e42c51863c25b757d028d63b9317b5ccf1e2797a1d60",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/schulbank_zweier.glb": {
+      "file": "schulbank_zweier.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "47a9f59c485900d19ca1582828d7117a6f4d0559bd1c6591d6f6e9b402358338",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/sessel_blau.glb": {
       "file": "sessel_blau.glb",
@@ -3564,11 +3738,23 @@
       "sha256": "08c5e8ee584e3411d31229583219cb5982df2e225ba18186dfbb74f97c96941a",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/spind_reihe.glb": {
+      "file": "spind_reihe.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "43fc393a4b54ebe6dfc6de8bc686cdee9f1c86e548f299f3a76cd9cafdcd72d7",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/spuele_schrott.glb": {
       "file": "spuele_schrott.glb",
       "group": "innen/wohnungsmoebel",
       "sha256": "ed7cef4750f39470b0e4704478f8c5bd2194b9612c3ccf2c13138e320dc6c853",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/staffelei.glb": {
+      "file": "staffelei.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2b83189a5c8da1bb5c5680d8f3e393e3c37b4a27a08433f9e2c62b718a0c9dde",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/stehlampe_bogen.glb": {
       "file": "stehlampe_bogen.glb",
@@ -3600,6 +3786,18 @@
       "sha256": "46bc12f517beb290f31eb1e2608b9c65646162801779c8d74de5be5ac155fce1",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/stehtisch_rund.glb": {
+      "file": "stehtisch_rund.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "42e744ab66c9199f9414277101a93b100574dfba19474e5d0ac407750500924e",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/stuhl_besucher.glb": {
+      "file": "stuhl_besucher.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "fe939ef35be2cf01c33bfd4fb72be47cdfd3798a81ed8817d94e52b704e2fd9c",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/stuhl_holz.glb": {
       "file": "stuhl_holz.glb",
       "group": "innen/wohnungsmoebel",
@@ -3618,6 +3816,12 @@
       "sha256": "e1d732d9c2f160db1d91c9f21717ce4f1cae076ad2b0da7d420bf928da09e023",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/stuhl_schule.glb": {
+      "file": "stuhl_schule.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "0e69d84def5cade476f68e9abfd2fda2bbf61d5287b12bb9b71cb9f6aa007365",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/stuhl_tulpe_neon.glb": {
       "file": "stuhl_tulpe_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -3629,6 +3833,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "5195cd4192788f138514175e8be98bfec3b5a40bbb6a0829708c422b6f815b52",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/theatersessel_reihe.glb": {
+      "file": "theatersessel_reihe.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "f64c6e7348fd5c20a44651c722a81b81c969a013da30bf3a091b7d91d1469b47",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/tisch_schrott.glb": {
       "file": "tisch_schrott.glb",
@@ -3689,6 +3899,18 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "16ae3762f27f163424589c7d97de339370d5bd750ac78c9916793a1f603efdd2",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/topf_strelitzie.glb": {
+      "file": "topf_strelitzie.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "333c590a713405d758ec4df446627daa240a63df74e298a6cb81829c5ecc91b3",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/topf_zitrone.glb": {
+      "file": "topf_zitrone.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "c073fe016e8b9e23b143acda5f5a9e5a1cd269a6681ec2af9389686fe3566596",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/tuer_doppel.glb": {
       "file": "tuer_doppel.glb",
@@ -3768,6 +3990,18 @@
       "sha256": "050d2a36761424fc85fb512b82d3e9de52074337df4cdf846c2a238443345bac",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/vitrine_schau.glb": {
+      "file": "vitrine_schau.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "8b961f51bf11f17cd00b61bd75b3487d5b1ddafa82acacd8315c35cc79463448",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/vitrine_vase.glb": {
+      "file": "vitrine_vase.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e247b2d6a403f9eee8b5ff40212b6bf59a33bb16d75dd63d1b019d7c539e0cec",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/vorhang_doppel.glb": {
       "file": "vorhang_doppel.glb",
       "group": "innen/wohnungsmoebel",
@@ -3804,11 +4038,29 @@
       "sha256": "6931be01c778e31a31aed1a85164879c1b6f7665372220d954f8905fb533fb19",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/wandtafel.glb": {
+      "file": "wandtafel.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6e5ed732c8cbdc6151232e088a8f201947a38bddd0081f1b9e17cd87c5e35411",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/wanduhr_neon.glb": {
       "file": "wanduhr_neon.glb",
       "group": "innen/wohnungsmoebel",
       "sha256": "2f4f35381006a2c77a7f726ba05d4ef3c5f5f9091605d6ab5d29ec06605a89f6",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/wanduhr_rund.glb": {
+      "file": "wanduhr_rund.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "76899d09be55e6d2fdd86a69091c0daabafefa5b90dca67b8677125cc4623cdd",
+      "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/wartebank_3er.glb": {
+      "file": "wartebank_3er.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "7328d91edaef2ca1c5437abc5b4ce3b192d69e0576722f86d68bb5d7fdaa96cb",
+      "source_package": "neonpixel-objektmoebel"
     },
     "innen/wohnungsmoebel/waschbecken.glb": {
       "file": "waschbecken.glb",
@@ -3846,11 +4098,23 @@
       "sha256": "0e3f62bda119fe024aa1da1965f84f67fb75699237553d4c56b0e4975fe27348",
       "source_package": "neonpixel-wohnungsmoebel"
     },
+    "innen/wohnungsmoebel/wasserspender.glb": {
+      "file": "wasserspender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "1d594bb098c4da16df3c23e064ad9346ae4b535e2ca66d9e1e1ca53feb708662",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/whirlpool_luxus.glb": {
       "file": "whirlpool_luxus.glb",
       "group": "innen/wohnungsmoebel",
       "sha256": "fa166d7962b315efdbd0f3f1ff7640632a2efb9b7f0dd98787f8dbd443b30669",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/zeitschriftenstaender.glb": {
+      "file": "zeitschriftenstaender.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "257a95d3a06747eb42f25892e619f8b391b8726950d471ebb863694cf87161ea",
+      "source_package": "neonpixel-objektmoebel"
     },
     "justiz/bank.glb": {
       "file": "bank.glb",
