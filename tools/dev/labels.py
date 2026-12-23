@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Printed labels of bottles, cans and cartons, and the pictures in frames.
+"""Printed labels of bottles, cans and cartons, books, and the pictures in frames.
 
-Labels: one atlas, one material for all models.
+Labels and books: one atlas and one material each for all models.
 
-The GLBs carry the UVs and an empty material called "vx_etiketten"; the picture is not in them.
-This tool points that material of every GLB at assets/materials/labels.tres (in its .import file)
-and copies the atlas from the Blender side, where bottles, cans and the atlas have their only
-source (blender-pipeline/bpipe/behaelter.py).
+The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher"); the picture is not in
+them. This tool points that material of every GLB at assets/materials/labels.tres or books.tres (in
+its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
+atlases have their only source (blender-pipeline/bpipe/behaelter.py and buch.py).
 
 python3 tools/dev/labels.py [--blender <folder>]          write (run Godot's import afterwards)
 python3 tools/dev/labels.py --check [--blender <folder>]  exit 1 if a model or the atlas is off
 
 Frames carry an empty material "vx_bild_<motif>" (blender-pipeline/bpipe/bild.py); it is pointed at
-assets/materials/pictures/<motif>.tres, which shows assets/textures/bilder/<motif>.png.
+assets/materials/pictures/<motif>.tres, which shows assets/textures/bilder/<motif>.png. Neon signs,
+displays and stained glass shine on their own (GLOW).
 
 A new GLB needs one Godot import first, so that its .import file exists.
 """
@@ -26,10 +27,15 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-MATERIAL = "vx_etiketten"
-SHARED = "res://assets/materials/labels.tres"
-ATLAS = REPO / "assets" / "textures" / "labels" / "atlas.png"
-SOURCE = Path("blender-pipeline/bpipe/daten/etiketten/atlas.png")
+DATA = Path("blender-pipeline/bpipe/daten")
+SHARED = {
+    "vx_etiketten": "res://assets/materials/labels.tres",
+    "vx_buecher": "res://assets/materials/books.tres",
+}
+ATLASES = {
+    REPO / "assets/textures/labels/atlas.png": DATA / "etiketten/atlas.png",
+    REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
+}
 PICTURE = "vx_bild_"
 PICTURES = "res://assets/materials/pictures/%s.tres"
 PICTURE_MATERIAL = """[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
@@ -41,17 +47,19 @@ resource_name = "vx_bild_%s"
 albedo_texture = ExtResource("1")
 roughness = 0.75
 emission_enabled = true
-emission_energy_multiplier = 0.12
+emission_energy_multiplier = %s
 emission_texture = ExtResource("1")
 texture_filter = 5
 """
+CUT_OUT = "transparency = 1\ncull_mode = 2\n"
+GLOW = {"neon_": 2.2, "wartenummer": 0.9, "quoten_": 0.9, "glas_": 0.7}
 BLOCK = re.compile(r"^_subresources=(\{.*?\})$(?=\n\w+/|\n*\Z)", re.M | re.S)
 
 
 def shared(name: str) -> str | None:
     """The shared material for the GLB material [name], None if it keeps its own."""
-    if name == MATERIAL:
-        return SHARED
+    if name in SHARED:
+        return SHARED[name]
     return PICTURES % name.removeprefix(PICTURE) if name.startswith(PICTURE) else None
 
 
@@ -85,7 +93,11 @@ def picture_material(name: str, write: bool) -> str | None:
     if not write:
         return "material pictures/%s.tres missing" % motif
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(PICTURE_MATERIAL % (motif, motif), encoding="utf-8")
+    glow = next((v for k, v in GLOW.items() if motif.startswith(k)), 0.12)
+    text = PICTURE_MATERIAL % (motif, motif, glow)
+    if motif.startswith("neon_"):
+        text += CUT_OUT
+    file.write_text(text, encoding="utf-8")
     return None
 
 
@@ -119,20 +131,23 @@ def main() -> int:
     args = parser.parse_args()
     problems = []
     if args.blender:
-        source = args.blender / SOURCE
-        if not ATLAS.is_file() or ATLAS.read_bytes() != source.read_bytes():
+        for atlas, source in ATLASES.items():
+            source = args.blender / source
+            if atlas.is_file() and atlas.read_bytes() == source.read_bytes():
+                continue
             if args.check:
-                problems.append("atlas differs from the source")
+                problems.append("%s differs from the source" % atlas.relative_to(REPO))
             else:
-                shutil.copyfile(source, ATLAS)
-                print("atlas copied")
+                atlas.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, atlas)
+                print("copied:", atlas.relative_to(REPO))
     models = {g: printed(g) for g in sorted((REPO / "assets" / "models").rglob("*.glb"))}
     models = {g: names for g, names in models.items() if names}
     for glb, names in models.items():
         problem = link(glb, names, not args.check)
         if problem:
             problems.append(f"{glb.relative_to(REPO)}: {problem}")
-    print("\n".join(problems) if problems else f"all {len(models)} models with labels or pictures ok")
+    print("\n".join(problems) if problems else f"all {len(models)} models with labels, books or pictures ok")
     return 1 if problems else 0
 
 
