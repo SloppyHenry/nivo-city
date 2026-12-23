@@ -2,13 +2,14 @@ class_name InteriorLeaves
 extends RefCounted
 ## Inner door leaves of an authored building: stairwell doors (`_tuer_treppe_e<n>`), the
 ## doors along the hallways (`_tuer_e<n>_vorn0`, `_tuer_e<n>_hinten_l0`) and those between
-## the rooms of public buildings (`_tuer_e<n>_saal`, `_schalter`, …). They are nodes of
+## the rooms of public buildings and shops (`_tuer_e<n>_saal`, `_laden_lager`, …). They are nodes of
 ## their own in the model; [InteriorRoom] hangs those of its floor as [InteriorLeaf], the
 ## city's near stage leaves them out.
 
 const PATTERN := (
 	"_tuer_(?:treppe_e(\\d+)|e(\\d+)_(?:vorn\\d+|hinten_[lr]\\d+|haupt|saal|schalter|sortierung"
-	+ "|gericht|wache|halle|ambulanz|notaufnahme))$"
+	+ "|gericht|wache|halle|ambulanz|notaufnahme"
+	+ "|(?:laden_lager|lobby_lounge|saal_saal|technik_technik)(?:_\\d+)?))$"
 )
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"

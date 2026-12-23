@@ -26,7 +26,8 @@ const LEAVES: PackedStringArray = [
 	"_tuer_haus_r",
 	"_tuer_cafe",
 ]
-const SKIP: PackedStringArray = ["_innen", "_fern", MITTE, "_schnee"]  # _schnee: seasonal layer
+## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
+const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
