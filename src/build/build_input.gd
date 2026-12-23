@@ -45,6 +45,8 @@ var preview_view: Callable
 var overlay_on: bool = true
 ## Select tool: click picks a house or street ([BuildPick]); true if picked.
 var pick: Callable
+## F6 and Shift+F6 ([method MapLiveControls.key]); true if handled.
+var live_key: Callable
 ## Underground view on/off (key O).
 var underground: Callable
 
@@ -83,6 +85,8 @@ func _key(key: InputEventKey, mode: BuildSwitch.Mode) -> bool:
 		return true
 	if mode != BuildSwitch.Mode.BAUEN:
 		return false
+	if live_key.is_valid() and live_key.call(key):
+		return true
 	if key.physical_keycode == KEY_P:
 		check.call()
 		return true

@@ -1,6 +1,6 @@
 //! Street shape: grade over the class limit and curves under the minimum radius.
 
-use super::input::{Input, Kind, Out, RAIL};
+use super::input::{Input, Kind, Out, PROFILE, RAIL};
 
 /// Grades are measured over at least this run in m (no noise from tight points).
 const GRADE_RUN: f32 = 4.0;
@@ -16,13 +16,27 @@ fn dist(a: [f32; 3], b: [f32; 3]) -> f32 {
 }
 
 /// Steepest place of every street (not rails): one finding per segment over its limit;
-/// a = grade, b = limit.
+/// a = grade, b = limit. On terrain a street without a stored profile gets its heights from
+/// the game, which keeps the limit between its ends: there only the ends count.
 pub fn grades(inp: &Input, out: &mut Out) {
+    let hilly = inp.water.heights.iter().any(|h| h.abs() > 0.01);
     for s in inp.segs.iter().filter(|s| !s.has(RAIL)) {
         let line = inp.line(s);
         let limit = inp.grade_limit(s.cls);
         let mut worst = (0.0f32, [0.0f32; 2]);
-        for i in 0..line.len().saturating_sub(1) {
+        let follows = hilly && !s.has(PROFILE) && line.len() > 2;
+        if follows {
+            let run: f32 = line.windows(2).map(|w| dist(w[0], w[1])).sum();
+            let mid = line[line.len() / 2];
+            let rise = (line[line.len() - 1][2] - line[0][2]).abs();
+            worst = (rise / run.max(0.5), [mid[0], mid[1]]);
+        }
+        let steps = if follows {
+            0
+        } else {
+            line.len().saturating_sub(1)
+        };
+        for i in 0..steps {
             let mut run = 0.0;
             let mut j = i;
             while j + 1 < line.len() && run < GRADE_RUN {

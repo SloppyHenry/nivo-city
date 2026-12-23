@@ -1,15 +1,22 @@
 //! Terrain and water tools.
 
 use super::*;
+use crate::brush::{self, Brush};
+use crate::catalog;
 use crate::geo;
-use crate::sculpt::{self, Brush};
+use crate::sculpt;
 use crate::water::river;
 
+const OPS: [&str; 10] = [
+    "raise", "lower", "flatten", "level", "smooth", "ramp", "plateau", "noise", "erosion", "soil",
+];
+
 pub fn specs() -> Vec<Value> {
+    let soils = catalog::get().list_of(&["soils"]);
     vec![
         spec(
             "terrain_generate",
-            "Generate the terrain with the game's landscape generator (same as the editor's 'Landschaft erzeugen'). Heights under existing streets and houses are kept. Templates: 0 Flach mit Kanal, 1 Flusstal, 2 Küstenstadt, 3 Hügelstadt (default), 4 Bergkessel. Sliders override the template values.",
+            "Generate the terrain with the game's landscape generator (same as the editor's 'Landschaft erzeugen'). Heights under existing streets and houses are kept. Templates: 0 Flach mit Kanal, 1 Flusstal, 2 Küstenstadt, 3 Hügelstadt (default), 4 Bergkessel. Sliders override the template values. Ground that ends up below -0.4 m becomes water, also with meer 0 and fluss 0; dry it with water_sea remove=true or lift it.",
             json!({
                 "map": p_map(),
                 "template": {"type": "integer", "minimum": 0, "maximum": 4},
@@ -24,16 +31,18 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "terrain_brush",
-            "Terrain brush along a stroke (one point = one dab). raise/lower by 'amount' m, flatten to 'height', smooth, or ramp (even slope from the first to the last point, 'height' to 'height_end', 'radius' = half width). Cells under streets are not changed.",
+            "Terrain brush along a stroke (one point = one dab). raise/lower by 'amount' m per dab (along a line the dabs overlap and add up to a multiple; one point gives exactly 'amount', plateau or ramp an exact height), flatten to 'height' (soft edge), level (like flatten, inner 70 % exactly at 'height'), smooth, ramp (even slope along the whole line, also with bends, 'height' to 'height_end', 'radius' = half width), plateau (only lifts, up to 'height'), noise (natural unevenness of 'amount' m), erosion (gullies, 'amount' = passes), soil (paint the ground type 'soil', see catalog limits). Cells under streets keep their height.",
             json!({
                 "map": p_map(),
-                "op": p_enum("Brush.", &["raise", "lower", "flatten", "smooth", "ramp"]),
+                "op": p_enum("Brush.", &OPS),
                 "points": p_points("Stroke [[x, z], ...]."),
                 "radius": p_num("Brush radius in m (4-400, default 40)."),
                 "strength": p_num("0-1 (default 1; smooth: per dab)."),
-                "amount": p_num("raise/lower: meters at the centre (default 5)."),
-                "height": p_num("flatten / ramp start: target height in m."),
+                "amount": p_num("raise/lower: meters at the centre (default 5); noise: amplitude in m (default 4); erosion: passes (1-40, default 10)."),
+                "height": p_num("flatten, level, plateau, ramp start: target height in m."),
                 "height_end": p_num("ramp: height at the last point."),
+                "soil": p_enum("soil: ground type.", &soils.iter().map(String::as_str).collect::<Vec<_>>()),
+                "seed": {"type": "integer", "description": "noise, erosion: pattern."},
             }),
             &["map", "op", "points"],
         ),
@@ -57,12 +66,6 @@ pub fn specs() -> Vec<Value> {
             json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"), "level": p_num("Water level in m.")}),
             &["map", "x", "z", "level"],
         ),
-        spec(
-            "water_remove",
-            "Remove rivers and lakes that come within 'radius' of (x, z).",
-            json!({"map": p_map(), "x": p_num("x"), "z": p_num("z"), "radius": p_num("m (default 20)")}),
-            &["map", "x", "z"],
-        ),
     ]
 }
 
@@ -72,12 +75,7 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
         Err(e) => {
             return matches!(
                 name,
-                "terrain_generate"
-                    | "terrain_brush"
-                    | "water_sea"
-                    | "water_river"
-                    | "water_lake"
-                    | "water_remove"
+                "terrain_generate" | "terrain_brush" | "water_sea" | "water_river" | "water_lake"
             )
             .then_some(Err(e));
         }
@@ -94,7 +92,6 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
         "water_sea" => sea(s, &id, a),
         "water_river" => river_add(s, &id, a),
         "water_lake" => lake(s, &id, a),
-        "water_remove" => water_remove(s, &id, a),
         _ => return None,
     })
 }
@@ -103,10 +100,21 @@ fn brush(s: &mut Session, id: &str, a: &Value) -> Out {
     let pts = points(a, "points", 1)?;
     let radius = f_or(a, "radius", 40.0)?.clamp(4.0, 400.0);
     let strength = f_or(a, "strength", 1.0)?.clamp(0.0, 1.0);
+    let seed = a.get("seed").and_then(Value::as_u64).unwrap_or(1) as u32;
     let op = match super::s(a, "op")? {
         "raise" => Brush::Raise(f_or(a, "amount", 5.0)?.abs()),
         "lower" => Brush::Raise(-f_or(a, "amount", 5.0)?.abs()),
         "flatten" => Brush::Flatten(f(a, "height")?),
+        "level" => Brush::Level(f(a, "height")?),
+        "plateau" => Brush::Plateau(f(a, "height")?),
+        "noise" => Brush::Noise(f_or(a, "amount", 4.0)?.clamp(0.0, 40.0), seed),
+        "erosion" => Brush::Erosion(f_or(a, "amount", 10.0)?.clamp(1.0, 40.0) as u32, seed),
+        "soil" => {
+            let name = super::s(a, "soil")?;
+            let k = catalog::get().list_of(&["soils"]);
+            let k = k.iter().position(|n| n == name);
+            Brush::Soil(k.ok_or(format!("unknown soil {name}"))? as u8)
+        }
         "smooth" => Brush::Smooth,
         "ramp" => {
             if pts.len() < 2 {
@@ -119,7 +127,7 @@ fn brush(s: &mut Session, id: &str, a: &Value) -> Out {
         }
         o => return Err(format!("unknown op {o}")),
     };
-    let n = s.edit(id, |m| sculpt::brush(m, &pts, radius, strength, op))?;
+    let n = s.edit(id, |m| brush::brush(m, &pts, radius, strength, op))?;
     text(json!({"ok": true, "cells_changed": n}))
 }
 
@@ -185,22 +193,4 @@ fn lake(s: &mut Session, id: &str, a: &Value) -> Out {
         Ok((cells.len(), lv))
     })?;
     text(json!({"ok": true, "cells": cells.0, "level": cells.1}))
-}
-
-fn water_remove(s: &mut Session, id: &str, a: &Value) -> Out {
-    let p = [f(a, "x")?, f(a, "z")?];
-    let r = f_or(a, "radius", 20.0)?;
-    let n = s.edit(id, |m| {
-        let Some(t) = m.terrain.as_mut() else {
-            return Ok(0);
-        };
-        let before = t.rivers.len() + t.lakes.len();
-        t.rivers.retain(|rv| {
-            rv.iter()
-                .all(|q| geo::dist([q.x, q.z], p) > r + q.width * 0.5)
-        });
-        t.lakes.retain(|(q, _)| geo::dist(*q, p) > r);
-        Ok(before - t.rivers.len() - t.lakes.len())
-    })?;
-    text(json!({"ok": true, "removed": n}))
 }

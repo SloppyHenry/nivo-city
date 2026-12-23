@@ -7,6 +7,7 @@ extends RefCounted
 const KEYS: Array[String] = [
 	"nodes",
 	"segments",
+	"plazas",
 	"buildings_placed",
 	"buildings_removed",
 	"greenery_areas",
