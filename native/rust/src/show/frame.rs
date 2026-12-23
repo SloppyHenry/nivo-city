@@ -63,6 +63,7 @@ struct Painter<'a> {
 }
 
 /// The rig at `pos_ms` of the track `title`; an empty title is a dark room.
+#[cfg(test)]
 pub fn paint(
     rig: &Rig,
     palette: &[Vec3; PALETTE],
