@@ -7,7 +7,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 5
+const MESH_VERSION := 6
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -23,6 +23,8 @@ const SEP := "~"
 @export var entrances: Array[Dictionary] = []
 ## Boxes inside the shell ([method HouseOccluder.bake]).
 @export var cores: PackedVector3Array = PackedVector3Array()
+## Places for neon ([method CityNeon.bake]).
+@export var neon: PackedFloat32Array = PackedFloat32Array()
 
 
 ## Stored entry for [glb] and [language] or null (missing, outdated, broken).

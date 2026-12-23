@@ -14,6 +14,11 @@ uniform float foliage_self_light = 0.16;
 // Brightest emission channel: above it the tonemapper turns warm windows and
 // shop fronts pure white. Scaling the whole color down keeps its hue.
 uniform float emission_peak = 1.1;
+// The same for neon (energy from 1.5 up), so signs and tubes stand out against windows,
+// and the overall strength of both.
+uniform float neon_peak = 1.1;
+uniform float window_level = 1.0;
+const float NEON_FROM = 1.5;
 
 varying float v_energy;
 varying vec3 v_world;
@@ -31,7 +36,9 @@ void fragment() {
 	ALBEDO = COLOR.rgb * mix(1.0, foliage_lit_share, foliage);
 	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
 	float peak = max(glow.r, max(glow.g, glow.b));
-	EMISSION = glow * min(1.0, emission_peak / max(peak, 0.0001));
+	bool neon = v_energy >= NEON_FROM;
+	EMISSION = glow * min(1.0, (neon ? neon_peak : emission_peak) / max(peak, 0.0001));
+	EMISSION *= neon ? 1.0 : window_level;
 	// Foliage gets its snow as cushions (SnowCaps), not painted on.
 	float snow = snow_amount(v_world, v_normal) * (1.0 - foliage);
 	snow *= step(v_energy, 0.1);

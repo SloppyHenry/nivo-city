@@ -222,5 +222,7 @@ func _grade_for_snow(cover: float) -> void:
 	_env.adjustment_color_correction = WarmGrade.correction_curve(cool)
 	_env.glow_map = WarmGrade.glow_tint(cool)
 	var closed := smoothstep(0.35, 0.65, cover)
-	_env.ambient_light_energy = NightEnvironment.AMBIENT_ENERGY * lerpf(1.0, SNOW_AMBIENT, closed)
-	_env.tonemap_exposure = NightEnvironment.EXPOSURE * lerpf(1.0, SNOW_EXPOSURE, closed)
+	var night := get_parent() as NightEnvironment
+	var look: NightLookConfig = night.look if night != null else NightEnvironment.DEFAULT_LOOK
+	_env.ambient_light_energy = look.ambient_energy * lerpf(1.0, SNOW_AMBIENT, closed)
+	_env.tonemap_exposure = look.tonemap_exposure * lerpf(1.0, SNOW_EXPOSURE, closed)

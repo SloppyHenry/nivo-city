@@ -174,6 +174,7 @@ static func _load(key: String) -> Dictionary:
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
 		"cores": raw.cores,
+		"neon": raw.neon,
 	}
 
 
@@ -186,6 +187,11 @@ static func clear_cache() -> void:
 ## Boxes inside the shell for [HouseOccluder]: low corner, high corner, low corner ...
 static func cores(key: String) -> PackedVector3Array:
 	return _entry(key).get("cores", PackedVector3Array())
+
+
+## Places for neon on the walls and roofs, see [CityNeon].
+static func neon_spots(key: String) -> PackedFloat32Array:
+	return _entry(key).get("neon", PackedFloat32Array())
 
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
@@ -219,6 +225,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
 	out.cores = HouseOccluder.bake(out.near, shut, out.far)
+	out.neon = CityNeon.bake(out.near)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
 	return out
