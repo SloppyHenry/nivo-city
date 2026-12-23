@@ -57,7 +57,8 @@ fn the_catalog_is_complete_and_sane() {
                 // The shop never pays back more than it takes.
                 let def = inventar::gegenstand(&w.id).expect("item in gegenstaende.json");
                 assert!(w.preis > def.preis, "{} is cheaper than its resale", w.id);
-            } else {
+            } else if w.art != "verzehr" {
+                // Pubs and clubs pour the same drinks.
                 assert!(waren.insert(w.id.clone()), "{} twice", w.id);
             }
             if w.art == "kleidung" || w.art == "friseur" {

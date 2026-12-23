@@ -20,13 +20,15 @@ const PLACES := {
 	"partyschiff": [-132.0, -490.0, 180.0],
 }
 
+var _client: GameClient
+
 
 func measure() -> void:
-	if not await _boot():
+	if not await _world_ready():
 		print("RATE FEHLER: Welt nicht bereit")
 		return
 	_cam.fov = 60.0
-	_use.life.add_child(_cam)
+	get_tree().current_scene.get_node("PixelViewport/SubViewport/Scene3D").add_child(_cam)
 	var clock := _host.server_core().clock
 	clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
 	for label: String in PLACES:
@@ -34,13 +36,31 @@ func measure() -> void:
 		var p: Array = PLACES[label]
 		var turn := Basis(Vector3.UP, deg_to_rad(p[2]))
 		var xf := Transform3D(turn, Vector3(p[0], 0.0, p[1]))
-		_use.client.jump_next = true
+		_client.jump_next = true
 		var feet := xf * Vector3(0.0, 0.0, -14.0)
 		_modes.avatar.place(Vector2(feet.x, feet.z), deg_to_rad(p[2]))
 		_look(xf * Vector3(6.0, 4.0, -19.0), xf * Vector3(0.0, 2.2, 0.0))
 		await _wait(SETTLE)
 		await _sample(label)
 	print("RATE fertig")
+
+
+## Like [method _boot], but also on a map without a single pub.
+func _world_ready() -> bool:
+	for i: int in 20000:
+		await get_tree().process_frame
+		var w := get_tree().current_scene
+		if w == null or WorldLoadScreen.is_active() or i < 200:
+			continue
+		_modes = w.get_node_or_null("PlayerModeSwitch") as PlayerModeSwitch
+		_host = w.get_node_or_null("GameHost") as GameHost
+		_client = w.get_node_or_null("GameClient") as GameClient
+		if _modes == null or _host == null or _client == null or not _client.state.welcomed:
+			continue
+		if _modes.avatar == null:
+			_modes.put(_modes.spot(), 0.0, PlayerModeSwitch.Mode.FUSS)
+		return true
+	return false
 
 
 func _sample(label: String) -> void:
