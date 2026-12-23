@@ -69,6 +69,10 @@ pub fn models() -> impl Iterator<Item = &'static str> {
     ALL.haeuser.keys().map(String::as_str)
 }
 
+pub fn clips() -> impl Iterator<Item = &'static str> {
+    ALL.clips.keys().map(String::as_str)
+}
+
 pub fn clip(name: &str) -> Option<&'static Clip> {
     ALL.clips.get(name)
 }
