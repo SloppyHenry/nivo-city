@@ -112,3 +112,11 @@ static func _max_grade(line: PackedVector2Array, ys: PackedFloat32Array) -> floa
 		if run > 0.01:
 			g = maxf(g, absf(ys[i + 1] - ys[i]) / run)
 	return g
+
+
+## The street segment under [param pos] as a candidate of type [param cls]; empty if none.
+static func segment_lines(map: MapData, pos: Vector2, cls: String) -> Array:
+	var hit := RoadEdit.nearest_segment(map, pos, 3.0)
+	if hit.is_empty():
+		return []
+	return [{"line": MapGeometry.polyline(hit["seg"], MapGeometry.node_index(map)), "cls": cls}]

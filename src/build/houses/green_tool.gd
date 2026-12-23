@@ -1,13 +1,14 @@
 class_name GreenTool
 extends RefCounted
-## Greenery in build mode: place single plants, fill up to the density with the brush (never denser),
-## remove. Density = plants per 100 m²; variety 0 = only the main species at equal size,
-## 100 = all chosen species equally often, size ±35 %. Plants live in
+## Greenery in build mode: place single plants, fill up to the density with the brush (never
+## denser). Removing: [method HouseActions.erase_green]. Density = plants per 100 m²; variety
+## 0 = only the main species at equal size, 100 = all chosen species equally often, size ±35 %.
+## Plants live in
 ## [member MapData.greenery_objects]. Street furniture snaps to the sidewalk via [StreetFurnitureSnap].
 ## "Bewuchs" paints forest, meadow, bushes, rock and reed by rules ([GrowthBrush]); "Fläche" fills
 ## a rectangle of two clicks (F: the whole map) by the same rules.
 
-enum Mode { SINGLE, BRUSH, ERASE, LINE, GROWTH, AREA }
+enum Mode { SINGLE, BRUSH, LINE, GROWTH, AREA }
 ## Growth brush and area fill offered in the bar (off until plant stacks are batched per tile).
 const GROWTH_READY := true
 
@@ -20,6 +21,8 @@ var mode := Mode.BRUSH
 var density := 2.0
 var variety := 50.0
 var radius := 12.0
+## Fixed direction of single objects in degrees (key R); NAN = random.
+var turn := NAN
 ## Terrain for the growth rules ([GrowthBrush]); null = no growth brush.
 var field: HeightField
 ## Chosen preset of the bar (growth mix).
@@ -54,8 +57,9 @@ func set_preset(name: String) -> void:
 	density = clampf(float(p.get("density", density)), 0.1, 4.0)
 
 
+## Ends a running stroke (it stays one undo step) and drops an open line or area.
 func cancel() -> void:
-	_down = false
+	release()
 	_line_start = null
 	if preview != null:
 		preview.clear()
@@ -63,11 +67,29 @@ func cancel() -> void:
 		label.visible = false
 
 
+## A stroke, line or area is under way.
+func is_drawing() -> bool:
+	return _down or _line_start != null
+
+
+## Drops the open first point of a line or area; false if there is none.
+func drop_line() -> bool:
+	var was := _line_start != null
+	_line_start = null
+	return was
+
+
+## Key R: single objects face the same way, 45° (fine: 15°) further each time.
+func rotate_step(fine: bool = false) -> void:
+	turn = 0.0 if is_nan(turn) else fposmod(turn + (15.0 if fine else 45.0), 360.0)
+	_show()
+
+
 func motion(world: Vector2, screen: Vector2, alt: bool = false) -> void:
 	_pos = world
 	_free_place = alt
 	_screen = screen
-	if _down and (mode == Mode.BRUSH or mode == Mode.ERASE or mode == Mode.GROWTH):
+	if _down and (mode == Mode.BRUSH or mode == Mode.GROWTH):
 		stamp()
 	_show()
 
@@ -112,16 +134,14 @@ func release() -> void:
 	if _down:
 		_down = false
 		var names := {Mode.BRUSH: "Grün malen", Mode.GROWTH: "Bewuchs malen"}
-		actions.end_group(str(names.get(mode, "Grün entfernen")))
+		actions.end_group(str(names.get(mode, "Grün")))
 
 
-## One brush stamp at the pointer position; number of new (or removed) plants.
+## One brush stamp at the pointer position; number of new plants.
 func stamp() -> int:
 	var t0 := Time.get_ticks_usec()
 	var n := 0
 	match mode:
-		Mode.ERASE:
-			n = _erase()
 		Mode.GROWTH:
 			n = GrowthBrush.fill(self, _pos, radius)
 		_:
@@ -137,6 +157,8 @@ func _place_one() -> void:
 	if not s["ok"]:
 		return
 	var o := _object(s["pos"], true)
+	if not is_nan(turn) and mode == Mode.SINGLE:
+		o["rot"] = turn
 	if not is_nan(float(s["rot"])):
 		o["rot"] = snappedf(float(s["rot"]), 0.1)
 	actions.map.greenery_objects.append(o)
@@ -183,23 +205,6 @@ func _fill() -> int:
 		if added >= need:
 			break
 	return added
-
-
-func _erase() -> int:
-	var gone := 0
-	var list := actions.map.greenery_objects
-	for p: GlbPlacement in cells.kit_near(_pos, radius + 2.0):
-		var o := Vector2(p.transform.origin.x, p.transform.origin.z)
-		if p.area_name != "GREENERY" or o.distance_to(_pos) > radius:
-			continue
-		var sig := HouseSync.green_sig_of(p)
-		for i: int in list.size():
-			if HouseSync.green_sig(list[i]) == sig:
-				list.remove_at(i)
-				break
-		actions.sync.remove_green(sig)
-		gone += 1
-	return gone
 
 
 ## House footprints in the surrounding area (to keep clear).
@@ -251,7 +256,7 @@ func _show() -> void:
 		var s := _single_spot()
 		preview.show_circle(s["pos"], 1.5, s["ok"])
 	else:
-		preview.show_circle(_pos, radius, mode == Mode.BRUSH)
+		preview.show_circle(_pos, radius)
 	if label != null:
 		label.show_at(_screen, _text(), true)
 
@@ -259,9 +264,8 @@ func _show() -> void:
 func _text() -> String:
 	match mode:
 		Mode.SINGLE:
-			return "Einzeln" if species.is_empty() else GreeneryCatalog.label_of(species[0])
-		Mode.ERASE:
-			return "Entfernen"
+			var name := "Einzeln" if species.is_empty() else GreeneryCatalog.label_of(species[0])
+			return name if is_nan(turn) else "%s · %d°" % [name, roundi(turn)]
 	return "%.1f je 100 m² · Vielfalt %d" % [density, roundi(variety)]
 
 

@@ -1,36 +1,71 @@
 class_name BuildHelp
 extends RefCounted
-## One-line operating hint per build tool for the status line: what a click, a drag and
-## the keys do. Sub-modes of a tool sit on Shift+digit (plain digits choose the tool).
+## Status line hints of all map editor tools, put together from one scheme ([ToolKeys]), so the
+## same key always carries the same words. [constant STEPS] says per tool and mode what a click
+## does and which common actions apply; the pad line is the same for every tool.
 
-const TEXTS := {
-	&"select":
-	"Klick: Haus oder Straße wählen · Ziehen: Karte schieben · Mausrad: Zoom · V: Ansicht",
-	&"street":
-	(
-		"Klick: Punkt · Rechtsklick: Ende · Umschalt+1–5: Form · Bild auf/ab: Höhe des"
-		+ " nächsten Punkts (darüber Brücke, darunter Tunnel) · O: Untergrund · Esc: abbrechen"
-	),
-	&"house": "Karte unten wählen · Klick: setzen an der Straße · R: drehen · Alt: frei setzen",
-	&"district": "Viertel unten wählen · Klick in einen Block oder an der Straße ziehen · N: neu",
-	&"green":
-	"Ziehen: malen · Umschalt+1–6: Einzeln, Pinsel, Radierer, Linie, Bewuchs, Fläche, F: Karte",
-	&"terrain": "Ziehen: formen · Umschalt+Ziffer: Pinselart · Erzeugen baut eine Landschaft",
-	&"water": "Fluss: Klick setzt Punkte, Enter fertig · See: Klick in Mulde · Umschalt+1–3",
-	&"zones":
-	(
-		"Vieleck: Klick setzt Punkte, Enter fertig · Pinsel: ziehen · Bearbeiten: Punkt ziehen,"
-		+ " Entf löscht · Umschalt+1–3"
-	),
-	&"places": "Art unten wählen · Klick: Marke setzen · Flächen: Punkte, Enter fertig",
-	&"start":
-	(
-		"Klick auf eine Straße: Start · „Weiterer Start“ setzt zusätzliche · Klick auf"
-		+ " eine Marke wählt sie"
-	),
-	&"stop": "Art unten wählen · Klick neben eine Straße: Haltestelle · Klick auf Marke: weg",
-	&"demolish": "Klick auf Haus oder Straße: entfernen · freie Stelle im Block: Block leeren",
+## Common actions, by the letter used in [constant STEPS].
+const COMMON := {
+	"f": "Rechtsklick: fertig · Rücktaste: Punkt zurück",
+	"t": "R: drehen",
+	"d": "Entf: löschen",
+	"n": "N: neu würfeln",
+	"a": "F: ganze Karte",
+	"g": "Alt: frei setzen",
 }
+## Tool → per mode [what the mouse does, letters of COMMON, what +/− changes ("" = nothing)].
+const STEPS := {
+	&"select": [["Klick: Haus oder Straße wählen · Ziehen: Karte schieben · V: Ansicht", "", ""]],
+	&"street":
+	[
+		["Klick: Punkt", "f", "Höhe"],
+		["Klick: Start, Ecke, Ende", "f", "Höhe"],
+		["Klick: zwei Ecken", "f", "Abstand"],
+		["Klick: Straßentyp ändern", "", ""],
+		["Klick: Kreuzung greifen, ablegen", "f", ""],
+	],
+	&"house": [["Klick: setzen", "tg", ""], ["Klick: Haus tauschen", "", ""]],
+	&"district": [["Ziehen: Blöcke füllen", "n", ""]],
+	&"green":
+	[
+		["Klick: setzen", "tg", ""],
+		["Ziehen: malen", "", "Radius"],
+		["Klick: Anfang und Ende", "", "Dichte"],
+		["Ziehen: malen", "", "Radius"],
+		["Klick: zwei Ecken", "a", "Dichte"],
+	],
+	&"terrain": [["Ziehen: formen", "", "Größe"]],
+	&"water":
+	[
+		["Klick: Punkt", "f", "Breite"],
+		["Klick: Mulde füllen", "", "Pegel"],
+		["Klick: Punkt am Ufer", "f", "Krone"],
+		["Klick: Punkt am Ufer", "f", "Krone"],
+		["Klick: Ecke", "f", "Tiefe"],
+		["Klick: zwei Punkte über das Tal", "", "Pegel"],
+		["Klick: Stufe in den Fluss", "", "Stufe"],
+	],
+	&"zones":
+	[
+		["Klick: Punkt", "f", ""],
+		["Ziehen: malen", "", "Radius"],
+		["Klick: wählen · Ziehen: Punkt verschieben", "d", ""],
+	],
+	&"places": [["Klick: Marke setzen", "td", ""], ["Klick: Ecke", "ftd", ""]],
+	&"start": [["Klick: Start setzen oder wählen", "td", ""]],
+	&"stop": [["Klick: Haltepunkt an die Straße", "", ""]],
+	&"demolish":
+	[
+		["Klick: abreißen · Ziehen: mehr davon", "", ""],
+		["Klick: Haus · Ziehen: mehr davon", "", ""],
+		["Klick: Straße abreißen", "", ""],
+		["Ziehen: Grün entfernen", "", "Radius"],
+		["Klick: Gewässer oder Bauwerk", "", ""],
+		["Klick: Haltepunkt, Start, Ort oder Zone", "", ""],
+	],
+}
+## Number of modes on Shift+digit where it is not the number of entries in [constant STEPS].
+const MODE_COUNT := {&"terrain": 12, &"places": 6, &"start": 2}
 
 ## What A does per tool on the gamepad (the rest of the pad line is the same everywhere).
 const PAD_ACTION := {
@@ -40,22 +75,38 @@ const PAD_ACTION := {
 	&"district": "Block füllen",
 	&"green": "setzen",
 	&"terrain": "formen",
+	&"water": "Punkt / setzen",
 	&"zones": "Punkt / malen",
 	&"places": "Marke setzen",
 	&"start": "Start setzen",
-	&"stop": "Haltestelle",
+	&"stop": "Haltepunkt",
 	&"demolish": "abreißen",
 }
 ## Pad line in Xbox names ([PadGlyphs] shows the pad in use).
-const PAD_LINE := "A: %s · B: zurück · LB/RB: Werkzeug · ↓: Leiste · Start: Karte, Ansicht · L3: Übersicht"
+const PAD_LINE := "A: %s · B: zurück · X: rückgängig · LB/RB: Werkzeug · ↓: Leiste · Start: Karte"
 
 
 static func pad_of(id: StringName) -> String:
 	return PAD_LINE % str(PAD_ACTION.get(id, "–"))
 
 
-static func text_of(id: StringName) -> String:
-	return str(TEXTS.get(id, ""))
+## Hint of tool [param id] in mode [param mode] for mouse and keyboard.
+static func text_of(id: StringName, mode: int = 0) -> String:
+	var modes: Array = STEPS.get(id, [])
+	if modes.is_empty():
+		return ""
+	var step: Array = modes[clampi(mode, 0, modes.size() - 1)]
+	var parts: PackedStringArray = [step[0]]
+	for letter: String in str(step[1]):
+		parts.append(COMMON[letter])
+	if not str(step[2]).is_empty():
+		parts.append("+/−: %s" % step[2])
+	var count := int(MODE_COUNT.get(id, modes.size()))
+	if count > 1:
+		parts.append("Umschalt+%s: Art" % ("1–%d" % count if count < 10 else "Zahl"))
+	if id != &"select":
+		parts.append("Esc: zurück")
+	return " · ".join(parts)
 
 
 ## Preview image of a building model ("group/model"); null without an image.

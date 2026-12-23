@@ -12,6 +12,9 @@ const SURFACE_GAP := 0.3
 const SWIM_PITCH := -0.42
 ## How quickly it tilts there (1/s).
 const PITCH_RATE := 3.0
+## In the water the camera keeps this far above bed and banks (m), looked at every so far.
+const GROUND_GAP := 0.25
+const CLIP_STEP := 0.2
 
 
 ## Swim keys of this frame: {"down", "up", "jump"}; none while the mouse is [param blocked].
@@ -42,13 +45,47 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 		vel = (c.position - c.last_position) / delta
 	WaterQuery.bodies.report(c, c.position, vel, feet_depth, w.level, under)
 	if c.body != null:
-		if swim.is_swimming() or c.pose.tilt != 0.0:
-			c.pose.update(c.body, swim.posture, Vector2(vel.x, vel.z).length(), vel.y, delta)
+		# Drifting along is not swimming: without a wish the figure treads water.
+		var speed := Vector2(vel.x, vel.z).length() if dir.length() > 0.1 else 0.0
+		var climbing := swim.is_climbing()
+		c.pose.update(c.body.motion, swim.posture, speed, w.depth, climbing, delta)
 		if c.body.footsteps != null:
 			c.body.footsteps.process_mode = (
 				Node.PROCESS_MODE_DISABLED if swim.is_swimming() else Node.PROCESS_MODE_INHERIT
 			)
 	_camera(c, delta)
+
+
+## Clip for [method OrbitCamera.follow]: the rooms' ([member AvatarController.camera_clip], in
+## the game always set) and in the water bed and banks as well.
+static func camera_clip(c: AvatarController) -> Callable:
+	if not c.swim.in_water():
+		return c.camera_clip
+	return _clip_both.bind(c.camera.ceiling_y, c.camera_clip)
+
+
+static func _clip_both(pivot: Vector3, at: Vector3, ceiling: float, rooms: Callable) -> Vector3:
+	var free := clip_to_water(pivot, at, ceiling)
+	return rooms.call(pivot, free) if rooms.is_valid() else free
+
+
+## Last point from [param pivot] towards [param at] above bed, bank and quay: diving next to a
+## wall the camera must not end up in the ground behind it. The camera is pressed below
+## [param ceiling] afterwards ([member OrbitCamera.ceiling_y]), so that height counts; with
+## such a ceiling it also stays in the water (dry gap between river and wall).
+static func clip_to_water(pivot: Vector3, at: Vector3, ceiling: float) -> Vector3:
+	var steps := maxi(ceili(pivot.distance_to(at) / CLIP_STEP), 1)
+	var pts := PackedVector2Array()
+	for i: int in range(1, steps + 1):
+		var p := pivot.lerp(at, float(i) / steps)
+		pts.append(Vector2(p.x, p.z))
+	var s := WaterQuery.at_many(pts)
+	for i: int in s.size() / WaterQuery.STRIDE:
+		var y := minf(lerpf(pivot.y, at.y, float(i + 1) / steps), ceiling)
+		var dry := ceiling != INF and is_nan(s[i * WaterQuery.STRIDE])
+		if dry or y < s[i * WaterQuery.STRIDE + 1] + GROUND_GAP:
+			return pivot.lerp(at, float(i) / steps)
+	return at
 
 
 ## Swimming the camera stays above the surface, diving below it; on land as before.

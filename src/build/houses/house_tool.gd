@@ -1,10 +1,10 @@
 class_name HouseTool
 extends RefCounted
-## "House" (place, swap), "District" (paint blocks, reroll) and "Demolish" tools in
-## build mode. [BuildHouses] passes pointer, clicks and keys in; changes go through
+## "House" (place, swap) and "District" (paint blocks, reroll) tools in build mode;
+## demolishing is [BuildDemolish]. [BuildHouses] passes pointer, clicks and keys in; changes go through
 ## [HouseActions].
 
-enum Tool { HOUSE, DISTRICT, DEMOLISH }
+enum Tool { HOUSE, DISTRICT }
 
 var tool := Tool.HOUSE
 var key := ""
@@ -16,8 +16,6 @@ var blocks: HouseBlocks
 var preview: HousePreview
 var label: RoadLabel
 var juice: BuildJuice
-## Streets under the pointer for "Demolish" (houses first, then streets, then the block).
-var streets: RoadDemolish
 ## Base rotation of the house in degrees (R rotates 45°, Shift+R rotates 15°).
 var turn := 0.0
 
@@ -25,7 +23,6 @@ var _pos := Vector2.ZERO
 var _free := false
 var _screen := Vector2.ZERO
 var _painting := false
-var _bulldozing := false
 var _stroke := {}
 ## Centers of the street strips filled in the current stroke.
 var _strips: Array[Vector2] = []
@@ -41,10 +38,9 @@ func set_tool(t: Tool) -> void:
 	cancel()
 
 
+## Ends a running stroke (it stays one undo step) and hides the preview.
 func cancel() -> void:
-	_painting = false
-	_bulldozing = false
-	_stroke.clear()
+	release()
 	if preview != null:
 		preview.clear()
 	if label != null:
@@ -72,8 +68,6 @@ func motion(world: Vector2, alt: bool, screen: Vector2) -> void:
 	_screen = screen
 	if _painting and tool == Tool.DISTRICT:
 		_paint_here()
-	elif _bulldozing and tool == Tool.DEMOLISH:
-		_press_demolish()
 	_refresh()
 
 
@@ -81,16 +75,14 @@ func press() -> bool:
 	match tool:
 		Tool.HOUSE:
 			return _press_house()
-		Tool.DEMOLISH:
-			if cells.house_at(_pos) == null and _press_street():
-				return true
-			_bulldozing = true
-			actions.begin_group()
-			return _press_demolish()
 		_:
 			_painting = true
 			actions.begin_group()
 			return _paint_here()
+
+
+func is_painting() -> bool:
+	return _painting
 
 
 func release() -> void:
@@ -99,9 +91,6 @@ func release() -> void:
 		_stroke.clear()
 		_strips.clear()
 		actions.end_group("Viertel malen")
-	if _bulldozing:
-		_bulldozing = false
-		actions.end_group("Abreißen")
 
 
 func _press_house() -> bool:
@@ -117,30 +106,6 @@ func _press_house() -> bool:
 		juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
 	_refresh()
 	return ok
-
-
-## Demolishes the street under the pointer (one history step of its own).
-func _press_street() -> bool:
-	if streets == null or streets.remove_at(_pos).is_empty():
-		return false
-	if juice != null:
-		juice.pulse(_pos, NeonPalette.NEON_PINK, 12.0, true)
-	_refresh()
-	return true
-
-
-func _press_demolish() -> bool:
-	var b := blocks.block_at(_pos)
-	var p := cells.house_at(_pos)
-	if p != null:
-		var ok := actions.remove(p)
-		if ok and juice != null:
-			juice.pulse(_pos, NeonPalette.NEON_PINK, 9.0, true)
-		return ok
-	var cleared := b != null and actions.clear_block(b)
-	if cleared and juice != null:
-		juice.pulse(_pos, NeonPalette.NEON_PINK, 14.0, true)
-	return cleared
 
 
 func _paint_here() -> bool:
@@ -190,8 +155,6 @@ func _refresh() -> void:
 	match tool:
 		Tool.HOUSE:
 			_show_house()
-		Tool.DEMOLISH:
-			_show_demolish()
 		_:
 			_show_block()
 
@@ -211,47 +174,25 @@ func _show_house() -> void:
 	_say("belegt" if not bool(s["free"]) else BuildingCatalog.label_of(key), bool(s["free"]))
 
 
-func _show_demolish() -> void:
-	var h := cells.house_at(_pos)
-	if h != null:
-		preview.show_polys([h.footprint], false)
-		_say("Haus entfernen", true)
-		return
-	var street := streets.hit(_pos) if streets != null else {}
-	if not street.is_empty():
-		preview.show_street(streets.path(street), 2.0 * float(street["half"]))
-		_say("Straße abreißen", true)
-		return
-	_show_block("Block leeren")
-
-
-func _show_block(text: String = "") -> void:
+func _show_block() -> void:
 	var b := blocks.block_at(_pos)
 	if b == null:
 		preview.clear()
-		if tool == Tool.DISTRICT:
-			# Along a street a lot strip stands in for the missing block.
-			var s := _strip() if blocks.is_ready() else null
-			if s != null:
-				preview.show_outline(s.polygon)
-				_say("Klicken/Ziehen: entlang der Straße bebauen", true)
-				return
-			# Say why nothing happens here instead of staying silent.
-			if not blocks.is_ready():
-				_say("Blöcke werden berechnet …", false)
-			else:
-				_say("Hier geht es nicht: näher an eine Straße oder Block umschließen", false)
-		elif label != null:
-			label.visible = false
+		# Along a street a lot strip stands in for the missing block.
+		var s := _strip() if blocks.is_ready() else null
+		if s != null:
+			preview.show_outline(s.polygon)
+			_say("Klicken/Ziehen: entlang der Straße bebauen", true)
+			return
+		# Say why nothing happens here instead of staying silent.
+		if not blocks.is_ready():
+			_say("Blöcke werden berechnet …", false)
+		else:
+			_say("Hier geht es nicht: näher an eine Straße oder Block umschließen", false)
 		return
 	preview.show_outline(b.polygon)
-	if text.is_empty():
-		text = HouseBlocks.quarter_of(b, actions.map.districts)
-		text = (
-			"Klicken: mit %s füllen"
-			% BuildingCatalog.area_label(quarter if not quarter.is_empty() else text)
-		)
-	_say(text, true)
+	var q := quarter if not quarter.is_empty() else HouseBlocks.quarter_of(b, actions.map.districts)
+	_say("Klicken: mit %s füllen" % BuildingCatalog.area_label(q), true)
 
 
 func _say(text: String, ok: bool) -> void:

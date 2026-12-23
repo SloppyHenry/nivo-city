@@ -112,6 +112,25 @@ func remove(p: GlbPlacement) -> bool:
 	return commit("Haus entfernen", func() -> void: _drop([p]))
 
 
+## Removes the plants, furniture and deko within [param r] m of [param at]; their number.
+func erase_green(at: Vector2, r: float) -> int:
+	var gone := 0
+	var list := map.greenery_objects
+	for p: GlbPlacement in cells.kit_near(at, r + 2.0):
+		var o := Vector2(p.transform.origin.x, p.transform.origin.z)
+		if p.area_name != "GREENERY" or o.distance_to(at) > r:
+			continue
+		var sig := HouseSync.green_sig_of(p)
+		for i: int in list.size():
+			if HouseSync.green_sig(list[i]) == sig:
+				list.remove_at(i)
+				break
+		sync.remove_green(sig)
+		gone += 1
+	cells.flush()
+	return gone
+
+
 ## Swaps [p] for [key] at the same spot (rotation stays); false if it doesn't fit.
 func swap(p: GlbPlacement, key: String) -> bool:
 	if p == null or p.group == IslandPlanner.GROUP:

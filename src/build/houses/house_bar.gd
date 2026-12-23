@@ -1,39 +1,47 @@
 class_name HouseBar
 extends HFlowContainer
-## Context bar part for "House", "District" and "Greenery": swap, reroll, greenery mode,
-## mix, density, variety, radius. The model itself is chosen on the cards of the context
-## bar; saving sits in the "Karte" menu. "Demolish" needs no bar. Reports every change
-## as [signal config_changed] (dictionary) to [BuildHouses].
+## Context bar part for "House", "District" and "Greenery", built like every tool bar: modes,
+## values, actions. Model, plant, mix and district are chosen on the picture cards of the
+## context bar ([BuildDockItems]); saving sits in the "Karte" menu. Reports every change as
+## [signal config_changed] (dictionary) to [BuildHouses].
 
 signal config_changed(cfg: Dictionary)
-signal reroll_pressed
+## Action button: `turn`, `reroll` or `all` ([ToolKeys]).
+signal action_pressed(name: StringName)
 signal save_pressed
 ## Model chosen in the "House" list changed (for the preview image).
 signal model_changed(key: String)
 
-const GREEN_MODES: Array[String] = ["Einzeln", "Pinsel", "Entfernen", "Linie", "Bewuchs", "Fläche"]
-const PRESETS: Array[String] = ["park", "wald", "wiese"]
-const PRESET_LABELS: Array[String] = ["Park", "Wald", "Wiese"]
+const HOUSE_MODES: Array[String] = ["Setzen", "Tauschen"]
+const HOUSE_TIPS: Array[String] = ["Neues Haus an die Straße", "Vorhandenes Haus ersetzen"]
+const GREEN_MODES: Array[String] = ["Einzeln", "Pinsel", "Linie", "Bewuchs", "Fläche"]
+const GREEN_TIPS: Array[String] = [
+	"Ein Stück je Klick",
+	"Ziehen malt die gewählte Mischung oder Pflanze",
+	"Zwei Klicks: eine Reihe",
+	"Ziehen: Wald, Wiese, Büsche nach Gelände",
+	"Zwei Klicks: Rechteck nach Gelände füllen",
+]
 
 var _sections := {}
 
 
 ## Modes of the green tool in the bar (growth modes only when [constant GreenTool.GROWTH_READY]).
 static func green_modes() -> Array[String]:
-	return GREEN_MODES if GreenTool.GROWTH_READY else GREEN_MODES.slice(0, 4)
+	return GREEN_MODES if GreenTool.GROWTH_READY else GREEN_MODES.slice(0, 3)
 
 
 var _city: OptionButton
 var _quarter: OptionButton
 var _model: OptionButton
-var _swap: CheckBox
-var _dq: OptionButton
-var _mode: OptionButton
-var _preset: OptionButton
-var _object: OptionButton
-## Model per entry of [member _object]; "" = mix.
-var _objects: Array[String] = [""]
-var _spins := {}
+var _house_modes := ToolModes.new(HOUSE_MODES, HOUSE_TIPS)
+var _green_modes := ToolModes.new(green_modes(), GREEN_TIPS)
+## Chosen mix of the green tool and the single model instead of it ("" = the mix).
+var _preset := "park"
+var _object := ""
+var _values := {}
+var _turn_plant: Button
+var _whole_map: Button
 var _status: Label
 var _quarters: Array[String] = []
 ## Thumbnail window on the right; the build mode adds it to the dock.
@@ -77,9 +85,7 @@ func show_section(id: String) -> void:
 		(_sections[k] as Control).visible = k == id
 	visible = _sections.has(id)
 	browser.visible = false
-	if id == "district":
-		_emit_quarter(_dq.selected)
-	elif not id.is_empty():
+	if not id.is_empty():
 		_emit()
 
 
@@ -107,14 +113,55 @@ func select_key(key: String) -> bool:
 	return false
 
 
-## Selects the greenery mode from outside (keys 1–3).
-func select_green_mode(i: int) -> void:
-	_mode.select(i)
+## Shift+digit: mode [param i] of [param tool]; false if it has no such mode.
+func pick_mode(tool: StringName, i: int) -> bool:
+	var row: ToolModes = {&"house": _house_modes, &"green": _green_modes}.get(tool)
+	if row == null or i >= row.count():
+		return false
+	row.pick(i)
+	return true
+
+
+func mode_of(tool: StringName) -> int:
+	return _green_modes.mode if tool == &"green" else _house_modes.mode
+
+
+## Takes card [param key] of the green tool: a mix ([constant BuildDockItems.MIX] + preset) or
+## one model. Furniture and deko are placed one by one, so the brush gives way.
+func select_green(key: String) -> void:
+	if key.begins_with(BuildDockItems.MIX):
+		_object = ""
+		_preset = key.trim_prefix(BuildDockItems.MIX)
+		var p: Dictionary = GreeneryGenerator.PRESETS[_preset]
+		(_values["dichte"] as ToolStepper).set_value(float(p["density"]))
+	else:
+		_object = key
+		if not BuildingBatch.is_plant(key) and _green_modes.mode != GreenTool.Mode.LINE:
+			_green_modes.select(GreenTool.Mode.SINGLE)
+			_show_green()
 	_emit()
+
+
+## Card of the green tool that counts as chosen.
+func green_key() -> String:
+	if _green_modes.mode >= GreenTool.Mode.GROWTH:
+		return BuildDockItems.MIX + _preset
+	return BuildDockItems.MIX + _preset if _object.is_empty() else _object
+
+
+## Keys +/−: brush radius, or the density where there is no brush.
+func nudge_size(direction: int) -> bool:
+	for id: String in ["radius", "dichte"]:
+		var s := _values[id] as ToolStepper
+		if s.visible:
+			s.nudge(direction)
+			return true
+	return false
 
 
 func _section(id: String, nodes: Array) -> void:
 	var box := HFlowContainer.new()
+	box.add_theme_constant_override("h_separation", 6)
 	for n: Control in nodes:
 		box.add_child(n)
 	add_child(box)
@@ -128,61 +175,57 @@ func _house_row() -> Array:
 	_model = _options([] as Array[String], func(_i: int) -> void: _emit())
 	_model.add_theme_constant_override("icon_max_width", 12)
 	_model.get_popup().add_theme_constant_override("icon_max_width", 28)
-	_swap = CheckBox.new()
-	_swap.text = "Tauschen"
-	_swap.focus_mode = Control.FOCUS_NONE
-	_swap.toggled.connect(func(_on: bool) -> void: _emit())
+	_house_modes.picked.connect(func(_i: int) -> void: _emit())
+	var turn := ToolModes.action(
+		&"rotate", "Drehen", "Um 45° drehen (R, Umschalt+R: 15°)", action_pressed.emit.bind(&"turn")
+	)
 	# The choice lives in the window on the right ([HouseBrowser]); the lists stay
 	# hidden as the selection state.
 	for o: OptionButton in [_city, _quarter, _model]:
 		o.visible = false
-	return [_city, _quarter, _model, _swap]
+	return [_city, _quarter, _model, _house_modes, turn]
 
 
 func _district_row() -> Array:
-	_dq = _options(_quarters, func(i: int) -> void: _emit_quarter(i))
-	var b := Button.new()
-	b.text = "Neu würfeln (N)"
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(reroll_pressed.emit)
-	return [_dq, b, _hint("Ziehen über Blöcke malt das Viertel")]
+	var tip := "Block unter dem Zeiger neu bebauen (N)"
+	return [ToolModes.action(&"sparkle", "Neu würfeln", tip, action_pressed.emit.bind(&"reroll"))]
 
 
 func _green_row() -> Array:
-	_mode = _options(green_modes(), func(_i: int) -> void: _emit())
-	_mode.select(1)
-	_mode.tooltip_text = "Einzeln, Pinsel, Entfernen, Linie, Bewuchs, Fläche (Umschalt+1–6)"
-	_preset = _options(PRESET_LABELS, func(i: int) -> void: _on_preset(i))
-	_object = _options(_object_labels(), func(i: int) -> void: _on_object(i))
-	_object.name = "Objekt"
-	_object.tooltip_text = "Einzelnes Modell statt der Mischung: Pflanzen, Möbel, Deko"
-	_object.fit_to_longest_item = false
-	_object.custom_minimum_size.x = 96.0
-	return [
-		_mode,
-		_preset,
-		_object,
-		_spin("dichte", "Dichte", 0.1, 4.0, 0.1, 2.0),
-		_spin("vielfalt", "Vielfalt", 0, 100, 5, 50),
-		_spin("radius", "Radius", 3, 60, 1, 12),
-	]
+	_green_modes.select(GreenTool.Mode.BRUSH)
+	_green_modes.picked.connect(
+		func(i: int) -> void:
+			if i == GreenTool.Mode.SINGLE and _object.is_empty():
+				_object = str((GreeneryGenerator.PRESETS[_preset]["mix"] as Dictionary).keys()[0])
+			_show_green()
+			_emit()
+	)
+	_values = {
+		"radius": ToolStepper.new("Radius", 3.0, 60.0, 1.0, 12.0, " m"),
+		"dichte": ToolStepper.new("Dichte", 0.1, 4.0, 0.1, 2.0),
+		"vielfalt": ToolStepper.new("Vielfalt", 0.0, 100.0, 5.0, 50.0, " %"),
+	}
+	for s: ToolStepper in _values.values():
+		s.changed.connect(func(_v: float) -> void: _emit())
+	_turn_plant = ToolModes.action(
+		&"rotate", "Drehen", "Um 45° drehen (R, Umschalt+R: 15°)", action_pressed.emit.bind(&"turn")
+	)
+	_whole_map = ToolModes.action(
+		&"map", "Ganze Karte", "Ganze Karte bewachsen (F)", action_pressed.emit.bind(&"all")
+	)
+	_show_green()
+	return [_green_modes] + _values.values() + [_turn_plant, _whole_map]
 
 
-func _spin(id: String, title: String, lo: float, hi: float, step: float, v: float) -> Control:
-	var box := HBoxContainer.new()
-	var lab := Label.new()
-	lab.text = title
-	lab.add_theme_font_size_override("font_size", 8)
-	box.add_child(lab)
-	var s := SpinBox.new()
-	s.min_value = lo
-	s.max_value = hi
-	s.step = step
-	s.value = v
-	s.value_changed.connect(func(_v: float) -> void: _emit())
-	box.add_child(s)
-	_spins[id] = s
-	return box
+## Only the values and actions the green mode uses.
+func _show_green() -> void:
+	var m := _green_modes.mode
+	var brush := m == GreenTool.Mode.BRUSH or m == GreenTool.Mode.GROWTH
+	(_values["radius"] as Control).visible = brush
+	(_values["dichte"] as Control).visible = m != GreenTool.Mode.SINGLE
+	(_values["vielfalt"] as Control).visible = m == GreenTool.Mode.BRUSH or m == GreenTool.Mode.LINE
+	_turn_plant.visible = m == GreenTool.Mode.SINGLE
+	_whole_map.visible = m == GreenTool.Mode.AREA
 
 
 func _options(items: Array, cb: Callable) -> OptionButton:
@@ -192,14 +235,6 @@ func _options(items: Array, cb: Callable) -> OptionButton:
 		o.add_item(BuildingCatalog.area_label(t) if items == _quarters else t)
 	o.item_selected.connect(cb)
 	return o
-
-
-func _hint(text: String) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", 8)
-	l.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
-	return l
 
 
 func _fill_models() -> void:
@@ -246,54 +281,18 @@ func _city_name() -> String:
 	return _city.get_item_text(_city.selected) if _city.selected >= 0 else CityCatalog.HOME
 
 
-func _object_labels() -> Array:
-	var out: Array = ["Mischung"]
-	var tabs := GreeneryCatalog.tabs()
-	for tab: String in tabs:
-		for key: String in tabs[tab]:
-			_objects.append(key)
-			out.append("%s: %s" % [tab, GreeneryCatalog.label_of(key)])
-	return out
-
-
-## A chosen model is placed individually; furniture and decoration only exist this way.
-func _on_object(i: int) -> void:
-	if i > 0:
-		_mode.select(GreenTool.Mode.SINGLE)
-	_emit()
-
-
-func _on_preset(i: int) -> void:
-	_object.select(0)
-	var p: Dictionary = GreeneryGenerator.PRESETS[PRESETS[i]]
-	(_spins["dichte"] as SpinBox).set_value_no_signal(float(p["density"]))
-	_emit()
-
-
-func _emit_quarter(i: int) -> void:
-	config_changed.emit({"district_quarter": _quarters[i]})
-
-
 func _emit() -> void:
 	if _model == null:
 		return
 	var cfg := {
-		"quarter": _home_quarter(),
 		"key":
 		_keys[_model.selected] if _model.selected >= 0 and _model.selected < _keys.size() else "",
-		"swap": _swap.button_pressed,
-		"green_mode": _mode.selected,
-		"preset": PRESETS[_preset.selected],
-		"object": _objects[maxi(_object.selected, 0)],
+		"swap": _house_modes.mode == 1,
+		"green_mode": _green_modes.mode,
+		"preset": _preset,
+		"object": _object,
 	}
-	for k: String in _spins:
-		cfg[k] = (_spins[k] as SpinBox).value
+	for k: String in _values:
+		cfg[k] = (_values[k] as ToolStepper).value
 	config_changed.emit(cfg)
 	model_changed.emit(str(cfg["key"]))
-
-
-## Districts for the build mode; only the home city has districts.
-func _home_quarter() -> String:
-	if _city_name() != CityCatalog.HOME or _quarters.is_empty():
-		return ""
-	return _quarters[_quarter.selected]

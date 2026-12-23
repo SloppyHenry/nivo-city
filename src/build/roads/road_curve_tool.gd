@@ -151,3 +151,15 @@ static func keep_alignment(map: MapData, before: Dictionary, d: Dictionary) -> v
 		if a != null and (a as Vector2).distance_to(line[0]) < 0.01:
 			seg[SegmentTrasse.KEY] = (d["trasse"] as Dictionary).duplicate(true)
 			return
+
+
+## Adds the exact radius of [param designed] to evaluation [param ev]; its minimum radius is a
+## hard limit.
+static func add_info(ev: Dictionary, designed: Dictionary) -> void:
+	var info: Dictionary = ev["info"]
+	if designed.has("radius"):
+		info["radius"] = designed["radius"]
+	var why := str(designed.get("reason", ""))
+	if not why.is_empty() and str(info["reason"]).is_empty():
+		info["reason"] = why
+		ev["valid"] = false

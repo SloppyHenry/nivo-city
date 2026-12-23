@@ -14,6 +14,8 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.houses = m.houses
 	h.terrain = m.terrain
 	h.water.setup(m)
+	h.demolish.setup(m)
+	_hints(m)
 	h.edge.setup(m, m.get_parent().get_node("DriveController") as DriveController, modes)
 	h.views.setup(m)
 	m.houses.green.field = m.terrain.field
@@ -31,7 +33,9 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.save = m.roads.save
 	h.choose_tool = m.dock.choose_index
 	h.close_props = m.dock.props.close
-	h.toggle_debug = m.dock.toggle_debug
+	h.leave_tool = func() -> bool:
+		return m.dock.current_tool() != &"select" and m.dock.take_tool(&"select")
+	h.toggle_debug = m.dock.hints.toggle_debug
 	h.toggle_minimap = m.dock.toggle_minimap
 	h.daylight = toggle_light.bind(m)
 	h.preview = m.enter_preview
@@ -45,6 +49,35 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
 
+## The status line names the keys of the active tool's mode ([BuildHelp]).
+static func _hints(m: BuildMode) -> void:
+	var h := m.input_handler
+	m.dock.hints.mode_source = func(id: StringName) -> int:
+		match id:
+			&"street":
+				return m.roads.tool.mode
+			&"house", &"green":
+				return m.houses.bar.mode_of(id)
+			&"terrain":
+				return m.terrain.brush.mode
+			&"water":
+				return h.water.mode
+			&"zones":
+				return m.b6.areas.zones.mode
+			&"places":
+				return int(MapPlaces.is_area(m.b6.areas.places.kind))
+			&"demolish":
+				return h.demolish.modes.mode
+		return 0
+	m.roads.bar.resized_content.connect(m.dock.context.refit)
+	var again := m.dock.hints.refresh.unbind(1)
+	m.roads.bar.mode_selected.connect(again)
+	m.houses.bar.config_changed.connect(again)
+	m.terrain.bar.brush_changed.connect(m.dock.hints.refresh.unbind(4))
+	h.water.bar.changed.connect(m.dock.hints.refresh.unbind(2))
+	m.b6.areas.refreshed.connect(m.dock.hints.refresh)
+
+
 ## Connects the menu and catalog signals of [member BuildMode.dock].
 static func dock(m: BuildMode) -> void:
 	m.dock.save_pressed.connect(m.roads.save)
@@ -56,8 +89,39 @@ static func dock(m: BuildMode) -> void:
 	m.dock.preview_pressed.connect(m.enter_preview)
 	m.dock.daylight_toggled.connect(toggle_light.bind(m))
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
+	_green_cards(m)
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
+	)
+
+
+## Cards of the green tool follow its mode: "Bewuchs" and "Fläche" only know mixes, a single
+## click only places models. The chosen card is marked whenever a tool comes back.
+static func _green_cards(m: BuildMode) -> void:
+	var bar := m.houses.bar
+	m.dock.context.item_source = func(id: StringName) -> Array:
+		if id != &"green":
+			return BuildDockItems.items_for(id)
+		var mode := bar.mode_of(id) as GreenTool.Mode
+		var rules := mode == GreenTool.Mode.GROWTH or mode == GreenTool.Mode.AREA
+		return BuildDockItems.green_items(mode != GreenTool.Mode.SINGLE, not rules)
+	var last: Array[int] = [-1]
+	bar.config_changed.connect(
+		func(_cfg: Dictionary) -> void:
+			if m.dock.current_tool() == &"green" and bar.mode_of(&"green") != last[0]:
+				last[0] = bar.mode_of(&"green")
+				m.dock.context.refresh()
+				m.dock.context.mark(bar.green_key())
+	)
+	m.dock.tool_selected.connect(
+		func(id: StringName) -> void:
+			match id:
+				&"house":
+					m.dock.context.mark(m.houses.house.key)
+				&"district":
+					m.dock.context.mark(m.houses.house.quarter)
+				&"green":
+					m.dock.context.mark(bar.green_key())
 	)
 
 
@@ -73,8 +137,9 @@ static func status(m: BuildMode, sv: SubViewport) -> void:
 	if spot != null and m.terrain.field != null:
 		var p: Vector2 = spot
 		h = m.terrain.field.height_at(p.x, p.y)
-	m.dock.set_pointer(spot, h)
-	m.dock.set_debug(BuildStats.text(m.cam.height, BuildStats.draw_calls(sv), m.visuals.stage.far))
+	m.dock.hints.set_pointer(spot, h)
+	var calls := BuildStats.draw_calls(sv)
+	m.dock.hints.set_debug(BuildStats.text(m.cam.height, calls, m.visuals.stage.far))
 
 
 ## Applies a selection from the build catalog or quick strip to the active tool.
@@ -83,12 +148,12 @@ static func catalog_item(m: BuildMode, tool_id: StringName, key: String) -> void
 		&"street":
 			m.roads.bar.select_class(key)
 		&"house":
+			m.houses.bar.select_key(key)
 			m.houses.house.key = key
 		&"district":
 			m.houses.house.quarter = key
 		&"green":
-			m.houses.green.species = [key]
-			m.houses.green.mode = GreenTool.Mode.SINGLE
+			m.houses.bar.select_green(key)
 		&"terrain":
 			m.terrain.bar.select_mode(int(key))
 		&"stop":

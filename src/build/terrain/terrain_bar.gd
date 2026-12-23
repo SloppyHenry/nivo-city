@@ -16,8 +16,7 @@ const MODES: Array[String] = TerrainBrush.NAMES
 
 var _mode := TerrainModeRow.new()
 var _soil: OptionButton
-var _vals: Dictionary = {"radius": 40.0, "staerke": 1.0}
-var _val_lbls: Dictionary = {}
+var _steppers: Dictionary = {}
 var _sliders: Dictionary = {}
 var _status_text := ""
 var _progress: ProgressBar
@@ -33,8 +32,8 @@ func _ready() -> void:
 	_mode.hint_changed.connect(_show_hint)
 	_soil = _make_dropdown(row, HeightField.SOIL_NAMES, 46.0)
 	_soil.visible = false
-	_add_slider_pill(row, "radius", "Größe", 4.0, 200.0, 4.0, true)
-	_add_slider_pill(row, "staerke", "Stärke", 0.1, 4.0, 0.1, false)
+	_stepper(row, "radius", ToolStepper.new("Größe", 4.0, 200.0, 4.0, 40.0, " m"))
+	_stepper(row, "staerke", ToolStepper.new("Stärke", 0.1, 4.0, 0.1, 1.0))
 	var more := NeonGlassStyle.nav_btn(&"sparkle", "Generator", false, _open_gen, true)
 	more.tooltip_text = "Landschaft erzeugen: Vorlage, Berge, Flüsse, Stadt"
 	more.name = "Generator"
@@ -68,6 +67,17 @@ func _flow() -> HFlowContainer:
 func select_mode(i: int) -> void:
 	_mode.select(i)
 	_emit()
+
+
+## Actions of [ToolKeys] that only touch the bar.
+func act(name: StringName, arg: int) -> bool:
+	if name == &"mode":
+		select_mode(arg)
+	elif name == &"size":
+		nudge_size(arg)
+	else:
+		return false
+	return true
 
 
 func _open_gen() -> void:
@@ -122,7 +132,15 @@ func emit_now() -> void:
 
 func _emit() -> void:
 	_soil.visible = _mode.mode == TerrainBrush.Mode.BODEN
-	brush_changed.emit(_mode.mode, float(_vals["radius"]), float(_vals["staerke"]), _soil.selected)
+	var size := (_steppers["radius"] as ToolStepper).value
+	brush_changed.emit(
+		_mode.mode, size, (_steppers["staerke"] as ToolStepper).value, _soil.selected
+	)
+
+
+## Keys +/−: brush size one step up or down.
+func nudge_size(direction: int) -> void:
+	(_steppers["radius"] as ToolStepper).nudge(direction)
 
 
 func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
@@ -144,71 +162,8 @@ func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
 	return ob
 
 
-func _add_slider_pill(
-	parent: Node, key: String, title: String, lo: float, hi: float, step: float, is_int: bool
-) -> void:
-	var p := PanelContainer.new()
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 2.0, 0.78)
-	)
-	parent.add_child(p)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 4)
-	p.add_child(h)
-	NeonGlassStyle.lbl(h, title, 6, NeonPalette.UI_TEXT_DIM)
-	var vl := NeonGlassStyle.lbl(h, _fmt(float(_vals[key]), is_int), 6, NeonPalette.UI_TEXT, true)
-	vl.custom_minimum_size.x = 18.0
-	_val_lbls[key] = vl
-	h.add_child(_tiny_btn("−", func() -> void: _nudge(key, -step, lo, hi, is_int)))
-	h.add_child(_slider(key, lo, hi, step, is_int))
-	h.add_child(_tiny_btn("+", func() -> void: _nudge(key, step, lo, hi, is_int)))
-
-
-func _slider(key: String, lo: float, hi: float, step: float, is_int: bool) -> HSlider:
-	var sl := HSlider.new()
-	sl.min_value = lo
-	sl.max_value = hi
-	sl.step = step
-	sl.value = float(_vals[key])
-	sl.focus_mode = Control.FOCUS_NONE
-	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sl.custom_minimum_size = Vector2(40.0, 10.0)
-	UiTheme.thin_slider(sl)
-	sl.value_changed.connect(
-		func(v: float) -> void:
-			_vals[key] = v
-			(_val_lbls[key] as Label).text = _fmt(v, is_int)
-			_emit()
-	)
-	_sliders[key] = sl
-	return sl
-
-
-func _nudge(key: String, delta: float, lo: float, hi: float, is_int: bool) -> void:
-	var nv := clampf(float(_vals[key]) + delta, lo, hi)
-	_vals[key] = roundf(nv) if is_int else snappedf(nv, 0.1)
-	(_val_lbls[key] as Label).text = _fmt(float(_vals[key]), is_int)
-	if _sliders.has(key):
-		(_sliders[key] as HSlider).set_value_no_signal(float(_vals[key]))
-	_emit()
-
-
-func _tiny_btn(txt: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = txt
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(11.0, 12.0)
-	b.add_theme_font_size_override("font_size", 5)
-	b.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
-	b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
-	b.add_theme_stylebox_override(
-		"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.8), 3, 1.0, 0.0, 0.5)
-	)
-	b.pressed.connect(cb)
-	return b
-
-
-static func _fmt(v: float, is_int: bool) -> String:
-	return str(roundi(v)) if is_int else "%.1f" % v
+func _stepper(parent: Node, key: String, s: ToolStepper) -> void:
+	parent.add_child(s)
+	_steppers[key] = s
+	_sliders[key] = s.slider
+	s.changed.connect(func(_v: float) -> void: _emit())
