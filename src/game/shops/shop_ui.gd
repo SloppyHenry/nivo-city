@@ -15,6 +15,8 @@ const TOAST_SECONDS := 2.2
 var kind: Dictionary = {}
 var cash: int = 0
 var life: Dictionary = {}
+## Accessories the own figure wears; choosing an owned one again takes it off.
+var worn: Array = []
 var chosen: int = 0
 var count: int = 1
 ## Shopping cart: ware_id -> quantity.
@@ -57,7 +59,7 @@ func ware() -> Dictionary:
 	return list[chosen] if chosen < list.size() else {}
 
 
-func _ware_by_id(id: String) -> Dictionary:
+func ware_by_id(id: String) -> Dictionary:
 	for w: Variant in goods():
 		if w is Dictionary and str((w as Dictionary).get("id", "")) == id:
 			return w as Dictionary
@@ -66,6 +68,25 @@ func _ware_by_id(id: String) -> Dictionary:
 
 func owns(w: Dictionary) -> bool:
 	return (life.get("sammlung", []) as Array).has(w.get("id", ""))
+
+
+## Whether the figure wears the accessory [param w].
+func wears(w: Dictionary) -> bool:
+	var part: Array = w.get("teil", [])
+	return part.size() == 2 and part[0] == "accessoire" and worn.has(part[1])
+
+
+## Note after the server accepted [param w]; [param had] = it was owned before.
+func done_text(w: Dictionary, amount: int, had: bool) -> String:
+	var label := str(w.get("name", ""))
+	if had and str(w.get("art", "")) == "kleidung":
+		return "%s: %s" % ["Abgelegt" if part_off(w) else "Angezogen", label]
+	return "Gekauft: %s%s" % ["" if amount == 1 else "%d × " % amount, label]
+
+
+## Whether [param w] is an accessory the figure does not wear.
+func part_off(w: Dictionary) -> bool:
+	return str((w.get("teil", [""]) as Array)[0]) == "accessoire" and not wears(w)
 
 
 func _standing() -> int:
@@ -101,7 +122,7 @@ func step_count(d: int) -> void:
 
 
 func add_to_cart(id: String, delta: int) -> void:
-	var w := _ware_by_id(id)
+	var w := ware_by_id(id)
 	if w.is_empty() or locked(w):
 		return
 	var next := clampi(int(cart.get(id, 0)) + delta, 0, maxi(1, int(w.get("max", 1))))
@@ -118,7 +139,7 @@ func clear_cart() -> void:
 
 
 func buy_single(id: String) -> void:
-	var w := _ware_by_id(id)
+	var w := ware_by_id(id)
 	if w.is_empty() or locked(w):
 		return
 	buy_requested.emit(id, 1)
@@ -146,7 +167,7 @@ func is_pet_shop() -> bool:
 
 func _prune_cart() -> void:
 	for id: String in cart.keys():
-		var w := _ware_by_id(id)
+		var w := ware_by_id(id)
 		if w.is_empty() or locked(w) or (str(w.get("art", "")) == "kleidung" and owns(w)):
 			cart.erase(id)
 

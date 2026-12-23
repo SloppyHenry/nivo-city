@@ -98,6 +98,24 @@ func test_buying_on_the_server() -> void:
 	assert_eq(str(poor[-1]["text"]), "Das gibt es hier nicht")
 
 
+func test_the_menu_says_whether_gear_is_put_on_or_taken_off() -> void:
+	var ui := ShopUi.new()
+	var mask := {
+		"id": "tauchermaske",
+		"art": "kleidung",
+		"name": "Tauchermaske",
+		"teil": ["accessoire", "tauchermaske"]
+	}
+	assert_false(ui.wears(mask))
+	assert_eq(ui.done_text(mask, 1, true), "Abgelegt: Tauchermaske")
+	ui.worn = ["tauchermaske"]
+	assert_true(ui.wears(mask))
+	assert_eq(ui.done_text(mask, 1, true), "Angezogen: Tauchermaske")
+	assert_eq(ui.done_text(mask, 1, false), "Gekauft: Tauchermaske")
+	assert_eq(ui.done_text({"art": "gegenstand", "name": "Brot"}, 3, true), "Gekauft: 3 × Brot")
+	ui.free()
+
+
 func test_the_hairdresser_changes_the_profile() -> void:
 	if not ShopRules.available() or not LifeRules.available():
 		return

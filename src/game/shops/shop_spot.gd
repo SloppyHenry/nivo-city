@@ -119,6 +119,7 @@ func _open() -> void:
 	_ui.cart_buy_requested.connect(_buy_cart)
 	_ui.closed.connect(close_menu)
 	_ui.adoption_requested.connect(_adopt)
+	_ui.worn = client.state.avatar.get("accessoires", [])
 	_ui.open(kind, client.state.cash, client.state.life)
 	freeze(true)
 	if not bool(settings.get("an", true)):
@@ -196,11 +197,13 @@ func _adopt() -> void:
 func _on_state(state: ClientState) -> void:
 	if _ui == null:
 		return
+	var ware := _ui.ware_by_id(str(_pending.get("ware", "")))
+	var had := _ui.owns(ware)
+	_ui.worn = state.avatar.get("accessoires", [])
 	_ui.refresh(state.cash, state.life)
 	if _pending.is_empty():
 		return
-	var count := int(_pending["menge"])
-	_ui.toast("Gekauft: %s%s" % ["" if count == 1 else "%d × " % count, _pending["name"]], true)
+	_ui.toast(_ui.done_text(ware, int(_pending["menge"]), had), true)
 	sounds.play(ShopSounds.CLUNK if _is_vending() else ShopSounds.TILL)
 	_pending = {}
 	_next_cart()
