@@ -107,6 +107,11 @@ static func random_color(rng: RandomNumberGenerator) -> Color:
 	return BODY_COLORS[rng.randi_range(0, BODY_COLORS.size() - 1)]
 
 
+## Body color of the [param n]-th AI car (same on server and guests, like its type).
+static func color_for(n: int) -> Color:
+	return BODY_COLORS[absi(hash(n * 6151 + 29)) % BODY_COLORS.size()]
+
+
 ## Paint of a body colour (darkened like the voxel body).
 static func paint_of(body_color: Color) -> Color:
 	return body_color.darkened(BODY_DARKEN)
