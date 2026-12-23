@@ -110,7 +110,7 @@ impl Boat {
 pub fn attitude(ahead: f32, spin: f32, power: f32) -> [f32; 3] {
     let plane = planing(ahead);
     let wave = if ahead > 0.0 { hump(ahead) } else { 0.0 };
-    let bow_up = 0.10 * wave + 0.055 * plane + 0.02 * power;
+    let bow_up = 0.13 * wave + 0.095 * plane + 0.02 * power;
     let lean = (spin * ahead * 0.028).clamp(-0.3, 0.3);
     [0.16 * plane, bow_up, lean]
 }

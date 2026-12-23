@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/boote_test.gd <args>
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
+## `ohne`: only 20 s of play, nobody touches a boat (compares the time to quit).
 ## The second player is a guest on the same server over a [LocalLink]. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
@@ -51,7 +52,9 @@ func _run() -> void:
 	var boats: Array = _fleet().get("boats")
 	print("BOOTE KARTE %s, %d Orte" % [_bm.get("map").map_name, _bm.get("map").places.size()])
 	check("Boote da", boats.size() >= 2, "%d" % boats.size())
-	if boats.size() >= 2:
+	if OS.get_cmdline_user_args().has("ohne"):
+		await _wait(20.0)
+	elif boats.size() >= 2:
 		await _berth(boats[0])
 		if int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
