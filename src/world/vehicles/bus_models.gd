@@ -40,7 +40,7 @@ const LENGTHS: Dictionary = {
 	&"bus_articulated": 15.14,
 	&"bus_double_decker": 10.85,
 	&"bus_autonomous_shuttle": 4.94,
-	&"bus_coach_tour": 12.4,
+	&"bus_coach_tour": 12.53,
 	&"bus_school": 10.74,
 	&"bus_double_decker_open": 10.85,
 }
