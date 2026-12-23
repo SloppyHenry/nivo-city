@@ -116,15 +116,21 @@ lock() {
 
 # The repository is public: no keys and no private words in new lines or commit texts.
 # Private words (names, hosts, home paths) stay local: one regular expression per line in
-# .git/info/private-patterns.
+# .git/info/private-patterns. The generated license list names the authors of third-party
+# packages, which the licenses require: it is checked for keys, but not for private words.
+LICENSE_LIST="resources/lizenzen/rust_pakete.json"
 leaks_of() {
   local range="$1" words="$ROOT/.git/info/private-patterns" text
+  local others=(-- . ":(top,exclude)$LICENSE_LIST")
   local keys='BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{20,}'
   text="$(mktemp)"
   # Every commit counts (all of them become public), plus the sum for merge resolutions.
   { git log -p --no-color --format='+%s%n%b' "$range"; git diff --no-color "${range/../...}"; } |
     grep -a -E '^[^ @-]' >"$text"
   grep -a -n -E "$keys" "$text" | cut -c1-60 | sed 's/^/key: /'
+  { git log --no-color --format='+%s%n%b' "$range"
+    git log -p --no-color --format= "$range" "${others[@]}"
+    git diff --no-color "${range/../...}" "${others[@]}"; } | grep -a -E '^[^ @-]' >"$text"
   [ -s "$words" ] && grep -a -n -i -E -f "$words" "$text" | cut -c1-160 | sed 's/^/private: /'
   rm -f "$text"
 }
