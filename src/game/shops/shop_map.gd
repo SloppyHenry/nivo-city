@@ -10,12 +10,15 @@ const DEFAULT_WIDTH := 1.2
 
 ## All sites, shops first.
 var sites: Array[Dictionary] = []
+## The pubs and clubs with their stands.
+var venues: NightVenues = null
 var _by_id: Dictionary[String, Dictionary] = {}
 
 
 ## The sites for [param buildings].
 static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 	var map := ShopMap.new()
+	map.venues = NightVenues.of(buildings)
 	var models := PackedStringArray()
 	var data := PackedFloat32Array()
 	var heights := PackedFloat32Array()

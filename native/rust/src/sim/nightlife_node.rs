@@ -6,6 +6,11 @@ use super::night_guests::{self, Now};
 use super::night_stands;
 use super::nightlife;
 
+/// Place of `clip` in the list of all clips.
+fn number(clip: &str) -> f32 {
+    nightlife::clips().position(|c| c == clip).unwrap_or(0) as f32
+}
+
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
 pub struct NightlifeNative;
@@ -40,6 +45,7 @@ impl NightlifeNative {
                 "pos" => Vector3::new(s.pos[0], s.pos[1], s.pos[2]),
                 "rot" => s.rot,
                 "clips" => &clips,
+                "frei" => night_guests::for_players(s),
             }
         };
         night_stands::of(&model.to_string())
@@ -52,6 +58,19 @@ impl NightlifeNative {
     #[func]
     fn open(model: GString, hours: f64) -> f64 {
         f64::from(night_guests::open(&model.to_string(), hours as f32))
+    }
+
+    /// What a player at stand `stand` of the house does now: clip (index in
+    /// [`Self::clips`]) and seconds it has run; empty for an unknown stand.
+    #[func]
+    fn act(model: GString, at: Vector2, stand: i64, seconds: f64) -> PackedFloat32Array {
+        let seed = night_guests::house_seed(f64::from(at.x), f64::from(at.y));
+        let stand = usize::try_from(stand).unwrap_or(usize::MAX);
+        let mut out = PackedFloat32Array::new();
+        if let Some((clip, since)) = night_guests::act(&model.to_string(), seed, stand, seconds) {
+            out.extend([number(clip), since]);
+        }
+        out
     }
 
     /// The people in the house `model` at `at` (x, z), see [`Self::PER_GUEST`]; `taken`:
@@ -74,10 +93,9 @@ impl NightlifeNative {
         let seed = night_guests::house_seed(f64::from(at.x), f64::from(at.y));
         let mut out = PackedFloat32Array::new();
         for g in night_guests::guests(&model.to_string(), seed, now, &taken) {
-            let clip = nightlife::clips().position(|c| c == g.clip).unwrap_or(0);
             // 24 bits fit a float exactly.
             let person = (g.person & 0x00ff_ffff) as f32;
-            out.extend([g.stand as f32, person, clip as f32, g.since]);
+            out.extend([g.stand as f32, person, number(g.clip), g.since]);
         }
         out
     }

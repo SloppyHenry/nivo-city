@@ -112,10 +112,10 @@ static func _sleep(core: ServerCore, out: Array) -> String:
 	return "Guten Morgen!"
 
 
-## [param player_id] leaves every seat and bed; the rooms go to whoever is inside.
+## [param player_id] leaves every seat and bed, also in pubs; the rooms go to whoever is inside.
 static func stand_up(core: ServerCore, player_id: String) -> Array[Dictionary]:
 	var res := HomeRules.leave_seats(core.homes_state, player_id)
-	var out: Array[Dictionary] = []
+	var out := NightDesk.leave(core, player_id)
 	if not res.has("wohnungen"):
 		return out
 	core.homes_state = res["wohnungen"]

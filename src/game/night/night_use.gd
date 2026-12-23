@@ -1,0 +1,213 @@
+class_name NightUse
+extends Node
+## Taking part in a pub or club: sit down, dance, play pool or darts (F / pad X), and the
+## drink after buying one. The server gives out the stands ([NightDesk]); its answer moves
+## the own figure and those of the others. Walking off or Esc ends it.
+
+const REACH := 1.0
+const MAX_DY := 1.3
+const WALK_OFF := 0.25
+const VERBS: Dictionary = {
+	"liege": "Hinlegen",
+	"tanzflaeche": "Tanzen",
+	"billard_stoss": "Billard spielen",
+	"dart": "Dart spielen",
+}
+
+var venues: NightVenues
+var life: NightLife
+var client: GameClient
+var modes: PlayerModeSwitch
+var others: RemotePlayers
+var prompt: ActionPrompt
+## Shop counter in reach: distance to it, INF without one.
+var counter_far: Callable = func() -> float: return INF
+var _venue: NightVenues.Venue
+var _stand := -1
+var _far := INF
+var _verb := ""
+var _poses: Dictionary[String, NightPose] = {}
+## Where the own figure stood before it took its stand.
+var _came_from := Vector3.INF
+
+
+func _init() -> void:
+	prompt = ActionPrompt.use_key("NachtHinweis", func() -> String: return _verb)
+	add_to_group(EscapeChain.GROUP)
+
+
+## Whether the use key belongs to a stand here and not to the counter next to it.
+func wants_key() -> bool:
+	return _stand >= 0 and not is_seated() and _far < float(counter_far.call())
+
+
+func is_seated() -> bool:
+	return _poses.has(client.state.player_id) and _poses[client.state.player_id].stand >= 0
+
+
+func _physics_process(_delta: float) -> void:
+	_verb = ""
+	_stand = -1
+	var av := _avatar()
+	if av == null or MouseCapture.blocked(get_tree()):
+		return
+	if is_seated():
+		_hold(av)
+		return
+	_aim(av.global_position)
+	if wants_key():
+		_verb = str(VERBS.get(str(_venue.stands[_stand]["art"]), "Hinsetzen"))
+
+
+func _process(_delta: float) -> void:
+	var now: float = life.clock.call()
+	for who: String in _poses.keys():
+		var pose := _poses[who]
+		if not is_instance_valid(pose.body) or now > pose.until:
+			_end(who)
+		else:
+			pose.update(now)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _verb.is_empty() or not event.is_action_pressed("interact"):
+		return
+	get_viewport().set_input_as_handled()
+	if is_seated():
+		_leave()
+	else:
+		_ask(_venue.id, _stand)
+
+
+## Esc / pad B at a stand: leaves it ([EscapeChain]).
+func escape_close() -> bool:
+	if not is_seated():
+		return false
+	_leave()
+	return true
+
+
+## The server's `nacht_stand` ([NightMessage]).
+func take(msg: Dictionary) -> void:
+	if str(msg.get("typ", "")) != NightMessage.NACHT_STAND:
+		return
+	life.taken = msg["belegt"]
+	var there := {}
+	for house: String in life.taken:
+		var v := venues.venue(house)
+		for key: String in life.taken[house]:
+			var who := str(life.taken[house][key])
+			if v != null and int(key) < v.stands.size():
+				there[who] = true
+				_place(who, v, int(key))
+	for who: String in _poses.keys():
+		if _poses[who].stand >= 0 and not there.has(who):
+			_end(who)
+	var drinker := str(msg["trinkt"])
+	if not drinker.is_empty() and not there.has(drinker):
+		_drink(drinker)
+
+
+## The stand meant from [param at]: near, free, for guests, and nobody there.
+func _aim(at: Vector3) -> void:
+	_far = REACH
+	for v: NightVenues.Venue in venues.list:
+		if v.at.distance_to(Vector2(at.x, at.z)) > v.reach + REACH:
+			continue
+		var busy := {}
+		for i: int in life.taken_in(v):
+			busy[i] = true
+		var guests := life.people(v)
+		for k: int in range(0, guests.size(), 4):
+			busy[int(guests[k])] = true
+		var shut := v.open(life.hours.call()) <= 0.0
+		for i: int in v.stands.size():
+			if busy.has(i) or not bool(v.stands[i]["frei"]):
+				continue
+			if shut and str(v.stands[i]["art"]) == NightDesk.DANCE:
+				continue
+			var p := v.spot(i)
+			var far := Vector2(p.x - at.x, p.z - at.z).length()
+			if far < _far and absf(p.y - at.y) < MAX_DY:
+				_far = far
+				_venue = v
+				_stand = i
+
+
+## At the stand: stays there until the player walks off.
+func _hold(av: AvatarController) -> void:
+	var walk := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+	if walk.length() > WALK_OFF:
+		_leave()
+		return
+	var pose := _poses[client.state.player_id]
+	var p := pose.venue.spot(pose.stand)
+	av.position = Vector3(p.x, av.position.y, p.z)
+	if float(counter_far.call()) == INF:
+		_verb = "Aufhören" if VERBS.has(str(pose.venue.stands[pose.stand]["art"])) else "Aufstehen"
+
+
+func _leave() -> void:
+	var pose := _poses[client.state.player_id]
+	_ask(pose.venue.id, -1)
+	_end(client.state.player_id)
+
+
+func _ask(house: String, stand: int) -> void:
+	client.request(
+		func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, house, stand)
+	)
+
+
+func _place(who: String, v: NightVenues.Venue, stand: int) -> void:
+	var old: NightPose = _poses.get(who)
+	var body := _body(who)
+	if body == null or old != null and old.venue == v and old.stand == stand:
+		return
+	if who == client.state.player_id:
+		var av := _avatar()
+		_came_from = av.position
+		av.yaw = v.yaw(stand)
+	_end(who, false)
+	var pose := NightPose.new()
+	pose.body = body
+	pose.venue = v
+	pose.stand = stand
+	_poses[who] = pose
+
+
+func _drink(who: String) -> void:
+	var body := _body(who)
+	if body == null:
+		return
+	_end(who)
+	var pose := NightPose.new()
+	pose.body = body
+	pose.until = (
+		float(life.clock.call()) + float(NightHands.entry(NightPose.DRINK).get("dauer_s", 3.0))
+	)
+	_poses[who] = pose
+
+
+## Ends what [param who] does; the own figure goes back [param home] to where it came from.
+func _end(who: String, home := true) -> void:
+	var pose: NightPose = _poses.get(who)
+	if pose == null:
+		return
+	_poses.erase(who)
+	pose.release()
+	var av := _avatar()
+	if home and pose.stand >= 0 and who == client.state.player_id and av != null:
+		av.place(Vector2(_came_from.x, _came_from.z), av.yaw)
+
+
+func _avatar() -> AvatarController:
+	var av := modes.avatar if modes != null else null
+	return av if av != null and av.is_inside_tree() and av.visible else null
+
+
+func _body(who: String) -> Avatar:
+	if who == client.state.player_id:
+		return _avatar().body if _avatar() != null else null
+	var figure := others.figure(who) if others != null else null
+	return figure.body if figure != null else null

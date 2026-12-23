@@ -1,0 +1,40 @@
+class_name NightSetup
+extends RefCounted
+## Puts the night life into the game world: the people in the pubs and clubs ([NightLife])
+## and what the player can do there ([NightUse]).
+
+
+## [param spot]: the shops of the same world with their map; null without them.
+static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
+	if spot == null or spot.map == null or spot.map.venues.list.is_empty():
+		return null
+	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
+	var life := NightLife.new()
+	life.name = "Nachtleben"
+	life.venues = spot.map.venues
+	life.clock = func() -> float: return client.server_time.seconds
+	life.hours = func() -> float:
+		return SaveGame.clock_hours(client.server_time.seconds, client.state.day)
+	life.weather = func() -> Dictionary: return client.state.weather
+	var interiors := world.get_node_or_null("InteriorGame") as InteriorGame
+	life.streamer = interiors.streamer if interiors != null else null
+	scene.add_child(life)
+	var use := NightUse.new()
+	use.name = "NachtNutzen"
+	use.venues = spot.map.venues
+	use.life = life
+	use.client = client
+	use.modes = spot.modes
+	use.others = scene.get_node_or_null("RemotePlayers") as RemotePlayers
+	use.counter_far = spot.distance
+	spot.yields = use.wants_key
+	world.add_child(use)
+	world.get_node("Hud").add_child(use.prompt)
+	client.taxi_answered.connect(use.take)
+	var ask := func(_s: ClientState) -> void:
+		client.request(
+			func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, "", -1)
+		)
+	client.welcomed.connect(ask)
+	ask.call(client.state)
+	return use

@@ -104,6 +104,24 @@ pub fn guests(model: &str, seed: u64, now: Now, taken: &[usize]) -> Vec<Guest> {
     out
 }
 
+/// What a player at stand `i` does: like a guest there, but dancing alone.
+pub fn act(model: &str, seed: u64, i: usize, seconds: f64) -> Option<(&'static str, f32)> {
+    let mut stand = night_stands::of(model).get(i)?.clone();
+    if matches!(stand.role, Role::PairA | Role::PairB) {
+        stand.role = Role::Dancer;
+    }
+    let key = mix(mix(seed, i as u64, 1), i as u64, 5);
+    let club = nightlife::kind(model) == Kind::Club;
+    let (clip, since) = does(&stand, key, seconds, club);
+    Some((clip, since as f32))
+}
+
+/// Whether players may use stand `i` (nobody takes over the work there).
+pub fn for_players(s: &Stand) -> bool {
+    !matches!(s.role, Role::Staff | Role::Band)
+        && !matches!(s.art, "raucher" | "steh" | "waerme" | "feuer")
+}
+
 /// Number of the visit somebody pays to stand `s` right now, `None` while it is free.
 fn visit(s: &Stand, key: u64, now: Now, full: f32) -> Option<u64> {
     match s.role {
@@ -213,6 +231,18 @@ mod tests {
             noon.hours = 8.0;
             assert!(guests(m, 5, noon, &[]).is_empty(), "{m}");
         }
+    }
+
+    #[test]
+    fn players_sit_dance_and_play_but_do_not_work() {
+        let m = "nachtleben/techno_club";
+        for (i, s) in night_stands::of(m).iter().enumerate() {
+            let (clip, _) = act(m, 5, i, 100.0).unwrap();
+            assert!(!clip.contains("paar"), "{clip}");
+            assert!(s.clips.iter().any(|c| c == clip));
+            assert_eq!(for_players(s), ["sitz", "tanzflaeche"].contains(&s.art));
+        }
+        assert!(act(m, 5, 9999, 1.0).is_none());
     }
 
     #[test]

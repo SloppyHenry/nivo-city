@@ -25,6 +25,8 @@ var modes: PlayerModeSwitch
 var hud: CanvasLayer
 var client: GameClient
 var sounds: ShopSounds
+## True while a seat right here takes the use key ([NightUse]).
+var yields: Callable = func() -> bool: return false
 var _site: Dictionary = {}
 var _prompt: ActionPrompt
 var _ui: ShopUi
@@ -54,7 +56,7 @@ func setup(
 
 
 func _prompt_verb() -> String:
-	if _ui != null or _furniture != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty() or bool(yields.call()):
 		return ""
 	if str(_site.get("art", "")) in COUNTERS:
 		return "Getränk bestellen"
@@ -66,7 +68,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui != null or _furniture != null or _site.is_empty():
+	if _ui != null or _furniture != null or _site.is_empty() or bool(yields.call()):
 		return
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
@@ -94,6 +96,14 @@ static func pick(sites: Array, at: Vector3) -> Dictionary:
 			best_d = d
 			best = site
 	return best
+
+
+## How far (m) the player is from the shop in reach; INF without one.
+func distance() -> float:
+	if _site.is_empty() or modes.avatar == null:
+		return INF
+	var at := modes.avatar.position
+	return Vector2(float(_site["x"]) - at.x, float(_site["z"]) - at.z).length()
 
 
 func _kind() -> Dictionary:
