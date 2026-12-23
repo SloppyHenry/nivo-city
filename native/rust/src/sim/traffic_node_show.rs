@@ -190,27 +190,23 @@ impl TrafficSimNative {
         let [energy, opacity, plain, brake, rear_opacity] = style.data;
         let mut front = Vec::with_capacity(n * FLOATS);
         let mut back = Vec::with_capacity(n * FLOATS);
-        for (s, car) in state
-            .as_slice()
-            .as_chunks::<STRIDE>()
-            .0
-            .iter()
-            .zip(&self.show.cars)
-        {
+        let rows = state.as_slice().as_chunks::<STRIDE>().0.iter();
+        for (i, (s, car)) in rows.zip(&self.show.cars).enumerate() {
             let at = car.node.get_transform();
+            let on = if self.dark(i, at.origin) { 0.0 } else { 1.0 };
             let beam = frame * at * car.beam;
             push(
                 &mut front,
                 beam,
                 style.head,
-                [energy, 0.0, opacity, car.lamps],
+                [energy * on, 0.0, opacity * on, car.lamps],
             );
             let tail = car.tail.unwrap_or_else(|| {
                 let yaw = s[3].atan2(s[4]);
                 Transform3D::new(Basis::from_axis_angle(Vector3::UP, yaw), at.origin)
             });
             let glow = if s[6] > 0.5 { brake } else { plain };
-            let data = [glow, 0.0, rear_opacity, 0.0];
+            let data = [glow * on, 0.0, rear_opacity * on, 0.0];
             push(&mut back, frame * tail * car.rear, style.tail, data);
         }
         for (mm, buffer) in [(&mut beams, front), (&mut tails, back)] {

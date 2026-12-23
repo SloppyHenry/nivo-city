@@ -77,6 +77,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	HouseFurniture.hang(data.get("einrichtung", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
 		_floor_node.add_child(_light(l))
+	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
 	_place_lifts()

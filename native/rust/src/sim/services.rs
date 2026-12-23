@@ -12,6 +12,8 @@ use super::wishes::{Outcome, State};
 /// Kinds of units, as bits in `TrafficCodec`: ambulance and police.
 pub const AMBULANCE: u8 = 1;
 pub const POLICE: u8 = 2;
+/// Fire brigade, called by the traffic itself ([`super::traffic_fires`]).
+pub const FIRE: u8 = 3;
 
 #[derive(Clone, Debug)]
 pub struct Call {

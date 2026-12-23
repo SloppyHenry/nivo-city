@@ -12,13 +12,15 @@ const PRESETS: Dictionary = {
 		"min_dist": 4.0,
 		"mix":
 		{
-			"baeume/astbaum_gruen": 1.0,
-			"baeume/saeulenbaum_gruen": 1.0,
-			"baeume/hochbaum_gruen": 1.0,
-			"baeume/schirmbaum_gruen": 1.0,
-			"baeume/faecherbaum_gruen": 1.0,
-			"buesche/kugelbusch_s0": 1.0,
-			"buesche/flieder_s0": 1.0,
+			"baeume/plattenbaum_gruen": 1.0,
+			"baeume/blockkrone_gruen": 1.0,
+			"baeume/dachbaum_gruen": 1.0,
+			"baeume/kippbaum_gruen": 1.0,
+			"baeume/schwungbaum_rosa": 0.5,
+			"baeume/wuerfelbaum_gelb": 0.5,
+			"baeume/plattenbaum_neon_laub": 0.5,
+			"pflanzen/busch_rund": 1.0,
+			"pflanzen/busch_blueten": 1.0,
 			"gras/gras_bueschel_gruen": 1.0
 		},
 		"ground": "wiese",
@@ -30,10 +32,11 @@ const PRESETS: Dictionary = {
 		"min_dist": 3.0,
 		"mix":
 		{
-			"baeume/nadelbaum_klassisch_gruen": 1.0,
-			"baeume/nadelbaum_bauchig_gruen": 1.0,
-			"baeume/nadelbaum_schlank_gruen": 1.0,
-			"baeume/schirmbaum_gruen": 0.5
+			"baeume/stufenbaum_breit_gruen": 1.0,
+			"baeume/stufenbaum_breit_luft_gruen": 1.0,
+			"baeume/stufenbaum_mittel_gruen": 1.0,
+			"baeume/dachbaum_gruen": 0.5,
+			"baeume/blockbirke_gruen": 0.5
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -46,11 +49,11 @@ const PRESETS: Dictionary = {
 		{
 			"gras/gras_bueschel_gruen": 1.0,
 			"gras/gras_cluster_gruen": 1.0,
-			"gras/ziergras_s0": 1.0,
+			"pflanzen/wildgras_hoch": 1.0,
 			"gras/klee_s0": 1.0,
-			"blumen/margeriten_s0": 1.0,
+			"pflanzen/wildblumen": 1.0,
 			"blumen/tulpen_s0": 1.0,
-			"blumen/lavendel_s0": 1.0
+			"pflanzen/lavendel": 1.0
 		},
 		"ground": "gras",
 		"shape": "polygon"
@@ -61,9 +64,9 @@ const PRESETS: Dictionary = {
 		"min_dist": 10.0,
 		"mix":
 		{
-			"baeume/hochbaum_gruen": 1.0,
-			"baeume/saeulenbaum_gruen": 1.0,
-			"baeume/astbaum_gruen": 1.0
+			"baeume/turmbaum_neon_laub": 1.0,
+			"baeume/kapselbirke_neon_laub": 1.0,
+			"baeume/stufenbaum_mittel_luft_neon_laub": 1.0
 		},
 		"ground": "keiner",
 		"shape": "line"
@@ -72,7 +75,7 @@ const PRESETS: Dictionary = {
 	{
 		"density": 0.0,
 		"min_dist": 2.0,
-		"mix": {"buesche/hecke_gerade_s0": 1.0},
+		"mix": {"pflanzen/hecke_gerade": 1.0},
 		"ground": "keiner",
 		"shape": "line"
 	}

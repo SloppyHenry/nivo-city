@@ -102,6 +102,13 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-props-park": "props",
+    "nivocity-props-strasse": "props",
+    "nivocity-props-wasser": "props",
+    "nivocity-props-stadtrand": "props",
+    "nivocity-props-steine": "props",
+    "nivocity-props-hecken": "pflanzen",
+    "nivocity-props-vegetation": "pflanzen",
 }
 
 
@@ -128,7 +135,9 @@ def source_path(source: Path, package: str, file: str) -> Path:
     direct = source / package
     if not direct.is_dir():
         # Packages may sit in category folders (e.g. fahrzeuge/autos/<package>).
+        # Copies of a package without the exported file do not count.
         found = sorted(p for p in source.rglob(package) if (p / "projekt.json").is_file())
+        found = [p for p in found if (p / inner).is_file()] or found
         if found:
             direct = found[0]
     return direct / inner
